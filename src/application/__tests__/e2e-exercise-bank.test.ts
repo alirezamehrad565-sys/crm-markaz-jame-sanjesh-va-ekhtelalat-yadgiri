@@ -586,21 +586,23 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
         disorderTree?: unknown;
       }
     }).data;
-    // ترتیب محصول: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها، پایه تحصیلی
-    expect(data.taxonomyTree.map((p) => p.key)).toEqual(['info', 'exec', 'disorder', 'grade']);
+    // ترتیب محصول v2: مغز و پردازش، مدیریت خود، یادگیری مدرسه، دل و انگیزه، اختلال‌ها، پایه تحصیلی
+    expect(data.taxonomyTree.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
     expect(data.taxonomyTree[0].source).toBe('focus');
     expect(data.taxonomyTree[1].source).toBe('focus');
-    expect(data.taxonomyTree[2].source).toBe('tag');
-    expect(data.taxonomyTree[3].source).toBe('tag');
+    expect(data.taxonomyTree[2].source).toBe('focus');
+    expect(data.taxonomyTree[3].source).toBe('focus');
+    expect(data.taxonomyTree[4].source).toBe('tag');
+    expect(data.taxonomyTree[5].source).toBe('tag');
     // ستون علمی: حوزهٔ حافظه با برگ کلید هدف — بدون tagId
     const memory = data.taxonomyTree[0].domains.find((d) => d.key === 'memory')!;
     expect(memory.leaves.some((l) => l.key === 'memory_working' && !l.tagId)).toBe(true);
     // ستون‌های برچسبی: برگ = شناسهٔ برچسب واقعی دیتابیس (همان شناسه‌ای که در tag_ids نوشته می‌شود)
-    const disorderLeaves = data.taxonomyTree[2].domains.flatMap((d) => d.leaves);
+    const disorderLeaves = data.taxonomyTree[4].domains.flatMap((d) => d.leaves);
     expect(disorderLeaves.length).toBeGreaterThan(0);
     expect(disorderLeaves.every((l) => typeof l.tagId === 'string' && l.tagId.length > 0)).toBe(true);
     expect(disorderLeaves.some((l) => l.tagId === TAG_DISORDER_1)).toBe(true);
-    const gradeLeaves = data.taxonomyTree[3].domains.flatMap((d) => d.leaves);
+    const gradeLeaves = data.taxonomyTree[5].domains.flatMap((d) => d.leaves);
     expect(gradeLeaves.length).toBeGreaterThan(0);
     expect(gradeLeaves.some((l) => l.tagId === TAG_GRADE_5)).toBe(true);
     // کلیدهای legacy از payload حذف شدند

@@ -28,7 +28,7 @@ import {
 describe('درخت هدف کتابخانهٔ کارت ()', () => {
   it('ساختار درخت سالم است — کلیدها یکتا، هر ستون حوزه و هر حوزه دست‌کم یک مهارت دارد', () => {
     const seen = new Set<string>();
-    expect(FOCUS_TREE.length).toBe(2); // پردازش اطلاعات + کارکردهای اجرایی — ستون سوم (اختلال‌ها) درخت مجزای دارد
+    expect(FOCUS_TREE.length).toBe(4); // نسخهٔ v2: مغز و پردازش + مدیریت خود + یادگیری مدرسه + دل و انگیزه — ستون‌های برچسبی درخت مجزا دارند
     for (const p of FOCUS_TREE) {
       expect(seen.has(p.key)).toBe(false);
       seen.add(p.key);
@@ -50,13 +50,13 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
   it('allFocusKeys/allSkillKeys — کلیدهای برگ زیرمجموعهٔ کل کلیدها هستند و اعتبارسنجی کار می‌کند', () => {
     const all = allFocusKeys();
     const skills = allSkillKeys();
-    expect(skills.length).toBeGreaterThanOrEqual(30); // ۲۶ پردازش اطلاعات + ۱۰ کارکرد اجرایی
+    expect(skills.length).toBeGreaterThanOrEqual(30); // نسخهٔ v2: ۵۳ برگ — ۲۶ پردازش + ۱۰ اجرایی + ۱۰ مدرسه + ۷ دل
     for (const s of skills) expect(all).toContain(s);
     expect(isValidFocusKey('memory_working')).toBe(true);
     expect(isValidFocusKey('memory')).toBe(true); // حوزه
     expect(isValidFocusKey('info')).toBe(true); // ستون
     expect(isValidFocusKey('nope_missing')).toBe(false);
-    expect(focusLabel('memory_working')).toBe('حافظهٔ فعال (کاری)');
+    expect(focusLabel('memory_working')).toBe('حافظهٔ کاری'); // زبان درمانگر v2
   });
 
   it('expandFocusKeys — مهارت = خودش؛ حوزه = خودش + مهارت‌ها؛ ستون = همه', () => {
@@ -276,7 +276,7 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
   });
 });
 
-describe('درخت واحد طبقه‌بندی کارت () — چهار ستون، یک شکل', () => {
+describe('درخت واحد طبقه‌بندی کارت () — شش ستون، یک شکل', () => {
   const disorderTags = [
     { id: 'd1', name: 'نارساخوانی (دیس‌لکسی)' },
     { id: 'd4', name: 'بیش‌فعالی و کم‌توجهی (ADHD)' },
@@ -284,30 +284,37 @@ describe('درخت واحد طبقه‌بندی کارت () — چهار ستو�
   ];
   const gradeTags = [{ id: 'g1', name: 'اول' }, { id: 'g99', name: 'کاردانشی' }];
 
-  it('چهار ستون به ترتیب محصول — دو ستون علمی focus و دو ستون dynamic برچسبی', () => {
+  it('شش ستون به ترتیب محصول — چهار ستون علمی focus و دو ستون dynamic برچسبی', () => {
     const tree = buildTaxonomyTree({ disorderTags, gradeTags });
-    expect(tree.map((p) => p.key)).toEqual(['info', 'exec', 'disorder', 'grade']);
+    expect(tree.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
     expect(tree[0].source).toBe('focus');
     expect(tree[1].source).toBe('focus');
-    expect(tree[2].source).toBe('tag');
-    expect(tree[3].source).toBe('tag');
+    expect(tree[2].source).toBe('focus'); // یادگیری مدرسه (v2)
+    expect(tree[3].source).toBe('focus'); // دل و انگیزه (v2)
+    expect(tree[4].source).toBe('tag');
+    expect(tree[5].source).toBe('tag');
   });
 
   it('برگ‌های ستون علمی کلید هدف دارند؛ برگ‌های برچسبی شناسهٔ برچسب واقعی', () => {
     const tree = buildTaxonomyTree({ disorderTags, gradeTags });
     const memory = tree[0].domains.find((d) => d.key === 'memory')!;
     expect(memory.leaves.some((l) => l.key === 'memory_working' && !l.tagId)).toBe(true);
+    // ستون‌های تازهٔ v2: برگ علمی بدون tagId و کلید یکتا
+    const reading = tree[2].domains.find((d) => d.key === 'reading')!;
+    expect(reading.leaves.some((l) => l.key === 'reading_decode' && !l.tagId)).toBe(true);
+    const motivation = tree[3].domains.find((d) => d.key === 'motivation')!;
+    expect(motivation.leaves.some((l) => l.key === 'academic_selfesteem' && !l.tagId)).toBe(true);
 
-    const learning = tree[2].domains.find((d) => d.key === 'fam_learning')!;
+    const learning = tree[4].domains.find((d) => d.key === 'fam_learning')!;
     const leaf = learning.leaves.find((l) => l.key === 'd1')!;
     expect(leaf.tagId).toBe('d1');
     expect(leaf.fa).toBe('نارساخوانی (دیس‌لکسی)');
     // برچسب ناشناخته به «سایر» ستون اختلال می‌رود
-    expect(tree[2].domains.find((d) => d.key === 'fam_other')?.leaves.map((l) => l.key)).toEqual(['d99']);
+    expect(tree[4].domains.find((d) => d.key === 'fam_other')?.leaves.map((l) => l.key)).toEqual(['d99']);
 
-    const primary = tree[3].domains.find((d) => d.key === 'band_primary')!;
+    const primary = tree[5].domains.find((d) => d.key === 'band_primary')!;
     expect(primary.leaves.map((l) => l.tagId)).toEqual(['g1']);
-    expect(tree[3].domains.find((d) => d.key === 'band_other')?.leaves.map((l) => l.key)).toEqual(['g99']);
+    expect(tree[5].domains.find((d) => d.key === 'band_other')?.leaves.map((l) => l.key)).toEqual(['g99']);
   });
 
   it('کلیدها در کل درخت یکتا هستند و ستون خالی هم رندر می‌شود (برای تب فرم)', () => {
@@ -327,8 +334,8 @@ describe('درخت واحد طبقه‌بندی کارت () — چهار ستو�
     }
     // ستون‌های برچسبی بدون هیچ برچسبی همچنان در درخت‌اند — تب فرم نباید ناپدید شود
     const empty = buildTaxonomyTree({ disorderTags: [], gradeTags: [] });
-    expect(empty.map((p) => p.key)).toEqual(['info', 'exec', 'disorder', 'grade']);
-    expect(empty[2].domains).toEqual([]);
-    expect(empty[3].domains).toEqual([]);
+    expect(empty.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
+    expect(empty[4].domains).toEqual([]);
+    expect(empty[5].domains).toEqual([]);
   });
 });
