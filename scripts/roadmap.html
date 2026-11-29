@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --text: #111827; --text-sub: #6B7280; --text-muted: #9CA3AF;
+    --bg: #FFFFFF; --border: #E5E7EB; --connector: #94A3B8;
+  }
+  body {
+    font-family: 'FreeSans', 'FreeSerif', 'DejaVu Sans', sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { width: fit-content; min-width: 980px; max-width: 1080px; margin: 0 auto; padding: 44px 40px 36px; background: #FFFFFF; }
+
+  .hero {
+    background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+    border-radius: 16px; padding: 30px 34px; color: white; margin-bottom: 26px;
+  }
+  .hero h1 { font-size: 25px; font-weight: 700; margin-bottom: 8px; }
+  .hero p { font-size: 14px; color: #B9C4D4; line-height: 1.8; }
+  .hero .badge {
+    display: inline-block; background: rgba(147,197,253,0.16); color: #93C5FD;
+    font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .anchors { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .anchor-chip {
+    font-size: 12px; color: #CBD5E1; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 5px 12px;
+  }
+
+  .phase-group { background: #F8FAFC; border-radius: 12px; padding: 18px 22px 16px; }
+  .phase-title {
+    font-size: 17px; font-weight: 700; padding: 10px 16px; border-radius: 8px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .phase-title .weeks { font-size: 12.5px; font-weight: 600; opacity: 0.75; white-space: nowrap; }
+  .phase-steps { display: flex; flex-direction: column; gap: 8px; padding-right: 10px; }
+  .phase-step {
+    font-size: 14px; font-weight: 400; color: var(--text);
+    padding: 9px 14px; background: white; border-radius: 6px; border: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.7;
+  }
+  .step-num {
+    flex-shrink: 0; width: 22px; height: 22px; line-height: 22px; text-align: center;
+    border-radius: 50%; font-size: 12px; font-weight: 600; margin-top: 2px;
+  }
+  .step-out { color: var(--text-sub); font-size: 12.5px; }
+  .phase-out { margin-top: 10px; font-size: 12.5px; color: var(--text-sub); background: white; border: 1px dashed var(--border); border-radius: 6px; padding: 7px 14px; }
+  .phase-out b { color: #374151; }
+
+  /* Scheme A: پیشروی آبی-خاکستری هم‌فام */
+  .phase-1 .phase-title { background: #F0F4F8; color: #334155; border-right: 4px solid #64748B; }
+  .phase-1 .step-num { background: #E2E8F0; color: #475569; }
+  .phase-2 .phase-title { background: #E8EDF2; color: #1E3A5F; border-right: 4px solid #5B7A99; }
+  .phase-2 .step-num { background: #DBEAFE; color: #1E3A5F; }
+  .phase-3 .phase-title { background: #E0E7EF; color: #1E3050; border-right: 4px solid #4A6B8A; }
+  .phase-3 .step-num { background: #D0D9E4; color: #1E3050; }
+  .phase-4 .phase-title { background: #D8E0EA; color: #172540; border-right: 4px solid #3A5C7A; }
+  .phase-4 .step-num { background: #C7D2E0; color: #172540; }
+
+  .gate-row { text-align: center; margin: 10px 0; }
+  .gate-arrow { color: #94A3B8; font-size: 22px; line-height: 1; margin-bottom: 6px; }
+  .gate {
+    display: inline-block; background: #FFF7ED; border: 2px solid #F59E0B;
+    border-radius: 10px; padding: 8px 18px; max-width: 760px;
+  }
+  .gate .gate-label { font-size: 12px; font-weight: 700; color: #B45309; letter-spacing: 0.3px; }
+  .gate .gate-text { font-size: 13.5px; color: #92400E; line-height: 1.7; margin-top: 2px; }
+
+  .endpoint {
+    text-align: center; background: #F5F3FF; border: 2px solid #8B5CF6;
+    border-radius: 12px; padding: 14px 24px; margin-top: 10px;
+  }
+  .endpoint .gate-label { font-size: 12px; font-weight: 700; color: #6D28D9; }
+  .endpoint .gate-text { font-size: 14.5px; font-weight: 600; color: #4C1D95; line-height: 1.8; margin-top: 3px; }
+
+  .foot {
+    margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-muted); line-height: 1.8; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="hero">
+    <div class="badge">کتابخانهٔ مداخلات علمی — سطح ۱</div>
+    <h1>رودمپ ارتقای سامانهٔ SLD</h1>
+    <p>مسیر ۹ هفته‌ای (۱۱ سشن کاری) از «بیس زبان درمانگر» تا «مرجع زندهٔ مصرف‌شده در بالین» — هر فاز یک دستهٔ مستقل با دیپلوی سبز؛ بین فازها دروازهٔ عددی است، نه توافق شفاهی.</p>
+    <div class="anchors">
+      <span class="anchor-chip">لنگرگاه ۱ · امکان‌سنجی مرجع مداخلات</span>
+      <span class="anchor-chip">لنگرگاه ۲ · تورنمنت ۶ طرح — برنده: مهندس پلتفرم</span>
+      <span class="anchor-chip">لنگرگاه ۳ · بیس اسکیل روان‌شناختی v2</span>
+    </div>
+  </div>
+
+  <div class="phase-group phase-1">
+    <div class="phase-title"><span>فاز ۰ — بیس زبان و درخت</span><span class="weeks">هفتهٔ ۱ · ۱ سشن + کار محتوایی</span></div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۱</span><span>درخت اسکیل v2 در کد: بازنویسی ۳۶ برگ به زبان درمانگر + افزودن ۱۷ برگ (یادگیری مدرسه، دل و انگیزه) — کلیدها ثابت، تست توازن سبز</span></div>
+      <div class="phase-step"><span class="step-num">۲</span><span>Seed خودکار ۲۲ پیش‌نویس صفحهٔ مرجع از کاتالوگ هدف‌ها — فقط بخش «ارجاع‌ها» خالی می‌ماند</span></div>
+      <div class="phase-step"><span class="step-num">۳</span><span>پوشهٔ library-drafts با قالب شش‌بخشی + لینت «۶ بخش پر + ≥۱ ارجاع» + داوری درمانگر روی PR</span></div>
+    </div>
+    <div class="phase-out"><b>خروجی:</b> کتابخانه از دلِ محتوا متولد می‌شود، نه از کد — صفر وابستگی فنی برای شروع تدوین</div>
+  </div>
+
+  <div class="gate-row">
+    <div class="gate-arrow">↓</div>
+    <div class="gate"><div class="gate-label">دروازهٔ G1</div><div class="gate-text">≥۱۰ پیش‌نویس آماده با ارجاع · درخت v2 با تست سبز</div></div>
+  </div>
+
+  <div class="phase-group phase-2">
+    <div class="phase-title"><span>فاز ۱ — ستون فقرات کتابخانه</span><span class="weeks">هفتهٔ ۲ تا ۴ · ۳ سشن</span></div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۴</span><span>مایگریشن 0133: مدخل + نسخهٔ تغییرناپذیر + پیوند مهارت/هدف + جدول بازخورد (فقط CREATE — رول‌بک امن)</span></div>
+      <div class="phase-step"><span class="step-num">۵</span><span>ماژول intervention-library: ۱۳ endpoint · گیت «بدون ارجاع منتشر نمی‌شود» · نسخه‌بندی و قفل نسخه در سرویس</span></div>
+      <div class="phase-step"><span class="step-num">۶</span><span>UI گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار + ۱۱ تست e2e + دیپلوی تدریجی با دروازه‌های مانیفست</span></div>
+    </div>
+    <div class="phase-out"><b>خروجی:</b> چرخهٔ کامل یک مدخل واقعی draft → داوری → انتشار، روی نسخهٔ زنده بدون رگرسیون</div>
+  </div>
+
+  <div class="gate-row">
+    <div class="gate-arrow">↓</div>
+    <div class="gate"><div class="gate-label">دروازهٔ G2</div><div class="gate-text">انتشار بدون ارجاع در پروداکشن ناممکن (اثبات‌شده) · یک مدخل واقعی منتشرشده</div></div>
+  </div>
+
+  <div class="phase-group phase-3">
+    <div class="phase-title"><span>فاز ۲ — مصرف در بالین</span><span class="weeks">هفتهٔ ۵ تا ۶ · ۲ سشن</span></div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۷</span><span>پیوند مدخل به کارت‌های جلسه (entry_key افزودنی در JSON) + پیشنهادگر هنگام ساخت مسیر بر اساس هدف</span></div>
+      <div class="phase-step"><span class="step-num">۸</span><span>پشتوانهٔ علمی در نقطهٔ تصمیم: پیکر کارت، بانک، پرونده + بازخورد از جلسهٔ انجام‌شده + بج کهنگی شش‌ماهه</span></div>
+    </div>
+    <div class="phase-out"><b>خروجی:</b> درمانگر از ساخت مسیر تا دیدن پشتوانهٔ علمی ≤۳ کلیک — مرجع از دلِ کار روزانه مصرف می‌شود</div>
+  </div>
+
+  <div class="gate-row">
+    <div class="gate-arrow">↓</div>
+    <div class="gate"><div class="gate-label">دروازهٔ G3</div><div class="gate-text">≥۵ مسیر active ساخته‌شده از کتابخانه · ≥۳ بازخورد میدان در صندوق</div></div>
+  </div>
+
+  <div class="phase-group phase-4">
+    <div class="phase-title"><span>فاز ۳ — سنجش و زنده‌ماندن</span><span class="weeks">هفتهٔ ۷ تا ۹ · ۲ تا ۳ سشن</span></div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۹</span><span>سنجهٔ هر مهارت: ریجستری skill-metrics (سه tier) + ستون skill_key روی پروب‌ها — بدون تغییر موتور پیشرفت</span></div>
+      <div class="phase-step"><span class="step-num">۱۰</span><span>سطح‌بندی شواهد L1 تا L4 + راهنمای خانواده و معلم در صفحهٔ توکن‌دار مشارکت</span></div>
+      <div class="phase-step"><span class="step-num">۱۱</span><span>چرخهٔ بازخورد ← نسخهٔ دوم + گزارش پیشرفت per-skill در پرونده</span></div>
+    </div>
+    <div class="phase-out"><b>خروجی:</b> هر مهارت صاحب سنجهٔ مشخص و هر مدخل صاحب شواهد سطح‌دار — حلقهٔ «محتوا ← تجربهٔ میدان ← نسخهٔ بعد» کامل</div>
+  </div>
+
+  <div class="gate-row">
+    <div class="gate-arrow">↓</div>
+    <div class="endpoint">
+      <div class="gate-label">دروازهٔ پایانی</div>
+      <div class="gate-text">≥۳۰ مدخل منتشرشده با ارجاع · هر مهارت صاحب سنجه · چرخهٔ بازخورد کامل → آغاز سطح ۲: «طرح درمان شخصی»</div>
+    </div>
+  </div>
+
+  <div class="foot">قاعدهٔ برش: هیچ چیز ساخته نمی‌شود مگر یک پروندهٔ واقعیِ فعال به آن نیاز اثبات‌شده داشته باشد · کلیدهای درخت immutable اند · بدون ارجاع علمی، انتشار ممنوع</div>
+</div>
+</body>
+</html>
