@@ -80,4 +80,9 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Eyberg, S. M., Nelson, M. M., & Boggs, S. R. (2008). Evidence-based psychosocial treatments for children and adolescents with disruptive behavior. Journal of Clinical Child & Adolescent Psychology, 37(1), 215-237. https://doi.org/10.1080/15374410701820117
+- Kaminski, J. W., Valle, L. A., Filene, J. H., & Boyle, C. L. (2008). A meta-analytic review of components associated with parent training program effectiveness. Journal of Abnormal Child Psychology, 36(4), 567-589. https://doi.org/10.1007/s10802-007-9201-9
+- Thomas, R., & Zimmer-Gembeck, M. J. (2007). Behavioral outcomes of Parent-Child Interaction Therapy and Triple P-Positive Parenting Program: a review and meta-analysis. Journal of Abnormal Child Psychology, 35(3), 475-495. https://doi.org/10.1007/s10802-007-9104-9
+- Vannest, K. J. et al. (2010). Effective Intervention for Behavior With a Daily Behavior Report Card: A Meta-Analysis. School Psychology Review, 39(4), 654-672. https://doi.org/10.1080/02796015.2010.12087748
+- Greene, R. W. et al. (2004). Effectiveness of collaborative problem solving in affectively dysregulated children with oppositional-defiant disorder: initial findings. Journal of Consulting and Clinical Psychology, 72(6), 1157-1164. https://doi.org/10.1037/0022-006X.72.6.1157

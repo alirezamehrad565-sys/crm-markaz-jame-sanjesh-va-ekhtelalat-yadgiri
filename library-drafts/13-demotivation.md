@@ -79,4 +79,7 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Hulleman, C. S., & Harackiewicz, J. M. (2009). Promoting interest and performance in high school science classes. Science, 326(5958), 1410-1412. https://doi.org/10.1126/science.1177067
+- Deci, E. L., Koestner, R., & Ryan, R. M. (1999). A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation. Psychological Bulletin, 125(6), 627-668. https://doi.org/10.1037/0033-2909.125.6.627
+- Su, Y.-L., & Reeve, J. (2011). A meta-analysis of the effectiveness of intervention programs designed to support autonomy. Educational Psychology Review, 23(1), 159-188. https://doi.org/10.1007/s10648-010-9142-7

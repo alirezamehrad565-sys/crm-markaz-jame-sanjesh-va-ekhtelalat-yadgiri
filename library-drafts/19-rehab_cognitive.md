@@ -82,4 +82,7 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Cicerone, K. D., Langenbahn, D. M., Braden, C., Malec, J. F., et al. (2011). Evidence-based cognitive rehabilitation: Updated review of the literature from 2003 through 2008. Archives of Physical Medicine and Rehabilitation, 92(4), 519-530. https://doi.org/10.1016/j.apmr.2010.11.015
+- Gopi, Y., Wilding, E., & Madan, C. R. (2022). Memory rehabilitation: Restorative, specific knowledge acquisition, compensatory, and holistic approaches. Cognitive Processing, 23(4), 537-557. https://doi.org/10.1007/s10339-022-01099-w
+- Limond, J., & Leeke, R. (2005). Practitioner review: Cognitive rehabilitation for children with acquired brain injury. Journal of Child Psychology and Psychiatry, 46(4), 339-352. https://doi.org/10.1111/j.1469-7610.2004.00397.x

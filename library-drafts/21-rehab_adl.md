@@ -82,4 +82,7 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Law, M., Baptiste, S., McColl, M. A., Opzoomer, A., Polatajko, H., & Pollock, N. (1990). The Canadian Occupational Performance Measure: An outcome measure for occupational therapy. Canadian Journal of Occupational Therapy, 57(2), 82-87. https://doi.org/10.1177/000841749005700207
+- Miller, L. T., Polatajko, H. J., Missiuna, C., Mandich, A. D., & Macnab, J. J. (2001). A pilot trial of a cognitive treatment for children with developmental coordination disorder. Human Movement Science, 20(1-2), 183-210. https://doi.org/10.1016/S0167-9457(01)00034-3
+- Graham, F., Rodger, S., & Ziviani, J. (2013). Effectiveness of occupational performance coaching in improving children’s and mothers’ performance and mothers’ self-competence. American Journal of Occupational Therapy, 67(1), 10-18. https://doi.org/10.5014/ajot.2013.004648

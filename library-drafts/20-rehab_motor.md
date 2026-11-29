@@ -81,4 +81,8 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Charles, J. R., Wolf, S. L., Schneider, J. A., & Gordon, A. M. (2006). Efficacy of a child-friendly form of constraint-induced movement therapy in hemiplegic cerebral palsy: A randomized control trial. Developmental Medicine & Child Neurology, 48(8), 635-642. https://doi.org/10.1017/S0012162206001356
+- Gordon, A. M., Schneider, J. A., Chinnan, A., & Charles, J. R. (2007). Efficacy of a hand–arm bimanual intensive therapy (HABIT) in children with hemiplegic cerebral palsy: A randomized control trial. Developmental Medicine & Child Neurology, 49(11), 830-838. https://doi.org/10.1111/j.1469-8749.2007.00830.x
+- Niemeijer, A. S., Smits-Engelsman, B. C. M., & Schoemaker, M. M. (2007). Neuromotor task training for children with developmental coordination disorder: A controlled trial. Developmental Medicine & Child Neurology, 49(6), 406-411. https://doi.org/10.1111/j.1469-8749.2007.00406.x
+- Zwicker, J. G., & Harris, S. R. (2009). A reflection on motor learning theory in pediatric occupational therapy practice. Canadian Journal of Occupational Therapy, 76(1), 29-37. https://doi.org/10.1177/000841740907600108

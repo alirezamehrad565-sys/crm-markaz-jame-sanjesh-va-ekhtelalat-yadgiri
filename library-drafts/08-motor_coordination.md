@@ -79,4 +79,10 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Smits-Engelsman, B. C. M. et al. (2013). Efficacy of interventions to improve motor performance in children with developmental coordination disorder: a combined systematic review and meta-analysis. Developmental Medicine & Child Neurology, 55(3), 229-237. https://doi.org/10.1111/dmcn.12008
+- Miyahara, M., Hillier, S. L., Pridham, L., & Nakagawa, S. (2014). Task-oriented interventions for children with developmental co-ordination disorder. Cochrane Database of Systematic Reviews. https://doi.org/10.1002/14651858.CD010914
+- Niemeijer, A. S., Smits-Engelsman, B. C. M., & Schoemaker, M. M. (2007). Neuromotor task training for children with developmental coordination disorder: a controlled trial. Developmental Medicine & Child Neurology, 49(6), 406-411. https://doi.org/10.1111/j.1469-8749.2007.00406.x
+- Case-Smith, J. (2002). Effectiveness of school-based occupational therapy intervention on handwriting. American Journal of Occupational Therapy, 56(1), 17-25. https://doi.org/10.5014/ajot.56.1.17
+- Blank, R. et al. (2019). International clinical practice recommendations on the definition, diagnosis, assessment, intervention, and psychosocial aspects of developmental coordination disorder. Developmental Medicine & Child Neurology, 61(3), 242-285. https://doi.org/10.1111/dmcn.14132
+- Wilson, P. H. et al. (2013). Understanding performance deficits in developmental coordination disorder: a meta-analysis of recent research. Developmental Medicine & Child Neurology, 55(3), 217-228. https://doi.org/10.1111/j.1469-8749.2012.04436.x

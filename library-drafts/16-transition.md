@@ -79,4 +79,8 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Wilson, S. J., Tanner-Smith, E. E., Lipsey, M. W., Steinka-Fry, K., & Morrison, J. (2011). Dropout prevention and intervention programs: Effects on school completion and dropout among school-aged children and youth: A systematic review. Campbell Systematic Reviews, 7(1), 1–61. https://doi.org/10.4073/csr.2011.8
+- Zeedyk, M. S., Gallacher, J., Henderson, M., Hope, G., Husband, B., & Lindsay, K. (2003). Negotiating the transition from primary to secondary school: Perceptions of pupils, parents and teachers. School Psychology International, 24(1), 67–79. https://doi.org/10.1177/0143034303024001010
+- Rice, F., Frederickson, N., & Seymour, J. (2011). Assessing pupil concerns about transition to secondary school. British Journal of Educational Psychology, 81(2), 244–263. https://doi.org/10.1348/000709910X519333
+- Dockett, S., & Perry, B. (2004). Starting school: Perspectives of Australian children, parents and educators. Journal of Early Childhood Research, 2(2), 171–189. https://doi.org/10.1177/1476718X04042976

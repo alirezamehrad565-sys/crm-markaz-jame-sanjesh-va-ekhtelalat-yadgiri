@@ -79,4 +79,7 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Wade, S. L., Carey, J., & Wolfe, C. R. (2006). An online family intervention to reduce parental distress following pediatric brain injury. Journal of Consulting and Clinical Psychology, 74(3), 445-454. https://doi.org/10.1037/0022-006X.74.3.445
+- King, G. A., King, S. M., Rosenbaum, P. L., & Goffin, R. (1999). Family-centered caregiving and well-being of parents of children with disabilities: Linking process with outcome. Journal of Pediatric Psychology, 24(1), 41-53. https://doi.org/10.1093/jpepsy/24.1.41
+- Wade, S. L., Kurowski, B. G., Kirkwood, M. W., Zhang, N., Cassedy, A., Brown, T. M., Nielsen, B., Stancin, T., & Taylor, H. G. (2015). Online problem-solving therapy after traumatic brain injury: A randomized controlled trial. Pediatrics, 135(2), e487-e495. https://doi.org/10.1542/peds.2014-1386
