@@ -15,6 +15,7 @@ import {
   type EntryProvenance,
   type EntryRecord,
   type EntrySuggestion,
+  type FeedbackDueRecord,
   type FeedbackInput,
   type FeedbackRecord,
   type LibraryDeps,
@@ -778,6 +779,94 @@ export function createInterventionLibraryService(deps: LibraryDeps) {
         for (const r of rows) found.add(r.key);
       }
       return found;
+    },
+
+    async getByKey(key: string): Promise<EntryRecord | null> {
+      // جستجو با کلید پایدار (lib-<هدف>-<۸ نویسه>) — خوراک اکشن «ثبت بازخورد» روی کارت‌های پیونددار
+      const clean = String(key ?? '').trim();
+      if (!/^[a-z0-9][a-z0-9_-]{2,63}$/.test(clean)) return null;
+      const row = await db.queryOne<EntryRow>(
+        `SELECT id, key, title, target_key, sections_json, references_json, status, version,
+                published_version, review_decision, review_note, reviewed_by, submitted_at, reviewed_at,
+                created_by, updated_by, created_at, updated_at
+           FROM intervention_entries WHERE key = ?`,
+        [clean]
+      );
+      if (!row) return null;
+      const skillMap = await skillsForEntries([row.id]);
+      return entryRowToRecord(row, skillMap.get(row.id) ?? []);
+    },
+
+    async feedbackDue(days?: number): Promise<FeedbackDueRecord[]> {
+      // حلقهٔ «بازخورد از جلسهٔ انجام‌شده» (فاز ۲ گام ۸): مدخل‌هایی که entry_keyشان در جلسات
+      // انجام‌شدهٔ پنجرهٔ اخیر به‌کار رفته و هنوز هیچ بازخورد میدانی ندارند. خواندن فقط-خواندنی
+      // از جدول‌های موتور بالینی — هم‌قرارداد absorb کارت‌های اخیر.
+      const win = Math.min(Math.max(Number.isFinite(days) ? Number(days) : 90, 7), 365);
+      const rows = await db.query<{ items_json: string; done_at: string }>(
+        `SELECT ps.items_json, ps.done_at
+           FROM pathway_sessions ps
+           JOIN intervention_paths ip ON ip.id = ps.pathway_id
+          WHERE ip.deleted_at IS NULL AND ps.status = 'done' AND ps.done_at IS NOT NULL
+            AND ps.done_at >= date('now', ?)
+          LIMIT 800`,
+        [`-${win} days`]
+      );
+      const usage = new Map<string, { count: number; lastUsedAt: string }>();
+      for (const r of rows) {
+        let items: unknown[] = [];
+        try {
+          const parsed: unknown = JSON.parse(r.items_json ?? '[]');
+          if (Array.isArray(parsed)) items = parsed;
+        } catch {
+          items = [];
+        }
+        for (const it of items) {
+          const key = (it as { entryKey?: unknown })?.entryKey;
+          if (typeof key !== 'string' || !key) continue;
+          const prev = usage.get(key);
+          const prevLast = prev?.lastUsedAt ?? '';
+          usage.set(key, {
+            count: (prev?.count ?? 0) + 1,
+            lastUsedAt: prevLast > r.done_at ? prevLast : r.done_at
+          });
+        }
+      }
+      if (!usage.size) return [];
+      const found = new Map<string, { id: string; key: string; title: string; published_version: number }>();
+      const keys = [...usage.keys()];
+      for (const chunk of inParamChunks(keys)) {
+        const es = await db.query<{ id: string; key: string; title: string; published_version: number | null; status: string }>(
+          `SELECT id, key, title, published_version, status FROM intervention_entries WHERE key IN (${inPlaceholders(chunk.length)})`,
+          chunk
+        );
+        for (const e of es) {
+          // فقط مدخل زندهٔ منتشرشده — بایگانی‌شده صف بازخورد نمی‌گیرد
+          if (e.status === 'published' && e.published_version !== null) {
+            found.set(e.key, { id: e.id, key: e.key, title: e.title, published_version: e.published_version });
+          }
+        }
+      }
+      const haveFeedback = new Set<string>();
+      const ids = [...found.values()].map((e) => e.id);
+      for (const chunk of inParamChunks(ids)) {
+        const fs = await db.query<{ entry_id: string }>(
+          `SELECT DISTINCT entry_id FROM intervention_feedback WHERE entry_id IN (${inPlaceholders(chunk.length)})`,
+          chunk
+        );
+        for (const f of fs) haveFeedback.add(f.entry_id);
+      }
+      return [...found.values()]
+        .filter((e) => !haveFeedback.has(e.id))
+        .map((e) => ({
+          entryId: e.id,
+          key: e.key,
+          title: e.title,
+          version: e.published_version,
+          usedCount: usage.get(e.key)?.count ?? 0,
+          lastUsedAt: usage.get(e.key)?.lastUsedAt ?? ''
+        }))
+        .sort((a, b) => b.lastUsedAt.localeCompare(a.lastUsedAt))
+        .slice(0, 20);
     }
   };
 }

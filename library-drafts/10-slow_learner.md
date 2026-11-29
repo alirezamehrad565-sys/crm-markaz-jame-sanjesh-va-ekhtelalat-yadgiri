@@ -81,4 +81,8 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Stockard, J., Wood, T. W., Coughlin, C., & Rasplica Khoury, C. (2018). The effectiveness of Direct Instruction curricula: A meta-analysis of a half century of research. Review of Educational Research, 88(4), 479-507. https://doi.org/10.3102/0034654317751919
+- Bouck, E. C., Satsangi, R., & Park, J. (2018). The concrete-representational-abstract approach for students with learning disabilities: An evidence-based practice synthesis. Remedial and Special Education, 39(4), 211-228. https://doi.org/10.1177/0741932517721712
+- Binder, C. (1996). Behavioral fluency: Evolution of a new paradigm. The Behavior Analyst, 19(2), 163-197. https://doi.org/10.1007/BF03393163
+- Rohrbeck, C. A., Ginsburg-Block, M. D., Fantuzzo, J. W., & Miller, T. R. (2003). Peer-assisted learning interventions with elementary school students: A meta-analytic review. Journal of Educational Psychology, 95(2), 240-257. https://doi.org/10.1037/0022-0663.95.2.240

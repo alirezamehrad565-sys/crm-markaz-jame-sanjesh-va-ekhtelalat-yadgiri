@@ -29,7 +29,8 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
     type: it.type ?? 'instruction',
     text: it.text ?? '',
     done: it.done === true,
-    linkId: it.linkId ?? null
+    linkId: it.linkId ?? null,
+    entryKey: it.entryKey ?? null // پیوند مدخل کتابخانهٔ مداخلات — در نوشتن با entry_key سرور می‌رود
   }));
 
   const rowsBox = el('div', { class: 'plan-cards' });
@@ -109,7 +110,7 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
 
   function addCard(card) {
     if (state.length >= 10) { toast('حداکثر ۱۰ کارت برای هر جلسه'); return; }
-    state.push({ type: card.type ?? 'instruction', text: card.text ?? '', done: false, linkId: card.linkId ?? null });
+    state.push({ type: card.type ?? 'instruction', text: card.text ?? '', done: false, linkId: card.linkId ?? null, entryKey: card.entryKey ?? null });
     render();
   }
 
@@ -124,7 +125,8 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
     }) }) }, icon('download', 12), 'کارت آماده');
   const addRecentBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
     title: 'افزودن سریع از کارت‌های قبلی تیم — بدون دوباره‌نویسی',
-    onclick: () => openRecentCardsPicker({ onPick: (c) => addCard({ type: c.type, text: c.text, linkId: c.linkId }) }) },
+    // entryKey هم پاس می‌شود تا انتخاب کارت قدیمیِ مرجع، پیوند کتابخانه را زنده نگه دارد
+    onclick: () => openRecentCardsPicker({ onPick: (c) => addCard({ type: c.type, text: c.text, linkId: c.linkId, entryKey: c.entryKey }) }) },
     icon('sparkles', 12), 'کارت‌های قبلی');
   const addEventBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
     onclick: () => openEventPicker({ onPick: (t) => addCard({ type: 'event', text: t.title }) }) },
@@ -142,7 +144,8 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
   return {
     el: wrap,
     collect: () => state
-      .map((c) => ({ type: c.type, text: c.text.trim(), done: c.done === true, linkId: c.linkId }))
+      // wire سرور snake_case است: link_id و entry_key — وگرنه zod کلید ناشناس را حذف و پیوند را در هر ذخیره پاک می‌کرد
+      .map((c) => ({ type: c.type, text: c.text.trim(), done: c.done === true, link_id: c.linkId ?? null, entry_key: c.entryKey ?? null }))
       .filter((c) => c.text),
     addCard
   };
@@ -176,7 +179,9 @@ export function openRecentCardsPicker({ onPick } = {}) {
         el('div', { class: 'expick-row__meta' },
           el('span', { class: `badge badge--neutral path-session__item ${cardTypeBadgeClass(c.type)}` }, SESSION_ITEM_LABELS[c.type] ?? c.type),
           c.usageCount > 1 ? el('span', { class: 'cell-sub' }, `${fa(c.usageCount)} بار استفاده`) : null,
-          c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به کتابخانه') : null)),
+          c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به کتابخانه') : null,
+          // چیپ کارت مرجع: این کارت به مدخل کتابخانهٔ مداخلات گره خورده (entryKey)
+          c.entryKey ? el('span', { class: 'plan-chip-link', title: 'کارت مرجع از کتابخانهٔ مداخلات' }, icon('book', 11), 'مرجع کتابخانه') : null)),
       el('button', { class: 'btn btn--soft btn--sm', type: 'button',
         onclick: () => { onPick?.(c); close(); } }, icon('plus', 13), 'افزودن')
     )));

@@ -6,6 +6,7 @@ export type {
   EntryRecord,
   EntryStatus,
   EntrySuggestion,
+  FeedbackDueRecord,
   FeedbackRecord,
   FeedbackStatus,
   InterventionLibraryService,

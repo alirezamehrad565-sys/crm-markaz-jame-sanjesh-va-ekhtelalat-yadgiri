@@ -1,6 +1,6 @@
 {
   "_comment": "مانیفست باندل کلاینت؛ گات بودجه (perf-budget.mjs) از این می‌خواند. فایل ساخته‌شده است — دستی ویرایش نشود.",
-  "boot": "boot.23N3XZ3L.js",
+  "boot": "boot.QNOQPMBB.js",
   "bootImports": [
     "chunk.KPX3C6MD.js",
     "chunk.5JDSB6Z2.js",
@@ -10,7 +10,7 @@
   ],
   "outputs": [
     {
-      "name": "appointments.45UFX7VW.js",
+      "name": "appointments.FSK2AJRK.js",
       "raw": 44724,
       "gz": 14298,
       "role": "lazy"
@@ -28,16 +28,16 @@
       "role": "lazy"
     },
     {
-      "name": "boot.23N3XZ3L.js",
-      "raw": 82906,
-      "gz": 25915,
-      "role": "boot"
-    },
-    {
       "name": "boot.HWLBJLTJ.js",
       "raw": 1121,
       "gz": 615,
       "role": "lazy"
+    },
+    {
+      "name": "boot.QNOQPMBB.js",
+      "raw": 82906,
+      "gz": 25913,
+      "role": "boot"
     },
     {
       "name": "bug-report.FXYPBH33.js",
@@ -136,12 +136,6 @@
       "role": "lazy"
     },
     {
-      "name": "chunk.HVD5VSMU.js",
-      "raw": 13519,
-      "gz": 4810,
-      "role": "lazy"
-    },
-    {
       "name": "chunk.IT42JHM5.js",
       "raw": 5804,
       "gz": 2398,
@@ -181,6 +175,12 @@
       "name": "chunk.L3SAN4M6.js",
       "raw": 9665,
       "gz": 3782,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.LU2HSYD7.js",
+      "raw": 13770,
+      "gz": 4873,
       "role": "lazy"
     },
     {
@@ -322,9 +322,9 @@
       "role": "lazy"
     },
     {
-      "name": "intervention-library.QRKI5XW3.js",
-      "raw": 26468,
-      "gz": 7764,
+      "name": "intervention-library.645Q3TR6.js",
+      "raw": 29038,
+      "gz": 8624,
       "role": "lazy"
     },
     {
@@ -418,9 +418,9 @@
       "role": "lazy"
     },
     {
-      "name": "student-profile.HD2XFJQQ.js",
-      "raw": 179920,
-      "gz": 51997,
+      "name": "student-profile.SRLKORRI.js",
+      "raw": 181661,
+      "gz": 52543,
       "role": "lazy"
     },
     {
@@ -430,7 +430,7 @@
       "role": "lazy"
     },
     {
-      "name": "treatment-plans.EATOA4O6.js",
+      "name": "treatment-plans.PPHLO6JP.js",
       "raw": 10979,
       "gz": 4174,
       "role": "lazy"
@@ -460,7 +460,7 @@
       "role": "lazy"
     },
     {
-      "name": "working-day.EZY4FNAS.js",
+      "name": "working-day.Q3KXBDKU.js",
       "raw": 32006,
       "gz": 10170,
       "role": "lazy"
@@ -468,7 +468,7 @@
   ],
   "totals": {
     "files": 76,
-    "raw": 1437549,
-    "gz": 466304
+    "raw": 1442111,
+    "gz": 467771
   }
 }

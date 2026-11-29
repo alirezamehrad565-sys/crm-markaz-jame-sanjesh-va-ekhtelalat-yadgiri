@@ -105,6 +105,20 @@ export function versionLabel(entry) {
     : `v${fa(entry.version ?? 1)}`;
 }
 
+/** بج کهنگی شش‌ماههٔ «پشتوانهٔ علمی» — هم‌قرارداد با LIBRARY_STALE_AFTER_DAYS = ۱۸۰ روز سمت سرور.
+ * stale پاسخ سرور حکم دارد؛ غایب بودنش از ageDays > staleAfterDays نتیجه می‌شود (پیشنهادگر).
+ * خروجی { label, cls } فقط با کلاس‌های بج موجود و ارقام فارسی — مصرف در پنل پشتوانه و جعبهٔ پیشنهاد مسیر. */
+export function freshnessBadgeOf(meta = {}) {
+  const { stale = null, ageDays = null, staleAfterDays = 180 } = meta ?? {};
+  const limitRaw = Number(staleAfterDays);
+  const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.round(limitRaw) : 180;
+  const age = Number(ageDays); // حواس: Number(null/'') = ۰ — نبودِ سن باید قبل از تبدیل گارد شود
+  const hasAge = ageDays != null && String(ageDays).trim() !== '' && Number.isFinite(age) && age >= 0;
+  const isStale = stale === true || (hasAge && age > limit);
+  if (isStale) return { label: `کهنه — بیش از ${fa(limit)} روز از انتشار`, cls: 'badge--warning' };
+  return { label: hasAge ? `به‌روز — ${fa(Math.round(age))} روز از انتشار` : 'به‌روز', cls: 'badge--success' };
+}
+
 // ─── سازنده‌های DOM مشترک (بی‌حالت) ───
 
 function statusBadgeOf(entry) {
@@ -149,8 +163,118 @@ function skillsBlock(keys) {
       : el('span', { class: 'cell-sub' }, 'بدون پیوند مهارت'));
 }
 
+/* پشتوانهٔ علمی در نقطهٔ تصمیم — بلوک details تنبل: fetch فقط روی باز کردن (الگوی toggle پنل پراپ).
+   بازشدن معمولی مودال جزئیات هیچ fetch اضافه نمی‌زند؛ فقط منتشرنشده خط کوچک توضیح می‌گیرد. */
+function provenanceBlockOf(entry) {
+  if (entry.status !== 'published') {
+    return el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } },
+      'پشتوانه پس از انتشار نسخه ساخته می‌شود.');
+  }
+  const listBox = el('div', { class: 'rehab-fx-guide__body' });
+  const details = el('details', { class: 'science-guide' },
+    el('summary', {}, icon('compass', 13), 'پشتوانهٔ علمی'),
+    listBox);
+  let loaded = false;
+  details.addEventListener('toggle', () => { if (details.open && !loaded) load(); });
+  async function load() {
+    loaded = true;
+    listBox.replaceChildren(loadingState('در حال دریافت پشتوانه…'));
+    // نام داور/ناشر از فهرست همکاران — الگوی exercise-pick: در دسترس نبود، سطر نام بی‌صدا می‌افتد
+    let staffNames = new Map();
+    try {
+      const [provRes, names] = await Promise.all([
+        api.get(`/api/library/entries/${entry.id}/provenance`),
+        api.get('/api/staff')
+          .then((r) => {
+            const items = Array.isArray(r.data) ? r.data : r.data?.items ?? [];
+            return new Map(items.map((s) => [s.id, s.fullName]));
+          })
+          .catch(() => new Map())
+      ]);
+      const prov = provRes?.data ?? null;
+      staffNames = names;
+      if (!details.isConnected) return; // نتیجه حتی با بستنِ زودهنگام رندر می‌ماند — باز کردن دوباره خالی نیست
+      if (!prov || !prov.publishedAt) {
+        listBox.replaceChildren(el('div', { class: 'cell-sub' }, 'پشتوانه‌ای برای نمایش نیست'));
+        return;
+      }
+      const fresh = freshnessBadgeOf(prov);
+      const refs = Array.isArray(prov.references) ? prov.references : [];
+      const nameOf = (id) => (id ? staffNames.get(id) ?? null : null);
+      const whoLine = [nameOf(prov.publishedBy) ? `ناشر: ${nameOf(prov.publishedBy)}` : null, nameOf(prov.reviewedBy) ? `داور: ${nameOf(prov.reviewedBy)}` : null]
+        .filter(Boolean)
+        .join(' — ');
+      listBox.replaceChildren(
+        el('div', { class: 'exb-grades', style: { marginBottom: 'var(--sp-2)' } },
+          el('span', { class: 'badge badge--neutral' }, `${fa(refs.length)} ارجاع`),
+          el('span', { class: `badge ${fresh.cls}` }, fresh.label),
+          el('span', { class: 'badge badge--neutral' }, `نسخهٔ v=${fa(prov.version ?? 1)}`)),
+        refs.length
+          ? el('ol', { style: { margin: '0', paddingInlineStart: 'var(--sp-4)' } }, ...refs.map((r) => el('li', { class: 'cell-sub' }, r)))
+          : el('div', { class: 'cell-sub' }, 'بدون ارجاع ثبت‌شده در نسخهٔ منتشرشده'),
+        el('div', { class: 'cell-sub' },
+          `منتشرشده در ${formatJalaliNumeric(String(prov.publishedAt).slice(0, 10))}${whoLine ? ` — ${whoLine}` : ''}`));
+    } catch (err) {
+      if (!details.isConnected) return;
+      listBox.replaceChildren(el('div', { class: 'cell-sub', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
+        `دریافت پشتوانه ناموفق بود — ${err?.message ?? ''}`,
+        el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => load() }, icon('refresh', 12), 'تلاش دوباره')));
+    }
+  }
+  return details;
+}
+
 function canUse() {
   return Boolean(session.user && ['manager', 'therapist'].includes(session.user.role));
+}
+
+/* مودال بازخورد میدان — export سطح فایل: علاوه بر این نما، پنل جلسات پرونده (clinical-insights.js)
+   با import داینامیک lazy همین را باز می‌کند تا بازخوردِ «جلسهٔ انجام‌شده» روی کارت مرجع کتابخانه بسته شود.
+   entry = رکورد کامل مدخل (EntryRecord) — ثبت با POST /api/library/entries/:id/feedback (کد موجود). */
+export function openLibraryFeedbackModal(entry) {
+  let kind = 'helpful';
+  const kindChips = el('div', { class: 'exb-grades', role: 'radiogroup', 'aria-label': 'نوع بازخورد' },
+    ...Object.entries(FEEDBACK_KIND_LABELS).map(([k, label]) => el('button', {
+      type: 'button',
+      class: `chip${k === kind ? ' is-active' : ''}`,
+      role: 'radio',
+      'aria-checked': String(k === kind),
+      style: { cursor: 'pointer' },
+      onclick: (e) => {
+        kind = k;
+        for (const c of e.currentTarget.parentElement.querySelectorAll('.chip')) {
+          c.classList.remove('is-active');
+          c.setAttribute('aria-checked', 'false');
+        }
+        e.currentTarget.classList.add('is-active');
+        e.currentTarget.setAttribute('aria-checked', 'true');
+      }
+    }, icon(FEEDBACK_KIND_ICONS[k] ?? 'note', 13), label)));
+  const bodyTa = el('textarea', { class: 'textarea', rows: 4, maxlength: 2000, placeholder: 'در اجرای واقعی چه گذشت؟ چه چیزی کار کرد و چه چیزی نه؟ (حداقل ۳ نویسه)', 'aria-label': 'متن بازخورد' });
+  let closeModal = null;
+  const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, 'ثبت بازخورد');
+  async function onSave() {
+    if (saveBtn.disabled) return;
+    const text = bodyTa.value.trim();
+    if (text.length < 3) { toast('متن بازخورد حداقل ۳ نویسه است', 'warning'); bodyTa.focus(); return; }
+    saveBtn.disabled = true;
+    try {
+      await api.post(`/api/library/entries/${entry.id}/feedback`, { kind, body: text });
+      toast('بازخورد ثبت شد — گزارش میدانی شما در صندوق بازخورد می‌آید', 'success');
+      closeModal?.();
+    } catch (err) { toastError(err); } finally { saveBtn.disabled = false; }
+  }
+  openModal({
+    title: `بازخورد میدانی — ${entry.title}`,
+    body: el('div', { class: 'form-grid' },
+      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نوع بازخورد'), kindChips),
+      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'متن بازخورد', el('span', { class: 'req' }, ' *')), bodyTa,
+        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, `بازخورد به نسخهٔ ${versionLabel(entry)} این مدخل گره می‌خورد`))),
+    actions: [
+      (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
+      (c) => { closeModal = c; return saveBtn; }
+    ]
+  });
 }
 
 // ─── نما ───
@@ -262,52 +386,6 @@ export async function renderInterventionLibrary(container) {
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نتیجهٔ داوری'), decision),
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'یادداشت داوری'), note,
           el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'یادداشت داوری برای مؤلف نمایش داده می‌شود — برای ردّ الزامی است'))),
-      actions: [
-        (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
-        (c) => { closeModal = c; return saveBtn; }
-      ]
-    });
-  }
-
-  function openFeedbackModal(entry) {
-    let kind = 'helpful';
-    const kindChips = el('div', { class: 'exb-grades', role: 'radiogroup', 'aria-label': 'نوع بازخورد' },
-      ...Object.entries(FEEDBACK_KIND_LABELS).map(([k, label]) => el('button', {
-        type: 'button',
-        class: `chip${k === kind ? ' is-active' : ''}`,
-        role: 'radio',
-        'aria-checked': String(k === kind),
-        style: { cursor: 'pointer' },
-        onclick: (e) => {
-          kind = k;
-          for (const c of e.currentTarget.parentElement.querySelectorAll('.chip')) {
-            c.classList.remove('is-active');
-            c.setAttribute('aria-checked', 'false');
-          }
-          e.currentTarget.classList.add('is-active');
-          e.currentTarget.setAttribute('aria-checked', 'true');
-        }
-      }, icon(FEEDBACK_KIND_ICONS[k] ?? 'note', 13), label)));
-    const bodyTa = el('textarea', { class: 'textarea', rows: 4, maxlength: 2000, placeholder: 'در اجرای واقعی چه گذشت؟ چه چیزی کار کرد و چه چیزی نه؟ (حداقل ۳ نویسه)', 'aria-label': 'متن بازخورد' });
-    let closeModal = null;
-    const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, 'ثبت بازخورد');
-    async function onSave() {
-      if (saveBtn.disabled) return;
-      const text = bodyTa.value.trim();
-      if (text.length < 3) { toast('متن بازخورد حداقل ۳ نویسه است', 'warning'); bodyTa.focus(); return; }
-      saveBtn.disabled = true;
-      try {
-        await api.post(`/api/library/entries/${entry.id}/feedback`, { kind, body: text });
-        toast('بازخورد ثبت شد — گزارش میدانی شما در صندوق بازخورد می‌آید', 'success');
-        closeModal?.();
-      } catch (err) { toastError(err); } finally { saveBtn.disabled = false; }
-    }
-    openModal({
-      title: `بازخورد میدانی — ${entry.title}`,
-      body: el('div', { class: 'form-grid' },
-        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نوع بازخورد'), kindChips),
-        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'متن بازخورد', el('span', { class: 'req' }, ' *')), bodyTa,
-          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, `بازخورد به نسخهٔ ${versionLabel(entry)} این مدخل گره می‌خورد`))),
       actions: [
         (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
         (c) => { closeModal = c; return saveBtn; }
@@ -542,6 +620,8 @@ export async function renderInterventionLibrary(container) {
               el('div', { class: 'field__label' }, 'یادداشت داوری'),
               el('p', { style: { margin: '0', whiteSpace: 'pre-wrap' } }, entry.reviewNote))
           : null),
+      // پشتوانهٔ علمی — بعد از مهارت‌ها/یادداشت داوری، قبل از خط تاریخ؛ fetch تنبل فقط روی باز کردن
+      provenanceBlockOf(entry),
       el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } },
         `آخرین به‌روزرسانی: ${formatJalaliNumeric((entry.updatedAt ?? '').slice(0, 10))}${entry.submittedAt ? ` — ارسال به داوری: ${formatJalaliNumeric(entry.submittedAt.slice(0, 10))}` : ''}`));
 
@@ -554,7 +634,7 @@ export async function renderInterventionLibrary(container) {
       else if (key === 'review') flow.push(() => el('button', { class: 'btn btn--soft', type: 'button', onclick: runThen(() => openReviewModal(entry)) }, icon('shield', 14), 'داوری'));
       else if (key === 'publish') flow.push(() => el('button', { class: 'btn btn--primary', type: 'button', onclick: runThen(() => publishEntry(entry)) }, icon('check', 14), 'انتشار'));
       else if (key === 'supersede') flow.push(() => el('button', { class: 'btn btn--soft', type: 'button', onclick: runThen(() => supersedeEntry(entry)) }, icon('copy', 14), 'بازکردن نسخهٔ تازه'));
-      else if (key === 'feedback') flow.push(() => el('button', { class: 'btn btn--ghost', type: 'button', onclick: runThen(() => openFeedbackModal(entry)) }, icon('note', 14), 'بازخورد'));
+      else if (key === 'feedback') flow.push(() => el('button', { class: 'btn btn--ghost', type: 'button', onclick: runThen(() => openLibraryFeedbackModal(entry)) }, icon('note', 14), 'بازخورد'));
       else if (key === 'versions') flow.push(() => el('button', { class: 'btn btn--ghost', type: 'button', onclick: runThen(() => openVersionsModal(entry)) }, icon('clock', 14), 'نسخه‌ها'));
     }
 
@@ -576,7 +656,7 @@ export async function renderInterventionLibrary(container) {
       else if (key === 'review') btns.push(el('button', { class: 'btn btn--soft btn--sm', title: 'داوری این مدخل — تأیید یا ردّ با یادداشت', onclick: () => openReviewModal(entry) }, icon('shield', 13), 'داوری'));
       else if (key === 'publish') btns.push(el('button', { class: 'btn btn--primary btn--sm', title: 'انتشار نسخهٔ تغییرناپذیر — بدون ارجاع منتشر نمی‌شود', onclick: () => publishEntry(entry) }, icon('check', 13), 'انتشار'));
       else if (key === 'supersede') btns.push(el('button', { class: 'btn btn--soft btn--sm', title: 'نسخهٔ منتشرشده قفل است — برای ویرایش، نسخهٔ تازه باز کنید', onclick: () => supersedeEntry(entry) }, icon('copy', 13), 'بازکردن نسخهٔ تازه'));
-      else if (key === 'feedback') btns.push(el('button', { class: 'btn btn--ghost btn--sm', title: 'ثبت بازخورد میدان (مفید/مشکل/پیشنهاد)', onclick: () => openFeedbackModal(entry) }, icon('note', 13), 'بازخورد'));
+      else if (key === 'feedback') btns.push(el('button', { class: 'btn btn--ghost btn--sm', title: 'ثبت بازخورد میدان (مفید/مشکل/پیشنهاد)', onclick: () => openLibraryFeedbackModal(entry) }, icon('note', 13), 'بازخورد'));
       else if (key === 'versions') btns.push(el('button', { class: 'btn btn--ghost btn--sm', title: 'نسخه‌های تغییرناپذیر', onclick: () => openVersionsModal(entry) }, icon('clock', 13), 'نسخه‌ها'));
     }
     return btns;

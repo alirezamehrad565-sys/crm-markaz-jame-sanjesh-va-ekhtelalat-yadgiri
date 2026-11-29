@@ -81,4 +81,10 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Law, J., Garrett, Z., & Nye, C. (2003). Speech and language therapy interventions for children with primary speech and language delay or disorder. Cochrane Database of Systematic Reviews. https://doi.org/10.1002/14651858.CD004110
+- Law, J., Dennis, J., & Charlton, J. J. V. (2017). Speech and language therapy interventions for children with primary speech and/or language disorders. Cochrane Database of Systematic Reviews. https://doi.org/10.1002/14651858.CD012490
+- Roberts, M. Y., & Kaiser, A. P. (2011). The effectiveness of parent-implemented language interventions: A meta-analysis. American Journal of Speech-Language Pathology, 20(3), 180-199. https://doi.org/10.1044/1058-0360(2011/10-0055)
+- Marulis, L. M., & Neuman, S. B. (2010). The effects of vocabulary intervention on young children's word learning: A meta-analysis. Review of Educational Research, 80(3), 300-335. https://doi.org/10.3102/0034654310377087
+- Spencer, T. D., & Petersen, D. B. (2020). Narrative intervention: Principles to practice. Language, Speech, and Hearing Services in Schools, 51(4), 1081-1096. https://doi.org/10.1044/2020_LSHSS-20-00015
+- Bishop, D. V. M., Snowling, M. J., Thompson, P. A., & Greenhalgh, T. (2017). Phase 2 of CATALISE: a multinational and multidisciplinary Delphi consensus study of problems with language development: Terminology. Journal of Child Psychology and Psychiatry, 58(10), 1068-1080. https://doi.org/10.1111/jcpp.12721

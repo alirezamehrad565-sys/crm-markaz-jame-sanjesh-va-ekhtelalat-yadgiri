@@ -63,6 +63,13 @@ export function registerInterventionLibraryRoutes(app: AppHono, service: Interve
     return c.json({ data: created }, 201);
   });
 
+  // جستجو با کلید پایدار — خوراک اکشن «ثبت بازخورد» روی کارت‌های پیونددار (فاز ۲)؛ پیش از روت :id
+  app.get('/api/library/entries/by-key/:key', async (c) => {
+    const entry = await service.getByKey(c.req.param('key'));
+    if (!entry) throw new NotFoundError('مدخل');
+    return c.json({ data: entry }, 200);
+  });
+
   app.get('/api/library/entries/:id', async (c) => {
     const entry = await service.getById(UuidSchema.parse(c.req.param('id')));
     if (!entry) throw new NotFoundError('مدخل');
@@ -134,6 +141,13 @@ export function registerInterventionLibraryRoutes(app: AppHono, service: Interve
     const provenance = await service.getProvenance(UuidSchema.parse(c.req.param('id')));
     if (!provenance) throw new NotFoundError('مدخل');
     return c.json({ data: provenance }, 200);
+  });
+
+  // صف بازخورد میدانی — مدخل‌های به‌کاررفته در جلسات انجام‌شدهٔ اخیر بدون بازخورد (فاز ۲ گام ۸)
+  app.get('/api/library/feedback-due', async (c) => {
+    const days = c.req.query('days') ? Number(c.req.query('days')) : undefined;
+    const items = await service.feedbackDue(days);
+    return c.json({ data: items }, 200);
   });
 
   // ─── بازخورد میدان ───

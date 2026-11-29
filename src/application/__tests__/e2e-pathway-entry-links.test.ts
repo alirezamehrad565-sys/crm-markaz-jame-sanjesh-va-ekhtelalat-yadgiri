@@ -152,3 +152,103 @@ describe('پیوند کارت جلسه به مدخل کتابخانه (entry_key
     expect(JSON.stringify(bad.body)).toContain('منتشرشده');
   });
 });
+
+describe('حلقهٔ بازخورد از جلسهٔ انجام‌شده (feedback-due + by-key — فاز ۲ گام ۸)', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let manager: Api;
+  let ali: Api;
+  let maryam: Api;
+  let publishedKey = '';
+  let draftKey = '';
+  let entryId = '';
+  let pathId = '';
+
+  beforeAll(async () => {
+    A = createTestApp();
+    manager = await asRole(A, 'manager');
+    ali = await asRole(A, 'therapist');
+    maryam = new Api(A, await loginToken(A, 'maryam'));
+
+    // یک مدخل منتشرشده (با گردش کامل) + یک پیش‌نویس برای گیت و قرارداد by-key
+    const created = await manager.post('/api/library/entries', {
+      title: 'مرجع حلقهٔ بازخورد — دیسکالکولی',
+      target_key: 'dyscalculia',
+      sections: SECTIONS_FULL,
+      references: ['Butterworth & Varma (2011) — Dyscalculia: From brain to education, Science']
+    });
+    entryId = dataOf<{ id: string }>(created).id;
+    await manager.post(`/api/library/entries/${entryId}/submit`);
+    await maryam.post(`/api/library/entries/${entryId}/review`, { decision: 'approved' });
+    await manager.post(`/api/library/entries/${entryId}/publish`);
+    publishedKey = dataOf<{ key: string }>(created).key;
+
+    const draft = await manager.post('/api/library/entries', {
+      title: 'پیش‌نویس حلقهٔ بازخورد — بی‌ارجاع',
+      target_key: 'dyscalculia',
+      sections: SECTIONS_FULL
+    });
+    draftKey = dataOf<{ key: string }>(draft).key;
+
+    const tpl = await ali.post('/api/pathway-templates', {
+      key: 'tpl-feedback-loop-1',
+      title: 'قالب حلقهٔ بازخورد',
+      protocol: 'learning',
+      target_key: 'dyscalculia',
+      sessions: [{ title: 'جلسهٔ ۱ — اجرای مرجع', items: [{ type: 'instruction', text: 'مرجع را اجرا کن', entry_key: publishedKey }] }]
+    });
+    expect(tpl.status).toBe(201);
+
+    const studentId = (await createStudent(ali)).id;
+    const pathRes = await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl-feedback-loop-1' });
+    expect(pathRes.status).toBe(201);
+    const path = dataOf<PathBody>(pathRes);
+    pathId = path.id;
+    // جلسه انجام می‌شود — نقطهٔ تریگر حلقهٔ بازخورد
+    const done = await ali.patch(`/api/clinical-paths/${pathId}/sessions/${path.sessions[0].id}`, { status: 'done' });
+    expect(done.status).toBe(200);
+  });
+
+  it('مدخل به‌کاررفته در جلسهٔ انجام‌شدهٔ تازه → صف بازخورد (با شمار استفاده)', async () => {
+    const res = await ali.get('/api/library/feedback-due');
+    expect(res.status).toBe(200);
+    const items = (res.body as { data: { key: string; usedCount: number; lastUsedAt: string; version: number; entryId: string }[] }).data;
+    const row = items.find((x) => x.key === publishedKey);
+    expect(row).toBeTruthy();
+    expect(row!.usedCount).toBeGreaterThanOrEqual(1);
+    expect(row!.lastUsedAt).toBeTruthy();
+    expect(row!.version).toBe(1);
+    expect(row!.entryId).toBe(entryId);
+  });
+
+  it('پنجرهٔ روز: جلسهٔ کهنه‌تر از ۹۰ روز پیش‌فرض حذف؛ با پنجرهٔ ۳۶۵ برمی‌گردد', async () => {
+    A.sql.exec(`UPDATE pathway_sessions SET done_at = datetime('now', '-120 days') WHERE pathway_id = '${pathId}'`);
+    const fresh = await ali.get('/api/library/feedback-due');
+    expect((fresh.body as { data: { key: string }[] }).data.map((x) => x.key)).not.toContain(publishedKey);
+    const wide = await ali.get('/api/library/feedback-due?days=365');
+    expect((wide.body as { data: { key: string }[] }).data.map((x) => x.key)).toContain(publishedKey);
+    const badDays = await ali.get('/api/library/feedback-due?days=2'); // زیر کف ۷ → clamp به ۷؛ جلسهٔ ۱۲۰ روزه حذف
+    expect((badDays.body as { data: { key: string }[] }).data.map((x) => x.key)).not.toContain(publishedKey);
+  });
+
+  it('پس از ثبت بازخورد میدانی → از صف خارج (حتی با پنجرهٔ بزرگ)؛ بازخورد روی منتشرنشده ۴۰۹', async () => {
+    const fb = await ali.post(`/api/library/entries/${entryId}/feedback`, { kind: 'helpful', body: 'گام‌بندی در میدان جواب داد' });
+    expect(fb.status).toBe(201);
+    const wide = await ali.get('/api/library/feedback-due?days=365');
+    expect((wide.body as { data: { key: string }[] }).data.map((x) => x.key)).not.toContain(publishedKey);
+  });
+
+  it('جستجو با کلید پایدار: منتشرشده ۲۰۰، پیش‌نویس ۲۰۰ با status، ناشناخته و فرمت خراب ۴۰۴', async () => {
+    const pub = await ali.get(`/api/library/entries/by-key/${publishedKey}`);
+    expect(pub.status).toBe(200);
+    expect(dataOf<{ key: string; status: string }>(pub).status).toBe('published');
+
+    const draft = await manager.get(`/api/library/entries/by-key/${draftKey}`);
+    expect(draft.status).toBe(200);
+    expect(dataOf<{ key: string; status: string }>(draft).status).toBe('draft');
+
+    const ghost = await ali.get('/api/library/entries/by-key/lib-dyslexia-ghost99');
+    expect(ghost.status).toBe(404);
+    const badFormat = await ali.get('/api/library/entries/by-key/BAD KEY!');
+    expect(badFormat.status).toBe(404);
+  });
+});

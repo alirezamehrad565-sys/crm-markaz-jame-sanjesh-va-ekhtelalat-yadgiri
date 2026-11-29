@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api, qs } from './api.js';
 import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, loadingState, scienceNote } from './ui.js';
 import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatJalaliShort, formatStoredJalaliNumeric, parseJalaliInput, tehranDayRange, tehranTodayYmd, tehranYmdOfIso, toJalali, gradeLabel } from './format.js'; // enDigits/جلالی برای فرم پراپ
 import { lineChart } from './charts.js'; // روند پراپ پیشروی با خط ملاک
@@ -1051,7 +1051,7 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
       return true;
     } catch (err) { toastError(err); return false; }
   };
-  formModal({
+  const { form } = formModal({
     title: `${BASIS_META.goalModalTitle} — «${targetTitle}»`,
     submitLabel: 'ثبت هدف و ادامه',
     secondary: { label: BASIS_META.goalSkip, onClick: async () => proceed(null) },
@@ -1065,6 +1065,37 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
       return proceed(goal);
     }
   });
+
+  // جعبهٔ «مدخل‌های مرجع این هدف» — پشتوانهٔ علمی در نقطهٔ تصمیم؛ فقط اطلاع‌رسانی است
+  // (افزودن کارت مرجع در جلسات جدا انجام می‌شود) و خطای آن مسیر ثبت هدف را نمی‌بندد.
+  const refContent = el('div', { class: 'cell-sub' }, 'در حال بررسی کتابخانهٔ مداخلات…');
+  form.appendChild(el('div', { class: 'field span-2' },
+    el('div', { class: 'field__label' }, 'مدخل‌های مرجع این هدف'),
+    refContent));
+  void (async () => {
+    let lib = null;
+    let items = [];
+    try {
+      const [mod, res] = await Promise.all([
+        import('./views/intervention-library.js'), // ماژول کتابخانه lazy — الگوی lazyView
+        api.get(`/api/library/suggest${qs({ target_key: targetKey, limit: 3 })}`)
+      ]);
+      lib = mod;
+      items = res.data ?? [];
+    } catch { /* جعبهٔ اطلاع‌رسانی — شکست fetch ثبت هدف را مسدود نمی‌کند */ }
+    if (!refContent.isConnected) return;
+    if (!lib) { refContent.textContent = 'نمایش مدخل‌های مرجع ناموفق بود.'; return; }
+    if (!items.length) { refContent.textContent = 'مدخل منتشرشده‌ای برای این هدف ثبت نشده.'; return; }
+    refContent.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', alignItems: 'flex-start' } },
+      ...items.map((s) => {
+        const fresh = lib.freshnessBadgeOf(s); // بج کهنگی: stale پاسخ یا ageDays > ۱۸۰
+        return el('div', { class: 'exb-grades' },
+          el('b', {}, s.title),
+          el('span', { class: 'badge badge--neutral' }, `نسخهٔ v=${fa(s.version ?? 1)}`),
+          el('span', { class: 'badge badge--neutral' }, `${fa(s.referencesCount ?? 0)} ارجاع`),
+          el('span', { class: `badge ${fresh.cls}` }, fresh.label));
+      })));
+  })();
 }
 
 function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, basis }) {
@@ -1396,6 +1427,25 @@ async function openLinkedExercisePreview(exerciseId) {
   });
 }
 
+// بازخورد میدان برای مدخل کتابخانه از روی کارت جلسهٔ انجام‌شده — بستن حلقهٔ «بازخورد از جلسهٔ انجام‌شده».
+// ماژول کتابخانه با import داینامیک lazy می‌آید (الگوی lazyView در app.js — بودجهٔ boot دست نمی‌خورد)؛
+// رکورد مدخل از endpoint تازهٔ by-key خوانده می‌شود؛ ۴۰۴ = پیوند کهنه/مدخل حذف‌شده.
+async function openLibraryEntryFeedback(card) {
+  try {
+    const { openLibraryFeedbackModal } = await import('./views/intervention-library.js');
+    let entry = null;
+    try {
+      const res = await api.get(`/api/library/entries/by-key/${encodeURIComponent(String(card.entryKey ?? ''))}`);
+      entry = res?.data ?? null;
+    } catch (err) {
+      toastError(err?.status === 404 ? { message: 'مدخل یافت نشد' } : err);
+      return;
+    }
+    if (!entry?.id) { toastError({ message: 'مدخل یافت نشد' }); return; }
+    openLibraryFeedbackModal(entry);
+  } catch (err) { toastError(err); }
+}
+
 // برچسب سنجه از متن کارت پراپ (پیشوند «پراپ:» برداشته می‌شود) برای پیش‌پرکردن فرم
 function probeMetricFromCard(text) {
   return String(text ?? '').replace(/^\s*پراپ\s*[:：]\s*/, '').trim().slice(0, 40);
@@ -1691,7 +1741,8 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       type: it.type,
       text: it.text,
       done: it === card ? !it.done : Boolean(it.done),
-      link_id: it.linkId ?? null
+      link_id: it.linkId ?? null,
+      entry_key: it.entryKey ?? null // پیوند مدخل کتابخانه در PATCH پاک نشود — حلقهٔ بازخورد از جلسهٔ انجام‌شده
     }));
     try {
       await api.patch(`/api/clinical-paths/${p.id}/sessions/${s.id}`, { items });
@@ -1723,6 +1774,12 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
         it.linkId
           ? el('button', { class: 'plan-chip-link', type: 'button', title: 'کارت پیوسته به کتابخانه — باز کردن پیش‌نمایش',
               onclick: () => openLinkedExercisePreview(it.linkId) }, icon('link', 11), 'کتابخانه')
+          : null,
+        // «ثبت بازخورد» روی کارت مرجع کتابخانه (entryKey): بازخورد میدان همان مدخل — هم‌الگوی دکمهٔ پراپ
+        it.entryKey && canManage
+          ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
+              title: 'بازخورد میدان برای مدخل کتابخانهٔ مداخلات — در اجرای واقعی چه گذشت؟',
+              onclick: () => openLibraryEntryFeedback(it) }, icon('note', 11), 'ثبت بازخورد')
           : null,
         // «ثبت نتیجه» روی کارت پراپ: باز کردن پنل پیشروی + پیش‌پرکردن سنجه از متن کارت
         it.type === 'probe' && canManage

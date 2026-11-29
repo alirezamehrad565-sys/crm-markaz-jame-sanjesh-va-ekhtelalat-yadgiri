@@ -79,4 +79,8 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Ergene, T. (2003). Effective interventions on test anxiety reduction: A meta-analysis. School Psychology International, 24(3), 313-328. https://doi.org/10.1177/01430343030243004
+- Hembree, R. (1988). Correlates, causes, effects, and treatment of test anxiety. Review of Educational Research, 58(1), 47-77. https://doi.org/10.3102/00346543058001047
+- Putwain, D. W., & von der Embse, N. P. (2021). Cognitive–behavioral intervention for test anxiety in adolescent students: Do benefits extend to school-related wellbeing and clinical anxiety. Anxiety, Stress, & Coping, 34(1), 22-36. https://doi.org/10.1080/10615806.2020.1800656
+- von der Embse, N. P., Jester, D. J., Roy, D., & Post, J. (2018). Test anxiety effects, predictors, and correlates: A 30-year meta-analytic review. Journal of Affective Disorders, 227, 483-493. https://doi.org/10.1016/j.jad.2017.11.048

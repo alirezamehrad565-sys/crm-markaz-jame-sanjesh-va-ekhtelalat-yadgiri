@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel } from '../../public/assets/js/views/intervention-library.js';
+import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, openLibraryFeedbackModal } from '../../public/assets/js/views/intervention-library.js';
 
 const author = { staffId: 'staff-a', role: 'therapist' };
 const peer = { staffId: 'staff-b', role: 'therapist' };
@@ -106,5 +106,36 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     expect(versionLabel(entry({ status: 'published', version: 2, publishedVersion: null }))).toBe('v=۲'); // fallback
     expect(versionLabel(entry({ status: 'draft' }))).toBe('v۱'); // نسخهٔ غایب → ۱
     expect(versionLabel(null)).toBe('');
+  });
+
+  it('openLibraryFeedbackModal — export سطح فایل است (مصرف lazy پنل جلسات پرونده برای حلقهٔ بازخورد)', () => {
+    expect(typeof openLibraryFeedbackModal).toBe('function');
+  });
+
+  it('freshnessBadgeOf — stale پاسخ سرور حکم دارد؛ وگرنه ageDays > staleAfterDays (پیش‌فرض ۱۸۰) کهنه می‌کند', () => {
+    // بج کهنه با کلاس هشدار موجود + آستانهٔ شش‌ماهه در متن با ارقام فارسی
+    const staleByFlag = freshnessBadgeOf({ stale: true, ageDays: 10, staleAfterDays: 180 });
+    expect(staleByFlag.cls).toBe('badge--warning');
+    expect(staleByFlag.label).toBe('کهنه — بیش از ۱۸۰ روز از انتشار');
+    // بدون فلگ stale: سنِ بیشتر از آستانه = کهنه
+    const staleByAge = freshnessBadgeOf({ ageDays: 200 });
+    expect(staleByAge.cls).toBe('badge--warning');
+    expect(staleByAge.label).toBe('کهنه — بیش از ۱۸۰ روز از انتشار');
+    // مرز آستانه: ۱۸۰ روز = به‌روز (سرور: stale فقط با ageDays > 180)
+    const atLimit = freshnessBadgeOf({ ageDays: 180 });
+    expect(atLimit.cls).toBe('badge--success');
+    expect(atLimit.label).toBe('به‌روز — ۱۸۰ روز از انتشار');
+    // به‌روز با عمر فارسی‌شده
+    const fresh = freshnessBadgeOf({ stale: false, ageDays: 45 });
+    expect(fresh.cls).toBe('badge--success');
+    expect(fresh.label).toBe('به‌روز — ۴۵ روز از انتشار');
+    // آستانهٔ سفارشی از staleAfterDays پاسخ پشتوانه
+    expect(freshnessBadgeOf({ ageDays: 100, staleAfterDays: 90 }).label).toBe('کهنه — بیش از ۹۰ روز از انتشار');
+    // سنِ صفر هم به‌روز است؛ ورودی بی‌سن/نامعتبر → فقط «به‌روز»
+    expect(freshnessBadgeOf({ ageDays: 0 }).label).toBe('به‌روز — ۰ روز از انتشار');
+    expect(freshnessBadgeOf({})).toEqual({ label: 'به‌روز', cls: 'badge--success' });
+    expect(freshnessBadgeOf({ ageDays: -3 })).toEqual({ label: 'به‌روز', cls: 'badge--success' });
+    expect(freshnessBadgeOf({ ageDays: 'نامعتبر' })).toEqual({ label: 'به‌روز', cls: 'badge--success' });
+    expect(freshnessBadgeOf(null)).toEqual({ label: 'به‌روز', cls: 'badge--success' });
   });
 });

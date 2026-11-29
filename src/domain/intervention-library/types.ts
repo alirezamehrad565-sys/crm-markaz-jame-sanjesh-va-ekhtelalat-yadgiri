@@ -100,6 +100,16 @@ export interface EntryProvenance {
   reviewedBy: string | null;
 }
 
+/** صف بازخورد میدانی — مدخل به‌کاررفته در جلسات انجام‌شدهٔ اخیر که هنوز بازخوردی ندارد (فاز ۲ گام ۸) */
+export interface FeedbackDueRecord {
+  entryId: string;
+  key: string;
+  title: string;
+  version: number;
+  usedCount: number;
+  lastUsedAt: string;
+}
+
 export interface NewEntryInput {
   title: string;
   targetKey: string;
@@ -178,4 +188,6 @@ export interface InterventionLibraryService {
   suggestByTarget(targetKey: string, limit?: number): Promise<EntrySuggestion[]>;
   getProvenance(id: string): Promise<EntryProvenance | null>;
   publishedKeysExist(keys: string[]): Promise<Set<string>>;
+  getByKey(key: string): Promise<EntryRecord | null>;
+  feedbackDue(days?: number): Promise<FeedbackDueRecord[]>;
 }
