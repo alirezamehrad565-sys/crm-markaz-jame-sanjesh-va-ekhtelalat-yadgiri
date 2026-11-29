@@ -28,7 +28,7 @@ import {
 describe('درخت هدف کتابخانهٔ کارت ()', () => {
   it('ساختار درخت سالم است — کلیدها یکتا، هر ستون حوزه و هر حوزه دست‌کم یک مهارت دارد', () => {
     const seen = new Set<string>();
-    expect(FOCUS_TREE.length).toBe(4); // نسخهٔ v2: مغز و پردازش + مدیریت خود + یادگیری مدرسه + دل و انگیزه — ستون‌های برچسبی درخت مجزا دارند
+    expect(FOCUS_TREE.length).toBe(4); // نسخهٔ v2: مغز و پردازش + مدیریت خود + یادگیری مدرسه + انگیزه و تاب‌آوری — ستون‌های برچسبی درخت مجزا دارند
     for (const p of FOCUS_TREE) {
       expect(seen.has(p.key)).toBe(false);
       seen.add(p.key);
@@ -290,7 +290,7 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
     expect(tree[0].source).toBe('focus');
     expect(tree[1].source).toBe('focus');
     expect(tree[2].source).toBe('focus'); // یادگیری مدرسه (v2)
-    expect(tree[3].source).toBe('focus'); // دل و انگیزه (v2)
+    expect(tree[3].source).toBe('focus'); // انگیزه و تاب‌آوری (v2)
     expect(tree[4].source).toBe('tag');
     expect(tree[5].source).toBe('tag');
   });

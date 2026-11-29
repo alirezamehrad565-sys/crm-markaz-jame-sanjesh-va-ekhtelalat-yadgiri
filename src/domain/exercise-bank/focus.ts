@@ -212,12 +212,12 @@ export const PILLAR_SCHOOL: FocusPillar = {
   ]
 };
 
-// ─── ستون ۴ (نسخهٔ v2): دل و انگیزه در یادگیری — همراهِ پنهان یادگیری ───
+// ─── ستون ۴ (نسخهٔ v2): انگیزه و تاب‌آوری — همراهِ پنهان یادگیری ───
 // بدون باور به خود، آرامش و تحمل، هر تمرینی بعد از چند هفته می‌شکند؛ هدف‌های بی‌انگیزگی،
 // اضطراب امتحان و عادت مطالعهٔ کاتالوگ حالا برگ مهارتی دارند که کارت‌ها به آن وصل می‌شوند.
 export const PILLAR_HEART: FocusPillar = {
   key: 'heart',
-  fa: 'دل و انگیزه در یادگیری',
+  fa: 'انگیزه و تاب‌آوری',
   icon: 'heart',
   domains: [
     {
@@ -492,7 +492,7 @@ export interface TaxonomySources {
   gradeTags: GradeTreeTag[];
 }
 
-/** درخت واحد برای meta — ترتیب: مغز و پردازش، مدیریت خود، یادگیری مدرسه، دل و انگیزه، اختلال‌ها، پایه تحصیلی */
+/** درخت واحد برای meta — ترتیب: مغز و پردازش، مدیریت خود، یادگیری مدرسه، انگیزه و تاب‌آوری، اختلال‌ها، پایه تحصیلی */
 export function buildTaxonomyTree(sources: TaxonomySources): TaxonomyPillar[] {
   const disorder = buildDisorderTree(sources.disorderTags ?? []);
   const grade = buildGradeTree(sources.gradeTags ?? []);
@@ -528,7 +528,7 @@ export function buildTaxonomyTree(sources: TaxonomySources): TaxonomyPillar[] {
   ];
 }
 
-// نسخهٔ v2 (تصمیم ثبت‌شدهٔ بیس اسکیل): ۴ ستون علمی — دو ستون قدیمی با کلید ثابت + دو ستون تازهٔ مدرسه/دل.
+// نسخهٔ v2 (تصمیم ثبت‌شدهٔ بیس اسکیل): ۴ ستون علمی — دو ستون قدیمی با کلید ثابت + دو ستون تازهٔ v2 (یادگیری مدرسه، انگیزه و تاب‌آوری).
 // ستون‌های اختلال‌ها و پایه تحصیلی (برچسبی) در buildTaxonomyTree به این چهار ستون اضافه می‌شوند.
 export const FOCUS_TREE: FocusPillar[] = [PILLAR_INFO, PILLAR_EXEC, PILLAR_SCHOOL, PILLAR_HEART];
 

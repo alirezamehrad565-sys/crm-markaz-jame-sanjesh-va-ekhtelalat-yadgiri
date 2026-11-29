@@ -586,7 +586,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
         disorderTree?: unknown;
       }
     }).data;
-    // ترتیب محصول v2: مغز و پردازش، مدیریت خود، یادگیری مدرسه، دل و انگیزه، اختلال‌ها، پایه تحصیلی
+    // ترتیب محصول v2: مغز و پردازش، مدیریت خود، یادگیری مدرسه، انگیزه و تاب‌آوری، اختلال‌ها، پایه تحصیلی
     expect(data.taxonomyTree.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
     expect(data.taxonomyTree[0].source).toBe('focus');
     expect(data.taxonomyTree[1].source).toBe('focus');
