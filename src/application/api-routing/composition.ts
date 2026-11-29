@@ -47,6 +47,8 @@ import { createTodosService } from '@domain/todos';
 import type { TodosService } from '@domain/todos';
 import { createExerciseBankService, sendBaleDocument } from '@domain/exercise-bank';
 import type { ExerciseBankService, ExerciseFileSender } from '@domain/exercise-bank';
+import { createInterventionLibraryService } from '@domain/intervention-library'; // فاز ۱ رودمپ — کتابخانهٔ مداخلات
+import type { InterventionLibraryService } from '@domain/intervention-library';
 import { createDocumentRequestService } from '@domain/document-requests';
 import type { DocumentRequestService } from '@domain/document-requests';
 import { createCaseEventsService } from '@domain/case-events';
@@ -169,6 +171,7 @@ export interface Services {
   sessionNotes: SessionNotesService;
   todos: TodosService;
   exerciseBank: ExerciseBankService;
+  interventionLibrary: InterventionLibraryService; // فاز ۱ رودمپ — ستون فقرات کتابخانهٔ مداخلات
   documentRequests: DocumentRequestService;
   caseEvents: CaseEventsService;
   clinicalEngine: ClinicalEngineService;
@@ -244,6 +247,9 @@ export function createServices(deps: AppDeps): Services {
     publicBaseUrl: deps.publicBaseUrl ?? null,
     fileSender: exerciseFileSender
   });
+
+  // فاز ۱ رودمپ — کتابخانهٔ مداخلات: مدخل/نسخهٔ تغییرناپذیر/پیوند مهارت/بازخورد (مایگریشن 0133)
+  const interventionLibrary = createInterventionLibraryService({ db, audit, logger });
 
   const caseEvents = createCaseEventsService({
     db,
@@ -558,5 +564,5 @@ export function createServices(deps: AppDeps): Services {
     clinicalEngine
   });
 
-  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, sessionNotes, todos, exerciseBank, documentRequests, caseEvents, clinicalEngine, reportExport, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
+  return { db, audit, logger, conflictEngine, appointments, attendance, staffAttendance, workingDay, studentProfile, studentTimeline, specialNeeds, staff, workingHours, settings, keys, tags, screening, search, notify, announcements, knowledge, clearbook, docs, finance, reports, waitlist, followups, sessionNotes, todos, exerciseBank, interventionLibrary, documentRequests, caseEvents, clinicalEngine, reportExport, otEngine, games, backup, rum, centerKpi, networkContent, bugReports, clientErrors, health, growth, contentScore, dashboard, assessmentBlocks, formBuilder, dashboardKpi };
 }

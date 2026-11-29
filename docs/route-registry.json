@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطهٔ واحد کشف مسیرها (architecture-004 گزینهٔ الف)",
   "summary": {
-    "totalEndpoints": 441,
+    "totalEndpoints": 454,
     "byMethod": {
-      "get": 183,
-      "post": 172,
-      "put": 16,
+      "get": 188,
+      "post": 179,
+      "put": 17,
       "patch": 35,
       "delete": 35
     },
     "byLayer": {
-      "domain": 331,
+      "domain": 344,
       "application": 95,
       "other": 15
     }
@@ -964,6 +964,34 @@
         "POST /api/m/:token/parent-gate",
         "POST /api/m/:token/start",
         "POST /api/play/preview/:token/feedback"
+      ]
+    },
+    {
+      "file": "src/domain/intervention-library/routes.ts",
+      "layer": "domain",
+      "zone": "protected",
+      "counts": {
+        "get": 5,
+        "post": 7,
+        "put": 1,
+        "patch": 0,
+        "delete": 0
+      },
+      "mounts": [],
+      "endpoints": [
+        "GET /api/library/entries",
+        "GET /api/library/entries/:id",
+        "GET /api/library/entries/:id/versions",
+        "GET /api/library/entries/:id/versions/:version",
+        "GET /api/library/feedback",
+        "POST /api/library/entries",
+        "POST /api/library/entries/:id/feedback",
+        "POST /api/library/entries/:id/publish",
+        "POST /api/library/entries/:id/review",
+        "POST /api/library/entries/:id/submit",
+        "POST /api/library/entries/:id/supersede",
+        "POST /api/library/feedback/:id/resolve",
+        "PUT /api/library/entries/:id"
       ]
     },
     {

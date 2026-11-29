@@ -1,0 +1,153 @@
+// روت‌های کتابخانهٔ مداخلات — ۱۳ endpoint (رودمپ فاز ۱): گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار
+// + نسخه‌های تغییرناپذیر + بازخورد میدان. الگوی پاکت/نقش/خطا عین بانک تمرین.
+import type { AppHono } from '@core/shared';
+import { UuidSchema } from '@core/shared';
+import { getAuthContext, requireRole } from '@core/auth';
+import { NotFoundError } from '@core/errors';
+import {
+  FeedbackSchema,
+  NewEntrySchema,
+  ResolveFeedbackSchema,
+  ReviewEntrySchema,
+  UpdateEntrySchema
+} from './schemas';
+import type { EntryStatus, FeedbackStatus, InterventionLibraryService } from './types';
+
+const ENTRY_STATUSES: Set<string> = new Set(['draft', 'in_review', 'published', 'archived']);
+const FEEDBACK_STATUSES: Set<string> = new Set(['open', 'resolved']);
+
+export function registerInterventionLibraryRoutes(app: AppHono, service: InterventionLibraryService): void {
+  // ─── فهرست و ساخت مدخل ───
+  app.get('/api/library/entries', async (c) => {
+    const actor = getAuthContext(c);
+    const status = c.req.query('status') || undefined;
+    const skillKeys = (c.req.query('skill') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const result = await service.list(
+      {
+        status: status && ENTRY_STATUSES.has(status) ? (status as EntryStatus) : undefined,
+        targetKey: c.req.query('target_key') || undefined,
+        skills: skillKeys.length > 0 ? skillKeys : undefined,
+        q: c.req.query('q') || undefined,
+        page: c.req.query('page') ? Number(c.req.query('page')) : undefined,
+        pageSize: c.req.query('page_size') ? Number(c.req.query('page_size')) : undefined
+      },
+      actor
+    );
+    return c.json({ data: result }, 200);
+  });
+
+  app.post('/api/library/entries', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = NewEntrySchema.parse(await c.req.json<unknown>());
+    const created = await service.create(
+      {
+        title: body.title,
+        targetKey: body.target_key,
+        sections: body.sections,
+        references: body.references,
+        skillKeys: body.skill_keys
+      },
+      actor
+    );
+    return c.json({ data: created }, 201);
+  });
+
+  app.get('/api/library/entries/:id', async (c) => {
+    const entry = await service.getById(UuidSchema.parse(c.req.param('id')));
+    if (!entry) throw new NotFoundError('مدخل');
+    return c.json({ data: entry }, 200);
+  });
+
+  app.put('/api/library/entries/:id', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = UpdateEntrySchema.parse(await c.req.json<unknown>());
+    const updated = await service.update(
+      UuidSchema.parse(c.req.param('id')),
+      {
+        title: body.title,
+        sections: body.sections,
+        references: body.references,
+        skillKeys: body.skill_keys
+      },
+      actor
+    );
+    return c.json({ data: updated }, 200);
+  });
+
+  // ─── گردش داوری و انتشار ───
+  app.post('/api/library/entries/:id/submit', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const submitted = await service.submit(UuidSchema.parse(c.req.param('id')), actor);
+    return c.json({ data: submitted }, 200);
+  });
+
+  app.post('/api/library/entries/:id/review', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = ReviewEntrySchema.parse(await c.req.json<unknown>());
+    const reviewed = await service.review(
+      UuidSchema.parse(c.req.param('id')),
+      { decision: body.decision, note: body.note ?? null },
+      actor
+    );
+    return c.json({ data: reviewed }, 200);
+  });
+
+  app.post('/api/library/entries/:id/publish', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const published = await service.publish(UuidSchema.parse(c.req.param('id')), actor);
+    return c.json({ data: published }, 200);
+  });
+
+  app.post('/api/library/entries/:id/supersede', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const reopened = await service.supersede(UuidSchema.parse(c.req.param('id')), actor);
+    return c.json({ data: reopened }, 200);
+  });
+
+  // ─── نسخه‌های تغییرناپذیر ───
+  app.get('/api/library/entries/:id/versions', async (c) => {
+    const versions = await service.listVersions(UuidSchema.parse(c.req.param('id')));
+    return c.json({ data: versions }, 200);
+  });
+
+  app.get('/api/library/entries/:id/versions/:version', async (c) => {
+    const id = UuidSchema.parse(c.req.param('id'));
+    const version = Number(c.req.param('version'));
+    const snapshot = await service.getVersion(id, version);
+    if (!snapshot) throw new NotFoundError('نسخهٔ مدخل');
+    return c.json({ data: snapshot }, 200);
+  });
+
+  // ─── بازخورد میدان ───
+  app.post('/api/library/entries/:id/feedback', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = FeedbackSchema.parse(await c.req.json<unknown>());
+    const feedback = await service.addFeedback(
+      UuidSchema.parse(c.req.param('id')),
+      { kind: body.kind, body: body.body, version: body.version ?? null },
+      actor
+    );
+    return c.json({ data: feedback }, 201);
+  });
+
+  app.get('/api/library/feedback', async (c) => {
+    const status = c.req.query('status') || undefined;
+    const entryId = c.req.query('entry_id') || undefined;
+    const items = await service.listFeedback({
+      status: status && FEEDBACK_STATUSES.has(status) ? (status as FeedbackStatus) : undefined,
+      entryId: entryId || undefined,
+      limit: c.req.query('limit') ? Number(c.req.query('limit')) : undefined
+    });
+    return c.json({ data: items }, 200);
+  });
+
+  app.post('/api/library/feedback/:id/resolve', requireRole('manager'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = ResolveFeedbackSchema.parse(await c.req.json<unknown>());
+    const resolved = await service.resolveFeedback(UuidSchema.parse(c.req.param('id')), { resolution: body.resolution ?? null }, actor);
+    return c.json({ data: resolved }, 200);
+  });
+}

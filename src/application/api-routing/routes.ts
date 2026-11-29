@@ -23,6 +23,7 @@ import { registerFormBuilderRoutes } from '@domain/form-builder';
 import { registerFollowUpRoutes } from '@domain/followups';
 import { registerTodoRoutes } from '@domain/todos';
 import { registerExerciseBankRoutes } from '@domain/exercise-bank';
+import { registerInterventionLibraryRoutes } from '@domain/intervention-library'; // فاز ۱ رودمپ — کتابخانهٔ مداخلات
 import { registerRoutes as documentRequestRoutes } from '@domain/document-requests';
 import { registerCaseEventsRoutes, registerCaseEventPublicRoutes } from '@domain/case-events';
 import { registerGamesRoutes, registerGamesPublicRoutes } from '@domain/games';
@@ -224,6 +225,8 @@ function registerClinicalDomainRoutes(app: AppHono, services: Services, deps: Ap
   registerTodoRoutes(app, services.todos);
 
   registerExerciseBankRoutes(app, services.exerciseBank);
+
+  registerInterventionLibraryRoutes(app, services.interventionLibrary); // فاز ۱ رودمپ — ۱۳ endpoint کتابخانهٔ مداخلات
 
   documentRequestRoutes(app, services.documentRequests);
 
