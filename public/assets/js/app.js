@@ -77,6 +77,7 @@ const NAV = [
   { hash: '#/archive', label: 'آرشیو', icon: 'archive', group: 'دانش‌آموزان', roles: ['manager', 'secretary'] },
   { hash: '#/treatment-plans', label: 'طرح درمان', icon: 'clipboard', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // 
   { hash: '#/exercises', label: 'کارت‌های آماده', icon: 'grid', group: 'ارزیابی و درمان' }, // ریبرند بانک تمرین
+  { hash: '#/library', label: 'کتابخانهٔ مداخلات', icon: 'book', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // گام ۶ رودمپ فاز ۱ — گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار
   { hash: '#/games', label: 'بازی‌ها', icon: 'gamepad', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // ۱.۲۵.۲۰ — پیش‌نمایش درمانگر
   { hash: '#/outbox', label: 'صندوق اعلان‌ها', icon: 'bell', group: 'مرکز', roles: ['manager', 'secretary'] },
   { hash: '#/clearbook', label: 'کلر بوک مرکز', icon: 'book', group: 'مرکز', roles: ['manager', 'secretary'] }, // 
@@ -569,7 +570,8 @@ register('#/waitlist', { title: 'لیست انتظار', render: roleOnly(['mana
 register('#/archive', { title: 'آرشیو', render: roleOnly(['manager', 'secretary', 'supervisor'], lazyView(() => import('./views/archive.js'), 'renderArchive', '#/archive')) }); /* ۱.۲۵.۰۱ — ناظر: فقط مشاهده؛ اکشن‌های ردیف در خود نما پنهان می‌شوند */
 register('#/exercises', { title: 'کارت‌های آماده', render: lazyView(() => import('./views/exercises.js'), 'renderExercises', '#/exercises') }); //
 register('#/games', { title: 'بازی‌ها', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/games.js'), 'renderGames', '#/games'), 'بخش بازی‌ها برای مدیر و درمانگر فعال است.') }); // ۱.۲۵.۲۰ — نخستین گرهٔ UI حلقهٔ درمانگر بازی‌ها
-register('#/treatment-plans', { title: 'طرح درمان', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/treatment-plans.js'), 'renderTreatmentPlans', '#/treatment-plans'), 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.') }); // 
+register('#/treatment-plans', { title: 'طرح درمان', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/treatment-plans.js'), 'renderTreatmentPlans', '#/treatment-plans'), 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.') }); //
+register('#/library', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderInterventionLibrary', '#/library'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') }); // گام ۶ رودمپ فاز ۱ — ۱۳ endpoint بک‌اند آماده است؛ این نما فقط فرانت
 register('#/outbox', { title: 'صندوق اعلان‌ها', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/outbox.js'), 'renderOutbox', '#/outbox')) }); //
 register('#/clearbook', { title: 'کلر بوک مرکز', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/clearbook.js'), 'renderClearbook', '#/clearbook'), 'کلر بوک فقط برای دفتر مرکز (مدیر و منشی) فعال است.') }); // 
 register('#/docs', { title: 'نمون‌برگ‌ها و اسناد خام', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/docs.js'), 'renderDocsList', '#/docs'), 'اسناد خام فقط برای دفتر مرکز (مدیر و منشی) فعال است.') }); // 

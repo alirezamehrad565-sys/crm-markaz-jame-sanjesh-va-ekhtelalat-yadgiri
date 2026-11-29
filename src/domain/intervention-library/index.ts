@@ -1,9 +1,11 @@
 export { createInterventionLibraryService } from './service';
 export { registerInterventionLibraryRoutes } from './routes';
-export { LIBRARY_SECTION_KEYS } from './types';
+export { LIBRARY_SECTION_KEYS, LIBRARY_STALE_AFTER_DAYS } from './types';
 export type {
+  EntryProvenance,
   EntryRecord,
   EntryStatus,
+  EntrySuggestion,
   FeedbackRecord,
   FeedbackStatus,
   InterventionLibraryService,

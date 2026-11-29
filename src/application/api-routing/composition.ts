@@ -459,6 +459,8 @@ export function createServices(deps: AppDeps): Services {
     db, audit, logger,
     publicBaseUrl: deps.publicBaseUrl ?? null, // ۱.۲۷.۲۷ — M4: پیوند برگهٔ پیشرفت خانواده
     exerciseIdsExist: (ids) => exerciseBank.idsExist(ids),
+    // فاز ۲ رودمپ — گیت «پیوند entry_key فقط به مدخل منتشرشده» (تزریق هم‌قرارداد exerciseIdsExist)
+    libraryEntryKeysExist: (keys) => interventionLibrary.publishedKeysExist(keys),
     formulationOt: {
       gatesOf: (studentId, actor) => otEngine.getGates(studentId, actor),
       otProfileOf: (studentId, actor) => otEngine.getOtProfile(studentId, actor)

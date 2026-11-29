@@ -327,3 +327,86 @@ describe('کتابخانهٔ مداخلات: نسخه‌های تغییرناپ�
     expect(audits.cnt).toBe(2); // انتشار نسخهٔ ۱ + نسخهٔ ۲
   });
 });
+
+describe('کتابخانهٔ مداخلات: پیشنهادگر و پشتوانهٔ علمی (فاز ۲ — مصرف در بالین)', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let manager: Api;
+  let maryam: Api;
+  let oldId = '';
+  let freshId = '';
+  let draftId = '';
+
+  beforeAll(async () => {
+    A = createTestApp();
+    manager = await asRole(A, 'manager'); // مؤلف
+    maryam = new Api(A, await loginToken(A, 'maryam')); // داور
+
+    const publish = async (title: string): Promise<string> => {
+      const created = await manager.post('/api/library/entries', {
+        title,
+        target_key: 'dyscalculia',
+        sections: SECTIONS_FULL,
+        references: ['Butterworth & Varma (2011) — Dyscalculia: From brain to education, Science'],
+        skill_keys: ['number_sense']
+      });
+      const id = (created.body as EntryBody).data.id;
+      await manager.post(`/api/library/entries/${id}/submit`);
+      await maryam.post(`/api/library/entries/${id}/review`, { decision: 'approved' });
+      await manager.post(`/api/library/entries/${id}/publish`);
+      return id;
+    };
+    oldId = await publish('مرجع قدیمی حساب — برای بج کهنگی');
+    freshId = await publish('مرجع تازهٔ حساب — پیشنهاد اول');
+    const draft = await manager.post('/api/library/entries', {
+      title: 'پیش‌نویس حساب — نباید پیشنهاد شود',
+      target_key: 'dyscalculia',
+      sections: SECTIONS_FULL
+    });
+    draftId = (draft.body as EntryBody).data.id;
+
+    // نسخهٔ مدخل قدیمی را ۲۰۰ روز قبل زمان‌نگاری می‌کنیم (اثبات بج کهنگی شش‌ماهه — آستانهٔ ۱۸۰)
+    A.sql.exec(`UPDATE intervention_versions SET published_at = datetime('now', '-200 days') WHERE entry_id = '${oldId}'`);
+  });
+
+  it('پیشنهادگر: فقط منتشرشده‌های هدف، تازه‌ترین اول، بج کهنگی روی قدیمی؛ پیش‌نویس حذف', async () => {
+    const res = await manager.get('/api/library/suggest?target_key=dyscalculia');
+    expect(res.status).toBe(200);
+    const items = (res.body as { data: { id: string; stale: boolean; ageDays: number; referencesCount: number; version: number }[] }).data;
+    expect(items.map((i) => i.id)).toEqual([freshId, oldId]); // تازه‌ترین اول
+    expect(items[0].stale).toBe(false);
+    expect(items[0].version).toBe(1);
+    expect(items[1].stale).toBe(true); // ۲۰۰ روز > ۱۸۰
+    expect(items[1].ageDays).toBeGreaterThanOrEqual(199);
+    for (const it of items) expect(it.referencesCount).toBeGreaterThanOrEqual(1);
+    expect(items.map((i) => i.id)).not.toContain(draftId); // فقط منتشرشده
+  });
+
+  it('پیشنهادگر: limit و هدف ناشناخته', async () => {
+    const one = await manager.get('/api/library/suggest?target_key=dyscalculia&limit=1');
+    expect((one.body as { data: { id: string }[] }).data.map((i) => i.id)).toEqual([freshId]);
+    const bad = await manager.get('/api/library/suggest?target_key=ghost_target');
+    expect(bad.status).toBe(400);
+    const noTarget = await manager.get('/api/library/suggest');
+    expect(noTarget.status).toBe(400);
+  });
+
+  it('پشتوانهٔ علمی: ارجاع‌ها + داوری + بج کهنگی تازه؛ پیش‌نویس → ۴۰۹', async () => {
+    const res = await manager.get(`/api/library/entries/${freshId}/provenance`);
+    expect(res.status).toBe(200);
+    const p = (res.body as { data: { stale: boolean; ageDays: number; staleAfterDays: number; references: string[]; reviewedBy: string | null; version: number; key: string } }).data;
+    expect(p.stale).toBe(false);
+    expect(p.ageDays).toBeLessThanOrEqual(1);
+    expect(p.staleAfterDays).toBe(180);
+    expect(p.references.length).toBeGreaterThanOrEqual(1);
+    expect(p.reviewedBy).toBeTruthy();
+    expect(p.version).toBe(1);
+    expect(p.key).toMatch(/^lib-dyscalculia-/);
+
+    const stale = await manager.get(`/api/library/entries/${oldId}/provenance`);
+    expect((stale.body as { data: { stale: boolean; ageDays: number } }).data.stale).toBe(true);
+
+    const blocked = await manager.get(`/api/library/entries/${draftId}/provenance`);
+    expect(blocked.status).toBe(409);
+    expect(JSON.stringify(blocked.body)).toContain('منتشر نشده');
+  });
+});

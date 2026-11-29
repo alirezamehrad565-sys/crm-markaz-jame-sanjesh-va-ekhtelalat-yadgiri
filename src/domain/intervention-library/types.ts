@@ -66,6 +66,40 @@ export interface FeedbackRecord {
   resolvedAt: string | null;
 }
 
+// بج کهنگی شش‌ماهه (فاز ۲ گام ۸) — مدخل منتشرشده‌ای که تازه‌تر از این بازه داوری/تازه‌سازی نشده «کهنه» است
+export const LIBRARY_STALE_AFTER_DAYS = 180;
+
+/** پیشنهاد مدخل منتشرشده برای یک هدف — خوراک پیشنهادگر «ساخت مسیر بر اساس هدف» (فاز ۲ گام ۷) */
+export interface EntrySuggestion {
+  id: string;
+  key: string;
+  title: string;
+  targetKey: string;
+  version: number;
+  publishedAt: string;
+  ageDays: number;
+  stale: boolean;
+  referencesCount: number;
+  skillKeys: string[];
+}
+
+/** پشتوانهٔ علمی در نقطهٔ تصمیم — ارجاع‌ها + بج کهنگی (فاز ۲ گام ۸؛ مصرف: پیکر کارت، بانک، پرونده) */
+export interface EntryProvenance {
+  entryId: string;
+  key: string;
+  title: string;
+  targetKey: string;
+  version: number;
+  publishedAt: string;
+  ageDays: number;
+  stale: boolean;
+  staleAfterDays: number;
+  references: string[];
+  skillKeys: string[];
+  publishedBy: string;
+  reviewedBy: string | null;
+}
+
 export interface NewEntryInput {
   title: string;
   targetKey: string;
@@ -140,4 +174,8 @@ export interface InterventionLibraryService {
   addFeedback(entryId: string, input: FeedbackInput, actor: AuthContext): Promise<FeedbackRecord>;
   listFeedback(filters: ListFeedbackFilters): Promise<FeedbackRecord[]>;
   resolveFeedback(id: string, input: ResolveFeedbackInput, actor: AuthContext): Promise<FeedbackRecord>;
+  // ─── فاز ۲ رودمپ: مصرف در بالین ───
+  suggestByTarget(targetKey: string, limit?: number): Promise<EntrySuggestion[]>;
+  getProvenance(id: string): Promise<EntryProvenance | null>;
+  publishedKeysExist(keys: string[]): Promise<Set<string>>;
 }

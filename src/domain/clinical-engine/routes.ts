@@ -51,18 +51,20 @@ export const ClinicalPathCreateSchema = z
     }
   });
 
-// کارتِ جلسه: متن + تیک انجام + پیوند اختیاری به بانک تمرین
+// کارتِ جلسه: متن + تیک انجام + پیوند اختیاری به بانک تمرین + پیوند اختیاری به مدخل کتابخانهٔ مداخلات
 export const PathSessionItemSchema = z.object({
   type: z.enum(PATHWAY_ITEM_TYPES),
   text: z.string().min(1).max(PATHWAY_SESSION_ITEM_TEXT_MAX),
   done: z.boolean().nullish(),
-  link_id: z.string().regex(/^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/, 'شناسهٔ تمرین نامعتبر است').nullish()
+  link_id: z.string().regex(/^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/, 'شناسهٔ تمرین نامعتبر است').nullish(),
+  // فرمت کلید مدخل: «lib-<هدف>-<۸ نویسه» — اعتبارِ «منتشرشده بودن» در سرویس با تزریق کتابخانه چک می‌شود
+  entry_key: z.string().trim().max(64).regex(/^[a-z0-9][a-z0-9_-]{2,63}$/, 'کلید مدخل کتابخانه نامعتبر است').nullish()
 });
 
 export function itemInputsToDomain(items: z.infer<typeof PathSessionItemSchema>[] | null | undefined): PathSessionItem[] | null | undefined {
   if (items === undefined) return undefined;
   if (items === null) return null;
-  return items.map((it) => ({ type: it.type, text: it.text, done: it.done ?? false, linkId: it.link_id ?? null }));
+  return items.map((it) => ({ type: it.type, text: it.text, done: it.done ?? false, linkId: it.link_id ?? null, entryKey: it.entry_key ?? null }));
 }
 
 // جلسهٔ قالب: هدف/معیار اختیاری از zod به شکل دامنه

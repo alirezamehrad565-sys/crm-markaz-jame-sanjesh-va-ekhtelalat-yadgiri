@@ -81,4 +81,8 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Butterworth, B., Varma, M., & Laurillard, D. (2011). Dyscalculia: From brain to education. Science, 332(6033), 1049-1053. https://doi.org/10.1126/science.1201536
+- Butterworth, B. (2005). The development of arithmetical abilities. Journal of Child Psychology and Psychiatry, 46(1), 3-18. https://doi.org/10.1111/j.1469-7610.2004.00374.x
+- Kroesbergen, E. H., & Van Luit, J. E. H. (2003). Mathematics interventions for children with special educational needs: A meta-analysis. Remedial and Special Education, 24(2), 97-114. https://doi.org/10.1177/07419325030240020501
+- Gersten, R., Chard, D. J., Jayanthi, M., Baker, S. K., Morphy, P., & Flojo, J. (2009). Mathematics instruction for students with learning disabilities: A meta-analysis of instructional components. Review of Educational Research, 79(3), 1202-1242. https://doi.org/10.3102/0034654309334431

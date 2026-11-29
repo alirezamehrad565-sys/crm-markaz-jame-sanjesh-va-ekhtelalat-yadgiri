@@ -188,6 +188,7 @@ export interface PathSessionItem {
   text: string;
   done: boolean;
   linkId: string | null; // پیوند کارت به رکورد بانک تمرین (تمرین/بازی/دستورالعمل/آموزش خانواده)
+  entryKey: string | null; // پیوند کارت به مدخل کتابخانهٔ مداخلات (فاز ۲ رودمپ) — گیت سرویس: فقط «منتشرشده»
 }
 
 export interface PathSessionRecord {
@@ -256,6 +257,7 @@ export interface RecentCardRecord {
   type: PathwayItemType;
   text: string;
   linkId: string | null;
+  entryKey: string | null; // پیوند مدخل کتابخانه همراه کارت حفظ می‌شود (خوراک بازخورد میدان در فاز بعد)
   usageCount: number;
   lastUsedAt: string;
 }

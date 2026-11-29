@@ -1,6 +1,6 @@
 {
   "_comment": "مانیفست باندل کلاینت؛ گات بودجه (perf-budget.mjs) از این می‌خواند. فایل ساخته‌شده است — دستی ویرایش نشود.",
-  "boot": "boot.SEX4KAHB.js",
+  "boot": "boot.23N3XZ3L.js",
   "bootImports": [
     "chunk.KPX3C6MD.js",
     "chunk.5JDSB6Z2.js",
@@ -28,16 +28,16 @@
       "role": "lazy"
     },
     {
+      "name": "boot.23N3XZ3L.js",
+      "raw": 82906,
+      "gz": 25915,
+      "role": "boot"
+    },
+    {
       "name": "boot.HWLBJLTJ.js",
       "raw": 1121,
       "gz": 615,
       "role": "lazy"
-    },
-    {
-      "name": "boot.SEX4KAHB.js",
-      "raw": 82492,
-      "gz": 25845,
-      "role": "boot"
     },
     {
       "name": "bug-report.FXYPBH33.js",
@@ -322,6 +322,12 @@
       "role": "lazy"
     },
     {
+      "name": "intervention-library.QRKI5XW3.js",
+      "raw": 26468,
+      "gz": 7764,
+      "role": "lazy"
+    },
+    {
       "name": "my-stats.WB7ASJXU.js",
       "raw": 6619,
       "gz": 2448,
@@ -461,8 +467,8 @@
     }
   ],
   "totals": {
-    "files": 75,
-    "raw": 1410667,
-    "gz": 458470
+    "files": 76,
+    "raw": 1437549,
+    "gz": 466304
   }
 }

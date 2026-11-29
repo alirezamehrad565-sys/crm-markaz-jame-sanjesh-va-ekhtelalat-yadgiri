@@ -11,7 +11,10 @@ import { allSkillKeys, sortFocusKeys } from '../exercise-bank/focus';
 import { targetOf } from '../clinical-engine/targets';
 import {
   LIBRARY_SECTION_KEYS,
+  LIBRARY_STALE_AFTER_DAYS,
+  type EntryProvenance,
   type EntryRecord,
+  type EntrySuggestion,
   type FeedbackInput,
   type FeedbackRecord,
   type LibraryDeps,
@@ -76,6 +79,16 @@ interface FeedbackRow {
 interface SkillRow {
   entry_id: string;
   skill_key: string;
+}
+
+interface SuggestionRow {
+  id: string;
+  key: string;
+  title: string;
+  target_key: string;
+  published_version: number;
+  references_json: string;
+  published_at: string;
 }
 
 const SKILL_KEYS = new Set(allSkillKeys());
@@ -208,6 +221,13 @@ function feedbackRowToRecord(row: FeedbackRow): FeedbackRecord {
     createdAt: row.created_at,
     resolvedAt: row.resolved_at
   };
+}
+
+/** عمر نسخهٔ منتشرشده بر حسب روز — مبنای بج کهنگی شش‌ماهه */
+function ageDaysOf(publishedAt: string): number {
+  const ms = Date.now() - Date.parse(publishedAt);
+  if (!Number.isFinite(ms)) return 0;
+  return Math.max(0, Math.floor(ms / 86400000));
 }
 
 export function createInterventionLibraryService(deps: LibraryDeps) {
@@ -677,6 +697,87 @@ export function createInterventionLibraryService(deps: LibraryDeps) {
         [id]
       );
       return feedbackRowToRecord(updated as FeedbackRow);
+    },
+
+    // ─── فاز ۲ رودمپ: مصرف در بالین ───
+
+    async suggestByTarget(targetKey: string, limit?: number): Promise<EntrySuggestion[]> {
+      const key = String(targetKey ?? '').trim();
+      if (!key || !targetOf(key)) {
+        throw new ValidationError(`کلید هدف «${key}» در کاتالوگ هدف‌ها نیست`);
+      }
+      const cap = Math.min(Math.max(Number.isFinite(limit) ? Number(limit) : 3, 1), 10);
+      // فقط منتشرشده‌ها — نسخهٔ منتشرشدهٔ هر مدخل با JOIN نسخهٔ متناظر می‌آید
+      const rows = await db.query<SuggestionRow>(
+        `SELECT e.id, e.key, e.title, e.target_key, e.published_version, v.references_json, v.published_at
+           FROM intervention_entries e
+           JOIN intervention_versions v ON v.entry_id = e.id AND v.version = e.published_version
+          WHERE e.status = 'published' AND e.target_key = ?
+          ORDER BY v.published_at DESC, e.key DESC
+          LIMIT ${cap}`,
+        [key]
+      );
+      const skillMap = await skillsForEntries(rows.map((r) => r.id));
+      return rows.map((r) => {
+        const ageDays = ageDaysOf(r.published_at);
+        return {
+          id: r.id,
+          key: r.key,
+          title: r.title,
+          targetKey: r.target_key,
+          version: r.published_version,
+          publishedAt: r.published_at,
+          ageDays,
+          stale: ageDays > LIBRARY_STALE_AFTER_DAYS,
+          referencesCount: parseJsonArray(r.references_json).length,
+          skillKeys: skillMap.get(r.id) ?? []
+        };
+      });
+    },
+
+    async getProvenance(id: string): Promise<EntryProvenance | null> {
+      const row = await getEntryRow(id);
+      if (!row) return null;
+      if (row.status !== 'published' || row.published_version === null) {
+        throw new ConflictError('پشتوانهٔ علمی پس از انتشار نسخه ساخته می‌شود — این مدخل هنوز منتشر نشده است');
+      }
+      const version = await db.queryOne<VersionRow>(
+        `SELECT id, entry_id, version, title, sections_json, references_json, skill_keys_json, published_by, reviewed_by, published_at
+           FROM intervention_versions WHERE entry_id = ? AND version = ?`,
+        [id, row.published_version]
+      );
+      if (!version) throw new NotFoundError('نسخهٔ منتشرشده');
+      const skillMap = await skillsForEntries([id]);
+      const ageDays = ageDaysOf(version.published_at);
+      return {
+        entryId: row.id,
+        key: row.key,
+        title: version.title,
+        targetKey: row.target_key,
+        version: version.version,
+        publishedAt: version.published_at,
+        ageDays,
+        stale: ageDays > LIBRARY_STALE_AFTER_DAYS,
+        staleAfterDays: LIBRARY_STALE_AFTER_DAYS,
+        references: parseJsonArray(version.references_json),
+        skillKeys: skillMap.get(id) ?? [],
+        publishedBy: version.published_by,
+        reviewedBy: version.reviewed_by
+      };
+    },
+
+    async publishedKeysExist(keys: string[]): Promise<Set<string>> {
+      // گیت پیوند entry_key (تزریقی به موتور بالینی): فقط کلیدهای مدخلِ «منتشرشده» برمی‌گردند
+      const clean = [...new Set(keys.map((k) => String(k ?? '').trim()).filter(Boolean))];
+      const found = new Set<string>();
+      for (const chunk of inParamChunks(clean)) {
+        const rows = await db.query<{ key: string }>(
+          `SELECT key FROM intervention_entries WHERE status = 'published' AND key IN (${inPlaceholders(chunk.length)})`,
+          chunk
+        );
+        for (const r of rows) found.add(r.key);
+      }
+      return found;
     }
   };
 }

@@ -17,6 +17,14 @@ const ENTRY_STATUSES: Set<string> = new Set(['draft', 'in_review', 'published', 
 const FEEDBACK_STATUSES: Set<string> = new Set(['open', 'resolved']);
 
 export function registerInterventionLibraryRoutes(app: AppHono, service: InterventionLibraryService): void {
+  // ─── پیشنهادگر (فاز ۲ گام ۷): مدخل‌های منتشرشدهٔ یک هدف — خوراک «ساخت مسیر بر اساس هدف» ───
+  app.get('/api/library/suggest', async (c) => {
+    const targetKey = c.req.query('target_key') || '';
+    const limit = c.req.query('limit') ? Number(c.req.query('limit')) : undefined;
+    const items = await service.suggestByTarget(targetKey, limit);
+    return c.json({ data: items }, 200);
+  });
+
   // ─── فهرست و ساخت مدخل ───
   app.get('/api/library/entries', async (c) => {
     const actor = getAuthContext(c);
@@ -119,6 +127,13 @@ export function registerInterventionLibraryRoutes(app: AppHono, service: Interve
     const snapshot = await service.getVersion(id, version);
     if (!snapshot) throw new NotFoundError('نسخهٔ مدخل');
     return c.json({ data: snapshot }, 200);
+  });
+
+  // ─── پشتوانهٔ علمی در نقطهٔ تصمیم (فاز ۲ گام ۸) — ارجاع‌ها + بج کهنگی شش‌ماهه ───
+  app.get('/api/library/entries/:id/provenance', async (c) => {
+    const provenance = await service.getProvenance(UuidSchema.parse(c.req.param('id')));
+    if (!provenance) throw new NotFoundError('مدخل');
+    return c.json({ data: provenance }, 200);
   });
 
   // ─── بازخورد میدان ───

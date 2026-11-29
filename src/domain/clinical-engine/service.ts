@@ -69,6 +69,7 @@ export const PATHWAY_TEMPLATE_DESC_MAX = 300;
 export const PATHWAY_TEMPLATE_STEP_HINT_MAX = 200;
 export const PATHWAY_TEMPLATE_KEY_RE = /^[a-z0-9][a-z0-9-]{3,59}$/;
 export const PATHWAY_ITEM_LINK_ID_RE = /^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/; // فرمت id رکورد بانک تمرین
+export const PATHWAY_ITEM_ENTRY_KEY_RE = /^[a-z0-9][a-z0-9_-]{2,63}$/; // فرمت کلید مدخل کتابخانه (lib-<هدف>-<۸ نویسه>)
 export const PATHWAY_RECENT_CARDS_MAX = 60; // سقف کارت‌های قبلی تیم
 export const PATHWAY_GOAL_MAX = 300; // سقف متن هدف SMART مسیر
 const PATHWAY_TEMPLATE_STEP_MAX = 12;
@@ -187,6 +188,7 @@ export interface ClinicalEngineDeps {
   now?: () => Date;
   publicBaseUrl?: string | null; // ۱.۲۷.۲۷ — M4: آدرس عمومی برگهٔ خانواده (تزریقی، هم‌الگوی case-events)
   exerciseIdsExist?: (ids: string[]) => Promise<Set<string>>; // اعتبارسنجی لینک کارت به بانک تمرین (تزریقی)
+  libraryEntryKeysExist?: (keys: string[]) => Promise<Set<string>>; // اعتبارسنجی entry_key به مدخل «منتشرشده» کتابخانه (تزریقی — فاز ۲ رودمپ)
   /* ۱.۲۵.۰۵ — زمینهٔ OT برای صورت‌بندی مورد: تزریقی (قرارداد «وابستگی ماژولی domain→domain ممنوع»)
      تا سرویس بالینی بدون تزریق هم در تست‌ها بالا بیاید؛ نبودش فقط پوشش داده را کم می‌کند */
   formulationOt?: {
@@ -299,17 +301,20 @@ export function sanitizeSessionItems(raw: unknown): PathSessionItem[] {
   if (!Array.isArray(raw)) return [];
   const out: PathSessionItem[] = [];
   for (const it of raw) {
-    const t = (it ?? {}) as { type?: unknown; text?: unknown; done?: unknown; linkId?: unknown };
+    const t = (it ?? {}) as { type?: unknown; text?: unknown; done?: unknown; linkId?: unknown; entryKey?: unknown };
     if (typeof t.type !== 'string' || !PATHWAY_ITEM_TYPES.includes(t.type as PathwayItemType)) continue;
     const text = typeof t.text === 'string' ? t.text.trim() : '';
     if (!text) continue;
     // لینک کارت فقط با فرمت معتبر نگه داشته می‌شود؛ متن کارت اسنپ‌شاتِ عنوان در لحظهٔ درج است
     const linkId = typeof t.linkId === 'string' && PATHWAY_ITEM_LINK_ID_RE.test(t.linkId.trim()) ? t.linkId.trim() : null;
+    // پیوند مدخل کتابخانه هم فقط با فرمت معتبر؛ اعتبار «منتشرشده بودن» در assertLibraryEntryLinksExist
+    const entryKey = typeof t.entryKey === 'string' && PATHWAY_ITEM_ENTRY_KEY_RE.test(t.entryKey.trim()) ? t.entryKey.trim() : null;
     out.push({
       type: t.type as PathwayItemType,
       text: text.slice(0, PATHWAY_SESSION_ITEM_TEXT_MAX),
       done: t.done === true,
-      linkId
+      linkId,
+      entryKey
     });
     if (out.length >= PATHWAY_SESSION_ITEMS_MAX) break;
   }
@@ -353,6 +358,7 @@ export function sanitizeTemplateSteps(raw: unknown): PathwayTemplateStep[] {
 export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   const { db, audit, logger } = deps;
   const exerciseIdsExist = deps.exerciseIdsExist ?? null; // تزریقی؛ نبودش فقط اعتبارسنجی لینک را رد می‌کند
+  const libraryEntryKeysExist = deps.libraryEntryKeysExist ?? null; // تزریقی؛ نبودش فقط اعتبارسنجی entry_key را رد می‌کند
   const formulationOt = deps.formulationOt ?? null; // ۱.۲۵.۰۵ — تزریقی؛ نبودش صورت‌بندی را بدون OT/گیت می‌سازد
   const log = logger.child('clinical-engine');
   const now = deps.now ?? (() => new Date());
@@ -367,6 +373,18 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const missing = ids.filter((id) => !found.has(id));
     if (missing.length) {
       throw new ValidationError('یکی از کارت‌های پیوسته به تمرینی حذف‌شده یا ناموجود وصل است — لینک آن کارت را بردارید');
+    }
+  }
+
+  // پیوند entry_key فقط به مدخلِ «منتشرشده» کتابخانهٔ مداخلات — هم‌قرارداد گیت کارت یتیم (فاز ۲ رودمپ)
+  async function assertLibraryEntryLinksExist(items: PathSessionItem[]): Promise<void> {
+    if (!libraryEntryKeysExist) return;
+    const keys = [...new Set(items.map((it) => it.entryKey).filter((x): x is string => Boolean(x)))];
+    if (!keys.length) return;
+    const found = await libraryEntryKeysExist(keys);
+    const missing = keys.filter((k) => !found.has(k));
+    if (missing.length) {
+      throw new ValidationError('پیوند مدخل کتابخانه فقط به مدخلِ منتشرشده مجاز است — پیوند نامعتبر: ' + missing.join('، '));
     }
   }
 
@@ -984,6 +1002,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       ? sanitizeTemplateSessions(input.sessions)
       : sanitizeTemplateSessions(parseJson<PathwayTemplateSession[] | null>(existing?.sessions_json ?? null, []));
     await assertCardLinksExist(sessions.flatMap((s) => s.items)); // لینک کارت‌های طرح به بانک تمرین بررسی شود
+    await assertLibraryEntryLinksExist(sessions.flatMap((s) => s.items)); // پیوند مدخل کتابخانه فقط به منتشرشده (فاز ۲)
     const active = input.active !== undefined ? (input.active ? 1 : 0) : existing?.active ?? 1;
 
     if (existing) {
@@ -1052,6 +1071,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const criterion = parseText(input.criterion, PATHWAY_SESSION_CRITERION_MAX);
     const items = sanitizeSessionItems(input.items);
     await assertCardLinksExist(items); // لینک کارت‌ها به بانک تمرین بررسی شود
+    await assertLibraryEntryLinksExist(items); // پیوند مدخل کتابخانه فقط به منتشرشده (فاز ۲)
     await db.execute(
       `INSERT INTO pathway_sessions (id, pathway_id, ord, title, plan, criterion, items_json, status, created_by, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'planned', ?, ?, ?)`,
@@ -1087,7 +1107,10 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const nextOutcome = input.outcome !== undefined ? parseText(input.outcome, PATHWAY_SESSION_CRITERION_MAX) : session.outcome ?? null;
     const nextNote = input.note !== undefined ? parseText(input.note, PATHWAY_SESSION_NOTE_MAX) : session.note;
     const nextItems = input.items !== undefined ? sanitizeSessionItems(input.items) : sanitizeSessionItems(parseJson<PathSessionItem[]>(session.items_json ?? '[]', []));
-    if (input.items !== undefined) await assertCardLinksExist(nextItems); // فقط وقتی آیتم‌ها عوض شدند لینک‌ها بررسی شود
+    if (input.items !== undefined) {
+      await assertCardLinksExist(nextItems); // فقط وقتی آیتم‌ها عوض شدند لینک‌ها بررسی شود
+      await assertLibraryEntryLinksExist(nextItems); // پیوند مدخل کتابخانه فقط به منتشرشده (فاز ۲)
+    }
     // وفاداری اجرا: فقط سه بولی؛ null = پاک‌کردن چک‌لیست
     let nextFidelity: SessionFidelity | null;
     if (input.fidelity !== undefined) {
@@ -1434,7 +1457,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
           prev.usageCount += 1;
           if (usedAt > prev.lastUsedAt) prev.lastUsedAt = usedAt;
         } else {
-          seen.set(key, { type: it.type, text: it.text, linkId: it.linkId, usageCount: 1, lastUsedAt: usedAt });
+          seen.set(key, { type: it.type, text: it.text, linkId: it.linkId, entryKey: it.entryKey, usageCount: 1, lastUsedAt: usedAt });
         }
       }
     };

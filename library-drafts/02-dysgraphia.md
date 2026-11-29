@@ -80,4 +80,9 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Graham, S., Harris, K. R., & Fink, B. (2000). Is handwriting causally related to learning to write? Treatment of handwriting problems in beginning writers. Journal of Educational Psychology, 92(4), 620-633. https://doi.org/10.1037/0022-0663.92.4.620
+- Berninger, V. W. et al. (1997). Treatment of handwriting problems in beginning writers: Transfer from handwriting to composition. Journal of Educational Psychology, 89(4), 652-666. https://doi.org/10.1037/0022-0663.89.4.652
+- Hoy, M. M. P., Egan, M. Y., & Feder, K. P. (2011). A systematic review of interventions to improve handwriting. Canadian Journal of Occupational Therapy, 78(1), 13-25. https://doi.org/10.2182/cjot.2011.78.1.3
+- Santangelo, T., & Graham, S. (2016). A comprehensive meta-analysis of handwriting instruction. Educational Psychology Review, 28(2), 225-265. https://doi.org/10.1007/s10648-015-9335-1
+- Graham, S., & Perin, D. (2007). A meta-analysis of writing instruction for adolescent students. Journal of Educational Psychology, 99(3), 445-476. https://doi.org/10.1037/0022-0663.99.3.445

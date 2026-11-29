@@ -19,13 +19,13 @@ describe('گیت رجیستری مسیرها (architecture-004) — ۱.۲۷.۸۱
     expect(out).toContain('گیت رجیستری مسیرها سبز است');
   });
 
-  it('منبع یگانهٔ شمارش: مانیفست ۴۵۴ ثبت در ۵۷ ماژول (domain ۳۴۴ · application ۹۵ · other ۱۵)', () => {
+  it('منبع یگانهٔ شمارش: مانیفست ۴۵۶ ثبت در ۵۷ ماژول (domain ۳۴۶ · application ۹۵ · other ۱۵)', () => {
     const m = JSON.parse(readFileSync(join(__dirname, '../../docs/route-registry.json'), 'utf8')) as {
       summary: { totalEndpoints: number; byLayer: { domain: number; application: number; other: number } };
       modules: Array<{ zone: string }>;
     };
-    expect(m.summary.totalEndpoints).toBe(454); // دستهٔ ۱۱ — +۱۳ endpoint کتابخانهٔ مداخلات
-    expect(m.summary.byLayer).toEqual({ domain: 344, application: 95, other: 15 });
+    expect(m.summary.totalEndpoints).toBe(456); // دستهٔ ۱۱: +۱۳ کتابخانه · دستهٔ ۱۲: +۲ (suggest/provenance)
+    expect(m.summary.byLayer).toEqual({ domain: 346, application: 95, other: 15 });
     expect(m.modules).toHaveLength(57);
     const zones = new Set(m.modules.map((x) => x.zone));
     expect(zones.has('standalone')).toBe(false); // هر ماژول ثبت‌کننده باید محل ثبت‌اش روشن باشد

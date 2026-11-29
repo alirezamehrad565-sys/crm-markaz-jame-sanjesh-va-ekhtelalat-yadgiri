@@ -83,4 +83,9 @@ status: draft
 | تاریخ ساخت | 2026-11-29 |
 
 ### ارجاع‌ها
-<!-- ارجاع‌ها بعد از بررسی منابع توسط تیم محتوا تکمیل می‌شود — گیت G1: حداقل یک ارجاع برای گذار به داوری -->
+
+- Daley, D. et al. (2014). Behavioral interventions in attention-deficit/hyperactivity disorder: A meta-analysis of randomized controlled trials across multiple outcome domains. Journal of the American Academy of Child & Adolescent Psychiatry, 53(8), 835-847. https://doi.org/10.1016/j.jaac.2014.05.013
+- Evans, S. W. et al. (2018). Evidence-based psychosocial treatments for children and adolescents with attention deficit/hyperactivity disorder. Journal of Clinical Child & Adolescent Psychology, 47(2), 157-198. https://doi.org/10.1080/15374416.2017.1390757
+- Abikoff, H. et al. (2013). Remediating organizational functioning in children with ADHD: Immediate and long-term effects from a randomized controlled trial. Journal of Consulting and Clinical Psychology, 81(1), 113-128. https://doi.org/10.1037/a0029648
+- Solanto, M. V. et al. (2010). Efficacy of meta-cognitive therapy for adult ADHD. American Journal of Psychiatry, 167(8), 958-968. https://doi.org/10.1176/appi.ajp.2009.09081123
+- Cortese, S. et al. (2016). Neurofeedback for attention-deficit/hyperactivity disorder: Meta-analysis of clinical and neuropsychological outcomes from randomized controlled trials. Journal of the American Academy of Child & Adolescent Psychiatry, 55(6), 444-455. https://doi.org/10.1016/j.jaac.2016.03.007
