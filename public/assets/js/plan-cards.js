@@ -53,17 +53,12 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
         ? el('span', { class: 'plan-chip-link', title: 'پیوسته به کارت آماده در کتابخانه' }, icon('link', 11), 'آماده')
         : null;
 
-      // چیپ کارت مرجع (entryKey): کلیک → مودال مشاهدهٔ متن مرجع — هم‌الگوی چیپ کارت آماده در کارت جلسه
+      // چیپ کارت مرجع (entryKey): کلیک → صفحهٔ کامل فعالیت در کتابخانه (متن مرجع و همهٔ اطلاعات اجرا یک‌جا)
       // (خواندن نیازی به مجوز ویرایش ندارد؛ حتی در نمایش فقط‌خواندنی هم باز می‌شود)
       const entryChip = card.entryKey
         ? el('button', { class: 'plan-chip-link', type: 'button',
-            title: 'کارت مرجع از کتابخانهٔ مداخلات — مشاهدهٔ متن مرجع',
-            onclick: async () => {
-              try {
-                const lp = await import('./library-pick.js'); // پیکر/ریدر کتابخانه lazy — بودجهٔ بوت دست نمی‌خورد
-                lp.openEntryReaderByKey(card.entryKey);
-              } catch (err) { toastError(err); }
-            } }, icon('book', 11), 'مرجع')
+            title: 'باز کردن صفحهٔ کامل فعالیت — متن مرجع و همهٔ اطلاعات اجرا',
+            onclick: () => { location.hash = '#/library/' + card.entryKey; } }, icon('book', 11), 'مرجع')
         : null;
 
       const doneBox = showDone
@@ -204,15 +199,10 @@ export function openRecentCardsPicker({ onPick } = {}) {
           el('span', { class: `badge badge--neutral path-session__item ${cardTypeBadgeClass(c.type)}` }, SESSION_ITEM_LABELS[c.type] ?? c.type),
           c.usageCount > 1 ? el('span', { class: 'cell-sub' }, `${fa(c.usageCount)} بار استفاده`) : null,
           c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به کتابخانه') : null,
-          // چیپ کارت مرجع: این کارت به مدخل کتابخانهٔ مداخلات گره خورده (entryKey) — کلیک → مودال مشاهدهٔ مرجع
+          // چیپ کارت مرجع: این کارت به مدخل کتابخانهٔ مداخلات گره خورده (entryKey) — کلیک → صفحهٔ کامل فعالیت
           c.entryKey ? el('button', { class: 'plan-chip-link', type: 'button',
-            title: 'کارت مرجع از کتابخانهٔ مداخلات — مشاهدهٔ متن مرجع',
-            onclick: async () => {
-              try {
-                const lp = await import('./library-pick.js'); // پیکر/ریدر کتابخانه lazy — بودجهٔ بوت دست نمی‌خورد
-                lp.openEntryReaderByKey(c.entryKey);
-              } catch (err) { toastError(err); }
-            } }, icon('book', 11), 'مرجع کتابخانه') : null)),
+            title: 'باز کردن صفحهٔ کامل فعالیت — متن مرجع و همهٔ اطلاعات اجرا',
+            onclick: () => { location.hash = '#/library/' + c.entryKey; } }, icon('book', 11), 'مرجع کتابخانه') : null)),
       el('button', { class: 'btn btn--soft btn--sm', type: 'button',
         onclick: () => { onPick?.(c); close(); } }, icon('plus', 13), 'افزودن')
     )));

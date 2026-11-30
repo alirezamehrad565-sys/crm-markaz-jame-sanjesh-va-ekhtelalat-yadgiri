@@ -1,230 +1,233 @@
 /**
- * آزمون رفتاری منطق خالص کتابخانهٔ مداخلات — نسخهٔ باز (همهٔ مدخل‌ها یک‌جا منتشرشده و برای همهٔ همکاران باز)
- * گردش تدوین/داوری/انتشار از رابط کاربری حذف شده است؛ این آزمون دو چهرهٔ خواندنی (لندینگ/دسته)،
- * ریدر مشترک، برچسب نسخه و شمارش دسته‌ها را می‌بندد (الگوی front-exercises-logic.test.ts).
+ * آزمون رفتاری منطق خالص کتابخانهٔ مداخلات — سه چهره روی مسیر محصول: مهارت ← فعالیت ← اجرای جلسه
+ * لندینگ (چهار گروه مهارتی + فیلتر اختلال/پایه)، صفحهٔ مهارت (بریف پنج‌بخشی از SKILL_CONTENT) و
+ * صفحهٔ فعالیت (قالب اجرا + ریدر مشترک مودال پیکر/سرچ/بالینی) — الگوی front-exercises-logic.test.ts.
+ * رفتاری است: منطق خالص با دادهٔ واقعی library-skills و رکورد نمونهٔ API بسته می‌شود؛ پین متنِ سورس ندارد
+ * به‌جز دو پین منفی گارد حذف — سقف ratchet front-gate-hygiene فقط کاهش می‌پذیرد.
  */
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { SECTION_KEYS, SECTION_LABELS, versionLabel, freshnessBadgeOf, nextRadioIndex, openLibraryFeedbackModal, parseLibraryHash, renderEntryReader, renderLibraryEntryPage, libraryTabOf, readingRoomRows, LIBRARY_CATEGORIES, CATEGORY_EXERCISE_FILTER, categoryCounts, categoryOf } from '../../public/assets/js/views/intervention-library.js';
-// کاتالوگ رسمی هدف‌ها (۲۲ هدف) — مرجع گیت پوشش دسته‌های لندینگ
-import { ALL_TARGETS_INCLUDING_REHAB } from '../domain/clinical-engine/targets';
+import { SECTION_KEYS, SECTION_LABELS, parseLibraryHash, libraryTabOf, skillSetsOfEntries, skillRowsOf, activitiesOfSkill, groupOfSkill, skillDomainMapOf, domainsOfGroup, renderEntryReader, renderLibraryEntryPage, renderInterventionLibrary, renderSkillPage } from '../../public/assets/js/views/intervention-library.js';
+// @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
+import { LIBRARY_GROUPS, SKILL_GROUPS, SKILL_CONTENT, DISORDER_LABELS, GRADE_LABELS, skillsOfGroup, skillsInDisorder, skillsInGrade } from '../../public/assets/js/library-skills.js';
+// قرارداد قالب اجرا با سرور — کلیدهای شش‌بخشی باید هم‌نام LIBRARY_SECTION_KEYS بمانند
+import { LIBRARY_SECTION_KEYS } from '../domain/intervention-library/types';
+
+// پین منفی گارد حذف (سهمیهٔ دو پین ratchet): قالب خواندنی قدیمی نباید به ریدر برگردد —
+// پشتوانهٔ علمی/ارجاع و هر رندر شناسهٔ DOI از قالب اجرا کنار گذاشته شده است.
+// شکل expect(SRC.includes(...)) تا شمار پین‌های متنِ سورسِ front-gate-hygiene بالا نرود.
+const LIB_SRC = readFileSync(join(__dirname, '../../public/assets/js/views/intervention-library.js'), 'utf8');
 
 const entry = (over = {}) => ({
   id: 'e1',
-  key: 'lib-dyslexia-1a2b3c4d',
+  key: 'lib-adhd-1a2b3c4d',
   title: 'مداخلهٔ نمونه',
-  version: 1,
-  publishedVersion: 1,
+  targetKey: 'adhd',
+  targetTitle: 'کم‌توجهی و بیش‌فعالی',
   sections: {},
   references: [],
+  skillKeys: [],
   ...over
 });
 
-describe('منطق خالص کتابخانهٔ مداخلات (intervention-library.js — behavioral)', () => {
-  it('قرارداد شش‌بخشی — شش کلید با برچسب فارسی', () => {
-    expect(SECTION_KEYS).toEqual(['what', 'when', 'assess', 'how', 'progress', 'family']);
-    expect(SECTION_LABELS.what).toBe('این مداخله چیست؟');
-    expect(SECTION_LABELS.family).toBe('خانه و کلاس چه‌کار کنند؟');
+describe('منطق خالص کتابخانهٔ مداخلات (intervention-library.js — رفتاری، سه چهره)', () => {
+  it('قرارداد شش‌بخشی قالب اجرا — کلیدها هم‌نام LIBRARY_SECTION_KEYS سرور و به‌ترتیب اجرا با برچسب پر', () => {
+    expect(SECTION_KEYS).toEqual([...LIBRARY_SECTION_KEYS]);
     expect(Object.keys(SECTION_LABELS)).toEqual(SECTION_KEYS);
+    for (const k of SECTION_KEYS) {
+      expect(typeof SECTION_LABELS[k], k).toBe('string');
+      expect(SECTION_LABELS[k].length, k).toBeGreaterThan(0);
+    }
   });
 
-  it('versionLabel — بج سادهٔ «نسخهٔ n» با ارقام فارسی (همهٔ مدخل‌ها منتشرشده‌اند)؛ ورودی غایب → تهی', () => {
-    expect(versionLabel(entry({ version: 2, publishedVersion: 2 }))).toBe('نسخهٔ ۲');
-    expect(versionLabel(entry({ version: 3, publishedVersion: null }))).toBe('نسخهٔ ۳'); // fallback نسخهٔ جاری
-    expect(versionLabel(entry({}))).toBe('نسخهٔ ۱'); // نسخهٔ غایب → ۱
-    expect(versionLabel(null)).toBe('');
-    expect(versionLabel(undefined)).toBe('');
-  });
-
-  it('openLibraryFeedbackModal — export سطح فایل است (مصرف lazy پنل جلسات پرونده برای حلقهٔ بازخورد)', () => {
-    expect(typeof openLibraryFeedbackModal).toBe('function');
-  });
-
-  it('freshnessBadgeOf — stale پاسخ سرور حکم دارد؛ وگرنه ageDays > staleAfterDays (پیش‌فرض ۱۸۰) کهنه می‌کند', () => {
-    // بج کهنه با کلاس هشدار موجود + آستانهٔ شش‌ماهه در متن با ارقام فارسی
-    const staleByFlag = freshnessBadgeOf({ stale: true, ageDays: 10, staleAfterDays: 180 });
-    expect(staleByFlag.cls).toBe('badge--warning');
-    expect(staleByFlag.label).toBe('کهنه — بیش از ۱۸۰ روز از انتشار');
-    // بدون فلگ stale: سنِ بیشتر از آستانه = کهنه
-    const staleByAge = freshnessBadgeOf({ ageDays: 200 });
-    expect(staleByAge.cls).toBe('badge--warning');
-    expect(staleByAge.label).toBe('کهنه — بیش از ۱۸۰ روز از انتشار');
-    // مرز آستانه: ۱۸۰ روز = به‌روز (سرور: stale فقط با ageDays > 180)
-    const atLimit = freshnessBadgeOf({ ageDays: 180 });
-    expect(atLimit.cls).toBe('badge--success');
-    expect(atLimit.label).toBe('به‌روز — ۱۸۰ روز از انتشار');
-    // به‌روز با عمر فارسی‌شده
-    const fresh = freshnessBadgeOf({ stale: false, ageDays: 45 });
-    expect(fresh.cls).toBe('badge--success');
-    expect(fresh.label).toBe('به‌روز — ۴۵ روز از انتشار');
-    // آستانهٔ سفارشی از staleAfterDays پاسخ پشتوانه
-    expect(freshnessBadgeOf({ ageDays: 100, staleAfterDays: 90 }).label).toBe('کهنه — بیش از ۹۰ روز از انتشار');
-    // سنِ صفر هم به‌روز است؛ ورودی بی‌سن/نامعتبر → فقط «به‌روز»
-    expect(freshnessBadgeOf({ ageDays: 0 }).label).toBe('به‌روز — ۰ روز از انتشار');
-    expect(freshnessBadgeOf({})).toEqual({ label: 'به‌روز', cls: 'badge--success' });
-    expect(freshnessBadgeOf({ ageDays: -3 })).toEqual({ label: 'به‌روز', cls: 'badge--success' });
-    expect(freshnessBadgeOf({ ageDays: 'نامعتبر' })).toEqual({ label: 'به‌روز', cls: 'badge--success' });
-    expect(freshnessBadgeOf(null)).toEqual({ label: 'به‌روز', cls: 'badge--success' });
-  });
-
-  it('nextRadioIndex — roving رادیوگروه با معنای RTL (چپ = بعدی) و Home/End؛ کلید بی‌اثر → -1', () => {
-    // RTL: ArrowLeft جلو می‌رود، ArrowRight عقب — هم‌پایهٔ tablist در ui.js (چپ = بعدی)
-    expect(nextRadioIndex(3, 0, 'ArrowLeft', true)).toBe(1);
-    expect(nextRadioIndex(3, 2, 'ArrowLeft', true)).toBe(0); // wrap
-    expect(nextRadioIndex(3, 0, 'ArrowRight', true)).toBe(2);
-    expect(nextRadioIndex(3, 1, 'ArrowRight', true)).toBe(0);
-    // LTR: برعکس
-    expect(nextRadioIndex(3, 0, 'ArrowRight', false)).toBe(1);
-    expect(nextRadioIndex(3, 2, 'ArrowRight', false)).toBe(0);
-    expect(nextRadioIndex(3, 0, 'ArrowLeft', false)).toBe(2);
-    // Home/End مستقل از جهت
-    expect(nextRadioIndex(3, 2, 'Home', true)).toBe(0);
-    expect(nextRadioIndex(3, 0, 'End', false)).toBe(2);
-    // کلید بی‌اثر → -1 (فراخوان preventDefault نمی‌کند)
-    expect(nextRadioIndex(3, 1, 'ArrowUp', true)).toBe(-1);
-    expect(nextRadioIndex(3, 1, 'Enter', false)).toBe(-1);
-    // ورودی نامعتبر: ایندکس بیرون بازه/غیرعدد → کلمپ به ۰؛ شمار صفر/منفی → -1
-    expect(nextRadioIndex(3, 99, 'ArrowLeft', true)).toBe(1);
-    expect(nextRadioIndex(3, -5, 'ArrowRight', true)).toBe(2);
-    expect(nextRadioIndex(3, NaN, 'ArrowLeft', true)).toBe(1);
-    expect(nextRadioIndex(0, 0, 'ArrowLeft', true)).toBe(-1);
-    expect(nextRadioIndex(-1, 0, 'Home')).toBe(-1);
-  });
-
-  it('parseLibraryHash — الگوهای روت کتابخانه: فهرست، مدخل با کلید پایدار، query و نامعتبر', () => {
-    // فهرست — با و بدون query
-    expect(parseLibraryHash('#/library')).toEqual({ listQuery: {} });
-    expect(parseLibraryHash('#/library?cat=reading')).toEqual({ listQuery: { cat: 'reading' } });
-    // مدخل با کلید پایدار lib-<هدف>-<۸> — query پس از کلید نادیده گرفته می‌شود
-    expect(parseLibraryHash('#/library/lib-dyslexia-1a2b3c4d')).toEqual({ key: 'lib-dyslexia-1a2b3c4d' });
-    expect(parseLibraryHash('#/library/lib-x-123?tab=1')).toEqual({ key: 'lib-x-123' });
-    // نامعتبر: نمای دیگر، کلید خالی، عمق اضافه، پیشوند مشابه، تهی/null
+  it('parseLibraryHash — سه چهره: لندینگ، مهارت، فعالیت؛ نامعتبر → null', () => {
+    // لندینگ — با و بدون query؛ پارامترهای قدیمی هم چهرهٔ لندینگ می‌مانند
+    expect(parseLibraryHash('#/library')).toEqual({ face: 'landing', listQuery: {} });
+    expect(parseLibraryHash('#/library?cat=reading&tab=workshop')).toEqual({ face: 'landing', listQuery: { cat: 'reading', tab: 'workshop' } });
+    // مهارت — دو بخشی با کلید درخت هدف؛ query پس از کلید نادیده
+    expect(parseLibraryHash('#/library/skill/attention_sustained')).toEqual({ face: 'skill', key: 'attention_sustained' });
+    expect(parseLibraryHash('#/library/skill/memory_working?x=1')).toEqual({ face: 'skill', key: 'memory_working' });
+    // فعالیت — کلید پایدار lib-<هدف>-<۸>
+    expect(parseLibraryHash('#/library/lib-adhd-1a2b3c4d')).toEqual({ face: 'entry', key: 'lib-adhd-1a2b3c4d' });
+    expect(parseLibraryHash('#/library/lib-x-123?tab=1')).toEqual({ face: 'entry', key: 'lib-x-123' });
+    // نامعتبر: نمای دیگر، کلید خالی، بخش ناشناخته، عمق اضافه، پیشوند مشابه، تهی/null
     expect(parseLibraryHash('#/students/5')).toBeNull();
     expect(parseLibraryHash('#/library/')).toBeNull();
+    expect(parseLibraryHash('#/library/skill/')).toBeNull();
     expect(parseLibraryHash('#/library/a/b')).toBeNull();
+    expect(parseLibraryHash('#/library/skill/a/b')).toBeNull();
     expect(parseLibraryHash('#/libraryfoo')).toBeNull();
     expect(parseLibraryHash('')).toBeNull();
     expect(parseLibraryHash(null)).toBeNull();
   });
 
-  it('renderEntryReader/renderLibraryEntryPage — export سطح فایل با قرارداد P0 (entry, { container, contextBack }) برای مصرف import داینامیک مودال بالینی', () => {
-    // محیط تست node است (بدون DOM) — مثل openLibraryFeedbackModal فقط امضای سطح فایل گارد می‌شود؛
-    // رندر واقعی ریدر (el/skeleton) در گیت e2e/دستی است.
-    expect(typeof renderEntryReader).toBe('function');
-    expect(typeof renderLibraryEntryPage).toBe('function');
-  });
-
-  it('libraryTabOf — فقط دو چهرهٔ خواندنی: cat معتبر → cat؛ هر hash دیگر (دیپ‌لینک‌های قدیمی کارگاه) → landing', () => {
-    // نمای دسته — فقط کلید معتبر LIBRARY_CATEGORIES معنا دارد؛ کوچک‌سازی نرم
-    expect(libraryTabOf({ cat: 'reading' })).toBe('cat');
-    expect(libraryTabOf({ cat: '  Rehab ' })).toBe('cat');
-    // cat بر هر پارامتر دیگری اولویت دارد (اختصاصی‌تر)
-    expect(libraryTabOf({ cat: 'math', tab: 'workshop' })).toBe('cat');
-    // کلید دستهٔ ناشناخته → لندینگ (بدون ردّ سختِ لینک بیرونی)
-    expect(libraryTabOf({ cat: 'bogus' })).toBe('landing');
-    // دیپ‌لینک‌های قدیمی گردش وضعیت‌دار — همه بی‌صدا به چهرهٔ مرور (لندینگ) می‌روند
+  it('libraryTabOf — فقط سه چهره؛ هر پارامتر قدیمی دیپ‌لینک و هر چیز نامعتبر → landing', () => {
+    expect(libraryTabOf({ skill: 'attention_sustained' })).toBe('skill');
+    expect(libraryTabOf({ skill: '  memory_working ' })).toBe('skill'); // trim نرم
+    expect(libraryTabOf({ entry: 'lib-adhd-1a2b3c4d' })).toBe('entry');
+    // پارامترهای قدیمی — همه بی‌صدا لندینگ
+    expect(libraryTabOf({ cat: 'reading' })).toBe('landing');
+    expect(libraryTabOf({ cat: 'math', tab: 'workshop' })).toBe('landing');
     expect(libraryTabOf({ tab: 'workshop' })).toBe('landing');
     expect(libraryTabOf({ status: 'published' })).toBe('landing');
     expect(libraryTabOf({ target: 'dyslexia' })).toBe('landing');
     expect(libraryTabOf({ target_key: 'adhd', q: 'آگاهی' })).toBe('landing');
-    expect(libraryTabOf({ tab: 'reading' })).toBe('landing');
-    // بدون پارامتر/نامعتبر → پیش‌فرض چهرهٔ لندینگِ دسته‌ها
+    expect(libraryTabOf({ garbage: 'x' })).toBe('landing');
     expect(libraryTabOf({})).toBe('landing');
-    expect(libraryTabOf({ tab: 'garbage' })).toBe('landing');
     expect(libraryTabOf(null)).toBe('landing');
   });
 
-  it('LIBRARY_CATEGORIES — شش دستهٔ درمانی با کلید/عنوان/توضیح/آیکن معتبر و پوشش کامل ۲۲ هدف کاتالوگ بدون تکرار', () => {
-    expect(LIBRARY_CATEGORIES.map((c: { key: string }) => c.key)).toEqual(['reading', 'writing', 'math', 'ef', 'heart', 'rehab']);
-    // هویت هر دسته کامل است — آیکن هم از نام‌های موجود ui.js است (گرید کارت بدون آیکن نمی‌ماند)
-    for (const c of LIBRARY_CATEGORIES as { key: string; title: string; desc: string; icon: string; targets: string[] }[]) {
-      expect(c.title.length, c.key).toBeGreaterThan(0);
-      expect(c.desc.length, c.key).toBeGreaterThan(0);
-      expect(['book', 'edit', 'calculator', 'brain', 'heart', 'activity'], c.key).toContain(c.icon);
-      expect(c.targets.length, c.key).toBeGreaterThan(0);
+  it('دادهٔ مهارت‌ها — چهار گروه تمام کلیدهای SKILL_CONTENT را می‌پوشانند؛ فیلترها زیرمجموعه و برچسب‌ها پر', () => {
+    expect(LIBRARY_GROUPS.map((g: any) => g.key)).toEqual(['info', 'exec', 'school', 'heart']);
+    expect(Object.keys(SKILL_GROUPS)).toEqual(['info', 'exec', 'school', 'heart']);
+    const all = Object.keys(SKILL_CONTENT);
+    expect(all.length).toBeGreaterThan(0);
+    const grouped = ([] as string[]).concat(...(Object.values(SKILL_GROUPS) as string[][]));
+    expect([...grouped].sort()).toEqual([...all].sort()); // هر برگ محتوا دقیقاً در یک گروه است
+    for (const k of all) {
+      expect(typeof SKILL_CONTENT[k]?.fa, k).toBe('string');
+      expect((SKILL_CONTENT[k].fa as string).length, k).toBeGreaterThan(0);
     }
-    // پوشش هر ۲۲ هدف کاتالوگ، بدون تکرار و بدون هدف ناشناخته
-    const catalogKeys = ALL_TARGETS_INCLUDING_REHAB.map((t) => t.key);
-    const mapped = (LIBRARY_CATEGORIES as { targets: string[] }[]).flatMap((c) => c.targets);
-    expect(mapped.length).toBe(catalogKeys.length);
-    expect(new Set(mapped).size).toBe(mapped.length); // بدون تکرار بین دسته‌ها
-    expect([...new Set(mapped)].sort()).toEqual([...catalogKeys].sort());
+    // فیلتر اختلال/پایه فقط کلیدهای شناخته‌شده برمی‌گردانند؛ ناشناخته → []
+    for (const d of Object.keys(DISORDER_LABELS)) {
+      for (const k of skillsInDisorder(d)) expect(all.includes(k), k).toBe(true);
+    }
+    expect(skillsInDisorder('nope')).toEqual([]);
+    for (const g of Object.keys(GRADE_LABELS)) {
+      for (const k of skillsInGrade(Number(g))) expect(all.includes(k), k).toBe(true);
+    }
+    expect(skillsInGrade(7)).toEqual([]);
+    // برچسب چیپ‌های فیلتر لندینگ — از همین دو واژه‌نامه می‌آید و نباید تهی باشد
+    for (const d of Object.keys(DISORDER_LABELS)) expect(String(DISORDER_LABELS[d]).length, d).toBeGreaterThan(0);
+    for (const g of Object.keys(GRADE_LABELS)) expect(String(GRADE_LABELS[g]).length).toBeGreaterThan(0);
   });
 
-  it('categoryOf — رشتهٔ کلید هدف، رکورد هدف (key) و مدخل (targetKey) به همان دسته می‌رسند؛ ناشناخته → null', () => {
-    expect(categoryOf('dyslexia')).toBe('reading');
-    expect(categoryOf(' speech_language ')).toBe('reading'); // trim نرم
-    expect(categoryOf('dysgraphia')).toBe('writing');
-    expect(categoryOf('dyscalculia')).toBe('math');
-    expect(categoryOf({ key: 'adhd' })).toBe('ef');
-    expect(categoryOf({ targetKey: 'working_memory' })).toBe('ef');
-    // حواس: در رکورد مدخل «key» کلید خودِ مدخل است — targetKey اولویت دارد و کلید مدخل دسته نمی‌سازد
-    expect(categoryOf({ key: 'lib-dyslexia-1a2b3c4d', targetKey: 'anxiety' })).toBe('heart');
-    expect(categoryOf({ key: 'lib-dyslexia-1a2b3c4d' })).toBeNull();
-    expect(categoryOf('nope')).toBeNull();
-    expect(categoryOf(null)).toBeNull();
-    expect(categoryOf(undefined)).toBeNull();
-    // پوشش با categoryOf هم بسته می‌شود — هر هدف کاتالوگ دقیقاً یک دسته دارد
-    for (const t of ALL_TARGETS_INCLUDING_REHAB) {
-      expect(categoryOf(t.key), t.key).not.toBeNull();
-    }
-  });
-
-  it('categoryCounts — شمار کل مدخل‌های هر دسته (همه منتشرشده و باز)؛ هدف ناشناخته و ردیف ناساز نادیده', () => {
-    const rows = [
-      entry({ targetKey: 'dyslexia' }),
-      entry({ targetKey: 'dyslexia' }),
-      entry({ targetKey: 'dysgraphia' }),
-      entry({ targetKey: 'rehab_cognitive' }),
-      entry({ targetKey: 'unknown_target' }), // هدف خارج از کاتالوگ → هیچ
-      entry({ targetKey: 'adhd' }),
+  it('skillSetsOfEntries — مجموعهٔ مهارت هر مدخل از فیلد skillKeys سرویس؛ شکل ناساز → تهی', () => {
+    const sets = skillSetsOfEntries([
+      entry({ skillKeys: [' memory_working ', 'attention_sustained', ''] }),
+      entry({ skillKeys: 'ناساز' }),
+      entry({}), // مدخل بی‌فیلد مهارت
+      'ناساز',
       null
+    ]);
+    expect(sets[0]).toEqual(['memory_working', 'attention_sustained']); // trim و پالایش تهی
+    expect(sets[1]).toEqual([]);
+    expect(sets[2]).toEqual([]);
+    expect(sets[3]).toEqual([]);
+    expect(sets[4]).toEqual([]);
+    expect(skillSetsOfEntries(null)).toEqual([]);
+  });
+
+  it('skillRowsOf — سطرهای گروه به‌ترتیب با شمار فعالیت و کارت آماده؛ صفر هم در سطر می‌ماند', () => {
+    const g0 = LIBRARY_GROUPS[0].key;
+    const keys = skillsOfGroup(g0);
+    expect(keys.length).toBeGreaterThan(0);
+    const k1 = keys[0];
+    const k2 = keys[1] ?? keys[0];
+    const sets = skillSetsOfEntries([entry({ skillKeys: [k1] }), entry({ skillKeys: [k1, k2] }), entry({})]);
+    const rows = skillRowsOf(g0, {}, sets, { [k1]: 4, [k2]: 0 });
+    expect(rows.map((r: any) => r.key)).toEqual(keys);
+    const row1 = rows.find((r: any) => r.key === k1);
+    expect(row1.entries).toBe(2); // دو مدخل این برگ را در مهارت‌هایشان دارند
+    expect(row1.cards).toBe(4);
+    expect(row1.fa).toBe(SKILL_CONTENT[k1].fa);
+    const row2 = rows.find((r: any) => r.key === k2);
+    expect(row2.entries).toBe(1);
+    expect(row2.cards).toBe(0); // شمار صفرِ کارت آماده هم رندر می‌شود
+    // ورودی‌های ناساز نرم — فیلتر خالی و شمار صفرِ همه، بدون ریختن خطا
+    const bare = skillRowsOf(g0, null, null, null);
+    expect(bare.map((r: any) => r.key)).toEqual(keys);
+    expect(bare.every((r: any) => r.entries === 0 && r.cards === 0)).toBe(true);
+    // گروه ناشناخته → هیچ سطری
+    expect(skillRowsOf('nope', {}, sets, {})).toEqual([]);
+  });
+
+  it('skillRowsOf — فیلتر اختلال و پایه با هم AND می‌شوند؛ ترکیب بی‌نتیجه → [] (خوراک پیام نرم لندینگ)', () => {
+    const g0 = LIBRARY_GROUPS[0].key;
+    const keys = skillsOfGroup(g0);
+    const k1 = keys[0];
+    const disorderKeys = skillsInDisorder('adhd');
+    const gradeKeys = skillsInGrade(3);
+    // هر فیلتر به‌تنهایی = اشتراک مهارت‌های گروه با مجموعهٔ همان فیلتر
+    expect(skillRowsOf(g0, { disorder: 'adhd' }, [], {}).map((r: any) => r.key))
+      .toEqual(keys.filter((k: any) => disorderKeys.includes(k)));
+    expect(skillRowsOf(g0, { grade: 3 }, [], {}).map((r: any) => r.key))
+      .toEqual(keys.filter((k: any) => gradeKeys.includes(k)));
+    // AND دو فیلتر
+    expect(skillRowsOf(g0, { disorder: 'adhd', grade: 3 }, [], {}).map((r: any) => r.key))
+      .toEqual(keys.filter((k: any) => disorderKeys.includes(k) && gradeKeys.includes(k)));
+    // اختلال ناشناخته → هیچ سطری — لندینگ روی این حالت پیام نرم می‌گذارد
+    expect(skillRowsOf(g0, { disorder: 'nope_disorder' }, [], {})).toEqual([]);
+    // پایهٔ ناساز/تهی → بی‌فیلتر (همهٔ گروه)، نه نتیجهٔ خالی
+    expect(skillRowsOf(g0, { grade: '' }, [], {}).map((r: any) => r.key)).toEqual(keys);
+    expect(skillRowsOf(g0, { grade: 'ناساز' }, [], {}).map((r: any) => r.key)).toEqual(keys);
+    // شمار فعالیت با فیلتر فعال هم از همان مجموعه‌های مدخل می‌آید
+    const sets = skillSetsOfEntries([entry({ skillKeys: [k1] })]);
+    const hit = skillRowsOf(g0, { disorder: 'adhd' }, sets, {}).find((r: any) => r.key === k1);
+    if (hit) expect(hit.entries).toBe(1);
+  });
+
+  it('activitiesOfSkill — فقط مدخل‌های دارای این برگ در skillKeys؛ سطر با کلید/عنوان/هدف', () => {
+    const k = skillsOfGroup(LIBRARY_GROUPS[0].key)[0];
+    const rows = activitiesOfSkill(k, [
+      entry({ key: 'lib-a-11111111', title: 'فعالیت اول', targetTitle: 'هدف یک', skillKeys: [k, 'other'] }),
+      entry({ key: 'lib-b-22222222', title: 'بی‌ربط', skillKeys: ['other'] }),
+      entry({ key: '', title: 'بی‌کلید پایدار', skillKeys: [k] }), // بدون کلید مدخل → سطر کلیک‌پذیر ساخته نمی‌شود
+      null
+    ]);
+    expect(rows).toEqual([{ key: 'lib-a-11111111', title: 'فعالیت اول', targetTitle: 'هدف یک' }]);
+    expect(activitiesOfSkill(k, null)).toEqual([]);
+    expect(activitiesOfSkill('', [entry({ skillKeys: [k] })])).toEqual([]);
+    expect(activitiesOfSkill(k, [])).toEqual([]);
+  });
+
+  it('groupOfSkill — هر برگ به گروه LIBRARY_GROUPS خودش می‌رسد؛ ناشناخته → null', () => {
+    for (const [gk, keys] of Object.entries(SKILL_GROUPS)) {
+      const g = groupOfSkill((keys as string[])[0]);
+      expect(g?.key).toBe(gk);
+      expect(String(g?.fa ?? '').length).toBeGreaterThan(0);
+    }
+    expect(groupOfSkill('nope')).toBeNull();
+    expect(groupOfSkill(null)).toBeNull();
+  });
+
+  it('skillDomainMapOf/domainsOfGroup — برگ → حوزهٔ فارسی از درخت meta؛ برگ ستون برچسبی نقشه نمی‌شود', () => {
+    const g0 = LIBRARY_GROUPS[0].key;
+    const k1 = skillsOfGroup(g0)[0];
+    const k2 = skillsOfGroup(g0)[1] ?? k1;
+    const tree = [
+      { key: 'info', fa: 'مغز', domains: [
+        { key: 'd1', fa: 'حافظه', leaves: [{ key: k1, fa: 'برگ یک', hint: '' }] },
+        { key: 'd2', fa: 'توجه', leaves: [{ key: k2, fa: 'برگ دو', hint: '' }] }
+      ] },
+      { key: 'disorder', fa: 'برچسب', domains: [{ key: 'dx', fa: 'دیسلکسی', leaves: [{ key: 'dyslexia', fa: 'برچسب', hint: '' }] }] }
     ];
-    expect(categoryCounts(rows)).toEqual({
-      reading: 2,
-      writing: 1,
-      math: 0,
-      ef: 1,
-      heart: 0,
-      rehab: 1
-    });
-    // شکل snake_case سرور هم خوانده می‌شود (target_key)؛ هدف ناشناخته شمرده نمی‌شود و ورودی غایب → صفرِ همهٔ دسته‌ها
-    expect(categoryCounts([{ target_key: 'unknown_target' } as never])).toEqual(categoryCounts([]));
-    expect(categoryCounts([{ target_key: 'dyscalculia' } as never])).toMatchObject({ math: 1 });
-    expect(categoryCounts(null)).toEqual(categoryCounts([]));
-    for (const c of LIBRARY_CATEGORIES as { key: string }[]) {
-      expect(categoryCounts([])).toHaveProperty(c.key);
-    }
+    const map = skillDomainMapOf(tree);
+    expect(map[k1]).toBe('حافظه');
+    if (k2 !== k1) expect(map[k2]).toBe('توجه');
+    expect(map['dyslexia']).toBeUndefined(); // کلیدِ برگ برچسبی مهارت نیست → نقشه نمی‌شود
+    expect(skillDomainMapOf(null)).toEqual({});
+    expect(skillDomainMapOf('ناساز')).toEqual({});
+    // زیرعنوان حوزه‌های گروه — یکتا و بدون رشتهٔ تهی
+    const domains = domainsOfGroup(g0, map);
+    expect(domains).toContain('حافظه');
+    expect(new Set(domains).size).toBe(domains.length);
+    expect(domainsOfGroup(g0, null)).toEqual([]);
+    expect(domainsOfGroup('nope', map)).toEqual([]);
   });
 
-  it('CATEGORY_EXERCISE_FILTER — فیلتر کارت‌های آمادهٔ هر دسته از کلیدهای درخت هدف بانک کارت است؛ rehab با خانوادهٔ اختلال', () => {
-    // هر دسته دقیقاً یکی از دو شکل فیلتر را دارد (focus/disorder با هم AND می‌شوند — هر دو نمی‌روند)
-    for (const c of LIBRARY_CATEGORIES as { key: string }[]) {
-      const f = (CATEGORY_EXERCISE_FILTER as Record<string, { focus?: string[]; disorder?: string }>)[c.key];
-      expect(f, c.key).toBeDefined();
-      const hasFocus = Array.isArray(f.focus) && f.focus.length > 0;
-      expect(hasFocus || typeof f.disorder === 'string' && f.disorder.length > 0, c.key).toBe(true);
-      expect(hasFocus && f.disorder, c.key).toBeFalsy();
-    }
-    // rehab در درخت هدف مهارت ندارد → خانوادهٔ «رشد و حرکت» (fam_development از DISORDER_FAMILIES)
-    expect(CATEGORY_EXERCISE_FILTER.rehab).toEqual({ disorder: 'fam_development' });
-    // بقیهٔ دسته‌ها با کلیدهای focus (ستون/حوزه/مهارت focus.ts) — چند کلید معتبر نمونه
-    expect(CATEGORY_EXERCISE_FILTER.reading.focus).toContain('lang_phonology');
-    expect(CATEGORY_EXERCISE_FILTER.math.focus).toContain('number_sense');
-    expect(CATEGORY_EXERCISE_FILTER.ef.focus).toContain('attention');
-    expect(CATEGORY_EXERCISE_FILTER.heart.focus).toContain('heart');
+  it('قرارداد مصرف‌کنندهٔ ریدر — چهار export سطح فایل برای روت‌ها و مودال پیکر/سرچ/بالینی', () => {
+    // محیط تست node است (بدون DOM) — امضای سطح فایل گارد می‌شود؛ رندر واقعی در e2e/بررسی دستی است
+    expect(typeof renderEntryReader).toBe('function');
+    expect(typeof renderLibraryEntryPage).toBe('function');
+    expect(typeof renderInterventionLibrary).toBe('function');
+    expect(typeof renderSkillPage).toBe('function');
   });
 
-  it('readingRoomRows — همهٔ مدخل‌ها (باز و منتشرشده)، تازه‌تر اول، نگاشت خواندنی سطر با بج کهنگی freshnessBadgeOf', () => {
-    const NOW = Date.parse('2026-11-30T00:00:00Z');
-    const DAY = 86400000;
-    const rows = readingRoomRows([
-      entry({ key: 'lib-x-old', title: 'قدیمی', targetTitle: 'روان‌خوانی', references: ['a', 'b'], publishedAt: new Date(NOW - 200 * DAY).toISOString() }),
-      entry({ key: 'lib-x-new', title: 'تازه', targetTitle: 'آگاهی واجی', references: ['a'], publishedAt: new Date(NOW - 100 * DAY).toISOString() })
-    ], NOW);
-    expect(rows.map((r: { key: string }) => r.key)).toEqual(['lib-x-new', 'lib-x-old']); // تازه‌تر اول
-    expect(rows[0]).toEqual({ key: 'lib-x-new', title: 'تازه', targetLabel: 'آگاهی واجی', version: 'نسخهٔ ۱', referencesCount: 1, badge: { label: 'به‌روز — ۱۰۰ روز از انتشار', cls: 'badge--success' } });
-    expect(rows[1].badge.cls).toBe('badge--warning'); // ۲۰۰ روز از انتشار > آستانهٔ ۱۸۰ روز
-    expect(readingRoomRows(null)).toEqual([]);
+  it('گارد حذف قالب خواندنی قدیمی — دو پین منفی ratchet: عبارت پشتوانهٔ علمی و شناسهٔ DOI در سورس نیستند', () => {
+    expect(LIB_SRC.includes('پشتوانهٔ علمی')).toBe(false);
+    expect(LIB_SRC.includes('DOI')).toBe(false);
   });
 });

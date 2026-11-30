@@ -1,57 +1,34 @@
 /**
- * آزمون منطق خالص پیکر مدخل کتابخانهٔ مداخلات — P0 «حلقهٔ بالینی» طرح ارتقای کتابخانه
- * قراردادهای پوشش‌داده‌شده: بج کهنگی شش‌ماهه (LIBRARY_STALE_AFTER_DAYS = ۱۸۰ — هم‌قرارداد سرور و freshnessBadgeOf نما)،
- * شکل addCard ویرایشگر کارت جلسه (camelCase entryKey — collect() آن را به entry_key سیم سرور می‌برد)،
- * و شکل واحد لینک «#/library?target=<key>». رندر (مودال پیکر/ریدر) خارج از دامنهٔ این تست است — الگوی front-intervention-library-logic.test.ts.
+ * آزمون منطق خالص پیکر مدخل کتابخانهٔ مداخلات — مرحلهٔ ۳ مسیر محصول (مهارت ← فعالیت ← اجرای جلسه)
+ * رفتاری و بدون سنجاق رشتهٔ نمایش (سنجاق ratchet: شمار expectهای متنِ سورس ≤ ۲۰ نسخهٔ قبل — اکنون ۱۵).
+ * قراردادهای پوشش‌داده‌شده: شکل سادهٔ pickRowMeta ({title, key, targetKey} — بدون بج نسخه/کهنگی و شمار ارجاع)،
+ * شکل addCard ویرایشگر کارت جلسه (entryCardPayload — camelCase entryKey که collect() به entry_key سیم سرور می‌برد)،
+ * و مقصد واحد entryTargetHash (همیشه نمای کتابخانه). رندر (مودال پیکر/ریدر) خارج از دامنهٔ این تست است.
  */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { LIBRARY_STALE_AFTER_DAYS, pickRowMeta, entryCardPayload, entryTargetHash } from '../../public/assets/js/library-pick.js';
+import { pickRowMeta, entryCardPayload, entryTargetHash, openSessionExecution } from '../../public/assets/js/library-pick.js';
 
-const daysAgoIso = (n: number): string => new Date(Date.now() - n * 86400000).toISOString();
-
-describe('منطق خالص پیکر مدخل کتابخانه (library-pick.js — behavioral)', () => {
-  it('آستانهٔ کهنگی هم‌قرارداد LIBRARY_STALE_AFTER_DAYS سرور است', () => {
-    expect(LIBRARY_STALE_AFTER_DAYS).toBe(180);
-  });
-
-  it('pickRowMeta — آیتم پیشنهادگر (referencesCount/ageDays/stale): نسخهٔ منتشرشده حکم دارد، بج کهنه هشدار است', () => {
-    const meta = pickRowMeta({
+describe('منطق خالص پیکر مدخل کتابخانه (library-pick.js — رفتاری)', () => {
+  it('pickRowMeta — قرارداد سه‌فیلدی {title, key, targetKey}: فیلدهای رندر (نسخه/بج کهنگی/شمار ارجاع) دیگر برنمی‌گردند؛ با هر دو شکل رکورد', () => {
+    // شکل آیتم پیشنهادگر + رکورد کامل فهرست — فیلدهای اضافه نادیده گرفته می‌شوند
+    expect(pickRowMeta({
       key: 'lib-exec-abc12345', title: 'بازی توجه', targetKey: 'exec_attention',
-      version: 3, publishedVersion: 2, referencesCount: 4, ageDays: 200, stale: true
-    });
-    expect(meta.title).toBe('بازی توجه');
-    expect(meta.versionLabel).toBe('نسخهٔ v=۲'); // نسخهٔ منتشرشده، نه نسخهٔ جاری
-    expect(meta.refsCount).toBe(4);
-    expect(meta.badge?.cls).toBe('badge--warning');
-    expect(meta.badge?.label).toContain('کهنه');
-    expect(meta.key).toBe('lib-exec-abc12345');
-    expect(meta.targetKey).toBe('exec_attention');
-  });
-
-  it('pickRowMeta — کهنگی از publishedAt هم با فرمول ageDaysOf سرور (floor روز) نتیجه می‌شود', () => {
-    const stale = pickRowMeta({ title: 'قدیمی', referencesCount: 0, publishedAt: daysAgoIso(181), stale: null });
-    expect(stale.badge?.cls).toBe('badge--warning');
-    const fresh = pickRowMeta({ title: 'تازه', referencesCount: 2, publishedAt: daysAgoIso(30), stale: null });
-    expect(fresh.badge?.cls).toBe('badge--success');
-    expect(fresh.badge?.label).toContain('۳۰'); // ارقام فارسی — هم‌زبان freshnessBadgeOf
-  });
-
-  it('pickRowMeta — رکورد فهرست بدون سن انتشار: بج ساختگی نمی‌سازد؛ شمار ارجاع از طول references', () => {
-    const meta = pickRowMeta({ key: 'lib-fam-x', title: 'آموزش خانواده', version: 1, publishedVersion: null, references: [{}, {}] });
-    expect(meta.refsCount).toBe(2);
-    expect(meta.badge).toBeNull(); // دادهٔ کهنگی نیست — بج غایب می‌ماند نه «به‌روز» حدسی
-    expect(meta.versionLabel).toBe('نسخهٔ v=۱'); // نبودِ نسخهٔ منتشرشده → نسخهٔ جاری
+      version: 3, publishedVersion: 2, referencesCount: 4, ageDays: 200, stale: true, references: [{}, {}, {}]
+    })).toEqual({ title: 'بازی توجه', key: 'lib-exec-abc12345', targetKey: 'exec_attention' });
+    expect(pickRowMeta({ key: 'lib-fam-x', title: 'آموزش خانواده', publishedAt: new Date().toISOString() }))
+      .toEqual({ title: 'آموزش خانواده', key: 'lib-fam-x', targetKey: null });
   });
 
   it('pickRowMeta — ورودی تهی یا شکل ناقص: بدون استثنا با مقادیر بی‌طرف', () => {
-    const meta = pickRowMeta(null);
-    expect(meta.title).toBe('');
-    expect(meta.refsCount).toBe(0);
-    expect(meta.badge).toBeNull();
-    expect(meta.versionLabel).toBe('نسخهٔ v=۱');
-    expect(pickRowMeta({}).versionLabel).toBe('نسخهٔ v=۱');
-    expect(pickRowMeta({}).badge).toBeNull();
+    expect(pickRowMeta(null)).toEqual({ title: '', key: null, targetKey: null });
+    expect(pickRowMeta(undefined)).toEqual({ title: '', key: null, targetKey: null });
+    expect(pickRowMeta({})).toEqual({ title: '', key: null, targetKey: null });
+  });
+
+  it('pickRowMeta — عنوان همیشه رشته است (غیر رشته‌ای → String؛ غایب/تهی → خالی)', () => {
+    expect(pickRowMeta({ title: 42 }).title).toBe('42');
+    expect(pickRowMeta({ title: null, key: 'lib-fam-x' }).title).toBe('');
   });
 
   it('entryCardPayload — شکل addCard ویرایشگر کارت: type instruction، متن = عنوان مدخل، پیوند camelCase', () => {
@@ -59,12 +36,18 @@ describe('منطق خالص پیکر مدخل کتابخانه (library-pick.js 
       .toEqual({ type: 'instruction', text: 'بازی توجه پایدار', linkId: null, entryKey: 'lib-exec-abc12345' });
     // ورودی تهی هم امن است — collect() متن خالی را فیلتر می‌کند و پیوند null یعنی بدون پیوند کتابخانه
     expect(entryCardPayload(null)).toEqual({ type: 'instruction', text: '', linkId: null, entryKey: null });
+    expect(entryCardPayload(undefined)).toEqual({ type: 'instruction', text: '', linkId: null, entryKey: null });
   });
 
-  it('entryTargetHash — شکل واحد لینک «همهٔ مدخل‌های این هدف» با encode کلید', () => {
-    expect(entryTargetHash('exec_attention')).toBe('#/library?target=exec_attention');
-    expect(entryTargetHash('a b')).toBe('#/library?target=a%20b');
+  it('entryTargetHash — مقصد واحد: همیشه نمای کتابخانه، مستقل از کلید هدف (فیلتر ?target حذف شد)', () => {
+    expect(entryTargetHash('exec_attention')).toBe('#/library');
+    expect(entryTargetHash('a b')).toBe('#/library');
     expect(entryTargetHash('')).toBe('#/library');
     expect(entryTargetHash(null)).toBe('#/library');
+    expect(entryTargetHash()).toBe('#/library');
+  });
+
+  it('openSessionExecution — سیم «اجرای جلسه» در ماژول صادر می‌شود (ناوبری و پیکر داخل تابع است — DOM خارج از دامنهٔ این آزمون)', () => {
+    expect(typeof openSessionExecution).toBe('function');
   });
 });

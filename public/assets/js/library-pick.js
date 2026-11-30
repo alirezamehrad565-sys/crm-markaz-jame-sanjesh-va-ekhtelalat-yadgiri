@@ -3,53 +3,17 @@
 // (الگوی lazyView در app.js و importهای داینامیک ۱۰۸۰/۱۴۳۵ در clinical-insights.js).
 // رندر صفحهٔ مرجع مالِ views/intervention-library.js است (renderEntryReader) — این‌جا فقط مصرف می‌شود.
 import { api } from './api.js';
-import { el, icon, openModal, emptyState, skeletonState } from './ui.js';
-import { fa } from './format.js';
-
-// آستانهٔ کهنگی شش‌ماهه — هم‌قرارداد LIBRARY_STALE_AFTER_DAYS سرور و freshnessBadgeOf نما
-export const LIBRARY_STALE_AFTER_DAYS = 180;
+import { el, icon, openModal, emptyState, skeletonState, toast } from './ui.js';
 
 // ─── منطق خالص (مستقل از DOM — آزمون src/__tests__/front-library-pick-logic.test.ts) ───
 
-/** متادیتای سطر پیکر مدخل — با هر دو شکل رکورد کار می‌کند:
- * آیتم پیشنهادگر (referencesCount/ageDays/stale از /api/library/suggest)
- * و رکورد کامل فهرست (references[] از /api/library/entries؛ بدون سن انتشار → بج کهنگی غایب، نه حدس).
- * versionLabel: نسخهٔ منتشرشده حکم دارد؛ غایب بودنش به نسخهٔ جاری برمی‌گردد. */
+/** متادیتای سطر پیکر مدخل — قرارداد ساده برای درمانگر: فقط عنوان و کلیدهای مسیر.
+ * بج نسخه/کهنگی و شمار ارجاع از رندرها حذف شد — درمانگر با عنوان و هدف کار می‌کند، نه شمارهٔ نسخه.
+ * با هر دو شکل رکورد کار می‌کند (آیتم پیشنهادگر و رکورد کامل فهرست) — فیلدهای اضافه نادیده گرفته می‌شوند. */
 export function pickRowMeta(entry = null) {
   const e = entry ?? {};
-  const refsRaw = Number(e.referencesCount);
-  // شمار ارجاع:referencesCount پیشنهادگر حکم دارد؛ وگرنه طول references رکورد کامل
-  const refsCount = Number.isFinite(refsRaw)
-    ? refsRaw
-    : Array.isArray(e.references) ? e.references.length : 0;
-
-  const verRaw = Number(e.publishedVersion ?? e.version);
-  const versionLabel = `نسخهٔ v=${fa(Number.isFinite(verRaw) && verRaw > 0 ? verRaw : 1)}`;
-
-  // کهنگی: stale پاسخ سرور حکم دارد؛ وگرنه از ageDays یا publishedAt (هم‌فرمول ageDaysOf سرور)؛
-  // هیچ‌کدام نبود → بج ساخته نمی‌شود (بدون دادهٔ ساختگی)
-  let ageDays = null;
-  if (e.ageDays != null && String(e.ageDays).trim() !== '') {
-    const n = Number(e.ageDays);
-    if (Number.isFinite(n) && n >= 0) ageDays = n;
-  } else if (e.publishedAt) {
-    const ms = Date.now() - Date.parse(e.publishedAt);
-    if (Number.isFinite(ms)) ageDays = Math.max(0, Math.floor(ms / 86400000));
-  }
-  const hasAge = ageDays != null;
-  const isStale = e.stale === true || (hasAge && ageDays > LIBRARY_STALE_AFTER_DAYS);
-  let badge = null;
-  if (isStale) {
-    badge = { label: `کهنه — بیش از ${fa(LIBRARY_STALE_AFTER_DAYS)} روز از انتشار`, cls: 'badge--warning' };
-  } else if (e.stale === false || hasAge) {
-    badge = { label: hasAge ? `به‌روز — ${fa(Math.round(ageDays))} روز از انتشار` : 'به‌روز', cls: 'badge--success' };
-  }
-
   return {
     title: String(e.title ?? ''),
-    versionLabel,
-    refsCount,
-    badge,
     key: e.key ?? null,
     targetKey: e.targetKey ?? null
   };
@@ -63,14 +27,13 @@ export function entryCardPayload(entry = null) {
   return { type: 'instruction', text: String(e.title ?? ''), linkId: null, entryKey: e.key ?? null };
 }
 
-/** مقصد لینک «همهٔ مدخل‌های این هدف» در جعبهٔ پیشنهاد مسیر — شکل واحد هش کتابخانه با فیلتر هدف */
-export function entryTargetHash(targetKey = null) {
-  const key = String(targetKey ?? '').trim();
-  return key ? `#/library?target=${encodeURIComponent(key)}` : '#/library';
+/** مقصد لینک «همهٔ مدخل‌ها» در جعبهٔ پیشنهاد مسیر — همیشه نمای کتابخانه، بدون فیلتر هدف */
+export function entryTargetHash() {
+  return '#/library';
 }
 
 // ─── مودال «مشاهدهٔ مرجع»: مودال خالی → fetch by-key → renderEntryReader (import داینامیک) ───
-// ۴۰۴ = پیوند کهنه/مدخل حذف‌شده → پیام نرم در بدنهٔ مودال (هم‌الگوی openLibraryEntryFeedback در clinical-insights)
+// ۴۰۴ = پیوند کهنه/مدخل حذف‌شده → پیام نرم در بدنهٔ مودال
 export function openEntryReaderByKey(key, { contextBack = null } = {}) {
   const clean = String(key ?? '').trim();
   if (!clean) return;
@@ -124,7 +87,7 @@ export function openEntryReaderByKey(key, { contextBack = null } = {}) {
 export function openLibraryEntryPicker({ onPick, targetKey = '' } = {}) {
   const preTarget = String(targetKey ?? '').trim();
   const listBox = el('div', { class: 'expick-list' });
-  const search = el('input', { class: 'input', placeholder: 'جستجوی عنوان یا کلید مدخل…' });
+  const search = el('input', { class: 'input', placeholder: 'جستجوی عنوان مدخل…' });
   let all = [];
   let q = '';
 
@@ -141,12 +104,10 @@ export function openLibraryEntryPicker({ onPick, targetKey = '' } = {}) {
     if (!items.length) {
       listBox.replaceChildren(emptyState({
         iconName: 'search',
-        title: all.length ? 'مدخلی با این عبارت پیدا نشد' : 'مدخل منتشرشده‌ای نیست',
+        title: all.length ? 'مدخلی با این عبارت پیدا نشد' : (preTarget ? 'برای این هدف هنوز مدخلی ثبت نشده' : 'هنوز مدخلی در کتابخانه نیست'),
         hint: all.length
-          ? 'عبارت را تغییر دهید.'
-          : preTarget
-            ? 'برای این هدف هنوز مدخلی منتشر نشده — می‌توانید از نمای «کتابخانهٔ مداخلات» مدخل بسازید.'
-            : 'از نمای «کتابخانهٔ مداخلات» اول مدخل بسازید و منتشر کنید.'
+          ? 'از کارت‌های آماده یا عبارت دیگری استفاده کنید.'
+          : 'از کارت‌های آماده استفاده کنید.'
       }));
       return;
     }
@@ -154,15 +115,11 @@ export function openLibraryEntryPicker({ onPick, targetKey = '' } = {}) {
       const meta = pickRowMeta(entry);
       return el('div', { class: 'expick-row' },
         el('div', { class: 'expick-row__main' },
-          el('b', { class: 'expick-row__title' }, meta.title || entry.key),
-          el('div', { class: 'expick-row__meta' },
-            el('span', { class: 'badge badge--neutral' }, meta.versionLabel),
-            el('span', { class: 'badge badge--neutral' }, `${fa(meta.refsCount)} ارجاع`),
-            meta.badge ? el('span', { class: `badge ${meta.badge.cls}` }, meta.badge.label) : null,
-            entry.targetTitle ? el('span', { class: 'badge badge--neutral' }, icon('target', 11), entry.targetTitle) : null,
-            el('span', { class: 'cell-sub' }, entry.key))),
+          el('b', { class: 'expick-row__title' }, meta.title || meta.key || '—'),
+          entry.targetTitle ? el('div', { class: 'expick-row__meta' },
+            el('span', { class: 'badge badge--neutral' }, icon('target', 11), entry.targetTitle)) : null),
         el('button', { class: 'btn btn--soft btn--sm', type: 'button',
-          title: 'افزودن کارت مرجع به جلسه — پیوند زنده به مدخل',
+          title: 'افزودن این مرجع به کارت‌های جلسه',
           onclick: () => { onPick?.(entry); close(); } }, icon('plus', 13), 'انتخاب'));
     }));
   }
@@ -170,7 +127,7 @@ export function openLibraryEntryPicker({ onPick, targetKey = '' } = {}) {
   search.addEventListener('input', () => { q = search.value.trim(); render(); });
 
   const targetNote = preTarget
-    ? el('div', { class: 'cell-sub' }, 'پیش‌فیلتر فعال: فقط مدخل‌های منتشرشدهٔ همین هدف — برای همهٔ هدف‌ها، پیش‌فیلتر را بردارید.')
+    ? el('div', { class: 'cell-sub' }, 'فقط مدخل‌های همین هدف نشان داده می‌شود.')
     : null;
 
   const { close } = openModal({
@@ -181,7 +138,7 @@ export function openLibraryEntryPicker({ onPick, targetKey = '' } = {}) {
       listBox)
   });
 
-  listBox.replaceChildren(skeletonState('list', 5));
+    listBox.replaceChildren(skeletonState('list', 5));
   const qs = new URLSearchParams({ status: 'published', page: '1', page_size: '100' });
   if (preTarget) qs.set('target_key', preTarget);
   api.get(`/api/library/entries?${qs.toString()}`).then((res) => {
@@ -196,4 +153,75 @@ export function openLibraryEntryPicker({ onPick, targetKey = '' } = {}) {
       onAction: () => openLibraryEntryPicker({ onPick, targetKey: preTarget })
     }));
   });
+}
+
+// ─── «اجرای جلسه» — مرحلهٔ ۳ مسیر محصول (مهارت ← فعالیت ← اجرای جلسه) ───
+// از صفحهٔ فعالیت کتابخانه فراخوانی می‌شود: پیکر دانش‌آموز → پرش مستقیم به تب بالینی پروندهٔ دانش‌آموز
+// (میزبان طرح جلسه‌ها) با ?tab=clinical — همان رویهٔ دیپ‌لینک پرونده (خواندن ctx.query.tab در student-profile).
+export function openSessionExecution(entry = null) {
+  const entryTitle = String(entry?.title ?? '');
+  const listBox = el('div', { class: 'expick-list' });
+  const search = el('input', { class: 'input', placeholder: 'چند حرف از نام دانش‌آموز…' });
+  let all = [];
+  let q = '';
+
+  function nameOf(s) {
+    return [s?.firstName, s?.lastName].filter(Boolean).join(' ') || String(s?.fullName ?? '');
+  }
+  function visible() {
+    if (!q) return all;
+    return all.filter((s) => nameOf(s).includes(q));
+  }
+  function render() {
+    const items = visible();
+    if (!items.length) {
+      listBox.replaceChildren(emptyState({
+        iconName: 'search',
+        title: all.length ? 'دانش‌آموزی با این نام پیدا نشد' : 'نام دانش‌آموز را بنویسید',
+        hint: all.length ? 'از کارت‌های آماده یا عبارت دیگری استفاده کنید.' : ''
+      }));
+      return;
+    }
+    listBox.replaceChildren(...items.map((s) => el('div', { class: 'expick-row' },
+      el('div', { class: 'expick-row__main' },
+        el('b', { class: 'expick-row__title' }, nameOf(s) || '—')),
+      el('button', { class: 'btn btn--primary btn--sm', type: 'button',
+        onclick: () => { close(); go(s); } }, icon('play', 13), 'رفتن به جلسه'))));
+  }
+  function go(s) {
+    // تب بالینی پرونده میزبان طرح جلسه‌هاست — پرش مستقیم به همان تب، نه تب اطلاعات پایه
+    location.hash = `#/students/${s.id}?tab=clinical`;
+    toast(entryTitle
+      ? `فعالیت «${entryTitle}» را با دکمهٔ «مرجع کتابخانه» به کارت جلسهٔ در جریان اضافه کنید.`
+      : 'پروندهٔ دانش‌آموز باز شد — طرح جلسه‌ها در تب «تفسیر بالینی» است.');
+  }
+  search.addEventListener('input', () => {
+    q = search.value.trim();
+    if (q.length >= 1 && !all.length) fetchStudents(); // جستجوی زنده: fetch روی اولین حرف؛ حروف بعدی فیلتر محلی روی همین نتیجه
+    else render();
+  });
+
+  const { close } = openModal({
+    title: 'اجرای جلسه — انتخاب دانش‌آموز',
+    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, search, listBox)
+  });
+
+  function fetchStudents() {
+    const query = q; // گارد پاسخ کهنه: اگر کاربر حرف تازه‌تری نوشته باشد، این پاسخ نادیده می‌شود
+    listBox.replaceChildren(skeletonState('list', 3));
+    api.get(`/api/students?query=${encodeURIComponent(query)}&page=1&pageSize=8`).then((res) => {
+      if (query !== q) return;
+      all = res.data?.items ?? res.data ?? [];
+      render();
+    }).catch((err) => {
+      if (query !== q) return;
+      listBox.replaceChildren(emptyState({
+        iconName: 'alert',
+        title: 'جستجوی دانش‌آموز ناموفق بود',
+        hint: err?.message ?? '',
+        actionLabel: 'تلاش مجدد',
+        onAction: fetchStudents
+      }));
+    });
+  }
 }

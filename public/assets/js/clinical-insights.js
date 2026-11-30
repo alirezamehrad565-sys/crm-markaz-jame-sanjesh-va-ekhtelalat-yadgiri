@@ -1067,49 +1067,39 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
   });
 
   // جعبهٔ «مدخل‌های مرجع این هدف» — پشتوانهٔ علمی در نقطهٔ تصمیم؛ اطلاع‌رسانی با دو اکشن کوچک (بدون بلوک همیشه‌باز):
-  // «متن مرجع» (مودال ریدر) و لینک «همهٔ مدخل‌های این هدف» (نمای کتابخانه با فیلتر هدف).
+  // «متن مرجع» (مودال ریدر) و لینک «همهٔ مدخل‌ها» (نمای کتابخانه — هم‌قرارداد entryTargetHash).
   // افزودن کارت مرجع در جلسات جدا انجام می‌شود و خطای این جعبه مسیر ثبت هدف را نمی‌بندد.
   const refContent = el('div', { class: 'cell-sub' }, 'در حال بررسی کتابخانهٔ مداخلات…');
   form.appendChild(el('div', { class: 'field span-2' },
     el('div', { class: 'field__label' }, 'مدخل‌های مرجع این هدف'),
     refContent));
   void (async () => {
-    let lib = null;
     let items = [];
+    let failed = false;
     try {
-      const [mod, res] = await Promise.all([
-        import('./views/intervention-library.js'), // ماژول کتابخانه lazy — الگوی lazyView
-        api.get(`/api/library/suggest${qs({ target_key: targetKey, limit: 3 })}`)
-      ]);
-      lib = mod;
+      const res = await api.get(`/api/library/suggest${qs({ target_key: targetKey, limit: 3 })}`);
       items = res.data ?? [];
-    } catch { /* جعبهٔ اطلاع‌رسانی — شکست fetch ثبت هدف را مسدود نمی‌کند */ }
+    } catch { failed = true; /* جعبهٔ اطلاع‌رسانی — شکست fetch ثبت هدف را مسدود نمی‌کند */ }
     if (!refContent.isConnected) return;
-    if (!lib) { refContent.textContent = 'نمایش مدخل‌های مرجع ناموفق بود.'; return; }
-    if (!items.length) { refContent.textContent = 'مدخل منتشرشده‌ای برای این هدف ثبت نشده.'; return; }
+    if (failed) { refContent.textContent = 'نمایش مدخل‌های مرجع ناموفق بود.'; return; }
+    if (!items.length) { refContent.textContent = 'برای این هدف هنوز مدخلی ثبت نشده.'; return; }
     refContent.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', alignItems: 'flex-start' } },
-      ...items.map((s) => {
-        const fresh = lib.freshnessBadgeOf(s); // بج کهنگی: stale پاسخ یا ageDays > ۱۸۰
-        return el('div', { class: 'exb-grades' },
-          el('b', {}, s.title),
-          el('span', { class: 'badge badge--neutral' }, `نسخهٔ v=${fa(s.version ?? 1)}`),
-          el('span', { class: 'badge badge--neutral' }, `${fa(s.referencesCount ?? 0)} ارجاع`),
-          el('span', { class: `badge ${fresh.cls}` }, fresh.label),
-          // «متن مرجع»: مودال ریدر با fetch by-key — ماژول پیکر/ریدر با import داینامیک (بودجهٔ بوت دست نمی‌خورد)
-          el('button', { class: 'btn btn--ghost btn--sm', type: 'button',
-            title: 'مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات',
-            onclick: async () => {
-              try {
-                const lp = await import('./library-pick.js'); // الگوی lazyView — مصرف فقط داخل هندلر
-                lp.openEntryReaderByKey(s.key);
-              } catch (err) { toastError(err); }
-            } }, icon('book', 11), 'متن مرجع'),
-          // لینک متنی «همهٔ مدخل‌های این هدف»: نمای کتابخانه با فیلتر هدف (#/library?target=<key>)
-          el('button', { class: 'linklike', type: 'button',
-            style: { fontSize: 'var(--fs-xs)', cursor: 'pointer', background: 'none', border: 'none', color: 'var(--primary)', padding: '0' },
-            onclick: async () => { location.hash = (await import('./library-pick.js')).entryTargetHash(s.targetKey ?? targetKey); } },
-            'همهٔ مدخل‌های این هدف'));
-      })));
+      ...items.map((s) => el('div', { class: 'exb-grades' },
+        el('b', {}, s.title),
+        // «متن مرجع»: مودال ریدر با fetch by-key — ماژول پیکر/ریدر با import داینامیک (بودجهٔ بوت دست نمی‌خورد)
+        el('button', { class: 'btn btn--ghost btn--sm', type: 'button',
+          title: 'مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات',
+          onclick: async () => {
+            try {
+              const lp = await import('./library-pick.js'); // الگوی lazyView — مصرف فقط داخل هندلر
+              lp.openEntryReaderByKey(s.key);
+            } catch (err) { toastError(err); }
+          } }, icon('book', 11), 'متن مرجع'),
+        // «همهٔ مدخل‌ها»: نمای کتابخانه — هم‌قرارداد entryTargetHash (مقصد واحد #/library)
+        el('button', { class: 'linklike', type: 'button',
+          style: { fontSize: 'var(--fs-xs)', cursor: 'pointer', background: 'none', border: 'none', color: 'var(--primary)', padding: '0' },
+          onclick: async () => { location.hash = (await import('./library-pick.js')).entryTargetHash(); } },
+          'همهٔ مدخل‌ها')))));
   })();
 }
 
@@ -1443,24 +1433,6 @@ async function openLinkedExercisePreview(exerciseId) {
 }
 
 // بازخورد میدان برای مدخل کتابخانه از روی کارت جلسهٔ انجام‌شده — بستن حلقهٔ «بازخورد از جلسهٔ انجام‌شده».
-// ماژول کتابخانه با import داینامیک lazy می‌آید (الگوی lazyView در app.js — بودجهٔ boot دست نمی‌خورد)؛
-// رکورد مدخل از endpoint تازهٔ by-key خوانده می‌شود؛ ۴۰۴ = پیوند کهنه/مدخل حذف‌شده.
-async function openLibraryEntryFeedback(card) {
-  try {
-    const { openLibraryFeedbackModal } = await import('./views/intervention-library.js');
-    let entry = null;
-    try {
-      const res = await api.get(`/api/library/entries/by-key/${encodeURIComponent(String(card.entryKey ?? ''))}`);
-      entry = res?.data ?? null;
-    } catch (err) {
-      toastError(err?.status === 404 ? { message: 'مدخل یافت نشد' } : err);
-      return;
-    }
-    if (!entry?.id) { toastError({ message: 'مدخل یافت نشد' }); return; }
-    openLibraryFeedbackModal(entry);
-  } catch (err) { toastError(err); }
-}
-
 // برچسب سنجه از متن کارت پراپ (پیشوند «پراپ:» برداشته می‌شود) برای پیش‌پرکردن فرم
 function probeMetricFromCard(text) {
   return String(text ?? '').replace(/^\s*پراپ\s*[:：]\s*/, '').trim().slice(0, 40);
@@ -1790,23 +1762,11 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
           ? el('button', { class: 'plan-chip-link', type: 'button', title: 'کارت پیوسته به کتابخانه — باز کردن پیش‌نمایش',
               onclick: () => openLinkedExercisePreview(it.linkId) }, icon('link', 11), 'کتابخانه')
           : null,
-        // «ثبت بازخورد» روی کارت مرجع کتابخانه (entryKey): بازخورد میدان همان مدخل — هم‌الگوی دکمهٔ پراپ
-        it.entryKey && canManage
-          ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
-              title: 'بازخورد میدان برای مدخل کتابخانهٔ مداخلات — در اجرای واقعی چه گذشت؟',
-              onclick: () => openLibraryEntryFeedback(it) }, icon('note', 11), 'ثبت بازخورد')
-          : null,
-        // «مشاهدهٔ مرجع» روی کارت مرجع کتابخانه (entryKey): مودال ریدر با fetch by-key — بدون گیت مدیریت
-        // (خواندن مدخل منتشرشده برای همهٔ بینندگان پرونده؛ ماژول ریدر با import داینامیک — بودجهٔ بوت دست نمی‌خورد)
+        // «فعالیت» روی کارت مرجع کتابخانه (entryKey): صفحهٔ کامل فعالیت با همهٔ اطلاعات اجرا — هم‌قرارداد چیپ‌های plan-cards
         it.entryKey
-          ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
-              title: 'مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات',
-              onclick: async () => {
-                try {
-                  const lp = await import('./library-pick.js'); // الگوی lazyView — مصرف فقط داخل هندلر
-                  lp.openEntryReaderByKey(it.entryKey);
-                } catch (err) { toastError(err); }
-              } }, icon('book', 11), 'مشاهدهٔ مرجع')
+          ? el('button', { class: 'plan-chip-link', type: 'button',
+              title: 'باز کردن صفحهٔ کامل فعالیت — متن مرجع و همهٔ اطلاعات اجرا',
+              onclick: () => { location.hash = '#/library/' + it.entryKey; } }, icon('book', 11), 'فعالیت')
           : null,
         // «ثبت نتیجه» روی کارت پراپ: باز کردن پنل پیشروی + پیش‌پرکردن سنجه از متن کارت
         it.type === 'probe' && canManage
