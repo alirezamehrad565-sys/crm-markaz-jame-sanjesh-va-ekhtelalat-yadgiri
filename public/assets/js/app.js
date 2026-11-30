@@ -5,7 +5,7 @@ import { renderLoginPage, showApp } from './login.js';
 
 // فقط داشبورد و ۴۰۴ eager می‌مانند؛
 // بقیهٔ نماها با ورود به مسیر بار می‌شوند (lazyView پایین) — الگوی موجود «روز کاری → سنجش»
-import { menuBadgeCount, renderDashboard } from './views/dashboard.js'; // menuBadgeCount — P1: شمار بج کتابخانه
+import { libraryCardStats, renderDashboard } from './views/dashboard.js'; // libraryCardStats — P1: شمار کل مدخل‌ها برای بج کتابخانه
 import { initAnnouncementBanners } from './announcements.js';
 import { fa } from './format.js'; // badge لیست انتظار
 
@@ -206,20 +206,20 @@ async function updateTodosBadge() {
 window.addEventListener('todos:changed', updateTodosBadge);
 
 /* P1 — بج «کتابخانهٔ مداخلات»: یک fetch در عمر نشست، کش در متغیر ماژول (پوسته‌محور getDetached) —
-   مدیر: شمار در انتظار داوری، درمانگر: پیش‌نویس خودش (menuBadgeCount از views/dashboard.js eager بوت).
-   صفر/خطا/نقش دیگر → بدون بج و بدون نویز — الگوی بج‌های waitlist/todos. */
+   شمار کل مدخل‌ها برای همهٔ نقش‌ها (همهٔ مدخل‌ها یک‌جا منتشرشده و بازند؛ libraryCardStats از views/dashboard.js eager بوت).
+   صفر/خطا → بدون بج و بدون نویز — الگوی بج‌های waitlist/todos. */
 let __libRows = null;
 async function updateLibraryBadge() {
   const badge = document.querySelector('.nav__badge--library');
   if (!badge) return;
   if (!__libRows) {
-    if (!['manager', 'therapist'].includes(session.user?.role)) return;
+    if (!session.user) return;
     try {
       const res = await api.getDetached('/api/library/entries?page_size=100'); // یک GET — تکه‌تکه نیست
       __libRows = Array.isArray(res.data?.items) ? res.data.items : [];
     } catch { return; } /* خطا = بی‌بج بی‌صدا */
   }
-  const n = menuBadgeCount(__libRows, session.user);
+  const n = libraryCardStats(__libRows).total; // شمار کل مدخل‌ها — بدون تفکیک وضعیت
   if (n > 0) { badge.textContent = fa(n); badge.hidden = false; } else badge.hidden = true;
 }
 

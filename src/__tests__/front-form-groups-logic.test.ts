@@ -168,3 +168,77 @@ describe('دسته‌بندی کشویی کتابخانهٔ فرم‌ها (case-
       ['ce-rehab-adl-v1', 'ce-rehab-cog-v1', 'ce-rehab-motor-v1', 'ce-clinical-suspicion-v1', 'ce-hypothesis-log-v1', 'ce-needs-v1', 'ce-results-v1', 'ce-ot-session-v1', 'ce-wechsler-w4-v1', 'intervention']);
   });
 });
+
+/* ۱.۲۷.۱۰۴ — «شناسنامهٔ مرتب» کارت فرم: ردیف‌های برچسب‌دار فارسی، بی‌مقدارها رندر نمی‌شوند،
+   کدهای خام (مخاطب) به فارسی نگاشت می‌شوند — خواست ممیزی «شناسنامهٔ مرتب». */
+describe('ردیف‌های شناسنامهٔ کارت فرم — typeIdentityRows (case-event-types.js — behavioral)', () => {
+  // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
+  let V2: typeof import('../../public/assets/js/views/case-event-types.js');
+
+  beforeAll(async () => {
+    (globalThis as Record<string, unknown>).sessionStorage = {
+      getItem: () => null, setItem: () => {}, removeItem: () => {}
+    };
+    (globalThis as Record<string, unknown>).localStorage = {
+      getItem: () => null, setItem: () => {}, removeItem: () => {}
+    };
+    // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
+    V2 = await import('../../public/assets/js/views/case-event-types.js');
+  });
+  afterAll(() => {
+    delete (globalThis as Record<string, unknown>).sessionStorage;
+    delete (globalThis as Record<string, unknown>).localStorage;
+  });
+
+  const checklistType = {
+    key: 'ce-identity-test', category: 'checklist', isSystem: true, audience: 'teacher', active: true,
+    title: 'قالب آزمون شناسنامه',
+    fields: [
+      { key: 'a', label: 'الف', type: 'scale', scaleMax: 3, subscaleId: 's1' },
+      { key: 'b', label: 'ب', type: 'scale', scaleMax: 3, subscaleId: 's1' },
+      { key: 'c', label: 'پ', type: 'scale', scaleMax: 3 }
+    ],
+    subscales: [{ id: 's1', name: 'حیطهٔ یک' }],
+    bands: [{ max: 9, label: 'در محدودهٔ مطلوب', color: 'ok' }],
+    familyFillable: true,
+    toolSource: 'ابزار درون‌مرکزی — بازآفرینی فارسی',
+    toolNorm: 'هنجار ۶–۱۱ سال'
+  };
+
+  it('چک‌لیست خانواده‌پرکن: گزاره، نمره، زیرمقیاس، باند، پرکردن توسط خانواده با نگاشت مخاطب فارسی', () => {
+    const rows = V2.typeIdentityRows(checklistType) as Array<{ label: string; value: string }>;
+    const map = new Map(rows.map((r) => [r.label, r.value]));
+    expect(map.get('تعداد گزاره‌ها')).toBe('۳ گزاره'); // ارقام فارسی
+    expect(map.get('نمره‌گذاری')).toBe('تا ۹ نمره — تحلیل خودکار');
+    expect(map.get('زیرمقیاس‌ها')).toBe('۱ حیطه');
+    expect(map.get('باند تفسیر')).toBe('۱ باند برای تفسیر نتیجه');
+    // audience 'teacher' کد خام نیست — «معلم کلاس» می‌آید
+    expect(map.get('پرکردن توسط خانواده')).toBe('بله — معلم کلاس با پیام بله');
+    expect(map.get('مرجع ابزار')).toBe('ابزار درون‌مرکزی — بازآفرینی فارسی');
+    expect(map.get('هنجار و روایی')).toBe('هنجار ۶–۱۱ سال');
+  });
+
+  it('مقدار خالی ردیف نمی‌سازد؛ فرم درمانگر و مخاطب خانواده درست نگاشت می‌شود', () => {
+    const therapistType = {
+      key: 'ce-identity-empty', category: 'note', isSystem: false, audience: 'family', active: true,
+      title: 'یادداشت جلسه', fields: [{ key: 'x', label: 'متن', type: 'longtext' }],
+      subscales: [], bands: [], familyFillable: false, toolSource: null, toolNorm: null
+    };
+    const rows = V2.typeIdentityRows(therapistType) as Array<{ label: string; value: string }>;
+    const labels = rows.map((r) => r.label);
+    expect(labels).toEqual(['تعداد گزاره‌ها', 'نمره‌گذاری', 'پرکردن توسط خانواده']);
+    const map = new Map(rows.map((r) => [r.label, r.value]));
+    expect(map.get('نمره‌گذاری')).toBe('بدون نمره — یادداشت بالینی درمانگر');
+    expect(map.get('پرکردن توسط خانواده')).toBe('خیر — درمانگر در پرونده پر می‌کند');
+    // مخاطب family (کد خام) → «خانواده» فارسی
+    const familyFillable = V2.typeIdentityRows({ ...therapistType, category: 'checklist', familyFillable: true }) as Array<{ label: string; value: string }>;
+    expect(new Map(familyFillable.map((r) => [r.label, r.value])).get('پرکردن توسط خانواده')).toBe('بله — خانواده با پیام بله');
+  });
+
+  it('دستهٔ باتری فقط وقتی ثبت شده ردیف می‌سازد و عین مقدار فارسی رجیستری می‌آید', () => {
+    const withBattery = V2.typeIdentityRows({ ...checklistType, batteryCategory: 'توجه/اجرایی' }) as Array<{ label: string; value: string }>;
+    expect(new Map(withBattery.map((r) => [r.label, r.value])).get('دستهٔ باتری')).toBe('توجه/اجرایی');
+    const withoutBattery = V2.typeIdentityRows(checklistType) as Array<{ label: string; value: string }>;
+    expect(withoutBattery.some((r) => r.label === 'دستهٔ باتری')).toBe(false);
+  });
+});

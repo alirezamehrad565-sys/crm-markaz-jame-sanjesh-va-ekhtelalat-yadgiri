@@ -129,9 +129,9 @@ describe('پیوند مهارت‌ها — هم‌قرارداد validateSkillKe
 describe('SQL تولیدشده', () => {
   const sql = buildLibraryImportSql(entries);
 
-  it('دقیقاً ۲۹ INSERT مدخل با status draft و version 1 دارد', () => {
+  it('دقیقاً ۲۹ INSERT مدخل با status published و version/published_version 1 دارد — ایمپورت = انتشار', () => {
     expect(sql.match(/INSERT OR IGNORE INTO intervention_entries \(/g)?.length).toBe(29);
-    expect(sql.match(/'draft', 1,/g)?.length).toBe(29);
+    expect(sql.match(/'published', 1, 1,/g)?.length).toBe(29);
   });
 
   it('ردیف‌های مهارت = مجموع مهارت‌های همهٔ مدخل‌ها (۱۱۶)', () => {
@@ -169,9 +169,9 @@ describe('SQL تولیدشده', () => {
     }
   });
 
-  it('بدون ردیف intervention_versions — نسخهٔ منتشرشده فقط از راه سرویس ساخته می‌شود', () => {
+  it('بدون ردیف intervention_versions و بدون هیچ پیش‌نویس — همهٔ مدخل‌ها منتشرشده وارد می‌شوند', () => {
     expect(sql).not.toMatch(/INSERT (OR IGNORE )?INTO intervention_versions/);
-    expect(sql).not.toContain("'published'");
+    expect(sql).not.toContain("'draft'");
     expect(sql).not.toContain("'autism'");
   });
 

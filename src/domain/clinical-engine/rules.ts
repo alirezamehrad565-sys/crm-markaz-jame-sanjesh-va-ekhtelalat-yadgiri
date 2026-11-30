@@ -178,7 +178,9 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', subscaleId: 'gad', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل اضطراب فراگیر بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ والد قابل توجه است.' },
       { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ معلم قابل توجه است.' },
-      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v2', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نشانهٔ جسمانی صبحگاهی بدون علت پزشکی در شرح حال ثبت شده است.' }
+      /* ۱.۲۷.۱۰۴ — سیم شرح‌حال ساخت‌یافته به نسخهٔ زنده بازگشت: ارجاع ابزار از نسخهٔ ۲ بازنشسته‌شده به نسخهٔ ۳ (0060/m148)؛
+         رویدادهای قدیمی v2 همچنان با پل anamKey در infer.ts همان پرچم را می‌گیرند. */
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نشانهٔ جسمانی صبحگاهی بدون علت پزشکی در شرح حال ثبت شده است.' }
     ],
     consensus: { parent: 'ce-scared-p-v1', teacher: 'ce-sdq-t-v1' },
     criteriaMap: [
@@ -266,7 +268,7 @@ export const RULES: RuleSet[] = [
     batteryVersion: 'battery-v1',
     evidence: [
       { kind: 'wechsler', toolKey: 'ce-wechsler-w4-v1', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'هوشبهر کلی وکسلر در محدودهٔ مرزی (۷۰ تا ۸۵) است.' },
-      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v2', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'افت تحصیلی تدریجی همه‌درسی در شرح حال ثبت شده است.' }
+      { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'افت تحصیلی تدریجی همه‌درسی در شرح حال ثبت شده است.' }
     ],
     consensus: undefined,
     criteriaMap: [
@@ -275,14 +277,14 @@ export const RULES: RuleSet[] = [
          رتبه‌بندی همین مسیر با قاعدهٔ شواهد وکسلری (band danger روی BIF_IQ_RANGE) پوشش داده
          می‌شود؛ bif.b/c هم مقادیر شرح‌حال v3 برچسبی‌اند (نه عددی) و از itemRefs عددمی‌شوند. */
       { criterionId: 'bif.a', toolKey: 'ce-wechsler-w4-v1', itemRefs: [], passScore: 0 },
-      { criterionId: 'bif.b', toolKey: 'ce-anamnesis-v2', itemRefs: [], passScore: 0 },
-      { criterionId: 'bif.c', toolKey: 'ce-anamnesis-v2', itemRefs: [], passScore: 0 }
+      { criterionId: 'bif.b', toolKey: 'ce-anamnesis-v3', itemRefs: [], passScore: 0 },
+      { criterionId: 'bif.c', toolKey: 'ce-anamnesis-v3', itemRefs: [], passScore: 0 }
     ],
     differentials: [
       { targetKey: 'opportunity_gap', fa: 'اگر استدلال سالم و شکاف پایه‌ای است → فقر فرصت؛ وکسلر فرق اصلی را می‌گوید.' },
       { targetKey: 'working_memory', fa: 'اگر فقط بار پردازش مشکل دارد و استدلال خوب است → حافظهٔ کاری.' }
     ],
-    nextInstrument: ['ce-anamnesis-v2']
+    nextInstrument: ['ce-anamnesis-v3']
   }
 ];
 

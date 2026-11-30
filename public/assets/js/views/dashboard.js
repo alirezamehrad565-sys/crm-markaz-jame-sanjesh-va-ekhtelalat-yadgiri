@@ -561,31 +561,15 @@ function sldQuickStartCard(rows) {
 
 /* ── P1 — «کتابخانهٔ مداخلات» روی داشبورد + بج منو ────────────────────────────────
    کارت اختیاری و تنبل: یک GET پس از رندر داشبورد با page_size=۱۰۰ — پاسخ total دارد
-   (LibraryListResult) اما شمار وضعیت‌ها از status ردیف‌ها می‌آید و صفحه‌بندی/تکه‌تکه نیست؛
+   (LibraryListResult) اما شمار کل از ردیف‌ها می‌آید و صفحه‌بندی/تکه‌تکه نیست؛
    اگر total از برش ۱۰۰تایی بزرگ‌تر شد فقط یادداشت بریدگی می‌آید. خطا = بی‌کارت بی‌صدا
    (بدون استپ همیشه‌باز، بدون نویز کنسول). گیت نقش کارت = همان گیت نما (manager/therapist). */
 
-// آستانهٔ بج کهنگی شش‌ماهه — هم‌قرارداد LIBRARY_STALE_AFTER_DAYS سرور (types.ts:70)
-export const LIBRARY_STALE_AFTER_DAYS = 180;
-
-/* شمارش مدخل‌ها به تفکیک وضعیت + کهنه: منتشرشده‌ای که آخرین تازه‌سازی‌اش (updatedAt —
-   publish همان را نو می‌کند؛ پروکسی صادقانهٔ publishedAt که ردیف فهرست ندارد) قدیمی‌تر از
-   آستانهٔ ۱۸۰ روز باشد؛ مرز دقیقاً ۱۸۰ روز = به‌روز (هم‌قرارداد سرور: ageDays > 180).
-   تاریخ ناقص/نامعتبر کهنه نمی‌کند. خالص و تست‌پذیر. */
-export function libraryCardStats(rows, todayYmd = null) {
+/* شمار کل مدخل‌های کتابخانه — همهٔ مدخل‌ها یک‌جا منتشرشده و برای همهٔ همکاران بازند؛
+   بدون تفکیک وضعیت. ورودی تهی/نامعتبر → صفر. خالص و تست‌پذیر. */
+export function libraryCardStats(rows) {
   const list = Array.isArray(rows) ? rows : [];
-  const stats = { total: list.length, published: 0, draft: 0, inReview: 0, archived: 0, stale: 0 };
-  const staleCut = addDaysYmd(todayYmd ?? tehranTodayYmd(), -LIBRARY_STALE_AFTER_DAYS);
-  for (const r of list) {
-    if (r?.status === 'published') {
-      stats.published += 1;
-      const refreshed = String(r?.updatedAt ?? '').slice(0, 10);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(refreshed) && refreshed < staleCut) stats.stale += 1;
-    } else if (r?.status === 'draft') stats.draft += 1;
-    else if (r?.status === 'in_review') stats.inReview += 1;
-    else if (r?.status === 'archived') stats.archived += 1;
-  }
-  return stats;
+  return { total: list.length };
 }
 
 /* شمار بج منو — مدیر: مدخل در انتظار داوری؛ درمانگر: پیش‌نویسِ خودش (createdBy ردیف‌ها از
@@ -628,7 +612,7 @@ function libraryDashboardCard(rows, truncated = false) {
       'div',
       { class: 'card__head' },
       el('div', { class: 'card__title' }, icon('book', 16), 'کتابخانهٔ مداخلات'),
-      stats.inReview > 0 ? el('span', { class: 'badge badge--warning' }, `${fa(stats.inReview)} در انتظار داوری`) : null
+      el('span', { class: 'badge badge--neutral' }, `${fa(stats.total)} مدخل فعال`)
     ),
     el(
       'div',
@@ -636,15 +620,11 @@ function libraryDashboardCard(rows, truncated = false) {
       el(
         'div',
         { class: 'goal-report' },
-        goalMini(fa(stats.published), 'منتشرشده'),
-        goalMini(fa(stats.draft), 'پیش‌نویس'),
-        goalMini(fa(stats.inReview), 'در انتظار داوری', stats.inReview > 0 ? 'warn' : '')
+        goalMini(fa(stats.total), 'مدخل فعال')
       ),
-      stats.stale > 0
-        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, `${fa(stats.stale)} مدخل منتشرشده بیش از ${fa(LIBRARY_STALE_AFTER_DAYS)} روز تازه‌سازی نشده است — مرور و بازنگری.`)
-        : null,
+      el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'همهٔ مدخل‌ها برای همهٔ همکاران باز است.'),
       truncated
-        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'بیش از ۱۰۰ مدخل — شمارش‌ها برش ۱۰۰تاییِ فهرست است؛ فهرست کامل در خود کتابخانه.')
+        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'بیش از ۱۰۰ مدخل ثبت شده است — فهرست کامل در خود کتابخانه.')
         : null,
       el(
         'div',

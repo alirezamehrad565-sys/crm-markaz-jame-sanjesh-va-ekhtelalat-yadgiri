@@ -426,7 +426,10 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       toolKeys.add(ruleSet.consensus.parent);
       toolKeys.add(ruleSet.consensus.teacher);
     }
-    if (toolKeys.has(ANAMNESIS_V2_KEY)) toolKeys.add(anamKey);
+    /* ۱.۲۷.۱۰۴ — قواعد شرح‌حال به نسخهٔ زندهٔ v3 سیم‌کشی شده‌اند؛ پل دادهٔ قدیمی: اگر مجموعهٔ ابزارها به v3
+       وابسته است، کلید مؤثر شرح‌حال (v3 یا در نبودش v2ِ پرونده‌های قدیمی) هم شمرده می‌شود تا
+       رویدادهای بازنشستهٔ v2 همچنان شاهد بالینی معتبر باشند (سازگاری بایت‌به‌بایت t4-baseline). */
+    if (toolKeys.has(ANAMNESIS_V3_KEY)) toolKeys.add(anamKey);
     const hasData = [...toolKeys].some((k) => {
       const e = latest.get(k);
       return Boolean(e && (e.analysis || e.payload));
@@ -587,11 +590,12 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
 
     const missingFa: string[] = [];
     for (const toolKey of ruleSet.nextInstrument) {
-      const satisfied = latest.has(toolKey) || (toolKey === ANAMNESIS_V2_KEY && latest.has(ANAMNESIS_V3_KEY));
-      const displayKey = toolKey === ANAMNESIS_V2_KEY && !latest.has(ANAMNESIS_V2_KEY) ? ANAMNESIS_V3_KEY : toolKey;
+      /* ۱.۲۷.۱۰۴ — ارجاع nextInstrument از نسخهٔ ۲ بازنشسته‌شده به نسخهٔ ۳ برگشت؛ دادهٔ قدیمی v2
+         همان گیت را سیراب می‌کند تا برای پرونده‌های قدیمی پیام «هنوز گرفته نشده» صادر نشود. */
+      const satisfied = latest.has(toolKey) || (toolKey === ANAMNESIS_V3_KEY && latest.has(ANAMNESIS_V2_KEY));
       if (!satisfied) {
-        const probe = probeDefOf(displayKey);
-        missingFa.push(probe ? `${probe.fa} هنوز گرفته نشده است.` : `${batteryDef(displayKey)?.title ?? `ابزار «${displayKey}»`} هنوز ارسال/ثبت نشده است.`);
+        const probe = probeDefOf(toolKey);
+        missingFa.push(probe ? `${probe.fa} هنوز گرفته نشده است.` : `${batteryDef(toolKey)?.title ?? `ابزار «${toolKey}»`} هنوز ارسال/ثبت نشده است.`);
       }
     }
 

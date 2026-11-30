@@ -1625,7 +1625,7 @@ function computeCoverage(input, presentTools, levels) {
   if (gates) {
     const gateOf = /* @__PURE__ */ __name2((key) => gates.gates.find((g) => g.key === key), "gateOf");
     if (!gateOf("anamnesis")?.done)
-      missing.add("ce-anamnesis-v2");
+      missing.add("ce-anamnesis-v3");
     if (!gateOf("behavioral")?.done)
       missing.add("ce-sdq-t-v1");
     if (!gateOf("wechsler")?.done)

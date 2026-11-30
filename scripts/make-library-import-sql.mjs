@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * مولد SQL ایمپورت پیش‌نویس‌های آمادهٔ library-drafts به مدخل‌های draft کتابخانهٔ مداخلات — فاز ۰→۱ رودمپ
+ * مولد SQL ایمپورت پیش‌نویس‌های آمادهٔ library-drafts به مدخل‌های منتشرشدهٔ کتابخانهٔ مداخلات — فاز ۰→۱ رودمپ
  * (۲۹ مدخل پس از گسترش 2026-11-30: ۲۱ پیش‌نویس فاز ۰ + ۸ مدخل عمل‌پذیر ۲۳-۳۰؛ 05-autism.md هنوز کنار می‌ماند)
  *
  * هم‌الگوی scripts/make-scan-seed-sql.mjs و make-stroop-seed-sql.mjs: تولید SQL قطعی (deterministic)
@@ -29,8 +29,8 @@
  *   · Idempotent: INSERT OR IGNORE با id/کلید ثابت — اجرای دوباره هیچ ردیف تازه‌ای نمی‌سازد و
  *     ویرایش‌های انسانیِ پس از ایمپورت را دست‌نخورده نگه می‌دارد (برخلاف INSERT OR REPLACE که
  *     تاریخچه و ویرایش‌ها را نابود می‌کرد).
- *   · برای intervention_versions ردیفی درج نمی‌شود — نسخهٔ تغییرناپذیر فقط هنگام «انتشار» توسط
- *     سرویس ساخته می‌شود و این مدخل‌ها با status='draft' وارد می‌شوند.
+ *   · برای intervention_versions ردیفی درج نمی‌شود — ایمپورت = انتشار: هر مدخل با status='published'
+ *     و published_version=1 (هم‌نسخهٔ جاری) وارد می‌شود و برای همهٔ همکاران باز است (هم‌راستای مایگریشن 0134).
  */
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -234,22 +234,22 @@ export function buildLibraryImportSql(entries) {
   const esc = (s) => String(s).replace(/'/g, "''");
   const MANAGER_SUBQ = "(SELECT id FROM staff WHERE role = 'manager' AND active = 1 ORDER BY id LIMIT 1)";
   const lines = [];
-  lines.push(`-- library-import.sql — ایمپورت ${entries.length} پیش‌نویس آمادهٔ library-drafts به مدخل‌های draft کتابخانهٔ مداخلات`);
+  lines.push(`-- library-import.sql — ایمپورت ${entries.length} پیش‌نویس آمادهٔ library-drafts به مدخل‌های منتشرشدهٔ کتابخانهٔ مداخلات`);
   lines.push('-- تولید با scripts/make-library-import-sql.mjs — قطعی (deterministic): id/کلید از SHA-256 نام فایل، بدون زمان تولید.');
   lines.push('-- Idempotent: INSERT OR IGNORE با id/کلید ثابت — اجرای دوباره هیچ ردیف تازه‌ای نمی‌سازد و ویرایش‌های');
   lines.push('-- انسانیِ پس از ایمپورت دست‌نخورده می‌ماند (برخلاف INSERT OR REPLACE که تاریخچه را نابود می‌کرد).');
   lines.push('-- اعمال: wrangler d1 execute center-system-db --remote --file=scripts/library-import.sql');
-  lines.push("-- گیت‌ها: status='draft' و version=1؛ شش‌بخشی کامل؛ حداقل یک ارجاع DOI؛ مهارت‌ها فقط برگ درخت اسکیل v2 به ترتیب درخت.");
-  lines.push('-- مدخل‌ها نسخهٔ منتشرشده ندارند — intervention_versions فقط هنگام انتشار توسط سرویس ساخته می‌شود.');
+  lines.push("-- گیت‌ها: status='published' با version=1 و published_version=1 (ایمپورت = انتشار)؛ شش‌بخشی کامل؛ حداقل یک ارجاع DOI؛ مهارت‌ها فقط برگ درخت اسکیل v2 به ترتیب درخت.");
+  lines.push('-- بدون ردیف intervention_versions — نسخهٔ بایگانی فقط هنگام بازنگری بعدی مدخل ساخته می‌شود.');
   lines.push('');
   lines.push(`-- ─── مدخل‌ها (${entries.length} ردیف) ───`);
   for (const e of entries) {
     lines.push(`-- ${e.file} → ${e.key} (هدف: ${e.targetKey})`);
-    lines.push('INSERT OR IGNORE INTO intervention_entries (id, key, title, target_key, sections_json, references_json, status, version, created_by, updated_by, created_at, updated_at)');
+    lines.push('INSERT OR IGNORE INTO intervention_entries (id, key, title, target_key, sections_json, references_json, status, version, published_version, created_by, updated_by, created_at, updated_at)');
     lines.push(`VALUES ('${esc(e.id)}', '${esc(e.key)}', '${esc(e.title)}', '${esc(e.targetKey)}',`);
     lines.push(`        '${esc(JSON.stringify(e.sections))}',`);
     lines.push(`        '${esc(JSON.stringify(e.references))}',`);
-    lines.push(`        'draft', 1,`);
+    lines.push(`        'published', 1, 1,`);
     lines.push(`        ${MANAGER_SUBQ},`);
     lines.push(`        ${MANAGER_SUBQ},`);
     lines.push(`        '${e.createdAt}', '${e.createdAt}');`);
@@ -275,7 +275,7 @@ function main() {
   copyFileSync(OUT_PATH, DOWNLOAD_PATH);
   const skillRows = entries.reduce((n, e) => n + e.skills.length, 0);
   console.log(`SQL ready — bytes: ${sql.length}`);
-  console.log(`مدخل‌ها: ${entries.length} (status='draft') | ردیف مهارت: ${skillRows} | ردشده: ${skipped.length} (${skipped.map((s) => s.file).join('، ')})`);
+  console.log(`مدخل‌ها: ${entries.length} (status='published') | ردیف مهارت: ${skillRows} | ردشده: ${skipped.length} (${skipped.map((s) => s.file).join('، ')})`);
   console.log(`ترتیب فایل‌ها: ${entries.map((e) => e.file).join('، ')}`);
   console.log(`created_at مشترک: ${entries[0]?.createdAt}`);
   console.log(`نوشته شد: ${OUT_PATH}`);

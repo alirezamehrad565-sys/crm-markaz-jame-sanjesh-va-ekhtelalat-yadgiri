@@ -2,7 +2,7 @@
 /**
  * راستی‌آزمایی محلی scripts/library-import.sql روی SQLite درون‌حافظه‌ای — بدون هیچ اتصال ریموت.
  * schema واقعی: migrations/0001_initial.sql (جدول staff) + migrations/0133_intervention_library.sql
- * چک‌ها: شمار مدخل‌ها/مهارت‌ها، گیت «بدون ارجاع خالی»، status/version، کلید by-key (getByKey)،
+ * چک‌ها: شمار مدخل‌ها/مهارت‌ها، گیت «بدون ارجاع خالی»، status/published_version، کلید by-key (getByKey)،
  *        و idempotency — اجرای دوم فایل نباید هیچ ردیف تازه‌ای بسازد.
  * اجرا: node scripts/verify-library-import-sql.mjs
  */
@@ -26,11 +26,11 @@ function runImport(db, label) {
   db.exec(SQL); // چند دستور INSERT — node:sqlite exec مثل wrangler --file کل فایل را اجرا می‌کند
   const entryCount = db.prepare('SELECT COUNT(*) AS n FROM intervention_entries').get().n;
   const skillCount = db.prepare('SELECT COUNT(*) AS n FROM intervention_entry_skills').get().n;
-  const draftCount = db.prepare("SELECT COUNT(*) AS n FROM intervention_entries WHERE status = 'draft' AND version = 1").get().n;
+  const publishedCount = db.prepare("SELECT COUNT(*) AS n FROM intervention_entries WHERE status = 'published' AND version = 1 AND published_version = 1").get().n;
   const emptyRefs = db.prepare("SELECT COUNT(*) AS n FROM intervention_entries WHERE references_json = '[]'").get().n;
   const nullCreator = db.prepare('SELECT COUNT(*) AS n FROM intervention_entries WHERE created_by IS NULL').get().n;
   const badSections = db.prepare("SELECT COUNT(*) AS n FROM intervention_entries e WHERE (SELECT COUNT(*) FROM json_each(e.sections_json)) < 6").get().n;
-  console.log(`${label}: entries=${entryCount} skills=${skillCount} draft_v1=${draftCount} emptyRefs=${emptyRefs} nullCreator=${nullCreator} sections<6=${badSections}`);
+  console.log(`${label}: entries=${entryCount} skills=${skillCount} published_v1=${publishedCount} emptyRefs=${emptyRefs} nullCreator=${nullCreator} sections<6=${badSections}`);
   return { entryCount, skillCount };
 }
 
@@ -48,7 +48,7 @@ for (const [name, cond] of [
   ['۲۹ مدخل (۲۱ فاز ۰ + ۸ گسترش)', first.entryCount === 29],
   ['۱۱۶ ردیف مهارت', first.skillCount === 116],
   ['idempotent — اجرای دوم ردیف تازه نساخت', first.entryCount === second.entryCount && first.skillCount === second.skillCount],
-  ['همه draft/version=1', db.prepare("SELECT COUNT(*) n FROM intervention_entries WHERE status='draft' AND version=1").get().n === 29],
+  ['همه منتشرشده با published_version=1', db.prepare("SELECT COUNT(*) n FROM intervention_entries WHERE status='published' AND version=1 AND published_version=1").get().n === 29],
   ['هیچ ارجاع خالی', db.prepare("SELECT COUNT(*) n FROM intervention_entries WHERE references_json='[]'").get().n === 0],
   ['created_by پر (subquery مدیر)', db.prepare('SELECT COUNT(*) n FROM intervention_entries WHERE created_by IS NULL').get().n === 0],
   ['شش‌بخشی کامل', db.prepare("SELECT COUNT(*) n FROM intervention_entries e WHERE (SELECT COUNT(*) FROM json_each(e.sections_json)) < 6").get().n === 0],

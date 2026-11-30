@@ -45016,7 +45016,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.103";
+var APP_VERSION = "1.27.104";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -50232,13 +50232,13 @@ function registerCaseEventsRoutes(app, service) {
     const actor = getAuthContext(c);
     const body = CaseEventTypeInputSchema.parse(await c.req.json());
     const item = await service.createType({ ...body, category: body.category }, actor);
-    return c.json({ data: item }, 201);
+    return c.json({ data: { ...item, batteryCategory: batteryCategoryOf(item.key) } }, 201);
   });
   app.patch("/api/case-events/types/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const body = CaseEventTypeUpdateSchema.parse(await c.req.json());
     const item = await service.updateType(c.req.param("id"), body, actor);
-    return c.json({ data: item }, 200);
+    return c.json({ data: { ...item, batteryCategory: batteryCategoryOf(item.key) } }, 200);
   });
   app.post("/api/case-events/types/:id/deactivate", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
@@ -55503,7 +55503,9 @@ var RULES = [
       { kind: "instrument", toolKey: "ce-scared-p-v1", subscaleId: "gad", band: "danger", weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: "\u0639\u0627\u0645\u0644 \u0627\u0636\u0637\u0631\u0627\u0628 \u0641\u0631\u0627\u06AF\u06CC\u0631 \u0628\u0627\u0644\u0627\u06CC \u062D\u062F \u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0633\u062A." },
       { kind: "sdq", toolKey: "sdq-parent", subscaleId: "emo", band: "danger", weight: EVIDENCE_WEIGHTS.sdqDanger, fa: "\u0632\u06CC\u0631\u0645\u0642\u06CC\u0627\u0633 \u0647\u06CC\u062C\u0627\u0646\u06CC SDQ \u0648\u0627\u0644\u062F \u0642\u0627\u0628\u0644 \u062A\u0648\u062C\u0647 \u0627\u0633\u062A." },
       { kind: "sdq", toolKey: "ce-sdq-t-v1", subscaleId: "emo", band: "danger", weight: EVIDENCE_WEIGHTS.sdqDanger, fa: "\u0632\u06CC\u0631\u0645\u0642\u06CC\u0627\u0633 \u0647\u06CC\u062C\u0627\u0646\u06CC SDQ \u0645\u0639\u0644\u0645 \u0642\u0627\u0628\u0644 \u062A\u0648\u062C\u0647 \u0627\u0633\u062A." },
-      { kind: "anamnesis", toolKey: "ce-anamnesis-v2", band: "danger", weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: "\u0646\u0634\u0627\u0646\u0647\u0654 \u062C\u0633\u0645\u0627\u0646\u06CC \u0635\u0628\u062D\u06AF\u0627\u0647\u06CC \u0628\u062F\u0648\u0646 \u0639\u0644\u062A \u067E\u0632\u0634\u06A9\u06CC \u062F\u0631 \u0634\u0631\u062D \u062D\u0627\u0644 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A." }
+      /* ۱.۲۷.۱۰۴ — سیم شرح‌حال ساخت‌یافته به نسخهٔ زنده بازگشت: ارجاع ابزار از نسخهٔ ۲ بازنشسته‌شده به نسخهٔ ۳ (0060/m148)؛
+         رویدادهای قدیمی v2 همچنان با پل anamKey در infer.ts همان پرچم را می‌گیرند. */
+      { kind: "anamnesis", toolKey: "ce-anamnesis-v3", band: "danger", weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: "\u0646\u0634\u0627\u0646\u0647\u0654 \u062C\u0633\u0645\u0627\u0646\u06CC \u0635\u0628\u062D\u06AF\u0627\u0647\u06CC \u0628\u062F\u0648\u0646 \u0639\u0644\u062A \u067E\u0632\u0634\u06A9\u06CC \u062F\u0631 \u0634\u0631\u062D \u062D\u0627\u0644 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A." }
     ],
     consensus: { parent: "ce-scared-p-v1", teacher: "ce-sdq-t-v1" },
     criteriaMap: [
@@ -55591,7 +55593,7 @@ var RULES = [
     batteryVersion: "battery-v1",
     evidence: [
       { kind: "wechsler", toolKey: "ce-wechsler-w4-v1", band: "danger", weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: "\u0647\u0648\u0634\u0628\u0647\u0631 \u06A9\u0644\u06CC \u0648\u06A9\u0633\u0644\u0631 \u062F\u0631 \u0645\u062D\u062F\u0648\u062F\u0647\u0654 \u0645\u0631\u0632\u06CC (\u06F7\u06F0 \u062A\u0627 \u06F8\u06F5) \u0627\u0633\u062A." },
-      { kind: "anamnesis", toolKey: "ce-anamnesis-v2", band: "danger", weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: "\u0627\u0641\u062A \u062A\u062D\u0635\u06CC\u0644\u06CC \u062A\u062F\u0631\u06CC\u062C\u06CC \u0647\u0645\u0647\u200C\u062F\u0631\u0633\u06CC \u062F\u0631 \u0634\u0631\u062D \u062D\u0627\u0644 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A." }
+      { kind: "anamnesis", toolKey: "ce-anamnesis-v3", band: "danger", weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: "\u0627\u0641\u062A \u062A\u062D\u0635\u06CC\u0644\u06CC \u062A\u062F\u0631\u06CC\u062C\u06CC \u0647\u0645\u0647\u200C\u062F\u0631\u0633\u06CC \u062F\u0631 \u0634\u0631\u062D \u062D\u0627\u0644 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A." }
     ],
     consensus: void 0,
     criteriaMap: [
@@ -55600,14 +55602,14 @@ var RULES = [
          رتبه‌بندی همین مسیر با قاعدهٔ شواهد وکسلری (band danger روی BIF_IQ_RANGE) پوشش داده
          می‌شود؛ bif.b/c هم مقادیر شرح‌حال v3 برچسبی‌اند (نه عددی) و از itemRefs عددمی‌شوند. */
       { criterionId: "bif.a", toolKey: "ce-wechsler-w4-v1", itemRefs: [], passScore: 0 },
-      { criterionId: "bif.b", toolKey: "ce-anamnesis-v2", itemRefs: [], passScore: 0 },
-      { criterionId: "bif.c", toolKey: "ce-anamnesis-v2", itemRefs: [], passScore: 0 }
+      { criterionId: "bif.b", toolKey: "ce-anamnesis-v3", itemRefs: [], passScore: 0 },
+      { criterionId: "bif.c", toolKey: "ce-anamnesis-v3", itemRefs: [], passScore: 0 }
     ],
     differentials: [
       { targetKey: "opportunity_gap", fa: "\u0627\u06AF\u0631 \u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u0633\u0627\u0644\u0645 \u0648 \u0634\u06A9\u0627\u0641 \u067E\u0627\u06CC\u0647\u200C\u0627\u06CC \u0627\u0633\u062A \u2192 \u0641\u0642\u0631 \u0641\u0631\u0635\u062A\u061B \u0648\u06A9\u0633\u0644\u0631 \u0641\u0631\u0642 \u0627\u0635\u0644\u06CC \u0631\u0627 \u0645\u06CC\u200C\u06AF\u0648\u06CC\u062F." },
       { targetKey: "working_memory", fa: "\u0627\u06AF\u0631 \u0641\u0642\u0637 \u0628\u0627\u0631 \u067E\u0631\u062F\u0627\u0632\u0634 \u0645\u0634\u06A9\u0644 \u062F\u0627\u0631\u062F \u0648 \u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u062E\u0648\u0628 \u0627\u0633\u062A \u2192 \u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC." }
     ],
-    nextInstrument: ["ce-anamnesis-v2"]
+    nextInstrument: ["ce-anamnesis-v3"]
   }
 ];
 function rulesOf(targetKey) {
@@ -56125,7 +56127,7 @@ function runInference(events, options = {}) {
       toolKeys.add(ruleSet.consensus.parent);
       toolKeys.add(ruleSet.consensus.teacher);
     }
-    if (toolKeys.has(ANAMNESIS_V2_KEY)) toolKeys.add(anamKey);
+    if (toolKeys.has(ANAMNESIS_V3_KEY)) toolKeys.add(anamKey);
     const hasData = [...toolKeys].some((k) => {
       const e = latest.get(k);
       return Boolean(e && (e.analysis || e.payload));
@@ -56271,11 +56273,10 @@ function runInference(events, options = {}) {
     }
     const missingFa = [];
     for (const toolKey of ruleSet.nextInstrument) {
-      const satisfied = latest.has(toolKey) || toolKey === ANAMNESIS_V2_KEY && latest.has(ANAMNESIS_V3_KEY);
-      const displayKey = toolKey === ANAMNESIS_V2_KEY && !latest.has(ANAMNESIS_V2_KEY) ? ANAMNESIS_V3_KEY : toolKey;
+      const satisfied = latest.has(toolKey) || toolKey === ANAMNESIS_V3_KEY && latest.has(ANAMNESIS_V2_KEY);
       if (!satisfied) {
-        const probe = probeDefOf(displayKey);
-        missingFa.push(probe ? `${probe.fa} \u0647\u0646\u0648\u0632 \u06AF\u0631\u0641\u062A\u0647 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.` : `${batteryDef(displayKey)?.title ?? `\u0627\u0628\u0632\u0627\u0631 \xAB${displayKey}\xBB`} \u0647\u0646\u0648\u0632 \u0627\u0631\u0633\u0627\u0644/\u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.`);
+        const probe = probeDefOf(toolKey);
+        missingFa.push(probe ? `${probe.fa} \u0647\u0646\u0648\u0632 \u06AF\u0631\u0641\u062A\u0647 \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.` : `${batteryDef(toolKey)?.title ?? `\u0627\u0628\u0632\u0627\u0631 \xAB${toolKey}\xBB`} \u0647\u0646\u0648\u0632 \u0627\u0631\u0633\u0627\u0644/\u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.`);
       }
     }
     const confidence = score >= CONFIDENCE_THRESHOLDS.high ? "\u0632\u06CC\u0627\u062F" : score >= CONFIDENCE_THRESHOLDS.medium ? "\u0645\u062A\u0648\u0633\u0637" : "\u06A9\u0645";
@@ -58603,7 +58604,7 @@ function computeCoverage(input2, presentTools, levels) {
   if (gates) {
     const gateOf = /* @__PURE__ */ __name23((key) => gates.gates.find((g) => g.key === key), "gateOf");
     if (!gateOf("anamnesis")?.done)
-      missing.add("ce-anamnesis-v2");
+      missing.add("ce-anamnesis-v3");
     if (!gateOf("behavioral")?.done)
       missing.add("ce-sdq-t-v1");
     if (!gateOf("wechsler")?.done)

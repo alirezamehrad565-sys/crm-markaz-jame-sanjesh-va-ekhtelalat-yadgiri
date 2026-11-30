@@ -25,14 +25,15 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     const actor = getAuthContext(c);
     const body = CaseEventTypeInputSchema.parse(await c.req.json<unknown>());
     const item = await service.createType({ ...body, category: body.category as CaseEventTypeInput['category'] }, actor);
-    return c.json({ data: item }, 201);
+    /* ۱.۲۷.۱۰۴ — پاسخ ساخت/ویرایش هم شناسنامهٔ باتری را دارد تا پچ درجای کارت، ردیف «دستهٔ باتری» را نگه دارد */
+    return c.json({ data: { ...item, batteryCategory: batteryCategoryOf(item.key) } }, 201);
   });
 
   app.patch('/api/case-events/types/:id', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = CaseEventTypeUpdateSchema.parse(await c.req.json<unknown>());
     const item = await service.updateType(c.req.param('id'), body as Partial<CaseEventTypeInput>, actor);
-    return c.json({ data: item }, 200);
+    return c.json({ data: { ...item, batteryCategory: batteryCategoryOf(item.key) } }, 200);
   });
 
   app.post('/api/case-events/types/:id/deactivate', requireRole('manager', 'secretary', 'therapist'), async (c) => {

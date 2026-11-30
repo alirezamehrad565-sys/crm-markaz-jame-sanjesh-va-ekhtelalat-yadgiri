@@ -60,10 +60,10 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
     expect(service).toContain('tool_source = ?, tool_norm = ?, updated_at = ?');
     expect(service).toContain('toolSource: r.tool_source ?? null');
     const ui = read('public/assets/js/views/case-event-types.js');
-    expect(ui).toContain('منبع ابزار (اختیاری — از کجا آمده؟)');
+    expect(ui).toContain('مرجع ابزار (اختیاری — از کجا آمده؟)');
     expect(ui).toContain('هنجار سنی و روایی (اختیاری — برای چه سنی، چه اعتباری؟)');
     expect(ui).toContain('toolSource: v(st.toolSource) || null');
-    expect(ui).toContain("t.toolSource ? ` — منبع: ${t.toolSource}`");
+    expect(ui).toContain("t.toolSource ? `مبدأ ابزار: ${t.toolSource}`");
   });
 
   test('مستندات منقطع‌ها و تصمیم‌های بیرونی ثبت شده‌اند', () => {

@@ -88,9 +88,9 @@ describe('گیت فرانت ۱.۲۷.۴۲ — پرسشنامه‌های سیست�
   const view = read('public/assets/js/views/case-event-types.js');
   const fb = read('public/assets/js/views/form-builder.js');
 
-  it('دکمهٔ پیش‌نمایش روی کارت قالب‌ها + فوتر هم‌تراز کارت‌ها', () => {
+  it('پیش‌نمایش دید خانواده در منوی کارت + اکشن اول ویرایش قالب + فوتر هم‌تراز کارت‌ها', () => {
     expect(view).toContain('openSavedPreview');
-    expect(view).toContain("icon('eye', 14), 'پیش‌نمایش'");
+    expect(view).toContain("label: 'پیش‌نمایش دید خانواده'");
     expect(view).toContain("flexDirection: 'column', height: '100%'");
     expect(view).toContain('+${fa(subscales.length - 4)} بیشتر');
   });
