@@ -1,6 +1,6 @@
 {
   "_comment": "مانیفست باندل کلاینت؛ گات بودجه (perf-budget.mjs) از این می‌خواند. فایل ساخته‌شده است — دستی ویرایش نشود.",
-  "boot": "boot.GK3PHDFT.js",
+  "boot": "boot.TDU3YTFW.js",
   "bootImports": [
     "chunk.KPX3C6MD.js",
     "chunk.UDMLADGL.js",
@@ -28,16 +28,16 @@
       "role": "lazy"
     },
     {
-      "name": "boot.GK3PHDFT.js",
-      "raw": 85590,
-      "gz": 26379,
-      "role": "boot"
+      "name": "boot.NWOAUTVC.js",
+      "raw": 1121,
+      "gz": 614,
+      "role": "lazy"
     },
     {
-      "name": "boot.WR2YCGX2.js",
-      "raw": 1121,
-      "gz": 615,
-      "role": "lazy"
+      "name": "boot.TDU3YTFW.js",
+      "raw": 85590,
+      "gz": 26378,
+      "role": "boot"
     },
     {
       "name": "bug-report.A25EM4AW.js",
@@ -79,6 +79,12 @@
       "name": "chunk.43HDOTRP.js",
       "raw": 457,
       "gz": 323,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.7ITEOWUI.js",
+      "raw": 363,
+      "gz": 265,
       "role": "lazy"
     },
     {
@@ -124,15 +130,15 @@
       "role": "lazy"
     },
     {
-      "name": "chunk.HQFVI4RG.js",
-      "raw": 23487,
-      "gz": 7151,
-      "role": "lazy"
-    },
-    {
       "name": "chunk.IIERMUPR.js",
       "raw": 3129,
       "gz": 1600,
+      "role": "lazy"
+    },
+    {
+      "name": "chunk.IMWPQ2DZ.js",
+      "raw": 23487,
+      "gz": 7152,
       "role": "lazy"
     },
     {
@@ -208,12 +214,6 @@
       "role": "lazy"
     },
     {
-      "name": "chunk.PWYA2FLB.js",
-      "raw": 363,
-      "gz": 265,
-      "role": "lazy"
-    },
-    {
       "name": "chunk.QB2L376P.js",
       "raw": 2378,
       "gz": 1146,
@@ -244,15 +244,15 @@
       "role": "lazy"
     },
     {
-      "name": "cloud-setup.6QGDAFJK.js",
-      "raw": 19531,
-      "gz": 6748,
-      "role": "lazy"
-    },
-    {
       "name": "cloud-setup.7VXZH2NE.js",
       "raw": 26841,
       "gz": 8123,
+      "role": "lazy"
+    },
+    {
+      "name": "cloud-setup.X6QZSPMV.js",
+      "raw": 19531,
+      "gz": 6748,
       "role": "lazy"
     },
     {
@@ -316,7 +316,7 @@
       "role": "lazy"
     },
     {
-      "name": "health-panel.YGB7ZDKC.js",
+      "name": "health-panel.4WCSBFTT.js",
       "raw": 63235,
       "gz": 17953,
       "role": "lazy"
@@ -364,9 +364,9 @@
       "role": "lazy"
     },
     {
-      "name": "panel.TX5PLKDE.js",
+      "name": "panel.46KS67WM.js",
       "raw": 4183,
-      "gz": 1551,
+      "gz": 1549,
       "role": "lazy"
     },
     {
@@ -382,9 +382,9 @@
       "role": "lazy"
     },
     {
-      "name": "runner.V7YRCTLG.js",
+      "name": "runner.RXAUR3OY.js",
       "raw": 640,
-      "gz": 361,
+      "gz": 362,
       "role": "lazy"
     },
     {
@@ -460,7 +460,7 @@
       "role": "lazy"
     },
     {
-      "name": "version.PQHDI6OV.js",
+      "name": "version.ODC6U7LR.js",
       "raw": 106,
       "gz": 110,
       "role": "lazy"
@@ -481,6 +481,6 @@
   "totals": {
     "files": 78,
     "raw": 1564574,
-    "gz": 496451
+    "gz": 496449
   }
 }
