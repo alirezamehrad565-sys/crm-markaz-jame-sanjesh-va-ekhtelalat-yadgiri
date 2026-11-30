@@ -135,5 +135,6 @@
   "0131_sld_specialization.sql": "9a26b37ffa865bf329e31efb4806125c05f43e503400a11c4f4a705fb2cc9523",
   "0132_sld_comorbidity_forms_return.sql": "d66effdca83f47e442ba2e8c283fc136da672e66d24c9dae74b93be6ef80b0f6",
   "0133_intervention_library.sql": "7428e5b35157824f892ad7c1d3c4b85351704e130d89b033643dcb459ef5458d",
-  "0134_library_open_publish.sql": "f707fdefd88827aaa5d2a8604a137d3e2a222ec5c813aa74e67705741fb51e9d"
+  "0134_library_open_publish.sql": "f707fdefd88827aaa5d2a8604a137d3e2a222ec5c813aa74e67705741fb51e9d",
+  "0135_library_content_feedback.sql": "e45f80288abd7ae63e9f7bd5046a473de4f07bb66ec0fece19dca619a73b9f4f"
 }

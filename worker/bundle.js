@@ -38985,6 +38985,10 @@ var LIBRARY_STALE_AFTER_DAYS = 180;
 // src/domain/intervention-library/service.ts
 var SKILL_KEYS = new Set(allSkillKeys());
 var STATUSES = /* @__PURE__ */ new Set(["draft", "in_review", "published", "archived"]);
+var CONTENT_FEEDBACK_KINDS = /* @__PURE__ */ new Set(["entry", "exercise", "game", "family", "skill"]);
+var CONTENT_FEEDBACK_VERDICTS = /* @__PURE__ */ new Set(["worked", "adjusted", "weak"]);
+var CONTENT_FEEDBACK_NOTE_MAX = 500;
+var CONTENT_FEEDBACK_LIST_LIMIT = 20;
 function assertAuthorRole(actor) {
   if (actor.role !== "manager" && actor.role !== "therapist") {
     throw new ForbiddenError("\u062A\u062F\u0648\u06CC\u0646 \u0648 \u062F\u0627\u0648\u0631\u06CC \u06A9\u062A\u0627\u0628\u062E\u0627\u0646\u0647\u0654 \u0645\u062F\u0627\u062E\u0644\u0627\u062A \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0648 \u0645\u062F\u06CC\u0631 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
@@ -39110,6 +39114,30 @@ function feedbackRowToRecord(row) {
   };
 }
 __name(feedbackRowToRecord, "feedbackRowToRecord");
+function contentFeedbackRowToRecord(row) {
+  return {
+    id: row.id,
+    contentKind: row.content_kind,
+    contentKey: row.content_key,
+    verdict: row.verdict,
+    note: row.note,
+    staffId: row.staff_id,
+    authorName: row.author_name,
+    createdAt: row.created_at
+  };
+}
+__name(contentFeedbackRowToRecord, "contentFeedbackRowToRecord");
+function normalizeContentTarget(contentKind, contentKey) {
+  const kind = String(contentKind ?? "").trim();
+  if (!CONTENT_FEEDBACK_KINDS.has(kind)) {
+    throw new ValidationError(`\u0646\u0648\u0639 \u0645\u062D\u062A\u0648\u0627 \xAB${kind || "\u062E\u0627\u0644\u06CC"}\xBB \u0634\u0646\u0627\u062E\u062A\u0647\u200C\u0634\u062F\u0647 \u0646\u06CC\u0633\u062A \u2014 \u0627\u0646\u0648\u0627\u0639 \u0645\u062C\u0627\u0632: entry\u060C exercise\u060C game\u060C family\u060C skill`);
+  }
+  const key = String(contentKey ?? "").trim();
+  if (!key) throw new ValidationError("\u06A9\u0644\u06CC\u062F \u0645\u062D\u062A\u0648\u0627 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A");
+  if (key.length > 120) throw new ValidationError("\u06A9\u0644\u06CC\u062F \u0645\u062D\u062A\u0648\u0627 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A");
+  return { kind, key };
+}
+__name(normalizeContentTarget, "normalizeContentTarget");
 function ageDaysOf(publishedAt) {
   const ms = Date.now() - Date.parse(publishedAt);
   if (!Number.isFinite(ms)) return 0;
@@ -39553,6 +39581,66 @@ function createInterventionLibraryService(deps) {
       );
       return feedbackRowToRecord(updated);
     },
+    // ─── تجربهٔ میدان روی هر محتوای کتابخانه (0135): فعالیت/تمرین/بازی/مطلب خانواده/مهارت ───
+    async addContentFeedback(input2, actor) {
+      assertAuthorRole(actor);
+      const { kind, key } = normalizeContentTarget(input2.contentKind, input2.contentKey);
+      if (!CONTENT_FEEDBACK_VERDICTS.has(String(input2.verdict ?? ""))) {
+        throw new ValidationError("\u062D\u06A9\u0645 \u062A\u062C\u0631\u0628\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u2014 \u062D\u06A9\u0645\u200C\u0647\u0627\u06CC \u0645\u062C\u0627\u0632: worked\u060C adjusted\u060C weak");
+      }
+      const note = String(input2.note ?? "").trim();
+      if (note.length > CONTENT_FEEDBACK_NOTE_MAX) {
+        throw new ValidationError(`\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062A\u062C\u0631\u0628\u0647 \u062D\u062F\u0627\u06A9\u062B\u0631 ${CONTENT_FEEDBACK_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`);
+      }
+      const id = crypto.randomUUID();
+      await db.transaction(async (tx) => {
+        await tx.execute(
+          `INSERT INTO library_content_feedback (id, content_kind, content_key, verdict, note, staff_id, author_name)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [id, kind, key, input2.verdict, note.length > 0 ? note : null, actor.staffId, actor.displayName]
+        );
+        await audit.logInTransaction(tx, {
+          actorId: actor.staffId,
+          action: "library.content_feedback.created",
+          resourceType: "library_content_feedback",
+          resourceId: id,
+          changes: { contentKind: { from: null, to: kind }, contentKey: { from: null, to: key }, verdict: { from: null, to: input2.verdict } }
+        });
+      });
+      log.info("library.content_feedback.created", { contentKind: kind, verdict: input2.verdict });
+      const created = await db.queryOne(
+        `SELECT id, content_kind, content_key, verdict, note, staff_id, author_name, created_at
+           FROM library_content_feedback WHERE id = ?`,
+        [id]
+      );
+      return contentFeedbackRowToRecord(created);
+    },
+    async listContentFeedback(contentKind, contentKey) {
+      const { kind, key } = normalizeContentTarget(contentKind, contentKey);
+      const params = [kind, key];
+      const rows = await db.query(
+        `SELECT id, content_kind, content_key, verdict, note, staff_id, author_name, created_at
+           FROM library_content_feedback
+          WHERE content_kind = ? AND content_key = ?
+          ORDER BY created_at DESC, id DESC
+          LIMIT ${CONTENT_FEEDBACK_LIST_LIMIT}`,
+        params
+      );
+      const countRows = await db.query(
+        `SELECT verdict, COUNT(*) AS n
+           FROM library_content_feedback
+          WHERE content_kind = ? AND content_key = ?
+          GROUP BY verdict`,
+        params
+      );
+      const counts = { worked: 0, adjusted: 0, weak: 0 };
+      let total = 0;
+      for (const r of countRows) {
+        if (r.verdict in counts) counts[r.verdict] = r.n;
+        total += r.n;
+      }
+      return { items: rows.map(contentFeedbackRowToRecord), counts, total };
+    },
     // ─── فاز ۲ رودمپ: مصرف در بالین ───
     async suggestByTarget(targetKey, limit) {
       const key = String(targetKey ?? "").trim();
@@ -39743,10 +39831,22 @@ var FeedbackSchema = external_exports.object({
 var ResolveFeedbackSchema = external_exports.object({
   resolution: external_exports.string().trim().max(2e3, "\u062C\u0648\u0627\u0628 \u0628\u0627\u0632\u062E\u0648\u0631\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
 });
+var CONTENT_FEEDBACK_KINDS2 = ["entry", "exercise", "game", "family", "skill"];
+var CONTENT_FEEDBACK_VERDICTS2 = ["worked", "adjusted", "weak"];
+var ContentFeedbackSchema = external_exports.object({
+  content_kind: external_exports.enum(CONTENT_FEEDBACK_KINDS2),
+  content_key: external_exports.string().trim().min(1, "\u06A9\u0644\u06CC\u062F \u0645\u062D\u062A\u0648\u0627 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(120, "\u06A9\u0644\u06CC\u062F \u0645\u062D\u062A\u0648\u0627 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
+  verdict: external_exports.enum(CONTENT_FEEDBACK_VERDICTS2),
+  note: external_exports.string().trim().max(500, "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062A\u062C\u0631\u0628\u0647 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
+});
 
 // src/domain/intervention-library/routes.ts
 var ENTRY_STATUSES = /* @__PURE__ */ new Set(["draft", "in_review", "published", "archived"]);
 var FEEDBACK_STATUSES = /* @__PURE__ */ new Set(["open", "resolved"]);
+function contentFeedbackToWire(r) {
+  return { verdict: r.verdict, note: r.note, author_name: r.authorName, created_at: r.createdAt };
+}
+__name(contentFeedbackToWire, "contentFeedbackToWire");
 function registerInterventionLibraryRoutes(app, service) {
   app.get("/api/library/suggest", async (c) => {
     const targetKey = c.req.query("target_key") || "";
@@ -39882,6 +39982,28 @@ function registerInterventionLibraryRoutes(app, service) {
     const body = ResolveFeedbackSchema.parse(await c.req.json());
     const resolved = await service.resolveFeedback(UuidSchema.parse(c.req.param("id")), { resolution: body.resolution ?? null }, actor);
     return c.json({ data: resolved }, 200);
+  });
+  app.post("/api/library/content-feedback", requireRole("manager", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const body = ContentFeedbackSchema.parse(await c.req.json());
+    const created = await service.addContentFeedback(
+      { contentKind: body.content_kind, contentKey: body.content_key, verdict: body.verdict, note: body.note ?? null },
+      actor
+    );
+    return c.json({ data: contentFeedbackToWire(created) }, 201);
+  });
+  app.get("/api/library/content-feedback", requireRole("manager", "therapist"), async (c) => {
+    const result = await service.listContentFeedback(c.req.query("content_kind") || "", c.req.query("content_key") || "");
+    return c.json(
+      {
+        data: {
+          items: result.items.map(contentFeedbackToWire),
+          counts: result.counts,
+          total: result.total
+        }
+      },
+      200
+    );
   });
 }
 __name(registerInterventionLibraryRoutes, "registerInterventionLibraryRoutes");
@@ -45016,7 +45138,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.105";
+var APP_VERSION = "1.27.106";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts

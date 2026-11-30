@@ -1,20 +1,26 @@
-// روت‌های کتابخانهٔ مداخلات — ۱۳ endpoint (رودمپ فاز ۱): گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار
-// + نسخه‌های تغییرناپذیر + بازخورد میدان. الگوی پاکت/نقش/خطا عین بانک تمرین.
+// روت‌های کتابخانهٔ مداخلات — گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار + نسخه‌های تغییرناپذیر
+// + بازخورد میدان + تجربهٔ میدان روی هر محتوا (0135). الگوی پاکت/نقش/خطا عین بانک تمرین.
 import type { AppHono } from '@core/shared';
 import { UuidSchema } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { NotFoundError } from '@core/errors';
 import {
+  ContentFeedbackSchema,
   FeedbackSchema,
   NewEntrySchema,
   ResolveFeedbackSchema,
   ReviewEntrySchema,
   UpdateEntrySchema
 } from './schemas';
-import type { EntryStatus, FeedbackStatus, InterventionLibraryService } from './types';
+import type { ContentFeedbackRecord, EntryStatus, FeedbackStatus, InterventionLibraryService } from './types';
 
 const ENTRY_STATUSES: Set<string> = new Set(['draft', 'in_review', 'published', 'archived']);
 const FEEDBACK_STATUSES: Set<string> = new Set(['open', 'resolved']);
+
+/** شکل سیم ردیف تجربهٔ میدان — قرارداد فرانت (library-feedback.js): snake_case با چهار فیلد ثابت */
+function contentFeedbackToWire(r: ContentFeedbackRecord) {
+  return { verdict: r.verdict, note: r.note, author_name: r.authorName, created_at: r.createdAt };
+}
 
 export function registerInterventionLibraryRoutes(app: AppHono, service: InterventionLibraryService): void {
   // ─── پیشنهادگر (فاز ۲ گام ۷): مدخل‌های منتشرشدهٔ یک هدف — خوراک «ساخت مسیر بر اساس هدف» ───
@@ -178,5 +184,30 @@ export function registerInterventionLibraryRoutes(app: AppHono, service: Interve
     const body = ResolveFeedbackSchema.parse(await c.req.json<unknown>());
     const resolved = await service.resolveFeedback(UuidSchema.parse(c.req.param('id')), { resolution: body.resolution ?? null }, actor);
     return c.json({ data: resolved }, 200);
+  });
+
+  // ─── تجربهٔ میدان روی هر محتوای کتابخانه (0135) — فعالیت/تمرین/بازی/مطلب خانواده/مهارت ───
+  app.post('/api/library/content-feedback', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = ContentFeedbackSchema.parse(await c.req.json<unknown>());
+    const created = await service.addContentFeedback(
+      { contentKind: body.content_kind, contentKey: body.content_key, verdict: body.verdict, note: body.note ?? null },
+      actor
+    );
+    return c.json({ data: contentFeedbackToWire(created) }, 201);
+  });
+
+  app.get('/api/library/content-feedback', requireRole('manager', 'therapist'), async (c) => {
+    const result = await service.listContentFeedback(c.req.query('content_kind') || '', c.req.query('content_key') || '');
+    return c.json(
+      {
+        data: {
+          items: result.items.map(contentFeedbackToWire),
+          counts: result.counts,
+          total: result.total
+        }
+      },
+      200
+    );
   });
 }

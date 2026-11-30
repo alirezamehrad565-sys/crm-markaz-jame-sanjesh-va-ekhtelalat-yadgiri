@@ -49,3 +49,14 @@ export const FeedbackSchema = z.object({
 export const ResolveFeedbackSchema = z.object({
   resolution: z.string().trim().max(2000, 'جواب بازخورد حداکثر ۲۰۰۰ نویسه است').nullable().optional()
 });
+
+// تجربهٔ میدان روی هر محتوای کتابخانه (0135) — kind پنج‌گانهٔ محتوا، حکم سه‌حکمی، یادداشت اختیاری سقف ۵۰۰
+export const CONTENT_FEEDBACK_KINDS = ['entry', 'exercise', 'game', 'family', 'skill'] as const;
+export const CONTENT_FEEDBACK_VERDICTS = ['worked', 'adjusted', 'weak'] as const;
+
+export const ContentFeedbackSchema = z.object({
+  content_kind: z.enum(CONTENT_FEEDBACK_KINDS),
+  content_key: z.string().trim().min(1, 'کلید محتوا الزامی است').max(120, 'کلید محتوا حداکثر ۱۲۰ نویسه است'),
+  verdict: z.enum(CONTENT_FEEDBACK_VERDICTS),
+  note: z.string().trim().max(500, 'یادداشت تجربه حداکثر ۵۰۰ نویسه است').nullable().optional()
+});

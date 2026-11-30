@@ -1,7 +1,7 @@
 {
-  "files": 468,
-  "totalLoc": 113751,
-  "fnCount": 3034,
+  "files": 470,
+  "totalLoc": 114439,
+  "fnCount": 3057,
   "fnLen": {
     "p50": 7,
     "p90": 49,
@@ -9,11 +9,11 @@
     "max": 1848
   },
   "fnsOver80": 176,
-  "fnsOver150": 90,
-  "filesOver600": 50,
+  "fnsOver150": 91,
+  "filesOver600": 51,
   "maxFileLoc": 2423,
   "topFilesSum": 21081,
   "dupRatio": 0.0283,
-  "elFiles": 73,
+  "elFiles": 74,
   "htmlFiles": 10
 }

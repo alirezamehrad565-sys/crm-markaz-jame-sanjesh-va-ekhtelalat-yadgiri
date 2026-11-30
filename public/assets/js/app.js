@@ -595,6 +595,9 @@ register('#/library', { title: 'کتابخانهٔ مداخلات', render: role
 /* فاز اتصال کتابخانه به UI — صفحهٔ مرجع مدخل با کلید پایدار lib-<target>-<۸> (by-key). همان چانک فهرست
    با import() مشترک (الگوی دو-export docs.js) — صفر import استاتیک تازه به گراف بوت.
    syncNav با startsWith، هایلایت «کتابخانهٔ مداخلات» را برای ساب‌روت حفظ می‌کند. */
+/* صفحهٔ گروه — چهرهٔ دوم مسیر تو‌در‌تو (لندینگ ← گروه ← مهارت/فعالیت)؛ بالای روت مهارت ثبت می‌شود (ترتیب تطبیق مهم است).
+   همان چانک با lazyView — import داینامیک literal، بودجهٔ boot دست‌نخورده؛ گیت نقش هم‌الگوی روت‌های کتابخانه. */
+register('#/library/group/:key', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderGroupPage', '#/library/group/'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') }); // صفحهٔ گروه — لندینگ با کلیک پنل به اینجا می‌رسد
 register('#/library/skill/:key', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderSkillPage', '#/library/skill/'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') }); // صفحهٔ مهارت — بالای روت #/library/:key ثبت می‌شود (ترتیب تطبیق مهم است)
 register('#/library/:key', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderLibraryEntryPage', '#/library/'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') });
 register('#/outbox', { title: 'صندوق اعلان‌ها', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/outbox.js'), 'renderOutbox', '#/outbox')) }); //

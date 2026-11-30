@@ -12,6 +12,11 @@ import { targetOf } from '../clinical-engine/targets';
 import {
   LIBRARY_SECTION_KEYS,
   LIBRARY_STALE_AFTER_DAYS,
+  type ContentFeedbackInput,
+  type ContentFeedbackKind,
+  type ContentFeedbackRecord,
+  type ContentFeedbackSummary,
+  type ContentFeedbackVerdict,
   type EntryProvenance,
   type EntryRecord,
   type EntrySuggestion,
@@ -82,6 +87,17 @@ interface SkillRow {
   skill_key: string;
 }
 
+interface ContentFeedbackRow {
+  id: string;
+  content_kind: string;
+  content_key: string;
+  verdict: string;
+  note: string | null;
+  staff_id: string;
+  author_name: string;
+  created_at: string;
+}
+
 interface SuggestionRow {
   id: string;
   key: string;
@@ -94,6 +110,12 @@ interface SuggestionRow {
 
 const SKILL_KEYS = new Set(allSkillKeys());
 const STATUSES = new Set(['draft', 'in_review', 'published', 'archived']);
+
+// تجربهٔ میدان روی هر محتوای کتابخانه (0135) — kind پنج‌گانهٔ محتوا، حکم سه‌حکمی، سقف یادداشت
+const CONTENT_FEEDBACK_KINDS = new Set(['entry', 'exercise', 'game', 'family', 'skill']);
+const CONTENT_FEEDBACK_VERDICTS = new Set(['worked', 'adjusted', 'weak']);
+const CONTENT_FEEDBACK_NOTE_MAX = 500;
+const CONTENT_FEEDBACK_LIST_LIMIT = 20;
 
 function assertAuthorRole(actor: AuthContext): void {
   if (actor.role !== 'manager' && actor.role !== 'therapist') {
@@ -222,6 +244,31 @@ function feedbackRowToRecord(row: FeedbackRow): FeedbackRecord {
     createdAt: row.created_at,
     resolvedAt: row.resolved_at
   };
+}
+
+function contentFeedbackRowToRecord(row: ContentFeedbackRow): ContentFeedbackRecord {
+  return {
+    id: row.id,
+    contentKind: row.content_kind as ContentFeedbackKind,
+    contentKey: row.content_key,
+    verdict: row.verdict as ContentFeedbackVerdict,
+    note: row.note,
+    staffId: row.staff_id,
+    authorName: row.author_name,
+    createdAt: row.created_at
+  };
+}
+
+/** اعتبارسنجی مشترک ثبت/خواندن تجربهٔ میدان — kind پنج‌گانه و کلید یک‌تکهٔ ۱..۱۲۰ نویسه */
+function normalizeContentTarget(contentKind: string, contentKey: string): { kind: ContentFeedbackKind; key: string } {
+  const kind = String(contentKind ?? '').trim();
+  if (!CONTENT_FEEDBACK_KINDS.has(kind)) {
+    throw new ValidationError(`نوع محتوا «${kind || 'خالی'}» شناخته‌شده نیست — انواع مجاز: entry، exercise، game، family، skill`);
+  }
+  const key = String(contentKey ?? '').trim();
+  if (!key) throw new ValidationError('کلید محتوا الزامی است');
+  if (key.length > 120) throw new ValidationError('کلید محتوا حداکثر ۱۲۰ نویسه است');
+  return { kind: kind as ContentFeedbackKind, key };
 }
 
 /** عمر نسخهٔ منتشرشده بر حسب روز — مبنای بج کهنگی شش‌ماهه */
@@ -701,6 +748,70 @@ export function createInterventionLibraryService(deps: LibraryDeps) {
         [id]
       );
       return feedbackRowToRecord(updated as FeedbackRow);
+    },
+
+    // ─── تجربهٔ میدان روی هر محتوای کتابخانه (0135): فعالیت/تمرین/بازی/مطلب خانواده/مهارت ───
+
+    async addContentFeedback(input: ContentFeedbackInput, actor: AuthContext): Promise<ContentFeedbackRecord> {
+      assertAuthorRole(actor);
+      const { kind, key } = normalizeContentTarget(input.contentKind, input.contentKey);
+      if (!CONTENT_FEEDBACK_VERDICTS.has(String(input.verdict ?? ''))) {
+        throw new ValidationError('حکم تجربه نامعتبر است — حکم‌های مجاز: worked، adjusted، weak');
+      }
+      const note = String(input.note ?? '').trim();
+      if (note.length > CONTENT_FEEDBACK_NOTE_MAX) {
+        throw new ValidationError(`یادداشت تجربه حداکثر ${CONTENT_FEEDBACK_NOTE_MAX} نویسه است`);
+      }
+      const id = crypto.randomUUID();
+      await db.transaction(async (tx) => {
+        await tx.execute(
+          `INSERT INTO library_content_feedback (id, content_kind, content_key, verdict, note, staff_id, author_name)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [id, kind, key, input.verdict, note.length > 0 ? note : null, actor.staffId, actor.displayName]
+        );
+        await audit.logInTransaction(tx, {
+          actorId: actor.staffId,
+          action: 'library.content_feedback.created',
+          resourceType: 'library_content_feedback',
+          resourceId: id,
+          changes: { contentKind: { from: null, to: kind }, contentKey: { from: null, to: key }, verdict: { from: null, to: input.verdict } }
+        });
+      });
+      log.info('library.content_feedback.created', { contentKind: kind, verdict: input.verdict });
+      const created = await db.queryOne<ContentFeedbackRow>(
+        `SELECT id, content_kind, content_key, verdict, note, staff_id, author_name, created_at
+           FROM library_content_feedback WHERE id = ?`,
+        [id]
+      );
+      return contentFeedbackRowToRecord(created as ContentFeedbackRow);
+    },
+
+    async listContentFeedback(contentKind: string, contentKey: string): Promise<ContentFeedbackSummary> {
+      const { kind, key } = normalizeContentTarget(contentKind, contentKey);
+      const params = [kind, key];
+      const rows = await db.query<ContentFeedbackRow>(
+        `SELECT id, content_kind, content_key, verdict, note, staff_id, author_name, created_at
+           FROM library_content_feedback
+          WHERE content_kind = ? AND content_key = ?
+          ORDER BY created_at DESC, id DESC
+          LIMIT ${CONTENT_FEEDBACK_LIST_LIMIT}`,
+        params
+      );
+      // شمارش حکم‌ها روی «همهٔ» ردیف‌های محتوا است، نه فقط ۲۰ تای آخر — خلاصهٔ میدان کل تجربه‌هاست
+      const countRows = await db.query<{ verdict: string; n: number }>(
+        `SELECT verdict, COUNT(*) AS n
+           FROM library_content_feedback
+          WHERE content_kind = ? AND content_key = ?
+          GROUP BY verdict`,
+        params
+      );
+      const counts = { worked: 0, adjusted: 0, weak: 0 };
+      let total = 0;
+      for (const r of countRows) {
+        if (r.verdict in counts) counts[r.verdict as ContentFeedbackVerdict] = r.n;
+        total += r.n;
+      }
+      return { items: rows.map(contentFeedbackRowToRecord), counts, total };
     },
 
     // ─── فاز ۲ رودمپ: مصرف در بالین ───

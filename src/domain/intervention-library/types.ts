@@ -15,6 +15,10 @@ export type ReviewDecision = 'approved' | 'rejected';
 export type FeedbackKind = 'helpful' | 'problem' | 'suggestion';
 export type FeedbackStatus = 'open' | 'resolved';
 
+// تجربهٔ میدان روی هر محتوای کتابخانه (0135) — kind پنج‌گانهٔ محتوا و حکم سه‌حکمی میدانی
+export type ContentFeedbackKind = 'entry' | 'exercise' | 'game' | 'family' | 'skill';
+export type ContentFeedbackVerdict = 'worked' | 'adjusted' | 'weak';
+
 export interface EntryRecord {
   id: string;
   key: string;
@@ -140,6 +144,33 @@ export interface ResolveFeedbackInput {
   resolution?: string | null;
 }
 
+/** ثبت تجربهٔ میدان روی یک محتوا — content_key شناسهٔ پایدار محتوا در نوع خودش است (بدون FK؛ 0135) */
+export interface ContentFeedbackInput {
+  contentKind: ContentFeedbackKind;
+  contentKey: string;
+  verdict: ContentFeedbackVerdict;
+  note?: string | null;
+}
+
+/** ردیف تجربهٔ ثبت‌شده — author_name snapshot نام نمایشی در لحظهٔ ثبت است */
+export interface ContentFeedbackRecord {
+  id: string;
+  contentKind: ContentFeedbackKind;
+  contentKey: string;
+  verdict: ContentFeedbackVerdict;
+  note: string | null;
+  staffId: string;
+  authorName: string;
+  createdAt: string;
+}
+
+/** خلاصهٔ تجربه‌های یک محتوا: ۲۰ تای آخر + شمارش کامل حکم‌ها روی همهٔ ردیف‌ها */
+export interface ContentFeedbackSummary {
+  items: ContentFeedbackRecord[];
+  counts: { worked: number; adjusted: number; weak: number };
+  total: number;
+}
+
 export interface ListEntriesFilters {
   status?: EntryStatus;
   targetKey?: string;
@@ -184,6 +215,9 @@ export interface InterventionLibraryService {
   addFeedback(entryId: string, input: FeedbackInput, actor: AuthContext): Promise<FeedbackRecord>;
   listFeedback(filters: ListFeedbackFilters): Promise<FeedbackRecord[]>;
   resolveFeedback(id: string, input: ResolveFeedbackInput, actor: AuthContext): Promise<FeedbackRecord>;
+  // ─── تجربهٔ میدان روی هر محتوای کتابخانه (0135) ───
+  addContentFeedback(input: ContentFeedbackInput, actor: AuthContext): Promise<ContentFeedbackRecord>;
+  listContentFeedback(contentKind: string, contentKey: string): Promise<ContentFeedbackSummary>;
   // ─── فاز ۲ رودمپ: مصرف در بالین ───
   suggestByTarget(targetKey: string, limit?: number): Promise<EntrySuggestion[]>;
   getProvenance(id: string): Promise<EntryProvenance | null>;
