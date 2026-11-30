@@ -15,6 +15,119 @@ const DOC_CATEGORY_LABELS = { sanjesh: 'سنجش', ekhtelalat: 'اختلالات
 const ROLE_LABELS = { manager: 'مدیر', therapist: 'درمانگر', secretory: 'منشی', secretary: 'منشی' };
 const KIND_LABELS = { school: 'مدرسه', kindergarten: 'مهدکودک' };
 
+/* ─── P1 «سرچ سراسری مدخل‌های کتابخانه + join گزارش» — منطق خالص و نمایهٔ مشترک ───
+   یک fetch (status=published&page_size=100 — سقف صفحهٔ سرور، هم‌قرارداد openLibraryEntryPicker)
+   در اولین نیاز انجام می‌شود و کشِ ماژول بین پالت سرچ و join گزارش (نمای گزارش/سوابق جلسات)
+   مشترک است — با هر حرف تایپ یا هر رندر fetch تازه‌ای نمی‌رود.
+   آزمون منطق خالص: src/__tests__/front-library-search-logic.test.ts */
+
+const LIB_KEY_RE = /^lib-[a-z0-9][a-z0-9_-]*$/i; // کلید پایدار lib-<target>-<۸>
+
+/** نرمال‌سازی سادهٔ فارسی برای تطبیق جستجو: ی/ي، ک/ك، حذف نیم‌فاصله، فشردن فاصله، lowercase */
+export function normalizeFa(s) {
+  return String(s ?? '')
+    .toLowerCase()
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/\u200c/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** تطبیق یک مدخل با عبارت جستجو — روی عنوان، برچسب هدف، کلید هدف و کلید مدخل (خالص) */
+export function matchLibraryEntry(entry, q) {
+  const needle = normalizeFa(q);
+  if (!needle) return false;
+  const e = entry ?? {};
+  const hay = normalizeFa([e.title, e.targetTitle, e.targetKey, e.key].filter(Boolean).join(' '));
+  return hay.includes(needle);
+}
+
+/** کلید مدخلِ متناظر یک سطر کارت — صریح (entryKey/entry_key سیم سرور) یا متنِ کلیدشکل lib-… */
+export function entryKeyOf(row) {
+  if (row == null) return '';
+  if (typeof row === 'string') return LIB_KEY_RE.test(row.trim()) ? row.trim() : '';
+  const raw = row.entryKey ?? row.entry_key ?? '';
+  if (String(raw).trim() !== '') return String(raw).trim();
+  const text = String(row.text ?? '').trim();
+  return LIB_KEY_RE.test(text) ? text : '';
+}
+
+/** آیا متنِ کارت، کلید خام lib-… است (join لازم دارد)؟ — متن اسنپ‌شاتِ عنوانِ انسانی دست نمی‌خورد */
+export function isRawEntryKeyText(text) {
+  return LIB_KEY_RE.test(String(text ?? '').trim());
+}
+
+/** join خالص: سطرهای کارت → Map کلید→عنوان. مدخلِ غایب در کش → null (رندر: «مدخل حذف‌شده»)؛
+ * cacheMap null (نمایه هنوز نیامده/ناموفق) → همهٔ مقادیر null (رندر: کلید کوتاه‌شده). */
+export function resolveEntryTitles(rows, cacheMap) {
+  const out = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const key = entryKeyOf(row);
+    if (!key || out.has(key)) continue;
+    const known = cacheMap instanceof Map && cacheMap.has(key);
+    out.set(key, known ? (cacheMap.get(key) ?? null) : null);
+  }
+  return out;
+}
+
+/** کلید کوتاه‌شده — fallback نرم رندر تا آماده شدن عنوان (هم‌الگوی پیام‌های نرم ریدر) */
+export function shortEntryKey(key) {
+  const k = String(key ?? '').trim();
+  return k.length > 18 ? `${k.slice(0, 18)}…` : k;
+}
+
+/* نمایهٔ ماژول: مدخل‌های منتشرشده — یک fetch؛ خطا → نمایه null و باز شدن بعدی دوباره تلاش می‌کند */
+let entryIndex = null; // Array|null — null = هنوز fetch نشده یا fetch ناموفق
+let entryIndexReady = null; // Promise|null — fetch درflight/انجام‌شده
+
+export function loadLibraryEntryIndex() {
+  if (!entryIndexReady) {
+    entryIndexReady = api
+      .get('/api/library/entries?status=published&page=1&page_size=100')
+      .then((res) => { entryIndex = Array.isArray(res.data?.items) ? res.data.items : []; })
+      .catch(() => { entryIndex = null; entryIndexReady = null; }); // fail-soft — بدون هجوم درخواست
+  }
+  return entryIndexReady.then(() => entryIndex);
+}
+
+/** Map کلید→عنوان از نمایهٔ کش‌شده — تا آماده شدن نمایه null (رندر join: کلید کوتاه‌شده) */
+let entryTitleMapCache = null;
+export function entryTitleMap() {
+  if (!Array.isArray(entryIndex)) return null;
+  entryTitleMapCache ??= new Map(
+    entryIndex
+      .map((e) => [String(e?.key ?? '').trim(), String(e?.title ?? '').trim() || String(e?.key ?? '').trim()])
+      .filter(([k]) => k !== '')
+  );
+  return entryTitleMapCache;
+}
+
+/* ریدر کتابخانه — هم‌الگوی چیپ کارت مرجع در plan-cards/clinical-insights: import داینامیک داخل هندلر */
+async function openEntryReader(key) {
+  try {
+    const lp = await import('./library-pick.js'); // ماژول پیکر/ریدر lazy — بودجهٔ بوت دست نمی‌خورد
+    lp.openEntryReaderByKey(key);
+  } catch (err) { toastError(err); }
+}
+
+/** چیپ عنوان مدخل برای join گزارش: عنوان + کلیک → مودال ریدر؛ تا آماده شدن نمایه → کلید کوتاه‌شده؛
+ * نمایه آماده و عنوان غایب → «مدخل حذف‌شده» (الگوی ۴۰۴ نرم — غیرقابل کلیک). */
+export function entryTitleChip(row, titles, ready = true) {
+  const key = entryKeyOf(row);
+  if (!key) return null;
+  const title = titles instanceof Map ? (titles.get(key) ?? null) : null;
+  if (ready && !title) {
+    return el('span', { class: 'plan-chip-link', title: 'مدخل حذف‌شده — پیوند کارت کهنه است' },
+      icon('book', 11), 'مدخل حذف‌شده');
+  }
+  return el('button', {
+    class: 'plan-chip-link', type: 'button',
+    title: ready ? `مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات — «${title}»` : 'مشاهدهٔ مرجع در کتابخانهٔ مداخلات',
+    onclick: () => openEntryReader(key)
+  }, icon('book', 11), ready ? title : shortEntryKey(key));
+}
+
 let opened = false;
 
 /* ۱.۲۷.۷۳ — سرچ هوشمند: اکشن مستقیم روی نتیجه، بدون خروج از پالت.
@@ -83,6 +196,7 @@ export function initGlobalSearch() {
 export function openPalette() {
   if (opened) return;
   opened = true;
+  loadLibraryEntryIndex(); /* P1 — یک fetch published در اولین باز شدن پالت؛ کش ماژول (سرچ + join گزارش) */
 
   let debounce = null;
   let seq = 0; // پاسخ‌های کهنه نادیده گرفته می‌شوند
@@ -91,7 +205,7 @@ export function openPalette() {
 
   const input = el('input', {
     class: 'input gsearch__input',
-    placeholder: 'نام دانش‌آموز، همکار، مدرسه، برچسب، متقاضی یا سند…',
+    placeholder: 'نام دانش‌آموز، همکار، مدرسه، برچسب، متقاضی، سند یا مدخل کتابخانه…',
     autocomplete: 'off',
     spellcheck: 'false'
   });
@@ -122,6 +236,12 @@ export function openPalette() {
   let closePalette = null;
 
   function go(item) {
+    /* P1 — نتیجهٔ کتابخانهٔ مداخلات: مودال ریدر با import داینامیک (هم‌الگوی چیپ کارت مرجع) — بدون خروج از پالت ناوبری */
+    if (item.type === 'library-entry') {
+      openEntryReader(item.key);
+      if (closePalette) closePalette();
+      return;
+    }
     /* ۱.۲۷.۶۴ — موج ۳: بخش‌های پروندهٔ باز در پالت (گروه محلی) با hash مستقیم می‌روند */
     if (item.hash) {
       location.hash = item.hash;
@@ -158,12 +278,14 @@ export function openPalette() {
     );
   }
 
-  function renderItem({ node, iconName, title, sub, actions, goTarget }) {
+  function renderItem({ node, iconName, title, sub, badge, actions, goTarget }) {
     flatItems.push(goTarget);
     node.append(
       el('span', { class: 'gsearch__item-icon' }, icon(iconName, 16)),
       el('span', { class: 'gsearch__item-main' },
-        el('span', { class: 'gsearch__item-title' }, title),
+        el('span', { class: 'gsearch__item-title' }, title,
+          /* P1 — بج هدف مدخل کتابخانه (هم‌سطر عنوان؛ استایل badge سراسری، بدون CSS تازه) */
+          badge ? el('span', { class: 'badge badge--neutral', style: { marginInlineStart: '6px' } }, badge) : null),
         sub ? el('span', { class: 'gsearch__item-sub' }, sub) : null
       ),
       /* ۱.۲۷.۷۳ — اکشن‌های مستقیم: کلیک روی آن‌ها از ناوبری ردیف جدا است */
@@ -262,6 +384,9 @@ export function openPalette() {
       return;
     }
     results.replaceChildren(el('div', { class: 'gsearch__loading' }, el('span', { class: 'spinner spinner--sm' })));
+    /* P1 — ردیف‌های جستجوی قبلی از ناوبری کیبورد خارج؛ بخش کتابخانه هم روی شمارندهٔ تازه می‌نشیند */
+    flatItems = [];
+    activeIndex = -1;
     try {
       const res = await api.get(`/api/search?q=${encodeURIComponent(q)}`);
       if (mySeq !== seq) return; // پاسخ کهنه
@@ -269,7 +394,45 @@ export function openPalette() {
     } catch (err) {
       if (mySeq !== seq) return;
       renderEmpty(err.message || 'خطا در جستجو');
+      return;
     }
+    /* P1 — بخش «کتابخانهٔ مداخلات»: فیلتر سمت کلاینت روی نمایهٔ کش‌شدهٔ ماژول (بدون fetch تازه)؛
+       پاسخ کهنه/پالت بسته → نمی‌نشیند. append پس از نتایج سرور — سطرها گروه‌بندی نمی‌شوند. */
+    const entries = await loadLibraryEntryIndex();
+    if (mySeq !== seq || !opened) return;
+    appendLibrarySection(entries, q);
+  }
+
+  /* P1 — بخش واحد «کتابخانهٔ مداخلات» با حداکثر ۵ نتیجه (title/target برچسب، نرمال‌سازی فارسی)؛
+     انتخاب → مودال ریدر با openEntryReaderByKey — هم‌سبک انتخاب‌های دیگر پالت */
+  function appendLibrarySection(entries, q) {
+    const matches = (Array.isArray(entries) ? entries : [])
+      .filter((entry) => matchLibraryEntry(entry, q))
+      .slice(0, 5);
+    if (matches.length === 0) return;
+    const emptyBox = results.querySelector('.gsearch__empty');
+    if (emptyBox) emptyBox.remove(); // سرور چیزی پیدا نکرده بود اما کتابخانه دارد — پیام خالی حذف می‌شود
+    const hadItems = flatItems.length > 0;
+    const nodes = [el('div', { class: 'gsearch__group-label' }, icon('book', 14), 'کتابخانهٔ مداخلات')];
+    for (const entry of matches) {
+      nodes.push(renderItem({
+        node: el('button', {
+          type: 'button',
+          class: 'gsearch__item',
+          dataset: { index: String(flatItems.length) },
+          onmousedown: (e) => { e.preventDefault(); go({ type: 'library-entry', key: entry.key }); },
+          onmousemove: (e) => setActive(Number(e.currentTarget.dataset.index))
+        }),
+        iconName: 'book',
+        title: String(entry.title ?? '') || String(entry.key ?? ''),
+        sub: null,
+        badge: entry.targetTitle ? String(entry.targetTitle) : null,
+        actions: [],
+        goTarget: { type: 'library-entry', key: entry.key }
+      }));
+    }
+    results.append(...nodes);
+    if (!hadItems) setActive(0); // تنها بخشِ نتایج همین است — اولین ردیف فعال می‌شود
   }
 
   input.addEventListener('input', () => {

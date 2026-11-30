@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, editorDirty, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, nextRadioIndex, openLibraryFeedbackModal, parseLibraryHash, renderEntryReader, renderLibraryEntryPage } from '../../public/assets/js/views/intervention-library.js';
+import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, editorDirty, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, nextRadioIndex, openLibraryFeedbackModal, parseLibraryHash, renderEntryReader, renderLibraryEntryPage, libraryTabOf, readingRoomRows } from '../../public/assets/js/views/intervention-library.js';
 
 const author = { staffId: 'staff-a', role: 'therapist' };
 const peer = { staffId: 'staff-b', role: 'therapist' };
@@ -215,5 +215,26 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     // رندر واقعی ریدر (el/skeleton) در گیت e2e/دستی است.
     expect(typeof renderEntryReader).toBe('function');
     expect(typeof renderLibraryEntryPage).toBe('function');
+  });
+
+  it('libraryTabOf — اعتبارسنجی نرم تب hash query: فقط reading معنا دارد؛ غایب/نامعتبر پیش‌فرض workshop', () => {
+    expect(libraryTabOf({ tab: 'reading' })).toBe('reading');
+    expect(libraryTabOf({})).toBe('workshop'); // بدون tab — پیش‌فرض رفتار مدیریتی فعلی
+    expect(libraryTabOf({ tab: 'garbage' })).toBe('workshop'); // نرم — بدون ردّ سختِ لینک بیرونی
+    expect(libraryTabOf(null)).toBe('workshop');
+  });
+
+  it('readingRoomRows — فقط published، تازه‌تر اول، نگاشت خواندنی سطر با بج کهنگی freshnessBadgeOf', () => {
+    const NOW = Date.parse('2026-11-30T00:00:00Z');
+    const DAY = 86400000;
+    const rows = readingRoomRows([
+      entry({ status: 'draft', updatedAt: new Date(NOW - DAY).toISOString() }), // غیرمنتشره حذف می‌شود
+      entry({ key: 'lib-x-old', status: 'published', version: 1, publishedVersion: 1, title: 'قدیمی', targetTitle: 'روان‌خوانی', references: ['a', 'b'], publishedAt: new Date(NOW - 200 * DAY).toISOString() }),
+      entry({ key: 'lib-x-new', status: 'published', version: 2, publishedVersion: 2, title: 'تازه', targetTitle: 'آگاهی واجی', references: ['a'], publishedAt: new Date(NOW - 100 * DAY).toISOString() })
+    ], NOW);
+    expect(rows.map((r: { key: string }) => r.key)).toEqual(['lib-x-new', 'lib-x-old']); // تازه‌تر اول
+    expect(rows[0]).toEqual({ key: 'lib-x-new', title: 'تازه', targetLabel: 'آگاهی واجی', version: 'v=۲', referencesCount: 1, badge: { label: 'به‌روز — ۱۰۰ روز از انتشار', cls: 'badge--success' } });
+    expect(rows[1].badge.cls).toBe('badge--warning'); // ۲۰۰ روز از انتشار > آستانهٔ ۱۸۰ روز
+    expect(readingRoomRows(null)).toEqual([]);
   });
 });

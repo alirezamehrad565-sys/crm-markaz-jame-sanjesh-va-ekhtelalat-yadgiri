@@ -5,7 +5,7 @@ import { renderLoginPage, showApp } from './login.js';
 
 // فقط داشبورد و ۴۰۴ eager می‌مانند؛
 // بقیهٔ نماها با ورود به مسیر بار می‌شوند (lazyView پایین) — الگوی موجود «روز کاری → سنجش»
-import { renderDashboard } from './views/dashboard.js';
+import { menuBadgeCount, renderDashboard } from './views/dashboard.js'; // menuBadgeCount — P1: شمار بج کتابخانه
 import { initAnnouncementBanners } from './announcements.js';
 import { fa } from './format.js'; // badge لیست انتظار
 
@@ -143,6 +143,7 @@ function buildSidebar() {
         }
         if (item.hash === '#/waitlist') btn.appendChild(el('span', { class: 'nav__badge nav__badge--waitlist', hidden: true }));
         if (item.hash === '#/dashboard') btn.appendChild(el('span', { class: 'nav__badge nav__badge--todos', hidden: true }));
+        if (item.hash === '#/library') btn.appendChild(el('span', { class: 'nav__badge nav__badge--library', hidden: true })); /* P1 — بج کتابخانه */
         return btn;
       });
       return el(
@@ -203,6 +204,24 @@ async function updateTodosBadge() {
   }
 }
 window.addEventListener('todos:changed', updateTodosBadge);
+
+/* P1 — بج «کتابخانهٔ مداخلات»: یک fetch در عمر نشست، کش در متغیر ماژول (پوسته‌محور getDetached) —
+   مدیر: شمار در انتظار داوری، درمانگر: پیش‌نویس خودش (menuBadgeCount از views/dashboard.js eager بوت).
+   صفر/خطا/نقش دیگر → بدون بج و بدون نویز — الگوی بج‌های waitlist/todos. */
+let __libRows = null;
+async function updateLibraryBadge() {
+  const badge = document.querySelector('.nav__badge--library');
+  if (!badge) return;
+  if (!__libRows) {
+    if (!['manager', 'therapist'].includes(session.user?.role)) return;
+    try {
+      const res = await api.getDetached('/api/library/entries?page_size=100'); // یک GET — تکه‌تکه نیست
+      __libRows = Array.isArray(res.data?.items) ? res.data.items : [];
+    } catch { return; } /* خطا = بی‌بج بی‌صدا */
+  }
+  const n = menuBadgeCount(__libRows, session.user);
+  if (n > 0) { badge.textContent = fa(n); badge.hidden = false; } else badge.hidden = true;
+}
 
 function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
@@ -311,6 +330,7 @@ function rebuildNavForRole() {
   buildSidebar();
   syncNav(location.hash.replace(/^#\//, '') || 'dashboard');
   updateWaitlistBadge();
+  updateLibraryBadge(); /* P1 — بج کتابخانه؛ fetch یک‌بار، کش ماژول */
 }
 
 async function loadCurrentUser() {

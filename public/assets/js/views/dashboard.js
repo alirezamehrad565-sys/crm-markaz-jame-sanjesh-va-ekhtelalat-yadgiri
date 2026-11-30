@@ -107,6 +107,11 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
   parts.push(sldZone);
   loadSldQuickStart(sldZone, () => unreserve(sldZone));
 
+  /* P1 — «کتابخانهٔ مداخلات» — ناحیهٔ تنبل بعد از شروع سریع طرح؛ درمانگر واجد گیت نقش نما است */
+  const libZone = el('div', { class: 'dz-reserve' });
+  parts.push(libZone);
+  loadLibraryCard(libZone, () => unreserve(libZone));
+
   /* ۱.۲۷.۸۸ — «پرونده‌های اخیر» + «پرسشنامه‌های خانواده» درمانگر، درست زیر «برنامهٔ امروز»؛
      از همان payload مایگرفته تغذیه می‌شوند (kpis.me = getMyStats — فیلدهای ADDITIVE تازهٔ
      recentCases/pendingSurveys) — بدون GET دوم. شکست کل payload پیش‌تر در renderDashboard با
@@ -554,6 +559,102 @@ function sldQuickStartCard(rows) {
   );
 }
 
+/* ── P1 — «کتابخانهٔ مداخلات» روی داشبورد + بج منو ────────────────────────────────
+   کارت اختیاری و تنبل: یک GET پس از رندر داشبورد با page_size=۱۰۰ — پاسخ total دارد
+   (LibraryListResult) اما شمار وضعیت‌ها از status ردیف‌ها می‌آید و صفحه‌بندی/تکه‌تکه نیست؛
+   اگر total از برش ۱۰۰تایی بزرگ‌تر شد فقط یادداشت بریدگی می‌آید. خطا = بی‌کارت بی‌صدا
+   (بدون استپ همیشه‌باز، بدون نویز کنسول). گیت نقش کارت = همان گیت نما (manager/therapist). */
+
+// آستانهٔ بج کهنگی شش‌ماهه — هم‌قرارداد LIBRARY_STALE_AFTER_DAYS سرور (types.ts:70)
+export const LIBRARY_STALE_AFTER_DAYS = 180;
+
+/* شمارش مدخل‌ها به تفکیک وضعیت + کهنه: منتشرشده‌ای که آخرین تازه‌سازی‌اش (updatedAt —
+   publish همان را نو می‌کند؛ پروکسی صادقانهٔ publishedAt که ردیف فهرست ندارد) قدیمی‌تر از
+   آستانهٔ ۱۸۰ روز باشد؛ مرز دقیقاً ۱۸۰ روز = به‌روز (هم‌قرارداد سرور: ageDays > 180).
+   تاریخ ناقص/نامعتبر کهنه نمی‌کند. خالص و تست‌پذیر. */
+export function libraryCardStats(rows, todayYmd = null) {
+  const list = Array.isArray(rows) ? rows : [];
+  const stats = { total: list.length, published: 0, draft: 0, inReview: 0, archived: 0, stale: 0 };
+  const staleCut = addDaysYmd(todayYmd ?? tehranTodayYmd(), -LIBRARY_STALE_AFTER_DAYS);
+  for (const r of list) {
+    if (r?.status === 'published') {
+      stats.published += 1;
+      const refreshed = String(r?.updatedAt ?? '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(refreshed) && refreshed < staleCut) stats.stale += 1;
+    } else if (r?.status === 'draft') stats.draft += 1;
+    else if (r?.status === 'in_review') stats.inReview += 1;
+    else if (r?.status === 'archived') stats.archived += 1;
+  }
+  return stats;
+}
+
+/* شمار بج منو — مدیر: مدخل در انتظار داوری؛ درمانگر: پیش‌نویسِ خودش (createdBy ردیف‌ها از
+   همان یک GET مشترک در دسترس است — ارزان). ورودی تهی یا نقش دیگر → null؛ صفر → ۰
+   (فراخوان با falsy بج را پنهان می‌کند). خالص و تست‌پذیر — مصرف app.js و تست. */
+export function menuBadgeCount(rows, user) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length === 0) return null;
+  const want = user?.role === 'manager' ? 'in_review' : user?.role === 'therapist' ? 'draft' : null;
+  if (!want) return null;
+  let n = 0;
+  for (const r of list) {
+    if (r?.status !== want) continue;
+    if (want === 'draft' && r?.createdBy !== user?.staffId) continue;
+    n += 1;
+  }
+  return n;
+}
+
+/* بارگذار کارت — الگوی loadSldQuickStart: پس از رسیدن داده درجا نقاشی می‌شود؛ رزرو ارتفاع
+   هم با داده و هم با خطا تمام می‌شود؛ جداشدن زون از DOM (ناوبری) نقاشی را رها می‌کند. */
+function loadLibraryCard(zone, onDone = null) {
+  api.get(`/api/library/entries${qs({ page_size: 100 })}`)
+    .then((res) => {
+      if (!zone.isConnected) return;
+      const d = res?.data;
+      const rows = Array.isArray(d?.items) ? d.items : [];
+      onDone?.(); // ۱.۲۷.۹۴ — رزرو ارتفاع با رسیدن داده تمام می‌شود
+      zone.replaceChildren(libraryDashboardCard(rows, (d?.total ?? rows.length) > rows.length));
+    })
+    .catch(() => { onDone?.(); /* بی‌صدا — کارت کتابخانه اختیاری است؛ بقیهٔ داشبورد سالم می‌ماند */ });
+}
+
+function libraryDashboardCard(rows, truncated = false) {
+  const stats = libraryCardStats(rows);
+  return el(
+    'div',
+    { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
+    el(
+      'div',
+      { class: 'card__head' },
+      el('div', { class: 'card__title' }, icon('book', 16), 'کتابخانهٔ مداخلات'),
+      stats.inReview > 0 ? el('span', { class: 'badge badge--warning' }, `${fa(stats.inReview)} در انتظار داوری`) : null
+    ),
+    el(
+      'div',
+      { class: 'card__body', style: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' } },
+      el(
+        'div',
+        { class: 'goal-report' },
+        goalMini(fa(stats.published), 'منتشرشده'),
+        goalMini(fa(stats.draft), 'پیش‌نویس'),
+        goalMini(fa(stats.inReview), 'در انتظار داوری', stats.inReview > 0 ? 'warn' : '')
+      ),
+      stats.stale > 0
+        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, `${fa(stats.stale)} مدخل منتشرشده بیش از ${fa(LIBRARY_STALE_AFTER_DAYS)} روز تازه‌سازی نشده است — مرور و بازنگری.`)
+        : null,
+      truncated
+        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'بیش از ۱۰۰ مدخل — شمارش‌ها برش ۱۰۰تاییِ فهرست است؛ فهرست کامل در خود کتابخانه.')
+        : null,
+      el(
+        'div',
+        { style: { padding: 'var(--sp-2) 0 0' } },
+        el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/library'; } }, 'رفتن به کتابخانه', icon('chevL', 13))
+      )
+    )
+  );
+}
+
 function heroScore(scoreRow, rows, since = null) {
   const top = Math.max(1, ...rows.map((r) => r.total));
   const isTop = scoreRow.rank === 1 && scoreRow.total > 0;
@@ -684,6 +785,13 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
   }
   const knCard = knowledgeCard(knowledge);
   if (knCard) parts.push(knCard);
+
+  /* P1 — کارت «کتابخانهٔ مداخلات» — فقط مدیر (گیت نقش نما؛ منشی/ناظر کارت را نمی‌بینند) — تنبل با رزرو ارتفاع */
+  if (session.user?.role === 'manager') {
+    const libZone = el('div', { class: 'dz-reserve' });
+    parts.push(libZone);
+    loadLibraryCard(libZone, () => libZone.classList.remove('dz-reserve'));
+  }
 
   parts.push(
     // A19: stagger فقط در mount اول نشست — هر refresh داده KPIها دوباره «می‌رقصیدند»

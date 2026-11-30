@@ -7,6 +7,7 @@ import { el, icon, skeletonState, errorState, emptyState, toast, markScrollable 
 import { lineChart, deferredChart } from '../charts.js'; // E3
 import { OT_PROMPT_LEVELS, NEEDS_KEY } from '../ot-checklist.js';
 import { REHAB_FX_KEY, PATH_STATUS_BADGE, PATH_STATUS_LABEL, SESSION_ITEM_LABELS } from '../clinical-content.js';
+import { loadLibraryEntryIndex, entryTitleMap, entryKeyOf, resolveEntryTitles, entryTitleChip } from '../global-search.js'; /* P1 — join کلید خام مدخل → عنوان */
 
 const PROMPT_ORD = { verbal: 1, gestural: 2, partial_physical: 3, full_physical: 4 };
 
@@ -531,7 +532,13 @@ function prMetaItem(label, value) {
 async function renderPathwayReportView(container, { student, id, pathwayId, from, to }) {
   let report;
   try {
-    report = (await api.get(`/api/clinical-paths/${pathwayId}/report${qs({ from, to })}`)).data;
+    /* P1 — join گزارش: نمایهٔ مدخل‌های منتشرشده هم‌زمان با گزارش می‌آید (یک fetch کش‌شدهٔ ماژول؛
+       خطای نمایه گزارش را نمی‌شکند — join با کلید کوتاه‌شده می‌ماند) */
+    const [reportRes] = await Promise.all([
+      api.get(`/api/clinical-paths/${pathwayId}/report${qs({ from, to })}`),
+      loadLibraryEntryIndex()
+    ]);
+    report = reportRes.data;
   } catch (err) {
     container.replaceChildren(emptyState({
       iconName: 'alert',
@@ -720,7 +727,11 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
   ));
 
   // جدول جلسه‌به‌جلسه: هدف / معیار / وضعیت / نتیجه / کارت‌ها
-  parts.push(buildPathwaySessionsCard(sessions, period));
+  /* P1 — join: کلید خام lib-… در متن کارت‌های جلسه → عنوان مدخل (Map خالص از نمایهٔ کش‌شده؛
+     cacheMap null = نمایه نیامده → چیپ با کلید کوتاه‌شده) */
+  const libCache = entryTitleMap(); // Map|null
+  const entryTitles = resolveEntryTitles(sessions.flatMap((s) => s.cards ?? []), libCache);
+  parts.push(buildPathwaySessionsCard(sessions, period, { titles: entryTitles, ready: libCache != null }));
 
   // خلاصه برای خانواده — پاراگراف قطعیِ سرور
   parts.push(el('div', { class: 'card card--break' },
@@ -744,11 +755,20 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
   return root;
 }
 
-function buildPathwaySessionsCard(sessions, period) {
+function buildPathwaySessionsCard(sessions, period, libJoin = { titles: new Map(), ready: false }) {
   const rows = sessions.map((s) => {
     const st = PATHWAY_SESSION_BADGE[s.status] ?? { label: s.status, cls: 'badge--neutral' };
-    const cardLines = (s.cards ?? []).map((it) => el('div', { class: `pr-cards-line${it.done ? ' is-done' : ''}` },
-      `${it.done ? '✓' : '—'} ${SESSION_ITEM_LABELS[it.type] ?? it.type}: ${it.text}`));
+    /* P1 — کارتی که متنِ آن کلید خام lib-… است (یا متن خالی با entryKey) → چیپ عنوان مدخل با کلیک → ریدر؛
+       متن اسنپ‌شاتِ عنوان انسانی دست‌نخورده می‌ماند. ۴۰۴/ناموجود → «مدخل حذف‌شده» (الگوی نرم). */
+    const cardLines = (s.cards ?? []).map((it) => {
+      const label = `${it.done ? '✓' : '—'} ${SESSION_ITEM_LABELS[it.type] ?? it.type}: `;
+      const key = entryKeyOf(it);
+      const showsRawKey = key && (String(it.text ?? '').trim() === '' || key === String(it.text ?? '').trim());
+      const chip = showsRawKey ? entryTitleChip(it, libJoin.titles, libJoin.ready) : null;
+      return chip
+        ? el('div', { class: `pr-cards-line${it.done ? ' is-done' : ''}` }, label, chip)
+        : el('div', { class: `pr-cards-line${it.done ? ' is-done' : ''}` }, `${label}${it.text}`);
+    });
     return el('tr', null,
       el('td', { class: 'is-num' }, fa(s.ord), el('div', { class: 'cell-sub' }, s.title)),
       el('td', {}, s.goal ?? '—'),

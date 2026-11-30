@@ -6,6 +6,7 @@ import { fa } from '../format.js';
 import { session } from '../api.js';
 import { cardListEditor } from '../plan-cards.js';
 import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS } from '../clinical-content.js';
+import { loadLibraryEntryIndex, entryTitleMap, entryKeyOf, resolveEntryTitles, entryTitleChip } from '../global-search.js'; /* P1 — join کلید خام مدخل → عنوان */
 
 const PROTOCOL_LABELS = { rehab: 'توانبخشی', learning: 'اختلال یادگیری', slow_learner: 'دیرآموز', mental_ot: 'کاردرمانی ذهنی' };
 
@@ -225,7 +226,13 @@ export async function renderTreatmentPlans(container) {
     zone.classList.add('is-loading');
     let templates;
     try {
-      templates = (await api.get('/api/pathway-templates')).data ?? [];
+      /* P1 — join گزارش: نمایهٔ مدخل‌های منتشرشده هم‌زمان با قالب‌ها می‌آید (یک fetch کش‌شدهٔ ماژول؛
+         خطای نمایه list را نمی‌شکند — join با کلید کوتاه‌شده می‌ماند) */
+      const [tplRes] = await Promise.all([
+        api.get('/api/pathway-templates'),
+        loadLibraryEntryIndex()
+      ]);
+      templates = tplRes.data ?? [];
     } catch (err) {
       if (!zone.isConnected) return;
       zone.classList.remove('is-loading');
@@ -236,7 +243,13 @@ export async function renderTreatmentPlans(container) {
     if (!zone.isConnected) return;
     zone.classList.remove('is-loading');
     zone.removeAttribute('aria-busy');
-    zone.replaceChildren(...buildList(templates, targets, refresh));
+    /* P1 — Map خالص کلید→عنوان از نمایهٔ کش‌شده؛ cacheMap null = نمایه نیامده → کلید کوتاه‌شده */
+    const libCache = entryTitleMap(); // Map|null
+    const entryTitles = resolveEntryTitles(
+      (templates ?? []).flatMap((t) => (t.sessions ?? []).flatMap((s) => s.items ?? [])),
+      libCache
+    );
+    zone.replaceChildren(...buildList(templates, targets, refresh, { titles: entryTitles, ready: libCache != null }));
   }
 
   function refresh() { load(); }
@@ -244,7 +257,7 @@ export async function renderTreatmentPlans(container) {
   await load();
 }
 
-function buildList(templates, targets, refresh) {
+function buildList(templates, targets, refresh, libJoin = { titles: new Map(), ready: false }) {
   const cards = templates.map((t) => {
     const itemsCount = (t.sessions ?? []).reduce((sum, s) => sum + (s.items?.length ?? 0), 0);
     const linkedCount = (t.sessions ?? []).reduce((sum, s) => sum + (s.items ?? []).filter((it) => it.linkId).length, 0);
@@ -261,9 +274,19 @@ function buildList(templates, targets, refresh) {
         (t.sessions ?? []).length ? el('div', { class: 'tpl-card__sessions' },
           ...t.sessions.map((s, i) => el('div', { class: 'tpl-card__session' },
             el('b', {}, `جلسهٔ ${fa(i + 1)} — ${s.title}`),
-            ...(s.items ?? []).map((it) => el('span', { class: `path-session__item path-session__item--${it.type}` },
-              SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, it.text)))
-        )) : null),
+            /* P1 — کارتی که متنِ آن کلید خام lib-… است (یا متن خالی با entryKey) → چیپ عنوان مدخل با کلیک → ریدر؛
+               متن اسنپ‌شاتِ عنوان انسانی دست‌نخورده می‌ماند. ۴۰۴/ناموجود → «مدخل حذف‌شده» (الگوی نرم). */
+            ...(s.items ?? []).map((it) => {
+              const key = entryKeyOf(it);
+              const showsRawKey = key && (String(it.text ?? '').trim() === '' || key === String(it.text ?? '').trim());
+              const chip = showsRawKey ? entryTitleChip(it, libJoin.titles, libJoin.ready) : null;
+              return chip
+                ? el('span', { class: `path-session__item path-session__item--${it.type}` },
+                    SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, chip)
+                : el('span', { class: `path-session__item path-session__item--${it.type}` },
+                    SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, it.text);
+            })))
+        ) : null),
       el('div', { class: 'tpl-card__actions' },
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => openEditor(t, targets, { onSaved: refresh }) },
           icon('edit', 13), 'ویرایش'),

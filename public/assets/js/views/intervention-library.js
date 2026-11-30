@@ -17,7 +17,8 @@ import {
   skeletonState,
   errorState,
   loadingState,
-  flashNode
+  flashNode,
+  tabs
 } from '../ui.js';
 import { fa, formatJalaliNumeric } from '../format.js';
 
@@ -198,6 +199,34 @@ export function freshnessBadgeOf(meta = {}) {
   const isStale = stale === true || (hasAge && age > limit);
   if (isStale) return { label: `کهنه — بیش از ${fa(limit)} روز از انتشار`, cls: 'badge--warning' };
   return { label: hasAge ? `به‌روز — ${fa(Math.round(age))} روز از انتشار` : 'به‌روز', cls: 'badge--success' };
+}
+
+/* ─── P1 دو-تاب اتاق مطالعه/کارگاه — منطق خالص (آزمون front-intervention-library-logic) ─── */
+
+/** تب فعال از hash query — اعتبارسنجی نرم: تنها 'reading' معنا دارد؛ غایب/نامعتبر → 'workshop'. */
+export function libraryTabOf(query) {
+  const tab = query && typeof query === 'object' ? String(query.tab ?? '').trim().toLowerCase() : '';
+  return tab === 'reading' ? 'reading' : 'workshop';
+}
+
+/** سطرهای اتاق مطالعه — فقط published، تازه‌تر اول (publishedAt/updatedAt/createdAt)؛ سطر:
+ * { key, title, targetLabel, version, referencesCount, badge } — بج از freshnessBadgeOf؛ سن از
+ * ageDays پرووانانس اگر همراه باشد، وگرنه از publishedAt نسبت به now (پیش‌فرض Date.now()). */
+export function readingRoomRows(entries, now = Date.now()) {
+  const list = Array.isArray(entries) ? entries : [];
+  const tsOf = (e) => ['publishedAt', 'updatedAt', 'createdAt'].map((k) => (typeof e[k] === 'string' ? Date.parse(e[k]) : NaN)).find(Number.isFinite) ?? 0;
+  return list
+    .filter((e) => Boolean(e) && typeof e === 'object' && e.status === 'published')
+    .sort((a, b) => tsOf(b) - tsOf(a))
+    .map((e) => {
+      const pub = Number.isFinite(Date.parse(e.publishedAt)) ? Date.parse(e.publishedAt) : null;
+      const ageDays = e.ageDays != null ? Number(e.ageDays) : pub != null ? Math.max(0, Math.floor((now - pub) / 86400000)) : null;
+      return {
+        key: String(e.key ?? ''), title: String(e.title ?? ''), targetLabel: String(e.targetTitle ?? e.targetKey ?? '—'),
+        version: versionLabel(e), referencesCount: Array.isArray(e.references) ? e.references.length : 0,
+        badge: freshnessBadgeOf({ stale: typeof e.stale === 'boolean' ? e.stale : null, ageDays })
+      };
+    });
 }
 
 // ─── سازنده‌های DOM مشترک (بی‌حالت) ───
@@ -874,20 +903,26 @@ export async function renderInterventionLibrary(container, ctx = null) {
   const seedQuery = ctx?.query && typeof ctx.query === 'object' ? ctx.query : {};
   const seedStatus = String(seedQuery.status ?? '');
   const state = {
+    // P1 دو-تاب: workshop (رفتار مدیریتی فعلی) / reading (اتاق مطالعه) — از hash query با اعتبارسنجی نرم
+    tab: libraryTabOf(seedQuery),
     status: ['', 'draft', 'in_review', 'published', 'archived'].includes(seedStatus) ? seedStatus : '',
     targetKey: String(seedQuery.target_key ?? seedQuery.target ?? ''),
     q: String(seedQuery.q ?? ''),
     page: 1
   };
-  /* هم‌گام‌سازی بی‌صدای hash query با فیلترها — history.replaceState رویداد hashchange نمی‌سازد
-     (بدون trigger دستی تا لوپ رندر نشود)؛ فقط هش فهرست بازنویسی می‌شود، ساب‌روت مدخل دست‌نخورده */
+  /* هم‌گام‌سازی بی‌صدای hash query با فیلترها — replaceState رویداد hashchange نمی‌سازد (بدون trigger
+     دستی تا لوپ رندر نشود). tab=reading فقط در اتاق مطالعه نوشته می‌شود (پیش‌فرض workshop)؛
+     status/q مالِ تب کارگاه‌اند؛ target_key در هر دو تب معنا دارد (لینک بیرونی ?target=…). */
   function syncListHash() {
     const path = (location.hash || '#/library').split('?')[0];
     if (path !== '#/library') return;
     const p = new URLSearchParams();
-    if (state.status) p.set('status', state.status);
+    if (state.tab === 'reading') p.set('tab', 'reading');
+    else {
+      if (state.status) p.set('status', state.status);
+      if (state.q) p.set('q', state.q);
+    }
     if (state.targetKey) p.set('target_key', state.targetKey);
-    if (state.q) p.set('q', state.q);
     const qsStr = p.toString();
     history.replaceState(null, '', `${path}${qsStr ? `?${qsStr}` : ''}`);
   }
@@ -1037,6 +1072,56 @@ export async function renderInterventionLibrary(container, ctx = null) {
     }
   }
 
+  /* ── اتاق مطالعه — تب خواندنی P1: فقط منتشرشده‌ها، بدون دکمهٔ گردش؛ سطر کامل لینک صفحهٔ مدخل است ── */
+
+  const rrBody = el('div', { class: 'data-zone', style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
+  let rrGen = 0; // گارد نسل مستقل از فهرست کارگاه — پاسخ کهنه روی تب فعال نمی‌نشیند
+  async function refreshReadingRoom() {
+    const myGen = ++rrGen;
+    rrBody.classList.add('is-loading');
+    rrBody.setAttribute('aria-busy', 'true');
+    try {
+      const res = await api.get(`/api/library/entries${qs({ status: 'published', target_key: state.targetKey || undefined, page: 1, page_size: 100 })}`);
+      if (myGen !== rrGen || !rrBody.isConnected) return;
+      const rows = readingRoomRows(res.data?.items ?? []);
+      const total = res.data?.total ?? 0;
+      rrBody.replaceChildren(...(rows.length
+        ? rows.map(rrRowEl)
+        : [emptyState({
+            iconName: 'book',
+            title: 'مدخل منتشرشده‌ای نیست',
+            hint: 'اتاق مطالعه فقط منتشرشده‌ها را نشان می‌دهد — انتشار از تب کارگاه پس از داوری همکار انجام می‌شود.'
+          })]));
+      if (rows.length && total > rows.length) rrBody.append(el('div', { class: 'cell-sub' }, `نمایش ${fa(rows.length)} از ${fa(total)} مدخل منتشرشده`));
+    } catch (err) {
+      if (myGen === rrGen && rrBody.isConnected) rrBody.replaceChildren(errorState(err, refreshReadingRoom));
+    } finally {
+      if (rrBody.isConnected) { rrBody.classList.remove('is-loading'); rrBody.removeAttribute('aria-busy'); }
+    }
+  }
+
+  function rrRowEl(row) {
+    const attrs = { class: 'card', style: { display: 'flex', gap: 'var(--sp-3)', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', padding: 'var(--sp-3)', color: 'inherit', textDecoration: 'none' } };
+    if (row.key) { attrs.href = `#/library/${encodeURIComponent(row.key)}`; attrs.title = 'صفحهٔ مرجع مدخل'; }
+    return el(row.key ? 'a' : 'div', attrs,
+      el('div', { style: { minWidth: 0, flex: '1 1 320px' } },
+        el('b', {}, row.title),
+        el('div', { class: 'exb-grades', style: { marginTop: 'var(--sp-2)' } },
+          el('span', { class: 'badge badge--neutral' }, icon('target', 12), row.targetLabel),
+          el('span', { class: 'badge badge--neutral' }, row.version),
+          row.referencesCount ? el('span', { class: 'badge badge--neutral' }, `${fa(row.referencesCount)} ارجاع`) : null,
+          el('span', { class: `badge ${row.badge.cls}` }, row.badge.label))),
+      row.key ? icon('chevL', 14) : null);
+  }
+
+  const rrTarget = el('select', { class: 'select', 'aria-label': 'فیلتر هدف اتاق مطالعه' },
+    el('option', { value: '' }, 'همهٔ هدف‌ها'),
+    ...targets.map((t) => el('option', { value: t.key }, t.title)));
+  rrTarget.addEventListener('change', () => { state.targetKey = rrTarget.value; syncListHash(); refreshReadingRoom(); });
+  const rrZone = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
+    el('div', { class: 'exb-filters' }, el('span', { class: 'cell-sub' }, 'فقط مدخل‌های منتشرشده — سطر را برای خواندن کامل باز کنید'), rrTarget),
+    rrBody);
+
   /* ── سربرگ و نوار فیلتر (یک‌بار مونت می‌شوند؛ mutationها فقط ناحیهٔ داده را تازه می‌کنند) ── */
 
   const head = el('div', { class: 'page-head' },
@@ -1099,6 +1184,30 @@ export async function renderInterventionLibrary(container, ctx = null) {
     chips,
     el('div', { class: 'exb-filters' }, search, targetSel));
 
-  container.replaceChildren(head, nav, body);
+  /* P1 دو-تاب بالای نما — tablist آمادهٔ ui.js (role/aria-selected/فلش‌های RTL هم‌الگوی tablist موجود)؛
+     هر دو ناحیه از قبل مونت می‌شوند و drawTab فقط display را جابه‌جا می‌کند (hidden با display:flex
+     درون‌خطی این ناحیه‌ها کار نمی‌کند) */
+  function selectTab(key) {
+    if (state.tab === key) return;
+    state.tab = libraryTabOf({ tab: key }); // همان اعتبارسنجی نرم hash
+    syncListHash();
+    drawTab();
+    if (state.tab === 'reading') refreshReadingRoom(); // fetch تنبل — فقط هنگام ورود به اتاق مطالعه
+  }
+  function drawTab() {
+    const ws = state.tab !== 'reading';
+    nav.style.display = ws ? 'flex' : 'none';
+    body.style.display = ws ? 'flex' : 'none';
+    rrZone.style.display = ws ? 'none' : 'flex';
+  }
+  const tabbar = tabs([
+    { key: 'workshop', label: 'کارگاه', icon: 'edit', onSelect: selectTab },
+    { key: 'reading', label: 'اتاق مطالعه', icon: 'book', onSelect: selectTab }
+  ], state.tab);
+  for (const b of tabbar.root.querySelectorAll('.tab')) b.style.minHeight = '44px'; // هدف لمسی ≥۴۴px — هم‌الگوی لینک عنوان کارت
+
+  container.replaceChildren(head, tabbar.root, nav, body, rrZone);
+  drawTab();
+  if (state.tab === 'reading') refreshReadingRoom();
   refreshZone();
 }
