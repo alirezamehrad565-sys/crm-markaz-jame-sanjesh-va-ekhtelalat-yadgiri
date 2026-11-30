@@ -185,7 +185,6 @@ describe('SQL تولیدشده', () => {
   it('فایل SQL ذخیره‌شدهٔ مخزن (scripts/library-import.sql) هم‌ارز خروجی پارسر است', () => {
     const onDisk = readFileSync(path.resolve(__dirname, '../../scripts/library-import.sql'), 'utf8');
     expect(onDisk).toBe(sql);
-    const inDownload = readFileSync(path.resolve(__dirname, '../../download/library-import.sql'), 'utf8');
-    expect(inDownload).toBe(sql);
+    // کپی download/ فقط تحویل کاربر است و بخشی از مخزن نیست — در CI نیست و نباید تست شود
   });
 });
