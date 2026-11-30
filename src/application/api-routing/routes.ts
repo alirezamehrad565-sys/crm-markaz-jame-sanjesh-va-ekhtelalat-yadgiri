@@ -226,7 +226,7 @@ function registerClinicalDomainRoutes(app: AppHono, services: Services, deps: Ap
 
   registerExerciseBankRoutes(app, services.exerciseBank);
 
-  registerInterventionLibraryRoutes(app, services.interventionLibrary); // فاز ۱ رودمپ — ۱۳ endpoint کتابخانهٔ مداخلات
+  registerInterventionLibraryRoutes(app, services.interventionLibrary); // فاز ۱ رودمپ — ۱۹ endpoint کتابخانهٔ مداخلات
 
   documentRequestRoutes(app, services.documentRequests);
 

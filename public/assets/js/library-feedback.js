@@ -51,7 +51,7 @@ export function openExperienceModal({ kind, contentKey, title, onDone } = {}) {
   const noteInput = el('textarea', {
     class: 'input', rows: '3',
     'aria-label': 'یادداشت تجربه (اختیاری)',
-    placeholder: 'در اجرای واقعی چه گذشت؟ چه تنظیمی کمک کرد؟ (اختیاری)'
+    placeholder: 'یک خط بگویید: چه شد؟'
   });
 
   function renderList(items) {
@@ -104,7 +104,7 @@ export function openExperienceModal({ kind, contentKey, title, onDone } = {}) {
         await api.post('/api/library/content-feedback', {
           content_kind: kindKey, content_key: key, verdict, note: noteInput.value.trim()
         });
-        toast('تجربهٔ شما ثبت شد — ممنون.');
+        toast('تجربهٔ شما ثبت شد.');
         noteInput.value = '';
         load();
         onDone?.();

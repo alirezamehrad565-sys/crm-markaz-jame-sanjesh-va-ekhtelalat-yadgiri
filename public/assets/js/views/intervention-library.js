@@ -46,7 +46,7 @@ export const SECTION_LABELS = {
   what: 'هدف',
   when: 'چه زمانی مناسب است',
   assess: 'بررسی وضعیت اولیه',
-  how: 'روش اجرا — گام‌به‌گام',
+  how: 'روش اجرا',
   progress: 'ثبت پیشرفت',
   family: 'راهنمای خانواده'
 };
@@ -310,20 +310,6 @@ export function domainsOfGroup(groupKey, domainMap) {
   return seen;
 }
 
-/** بج کهنگی شش‌ماهه — فقط برای مصرف‌کنندهٔ بیرونی (جعبهٔ پیشنهاد مسیر در پروندهٔ دانش‌آموز) نگه داشته شده؛
- * stale پاسخ سرور حکم دارد؛ غایب بودنش از ageDays > staleAfterDays نتیجه می‌شود (پیش‌فرض ۱۸۰ روز).
- * خروجی { label, cls } فقط با کلاس‌های بج موجود و ارقام فارسی. */
-export function freshnessBadgeOf(meta = {}) {
-  const { stale = null, ageDays = null, staleAfterDays = 180 } = meta ?? {};
-  const limitRaw = Number(staleAfterDays);
-  const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.round(limitRaw) : 180;
-  const age = Number(ageDays); // حواس: Number(null/'') = ۰ — نبودِ سن باید قبل از تبدیل گارد شود
-  const hasAge = ageDays != null && String(ageDays).trim() !== '' && Number.isFinite(age) && age >= 0;
-  const isStale = stale === true || (hasAge && age > limit);
-  if (isStale) return { label: `کهنه — بیش از ${fa(limit)} روز از انتشار`, cls: 'badge--warning' };
-  return { label: hasAge ? `به‌روز — ${fa(Math.round(age))} روز از انتشار` : 'به‌روز', cls: 'badge--success' };
-}
-
 function canUse() {
   return Boolean(session.user && ['manager', 'therapist'].includes(session.user.role));
 }
@@ -348,6 +334,7 @@ const LIB_CSS = `
 .libsec{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4)}
 .libsec__label{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--primary)}
 .libsec summary{cursor:pointer;display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--primary);min-height:44px}
+.librefs{display:flex;flex-direction:column;gap:var(--sp-1);margin:0;padding:0;list-style:none;color:var(--text-3);font-size:var(--fs-sm);overflow-wrap:anywhere}
 .librow{display:flex;gap:var(--sp-3);align-items:center;justify-content:space-between;flex-wrap:wrap;padding:var(--sp-3);color:inherit;text-decoration:none;min-height:44px}
 @media (hover:hover){.librow:hover{border-color:var(--primary)}}
 .librow:focus-visible{box-shadow:var(--focus-ring)}
@@ -448,6 +435,18 @@ function sectionsZoneOf(entry) {
   return out;
 }
 
+/** بلوک «پشتوانهٔ علمی» مدخل — همان رشته‌های references گیت انتشار، جمع‌شوندهٔ نرم (details) و کم‌رنگ؛
+ * مدخل بی‌ارجاع بلوک نمی‌گیرد. الگو عین بخش خانواده در sectionsZoneOf است. */
+function referencesZoneOf(entry) {
+  const refs = (Array.isArray(entry?.references) ? entry.references : [])
+    .map((r) => String(r ?? '').trim())
+    .filter(Boolean);
+  if (!refs.length) return null;
+  return el('details', { class: 'card libsec' },
+    el('summary', {}, icon('book', 14), `پشتوانهٔ علمی (${fa(refs.length)})`),
+    el('ul', { class: 'librefs' }, ...refs.map((t) => el('li', {}, t))));
+}
+
 /** «اجرای جلسه» — مرحلهٔ ۳ مسیر محصول؛ پیکر دانش‌آموز در library-pick.js با import داینامیک lazy می‌آید. */
 async function openSessionExecutionOf(entry) {
   try {
@@ -465,7 +464,7 @@ async function openFieldExperience(opts) {
   } catch (err) { toastError(err); }
 }
 
-/** دکمهٔ نرم تجربهٔ میدان — یک شکل، چهار مصرف (entry/exercise/game/family) */
+/** دکمهٔ نرم تجربهٔ میدان — یک شکل، پنج مصرف (entry/skill/exercise/game/family) */
 function expBtnEl({ kind, contentKey, title }) {
   return el('button', {
     class: 'btn btn--soft btn--sm',
@@ -475,10 +474,15 @@ function expBtnEl({ kind, contentKey, title }) {
   }, icon('note', 13), 'تجربهٔ میدان');
 }
 
-/** توضیح کوتاه کارت تمرین — تک‌فاصله و بریده در ~۱۴۰ نویسه */
+/** توضیح کوتاه کارت تمرین — تک‌فاصله؛ تا ~۱۴۰ نویسه روی آخرین جملهٔ کامل بریده می‌شود
+ * (هیچ جملهٔ کاملی تا ۱۴۰ نبود → همان برش سخت قدیمی). پایان جمله = نقطه/علامت سؤال/تعجب/سه‌نقطه
+ * که بلافاصله پس از آن فاصله یا انتهای متن بیاید — نقطهٔ اعشار («۱.۵») جمله‌پایان شمرده نمی‌شود. */
 function shortDescOf(desc) {
   const t = String(desc ?? '').replace(/\s+/g, ' ').trim();
-  return t.length > 140 ? `${t.slice(0, 140).trimEnd()}…` : t;
+  if (t.length <= 140) return t;
+  const head = t.slice(0, 140);
+  const m = head.match(/[\s\S]*[.!?؟…](?=\s|$)/); // گرسنگا — تا آخرین پایان جملهٔ کامل پیش از ۱۴۰
+  return m ? `${m[0]}…` : `${head.trimEnd()}…`;
 }
 
 /* ─── ریدر مدخل — قرارداد مشترک مصرف‌کننده‌ها (library-pick/global-search/clinical-insights) ───
@@ -488,7 +492,8 @@ function shortDescOf(desc) {
      contextBack: تابع بازگشت یا هش مقصد → دکمهٔ بازگشت بالای قالب؛
      pageFace: صفحهٔ کامل فعالیت است (روت #/library/<key>) → دکمهٔ اصلی «اجرای جلسه» + دکمهٔ نرم
      «تجربهٔ میدان» (kind='entry')؛ در مودال به‌جایش دکمهٔ نرم «صفحهٔ کامل فعالیت» می‌آید.
-   • رندر: عنوان + چیپ مهارت‌های هدف + شش بخش قالب اجرا (راهنمای خانواده جمع‌شونده).
+   • رندر: عنوان + چیپ مهارت‌های هدف + شش بخش قالب اجرا (راهنمای خانواده جمع‌شونده)
+     + پشتوانهٔ علمی جمع‌شوندهٔ کم‌رنگ (رشته‌های references — بی‌ارجاع رندر نمی‌شود).
    • خروجی همیشه ریشهٔ ریدر است — رفتار یکسان برای صفحهٔ مدخل و مودال بالینی. */
 export function renderEntryReader(entry, opts = null) {
   const { container = null, contextBack = null, pageFace = false } = opts ?? {};
@@ -513,6 +518,7 @@ export function renderEntryReader(entry, opts = null) {
     }
     const chips = skillsChipsOf(cur);
     const sections = sectionsZoneOf(cur);
+    const refsZone = referencesZoneOf(cur);
     const entryKey = String(cur.key ?? '').trim();
     const cta = pageFace
       ? el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
@@ -537,7 +543,8 @@ export function renderEntryReader(entry, opts = null) {
         cta ? el('div', { style: { display: 'flex', alignItems: 'center' } }, cta) : null),
       sections.length
         ? el('div', { class: 'data-zone', style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } }, ...sections)
-        : null
+        : null,
+      refsZone // پس از بلوک شش‌بخشی — بی‌ارجاع null است و پالایش می‌شود
     ].filter(Boolean)); // پالایش null — replaceChildren متنِ «null» نمی‌سازد
   }
 
@@ -581,6 +588,7 @@ export async function renderLibraryEntryPage(container, ctx = null) {
 
 /* ─── چهرهٔ ۲: صفحهٔ مهارت — روت #/library/skill/:key (بالای روت مدخل در app.js ثبت می‌شود — ترتیب مهم است) ───
    بریف پنج‌بخشی از SKILL_CONTENT همان کلید — فقط بخش‌های پرمحتوا (محتوای مهارت‌ها در حال پر شدن است)؛
+   دکمهٔ نرم «تجربهٔ میدان» با kind='skill' (کلید مهارت = contentKey) کنار کارت‌های آماده در سربرگ؛
    فعالیت‌های مرتبط و حوزه/کارت آماده با fetch نرم بعد از رندر می‌آیند. */
 export async function renderSkillPage(container, ctx = null) {
   if (!canUse()) {
@@ -605,11 +613,15 @@ export async function renderSkillPage(container, ctx = null) {
   const group = groupOfSkill(key);
   const descEl = el('div', { class: 'page-head__desc' }, group?.fa ?? '');
   const cardsSlot = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } });
+  // دکمهٔ تجربهٔ میدان بیرون cardsSlot می‌ماند — جایگزینی fetch بعدی فقط کارت‌ها را عوض می‌کند
+  const headActs = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
+    expBtnEl({ kind: 'skill', contentKey: key, title: String(meta.fa ?? key) }),
+    cardsSlot);
   const head = el('div', { class: 'page-head' },
     el('div', {},
       el('div', { class: 'page-head__title' }, String(meta.fa ?? key)),
       descEl),
-    cardsSlot);
+    headActs);
 
   const brief = (label, body) => el('section', { class: 'card libsec' },
     el('div', { class: 'libsec__label' }, label), body);
