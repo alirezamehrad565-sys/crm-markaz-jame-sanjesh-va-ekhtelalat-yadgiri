@@ -60,6 +60,8 @@
   .phase-3 .step-num { background: #D0D9E4; color: #1E3050; }
   .phase-4 .phase-title { background: #D8E0EA; color: #172540; border-right: 4px solid #3A5C7A; }
   .phase-4 .step-num { background: #C7D2E0; color: #172540; }
+  .phase-5 .phase-title { background: #D4DDE8; color: #12203A; border-right: 4px solid #2F5070; }
+  .phase-5 .step-num { background: #C3D0E0; color: #12203A; }
 
   .gate-row { text-align: center; margin: 10px 0; }
   .gate-arrow { color: #94A3B8; font-size: 22px; line-height: 1; margin-bottom: 6px; }
@@ -148,6 +150,22 @@
       <div class="phase-step"><span class="step-num">۱۱</span><span>چرخهٔ بازخورد ← نسخهٔ دوم + گزارش پیشرفت per-skill در پرونده</span></div>
     </div>
     <div class="phase-out"><b>خروجی:</b> هر مهارت صاحب سنجهٔ مشخص و هر مدخل صاحب شواهد سطح‌دار — حلقهٔ «محتوا ← تجربهٔ میدان ← نسخهٔ بعد» کامل</div>
+  </div>
+
+  <div class="phase-group phase-5">
+    <div class="phase-title"><span>فاز ۳ — اتصال کتابخانه به UI</span><span class="weeks">طرح مصوب ارتقای کتابخانه · P0 جاری</span></div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۱۲</span><span>انجام‌شده — وصله‌های الف روی نمای کتابخانه: دیتاگارد ویرایشگر (editorDirty + تأیید خروج)، رادیوگروه RTL (nextRadioIndex)، حفظ فوکوس کارت پس از mutation، hint زندهٔ شش‌بخشی + مولد SQL ایمپورت ۲۱ پیش‌نویس آمادهٔ library-drafts</span></div>
+      <div class="phase-step"><span class="step-num">۱۳</span><span>همین دسته (P0 «روت و ریدر») — روت #/library/:key با کلید پایدار lib-&lt;target&gt;-&lt;۸&gt; (GET by-key) + ریدر مشترک renderEntryReader(entry, { container, contextBack }) — صفحهٔ مدخل و مودال بالینی از یک منبع — عنوان کارت فهرست لینک مستقیم با هدف لمسی ≥۴۴px — فیلترهای نما (status/target/q) از hash query با replaceState بی‌صدا</span></div>
+      <div class="phase-step"><span class="step-num">۱۴</span><span>همین دسته — پیکر پشتوانهٔ علمی در نقطهٔ تصمیم (کارت جلسه، بانک تمرین، پرونده) + پیشنهادگر suggest عمل‌پذیر هنگام ساخت مسیر بر اساس هدف</span></div>
+      <div class="phase-step"><span class="step-num">۱۵</span><span>بعدی — دو-تاب مصرف (فهرست و پرونده)، کارت داشبورد کتابخانه، بج منو، سرچ سراسری، join گزارش دوره</span></div>
+    </div>
+    <div class="phase-out"><b>خروجی:</b> متن مرجع از دلِ کار روزانه مصرف می‌شود — از پرونده تا شش‌بخشی کامل ≤۱ کلیک</div>
+  </div>
+
+  <div class="gate-row">
+    <div class="gate-arrow">↓</div>
+    <div class="gate"><div class="gate-label">دروازهٔ پذیرش اتصال</div><div class="gate-text">بودجهٔ بوت دست‌نخورده: boot_js_gz ≤۵۰۴۰۰ بایت gzip — صفر import استاتیک تازه به گراف بوت · سوئیت typecheck/vitest سبز · از پروندهٔ دانش‌آموز ≤۱ کلیک تا متن مرجع مدخل</div></div>
   </div>
 
   <div class="gate-row">

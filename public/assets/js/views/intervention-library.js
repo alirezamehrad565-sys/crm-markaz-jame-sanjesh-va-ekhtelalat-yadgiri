@@ -1,5 +1,7 @@
 // «کتابخانهٔ مداخلات» — گام ۶ رودمپ فاز ۱: صفحهٔ مرجع هر هدف کاتالوگ با گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار
 // بک‌اند ۱۳ endpoint در src/domain/intervention-library آماده است؛ این نما فقط فرانت است (الگوی treatment-plans/exercises).
+// P0 «روت و ریدر» فاز اتصال: #/library/:key (کلید پایدار lib-<target>-<۸>) با by-key؛ ریدر مشترک
+// renderEntryReader هم صفحهٔ مدخل را می‌سازد هم مودال جزئیات/مودال بالینی — یک منبع، دو مصرف‌کننده.
 // گیت‌های سرور که پیام فارسی‌شان با toastError می‌آید: شش‌بخشی ناقص برای submit، داور=مؤلف (۴۰۳)، ردّ بی‌یادداشت (۴۰۰)،
 // انتشار بی‌ارجاع (۴۰۹)، ویرایش نسخهٔ منتشرشده (۴۰۹) — پیش‌checkهای نرم همین قرارداد را روی کلاینت تکرار می‌کنند.
 import { api, session, qs } from '../api.js';
@@ -40,6 +42,21 @@ export const SECTION_LABELS = {
 export const FEEDBACK_KIND_LABELS = { helpful: 'مفید بود', problem: 'گزارش مشکل', suggestion: 'پیشنهاد' };
 const FEEDBACK_KIND_ICONS = { helpful: 'heart', problem: 'alert', suggestion: 'sparkles' };
 
+/** ایندکس بعدیِ رادیوگروه برای کلیدهای جهت — معنای RTL هم‌پایهٔ tablist در ui.js (چپ = بعدی).
+ * ArrowLeft/ArrowRight با جهت چیدمان، Home/End به ابتدا/انتها؛ کلید بی‌اثر → -1؛ ورودی نامعتبر → کلمپ به ۰.
+ * خروجی همیشه ۰..count-1 یا -1 — خالص و مستقل از DOM (آزمون front-intervention-library-logic). */
+export function nextRadioIndex(count, current, key, rtl = true) {
+  if (!Number.isInteger(count) || count <= 0) return -1;
+  const cur = Number.isInteger(current) && current >= 0 && current < count ? current : 0;
+  const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+  if (key === forward) return (cur + 1) % count;
+  if (key === back) return (cur - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return -1;
+}
+
 /** آینهٔ requireCompleteSections سرور: بخشی پُر است که متن غیرخالی (پس از trim) داشته باشد */
 export function missingSectionKeys(sections) {
   const sec = sections && typeof sections === 'object' ? sections : {};
@@ -49,6 +66,27 @@ export function missingSectionKeys(sections) {
 export function sectionProgress(sections) {
   const missing = missingSectionKeys(sections);
   return { filled: SECTION_KEYS.length - missing.length, total: SECTION_KEYS.length, missing };
+}
+
+/** دیتاگارد ویرایشگر — مقایسهٔ trimشدهٔ دو snapshot {title, sections, references}: تغییری نبوده = false.
+ * ارجاع‌های خالی/فاصله‌ای نادیده گرفته می‌شوند (هم‌قرارداد ذخیره که آنها را فیلتر می‌کند).
+ * خالص و مستقل از DOM — آزمون front-intervention-library-logic. */
+export function editorDirty(initial, current) {
+  const norm = (snap) => {
+    const v = snap && typeof snap === 'object' ? snap : {};
+    const sec = v.sections && typeof v.sections === 'object' ? v.sections : {};
+    return {
+      title: typeof v.title === 'string' ? v.title.trim() : '',
+      sections: SECTION_KEYS.map((k) => (typeof sec[k] === 'string' ? sec[k].trim() : '')),
+      references: (Array.isArray(v.references) ? v.references : []).map((r) => String(r ?? '').trim()).filter((r) => r.length > 0)
+    };
+  };
+  const a = norm(initial);
+  const b = norm(current);
+  return a.title !== b.title
+    || a.sections.some((s, i) => s !== b.sections[i])
+    || a.references.length !== b.references.length
+    || a.references.some((r, i) => r !== b.references[i]);
 }
 
 export function isAuthor(entry, user) {
@@ -70,8 +108,13 @@ export function canPublishEntry(entry) {
   return Boolean(entry) && entry.status === 'in_review' && entry.reviewDecision === 'approved';
 }
 
-export function canSupersedeEntry(entry) {
-  return Boolean(entry) && entry.status === 'published';
+/** بازکردن نسخهٔ تازه = مدخل منتشرشده + مؤلف یا مدیر (آینهٔ assertEditor روی supersede سرور).
+ * بدون user فقط گیت وضعیت — شکل قدیمی فراخوان‌ها حفظ می‌ماند. شرطِ status در canEditEntry اینجا
+ * اعمال نمی‌شود چون مدخلِ منتشرشده خودش ویرایش نمی‌شود؛ پیش‌نویسِ حاصلِ supersede همان حق ویرایش را دارد. */
+export function canSupersedeEntry(entry, user = null) {
+  if (!entry || entry.status !== 'published') return false;
+  if (!user) return true;
+  return isAuthor(entry, user) || user.role === 'manager';
 }
 
 /** مؤلفِ مدخلِ در داوریِ بی‌نتیجه (هنوز هیچ تصمیمی ثبت نشده) — فقط پیام «در انتظار داوری همکار» می‌بیند */
@@ -82,7 +125,7 @@ export function authorWaitsPeerReview(entry, user) {
 /**
  * کلیدهای دکمه‌های گردش بر اساس status + createdBy نسبت به کاربر فعلی:
  * draft → ['edit','submit'] برای مؤلف/مدیر؛ in_review → ['review'] برای غیرمؤلف + ['publish'] برای تأییدشده؛
- * published → ['supersede','feedback','versions']؛ بقیه → []
+ * published → ['supersede','feedback','versions'] برای مؤلف/مدیر و ['feedback','versions'] برای بقیه؛ بقیهٔ وضعیت‌ها → []
  */
 export function flowActionsFor(entry, user) {
   if (!entry || !user) return [];
@@ -93,8 +136,46 @@ export function flowActionsFor(entry, user) {
     if (canPublishEntry(entry)) acts.push('publish');
     return acts;
   }
-  if (entry.status === 'published') return ['supersede', 'feedback', 'versions'];
+  if (entry.status === 'published') {
+    const acts = [];
+    // آینهٔ گیت assertEditor سرور در supersede — کلید نسخهٔ تازه فقط برای مؤلف/مدیر (canSupersedeEntry)
+    if (canSupersedeEntry(entry, user)) acts.push('supersede');
+    acts.push('feedback', 'versions');
+    return acts;
+  }
   return [];
+}
+
+/** پارس هش کتابخانه — خالص و مستقل از DOM (آزمون front-intervention-library-logic).
+ * '#/library' یا '#/library?k=v' → { listQuery } (فهرست؛ query با decode امن)؛
+ * '#/library/<key>' → { key } (کلید پایدار مدخل؛ query پس از کلید نادیده گرفته می‌شود)؛
+ * هر چیز دیگر → null: نمای دیگر، '#/library/' (کلید خالی)، '#/library/a/b' (عمق اضافه)،
+ * رشتهٔ تهی/null. هم‌قرارداد parseHash روتر: '#/' اختیاری است؛ '%'-ناقص خطا نمی‌پاشد. */
+export function parseLibraryHash(hash) {
+  const raw = String(hash ?? '').replace(/^#\/?/, '');
+  if (!raw.startsWith('library')) return null;
+  const rest = raw.slice('library'.length);
+  if (rest === '' || rest.startsWith('?')) {
+    return { listQuery: parseHashQuery(rest.startsWith('?') ? rest.slice(1) : '') };
+  }
+  if (!rest.startsWith('/')) return null; // مثل libraryfoo — نما یا مسیر دیگری است
+  const pathPart = rest.slice(1).split('?')[0];
+  if (!pathPart || pathPart.includes('/')) return null; // کلید خالی یا عمقِ بیشتر از یک سگمنت
+  return { key: safeDecode(pathPart) };
+}
+
+function safeDecode(v) {
+  try { return decodeURIComponent(v); } catch { return v; } // '%'-ناقص: مقدار خام — خطای URIError ندارد
+}
+
+function parseHashQuery(queryPart) {
+  const query = {};
+  if (!queryPart) return query;
+  for (const pair of queryPart.split('&')) {
+    const [k, v = ''] = pair.split('=');
+    if (k) query[safeDecode(k)] = safeDecode(v);
+  }
+  return query;
 }
 
 /** برچسب نسخه: پیش‌نویس/در داوری v۱ (نسخهٔ جاری)؛ منتشرشده v=۲ (نسخهٔ منتشرشدهٔ پایدار) */
@@ -125,14 +206,15 @@ function statusBadgeOf(entry) {
   return el('span', { class: `badge badge--${STATUS_TONES[entry.status] ?? 'neutral'}` }, STATUS_LABELS[entry.status] ?? entry.status);
 }
 
-/* سربرگ بخش‌بندی‌شدهٔ فرم — الگوی formSection بانک تمرین (exb-formsec در views.css موجود است) */
+/* سربرگ بخش‌بندی‌شدهٔ فرم — الگوی formSection بانک تمرین (exb-formsec در views.css موجود است)
+   sub رشته است → در .cell-sub می‌نشیند؛ گره است (hint زندهٔ ویرایشگر) → همان مستقیم جا می‌گیرد */
 function formSection(num, title, sub, fields) {
   return el('div', { class: 'exb-formsec' },
     el('div', { class: 'exb-formsec__head' },
       el('span', { class: 'exb-formsec__num' }, fa(num)),
       el('div', { class: 'exb-formsec__titles' },
         el('b', { class: 'exb-formsec__title' }, title),
-        el('div', { class: 'cell-sub' }, sub))),
+        typeof sub === 'string' ? el('div', { class: 'cell-sub' }, sub) : sub)),
     el('div', { class: 'form-grid' }, ...fields));
 }
 
@@ -233,23 +315,40 @@ function canUse() {
    entry = رکورد کامل مدخل (EntryRecord) — ثبت با POST /api/library/entries/:id/feedback (کد موجود). */
 export function openLibraryFeedbackModal(entry) {
   let kind = 'helpful';
+  // رادیوگروه با roving tabindex — فلش‌ها با معنای RTL انتخاب + فوکوس را جابه‌جا می‌کنند (nextRadioIndex)
+  const KIND_KEYS = Object.keys(FEEDBACK_KIND_LABELS);
+  const kindBtns = [];
+  const selectKind = (idx) => {
+    kind = KIND_KEYS[idx] ?? kind;
+    kindBtns.forEach((c, i) => {
+      const on = i === idx;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-checked', String(on));
+      c.tabIndex = on ? 0 : -1;
+    });
+  };
   const kindChips = el('div', { class: 'exb-grades', role: 'radiogroup', 'aria-label': 'نوع بازخورد' },
-    ...Object.entries(FEEDBACK_KIND_LABELS).map(([k, label]) => el('button', {
-      type: 'button',
-      class: `chip${k === kind ? ' is-active' : ''}`,
-      role: 'radio',
-      'aria-checked': String(k === kind),
-      style: { cursor: 'pointer' },
-      onclick: (e) => {
-        kind = k;
-        for (const c of e.currentTarget.parentElement.querySelectorAll('.chip')) {
-          c.classList.remove('is-active');
-          c.setAttribute('aria-checked', 'false');
-        }
-        e.currentTarget.classList.add('is-active');
-        e.currentTarget.setAttribute('aria-checked', 'true');
-      }
-    }, icon(FEEDBACK_KIND_ICONS[k] ?? 'note', 13), label)));
+    ...KIND_KEYS.map((k, i) => {
+      const btn = el('button', {
+        type: 'button',
+        class: `chip${k === kind ? ' is-active' : ''}`,
+        role: 'radio',
+        'aria-checked': String(k === kind),
+        tabindex: k === kind ? '0' : '-1',
+        style: { cursor: 'pointer' },
+        onclick: () => selectKind(i)
+      }, icon(FEEDBACK_KIND_ICONS[k] ?? 'note', 13), FEEDBACK_KIND_LABELS[k]);
+      kindBtns.push(btn);
+      return btn;
+    }));
+  kindChips.addEventListener('keydown', (e) => {
+    const current = kindBtns.findIndex((b) => b.classList.contains('is-active'));
+    const idx = nextRadioIndex(kindBtns.length, current, e.key, true);
+    if (idx < 0) return;
+    e.preventDefault();
+    selectKind(idx);
+    kindBtns[idx].focus();
+  });
   const bodyTa = el('textarea', { class: 'textarea', rows: 4, maxlength: 2000, placeholder: 'در اجرای واقعی چه گذشت؟ چه چیزی کار کرد و چه چیزی نه؟ (حداقل ۳ نویسه)', 'aria-label': 'متن بازخورد' });
   let closeModal = null;
   const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, 'ثبت بازخورد');
@@ -277,9 +376,482 @@ export function openLibraryFeedbackModal(entry) {
   });
 }
 
+// ─── mutationهای گردش — سطح ماژول: صفحهٔ مدخل (#/library/:key) و مودال بالینی (عامل موازی)
+//     با import داینامیک) همان منبع را مصرف می‌کنند؛ فهرست نتیجه را با replaceEntry روی کارت پچ می‌کند ───
+
+async function submitEntry(entry, { onMutate = null } = {}) {
+  const missing = missingSectionKeys(entry.sections);
+  if (missing.length > 0) {
+    toast(`برای ارسال به داوری هر شش بخش باید پر باشد — بخش‌های ناقص: ${missing.map((k) => SECTION_LABELS[k] ?? k).join('، ')}`, 'warning');
+    return;
+  }
+  const ok = await confirmModal({
+    title: 'ارسال به داوری',
+    message: `«${entry.title}» برای داوری همکار ارسال می‌شود — پس از ارسال تا نتیجهٔ داوری ویرایش نمی‌شود و داور نمی‌تواند مؤلف باشد.`,
+    confirmLabel: 'ارسال'
+  });
+  if (!ok) return;
+  try {
+    const res = await api.post(`/api/library/entries/${entry.id}/submit`, {});
+    toast('مدخل به داوری ارسال شد', 'success');
+    onMutate?.(res.data);
+  } catch (err) { toastError(err); }
+}
+
+async function publishEntry(entry, { onMutate = null } = {}) {
+  if ((entry.references ?? []).length === 0) {
+    toast('بدون ارجاع منتشر نمی‌شود — دست‌کم یک ارجاع علمی در مدخل ثبت کنید', 'warning');
+    return;
+  }
+  const ok = await confirmModal({
+    title: 'انتشار مدخل',
+    message: `«${entry.title}» با نسخهٔ ${versionLabel(entry)} منتشر می‌شود — نسخهٔ منتشرشده قفل می‌شود و ویرایش بعدی فقط با «بازکردن نسخهٔ تازه» ممکن است.`,
+    confirmLabel: 'انتشار'
+  });
+  if (!ok) return;
+  try {
+    const res = await api.post(`/api/library/entries/${entry.id}/publish`, {});
+    toast(`مدخل منتشر شد — نسخهٔ ${versionLabel(res.data ?? entry)} از این پس پایدار است`, 'success');
+    onMutate?.(res.data);
+  } catch (err) { toastError(err); }
+}
+
+async function supersedeEntry(entry, { onMutate = null } = {}) {
+  const ok = await confirmModal({
+    title: 'بازکردن نسخهٔ تازه',
+    message: `از روی محتوای نسخهٔ منتشرشدهٔ «${entry.title}» پیش‌نویسِ نسخهٔ ${fa((entry.version ?? 1) + 1)} باز می‌شود؛ نسخهٔ منتشرشدهٔ فعلی خوانا و پایدار می‌ماند.`,
+    confirmLabel: 'بازکردن نسخهٔ تازه'
+  });
+  if (!ok) return;
+  try {
+    const res = await api.post(`/api/library/entries/${entry.id}/supersede`, {});
+    toast('نسخهٔ تازه به‌صورت پیش‌نویس باز شد', 'success');
+    onMutate?.(res.data);
+  } catch (err) { toastError(err); }
+}
+
+function openReviewModal(entry, { onMutate = null } = {}) {
+  const decision = el('select', { class: 'select', 'aria-label': 'نتیجهٔ داوری' },
+    el('option', { value: 'approved' }, 'تأیید — آمادهٔ انتشار'),
+    el('option', { value: 'rejected' }, 'ردّ — بازگشت به مؤلف'));
+  const note = el('textarea', { class: 'textarea', rows: 3, maxlength: 2000, placeholder: 'یادداشت داوری — نقاط قوت، کاستی‌ها و اصلاح‌های لازم', 'aria-label': 'یادداشت داوری' });
+  let closeModal = null;
+  const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, 'ثبت داوری');
+  async function onSave() {
+    if (saveBtn.disabled) return;
+    const isReject = decision.value === 'rejected';
+    const noteText = note.value.trim();
+    if (isReject && !noteText) {
+      toast('برای ردّ مدخل، یادداشت داوری (علت) الزامی است', 'warning');
+      note.focus();
+      return;
+    }
+    saveBtn.disabled = true;
+    try {
+      const res = await api.post(`/api/library/entries/${entry.id}/review`, { decision: decision.value, note: noteText || null });
+      toast(isReject ? 'داوری ثبت شد — مدخل با یادداشت به مؤلف بازگشت' : 'داوری تأیید شد — مدخل آمادهٔ انتشار است', 'success');
+      closeModal?.();
+      onMutate?.(res.data);
+    } catch (err) { toastError(err); } finally { saveBtn.disabled = false; }
+  }
+  openModal({
+    title: `داوری «${entry.title}»`,
+    body: el('div', { class: 'form-grid' },
+      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نتیجهٔ داوری'), decision),
+      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'یادداشت داوری'), note,
+        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'یادداشت داوری برای مؤلف نمایش داده می‌شود — برای ردّ الزامی است'))),
+    actions: [
+      (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
+      (c) => { closeModal = c; return saveBtn; }
+    ]
+  });
+}
+
+/* صندوق بازخورد — فیلتر open/resolved؛ «بستن» فقط مدیر (۴۰۳ بقیه با toastError از سرور) */
+function openFeedbackInbox() {
+  const isManager = session.user?.role === 'manager';
+  const listWrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
+  const statusSel = el('select', { class: 'select', 'aria-label': 'فیلتر وضعیت بازخورد' },
+    el('option', { value: 'open' }, 'باز'),
+    el('option', { value: 'resolved' }, 'بسته‌شده'));
+  statusSel.addEventListener('change', load);
+
+  async function resolveFeedback(fb) {
+    const ok = await confirmModal({
+      title: 'بستن بازخورد',
+      message: `بازخورد «${FEEDBACK_KIND_LABELS[fb.kind] ?? fb.kind}» روی «${fb.entryTitle || 'مدخل'}» بسته می‌شود و به فهرست بسته‌شده‌ها می‌رود.`,
+      confirmLabel: 'بستن بازخورد'
+    });
+    if (!ok) return;
+    try {
+      await api.post(`/api/library/feedback/${fb.id}/resolve`, {});
+      toast('بازخورد بسته شد', 'success');
+      load();
+    } catch (err) { toastError(err); }
+  }
+
+  function fbRow(fb) {
+    return el('div', { class: 'card', style: { padding: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
+      el('div', { class: 'exb-grades' },
+        el('span', { class: `badge badge--${fb.kind === 'problem' ? 'warning' : fb.kind === 'helpful' ? 'success' : 'info'}` },
+          icon(FEEDBACK_KIND_ICONS[fb.kind] ?? 'note', 12), FEEDBACK_KIND_LABELS[fb.kind] ?? fb.kind),
+        el('b', {}, fb.entryTitle || '—'),
+        fb.version ? el('span', { class: 'badge badge--neutral' }, `v${fa(fb.version)}`) : null,
+        fb.status === 'resolved'
+          ? el('span', { class: 'badge badge--success' }, 'بسته‌شده')
+          : el('span', { class: 'badge badge--warning' }, 'باز')),
+      el('p', { style: { margin: '0', whiteSpace: 'pre-wrap' } }, fb.body),
+      fb.resolution ? el('div', { class: 'cell-sub' }, `پاسخ مدیر: ${fb.resolution}`) : null,
+      el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-2)' } },
+        el('span', { class: 'cell-sub' }, formatJalaliNumeric((fb.createdAt ?? '').slice(0, 10))),
+        isManager && fb.status === 'open'
+          ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => resolveFeedback(fb) }, icon('check', 13), 'بستن')
+          : null));
+  }
+
+  async function load() {
+    listWrap.replaceChildren(loadingState('در حال دریافت بازخوردها…'));
+    try {
+      const res = await api.get(`/api/library/feedback${qs({ status: statusSel.value, limit: 100 })}`);
+      const fbs = res.data ?? [];
+      if (!listWrap.isConnected) return;
+      listWrap.replaceChildren(...(fbs.length
+        ? fbs.map(fbRow)
+        : [el('div', { class: 'cell-sub', style: { padding: 'var(--sp-3)' } },
+            statusSel.value === 'open' ? 'بازخورد بازی ثبت نشده است' : 'بازخورد بسته‌شده‌ای نیست')]));
+    } catch (err) {
+      if (listWrap.isConnected) listWrap.replaceChildren(errorState(err, load));
+    }
+  }
+
+  openModal({
+    title: 'صندوق بازخورد میدان',
+    wide: true,
+    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
+      el('div', { class: 'exb-filters' }, statusSel,
+        el('span', { class: 'cell-sub' },
+          isManager ? 'بستن بازخورد فقط برای مدیر مجاز است' : 'بستن بازخورد فقط توسط مدیر مرکز ممکن است — از مدیر بخواهید')),
+      listWrap),
+    actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')]
+  });
+  load();
+}
+
+async function openVersionsModal(entry) {
+  openModalAsync({
+    title: `نسخه‌های «${entry.title}»`,
+    wide: true,
+    load: async () => {
+      const res = await api.get(`/api/library/entries/${entry.id}/versions`);
+      const versions = res.data ?? [];
+      const bodyEl = versions.length === 0
+        ? el('div', { class: 'cell-sub' }, 'هنوز نسخهٔ منتشرشده‌ای ندارد — نسخه با نخستین انتشار ساخته می‌شود')
+        : el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
+          ...versions.map((v) => el('div', { class: 'card', style: { padding: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-2)' } },
+              el('b', {}, `نسخهٔ v${fa(v.version)} — ${v.title}`),
+              el('span', { class: 'cell-sub' }, formatJalaliNumeric((v.publishedAt ?? '').slice(0, 10)))),
+            el('div', { class: 'exb-grades' },
+              el('span', { class: 'badge badge--neutral' }, `${fa((v.references ?? []).length)} ارجاع`),
+              (v.skillKeys ?? []).length ? el('span', { class: 'badge badge--neutral' }, `${fa(v.skillKeys.length)} مهارت`) : null),
+            el('div', {},
+              el('button', { class: 'btn btn--soft btn--sm', onclick: () => openVersionSnapshot(entry, v.version) }, icon('eye', 13), 'نمایش نسخه')))));
+      return { body: bodyEl, actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')] };
+    }
+  });
+}
+
+async function openVersionSnapshot(entry, version) {
+  openModalAsync({
+    title: `نسخهٔ v${fa(version)} — ${entry.title}`,
+    wide: true,
+    load: async () => {
+      const res = await api.get(`/api/library/entries/${entry.id}/versions/${version}`);
+      const v = res.data;
+      return {
+        body: el('div', {},
+          el('div', { class: 'cell-sub', style: { marginBottom: 'var(--sp-2)' } },
+            `نسخهٔ تغییرناپذیر — منتشرشده در ${formatJalaliNumeric((v.publishedAt ?? '').slice(0, 10))}`),
+          el('div', { class: 'form-grid' }, ...sectionBlocks(v.sections), refsBlock(v.references), skillsBlock(v.skillKeys))),
+        actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')]
+      };
+    }
+  });
+}
+
+/* ویرایشگر پیش‌نویس — ساخت/ویرایش؛ targets فقط برای مدخل تازه لازم است (هدف پس از ساخت ثابت است) */
+function openEditor(entry, { targets = [], onSaved = null } = {}) {
+  const isNew = !entry;
+  const title = el('input', { class: 'input', maxlength: 200, placeholder: 'مثلاً: مداخلهٔ آگاهی واجی برای خواندن — پایهٔ دوم', 'aria-label': 'عنوان مدخل' });
+  title.value = entry?.title ?? '';
+  const targetSel = el('select', { class: 'select', 'aria-label': 'هدف مدخل' },
+    ...targets.map((t) => el('option', { value: t.key }, t.title)));
+  targetSel.value = entry?.targetKey ?? targets[0]?.key ?? '';
+  const targetField = isNew
+    ? el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هدف', el('span', { class: 'req' }, ' *')), targetSel)
+    : el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هدف'),
+        el('div', {}, entry?.targetTitle ?? entry?.targetKey ?? '—'),
+        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'هدف مدخل پس از ساخت ثابت است'));
+
+  const tas = {};
+  for (const k of SECTION_KEYS) {
+    const ta = el('textarea', { class: 'textarea', rows: 3, 'aria-label': SECTION_LABELS[k] });
+    ta.value = entry?.sections?.[k] ?? '';
+    tas[k] = ta;
+  }
+
+  /* hint «X از ۶ بخش» زنده — با هر input در شش بخش به‌روز می‌شود */
+  const sectionHintEl = el('div', { class: 'cell-sub' });
+  function drawSectionHint() {
+    const filled = sectionProgress(Object.fromEntries(SECTION_KEYS.map((k) => [k, tas[k].value]))).filled;
+    sectionHintEl.textContent = `همین شش بخش، صفحهٔ مرجع مدخل را می‌سازند — ارسال به داوری فقط با شش بخش کامل ممکن است؛ الان: ${fa(filled)} از ${fa(SECTION_KEYS.length)} بخش پُر است`;
+  }
+  for (const k of SECTION_KEYS) tas[k].addEventListener('input', drawSectionHint);
+  drawSectionHint();
+
+  /* دیتاگارد: snapshot لحظهٔ باز شدن (عنوان + شش بخش + ارجاع‌ها) — همهٔ مسیرهای بستن
+     (Esc، کلیک overlay، انصراف) از guardClose می‌گذرند؛ تغییرناخورده یا پس از ذخیره بی‌سوال */
+  const initialSnapshot = {
+    title: entry?.title ?? '',
+    sections: Object.fromEntries(SECTION_KEYS.map((k) => [k, entry?.sections?.[k] ?? ''])),
+    references: [...(entry?.references ?? [])]
+  };
+  function currentSnapshot() {
+    return {
+      title: title.value,
+      sections: Object.fromEntries(SECTION_KEYS.map((k) => [k, tas[k].value])),
+      references: refs.slice()
+    };
+  }
+  let saved = false; // پس از ذخیرهٔ موفق، بستن بدون دیتاگارد انجام می‌شود
+  async function guardClose() {
+    if (saved || !editorDirty(initialSnapshot, currentSnapshot())) return true;
+    return confirmModal({
+      title: 'خروج از ویرایشگر',
+      message: 'پیش‌نویس ذخیره نشده — با خروج تغییرات پاک می‌شود. ادامه؟',
+      confirmLabel: 'خروج بدون ذخیره'
+    });
+  }
+
+  const refs = [...(entry?.references ?? [])];
+  const refsWrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
+  function refRow(text, i) {
+    const inp = el('input', { class: 'input', value: text, placeholder: 'مثلاً: Adams et al. (2018) — Journal of …', 'aria-label': `ارجاع ${fa(i + 1)}`, oninput: (e) => { refs[i] = e.currentTarget.value; } });
+    return el('div', { style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' } },
+      inp,
+      el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف ارجاع', 'aria-label': `حذف ارجاع ${fa(i + 1)}`, onclick: () => { refs.splice(i, 1); drawRefs(); } }, icon('x', 12)));
+  }
+  function drawRefs() {
+    refsWrap.replaceChildren(...refs.map((r, i) => refRow(r, i)),
+      el('button', {
+        class: 'btn btn--ghost btn--sm', type: 'button',
+        onclick: () => { refs.push(''); drawRefs(); const rows = refsWrap.querySelectorAll('.input'); rows[rows.length - 1]?.focus(); }
+      }, icon('plus', 13), 'افزودن ارجاع'));
+  }
+  drawRefs();
+
+  const bodyEl = el('div', {},
+    formSection(1, 'هویت مدخل', 'عنوان و هدف — هر مدخل به یک هدف کاتالوگ گره می‌خورد', [
+      el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'عنوان مدخل', el('span', { class: 'req' }, ' *')), title),
+      targetField
+    ]),
+    formSection(2, 'شش بخش صفحهٔ مرجع', sectionHintEl, [
+      ...SECTION_KEYS.map((k) => el('div', { class: 'field span-2' },
+        el('label', { class: 'field__label' }, SECTION_LABELS[k]), tas[k]))
+    ]),
+    formSection(3, 'ارجاع‌های علمی', 'انتشار بدون دست‌کم یک ارجاع ممکن نیست — کتاب، مقاله یا راهنمای رسمی', [
+      el('div', { class: 'field span-2' }, refsWrap)
+    ]));
+
+  let closeModal = null;
+  const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, isNew ? 'ذخیرهٔ پیش‌نویس' : 'ذخیرهٔ تغییرها');
+  async function onSave() {
+    if (saveBtn.disabled) return;
+    const t = title.value.trim();
+    if (t.length < 2) { toast('عنوان مدخل حداقل ۲ نویسه است', 'warning'); title.focus(); return; }
+    if (isNew && !targetSel.value) { toast('هدف مدخل را انتخاب کنید', 'warning'); return; }
+    const sections = {};
+    for (const k of SECTION_KEYS) {
+      const v = tas[k].value.trim();
+      if (v) sections[k] = v;
+    }
+    const references = refs.map((r) => String(r ?? '').trim()).filter(Boolean);
+    const payload = isNew ? { title: t, target_key: targetSel.value, sections, references } : { title: t, sections, references };
+    saveBtn.disabled = true;
+    try {
+      const res = isNew
+        ? await api.post('/api/library/entries', payload)
+        : await api.put(`/api/library/entries/${entry.id}`, payload);
+      toast(isNew ? 'پیش‌نویس مدخل ساخته شد' : 'تغییرها ذخیره شد', 'success');
+      saved = true; // بستن پس از ذخیره از دیتاگارد می‌گذرد
+      closeModal?.();
+      if (onSaved) onSaved(res.data);
+    } catch (err) { toastError(err); } finally { saveBtn.disabled = false; }
+  }
+
+  openModal({
+    title: isNew ? 'مدخل تازهٔ کتابخانه' : `ویرایش مدخل — ${entry?.title ?? ''}`,
+    wide: true,
+    body: bodyEl,
+    beforeClose: guardClose, // Esc/overlay/انصراف با تغییرِ ذخیره‌نشده → تأیید خروج
+    actions: [
+      (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
+      (c) => { closeModal = c; return saveBtn; }
+    ]
+  });
+}
+
+// ─── دکمه‌های گردش و ریدر مشترک مدخل ───
+
+/* یک منبع برای ریدر صفحهٔ مدخل و کارت فهرست — تفاوت فقط اندازهٔ دکمه‌ها */
+const FLOW_META = {
+  edit: { icon: 'edit', label: 'ویرایش', tone: 'btn--soft', title: 'ویرایش پیش‌نویس' },
+  submit: { icon: 'upload', label: 'ارسال به داوری', tone: 'btn--soft', title: 'ارسال برای داوری همکار — هر شش بخش باید پر باشد' },
+  review: { icon: 'shield', label: 'داوری', tone: 'btn--soft', title: 'داوری این مدخل — تأیید یا ردّ با یادداشت' },
+  publish: { icon: 'check', label: 'انتشار', tone: 'btn--primary', title: 'انتشار نسخهٔ تغییرناپذیر — بدون ارجاع منتشر نمی‌شود' },
+  supersede: { icon: 'copy', label: 'بازکردن نسخهٔ تازه', tone: 'btn--soft', title: 'نسخهٔ منتشرشده قفل است — برای ویرایش، نسخهٔ تازه باز کنید' },
+  feedback: { icon: 'note', label: 'بازخورد', tone: 'btn--ghost', title: 'ثبت بازخورد میدان (مفید/مشکل/پیشنهاد)' },
+  versions: { icon: 'clock', label: 'نسخه‌ها', tone: 'btn--ghost', title: 'نسخه‌های تغییرناپذیر' }
+};
+
+function readerFlowButtons(entry, user, runAction, { small = false } = {}) {
+  return flowActionsFor(entry, user).map((key) => {
+    const meta = FLOW_META[key] ?? { icon: 'dots', label: key, tone: 'btn--soft' };
+    return el('button', {
+      class: `btn ${meta.tone}${small ? ' btn--sm' : ''}`,
+      type: 'button',
+      title: meta.title ?? meta.label,
+      onclick: () => runAction(key, entry)
+    }, icon(meta.icon, small ? 13 : 14), meta.label);
+  });
+}
+
+/* اجرای اکشن گردش — onMutate پس از هر mutation موفق صدا می‌شود
+   (فهرست: پچ درجای کارت؛ ریدر: بازرسم درجا با رکورد تازه) */
+function runReaderAction(key, entry, { onMutate = null } = {}) {
+  if (key === 'edit') openEditor(entry, { onSaved: (u) => onMutate?.(u) });
+  else if (key === 'submit') submitEntry(entry, { onMutate });
+  else if (key === 'review') openReviewModal(entry, { onMutate });
+  else if (key === 'publish') publishEntry(entry, { onMutate });
+  else if (key === 'supersede') supersedeEntry(entry, { onMutate });
+  else if (key === 'feedback') openLibraryFeedbackModal(entry);
+  else if (key === 'versions') openVersionsModal(entry);
+}
+
+/* ─── ریدر مدخل — قرارداد مشترک P0 «روت و ریدر»؛ امضا ثابت بماند ───
+   renderEntryReader(entry, opts):
+   • entry — رکورد کامل مدخل (از فهرست یا by-key)؛ غایب/بی‌id → حالت «مدخل پیدا نشد»
+   • opts = { container, contextBack } اختیاری — container: محتوای آن replaceChildren می‌شود؛
+     contextBack: تابع بازگشت یا هش مقصد (مثل '#/library') → دکمهٔ بازگشت بالای ریدر.
+   • رندر: بج‌ها + هشدار انتظار داوری + شش‌بخشی + ارجاع‌ها + مهارت‌ها + یادداشت داوری +
+     پنل provenance (fetch تنبل) + خط آخرین به‌روزرسانی + اکشن‌های گردشِ مجاز همین کاربر (flowActionsFor).
+   • خروجی همیشه ریشهٔ ریدر است؛ پس از هر mutation موفق درجا با رکورد تازه بازرسم می‌شود —
+     رفتار یکسان برای صفحهٔ مدخل و مودال بالینی (clinical-insights با import داینامیک همین را صدا می‌زند). */
+export function renderEntryReader(entry, opts = null) {
+  const { container = null, contextBack = null } = opts ?? {};
+  const backGo = typeof contextBack === 'function'
+    ? contextBack
+    : (contextBack ? () => { location.hash = String(contextBack); } : null);
+  const root = el('div', { class: 'lib-reader' });
+  let current = entry && typeof entry === 'object' ? entry : null;
+
+  function backBar() {
+    return el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => backGo?.() },
+      icon('chevR', 14), 'بازگشت');
+  }
+
+  function draw() {
+    const user = session.user;
+    const cur = current;
+    if (!cur || !cur.id) {
+      root.replaceChildren(
+        backGo ? backBar() : null,
+        emptyState({ iconName: 'book', title: 'مدخل پیدا نشد', hint: 'رکورد مدخل در دسترس نیست — شاید حذف شده یا نشانی کلید اشتباه است.' }));
+      return;
+    }
+    const runAction = (key) => runReaderAction(key, cur, { onMutate: onMutated });
+    const badges = el('div', { class: 'exb-grades' },
+      statusBadgeOf(cur),
+      el('span', { class: 'badge badge--neutral' }, icon('target', 12), cur.targetTitle ?? cur.targetKey),
+      el('span', { class: 'badge badge--neutral' }, versionLabel(cur)),
+      cur.reviewDecision === 'approved' ? el('span', { class: 'badge badge--success' }, icon('check', 12), 'تأیید داوری') : null,
+      cur.reviewDecision === 'rejected' ? el('span', { class: 'badge badge--error' }, icon('x', 12), 'ردّ داوری') : null,
+      (cur.skillKeys ?? []).length ? el('span', { class: 'badge badge--accent' }, icon('link', 12), `${fa(cur.skillKeys.length)} مهارت`) : null);
+    const waitNote = authorWaitsPeerReview(cur, user)
+      ? el('div', { class: 'alert alert--info', style: { marginTop: 'var(--sp-2)' } },
+          icon('hourglass', 18),
+          el('div', { class: 'alert__body' }, 'در انتظار داوری همکار — داور نمی‌تواند مؤلفِ همان مدخل باشد؛ همکار دیگر تأیید یا رد می‌کند.'))
+      : null;
+    const flow = readerFlowButtons(cur, user, runAction);
+    root.replaceChildren(
+      backGo ? backBar() : null,
+      badges,
+      waitNote,
+      el('div', { class: 'form-grid', style: { marginTop: 'var(--sp-3)' } },
+        ...sectionBlocks(cur.sections),
+        refsBlock(cur.references),
+        skillsBlock(cur.skillKeys),
+        cur.reviewNote
+          ? el('div', { class: 'field span-2' },
+              el('div', { class: 'field__label' }, 'یادداشت داوری'),
+              el('p', { style: { margin: '0', whiteSpace: 'pre-wrap' } }, cur.reviewNote))
+          : null),
+      // پشتوانهٔ علمی — بعد از مهارت‌ها/یادداشت داوری، قبل از خط تاریخ؛ fetch تنبل فقط روی باز کردن
+      provenanceBlockOf(cur),
+      el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } },
+        `آخرین به‌روزرسانی: ${formatJalaliNumeric((cur.updatedAt ?? '').slice(0, 10))}${cur.submittedAt ? ` — ارسال به داوری: ${formatJalaliNumeric(cur.submittedAt.slice(0, 10))}` : ''}`),
+      flow.length
+        ? el('div', { class: 'exb-grades', style: { marginTop: 'var(--sp-3)' } }, ...flow)
+        : null);
+  }
+
+  function onMutated(updated) {
+    if (!updated || typeof updated !== 'object' || !updated.id) return;
+    current = updated;
+    draw(); // بازرسم درجا با رکورد تازه — ریشهٔ ریدر پایدار می‌ماند
+  }
+
+  if (container) container.replaceChildren(root);
+  draw();
+  return root;
+}
+
+/* ─── صفحهٔ مرجع مدخل — روت #/library/:key (ثبت در app.js با همان چانک فهرست؛ الگوی دو-export docs.js) ───
+   کلید پایدار lib-<target>-<۸> از ctx.params می‌آید و با GET /api/library/entries/by-key/:key fetch می‌شود؛
+   ۴۰۴/خطا → errorState با لینک «بازگشت به کتابخانه»؛ سپس ریدر مشترک (renderEntryReader). */
+export async function renderLibraryEntryPage(container, ctx = null) {
+  if (!canUse()) {
+    container.replaceChildren(emptyState({ iconName: 'alert', title: 'دسترسی مجاز نیست', hint: 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.' }));
+    return;
+  }
+  const key = String(ctx?.params?.key ?? '').trim();
+  const errorBox = (err) => {
+    // ۴۰۴ → بدون «تلاش مجدد» (کلید همین است)؛ فقط بازگشت به فهرست. خطای دیگر → تلاش مجدد + بازگشت
+    const box = errorState(err, err?.status === 404 ? null : () => renderLibraryEntryPage(container, ctx));
+    box.append(el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => { location.hash = '#/library'; } },
+      icon('chevR', 14), 'بازگشت به کتابخانه'));
+    return box;
+  };
+  let entry = null;
+  if (key) {
+    try {
+      const res = await api.get(`/api/library/entries/by-key/${encodeURIComponent(key)}`);
+      entry = res?.data ?? null;
+    } catch (err) {
+      container.replaceChildren(errorBox(err));
+      return;
+    }
+  }
+  if (!entry || !entry.id) {
+    container.replaceChildren(errorBox(Object.assign(new Error(`مدخلی با کلید «${key || '—'}» در کتابخانه پیدا نشد — کلید مدخل lib-<target>-<۸> است`), { status: 404 })));
+    return;
+  }
+  renderEntryReader(entry, { container, contextBack: '#/library' });
+}
+
 // ─── نما ───
 
-export async function renderInterventionLibrary(container) {
+export async function renderInterventionLibrary(container, ctx = null) {
   if (!canUse()) {
     container.replaceChildren(emptyState({ iconName: 'alert', title: 'دسترسی مجاز نیست', hint: 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.' }));
     return;
@@ -291,11 +863,34 @@ export async function renderInterventionLibrary(container) {
   try {
     targets = (await api.get('/api/clinical-targets')).data ?? [];
   } catch (err) {
-    container.replaceChildren(errorState(err, () => renderInterventionLibrary(container)));
+    container.replaceChildren(errorState(err, () => renderInterventionLibrary(container, ctx)));
     return;
   }
 
-  const state = { status: '', targetKey: '', q: '', page: 1 };
+  /* P0 اتصال کتابخانه به UI — فیلترهای نما (status/target/q) از hash query seed می‌شوند
+     (دیپ‌لینک #/library?status=published&target_key=…&q=…). برای سازگاری با لینک‌های بیرونی
+     (library-pick: #/library?target=…) هر دو نام target خوانده می‌شود. اعتبارسنجی نرم:
+     status بیرون از وضعیت‌های مجاز → '' (بدون ردّ سخت)؛ صفحه‌بندی عمداً در URL نیست */
+  const seedQuery = ctx?.query && typeof ctx.query === 'object' ? ctx.query : {};
+  const seedStatus = String(seedQuery.status ?? '');
+  const state = {
+    status: ['', 'draft', 'in_review', 'published', 'archived'].includes(seedStatus) ? seedStatus : '',
+    targetKey: String(seedQuery.target_key ?? seedQuery.target ?? ''),
+    q: String(seedQuery.q ?? ''),
+    page: 1
+  };
+  /* هم‌گام‌سازی بی‌صدای hash query با فیلترها — history.replaceState رویداد hashchange نمی‌سازد
+     (بدون trigger دستی تا لوپ رندر نشود)؛ فقط هش فهرست بازنویسی می‌شود، ساب‌روت مدخل دست‌نخورده */
+  function syncListHash() {
+    const path = (location.hash || '#/library').split('?')[0];
+    if (path !== '#/library') return;
+    const p = new URLSearchParams();
+    if (state.status) p.set('status', state.status);
+    if (state.targetKey) p.set('target_key', state.targetKey);
+    if (state.q) p.set('q', state.q);
+    const qsStr = p.toString();
+    history.replaceState(null, '', `${path}${qsStr ? `?${qsStr}` : ''}`);
+  }
   let items = [];
   let total = 0;
   let hasMore = false;
@@ -303,364 +898,12 @@ export async function renderInterventionLibrary(container) {
 
   const body = el('div', { class: 'data-zone', style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } });
 
-  /* ── mutationهای گردش — همه با تأیید/قفل دکمه و toastError برای گیت‌های فارسی سرور ── */
-
-  async function submitEntry(entry) {
-    const missing = missingSectionKeys(entry.sections);
-    if (missing.length > 0) {
-      toast(`برای ارسال به داوری هر شش بخش باید پر باشد — بخش‌های ناقص: ${missing.map((k) => SECTION_LABELS[k] ?? k).join('، ')}`, 'warning');
-      return;
-    }
-    const ok = await confirmModal({
-      title: 'ارسال به داوری',
-      message: `«${entry.title}» برای داوری همکار ارسال می‌شود — پس از ارسال تا نتیجهٔ داوری ویرایش نمی‌شود و داور نمی‌تواند مؤلف باشد.`,
-      confirmLabel: 'ارسال'
-    });
-    if (!ok) return;
-    try {
-      const res = await api.post(`/api/library/entries/${entry.id}/submit`, {});
-      toast('مدخل به داوری ارسال شد', 'success');
-      replaceEntry(res.data);
-    } catch (err) { toastError(err); }
-  }
-
-  async function publishEntry(entry) {
-    if ((entry.references ?? []).length === 0) {
-      toast('بدون ارجاع منتشر نمی‌شود — دست‌کم یک ارجاع علمی در مدخل ثبت کنید', 'warning');
-      return;
-    }
-    const ok = await confirmModal({
-      title: 'انتشار مدخل',
-      message: `«${entry.title}» با نسخهٔ ${versionLabel(entry)} منتشر می‌شود — نسخهٔ منتشرشده قفل می‌شود و ویرایش بعدی فقط با «بازکردن نسخهٔ تازه» ممکن است.`,
-      confirmLabel: 'انتشار'
-    });
-    if (!ok) return;
-    try {
-      const res = await api.post(`/api/library/entries/${entry.id}/publish`, {});
-      toast(`مدخل منتشر شد — نسخهٔ ${versionLabel(res.data ?? entry)} از این پس پایدار است`, 'success');
-      replaceEntry(res.data);
-    } catch (err) { toastError(err); }
-  }
-
-  async function supersedeEntry(entry) {
-    const ok = await confirmModal({
-      title: 'بازکردن نسخهٔ تازه',
-      message: `از روی محتوای نسخهٔ منتشرشدهٔ «${entry.title}» پیش‌نویسِ نسخهٔ ${fa((entry.version ?? 1) + 1)} باز می‌شود؛ نسخهٔ منتشرشدهٔ فعلی خوانا و پایدار می‌ماند.`,
-      confirmLabel: 'بازکردن نسخهٔ تازه'
-    });
-    if (!ok) return;
-    try {
-      const res = await api.post(`/api/library/entries/${entry.id}/supersede`, {});
-      toast('نسخهٔ تازه به‌صورت پیش‌نویس باز شد', 'success');
-      replaceEntry(res.data);
-    } catch (err) { toastError(err); }
-  }
-
-  function openReviewModal(entry) {
-    const decision = el('select', { class: 'select', 'aria-label': 'نتیجهٔ داوری' },
-      el('option', { value: 'approved' }, 'تأیید — آمادهٔ انتشار'),
-      el('option', { value: 'rejected' }, 'ردّ — بازگشت به مؤلف'));
-    const note = el('textarea', { class: 'textarea', rows: 3, maxlength: 2000, placeholder: 'یادداشت داوری — نقاط قوت، کاستی‌ها و اصلاح‌های لازم', 'aria-label': 'یادداشت داوری' });
-    let closeModal = null;
-    const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, 'ثبت داوری');
-    async function onSave() {
-      if (saveBtn.disabled) return;
-      const isReject = decision.value === 'rejected';
-      const noteText = note.value.trim();
-      if (isReject && !noteText) {
-        toast('برای ردّ مدخل، یادداشت داوری (علت) الزامی است', 'warning');
-        note.focus();
-        return;
-      }
-      saveBtn.disabled = true;
-      try {
-        const res = await api.post(`/api/library/entries/${entry.id}/review`, { decision: decision.value, note: noteText || null });
-        toast(isReject ? 'داوری ثبت شد — مدخل با یادداشت به مؤلف بازگشت' : 'داوری تأیید شد — مدخل آمادهٔ انتشار است', 'success');
-        closeModal?.();
-        replaceEntry(res.data);
-      } catch (err) { toastError(err); } finally { saveBtn.disabled = false; }
-    }
-    openModal({
-      title: `داوری «${entry.title}»`,
-      body: el('div', { class: 'form-grid' },
-        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نتیجهٔ داوری'), decision),
-        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'یادداشت داوری'), note,
-          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'یادداشت داوری برای مؤلف نمایش داده می‌شود — برای ردّ الزامی است'))),
-      actions: [
-        (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
-        (c) => { closeModal = c; return saveBtn; }
-      ]
-    });
-  }
-
-  /* صندوق بازخورد — فیلتر open/resolved؛ «بستن» فقط مدیر (۴۰۳ بقیه با toastError از سرور) */
-  function openFeedbackInbox() {
-    const isManager = session.user?.role === 'manager';
-    const listWrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
-    const statusSel = el('select', { class: 'select', 'aria-label': 'فیلتر وضعیت بازخورد' },
-      el('option', { value: 'open' }, 'باز'),
-      el('option', { value: 'resolved' }, 'بسته‌شده'));
-    statusSel.addEventListener('change', load);
-
-    async function resolveFeedback(fb) {
-      const ok = await confirmModal({
-        title: 'بستن بازخورد',
-        message: `بازخورد «${FEEDBACK_KIND_LABELS[fb.kind] ?? fb.kind}» روی «${fb.entryTitle || 'مدخل'}» بسته می‌شود و به فهرست بسته‌شده‌ها می‌رود.`,
-        confirmLabel: 'بستن بازخورد'
-      });
-      if (!ok) return;
-      try {
-        await api.post(`/api/library/feedback/${fb.id}/resolve`, {});
-        toast('بازخورد بسته شد', 'success');
-        load();
-      } catch (err) { toastError(err); }
-    }
-
-    function fbRow(fb) {
-      return el('div', { class: 'card', style: { padding: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
-        el('div', { class: 'exb-grades' },
-          el('span', { class: `badge badge--${fb.kind === 'problem' ? 'warning' : fb.kind === 'helpful' ? 'success' : 'info'}` },
-            icon(FEEDBACK_KIND_ICONS[fb.kind] ?? 'note', 12), FEEDBACK_KIND_LABELS[fb.kind] ?? fb.kind),
-          el('b', {}, fb.entryTitle || '—'),
-          fb.version ? el('span', { class: 'badge badge--neutral' }, `v${fa(fb.version)}`) : null,
-          fb.status === 'resolved'
-            ? el('span', { class: 'badge badge--success' }, 'بسته‌شده')
-            : el('span', { class: 'badge badge--warning' }, 'باز')),
-        el('p', { style: { margin: '0', whiteSpace: 'pre-wrap' } }, fb.body),
-        fb.resolution ? el('div', { class: 'cell-sub' }, `پاسخ مدیر: ${fb.resolution}`) : null,
-        el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-2)' } },
-          el('span', { class: 'cell-sub' }, formatJalaliNumeric((fb.createdAt ?? '').slice(0, 10))),
-          isManager && fb.status === 'open'
-            ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => resolveFeedback(fb) }, icon('check', 13), 'بستن')
-            : null));
-    }
-
-    async function load() {
-      listWrap.replaceChildren(loadingState('در حال دریافت بازخوردها…'));
-      try {
-        const res = await api.get(`/api/library/feedback${qs({ status: statusSel.value, limit: 100 })}`);
-        const fbs = res.data ?? [];
-        if (!listWrap.isConnected) return;
-        listWrap.replaceChildren(...(fbs.length
-          ? fbs.map(fbRow)
-          : [el('div', { class: 'cell-sub', style: { padding: 'var(--sp-3)' } },
-              statusSel.value === 'open' ? 'بازخورد بازی ثبت نشده است' : 'بازخورد بسته‌شده‌ای نیست')]));
-      } catch (err) {
-        if (listWrap.isConnected) listWrap.replaceChildren(errorState(err, load));
-      }
-    }
-
-    openModal({
-      title: 'صندوق بازخورد میدان',
-      wide: true,
-      body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-        el('div', { class: 'exb-filters' }, statusSel,
-          el('span', { class: 'cell-sub' },
-            isManager ? 'بستن بازخورد فقط برای مدیر مجاز است' : 'بستن بازخورد فقط توسط مدیر مرکز ممکن است — از مدیر بخواهید')),
-        listWrap),
-      actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')]
-    });
-    load();
-  }
-
-  async function openVersionsModal(entry) {
-    openModalAsync({
-      title: `نسخه‌های «${entry.title}»`,
-      wide: true,
-      load: async () => {
-        const res = await api.get(`/api/library/entries/${entry.id}/versions`);
-        const versions = res.data ?? [];
-        const bodyEl = versions.length === 0
-          ? el('div', { class: 'cell-sub' }, 'هنوز نسخهٔ منتشرشده‌ای ندارد — نسخه با نخستین انتشار ساخته می‌شود')
-          : el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
-            ...versions.map((v) => el('div', { class: 'card', style: { padding: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
-              el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sp-2)' } },
-                el('b', {}, `نسخهٔ v${fa(v.version)} — ${v.title}`),
-                el('span', { class: 'cell-sub' }, formatJalaliNumeric((v.publishedAt ?? '').slice(0, 10)))),
-              el('div', { class: 'exb-grades' },
-                el('span', { class: 'badge badge--neutral' }, `${fa((v.references ?? []).length)} ارجاع`),
-                (v.skillKeys ?? []).length ? el('span', { class: 'badge badge--neutral' }, `${fa(v.skillKeys.length)} مهارت`) : null),
-              el('div', {},
-                el('button', { class: 'btn btn--soft btn--sm', onclick: () => openVersionSnapshot(entry, v.version) }, icon('eye', 13), 'نمایش نسخه')))));
-        return { body: bodyEl, actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')] };
-      }
-    });
-  }
-
-  async function openVersionSnapshot(entry, version) {
-    openModalAsync({
-      title: `نسخهٔ v${fa(version)} — ${entry.title}`,
-      wide: true,
-      load: async () => {
-        const res = await api.get(`/api/library/entries/${entry.id}/versions/${version}`);
-        const v = res.data;
-        return {
-          body: el('div', {},
-            el('div', { class: 'cell-sub', style: { marginBottom: 'var(--sp-2)' } },
-              `نسخهٔ تغییرناپذیر — منتشرشده در ${formatJalaliNumeric((v.publishedAt ?? '').slice(0, 10))}`),
-            el('div', { class: 'form-grid' }, ...sectionBlocks(v.sections), refsBlock(v.references), skillsBlock(v.skillKeys))),
-          actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')]
-        };
-      }
-    });
-  }
-
-  /* ویرایشگر پیش‌نویس — ساخت/ویرایش؛ پیوند مهارت عمداً در فرم نیست و در جزئیات فقط نمایش داده می‌شود */
-  function openEditor(entry, { onSaved }) {
-    const isNew = !entry;
-    const title = el('input', { class: 'input', maxlength: 200, placeholder: 'مثلاً: مداخلهٔ آگاهی واجی برای خواندن — پایهٔ دوم', 'aria-label': 'عنوان مدخل' });
-    title.value = entry?.title ?? '';
-    const targetSel = el('select', { class: 'select', 'aria-label': 'هدف مدخل' },
-      ...targets.map((t) => el('option', { value: t.key }, t.title)));
-    targetSel.value = entry?.targetKey ?? targets[0]?.key ?? '';
-    const targetField = isNew
-      ? el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هدف', el('span', { class: 'req' }, ' *')), targetSel)
-      : el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هدف'),
-          el('div', {}, entry?.targetTitle ?? entry?.targetKey ?? '—'),
-          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'هدف مدخل پس از ساخت ثابت است'));
-
-    const tas = {};
-    for (const k of SECTION_KEYS) {
-      const ta = el('textarea', { class: 'textarea', rows: 3, 'aria-label': SECTION_LABELS[k] });
-      ta.value = entry?.sections?.[k] ?? '';
-      tas[k] = ta;
-    }
-    const sectionHint = `همین شش بخش، صفحهٔ مرجع مدخل را می‌سازند — ارسال به داوری فقط با شش بخش کامل ممکن است؛ الان: ${fa(sectionProgress(entry?.sections).filled)} از ${fa(SECTION_KEYS.length)} بخش پُر است`;
-
-    const refs = [...(entry?.references ?? [])];
-    const refsWrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
-    function refRow(text, i) {
-      const inp = el('input', { class: 'input', value: text, placeholder: 'مثلاً: Adams et al. (2018) — Journal of …', 'aria-label': `ارجاع ${fa(i + 1)}`, oninput: (e) => { refs[i] = e.currentTarget.value; } });
-      return el('div', { style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' } },
-        inp,
-        el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف ارجاع', 'aria-label': `حذف ارجاع ${fa(i + 1)}`, onclick: () => { refs.splice(i, 1); drawRefs(); } }, icon('x', 12)));
-    }
-    function drawRefs() {
-      refsWrap.replaceChildren(...refs.map((r, i) => refRow(r, i)),
-        el('button', {
-          class: 'btn btn--ghost btn--sm', type: 'button',
-          onclick: () => { refs.push(''); drawRefs(); const rows = refsWrap.querySelectorAll('.input'); rows[rows.length - 1]?.focus(); }
-        }, icon('plus', 13), 'افزودن ارجاع'));
-    }
-    drawRefs();
-
-    const bodyEl = el('div', {},
-      formSection(1, 'هویت مدخل', 'عنوان و هدف — هر مدخل به یک هدف کاتالوگ گره می‌خورد', [
-        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'عنوان مدخل', el('span', { class: 'req' }, ' *')), title),
-        targetField
-      ]),
-      formSection(2, 'شش بخش صفحهٔ مرجع', sectionHint, [
-        ...SECTION_KEYS.map((k) => el('div', { class: 'field span-2' },
-          el('label', { class: 'field__label' }, SECTION_LABELS[k]), tas[k]))
-      ]),
-      formSection(3, 'ارجاع‌های علمی', 'انتشار بدون دست‌کم یک ارجاع ممکن نیست — کتاب، مقاله یا راهنمای رسمی', [
-        el('div', { class: 'field span-2' }, refsWrap)
-      ]));
-
-    let closeModal = null;
-    const saveBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: onSave }, isNew ? 'ذخیرهٔ پیش‌نویس' : 'ذخیرهٔ تغییرها');
-    async function onSave() {
-      if (saveBtn.disabled) return;
-      const t = title.value.trim();
-      if (t.length < 2) { toast('عنوان مدخل حداقل ۲ نویسه است', 'warning'); title.focus(); return; }
-      if (isNew && !targetSel.value) { toast('هدف مدخل را انتخاب کنید', 'warning'); return; }
-      const sections = {};
-      for (const k of SECTION_KEYS) {
-        const v = tas[k].value.trim();
-        if (v) sections[k] = v;
-      }
-      const references = refs.map((r) => String(r ?? '').trim()).filter(Boolean);
-      const payload = isNew ? { title: t, target_key: targetSel.value, sections, references } : { title: t, sections, references };
-      saveBtn.disabled = true;
-      try {
-        const res = isNew
-          ? await api.post('/api/library/entries', payload)
-          : await api.put(`/api/library/entries/${entry.id}`, payload);
-        toast(isNew ? 'پیش‌نویس مدخل ساخته شد' : 'تغییرها ذخیره شد', 'success');
-        closeModal?.();
-        if (onSaved) onSaved(res.data);
-      } catch (err) { toastError(err); } finally { saveBtn.disabled = false; }
-    }
-
-    openModal({
-      title: isNew ? 'مدخل تازهٔ کتابخانه' : `ویرایش مدخل — ${entry?.title ?? ''}`,
-      wide: true,
-      body: bodyEl,
-      actions: [
-        (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
-        (c) => { closeModal = c; return saveBtn; }
-      ]
-    });
-  }
-
-  /* نمای جزئیات — شش بخش + ارجاع‌ها + مهارت‌ها + یادداشت داوری؛ دکمه‌های گردش همان‌جا */
-  function openDetailModal(entry) {
-    const user = session.user;
-    const badges = el('div', { class: 'exb-grades' },
-      statusBadgeOf(entry),
-      el('span', { class: 'badge badge--neutral' }, icon('target', 12), entry.targetTitle ?? entry.targetKey),
-      el('span', { class: 'badge badge--neutral' }, versionLabel(entry)),
-      entry.reviewDecision === 'approved' ? el('span', { class: 'badge badge--success' }, icon('check', 12), 'تأیید داوری') : null,
-      entry.reviewDecision === 'rejected' ? el('span', { class: 'badge badge--error' }, icon('x', 12), 'ردّ داوری') : null,
-      (entry.skillKeys ?? []).length ? el('span', { class: 'badge badge--accent' }, icon('link', 12), `${fa(entry.skillKeys.length)} مهارت`) : null);
-    const waitNote = authorWaitsPeerReview(entry, user)
-      ? el('div', { class: 'alert alert--info', style: { marginTop: 'var(--sp-2)' } },
-          icon('hourglass', 18),
-          el('div', { class: 'alert__body' }, 'در انتظار داوری همکار — داور نمی‌تواند مؤلفِ همان مدخل باشد؛ همکار دیگر تأیید یا رد می‌کند.'))
-      : null;
-    const bodyEl = el('div', {},
-      badges,
-      waitNote,
-      el('div', { class: 'form-grid', style: { marginTop: 'var(--sp-3)' } },
-        ...sectionBlocks(entry.sections),
-        refsBlock(entry.references),
-        skillsBlock(entry.skillKeys),
-        entry.reviewNote
-          ? el('div', { class: 'field span-2' },
-              el('div', { class: 'field__label' }, 'یادداشت داوری'),
-              el('p', { style: { margin: '0', whiteSpace: 'pre-wrap' } }, entry.reviewNote))
-          : null),
-      // پشتوانهٔ علمی — بعد از مهارت‌ها/یادداشت داوری، قبل از خط تاریخ؛ fetch تنبل فقط روی باز کردن
-      provenanceBlockOf(entry),
-      el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } },
-        `آخرین به‌روزرسانی: ${formatJalaliNumeric((entry.updatedAt ?? '').slice(0, 10))}${entry.submittedAt ? ` — ارسال به داوری: ${formatJalaliNumeric(entry.submittedAt.slice(0, 10))}` : ''}`));
-
-    let closeDetail = null;
-    const runThen = (fn) => () => { closeDetail?.(); fn(); };
-    const flow = [];
-    for (const key of flowActionsFor(entry, user)) {
-      if (key === 'edit') flow.push(() => el('button', { class: 'btn btn--soft', type: 'button', onclick: runThen(() => openEditor(entry, { onSaved: replaceEntry })) }, icon('edit', 14), 'ویرایش'));
-      else if (key === 'submit') flow.push(() => el('button', { class: 'btn btn--soft', type: 'button', onclick: runThen(() => submitEntry(entry)) }, icon('upload', 14), 'ارسال به داوری'));
-      else if (key === 'review') flow.push(() => el('button', { class: 'btn btn--soft', type: 'button', onclick: runThen(() => openReviewModal(entry)) }, icon('shield', 14), 'داوری'));
-      else if (key === 'publish') flow.push(() => el('button', { class: 'btn btn--primary', type: 'button', onclick: runThen(() => publishEntry(entry)) }, icon('check', 14), 'انتشار'));
-      else if (key === 'supersede') flow.push(() => el('button', { class: 'btn btn--soft', type: 'button', onclick: runThen(() => supersedeEntry(entry)) }, icon('copy', 14), 'بازکردن نسخهٔ تازه'));
-      else if (key === 'feedback') flow.push(() => el('button', { class: 'btn btn--ghost', type: 'button', onclick: runThen(() => openLibraryFeedbackModal(entry)) }, icon('note', 14), 'بازخورد'));
-      else if (key === 'versions') flow.push(() => el('button', { class: 'btn btn--ghost', type: 'button', onclick: runThen(() => openVersionsModal(entry)) }, icon('clock', 14), 'نسخه‌ها'));
-    }
-
-    openModal({
-      title: `جزئیات مدخل — ${entry.title}`,
-      wide: true,
-      body: (close) => { closeDetail = close; return bodyEl; },
-      actions: [...flow, (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')]
-    });
-  }
+  /* mutationهای گردش سطح ماژول شدند (submitEntry/publishEntry/supersedeEntry/openReviewModal/
+     openFeedbackInbox/openVersionsModal/openEditor) تا صفحهٔ مدخل (#/library/:key) و مودال بالینی
+     همان منبع را مصرف کنند — فهرست فقط نتیجهٔ هر mutation را با replaceEntry روی کارت پچ می‌کند */
+  const runListAction = (key, entry) => runReaderAction(key, entry, { onMutate: replaceEntry });
 
   /* ── فهرست: کارت هر مدخل + دکمه‌های گردش بر اساس وضعیت و نقش ── */
-
-  function flowButtons(entry, user) {
-    const btns = [];
-    for (const key of flowActionsFor(entry, user)) {
-      if (key === 'edit') btns.push(el('button', { class: 'btn btn--soft btn--sm', onclick: () => openEditor(entry, { onSaved: replaceEntry }) }, icon('edit', 13), 'ویرایش'));
-      else if (key === 'submit') btns.push(el('button', { class: 'btn btn--soft btn--sm', title: 'ارسال برای داوری همکار — هر شش بخش باید پر باشد', onclick: () => submitEntry(entry) }, icon('upload', 13), 'ارسال به داوری'));
-      else if (key === 'review') btns.push(el('button', { class: 'btn btn--soft btn--sm', title: 'داوری این مدخل — تأیید یا ردّ با یادداشت', onclick: () => openReviewModal(entry) }, icon('shield', 13), 'داوری'));
-      else if (key === 'publish') btns.push(el('button', { class: 'btn btn--primary btn--sm', title: 'انتشار نسخهٔ تغییرناپذیر — بدون ارجاع منتشر نمی‌شود', onclick: () => publishEntry(entry) }, icon('check', 13), 'انتشار'));
-      else if (key === 'supersede') btns.push(el('button', { class: 'btn btn--soft btn--sm', title: 'نسخهٔ منتشرشده قفل است — برای ویرایش، نسخهٔ تازه باز کنید', onclick: () => supersedeEntry(entry) }, icon('copy', 13), 'بازکردن نسخهٔ تازه'));
-      else if (key === 'feedback') btns.push(el('button', { class: 'btn btn--ghost btn--sm', title: 'ثبت بازخورد میدان (مفید/مشکل/پیشنهاد)', onclick: () => openLibraryFeedbackModal(entry) }, icon('note', 13), 'بازخورد'));
-      else if (key === 'versions') btns.push(el('button', { class: 'btn btn--ghost btn--sm', title: 'نسخه‌های تغییرناپذیر', onclick: () => openVersionsModal(entry) }, icon('clock', 13), 'نسخه‌ها'));
-    }
-    return btns;
-  }
 
   function cardEl(entry) {
     const user = session.user;
@@ -675,40 +918,65 @@ export async function renderInterventionLibrary(container) {
       entry.reviewDecision === 'approved' ? el('span', { class: 'badge badge--success' }, 'تأیید داوری') : null,
       entry.reviewDecision === 'rejected' ? el('span', { class: 'badge badge--error' }, 'ردّ داوری') : null,
       (entry.references ?? []).length ? el('span', { class: 'badge badge--neutral' }, `${fa(entry.references.length)} ارجاع`) : null);
+    /* P0 «روت و ریدر»: جزئیات از مودال به صفحهٔ #/library/<key> رفت — عنوان کارت هم لنگر همان صفحه است
+       با هدف لمسی ≥۴۴px (min-height روی لنگر تمام‌عرض ستون متن). مدخل بی‌کلید (دفاعی) به مودال ریدر برمی‌گردد. */
+    const dest = entry.key ? `#/library/${encodeURIComponent(entry.key)}` : null;
+    const titleNode = dest
+      ? el('a', {
+          href: dest,
+          title: 'صفحهٔ مرجع مدخل',
+          style: { display: 'flex', alignItems: 'center', minHeight: '44px', minWidth: 0, color: 'inherit', textDecoration: 'none' }
+        }, el('b', {}, entry.title))
+      : el('b', {}, entry.title);
     const actions = el('div', { style: { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap', alignItems: 'center' } },
-      el('button', { class: 'btn btn--soft btn--sm', onclick: () => openDetailModal(entry) }, icon('eye', 13), 'جزئیات'),
-      ...flowButtons(entry, user));
+      el('button', { class: 'btn btn--soft btn--sm', title: 'صفحهٔ مرجع مدخل', onclick: () => { if (dest) location.hash = dest; else openEntryFallbackModal(entry); } }, icon('eye', 13), 'جزئیات'),
+      ...readerFlowButtons(entry, user, runListAction, { small: true }));
     if (authorWaitsPeerReview(entry, user)) {
       actions.append(el('span', { class: 'badge badge--neutral' }, icon('hourglass', 12), 'در انتظار داوری همکار'));
     }
     return el('div', { class: 'card lib-entry', dataset: { id: String(entry.id) }, style: { display: 'flex', gap: 'var(--sp-3)', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', padding: 'var(--sp-3)' } },
       el('div', { style: { minWidth: 0, flex: '1 1 320px' } },
-        el('b', {}, entry.title),
+        titleNode,
         el('div', { style: { marginTop: 'var(--sp-2)' } }, badges)),
       actions);
   }
 
-  /* پچ درجای کارت پس از mutation — خارج‌شدن از فیلتر وضعیت فعلی = همگام‌سازی بی‌صدا */
+  /* مودال بازگشتی فقط برای مدخل بی‌کلید (دفاعی؛ مسیر اصلی ناوبری به صفحهٔ مدخل است) — خودِ ریدر مشترک */
+  function openEntryFallbackModal(entry) {
+    openModal({
+      title: `جزئیات مدخل — ${entry.title}`,
+      wide: true,
+      body: () => renderEntryReader(entry),
+      actions: [(c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'بستن')]
+    });
+  }
+
+  /* پچ درجای کارت پس از mutation — خارج‌شدن از فیلتر وضعیت فعلی = همگام‌سازی بی‌صدا.
+     حفظ فوکوس: اگر دکمهٔ فعال داخل کارتِ قدیمی بود، به خود کارت به‌روزشده (tabindex="-1") برمی‌گردد */
   function replaceEntry(updated) {
     if (!updated?.id || !body.isConnected) { refreshZone(); return; }
     items = items.map((r) => (r.id === updated.id ? updated : r));
     if (state.status && updated.status !== state.status) { refreshZone(); return; }
     const old = body.querySelector(`.lib-entry[data-id="${CSS.escape(String(updated.id))}"]`);
     if (!old) { refreshZone(); return; }
+    const hadFocus = old.contains(document.activeElement);
     const fresh = cardEl(updated);
     old.replaceWith(fresh);
     flashNode(fresh);
+    if (hadFocus) { fresh.tabIndex = -1; fresh.focus(); }
   }
+
+  let focusPagerOnDraw = false; // صفحه‌بندی با کیبورد/کلیک: پس از drawList فوکوس به برچسب pager برگردد
 
   function buildPager() {
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const pager = el('div', { class: 'exb-pager' });
     if (state.page > 1) {
-      pager.append(el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.page -= 1; refreshZone(); } }, icon('chevR', 14), 'صفحهٔ قبل'));
+      pager.append(el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { focusPagerOnDraw = true; state.page -= 1; refreshZone(); } }, icon('chevR', 14), 'صفحهٔ قبل'));
     }
     pager.append(el('span', { class: 'exb-pager__label' }, `صفحهٔ ${fa(state.page)} از ${fa(totalPages)} — مجموع ${fa(total)} مدخل`));
     if (hasMore) {
-      pager.append(el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.page += 1; refreshZone(); } }, 'صفحهٔ بعد', icon('chevL', 14)));
+      pager.append(el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { focusPagerOnDraw = true; state.page += 1; refreshZone(); } }, 'صفحهٔ بعد', icon('chevL', 14)));
     }
     return pager;
   }
@@ -716,6 +984,7 @@ export async function renderInterventionLibrary(container) {
   function drawList() {
     if (items.length === 0) {
       const filtered = state.status || state.targetKey || state.q;
+      focusPagerOnDraw = false;
       body.replaceChildren(emptyState({
         iconName: filtered ? 'search' : 'book',
         title: filtered ? 'با این فیلترها مدخلی پیدا نشد' : 'هنوز مدخلی در کتابخانه ثبت نشده',
@@ -728,6 +997,11 @@ export async function renderInterventionLibrary(container) {
     body.replaceChildren(
       el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } }, ...items.map((e) => cardEl(e))),
       buildPager());
+    if (focusPagerOnDraw) { // دکمهٔ pager قبلی با rebuild حذف شده — فوکوس به برچسب صفحه برمی‌گردد
+      focusPagerOnDraw = false;
+      const label = body.querySelector('.exb-pager__label');
+      if (label) { label.tabIndex = -1; label.focus(); }
+    }
   }
 
   function fetchPage() {
@@ -772,7 +1046,7 @@ export async function renderInterventionLibrary(container) {
         'صفحهٔ مرجع هر هدف کاتالوگ: تدوین شش‌بخشی ← داوری همکار (داور ≠ مؤلف) ← انتشار نسخهٔ تغییرناپذیر؛ بازخورد میدان درمانگرها همین‌جا جمع می‌شود.')),
     el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
       el('button', { class: 'btn btn--soft', onclick: () => openFeedbackInbox() }, icon('bell', 16), 'صندوق بازخورد'),
-      el('button', { class: 'btn btn--primary', onclick: () => openEditor(null, { onSaved: () => refreshZone() }) }, icon('plus', 16), 'مدخل تازه')));
+      el('button', { class: 'btn btn--primary', onclick: () => openEditor(null, { targets, onSaved: () => refreshZone() }) }, icon('plus', 16), 'مدخل تازه')));
 
   const chips = el('div', { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر وضعیت مدخل' },
     el('span', { class: 'cell-sub' }, 'وضعیت:'),
@@ -787,6 +1061,7 @@ export async function renderInterventionLibrary(container) {
           state.status = key;
           state.page = 1;
           syncChips();
+          syncListHash();
           refreshZone();
         }
       }, label)));
@@ -805,6 +1080,7 @@ export async function renderInterventionLibrary(container) {
     debounce = setTimeout(() => {
       state.q = search.value.trim();
       state.page = 1;
+      syncListHash();
       refreshZone();
     }, 350);
   });
@@ -815,6 +1091,7 @@ export async function renderInterventionLibrary(container) {
   targetSel.addEventListener('change', () => {
     state.targetKey = targetSel.value;
     state.page = 1;
+    syncListHash();
     refreshZone();
   });
 

@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, openLibraryFeedbackModal } from '../../public/assets/js/views/intervention-library.js';
+import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, editorDirty, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, nextRadioIndex, openLibraryFeedbackModal, parseLibraryHash, renderEntryReader, renderLibraryEntryPage } from '../../public/assets/js/views/intervention-library.js';
 
 const author = { staffId: 'staff-a', role: 'therapist' };
 const peer = { staffId: 'staff-b', role: 'therapist' };
@@ -64,13 +64,20 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     expect(canReviewEntry(entry({ status: 'published' }), peer)).toBe(false);
   });
 
-  it('canPublishEntry — فقط در داوریِ تأییدشده؛ canSupersedeEntry — فقط منتشرشده', () => {
+  it('canPublishEntry — فقط در داوریِ تأییدشده؛ canSupersedeEntry — منتشرشده + مؤلف/مدیر (آینهٔ assertEditor سرور)', () => {
     expect(canPublishEntry(entry({ status: 'in_review', reviewDecision: 'approved' }))).toBe(true);
     expect(canPublishEntry(entry({ status: 'in_review', reviewDecision: 'rejected' }))).toBe(false);
     expect(canPublishEntry(entry({ status: 'in_review', reviewDecision: null }))).toBe(false);
     expect(canPublishEntry(entry({ status: 'published', reviewDecision: 'approved' }))).toBe(false);
+    // شکل قدیمی (بدون user): فقط گیت وضعیت
     expect(canSupersedeEntry(entry({ status: 'published' }))).toBe(true);
     expect(canSupersedeEntry(entry({ status: 'draft' }))).toBe(false);
+    // با user: مؤلف و مدیر مجاز؛ همکار غیرمؤلف ممنوع (تلهٔ supersede — پیش‌نویسی که نمی‌تواند ویرایشش کند)
+    expect(canSupersedeEntry(entry({ status: 'published' }), author)).toBe(true);
+    expect(canSupersedeEntry(entry({ status: 'published' }), boss)).toBe(true);
+    expect(canSupersedeEntry(entry({ status: 'published' }), peer)).toBe(false);
+    expect(canSupersedeEntry(entry({ status: 'draft' }), author)).toBe(false);
+    expect(canSupersedeEntry(null, author)).toBe(false);
   });
 
   it('authorWaitsPeerReview — مؤلفِ در داوریِ بی‌نتیجه فقط پیام انتظار می‌بیند؛ پس از تأیید منتظر نمی‌ماند', () => {
@@ -91,9 +98,10 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     // تأییدشده: دکمهٔ انتشار برای همه (مؤلف و داور) + داوری مجدد برای غیرمؤلف
     expect(flowActionsFor(entry({ status: 'in_review', reviewDecision: 'approved' }), author)).toEqual(['publish']);
     expect(flowActionsFor(entry({ status: 'in_review', reviewDecision: 'approved' }), peer)).toEqual(['review', 'publish']);
-    // منتشرشده: بازکردن نسخهٔ تازه + بازخورد + نسخه‌ها
+    // منتشرشده: مؤلف/مدیر → نسخهٔ تازه + بازخورد + نسخه‌ها؛ همکار غیرمؤلف → بازخورد + نسخه‌ها (بدون supersede)
     expect(flowActionsFor(entry({ status: 'published' }), author)).toEqual(['supersede', 'feedback', 'versions']);
-    expect(flowActionsFor(entry({ status: 'published' }), peer)).toEqual(['supersede', 'feedback', 'versions']);
+    expect(flowActionsFor(entry({ status: 'published' }), boss)).toEqual(['supersede', 'feedback', 'versions']);
+    expect(flowActionsFor(entry({ status: 'published' }), peer)).toEqual(['feedback', 'versions']);
     // آرشیو/بدون کاربر → هیچ
     expect(flowActionsFor(entry({ status: 'archived' }), author)).toEqual([]);
     expect(flowActionsFor(entry(), null)).toEqual([]);
@@ -137,5 +145,75 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     expect(freshnessBadgeOf({ ageDays: -3 })).toEqual({ label: 'به‌روز', cls: 'badge--success' });
     expect(freshnessBadgeOf({ ageDays: 'نامعتبر' })).toEqual({ label: 'به‌روز', cls: 'badge--success' });
     expect(freshnessBadgeOf(null)).toEqual({ label: 'به‌روز', cls: 'badge--success' });
+  });
+
+  it('editorDirty — مقایسهٔ trimشدهٔ snapshot ویرایشگر: عنوان + شش بخش + ارجاع‌ها', () => {
+    const snap = { title: 'مداخلهٔ آگاهی واجی', sections: { what: 'متن اول', when: '  ' }, references: ['Adams et al. (2018)'] };
+    // عین هم → خیر؛ فقط تفاوت در فاصلهٔ ابتدا/انتها → خیر (trim حکم دارد)
+    expect(editorDirty(snap, snap)).toBe(false);
+    expect(editorDirty(snap, { ...snap, title: '  مداخلهٔ آگاهی واجی ' })).toBe(false);
+    expect(editorDirty(snap, { ...snap, sections: { what: 'متن اول ', when: '' } })).toBe(false);
+    expect(editorDirty(snap, { ...snap, references: ['  Adams et al. (2018) '] })).toBe(false);
+    // عنوان/بخش/ارجاعِ واقعاً متفاوت → بله
+    expect(editorDirty(snap, { ...snap, title: 'عنوان دیگر' })).toBe(true);
+    expect(editorDirty(snap, { ...snap, sections: { ...snap.sections, how: 'تازه' } })).toBe(true);
+    expect(editorDirty(snap, { ...snap, sections: { what: 'متن دوم' } })).toBe(true);
+    expect(editorDirty(snap, { ...snap, references: [] })).toBe(true);
+    expect(editorDirty(snap, { ...snap, references: ['Adams et al. (2018)', 'دوم'] })).toBe(true);
+    // ارجاعِ خالی/فاصله‌ای نادیده — هم‌قرارداد ذخیره که آن را فیلتر می‌کند
+    expect(editorDirty(snap, { ...snap, references: ['Adams et al. (2018)', '   '] })).toBe(false);
+    // غایب/نامعتبر = خالی — snapshot ناقص مثل فرم خالی حکم می‌شود
+    expect(editorDirty(snap, {})).toBe(true);
+    expect(editorDirty(null, {})).toBe(false);
+    expect(editorDirty(undefined, undefined)).toBe(false);
+    expect(editorDirty({}, { sections: { what: '   ' } })).toBe(false);
+    expect(editorDirty({}, { references: ['x'] })).toBe(true);
+  });
+
+  it('nextRadioIndex — roving رادیوگروه با معنای RTL (چپ = بعدی) و Home/End؛ کلید بی‌اثر → -1', () => {
+    // RTL: ArrowLeft جلو می‌رود، ArrowRight عقب — هم‌پایهٔ tablist در ui.js (چپ = بعدی)
+    expect(nextRadioIndex(3, 0, 'ArrowLeft', true)).toBe(1);
+    expect(nextRadioIndex(3, 2, 'ArrowLeft', true)).toBe(0); // wrap
+    expect(nextRadioIndex(3, 0, 'ArrowRight', true)).toBe(2);
+    expect(nextRadioIndex(3, 1, 'ArrowRight', true)).toBe(0);
+    // LTR: برعکس
+    expect(nextRadioIndex(3, 0, 'ArrowRight', false)).toBe(1);
+    expect(nextRadioIndex(3, 2, 'ArrowRight', false)).toBe(0);
+    expect(nextRadioIndex(3, 0, 'ArrowLeft', false)).toBe(2);
+    // Home/End مستقل از جهت
+    expect(nextRadioIndex(3, 2, 'Home', true)).toBe(0);
+    expect(nextRadioIndex(3, 0, 'End', false)).toBe(2);
+    // کلید بی‌اثر → -1 (فراخوان preventDefault نمی‌کند)
+    expect(nextRadioIndex(3, 1, 'ArrowUp', true)).toBe(-1);
+    expect(nextRadioIndex(3, 1, 'Enter', false)).toBe(-1);
+    // ورودی نامعتبر: ایندکس بیرون بازه/غیرعدد → کلمپ به ۰؛ شمار صفر/منفی → -1
+    expect(nextRadioIndex(3, 99, 'ArrowLeft', true)).toBe(1);
+    expect(nextRadioIndex(3, -5, 'ArrowRight', true)).toBe(2);
+    expect(nextRadioIndex(3, NaN, 'ArrowLeft', true)).toBe(1);
+    expect(nextRadioIndex(0, 0, 'ArrowLeft', true)).toBe(-1);
+    expect(nextRadioIndex(-1, 0, 'Home')).toBe(-1);
+  });
+
+  it('parseLibraryHash — الگوهای روت کتابخانه: فهرست، مدخل با کلید پایدار، query و نامعتبر', () => {
+    // فهرست — با و بدون query
+    expect(parseLibraryHash('#/library')).toEqual({ listQuery: {} });
+    expect(parseLibraryHash('#/library?status=published&target_key=reading&q=آگاهی')).toEqual({ listQuery: { status: 'published', target_key: 'reading', q: 'آگاهی' } });
+    // مدخل با کلید پایدار lib-<target>-<۸> — query پس از کلید نادیده گرفته می‌شود
+    expect(parseLibraryHash('#/library/lib-dyslexia-1a2b3c4d')).toEqual({ key: 'lib-dyslexia-1a2b3c4d' });
+    expect(parseLibraryHash('#/library/lib-x-123?tab=1')).toEqual({ key: 'lib-x-123' });
+    // نامعتبر: نمای دیگر، کلید خالی، عمق اضافه، پیشوند مشابه، تهی/null
+    expect(parseLibraryHash('#/students/5')).toBeNull();
+    expect(parseLibraryHash('#/library/')).toBeNull();
+    expect(parseLibraryHash('#/library/a/b')).toBeNull();
+    expect(parseLibraryHash('#/libraryfoo')).toBeNull();
+    expect(parseLibraryHash('')).toBeNull();
+    expect(parseLibraryHash(null)).toBeNull();
+  });
+
+  it('renderEntryReader/renderLibraryEntryPage — export سطح فایل با قرارداد P0 (entry, { container, contextBack }) برای مصرف import داینامیک مودال بالینی', () => {
+    // محیط تست node است (بدون DOM) — مثل openLibraryFeedbackModal فقط امضای سطح فایل گارد می‌شود؛
+    // رندر واقعی ریدر (el/skeleton) در گیت e2e/دستی است.
+    expect(typeof renderEntryReader).toBe('function');
+    expect(typeof renderLibraryEntryPage).toBe('function');
   });
 });

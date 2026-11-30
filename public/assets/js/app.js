@@ -572,6 +572,10 @@ register('#/exercises', { title: 'کارت‌های آماده', render: lazyVie
 register('#/games', { title: 'بازی‌ها', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/games.js'), 'renderGames', '#/games'), 'بخش بازی‌ها برای مدیر و درمانگر فعال است.') }); // ۱.۲۵.۲۰ — نخستین گرهٔ UI حلقهٔ درمانگر بازی‌ها
 register('#/treatment-plans', { title: 'طرح درمان', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/treatment-plans.js'), 'renderTreatmentPlans', '#/treatment-plans'), 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.') }); //
 register('#/library', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderInterventionLibrary', '#/library'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') }); // گام ۶ رودمپ فاز ۱ — ۱۳ endpoint بک‌اند آماده است؛ این نما فقط فرانت
+/* فاز اتصال کتابخانه به UI — صفحهٔ مرجع مدخل با کلید پایدار lib-<target>-<۸> (by-key). همان چانک فهرست
+   با import() مشترک (الگوی دو-export docs.js) — صفر import استاتیک تازه به گراف بوت.
+   syncNav با startsWith، هایلایت «کتابخانهٔ مداخلات» را برای ساب‌روت حفظ می‌کند. */
+register('#/library/:key', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderLibraryEntryPage', '#/library/'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') });
 register('#/outbox', { title: 'صندوق اعلان‌ها', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/outbox.js'), 'renderOutbox', '#/outbox')) }); //
 register('#/clearbook', { title: 'کلر بوک مرکز', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/clearbook.js'), 'renderClearbook', '#/clearbook'), 'کلر بوک فقط برای دفتر مرکز (مدیر و منشی) فعال است.') }); // 
 register('#/docs', { title: 'نمون‌برگ‌ها و اسناد خام', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/docs.js'), 'renderDocsList', '#/docs'), 'اسناد خام فقط برای دفتر مرکز (مدیر و منشی) فعال است.') }); // 

@@ -366,12 +366,20 @@ function modalInner({ titleId, title, body, actions, close }) {
   ];
 }
 
-export function openModal({ title, body, actions = [], wide = false, onClose }) {
+/* فال‌بک فوکوس مودال: هیوریستیک کنترل فرم چیزی پیدا نکرد → عنوان مودال با tabindex="-1"
+   فوکوس می‌گیرد تا فوکوس هنگام باز شدن داخل dialog بماند و صفحه‌خوان عنوان را اعلام کند */
+function focusModalTitle(root) {
+  const t = root?.querySelector?.('.modal__title');
+  if (!t) return;
+  t.tabIndex = -1;
+  setTimeout(() => t.focus(), 60);
+}
+
+export function openModal({ title, body, actions = [], wide = false, onClose, beforeClose }) {
   const prevFocus = document.activeElement; // — برای بازگرداندن فوکوس به فراخوان هنگام بستن
   const overlay = el('div', { class: 'modal-overlay' });
   const titleId = `modal-title-${(modalSeq += 1)}`;
-  const close = () => {
-    if (overlay.dataset.closing) return;
+  const finishClose = () => {
     overlay.dataset.closing = '1';
     overlay.classList.add('is-leaving');
     document.removeEventListener('keydown', onKey);
@@ -385,6 +393,19 @@ export function openModal({ title, body, actions = [], wide = false, onClose }) 
     overlay.addEventListener('animationend', once, { once: true });
     setTimeout(once, 220); // کمی بیشتر از مدت انیمیشن خروج
     if (onClose) onClose();
+  };
+  const close = () => {
+    if (overlay.dataset.closing) return;
+    if (beforeClose) { /* دیتاگارد فراخوان (الگوی ویرایشگر کتابخانه): همهٔ مسیرهای بستن — Esc، کلیک overlay، انصراف — از گیشان async می‌گذرد؛ false = باز می‌ماند */
+      if (overlay.dataset.confirming) return; // Esc/کلیک تکراری در انتظار تأیید → confirm دوم روی هم نمی‌افتد
+      overlay.dataset.confirming = '1';
+      Promise.resolve().then(beforeClose).then((ok) => {
+        delete overlay.dataset.confirming;
+        if (ok) finishClose();
+      }).catch(() => { delete overlay.dataset.confirming; });
+      return;
+    }
+    finishClose();
   };
 
   const modal = el(
@@ -429,6 +450,7 @@ export function openModal({ title, body, actions = [], wide = false, onClose }) 
     .map((sel) => focusablesOf().find((n) => n.matches(sel)))
     .find(Boolean);
   if (first) setTimeout(() => first.focus(), 60);
+  else focusModalTitle(modal); /* هیوریستیک چیزی پیدا نکرد → فوکوس به عنوان مودال */
 
   return { close, root: modal };
 }
@@ -446,6 +468,7 @@ export function populateModalShell(shell, { title, body, actions = [], wide }) {
   shell.root.replaceChildren(...modalInner({ titleId, title: title ?? titleEl?.textContent ?? '', body, actions, close: shell.close }));
   const first = shell.root.querySelector('.modal__body input, .modal__body select, .modal__body textarea');
   if (first) setTimeout(() => first.focus(), 60);
+  else focusModalTitle(shell.root); /* فال‌بک همان openModal — مودال بی‌کنترل فرم */
 }
 
 /* ۱.۲۷.۷۲ — لنگر مشترک پاپ‌اور: در موبایل fixed بدون top از دکمه جدا می‌افتاد؛

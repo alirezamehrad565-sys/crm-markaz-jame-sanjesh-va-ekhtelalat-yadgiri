@@ -107,10 +107,10 @@ function assertManager(actor: AuthContext): void {
   }
 }
 
-/** ویرایش مدخل = مؤلف خودش یا مدیر (داور و بقیه ممنوع) */
-function assertEditor(actor: AuthContext, entry: EntryRow): void {
+/** ویرایش/بازکردن نسخهٔ تازه = مؤلف خودش یا مدیر (داور و بقیه ممنوع)؛ پیام بر اساس عمل قابل بازنویسی است */
+function assertEditor(actor: AuthContext, entry: EntryRow, message = 'ویرایش مدخل فقط توسط مؤلف یا مدیر مجاز است'): void {
   if (actor.role !== 'manager' && actor.staffId !== entry.created_by) {
-    throw new ForbiddenError('ویرایش مدخل فقط توسط مؤلف یا مدیر مجاز است');
+    throw new ForbiddenError(message);
   }
 }
 
@@ -546,6 +546,9 @@ export function createInterventionLibraryService(deps: LibraryDeps) {
       if (row.status !== 'published') {
         throw new ConflictError('بازکردن نسخهٔ تازه فقط برای مدخل منتشرشده ممکن است');
       }
+      // گیشان تلهٔ supersede: ویرایشگرِ پیش‌نویسِ حاصل فقط مؤلف یا مدیر است (همان assertEditor ویرایش draft) —
+      // وگرنه همکارِ غیرمؤلف نسخهٔ تازه‌ای می‌سازد که نه می‌تواند ویرایشش کند نه به داوری بفرستد
+      assertEditor(actor, row, 'بازکردن نسخهٔ تازه فقط توسط مؤلف یا مدیر مجاز است');
       // محتوای نسخهٔ منتشرشده مبنای ویرایش بعدی است (نه محتوای درگشت‌نیافته)
       const latest = await db.queryOne<VersionRow>(
         `SELECT * FROM intervention_versions WHERE entry_id = ? ORDER BY version DESC LIMIT 1`,

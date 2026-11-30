@@ -1066,8 +1066,9 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
     }
   });
 
-  // جعبهٔ «مدخل‌های مرجع این هدف» — پشتوانهٔ علمی در نقطهٔ تصمیم؛ فقط اطلاع‌رسانی است
-  // (افزودن کارت مرجع در جلسات جدا انجام می‌شود) و خطای آن مسیر ثبت هدف را نمی‌بندد.
+  // جعبهٔ «مدخل‌های مرجع این هدف» — پشتوانهٔ علمی در نقطهٔ تصمیم؛ اطلاع‌رسانی با دو اکشن کوچک (بدون بلوک همیشه‌باز):
+  // «متن مرجع» (مودال ریدر) و لینک «همهٔ مدخل‌های این هدف» (نمای کتابخانه با فیلتر هدف).
+  // افزودن کارت مرجع در جلسات جدا انجام می‌شود و خطای این جعبه مسیر ثبت هدف را نمی‌بندد.
   const refContent = el('div', { class: 'cell-sub' }, 'در حال بررسی کتابخانهٔ مداخلات…');
   form.appendChild(el('div', { class: 'field span-2' },
     el('div', { class: 'field__label' }, 'مدخل‌های مرجع این هدف'),
@@ -1093,7 +1094,21 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
           el('b', {}, s.title),
           el('span', { class: 'badge badge--neutral' }, `نسخهٔ v=${fa(s.version ?? 1)}`),
           el('span', { class: 'badge badge--neutral' }, `${fa(s.referencesCount ?? 0)} ارجاع`),
-          el('span', { class: `badge ${fresh.cls}` }, fresh.label));
+          el('span', { class: `badge ${fresh.cls}` }, fresh.label),
+          // «متن مرجع»: مودال ریدر با fetch by-key — ماژول پیکر/ریدر با import داینامیک (بودجهٔ بوت دست نمی‌خورد)
+          el('button', { class: 'btn btn--ghost btn--sm', type: 'button',
+            title: 'مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات',
+            onclick: async () => {
+              try {
+                const lp = await import('./library-pick.js'); // الگوی lazyView — مصرف فقط داخل هندلر
+                lp.openEntryReaderByKey(s.key);
+              } catch (err) { toastError(err); }
+            } }, icon('book', 11), 'متن مرجع'),
+          // لینک متنی «همهٔ مدخل‌های این هدف»: نمای کتابخانه با فیلتر هدف (#/library?target=<key>)
+          el('button', { class: 'linklike', type: 'button',
+            style: { fontSize: 'var(--fs-xs)', cursor: 'pointer', background: 'none', border: 'none', color: 'var(--primary)', padding: '0' },
+            onclick: async () => { location.hash = (await import('./library-pick.js')).entryTargetHash(s.targetKey ?? targetKey); } },
+            'همهٔ مدخل‌های این هدف'));
       })));
   })();
 }
@@ -1780,6 +1795,18 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
           ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
               title: 'بازخورد میدان برای مدخل کتابخانهٔ مداخلات — در اجرای واقعی چه گذشت؟',
               onclick: () => openLibraryEntryFeedback(it) }, icon('note', 11), 'ثبت بازخورد')
+          : null,
+        // «مشاهدهٔ مرجع» روی کارت مرجع کتابخانه (entryKey): مودال ریدر با fetch by-key — بدون گیت مدیریت
+        // (خواندن مدخل منتشرشده برای همهٔ بینندگان پرونده؛ ماژول ریدر با import داینامیک — بودجهٔ بوت دست نمی‌خورد)
+        it.entryKey
+          ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
+              title: 'مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات',
+              onclick: async () => {
+                try {
+                  const lp = await import('./library-pick.js'); // الگوی lazyView — مصرف فقط داخل هندلر
+                  lp.openEntryReaderByKey(it.entryKey);
+                } catch (err) { toastError(err); }
+              } }, icon('book', 11), 'مشاهدهٔ مرجع')
           : null,
         // «ثبت نتیجه» روی کارت پراپ: باز کردن پنل پیشروی + پیش‌پرکردن سنجه از متن کارت
         it.type === 'probe' && canManage

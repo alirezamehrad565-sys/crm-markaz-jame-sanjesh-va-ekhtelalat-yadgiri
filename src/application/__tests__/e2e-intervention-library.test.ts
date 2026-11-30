@@ -328,6 +328,76 @@ describe('کتابخانهٔ مداخلات: نسخه‌های تغییرناپ�
   });
 });
 
+describe('کتابخانهٔ مداخلات: گیشان supersede — نسخهٔ تازه فقط توسط مؤلف یا مدیر', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let manager: Api;
+  let ali: Api; // مؤلف (درمانگر)
+  let maryam: Api; // همکار غیرمؤلف (درمانگر دیگر — داور)
+  let entry1 = ''; // صحنهٔ آزمون ۴۰۳ همکار + ۲۰۰ مدیر
+  let entry2 = ''; // صحنهٔ آزمون ۲۰۰ مؤلف
+
+  const publishBy = async (api: Api, author: Api, reviewer: Api, title: string): Promise<string> => {
+    const created = await author.post('/api/library/entries', {
+      title,
+      target_key: 'dysgraphia',
+      sections: SECTIONS_FULL,
+      references: ['Graham & Harris (2019) — Explicit writing instruction, Reading & Writing']
+    });
+    const id = (created.body as EntryBody).data.id;
+    await author.post(`/api/library/entries/${id}/submit`);
+    await reviewer.post(`/api/library/entries/${id}/review`, { decision: 'approved' });
+    const published = await api.post(`/api/library/entries/${id}/publish`);
+    expect(published.status).toBe(200);
+    return id;
+  };
+
+  beforeAll(async () => {
+    A = createTestApp();
+    manager = await asRole(A, 'manager'); // مدیر غیرمؤلف
+    ali = await asRole(A, 'therapist'); // مؤلف
+    maryam = new Api(A, await loginToken(A, 'maryam')); // همکار غیرمؤلف
+    entry1 = await publishBy(ali, ali, maryam, 'مرجع نگارش — گیشان نسخهٔ تازه (همکار/مدیر)');
+    entry2 = await publishBy(ali, ali, maryam, 'مرجع نگارش — گیشان نسخهٔ تازه (مؤلف)');
+  });
+
+  it('همکارِ غیرمؤلف → ۴۰۳ «بازکردن نسخهٔ تازه فقط توسط مؤلف یا مدیر مجاز است» — مدخل منتشرشده می‌ماند', async () => {
+    const denied = await maryam.post(`/api/library/entries/${entry1}/supersede`);
+    expect(denied.status).toBe(403);
+    expect(denied.body).toMatchObject({ error: 'FORBIDDEN' });
+    expect(JSON.stringify(denied.body)).toContain('بازکردن نسخهٔ تازه فقط توسط مؤلف یا مدیر مجاز است');
+    // نسخهٔ منتشرشده دست‌نخورده ماند — نه پیش‌نویسِ بی‌ویرایشگر ساخته شد
+    const still = await manager.get(`/api/library/entries/${entry1}`);
+    expect((still.body as EntryBody).data.status).toBe('published');
+    expect((still.body as EntryBody).data.version).toBe(1);
+  });
+
+  it('مؤلف → ۲۰۰؛ پیش‌نویس نسخهٔ ۲ با محتوای نسخهٔ منتشرشده و قابل ویرایش توسط خودش', async () => {
+    const reopened = await ali.post(`/api/library/entries/${entry2}/supersede`);
+    expect(reopened.status).toBe(200);
+    const entry = (reopened.body as EntryBody).data;
+    expect(entry.status).toBe('draft');
+    expect(entry.version).toBe(2);
+    expect(entry.publishedVersion).toBe(1);
+
+    // مؤلف همان نسخهٔ تازه را می‌تواند ویرایش کند — تلهٔ «نمی‌توانم ویرایش کنم» بسته شد
+    const edited = await ali.put(`/api/library/entries/${entry2}`, { title: 'مرجع نگارش — ویرایش مؤلف روی نسخهٔ ۲' });
+    expect(edited.status).toBe(200);
+    expect((edited.body as EntryBody).data.title).toContain('مؤلف');
+  });
+
+  it('مدیرِ غیرمؤلف → ۲۰۰ (هم‌مجوزِ مؤلف در assertEditor)؛ ورود به audit_log', async () => {
+    const reopened = await manager.post(`/api/library/entries/${entry1}/supersede`);
+    expect(reopened.status).toBe(200);
+    expect((reopened.body as EntryBody).data.status).toBe('draft');
+    expect((reopened.body as EntryBody).data.version).toBe(2);
+
+    const audits = A.sql.prepare(
+      `SELECT COUNT(*) AS cnt FROM audit_log WHERE action = 'library.entry.superseded' AND resource_id = ?`
+    ).get(entry1) as { cnt: number };
+    expect(audits.cnt).toBe(1);
+  });
+});
+
 describe('کتابخانهٔ مداخلات: پیشنهادگر و پشتوانهٔ علمی (فاز ۲ — مصرف در بالین)', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;

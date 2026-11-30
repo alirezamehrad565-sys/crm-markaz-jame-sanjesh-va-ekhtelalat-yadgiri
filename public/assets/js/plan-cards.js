@@ -53,6 +53,19 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
         ? el('span', { class: 'plan-chip-link', title: 'پیوسته به کارت آماده در کتابخانه' }, icon('link', 11), 'آماده')
         : null;
 
+      // چیپ کارت مرجع (entryKey): کلیک → مودال مشاهدهٔ متن مرجع — هم‌الگوی چیپ کارت آماده در کارت جلسه
+      // (خواندن نیازی به مجوز ویرایش ندارد؛ حتی در نمایش فقط‌خواندنی هم باز می‌شود)
+      const entryChip = card.entryKey
+        ? el('button', { class: 'plan-chip-link', type: 'button',
+            title: 'کارت مرجع از کتابخانهٔ مداخلات — مشاهدهٔ متن مرجع',
+            onclick: async () => {
+              try {
+                const lp = await import('./library-pick.js'); // پیکر/ریدر کتابخانه lazy — بودجهٔ بوت دست نمی‌خورد
+                lp.openEntryReaderByKey(card.entryKey);
+              } catch (err) { toastError(err); }
+            } }, icon('book', 11), 'مرجع')
+        : null;
+
       const doneBox = showDone
         ? el('label', { class: 'plan-cardrow__done', title: 'انجام شد' },
             el('input', { type: 'checkbox' }), el('span', {}, 'انجام'))
@@ -72,6 +85,7 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
         typeSel,
         textInput,
         linkChip,
+        entryChip,
         doneBox,
         canEdit
           ? el('button', { class: 'btn btn--ghost btn--sm plan-cardrow__del', type: 'button', title: 'حذف کارت',
@@ -131,11 +145,21 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
   const addEventBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
     onclick: () => openEventPicker({ onPick: (t) => addCard({ type: 'event', text: t.title }) }) },
     icon('clipboard', 12), 'رویداد');
+  // دکمهٔ پنجم: مرجع کتابخانهٔ مداخلات — کارت instruction با پیوند زندهٔ entryKey به مدخل منتشرشده
+  // (پیکر کتابخانه با import داینامیک lazy می‌آید — بودجهٔ بوت دست نمی‌خورد)
+  const addLibRefBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
+    title: 'از مدخل‌های منتشرشدهٔ کتابخانهٔ مداخلات — کارت مرجع با پیوند زنده',
+    onclick: async () => {
+      try {
+        const lp = await import('./library-pick.js'); // پیکر کتابخانه lazy — الگوی lazyView
+        lp.openLibraryEntryPicker({ onPick: (entry) => addCard(lp.entryCardPayload(entry)) });
+      } catch (err) { toastError(err); }
+    } }, icon('book', 12), 'مرجع کتابخانه');
 
   const wrap = el('div', { class: 'plan-cards-wrap' },
     rowsBox,
     canEdit
-      ? el('div', { class: 'plan-cards__ops' }, addFreeBtn, addBankBtn, addRecentBtn, addEventBtn)
+      ? el('div', { class: 'plan-cards__ops' }, addFreeBtn, addBankBtn, addRecentBtn, addEventBtn, addLibRefBtn)
       : null
   );
 
@@ -180,8 +204,15 @@ export function openRecentCardsPicker({ onPick } = {}) {
           el('span', { class: `badge badge--neutral path-session__item ${cardTypeBadgeClass(c.type)}` }, SESSION_ITEM_LABELS[c.type] ?? c.type),
           c.usageCount > 1 ? el('span', { class: 'cell-sub' }, `${fa(c.usageCount)} بار استفاده`) : null,
           c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به کتابخانه') : null,
-          // چیپ کارت مرجع: این کارت به مدخل کتابخانهٔ مداخلات گره خورده (entryKey)
-          c.entryKey ? el('span', { class: 'plan-chip-link', title: 'کارت مرجع از کتابخانهٔ مداخلات' }, icon('book', 11), 'مرجع کتابخانه') : null)),
+          // چیپ کارت مرجع: این کارت به مدخل کتابخانهٔ مداخلات گره خورده (entryKey) — کلیک → مودال مشاهدهٔ مرجع
+          c.entryKey ? el('button', { class: 'plan-chip-link', type: 'button',
+            title: 'کارت مرجع از کتابخانهٔ مداخلات — مشاهدهٔ متن مرجع',
+            onclick: async () => {
+              try {
+                const lp = await import('./library-pick.js'); // پیکر/ریدر کتابخانه lazy — بودجهٔ بوت دست نمی‌خورد
+                lp.openEntryReaderByKey(c.entryKey);
+              } catch (err) { toastError(err); }
+            } }, icon('book', 11), 'مرجع کتابخانه') : null)),
       el('button', { class: 'btn btn--soft btn--sm', type: 'button',
         onclick: () => { onPick?.(c); close(); } }, icon('plus', 13), 'افزودن')
     )));
