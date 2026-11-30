@@ -58,7 +58,7 @@ export function isRawEntryKeyText(text) {
   return LIB_KEY_RE.test(String(text ?? '').trim());
 }
 
-/** join خالص: سطرهای کارت → Map کلید→عنوان. مدخلِ غایب در کش → null (رندر: «مدخل حذف‌شده»)؛
+/** join خالص: سطرهای کارت → Map کلید→عنوان. مدخلِ غایب در کش → null (رندر: «مدخل یافت نشد»)؛
  * cacheMap null (نمایه هنوز نیامده/ناموفق) → همهٔ مقادیر null (رندر: کلید کوتاه‌شده). */
 export function resolveEntryTitles(rows, cacheMap) {
   const out = new Map();
@@ -112,14 +112,14 @@ async function openEntryReader(key) {
 }
 
 /** چیپ عنوان مدخل برای join گزارش: عنوان + کلیک → مودال ریدر؛ تا آماده شدن نمایه → کلید کوتاه‌شده؛
- * نمایه آماده و عنوان غایب → «مدخل حذف‌شده» (الگوی ۴۰۴ نرم — غیرقابل کلیک). */
+ * نمایه آماده و عنوان غایب → «مدخل یافت نشد» (الگوی ۴۰۴ نرم — غیرقابل کلیک). */
 export function entryTitleChip(row, titles, ready = true) {
   const key = entryKeyOf(row);
   if (!key) return null;
   const title = titles instanceof Map ? (titles.get(key) ?? null) : null;
   if (ready && !title) {
-    return el('span', { class: 'plan-chip-link', title: 'مدخل حذف‌شده — پیوند کارت کهنه است' },
-      icon('book', 11), 'مدخل حذف‌شده');
+    return el('span', { class: 'plan-chip-link', title: 'مدخل یافت نشد — پیوند کارت کهنه است' },
+      icon('book', 11), 'مدخل یافت نشد');
   }
   return el('button', {
     class: 'plan-chip-link', type: 'button',

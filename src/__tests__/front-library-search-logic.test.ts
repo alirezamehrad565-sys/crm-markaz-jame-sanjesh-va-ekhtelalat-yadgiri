@@ -2,7 +2,7 @@
  * آزمون منطق خالص «سرچ سراسری مدخل‌های کتابخانه + join گزارش» — P1
  * پوشش: نرمال‌سازی سادهٔ فارسی (ی/ي، ک/ك، نیم‌فاصله)، تطبیق مدخل با عبارت (title/target/key)،
  * استخراج کلید مدخل از سطر کارت (entryKey صریح سیم سرور / entry_key / متن کلیدشکل lib-…)،
- * join خالص سطرها به Map کلید→عنوان با کش ماژول (۴۰۴/ناموجود → null = «مدخل حذف‌شده»).
+ * join خالص سطرها به Map کلید→عنوان با کش ماژول (۴۰۴/ناموجود → null = «مدخل یافت نشد»).
  * رندر (بخش پالت سرچ و چیپ گزارش) خارج از دامنهٔ این تست است — الگوی front-library-pick-logic.test.ts.
  */
 import { describe, it, expect } from 'vitest';
@@ -53,12 +53,12 @@ describe('منطق خالص سرچ و join مدخل کتابخانه (global-sea
     expect(isRawEntryKeyText('')).toBe(false);
   });
 
-  it('resolveEntryTitles — با کش ماژول: کلید→عنوان؛ غایب در کش → null (مدخل حذف‌شده)', () => {
+  it('resolveEntryTitles — با کش ماژول: کلید→عنوان؛ غایب در کش → null (مدخل یافت نشد)', () => {
     const cache = new Map([['lib-exec-abc12345', 'بازی توجه پایدار']]);
     const rows = [{ entryKey: 'lib-exec-abc12345' }, { text: 'lib-wm-def67890' }];
     const titles = resolveEntryTitles(rows, cache);
     expect(titles.get('lib-exec-abc12345')).toBe('بازی توجه پایدار');
-    expect(titles.get('lib-wm-def67890')).toBe(null); // ۴۰۴/ناموجود → «مدخل حذف‌شده» در رندر
+    expect(titles.get('lib-wm-def67890')).toBe(null); // ۴۰۴/ناموجود → «مدخل یافت نشد» در رندر
     expect(titles.size).toBe(2);
   });
 
