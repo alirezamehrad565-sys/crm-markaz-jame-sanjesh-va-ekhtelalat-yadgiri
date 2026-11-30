@@ -1979,7 +1979,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.86";
+var APP_VERSION = "1.27.102";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -29085,7 +29085,10 @@ function createGamesApp(deps) {
   app.use("/api/*", authMiddleware());
   app.use("/api/*", supervisorGate(audit));
   registerLogoutRoute(app, { audit, logger });
-  app.get("/api/me", (c) => c.json({ data: c.get("authContext") }, 200));
+  app.get("/api/me", (c) => {
+    const { sessionId: _omit, ...me } = c.get("authContext");
+    return c.json({ data: me }, 200);
+  });
   registerGamesRoutes(app, games);
   app.onError(errorHandler2);
   installNotFound(app, "\u0645\u0633\u06CC\u0631 \u062F\u0631\u062E\u0648\u0627\u0633\u062A\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F");

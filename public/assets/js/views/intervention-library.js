@@ -2,6 +2,9 @@
 // بک‌اند ۱۳ endpoint در src/domain/intervention-library آماده است؛ این نما فقط فرانت است (الگوی treatment-plans/exercises).
 // P0 «روت و ریدر» فاز اتصال: #/library/:key (کلید پایدار lib-<target>-<۸>) با by-key؛ ریدر مشترک
 // renderEntryReader هم صفحهٔ مدخل را می‌سازد هم مودال جزئیات/مودال بالینی — یک منبع، دو مصرف‌کننده.
+// P2 لندینگ دسته‌بندی‌محور: پیش‌فرض #/library شش کارت دسته (LIBRARY_CATEGORIES) + «کارت‌های آمادهٔ مرتبط» بانک تمرین؛
+// نمای دسته #/library?cat=<key>، کارگاه ?tab=workshop؛ اتاق مطالعهٔ P1 با لندینگ ادغام شد (tab=reading → لندینگ)
+// و سطرهای readingRoomRows آن حالا فهرست منتشرشده‌های هر دسته را می‌سازد.
 // گیت‌های سرور که پیام فارسی‌شان با toastError می‌آید: شش‌بخشی ناقص برای submit، داور=مؤلف (۴۰۳)، ردّ بی‌یادداشت (۴۰۰)،
 // انتشار بی‌ارجاع (۴۰۹)، ویرایش نسخهٔ منتشرشده (۴۰۹) — پیش‌checkهای نرم همین قرارداد را روی کلاینت تکرار می‌کنند.
 import { api, session, qs } from '../api.js';
@@ -17,8 +20,7 @@ import {
   skeletonState,
   errorState,
   loadingState,
-  flashNode,
-  tabs
+  flashNode
 } from '../ui.js';
 import { fa, formatJalaliNumeric } from '../format.js';
 
@@ -201,12 +203,65 @@ export function freshnessBadgeOf(meta = {}) {
   return { label: hasAge ? `به‌روز — ${fa(Math.round(age))} روز از انتشار` : 'به‌روز', cls: 'badge--success' };
 }
 
-/* ─── P1 دو-تاب اتاق مطالعه/کارگاه — منطق خالص (آزمون front-intervention-library-logic) ─── */
+/* ─── P2 لندینگ دسته‌بندی‌محور — منطق خالص (آزمون front-intervention-library-logic) ─── */
 
-/** تب فعال از hash query — اعتبارسنجی نرم: تنها 'reading' معنا دارد؛ غایب/نامعتبر → 'workshop'. */
+/** شش دستهٔ لندینگ — پوشش کامل ۲۲ هدف کاتالوگ بدون تکرار؛ انحراف ثبت‌شده: «autism» که در طرح نیامده بود
+ * به rehab رفت — هم‌راستا با خانوادهٔ «رشد و حرکت» بانک کارت (fam_development) — تا دستهٔ هفتم ساخته نشود. */
+export const LIBRARY_CATEGORIES = [
+  { key: 'reading', title: 'خواندن و زبان', icon: 'book', desc: 'واج‌شناسی، رمزگشایی ساخت‌مند، روانی خواندن و درک مطلب', targets: ['dyslexia', 'speech_language'] },
+  { key: 'writing', title: 'نوشتن و آیین‌نگارش', icon: 'edit', desc: 'آمادگی حرکتی و خوانایی خط، املای واژه و نوشتن جمله و متن', targets: ['dysgraphia'] },
+  { key: 'math', title: 'ریاضی و حس عدد', icon: 'calculator', desc: 'حس عدد، حقایق پایهٔ حساب، محاسبهٔ ملموس و مسئلهٔ کلامی', targets: ['dyscalculia'] },
+  { key: 'ef', title: 'توجه، حافظه و کارکرد اجرایی', icon: 'brain', desc: 'توجه پایدار و انتخابی، حافظهٔ کاری، مهار تکانه و برنامه‌ریزی', targets: ['adhd', 'working_memory'] },
+  { key: 'heart', title: 'رفتار، هیجان و انگیزه', icon: 'heart', desc: 'اضطراب و آرام‌سازی، انگیزه و خودباوری، عادت مطالعه و سازگاری با تغییر', targets: ['anxiety', 'test_anxiety', 'odd', 'demotivation', 'study_habits', 'transition', 'family_stress', 'opportunity_gap', 'slow_learner', 'single_subject'] },
+  { key: 'rehab', title: 'توانبخشی و خانواده', icon: 'activity', desc: 'توانبخشی شناختی و حرکتی، مهارت خودیاری، هماهنگی حرکتی، طیف اتیسم و توانمندسازی خانواده', targets: ['rehab_cognitive', 'rehab_motor', 'rehab_adl', 'motor_coordination', 'rehab_family', 'autism'] }
+];
+
+const CATEGORY_BY_KEY = new Map(LIBRARY_CATEGORIES.map((c) => [c.key, c]));
+const CATEGORY_OF_TARGET = new Map(LIBRARY_CATEGORIES.flatMap((c) => c.targets.map((t) => [t, c.key])));
+
+/** فیلتر کارت‌های آمادهٔ مرتبط هر دسته روی GET /api/exercises — focus از درخت هدف focus.ts (سرور به زیرشاخه‌ها
+ * گسترش می‌دهد)، disorder از خانواده‌های ثابت DISORDER_FAMILIES (fam_*). rehab در درخت هدف مهارت ندارد →
+ * fam_development («رشد و حرکت»). focus/disorder با هم AND می‌شوند — هر دسته فقط یکی می‌فرستد. */
+export const CATEGORY_EXERCISE_FILTER = {
+  reading: { focus: ['lang_phonology', 'lang_ran', 'lang_comprehension', 'fluency_auto', 'reading_decode', 'reading_multisyllable', 'perception_auditory'] },
+  writing: { focus: ['perception_visomotor', 'spatial_relations', 'lang_expression', 'ef_org_thoughts', 'spelling', 'written_expr', 'handwriting_tidy'] },
+  math: { focus: ['proc_successive', 'proc_simultaneous', 'reason_problem', 'memory_sequence', 'number_sense', 'calc_facts', 'word_problems'] },
+  ef: { focus: ['attention', 'exec', 'memory_working', 'memory_sequence', 'speed_processing'] },
+  heart: { focus: ['heart', 'study', 'ef_emotion'] },
+  rehab: { disorder: 'fam_development' }
+};
+
+/** کلید دستهٔ هدف/مدخل — رشتهٔ کلید، رکورد هدف (key) یا مدخل (targetKey اولویت دارد؛ «key» کلید خودِ مدخل است)؛ ناشناخته → null */
+export function categoryOf(target) {
+  const key = typeof target === 'string' ? target.trim() : String(target?.targetKey ?? target?.target_key ?? target?.key ?? '').trim();
+  return CATEGORY_OF_TARGET.get(key) ?? null;
+}
+
+/** شمار مدخل هر دسته از fetch صفحه‌ای همهٔ وضعیت‌ها — { [catKey]: { published, pending, draft } }؛
+ * pending = در داوری؛ آرشیو و هدف خارج از کاتالوگ شمرده نمی‌شود. */
+export function categoryCounts(rows) {
+  const out = {};
+  for (const c of LIBRARY_CATEGORIES) out[c.key] = { published: 0, pending: 0, draft: 0 };
+  for (const e of Array.isArray(rows) ? rows : []) {
+    const cat = categoryOf(e && typeof e === 'object' ? e : null);
+    if (!cat) continue;
+    if (e.status === 'published') out[cat].published += 1;
+    else if (e.status === 'in_review') out[cat].pending += 1;
+    else if (e.status === 'draft') out[cat].draft += 1;
+  }
+  return out;
+}
+
+/** نما/تب از hash query با اعتبارسنجی نرم: cat معتبر → 'cat'؛ tab=workshop یا فیلترهای کارگاه (status/target/q) →
+ * 'workshop'؛ tab=reading (ادغام‌شده در لندینگ) و بقیه → 'landing' (چهرهٔ پیش‌فرض دسته‌ها). */
 export function libraryTabOf(query) {
-  const tab = query && typeof query === 'object' ? String(query.tab ?? '').trim().toLowerCase() : '';
-  return tab === 'reading' ? 'reading' : 'workshop';
+  const q = query && typeof query === 'object' ? query : {};
+  const cat = String(q.cat ?? '').trim().toLowerCase();
+  if (cat && CATEGORY_BY_KEY.has(cat)) return 'cat';
+  const tab = String(q.tab ?? '').trim().toLowerCase();
+  if (tab === 'workshop') return 'workshop';
+  const workshopSeed = ['status', 'target', 'target_key', 'q'].some((k) => String(q[k] ?? '').trim() !== '');
+  return workshopSeed ? 'workshop' : 'landing';
 }
 
 /** سطرهای اتاق مطالعه — فقط published، تازه‌تر اول (publishedAt/updatedAt/createdAt)؛ سطر:
@@ -793,9 +848,10 @@ export function renderEntryReader(entry, opts = null) {
     const user = session.user;
     const cur = current;
     if (!cur || !cur.id) {
-      root.replaceChildren(
+      root.replaceChildren(...[
         backGo ? backBar() : null,
-        emptyState({ iconName: 'book', title: 'مدخل پیدا نشد', hint: 'رکورد مدخل در دسترس نیست — شاید حذف شده یا نشانی کلید اشتباه است.' }));
+        emptyState({ iconName: 'book', title: 'مدخل پیدا نشد', hint: 'رکورد مدخل در دسترس نیست — شاید حذف شده یا نشانی کلید اشتباه است.' })
+      ].filter(Boolean)); // پالایش null — ببین مونت
       return;
     }
     const runAction = (key) => runReaderAction(key, cur, { onMutate: onMutated });
@@ -812,7 +868,7 @@ export function renderEntryReader(entry, opts = null) {
           el('div', { class: 'alert__body' }, 'در انتظار داوری همکار — داور نمی‌تواند مؤلفِ همان مدخل باشد؛ همکار دیگر تأیید یا رد می‌کند.'))
       : null;
     const flow = readerFlowButtons(cur, user, runAction);
-    root.replaceChildren(
+    root.replaceChildren(...[
       backGo ? backBar() : null,
       badges,
       waitNote,
@@ -831,7 +887,8 @@ export function renderEntryReader(entry, opts = null) {
         `آخرین به‌روزرسانی: ${formatJalaliNumeric((cur.updatedAt ?? '').slice(0, 10))}${cur.submittedAt ? ` — ارسال به داوری: ${formatJalaliNumeric(cur.submittedAt.slice(0, 10))}` : ''}`),
       flow.length
         ? el('div', { class: 'exb-grades', style: { marginTop: 'var(--sp-3)' } }, ...flow)
-        : null);
+        : null
+    ].filter(Boolean)); // پالایش null — ببین مونت
   }
 
   function onMutated(updated) {
@@ -878,6 +935,36 @@ export async function renderLibraryEntryPage(container, ctx = null) {
   renderEntryReader(entry, { container, contextBack: '#/library' });
 }
 
+/* P2 لندینگ: برچسب فرمت کارت آماده — آینهٔ FORMAT_LABELS بانک کارت؛ import نشده تا چانک lazy سبک بماند.
+   استایل یک‌بار تزریق می‌شود (الگوی form-builder)؛ اندازه‌ها توکن — px فقط در نقاط شکست گرید و minmax. */
+const EX_FORMAT_LABELS = { worksheet: 'تمرین', homework: 'تکلیف', game: 'بازی', instruction: 'دستورالعمل', family: 'آموزش خانواده' };
+
+const LIB_LANDING_CSS = `
+.libcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+@media (max-width:980px){.libcats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.libcats{grid-template-columns:1fr}}
+.libcat{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-4);color:inherit;text-decoration:none;min-height:44px}
+@media (hover:hover){.libcat:hover{border-color:var(--primary)}}
+.libcat:focus-visible{box-shadow:var(--focus-ring)}
+.libcat__top{display:flex;align-items:center;gap:var(--sp-3)}
+.libcat__ico{width:var(--sp-8);height:var(--sp-8);border-radius:var(--radius-md);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex-shrink:0}
+.libcat__title{font-size:var(--fs-lg);font-weight:700}
+.libcat__chev{margin-inline-start:auto;color:var(--text-3)}
+.libcat__meta{display:flex;gap:var(--sp-1);flex-wrap:wrap;min-height:var(--sp-5)}
+.libexs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-2)}
+.libex{display:flex;flex-direction:column;gap:var(--sp-2);justify-content:space-between;padding:var(--sp-3);color:inherit;text-decoration:none;min-height:44px}
+@media (hover:hover){.libex:hover{border-color:var(--primary)}}
+.libex:focus-visible{box-shadow:var(--focus-ring)}
+`;
+let libCssDone = false;
+function ensureLibCss() {
+  if (libCssDone) return;
+  libCssDone = true;
+  const style = document.createElement('style');
+  style.textContent = LIB_LANDING_CSS;
+  document.head.appendChild(style);
+}
+
 // ─── نما ───
 
 export async function renderInterventionLibrary(container, ctx = null) {
@@ -896,36 +983,34 @@ export async function renderInterventionLibrary(container, ctx = null) {
     return;
   }
 
-  /* P0 اتصال کتابخانه به UI — فیلترهای نما (status/target/q) از hash query seed می‌شوند
-     (دیپ‌لینک #/library?status=published&target_key=…&q=…). برای سازگاری با لینک‌های بیرونی
-     (library-pick: #/library?target=…) هر دو نام target خوانده می‌شود. اعتبارسنجی نرم:
-     status بیرون از وضعیت‌های مجاز → '' (بدون ردّ سخت)؛ صفحه‌بندی عمداً در URL نیست */
+  /* فیلترها از hash query seed می‌شوند (دیپ‌لینک status/target/q + هر دو نام target؛ اعتبارسنجی نرم).
+     P2 سه-چهره با libraryTabOf: landing (پیش‌فرض) / workshop (?tab=workshop یا فیلترها) / cat (?cat=<key>). */
   const seedQuery = ctx?.query && typeof ctx.query === 'object' ? ctx.query : {};
   const seedStatus = String(seedQuery.status ?? '');
+  const seedCat = String(seedQuery.cat ?? '').trim().toLowerCase();
   const state = {
-    // P1 دو-تاب: workshop (رفتار مدیریتی فعلی) / reading (اتاق مطالعه) — از hash query با اعتبارسنجی نرم
-    tab: libraryTabOf(seedQuery),
+    mode: libraryTabOf(seedQuery),
+    cat: CATEGORY_BY_KEY.has(seedCat) ? seedCat : '',
     status: ['', 'draft', 'in_review', 'published', 'archived'].includes(seedStatus) ? seedStatus : '',
     targetKey: String(seedQuery.target_key ?? seedQuery.target ?? ''),
     q: String(seedQuery.q ?? ''),
     page: 1
   };
-  /* هم‌گام‌سازی بی‌صدای hash query با فیلترها — replaceState رویداد hashchange نمی‌سازد (بدون trigger
-     دستی تا لوپ رندر نشود). tab=reading فقط در اتاق مطالعه نوشته می‌شود (پیش‌فرض workshop)؛
-     status/q مالِ تب کارگاه‌اند؛ target_key در هر دو تب معنا دارد (لینک بیرونی ?target=…). */
+  /* هم‌گام‌سازی بی‌صدای hash با replaceState — لندینگ بی‌پارامتر؛ cat در دسته؛ status/q/target_key در کارگاه. */
   function syncListHash() {
     const path = (location.hash || '#/library').split('?')[0];
     if (path !== '#/library') return;
     const p = new URLSearchParams();
-    if (state.tab === 'reading') p.set('tab', 'reading');
-    else {
+    if (state.mode === 'cat' && state.cat) p.set('cat', state.cat);
+    else if (state.mode === 'workshop') {
       if (state.status) p.set('status', state.status);
       if (state.q) p.set('q', state.q);
+      if (state.targetKey) p.set('target_key', state.targetKey);
     }
-    if (state.targetKey) p.set('target_key', state.targetKey);
     const qsStr = p.toString();
     history.replaceState(null, '', `${path}${qsStr ? `?${qsStr}` : ''}`);
   }
+  if (state.mode === 'cat') syncListHash();
   let items = [];
   let total = 0;
   let hasMore = false;
@@ -1072,31 +1157,29 @@ export async function renderInterventionLibrary(container, ctx = null) {
     }
   }
 
-  /* ── اتاق مطالعه — تب خواندنی P1: فقط منتشرشده‌ها، بدون دکمهٔ گردش؛ سطر کامل لینک صفحهٔ مدخل است ── */
+  /* ── P2 نمای دسته (?cat=<key>) — سطرهای اتاق-مطالعهٔ P1 (عنوان→ریدر + بج هدف/نسخه/کهنگی)؛
+     فقط منتشرشده‌ها: fetch یک‌باره status=published و پالایش دسته با categoryOf سمت کلاینت. */
 
-  const rrBody = el('div', { class: 'data-zone', style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
-  let rrGen = 0; // گارد نسل مستقل از فهرست کارگاه — پاسخ کهنه روی تب فعال نمی‌نشیند
-  async function refreshReadingRoom() {
-    const myGen = ++rrGen;
-    rrBody.classList.add('is-loading');
-    rrBody.setAttribute('aria-busy', 'true');
+  const catEntries = el('div', { class: 'data-zone', style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
+
+  async function loadCatEntries() {
+    catEntries.classList.add('is-loading');
+    catEntries.setAttribute('aria-busy', 'true');
     try {
-      const res = await api.get(`/api/library/entries${qs({ status: 'published', target_key: state.targetKey || undefined, page: 1, page_size: 100 })}`);
-      if (myGen !== rrGen || !rrBody.isConnected) return;
-      const rows = readingRoomRows(res.data?.items ?? []);
-      const total = res.data?.total ?? 0;
-      rrBody.replaceChildren(...(rows.length
+      const res = await api.get(`/api/library/entries${qs({ status: 'published', page: 1, page_size: 100 })}`);
+      if (!catEntries.isConnected) return;
+      const rows = readingRoomRows((res.data?.items ?? []).filter((e) => categoryOf(e) === state.cat));
+      catEntries.replaceChildren(...(rows.length
         ? rows.map(rrRowEl)
         : [emptyState({
             iconName: 'book',
-            title: 'مدخل منتشرشده‌ای نیست',
-            hint: 'اتاق مطالعه فقط منتشرشده‌ها را نشان می‌دهد — انتشار از تب کارگاه پس از داوری همکار انجام می‌شود.'
+            title: 'مدخل منتشرشده‌ای در این دسته نیست',
+            hint: 'انتشار از «کارگاه تدوین» پس از داوری همکار انجام می‌شود — تا آن زمان این فهرست خالی می‌ماند.'
           })]));
-      if (rows.length && total > rows.length) rrBody.append(el('div', { class: 'cell-sub' }, `نمایش ${fa(rows.length)} از ${fa(total)} مدخل منتشرشده`));
     } catch (err) {
-      if (myGen === rrGen && rrBody.isConnected) rrBody.replaceChildren(errorState(err, refreshReadingRoom));
+      if (catEntries.isConnected) catEntries.replaceChildren(errorState(err, loadCatEntries));
     } finally {
-      if (rrBody.isConnected) { rrBody.classList.remove('is-loading'); rrBody.removeAttribute('aria-busy'); }
+      if (catEntries.isConnected) { catEntries.classList.remove('is-loading'); catEntries.removeAttribute('aria-busy'); }
     }
   }
 
@@ -1114,24 +1197,132 @@ export async function renderInterventionLibrary(container, ctx = null) {
       row.key ? icon('chevL', 14) : null);
   }
 
-  const rrTarget = el('select', { class: 'select', 'aria-label': 'فیلتر هدف اتاق مطالعه' },
-    el('option', { value: '' }, 'همهٔ هدف‌ها'),
-    ...targets.map((t) => el('option', { value: t.key }, t.title)));
-  rrTarget.addEventListener('change', () => { state.targetKey = rrTarget.value; syncListHash(); refreshReadingRoom(); });
-  const rrZone = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
-    el('div', { class: 'exb-filters' }, el('span', { class: 'cell-sub' }, 'فقط مدخل‌های منتشرشده — سطر را برای خواندن کامل باز کنید'), rrTarget),
-    rrBody);
+  function catSectionTitle(title, hint) {
+    return el('div', {},
+      el('b', { class: 'libcat__title' }, title),
+      el('div', { class: 'cell-sub' }, hint));
+  }
 
-  /* ── سربرگ و نوار فیلتر (یک‌بار مونت می‌شوند؛ mutationها فقط ناحیهٔ داده را تازه می‌کنند) ── */
+  const exList = el('div', {});
+  const exSection = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } },
+    catSectionTitle('کارت‌های آمادهٔ مرتبط', 'از بانک کارت‌های آماده، با فیلتر مرتبط با همین دسته'),
+    exList);
 
+  /* کارت آمادهٔ مرتبط → #/exercises — renderExercises فیلتر از query نمی‌پذیرد، پس لینک بی‌query است. */
+  function exCardEl(ex) {
+    return el('a', {
+      class: 'card libex',
+      href: '#/exercises',
+      title: 'نمایش در بانک کارت‌های آماده',
+      'aria-label': `کارت آمادهٔ «${String(ex?.title ?? '—')}» — بازکردن بانک کارت‌ها`
+    },
+      el('b', {}, String(ex?.title ?? '—')),
+      el('span', { class: 'badge badge--neutral' }, EX_FORMAT_LABELS[ex?.format] ?? String(ex?.format ?? '—')));
+  }
+
+  async function loadCatExercises() {
+    exList.replaceChildren(loadingState('در حال دریافت کارت‌های آماده…'));
+    try {
+      const f = CATEGORY_EXERCISE_FILTER[state.cat] ?? {};
+      const res = await api.get(`/api/exercises${qs({
+        focus: (f.focus ?? []).join(',') || undefined,
+        disorder: f.disorder || undefined, // فقط rehab — fam_development
+        published: true,
+        page_size: 6
+      })}`);
+      if (!exSection.isConnected) return;
+      const exs = res.data?.items ?? [];
+      const total = res.data?.total ?? 0;
+      if (exs.length === 0) {
+        exList.replaceChildren(el('div', { class: 'cell-sub' }, 'کارت آماده‌ای برای این دسته ثبت نشده'));
+        return;
+      }
+      exList.replaceChildren(...[
+        el('div', { class: 'libexs' }, ...exs.map(exCardEl)),
+        total > exs.length
+          ? el('div', { class: 'cell-sub' }, `نمایش ${fa(exs.length)} از ${fa(total)} کارت مرتبط — بقیه در بانک کارت‌ها`)
+          : null
+      ].filter(Boolean)); // پالایش null — ببین مونت
+    } catch {
+      if (exSection.isConnected) exSection.remove(); // خطا → بخش اصلاً رندر نمی‌شود (قرارداد طرح)
+    }
+  }
+
+  function drawCategoryZone() {
+    const cat = CATEGORY_BY_KEY.get(state.cat);
+    return el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
+      el('a', { class: 'btn btn--ghost btn--sm', href: '#/library', style: { textDecoration: 'none', minHeight: '44px', alignSelf: 'flex-start' } },
+        icon('chevR', 14), 'همهٔ دسته‌ها'),
+      el('div', { class: 'libcat__top' },
+        el('span', { class: 'libcat__ico' }, icon(cat?.icon ?? 'book', 18)),
+        el('div', {},
+          el('b', { class: 'libcat__title' }, cat?.title ?? 'دستهٔ ناشناخته'),
+          el('div', { class: 'cell-sub' }, cat?.desc ?? ''))),
+      catSectionTitle('مدخل‌های منتشرشدهٔ این دسته', 'فقط منتشرشده‌ها — سطر را برای خواندن کامل باز کنید'),
+      catEntries,
+      exSection);
+  }
+
+  /* ── P2 لندینگ — ردیف باریک کارگاه + شش کارت دسته؛ شمارنده‌ها از fetch صفحه‌ای مدخل‌ها (categoryCounts)؛
+     خطای آن حیاتی نیست — کارت‌ها بدون شمارنده می‌مانند. */
+
+  const isManager = session.user?.role === 'manager';
+  const catMeta = new Map(LIBRARY_CATEGORIES.map((c) => [c.key, el('div', { class: 'libcat__meta' })]));
+  const catGrid = el('div', { class: 'libcats' }, ...LIBRARY_CATEGORIES.map((c) => el('a', {
+    class: 'card card--lift libcat',
+    href: `#/library?cat=${encodeURIComponent(c.key)}`,
+    'aria-label': `دستهٔ ${c.title} — ${c.desc}`,
+    title: 'مدخل‌ها و کارت‌های آمادهٔ این دسته'
+  },
+    el('div', { class: 'libcat__top' },
+      el('span', { class: 'libcat__ico' }, icon(c.icon, 18)),
+      el('b', { class: 'libcat__title' }, c.title),
+      el('span', { class: 'libcat__chev' }, icon('chevL', 14))),
+    el('div', { class: 'cell-sub' }, c.desc),
+    catMeta.get(c.key))));
+
+  async function loadCounts() {
+    try {
+      const res = await api.get(`/api/library/entries${qs({ page: 1, page_size: 100 })}`);
+      if (!catGrid.isConnected) return;
+      const counts = categoryCounts(res.data?.items ?? []);
+      for (const c of LIBRARY_CATEGORIES) {
+        const n = counts[c.key] ?? { published: 0, pending: 0, draft: 0 };
+        catMeta.get(c.key)?.replaceChildren(...[
+          el('span', { class: 'badge badge--success' }, `${fa(n.published)} منتشرشده`),
+          n.pending ? el('span', { class: 'badge badge--primary' }, `${fa(n.pending)} در داوری`) : null,
+          isManager && n.draft ? el('span', { class: 'badge badge--warning' }, `${fa(n.draft)} پیش‌نویس`) : null
+        ].filter(Boolean)); // پالایش null — ببین مونت
+      }
+    } catch { /* شمارندهٔ دسته حیاتی نیست — بی‌صدا می‌افتد */ }
+  }
+
+  const wsRow = el('div', { class: 'exb-filters' },
+    el('a', { class: 'btn btn--soft', href: '#/library?tab=workshop', style: { textDecoration: 'none', minHeight: '44px' } },
+      icon('edit', 16), 'کارگاه تدوین'),
+    el('span', { class: 'cell-sub' }, 'گردش مدیریتی مدخل‌ها: پیش‌نویس ← داوری ← انتشار، فیلتر وضعیت/هدف و جستجو'));
+
+  /* سربرگ مشترک سه چهره — توضیح زیر عنوان با چهره هماهنگ؛ در کارگاه لینک بازگشت به دسته‌ها دارد. */
+  const headDesc = state.mode === 'landing'
+    ? 'دستهٔ هدف را باز کنید: صفحهٔ مرجع هر هدف کاتالوگ با گردش تدوین ← داوری همکار (داور ≠ مؤلف) ← انتشار نسخهٔ تغییرناپذیر ساخته می‌شود و کارت‌های آمادهٔ بانک تمرین کنار همان دسته پیشنهاد می‌شوند.'
+    : 'صفحهٔ مرجع هر هدف کاتالوگ: تدوین شش‌بخشی ← داوری همکار (داور ≠ مؤلف) ← انتشار نسخهٔ تغییرناپذیر؛ بازخورد میدان درمانگرها همین‌جا جمع می‌شود.';
   const head = el('div', { class: 'page-head' },
     el('div', {},
       el('div', { class: 'page-head__title' }, 'کتابخانهٔ مداخلات'),
-      el('div', { class: 'page-head__desc' },
-        'صفحهٔ مرجع هر هدف کاتالوگ: تدوین شش‌بخشی ← داوری همکار (داور ≠ مؤلف) ← انتشار نسخهٔ تغییرناپذیر؛ بازخورد میدان درمانگرها همین‌جا جمع می‌شود.')),
+      el('div', { class: 'page-head__desc' }, headDesc)),
     el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
+      state.mode === 'workshop'
+        ? el('a', { class: 'btn btn--ghost', href: '#/library', style: { textDecoration: 'none' } }, icon('grid', 16), 'دسته‌ها')
+        : null,
       el('button', { class: 'btn btn--soft', onclick: () => openFeedbackInbox() }, icon('bell', 16), 'صندوق بازخورد'),
-      el('button', { class: 'btn btn--primary', onclick: () => openEditor(null, { targets, onSaved: () => refreshZone() }) }, icon('plus', 16), 'مدخل تازه')));
+      el('button', { class: 'btn btn--primary', onclick: () => openEditor(null, { targets, onSaved: afterEntrySaved }) }, icon('plus', 16), 'مدخل تازه')));
+
+  /* تازه‌کردن چهرهٔ فعال پس از ساخت/ویرایش مدخل — کارت‌ها در کارگاه، فهرست در دسته، شمارنده‌ها در لندینگ */
+  function afterEntrySaved() {
+    if (state.mode === 'workshop') refreshZone();
+    else if (state.mode === 'cat') loadCatEntries();
+    else loadCounts();
+  }
 
   const chips = el('div', { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر وضعیت مدخل' },
     el('span', { class: 'cell-sub' }, 'وضعیت:'),
@@ -1184,30 +1375,14 @@ export async function renderInterventionLibrary(container, ctx = null) {
     chips,
     el('div', { class: 'exb-filters' }, search, targetSel));
 
-  /* P1 دو-تاب بالای نما — tablist آمادهٔ ui.js (role/aria-selected/فلش‌های RTL هم‌الگوی tablist موجود)؛
-     هر دو ناحیه از قبل مونت می‌شوند و drawTab فقط display را جابه‌جا می‌کند (hidden با display:flex
-     درون‌خطی این ناحیه‌ها کار نمی‌کند) */
-  function selectTab(key) {
-    if (state.tab === key) return;
-    state.tab = libraryTabOf({ tab: key }); // همان اعتبارسنجی نرم hash
-    syncListHash();
-    drawTab();
-    if (state.tab === 'reading') refreshReadingRoom(); // fetch تنبل — فقط هنگام ورود به اتاق مطالعه
-  }
-  function drawTab() {
-    const ws = state.tab !== 'reading';
-    nav.style.display = ws ? 'flex' : 'none';
-    body.style.display = ws ? 'flex' : 'none';
-    rrZone.style.display = ws ? 'none' : 'flex';
-  }
-  const tabbar = tabs([
-    { key: 'workshop', label: 'کارگاه', icon: 'edit', onSelect: selectTab },
-    { key: 'reading', label: 'اتاق مطالعه', icon: 'book', onSelect: selectTab }
-  ], state.tab);
-  for (const b of tabbar.root.querySelectorAll('.tab')) b.style.minHeight = '44px'; // هدف لمسی ≥۴۴px — هم‌الگوی لینک عنوان کارت
-
-  container.replaceChildren(head, tabbar.root, nav, body, rrZone);
-  drawTab();
-  if (state.tab === 'reading') refreshReadingRoom();
-  refreshZone();
+  /* مونت چهرهٔ فعال با آرایهٔ پالایش‌شده — replaceChildren(null) در DOM رشتهٔ «null» می‌گذارد نه حذف نود. */
+  ensureLibCss();
+  const mounted = [head];
+  if (state.mode === 'workshop') mounted.push(nav, body);
+  else if (state.mode === 'cat') mounted.push(drawCategoryZone());
+  else mounted.push(wsRow, catGrid);
+  container.replaceChildren(...mounted);
+  if (state.mode === 'landing') loadCounts(); // fetch صفحه‌ای مدخل‌ها → شمارندهٔ دسته‌ها (مستقل از کارگاه)
+  if (state.mode === 'cat') { loadCatEntries(); loadCatExercises(); }
+  else if (state.mode === 'workshop') refreshZone();
 }

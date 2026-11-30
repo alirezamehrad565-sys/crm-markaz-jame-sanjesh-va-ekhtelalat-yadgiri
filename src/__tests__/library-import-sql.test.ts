@@ -2,8 +2,9 @@
 /**
  * آزمون مسیر ایمپورت پیش‌نویس‌های library-drafts به SQL کتابخانهٔ مداخلات — فاز ۰→۱ رودمپ
  * پارسر و مولد SQL در scripts/make-library-import-sql.mjs خالص‌اند (بدون نوشتن فایل و بدون DB)؛
- * این آزمون قراردادهای مأموریت را می‌بندد: دقیقاً ۲۱ مدخل، شش‌بخشی کامل + حداقل یک ارجاع DOI،
- * الگوی کلید سرویس (lib-<هدف>-<۸ نویسه>)، SQL بدون ارجاع خالی و قطعی بودن اجرای دوم.
+ * این آزمون قراردادهای مأموریت را می‌بندد: دقیقاً ۲۹ مدخل (۲۱ فاز ۰ + ۸ گسترش ۲۰۲۶-۱۱-۳۰)،
+ * شش‌بخشی کامل + حداقل یک ارجاع DOI، الگوی کلید سرویس (lib-<هدف>-<۸ نویسه>)،
+ * SQL بدون ارجاع خالی و قطعی بودن اجرای دوم.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -28,14 +29,14 @@ const BY_KEY_GUARD_RE = /^[a-z0-9][a-z0-9_-]{2,63}$/; // دروازهٔ getByKey
 const DOI_RE = /https?:\/\/doi\.org\//;
 
 describe('پارسر پیش‌نویس‌های آمادهٔ library-drafts', () => {
-  it('دقیقاً ۲۱ مدخل آماده پارس می‌شود — README و 05-autism.md رد شده‌اند', () => {
-    expect(entries.length).toBe(21);
+  it('دقیقاً ۲۹ مدخل آماده پارس می‌شود — README و 05-autism.md رد شده‌اند', () => {
+    expect(entries.length).toBe(29);
     expect(entries.map((e) => e.file)).not.toContain('05-autism.md');
     expect(entries.map((e) => e.targetKey)).not.toContain('autism');
     expect(skipped.map((s) => s.file)).toEqual(['05-autism.md']);
-    expect(skipped[0].reason).toContain('ارجاع');
+    expect(skipped[0].reason).toContain('ارجاع'); // دلیل ردِ autism به ارجاع اشاره می‌کند
     // هر نام فایل یکتا و مطابق الگوی NN-*.md لینت رسمی
-    expect(new Set(entries.map((e) => e.file)).size).toBe(21);
+    expect(new Set(entries.map((e) => e.file)).size).toBe(29);
     expect(entries.every((e) => /^\d{2}-[a-z_]+\.md$/.test(e.file))).toBe(true);
     // ترتیب نام فایل — deterministic
     const sorted = [...entries.map((e) => e.file)].sort();
@@ -88,8 +89,8 @@ describe('کلید و شناسهٔ مدخل — تقلید دقیق create() س�
     }
     const ids = new Set(entries.map((e) => e.id));
     const keys = new Set(entries.map((e) => e.key));
-    expect(ids.size).toBe(21);
-    expect(keys.size).toBe(21);
+    expect(ids.size).toBe(29);
+    expect(keys.size).toBe(29);
   });
 
   it('شناسهٔ قطعی: یک seed همیشه همان uuid را می‌دهد — با تفاوت seed فرق می‌کند', () => {
@@ -128,16 +129,16 @@ describe('پیوند مهارت‌ها — هم‌قرارداد validateSkillKe
 describe('SQL تولیدشده', () => {
   const sql = buildLibraryImportSql(entries);
 
-  it('دقیقاً ۲۱ INSERT مدخل با status draft و version 1 دارد', () => {
-    expect(sql.match(/INSERT OR IGNORE INTO intervention_entries \(/g)?.length).toBe(21);
-    expect(sql.match(/'draft', 1,/g)?.length).toBe(21);
+  it('دقیقاً ۲۹ INSERT مدخل با status draft و version 1 دارد', () => {
+    expect(sql.match(/INSERT OR IGNORE INTO intervention_entries \(/g)?.length).toBe(29);
+    expect(sql.match(/'draft', 1,/g)?.length).toBe(29);
   });
 
-  it('ردیف‌های مهارت = مجموع مهارت‌های همهٔ مدخل‌ها (۷۹)', () => {
+  it('ردیف‌های مهارت = مجموع مهارت‌های همهٔ مدخل‌ها (۱۱۶)', () => {
     const total = entries.reduce((n, e) => n + e.skills.length, 0);
-    expect(total).toBe(79);
-    expect(sql.match(/INSERT OR IGNORE INTO intervention_entry_skills \(/g)?.length).toBe(21); // یک دستور چندردیفی برای هر مدخل
-    expect(sql.match(/\('[0-9a-f-]{36}', '[a-z_]+'\)/g)?.length).toBe(total); // ۷۹ ردیف
+    expect(total).toBe(116);
+    expect(sql.match(/INSERT OR IGNORE INTO intervention_entry_skills \(/g)?.length).toBe(29); // یک دستور چندردیفی برای هر مدخل
+    expect(sql.match(/\('[0-9a-f-]{36}', '[a-z_]+'\)/g)?.length).toBe(total); // ۱۱۶ ردیف
   });
 
   it('صفر ارجاع خالی — هیچ [] یا رشتهٔ ارجاع تهی در SQL نیست', () => {
@@ -152,14 +153,20 @@ describe('SQL تولیدشده', () => {
 
   it('created_by با subquery امن مدیر از جدول staff پر می‌شود — دو بار در هر INSERT', () => {
     const subq = "(SELECT id FROM staff WHERE role = 'manager' AND active = 1 ORDER BY id LIMIT 1)";
-    expect(sql.match(/SELECT id FROM staff/g)?.length).toBe(42);
+    expect(sql.match(/SELECT id FROM staff/g)?.length).toBe(58);
     expect(sql.includes(subq)).toBe(true);
   });
 
   it('created_at ثابت است (از شناسنامهٔ نسخهٔ فایل) — زمان تولید در SQL نیست', () => {
-    expect(sql.match(/'2026-11-29 00:00:00'/g)?.length).toBe(42); // created_at + updated_at برای ۲۱ مدخل
+    // ۲۱ مدخل فاز ۰ با تاریخ شناسنامهٔ ۲۰۲۶-۱۱-۲۹ و ۸ مدخل گسترش با ۲۰۲۶-۱۱-۳۰ — هر دو مقدار ثابت، بدون زمان تولید
+    expect(sql.match(/'2026-11-29 00:00:00'/g)?.length).toBe(42); // created_at + updated_at برای ۲۱ مدخل فاز ۰
+    expect(sql.match(/'2026-11-30 00:00:00'/g)?.length).toBe(16); // created_at + updated_at برای ۸ مدخل گسترش
     expect(sql).not.toMatch(/datetime\('now'\)/);
-    for (const e of entries) expect(e.createdAt).toBe('2026-11-29 00:00:00');
+    const PHASE0_COUNT = 22; // پیش‌نویس‌های فاز ۰ (۰۱ تا ۲۲) — تاریخ مشترک فاز ۰
+    for (const e of entries) {
+      const num = Number(e.file.slice(0, 2));
+      expect(e.createdAt).toBe(num <= PHASE0_COUNT ? '2026-11-29 00:00:00' : '2026-11-30 00:00:00');
+    }
   });
 
   it('بدون ردیف intervention_versions — نسخهٔ منتشرشده فقط از راه سرویس ساخته می‌شود', () => {

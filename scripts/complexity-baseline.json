@@ -1,11 +1,11 @@
 {
   "files": 467,
-  "totalLoc": 113788,
-  "fnCount": 3055,
+  "totalLoc": 113933,
+  "fnCount": 3058,
   "fnLen": {
     "p50": 7,
     "p90": 49,
-    "p99": 341,
+    "p99": 343,
     "max": 1848
   },
   "fnsOver80": 174,

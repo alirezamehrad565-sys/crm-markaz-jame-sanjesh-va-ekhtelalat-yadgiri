@@ -45,14 +45,14 @@ const skillLeafCheck = db.prepare('SELECT COUNT(DISTINCT skill_key) AS n FROM in
 
 let ok = true;
 for (const [name, cond] of [
-  ['۲۱ مدخل', first.entryCount === 21],
-  ['۷۹ ردیف مهارت', first.skillCount === 79],
+  ['۲۹ مدخل (۲۱ فاز ۰ + ۸ گسترش)', first.entryCount === 29],
+  ['۱۱۶ ردیف مهارت', first.skillCount === 116],
   ['idempotent — اجرای دوم ردیف تازه نساخت', first.entryCount === second.entryCount && first.skillCount === second.skillCount],
-  ['همه draft/version=1', db.prepare("SELECT COUNT(*) n FROM intervention_entries WHERE status='draft' AND version=1").get().n === 21],
+  ['همه draft/version=1', db.prepare("SELECT COUNT(*) n FROM intervention_entries WHERE status='draft' AND version=1").get().n === 29],
   ['هیچ ارجاع خالی', db.prepare("SELECT COUNT(*) n FROM intervention_entries WHERE references_json='[]'").get().n === 0],
   ['created_by پر (subquery مدیر)', db.prepare('SELECT COUNT(*) n FROM intervention_entries WHERE created_by IS NULL').get().n === 0],
   ['شش‌بخشی کامل', db.prepare("SELECT COUNT(*) n FROM intervention_entries e WHERE (SELECT COUNT(*) FROM json_each(e.sections_json)) < 6").get().n === 0],
-  ['کلیدها یکتا و با الگوی lib-<هدف>-<۸ نویسه>', byKeyCount === 21 && !!sample && sample.key === 'lib-dyslexia-52eefa95']
+  ['کلیدها یکتا و با الگوی lib-<هدف>-<۸ نویسه>', byKeyCount === 29 && !!sample && sample.key === 'lib-dyslexia-52eefa95']
 ]) {
   console.log(`${cond ? '✓' : '✗'} ${name}`);
   if (!cond) ok = false;

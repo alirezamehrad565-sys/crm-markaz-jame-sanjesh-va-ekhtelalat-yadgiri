@@ -5,7 +5,9 @@
  */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, editorDirty, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, nextRadioIndex, openLibraryFeedbackModal, parseLibraryHash, renderEntryReader, renderLibraryEntryPage, libraryTabOf, readingRoomRows } from '../../public/assets/js/views/intervention-library.js';
+import { STATUS_LABELS, SECTION_KEYS, SECTION_LABELS, missingSectionKeys, sectionProgress, editorDirty, isAuthor, canEditEntry, canReviewEntry, canPublishEntry, canSupersedeEntry, authorWaitsPeerReview, flowActionsFor, versionLabel, freshnessBadgeOf, nextRadioIndex, openLibraryFeedbackModal, parseLibraryHash, renderEntryReader, renderLibraryEntryPage, libraryTabOf, readingRoomRows, LIBRARY_CATEGORIES, CATEGORY_EXERCISE_FILTER, categoryCounts, categoryOf } from '../../public/assets/js/views/intervention-library.js';
+// کاتالوگ رسمی هدف‌ها (۲۲ هدف) — مرجع گیت پوشش دسته‌های لندینگ
+import { ALL_TARGETS_INCLUDING_REHAB } from '../domain/clinical-engine/targets';
 
 const author = { staffId: 'staff-a', role: 'therapist' };
 const peer = { staffId: 'staff-b', role: 'therapist' };
@@ -217,11 +219,108 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     expect(typeof renderLibraryEntryPage).toBe('function');
   });
 
-  it('libraryTabOf — اعتبارسنجی نرم تب hash query: فقط reading معنا دارد؛ غایب/نامعتبر پیش‌فرض workshop', () => {
-    expect(libraryTabOf({ tab: 'reading' })).toBe('reading');
-    expect(libraryTabOf({})).toBe('workshop'); // بدون tab — پیش‌فرض رفتار مدیریتی فعلی
-    expect(libraryTabOf({ tab: 'garbage' })).toBe('workshop'); // نرم — بدون ردّ سختِ لینک بیرونی
-    expect(libraryTabOf(null)).toBe('workshop');
+  it('libraryTabOf — سه-چهرهٔ P2 با اعتبارسنجی نرم: cat معتبر → cat؛ tab=workshop یا فیلترها → workshop؛ بقیه → landing', () => {
+    // نمای دسته — فقط کلید معتبر LIBRARY_CATEGORIES معنا دارد؛ کوچک‌سازی نرم
+    expect(libraryTabOf({ cat: 'reading' })).toBe('cat');
+    expect(libraryTabOf({ cat: '  Rehab ' })).toBe('cat');
+    // cat بر tab اولویت دارد (اختصاصی‌تر)
+    expect(libraryTabOf({ cat: 'math', tab: 'workshop' })).toBe('cat');
+    // کلید دستهٔ ناشناخته → لندینگ (بدون ردّ سختِ لینک بیرونی)
+    expect(libraryTabOf({ cat: 'bogus' })).toBe('landing');
+    // کارگاه — tab صریح یا حضور فیلترهای کارگاه در hash (دیپ‌لینک‌های قدیمی library-pick/گزارش)
+    expect(libraryTabOf({ tab: 'workshop' })).toBe('workshop');
+    expect(libraryTabOf({ status: 'published' })).toBe('workshop');
+    expect(libraryTabOf({ target: 'dyslexia' })).toBe('workshop');
+    expect(libraryTabOf({ target_key: 'adhd', q: 'آگاهی' })).toBe('workshop');
+    // اتاق مطالعهٔ P1 با لندینگ ادغام شد — hash قدیمی بی‌صدا به چهرهٔ مرور (لندینگ) می‌رود
+    expect(libraryTabOf({ tab: 'reading' })).toBe('landing');
+    // بدون پارامتر/نامعتبر → پیش‌فرض چهرهٔ لندینگِ دسته‌ها (رفتار تازهٔ P2)
+    expect(libraryTabOf({})).toBe('landing');
+    expect(libraryTabOf({ tab: 'garbage' })).toBe('landing');
+    expect(libraryTabOf(null)).toBe('landing');
+  });
+
+  it('LIBRARY_CATEGORIES — شش دستهٔ درمانی با کلید/عنوان/توضیح/آیکن معتبر و پوشش کامل ۲۲ هدف کاتالوگ بدون تکرار', () => {
+    expect(LIBRARY_CATEGORIES.map((c: { key: string }) => c.key)).toEqual(['reading', 'writing', 'math', 'ef', 'heart', 'rehab']);
+    // هویت هر دسته کامل است — آیکن هم از نام‌های موجود ui.js است (گرید کارت بدون آیکن نمی‌ماند)
+    for (const c of LIBRARY_CATEGORIES as { key: string; title: string; desc: string; icon: string; targets: string[] }[]) {
+      expect(c.title.length, c.key).toBeGreaterThan(0);
+      expect(c.desc.length, c.key).toBeGreaterThan(0);
+      expect(['book', 'edit', 'calculator', 'brain', 'heart', 'activity'], c.key).toContain(c.icon);
+      expect(c.targets.length, c.key).toBeGreaterThan(0);
+    }
+    // پوشش هر ۲۲ هدف کاتالوگ، بدون تکرار و بدون هدف ناشناخته
+    const catalogKeys = ALL_TARGETS_INCLUDING_REHAB.map((t) => t.key);
+    const mapped = (LIBRARY_CATEGORIES as { targets: string[] }[]).flatMap((c) => c.targets);
+    expect(mapped.length).toBe(catalogKeys.length);
+    expect(new Set(mapped).size).toBe(mapped.length); // بدون تکرار بین دسته‌ها
+    expect([...new Set(mapped)].sort()).toEqual([...catalogKeys].sort());
+  });
+
+  it('categoryOf — رشتهٔ کلید هدف، رکورد هدف (key) و مدخل (targetKey) به همان دسته می‌رسند؛ ناشناخته → null', () => {
+    expect(categoryOf('dyslexia')).toBe('reading');
+    expect(categoryOf(' speech_language ')).toBe('reading'); // trim نرم
+    expect(categoryOf('dysgraphia')).toBe('writing');
+    expect(categoryOf('dyscalculia')).toBe('math');
+    expect(categoryOf({ key: 'adhd' })).toBe('ef');
+    expect(categoryOf({ targetKey: 'working_memory' })).toBe('ef');
+    // حواس: در رکورد مدخل «key» کلید خودِ مدخل است — targetKey اولویت دارد و کلید مدخل دسته نمی‌سازد
+    expect(categoryOf({ key: 'lib-dyslexia-1a2b3c4d', targetKey: 'anxiety' })).toBe('heart');
+    expect(categoryOf({ key: 'lib-dyslexia-1a2b3c4d' })).toBeNull();
+    expect(categoryOf('nope')).toBeNull();
+    expect(categoryOf(null)).toBeNull();
+    expect(categoryOf(undefined)).toBeNull();
+    // پوشش با categoryOf هم بسته می‌شود — هر هدف کاتالوگ دقیقاً یک دسته دارد
+    for (const t of ALL_TARGETS_INCLUDING_REHAB) {
+      expect(categoryOf(t.key), t.key).not.toBeNull();
+    }
+  });
+
+  it('categoryCounts — شمار منتشرشده/در داوری/پیش‌نویس به تفکیک دسته از همان fetch صفحه‌ای؛ آرشیو و هدف ناشناخته نادیده', () => {
+    const rows = [
+      entry({ targetKey: 'dyslexia', status: 'published' }),
+      entry({ targetKey: 'dyslexia', status: 'in_review' }),
+      entry({ targetKey: 'dyslexia', status: 'in_review' }),
+      entry({ targetKey: 'dysgraphia', status: 'draft' }),
+      entry({ targetKey: 'rehab_cognitive', status: 'published' }),
+      entry({ targetKey: 'unknown_target', status: 'published' }), // هدف خارج از کاتالوگ → هیچ
+      entry({ targetKey: 'adhd', status: 'archived' }), // آرشیو شمرده نمی‌شود
+      entry({ targetKey: 'adhd', status: 'draft' }), // پیش‌نویس — در لندینگ فقط بج مدیر
+      null
+    ];
+    expect(categoryCounts(rows)).toEqual({
+      reading: { published: 1, pending: 2, draft: 0 },
+      writing: { published: 0, pending: 0, draft: 1 },
+      math: { published: 0, pending: 0, draft: 0 },
+      ef: { published: 0, pending: 0, draft: 1 },
+      heart: { published: 0, pending: 0, draft: 0 },
+      rehab: { published: 1, pending: 0, draft: 0 }
+    });
+    // شکل snake_case سرور هم خوانده می‌شود (target_key)؛ هدف ناشناخته شمرده نمی‌شود و ورودی غایب → صفرِ همهٔ دسته‌ها
+    expect(categoryCounts([{ target_key: 'unknown_target', status: 'published' } as never])).toEqual(categoryCounts([]));
+    expect(categoryCounts([{ target_key: 'dyscalculia', status: 'published' } as never])).toMatchObject({ math: { published: 1 } });
+    expect(categoryCounts(null)).toEqual(categoryCounts([]));
+    for (const c of LIBRARY_CATEGORIES as { key: string }[]) {
+      expect(categoryCounts([])).toHaveProperty(c.key);
+    }
+  });
+
+  it('CATEGORY_EXERCISE_FILTER — فیلتر کارت‌های آمادهٔ هر دسته از کلیدهای درخت هدف بانک کارت است؛ rehab با خانوادهٔ اختلال', () => {
+    // هر دسته دقیقاً یکی از دو شکل فیلتر را دارد (focus/disorder با هم AND می‌شوند — هر دو نمی‌روند)
+    for (const c of LIBRARY_CATEGORIES as { key: string }[]) {
+      const f = (CATEGORY_EXERCISE_FILTER as Record<string, { focus?: string[]; disorder?: string }>)[c.key];
+      expect(f, c.key).toBeDefined();
+      const hasFocus = Array.isArray(f.focus) && f.focus.length > 0;
+      expect(hasFocus || typeof f.disorder === 'string' && f.disorder.length > 0, c.key).toBe(true);
+      expect(hasFocus && f.disorder, c.key).toBeFalsy();
+    }
+    // rehab در درخت هدف مهارت ندارد → خانوادهٔ «رشد و حرکت» (fam_development از DISORDER_FAMILIES)
+    expect(CATEGORY_EXERCISE_FILTER.rehab).toEqual({ disorder: 'fam_development' });
+    // بقیهٔ دسته‌ها با کلیدهای focus (ستون/حوزه/مهارت focus.ts) — چند کلید معتبر نمونه
+    expect(CATEGORY_EXERCISE_FILTER.reading.focus).toContain('lang_phonology');
+    expect(CATEGORY_EXERCISE_FILTER.math.focus).toContain('number_sense');
+    expect(CATEGORY_EXERCISE_FILTER.ef.focus).toContain('attention');
+    expect(CATEGORY_EXERCISE_FILTER.heart.focus).toContain('heart');
   });
 
   it('readingRoomRows — فقط published، تازه‌تر اول، نگاشت خواندنی سطر با بج کهنگی freshnessBadgeOf', () => {
