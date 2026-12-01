@@ -14,7 +14,7 @@
 import { execFileSync } from 'node:child_process';
 
 const QUERIES = [
-  ['وضعیت رکوردها (منتشر/پیش‌نویس/حذف‌شده)', `SELECT status, COUNT(*) AS n FROM exercises WHERE deleted_at IS NULL GROUP BY status`],
+  ['وضعیت رکوردها (منتشر=1/پیش‌نویس=0 — جدول exercises ستون status ندارد)', `SELECT published, COUNT(*) AS n FROM exercises WHERE deleted_at IS NULL GROUP BY published`],
   ['حذف‌شده‌های نرم (خارج از بانک)', `SELECT COUNT(*) AS n FROM exercises WHERE deleted_at IS NOT NULL`],
   ['توزیع نوع تمرین (format)', `SELECT format, COUNT(*) AS n FROM exercises WHERE deleted_at IS NULL GROUP BY format ORDER BY n DESC`],
   ['توزیع مخاطب (ستون 0138 — فعلاً معمولاً خالی)', `SELECT audience, COUNT(*) AS n FROM exercises WHERE deleted_at IS NULL AND audience IS NOT NULL AND audience != '' GROUP BY audience ORDER BY n DESC`],
@@ -29,12 +29,16 @@ const QUERIES = [
 ];
 
 function runQuery(sql) {
-  const out = execFileSync('npx', ['wrangler', 'd1', 'execute', 'center-system-db', '--remote', '--json', '--command', sql], {
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-    timeout: 120_000,
-    shell: true
-  });
+  const opts = { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 120_000 };
+  let out;
+  try {
+    // بدون shell — SQL پرانتز/گلوشن دارد و زیر sh می‌شکند
+    out = execFileSync('npx', ['wrangler', 'd1', 'execute', 'center-system-db', '--remote', '--json', '--command', sql], opts);
+  } catch (e) {
+    // fallback برای نصب‌هایی که npx مستقیم در execFile نمی‌افتد — SQL به‌صورت $1 نقل‌قول‌شده می‌گذرد
+    if (e.code !== 'ENOENT') throw e;
+    out = execFileSync('sh', ['-c', 'npx wrangler d1 execute center-system-db --remote --json --command "$1"', 'sh', sql], opts);
+  }
   const parsed = JSON.parse(out);
   const rows = parsed?.[0]?.results ?? parsed?.results ?? [];
   return rows;
