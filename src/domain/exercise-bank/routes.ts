@@ -100,10 +100,6 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    const audienceKeys = (c.req.query('audience') ?? '') // ستون مخاطب (کلید بستهٔ EXERCISE_AUDIENCES)
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
     const result = await service.list(
       {
         q: c.req.query('q') || undefined,

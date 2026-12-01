@@ -301,10 +301,6 @@ export const EXERCISE_AUDIENCES = ['child', 'therapist', 'family', 'teacher'] as
 
 export const EXERCISE_DURATION_MAX_MINUTES = 600;
 
-export const EXERCISE_AUDIENCES = ['child', 'therapist', 'family', 'teacher'] as const; // مخاطب تمرین — سند جهت‌گیری بانک تمرین §۵؛ مقادیر نهایی پس از ممیزی داده تثبیت می‌شوند
-
-export const EXERCISE_DURATION_MAX_MINUTES = 600; // سقف «مدت تقریبی» ثبت‌شدنی — شناسنامهٔ تمرین §۴ (اختیاری)
-
 export const EXERCISE_TITLE_MAX = 150;
 
 export const EXERCISE_DESCRIPTION_MAX = 2000;

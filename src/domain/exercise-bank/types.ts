@@ -10,10 +10,6 @@ export type ExerciseAudience = 'child' | 'therapist' | 'family' | 'teacher';
 
 export type ExerciseSort = 'newest' | 'updated' | 'alpha';
 
-export type ExerciseAudience = 'child' | 'therapist' | 'family' | 'teacher'; // مخاطب تمرین — بستهٔ بسته در constants.ts (EXERCISE_AUDIENCES)
-
-export type ExerciseSort = 'newest' | 'updated' | 'alpha'; // تازه‌ترین / آخرین به‌روزرسانی / الفبایی — سند متن‌ها §۱
-
 export type AssignmentVia = 'bot' | 'panel';
 export type AssignmentStatus = 'assigned' | 'done' | 'corrected' | 'cancelled';
 export interface ExerciseFileMeta {
