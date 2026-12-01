@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --text: #111827; --text-sub: #6B7280; --border: #E5E7EB; --connector: #94A3B8; }
+  body { font-family: 'FreeSans', sans-serif; background: #FFFFFF; color: var(--text); -webkit-font-smoothing: antialiased; }
+  #root { width: fit-content; min-width: 1080px; margin: 0 auto; padding: 48px 44px; }
+  .flow-title { font-size: 24px; font-weight: 700; text-align: center; direction: rtl; }
+  .flow-subtitle { font-size: 14px; color: var(--text-sub); text-align: center; margin-top: 8px; direction: rtl; }
+  .phase-group { background: #F8FAFC; border-radius: 12px; padding: 20px 24px; margin-bottom: 0; }
+  .phase-title { font-size: 17px; font-weight: 700; padding: 10px 16px; border-radius: 8px; margin-bottom: 14px; direction: rtl; display: flex; align-items: center; gap: 10px; }
+  .you-are-here { font-size: 12px; font-weight: 700; background: #FFF7ED; color: #92400E; border: 1.5px solid #F59E0B; border-radius: 20px; padding: 3px 12px; }
+  .phase-steps { display: flex; flex-direction: column; gap: 8px; padding-left: 12px; }
+  .phase-step { font-size: 14px; color: var(--text); padding: 8px 14px; background: white; border-radius: 6px; border: 1px solid var(--border); direction: rtl; text-align: right; line-height: 1.7; }
+  .phase-step .step-num { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; font-size: 12px; font-weight: 600; margin-left: 8px; }
+  .arrow { text-align: center; color: var(--connector); font-size: 24px; margin: 6px 0; }
+  .flow-legend { display: flex; gap: 24px; justify-content: center; margin-top: 28px; padding: 14px 24px; background: #F9FAFB; border-radius: 8px; border: 1px solid #E5E7EB; }
+  .legend-item { font-size: 13px; color: #4B5563; direction: rtl; }
+  /* Scheme B — طیف خاکستری-آبی (۶ فاز) */
+  .phase-0 .phase-title { background: #F8FAFC; color: #334155; border-left: 4px solid #94A3B8; }
+  .phase-0 .step-num { background: #F1F5F9; color: #475569; }
+  .phase-1 .phase-title { background: #F1F5F9; color: #334155; border-left: 4px solid #7B8FA3; }
+  .phase-1 .step-num { background: #E2E8F0; color: #475569; }
+  .phase-2 .phase-title { background: #E8EDF3; color: #2D4156; border-left: 4px solid #6B809A; }
+  .phase-2 .step-num { background: #DBEAFE; color: #2D4156; }
+  .phase-3 .phase-title { background: #E2E8F0; color: #283C52; border-left: 4px solid #5B7590; }
+  .phase-3 .step-num { background: #D0D9E4; color: #283C52; }
+  .phase-4 .phase-title { background: #DAE1EB; color: #23364D; border-left: 4px solid #4B6A87; }
+  .phase-4 .step-num { background: #C7D2E0; color: #23364D; }
+  .phase-5 .phase-title { background: #D2DAE5; color: #1E3048; border-left: 4px solid #3B5F7D; }
+  .phase-5 .step-num { background: #BFC9D8; color: #1E3048; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="flow-title">رودمپ بازنگری کتابخانهٔ مداخلات — از مشورت تا بازنشستگی ماژول قدیمی</div>
+  <div class="flow-subtitle">شش فاز · فاز ۱ همین جلسهٔ مشورت است · نسخهٔ 1.27.107 · ۱۴۰۵/۰۹/۱۰</div>
+  <div style="height:28px"></div>
+
+  <div class="phase-group phase-0">
+    <div class="phase-title">فاز ۰ · وضع موجود — سایت زنده با 1.27.107</div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۱</span>۳۰ مدخل منتشر + ۵۳ مهارت + ۹ بازی + تجربهٔ میدان پنج‌نوعه — عملکردی کامل</div>
+      <div class="phase-step"><span class="step-num">۲</span>دستهٔ ۲۲ (بازنگری سبکی فیلدبهفیلد متن‌ها) اجرا و کامیت شده؛ انتشارش عمداً نگه داشته شده</div>
+      <div class="phase-step"><span class="step-num">۳</span>نارضایتی معماری است، نه عملکرد: دو منبع حقیقت، ویرایش‌ناپذیری، دو ماژول موازی تمرین</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="phase-group phase-1">
+    <div class="phase-title"><span>فاز ۱ · مشورت — این بسته</span><span class="you-are-here">شما اینجا هستید</span></div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۴</span>بررسی سه سند (نقشهٔ کد · همهٔ متن‌ها · UI تایپ‌دار) + دو نقشهٔ طراحی با مشاور</div>
+      <div class="phase-step"><span class="step-num">۵</span>تصمیم ۱ — تک‌منبع حقیقت متن‌ها: DB با ویرایش درون‌برنامه‌ای / md با پایپ‌لاین سبک‌تر / ابقای JS</div>
+      <div class="phase-step"><span class="step-num">۶</span>تصمیم ۲ — گردش ویرایش و گوتی · تصمیم ۳ — سرنوشت شش‌بخشی و «سطح شواهد»</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="phase-group phase-2">
+    <div class="phase-title">فاز ۲ · بازطراحی مدل محتوا</div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۷</span>مهاجرت متن‌های hardcode به تک‌منبعِ تصمیم‌گرفته‌شده در فاز ۱</div>
+      <div class="phase-step"><span class="step-num">۸</span>ساده‌سازی پایپ‌لاین شارژ — ویرایش محتوا بدون کامیت مهندسی</div>
+      <div class="phase-step"><span class="step-num">۹</span>تکلیف گردش داوری مرده: فعال‌سازی یا حذف endpointهای submit/review</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="phase-group phase-3">
+    <div class="phase-title">فاز ۳ · بازطراحی UI کتابخانه</div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۱۰</span>سه‌لایهٔ تو‌در‌تو + فیلترها بر اساس تصمیم‌های فاز ۱</div>
+      <div class="phase-step"><span class="step-num">۱۱</span>جست‌وجوی متنی روی مدخل‌ها + خلاصهٔ تجربهٔ میدان در نقطهٔ تصمیم (پیکر جلسه)</div>
+      <div class="phase-step"><span class="step-num">۱۲</span>مرز با ماژول تمرین: خوراک‌گیری بانک کارت از کتابخانه</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="phase-group phase-4">
+    <div class="phase-title">فاز ۴ · ادغام و بازنشستگی</div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۱۳</span>مهاجرت متن‌ها و فیلترهای /#/exercises به کتابخانه — ساختار داده از امروز خوراک تمرین‌ها را می‌بلعد</div>
+      <div class="phase-step"><span class="step-num">۱۴</span>بازنشستگی /#/exercises و روت‌های قدیمی با حفظ دیپ‌لینک نرم</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="phase-group phase-5">
+    <div class="phase-title">فاز ۵ · انتشار نسخه‌دار</div>
+    <div class="phase-steps">
+      <div class="phase-step"><span class="step-num">۱۵</span>بازتولید library-import.sql + مایگریشن متن تازه + بامپ هم‌زمان چهار گیت نسخه</div>
+      <div class="phase-step"><span class="step-num">۱۶</span>دپلوی زنده + راستی‌آزمایی ۳۰/۳۰ روی سایت + پایش کهنگی ۱۸۰ روزه</div>
+    </div>
+  </div>
+
+  <div class="flow-legend">
+    <div class="legend-item">هر تصمیم فاز ۱ مستقیم به فازهای ۲ و ۳ مهاجرت می‌کند — ترتیب فازهای ۴ و ۵ پس از پایداری مدل محتوا</div>
+  </div>
+</div>
+</body>
+</html>
