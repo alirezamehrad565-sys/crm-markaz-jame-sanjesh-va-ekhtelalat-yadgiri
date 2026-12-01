@@ -260,7 +260,7 @@ export function createDocsService(deps: DocsDeps): DocsService {
       const rows = await db.query<DocRow>(
         `SELECT ${DOC_COLS} FROM docs d JOIN staff s ON s.id = d.created_by
           WHERE ${where.join(' AND ')}
-          ORDER BY d.created_at DESC, d.id DESC
+          ORDER BY d.created_at DESC, d.rowid DESC
           LIMIT ${limit + 1} OFFSET ${Math.max(0, opts.offset)}`,
         params
       );

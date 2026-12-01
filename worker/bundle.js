@@ -45220,7 +45220,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.109";
+var APP_VERSION = "1.27.110";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -65685,7 +65685,7 @@ function createDocsService(deps) {
       const rows = await db.query(
         `SELECT ${DOC_COLS} FROM docs d JOIN staff s ON s.id = d.created_by
           WHERE ${where.join(" AND ")}
-          ORDER BY d.created_at DESC, d.id DESC
+          ORDER BY d.created_at DESC, d.rowid DESC
           LIMIT ${limit + 1} OFFSET ${Math.max(0, opts.offset)}`,
         params
       );
