@@ -10,6 +10,11 @@
       "version": "5.3.3",
       "installedAt": 1796109075454,
       "ownerHandle": "dietrichgebert"
+    },
+    "@dietrichgebert/ponytail-audit": {
+      "version": "5.3.3",
+      "installedAt": 1796114085440,
+      "ownerHandle": "dietrichgebert"
     }
   }
 }

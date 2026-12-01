@@ -77,7 +77,8 @@ const NAV = [
   { hash: '#/archive', label: 'آرشیو', icon: 'archive', group: 'دانش‌آموزان', roles: ['manager', 'secretary'] },
   { hash: '#/treatment-plans', label: 'طرح درمان', icon: 'clipboard', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // 
   { hash: '#/exercises', label: 'بانک تمرین‌ها', icon: 'grid', group: 'ارزیابی و درمان' }, // بازطراحی بانک تمرین — کاتالوگ واحد جست‌وجوپذیر
-  { hash: '#/library', label: 'کتابخانهٔ مداخلات', icon: 'book', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // گام ۶ رودمپ فاز ۱ — گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار
+  // بازنشانی ماژول کتابخانه از پیمایش اصلی (تصمیم مالک — سند مهاجرت §۱: «گروه‌های ثابت از لندینگ و پیمایش اصلی حذف شوند»)؛
+  // دادهٔ ۳۰ مدخل حفظ است، مسیر #/library برای لینک عمیق/بازبینی ثبت مانده و پیکر جلسه (library-pick) دست‌نخورده است
   { hash: '#/games', label: 'بازی‌ها', icon: 'gamepad', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // ۱.۲۵.۲۰ — پیش‌نمایش درمانگر
   { hash: '#/outbox', label: 'صندوق اعلان‌ها', icon: 'bell', group: 'مرکز', roles: ['manager', 'secretary'] },
   { hash: '#/clearbook', label: 'کلر بوک مرکز', icon: 'book', group: 'مرکز', roles: ['manager', 'secretary'] }, // 
