@@ -39,7 +39,7 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
       textInput.disabled = !canEdit;
 
       const typeSel = typeSelect(card.type, {
-        onchange: (v) => { state[i].type = v; if (v !== 'event') return; }
+        onchange: (v) => { state[i].type = v; }
       });
       typeSel.disabled = !canEdit;
 

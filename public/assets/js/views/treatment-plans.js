@@ -43,7 +43,15 @@ function openEditor(tpl, targets, { onSaved }) {
     const cards = cardListEditor({ items: data.items ?? [], showDone: false, canEdit: true });
 
     const ttlPreview = el('span', { class: 'tpl-session__ttl' }, titleInput.value.trim() || 'بدون عنوان');
-    titleInput.addEventListener('input', () => { ttlPreview.textContent = titleInput.value.trim() || 'بدون عنوان'; });
+    const syncRowLabels = () => {
+      const t = titleInput.value.trim() || 'بدون عنوان';
+      ttlPreview.textContent = t;
+      const moves = block.querySelectorAll('.tpl-session__move');
+      moves[0]?.setAttribute('aria-label', `انتقال جلسه «${t}» به بالا`);
+      moves[1]?.setAttribute('aria-label', `انتقال جلسه «${t}» به پایین`);
+      block.querySelector('.tpl-session__del')?.setAttribute('aria-label', `حذف جلسه «${t}» از طرح`);
+    };
+    titleInput.addEventListener('input', syncRowLabels);
 
     const block = el('div', { class: `tpl-session${open ? ' is-open' : ''}`, draggable: true },
       el('div', { class: 'tpl-session__head' },
@@ -60,7 +68,7 @@ function openEditor(tpl, targets, { onSaved }) {
           onclick: () => { const p = block.previousElementSibling; if (p) { sessionBlocks.insertBefore(block, p); renumber(); } } }, icon('chevU', 13)),
         el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به پایین', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به پایین`,
           onclick: () => { const n = block.nextElementSibling; if (n) { sessionBlocks.insertBefore(n, block); renumber(); } } }, icon('chevD', 13)),
-        el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف این جلسه از طرح', 'aria-label': `حذف جلسه «${titleInput.value.trim() || 'بدون عنوان'}» از طرح`,
+        el('button', { class: 'btn btn--ghost btn--sm tpl-session__del', type: 'button', title: 'حذف این جلسه از طرح', 'aria-label': `حذف جلسه «${titleInput.value.trim() || 'بدون عنوان'}» از طرح`,
           onclick: () => { block.remove(); renumber(); } }, icon('trash', 13))),
       el('div', { class: 'tpl-session__body' },
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'عنوان جلسه'), titleInput),
@@ -131,7 +139,17 @@ function openEditor(tpl, targets, { onSaved }) {
     const title = titleInput.value.trim();
     if (title.length < 2) { toast('عنوان طرح را بنویسید'); titleInput.setAttribute('aria-invalid', 'true'); titleInput.focus(); return; }
     titleInput.removeAttribute('aria-invalid');
-    const sessions = [...sessionBlocks.children].map((b) => b._collect()).filter((s) => s.title);
+    const collected = [...sessionBlocks.children].map((b) => b._collect());
+    const skipped = collected.filter((s) => !s.title && (s.plan || s.criterion || s.items.length > 0));
+    if (skipped.length > 0) {
+      const go = await confirmModal({
+        title: 'جلسهٔ بی‌عنوان',
+        message: `${fa(skipped.length)} جلسهٔ بدون عنوان، ولی با متن یا کارتِ پرشده دارید — این جلسه‌ها در ذخیره نمی‌آیند. عنوانشان را بنویسید یا حذفشان کنید، یا ذخیرهٔ جلسه‌های عنوان‌دار ادامه یابد؟`,
+        confirmLabel: 'ذخیرهٔ جلسه‌های عنوان‌دار'
+      });
+      if (!go) return;
+    }
+    const sessions = collected.filter((s) => s.title);
     const payload = {
       title,
       description: descTa.value.trim() || null,

@@ -73,7 +73,7 @@ describe('tutorial-gate — دفاع دوکاناله', () => {
 describe('tutorial-gate — سیم‌کشی شل (چانک تور در وب fetch نمی‌شود)', () => {
   it('هوک app.js: داخل loadCurrentUser().then، با گارد __DESKTOP_SHELL__ و dynamic import تور', () => {
     expect(APP_JS).toContain('loadCurrentUser().then((ok) => {');
-    expect(APP_JS).toContain('/* __TUTORIAL_HOOK__ */');
+    expect(APP_JS).toContain('.then((setupRan) =>');
     expect(APP_JS).toContain('globalThis.__DESKTOP_SHELL__ === true');
     expect(APP_JS).toContain("import('../../../src/tutorial/index.ts')");
     expect(APP_JS).toContain('maybeStartTutorial');

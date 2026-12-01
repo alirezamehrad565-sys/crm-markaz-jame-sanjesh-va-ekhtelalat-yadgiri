@@ -121,11 +121,11 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
       ]);
 
       let activeConflicts = 0;
-      const activeStaffIds = new Set(dayAppointments.filter((a) => a.status === 'scheduled').map((a) => a.staffId));
-      for (const staffId of activeStaffIds) {
-        const found = await conflicts.findConflicts(staffId, range.start, range.end);
-        activeConflicts += found.length;
-      }
+      const activeStaffIds = dayAppointments.filter((a) => a.status === 'scheduled').map((a) => a.staffId);
+      const conflictLists = await Promise.all(
+        [...new Set(activeStaffIds)].map((staffId) => conflicts.findConflicts(staffId, range.start, range.end))
+      );
+      activeConflicts = conflictLists.reduce((sum, found) => sum + found.length, 0);
 
       const attendanceStats = computeAttendanceStats(dayAppointments);
       return {

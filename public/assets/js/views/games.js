@@ -91,12 +91,8 @@ async function openPreview(pkg) {
     toastError(err);
     return;
   }
-  const win = window.open(data.url, '_blank', 'noopener');
-  if (!win) {
-    toast('مرورگر باز شدن تب پیش‌نمایش را بست — اجازهٔ پاپ‌آپ را به سامانه بدهید و دوباره «پیش‌نمایش» را بزنید.', 'warning');
-    return;
-  }
-  toast('پیش‌نمایش باز شد — هیچ داده‌ای ثبت نمی‌شود و ۳۰ دقیقه اعتبار دارد.', 'success');
+  window.open(data.url, '_blank', 'noopener');
+  toast('پیش‌نمایش در تب تازه باز شد — هیچ داده‌ای ثبت نمی‌شود و ۳۰ دقیقه اعتبار دارد.', 'success');
 }
 
 async function publishPkg(pkg, onDone) {

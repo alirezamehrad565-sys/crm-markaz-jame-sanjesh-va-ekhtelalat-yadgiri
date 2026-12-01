@@ -5,7 +5,9 @@ import {
   WAITLIST_LIST_LIMIT,
   WAITLIST_QUEUE_STATUSES,
   currentSchoolYear,
-  jalaliToGregorianYmd
+  jalaliToGregorianYmd,
+  likePattern,
+  sanitizeFaQuery
 } from '@core/shared';
 import { ConflictError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
@@ -266,7 +268,7 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
         params.push(filters.priority);
       }
       if (filters.q && filters.q.trim()) {
-        const pattern = `%${filters.q.trim()}%`;
+        const pattern = likePattern(sanitizeFaQuery(filters.q));
         conditions.push('(w.first_name LIKE ? OR w.last_name LIKE ? OR w.phone LIKE ? OR (w.first_name || \' \' || w.last_name) LIKE ?)');
         params.push(pattern, pattern, pattern, pattern);
       }

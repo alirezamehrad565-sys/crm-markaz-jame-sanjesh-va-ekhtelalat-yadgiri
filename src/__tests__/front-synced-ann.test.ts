@@ -16,7 +16,7 @@ describe('گیت فرانت rust-f15 — بنر اطلاعیه‌های سینک
     expect(banners).toContain('از مرکز — سینک میز');
     expect(banners).toContain('Number(a.active) === 1');
     expect(banners).toContain('const syncedIds = new Set()');
-    expect(banners).toContain('تولید وب این منبع ندارد');
+    expect(banners).toMatch(/const syncedIds = new Set\(\);\s*try \{\s*const synced = await api\.getDetached\('\/api\/internal\/sync\/announcements'\);[\s\S]*?\} catch \{\s*\}/);
   });
 
   it('مسیر سرور پشت گیت میز + سشن کارمند؛ فهرست جدیدترین‌اول با سقف ۵۰', () => {

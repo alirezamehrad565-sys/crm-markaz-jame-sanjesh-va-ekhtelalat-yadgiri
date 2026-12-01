@@ -40,6 +40,21 @@ function walk(dir: string): string[] {
 
 interface Site { rel: string; line: number }
 
+const BOUNDED_SITES: Record<string, number> = {
+  'domain/appointment-core/repository.ts': 1,
+  'application/backup/service.ts': 2,
+  'domain/case-events/service.ts': 4,
+  'domain/center-kpi/service.ts': 3,
+  'application/cp-content/sync.ts': 1,
+  'domain/games/service.ts': 1,
+  'application/instance-sync/runner.ts': 1,
+  'application/instance-sync/service.ts': 2,
+  'domain/ot-engine/service.ts': 1,
+  'application/reports/service.ts': 1,
+  'application/setup/routes.ts': 1,
+  'application/special-needs/service.ts': 1
+};
+
 function scanSites(): Site[] {
   const sites: Site[] = [];
   for (const file of walk(SRC)) {
@@ -53,21 +68,21 @@ function scanSites(): Site[] {
   return sites;
 }
 
-describe('گیت پویش IN-list — هر سازندهٔ IN یا تکه‌بندی‌شده است یا مستند/بدهیِ ثبت‌شده', () => {
-  const sites = scanSites();
-  const marked = (s: Site, all: string[]): boolean => {
-    return all.slice(s.line - 1, s.line + 3).some((l) => l.includes('IN-bounded'));
-  };
+function sitesPerFile(sites: Site[]): Record<string, number> {
+  const byFile: Record<string, number> = {};
+  for (const s of sites) byFile[s.rel] = (byFile[s.rel] ?? 0) + 1;
+  return byFile;
+}
 
-  test('۱ — هر سازندهٔ IN بدون نشان باید دقیقاً یکی از ردیف‌های بدهی ثبت‌شده باشد', () => {
-    const byFile: Record<string, number> = {};
-    for (const s of sites) if (!marked(s, readFileSync(join(SRC, s.rel), 'utf8').split('\n'))) {
-      byFile[s.rel] = (byFile[s.rel] ?? 0) + 1;
-    }
-    const debtFiles = Object.keys(REMAINING_DEBT);
-    expect(Object.keys(byFile).sort()).toEqual(debtFiles.sort());
-    for (const [f, spec] of Object.entries(REMAINING_DEBT)) {
-      expect(byFile[f] ?? 0, `بدهی ${f} فقط-کاهش‌پذیر است — تبدیل شد؟ ردیف را از دفتر حذف کنید`).toBe(spec.count);
+describe('گیت پویش IN-list — هر سازندهٔ IN یا تکه‌بندی‌شده است یا بدهیِ ثبت‌شده', () => {
+  const byFile = sitesPerFile(scanSites());
+
+  test('۱ — شمار سازنده‌های IN هر فایل باید دقیقاً برابر دفتر (تکه‌بندی‌شده + بدهی) باشد', () => {
+    const ledger: Record<string, number> = { ...BOUNDED_SITES };
+    for (const [f, spec] of Object.entries(REMAINING_DEBT)) ledger[f] = (ledger[f] ?? 0) + spec.count;
+    expect(Object.keys(byFile).sort()).toEqual(Object.keys(ledger).sort());
+    for (const [f, n] of Object.entries(ledger)) {
+      expect(byFile[f] ?? 0, `شمار سازنده‌های ${f} از دفتر منحرف شده — اگر تبدیل شد بدهی را کم کنید، اگر سازندهٔ تازه است ردیف دفتر اضافه کنید`).toBe(n);
     }
   });
 
@@ -79,10 +94,9 @@ describe('گیت پویش IN-list — هر سازندهٔ IN یا تکه‌بن�
     expect(inPlaceholders(3)).toBe('?, ?, ?');
   });
 
-  test('۳ — نقاط محدودِ مستند نشان «IN-bounded» دارند و شمارشان پایدار است', () => {
-    const allLines = new Map<string, string[]>();
-    for (const s of sites) allLines.set(s.rel, readFileSync(join(SRC, s.rel), 'utf8').split('\n'));
-    const markedSites = sites.filter((s) => marked(s, allLines.get(s.rel)!));
-    expect(markedSites.length).toBe(19);
+  test('۳ — شمار کل جایگاه‌ها و سهم دو دفتر پایدار است', () => {
+    expect(Object.values(byFile).reduce((a, b) => a + b, 0)).toBe(38);
+    expect(Object.values(BOUNDED_SITES).reduce((a, b) => a + b, 0)).toBe(19);
+    expect(Object.values(REMAINING_DEBT).reduce((a, s) => a + s.count, 0)).toBe(19);
   });
 });

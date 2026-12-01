@@ -18,7 +18,7 @@ describe('۱.۲۷.۱۶ — فلوی ویرایش سوابق در تب «ثبت �
 
   it('ثبت/لیست روی روزِ انتخابی — نه فقط امروز', () => {
     expect(screening).toMatch(/api\.get\(`\/api\/screening\$\{qs\(\{ from: selected, to: selected \}\)\}`\)/);
-    expect(screening).toMatch(/day: selected, \/\* ۱\.۲۷\.۱۶/);
+    expect(screening).toMatch(/day: selected,\s*birth_date: extra\.birthDate/);
     expect(screening).toMatch(/در این روز قبلاً ثبت شده/);
     expect(screening).toMatch(/isToday \? 'لیست روز سنجش امروز' : `لیست روز سنجش — \$\{formatJalaliFull\(selected\)\}`/);
     expect(screening).toMatch(/ثبتِ جاافتاده یا اصلاحِ اشتباهِ همین روز از فرم پایین ممکن است/);

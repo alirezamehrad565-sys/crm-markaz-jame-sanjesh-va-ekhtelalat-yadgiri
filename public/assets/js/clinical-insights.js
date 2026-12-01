@@ -1194,12 +1194,16 @@ function decisionButtons(path, { student, refresh, canDecide }) {
   if (!canDecide) return null;
   if (!['suggested', 'reviewed'].includes(path.status)) return null;
 
-  const decide = (payload, okMsg) => async () => {
+  const decide = async (payload, okMsg) => {
     try {
       await api.post(`/api/clinical-paths/${path.id}/decision`, payload);
       toast(okMsg, 'success');
       refresh();
-    } catch (err) { toastError(err); }
+      return true;
+    } catch (err) {
+      toastError(err);
+      return false;
+    }
   };
 
   const editTarget = async () => {
@@ -1219,8 +1223,7 @@ function decisionButtons(path, { student, refresh, canDecide }) {
       ],
       onSubmit: async (vals) => {
         if (!vals.target_key) { toast('هدف جدید را انتخاب کنید'); return false; }
-        await decide({ action: 'edit', target_key: vals.target_key, note: vals.note || null }, 'اصلاح ثبت شد — مسیر «بازبینی‌شده» شد')();
-        return true;
+        return decide({ action: 'edit', target_key: vals.target_key, note: vals.note || null }, 'اصلاح ثبت شد — مسیر «بازبینی‌شده» شد');
       }
     });
   };
@@ -1234,8 +1237,7 @@ function decisionButtons(path, { student, refresh, canDecide }) {
       ],
       onSubmit: async (vals) => {
         if (!vals.note?.trim()) { toast('رد بدون یادداشت مجاز نیست'); return false; }
-        await decide({ action: 'reject', note: vals.note.trim() }, 'رد ثبت شد — مسیر بسته شد')();
-        return true;
+        return decide({ action: 'reject', note: vals.note.trim() }, 'رد ثبت شد — مسیر بسته شد');
       }
     });
   };
@@ -1248,8 +1250,7 @@ function decisionButtons(path, { student, refresh, canDecide }) {
         { name: 'note', type: 'textarea', label: 'چه چیزی کم است؟ (مثلاً: چک‌لیست معلم نیامده)', rows: 2 }
       ],
       onSubmit: async (vals) => {
-        await decide({ action: 'need_info', note: vals.note?.trim() || null }, 'ثبت شد — مسیر «بازبینی‌شده» شد')();
-        return true;
+        return decide({ action: 'need_info', note: vals.note?.trim() || null }, 'ثبت شد — مسیر «بازبینی‌شده» شد');
       }
     });
   };
@@ -1261,7 +1262,7 @@ function decisionButtons(path, { student, refresh, canDecide }) {
         message: 'مسیر مداخله فعال می‌شود و چک‌لیست مراحل برای اجرا باز می‌شود. «هدف درمانی نهایی» همین‌جا ثبت می‌شود.',
         confirmLabel: 'تأیید و فعال‌سازی'
       });
-      if (ok) await decide({ action: 'confirm' }, 'مسیر مداخله فعال شد')();
+      if (ok) await decide({ action: 'confirm' }, 'مسیر مداخله فعال شد');
     } }, icon('check', 15), 'تأیید و فعال‌سازی'),
     el('button', { class: 'btn btn--soft btn--sm', onclick: editTarget }, icon('edit', 15), 'اصلاح هدف'),
     el('button', { class: 'btn btn--soft btn--sm', onclick: needInfo }, icon('bell', 15), 'نیاز به اطلاعات بیشتر'),

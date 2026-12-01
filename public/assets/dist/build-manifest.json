@@ -1,6 +1,6 @@
 {
   "_comment": "مانیفست باندل کلاینت؛ گات بودجه (perf-budget.mjs) از این می‌خواند. فایل ساخته‌شده است — دستی ویرایش نشود.",
-  "boot": "boot.MFSFOQXA.js",
+  "boot": "boot.GHGUOACQ.js",
   "bootImports": [
     "chunk.KPX3C6MD.js",
     "chunk.UDMLADGL.js",
@@ -28,9 +28,9 @@
       "role": "lazy"
     },
     {
-      "name": "boot.MFSFOQXA.js",
-      "raw": 82634,
-      "gz": 25869,
+      "name": "boot.GHGUOACQ.js",
+      "raw": 83105,
+      "gz": 26000,
       "role": "boot"
     },
     {
@@ -91,12 +91,6 @@
       "name": "chunk.CMGVR3JQ.js",
       "raw": 393,
       "gz": 280,
-      "role": "lazy"
-    },
-    {
-      "name": "chunk.EYQZYPI7.js",
-      "raw": 13545,
-      "gz": 4808,
       "role": "lazy"
     },
     {
@@ -202,6 +196,12 @@
       "role": "lazy"
     },
     {
+      "name": "chunk.PZHQJIG7.js",
+      "raw": 13554,
+      "gz": 4808,
+      "role": "lazy"
+    },
+    {
       "name": "chunk.QB2L376P.js",
       "raw": 2378,
       "gz": 1146,
@@ -274,9 +274,9 @@
       "role": "lazy"
     },
     {
-      "name": "exercises.JVJUV5QP.js",
-      "raw": 56967,
-      "gz": 16178,
+      "name": "exercises.4W7SMULD.js",
+      "raw": 56982,
+      "gz": 16196,
       "role": "lazy"
     },
     {
@@ -304,9 +304,9 @@
       "role": "lazy"
     },
     {
-      "name": "games.ZMHETUIL.js",
-      "raw": 13447,
-      "gz": 4797,
+      "name": "games.JYBXPVTG.js",
+      "raw": 13248,
+      "gz": 4719,
       "role": "lazy"
     },
     {
@@ -394,9 +394,9 @@
       "role": "lazy"
     },
     {
-      "name": "staff.JGAECK3Z.js",
-      "raw": 17327,
-      "gz": 6051,
+      "name": "staff.JZLFXFWP.js",
+      "raw": 17411,
+      "gz": 6080,
       "role": "lazy"
     },
     {
@@ -412,21 +412,21 @@
       "role": "lazy"
     },
     {
-      "name": "student-profile.CEZQEERH.js",
-      "raw": 179969,
-      "gz": 52000,
+      "name": "student-profile.ZIB5WSNL.js",
+      "raw": 179944,
+      "gz": 51994,
       "role": "lazy"
     },
     {
-      "name": "students.IFS6V2WC.js",
-      "raw": 18681,
-      "gz": 6526,
+      "name": "students.LJ6FRMVT.js",
+      "raw": 18911,
+      "gz": 6604,
       "role": "lazy"
     },
     {
-      "name": "treatment-plans.7R2RZSUO.js",
-      "raw": 10989,
-      "gz": 4178,
+      "name": "treatment-plans.7EC3CZAL.js",
+      "raw": 11862,
+      "gz": 4423,
       "role": "lazy"
     },
     {
@@ -462,7 +462,7 @@
   ],
   "totals": {
     "files": 75,
-    "raw": 1425789,
-    "gz": 461728
+    "raw": 1427247,
+    "gz": 462145
   }
 }

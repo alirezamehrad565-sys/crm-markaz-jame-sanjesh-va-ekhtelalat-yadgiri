@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-// @ts-ignore — باندل خالص JS موتور (خارج از tsconfig)
+// @ts-ignore
 import {
   bandForAge, scaledFor, convertIndex, fsiqBandOf, descriptiveClass, num, rawRange,
   validateWechslerInput, NORMS

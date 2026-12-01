@@ -75,7 +75,7 @@ describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) �
     expect(practiceBranch).toContain('شروع!');
     expect(practiceBranch).toContain("kindHero(kindOf(root))");
     expect(practiceBranch).toContain('missionTitleOf(root, intro.name)');
-    expect(sessionJs).toContain('مدار قدیمی');
+    expect(sessionJs).toContain("card('سلام!', 'برای شروع، صفحه را لمس کن')");
   });
 
   it('ادامه از INTRO فقط با دکمهٔ بزرگ — بدون شنوندهٔ لمس سراسری روی صفحه', () => {

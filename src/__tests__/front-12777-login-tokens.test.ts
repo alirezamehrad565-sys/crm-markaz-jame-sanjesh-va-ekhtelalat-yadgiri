@@ -17,12 +17,12 @@ describe('گیت B1 — صفحهٔ ورود ۱.۲۷.۷۷', () => {
 
   it('② شعاع‌های ورود توکن‌اند (لوگو radius-lg، نوار radius-full)', () => {
     expect(views).toContain('width: 80px; height: 80px; border-radius: var(--radius-lg);');
-    expect(views).toContain('border-radius: var(--radius-full); /* ۱.۲۷.۷۷ — توکن‌شد */');
+    expect(views).toContain('border-radius: var(--radius-full);\n  background: var(--grad-primary');
     expect(views).not.toContain('border-radius: 999px;\n  background: var(--grad-primary');
   });
 
   it('③ لایهٔ ورود و دکمهٔ تم روی مقیاس z معنایی‌اند', () => {
-    expect(views).toContain('z-index: var(--z-popover); /* ۱.۲۷.۷۷ — از literal ۸۰ به مقیاس معنایی */');
+    expect(views).toContain('position: fixed; inset: 0; z-index: var(--z-popover);');
     expect(views).toMatch(/\.login__theme \{[^}]*z-index: var\(--z-row-menu\)/);
     expect(base).toContain('--z-popover: 80; --z-row-menu: 90;');
   });

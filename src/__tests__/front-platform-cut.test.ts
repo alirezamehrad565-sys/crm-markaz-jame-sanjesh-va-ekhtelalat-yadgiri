@@ -18,12 +18,15 @@ describe('POLISH-4 M2 — قطع پلتفرمی پنل سلامت/ویزارد �
   });
 
   test('بنر ابری و هدایت اولین‌اجرا روی وب نمی‌آیند', () => {
-    expect(APP).toContain('بنر ابری فقط پوستهٔ میز');
-    expect(APP).toContain('هدایت اولین‌اجرای ابری فقط پوستهٔ میز');
-    const bannerAt = APP.indexOf('بنر ابری فقط پوستهٔ میز');
-    const armAt = APP.indexOf('هدایت اولین‌اجرای ابری فقط پوستهٔ میز');
+    expect(APP).toContain('function withCloudSetupBanner(dashboardRender)');
+    expect(APP).toContain('function armFirstRunCloudSetup()');
+    const bannerAt = APP.indexOf('function withCloudSetupBanner(dashboardRender)');
+    const armAt = APP.indexOf('function armFirstRunCloudSetup()');
     expect(bannerAt).toBeGreaterThan(-1);
     expect(armAt).toBeGreaterThan(-1);
+    const webCut = 'if (!isDesktopShell()) return;';
+    expect(APP.slice(bannerAt, armAt)).toContain(webCut);
+    expect(APP.slice(armAt)).toContain(webCut);
   });
 
   test('دکمهٔ سربرگ از قبل فقط-میز بوده و دست‌نخورده مانده', () => {

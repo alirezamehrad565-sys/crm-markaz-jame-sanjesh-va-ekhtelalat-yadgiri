@@ -109,7 +109,6 @@ function buildInsert(entry) {
       entry.resourceType,
       entry.resourceId,
       entry.changes ? JSON.stringify(entry.changes) : null,
-      // صراحتِ صدا زننده همیشه برندهٔ زمینهٔ درخواست است (مثلاً میدل‌ور ناظر که بعد از پاسخ می‌نویسد)
       entry.requestId ?? currentRequestId()
     ]
   };
@@ -22399,13 +22398,9 @@ var SETTING_KEYS = {
   SCORING_CONFIG: "scoring_config",
   BOT_USERNAME: "bot_username",
   BOT_ABOUT: "bot_about",
-  // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات، قابل ویرایش توسط کاربر
   BALE_BOT_TOKEN: "bale_bot_token",
-  // ۱.۲۵.۵۷ — توکن بات وقتی env نیست، از DB؛ هرگز در پاسخ GET نمی‌رود
   BACKUP_DESTINATIONS: "backup_destinations",
-  // مقصدهای ارسال پشتیبان به بله (JSON)
   BACKUP_AUTO_SEND: "backup_auto_send"
-  // پشتیبان خودکار شبانه (JSON)
 };
 var BACKUP_MAX_SEND_BYTES = 48 * 1024 * 1024;
 var DEFAULT_SETTINGS = {
@@ -22422,7 +22417,6 @@ var DEFAULT_SETTINGS = {
   [SETTING_KEYS.NOTIFY_BATCH_HOUR]: 18,
   [SETTING_KEYS.BOT_USERNAME]: "",
   [SETTING_KEYS.BOT_ABOUT]: ""
-  // خالی = متن پیش‌فرض خودِ سامانه در templates
 };
 var SCREENING_TARGETS_MAX = 60;
 var DEFAULT_CENTER_HOURS = [
@@ -22472,17 +22466,12 @@ var ALLOWED_EXERCISE_VIDEO_MIME_TYPES = [
   "video/mp4",
   "video/webm",
   "video/quicktime",
-  //.mov
   "video/x-m4v",
   "video/x-msvideo",
-  //.avi
   "video/avi",
   "video/x-matroska",
-  //.mkv
   "video/3gpp",
-  //.3gp
   "video/x-ms-wmv",
-  //.wmv
   "video/mpeg"
 ];
 var ALLOWED_EXERCISE_FILE_MIME_TYPES = [
@@ -22745,7 +22734,6 @@ var CancelAppointmentSchema = external_exports.object({
   version: external_exports.number().int().positive()
 });
 var CopyWeekSchema = external_exports.object({
-  /* ۱.۲۷.۴۸ — کپی هفته بر پایهٔ شنبه (مرز هفتهٔ تقویم) */
   source_week_start: TehranYmdSchema,
   target_week_start: TehranYmdSchema,
   staff_id: UuidSchema.optional(),
@@ -22834,11 +22822,7 @@ var NewEducationHistorySchema = external_exports.object({
   level: external_exports.string().trim().max(EDUCATION_HISTORY_LEVEL_MAX).optional(),
   notes: external_exports.string().trim().max(EDUCATION_HISTORY_NOTE_MAX).optional()
 });
-var StaffUsernameSchema = external_exports.string().trim().min(STAFF_USERNAME_MIN, `\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 ${STAFF_USERNAME_MIN} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`).max(STAFF_USERNAME_MAX, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(
-  /^[A-Za-z0-9._-]+$/,
-  "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0639\u062F\u062F \u0648 \u0646\u0642\u0637\u0647\u060C \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0648 \u0632\u06CC\u0631\u062E\u0637 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A"
-  /* S9-03: تطویل از متن حذف شد؛ رجکس آن را نمی‌پذیرفت */
-);
+var StaffUsernameSchema = external_exports.string().trim().min(STAFF_USERNAME_MIN, `\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 ${STAFF_USERNAME_MIN} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`).max(STAFF_USERNAME_MAX, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(/^[A-Za-z0-9._-]+$/, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0639\u062F\u062F \u0648 \u0646\u0642\u0637\u0647\u060C \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0648 \u0632\u06CC\u0631\u062E\u0637 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
 var StaffPhoneSchema = external_exports.string().trim().min(7, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0644\u0641\u0646 \u06A9\u0648\u062A\u0627\u0647 \u0627\u0633\u062A").max(STAFF_PHONE_MAX, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0644\u0641\u0646 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(/^[0-9+\s-]+$/, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0644\u0641\u0646 \u0641\u0642\u0637 \u0631\u0642\u0645 \u0648 + \u0627\u0633\u062A");
 var StaffPasswordSchema = external_exports.string().min(STAFF_PASSWORD_MIN, `\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 ${STAFF_PASSWORD_MIN} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`).max(STAFF_PASSWORD_MAX, "\u0631\u0645\u0632 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(/\D/, "\u0631\u0645\u0632 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0641\u0642\u0637 \u0631\u0642\u0645 \u0628\u0627\u0634\u062F");
 var NewStaffSchema = external_exports.object({
@@ -22965,7 +22949,6 @@ var UpdateSettingsSchema = external_exports.object({
   notify_waitlist: external_exports.boolean().optional(),
   clinic_phone: external_exports.string().max(30, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0645\u0627\u0633 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional(),
   bot_username: external_exports.string().max(65, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").regex(/^@?[A-Za-z0-9_]*$/, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u0648 \u062E\u0637 \u0632\u06CC\u0631 \u0627\u0633\u062A").optional(),
-  /* ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ رشتهٔ خالی = بازگشت به متن پیش‌فرض سامانه */
   bot_about: external_exports.string().max(BOT_ABOUT_MAX, `\u0645\u062A\u0646 \xAB\u062F\u0631\u0628\u0627\u0631\u0647\u0654 \u0645\u0631\u06A9\u0632\xBB \u062D\u062F\u0627\u06A9\u062B\u0631 ${BOT_ABOUT_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
   notify_batch_hour: external_exports.number().int().min(0, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").max(23, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").optional(),
   screening_targets: external_exports.array(
@@ -23302,11 +23285,9 @@ var NewExerciseSchema = external_exports.object({
   format: ExerciseFormatSchema.default("worksheet"),
   external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
   tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
-  // کلیدهای درخت هدف (پردازش اطلاعات/کارکردهای اجرایی)؛ اعتبار کلید در سرویس بررسی می‌شود
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional().default([]),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional().default(true),
-  // شناسنامهٔ تمرین (0138) — مخاطب بستهٔ بسته؛ متن‌های اختیاری؛ تهی یعنی ثبت نشده (حدس ممنوع — سند مهاجرت §۶)
   audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
   duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
   method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
@@ -23322,11 +23303,9 @@ var UpdateExerciseSchema = external_exports.object({
   format: ExerciseFormatSchema.optional(),
   external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
   tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
-  // جایگزینی کامل پیوندهای هدف؛ نبودن فیلد یعنی بدون تغییر
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional(),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional(),
-  // شناسنامهٔ تمرین (0138) — نبودن فیلد یعنی بدون تغییر؛ null یعنی پاک‌کردن
   audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
   duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
   method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
@@ -23417,35 +23396,25 @@ var IqEvaluationCreateSchema = external_exports.object({
 var ReferralChildSchema = external_exports.object({
   first_name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u06A9\u0648\u062F\u06A9 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(80, "\u0646\u0627\u0645 \u06A9\u0648\u062F\u06A9 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
   birth_date: TehranYmdSchema.nullish(),
-  /* تاریخ تولد شمسیِ تایپی از فرم عمومی — سرویس با jalaliToGregorianYmd به میلادی می‌بَرد؛
-     تبدیل در یک نقطهٔ سمت سرور تا الگوریتم مشترکِ تست‌شدهٔ سامانه تک‌منبع بماند
-     ۱.۲۷.۶۱ — فرم عمومی برای «خالی» null می‌فرستد (قرارداد صفحه)؛ این فیلدها nullish‌اند
-     وگرنه گام آخرِ رفرال با «expected string, received null» رد می‌شد؛ سرویس از قبل null را می‌فهمد */
   birth_date_text: external_exports.string().trim().max(20, "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullish(),
   school_text: external_exports.string().trim().max(120).nullish(),
   grade_text: external_exports.string().trim().max(40).nullish(),
   class_text: external_exports.string().trim().max(40).nullish(),
   concern_category: external_exports.enum(REFERRAL_CATEGORIES).nullish(),
-  /* تلفن ولیّ هر کودک — در ثبت دسته‌ای معلم به‌ازای هر ردیف جدا می‌آید؛
-     در ثبت خانواده خود معرف همان ولیّ است و از referrer_phone استفاده می‌شود */
   guardian_phone: GuardianPhoneSchema.nullish(),
   concern_tags: external_exports.array(external_exports.string().trim().min(2).max(40)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u0628\u0631\u0686\u0633\u0628 \u062F\u063A\u062F\u063A\u0647").optional().default([]),
   concern_text: external_exports.string().trim().max(REFERRAL_CONCERN_MAX).nullish(),
   prior_eval: external_exports.boolean().nullish(),
   prior_eval_note: external_exports.string().trim().max(300).nullish(),
-  /* ۱.۲۷.۳۶ — فرم تکمیلی وضعیت خانواده زیر هر دانش‌آموز (اختیاری؛ «نمی‌دانم» ارسال نمی‌شود) */
   family_culture: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish(),
   family_finance: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish(),
   family_cooperation: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish(),
-  /* ۱.۲۷.۴۶ — «سطح مالی و فرهنگی خانواده» (فیلد ترکیبی مسیر معلم؛ خواست کارفرما) —
-     معلم یک ارزیابی کلی می‌دهد؛ فرهنگی/مالی جدا فقط از فرم تکمیلی خانواده پر می‌شود */
   family_liv: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish()
 });
 var PublicReferralSubmissionSchema = external_exports.object({
   role: external_exports.enum(["family", "teacher"], { message: "\u0646\u0642\u0634 \u0645\u0639\u0631\u0641 \u0628\u0627\u06CC\u062F \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u06CC\u0627 \u0645\u0639\u0644\u0645 \u0628\u0627\u0634\u062F" }),
   referrer_name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0645\u0639\u0631\u0641 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(80, "\u0646\u0627\u0645 \u0645\u0639\u0631\u0641 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
   referrer_phone: GuardianPhoneSchema,
-  /* ۱.۲۷.۶۱ — مسیر معلم هم برای «بدون مدرسه/پایه/کلاس» null می‌فرستد */
   school_text: external_exports.string().trim().max(120).nullish(),
   grade_text: external_exports.string().trim().max(40).nullish(),
   class_text: external_exports.string().trim().max(40).nullish(),
@@ -24144,7 +24113,6 @@ var GONOGO_STAGES_4_6 = [
     goal_fa: "\u0647\u0645\u0627\u0646\u200C\u0637\u0648\u0631 \u06A9\u0647 \u06CC\u0627\u062F \u06AF\u0631\u0641\u062A\u06CC \u0627\u062F\u0627\u0645\u0647 \u0628\u062F\u0647.",
     difficulty: 2,
     overrides: {}
-    // پارامترهای پایهٔ پروتکل — بدون بازنویسی
   },
   {
     id: "s3",
@@ -24398,7 +24366,6 @@ var NBACK_STAGES_4_6 = [
     goal_fa: "\u0647\u0645\u0627\u0646\u200C\u0637\u0648\u0631 \u06A9\u0647 \u06CC\u0627\u062F \u06AF\u0631\u0641\u062A\u06CC \u0627\u062F\u0627\u0645\u0647 \u0628\u062F\u0647.",
     difficulty: 2,
     overrides: {}
-    // پارامترهای پایهٔ پروتکل — بدون بازنویسی
   },
   {
     id: "s3",
@@ -24406,7 +24373,6 @@ var NBACK_STAGES_4_6 = [
     title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
     difficulty: 3,
-    // فرود نرم پرش n — فاصلهٔ بین‌آزمونشی کمی بلندتر از پایه تا حافظهٔ تازه فشار زمانی تازه نگیرد
     overrides: { isi_min_ms: 2400, isi_max_ms: 3e3, fixation_ms: 400 }
   },
   {
@@ -24504,17 +24470,12 @@ var STROOP_STAGE_BANDS = {
   s3: ["a", "b", "c", "p"],
   s4: ["a", "b", "c", "d", "p"],
   s5: null
-  // همهٔ بانک — مرور بزرگ
 };
 var FLANKER_STAGE_MAX_DECOYS = {
   s1: 0,
-  // گلهٔ آرام — هیچ قلابی
   s2: 1,
-  // حداکثر یک قلابی
   s3: 3,
-  // نگاه‌های فریبکار
   s4: null,
-  // گلهٔ فریبکار — همهٔ گله‌ها
   s5: null
 };
 var FLANKER_STAGE_BANDS = {
@@ -24695,17 +24656,13 @@ var ENGINE_ONLY_FORMULAS = [
   "nback_fa",
   "nback_miss",
   "span_max"
-  // G8/۱.۲۵.۴۹ — بلندترین دنبالهٔ کامل درست (صدف‌های جادویی / حباب‌های عدد)
 ];
 var GAME_KINDS = {
   gonogo: {
-    // گو/نوگو — کف ۱۵۰ms: زیر آن حدس است (§۸)
     rt_floor_ms: 150,
     timed_choice: false,
-    // اُمیشن گونوگو از خودِ لمس تعریف می‌شود، نه از پایان پنجره
     stage_rule: GONOGO_STAGE_RULE,
     stageList: /* @__PURE__ */ __name((band) => GONOGO_STAGES[band] ?? GONOGO_STAGES["7-12"], "stageList"),
-    // اهرم سختی گونوگو بازنویسی پارامتر زمان‌بندی در خود StageDef است — فیلتر بانک ندارد
     levers: {},
     itemInStage: /* @__PURE__ */ __name(() => true, "itemInStage"),
     engine_metrics: [
@@ -24716,7 +24673,6 @@ var GAME_KINDS = {
     ]
   },
   numline: {
-    // خط عددی — کف صفر: اندازه‌گیری جای عدد است نه سرعت؛ RT ملاک نیست
     rt_floor_ms: 0,
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -24727,11 +24683,9 @@ var GAME_KINDS = {
       if (max === null) return true;
       return Array.isArray(item.range) && item.range[1] <= max;
     }, "itemInStage"),
-    // سنجهٔ خط عددی (numline_error) از فرمول DB می‌آید — سنجهٔ موتور-فقط ندارد
     engine_metrics: []
   },
   scan: {
-    // اسکن — کف ۱۵۰ms روی نخستین لمس موج؛ زیر آن حدس است
     rt_floor_ms: 150,
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -24747,16 +24701,13 @@ var GAME_KINDS = {
       const tiles = cols * rows;
       return tiles > 0 && tiles <= max;
     }, "itemInStage"),
-    // دقت موج‌ها از فرمول 'accuracy' در DB می‌آید (accuracy_scan) — دو سنجهٔ تبعی موتور-فقط‌اند
     engine_metrics: [
       { id: "scan_fa_pct", title_fa: "\u062F\u0631\u0635\u062F \u06AF\u0631\u0641\u062A\u0646 \u0647\u0645\u200C\u0646\u0648\u0639 \u062F\u0631 \u0645\u0648\u062C", unit: "percent", higher_is_better: false, source: "auto", formula: "scan_fa" },
       { id: "scan_miss_pct", title_fa: "\u062F\u0631\u0635\u062F \u062C\u0627\u0627\u0646\u062F\u0627\u062E\u062A\u0646 \u062C\u0627\u0633\u0648\u0633", unit: "percent", higher_is_better: false, source: "auto", formula: "scan_miss" }
     ]
   },
   stroop: {
-    // استروپ — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
     rt_floor_ms: 200,
-    // انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن است
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name(() => STROOP_STAGES, "stageList"),
@@ -24776,7 +24727,6 @@ var GAME_KINDS = {
     ]
   },
   flanker: {
-    // فلانکر — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
     rt_floor_ms: 200,
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -24800,13 +24750,10 @@ var GAME_KINDS = {
     ]
   },
   nback: {
-    // ن‌پشت (آلبوم خرچنگ) — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۴۰)
     rt_floor_ms: 200,
-    // انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن است (عملیاتی روی stim.window_ms آیتم)
     timed_choice: true,
     stage_rule: NBACK_THRESHOLDS,
     stageList: /* @__PURE__ */ __name((band) => NBACK_STAGES[band] ?? NBACK_STAGES["7-12"], "stageList"),
-    // اهرم سختی ن‌پشت فیلتر سطح n در خود itemInStage است — جدول سقف/گروه جدا ندارد
     levers: {},
     itemInStage: nbackItemInStage,
     engine_metrics: [
@@ -24817,10 +24764,8 @@ var GAME_KINDS = {
     ]
   },
   corsi: {
-    // صدف‌های جادویی (کرسی بلوک-تپینگ) — کف ۱۵۰ms روی نخستین لمس یادآوری؛ زیر آن حدس است
     rt_floor_ms: 150,
     timed_choice: false,
-    // دنباله‌ای چندلمسی — پایان با دنبالهٔ کامل یا پنجره (مثل رد)
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => CORSI_STAGES, "stageList"),
     levers: { bank_caps: CORSI_STAGE_MAX_SPAN },
@@ -24832,16 +24777,13 @@ var GAME_KINDS = {
       const len = Array.isArray(s.seq) ? s.seq.length : 0;
       return len > 0 && len <= max;
     }, "itemInStage"),
-    // دقت دنباله از فرمول 'accuracy' در DB می‌آید؛ بازه (بلندترین دنبالهٔ کامل درست) موتور-فقط است
     engine_metrics: [
       { id: "corsi_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0635\u062F\u0641 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062F\u06CC\u062F\u0627\u0631\u06CC-\u0641\u0636\u0627\u06CC\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
   },
   span: {
-    // حباب‌های عدد (بازهٔ عدد) — کف صفر: ورود صفحه‌کلیدی زمان واکنش نیست (مثل خط عددی)
     rt_floor_ms: 0,
     timed_choice: false,
-    // ورود صفحه‌کلیدی — پایان با ✓ یا پنجره
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => SPAN_STAGES, "stageList"),
     levers: { bank_caps: SPAN_STAGE_MAX_DIGITS },
@@ -24858,10 +24800,8 @@ var GAME_KINDS = {
     ]
   },
   simon: {
-    // هم‌صداها (تقلید متوالی) — کف ۱۵۰ms روی نخستین لمس یادآوری؛ زیر آن حدس است (مثل کرسی)
     rt_floor_ms: 150,
     timed_choice: false,
-    // دنباله‌ای چندلمسی — پایان با دنبالهٔ کامل یا پنجره
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => SIMON_STAGES, "stageList"),
     levers: { bank_caps: SIMON_STAGE_MAX_SPAN },
@@ -24873,7 +24813,6 @@ var GAME_KINDS = {
       const len = Array.isArray(s.seq) ? s.seq.length : 0;
       return len > 0 && len <= max;
     }, "itemInStage"),
-    // دقت دنباله از فرمول 'accuracy' در DB می‌آید؛ بازه (بلندترین آواز کامل درست) موتور-فقط است
     engine_metrics: [
       { id: "simon_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0622\u0648\u0627\u0632 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062A\u0642\u0644\u06CC\u062F \u0645\u062A\u0648\u0627\u0644\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
@@ -25029,25 +24968,15 @@ __name(protocolSnapshotOf, "protocolSnapshotOf");
 var TONE_RULES_BASE = ["no_timer", "no_rank", "no_streak", "no_fail_message"];
 var DEFAULT_RT_FLOOR_MS = {
   touch_report: GAME_KINDS.gonogo.rt_floor_ms,
-  // گو/نوگو — زیر ۱۵۰ حدس است
   numline: GAME_KINDS.numline.rt_floor_ms,
-  // خط عددی کف ندارد
   choice: 200,
-  // فلش‌کارت/انتخاب — لمس تصادفی حذف می‌شود
   scan: GAME_KINDS.scan.rt_floor_ms,
-  // حملهٔ جاسوس‌ها — کف نخستین لمس موج؛ زیر آن حدس است
   stroop: GAME_KINDS.stroop.rt_floor_ms,
-  // حقه‌باز رنگ‌ها — لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
   flanker: GAME_KINDS.flanker.rt_floor_ms,
-  // گلهٔ فریبکار — لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
   nback: GAME_KINDS.nback.rt_floor_ms,
-  // ن‌پشت/آلبوم خرچنگ — لمس تصادفی حذف می‌شود (۱.۲۵.۴۰)
   corsi: GAME_KINDS.corsi.rt_floor_ms,
-  // صدف‌های جادویی — کف نخستین لمس یادآوری؛ زیر آن حدس است (G8)
   span: GAME_KINDS.span.rt_floor_ms,
-  // حباب‌های عدد — ورود صفحه‌کلیدی، زمان واکنش نیست (G8)
   simon: GAME_KINDS.simon.rt_floor_ms
-  // هم‌صداها — کف نخستین لمس یادآوری؛ زیر آن حدس است (۱.۲۵.۵۲)
 };
 var IDLE_PARTIAL_MS = 5 * 60 * 1e3;
 var MIN_COMPLETION_RATIO = 0.6;
@@ -25884,15 +25813,10 @@ function currentStageOf(progress, band, kind = "gonogo") {
 __name(currentStageOf, "currentStageOf");
 var STAGE_VISUALS = {
   s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
-  // گرم‌کردن — دریا
   s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
-  // تمرین — باغ
   s3: { go: { shape: "balloon", color: "yellow" }, nogo: { shape: "cloud", color: "blue" } },
-  // تندتر — آسمان
   s4: { go: { shape: "rocket", color: "orange" }, nogo: { shape: "ufo", color: "purple" } },
-  // دقت — فضا
   s5: { go: { shape: "star", color: "yellow" }, nogo: { shape: "square", color: "blue" } }
-  // قهرمان — جفت کلاسیک آموزش
 };
 function stageVisualFor(stageId) {
   if (typeof stageId !== "string" || stageId === "") return null;
@@ -26957,7 +26881,6 @@ function createGamesService(deps) {
     const row = await db.queryOne(
       `SELECT COUNT(*) AS n FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
        WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN (${statuses.map(() => "?").join(",")})`,
-      // IN-bounded: statuses ثابت ماژول است
       [childId, scheduledFor, ...statuses]
     );
     return row?.n ?? 0;
@@ -27130,7 +27053,6 @@ function createGamesService(deps) {
       const poolRatio = touchItems.length > 0 ? touchItems.filter((it) => it.correct_touch === true).length / touchItems.length : null;
       seq = parseSequenceRecord(serializeSequence(generateSequence({
         seed: `preview:${pkg.id}@${pkg.version}`,
-        // ثابت نسخهٔ بسته — هر پیش‌نمایشِ همان نسخه، همان ترتیب
         count: touchItems.length,
         goRatio: poolRatio ?? prot.params.go_ratio.value,
         maxConsecutiveSame: prot.params.max_consecutive_same.value,
@@ -27332,8 +27254,6 @@ function createGamesService(deps) {
       missionRef: m.id,
       missionTitle: m.title ?? m.id,
       packageTitle: res.pkg.titleFa,
-      /* هویت نوع‌بازی برای هر دو شاخهٔ والد و کودک — کارت والدِ pre قهرمان خود بازی را می‌بیند
-         (رفع P0 ممیزی فازها: قبلاً فقط child_active پُر می‌شد و همهٔ کارت‌های والد ماهی گونوگو می‌گرفتند) */
       playGame: m.game,
       expiresAt: res.link.expires_at,
       validity: res.session ? res.session.validity : void 0,
@@ -27493,7 +27413,6 @@ function createGamesService(deps) {
         const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
         const seq = generateSequence({
           seed: id,
-          // seed = شناسهٔ جلسه — یگانه، قابل‌ذخیره، بازتولیدپذیر
           count: touchItems.length,
           goRatio: poolRatio ?? prot.params.go_ratio.value,
           maxConsecutiveSame: prot.params.max_consecutive_same.value,
@@ -28242,7 +28161,6 @@ var PackageSchema = external_exports.object({
     min_weeks: external_exports.number().int().min(1).max(52)
   }),
   body: external_exports.record(external_exports.string(), external_exports.unknown())
-  // zod4 — کلید صریح
 });
 var PrescriptionSchema = external_exports.object({
   child_id: external_exports.string().min(1),
@@ -28631,7 +28549,6 @@ var NodePushRawItemSchema = external_exports.object({
   domain: external_exports.string().min(1).max(40),
   at: external_exports.string().max(40).nullish(),
   payload: external_exports.record(external_exports.string(), external_exports.unknown())
-  // zod4 — کلید صریح
 });
 var NodePushRawBodySchema = external_exports.object({
   items: external_exports.array(NodePushRawItemSchema).min(1).max(NODE_PUSH_MAX_ITEMS)

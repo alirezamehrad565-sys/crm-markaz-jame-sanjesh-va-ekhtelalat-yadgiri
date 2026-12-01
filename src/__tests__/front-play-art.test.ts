@@ -83,7 +83,8 @@ describe('گیت هنری M2 — مرز اندازه‌گیری (RT پاک)', ()
       const body = src.split('continue;')[0];
       expect(body, 'شاخهٔ آزمون نباید صحنه ببیند').not.toMatch(/decorateScene|sceneMarkup|fishPuppet|crabPuppet/);
     }
-    const tail = (sessionJs.split('runTrial(')[1] ?? '').split('─── ۴)')[0];
+    expect(sessionJs).toContain("if (!isAssessment) decorateScene(stage, 'end', { svg: kindHero(kindOf(root)) });");
+    const tail = sessionJs.slice(sessionJs.indexOf('runTrial('), sessionJs.indexOf("decorateScene(stage, 'end'"));
     expect(tail).not.toMatch(/decorateScene|sceneMarkup|fishPuppet|crabPuppet/);
   });
 

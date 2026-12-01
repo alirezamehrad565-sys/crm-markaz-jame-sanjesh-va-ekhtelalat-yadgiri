@@ -61,7 +61,7 @@ describe('گیت فرانت ۱.۲۵.۵۷ — هفت خواستهٔ کارفرم�
   });
 
   test('کلی ② — منوی ⋯ به document.body پورتال می‌شود و هنگام بستن به خانه برمی‌گردد', () => {
-    expect(ui).toMatch(/document\.body\.appendChild\(pop\); \/\/ پورتال/);
+    expect(ui).toMatch(/document\.body\.appendChild\(pop\);/);
     expect(ui).toMatch(/if \(pop\.parentElement !== root\) root\.appendChild\(pop\);/);
     expect(ui).toMatch(/!root\.contains\(e\.target\) && !pop\.contains\(e\.target\)/);
     expect(ui).toMatch(/window\.innerHeight - h - 8/);

@@ -11,8 +11,8 @@ describe('POLISH-3 M7 — برچسب داستان کارت‌های باقی‌�
     const rep = read('public/assets/js/views/reports.js');
     expect(dash).toContain("class: 'hint-text', style: { flexBasis: '100%'");
     expect(rep).toContain("class: 'hint-text', style: { flexBasis: '100%'");
-    expect(dash).toContain('M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟');
-    expect(rep).toContain('M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟');
+    expect(dash).toContain(SUB);
+    expect(rep).toContain(SUB);
   });
 
   test('داشبورد — ۷ کارت برچسب داستان دارند', () => {

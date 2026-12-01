@@ -32,7 +32,7 @@ function listBody(res: { body: unknown }): { data: TodoBody[]; badge: BadgeBody 
 }
 
 const PAST_DUE = '2026-01-01T00:00:00.000Z';
-const FUTURE_DUE = '2026-12-01T10:00:00.000Z';
+const FUTURE_DUE = new Date(Date.now() + 30 * 86400000).toISOString();
 
 let manager: Api;
 let secretary: Api;

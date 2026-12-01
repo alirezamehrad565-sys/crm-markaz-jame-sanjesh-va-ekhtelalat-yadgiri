@@ -15,7 +15,7 @@ describe('گیت B1 — هاردن کردن لاگ و سقف GET توکن‌دا
     expect(routing).toContain('import { maskSensitivePath } from \'@core/shared/log-mask\'');
     expect(routing).toContain('path: maskSensitivePath(c.req.path)');
     expect(routing).not.toMatch(/path:\s*c\.req\.path[,}]/);
-    expect(routing).toContain('security-005');
+    expect(routing).toContain("child('http').info('request', {\n      method: c.req.method,\n      path: maskSensitivePath(c.req.path),");
   });
 
   it('② قرارداد ماسک سه‌الگویی است: /m/:token و /api/m/:token/* و /webhook/bale/:secret', () => {

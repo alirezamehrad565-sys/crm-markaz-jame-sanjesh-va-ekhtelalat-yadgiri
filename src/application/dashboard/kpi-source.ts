@@ -94,7 +94,7 @@ export function createDashboardKpiService(deps: DashboardKpiDeps): DashboardKpiS
         isTherapist ? Promise.resolve(null) : part(dashboard.getPeriodSummary(range.from, range.to)),
         isOffice ? part(dashboard.getScreeningGoal()) : Promise.resolve(null),
         scoringP,
-        part(dashboard.getMyStats(actor.staffId)),
+        isTherapist && actor.staffId ? part(dashboard.getMyStats(actor.staffId)) : Promise.resolve(null),
         part(deps.knowledge.listPublished()),
         part(deps.announcements.listPanel()),
         isOffice ? part(deps.waitlist.list({})) : Promise.resolve(null),
@@ -109,10 +109,7 @@ export function createDashboardKpiService(deps: DashboardKpiDeps): DashboardKpiS
                 part(deps.clinicalEngine.listCaseAudits(actor, null))
               ]).then(([k, a]) => (k ? { kpis: k, audits: a ?? [] } : null))
             )
-          : actor.role === 'therapist'
-            ?
-              part(deps.clinicalEngine.listCaseAudits(actor, null).then((a) => ({ kpis: null, audits: a ?? [] })))
-            : Promise.resolve(null)
+          : Promise.resolve(null)
       ]);
 
     return { today, summary, goal, scoring, me, knowledge, announcements, waitlist, dayAppts, followups, validation };

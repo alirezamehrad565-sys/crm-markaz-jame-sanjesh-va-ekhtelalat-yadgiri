@@ -13,29 +13,6 @@ const CARD_TYPE_LIST = [
   { key: 'family', label: 'آموزش خانواده' }
 ];
 const CARD_TYPE_LABELS = Object.fromEntries(CARD_TYPE_LIST.map((t) => [t.key, t.label]));
-const ITEM_TEXT_MAX = 500;
-
-export function appendExerciseToTextarea(ta, title) {
-  if (!ta || !title) return;
-  const prev = ta.value.trim();
-  const sep = !prev ? '' : /[؛;،,.]\s*$/.test(prev) ? ' ' : '؛ ';
-  let next = `${prev}${sep}${title}`;
-  if (next.length > ITEM_TEXT_MAX) {
-    next = `${next.slice(0, ITEM_TEXT_MAX - 1)}…`;
-    toast('متن آیتم به سقف ۵۰۰ نویسه رسید — انتهای آن کوتاه شد', 'warning');
-  }
-  ta.value = next;
-  ta.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-export function bankPickButton({ onPick }) {
-  return el('button', {
-    class: 'btn btn--ghost btn--sm expick-open',
-    type: 'button',
-    title: 'افزودن کارت آماده از بانک تمرین‌ها',
-    onclick: () => openExercisePicker({ onPick })
-  }, icon('download', 13), 'کارت آماده');
-}
 
 export function openExercisePicker({ onPick } = {}) {
   const state = { q: '', format: '', focus: [], disorders: [], grades: [] };
@@ -83,8 +60,9 @@ export function openExercisePicker({ onPick } = {}) {
 
   async function load() {
     const mySeq = ++seq;
-    await staffReady;
     listBox.replaceChildren(skeletonState('list', 5));
+    await staffReady;
+    if (mySeq !== seq) return;
     try {
       const qs = new URLSearchParams({ page: '1', page_size: String(PAGE_SIZE) });
       if (state.format) qs.set('format', state.format);

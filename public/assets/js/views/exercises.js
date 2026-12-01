@@ -1455,6 +1455,7 @@ export function renderExercises(container) {
           owner_staff_id: ownerSel.value || null
         });
         const newId = created?.data?.id;
+        let uploadFailed = false;
         if (picked.length > 0 && newId) {
           try {
             progressLine.style.display = '';
@@ -1462,10 +1463,11 @@ export function renderExercises(container) {
               progressLine.textContent = `در حال بارگذاری ${fa(i)} از ${fa(tot)} — ${name} (${fa(pct)}٪)`;
             });
           } catch (err) {
+            uploadFailed = true;
             toastError(new Error(`کارت ثبت شد اما بارگذاری فایل‌ها ناموفق بود — از دکمهٔ «فایل‌ها» دوباره تلاش کنید (${err.message})`));
           }
         }
-        toast('کارت آماده ساخته شد', 'success');
+        if (!uploadFailed) toast('کارت آماده ساخته شد', 'success');
         close();
         state.page = 1;
         syncCounts();

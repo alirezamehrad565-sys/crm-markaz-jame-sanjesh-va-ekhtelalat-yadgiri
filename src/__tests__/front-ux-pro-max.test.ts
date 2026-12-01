@@ -45,7 +45,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   });
 
   test('دراور موبایل: 100dvh روی 100vh (نوار آدرس پویای iOS)', () => {
-    const vh = base.indexOf('height: 100vh; /* دراپر موبایل تمام‌قد');
+    const vh = base.indexOf('\n    height: 100vh;');
     expect(vh).toBeGreaterThan(-1);
     const after = base.slice(vh, vh + 120);
     expect(after).toMatch(/height:\s*100dvh/);

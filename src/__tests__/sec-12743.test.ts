@@ -64,8 +64,10 @@ describe('گیت امنیتی ۱.۲۷.۴۳ — جاسازی اسکریپت و ب
 
   it('توکن‌های در-URL فقط با نشانگر پذیرش مستند (magic-link/HMAC با انقضا) مجازند', () => {
     const ce = read('src/domain/case-events/service.ts');
-    expect(ce.match(/__SEC_ACCEPT__/g)?.length).toBe(3);
-    expect(read('src/domain/exercise-bank/service.ts')).toMatch(/mintDownloadToken[\s\S]{0,400}__SEC_ACCEPT__/);
+    expect(ce.match(/\/fill\?token=/g)?.length).toBe(3);
+    const eb = read('src/domain/exercise-bank/service.ts');
+    expect(eb).toMatch(/mintDownloadToken[\s\S]{0,400}hmacSign\(payload, downloadSecret\)/);
+    expect(eb).toContain('/public/exercise-files/${item.exercise_id}?token=${token}');
     expect(ce).toContain('fillToken = crypto.randomUUID()');
     expect(ce).toContain('fillExpiresAt');
   });
@@ -74,7 +76,7 @@ describe('گیت امنیتی ۱.۲۷.۴۳ — جاسازی اسکریپت و ب
 describe('گیت امنیتی ۱.۲۷.۴۳ — اسکنر پایدار', () => {
   it('اسکنر نشتی در scripts/ حاضر و خود-آگاه است', () => {
     const scanner = read('scripts/sec-audit.mjs');
-    expect(scanner).toContain('S1 رازِ هاردکد');
+    expect(scanner).toContain('insecure-dev-secret|change-me|CHANGEME|fixme-secret|default-secret|my-secret|secret123');
     expect(scanner).toContain('const SELF =');
     expect(scanner).toContain('__SEC_ACCEPT__');
   });

@@ -172,7 +172,7 @@ try {
     srv.includes(t) ? ok(`server.mjs: ${t} سیم است`) : bad(`server.mjs: ${t} غایب است`);
   }
   const em = readFileSync(path.join(ROOT, 'scripts', 'engine', 'engine.mjs'), 'utf8');
-  for (const t of ["--engine adapter", 'engine-config.json', 'respawnAdapter', 'startAdapterEngine']) {
+  for (const t of ['--engine', 'engine-config.json', 'respawnAdapter', 'startAdapterEngine']) {
     em.includes(t) ? ok(`engine.mjs: ${t} سیم است`) : bad(`engine.mjs: ${t} غایب است`);
   }
   const am = readFileSync(path.join(ROOT, 'scripts', 'engine', 'apply-migrations.mjs'), 'utf8');
@@ -359,7 +359,7 @@ try {
   pinB(path.join(ROOT, 'worker', 'central-bundle.js'), ['instance-sync'], 'worker/central-bundle.js');
 
   pinB(path.join(ROOT, 'public', 'assets', 'js', 'views', 'cloud-setup.js'), ['cloudSetupView', 'provision'], 'cloud-setup (ویزارد فاز C)');
-  pinB(path.join(ROOT, 'public', 'assets', 'js', 'app.js'), ['/#/cloud-setup'], 'app.js (روت/بنر فاز C)');
+  pinB(path.join(ROOT, 'public', 'assets', 'js', 'app.js'), ['#/cloud-setup'], 'app.js (روت/بنر فاز C)');
   pinB(path.join(ROOT, 'desktop', 'src-tauri', 'boot-dist', 'index.html'), ['پیکربندی اتصال ابری'], 'boot-dist (لینک فاز C)');
   pinB(path.join(ROOT, 'src', '__tests__', 'front-cloud-setup.test.ts'), ['cloudSetupView'], 'آزمون front-cloud-setup.test.ts');
 

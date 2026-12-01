@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-// @ts-ignore — سرویس OT خارج از مسیر آزمون‌های فرانت است اما خالص است
+// @ts-ignore
 import { computeSuspicion, isFresh, sourceOf, numOf } from '../service';
 
 type EventsArg = Parameters<typeof computeSuspicion>[0];

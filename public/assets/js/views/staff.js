@@ -228,7 +228,7 @@ function openStaffForm(member, ctl) {
         label: member ? 'رمز عبور جدید (اختیاری)' : 'رمز عبور (اختیاری)',
         type: 'password',
         ltr: true,
-        hint: member ? 'خالی = رمز فعلی حفظ می‌شود' : 'خالی = رمز پیش‌فرض سامانه'
+        hint: member ? 'خالی = رمز فعلی حفظ می‌شود' : 'خالی = رمز تصادفی ساخته می‌شود — هر وقت خواستید از «ویرایش» تعیینش کنید'
       },
       {
         name: 'role', label: 'نقش', type: 'select', required: true,

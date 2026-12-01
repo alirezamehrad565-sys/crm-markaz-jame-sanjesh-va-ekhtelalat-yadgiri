@@ -15,7 +15,7 @@ describe('گیت فرانت ۱.۲۵.۷۱ — قطع دو ماژول تشخیصی
     expect(app).not.toMatch(/\{ hash: '#\/client-errors'/);
     expect(app).not.toMatch(/register\('#\/health'/);
     expect(app).not.toMatch(/register\('#\/client-errors'/);
-    expect(app).toMatch(/۱\.۲۵\.۷۱ — «پنل سلامت» و «خطاهای مرورگر» از سایدبار و روتر قطع شدند/);
+    expect(app).toMatch(/register\('#\/health-panel', \{ title: 'پنل سلامت', render: managerOnly\(desktopOnly\(lazyView\(\(\) => import\('\.\/views\/health-panel\.js'\)/);
   });
 
   test('② کد حذف نشده: سورس نماها و ماژول‌های سرور سرِ جای خودشان‌اند', () => {
@@ -43,6 +43,6 @@ describe('گیت فاز D2 — بنر ابری داشبورد به کارت پن
 
   test('مسیر دیپ‌لینک ویزارد #/cloud-setup و آدرس کامل پانویس boot باقی مانده‌اند', () => {
     expect(app).toMatch(/register\('#\/cloud-setup'/);
-    expect(app).toMatch(/http:\/\/127\.0\.0\.1:8787\/#\/cloud-setup/);
+    expect(app).toMatch(/location\.hash = '#\/cloud-setup'/);
   });
 });

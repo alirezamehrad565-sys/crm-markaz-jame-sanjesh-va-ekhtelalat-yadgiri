@@ -125,11 +125,11 @@ describe('cloudSetupSection — بخش تنظیمات', () => {
 
 describe('سیم‌کشی شل', () => {
   it('هوک app.js: ویزار پیش از توتوریال، توالی با maybeRunSetup', () => {
-    expect(APP_JS).toContain('/* __CLOUD_SETUP_HOOK__ */');
+    expect(APP_JS).toContain('armFirstRunCloudSetup();');
     expect(APP_JS).toContain("import('../../../src/cloud-setup/index.ts')");
     expect(APP_JS).toContain('maybeRunSetup');
-    expect(APP_JS.indexOf('/* __CLOUD_SETUP_HOOK__ */')).toBeLessThan(
-      APP_JS.indexOf('/* __TUTORIAL_HOOK__ */')
+    expect(APP_JS.indexOf('maybeRunSetup(session.user)')).toBeLessThan(
+      APP_JS.indexOf('maybeStartTutorial(session.user)')
     );
     expect(APP_JS).toContain('if (setupRan !== true)');
   });

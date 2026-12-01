@@ -78,18 +78,27 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
   );
 
   const unreserve = (zone) => zone.classList.remove('dz-reserve');
+  const dayRange = tehranDayRange(tehranTodayYmd());
+  const dayApptsP = api
+    .get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
+    .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
+    .catch(() => null);
+  const templatesP = api
+    .get('/api/pathway-templates')
+    .then((r) => (Array.isArray(r?.data) ? r.data : []))
+    .catch(() => null);
   const quickZone = el('div', { class: 'dz-reserve' });
   parts.push(quickZone);
   const pendingSurveysCount = typeof myStats?.pendingSurveys?.count === 'number' ? myStats.pendingSurveys.count : null;
-  loadQuickStrip(quickZone, pendingSurveysCount, () => unreserve(quickZone));
+  loadQuickStrip(quickZone, pendingSurveysCount, () => unreserve(quickZone), { dayApptsP, templatesP });
 
   const planZone = el('div', { class: 'dz-reserve', dataset: { dashPanel: 'today' } });
   parts.push(planZone);
-  loadTodayPlan(planZone, () => unreserve(planZone));
+  loadTodayPlan(planZone, () => unreserve(planZone), dayApptsP);
 
   const sldZone = el('div', { class: 'dz-reserve' });
   parts.push(sldZone);
-  loadSldQuickStart(sldZone, () => unreserve(sldZone));
+  loadSldQuickStart(sldZone, () => unreserve(sldZone), templatesP);
 
   parts.push(recentCasesCard(myStats));
   parts.push(pendingSurveysCard(myStats));
@@ -169,18 +178,24 @@ function panelKpi(tile, key, hint) {
   return tile;
 }
 
-function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null) {
+function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null, shared = {}) {
   const dayRange = tehranDayRange(tehranTodayYmd());
   const countOf = (p) => p.then((r) => {
     const rows = r?.data;
     return Array.isArray(rows) ? rows.length : (r?.meta?.total ?? null);
   }).catch(() => null);
+  const dayApptsP = shared.dayApptsP ?? api
+    .get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
+    .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
+    .catch(() => null);
+  const templatesP = shared.templatesP ?? api
+    .get('/api/pathway-templates')
+    .then((r) => (Array.isArray(r?.data) ? r.data : []))
+    .catch(() => null);
   Promise.all([
     countOf(api.get(`/api/students${qs({ page: 1, page_size: 1 })}`)),
-    api.get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
-      .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled').length)
-      .catch(() => null),
-    countOf(api.get('/api/pathway-templates'))
+    dayApptsP.then((rows) => (rows === null ? null : rows.length)),
+    templatesP.then((t) => (t === null ? null : t.length))
   ]).then(([students, todayAppts, plans]) => {
     if (!zone.isConnected) return;
     onDone?.();
@@ -197,14 +212,14 @@ function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null) {
   });
 }
 
-function loadTodayPlan(zone, onDone = null) {
+function loadTodayPlan(zone, onDone = null, dayApptsP = null) {
   const dayRange = tehranDayRange(tehranTodayYmd());
   const nameMap = api.get('/api/appointments/my-students').then((r) => {
     const map = new Map();
     for (const s of (Array.isArray(r?.data) ? r.data : [])) map.set(s.id, s);
     return map;
   }).catch(() => new Map());
-  const rows = api
+  const rows = dayApptsP ?? api
     .get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
     .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
     .catch(() => null);
@@ -455,17 +470,18 @@ function surveyRow(s) {
 
 const SLD_PLAN_KEYS = ['sys-sld-reading', 'sys-sld-writing', 'sys-sld-math', 'sys-wm-primary', 'sys-writing-g12', 'sys-math-g1'];
 
-function loadSldQuickStart(zone, onDone = null) {
-  api.get('/api/pathway-templates')
-    .then((r) => {
-      if (!zone.isConnected) return;
-      const tpls = Array.isArray(r?.data) ? r.data : [];
-      const rows = SLD_PLAN_KEYS.map((k) => tpls.find((t) => t?.key === k)).filter(Boolean);
-      onDone?.();
-      if (rows.length === 0) return;
-      zone.replaceChildren(sldQuickStartCard(rows));
-    })
-    .catch(() => { onDone?.();});
+function loadSldQuickStart(zone, onDone = null, templatesP = null) {
+  const p = templatesP ?? api
+    .get('/api/pathway-templates')
+    .then((r) => (Array.isArray(r?.data) ? r.data : []))
+    .catch(() => null);
+  p.then((tpls) => {
+    if (!zone.isConnected) return;
+    const rows = SLD_PLAN_KEYS.map((k) => (tpls ?? []).find((t) => t?.key === k)).filter(Boolean);
+    onDone?.();
+    if (rows.length === 0) return;
+    zone.replaceChildren(sldQuickStartCard(rows));
+  });
 }
 
 function sldQuickStartCard(rows) {

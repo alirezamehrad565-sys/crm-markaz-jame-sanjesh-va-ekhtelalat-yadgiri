@@ -411,7 +411,14 @@ export async function renderStudents(container, ctx) {
 
   let ownerChips = null;
   if (isOffice() && local.staff.length > 0) {
-    const pickOwner = (id) => { local.ownerId = id; local.page = 1; refreshRows(); };
+    const pickOwner = (id, btn) => {
+      local.ownerId = id;
+      local.page = 1;
+      for (const b of (btn?.parentElement?.querySelectorAll('button.staff-chip') ?? [])) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      }
+      refreshRows();
+    };
     if (local.staff.length > 5) {
       ownerChips = buildOwnerDropdown();
     } else {
@@ -421,10 +428,10 @@ export async function renderStudents(container, ctx) {
           role: 'group',
           'aria-label': 'فیلتر مسئول پرونده'
         },
-        el('button', { class: `staff-chip${local.ownerId === '' ? ' is-active' : ''}`, onclick: () => pickOwner('') }, 'همه'),
+        el('button', { class: `staff-chip${local.ownerId === '' ? ' is-active' : ''}`, 'aria-pressed': String(local.ownerId === ''), onclick: (e) => pickOwner('', e.currentTarget) }, 'همه'),
         local.staff.map((s) =>
           el('button',
-            { class: `staff-chip ${hueClass(s.id)}${local.ownerId === s.id ? ' is-active' : ''}`, onclick: () => pickOwner(s.id) },
+            { class: `staff-chip ${hueClass(s.id)}${local.ownerId === s.id ? ' is-active' : ''}`, 'aria-pressed': String(local.ownerId === s.id), onclick: (e) => pickOwner(s.id, e.currentTarget) },
             hueDot(s.id, 10),
             `${s.fullName ?? s.full_name ?? ''}`.trim() || s.id
           )

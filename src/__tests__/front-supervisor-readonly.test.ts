@@ -28,7 +28,7 @@ describe('گیت ۱.۲۵.۰۱ — نماها برای ناظر اکشن نوشت
   test('تقویم نوبت‌ها: کلیک سلول و درگ کارت برای ناظر خاموش', () => {
     const appt = read('views/appointments.js');
     expect(appt).toMatch(/function isSupervisorRole\(\)/);
-    expect(appt).toMatch(/cell\.addEventListener\('click', \(\) => \{\s*\/\/ ۱\.۲۷\.۱۵/);
+    expect(appt).toMatch(/cell\.addEventListener\('click', \(\) => \{\s*if \(!isSupervisorRole\(\) && isBlockedMinute\(ymd, m, state\.staffFilter\)\)/);
     expect(appt).toMatch(/if \(!isSupervisorRole\(\)\) openQuickCreate\(ymd, m\);/);
     expect(appt).toMatch(/draggable: isSupervisorRole\(\) \? null : 'true'/);
     expect(appt).toMatch(/if \(!isSupervisorRole\(\)\) \{[\s\S]*?card\.addEventListener\('dragstart'/);

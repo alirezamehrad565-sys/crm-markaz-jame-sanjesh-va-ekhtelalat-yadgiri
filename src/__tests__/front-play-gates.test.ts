@@ -83,7 +83,7 @@ describe('گیت ۱.۲۵.۰۸ — قواعد حسی §۹', () => {
 describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده', () => {
   it('دارایی‌های بازی فقط در شاخهٔ child_active و شاخهٔ پیش‌نمایش فقط-پرسنلی سرو می‌شوند (css + js با نسخه)', () => {
     const occurrences = pageSrc.match(/assets\/play\//g) ?? [];
-    expect(occurrences.length).toBe(7);
+    expect(occurrences.length).toBe(6);
     const childBranch = pageSrc.slice(
       pageSrc.indexOf("state === 'child_active'"),
       pageSrc.indexOf("state === 'child_done'")
@@ -183,7 +183,7 @@ describe('گیت فاز ۳ بازطراحی — موتور ۱۴-حالته (۱.�
   it('دو حالت از یک موتور — behavior پروتکل تصمیم می‌گیرد نه if هاردکد', () => {
     expect(engineJs).toMatch(/feedback_in_main/);
     expect(engineJs).toMatch(/star_basket/);
-    expect(engineJs).toMatch(/data-protocol|dataset\.protocol/);
+    expect(playJs).toMatch(/dataset\.protocol/);
   });
 
   it('کلید پاسخ هرگز به کلاینت نمی‌رود — موتور گو بودن را نمی‌داند', () => {

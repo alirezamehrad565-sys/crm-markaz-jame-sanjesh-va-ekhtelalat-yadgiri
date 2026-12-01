@@ -53,7 +53,7 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
     expect(viewsCss).toContain('.tabs {');
     expect(viewsCss).toContain('.next-action {');
     expect(viewsCss).toContain('.profile-actions {');
-    expect(viewsCss).toContain('font-weight: 700; /* سلسله‌مراتب: فعال از غیرفعال سبک‌تر دیده نمی‌شود */');
+    expect(viewsCss).toMatch(/\.tab\.is-active \{[^}]*font-weight: 700;/);
     for (const sym of ['.flowbar', '.flowstep', '.stbadge', '.workbar', '.hub__', '.flow-cta', '.ptabs', '.ptab'])
       expect(viewsCss).not.toContain(sym);
     expect(viewsCss).not.toMatch(/\.refdrawer|\.edge__btn|\.infopanel/);

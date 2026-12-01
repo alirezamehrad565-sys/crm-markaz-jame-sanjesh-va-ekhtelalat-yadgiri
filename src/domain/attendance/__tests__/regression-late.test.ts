@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
-// @ts-expect-error — ماژول plain mjs موتور
+// @ts-expect-error
 import { applyMigrations } from '../../../../scripts/engine/apply-migrations.mjs';
-// @ts-expect-error — ماژول plain mjs موتور
+// @ts-expect-error
 import { d1SqlitePath } from '../../../../scripts/engine/engine-paths.mjs';
 import { createAttendanceService } from '@domain/attendance';
 import { ValidationError } from '@core/errors';

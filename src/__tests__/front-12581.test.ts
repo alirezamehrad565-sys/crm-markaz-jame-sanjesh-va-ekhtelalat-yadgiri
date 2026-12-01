@@ -43,7 +43,9 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
 
   it('④ نقطهٔ پایانی تحلیل = خالص و بدون نوشتنی؛ توکن با verifySessionJwt + نقش مجاز', () => {
     expect(routes).toContain("/public/case-events/preview/analyze");
-    expect(routes).toContain('هیچ نوشتنی');
+    const analyzeAt = routes.indexOf("app.post('/public/case-events/preview/analyze'");
+    expect(analyzeAt).toBeGreaterThan(-1);
+    expect(routes.slice(analyzeAt)).not.toMatch(/env\.DB\.prepare|\.run\(|INSERT INTO|UPDATE |DELETE FROM|service\./);
     expect(routes).toContain('verifySessionJwt');
     expect(routes).toContain("STAFF_ROLES = ['manager', 'secretary', 'therapist']");
     expect(routes).toContain('analyzeChecklist(def.fields, def.bands ?? null, numericValues, def.subscales ?? null)');
@@ -52,7 +54,7 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
 
   it('⑤ سقف آیتم = ۱۲۰ با ریشهٔ گزارش همکار + پیام فارسی zod', () => {
     expect(pure).toContain('export const FIELDS_MAX = 120;');
-    expect(pure).toContain('۱۰۰ ایتمی');
+    expect(pure).toMatch(/\.max\(FIELDS_MAX,/);
     expect(pure).toContain('حداکثر ${faNum(FIELDS_MAX)} آیتم در هر قالب مجاز است');
   });
 

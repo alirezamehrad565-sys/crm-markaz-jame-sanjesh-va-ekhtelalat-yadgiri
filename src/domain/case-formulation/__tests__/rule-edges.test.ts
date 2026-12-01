@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-// @ts-ignore — باندل خالص موتور صورت‌بندی
+// @ts-ignore
 import { wechslerFromEvent, ageYearsFromBirthDate, __tables } from '../engine.js';
 
 type WResult = { ok?: boolean; snapshot?: { fsiq?: number; indexScatter?: number; indices?: Record<string, { scaled?: number }> } } | null;

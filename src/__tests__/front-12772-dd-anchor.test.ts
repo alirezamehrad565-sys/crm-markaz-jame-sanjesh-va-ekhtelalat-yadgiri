@@ -11,10 +11,10 @@ describe('لنگر مشترک پاپ‌اور — ۱.۲۷.۷۲', () => {
 
   it('① ddOpen: لنگر امپیریک نسبت به ظرف واقعی + فلیپ بالا + مهار در دید + پیگیری اسکرول (خودپاک پس از بستن)', () => {
     expect(ui).toContain('export function ddOpen(btn, panel)');
-    expect(ui).toContain("if (getComputedStyle(panel).position !== 'fixed') return; /* دسکتاپ: لنگر مطلق CSS */");
-    expect(ui).toContain("const p = panel.getBoundingClientRect(); /* top:0 → بالای ظرفِ واقعی + ارتفاع */");
-    expect(ui).toContain('panel.style.top = `${Math.round(vy - p.top)}px`; /* مختصات ظرف = دید − بالای ظرف */');
-    expect(ui).toContain('/* جا نشد → فلیپ بالا */ ? b.top - gap - p.height : Math.min(below, Math.max(m, innerHeight - m - p.height));');
+    expect(ui).toContain("if (getComputedStyle(panel).position !== 'fixed') return;");
+    expect(ui).toContain('const p = panel.getBoundingClientRect();');
+    expect(ui).toContain('panel.style.top = `${Math.round(vy - p.top)}px`;');
+    expect(ui).toContain('? b.top - gap - p.height : Math.min(below, Math.max(m, innerHeight - m - p.height));');
     expect(ui).toContain("document.addEventListener('scroll', follow, true);");
     expect(ui).toContain("if (panel.style.display === 'none' || !panel.isConnected)");
   });
@@ -37,7 +37,7 @@ describe('لنگر مشترک پاپ‌اور — ۱.۲۷.۷۲', () => {
   });
 
   it('③ CSS موبایل: پنل fixed با مهار افقی + گارد ارتفاع ۱۰۰dvh', () => {
-    expect(css).toContain('max-height: min(340px, calc(100dvh - 48px)); /* ۱.۲۷.۷۲ گوشی افقی */');
+    expect(css).toContain('max-height: min(340px, calc(100dvh - 48px));');
     expect(css).toMatch(/@media \(max-width: 640px\) \{[\s\S]*?\.dd__panel \{[\s\S]*?position: fixed;\s*inset-inline: 12px;/);
   });
 });

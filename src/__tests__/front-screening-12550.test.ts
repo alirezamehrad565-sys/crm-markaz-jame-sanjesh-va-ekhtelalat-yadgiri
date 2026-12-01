@@ -11,7 +11,7 @@ describe('گیت ۱.۲۵.۵۰ — هم‌اندازه‌شدن دو پنجرهٔ
 
   it('grid دسکتاپ دیگر ۵fr/۷fr نامتقارن نیست — دو ستون برابر', () => {
     expect(css).toMatch(/\.sanj-daily\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-    expect(css).toMatch(/@media \(min-width: 1080px\)\s*\{\s*\/\*[^*]*\*\/\s*\.sanj-daily\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*minmax\(0,\s*1fr\)/);
+    expect(css).toMatch(/@media \(min-width: 1080px\)\s*\{\s*\.sanj-daily\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*minmax\(0,\s*1fr\)/);
     expect(css).not.toMatch(/5fr\)\s*minmax\(0,\s*7fr\)/);
   });
 });
@@ -40,7 +40,7 @@ describe('گیت ۱.۲۵.۵۰ — دو فیلد اختیاری زیر ثبت س�
   });
 
   it('جریان ویرایش: بارگذاری مقادیر فعلی و خالی‌شدن در خروج از ویرایش و بعد از ثبت', () => {
-    expect(screening).toMatch(/setExtraValues\(e\); \/\* ۱\.۲۵\.۵۰/);
+    expect(screening).toMatch(/setExtraValues\(e\);/);
     expect(screening).toMatch(/setExtraValues\(null\)/);
     expect(screening).toMatch(/birthInput\.getYmd\(\)/);
   });

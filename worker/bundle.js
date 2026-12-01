@@ -127,7 +127,6 @@ function buildInsert(entry) {
       entry.resourceType,
       entry.resourceId,
       entry.changes ? JSON.stringify(entry.changes) : null,
-      // صراحتِ صدا زننده همیشه برندهٔ زمینهٔ درخواست است (مثلاً میدل‌ور ناظر که بعد از پاسخ می‌نویسد)
       entry.requestId ?? currentRequestId()
     ]
   };
@@ -22556,13 +22555,9 @@ var SETTING_KEYS = {
   SCORING_CONFIG: "scoring_config",
   BOT_USERNAME: "bot_username",
   BOT_ABOUT: "bot_about",
-  // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات، قابل ویرایش توسط کاربر
   BALE_BOT_TOKEN: "bale_bot_token",
-  // ۱.۲۵.۵۷ — توکن بات وقتی env نیست، از DB؛ هرگز در پاسخ GET نمی‌رود
   BACKUP_DESTINATIONS: "backup_destinations",
-  // مقصدهای ارسال پشتیبان به بله (JSON)
   BACKUP_AUTO_SEND: "backup_auto_send"
-  // پشتیبان خودکار شبانه (JSON)
 };
 var BACKUP_MAX_DESTINATIONS = 10;
 var BACKUP_MAX_SEND_BYTES = 48 * 1024 * 1024;
@@ -22581,7 +22576,6 @@ var DEFAULT_SETTINGS = {
   [SETTING_KEYS.NOTIFY_BATCH_HOUR]: 18,
   [SETTING_KEYS.BOT_USERNAME]: "",
   [SETTING_KEYS.BOT_ABOUT]: ""
-  // خالی = متن پیش‌فرض خودِ سامانه در templates
 };
 var SCREENING_TARGETS_MAX = 60;
 var DEFAULT_CENTER_HOURS = [
@@ -22636,17 +22630,12 @@ var ALLOWED_EXERCISE_VIDEO_MIME_TYPES = [
   "video/mp4",
   "video/webm",
   "video/quicktime",
-  //.mov
   "video/x-m4v",
   "video/x-msvideo",
-  //.avi
   "video/avi",
   "video/x-matroska",
-  //.mkv
   "video/3gpp",
-  //.3gp
   "video/x-ms-wmv",
-  //.wmv
   "video/mpeg"
 ];
 var ALLOWED_EXERCISE_FILE_MIME_TYPES = [
@@ -23133,7 +23122,6 @@ var CancelAppointmentSchema = external_exports.object({
   version: external_exports.number().int().positive()
 });
 var CopyWeekSchema = external_exports.object({
-  /* ۱.۲۷.۴۸ — کپی هفته بر پایهٔ شنبه (مرز هفتهٔ تقویم) */
   source_week_start: TehranYmdSchema,
   target_week_start: TehranYmdSchema,
   staff_id: UuidSchema.optional(),
@@ -23222,11 +23210,7 @@ var NewEducationHistorySchema = external_exports.object({
   level: external_exports.string().trim().max(EDUCATION_HISTORY_LEVEL_MAX).optional(),
   notes: external_exports.string().trim().max(EDUCATION_HISTORY_NOTE_MAX).optional()
 });
-var StaffUsernameSchema = external_exports.string().trim().min(STAFF_USERNAME_MIN, `\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 ${STAFF_USERNAME_MIN} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`).max(STAFF_USERNAME_MAX, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(
-  /^[A-Za-z0-9._-]+$/,
-  "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0639\u062F\u062F \u0648 \u0646\u0642\u0637\u0647\u060C \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0648 \u0632\u06CC\u0631\u062E\u0637 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A"
-  /* S9-03: تطویل از متن حذف شد؛ رجکس آن را نمی‌پذیرفت */
-);
+var StaffUsernameSchema = external_exports.string().trim().min(STAFF_USERNAME_MIN, `\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 ${STAFF_USERNAME_MIN} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`).max(STAFF_USERNAME_MAX, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(/^[A-Za-z0-9._-]+$/, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0639\u062F\u062F \u0648 \u0646\u0642\u0637\u0647\u060C \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0648 \u0632\u06CC\u0631\u062E\u0637 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
 var StaffPhoneSchema = external_exports.string().trim().min(7, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0644\u0641\u0646 \u06A9\u0648\u062A\u0627\u0647 \u0627\u0633\u062A").max(STAFF_PHONE_MAX, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0644\u0641\u0646 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(/^[0-9+\s-]+$/, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0644\u0641\u0646 \u0641\u0642\u0637 \u0631\u0642\u0645 \u0648 + \u0627\u0633\u062A");
 var StaffPasswordSchema = external_exports.string().min(STAFF_PASSWORD_MIN, `\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u0642\u0644 ${STAFF_PASSWORD_MIN} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`).max(STAFF_PASSWORD_MAX, "\u0631\u0645\u0632 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0637\u0648\u0644\u0627\u0646\u06CC \u0627\u0633\u062A").regex(/\D/, "\u0631\u0645\u0632 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0641\u0642\u0637 \u0631\u0642\u0645 \u0628\u0627\u0634\u062F");
 var NewStaffSchema = external_exports.object({
@@ -23353,7 +23337,6 @@ var UpdateSettingsSchema = external_exports.object({
   notify_waitlist: external_exports.boolean().optional(),
   clinic_phone: external_exports.string().max(30, "\u0634\u0645\u0627\u0631\u0647 \u062A\u0645\u0627\u0633 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional(),
   bot_username: external_exports.string().max(65, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").regex(/^@?[A-Za-z0-9_]*$/, "\u0646\u0627\u0645 \u06A9\u0627\u0631\u0628\u0631\u06CC \u0628\u0627\u062A \u0641\u0642\u0637 \u062D\u0631\u0648\u0641 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u0648 \u062E\u0637 \u0632\u06CC\u0631 \u0627\u0633\u062A").optional(),
-  /* ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ رشتهٔ خالی = بازگشت به متن پیش‌فرض سامانه */
   bot_about: external_exports.string().max(BOT_ABOUT_MAX, `\u0645\u062A\u0646 \xAB\u062F\u0631\u0628\u0627\u0631\u0647\u0654 \u0645\u0631\u06A9\u0632\xBB \u062D\u062F\u0627\u06A9\u062B\u0631 ${BOT_ABOUT_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
   notify_batch_hour: external_exports.number().int().min(0, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").max(23, "\u0633\u0627\u0639\u062A \u0627\u0631\u0633\u0627\u0644 \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2\u06F3 \u0628\u0627\u0634\u062F").optional(),
   screening_targets: external_exports.array(
@@ -23690,11 +23673,9 @@ var NewExerciseSchema = external_exports.object({
   format: ExerciseFormatSchema.default("worksheet"),
   external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
   tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
-  // کلیدهای درخت هدف (پردازش اطلاعات/کارکردهای اجرایی)؛ اعتبار کلید در سرویس بررسی می‌شود
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional().default([]),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional().default(true),
-  // شناسنامهٔ تمرین (0138) — مخاطب بستهٔ بسته؛ متن‌های اختیاری؛ تهی یعنی ثبت نشده (حدس ممنوع — سند مهاجرت §۶)
   audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
   duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
   method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
@@ -23710,11 +23691,9 @@ var UpdateExerciseSchema = external_exports.object({
   format: ExerciseFormatSchema.optional(),
   external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
   tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
-  // جایگزینی کامل پیوندهای هدف؛ نبودن فیلد یعنی بدون تغییر
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional(),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional(),
-  // شناسنامهٔ تمرین (0138) — نبودن فیلد یعنی بدون تغییر؛ null یعنی پاک‌کردن
   audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
   duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
   method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
@@ -23805,35 +23784,25 @@ var IqEvaluationCreateSchema = external_exports.object({
 var ReferralChildSchema = external_exports.object({
   first_name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u06A9\u0648\u062F\u06A9 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(80, "\u0646\u0627\u0645 \u06A9\u0648\u062F\u06A9 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
   birth_date: TehranYmdSchema.nullish(),
-  /* تاریخ تولد شمسیِ تایپی از فرم عمومی — سرویس با jalaliToGregorianYmd به میلادی می‌بَرد؛
-     تبدیل در یک نقطهٔ سمت سرور تا الگوریتم مشترکِ تست‌شدهٔ سامانه تک‌منبع بماند
-     ۱.۲۷.۶۱ — فرم عمومی برای «خالی» null می‌فرستد (قرارداد صفحه)؛ این فیلدها nullish‌اند
-     وگرنه گام آخرِ رفرال با «expected string, received null» رد می‌شد؛ سرویس از قبل null را می‌فهمد */
   birth_date_text: external_exports.string().trim().max(20, "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullish(),
   school_text: external_exports.string().trim().max(120).nullish(),
   grade_text: external_exports.string().trim().max(40).nullish(),
   class_text: external_exports.string().trim().max(40).nullish(),
   concern_category: external_exports.enum(REFERRAL_CATEGORIES).nullish(),
-  /* تلفن ولیّ هر کودک — در ثبت دسته‌ای معلم به‌ازای هر ردیف جدا می‌آید؛
-     در ثبت خانواده خود معرف همان ولیّ است و از referrer_phone استفاده می‌شود */
   guardian_phone: GuardianPhoneSchema.nullish(),
   concern_tags: external_exports.array(external_exports.string().trim().min(2).max(40)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u0628\u0631\u0686\u0633\u0628 \u062F\u063A\u062F\u063A\u0647").optional().default([]),
   concern_text: external_exports.string().trim().max(REFERRAL_CONCERN_MAX).nullish(),
   prior_eval: external_exports.boolean().nullish(),
   prior_eval_note: external_exports.string().trim().max(300).nullish(),
-  /* ۱.۲۷.۳۶ — فرم تکمیلی وضعیت خانواده زیر هر دانش‌آموز (اختیاری؛ «نمی‌دانم» ارسال نمی‌شود) */
   family_culture: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish(),
   family_finance: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish(),
   family_cooperation: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish(),
-  /* ۱.۲۷.۴۶ — «سطح مالی و فرهنگی خانواده» (فیلد ترکیبی مسیر معلم؛ خواست کارفرما) —
-     معلم یک ارزیابی کلی می‌دهد؛ فرهنگی/مالی جدا فقط از فرم تکمیلی خانواده پر می‌شود */
   family_liv: external_exports.enum(REFERRAL_FAMILY_LEVELS).nullish()
 });
 var PublicReferralSubmissionSchema = external_exports.object({
   role: external_exports.enum(["family", "teacher"], { message: "\u0646\u0642\u0634 \u0645\u0639\u0631\u0641 \u0628\u0627\u06CC\u062F \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u06CC\u0627 \u0645\u0639\u0644\u0645 \u0628\u0627\u0634\u062F" }),
   referrer_name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0645\u0639\u0631\u0641 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(80, "\u0646\u0627\u0645 \u0645\u0639\u0631\u0641 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
   referrer_phone: GuardianPhoneSchema,
-  /* ۱.۲۷.۶۱ — مسیر معلم هم برای «بدون مدرسه/پایه/کلاس» null می‌فرستد */
   school_text: external_exports.string().trim().max(120).nullish(),
   grade_text: external_exports.string().trim().max(40).nullish(),
   class_text: external_exports.string().trim().max(40).nullish(),
@@ -26115,9 +26084,6 @@ function createNotifyService(deps) {
         throw err;
       }
     },
-    /* performance-002 (۱.۲۷.۸۳) — نسخهٔ batched رفت‌وبرگشتیِ enqueue: تعداد رفت‌وبرگشت DB
-       مستقل از تعداد گیرنده‌ها است — یک SELECT dedup با IN (...) + حداکثر یک INSERT چندردیفی.
-       خروجی همان رکوردهای enqueue تکی با همان dedupKey (قرارداد ADR ثبت‌شده). */
     async enqueueMany(inputs) {
       if (inputs.length === 0) return [];
       const nowIso2 = now().toISOString();
@@ -26756,7 +26722,6 @@ function parseBotUpdate(update) {
       return { kind: "public_files", chatId: chatIdStr };
     case "/activities":
       return { kind: "activities", chatId: chatIdStr };
-    // ۱.۲۷.۳۸
     case "/services":
       return { kind: "services", chatId: chatIdStr };
     case "/auth":
@@ -27153,10 +27118,6 @@ function createAssessmentBlockService(deps) {
       logger.child("assessment-blocks").info("block.created", { date: input2.date, cards: created.length });
       return created;
     },
-    /* ۱.۲۷.۱۵ — پچ کارت سنجش (خواست کارفرما): درگ/دراپ روی تقویم، کش‌دادن پایان، پرتاب به
-       ستون درمانگر دیگر و ذخیرهٔ جزئیات از مودال کلیکِ کارت — قفل خوش‌بینانهٔ نسخه، هم‌الگوی
-       update/move سرویس نوبت. سدِ نوبت‌ها (findAssessmentBlockConflict) از ردیفِ به‌روزشده
-       خودکار پیروی می‌کند؛ تداخل بین خودِ بلوک‌ها مثل قبل آزاد است (پاریتی با create). */
     async update(id, patch, actor) {
       const row = await db.queryOne(
         "SELECT * FROM assessment_blocks WHERE id = ? AND deleted_at IS NULL",
@@ -27977,7 +27938,6 @@ function createAppointmentService(deps) {
       assertAppointmentScope(actor, current.staffId);
       await db.transaction(async (tx) => {
         const events = await tx.queryOne(
-          /* ۱.۲۷.۵۹ — رویدادهای حذف‌شده (deleted_at) مانع حذف نوبت نیستند */
           `SELECT COUNT(*) AS cnt FROM case_events WHERE appointment_id = ? AND deleted_at IS NULL`,
           [id]
         );
@@ -29276,7 +29236,6 @@ function createStudentProfileService(deps) {
         return rowToSchool({ ...row, active: 0 });
       });
     },
-    /* ۱.۲۴.۰ — فعال‌سازی مجدد مدرسه (قبلاً deactivate یک‌طرفه بود و هیچ مسیر برگشتی UI/API نداشت) */
     async activateSchool(id, actor) {
       return db.transaction(async (tx) => {
         const row = await tx.queryOne(`SELECT id, name, kind, gender_type, phone, address, principal_name, principal_phone, active FROM schools WHERE id = ?`, [id]);
@@ -29425,7 +29384,6 @@ function createStudentProfileService(deps) {
         return rowToClass({ ...row, active: 0 });
       });
     },
-    /* ۱.۲۴.۰ — فعال‌سازی مجدد کلاس (برگشت دانش‌آموزان خودکار نمی‌شود — صرفاً کلاس به انتخاب‌ها برمی‌گردد) */
     async activateClass(id, actor) {
       return db.transaction(async (tx) => {
         const row = await tx.queryOne(`SELECT id, school_id, name, teacher_name, teacher_phone, active FROM classes WHERE id = ?`, [id]);
@@ -29548,7 +29506,6 @@ function createStudentProfileService(deps) {
         resourceId: id,
         changes: {
           national_id: input2.nationalId ? { from: null, to: "***" } : { from: null, to: "NAS-placeholder" },
-          // بدون PII در action — فقط نشانه
           grade: { from: null, to: input2.grade ?? null },
           owner_staff_id: { from: null, to: input2.ownerStaffId ?? null },
           active: { from: null, to: active },
@@ -29926,8 +29883,6 @@ function createStudentProfileService(deps) {
         return rowToStudent2({ ...row, active: 1 });
       });
     },
-    /* ۱.۱۳.۰ — پیش‌شمارش حذف: مودال حذف دقیقاً می‌داند چه سابقه‌ای پاک می‌شود؛
-       مدیر مسیر «حذف با سابقه» را می‌بیند، منشی به «انتقال به آرشیو» هدایت می‌شود */
     async getStudentDeleteCheck(id, actor) {
       const row = await db.queryOne(
         `SELECT id, first_name, last_name FROM students WHERE id = ?`,
@@ -30562,7 +30517,6 @@ var TIMELINE_KINDS = [
   "clinical_path",
   "case_event",
   "report_export"
-  // موج ۳ — سند خروجی نسخه‌دار از پرونده (طرح C: گزارش در تاریخچه «سند» است نه رویداد)
 ];
 
 // src/application/student-timeline/pure.ts
@@ -31073,7 +31027,6 @@ function createStudentTimelineService(db) {
               actor: actorOf(ca.actor_id),
               ref: { type: "committee_item", id: ci.id },
               boundary: "review",
-              // موج ۱ — تصمیم کمیسیون مرز بازسنجی + لحظهٔ کلیدی
               milestone: true,
               milestoneLabel: `\u062A\u0635\u0645\u06CC\u0645 \u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646: ${toLabel}`
             });
@@ -31140,7 +31093,6 @@ function createStudentTimelineService(db) {
             actor: actorOf(pa.actor_id),
             ref: { type: "clinical_path", id: pa.resource_id },
             boundary: "plan"
-            // موج ۱ — آغاز فاز طرح درمان
           });
         } else if (pa.action === "clinical_path.decision") {
           const changes = parseChanges(pa.changes);
@@ -31154,7 +31106,6 @@ function createStudentTimelineService(db) {
             actor: actorOf(pa.actor_id),
             ref: { type: "clinical_path", id: pa.resource_id },
             boundary: "review",
-            // موج ۱ — تصمیم مسیر مرز بازسنجی + لحظهٔ کلیدی
             milestone: true,
             ...toLabel ? { milestoneLabel: `\u062A\u0635\u0645\u06CC\u0645 \u0645\u0633\u06CC\u0631 \u0645\u062F\u0627\u062E\u0644\u0647: ${toLabel}` } : {}
           });
@@ -31335,7 +31286,6 @@ function registerStudentTimelineRoutes(app, service) {
       limit: c.req.query("limit") ? Number.parseInt(c.req.query("limit"), 10) : void 0,
       offset: c.req.query("offset") ? Number.parseInt(c.req.query("offset"), 10) : void 0,
       q: c.req.query("q") || void 0
-      // موج ۲ — جست‌وجوی متنی روایت
     }, actor);
     return c.json({ data: result.events, nextAction: result.nextAction, meta: { hasMore: result.hasMore, chapters: result.chapters } }, 200);
   });
@@ -31376,7 +31326,6 @@ function rowToRecord2(row) {
     reportNo: row.report_no,
     contentHash: row.content_hash,
     hashVerified: false,
-    // در getOne با بازمحاسبه پر می‌شود؛ لیست صرفاً فهرست است
     signedBy: row.signed_by,
     signedName: row.signed_name,
     signedRole: row.signed_role,
@@ -31389,7 +31338,6 @@ function createReportExportService(deps) {
   const { db, audit } = deps;
   const now = deps.now ?? (() => /* @__PURE__ */ new Date());
   return {
-    /* قطعی‌سازی: گزارش زندهٔ مسیر → JSON قطعی + هش + شمارهٔ سالانه + امضاکننده → snapshot مُهر می‌شود */
     async create(studentId, input2, actor) {
       const report = await deps.buildReport(input2.pathId, actor);
       if (!report?.pathway || report.pathway.studentId !== studentId) {
@@ -31471,7 +31419,6 @@ function createReportExportService(deps) {
       );
       return rows.map(rowToRecord2);
     },
-    /* بازخوانی نسخهٔ قطعی — هش در لحظهٔ خواندن بازمحاسبه می‌شود: «بازتولید عین محتوا» */
     async getOne(studentId, id) {
       const row = await db.queryOne(
         `SELECT id, student_id, template_key, path_id, period_from, period_to,
@@ -31625,7 +31572,6 @@ function createSpecialNeedsService(deps) {
          FROM followups
         WHERE student_id IN (${inPlaceholders(chunk.length)}) AND status IN (${FOLLOWUP_OPEN_STATUSES.map(() => "?").join(", ")})`,
         [...chunk, ...FOLLOWUP_OPEN_STATUSES]
-        // IN-bounded: FOLLOWUP_OPEN_STATUSES ثابت ماژول است (۱.۲۵.۷۲)
       ));
     }
     for (const r of rows) {
@@ -32055,7 +32001,6 @@ function referralRowToDomain(row) {
         culture: typeof fc.culture === "string" ? fc.culture : null,
         finance: typeof fc.finance === "string" ? fc.finance : null,
         cooperation: typeof fc.cooperation === "string" ? fc.cooperation : null,
-        /* ۱.۲۷.۴۶ — سطح ترکیبی مالی‌فرهنگی از مسیر معلم */
         liv: typeof fc.liv === "string" ? fc.liv : null
       };
     } catch {
@@ -32161,7 +32106,7 @@ function createWaitlistService(deps) {
         params.push(filters.priority);
       }
       if (filters.q && filters.q.trim()) {
-        const pattern = `%${filters.q.trim()}%`;
+        const pattern = likePattern(sanitizeFaQuery(filters.q));
         conditions.push("(w.first_name LIKE ? OR w.last_name LIKE ? OR w.phone LIKE ? OR (w.first_name || ' ' || w.last_name) LIKE ?)");
         params.push(pattern, pattern, pattern, pattern);
       }
@@ -32651,9 +32596,6 @@ function createWaitlistService(deps) {
         });
       }
     },
-    /* ─── معرفی به مرکز (v1.27.33 — REFERRAL-DESIGN.md) ───
-     * ثبت عمومی خانواده (دقیقاً یک کودک) یا معلم (ثبت دسته‌ای تا سقف) — هر کودک یک ردیف مستقل؛
-     * ضدتکرار: نام کودک + تلفن معرف در همان سال تحصیلی (به‌جز ردشده‌ها). */
     async submitReferral(input2, meta3) {
       if (input2.role === "family" && input2.children.length !== 1) {
         throw new ValidationError("\u0641\u0631\u0645 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u062F\u0642\u06CC\u0642\u0627\u064B \u06CC\u06A9 \u06A9\u0648\u062F\u06A9 \u062B\u0628\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F");
@@ -32697,7 +32639,6 @@ function createWaitlistService(deps) {
               child.concern_text ?? null,
               child.prior_eval === true ? 1 : child.prior_eval === false ? 0 : null,
               child.prior_eval_note ?? null,
-              /* ۱.۲۷.۳۶ — فرم تکمیلی خانواده (JSON) — هیچ‌کدام خالی؟ ستون NULL */
               child.family_culture || child.family_finance || child.family_cooperation || child.family_liv ? JSON.stringify({
                 culture: child.family_culture ?? null,
                 finance: child.family_finance ?? null,
@@ -32750,8 +32691,6 @@ function createWaitlistService(deps) {
       );
       return rows.map(referralRowToDomain);
     },
-    /* پذیرش معرفی همیشه از مسیر create لیست انتظار می‌گذرد — تبدیل اتمیک به پرونده/نوبت دست‌نخورده؛
-     * پذیرش = خروج خودکار از لیست با اولین حضور، همان قرارداد قبلی. */
     async acceptReferral(id, actor) {
       const referral = await loadReferral(id);
       if (referral.status !== "new") {
@@ -34214,7 +34153,6 @@ function createFormBuilderService(deps) {
       log.info("form.created", { id, slug: input2.slug });
       return formRowToDomain(await loadForm(id));
     },
-    /* ویرایش کل‌جایگزین — ویرایشگر همیشه کل فرم را می‌فرستد (عین الگوی ثبت نتیجهٔ ارزیابی) */
     async update(id, input2, actor) {
       const current = await loadForm(id);
       if (current.slug !== input2.slug) await assertSlugFree(input2.slug, id);
@@ -34270,7 +34208,6 @@ function createFormBuilderService(deps) {
       const row = await db.queryOne(`${FORM_SELECT} AND slug = ? AND published = 1`, [slug]);
       return row ? formRowToDomain(row) : null;
     },
-    /* ثبت پاسخ عمومی — فقط فرم منتشرشده؛ اعتبارسنجی کامل پاسخ‌ها در برابر بلوک‌های زندهٔ فرم */
     async submitResponse(slug, input2, meta3) {
       const form = await db.queryOne(`${FORM_SELECT} AND slug = ? AND published = 1`, [slug]);
       if (!form) throw new NotFoundError("\u0641\u0631\u0645");
@@ -35915,7 +35852,6 @@ var GRADE_BANDS = [
     fa: "\u062F\u0628\u0633\u062A\u0627\u0646 \u2014 \u0627\u0648\u0644 \u062A\u0627 \u0634\u0634\u0645",
     icon: "book",
     hint: "\u062F\u0648\u0631\u0647\u0654 \u0627\u0628\u062A\u062F\u0627\u06CC\u06CC \u2014 \u062C\u0627\u06CC \u0627\u0635\u0644\u06CC \u0645\u062F\u0627\u062E\u0644\u0647\u200C\u0647\u0627\u06CC \u062E\u0648\u0627\u0646\u062F\u0646\u060C \u0646\u0648\u0634\u062A\u0646 \u0648 \u062D\u0633\u0627\u0628",
-    // قاعدهٔ تطبیق = زیررشتهٔ ساده (سبک \b با خط فارسی کار نمی‌کند)؛ اولین تطبیق برنده است
     match: [/اول/, /دوم/, /سوم/, /چهارم/, /پنجم/, /ششم/, /ابتدایی/]
   }
 ];
@@ -36422,7 +36358,6 @@ function createExerciseBankService(deps) {
     setGradeObserver(observer) {
       gradeObserver = observer;
     },
-    // کدام شناسه‌ها واقعاً تمرینِ حذف‌نشدهٔ بانک‌اند (برای اعتبارسنجی لینک کارت طرح درمان)
     async idsExist(ids) {
       const clean6 = [...new Set(ids.filter((x) => typeof x === "string" && x.length > 0))].slice(0, 50);
       if (!clean6.length) return /* @__PURE__ */ new Set();
@@ -36530,7 +36465,6 @@ function createExerciseBankService(deps) {
       for (const r of rows) counts[r.tag_id] = r.n;
       return { counts, total: totalRow?.total ?? 0 };
     },
-    // شمارندهٔ کارت به ازای هر کلید ذخیره‌شدهٔ درخت هدف (درخت در کد است؛ شمارش از جدول پیوند)
     async focusFacets() {
       const rows = await db.query(
         `SELECT efl.focus_key AS focus_key, COUNT(*) AS n
@@ -36543,7 +36477,6 @@ function createExerciseBankService(deps) {
       for (const r of rows) counts[r.focus_key] = r.n;
       return { counts };
     },
-    // شمارندهٔ distinct کارت به ازای هر خانوادهٔ اختلال (کارت با دو برچسبِ یک خانواده یک‌بار می‌آید)
     async disorderFacets() {
       const dTags = await disorderTagRows(db);
       const famOf = new Map(dTags.map((t) => [t.id, disorderFamilyOf(t.name)]));
@@ -36564,7 +36497,6 @@ function createExerciseBankService(deps) {
       for (const [k, s] of perFamily) counts[k] = s.size;
       return { counts };
     },
-    // شمارندهٔ distinct کارت به ازای هر دورهٔ پایه تحصیلی (آینهٔ disorderFacets)
     async gradeFacets() {
       const gTags = await gradeTagRows(db);
       const bandOf = new Map(gTags.map((t) => [t.id, gradeBandOf(t.name)]));
@@ -36585,7 +36517,6 @@ function createExerciseBankService(deps) {
       for (const [k, s] of perBand) counts[k] = s.size;
       return { counts };
     },
-    // شمارندهٔ کارت به ازای هر کلید مخاطب (CSV → تجمیع در کد) — فیلتر مخاطب فقط با دادهٔ واقعی رندر می‌شود
     async audienceFacets() {
       const rows = await db.query(
         `SELECT audience, COUNT(*) AS n FROM exercises
@@ -37093,8 +37024,6 @@ function createExerciseBankService(deps) {
         other: rows.filter((r) => r.category === "school_type" || r.category === "custom").map(ref)
       };
     },
-    /* ۱.۲۷.۳۸ — فهرست عمومیِ امن کارت‌های آماده برای صفحهٔ /public/activities:
-       فقط متادیتای منتشرشده (عنوان/توضیح/قالب/برچسب) — بدون کلید فایل، بدون دادهٔ دانش‌آموز */
     async listPublicActivities() {
       const rows = await db.query(
         `SELECT e.id, e.title, e.description, e.format,
@@ -37267,7 +37196,6 @@ function createExerciseBankService(deps) {
       });
       log.info("exercise_package.deleted", { id });
     },
-    // کلیدهای هدف پروفایل دانش‌آموز (نیمهٔ علمی درخت؛ برچسب‌های اختلال/پایه همان student_tags)
     async focusForStudent(studentId) {
       const rows = await db.query(
         `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
@@ -37310,7 +37238,6 @@ function createExerciseBankService(deps) {
             WHERE st.student_id = ? AND t.active = 1`,
           [studentId]
         ),
-        // هدف‌های پروفایل در همان امتیازدهی دو-بعدی می‌نشینند (برچسب + هدف)
         db.query(
           `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
           [studentId]
@@ -37736,7 +37663,6 @@ function createExerciseBankService(deps) {
         changes: {
           status: { from: row.status, to: "corrected" },
           feedbackLength: { from: null, to: len }
-          // §20 — متن بازخورد در audit نمی‌آید
         }
       });
       log.info("exercise.corrected", { assignmentId, len, by: actor.staffId });
@@ -38083,7 +38009,6 @@ function registerExerciseBankRoutes(app, service) {
         audience: audienceKeys.length > 0 ? audienceKeys : void 0,
         sort: c.req.query("sort") || void 0,
         format: c.req.query("format") || void 0,
-        //
         publishedOnly: c.req.query("published") === void 0 ? void 0 : c.req.query("published") === "true",
         page: c.req.query("page") ? Number(c.req.query("page")) : void 0,
         pageSize: c.req.query("page_size") ? Number(c.req.query("page_size")) : void 0
@@ -38103,7 +38028,6 @@ function registerExerciseBankRoutes(app, service) {
         externalUrl: body.external_url ?? null,
         tagIds: body.tag_ids ?? [],
         focus: body.focus ?? [],
-        // پیوند کارت به درخت هدف
         coCreatedBy: body.co_created_by ?? null,
         published: body.published,
         file: body.file ? { filename: body.file.filename, mimeType: body.file.mime_type, contentB64: body.file.content_b64 } : null
@@ -38210,7 +38134,6 @@ function registerExerciseBankRoutes(app, service) {
         externalUrl: body.external_url,
         tagIds: body.tag_ids,
         focus: body.focus,
-        // جایگزینی پیوندهای هدف (undefined = بدون تغییر)
         coCreatedBy: body.co_created_by,
         published: body.published
       },
@@ -39010,9 +38933,7 @@ var CaseEventTypeInputSchema = external_exports.object({
   tags: external_exports.array(external_exports.string().min(8).max(64)).max(12, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F2 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u0642\u0627\u0644\u0628").nullish(),
   audience: external_exports.enum(["family", "teacher", "both"]).nullish(),
   toolSource: external_exports.string().max(TYPE_DESCRIPTION_MAX).nullish(),
-  // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — منبع/مرجع
   toolNorm: external_exports.string().max(TYPE_DESCRIPTION_MAX).nullish()
-  // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — هنجار سنی/روایی
 });
 var CaseEventTypeUpdateSchema = CaseEventTypeInputSchema.partial();
 var SurveyCreateSchema = external_exports.object({
@@ -40545,9 +40466,7 @@ var NARRATIVE_TEXT = {
     none: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u06CC\u0627 \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u06CC\u0627 \u0642\u0648\u062A \u0648 \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644\u06CC \u0646\u0645\u06CC \u0628\u0627\u0634\u062F",
     str_ord: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u062A\u0648\u0627\u0646\u0627\u06CC\u06CC \u0634\u062E\u0635\u06CC \u0645\u0639\u0645\u0648\u0644\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
     str_unu: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u0647\u0646\u062C\u0627\u0631\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0627\u0633\u062A \u06A9\u0647 \u0628\u0639\u0646\u0648\u0627\u0646 \u062A\u0648\u0627\u0646\u0634 \u06A9\u0644\u06CC\u062F\u06CC \u0628\u0627\u06CC\u062F \u062F\u0631 \u0646\u0638\u0631 \u06AF\u0631\u0641\u062A\u0647 \u0634\u0648\u062F.",
-    // تنها در J54 واژهٔ «نامبرده» حذف می‌شود و فاصلهٔ ابتدایی تک‌فاصله می‌ماند
     weak_ord: " \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
-    // و جملهٔ ضعفِ بحرانی (weak_crit) هم بازنویسی می‌شود
     weak_crit: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0648 \u0646\u06AF\u0631\u0627\u0646\u06CC \u0628\u0627 \u0627\u0648\u0644\u0648\u06CC\u062A \u0628\u0627\u0644\u0627 \u0645\u06CC \u0628\u0627\u0634\u062F.",
     weak_unu: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0645\u06CC \u0628\u0627\u0634\u062F."
   },
@@ -40555,7 +40474,6 @@ var NARRATIVE_TEXT = {
     guard: "\u0628\u0647 \u0639\u0644\u062A \u0646\u0627\u0647\u0645\u06AF\u0646 \u0628\u0648\u062F\u0646 \u0646\u062A\u0627\u06CC\u062C \u062E\u0631\u062F\u0647 \u0622\u0632\u0645\u0648\u0646 \u0647\u0627\u06CC \u0645\u0642\u06CC\u0627\u0633 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u0641\u0627\u0642\u062F \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F",
     none: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u06CC\u0627 \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u06CC\u0627 \u0642\u0648\u062A \u0648 \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644\u06CC \u0646\u0645\u06CC \u0628\u0627\u0634\u062F",
     str_ord: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u062A\u0648\u0627\u0646\u0627\u06CC\u06CC \u0634\u062E\u0635\u06CC \u0645\u0639\u0645\u0648\u0644\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
-    // J56 alone writes "بعنوان" as "به عنوان".
     str_unu: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u0647\u0646\u062C\u0627\u0631\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0627\u0633\u062A \u06A9\u0647 \u0628\u0647 \u0639\u0646\u0648\u0627\u0646 \u062A\u0648\u0627\u0646\u0634 \u06A9\u0644\u06CC\u062F\u06CC \u0628\u0627\u06CC\u062F \u062F\u0631 \u0646\u0638\u0631 \u06AF\u0631\u0641\u062A\u0647 \u0634\u0648\u062F.",
     weak_ord: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
     weak_crit: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0628\u0648\u062F\u0647 \u0648 \u0628\u0627\u06CC\u062F \u0628\u0639\u0646\u0648\u0627\u0646 \u0646\u06AF\u0631\u0627\u0646\u06CC \u0628\u0627 \u0627\u0648\u0644\u0648\u06CC\u062A \u0628\u0627\u0644\u0627 \u062F\u0631 \u0646\u0638\u0631 \u06AF\u0631\u0641\u062A\u0647 \u0634\u0648\u062F.",
@@ -41951,7 +41869,6 @@ __name2(runWechslerAnalysis, "runWechslerAnalysis");
 __name22(runWechslerAnalysis, "runWechslerAnalysis");
 var WISC4_EVENT_KEY = "ce-wechsler-w4-v1";
 var RAW_FIELD_MAP = {
-  // نام‌های کانونی
   raw_si: "SI",
   raw_vc: "VC",
   raw_co: "CO",
@@ -41967,7 +41884,6 @@ var RAW_FIELD_MAP = {
   raw_cd: "CD",
   raw_ss: "SS",
   raw_ca: "CA",
-  // میراث (فرم قدیمی — رویدادهای موجود)
   raw_sim: "SI",
   raw_voc: "VC",
   raw_com: "CO",
@@ -42063,10 +41979,8 @@ function compactWechslerOutput(result) {
     flags: result.flags,
     weakDomains: result.weakDomains,
     monitoringInterval: result.monitoringInterval,
-    // T1 () — افزودنی: سیگنال/پروفایل در خروجی فشرده هم می‌آیند (compact/engineVersion دست‌نخورده)
     signals: result.signals ?? [],
     profile: result.profile ?? null,
-    // خوانش مستقل روان‌سنجی نیم‌رخ (بدون فرضیه) — hypotheses از خروجی حذف شد
     psychometrics: result.psychometrics ?? null
   };
 }
@@ -42677,7 +42591,6 @@ function createCaseEventsService(deps) {
         `${EVENT_SELECT} AND e.appointment_id IN (${ids.map(() => "?").join(", ")})
           ORDER BY e.occurred_at DESC, e.created_at DESC`,
         ids
-        // IN-bounded: ids با .slice(0, 100) پیش از IN محدود شده‌اند (۱.۲۵.۷۲)
       );
       const map2 = /* @__PURE__ */ new Map();
       for (const r of rows) {
@@ -43176,7 +43089,6 @@ function createCaseEventsService(deps) {
             AND e.deleted_at IS NULL
           ORDER BY e.occurred_at DESC LIMIT 100`,
         [...FAMILY_SURVEY_EVENT_KEYS]
-        // IN-bounded: FAMILY_SURVEY_EVENT_KEYS ثابت ماژول است (۱.۲۵.۷۲)
       );
       const nowMs = now().getTime();
       return rows.map((r) => {
@@ -43397,7 +43309,6 @@ function createCaseEventsService(deps) {
       });
       log.info("event.family_filled", { id, answered: analysis.answered, score: analysis.score, via: input2.viaWeb ? "web" : "bot" });
       await notifyFillResult({
-        // نتیجه به درمانگر ثبت‌کننده می‌رسد (وب و بات)
         eventId: id,
         studentId: row.student_id,
         staffId: row.staff_id,
@@ -43409,9 +43320,6 @@ function createCaseEventsService(deps) {
       });
       return eventRowToRecord(await getEventRow(id));
     },
-    /* ۱.۲۵.۵۹ — نظرسنجی رضایت: ساخت گروهی رویداد در انتظار خانواده (مدیر) —
-       هر خانواده لینک امن ۷روزهٔ خودش را می‌گیرد؛ درمانگر مورد ارزیابی در staff_id می‌نشیند
-       ۱.۲۵.۶۰ — kind: فرم ساخت‌یافتهٔ «discharge» (پایان دوره) یا «progress» (حین درمان) */
     async createSurveyEvents(input2, actor) {
       const typeKey = SURVEY_KIND_EVENT_KEYS[input2.kind];
       const typeRow = await loadTypeRowByKey(typeKey);
@@ -43468,7 +43376,6 @@ function createCaseEventsService(deps) {
           fillExpiresAt: fillExpires,
           sentAt: null,
           link: base ? `${base.replace(/\/+$/, "")}/public/case-events/${id}/fill?token=${token}` : null,
-          /* __SEC_ACCEPT__: magic-link — همان قرارداد بالا */
           kind: input2.kind,
           typeKey: type.key,
           typeTitle: type.title,
@@ -43499,8 +43406,6 @@ function createCaseEventsService(deps) {
       const base = deps.publicBaseUrl?.trim() || null;
       return rows.map((r) => surveyItemOf(r, base));
     },
-    /* ۱.۲۵.۶۱ — تابلوی شاخص‌های نظرسنجی: پنجرهٔ جاری/قبلی + روند + تفکیک فرم +
-       کارنامهٔ درمانگران + تم‌های متن آزاد — فقط-عددی، بدون توکن لینک */
     async surveyInsights(days) {
       const nowMs = now().getTime();
       const todayYmd = tehranTodayYmd(now());
@@ -49209,7 +49114,6 @@ var GONOGO_STAGES_4_6 = [
     goal_fa: "\u0647\u0645\u0627\u0646\u200C\u0637\u0648\u0631 \u06A9\u0647 \u06CC\u0627\u062F \u06AF\u0631\u0641\u062A\u06CC \u0627\u062F\u0627\u0645\u0647 \u0628\u062F\u0647.",
     difficulty: 2,
     overrides: {}
-    // پارامترهای پایهٔ پروتکل — بدون بازنویسی
   },
   {
     id: "s3",
@@ -49463,7 +49367,6 @@ var NBACK_STAGES_4_6 = [
     goal_fa: "\u0647\u0645\u0627\u0646\u200C\u0637\u0648\u0631 \u06A9\u0647 \u06CC\u0627\u062F \u06AF\u0631\u0641\u062A\u06CC \u0627\u062F\u0627\u0645\u0647 \u0628\u062F\u0647.",
     difficulty: 2,
     overrides: {}
-    // پارامترهای پایهٔ پروتکل — بدون بازنویسی
   },
   {
     id: "s3",
@@ -49471,7 +49374,6 @@ var NBACK_STAGES_4_6 = [
     title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
     difficulty: 3,
-    // فرود نرم پرش n — فاصلهٔ بین‌آزمونشی کمی بلندتر از پایه تا حافظهٔ تازه فشار زمانی تازه نگیرد
     overrides: { isi_min_ms: 2400, isi_max_ms: 3e3, fixation_ms: 400 }
   },
   {
@@ -49569,17 +49471,12 @@ var STROOP_STAGE_BANDS = {
   s3: ["a", "b", "c", "p"],
   s4: ["a", "b", "c", "d", "p"],
   s5: null
-  // همهٔ بانک — مرور بزرگ
 };
 var FLANKER_STAGE_MAX_DECOYS = {
   s1: 0,
-  // گلهٔ آرام — هیچ قلابی
   s2: 1,
-  // حداکثر یک قلابی
   s3: 3,
-  // نگاه‌های فریبکار
   s4: null,
-  // گلهٔ فریبکار — همهٔ گله‌ها
   s5: null
 };
 var FLANKER_STAGE_BANDS = {
@@ -49760,17 +49657,13 @@ var ENGINE_ONLY_FORMULAS = [
   "nback_fa",
   "nback_miss",
   "span_max"
-  // G8/۱.۲۵.۴۹ — بلندترین دنبالهٔ کامل درست (صدف‌های جادویی / حباب‌های عدد)
 ];
 var GAME_KINDS = {
   gonogo: {
-    // گو/نوگو — کف ۱۵۰ms: زیر آن حدس است (§۸)
     rt_floor_ms: 150,
     timed_choice: false,
-    // اُمیشن گونوگو از خودِ لمس تعریف می‌شود، نه از پایان پنجره
     stage_rule: GONOGO_STAGE_RULE,
     stageList: /* @__PURE__ */ __name((band) => GONOGO_STAGES[band] ?? GONOGO_STAGES["7-12"], "stageList"),
-    // اهرم سختی گونوگو بازنویسی پارامتر زمان‌بندی در خود StageDef است — فیلتر بانک ندارد
     levers: {},
     itemInStage: /* @__PURE__ */ __name(() => true, "itemInStage"),
     engine_metrics: [
@@ -49781,7 +49674,6 @@ var GAME_KINDS = {
     ]
   },
   numline: {
-    // خط عددی — کف صفر: اندازه‌گیری جای عدد است نه سرعت؛ RT ملاک نیست
     rt_floor_ms: 0,
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -49792,11 +49684,9 @@ var GAME_KINDS = {
       if (max === null) return true;
       return Array.isArray(item.range) && item.range[1] <= max;
     }, "itemInStage"),
-    // سنجهٔ خط عددی (numline_error) از فرمول DB می‌آید — سنجهٔ موتور-فقط ندارد
     engine_metrics: []
   },
   scan: {
-    // اسکن — کف ۱۵۰ms روی نخستین لمس موج؛ زیر آن حدس است
     rt_floor_ms: 150,
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -49812,16 +49702,13 @@ var GAME_KINDS = {
       const tiles = cols * rows;
       return tiles > 0 && tiles <= max;
     }, "itemInStage"),
-    // دقت موج‌ها از فرمول 'accuracy' در DB می‌آید (accuracy_scan) — دو سنجهٔ تبعی موتور-فقط‌اند
     engine_metrics: [
       { id: "scan_fa_pct", title_fa: "\u062F\u0631\u0635\u062F \u06AF\u0631\u0641\u062A\u0646 \u0647\u0645\u200C\u0646\u0648\u0639 \u062F\u0631 \u0645\u0648\u062C", unit: "percent", higher_is_better: false, source: "auto", formula: "scan_fa" },
       { id: "scan_miss_pct", title_fa: "\u062F\u0631\u0635\u062F \u062C\u0627\u0627\u0646\u062F\u0627\u062E\u062A\u0646 \u062C\u0627\u0633\u0648\u0633", unit: "percent", higher_is_better: false, source: "auto", formula: "scan_miss" }
     ]
   },
   stroop: {
-    // استروپ — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
     rt_floor_ms: 200,
-    // انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن است
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name(() => STROOP_STAGES, "stageList"),
@@ -49841,7 +49728,6 @@ var GAME_KINDS = {
     ]
   },
   flanker: {
-    // فلانکر — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
     rt_floor_ms: 200,
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -49865,13 +49751,10 @@ var GAME_KINDS = {
     ]
   },
   nback: {
-    // ن‌پشت (آلبوم خرچنگ) — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۴۰)
     rt_floor_ms: 200,
-    // انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن است (عملیاتی روی stim.window_ms آیتم)
     timed_choice: true,
     stage_rule: NBACK_THRESHOLDS,
     stageList: /* @__PURE__ */ __name((band) => NBACK_STAGES[band] ?? NBACK_STAGES["7-12"], "stageList"),
-    // اهرم سختی ن‌پشت فیلتر سطح n در خود itemInStage است — جدول سقف/گروه جدا ندارد
     levers: {},
     itemInStage: nbackItemInStage,
     engine_metrics: [
@@ -49882,10 +49765,8 @@ var GAME_KINDS = {
     ]
   },
   corsi: {
-    // صدف‌های جادویی (کرسی بلوک-تپینگ) — کف ۱۵۰ms روی نخستین لمس یادآوری؛ زیر آن حدس است
     rt_floor_ms: 150,
     timed_choice: false,
-    // دنباله‌ای چندلمسی — پایان با دنبالهٔ کامل یا پنجره (مثل رد)
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => CORSI_STAGES, "stageList"),
     levers: { bank_caps: CORSI_STAGE_MAX_SPAN },
@@ -49897,16 +49778,13 @@ var GAME_KINDS = {
       const len = Array.isArray(s.seq) ? s.seq.length : 0;
       return len > 0 && len <= max;
     }, "itemInStage"),
-    // دقت دنباله از فرمول 'accuracy' در DB می‌آید؛ بازه (بلندترین دنبالهٔ کامل درست) موتور-فقط است
     engine_metrics: [
       { id: "corsi_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0635\u062F\u0641 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062F\u06CC\u062F\u0627\u0631\u06CC-\u0641\u0636\u0627\u06CC\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
   },
   span: {
-    // حباب‌های عدد (بازهٔ عدد) — کف صفر: ورود صفحه‌کلیدی زمان واکنش نیست (مثل خط عددی)
     rt_floor_ms: 0,
     timed_choice: false,
-    // ورود صفحه‌کلیدی — پایان با ✓ یا پنجره
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => SPAN_STAGES, "stageList"),
     levers: { bank_caps: SPAN_STAGE_MAX_DIGITS },
@@ -49923,10 +49801,8 @@ var GAME_KINDS = {
     ]
   },
   simon: {
-    // هم‌صداها (تقلید متوالی) — کف ۱۵۰ms روی نخستین لمس یادآوری؛ زیر آن حدس است (مثل کرسی)
     rt_floor_ms: 150,
     timed_choice: false,
-    // دنباله‌ای چندلمسی — پایان با دنبالهٔ کامل یا پنجره
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => SIMON_STAGES, "stageList"),
     levers: { bank_caps: SIMON_STAGE_MAX_SPAN },
@@ -49938,7 +49814,6 @@ var GAME_KINDS = {
       const len = Array.isArray(s.seq) ? s.seq.length : 0;
       return len > 0 && len <= max;
     }, "itemInStage"),
-    // دقت دنباله از فرمول 'accuracy' در DB می‌آید؛ بازه (بلندترین آواز کامل درست) موتور-فقط است
     engine_metrics: [
       { id: "simon_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0622\u0648\u0627\u0632 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062A\u0642\u0644\u06CC\u062F \u0645\u062A\u0648\u0627\u0644\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
@@ -50094,25 +49969,15 @@ __name(protocolSnapshotOf, "protocolSnapshotOf");
 var TONE_RULES_BASE = ["no_timer", "no_rank", "no_streak", "no_fail_message"];
 var DEFAULT_RT_FLOOR_MS = {
   touch_report: GAME_KINDS.gonogo.rt_floor_ms,
-  // گو/نوگو — زیر ۱۵۰ حدس است
   numline: GAME_KINDS.numline.rt_floor_ms,
-  // خط عددی کف ندارد
   choice: 200,
-  // فلش‌کارت/انتخاب — لمس تصادفی حذف می‌شود
   scan: GAME_KINDS.scan.rt_floor_ms,
-  // حملهٔ جاسوس‌ها — کف نخستین لمس موج؛ زیر آن حدس است
   stroop: GAME_KINDS.stroop.rt_floor_ms,
-  // حقه‌باز رنگ‌ها — لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
   flanker: GAME_KINDS.flanker.rt_floor_ms,
-  // گلهٔ فریبکار — لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
   nback: GAME_KINDS.nback.rt_floor_ms,
-  // ن‌پشت/آلبوم خرچنگ — لمس تصادفی حذف می‌شود (۱.۲۵.۴۰)
   corsi: GAME_KINDS.corsi.rt_floor_ms,
-  // صدف‌های جادویی — کف نخستین لمس یادآوری؛ زیر آن حدس است (G8)
   span: GAME_KINDS.span.rt_floor_ms,
-  // حباب‌های عدد — ورود صفحه‌کلیدی، زمان واکنش نیست (G8)
   simon: GAME_KINDS.simon.rt_floor_ms
-  // هم‌صداها — کف نخستین لمس یادآوری؛ زیر آن حدس است (۱.۲۵.۵۲)
 };
 var IDLE_PARTIAL_MS = 5 * 60 * 1e3;
 var MIN_COMPLETION_RATIO = 0.6;
@@ -50949,15 +50814,10 @@ function currentStageOf(progress, band, kind = "gonogo") {
 __name(currentStageOf, "currentStageOf");
 var STAGE_VISUALS = {
   s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
-  // گرم‌کردن — دریا
   s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
-  // تمرین — باغ
   s3: { go: { shape: "balloon", color: "yellow" }, nogo: { shape: "cloud", color: "blue" } },
-  // تندتر — آسمان
   s4: { go: { shape: "rocket", color: "orange" }, nogo: { shape: "ufo", color: "purple" } },
-  // دقت — فضا
   s5: { go: { shape: "star", color: "yellow" }, nogo: { shape: "square", color: "blue" } }
-  // قهرمان — جفت کلاسیک آموزش
 };
 function stageVisualFor(stageId) {
   if (typeof stageId !== "string" || stageId === "") return null;
@@ -52022,7 +51882,6 @@ function createGamesService(deps) {
     const row = await db.queryOne(
       `SELECT COUNT(*) AS n FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
        WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN (${statuses.map(() => "?").join(",")})`,
-      // IN-bounded: statuses ثابت ماژول است
       [childId, scheduledFor, ...statuses]
     );
     return row?.n ?? 0;
@@ -52195,7 +52054,6 @@ function createGamesService(deps) {
       const poolRatio = touchItems.length > 0 ? touchItems.filter((it) => it.correct_touch === true).length / touchItems.length : null;
       seq = parseSequenceRecord(serializeSequence(generateSequence({
         seed: `preview:${pkg.id}@${pkg.version}`,
-        // ثابت نسخهٔ بسته — هر پیش‌نمایشِ همان نسخه، همان ترتیب
         count: touchItems.length,
         goRatio: poolRatio ?? prot.params.go_ratio.value,
         maxConsecutiveSame: prot.params.max_consecutive_same.value,
@@ -52397,8 +52255,6 @@ function createGamesService(deps) {
       missionRef: m.id,
       missionTitle: m.title ?? m.id,
       packageTitle: res.pkg.titleFa,
-      /* هویت نوع‌بازی برای هر دو شاخهٔ والد و کودک — کارت والدِ pre قهرمان خود بازی را می‌بیند
-         (رفع P0 ممیزی فازها: قبلاً فقط child_active پُر می‌شد و همهٔ کارت‌های والد ماهی گونوگو می‌گرفتند) */
       playGame: m.game,
       expiresAt: res.link.expires_at,
       validity: res.session ? res.session.validity : void 0,
@@ -52558,7 +52414,6 @@ function createGamesService(deps) {
         const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
         const seq = generateSequence({
           seed: id,
-          // seed = شناسهٔ جلسه — یگانه، قابل‌ذخیره، بازتولیدپذیر
           count: touchItems.length,
           goRatio: poolRatio ?? prot.params.go_ratio.value,
           maxConsecutiveSame: prot.params.max_consecutive_same.value,
@@ -53300,7 +53155,6 @@ var PackageSchema = external_exports.object({
     min_weeks: external_exports.number().int().min(1).max(52)
   }),
   body: external_exports.record(external_exports.string(), external_exports.unknown())
-  // zod4 — کلید صریح
 });
 var PrescriptionSchema = external_exports.object({
   child_id: external_exports.string().min(1),
@@ -54602,10 +54456,6 @@ var RULES = [
     ],
     consensus: { parent: "ce-snap-iv-p-v1", teacher: "ce-snap-iv-t-v1" },
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — پرشدن ردگیر ملاک‌ها (قبلاً خالی بود → وضعیت ملاک همیشه «نامشخص»):
-         A1 از ۹ نشانهٔ کم‌توجهی و A2 از ۹ نشانهٔ بی‌قراری SNAP-IV (هر دو مرجع)؛ نشانهٔ بالینی
-         روی پاسخ «خیلی» (۲) به بالا — همان معیار Swanson. C (دو محیط) = هر دو مرجع پرچم‌اند
-         و ماشین هم‌گرایی (metCount≥2) همان دو-منبعی را می‌شمارد. */
       { criterionId: "adhd.a1", toolKey: "ce-snap-iv-p-v1", itemRefs: ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09"], passScore: 2 },
       { criterionId: "adhd.a1", toolKey: "ce-snap-iv-t-v1", itemRefs: ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09"], passScore: 2 },
       { criterionId: "adhd.a2", toolKey: "ce-snap-iv-p-v1", itemRefs: ["s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18"], passScore: 2 },
@@ -54673,8 +54523,6 @@ var RULES = [
       { kind: "instrument", toolKey: "ce-scared-p-v1", subscaleId: "gad", band: "danger", weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: "\u0639\u0627\u0645\u0644 \u0627\u0636\u0637\u0631\u0627\u0628 \u0641\u0631\u0627\u06AF\u06CC\u0631 \u0628\u0627\u0644\u0627\u06CC \u062D\u062F \u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0633\u062A." },
       { kind: "sdq", toolKey: "sdq-parent", subscaleId: "emo", band: "danger", weight: EVIDENCE_WEIGHTS.sdqDanger, fa: "\u0632\u06CC\u0631\u0645\u0642\u06CC\u0627\u0633 \u0647\u06CC\u062C\u0627\u0646\u06CC SDQ \u0648\u0627\u0644\u062F \u0642\u0627\u0628\u0644 \u062A\u0648\u062C\u0647 \u0627\u0633\u062A." },
       { kind: "sdq", toolKey: "ce-sdq-t-v1", subscaleId: "emo", band: "danger", weight: EVIDENCE_WEIGHTS.sdqDanger, fa: "\u0632\u06CC\u0631\u0645\u0642\u06CC\u0627\u0633 \u0647\u06CC\u062C\u0627\u0646\u06CC SDQ \u0645\u0639\u0644\u0645 \u0642\u0627\u0628\u0644 \u062A\u0648\u062C\u0647 \u0627\u0633\u062A." },
-      /* ۱.۲۷.۱۰۴ — سیم شرح‌حال ساخت‌یافته به نسخهٔ زنده بازگشت: ارجاع ابزار از نسخهٔ ۲ بازنشسته‌شده به نسخهٔ ۳ (0060/m148)؛
-         رویدادهای قدیمی v2 همچنان با پل anamKey در infer.ts همان پرچم را می‌گیرند. */
       { kind: "anamnesis", toolKey: "ce-anamnesis-v3", band: "danger", weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: "\u0646\u0634\u0627\u0646\u0647\u0654 \u062C\u0633\u0645\u0627\u0646\u06CC \u0635\u0628\u062D\u06AF\u0627\u0647\u06CC \u0628\u062F\u0648\u0646 \u0639\u0644\u062A \u067E\u0632\u0634\u06A9\u06CC \u062F\u0631 \u0634\u0631\u062D \u062D\u0627\u0644 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A." }
     ],
     consensus: { parent: "ce-scared-p-v1", teacher: "ce-sdq-t-v1" },
@@ -54698,9 +54546,6 @@ var RULES = [
     ],
     consensus: void 0,
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — dcd.a از ۱۵ آیتم DCDQ با پاس‌سختِ ۴ از ۴ (دشواری شدید)؛ چون DCDQ تک-گزارش‌دهنده
-         است، این ملاک حداکثر «ناقص» می‌گیرد نه «برآورده» — صادقانه، نه inflate. dcd.b (اختلال
-         روزمره) منبع صریح جداگانه ندارد و آگاهانه خالی می‌ماند — نامشخصِ صادق بهتر از نشانه‌سازی است. */
       { criterionId: "dcd.a", toolKey: "ce-dcdq-v1", itemRefs: ["d01", "d02", "d03", "d04", "d05", "d06", "d07", "d08", "d09", "d10", "d11", "d12", "d13", "d14", "d15"], passScore: 4 },
       { criterionId: "dcd.b", toolKey: "ce-dcdq-v1", itemRefs: [], passScore: 0 }
     ],
@@ -54721,9 +54566,6 @@ var RULES = [
     ],
     consensus: { parent: "ce-odd-criteria-v1", teacher: "ce-odd-criteria-v1" },
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — اصلاح ملاک هشتم DSM-5: oA6 (زودرنجی) قبلاً به odd.a1 تا شده بود و odd.a6
-         هیچ‌وقت مپ نمی‌شد (۷ ملاک از ۸). اکنون: oA1→a1 … oA8→a8 عیناً + آیتم‌های ODD فُرم
-         SNAP-IV (s19–s26) هر دو مرجع به‌عنوان منبع دوم برای هم‌گرایی خانه/مدرسه. */
       { criterionId: "odd.a1", toolKey: "ce-odd-criteria-v1", itemRefs: ["oA1"], passScore: 2 },
       { criterionId: "odd.a2", toolKey: "ce-odd-criteria-v1", itemRefs: ["oA2"], passScore: 2 },
       { criterionId: "odd.a3", toolKey: "ce-odd-criteria-v1", itemRefs: ["oA3"], passScore: 2 },
@@ -54767,10 +54609,6 @@ var RULES = [
     ],
     consensus: void 0,
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — bif.a آگاهانه خالی می‌ماند: ملاک «هوشبهر ۷۰–۸۵» بازه‌ای است و ماشین ملاک‌ها
-         فقط «هر آیتم ≥ پاس‌سخت» می‌فهمد — fsiq≥70 هوشبهر ۱۲۰ را هم «برآورده» می‌کرد (غلط).
-         رتبه‌بندی همین مسیر با قاعدهٔ شواهد وکسلری (band danger روی BIF_IQ_RANGE) پوشش داده
-         می‌شود؛ bif.b/c هم مقادیر شرح‌حال v3 برچسبی‌اند (نه عددی) و از itemRefs عددمی‌شوند. */
       { criterionId: "bif.a", toolKey: "ce-wechsler-w4-v1", itemRefs: [], passScore: 0 },
       { criterionId: "bif.b", toolKey: "ce-anamnesis-v3", itemRefs: [], passScore: 0 },
       { criterionId: "bif.c", toolKey: "ce-anamnesis-v3", itemRefs: [], passScore: 0 }
@@ -55510,7 +55348,6 @@ function runInference(events, options = {}) {
     referralFlags: [...new Set(referralFlags)].slice(0, 10),
     anamnesisSignals,
     exclusions: exclusionHits
-    // همهٔ مالک‌های فعال برای نوار اطلاع رابط
   };
   return { ...output2, convergence };
 }
@@ -55748,11 +55585,8 @@ function buildPathwayReport(path, sessions, period, metrics = []) {
     summary,
     sessions: sessions.map(sessionToReport),
     monitoring,
-    // 
     parent: parentVariantOf(path, summary, monitoring),
-    // سه گزارش از یک داده
     school: schoolVariantOf(path, summary, monitoring, sessions),
-    // 
     familySummary: familySummaryParagraph(summary, hasPeriod)
   };
 }
@@ -58089,8 +57923,6 @@ function wechslerFromEvent(payload) {
     flags: [],
     weakDomains: [],
     monitoringInterval: ""
-    // کلیدهای legacy (hypotheses/answers/queue/outcomes/main/comorbid/binaryScenarios/treatments)
-    // از شکل دستی حذف شدند؛ رویدادهای قدیمیِ D1 دست‌نخورده‌اند و injectWechsler دیگر آن‌ها را نمی‌خواند.
   };
 }
 __name(wechslerFromEvent, "wechslerFromEvent");
@@ -58201,7 +58033,6 @@ function anamNum(f, fieldKey) {
 __name(anamNum, "anamNum");
 var weakIndex = /* @__PURE__ */ __name((v) => v !== null && v < 85, "weakIndex");
 var BASIS_RULES = [
-  // ─── نارساخوانی ───
   {
     key: "dyslexia_pa",
     targetKey: "dyslexia",
@@ -58218,7 +58049,6 @@ var BASIS_RULES = [
     sourceFa: "\u067E\u0631\u0648\u0628 \u0631\u0648\u0627\u0646\u06CC\u200C\u062E\u0648\u0627\u0646\u062F\u0646",
     detect: /* @__PURE__ */ __name((f) => probeColor(f, "ce-probe-read-v1") === "danger", "detect")
   },
-  // ─── نارسانویسی ───
   {
     key: "dysgraphia_probe",
     targetKey: "dysgraphia",
@@ -58235,7 +58065,6 @@ var BASIS_RULES = [
     sourceFa: "\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0645\u0644\u0627\u06A9\u06CC \u0646\u0648\u0634\u062A\u0646",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-sld-wri-v1", "crita") === "danger", "detect")
   },
-  // ─── نارساحساب ───
   {
     key: "dyscalculia_probe",
     targetKey: "dyscalculia",
@@ -58252,7 +58081,6 @@ var BASIS_RULES = [
     sourceFa: "\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0645\u0644\u0627\u06A9\u06CC \u062D\u0633\u0627\u0628",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-sld-calc-v1", "crita") === "danger", "detect")
   },
-  // ─── ADHD ───
   {
     key: "adhd_attention",
     targetKey: "adhd",
@@ -58269,7 +58097,6 @@ var BASIS_RULES = [
     sourceFa: "SNAP-IV",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-snap-iv-p-v1", "hi") === "danger" || colorOf(f, "ce-snap-iv-t-v1", "hi") === "danger", "detect")
   },
-  // ─── اتیسم ───
   {
     key: "autism_criteria",
     targetKey: "autism",
@@ -58278,7 +58105,6 @@ var BASIS_RULES = [
     sourceFa: "\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0645\u0644\u0627\u06A9\u06CC \u0627\u062A\u06CC\u0633\u0645",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-asd-criteria-v1", "crita") === "danger" || colorOf(f, "ce-asd-criteria-v1", "critb") === "danger", "detect")
   },
-  // ─── اختلال زبان ───
   {
     key: "speech_criteria",
     targetKey: "speech_language",
@@ -58287,7 +58113,6 @@ var BASIS_RULES = [
     sourceFa: "\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0645\u0644\u0627\u06A9\u06CC \u0632\u0628\u0627\u0646",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-speech-criteria-v1", "lang") === "danger" || colorOf(f, "ce-speech-criteria-v1", "speech") === "danger", "detect")
   },
-  // ─── اضطراب ───
   {
     key: "anxiety_gad",
     targetKey: "anxiety",
@@ -58307,7 +58132,6 @@ var BASIS_RULES = [
       return Boolean(ss && ss.score >= 3);
     }, "detect")
   },
-  // ─── هماهنگی حرکتی ───
   {
     key: "motor_dcdq",
     targetKey: "motor_coordination",
@@ -58316,7 +58140,6 @@ var BASIS_RULES = [
     sourceFa: "DCDQ",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-dcdq-v1") === "danger", "detect")
   },
-  // ─── نافرمانی ───
   {
     key: "odd_criteria",
     targetKey: "odd",
@@ -58325,7 +58148,6 @@ var BASIS_RULES = [
     sourceFa: "\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0645\u0644\u0627\u06A9\u06CC ODD",
     detect: /* @__PURE__ */ __name((f) => colorOf(f, "ce-odd-criteria-v1", "crita") === "danger", "detect")
   },
-  // ─── دیرآموز ───
   {
     key: "slow_learner_bif",
     targetKey: "slow_learner",
@@ -58342,7 +58164,6 @@ var BASIS_RULES = [
     sourceFa: "\u0634\u0631\u062D\u200C\u062D\u0627\u0644 \u2014 \u062F\u0627\u0645\u0646\u0647\u0654 \u0627\u0641\u062A",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "decline_scope") ?? 0) >= 0.67, "detect")
   },
-  // ─── حافظهٔ کاری ───
   {
     key: "wm_wmi",
     targetKey: "working_memory",
@@ -58351,7 +58172,6 @@ var BASIS_RULES = [
     sourceFa: "\u0648\u06A9\u0633\u0644\u0631 \u2014 WMI",
     detect: /* @__PURE__ */ __name((f) => weakIndex(f.wFacts.wmi) && f.wFacts.fsiq !== null && f.wFacts.fsiq >= 90, "detect")
   },
-  // ─── شکاف فرصت آموزشی ───
   {
     key: "gap_absence",
     targetKey: "opportunity_gap",
@@ -58360,7 +58180,6 @@ var BASIS_RULES = [
     sourceFa: "\u0634\u0631\u062D\u200C\u062D\u0627\u0644 \u2014 \u063A\u06CC\u0628\u062A",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "absence_level") ?? 0) >= 0.33, "detect")
   },
-  // ─── بی‌انگیزگی ───
   {
     key: "demotivation_gap",
     targetKey: "demotivation",
@@ -58369,7 +58188,6 @@ var BASIS_RULES = [
     sourceFa: "\u067E\u0631\u0648\u0628 + \u0634\u0631\u062D\u200C\u062D\u0627\u0644",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "decline_scope") ?? 0) >= 0.33 && probeColor(f, "ce-probe-read-v1") === "ok", "detect")
   },
-  // ─── اضطراب امتحان ───
   {
     key: "test_anxiety_anam",
     targetKey: "test_anxiety",
@@ -58378,7 +58196,6 @@ var BASIS_RULES = [
     sourceFa: "\u0634\u0631\u062D\u200C\u062D\u0627\u0644 \u2014 \u0627\u0636\u0637\u0631\u0627\u0628 \u0627\u0645\u062A\u062D\u0627\u0646",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "exam_anxiety") ?? 0) >= 0.67, "detect")
   },
-  // ─── عادت مطالعه ───
   {
     key: "study_habits_scope",
     targetKey: "study_habits",
@@ -58387,7 +58204,6 @@ var BASIS_RULES = [
     sourceFa: "\u0634\u0631\u062D\u200C\u062D\u0627\u0644 \u2014 \u062F\u0627\u0645\u0646\u0647\u0654 \u0627\u0641\u062A/\u063A\u06CC\u0628\u062A",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "decline_scope") ?? 0) >= 0.33 && (anamNum(f, "absence_level") ?? 0) < 0.33, "detect")
   },
-  // ─── گذار ───
   {
     key: "transition_change",
     targetKey: "transition",
@@ -58396,7 +58212,6 @@ var BASIS_RULES = [
     sourceFa: "\u0634\u0631\u062D\u200C\u062D\u0627\u0644 \u2014 \u062A\u063A\u06CC\u06CC\u0631 \u0645\u062F\u0631\u0633\u0647",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "school_change") ?? 0) >= 0.33, "detect")
   },
-  // ─── استرس خانوادگی ───
   {
     key: "family_stress_crisis",
     targetKey: "family_stress",
@@ -58405,7 +58220,6 @@ var BASIS_RULES = [
     sourceFa: "\u0634\u0631\u062D\u200C\u062D\u0627\u0644 \u2014 \u0631\u0648\u06CC\u062F\u0627\u062F \u0628\u062D\u0631\u0627\u0646\u06CC",
     detect: /* @__PURE__ */ __name((f) => (anamNum(f, "crisis_event") ?? 0) >= 0.5, "detect")
   },
-  // ─── تک‌درس ضعیف ───
   {
     key: "single_subject_probe",
     targetKey: "single_subject",
@@ -59046,7 +58860,6 @@ function sanitizeTemplateSessions(raw2) {
     if (!title) continue;
     out.push({
       title: title.slice(0, PATHWAY_SESSION_TITLE_MAX),
-      // هدف و معیار تسلط جلسه در طرح هم نوشته می‌شود؛ تیک کارت در قالب بی‌معناست و همیشه false می‌ماند
       plan: parseText(typeof s?.plan === "string" ? s.plan : null, PATHWAY_SESSION_PLAN_MAX),
       criterion: parseText(typeof s?.criterion === "string" ? s.criterion : null, PATHWAY_SESSION_CRITERION_MAX),
       items: sanitizeSessionItems(s?.items).map((it) => ({ ...it, done: false }))
@@ -59199,7 +59012,6 @@ function createClinicalEngineService(deps) {
       ...result,
       ranked: result.ranked.map((h) => ({ ...h, narrative: narrativeOfHypothesis(h) })),
       basis: basisSuggestionsOf(events),
-      // مبناهای پیشنهاد فعال از دادهٔ موجود
       student: { id: student.id, name: studentNameOf(student), grade: student.grade },
       narrative: narrativeOf(result).text
     };
@@ -59242,9 +59054,6 @@ function createClinicalEngineService(deps) {
     const ot = formulationOt ? await formulationOt.otProfileOf(studentId, actor) : null;
     const gates = formulationOt ? await formulationOt.gatesOf(studentId, actor) : null;
     const evidence = {
-      /* مرز اقتباس: EvidenceEvent موتور بالینی و موتور صورت‌بندی هم‌شکل زمان‌اجراست
-         (toolKey/status/payload/analysis.flags[].label/subscaleScores)؛ فقط تایپ CaseEventFlag
-         ایندکس-امضا ندارد — در این مرز پذیرفته می‌شود، موتور فقط label می‌خواند */
       events,
       wechsler,
       ot,
@@ -59277,7 +59086,6 @@ function createClinicalEngineService(deps) {
       doneAt: r.done_at,
       note: r.note,
       fidelity: parseJson4(r.fidelity ?? null, null),
-      // 
       createdBy: r.created_by,
       createdAt: r.created_at,
       updatedAt: r.updated_at
@@ -59329,11 +59137,9 @@ function createClinicalEngineService(deps) {
       templateTitle: r.template_title ?? null,
       sessions,
       probeSummary,
-      // فقط listPaths بج را پر می‌کند؛ مسیرهای تکی null می‌مانند
       reassessAt: r.reassess_at,
       goal: r.goal ?? null,
       goalBasis: parseJson4(r.goal_basis, null),
-      // 
       createdBy: r.created_by,
       createdAt: r.created_at,
       updatedAt: r.updated_at
@@ -59935,7 +59741,6 @@ function createClinicalEngineService(deps) {
         verdict: ev.verdict,
         mastery: ev.mastery,
         monitor: ev.monitor,
-        // قاعدهٔ ۴-نقطه + هشدار سکون
         points: list.map((r) => ({ value: r.value, takenAt: r.taken_at }))
       };
     });
@@ -60442,12 +60247,10 @@ var ClinicalPathCreateSchema = external_exports.object({
   note: external_exports.string().max(DECISION_NOTE_MAX).nullish(),
   exercise_ids: external_exports.array(external_exports.string().min(1)).max(20).nullish(),
   goal: external_exports.string().max(PATHWAY_GOAL_MAX).nullish()
-  // هدف اندازه‌پذیر (اختیاری)
 }).superRefine((v, ctx) => {
   if (!v.target_key && !v.template_key) {
     ctx.addIssue({
       code: "custom",
-      // zod4 — ZodIssueCode حذف شده
       message: "\u0647\u062F\u0641 \u062F\u0631\u0645\u0627\u0646\u06CC \u06CC\u0627 \u0642\u0627\u0644\u0628 \u0645\u0633\u06CC\u0631 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A",
       path: ["target_key"]
     });
@@ -60483,7 +60286,6 @@ var PathSessionAddSchema = external_exports.object({
   items: external_exports.array(PathSessionItemSchema).max(PATHWAY_SESSION_ITEMS_MAX).nullish()
 });
 var PathSessionFidelitySchema = external_exports.object({
-  // وفاداری اجرا: سه بولی
   protocol: external_exports.boolean(),
   homework: external_exports.boolean(),
   parent: external_exports.boolean()
@@ -60505,7 +60307,6 @@ var PathSessionUpdateSchema = external_exports.object({
   note: external_exports.string().max(PATHWAY_SESSION_NOTE_MAX).nullish(),
   items: external_exports.array(PathSessionItemSchema).max(PATHWAY_SESSION_ITEMS_MAX).nullish(),
   fidelity: PathSessionFidelitySchema.nullish()
-  // 
 });
 var PathwayTemplateSessionSchema = external_exports.object({
   title: external_exports.string().min(2).max(PATHWAY_SESSION_TITLE_MAX),
@@ -60552,7 +60353,6 @@ var PathProbeAddSchema = external_exports.object({
   unit: external_exports.string().trim().min(1).max(PATH_PROBE_UNIT_MAX).nullish(),
   session_id: external_exports.string().min(1).nullish(),
   taken_at: external_exports.iso.datetime({ offset: true }).nullish(),
-  // zod4 — z.iso.datetime جای z.string().datetime()
   note: external_exports.string().trim().max(PATH_PROBE_NOTE_MAX).nullish()
 });
 var PathProbeUpdateSchema = external_exports.object({
@@ -60573,7 +60373,6 @@ var ClinicalPathDecisionSchema = external_exports.object({
 });
 var PathGoalSchema = external_exports.object({
   goal: external_exports.string().max(PATHWAY_GOAL_MAX).nullish()
-  // متن هدف SMART؛ null یعنی حذف هدف
 });
 function registerClinicalEngineRoutes(app, service) {
   app.get("/api/students/:id/clinical-insights", requireRole("manager", "secretary", "therapist"), async (c) => {
@@ -60735,7 +60534,6 @@ function registerClinicalEngineRoutes(app, service) {
         targetKey: body.target_key ?? null,
         steps: body.steps ?? null,
         sessions: templateSessionInputsToDomain(body.sessions) ?? null,
-        // در ساخت، غایب = خالی
         active: body.active ?? null
       },
       actor
@@ -60754,7 +60552,6 @@ function registerClinicalEngineRoutes(app, service) {
         protocol: body.protocol,
         targetKey: body.target_key,
         steps: body.steps,
-        // عیناً عبور: sessions غایب یعنی جلسات قبلی دست‌نخورده (مثل قبل از بازسازی)
         sessions: templateSessionInputsToDomain(body.sessions),
         active: body.active
       },
@@ -60793,7 +60590,6 @@ function registerClinicalEngineRoutes(app, service) {
         note: body.note,
         items: itemInputsToDomain(body.items),
         fidelity: body.fidelity
-        // عیناً عبور: کلید غایب = undefined = دست‌نخوردن قبلی (قرارداد)
       },
       actor
     );
@@ -61177,7 +60973,6 @@ function createOtEngineService(deps) {
           AND t.key IN (${keys.map(() => "?").join(", ")})
         ORDER BY e.occurred_at DESC, e.created_at DESC
         LIMIT 200`,
-      // IN-bounded: keys از ثابت‌های ماژول (BEHAVIORAL/WECHSLER/SUSPICION) است
       [studentId, ...keys]
     );
     return rows.map((r) => ({
@@ -61240,8 +61035,6 @@ function createOtEngineService(deps) {
       skills: skillsStatus,
       needs: {
         done: protocol !== null,
-        // ثبت نتیجهٔ فاز شناسایی آزاد است (تصمیم صریح کاربر): ترتیب گیت‌ها الزام نیست؛
-        // موتور کلینکی وقتی مراحل قبلی داده دارند فعال می‌شود و شواهد را کنار هم می‌گذارد
         detail: protocol ? `\u067E\u0631\u0648\u062A\u06A9\u0644 \u0641\u0639\u0627\u0644: ${STUDENT_PROTOCOL_LABELS[protocol]}` : "\u062B\u0628\u062A \u0646\u062A\u06CC\u062C\u0647 \u062F\u0631 \u0647\u0631 \u0632\u0645\u0627\u0646 \u0622\u0632\u0627\u062F \u0627\u0633\u062A \u2014 \u0645\u0648\u062A\u0648\u0631 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0645\u0648\u062C\u0648\u062F \u062F\u0631 \u062A\u0635\u0645\u06CC\u0645 \u06A9\u0645\u06A9 \u0645\u06CC\u200C\u06A9\u0646\u062F"
       }
     };
@@ -62385,9 +62178,6 @@ function createScreeningService(deps) {
       });
       log.info("screening.deleted", { id });
     },
-    /* ─── نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد» (v1.27.33 — خواست کارفرما) ───
-     * یک ردیف فعال به‌ازای هر سنجش — ثبت دوباره = ویرایش همان ردیف (upsert)؛ ثبت نتیجه،
-     * ردیف را از پیگیری فعال خارج می‌کند (iq_referral_handled_at) و سال تحصیلی از day سنجش می‌نشیند. */
     async getIqEvaluation(entryId) {
       const row = await db.queryOne(IQ_EVAL_BY_ENTRY, [entryId]);
       return row ? iqRowToEval(row) : null;
@@ -62496,11 +62286,8 @@ function registerScreeningRoutes(app, service) {
         tags: body.tags,
         day: body.day,
         birth_date: body.birth_date ?? null,
-        /* ۱.۲۵.۵۰ */
         readiness_score: body.readiness_score ?? null,
-        /* ۱.۲۵.۵۰ */
         note: body.note ?? null
-        /* ۱.۲۵.۵۷ */
       },
       actor
     );
@@ -62515,10 +62302,8 @@ function registerScreeningRoutes(app, service) {
         name: body.name,
         tags: body.tags,
         birth_date: body.birth_date,
-        /* ۱.۲۵.۵۰ — undefined = دست‌نخورده؛ null = پاک‌کردن */
         readiness_score: body.readiness_score,
         note: body.note
-        /* ۱.۲۵.۵۷ — undefined = دست‌نخورده؛ null = پاک‌کردن */
       },
       actor
     );
@@ -63683,7 +63468,6 @@ function createClearbookService(deps) {
   }
   __name(assertPlanRange, "assertPlanRange");
   return {
-    // ─── رویدادها ───
     async listEntries(opts) {
       const limit = Math.min(Math.max(1, opts.limit || CLEARBOOK_ENTRY_PAGE_SIZE), CLEARBOOK_ENTRY_PAGE_MAX);
       const where = [];
@@ -63827,7 +63611,6 @@ function createClearbookService(deps) {
       log.info("clearbook.entry.deleted", { id, attachments: attRows.length });
       return { id };
     },
-    // ─── پیوست‌ها ───
     async addFiles(id, files, actor) {
       assertOffice(actor);
       await assertEntryExists(id);
@@ -63975,7 +63758,6 @@ function createClearbookService(deps) {
       if (!obj) return null;
       return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime, kind: att.kind };
     },
-    // ─── تقویم اجرایی ───
     async listPlans() {
       const rows = await db.query(
         `SELECT ${PLAN_COLS} FROM clearbook_plans p JOIN staff s ON s.id = p.created_by
@@ -64158,7 +63940,6 @@ function createClearbookService(deps) {
       log.info("clearbook.plan.copied", { fromYear, toYear, count: rows.length });
       return { count: rows.length };
     },
-    // ─── فیلترها ───
     async listTags() {
       const rows = await db.query(
         `SELECT tag, COUNT(*) AS n FROM clearbook_entry_tags GROUP BY tag ORDER BY n DESC, tag ASC LIMIT 60`
@@ -64614,7 +64395,6 @@ function createDocsService(deps) {
   }
   __name(assertFileCount, "assertFileCount");
   return {
-    // ─── اسناد ───
     async list(opts) {
       const limit = Math.min(Math.max(1, opts.limit || 100), 200);
       const where = ["d.deleted_at IS NULL"];
@@ -64727,7 +64507,6 @@ function createDocsService(deps) {
       log.info("docs.deleted", { id, soft: true });
       return { id };
     },
-    // ─── فایل‌ها ───
     async addFiles(id, files, actor) {
       assertOffice(actor);
       await assertDocExists(id);
@@ -64928,7 +64707,6 @@ function fileHeaders2(filename, mimeType, inline) {
   const headers = {
     "Content-Type": type,
     "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
-    // صریح روی خود پاسخ فایل — هیچ کشِ میانی/مرورگری مجاز نیست پاسخ قبلی را برای فایل دیگری برگرداند
     "Cache-Control": "no-store"
   };
   if (inline) {
@@ -65272,14 +65050,12 @@ function createCenterKpiService(deps) {
                 COALESCE(SUM(CASE WHEN ce.status = 'completed' AND ce.filled_by_chat_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS filled
          FROM case_events ce JOIN case_event_types cet ON cet.id = ce.event_type_id
          WHERE cet.family_fillable = 1 AND cet.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => "?").join(", ")}) AND ce.created_at >= ? AND ce.created_at <= ?`,
-        // IN-bounded: کلیدهای ثابت ماژول
         [...FAMILY_SURVEY_EVENT_KEYS, fromIso, toIso]
       ),
       db.query(
         `SELECT ce.analysis FROM case_events ce JOIN case_event_types cet ON cet.id = ce.event_type_id
          WHERE cet.family_fillable = 1 AND cet.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => "?").join(", ")}) AND ce.status = 'completed' AND ce.filled_by_chat_id IS NOT NULL
            AND ce.created_at >= ? AND ce.created_at <= ?`,
-        // IN-bounded: کلیدهای ثابت ماژول
         [...FAMILY_SURVEY_EVENT_KEYS, fromIso, toIso]
       )
     ]);
@@ -65893,9 +65669,6 @@ function createBugReportService(db, audit) {
     async markForwardError(id, error62) {
       await db.execute("UPDATE bug_reports SET forward_error = ? WHERE id = ?", [error62.slice(0, 300), id]);
     },
-    /* ۱.۲۵.۵۷ — UPSERT پاسخ پشتیبانی با کلید خودِ گزارش (id سمت نود = node_report_id سمت CP).
-       گارد تازگی: اگر ردیف از قبل reply_at تازه‌تر دارد، پاسخ قدیمی‌تر بازنویسی نمی‌شود —
-       ترتیب آیتم‌های pull تضمین‌شده نیست و دوباره‌کاری pull هم بی‌اثر می‌ماند. */
     async applyReplies(items) {
       let updated = 0;
       for (const item of items) {
@@ -65920,7 +65693,6 @@ __name(createBugReportService, "createBugReportService");
 
 // src/domain/bug-reports/routes.ts
 var BugReportCreateSchema = external_exports.object({
-  /* بخش‌های ناشناخته رد نمی‌شوند — پاک‌سازی می‌شوند (CP هر رشته‌ای را با برچسب خام می‌پذیرد) */
   areas: external_exports.array(external_exports.string().trim().min(1).max(BUG_REPORT_AREA_ID_MAX)).max(BUG_REPORT_AREAS_MAX).default([]).transform((list) => list.filter((a) => BUG_REPORT_AREA_IDS.includes(a))),
   severity: external_exports.enum(BUG_REPORT_SEVERITIES).default("major"),
   description: external_exports.string().trim().max(BUG_REPORT_DESCRIPTION_MAX).optional().nullable(),
@@ -66078,7 +65850,6 @@ var CpBodyTooLargeError = class extends Error {
     __name(this, "CpBodyTooLargeError");
   }
   limitBytes;
-  /** بایت خوانده‌شده تا لحظهٔ قطع — اگر Content-Length از قبل گویا بود null */
   receivedBytes;
   constructor(limitBytes, receivedBytes) {
     super(`cp_body_too_large: limit=${limitBytes} received=${receivedBytes ?? "unknown"}`);
@@ -66291,7 +66062,6 @@ async function syncCpAnnouncements(deps) {
         http: res.status,
         detail: "cp_http_error",
         url: config2.cpSyncUrl,
-        // کل URL درخواست‌شده — راز ندارد (کلید در هدر است)
         body_head: bodyHead
       });
       return { status: "error", detail: `http_${res.status}` };
@@ -66537,9 +66307,6 @@ function buildCpContentConfig(env) {
 }
 __name(buildCpContentConfig, "buildCpContentConfig");
 var CpContentSyncItemSchema = external_exports.object({
-  // min(4) هم‌قرارداد اعلان‌ها: آیتم بی‌پیشوند باید از Zod رد شود تا فیلتر JS (لایهٔ دفاع اول) آن را ببیند و دور بریزد
-  // 1.25.48 m6 — هم‌قرارداد با شکل واقعی CP (docs/cp-content-sharing.md): پنج گونهٔ کتابخانه
-  // + شناسنامهٔ طراح/فایل/زیردسته/امتیاز؛ active از status CP مشتق می‌شود (retired = بایگانی).
   id: external_exports.string().min(4).max(120),
   kind: external_exports.enum(["exercise", "card", "document", "plan", "doc", "clearbook"]),
   title: external_exports.string().min(1).max(300),
@@ -66553,7 +66320,6 @@ var CpContentSyncItemSchema = external_exports.object({
   file_size: external_exports.number().int().min(0).max(1e8).nullable().default(null),
   external_url: external_exports.string().max(500).nullable().default(null),
   quality: external_exports.record(external_exports.string(), external_exports.unknown()).nullable().default(null),
-  // zod4 — کلید صریح
   status: external_exports.enum(["collected", "approved", "rejected", "retired", "published"]),
   source_center_code: external_exports.string().max(60).nullable().default(null),
   source_center_name: external_exports.string().max(120).nullable().default(null),
@@ -66564,7 +66330,6 @@ var CpContentSyncResponseSchema = external_exports.object({
   data: external_exports.object({
     server_time: external_exports.string().min(10).max(40),
     items: external_exports.array(CpContentSyncItemSchema).max(CP_CONTENT_PULL_MAX)
-    // CP-1 — قرارداد §۵: ≤۱۰۰ (نه ثابت دستهٔ push)
   })
 });
 async function readSettingsIso2(db, key) {
@@ -66949,7 +66714,6 @@ async function collectHealthSnapshot(db, at) {
     outbox_depth: outboxRow?.n ?? null,
     unsynced_ops: queuedRow?.n ?? null,
     error_rate_1h: null,
-    // نرخ یک‌ساعته مبنای دیتایی پایداری ندارد — سند CP-2 فقط ۲۴ساعته را ثبت کرد
     error_rate_24h: errorRate24h,
     sync_lag_s: syncLagS,
     extras: null
@@ -67268,7 +67032,6 @@ function silentAudit() {
   return {
     log: /* @__PURE__ */ __name(async () => void 0, "log"),
     logInTransaction: /* @__PURE__ */ __name(async () => void 0, "logInTransaction"),
-    // ف۴ — امضای AuditWriter کامل شد؛ این مسیر فرصت‌طلب هرگز پاکسازی نمی‌کند (پاکسازی فقط کرون شبانه است)
     pruneOld: /* @__PURE__ */ __name(async () => 0, "pruneOld")
   };
 }
@@ -67481,9 +67244,7 @@ function createHealthService(deps) {
         });
       }
       const counts = {
-        // client_errors/bug_reports: فرمت datetime('now') = 'YYYY-MM-DD HH:MM:SS' — هم‌قرارداد COUNTهای cp-report
         client_errors_24h: await countSafe(db, "SELECT COUNT(*) AS n FROM client_errors WHERE occurred_at >= datetime('now', '-24 hours')"),
-        // rum_events: ستون ts با فرمت ISO UTC (0086) — پارامتری، نه datetime()
         rum_events_24h: await countSafe(db, "SELECT COUNT(*) AS n FROM rum_events WHERE ts >= ?", [new Date(now.getTime() - 864e5).toISOString()]),
         bug_reports_open: await countSafe(db, "SELECT COUNT(*) AS n FROM bug_reports WHERE status = 'open'")
       };
@@ -67525,31 +67286,18 @@ var GROWTH_SEAL_HOURS = 24;
 var GROWTH_TABLE_SELF = "table_growth_snapshots";
 var TABLE_POLICIES = {
   audit_log: "\u06F1\u06F8\u06F0 \u0631\u0648\u0632",
-  // ف۴ — pruneOld شبانه (P1-4)
   rum_events: "\u06F9\u06F0 \u0631\u0648\u0632",
-  // نگه‌داری تله‌متری (۱.۲۵.۶۶)
   client_errors: "\u06F9\u06F0 \u0631\u0648\u0632",
-  // نگه‌داری تله‌متری (۱.۲۵.۶۶)
   node_push_events: "\u06F9\u06F0 \u0631\u0648\u0632",
-  // data-004 (۱.۲۷.۸۳) — هرس شبانه روی received_at
   node_sync_inbox: "\u06F9\u06F0 \u0631\u0648\u0632",
-  // data-004 (۱.۲۷.۸۳) — هرس شبانه روی received_at
   quota_usage: "\u06F4\u06F0\u06F0 \u0631\u0648\u0632",
-  // data-004 (۱.۲۷.۸۳) — هرس شبانه روی day (یک ردیف در روز)
   exercise_file_chunks: "\u067E\u0627\u06A9\u0633\u0627\u0632\u06CC \u06CC\u062A\u06CC\u0645\u200C\u0647\u0627 \u0647\u0631 \u0634\u0628",
-  // data-002 (۱.۲۷.۸۳) — سوییپ chunk بدون attachment تمرین
   report_snapshots: "\u0645\u0627\u0646\u062F\u06AF\u0627\u0631 \u2014 \u0628\u0627 \u062D\u0630\u0641 \u0642\u0637\u0639\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u067E\u0627\u06A9 \u0645\u06CC\u200C\u0634\u0648\u062F",
-  // data-003 (۱.۲۷.۸۳) — سیاست snapshot-first: نسخهٔ قطعی سند؛ در force-delete صریحاً حذف
   network_content: "\u0641\u0642\u0637-\u0627\u0641\u0632\u0648\u062F\u0646\u06CC",
-  // حذف فیزیکی ممنوع — بایگانی active=0 (§۳-۱۵)
   game_links: "\u067E\u0627\u06A9\u0633\u0627\u0632\u06CC \u062F\u0648\u0631\u0647\u200C\u0627\u06CC",
-  // games.maintenance — لینک منقضی هر شب
   game_preview_tokens: "\u067E\u0627\u06A9\u0633\u0627\u0632\u06CC \u062F\u0648\u0631\u0647\u200C\u0627\u06CC",
-  // games.maintenance — توکن منقضی هر شب
   login_throttle: "\u067E\u0627\u06A9\u0633\u0627\u0632\u06CC \u062F\u0648\u0631\u0647\u200C\u0627\u06CC",
-  // پاکسازی lazy روی هر تلاش ورود
   [GROWTH_TABLE_SELF]: "\u0628\u0627\u0632\u0646\u0648\u06CC\u0633\u06CC \u0631\u0648\u0632\u0627\u0646\u0647 (\u062E\u0648\u062F\u067E\u0627\u06CC\u0634)"
-  // ف۴ — UPSERT هم‌روز؛ رشد ~۱×تعداد-جدول در روز
 };
 var POLICY_UNKNOWN = "\u0628\u06CC\u200C\u0633\u06CC\u0627\u0633\u062A";
 function policyOfTable(name) {
@@ -67888,7 +67636,6 @@ function createFinanceService(deps) {
   }
   __name(deleteStorageQuietly, "deleteStorageQuietly");
   return {
-    // ─── تراز بودجه ───
     async summary(opts) {
       const budgetRow = await db.queryOne(
         `SELECT COALESCE(SUM(amount), 0) AS total FROM finance_budgets WHERE deleted_at IS NULL`
@@ -67924,7 +67671,6 @@ function createFinanceService(deps) {
       const invoicesTotal = invRow?.total ?? 0;
       return { budgetTotal, donationsTotal, invoicesTotal, balance: budgetTotal + donationsTotal - invoicesTotal };
     },
-    // ─── بودجه‌ها ───
     async listBudgets() {
       const rows = await db.query(
         `SELECT id, title, amount, period_from, period_to, notes, created_at, updated_at
@@ -68016,7 +67762,6 @@ function createFinanceService(deps) {
       log.info("finance.budget.deleted", { id });
       return { id };
     },
-    // ─── فاکتورها ───
     async listInvoices(opts) {
       const where = ["deleted_at IS NULL"];
       const params = [];
@@ -68125,7 +67870,6 @@ function createFinanceService(deps) {
       log.info("finance.invoice.deleted", { id });
       return { id };
     },
-    // ─── پیوست اسکن فاکتور ───
     async setInvoiceAttachment(id, file2, actor) {
       assertManager(actor);
       await getInvoiceRow(id);
@@ -68206,7 +67950,6 @@ function createFinanceService(deps) {
       log.info("finance.invoice.attachment.deleted", { id, attachmentId: row.id });
       return rowToInvoice(await getInvoiceRow(id), null);
     },
-    // ─── کمک‌ها / دونیشن ───
     async listDonations(opts) {
       const where = ["d.deleted_at IS NULL"];
       const params = [];
@@ -69390,7 +69133,6 @@ function computeAttendanceStats(appointments) {
         case "late":
           late++;
           break;
-        //
         case "absent":
           absent++;
           break;
@@ -69542,11 +69284,11 @@ function createDashboardService(deps) {
         students.getDirectoryStats()
       ]);
       let activeConflicts = 0;
-      const activeStaffIds = new Set(dayAppointments.filter((a) => a.status === "scheduled").map((a) => a.staffId));
-      for (const staffId of activeStaffIds) {
-        const found = await conflicts.findConflicts(staffId, range.start, range.end);
-        activeConflicts += found.length;
-      }
+      const activeStaffIds = dayAppointments.filter((a) => a.status === "scheduled").map((a) => a.staffId);
+      const conflictLists = await Promise.all(
+        [...new Set(activeStaffIds)].map((staffId) => conflicts.findConflicts(staffId, range.start, range.end))
+      );
+      activeConflicts = conflictLists.reduce((sum, found) => sum + found.length, 0);
       const attendanceStats = computeAttendanceStats(dayAppointments);
       return {
         date: date5,
@@ -69695,7 +69437,6 @@ function createDashboardService(deps) {
             LIMIT 1`,
           [actorStaffId, (/* @__PURE__ */ new Date()).toISOString()]
         ),
-        /* ۱.۲۷.۸۸ — پرونده‌های اخیر من + نظرسنجی‌های در انتظار (الحاقی؛ هم‌زمان با بقیه) */
         loadMyActivity(db, actorStaffId)
       ]);
       const cur = curCounts.get(actorStaffId) ?? { sessions: 0, exercises: 0, events: 0, followups: 0 };
@@ -69746,7 +69487,6 @@ function createDashboardService(deps) {
         rank: mine ? { position: mine.rank, of: entries.length } : null,
         nextAppointment: nextRow ? { id: nextRow.id, startAt: nextRow.start_at, endAt: nextRow.end_at, studentNames: (nextRow.names ?? "").split("\u060C ").filter(Boolean) } : null,
         history: [...prevHistory, { label: `${JALALI_MONTHS_FA[j.jm - 1]} ${j.jy}`, score: scoreOf(cur) }],
-        /* ۱.۲۷.۸۸ — الحاقی ADDITIVE: تا ۶ پروندهٔ اخیرِ من + وضعیت پرسشنامه‌های خانواده */
         recentCases: myActivity.recentCases,
         pendingSurveys: myActivity.pendingSurveys
       };
@@ -70331,7 +70071,7 @@ function createDashboardKpiService(deps) {
       isTherapist ? Promise.resolve(null) : part(dashboard.getPeriodSummary(range.from, range.to)),
       isOffice ? part(dashboard.getScreeningGoal()) : Promise.resolve(null),
       scoringP,
-      part(dashboard.getMyStats(actor.staffId)),
+      isTherapist && actor.staffId ? part(dashboard.getMyStats(actor.staffId)) : Promise.resolve(null),
       part(deps.knowledge.listPublished()),
       part(deps.announcements.listPanel()),
       isOffice ? part(deps.waitlist.list({})) : Promise.resolve(null),
@@ -70342,9 +70082,6 @@ function createDashboardKpiService(deps) {
           part(deps.clinicalEngine.getValidationKpis(actor)),
           part(deps.clinicalEngine.listCaseAudits(actor, null))
         ]).then(([k, a]) => k ? { kpis: k, audits: a ?? [] } : null)
-      ) : actor.role === "therapist" ? (
-        /* M6 POLISH-3 (۱.۲۷.۲۹) — نمای فقط‌خواندنی درمانگر: حسابرسی پرونده‌های خودش (KPIهای دفتر نمی‌آید) */
-        part(deps.clinicalEngine.listCaseAudits(actor, null).then((a) => ({ kpis: null, audits: a ?? [] })))
       ) : Promise.resolve(null)
     ]);
     return { today, summary, goal, scoring, me, knowledge, announcements, waitlist, dayAppts, followups, validation };
@@ -72058,12 +71795,10 @@ function buildBotKeyboard(owner) {
   if (!owner) {
     return [
       ["\u0645\u0639\u0631\u0641\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632"],
-      // ۱.۲۷.۳۶ — دکمهٔ اول بات؛ ارجاع فقط از لینک فرم وب
       ["\u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632", "\u062E\u062F\u0645\u0627\u062A \u0645\u0631\u06A9\u0632"],
       ["\u0631\u0627\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u062A\u0628\u0627\u0637\u06CC", "\u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A"],
       ["\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC"],
       ["\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627 \u0648 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627"]
-      // ۱.۲۷.۳۸ — لینک صفحهٔ عمومی استفاده از تمرین‌ها و کارت‌های آمادهٔ مرکز
     ];
   }
   if (owner.kind === "staff") {
@@ -72083,7 +71818,6 @@ function buildBotKeyboard(owner) {
   if (owner.kind === "class") {
     return [
       ["\u0645\u0639\u0631\u0641\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632"],
-      // ۱.۲۷.۳۶ — دکمهٔ اول؛ معلمِ کلاس معرفی‌کنندهٔ اصلی است
       ["\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u06A9\u0644\u0627\u0633 \u0645\u0646", "\u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0644\u0627\u0633"],
       ["\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647", "\u0622\u06AF\u0627\u0647\u06CC\u200C\u0647\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u0627\u062A"],
       aboutRow,
@@ -72092,7 +71826,6 @@ function buildBotKeyboard(owner) {
   }
   return [
     ["\u0645\u0639\u0631\u0641\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632"],
-    // ۱.۲۷.۳۶ — دکمهٔ اول برای نقش پایه (خانواده)
     ["\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0645\u0646", "\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0627\u0646\u062C\u0627\u0645\u200C\u0646\u0634\u062F\u0647"],
     ["\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627\u06CC \u0645\u0646", "\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F"],
     ["\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC"],
@@ -72280,8 +72013,6 @@ function createBotCommandsSection(ctx) {
           const out = await clfBot.abortFill(cmd.chatId);
           return { handled: true, reply: out.text, buttons: out.buttons };
         }
-        // ۱.۲۷.۳۶ — معرفی دانش‌آموز: دکمهٔ اول بات برای عموم و نقش پایه؛ فقط لینک فرم وب
-        // (خواست کارفرما — پر کردن فرم با دکمه‌های بات سنگین است و حذف شد)
         case "referral_root": {
           return { handled: true, reply: REFERRAL_LINK_MESSAGE, keyboard: buildBotKeyboard(await this.resolveOwner(cmd.chatId)) };
         }
@@ -73006,10 +72737,6 @@ function createBotCommandsSection(ctx) {
         buttons: null
       };
     },
-    /* «فایل‌های آموزشی» بر اساس نقش:
-       همکار/معلم → راهنمای کارت‌های آماده (دریافت فایل با دکمهٔ جزئیات)
-       مهمان → توضیح صادقانه + راه اتصال
-       خانواده → فهرست تمرین‌های بازِ فرزندان که فایل دارند + دکمهٔ دریافت با sendDocument */
     async handlePublicFilesCommand(chatId) {
       const clinicName = await deps.settings.getClinicName();
       const owner = await this.resolveOwner(chatId);
@@ -73076,8 +72803,6 @@ ${actWebLink}`,
         buttons
       };
     },
-    /* ۱.۲۷.۳۸ — «تمرین‌ها و کارت‌ها»: لینک صفحهٔ عمومی بانک محتوای آمادهٔ مرکز؛
-       برای مهمان/خانواده/همکار همه یک پاسخ — فایل‌ها همان مسیرهای قبلی (اتصال/طرح درمان) می‌آیند */
     async handleActivitiesCommand() {
       const clinicName = await deps.settings.getClinicName();
       return {
@@ -73202,7 +72927,6 @@ function createNotificationSendersSection(ctx) {
       log.info("teacher.report.sent", { studentId, targets: targets.length, enqueued });
       return { enqueued, className: cls?.name ?? null };
     },
-    // پیام آزاد به خانواده: گفتگوهای متصلِ خانواده (bot_links + notification_prefs)
     async sendReportToStudentFamily(studentId, text, actor) {
       const student = await students.getStudentById(studentId);
       if (!student) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
@@ -73367,7 +73091,6 @@ function createNotificationSendersSection(ctx) {
         classTargets,
         staffChannel,
         enabled: true,
-        // پرچم بالاتر بررسی شد
         clinicName
       });
       const batchHour = await deps.settings.getBatchHour();
@@ -73606,11 +73329,6 @@ __name(createNotificationSendersSection, "createNotificationSendersSection");
 function createAlertSection(ctx) {
   const { deps, db, log, notify } = ctx;
   return {
-    /**
-     * یک پیام هشدار را برای همهٔ مدیرانِ بات‌لینک‌دار صف می‌کند — تعداد صف‌شده برمی‌گردد.
-     * dedupKey روزانه از صدا زننده می‌آید (مثلاً `alert:2026-11-12`) تا اجرای تکراری کرون
-     * در همان روز دوباره‌کاری نکند؛ کلید نهایی per-گسترنده است.
-     */
     async enqueueOwnerAlert(text, dedupKey) {
       const channel = notify.getChannel("bale") ? "bale" : "internal";
       const chatRows = await db.query(
@@ -73761,7 +73479,6 @@ function createNotifyAppService(deps) {
     ...createDigestSection(ctx),
     ...createNotificationSendersSection(ctx),
     ...createAlertSection(ctx),
-    // ف۵ (P0-3) — رساندن هشدار خودکار تا مدیر روی همان کانال دایجست
     async listNotifications(filters) {
       return notify.list(filters);
     },
@@ -74195,7 +73912,6 @@ function createSettingsService(deps) {
         botAbout: typeof storedBotAbout === "string" ? storedBotAbout : DEFAULT_SETTINGS[SETTING_KEYS.BOT_ABOUT],
         meta: {
           baleConfigured: deps.baleConfigured || dbBaleToken !== null,
-          // ۱.۲۵.۵۷ — env یا DB
           webhookEnabled: deps.webhookEnabled
         }
       };
@@ -74368,14 +74084,11 @@ function createSettingsService(deps) {
       });
       return clean6;
     },
-    /* ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ خالی = پیش‌فرض سامانه */
     async getBotAbout() {
       const stored = await readAll();
       const v = stored.get(SETTING_KEYS.BOT_ABOUT);
       return typeof v === "string" ? v : "";
     },
-    /* ۱.۲۵.۵۷ — توکن بات از DB؛ فقط برای ساخت کلاینت بات مصرف می‌شود و
-       هرگز در پاسخ GET /api/settings نمی‌رود (meta.baleConfigured فقط بول است). */
     async getBaleBotToken() {
       const row = await db.queryOne(
         `SELECT value FROM settings WHERE key = ? LIMIT 1`,
@@ -74389,7 +74102,6 @@ function createSettingsService(deps) {
       }
       return null;
     },
-    /* ۱.۲۵.۵۷ — ثبت/پاک‌کردن توکن؛ audit فقط وضعیت «تنظیم‌شده» را می‌بیند، نه خود توکن را */
     async setBaleBotToken(token, actor) {
       const before = await this.getBaleBotToken();
       if (token === null) {
@@ -74405,7 +74117,6 @@ function createSettingsService(deps) {
         resourceId: "bale_bot_token",
         changes: {
           configured: { from: before !== null, to: after !== null }
-          // فقط بول — خود توکن هرگز لاگ نمی‌شود
         }
       });
       log.info("bot_token.updated", { configured: after !== null });
@@ -74507,7 +74218,6 @@ function registerSettingsRoutes(app, service) {
         notifyBatchHour: body.notify_batch_hour,
         botUsername: body.bot_username,
         botAbout: body.bot_about,
-        // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات
         screeningTargets: body.screening_targets
       },
       actor
@@ -75107,7 +74817,6 @@ function createBackupService(deps) {
       logger.info("backup.restore.done", { tables: reportTables.length, rows: totalRows, ms: durationMs });
       return { ok: true, durationMs, totalRows, tables: reportTables, warnings };
     },
-    // ─── ارسال پشتیبان به آیدی بله (مقصد انتخابی) ───
     async getDelivery() {
       const destinations = await readSetting(SETTING_KEYS.BACKUP_DESTINATIONS, []);
       const auto = await readSetting(SETTING_KEYS.BACKUP_AUTO_SEND, {});
@@ -75213,7 +74922,6 @@ function createBackupService(deps) {
       logger.info("backup.auto.done", { sent: report.sent, failed: report.failed });
       return { skipped: false, report };
     },
-    // ─── آرشیو محلی آخرین پشتیبان تأییدشده (۴-۲) ───
     async archiveLatest(actor) {
       try {
         const { bytes } = await collectExport(false);
@@ -75590,7 +75298,6 @@ function createSearchService(deps) {
             LIMIT ${PER_GROUP_LIMIT.waitlist}`,
           [pattern, pattern, pattern, pattern]
         ),
-        // جستجوی اسناد (عنوان/توضیح/برچسب‌ها) — فقط برای مدیر/منشی اجرا می‌شود
         canSeeDocs ? db.query(
           `SELECT id, title, category
                  FROM docs
@@ -75650,7 +75357,6 @@ function createSearchService(deps) {
             })
           )
         },
-        // گروه اسناد
         {
           type: "doc",
           items: docRows.map(
@@ -76001,7 +75707,6 @@ function createReportService(deps) {
         staffAttendance: {
           ...staffAttendance,
           unmarked: 0,
-          // در سطح بازه شمارش unmarked بی‌معناست — فقط ثبت‌شده‌ها
           attendanceRate: safeRate(staffAttendance.present + staffAttendance.late, staffAttendance.present + staffAttendance.late + staffAttendance.absent + staffAttendance.leave + staffAttendance.sick)
         },
         newStudents: newStudentsRow?.n ?? 0,
@@ -76362,7 +76067,6 @@ function createRumService(deps) {
       }));
       return { window_days: windowDays, total: rows.length, metrics };
     },
-    /* ۱.۲۵.۶۶ — rum_events تا امروز بی‌نگه‌دار بود و بی‌کران رشد می‌کرد؛ کرون شبانه سقف ۹۰ روز را اجرا می‌کند */
     async pruneOld() {
       const cutoff = new Date(Date.now() - 90 * 864e5).toISOString();
       const deleted = await db.query(
@@ -76447,8 +76151,6 @@ function createServices(deps) {
     audit,
     logger,
     storage: exerciseStorage,
-    /* ۱.۲۷.۴۳ — راز دانلود هرگز رشتهٔ ثابت نیست: اگر AUTH/WEBHOOK تنظیم نشده باشد،
-       تصادفیِ هر بوت می‌شود (توکن‌های دانلود TTL کوتاه دارند؛ تاثیر ری‌استارت پذیرفته است) */
     downloadSecret: deps.downloadSecret ?? deps.webhookSecret ?? crypto.randomUUID() + crypto.randomUUID(),
     publicBaseUrl: deps.publicBaseUrl ?? null,
     fileSender: exerciseFileSender
@@ -76501,8 +76203,6 @@ function createServices(deps) {
     storage: exerciseStorage,
     mediaFetcher: docMediaFetcher,
     notify: notifyCore,
-    // architecture-002/003 (۱.۲۷.۸۳): به‌جای کل SettingsService از @app — تزریق تابعی همان
-    // helper مشترک (الگوی formulationOt)
     getClinicName: /* @__PURE__ */ __name(() => settings.getClinicName(), "getClinicName"),
     enqueueMany: /* @__PURE__ */ __name((inputs) => notifyCore.enqueueMany(inputs), "enqueueMany"),
     flushPending: /* @__PURE__ */ __name((limit) => notifyCore.dispatchPending(limit), "flushPending")
@@ -76622,9 +76322,7 @@ function createServices(deps) {
     audit,
     logger,
     publicBaseUrl: deps.publicBaseUrl ?? null,
-    // ۱.۲۷.۲۷ — M4: پیوند برگهٔ پیشرفت خانواده
     exerciseIdsExist: /* @__PURE__ */ __name((ids) => exerciseBank.idsExist(ids), "exerciseIdsExist"),
-    // فاز ۲ رودمپ — گیت «پیوند entry_key فقط به مدخل منتشرشده» (تزریق هم‌قرارداد exerciseIdsExist)
     formulationOt: {
       gatesOf: /* @__PURE__ */ __name((studentId, actor) => otEngine.getGates(studentId, actor), "gatesOf"),
       otProfileOf: /* @__PURE__ */ __name((studentId, actor) => otEngine.getOtProfile(studentId, actor), "otProfileOf")
@@ -76658,7 +76356,6 @@ function createServices(deps) {
   const networkContent = createNetworkContentService({
     db,
     audit,
-    // m6 — دانلود فقط-خواندنی فایل برگزیده‌ها با کلید نود (خاموش اگر env سینک خالی است)
     fetchCpFile: deps.cpSyncUrl ? (itemId) => {
       let origin = null;
       try {
@@ -76790,7 +76487,6 @@ function installRequestLogger(app, services) {
     services.logger.child("http").info("request", {
       method: c.req.method,
       path: maskSensitivePath(c.req.path),
-      // security-005 (۱.۲۷.۷۸) — توکن لینک عمومی و سکرت وب‌هوک به لاگ نمی‌روند
       status: c.res.status,
       ms: Date.now() - start
     });
@@ -76861,7 +76557,6 @@ var NodeSyncStatusMirrorSchema = external_exports.object({
   last_error_at: external_exports.iso.datetime().nullable(),
   push_watermark: external_exports.iso.datetime().nullable(),
   client_version: external_exports.string().max(50).nullable(),
-  // ─── موج ۱ — هندشیک نسخه (۱-۴)، ساعت مرجع مرکز (۱-۳)، خلاصهٔ جبران کامل ───
   version: external_exports.object({
     client: external_exports.string().min(1).max(50),
     center: external_exports.string().min(1).max(50),
@@ -76874,12 +76569,10 @@ var NodeSyncStatusMirrorSchema = external_exports.object({
     pulled: external_exports.number().int().min(0),
     pushed: external_exports.number().int().min(0)
   }).nullable().optional(),
-  // ─── EXP-1 (نسخهٔ ۳) — نتیجهٔ آخرین آشتی‌ساز؛ آینهٔ قدیمیِ بدونِ آن هم پذیرفته می‌شود ───
   reconciliation: external_exports.object({
     at: external_exports.iso.datetime(),
     ok: external_exports.boolean(),
     differences: external_exports.number().int().min(0),
-    // سقف ۵ ردیف ناهم‌خوانی — آینهٔ RECONCILE_MAX_DETAIL سمت runner
     detail: external_exports.array(
       external_exports.object({
         domain: external_exports.string().min(1).max(40),
@@ -76977,12 +76670,10 @@ function registerNodeSyncStatusRoute(app, deps) {
       last_push_ok_at: mirror?.last_push_ok_at ?? null,
       last_pull_ok_at: mirror?.last_pull_ok_at ?? null,
       last_error: errorKind && errorKind !== "none" && mirror?.last_error_at ? { kind: errorKind, at: mirror.last_error_at } : null,
-      // ─── موج ۱ — آینهٔ غایب/قدیمی = پیش‌فرض نرم (اسنپ‌شات تازه از runner می‌آید) ───
       version: mirror?.version ?? null,
       clock_drift_minutes: mirror?.clock_drift_minutes ?? null,
       clock_warning: mirror?.clock_warning === true,
       last_catchup: mirror?.last_catchup ?? null,
-      // ─── EXP-1 (نسخهٔ ۳) — آشتی‌ساز؛ آینهٔ قدیمی بدونِ این فیلد = null نرم ───
       reconciliation: mirror?.reconciliation ?? null
     };
     return c.json(payload, 200);
@@ -77036,23 +76727,16 @@ function buildStoreZip(entries, now = /* @__PURE__ */ new Date()) {
       75,
       3,
       4,
-      // امضای PK\x03\x04
       ...U16(20),
-      // نسخهٔ لازم برای استخراج
       ...U16(2048),
-      // پرچم: نام UTF-8
       ...U16(0),
-      // روش ذخیره = STORE
       ...U16(dosTime),
       ...U16(dosDate),
       ...U32(crc),
       ...U32(size),
-      // حجم فشرده‌شده (= خودش در STORE)
       ...U32(size),
-      // حجم اصلی
       ...U16(nameBytes.length),
       ...U16(0)
-      // طول فیلد اضافی
     ];
     const lfhBytes = new Uint8Array(lfh);
     chunks.push(lfhBytes, nameBytes, entry.data);
@@ -77061,10 +76745,8 @@ function buildStoreZip(entries, now = /* @__PURE__ */ new Date()) {
       75,
       1,
       2,
-      // امضای PK\x01\x02
       ...U16(20),
       ...U16(20),
-      // نسخهٔ ساخت / نسخهٔ لازم
       ...U16(2048),
       ...U16(0),
       ...U16(dosTime),
@@ -77075,14 +76757,10 @@ function buildStoreZip(entries, now = /* @__PURE__ */ new Date()) {
       ...U16(nameBytes.length),
       ...U16(0),
       ...U16(0),
-      // فیلد اضافی / توضیح
       ...U16(0),
       ...U16(0),
-      // شماره دیسک / ویژگی‌های درونی
       ...U32(0),
-      // ویژگی‌های بیرونی
       ...U32(offset)
-      // آفست local header
     ];
     central.push(new Uint8Array(cd), nameBytes);
     offset += lfhBytes.length + nameBytes.length + size;
@@ -77095,16 +76773,13 @@ function buildStoreZip(entries, now = /* @__PURE__ */ new Date()) {
     75,
     5,
     6,
-    // امضای PK\x05\x06
     ...U16(0),
     ...U16(0),
-    // شماره دیسک
     ...U16(entries.length),
     ...U16(entries.length),
     ...U32(centralSize),
     ...U32(centralStart),
     ...U16(0)
-    // طول توضیح
   ];
   const total = centralStart + centralSize + eocd.length;
   const out = new Uint8Array(total);
@@ -77215,9 +76890,6 @@ async function buildErrorPackage(db, opts = {}) {
     env: opts.envName ?? null,
     center_version: typeof mirror?.version?.center === "string" ? mirror.version.center : null,
     pending_push: await pendingPushSoft(db, mirror?.push_watermark ?? null),
-    // سینک pull بر پایهٔ cursor است و «شمار رکورد در انتظار دریافتی» سمت مرکز شمرده می‌شود؛
-    // از نود برآورد قابل‌اعتمادی ندارد — صادقانه null (طرح: «مشخص نبودن خودش خطاست» ولی
-    // عددِ دروغین بدتر است؛ ردیف سینک پنل همین را با state نشان می‌دهد)
     pending_pull: null
   };
   const events = await readHumanEvents(db, HUMAN_EVENTS_TAIL);
@@ -78740,7 +78412,6 @@ var NodePushRawItemSchema = external_exports.object({
   domain: external_exports.string().min(1).max(40),
   at: external_exports.string().max(40).nullish(),
   payload: external_exports.record(external_exports.string(), external_exports.unknown())
-  // zod4 — کلید صریح
 });
 var NodePushRawBodySchema = external_exports.object({
   items: external_exports.array(NodePushRawItemSchema).min(1).max(NODE_PUSH_MAX_ITEMS)
@@ -79109,11 +78780,8 @@ __name(registerLogoutRoute, "registerLogoutRoute");
 // src/application/setup/routes.ts
 var DEMO_STAFF_IDS = [
   "30000000-0000-4000-8000-000000000301",
-  // manager
   "30000000-0000-4000-8000-000000000302",
-  // secretary
   "30000000-0000-4000-8000-000000000303"
-  // therapist
 ];
 var SETUP_DONE_KEY = "setup_completed";
 async function readSetupFlag(db, key) {
@@ -79601,7 +79269,6 @@ var IngestItemSchema = external_exports.object({
   domain: external_exports.string().min(1).max(40),
   updated_at: external_exports.string().min(4).max(40),
   payload: external_exports.record(external_exports.string(), external_exports.unknown())
-  // zod4 — کلید صریح
 });
 var IngestBodySchema = external_exports.object({
   items: external_exports.array(IngestItemSchema).min(1).max(SYNC_INGEST_MAX_ITEMS)
@@ -79749,7 +79416,6 @@ async function healthPingItem(db, now) {
   const payload = HealthPingPayloadSchema.parse({
     ok: true,
     version: APP_VERSION,
-    // نسخهٔ اپ از @core/version — فیلد version اسکیما
     counters: { client_errors_24h: Number(errs24h?.n ?? 0) }
   });
   return {
@@ -79792,7 +79458,6 @@ async function usageSummaryItem(db, now) {
     id: `usage-${day}`,
     domain: "usage_summary",
     at: `${day}T00:00:00Z`,
-    // ابتدای همان بکت روز UTC — هم‌الگوی at بکت‌شدهٔ ping
     payload: parsed.data
   };
 }
@@ -80983,8 +80648,6 @@ async function provisionCloudWorker(deps) {
       { type: "secret_text", name: "AUTH_SECRET", text: authSecret },
       { type: "secret_text", name: "NODE_SETUP_TOKEN", text: nodeSetupToken }
     ],
-    // فاز D1 — دارایی‌های وب فقط وقتی آپلود شدند الصاق می‌شود (SPA؛ بدون binding ASSETS —
-    // workers.dev خودش دارایی‌ها را سرو می‌کند و مسیرهای غیراستاتیک به اسکریپت می‌روند)
     ...assetsJwt ? {
       assets: {
         jwt: assetsJwt,
@@ -80998,7 +80661,6 @@ async function provisionCloudWorker(deps) {
   outcome = await callCf(doFetch, `/accounts/${accountId}/workers/scripts/${workerName}`, {
     method: "PUT",
     headers: { authorization: `Bearer ${deps.token}` },
-    // content-type نمی‌آید — مرز multipart خودکار ست می‌شود
     body: form
   });
   if (outcome.kind !== "ok") return failFromOutcome("worker", t0, "\u0622\u067E\u0644\u0648\u062F \u0648\u0631\u06A9\u0631 \u0645\u0631\u06A9\u0632\u06CC \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F", outcome);
@@ -81411,7 +81073,6 @@ var cloudSyncInFlight = false;
 function cloudHeaders(call, jsonBody) {
   const headers = {
     authorization: `Bearer ${call.secret}`,
-    // راز فقط در سرایند — هرگز در بدنه/لاگ
     "x-device-id": call.config.device_id
   };
   if (jsonBody) headers["content-type"] = "application/json";
@@ -81684,7 +81345,6 @@ async function finishWithMirror(deps, input2, startedMs) {
     conflicts_new: input2.conflicts_new,
     duration_ms,
     error: input2.error,
-    // نامعلوم (آفلاین/خطای زودرس) → مقدار پیشین حفظ می‌شود تا پنل آخرین دانش معتبر را بدهد
     clock_warning: input2.clockWarning ?? previous?.clock_warning ?? false,
     schema_match: input2.schemaMatch !== void 0 ? input2.schemaMatch : previous?.schema_match ?? null
   };
@@ -81918,7 +81578,6 @@ function requestDeps(c, deps) {
     fs: cloudFsOf(env),
     env,
     backup: deps.backup ?? null,
-    // CLOUD_FETCH فقط در آزمون ست می‌شود (ابر فیک) — در تولید غایب است و fetch سراسری مصرف می‌شود
     fetchCloud: typeof env.CLOUD_FETCH === "function" ? env.CLOUD_FETCH : void 0
   };
 }
@@ -82375,7 +82034,6 @@ async function buildRuntimeEnv(env, db) {
     clinicName: env.CLINIC_NAME ?? void 0,
     exerciseBucket: env.EXERCISE_FILES ?? null,
     downloadSecret: env.AUTH_SECRET ?? env.BALE_WEBHOOK_SECRET ?? null,
-    // رشتهٔ خالی/فاصله‌دار = تنظیم‌نشده (نه پاس‌دادن به پایین‌دست)
     publicBaseUrl: env.PUBLIC_BASE_URL?.trim() || null
   };
 }
@@ -82411,8 +82069,6 @@ async function runDigestCycle(env) {
     logger,
     teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
     ...await buildRuntimeEnv(env, db),
-    // پنل سلامتِ همین چرخه برای ارزیابی هشدار باید وضعیت واقعی CP را ببیند، نه خاموش‌نما
-    // (قرارداد خاموشی سه‌متغیره دست‌نخورده می‌ماند)
     cpSyncUrl: env.CP_SYNC_URL ?? null,
     cpNodeCode: cpContentCfg.cpNodeCode,
     cpNodeKey: cpContentCfg.cpNodeKey,
@@ -82640,11 +82296,8 @@ var src_default = {
       cpNodeCode: cpContentCfg.cpNodeCode,
       cpNodeKey: cpContentCfg.cpNodeKey,
       envName: env.ENV ?? null,
-      // ۱.۲۵.۶۷ — پنل سلامت
       clientErrorsMax: env.ALERT_CLIENT_ERRORS_MAX ?? null,
-      // ف۵ (P0-3) — آستانهٔ هشدار خطاهای مرورگر
       gamesHealthUrl: env.GAMES_HEALTH_URL ?? null
-      // ENG-4 (۱.۲۶.۴) — پایش ورکر بازی‌ها
     });
     return app.fetch(request, env, ctx);
   },

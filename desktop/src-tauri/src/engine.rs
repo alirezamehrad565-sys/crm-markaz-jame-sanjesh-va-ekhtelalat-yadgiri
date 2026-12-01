@@ -24,6 +24,8 @@ const GAMES_DEGRADED_ROUNDS: u32 = 3;
 
 const GAMES_RESTART_ROUNDS: u32 = 6;
 
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 const RUNTIME_POLL_EVERY: u32 = 10;
 
 const ENGINE_LOG_ROTATE_BYTES: u64 = 10 * 1024 * 1024;
@@ -266,7 +268,7 @@ fn spawn_engine(plan: &EngineLaunch) -> Result<EngineChild, String> {
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000);
+        cmd.creation_flags(CREATE_NO_WINDOW);
     }
     match std::fs::File::options()
         .create(true)
@@ -347,7 +349,7 @@ fn verify_runtime_integrity(launch: &EngineLaunch) -> Result<(), String> {
         #[cfg(target_os = "windows")]
         {
             use std::os::windows::process::CommandExt;
-            cmd.creation_flags(0x0800_0000);
+            cmd.creation_flags(CREATE_NO_WINDOW);
         }
         let out = cmd
             .output()
