@@ -2,11 +2,11 @@ import type { AuthContext } from '@core/shared';
 import {
   ALLOWED_FILE_MIME_TYPES,
   MAX_EXERCISE_PANEL_FILE_BYTES,
-  MAX_EXERCISE_UPLOAD_CHUNK_BYTES,
   faDigits
 } from '@core/shared';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
+import { ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { createAttachmentSuite } from '@core/db/attachment-suite';
 import type { DocsDeps, DocCategory, DocFileBytesInput, DocFileMeta, DocListOpts, DocRecord, DocsService, NewDocInput, UpdateDocInput } from './types';
 import { DOC_CATEGORIES } from './types';
 
@@ -72,27 +72,6 @@ function escapeLike(raw: string): string {
 function sanitizeFilename(raw: string): string {
   const base = String(raw ?? '').split(/[/\\]/).pop() ?? '';
   return base.replace(/\s+/g, ' ').trim().slice(0, 200);
-}
-
-function concatSegments(segments: Uint8Array[]): Uint8Array {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-
-function bytesToBase64Str(bytes: Uint8Array): string {
-  let bin = '';
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
 }
 
 function sizeLimitMessage(bytes: number): string {
@@ -176,17 +155,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
     return row;
   }
 
-  async function assertFileRow(docId: string, fileId: string): Promise<FileRow> {
-    const row = await db.queryOne<FileRow>(
-      `SELECT id, doc_id, file_key, file_name, file_mime, file_size, created_at
-         FROM docs_files WHERE id = ? AND doc_id = ?`,
-      [fileId, docId]
-    );
-    if (!row) throw new NotFoundError('فایل سند');
-    return row;
-  }
-
-
   function validateTitle(title: string): string {
     const t = String(title ?? '').replace(/\s+/g, ' ').trim();
     if (t.length < 2) throw new ValidationError('عنوان سند حداقل ۲ نویسه است');
@@ -221,15 +189,52 @@ export function createDocsService(deps: DocsDeps): DocsService {
     return { filename, mime };
   }
 
-  async function assertFileCount(docId: string, adding: number): Promise<void> {
-    const countRow = await db.queryOne<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM docs_files WHERE doc_id = ?`,
-      [docId]
-    );
-    if ((countRow?.n ?? 0) + adding > DOCS_FILES_PER_DOC_MAX) {
-      throw new ValidationError(`حداکثر ${faDigits(DOCS_FILES_PER_DOC_MAX)} فایل برای هر سند`);
+  const attachments = createAttachmentSuite<DocRecord>({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertOffice,
+    assertOwner: async (id) => {
+      const row = await getDocRow(id);
+      if (!row) throw new NotFoundError('سند');
+      return row;
+    },
+    ownerExists: async (id) => {
+      const row = await db.queryOne<{ id: string }>(`SELECT id FROM docs WHERE id = ? AND deleted_at IS NULL`, [id]);
+      return row !== null;
+    },
+    reload: async (id) => (await getDocRecord(id)) as DocRecord,
+    prefix: 'docs',
+    table: 'docs_files',
+    ownerTable: 'docs',
+    ownerColumn: 'doc_id',
+    selectColumns: 'id, doc_id, file_key, file_name, file_mime, file_size, created_at',
+    ownerMissingMessage: 'سند',
+    fileMissingMessage: 'فایل سند',
+    resourceType: 'doc',
+    actions: { add: 'docs.file.add', begin: 'docs.file.upload.began', delete: 'docs.file.delete' },
+    events: { add: 'docs.files.added', begin: 'docs.file.upload.began', complete: 'docs.files.chunked.completed', delete: 'docs.file.deleted' },
+    perUploadMax: DOCS_FILES_PER_UPLOAD_MAX,
+    countMax: DOCS_FILES_PER_DOC_MAX,
+    countNoun: 'سند',
+    formatCount: (n) => faDigits(String(n)),
+    enforceCountOnAdd: true,
+    prepare: (f) => {
+      const v = validatePrepared(f);
+      return { filename: v.filename, mime: v.mime, size: f.size, segments: f.segments };
+    },
+    onAddTx: async (tx, ownerId) => {
+      await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [new Date().toISOString(), ownerId]);
+    },
+    materializeOnComplete: true,
+    onDeleteTx: async ({ tx, ownerId }) => {
+      await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [new Date().toISOString(), ownerId]);
+    },
+    onStorageDeleteError: (err, key) => {
+      log.warn('docs.file.storage.delete.failed', { key, error: err instanceof Error ? err.message : String(err) });
     }
-  }
+  });
 
   return {
 
@@ -351,164 +356,16 @@ export function createDocsService(deps: DocsDeps): DocsService {
     },
 
 
-    async addFiles(id, files, actor) {
-      assertOffice(actor);
-      await assertDocExists(id);
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError('حداقل یک فایل لازم است');
-      if (files.length > DOCS_FILES_PER_UPLOAD_MAX) {
-        throw new ValidationError(`حداکثر ${faDigits(DOCS_FILES_PER_UPLOAD_MAX)} فایل در هر بار بارگذاری`);
-      }
-      await assertFileCount(id, files.length);
-      const preparedList = files.map((f) => ({ ...validatePrepared(f), segments: f.segments, size: f.size }));
-      for (const prepared of preparedList) {
-        const fileId = crypto.randomUUID();
-        const key = `docs/${id}/${fileId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO docs_files (id, doc_id, file_key, file_name, file_mime, file_size)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [fileId, id, key, prepared.filename, prepared.mime, prepared.size]
-          );
-          await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [new Date().toISOString(), id]);
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: 'docs.file.add',
-            resourceType: 'doc',
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-      }
-      log.info('docs.files.added', { id, count: preparedList.length });
-      return (await getDocRecord(id)) as DocRecord;
-    },
+    addFiles: attachments.addFiles,
 
-    async beginChunkedUpload(id, input, actor) {
-      assertOffice(actor);
-      await assertDocExists(id);
-      const prepared = validatePrepared({ filename: input.filename, mimeType: input.mimeType, size: input.size });
-      await assertFileCount(id, 1);
-      const fileId = crypto.randomUUID();
-      const key = `docs/${id}/${fileId}`;
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO docs_files (id, doc_id, file_key, file_name, file_mime, file_size)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [fileId, id, key, prepared.filename, prepared.mime, input.size]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'docs.file.upload.began',
-          resourceType: 'doc',
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input.size } }
-        });
-      });
-      log.info('docs.file.upload.began', { id, fileId, size: input.size });
-      return { fileId };
-    },
+    beginChunkedUpload: attachments.beginChunkedUpload,
 
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertOffice(actor);
-      const fileRow = await assertFileRow(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError('شماره تکه نامعتبر است');
-      if (bytes.length === 0) throw new ValidationError('تکهٔ خالی');
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) throw new ValidationError('حجم تکه بیش از حد مجاز است');
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [fileRow.file_key, seq, bytesToBase64Str(bytes)]
-      );
-      return { received: bytes.length };
-    },
+    putUploadChunk: attachments.putUploadChunk,
 
-    async completeChunkedUpload(id, fileId, actor) {
-      assertOffice(actor);
-      const fileRow = await assertFileRow(id, fileId);
-      const stat = await db.queryOne<{ n: number; bl: number | null }>(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [fileRow.file_key]
-      );
-      const b64Len = (n: number): number => Math.ceil(n / 3) * 4;
-      const fullChunks = Math.floor(fileRow.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const rest = fileRow.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
-      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
-      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError('بارگذاری ناقص است — تکه‌ها با حجم اعلام‌شده هم‌خوان نیستند؛ دوباره تلاش کنید یا فایل را حذف کنید');
-      }
-      if (storage.name === 'r2' && storage.putSegments) {
-        const chunkRows = await db.query<{ seq: number; content: string }>(
-          `SELECT seq, content FROM exercise_file_chunks WHERE key = ? ORDER BY seq`,
-          [fileRow.file_key]
-        );
-        const segments = chunkRows
-          .sort((a, b) => a.seq - b.seq)
-          .map((r) => {
-            const bin = atob(r.content);
-            const out = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
-            return out;
-          });
-        await storage.putSegments(fileRow.file_key, segments);
-        await db.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [fileRow.file_key]);
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE docs SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'docs.file.add',
-          resourceType: 'doc',
-          resourceId: id,
-          changes: { filename: { from: null, to: fileRow.file_name }, sizeBytes: { from: null, to: fileRow.file_size }, mode: { from: null, to: 'chunked' } }
-        });
-      });
-      log.info('docs.files.chunked.completed', { id, fileId, size: fileRow.file_size });
-      return (await getDocRecord(id)) as DocRecord;
-    },
+    completeChunkedUpload: attachments.completeChunkedUpload,
 
-    async deleteFile(id, fileId, actor) {
-      assertOffice(actor);
-      await assertDocExists(id);
-      const fileRow = await assertFileRow(id, fileId);
-      await storage.delete(fileRow.file_key).catch((err: unknown) => {
-        log.warn('docs.file.storage.delete.failed', { key: fileRow.file_key, error: err instanceof Error ? err.message : String(err) });
-      });
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM docs_files WHERE id = ?`, [fileRow.id]);
-        await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [new Date().toISOString(), id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'docs.file.delete',
-          resourceType: 'doc',
-          resourceId: id,
-          changes: { filename: { from: fileRow.file_name, to: null }, sizeBytes: { from: fileRow.file_size, to: null } }
-        });
-      });
-      log.info('docs.file.deleted', { id, fileId });
-      return (await getDocRecord(id)) as DocRecord;
-    },
+    deleteFile: attachments.deleteAttachment,
 
-    async getFile(id, fileId) {
-      const docRow = await db.queryOne<{ id: string }>(`SELECT id FROM docs WHERE id = ? AND deleted_at IS NULL`, [id]);
-      if (!docRow) return null;
-      const fileRow = await db.queryOne<FileRow>(
-        `SELECT id, doc_id, file_key, file_name, file_mime, file_size, created_at
-           FROM docs_files WHERE id = ? AND doc_id = ?`,
-        [fileId, id]
-      );
-      if (!fileRow) return null;
-      const obj = await storage.get(fileRow.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: fileRow.file_name, mime: fileRow.file_mime ?? obj.mime };
-    }
+    getFile: attachments.getAttachmentFile
   };
 }

@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { fa, formatJalaliDateTime, formatJalaliShort } from '../format.js';
-import { el, icon, openModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, collapseRemove, flashNode, kpi, dataTable } from '../ui.js';
+import { el, icon, openModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, collapseRemove, flashNode, kpi, dataTable, card, chipFilter } from '../ui.js';
 import { lineChart, hbars } from '../charts.js';
 import { session } from '../api.js';
 import { fetchAllStudents } from '../student-fetch.js';
@@ -52,14 +52,14 @@ function deltaLine(cur, prev, key, { suffix = '' } = {}) {
 }
 
 function sectionCard(title, desc, body, { extra = null } = {}) {
-  return el('div', { class: 'card', style: { padding: 'var(--sp-4)', marginBottom: 'var(--sp-4)' } },
-    el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-3)' } },
+  return card({
+    head: el('div', { style: { display: 'flex', alignItems: 'baseline', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-3)' } },
       el('b', { style: { fontSize: 'var(--fs-md)' } }, title),
       desc ? el('span', { class: 'cell-sub' }, desc) : null,
-      extra ? el('span', { style: { marginInlineStart: 'auto' } }, extra) : null
-    ),
-    body
-  );
+      extra ? el('span', { style: { marginInlineStart: 'auto' } }, extra) : null),
+    body,
+    style: { padding: 'var(--sp-4)', marginBottom: 'var(--sp-4)' }
+  });
 }
 
 async function renderBoard(zone) {
@@ -309,20 +309,30 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
   const summaryZone = el('div', {});
   const searchInput = el('input', { class: 'input', type: 'search', placeholder: 'جستجوی نام دانش‌آموز…', style: { maxWidth: '260px' } });
 
-  const chips = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-4)', alignItems: 'center' } },
-    el('span', { class: 'cell-sub' }, 'فرم:'),
-    kindChip('all', 'همه'),
-    kindChip('discharge', 'پایان دوره'),
-    kindChip('progress', 'حین درمان'),
-    el('span', { style: { width: 'var(--sp-3)' } }),
-    el('span', { class: 'cell-sub' }, 'وضعیت:'),
-    statusChip('all', 'همه'),
-    statusChip('pending', 'در انتظار پاسخ'),
-    statusChip('completed', 'پاسخ داده شد'),
-    statusChip('cancelled', 'لغو/مهلت‌گذشته'),
-    el('span', { style: { width: 'var(--sp-3)' } }),
-    searchInput
-  );
+  const chips = chipFilter({
+    style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-4)', alignItems: 'center' },
+    items: [
+      { node: el('span', { class: 'cell-sub' }, 'فرم:') },
+      ...[['all', 'همه'], ['discharge', 'پایان دوره'], ['progress', 'حین درمان']].map(([key, label]) => ({
+        dataset: { chip: 'kind', val: key },
+        style: { cursor: 'pointer' },
+        label,
+        isOn: () => state.kind === key,
+        onSelect: () => { state.kind = key; paintList(); }
+      })),
+      { node: el('span', { style: { width: 'var(--sp-3)' } }) },
+      { node: el('span', { class: 'cell-sub' }, 'وضعیت:') },
+      ...[['all', 'همه'], ['pending', 'در انتظار پاسخ'], ['completed', 'پاسخ داده شد'], ['cancelled', 'لغو/مهلت‌گذشته']].map(([key, label]) => ({
+        dataset: { chip: 'status', val: key },
+        style: { cursor: 'pointer' },
+        label,
+        isOn: () => state.status === key,
+        onSelect: () => { state.status = key; paintList(); }
+      })),
+      { node: el('span', { style: { width: 'var(--sp-3)' } }) },
+      { node: searchInput }
+    ]
+  });
 
   const newBtn = el('button', { class: 'btn btn--primary', onclick: () => openCreateModal() },
     icon('send', 16), 'نظرسنجی جدید');
@@ -366,14 +376,6 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
     );
   }
 
-  function paintChips() {
-    for (const b of chips.querySelectorAll('button.chip')) {
-      const on = b.dataset.chip === 'kind' ? state.kind === b.dataset.val : state.status === b.dataset.val;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
-    }
-  }
-
   function paintList() {
     if (!listZone.isConnected) return;
     paintSummary();
@@ -392,27 +394,6 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
       el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 'var(--sp-4)' } },
         ...rows.map((s) => surveyCard(s)))
     );
-  }
-
-  function kindChip(key, label) {
-    return el('button', {
-      class: `chip ${state.kind === key ? 'is-active' : ''}`,
-      type: 'button',
-      'aria-pressed': String(state.kind === key),
-      dataset: { chip: 'kind', val: key },
-      style: { cursor: 'pointer' },
-      onclick: () => { state.kind = key; paintChips(); paintList(); }
-    }, label);
-  }
-  function statusChip(key, label) {
-    return el('button', {
-      class: `chip ${state.status === key ? 'is-active' : ''}`,
-      type: 'button',
-      'aria-pressed': String(state.status === key),
-      dataset: { chip: 'status', val: key },
-      style: { cursor: 'pointer' },
-      onclick: () => { state.status = key; paintChips(); paintList(); }
-    }, label);
   }
 
   function surveyCard(s) {

@@ -1,6 +1,6 @@
-const VERSION = 'v1.27.114';
+const VERSION = 'v1.27.115';
 const CACHE = `shell-${VERSION}`;
-const IMMUTABLE = ['/assets/img/', '/assets/fonts/', '/assets/help/'];
+const IMMUTABLE = ['/assets/img/', '/assets/fonts/'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

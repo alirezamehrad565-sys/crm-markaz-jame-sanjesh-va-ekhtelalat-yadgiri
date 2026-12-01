@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.113";
+var APP_VERSION = "1.27.115";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -22697,22 +22697,25 @@ var NewAppointmentSchema = external_exports.object({
     message: `\u0645\u062F\u062A \u0646\u0648\u0628\u062A \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 ${MIN_APPOINTMENT_MINUTES} \u062A\u0627 ${MAX_APPOINTMENT_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F`
   }
 );
-var AssessmentBlockCreateSchema = external_exports.object({
+var AssessmentBlockBaseShape = {
   date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0634\u06A9\u0644 YYYY-MM-DD \u0628\u0627\u0634\u062F"),
   start_minute: external_exports.number().int().min(0).max(1439),
   end_minute: external_exports.number().int().min(1).max(1440),
-  therapist_ids: external_exports.array(UuidSchema).max(30).default([]),
   note: external_exports.string().max(500).nullish()
+};
+var AssessmentBlockCreateSchema = external_exports.object({
+  ...AssessmentBlockBaseShape,
+  therapist_ids: external_exports.array(UuidSchema).max(30).default([])
 }).refine((v) => v.end_minute > v.start_minute, {
   message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647\u0654 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F",
   path: ["end_minute"]
 });
 var AssessmentBlockPatchSchema = external_exports.object({
-  date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0634\u06A9\u0644 YYYY-MM-DD \u0628\u0627\u0634\u062F").optional(),
-  start_minute: external_exports.number().int().min(0).max(1439).optional(),
-  end_minute: external_exports.number().int().min(1).max(1440).optional(),
+  date: AssessmentBlockBaseShape.date.optional(),
+  start_minute: AssessmentBlockBaseShape.start_minute.optional(),
+  end_minute: AssessmentBlockBaseShape.end_minute.optional(),
   staff_id: UuidSchema.optional(),
-  note: external_exports.string().max(500).nullish(),
+  note: AssessmentBlockBaseShape.note,
   version: external_exports.number().int().positive()
 }).refine(
   (v) => v.start_minute === void 0 || v.end_minute === void 0 || v.end_minute > v.start_minute,
@@ -22749,9 +22752,9 @@ var GuardianPhoneSchema = external_exports.string().transform((v) => {
   else if (s.startsWith("98") && s.length === 12) s = "0" + s.slice(2);
   return s;
 }).refine((v) => /^09\d{9}$/.test(v), "\u0634\u0645\u0627\u0631\u0647 \u0645\u0648\u0628\u0627\u06CC\u0644 \u0648\u0644\u06CC\u0651 \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A \u2014 \u0628\u0627\u06CC\u062F \u06F1\u06F1 \u0631\u0642\u0645 \u0648 \u0628\u0627 \u06F0\u06F9 \u0634\u0631\u0648\u0639 \u0634\u0648\u062F");
-var NewSchoolSchema = external_exports.object({
+var SchoolBaseShape = {
   name: external_exports.string().min(2).max(200),
-  kind: SchoolKindSchema.default("school"),
+  kind: SchoolKindSchema,
   gender_type: external_exports.enum(["male", "female", "mixed"]).optional(),
   phone: external_exports.string().max(20).optional(),
   address: external_exports.string().max(500).optional(),
@@ -22759,17 +22762,15 @@ var NewSchoolSchema = external_exports.object({
   principal_phone: external_exports.string().max(20).optional(),
   code: external_exports.string().transform((v) => v.trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d)))).pipe(external_exports.string().max(20)).optional(),
   notes: external_exports.string().trim().max(500, "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+};
+var NewSchoolSchema = external_exports.object({
+  ...SchoolBaseShape,
+  kind: SchoolBaseShape.kind.default("school")
 });
 var UpdateSchoolSchema = external_exports.object({
-  name: external_exports.string().min(2).max(200).optional(),
-  kind: SchoolKindSchema.optional(),
-  gender_type: external_exports.enum(["male", "female", "mixed"]).optional(),
-  phone: external_exports.string().max(20).optional(),
-  address: external_exports.string().max(500).optional(),
-  principal_name: external_exports.string().max(120).optional(),
-  principal_phone: external_exports.string().max(20).optional(),
-  code: external_exports.string().transform((v) => v.trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d)))).pipe(external_exports.string().max(20)).optional(),
-  notes: external_exports.string().trim().max(500, "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+  ...SchoolBaseShape,
+  name: SchoolBaseShape.name.optional(),
+  kind: SchoolBaseShape.kind.optional()
 });
 var NewClassSchema = external_exports.object({
   school_id: UuidSchema,
@@ -23050,69 +23051,82 @@ var ReportQuerySchema = external_exports.object({
   (v) => Date.parse(v.to) - Date.parse(v.from) <= 366 * 24 * 60 * 60 * 1e3,
   { message: "\u0628\u0627\u0632\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u06CC\u06A9 \u0633\u0627\u0644 \u0627\u0633\u062A", path: ["to"] }
 );
-var NewAnnouncementSchema = external_exports.object({
+var AnnouncementBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_TITLE_MAX),
   body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0627\u0639\u0644\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_BODY_MAX),
-  show_login: external_exports.boolean().optional().default(false),
-  show_panel: external_exports.boolean().optional().default(false)
+  show_login: external_exports.boolean().optional(),
+  show_panel: external_exports.boolean().optional()
+};
+var NewAnnouncementSchema = external_exports.object({
+  ...AnnouncementBaseShape,
+  show_login: AnnouncementBaseShape.show_login.default(false),
+  show_panel: AnnouncementBaseShape.show_panel.default(false)
 });
 var UpdateAnnouncementSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_TITLE_MAX).optional(),
-  body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0627\u0639\u0644\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_BODY_MAX).optional(),
-  show_login: external_exports.boolean().optional(),
-  show_panel: external_exports.boolean().optional(),
+  ...AnnouncementBaseShape,
+  title: AnnouncementBaseShape.title.optional(),
+  body: AnnouncementBaseShape.body.optional(),
   active: external_exports.boolean().optional()
 });
 var SendAnnouncementSchema = external_exports.object({
   target: external_exports.enum(["staff", "families"])
 });
-var NewKnowledgeSchema = external_exports.object({
+var KnowledgeBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_TITLE_MAX),
   body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0645\u0642\u0627\u0644\u0647 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_BODY_MAX),
-  category: external_exports.enum(KNOWLEDGE_CATEGORIES).optional().default("tip"),
-  pinned: external_exports.boolean().optional().default(false),
-  published: external_exports.boolean().optional().default(true)
-});
-var UpdateKnowledgeSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_TITLE_MAX).optional(),
-  body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0645\u0642\u0627\u0644\u0647 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_BODY_MAX).optional(),
   category: external_exports.enum(KNOWLEDGE_CATEGORIES).optional(),
   pinned: external_exports.boolean().optional(),
   published: external_exports.boolean().optional()
+};
+var NewKnowledgeSchema = external_exports.object({
+  ...KnowledgeBaseShape,
+  category: KnowledgeBaseShape.category.default("tip"),
+  pinned: KnowledgeBaseShape.pinned.default(false),
+  published: KnowledgeBaseShape.published.default(true)
+});
+var UpdateKnowledgeSchema = external_exports.object({
+  ...KnowledgeBaseShape,
+  title: KnowledgeBaseShape.title.optional(),
+  body: KnowledgeBaseShape.body.optional()
 });
 var ClearbookYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u062F\u0631 \u0642\u0627\u0644\u0628 \u0645\u06CC\u0644\u0627\u062F\u06CC YYYY-MM-DD \u0630\u062E\u06CC\u0631\u0647 \u0634\u0648\u062F");
 var ClearbookTagsSchema = external_exports.array(external_exports.string().trim().min(2, "\u0628\u0631\u0686\u0633\u0628 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_TAG_MAX, `\u0628\u0631\u0686\u0633\u0628 \u062D\u062F\u0627\u06A9\u062B\u0631 ${CLEARBOOK_TAG_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`)).max(CLEARBOOK_TAGS_PER_ENTRY_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${CLEARBOOK_TAGS_PER_ENTRY_MAX} \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u0631\u0648\u06CC\u062F\u0627\u062F`).optional().default([]);
-var ClearbookEntryCreateSchema = external_exports.object({
+var ClearbookEntryBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_TITLE_MAX),
-  body: external_exports.string().trim().max(CLEARBOOK_BODY_MAX).optional().default(""),
+  body: external_exports.string().trim().max(CLEARBOOK_BODY_MAX).optional(),
   event_date: ClearbookYmdSchema,
   plan_id: UuidSchema.nullable().optional(),
   tags: ClearbookTagsSchema
+};
+var ClearbookEntryCreateSchema = external_exports.object({
+  ...ClearbookEntryBaseShape,
+  body: ClearbookEntryBaseShape.body.default("")
 });
 var ClearbookEntryUpdateSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_TITLE_MAX).optional(),
-  body: external_exports.string().trim().max(CLEARBOOK_BODY_MAX).optional(),
-  event_date: ClearbookYmdSchema.optional(),
-  plan_id: UuidSchema.nullable().optional(),
-  tags: ClearbookTagsSchema.optional()
+  ...ClearbookEntryBaseShape,
+  title: ClearbookEntryBaseShape.title.optional(),
+  event_date: ClearbookEntryBaseShape.event_date.optional(),
+  tags: ClearbookEntryBaseShape.tags.optional()
 });
-var ClearbookPlanCreateSchema = external_exports.object({
+var ClearbookPlanBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0627\u0632 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_PLAN_TITLE_MAX),
-  admin_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional().default(""),
-  center_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional().default(""),
-  from_date: ClearbookYmdSchema,
-  to_date: ClearbookYmdSchema.nullable().optional(),
-  status: external_exports.enum(CLEARBOOK_PLAN_STATUSES).optional().default("planned"),
-  tag: external_exports.string().trim().min(2).max(CLEARBOOK_TAG_MAX).nullable().optional()
-});
-var ClearbookPlanUpdateSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0627\u0632 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_PLAN_TITLE_MAX).optional(),
   admin_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional(),
   center_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional(),
-  from_date: ClearbookYmdSchema.optional(),
+  from_date: ClearbookYmdSchema,
   to_date: ClearbookYmdSchema.nullable().optional(),
   status: external_exports.enum(CLEARBOOK_PLAN_STATUSES).optional(),
   tag: external_exports.string().trim().min(2).max(CLEARBOOK_TAG_MAX).nullable().optional()
+};
+var ClearbookPlanCreateSchema = external_exports.object({
+  ...ClearbookPlanBaseShape,
+  admin_actions: ClearbookPlanBaseShape.admin_actions.default(""),
+  center_actions: ClearbookPlanBaseShape.center_actions.default(""),
+  status: ClearbookPlanBaseShape.status.default("planned")
+});
+var ClearbookPlanUpdateSchema = external_exports.object({
+  ...ClearbookPlanBaseShape,
+  title: ClearbookPlanBaseShape.title.optional(),
+  from_date: ClearbookPlanBaseShape.from_date.optional()
 });
 var ClearbookPlanReorderSchema = external_exports.object({
   ids: external_exports.array(UuidSchema).min(1, "\u0641\u0647\u0631\u0633\u062A \u062A\u0631\u062A\u06CC\u0628 \u062E\u0627\u0644\u06CC \u0627\u0633\u062A")
@@ -23154,32 +23168,43 @@ var SaveSessionNoteSchema = external_exports.object({
 var WaitlistSourceSchema = external_exports.enum(WAITLIST_SOURCES);
 var WaitlistPrioritySchema = external_exports.enum(WAITLIST_PRIORITIES);
 var WaitlistStatusSchema = external_exports.enum(WAITLIST_STATUSES);
+var WaitlistBaseShape = {
+  phone: GuardianPhoneSchema,
+  national_id: NationalIdSchema,
+  birth_date: TehranYmdSchema,
+  school_id: UuidSchema,
+  class_id: UuidSchema,
+  source: WaitlistSourceSchema,
+  service_type: external_exports.string().max(WAITLIST_SERVICE_TYPE_MAX),
+  note: external_exports.string().max(WAITLIST_NOTE_MAX),
+  priority: WaitlistPrioritySchema
+};
 var NewWaitlistSchema = external_exports.object({
   first_name: external_exports.string().min(1, "\u0646\u0627\u0645 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(WAITLIST_NAME_MAX),
   last_name: external_exports.string().min(1, "\u0646\u0627\u0645 \u062E\u0627\u0646\u0648\u0627\u062F\u06AF\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(WAITLIST_NAME_MAX),
-  phone: GuardianPhoneSchema,
-  national_id: NationalIdSchema.optional(),
-  birth_date: TehranYmdSchema.optional(),
-  school_id: UuidSchema.optional(),
-  class_id: UuidSchema.optional(),
-  source: WaitlistSourceSchema.default("self"),
-  service_type: external_exports.string().max(WAITLIST_SERVICE_TYPE_MAX).optional(),
-  note: external_exports.string().max(WAITLIST_NOTE_MAX).optional(),
-  priority: WaitlistPrioritySchema.default("normal"),
+  phone: WaitlistBaseShape.phone,
+  national_id: WaitlistBaseShape.national_id.optional(),
+  birth_date: WaitlistBaseShape.birth_date.optional(),
+  school_id: WaitlistBaseShape.school_id.optional(),
+  class_id: WaitlistBaseShape.class_id.optional(),
+  source: WaitlistBaseShape.source.default("self"),
+  service_type: WaitlistBaseShape.service_type.optional(),
+  note: WaitlistBaseShape.note.optional(),
+  priority: WaitlistBaseShape.priority.default("normal"),
   student_id: UuidSchema.optional()
 });
 var UpdateWaitlistSchema = external_exports.object({
   first_name: external_exports.string().min(1).max(WAITLIST_NAME_MAX).optional(),
   last_name: external_exports.string().min(1).max(WAITLIST_NAME_MAX).optional(),
-  phone: GuardianPhoneSchema.optional(),
-  national_id: NationalIdSchema.nullable().optional(),
-  birth_date: TehranYmdSchema.nullable().optional(),
-  school_id: UuidSchema.nullable().optional(),
-  class_id: UuidSchema.nullable().optional(),
-  source: WaitlistSourceSchema.optional(),
-  service_type: external_exports.string().max(WAITLIST_SERVICE_TYPE_MAX).nullable().optional(),
-  note: external_exports.string().max(WAITLIST_NOTE_MAX).nullable().optional(),
-  priority: WaitlistPrioritySchema.optional()
+  phone: WaitlistBaseShape.phone.optional(),
+  national_id: WaitlistBaseShape.national_id.nullable().optional(),
+  birth_date: WaitlistBaseShape.birth_date.nullable().optional(),
+  school_id: WaitlistBaseShape.school_id.nullable().optional(),
+  class_id: WaitlistBaseShape.class_id.nullable().optional(),
+  source: WaitlistBaseShape.source.optional(),
+  service_type: WaitlistBaseShape.service_type.nullable().optional(),
+  note: WaitlistBaseShape.note.nullable().optional(),
+  priority: WaitlistBaseShape.priority.optional()
 });
 var WaitlistCallSchema = external_exports.object({
   note: external_exports.string().max(WAITLIST_NOTE_MAX).optional()
@@ -23231,21 +23256,24 @@ var TodoChecklistItemSchema = external_exports.object({
   text: external_exports.string().trim().min(1, "\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u062E\u0627\u0644\u06CC \u0627\u0633\u062A").max(TODO_CHECKLIST_ITEM_MAX, `\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_ITEM_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   done: external_exports.boolean()
 });
-var NewTodoSchema = external_exports.object({
+var TodoBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(TODO_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u0628\u06CC\u0634 \u0627\u0632 ${TODO_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   note: external_exports.string().trim().max(TODO_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${TODO_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  assignee_id: UuidSchema,
   due_at: TodoDueAtSchema.nullable().optional(),
-  priority: TodoPrioritySchema.optional(),
+  priority: TodoPrioritySchema.optional()
+};
+var NewTodoSchema = external_exports.object({
+  ...TodoBaseShape,
+  assignee_id: UuidSchema,
   checklist: external_exports.array(
     external_exports.string().trim().min(1, "\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u062E\u0627\u0644\u06CC \u0627\u0633\u062A").max(TODO_CHECKLIST_ITEM_MAX, `\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_ITEM_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`)
   ).max(TODO_CHECKLIST_MAX, `\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_MAX} \u0645\u0648\u0631\u062F \u0646\u062F\u0627\u0631\u062F`).optional()
 });
 var UpdateTodoSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(TODO_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u0628\u06CC\u0634 \u0627\u0632 ${TODO_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
-  note: external_exports.string().trim().max(TODO_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${TODO_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  due_at: TodoDueAtSchema.nullable().optional(),
-  priority: TodoPrioritySchema.optional(),
+  title: TodoBaseShape.title.optional(),
+  note: TodoBaseShape.note,
+  due_at: TodoBaseShape.due_at,
+  priority: TodoBaseShape.priority,
   checklist: external_exports.array(TodoChecklistItemSchema).max(TODO_CHECKLIST_MAX, `\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_MAX} \u0645\u0648\u0631\u062F \u0646\u062F\u0627\u0631\u062F`).nullable().optional(),
   deleted: external_exports.boolean().optional()
 }).refine(
@@ -23279,40 +23307,48 @@ var ExerciseFileSchema = external_exports.object({
   mime_type: external_exports.string().trim().min(3, "\u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(120),
   content_b64: external_exports.string().min(1, "\u0645\u062D\u062A\u0648\u0627\u06CC \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(12e5, "\u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A")
 });
-var NewExerciseSchema = external_exports.object({
+var ExerciseBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(EXERCISE_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   description: external_exports.string().trim().max(EXERCISE_DESCRIPTION_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_DESCRIPTION_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  format: ExerciseFormatSchema.default("worksheet"),
+  format: ExerciseFormatSchema,
   external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
-  tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
-  focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional().default([]),
-  co_created_by: UuidSchema.nullable().optional(),
-  published: external_exports.boolean().optional().default(true),
-  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
-  duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  file: ExerciseFileSchema.nullable().optional()
-});
-var UpdateExerciseSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(EXERCISE_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
-  description: external_exports.string().trim().max(EXERCISE_DESCRIPTION_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_DESCRIPTION_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  format: ExerciseFormatSchema.optional(),
-  external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
-  tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
-  focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional(),
+  tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646"),
+  focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A"),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional(),
-  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
+  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646"),
   duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
   method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
+};
+var NewExerciseSchema = external_exports.object({
+  ...ExerciseBaseShape,
+  format: ExerciseBaseShape.format.default("worksheet"),
+  tag_ids: ExerciseBaseShape.tag_ids.optional().default([]),
+  focus: ExerciseBaseShape.focus.optional().default([]),
+  published: ExerciseBaseShape.published.default(true),
+  audience: ExerciseBaseShape.audience.optional().default([]),
+  file: ExerciseFileSchema.nullable().optional()
+});
+var UpdateExerciseSchema = external_exports.object({
+  title: ExerciseBaseShape.title.optional(),
+  description: ExerciseBaseShape.description,
+  format: ExerciseBaseShape.format.optional(),
+  external_url: ExerciseBaseShape.external_url,
+  tag_ids: ExerciseBaseShape.tag_ids.optional(),
+  focus: ExerciseBaseShape.focus.optional(),
+  co_created_by: ExerciseBaseShape.co_created_by,
+  published: ExerciseBaseShape.published,
+  audience: ExerciseBaseShape.audience.optional(),
+  duration_minutes: ExerciseBaseShape.duration_minutes,
+  method: ExerciseBaseShape.method,
+  materials: ExerciseBaseShape.materials,
+  easier: ExerciseBaseShape.easier,
+  harder: ExerciseBaseShape.harder,
+  execution_note: ExerciseBaseShape.execution_note
 }).strip().refine(
   (v) => v.title !== void 0 || v.description !== void 0 || v.format !== void 0 || v.external_url !== void 0 || v.tag_ids !== void 0 || v.focus !== void 0 || v.co_created_by !== void 0 || v.published !== void 0 || v.audience !== void 0 || v.duration_minutes !== void 0 || v.method !== void 0 || v.materials !== void 0 || v.easier !== void 0 || v.harder !== void 0 || v.execution_note !== void 0,
   { message: "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u06CC\u0644\u062F \u0628\u0631\u0627\u06CC \u0648\u06CC\u0631\u0627\u06CC\u0634 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" }
@@ -23359,20 +23395,24 @@ var ScreeningTagSchema = external_exports.string().trim().min(1, "\u0628\u0631\u
 var ScreeningBirthDateSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
 var ScreeningReadinessSchema = external_exports.number().int("\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(SCREENING_READINESS_MIN, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0645\u0646\u0641\u06CC \u0628\u0627\u0634\u062F").max(SCREENING_READINESS_MAX, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F4 \u0627\u0633\u062A");
 var ScreeningNoteSchema = external_exports.string().trim().max(SCREENING_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullish();
-var ScreeningCreateSchema = external_exports.object({
+var ScreeningBaseShape = {
   name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(SCREENING_NAME_MAX, `\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NAME_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
-  tags: external_exports.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_TAGS_MAX} \u0628\u0631\u0686\u0633\u0628`).default([]),
-  day: TehranYmdSchema.optional(),
+  tags: external_exports.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_TAGS_MAX} \u0628\u0631\u0686\u0633\u0628`),
   birth_date: ScreeningBirthDateSchema.nullish(),
   readiness_score: ScreeningReadinessSchema.nullish(),
   note: ScreeningNoteSchema
+};
+var ScreeningCreateSchema = external_exports.object({
+  ...ScreeningBaseShape,
+  tags: ScreeningBaseShape.tags.default([]),
+  day: TehranYmdSchema.optional()
 });
 var ScreeningUpdateSchema = external_exports.object({
-  name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(SCREENING_NAME_MAX, `\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NAME_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
-  tags: external_exports.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_TAGS_MAX} \u0628\u0631\u0686\u0633\u0628`).optional(),
-  birth_date: ScreeningBirthDateSchema.nullish(),
-  readiness_score: ScreeningReadinessSchema.nullish(),
-  note: ScreeningNoteSchema
+  name: ScreeningBaseShape.name.optional(),
+  tags: ScreeningBaseShape.tags.optional(),
+  birth_date: ScreeningBaseShape.birth_date,
+  readiness_score: ScreeningBaseShape.readiness_score,
+  note: ScreeningBaseShape.note
 }).refine(
   (v) => v.name !== void 0 || v.tags !== void 0 || v.birth_date !== void 0 || v.readiness_score !== void 0 || v.note !== void 0,
   {
@@ -27527,6 +27567,19 @@ function createGamesService(deps) {
     return feedbackOf(item, scored.correct, draft.response);
   }
   __name(submitAttempt, "submitAttempt");
+  function attemptEvidenceOf(a) {
+    return {
+      presented_at_ms: a.presented_at_ms ?? null,
+      frame_drops: a.frame_drops ?? null,
+      max_frame_delta_ms: a.max_frame_delta_ms ?? null,
+      touch_count: a.touch_count ?? null,
+      premature_count: a.premature_count ?? null,
+      multiple_count: a.multiple_count ?? null,
+      out_of_surface_count: a.out_of_surface_count ?? null,
+      window_ms: a.window_ms ?? null
+    };
+  }
+  __name(attemptEvidenceOf, "attemptEvidenceOf");
   function trialEvidenceOf(response) {
     const res = response ?? {};
     const intOf = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e9 ? Math.round(v) : null, "intOf");
@@ -27585,16 +27638,7 @@ function createGamesService(deps) {
     const probeScored = scoredRows.filter((r) => r.a.phase === "probe").map((r) => r.scored);
     const summary = summarizeAttempts(
       scoredRows.map((r) => r.scored),
-      scoredRows.map((r) => ({
-        presented_at_ms: r.a.presented_at_ms ?? null,
-        frame_drops: r.a.frame_drops ?? null,
-        max_frame_delta_ms: r.a.max_frame_delta_ms ?? null,
-        touch_count: r.a.touch_count ?? null,
-        premature_count: r.a.premature_count ?? null,
-        multiple_count: r.a.multiple_count ?? null,
-        out_of_surface_count: r.a.out_of_surface_count ?? null,
-        window_ms: r.a.window_ms ?? null
-      })),
+      scoredRows.map((r) => attemptEvidenceOf(r.a)),
       protocolForAge(res.pkg.body.mode ?? "training", null).params.block_size.value
     );
     const metrics = [];
@@ -27779,16 +27823,7 @@ function createGamesService(deps) {
         rtMs: a.rt_ms,
         rtValid: a.rt_valid === 1,
         createdAt: a.created_at,
-        evidence: {
-          presented_at_ms: a.presented_at_ms ?? null,
-          frame_drops: a.frame_drops ?? null,
-          max_frame_delta_ms: a.max_frame_delta_ms ?? null,
-          touch_count: a.touch_count ?? null,
-          premature_count: a.premature_count ?? null,
-          multiple_count: a.multiple_count ?? null,
-          out_of_surface_count: a.out_of_surface_count ?? null,
-          window_ms: a.window_ms ?? null
-        }
+        evidence: attemptEvidenceOf(a)
       }))
     };
   }
@@ -27831,16 +27866,7 @@ function createGamesService(deps) {
         rt_ms: a.rt_ms,
         rt_valid: a.rt_valid === 1,
         created_at: a.created_at,
-        evidence: {
-          presented_at_ms: a.presented_at_ms ?? null,
-          frame_drops: a.frame_drops ?? null,
-          max_frame_delta_ms: a.max_frame_delta_ms ?? null,
-          touch_count: a.touch_count ?? null,
-          premature_count: a.premature_count ?? null,
-          multiple_count: a.multiple_count ?? null,
-          out_of_surface_count: a.out_of_surface_count ?? null,
-          window_ms: a.window_ms ?? null
-        }
+        evidence: attemptEvidenceOf(a)
       }));
       const quality = parseJson(s.quality_json ?? null, null);
       reportSessions.push({

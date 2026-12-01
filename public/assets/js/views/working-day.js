@@ -18,7 +18,7 @@ import {
   WEEKDAY_ABBRS,
   WEEKDAY_NAMES
 } from '../format.js';
-import { el, icon, toast, toastError, skeletonState, errorState, emptyState, statusBadge, formModal, confirmModal, collapseRemove } from '../ui.js';
+import { el, icon, toast, toastError, skeletonState, errorState, emptyState, statusBadge, formModal, confirmModal, collapseRemove, card } from '../ui.js';
 import { hueClass, staffHue } from '../staff-hue.js';
 import { sessionTypeOf } from '../session-type.js';
 import { openCaseEventForm, canCreateCaseEvents, fetchCaseEventTypes } from '../case-events.js';
@@ -477,12 +477,12 @@ function calCard(board) {
   );
 
   const rel = relativeDayLabel(local.date);
-  return el('div', { class: 'card wd-cal-card' },
-    el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, icon('calendar', 16), 'تقویم'),
-      quick
-    ),
-    el('div', { class: 'card__body' },
+  return card({
+    title: 'تقویم',
+    icon: 'calendar',
+    badge: quick,
+    class: 'wd-cal-card',
+    body: [
       el('div', { class: 'wd-cal__bar' },
         el('b', { class: 'wd-cal__date' }, formatJalaliFull(local.date)),
         board.isToday
@@ -491,8 +491,8 @@ function calCard(board) {
         el('span', { class: 'wd-cal__count', title: 'جلسه‌های این روز (بدون لغوشده)' }, icon('board', 13), `${fa(board.sessionStats.total)} جلسه`)
       ),
       el('div', { class: 'wd-cal__wrap' }, monthNav, grid)
-    )
-  );
+    ]
+  });
 }
 
 const monthApptsCache = new Map();
@@ -586,20 +586,20 @@ function attCard(board) {
       )
     : null;
 
-  return el('div', { class: 'card wd-att-card' },
-    el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, icon('users', 16), 'حضور و غیاب همکاران'),
-      el('div', { class: 'wd-att__chips' },
-        chip(counts.present, 'حاضر', 'success'),
-        chip(counts.absent, 'غایب', 'error'),
-        chip(counts.late, 'تأخیر', 'warn'),
-        chip(counts.leave, 'مرخصی', 'accent'),
-        chip(counts.sick, 'بیمار', 'sick'),
-        chip(counts.unmarked, 'بدون ثبت', 'neutral')
-      )
+  return card({
+    title: 'حضور و غیاب همکاران',
+    icon: 'users',
+    badge: el('div', { class: 'wd-att__chips' },
+      chip(counts.present, 'حاضر', 'success'),
+      chip(counts.absent, 'غایب', 'error'),
+      chip(counts.late, 'تأخیر', 'warn'),
+      chip(counts.leave, 'مرخصی', 'accent'),
+      chip(counts.sick, 'بیمار', 'sick'),
+      chip(counts.unmarked, 'بدون ثبت', 'neutral')
     ),
-    el('div', { class: 'card__body' }, body, offLine)
-  );
+    class: 'wd-att-card',
+    body: [body, offLine]
+  });
 }
 
 function attRow(col, board, canMark) {
@@ -712,19 +712,19 @@ function apptsCard(board) {
       })
     : el('div', { class: 'wd-blocks' }, staffBlocks, otherBlock);
 
-  return el('div', { class: 'card wd-appts-card' },
-    el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, icon('board', 16), isTherapist() ? 'جلسات من' : 'درمانگران و نوبت‌ها'),
-      el('div', { class: 'wd-att__chips' },
-        chip(ss.total, 'جلسه', 'primary', 'جلسه‌های این روز'),
-        ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
-        ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
-        ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
-        board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسهٔ ثبت‌شدهٔ امروز') : null
-      )
+  return card({
+    title: isTherapist() ? 'جلسات من' : 'درمانگران و نوبت‌ها',
+    icon: 'board',
+    badge: el('div', { class: 'wd-att__chips' },
+      chip(ss.total, 'جلسه', 'primary', 'جلسه‌های این روز'),
+      ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
+      ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
+      ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
+      board.assessmentsToday > 0 ? chip(board.assessmentsToday, 'ارزیابی امروز', 'accent', 'گزارش‌های جلسهٔ ثبت‌شدهٔ امروز') : null
     ),
-    el('div', { class: 'card__body' }, body)
-  );
+    class: 'wd-appts-card',
+    body
+  });
 }
 
 function staffBlock(col, board) {
@@ -1110,13 +1110,13 @@ function notesCard(board) {
       )
     : el('div', { class: 'hint-text' }, 'ثبت توضیحات روز فقط برای مدیر و منشی مجاز است.');
 
-  return el('div', { class: 'card wd-notes-card' },
-    el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, icon('edit', 16), 'توضیحات روز'),
-      el('span', { class: 'badge badge--neutral' }, `${fa(board.notes.length)} ثبت`)
-    ),
-    el('div', { class: 'card__body' }, list, addForm)
-  );
+  return card({
+    title: 'توضیحات روز',
+    icon: 'edit',
+    badge: el('span', { class: 'badge badge--neutral' }, `${fa(board.notes.length)} ثبت`),
+    class: 'wd-notes-card',
+    body: [list, addForm]
+  });
 }
 
 async function drawOverdue(slot, board) {
@@ -1130,12 +1130,12 @@ async function drawOverdue(slot, board) {
   overdueMeta = { total: pending.length };
 
   const shown = pending.slice(0, 8);
-  const card = el('div', { class: 'card' },
-    el('div', { class: 'card__head' },
-      el('div', { class: 'card__title' }, icon('bell', 16), 'ثبت‌های عقب‌افتاده'),
-      el('span', { class: 'badge badge--warning' }, `${fa(pending.length)} نوبت`)
-    ),
-    el('div', { class: 'card__body att-list' },
+  const overdueCard = card({
+    title: 'ثبت‌های عقب‌افتاده',
+    icon: 'bell',
+    badge: el('span', { class: 'badge badge--warning' }, `${fa(pending.length)} نوبت`),
+    bodyClass: 'card__body att-list',
+    body: [
       shown.map((p) =>
         el('div', { class: 'att-row att-row--student', dataset: { apptId: p.appointmentId, studentId: p.studentId } },
           el('div', { class: 'att-row__id' },
@@ -1154,9 +1154,9 @@ async function drawOverdue(slot, board) {
       pending.length > shown.length
         ? el('div', { class: 'hint-text', style: { marginTop: 'var(--sp-3)' } }, `و ${fa(pending.length - shown.length)} مورد دیگر — پس از ثبت همین‌ها به‌روزرسانی می‌شود`)
         : null
-    )
-  );
-  slot.appendChild(card);
+    ]
+  });
+  slot.appendChild(overdueCard);
 }
 
 async function markOverdue(p, status, btn) {

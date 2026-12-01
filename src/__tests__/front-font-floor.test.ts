@@ -40,8 +40,6 @@ const ALLOW: Record<string, Record<string, string>> = {
     'font-size: 10px;': '.side-search kbd — کلید میان‌بر لاتین (Ctrl و…)',
   },
   'css/views.css': {
-    'display: grid; place-items: center; font-size: 11px; font-weight: 700;': 'help-toc__n — رقم شمارهٔ فهرست در دایرهٔ ۲۰px',
-    'display: grid; place-items: center; font-size: 11.5px; font-weight: 700;': 'help-points__n — رقم شماره در دایرهٔ ۲۲px',
     '.wd-cal__more { font-size: 10px; color: var(--text-3); line-height: 1; font-weight: 700; }': 'رقم شمارندهٔ «+N» تقویم روز کاری — کف رقم ',
     '.ot-domain-chip__pend { top: 4px; inset-inline-end: 6px; font-size: 10px; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 5px; line-height: 16px; }': 'رقم شمارندهٔ در انتظار چیپ دامنهٔ OT (۱.۲۵.۰۵: فال‌بک #fff پاکسازی شد)',
     'position: absolute; top: 3px; inset-inline-start: 6px; font-size: 10px; line-height: 14px;': 'نماد «●» نشان درخت کارت — کف نماد ',

@@ -169,6 +169,16 @@ function faNum(s: string | number): string {
   return String(s).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
+function faRangedInt(raw: unknown, min: number, max: number, failMessage: string): number {
+  const n = typeof raw === 'number'
+    ? raw
+    : Number(String(raw ?? '').trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
+  if (!Number.isInteger(n) || n < min || n > max) {
+    throw new ValidationError(failMessage);
+  }
+  return n;
+}
+
 export function validateTypeDefinition(input: {
   category: string;
   fields: CaseEventField[];
@@ -526,13 +536,7 @@ export interface SensoryChipLevels {
 }
 
 function sensoryChipNumber(raw: unknown, label: string): number {
-  const n = typeof raw === 'number'
-    ? raw
-    : Number(String(raw ?? '').trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
-  if (!Number.isInteger(n) || n < 0 || n > 2) {
-    throw new ValidationError(`سطح «${label}» باید بین ۰ تا ۲ باشد`);
-  }
-  return n;
+  return faRangedInt(raw, 0, 2, `سطح «${label}» باید بین ۰ تا ۲ باشد`);
 }
 
 export function validateSensoryChipLevels(values: unknown): SensoryChipLevels {
@@ -620,13 +624,7 @@ export interface ReadCoreLevels {
 }
 
 function readCoreNumber(raw: unknown, label: string): number {
-  const n = typeof raw === 'number'
-    ? raw
-    : Number(String(raw ?? '').trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
-  if (!Number.isInteger(n) || n < 0 || n > 2) {
-    throw new ValidationError(`سطح «${label}» باید بین ۰ تا ۲ باشد`);
-  }
-  return n;
+  return faRangedInt(raw, 0, 2, `سطح «${label}» باید بین ۰ تا ۲ باشد`);
 }
 
 export function validateReadCoreLevels(values: unknown): ReadCoreLevels {
@@ -780,13 +778,7 @@ const PROBE_FIELD_SPECS: Record<ProbeArea, readonly ProbeFieldSpec[]> = {
 };
 
 function probeNumber(raw: unknown, spec: ProbeNumSpec): number {
-  const n = typeof raw === 'number'
-    ? raw
-    : Number(String(raw ?? '').trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
-  if (!Number.isInteger(n) || n < spec.min || n > spec.max) {
-    throw new ValidationError(`«${spec.label}» باید بین ${faNum(spec.min)} تا ${faNum(spec.max)} باشد`);
-  }
-  return n;
+  return faRangedInt(raw, spec.min, spec.max, `«${spec.label}» باید بین ${faNum(spec.min)} تا ${faNum(spec.max)} باشد`);
 }
 
 export function validateProbeValues(area: ProbeArea, values: unknown): Record<string, string | number> {
@@ -1033,15 +1025,8 @@ export const REHAB_FX_BANDS: CaseEventBand[] = [
   { max: 2147483647, label: 'نیم‌رخ پایه در انتظار', color: 'ok', advice: 'نیم‌رخ پایه در انتظار سن است — مداخله روی اهداف عملکردی خانواده‌محور و پایش جلسه‌به‌جلسه ادامه یابد.' }
 ];
 
-const rehabFxNumber = (raw: unknown, d: RehabFxDomainSpec): number => {
-  const n = typeof raw === 'number'
-    ? raw
-    : Number(String(raw ?? '').trim().replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))));
-  if (!Number.isInteger(n) || n < d.min || n > d.max) {
-    throw new ValidationError(`«${d.label}» باید بین ${faNum(d.min)} تا ${faNum(d.max)} باشد (${d.unit})`);
-  }
-  return n;
-};
+const rehabFxNumber = (raw: unknown, d: RehabFxDomainSpec): number =>
+  faRangedInt(raw, d.min, d.max, `«${d.label}» باید بین ${faNum(d.min)} تا ${faNum(d.max)} باشد (${d.unit})`);
 
 export interface RehabFxDomainResult {
   key: string;

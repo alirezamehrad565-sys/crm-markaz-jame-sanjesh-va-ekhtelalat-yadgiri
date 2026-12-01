@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, icon, toast, toastError, confirmModal, openModal, emptyState, loadingState, errorState, skeletonState, rowMenu, lockBtn } from '../ui.js';
+import { el, icon, toast, toastError, confirmModal, openModal, emptyState, loadingState, errorState, skeletonState, rowMenu, lockBtn, card } from '../ui.js';
 import {
   fa,
   tehranTodayYmd,

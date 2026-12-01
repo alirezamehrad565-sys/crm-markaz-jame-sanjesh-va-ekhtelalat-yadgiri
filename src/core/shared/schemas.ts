@@ -148,13 +148,17 @@ export const NewAppointmentSchema = z
     }
   );
 
+const AssessmentBlockBaseShape = {
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید شکل YYYY-MM-DD باشد'),
+  start_minute: z.number().int().min(0).max(1439),
+  end_minute: z.number().int().min(1).max(1440),
+  note: z.string().max(500).nullish()
+};
+
 export const AssessmentBlockCreateSchema = z
   .object({
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید شکل YYYY-MM-DD باشد'),
-    start_minute: z.number().int().min(0).max(1439),
-    end_minute: z.number().int().min(1).max(1440),
-    therapist_ids: z.array(UuidSchema).max(30).default([]),
-    note: z.string().max(500).nullish()
+    ...AssessmentBlockBaseShape,
+    therapist_ids: z.array(UuidSchema).max(30).default([])
   })
   .refine((v) => v.end_minute > v.start_minute, {
     message: 'پایان بازهٔ سنجش باید بعد از شروع آن باشد',
@@ -163,11 +167,11 @@ export const AssessmentBlockCreateSchema = z
 
 export const AssessmentBlockPatchSchema = z
   .object({
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید شکل YYYY-MM-DD باشد').optional(),
-    start_minute: z.number().int().min(0).max(1439).optional(),
-    end_minute: z.number().int().min(1).max(1440).optional(),
+    date: AssessmentBlockBaseShape.date.optional(),
+    start_minute: AssessmentBlockBaseShape.start_minute.optional(),
+    end_minute: AssessmentBlockBaseShape.end_minute.optional(),
     staff_id: UuidSchema.optional(),
-    note: z.string().max(500).nullish(),
+    note: AssessmentBlockBaseShape.note,
     version: z.number().int().positive()
   })
   .refine(
@@ -218,9 +222,9 @@ export const GuardianPhoneSchema = z
   })
   .refine((v) => /^09\d{9}$/.test(v), 'شماره موبایل ولیّ معتبر نیست — باید ۱۱ رقم و با ۰۹ شروع شود');
 
-export const NewSchoolSchema = z.object({
+const SchoolBaseShape = {
   name: z.string().min(2).max(200),
-  kind: SchoolKindSchema.default('school'),
+  kind: SchoolKindSchema,
   gender_type: z.enum(['male', 'female', 'mixed']).optional(),
   phone: z.string().max(20).optional(),
   address: z.string().max(500).optional(),
@@ -232,22 +236,17 @@ export const NewSchoolSchema = z.object({
     .pipe(z.string().max(20))
     .optional(),
   notes: z.string().trim().max(500, 'یادداشت حداکثر ۵۰۰ نویسه است').optional()
+};
+
+export const NewSchoolSchema = z.object({
+  ...SchoolBaseShape,
+  kind: SchoolBaseShape.kind.default('school')
 });
 
 export const UpdateSchoolSchema = z.object({
-  name: z.string().min(2).max(200).optional(),
-  kind: SchoolKindSchema.optional(),
-  gender_type: z.enum(['male', 'female', 'mixed']).optional(),
-  phone: z.string().max(20).optional(),
-  address: z.string().max(500).optional(),
-  principal_name: z.string().max(120).optional(),
-  principal_phone: z.string().max(20).optional(),
-  code: z
-    .string()
-    .transform((v) => v.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))))
-    .pipe(z.string().max(20))
-    .optional(),
-  notes: z.string().trim().max(500, 'یادداشت حداکثر ۵۰۰ نویسه است').optional()
+  ...SchoolBaseShape,
+  name: SchoolBaseShape.name.optional(),
+  kind: SchoolBaseShape.kind.optional()
 });
 
 export const NewClassSchema = z.object({
@@ -648,18 +647,23 @@ export const ReportQuerySchema = z
     { message: 'بازه بیش از یک سال است', path: ['to'] }
   );
 
-export const NewAnnouncementSchema = z.object({
+const AnnouncementBaseShape = {
   title: z.string().trim().min(2, 'عنوان حداقل ۲ نویسه است').max(ANNOUNCEMENT_TITLE_MAX),
   body: z.string().trim().min(2, 'متن اعلان حداقل ۲ نویسه است').max(ANNOUNCEMENT_BODY_MAX),
-  show_login: z.boolean().optional().default(false),
-  show_panel: z.boolean().optional().default(false)
+  show_login: z.boolean().optional(),
+  show_panel: z.boolean().optional()
+};
+
+export const NewAnnouncementSchema = z.object({
+  ...AnnouncementBaseShape,
+  show_login: AnnouncementBaseShape.show_login.default(false),
+  show_panel: AnnouncementBaseShape.show_panel.default(false)
 });
 
 export const UpdateAnnouncementSchema = z.object({
-  title: z.string().trim().min(2, 'عنوان حداقل ۲ نویسه است').max(ANNOUNCEMENT_TITLE_MAX).optional(),
-  body: z.string().trim().min(2, 'متن اعلان حداقل ۲ نویسه است').max(ANNOUNCEMENT_BODY_MAX).optional(),
-  show_login: z.boolean().optional(),
-  show_panel: z.boolean().optional(),
+  ...AnnouncementBaseShape,
+  title: AnnouncementBaseShape.title.optional(),
+  body: AnnouncementBaseShape.body.optional(),
   active: z.boolean().optional()
 });
 
@@ -667,20 +671,25 @@ export const SendAnnouncementSchema = z.object({
   target: z.enum(['staff', 'families'])
 });
 
-export const NewKnowledgeSchema = z.object({
+const KnowledgeBaseShape = {
   title: z.string().trim().min(2, 'عنوان حداقل ۲ نویسه است').max(KNOWLEDGE_TITLE_MAX),
   body: z.string().trim().min(2, 'متن مقاله حداقل ۲ نویسه است').max(KNOWLEDGE_BODY_MAX),
-  category: z.enum(KNOWLEDGE_CATEGORIES).optional().default('tip'),
-  pinned: z.boolean().optional().default(false),
-  published: z.boolean().optional().default(true)
-});
-
-export const UpdateKnowledgeSchema = z.object({
-  title: z.string().trim().min(2, 'عنوان حداقل ۲ نویسه است').max(KNOWLEDGE_TITLE_MAX).optional(),
-  body: z.string().trim().min(2, 'متن مقاله حداقل ۲ نویسه است').max(KNOWLEDGE_BODY_MAX).optional(),
   category: z.enum(KNOWLEDGE_CATEGORIES).optional(),
   pinned: z.boolean().optional(),
   published: z.boolean().optional()
+};
+
+export const NewKnowledgeSchema = z.object({
+  ...KnowledgeBaseShape,
+  category: KnowledgeBaseShape.category.default('tip'),
+  pinned: KnowledgeBaseShape.pinned.default(false),
+  published: KnowledgeBaseShape.published.default(true)
+});
+
+export const UpdateKnowledgeSchema = z.object({
+  ...KnowledgeBaseShape,
+  title: KnowledgeBaseShape.title.optional(),
+  body: KnowledgeBaseShape.body.optional()
 });
 
 const ClearbookYmdSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید در قالب میلادی YYYY-MM-DD ذخیره شود');
@@ -691,40 +700,47 @@ export const ClearbookTagsSchema = z
   .optional()
   .default([]);
 
-export const ClearbookEntryCreateSchema = z.object({
+const ClearbookEntryBaseShape = {
   title: z.string().trim().min(2, 'عنوان حداقل ۲ نویسه است').max(CLEARBOOK_TITLE_MAX),
-  body: z.string().trim().max(CLEARBOOK_BODY_MAX).optional().default(''),
+  body: z.string().trim().max(CLEARBOOK_BODY_MAX).optional(),
   event_date: ClearbookYmdSchema,
   plan_id: UuidSchema.nullable().optional(),
   tags: ClearbookTagsSchema
+};
+
+export const ClearbookEntryCreateSchema = z.object({
+  ...ClearbookEntryBaseShape,
+  body: ClearbookEntryBaseShape.body.default('')
 });
 
 export const ClearbookEntryUpdateSchema = z.object({
-  title: z.string().trim().min(2, 'عنوان حداقل ۲ نویسه است').max(CLEARBOOK_TITLE_MAX).optional(),
-  body: z.string().trim().max(CLEARBOOK_BODY_MAX).optional(),
-  event_date: ClearbookYmdSchema.optional(),
-  plan_id: UuidSchema.nullable().optional(),
-  tags: ClearbookTagsSchema.optional()
+  ...ClearbookEntryBaseShape,
+  title: ClearbookEntryBaseShape.title.optional(),
+  event_date: ClearbookEntryBaseShape.event_date.optional(),
+  tags: ClearbookEntryBaseShape.tags.optional()
 });
 
-export const ClearbookPlanCreateSchema = z.object({
+const ClearbookPlanBaseShape = {
   title: z.string().trim().min(2, 'عنوان فاز حداقل ۲ نویسه است').max(CLEARBOOK_PLAN_TITLE_MAX),
-  admin_actions: z.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional().default(''),
-  center_actions: z.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional().default(''),
-  from_date: ClearbookYmdSchema,
-  to_date: ClearbookYmdSchema.nullable().optional(),
-  status: z.enum(CLEARBOOK_PLAN_STATUSES).optional().default('planned'),
-  tag: z.string().trim().min(2).max(CLEARBOOK_TAG_MAX).nullable().optional()
-});
-
-export const ClearbookPlanUpdateSchema = z.object({
-  title: z.string().trim().min(2, 'عنوان فاز حداقل ۲ نویسه است').max(CLEARBOOK_PLAN_TITLE_MAX).optional(),
   admin_actions: z.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional(),
   center_actions: z.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional(),
-  from_date: ClearbookYmdSchema.optional(),
+  from_date: ClearbookYmdSchema,
   to_date: ClearbookYmdSchema.nullable().optional(),
   status: z.enum(CLEARBOOK_PLAN_STATUSES).optional(),
   tag: z.string().trim().min(2).max(CLEARBOOK_TAG_MAX).nullable().optional()
+};
+
+export const ClearbookPlanCreateSchema = z.object({
+  ...ClearbookPlanBaseShape,
+  admin_actions: ClearbookPlanBaseShape.admin_actions.default(''),
+  center_actions: ClearbookPlanBaseShape.center_actions.default(''),
+  status: ClearbookPlanBaseShape.status.default('planned')
+});
+
+export const ClearbookPlanUpdateSchema = z.object({
+  ...ClearbookPlanBaseShape,
+  title: ClearbookPlanBaseShape.title.optional(),
+  from_date: ClearbookPlanBaseShape.from_date.optional()
 });
 
 export const ClearbookPlanReorderSchema = z.object({
@@ -789,33 +805,45 @@ export const WaitlistSourceSchema = z.enum(WAITLIST_SOURCES);
 export const WaitlistPrioritySchema = z.enum(WAITLIST_PRIORITIES);
 export const WaitlistStatusSchema = z.enum(WAITLIST_STATUSES);
 
+const WaitlistBaseShape = {
+  phone: GuardianPhoneSchema,
+  national_id: NationalIdSchema,
+  birth_date: TehranYmdSchema,
+  school_id: UuidSchema,
+  class_id: UuidSchema,
+  source: WaitlistSourceSchema,
+  service_type: z.string().max(WAITLIST_SERVICE_TYPE_MAX),
+  note: z.string().max(WAITLIST_NOTE_MAX),
+  priority: WaitlistPrioritySchema
+};
+
 export const NewWaitlistSchema = z.object({
   first_name: z.string().min(1, 'نام لازم است').max(WAITLIST_NAME_MAX),
   last_name: z.string().min(1, 'نام خانوادگی لازم است').max(WAITLIST_NAME_MAX),
-  phone: GuardianPhoneSchema,
-  national_id: NationalIdSchema.optional(),
-  birth_date: TehranYmdSchema.optional(),
-  school_id: UuidSchema.optional(),
-  class_id: UuidSchema.optional(),
-  source: WaitlistSourceSchema.default('self'),
-  service_type: z.string().max(WAITLIST_SERVICE_TYPE_MAX).optional(),
-  note: z.string().max(WAITLIST_NOTE_MAX).optional(),
-  priority: WaitlistPrioritySchema.default('normal'),
+  phone: WaitlistBaseShape.phone,
+  national_id: WaitlistBaseShape.national_id.optional(),
+  birth_date: WaitlistBaseShape.birth_date.optional(),
+  school_id: WaitlistBaseShape.school_id.optional(),
+  class_id: WaitlistBaseShape.class_id.optional(),
+  source: WaitlistBaseShape.source.default('self'),
+  service_type: WaitlistBaseShape.service_type.optional(),
+  note: WaitlistBaseShape.note.optional(),
+  priority: WaitlistBaseShape.priority.default('normal'),
   student_id: UuidSchema.optional()
 });
 
 export const UpdateWaitlistSchema = z.object({
   first_name: z.string().min(1).max(WAITLIST_NAME_MAX).optional(),
   last_name: z.string().min(1).max(WAITLIST_NAME_MAX).optional(),
-  phone: GuardianPhoneSchema.optional(),
-  national_id: NationalIdSchema.nullable().optional(),
-  birth_date: TehranYmdSchema.nullable().optional(),
-  school_id: UuidSchema.nullable().optional(),
-  class_id: UuidSchema.nullable().optional(),
-  source: WaitlistSourceSchema.optional(),
-  service_type: z.string().max(WAITLIST_SERVICE_TYPE_MAX).nullable().optional(),
-  note: z.string().max(WAITLIST_NOTE_MAX).nullable().optional(),
-  priority: WaitlistPrioritySchema.optional()
+  phone: WaitlistBaseShape.phone.optional(),
+  national_id: WaitlistBaseShape.national_id.nullable().optional(),
+  birth_date: WaitlistBaseShape.birth_date.nullable().optional(),
+  school_id: WaitlistBaseShape.school_id.nullable().optional(),
+  class_id: WaitlistBaseShape.class_id.nullable().optional(),
+  source: WaitlistBaseShape.source.optional(),
+  service_type: WaitlistBaseShape.service_type.nullable().optional(),
+  note: WaitlistBaseShape.note.nullable().optional(),
+  priority: WaitlistBaseShape.priority.optional()
 });
 
 export const WaitlistCallSchema = z.object({
@@ -893,7 +921,9 @@ export const TodoChecklistItemSchema = z.object({
   done: z.boolean()
 });
 
-export const NewTodoSchema = z.object({
+export type TodoChecklistItem = z.infer<typeof TodoChecklistItemSchema>;
+
+const TodoBaseShape = {
   title: z
     .string()
     .trim()
@@ -905,9 +935,13 @@ export const NewTodoSchema = z.object({
     .max(TODO_NOTE_MAX, `توضیح بیش از ${TODO_NOTE_MAX} نویسه است`)
     .nullable()
     .optional(),
-  assignee_id: UuidSchema,
   due_at: TodoDueAtSchema.nullable().optional(),
-  priority: TodoPrioritySchema.optional(),
+  priority: TodoPrioritySchema.optional()
+};
+
+export const NewTodoSchema = z.object({
+  ...TodoBaseShape,
+  assignee_id: UuidSchema,
   checklist: z
     .array(
       z
@@ -922,20 +956,10 @@ export const NewTodoSchema = z.object({
 
 export const UpdateTodoSchema = z
   .object({
-    title: z
-      .string()
-      .trim()
-      .min(2, 'عنوان کار حداقل ۲ نویسه است')
-      .max(TODO_TITLE_MAX, `عنوان کار بیش از ${TODO_TITLE_MAX} نویسه است`)
-      .optional(),
-    note: z
-      .string()
-      .trim()
-      .max(TODO_NOTE_MAX, `توضیح بیش از ${TODO_NOTE_MAX} نویسه است`)
-      .nullable()
-      .optional(),
-    due_at: TodoDueAtSchema.nullable().optional(),
-    priority: TodoPrioritySchema.optional(),
+    title: TodoBaseShape.title.optional(),
+    note: TodoBaseShape.note,
+    due_at: TodoBaseShape.due_at,
+    priority: TodoBaseShape.priority,
     checklist: z.array(TodoChecklistItemSchema).max(TODO_CHECKLIST_MAX, `چک‌لیست بیش از ${TODO_CHECKLIST_MAX} مورد ندارد`).nullable().optional(),
     deleted: z.boolean().optional()
   })
@@ -986,7 +1010,7 @@ export const ExerciseFileSchema = z.object({
   content_b64: z.string().min(1, 'محتوای فایل الزامی است').max(1_200_000, 'حجم فایل بیش از حد مجاز است')
 });
 
-export const NewExerciseSchema = z.object({
+const ExerciseBaseShape = {
   title: z
     .string()
     .trim()
@@ -998,7 +1022,7 @@ export const NewExerciseSchema = z.object({
     .max(EXERCISE_DESCRIPTION_MAX, `توضیح بیش از ${EXERCISE_DESCRIPTION_MAX} نویسه است`)
     .nullable()
     .optional(),
-  format: ExerciseFormatSchema.default('worksheet'),
+  format: ExerciseFormatSchema,
   external_url: z
     .string()
     .trim()
@@ -1006,11 +1030,11 @@ export const NewExerciseSchema = z.object({
     .refine((v) => v === '' || /^https?:\/\//i.test(v), 'لینک باید با http:// یا https:// شروع شود')
     .nullable()
     .optional(),
-  tag_ids: z.array(UuidSchema).max(10, 'حداکثر ۱۰ برچسب برای هر تمرین').optional().default([]),
-  focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت').optional().default([]),
+  tag_ids: z.array(UuidSchema).max(10, 'حداکثر ۱۰ برچسب برای هر تمرین'),
+  focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت'),
   co_created_by: UuidSchema.nullable().optional(),
-  published: z.boolean().optional().default(true),
-  audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین').optional().default([]),
+  published: z.boolean().optional(),
+  audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین'),
   duration_minutes: z
     .number()
     .int('مدت باید عدد صحیحِ دقیقه باشد')
@@ -1022,49 +1046,36 @@ export const NewExerciseSchema = z.object({
   materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
   easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
   harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
-  execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+  execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional()
+};
+
+export const NewExerciseSchema = z.object({
+  ...ExerciseBaseShape,
+  format: ExerciseBaseShape.format.default('worksheet'),
+  tag_ids: ExerciseBaseShape.tag_ids.optional().default([]),
+  focus: ExerciseBaseShape.focus.optional().default([]),
+  published: ExerciseBaseShape.published.default(true),
+  audience: ExerciseBaseShape.audience.optional().default([]),
   file: ExerciseFileSchema.nullable().optional()
 });
 
 export const UpdateExerciseSchema = z
   .object({
-    title: z
-      .string()
-      .trim()
-      .min(2, 'عنوان تمرین حداقل ۲ نویسه است')
-      .max(EXERCISE_TITLE_MAX, `عنوان تمرین بیش از ${EXERCISE_TITLE_MAX} نویسه است`)
-      .optional(),
-    description: z
-      .string()
-      .trim()
-      .max(EXERCISE_DESCRIPTION_MAX, `توضیح بیش از ${EXERCISE_DESCRIPTION_MAX} نویسه است`)
-      .nullable()
-      .optional(),
-    format: ExerciseFormatSchema.optional(),
-    external_url: z
-      .string()
-      .trim()
-      .max(500, 'لینک بیش از ۵۰۰ نویسه است')
-      .refine((v) => v === '' || /^https?:\/\//i.test(v), 'لینک باید با http:// یا https:// شروع شود')
-      .nullable()
-      .optional(),
-    tag_ids: z.array(UuidSchema).max(10, 'حداکثر ۱۰ برچسب برای هر تمرین').optional(),
-    focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت').optional(),
-    co_created_by: UuidSchema.nullable().optional(),
-    published: z.boolean().optional(),
-    audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین').optional(),
-    duration_minutes: z
-      .number()
-      .int('مدت باید عدد صحیحِ دقیقه باشد')
-      .min(1, 'مدت حداقل ۱ دقیقه است')
-      .max(EXERCISE_DURATION_MAX_MINUTES, `مدت حداکثر ${EXERCISE_DURATION_MAX_MINUTES} دقیقه است`)
-      .nullable()
-      .optional(),
-    method: z.string().trim().max(4000, 'روش اجرا بیش از ۴۰۰۰ نویسه است').nullable().optional(),
-    materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
-    easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
-    harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
-    execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional()
+    title: ExerciseBaseShape.title.optional(),
+    description: ExerciseBaseShape.description,
+    format: ExerciseBaseShape.format.optional(),
+    external_url: ExerciseBaseShape.external_url,
+    tag_ids: ExerciseBaseShape.tag_ids.optional(),
+    focus: ExerciseBaseShape.focus.optional(),
+    co_created_by: ExerciseBaseShape.co_created_by,
+    published: ExerciseBaseShape.published,
+    audience: ExerciseBaseShape.audience.optional(),
+    duration_minutes: ExerciseBaseShape.duration_minutes,
+    method: ExerciseBaseShape.method,
+    materials: ExerciseBaseShape.materials,
+    easier: ExerciseBaseShape.easier,
+    harder: ExerciseBaseShape.harder,
+    execution_note: ExerciseBaseShape.execution_note
   })
   .strip()
   .refine(
@@ -1177,31 +1188,31 @@ const ScreeningNoteSchema = z
   .max(SCREENING_NOTE_MAX, `توضیحات حداکثر ${SCREENING_NOTE_MAX} نویسه است`)
   .nullish();
 
-export const ScreeningCreateSchema = z.object({
+const ScreeningBaseShape = {
   name: z
     .string()
     .trim()
     .min(2, 'نام و فامیل حداقل ۲ نویسه است')
     .max(SCREENING_NAME_MAX, `نام و فامیل حداکثر ${SCREENING_NAME_MAX} نویسه است`),
-  tags: z.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `حداکثر ${SCREENING_TAGS_MAX} برچسب`).default([]),
-  day: TehranYmdSchema.optional(),
+  tags: z.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `حداکثر ${SCREENING_TAGS_MAX} برچسب`),
   birth_date: ScreeningBirthDateSchema.nullish(),
   readiness_score: ScreeningReadinessSchema.nullish(),
   note: ScreeningNoteSchema
+};
+
+export const ScreeningCreateSchema = z.object({
+  ...ScreeningBaseShape,
+  tags: ScreeningBaseShape.tags.default([]),
+  day: TehranYmdSchema.optional()
 });
 
 export const ScreeningUpdateSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, 'نام و فامیل حداقل ۲ نویسه است')
-      .max(SCREENING_NAME_MAX, `نام و فامیل حداکثر ${SCREENING_NAME_MAX} نویسه است`)
-      .optional(),
-    tags: z.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `حداکثر ${SCREENING_TAGS_MAX} برچسب`).optional(),
-    birth_date: ScreeningBirthDateSchema.nullish(),
-    readiness_score: ScreeningReadinessSchema.nullish(),
-    note: ScreeningNoteSchema
+    name: ScreeningBaseShape.name.optional(),
+    tags: ScreeningBaseShape.tags.optional(),
+    birth_date: ScreeningBaseShape.birth_date,
+    readiness_score: ScreeningBaseShape.readiness_score,
+    note: ScreeningBaseShape.note
   })
   .refine(
     (v) => v.name !== undefined || v.tags !== undefined || v.birth_date !== undefined || v.readiness_score !== undefined || v.note !== undefined,

@@ -55,7 +55,7 @@ describe('POLISH-3 M2 — حفر نمودارها', () => {
     expect(rep).toContain('#/students?school_id=');
     expect(rep).toContain('#/students?tag_id=');
     expect(rep).toContain("'قیف لیست انتظار — کل تاریخ'");
-    expect(rep).toMatch(/لیست انتظار', icon\('chevL', 13\)\)\s*\n\s*\)\s*\n\s*\);/);
+    expect(rep).toMatch(/لیست انتظار', icon\('chevL', 13\)\)\s*\n\s*\)\s*\n\s*\}\);/);
   });
 
   test('students: مقصد حفرها — tag_id و school_id از query می‌آیند', () => {

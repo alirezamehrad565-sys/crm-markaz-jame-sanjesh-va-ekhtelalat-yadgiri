@@ -1210,7 +1210,7 @@ npx wrangler deploy
 | مسیر | Cache-Control | چرا |
 |------|---------------|-----|
 | `/` و `/index.html` | `no-cache` (ETag/304) | انتشار جدید فوراً دیده شود |
-| `/assets/fonts/*`، `/assets/img/*`، `/assets/help/*` | `public, max-age=31536000, immutable` | محتوای ثابت؛ بدون نسخه‌گذاری |
+| `/assets/fonts/*`، `/assets/img/*` | `public, max-age=31536000, immutable` | محتوای ثابت؛ بدون نسخه‌گذاری |
 | `/assets/js/*`، `/assets/css/*` | `public, max-age=300, must-revalidate` | importهای داخلی `?v=` ندارند — کش بلند مدت خطر ماژول کهنه دارد |
 | `/favicon.png` | `public, max-age=86400` | نام ثابت، به‌ندرت عوض می‌شود |
 | `/downloads/*` | `no-cache` | zip نسخه‌دار (نام جدید)؛ pdf/html به‌روزشونده؛ revalidate = 304 |

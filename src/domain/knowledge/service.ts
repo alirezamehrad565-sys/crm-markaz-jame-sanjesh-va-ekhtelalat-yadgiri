@@ -1,11 +1,12 @@
 import type { AuthContext, KnowledgeCategory, KnowledgeFileMeta, KnowledgeRecord } from '@core/shared';
-import { MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_FILES_PER_UPLOAD, MAX_EXERCISE_UPLOAD_CHUNK_BYTES } from '@core/shared';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
+import { MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_FILES_PER_UPLOAD } from '@core/shared';
+import { ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { createAttachmentSuite } from '@core/db/attachment-suite';
 import { sanitizeFilename, validateExerciseFileBytes } from '@core/shared';
 import type { KnowledgeService, NewKnowledgeInput, UpdateKnowledgeInput } from './types';
 
@@ -50,27 +51,6 @@ function rowToRecord(row: KnowledgeRow, attachments: KnowledgeFileMeta[]): Knowl
 
 const SELECT_COLS = `k.id, k.title, k.body, k.category, k.pinned, k.published,
        k.created_by, s.full_name AS created_by_name, k.created_at, k.updated_at`;
-
-function concatSegments(segments: Uint8Array[]): Uint8Array {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-
-function bytesToBase64Str(bytes: Uint8Array): string {
-  let bin = '';
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
 
 export interface KnowledgeDeps {
   db: DbClient;
@@ -128,31 +108,48 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
     return map;
   }
 
-  async function assertAttachment(itemId: string, fileId: string): Promise<AttachmentRow> {
-    const att = await db.queryOne<AttachmentRow>(
-      `SELECT id, knowledge_id, file_key, file_name, file_mime, file_size, created_at
-         FROM knowledge_attachments WHERE id = ? AND knowledge_id = ?`,
-      [fileId, itemId]
-    );
-    if (!att) throw new NotFoundError('فایل مقاله');
-    return att;
-  }
-
   function validatePrepared(file: { filename: string; mimeType: string; size: number }): { filename: string; mime: string } {
     const verdict = validateExerciseFileBytes(file, storage.maxObjectBytes);
     if (!verdict.ok) throw new ValidationError(verdict.reason);
     return { filename: sanitizeFilename(file.filename), mime: file.mimeType.toLowerCase() };
   }
 
-  async function assertAttachmentCount(itemId: string, adding: number): Promise<void> {
-    const countRow = await db.queryOne<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM knowledge_attachments WHERE knowledge_id = ?`,
-      [itemId]
-    );
-    if ((countRow?.n ?? 0) + adding > MAX_EXERCISE_ATTACHMENT_COUNT) {
-      throw new ValidationError(`حداکثر ${MAX_EXERCISE_ATTACHMENT_COUNT} فایل برای هر مقاله`);
+  const attachments = createAttachmentSuite<KnowledgeRecord>({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertWriter,
+    assertOwner: async (id) => {
+      const existing = await getById(id);
+      if (!existing) throw new NotFoundError('مقالهٔ دانش');
+      return existing;
+    },
+    ownerExists: async (id) => {
+      const row = await db.queryOne<{ id: string }>(`SELECT id FROM knowledge_items WHERE id = ?`, [id]);
+      return row !== null;
+    },
+    reload: async (id) => (await getById(id)) as KnowledgeRecord,
+    prefix: 'knowledge',
+    table: 'knowledge_attachments',
+    ownerTable: 'knowledge_items',
+    ownerColumn: 'knowledge_id',
+    selectColumns: 'id, knowledge_id, file_key, file_name, file_mime, file_size, created_at',
+    ownerMissingMessage: 'مقالهٔ دانش',
+    fileMissingMessage: 'فایل مقاله',
+    resourceType: 'knowledge',
+    actions: { add: 'knowledge.files.added', begin: 'knowledge.file.upload.began', delete: 'knowledge.file.deleted' },
+    events: { add: 'knowledge.files.added', begin: 'knowledge.file.upload.began', complete: 'knowledge.files.chunked.completed', delete: 'knowledge.file.deleted' },
+    perUploadMax: MAX_EXERCISE_FILES_PER_UPLOAD,
+    countMax: MAX_EXERCISE_ATTACHMENT_COUNT,
+    countNoun: 'مقاله',
+    formatCount: String,
+    enforceCountOnAdd: true,
+    prepare: (f) => {
+      const v = validatePrepared(f);
+      return { filename: v.filename, mime: v.mime, size: f.size, segments: f.segments };
     }
-  }
+  });
 
   return {
     async listPublished() {
@@ -263,152 +260,16 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
       return { id };
     },
 
-    async addFiles(id, files, actor) {
-      assertWriter(actor);
-      const existing = await getById(id);
-      if (!existing) throw new NotFoundError('مقالهٔ دانش');
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError('حداقل یک فایل لازم است');
-      if (files.length > MAX_EXERCISE_FILES_PER_UPLOAD) {
-        throw new ValidationError(`حداکثر ${MAX_EXERCISE_FILES_PER_UPLOAD} فایل در هر بار بارگذاری`);
-      }
-      await assertAttachmentCount(id, files.length);
+    addFiles: attachments.addFiles,
 
-      const preparedList = files.map((f) => ({ ...validatePrepared(f), segments: f.segments, size: f.size }));
+    beginChunkedUpload: attachments.beginChunkedUpload,
 
-      for (const prepared of preparedList) {
-        const attId = crypto.randomUUID();
-        const key = `knowledge/${id}/${attId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO knowledge_attachments (id, knowledge_id, file_key, file_name, file_mime, file_size)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [attId, id, key, prepared.filename, prepared.mime, prepared.size]
-          );
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: 'knowledge.files.added',
-            resourceType: 'knowledge',
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-      }
+    putUploadChunk: attachments.putUploadChunk,
 
-      log.info('knowledge.files.added', { id, count: preparedList.length });
-      return (await getById(id)) as KnowledgeRecord;
-    },
+    completeChunkedUpload: attachments.completeChunkedUpload,
 
-    async beginChunkedUpload(id, input, actor) {
-      assertWriter(actor);
-      const existing = await getById(id);
-      if (!existing) throw new NotFoundError('مقالهٔ دانش');
-      const prepared = validatePrepared({ filename: input.filename, mimeType: input.mimeType, size: input.size });
-      await assertAttachmentCount(id, 1);
-      const attId = crypto.randomUUID();
-      const key = `knowledge/${id}/${attId}`;
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO knowledge_attachments (id, knowledge_id, file_key, file_name, file_mime, file_size)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [attId, id, key, prepared.filename, prepared.mime, input.size]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'knowledge.file.upload.began',
-          resourceType: 'knowledge',
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input.size } }
-        });
-      });
-      log.info('knowledge.file.upload.began', { id, fileId: attId, size: input.size });
-      return { fileId: attId };
-    },
+    deleteAttachment: attachments.deleteAttachment,
 
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertWriter(actor);
-      const att = await assertAttachment(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError('شماره تکه نامعتبر است');
-      if (bytes.length === 0) throw new ValidationError('تکهٔ خالی');
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) {
-        throw new ValidationError('حجم تکه بیش از حد مجاز است');
-      }
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [att.file_key, seq, bytesToBase64Str(bytes)]
-      );
-      return { received: bytes.length };
-    },
-
-    async completeChunkedUpload(id, fileId, actor) {
-      assertWriter(actor);
-      const att = await assertAttachment(id, fileId);
-      const stat = await db.queryOne<{ n: number; bl: number | null }>(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [att.file_key]
-      );
-      const b64Len = (n: number): number => Math.ceil(n / 3) * 4;
-      const fullChunks = Math.floor(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const rest = att.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
-      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
-      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError('بارگذاری ناقص است — تکه‌ها با حجم اعلام‌شده هم‌خوان نیستند؛ دوباره تلاش کنید یا فایل را حذف کنید');
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE knowledge_items SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'knowledge.files.added',
-          resourceType: 'knowledge',
-          resourceId: id,
-          changes: { filename: { from: null, to: att.file_name }, sizeBytes: { from: null, to: att.file_size }, mode: { from: null, to: 'chunked' } }
-        });
-      });
-      log.info('knowledge.files.chunked.completed', { id, fileId, size: att.file_size });
-      return (await getById(id)) as KnowledgeRecord;
-    },
-
-    async deleteAttachment(id, fileId, actor) {
-      assertWriter(actor);
-      const existing = await getById(id);
-      if (!existing) throw new NotFoundError('مقالهٔ دانش');
-      const att = await assertAttachment(id, fileId);
-      await storage.delete(att.file_key);
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM knowledge_attachments WHERE id = ?`, [att.id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'knowledge.file.deleted',
-          resourceType: 'knowledge',
-          resourceId: id,
-          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
-        });
-      });
-      log.info('knowledge.file.deleted', { id, fileId });
-      return (await getById(id)) as KnowledgeRecord;
-    },
-
-    async getAttachmentFile(id, fileId) {
-      const row = await db.queryOne<{ id: string }>(`SELECT id FROM knowledge_items WHERE id = ?`, [id]);
-      if (!row) return null;
-      const att = await db.queryOne<AttachmentRow>(
-        `SELECT id, knowledge_id, file_key, file_name, file_mime, file_size
-           FROM knowledge_attachments WHERE id = ? AND knowledge_id = ?`,
-        [fileId, id]
-      );
-      if (!att) return null;
-      const obj = await storage.get(att.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime };
-    }
+    getAttachmentFile: attachments.getAttachmentFile
   };
 }

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, icon, confirmModal, formModal, toast, lockBtn } from '../ui.js';
+import { el, icon, confirmModal, formModal, toast, lockBtn, card } from '../ui.js';
 import { fa, formatJalaliDateTime } from '../format.js';
 
 
@@ -568,12 +568,11 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     if (state.createPhase === 'secret') {
       const v = cloudSetupView(state);
       const p = v.create.provisioned ?? {};
-      return el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
-        el('div', { class: 'card__head' },
-          el('h3', { style: { margin: 0 } }, 'رمز اتصال — فقط همین یک‌بار'),
-          el('span', { class: 'badge badge--warning' }, 'یک‌بارمصرف')
-        ),
-        el('div', { class: 'card__body' },
+      return card({
+        title: el('h3', { style: { margin: 0 } }, 'رمز اتصال — فقط همین یک‌بار'),
+        badge: el('span', { class: 'badge badge--warning' }, 'یک‌بارمصرف'),
+        style: { marginBottom: 'var(--sp-4)' },
+        body: [
           el('div', { class: 'alert alert--warning', style: { marginBottom: 'var(--sp-3)' } },
             icon('alert', 18),
             el('span', {}, v.create.secretWarning)),
@@ -590,17 +589,16 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
               el('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { state.secretMasked = true; paint(); } }, 'پنهان کردن رمز')
             )
           )
-        )
-      );
+        ]
+      });
     }
     if (state.createPhase === 'accounts') {
       const v = cloudSetupView(state);
-      return el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
-        el('div', { class: 'card__head' },
-          el('h3', { style: { margin: 0 } }, 'حساب مقصد'),
-          el('span', { class: 'badge badge--neutral' }, `${fa(v.create.accounts.length)} حساب`)
-        ),
-        el('div', { class: 'card__body' },
+      return card({
+        title: el('h3', { style: { margin: 0 } }, 'حساب مقصد'),
+        badge: el('span', { class: 'badge badge--neutral' }, `${fa(v.create.accounts.length)} حساب`),
+        style: { marginBottom: 'var(--sp-4)' },
+        body: [
           el('p', { class: 'hint-text', style: { marginTop: '0' } }, 'مرکز ابری و پایگاه‌داده ابری روی همین حساب کلادفلر ساخته می‌شود — حساب مقصد را انتخاب کنید:'),
           el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', marginBottom: 'var(--sp-3)' } },
             ...v.create.accounts.map((a) => el('button', {
@@ -619,8 +617,8 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
               el('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { state.createPhase = 'form'; paint(); } }, 'بازگشت')
             )
           )
-        )
-      );
+        ]
+      });
     }
     const tokenInput = el('input', { class: 'input', type: 'password', name: 'cf_token', autocomplete: 'off', style: { direction: 'ltr', unicodeBidi: 'plaintext' } });
     const tokenHint = el('div', { class: 'field__hint' }, cloudSetupView(state).create.tokenHint);
@@ -646,12 +644,11 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     nameInput.addEventListener('input', () => { state.workerName = nameInput.value; syncNameView(); });
     syncNameView();
 
-    return el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
-      el('div', { class: 'card__head' },
-        el('h3', { style: { margin: 0 } }, 'ساخت مرکز ابری با کلید کلادفلر'),
-        el('span', { class: 'badge badge--neutral' }, 'A1')
-      ),
-      el('div', { class: 'card__body' },
+    return card({
+      title: el('h3', { style: { margin: 0 } }, 'ساخت مرکز ابری با کلید کلادفلر'),
+      badge: el('span', { class: 'badge badge--neutral' }, 'A1'),
+      style: { marginBottom: 'var(--sp-4)' },
+      body: [
         el('p', { class: 'hint-text', style: { margin: '0 0 var(--sp-3)' } }, cloudSetupView(state).create.webNote),
         el('form', { class: 'form-grid', novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!verifyBtn.disabled) verifyBtn.click(); } },
           el('div', { class: 'field span-2' },
@@ -672,8 +669,8 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
             el('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { state.step = 'choice'; paint(); } }, 'بازگشت')
           )
         )
-      )
-    );
+      ]
+    });
   }
 
   function doneSection() {

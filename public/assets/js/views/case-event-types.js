@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { fa, formatJalaliDateTime } from '../format.js';
-import { el, icon, openModal, formModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, scienceNote, rowMenu, collapseRemove, flashNode, lockBtn } from '../ui.js';
+import { el, icon, openModal, formModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, scienceNote, rowMenu, collapseRemove, flashNode, lockBtn, chipFilter } from '../ui.js';
 import { TOOL_GUIDES } from '../clinical-content.js';
 import { session } from '../api.js';
 import { openChecklistSendModal, fillTargetOf } from '../case-events.js';
@@ -261,6 +261,7 @@ export async function renderCaseEventTypes(container) {
     renderBodyZone();
   }
 
+  let libraryFiltersPaint = null;
   const libraryFilters = buildLibraryFilters();
   const batteryZone = el('div', {});
   paintBatteryZone();
@@ -365,38 +366,31 @@ export async function renderCaseEventTypes(container) {
   }
 
   function buildLibraryFilters() {
-    const chip = (label, active, onClick, key = null) => el('button', {
-      class: `chip ${active ? 'is-active' : ''}`,
-      type: 'button',
-      'aria-pressed': String(active),
-      ...(key ? { dataset: { chip: key } } : {}),
-      style: { cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' },
-      onclick: onClick
-    }, label);
-
-    const searchInput = el('input', {
-      class: 'input exb-search',
-      placeholder: 'جستجوی عنوان قالب…',
-      value: state.q2 ?? '',
-      style: { maxWidth: '220px' }
+    const cf = chipFilter({
+      style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-4)', alignItems: 'center' },
+      items: [
+        { node: el('span', { class: 'cell-sub' }, 'دسته:') },
+        ...[['all', 'همه'], ...FORM_CATEGORY_ORDER.map((k) => [k, FORM_CATEGORY_LABELS[k]])].map(([key, label]) => ({
+          dataset: { chip: `grp:${key}` },
+          style: { cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' },
+          label,
+          isOn: () => state.grp === key,
+          onSelect: () => setTypeFilter('grp', key)
+        })),
+        { node: el('span', { style: { width: 'var(--sp-3)' } }) },
+        { node: el('span', { class: 'cell-sub' }, 'مخاطب:') },
+        ...[['all', 'همه'], ...Object.entries(AUDIENCE_LABELS)].map(([key, label]) => ({
+          dataset: { chip: `aud:${key}` },
+          style: { cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' },
+          label,
+          isOn: () => state.aud === key,
+          onSelect: () => setTypeFilter('aud', key)
+        })),
+        { node: searchInput }
+      ]
     });
-    let searchTimer = null;
-    searchInput.addEventListener('input', () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { state.q2 = searchInput.value.trim(); paintTypeZone(); }, 250);
-    });
-
-    return el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-4)', alignItems: 'center' } },
-      el('span', { class: 'cell-sub' }, 'دسته:'),
-      chip('همه', state.grp === 'all', () => setTypeFilter('grp', 'all'), 'grp:all'),
-      ...FORM_CATEGORY_ORDER.map((k) => chip(FORM_CATEGORY_LABELS[k], state.grp === k, () => setTypeFilter('grp', k), `grp:${k}`)),
-      el('span', { style: { width: 'var(--sp-3)' } }),
-      el('span', { class: 'cell-sub' }, 'مخاطب:'),
-      chip('همه', state.aud === 'all', () => setTypeFilter('aud', 'all'), 'aud:all'),
-      ...Object.entries(AUDIENCE_LABELS).map(([k, v]) => chip(v, state.aud === k, () => setTypeFilter('aud', k), `aud:${k}`)),
-      el('span', { style: { flex: 1 } }),
-      searchInput
-    );
+    libraryFiltersPaint = cf.paint;
+    return cf.root;
   }
 
   function setTypeFilter(kind, value) {
@@ -407,11 +401,7 @@ export async function renderCaseEventTypes(container) {
   }
 
   function paintFilterChips() {
-    for (const b of libraryFilters.querySelectorAll('button[data-chip]')) {
-      const on = b.dataset.chip === `grp:${state.grp}` || b.dataset.chip === `aud:${state.aud}`;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
-    }
+    libraryFiltersPaint?.();
   }
 
   function paintPendingZone() {

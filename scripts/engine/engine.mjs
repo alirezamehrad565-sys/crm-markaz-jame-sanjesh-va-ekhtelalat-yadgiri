@@ -404,23 +404,14 @@ export async function runEngine(opts) {
   } catch {}
 
 
-  const respawnWorkerd = async (reason) => {
+  const respawnWithRetry = async (reason, label, restartFn) => {
     if (restartingNow || shuttingDown) return;
     restartingNow = true;
     try {
       for (let attempt = 1; attempt <= 3; attempt += 1) {
         try {
-          console.log(`[engine] ری‌استارت تمیز workerd (${reason}) — تلاش ${attempt}/3...`);
-          const old = child;
-          await new Promise((resolve) => {
-            if (old.exitCode !== null || old.signalCode !== null) return resolve();
-            const forceTimer = setTimeout(() => { try { old.kill('SIGKILL'); } catch {} }, 5000);
-            old.once('exit', () => { clearTimeout(forceTimer); resolve(); });
-          });
-          checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
-          child = spawnChild();
-          attachChildHandlers();
-          await waitHealth(`${base}/health`, child);
+          console.log(`[engine] ری‌استارت تمیز ${label} (${reason}) — تلاش ${attempt}/3...`);
+          await restartFn();
           try {
             walDb.prepare('DELETE FROM settings WHERE key = ?').run(RESTART_MARKER_KEY);
           } catch {}
@@ -440,42 +431,31 @@ export async function runEngine(opts) {
       restartingNow = false;
     }
   };
+
+  const respawnWorkerd = (reason) => respawnWithRetry(reason, 'workerd', async () => {
+    const old = child;
+    await new Promise((resolve) => {
+      if (old.exitCode !== null || old.signalCode !== null) return resolve();
+      const forceTimer = setTimeout(() => { try { old.kill('SIGKILL'); } catch {} }, 5000);
+      old.once('exit', () => { clearTimeout(forceTimer); resolve(); });
+    });
+    checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
+    child = spawnChild();
+    attachChildHandlers();
+    await waitHealth(`${base}/health`, child);
+  });
 
   let gamesHistory = [];
   let gamesFails = 0;
   let gamesGiveUp = false;
   let lastSyncKey = null;
 
-  const respawnAdapter = async (reason) => {
-    if (restartingNow || shuttingDown) return;
-    restartingNow = true;
-    try {
-      for (let attempt = 1; attempt <= 3; attempt += 1) {
-        try {
-          console.log(`[engine] ری‌استارت تمیز موتور درون‌پروسه‌ای (${reason}) — تلاش ${attempt}/3...`);
-          await stopAdapter();
-          checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
-          await startAdapter();
-          await waitHealth(`${base}/health`, null);
-          try {
-            walDb.prepare('DELETE FROM settings WHERE key = ?').run(RESTART_MARKER_KEY);
-          } catch {}
-          pushHumanEventDb(walDb, 'راه‌اندازی دوبارهٔ سامانه از پنل', 'engine');
-          drainQueueToLog(walDb, eventsLogPath);
-          console.log('[engine] ری‌استارت کامل شد — /health سبز است');
-          return;
-        } catch (err) {
-          console.error(`[engine] تلاش ${attempt}/3 ری‌استارت ناکام ماند: ${err?.message ?? err}`);
-          if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
-        }
-      }
-      console.error('[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود');
-      try { writeAuditRow(walDb, 'system.respawn_failed', 'system', 'engine', { reason }); } catch {}
-      process.exit(1);
-    } finally {
-      restartingNow = false;
-    }
-  };
+  const respawnAdapter = (reason) => respawnWithRetry(reason, 'موتور درون‌پروسه‌ای', async () => {
+    await stopAdapter();
+    checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
+    await startAdapter();
+    await waitHealth(`${base}/health`, null);
+  });
   const respawnEngine = isAdapter ? respawnAdapter : respawnWorkerd;
 
   const syncEventMaybe = () => {

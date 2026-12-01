@@ -23085,22 +23085,25 @@ var NewAppointmentSchema = external_exports.object({
     message: `\u0645\u062F\u062A \u0646\u0648\u0628\u062A \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 ${MIN_APPOINTMENT_MINUTES} \u062A\u0627 ${MAX_APPOINTMENT_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F`
   }
 );
-var AssessmentBlockCreateSchema = external_exports.object({
+var AssessmentBlockBaseShape = {
   date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0634\u06A9\u0644 YYYY-MM-DD \u0628\u0627\u0634\u062F"),
   start_minute: external_exports.number().int().min(0).max(1439),
   end_minute: external_exports.number().int().min(1).max(1440),
-  therapist_ids: external_exports.array(UuidSchema).max(30).default([]),
   note: external_exports.string().max(500).nullish()
+};
+var AssessmentBlockCreateSchema = external_exports.object({
+  ...AssessmentBlockBaseShape,
+  therapist_ids: external_exports.array(UuidSchema).max(30).default([])
 }).refine((v) => v.end_minute > v.start_minute, {
   message: "\u067E\u0627\u06CC\u0627\u0646 \u0628\u0627\u0632\u0647\u0654 \u0633\u0646\u062C\u0634 \u0628\u0627\u06CC\u062F \u0628\u0639\u062F \u0627\u0632 \u0634\u0631\u0648\u0639 \u0622\u0646 \u0628\u0627\u0634\u062F",
   path: ["end_minute"]
 });
 var AssessmentBlockPatchSchema = external_exports.object({
-  date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0634\u06A9\u0644 YYYY-MM-DD \u0628\u0627\u0634\u062F").optional(),
-  start_minute: external_exports.number().int().min(0).max(1439).optional(),
-  end_minute: external_exports.number().int().min(1).max(1440).optional(),
+  date: AssessmentBlockBaseShape.date.optional(),
+  start_minute: AssessmentBlockBaseShape.start_minute.optional(),
+  end_minute: AssessmentBlockBaseShape.end_minute.optional(),
   staff_id: UuidSchema.optional(),
-  note: external_exports.string().max(500).nullish(),
+  note: AssessmentBlockBaseShape.note,
   version: external_exports.number().int().positive()
 }).refine(
   (v) => v.start_minute === void 0 || v.end_minute === void 0 || v.end_minute > v.start_minute,
@@ -23137,9 +23140,9 @@ var GuardianPhoneSchema = external_exports.string().transform((v) => {
   else if (s.startsWith("98") && s.length === 12) s = "0" + s.slice(2);
   return s;
 }).refine((v) => /^09\d{9}$/.test(v), "\u0634\u0645\u0627\u0631\u0647 \u0645\u0648\u0628\u0627\u06CC\u0644 \u0648\u0644\u06CC\u0651 \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A \u2014 \u0628\u0627\u06CC\u062F \u06F1\u06F1 \u0631\u0642\u0645 \u0648 \u0628\u0627 \u06F0\u06F9 \u0634\u0631\u0648\u0639 \u0634\u0648\u062F");
-var NewSchoolSchema = external_exports.object({
+var SchoolBaseShape = {
   name: external_exports.string().min(2).max(200),
-  kind: SchoolKindSchema.default("school"),
+  kind: SchoolKindSchema,
   gender_type: external_exports.enum(["male", "female", "mixed"]).optional(),
   phone: external_exports.string().max(20).optional(),
   address: external_exports.string().max(500).optional(),
@@ -23147,17 +23150,15 @@ var NewSchoolSchema = external_exports.object({
   principal_phone: external_exports.string().max(20).optional(),
   code: external_exports.string().transform((v) => v.trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d)))).pipe(external_exports.string().max(20)).optional(),
   notes: external_exports.string().trim().max(500, "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+};
+var NewSchoolSchema = external_exports.object({
+  ...SchoolBaseShape,
+  kind: SchoolBaseShape.kind.default("school")
 });
 var UpdateSchoolSchema = external_exports.object({
-  name: external_exports.string().min(2).max(200).optional(),
-  kind: SchoolKindSchema.optional(),
-  gender_type: external_exports.enum(["male", "female", "mixed"]).optional(),
-  phone: external_exports.string().max(20).optional(),
-  address: external_exports.string().max(500).optional(),
-  principal_name: external_exports.string().max(120).optional(),
-  principal_phone: external_exports.string().max(20).optional(),
-  code: external_exports.string().transform((v) => v.trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d)))).pipe(external_exports.string().max(20)).optional(),
-  notes: external_exports.string().trim().max(500, "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").optional()
+  ...SchoolBaseShape,
+  name: SchoolBaseShape.name.optional(),
+  kind: SchoolBaseShape.kind.optional()
 });
 var NewClassSchema = external_exports.object({
   school_id: UuidSchema,
@@ -23438,69 +23439,82 @@ var ReportQuerySchema = external_exports.object({
   (v) => Date.parse(v.to) - Date.parse(v.from) <= 366 * 24 * 60 * 60 * 1e3,
   { message: "\u0628\u0627\u0632\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u06CC\u06A9 \u0633\u0627\u0644 \u0627\u0633\u062A", path: ["to"] }
 );
-var NewAnnouncementSchema = external_exports.object({
+var AnnouncementBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_TITLE_MAX),
   body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0627\u0639\u0644\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_BODY_MAX),
-  show_login: external_exports.boolean().optional().default(false),
-  show_panel: external_exports.boolean().optional().default(false)
+  show_login: external_exports.boolean().optional(),
+  show_panel: external_exports.boolean().optional()
+};
+var NewAnnouncementSchema = external_exports.object({
+  ...AnnouncementBaseShape,
+  show_login: AnnouncementBaseShape.show_login.default(false),
+  show_panel: AnnouncementBaseShape.show_panel.default(false)
 });
 var UpdateAnnouncementSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_TITLE_MAX).optional(),
-  body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0627\u0639\u0644\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(ANNOUNCEMENT_BODY_MAX).optional(),
-  show_login: external_exports.boolean().optional(),
-  show_panel: external_exports.boolean().optional(),
+  ...AnnouncementBaseShape,
+  title: AnnouncementBaseShape.title.optional(),
+  body: AnnouncementBaseShape.body.optional(),
   active: external_exports.boolean().optional()
 });
 var SendAnnouncementSchema = external_exports.object({
   target: external_exports.enum(["staff", "families"])
 });
-var NewKnowledgeSchema = external_exports.object({
+var KnowledgeBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_TITLE_MAX),
   body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0645\u0642\u0627\u0644\u0647 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_BODY_MAX),
-  category: external_exports.enum(KNOWLEDGE_CATEGORIES).optional().default("tip"),
-  pinned: external_exports.boolean().optional().default(false),
-  published: external_exports.boolean().optional().default(true)
-});
-var UpdateKnowledgeSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_TITLE_MAX).optional(),
-  body: external_exports.string().trim().min(2, "\u0645\u062A\u0646 \u0645\u0642\u0627\u0644\u0647 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(KNOWLEDGE_BODY_MAX).optional(),
   category: external_exports.enum(KNOWLEDGE_CATEGORIES).optional(),
   pinned: external_exports.boolean().optional(),
   published: external_exports.boolean().optional()
+};
+var NewKnowledgeSchema = external_exports.object({
+  ...KnowledgeBaseShape,
+  category: KnowledgeBaseShape.category.default("tip"),
+  pinned: KnowledgeBaseShape.pinned.default(false),
+  published: KnowledgeBaseShape.published.default(true)
+});
+var UpdateKnowledgeSchema = external_exports.object({
+  ...KnowledgeBaseShape,
+  title: KnowledgeBaseShape.title.optional(),
+  body: KnowledgeBaseShape.body.optional()
 });
 var ClearbookYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u062F\u0631 \u0642\u0627\u0644\u0628 \u0645\u06CC\u0644\u0627\u062F\u06CC YYYY-MM-DD \u0630\u062E\u06CC\u0631\u0647 \u0634\u0648\u062F");
 var ClearbookTagsSchema = external_exports.array(external_exports.string().trim().min(2, "\u0628\u0631\u0686\u0633\u0628 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_TAG_MAX, `\u0628\u0631\u0686\u0633\u0628 \u062D\u062F\u0627\u06A9\u062B\u0631 ${CLEARBOOK_TAG_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`)).max(CLEARBOOK_TAGS_PER_ENTRY_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${CLEARBOOK_TAGS_PER_ENTRY_MAX} \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u0631\u0648\u06CC\u062F\u0627\u062F`).optional().default([]);
-var ClearbookEntryCreateSchema = external_exports.object({
+var ClearbookEntryBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_TITLE_MAX),
-  body: external_exports.string().trim().max(CLEARBOOK_BODY_MAX).optional().default(""),
+  body: external_exports.string().trim().max(CLEARBOOK_BODY_MAX).optional(),
   event_date: ClearbookYmdSchema,
   plan_id: UuidSchema.nullable().optional(),
   tags: ClearbookTagsSchema
+};
+var ClearbookEntryCreateSchema = external_exports.object({
+  ...ClearbookEntryBaseShape,
+  body: ClearbookEntryBaseShape.body.default("")
 });
 var ClearbookEntryUpdateSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_TITLE_MAX).optional(),
-  body: external_exports.string().trim().max(CLEARBOOK_BODY_MAX).optional(),
-  event_date: ClearbookYmdSchema.optional(),
-  plan_id: UuidSchema.nullable().optional(),
-  tags: ClearbookTagsSchema.optional()
+  ...ClearbookEntryBaseShape,
+  title: ClearbookEntryBaseShape.title.optional(),
+  event_date: ClearbookEntryBaseShape.event_date.optional(),
+  tags: ClearbookEntryBaseShape.tags.optional()
 });
-var ClearbookPlanCreateSchema = external_exports.object({
+var ClearbookPlanBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0627\u0632 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_PLAN_TITLE_MAX),
-  admin_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional().default(""),
-  center_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional().default(""),
-  from_date: ClearbookYmdSchema,
-  to_date: ClearbookYmdSchema.nullable().optional(),
-  status: external_exports.enum(CLEARBOOK_PLAN_STATUSES).optional().default("planned"),
-  tag: external_exports.string().trim().min(2).max(CLEARBOOK_TAG_MAX).nullable().optional()
-});
-var ClearbookPlanUpdateSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0627\u0632 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(CLEARBOOK_PLAN_TITLE_MAX).optional(),
   admin_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional(),
   center_actions: external_exports.string().trim().max(CLEARBOOK_PLAN_ACTIONS_MAX).optional(),
-  from_date: ClearbookYmdSchema.optional(),
+  from_date: ClearbookYmdSchema,
   to_date: ClearbookYmdSchema.nullable().optional(),
   status: external_exports.enum(CLEARBOOK_PLAN_STATUSES).optional(),
   tag: external_exports.string().trim().min(2).max(CLEARBOOK_TAG_MAX).nullable().optional()
+};
+var ClearbookPlanCreateSchema = external_exports.object({
+  ...ClearbookPlanBaseShape,
+  admin_actions: ClearbookPlanBaseShape.admin_actions.default(""),
+  center_actions: ClearbookPlanBaseShape.center_actions.default(""),
+  status: ClearbookPlanBaseShape.status.default("planned")
+});
+var ClearbookPlanUpdateSchema = external_exports.object({
+  ...ClearbookPlanBaseShape,
+  title: ClearbookPlanBaseShape.title.optional(),
+  from_date: ClearbookPlanBaseShape.from_date.optional()
 });
 var ClearbookPlanReorderSchema = external_exports.object({
   ids: external_exports.array(UuidSchema).min(1, "\u0641\u0647\u0631\u0633\u062A \u062A\u0631\u062A\u06CC\u0628 \u062E\u0627\u0644\u06CC \u0627\u0633\u062A")
@@ -23542,32 +23556,43 @@ var SaveSessionNoteSchema = external_exports.object({
 var WaitlistSourceSchema = external_exports.enum(WAITLIST_SOURCES);
 var WaitlistPrioritySchema = external_exports.enum(WAITLIST_PRIORITIES);
 var WaitlistStatusSchema = external_exports.enum(WAITLIST_STATUSES);
+var WaitlistBaseShape = {
+  phone: GuardianPhoneSchema,
+  national_id: NationalIdSchema,
+  birth_date: TehranYmdSchema,
+  school_id: UuidSchema,
+  class_id: UuidSchema,
+  source: WaitlistSourceSchema,
+  service_type: external_exports.string().max(WAITLIST_SERVICE_TYPE_MAX),
+  note: external_exports.string().max(WAITLIST_NOTE_MAX),
+  priority: WaitlistPrioritySchema
+};
 var NewWaitlistSchema = external_exports.object({
   first_name: external_exports.string().min(1, "\u0646\u0627\u0645 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(WAITLIST_NAME_MAX),
   last_name: external_exports.string().min(1, "\u0646\u0627\u0645 \u062E\u0627\u0646\u0648\u0627\u062F\u06AF\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A").max(WAITLIST_NAME_MAX),
-  phone: GuardianPhoneSchema,
-  national_id: NationalIdSchema.optional(),
-  birth_date: TehranYmdSchema.optional(),
-  school_id: UuidSchema.optional(),
-  class_id: UuidSchema.optional(),
-  source: WaitlistSourceSchema.default("self"),
-  service_type: external_exports.string().max(WAITLIST_SERVICE_TYPE_MAX).optional(),
-  note: external_exports.string().max(WAITLIST_NOTE_MAX).optional(),
-  priority: WaitlistPrioritySchema.default("normal"),
+  phone: WaitlistBaseShape.phone,
+  national_id: WaitlistBaseShape.national_id.optional(),
+  birth_date: WaitlistBaseShape.birth_date.optional(),
+  school_id: WaitlistBaseShape.school_id.optional(),
+  class_id: WaitlistBaseShape.class_id.optional(),
+  source: WaitlistBaseShape.source.default("self"),
+  service_type: WaitlistBaseShape.service_type.optional(),
+  note: WaitlistBaseShape.note.optional(),
+  priority: WaitlistBaseShape.priority.default("normal"),
   student_id: UuidSchema.optional()
 });
 var UpdateWaitlistSchema = external_exports.object({
   first_name: external_exports.string().min(1).max(WAITLIST_NAME_MAX).optional(),
   last_name: external_exports.string().min(1).max(WAITLIST_NAME_MAX).optional(),
-  phone: GuardianPhoneSchema.optional(),
-  national_id: NationalIdSchema.nullable().optional(),
-  birth_date: TehranYmdSchema.nullable().optional(),
-  school_id: UuidSchema.nullable().optional(),
-  class_id: UuidSchema.nullable().optional(),
-  source: WaitlistSourceSchema.optional(),
-  service_type: external_exports.string().max(WAITLIST_SERVICE_TYPE_MAX).nullable().optional(),
-  note: external_exports.string().max(WAITLIST_NOTE_MAX).nullable().optional(),
-  priority: WaitlistPrioritySchema.optional()
+  phone: WaitlistBaseShape.phone.optional(),
+  national_id: WaitlistBaseShape.national_id.nullable().optional(),
+  birth_date: WaitlistBaseShape.birth_date.nullable().optional(),
+  school_id: WaitlistBaseShape.school_id.nullable().optional(),
+  class_id: WaitlistBaseShape.class_id.nullable().optional(),
+  source: WaitlistBaseShape.source.optional(),
+  service_type: WaitlistBaseShape.service_type.nullable().optional(),
+  note: WaitlistBaseShape.note.nullable().optional(),
+  priority: WaitlistBaseShape.priority.optional()
 });
 var WaitlistCallSchema = external_exports.object({
   note: external_exports.string().max(WAITLIST_NOTE_MAX).optional()
@@ -23619,21 +23644,24 @@ var TodoChecklistItemSchema = external_exports.object({
   text: external_exports.string().trim().min(1, "\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u062E\u0627\u0644\u06CC \u0627\u0633\u062A").max(TODO_CHECKLIST_ITEM_MAX, `\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_ITEM_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   done: external_exports.boolean()
 });
-var NewTodoSchema = external_exports.object({
+var TodoBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(TODO_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u0628\u06CC\u0634 \u0627\u0632 ${TODO_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   note: external_exports.string().trim().max(TODO_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${TODO_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  assignee_id: UuidSchema,
   due_at: TodoDueAtSchema.nullable().optional(),
-  priority: TodoPrioritySchema.optional(),
+  priority: TodoPrioritySchema.optional()
+};
+var NewTodoSchema = external_exports.object({
+  ...TodoBaseShape,
+  assignee_id: UuidSchema,
   checklist: external_exports.array(
     external_exports.string().trim().min(1, "\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u062E\u0627\u0644\u06CC \u0627\u0633\u062A").max(TODO_CHECKLIST_ITEM_MAX, `\u0645\u0648\u0631\u062F \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_ITEM_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`)
   ).max(TODO_CHECKLIST_MAX, `\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_MAX} \u0645\u0648\u0631\u062F \u0646\u062F\u0627\u0631\u062F`).optional()
 });
 var UpdateTodoSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(TODO_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u06A9\u0627\u0631 \u0628\u06CC\u0634 \u0627\u0632 ${TODO_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
-  note: external_exports.string().trim().max(TODO_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${TODO_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  due_at: TodoDueAtSchema.nullable().optional(),
-  priority: TodoPrioritySchema.optional(),
+  title: TodoBaseShape.title.optional(),
+  note: TodoBaseShape.note,
+  due_at: TodoBaseShape.due_at,
+  priority: TodoBaseShape.priority,
   checklist: external_exports.array(TodoChecklistItemSchema).max(TODO_CHECKLIST_MAX, `\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0628\u06CC\u0634 \u0627\u0632 ${TODO_CHECKLIST_MAX} \u0645\u0648\u0631\u062F \u0646\u062F\u0627\u0631\u062F`).nullable().optional(),
   deleted: external_exports.boolean().optional()
 }).refine(
@@ -23667,40 +23695,48 @@ var ExerciseFileSchema = external_exports.object({
   mime_type: external_exports.string().trim().min(3, "\u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(120),
   content_b64: external_exports.string().min(1, "\u0645\u062D\u062A\u0648\u0627\u06CC \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(12e5, "\u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A")
 });
-var NewExerciseSchema = external_exports.object({
+var ExerciseBaseShape = {
   title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(EXERCISE_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
   description: external_exports.string().trim().max(EXERCISE_DESCRIPTION_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_DESCRIPTION_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  format: ExerciseFormatSchema.default("worksheet"),
+  format: ExerciseFormatSchema,
   external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
-  tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
-  focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional().default([]),
-  co_created_by: UuidSchema.nullable().optional(),
-  published: external_exports.boolean().optional().default(true),
-  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
-  duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
-  file: ExerciseFileSchema.nullable().optional()
-});
-var UpdateExerciseSchema = external_exports.object({
-  title: external_exports.string().trim().min(2, "\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(EXERCISE_TITLE_MAX, `\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_TITLE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
-  description: external_exports.string().trim().max(EXERCISE_DESCRIPTION_MAX, `\u062A\u0648\u0636\u06CC\u062D \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_DESCRIPTION_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullable().optional(),
-  format: ExerciseFormatSchema.optional(),
-  external_url: external_exports.string().trim().max(500, "\u0644\u06CC\u0646\u06A9 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").refine((v) => v === "" || /^https?:\/\//i.test(v), "\u0644\u06CC\u0646\u06A9 \u0628\u0627\u06CC\u062F \u0628\u0627 http:// \u06CC\u0627 https:// \u0634\u0631\u0648\u0639 \u0634\u0648\u062F").nullable().optional(),
-  tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
-  focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional(),
+  tag_ids: external_exports.array(UuidSchema).max(10, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0 \u0628\u0631\u0686\u0633\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646"),
+  focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A"),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional(),
-  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
+  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646"),
   duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
   method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
+};
+var NewExerciseSchema = external_exports.object({
+  ...ExerciseBaseShape,
+  format: ExerciseBaseShape.format.default("worksheet"),
+  tag_ids: ExerciseBaseShape.tag_ids.optional().default([]),
+  focus: ExerciseBaseShape.focus.optional().default([]),
+  published: ExerciseBaseShape.published.default(true),
+  audience: ExerciseBaseShape.audience.optional().default([]),
+  file: ExerciseFileSchema.nullable().optional()
+});
+var UpdateExerciseSchema = external_exports.object({
+  title: ExerciseBaseShape.title.optional(),
+  description: ExerciseBaseShape.description,
+  format: ExerciseBaseShape.format.optional(),
+  external_url: ExerciseBaseShape.external_url,
+  tag_ids: ExerciseBaseShape.tag_ids.optional(),
+  focus: ExerciseBaseShape.focus.optional(),
+  co_created_by: ExerciseBaseShape.co_created_by,
+  published: ExerciseBaseShape.published,
+  audience: ExerciseBaseShape.audience.optional(),
+  duration_minutes: ExerciseBaseShape.duration_minutes,
+  method: ExerciseBaseShape.method,
+  materials: ExerciseBaseShape.materials,
+  easier: ExerciseBaseShape.easier,
+  harder: ExerciseBaseShape.harder,
+  execution_note: ExerciseBaseShape.execution_note
 }).strip().refine(
   (v) => v.title !== void 0 || v.description !== void 0 || v.format !== void 0 || v.external_url !== void 0 || v.tag_ids !== void 0 || v.focus !== void 0 || v.co_created_by !== void 0 || v.published !== void 0 || v.audience !== void 0 || v.duration_minutes !== void 0 || v.method !== void 0 || v.materials !== void 0 || v.easier !== void 0 || v.harder !== void 0 || v.execution_note !== void 0,
   { message: "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u06CC\u0644\u062F \u0628\u0631\u0627\u06CC \u0648\u06CC\u0631\u0627\u06CC\u0634 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" }
@@ -23747,20 +23783,24 @@ var ScreeningTagSchema = external_exports.string().trim().min(1, "\u0628\u0631\u
 var ScreeningBirthDateSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u062A\u0648\u0644\u062F \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
 var ScreeningReadinessSchema = external_exports.number().int("\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").min(SCREENING_READINESS_MIN, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0645\u0646\u0641\u06CC \u0628\u0627\u0634\u062F").max(SCREENING_READINESS_MAX, "\u0646\u0645\u0631\u0647\u0654 \u0622\u0645\u0627\u062F\u06AF\u06CC \u062A\u062D\u0635\u06CC\u0644\u06CC \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F3\u06F4 \u0627\u0633\u062A");
 var ScreeningNoteSchema = external_exports.string().trim().max(SCREENING_NOTE_MAX, `\u062A\u0648\u0636\u06CC\u062D\u0627\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullish();
-var ScreeningCreateSchema = external_exports.object({
+var ScreeningBaseShape = {
   name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(SCREENING_NAME_MAX, `\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NAME_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`),
-  tags: external_exports.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_TAGS_MAX} \u0628\u0631\u0686\u0633\u0628`).default([]),
-  day: TehranYmdSchema.optional(),
+  tags: external_exports.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_TAGS_MAX} \u0628\u0631\u0686\u0633\u0628`),
   birth_date: ScreeningBirthDateSchema.nullish(),
   readiness_score: ScreeningReadinessSchema.nullish(),
   note: ScreeningNoteSchema
+};
+var ScreeningCreateSchema = external_exports.object({
+  ...ScreeningBaseShape,
+  tags: ScreeningBaseShape.tags.default([]),
+  day: TehranYmdSchema.optional()
 });
 var ScreeningUpdateSchema = external_exports.object({
-  name: external_exports.string().trim().min(2, "\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").max(SCREENING_NAME_MAX, `\u0646\u0627\u0645 \u0648 \u0641\u0627\u0645\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_NAME_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).optional(),
-  tags: external_exports.array(ScreeningTagSchema).max(SCREENING_TAGS_MAX, `\u062D\u062F\u0627\u06A9\u062B\u0631 ${SCREENING_TAGS_MAX} \u0628\u0631\u0686\u0633\u0628`).optional(),
-  birth_date: ScreeningBirthDateSchema.nullish(),
-  readiness_score: ScreeningReadinessSchema.nullish(),
-  note: ScreeningNoteSchema
+  name: ScreeningBaseShape.name.optional(),
+  tags: ScreeningBaseShape.tags.optional(),
+  birth_date: ScreeningBaseShape.birth_date,
+  readiness_score: ScreeningBaseShape.readiness_score,
+  note: ScreeningBaseShape.note
 }).refine(
   (v) => v.name !== void 0 || v.tags !== void 0 || v.birth_date !== void 0 || v.readiness_score !== void 0 || v.note !== void 0,
   {
@@ -24706,7 +24746,143 @@ function line(parts, separator = " ") {
   return parts.filter((p) => Boolean(p && p.length > 0)).join(separator);
 }
 __name(line, "line");
+function roleHelp(title, rows, footer) {
+  return [title, "", ...rows, "", ...footer].join("\n");
+}
+__name(roleHelp, "roleHelp");
+function scheduleEntryLines(entries) {
+  return entries.map((e) => {
+    const time3 = faDigits(e.timeLabel);
+    const status = e.cancelled ? " (\u0644\u063A\u0648\u0634\u062F\u0647)" : "";
+    const sub = e.subtitle ? ` \u2014 ${e.subtitle}` : "";
+    return `${time3}  ${e.title}${status}${sub}`;
+  });
+}
+__name(scheduleEntryLines, "scheduleEntryLines");
+var DOC_FAILED_TEXT = "\u26A0\uFE0F \u062F\u0631\u06CC\u0627\u0641\u062A \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F \u2014 \u0644\u0637\u0641\u0627\u064B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.\n\n\u0627\u06AF\u0631 \u0686\u0646\u062F \u0628\u0627\u0631 \u062A\u06A9\u0631\u0627\u0631 \u0634\u062F\u060C \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.";
+var STATIC_TEMPLATES = {
+  bot_help: "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A:\n\n\u{1F511} \u0648\u0631\u0648\u062F: \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\n\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627\n/today \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u0645\u0631\u0648\u0632 \u0634\u0645\u0627\n/week \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 \u0634\u0645\u0627\n\u2705 \xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 \u0628\u0627 \u062F\u06A9\u0645\u0647\u0654 \u0627\u0646\u062C\u0627\u0645 (\u0647\u0645\u06A9\u0627\u0631\u0627\u0646)\n\u{1F4CA} \xAB\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F\xBB \u2014 \u0622\u0645\u0627\u0631 \u062D\u0636\u0648\u0631 \u06F3\u06F0 \u0631\u0648\u0632 \u0627\u062E\u06CC\u0631 (\u0648\u0627\u0644\u062F\u06CC\u0646)\n\u{1F3E5} \xAB\u0648\u0636\u0639\u06CC\u062A \u0645\u0631\u06A9\u0632\xBB \u2014 \u062E\u0644\u0627\u0635\u0647\u0654 \u0627\u0645\u0631\u0648\u0632 \u0645\u0631\u06A9\u0632 (\u0645\u062F\u06CC\u0631/\u0645\u0646\u0634\u06CC)\n/link CODE \u2014 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u06A9\u062F \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0645\u0646\u0634\u06CC (\u0631\u0648\u0634 \u0642\u0628\u0644\u06CC)\n/myid \u2014 \u0646\u0645\u0627\u06CC\u0634 \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 (\u0628\u0631\u0627\u06CC \u062B\u0628\u062A \u062F\u0633\u062A\u06CC)\n/help \u2014 \u0647\u0645\u06CC\u0646 \u0631\u0627\u0647\u0646\u0645\u0627",
+  bot_link_invalid: "\u26A0\uFE0F \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A.\n\n\u06A9\u062F \u0631\u0648 \u0627\u0632 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u062F\u0631\u06CC\u0627\u0641\u062A \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F:\n/link CODE",
+  bot_link_already: "\u2139\uFE0F \u0627\u06CC\u0646 \u06A9\u062F \u0642\u0628\u0644\u0627\u064B \u0628\u0627 \u0647\u0645\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\u0647\u0645\u06CC\u0646 \u062D\u0627\u0644\u0627 \u0645\u0646\u0648\u06CC \u067E\u0627\u06CC\u06CC\u0646 \u0686\u062A \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0634\u0645\u0627\u0633\u062A.\n\u0628\u0631\u0627\u06CC \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644: \u062F\u06A9\u0645\u0647\u0654 \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u06CC\u0627 \u062F\u0633\u062A\u0648\u0631 /exit",
+  bot_identify_notfound: "\u26A0\uFE0F \u067E\u0631\u0648\u0646\u062F\u0647\u200C\u0627\u06CC \u0628\u0627 \u0627\u06CC\u0646 \u06A9\u062F \u0645\u0644\u06CC/\u0634\u0645\u0627\u0631\u0647 \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F.\n\n\u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\u060C\n\u06CC\u0627 \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0631\u0648 \u0627\u0632 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F:\n/link CODE",
+  bot_identify_invalid: "\u26A0\uFE0F \u0642\u0627\u0644\u0628 \u0634\u0646\u0627\u0633\u0647 \u062F\u0631\u0633\u062A \u0646\u06CC\u0633\u062A.\n\n\u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.\n\u0645\u062B\u0627\u0644: \u06F0\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F9 \u06CC\u0627 \u06F0\u06F9\u06F1\u06F2\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7",
+  bot_identify_ambiguous: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0634\u0646\u0627\u0633\u0647 \u0628\u06CC\u0646 \u0686\u0646\u062F \u06A9\u0627\u0631\u0645\u0646\u062F \u0645\u0634\u062A\u0631\u06A9 \u0627\u0633\u062A.\n\n\u0644\u0637\u0641\u0627\u064B \u06A9\u062F \u0645\u0644\u06CC \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
+  bot_cancel_conflict: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0628\u062A \u0647\u0645\u06CC\u0646 \u0627\u0644\u0627\u0646 \u062F\u0631 \u067E\u0646\u0644 \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A.\n\n\xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u0631\u0627 \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u0648 \u0627\u0632 \u0646\u0648 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F.",
+  bot_cancel_rejected: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0628\u062A \u0628\u0647 \u0634\u0645\u0627 \u062A\u0639\u0644\u0642 \u0646\u062F\u0627\u0631\u062F \u06CC\u0627 \u062F\u06CC\u06AF\u0631 \u0645\u0648\u062C\u0648\u062F \u0646\u06CC\u0633\u062A.\n\n\xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u0641\u0647\u0631\u0633\u062A \u0628\u0647\u200C\u0631\u0648\u0632 \u0631\u0627 \u0628\u0628\u06CC\u0646\u06CC\u062F.",
+  bot_followup_rejected: "\u26A0\uFE0F \u0627\u06CC\u0646 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0628\u0647 \u0634\u0645\u0627 \u062A\u0639\u0644\u0642 \u0646\u062F\u0627\u0631\u062F \u06CC\u0627 \u0628\u0633\u062A\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u0641\u0647\u0631\u0633\u062A \u0628\u0647\u200C\u0631\u0648\u0632 \u0631\u0627 \u0628\u0628\u06CC\u0646\u06CC\u062F.",
+  bot_followups_denied: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0628\u062E\u0634 \u0628\u0631\u0627\u06CC \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u0631\u06A9\u0632 \u0627\u0633\u062A.\n\n\u0627\u06AF\u0631 \u0647\u0645\u06A9\u0627\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0633\u062A\u06CC\u062F\u060C \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u06AF\u0641\u062A\u06AF\u0648\u06CC \u0634\u0645\u0627 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F.",
+  bot_attendance_denied: "\u26A0\uFE0F \u0627\u06CC\u0646 \u062F\u0633\u062A\u0648\u0631 \u0628\u0631\u0627\u06CC \u0648\u0627\u0644\u062F\u06CC\u0646 \u0627\u0633\u062A.\n\n\u06A9\u062F \u0645\u0644\u06CC \u0641\u0631\u0632\u0646\u062F \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F.",
+  bot_help_guest: roleHelp(
+    "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A:",
+    [
+      "\u{1F3E5} \xAB\u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0631\u06A9\u0632 \u0648 \u0645\u062F\u0644 \u0647\u0645\u06A9\u0627\u0631\u06CC \u0633\u0647\u200C\u0636\u0644\u0639\u06CC",
+      "\u{1F31F} \xAB\u062E\u062F\u0645\u0627\u062A \u0645\u0631\u06A9\u0632\xBB \u2014 \u0686\u0647\u0627\u0631 \u062E\u062F\u0645\u062A \u0627\u0635\u0644\u06CC",
+      "\u260E \xAB\u0631\u0627\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u062A\u0628\u0627\u0637\u06CC\xBB \u2014 \u062A\u0644\u0641\u0646 \u062F\u0641\u062A\u0631 \u0648 \u0633\u0627\u0639\u0627\u062A \u067E\u0627\u0633\u062E\u06AF\u0648\u06CC\u06CC",
+      "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F511} \xAB\u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A\xBB \u2014 \u0645\u0633\u06CC\u0631\u0647\u0627\u06CC \u0627\u062A\u0635\u0627\u0644 \u06AF\u0641\u062A\u06AF\u0648",
+      "\u{1F511} \u06CC\u0627: \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC / \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F",
+      "/link CODE \u2014 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u06A9\u062F \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0645\u0646\u0634\u06CC",
+      "\u{1F4D6} \xAB\u0622\u06AF\u0627\u0647\u06CC\u200C\u0647\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u0627\u062A\xBB \u2014 \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u200C\u0647\u0627 (\u062F\u0633\u062A\u0648\u0631 /awareness)",
+      "/myid \u2014 \u0646\u0645\u0627\u06CC\u0634 \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
+      "/help \u2014 \u0647\u0645\u06CC\u0646 \u0631\u0627\u0647\u0646\u0645\u0627"
+    ],
+    ["\u0628\u0639\u062F \u0627\u0632 \u0627\u062A\u0635\u0627\u0644\u060C \u062F\u0633\u062A\u0648\u0631\u0647\u0627\u06CC \u0646\u0642\u0634 \u0634\u0645\u0627 \u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0647 \u0648 \u062F\u06A9\u0645\u0647\u0654 \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u0647\u0645 \u0627\u0636\u0627\u0641\u0647 \u0645\u06CC\u200C\u0634\u0647."]
+  ),
+  bot_help_office: roleHelp(
+    "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0645\u062F\u06CC\u0631/\u0645\u0646\u0634\u06CC:",
+    [
+      "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627 (/today \xB7 /week)",
+      "\u2705 \xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 + \u062F\u06A9\u0645\u0647\u0654 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F",
+      "\u{1F4DA} \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u2014 \u0645\u0631\u0648\u0631 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0648 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627",
+      "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F5D3} \u0644\u063A\u0648 \u0646\u0648\u0628\u062A \u062E\u0648\u062F\u062A\u0627\u0646 \u2014 \u062F\u06A9\u0645\u0647\u0654 \u0644\u063A\u0648 \u0632\u06CC\u0631 \u0647\u0631 \u0646\u0648\u0628\u062A \u0622\u06CC\u0646\u062F\u0647",
+      "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648"
+    ],
+    [
+      "\u0645\u062F\u06CC\u0631\u06CC\u062A \u0645\u0631\u06A9\u0632 \u0648 \u06AF\u0632\u0627\u0631\u0634\u200C\u0647\u0627 \u062F\u0631 \u067E\u0646\u0644 \u0648\u0628 \u0627\u0646\u062C\u0627\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B",
+      "\u0627\u06CC\u0646 \u0628\u0627\u062A \u0628\u0631\u0627\u06CC \u0627\u0637\u0644\u0627\u0639\u200C\u0631\u0633\u0627\u0646\u06CC \u0648 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0634\u062E\u0635\u06CC \u0627\u0633\u062A."
+    ]
+  ),
+  bot_help_therapist: roleHelp(
+    "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0647\u0645\u06A9\u0627\u0631 (\u0645\u062A\u062E\u0635\u0635):",
+    [
+      "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627 (/today \xB7 /week)",
+      "\u2705 \xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 + \u062F\u06A9\u0645\u0647\u0654 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F",
+      "\u{1F4DA} \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u2014 \u0645\u0631\u0648\u0631 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0648 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627",
+      "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F5D3} \u0644\u063A\u0648 \u0646\u0648\u0628\u062A \u062E\u0648\u062F\u062A\u0627\u0646 \u2014 \u062F\u06A9\u0645\u0647\u0654 \u0644\u063A\u0648 \u0632\u06CC\u0631 \u0647\u0631 \u0646\u0648\u0628\u062A \u0622\u06CC\u0646\u062F\u0647",
+      "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648"
+    ],
+    ["\u067E\u0631\u0648\u0646\u062F\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u0627\u0646\u060C \u062B\u0628\u062A \u06AF\u0632\u0627\u0631\u0634 \u0648 \u0627\u0631\u0633\u0627\u0644 \u062A\u06A9\u0644\u06CC\u0641 \u0627\u0632 \u067E\u0646\u0644 \u0648\u0628 \u0627\u0646\u062C\u0627\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F."]
+  ),
+  bot_help_class: roleHelp(
+    "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0645\u0639\u0644\u0645 \u0645\u062F\u0631\u0633\u0647:",
+    [
+      "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u06A9\u0644\u0627\u0633 \u0645\u0646\xBB \u2014 \u0645\u0631\u0627\u062C\u0639\u0647\u200C\u0647\u0627\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u0627\u0646 \u06A9\u0644\u0627\u0633 \u0634\u0645\u0627 (/today \xB7 /week)",
+      "\u{1F4CC} \xAB\u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0644\u0627\u0633\xBB \u2014 \u062A\u06A9\u0644\u06CC\u0641\u200C\u0647\u0627\u06CC \u0628\u0627\u0632 \u0648 \u062A\u0627\u0632\u0647\u0654 \u06A9\u0644\u0627\u0633",
+      "\u{1F4DA} \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u2014 \u0645\u0631\u0648\u0631 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0648 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC",
+      "\u{1F4D6} \xAB\u0622\u06AF\u0627\u0647\u06CC\u200C\u0647\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u0627\u062A\xBB \u2014 \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u200C\u0647\u0627 (\u062F\u0633\u062A\u0648\u0631 /awareness)",
+      "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648"
+    ],
+    [
+      "\u0645\u0639\u0631\u0641\u06CC \u0645\u062A\u0642\u0627\u0636\u06CC \u062C\u062F\u06CC\u062F \u0648 \u0645\u062F\u06CC\u0631\u06CC\u062A \u06A9\u0644\u0627\u0633 \u0627\u0632 \u067E\u0646\u0644 \u0648\u0628 \u0627\u0646\u062C\u0627\u0645 \u0645\u06CC\u200C\u0634\u0647\u061B",
+      "\u0628\u0631\u0627\u06CC \u0645\u0639\u0631\u0641\u06CC \u0645\u0648\u0631\u062F \u062C\u062F\u06CC\u062F \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
+    ]
+  ),
+  bot_help_parent: roleHelp(
+    "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0648\u0627\u0644\u062F\u06CC\u0646:",
+    [
+      "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0641\u0631\u0632\u0646\u062F\u0627\u0646 (/today \xB7 /week)",
+      "\u{1F4DA} \xAB\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0627\u0646\u062C\u0627\u0645\u200C\u0646\u0634\u062F\u0647\xBB \u2014 \u062A\u06A9\u0644\u06CC\u0641\u200C\u0647\u0627\u06CC \u0628\u0627\u0632 \u0641\u0631\u0632\u0646\u062F\u0627\u0646",
+      "\u{1F4DD} \xAB\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\u062A\u0638\u0631 \u067E\u0627\u0633\u062E \u0634\u0645\u0627 + \u0646\u062A\u0627\u06CC\u062C \u0642\u0628\u0644\u06CC",
+      "\u{1F4CA} \xAB\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F\xBB \u2014 \u0622\u0645\u0627\u0631 \u06F3\u06F0 \u0631\u0648\u0632 \u0627\u062E\u06CC\u0631",
+      "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F4E4} \u0627\u0631\u0633\u0627\u0644 \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u06A9\u0644\u06CC\u0641 \u2014 \u0639\u06A9\u0633 \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0646\u062A\u06CC\u062C\u0647 \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F",
+      "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648"
+    ],
+    ["\u0628\u0631\u0627\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u06CC\u0627 \u0644\u063A\u0648 \u0646\u0648\u0628\u062A \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."]
+  ),
+  bot_unlink_confirm: "\u{1F50C} \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648\u061F\n\n\u0628\u0627 \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644:\n\u2022 \u0627\u0639\u0644\u0627\u0646\u200C\u0647\u0627 \u0648 \u06CC\u0627\u062F\u0622\u0648\u0631\u06CC\u200C\u0647\u0627 \u062F\u06CC\u06AF\u0631 \u0628\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0646\u0645\u06CC\u0627\u062F\n\u2022 \u062F\u0633\u062A\u0648\u0631\u0647\u0627\u06CC \u0646\u0642\u0634 \u0634\u0645\u0627 (\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u060C \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u060C \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627 \u0648\u2026) \u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0647\n\n\u0628\u0631\u0627\u06CC \u0627\u062A\u0635\u0627\u0644 \u062F\u0648\u0628\u0627\u0631\u0647 \u06A9\u0627\u0641\u06CC \u0627\u0633\u062A \u06A9\u062F \u0645\u0644\u06CC/\u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062E\u0648\u062F \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 /link CODE \u0628\u0632\u0646\u06CC\u062F.",
+  bot_unlink_done: "\u2705 \u0627\u062A\u0635\u0627\u0644 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0642\u0637\u0639 \u0634\u062F.\n\n\u0627\u0632 \u0627\u06CC\u0646 \u0628\u0647 \u0628\u0639\u062F \u0627\u0639\u0644\u0627\u0646\u06CC \u062F\u0631\u06CC\u0627\u0641\u062A \u0646\u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F.\n\u0628\u0631\u0627\u06CC \u0634\u0631\u0648\u0639 \u062F\u0648\u0628\u0627\u0631\u0647: \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\u060C \u06CC\u0627 \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 /link CODE \u0628\u0632\u0646\u06CC\u062F.",
+  bot_unlink_not_connected: "\u2139\uFE0F \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0627\u0632 \u0642\u0628\u0644 \u0645\u062A\u0635\u0644 \u0646\u06CC\u0633\u062A.\n\n\u0628\u0631\u0627\u06CC \u0627\u062A\u0635\u0627\u0644\u060C \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 /link CODE \u0628\u0632\u0646\u06CC\u062F.",
+  bot_unlink_cancelled: "\u2716\uFE0F \u0627\u0646\u0635\u0631\u0627\u0641 \u062F\u0627\u062F\u06CC\u062F \u2014 \u0627\u062A\u0635\u0627\u0644 \u0633\u0631 \u062C\u0627\u06CC \u062E\u0648\u062F\u0634 \u0645\u0627\u0646\u062F.",
+  bot_class_activity_denied: "\u26A0\uFE0F \xAB\u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0644\u0627\u0633\xBB \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0645\u0639\u0644\u0645\u0627\u0646\u0650 \u0645\u062A\u0635\u0644 \u0628\u0647 \u06A9\u0644\u0627\u0633 \u0641\u0639\u0627\u0644 \u0627\u0633\u062A.\n\n\u0627\u06AF\u0631 \u0645\u0639\u0644\u0645 \u0647\u0633\u062A\u06CC\u062F\u060C \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u06A9\u0644\u0627\u0633 \u0631\u0627 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 /link CODE \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
+  bot_exercise_denied: "\u26A0\uFE0F \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u0631\u06A9\u0632 \u0648 \u0645\u0639\u0644\u0645\u0627\u0646 \u0645\u062A\u0635\u0644 \u0627\u0633\u062A.\n\n\u0647\u0645\u06A9\u0627\u0631\u0627\u0646: \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062E\u0648\u062F\u062A\u0627\u0646 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F.\n\u0645\u0639\u0644\u0645\u0627\u0646: \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u06A9\u0644\u0627\u0633 \u0631\u0627 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 \u0628\u0627 /link CODE \u0645\u062A\u0635\u0644 \u0634\u0648\u06CC\u062F.",
+  bot_exercise_disabled: "\u2699\uFE0F \u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u0627\u0633\u062A.\n\n\u0628\u0631\u0627\u06CC \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u0628\u06CC\u0634\u062A\u0631 \u0628\u0627 \u0645\u062F\u06CC\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.",
+  bot_exercise_empty: "\u{1F4DA} \u0647\u0646\u0648\u0632 \u06A9\u0627\u0631\u062A \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0627\u0632 \u067E\u0646\u0644 \u0645\u062F\u06CC\u0631\u06CC\u062A (\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647) \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F \u2014 \u0641\u0627\u06CC\u0644 \u067E\u06CC\u0648\u0633\u062A \u0627\u062E\u062A\u06CC\u0627\u0631\u06CC \u0627\u0633\u062A.",
+  bot_case_events_disabled: "\u2699\uFE0F \u0633\u0631\u0648\u06CC\u0633 \u0631\u0648\u06CC\u062F\u0627\u062F\u0647\u0627 \u0648 \u06AF\u0632\u0627\u0631\u0634\u200C\u0647\u0627\u06CC \u067E\u0631\u0648\u0646\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A.\n\n\u0627\u0632 \u067E\u0646\u0644 \u0645\u062F\u06CC\u0631\u06CC\u062A \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0628\u0627 \u0645\u062F\u06CC\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.",
+  bot_doc_bad_type: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A \u2014 \u0641\u0642\u0637 \u0639\u06A9\u0633\u060C PDF\u060C Word\u060C Excel \u0648 \u0645\u062A\u0646.\n\n\u0644\u0637\u0641\u0627\u064B \u0645\u062F\u0631\u06A9 \u0631\u0648 \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u0639\u06A9\u0633 \u06CC\u0627 PDF \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
+  bot_doc_too_large: "\u26A0\uFE0F \u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F1\u06F2 \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A\u200C\u0647.\n\n\u0644\u0637\u0641\u0627\u064B \u0639\u06A9\u0633 \u0631\u0648 \u0628\u0627 \u06A9\u06CC\u0641\u06CC\u062A \u06A9\u0645\u062A\u0631 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 \u0641\u0642\u0637 \u0635\u0641\u062D\u0647\u200C\u0647\u0627\u06CC \u0627\u0635\u0644\u06CC \u0631\u0648 \u0639\u06A9\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.",
+  bot_doc_failed: DOC_FAILED_TEXT,
+  bot_submission_no_pending: "\u{1F4ED} \u0641\u0639\u0644\u0627\u064B \u062A\u06A9\u0644\u06CC\u0641 \u0628\u0627\u0632\u06CC \u0628\u0631\u0627\u06CC \u0634\u0645\u0627 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\u0648\u0642\u062A\u06CC \u0647\u0645\u06A9\u0627\u0631 \u0645\u0631\u06A9\u0632 \u06CC\u0627 \u0645\u0639\u0644\u0645\u060C \u062A\u06A9\u0644\u06CC\u0641\u06CC \u0627\u0632 \xAB\u0628\u0627\u0646\u06A9 \u062A\u0645\u0631\u06CC\u0646\xBB \u0628\u0631\u0627\u06CC \u0641\u0631\u0632\u0646\u062F \u0634\u0645\u0627 \u0628\u0641\u0631\u0633\u062A\u062F\u060C\n\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u0639\u06A9\u0633 \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0646\u062A\u06CC\u062C\u0647 \u0631\u0627 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
+  bot_submission_unavailable: "\u2699\uFE0F \u062F\u0631\u06CC\u0627\u0641\u062A \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0628\u0627\u062A \u0641\u0639\u0644\u0627\u064B \u0641\u0639\u0627\u0644 \u0646\u06CC\u0633\u062A.\n\n\u0644\u0637\u0641\u0627\u064B \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u0645\u0631\u06CC\u0646 \u0631\u0627 \u062F\u0631 \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u0647\u0645\u0631\u0627\u0647 \u0628\u06CC\u0627\u0648\u0631\u06CC\u062F \u06CC\u0627 \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0645\u0627\u0647\u0646\u06AF \u06A9\u0646\u06CC\u062F.",
+  bot_submission_failed: DOC_FAILED_TEXT,
+  bot_submission_too_large: "\u26A0\uFE0F \u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F1\u06F2 \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A \u0627\u0633\u062A.\n\n\u0644\u0637\u0641\u0627\u064B \u0639\u06A9\u0633 \u0631\u0627 \u0628\u0627 \u06A9\u06CC\u0641\u06CC\u062A \u06A9\u0645\u062A\u0631 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 \u0641\u0642\u0637 \u0635\u0641\u062D\u0647\u0654 \u067E\u0627\u0633\u062E\u200C\u0647\u0627 \u0631\u0627 \u0639\u06A9\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.",
+  bot_submission_bad_type: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A \u2014 \u0641\u0642\u0637 \u0639\u06A9\u0633\u060C PDF\u060C Word\u060C Excel \u0648 \u0645\u062A\u0646.\n\n\u0644\u0637\u0641\u0627\u064B \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u0645\u0631\u06CC\u0646 \u0631\u0627 \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u0639\u06A9\u0633 \u06CC\u0627 PDF \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
+  bot_submission_denied: "\u26A0\uFE0F \u06AF\u0641\u062A\u06AF\u0648\u06CC \u0634\u0645\u0627 \u0628\u0647 \u067E\u0631\u0648\u0646\u062F\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u06CC \u0645\u062A\u0635\u0644 \u0646\u06CC\u0633\u062A.\n\n\u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0631\u0627 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u0686\u062A \u0634\u0645\u0627 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F.",
+  bot_public_files_stale: "\u{1F552} \u0627\u06CC\u0646 \u0641\u0647\u0631\u0633\u062A \u0642\u062F\u06CC\u0645\u06CC \u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\u06CC\u06A9 \u0628\u0627\u0631 \u062F\u06CC\u06AF\u0631 \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u0631\u0627 \u0628\u0632\u0646\u06CC\u062F \u062A\u0627 \u0641\u0647\u0631\u0633\u062A \u062A\u0627\u0632\u0647 \u0628\u06CC\u0627\u06CC\u062F.",
+  bot_file_unavailable: "\u26A0\uFE0F \u0627\u06CC\u0646 \u0641\u0627\u06CC\u0644 \u062F\u06CC\u06AF\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A.\n\n\u0645\u0645\u06A9\u0646 \u0627\u0633\u062A \u062A\u0645\u0631\u06CC\u0646 \u0648\u06CC\u0631\u0627\u06CC\u0634 \u06CC\u0627 \u062D\u0630\u0641 \u0634\u062F\u0647 \u0628\u0627\u0634\u062F \u2014 \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0645\u0627\u0647\u0646\u06AF \u06A9\u0646\u06CC\u062F.",
+  bot_file_failed: "\u26A0\uFE0F \u0627\u0631\u0633\u0627\u0644 \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.\n\n\u0644\u0637\u0641\u0627\u064B \u0686\u0646\u062F \u0644\u062D\u0638\u0647 \u0628\u0639\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F\u061B \u0627\u06AF\u0631 \u0646\u0634\u062F \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.",
+  bot_help_supervisor: roleHelp(
+    "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0646\u0627\u0638\u0631 \u0627\u062F\u0627\u0631\u0647:",
+    [
+      "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
+      "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648"
+    ],
+    ["\u06AF\u0632\u0627\u0631\u0634\u200C\u0647\u0627\u06CC \u062A\u062C\u0645\u06CC\u0639\u06CC \u0648 \u0634\u0627\u062E\u0635\u200C\u0647\u0627\u06CC \u0645\u0631\u06A9\u0632 \u062F\u0631 \u067E\u0646\u0644 \u0648\u0628 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F."]
+  ),
+  bot_auth_guide: "\u{1F511} \u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A \u0648 \u0627\u062A\u0635\u0627\u0644 \u06AF\u0641\u062A\u06AF\u0648\n\n\u0645\u0633\u06CC\u0631 \u06F1 (\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC): \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.\n   \u2022 \u0648\u0627\u0644\u062F\u06CC\u0646: \u06A9\u062F \u0645\u0644\u06CC \u0641\u0631\u0632\u0646\u062F \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647\u0654 \u0648\u0644\u06CC\u0651\n   \u2022 \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u062F\u0627\u0631\u0633: \u0627\u06AF\u0631 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u06CC \u0631\u0648 \u0628\u0647 \u0645\u0631\u06A9\u0632 \u0627\u0631\u062C\u0627\u0639 \u0628\u062F\u06CC\u062F \u0644\u06CC\u0646\u06A9 \u0627\u062A\u0635\u0627\u0644 \u0628\u0631\u0627\u06CC \u0634\u0645\u0627 \u067E\u06CC\u0627\u0645\u06A9 \u0645\u06CC\u200C\u0634\u0647\n\n\u0645\u0633\u06CC\u0631 \u06F2: \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u06F6 \u062D\u0631\u0641\u06CC \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F:\n/link CODE\n\n\u0628\u0639\u062F \u0627\u0632 \u0627\u062A\u0635\u0627\u0644\u060C \u0645\u0646\u0648\u06CC \u0645\u062E\u0635\u0648\u0635 \u0646\u0642\u0634 \u0634\u0645\u0627 \u0646\u0635\u0628 \u0645\u06CC\u200C\u0634\u0647:\n\u2022 \u062E\u0627\u0646\u0648\u0627\u062F\u0647: \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u060C \u062D\u0636\u0648\u0631\u060C \u062A\u06A9\u0644\u06CC\u0641\u200C\u0647\u0627\n\u2022 \u0645\u0639\u0644\u0645 \u0645\u062F\u0631\u0633\u0647: \u0628\u0631\u0646\u0627\u0645\u0647\u0654 \u06A9\u0644\u0627\u0633\u060C \u0628\u0627\u0646\u06A9 \u062A\u0645\u0631\u06CC\u0646\u060C \u062B\u0628\u062A \u0645\u062A\u0642\u0627\u0636\u06CC\n\n\u{1F512} \u0647\u0631 \u067E\u0631\u0648\u0646\u062F\u0647\u0654 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0641\u0642\u0637 \u0628\u0647 \u06CC\u06A9 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0645\u06CC\u200C\u0634\u0647\u061B \u0628\u0631\u0627\u06CC \u0627\u0646\u062A\u0642\u0627\u0644 \u0628\u0647 \u0634\u0645\u0627\u0631\u0647\u0654 \u062C\u062F\u06CC\u062F \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
+};
+function isStaticTemplateId(id) {
+  return Object.hasOwn(STATIC_TEMPLATES, id);
+}
+__name(isStaticTemplateId, "isStaticTemplateId");
 function renderTemplate(id, vars = {}) {
+  if (isStaticTemplateId(id)) return STATIC_TEMPLATES[id];
   const clinic = vars.clinicName?.trim() || DEFAULT_CLINIC_NAME;
   switch (id) {
     case "appointment_reminder":
@@ -24780,21 +24956,6 @@ function renderTemplate(id, vars = {}) {
         "",
         "\u0631\u0627\u0647\u0646\u0645\u0627: /help"
       ].join("\n");
-    case "bot_help":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A:",
-        "",
-        "\u{1F511} \u0648\u0631\u0648\u062F: \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F",
-        "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627",
-        "/today \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u0645\u0631\u0648\u0632 \u0634\u0645\u0627",
-        "/week \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 \u0634\u0645\u0627",
-        "\u2705 \xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 \u0628\u0627 \u062F\u06A9\u0645\u0647\u0654 \u0627\u0646\u062C\u0627\u0645 (\u0647\u0645\u06A9\u0627\u0631\u0627\u0646)",
-        "\u{1F4CA} \xAB\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F\xBB \u2014 \u0622\u0645\u0627\u0631 \u062D\u0636\u0648\u0631 \u06F3\u06F0 \u0631\u0648\u0632 \u0627\u062E\u06CC\u0631 (\u0648\u0627\u0644\u062F\u06CC\u0646)",
-        "\u{1F3E5} \xAB\u0648\u0636\u0639\u06CC\u062A \u0645\u0631\u06A9\u0632\xBB \u2014 \u062E\u0644\u0627\u0635\u0647\u0654 \u0627\u0645\u0631\u0648\u0632 \u0645\u0631\u06A9\u0632 (\u0645\u062F\u06CC\u0631/\u0645\u0646\u0634\u06CC)",
-        "/link CODE \u2014 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u06A9\u062F \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0645\u0646\u0634\u06CC (\u0631\u0648\u0634 \u0642\u0628\u0644\u06CC)",
-        "/myid \u2014 \u0646\u0645\u0627\u06CC\u0634 \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 (\u0628\u0631\u0627\u06CC \u062B\u0628\u062A \u062F\u0633\u062A\u06CC)",
-        "/help \u2014 \u0647\u0645\u06CC\u0646 \u0631\u0627\u0647\u0646\u0645\u0627"
-      ].join("\n");
     case "bot_link_success":
       return [
         "\u2705 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u0645\u0648\u0641\u0642\u06CC\u062A \u0627\u0646\u062C\u0627\u0645 \u0634\u062F.",
@@ -24804,20 +24965,6 @@ function renderTemplate(id, vars = {}) {
         vars.extra ? `
 ${vars.extra}` : void 0
       ].filter((l) => l !== void 0).join("\n");
-    case "bot_link_invalid":
-      return [
-        "\u26A0\uFE0F \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u06A9\u062F \u0631\u0648 \u0627\u0632 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u062F\u0631\u06CC\u0627\u0641\u062A \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F:",
-        "/link CODE"
-      ].join("\n");
-    case "bot_link_already":
-      return [
-        "\u2139\uFE0F \u0627\u06CC\u0646 \u06A9\u062F \u0642\u0628\u0644\u0627\u064B \u0628\u0627 \u0647\u0645\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A.",
-        "",
-        "\u0647\u0645\u06CC\u0646 \u062D\u0627\u0644\u0627 \u0645\u0646\u0648\u06CC \u067E\u0627\u06CC\u06CC\u0646 \u0686\u062A \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0634\u0645\u0627\u0633\u062A.",
-        "\u0628\u0631\u0627\u06CC \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644: \u062F\u06A9\u0645\u0647\u0654 \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u06CC\u0627 \u062F\u0633\u062A\u0648\u0631 /exit"
-      ].join("\n");
     case "bot_myid":
       return [
         " \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648:",
@@ -24918,27 +25065,6 @@ ${vars.extra}` : void 0
         "\u06CC\u0627\u062F\u0622\u0648\u0631\u06CC \u0646\u0648\u0628\u062A\u200C\u0647\u0627 \u0647\u0645 \u0628\u0631\u0627\u06CC \u0647\u0645\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0627\u0631\u0633\u0627\u0644 \u0645\u06CC\u200C\u0634\u0648\u062F.",
         "\u0628\u0631\u0646\u0627\u0645\u0647 \u06A9\u0627\u0645\u0644: /today \u0648 /week"
       ].join("\n");
-    case "bot_identify_notfound":
-      return [
-        "\u26A0\uFE0F \u067E\u0631\u0648\u0646\u062F\u0647\u200C\u0627\u06CC \u0628\u0627 \u0627\u06CC\u0646 \u06A9\u062F \u0645\u0644\u06CC/\u0634\u0645\u0627\u0631\u0647 \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F.",
-        "",
-        "\u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\u060C",
-        "\u06CC\u0627 \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0631\u0648 \u0627\u0632 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F:",
-        "/link CODE"
-      ].join("\n");
-    case "bot_identify_invalid":
-      return [
-        "\u26A0\uFE0F \u0642\u0627\u0644\u0628 \u0634\u0646\u0627\u0633\u0647 \u062F\u0631\u0633\u062A \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
-        "\u0645\u062B\u0627\u0644: \u06F0\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F9 \u06CC\u0627 \u06F0\u06F9\u06F1\u06F2\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7"
-      ].join("\n");
-    case "bot_identify_ambiguous":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0634\u0646\u0627\u0633\u0647 \u0628\u06CC\u0646 \u0686\u0646\u062F \u06A9\u0627\u0631\u0645\u0646\u062F \u0645\u0634\u062A\u0631\u06A9 \u0627\u0633\u062A.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u06A9\u062F \u0645\u0644\u06CC \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F."
-      ].join("\n");
     case "bot_cancel_ask":
       return [
         "\u26A0\uFE0F \u0644\u063A\u0648 \u0627\u06CC\u0646 \u0646\u0648\u0628\u062A\u061F",
@@ -24957,18 +25083,6 @@ ${vars.extra}` : void 0
         "",
         "\u0628\u0647 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0627\u0637\u0644\u0627\u0639 \u062F\u0627\u062F\u0647 \u0634\u062F."
       ].filter((l) => l !== void 0).join("\n");
-    case "bot_cancel_conflict":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0628\u062A \u0647\u0645\u06CC\u0646 \u0627\u0644\u0627\u0646 \u062F\u0631 \u067E\u0646\u0644 \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A.",
-        "",
-        "\xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u0631\u0627 \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u0648 \u0627\u0632 \u0646\u0648 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_cancel_rejected":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0628\u062A \u0628\u0647 \u0634\u0645\u0627 \u062A\u0639\u0644\u0642 \u0646\u062F\u0627\u0631\u062F \u06CC\u0627 \u062F\u06CC\u06AF\u0631 \u0645\u0648\u062C\u0648\u062F \u0646\u06CC\u0633\u062A.",
-        "",
-        "\xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u0641\u0647\u0631\u0633\u062A \u0628\u0647\u200C\u0631\u0648\u0632 \u0631\u0627 \u0628\u0628\u06CC\u0646\u06CC\u062F."
-      ].join("\n");
     case "todo_assigned":
       return [
         "\u{1F4CB} \u06A9\u0627\u0631 \u062C\u062F\u06CC\u062F \u0628\u0631\u0627\u06CC \u0634\u0645\u0627",
@@ -25027,130 +25141,6 @@ ${vars.extra}` : void 0
         "",
         `\xAB${vars.taskTitle ?? "\u2014"}\xBB`
       ].join("\n");
-    case "bot_followup_rejected":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0628\u0647 \u0634\u0645\u0627 \u062A\u0639\u0644\u0642 \u0646\u062F\u0627\u0631\u062F \u06CC\u0627 \u0628\u0633\u062A\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A.",
-        "",
-        "\xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u0641\u0647\u0631\u0633\u062A \u0628\u0647\u200C\u0631\u0648\u0632 \u0631\u0627 \u0628\u0628\u06CC\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_followups_denied":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0628\u062E\u0634 \u0628\u0631\u0627\u06CC \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u0631\u06A9\u0632 \u0627\u0633\u062A.",
-        "",
-        "\u0627\u06AF\u0631 \u0647\u0645\u06A9\u0627\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0633\u062A\u06CC\u062F\u060C \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u06AF\u0641\u062A\u06AF\u0648\u06CC \u0634\u0645\u0627 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F."
-      ].join("\n");
-    case "bot_attendance_denied":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u062F\u0633\u062A\u0648\u0631 \u0628\u0631\u0627\u06CC \u0648\u0627\u0644\u062F\u06CC\u0646 \u0627\u0633\u062A.",
-        "",
-        "\u06A9\u062F \u0645\u0644\u06CC \u0641\u0631\u0632\u0646\u062F \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F."
-      ].join("\n");
-    case "bot_help_guest":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A:",
-        "",
-        "\u{1F3E5} \xAB\u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0631\u06A9\u0632 \u0648 \u0645\u062F\u0644 \u0647\u0645\u06A9\u0627\u0631\u06CC \u0633\u0647\u200C\u0636\u0644\u0639\u06CC",
-        "\u{1F31F} \xAB\u062E\u062F\u0645\u0627\u062A \u0645\u0631\u06A9\u0632\xBB \u2014 \u0686\u0647\u0627\u0631 \u062E\u062F\u0645\u062A \u0627\u0635\u0644\u06CC",
-        "\u260E \xAB\u0631\u0627\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u062A\u0628\u0627\u0637\u06CC\xBB \u2014 \u062A\u0644\u0641\u0646 \u062F\u0641\u062A\u0631 \u0648 \u0633\u0627\u0639\u0627\u062A \u067E\u0627\u0633\u062E\u06AF\u0648\u06CC\u06CC",
-        "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F511} \xAB\u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A\xBB \u2014 \u0645\u0633\u06CC\u0631\u0647\u0627\u06CC \u0627\u062A\u0635\u0627\u0644 \u06AF\u0641\u062A\u06AF\u0648",
-        "\u{1F511} \u06CC\u0627: \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC / \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F",
-        "/link CODE \u2014 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u06A9\u062F \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0645\u0646\u0634\u06CC",
-        "\u{1F4D6} \xAB\u0622\u06AF\u0627\u0647\u06CC\u200C\u0647\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u0627\u062A\xBB \u2014 \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u200C\u0647\u0627 (\u062F\u0633\u062A\u0648\u0631 /awareness)",
-        "/myid \u2014 \u0646\u0645\u0627\u06CC\u0634 \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
-        "/help \u2014 \u0647\u0645\u06CC\u0646 \u0631\u0627\u0647\u0646\u0645\u0627",
-        "",
-        "\u0628\u0639\u062F \u0627\u0632 \u0627\u062A\u0635\u0627\u0644\u060C \u062F\u0633\u062A\u0648\u0631\u0647\u0627\u06CC \u0646\u0642\u0634 \u0634\u0645\u0627 \u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0647 \u0648 \u062F\u06A9\u0645\u0647\u0654 \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u0647\u0645 \u0627\u0636\u0627\u0641\u0647 \u0645\u06CC\u200C\u0634\u0647."
-      ].join("\n");
-    case "bot_help_office":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0645\u062F\u06CC\u0631/\u0645\u0646\u0634\u06CC:",
-        "",
-        "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627 (/today \xB7 /week)",
-        "\u2705 \xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 + \u062F\u06A9\u0645\u0647\u0654 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F",
-        "\u{1F4DA} \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u2014 \u0645\u0631\u0648\u0631 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0648 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627",
-        "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F5D3} \u0644\u063A\u0648 \u0646\u0648\u0628\u062A \u062E\u0648\u062F\u062A\u0627\u0646 \u2014 \u062F\u06A9\u0645\u0647\u0654 \u0644\u063A\u0648 \u0632\u06CC\u0631 \u0647\u0631 \u0646\u0648\u0628\u062A \u0622\u06CC\u0646\u062F\u0647",
-        "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
-        "",
-        "\u0645\u062F\u06CC\u0631\u06CC\u062A \u0645\u0631\u06A9\u0632 \u0648 \u06AF\u0632\u0627\u0631\u0634\u200C\u0647\u0627 \u062F\u0631 \u067E\u0646\u0644 \u0648\u0628 \u0627\u0646\u062C\u0627\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B",
-        "\u0627\u06CC\u0646 \u0628\u0627\u062A \u0628\u0631\u0627\u06CC \u0627\u0637\u0644\u0627\u0639\u200C\u0631\u0633\u0627\u0646\u06CC \u0648 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0634\u062E\u0635\u06CC \u0627\u0633\u062A."
-      ].join("\n");
-    case "bot_help_therapist":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0647\u0645\u06A9\u0627\u0631 (\u0645\u062A\u062E\u0635\u0635):",
-        "",
-        "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627 (/today \xB7 /week)",
-        "\u2705 \xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 + \u062F\u06A9\u0645\u0647\u0654 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F",
-        "\u{1F4DA} \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u2014 \u0645\u0631\u0648\u0631 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0648 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627",
-        "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F5D3} \u0644\u063A\u0648 \u0646\u0648\u0628\u062A \u062E\u0648\u062F\u062A\u0627\u0646 \u2014 \u062F\u06A9\u0645\u0647\u0654 \u0644\u063A\u0648 \u0632\u06CC\u0631 \u0647\u0631 \u0646\u0648\u0628\u062A \u0622\u06CC\u0646\u062F\u0647",
-        "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
-        "",
-        "\u067E\u0631\u0648\u0646\u062F\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u0627\u0646\u060C \u062B\u0628\u062A \u06AF\u0632\u0627\u0631\u0634 \u0648 \u0627\u0631\u0633\u0627\u0644 \u062A\u06A9\u0644\u06CC\u0641 \u0627\u0632 \u067E\u0646\u0644 \u0648\u0628 \u0627\u0646\u062C\u0627\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F."
-      ].join("\n");
-    case "bot_help_class":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0645\u0639\u0644\u0645 \u0645\u062F\u0631\u0633\u0647:",
-        "",
-        "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u06A9\u0644\u0627\u0633 \u0645\u0646\xBB \u2014 \u0645\u0631\u0627\u062C\u0639\u0647\u200C\u0647\u0627\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u0627\u0646 \u06A9\u0644\u0627\u0633 \u0634\u0645\u0627 (/today \xB7 /week)",
-        "\u{1F4CC} \xAB\u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0644\u0627\u0633\xBB \u2014 \u062A\u06A9\u0644\u06CC\u0641\u200C\u0647\u0627\u06CC \u0628\u0627\u0632 \u0648 \u062A\u0627\u0632\u0647\u0654 \u06A9\u0644\u0627\u0633",
-        "\u{1F4DA} \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u2014 \u0645\u0631\u0648\u0631 \u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0648 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC",
-        "\u{1F4D6} \xAB\u0622\u06AF\u0627\u0647\u06CC\u200C\u0647\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u0627\u062A\xBB \u2014 \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0627\u062E\u062A\u0644\u0627\u0644\u200C\u0647\u0627 (\u062F\u0633\u062A\u0648\u0631 /awareness)",
-        "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
-        "",
-        "\u0645\u0639\u0631\u0641\u06CC \u0645\u062A\u0642\u0627\u0636\u06CC \u062C\u062F\u06CC\u062F \u0648 \u0645\u062F\u06CC\u0631\u06CC\u062A \u06A9\u0644\u0627\u0633 \u0627\u0632 \u067E\u0646\u0644 \u0648\u0628 \u0627\u0646\u062C\u0627\u0645 \u0645\u06CC\u200C\u0634\u0647\u061B",
-        "\u0628\u0631\u0627\u06CC \u0645\u0639\u0631\u0641\u06CC \u0645\u0648\u0631\u062F \u062C\u062F\u06CC\u062F \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
-    case "bot_help_parent":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0648\u0627\u0644\u062F\u06CC\u0646:",
-        "",
-        "\u{1F5D3} \xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0641\u0631\u0632\u0646\u062F\u0627\u0646 (/today \xB7 /week)",
-        "\u{1F4DA} \xAB\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0627\u0646\u062C\u0627\u0645\u200C\u0646\u0634\u062F\u0647\xBB \u2014 \u062A\u06A9\u0644\u06CC\u0641\u200C\u0647\u0627\u06CC \u0628\u0627\u0632 \u0641\u0631\u0632\u0646\u062F\u0627\u0646",
-        "\u{1F4DD} \xAB\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\u062A\u0638\u0631 \u067E\u0627\u0633\u062E \u0634\u0645\u0627 + \u0646\u062A\u0627\u06CC\u062C \u0642\u0628\u0644\u06CC",
-        "\u{1F4CA} \xAB\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F\xBB \u2014 \u0622\u0645\u0627\u0631 \u06F3\u06F0 \u0631\u0648\u0632 \u0627\u062E\u06CC\u0631",
-        "\u{1F4C1} \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u2014 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0639\u0645\u0648\u0645\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F4E4} \u0627\u0631\u0633\u0627\u0644 \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u06A9\u0644\u06CC\u0641 \u2014 \u0639\u06A9\u0633 \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0646\u062A\u06CC\u062C\u0647 \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F",
-        "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
-        "",
-        "\u0628\u0631\u0627\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u06CC\u0627 \u0644\u063A\u0648 \u0646\u0648\u0628\u062A \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
-    case "bot_unlink_confirm":
-      return [
-        "\u{1F50C} \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648\u061F",
-        "",
-        "\u0628\u0627 \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644:",
-        "\u2022 \u0627\u0639\u0644\u0627\u0646\u200C\u0647\u0627 \u0648 \u06CC\u0627\u062F\u0622\u0648\u0631\u06CC\u200C\u0647\u0627 \u062F\u06CC\u06AF\u0631 \u0628\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0646\u0645\u06CC\u0627\u062F",
-        "\u2022 \u062F\u0633\u062A\u0648\u0631\u0647\u0627\u06CC \u0646\u0642\u0634 \u0634\u0645\u0627 (\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u060C \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u060C \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A\u200C\u0647\u0627 \u0648\u2026) \u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0647",
-        "",
-        "\u0628\u0631\u0627\u06CC \u0627\u062A\u0635\u0627\u0644 \u062F\u0648\u0628\u0627\u0631\u0647 \u06A9\u0627\u0641\u06CC \u0627\u0633\u062A \u06A9\u062F \u0645\u0644\u06CC/\u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062E\u0648\u062F \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 /link CODE \u0628\u0632\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_unlink_done":
-      return [
-        "\u2705 \u0627\u062A\u0635\u0627\u0644 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0642\u0637\u0639 \u0634\u062F.",
-        "",
-        "\u0627\u0632 \u0627\u06CC\u0646 \u0628\u0647 \u0628\u0639\u062F \u0627\u0639\u0644\u0627\u0646\u06CC \u062F\u0631\u06CC\u0627\u0641\u062A \u0646\u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F.",
-        "\u0628\u0631\u0627\u06CC \u0634\u0631\u0648\u0639 \u062F\u0648\u0628\u0627\u0631\u0647: \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\u060C \u06CC\u0627 \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 /link CODE \u0628\u0632\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_unlink_not_connected":
-      return [
-        "\u2139\uFE0F \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0627\u0632 \u0642\u0628\u0644 \u0645\u062A\u0635\u0644 \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u0628\u0631\u0627\u06CC \u0627\u062A\u0635\u0627\u0644\u060C \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 /link CODE \u0628\u0632\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_unlink_cancelled":
-      return ["\u2716\uFE0F \u0627\u0646\u0635\u0631\u0627\u0641 \u062F\u0627\u062F\u06CC\u062F \u2014 \u0627\u062A\u0635\u0627\u0644 \u0633\u0631 \u062C\u0627\u06CC \u062E\u0648\u062F\u0634 \u0645\u0627\u0646\u062F."].join("\n");
-    case "bot_class_activity_denied":
-      return [
-        "\u26A0\uFE0F \xAB\u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0644\u0627\u0633\xBB \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0645\u0639\u0644\u0645\u0627\u0646\u0650 \u0645\u062A\u0635\u0644 \u0628\u0647 \u06A9\u0644\u0627\u0633 \u0641\u0639\u0627\u0644 \u0627\u0633\u062A.",
-        "",
-        "\u0627\u06AF\u0631 \u0645\u0639\u0644\u0645 \u0647\u0633\u062A\u06CC\u062F\u060C \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u06A9\u0644\u0627\u0633 \u0631\u0627 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 /link CODE \u0628\u0641\u0631\u0633\u062A\u06CC\u062F."
-      ].join("\n");
     case "bot_about": {
       const about = vars.aboutText?.trim();
       if (about) {
@@ -25190,37 +25180,12 @@ ${vars.extra}` : void 0
         "\u0628\u0639\u062F \u0627\u0632 \u0627\u0646\u062C\u0627\u0645 \u062A\u0645\u0631\u06CC\u0646\u060C \u0646\u062A\u06CC\u062C\u0647 \u0631\u0648 \u0628\u0631\u0627\u06CC \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 \u062F\u0631 \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u0647\u0645\u0631\u0627\u0647 \u0628\u06CC\u0627\u0648\u0631\u06CC\u062F.",
         `${clinic} \u2014 \u067E\u06CC\u0627\u0645 \u062E\u0648\u062F\u06A9\u0627\u0631 \u062F\u0641\u062A\u0631`
       ].filter((l) => l !== "").join("\n");
-    case "bot_exercise_denied":
-      return [
-        "\u26A0\uFE0F \xAB\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647\xBB \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u0631\u06A9\u0632 \u0648 \u0645\u0639\u0644\u0645\u0627\u0646 \u0645\u062A\u0635\u0644 \u0627\u0633\u062A.",
-        "",
-        "\u0647\u0645\u06A9\u0627\u0631\u0627\u0646: \u06A9\u062F \u0645\u0644\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062E\u0648\u062F\u062A\u0627\u0646 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F.",
-        "\u0645\u0639\u0644\u0645\u0627\u0646: \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u06A9\u0644\u0627\u0633 \u0631\u0627 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 \u0628\u0627 /link CODE \u0645\u062A\u0635\u0644 \u0634\u0648\u06CC\u062F."
-      ].join("\n");
-    case "bot_exercise_disabled":
-      return [
-        "\u2699\uFE0F \u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u0627\u0633\u062A.",
-        "",
-        "\u0628\u0631\u0627\u06CC \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u0628\u06CC\u0634\u062A\u0631 \u0628\u0627 \u0645\u062F\u06CC\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
-    case "bot_exercise_empty":
-      return [
-        "\u{1F4DA} \u0647\u0646\u0648\u0632 \u06A9\u0627\u0631\u062A \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.",
-        "",
-        "\u06A9\u0627\u0631\u062A\u200C\u0647\u0627 \u0627\u0632 \u067E\u0646\u0644 \u0645\u062F\u06CC\u0631\u06CC\u062A (\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0622\u0645\u0627\u062F\u0647) \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u0646\u062F \u2014 \u0641\u0627\u06CC\u0644 \u067E\u06CC\u0648\u0633\u062A \u0627\u062E\u062A\u06CC\u0627\u0631\u06CC \u0627\u0633\u062A."
-      ].join("\n");
     case "bot_exercise_sent":
       return [
         `\u2705 \u062A\u06A9\u0644\u06CC\u0641 \u0628\u0631\u0627\u06CC \xAB${vars.studentName ?? "\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632"}\xBB \u062B\u0628\u062A \u0634\u062F.`,
         "",
         vars.extra?.trim() || ""
       ].filter((l) => l !== "").join("\n");
-    case "bot_case_events_disabled":
-      return [
-        "\u2699\uFE0F \u0633\u0631\u0648\u06CC\u0633 \u0631\u0648\u06CC\u062F\u0627\u062F\u0647\u0627 \u0648 \u06AF\u0632\u0627\u0631\u0634\u200C\u0647\u0627\u06CC \u067E\u0631\u0648\u0646\u062F\u0647 \u0645\u0648\u0642\u062A\u0627\u064B \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u0627\u0632 \u067E\u0646\u0644 \u0645\u062F\u06CC\u0631\u06CC\u062A \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0628\u0627 \u0645\u062F\u06CC\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
     case "bot_checklist_link":
       return [
         "\u{1F4DD} \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0633\u0646\u062C\u0634",
@@ -25267,66 +25232,11 @@ ${vars.extra}` : void 0
         "",
         "\u0645\u0645\u0646\u0648\u0646 \u0627\u0632 \u0647\u0645\u0631\u0627\u0647\u06CC \u0634\u0645\u0627 \u{1F64F}"
       ].join("\n");
-    case "bot_doc_bad_type":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A \u2014 \u0641\u0642\u0637 \u0639\u06A9\u0633\u060C PDF\u060C Word\u060C Excel \u0648 \u0645\u062A\u0646.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u0645\u062F\u0631\u06A9 \u0631\u0648 \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u0639\u06A9\u0633 \u06CC\u0627 PDF \u0628\u0641\u0631\u0633\u062A\u06CC\u062F."
-      ].join("\n");
-    case "bot_doc_too_large":
-      return [
-        "\u26A0\uFE0F \u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F1\u06F2 \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A\u200C\u0647.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u0639\u06A9\u0633 \u0631\u0648 \u0628\u0627 \u06A9\u06CC\u0641\u06CC\u062A \u06A9\u0645\u062A\u0631 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 \u0641\u0642\u0637 \u0635\u0641\u062D\u0647\u200C\u0647\u0627\u06CC \u0627\u0635\u0644\u06CC \u0631\u0648 \u0639\u06A9\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
-    case "bot_doc_failed":
-      return [
-        "\u26A0\uFE0F \u062F\u0631\u06CC\u0627\u0641\u062A \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F \u2014 \u0644\u0637\u0641\u0627\u064B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
-        "",
-        "\u0627\u06AF\u0631 \u0686\u0646\u062F \u0628\u0627\u0631 \u062A\u06A9\u0631\u0627\u0631 \u0634\u062F\u060C \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
     case "bot_submission_received":
       return [
         `\u2705 \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u0645\u0631\u06CC\u0646 \xAB${vars.exerciseTitle ?? "\u2014"}\xBB \u062F\u0631\u06CC\u0627\u0641\u062A \u0634\u062F.`,
         "",
         "\u0628\u0647 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062E\u0628\u0631 \u062F\u0627\u062F\u0647 \u0634\u062F \u2014 \u0645\u0645\u0646\u0648\u0646 \u0627\u0632 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0634\u0645\u0627 \u{1F64F}"
-      ].join("\n");
-    case "bot_submission_no_pending":
-      return [
-        "\u{1F4ED} \u0641\u0639\u0644\u0627\u064B \u062A\u06A9\u0644\u06CC\u0641 \u0628\u0627\u0632\u06CC \u0628\u0631\u0627\u06CC \u0634\u0645\u0627 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.",
-        "",
-        "\u0648\u0642\u062A\u06CC \u0647\u0645\u06A9\u0627\u0631 \u0645\u0631\u06A9\u0632 \u06CC\u0627 \u0645\u0639\u0644\u0645\u060C \u062A\u06A9\u0644\u06CC\u0641\u06CC \u0627\u0632 \xAB\u0628\u0627\u0646\u06A9 \u062A\u0645\u0631\u06CC\u0646\xBB \u0628\u0631\u0627\u06CC \u0641\u0631\u0632\u0646\u062F \u0634\u0645\u0627 \u0628\u0641\u0631\u0633\u062A\u062F\u060C",
-        "\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u0639\u06A9\u0633 \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0646\u062A\u06CC\u062C\u0647 \u0631\u0627 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F."
-      ].join("\n");
-    case "bot_submission_unavailable":
-      return [
-        "\u2699\uFE0F \u062F\u0631\u06CC\u0627\u0641\u062A \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0628\u0627\u062A \u0641\u0639\u0644\u0627\u064B \u0641\u0639\u0627\u0644 \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u0645\u0631\u06CC\u0646 \u0631\u0627 \u062F\u0631 \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u0647\u0645\u0631\u0627\u0647 \u0628\u06CC\u0627\u0648\u0631\u06CC\u062F \u06CC\u0627 \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0645\u0627\u0647\u0646\u06AF \u06A9\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_submission_failed":
-      return [
-        "\u26A0\uFE0F \u062F\u0631\u06CC\u0627\u0641\u062A \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F \u2014 \u0644\u0637\u0641\u0627\u064B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
-        "",
-        "\u0627\u06AF\u0631 \u0686\u0646\u062F \u0628\u0627\u0631 \u062A\u06A9\u0631\u0627\u0631 \u0634\u062F\u060C \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
-    case "bot_submission_too_large":
-      return [
-        "\u26A0\uFE0F \u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F1\u06F2 \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A \u0627\u0633\u062A.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u0639\u06A9\u0633 \u0631\u0627 \u0628\u0627 \u06A9\u06CC\u0641\u06CC\u062A \u06A9\u0645\u062A\u0631 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u06CC\u0627 \u0641\u0642\u0637 \u0635\u0641\u062D\u0647\u0654 \u067E\u0627\u0633\u062E\u200C\u0647\u0627 \u0631\u0627 \u0639\u06A9\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
-    case "bot_submission_bad_type":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A \u2014 \u0641\u0642\u0637 \u0639\u06A9\u0633\u060C PDF\u060C Word\u060C Excel \u0648 \u0645\u062A\u0646.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u0646\u062A\u06CC\u062C\u0647\u0654 \u062A\u0645\u0631\u06CC\u0646 \u0631\u0627 \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u0639\u06A9\u0633 \u06CC\u0627 PDF \u0628\u0641\u0631\u0633\u062A\u06CC\u062F."
-      ].join("\n");
-    case "bot_submission_denied":
-      return [
-        "\u26A0\uFE0F \u06AF\u0641\u062A\u06AF\u0648\u06CC \u0634\u0645\u0627 \u0628\u0647 \u067E\u0631\u0648\u0646\u062F\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u06CC \u0645\u062A\u0635\u0644 \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0631\u0627 \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u0686\u062A \u0634\u0645\u0627 \u0645\u062A\u0635\u0644 \u0634\u0648\u062F."
       ].join("\n");
     case "bot_contact": {
       const phone = (vars.phone ?? "").trim();
@@ -25369,41 +25279,14 @@ ${vars.extra}` : void 0
       }
       return [head, "", "\u0631\u0648\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646 \u0628\u0632\u0646\u06CC\u062F \u062A\u0627 \u0641\u0627\u06CC\u0644\u0634 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0641\u0631\u0633\u062A\u0627\u062F\u0647 \u0634\u0648\u062F:", "", list].filter((l) => l !== "").join("\n");
     }
-    case "bot_public_files_stale":
-      return [
-        "\u{1F552} \u0627\u06CC\u0646 \u0641\u0647\u0631\u0633\u062A \u0642\u062F\u06CC\u0645\u06CC \u0634\u062F\u0647 \u0627\u0633\u062A.",
-        "",
-        `\u06CC\u06A9 \u0628\u0627\u0631 \u062F\u06CC\u06AF\u0631 \xAB\u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC\xBB \u0631\u0627 \u0628\u0632\u0646\u06CC\u062F \u062A\u0627 \u0641\u0647\u0631\u0633\u062A \u062A\u0627\u0632\u0647 \u0628\u06CC\u0627\u06CC\u062F.`
-      ].join("\n");
     case "bot_file_sent":
       return `\u2705 \u0641\u0627\u06CC\u0644 \xAB${vars.filename ?? "\u062A\u0645\u0631\u06CC\u0646"}\xBB \u0628\u0631\u0627\u06CC\u062A\u0627\u0646 \u0641\u0631\u0633\u062A\u0627\u062F\u0647 \u0634\u062F.`;
-    case "bot_file_unavailable":
-      return [
-        "\u26A0\uFE0F \u0627\u06CC\u0646 \u0641\u0627\u06CC\u0644 \u062F\u06CC\u06AF\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0646\u06CC\u0633\u062A.",
-        "",
-        "\u0645\u0645\u06A9\u0646 \u0627\u0633\u062A \u062A\u0645\u0631\u06CC\u0646 \u0648\u06CC\u0631\u0627\u06CC\u0634 \u06CC\u0627 \u062D\u0630\u0641 \u0634\u062F\u0647 \u0628\u0627\u0634\u062F \u2014 \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0645\u0627\u0647\u0646\u06AF \u06A9\u0646\u06CC\u062F."
-      ].join("\n");
-    case "bot_file_failed":
-      return [
-        "\u26A0\uFE0F \u0627\u0631\u0633\u0627\u0644 \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.",
-        "",
-        "\u0644\u0637\u0641\u0627\u064B \u0686\u0646\u062F \u0644\u062D\u0638\u0647 \u0628\u0639\u062F \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F\u061B \u0627\u06AF\u0631 \u0646\u0634\u062F \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
-      ].join("\n");
     case "bot_family_link_denied":
       return [
         "\u{1F512} \u0627\u06CC\u0646 \u067E\u0631\u0648\u0646\u062F\u0647 \u0627\u0632 \u0642\u0628\u0644 \u0628\u0647 \u06CC\u06A9 \u06AF\u0641\u062A\u06AF\u0648\u06CC \u062F\u06CC\u06AF\u0631 \u0648\u0635\u0644\u0647.",
         "",
         "\u0628\u0631\u0627\u06CC \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062C\u062F\u06CC\u062F\u060C \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F\u061B \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u0627 \u0628\u0639\u062F \u0627\u0632 \u062A\u0623\u06CC\u06CC\u062F\u060C \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u062A\u0627\u0632\u0647 \u0628\u0631\u0627\u06CC\u062A\u0627\u0646 \u0645\u06CC\u200C\u0633\u0627\u0632\u0646\u062F.",
         `(${clinic})`
-      ].join("\n");
-    case "bot_help_supervisor":
-      return [
-        "\u{1F4CB} \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A \u2014 \u0646\u0627\u0638\u0631 \u0627\u062F\u0627\u0631\u0647:",
-        "",
-        "\u{1F3E5} \xAB\u062F\u0631\u0628\u0627\u0631\u0647 \u0645\u0631\u06A9\u0632\xBB \u2014 \u0645\u0639\u0631\u0641\u06CC \u0645\u0631\u06A9\u0632",
-        "\u{1F50C} \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u2014 \u062E\u0631\u0648\u062C \u0627\u0632 \u0646\u0642\u0634 \u0648 \u0642\u0637\u0639 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648",
-        "",
-        "\u06AF\u0632\u0627\u0631\u0634\u200C\u0647\u0627\u06CC \u062A\u062C\u0645\u06CC\u0639\u06CC \u0648 \u0634\u0627\u062E\u0635\u200C\u0647\u0627\u06CC \u0645\u0631\u06A9\u0632 \u062F\u0631 \u067E\u0646\u0644 \u0648\u0628 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F."
       ].join("\n");
     case "bot_services":
       return [
@@ -25415,23 +25298,6 @@ ${vars.extra}` : void 0
         "\u06F4) \u0645\u062F\u0627\u062E\u0644\u0647\u0654 \u0628\u0647\u0646\u06AF\u0627\u0645 \u0631\u0634\u062F\u06CC \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0648 \u0645\u062F\u0627\u062E\u0644\u0647\u0654 \u0632\u0648\u062F\u0647\u0646\u06AF\u0627\u0645\u060C \u067E\u06CC\u0634 \u0627\u0632 \u0622\u0646\u06A9\u0647 \u0645\u0634\u06A9\u0644 \u0631\u0634\u062F \u06A9\u0646\u062F",
         "",
         "\u{1F4DE} \u062B\u0628\u062A\u200C\u0646\u0627\u0645 \u0648 \u0646\u0648\u0628\u062A\u200C\u062F\u0647\u06CC: \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F (\u062F\u06A9\u0645\u0647\u0654 \xAB\u0631\u0627\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u062A\u0628\u0627\u0637\u06CC\xBB)."
-      ].join("\n");
-    case "bot_auth_guide":
-      return [
-        "\u{1F511} \u0627\u062D\u0631\u0627\u0632 \u0647\u0648\u06CC\u062A \u0648 \u0627\u062A\u0635\u0627\u0644 \u06AF\u0641\u062A\u06AF\u0648",
-        "",
-        "\u0645\u0633\u06CC\u0631 \u06F1 (\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC): \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
-        "   \u2022 \u0648\u0627\u0644\u062F\u06CC\u0646: \u06A9\u062F \u0645\u0644\u06CC \u0641\u0631\u0632\u0646\u062F \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647\u0654 \u0648\u0644\u06CC\u0651",
-        "   \u2022 \u0647\u0645\u06A9\u0627\u0631\u0627\u0646 \u0645\u062F\u0627\u0631\u0633: \u0627\u06AF\u0631 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632\u06CC \u0631\u0648 \u0628\u0647 \u0645\u0631\u06A9\u0632 \u0627\u0631\u062C\u0627\u0639 \u0628\u062F\u06CC\u062F \u0644\u06CC\u0646\u06A9 \u0627\u062A\u0635\u0627\u0644 \u0628\u0631\u0627\u06CC \u0634\u0645\u0627 \u067E\u06CC\u0627\u0645\u06A9 \u0645\u06CC\u200C\u0634\u0647",
-        "",
-        "\u0645\u0633\u06CC\u0631 \u06F2: \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u06F6 \u062D\u0631\u0641\u06CC \u0627\u0632 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F \u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F:",
-        "/link CODE",
-        "",
-        "\u0628\u0639\u062F \u0627\u0632 \u0627\u062A\u0635\u0627\u0644\u060C \u0645\u0646\u0648\u06CC \u0645\u062E\u0635\u0648\u0635 \u0646\u0642\u0634 \u0634\u0645\u0627 \u0646\u0635\u0628 \u0645\u06CC\u200C\u0634\u0647:",
-        "\u2022 \u062E\u0627\u0646\u0648\u0627\u062F\u0647: \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u060C \u062D\u0636\u0648\u0631\u060C \u062A\u06A9\u0644\u06CC\u0641\u200C\u0647\u0627",
-        "\u2022 \u0645\u0639\u0644\u0645 \u0645\u062F\u0631\u0633\u0647: \u0628\u0631\u0646\u0627\u0645\u0647\u0654 \u06A9\u0644\u0627\u0633\u060C \u0628\u0627\u0646\u06A9 \u062A\u0645\u0631\u06CC\u0646\u060C \u062B\u0628\u062A \u0645\u062A\u0642\u0627\u0636\u06CC",
-        "",
-        "\u{1F512} \u0647\u0631 \u067E\u0631\u0648\u0646\u062F\u0647\u0654 \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0641\u0642\u0637 \u0628\u0647 \u06CC\u06A9 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0645\u06CC\u200C\u0634\u0647\u061B \u0628\u0631\u0627\u06CC \u0627\u0646\u062A\u0642\u0627\u0644 \u0628\u0647 \u0634\u0645\u0627\u0631\u0647\u0654 \u062C\u062F\u06CC\u062F \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F."
       ].join("\n");
     case "bot_pending_homework":
       return [
@@ -25484,23 +25350,12 @@ function renderScheduleMessage(opts) {
 
 \u{1F550} \u0645\u0648\u0631\u062F\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u0628\u0627\u0632\u0647 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.`;
   }
-  const body = opts.entries.map((e) => {
-    const time3 = faDigits(e.timeLabel);
-    const status = e.cancelled ? " (\u0644\u063A\u0648\u0634\u062F\u0647)" : "";
-    const sub = e.subtitle ? ` \u2014 ${e.subtitle}` : "";
-    return `${time3}  ${e.title}${status}${sub}`;
-  });
-  return [head.trim(), "", ...body].join("\n");
+  return [head.trim(), "", ...scheduleEntryLines(opts.entries)].join("\n");
 }
 __name(renderScheduleMessage, "renderScheduleMessage");
 function renderDigestBody(entries) {
   if (entries.length === 0) return "\u{1F550} \u0645\u0648\u0631\u062F\u06CC \u0628\u0631\u0627\u06CC \u0627\u0645\u0631\u0648\u0632 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A.";
-  return entries.map((e) => {
-    const time3 = faDigits(e.timeLabel);
-    const status = e.cancelled ? " (\u0644\u063A\u0648\u0634\u062F\u0647)" : "";
-    const sub = e.subtitle ? ` \u2014 ${e.subtitle}` : "";
-    return `${time3}  ${e.title}${status}${sub}`;
-  }).join("\n");
+  return scheduleEntryLines(entries).join("\n");
 }
 __name(renderDigestBody, "renderDigestBody");
 function renderFollowupsMessage(opts) {
@@ -35565,6 +35420,237 @@ function registerTodoRoutes(app, service) {
 }
 __name(registerTodoRoutes, "registerTodoRoutes");
 
+// src/core/db/attachment-suite.ts
+function concatSegments(segments) {
+  if (segments.length === 1) return segments[0];
+  const total = segments.reduce((n, s) => n + s.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const s of segments) {
+    out.set(s, off);
+    off += s.length;
+  }
+  return out;
+}
+__name(concatSegments, "concatSegments");
+function bytesToBase64Str(bytes) {
+  let bin = "";
+  const CHUNK = 32768;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+__name(bytesToBase64Str, "bytesToBase64Str");
+function createAttachmentSuite(config2) {
+  const { db, storage, audit, log } = config2;
+  async function assertAttachment(ownerId, fileId) {
+    const att = await db.queryOne(
+      `SELECT ${config2.selectColumns} FROM ${config2.table} WHERE id = ? AND ${config2.ownerColumn} = ?`,
+      [fileId, ownerId]
+    );
+    if (!att) throw new NotFoundError(config2.fileMissingMessage);
+    return att;
+  }
+  __name(assertAttachment, "assertAttachment");
+  async function assertAttachmentCount(ownerId, adding) {
+    const countRow = await db.queryOne(
+      `SELECT COUNT(*) AS n FROM ${config2.table} WHERE ${config2.ownerColumn} = ?`,
+      [ownerId]
+    );
+    if ((countRow?.n ?? 0) + adding > config2.countMax) {
+      throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${config2.formatCount(config2.countMax)} \u0641\u0627\u06CC\u0644 \u0628\u0631\u0627\u06CC \u0647\u0631 ${config2.countNoun}`);
+    }
+  }
+  __name(assertAttachmentCount, "assertAttachmentCount");
+  async function storeObject(key, prepared) {
+    if (storage.putSegments) {
+      await storage.putSegments(key, prepared.segments);
+    } else {
+      await storage.put(key, concatSegments(prepared.segments), prepared.mime);
+    }
+  }
+  __name(storeObject, "storeObject");
+  async function insertAttachmentRow(tx, ownerId, attId, key, prepared, size) {
+    const extra = config2.insertExtra ? config2.insertExtra.valuesOf(prepared) : [];
+    const extraCols = config2.insertExtra?.columns ?? "";
+    const extraMarks = extra.map(() => ", ?").join("");
+    await tx.execute(
+      `INSERT INTO ${config2.table} (id, ${config2.ownerColumn}, file_key, file_name, file_mime, file_size${extraCols})
+       VALUES (?, ?, ?, ?, ?, ?${extraMarks})`,
+      [attId, ownerId, key, prepared.filename, prepared.mime, size, ...extra]
+    );
+  }
+  __name(insertAttachmentRow, "insertAttachmentRow");
+  async function deleteObject(key) {
+    if (config2.onStorageDeleteError) {
+      await storage.delete(key).catch((err) => config2.onStorageDeleteError(err, key));
+    } else {
+      await storage.delete(key);
+    }
+  }
+  __name(deleteObject, "deleteObject");
+  return {
+    async addFiles(id, files, actor) {
+      config2.guard(actor);
+      const ownerRow = await config2.assertOwner(id);
+      if (!Array.isArray(files) || files.length === 0) throw new ValidationError("\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u0627\u06CC\u0644 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
+      if (files.length > config2.perUploadMax) {
+        throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${config2.formatCount(config2.perUploadMax)} \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0647\u0631 \u0628\u0627\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC`);
+      }
+      if (config2.enforceCountOnAdd) await assertAttachmentCount(id, files.length);
+      const preparedList = files.map((f) => config2.prepare(f));
+      const hasPrimary = config2.primary ? config2.primary.hasPrimary(ownerRow) : false;
+      let promotedPrimary = false;
+      for (let i = 0; i < preparedList.length; i += 1) {
+        const prepared = preparedList[i];
+        const attId = crypto.randomUUID();
+        const key = `${config2.prefix}/${id}/${attId}`;
+        await storeObject(key, prepared);
+        const isFirst = i === 0;
+        const promote = Boolean(config2.primary && !hasPrimary && isFirst);
+        await db.transaction(async (tx) => {
+          await insertAttachmentRow(tx, id, attId, key, prepared, prepared.size);
+          if (promote && config2.primary) await config2.primary.promote(tx, id, key, prepared);
+          if (config2.onAddTx) await config2.onAddTx(tx, id);
+          await audit.logInTransaction(tx, {
+            actorId: actor.staffId,
+            action: config2.actions.add,
+            resourceType: config2.resourceType,
+            resourceId: id,
+            changes: prepared.auditChanges ?? {
+              filename: { from: null, to: prepared.filename },
+              sizeBytes: { from: null, to: prepared.size }
+            }
+          });
+        });
+        if (promote) promotedPrimary = true;
+      }
+      log.info(config2.events.add, {
+        id,
+        count: preparedList.length,
+        ...config2.primary ? { promotedPrimary } : {}
+      });
+      return config2.reload(id);
+    },
+    async beginChunkedUpload(id, input2, actor) {
+      config2.guard(actor);
+      const ownerRow = await config2.assertOwner(id);
+      const prepared = config2.prepare({ filename: input2.filename, mimeType: input2.mimeType, segments: [], size: input2.size });
+      await assertAttachmentCount(id, 1);
+      const attId = crypto.randomUUID();
+      const key = `${config2.prefix}/${id}/${attId}`;
+      const hasPrimary = config2.primary ? config2.primary.hasPrimary(ownerRow) : false;
+      await db.transaction(async (tx) => {
+        await insertAttachmentRow(tx, id, attId, key, prepared, input2.size);
+        if (config2.primary && !hasPrimary) await config2.primary.promote(tx, id, key, prepared);
+        await audit.logInTransaction(tx, {
+          actorId: actor.staffId,
+          action: config2.actions.begin,
+          resourceType: config2.resourceType,
+          resourceId: id,
+          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input2.size } }
+        });
+      });
+      log.info(config2.events.begin, { id, fileId: attId, size: prepared.size });
+      return { fileId: attId };
+    },
+    async putUploadChunk(id, fileId, seq, bytes, actor) {
+      config2.guard(actor);
+      const att = await assertAttachment(id, fileId);
+      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError("\u0634\u0645\u0627\u0631\u0647 \u062A\u06A9\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+      if (bytes.length === 0) throw new ValidationError("\u062A\u06A9\u0647\u0654 \u062E\u0627\u0644\u06CC");
+      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) {
+        throw new ValidationError("\u062D\u062C\u0645 \u062A\u06A9\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+      }
+      await db.execute(
+        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
+         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
+        [att.file_key, seq, bytesToBase64Str(bytes)]
+      );
+      return { received: bytes.length };
+    },
+    async completeChunkedUpload(id, fileId, actor) {
+      config2.guard(actor);
+      const att = await assertAttachment(id, fileId);
+      const stat = await db.queryOne(
+        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
+        [att.file_key]
+      );
+      const b64Len = /* @__PURE__ */ __name((n) => Math.ceil(n / 3) * 4, "b64Len");
+      const fullChunks = Math.floor(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
+      const rest = att.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
+      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
+      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
+      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
+        throw new ConflictError("\u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0646\u0627\u0642\u0635 \u0627\u0633\u062A \u2014 \u062A\u06A9\u0647\u200C\u0647\u0627 \u0628\u0627 \u062D\u062C\u0645 \u0627\u0639\u0644\u0627\u0645\u200C\u0634\u062F\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A\u0646\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0631\u0627 \u062D\u0630\u0641 \u06A9\u0646\u06CC\u062F");
+      }
+      if (config2.materializeOnComplete && storage.name === "r2" && storage.putSegments) {
+        const chunkRows = await db.query(
+          `SELECT seq, content FROM exercise_file_chunks WHERE key = ? ORDER BY seq`,
+          [att.file_key]
+        );
+        const segments = chunkRows.sort((a, b) => a.seq - b.seq).map((r) => {
+          const bin = atob(r.content);
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+          return out;
+        });
+        await storage.putSegments(att.file_key, segments);
+        await db.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [att.file_key]);
+      }
+      await db.transaction(async (tx) => {
+        await tx.execute(`UPDATE ${config2.ownerTable} SET updated_at = datetime('now') WHERE id = ?`, [id]);
+        await audit.logInTransaction(tx, {
+          actorId: actor.staffId,
+          action: config2.actions.add,
+          resourceType: config2.resourceType,
+          resourceId: id,
+          changes: {
+            filename: { from: null, to: att.file_name },
+            sizeBytes: { from: null, to: att.file_size },
+            mode: { from: null, to: "chunked" }
+          }
+        });
+      });
+      log.info(config2.events.complete, { id, fileId, size: att.file_size });
+      return config2.reload(id);
+    },
+    async deleteAttachment(id, fileId, actor) {
+      config2.guard(actor);
+      const ownerRow = await config2.assertOwner(id);
+      const att = await assertAttachment(id, fileId);
+      const plan = config2.planDelete ? await config2.planDelete(id, att) : void 0;
+      await deleteObject(att.file_key);
+      await db.transaction(async (tx) => {
+        await tx.execute(`DELETE FROM ${config2.table} WHERE id = ?`, [att.id]);
+        if (config2.onDeleteTx) await config2.onDeleteTx({ tx, ownerId: id, att, ownerRow, plan });
+        await audit.logInTransaction(tx, {
+          actorId: actor.staffId,
+          action: config2.actions.delete,
+          resourceType: config2.resourceType,
+          resourceId: id,
+          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
+        });
+      });
+      log.info(config2.events.delete, { id, fileId });
+      return config2.reload(id);
+    },
+    async getAttachmentFile(id, fileId) {
+      if (config2.ownerExists && !await config2.ownerExists(id)) return null;
+      const att = await db.queryOne(
+        `SELECT ${config2.selectColumns} FROM ${config2.table} WHERE id = ? AND ${config2.ownerColumn} = ?`,
+        [fileId, id]
+      );
+      if (!att) return null;
+      const obj = await storage.get(att.file_key);
+      if (!obj) return null;
+      return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime };
+    }
+  };
+}
+__name(createAttachmentSuite, "createAttachmentSuite");
+
 // src/domain/exercise-bank/pure.ts
 function normalizeExerciseTitle(raw2) {
   return raw2.replace(/\s+/g, " ").trim();
@@ -36035,18 +36121,6 @@ function sortFocusKeys(keys) {
 __name(sortFocusKeys, "sortFocusKeys");
 
 // src/domain/exercise-bank/service.ts
-function concatSegments(segments) {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-__name(concatSegments, "concatSegments");
 function base64ToBytes(b64) {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
@@ -36135,6 +36209,16 @@ function assignmentRowToRecord(r) {
   };
 }
 __name(assignmentRowToRecord, "assignmentRowToRecord");
+function assertExercisePublished(row, title) {
+  if (row.published !== 1) {
+    throw new ConflictError(title !== void 0 ? `\u062A\u0645\u0631\u06CC\u0646 \xAB${title}\xBB \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0646\u06CC\u0633\u062A \u2014 \u0627\u0628\u062A\u062F\u0627 \u0622\u0646 \u0631\u0627 \u0645\u0646\u062A\u0634\u0631 \u06A9\u0646\u06CC\u062F` : "\u062A\u0645\u0631\u06CC\u0646 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0646\u06CC\u0633\u062A \u2014 \u0627\u0628\u062A\u062F\u0627 \u0622\u0646 \u0631\u0627 \u0645\u0646\u062A\u0634\u0631 \u06A9\u0646\u06CC\u062F");
+  }
+}
+__name(assertExercisePublished, "assertExercisePublished");
+function pageSizeOf(rawPageSize) {
+  return Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
+}
+__name(pageSizeOf, "pageSizeOf");
 var ASSIGNMENT_SELECT = `
   SELECT a.id, a.exercise_id, a.student_id, a.assigned_by, a.assigned_via, a.note, a.status, a.created_at,
          a.feedback, a.graded_by, a.graded_at, gs.full_name AS graded_by_name,
@@ -36284,6 +36368,19 @@ function createExerciseBankService(deps) {
     );
   }
   __name(getExerciseRow, "getExerciseRow");
+  async function requireExerciseRow(id) {
+    const row = await getExerciseRow(id);
+    if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
+    return row;
+  }
+  __name(requireExerciseRow, "requireExerciseRow");
+  async function fileFromStorage(fileKey, fileName, fileMime) {
+    if (!fileKey || !fileName) return null;
+    const obj = await storage.get(fileKey);
+    if (!obj) return null;
+    return { bytes: obj.bytes, filename: fileName, mime: fileMime ?? obj.mime };
+  }
+  __name(fileFromStorage, "fileFromStorage");
   async function resolveCoCreator(raw2, creatorId) {
     if (raw2 === void 0 || raw2 === null || String(raw2).trim() === "") return null;
     const coId = String(raw2).trim();
@@ -36333,25 +36430,6 @@ function createExerciseBankService(deps) {
     };
   }
   __name(validatePreparedBytes, "validatePreparedBytes");
-  async function assertAttachment(exerciseId, fileId) {
-    const att = await db.queryOne(
-      `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
-         FROM exercise_attachments WHERE id = ? AND exercise_id = ?`,
-      [fileId, exerciseId]
-    );
-    if (!att) throw new NotFoundError("\u0641\u0627\u06CC\u0644 \u062A\u0645\u0631\u06CC\u0646");
-    return att;
-  }
-  __name(assertAttachment, "assertAttachment");
-  function bytesToBase64Str4(bytes) {
-    let bin = "";
-    const CHUNK = 32768;
-    for (let i = 0; i < bytes.length; i += CHUNK) {
-      bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-    }
-    return btoa(bin);
-  }
-  __name(bytesToBase64Str4, "bytesToBase64Str");
   async function itemsForPackages(packageIds) {
     const map2 = /* @__PURE__ */ new Map();
     if (packageIds.length === 0) return map2;
@@ -36398,6 +36476,71 @@ function createExerciseBankService(deps) {
     };
   }
   __name(packageRowToRecord, "packageRowToRecord");
+  async function getExerciseRecord(id) {
+    const row = await getExerciseRow(id);
+    if (!row) return null;
+    const tagMap = await tagsForExercises([id]);
+    const files = await attachmentsOf(id);
+    const focusMap = await focusForExercises([id]);
+    return rowToRecord5(row, tagMap.get(id) ?? [], files, focusMap.get(id) ?? []);
+  }
+  __name(getExerciseRecord, "getExerciseRecord");
+  const attachments = createAttachmentSuite({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertStaffRole,
+    assertOwner: /* @__PURE__ */ __name(async (id) => requireExerciseRow(id), "assertOwner"),
+    ownerExists: /* @__PURE__ */ __name(async (id) => await getExerciseRow(id) !== null, "ownerExists"),
+    reload: /* @__PURE__ */ __name(async (id) => await getExerciseRecord(id), "reload"),
+    prefix: "exercise",
+    table: "exercise_attachments",
+    ownerTable: "exercises",
+    ownerColumn: "exercise_id",
+    selectColumns: "id, exercise_id, file_key, file_name, file_mime, file_size, created_at",
+    ownerMissingMessage: "\u062A\u0645\u0631\u06CC\u0646",
+    fileMissingMessage: "\u0641\u0627\u06CC\u0644 \u062A\u0645\u0631\u06CC\u0646",
+    resourceType: "exercise",
+    actions: { add: "exercise.files.added", begin: "exercise.file.upload.began", delete: "exercise.file.deleted" },
+    events: { add: "exercise.files.added", begin: "exercise.file.upload.began", complete: "exercise.files.chunked.completed", delete: "exercise.file.deleted" },
+    perUploadMax: MAX_EXERCISE_FILES_PER_UPLOAD,
+    countMax: MAX_EXERCISE_ATTACHMENT_COUNT,
+    countNoun: "\u062A\u0645\u0631\u06CC\u0646",
+    formatCount: String,
+    enforceCountOnAdd: false,
+    prepare: /* @__PURE__ */ __name((f) => validatePreparedBytes(f), "prepare"),
+    primary: {
+      hasPrimary: /* @__PURE__ */ __name((ownerRow) => Boolean(ownerRow.file_key), "hasPrimary"),
+      promote: /* @__PURE__ */ __name(async (tx, ownerId, key, prepared) => {
+        await tx.execute(
+          `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
+          [prepared.filename, prepared.mime, prepared.size, key, ownerId]
+        );
+      }, "promote")
+    },
+    planDelete: /* @__PURE__ */ __name(async (ownerId, att) => {
+      const remaining = await db.query(
+        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
+           FROM exercise_attachments WHERE exercise_id = ? ORDER BY created_at, rowid`,
+        [ownerId]
+      );
+      return remaining.find((a) => a.id !== att.id) ?? null;
+    }, "planDelete"),
+    onDeleteTx: /* @__PURE__ */ __name(async ({ tx, ownerId, att, ownerRow, plan }) => {
+      const row = ownerRow;
+      const next = plan;
+      if (row.file_key === att.file_key) {
+        await tx.execute(
+          `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
+          [next?.file_name ?? null, next?.file_mime ?? null, next?.file_size ?? null, next?.file_key ?? null, ownerId]
+        );
+      }
+    }, "onDeleteTx"),
+    onStorageDeleteError: /* @__PURE__ */ __name((err, key) => {
+      log.warn("exercise.attachment.storage.delete.failed", { key, error: String(err) });
+    }, "onStorageDeleteError")
+  });
   return {
     storageName: storage.name,
     limits: {
@@ -36418,8 +36561,7 @@ function createExerciseBankService(deps) {
       return new Set(rows.map((r) => r.id));
     },
     async list(filters, _actor) {
-      const rawPageSize = filters.pageSize;
-      const pageSize = Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
+      const pageSize = pageSizeOf(filters.pageSize);
       const page2 = clampPage(filters.page);
       const conds = ["e.deleted_at IS NULL"];
       const params = [];
@@ -36583,12 +36725,7 @@ function createExerciseBankService(deps) {
       return { counts };
     },
     async getById(id) {
-      const row = await getExerciseRow(id);
-      if (!row) return null;
-      const tagMap = await tagsForExercises([id]);
-      const files = await attachmentsOf(id);
-      const focusMap = await focusForExercises([id]);
-      return rowToRecord5(row, tagMap.get(id) ?? [], files, focusMap.get(id) ?? []);
+      return getExerciseRecord(id);
     },
     async create(input2, actor) {
       assertStaffRole(actor);
@@ -36657,8 +36794,7 @@ function createExerciseBankService(deps) {
     },
     async update(id, input2, actor) {
       assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
+      const row = await requireExerciseRow(id);
       const title = input2.title !== void 0 ? normalizeExerciseTitle(input2.title) : void 0;
       if (title !== void 0 && title.length < 2) throw new ValidationError("\u0639\u0646\u0648\u0627\u0646 \u062A\u0645\u0631\u06CC\u0646 \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A");
       const coCreatorId = input2.coCreatedBy !== void 0 ? await resolveCoCreator(input2.coCreatedBy, row.created_by) : void 0;
@@ -36734,8 +36870,7 @@ function createExerciseBankService(deps) {
       if (actor.role !== "manager") {
         throw new ForbiddenError("\u062A\u063A\u06CC\u06CC\u0631 \u0633\u0627\u0632\u0646\u062F\u0647\u0654 \u062A\u0645\u0631\u06CC\u0646 \u0641\u0642\u0637 \u062A\u0648\u0633\u0637 \u0645\u062F\u06CC\u0631 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
       }
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
+      const row = await requireExerciseRow(id);
       const ownerRow = await db.queryOne(
         `SELECT id FROM staff WHERE id = ? AND active = 1`,
         [input2.staffId]
@@ -36767,8 +36902,7 @@ function createExerciseBankService(deps) {
     },
     async softDelete(id, actor) {
       assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
+      const row = await requireExerciseRow(id);
       await db.transaction(async (tx) => {
         await tx.execute(`UPDATE exercises SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`, [id]);
         await audit.logInTransaction(tx, {
@@ -36783,8 +36917,7 @@ function createExerciseBankService(deps) {
     },
     async putFile(id, file2, actor) {
       assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
+      const row = await requireExerciseRow(id);
       const prepared = await validateFile(file2);
       const first = (await attachmentsOf(id))[0] ?? null;
       const key = first ? row.file_key : `exercise/${id}`;
@@ -36823,187 +36956,15 @@ function createExerciseBankService(deps) {
       const updated = await this.getById(id);
       return updated;
     },
-    async addFiles(id, files, actor) {
-      assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError("\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u0627\u06CC\u0644 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
-      if (files.length > MAX_EXERCISE_FILES_PER_UPLOAD) {
-        throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_EXERCISE_FILES_PER_UPLOAD} \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0647\u0631 \u0628\u0627\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC`);
-      }
-      const preparedList = files.map((f) => validatePreparedBytes(f));
-      const hasPrimary = Boolean(row.file_key);
-      let firstMeta = null;
-      for (let i = 0; i < preparedList.length; i += 1) {
-        const prepared = preparedList[i];
-        const attId = crypto.randomUUID();
-        const key = `exercise/${id}/${attId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO exercise_attachments (id, exercise_id, file_key, file_name, file_mime, file_size)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [attId, id, key, prepared.filename, prepared.mime, prepared.size]
-          );
-          if (!hasPrimary && i === 0) {
-            await tx.execute(
-              `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
-              [prepared.filename, prepared.mime, prepared.size, key, id]
-            );
-          }
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: "exercise.files.added",
-            resourceType: "exercise",
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-        if (!hasPrimary && i === 0) firstMeta = { ...prepared, key };
-      }
-      log.info("exercise.files.added", { id, count: preparedList.length, promotedPrimary: Boolean(firstMeta) });
-      const updated = await this.getById(id);
-      return updated;
-    },
-    async beginChunkedUpload(id, input2, actor) {
-      assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
-      const prepared = validatePreparedBytes({ filename: input2.filename, mimeType: input2.mimeType, segments: [], size: input2.size });
-      const countRow = await db.queryOne(`SELECT COUNT(*) AS n FROM exercise_attachments WHERE exercise_id = ?`, [id]);
-      if ((countRow?.n ?? 0) >= MAX_EXERCISE_ATTACHMENT_COUNT) {
-        throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_EXERCISE_ATTACHMENT_COUNT} \u0641\u0627\u06CC\u0644 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646`);
-      }
-      const attId = crypto.randomUUID();
-      const key = `exercise/${id}/${attId}`;
-      const hasPrimary = Boolean(row.file_key);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO exercise_attachments (id, exercise_id, file_key, file_name, file_mime, file_size)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [attId, id, key, prepared.filename, prepared.mime, prepared.size]
-        );
-        if (!hasPrimary) {
-          await tx.execute(
-            `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
-            [prepared.filename, prepared.mime, prepared.size, key, id]
-          );
-        }
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "exercise.file.upload.began",
-          resourceType: "exercise",
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: prepared.size } }
-        });
-      });
-      log.info("exercise.file.upload.began", { id, fileId: attId, size: prepared.size });
-      return { fileId: attId };
-    },
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertStaffRole(actor);
-      await assertAttachment(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError("\u0634\u0645\u0627\u0631\u0647 \u062A\u06A9\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
-      if (bytes.length === 0) throw new ValidationError("\u062A\u06A9\u0647\u0654 \u062E\u0627\u0644\u06CC");
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) {
-        throw new ValidationError("\u062D\u062C\u0645 \u062A\u06A9\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
-      }
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [`exercise/${id}/${fileId}`, seq, bytesToBase64Str4(bytes)]
-      );
-      return { received: bytes.length };
-    },
-    async completeChunkedUpload(id, fileId, actor) {
-      assertStaffRole(actor);
-      const att = await assertAttachment(id, fileId);
-      const stat = await db.queryOne(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [att.file_key]
-      );
-      const expectedRows = Math.ceil(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const expectedB64 = Math.ceil(att.file_size / 3) * 4;
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError("\u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0646\u0627\u0642\u0635 \u0627\u0633\u062A \u2014 \u062A\u06A9\u0647\u200C\u0647\u0627 \u0628\u0627 \u062D\u062C\u0645 \u0627\u0639\u0644\u0627\u0645\u200C\u0634\u062F\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A\u0646\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0631\u0627 \u062D\u0630\u0641 \u06A9\u0646\u06CC\u062F");
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE exercises SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "exercise.files.added",
-          resourceType: "exercise",
-          resourceId: id,
-          changes: { filename: { from: null, to: att.file_name }, sizeBytes: { from: null, to: att.file_size }, mode: { from: null, to: "chunked" } }
-        });
-      });
-      log.info("exercise.files.chunked.completed", { id, fileId, size: att.file_size });
-      const updated = await this.getById(id);
-      return updated;
-    },
-    async deleteAttachment(id, fileId, actor) {
-      assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
-      const att = await db.queryOne(
-        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
-           FROM exercise_attachments WHERE id = ? AND exercise_id = ?`,
-        [fileId, id]
-      );
-      if (!att) throw new NotFoundError("\u0641\u0627\u06CC\u0644 \u062A\u0645\u0631\u06CC\u0646");
-      const remaining = await db.query(
-        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
-           FROM exercise_attachments WHERE exercise_id = ? ORDER BY created_at, rowid`,
-        [id]
-      );
-      const next = remaining.find((a) => a.id !== att.id) ?? null;
-      await storage.delete(att.file_key).catch((err) => log.warn("exercise.attachment.storage.delete.failed", { key: att.file_key, error: String(err) }));
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM exercise_attachments WHERE id = ?`, [att.id]);
-        if (row.file_key === att.file_key) {
-          await tx.execute(
-            `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
-            [next?.file_name ?? null, next?.file_mime ?? null, next?.file_size ?? null, next?.file_key ?? null, id]
-          );
-        }
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "exercise.file.deleted",
-          resourceType: "exercise",
-          resourceId: id,
-          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
-        });
-      });
-      log.info("exercise.file.deleted", { id, fileId });
-      const updated = await this.getById(id);
-      return updated;
-    },
-    async getAttachmentFile(id, fileId) {
-      const row = await getExerciseRow(id);
-      if (!row) return null;
-      const att = await db.queryOne(
-        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size
-           FROM exercise_attachments WHERE id = ? AND exercise_id = ?`,
-        [fileId, id]
-      );
-      if (!att) return null;
-      const obj = await storage.get(att.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime };
-    },
+    addFiles: attachments.addFiles,
+    beginChunkedUpload: attachments.beginChunkedUpload,
+    putUploadChunk: attachments.putUploadChunk,
+    completeChunkedUpload: attachments.completeChunkedUpload,
+    deleteAttachment: attachments.deleteAttachment,
+    getAttachmentFile: attachments.getAttachmentFile,
     async getFile(id) {
       const row = await getExerciseRow(id);
-      if (!row || !row.file_key || !row.file_name) return null;
-      const obj = await storage.get(row.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
+      return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
     },
     async mintDownloadToken(exerciseId, fileId) {
       const exp = Math.floor(Date.now() / 1e3) + EXB_DOWNLOAD_TTL_SECONDS;
@@ -37053,14 +37014,9 @@ function createExerciseBankService(deps) {
           [verified.fileId, id]
         );
         if (!att) return null;
-        const obj2 = await storage.get(att.file_key);
-        if (!obj2) return null;
-        return { bytes: obj2.bytes, filename: att.file_name, mime: att.file_mime ?? obj2.mime };
+        return fileFromStorage(att.file_key, att.file_name, att.file_mime);
       }
-      if (!row.file_key || !row.file_name) return null;
-      const obj = await storage.get(row.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
+      return fileFromStorage(row.file_key, row.file_name, row.file_mime);
     },
     async categories() {
       const rows = await db.query(
@@ -37095,8 +37051,7 @@ function createExerciseBankService(deps) {
       }));
     },
     async listPackages(filters, _actor) {
-      const rawPageSize = filters.pageSize;
-      const pageSize = Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
+      const pageSize = pageSizeOf(filters.pageSize);
       const page2 = clampPage(filters.page);
       const conds = ["p.deleted_at IS NULL"];
       const params = [];
@@ -37368,7 +37323,7 @@ function createExerciseBankService(deps) {
         for (const exId of ids) {
           const r = byId.get(exId);
           if (!r || r.deleted_at) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
-          if (r.published !== 1) throw new ConflictError(`\u062A\u0645\u0631\u06CC\u0646 \xAB${r.title}\xBB \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0646\u06CC\u0633\u062A \u2014 \u0627\u0628\u062A\u062F\u0627 \u0622\u0646 \u0631\u0627 \u0645\u0646\u062A\u0634\u0631 \u06A9\u0646\u06CC\u062F`);
+          assertExercisePublished(r, r.title);
         }
         exercises = ids.map((exId) => ({ id: exId, title: byId.get(exId).title }));
       }
@@ -37610,7 +37565,7 @@ function createExerciseBankService(deps) {
         [input2.exerciseId]
       );
       if (!row || row.deleted_at) throw new NotFoundError("\u062A\u0645\u0631\u06CC\u0646");
-      if (row.published !== 1) throw new ConflictError("\u062A\u0645\u0631\u06CC\u0646 \u0645\u0646\u062A\u0634\u0631\u0634\u062F\u0647 \u0646\u06CC\u0633\u062A \u2014 \u0627\u0628\u062A\u062F\u0627 \u0622\u0646 \u0631\u0627 \u0645\u0646\u062A\u0634\u0631 \u06A9\u0646\u06CC\u062F");
+      assertExercisePublished(row);
       const student = await db.queryOne(
         `SELECT id, first_name, last_name FROM students WHERE id = ? AND active = 1`,
         [input2.studentId]
@@ -37662,22 +37617,7 @@ function createExerciseBankService(deps) {
           LIMIT ?`,
         params
       );
-      return rows.map((r) => ({
-        id: r.id,
-        exerciseId: r.exercise_id,
-        exerciseTitle: r.exercise_title,
-        studentId: r.student_id,
-        studentName: `${r.first_name} ${r.last_name}`,
-        assignedBy: r.assigned_by,
-        via: r.assigned_via,
-        note: r.note,
-        status: r.status,
-        createdAt: r.created_at,
-        feedback: r.feedback,
-        gradedBy: r.graded_by,
-        gradedByName: r.graded_by_name,
-        gradedAt: r.graded_at
-      }));
+      return rows.map((r) => assignmentRowToRecord(r));
     },
     async gradeAssignment(assignmentId, input2, actor) {
       const feedback = input2.feedback.replace(/\s+/g, " ").trim();
@@ -37736,14 +37676,8 @@ function createExerciseBankService(deps) {
       if (unique.length === 0) return { mode: "none" };
       const placeholders = unique.map(() => "?").join(", ");
       const pendingRows = await db.query(
-        `SELECT a.id, a.exercise_id, a.student_id, a.assigned_by, a.assigned_via, a.note, a.status, a.created_at,
-                a.feedback, a.graded_by, a.graded_at, gs.full_name AS graded_by_name,
-                e.title AS exercise_title, s.first_name, s.last_name
-           FROM exercise_assignments a
-           JOIN exercises e ON e.id = a.exercise_id AND e.deleted_at IS NULL
-           JOIN students s ON s.id = a.student_id
-           LEFT JOIN staff gs ON gs.id = a.graded_by
-          WHERE a.student_id IN (${placeholders}) AND a.status = 'assigned'
+        `${ASSIGNMENT_SELECT}
+          WHERE a.student_id IN (${placeholders}) AND a.status = 'assigned' AND e.deleted_at IS NULL
           ORDER BY a.created_at DESC, a.id DESC`,
         unique
       );
@@ -37758,15 +37692,9 @@ function createExerciseBankService(deps) {
       }
       const windowLabel = `-${SUBMISSION_ATTACH_WINDOW_HOURS} hours`;
       const extraRow = await db.queryOne(
-        `SELECT a.id, a.exercise_id, a.student_id, a.assigned_by, a.assigned_via, a.note, a.status, a.created_at,
-                a.feedback, a.graded_by, a.graded_at, gs.full_name AS graded_by_name,
-                e.title AS exercise_title, s.first_name, s.last_name
-           FROM exercise_submissions sub
-           JOIN exercise_assignments a ON a.id = sub.assignment_id AND a.status != 'cancelled'
-           JOIN exercises e ON e.id = a.exercise_id AND e.deleted_at IS NULL
-           JOIN students s ON s.id = a.student_id
-           LEFT JOIN staff gs ON gs.id = a.graded_by
-          WHERE sub.student_id IN (${placeholders}) AND sub.created_at >= datetime('now', ?)
+        `${ASSIGNMENT_SELECT}
+          JOIN exercise_submissions sub ON sub.assignment_id = a.id
+          WHERE a.status != 'cancelled' AND e.deleted_at IS NULL AND sub.student_id IN (${placeholders}) AND sub.created_at >= datetime('now', ?)
           ORDER BY sub.created_at DESC, sub.id DESC
           LIMIT 1`,
         [...unique, windowLabel]
@@ -37886,10 +37814,7 @@ function createExerciseBankService(deps) {
         `SELECT file_key, file_name, file_mime FROM exercise_submissions WHERE id = ?`,
         [submissionId]
       );
-      if (!row || !row.file_key || !row.file_name) return null;
-      const obj = await storage.get(row.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
+      return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
     }
   };
 }
@@ -38996,6 +38921,14 @@ function faNum2(s) {
   return String(s).replace(/[0-9]/g, (d) => "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9"[Number(d)]);
 }
 __name(faNum2, "faNum");
+function faRangedInt(raw2, min, max, failMessage) {
+  const n = typeof raw2 === "number" ? raw2 : Number(String(raw2 ?? "").trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d))));
+  if (!Number.isInteger(n) || n < min || n > max) {
+    throw new ValidationError(failMessage);
+  }
+  return n;
+}
+__name(faRangedInt, "faRangedInt");
 function validateTypeDefinition(input2) {
   const keys = /* @__PURE__ */ new Set();
   const isChecklist = input2.category === "checklist";
@@ -39302,11 +39235,7 @@ var SENSORY_CHIP_BANDS = [
   { max: 6, label: "\u062D\u0633\u0627\u0633\u06CC\u062A \u0642\u0627\u0628\u0644 \u062A\u0648\u062C\u0647", color: "danger", advice: "\u062D\u0633\u0627\u0633\u06CC\u062A \u0642\u0627\u0628\u0644 \u062A\u0648\u062C\u0647 \u2014 \u062F\u0631 \u0686\u06CC\u062F\u0645\u0627\u0646 \u0645\u062F\u0627\u062E\u0644\u0647 \u0648 \u0647\u0645\u0627\u0647\u0646\u06AF\u06CC \u062E\u0627\u0646\u0647/\u0645\u062F\u0631\u0633\u0647 \u0644\u062D\u0627\u0638 \u0634\u0648\u062F\u061B \u0627\u0628\u0632\u0627\u0631 \u062D\u0633\u06CC \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u062F\u0631 \u0635\u0648\u0631\u062A \u062A\u062F\u0627\u0648\u0645 \u0628\u0631\u0631\u0633\u06CC \u0634\u0648\u062F." }
 ];
 function sensoryChipNumber(raw2, label) {
-  const n = typeof raw2 === "number" ? raw2 : Number(String(raw2 ?? "").trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d))));
-  if (!Number.isInteger(n) || n < 0 || n > 2) {
-    throw new ValidationError(`\u0633\u0637\u062D \xAB${label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F`);
-  }
-  return n;
+  return faRangedInt(raw2, 0, 2, `\u0633\u0637\u062D \xAB${label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F`);
 }
 __name(sensoryChipNumber, "sensoryChipNumber");
 function validateSensoryChipLevels(values) {
@@ -39380,11 +39309,7 @@ var READ_CORE_BANDS = [
   { max: 10, label: "\u0636\u0639\u0641 \u0622\u0634\u06A9\u0627\u0631", color: "danger", advice: "\u0636\u0639\u0641 \u0622\u0634\u06A9\u0627\u0631 \u062F\u0631 \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 \u2014 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0647\u062F\u0641\u0645\u0646\u062F \u062E\u0648\u0627\u0646\u062F\u0646 (\u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u0645\u0644\u0627\u06A9\u06CC + \u067E\u0631\u0648\u0628) \u0622\u063A\u0627\u0632 \u0634\u0648\u062F." }
 ];
 function readCoreNumber(raw2, label) {
-  const n = typeof raw2 === "number" ? raw2 : Number(String(raw2 ?? "").trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d))));
-  if (!Number.isInteger(n) || n < 0 || n > 2) {
-    throw new ValidationError(`\u0633\u0637\u062D \xAB${label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F`);
-  }
-  return n;
+  return faRangedInt(raw2, 0, 2, `\u0633\u0637\u062D \xAB${label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F`);
 }
 __name(readCoreNumber, "readCoreNumber");
 function validateReadCoreLevels(values) {
@@ -39541,11 +39466,7 @@ var PROBE_FIELD_SPECS = {
   ]
 };
 function probeNumber(raw2, spec) {
-  const n = typeof raw2 === "number" ? raw2 : Number(String(raw2 ?? "").trim().replace(/[۰-۹]/g, (d) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(d))));
-  if (!Number.isInteger(n) || n < spec.min || n > spec.max) {
-    throw new ValidationError(`\xAB${spec.label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 ${faNum2(spec.min)} \u062A\u0627 ${faNum2(spec.max)} \u0628\u0627\u0634\u062F`);
-  }
-  return n;
+  return faRangedInt(raw2, spec.min, spec.max, `\xAB${spec.label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 ${faNum2(spec.min)} \u062A\u0627 ${faNum2(spec.max)} \u0628\u0627\u0634\u062F`);
 }
 __name(probeNumber, "probeNumber");
 function validateProbeValues(area, values) {
@@ -39797,13 +39718,7 @@ var REHAB_FX_BANDS = [
   { max: 4, label: "\u06AF\u06CC\u0631\u0647\u0627\u06CC \u0646\u0642\u0637\u0647\u200C\u0627\u06CC \u2014 \u0645\u062F\u0627\u062E\u0644\u0647\u0654 \u062D\u06CC\u0637\u0647\u200C\u0627\u06CC \u0647\u062F\u0641\u0645\u0646\u062F", color: "warn", advice: "\u062A\u0631\u06A9\u06CC\u0628 \u0642\u0648\u062A/\u0636\u0639\u0641 \u0646\u0642\u0637\u0647\u200C\u0627\u06CC \u0627\u0633\u062A \u2014 \u0645\u062F\u0627\u062E\u0644\u0647 \u0627\u0632 \u062D\u06CC\u0637\u0647\u200C\u0647\u0627\u06CC \u0636\u0639\u06CC\u0641 \u0622\u063A\u0627\u0632 \u0648 \u062D\u06CC\u0637\u0647\u200C\u0647\u0627\u06CC \u0642\u0648\u062A \u0628\u0647\u200C\u0639\u0646\u0648\u0627\u0646 \u067E\u0644 \u0627\u0646\u06AF\u06CC\u0632\u0634\u06CC \u0628\u0647\u200C\u06A9\u0627\u0631 \u0631\u0648\u062F\u061B \u0628\u0627\u0632\u0633\u0646\u062C\u06CC \u06F8 \u062A\u0627 \u06F1\u06F2 \u062C\u0644\u0633\u0647." },
   { max: 2147483647, label: "\u0646\u06CC\u0645\u200C\u0631\u062E \u067E\u0627\u06CC\u0647 \u062F\u0631 \u0627\u0646\u062A\u0638\u0627\u0631", color: "ok", advice: "\u0646\u06CC\u0645\u200C\u0631\u062E \u067E\u0627\u06CC\u0647 \u062F\u0631 \u0627\u0646\u062A\u0638\u0627\u0631 \u0633\u0646 \u0627\u0633\u062A \u2014 \u0645\u062F\u0627\u062E\u0644\u0647 \u0631\u0648\u06CC \u0627\u0647\u062F\u0627\u0641 \u0639\u0645\u0644\u06A9\u0631\u062F\u06CC \u062E\u0627\u0646\u0648\u0627\u062F\u0647\u200C\u0645\u062D\u0648\u0631 \u0648 \u067E\u0627\u06CC\u0634 \u062C\u0644\u0633\u0647\u200C\u0628\u0647\u200C\u062C\u0644\u0633\u0647 \u0627\u062F\u0627\u0645\u0647 \u06CC\u0627\u0628\u062F." }
 ];
-var rehabFxNumber = /* @__PURE__ */ __name((raw2, d) => {
-  const n = typeof raw2 === "number" ? raw2 : Number(String(raw2 ?? "").trim().replace(/[۰-۹]/g, (c) => String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(c))));
-  if (!Number.isInteger(n) || n < d.min || n > d.max) {
-    throw new ValidationError(`\xAB${d.label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 ${faNum2(d.min)} \u062A\u0627 ${faNum2(d.max)} \u0628\u0627\u0634\u062F (${d.unit})`);
-  }
-  return n;
-}, "rehabFxNumber");
+var rehabFxNumber = /* @__PURE__ */ __name((raw2, d) => faRangedInt(raw2, d.min, d.max, `\xAB${d.label}\xBB \u0628\u0627\u06CC\u062F \u0628\u06CC\u0646 ${faNum2(d.min)} \u062A\u0627 ${faNum2(d.max)} \u0628\u0627\u0634\u062F (${d.unit})`), "rehabFxNumber");
 function rehabFxDomainBand(d, value) {
   const OK = { max: 0, label: "\u062F\u0631 \u0627\u0646\u062A\u0638\u0627\u0631", color: "ok", advice: REHAB_FX_BANDS[2].advice };
   const WARN = { max: 0, label: "\u0645\u0631\u0632\u06CC", color: "warn", advice: REHAB_FX_BANDS[1].advice };
@@ -42336,78 +42251,80 @@ function createCaseEventsService(deps) {
     if (!row) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
   }
   __name(assertStudent, "assertStudent");
-  async function ensureSensoryChipType() {
-    const existing = await loadTypeRowByKey(SENSORY_CHIP_KEY);
+  async function ensureTypeRow(key, build) {
+    const existing = await loadTypeRowByKey(key);
     if (existing) return existing;
+    const spec = build();
     await db.execute(
       `INSERT OR IGNORE INTO case_event_types
          (id, key, title, description, category, icon, family_fillable, fields, bands, subscales, tags, audience, active, created_by, is_system, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'checklist', ?, 0, ?, ?, ?, NULL, 'family', 0, 'seed-', 1, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, NULL, ?, 0, 'seed-', 1, ?, ?)`,
       [
-        SENSORY_CHIP_TYPE_ID,
-        SENSORY_CHIP_KEY,
-        "\u0686\u06CC\u067E \u063A\u0631\u0628\u0627\u0644\u06AF\u0631\u06CC \u062D\u0633\u06CC \u2014 \u062B\u0628\u062A \u062F\u0631\u0645\u0627\u0646\u06AF\u0631",
-        "\u0633\u0647 \u0645\u0634\u0627\u0647\u062F\u0647\u0654 \u06A9\u0648\u062A\u0627\u0647 \u062D\u0633\u06CC (\u0635\u062F\u0627\u060C \u0646\u0648\u0631\u060C \u0644\u0645\u0633 \u0648 \u0628\u0627\u0641\u062A) \u062F\u0631 \u0633\u0647 \u0633\u0637\u062D \u2014 \u0627\u0628\u0632\u0627\u0631 \u0645\u06CC\u06A9\u0631\u0648\u06CC \u062F\u0648\u06A9\u0644\u06CC\u06A9\u06CC \u062A\u0628 \u0634\u0646\u0627\u0633\u0627\u06CC\u06CC\u061B \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 \u0627\u0628\u0632\u0627\u0631 \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u062D\u0633\u06CC \u0646\u06CC\u0633\u062A.",
-        "\u{1F442}",
-        JSON.stringify(SENSORY_CHIP_FIELDS),
-        JSON.stringify(SENSORY_CHIP_BANDS),
-        JSON.stringify(SENSORY_CHIP_SUBSCALES),
+        spec.typeId,
+        spec.key,
+        spec.title,
+        spec.description,
+        spec.category,
+        spec.icon,
+        spec.fieldsJson,
+        spec.bandsJson,
+        spec.subscalesJson,
+        spec.audience,
         now().toISOString(),
         now().toISOString()
       ]
     );
-    const row = await loadTypeRowByKey(SENSORY_CHIP_KEY);
-    if (!row) throw new ConflictError("\u062B\u0628\u062A type \u0686\u06CC\u067E \u062D\u0633\u06CC \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F");
+    const row = await loadTypeRowByKey(spec.key);
+    if (!row) throw new ConflictError(spec.failMessage);
     return row;
+  }
+  __name(ensureTypeRow, "ensureTypeRow");
+  async function ensureSensoryChipType() {
+    return ensureTypeRow(SENSORY_CHIP_KEY, () => ({
+      typeId: SENSORY_CHIP_TYPE_ID,
+      key: SENSORY_CHIP_KEY,
+      title: "\u0686\u06CC\u067E \u063A\u0631\u0628\u0627\u0644\u06AF\u0631\u06CC \u062D\u0633\u06CC \u2014 \u062B\u0628\u062A \u062F\u0631\u0645\u0627\u0646\u06AF\u0631",
+      description: "\u0633\u0647 \u0645\u0634\u0627\u0647\u062F\u0647\u0654 \u06A9\u0648\u062A\u0627\u0647 \u062D\u0633\u06CC (\u0635\u062F\u0627\u060C \u0646\u0648\u0631\u060C \u0644\u0645\u0633 \u0648 \u0628\u0627\u0641\u062A) \u062F\u0631 \u0633\u0647 \u0633\u0637\u062D \u2014 \u0627\u0628\u0632\u0627\u0631 \u0645\u06CC\u06A9\u0631\u0648\u06CC \u062F\u0648\u06A9\u0644\u06CC\u06A9\u06CC \u062A\u0628 \u0634\u0646\u0627\u0633\u0627\u06CC\u06CC\u061B \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 \u0627\u0628\u0632\u0627\u0631 \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u062D\u0633\u06CC \u0646\u06CC\u0633\u062A.",
+      icon: "\u{1F442}",
+      category: "checklist",
+      audience: "family",
+      fieldsJson: JSON.stringify(SENSORY_CHIP_FIELDS),
+      bandsJson: JSON.stringify(SENSORY_CHIP_BANDS),
+      subscalesJson: JSON.stringify(SENSORY_CHIP_SUBSCALES),
+      failMessage: "\u062B\u0628\u062A type \u0686\u06CC\u067E \u062D\u0633\u06CC \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F"
+    }));
   }
   __name(ensureSensoryChipType, "ensureSensoryChipType");
   async function ensureReadCoreType() {
-    const existing = await loadTypeRowByKey(READ_CORE_KEY);
-    if (existing) return existing;
-    await db.execute(
-      `INSERT OR IGNORE INTO case_event_types
-         (id, key, title, description, category, icon, family_fillable, fields, bands, subscales, tags, audience, active, created_by, is_system, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'checklist', ?, 0, ?, ?, ?, NULL, 'family', 0, 'seed-', 1, ?, ?)`,
-      [
-        READ_CORE_TYPE_ID,
-        READ_CORE_KEY,
-        "\u0686\u06CC\u067E \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 \u2014 \u062B\u0628\u062A \u062F\u0631\u0645\u0627\u0646\u06AF\u0631",
-        "\u067E\u0646\u062C \u0645\u0624\u0644\u0641\u0647\u0654 \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 (\u0622\u06AF\u0627\u0647\u06CC \u0648\u0627\u062C\u200C\u0634\u0646\u0627\u062E\u062A\u06CC\u060C \u0631\u0645\u0632\u06AF\u0634\u0627\u06CC\u06CC\u060C \u0631\u0648\u0627\u0646\u06CC\u060C \u0648\u0627\u0698\u06AF\u0627\u0646\u060C \u062F\u0631\u06A9 \u0645\u0637\u0644\u0628) \u062F\u0631 \u0633\u0647 \u0633\u0637\u062D \u2014 \u0627\u0628\u0632\u0627\u0631 \u0645\u06CC\u06A9\u0631\u0648\u06CC \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u0647\u0627\u0631\u062A\u200C\u0647\u0627\u061B \u067E\u0633 \u0627\u0632 \u062B\u0628\u062A\u060C \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0634\u0631\u0637\u06CC \u06AF\u0627\u0645 \u0628\u0639\u062F \u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 \u0627\u0644\u06AF\u0648\u06CC \u0645\u0624\u0644\u0641\u0647\u200C\u0647\u0627 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F. \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u062C\u0627\u0645\u0639 \u062E\u0648\u0627\u0646\u062F\u0646 \u0646\u06CC\u0633\u062A.",
-        "\u{1F4D6}",
-        JSON.stringify(READ_CORE_FIELDS),
-        JSON.stringify(READ_CORE_BANDS),
-        JSON.stringify(READ_CORE_SUBSCALES),
-        now().toISOString(),
-        now().toISOString()
-      ]
-    );
-    const row = await loadTypeRowByKey(READ_CORE_KEY);
-    if (!row) throw new ConflictError("\u062B\u0628\u062A type \u0686\u06CC\u067E \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F");
-    return row;
+    return ensureTypeRow(READ_CORE_KEY, () => ({
+      typeId: READ_CORE_TYPE_ID,
+      key: READ_CORE_KEY,
+      title: "\u0686\u06CC\u067E \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 \u2014 \u062B\u0628\u062A \u062F\u0631\u0645\u0627\u0646\u06AF\u0631",
+      description: "\u067E\u0646\u062C \u0645\u0624\u0644\u0641\u0647\u0654 \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 (\u0622\u06AF\u0627\u0647\u06CC \u0648\u0627\u062C\u200C\u0634\u0646\u0627\u062E\u062A\u06CC\u060C \u0631\u0645\u0632\u06AF\u0634\u0627\u06CC\u06CC\u060C \u0631\u0648\u0627\u0646\u06CC\u060C \u0648\u0627\u0698\u06AF\u0627\u0646\u060C \u062F\u0631\u06A9 \u0645\u0637\u0644\u0628) \u062F\u0631 \u0633\u0647 \u0633\u0637\u062D \u2014 \u0627\u0628\u0632\u0627\u0631 \u0645\u06CC\u06A9\u0631\u0648\u06CC \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u0647\u0627\u0631\u062A\u200C\u0647\u0627\u061B \u067E\u0633 \u0627\u0632 \u062B\u0628\u062A\u060C \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0634\u0631\u0637\u06CC \u06AF\u0627\u0645 \u0628\u0639\u062F \u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 \u0627\u0644\u06AF\u0648\u06CC \u0645\u0624\u0644\u0641\u0647\u200C\u0647\u0627 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F. \u062C\u0627\u06CC\u06AF\u0632\u06CC\u0646 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u062C\u0627\u0645\u0639 \u062E\u0648\u0627\u0646\u062F\u0646 \u0646\u06CC\u0633\u062A.",
+      icon: "\u{1F4D6}",
+      category: "checklist",
+      audience: "family",
+      fieldsJson: JSON.stringify(READ_CORE_FIELDS),
+      bandsJson: JSON.stringify(READ_CORE_BANDS),
+      subscalesJson: JSON.stringify(READ_CORE_SUBSCALES),
+      failMessage: "\u062B\u0628\u062A type \u0686\u06CC\u067E \u0647\u0633\u062A\u0647\u0654 \u062E\u0648\u0627\u0646\u062F\u0646 \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F"
+    }));
   }
   __name(ensureReadCoreType, "ensureReadCoreType");
   async function ensureRehabFxType() {
-    const existing = await loadTypeRowByKey(REHAB_FX_KEY);
-    if (existing) return existing;
-    await db.execute(
-      `INSERT OR IGNORE INTO case_event_types
-         (id, key, title, description, category, icon, family_fillable, fields, bands, subscales, tags, audience, active, created_by, is_system, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'session', ?, 0, ?, ?, NULL, NULL, 'staff', 0, 'seed-', 1, ?, ?)`,
-      [
-        REHAB_FX_TYPE_ID,
-        REHAB_FX_KEY,
-        "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0639\u0645\u0644\u06A9\u0631\u062F\u06CC \u062A\u0648\u0627\u0646\u0628\u062E\u0634\u06CC \u0630\u0647\u0646\u06CC \u2014 \u062B\u0628\u062A \u062F\u0631\u0645\u0627\u0646\u06AF\u0631",
-        "\u0634\u0634 \u062D\u06CC\u0637\u0647\u0654 \u0634\u0646\u0627\u062E\u062A\u06CC \u067E\u0627\u06CC\u0647 (\u062A\u0648\u062C\u0647 \u067E\u0627\u06CC\u062F\u0627\u0631\u060C \u062A\u0648\u062C\u0647 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC\u060C \u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC\u060C \u0628\u0627\u0632\u062F\u0627\u0631\u06CC\u060C \u0627\u0646\u0639\u0637\u0627\u0641 \u0630\u0647\u0646\u06CC\u060C \u062D\u0644 \u0645\u0633\u0626\u0644\u0647) \u0628\u0627 \u062F\u0627\u062F\u0647\u0654 \u062E\u0627\u0645 \u0639\u062F\u062F\u06CC \u0648 \u0633\u0637\u062D \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0647\u0631 \u062D\u06CC\u0637\u0647 \u2014 \u0622\u0632\u0645\u0648\u0646\u0650 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u062F\u0631 \u0645\u0631\u06A9\u0632 \u062D\u06CC\u0646 \u062C\u0644\u0633\u0647\u061B \u0645\u0644\u0627\u06A9\u200C\u0647\u0627 \u0627\u0632 \u0645\u0639\u06CC\u0627\u0631 \u0642\u0628\u0648\u0644\u06CC \u0645\u0647\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u06F7 \u062D\u06CC\u0637\u0647\u200C\u0627\u06CC (\u0631\u0634\u062F\u06CC-\u0645\u0644\u0627\u06A9\u06CC). \u062E\u0637 \u067E\u0627\u06CC\u0647\u0654 \u0645\u0633\u06CC\u0631 \u062A\u0648\u0627\u0646\u0628\u062E\u0634\u06CC \u0648 \u0645\u0628\u0646\u0627\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0628\u0647\u200C\u062C\u0644\u0633\u0647.",
-        "\u{1F9E0}",
-        JSON.stringify(rehabFxTypeFields()),
-        JSON.stringify(REHAB_FX_BANDS),
-        now().toISOString(),
-        now().toISOString()
-      ]
-    );
-    const row = await loadTypeRowByKey(REHAB_FX_KEY);
-    if (!row) throw new ConflictError("\u062B\u0628\u062A type \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0639\u0645\u0644\u06A9\u0631\u062F\u06CC \u062A\u0648\u0627\u0646\u0628\u062E\u0634\u06CC \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F");
-    return row;
+    return ensureTypeRow(REHAB_FX_KEY, () => ({
+      typeId: REHAB_FX_TYPE_ID,
+      key: REHAB_FX_KEY,
+      title: "\u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0639\u0645\u0644\u06A9\u0631\u062F\u06CC \u062A\u0648\u0627\u0646\u0628\u062E\u0634\u06CC \u0630\u0647\u0646\u06CC \u2014 \u062B\u0628\u062A \u062F\u0631\u0645\u0627\u0646\u06AF\u0631",
+      description: "\u0634\u0634 \u062D\u06CC\u0637\u0647\u0654 \u0634\u0646\u0627\u062E\u062A\u06CC \u067E\u0627\u06CC\u0647 (\u062A\u0648\u062C\u0647 \u067E\u0627\u06CC\u062F\u0627\u0631\u060C \u062A\u0648\u062C\u0647 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC\u060C \u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC\u060C \u0628\u0627\u0632\u062F\u0627\u0631\u06CC\u060C \u0627\u0646\u0639\u0637\u0627\u0641 \u0630\u0647\u0646\u06CC\u060C \u062D\u0644 \u0645\u0633\u0626\u0644\u0647) \u0628\u0627 \u062F\u0627\u062F\u0647\u0654 \u062E\u0627\u0645 \u0639\u062F\u062F\u06CC \u0648 \u0633\u0637\u062D \u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0647\u0631 \u062D\u06CC\u0637\u0647 \u2014 \u0622\u0632\u0645\u0648\u0646\u0650 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u062F\u0631 \u0645\u0631\u06A9\u0632 \u062D\u06CC\u0646 \u062C\u0644\u0633\u0647\u061B \u0645\u0644\u0627\u06A9\u200C\u0647\u0627 \u0627\u0632 \u0645\u0639\u06CC\u0627\u0631 \u0642\u0628\u0648\u0644\u06CC \u0645\u0647\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u0686\u06A9\u200C\u0644\u06CC\u0633\u062A \u06F7 \u062D\u06CC\u0637\u0647\u200C\u0627\u06CC (\u0631\u0634\u062F\u06CC-\u0645\u0644\u0627\u06A9\u06CC). \u062E\u0637 \u067E\u0627\u06CC\u0647\u0654 \u0645\u0633\u06CC\u0631 \u062A\u0648\u0627\u0646\u0628\u062E\u0634\u06CC \u0648 \u0645\u0628\u0646\u0627\u06CC \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0628\u0647\u200C\u062C\u0644\u0633\u0647.",
+      icon: "\u{1F9E0}",
+      category: "session",
+      audience: "staff",
+      fieldsJson: JSON.stringify(rehabFxTypeFields()),
+      bandsJson: JSON.stringify(REHAB_FX_BANDS),
+      subscalesJson: null,
+      failMessage: "\u062B\u0628\u062A type \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0639\u0645\u0644\u06A9\u0631\u062F\u06CC \u062A\u0648\u0627\u0646\u0628\u062E\u0634\u06CC \u0645\u0645\u06A9\u0646 \u0646\u0634\u062F"
+    }));
   }
   __name(ensureRehabFxType, "ensureRehabFxType");
   function assertEditor(actor, creatorId) {
@@ -42458,6 +42375,28 @@ function createCaseEventsService(deps) {
     }
   }
   __name(notifyFillResult, "notifyFillResult");
+  async function insertCompletedMicroEvent(spec) {
+    const id = crypto.randomUUID();
+    const occurredAt = now().toISOString();
+    await db.transaction(async (tx) => {
+      await tx.execute(
+        `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
+                                  status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
+        [id, spec.type.id, spec.studentId, spec.actor.staffId, occurredAt, JSON.stringify(spec.payload), JSON.stringify(spec.analysis), spec.summary, spec.actor.staffId, occurredAt, occurredAt]
+      );
+      await audit.logInTransaction(tx, {
+        actorId: spec.actor.staffId,
+        action: spec.auditAction,
+        resourceType: "case_event",
+        resourceId: id,
+        changes: spec.auditChanges
+      });
+    });
+    log.info(spec.logEvent, { id, ...spec.logData });
+    return eventRowToRecord(await getEventRow(id));
+  }
+  __name(insertCompletedMicroEvent, "insertCompletedMicroEvent");
   return {
     async listTypes(filters) {
       const conds = ["deleted_at IS NULL"];
@@ -42734,30 +42673,23 @@ function createCaseEventsService(deps) {
       const payload = buildSensoryChipPayload(levels);
       const analysis = analyzeSensoryChip(levels);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "case_event.sensory_chip_created",
-          resourceType: "case_event",
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            total: { from: null, to: analysis.score },
-            band: { from: null, to: analysis.band }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: "case_event.sensory_chip_created",
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          total: { from: null, to: analysis.score },
+          band: { from: null, to: analysis.band }
+        },
+        logEvent: "event.sensory_chip_created",
+        logData: { studentId, score: analysis.score, band: analysis.band }
       });
-      log.info("event.sensory_chip_created", { id, studentId, score: analysis.score, band: analysis.band });
-      return eventRowToRecord(await getEventRow(id));
     },
     async createReadCoreEvent(studentId, input2, actor) {
       await assertStudent(studentId);
@@ -42766,30 +42698,23 @@ function createCaseEventsService(deps) {
       const payload = buildReadCorePayload(levels);
       const analysis = analyzeReadCore(levels);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "case_event.read_core_created",
-          resourceType: "case_event",
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            total: { from: null, to: analysis.score },
-            band: { from: null, to: analysis.band }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: "case_event.read_core_created",
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          total: { from: null, to: analysis.score },
+          band: { from: null, to: analysis.band }
+        },
+        logEvent: "event.read_core_created",
+        logData: { studentId, score: analysis.score, band: analysis.band }
       });
-      log.info("event.read_core_created", { id, studentId, score: analysis.score, band: analysis.band });
-      return eventRowToRecord(await getEventRow(id));
     },
     async createProbeEvent(studentId, input2, actor) {
       await assertStudent(studentId);
@@ -42806,31 +42731,24 @@ function createCaseEventsService(deps) {
       const payload = buildProbePayload(area, values, result);
       const analysis = probeAnalysisOf(area, values, result);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "case_event.probe_created",
-          resourceType: "case_event",
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            area: { from: null, to: area },
-            pct: { from: null, to: result.pct },
-            band: { from: null, to: result.band.label }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: "case_event.probe_created",
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          area: { from: null, to: area },
+          pct: { from: null, to: result.pct },
+          band: { from: null, to: result.band.label }
+        },
+        logEvent: "event.probe_created",
+        logData: { studentId, area, pct: result.pct, band: result.band.label }
       });
-      log.info("event.probe_created", { id, studentId, area, pct: result.pct, band: result.band.label });
-      return eventRowToRecord(await getEventRow(id));
     },
     async createRehabFxEvent(studentId, input2, actor) {
       await assertStudent(studentId);
@@ -42840,31 +42758,24 @@ function createCaseEventsService(deps) {
       const payload = buildRehabFxPayload(values, result);
       const analysis = rehabFxAnalysisOf(values, result);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "case_event.rehab_fx_created",
-          resourceType: "case_event",
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            ok: { from: null, to: result.counts.ok },
-            weak: { from: null, to: result.counts.weak },
-            band: { from: null, to: result.band.label }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: "case_event.rehab_fx_created",
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          ok: { from: null, to: result.counts.ok },
+          weak: { from: null, to: result.counts.weak },
+          band: { from: null, to: result.band.label }
+        },
+        logEvent: "event.rehab_fx_created",
+        logData: { studentId, ok: result.counts.ok, weak: result.counts.weak, band: result.band.label }
       });
-      log.info("event.rehab_fx_created", { id, studentId, ok: result.counts.ok, weak: result.counts.weak, band: result.band.label });
-      return eventRowToRecord(await getEventRow(id));
     },
     async updateEvent(id, input2, actor) {
       const row = await getEventRow(id);
@@ -43491,7 +43402,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.114";
+var APP_VERSION = "1.27.115";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -52579,6 +52490,19 @@ function createGamesService(deps) {
     return feedbackOf(item, scored.correct, draft.response);
   }
   __name(submitAttempt, "submitAttempt");
+  function attemptEvidenceOf(a) {
+    return {
+      presented_at_ms: a.presented_at_ms ?? null,
+      frame_drops: a.frame_drops ?? null,
+      max_frame_delta_ms: a.max_frame_delta_ms ?? null,
+      touch_count: a.touch_count ?? null,
+      premature_count: a.premature_count ?? null,
+      multiple_count: a.multiple_count ?? null,
+      out_of_surface_count: a.out_of_surface_count ?? null,
+      window_ms: a.window_ms ?? null
+    };
+  }
+  __name(attemptEvidenceOf, "attemptEvidenceOf");
   function trialEvidenceOf(response) {
     const res = response ?? {};
     const intOf = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e9 ? Math.round(v) : null, "intOf");
@@ -52637,16 +52561,7 @@ function createGamesService(deps) {
     const probeScored = scoredRows.filter((r) => r.a.phase === "probe").map((r) => r.scored);
     const summary = summarizeAttempts(
       scoredRows.map((r) => r.scored),
-      scoredRows.map((r) => ({
-        presented_at_ms: r.a.presented_at_ms ?? null,
-        frame_drops: r.a.frame_drops ?? null,
-        max_frame_delta_ms: r.a.max_frame_delta_ms ?? null,
-        touch_count: r.a.touch_count ?? null,
-        premature_count: r.a.premature_count ?? null,
-        multiple_count: r.a.multiple_count ?? null,
-        out_of_surface_count: r.a.out_of_surface_count ?? null,
-        window_ms: r.a.window_ms ?? null
-      })),
+      scoredRows.map((r) => attemptEvidenceOf(r.a)),
       protocolForAge(res.pkg.body.mode ?? "training", null).params.block_size.value
     );
     const metrics = [];
@@ -52831,16 +52746,7 @@ function createGamesService(deps) {
         rtMs: a.rt_ms,
         rtValid: a.rt_valid === 1,
         createdAt: a.created_at,
-        evidence: {
-          presented_at_ms: a.presented_at_ms ?? null,
-          frame_drops: a.frame_drops ?? null,
-          max_frame_delta_ms: a.max_frame_delta_ms ?? null,
-          touch_count: a.touch_count ?? null,
-          premature_count: a.premature_count ?? null,
-          multiple_count: a.multiple_count ?? null,
-          out_of_surface_count: a.out_of_surface_count ?? null,
-          window_ms: a.window_ms ?? null
-        }
+        evidence: attemptEvidenceOf(a)
       }))
     };
   }
@@ -52883,16 +52789,7 @@ function createGamesService(deps) {
         rt_ms: a.rt_ms,
         rt_valid: a.rt_valid === 1,
         created_at: a.created_at,
-        evidence: {
-          presented_at_ms: a.presented_at_ms ?? null,
-          frame_drops: a.frame_drops ?? null,
-          max_frame_delta_ms: a.max_frame_delta_ms ?? null,
-          touch_count: a.touch_count ?? null,
-          premature_count: a.premature_count ?? null,
-          multiple_count: a.multiple_count ?? null,
-          out_of_surface_count: a.out_of_surface_count ?? null,
-          window_ms: a.window_ms ?? null
-        }
+        evidence: attemptEvidenceOf(a)
       }));
       const quality = parseJson2(s.quality_json ?? null, null);
       reportSessions.push({
@@ -62660,27 +62557,6 @@ function rowToRecord4(row, attachments) {
 __name(rowToRecord4, "rowToRecord");
 var SELECT_COLS2 = `k.id, k.title, k.body, k.category, k.pinned, k.published,
        k.created_by, s.full_name AS created_by_name, k.created_at, k.updated_at`;
-function concatSegments2(segments) {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-__name(concatSegments2, "concatSegments");
-function bytesToBase64Str(bytes) {
-  let bin = "";
-  const CHUNK = 32768;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
-__name(bytesToBase64Str, "bytesToBase64Str");
 function createKnowledgeService(deps) {
   const { db, audit, logger, storage } = deps;
   const log = logger.child("knowledge");
@@ -62729,32 +62605,48 @@ function createKnowledgeService(deps) {
     return map2;
   }
   __name(attachmentsForItems, "attachmentsForItems");
-  async function assertAttachment(itemId, fileId) {
-    const att = await db.queryOne(
-      `SELECT id, knowledge_id, file_key, file_name, file_mime, file_size, created_at
-         FROM knowledge_attachments WHERE id = ? AND knowledge_id = ?`,
-      [fileId, itemId]
-    );
-    if (!att) throw new NotFoundError("\u0641\u0627\u06CC\u0644 \u0645\u0642\u0627\u0644\u0647");
-    return att;
-  }
-  __name(assertAttachment, "assertAttachment");
   function validatePrepared(file2) {
     const verdict = validateExerciseFileBytes(file2, storage.maxObjectBytes);
     if (!verdict.ok) throw new ValidationError(verdict.reason);
     return { filename: sanitizeFilename(file2.filename), mime: file2.mimeType.toLowerCase() };
   }
   __name(validatePrepared, "validatePrepared");
-  async function assertAttachmentCount(itemId, adding) {
-    const countRow = await db.queryOne(
-      `SELECT COUNT(*) AS n FROM knowledge_attachments WHERE knowledge_id = ?`,
-      [itemId]
-    );
-    if ((countRow?.n ?? 0) + adding > MAX_EXERCISE_ATTACHMENT_COUNT) {
-      throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_EXERCISE_ATTACHMENT_COUNT} \u0641\u0627\u06CC\u0644 \u0628\u0631\u0627\u06CC \u0647\u0631 \u0645\u0642\u0627\u0644\u0647`);
-    }
-  }
-  __name(assertAttachmentCount, "assertAttachmentCount");
+  const attachments = createAttachmentSuite({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertWriter,
+    assertOwner: /* @__PURE__ */ __name(async (id) => {
+      const existing = await getById(id);
+      if (!existing) throw new NotFoundError("\u0645\u0642\u0627\u0644\u0647\u0654 \u062F\u0627\u0646\u0634");
+      return existing;
+    }, "assertOwner"),
+    ownerExists: /* @__PURE__ */ __name(async (id) => {
+      const row = await db.queryOne(`SELECT id FROM knowledge_items WHERE id = ?`, [id]);
+      return row !== null;
+    }, "ownerExists"),
+    reload: /* @__PURE__ */ __name(async (id) => await getById(id), "reload"),
+    prefix: "knowledge",
+    table: "knowledge_attachments",
+    ownerTable: "knowledge_items",
+    ownerColumn: "knowledge_id",
+    selectColumns: "id, knowledge_id, file_key, file_name, file_mime, file_size, created_at",
+    ownerMissingMessage: "\u0645\u0642\u0627\u0644\u0647\u0654 \u062F\u0627\u0646\u0634",
+    fileMissingMessage: "\u0641\u0627\u06CC\u0644 \u0645\u0642\u0627\u0644\u0647",
+    resourceType: "knowledge",
+    actions: { add: "knowledge.files.added", begin: "knowledge.file.upload.began", delete: "knowledge.file.deleted" },
+    events: { add: "knowledge.files.added", begin: "knowledge.file.upload.began", complete: "knowledge.files.chunked.completed", delete: "knowledge.file.deleted" },
+    perUploadMax: MAX_EXERCISE_FILES_PER_UPLOAD,
+    countMax: MAX_EXERCISE_ATTACHMENT_COUNT,
+    countNoun: "\u0645\u0642\u0627\u0644\u0647",
+    formatCount: String,
+    enforceCountOnAdd: true,
+    prepare: /* @__PURE__ */ __name((f) => {
+      const v = validatePrepared(f);
+      return { filename: v.filename, mime: v.mime, size: f.size, segments: f.segments };
+    }, "prepare")
+  });
   return {
     async listPublished() {
       const rows = await db.query(
@@ -62857,145 +62749,12 @@ function createKnowledgeService(deps) {
       log.info("knowledge.deleted", { id, attachments: attRows.length });
       return { id };
     },
-    async addFiles(id, files, actor) {
-      assertWriter(actor);
-      const existing = await getById(id);
-      if (!existing) throw new NotFoundError("\u0645\u0642\u0627\u0644\u0647\u0654 \u062F\u0627\u0646\u0634");
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError("\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u0627\u06CC\u0644 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
-      if (files.length > MAX_EXERCISE_FILES_PER_UPLOAD) {
-        throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${MAX_EXERCISE_FILES_PER_UPLOAD} \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0647\u0631 \u0628\u0627\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC`);
-      }
-      await assertAttachmentCount(id, files.length);
-      const preparedList = files.map((f) => ({ ...validatePrepared(f), segments: f.segments, size: f.size }));
-      for (const prepared of preparedList) {
-        const attId = crypto.randomUUID();
-        const key = `knowledge/${id}/${attId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments2(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO knowledge_attachments (id, knowledge_id, file_key, file_name, file_mime, file_size)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [attId, id, key, prepared.filename, prepared.mime, prepared.size]
-          );
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: "knowledge.files.added",
-            resourceType: "knowledge",
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-      }
-      log.info("knowledge.files.added", { id, count: preparedList.length });
-      return await getById(id);
-    },
-    async beginChunkedUpload(id, input2, actor) {
-      assertWriter(actor);
-      const existing = await getById(id);
-      if (!existing) throw new NotFoundError("\u0645\u0642\u0627\u0644\u0647\u0654 \u062F\u0627\u0646\u0634");
-      const prepared = validatePrepared({ filename: input2.filename, mimeType: input2.mimeType, size: input2.size });
-      await assertAttachmentCount(id, 1);
-      const attId = crypto.randomUUID();
-      const key = `knowledge/${id}/${attId}`;
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO knowledge_attachments (id, knowledge_id, file_key, file_name, file_mime, file_size)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [attId, id, key, prepared.filename, prepared.mime, input2.size]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "knowledge.file.upload.began",
-          resourceType: "knowledge",
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input2.size } }
-        });
-      });
-      log.info("knowledge.file.upload.began", { id, fileId: attId, size: input2.size });
-      return { fileId: attId };
-    },
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertWriter(actor);
-      const att = await assertAttachment(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError("\u0634\u0645\u0627\u0631\u0647 \u062A\u06A9\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
-      if (bytes.length === 0) throw new ValidationError("\u062A\u06A9\u0647\u0654 \u062E\u0627\u0644\u06CC");
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) {
-        throw new ValidationError("\u062D\u062C\u0645 \u062A\u06A9\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
-      }
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [att.file_key, seq, bytesToBase64Str(bytes)]
-      );
-      return { received: bytes.length };
-    },
-    async completeChunkedUpload(id, fileId, actor) {
-      assertWriter(actor);
-      const att = await assertAttachment(id, fileId);
-      const stat = await db.queryOne(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [att.file_key]
-      );
-      const b64Len = /* @__PURE__ */ __name((n) => Math.ceil(n / 3) * 4, "b64Len");
-      const fullChunks = Math.floor(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const rest = att.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
-      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
-      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError("\u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0646\u0627\u0642\u0635 \u0627\u0633\u062A \u2014 \u062A\u06A9\u0647\u200C\u0647\u0627 \u0628\u0627 \u062D\u062C\u0645 \u0627\u0639\u0644\u0627\u0645\u200C\u0634\u062F\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A\u0646\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0631\u0627 \u062D\u0630\u0641 \u06A9\u0646\u06CC\u062F");
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE knowledge_items SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "knowledge.files.added",
-          resourceType: "knowledge",
-          resourceId: id,
-          changes: { filename: { from: null, to: att.file_name }, sizeBytes: { from: null, to: att.file_size }, mode: { from: null, to: "chunked" } }
-        });
-      });
-      log.info("knowledge.files.chunked.completed", { id, fileId, size: att.file_size });
-      return await getById(id);
-    },
-    async deleteAttachment(id, fileId, actor) {
-      assertWriter(actor);
-      const existing = await getById(id);
-      if (!existing) throw new NotFoundError("\u0645\u0642\u0627\u0644\u0647\u0654 \u062F\u0627\u0646\u0634");
-      const att = await assertAttachment(id, fileId);
-      await storage.delete(att.file_key);
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM knowledge_attachments WHERE id = ?`, [att.id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "knowledge.file.deleted",
-          resourceType: "knowledge",
-          resourceId: id,
-          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
-        });
-      });
-      log.info("knowledge.file.deleted", { id, fileId });
-      return await getById(id);
-    },
-    async getAttachmentFile(id, fileId) {
-      const row = await db.queryOne(`SELECT id FROM knowledge_items WHERE id = ?`, [id]);
-      if (!row) return null;
-      const att = await db.queryOne(
-        `SELECT id, knowledge_id, file_key, file_name, file_mime, file_size
-           FROM knowledge_attachments WHERE id = ? AND knowledge_id = ?`,
-        [fileId, id]
-      );
-      if (!att) return null;
-      const obj = await storage.get(att.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime };
-    }
+    addFiles: attachments.addFiles,
+    beginChunkedUpload: attachments.beginChunkedUpload,
+    putUploadChunk: attachments.putUploadChunk,
+    completeChunkedUpload: attachments.completeChunkedUpload,
+    deleteAttachment: attachments.deleteAttachment,
+    getAttachmentFile: attachments.getAttachmentFile
   };
 }
 __name(createKnowledgeService, "createKnowledgeService");
@@ -63333,27 +63092,6 @@ var ENTRY_COLS = `e.id, e.plan_id, e.title, e.body, e.event_date, e.created_by,
 var PLAN_COLS = `p.id, p.title, p.admin_actions, p.center_actions, p.from_date, p.to_date,
        p.status, p.tag, p.sort_order, p.created_by, s.full_name AS created_by_name,
        p.created_at, p.updated_at`;
-function concatSegments3(segments) {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-__name(concatSegments3, "concatSegments");
-function bytesToBase64Str2(bytes) {
-  let bin = "";
-  const CHUNK = 32768;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
-__name(bytesToBase64Str2, "bytesToBase64Str");
 function sizeLimitMessage2(bytes) {
   const mb = bytes / (1024 * 1024);
   const label = mb >= 1 ? `${faDigits(String(Math.round(mb)))} \u0645\u06AF\u0627\u0628\u0627\u06CC\u062A` : `${faDigits(String(Math.round(bytes / 1024)))} \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A`;
@@ -63369,7 +63107,7 @@ function createClearbookService(deps) {
     }
   }
   __name(assertOffice, "assertOffice");
-  function rowToEntry3(row, tags, attachments) {
+  function rowToEntry3(row, tags, attachments2) {
     return {
       id: row.id,
       planId: row.plan_id,
@@ -63377,7 +63115,7 @@ function createClearbookService(deps) {
       body: row.body ?? "",
       eventDate: row.event_date,
       tags,
-      attachments,
+      attachments: attachments2,
       createdByName: row.created_by_name ?? null,
       createdAt: row.created_at,
       updatedAt: row.updated_at
@@ -63507,20 +63245,57 @@ function createClearbookService(deps) {
     return att;
   }
   __name(assertAttachment, "assertAttachment");
-  async function assertAttachmentCount(entryId, adding) {
-    const countRow = await db.queryOne(
-      `SELECT COUNT(*) AS n FROM clearbook_attachments WHERE entry_id = ?`,
-      [entryId]
-    );
-    if ((countRow?.n ?? 0) + adding > CLEARBOOK_ATTACHMENTS_PER_ENTRY_MAX) {
-      throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${CLEARBOOK_ATTACHMENTS_PER_ENTRY_MAX} \u0641\u0627\u06CC\u0644 \u0628\u0631\u0627\u06CC \u0647\u0631 \u0631\u0648\u06CC\u062F\u0627\u062F`);
-    }
-  }
-  __name(assertAttachmentCount, "assertAttachmentCount");
   function assertPlanRange(fromDate, toDate) {
     if (toDate && toDate < fromDate) throw new ValidationError("\u0628\u0627\u0632\u0647\u0654 \u0632\u0645\u0627\u0646\u06CC \u0641\u0627\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A \u2014 \xAB\u062A\u0627\xBB \u0646\u0628\u0627\u06CC\u062F \u0642\u0628\u0644 \u0627\u0632 \xAB\u0627\u0632\xBB \u0628\u0627\u0634\u062F");
   }
   __name(assertPlanRange, "assertPlanRange");
+  const attachments = createAttachmentSuite({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertOffice,
+    assertOwner: /* @__PURE__ */ __name(async (id) => {
+      const row = await getEntryRow(id);
+      if (!row) throw new NotFoundError("\u0631\u0648\u06CC\u062F\u0627\u062F \u06A9\u0644\u0631 \u0628\u0648\u06A9");
+      return row;
+    }, "assertOwner"),
+    reload: /* @__PURE__ */ __name(async (id) => await getEntryRecord(id), "reload"),
+    prefix: "clearbook",
+    table: "clearbook_attachments",
+    ownerTable: "clearbook_entries",
+    ownerColumn: "entry_id",
+    selectColumns: "id, entry_id, file_key, file_name, file_mime, file_size, kind, caption, created_at",
+    ownerMissingMessage: "\u0631\u0648\u06CC\u062F\u0627\u062F \u06A9\u0644\u0631 \u0628\u0648\u06A9",
+    fileMissingMessage: "\u0641\u0627\u06CC\u0644 \u0631\u0648\u06CC\u062F\u0627\u062F",
+    resourceType: "clearbook_entry",
+    actions: { add: "clearbook.entry.files.added", begin: "clearbook.entry.file.upload.began", delete: "clearbook.entry.file.deleted" },
+    events: { add: "clearbook.entry.files.added", begin: "clearbook.entry.file.upload.began", complete: "clearbook.entry.files.chunked.completed", delete: "clearbook.entry.file.deleted" },
+    perUploadMax: CLEARBOOK_FILES_PER_UPLOAD_MAX,
+    countMax: CLEARBOOK_ATTACHMENTS_PER_ENTRY_MAX,
+    countNoun: "\u0631\u0648\u06CC\u062F\u0627\u062F",
+    formatCount: String,
+    enforceCountOnAdd: true,
+    prepare: /* @__PURE__ */ __name((f) => {
+      const v = validatePrepared(f);
+      return {
+        filename: v.filename,
+        mime: v.mime,
+        size: f.size,
+        segments: f.segments,
+        extra: [v.kind],
+        auditChanges: {
+          filename: { from: null, to: v.filename },
+          kind: { from: null, to: v.kind },
+          sizeBytes: { from: null, to: f.size }
+        }
+      };
+    }, "prepare"),
+    insertExtra: { columns: ", kind", valuesOf: /* @__PURE__ */ __name((p) => p.extra ?? [], "valuesOf") },
+    onStorageDeleteError: /* @__PURE__ */ __name((err, key) => {
+      log.warn("clearbook.attachment.storage.delete.failed", { key, error: err instanceof Error ? err.message : String(err) });
+    }, "onStorageDeleteError")
+  });
   return {
     async listEntries(opts) {
       const limit = Math.min(Math.max(1, opts.limit || CLEARBOOK_ENTRY_PAGE_SIZE), CLEARBOOK_ENTRY_PAGE_MAX);
@@ -63665,110 +63440,10 @@ function createClearbookService(deps) {
       log.info("clearbook.entry.deleted", { id, attachments: attRows.length });
       return { id };
     },
-    async addFiles(id, files, actor) {
-      assertOffice(actor);
-      await assertEntryExists(id);
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError("\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u0627\u06CC\u0644 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
-      if (files.length > CLEARBOOK_FILES_PER_UPLOAD_MAX) {
-        throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${CLEARBOOK_FILES_PER_UPLOAD_MAX} \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0647\u0631 \u0628\u0627\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC`);
-      }
-      await assertAttachmentCount(id, files.length);
-      const preparedList = files.map((f) => ({ ...validatePrepared(f), segments: f.segments, size: f.size }));
-      for (const prepared of preparedList) {
-        const attId = crypto.randomUUID();
-        const key = `clearbook/${id}/${attId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments3(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO clearbook_attachments (id, entry_id, file_key, file_name, file_mime, file_size, kind)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [attId, id, key, prepared.filename, prepared.mime, prepared.size, prepared.kind]
-          );
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: "clearbook.entry.files.added",
-            resourceType: "clearbook_entry",
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              kind: { from: null, to: prepared.kind },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-      }
-      log.info("clearbook.entry.files.added", { id, count: preparedList.length });
-      return await getEntryRecord(id);
-    },
-    async beginChunkedUpload(id, input2, actor) {
-      assertOffice(actor);
-      await assertEntryExists(id);
-      const prepared = validatePrepared({ filename: input2.filename, mimeType: input2.mimeType, size: input2.size });
-      await assertAttachmentCount(id, 1);
-      const attId = crypto.randomUUID();
-      const key = `clearbook/${id}/${attId}`;
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO clearbook_attachments (id, entry_id, file_key, file_name, file_mime, file_size, kind)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [attId, id, key, prepared.filename, prepared.mime, input2.size, prepared.kind]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "clearbook.entry.file.upload.began",
-          resourceType: "clearbook_entry",
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input2.size } }
-        });
-      });
-      log.info("clearbook.entry.file.upload.began", { id, fileId: attId, size: input2.size });
-      return { fileId: attId };
-    },
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertOffice(actor);
-      const att = await assertAttachment(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError("\u0634\u0645\u0627\u0631\u0647 \u062A\u06A9\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
-      if (bytes.length === 0) throw new ValidationError("\u062A\u06A9\u0647\u0654 \u062E\u0627\u0644\u06CC");
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) throw new ValidationError("\u062D\u062C\u0645 \u062A\u06A9\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [att.file_key, seq, bytesToBase64Str2(bytes)]
-      );
-      return { received: bytes.length };
-    },
-    async completeChunkedUpload(id, fileId, actor) {
-      assertOffice(actor);
-      const att = await assertAttachment(id, fileId);
-      const stat = await db.queryOne(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [att.file_key]
-      );
-      const b64Len = /* @__PURE__ */ __name((n) => Math.ceil(n / 3) * 4, "b64Len");
-      const fullChunks = Math.floor(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const rest = att.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
-      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
-      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError("\u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0646\u0627\u0642\u0635 \u0627\u0633\u062A \u2014 \u062A\u06A9\u0647\u200C\u0647\u0627 \u0628\u0627 \u062D\u062C\u0645 \u0627\u0639\u0644\u0627\u0645\u200C\u0634\u062F\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A\u0646\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0631\u0627 \u062D\u0630\u0641 \u06A9\u0646\u06CC\u062F");
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE clearbook_entries SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "clearbook.entry.files.added",
-          resourceType: "clearbook_entry",
-          resourceId: id,
-          changes: { filename: { from: null, to: att.file_name }, sizeBytes: { from: null, to: att.file_size }, mode: { from: null, to: "chunked" } }
-        });
-      });
-      log.info("clearbook.entry.files.chunked.completed", { id, fileId, size: att.file_size });
-      return await getEntryRecord(id);
-    },
+    addFiles: attachments.addFiles,
+    beginChunkedUpload: attachments.beginChunkedUpload,
+    putUploadChunk: attachments.putUploadChunk,
+    completeChunkedUpload: attachments.completeChunkedUpload,
     async updateAttachmentCaption(id, fileId, caption, actor) {
       assertOffice(actor);
       await assertEntryExists(id);
@@ -63786,26 +63461,7 @@ function createClearbookService(deps) {
       log.info("clearbook.entry.file.caption", { id, fileId });
       return await getEntryRecord(id);
     },
-    async deleteAttachment(id, fileId, actor) {
-      assertOffice(actor);
-      await assertEntryExists(id);
-      const att = await assertAttachment(id, fileId);
-      await storage.delete(att.file_key).catch((err) => {
-        log.warn("clearbook.attachment.storage.delete.failed", { key: att.file_key, error: err instanceof Error ? err.message : String(err) });
-      });
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM clearbook_attachments WHERE id = ?`, [att.id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "clearbook.entry.file.deleted",
-          resourceType: "clearbook_entry",
-          resourceId: id,
-          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
-        });
-      });
-      log.info("clearbook.entry.file.deleted", { id, fileId });
-      return await getEntryRecord(id);
-    },
+    deleteAttachment: attachments.deleteAttachment,
     async getAttachmentFile(id, fileId) {
       const att = await assertAttachment(id, fileId);
       const obj = await storage.get(att.file_key);
@@ -64294,27 +63950,6 @@ function sanitizeFilename3(raw2) {
   return base.replace(/\s+/g, " ").trim().slice(0, 200);
 }
 __name(sanitizeFilename3, "sanitizeFilename");
-function concatSegments4(segments) {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-__name(concatSegments4, "concatSegments");
-function bytesToBase64Str3(bytes) {
-  let bin = "";
-  const CHUNK = 32768;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
-__name(bytesToBase64Str3, "bytesToBase64Str");
 function sizeLimitMessage3(bytes) {
   const mb = bytes / (1024 * 1024);
   const label = mb >= 1 ? `${faDigits(String(Math.round(mb)))} \u0645\u06AF\u0627\u0628\u0627\u06CC\u062A` : `${faDigits(String(Math.round(bytes / 1024)))} \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A`;
@@ -64394,16 +64029,6 @@ function createDocsService(deps) {
     return row;
   }
   __name(assertDocExists, "assertDocExists");
-  async function assertFileRow(docId, fileId) {
-    const row = await db.queryOne(
-      `SELECT id, doc_id, file_key, file_name, file_mime, file_size, created_at
-         FROM docs_files WHERE id = ? AND doc_id = ?`,
-      [fileId, docId]
-    );
-    if (!row) throw new NotFoundError("\u0641\u0627\u06CC\u0644 \u0633\u0646\u062F");
-    return row;
-  }
-  __name(assertFileRow, "assertFileRow");
   function validateTitle(title) {
     const t = String(title ?? "").replace(/\s+/g, " ").trim();
     if (t.length < 2) throw new ValidationError("\u0639\u0646\u0648\u0627\u0646 \u0633\u0646\u062F \u062D\u062F\u0627\u0642\u0644 \u06F2 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A");
@@ -64438,16 +64063,52 @@ function createDocsService(deps) {
     return { filename, mime };
   }
   __name(validatePrepared, "validatePrepared");
-  async function assertFileCount(docId, adding) {
-    const countRow = await db.queryOne(
-      `SELECT COUNT(*) AS n FROM docs_files WHERE doc_id = ?`,
-      [docId]
-    );
-    if ((countRow?.n ?? 0) + adding > DOCS_FILES_PER_DOC_MAX) {
-      throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${faDigits(DOCS_FILES_PER_DOC_MAX)} \u0641\u0627\u06CC\u0644 \u0628\u0631\u0627\u06CC \u0647\u0631 \u0633\u0646\u062F`);
-    }
-  }
-  __name(assertFileCount, "assertFileCount");
+  const attachments = createAttachmentSuite({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertOffice,
+    assertOwner: /* @__PURE__ */ __name(async (id) => {
+      const row = await getDocRow(id);
+      if (!row) throw new NotFoundError("\u0633\u0646\u062F");
+      return row;
+    }, "assertOwner"),
+    ownerExists: /* @__PURE__ */ __name(async (id) => {
+      const row = await db.queryOne(`SELECT id FROM docs WHERE id = ? AND deleted_at IS NULL`, [id]);
+      return row !== null;
+    }, "ownerExists"),
+    reload: /* @__PURE__ */ __name(async (id) => await getDocRecord(id), "reload"),
+    prefix: "docs",
+    table: "docs_files",
+    ownerTable: "docs",
+    ownerColumn: "doc_id",
+    selectColumns: "id, doc_id, file_key, file_name, file_mime, file_size, created_at",
+    ownerMissingMessage: "\u0633\u0646\u062F",
+    fileMissingMessage: "\u0641\u0627\u06CC\u0644 \u0633\u0646\u062F",
+    resourceType: "doc",
+    actions: { add: "docs.file.add", begin: "docs.file.upload.began", delete: "docs.file.delete" },
+    events: { add: "docs.files.added", begin: "docs.file.upload.began", complete: "docs.files.chunked.completed", delete: "docs.file.deleted" },
+    perUploadMax: DOCS_FILES_PER_UPLOAD_MAX,
+    countMax: DOCS_FILES_PER_DOC_MAX,
+    countNoun: "\u0633\u0646\u062F",
+    formatCount: /* @__PURE__ */ __name((n) => faDigits(String(n)), "formatCount"),
+    enforceCountOnAdd: true,
+    prepare: /* @__PURE__ */ __name((f) => {
+      const v = validatePrepared(f);
+      return { filename: v.filename, mime: v.mime, size: f.size, segments: f.segments };
+    }, "prepare"),
+    onAddTx: /* @__PURE__ */ __name(async (tx, ownerId) => {
+      await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [(/* @__PURE__ */ new Date()).toISOString(), ownerId]);
+    }, "onAddTx"),
+    materializeOnComplete: true,
+    onDeleteTx: /* @__PURE__ */ __name(async ({ tx, ownerId }) => {
+      await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [(/* @__PURE__ */ new Date()).toISOString(), ownerId]);
+    }, "onDeleteTx"),
+    onStorageDeleteError: /* @__PURE__ */ __name((err, key) => {
+      log.warn("docs.file.storage.delete.failed", { key, error: err instanceof Error ? err.message : String(err) });
+    }, "onStorageDeleteError")
+  });
   return {
     async list(opts) {
       const limit = Math.min(Math.max(1, opts.limit || 100), 200);
@@ -64561,158 +64222,12 @@ function createDocsService(deps) {
       log.info("docs.deleted", { id, soft: true });
       return { id };
     },
-    async addFiles(id, files, actor) {
-      assertOffice(actor);
-      await assertDocExists(id);
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError("\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u0627\u06CC\u0644 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
-      if (files.length > DOCS_FILES_PER_UPLOAD_MAX) {
-        throw new ValidationError(`\u062D\u062F\u0627\u06A9\u062B\u0631 ${faDigits(DOCS_FILES_PER_UPLOAD_MAX)} \u0641\u0627\u06CC\u0644 \u062F\u0631 \u0647\u0631 \u0628\u0627\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC`);
-      }
-      await assertFileCount(id, files.length);
-      const preparedList = files.map((f) => ({ ...validatePrepared(f), segments: f.segments, size: f.size }));
-      for (const prepared of preparedList) {
-        const fileId = crypto.randomUUID();
-        const key = `docs/${id}/${fileId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments4(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO docs_files (id, doc_id, file_key, file_name, file_mime, file_size)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [fileId, id, key, prepared.filename, prepared.mime, prepared.size]
-          );
-          await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [(/* @__PURE__ */ new Date()).toISOString(), id]);
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: "docs.file.add",
-            resourceType: "doc",
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-      }
-      log.info("docs.files.added", { id, count: preparedList.length });
-      return await getDocRecord(id);
-    },
-    async beginChunkedUpload(id, input2, actor) {
-      assertOffice(actor);
-      await assertDocExists(id);
-      const prepared = validatePrepared({ filename: input2.filename, mimeType: input2.mimeType, size: input2.size });
-      await assertFileCount(id, 1);
-      const fileId = crypto.randomUUID();
-      const key = `docs/${id}/${fileId}`;
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO docs_files (id, doc_id, file_key, file_name, file_mime, file_size)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [fileId, id, key, prepared.filename, prepared.mime, input2.size]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "docs.file.upload.began",
-          resourceType: "doc",
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input2.size } }
-        });
-      });
-      log.info("docs.file.upload.began", { id, fileId, size: input2.size });
-      return { fileId };
-    },
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertOffice(actor);
-      const fileRow = await assertFileRow(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError("\u0634\u0645\u0627\u0631\u0647 \u062A\u06A9\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
-      if (bytes.length === 0) throw new ValidationError("\u062A\u06A9\u0647\u0654 \u062E\u0627\u0644\u06CC");
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) throw new ValidationError("\u062D\u062C\u0645 \u062A\u06A9\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [fileRow.file_key, seq, bytesToBase64Str3(bytes)]
-      );
-      return { received: bytes.length };
-    },
-    async completeChunkedUpload(id, fileId, actor) {
-      assertOffice(actor);
-      const fileRow = await assertFileRow(id, fileId);
-      const stat = await db.queryOne(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [fileRow.file_key]
-      );
-      const b64Len = /* @__PURE__ */ __name((n) => Math.ceil(n / 3) * 4, "b64Len");
-      const fullChunks = Math.floor(fileRow.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const rest = fileRow.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
-      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
-      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError("\u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0646\u0627\u0642\u0635 \u0627\u0633\u062A \u2014 \u062A\u06A9\u0647\u200C\u0647\u0627 \u0628\u0627 \u062D\u062C\u0645 \u0627\u0639\u0644\u0627\u0645\u200C\u0634\u062F\u0647 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A\u0646\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0631\u0627 \u062D\u0630\u0641 \u06A9\u0646\u06CC\u062F");
-      }
-      if (storage.name === "r2" && storage.putSegments) {
-        const chunkRows = await db.query(
-          `SELECT seq, content FROM exercise_file_chunks WHERE key = ? ORDER BY seq`,
-          [fileRow.file_key]
-        );
-        const segments = chunkRows.sort((a, b) => a.seq - b.seq).map((r) => {
-          const bin = atob(r.content);
-          const out = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
-          return out;
-        });
-        await storage.putSegments(fileRow.file_key, segments);
-        await db.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [fileRow.file_key]);
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE docs SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "docs.file.add",
-          resourceType: "doc",
-          resourceId: id,
-          changes: { filename: { from: null, to: fileRow.file_name }, sizeBytes: { from: null, to: fileRow.file_size }, mode: { from: null, to: "chunked" } }
-        });
-      });
-      log.info("docs.files.chunked.completed", { id, fileId, size: fileRow.file_size });
-      return await getDocRecord(id);
-    },
-    async deleteFile(id, fileId, actor) {
-      assertOffice(actor);
-      await assertDocExists(id);
-      const fileRow = await assertFileRow(id, fileId);
-      await storage.delete(fileRow.file_key).catch((err) => {
-        log.warn("docs.file.storage.delete.failed", { key: fileRow.file_key, error: err instanceof Error ? err.message : String(err) });
-      });
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM docs_files WHERE id = ?`, [fileRow.id]);
-        await tx.execute(`UPDATE docs SET updated_at = ? WHERE id = ?`, [(/* @__PURE__ */ new Date()).toISOString(), id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "docs.file.delete",
-          resourceType: "doc",
-          resourceId: id,
-          changes: { filename: { from: fileRow.file_name, to: null }, sizeBytes: { from: fileRow.file_size, to: null } }
-        });
-      });
-      log.info("docs.file.deleted", { id, fileId });
-      return await getDocRecord(id);
-    },
-    async getFile(id, fileId) {
-      const docRow = await db.queryOne(`SELECT id FROM docs WHERE id = ? AND deleted_at IS NULL`, [id]);
-      if (!docRow) return null;
-      const fileRow = await db.queryOne(
-        `SELECT id, doc_id, file_key, file_name, file_mime, file_size, created_at
-           FROM docs_files WHERE id = ? AND doc_id = ?`,
-        [fileId, id]
-      );
-      if (!fileRow) return null;
-      const obj = await storage.get(fileRow.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: fileRow.file_name, mime: fileRow.file_mime ?? obj.mime };
-    }
+    addFiles: attachments.addFiles,
+    beginChunkedUpload: attachments.beginChunkedUpload,
+    putUploadChunk: attachments.putUploadChunk,
+    completeChunkedUpload: attachments.completeChunkedUpload,
+    deleteFile: attachments.deleteAttachment,
+    getFile: attachments.getAttachmentFile
   };
 }
 __name(createDocsService, "createDocsService");
@@ -67521,7 +67036,7 @@ function escapeLike3(raw2) {
   return String(raw2 ?? "").replace(/[%_\\]/g, (ch) => `\\${ch}`);
 }
 __name(escapeLike3, "escapeLike");
-function concatSegments5(segments) {
+function concatSegments2(segments) {
   if (segments.length === 1) return segments[0];
   const total = segments.reduce((n, s) => n + s.length, 0);
   const out = new Uint8Array(total);
@@ -67532,7 +67047,7 @@ function concatSegments5(segments) {
   }
   return out;
 }
-__name(concatSegments5, "concatSegments");
+__name(concatSegments2, "concatSegments");
 function sizeLimitMessage4(bytes) {
   const mb = bytes / (1024 * 1024);
   const label = mb >= 1 ? `${faDigits(String(Math.round(mb)))} \u0645\u06AF\u0627\u0628\u0627\u06CC\u062A` : `${faDigits(String(Math.round(bytes / 1024)))} \u06A9\u06CC\u0644\u0648\u0628\u0627\u06CC\u062A`;
@@ -67933,7 +67448,7 @@ function createFinanceService(deps) {
       if (storage.putSegments) {
         await storage.putSegments(key, file2.segments);
       } else {
-        await storage.put(key, concatSegments5(file2.segments), prepared.mime);
+        await storage.put(key, concatSegments2(file2.segments), prepared.mime);
       }
       const oldRows = await db.query(
         `SELECT id, invoice_id, file_key, file_name, file_mime, file_size, created_at FROM finance_invoice_files WHERE invoice_id = ?`,
@@ -74397,8 +73912,22 @@ function encodeValue(v) {
   return v ?? null;
 }
 __name(encodeValue, "encodeValue");
+function buildInsertSql(table, cols) {
+  const colList = cols.map((c) => `"${c}"`).join(", ");
+  const placeholders = cols.map(() => "?").join(", ");
+  return `INSERT INTO "${table}" (${colList}) VALUES (${placeholders})`;
+}
+__name(buildInsertSql, "buildInsertSql");
 function createBackupService(deps) {
   const { db, audit, logger, baleToken, sender } = deps;
+  async function auditSafe(entry, warnKey) {
+    try {
+      await audit.log({ ...entry, resourceType: "backup" });
+    } catch (err) {
+      logger.warn(warnKey, { err: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  __name(auditSafe, "auditSafe");
   async function readSetting(key, fallback) {
     try {
       const row = await db.queryOne(`SELECT value FROM settings WHERE key = ?`, [key]);
@@ -74671,9 +74200,7 @@ function createBackupService(deps) {
       warnings.push(`\u062C\u062F\u0648\u0644 \xAB${table}\xBB: \u0633\u062A\u0648\u0646\u200C\u0647\u0627\u06CC \u0646\u0627\u0634\u0646\u0627\u062E\u062A\u0647\u0654 \u0641\u0627\u06CC\u0644 \u0646\u0627\u062F\u06CC\u062F\u0647 \u06AF\u0631\u0641\u062A\u0647 \u0634\u062F (${[...fileExtra].join("\u060C ")})`);
     }
     if (data.rows.length === 0) return { restoredRows: 0, skippedColumns: [...fileExtra] };
-    const colList = cols.map((c) => `"${c}"`).join(", ");
-    const placeholders = cols.map(() => "?").join(", ");
-    const insertSql = `INSERT INTO "${table}" (${colList}) VALUES (${placeholders})`;
+    const insertSql = buildInsertSql(table, cols);
     const selfRef = await hasSelfReference(table);
     let batch = [db.prepare("PRAGMA defer_foreign_keys = ON")];
     let paramBytes = 0;
@@ -74800,17 +74327,15 @@ function createBackupService(deps) {
       return buildSummary2(input2);
     },
     async logExport(actor, includeFiles) {
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: actor.staffId,
           action: "backup.export",
-          resourceType: "backup",
           resourceId: (/* @__PURE__ */ new Date()).toISOString(),
           changes: { include_files: { from: null, to: includeFiles } }
-        });
-      } catch (err) {
-        logger.warn("backup.export.audit_failed", { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        "backup.export.audit_failed"
+      );
     },
     async restore(actor, input2, opts) {
       const started = Date.now();
@@ -74848,15 +74373,9 @@ function createBackupService(deps) {
           const batch = [db.prepare("PRAGMA defer_foreign_keys = ON")];
           for (const t of level.tables) {
             const cols = await tableColumns(t);
-            const colList = cols.map((c) => `"${c}"`).join(", ");
-            const placeholders = cols.map(() => "?").join(", ");
+            const insertSql = buildInsertSql(t, cols);
             for (const row of env.tables[t]?.rows ?? []) {
-              batch.push(
-                db.prepare(
-                  `INSERT INTO "${t}" (${colList}) VALUES (${placeholders})`,
-                  cols.map((c) => encodeValue(row[c]))
-                )
-              );
+              batch.push(db.prepare(insertSql, cols.map((c) => encodeValue(row[c]))));
               totalRows += 1;
             }
             reportTables.push({ name: t, restoredRows: (env.tables[t]?.rows ?? []).length, skippedColumns: [] });
@@ -74906,20 +74425,18 @@ function createBackupService(deps) {
       const auto = sanitizeAutoSend(raw2.auto_send, destinations);
       await writeSetting(SETTING_KEYS.BACKUP_DESTINATIONS, destinations, actor.staffId);
       await writeSetting(SETTING_KEYS.BACKUP_AUTO_SEND, auto, actor.staffId);
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: actor.staffId,
           action: "backup.delivery_update",
-          resourceType: "backup",
           resourceId: "delivery",
           changes: {
             destinations: { from: null, to: destinations.length },
             auto_send: { from: null, to: auto.enabled ? "on" : "off" }
           }
-        });
-      } catch (err) {
-        logger.warn("backup.delivery.audit_failed", { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        "backup.delivery.audit_failed"
+      );
       return {
         bot_ready: Boolean(sender || baleToken),
         destinations,
@@ -74943,21 +74460,19 @@ function createBackupService(deps) {
         throw new ValidationError(`\u0627\u06CC\u0646 \u0645\u0642\u0635\u062F\u0647\u0627 \u063A\u06CC\u0631\u0641\u0639\u0627\u0644\u200C\u0627\u0646\u062F \u0648 \u0627\u0631\u0633\u0627\u0644 \u0646\u0645\u06CC\u200C\u0634\u0648\u0646\u062F: ${inactive.join("\u060C ")}`);
       }
       const report = await sendToDestinations(chosen, includeFiles);
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: actor.staffId,
           action: "backup.send",
-          resourceType: "backup",
           resourceId: report.filename,
           changes: {
             sent: { from: null, to: report.sent },
             failed: { from: null, to: report.failed },
             include_files: { from: null, to: includeFiles }
           }
-        });
-      } catch (err) {
-        logger.warn("backup.send.audit_failed", { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        "backup.send.audit_failed"
+      );
       logger.info("backup.send.done", {
         sent: report.sent,
         failed: report.failed,
@@ -74975,20 +74490,18 @@ function createBackupService(deps) {
       if (chosen.length === 0) return { skipped: true, reason: "no_destination" };
       const includeFiles = auto.include_files === true;
       const report = await sendToDestinations(chosen, includeFiles);
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: "system",
           action: "backup.auto_send",
-          resourceType: "backup",
           resourceId: report.filename,
           changes: {
             sent: { from: null, to: report.sent },
             failed: { from: null, to: report.failed }
           }
-        });
-      } catch (err) {
-        logger.warn("backup.auto.audit_failed", { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        "backup.auto.audit_failed"
+      );
       logger.info("backup.auto.done", { sent: report.sent, failed: report.failed });
       return { skipped: false, report };
     },
@@ -75026,20 +74539,18 @@ function createBackupService(deps) {
           },
           actor.staffId
         );
-        try {
-          await audit.log({
+        await auditSafe(
+          {
             actorId: actor.staffId,
             action: "backup.archive",
-            resourceType: "backup",
             resourceId: "archive-latest",
             changes: {
               tables: { from: null, to: summary.tableCount },
               rows: { from: null, to: summary.totalRows }
             }
-          });
-        } catch (err) {
-          logger.warn("backup.archive.audit_failed", { err: err instanceof Error ? err.message : String(err) });
-        }
+          },
+          "backup.archive.audit_failed"
+        );
         logger.info("backup.archive.done", { tables: summary.tableCount, rows: summary.totalRows, bytes: bytes.byteLength });
         return { archived: true, bytes: bytes.byteLength };
       } catch (err) {
@@ -82399,7 +81910,7 @@ var src_default = {
 var src_entry_default = {
   async fetch(request, env, ctx) {
     const url2 = new URL(request.url);
-    if (url2.pathname === "/api/scoring/board" || url2.pathname.startsWith("/api/scoring/")) {
+    if (url2.pathname.startsWith("/api/scoring/")) {
       try {
         return await handleScoring(request, env);
       } catch (err) {

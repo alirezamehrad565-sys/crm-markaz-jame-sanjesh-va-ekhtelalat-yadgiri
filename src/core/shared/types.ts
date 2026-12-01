@@ -15,9 +15,13 @@ import type {
   TAG_CATEGORIES,
   TODO_BOXES,
   TODO_PRIORITIES,
-  TODO_STATUSES
+  TODO_STATUSES,
+  WAITLIST_PRIORITIES,
+  WAITLIST_SOURCES,
+  WAITLIST_STATUSES
 } from './constants';
 import type { KnowledgeCategory } from './constants';
+import type { TodoChecklistItem } from './schemas';
 import type { Logger } from '@core/logger';
 
 export type { ScreeningTargetConfig };
@@ -798,16 +802,9 @@ export interface WorkingDayBoard {
   notes: DayNote[];
 }
 
-export type WaitlistSource = 'self' | 'school' | 'teacher' | 'doctor' | 'other';
-export type WaitlistPriority = 'normal' | 'urgent';
-export type WaitlistStatus =
-  | 'waiting'
-  | 'called'
-  | 'scheduled'
-  | 'admitted'
-  | 'rejected'
-  | 'no_show'
-  | 'cancelled';
+export type WaitlistSource = (typeof WAITLIST_SOURCES)[number];
+export type WaitlistPriority = (typeof WAITLIST_PRIORITIES)[number];
+export type WaitlistStatus = (typeof WAITLIST_STATUSES)[number];
 
 export interface WaitlistEntry {
   id: string;
@@ -871,10 +868,7 @@ export type TodoPriority = (typeof TODO_PRIORITIES)[number];
 
 export type TodoBox = (typeof TODO_BOXES)[number];
 
-export interface TodoChecklistItem {
-  text: string;
-  done: boolean;
-}
+export type { TodoChecklistItem };
 
 export interface Todo {
   id: string;

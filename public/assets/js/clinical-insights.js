@@ -1,3 +1,4 @@
+import { card } from './ui.js';
 import { api, qs } from './api.js';
 import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, loadingState, scienceNote } from './ui.js';
 import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatJalaliShort, formatStoredJalaliNumeric, parseJalaliInput, tehranDayRange, tehranTodayYmd, tehranYmdOfIso, toJalali, gradeLabel } from './format.js';
@@ -1963,591 +1964,654 @@ function protocolStrip(protoCardNode) {
     steps);
 }
 
+async function clxLoadData(box, student) {
+  box.replaceChildren(loadingState());
+
+  let insights = null;
+  let paths = [];
+  let anamnesisTypeId = null;
+  let typesById = new Map();
+  let gates = null;
+  let otProfile = null;
+  let otProgress = null;
+  let skillsMode = SKILL_MODE_SLD;
+  let events = [];
+  let plan = null;
+  try {
+    const [insRes, pathRes, gatesRes, planRes] = await Promise.all([
+      api.get(`/api/students/${student.id}/clinical-insights`),
+      api.get(`/api/students/${student.id}/clinical-paths`).catch(() => ({ data: [] })),
+      api.get(`/api/students/${student.id}/clinical-gates`).catch(() => null),
+      api.get(`/api/students/${student.id}/checklist-plan`).catch(() => null)
+    ]);
+    insights = insRes.data;
+    paths = pathRes.data ?? [];
+    gates = gatesRes?.data ?? null;
+    plan = planRes?.data ?? null;
+    skillsMode = resolveSkillsMode({ gates, student });
+    if (skillsMode === SKILL_MODE_OT) {
+      const [profRes, progRes] = await Promise.all([
+        api.get(`/api/students/${student.id}/ot/profile`).catch(() => null),
+        api.get(`/api/students/${student.id}/ot/progress`).catch(() => null)
+      ]);
+      otProfile = profRes?.data ?? null;
+      otProgress = progRes?.data ?? null;
+    }
+    try {
+      const types = (await api.get('/api/case-events/types')).data ?? [];
+      anamnesisTypeId = types.find((t) => t.key === ANAMNESIS_KEY && t.active)?.id ?? null;
+      typesById = new Map(types.map((t) => [t.key, t]));
+    } catch { anamnesisTypeId = null; }
+    try {
+      events = (await api.get(`/api/students/${student.id}/case-events?limit=200`)).data ?? [];
+    } catch { events = []; }
+  } catch (err) {
+    box.replaceChildren(emptyState({
+      iconName: 'shield',
+      title: 'تفسیر بالینی در دسترس نیست',
+      hint: err?.message ?? 'خطای نامشخص'
+    }));
+    return;
+  }
+  return { insights, paths, anamnesisTypeId, typesById, gates, otProfile, otProgress, skillsMode, events, plan };
+}
+
+function clxChecklistKeys(typesById) {
+  const staticChecklistKeys = [...SCREEN_KEYS, ...SPECIFIC_KEYS];
+  const dynamicChecklistKeys = [];
+  for (const [k, t] of typesById) {
+    if (!t || !t.active || t.category !== 'checklist') continue;
+    if (staticChecklistKeys.includes(k)) continue;
+    if (!['family', 'teacher', 'both'].includes(String(t.audience ?? ''))) continue;
+    dynamicChecklistKeys.push(k);
+  }
+  const checklistAllKeys = [...staticChecklistKeys, ...dynamicChecklistKeys];
+  return checklistAllKeys;
+}
+
+function clxOpener(refresh) {
+  return async (e) => {
+    try {
+      const full = (await api.get(`/api/case-events/${e.id}`)).data;
+      openCaseEventDetail(full, { onChanged: refresh });
+    } catch (err) { toastError(err); }
+  };
+}
+
+async function clxDerive(c) {
+  const { student, gates, typesById, anamnesisTypeId, canDecide, skillsMode, insights, events, refresh } = c;
+  const hasData = (insights.ranked?.length ?? 0) > 0 || (insights.criteria?.length ?? 0) > 0;
+
+  const protocol = gates?.protocol ?? null;
+  const isRehabCase = student.pathway === 'rehab' || protocol === 'rehab';
+  const phase = protocol ? 'intervention' : 'identification';
+  const SM = STAGE2_META.stages;
+  const gatesList = (gates?.gates ?? []).length
+    ? gates.gates
+    : (gates ? [] : ['anamnesis', 'wechsler', 'behavioral', 'skills', 'needs'].map((k) => ({ key: k, done: false, ord: SM[k].num, label: SM[k].title, detail: null })));
+  const gateByKey = (key) => gatesList.find((g) => g.key === key) ?? null;
+  const stageCtx = { student, gates, typesById, anamnesisTypeId, canDecide, refresh, skillsMode, events, isRehabCase };
+
+  const formulation = await fetchFormulation({ student });
+
+  const connections = wechslerConnections({ formulation, gates });
+
+  const wSummary = gates?.wechslerSummary ?? null;
+  const wechslerEmpty = !wSummary
+    || (wSummary.fsiq == null && wSummary.percentile == null && !wSummary.profile);
+  const firstOpenGate = gatesList.find((g) => !g.done) ?? null;
+  const currentKey = protocol ? 'intervention' : (firstOpenGate?.key ?? null);
+  const hasRanked = (insights.ranked?.length ?? 0) > 0;
+
+  const stateOf = (key) => {
+    if (phase === 'intervention') return key === 'intervention' ? 'current' : 'done';
+    if (key === 'intervention') return skillsMode === SKILL_MODE_OT ? 'todo' : 'locked';
+    const g = gateByKey(key);
+    if (key === 'needs') return g?.done ? 'needsDone' : (currentKey === key ? 'current' : 'todo');
+    if (key === 'wechsler' && wechslerEmpty) return 'noData';
+    if (g?.done) return 'done';
+    return currentKey === key ? 'current' : 'todo';
+  };
+  Object.assign(c, { hasData, protocol, isRehabCase, phase, SM, gatesList, gateByKey, stageCtx, formulation, connections, wSummary, wechslerEmpty, firstOpenGate, currentKey, hasRanked, stateOf });
+}
+
+function clxIdsOf(c, keys) {
+  return keys.map((k) => c.typesById.get(k)?.id).filter(Boolean);
+}
+
+function clxCountCompleted(c, keys) {
+  const ids = new Set(clxIdsOf(c, keys));
+  return (c.events ?? []).filter((e) => ids.has(e.eventTypeId) && e.status === 'completed').length;
+}
+
+function clxGlanceOf(c) {
+  const { gateByKey, typesById, events, checklistAllKeys, gates, wSummary, skillsMode, isRehabCase, otProfile, student, paths, protocol, insights, formulation, SM } = c;
+  const glanceOf = {
+    anamnesis: () => gateByKey('anamnesis')?.detail || SM.anamnesis.glanceEmpty,
+    behavioral: () => {
+      const n = clxCountCompleted(c, checklistAllKeys);
+      const countLine = n === 0 ? SM.behavioral.glanceZero : SM.behavioral.glanceSome.replace('{n}', fa(n));
+      const susLine = gates?.suspicion?.decided ? ` · ${SM.behavioral.glanceSuspicion.decided}` : '';
+      return `${countLine}${susLine}`;
+    },
+    wechsler: () => {
+      const W = SM.wechsler;
+      if (!wSummary) return W.glanceEmpty;
+      const { fsiq, percentile } = wSummary;
+      let line;
+      if (fsiq != null && percentile != null) line = W.glanceFsiq.replace('{fsiq}', fa(fsiq)).replace('{p}', fa(percentile));
+      else if (fsiq != null) line = W.glanceFsiqOnly.replace('{fsiq}', fa(fsiq));
+      else if (!wSummary.engine) line = W.glanceManual;
+      else line = W.glanceEmpty;
+      const date = wSummary.event?.date ? formatJalaliDateTime(wSummary.event.date) : null;
+      if (date && line !== W.glanceEmpty) line = `${line} · ${W.glanceDate.replace('{date}', date)}`;
+      return line;
+    },
+    skills: () => {
+      if (skillsMode === SKILL_MODE_OT) {
+        if (isRehabCase) {
+          const fx = rehabFxEventOf(events, typesById);
+          if (fx && fx.analysis?.score != null) {
+            return SM.skills.glanceFxDone.replace('{ok}', fa(Number(fx.analysis.score)));
+          }
+          return SM.skills.glanceFxNone;
+        }
+        const cov = gates?.otCoverage
+          ?? (otProfile?.totals ? { scored: otProfile.totals.scored, total: otProfile.totals.total } : null);
+        if (cov?.total) return SM.skills.glanceOt.replace('{n}', fa(cov.scored)).replace('{m}', fa(cov.total));
+        return gateByKey('skills')?.detail || SM.skills.glanceFallback;
+      }
+      const k = clxCountCompleted(c, PROBE_KEYS);
+      return k > 0 ? SM.skills.glanceSld.replace('{n}', fa(k)) : SM.skills.glanceSldZero;
+    },
+    needs: () => {
+      if (formulation?.coherence) {
+        return SM.needs.glance
+          .replace('{coh}', formulation.coherence)
+          .replace('{p}', fa(Math.round((formulation.confidence ?? 0) * 100)));
+      }
+      const first = (insights.nextActions ?? [])[0] ?? null;
+      if (!first) return null;
+      const s = String(first);
+      return s.length > 64 ? `${s.slice(0, 64)}…` : s;
+    },
+    intervention: () => {
+      if (!protocol) return skillsMode === SKILL_MODE_OT ? SM.protocol.glanceWorkspace : SM.protocol.glanceLocked;
+      const label = protocolLabelOf(c.protoCardNode, protocol);
+      if (!paths.length) return SM.protocol.glanceNoPath.replace('{protocol}', label);
+      const statusKey = paths.some((p) => p.status === 'active') ? 'active'
+        : paths.some((p) => p.status === 'reviewed') ? 'reviewed'
+          : paths[0]?.status;
+      return SM.protocol.glanceActive.replace('{protocol}', label).replace('{status}', PATH_STATUS_LABEL[statusKey] ?? statusKey ?? '—');
+    }
+  };
+  return glanceOf;
+}
+
+function clxStatsOf(c) {
+  const { gateByKey, events, typesById, gates, checklistAllKeys, wSummary, skillsMode, isRehabCase, otProfile, formulation, paths, protocol } = c;
+  const ST = STAGE2_META.stats;
+  const anamTypeIds = new Set([ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY].map((k) => typesById.get(k)?.id).filter(Boolean));
+  const lastAnamAt = (events ?? [])
+    .filter((e) => anamTypeIds.has(e.eventTypeId) && e.status !== 'cancelled')
+    .reduce((m, e) => (e.occurredAt && (!m || e.occurredAt > m) ? e.occurredAt : m), null);
+  const anamStale = String(gateByKey('anamnesis')?.detail ?? '').includes('کهنه');
+  const statsOf = {
+    anamnesis: () => [
+      statItem(ST.anamnesisLast, lastAnamAt ? formatJalaliDateTime(lastAnamAt) : null),
+      anamStale ? statItem(ST.anamnesisStaleLabel, ST.anamnesisStale, { warn: true }) : null
+    ],
+    behavioral: () => {
+      const sig = gates?.suspicion?.signals ?? [];
+      const anyHigh = sig.some((s) => s?.level === 'high');
+      return [
+        countStat(ST.behavioralAnswered, clxCountCompleted(c, checklistAllKeys)),
+        sig.length
+          ? statItem(ST.suspicionSignals, fa(sig.length), {
+              warn: anyHigh,
+              hint: anyHigh ? 'حداقل یک سیگنال با شواهد هم‌گرا — سطح «محتمل»' : null
+            })
+          : null
+      ];
+    },
+    wechsler: () => [
+      wSummary?.indexScatter != null && wSummary.indexScatter > 0
+        ? statItem(ST.wechslerScatter, fa(wSummary.indexScatter), { hint: CONTEXT_META.scatterNote })
+        : null,
+      wSummary?.monitoringInterval != null
+        ? statItem(ST.wechslerReassess, `${fa(wSummary.monitoringInterval)} ماه`)
+        : null
+    ],
+    skills: () => {
+      if (skillsMode === SKILL_MODE_OT) {
+        const stats = [];
+        if (isRehabCase) {
+          const fx = rehabFxEventOf(events, typesById);
+          if (fx?.analysis?.score != null) stats.push(statItem(ST.skillsFx, `${fa(Number(fx.analysis.score))} از ${fa(6)}`));
+          return stats;
+        }
+        const cov = gates?.otCoverage ?? null;
+        if (cov?.total) stats.push(statItem(ST.skillsCoverage, `${fa(cov.scored)} از ${fa(cov.total)}`));
+        if (cov?.domainsMin3 != null) {
+          stats.push(statItem(ST.skillsDomains, fa(cov.domainsMin3), { hint: 'حیطه‌هایی با حداقل ۳ مهارت نمره‌گرفته' }));
+        }
+        return stats;
+      }
+      return [
+        countStat(ST.skillsSld, clxCountCompleted(c, PROBE_KEYS)),
+        countStat(ST.skillsProbe, clxCountCompleted(c, SLD_CHECKLIST_KEYS))
+      ];
+    },
+    needs: () => {
+      if (!formulation) return [];
+      const elevated = (formulation.constructs ?? []).filter((c) => c && c.level !== 'پایین').length;
+      const activeP = (formulation.patterns ?? []).filter((p) => p?.status === 'active').length;
+      return [
+        formulation.dataCoverage?.percent != null
+          ? statItem(ST.needsCoverage, `${fa(formulation.dataCoverage.percent)}٪`)
+          : null,
+        countStat(ST.needsConstructs, elevated),
+        countStat(ST.needsPatterns, activeP)
+      ];
+    },
+    intervention: () => {
+      const stats = [];
+      if (skillsMode === SKILL_MODE_OT && isRehabCase) {
+        const cov = gates?.otCoverage ?? (otProfile?.totals ? { scored: otProfile.totals.scored, total: otProfile.totals.total } : null);
+        if (cov?.total) stats.push(statItem(ST.skillsCoverage, `${fa(cov.scored)} از ${fa(cov.total)}`));
+        if (cov?.domainsMin3 != null) stats.push(statItem(ST.skillsDomains, fa(cov.domainsMin3), { hint: 'حیطه‌هایی با حداقل ۳ مهارت نمره‌گرفته' }));
+      }
+      if (!protocol && formulation?.protocolSuggestion?.protocol) {
+        const sug = formulation.protocolSuggestion.protocol;
+        stats.push(el('span', {
+          class: 'badge badge--info clxacc__stat',
+          ...(formulation.protocolSuggestion.rationaleFa ? { title: formulation.protocolSuggestion.rationaleFa } : {})
+        }, icon('compass', 12), `${ST.protocolSuggestion} ${TEMPLATE_PROTOCOL_BADGE[sug]?.label ?? sug}`));
+      }
+      let stepsDone = 0;
+      let stepsTotal = 0;
+      let planned = 0;
+      for (const p of paths) {
+        stepsTotal += (p.steps ?? []).length;
+        stepsDone += (p.steps ?? []).filter((s) => s.doneAt).length;
+        planned += (p.sessions ?? []).filter((s) => s.status === 'planned').length;
+      }
+      if (stepsTotal) stats.push(statItem(ST.pathSteps, `${fa(stepsDone)} از ${fa(stepsTotal)}`));
+      stats.push(countStat(ST.pathSessions, planned));
+      const activePaths = paths.filter((p) => p.status === 'active').length;
+      const masteredN = paths.filter((p) => p.probeSummary?.masteredMetric).length;
+      const nextPlanned = paths
+        .flatMap((p) => (p.sessions ?? []).filter((s) => s.status === 'planned'))
+        .sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0))[0] ?? null;
+      if (activePaths) stats.push(countStat(ST.pathActive, activePaths));
+      if (nextPlanned) stats.push(statItem(ST.pathNext, `${fa(nextPlanned.ord)} — ${nextPlanned.title.slice(0, 28)}`));
+      if (masteredN) stats.push(countStat(ST.pathMastered, masteredN, { hint: 'ملاک تسلط در دو جلسهٔ پیاپی تأیید شده است' }));
+      return stats;
+    }
+  };
+  return statsOf;
+}
+
+async function clxEngineSections(c) {
+  const { hasData, insights, student, paths, canDecide, refresh, events, typesById, plan, formulation, gates } = c;
+  const hypotheses = hasData
+    ? el('div', { class: 'clx-section' },
+        el('div', { class: 'clx-section__title' }, icon('sparkles', 16), 'فرضیه‌ها — به ترتیب شواهد'),
+        insights.ranked.length
+          ? el('div', { class: 'clx-hyps' },
+              insights.ranked.map((h, i) => hypothesisCard(h, i + 1, { student, paths, canDecide, refresh, conv: convergenceOf(insights, h.targetKey), basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null })))
+          : emptyState({
+              iconName: 'compass',
+              title: 'هنوز فرضیه‌ای ساخته نشده است',
+              hint: (insights.nextActions ?? [])[0] ?? 'با ارسال چک‌لیست به خانواده و معلم شروع کنید.'
+            })
+      )
+    : null;
+  const crits = hasData ? criteriaGroups(insights.criteria, insights.ranked) : null;
+  const critsSection = crits
+    ? el('div', { class: 'clx-section' },
+        el('div', { class: 'clx-section__title' }, icon('clipboard', 16), 'جدول ملاک‌های DSM-5-TR — چهارحالته'),
+        crits)
+    : null;
+  const seenBlock = seenChipsBlock(insights);
+  const exclStrip = hasData ? exclusionsStrip(insights) : null;
+  const synthesis = await synthesisSection({
+    student, formulation, insights, gates, canDecide, refresh, plan,
+    engineDetails: [critsSection, hypotheses, exclStrip, seenBlock].filter(Boolean)
+  });
+  const diffSection = hasData ? differentialSection({ student, insights, events, typesById, refresh }) : null;
+  const logSection = hypothesisLogSection(events);
+  return { synthesis, diffSection, logSection };
+}
+
+function clxInterventionNodes(c) {
+  const { skillsMode, protocol, student, paths, canDecide, refresh, insights, hasData, otProfile, otProgress, isRehabCase, events, typesById, phase } = c;
+  const otStage6Home = skillsMode === SKILL_MODE_OT;
+  const protoCardNode = protocol ? protocolCard(protocol) : null;
+  const emptyPathLine = paths.length
+    ? null
+    : el('div', { class: 'cell-sub' }, hasData
+        ? 'مسیری ثبت نشده است — در صورت نیاز از «تغییر قالب مداخله» در انتهای همین تب استفاده کنید.'
+        : 'مسیری ثبت نشده است.');
+  const pathsSection = el('div', { class: 'clx-section' },
+    el('div', { class: 'clx-section__title' }, icon('target', 16), 'مسیر مداخله و تصمیم شما'),
+    paths.length
+      ? el('div', { class: 'clx-paths' }, paths.map((p) => pathCard(p, { student, canDecide, refresh, insights })))
+      : emptyPathLine
+  );
+  const tplChangeRow = canDecide && (phase === 'intervention' || otStage6Home)
+    ? el('div', { class: 'clx-actions clx-tplchange' },
+        el('button', {
+          class: 'btn btn--soft btn--sm',
+          onclick: () => openTemplatePathModal({ student, refresh })
+        }, icon('puzzle', 14), 'تغییر قالب مداخله'))
+    : null;
+
+  const otProtocolLabel = (protocol === 'rehab' || (!protocol && student.pathway === 'rehab'))
+    ? 'توانبخشی ذهنی-جسمی'
+    : 'کاردرمانی ذهنی';
+  const otPriorityDomains = isRehabCase
+    ? rehabPriorityDomains(rehabFxEventOf(events, typesById))
+    : [];
+  const otCard = skillsMode === SKILL_MODE_OT && otProfile
+    ? otChecklistCard({
+        student, profile: otProfile, canDecide, refresh,
+        scrollTarget: true,
+        protocolLabel: otProtocolLabel,
+        priorityDomains: otPriorityDomains
+      })
+    : null;
+  const otProgressNode = otStage6Home
+    ? otProgressPanel({
+        progress: otProgress,
+        protocolLabel: otProtocolLabel,
+        studentId: student.id,
+        onReassess: isRehabCase && canDecide ? () => openRehabFxModal(student, refresh) : null
+      })
+    : null;
+  Object.assign(c, { otStage6Home, protoCardNode, pathsSection, tplChangeRow, otCard, otProgressNode });
+}
+
+function clxBodyOf(c) {
+  const { gateByKey, SM, anamRows, checklistRows, resultsRows, gates, wSummary, plan, skillsMode, isRehabCase, phase, insights, synthesis, diffSection, logSection, connections, stageCtx, otStage6Home, otCard, otProgressNode, pathsSection, protocol, protoCardNode, tplChangeRow, events, typesById, refresh, canDecide, student } = c;
+  const bodyOf = {
+    anamnesis: () => {
+      const g = gateByKey('anamnesis');
+      const body = [];
+      if (g?.detail) body.push(el('div', { class: 'cell-sub' }, g.detail));
+      if (anamRows.node) body.push(anamRows.node);
+      const sensoryChip = sensoryChipCard({ student, events, typesById, canDecide, refresh });
+      if (sensoryChip) body.push(sensoryChip);
+      if (!g?.done) {
+        if (!g?.detail && !anamRows.node) {
+          body.push(el('div', { class: 'cell-sub' }, SM.anamnesis.emptyHint));
+        } else {
+          const cta = gateActionOf(g, stageCtx);
+          if (cta) {
+            cta.classList.remove('btn--soft');
+            cta.classList.add('btn--primary');
+            body.push(el('div', { class: 'clx-actions' }, cta));
+          }
+        }
+      }
+      return body;
+    },
+    behavioral: () => {
+      const g = gateByKey('behavioral');
+      const body = [];
+      if (!checklistRows.count && !(gates?.suspicion?.decided)) body.push(el('div', { class: 'cell-sub' }, SM.behavioral.emptyHint));
+      const sus = suspicionBlock({ student, gates, typesById, canDecide, refresh });
+      if (sus) body.push(sus);
+      if (checklistRows.node) body.push(checklistRows.node);
+      if (!g?.done) {
+        const cta = gateActionOf(g, stageCtx);
+        if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
+      }
+      return body;
+    },
+    wechsler: () => {
+      const profileBody = wechslerProfileBlock({ summary: wSummary, nested: true });
+      if (!profileBody) {
+        const body = [emptyState({
+          iconName: 'brain',
+          title: SM.wechsler.glanceEmpty,
+          hint: SM.wechsler.emptyHint
+        })];
+        const cta = gateActionOf(gateByKey('wechsler'), stageCtx);
+        if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
+        return body;
+      }
+      const body = [interpretationContext({ student, gates }), profileBody];
+      const planCard = checklistPlanCard({ student, plan, typesById, canDecide, refresh });
+      if (planCard) body.push(planCard);
+      return body;
+    },
+    skills: () => {
+      const g = gateByKey('skills');
+      const body = [];
+      if (skillsMode === SKILL_MODE_OT) {
+        if (isRehabCase && phase !== 'intervention') {
+          body.push(rehabFxSection({ student, events, typesById, canDecide, refresh }));
+        }
+        body.push(el('div', { class: 'cell-sub' }, icon('clipboard', 13), ' ',
+          phase === 'intervention'
+            ? (isRehabCase ? SM.protocol.monitoringMovedRehab : SM.protocol.monitoringMoved)
+            : SM.protocol.monitoringMoved));
+        if (!isRehabCase && !g?.detail) body.push(el('div', { class: 'cell-sub' }, SM.skills.emptyHint));
+        body.push(seenChipsBlock(insights));
+        if (!g?.done) {
+          const cta = gateActionOf(g, stageCtx);
+          if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
+        }
+        return body;
+      }
+      body.push(probeAssessSection({ student, events, typesById, canDecide, refresh }));
+      const readCore = readCoreChipCard({ student, events, typesById, canDecide, refresh });
+      if (readCore) body.push(readCore);
+      body.push(seenChipsBlock(insights));
+      if (resultsRows.node) body.push(resultsRows.node);
+      if (!g?.done) {
+        const cta = gateActionOf(g, stageCtx);
+        if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
+      }
+      return body;
+    },
+    needs: () => {
+      const body = [];
+      if (synthesis) body.push(synthesis);
+      if (diffSection) body.push(diffSection);
+      if (logSection) body.push(logSection);
+      if (connections.length) body.push(connectionsSection(connections));
+      if (!body.length) body.push(el('div', { class: 'cell-sub' }, SM.needs.emptyHint));
+      return body;
+    },
+    intervention: () => {
+      const body = [];
+      if (!protocol) body.push(el('div', { class: 'cell-sub' }, otStage6Home ? SM.protocol.workspaceNote : SM.protocol.lockedNote));
+      if (otStage6Home && otCard) body.push(otCard);
+      if (otStage6Home && otProgressNode) body.push(otProgressNode);
+      body.push(pathsSection);
+      if (protocol) {
+        const strip = protocolStrip(protoCardNode);
+        if (strip) body.push(strip);
+        if ((protocol === 'mental_ot' || protocol === 'rehab') && !otCard) {
+          body.push(el('div', { class: 'cell-sub' }, icon('clipboard', 13), ' ', SM.protocol.monitoringLink));
+        }
+      }
+      if (tplChangeRow) body.push(tplChangeRow);
+      return body;
+    }
+  };
+  return bodyOf;
+}
+
+function clxSections(c) {
+  const { gatesList, SM, stateOf, glanceOf, bodyOf, statsOf, wechslerEmpty, wSummary, stageCtx, protocol, currentKey } = c;
+  const CTA_GATE_KEYS = ['anamnesis', 'behavioral', 'wechsler', 'skills'];
+  const sections = [];
+  for (const g of gatesList) {
+    const meta = SM[g.key] ?? null;
+    const state = stateOf(g.key);
+    const known = Boolean(meta);
+    const glance = known ? (glanceOf[g.key]?.() ?? g.detail ?? null) : (g.detail ?? null);
+    const body = known
+      ? (bodyOf[g.key]?.() ?? [])
+      : (g.detail ? [el('div', { class: 'cell-sub' }, g.detail)] : []);
+    const stats = known ? ((statsOf[g.key]?.() ?? []).filter(Boolean)) : [];
+    sections.push(clxaccSection({
+      key: g.key,
+      num: g.ord ?? meta?.num ?? null,
+      title: meta?.title ?? g.label,
+      glance,
+      stats,
+      chips: g.key === 'wechsler' && !wechslerEmpty ? [wechslerSourceBadge(Boolean(wSummary.engine))] : [],
+      state,
+      cta: known && CTA_GATE_KEYS.includes(g.key) && state !== 'noData' ? gateActionOf(g, stageCtx) : null,
+      body,
+      open: false
+    }));
+  }
+  sections.push(clxaccSection({
+    key: 'intervention',
+    num: (gatesList.length || 5) + 1,
+    title: SM.protocol.title,
+    glance: glanceOf.intervention(),
+    stats: statsOf.intervention().filter(Boolean),
+    chips: [],
+    state: stateOf('intervention'),
+    cta: null,
+    body: bodyOf.intervention(),
+    open: false
+  }));
+  return sections;
+}
+
+function clxOpenSections(c, sections) {
+  const { student, currentKey, protocol, hasRanked, gatesList, firstOpenGate } = c;
+  const persisted = loadOpenIds(student.id);
+  let openIds = [];
+  if (persisted.length) {
+    const byId = new Map(sections.map((s) => [s.id, s]));
+    openIds = persisted.filter((id) => {
+      const s = byId.get(id);
+      return Boolean(s) && !s.classList.contains('is-locked');
+    });
+  }
+  if (!openIds.length) {
+    let def = currentKey;
+    if (!protocol && !hasRanked && (gatesList.length === 0 || firstOpenGate?.key === 'anamnesis')) def = 'anamnesis';
+    if (def) openIds = [`clxacc-${def}`];
+  }
+  for (const s of sections) {
+    if (openIds.includes(s.id)) { s.open = true; syncAria(s); }
+  }
+}
+
+function clxWireFlow(flow, c) {
+  const { student } = c;
+  flow.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.matches('details[data-clxacc]')) return;
+    syncAria(d);
+    if (d.dataset.clxaccLevel === 'top') {
+      saveOpenIds(student.id, [...flow.querySelectorAll('details[data-clxacc][data-clxacc-level="top"][open]')].map((x) => x.id));
+    }
+  }, true);
+  flow.addEventListener('click', (e) => {
+    const more = e.target.closest?.('.clxacc__more');
+    if (more) {
+      e.preventDefault();
+      const host = more.closest('[data-clxmore]') ?? more.parentElement;
+      host?.querySelectorAll('.clxacc-table.is-truncated').forEach((t) => {
+        t.classList.remove('is-truncated');
+        t.classList.add('is-expanded');
+      });
+      host?.querySelectorAll('[data-clx-hidden]').forEach((r) => {
+        r.hidden = false;
+        r.removeAttribute('data-clx-hidden');
+      });
+      more.remove();
+      return;
+    }
+    const summary = e.target.closest?.('summary.clxacc__head');
+    if (summary && e.target.closest?.('button')) e.preventDefault();
+  });
+}
+
+function clxToolbar(c) {
+  const { student, insights, protocol, refresh } = c;
+  const ageLine = ageLineFromBirthDate(student.birthDate);
+  const profileChips = [
+    student.birthDate ? el('span', { class: 'badge badge--neutral' }, `تولد: ${formatStoredJalaliNumeric(student.birthDate)}`) : null,
+    ageLine ? el('span', { class: 'badge badge--neutral' }, `سن: ${ageLine}`) : null,
+    student.grade ? el('span', { class: 'badge badge--neutral' }, `پایه: ${gradeLabel(student.grade)}`) : null
+  ].filter(Boolean);
+  const toolbar = el('div', { class: 'clxacc-toolbar' },
+    el('div', {},
+      el('div', { class: 'card__title', style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+        icon('brain', 17), 'تفسیر بالینی'),
+      el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
+        pathwayChip(student.pathway) ?? el('span', { class: 'badge badge--neutral', title: 'مسیر پرونده هنوز تعیین نشده — پیش‌فرض: مسیر اختلال یادگیری' }, 'مسیر: تعیین‌نشده'),
+        protocolChip(protocol),
+        ...profileChips,
+        canEditPathway(student)
+          ? el('button', { class: 'btn btn--ghost btn--sm', style: { padding: '1px 8px' }, onclick: () => openPathwayModal(student, refresh) }, icon('edit', 12), 'تغییر مسیر')
+          : null
+      ),
+      el('div', { class: 'cell-sub' }, `آخرین محاسبه: ${formatJalaliDateTime(insights.generatedAt)}`)
+    ),
+    el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
+      el('button', {
+        class: 'btn btn--primary btn--sm',
+        onclick: () => openCaseEventForm({ student, onSaved: refresh })
+      }, icon('send', 15), 'ارسال فرم به خانواده یا معلم'),
+      el('button', { class: 'btn btn--ghost btn--sm', onclick: refresh }, icon('refresh', 15), 'به‌روزرسانی'),
+      insights.narrative
+        ? el('button', {
+            class: 'btn btn--soft btn--sm',
+            onclick: () => copyText(typeof insights.narrative === 'string' ? insights.narrative : String(insights.narrative?.saw ?? ''), 'خلاصه کپی شد')
+          }, icon('copy', 15), 'کپی خلاصه')
+        : null
+    )
+  );
+  return toolbar;
+}
+
 export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
   const canDecide = canDecideFor(student);
 
   async function load() {
-    box.replaceChildren(loadingState());
-
-    let insights = null;
-    let paths = [];
-    let anamnesisTypeId = null;
-    let typesById = new Map();
-    let gates = null;
-    let otProfile = null;
-    let otProgress = null;
-    let skillsMode = SKILL_MODE_SLD;
-    let events = [];
-    let plan = null;
-    try {
-      const [insRes, pathRes, gatesRes, planRes] = await Promise.all([
-        api.get(`/api/students/${student.id}/clinical-insights`),
-        api.get(`/api/students/${student.id}/clinical-paths`).catch(() => ({ data: [] })),
-        api.get(`/api/students/${student.id}/clinical-gates`).catch(() => null),
-        api.get(`/api/students/${student.id}/checklist-plan`).catch(() => null)
-      ]);
-      insights = insRes.data;
-      paths = pathRes.data ?? [];
-      gates = gatesRes?.data ?? null;
-      plan = planRes?.data ?? null;
-      skillsMode = resolveSkillsMode({ gates, student });
-      if (skillsMode === SKILL_MODE_OT) {
-        const [profRes, progRes] = await Promise.all([
-          api.get(`/api/students/${student.id}/ot/profile`).catch(() => null),
-          api.get(`/api/students/${student.id}/ot/progress`).catch(() => null)
-        ]);
-        otProfile = profRes?.data ?? null;
-        otProgress = progRes?.data ?? null;
-      }
-      try {
-        const types = (await api.get('/api/case-events/types')).data ?? [];
-        anamnesisTypeId = types.find((t) => t.key === ANAMNESIS_KEY && t.active)?.id ?? null;
-        typesById = new Map(types.map((t) => [t.key, t]));
-      } catch { anamnesisTypeId = null; }
-      try {
-        events = (await api.get(`/api/students/${student.id}/case-events?limit=200`)).data ?? [];
-      } catch { events = []; }
-    } catch (err) {
-      box.replaceChildren(emptyState({
-        iconName: 'shield',
-        title: 'تفسیر بالینی در دسترس نیست',
-        hint: err?.message ?? 'خطای نامشخص'
-      }));
-      return;
-    }
-
+    const data = await clxLoadData(box, student);
+    if (!data) return;
+    const c = { student, box, canDecide, onTherapyLine, ...data };
     const refresh = () => { load(); };
-
-    const staticChecklistKeys = [...SCREEN_KEYS, ...SPECIFIC_KEYS];
-    const dynamicChecklistKeys = [];
-    for (const [k, t] of typesById) {
-      if (!t || !t.active || t.category !== 'checklist') continue;
-      if (staticChecklistKeys.includes(k)) continue;
-      if (!['family', 'teacher', 'both'].includes(String(t.audience ?? ''))) continue;
-      dynamicChecklistKeys.push(k);
-    }
-    const checklistAllKeys = [...staticChecklistKeys, ...dynamicChecklistKeys];
-
+    c.refresh = refresh;
+    const checklistAllKeys = clxChecklistKeys(c.typesById);
+    c.checklistAllKeys = checklistAllKeys;
     if (typeof onTherapyLine === 'function') {
       try {
         onTherapyLine(therapyLineOf({
-          events, typesById, anamnesisTypeId, paths,
+          events: c.events, typesById: c.typesById, anamnesisTypeId: c.anamnesisTypeId, paths: c.paths,
           checklistKeys: checklistAllKeys,
           probeTypeKeys: PROBE_AREAS.map((a) => a.typeKey)
         }));
       } catch {}
     }
-
-    const openEventDetailOf = async (e) => {
-      try {
-        const full = (await api.get(`/api/case-events/${e.id}`)).data;
-        openCaseEventDetail(full, { onChanged: refresh });
-      } catch (err) { toastError(err); }
-    };
-
-    const hasData = (insights.ranked?.length ?? 0) > 0 || (insights.criteria?.length ?? 0) > 0;
-
-    const protocol = gates?.protocol ?? null;
-    const isRehabCase = student.pathway === 'rehab' || protocol === 'rehab';
-    const phase = protocol ? 'intervention' : 'identification';
-    const SM = STAGE2_META.stages;
-    const gatesList = (gates?.gates ?? []).length
-      ? gates.gates
-      : (gates ? [] : ['anamnesis', 'wechsler', 'behavioral', 'skills', 'needs'].map((k) => ({ key: k, done: false, ord: SM[k].num, label: SM[k].title, detail: null })));
-    const gateByKey = (key) => gatesList.find((g) => g.key === key) ?? null;
-    const stageCtx = { student, gates, typesById, anamnesisTypeId, canDecide, refresh, skillsMode, events, isRehabCase };
-
-    const formulation = await fetchFormulation({ student });
-
-    const connections = wechslerConnections({ formulation, gates });
-
-    const wSummary = gates?.wechslerSummary ?? null;
-    const wechslerEmpty = !wSummary
-      || (wSummary.fsiq == null && wSummary.percentile == null && !wSummary.profile);
-    const firstOpenGate = gatesList.find((g) => !g.done) ?? null;
-    const currentKey = protocol ? 'intervention' : (firstOpenGate?.key ?? null);
-    const hasRanked = (insights.ranked?.length ?? 0) > 0;
-
-    const stateOf = (key) => {
-      if (phase === 'intervention') return key === 'intervention' ? 'current' : 'done';
-      if (key === 'intervention') return skillsMode === SKILL_MODE_OT ? 'todo' : 'locked';
-      const g = gateByKey(key);
-      if (key === 'needs') return g?.done ? 'needsDone' : (currentKey === key ? 'current' : 'todo');
-      if (key === 'wechsler' && wechslerEmpty) return 'noData';
-      if (g?.done) return 'done';
-      return currentKey === key ? 'current' : 'todo';
-    };
-
-    const idsOf = (keys) => keys.map((k) => typesById.get(k)?.id).filter(Boolean);
-    const countCompleted = (keys) => {
-      const ids = new Set(idsOf(keys));
-      return (events ?? []).filter((e) => ids.has(e.eventTypeId) && e.status === 'completed').length;
-    };
-    const glanceOf = {
-      anamnesis: () => gateByKey('anamnesis')?.detail || SM.anamnesis.glanceEmpty,
-      behavioral: () => {
-        const n = countCompleted(checklistAllKeys);
-        const countLine = n === 0 ? SM.behavioral.glanceZero : SM.behavioral.glanceSome.replace('{n}', fa(n));
-        const susLine = gates?.suspicion?.decided ? ` · ${SM.behavioral.glanceSuspicion.decided}` : '';
-        return `${countLine}${susLine}`;
-      },
-      wechsler: () => {
-        const W = SM.wechsler;
-        if (!wSummary) return W.glanceEmpty;
-        const { fsiq, percentile } = wSummary;
-        let line;
-        if (fsiq != null && percentile != null) line = W.glanceFsiq.replace('{fsiq}', fa(fsiq)).replace('{p}', fa(percentile));
-        else if (fsiq != null) line = W.glanceFsiqOnly.replace('{fsiq}', fa(fsiq));
-        else if (!wSummary.engine) line = W.glanceManual;
-        else line = W.glanceEmpty;
-        const date = wSummary.event?.date ? formatJalaliDateTime(wSummary.event.date) : null;
-        if (date && line !== W.glanceEmpty) line = `${line} · ${W.glanceDate.replace('{date}', date)}`;
-        return line;
-      },
-      skills: () => {
-        if (skillsMode === SKILL_MODE_OT) {
-          if (isRehabCase) {
-            const fx = rehabFxEventOf(events, typesById);
-            if (fx && fx.analysis?.score != null) {
-              return SM.skills.glanceFxDone.replace('{ok}', fa(Number(fx.analysis.score)));
-            }
-            return SM.skills.glanceFxNone;
-          }
-          const cov = gates?.otCoverage
-            ?? (otProfile?.totals ? { scored: otProfile.totals.scored, total: otProfile.totals.total } : null);
-          if (cov?.total) return SM.skills.glanceOt.replace('{n}', fa(cov.scored)).replace('{m}', fa(cov.total));
-          return gateByKey('skills')?.detail || SM.skills.glanceFallback;
-        }
-        const k = countCompleted(PROBE_KEYS);
-        return k > 0 ? SM.skills.glanceSld.replace('{n}', fa(k)) : SM.skills.glanceSldZero;
-      },
-      needs: () => {
-        if (formulation?.coherence) {
-          return SM.needs.glance
-            .replace('{coh}', formulation.coherence)
-            .replace('{p}', fa(Math.round((formulation.confidence ?? 0) * 100)));
-        }
-        const first = (insights.nextActions ?? [])[0] ?? null;
-        if (!first) return null;
-        const s = String(first);
-        return s.length > 64 ? `${s.slice(0, 64)}…` : s;
-      },
-      intervention: () => {
-        if (!protocol) return skillsMode === SKILL_MODE_OT ? SM.protocol.glanceWorkspace : SM.protocol.glanceLocked;
-        const label = protocolLabelOf(protoCardNode, protocol);
-        if (!paths.length) return SM.protocol.glanceNoPath.replace('{protocol}', label);
-        const statusKey = paths.some((p) => p.status === 'active') ? 'active'
-          : paths.some((p) => p.status === 'reviewed') ? 'reviewed'
-            : paths[0]?.status;
-        return SM.protocol.glanceActive.replace('{protocol}', label).replace('{status}', PATH_STATUS_LABEL[statusKey] ?? statusKey ?? '—');
-      }
-    };
-
-    const ST = STAGE2_META.stats;
-    const anamTypeIds = new Set([ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY].map((k) => typesById.get(k)?.id).filter(Boolean));
-    const lastAnamAt = (events ?? [])
-      .filter((e) => anamTypeIds.has(e.eventTypeId) && e.status !== 'cancelled')
-      .reduce((m, e) => (e.occurredAt && (!m || e.occurredAt > m) ? e.occurredAt : m), null);
-    const anamStale = String(gateByKey('anamnesis')?.detail ?? '').includes('کهنه');
-    const statsOf = {
-      anamnesis: () => [
-        statItem(ST.anamnesisLast, lastAnamAt ? formatJalaliDateTime(lastAnamAt) : null),
-        anamStale ? statItem(ST.anamnesisStaleLabel, ST.anamnesisStale, { warn: true }) : null
-      ],
-      behavioral: () => {
-        const sig = gates?.suspicion?.signals ?? [];
-        const anyHigh = sig.some((s) => s?.level === 'high');
-        return [
-          countStat(ST.behavioralAnswered, countCompleted(checklistAllKeys)),
-          sig.length
-            ? statItem(ST.suspicionSignals, fa(sig.length), {
-                warn: anyHigh,
-                hint: anyHigh ? 'حداقل یک سیگنال با شواهد هم‌گرا — سطح «محتمل»' : null
-              })
-            : null
-        ];
-      },
-      wechsler: () => [
-        wSummary?.indexScatter != null && wSummary.indexScatter > 0
-          ? statItem(ST.wechslerScatter, fa(wSummary.indexScatter), { hint: CONTEXT_META.scatterNote })
-          : null,
-        wSummary?.monitoringInterval != null
-          ? statItem(ST.wechslerReassess, `${fa(wSummary.monitoringInterval)} ماه`)
-          : null
-      ],
-      skills: () => {
-        if (skillsMode === SKILL_MODE_OT) {
-          const stats = [];
-          if (isRehabCase) {
-            const fx = rehabFxEventOf(events, typesById);
-            if (fx?.analysis?.score != null) stats.push(statItem(ST.skillsFx, `${fa(Number(fx.analysis.score))} از ${fa(6)}`));
-            return stats;
-          }
-          const cov = gates?.otCoverage ?? null;
-          if (cov?.total) stats.push(statItem(ST.skillsCoverage, `${fa(cov.scored)} از ${fa(cov.total)}`));
-          if (cov?.domainsMin3 != null) {
-            stats.push(statItem(ST.skillsDomains, fa(cov.domainsMin3), { hint: 'حیطه‌هایی با حداقل ۳ مهارت نمره‌گرفته' }));
-          }
-          return stats;
-        }
-        return [
-          countStat(ST.skillsSld, countCompleted(PROBE_KEYS)),
-          countStat(ST.skillsProbe, countCompleted(SLD_CHECKLIST_KEYS))
-        ];
-      },
-      needs: () => {
-        if (!formulation) return [];
-        const elevated = (formulation.constructs ?? []).filter((c) => c && c.level !== 'پایین').length;
-        const activeP = (formulation.patterns ?? []).filter((p) => p?.status === 'active').length;
-        return [
-          formulation.dataCoverage?.percent != null
-            ? statItem(ST.needsCoverage, `${fa(formulation.dataCoverage.percent)}٪`)
-            : null,
-          countStat(ST.needsConstructs, elevated),
-          countStat(ST.needsPatterns, activeP)
-        ];
-      },
-      intervention: () => {
-        const stats = [];
-        if (skillsMode === SKILL_MODE_OT && isRehabCase) {
-          const cov = gates?.otCoverage ?? (otProfile?.totals ? { scored: otProfile.totals.scored, total: otProfile.totals.total } : null);
-          if (cov?.total) stats.push(statItem(ST.skillsCoverage, `${fa(cov.scored)} از ${fa(cov.total)}`));
-          if (cov?.domainsMin3 != null) stats.push(statItem(ST.skillsDomains, fa(cov.domainsMin3), { hint: 'حیطه‌هایی با حداقل ۳ مهارت نمره‌گرفته' }));
-        }
-        if (!protocol && formulation?.protocolSuggestion?.protocol) {
-          const sug = formulation.protocolSuggestion.protocol;
-          stats.push(el('span', {
-            class: 'badge badge--info clxacc__stat',
-            ...(formulation.protocolSuggestion.rationaleFa ? { title: formulation.protocolSuggestion.rationaleFa } : {})
-          }, icon('compass', 12), `${ST.protocolSuggestion} ${TEMPLATE_PROTOCOL_BADGE[sug]?.label ?? sug}`));
-        }
-        let stepsDone = 0;
-        let stepsTotal = 0;
-        let planned = 0;
-        for (const p of paths) {
-          stepsTotal += (p.steps ?? []).length;
-          stepsDone += (p.steps ?? []).filter((s) => s.doneAt).length;
-          planned += (p.sessions ?? []).filter((s) => s.status === 'planned').length;
-        }
-        if (stepsTotal) stats.push(statItem(ST.pathSteps, `${fa(stepsDone)} از ${fa(stepsTotal)}`));
-        stats.push(countStat(ST.pathSessions, planned));
-        const activePaths = paths.filter((p) => p.status === 'active').length;
-        const masteredN = paths.filter((p) => p.probeSummary?.masteredMetric).length;
-        const nextPlanned = paths
-          .flatMap((p) => (p.sessions ?? []).filter((s) => s.status === 'planned'))
-          .sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0))[0] ?? null;
-        if (activePaths) stats.push(countStat(ST.pathActive, activePaths));
-        if (nextPlanned) stats.push(statItem(ST.pathNext, `${fa(nextPlanned.ord)} — ${nextPlanned.title.slice(0, 28)}`));
-        if (masteredN) stats.push(countStat(ST.pathMastered, masteredN, { hint: 'ملاک تسلط در دو جلسهٔ پیاپی تأیید شده است' }));
-        return stats;
-      }
-    };
-
-    const anamRows = eventRowsBlock({ events, typesById, keys: [ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY], cap: 1, expandable: false, onOpen: openEventDetailOf });
-    const checklistRows = eventRowsBlock({ events, typesById, keys: checklistAllKeys, cap: 6, expandable: true, onOpen: openEventDetailOf });
-    const resultsRows = eventRowsBlock({ events, typesById, keys: [RESULTS_KEY], cap: 6, expandable: true, onOpen: openEventDetailOf });
-
-    const hypotheses = hasData
-      ? el('div', { class: 'clx-section' },
-          el('div', { class: 'clx-section__title' }, icon('sparkles', 16), 'فرضیه‌ها — به ترتیب شواهد'),
-          insights.ranked.length
-            ? el('div', { class: 'clx-hyps' },
-                insights.ranked.map((h, i) => hypothesisCard(h, i + 1, { student, paths, canDecide, refresh, conv: convergenceOf(insights, h.targetKey), basis: (insights.basis ?? []).find((b) => b.targetKey === h.targetKey) ?? null })))
-            : emptyState({
-                iconName: 'compass',
-                title: 'هنوز فرضیه‌ای ساخته نشده است',
-                hint: (insights.nextActions ?? [])[0] ?? 'با ارسال چک‌لیست به خانواده و معلم شروع کنید.'
-              })
-        )
-      : null;
-    const crits = hasData ? criteriaGroups(insights.criteria, insights.ranked) : null;
-    const critsSection = crits
-      ? el('div', { class: 'clx-section' },
-          el('div', { class: 'clx-section__title' }, icon('clipboard', 16), 'جدول ملاک‌های DSM-5-TR — چهارحالته'),
-          crits)
-      : null;
-    const seenBlock = seenChipsBlock(insights);
-    const exclStrip = hasData ? exclusionsStrip(insights) : null;
-    const synthesis = await synthesisSection({
-      student, formulation, insights, gates, canDecide, refresh, plan,
-      engineDetails: [critsSection, hypotheses, exclStrip, seenBlock].filter(Boolean)
-    });
-    const diffSection = hasData ? differentialSection({ student, insights, events, typesById, refresh }) : null;
-    const logSection = hypothesisLogSection(events);
-
-    const otStage6Home = skillsMode === SKILL_MODE_OT;
-    const protoCardNode = protocol ? protocolCard(protocol) : null;
-    const emptyPathLine = paths.length
-      ? null
-      : el('div', { class: 'cell-sub' }, hasData
-          ? 'مسیری ثبت نشده است — در صورت نیاز از «تغییر قالب مداخله» در انتهای همین تب استفاده کنید.'
-          : 'مسیری ثبت نشده است.');
-    const pathsSection = el('div', { class: 'clx-section' },
-      el('div', { class: 'clx-section__title' }, icon('target', 16), 'مسیر مداخله و تصمیم شما'),
-      paths.length
-        ? el('div', { class: 'clx-paths' }, paths.map((p) => pathCard(p, { student, canDecide, refresh, insights })))
-        : emptyPathLine
-    );
-    const tplChangeRow = canDecide && (phase === 'intervention' || otStage6Home)
-      ? el('div', { class: 'clx-actions clx-tplchange' },
-          el('button', {
-            class: 'btn btn--soft btn--sm',
-            onclick: () => openTemplatePathModal({ student, refresh })
-          }, icon('puzzle', 14), 'تغییر قالب مداخله'))
-      : null;
-
-    const otProtocolLabel = (protocol === 'rehab' || (!protocol && student.pathway === 'rehab'))
-      ? 'توانبخشی ذهنی-جسمی'
-      : 'کاردرمانی ذهنی';
-    const otPriorityDomains = isRehabCase
-      ? rehabPriorityDomains(rehabFxEventOf(events, typesById))
-      : [];
-    const otCard = skillsMode === SKILL_MODE_OT && otProfile
-      ? otChecklistCard({
-          student, profile: otProfile, canDecide, refresh,
-          scrollTarget: true,
-          protocolLabel: otProtocolLabel,
-          priorityDomains: otPriorityDomains
-        })
-      : null;
-    const otProgressNode = otStage6Home
-      ? otProgressPanel({
-          progress: otProgress,
-          protocolLabel: otProtocolLabel,
-          studentId: student.id,
-          onReassess: isRehabCase && canDecide ? () => openRehabFxModal(student, refresh) : null
-        })
-      : null;
-
-    const bodyOf = {
-      anamnesis: () => {
-        const g = gateByKey('anamnesis');
-        const body = [];
-        if (g?.detail) body.push(el('div', { class: 'cell-sub' }, g.detail));
-        if (anamRows.node) body.push(anamRows.node);
-        const sensoryChip = sensoryChipCard({ student, events, typesById, canDecide, refresh });
-        if (sensoryChip) body.push(sensoryChip);
-        if (!g?.done) {
-          if (!g?.detail && !anamRows.node) {
-            body.push(el('div', { class: 'cell-sub' }, SM.anamnesis.emptyHint));
-          } else {
-            const cta = gateActionOf(g, stageCtx);
-            if (cta) {
-              cta.classList.remove('btn--soft');
-              cta.classList.add('btn--primary');
-              body.push(el('div', { class: 'clx-actions' }, cta));
-            }
-          }
-        }
-        return body;
-      },
-      behavioral: () => {
-        const g = gateByKey('behavioral');
-        const body = [];
-        if (!checklistRows.count && !(gates?.suspicion?.decided)) body.push(el('div', { class: 'cell-sub' }, SM.behavioral.emptyHint));
-        const sus = suspicionBlock({ student, gates, typesById, canDecide, refresh });
-        if (sus) body.push(sus);
-        if (checklistRows.node) body.push(checklistRows.node);
-        if (!g?.done) {
-          const cta = gateActionOf(g, stageCtx);
-          if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
-        }
-        return body;
-      },
-      wechsler: () => {
-        const profileBody = wechslerProfileBlock({ summary: wSummary, nested: true });
-        if (!profileBody) {
-          const body = [emptyState({
-            iconName: 'brain',
-            title: SM.wechsler.glanceEmpty,
-            hint: SM.wechsler.emptyHint
-          })];
-          const cta = gateActionOf(gateByKey('wechsler'), stageCtx);
-          if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
-          return body;
-        }
-        const body = [interpretationContext({ student, gates }), profileBody];
-        const planCard = checklistPlanCard({ student, plan, typesById, canDecide, refresh });
-        if (planCard) body.push(planCard);
-        return body;
-      },
-      skills: () => {
-        const g = gateByKey('skills');
-        const body = [];
-        if (skillsMode === SKILL_MODE_OT) {
-          if (isRehabCase && phase !== 'intervention') {
-            body.push(rehabFxSection({ student, events, typesById, canDecide, refresh }));
-          }
-          body.push(el('div', { class: 'cell-sub' }, icon('clipboard', 13), ' ',
-            phase === 'intervention'
-              ? (isRehabCase ? SM.protocol.monitoringMovedRehab : SM.protocol.monitoringMoved)
-              : SM.protocol.monitoringMoved));
-          if (!isRehabCase && !g?.detail) body.push(el('div', { class: 'cell-sub' }, SM.skills.emptyHint));
-          body.push(seenChipsBlock(insights));
-          if (!g?.done) {
-            const cta = gateActionOf(g, stageCtx);
-            if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
-          }
-          return body;
-        }
-        body.push(probeAssessSection({ student, events, typesById, canDecide, refresh }));
-        const readCore = readCoreChipCard({ student, events, typesById, canDecide, refresh });
-        if (readCore) body.push(readCore);
-        body.push(seenChipsBlock(insights));
-        if (resultsRows.node) body.push(resultsRows.node);
-        if (!g?.done) {
-          const cta = gateActionOf(g, stageCtx);
-          if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
-        }
-        return body;
-      },
-      needs: () => {
-        const body = [];
-        if (synthesis) body.push(synthesis);
-        if (diffSection) body.push(diffSection);
-        if (logSection) body.push(logSection);
-        if (connections.length) body.push(connectionsSection(connections));
-        if (!body.length) body.push(el('div', { class: 'cell-sub' }, SM.needs.emptyHint));
-        return body;
-      },
-      intervention: () => {
-        const body = [];
-        if (!protocol) body.push(el('div', { class: 'cell-sub' }, otStage6Home ? SM.protocol.workspaceNote : SM.protocol.lockedNote));
-        if (otStage6Home && otCard) body.push(otCard);
-        if (otStage6Home && otProgressNode) body.push(otProgressNode);
-        body.push(pathsSection);
-        if (protocol) {
-          const strip = protocolStrip(protoCardNode);
-          if (strip) body.push(strip);
-          if ((protocol === 'mental_ot' || protocol === 'rehab') && !otCard) {
-            body.push(el('div', { class: 'cell-sub' }, icon('clipboard', 13), ' ', SM.protocol.monitoringLink));
-          }
-        }
-        if (tplChangeRow) body.push(tplChangeRow);
-        return body;
-      }
-    };
-
-    const CTA_GATE_KEYS = ['anamnesis', 'behavioral', 'wechsler', 'skills'];
-    const sections = [];
-    for (const g of gatesList) {
-      const meta = SM[g.key] ?? null;
-      const state = stateOf(g.key);
-      const known = Boolean(meta);
-      const glance = known ? (glanceOf[g.key]?.() ?? g.detail ?? null) : (g.detail ?? null);
-      const body = known
-        ? (bodyOf[g.key]?.() ?? [])
-        : (g.detail ? [el('div', { class: 'cell-sub' }, g.detail)] : []);
-      const stats = known ? ((statsOf[g.key]?.() ?? []).filter(Boolean)) : [];
-      sections.push(clxaccSection({
-        key: g.key,
-        num: g.ord ?? meta?.num ?? null,
-        title: meta?.title ?? g.label,
-        glance,
-        stats,
-        chips: g.key === 'wechsler' && !wechslerEmpty ? [wechslerSourceBadge(Boolean(wSummary.engine))] : [],
-        state,
-        cta: known && CTA_GATE_KEYS.includes(g.key) && state !== 'noData' ? gateActionOf(g, stageCtx) : null,
-        body,
-        open: false
-      }));
-    }
-    sections.push(clxaccSection({
-      key: 'intervention',
-      num: (gatesList.length || 5) + 1,
-      title: SM.protocol.title,
-      glance: glanceOf.intervention(),
-      stats: statsOf.intervention().filter(Boolean),
-      chips: [],
-      state: stateOf('intervention'),
-      cta: null,
-      body: bodyOf.intervention(),
-      open: false
-    }));
-
-    const persisted = loadOpenIds(student.id);
-    let openIds = [];
-    if (persisted.length) {
-      const byId = new Map(sections.map((s) => [s.id, s]));
-      openIds = persisted.filter((id) => {
-        const s = byId.get(id);
-        return Boolean(s) && !s.classList.contains('is-locked');
-      });
-    }
-    if (!openIds.length) {
-      let def = currentKey;
-      if (!protocol && !hasRanked && (gatesList.length === 0 || firstOpenGate?.key === 'anamnesis')) def = 'anamnesis';
-      if (def) openIds = [`clxacc-${def}`];
-    }
-    for (const s of sections) {
-      if (openIds.includes(s.id)) { s.open = true; syncAria(s); }
-    }
-
+    const openEventDetailOf = clxOpener(refresh);
+    await clxDerive(c);
+    c.glanceOf = clxGlanceOf(c);
+    c.statsOf = clxStatsOf(c);
+    c.anamRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: [ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY], cap: 1, expandable: false, onOpen: openEventDetailOf });
+    c.checklistRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: checklistAllKeys, cap: 6, expandable: true, onOpen: openEventDetailOf });
+    c.resultsRows = eventRowsBlock({ events: c.events, typesById: c.typesById, keys: [RESULTS_KEY], cap: 6, expandable: true, onOpen: openEventDetailOf });
+    Object.assign(c, await clxEngineSections(c));
+    clxInterventionNodes(c);
+    c.bodyOf = clxBodyOf(c);
+    const sections = clxSections(c);
+    clxOpenSections(c, sections);
     const flow = el('div', { class: 'clxacc-flow' }, ...sections);
-
-    flow.addEventListener('toggle', (e) => {
-      const d = e.target;
-      if (!(d instanceof HTMLDetailsElement) || !d.matches('details[data-clxacc]')) return;
-      syncAria(d);
-      if (d.dataset.clxaccLevel === 'top') {
-        saveOpenIds(student.id, [...flow.querySelectorAll('details[data-clxacc][data-clxacc-level="top"][open]')].map((x) => x.id));
-      }
-    }, true);
-    flow.addEventListener('click', (e) => {
-      const more = e.target.closest?.('.clxacc__more');
-      if (more) {
-        e.preventDefault();
-        const host = more.closest('[data-clxmore]') ?? more.parentElement;
-        host?.querySelectorAll('.clxacc-table.is-truncated').forEach((t) => {
-          t.classList.remove('is-truncated');
-          t.classList.add('is-expanded');
-        });
-        host?.querySelectorAll('[data-clx-hidden]').forEach((r) => {
-          r.hidden = false;
-          r.removeAttribute('data-clx-hidden');
-        });
-        more.remove();
-        return;
-      }
-      const summary = e.target.closest?.('summary.clxacc__head');
-      if (summary && e.target.closest?.('button')) e.preventDefault();
-    });
-
-    const ageLine = ageLineFromBirthDate(student.birthDate);
-    const profileChips = [
-      student.birthDate ? el('span', { class: 'badge badge--neutral' }, `تولد: ${formatStoredJalaliNumeric(student.birthDate)}`) : null,
-      ageLine ? el('span', { class: 'badge badge--neutral' }, `سن: ${ageLine}`) : null,
-      student.grade ? el('span', { class: 'badge badge--neutral' }, `پایه: ${gradeLabel(student.grade)}`) : null
-    ].filter(Boolean);
-    const toolbar = el('div', { class: 'clxacc-toolbar' },
-      el('div', {},
-        el('div', { class: 'card__title', style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-          icon('brain', 17), 'تفسیر بالینی'),
-        el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
-          pathwayChip(student.pathway) ?? el('span', { class: 'badge badge--neutral', title: 'مسیر پرونده هنوز تعیین نشده — پیش‌فرض: مسیر اختلال یادگیری' }, 'مسیر: تعیین‌نشده'),
-          protocolChip(protocol),
-          ...profileChips,
-          canEditPathway(student)
-            ? el('button', { class: 'btn btn--ghost btn--sm', style: { padding: '1px 8px' }, onclick: () => openPathwayModal(student, refresh) }, icon('edit', 12), 'تغییر مسیر')
-            : null
-        ),
-        el('div', { class: 'cell-sub' }, `آخرین محاسبه: ${formatJalaliDateTime(insights.generatedAt)}`)
-      ),
-      el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-        el('button', {
-          class: 'btn btn--primary btn--sm',
-          onclick: () => openCaseEventForm({ student, onSaved: refresh })
-        }, icon('send', 15), 'ارسال فرم به خانواده یا معلم'),
-        el('button', { class: 'btn btn--ghost btn--sm', onclick: refresh }, icon('refresh', 15), 'به‌روزرسانی'),
-        insights.narrative
-          ? el('button', {
-              class: 'btn btn--soft btn--sm',
-              onclick: () => copyText(typeof insights.narrative === 'string' ? insights.narrative : String(insights.narrative?.saw ?? ''), 'خلاصه کپی شد')
-            }, icon('copy', 15), 'کپی خلاصه')
-          : null
-      )
-    );
-
+    clxWireFlow(flow, c);
+    const toolbar = clxToolbar(c);
     box.replaceChildren(el('div', { class: 'clx' }, toolbar, flow));
   }
 

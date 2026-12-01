@@ -42,7 +42,7 @@ interface Site { rel: string; line: number }
 
 const BOUNDED_SITES: Record<string, number> = {
   'domain/appointment-core/repository.ts': 1,
-  'application/backup/service.ts': 2,
+  'application/backup/service.ts': 1,
   'domain/case-events/service.ts': 4,
   'domain/center-kpi/service.ts': 3,
   'application/cp-content/sync.ts': 1,
@@ -95,8 +95,8 @@ describe('گیت پویش IN-list — هر سازندهٔ IN یا تکه‌بن�
   });
 
   test('۳ — شمار کل جایگاه‌ها و سهم دو دفتر پایدار است', () => {
-    expect(Object.values(byFile).reduce((a, b) => a + b, 0)).toBe(38);
-    expect(Object.values(BOUNDED_SITES).reduce((a, b) => a + b, 0)).toBe(19);
+    expect(Object.values(byFile).reduce((a, b) => a + b, 0)).toBe(37);
+    expect(Object.values(BOUNDED_SITES).reduce((a, b) => a + b, 0)).toBe(18);
     expect(Object.values(REMAINING_DEBT).reduce((a, s) => a + s.count, 0)).toBe(19);
   });
 });

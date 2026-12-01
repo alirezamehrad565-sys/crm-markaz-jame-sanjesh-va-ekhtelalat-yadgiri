@@ -58,6 +58,10 @@ export const TIMELINE_PHASE_META = {
   review: { label: 'بازسنجی و تصمیم', icon: 'refresh' },
   scattered: { label: 'ثبت‌های پراکنده', icon: 'clock' }
 };
+const chapterLabelOf = (ch) => {
+  const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
+  return ch.phase === 'treatment' && (ch.run ?? 1) > 1 ? `${meta.label} ${fa(ch.run)}` : meta.label;
+};
 
 function chapterHeader(ch) {
   const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
@@ -113,32 +117,16 @@ export async function renderStudentProfile(container, ctx) {
   let timeline = { data: [], nextAction: null, meta: { hasMore: false } };
   let auxDone = false;
   let pendingTab = null;
+  const env = { id, caseEvents, timeline, timelineDeepFilter: null, kindLinks: null, isNewEvent: null, canCompleteFollowup: null, openSnapshotModal: null, onCaseEventSaved: null, refreshEventsData: null, repaintChrome: null, rerenderTabIf: null };
   const auxPromise = (async () => {
-    try {
-      const [schoolsRes, apptRes, tagsRes, allTagsRes, evRes, notesRes, staffRes, tlRes, focusKeysRes, focusLabelMap] = await Promise.all([
-        api.get('/api/schools').catch(() => ({ data: [] })),
-        api.get(`/api/students/${id}/appointments${qs({ limit: 50 })}`),
-        fetchStudentTags(id),
-        fetchTags(),
-        api.get(`/api/students/${id}/case-events${qs({ limit: 200 })}`).catch(() => ({ data: [] })),
-        api.get(`/api/students/${id}/timeline${qs({ kinds: 'session_note', limit: 200 })}`).catch(() => ({ data: [] })),
-        api.get('/api/staff').catch(() => ({ data: [] })),
-        api.get(`/api/students/${id}/timeline${qs({ limit: TIMELINE_PAGE })}`),
-        fetchStudentFocus(id),
-        focusLabels()
-      ]);
-      schools = schoolsRes.data;
-      appointments = apptRes.data;
-      studentTags = tagsRes;
-      allTags = allTagsRes;
-      studentFocus = focusKeysRes.map((k) => ({ key: k, fa: focusLabelMap[k] ?? k }));
-      caseEvents = evRes.data;
-      noteEvents = notesRes.data;
-      staff = staffRes.data;
-      timeline = tlRes;
-    } catch (err) {
-      toastError(err);
-    }
+  try {
+    const aux = await fetchProfileAuxData(id);
+    ({ schools, appointments, studentTags, allTags, studentFocus, caseEvents, noteEvents, staff, timeline } = aux);
+    env.caseEvents = caseEvents;
+    env.timeline = timeline;
+  } catch (err) {
+    toastError(err);
+  }
   })();
 
   const schoolName = (sid) => schools.find((s) => s.id === sid)?.name ?? null;
@@ -156,16 +144,6 @@ export async function renderStudentProfile(container, ctx) {
   const noteApptIdSet = () => new Set(noteEvents.map((n) => (n.ref?.id ? String(n.ref.id).split('/')[0] : null)).filter(Boolean));
   const isProfileOwner = () => Boolean(session.user?.staffId && student.ownerStaffId && student.ownerStaffId === session.user.staffId);
   const canCompleteFollowup = () => session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role);
-
-  async function completeFollowup(e) {
-    try {
-      await api.patch(`/api/followups/${e.ref?.id}`, { status: 'done' });
-      toast('پیگیری تکمیل شد', 'success');
-      if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline', 'sessions']); }
-    } catch (err) {
-      toastError(err);
-    }
-  }
 
   const seenKey = `cs.profile.seen.${id}`;
   let seenAt = null;
@@ -186,11 +164,6 @@ export async function renderStudentProfile(container, ctx) {
       .filter((a) => a.status === 'scheduled' && Date.parse(a.startAt) <= nowMs && a.myAttendance !== 'cancelled'
         && !notes.has(a.appointmentId) && eventsOfAppt(a.appointmentId).length === 0)
       .sort((a, b) => (a.startAt > b.startAt ? -1 : 1));
-  };
-
-  const chapterLabelOf = (ch) => {
-    const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
-    return ch.phase === 'treatment' && (ch.run ?? 1) > 1 ? `${meta.label} ${fa(ch.run)}` : meta.label;
   };
 
   const previousSessionEvent = (apptId) => {
@@ -441,6 +414,7 @@ export async function renderStudentProfile(container, ctx) {
 
   const requestedTab = ctx.query?.tab;
   const timelineDeepFilter = ctx.query?.filter ?? (requestedTab === 'followups' ? 'followups' : null);
+  env.timelineDeepFilter = timelineDeepFilter;
   const knownTabs = ['info', 'timeline', 'sessions', 'comms', 'exercises'];
   if (canSeeClinical) knownTabs.splice(1, 0, 'clinical', 'narrative');
   selectTab(requestedTab === 'followups' ? 'timeline' : (knownTabs.includes(requestedTab) ? requestedTab : 'info'));
@@ -510,6 +484,8 @@ export async function renderStudentProfile(container, ctx) {
       ]);
       caseEvents = evRes.data;
       timeline = tlRes;
+      env.caseEvents = caseEvents;
+      env.timeline = timeline;
     } catch (err) { toastError(err); return false; }
     return isStale();
   }
@@ -522,6 +498,13 @@ export async function renderStudentProfile(container, ctx) {
   const onSpecialNeedSaved = async () => { if (await refreshCore()) { repaintChrome(); rerenderTabIf(['info']); } };
   const onCaseEventSaved = async () => { if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline', 'sessions']); } };
   const onBaleSent = async () => { if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline', 'sessions', 'exercises']); } };
+  env.isNewEvent = isNewEvent;
+  env.canCompleteFollowup = canCompleteFollowup;
+  env.refreshEventsData = refreshEventsData;
+  env.repaintChrome = repaintChrome;
+  env.rerenderTabIf = rerenderTabIf;
+  env.onCaseEventSaved = onCaseEventSaved;
+  env.openSnapshotModal = openSnapshotModal;
 
   function renderExercisesTabContent(box) {
     renderExercisesTab(box, { student, onChanged: async () => { if (await refreshEventsData()) rerenderTabIf(['timeline', 'sessions']); } });
@@ -632,168 +615,6 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  function renderTimelineTab(box) {
-    const deepFilter = TIMELINE_FILTERS.some((f) => f.key === timelineDeepFilter) ? timelineDeepFilter : null;
-    const state = {
-      filter: deepFilter ?? 'all',
-      offset: 0,
-      hasMore: deepFilter ? false : (timeline.meta?.hasMore ?? false),
-      events: deepFilter ? [] : [...timeline.data],
-      loading: false,
-      chapters: Array.isArray(timeline.chapters) ? timeline.chapters : [],
-      range: null,
-      lastChapterId: null,
-      q: null
-    };
-
-    const list = el('div', { class: 'tl-list' });
-    const moreBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { marginTop: 'var(--sp-4)' }, onclick: (e) => { const btn = e.currentTarget;btn.disabled = true; btn.setAttribute('aria-busy', 'true'); loadMore().finally(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); }); }}, icon('refresh', 15), 'نمایش رویدادهای بیشتر');
-    let searchTimer = 0;
-    const searchInput = el('input', {
-      class: 'input', type: 'search',
-      placeholder: 'جست‌وجو در تاریخچه (عنوان، توضیح، ثبت‌کننده)…',
-      'aria-label': 'جست‌وجو در تاریخچهٔ پرونده',
-      style: { marginBottom: 'var(--sp-2)', maxWidth: '420px' },
-      oninput: (e) => {
-        clearTimeout(searchTimer);
-        const v = e.currentTarget.value.trim();
-        searchTimer = setTimeout(() => {
-          state.q = v.length >= 2 ? v : null;
-          state.offset = 0;
-          state.events = [];
-          load(false);
-        }, 300);
-      }
-    });
-
-    const chips = el('div', { class: 'tl-filters' });
-
-    for (const f of TIMELINE_FILTERS) {
-      const chip = el('button', { class: `chip${state.filter === f.key ? ' is-active' : ''}`, onclick: () => setFilter(f.key) }, f.label);
-      chip.dataset.key = f.key;
-      chips.appendChild(chip);
-    }
-
-    const rail = el('div', { class: 'tl-filters', style: { marginBottom: 'var(--sp-2)' } });
-    function chapterLabel(ch) {
-      return chapterLabelOf(ch);
-    }
-    function paintRail() {
-      const chs = state.chapters ?? [];
-      if (chs.length < 2) { rail.replaceChildren(); rail.style.display = 'none'; return; }
-      rail.replaceChildren(
-        el('button', { class: `chip${state.range ? '' : ' is-active'}`, onclick: () => setRange(null) }, 'همهٔ دوره‌ها'),
-        ...chs.map((ch) => el('button', {
-          class: `chip${state.range?.from === ch.from ? ' is-active' : ''}`,
-          title: `${chapterLabel(ch)} — از ${formatJalaliNumeric(String(ch.from).slice(0, 10))}`,
-          onclick: () => setRange({ from: ch.from, to: ch.to })
-        }, chapterLabel(ch)))
-      );
-      rail.style.display = '';
-    }
-    function setRange(range) {
-      state.range = range;
-      state.offset = 0;
-      state.events = [];
-      refreshChips();
-      paintRail();
-      load(false);
-    }
-
-    function refreshChips() {
-      for (const c of chips.children) c.classList.toggle('is-active', c.dataset.key === state.filter);
-    }
-
-    function setFilter(key) {
-      state.filter = key;
-      state.offset = 0;
-      state.events = [];
-      state.range = null;
-      refreshChips();
-      paintRail();
-      load(false);
-    }
-
-    let gen = 0;
-    async function load(append) {
-      const myGen = ++gen;
-      state.loading = true;
-      if (!append) state.lastChapterId = null;
-      const f = TIMELINE_FILTERS.find((x) => x.key === state.filter);
-      const query = { limit: TIMELINE_PAGE, offset: state.offset };
-      if (f?.kinds) query.kinds = f.kinds;
-      if (state.range) { query.from = state.range.from; query.to = state.range.to; }
-      if (state.q) query.q = state.q;
-      try {
-        const res = await api.get(`/api/students/${id}/timeline${qs(query)}`);
-        if (myGen !== gen) return;
-        state.events = append ? [...state.events, ...res.data] : res.data;
-        state.hasMore = Boolean(res.meta?.hasMore);
-        if (Array.isArray(res.meta?.chapters) && res.meta.chapters.length > 0) {
-          state.chapters = res.meta.chapters;
-          paintRail();
-        }
-        paint();
-      } catch (err) {
-        if (myGen === gen) toastError(err);
-      }
-      if (myGen === gen) state.loading = false;
-    }
-
-    function loadMore() {
-      if (state.loading) return;
-      state.offset += TIMELINE_PAGE;
-      load(true);
-    }
-
-    function paint() {
-      if (state.events.length === 0) {
-        list.replaceChildren(
-          emptyState({ iconName: 'clock', title: 'رویدادی ثبت نشده', hint: 'با ثبت نوبت، گزارش جلسه، ارزیابی یا پیگیری، تاریخچهٔ پرونده اینجا ساخته می‌شود.' })
-        );
-      } else {
-        const queueMode = state.filter === 'followups';
-        let evs = state.events;
-        if (queueMode) {
-          const nowIso = new Date().toISOString();
-          evs = [...evs].sort((a, b) => {
-            const pr = (x) => (x.open && (!x.dueAt || x.dueAt < nowIso) ? 0 : x.open ? 1 : 2);
-            const pa = pr(a); const pb = pr(b);
-            if (pa !== pb) return pa - pb;
-            const da = a.dueAt ?? '9999-12-31T23:59:59.999Z';
-            const db = b.dueAt ?? '9999-12-31T23:59:59.999Z';
-            if (da !== db) return da < db ? -1 : 1;
-            return a.at > b.at ? -1 : 1;
-          });
-        }
-        const parts = [];
-        let lastCh = state.lastChapterId;
-        for (const e of evs) {
-          if (!queueMode && e.chapterId && e.chapterId !== lastCh) {
-            const ch = (state.chapters ?? []).find((c) => c.id === e.chapterId);
-            if (ch) parts.push(chapterHeader(ch));
-            lastCh = e.chapterId;
-          }
-          parts.push(timelineItem(e));
-        }
-        state.lastChapterId = lastCh;
-        list.replaceChildren(...parts);
-      }
-      moreBtn.style.display = state.hasMore ? '' : 'none';
-    }
-
-    box.replaceChildren(el('div', { class: 'card' },
-      el('div', { class: 'card__head' },
-        el('div', { class: 'card__title' }, 'تاریخچهٔ پرونده')
-      ),
-      el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)
-    ));
-
-    paintRail();
-    if (state.events.length === 0) load(false);
-    else paint();
-  }
-
   const KIND_LINKS = {
     session_note: { hash: '#/reports', label: 'یادداشت جلسه در «گزارش جلسات من»' },
     exercise: { hash: '#/exercises', label: 'مشاهده در کارت‌های آماده' },
@@ -803,66 +624,7 @@ export async function renderStudentProfile(container, ctx) {
     notification: { hash: `#/students/${id}?tab=comms`, label: 'مشاهده در تب ارتباطات' },
     waitlist: { hash: '#/waitlist', label: 'مشاهده لیست انتظار' }
   };
-
-  function timelineItem(e) {
-    const meta = KIND_META[e.kind] ?? { icon: 'clock', tone: 'neutral' };
-    const isCaseEvent = e.kind === 'case_event' && e.ref?.type === 'case_event';
-    const isSnapshot = e.kind === 'report_export' && e.ref?.type === 'report_snapshot';
-    const link = !isCaseEvent && !isSnapshot ? KIND_LINKS[e.kind] : null;
-    const clickable = isCaseEvent || isSnapshot || Boolean(link);
-    const openAction = isSnapshot
-      ? () => openSnapshotModal(String(e.ref.id))
-      : isCaseEvent
-      ? async () => {
-          try {
-            const res = await api.get(`/api/case-events/${e.ref.id}`);
-            openCaseEventDetail(res.data, { onChanged: onCaseEventSaved });
-          } catch (err) {
-            toastError(err);
-          }
-        }
-      : link
-        ? () => { location.hash = link.hash; }
-        : null;
-    const card = el('div', {
-      class: 'tl-item__card',
-      style: clickable ? { cursor: 'pointer' } : null,
-      ...(clickable ? { role: 'button', tabindex: '0' } : {}),
-      onclick: openAction
-    },
-      el('div', { class: 'tl-item__head' },
-        el('span', { class: 'tl-item__title' }, e.title),
-        e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظهٔ کلیدی تاریخچهٔ پرونده', 'aria-label': 'لحظهٔ کلیدی' }, icon('star', 13)) : null,
-        isNewEvent(e) ? el('span', { class: 'badge badge--primary' }, 'جدید') : null,
-        el('span', { class: 'tl-item__time' }, formatJalaliDateTime(e.at))
-      ),
-      e.subtitle ? el('div', { class: 'tl-item__sub' }, e.subtitle) : null,
-      e.actor ? el('div', { class: 'tl-item__actor' }, `توسط ${e.actor}`) : null,
-      e.kind === 'followup' && e.open
-        ? el('div', { style: { marginTop: 'var(--sp-2)', display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-            (e.dueAt && e.dueAt < new Date().toISOString())
-              ? el('span', { class: 'badge badge--error' }, 'عقب‌افتاده')
-              : el('span', { class: 'badge badge--warning' }, 'باز'),
-            canCompleteFollowup()
-              ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: (ev2) => lockBtn(ev2.currentTarget, () => completeFollowup(e)) }, icon('check', 12), 'ثبت نتیجه')
-              : null)
-        : null,
-      isCaseEvent ? (() => {
-        const ev = caseEvents.find((x) => x.id === e.ref?.id);
-        if (!ev) return null;
-        const t = fillTargetOf({ category: ev.typeCategory, familyFillable: ev.typeFamilyFillable, audience: ev.typeAudience });
-        return el('div', { style: { marginTop: 'var(--sp-2)' } }, el('span', { class: `badge ${t.badgeClass}` }, t.badge));
-      })() : null,
-      link ? el('div', { class: 'tl-item__actor', style: { color: 'var(--primary)' } }, `↖ ${link.label}`) : null
-    );
-    if (openAction) card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAction(); }
-    });
-    return el('div', { class: 'tl-item' },
-      el('div', { class: `tl-item__dot tl-item__dot--${meta.tone}` }, icon(meta.icon, 17)),
-      card
-    );
-  }
+  env.kindLinks = KIND_LINKS;
 
   function buildSessionSheet() {
     if (!canCreateCaseEvents()) return null;
@@ -908,93 +670,6 @@ export async function renderStudentProfile(container, ctx) {
         strip.length > 0
           ? el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } }, strip)
           : el('div', { class: 'cell-sub' }, 'معلقی نیست — گزارش جلسات و پیگیری‌های این پرونده به‌روز است.')
-      )
-    );
-  }
-
-
-  function renderSnapshotBody(content, rec, variant) {
-    const sec = rec.sections ?? {};
-    const s = sec.summary ?? {};
-    const m = sec.monitoring ?? {};
-    const sessions = Array.isArray(sec.sessions) ? sec.sessions : [];
-    const kv = (k, v) => row(k, v ?? '—');
-    const fmtJal = (v) => (v ? formatJalaliNumeric(String(v).slice(0, 10)) : '—');
-    const pctOf = (v) => (v === null || v === undefined) ? '—' : `${fa(v)}٪`;
-
-    if (variant === 'family') {
-      const p = sec.parent ?? {};
-      content.replaceChildren(
-        el('div', { class: 'card' },
-          el('div', { class: 'card__body' },
-            p.headline ? el('h3', { style: { margin: '0 0 var(--sp-2)', fontSize: '15px' } }, p.headline) : null,
-            ...(p.paragraphs ?? []).map((t) => el('p', { style: { margin: '0 0 var(--sp-2)', lineHeight: '1.9' } }, t)),
-            Array.isArray(p.tips) && p.tips.length > 0
-              ? el('div', { style: { marginTop: 'var(--sp-2)' } },
-                  el('div', { class: 'card__title', style: { fontSize: '13px', marginBottom: 'var(--sp-1)' } }, 'توصیه‌ها'),
-                  ...p.tips.map((t) => el('div', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, `• ${t}`)))
-              : null,
-            sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
-          )
-        )
-      );
-      return;
-    }
-
-    if (variant === 'school') {
-      const sc = sec.school ?? {};
-      content.replaceChildren(
-        el('div', { class: 'card' },
-          el('div', { class: 'card__body' },
-            sc.headline ? el('h3', { style: { margin: '0 0 var(--sp-2)', fontSize: '15px' } }, sc.headline) : null,
-            ...(sc.performance ?? []).map((t) => el('p', { style: { margin: '0 0 var(--sp-2)', lineHeight: '1.9' } }, t)),
-            Array.isArray(sc.actions) && sc.actions.length > 0
-              ? el('div', { style: { marginTop: 'var(--sp-2)' } },
-                  el('div', { class: 'card__title', style: { fontSize: '13px', marginBottom: 'var(--sp-1)' } }, 'اقدام‌های پیشنهادی'),
-                  ...sc.actions.map((t) => el('div', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, `• ${t}`)))
-              : null
-          )
-        )
-      );
-      return;
-    }
-
-    content.replaceChildren(
-      el('div', { class: 'card' },
-        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'جمع‌بندی دوره')),
-        el('div', { class: 'card__body' },
-          el('div', { class: 'info-list' },
-            kv('هدف مداخله', sec.pathway?.targetTitle),
-            kv('قالب', sec.pathway?.templateTitle),
-            kv('جلسات برگزار', `${fa(s.sessionsDone ?? 0)} از ${fa(s.sessionsTotal ?? 0)}${s.sessionsSkipped ? ` — ${fa(s.sessionsSkipped)} اجرا نشده` : ''}`),
-            kv('کارت‌های انجام‌شده', `${fa(s.cardsDone ?? 0)} از ${fa(s.cardsTotal ?? 0)}${s.cardsDonePct != null ? ` (${fa(s.cardsDonePct)}٪)` : ''}`),
-            kv('بازهٔ نتایج', `${fmtJal(s.doneDateFirst)} تا ${fmtJal(s.doneDateLast)}`),
-            kv('تسلط آخرین سنجش', m.masteryPct != null ? `${pctOf(m.masteryPct)}${m.masteryAchieved ? ' — به هدف رسیده' : ''}` : null),
-            kv('شیب به‌ازای جلسه', m.slopePerSession != null ? fa(m.slopePerSession) : null),
-            kv('پایبندی دوز', m.doseAdherencePct != null ? pctOf(m.doseAdherencePct) : null),
-            kv('وفاداری اجرا', m.fidelityPct != null ? pctOf(m.fidelityPct) : null),
-            kv('تصمیم پایش', m.decisionLabel ?? null)
-          ),
-          sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
-        )
-      ),
-      el('div', { class: 'card', style: { marginTop: 'var(--sp-3)' } },
-        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, `جلسات (${fa(sessions.length)})`)),
-        el('div', { class: 'card__body' },
-          sessions.length === 0
-            ? el('div', { class: 'cell-sub' }, 'جلسه‌ای در این دوره ثبت نشده بود — بخش خالی صادقانه می‌گوید، جای‌نگهدار نیست.')
-            : dataTable({
-                columns: [
-                  { key: 'ord', label: '#', render: (r) => fa(r.ord) },
-                  { key: 'title', label: 'جلسه', render: (r) => r.title ?? '—' },
-                  { key: 'status', label: 'وضعیت', render: (r) => statusBadge(r.status) },
-                  { key: 'doneAt', label: 'انجام', render: (r) => fmtJal(r.doneAt) },
-                  { key: 'cards', label: 'کارت‌ها', render: (r) => `${fa(r.cardsDone ?? 0)}/${fa(r.cardsTotal ?? 0)}` },
-                  { key: 'outcome', label: 'نتیجه', render: (r) => r.outcome ?? '—' }
-                ],
-                rows: sessions
-              })
-        )
       )
     );
   }
@@ -1214,6 +889,361 @@ export async function renderStudentProfile(container, ctx) {
       )
     );
   }
+}
+
+
+async function fetchProfileAuxData(id) {
+  const [schoolsRes, apptRes, tagsRes, allTagsRes, evRes, notesRes, staffRes, tlRes, focusKeysRes, focusLabelMap] = await Promise.all([
+    api.get('/api/schools').catch(() => ({ data: [] })),
+    api.get(`/api/students/${id}/appointments${qs({ limit: 50 })}`),
+    fetchStudentTags(id),
+    fetchTags(),
+    api.get(`/api/students/${id}/case-events${qs({ limit: 200 })}`).catch(() => ({ data: [] })),
+    api.get(`/api/students/${id}/timeline${qs({ kinds: 'session_note', limit: 200 })}`).catch(() => ({ data: [] })),
+    api.get('/api/staff').catch(() => ({ data: [] })),
+    api.get(`/api/students/${id}/timeline${qs({ limit: TIMELINE_PAGE })}`),
+    fetchStudentFocus(id),
+    focusLabels()
+  ]);
+  return {
+    schools: schoolsRes.data,
+    appointments: apptRes.data,
+    studentTags: tagsRes,
+    allTags: allTagsRes,
+    studentFocus: focusKeysRes.map((k) => ({ key: k, fa: focusLabelMap[k] ?? k })),
+    caseEvents: evRes.data,
+    noteEvents: notesRes.data,
+    staff: staffRes.data,
+    timeline: tlRes
+  };
+}
+
+async function completeFollowup(env, e) {
+  try {
+    await api.patch(`/api/followups/${e.ref?.id}`, { status: 'done' });
+    toast('پیگیری تکمیل شد', 'success');
+    if (await env.refreshEventsData()) { env.repaintChrome(); env.rerenderTabIf(['timeline', 'sessions']); }
+  } catch (err) {
+    toastError(err);
+  }
+}
+
+function timelineStateOf(timeline, timelineDeepFilter) {
+  const deepFilter = TIMELINE_FILTERS.some((f) => f.key === timelineDeepFilter) ? timelineDeepFilter : null;
+  return {
+    filter: deepFilter ?? 'all',
+    offset: 0,
+    hasMore: deepFilter ? false : (timeline.meta?.hasMore ?? false),
+    events: deepFilter ? [] : [...timeline.data],
+    loading: false,
+    chapters: Array.isArray(timeline.chapters) ? timeline.chapters : [],
+    range: null,
+    lastChapterId: null,
+    q: null
+  };
+}
+
+function timelinePaint(state, list, moreBtn, renderItem) {
+  function paint() {
+    if (state.events.length === 0) {
+      list.replaceChildren(
+        emptyState({ iconName: 'clock', title: 'رویدادی ثبت نشده', hint: 'با ثبت نوبت، گزارش جلسه، ارزیابی یا پیگیری، تاریخچهٔ پرونده اینجا ساخته می‌شود.' })
+      );
+    } else {
+      const queueMode = state.filter === 'followups';
+      let evs = state.events;
+      if (queueMode) {
+        const nowIso = new Date().toISOString();
+        evs = [...evs].sort((a, b) => {
+          const pr = (x) => (x.open && (!x.dueAt || x.dueAt < nowIso) ? 0 : x.open ? 1 : 2);
+          const pa = pr(a); const pb = pr(b);
+          if (pa !== pb) return pa - pb;
+          const da = a.dueAt ?? '9999-12-31T23:59:59.999Z';
+          const db = b.dueAt ?? '9999-12-31T23:59:59.999Z';
+          if (da !== db) return da < db ? -1 : 1;
+          return a.at > b.at ? -1 : 1;
+        });
+      }
+      const parts = [];
+      let lastCh = state.lastChapterId;
+      for (const e of evs) {
+        if (!queueMode && e.chapterId && e.chapterId !== lastCh) {
+          const ch = (state.chapters ?? []).find((c) => c.id === e.chapterId);
+          if (ch) parts.push(chapterHeader(ch));
+          lastCh = e.chapterId;
+        }
+        parts.push(renderItem(e));
+      }
+      state.lastChapterId = lastCh;
+      list.replaceChildren(...parts);
+    }
+    moreBtn.style.display = state.hasMore ? '' : 'none';
+  }
+}
+
+function renderTimelineTab(env, box) {
+  const { timeline, timelineDeepFilter, id } = env;
+  const state = timelineStateOf(timeline, timelineDeepFilter);
+
+  const list = el('div', { class: 'tl-list' });
+  const moreBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { marginTop: 'var(--sp-4)' }, onclick: (e) => { const btn = e.currentTarget;btn.disabled = true; btn.setAttribute('aria-busy', 'true'); loadMore().finally(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); }); }}, icon('refresh', 15), 'نمایش رویدادهای بیشتر');
+  let searchTimer = 0;
+  const searchInput = el('input', {
+    class: 'input', type: 'search',
+    placeholder: 'جست‌وجو در تاریخچه (عنوان، توضیح، ثبت‌کننده)…',
+    'aria-label': 'جست‌وجو در تاریخچهٔ پرونده',
+    style: { marginBottom: 'var(--sp-2)', maxWidth: '420px' },
+    oninput: (e) => {
+      clearTimeout(searchTimer);
+      const v = e.currentTarget.value.trim();
+      searchTimer = setTimeout(() => {
+        state.q = v.length >= 2 ? v : null;
+        state.offset = 0;
+        state.events = [];
+        load(false);
+      }, 300);
+    }
+  });
+
+  const chips = el('div', { class: 'tl-filters' });
+
+  for (const f of TIMELINE_FILTERS) {
+    const chip = el('button', { class: `chip${state.filter === f.key ? ' is-active' : ''}`, onclick: () => setFilter(f.key) }, f.label);
+    chip.dataset.key = f.key;
+    chips.appendChild(chip);
+  }
+
+  const rail = el('div', { class: 'tl-filters', style: { marginBottom: 'var(--sp-2)' } });
+  function chapterLabel(ch) {
+    return chapterLabelOf(ch);
+  }
+  function paintRail() {
+    const chs = state.chapters ?? [];
+    if (chs.length < 2) { rail.replaceChildren(); rail.style.display = 'none'; return; }
+    rail.replaceChildren(
+      el('button', { class: `chip${state.range ? '' : ' is-active'}`, onclick: () => setRange(null) }, 'همهٔ دوره‌ها'),
+      ...chs.map((ch) => el('button', {
+        class: `chip${state.range?.from === ch.from ? ' is-active' : ''}`,
+        title: `${chapterLabel(ch)} — از ${formatJalaliNumeric(String(ch.from).slice(0, 10))}`,
+        onclick: () => setRange({ from: ch.from, to: ch.to })
+      }, chapterLabel(ch)))
+    );
+    rail.style.display = '';
+  }
+  function setRange(range) {
+    state.range = range;
+    state.offset = 0;
+    state.events = [];
+    refreshChips();
+    paintRail();
+    load(false);
+  }
+
+  function refreshChips() {
+    for (const c of chips.children) c.classList.toggle('is-active', c.dataset.key === state.filter);
+  }
+
+  function setFilter(key) {
+    state.filter = key;
+    state.offset = 0;
+    state.events = [];
+    state.range = null;
+    refreshChips();
+    paintRail();
+    load(false);
+  }
+
+  let gen = 0;
+  async function load(append) {
+    const myGen = ++gen;
+    state.loading = true;
+    if (!append) state.lastChapterId = null;
+    const f = TIMELINE_FILTERS.find((x) => x.key === state.filter);
+    const query = { limit: TIMELINE_PAGE, offset: state.offset };
+    if (f?.kinds) query.kinds = f.kinds;
+    if (state.range) { query.from = state.range.from; query.to = state.range.to; }
+    if (state.q) query.q = state.q;
+    try {
+      const res = await api.get(`/api/students/${id}/timeline${qs(query)}`);
+      if (myGen !== gen) return;
+      state.events = append ? [...state.events, ...res.data] : res.data;
+      state.hasMore = Boolean(res.meta?.hasMore);
+      if (Array.isArray(res.meta?.chapters) && res.meta.chapters.length > 0) {
+        state.chapters = res.meta.chapters;
+        paintRail();
+      }
+      paint();
+    } catch (err) {
+      if (myGen === gen) toastError(err);
+    }
+    if (myGen === gen) state.loading = false;
+  }
+
+  function loadMore() {
+    if (state.loading) return;
+    state.offset += TIMELINE_PAGE;
+    load(true);
+  }
+
+  const paint = () => timelinePaint(state, list, moreBtn, (e) => timelineItem(env, e));
+
+  box.replaceChildren(el('div', { class: 'card' },
+    el('div', { class: 'card__head' },
+      el('div', { class: 'card__title' }, 'تاریخچهٔ پرونده')
+    ),
+    el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)
+  ));
+
+  paintRail();
+  if (state.events.length === 0) load(false);
+  else paint();
+}
+
+function timelineItem(env, e) {
+  const { kindLinks: KIND_LINKS, caseEvents, isNewEvent, canCompleteFollowup, openSnapshotModal, onCaseEventSaved } = env;
+  const meta = KIND_META[e.kind] ?? { icon: 'clock', tone: 'neutral' };
+  const isCaseEvent = e.kind === 'case_event' && e.ref?.type === 'case_event';
+  const isSnapshot = e.kind === 'report_export' && e.ref?.type === 'report_snapshot';
+  const link = !isCaseEvent && !isSnapshot ? KIND_LINKS[e.kind] : null;
+  const clickable = isCaseEvent || isSnapshot || Boolean(link);
+  const openAction = isSnapshot
+    ? () => openSnapshotModal(String(e.ref.id))
+    : isCaseEvent
+    ? async () => {
+        try {
+          const res = await api.get(`/api/case-events/${e.ref.id}`);
+          openCaseEventDetail(res.data, { onChanged: onCaseEventSaved });
+        } catch (err) {
+          toastError(err);
+        }
+      }
+    : link
+      ? () => { location.hash = link.hash; }
+      : null;
+  const card = el('div', {
+    class: 'tl-item__card',
+    style: clickable ? { cursor: 'pointer' } : null,
+    ...(clickable ? { role: 'button', tabindex: '0' } : {}),
+    onclick: openAction
+  },
+    el('div', { class: 'tl-item__head' },
+      el('span', { class: 'tl-item__title' }, e.title),
+      e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظهٔ کلیدی تاریخچهٔ پرونده', 'aria-label': 'لحظهٔ کلیدی' }, icon('star', 13)) : null,
+      isNewEvent(e) ? el('span', { class: 'badge badge--primary' }, 'جدید') : null,
+      el('span', { class: 'tl-item__time' }, formatJalaliDateTime(e.at))
+    ),
+    e.subtitle ? el('div', { class: 'tl-item__sub' }, e.subtitle) : null,
+    e.actor ? el('div', { class: 'tl-item__actor' }, `توسط ${e.actor}`) : null,
+    e.kind === 'followup' && e.open
+      ? el('div', { style: { marginTop: 'var(--sp-2)', display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
+          (e.dueAt && e.dueAt < new Date().toISOString())
+            ? el('span', { class: 'badge badge--error' }, 'عقب‌افتاده')
+            : el('span', { class: 'badge badge--warning' }, 'باز'),
+          canCompleteFollowup()
+            ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: (ev2) => lockBtn(ev2.currentTarget, () => completeFollowup(env, e)) }, icon('check', 12), 'ثبت نتیجه')
+            : null)
+      : null,
+    isCaseEvent ? (() => {
+      const ev = caseEvents.find((x) => x.id === e.ref?.id);
+      if (!ev) return null;
+      const t = fillTargetOf({ category: ev.typeCategory, familyFillable: ev.typeFamilyFillable, audience: ev.typeAudience });
+      return el('div', { style: { marginTop: 'var(--sp-2)' } }, el('span', { class: `badge ${t.badgeClass}` }, t.badge));
+    })() : null,
+    link ? el('div', { class: 'tl-item__actor', style: { color: 'var(--primary)' } }, `↖ ${link.label}`) : null
+  );
+  if (openAction) card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAction(); }
+  });
+  return el('div', { class: 'tl-item' },
+    el('div', { class: `tl-item__dot tl-item__dot--${meta.tone}` }, icon(meta.icon, 17)),
+    card
+  );
+}
+
+function renderSnapshotBody(content, rec, variant) {
+  const sec = rec.sections ?? {};
+  const s = sec.summary ?? {};
+  const m = sec.monitoring ?? {};
+  const sessions = Array.isArray(sec.sessions) ? sec.sessions : [];
+  const kv = (k, v) => row(k, v ?? '—');
+  const fmtJal = (v) => (v ? formatJalaliNumeric(String(v).slice(0, 10)) : '—');
+  const pctOf = (v) => (v === null || v === undefined) ? '—' : `${fa(v)}٪`;
+
+  if (variant === 'family') {
+    const p = sec.parent ?? {};
+    content.replaceChildren(
+      el('div', { class: 'card' },
+        el('div', { class: 'card__body' },
+          p.headline ? el('h3', { style: { margin: '0 0 var(--sp-2)', fontSize: '15px' } }, p.headline) : null,
+          ...(p.paragraphs ?? []).map((t) => el('p', { style: { margin: '0 0 var(--sp-2)', lineHeight: '1.9' } }, t)),
+          Array.isArray(p.tips) && p.tips.length > 0
+            ? el('div', { style: { marginTop: 'var(--sp-2)' } },
+                el('div', { class: 'card__title', style: { fontSize: '13px', marginBottom: 'var(--sp-1)' } }, 'توصیه‌ها'),
+                ...p.tips.map((t) => el('div', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, `• ${t}`)))
+            : null,
+          sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
+        )
+      )
+    );
+    return;
+  }
+
+  if (variant === 'school') {
+    const sc = sec.school ?? {};
+    content.replaceChildren(
+      el('div', { class: 'card' },
+        el('div', { class: 'card__body' },
+          sc.headline ? el('h3', { style: { margin: '0 0 var(--sp-2)', fontSize: '15px' } }, sc.headline) : null,
+          ...(sc.performance ?? []).map((t) => el('p', { style: { margin: '0 0 var(--sp-2)', lineHeight: '1.9' } }, t)),
+          Array.isArray(sc.actions) && sc.actions.length > 0
+            ? el('div', { style: { marginTop: 'var(--sp-2)' } },
+                el('div', { class: 'card__title', style: { fontSize: '13px', marginBottom: 'var(--sp-1)' } }, 'اقدام‌های پیشنهادی'),
+                ...sc.actions.map((t) => el('div', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, `• ${t}`)))
+            : null
+        )
+      )
+    );
+    return;
+  }
+
+  content.replaceChildren(
+    el('div', { class: 'card' },
+      el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'جمع‌بندی دوره')),
+      el('div', { class: 'card__body' },
+        el('div', { class: 'info-list' },
+          kv('هدف مداخله', sec.pathway?.targetTitle),
+          kv('قالب', sec.pathway?.templateTitle),
+          kv('جلسات برگزار', `${fa(s.sessionsDone ?? 0)} از ${fa(s.sessionsTotal ?? 0)}${s.sessionsSkipped ? ` — ${fa(s.sessionsSkipped)} اجرا نشده` : ''}`),
+          kv('کارت‌های انجام‌شده', `${fa(s.cardsDone ?? 0)} از ${fa(s.cardsTotal ?? 0)}${s.cardsDonePct != null ? ` (${fa(s.cardsDonePct)}٪)` : ''}`),
+          kv('بازهٔ نتایج', `${fmtJal(s.doneDateFirst)} تا ${fmtJal(s.doneDateLast)}`),
+          kv('تسلط آخرین سنجش', m.masteryPct != null ? `${pctOf(m.masteryPct)}${m.masteryAchieved ? ' — به هدف رسیده' : ''}` : null),
+          kv('شیب به‌ازای جلسه', m.slopePerSession != null ? fa(m.slopePerSession) : null),
+          kv('پایبندی دوز', m.doseAdherencePct != null ? pctOf(m.doseAdherencePct) : null),
+          kv('وفاداری اجرا', m.fidelityPct != null ? pctOf(m.fidelityPct) : null),
+          kv('تصمیم پایش', m.decisionLabel ?? null)
+        ),
+        sec.familySummary ? el('p', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)', lineHeight: '1.9' } }, sec.familySummary) : null
+      )
+    ),
+    el('div', { class: 'card', style: { marginTop: 'var(--sp-3)' } },
+      el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, `جلسات (${fa(sessions.length)})`)),
+      el('div', { class: 'card__body' },
+        sessions.length === 0
+          ? el('div', { class: 'cell-sub' }, 'جلسه‌ای در این دوره ثبت نشده بود — بخش خالی صادقانه می‌گوید، جای‌نگهدار نیست.')
+          : dataTable({
+              columns: [
+                { key: 'ord', label: '#', render: (r) => fa(r.ord) },
+                { key: 'title', label: 'جلسه', render: (r) => r.title ?? '—' },
+                { key: 'status', label: 'وضعیت', render: (r) => statusBadge(r.status) },
+                { key: 'doneAt', label: 'انجام', render: (r) => fmtJal(r.doneAt) },
+                { key: 'cards', label: 'کارت‌ها', render: (r) => `${fa(r.cardsDone ?? 0)}/${fa(r.cardsTotal ?? 0)}` },
+                { key: 'outcome', label: 'نتیجه', render: (r) => r.outcome ?? '—' }
+              ],
+              rows: sessions
+            })
+      )
+    )
+  );
 }
 
 function buildNextActionBlock(nextAction) {

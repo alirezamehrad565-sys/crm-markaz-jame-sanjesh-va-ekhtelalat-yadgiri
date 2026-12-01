@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, icon, emptyState, errorState, progressRing, skeletonState } from '../ui.js';
+import { el, icon, emptyState, errorState, progressRing, skeletonState, card, sparkChart } from '../ui.js';
 import { fa, formatJalaliNumeric, tehranTimeOfIso, tehranYmdOfIso } from '../format.js';
 
 
@@ -176,56 +176,39 @@ function scoreTilesRow(stats) {
 
 function historyCard(stats, retry) {
   const hist = Array.isArray(stats.history) ? stats.history : [];
-  const head = el(
-    'div',
-    { class: 'card__head' },
-    el('div', { class: 'card__title' }, icon('trendingUp', 16), 'روند ۶ ماه اخیر'),
-    el('span', { class: 'badge badge--neutral' }, `ماه جاری: ${stats.jalaliLabel ?? '—'}`),
-    el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در پایان ماه: تلاشِ کدام ماه‌ها بیشتر بوده تا برنامهٔ ماه بعد روی داده گذاشته شود.')
-  );
+  const badge = el('span', { class: 'badge badge--neutral' }, `ماه جاری: ${stats.jalaliLabel ?? '—'}`);
+  const hint = el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در پایان ماه: تلاشِ کدام ماه‌ها بیشتر بوده تا برنامهٔ ماه بعد روی داده گذاشته شود.');
   if (hist.length === 0) {
-    return el(
-      'div',
-      { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
-      head,
-      el(
+    return card({
+      title: 'روند ۶ ماه اخیر',
+      icon: 'trendingUp',
+      badge,
+      hint,
+      body: el(
         'div',
-        { class: 'card__body', style: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' } },
-        el(
-          'div',
-          { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-          el('span', { class: 'cell-sub' }, '—'),
-          retryChipEl(retry)
-        )
-      )
-    );
+        { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
+        el('span', { class: 'cell-sub' }, '—'),
+        retryChipEl(retry)
+      ),
+      bodyStyle: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' },
+      style: { marginBottom: 'var(--sp-4)' }
+    });
   }
-  const maxScore = Math.max(1, ...hist.map((h) => h.score));
-  return el(
-    'div',
-    { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
-    head,
-    el(
-      'div',
-      { class: 'card__body' },
-      el(
-        'div',
-        { class: 'spark' },
-        hist.map((h) =>
-          el(
-            'div',
-            { class: 'spark__col', role: 'img', 'aria-label': `${h.label} — ${fa(h.score)} امتیاز`, title: `${h.label} — ${fa(h.score)} امتیاز` },
-            el('div', { class: 'spark__num' }, fa(h.score)),
-            h.score === 0
-              ? el('div', { class: 'spark__bar spark__bar--zero', style: { height: '4px', opacity: '.35' } })
-              : el('div', { class: 'spark__bar', style: { height: `${Math.max(4, Math.round((h.score / maxScore) * 72))}px` } }),
-            el('div', { class: 'spark__day' }, String(h.label ?? '—').split(' ')[0])
-          )
-        )
+  return card({
+    title: 'روند ۶ ماه اخیر',
+    icon: 'trendingUp',
+    badge,
+    hint,
+    body: [
+      sparkChart(
+        hist.map((h) => h.score),
+        hist.map((h) => String(h.label ?? '—').split(' ')[0]),
+        { colAttrs: (v, i) => ({ role: 'img', 'aria-label': `${hist[i].label} — ${fa(v)} امتیاز`, title: `${hist[i].label} — ${fa(v)} امتیاز` }) }
       ),
       el('div', { class: 'cell-sub', style: { paddingTop: 'var(--sp-2)' } }, 'وزن امتیاز: جلسه ۲ · تمرین ۳ · رویداد ۱ · پیگیری ۱ — امتیاز ماهِ جاری تا امروز است.')
-    )
-  );
+    ],
+    style: { marginBottom: 'var(--sp-4)' }
+  });
 }
 
 function retryChipEl(retry) {

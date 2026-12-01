@@ -18,7 +18,7 @@ import {
   SENSORY_CHIP_TYPE_ID, sanitizeFilename, sanitizeTeacherName, stripDataUrlPrefix, teacherBindingOfPayload,
   validateFileInput, validateProbeValues, validateReadCoreLevels, validateRehabFxValues, validateSensoryChipLevels, validateTypeDefinition, withTeacherName
 } from './pure';
-import type { ProbeArea } from './pure';
+import type { PayloadEntry, ProbeArea } from './pure';
 import { applySurveyStructuredAnalysis, buildSurveyInsights, buildSurveyStructuredInsight, surveyKindOfEventKey, surveyStructuredSummaryFa } from './survey-insights';
 import type { SurveyInsightRow } from './survey-insights';
 import { applyWechslerEngineToPayload, WISC4_EVENT_KEY } from '../wechsler-engine';
@@ -227,6 +227,33 @@ interface EventFileRow {
   created_at: string;
 }
 
+interface EnsureTypeSpec {
+  typeId: string;
+  key: string;
+  title: string;
+  description: string;
+  icon: string;
+  category: string;
+  audience: string;
+  fieldsJson: string;
+  bandsJson: string;
+  subscalesJson: string | null;
+  failMessage: string;
+}
+
+interface MicroEventInsert {
+  studentId: string;
+  actor: AuthContext;
+  type: CaseEventTypeRecord;
+  payload: Record<string, PayloadEntry>;
+  analysis: CaseEventAnalysis;
+  summary: string | null;
+  auditAction: string;
+  auditChanges: Record<string, { from: unknown; to: unknown }>;
+  logEvent: string;
+  logData: Record<string, unknown>;
+}
+
 function fileRowToMeta(row: EventFileRow): CaseEventFileMeta {
   return {
     id: row.id,
@@ -351,78 +378,71 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     if (!row) throw new NotFoundError('دانش‌آموز');
   }
 
-  async function ensureSensoryChipType(): Promise<TypeRow> {
-    const existing = await loadTypeRowByKey(SENSORY_CHIP_KEY);
+  async function ensureTypeRow(key: string, build: () => EnsureTypeSpec): Promise<TypeRow> {
+    const existing = await loadTypeRowByKey(key);
     if (existing) return existing;
+    const spec = build();
     await db.execute(
       `INSERT OR IGNORE INTO case_event_types
          (id, key, title, description, category, icon, family_fillable, fields, bands, subscales, tags, audience, active, created_by, is_system, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'checklist', ?, 0, ?, ?, ?, NULL, 'family', 0, 'seed-', 1, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, NULL, ?, 0, 'seed-', 1, ?, ?)`,
       [
-        SENSORY_CHIP_TYPE_ID,
-        SENSORY_CHIP_KEY,
-        'چیپ غربالگری حسی — ثبت درمانگر',
-        'سه مشاهدهٔ کوتاه حسی (صدا، نور، لمس و بافت) در سه سطح — ابزار میکروی دوکلیکی تب شناسایی؛ جایگزین ابزار استاندارد حسی نیست.',
-        '👂',
-        JSON.stringify(SENSORY_CHIP_FIELDS),
-        JSON.stringify(SENSORY_CHIP_BANDS),
-        JSON.stringify(SENSORY_CHIP_SUBSCALES),
-        now().toISOString(),
-        now().toISOString()
+        spec.typeId, spec.key, spec.title, spec.description, spec.category, spec.icon,
+        spec.fieldsJson, spec.bandsJson, spec.subscalesJson, spec.audience,
+        now().toISOString(), now().toISOString()
       ]
     );
-    const row = await loadTypeRowByKey(SENSORY_CHIP_KEY);
-    if (!row) throw new ConflictError('ثبت type چیپ حسی ممکن نشد');
+    const row = await loadTypeRowByKey(spec.key);
+    if (!row) throw new ConflictError(spec.failMessage);
     return row;
+  }
+
+  async function ensureSensoryChipType(): Promise<TypeRow> {
+    return ensureTypeRow(SENSORY_CHIP_KEY, () => ({
+      typeId: SENSORY_CHIP_TYPE_ID,
+      key: SENSORY_CHIP_KEY,
+      title: 'چیپ غربالگری حسی — ثبت درمانگر',
+      description: 'سه مشاهدهٔ کوتاه حسی (صدا، نور، لمس و بافت) در سه سطح — ابزار میکروی دوکلیکی تب شناسایی؛ جایگزین ابزار استاندارد حسی نیست.',
+      icon: '👂',
+      category: 'checklist',
+      audience: 'family',
+      fieldsJson: JSON.stringify(SENSORY_CHIP_FIELDS),
+      bandsJson: JSON.stringify(SENSORY_CHIP_BANDS),
+      subscalesJson: JSON.stringify(SENSORY_CHIP_SUBSCALES),
+      failMessage: 'ثبت type چیپ حسی ممکن نشد'
+    }));
   }
 
   async function ensureReadCoreType(): Promise<TypeRow> {
-    const existing = await loadTypeRowByKey(READ_CORE_KEY);
-    if (existing) return existing;
-    await db.execute(
-      `INSERT OR IGNORE INTO case_event_types
-         (id, key, title, description, category, icon, family_fillable, fields, bands, subscales, tags, audience, active, created_by, is_system, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'checklist', ?, 0, ?, ?, ?, NULL, 'family', 0, 'seed-', 1, ?, ?)`,
-      [
-        READ_CORE_TYPE_ID,
-        READ_CORE_KEY,
-        'چیپ هستهٔ خواندن — ثبت درمانگر',
-        'پنج مؤلفهٔ هستهٔ خواندن (آگاهی واج‌شناختی، رمزگشایی، روانی، واژگان، درک مطلب) در سه سطح — ابزار میکروی مرحلهٔ مهارت‌ها؛ پس از ثبت، پیشنهاد شرطی گام بعد بر پایهٔ الگوی مؤلفه‌ها ساخته می‌شود. جایگزین ارزیابی جامع خواندن نیست.',
-        '📖',
-        JSON.stringify(READ_CORE_FIELDS),
-        JSON.stringify(READ_CORE_BANDS),
-        JSON.stringify(READ_CORE_SUBSCALES),
-        now().toISOString(),
-        now().toISOString()
-      ]
-    );
-    const row = await loadTypeRowByKey(READ_CORE_KEY);
-    if (!row) throw new ConflictError('ثبت type چیپ هستهٔ خواندن ممکن نشد');
-    return row;
+    return ensureTypeRow(READ_CORE_KEY, () => ({
+      typeId: READ_CORE_TYPE_ID,
+      key: READ_CORE_KEY,
+      title: 'چیپ هستهٔ خواندن — ثبت درمانگر',
+      description: 'پنج مؤلفهٔ هستهٔ خواندن (آگاهی واج‌شناختی، رمزگشایی، روانی، واژگان، درک مطلب) در سه سطح — ابزار میکروی مرحلهٔ مهارت‌ها؛ پس از ثبت، پیشنهاد شرطی گام بعد بر پایهٔ الگوی مؤلفه‌ها ساخته می‌شود. جایگزین ارزیابی جامع خواندن نیست.',
+      icon: '📖',
+      category: 'checklist',
+      audience: 'family',
+      fieldsJson: JSON.stringify(READ_CORE_FIELDS),
+      bandsJson: JSON.stringify(READ_CORE_BANDS),
+      subscalesJson: JSON.stringify(READ_CORE_SUBSCALES),
+      failMessage: 'ثبت type چیپ هستهٔ خواندن ممکن نشد'
+    }));
   }
 
   async function ensureRehabFxType(): Promise<TypeRow> {
-    const existing = await loadTypeRowByKey(REHAB_FX_KEY);
-    if (existing) return existing;
-    await db.execute(
-      `INSERT OR IGNORE INTO case_event_types
-         (id, key, title, description, category, icon, family_fillable, fields, bands, subscales, tags, audience, active, created_by, is_system, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'session', ?, 0, ?, ?, NULL, NULL, 'staff', 0, 'seed-', 1, ?, ?)`,
-      [
-        REHAB_FX_TYPE_ID,
-        REHAB_FX_KEY,
-        'ارزیابی عملکردی توانبخشی ذهنی — ثبت درمانگر',
-        'شش حیطهٔ شناختی پایه (توجه پایدار، توجه انتخابی، حافظهٔ کاری، بازداری، انعطاف ذهنی، حل مسئله) با دادهٔ خام عددی و سطح راهنمای هر حیطه — آزمونِ درمانگر در مرکز حین جلسه؛ ملاک‌ها از معیار قبولی مهارت‌های چک‌لیست ۷ حیطه‌ای (رشدی-ملاکی). خط پایهٔ مسیر توانبخشی و مبنای مقایسهٔ جلسه‌به‌جلسه.',
-        '🧠',
-        JSON.stringify(rehabFxTypeFields()),
-        JSON.stringify(REHAB_FX_BANDS),
-        now().toISOString(),
-        now().toISOString()
-      ]
-    );
-    const row = await loadTypeRowByKey(REHAB_FX_KEY);
-    if (!row) throw new ConflictError('ثبت type ارزیابی عملکردی توانبخشی ممکن نشد');
-    return row;
+    return ensureTypeRow(REHAB_FX_KEY, () => ({
+      typeId: REHAB_FX_TYPE_ID,
+      key: REHAB_FX_KEY,
+      title: 'ارزیابی عملکردی توانبخشی ذهنی — ثبت درمانگر',
+      description: 'شش حیطهٔ شناختی پایه (توجه پایدار، توجه انتخابی، حافظهٔ کاری، بازداری، انعطاف ذهنی، حل مسئله) با دادهٔ خام عددی و سطح راهنمای هر حیطه — آزمونِ درمانگر در مرکز حین جلسه؛ ملاک‌ها از معیار قبولی مهارت‌های چک‌لیست ۷ حیطه‌ای (رشدی-ملاکی). خط پایهٔ مسیر توانبخشی و مبنای مقایسهٔ جلسه‌به‌جلسه.',
+      icon: '🧠',
+      category: 'session',
+      audience: 'staff',
+      fieldsJson: JSON.stringify(rehabFxTypeFields()),
+      bandsJson: JSON.stringify(REHAB_FX_BANDS),
+      subscalesJson: null,
+      failMessage: 'ثبت type ارزیابی عملکردی توانبخشی ممکن نشد'
+    }));
   }
 
   function assertEditor(actor: AuthContext, creatorId: string): void {
@@ -477,6 +497,28 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     } catch (err) {
       log.warn('event.fill_observer_failed', { eventId: input.eventId, err: err instanceof Error ? err.message : String(err) });
     }
+  }
+
+  async function insertCompletedMicroEvent(spec: MicroEventInsert): Promise<CaseEventRecord> {
+    const id = crypto.randomUUID();
+    const occurredAt = now().toISOString();
+    await db.transaction(async (tx) => {
+      await tx.execute(
+        `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
+                                  status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
+        [id, spec.type.id, spec.studentId, spec.actor.staffId, occurredAt, JSON.stringify(spec.payload), JSON.stringify(spec.analysis), spec.summary, spec.actor.staffId, occurredAt, occurredAt]
+      );
+      await audit.logInTransaction(tx, {
+        actorId: spec.actor.staffId,
+        action: spec.auditAction,
+        resourceType: 'case_event',
+        resourceId: id,
+        changes: spec.auditChanges
+      });
+    });
+    log.info(spec.logEvent, { id, ...spec.logData });
+    return eventRowToRecord(await getEventRow(id));
   }
 
   return {
@@ -743,30 +785,23 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const payload = buildSensoryChipPayload(levels);
       const analysis = analyzeSensoryChip(levels);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'case_event.sensory_chip_created',
-          resourceType: 'case_event',
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            total: { from: null, to: analysis.score },
-            band: { from: null, to: analysis.band }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: 'case_event.sensory_chip_created',
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          total: { from: null, to: analysis.score },
+          band: { from: null, to: analysis.band }
+        },
+        logEvent: 'event.sensory_chip_created',
+        logData: { studentId, score: analysis.score, band: analysis.band }
       });
-      log.info('event.sensory_chip_created', { id, studentId, score: analysis.score, band: analysis.band });
-      return eventRowToRecord(await getEventRow(id));
     },
 
     async createReadCoreEvent(studentId, input, actor) {
@@ -776,30 +811,23 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const payload = buildReadCorePayload(levels);
       const analysis = analyzeReadCore(levels);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'case_event.read_core_created',
-          resourceType: 'case_event',
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            total: { from: null, to: analysis.score },
-            band: { from: null, to: analysis.band }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: 'case_event.read_core_created',
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          total: { from: null, to: analysis.score },
+          band: { from: null, to: analysis.band }
+        },
+        logEvent: 'event.read_core_created',
+        logData: { studentId, score: analysis.score, band: analysis.band }
       });
-      log.info('event.read_core_created', { id, studentId, score: analysis.score, band: analysis.band });
-      return eventRowToRecord(await getEventRow(id));
     },
 
     async createProbeEvent(studentId, input, actor) {
@@ -817,31 +845,24 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const payload = buildProbePayload(area, values, result);
       const analysis = probeAnalysisOf(area, values, result);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'case_event.probe_created',
-          resourceType: 'case_event',
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            area: { from: null, to: area },
-            pct: { from: null, to: result.pct },
-            band: { from: null, to: result.band.label }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: 'case_event.probe_created',
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          area: { from: null, to: area },
+          pct: { from: null, to: result.pct },
+          band: { from: null, to: result.band.label }
+        },
+        logEvent: 'event.probe_created',
+        logData: { studentId, area, pct: result.pct, band: result.band.label }
       });
-      log.info('event.probe_created', { id, studentId, area, pct: result.pct, band: result.band.label });
-      return eventRowToRecord(await getEventRow(id));
     },
 
     async createRehabFxEvent(studentId, input, actor) {
@@ -852,31 +873,24 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const payload = buildRehabFxPayload(values, result);
       const analysis = rehabFxAnalysisOf(values, result);
       const summary = buildSummary(payload, analysis);
-      const id = crypto.randomUUID();
-      const occurredAt = now().toISOString();
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO case_events (id, event_type_id, student_id, staff_id, appointment_id, occurred_at,
-                                    status, payload, analysis, summary, fill_token, fill_expires_at, created_by, created_at, updated_at)
-           VALUES (?, ?, ?, ?, NULL, ?, 'completed', ?, ?, ?, NULL, NULL, ?, ?, ?)`,
-          [id, type.id, studentId, actor.staffId, occurredAt, JSON.stringify(payload), JSON.stringify(analysis), summary, actor.staffId, occurredAt, occurredAt]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'case_event.rehab_fx_created',
-          resourceType: 'case_event',
-          resourceId: id,
-          changes: {
-            eventTypeId: { from: null, to: type.id },
-            studentId: { from: null, to: studentId },
-            ok: { from: null, to: result.counts.ok },
-            weak: { from: null, to: result.counts.weak },
-            band: { from: null, to: result.band.label }
-          }
-        });
+      return insertCompletedMicroEvent({
+        studentId,
+        actor,
+        type,
+        payload,
+        analysis,
+        summary,
+        auditAction: 'case_event.rehab_fx_created',
+        auditChanges: {
+          eventTypeId: { from: null, to: type.id },
+          studentId: { from: null, to: studentId },
+          ok: { from: null, to: result.counts.ok },
+          weak: { from: null, to: result.counts.weak },
+          band: { from: null, to: result.band.label }
+        },
+        logEvent: 'event.rehab_fx_created',
+        logData: { studentId, ok: result.counts.ok, weak: result.counts.weak, band: result.band.label }
       });
-      log.info('event.rehab_fx_created', { id, studentId, ok: result.counts.ok, weak: result.counts.weak, band: result.band.label });
-      return eventRowToRecord(await getEventRow(id));
     },
 
     async updateEvent(id, input, actor) {

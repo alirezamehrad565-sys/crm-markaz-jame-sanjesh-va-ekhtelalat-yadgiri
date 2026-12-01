@@ -4,7 +4,7 @@ import { handleScoring } from './scoring.js';
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/scoring/board' || url.pathname.startsWith('/api/scoring/')) {
+    if (url.pathname.startsWith('/api/scoring/')) {
       try {
         return await handleScoring(request, env);
       } catch (err) {

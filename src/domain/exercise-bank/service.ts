@@ -1,7 +1,9 @@
 import type { AuthContext, TagCategory, TagRef } from '@core/shared';
 import { EXB_DOWNLOAD_TTL_SECONDS, EXERCISE_AUDIENCES, EXERCISE_FEEDBACK_MAX, EXERCISE_FEEDBACK_MIN, faHaystackExpr, likePattern, sanitizeFaQuery, SUBMISSION_ATTACH_WINDOW_HOURS, SUBMISSION_NOTE_MAX } from '@core/shared';
-import { EXERCISE_BATCH_NOTE_MAX, MAX_EXB_BATCH_ATTACH, MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_BATCH_LINKS, MAX_EXERCISE_FILES_PER_UPLOAD, MAX_EXERCISE_FILE_BYTES, MAX_EXERCISE_UPLOAD_CHUNK_BYTES } from '@core/shared';
+import { EXERCISE_BATCH_NOTE_MAX, MAX_EXB_BATCH_ATTACH, MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_BATCH_LINKS, MAX_EXERCISE_FILES_PER_UPLOAD, MAX_EXERCISE_FILE_BYTES } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
+import { createAttachmentSuite } from '@core/db/attachment-suite';
+import type { AttachmentRow as SuiteAttachmentRow } from '@core/db/attachment-suite';
 import {
   clampPage,
   estimateBase64Bytes,
@@ -55,18 +57,6 @@ import type {
   UpdateExerciseInput,
   UpdatePackageInput
 } from './types';
-
-function concatSegments(segments: Uint8Array[]): Uint8Array {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
 
 interface ExerciseRow {
   id: string;
@@ -297,6 +287,16 @@ function assignmentRowToRecord(r: AssignmentRow): AssignmentRecord {
   };
 }
 
+function assertExercisePublished(row: { published: number }, title?: string): void {
+  if (row.published !== 1) {
+    throw new ConflictError(title !== undefined ? `تمرین «${title}» منتشرشده نیست — ابتدا آن را منتشر کنید` : 'تمرین منتشرشده نیست — ابتدا آن را منتشر کنید');
+  }
+}
+
+function pageSizeOf(rawPageSize: unknown): number {
+  return Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
+}
+
 const ASSIGNMENT_SELECT = `
   SELECT a.id, a.exercise_id, a.student_id, a.assigned_by, a.assigned_via, a.note, a.status, a.created_at,
          a.feedback, a.graded_by, a.graded_at, gs.full_name AS graded_by_name,
@@ -454,6 +454,19 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     );
   }
 
+  async function requireExerciseRow(id: string): Promise<ExerciseRow> {
+    const row = await getExerciseRow(id);
+    if (!row) throw new NotFoundError('تمرین');
+    return row;
+  }
+
+  async function fileFromStorage(fileKey: string | null, fileName: string | null, fileMime: string | null): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
+    if (!fileKey || !fileName) return null;
+    const obj = await storage.get(fileKey);
+    if (!obj) return null;
+    return { bytes: obj.bytes, filename: fileName, mime: fileMime ?? obj.mime };
+  }
+
   async function resolveCoCreator(raw: string | null | undefined, creatorId: string): Promise<string | null> {
     if (raw === undefined || raw === null || String(raw).trim() === '') return null;
     const coId = String(raw).trim();
@@ -503,25 +516,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     };
   }
 
-  async function assertAttachment(exerciseId: string, fileId: string): Promise<AttachmentRow> {
-    const att = await db.queryOne<AttachmentRow>(
-      `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
-         FROM exercise_attachments WHERE id = ? AND exercise_id = ?`,
-      [fileId, exerciseId]
-    );
-    if (!att) throw new NotFoundError('فایل تمرین');
-    return att;
-  }
-
-  function bytesToBase64Str(bytes: Uint8Array): string {
-    let bin = '';
-    const CHUNK = 0x8000;
-    for (let i = 0; i < bytes.length; i += CHUNK) {
-      bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-    }
-    return btoa(bin);
-  }
-
   async function itemsForPackages(packageIds: string[]): Promise<Map<string, PackageItem[]>> {
     const map = new Map<string, PackageItem[]>();
     if (packageIds.length === 0) return map;
@@ -568,6 +562,72 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     };
   }
 
+  async function getExerciseRecord(id: string): Promise<ExerciseRecord | null> {
+    const row = await getExerciseRow(id);
+    if (!row) return null;
+    const tagMap = await tagsForExercises([id]);
+    const files = await attachmentsOf(id);
+    const focusMap = await focusForExercises([id]);
+    return rowToRecord(row, tagMap.get(id) ?? [], files, focusMap.get(id) ?? []);
+  }
+
+  const attachments = createAttachmentSuite<ExerciseRecord>({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertStaffRole,
+    assertOwner: async (id) => requireExerciseRow(id),
+    ownerExists: async (id) => (await getExerciseRow(id)) !== null,
+    reload: async (id) => (await getExerciseRecord(id)) as ExerciseRecord,
+    prefix: 'exercise',
+    table: 'exercise_attachments',
+    ownerTable: 'exercises',
+    ownerColumn: 'exercise_id',
+    selectColumns: 'id, exercise_id, file_key, file_name, file_mime, file_size, created_at',
+    ownerMissingMessage: 'تمرین',
+    fileMissingMessage: 'فایل تمرین',
+    resourceType: 'exercise',
+    actions: { add: 'exercise.files.added', begin: 'exercise.file.upload.began', delete: 'exercise.file.deleted' },
+    events: { add: 'exercise.files.added', begin: 'exercise.file.upload.began', complete: 'exercise.files.chunked.completed', delete: 'exercise.file.deleted' },
+    perUploadMax: MAX_EXERCISE_FILES_PER_UPLOAD,
+    countMax: MAX_EXERCISE_ATTACHMENT_COUNT,
+    countNoun: 'تمرین',
+    formatCount: String,
+    enforceCountOnAdd: false,
+    prepare: (f) => validatePreparedBytes(f),
+    primary: {
+      hasPrimary: (ownerRow) => Boolean((ownerRow as ExerciseRow).file_key),
+      promote: async (tx, ownerId, key, prepared) => {
+        await tx.execute(
+          `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
+          [prepared.filename, prepared.mime, prepared.size, key, ownerId]
+        );
+      }
+    },
+    planDelete: async (ownerId, att) => {
+      const remaining = await db.query<SuiteAttachmentRow>(
+        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
+           FROM exercise_attachments WHERE exercise_id = ? ORDER BY created_at, rowid`,
+        [ownerId]
+      );
+      return remaining.find((a) => a.id !== att.id) ?? null;
+    },
+    onDeleteTx: async ({ tx, ownerId, att, ownerRow, plan }) => {
+      const row = ownerRow as ExerciseRow;
+      const next = plan as SuiteAttachmentRow | null;
+      if (row.file_key === att.file_key) {
+        await tx.execute(
+          `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
+          [next?.file_name ?? null, next?.file_mime ?? null, next?.file_size ?? null, next?.file_key ?? null, ownerId]
+        );
+      }
+    },
+    onStorageDeleteError: (err, key) => {
+      log.warn('exercise.attachment.storage.delete.failed', { key, error: String(err) });
+    }
+  });
+
   return {
     storageName: storage.name,
 
@@ -592,8 +652,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     },
 
     async list(filters: ListExercisesFilters, _actor: AuthContext): Promise<ExerciseListResult> {
-      const rawPageSize = filters.pageSize;
-      const pageSize = Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
+      const pageSize = pageSizeOf(filters.pageSize);
       const page = clampPage(filters.page);
       const conds: string[] = ['e.deleted_at IS NULL'];
       const params: unknown[] = [];
@@ -771,12 +830,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     },
 
     async getById(id: string): Promise<ExerciseRecord | null> {
-      const row = await getExerciseRow(id);
-      if (!row) return null;
-      const tagMap = await tagsForExercises([id]);
-      const files = await attachmentsOf(id);
-      const focusMap = await focusForExercises([id]);
-      return rowToRecord(row, tagMap.get(id) ?? [], files, focusMap.get(id) ?? []);
+      return getExerciseRecord(id);
     },
 
     async create(input: NewExerciseInput, actor: AuthContext): Promise<ExerciseRecord> {
@@ -852,8 +906,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
     async update(id: string, input: UpdateExerciseInput, actor: AuthContext): Promise<ExerciseRecord> {
       assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
+      const row = await requireExerciseRow(id);
 
       const title = input.title !== undefined ? normalizeExerciseTitle(input.title) : undefined;
       if (title !== undefined && title.length < 2) throw new ValidationError('عنوان تمرین حداقل ۲ نویسه است');
@@ -936,8 +989,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       if (actor.role !== 'manager') {
         throw new ForbiddenError('تغییر سازندهٔ تمرین فقط توسط مدیر مجاز است');
       }
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
+      const row = await requireExerciseRow(id);
 
       const ownerRow = await db.queryOne<{ id: string }>(
         `SELECT id FROM staff WHERE id = ? AND active = 1`,
@@ -974,8 +1026,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
     async softDelete(id: string, actor: AuthContext): Promise<void> {
       assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
+      const row = await requireExerciseRow(id);
 
       await db.transaction(async (tx) => {
         await tx.execute(`UPDATE exercises SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`, [id]);
@@ -992,8 +1043,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
     async putFile(id: string, file: NewExerciseFileInput, actor: AuthContext): Promise<ExerciseRecord> {
       assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
+      const row = await requireExerciseRow(id);
 
       const prepared = await validateFile(file);
       const first = (await attachmentsOf(id))[0] ?? null;
@@ -1036,204 +1086,22 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       return updated as ExerciseRecord;
     },
 
-    async addFiles(id: string, files: NewExerciseFileBytesInput[], actor: AuthContext): Promise<ExerciseRecord> {
-      assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError('حداقل یک فایل لازم است');
-      if (files.length > MAX_EXERCISE_FILES_PER_UPLOAD) {
-        throw new ValidationError(`حداکثر ${MAX_EXERCISE_FILES_PER_UPLOAD} فایل در هر بار بارگذاری`);
-      }
+    addFiles: attachments.addFiles,
 
-      const preparedList = files.map((f) => validatePreparedBytes(f));
+    beginChunkedUpload: attachments.beginChunkedUpload,
 
-      const hasPrimary = Boolean(row.file_key);
-      let firstMeta: { filename: string; mime: string; size: number; key: string } | null = null;
+    putUploadChunk: attachments.putUploadChunk,
 
-      for (let i = 0; i < preparedList.length; i += 1) {
-        const prepared = preparedList[i];
-        const attId = crypto.randomUUID();
-        const key = `exercise/${id}/${attId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO exercise_attachments (id, exercise_id, file_key, file_name, file_mime, file_size)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-            [attId, id, key, prepared.filename, prepared.mime, prepared.size]
-          );
-          if (!hasPrimary && i === 0) {
-            await tx.execute(
-              `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
-              [prepared.filename, prepared.mime, prepared.size, key, id]
-            );
-          }
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: 'exercise.files.added',
-            resourceType: 'exercise',
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-        if (!hasPrimary && i === 0) firstMeta = { ...prepared, key };
-      }
+    completeChunkedUpload: attachments.completeChunkedUpload,
 
-      log.info('exercise.files.added', { id, count: preparedList.length, promotedPrimary: Boolean(firstMeta) });
-      const updated = await this.getById(id);
-      return updated as ExerciseRecord;
-    },
+    deleteAttachment: attachments.deleteAttachment,
 
-    async beginChunkedUpload(
-      id: string,
-      input: { filename: string; mimeType: string; size: number },
-      actor: AuthContext
-    ): Promise<{ fileId: string }> {
-      assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
-      const prepared = validatePreparedBytes({ filename: input.filename, mimeType: input.mimeType, segments: [], size: input.size });
-      const countRow = await db.queryOne<{ n: number }>(`SELECT COUNT(*) AS n FROM exercise_attachments WHERE exercise_id = ?`, [id]);
-      if ((countRow?.n ?? 0) >= MAX_EXERCISE_ATTACHMENT_COUNT) {
-        throw new ValidationError(`حداکثر ${MAX_EXERCISE_ATTACHMENT_COUNT} فایل برای هر تمرین`);
-      }
-      const attId = crypto.randomUUID();
-      const key = `exercise/${id}/${attId}`;
-      const hasPrimary = Boolean(row.file_key);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO exercise_attachments (id, exercise_id, file_key, file_name, file_mime, file_size)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          [attId, id, key, prepared.filename, prepared.mime, prepared.size]
-        );
-        if (!hasPrimary) {
-          await tx.execute(
-            `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
-            [prepared.filename, prepared.mime, prepared.size, key, id]
-          );
-        }
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'exercise.file.upload.began',
-          resourceType: 'exercise',
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: prepared.size } }
-        });
-      });
-      log.info('exercise.file.upload.began', { id, fileId: attId, size: prepared.size });
-      return { fileId: attId };
-    },
+    getAttachmentFile: attachments.getAttachmentFile,
 
-    async putUploadChunk(id: string, fileId: string, seq: number, bytes: Uint8Array, actor: AuthContext): Promise<{ received: number }> {
-      assertStaffRole(actor);
-      await assertAttachment(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError('شماره تکه نامعتبر است');
-      if (bytes.length === 0) throw new ValidationError('تکهٔ خالی');
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) {
-        throw new ValidationError('حجم تکه بیش از حد مجاز است');
-      }
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [`exercise/${id}/${fileId}`, seq, bytesToBase64Str(bytes)]
-      );
-      return { received: bytes.length };
-    },
-
-    async completeChunkedUpload(id: string, fileId: string, actor: AuthContext): Promise<ExerciseRecord> {
-      assertStaffRole(actor);
-      const att = await assertAttachment(id, fileId);
-      const stat = await db.queryOne<{ n: number; bl: number | null }>(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [att.file_key]
-      );
-      const expectedRows = Math.ceil(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const expectedB64 = Math.ceil(att.file_size / 3) * 4;
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError('بارگذاری ناقص است — تکه‌ها با حجم اعلام‌شده هم‌خوان نیستند؛ دوباره تلاش کنید یا فایل را حذف کنید');
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE exercises SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'exercise.files.added',
-          resourceType: 'exercise',
-          resourceId: id,
-          changes: { filename: { from: null, to: att.file_name }, sizeBytes: { from: null, to: att.file_size }, mode: { from: null, to: 'chunked' } }
-        });
-      });
-      log.info('exercise.files.chunked.completed', { id, fileId, size: att.file_size });
-      const updated = await this.getById(id);
-      return updated as ExerciseRecord;
-    },
-
-    async deleteAttachment(id: string, fileId: string, actor: AuthContext): Promise<ExerciseRecord> {
-      assertStaffRole(actor);
-      const row = await getExerciseRow(id);
-      if (!row) throw new NotFoundError('تمرین');
-      const att = await db.queryOne<AttachmentRow>(
-        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
-           FROM exercise_attachments WHERE id = ? AND exercise_id = ?`,
-        [fileId, id]
-      );
-      if (!att) throw new NotFoundError('فایل تمرین');
-
-      const remaining = await db.query<AttachmentRow>(
-        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size, created_at
-           FROM exercise_attachments WHERE exercise_id = ? ORDER BY created_at, rowid`,
-        [id]
-      );
-      const next = remaining.find((a) => a.id !== att.id) ?? null;
-
-      await storage.delete(att.file_key).catch((err) => log.warn('exercise.attachment.storage.delete.failed', { key: att.file_key, error: String(err) }));
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM exercise_attachments WHERE id = ?`, [att.id]);
-        if (row.file_key === att.file_key) {
-          await tx.execute(
-            `UPDATE exercises SET file_name = ?, file_mime = ?, file_size = ?, file_key = ?, updated_at = datetime('now') WHERE id = ?`,
-            [next?.file_name ?? null, next?.file_mime ?? null, next?.file_size ?? null, next?.file_key ?? null, id]
-          );
-        }
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'exercise.file.deleted',
-          resourceType: 'exercise',
-          resourceId: id,
-          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
-        });
-      });
-
-      log.info('exercise.file.deleted', { id, fileId });
-      const updated = await this.getById(id);
-      return updated as ExerciseRecord;
-    },
-
-    async getAttachmentFile(id: string, fileId: string): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
-      const row = await getExerciseRow(id);
-      if (!row) return null;
-      const att = await db.queryOne<AttachmentRow>(
-        `SELECT id, exercise_id, file_key, file_name, file_mime, file_size
-           FROM exercise_attachments WHERE id = ? AND exercise_id = ?`,
-        [fileId, id]
-      );
-      if (!att) return null;
-      const obj = await storage.get(att.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime };
-    },
 
     async getFile(id: string): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
       const row = await getExerciseRow(id);
-      if (!row || !row.file_key || !row.file_name) return null;
-      const obj = await storage.get(row.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
+      return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
     },
 
     async mintDownloadToken(exerciseId: string, fileId?: string | null): Promise<string> {
@@ -1286,14 +1154,9 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           [verified.fileId, id]
         );
         if (!att) return null;
-        const obj = await storage.get(att.file_key);
-        if (!obj) return null;
-        return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime };
+        return fileFromStorage(att.file_key, att.file_name, att.file_mime);
       }
-      if (!row.file_key || !row.file_name) return null;
-      const obj = await storage.get(row.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
+      return fileFromStorage(row.file_key, row.file_name, row.file_mime);
     },
 
     async categories(): Promise<ExerciseCategoryGroup> {
@@ -1331,8 +1194,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     },
 
     async listPackages(filters: ListPackagesFilters, _actor: AuthContext): Promise<PackageListResult> {
-      const rawPageSize = filters.pageSize;
-      const pageSize = Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
+      const pageSize = pageSizeOf(filters.pageSize);
       const page = clampPage(filters.page);
       const conds: string[] = ['p.deleted_at IS NULL'];
       const params: unknown[] = [];
@@ -1627,7 +1489,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         for (const exId of ids) {
           const r = byId.get(exId);
           if (!r || r.deleted_at) throw new NotFoundError('تمرین');
-          if (r.published !== 1) throw new ConflictError(`تمرین «${r.title}» منتشرشده نیست — ابتدا آن را منتشر کنید`);
+          assertExercisePublished(r, r.title);
         }
         exercises = ids.map((exId) => ({ id: exId, title: byId.get(exId)!.title }));
       }
@@ -1885,7 +1747,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         [input.exerciseId]
       );
       if (!row || row.deleted_at) throw new NotFoundError('تمرین');
-      if (row.published !== 1) throw new ConflictError('تمرین منتشرشده نیست — ابتدا آن را منتشر کنید');
+      assertExercisePublished(row);
 
       const student = await db.queryOne<{ id: string; first_name: string; last_name: string }>(
         `SELECT id, first_name, last_name FROM students WHERE id = ? AND active = 1`,
@@ -1942,22 +1804,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           LIMIT ?`,
         params
       );
-      return rows.map((r) => ({
-        id: r.id,
-        exerciseId: r.exercise_id,
-        exerciseTitle: r.exercise_title,
-        studentId: r.student_id,
-        studentName: `${r.first_name} ${r.last_name}`,
-        assignedBy: r.assigned_by,
-        via: r.assigned_via as AssignmentVia,
-        note: r.note,
-        status: r.status as AssignmentStatus,
-        createdAt: r.created_at,
-        feedback: r.feedback,
-        gradedBy: r.graded_by,
-        gradedByName: r.graded_by_name,
-        gradedAt: r.graded_at
-      }));
+      return rows.map((r) => assignmentRowToRecord(r));
     },
 
     async gradeAssignment(assignmentId: string, input: { feedback: string }, actor: AuthContext): Promise<AssignmentRecord> {
@@ -2023,14 +1870,8 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       const placeholders = unique.map(() => '?').join(', ');
       const pendingRows = await db.query<AssignmentRow>(
-        `SELECT a.id, a.exercise_id, a.student_id, a.assigned_by, a.assigned_via, a.note, a.status, a.created_at,
-                a.feedback, a.graded_by, a.graded_at, gs.full_name AS graded_by_name,
-                e.title AS exercise_title, s.first_name, s.last_name
-           FROM exercise_assignments a
-           JOIN exercises e ON e.id = a.exercise_id AND e.deleted_at IS NULL
-           JOIN students s ON s.id = a.student_id
-           LEFT JOIN staff gs ON gs.id = a.graded_by
-          WHERE a.student_id IN (${placeholders}) AND a.status = 'assigned'
+        `${ASSIGNMENT_SELECT}
+          WHERE a.student_id IN (${placeholders}) AND a.status = 'assigned' AND e.deleted_at IS NULL
           ORDER BY a.created_at DESC, a.id DESC`,
         unique
       );
@@ -2047,15 +1888,9 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       const windowLabel = `-${SUBMISSION_ATTACH_WINDOW_HOURS} hours`;
       const extraRow = await db.queryOne<AssignmentRow>(
-        `SELECT a.id, a.exercise_id, a.student_id, a.assigned_by, a.assigned_via, a.note, a.status, a.created_at,
-                a.feedback, a.graded_by, a.graded_at, gs.full_name AS graded_by_name,
-                e.title AS exercise_title, s.first_name, s.last_name
-           FROM exercise_submissions sub
-           JOIN exercise_assignments a ON a.id = sub.assignment_id AND a.status != 'cancelled'
-           JOIN exercises e ON e.id = a.exercise_id AND e.deleted_at IS NULL
-           JOIN students s ON s.id = a.student_id
-           LEFT JOIN staff gs ON gs.id = a.graded_by
-          WHERE sub.student_id IN (${placeholders}) AND sub.created_at >= datetime('now', ?)
+        `${ASSIGNMENT_SELECT}
+          JOIN exercise_submissions sub ON sub.assignment_id = a.id
+          WHERE a.status != 'cancelled' AND e.deleted_at IS NULL AND sub.student_id IN (${placeholders}) AND sub.created_at >= datetime('now', ?)
           ORDER BY sub.created_at DESC, sub.id DESC
           LIMIT 1`,
         [...unique, windowLabel]
@@ -2185,10 +2020,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         `SELECT file_key, file_name, file_mime FROM exercise_submissions WHERE id = ?`,
         [submissionId]
       );
-      if (!row || !row.file_key || !row.file_name) return null;
-      const obj = await storage.get(row.file_key);
-      if (!obj) return null;
-      return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
+      return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
     }
   };
 }

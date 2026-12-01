@@ -12,13 +12,13 @@ const REMOVED = [
   'btn--warn-ghost', 'chip--btn', 'docs-file__spacer',
   'grid-inner--day',
   'help-bot', 'help-bot__flows', 'help-bot__grid', 'help-flow', 'help-hero', 'help-hero__chips', 'help-hero__logo', 'help-hero__sub', 'help-hero__title',
-  'help-points', 'help-shot', 'help-step', 'help-step__cap', 'help-step__head', 'help-step__num', 'help-step__num--bot', 'help-step__route', 'help-step__title',
-  'help-steps', 'help-table', 'help-tablewrap', 'help-tip', 'help-toc', 'help-toc__item', 'help-toc__item--bot',
+  'help-points', 'help-points__n', 'help-shot', 'help-step', 'help-step__cap', 'help-step__head', 'help-step__num', 'help-step__num--bot', 'help-step__route', 'help-step__title',
+  'help-steps', 'help-table', 'help-tablewrap', 'help-tip', 'help-toc', 'help-toc__item', 'help-toc__item--bot', 'help-toc__n',
   'phone__btn', 'phone__btns', 'phone__head', 'phone__note', 'phone__sub', 'phone__who',
   'pr-domain-row', 'staff-mini__nums', 'staff-mini__total', 'staff-score-card', 'tpl-list-row', 'wl-board-card__title',
 ];
 
-const LIVE = ['grid-day', 'grid-cell', 'grid-inner', 'att-seg__btn', 'help-toc__n', 'help-points__n', 'exb-pillar__count', 'wd-appt', 'grid-appt'];
+const LIVE = ['grid-day', 'grid-cell', 'grid-inner', 'att-seg__btn', 'exb-pillar__count', 'wd-appt', 'grid-appt'];
 
 describe('گیت bloat-005 — حذف ۵۵ کلاس مردهٔ views.css (۱.۲۷.۸۳)', () => {
   it('هیچ قاعدهٔ مستقلی با انتخابگر کلاس‌های حذف‌شده در views.css نیست', () => {

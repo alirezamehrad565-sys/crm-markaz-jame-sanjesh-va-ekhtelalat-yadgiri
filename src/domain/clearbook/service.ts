@@ -6,7 +6,6 @@ import {
   CLEARBOOK_ENTRY_PAGE_SIZE,
   CLEARBOOK_FILES_PER_UPLOAD_MAX,
   MAX_EXERCISE_PANEL_FILE_BYTES,
-  MAX_EXERCISE_UPLOAD_CHUNK_BYTES,
   faDigits
 } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
@@ -15,6 +14,7 @@ import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { createAttachmentSuite } from '@core/db/attachment-suite';
 import { sanitizeFilename } from '@core/shared';
 import {
   buildSeedPlans,
@@ -84,27 +84,6 @@ const ENTRY_COLS = `e.id, e.plan_id, e.title, e.body, e.event_date, e.created_by
 const PLAN_COLS = `p.id, p.title, p.admin_actions, p.center_actions, p.from_date, p.to_date,
        p.status, p.tag, p.sort_order, p.created_by, s.full_name AS created_by_name,
        p.created_at, p.updated_at`;
-
-function concatSegments(segments: Uint8Array[]): Uint8Array {
-  if (segments.length === 1) return segments[0];
-  const total = segments.reduce((n, s) => n + s.length, 0);
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const s of segments) {
-    out.set(s, off);
-    off += s.length;
-  }
-  return out;
-}
-
-function bytesToBase64Str(bytes: Uint8Array): string {
-  let bin = '';
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
 
 function sizeLimitMessage(bytes: number): string {
   const mb = bytes / (1024 * 1024);
@@ -269,19 +248,57 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
     return att;
   }
 
-  async function assertAttachmentCount(entryId: string, adding: number): Promise<void> {
-    const countRow = await db.queryOne<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM clearbook_attachments WHERE entry_id = ?`,
-      [entryId]
-    );
-    if ((countRow?.n ?? 0) + adding > CLEARBOOK_ATTACHMENTS_PER_ENTRY_MAX) {
-      throw new ValidationError(`حداکثر ${CLEARBOOK_ATTACHMENTS_PER_ENTRY_MAX} فایل برای هر رویداد`);
-    }
-  }
-
   function assertPlanRange(fromDate: string, toDate: string | null): void {
     if (toDate && toDate < fromDate) throw new ValidationError('بازهٔ زمانی فاز نامعتبر است — «تا» نباید قبل از «از» باشد');
   }
+
+  const attachments = createAttachmentSuite<ClearbookEntryRecord>({
+    db,
+    storage,
+    audit,
+    log,
+    guard: assertOffice,
+    assertOwner: async (id) => {
+      const row = await getEntryRow(id);
+      if (!row) throw new NotFoundError('رویداد کلر بوک');
+      return row;
+    },
+    reload: async (id) => (await getEntryRecord(id)) as ClearbookEntryRecord,
+    prefix: 'clearbook',
+    table: 'clearbook_attachments',
+    ownerTable: 'clearbook_entries',
+    ownerColumn: 'entry_id',
+    selectColumns: 'id, entry_id, file_key, file_name, file_mime, file_size, kind, caption, created_at',
+    ownerMissingMessage: 'رویداد کلر بوک',
+    fileMissingMessage: 'فایل رویداد',
+    resourceType: 'clearbook_entry',
+    actions: { add: 'clearbook.entry.files.added', begin: 'clearbook.entry.file.upload.began', delete: 'clearbook.entry.file.deleted' },
+    events: { add: 'clearbook.entry.files.added', begin: 'clearbook.entry.file.upload.began', complete: 'clearbook.entry.files.chunked.completed', delete: 'clearbook.entry.file.deleted' },
+    perUploadMax: CLEARBOOK_FILES_PER_UPLOAD_MAX,
+    countMax: CLEARBOOK_ATTACHMENTS_PER_ENTRY_MAX,
+    countNoun: 'رویداد',
+    formatCount: String,
+    enforceCountOnAdd: true,
+    prepare: (f) => {
+      const v = validatePrepared(f);
+      return {
+        filename: v.filename,
+        mime: v.mime,
+        size: f.size,
+        segments: f.segments,
+        extra: [v.kind],
+        auditChanges: {
+          filename: { from: null, to: v.filename },
+          kind: { from: null, to: v.kind },
+          sizeBytes: { from: null, to: f.size }
+        }
+      };
+    },
+    insertExtra: { columns: ', kind', valuesOf: (p) => p.extra ?? [] },
+    onStorageDeleteError: (err, key) => {
+      log.warn('clearbook.attachment.storage.delete.failed', { key, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
 
   return {
 
@@ -425,113 +442,14 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
     },
 
 
-    async addFiles(id, files, actor) {
-      assertOffice(actor);
-      await assertEntryExists(id);
-      if (!Array.isArray(files) || files.length === 0) throw new ValidationError('حداقل یک فایل لازم است');
-      if (files.length > CLEARBOOK_FILES_PER_UPLOAD_MAX) {
-        throw new ValidationError(`حداکثر ${CLEARBOOK_FILES_PER_UPLOAD_MAX} فایل در هر بار بارگذاری`);
-      }
-      await assertAttachmentCount(id, files.length);
-      const preparedList = files.map((f) => ({ ...validatePrepared(f), segments: f.segments, size: f.size }));
-      for (const prepared of preparedList) {
-        const attId = crypto.randomUUID();
-        const key = `clearbook/${id}/${attId}`;
-        if (storage.putSegments) {
-          await storage.putSegments(key, prepared.segments);
-        } else {
-          await storage.put(key, concatSegments(prepared.segments), prepared.mime);
-        }
-        await db.transaction(async (tx) => {
-          await tx.execute(
-            `INSERT INTO clearbook_attachments (id, entry_id, file_key, file_name, file_mime, file_size, kind)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [attId, id, key, prepared.filename, prepared.mime, prepared.size, prepared.kind]
-          );
-          await audit.logInTransaction(tx, {
-            actorId: actor.staffId,
-            action: 'clearbook.entry.files.added',
-            resourceType: 'clearbook_entry',
-            resourceId: id,
-            changes: {
-              filename: { from: null, to: prepared.filename },
-              kind: { from: null, to: prepared.kind },
-              sizeBytes: { from: null, to: prepared.size }
-            }
-          });
-        });
-      }
-      log.info('clearbook.entry.files.added', { id, count: preparedList.length });
-      return (await getEntryRecord(id)) as ClearbookEntryRecord;
-    },
+    addFiles: attachments.addFiles,
 
-    async beginChunkedUpload(id, input, actor) {
-      assertOffice(actor);
-      await assertEntryExists(id);
-      const prepared = validatePrepared({ filename: input.filename, mimeType: input.mimeType, size: input.size });
-      await assertAttachmentCount(id, 1);
-      const attId = crypto.randomUUID();
-      const key = `clearbook/${id}/${attId}`;
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `INSERT INTO clearbook_attachments (id, entry_id, file_key, file_name, file_mime, file_size, kind)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [attId, id, key, prepared.filename, prepared.mime, input.size, prepared.kind]
-        );
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'clearbook.entry.file.upload.began',
-          resourceType: 'clearbook_entry',
-          resourceId: id,
-          changes: { filename: { from: null, to: prepared.filename }, sizeBytes: { from: null, to: input.size } }
-        });
-      });
-      log.info('clearbook.entry.file.upload.began', { id, fileId: attId, size: input.size });
-      return { fileId: attId };
-    },
+    beginChunkedUpload: attachments.beginChunkedUpload,
 
-    async putUploadChunk(id, fileId, seq, bytes, actor) {
-      assertOffice(actor);
-      const att = await assertAttachment(id, fileId);
-      if (!Number.isInteger(seq) || seq < 0 || seq > 1024) throw new ValidationError('شماره تکه نامعتبر است');
-      if (bytes.length === 0) throw new ValidationError('تکهٔ خالی');
-      if (bytes.length > MAX_EXERCISE_UPLOAD_CHUNK_BYTES) throw new ValidationError('حجم تکه بیش از حد مجاز است');
-      await db.execute(
-        `INSERT INTO exercise_file_chunks (key, seq, content) VALUES (?, ?, ?)
-         ON CONFLICT(key, seq) DO UPDATE SET content = excluded.content`,
-        [att.file_key, seq, bytesToBase64Str(bytes)]
-      );
-      return { received: bytes.length };
-    },
+    putUploadChunk: attachments.putUploadChunk,
 
-    async completeChunkedUpload(id, fileId, actor) {
-      assertOffice(actor);
-      const att = await assertAttachment(id, fileId);
-      const stat = await db.queryOne<{ n: number; bl: number | null }>(
-        `SELECT COUNT(*) AS n, SUM(length(content)) AS bl FROM exercise_file_chunks WHERE key = ?`,
-        [att.file_key]
-      );
-      const b64Len = (n: number): number => Math.ceil(n / 3) * 4;
-      const fullChunks = Math.floor(att.file_size / MAX_EXERCISE_UPLOAD_CHUNK_BYTES);
-      const rest = att.file_size % MAX_EXERCISE_UPLOAD_CHUNK_BYTES;
-      const expectedRows = rest === 0 ? fullChunks : fullChunks + 1;
-      const expectedB64 = fullChunks * b64Len(MAX_EXERCISE_UPLOAD_CHUNK_BYTES) + (rest === 0 ? 0 : b64Len(rest));
-      if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
-        throw new ConflictError('بارگذاری ناقص است — تکه‌ها با حجم اعلام‌شده هم‌خوان نیستند؛ دوباره تلاش کنید یا فایل را حذف کنید');
-      }
-      await db.transaction(async (tx) => {
-        await tx.execute(`UPDATE clearbook_entries SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'clearbook.entry.files.added',
-          resourceType: 'clearbook_entry',
-          resourceId: id,
-          changes: { filename: { from: null, to: att.file_name }, sizeBytes: { from: null, to: att.file_size }, mode: { from: null, to: 'chunked' } }
-        });
-      });
-      log.info('clearbook.entry.files.chunked.completed', { id, fileId, size: att.file_size });
-      return (await getEntryRecord(id)) as ClearbookEntryRecord;
-    },
+    completeChunkedUpload: attachments.completeChunkedUpload,
+
 
     async updateAttachmentCaption(id, fileId, caption, actor) {
       assertOffice(actor);
@@ -551,26 +469,8 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
       return (await getEntryRecord(id)) as ClearbookEntryRecord;
     },
 
-    async deleteAttachment(id, fileId, actor) {
-      assertOffice(actor);
-      await assertEntryExists(id);
-      const att = await assertAttachment(id, fileId);
-      await storage.delete(att.file_key).catch((err: unknown) => {
-        log.warn('clearbook.attachment.storage.delete.failed', { key: att.file_key, error: err instanceof Error ? err.message : String(err) });
-      });
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM clearbook_attachments WHERE id = ?`, [att.id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'clearbook.entry.file.deleted',
-          resourceType: 'clearbook_entry',
-          resourceId: id,
-          changes: { filename: { from: att.file_name, to: null }, sizeBytes: { from: att.file_size, to: null } }
-        });
-      });
-      log.info('clearbook.entry.file.deleted', { id, fileId });
-      return (await getEntryRecord(id)) as ClearbookEntryRecord;
-    },
+    deleteAttachment: attachments.deleteAttachment,
+
 
     async getAttachmentFile(id, fileId) {
       const att = await assertAttachment(id, fileId);

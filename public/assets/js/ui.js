@@ -872,6 +872,84 @@ export function emptyState({ iconName = 'dots', title = 'چیزی اینجا ن�
   );
 }
 
+export function card({ title, icon: iconName, badge, hint, body, bodyClass, bodyStyle, foot, head, class: cls, style, dataset, id } = {}) {
+  return el('div', { class: cls ? `card ${cls}` : 'card', style, dataset, id },
+    head ?? el('div', { class: 'card__head' },
+      title instanceof Node ? title : el('div', { class: 'card__title' }, iconName ? icon(iconName, 16) : null, title ?? null),
+      badge ?? null,
+      hint ?? null),
+    body !== undefined ? el('div', { class: bodyClass ?? 'card__body', style: bodyStyle ?? null }, body) : null,
+    foot ?? null);
+}
+
+export function chipFilter({ items, ariaLabel, class: cls, style } = {}) {
+  const root = el('div', {
+    ...(cls ? { class: cls } : {}),
+    ...(ariaLabel ? { role: 'group', 'aria-label': ariaLabel } : {}),
+    ...(style ? { style } : {})
+  });
+  const entries = [];
+  for (const item of items) {
+    if (item?.node) { root.appendChild(item.node); continue; }
+    const btn = el('button', {
+      type: 'button',
+      class: item.class ?? 'chip',
+      'aria-pressed': String(Boolean(item.isOn?.())),
+      ...(item.title ? { title: item.title } : {}),
+      ...(item.ariaLabel ? { 'aria-label': item.ariaLabel } : {}),
+      ...(item.dataset ? { dataset: item.dataset } : {}),
+      ...(item.style ? { style: item.style } : {}),
+      ...(item.attrs ?? {}),
+      onclick: (e) => { item.onSelect?.(e); paint(); }
+    }, item.label);
+    entries.push([item, btn]);
+    root.appendChild(btn);
+  }
+  function paint() {
+    for (const [item, b] of entries) {
+      const on = Boolean(item.isOn?.());
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+  }
+  paint();
+  return { root, paint };
+}
+
+export function sparkChart(values, labels = null, opts = {}) {
+  const {
+    class: cls = 'spark',
+    tag = 'div',
+    numClass = `${cls}__num`,
+    dayClass = `${cls}__day`,
+    barClass = `${cls}__bar`,
+    colAttrs = null,
+    zeroHeight = 4,
+    minHeight = 4,
+    round = true,
+    hideZeroNum = false
+  } = opts;
+  const nums = values.map((v) => Number(v) || 0);
+  const max = Math.max(1, ...nums);
+  return el('div', { class: cls },
+    ...nums.map((v, i) =>
+      el('div', { class: `${cls}__col`, ...(colAttrs ? colAttrs(v, i) : {}) },
+        el(tag, { class: numClass }, hideZeroNum && v === 0 ? '' : fa(v)),
+        v === 0
+          ? el('div', { class: barClass, style: { height: `${zeroHeight}px`, opacity: '.35' } })
+          : el('div', { class: barClass, style: { height: `${Math.max(minHeight, round ? Math.round((v / max) * 72) : (v / max) * 72)}px` } }),
+        labels ? el(tag, { class: dayClass }, labels[i]) : null)));
+}
+
+export function linkable(node, route) {
+  node.setAttribute('role', 'link');
+  node.setAttribute('tabindex', '0');
+  const go = typeof route === 'function' ? route : () => { location.hash = route; };
+  node.addEventListener('click', go);
+  node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  return node;
+}
+
 export const KPI_ALERT_RATE = 0.2;
 
 export function kpi(label, value, sub, tone = 'primary', fmt, href) {

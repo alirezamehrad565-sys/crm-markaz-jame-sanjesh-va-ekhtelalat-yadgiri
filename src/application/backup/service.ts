@@ -1,5 +1,5 @@
 import type { DbClient } from '@core/db';
-import type { AuditWriter } from '@core/audit';
+import type { AuditEntry, AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import { ValidationError } from '@core/errors';
 import { APP_VERSION } from '@core/version';
@@ -169,6 +169,12 @@ function encodeValue(v: unknown): unknown {
   return v ?? null;
 }
 
+function buildInsertSql(table: string, cols: string[]): string {
+  const colList = cols.map((c) => `"${c}"`).join(', ');
+  const placeholders = cols.map(() => '?').join(', ');
+  return `INSERT INTO "${table}" (${colList}) VALUES (${placeholders})`;
+}
+
 interface TableLevel {
   tables: string[];
   merged: boolean;
@@ -198,6 +204,14 @@ export function createBackupService(deps: {
 }): BackupService {
   const { db, audit, logger, baleToken, sender } = deps;
 
+
+  async function auditSafe(entry: Omit<AuditEntry, 'resourceType'>, warnKey: string): Promise<void> {
+    try {
+      await audit.log({ ...entry, resourceType: 'backup' });
+    } catch (err) {
+      logger.warn(warnKey, { err: err instanceof Error ? err.message : String(err) });
+    }
+  }
 
   async function readSetting<T>(key: string, fallback: T): Promise<T> {
     try {
@@ -484,11 +498,8 @@ export function createBackupService(deps: {
     }
     if (data.rows.length === 0) return { restoredRows: 0, skippedColumns: [...fileExtra] };
 
-    const colList = cols.map((c) => `"${c}"`).join(', ');
-    const placeholders = cols.map(() => '?').join(', ');
-    const insertSql = `INSERT INTO "${table}" (${colList}) VALUES (${placeholders})`;
+    const insertSql = buildInsertSql(table, cols);
     const selfRef = await hasSelfReference(table);
-
     let batch: D1PreparedStatement[] = [db.prepare('PRAGMA defer_foreign_keys = ON')];
     let paramBytes = 0;
     let restored = 0;
@@ -622,17 +633,15 @@ export function createBackupService(deps: {
     },
 
     async logExport(actor, includeFiles) {
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: actor.staffId,
           action: 'backup.export',
-          resourceType: 'backup',
           resourceId: new Date().toISOString(),
           changes: { include_files: { from: null, to: includeFiles } }
-        });
-      } catch (err) {
-        logger.warn('backup.export.audit_failed', { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        'backup.export.audit_failed'
+      );
     },
 
     async restore(actor, input, opts) {
@@ -674,15 +683,9 @@ export function createBackupService(deps: {
           const batch: D1PreparedStatement[] = [db.prepare('PRAGMA defer_foreign_keys = ON')];
           for (const t of level.tables) {
             const cols = await tableColumns(t);
-            const colList = cols.map((c) => `"${c}"`).join(', ');
-            const placeholders = cols.map(() => '?').join(', ');
+            const insertSql = buildInsertSql(t, cols);
             for (const row of env.tables[t]?.rows ?? []) {
-              batch.push(
-                db.prepare(
-                  `INSERT INTO "${t}" (${colList}) VALUES (${placeholders})`,
-                  cols.map((c) => encodeValue(row[c]))
-                )
-              );
+              batch.push(db.prepare(insertSql, cols.map((c) => encodeValue(row[c]))));
               totalRows += 1;
             }
             reportTables.push({ name: t, restoredRows: (env.tables[t]?.rows ?? []).length, skippedColumns: [] });
@@ -736,20 +739,18 @@ export function createBackupService(deps: {
       const auto = sanitizeAutoSend(raw.auto_send, destinations);
       await writeSetting(SETTING_KEYS.BACKUP_DESTINATIONS, destinations, actor.staffId);
       await writeSetting(SETTING_KEYS.BACKUP_AUTO_SEND, auto, actor.staffId);
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: actor.staffId,
           action: 'backup.delivery_update',
-          resourceType: 'backup',
           resourceId: 'delivery',
           changes: {
             destinations: { from: null, to: destinations.length },
             auto_send: { from: null, to: auto.enabled ? 'on' : 'off' }
           }
-        });
-      } catch (err) {
-        logger.warn('backup.delivery.audit_failed', { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        'backup.delivery.audit_failed'
+      );
       return {
         bot_ready: Boolean(sender || baleToken),
         destinations,
@@ -776,21 +777,19 @@ export function createBackupService(deps: {
         throw new ValidationError(`این مقصدها غیرفعال‌اند و ارسال نمی‌شوند: ${inactive.join('، ')}`);
       }
       const report = await sendToDestinations(chosen, includeFiles);
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: actor.staffId,
           action: 'backup.send',
-          resourceType: 'backup',
           resourceId: report.filename,
           changes: {
             sent: { from: null, to: report.sent },
             failed: { from: null, to: report.failed },
             include_files: { from: null, to: includeFiles }
           }
-        });
-      } catch (err) {
-        logger.warn('backup.send.audit_failed', { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        'backup.send.audit_failed'
+      );
       logger.info('backup.send.done', {
         sent: report.sent,
         failed: report.failed,
@@ -809,20 +808,18 @@ export function createBackupService(deps: {
       if (chosen.length === 0) return { skipped: true, reason: 'no_destination' };
       const includeFiles = auto.include_files === true;
       const report = await sendToDestinations(chosen, includeFiles);
-      try {
-        await audit.log({
+      await auditSafe(
+        {
           actorId: 'system',
           action: 'backup.auto_send',
-          resourceType: 'backup',
           resourceId: report.filename,
           changes: {
             sent: { from: null, to: report.sent },
             failed: { from: null, to: report.failed }
           }
-        });
-      } catch (err) {
-        logger.warn('backup.auto.audit_failed', { err: err instanceof Error ? err.message : String(err) });
-      }
+        },
+        'backup.auto.audit_failed'
+      );
       logger.info('backup.auto.done', { sent: report.sent, failed: report.failed });
       return { skipped: false, report };
     },
@@ -858,20 +855,18 @@ export function createBackupService(deps: {
           },
           actor.staffId
         );
-        try {
-          await audit.log({
+        await auditSafe(
+          {
             actorId: actor.staffId,
             action: 'backup.archive',
-            resourceType: 'backup',
             resourceId: 'archive-latest',
             changes: {
               tables: { from: null, to: summary.tableCount },
               rows: { from: null, to: summary.totalRows }
             }
-          });
-        } catch (err) {
-          logger.warn('backup.archive.audit_failed', { err: err instanceof Error ? err.message : String(err) });
-        }
+          },
+          'backup.archive.audit_failed'
+        );
         logger.info('backup.archive.done', { tables: summary.tableCount, rows: summary.totalRows, bytes: bytes.byteLength });
         return { archived: true, bytes: bytes.byteLength };
       } catch (err) {

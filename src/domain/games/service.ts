@@ -1251,11 +1251,26 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return feedbackOf(item, scored.correct, draft.response);
   }
 
-  function trialEvidenceOf(response: unknown): {
+  type AttemptEvidenceRow = {
     presented_at_ms: number | null; frame_drops: number | null; max_frame_delta_ms: number | null;
     touch_count: number | null; premature_count: number | null; multiple_count: number | null;
     out_of_surface_count: number | null; window_ms: number | null;
-  } {
+  };
+
+  function attemptEvidenceOf(a: AttemptRow): AttemptEvidenceRow {
+    return {
+      presented_at_ms: a.presented_at_ms ?? null,
+      frame_drops: a.frame_drops ?? null,
+      max_frame_delta_ms: a.max_frame_delta_ms ?? null,
+      touch_count: a.touch_count ?? null,
+      premature_count: a.premature_count ?? null,
+      multiple_count: a.multiple_count ?? null,
+      out_of_surface_count: a.out_of_surface_count ?? null,
+      window_ms: a.window_ms ?? null
+    };
+  }
+
+  function trialEvidenceOf(response: unknown): AttemptEvidenceRow {
     const res = (response ?? {}) as Record<string, unknown>;
     const intOf = (v: unknown): number | null =>
       typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e9 ? Math.round(v) : null;
@@ -1332,16 +1347,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const probeScored = scoredRows.filter((r) => r.a.phase === 'probe').map((r) => r.scored);
     const summary = summarizeAttempts(
       scoredRows.map((r) => r.scored),
-      scoredRows.map((r) => ({
-        presented_at_ms: r.a.presented_at_ms ?? null,
-        frame_drops: r.a.frame_drops ?? null,
-        max_frame_delta_ms: r.a.max_frame_delta_ms ?? null,
-        touch_count: r.a.touch_count ?? null,
-        premature_count: r.a.premature_count ?? null,
-        multiple_count: r.a.multiple_count ?? null,
-        out_of_surface_count: r.a.out_of_surface_count ?? null,
-        window_ms: r.a.window_ms ?? null
-      })),
+      scoredRows.map((r) => attemptEvidenceOf(r.a)),
       protocolForAge(res.pkg.body.mode ?? 'training', null).params.block_size.value
     );
     const metrics: SessionMetricOutcome[] = [];
@@ -1518,16 +1524,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
         response: stripAnswerKeys(parseJson(a.response_json, {})),
         correct: a.correct === null ? null : a.correct === 1,
         rtMs: a.rt_ms, rtValid: a.rt_valid === 1, createdAt: a.created_at,
-        evidence: {
-          presented_at_ms: a.presented_at_ms ?? null,
-          frame_drops: a.frame_drops ?? null,
-          max_frame_delta_ms: a.max_frame_delta_ms ?? null,
-          touch_count: a.touch_count ?? null,
-          premature_count: a.premature_count ?? null,
-          multiple_count: a.multiple_count ?? null,
-          out_of_surface_count: a.out_of_surface_count ?? null,
-          window_ms: a.window_ms ?? null
-        }
+        evidence: attemptEvidenceOf(a)
       }))
     };
   }
@@ -1571,16 +1568,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
         rt_ms: a.rt_ms,
         rt_valid: a.rt_valid === 1,
         created_at: a.created_at,
-        evidence: {
-          presented_at_ms: a.presented_at_ms ?? null,
-          frame_drops: a.frame_drops ?? null,
-          max_frame_delta_ms: a.max_frame_delta_ms ?? null,
-          touch_count: a.touch_count ?? null,
-          premature_count: a.premature_count ?? null,
-          multiple_count: a.multiple_count ?? null,
-          out_of_surface_count: a.out_of_surface_count ?? null,
-          window_ms: a.window_ms ?? null
-        }
+        evidence: attemptEvidenceOf(a)
       }));
       const quality = parseJson<{ verdict?: string } | null>(s.quality_json ?? null, null);
       reportSessions.push({
