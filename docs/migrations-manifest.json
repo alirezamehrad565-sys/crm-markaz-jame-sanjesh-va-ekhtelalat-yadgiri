@@ -138,6 +138,6 @@
   "0134_library_open_publish.sql": "f707fdefd88827aaa5d2a8604a137d3e2a222ec5c813aa74e67705741fb51e9d",
   "0135_library_content_feedback.sql": "e45f80288abd7ae63e9f7bd5046a473de4f07bb66ec0fece19dca619a73b9f4f",
   "0136_library_charge_batch21.sql": "ea494f2d08b0ca5325eb5efdb6f10159e760e6531029cc5593a69f3372e2e399",
-  "0137_library_charge_batch22.sql": "a864401ba6be0b818293069e4c2cedc2ef5acdb67122f1a722f319747664f039",
-  "0138_exercise_bank_audience.sql": "02e3aac99fd2bcae557070b1e5bfa50a53610be69ab113f96af73d700201890f"
+  "0137_library_charge_batch22.sql": "0269ac1e9c8e6dcd9c503ab75e48d047d37b401842adb22f9770cf351a190c56",
+  "0138_exercise_bank_audience.sql": "10840256bdfce2a9e48bb4b7d1e5d995222dbfd51b91f6fdb49a209cb3ae3c59"
 }
