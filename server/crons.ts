@@ -1,19 +1,9 @@
-/**
- * زمان‌بند cron برای بستر سلف‌هاست — جایگزین Cron Triggers کلادفلر
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * • همان ۴ عبارت wrangler.prod.toml (REMINDER_CRONS + BATCH_CRON + DIGEST_CRON) با منطق
- *   یکسان هندلر `scheduled` در src/index.ts — یعنی پاریتی کامل زمان‌های پروداکشن (UTC).
- * • تیک هر ۲۰ ثانیه؛ هر عبارت در هر دقیقه حداکثر یک بار و بدون هم‌پوشانی اجرا می‌شود.
- * • تریگر دستی /__scheduled فقط با CRON_MANUAL=1 (برای آزمون — در پروداکشن خاموش).
- */
 import { BATCH_CRON, DIGEST_CRON, REMINDER_CRONS, CP_SYNC_CRON } from '@core/shared';
 
 export type ScheduledHandler = (event: { cron: string; scheduledTime: number }) => Promise<void>;
 
 export const ALL_CRONS: readonly string[] = [...REMINDER_CRONS, BATCH_CRON, DIGEST_CRON, CP_SYNC_CRON];
 
-/** پارس یک فیلد cron: پشتیبانی از *، a، a-b، a/b، a-b/c و لیست کاما */
 export function parseCronField(spec: string, min: number, max: number): Set<number> {
   const out = new Set<number>();
   for (const part of spec.split(',')) {
@@ -42,7 +32,6 @@ export function parseCronField(spec: string, min: number, max: number): Set<numb
   return out;
 }
 
-/** تطبیق عبارت ۵-فیلدی cron با یک لحظهٔ UTC */
 export function cronMatches(expr: string, at: Date): boolean {
   const fields = expr.trim().split(/\s+/);
   if (fields.length !== 5) throw new Error(`عبارت cron باید ۵ فیلد باشد: ${expr}`);
@@ -50,7 +39,7 @@ export function cronMatches(expr: string, at: Date): boolean {
   const hour = parseCronField(fields[1], 0, 23);
   const dom = parseCronField(fields[2], 1, 31);
   const month = parseCronField(fields[3], 1, 12);
-  const dow = parseCronField(fields[4], 0, 6); // 0=یکشنبه (مطابق UTC getUTCDay)
+  const dow = parseCronField(fields[4], 0, 6);
   return (
     minute.has(at.getUTCMinutes()) &&
     hour.has(at.getUTCHours()) &&
@@ -62,7 +51,6 @@ export function cronMatches(expr: string, at: Date): boolean {
 
 export interface CronScheduler {
   stop(): void;
-  /** تریگر دستی یک عبارت (فقط با CRON_MANUAL=1) */
   trigger(expr: string): Promise<boolean>;
 }
 

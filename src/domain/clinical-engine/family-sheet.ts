@@ -1,18 +1,8 @@
-/* family-sheet.ts — برگهٔ پیشرفت خانواده (POLISH-3 M4 — ۱.۲۷.۲۷)
- *
- * نقد سفر ۴ (docs/PRODUCT-STORY-CRITIQUE.fa.md): خانواده تا امروز هیچ دیدی از پیشرفت فرزندش
- * ندارد؛ روایت درمان فقط داخل سامانه می‌ماند. این ماژول صفحهٔ فقط‌خواندنی «برگهٔ پیشرفت» را
- * سمت سرور رندر می‌کند — بدون لاگین، با توکن امضاشدهٔ HS256 که فقط همان دانش‌آموز را باز
- * می‌کند (scope: family-sheet، انقضای ۱۸۰ روز، secret نشست سامانه).
- * صفحهٔ مستقل HTML با SVG سبک و بدون وب‌فونت — روی هر مرورگری باز می‌شود، حتی موبایل خانواده.
- * دامنهٔ داده عمداً محدود است: مسیرهای مداخله، جلسات و پراپ‌ها — بقیهٔ روایت درمان در داخل سامانه می‌ماند.
- */
 import { toJalaliParts } from '@core/shared';
 import { INTERVENTION_PATH_STATUS_LABELS } from './types';
 import type { InterventionPathStatus } from './types';
 
-/* ─── توکن امضاشدهٔ برگه (HS256 — هم‌ارز سبک session-jwt؛ scope جداست تا هیچ‌وقت با نشست کارمند اشتباه نشود) ─── */
-export const FAMILY_SHEET_TTL_SECONDS = 15552000; // ۱۸۰ روز
+export const FAMILY_SHEET_TTL_SECONDS = 15552000;
 const SHEET_SCOPE = 'family-sheet';
 
 export interface FamilySheetTokenPayload {
@@ -50,7 +40,6 @@ export async function mintFamilySheetToken(studentId: string, secret: string): P
   return { token: `${data}.${base64UrlEncode(new Uint8Array(sig))}`, expiresAt: new Date(payload.exp * 1000).toISOString() };
 }
 
-/* توکن بد/منقضی/برای بچهٔ دیگر = null — هیچ استثنایی از این مرز بیرون نمی‌آید */
 export async function verifyFamilySheetToken(token: string, secret: string): Promise<string | null> {
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -62,7 +51,7 @@ export async function verifyFamilySheetToken(token: string, secret: string): Pro
     const valid = await crypto.subtle.verify('HMAC', key, base64UrlDecode(signatureB64) as unknown as ArrayBuffer, new TextEncoder().encode(`${headerB64}.${payloadB64}`));
     if (!valid) return null;
     const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(payloadB64))) as FamilySheetTokenPayload;
-    if (payload.scope !== SHEET_SCOPE) return null; // توکن نشست کارمند هرگز برگهٔ خانواده را باز نمی‌کند
+    if (payload.scope !== SHEET_SCOPE) return null;
     if (!payload.sid || typeof payload.sid !== 'string') return null;
     if (payload.exp * 1000 < Date.now()) return null;
     return payload.sid;
@@ -71,7 +60,6 @@ export async function verifyFamilySheetToken(token: string, secret: string): Pro
   }
 }
 
-/* ─── مدل برگه ─── */
 export interface FamilySheetProbePoint { value: number; takenAt: string }
 
 export interface FamilySheetPath {
@@ -97,7 +85,6 @@ export interface FamilySheetModel {
   paths: FamilySheetPath[];
 }
 
-/* ─── کمکی‌های رندر ─── */
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 function faNum(s: string | number): string {
   return String(s).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
@@ -116,7 +103,6 @@ function jalaliDay(iso: string): string {
   return faNum(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
 }
 
-/* نمودار سبک SVG — خط روند سنجهٔ اصلی؛ بدون کتابخانه، بدون وب‌فونت */
 export function probeSvg(points: FamilySheetProbePoint[]): string {
   if (points.length < 2) return '';
   const w = 640, h = 170, padL = 46, padR = 14, padT = 14, padB = 26;
@@ -159,7 +145,6 @@ function pathSection(p: FamilySheetPath): string {
   </section>`;
 }
 
-/* صفحهٔ مستقل RTL — بدون وابستگی به SPA و بدون فونت بیرونی */
 export function renderFamilySheetPage(model: FamilySheetModel): string {
   const body = model.paths.length > 0
     ? model.paths.map(pathSection).join('')
@@ -203,7 +188,6 @@ export function renderFamilySheetPage(model: FamilySheetModel): string {
 </html>`;
 }
 
-/* صفحهٔ خطا — هم‌سبک برگه؛ توکن بد هیچ اطلاعاتی لوح نمی‌دهد */
 export function sheetErrorPage(title: string): string {
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">

@@ -1,8 +1,3 @@
-/**
- * e2e کتابخانهٔ شبکه (۱.۲۵.۴۶ — محور دوم غنی‌سازی شبکه)
- * مسیرهای /api/network-content — خواندن: مدیر+منشی، نوشتن: فقط مدیر.
- * ردیف‌های origin='cp' هرگز از این مسیرها ساخته/تغییر نمی‌کنند (فقط سینک).
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, MANAGER_ID, type TestApp } from '../../test/harness';
 import type { Api } from '../../test/harness';
@@ -11,7 +6,7 @@ import { createAuditWriter } from '@core/audit';
 import { ConflictError, NotFoundError } from '@core/errors';
 
 let app: TestApp;
-let api: Api; // مدیر
+let api: Api;
 let secretary: Api;
 let therapist: Api;
 
@@ -110,7 +105,7 @@ describe('POST /api/network-content — ساخت و صف همرسانی', () => 
     expect(dataOf<NcItem>(queued).status).toBe('queued');
 
     const again = await api.post(`/api/network-content/${id}/queue`);
-    expect(again.status).toBe(409); // فقط draft/withdrawn قابل صف‌کردن است
+    expect(again.status).toBe(409);
 
     const wd = await api.post(`/api/network-content/${id}/withdraw`);
     expect(wd.status).toBe(200);
@@ -127,7 +122,7 @@ describe('GET /api/network-content — فهرست، فیلتر و شمارنده
     expect(metaOf(local).counts.local).toBeGreaterThanOrEqual(1);
 
     const cp = await api.get('/api/network-content?origin=cp');
-    expect(dataOf<NcItem[]>(cp)).toEqual([]); // سینک CP در این آزمون اجرا نشده
+    expect(dataOf<NcItem[]>(cp)).toEqual([]);
   });
 
   it('فیلتر kind و جست‌وجوی q', async () => {
@@ -138,7 +133,6 @@ describe('GET /api/network-content — فهرست، فیلتر و شمارنده
   });
 
   it('گت ردیف‌های cp روی تغییر محلی — سرویس مستقیم: withdraw → 409 (ردیف cp ساختن با SQL مستقیم)', async () => {
-    // ردیف cp را مستقیم می‌سازیم (فقط مسیر سینک در پروداکشن این کار را می‌کند)
     await app.db.execute(
       `INSERT INTO network_content (id, kind, title, summary, body, tags, origin, status, source_center, active, created_at, updated_at)
        VALUES ('cp-content-11111111-1111-4111-8111-111111111111', 'plan', 'طرح برگزیدهٔ شبکه', 'خلاصه', 'متن', '[]', 'cp', 'published', 'sanjesh-center', 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`
@@ -149,14 +143,12 @@ describe('GET /api/network-content — فهرست، فیلتر و شمارنده
     expect(cpItems[0].sourceCenter).toBe('sanjesh-center');
     expect(metaOf(list).counts.network).toBe(1);
 
-    // لایهٔ دفاع اول در مسیر: شناسهٔ پیشونددار cp-content- اصلاً UUID نیست → 400 در دروازه
     const id = cpItems[0].id;
     expect(await api.post(`/api/network-content/${id}/withdraw`)).toMatchObject({ status: 400 });
     expect(await api.post(`/api/network-content/${id}/queue`)).toMatchObject({ status: 400 });
 
-    // لایهٔ دوم در سرویس: ردیف origin='cp' حتی با UUID معتبر هم قابل تغییر نیست
     const svc = createNetworkContentService({ db: app.db, audit: createAuditWriter(app.db) });
-    await expect(svc.withdraw({ id: MANAGER_ID }, '11111111-2222-4333-8444-555555555555')).rejects.toBeInstanceOf(NotFoundError); // آیتم ناموجود
+    await expect(svc.withdraw({ id: MANAGER_ID }, '11111111-2222-4333-8444-555555555555')).rejects.toBeInstanceOf(NotFoundError);
     await app.db.execute(
       `INSERT INTO network_content (id, kind, title, origin, status, active, created_at, updated_at)
        VALUES ('22222222-3333-4333-8444-555555555555', 'doc', 'ردیف cp با UUID', 'cp', 'published', 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`
@@ -169,7 +161,7 @@ describe('GET /api/network-content — فهرست، فیلتر و شمارنده
     const rows = app.sql
       .prepare(`SELECT COUNT(*) AS c FROM audit_log WHERE action LIKE 'network_content.%'`)
       .get() as { c: number };
-    expect(rows.c).toBeGreaterThanOrEqual(3); // create + queue + withdraw
+    expect(rows.c).toBeGreaterThanOrEqual(3);
     void MANAGER_ID;
   });
 });

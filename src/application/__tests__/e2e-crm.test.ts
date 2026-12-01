@@ -36,7 +36,7 @@ const CHAT_STAFF = 7704;
 const CHAT_SUPERVISOR = 7705;
 const CHAT_NONE = 7799;
 
-const ALI_NID = '3149977797'; // درمانگر seed (علی)
+const ALI_NID = '3149977797';
 const MANAGER_NID = '3672818690';
 
 describe('computeBatchSendAt (خالص)', () => {
@@ -58,7 +58,7 @@ describe('computeBatchSendAt (خالص)', () => {
   it('نوبت امروز ۲۰:۰۰ (۲ ساعت بعد از ساعت ارسال) → فوری', () => {
     const sendAt = computeBatchSendAt({
       nowIso: '2030-01-07T06:30:00.000Z',
-      appointmentStartIso: '2030-01-07T16:30:00.000Z', // 20:00 تهران
+      appointmentStartIso: '2030-01-07T16:30:00.000Z',
       batchHour: BATCH
     });
     expect(sendAt).toBeNull();
@@ -66,7 +66,7 @@ describe('computeBatchSendAt (خالص)', () => {
 
   it('ساعت ارسال گذشته (الان ۱۹ تهران) → فوری', () => {
     const sendAt = computeBatchSendAt({
-      nowIso: '2030-01-07T15:30:00.000Z', // 19:00 تهران
+      nowIso: '2030-01-07T15:30:00.000Z',
       appointmentStartIso: '2030-01-10T08:00:00.000Z',
       batchHour: BATCH
     });
@@ -76,7 +76,7 @@ describe('computeBatchSendAt (خالص)', () => {
   it('نوبت فردا صبح زود (کمتر از ۱۲ ساعت بعد از ساعت ارسال) → فوری', () => {
     const sendAt = computeBatchSendAt({
       nowIso: '2030-01-07T06:30:00.000Z',
-      appointmentStartIso: '2030-01-08T01:00:00.000Z', // فردا 04:30 تهران — فقط ۱۰.۵ ساعت بعد از ۱۸:۰۰
+      appointmentStartIso: '2030-01-08T01:00:00.000Z',
       batchHour: BATCH
     });
     expect(sendAt).toBeNull();
@@ -156,7 +156,7 @@ describe('بات نقش‌محور CRM + قفل اتصال + ناظر اداره
       expect(draft).toBeTruthy();
       expect(draft?.sendAt).toBeTruthy();
     } else {
-      expect(draft).toBeUndefined(); // فوری ارسال شد — پیش‌نویسی نیست
+      expect(draft).toBeUndefined();
     }
 
     const therapist = await asRole(A, 'therapist');
@@ -174,7 +174,6 @@ describe('بات نقش‌محور CRM + قفل اتصال + ناظر اداره
   });
 
   it('ناظر: ساخت حساب فقط با نام کاربری و رمز (بدون کد ملی/تلفن) → ۲۰۱', async () => {
-    // حساب ناظر فقط نام کاربری + رمز؛ بدون checksum کد ملی
     const create = await manager.post('/api/staff', {
       full_name: 'ناظر سبک ',
       username: 'sup-lite220',
@@ -187,7 +186,6 @@ describe('بات نقش‌محور CRM + قفل اتصال + ناظر اداره
     expect(member.nationalId).toBeNull();
     expect(member.phone).toBeNull();
 
-    // نقش‌های دیگر همچنان کد ملی/تلفن می‌خواهند
     const noNid = await manager.post('/api/staff', {
       full_name: 'درمانگر بدون کد ملی',
       phone: '09127770055',
@@ -210,7 +208,7 @@ describe('بات نقش‌محور CRM + قفل اتصال + ناظر اداره
     });
     expect(create.status).toBe(201);
     const member = ((create.body as { data: { role: string } }).data);
-    expect(member.role).toBe('supervisor'); // نقش مؤثر از COALESCE(role_ext, role)
+    expect(member.role).toBe('supervisor');
 
     const token = await loginToken(A, 'supervisor62', 'sup-pass-2026');
     const sup = new Api(A, token);
@@ -218,11 +216,9 @@ describe('بات نقش‌محور CRM + قفل اتصال + ناظر اداره
     const dash = await sup.get('/api/dashboard/summary?from=2026-10-01&to=2026-10-11');
     expect(dash.status).toBe(200);
 
-    // همهٔ GETها باز شدند (گیت فقط متد نوشتنی را رد می‌کند)
     const students = await sup.get('/api/students');
     expect(students.status).toBe(200);
 
-    // گاردِ نقشِ سرِ خودِ روت بالاتر از گیت ناظر می‌ماند (تنظیمات: مدیر/منشی)
     const settings = await sup.get('/api/settings');
     expect(settings.status).toBe(403);
 

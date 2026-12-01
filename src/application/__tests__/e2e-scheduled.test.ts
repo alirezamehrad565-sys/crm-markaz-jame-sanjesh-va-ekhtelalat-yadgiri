@@ -1,9 +1,3 @@
-/**
- * گیت testing-005 (۱.۲۷.۸۳، sdt160) — orchestration شبانهٔ worker.scheduled سرانجام e2e دارد:
- * DIGEST_CRON → چرخهٔ دایجست سرِ جایش اجرا می‌شود (jobs مجزا)؛ failing job (جدول حذف‌شدهٔ
- * client_errors) بقیهٔ چرخه را نمی‌بُرد — growth snapshot در همان اجرا نوشته می‌شود؛
- * BATCH_CRON و کرن ناشناخته (چرخهٔ اعلان) هم بی‌کرش تمام می‌شوند.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { DIGEST_CRON, BATCH_CRON } from '@core/shared';
 import worker from '../../index';
@@ -43,8 +37,7 @@ describe('orchestration worker.scheduled (testing-005 — ۱.۲۷.۸۳)', () => 
     const before = await snapshotCount(A);
     await runScheduled(A, DIGEST_CRON);
     const after = await snapshotCount(A);
-    expect(after).toBeGreaterThanOrEqual(before); // growth.captureDaily در همان اجرا رخ داده (skip مُهر ۲۴ساعته هم رکورد می‌گذارد یا می‌پرد)
-    // جدول‌های هرس سالم‌اند — stepهای retention واقعاً روی DB رفتند
+    expect(after).toBeGreaterThanOrEqual(before);
     const ce = await dbOf(A).prepare(`SELECT COUNT(*) AS n FROM client_errors`).first<{ n: number }>();
     expect(ce).not.toBeNull();
   });
@@ -53,9 +46,9 @@ describe('orchestration worker.scheduled (testing-005 — ۱.۲۷.۸۳)', () => 
     const B = createTestApp();
     await dbOf(B).prepare(`DROP TABLE client_errors`).run();
     const before = await snapshotCount(B);
-    await expect(runScheduled(B, DIGEST_CRON)).resolves.toBeUndefined(); // هیچ jobی کل چرخه را نمی‌شکند
+    await expect(runScheduled(B, DIGEST_CRON)).resolves.toBeUndefined();
     const after = await snapshotCount(B);
-    expect(after).toBeGreaterThan(before); // growth بعد از خطای نگه‌داری هم اجرا شده است
+    expect(after).toBeGreaterThan(before);
   });
 
   it('BATCH_CRON — چرخهٔ dispatch صف اعلان بی‌کرش', async () => {

@@ -1,21 +1,4 @@
 #!/usr/bin/env node
-/**
- * تولید فایل پشتیبان واقعی از D1 محلی برای drill بازیابی ماهانه (ف۴ — P1-7).
- *
- * بستر drill باید «همان مسیر تولیدِ فایل پشتیبان» باشد — پس این اسکریپت سرویس واقعی
- * export سامانه (createBackupService.buildExportStream — قالب gh-backup v1) را با esbuild
- * ترنسپایل و روی پایگاه محلی wrangler اجرا می‌کند؛ دست‌ساز و تقلبی نیست.
- *
- * پیش‌نیاز (به ترتیب):
- *   npm run migrate:local   — مایگریشن‌ها روی D1 محلی
- *   npm run seed:local      — دادهٔ نمونه
- * اجرا:
- *   node scripts/ops/export-local-backup.mjs [--out backups/local-backup.json] [--note «...»]
- * سپس:
- *   npm run restore:drill -- --file backups/local-backup.json --note «D1 محلی + seed»
- *
- * هیچ مایگریشنی اجرا نمی‌کند و هیچ جدولی نمی‌نویسد — فقط خواندن، و نوشتن فایل JSON خروجی.
- */
 import { readdirSync, statSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -23,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const LOCAL_D1_DIR = join(ROOT, '.wrangler', 'state', 'v3', 'd1', 'miniflare-D1DatabaseObject');
-const TOOL_TMP = join(ROOT, 'tool-results'); // gitignored — محل فایل‌های موقت باندل
+const TOOL_TMP = join(ROOT, 'tool-results');
 
 const args = process.argv.slice(2);
 function argOf(name) {
@@ -32,7 +15,6 @@ function argOf(name) {
 }
 const note = argOf('--note') ?? null;
 
-// ۱) یافتن پایگاه محلی wrangler — تازه‌ترین فایل sqlite
 function findLocalDb() {
   if (argOf('--db')) return resolve(argOf('--db'));
   let files = [];
@@ -55,7 +37,6 @@ function breakError(msg) {
 const dbPath = findLocalDb();
 const outPath = resolve(argOf('--out') ?? join(ROOT, 'backups', `local-backup-${new Date().toISOString().slice(0, 10)}.json`));
 
-// ۲) ورودی TS موقت — سرویس واقعی export با درایور node:sqlite (NodeD1 — هم‌شکل D1Database)
 mkdirSync(TOOL_TMP, { recursive: true });
 const entryTs = join(TOOL_TMP, 'export-local-backup.entry.ts');
 const outfileJs = join(TOOL_TMP, 'export-local-backup.entry.mjs');
@@ -84,7 +65,6 @@ writeFileSync(${JSON.stringify(outPath)}, Buffer.from(buf));
 console.log(JSON.stringify({ tables: Object.keys(JSON.parse(Buffer.from(buf).toString('utf8')).tables).length, bytes: buf.byteLength }));
 `, 'utf8');
 
-// ۳) باندل با esbuild — هم‌الگوی scripts/build-worker-bundle.mjs (وابستگی تازه اضافه نمی‌شود)
 const esbuild = await import('esbuild');
 await esbuild.build({
   entryPoints: [entryTs],
@@ -92,7 +72,7 @@ await esbuild.build({
   format: 'esm',
   platform: 'node',
   target: 'node22',
-  packages: 'external', // hono/zod از node_modules هم‌نسخهٔ مخزن حل می‌شوند
+  packages: 'external',
   alias: {
     '@core': join(ROOT, 'src', 'core'),
     '@app': join(ROOT, 'src', 'application'),
@@ -104,9 +84,8 @@ await esbuild.build({
 });
 
 const mod = await import(pathToFileURL(outfileJs).href);
-void mod; // خروجی واقعی فایل JSON است — خلاصهٔ زیر مستقیم از پاکت خوانده می‌شود
+void mod;
 
-// گزارش کنسول با محتوای واقعی پاکت
 const env = JSON.parse(readFileSync(outPath, 'utf8'));
 const tableNames = Object.keys(env.tables);
 const totalRows = tableNames.reduce((s, t) => s + (env.tables[t].rows?.length ?? 0), 0);

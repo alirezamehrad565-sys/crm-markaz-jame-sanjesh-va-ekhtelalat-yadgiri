@@ -1,15 +1,9 @@
-// آزمون‌های نگه‌داری audit_log (ف۴ طرح ارتقا — P1-4): حذف ردیف‌های کهنه از کرون شبانه
-// زمینه: جدول audit_log از 0001 بدون هیچ DELETE دوره‌ای ساخته شده بود و بی‌کران رشد می‌کرد —
-// پاکسازی فقط از مسیر writer.pruneOld (کرون digest) مجاز است؛ هرگز مسیر درخواست نیست.
-// هم‌سبک e2e-client-errors.test.ts (آزمون pruneOld) — ردیف کهنه با فرمت هم‌قرارداد datetime('now') درج می‌شود.
-// توجه: مایگریشن 0041 دو ردیف seed در audit_log دارد — ادعاها همیشه نسبی (بر اساس شناسه) نوشته شده‌اند.
 import { describe, it, expect } from 'vitest';
 import { createTestApp } from '../../../test/harness';
 import { createDb } from '@core/db';
 import { createAuditWriter, parseAuditRetentionDays, AUDIT_RETENTION_DAYS_DEFAULT } from '../writer';
 import type { AuditWriter } from '../writer';
 
-/** درج مستقیم ردیف audit با مُهر کهنه — فرمت 'YYYY-MM-DD HH:MM:SS' (قرارداد ستون created_at جدول 0001) */
 async function insertAuditAt(db: ReturnType<typeof createDb>, id: string, ageDays: number): Promise<void> {
   const stamp = new Date(Date.now() - ageDays * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
   await db.execute(
@@ -32,11 +26,11 @@ describe('نگه‌داری audit_log — pruneOld با سقف پیش‌فرض �
   it('ردیف‌های کهنه‌تر از ۱۸۰ روز حذف می‌شوند و تازه‌ها می‌مانند — تعداد حذف‌شده برمی‌گردد', async () => {
     const A = createTestApp();
     const db = createDb(A.env.DB as never);
-    const audit = writerOf(undefined, db); // بدون opts — پیش‌فرض ۱۸۰ روز
-    await insertAuditAt(db, 'old-181', 181); // کهنه — باید حذف شود
-    await insertAuditAt(db, 'old-200', 200); // کهنه‌تر — باید حذف شود
-    await insertAuditAt(db, 'recent-1', 1); // تازه — باید بماند
-    await insertAuditAt(db, 'recent-179', 179); // هنوز داخل سقف — باید بماند
+    const audit = writerOf(undefined, db);
+    await insertAuditAt(db, 'old-181', 181);
+    await insertAuditAt(db, 'old-200', 200);
+    await insertAuditAt(db, 'recent-1', 1);
+    await insertAuditAt(db, 'recent-179', 179);
     const deleted = await audit.pruneOld();
     expect(deleted).toBe(2);
     const ids = await auditIds(db);
@@ -47,8 +41,6 @@ describe('نگه‌داری audit_log — pruneOld با سقف پیش‌فرض �
   });
 
   it('مرز برش: ردیف دقیقاً روی خطِ حذف می‌ماند («قدیم‌تر از» سقف حذف می‌شود نه «هم‌سن»)', async () => {
-    // تصمیم قراردادی: cutoff = now − N روز و شرط created_at < cutoff (سخت‌گیری هم‌سوی client_errors/rum)؛
-    // پس ردیفی که دقیقاً هم‌مقدار cutoff است داخل نگه‌داری می‌ماند — رفتار مرزی صریح و آزمون‌شده
     const A = createTestApp();
     const db = createDb(A.env.DB as never);
     const audit = writerOf(180, db);
@@ -74,7 +66,7 @@ describe('نگه‌داری audit_log — pruneOld با سقف پیش‌فرض �
     const before = await auditIds(db);
     const deleted = await audit.pruneOld();
     expect(deleted).toBe(0);
-    expect(await auditIds(db)).toEqual(before); // هیچ ردیفی دست نخورد — حتی seedهای مایگریشن
+    expect(await auditIds(db)).toEqual(before);
   });
 
   it('سقف کوتاه‌تر (مثلاً ۹۰) هم درست برش می‌زند — سقف هنگام ساخت نویسنده بسته می‌شود', async () => {
@@ -111,7 +103,7 @@ describe('نگه‌داری audit_log — تفسیر env اختیاری AUDIT_LO
     expect(parseAuditRetentionDays('90')).toBe(90);
     expect(parseAuditRetentionDays(' 90 ')).toBe(90);
     expect(parseAuditRetentionDays(90)).toBe(90);
-    expect(parseAuditRetentionDays('30.9')).toBe(30); // برش به صحیح
+    expect(parseAuditRetentionDays('30.9')).toBe(30);
   });
 
   it('مقدار «0» یعنی خاموش — به‌جای پیش‌فرض، صفر برمی‌گردد', () => {

@@ -1,8 +1,3 @@
-/**
- * گیت ۱.۲۷.۵۷ — موج B و C بازطراحی پرونده:
- * B: prefill «ادامه از جلسهٔ قبل» (اجازه‌محور — فقط فیلدهای خالی) + فصل جاری در کارت وضعیت.
- * C: چاپ A4 از snapshot (snapshot-first) + پیش‌نمایش پیش از صدور (بج وضعیت + شمار جلسات).
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,11 +28,10 @@ describe('موج B — فلوی جلسه', () => {
     const form = read('public/assets/js/case-events.js');
     expect(form).toContain('defaultTypeId = null, defaultTypeKey = null');
     expect(form).toContain('pickerTitle = null');
-    expect(form).toContain('defaultTypeId'); // مسیر «نوع جلسهٔ قبل» در فرم زنده است
+    expect(form).toContain('defaultTypeId');
   });
 
   it('فصل جاری در کارت وضعیت — یک منبع با فصل‌بندی تاریخچه، بعد از رسیدن داده', () => {
-    // ۱.۲۷.۵۷ — E2E مرورگری: برچسب فصل باید از تابع سطح closure بیاید (نسخهٔ محلیِ تب، ReferenceError می‌داد)
     expect(view).toContain('فصل جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}');
     expect(view).toContain('const chapterLabelOf = (ch) => {');
     expect(view).toContain('auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0');
@@ -66,7 +60,6 @@ describe('موج C — گزارش قطعی', () => {
   it('پیش‌نمایش پیش از صدور: بج وضعیت با برچسب فارسی هم‌منبع + شمار جلسات مسیر', () => {
     expect(view).toContain('PATH_STATUS_LABEL[p.status] ?? p.status');
     expect(view).toContain('جلسهٔ ثبت‌شده در این مسیر');
-    // نشتی کلید خام انگلیسی بسته شد (E2E: statusBadge کلید «suggested» را خام نشان می‌داد)
     expect(view).not.toContain('statusBadge(p.status)');
     expect(view).not.toContain("[p.templateTitle, p.status].filter(Boolean).join(' — ')");
   });

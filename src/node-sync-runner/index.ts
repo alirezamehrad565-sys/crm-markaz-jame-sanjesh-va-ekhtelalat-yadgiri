@@ -1,14 +1,3 @@
-/**
- * rust-f9 + rust-f11 + rust-f14 — زمان‌بند، پنل، catch-up و وضعیت سینک (فرانت‌اند فقط-دسکتاپ)
- *  • runner.ts — حلقهٔ pull صفحه‌به‌صفحه + استقرار در موتور محلی + وضعیت نرم
- *  • runner.ts pushNow (rust-f11) — پوش نود: outbox موتور محلی → client.push → ابر
- *  • runner.ts catchUp (rust-f14) — همگام‌سازی جبرانی بوت: هر دو جهت تا تخلیهٔ کامل/سقف
- *  • coordinator.ts — لایهٔ زمان‌بندی/مقاوم (۳۰دقیقه + backoff + قرنطینه + گات نسخه)
- *  • panel.ts — پنل «همگام‌سازی محتوا از ابر» در تنظیمات اتصال ابر
- *  • boot.ts — ماشهٔ یک‌بارهٔ catch-up در بوت میز (fire-and-forget)
- *  • status.ts — قرارداد GET/POST /api/node-sync/status برای UI میز (سیم در api-routing)
- * سند: docs/rust/node-sync.md §استقرار
- */
 export { createNodeSyncRunner, SYNC_STATUS_KEY, SYNC_MAX_PAGES_DEFAULT, PUSH_WATERMARK_KEY } from './runner';
 export {
   CATCHUP_CURSOR_KEY,
@@ -55,4 +44,3 @@ export { startNodeSyncBootCatchUp, resetNodeSyncBootCatchUpForTests } from './bo
 export type { BootCatchUpDeps } from './boot';
 export { registerNodeSyncStatusRoute, NODE_SYNC_STATUS_MIRROR_KEY, NodeSyncStatusMirrorSchema } from './status';
 export type { NodeSyncStatusRouteDeps, NodeSyncStatusPayload, NodeSyncReconciliationInfo } from './status';
-

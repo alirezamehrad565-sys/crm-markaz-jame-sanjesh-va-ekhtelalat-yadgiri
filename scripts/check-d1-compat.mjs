@@ -1,24 +1,4 @@
 #!/usr/bin/env node
-// scripts/check-d1-compat.mjs — گیت سازگاری SQL با Cloudflare D1 (v1.26.0)
-//
-//   node scripts/check-d1-compat.mjs        (یا: npm run check:d1)
-//
-// چه چیزی را اثبات می‌کند؟ «SQL محلی و مرکزی یکی است و روی D1 اجرا می‌شود»:
-//   ① پویش مایگریشن‌ها برای سازه‌های واقعاً ناسازگار با D1 (مرز کلمه‌ای — «attachments»
-//      دیگر مثبت کاذب نیست): PRAGMA / تراکنش دستی BEGIN…COMMIT / CREATE TRIGGER /
-//      ATTACH DATABASE / VACUUM / REINDEX. AUTOINCREMENT جداگانه بررسی می‌شود چون
-//      D1 آن را در الگوی «INTEGER PRIMARY KEY AUTOINCREMENT» می‌پذیرد (قرارداد SQLite).
-//   ۲) تجمیع دقیق مایگریشن‌ها به schema.sql — همان قالب build-installer-runtime.mjs
-//      (این فایل همان چیزی است که cf_deploy.rs به حساب کلادفلر کاربر می‌فرستد).
-//   ۳) پورت حرف‌به‌حرف جداکنندهٔ قطعات cf_deploy.rs (نقل‌قول تک با '' escape، کامنت خطی
-//      و بلوکی، شکست روی «;» بیرون از نقل‌قول/کامنت) + قطعه‌بندی ~۶۰KB — همان قرارداد
-//      POST /d1/query («multiple statements, joined by semicolons, executed as a batch»).
-//   ۴) اجرای واقعی همهٔ قطعات روی SQLite تازه (node:sqlite — هم‌خانوادهٔ موتور D1) و
-//      برابری شمار جدول‌ها/ایندکس‌ها با شمار CREATE TABLE/INDEX مایگریشن‌ها + حضور
-//      جدول‌های کلیدی سینک (sync_nodes/node_sync_inbox/…) و rum_events با الگوی درست.
-//   ⑤ اجرای دوم کامل همان dump روی همان DB پرشده — تضمین «دوباره‌تلاش امن» استقرار مرکزی:
-//      صفر خطا، بدون ساختن/حذف/عوض‌کردن هیچ شیءای (sqlite_master بایت‌به‌بایت ثابت).
-// خروجی نرم: هر مشکل = پیام دقیق + exit 1.
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIG_DIR = path.join(ROOT, 'migrations');
-const QUERY_CHUNK_BYTES = 60_000; // هم‌ثابت cf_deploy.rs
+const QUERY_CHUNK_BYTES = 60_000;
 
 let pass = 0;
 let fail = 0;
@@ -41,7 +21,6 @@ function check(name, ok, detail = '') {
   }
 }
 
-// ─── ① پویش سازه‌های ناسازگار (مرز کلمه‌ای) ───
 function scanRiskyConstructs(files) {
   const risky = [
     { re: /\bPRAGMA\b/i, label: 'PRAGMA', why: 'D1 فقط زیرمجموعه‌ای از PRAGMAها را می‌پذیرد و در اسکیما جایی ندارد' },
@@ -77,7 +56,6 @@ function scanAutoincrement(files) {
   return sites;
 }
 
-// ─── ② تجمیع دقیق مایگریشن‌ها — هم‌قالب build-installer-runtime.mjs ───
 function buildSchemaDump(files) {
   let schema = `-- schema.sql — تجمیع ${files.length} مایگریشن رسمی (ساخته‌شده در build-installer-runtime)\n`;
   schema += `-- مقصد: پایگاه markaz-central روی حساب کلادفلر کاربر — این فایل را دستی ویرایش نکنید.\n`;
@@ -87,7 +65,6 @@ function buildSchemaDump(files) {
   return schema;
 }
 
-// ─── ③ پورت حرف‌به‌حرف جداکنندهٔ cf_deploy.rs::split_statements ───
 function splitStatements(sql) {
   const out = [];
   let cur = '';
@@ -161,7 +138,6 @@ function splitStatements(sql) {
   return out;
 }
 
-// هم‌الگوی cf_deploy.rs::chunk_statements
 function chunkStatements(statements) {
   const chunks = [];
   let cur = '';
@@ -176,7 +152,6 @@ function chunkStatements(statements) {
   return chunks;
 }
 
-// ─── اجرا ───
 const files = readdirSync(MIG_DIR).filter((f) => f.endsWith('.sql')).sort();
 console.log(`مایگریشن‌ها: ${files.length} فایل — مبدأ: migrations/ · مقصد: markaz-central (D1)`);
 
@@ -201,7 +176,6 @@ const maxChunk = Math.max(...chunks.map((c) => c.length));
 check('⑤ قطعه‌بندی ~۶۰KB (قرارداد POST /d1/query — چنددستوری batch)', chunks.length > 0 && maxChunk <= QUERY_CHUNK_BYTES + 65_536,
   `${chunks.length} قطعه — بیشینهٔ ${Math.round(maxChunk / 1024)}KB`);
 
-// ─── ④ اجرای واقعی همهٔ قطعات روی SQLite تازه ───
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'd1compat-'));
 const dbPath = path.join(tmp, 'markaz-central.sqlite');
 const db = new DatabaseSync(dbPath);
@@ -210,7 +184,6 @@ let executedStatements = 0;
 for (let i = 0; i < chunks.length && !execError; i++) {
   try {
     db.exec(chunks[i]);
-    // شمار دقیق با همان جداکنندهٔ اصلی — نه split خام (نقل‌قول‌های حاوی «;» ممکن است)
     executedStatements += splitStatements(chunks[i]).length;
   } catch (err) {
     execError = { chunk: i + 1, message: err.message };
@@ -221,8 +194,6 @@ check('⑥ اجرای کامل اسکیما روی SQLite تازه (هم‌خا�
 check('⑦ همهٔ دستورها اجرا شدند (بدون ریزش)', executedStatements === statements.length,
   `${executedStatements}/${statements.length}`);
 
-// ─── ⑧/⑨ برابری معنایی: dump قطعه‌بندی‌شده باید دقیقاً همان اسکیمای اجرای فایل‌به‌فایل را بسازد
-// (شمار خام CREATE نمی‌تواند معیار باشد — DROPهای مشروع مایگریشن‌ها اشیاء را کم می‌کنند)
 const db2Path = path.join(tmp, 'markaz-central-files.sqlite');
 const db2 = new DatabaseSync(db2Path);
 let fileExecError = null;
@@ -273,15 +244,6 @@ check('⑪ rum_events: ردیف‌شمار خودکار با الگوی پذیر
 const nodeTables = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE 'node_%' OR name LIKE 'synced_%')`).all().map((r) => r.name);
 check('⑫ زیرساخت صندوق سینک مرکز↔میز کامل است (node_sync_inbox/synced_announcements/sync_nodes)', nodeTables.length >= 2, nodeTables.join(' · '));
 
-// ─── ⑬ اجرای دوم کامل روی همان DB پرشده — تضمین «دوباره‌تلاش امن» استقرار مرکزی ───
-// سناریو: استقرار markaz-central وسط راه می‌سوزد (سهمیه/قطع شبکه) و کاربر «دوباره تلاش می‌کند» —
-// آن‌وقت همان dump قطعه‌بندی‌شده از نو روی DBیی اجرا می‌شود که از دفعهٔ قبل پر شده است.
-// SQLite معادل شرطی برای ALTER TABLE ADD COLUMN ندارد، پس تنها کلاس غیردوباره‌پذیرِ این dump
-// همان ALTERهای برهنه است؛ گیت باید ثابت کند: (الف) با رد کردنِ فقط همین کلاس — و آن هم فقط
-// وقتی ستونش واقعاً از قبل موجود است (تأیید با table_info) — اجرای دوم «صفر خطا» می‌دهد؛
-// (ب) هیچ دستور دیگری به رد شدن نیاز ندارد (هر ناسازگاری دیگری همان‌جا خطا می‌دهد و گیت سرخ
-// می‌شود)؛ (ج) sqlite_master بعد از اجرای دوم بایت‌به‌بایت با قبل یکسان است — یعنی تلاش دوباره
-// نه شیءای می‌سازد، نه حذف می‌کند و نه SQL شیءای را عوض می‌کند.
 const columnExists = (conn, table, col) =>
   conn.prepare(`PRAGMA table_info(${JSON.stringify(table)})`).all().some((r) => r.name === col);
 const ALTER_ADD_RE = /ALTER\s+TABLE\s+(?:"([^"]+)"|([A-Za-z_][\w]*))\s+ADD\s+COLUMN\s+(?:"([^"]+)"|([A-Za-z_][\w]*))/i;
@@ -294,7 +256,7 @@ outer: for (let i = 0; i < chunks.length; i++) {
   for (const st of splitStatements(chunks[i])) {
     const m = st.match(ALTER_ADD_RE);
     if (m && columnExists(db, m[1] ?? m[2], m[3] ?? m[4])) {
-      skippedApplied++; // اثر این دستور از قبل روی DB هست — اجرای دوباره‌اش فقط «duplicate column» می‌دهد
+      skippedApplied++;
       continue;
     }
     try {

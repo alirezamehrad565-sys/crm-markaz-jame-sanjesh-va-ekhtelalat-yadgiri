@@ -3,15 +3,6 @@ import { fa, formatJalaliNumeric } from '../format.js';
 import { el, icon, toast, toastError, emptyState } from '../ui.js';
 import { session } from '../api.js';
 
-// ─── گزارش به پشتیبانی (۱.۲۵.۶۴ — نقد اسکرین‌شات و رفع ایرادهای UI/UX) ───
-// همکار مشکل را تیک می‌زند و می‌فرستد؛ بقیه‌اش خودکار است: صفحهٔ موقع گزارش،
-// نام گزارش‌دهنده و نسخهٔ سامانه بی‌سروصدا ضبط می‌شوند. پاسخ پشتیبانی شبکه
-// (CP m8) در چرخهٔ دوطرفهٔ سرور pull و همین‌جا با نشان «پاسخ داده شد» می‌نشیند.
-// ۱.۲۵.۶۴: قرارداد فیلد نما با سرور هم‌قرارداد شد (snake_case: created_at، staff_name،
-// forward_error، reply_at، reply_by — خطای «slice» و خالی‌شدن کل کارت ریشه‌کن شد)،
-// ساختار کارت استاندارد card__head/card__body، لیبل‌ها field__label، شمارنده در سطر
-// لیبل توضیح، دکمهٔ ارسال در ردیف actions، خطای بارگیری فهرست با «تلاش مجدد» درون‌کارت.
-// شناسهٔ بخش‌ها هم‌قرارداد نقشهٔ برچسب پنل شبکه است — ناشناخته‌ها برچسب خام می‌گیرند.
 
 const AREAS = [
   { id: 'appointments', label: 'نوبت‌دهی و تقویم' },
@@ -40,7 +31,6 @@ const STATUS_META = {
   sent: { label: 'ارسال‌شده', cls: 'badge--success' }
 };
 
-/** نسخهٔ سامانه از لینک base.css (?v=) — همان تکنیک چیپ نسخهٔ شل (app.js) */
 function clientVersion() {
   const href = document.querySelector('link[rel="stylesheet"][href*="base.css"]')?.href ?? '';
   return href ? new URL(href).searchParams.get('v') : null;
@@ -70,7 +60,6 @@ function areaChip(area) {
   return btn;
 }
 
-/* قرص شدت: input نامرئی + span استایل‌دار (.bug-sev در components.css) */
 function severityRadio(sev) {
   const id = `bug-sev-${sev.id}`;
   return el(
@@ -88,7 +77,6 @@ function severityRadio(sev) {
   );
 }
 
-/* بلوک پاسخ پشتیبانی — فیلدهای snake_case هم‌قرارداد shape() سرور */
 function replyBlock(rec) {
   if (!rec.reply_text) return null;
   return el(
@@ -107,7 +95,6 @@ function replyBlock(rec) {
   );
 }
 
-/* ردیف گزارش کارت‌مانند — فیلدهای snake_case هم‌قرارداد shape() سرور */
 function reportRow(rec) {
   const st = STATUS_META[rec.status] ?? STATUS_META.open;
   const areaLabels = (rec.areas ?? [])

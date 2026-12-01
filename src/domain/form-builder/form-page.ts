@@ -1,10 +1,3 @@
-/* form-builder/form-page.ts — موتور نمایش تعاملی عمومی فرم‌ها (v1.27.34 — REFERRAL-DESIGN §A-2)
- *
- * صفحهٔ خودکفا (HTML+CSS+JS همه inline — الگوی referral-page): خوش‌آمد → یک‌بلوک-در-هر-صفحه
- * (صفحه‌های آگاهی هم در جریان می‌نشینند) → مشخصات پاسخ‌دهنده → مرور نهایی با ویرایش هر سطر → ثبت.
- * رعایت prefers-reduced-motion؛ تم با توکن‌های هم‌ارز referral؛ بدون باندل و بدون فونت بیرونی (۱.۲۷.۴۲: وزیرمتن خودی).
- * هیچ تشخیص یا محاسبه‌ای سمت کلاینت انجام نمی‌شود — فقط گردآوری؛ اعتبارسنجی کامل سمت سرور.
- */
 import type { FormDefinition } from './types';
 
 const PAGE_STYLES = `
@@ -292,7 +285,6 @@ render();
 `;
 
 function safeJsonEmbed(value: unknown): string {
-  /* </ و U+2028/2029 داخل رشتهٔ JS می‌شکند — امن‌سازی استاندارد جاسازی JSON در <script> */
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')

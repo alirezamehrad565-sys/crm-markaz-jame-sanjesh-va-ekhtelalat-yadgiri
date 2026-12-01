@@ -1,22 +1,5 @@
-// مولد SQL نشاندن بستهٔ «حقه‌باز رنگ‌ها» (نوع stroop) روی D1 عملیاتی — INSERT امن (idempotent) — ۱.۲۵.۵۱ — نسخهٔ بانک ۱.۱.۰
-// بانک authored قطعی: seed ثابت → همان کارت‌ها در هر بازتولید.
-// اقتباس مکانیک — مجوز MIT: jspsych/jspsych-timelines — packages/stroop-task
-// (مولد ضرب‌دکارتی واژه×جوهر، پرچم congruent، correct = اندیس رنگ جوهر در گزینه‌ها،
-// پنجرهٔ زمانی پاسخ) — وفق‌داده‌شده به قرارداد timedchoice این سامانه (پاسخ {option}).
-// اهرم سختی مرحله‌ها = نسبت کنگرنت/ناهمخوان + شمار گزینه‌ها + پنجرهٔ پاسخ (stim.window_ms).
-// در ناهمخوان‌ها رنگِ خودِ واژه هم میان گزینه‌ها هست (تلهٔ معنی واژه — قلب استروپ).
-//
-// ۱.۲۵.۵۱ — سخت‌سازی بر پایهٔ بازخورد میدانی مدیر مرکز («حیله در کار نیست؛ زمان زیاده است»):
-//   · گروه a (س ۱) دیگر گرم‌کردنِ بی‌حیله نیست — کنگرنتِ همه‌جا (۸/۸) حذف شد؛ با بانک 'rare'
-//     تنها ۱ آیتم از ۸ هم‌خوان است؛ از همان قدم اول حقهٔ واقعی جوهر/واژه در کار است.
-//   · پنجره‌ها ۲۰..۳۵٪ تندتر شدند (۴۵۰۰/۴۰۰۰/۴۰۰۰/۳۴۰۰/۳۶۰۰ → ۳۰۰۰/۲۸۰۰/۲۶۰۰/۲۴۰۰/۲۸۰۰ms).
-//   · نردبان گزینه‌ها ۲→۳→۴→۵→۶ — جستجوی دیداری هم از س ۳ به بعد بار می‌گیرد.
-//   · پروب (خط‌کش ثابت سنجش در همهٔ مراحل) ترکیب خودش را نگه داشت (۳ هم‌خوان از ۸ —
-//     سالم برای سنجهٔ interference_ms) و فقط پنجره‌اش تندتر شد.
-//   · نسخهٔ بسته ۱.۰.۰ → ۱.۱.۰ — تغییرناپذیری نسخهٔ منتشرشده؛ تجویزهای قدیمی روی ۱.۰.۰ می‌مانند.
 import { writeFileSync } from 'node:fs';
 
-/* PRNG قطعی mulberry32 — همان الگوی make-scan-seed-sql.mjs؛ بانک authored قابل بازتولید است */
 function mulberry32(seedNum) {
   let a = seedNum >>> 0;
   return function next() {
@@ -28,7 +11,6 @@ function mulberry32(seedNum) {
   };
 }
 
-/* پالت ثابت ۶ رنگ — کلیدها قرارداد بانک‌اند؛ kinds-stroop.js همین کلیدها را می‌کشد */
 const PALETTE = [
   { key: 'red', fa: 'قرمز' },
   { key: 'blue', fa: 'آبی' },
@@ -40,46 +22,37 @@ const PALETTE = [
 const KEYS = PALETTE.map((c) => c.key);
 const FA_OF = Object.fromEntries(PALETTE.map((c) => [c.key, c.fa]));
 
-/* متن روبه‌کودک — آرام، بی‌سرزنش، بی‌فشار (§۲)؛ markup هم همین را دارد */
 const PROMPT = 'حقه‌باز رنگِ واژه را عوض می‌کند؛ تو رنگِ واقعی را لمس کن.';
 
-/* پیکربندی گروه‌ها — a=مرحلهٔ ۱ … d=مرحلهٔ ۴، p=پروب؛ اهرم سختی متفاوت در هر گروه.
- * ۱.۲۵.۵۱ — حیله از همان مرحلهٔ ۱: کنگرنت اقلیت؛ پنجرهٔ تند؛ نردبان گزینه‌ها */
 const BANDS = {
-  a: { window: 3000, opts: 3, cong: 'rare', count: 8, phase: 'train' },    // حقهٔ واقعی از قدم اول — فقط ۱ هم‌خوان از ۸
-  b: { window: 2800, opts: 4, cong: 'rare', count: 6, phase: 'train' },   // حیلهٔ کامل + چهار لکه
-  c: { window: 2600, opts: 5, cong: 'none', count: 6, phase: 'train' },   // تمام ناهم‌خوان — پنج لکه
-  d: { window: 2400, opts: 6, cong: 'none', count: 6, phase: 'train' },   // تمام ناهم‌خوان + هر شش لکه — اوج
-  p: { window: 2800, opts: 'mixed46', cong: 'some', count: 8, phase: 'probe' } // خط‌کش ثابت — همان ترکیب، پنجرهٔ تندتر
+  a: { window: 3000, opts: 3, cong: 'rare', count: 8, phase: 'train' },
+  b: { window: 2800, opts: 4, cong: 'rare', count: 6, phase: 'train' },
+  c: { window: 2600, opts: 5, cong: 'none', count: 6, phase: 'train' },
+  d: { window: 2400, opts: 6, cong: 'none', count: 6, phase: 'train' },
+  p: { window: 2800, opts: 'mixed46', cong: 'some', count: 8, phase: 'probe' }
 };
 
-/* الگوی کنگرنتی هر گروه بر جایگاه آیتم — متوازن و قطعی */
 function isCongruent(band, i) {
   if (band.cong === 'all') return true;
   if (band.cong === 'none') return false;
-  if (band.cong === 'half') return i % 2 === 0;      // ۳ کنگرنت / ۳ ناهمخوان
-  if (band.cong === 'rare') return i === 2;          // ۱ کنگرنت / ۵ ناهمخوان
-  return i === 0 || i === 3 || i === 5;              // some — ۳ کنگرنت از ۸، پخش در موج
+  if (band.cong === 'half') return i % 2 === 0;
+  if (band.cong === 'rare') return i === 2;
+  return i === 0 || i === 3 || i === 5;
 }
 
-/* پروب متنوع: یک‌درمیان ۴ و ۶ گزینه */
 function optionCount(band, i) {
   return band.opts === 'mixed46' ? (i % 3 === 1 ? 6 : 4) : band.opts;
 }
 
-/** یک کارت استروپ — واژه + جوهرِ حقه + گزینه‌ها + کلید (فقط سمت سرور می‌ماند) */
 function card(id, band, bandKey, salt, i) {
   const rand = mulberry32(0x57200D ^ (salt * 2654435761));
   const cong = isCongruent(band, i);
-  // واژه — پخش قطعی روی هر ۶ رنگ
   const wordKey = KEYS[Math.floor(rand() * KEYS.length)];
-  // جوهر — کنگرنت = خود واژه؛ ناهمخوان = رنگی دیگر (حقهٔ حقه‌باز)
   let inkKey = wordKey;
   if (!cong) {
     const others = KEYS.filter((k) => k !== wordKey);
     inkKey = others[Math.floor(rand() * others.length)];
   }
-  // گزینه‌ها — جوهر همیشه هست؛ در ناهمخوان، رنگِ واژه هم هست (تلهٔ معنی واژه)
   const n = optionCount(band, i);
   const set = new Set([inkKey]);
   if (!cong && n >= 3) set.add(wordKey);
@@ -88,14 +61,13 @@ function card(id, band, bandKey, salt, i) {
     set.add(rest.splice(Math.floor(rand() * rest.length), 1)[0]);
   }
   const options = [...set];
-  // چینش قطعی گزینه‌ها (فیشر-یتس) — کلید پس از چینش ثبت می‌شود
   for (let k = options.length - 1; k > 0; k--) {
     const j = Math.floor(rand() * (k + 1));
     [options[k], options[j]] = [options[j], options[k]];
   }
   return {
     id, phase: band.phase, type: 'stroop', prompt: PROMPT,
-    correct: options.indexOf(inkKey), // اندیس رنگ جوهر — هرگز به کلاینت نمی‌رود
+    correct: options.indexOf(inkKey),
     options,
     stim: { word: FA_OF[wordKey], ink: inkKey, window_ms: band.window, congruent: cong, band: bandKey }
   };
@@ -112,7 +84,6 @@ for (const bandKey of ['a', 'b', 'c', 'd', 'p']) {
   }
 }
 
-/* راستی‌آزمایی بانک پیش از نوشتن — هر خطا = توقف با پیام روشن */
 for (const it of items) {
   if (!(it.correct >= 0 && it.correct < it.options.length)) throw new Error('correct خارج از گزینه‌ها: ' + it.id);
   if (new Set(it.options).size !== it.options.length) throw new Error('گزینهٔ تکراری: ' + it.id);

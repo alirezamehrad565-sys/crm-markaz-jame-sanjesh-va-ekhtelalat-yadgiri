@@ -125,7 +125,6 @@ export function openNeedsModal({ student, gates, canDecide, refresh }) {
   if (!canDecide) { toast('ثبت نتیجهٔ نیاز ویژه فقط توسط مدیر یا درمانگرِ مسئول پرونده مجاز است'); return; }
 
   const gateList = gates?.gates ?? [];
-  // کلید ۵ هاردکد نبود: در دیرآموز گیت وکسلر نداریم (۴ گیت) — کل با طول واقعی فهرست گیت‌ها
   const gateTotal = gateList.length || 5;
   const doneCount = gateList.filter((g) => g.done).length;
   const incomplete = doneCount < gateTotal;
@@ -149,7 +148,7 @@ export function openNeedsModal({ student, gates, canDecide, refresh }) {
       {
         name: 'need_type', type: 'select', label: 'نیاز ویژهٔ نهایی', required: true, options: NEED_TYPE_OPTIONS, placeholder: 'انتخاب کنید…',
         onChange: (val, inputs) => {
-          const sug = suggestions ? suggestions[val] : null; // — پیش‌پرکردن پیش‌فرض؛ تصمیم نهایی با درمانگر
+          const sug = suggestions ? suggestions[val] : null;
           if (sug) {
             if (inputs.protocol) inputs.protocol.value = sug.protocol;
             if (inputs.protocol_secondary) inputs.protocol_secondary.value = sug.secondary ?? 'none';
@@ -211,7 +210,7 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
     const domainStrip = el('div', { class: 'ot-domains' },
       profile.domains.map((d) => {
         const pend = [...pending.keys()].filter((sid) => d.skills.some((s) => s.skillId === sid)).length;
-        const isPriority = prioritySet.has(d.key); // حیطهٔ پرچم‌دار خط پایهٔ عملکردی
+        const isPriority = prioritySet.has(d.key);
         return el('button', {
           class: `ot-domain-chip${activeDomain === d.key ? ' is-active' : ''}${isPriority ? ' is-priority' : ''}`,
           onclick: () => { activeDomain = d.key; build(); },
@@ -219,8 +218,8 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
         },
           el('span', { class: 'ot-domain-chip__title' }, d.title),
           el('span', { class: 'ot-domain-chip__nums' }, `${fa(d.mastered)}/${fa(d.total)}`),
-          el('span', { class: 'ot-progress' }, el('span', { class: 'ot-progress__fill', style: { transform: `scaleX(${pctOf(d) / 100})` } })) /* E1: scaleX به‌جای width */,
-          isPriority ? el('span', { class: 'ot-domain-chip__prio', title: 'حیطهٔ پرچم‌دار خط پایهٔ عملکردی — اولویت پیمایش و مداخله' }, icon('star', 12)) : null, /* I3: ★ خام به آیکون */
+          el('span', { class: 'ot-progress' }, el('span', { class: 'ot-progress__fill', style: { transform: `scaleX(${pctOf(d) / 100})` } })),
+          isPriority ? el('span', { class: 'ot-domain-chip__prio', title: 'حیطهٔ پرچم‌دار خط پایهٔ عملکردی — اولویت پیمایش و مداخله' }, icon('star', 12)) : null,
           pend > 0 ? el('span', { class: 'ot-domain-chip__pend' }, `+${fa(pend)}`) : null
         );
       })
@@ -274,7 +273,7 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
                   el('span', { class: 'cell-sub' }, 'سطح راهنما:'),
                   el('select', {
                     class: 'select ot-prompt-select',
-                    'aria-label': `سطح راهنما برای ${s.title ?? 'مهارت'}`, /* S7-23 */
+                    'aria-label': `سطح راهنما برای ${s.title ?? 'مهارت'}`,
                     onchange: (e) => {
                       pendingEntry.promptLevel = e.target.value;
                     }
@@ -333,7 +332,7 @@ export function otChecklistCard({ student, profile, canDecide, refresh, scrollTa
           ? el('button', {
               class: `btn btn--sm ${sweepMode ? 'btn--primary' : 'btn--ghost'}`,
               type: 'button',
-              'aria-pressed': String(sweepMode), /* S7-24 */
+              'aria-pressed': String(sweepMode),
               title: 'پیمایش اولیه — ۳ مهارت نخستِ نمره‌نخوردهٔ هر حیطه؛ کامل‌کردن ملاک گیت (حداقل ۳ نمره در هر ۷ حیطه) در ۲-۳ جلسه',
               onclick: () => { sweepMode = !sweepMode; build(); }
             }, sweepMode ? 'پیمایش اولیه: روشن' : 'پیمایش اولیه')

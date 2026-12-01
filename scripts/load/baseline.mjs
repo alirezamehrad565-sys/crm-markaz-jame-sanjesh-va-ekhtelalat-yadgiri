@@ -1,25 +1,4 @@
 #!/usr/bin/env node
-// baseline بار — runner اندازه‌گیری (ف۵ P1-9 «تست بار و ظرفیت»)
-//
-// چه می‌کند:
-//   ۱. (پیش‌فرض) آماده‌باش سرور را poll می‌کند (GET /health تا ۱۵۰ثانیه)
-//   ۲. k6 (سناریوهای scripts/load/k6/baseline.js) را روی ورکر محلی می‌دود
-//   ۳. خروجی JSON خلاصهٔ k6 را به جدول فارسی + JSON فشرده تبدیل می‌کند
-//   ۴. با پرچم --seed-only: بدون سرور، دادهٔ حجمی فقط-محلی (۸۰۰ دانش‌آموز / ۳٬۰۰۰ نوبتِ
-//      ۷۵روزه) را با wrangler d1 execute --local (چانک‌شده) می‌ریزد — پیش از npm run dev و یک‌بار
-//
-// خروجی‌ها هرگز داخل مخزن نمی‌روند — همه در /tmp/load-baseline (پیش‌فرض).
-// مصرف:
-//   npm run load:baseline -- --seed-only        # یک‌بار، با سرور خاموش
-//   npm run dev                                 # ترمینال دیگر
-//   npm run load:baseline                       # اجرای بار + جدول اعداد
-// پرچم‌ها:
-//   --seed-only        فقط ریختن دادهٔ حجمی محلی (سرور لازم نیست — حتی باید خاموش باشد)
-//   --base-url URL     پیش‌فرض http://127.0.0.1:8787
-//   --out DIR          پیش‌فرض /tmp/load-baseline
-//   --k6 PATH          مسیر باینری k6؛ وگرنه which k6 → /tmp/k6-dist/k6
-//   --user/--pass      پیش‌فرض manager/1234 (دادهٔ توسعهٔ محلی — scripts/seed-dev.sql)
-//   --quiet            بدون خروجی k6 زنده (فقط جدول نهایی)
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -29,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 
-// — پرچم‌ها —
 const argv = process.argv.slice(2);
 const argOf = (n) => {
   const i = argv.indexOf(n);
@@ -42,7 +20,6 @@ const USER = argOf('--user') ?? 'manager';
 const PASS = argOf('--pass') ?? '1234';
 const QUIET = argv.includes('--quiet');
 
-// پنجرهٔ زمانی سناریوها (ثانیه) — هماهنگ با options.scenarios در scripts/load/k6/baseline.js
 const SCENARIO_SECONDS = {
   health: 30,
   login: 30,
@@ -69,21 +46,16 @@ function resolveK6() {
   );
 }
 
-// ─────────────── ① دادهٔ حجمی فقط-محلی ───────────────
-// deterministic (شناسه‌های ثابت + INSERT OR IGNORE) → اجرای دوباره idempotent است.
-// این داده فقط داخل D1 محلی می‌نشیند (SQL در /tmp نوشته و اجرا می‌شود؛ هیچ فایلی در مخزن
-// ساخته نمی‌شود) — هدف: اینکه خوانش‌های سنگین (خلاصهٔ دوره/گزارش) با حجم واقع‌گرایانه
-// (نه دیتابیس تقریباً خالی seed-dev) اندازه‌گیری شوند.
 const SEED = {
   students: 800,
   perDay: 40,
   daysBack: 60,
   daysFwd: 14,
   staff: [
-    '00000000-0000-0000-0000-000000000001', // manager
-    '00000000-0000-0000-0000-000000000002', // ali
-    '00000000-0000-0000-0000-000000000003', // maryam
-    '00000000-0000-0000-0000-000000000004', // secretary
+    '00000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000002',
+    '00000000-0000-0000-0000-000000000003',
+    '00000000-0000-0000-0000-000000000004',
   ],
   schools: [
     '10000000-0000-0000-0000-000000000001',
@@ -93,7 +65,6 @@ const SEED = {
 };
 
 function uid(prefix, n) {
-  // UUID شکل‌درست (نسخه/واریانت متعارف) با شمارهٔ ترتیبی در آخرین ۱۲ رقم
   return `${prefix}0000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 }
 
@@ -105,7 +76,7 @@ function buildSeedSql() {
 
   const sRows = [];
   for (let i = 1; i <= SEED.students; i++) {
-    const nid = String(1000000000 + i * 7).padStart(10, '0'); // فقط-محلی؛ اعتبارسنجی کد ملی فقط در مسیر API است
+    const nid = String(1000000000 + i * 7).padStart(10, '0');
     sRows.push(
       `('${uid('b', i)}', '${nid}', '${names[i % names.length]}', '${fams[i % fams.length]}${i}', '20${String(10 + (i % 15)).padStart(2, '0')}-0${(i % 9) + 1}-1${i % 10}', '${i % 2 === 0 ? 'male' : 'female'}', '${grades[i % grades.length]}', '${SEED.schools[i % SEED.schools.length]}', 'ولی ${i}', 'father', '0912${String(1000000 + i).slice(-7)}')`
     );
@@ -124,7 +95,7 @@ function buildSeedSql() {
   let n = 1;
   for (let d = -SEED.daysBack; d <= SEED.daysFwd; d++) {
     for (let k = 0; k < SEED.perDay; k++) {
-      const startMs = nowMs + d * 86400_000 + (6 * 3600 + k * 12 * 60) * 1000; // ۰۶:۰۰UTC به بعد — اسلات‌های ۱۲دقیقه‌ای
+      const startMs = nowMs + d * 86400_000 + (6 * 3600 + k * 12 * 60) * 1000;
       const endMs = startMs + 45 * 60_000;
       const staff = SEED.staff[(k + Math.abs(d)) % SEED.staff.length];
       const status = n % 12 === 0 ? 'cancelled' : 'scheduled';
@@ -164,8 +135,6 @@ function seedOnly() {
   mkdirSync(OUT_DIR, { recursive: true });
   say(`— دادهٔ حجمی فقط-محلی: ${SEED.students} دانش‌آموز · ${appointments} نوبت (${SEED.daysBack}+${SEED.daysFwd + 1} روز × ${SEED.perDay}) · ${links} سطر نوبت‌ـ‌دانش‌آموز`);
   say(`— فایل‌های SQL در ${OUT_DIR} (خارج از مخزن)`);
-  // اندازهٔ فایل تجربی: یک فراخوان با کل SQL (~۱.۳MB) در workerd محلی کرش segfault می‌دهد؛
-  // چانک‌های ~۵۵KB (۳۰۰ سطر) سبک می‌روند — پس هر دستور یک فراخوان wrangler جدا می‌شود.
   stmts.forEach((sql, i) => {
     const sqlPath = resolve(OUT_DIR, `seed-load-${String(i + 1).padStart(2, '0')}.sql`);
     writeFileSync(sqlPath, sql);
@@ -183,7 +152,6 @@ function seedOnly() {
   say('✓ دادهٔ حجمی محلی ریخته شد — حالا npm run dev و سپس npm run load:baseline');
 }
 
-// ─────────────── ② آماده‌باش سرور ───────────────
 async function waitForServer(baseUrl, budgetMs = 150_000) {
   const deadline = Date.now() + budgetMs;
   say(`— انتظار آماده‌باش ${baseUrl}/health ...`);
@@ -201,14 +169,12 @@ async function waitForServer(baseUrl, budgetMs = 150_000) {
         }
       }
     } catch {
-      // هنوز بالا نیامده — دوباره
     }
     await new Promise((r) => setTimeout(r, 1500));
   }
   throw new Error('سرور در ۱۵۰ثانیه آماده نشد — آیا npm run dev روشن است؟');
 }
 
-// ─────────────── ③ اجرای k6 + ④ جدول ───────────────
 function humanRow(name, m) {
   if (!m) return `| ${name} | — |`;
   const p = (v) => (v == null ? '—' : `${Math.round(v)}ms`);
@@ -238,13 +204,6 @@ async function runLoad() {
 
   const raw = JSON.parse(readFileSync(exportPath, 'utf8'));
   const scenarios = ['health', 'login', 'dashboard_summary', 'dashboard_today', 'reports', 'dashboard_summary_30d'];
-  // rps واقعیِ هر سناریو = شمار درخواست‌ها ÷ پنجرهٔ زمانی سناریو (SCENARIO_SECONDS بالا؛
-  // k6 «rate» را بر کل زمان اجرا می‌دهد که برای سناریوهای پشت‌سرهم رقیق‌شده است).
-  // k6 v1.x: زیرمتریک‌ها با دو-نقطه نام‌گذاری می‌شوند ({scenario:X}) و مقادیر بدون wrapper
-  // «values» مستقیم روی آبژه متریک‌اند. معنای http_req_failed هم در خروجی JSON معکوس‌نماست:
-  // value = نرخ خطا (0=همه موفق)؛ passes = شمار خطاها، fails = شمار موفقیت‌ها (اثبات تجربی
-  // با رانِ ۴۰۱شدهٔ نخستین: passes=320 یعنی همان ۳۲۰ خطای 401). برای ماتریس checks برعکس:
-  // passes/fails معنای عادی دارند (passes = چک‌های موفق).
   const pick = (metric, scen) => raw.metrics?.[`${metric}{scenario:${scen}}`] ?? null;
   const out = { generated_at: new Date().toISOString(), base_url: BASE, k6_exit_code: r.status, scenarios: {} };
 

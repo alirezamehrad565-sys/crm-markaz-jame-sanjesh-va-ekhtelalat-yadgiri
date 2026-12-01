@@ -1,7 +1,6 @@
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 
-/* ۱.۲۵.۶۱ — تابلوی تحلیل نظرسنجی‌ها: انواع موتور خالص باز-صادر می‌شوند */
 export type {
   SurveyInsights,
   SurveyInsightRow,
@@ -53,9 +52,9 @@ export interface CaseEventField {
   critical?: boolean;
   criticalMin?: number;
   subscaleId?: string | null;
-  hint?: string | null; // — : مثال ساده زیر گویه (نمایش خاکستری در فرم عمومی)
-  teacherLabel?: string | null; // — : متن جایگزین گویه برای فرم معلم
-  teacherHint?: string | null; // — : مثال جایگزین برای فرم معلم
+  hint?: string | null;
+  teacherLabel?: string | null;
+  teacherHint?: string | null;
 }
 
 export interface CaseEventBand {
@@ -74,32 +73,24 @@ export interface CaseEventAnalysis {
   subscaleScores?: CaseEventSubscaleScore[];
   flags?: CaseEventFlag[];
   interpretation?: string | null;
-  /* ۱.۲۷.x — تحلیل ساختاری نظرسنجی خانواده: فقط برای چک‌لیست‌های بدون باندِ کل که خروجی
-     قدیمی‌شان («نمرهٔ کل: ۰ از ۰» یا بدون تفسیر حیطه‌ای) کمکی نبود؛ بانددارها دست‌نخورده‌اند */
   survey?: CaseEventSurveyAnalysis | null;
 }
 
-/* ─── ۱.۲۷.x — تحلیل ساختاری نظرسنجی خانواده: بر پایهٔ بخش‌بندی خودِ فرم (زیرمقیاس یا سربرگ)؛
-   «نشانه‌دار» = نمرهٔ مؤثر غیرصفر (هم‌قرارداد امتیازدهی چک‌لیست)؛ سطح‌ها آستانهٔ نمایشی توصیفی‌اند، نه هنجار */
 export interface CaseEventSurveyDomain {
   id: string | null; name: string;
   items: number; answered: number; concerning: number;
-  /** ٪ پاسخ نشانه‌دار در همین بخش — ۰ تا ۱۰۰ */
   concern_pct: number;
 }
 
 export interface CaseEventSurveyFlag { key: string; question: string; answer: string }
 
 export interface CaseEventSurveyAnalysis {
-  /** منبع بخش‌بندی: زیرمقیاس‌های فرم، سربرگ‌های فرم، یا بدون گروه (تک‌حیطه‌ای) */
   grouped_by: 'subscale' | 'heading' | 'none';
   domains: CaseEventSurveyDomain[];
   flagged: CaseEventSurveyFlag[];
   items: number; answered: number; concerning: number; concern_pct: number;
-  /** سطح کلی نشانه‌ها — توصیفی، بدون هنجار روان‌سنجی؛ null وقتی پاسخی نیست */
   level: 'low' | 'medium' | 'high' | null;
   level_label: string | null;
-  /** پاراگراف تفسیر توصیفی فارسی — صریحاً بدون هنجار روان‌سنجی */
   interpretation: string;
 }
 
@@ -131,10 +122,8 @@ export interface CaseEventTypeRecord {
   subscales: CaseEventSubscale[] | null;
   tags: string[];
   audience: CaseEventAudience;
-  toolSource: string | null; // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — منبع/مرجع قالب
-  toolNorm: string | null; // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — هنجار سنی/روایی
-  /* ۱.۲۷.۸۸ — ممیزی روان‌سنجی: دستهٔ کتابخانهٔ باتری (۹ دستهٔ فارسی — فقط بلوک‌های JSON باتری؛ از
-     رجیستری instruments.ts با کلید پر می‌شود، ستون DB ندارد). null = خارج از باتری */
+  toolSource: string | null;
+  toolNorm: string | null;
   batteryCategory?: string | null;
   active: boolean;
   isSystem: boolean;
@@ -155,7 +144,7 @@ export interface CaseEventFileMeta {
 export interface CaseEventRecord {
   id: string;
   eventTypeId: string;
-  typeKey: string; // ۱.۲۵.۵۹ — کلید رجیستری برای قاعده‌گذاری نمای جزئیات (مثلاً پایش خانهٔ v2)
+  typeKey: string;
   typeTitle: string;
   typeCategory: CaseEventCategory;
   typeIcon: string | null;
@@ -174,7 +163,7 @@ export interface CaseEventRecord {
   fillExpiresAt: string | null;
   sentAt: string | null;
   sentCount: number;
-  filledByChatId: string | null; // — «web:…» یا chatId یعنی فرم توسط خانواده/معلم پر شده
+  filledByChatId: string | null;
   createdAt: string;
   files?: CaseEventFileMeta[];
 }
@@ -190,7 +179,7 @@ export interface CaseEventTypeInput {
   subscales?: CaseEventSubscale[] | null;
   tags?: string[] | null;
   audience?: CaseEventAudience | null;
-  toolSource?: string | null; // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار
+  toolSource?: string | null;
   toolNorm?: string | null;
 }
 
@@ -224,8 +213,6 @@ export interface CaseEventDeps {
   now?: () => Date;
 }
 
-/* ۱.۲۵.۵۹ — کانون‌های پایش: اسنپ‌شات سازه‌های درگیرِ آخرین جمع‌بندی تشخیصی؛
-   هنگام ارسال «پایش در خانه نسخهٔ ۲» در payload رویداد می‌نشیند و فرم عمومی با تقدم همان کانون‌ها رندر می‌شود. */
 export interface MonitorFocusEntry {
   key: string;
   titleFa: string;
@@ -239,11 +226,8 @@ export interface MonitorFocusSnapshot {
   items: MonitorFocusEntry[];
 }
 
-/** تزریق‌شده از موتور بالینی در روت مرکزی — وابستگی مستقیم بین دو ماژول دامنه ممنوع است */
 export type MonitorFocusProvider = (studentId: string, actor: AuthContext) => Promise<MonitorFocusSnapshot | null>;
 
-/* ۱.۲۵.۵۹ — نظرسنجی رضایت مرکز/درمانگر: ساخت گروهی رویداد در انتظار خانواده + فهرست مدیر
-   ۱.۲۵.۶۰ — kind: فرم ساخت‌یافتهٔ نظرسنجی (پایان دوره/حین درمان؛ «general» فقط تاریخی) */
 export type SurveyEventKind = 'general' | 'discharge' | 'progress';
 
 export interface SurveyCreateInput {
@@ -264,14 +248,14 @@ export interface SurveyEventItem {
   fillExpiresAt: string | null;
   sentAt: string | null;
   link: string | null;
-  kind: SurveyEventKind;        // ۱.۲۵.۶۰ — فرم نظرسنجی (پایان دوره/حین درمان/تاریخی)
-  typeKey: string;              // ۱.۲۵.۶۰ — کلید رجیستری فرم
-  typeTitle: string;            // ۱.۲۵.۶۰ — عنوان روایی فرم
-  centerScore: number | null;   // درصد ۰-۱۰۰ زیرمقیاس «مرکز»
-  therapistScore: number | null; // درصد ۰-۱۰۰ زیرمقیاس «درمانگر»
-  progressScore: number | null; // ۱.۲۵.۶۰ — درصد ۰-۱۰۰ زیرمقیاس «پیشرفت مشاهده‌شده»
-  nps: number | null;           // توصیه ۰-۱۰
-  note: string | null;          // متن آزاد خانواده
+  kind: SurveyEventKind;
+  typeKey: string;
+  typeTitle: string;
+  centerScore: number | null;
+  therapistScore: number | null;
+  progressScore: number | null;
+  nps: number | null;
+  note: string | null;
 }
 
 export interface CaseEventsService {
@@ -310,10 +294,10 @@ export interface CaseEventsService {
   issueTeacherFillLink(eventId: string, input: { teacherName?: string | null; teacherId?: string | null }, actor: AuthContext): Promise<{ link: string; teacherName: string }>;
   setSendObserver(fn: SendObserver | null): void;
   setFillObserver(fn: FillObserver | null): void;
-  setMonitorFocusProvider(fn: MonitorFocusProvider | null): void; // ۱.۲۵.۵۹ — تزریق از موتور بالینی
-  createSurveyEvents(input: SurveyCreateInput, actor: AuthContext): Promise<{ created: SurveyEventItem[] }>; // ۱.۲۵.۵۹
-  listSurveys(): Promise<SurveyEventItem[]>; // ۱.۲۵.۵۹
-  surveyInsights(days: 7 | 30 | 90): Promise<import('./survey-insights').SurveyInsights>; // ۱.۲۵.۶۱ — تابلوی شاخص‌ها
+  setMonitorFocusProvider(fn: MonitorFocusProvider | null): void;
+  createSurveyEvents(input: SurveyCreateInput, actor: AuthContext): Promise<{ created: SurveyEventItem[] }>;
+  listSurveys(): Promise<SurveyEventItem[]>;
+  surveyInsights(days: 7 | 30 | 90): Promise<import('./survey-insights').SurveyInsights>;
   assertFamilyChat(studentId: string, chatId: string): Promise<boolean>;
   verifyFillToken(id: string, token: string): Promise<boolean>;
   mintFillLink(id: string, publicBaseUrl: string): Promise<string | null>;
@@ -353,11 +337,11 @@ export type SendObserver = (input: SendObserverInput) => Promise<number>;
 export interface FillObserverInput {
   eventId: string;
   studentId: string;
-  staffId: string | null;   // — درمانگر ثبت‌کننده (گیرندهٔ اعلان نتیجه)
+  staffId: string | null;
   formTitle: string;
   score: number | null;
   band: string | null;
-  teacherName: string | null; // — «پاسخ معلم» اگر گیرنده معلم بود
+  teacherName: string | null;
   via: 'web' | 'bot';
 }
 export type FillObserver = (input: FillObserverInput) => Promise<void>;

@@ -71,12 +71,10 @@
 .spark__bar {
   width: 100%;
   max-width: 44px;
-  border-radius: 4px 4px 0 0; /* C20: هم‌زبان sanj-chart__bar */
+  border-radius: 4px 4px 0 0;
   background: linear-gradient(to top, var(--primary), color-mix(in srgb, var(--primary) 55%, transparent));
   min-height: 4px;
   position: relative;
-  /* E1: transition height حذف شد — ارتفاع در لحظهٔ ساخت مقدار نهایی می‌گیرد و هرگز transition نمی‌گرفت؛
-     اگر روزی انیمیشن ورود لازم شد، الگوی scaleY با transform-origin پایین (نه height) */
 }
 .spark__bar--ahead {
   background: linear-gradient(to top, var(--success), var(--success));
@@ -218,8 +216,6 @@
   user-select: none;
 }
 
-/* bloat-005 تصحیح ۱.۲۷.۸۳: سه قاعدهٔ grid-day/grid-cell با ساخت پویا (`grid-day${…}` در
-   appointments.js:579/611) زنده‌اند و به‌اشتباه در اسکن حذف شده بودند — بازگردانده شدند */
 .grid-day {
   position: relative;
   border-inline-end: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
@@ -251,8 +247,6 @@
 }
 .grid-day.is-today .grid-off { opacity: 0.55; }
 
-/* ۱.۲۷.۱۴ — سایهٔ بلوک نوبت سنجش (رزرو مدیر): راه‌راه کهربایی متمایز از ساعت غیرکاری؛
-   روی سلول‌ها قابل‌دیدن است و کلیک/درگ همکار با پیام فارسی به سد سرور می‌رسد */
 .grid-assess {
   position: absolute;
   inset-inline: 0;
@@ -280,9 +274,6 @@
   white-space: nowrap;
 }
 
-/* ۱.۲۷.۱۵ — کارت نوبت سنجش: هم‌شکل بقیهٔ کارت‌ها (گرد، هم‌سایز، درگ‌پذیر) با تن کهربایی؛
-   رنگ حاشیه از hueClass همان درمانگر می‌آید و بدنه کهربایی ملایم می‌ماند تا «سنجش» از نوبت
-   عادی جدا دیده شود. ردیفِ بدون درمانگر هنوز با .grid-assess (سایهٔ راه‌راه) نمایش داده می‌شود. */
 .grid-appt--assess {
   background: color-mix(in srgb, var(--warn) 14%, var(--surface-1));
   border-inline-start: 4px solid var(--warn);
@@ -363,7 +354,7 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast); /* A3 */
+  transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast);
   font-variant-numeric: tabular-nums;
 }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
@@ -373,11 +364,9 @@
   color: var(--on-primary);
 }
 
-/* نوار تب‌ها به زبان قرصی مشترک: track مثل .seg/.att-seg (سطح-۲ + حاشیه + قرص)،
-   آیتم فعال مثل nav__item.is-active (primary-soft) — هماهنگ با زبان «گرد و شناور» */
 .tabs {
   display: inline-flex;
-  gap: 4px; /* ۱.۲۷.۷۰ — پلهٔ ۴pt (Impeccable: مقیاس ۴) */
+  gap: 4px;
   padding: 4px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -388,7 +377,6 @@
   scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
-/* S4-09: در موبایل لبهٔ محوشده نشان می‌دهد تب‌های بیشتری در اسکرول در دسترس است */
 @media (max-width: 640px) {
   .tabs {
     mask-image: linear-gradient(to left, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
@@ -403,22 +391,22 @@
   background: transparent;
   padding: var(--sp-2) var(--sp-4);
   font-size: var(--fs-md);
-  font-weight: 600; /* ۱.۲۷.۷۰ — تب غیرفعال هم خوانا (نقد کارفرما: خوانایی ناکافی بود) */
-  line-height: var(--lh-ui, 1.5); /* -e — از مقیاس تایپ */
-  color: var(--text); /* به‌جای text-2 مات روی سطح ۲ — Impeccable: خوانایی قبل از زیبایی */
+  font-weight: 600;
+  line-height: var(--lh-ui, 1.5);
+  color: var(--text);
   cursor: pointer;
   border-radius: var(--radius-full);
   transition: background var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
   white-space: nowrap;
 }
-.tab:not(.is-active):hover { background: var(--surface-3); } /* ۱.۲۷.۷۰ — بازخورد لمسی واضح */
+.tab:not(.is-active):hover { background: var(--surface-3); }
 .tab:active { transform: scale(0.985); }
 .tab:focus-visible { box-shadow: var(--focus-ring); }
 .tab.is-active {
   background: var(--primary-soft);
   color: var(--on-primary-soft);
-  font-weight: 700; /* سلسله‌مراتب: فعال از غیرفعال سبک‌تر دیده نمی‌شود */
-  box-shadow: var(--shadow-1); /* عمق متعادل — Impeccable: اگر سایه واضح است، زیاد است */
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
 }
 .tab.is-active .ico { color: var(--on-primary-soft); }
 
@@ -437,7 +425,7 @@
 .scw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-2) var(--sp-3); }
 .scw-item { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); }
 .scw-item .input { max-width: 130px; }
-.scw-item .cell-sub { line-height: var(--lh-snug, 1.6); /* F1 */ }
+.scw-item .cell-sub { line-height: var(--lh-snug, 1.6);  }
 
 .bot-status {
   display: flex;
@@ -507,14 +495,14 @@
   cursor: pointer;
   transition: background var(--fast), color var(--fast), transform 0.1s ease;
 }
-.att-seg__btn:hover:not(:disabled):not([aria-disabled='true']):not(.is-active) { background: var(--surface-2); } /* S1-25 */
+.att-seg__btn:hover:not(:disabled):not([aria-disabled='true']):not(.is-active) { background: var(--surface-2); }
 .att-seg__btn:active:not(:disabled):not([aria-disabled='true']) { transform: scale(0.96); }
-.att-seg__btn:disabled, .att-seg__btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; } /* S1-25: aria-disabled فوکوس‌پذیر می‌ماند و دلیل خوانده می‌شود */
+.att-seg__btn:disabled, .att-seg__btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 .att-seg__btn--ok.is-active   { background: var(--success); color: var(--on-success); }
 .att-seg__btn--err.is-active  { background: var(--error); color: var(--on-error); }
 .att-seg__btn--late.is-active { background: var(--warning); color: var(--on-warning); }
 .att-seg__btn--info.is-active { background: var(--accent); color: var(--on-accent); }
-.att-seg__btn--sick.is-active { background: var(--sick); color: var(--on-sick); } /* #fff هاردکد در تیره ≈۱٫۸۵ بود (S1-18) */
+.att-seg__btn--sick.is-active { background: var(--sick); color: var(--on-sick); }
 .att-seg__btn--warn.is-active { background: var(--warning); color: var(--on-warning); }
 
 .att-note {
@@ -542,7 +530,7 @@
 
 .staff-mini__avatar--alt {
   background: var(--accent-soft, var(--surface-2));
-  color: var(--on-accent-soft); /* accent روی soft ۲٫۱۴ بود */
+  color: var(--on-accent-soft);
 }
 
 @media (max-width: 640px) {
@@ -573,7 +561,6 @@
 .ann-banner .ico { color: var(--accent); margin-top: 2px; }
 .ann-banner__text { flex: 1; min-width: 0; }
 .ann-banner__text b { display: block; margin-bottom: 2px; }
-/* rust-f15 — نشان منبع سینک روی بنرهای رسیده از ابر (فقط میز) */
 .ann-banner__src {
   display: inline-block;
   margin-inline-start: var(--sp-2);
@@ -622,7 +609,6 @@
 .ann-item__date { margin-inline-start: auto; font-size: var(--fs-xs); color: var(--text-3); }
 .ann-item__body { margin: 0; color: var(--text-2); font-size: var(--fs-sm); white-space: pre-wrap; }
 
-/* F3: گپ پاراگراف در متن اعلان‌ها */
 .ann-banner__text p + p,
 .ann-item__body p + p { margin-top: var(--sp-3); }
 .ann-badges { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
@@ -635,11 +621,9 @@
 
 .chart { width: 100%; }
 .chart__empty { color: var(--text-3); font-size: var(--fs-sm); text-align: center; padding: var(--sp-5) 0; margin: 0; }
-/* C1: نمودارهای ۱:۱ داخل .chart__scroll؛ حالت عادی viewBox کوچک width:100% */
 .chart__svg { width: 100%; height: auto; display: block; overflow: visible; }
 .chart__scroll { overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
 .chart__scroll .chart__svg { width: auto; min-width: 100%; }
-/* C4: tooltip مشترک نمودارها (جانشین <title> بومی) */
 .chart--tipped { position: relative; }
 .chart-tip {
   position: absolute; top: 0; inset-inline-start: 0; z-index: var(--z-popover);
@@ -660,23 +644,23 @@
 
 .chart__bar {
   fill: var(--primary);
-  transition: y var(--slow), height var(--slow); /* ease دوم حذف؛ داخل توکن */
+  transition: y var(--slow), height var(--slow);
 }
-.chart__bar-cancel { fill: color-mix(in srgb, var(--warning) 48%, transparent); } /* C11: سگمنت لغوشده */
+.chart__bar-cancel { fill: color-mix(in srgb, var(--warning) 48%, transparent); }
 .chart__caption { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--text-3); }
-.chart__tick { fill: var(--text-3); font-size: var(--fs-2xs); font-family: inherit; } /* C2: ۱۰px خام زیر کف خوانایی */
+.chart__tick { fill: var(--text-3); font-size: var(--fs-2xs); font-family: inherit; }
 
 .chart__track { stroke: color-mix(in srgb, var(--border) 55%, transparent); }
-.chart__seg { transition: stroke-dashoffset var(--slow); } /* */
+.chart__seg { transition: stroke-dashoffset var(--slow); }
 .chart__seg--primary { stroke: var(--primary); }
 .chart__seg--success { stroke: var(--success); }
 .chart__seg--error { stroke: var(--error); }
 .chart__seg--warning { stroke: var(--warning); }
 .chart__seg--accent { stroke: var(--accent); }
 .chart__seg--neutral { stroke: var(--text-3); }
-.chart__seg--info { stroke: var(--info); } /* C7 */
-.chart__center { fill: var(--text); font-size: var(--fs-3xl); font-weight: 700; font-family: inherit; } /* C16: از ۳۰px خام به مقیاس تایپ */
-.chart__center-cap { fill: var(--text-3); font-size: var(--fs-2xs); font-family: inherit; } /* متن فارسی کپشن دونات، کف ۱۲px */
+.chart__seg--info { stroke: var(--info); }
+.chart__center { fill: var(--text); font-size: var(--fs-3xl); font-weight: 700; font-family: inherit; }
+.chart__center-cap { fill: var(--text-3); font-size: var(--fs-2xs); font-family: inherit; }
 
 .chart--donut { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; justify-content: center; }
 .chart--donut .chart__svg { max-width: 200px; }
@@ -691,20 +675,20 @@
 .chart__dot--warning { background: var(--warning); }
 .chart__dot--accent { background: var(--accent); }
 .chart__dot--neutral { background: var(--text-3); }
-.chart__dot--info { background: var(--info); } /* C7 */
+.chart__dot--info { background: var(--info); }
 
 .chart__hbar-list { display: flex; flex-direction: column; gap: var(--sp-3); }
 .chart__hbar-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); margin-bottom: 5px; font-size: var(--fs-sm); }
 .chart__hbar-label { color: var(--text-2); }
 .chart__hbar-value { font-variant-numeric: tabular-nums; }
 .chart__hbar-track { height: 9px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
-.chart__hbar-fill { height: 100%; width: 100%; border-radius: var(--radius-full); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--slow); } /* E1: scaleX به‌جای width — تنها fill‌ای که واقعاً انیمیت می‌شد (rAF بعد از رندر) */
-.chart__hbar-fill--accent { background: linear-gradient(to left, var(--accent), var(--primary)); } /* C12: پرشدن از راست */
+.chart__hbar-fill { height: 100%; width: 100%; border-radius: var(--radius-full); transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--slow); }
+.chart__hbar-fill--accent { background: linear-gradient(to left, var(--accent), var(--primary)); }
 .chart__hbar-fill--primary { background: var(--primary); }
 .chart__hbar-fill--success { background: var(--success); }
 .chart__hbar-fill--warning { background: var(--warning); }
 .chart__hbar-fill--error { background: var(--error); }
-.chart__hbar-fill--info { background: var(--info); } /* C7 */
+.chart__hbar-fill--info { background: var(--info); }
 .chart__hbar-hint { font-size: var(--fs-xs); color: var(--text-3); margin-top: 3px; }
 
 .dd { position: relative; display: inline-block; }
@@ -721,8 +705,8 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3);
   padding: 6px;
-  z-index: var(--z-popover); /* ۷۰ خام (S5-06) */
-  animation: dd-in var(--fast) both; /* A18: خانوادهٔ پاپ‌اور با --fast */
+  z-index: var(--z-popover);
+  animation: dd-in var(--fast) both;
 }
 @keyframes dd-in {
   from { opacity: 0; transform: translateY(-5px) scale(0.98); }
@@ -774,12 +758,10 @@
   gap: var(--sp-4);
   margin-bottom: var(--sp-4);
 }
-/* داوری تصویری — زیر ۹۸۰px کارت‌های پنل نجات تک‌ستون؛ ارتفاع کارت‌ها محتوامحور می‌ماند */
 @media (max-width: 980px) {
   .report-grid { grid-template-columns: 1fr; }
 }
 
-/* گرید کارت‌های پنل نجات — سه‌ستونهٔ خودکار؛ ردیف هم‌ارتفاع (بدون حفره)؛ زیر ۹۸۰ تک‌ستون */
 .hp-section-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -790,7 +772,6 @@
   .hp-section-grid { grid-template-columns: 1fr; }
 }
 
-/* — ۱.۲۵.۱۰ گزارش‌ها: نوار ابزار شکستنی «میان گروه‌ها» — برچسب از/تا هرگز از پیکرش جدا نمی‌شود — */
 .rpt-toolbar { row-gap: var(--sp-2); }
 .rpt-presets { display: flex; gap: 6px; flex-wrap: wrap; }
 .rpt-field { display: flex; align-items: center; gap: 7px; min-width: 0; }
@@ -804,13 +785,11 @@
   .rpt-actions .btn { flex: 1; }
 }
 
-/* — ۱.۲۵.۱۰ گرید KPI گزارش‌ها: ۹ شاخص = ۳×۳، ۶ شاخص = ۳+۳ — پایان سلول یتیم ردیف آخر — */
 .kpi-grid--rpt { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 @media (min-width: 640px) {
   .kpi-grid--rpt { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 }
 
-/* — ۱.۲۵.۱۰ صندوق اعلان‌ها: ردیف کلاس‌دار — در موبایل متن و کنش‌ها دو ردیف — */
 .ob-row {
   display: flex; align-items: center; gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-5);
@@ -878,7 +857,7 @@
 .wgrid__shift-break {
   grid-column: 1 / -1;
   display: flex; align-items: center; gap: var(--sp-2);
-  font-size: var(--fs-2xs); font-weight: 700; color: var(--text-3); /* F2: کف ۱۲px */
+  font-size: var(--fs-2xs); font-weight: 700; color: var(--text-3);
   padding-block: 2px;
 }
 .wgrid__shift-break::before,
@@ -893,7 +872,7 @@
 }
 
 .wgrid__time {
-  font-size: var(--fs-2xs); color: var(--text-3); /* S10-10: محور ساعت، کف ۱۲px */
+  font-size: var(--fs-2xs); color: var(--text-3);
   display: flex; align-items: center; justify-content: flex-end;
   padding-inline-end: 6px; direction: ltr;
   font-variant-numeric: tabular-nums;
@@ -920,10 +899,10 @@
   background: var(--surface-2); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 7px var(--sp-1); min-height: 58px;
 }
-.wchips__name { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-3); } /* F2 */
+.wchips__name { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-3); }
 .wchips__list { display: flex; flex-direction: column; gap: var(--sp-1); align-items: center; width: 100%; }
-.wchips__off { font-size: var(--fs-2xs); color: var(--text-3); opacity: 0.7; } /* F2 */
-.wchips__list .range-chip { font-size: var(--fs-2xs); padding: 2px 6px; gap: var(--sp-1); } /* S10-10 */
+.wchips__off { font-size: var(--fs-2xs); color: var(--text-3); opacity: 0.7; }
+.wchips__list .range-chip { font-size: var(--fs-2xs); padding: 2px 6px; gap: var(--sp-1); }
 
 @media (max-width: 720px) {
   .wgrid { grid-template-columns: 40px repeat(7, minmax(0, 1fr)); gap: 2px; }
@@ -935,7 +914,7 @@
 body.is-login { background: var(--bg); }
 
 .login-root {
-  position: fixed; inset: 0; z-index: var(--z-popover); /* ۱.۲۷.۷۷ — از literal ۸۰ به مقیاس معنایی */
+  position: fixed; inset: 0; z-index: var(--z-popover);
   display: flex; align-items: center; justify-content: center;
   padding: var(--sp-5);
   background:
@@ -952,10 +931,9 @@ body.is-login { background: var(--bg); }
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3);
   border-top: 2px solid color-mix(in srgb, var(--primary) 45%, var(--border));
-  /* ۱.۲۷.۷۷ — پدینگ توکن‌شد: ۳۲/۲۴/۲۴ (قبلاً 28px/26px خام خارج مقیاس فاصله بود) */
   padding: var(--sp-8) var(--sp-6) var(--sp-6);
   display: flex; flex-direction: column; gap: var(--sp-3);
-  animation: login-in var(--dur-4) var(--ease-out) both; /* A17: spring 1.2 بیرون‌پرش بازیگوش داشت */
+  animation: login-in var(--dur-4) var(--ease-out) both;
 }
 
 @keyframes login-in {
@@ -964,19 +942,15 @@ body.is-login { background: var(--bg); }
 }
 
 .login__logo {
-  /* ۱.۲۷.۴۹ — لوگوی ورود کوچک‌تر (بازتنظیم به خواست کارفرما) */
-  width: 80px; height: 80px; border-radius: var(--radius-lg); /* شعاع توکن‌شد — tier 20px */
+  width: 80px; height: 80px; border-radius: var(--radius-lg);
   display: block;
   margin-inline: auto;
-  animation: logo-in var(--dur-4) var(--ease-out) 80ms both; /* A17 */
+  animation: logo-in var(--dur-4) var(--ease-out) 80ms both;
   box-shadow:
     0 8px 24px color-mix(in srgb, var(--primary) 32%, transparent),
     0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent),
     0 0 0 1px var(--border);
 }
-/* ۱.۲۷.۸۷ — فیکس «دو لوگوی روی‌هم»: SVG با attr ۹۶×۹۶ از باکسِ ۸۰×۸۰ بیرون می‌زد
-   (در RTL به چپ‌پایین) و لبه‌اش روی متن عنوان می‌افتاد؛ SVG اکنون درون باکس فیت می‌شود
-   — همان الگوی موجودِ .brand__logo svg */
 .login__logo svg {
   width: 100%; height: 100%;
   display: block;
@@ -986,26 +960,20 @@ body.is-login { background: var(--bg); }
   to { opacity: 1; transform: scale(1); }
 }
 
-/* ۱.۲۷.۷۴ — تایپوگرافی با اسکیل UI/UX: عنوان از 16px (تقریباً هم‌اندازهٔ بدنه) به مقیاس شناور
-   ۱۸–۲۲px رفت (سلسله‌مراتب با کنتراست سایز)؛ ورودی‌ها 16px (حداقل خوانایی + جلوگیری از
-   زوم‌جهش iOS)؛ هک margin-top منفی حذف و ریتم فرم با توکن‌های فاصله برقرار شد. */
 .login__title { text-align: center; font-size: clamp(1.125rem, 1rem + 0.55vw, 1.375rem); font-weight: 700; line-height: var(--lh-heading, 1.4); color: var(--text-1); }
 .login__sub { text-align: center; font-size: var(--fs-sm); line-height: var(--lh-snug, 1.6); color: var(--text-3); }
 
-/* ۱.۲۷.۸۷ — ریتم یکنواخت فرم: ۸px داخل فیلد (لیبل→ورودی)، ۱۶px بین فیلدها و پیش از دکمه؛
-   قبلاً gap سراسری ۴px بود و دکمه چسبیده به آخرین ورودی می‌نشیند */
 .login__form { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); }
 .login__form .field-label { font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); margin-top: var(--sp-2); }
-.login__form .field-label:first-child { margin-top: 0; } /* ۱.۲۷.۸۷ — لیبل اول دوبار فاصله نگیرد */
+.login__form .field-label:first-child { margin-top: 0; }
 .login__form .input { width: 100%; font-size: var(--fs-lg); }
-.login__form .btn { margin-top: var(--sp-2); } /* ۱.۲۷.۸۷ — نفس دکمه: ۱۶px پس از آخرین آیتم */
+.login__form .btn { margin-top: var(--sp-2); }
 
-/* ۱.۲۷.۷۴ — دکمهٔ روشن/تاریک شناور صفحهٔ ورود؛ هدف لمس ≥۴۴px */
-.login__theme { position: fixed; top: var(--sp-4); inset-inline-start: var(--sp-4); z-index: var(--z-row-menu); width: 44px; height: 44px; } /* ۱.۲۷.۷۷ — z توکن‌شد */
+.login__theme { position: fixed; top: var(--sp-4); inset-inline-start: var(--sp-4); z-index: var(--z-row-menu); width: 44px; height: 44px; }
 
 .login__error {
   background: color-mix(in srgb, var(--error) 12%, transparent);
-  color: var(--on-error-soft); /* متن error روی تینت ۱۲٪ در لایت ≈۳٫۵ و در تیره ۴٫۰ بود (S11-25) */
+  color: var(--on-error-soft);
   border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
   border-radius: var(--radius);
   padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm);
@@ -1014,9 +982,9 @@ body.is-login { background: var(--bg); }
 .login-card::after {
   content: '';
   order: 99;
-  margin-top: 10px; /* نوری — خارج مقیاس فاصله عمداً */
+  margin-top: 10px;
   height: 3px; width: 56px;
-  border-radius: var(--radius-full); /* ۱.۲۷.۷۷ — توکن‌شد */
+  border-radius: var(--radius-full);
   background: var(--grad-primary, var(--primary));
   align-self: center;
   opacity: 0.85;
@@ -1093,8 +1061,6 @@ body.is-login { background: var(--bg); }
 .wd-att__off b { font-weight: 600; color: var(--text-2); }
 
 .wd-blocks { display: flex; flex-direction: column; }
-/* ۱.۲۵.۰ — پیش‌فرض متغیرهای hue روی بلوک (برای «سایر نوبت‌ها»)؛ بلوک درمانگر hue-N می‌گیرد
-   تا آواتار سربرگ، بج شمارش و حاشیهٔ کارت‌ها همه از یک جفت رنگ تغذیه شوند */
 .wd-block {
   padding: var(--sp-3); border-top: 1px solid var(--border);
   --appt-soft: var(--surface-2); --appt-strong: var(--text-3); --appt-on: var(--text-2);
@@ -1104,7 +1070,7 @@ body.is-login { background: var(--bg); }
 .wd-block--other { border-top-style: dashed; }
 .wd-block__head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); flex-wrap: wrap; }
 .wd-block__title { flex: 1 1 160px; min-width: 0; }
-.wd-block__name { font-weight: 700; font-size: var(--fs-md); } /* ۱.۲۵.۰: نام درمانگر یک پله برجسته‌تر */
+.wd-block__name { font-weight: 700; font-size: var(--fs-md); }
 .wd-block__meta { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: 2px; }
 .wd-block__count {
   display: inline-flex; align-items: center;
@@ -1117,7 +1083,7 @@ body.is-login { background: var(--bg); }
 .wd-tl { display: flex; flex-direction: column; }
 .wd-tl__item {
   display: grid;
-  grid-template-columns: 72px 20px minmax(0, 1fr); /* ۱.۲۵.۰: ستون زمان نفس بیشتری می‌گیرد */
+  grid-template-columns: 72px 20px minmax(0, 1fr);
   column-gap: var(--sp-2);
 }
 .wd-tl__time {
@@ -1125,7 +1091,7 @@ body.is-login { background: var(--bg); }
   padding-top: 7px; font-weight: 700; font-size: var(--fs-sm);
   white-space: nowrap;
 }
-.wd-tl__time b { font-size: var(--fs-md); font-variant-numeric: tabular-nums; } /* ۱.۲۵.۰: شروع برجسته */
+.wd-tl__time b { font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
 .wd-tl__time span { font-weight: 400; font-size: var(--fs-xs); color: var(--text-3); }
 .wd-tl__rail { position: relative; display: flex; justify-content: center; }
 .wd-tl__rail::before { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--border); }
@@ -1134,20 +1100,17 @@ body.is-login { background: var(--bg); }
 .wd-tl__item:only-child .wd-tl__rail::before { display: none; }
 .wd-tl__dot {
   position: relative; z-index: 1;
-  width: 14px; height: 14px; border-radius: 50%; /* ۱.۲۵.۰: نقطه‌های زمانی خواناتر */
+  width: 14px; height: 14px; border-radius: 50%;
   margin-top: 9px; background: var(--surface);
   border: 2.5px solid var(--text-3);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--border) 45%, transparent); /* حلقهٔ لطیف پشت نقطه */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--border) 45%, transparent);
   transition: background var(--fast), border-color var(--fast);
 }
 .wd-tl__dot--planned { border-color: var(--text-3); }
-/* ۱.۱۸.۰ — وضعیت نقطهٔ تایم‌لاین از حضور و غیاب می‌آید: planned/completed/no_show/cancelled */
-/* تفکیک شکلی وضعیت‌ها برای کوررنگی: پُر / حلقهٔ توخالی / پُر با خط‌مورب (علاوه بر رنگ) */
 .wd-tl__dot--completed { border-color: var(--success); background: var(--success); }
 .wd-tl__dot--no_show { border-color: var(--error); background: linear-gradient(135deg, transparent 44%, var(--bg) 44% 56%, transparent 56%), var(--error); }
 .wd-tl__dot--cancelled { border-color: var(--border); background: var(--surface-2); }
 .wd-tl__dot--now { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-/* ۱.۲۵.۰ — نبض نرم نشانگر «الان» (فقط transform/opacity؛ reduced-motion خاموش) */
 .wd-tl__dot--now::after {
   content: ''; position: absolute; inset: -4px; border-radius: 50%;
   border: 2px solid var(--accent); opacity: 0.7;
@@ -1167,7 +1130,6 @@ body.is-login { background: var(--bg); }
 }
 .wd-tl__nowline::after { content: ''; flex: 1; height: 1px; background: var(--accent); opacity: 0.45; }
 
-/* .wd-appt__ops حذف شد (۱.۱۸.۰ سیستم موازی عملیاتی برداشته شد — CSS مرده هم پاک شد) */
 .wd-appt__meta .spacer { flex: 1; }
 
 .wd-appt__del { color: var(--text-3); }
@@ -1181,9 +1143,9 @@ body.is-login { background: var(--bg); }
   transition: color var(--fast), background var(--fast), transform var(--fast);
 }
 @media (hover: hover) {
-  .wd-appt__sphone:hover, .call-badge:hover { color: var(--primary); background: var(--primary-soft); transform: scale(1.12); } /* A21 */
+  .wd-appt__sphone:hover, .call-badge:hover { color: var(--primary); background: var(--primary-soft); transform: scale(1.12); }
 }
-.wd-appt__sphone:active, .call-badge:active { transform: scale(0.94); } /* فشار میکرو-دکمه */
+.wd-appt__sphone:active, .call-badge:active { transform: scale(0.94); }
 
 .cell-phone { display: inline-flex; align-items: center; gap: 6px; }
 
@@ -1208,13 +1170,12 @@ body.is-login { background: var(--bg); }
 }
 @media (hover: hover) {
   .wd-appt:hover {
-    transform: translateY(-1px); /* ۱.۲۵.۰: بازخورد لطیف روی کارت */
+    transform: translateY(-1px);
     border-color: color-mix(in srgb, var(--appt-strong) 55%, var(--border));
     box-shadow: 0 2px 12px color-mix(in srgb, var(--appt-strong) 12%, transparent);
   }
 }
 .wd-appt--cancelled { opacity: 0.62; }
-/* ۱.۲۵.۰ — ردیف فرودی کارت: نوع خدمت + مدت + ابزارها؛ بج/چیپ‌های اضافی حذف شدند */
 .wd-appt__meta {
   display: flex; align-items: center; gap: var(--sp-2);
   font-size: var(--fs-xs); color: var(--text-2); min-width: 0;
@@ -1228,12 +1189,10 @@ body.is-login { background: var(--bg); }
   border-inline-start: 3px solid var(--warning);
   border-radius: 4px; padding: 3px var(--sp-2); white-space: pre-wrap;
 }
-/* ۱.۲۵.۰ — نام دانش‌آموز قهرمان کارت است: خط اول، درشت و توپُر */
 .wd-appt__students { display: flex; flex-direction: column; gap: 2px; }
 .wd-appt__student { display: flex; align-items: center; gap: 6px; row-gap: var(--sp-1); flex-wrap: wrap; padding-block: 2px; font-size: var(--fs-md); }
 .wd-appt__student--none { color: var(--text-3); justify-content: center; padding: 2px 0; font-size: var(--fs-sm); }
 .wd-appt__sname { flex: 1 1 110px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-md); font-weight: 700; }
-/* سگمنت یکپارچهٔ حاضر/تأخیر/غایب — جای سه دکمهٔ پراکندهٔ قبلی */
 .wd-appt__sactions {
   display: inline-flex; align-items: center; gap: 2px;
   background: var(--surface); border: 1px solid var(--border);
@@ -1241,10 +1200,10 @@ body.is-login { background: var(--bg); }
 }
 
 .wd-mark {
-  font-size: var(--fs-2xs); font-weight: 700; border-radius: 999px; padding: 1px 7px; /* F2: برچسب وضعیت فارسی */
+  font-size: var(--fs-2xs); font-weight: 700; border-radius: 999px; padding: 1px 7px;
   white-space: nowrap;
 }
-.wd-mark--ok { background: var(--success-soft); color: var(--on-success-soft); } /* زوج on-*-soft (قبلاً strong روی soft ۳٫۳۴) */
+.wd-mark--ok { background: var(--success-soft); color: var(--on-success-soft); }
 .wd-mark--err    { background: var(--error-soft); color: var(--on-error-soft); }
 .wd-mark--warn   { background: var(--warning-soft); color: var(--on-warning-soft); }
 .wd-mark--sick   { background: color-mix(in srgb, var(--sick) 14%, transparent); color: var(--on-sick-soft); }
@@ -1254,12 +1213,12 @@ body.is-login { background: var(--bg); }
 .wd-appt__sbtn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; border-radius: 50%;
-  border: none; background: transparent; /* ۱.۲۵.۰: سلول سگمنت — پرشدگی فقط در وضعیت فعال */
+  border: none; background: transparent;
   color: var(--text-3); cursor: pointer;
   transition: transform var(--fast), background var(--fast), color var(--fast);
 }
 .wd-appt__sbtn:hover { background: var(--surface-2); color: var(--text-1); transform: none; }
-.wd-appt__sbtn--ok:hover { background: var(--success); border-color: var(--success); color: var(--on-success); } /* #fff هاردکد (S1-21) */
+.wd-appt__sbtn--ok:hover { background: var(--success); border-color: var(--success); color: var(--on-success); }
 .wd-appt__sbtn--err:hover  { background: var(--error); border-color: var(--error); color: var(--on-error); }
 .wd-appt__sbtn--warn:hover { background: var(--warning); border-color: var(--warning); color: var(--on-warning); }
 .wd-appt__sbtn:active { transform: scale(0.92); }
@@ -1276,7 +1235,7 @@ body.is-login { background: var(--bg); }
   border-radius: var(--radius); padding: var(--sp-2) var(--sp-3);
   background: var(--surface-2);
 }
-.wd-note__body { white-space: pre-wrap; font-size: var(--fs-sm); line-height: var(--lh-body, 1.8); /* F1 */ }
+.wd-note__body { white-space: pre-wrap; font-size: var(--fs-sm); line-height: var(--lh-body, 1.8);  }
 .wd-note__meta {
   display: flex; align-items: center; gap: var(--sp-2);
   margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--text-3);
@@ -1300,12 +1259,12 @@ body.is-login { background: var(--bg); }
 .wd-opschip b { font-size: var(--fs-sm); }
 .wd-opschip--neutral { border-color: transparent; }
 .wd-opschip--accent  { background: var(--accent-soft);  color: var(--on-accent-soft); border-color: transparent; }
-.wd-opschip--warn { background: var(--warning-soft); color: var(--on-warning-soft); border-color: transparent; } /* قرارداد on-*-soft */
+.wd-opschip--warn { background: var(--warning-soft); color: var(--on-warning-soft); border-color: transparent; }
 .wd-opschip--primary { background: var(--primary-soft); color: var(--on-primary-soft); border-color: transparent; }
-.wd-opschip--success { background: var(--success-soft); color: var(--on-success-soft); border-color: transparent; } /* */
-.wd-opschip--error { background: var(--error-soft); color: var(--on-error-soft); border-color: transparent; } /* */
+.wd-opschip--success { background: var(--success-soft); color: var(--on-success-soft); border-color: transparent; }
+.wd-opschip--error { background: var(--error-soft); color: var(--on-error-soft); border-color: transparent; }
 .wd-opschip--info    { background: var(--surface-2);    color: var(--text-2);          border-style: dashed; }
-.wd-opschip--sick { background: color-mix(in srgb, var(--sick) 14%, transparent); color: var(--on-sick-soft); border-color: transparent; } /* */
+.wd-opschip--sick { background: color-mix(in srgb, var(--sick) 14%, transparent); color: var(--on-sick-soft); border-color: transparent; }
 .wd-opschip--muted   { opacity: 0.72; }
 
 .wd-note--system {
@@ -1319,7 +1278,6 @@ body.is-login { background: var(--bg); }
   margin-bottom: 2px;
 }
 
-/* ── ۱.۱۹.۰ جریان پیوسته: بازخورد فوری دکمه‌ها بدون رفرش نما ── */
 .wd-mark { transition: background var(--fast), color var(--fast); }
 .wd-appt__sbtn.is-active { transform: scale(1.05); }
 .wd-appt__sbtn--ok.is-active { background: var(--success); border-color: var(--success); color: var(--on-success); }
@@ -1336,7 +1294,6 @@ body.is-login { background: var(--bg); }
   padding-top: 0 !important; padding-bottom: 0 !important; overflow: hidden;
   transition: opacity .18s ease, height .22s ease, margin .22s ease, padding .22s ease;
 }
-/* ── ۱.۲۱.۰ جریان پیوستهٔ همه‌سایته: فلش توجه روی ردیف/آیتم پچ‌شده (لیست انتظار، کارهای من، صندوق) ── */
 .is-flashed { animation: nodeFlash 1.1s ease; }
 @keyframes nodeFlash {
   0% { background: var(--accent-soft); }
@@ -1351,7 +1308,7 @@ body.is-login { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   .wd-flash, .wd-note--fresh, .is-flashed { animation: none; }
   .is-resolving { transition: none; }
-  .wd-tl__dot--now::after { animation: none; opacity: 0.45; transform: none; } /* ۱.۲۵.۰: نبض «الان» خاموش */
+  .wd-tl__dot--now::after { animation: none; opacity: 0.45; transform: none; }
   .wd-appt:hover { transform: none; }
 }
 
@@ -1368,22 +1325,20 @@ body.is-login { background: var(--bg); }
   .wd-appts-card .wd-block { padding: var(--sp-2) 10px; }
   .wd-appt { padding: var(--sp-2) 10px; gap: 5px; }
   .wd-appt__meta { flex-wrap: nowrap; }
-  .wd-appt__meta .btn--icon { width: 30px; height: 30px; min-height: 30px; } /* هدف لمسی */
+  .wd-appt__meta .btn--icon { width: 30px; height: 30px; min-height: 30px; }
   .wd-appt__sbtn { width: 26px; height: 26px; }
 }
 
-/* ۱.۲۵.۰ — استفادهٔ بهتر از عرض صفحهٔ واید: تقویم و حضور و غیاب کنار هم، بقیهٔ کارت‌ها تمام‌عرض */
 @media (min-width: 1100px) {
   .wd-flow { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
   .wd-flow > .wd-cal-card { grid-column: 1; grid-row: 1; }
   .wd-flow > .wd-att-card { grid-column: 2; grid-row: 1; }
   .wd-flow > :not(.wd-cal-card):not(.wd-att-card) { grid-column: 1 / -1; }
-  .wd-flow:not(:has(> .wd-att-card)) > .wd-cal-card { grid-column: 1 / -1; } /* نمای درمانگر: تقویم تمام‌عرض */
+  .wd-flow:not(:has(> .wd-att-card)) > .wd-cal-card { grid-column: 1 / -1; }
 }
-/* ۱.۲۵.۰ — هدر صفحهٔ روز کاری فشرده‌تر شد */
 .wd-flow .page-head__desc { font-size: var(--fs-sm); }
 @media (max-width: 480px) {
-  .wd-flow .page-head__desc { display: none; } /* در موبایل باریک زیرنویس جای نمی‌گیرد */
+  .wd-flow .page-head__desc { display: none; }
 }
 
 .nav__badge {
@@ -1397,7 +1352,7 @@ body.is-login { background: var(--bg); }
   border-radius: 999px;
   background: var(--danger);
   color: var(--on-error);
-  font-size: var(--fs-2xs); /* S11-13: بج عددی منو، هم‌تراز کف */
+  font-size: var(--fs-2xs);
   font-weight: 700;
   line-height: 1;
 }
@@ -1464,7 +1419,7 @@ tr.wl-row--urgent > td:first-child {
 .sess-note__body {
   font-size: var(--fs-sm);
   white-space: pre-wrap;
-  line-height: var(--lh-body, 1.8); /* F1: ۱٫۷ → بدنه */
+  line-height: var(--lh-body, 1.8);
   color: var(--text-1);
 }
 .sess-note__actions {
@@ -1512,7 +1467,7 @@ tr.wl-row--urgent > td:first-child {
 }
 
 .todo-main { min-width: 0; flex: 1 1 auto; }
-.todo-item__title { font-weight: 500; line-height: var(--lh-snug, 1.6); overflow-wrap: anywhere; } /* F1 */
+.todo-item__title { font-weight: 500; line-height: var(--lh-snug, 1.6); overflow-wrap: anywhere; }
 .todo-item.is-done .todo-item__title { text-decoration: line-through; opacity: 0.55; }
 
 .todo-item__meta {
@@ -1550,7 +1505,7 @@ tr.wl-row--urgent > td:first-child {
   gap: var(--sp-2);
   font-size: var(--fs-sm);
   color: var(--text-2);
-  line-height: var(--lh-snug, 1.6); /* F1 */
+  line-height: var(--lh-snug, 1.6);
 }
 .todo-checklist__item.is-done span { text-decoration: line-through; opacity: 0.55; }
 .todo-checklist__check { width: 15px; height: 15px; margin-top: 0; }
@@ -1634,14 +1589,14 @@ tr.wl-row--urgent > td:first-child {
 .tl-item__dot--warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
 .tl-item__dot--error { background: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error); }
 .tl-item__dot--accent { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
-.tl-item__dot--neutral { background: var(--surface-3); color: var(--text-2); } /* قبلاً --bg-2 توکن ارواح */
+.tl-item__dot--neutral { background: var(--surface-3); color: var(--text-2); }
 
 .tl-item__card {
   flex: 1;
   min-width: 0;
-  background: var(--surface); /* قبلاً --bg-1 (توکن ارواح) بود و پس‌زمینه نامرئی می‌شد */
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md); /* Tier C */
+  border-radius: var(--radius-md);
   padding: var(--sp-2) var(--sp-3);
 }
 
@@ -1680,7 +1635,7 @@ tr.wl-row--urgent > td:first-child {
   gap: var(--sp-3);
   background: color-mix(in srgb, var(--primary) 7%, transparent);
   border: 1px dashed color-mix(in srgb, var(--primary) 35%, var(--border));
-  border-radius: var(--radius-md); /* Tier C */
+  border-radius: var(--radius-md);
   padding: var(--sp-2) var(--sp-3);
 }
 
@@ -1704,7 +1659,6 @@ tr.wl-row--urgent > td:first-child {
 .case-status-edit { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
 .case-status-edit .cell-sub { flex-shrink: 0; white-space: nowrap; }
 
-/* نوار اکشن‌های کارت وضعیت پروفایل: ردیف‌های منظم و هم‌ارتفاع (دکمه و سلکت یک اندازه) */
 .profile-actions { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-4); }
 .profile-actions__row { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
 .profile-actions .btn, .profile-actions .select { height: 34px; }
@@ -1713,23 +1667,13 @@ tr.wl-row--urgent > td:first-child {
   .profile-actions .btn, .profile-actions .select { height: 38px; }
 }
 
-/* ۱.۱۵.۰ — دکمه‌های دایره‌ای سادهٔ اقدام روی کارت پروندهٔ دانش‌آموز:
-   حذف/ویرایش/معلم/… دیگر پشت منو و مودال پنهان نیستند — دایره‌های ۳۸px گوشهٔ کارت.
-   دایرهٔ کامل (--radius-full)، سطح آرام، هاور رنگی؛ خطرناک‌ها (حذف) با قرمز و هاور پُر. */
 .card-circles {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  /* ۱.۱۶.۰ — گزارش کاربر: «دکمهٔ حذف کنار دکمهٔ اضافه‌کردن رویداد قرار گرفته، خوبی نداره».
-     ریشه: خوشه با flex-wrap:wrap از درون می‌شکست و آخرین دایره (حذفِ قرمز) تنها به خط بعد
-     می‌افتاد و دقیقاً کنار CTA «ثبت رویداد پرونده» می‌نشست. اکنون خوشه یکپارچه است —
-     یا کامل گوشهٔ کارت می‌ماند یا «کلاً» زیر هویت می‌رود؛ هرگز فرگمنت نمی‌شود. */
   flex-wrap: nowrap;
   flex: none;
-  margin-inline-start: auto; /* گوشهٔ پایان کارت (چپ در RTL) — در موبایل زیر هویت می‌آید */
-  /* ۱.۱۷.۰ — بازخورد کاربر: خوشهٔ دایره‌ها در دسکتاپ «شناور» بود — جدا از هویت، وسط فضای خالی.
-     اکنون ریل اقدام با خط‌چین از هویت جدا می‌شود تا یک ناحیهٔ عمدی دیده شود، نه debris؛
-     در موبایل (≤720px) ریل زیر هویت با خط‌چین بالایی می‌ماند و جداکنندهٔ کناری صفر می‌شود. */
+  margin-inline-start: auto;
   border-inline-start: 1px dashed var(--border);
   padding-inline-start: var(--sp-3);
 }
@@ -1740,7 +1684,7 @@ tr.wl-row--urgent > td:first-child {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full); /* دایرهٔ کامل — برخلاف btn--icon چهارگوش */
+  border-radius: var(--radius-full);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-2);
@@ -1752,24 +1696,18 @@ tr.wl-row--urgent > td:first-child {
 .icon-circle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .icon-circle:active { transform: scale(.93); }
 .icon-circle--danger { color: var(--danger); }
-.icon-circle--danger:hover { background: var(--danger); border-color: var(--danger); color: var(--on-danger); } /* ui-006: توکن به‌جای #fff هاردکد */
+.icon-circle--danger:hover { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
 .icon-circle.is-busy { opacity: .55; pointer-events: none; }
 
-/* ۱.۱۶.۰ — دایره‌های اقدام سرِ ردیف فهرست دانش‌آموزان (جایگزین منوی ⋯ مودال‌محور):
-   همان زبان دایره‌های کارت پروفایل در مقیاس ردیف — ۳۰px، روی لمس ۳۸px (کف هدف لمسی). */
 .row-circles {
   display: flex;
   align-items: center;
   gap: 5px;
-  /* nowrap روی جدول دسکتاپ: ستون «عملیات» عرض کامل یک‌خط را رزرو می‌کند و دایره‌ها
-     هرگز داخل سلول به چند خط نمی‌شکنند (موبایل ≤640px با قاعدهٔ cell-actions می‌شکند). */
   flex-wrap: nowrap;
   justify-content: flex-end;
 }
 .row-circles .icon-circle { width: 30px; height: 30px; }
-/* سلول عملیات در جدول: لایی داخلی کمتر تا پنج دایره بدون اسکرول افقی جدول جا شوند */
 .table td[data-label="عملیات"] { padding-inline: var(--sp-2); }
-/* ستون‌های دادهٔ جدول دانش‌آموزان: لایی داخلی ۱۰px — جمع عرض جدول در دسکتاپ بدون اسکرول افقی جا می‌شود */
 .table td[data-label="کد ملی"], .table td[data-label="تلفن ولیّ"],
 .table td[data-label="مدرسه / کلاس"], .table td[data-label="برچسب‌ها"],
 .table td[data-label="رویداد"], .table td[data-label="وضعیت"] { padding-inline: 10px; }
@@ -1778,20 +1716,15 @@ tr.wl-row--urgent > td:first-child {
   .row-circles .icon-circle { width: 38px; height: 38px; }
 }
 
-/* ۱.۱۶.۰ — دکمهٔ مخرب (حذف) همیشه با فاصلهٔ ایمنِ اضافه از دکمه‌های امن نشسته است —
-   نه چسبیده به CTA «ثبت رویداد پرونده» (کارت پروفایل) و نه به دکمه‌های امن ردیف (فهرست). */
 .card-circles .icon-circle--danger, .row-circles .icon-circle--danger { margin-inline-start: var(--sp-3); }
 
 @media (pointer: coarse) {
-  /* کف هدف لمسی استاندارد ۳۸px → روی لمس ۴۲px تا انگشت راحت بنشیند (الگوی S5-10) */
   .icon-circle { width: 42px; height: 42px; }
 }
 @media (max-width: 720px) {
   .card-circles { margin-inline-start: 0; width: 100%; padding-top: var(--sp-2); border-top: 1px dashed var(--border); flex-wrap: wrap; border-inline-start: 0; padding-inline-start: 0; }
 }
 
-/* اهداف لمسی (S1-19، S2-22، S5-10، S6-13، S8-18، S10-13):
-   کنترل ریز آیکن‌دار زیر ۲۴px (کف WCAG 2.5.8) روی لمس به ۲۸–۳۰px می‌رسد؛ btn--sm به استاندارد لمسی ۳۸px (الگوی ) */
 @media (pointer: coarse) {
   .wd-appt__sbtn { width: 28px; height: 28px; }
   .wd-appt__sphone, .call-badge { width: 28px; height: 28px; }
@@ -1836,8 +1769,6 @@ tr.wl-row--urgent > td:first-child {
 .sn-heatmap .sn-cell--1 { background: color-mix(in srgb, var(--primary) 10%, transparent); }
 .sn-heatmap .sn-cell--2 { background: color-mix(in srgb, var(--primary) 22%, transparent); }
 .sn-heatmap .sn-cell--3 { background: color-mix(in srgb, var(--primary) 38%, transparent); }
-/* سلول ۴: #fff روی تینت ۵۸٪ در لایت ≈۱٫۹ بود (S9-21)؛ متن پیش‌فرض تم هر دو حالت را پاس می‌کند
-   تیره: تینت ۵۸٪ با primary روشن‌تر ۴٫۱۷ می‌شد؛ ۵۲٪ = ۴٫۷۱ (گیت کنتراست) */
 .sn-heatmap .sn-cell--4 { background: color-mix(in srgb, var(--primary) 58%, transparent); }
 :root[data-theme='dark'] .sn-heatmap .sn-cell--4 { background: color-mix(in srgb, var(--primary) 52%, transparent); }
 
@@ -1859,13 +1790,13 @@ tr.wl-row--urgent > td:first-child {
   gap: var(--sp-3);
   padding: var(--sp-3);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md); /* Tier C */
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--warning) 5%, transparent);
 }
 
 .sn-profile-card {
   border: 1px solid var(--border);
-  border-radius: var(--radius-md); /* Tier C */
+  border-radius: var(--radius-md);
   padding: var(--sp-3) var(--sp-4);
   background: color-mix(in srgb, var(--surface-2, var(--surface)) 45%, transparent);
 }
@@ -1877,7 +1808,7 @@ tr.wl-row--urgent > td:first-child {
 }
 .so-metric {
   border: 1px solid var(--border);
-  border-radius: var(--radius-md); /* Tier C */
+  border-radius: var(--radius-md);
   padding: var(--sp-3);
   text-align: center;
 }
@@ -1909,17 +1840,16 @@ tr.wl-row--urgent > td:first-child {
   gap: 6px;
   padding: var(--sp-4, var(--sp-5));
   border: 2px dashed var(--border);
-  border-radius: var(--radius-lg); /* دراپ‌زون = Tier B مثل imp-dropzone */
+  border-radius: var(--radius-lg);
   cursor: pointer;
   text-align: center;
   color: var(--text-2);
   transition: border-color var(--fast), background var(--fast);
-  /* S6-17: zone حالا button است — ریست ظاهر دکمه */
   width: 100%;
   font: inherit;
   background: none;
 }
-.exb-drop:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; } /* */
+.exb-drop:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .exb-drop:hover,
 .exb-drop.is-over {
   border-color: var(--accent);
@@ -1956,7 +1886,7 @@ tr.wl-row--urgent > td:first-child {
   padding: var(--sp-1) var(--sp-3);
   font-size: 0.85em;
   cursor: pointer;
-  transition: border-color var(--fast), background var(--fast), color var(--fast); /* A4 */
+  transition: border-color var(--fast), background var(--fast), color var(--fast);
 }
 .exb-chip:hover {
   border-color: var(--accent);
@@ -2100,11 +2030,11 @@ tr.wl-row--urgent > td:first-child {
 }
 .exb-card__actions {
   display: flex;
-  flex-wrap: wrap; /* ۱.۲۷.۹۴ — دکمه‌های کارت در عرض کم ردیف می‌شوند نه سرریز از لبهٔ کارت */
+  flex-wrap: wrap;
   gap: var(--sp-1);
   margin-inline-start: auto;
 }
-.exb-sort { /* برچسب + سلکت «مرتب‌سازیِ همین صفحه» — هم‌خانوادهٔ نوار فیلترها (exercises.js) */
+.exb-sort {
   display: flex;
   align-items: center;
   gap: var(--sp-1);
@@ -2129,7 +2059,6 @@ tr.wl-row--urgent > td:first-child {
   .exb-filters .select {
     flex: 1 1 140px;
   }
-  /* ۱.۲۷.۹۴ — کنش‌های کارت در موبایل کل عرض می‌گیرند؛ دکمهٔ اصلی از لبهٔ کارت بیرون نمی‌زند */
   .exb-card__actions {
     margin-inline-start: 0;
     width: 100%;
@@ -2154,7 +2083,7 @@ tr.wl-row--urgent > td:first-child {
 }
 
 .phone {
-  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xl); /* Tier A */
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xl);
   padding: var(--sp-3); display: flex; flex-direction: column; gap: 10px;
   box-shadow: var(--shadow-1);
 }
@@ -2162,11 +2091,6 @@ tr.wl-row--urgent > td:first-child {
 @media (max-width: 640px) {
 }
 
-/* ۱.۲۷.۹۴ — رفع پرش اول-ثانیهٔ داشبورد درمانگر (CLS):
-   ① سه ناحیهٔ تنبلِ زیرِ فولد (شروع سریع / برنامهٔ امروز / طرح SLD) تا رسیدن داده جای خود را
-      نگه می‌دارند تا سه پرش چیدمانی صفر شود؛ با پر شدن، JS کلاس را برمی‌دارد.
-   ② وارینت تک‌ستونهٔ اسکلت — داشبورد پشتهٔ کارت است نه گرید چهارکارتی؛ اجزای skel در
-      components.css تعریف شده‌اند و اینجا فقط چیدمان همان اجزا عوض می‌شود. */
 .dz-reserve { min-height: 88px; }
 .skel-state--stack .skel-state__cards { display: flex; flex-direction: column; gap: var(--sp-4); }
 .skel-state--stack .skel-card { min-height: 88px; justify-content: center; }
@@ -2176,15 +2100,15 @@ tr.wl-row--urgent > td:first-child {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4);
   background: linear-gradient(135deg, var(--primary-soft), var(--surface) 60%);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl); /* هیرو = Tier A */
+  border-radius: var(--radius-xl);
   padding: var(--sp-5) var(--sp-5);
   margin-bottom: var(--sp-4);
 }
 .hero-score__main { min-width: 180px; }
-.hero-score__label { font-size: var(--fs-md); font-weight: 700; color: var(--text-1); margin-bottom: var(--sp-1); } /* v1.08.0: لیبل واقعی کارت — رفع تکرار با تابلوی پیشرفت */
+.hero-score__label { font-size: var(--fs-md); font-weight: 700; color: var(--text-1); margin-bottom: var(--sp-1); }
 .hero-score__hint {
   margin-top: var(--sp-2); display: flex; align-items: center; gap: 5px;
-  font-size: var(--fs-xs); /* رنگ متن از JS: on-primary-soft روی گرادیان */
+  font-size: var(--fs-xs);
 }
 .hero-score__hint svg { flex: none; color: var(--accent); }
 .hero-score__rank {
@@ -2250,9 +2174,9 @@ tr.wl-row--urgent > td:first-child {
   font-size: var(--fs-sm, 13px);
   margin-top: 2px;
 }
-.lb-rank--1 { background: var(--medal-gold); border-color: var(--medal-gold); color: var(--on-medal); } /* S1-36 · توکن */
-.lb-rank--2 { background: var(--medal-silver); border-color: var(--medal-silver); color: var(--on-medal); } /* */
-.lb-rank--3 { background: var(--medal-bronze); border-color: var(--medal-bronze); color: var(--on-medal); } /* */
+.lb-rank--1 { background: var(--medal-gold); border-color: var(--medal-gold); color: var(--on-medal); }
+.lb-rank--2 { background: var(--medal-silver); border-color: var(--medal-silver); color: var(--on-medal); }
+.lb-rank--3 { background: var(--medal-bronze); border-color: var(--medal-bronze); color: var(--on-medal); }
 .lb-row__body { flex: 1 1 auto; min-width: 0; }
 .lb-row__top {
   display: flex;
@@ -2283,7 +2207,7 @@ tr.wl-row--urgent > td:first-child {
   direction: rtl;
 }
 .lb-score b {
-  font-size: var(--fs-2xl); /* ui-003: ۲۲px خام → هم‌مقیاس توکنی ۲۳px (یک پلهٔ مقیاس) */
+  font-size: var(--fs-2xl);
   font-weight: 700;
   color: var(--text-1);
   line-height: 1;
@@ -2301,7 +2225,7 @@ tr.wl-row--urgent > td:first-child {
 .an-item { border-bottom: 1px dashed var(--border); padding: var(--sp-2) 0; }
 .an-item:last-child { border-bottom: none; padding-bottom: 0; }
 .an-item__title { font-weight: 700; margin-bottom: 2px; }
-.an-item__body { font-size: var(--fs-sm); color: var(--text-2); line-height: var(--lh-relaxed, 1.95); /* F1 */ }
+.an-item__body { font-size: var(--fs-sm); color: var(--text-2); line-height: var(--lh-relaxed, 1.95);  }
 
 .kn-item {
   display: flex; align-items: center; gap: var(--sp-2); width: 100%; text-align: start;
@@ -2320,10 +2244,9 @@ tr.wl-row--urgent > td:first-child {
 .kn-badge--protocol { background: var(--success-soft); color: var(--success); }
 .kn-badge--article { background: var(--accent-soft); color: var(--accent); }
 .kn-badge--news { background: var(--warning-soft); color: var(--warning); }
-.kn-reader { white-space: pre-wrap; line-height: var(--lh-relaxed, 1.95); /* F1: ۲٫۰ → relaxed */ font-size: var(--fs-md); color: var(--text-1); }
+.kn-reader { white-space: pre-wrap; line-height: var(--lh-relaxed, 1.95);  font-size: var(--fs-md); color: var(--text-1); }
 
 @media (max-width: 640px) {
-  /* v1.08.0: چیدمان عمودی کارت ورودی در موبایل — حلقه بالا، متن و رتبه زیر آن، همه وسط‌چین */
   .hero-score { flex-direction: column; text-align: center; padding: var(--sp-5) var(--sp-4); }
   .hero-score__main { min-width: 0; display: flex; flex-direction: column; align-items: center; }
   .hero-score__hint { justify-content: center; }
@@ -2424,7 +2347,6 @@ tr.wl-row--urgent > td:first-child {
 .appt-legend__item { display: inline-flex; align-items: center; gap: 6px; }
 .appt-legend__name { font-weight: 600; color: var(--text-1); }
 
-/* ۱.۱۱.۰ — نوار «خط زمانی امروز» (tl-strip) با حذف کارت از داشبورد مدیر بی‌استفاده شد — CSSهایش هم برداشته شد */
 
 .table tbody tr[class*='hue-'] td { background: color-mix(in srgb, var(--appt-soft) 40%, transparent); }
 .table tbody tr[class*='hue-'] td:first-child { box-shadow: inset -4px 0 0 var(--appt-strong); }
@@ -2437,20 +2359,18 @@ tr.wl-row--urgent > td:first-child {
   border: 1.5px solid var(--text-3); flex-shrink: 0;
 }
 
-/* staff-chips--scroll حذف شد: با درمانگرهای زیاد فیلتر مسئول پرونده کشویی می‌شود (الگوی dd) */
 .staff-chip.is-active:not([class*='hue-']) {
   background: var(--primary-soft);
   border-color: var(--primary);
   color: var(--primary);
 }
 
-.staff-mini__avatar[class*='hue-'] { background: var(--appt-soft); color: var(--appt-on); } /* زوج رسمی hue-N-on (۵٫۴+) به‌جای strong روی soft (۲٫۱-۳٫۶) */
+.staff-mini__avatar[class*='hue-'] { background: var(--appt-soft); color: var(--appt-on); }
 
 .wd-block__stats { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
 
 .wd-appt__meta { flex-wrap: nowrap; }
 
-/* ۱.۲۵.۰ — آواتار سربرگ گروه = لنگر رنگ درمانگر: توپُر با رنگ قویِ hue (حذف آواتار حرفی دانش‌آموز از کارت) */
 .wd-block .wd-block__head .staff-mini__avatar {
   background: var(--appt-strong); color: var(--surface);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--appt-strong) 16%, transparent);
@@ -2461,7 +2381,7 @@ tr.wl-row--urgent > td:first-child {
   width: 5px; height: 5px; border-radius: 50%;
   background: var(--appt-strong, var(--text-3)); flex-shrink: 0;
 }
-.wd-cal__more { font-size: 10px; color: var(--text-3); line-height: 1; font-weight: 700; } /* F2: ۸٫۵ → کف رقم ۱۰ */
+.wd-cal__more { font-size: 10px; color: var(--text-3); line-height: 1; font-weight: 700; }
 .wd-cal__cell.is-selected .wd-cal__dot { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--surface) 82%, transparent); }
 .wd-cal__cell.is-selected .wd-cal__more { color: var(--on-primary); }
 
@@ -2480,18 +2400,18 @@ tr.wl-row--urgent > td:first-child {
 
 .hero-score__ring { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
 .hero-score__ring .ring-svg { display: block; }
-.hero-score__ring .ring__fill { transition: stroke-dashoffset var(--slow); } /* A9: ease دوم حذف */
+.hero-score__ring .ring__fill { transition: stroke-dashoffset var(--slow); }
 .ring-center {
   position: absolute; inset: 0;
   display: grid; place-content: center; text-align: center; gap: 0;
 }
-.ring-center b { font-size: var(--fs-display); font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1.1; } /* S1-10: اتصال به توکن */
-.ring-center span { font-size: var(--fs-2xs); color: var(--text-3); } /* S1-04: کلمهٔ «امتیاز»، کف ۱۲px */
+.ring-center b { font-size: var(--fs-display); font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ring-center span { font-size: var(--fs-2xs); color: var(--text-3); }
 
 .aging-row { display: grid; grid-template-columns: 88px 1fr 48px; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; }
 .aging-row__label { font-size: var(--fs-sm); color: var(--text-2); }
 .aging-row__bar { height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.aging-row__fill { height: 100%; width: 100%; border-radius: 999px; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--motion-fill); } /* E1: هم‌الگوی بقیهٔ fillها */
+.aging-row__fill { height: 100%; width: 100%; border-radius: 999px; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--motion-fill); }
 .aging-row__fill--ok { background: var(--hue-2-strong); }
 .aging-row__fill--warn { background: var(--accent); }
 .aging-row__fill--late { background: var(--error); }
@@ -2509,23 +2429,18 @@ tr.wl-row--urgent > td:first-child {
 .an-empty { display: flex; flex-direction: column; align-items: center; padding: var(--sp-2) 0; }
 
 .exb-nav { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-/* بدنهٔ دادهٔ نمای کارت‌های آماده (exercises.js: فهرست + صفحه‌بندی) — پشتهٔ تک‌ستونه هم‌خانوادهٔ exb-nav؛
-   فاصلهٔ ردیف‌ها را فرزندان خودشان دارند (pager با margin-top) — بدون gap اضافه */
 .exb-body { display: flex; flex-direction: column; min-width: 0; }
-/* کاشی‌های .exb-cat حذف شد: ستون اختلال‌ها همان درخت .exb-dom دو ستون دیگر را گرفت */
-/* کلاس‌های رندر قدیم منو (.exb-crumb · .exb-pillars · .exb-pillar__icon · .exb-selchips) حذف شدند */
 .exb-grades { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .exb-format { display: inline-flex; align-items: center; gap: var(--sp-1); }
-/* درخت هدف کتابخانهٔ کارت: قرص تب ستون‌ها (: با taxonomy.js مشترک) */
 .exb-pillar.is-active {
-  border-color: var(--primary); background: var(--primary); color: var(--on-primary); /* #fff هاردکد در تیره ≈۲٫۶ (S6-11) */
+  border-color: var(--primary); background: var(--primary); color: var(--on-primary);
 }
 .exb-pillar__count {
   font-size: var(--fs-xs); font-weight: 700;
-  background: var(--primary-soft); color: var(--on-primary-soft); /* جفت soft */
+  background: var(--primary-soft); color: var(--on-primary-soft);
   border-radius: var(--radius-full); padding: 1px var(--sp-2);
 }
-.exb-pillar.is-active .exb-pillar__count { background: transparent; border: 1px solid color-mix(in srgb, var(--on-primary) 45%, transparent); color: var(--on-primary); } /* همان جفت متن توپُر؛ rgba سفید خام حذف شد */
+.exb-pillar.is-active .exb-pillar__count { background: transparent; border: 1px solid color-mix(in srgb, var(--on-primary) 45%, transparent); color: var(--on-primary); }
 
 .exb-tree { display: flex; flex-direction: column; gap: var(--sp-2); }
 .exb-tree__hint {
@@ -2545,7 +2460,7 @@ tr.wl-row--urgent > td:first-child {
 }
 .exb-dom__head:hover { background: var(--surface-2); }
 .exb-dom__head.is-active { background: var(--primary-soft); }
-.exb-dom__head.is-active .exb-dom__name { color: var(--on-primary-soft); } /* جفت soft */
+.exb-dom__head.is-active .exb-dom__name { color: var(--on-primary-soft); }
 .exb-dom__chev {
   display: inline-flex; color: var(--text-3); flex-shrink: 0;
   border-radius: var(--radius-xs); padding: 2px;
@@ -2570,10 +2485,9 @@ tr.wl-row--urgent > td:first-child {
 }
 .exb-skill.is-active .exb-skill__count { color: inherit; }
 
-/* چیپ‌های هدف انتخاب‌شده (نمای کتابخانه + فرم) */
 .exb-selchip {
   display: inline-flex; align-items: center; gap: 5px;
-  background: var(--primary-soft); color: var(--on-primary-soft); /* جفت soft */
+  background: var(--primary-soft); color: var(--on-primary-soft);
   border: 1px solid var(--primary); border-radius: var(--radius-full);
   padding: 3px 9px; font-size: var(--fs-xs); font-weight: 600;
 }
@@ -2581,13 +2495,11 @@ tr.wl-row--urgent > td:first-child {
   display: inline-flex; border: 0; background: transparent; color: inherit;
   cursor: pointer; padding: 1px; border-radius: var(--radius-xs);
 }
-.exb-selchip__x:hover { background: var(--primary); color: var(--on-primary); } /* */
+.exb-selchip__x:hover { background: var(--primary); color: var(--on-primary); }
 
-/* بج هدف روی کارت‌ها */
 .exb-card__focus { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 .exb-focus { display: inline-flex; align-items: center; gap: var(--sp-1); }
 
-/* انتخابگر هدف در فرم */
 .exb-focuspick {
   border: 1px solid var(--border); border-radius: var(--radius-md);
   background: var(--surface-2); padding: 10px;
@@ -2597,7 +2509,6 @@ tr.wl-row--urgent > td:first-child {
 .exb-focuspick__tabs { display: flex; gap: 7px; flex-wrap: wrap; }
 .exb-focuspick__tree { max-height: 300px; overflow-y: auto; padding-inline-end: var(--sp-1); }
 
-/* بخش‌بندی فرم افزودن/ویرایش کارت */
 .exb-form { display: flex; flex-direction: column; gap: var(--sp-4); }
 .exb-formsec {
   border: 1px solid var(--border); border-radius: var(--radius-md);
@@ -2609,12 +2520,11 @@ tr.wl-row--urgent > td:first-child {
 .exb-formsec__num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; border-radius: var(--radius-full); flex-shrink: 0;
-  background: var(--primary); color: var(--on-primary); font-size: var(--fs-xs); font-weight: 700; /* */
+  background: var(--primary); color: var(--on-primary); font-size: var(--fs-xs); font-weight: 700;
 }
 .exb-formsec__titles { min-width: 0; }
 .exb-formsec__title { font-size: var(--fs-sm); display: block; }
 
-/* جداکنندهٔ «برچسب دلخواه» زیر درخت واحد در فرم کارت */
 .exb-taxfree {
   margin-top: var(--sp-2);
   padding-top: var(--sp-3);
@@ -2622,7 +2532,6 @@ tr.wl-row--urgent > td:first-child {
 }
 .exb-taxfree .field__label { margin-bottom: 6px; display: block; }
 
-/* چیپ‌های «نوع کارت» در فرم — جایگزین select */
 .exb-fmtchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .exb-fmtchip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -2634,28 +2543,23 @@ tr.wl-row--urgent > td:first-child {
 .exb-fmtchip:hover { border-color: var(--primary); color: var(--primary); }
 .exb-fmtchip.is-active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
 
-/* پیکر طرح درمان — فیلتر هدف و بج هدف سطرها */
-/* .expick-focussel حذف شد (select هدف با پاپ‌اُور درخت جایگزین شده بود) */
 .expick-focus { display: inline-flex; align-items: center; gap: 3px; }
 
-/* پاپ‌اُور درخت واحد در پیکر تمرین (جایگزین select هدف و چیپ‌های تخت) */
 .expick-treebtn {
   display: inline-flex; align-items: center; gap: 7px;
   width: 100%; justify-content: flex-start; text-align: start;
 }
 .expick-treebtn__chev {
   display: inline-flex; margin-inline-start: auto;
-  transition: transform var(--fast); transform: rotate(270deg); /* S6-24: بسته=⌄ (قرارداد disclosure) */
+  transition: transform var(--fast); transform: rotate(270deg);
 }
-.expick-treebtn.is-open .expick-treebtn__chev { transform: rotate(90deg); } /* S6-24: باز=⌃ */
+.expick-treebtn.is-open .expick-treebtn__chev { transform: rotate(90deg); }
 .expick-treepanel {
   border: 1px solid var(--border); border-radius: var(--radius-md);
   padding: 2px; background: var(--surface);
 }
 
-/* درخت واحد در ناوبری کتابخانه: همان زبان، بدون سقف ارتفاع فرم */
 .exb-nav .exb-focuspick__tree { max-height: none; }
-/* S6-12: درخت کامل در موبایل اسکرول بلند نمی‌سازد */
 @media (max-width: 720px) {
   .exb-nav .exb-focuspick__tree { max-height: 46vh; overflow-y: auto; }
 }
@@ -2673,8 +2577,7 @@ tr.wl-row--urgent > td:first-child {
 .typegrid { display: flex; flex-direction: column; gap: var(--sp-4); }
 .typegrid__group { display: flex; flex-direction: column; gap: var(--sp-2); }
 .typegrid__group-title { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.typegrid__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--sp-2); } /* S3-23/S6-07 */
-/* S6-09: طول سطر توضیح سربرگ طرح درمان */
+.typegrid__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--sp-2); }
 .path-head .page-head__desc { max-width: 72ch; }
 .typegrid__badge { flex-shrink: 0; align-self: center; white-space: nowrap; }
 @media (max-width: 480px) {
@@ -2683,16 +2586,15 @@ tr.wl-row--urgent > td:first-child {
 }
 .typegrid__item {
   display: flex; align-items: center; gap: 9px; padding: 10px var(--sp-3);
-  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); /* Tier C */
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
   cursor: pointer; text-align: start;
   transition: border-color var(--fast), background var(--fast);
 }
-/* — : کارت + پشتوانهٔ علمی در یک سلول — */
 .typegrid__cell { display: flex; flex-direction: column; min-width: 0; }
 .typegrid__cell > .typegrid__item { flex: 1; }
 .typegrid__cell:has(> .science-guide) > .typegrid__item { border-radius: var(--radius-md) var(--radius-md) 0 0; }
 .typegrid__cell > .science-guide {
-  margin-top: 0; border: 1px solid var(--border); border-top: 1px dashed var(--border); /* --line توکن ارواح بود */
+  margin-top: 0; border: 1px solid var(--border); border-top: 1px dashed var(--border);
   border-radius: 0 0 var(--radius-md) var(--radius-md); padding: 7px var(--sp-3) 9px; background: var(--surface);
 }
 .card__body > .science-guide { margin-top: var(--sp-3); }
@@ -2704,7 +2606,7 @@ tr.wl-row--urgent > td:first-child {
 }
 .typegrid__icon--lg { width: 40px; height: 40px; }
 .typegrid__text { display: flex; flex-direction: column; min-width: 0; }
-.typegrid__text b { font-size: var(--fs-sm); line-height: var(--lh-ui, 1.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* F1 */
+.typegrid__text b { font-size: var(--fs-sm); line-height: var(--lh-ui, 1.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .clx { display: flex; flex-direction: column; gap: var(--sp-4); }
 
@@ -2743,7 +2645,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .clx-list li {
   display: flex; gap: 7px; align-items: flex-start;
-  font-size: var(--fs-sm); line-height: var(--lh-body, 1.8); color: var(--text-2); /* F1 */
+  font-size: var(--fs-sm); line-height: var(--lh-body, 1.8); color: var(--text-2);
 }
 .clx-list li svg { flex-shrink: 0; margin-top: var(--sp-1); color: var(--text-2); }
 
@@ -2770,7 +2672,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-crit__table { border-top: 1px solid var(--border); }
 .clx-crit__table td { vertical-align: top; }
 .clx-crit__grp { flex-shrink: 0; min-width: 24px; text-align: center; }
-.clx-crit__text { line-height: var(--lh-body, 1.8); /* F1: توکنی */ }
+.clx-crit__text { line-height: var(--lh-body, 1.8);  }
 
 .clx-path--active { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
 .clx-steps { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 6px; }
@@ -2785,7 +2687,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-step__dot {
   width: 20px; height: 20px; border-radius: var(--radius-full); flex-shrink: 0;
   border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center;
-  color: var(--on-success); background: transparent; transition: background var(--fast), border-color var(--fast), color var(--fast); /* A6: #fff خام هم اصلاح */
+  color: var(--on-success); background: transparent; transition: background var(--fast), border-color var(--fast), color var(--fast);
 }
 .clx-step__dot.is-done, .clx-step.is-done .clx-step__dot {
   background: var(--success); border-color: var(--success); color: var(--on-success);
@@ -2796,7 +2698,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-decision { margin-top: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .clx-decision__note {
   width: 100%; font-size: var(--fs-xs, 12px); color: var(--text-2);
-  background: var(--surface-2); border-radius: var(--radius-md); padding: 7px 10px; line-height: var(--lh-body, 1.8); /* F1 */
+  background: var(--surface-2); border-radius: var(--radius-md); padding: 7px 10px; line-height: var(--lh-body, 1.8);
 }
 
 .clx-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; margin-top: var(--sp-3); }
@@ -2808,27 +2710,23 @@ tr.wl-row--urgent > td:first-child {
   margin-top: var(--sp-2);
 }
 .form-intro {
-  font-size: var(--fs-xs, 12px); color: var(--text-2); line-height: var(--lh-relaxed, 1.95); /* F1 */
+  font-size: var(--fs-xs, 12px); color: var(--text-2); line-height: var(--lh-relaxed, 1.95);
   background: var(--surface-2, var(--bg-2));
   border-radius: var(--radius-md); padding: var(--sp-3);
   margin-bottom: var(--sp-2);
 }
 .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
-/* ۱.۲۷.۹۴ — این بلوک قبلاً unscoped بود و همهٔ چیپ‌های اپ (چیپ‌های هدف کارت‌ها، چیپ‌های
-   «پرونده‌های اخیر» داشبورد و…) را با فونت/پدینگ/پس‌زمینهٔ خودش می‌لغزاند (به‌دلیل ترتیب
-   فایل، بر .chip عمومی در components.css/views.css می‌پایید). مالکش فرم‌ساز است — به
-   ظرفِ خودش (.form-grid مودال formModal در ui.js) سقول شد تا چیپ عمومی دوباره حاکم شود. */
 .form-grid .chip {
   border: 1px solid var(--line); background: var(--surface); color: var(--text-1);
   border-radius: 999px; padding: 5px var(--sp-3); font-size: var(--fs-xs, 12px);
-  cursor: pointer; font-family: inherit; line-height: var(--lh-ui, 1.5); /* F1: کنترل تک‌خطی */
+  cursor: pointer; font-family: inherit; line-height: var(--lh-ui, 1.5);
   transition: background var(--fast), border-color var(--fast);
 }
 .form-grid .chip:hover { border-color: var(--brand); }
 .form-grid .chip.is-on { background: var(--brand-soft); border-color: var(--brand); font-weight: 700; color: var(--brand-deep); }
 .form-progress { margin: 0 0 var(--sp-2); font-size: var(--fs-xs, 12px); color: var(--text-2); }
 .form-progress__bar { height: 5px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: var(--sp-1); }
-.form-progress__fill { height: 100%; width: 100%; background: var(--brand); border-radius: 999px; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--normal); } /* E1: با هر کلید تایپ scaleX آپدیت می‌شود نه width */
+.form-progress__fill { height: 100%; width: 100%; background: var(--brand); border-radius: 999px; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--normal); }
 .clx-missing-btn {
   cursor: pointer; border: 1px dashed currentColor;
   white-space: normal; text-align: start; min-width: 0; max-width: 100%;
@@ -2845,7 +2743,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-journey__head strong { font-size: var(--fs-sm); }
 @media (max-width: 640px) {
   .clx-journey__steps { grid-template-columns: 1fr; }
-  .chip { padding: 7px var(--sp-3); } /* لمس راحت‌تر در موبایل */
+  .chip { padding: 7px var(--sp-3); }
 }
 
 @media (max-width: 640px) {
@@ -2855,11 +2753,11 @@ tr.wl-row--urgent > td:first-child {
 .st-chip {
   display: inline-flex; align-items: center;
   padding: 1px var(--sp-2); border-radius: var(--radius-full);
-  font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui, 1.5); /* F1: بج تک‌خطی */
+  font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui, 1.5);
   white-space: nowrap;
 }
 .st-chip--individual { background: var(--primary-soft); color: var(--on-primary-soft); }
-.st-chip--group { background: var(--success-soft); color: var(--on-success-soft); } /* جفت soft (S1-02) */
+.st-chip--group { background: var(--success-soft); color: var(--on-success-soft); }
 .st-chip--family_ed  { background: var(--warning-soft);  color: var(--on-warning-soft); }
 .st-chip--teacher_ed { background: var(--accent-soft);   color: var(--on-accent-soft); }
 .st-chip--mental_ot  { background: var(--error-soft);    color: var(--on-error-soft); }
@@ -2867,7 +2765,7 @@ tr.wl-row--urgent > td:first-child {
 .path-chip {
   display: inline-flex; align-items: center; gap: var(--sp-1);
   padding: 2px 10px; border-radius: var(--radius-full);
-  font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui, 1.5); /* F1: چیپ تک‌خطی */
+  font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui, 1.5);
   white-space: nowrap;
 }
 .path-chip--learning { background: var(--info-soft, var(--accent-soft)); color: var(--info, var(--accent)); }
@@ -2892,7 +2790,7 @@ tr.wl-row--urgent > td:first-child {
 .ot-domain-chip__pend { top: 4px; inset-inline-end: 6px; font-size: 10px; background: var(--primary); color: var(--on-primary); border-radius: 999px; padding: 0 5px; line-height: 16px; }
 
 .ot-progress { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.ot-progress__fill { display: block; height: 100%; width: 100%; background: var(--success); border-radius: 999px; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--normal); } /* E1 */
+.ot-progress__fill { display: block; height: 100%; width: 100%; background: var(--success); border-radius: 999px; transform: scaleX(0); transform-origin: 100% 50%; transition: transform var(--normal); }
 
 .ot-totals { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin: var(--sp-3) 0 var(--sp-2); }
 .ot-resume-hint { display: inline-flex; align-items: center; gap: var(--sp-1); }
@@ -2941,7 +2839,7 @@ tr.wl-row--urgent > td:first-child {
 
 .ot-domain-chip.is-priority { border-color: color-mix(in srgb, var(--warning) 55%, var(--line)); }
 .ot-domain-chip__prio {
-  position: absolute; top: 3px; inset-inline-start: 6px; font-size: 10px; line-height: 14px; /* F2: ۹ → کف نماد ۱۰ */
+  position: absolute; top: 3px; inset-inline-start: 6px; font-size: 10px; line-height: 14px;
   color: var(--warning);
 }
 .ot-priority-hint { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--text-2); }
@@ -3039,7 +2937,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-probe-wrap__head strong { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
 .clx-probe__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp-2); }
 .clx-probe .card__body { display: flex; flex-direction: column; gap: var(--sp-2); height: 100%; }
-.clx-probe.is-done { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); } /* قبلاً --line-strong ناموجود؛ حالا حالت «انجام‌شده» سبز */
+.clx-probe.is-done { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
 .clx-probe__metrics { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2); border: 1px solid var(--line); border-radius: var(--radius-sm, 8px); background: var(--surface-2, transparent); }
 .clx-probe__metric { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; min-width: 0; font-size: var(--fs-sm); }
 .clx-probe__metric b { font-variant-numeric: tabular-nums; }
@@ -3057,7 +2955,6 @@ tr.wl-row--urgent > td:first-child {
 .path-sessions .clx-sub__title {
   display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; min-width: 0;
 }
-/* فقط آخرین دکمه ردیف پر می‌شود؛ با دو دکمه (افزودن جلسه + گزارش دوره) وسطِ ردیف نمی‌ماند */
 .path-sessions .clx-sub__title .btn { margin-inline-start: 0; }
 .path-sessions .clx-sub__title .btn:last-of-type { margin-inline-start: auto; }
 .path-session {
@@ -3078,23 +2975,19 @@ tr.wl-row--urgent > td:first-child {
 .path-session__placeholder { border: 1px dashed var(--line); border-radius: var(--radius-md, 10px); padding: var(--sp-2, 10px); }
 .path-session__next { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--sp-2); }
 
-/* قاعدهٔ مردهٔ .path-session__items حذف شد ( جایگزین: .path-session__cards) */
 .path-session__item {
-  font-size: var(--fs-xs); color: var(--ink-2); line-height: var(--lh-body, 1.8); /* F1 · fallback میراثی حذف */
+  font-size: var(--fs-xs); color: var(--ink-2); line-height: var(--lh-body, 1.8);
   padding-inline-start: 9px; border-inline-start: 3px solid var(--line); min-width: 0;
 }
-/* پاکسازی یکجای fallbackهای پالت میراثی (#7c5cff بنفش Tailwind، #2e7d32 سبز Material، …) — همهٔ توکن‌ها زنده‌اند */
 .path-session__item b { color: var(--ink); font-weight: 700; }
 .path-session__item--exercise { border-inline-start-color: var(--primary); }
 .path-session__item--homework { border-inline-start-color: var(--warn); }
 .path-session__item--game { border-inline-start-color: var(--success); }
 .path-session__item--event { border-inline-start-color: var(--info); }
 .path-session__item--instruction { border-inline-start-color: var(--ink-3); }
-.path-session__item--probe { border-inline-start-color: var(--accent); } /* پراپ جلسه‌ای */
-.path-session__item--family { border-inline-start-color: var(--danger); } /* آموزش خانواده */
+.path-session__item--probe { border-inline-start-color: var(--accent); }
+.path-session__item--family { border-inline-start-color: var(--danger); }
 
-/* ─── نقشهٔ ابعادی: ردیف کارت = [grip 14] [type 118] [text 1fr] [chip auto] [done auto] [del 28]
-   gap: --sp-2 · padding-block: 5px · radius: --radius-sm · درگ: opacity .55 + خط‌چین --primary ─── */
 .path-session__cards { display: flex; flex-direction: column; gap: 3px; margin-top: var(--sp-1); min-width: 0; }
 .path-session__card {
   display: flex; align-items: flex-start; gap: 7px; min-width: 0;
@@ -3116,12 +3009,11 @@ tr.wl-row--urgent > td:first-child {
 .path-session.is-dragging { opacity: .55; outline: 1px dashed var(--primary); border-radius: var(--radius-sm); }
 .path-session.is-over { background: var(--primary-soft); }
 .path-session__goal, .path-session__crit { font-size: var(--fs-xs); }
-.path-session__crit { color: var(--accent-strong); } /* accent متن‌grade (۲٫۱۸ روی surface-2 بود) */
+.path-session__crit { color: var(--accent-strong); }
 .path-session__outcome { color: var(--success); }
 .path-session__hint { margin: 2px 0 var(--sp-1); }
 .path-sessions__rows { display: flex; flex-direction: column; min-width: 0; }
 
-/* ─── ویرایشگر کارت جلسه (طرح درمان + پنل پرونده) ─── */
 .plan-cards-wrap { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .plan-cards { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
 .plan-cards__empty { padding: var(--sp-2); border: 1px dashed var(--line); border-radius: var(--radius-sm); }
@@ -3162,7 +3054,6 @@ tr.wl-row--urgent > td:first-child {
   padding: 10px var(--sp-3); min-width: 0;
 }
 .tpl-session__head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
-/* ۱.۲۵.۱۰ — دکمه‌های بالا/پایین جابه‌جایی جلسه (جایگزین لمسیِ درگ) */
 .tpl-session__move { flex: none; padding: var(--sp-1) 7px; }
 .tpl-session__num { font-weight: 700; font-size: var(--fs-sm); }
 .tpl-session .field { margin-bottom: var(--sp-2); }
@@ -3217,7 +3108,7 @@ tr.wl-row--urgent > td:first-child {
 .tpl-card__sessions { display: flex; flex-direction: column; gap: var(--sp-1); border-top: 1px dashed var(--line); padding-top: 7px; }
 .tpl-card__session { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-sm); }
 .tpl-card__actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-.tpl-card__actions .btn { width: 100%; } /* ۱.۲۵.۱۰: سه کنش هم‌عرض — قبلاً پهنای ناهم‌سنجِ شناور می‌ساختند */
+.tpl-card__actions .btn { width: 100%; }
 
 @media (max-width: 720px) {
   .tpl-card { flex-direction: column; }
@@ -3231,7 +3122,7 @@ tr.wl-row--urgent > td:first-child {
 .pb-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .pb-podium__card {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); text-align: center;
-  padding: 14px 10px; border: 1px solid var(--border); border-radius: var(--radius-xl); /* Tier A */
+  padding: 14px 10px; border: 1px solid var(--border); border-radius: var(--radius-xl);
   background: var(--surface); box-shadow: var(--shadow-1);
 }
 .pb-podium__card--1 { border-color: var(--warn); background: linear-gradient(180deg, rgba(201,162,39,.10), transparent); }
@@ -3241,7 +3132,7 @@ tr.wl-row--urgent > td:first-child {
 .pb-podium__score { font-size: var(--fs-lg); font-weight: 700; }
 .pb-podium__meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
 
-.pb-board { display: flex; flex-direction: column; box-shadow: var(--shadow-1); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); /* Tier A */ overflow: hidden; }
+.pb-board { display: flex; flex-direction: column; box-shadow: var(--shadow-1); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);  overflow: hidden; }
 .pb-rowwrap { border-bottom: 1px solid var(--line); }
 .pb-rowwrap:last-child { border-bottom: 0; }
 .pb-row {
@@ -3251,7 +3142,7 @@ tr.wl-row--urgent > td:first-child {
 }
 .pb-row:hover { background: color-mix(in srgb, var(--primary) 5%, transparent); }
 .pb-row.is-me { background: color-mix(in srgb, var(--primary) 8%, transparent); }
-.pb-row__rank { font-weight: 700; color: var(--text-2); } /* --text-sub/--muted توکن ارواح بودند */
+.pb-row__rank { font-weight: 700; color: var(--text-2); }
 .pb-row__name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pb-row__name b { display: flex; gap: 6px; align-items: center; }
 .pb-you { font-size: var(--fs-xs); }
@@ -3271,7 +3162,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-syn__badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .clx-syn__lead {
   display: flex; align-items: flex-start; gap: 7px;
-  font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text-2); /* F1 */
+  font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text-2);
   background: var(--surface-2); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-3);
 }
 .clx-syn__lead svg { flex-shrink: 0; margin-top: var(--sp-1); color: var(--text-3); }
@@ -3285,7 +3176,7 @@ tr.wl-row--urgent > td:first-child {
   background: var(--surface-2); padding: 10px var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2);
 }
 .clx-syn__primarytitle { font-size: var(--fs-md, 15px); font-weight: 700; color: var(--text); }
-.clx-syn__rationale { font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text-2); } /* F1 */
+.clx-syn__rationale { font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text-2); }
 .clx-syn__tophypo {
   display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
   border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
@@ -3303,9 +3194,8 @@ tr.wl-row--urgent > td:first-child {
 }
 .clx-syn__candidates > summary:hover { color: var(--primary); border-color: var(--primary); }
 .clx-syn__candidates[open] > summary { margin-bottom: var(--sp-2); }
-/* قواعد مردهٔ .clx-syn__conflicts/.clx-syn__flags حذف شد (هیچ رندری این کلاس‌ها را نمی‌سازد) */
 .clx-syn__actions { margin: 6px 0 0; padding-inline-start: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-1); }
-.clx-syn__actions li { font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text); } /* F1 */
+.clx-syn__actions li { font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text); }
 .clx-syn__caps { margin-top: 6px; font-size: var(--fs-xs, 12px); color: var(--text-3); }
 .clx-syn__primaryact { margin-top: var(--sp-3); }
 .clx-syn__engine { margin-top: var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md); }
@@ -3352,7 +3242,7 @@ tr.wl-row--urgent > td:first-child {
 }
 .clx-wcmp__head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .clx-wcmp__head strong { font-size: var(--fs-sm); color: var(--text); }
-.clx-wcmp__note { font-size: var(--fs-xs, 12px); line-height: var(--lh-body, 1.8); color: var(--text-2); } /* F1 */
+.clx-wcmp__note { font-size: var(--fs-xs, 12px); line-height: var(--lh-body, 1.8); color: var(--text-2); }
 .clx-wcmp__skipped { margin-top: var(--sp-2); }
 .clx-wcmp__skipped > summary {
   cursor: pointer; user-select: none; width: fit-content; max-width: 100%;
@@ -3375,10 +3265,10 @@ tr.wl-row--urgent > td:first-child {
   list-style: none;
 }
 .clx-wpair__more > summary::-webkit-details-marker { display: none; }
-.clx-wpair__text { font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text-2); } /* F1 */
+.clx-wpair__text { font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text-2); }
 .clx-wpair__advice {
   display: flex; align-items: flex-start; gap: 6px;
-  font-size: var(--fs-xs, 12px); line-height: var(--lh-body, 1.8); color: var(--on-accent-soft); /* F1 */
+  font-size: var(--fs-xs, 12px); line-height: var(--lh-body, 1.8); color: var(--on-accent-soft);
   background: var(--accent-soft); border-radius: var(--radius-md); padding: 7px 10px;
 }
 .clx-wpair__advice svg { flex-shrink: 0; margin-top: 3px; }
@@ -3386,7 +3276,7 @@ tr.wl-row--urgent > td:first-child {
 .clx-wconn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .clx-wconn li {
   display: flex; align-items: flex-start; gap: var(--sp-2);
-  font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text); /* F1 */
+  font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); color: var(--text);
 }
 .clx-wconn li svg { flex-shrink: 0; margin-top: 5px; color: var(--primary); }
 .clx-wconn__empty {
@@ -3404,8 +3294,6 @@ tr.wl-row--urgent > td:first-child {
 
 .clxacc-flow { display: flex; flex-direction: column; gap: var(--sp-3); }
 
-/* استایل‌های دولایهٔ / (نوار سفر .clx-layers + سرگروه .clx-layer) حذف شد:
-   ظاهر تفسیر بالینی یک آکاردئون پیوستهٔ تک‌ردیفه است — مدل دولایه فقط پشت صحنه (design.md §۳). */
 
 .clxacc {
   background: var(--surface);
@@ -3437,7 +3325,7 @@ tr.wl-row--urgent > td:first-child {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .clxacc__chips { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
-.clxacc__act { flex-shrink: 0; } /* حداکثر یک CTA کوچک — دکمه از .btn سراسری می‌آید */
+.clxacc__act { flex-shrink: 0; }
 
 .clxacc__chev {
   flex-shrink: 0; display: inline-block; line-height: 0; color: var(--text-3);
@@ -3476,7 +3364,7 @@ tr.wl-row--urgent > td:first-child {
   display: inline-flex; align-items: center; gap: var(--sp-1);
   padding: 1px var(--sp-2); border-radius: var(--radius-full);
   background: var(--surface-3); color: var(--text-2);
-  font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui, 1.5); /* F1: بج تک‌خطی */
+  font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui, 1.5);
   white-space: nowrap; flex-shrink: 0;
 }
 
@@ -3502,7 +3390,7 @@ tr.wl-row--urgent > td:first-child {
 
 @media (max-width: 480px) {
   .clxacc__head { flex-wrap: wrap; padding: 10px var(--sp-3); }
-  .clxacc__glance { white-space: normal; } /* اجازهٔ ۲ خط */
+  .clxacc__glance { white-space: normal; }
   .clxacc__act, .clxacc__act > .btn { width: 100%; justify-content: center; min-height: 44px; }
   .clxacc__num { width: 26px; height: 26px; }
   .clxacc__body { padding: var(--sp-3); }
@@ -3540,7 +3428,6 @@ tr.wl-row--urgent > td:first-child {
 .expick-owner { cursor: default; padding: 1px var(--sp-2); font-size: var(--fs-xs); }
 .expick-owner:hover, .expick-owner:active { border-color: var(--border); color: var(--text-2); }
 .expick-owner .staff-chip__dot { width: 8px; height: 8px; }
-/* .exb-attrib و .exb-check حذف شدند (رندر قدیم فرم، جایگزین‌شده با فرم ) */
 .exb-preview { display: flex; flex-direction: column; gap: var(--sp-2); }
 .exb-preview__status { font-size: var(--fs-xs); color: var(--text-3); min-height: 1.2em; }
 .exb-preview__stage {
@@ -3731,15 +3618,10 @@ tr.wl-row--urgent > td:first-child {
 .pr-verdict--bad { color: var(--error); }
 .pr-verdict--flat { color: var(--text-2); }
 
-.pr-note { font-size: var(--fs-xs); color: var(--text-3); line-height: var(--lh-relaxed, 1.95); border-top: 1px dashed var(--border); padding-top: var(--sp-2); margin-top: var(--sp-2); } /* F1 */
+.pr-note { font-size: var(--fs-xs); color: var(--text-3); line-height: var(--lh-relaxed, 1.95); border-top: 1px dashed var(--border); padding-top: var(--sp-2); margin-top: var(--sp-2); }
 
 .pr-foot { border-top: 1px solid var(--border); padding-top: var(--sp-2); font-size: var(--fs-xs); color: var(--text-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 
-/* ─── گزارش دوره‌ای طرح درمان (progress-report?pathway=) ───
-   نقشهٔ ابعادی: نوار بازه = [chip×۳ auto] با گپ --sp-2 · ردیف انتخابگر = [نام 1fr] [دکمه auto]
-   جدول جلسات = [جلسه 76] [هدف 1fr] [معیار 1fr] [وضعیت 90] [انجام 84] [نتیجه 1.2fr] [کارت‌ها 1.5fr]
-   سطر کارت = [علامت 16] [متن 1fr] با گپ ۴px · خلاصهٔ خانواده = --surface-2 + --radius-md
-   + پدینگ --sp-4 + متن --fs-md با --lh-relaxed () ─── */
 .pr-period { display: inline-flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .pr-path-picker__list { display: flex; flex-direction: column; min-width: 0; }
 .pr-path-picker__row {
@@ -3755,28 +3637,24 @@ tr.wl-row--urgent > td:first-child {
   margin: 0; padding: var(--sp-4);
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md);
   font-size: var(--fs-md); color: var(--text-1);
-  line-height: var(--lh-relaxed, 1.95); /* خواندن بلند برای پاراگراف ارائه به خانواده */
+  line-height: var(--lh-relaxed, 1.95);
 }
 .pr-cards { display: flex; flex-direction: column; gap: 2px; margin-top: var(--sp-1); min-width: 0; }
 .pr-cards-line {
-  font-size: var(--fs-2xs); line-height: var(--lh-snug, 1.6); /* کف ۱۲px متن فارسی */
+  font-size: var(--fs-2xs); line-height: var(--lh-snug, 1.6);
   color: var(--text-2); min-width: 0;
 }
 .pr-cards-line.is-done { color: var(--success); }
 
 .chart--line { width: 100%; }
 .chart__line { stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.chart__area { opacity: 1; } /* C9: ناحیهٔ زیر منحنی (fill از defs گرادیان توکن‌محور) */
+.chart__area { opacity: 1; }
 .chart__dot { fill: var(--primary); }
 .chart__dot--last { fill: var(--primary); stroke: var(--surface); stroke-width: 2; }
 .chart__dot-halo { fill: var(--primary); opacity: 0.16; }
 .chart__lastval { fill: var(--text); font-size: var(--fs-xs); font-weight: 700; font-family: inherit; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
-.chart__axis { font-size: var(--fs-2xs); fill: var(--text-3); font-family: inherit; } /* C2 */
+.chart__axis { font-size: var(--fs-2xs); fill: var(--text-3); font-family: inherit; }
 
-/* ─── پایش پیشروی SLD: پنل «پیشروی پراپ» در برنامهٔ جلسه به جلسه ───
-   نقشهٔ ابعادی: سربرگ details = [آیکون auto] [عنوان 1fr] [بج‌ها auto] با گپ --sp-2
-   ردیف فرم = [metric 1fr] [value 88px] [unit 76px] [date 112px] [submit auto] + ردیف دوم جلسه به پهنای کامل
-   گپ --sp-2 · شعاع --radius-sm · خط ملاک چارت = خط‌چین var(--warning) 6 4 · نوار ابزار = [انتخاب سنجه 1fr] [ملاک auto] ─── */
 .path-probes {
   margin-top: var(--sp-2);
   border: 1px solid var(--line);
@@ -3813,15 +3691,13 @@ tr.wl-row--urgent > td:first-child {
 .path-probes__session { grid-column: 1 / -1; min-width: 0; }
 .path-probes__cardbtn { flex-shrink: 0; }
 .chart__threshold-line { stroke: var(--warning); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.chart__threshold-label { font-size: var(--fs-2xs); fill: var(--warn); font-family: inherit; } /* C16: ۱۰px + warning روشن ۳٫۴ بود */
+.chart__threshold-label { font-size: var(--fs-2xs); fill: var(--warn); font-family: inherit; }
 
 @media (max-width: 720px) {
   .path-probes__form { grid-template-columns: minmax(0, 1fr) 88px; }
   .path-probes__session { grid-column: span 2; }
 }
 
-/* ─── ۱.۲۵.۰۵ — نمون‌برگ‌ها و اسناد (docs): از تزریق JS (ensureStyles) به اینجا بازگشت —
-   منبع یگانهٔ استایل با توکن‌های طراحی، هم‌الگوی fin-* در ۱.۲۵.۰۴ ─── */
 .docs-root { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
 .docs-toolbar { display: flex; flex-direction: column; gap: var(--sp-3); }
 .docs-tools-row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; min-width: 0; }
@@ -3845,8 +3721,8 @@ tr.wl-row--urgent > td:first-child {
 .docs-cat--other { background: var(--surface-3); color: var(--text-2); }
 .docs-tags { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
 .docs-tag { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-full); padding: 2px 9px; white-space: nowrap; }
-.docs-fmt { display: inline-flex; align-items: center; font-size: var(--fs-2xs); font-weight: 800; letter-spacing: 0; padding: 2px 7px; border-radius: var(--radius-xs); white-space: nowrap; } /* S8-20: کف ۱۲px؛ اتصال حروف برای برچسب فارسی */
-.docs-fmt--lat { letter-spacing: 0.3px; } /* S8-20: فاصلهٔ حروف فقط برای برچسب لاتین */
+.docs-fmt { display: inline-flex; align-items: center; font-size: var(--fs-2xs); font-weight: 800; letter-spacing: 0; padding: 2px 7px; border-radius: var(--radius-xs); white-space: nowrap; }
+.docs-fmt--lat { letter-spacing: 0.3px; }
 .docs-fmt--pdf { background: var(--error-soft); color: var(--error); }
 .docs-fmt--img { background: var(--success-soft); color: var(--success); }
 .docs-fmt--doc { background: var(--primary-soft); color: var(--on-primary-soft); }
@@ -3879,12 +3755,11 @@ tr.wl-row--urgent > td:first-child {
   .docs-detail { padding: var(--sp-4); }
 }
 
-/* C15: گزارش چاپی در تم تاریک متن روشن روی کاغذ سفید می‌برد؛ توکن‌های روشن در چاپ تحمیل می‌شود */
 @media print {
   :root, :root[data-theme='dark'] {
     color-scheme: light;
     --bg: #F7F3EA; --surface: #FFFDF8; --surface-2: #F0ECE3; --surface-3: #E8E4DB;
-    --border: #D0CABB; --border-1: #D0CABB; --border-strong: #968B76; /* M1 POLISH-4: آینهٔ تم روشن (۱.۲۷.۳۱) */
+    --border: #D0CABB; --border-1: #D0CABB; --border-strong: #968B76;
     --text: #171B20; --text-1: #171B20; --text-2: #575F66; --text-3: #4F565C;
     --primary: #0D72A8; --primary-hover: #0B6798; --primary-soft: #E4F1FA;
     --on-primary: #FFFFFF; --on-primary-soft: #0D5780; --focus: #0D72A8;
@@ -3928,18 +3803,13 @@ tr.wl-row--urgent > td:first-child {
   .chart--line { break-inside: avoid; }
 }
 
-/* ═════════ کلر بوک مرکز · بازطراحی ═════════ */
 
-/* رفع باگ ریشه‌ای: وقتی CSS خودمان display گرید/فلکس می‌دهد، صفت hidden بی‌اثر می‌شد
-   (پاپ‌آپ چاپ همیشه باز بود و جزئیات فازها همیشه باز) — اکنون hidden همیشه برنده است */
 .cb-root [hidden] { display: none !important; }
 
 .cb-root { display: flex; flex-direction: column; gap: var(--sp-4); }
 
-/* — سربرگ و نوار ابزار — */
 .cb-toolbar { display: flex; flex-direction: column; gap: var(--sp-3); align-items: stretch; }
 
-/* ۱.۱۰.۰ — انتخابگر چیدمان کلاژ آلبوم (مودال چاپ) */
 .cb-album-opts { display: grid; gap: var(--sp-2); margin: 0; }
 .cb-album-opts__desc { margin: 0 0 var(--sp-1); color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); }
 .cb-album-opt {
@@ -3954,19 +3824,18 @@ tr.wl-row--urgent > td:first-child {
 .cb-album-opt span { font-size: var(--fs-xs); color: var(--text-3); }
 .cb-album-opt.is-active span { color: var(--on-primary-soft); opacity: 0.85; }
 
-/* فیلترها: پنل دسته‌بندی‌شده به‌جای ردیف شلوغ */
 .cb-filters {
   display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: flex-start;
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
 }
 .cb-fgroup { display: grid; gap: 6px; min-width: 0; }
-.cb-fgroup__label { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-3); letter-spacing: 0; /* S8-01: کف ۱۲px + -F4 */ }
+.cb-fgroup__label { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-3); letter-spacing: 0;  }
 .cb-fgroup__row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 .cb-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cb-chip { cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); display: inline-flex; align-items: center; gap: var(--sp-1); }
-.cb-chip.is-active { background: var(--primary-soft); border-color: var(--primary); color: var(--on-primary-soft); font-weight: 600; } /* primary-hover روی soft ≈۳٫۴ (S8-02) */
+.cb-chip.is-active { background: var(--primary-soft); border-color: var(--primary); color: var(--on-primary-soft); font-weight: 600; }
 .cb-chip--tag { font-size: var(--fs-xs); }
 
 .cb-range { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -3974,7 +3843,6 @@ tr.wl-row--urgent > td:first-child {
 .cb-range__label { color: var(--text-3); font-size: var(--fs-sm); }
 .cb-search { min-width: 210px; }
 
-/* — خط زمانی — هندسهٔ واحد: خط در ۱۳→۱۶px از لبه، همهٔ نقاط مرکزشان روی ۱۴٫۵px — */
 .cb-timeline-wrap { position: relative; }
 .cb-timeline { position: relative; padding-inline-start: 44px; }
 .cb-timeline::before {
@@ -3999,9 +3867,8 @@ tr.wl-row--urgent > td:first-child {
 .cb-month.is-now .cb-month__dot { border-color: var(--accent); }
 .cb-month.is-now .cb-month__label { border-color: var(--accent); color: var(--accent-hover); background: var(--accent-soft); }
 
-/* — کارت‌ها — */
 .cb-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); /* Tier C (قبلاً ۱۲px) */
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
   padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); position: relative;
 }
 .cb-card::before {
@@ -4015,7 +3882,7 @@ tr.wl-row--urgent > td:first-child {
 .cb-card__title { font-size: var(--fs-md); font-weight: 700; margin: 0; }
 .cb-card__date { color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; }
 .cb-card__bodywrap { margin-top: var(--sp-2); }
-.cb-card__body { color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); /* F1 */ margin: 0; }
+.cb-card__body { color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95);  margin: 0; }
 .cb-morelink { background: none; border: none; color: var(--primary); cursor: pointer; font-size: var(--fs-xs); padding: 0; margin-top: 2px; }
 .cb-card__actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px dashed var(--border); }
 .cb-danger:hover { color: var(--danger) !important; border-color: var(--danger) !important; }
@@ -4026,8 +3893,6 @@ tr.wl-row--urgent > td:first-child {
   padding: 3px 10px; color: var(--text-2);
 }
 
-/* — فاز برنامه: زبان بصری تمیز به‌جای خاکستری‌کردن همه‌چیز —
-   planned = خط‌چین و پس‌زمینهٔ ملایم · active = حاشیهٔ accent · done = حاشیهٔ سبز و نقطهٔ سبز */
 .cb-card--plan { background: var(--surface-2); border: 1.5px dashed var(--border); }
 .cb-card--plan::before { border-color: var(--text-3); }
 .cb-card--plan.is-active { background: var(--surface); border: 1.5px solid var(--accent); }
@@ -4039,32 +3904,31 @@ tr.wl-row--urgent > td:first-child {
 .cb-badge--plan { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); }
 .cb-status { font-size: var(--fs-xs); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); white-space: nowrap; }
 .cb-status--planned { background: var(--surface-3); color: var(--text-2); }
-.cb-status--active { background: var(--accent-soft); color: var(--on-accent-soft); } /* accent-hover روی soft ≈۲٫۷ (S8-03) */
-.cb-status--done { background: var(--success-soft); color: var(--on-success-soft); } /* */
+.cb-status--active { background: var(--accent-soft); color: var(--on-accent-soft); }
+.cb-status--done { background: var(--success-soft); color: var(--on-success-soft); }
 .cb-now {
-  font-size: var(--fs-xs); font-weight: 800; color: var(--on-accent-soft); /* هم‌خانوادهٔ cb-status--active */
+  font-size: var(--fs-xs); font-weight: 800; color: var(--on-accent-soft);
   background: var(--accent-soft); border-radius: var(--radius-full); padding: 3px 10px;
-  animation: cbPulse 2.2s ease-in-out 3 both; /* A16: بی‌نهایت نبض نویز جلسهٔ بلند بود؛ سه نبض بعد سکوت */
+  animation: cbPulse 2.2s ease-in-out 3 both;
 }
 @keyframes cbPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
 .cb-plan__evidence { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); flex-wrap: wrap; }
-.cb-plan__count { font-size: var(--fs-xs); color: var(--on-success-soft); font-weight: 700; } /* سبز خالص روی surface-2 ≈۳٫۳ (S8-04) */
+.cb-plan__count { font-size: var(--fs-xs); color: var(--on-success-soft); font-weight: 700; }
 .cb-plan__empty { font-size: var(--fs-xs); color: var(--text-3); }
 .cb-plan__thumb {
-  width: 42px; height: 42px; border-radius: var(--radius-xs); border: 1px solid var(--border); /* میکرو */
+  width: 42px; height: 42px; border-radius: var(--radius-xs); border: 1px solid var(--border);
   background-size: cover; background-position: center; background-color: var(--surface-3);
 }
 .cb-plan__thumb.is-loaded { cursor: default; }
 .cb-plan__details { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dashed var(--border); display: grid; gap: var(--sp-2); }
-.cb-plan__sec { font-size: var(--fs-sm); color: var(--text-2); margin: 0; line-height: var(--lh-relaxed, 1.95); } /* F1 */
+.cb-plan__sec { font-size: var(--fs-sm); color: var(--text-2); margin: 0; line-height: var(--lh-relaxed, 1.95); }
 .cb-plan__sec b { color: var(--text-1); display: block; margin-bottom: 2px; }
 .cb-plan__sec--empty { color: var(--text-3); font-style: italic; }
 
-/* — جای‌خالی ماه‌های بدون فعالیت: تاریخ و خط همیشه دیده می‌شوند — */
 .cb-empty-slot {
   position: relative; margin-bottom: var(--sp-3);
-  border: 1.5px dashed var(--border); border-radius: var(--radius-md); /* Tier C */
+  border: 1.5px dashed var(--border); border-radius: var(--radius-md);
   padding: 13px var(--sp-4); color: var(--text-3); font-size: var(--fs-sm);
   background: transparent;
 }
@@ -4078,39 +3942,35 @@ tr.wl-row--urgent > td:first-child {
 .cb-empty-hint {
   display: flex; gap: 10px; align-items: flex-start;
   padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); /* Tier C */
-  color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); /* F1 */
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md);
+  color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95);
 }
 .cb-empty-hint svg { flex-shrink: 0; color: var(--primary); margin-top: 5px; }
 .cb-empty-hint b { color: var(--text-1); }
 
-/* — رسانهٔ رویداد — */
 .cb-media { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 .cb-thumb {
-  width: 92px; height: 92px; border-radius: var(--radius-sm); border: 1px solid var(--border); /* کنترل کوچک */
+  width: 92px; height: 92px; border-radius: var(--radius-sm); border: 1px solid var(--border);
   background-size: cover; background-position: center; background-color: var(--surface-2);
   cursor: zoom-in; position: relative; padding: 0; overflow: hidden;
 }
-/* ۱.۱۰.۰ — ریشه‌کنی «پیش‌نمایش نشون نمی‌دهد»: JS نشانی عکس را در --img می‌گذارد؛ بدون این قاعده
-   بندانگشتی همیشه خاکستری می‌ماند (cb-plan__thumb مستقیم backgroundImage می‌گذارد و سالم بود) */
 .cb-thumb.is-loaded { background-image: var(--img); }
 .cb-thumb__cap {
   position: absolute; inset-inline: 0; bottom: 0; padding: 2px 6px;
   background: linear-gradient(transparent, rgba(0,0,0,0.65)); color: #fff;
-  font-size: var(--fs-2xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; /* S8-09: کپشن پیوست */
+  font-size: var(--fs-2xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start;
 }
 .cb-doc {
   display: inline-flex; align-items: center; gap: 6px; padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); /* */
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2);
   cursor: pointer; font-size: var(--fs-xs); color: var(--text-2); max-width: 240px;
 }
 .cb-doc:hover { border-color: var(--primary); color: var(--primary-hover); }
 .cb-doc__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cb-doc__size { color: var(--text-3); font-size: var(--fs-2xs); white-space: nowrap; } /* S8-09 */
+.cb-doc__size { color: var(--text-3); font-size: var(--fs-2xs); white-space: nowrap; }
 
 .cb-more { display: flex; justify-content: center; margin-top: var(--sp-3); }
 
-/* — فایل‌آپلود و فرم — */
 .cb-form { display: grid; gap: var(--sp-3); }
 .cb-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .cb-form__grid--3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -4123,31 +3983,27 @@ tr.wl-row--urgent > td:first-child {
 .cb-uploadlist { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
 .cb-uploadlist__row {
   display: flex; align-items: center; gap: 10px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border);
-  border-radius: var(--radius-sm); background: var(--surface-2); /* */
+  border-radius: var(--radius-sm); background: var(--surface-2);
 }
 .cb-uploadlist__thumb { width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-xs); }
 .cb-uploadlist__meta { display: grid; gap: var(--sp-1); flex: 1; min-width: 0; }
 .cb-progress { color: var(--primary-hover); font-size: var(--fs-sm); min-height: 20px; margin: 0; font-weight: 600; }
 
-/* — نمایشگر عکس — */
 .cb-viewer { display: grid; gap: var(--sp-3); }
 .cb-viewer__img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: var(--radius-sm); background: var(--surface-2); }
 .cb-viewer__meta { display: flex; gap: 10px; align-items: baseline; }
 
-/* — مدیریت تقویم اجرایی — */
 .cb-plansmgr { display: grid; gap: var(--sp-2); max-height: 55vh; overflow: auto; padding: 2px; }
 .cb-plansmgr__row {
   display: flex; align-items: center; gap: 10px; padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); /* */
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2);
 }
 .cb-plansmgr__main { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .cb-plansmgr__main b { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-plansmgr__main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-plansmgr__row .select { flex-shrink: 0; max-width: 132px; }
 .cb-plansmgr__ops { display: flex; gap: var(--sp-1); }
-/* منوی چاپ/ابزار کلر بوک با الگوی مشترک row-menu (components.css) جایگزین شد — UX-ممیزی فاز ۳ */
 
-/* ═════════ چاپ کلر بوک ═════════ */
 
 #cb-print-root { display: none; }
 body.cb-printing .shell { display: none !important; }
@@ -4185,9 +4041,6 @@ body.cb-printing #cb-print-root { display: block; }
 #cb-print-root .cbp-fig img { width: 100%; height: 46mm; object-fit: cover; border-radius: 4px; border: 0.5px solid #ccc; }
 #cb-print-root .cbp-fig figcaption { font-size: 9pt; color: #444; text-align: center; margin-top: 3px; }
 
-/* ══════════ ۱.۱۰.۰ — کلاژ آلبوم: صفحه‌های ۲/۳/۴ عکس در صفحه ══════════
-   هر گروه عکس یک «صفحه» مستقل است: ارتفاع ثابت نزدیک کل صفحهٔ A4 (با حاشیهٔ چاپ)،
-   شکست صفحهٔ اجباری پس از هر گروه؛ عکس whole-frame وسط‌چین (contain) با کپشن زیر آن. */
 #cb-print-root .cbp-page {
   display: grid; gap: 5mm; height: 252mm; margin: 6mm 0;
   break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid;
@@ -4214,15 +4067,11 @@ body.cb-printing #cb-print-root { display: block; }
 #cb-print-root .cbp-table__text { font-size: 9pt; line-height: 1.7; }
 #cb-print-root .cbp--landscape { page: landscape; }
 
-/* ═══════════════════════════════════════════════════════════════
-   درون‌ریزی اکسل (ویزارد چهارگامی) — imp-*
-   ═══════════════════════════════════════════════════════════════ */
 
 .imp-root { display: flex; flex-direction: column; gap: var(--sp-4); min-height: 320px; }
 .imp-root .modal__body { display: flex; flex-direction: column; }
 .modal--wide .imp-root { max-width: 100%; }
 
-/* نوار گام‌ها */
 .imp-steps {
   display: flex; align-items: center; gap: var(--sp-1);
   padding: var(--sp-2) 0 var(--sp-1);
@@ -4237,7 +4086,7 @@ body.cb-printing #cb-print-root { display: block; }
   font-size: var(--fs-xs); font-weight: 700; flex: 0 0 auto;
   background: var(--surface-3); color: var(--text-3);
   border: 1.5px solid var(--border);
-  transition: background var(--fast), color var(--fast), border-color var(--fast); /* A7 */
+  transition: background var(--fast), color var(--fast), border-color var(--fast);
 }
 .imp-step__label { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
 .imp-step__line { flex: 1; height: 1.5px; background: var(--border); margin: 0 var(--sp-2); min-width: 14px; }
@@ -4249,12 +4098,11 @@ body.cb-printing #cb-print-root { display: block; }
   background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent);
 }
 
-/* گام ۱ — کارت‌های دریافت قالب */
-.imp-hint { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); } /* F1 */
+.imp-hint { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); }
 .imp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .imp-card {
   display: flex; align-items: center; gap: var(--sp-3); text-align: start;
-  padding: var(--sp-4); border: 1.5px solid var(--border); border-radius: var(--radius-xl); /* Tier A */
+  padding: var(--sp-4); border: 1.5px solid var(--border); border-radius: var(--radius-xl);
   background: var(--surface); cursor: pointer; font: inherit; color: inherit;
   transition: border-color var(--fast), box-shadow var(--fast), transform var(--fast);
 }
@@ -4267,12 +4115,12 @@ body.cb-printing #cb-print-root { display: block; }
 }
 .imp-card__txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .imp-card__txt b { font-size: var(--fs-sm); }
-.imp-card__txt small { color: var(--text-3); font-size: var(--fs-xs); line-height: var(--lh-body, 1.8); } /* F1 */
+.imp-card__txt small { color: var(--text-3); font-size: var(--fs-xs); line-height: var(--lh-body, 1.8); }
 
 .imp-tips {
   margin: 0; padding: var(--sp-3) var(--sp-4);
   background: var(--surface-2, var(--surface-3)); border-radius: var(--radius-md);
-  color: var(--text-2); font-size: var(--fs-xs); line-height: var(--lh-relaxed, 1.95); /* F1: ۲٫۱ → relaxed */
+  color: var(--text-2); font-size: var(--fs-xs); line-height: var(--lh-relaxed, 1.95);
   list-style: none;
 }
 .imp-tips li { position: relative; padding-inline-start: var(--sp-4); }
@@ -4281,11 +4129,10 @@ body.cb-printing #cb-print-root { display: block; }
   width: 6px; height: 6px; border-radius: 50%; background: var(--primary); opacity: .55;
 }
 
-/* گام ۲ — بارگذاری */
 .imp-dropzone {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2);
   padding: var(--sp-6); text-align: center; cursor: pointer;
-  border: 2px dashed var(--border); border-radius: var(--radius-xl); /* هماهنگ با imp-dropzone */
+  border: 2px dashed var(--border); border-radius: var(--radius-xl);
   background: var(--surface); color: var(--text-2);
   transition: border-color var(--fast), background var(--fast);
 }
@@ -4298,14 +4145,13 @@ body.cb-printing #cb-print-root { display: block; }
 .imp-alert {
   display: flex; align-items: flex-start; gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-md);
-  font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95); /* F1 */
+  font-size: var(--fs-sm); line-height: var(--lh-relaxed, 1.95);
 }
 .imp-alert svg { flex: 0 0 auto; margin-top: 3px; }
 .imp-alert--ok { background: var(--success-soft); color: var(--success); }
 .imp-alert--error { background: var(--error-soft); color: var(--error); }
 .imp-alert--warn { background: var(--warning-soft); color: var(--warning); }
 
-/* گام ۳ — بازبینی */
 .imp-summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .imp-note { margin: 0; font-size: var(--fs-xs); color: var(--text-3); }
 .imp-table-scroll {
@@ -4325,12 +4171,11 @@ body.cb-printing #cb-print-root { display: block; }
 }
 .imp-table td { color: var(--text-1); max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .imp-table .imp-table__idx { color: var(--text-3); width: 46px; }
-.imp-table .imp-table__err { color: var(--error); white-space: normal; min-width: 170px; max-width: 300px; line-height: var(--lh-body, 1.8); /* F1 */ }
+.imp-table .imp-table__err { color: var(--error); white-space: normal; min-width: 170px; max-width: 300px; line-height: var(--lh-body, 1.8);  }
 .imp-table tr.imp-row--error td { background: color-mix(in srgb, var(--error) 6%, transparent); }
 .imp-table tr:last-child td { border-bottom: none; }
 .imp-muted { color: var(--text-3); }
 
-/* گام ۴ — نتیجه */
 .imp-done { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-6) 0; text-align: center; }
 .imp-done__icon {
   width: 58px; height: 58px; border-radius: 50%;
@@ -4340,7 +4185,6 @@ body.cb-printing #cb-print-root { display: block; }
 .imp-done h3 { margin: var(--sp-1) 0 0; font-size: var(--fs-md); }
 .imp-done p { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }
 
-/* پانوشت ویزارد و حالت busy */
 .imp-foot {
   display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-2);
   padding-top: var(--sp-3); border-top: 1px solid var(--border); margin-top: auto;
@@ -4362,7 +4206,6 @@ body.cb-printing #cb-print-root { display: block; }
   .imp-step.is-active .imp-step__label { display: inline; }
 }
 
-/* ─── مالک‌های استثنایی (بند D)، جدول افتراق سه‌سطری و لج فرضیه ─── */
 .clx-excl-badge { white-space: nowrap; }
 .clx-excl-badge svg { margin-inline-end: var(--sp-1); flex-shrink: 0; }
 .clx-crit__excl { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-2); }
@@ -4380,13 +4223,11 @@ body.cb-printing #cb-print-root { display: block; }
   .clx-diff .btn { padding-inline: var(--sp-2); }
 }
 
-/* ─── پیوند نیم‌رخ به مداخله: زنجیرهٔ مبنا ← هدف ← معیار ─── */
 .clx-chain { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); }
 .clx-chain__row { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
 .clx-chain__row .cell-sub { min-width: 0; }
 .chart__goalline { stroke: var(--success); stroke-width: 1.5; stroke-dasharray: 2 4; }
 
-/* ─── پایش پیشرفت کامل: داوری ۴-نقطه/سکون و زنجیرهٔ پرسش‌های گزارش ─── */
 .path-probes__monitor { display: flex; align-items: flex-start; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
 .monitor-answers { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: var(--sp-3) 0; }
 .monitor-answer { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--sp-3); background: var(--surface); }
@@ -4394,49 +4235,35 @@ body.cb-printing #cb-print-root { display: block; }
 .fidelity-row { display: flex; gap: var(--sp-4); flex-wrap: wrap; align-items: center; }
 .fidelity-row label { display: flex; align-items: center; gap: 6px; }
 
-/* ─── سه گزارش از یک داده: واریانت والدپسند/مدرسه ─── */
 .pr-variants { margin: var(--sp-3) 0; }
 .pr-variant-list { margin: 6px 0 0; padding-inline-start: var(--sp-5); }
 .pr-variant-list li { margin: 6px 0; line-height: 1.9; }
 
-/* ═══════════ UX-ممیزی ۱.۰۶ — اصلاحات الگویی سراسری ═══════════ */
 
-/* ── داشبورد: ردیف قهرمان «کارهای من» + «اطلاع‌رسانی مرکز» دوستونه ──
-   ۱.۱۱.۰ — به روایت مدیر: کارهای من بزرگ‌تر (دوسوم) و اطلاع‌رسانی بغلش (یک‌سوم)؛
-   خط زمانی از این ردیف حذف شد. موبایل زیر هم، ≥۱۰۸۰px کنار هم. */
 .dash-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-items: stretch; }
 .dash-duo > * { margin-bottom: 0 !important; }
 @media (min-width: 1080px) {
   .dash-duo { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
 }
-/* ۱.۱۰.۰ — بهم‌ریختگی دسکتاپ داشبورد مدیر: خالی‌حالیِ تمام‌صفحهٔ «کارهای من» کنار
-   کارت کوتاه «خط زمانی» ناهم‌تراز به‌نظر می‌رسید؛ خالی‌حالی داخل duo جمع‌وجور می‌شود */
 .dash-duo .empty { padding: var(--sp-5) var(--sp-4); gap: var(--sp-2); }
 .dash-duo .empty__icon { width: 44px; height: 44px; }
 .dash-duo .empty__icon svg { width: 20px; height: 20px; }
 .dash-duo .empty__hint { font-size: var(--fs-xs); }
-/* ۱.۱۱.۰ — حفرهٔ خالی ردیف dash-duo: دو کارت هم‌قد می‌شوند؛ بدنهٔ هر کارت کش می‌آید و
-   فهرست کارهای من سقف ارتفاع می‌گیرد تا ردیف بی‌رویه بلند نشود */
 .dash-duo > .card { display: flex; flex-direction: column; height: 100%; }
 .dash-duo .card__body { flex: 1 1 auto; min-height: 0; }
 .dash-duo .todos-card .card__body { display: flex; flex-direction: column; }
 .dash-duo .todo-list { flex: 1 1 auto; max-height: 420px; overflow-y: auto; }
-/* کارت اطلاع‌رسانی داخل ردیف قهرمان: فهرست اعلان‌ها کش می‌آید تا دو کارت هم‌قد بمانند */
 .dash-duo .an-card .card__body { display: flex; flex-direction: column; gap: var(--sp-3); }
 
-/* ── داشبورد درمانگر: جفت اطلاع‌رسانی + دانش‌افزایی (۱.۱۱.۰ بالای صفحه) ── */
 .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--sp-4); }
 .info-grid .card { margin-bottom: 0 !important; }
 
-/* ── کارهای من: ردیف افزودنِ جمع‌شده پشت دکمهٔ + ── */
 .todo-quick__bar { display: flex; justify-content: flex-start; margin-bottom: var(--sp-3); }
 .todo-quick[hidden] { display: none; }
 
-/* ── آلرت: بدنه و ردیف اقدام (گلایهٔ ۱ — دکمه زیر متن) ── */
 .alert__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .alert__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 
-/* ── نشانهٔ اسکرول افقی (الگوی ۶: محتوای پهن در قاب باریک) ── */
 .has-scroll-x { position: relative; }
 .has-scroll-x::after {
   content: '';
@@ -4450,11 +4277,9 @@ body.cb-printing #cb-print-root { display: block; }
   transition: opacity var(--fast);
 }
 .has-scroll-x.at-scroll-end::after { opacity: 0; }
-/* نوار تب‌ها: فاصله برای دیده‌شدن گرادیان لبه */
 .tabs.has-scroll-x { padding-inline-end: 26px; }
 .chart__scroll.has-scroll-x { border-end-end-radius: var(--radius-sm); }
 
-/* ── گزارش پیشرفت: آکاردئون حیطه‌ها + سرستون چسبان (گلایهٔ ۲) ── */
 .pr-domain {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -4478,11 +4303,9 @@ body.cb-printing #cb-print-root { display: block; }
 .pr-domain[open] > summary { border-bottom: 1px solid var(--border); }
 .pr-domain__chev { display: inline-flex; color: var(--text-3); transition: transform var(--fast); flex-shrink: 0; }
 .pr-domain[open] > summary .pr-domain__chev { transform: rotate(180deg); }
-/* سرستون چسبان زیر تاپ‌بار هنگام اسکرول جدول‌های بلند */
 .pr-table thead th { position: sticky; top: 0; z-index: 2; }
 .pr-domain > .pr-scroll { max-height: 62vh; overflow-y: auto; }
 .pr-domain > .pr-scroll .pr-table thead th { top: 0; }
-/* موبایل: ردیف‌های چک‌لیست = کارت عمودی per-مهارت (بدون بریدگی ستون) */
 @media (max-width: 640px) {
   .pr-table { display: block; }
   .pr-table thead { display: none; }
@@ -4514,7 +4337,6 @@ body.cb-printing #cb-print-root { display: block; }
   }
   .pr-table td.is-num { text-align: start; }
 }
-/* چاپ: همهٔ آکاردئون‌ها باز باشند حتی اگر در صفحه جمع شده‌اند */
 @media print {
   .pr-domain > summary { background: none; }
   .pr-domain:not([open]) > *:not(summary) { display: block !important; }
@@ -4524,81 +4346,58 @@ body.cb-printing #cb-print-root { display: block; }
   .has-scroll-x::after { display: none; }
 }
 
-/* ═══ ۱.۲۷.۵۸ — پوستهٔ «میز جلسه + پروندهٔ مرجع» (برندهٔ مسابقهٔ بازطراحی پروندهٔ دانش‌آموز — طرح ۴) ═══
-   نوار هویت ۶۴px + نوار فلو (آماده‌سازی←برگزاری←ثبت←پیگیری) + میز دوستونه (میز ۲/۳ + مرجع آکاردئونی ۱/۳).
-   موبایل ≤۹۸۰px: تک‌ستونی؛ استپر فلو دوستونهٔ فشرده؛ CTA اصلی چسبان پایین زیر قوس شست.
-   جای‌گذاری: قبل از بلوک ممیزی لمس — پنجرهٔ tail قرارداد تست front-ux-pro-max دست‌نخورده می‌ماند. */
 
-/* نوار هویت فشرده — جایگزین کارت سربرگِ نیم‌صفحه‌ای */
 
-/* ۱.۲۷.۶۹ — تب نماها از ui.tabs() کلاسیک (components.css) می‌آید؛ فلوی آماده‌سازی/برگزاری،
-   نوار کار، هاب sticky و ptabs سفارشی حذف شدند — ابزارکِ بی‌فایده نیست، نماها هست. */
 .tabmount { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-2); }
 
 @media (max-width: 640px) {
-  /* منو (اقدامات/ارسال با بله/…) — پنل fixed با مهار افقی؛ از لبهٔ صفحه بریده نمی‌شود */
   .dd__panel {
     position: fixed;
     inset-inline: 12px;
     min-width: 0;
     max-width: none;
-    max-height: min(340px, calc(100dvh - 48px)); /* ۱.۲۷.۷۲ گوشی افقی */
+    max-height: min(340px, calc(100dvh - 48px));
   }
 }
 
 @media (max-width: 980px) {
 }
 
-/* ══════════ ممیزی UX با skill «UI/UX Pro Max» (uupm.cc) — نسخهٔ ۱.۰۹.۰ ══════════
-   بلوک لمسی پایانی: بعد از همهٔ بلوک‌های (max-width) می‌آید تا روی دستگاه‌های لمسی
-   برندهٔ آبشار باشد — کف اهداف لمسی WCAG 2.5.8 (≥24px) + فاصلهٔ لمسی (skill: Touch Spacing) */
 @media (pointer: coarse) {
-  /* شبکهٔ ساعات کاری: سلول 14px موبایل → 24px + گپ 6px (خطای فعال‌سازی سلول همسایه کم شود) */
   .wgrid { gap: 6px; }
   .wgrid__cell { height: 24px; border-radius: 4px; }
-  /* شورون باز/بستهٔ دستهٔ تمرین: 18px → 28px */
   .exb-dom__chev { width: 28px; height: 28px; padding: var(--sp-1); justify-content: center; flex: none; align-self: center; }
-  /* iOS zoom: کنترل‌های فونت‌ریز scoped به کف 16px */
   .sess-note__actions .select,
   .ot-skill__prompt .select { font-size: 16px; }
 }
 
-/* ─── ۱.۲۵.۰۳ — گزارش‌ها: جریان پیوسته — بدنهٔ داده هنگام تغییر بازه/پریست با پالس نرم محو می‌شود؛
-   نوار ابزار و پیکرهای جلالی دست‌نخورده می‌مانند (بدون اسکلت، بدون پرش، بدون بستن پیکر) ─── */
 .report-content { transition: opacity var(--fast) ease; }
 .report-content.is-loading { opacity: .55; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .report-content { transition: none; }
 }
 
-/* ─── ۱.۲۵.۰۴ — پالس نرم مشترک نواحی داده (نیازهای ویژه/مالی/طرح درمان؛ هم‌زبان با report-content ۱.۲۵.۰۳):
-   هنگام تازه‌شدن داده ناحیه با opacity محو می‌شود — بدون اسکلت، بدون پرش فوکوس ─── */
 .data-zone { transition: opacity var(--fast) ease; }
 .data-zone.is-loading { opacity: .55; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .data-zone { transition: none; }
 }
 
-/* ─── ۱.۲۵.۰۴ — مالی: استایل‌های fin-* از تزریق JS در views/finance.js به این‌جا بازگشت
-   (منبع یگانهٔ استایل = توکن‌های طراحی؛ رفتار عیناً حفظ شد — شامل CSS چاپ اسکوپ‌شده) ─── */
 
-/* ── نوار مصرف بودجه ── */
 .fin-bar { width: 100%; max-width: 420px; height: 10px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
 .fin-bar__fill { height: 100%; border-radius: var(--radius-full); background: var(--primary); transition: width .25s ease; }
 .fin-bar__meta { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin: var(--sp-2) 0 var(--sp-4); }
 .fin-bar__text { font-size: var(--fs-xs); color: var(--text-2); }
 
-/* ── چیدمان صفحه ── */
 .fin-headrow { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .fin-filters { display: flex; align-items: end; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4); }
 .fin-filters .field { min-width: 150px; }
 .fin-panel-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-3); }
 .fin-panel-head .input { max-width: 280px; }
-.fin-actions { display: flex; gap: var(--sp-1); justify-content: flex-end; white-space: nowrap; } /* 2px خام (S9-18) */
+.fin-actions { display: flex; gap: var(--sp-1); justify-content: flex-end; white-space: nowrap; }
 .fin-empty-row td { text-align: center; color: var(--text-3); padding: var(--sp-5) var(--sp-3); }
 .fin-amount { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* ── انتخابگر دانش‌آموز (دراپ‌داون کوچک) ── */
 .fin-sp { position: relative; }
 .fin-sp__dd { position: absolute; inset-inline: 0; top: calc(100% + var(--sp-1)); z-index: var(--z-sticky); background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-2); max-height: 220px; overflow-y: auto; }
@@ -4610,9 +4409,8 @@ body.cb-printing #cb-print-root { display: block; }
 .fin-sp__empty { padding: 10px var(--sp-3); color: var(--text-3); font-size: var(--fs-sm); }
 .fin-sp__sel { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: var(--sp-1) 10px;
   background: var(--primary-soft); color: var(--on-primary-soft); border-radius: var(--radius-full); font-size: var(--fs-sm); }
-.fin-sp__sel button { background: none; border: 0; color: inherit; cursor: pointer; font-size: var(--fs-md); line-height: 1; padding: 0 2px; } /* 15px خام */
+.fin-sp__sel button { background: none; border: 0; color: inherit; cursor: pointer; font-size: var(--fs-md); line-height: 1; padding: 0 2px; }
 
-/* ── گزارش چاپی ── */
 .fin-report-host { display: none; }
 .fin-report { direction: rtl; font-family: inherit; color: var(--text); background: #fff; padding: 4mm 6mm; }
 .fin-report__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); border-bottom: 2px solid var(--text); padding-bottom: 6px; margin-bottom: 10px; }
@@ -4620,8 +4418,8 @@ body.cb-printing #cb-print-root { display: block; }
 .fin-report__meta { font-size: 9.5pt; color: #444; margin: 2px 0 14px; }
 .fin-report h3 { font-size: 11.5pt; margin: 14px 0 6px; }
 .fin-report table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-.fin-report th, .fin-report td { border: 1px solid var(--border-strong); padding: var(--sp-1) 7px; text-align: start; } /* #bbb به توکن مرز · ۱.۲۷.۷۷: right→start (در RTL همان رندر) */
-.fin-report th { background: var(--surface-3); } /* هاردکد روشن در دارک‌تم جدول تیره را می‌شکست */
+.fin-report th, .fin-report td { border: 1px solid var(--border-strong); padding: var(--sp-1) 7px; text-align: start; }
+.fin-report th { background: var(--surface-3); }
 .fin-report__sums { margin-top: 6px; }
 .fin-report__foot { margin-top: var(--sp-4); font-size: 8.5pt; color: #555; border-top: 1px solid #ccc; padding-top: 6px; }
 
@@ -4634,7 +4432,6 @@ body.cb-printing #cb-print-root { display: block; }
   .fin-report thead { display: table-header-group; }
 }
 
-/* ═══ میز بازی‌ها (gmk) — فاز ۱ بازطراحی UI بازی‌ها؛ رسپانسیو کامل موبایل ═══ */
 .gmk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-3); margin-bottom: var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .gmk-toolbar__search { flex: 1 1 230px; min-width: 200px; position: relative; }
 .gmk-toolbar__search .input { width: 100%; }
@@ -4642,7 +4439,6 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-toolbar__filters .select { max-width: 190px; }
 .gmk-toolbar__count { align-self: center; color: var(--text-3); font-size: var(--fs-sm); white-space: nowrap; padding-inline: var(--sp-1); }
 .gmk-toolbar__actions { margin-inline-start: auto; display: flex; gap: var(--sp-2); align-items: center; }
-/* چیپ حوزهٔ شناختی — جفت نرم توکن‌محور (AA در هر دو تم) */
 .gmk-chip, .gmk-fact { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); line-height: var(--lh-ui); white-space: nowrap; }
 .gmk-chip { --chip-bg: var(--surface-2); --chip-fg: var(--text-2); --chip-dot: var(--text-3); background: var(--chip-bg); color: var(--chip-fg); font-weight: 600; }
 .gmk-chip__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--chip-dot); flex: none; }
@@ -4704,7 +4500,6 @@ body.cb-printing #cb-print-root { display: block; }
 }
 @media (max-width: 480px) { .gmk-card__title { font-size: var(--fs-md); } .gmk-fact, .gmk-chip { max-width: 100%; } }
 
-/* ═══ ۱.۲۷.۵۷ — موج C: چاپ A4 گزارش قطعی — #print-root تنها محتوای چاپ‌شدنی است ═══ */
 #print-root { display: none; }
 @media print {
   body > *:not(#print-root) { display: none !important; }
@@ -4715,4 +4510,10 @@ body.cb-printing #cb-print-root { display: block; }
 #print-root .print-doc__title { font-weight: 700; font-size: 14pt; margin-bottom: 4px; }
 #print-root .print-doc .card { box-shadow: none; border: 1px solid #D0CABB; break-inside: avoid; }
 #print-root .print-doc table { width: 100%; font-size: 10.5pt; border-collapse: collapse; }
-#print-root .print-doc th, #print-root .print-doc td { border: 1px solid #D0CABB; padding: 4px 6px; text-align: start; } /* ۱.۲۷.۷۷: right→start */
+#print-root .print-doc th, #print-root .print-doc td { border: 1px solid #D0CABB; padding: 4px 6px; text-align: start; }
+
+.exb-results-head { display: flex; align-items: baseline; gap: var(--sp-2); padding: 0 var(--sp-1) var(--sp-2); }
+.exb-sheet { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 860px; }
+.exb-sheet__section { padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); }
+.exb-sheet__title { font-size: var(--fs-md); font-weight: 700; margin: 0; }
+.exb-sheet__body { margin: 0; line-height: 1.9; white-space: pre-line; }

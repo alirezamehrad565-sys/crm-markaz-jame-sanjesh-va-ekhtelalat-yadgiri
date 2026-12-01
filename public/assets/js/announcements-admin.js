@@ -26,12 +26,12 @@ export function drawAnnouncementsAdmin(body) {
 }
 
 function composeForm(onSaved) {
-  const title = el('input', { class: 'input', placeholder: 'عنوان اعلان… (حداکثر ۱۲۰ نویسه)', maxlength: 120, 'aria-label': 'عنوان اعلان' }); /* /S10-15/S10-17 */
-  const bodyIn = el('textarea', { class: 'textarea', rows: 3, placeholder: 'متن اعلان… (حداکثر ۲۰۰۰ نویسه)', maxlength: 2000, 'aria-label': 'متن اعلان' }); /* S10-15 */
+  const title = el('input', { class: 'input', placeholder: 'عنوان اعلان… (حداکثر ۱۲۰ نویسه)', maxlength: 120, 'aria-label': 'عنوان اعلان' });
+  const bodyIn = el('textarea', { class: 'textarea', rows: 3, placeholder: 'متن اعلان… (حداکثر ۲۰۰۰ نویسه)', maxlength: 2000, 'aria-label': 'متن اعلان' });
 
   const chkLogin = el('input', { type: 'checkbox' });
   const chkPanel = el('input', { type: 'checkbox' });
-  chkLogin.checked = true; // پیش‌فرض منطقی
+  chkLogin.checked = true;
 
   const loginLabel = el('label', { class: 'ann-check' }, chkLogin, el('span', {}, 'نمایش در صفحه ورود'));
   const panelLabel = el('label', { class: 'ann-check' }, chkPanel, el('span', {}, 'نمایش در پنل کارمندان'));
@@ -90,7 +90,7 @@ function annRow(a, refresh) {
   const badges = el('div', { class: 'ann-badges' },
     a.showLogin ? el('span', { class: 'badge badge--neutral' }, 'صفحه ورود') : null,
     a.showPanel ? el('span', { class: 'badge badge--neutral' }, 'پنل') : null,
-    a.botSentStaff ? el('span', { class: 'badge badge--success' }, 'بات همکاران', icon('check', 12)) : null, /* I3: ✓ خام به آیکون */
+    a.botSentStaff ? el('span', { class: 'badge badge--success' }, 'بات همکاران', icon('check', 12)) : null,
     a.botSentFamilies ? el('span', { class: 'badge badge--success' }, 'بات خانواده‌ها', icon('check', 12)) : null,
     !a.active ? el('span', { class: 'badge badge--error' }, 'بایگانی') : null
   );
@@ -103,7 +103,7 @@ function annRow(a, refresh) {
 
   const busy = (btn) => { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 4000); };
 
-  const groupConfirm = async (target) => confirmModal({ /* S10-19 */
+  const groupConfirm = async (target) => confirmModal({
     title: 'ارسال گروهی با بات',
     message: target === 'staff' ? 'اعلان برای همهٔ همکاران فعال ارسال می‌شود. ادامه می‌دهید؟' : 'اعلان برای همهٔ خانواده‌های متصل ارسال می‌شود. ادامه می‌دهید؟',
     confirmLabel: 'ارسال'
@@ -118,7 +118,7 @@ function annRow(a, refresh) {
     } catch (err) { toastError(err); }
   });
   sendFam.addEventListener('click', async () => {
-    if (!(await groupConfirm('families'))) return; /* S10-19 */
+    if (!(await groupConfirm('families'))) return;
     busy(sendFam);
     try {
       const res = await api.post(`/api/announcements/${a.id}/send`, { target: 'families' });

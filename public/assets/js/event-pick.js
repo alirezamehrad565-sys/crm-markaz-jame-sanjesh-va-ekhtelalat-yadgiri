@@ -3,7 +3,7 @@ import { el, icon, toast, openModal, emptyState, skeletonState } from './ui.js';
 import { fa } from './format.js';
 import { typeIconNode } from './case-event-icons.js';
 
-const ITEM_TEXT_MAX = 500; // PATHWAY_SESSION_ITEM_TEXT_MAX سمت سرور
+const ITEM_TEXT_MAX = 500;
 
 const CATEGORY_LABELS = { session: 'جلسه', checklist: 'چک‌لیست', note: 'یادداشت' };
 const AUDIENCE_LABELS = { family: 'خانواده', teacher: 'معلم کلاس', both: 'خانواده و معلم' };
@@ -33,7 +33,7 @@ export function eventPickButton({ onPick }) {
 
 export function openEventPicker({ onPick } = {}) {
   const state = { q: '', cat: 'all' };
-  let types = null; // null = در حال بارگذاری
+  let types = null;
 
   const listBox = el('div', { class: 'expick-list' });
   const foot = el('div', { class: 'cell-sub expick-foot' });
@@ -69,7 +69,7 @@ export function openEventPicker({ onPick } = {}) {
   }
 
   function renderList() {
-    if (types === null) { listBox.replaceChildren(skeletonState('list', 4)); return; } // در حال بارگذاری
+    if (types === null) { listBox.replaceChildren(skeletonState('list', 4)); return; }
     const all = types;
     const q = state.q;
     const list = all
@@ -117,6 +117,6 @@ export function openEventPicker({ onPick } = {}) {
       foot)
   });
 
-  renderList(); // حالت خالی/بارگذاری فوری
+  renderList();
   load();
 }

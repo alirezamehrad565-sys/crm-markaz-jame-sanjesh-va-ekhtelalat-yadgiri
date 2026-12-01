@@ -1,10 +1,3 @@
-/* ۱.۱۵.۰ — مدیریت معلم‌های پرونده در یک مودال واحد (از دکمهٔ دایره‌ای «معلم» کارت پروفایل):
-   · فهرست معلم‌ها — GET /api/students/:id/teachers
-   · افزودن معلم — POST /api/students/:id/teachers { name, class_label, contact }
-     (پیش‌تر این API هیچ رابطی نداشت؛ معلم فقط از انتخاب کلاس یا پاسخ فرم معلم ثبت می‌شد)
-   · حذف معلم — DELETE /api/students/:id/teachers/:teacherId
-   الگوی ۱.۱۴.۰: مودال همان لحظه با اسپینر باز می‌شود و فهرست که آمد با populateModalShell
-   در همان پوسته پر می‌شود — هیچ «سکوتِ» پیش از مودالی وجود ندارد. */
 import { api } from './api.js';
 import { el, icon, openModalAsync, populateModalShell, toast, toastError, lockBtn } from './ui.js';
 
@@ -52,7 +45,6 @@ export function openTeacherManager(student, { onChanged } = {}) {
             }, icon('trash', 16))
           )));
 
-    /* فرم افزودن — فیلدهای سبک (بدون formModal چون داخل مودالِ زنده هستیم) */
     const nameIn = el('input', { class: 'input', type: 'text', placeholder: 'مثلاً: خانم رضایی', 'aria-label': 'نام معلم' });
     const classIn = el('input', { class: 'input', type: 'text', placeholder: 'مثلاً: سوم ابتدایی — کلاس ۲', 'aria-label': 'کلاس / پایه', style: { marginTop: 'var(--sp-2)' } });
     const contactIn = el('input', { class: 'input', type: 'tel', dir: 'ltr', placeholder: '۰۹۱۲· · · · · · ·', 'aria-label': 'شماره تماس معلم', style: { marginTop: 'var(--sp-2)' } });

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api } from '../../test/harness';
 import { jalaliToGregorianYmd } from '@core/shared';
 
-// ─── درون‌ریزی اکسل: رگرسیون‌های e2e ───
 
 function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
@@ -78,8 +77,8 @@ describe('درون‌ریزی اکسل — اعتبارسنجی مدارس', () 
     const res = await manager.post('/api/import/schools/validate', {
       rows: [
         { name: 'دبستان نمونهٔ نو', kind: 'مهدکودک', phone: '۰۲۱-۱۲۳۴۵۶۷۸', code: '۴۴۹۹۰۰۱۰' },
-        { name: 'دبستان شهید مطهری', phone: '02199998877' }, // seeded — ویرایش
-        { name: 'دبستان  شهید  مطهری' } // هم‌نرمالِ سطر ۲ → تکراری درون فایل
+        { name: 'دبستان شهید مطهری', phone: '02199998877' },
+        { name: 'دبستان  شهید  مطهری' }
       ]
     });
     expect(res.status).toBe(200);
@@ -142,12 +141,11 @@ describe('درون‌ریزی اکسل — ثبت مدارس (upsert + خانه�
   });
 
   it('ثبت ترکیبی: افزودن + ویرایش + رد شدن خطاها؛ خالی یعنی حفظ مقدار قبلی؛ audit ثبت می‌شود', async () => {
-    // تلفن فعلی مدرسه seed: 021-12345678
     const res = await manager.post('/api/import/schools/commit', {
       rows: [
         { name: 'مهدکودک ستاره', kind: 'مهدکودک', gender_type: 'دخترانه', phone: '۰۳۱۳۳۳۳۴۴۵۵' },
-        { name: 'دبستان شهید مطهری', principal_name: 'آقای مطهری‌زاده' }, // فقط نام مدیر — بقیه حفظ
-        { name: '' } // خطا — رد می‌شود
+        { name: 'دبستان شهید مطهری', principal_name: 'آقای مطهری‌زاده' },
+        { name: '' }
       ]
     });
     expect(res.status).toBe(200);
@@ -162,8 +160,8 @@ describe('درون‌ریزی اکسل — ثبت مدارس (upsert + خانه�
 
     const updated = schools.find((s) => s.name === 'دبستان شهید مطهری')!;
     expect(updated.principalName).toBe('آقای مطهری‌زاده');
-    expect(updated.phone).toBe('021-12345678'); // خانهٔ خالی → مقدار قبلی
-    expect(updated.address).toBe('تهران، خیابان آزادی'); // دست‌نخورده
+    expect(updated.phone).toBe('021-12345678');
+    expect(updated.address).toBe('تهران، خیابان آزادی');
 
     const audits = A.sql.prepare(`SELECT action, resource_type FROM audit_log WHERE action LIKE 'import.%'`).all() as unknown as AuditRow[];
     expect(audits.some((a) => a.action === 'import.schools')).toBe(true);
@@ -180,13 +178,12 @@ describe('درون‌ریزی اکسل — کلاس‌ها و معلمان ()', 
   });
 
   it('اعتبارسنجی: افزودن/ویرایش (مدرسهٔ seed)، ارقام فارسی تلفن، مدرسهٔ ناشناخته، تکرار درون فایل', async () => {
-    // کلاس موجود برای تشخیص ویرایش
     await manager.post('/api/classes', { school_id: '10000000-0000-0000-0000-000000000001', name: 'چهارم ب', teacher_name: 'خانم اکبری', teacher_phone: '09131112233' });
 
     const res = await manager.post('/api/import/school-classes/validate', {
       rows: [
         { school: 'دبستان شهید مطهری', class_name: 'پنجم الف', teacher_name: 'خانم رضایی', teacher_phone: '۰۹۱۳۱۲۳۴۵۶۷' },
-        { school: 'دبستان  شهید مطهری', class_name: 'چهارم ب' }, // هم‌نرمالِ کلاس seed → ویرایش
+        { school: 'دبستان  شهید مطهری', class_name: 'چهارم ب' },
         { school: 'مدرسهٔ ناموجود', class_name: 'اول الف' },
         { school: '', class_name: 'اول ب' },
         { school: 'دبستان شهید مطهری', class_name: '' },
@@ -215,16 +212,15 @@ describe('درون‌ریزی اکسل — کلاس‌ها و معلمان ()', 
   });
 
   it('ثبت: افزودن با تلفن نرمال‌شده، ویرایش با خانهٔ خالی (حفظ معلم)، فعال‌سازی دوبارهٔ کلاس غیرفعال، audit', async () => {
-    // کلاس غیرفعال برای سناریوی فعال‌سازی دوباره
     const made = dataOf<{ id: string }>(await manager.post('/api/classes', { school_id: '10000000-0000-0000-0000-000000000001', name: 'سوم ت', teacher_name: 'خانم سعیدی', teacher_phone: '09135556677' }));
     expect((await manager.post(`/api/classes/${made.id}/deactivate`)).status).toBe(200);
 
     const res = await manager.post('/api/import/school-classes/commit', {
       rows: [
         { school: 'دبستان شهید مطهری', class_name: 'پنجم الف', teacher_name: 'خانم رضایی', teacher_phone: '۰۹۱۳۱۲۳۴۵۶۷' },
-        { school: 'دبستان شهید مطهری', class_name: 'چهارم ب', teacher_name: 'خانم اکبری‌نژاد' }, // فقط نام معلم عوض می‌شود
-        { school: 'دبستان شهید مطهری', class_name: 'سوم ت' }, // خالی‌ها حفظ + فعال دوباره
-        { school: 'مدرسهٔ ناموجود', class_name: 'اول الف' } // خطا — رد می‌شود
+        { school: 'دبستان شهید مطهری', class_name: 'چهارم ب', teacher_name: 'خانم اکبری‌نژاد' },
+        { school: 'دبستان شهید مطهری', class_name: 'سوم ت' },
+        { school: 'مدرسهٔ ناموجود', class_name: 'اول الف' }
       ]
     });
     expect(res.status).toBe(200);
@@ -239,7 +235,7 @@ describe('درون‌ریزی اکسل — کلاس‌ها و معلمان ()', 
 
     const edited = classes.find((c) => c.name === 'چهارم ب')!;
     expect(edited.teacherName).toBe('خانم اکبری‌نژاد');
-    expect(edited.teacherPhone).toBe('09131112233'); // خانهٔ خالی → مقدار قبلی
+    expect(edited.teacherPhone).toBe('09131112233');
 
     const reactivated = classes.find((c) => c.name === 'سوم ت')!;
     expect(reactivated.active).toBe(true);
@@ -266,7 +262,7 @@ describe('درون‌ریزی اکسل — تقویم اجرایی (تاریخ �
         { title: 'هفتهٔ اول مهر', from_date: '۱۴۰۴/۰۷/۰۱', to_date: '1404/7/7', status: 'در جریان', tag: 'جلسات اولیا' },
         { title: 'فاز فشرده', from_date: '14040801' },
         { title: 'بازهٔ وارونه', from_date: '1404/07/10', to_date: '1404/07/01' },
-        { title: 'تاریخ نامعتبر', from_date: '1404/12/30' }, // ۱۴۰۴ کابیسه نیست
+        { title: 'تاریخ نامعتبر', from_date: '1404/12/30' },
         { title: 'ماه نامعتبر', from_date: '1404/13/01' }
       ]
     });
@@ -293,7 +289,7 @@ describe('درون‌ریزی اکسل — تقویم اجرایی (تاریخ �
 
     const res = await manager.post('/api/import/clearbook-plans/commit', {
       rows: [
-        { title: 'فاز پیش از اکسل', from_date: '1404/07/01', to_date: '1404/07/07', status: 'تکمیل' }, // ویرایش
+        { title: 'فاز پیش از اکسل', from_date: '1404/07/01', to_date: '1404/07/07', status: 'تکمیل' },
         { title: 'هفتهٔ اول مهر', from_date: '۱۴۰۴/۰۷/۰۱', to_date: '1404/7/7', status: 'در جریان', tag: 'جلسات اولیا' },
         { title: 'آبان — غربالگری', from_date: '14040801', admin_actions: 'بخشنامهٔ غربالگری' }
       ]

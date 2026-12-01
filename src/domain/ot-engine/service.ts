@@ -1,8 +1,8 @@
 import type { AuthContext } from '@core/shared';
 import { NEED_PROTOCOL_SUGGESTIONS, STUDENT_PROTOCOL_LABELS, type StudentProtocol } from '@core/shared';
-import { SCARED_CUTOFFS, SNAP_IV_CUTOFFS } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ — تک‌منبع برش‌ها */
+import { SCARED_CUTOFFS, SNAP_IV_CUTOFFS } from '@core/shared';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
@@ -36,7 +36,6 @@ export const NEEDS_TEXT_MAX = 4000;
 export const NEEDS_PLAN_MAX = 300;
 
 const ANAMNESIS_KEYS = ['ce-anamnesis-v3', 'ce-anamnesis-v2', 'anamnesis'];
-/* ۱.۲۵.۵۹ — ce-sdq-p-v1 جانشین sdq-parent است (قدیمی غیرفعال شد؛ رویدادهایش می‌مانند) */
 const BEHAVIORAL_KEYS = ['sdq-parent', 'ce-sdq-p-v1', 'ce-sdq-t-v1', 'ce-snap-iv-p-v1', 'ce-snap-iv-t-v1', 'ce-scared-p-v1', 'ce-dcdq-v1'];
 const WECHSLER_KEYS = ['ce-wechsler-w4-v1', 'wechsler'];
 
@@ -48,7 +47,6 @@ const SLD_CHECKLIST_EVENT_KEYS = ['ce-sld-read-v1', 'ce-sld-wri-v1', 'ce-sld-cal
 const REHAB_PATHWAY_ORDER = ['anamnesis', 'skills', 'needs'] as const;
 
 const SUSPICION_EVENT_KEY = 'ce-clinical-suspicion-v1';
-/* ۱.۲۵.۰۶ — SNAP_CUTOFFS/SCARED_* محلی حذف شد؛ از instruments.ts می‌خواند (همان عددها، یک منبع) */
 const SNAP_CUTOFFS = SNAP_IV_CUTOFFS;
 const SCARED_DANGER = SCARED_CUTOFFS.danger;
 const SCARED_WARN_MIN = SCARED_CUTOFFS.warnMin;
@@ -369,7 +367,6 @@ function wechslerSummaryOf(events: StageEventRow[]): WechslerSummary | null {
         };
       }
     } catch {
-      // خروجی موتور ناخوانا — به مسیر دستی می‌افتیم
     }
   }
 
@@ -482,7 +479,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
         WHERE e.student_id = ? AND e.status = 'completed' AND e.deleted_at IS NULL
           AND t.key IN (${keys.map(() => '?').join(', ')})
         ORDER BY e.occurred_at DESC, e.created_at DESC
-        LIMIT 200`, // IN-bounded: keys از ثابت‌های ماژول (BEHAVIORAL/WECHSLER/SUSPICION) است
+        LIMIT 200`,
       [studentId, ...keys]
     );
     return rows.map((r) => ({
@@ -560,13 +557,10 @@ export function createOtEngineService(deps: OtEngineDeps) {
       skills: skillsStatus,
       needs: {
         done: protocol !== null,
-        // ثبت نتیجهٔ فاز شناسایی آزاد است (تصمیم صریح کاربر): ترتیب گیت‌ها الزام نیست؛
-        // موتور کلینکی وقتی مراحل قبلی داده دارند فعال می‌شود و شواهد را کنار هم می‌گذارد
         detail: protocol ? `پروتکل فعال: ${STUDENT_PROTOCOL_LABELS[protocol]}` : 'ثبت نتیجه در هر زمان آزاد است — موتور با شواهد موجود در تصمیم کمک می‌کند'
       }
     };
     const baseOrder: readonly string[] = isRehab ? REHAB_PATHWAY_ORDER : ['anamnesis', 'wechsler', 'behavioral', 'skills', 'needs'];
-    // در پروتکل دیرآموز گام وکسلر نداریم (تصمیم صریح کاربر)
     const activeOrder = protocol === 'slow_learner' ? baseOrder.filter((k) => k !== 'wechsler') : baseOrder;
     const gates: IdentificationGate[] = activeOrder.map((key) => {
       const label = key === 'skills' && isRehab
@@ -657,7 +651,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
 
     const recsBySkill = new Map<string, Rec[]>();
     for (const r of progressRows) {
-      if (!(r.status in OT_SKILL_STATUS_LABELS)) continue; // ردیف نامعتبر — نادیده (D7)
+      if (!(r.status in OT_SKILL_STATUS_LABELS)) continue;
       const rec: Rec = {
         status: r.status as OtSkillStatus,
         sessionKey: r.session_id ?? `raw:${r.id}`,
@@ -671,7 +665,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
     }
 
     const skillById = new Map(skillRows.map((s) => [s.id, s]));
-    void skillById; // رزرو برای گزارش‌های آینده
+    void skillById;
     const domains: OtDomainProgress[] = [];
 
     for (const d of OT_DOMAINS) {
@@ -807,7 +801,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
     const skillHistory = new Map<string, { sessionKey: string; status: string }[]>();
 
     for (const r of rows) {
-      if (!(r.status in OT_SKILL_STATUS_LABELS)) continue; // ردیف نامعتبر — نادیده (D7)
+      if (!(r.status in OT_SKILL_STATUS_LABELS)) continue;
       const isPrimary = (r.is_primary ?? 1) === 1;
       const sessionKey = r.session_id ?? `raw:${r.id}`;
       let agg = sessionsBy.get(sessionKey);
@@ -833,7 +827,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
       hist.push({ sessionKey, status: r.status });
       skillHistory.set(r.skill_id, hist);
 
-      if (!isPrimary) continue; // مکمل‌ها خارج از شمارش پیشرفت (هم‌قرارداد پروفایل)
+      if (!isPrimary) continue;
       agg.total += 1;
       if (r.status === 'mastered') agg.mastered += 1;
       else if (r.status === 'with_help') agg.withHelp += 1;
@@ -849,7 +843,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
     }
 
     const sessionList: OtProgressSessionEntry[] = [...sessionsBy.values()]
-      .filter((s) => s.total > 0) // جلسهٔ بی‌مهارتِ primary (فقط مکمل/نامعتبر) شمرده نمی‌شود
+      .filter((s) => s.total > 0)
       .sort((a, b) => (a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : 0))
       .map((s, i) => ({
         sessionId: s.sessionId,
@@ -912,7 +906,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
           baselineAt = baselineEvent.occurred_at;
         }
       } catch {
-        baseline = null; // payload خراب — خط پایه نمایش داده نمی‌شود
+        baseline = null;
       }
     }
 
@@ -949,7 +943,6 @@ export function createOtEngineService(deps: OtEngineDeps) {
     const ids = [...bySkill.keys()];
     if (ids.length === 0) throw new ValidationError('حداقل یک مهارت با وضعیت لازم است');
 
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی: ids از بدنهٔ درخواست است (به‌روزرسانی دسته‌جمعی مهارت‌ها — سقف ۱۰۰ بایند D1) */
     const validRows: { id: string }[] = [];
     for (const chunk of inParamChunks(ids)) {
       validRows.push(...await db.query<{ id: string }>(
@@ -961,7 +954,6 @@ export function createOtEngineService(deps: OtEngineDeps) {
     const unknown = ids.filter((x) => !valid.has(x));
     if (unknown.length > 0) throw new ValidationError(`شناسهٔ مهارت نامعتبر: ${unknown[0]}`);
 
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر مهارت در یک تکه است پس «آخرین وضعیت» هر مهارت حفظ می‌شود */
     const prevRows: { skill_id: string; status: string }[] = [];
     for (const chunk of inParamChunks(ids)) {
       prevRows.push(...await db.query<{ skill_id: string; status: string }>(
@@ -973,7 +965,7 @@ export function createOtEngineService(deps: OtEngineDeps) {
       ));
     }
     const prevLatest = new Map<string, string>();
-    for (const r of prevRows) prevLatest.set(r.skill_id, r.status); // آخرین ردیف هر مهارت
+    for (const r of prevRows) prevLatest.set(r.skill_id, r.status);
     const masteryConfirmed = ids.filter((id) => {
       const item = bySkill.get(id)!;
       return item.status === 'mastered' && prevLatest.get(id) === 'mastered';

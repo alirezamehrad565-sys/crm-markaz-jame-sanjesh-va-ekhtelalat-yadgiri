@@ -69,7 +69,7 @@ export function registerRoutes(app: AppHono, service: AppointmentService): void 
       if (staffId && staffId !== actor.staffId) {
         throw new ForbiddenError('شما فقط به نوبت‌های خودتان دسترسی دارید');
       }
-      staffId = actor.staffId; // بدون staff_id هم فقط برنامهٔ خودش
+      staffId = actor.staffId;
     }
     const items = await service.list({
       staffId,
@@ -122,8 +122,6 @@ export function registerRoutes(app: AppHono, service: AppointmentService): void 
 
   app.post('/api/appointments/:id/students', async (c) => {
     const actor = getAuthContext(c);
-    /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — قبلاً بدنه بدون اسکیا cast می‌شد و student_id نامعتبر به خطای FK
-       و پاسخ ۵۰۰ می‌رسید؛ همان اسکیمای ارجاع دانش‌آموزِ ثبت نوبت اینجا هم اعمال می‌شود (۴۰۰ سرّه) */
     const body = AppointmentStudentRefSchema.parse(await c.req.json<unknown>());
     await service.addStudent(c.req.param('id'), body.student_id, body.facet_id, actor);
     return c.body(null, 204);

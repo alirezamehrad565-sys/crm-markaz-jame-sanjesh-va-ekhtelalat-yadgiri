@@ -1,7 +1,3 @@
-// ─── گزارش باگ سامانه به پشتیبانی CP: مسیرها ───
-// بازاعمال ۱.۲۵.۵۱ روی درخت ۱.۲۵.۵۳. ثبت گزارش حق همهٔ همکاران فعال مرکز است
-// (مدیر/منشی/درمانگر) — گزارش باگ دادهٔ پرونده نیست؛ فهرست هم برای همین سه نقش باز است.
-// قرارداد CP در @app/bug-report-forward — این مسیر فقط صف محلی می‌سازد و فوراً پاسخ می‌دهد.
 import type { AppHono } from '@core/shared';
 import { z } from 'zod';
 import { getAuthContext, requireRole } from '@core/auth';
@@ -18,7 +14,6 @@ import type { BugReportService } from './types';
 
 const BugReportCreateSchema = z
   .object({
-    /* بخش‌های ناشناخته رد نمی‌شوند — پاک‌سازی می‌شوند (CP هر رشته‌ای را با برچسب خام می‌پذیرد) */
     areas: z
       .array(z.string().trim().min(1).max(BUG_REPORT_AREA_ID_MAX))
       .max(BUG_REPORT_AREAS_MAX)
@@ -31,7 +26,7 @@ const BugReportCreateSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.areas.length === 0 && !(v.description != null && v.description.length > 0)) {
-      ctx.addIssue({ code: 'custom', path: ['areas'], message: 'حداقل یک بخش یا توضیح لازم است' }); // zod4
+      ctx.addIssue({ code: 'custom', path: ['areas'], message: 'حداقل یک بخش یا توضیح لازم است' });
     }
   });
 

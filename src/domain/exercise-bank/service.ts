@@ -1,5 +1,5 @@
 import type { AuthContext, TagCategory, TagRef } from '@core/shared';
-import { EXB_DOWNLOAD_TTL_SECONDS, EXERCISE_FEEDBACK_MAX, EXERCISE_FEEDBACK_MIN, faHaystackExpr, likePattern, sanitizeFaQuery, SUBMISSION_ATTACH_WINDOW_HOURS, SUBMISSION_NOTE_MAX } from '@core/shared';
+import { EXB_DOWNLOAD_TTL_SECONDS, EXERCISE_AUDIENCES, EXERCISE_FEEDBACK_MAX, EXERCISE_FEEDBACK_MIN, faHaystackExpr, likePattern, sanitizeFaQuery, SUBMISSION_ATTACH_WINDOW_HOURS, SUBMISSION_NOTE_MAX } from '@core/shared';
 import { EXERCISE_BATCH_NOTE_MAX, MAX_EXB_BATCH_ATTACH, MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_BATCH_LINKS, MAX_EXERCISE_FILES_PER_UPLOAD, MAX_EXERCISE_FILE_BYTES, MAX_EXERCISE_UPLOAD_CHUNK_BYTES } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import {
@@ -12,7 +12,7 @@ import {
   validateExerciseFileBytes,
   validateExerciseFileInput
 } from './pure';
-import { disorderFamilyOf, expandDisorderSelection, expandFocusKeys, expandGradeSelection, focusLabel, gradeBandOf, isValidFocusKey, sortFocusKeys } from './focus'; // ///درخت هدف + خانواده‌های اختلال + دوره‌های پایه + برچسب کلید
+import { disorderFamilyOf, expandDisorderSelection, expandFocusKeys, expandGradeSelection, focusLabel, gradeBandOf, isValidFocusKey, sortFocusKeys } from './focus';
 import type {
   AddSubmissionInput,
   AssignExerciseInput,
@@ -75,6 +75,13 @@ interface ExerciseRow {
   format: string;
   published: number;
   external_url?: string | null;
+  audience?: string | null;
+  duration_minutes?: number | null;
+  method?: string | null;
+  materials?: string | null;
+  easier?: string | null;
+  harder?: string | null;
+  execution_note?: string | null;
   file_name: string | null;
   file_mime: string | null;
   file_size: number | null;
@@ -240,7 +247,7 @@ async function hmacVerify(message: string, signature: string, secret: string): P
 
 function assertStaffRole(actor: AuthContext): void {
   if (actor.role !== 'manager' && actor.role !== 'therapist' && actor.role !== 'secretary') {
-    throw new ForbiddenError('مدیریت کارت‌های آماده فقط برای کارکنان مرکز مجاز است'); // ریبرند
+    throw new ForbiddenError('مدیریت کارت‌های آماده فقط برای کارکنان مرکز مجاز است');
   }
 }
 
@@ -263,12 +270,10 @@ function escapeLike(q: string): string {
   return q.replace(/[\\%_]/g, (m) => '\\' + m);
 }
 
-// برچسب‌های فعال اختلال برای گسترش خانواده‌ها (ستون سوم منو)
 async function disorderTagRows(db: { query: <T>(sql: string, params?: unknown[]) => Promise<T[]> }): Promise<{ id: string; name: string }[]> {
   return db.query<{ id: string; name: string }>(`SELECT id, name FROM tags WHERE active = 1 AND category = 'disorder'`);
 }
 
-// برچسب‌های فعال پایه تحصیلی برای گسترش دوره‌ها (ستون چهارم درخت واحد)
 async function gradeTagRows(db: { query: <T>(sql: string, params?: unknown[]) => Promise<T[]> }): Promise<{ id: string; name: string }[]> {
   return db.query<{ id: string; name: string }>(`SELECT id, name FROM tags WHERE active = 1 AND category = 'grade'`);
 }
@@ -330,7 +335,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     return map;
   }
 
-  // پیوندهای هدف هر کارت (کلیدهای درخت) به ترتیب درخت
   async function focusForExercises(exerciseIds: string[]): Promise<Map<string, string[]>> {
     const map = new Map<string, string[]>();
     if (exerciseIds.length === 0) return map;
@@ -348,8 +352,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     return map;
   }
 
-  // کلید ناشناخته یا سقف پیوند → خطای ۴۰۰ فارسی (اعتبارسنجی درخت در سرویس)
-  // موضوع خطا پارامتری شد: کارت / دانش‌آموز — عبارت «درخت هدف» در هر دو حفظ می‌شود
   function assertFocusKeys(keys: string[], subject = 'کارت'): string[] {
     const unique = [...new Set(keys.map((k) => k.trim()).filter(Boolean))];
     if (unique.length > 8) throw new ValidationError(`حداکثر ۸ پیوند هدف برای هر ${subject}`);
@@ -380,6 +382,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       format: row.format as ExerciseFormat,
       published: row.published === 1,
       externalUrl: row.external_url ?? null,
+      audience: String(row.audience ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+      durationMinutes: row.duration_minutes ?? null,
+      method: row.method ?? null,
+      materials: row.materials ?? null,
+      easier: row.easier ?? null,
+      harder: row.harder ?? null,
+      executionNote: row.execution_note ?? null,
       tags,
       focus,
       file: primary ? { filename: primary.filename, mime: primary.mime, size: primary.size } : null,
@@ -437,6 +446,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
   async function getExerciseRow(id: string): Promise<ExerciseRow | null> {
     return db.queryOne<ExerciseRow>(
       `SELECT id, title, description, format, published, external_url,
+              audience, duration_minutes, method, materials, easier, harder, execution_note,
               file_name, file_mime, file_size, file_key, assign_count,
               created_by, co_created_by, created_at, updated_at
          FROM exercises WHERE id = ? AND deleted_at IS NULL`,
@@ -571,7 +581,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       gradeObserver = observer;
     },
 
-    // کدام شناسه‌ها واقعاً تمرینِ حذف‌نشدهٔ بانک‌اند (برای اعتبارسنجی لینک کارت طرح درمان)
     async idsExist(ids: string[]): Promise<Set<string>> {
       const clean = [...new Set(ids.filter((x) => typeof x === 'string' && x.length > 0))].slice(0, 50);
       if (!clean.length) return new Set();
@@ -583,7 +592,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     },
 
     async list(filters: ListExercisesFilters, _actor: AuthContext): Promise<ExerciseListResult> {
-      // گارد NaN (?page_size=abc قبلاً LIMIT NaN و ۵۰۰ می‌ساخت)
       const rawPageSize = filters.pageSize;
       const pageSize = Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
       const page = clampPage(filters.page);
@@ -591,15 +599,11 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       const params: unknown[] = [];
 
       if (filters.publishedOnly) conds.push('e.published = 1');
-      if (filters.format) { // فیلتر فرمت (پیکر کارت طرح درمان)
+      if (filters.format) {
         conds.push('e.format = ?');
         params.push(filters.format);
       }
       if (filters.q && filters.q.trim().length > 0) {
-        // ۱.۲۷.۷۸-B2 (sdt155) — جستجوی هوشمند بانک کارت‌های آماده (هم‌الگوی B3 پیام ۱۶): سؤال و
-        // ستون‌ها با قواعد فارسی @core/shared هم‌سطح می‌شوند (ي/ك عربی، أ إ آ، ة، نیم‌فاصله، ارقام)
-        // و wildcardهای LIKE بی‌اثرند. یِ haystack: title و description چسبیده (هم‌الگوی نامِ کاملِ
-        // دانش‌آموز) تا سؤال چندواژه‌ای هم به کارت می‌رسد؛ لیست و شمارش از همین شرط مشترک می‌خوانند.
         const like = likePattern(sanitizeFaQuery(filters.q));
         const hay = faHaystackExpr("(e.title || ' ' || COALESCE(e.description, ''))");
         conds.push(`(${hay} LIKE ? ESCAPE '\\')`);
@@ -615,7 +619,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         params.push(tid);
       }
       if (filters.focus && filters.focus.length > 0) {
-        // فیلتر هدفمند: هر کلید به خودش + زیرشاخه‌هایش گسترش می‌یابد؛ اجتماع کلیدها
         const expanded = expandFocusKeys(filters.focus);
         if (expanded.length > 0) {
           const ph = expanded.map(() => '?').join(', ');
@@ -624,7 +627,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         }
       }
       if (filters.disorder && filters.disorder.length > 0) {
-        // ستون اختلال‌ها: کلید خانواده → برچسب‌های عضو؛ شناسه → خودش (اجتماع) — آینهٔ focus
         const dTags = await disorderTagRows(db);
         const expanded = expandDisorderSelection(filters.disorder, dTags);
         if (expanded.length > 0) {
@@ -634,7 +636,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         }
       }
       if (filters.grade && filters.grade.length > 0) {
-        // ستون پایه تحصیلی: کلید دوره → برچسب‌های عضو؛ شناسه → خودش (اجتماع) — آینهٔ disorder
         const gTags = await gradeTagRows(db);
         const expanded = expandGradeSelection(filters.grade, gTags);
         if (expanded.length > 0) {
@@ -642,6 +643,11 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           conds.push(`EXISTS (SELECT 1 FROM exercise_tags et WHERE et.exercise_id = e.id AND et.tag_id IN (${ph}))`);
           params.push(...expanded);
         }
+      }
+      for (const a of filters.audience ?? []) {
+        if (!(EXERCISE_AUDIENCES as readonly string[]).includes(a)) continue;
+        conds.push(`(',' || COALESCE(e.audience, '') || ',') LIKE ?`);
+        params.push(`%,${a},%`);
       }
       const where = `WHERE ${conds.join(' AND ')}`;
 
@@ -652,12 +658,18 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       const total = totalRow?.total ?? 0;
       const win = pageWindow(total, page, pageSize);
 
+      const orderBy = filters.sort === 'updated'
+        ? 'ORDER BY e.updated_at DESC, e.id DESC'
+        : filters.sort === 'alpha'
+          ? `ORDER BY ${faHaystackExpr('e.title')} ASC, e.id ASC`
+          : 'ORDER BY e.created_at DESC, e.id DESC';
       const rows = await db.query<ExerciseRow>(
         `SELECT e.id, e.title, e.description, e.format, e.published, e.external_url,
+                e.audience, e.duration_minutes, e.method, e.materials, e.easier, e.harder, e.execution_note,
                 e.file_name, e.file_mime, e.file_size, e.file_key, e.assign_count,
                 e.created_by, e.co_created_by, e.created_at, e.updated_at
            FROM exercises e ${where}
-          ORDER BY e.created_at DESC, e.id DESC
+          ${orderBy}
           LIMIT ${pageSize} OFFSET ${win.offset}`,
         params
       );
@@ -687,7 +699,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       return { counts, total: totalRow?.total ?? 0 };
     },
 
-    // شمارندهٔ کارت به ازای هر کلید ذخیره‌شدهٔ درخت هدف (درخت در کد است؛ شمارش از جدول پیوند)
     async focusFacets(): Promise<FocusFacets> {
       const rows = await db.query<{ focus_key: string; n: number }>(
         `SELECT efl.focus_key AS focus_key, COUNT(*) AS n
@@ -701,7 +712,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       return { counts };
     },
 
-    // شمارندهٔ distinct کارت به ازای هر خانوادهٔ اختلال (کارت با دو برچسبِ یک خانواده یک‌بار می‌آید)
     async disorderFacets(): Promise<DisorderFacets> {
       const dTags = await disorderTagRows(db);
       const famOf = new Map(dTags.map((t) => [t.id, disorderFamilyOf(t.name)]));
@@ -723,7 +733,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       return { counts };
     },
 
-    // شمارندهٔ distinct کارت به ازای هر دورهٔ پایه تحصیلی (آینهٔ disorderFacets)
     async gradeFacets(): Promise<GradeFacets> {
       const gTags = await gradeTagRows(db);
       const bandOf = new Map(gTags.map((t) => [t.id, gradeBandOf(t.name)]));
@@ -742,6 +751,22 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       }
       const counts: Record<string, number> = {};
       for (const [k, s] of perBand) counts[k] = s.size;
+      return { counts };
+    },
+
+    async audienceFacets(): Promise<{ counts: Record<string, number> }> {
+      const rows = await db.query<{ audience: string; n: number }>(
+        `SELECT audience, COUNT(*) AS n FROM exercises
+          WHERE deleted_at IS NULL AND audience IS NOT NULL AND audience != ''
+          GROUP BY audience`
+      );
+      const counts: Record<string, number> = {};
+      for (const r of rows) {
+        for (const k of String(r.audience).split(',')) {
+          const key = k.trim();
+          if (key) counts[key] = (counts[key] ?? 0) + r.n;
+        }
+      }
       return { counts };
     },
 
@@ -773,8 +798,8 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       await db.transaction(async (tx) => {
         await tx.execute(
-          `INSERT INTO exercises (id, title, description, format, published, external_url, file_name, file_mime, file_size, file_key, co_created_by, created_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO exercises (id, title, description, format, published, external_url, audience, duration_minutes, method, materials, easier, harder, execution_note, file_name, file_mime, file_size, file_key, co_created_by, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             id,
             title,
@@ -782,6 +807,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             input.format,
             input.published === false ? 0 : 1,
             input.externalUrl?.trim() ? input.externalUrl.trim() : null,
+            (input.audience ?? []).length > 0 ? input.audience!.join(',') : null,
+            input.durationMinutes ?? null,
+            input.method?.trim() ? input.method.trim() : null,
+            input.materials?.trim() ? input.materials.trim() : null,
+            input.easier?.trim() ? input.easier.trim() : null,
+            input.harder?.trim() ? input.harder.trim() : null,
+            input.executionNote?.trim() ? input.executionNote.trim() : null,
             fileMeta?.filename ?? null,
             fileMeta?.mime ?? null,
             fileMeta?.size ?? null,
@@ -798,7 +830,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           );
         }
         await replaceTags(tx, id, input.tagIds ?? []);
-        await replaceFocus(tx, id, input.focus ?? []); // پیوند کارت به درخت هدف
+        await replaceFocus(tx, id, input.focus ?? []);
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
           action: 'exercise.created',
@@ -838,6 +870,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
                   format = COALESCE(?, format),
                   published = COALESCE(?, published),
                   external_url = CASE WHEN ? THEN ? ELSE external_url END,
+                  audience = CASE WHEN ? THEN ? ELSE audience END,
+                  duration_minutes = CASE WHEN ? THEN ? ELSE duration_minutes END,
+                  method = CASE WHEN ? THEN ? ELSE method END,
+                  materials = CASE WHEN ? THEN ? ELSE materials END,
+                  easier = CASE WHEN ? THEN ? ELSE easier END,
+                  harder = CASE WHEN ? THEN ? ELSE harder END,
+                  execution_note = CASE WHEN ? THEN ? ELSE execution_note END,
                   co_created_by = CASE WHEN ? THEN ? ELSE co_created_by END,
                   updated_at = datetime('now')
             WHERE id = ?`,
@@ -849,6 +888,20 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             input.published === undefined ? null : input.published ? 1 : 0,
             input.externalUrl !== undefined ? 1 : 0,
             input.externalUrl !== undefined ? (input.externalUrl?.trim() ? input.externalUrl.trim() : null) : null,
+            input.audience !== undefined ? 1 : 0,
+            input.audience !== undefined ? (input.audience.length > 0 ? input.audience.join(',') : null) : null,
+            input.durationMinutes !== undefined ? 1 : 0,
+            input.durationMinutes ?? null,
+            input.method !== undefined ? 1 : 0,
+            input.method !== undefined ? (input.method?.trim() ? input.method.trim() : null) : null,
+            input.materials !== undefined ? 1 : 0,
+            input.materials !== undefined ? (input.materials?.trim() ? input.materials.trim() : null) : null,
+            input.easier !== undefined ? 1 : 0,
+            input.easier !== undefined ? (input.easier?.trim() ? input.easier.trim() : null) : null,
+            input.harder !== undefined ? 1 : 0,
+            input.harder !== undefined ? (input.harder?.trim() ? input.harder.trim() : null) : null,
+            input.executionNote !== undefined ? 1 : 0,
+            input.executionNote !== undefined ? (input.executionNote?.trim() ? input.executionNote.trim() : null) : null,
             input.coCreatedBy !== undefined ? 1 : 0,
             coCreatorId ?? null,
             id
@@ -858,7 +911,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           await replaceTags(tx, id, input.tagIds);
         }
         if (input.focus !== undefined) {
-          await replaceFocus(tx, id, input.focus); // جایگزینی کامل پیوندهای هدف
+          await replaceFocus(tx, id, input.focus);
         }
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
@@ -1256,8 +1309,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       };
     },
 
-    /* ۱.۲۷.۳۸ — فهرست عمومیِ امن کارت‌های آماده برای صفحهٔ /public/activities:
-       فقط متادیتای منتشرشده (عنوان/توضیح/قالب/برچسب) — بدون کلید فایل، بدون دادهٔ دانش‌آموز */
     async listPublicActivities(): Promise<PublicActivityItem[]> {
       const rows = await db.query<{ id: string; title: string; description: string | null; format: string; tag_names: string }>(
         `SELECT e.id, e.title, e.description, e.format,
@@ -1280,7 +1331,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     },
 
     async listPackages(filters: ListPackagesFilters, _actor: AuthContext): Promise<PackageListResult> {
-      // گارد NaN (?page_size=abc قبلاً LIMIT NaN و ۵۰۰ می‌ساخت)
       const rawPageSize = filters.pageSize;
       const pageSize = Math.min(Math.max(Number.isFinite(rawPageSize) ? Number(rawPageSize) : 20, 1), 100);
       const page = clampPage(filters.page);
@@ -1289,9 +1339,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       if (filters.publishedOnly) conds.push('p.published = 1');
       if (filters.q && filters.q.trim().length > 0) {
-        // ۱.۲۷.۸۳ (ADR-007 دنباله) — آینهٔ B2 روی فهرست طرح‌های درمان: هستهٔ مشترک fa-search
-        // (ي/ك عربی، أ إ آ، ة، نیم‌فاصله، ارقام؛ بی‌اثرسازی wildcard) با haystack چسبیدهٔ
-        // title+description — همان حکم فهرست کارت‌ها؛ لیست و شمارش از یک where مشترک می‌خوانند.
         const like = likePattern(sanitizeFaQuery(filters.q));
         const hay = faHaystackExpr("(p.title || ' ' || COALESCE(p.description, ''))");
         conds.push(`(${hay} LIKE ? ESCAPE '\\')`);
@@ -1449,7 +1496,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       log.info('exercise_package.deleted', { id });
     },
 
-    // کلیدهای هدف پروفایل دانش‌آموز (نیمهٔ علمی درخت؛ برچسب‌های اختلال/پایه همان student_tags)
     async focusForStudent(studentId: string): Promise<string[]> {
       const rows = await db.query<{ focus_key: string }>(
         `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
@@ -1468,7 +1514,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           [studentId]
         );
         const from = sortFocusKeys(currentRows.map((r) => r.focus_key));
-        if (from.length === to.length && from.every((k, i) => k === to[i])) return from; // بی‌تغییر — بدون رونویسی
+        if (from.length === to.length && from.every((k, i) => k === to[i])) return from;
         await tx.execute(`DELETE FROM student_focus_links WHERE student_id = ?`, [studentId]);
         for (const k of to) {
           await tx.execute(`INSERT INTO student_focus_links (student_id, focus_key) VALUES (?, ?)`, [studentId, k]);
@@ -1494,7 +1540,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             WHERE st.student_id = ? AND t.active = 1`,
           [studentId]
         ),
-        // هدف‌های پروفایل در همان امتیازدهی دو-بعدی می‌نشینند (برچسب + هدف)
         db.query<{ focus_key: string }>(
           `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
           [studentId]
@@ -1514,7 +1559,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       ]);
       const studentTagIds = new Set(tagRows.map((r) => r.id));
       const tagNames = new Map(tagRows.map((r) => [r.id, r.name] as const));
-      // گسترش درختی هدف‌های پروفایل: انتخاب حوزه/ستون، مهارت‌های زیرمجموعه را می‌پوشاند
       const studentFocusExpanded = new Set(expandFocusKeys(focusKeyRows.map((r) => r.focus_key)));
 
       const exTagMap = await tagsForExercises(exerciseRows.map((r) => r.id));
@@ -1523,7 +1567,6 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       const exercises: ExerciseSuggestion[] = exerciseRows.map((row) => {
         const exercise = rowToRecord(row, exTagMap.get(row.id) ?? [], attMap.get(row.id) ?? [], exFocusMap.get(row.id) ?? []);
         const matched = exercise.tags.filter((t) => studentTagIds.has(t.id)).map((t) => ({ id: t.id, name: tagNames.get(t.id) ?? t.name }));
-        // هر کلید ذخیره‌شدهٔ کارت حداکثر یک‌بار: خودِ کلید یا زیرشاخه‌اش در گسترش پروفایل باشد
         const matchedFocus = exercise.focus
           .filter((k) => expandFocusKeys([k]).some((x) => studentFocusExpanded.has(x)))
           .map((k) => ({ key: k, fa: focusLabel(k) ?? k }));
@@ -1750,7 +1793,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           for (const f of files) {
             if (linkBudget <= 0) break;
             const token = await this.mintDownloadToken(item.exercise_id, f.id || null);
-            lines.push(`📎 ${f.filename}: ${base.replace(/\/+$/, '')}/public/exercise-files/${item.exercise_id}?token=${token}`); /* __SEC_ACCEPT__: توکن HMAC امضاشده با انقضا (S3-presigned الگو) + پاسخ no-store + سندباکس CSP */
+            lines.push(`📎 ${f.filename}: ${base.replace(/\/+$/, '')}/public/exercise-files/${item.exercise_id}?token=${token}`);
             linkBudget -= 1;
           }
         }
@@ -1953,7 +1996,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         resourceId: assignmentId,
         changes: {
           status: { from: row.status, to: 'corrected' },
-          feedbackLength: { from: null, to: len } // §20 — متن بازخورد در audit نمی‌آید
+          feedbackLength: { from: null, to: len }
         }
       });
       log.info('exercise.corrected', { assignmentId, len, by: actor.staffId });

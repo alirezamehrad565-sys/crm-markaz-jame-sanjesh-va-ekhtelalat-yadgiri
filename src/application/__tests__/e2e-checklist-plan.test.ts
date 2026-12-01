@@ -74,8 +74,8 @@ describe('GET /api/students/:id/checklist-plan — پیشنهادگر چک‌ل�
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
-  let ali: Api; // درمانگر مسئول
-  let maryam: Api; // درمانگر دیگر
+  let ali: Api;
+  let maryam: Api;
   let studentId: string;
 
   beforeAll(async () => {
@@ -91,7 +91,7 @@ describe('GET /api/students/:id/checklist-plan — پیشنهادگر چک‌ل�
     const res = await ali.get(`/api/students/${studentId}/checklist-plan`);
     expect(res.status).toBe(200);
     const plan = dataOf<PlanBody>(res);
-    expect(Object.keys(plan).sort()).toEqual(['basis', 'items', 'planType', 'referralFa']); // : disclaimer حذف شد
+    expect(Object.keys(plan).sort()).toEqual(['basis', 'items', 'planType', 'referralFa']);
     expect(plan.planType).toBe('تکی');
     expect(plan.items.map((i) => i.toolKey)).toEqual(['ce-sdq-p-v1', 'ce-sdq-t-v1']);
     expect(plan.items.every((i) => i.priority === 'core' && i.reasonFa.length > 10 && i.hypothesisKeys.length >= 1)).toBe(true);
@@ -125,7 +125,7 @@ describe('GET /api/students/:id/checklist-plan — پیشنهادگر چک‌ل�
     expect(keys).toEqual(expect.arrayContaining([
       'ce-probe-read-v1', 'ce-probe-write-v1', 'ce-probe-calc-v1', 'ce-id-adapt-v1', 'ce-sdq-p-v1', 'ce-sdq-t-v1'
     ]));
-    expect(keys).not.toContain('ce-comp-family-v2'); // — بستهٔ جامع حذف شده
+    expect(keys).not.toContain('ce-comp-family-v2');
     expect(keys.some((k) => k.startsWith('ce-sld-'))).toBe(false);
     expect(plan.basis).toContain('مرزی/دیرآموزی');
     expect(plan.referralFa).toBeNull();

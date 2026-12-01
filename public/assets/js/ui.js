@@ -2,8 +2,6 @@ import { ERROR_TEXT } from './api.js';
 import { fa } from './format.js';
 import { jalaliDateInput } from './jalali-picker.js';
 
-/* ۱.۲۵.۰۵ — حرکت مشترک از charts.js به ui.js رفت: countUp برای kpi مشترک لازم بود و
-   ui.js نباید charts.js را import می‌کرد (چرخهٔ charts→ui). خود charts.js از اینجا import می‌کند. */
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -21,7 +19,7 @@ export function countUp(el_, value, { duration = 700, formatter = (v) => String(
   const from = 0;
   function frame(t) {
     const p = Math.min((t - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - p, 3); // منحنی حرکت easeOutCubic
+    const eased = 1 - Math.pow(1 - p, 3);
     el_.textContent = formatter(Math.round(from + (value - from) * eased));
     if (p < 1) requestAnimationFrame(frame);
   }
@@ -74,12 +72,12 @@ const PATHS = {
   refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3.5V8h-4.5"/>',
   chevR: '<path d="m9 5 7 7-7 7"/>',
   chevL: '<path d="m15 5-7 7 7 7"/>',
-  chevU: '<path d="m5 15 7-7 7 7"/>', /* I5: جابه‌جایی عمودی فازها با chevron عمودی */
-  chevD: '<path d="m5 9 7 7 7-7"/>', /* */
+  chevU: '<path d="m5 15 7-7 7 7"/>',
+  chevD: '<path d="m5 9 7 7 7-7"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.4-4.4"/>',
   logout: '<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m14 8 4 4-4 4M18 12H8"/>',
-  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/>', /* I9: سگمنت‌های بی‌اثر h0/v0 پاک شد */
+  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/>',
   zap: '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/>',
   bell: '<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
@@ -123,16 +121,12 @@ const PATHS = {
   message: '<path d="M19.5 4.5h-15a1.5 1.5 0 0 0-1.5 1.5v9.5A1.5 1.5 0 0 0 4.5 17H8v4l5-4h6.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5Z"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
-  /* I1: سه آیکون مصرف‌شده که تعریف نشده بودند و SVG خالی رندر می‌کردند */
   pause: '<rect x="7" y="5" width="3.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.2"/>',
   bookmark: '<path d="M6.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16l-5.5-4-5.5 4v-16Z"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m4.5 13.5 7.5 4.2 7.5-4.2"/><path d="m4.5 17.5 7.5 4.2 7.5-4.2"/>',
-  /* ۱.۲۵.۶۳ — آیکن bug واقعی (الگوی Lucide bug) جای عنکبوتِ دستی — خواست کارفرما: آیکن مرتبط با «باگ» درست و حسابی.
-     بدنهٔ بیضی با خط میانی، دو شاخک و شش پا — در سایز ۱۴ تا ۲۰ سایدبار هم خوانا است */
   bug: '<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13.12H3"/><path d="M7.07 17.07c-1.51.29-2.98.99-4.07 2.93"/><path d="M17.47 9c1.93-.2 3.53-1.9 3.53-4"/><path d="M18 13.12h3"/><path d="M16.93 17.07c1.51.29 2.98.99 4.07 2.93"/>'
 };
 
-/* I4: آیکون‌های جهت‌دار که در RTL باید آینه شوند (فلش برگشت/ارسال LTR-قفل نباشند) */
 const RTL_FLIP = new Set(['undo', 'send']);
 
 export function isKnownIcon(name) {
@@ -140,8 +134,6 @@ export function isKnownIcon(name) {
 }
 
 export function progressRing(value, max, { size = 84, stroke = 8, color = 'var(--primary)', trackColor = 'var(--surface-3)' } = {}) {
-  // — v1.08.0 ریشه‌کنی باگ حلقه: el() با createElement المان HTML می‌سازد و <svg> در فضانام HTML هرگز رندر نمی‌شد؛
-  //   ساخت با createElementNS اجباری است (آیکون‌ها چون از innerHTML می‌آیند سالم‌اند)
   const NS = 'http://www.w3.org/2000/svg';
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -163,7 +155,6 @@ export function progressRing(value, max, { size = 84, stroke = 8, color = 'var(-
     'stroke-linecap': 'round', 'stroke-dasharray': String(c), 'stroke-dashoffset': String(c * (1 - pct)),
     transform: `rotate(-90 ${size / 2} ${size / 2})`, class: 'ring__fill'
   }));
-  // A9: ترنزیشن حلقه مرده بود (مقدار نهایی هنگام insert) — الگوی دونات: از حالت خالی با rAF به هدف
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const fill = ring.querySelector('.ring__fill');
     fill.setAttribute('stroke-dashoffset', String(c));
@@ -174,15 +165,13 @@ export function progressRing(value, max, { size = 84, stroke = 8, color = 'var(-
   return ring;
 }
 
-/* UX-ممیزی الگوی ۶: محتوای پهن در قاب باریک بدون نشانهٔ اسکرول —
-   کانتینر اسکرول‌شدنی افقی را با گرادیان لبه علامت می‌زند (تا انتهای اسکرول محو می‌شود) */
 export function markScrollable(node) {
   if (!node || node.dataset.scrollCueBound) return node;
   node.dataset.scrollCueBound = '1';
   const update = () => {
     const over = node.scrollWidth - node.clientWidth > 8;
     node.classList.toggle('has-scroll-x', over);
-    const pos = Math.abs(node.scrollLeft); /* RTL: scrollLeft منفی/صفر */
+    const pos = Math.abs(node.scrollLeft);
     const atEnd = pos + node.clientWidth >= node.scrollWidth - 8;
     node.classList.toggle('at-scroll-end', over && atEnd);
   };
@@ -196,7 +185,7 @@ export function markScrollable(node) {
 export function tabs(items, initialKey) {
   const root = el('div', { class: 'tabs', role: 'tablist' });
   const buttons = new Map();
-  const order = items.map((i) => i.key); /* S11-16/S1-16: ناوبری کلید جهت */
+  const order = items.map((i) => i.key);
   for (const item of items) {
     const btn = el(
       'button',
@@ -212,14 +201,12 @@ export function tabs(items, initialKey) {
     for (const [k, btn] of buttons) {
       const on = k === key;
       btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-selected', String(on)); /* S11-16 */
-      btn.tabIndex = on ? 0 : -1; /* الگوی WAI-ARIA tabs: فقط تب فعال در زنجیرهٔ Tab */
-      // در track اسکرول‌شدنی (موبایل) تب فعال داخل دید بماند
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
       if (on && btn.isConnected) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     markScrollable(root);
   };
-  // S1-16: کلیدهای جهت روی tablist (RTL: چپ = بعدی) + Home/End
   root.addEventListener('keydown', (e) => {
     const current = order.findIndex((k) => buttons.get(k)?.classList.contains('is-active'));
     if (current < 0) return;
@@ -240,13 +227,12 @@ export function tabs(items, initialKey) {
 }
 
 export function icon(name, size = 20) {
-  // I2: گارد نام ناشناخته (نام آیکون از دادهٔ سرور می‌آید؛ prototype نشت نکند) + I6: کوانتیزه سایز به ۵ پلهٔ توکن --ico-* و کف ضخامت
   if (!isKnownIcon(name)) {
     console.warn('[icon] نام آیکون ناشناخته:', name);
     name = 'dots';
   }
   size = size <= 13 ? 14 : size === 15 || size === 17 ? 16 : size === 22 ? 20 : size;
-  const stroke = size < 15 ? 2 : 1.7; // — در سایز کوچک stroke 1.7 مؤثر زیر ۱px می‌شود
+  const stroke = size < 15 ? 2 : 1.7;
   const span = el('span', { class: `ico${RTL_FLIP.has(name) ? ' ico--flip' : ''}`, 'aria-hidden': 'true' });
   span.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
   return span;
@@ -262,19 +248,17 @@ function toastStack() {
 }
 
 export function toast(message, type = 'info', ttl = 3600) {
-  // S11-07: خطا فوری اعلام شود (role=alert)؛ همهٔ toastها دکمهٔ بستن دارند
   const t = el(
     'div',
     { class: `toast toast--${type}`, ...(type === 'error' ? { role: 'alert' } : {}) },
-    icon(type === 'success' ? 'check' : type === 'error' ? 'alert' : type === 'warning' ? 'alert' : type === 'info' ? 'info' : 'clock', 18), /* S11-06 */
+    icon(type === 'success' ? 'check' : type === 'error' ? 'alert' : type === 'warning' ? 'alert' : type === 'info' ? 'info' : 'clock', 18),
     el('span', {}, message),
-    el('button', { class: 'toast__close', type: 'button', 'aria-label': 'بستن پیام', onclick: () => dismiss() }, icon('x', 14)) /* I3: × خام به آیکون */
+    el('button', { class: 'toast__close', type: 'button', 'aria-label': 'بستن پیام', onclick: () => dismiss() }, icon('x', 14))
   );
   const dismiss = () => {
     if (t.dataset.leaving) return;
     t.dataset.leaving = '1';
     t.classList.add('is-leaving');
-    // A20: حذف با animationend واقعی (هم‌مدت با CSS) + فال‌بک؛ الگوی مودال
     t.addEventListener('animationend', () => t.remove(), { once: true });
     setTimeout(() => { if (t.isConnected) t.remove(); }, 300);
   };
@@ -290,11 +274,6 @@ export function toastError(err) {
   toast(detail && detail !== msg ? `${msg} — ${detail}` : msg, 'error', 5200);
 }
 
-/* ۱.۱۲.۰ — قفل مشغولی دکمه (ضدِ اسپم/دوبارکلیک).
-   الگوی واحد کل سایت: onclick: (e) => lockBtn(e.currentTarget, async () => { ... })
-   • تا پایان کار ناهمگام، دکمه disabled + aria-busy + چرخ‌نده (.btn.is-busy) می‌گیرد
-   • کلیک دوم در حین کار نادیده گرفته می‌شود (dataset.busy)
-   • restore در finally — حتی در خطا؛ حالت disabled قبلی حفظ می‌شود */
 export async function lockBtn(btn, fn) {
   if (!btn) return fn();
   if (btn.dataset.busy === '1') return undefined;
@@ -313,14 +292,6 @@ export async function lockBtn(btn, fn) {
   }
 }
 
-/* ۱.۲۱.۰ — حذف نرم با جمع‌شدن ارتفاع (جعبه‌ابزار مشترک جریان پیوسته).
-   الگوی ۱.۱۹/۱.۲۰ (روز کاری/نوبت‌ها) عمومی شد: گره با ارتفاع فعلی جمع می‌شود،
-   کلاس is-resolving محو‌سازی می‌دهد و پس از ۲۶۰ms از DOM خارج می‌شود —
-   هیچ rebuild کل نما؛ همسایه‌ها سرجایشان می‌مانند. */
-/* جمع‌شدن نرم یک عنصر: ارتفاع قفل و با انیمیشن is-resolving برداشته می‌شود (هستهٔ جریان پیوسته).
-   ۱.۲۵.۰۲ — یکسان‌سازی سه نسخهٔ پراکنده (ui/appointments/working-day): جایگاه عنصر (parent/next)
-   پیش از جمع‌شدن ضبط می‌شود و undo() در مسیر خطا عنصر را سر جای قبلی‌اش برمی‌گرداند.
-   بازگشت: { undo } برای عنصر متصل (truthy — سازگار با همهٔ فراخوان‌های قبلی) / false برای عنصر جدا. */
 export function collapseRemove(elm) {
   if (!elm || !elm.isConnected) return false;
   const parent = elm.parentElement;
@@ -341,7 +312,6 @@ export function collapseRemove(elm) {
   };
 }
 
-/* ۱.۲۱.۰ — فلش کوتاه توجه روی گره به‌روزشده (پچ درجای ردیف/کارت) — بدون اسکلت، بدون پرش */
 export function flashNode(elm, cls = 'is-flashed', ms = 1200) {
   if (!elm || !elm.isConnected) return;
   elm.classList.add(cls);
@@ -349,12 +319,10 @@ export function flashNode(elm, cls = 'is-flashed', ms = 1200) {
 }
 
 const modalStack = [];
-let modalSeq = 0; // — شمارندهٔ شناسهٔ یکتای عنوان مودال (aria-labelledby)
-let formFieldSeq = 0; // — شمارندهٔ شناسهٔ یکتای فیلدهای formModal (اتصال label به کنترل)
-let comboSeq = 0; // S11-01: شناسهٔ یکتای listbox هر combobox
+let modalSeq = 0;
+let formFieldSeq = 0;
+let comboSeq = 0;
 
-/* ۱.۱۴.۰ — ساخت محتوای درونی مودال (سربرگ/بدنه/پانوشت) جدا شد تا «پرکردن بی‌درنگِ پوستهٔ لودینگ»
-   بدون بازسازی گرهٔ مودال ممکن شود؛ aria-labelledby با همان id عنوان حفظ می‌ماند. */
 function modalInner({ titleId, title, body, actions, close }) {
   return [
     el('div', { class: 'modal__head' },
@@ -366,8 +334,6 @@ function modalInner({ titleId, title, body, actions, close }) {
   ];
 }
 
-/* فال‌بک فوکوس مودال: هیوریستیک کنترل فرم چیزی پیدا نکرد → عنوان مودال با tabindex="-1"
-   فوکوس می‌گیرد تا فوکوس هنگام باز شدن داخل dialog بماند و صفحه‌خوان عنوان را اعلام کند */
 function focusModalTitle(root) {
   const t = root?.querySelector?.('.modal__title');
   if (!t) return;
@@ -376,7 +342,7 @@ function focusModalTitle(root) {
 }
 
 export function openModal({ title, body, actions = [], wide = false, onClose, beforeClose }) {
-  const prevFocus = document.activeElement; // — برای بازگرداندن فوکوس به فراخوان هنگام بستن
+  const prevFocus = document.activeElement;
   const overlay = el('div', { class: 'modal-overlay' });
   const titleId = `modal-title-${(modalSeq += 1)}`;
   const finishClose = () => {
@@ -385,19 +351,19 @@ export function openModal({ title, body, actions = [], wide = false, onClose, be
     document.removeEventListener('keydown', onKey);
     const idx = modalStack.indexOf(overlay);
     if (idx >= 0) modalStack.splice(idx, 1);
-    if (prevFocus && prevFocus.isConnected) prevFocus.focus(); // — فوکوس به عنصر فراخوان برمی‌گردد (Esc و بستن صریح)
-    if (modalStack.length === 0) document.body.style.overflow = ''; /* S11-03: با بستن آخرین مودال آزاد شود */
+    if (prevFocus && prevFocus.isConnected) prevFocus.focus();
+    if (modalStack.length === 0) document.body.style.overflow = '';
     const remove = () => { overlay.remove(); };
     let removed = false;
     const once = () => { if (!removed) { removed = true; remove(); } };
     overlay.addEventListener('animationend', once, { once: true });
-    setTimeout(once, 220); // کمی بیشتر از مدت انیمیشن خروج
+    setTimeout(once, 220);
     if (onClose) onClose();
   };
   const close = () => {
     if (overlay.dataset.closing) return;
-    if (beforeClose) { /* دیتاگارد فراخوان (الگوی ویرایشگر کتابخانه): همهٔ مسیرهای بستن — Esc، کلیک overlay، انصراف — از گیشان async می‌گذرد؛ false = باز می‌ماند */
-      if (overlay.dataset.confirming) return; // Esc/کلیک تکراری در انتظار تأیید → confirm دوم روی هم نمی‌افتد
+    if (beforeClose) {
+      if (overlay.dataset.confirming) return;
       overlay.dataset.confirming = '1';
       Promise.resolve().then(beforeClose).then((ok) => {
         delete overlay.dataset.confirming;
@@ -414,7 +380,6 @@ export function openModal({ title, body, actions = [], wide = false, onClose, be
     modalInner({ titleId, title, body, actions, close })
   );
 
-  // — تلهٔ فوکوس: فقط عناصر رندرشده (نه display:none مثل چک‌باکس switch)
   const focusablesOf = () => [...modal.querySelectorAll(
     'a[href], button:not([disabled]):not([hidden]), input:not([disabled]):not([type="hidden"]):not([hidden]), select:not([disabled]):not([hidden]), textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])'
   )].filter((n) => n.getClientRects().length > 0);
@@ -422,7 +387,6 @@ export function openModal({ title, body, actions = [], wide = false, onClose, be
     if (modalStack[modalStack.length - 1] !== overlay) return;
     if (e.key === 'Escape') { close(); return; }
     if (e.key !== 'Tab') return;
-    // — Tab/Shift+Tab باید داخل مودالِ باز بچرخد
     const focusables = focusablesOf();
     if (focusables.length === 0) return;
     const first = focusables[0];
@@ -442,24 +406,17 @@ export function openModal({ title, body, actions = [], wide = false, onClose, be
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
   modalStack.push(overlay);
-  document.body.style.overflow = 'hidden'; /* S11-03: بدنهٔ پشت مودال اسکرول نکند */
+  document.body.style.overflow = 'hidden';
 
-  /* UX-ممیزی ui-004: فوکوس اولیه فقط روی عنصر واقعاً رندرشده — همان صافی getClientRects
-     تلهٔ فوکوس؛ querySelector خام می‌توانست input مخفی (مثل چک‌باکس switch) را فوکوس کند */
   const first = ['input', 'select', 'textarea', 'button.btn--primary']
     .map((sel) => focusablesOf().find((n) => n.matches(sel)))
     .find(Boolean);
   if (first) setTimeout(() => first.focus(), 60);
-  else focusModalTitle(modal); /* هیوریستیک چیزی پیدا نکرد → فوکوس به عنوان مودال */
+  else focusModalTitle(modal);
 
   return { close, root: modal };
 }
 
-/* ۱.۱۴.۰ — پرکردن بی‌درنگِ پوستهٔ مودال لودینگ با محتوای واقعی (همان گره، همان overlay):
-   ریشهٔ ریشهٔ کشف باگ «دکمه‌ها باز نمی‌شوند» — اکشن‌هایی که اول await داده می‌کردند و بعد مودال
-   می‌ساختند، در شبکهٔ کند چند ثانیه «سکوتِ مطلق» می‌گذاشتند و اگر کاربر در این فاصله جابه‌جا
-   می‌شد، مودال بی‌زمینه دیرهنگام بالای صفحهٔ دیگری می‌افتاد و همه‌چیز را غیرکلیک می‌کرد.
-   اکنون مودال همان لحظه با اسپینر باز می‌شود و داده که آمد در جا پر می‌شود. */
 export function populateModalShell(shell, { title, body, actions = [], wide }) {
   if (!shell?.root || !shell.root.isConnected) return;
   if (wide !== undefined) shell.root.classList.toggle('modal--wide', Boolean(wide));
@@ -468,23 +425,21 @@ export function populateModalShell(shell, { title, body, actions = [], wide }) {
   shell.root.replaceChildren(...modalInner({ titleId, title: title ?? titleEl?.textContent ?? '', body, actions, close: shell.close }));
   const first = shell.root.querySelector('.modal__body input, .modal__body select, .modal__body textarea');
   if (first) setTimeout(() => first.focus(), 60);
-  else focusModalTitle(shell.root); /* فال‌بک همان openModal — مودال بی‌کنترل فرم */
+  else focusModalTitle(shell.root);
 }
 
-/* ۱.۲۷.۷۲ — لنگر مشترک پاپ‌اور: در موبایل fixed بدون top از دکمه جدا می‌افتاد؛
-   ddOpen زیر دکمه لنگر می‌کند (فلیپ بالا اگر جا نشد) و با اسکرول دنبال می‌ماند. */
 export function ddOpen(btn, panel) {
   panel.style.display = 'block';
   btn.setAttribute('aria-expanded', 'true');
   const anchor = () => {
     panel.style.top = '';
-    if (getComputedStyle(panel).position !== 'fixed') return; /* دسکتاپ: لنگر مطلق CSS */
+    if (getComputedStyle(panel).position !== 'fixed') return;
     const b = btn.getBoundingClientRect(), m = 12, gap = 6;
     panel.style.top = '0px';
-    const p = panel.getBoundingClientRect(); /* top:0 → بالای ظرفِ واقعی + ارتفاع */
+    const p = panel.getBoundingClientRect();
     const below = b.bottom + gap;
-    const vy = below + p.height > innerHeight - m && b.top - gap - p.height >= m /* جا نشد → فلیپ بالا */ ? b.top - gap - p.height : Math.min(below, Math.max(m, innerHeight - m - p.height));
-    panel.style.top = `${Math.round(vy - p.top)}px`; /* مختصات ظرف = دید − بالای ظرف */
+    const vy = below + p.height > innerHeight - m && b.top - gap - p.height >= m? b.top - gap - p.height : Math.min(below, Math.max(m, innerHeight - m - p.height));
+    panel.style.top = `${Math.round(vy - p.top)}px`;
   };
   anchor();
   const follow = () => {
@@ -524,7 +479,7 @@ export function confirmModal({ title = 'تأیید', message, confirmLabel = 'ت
       onClose: () => done(false),
       body: el('div', {},
         el('p', { style: { color: 'var(--text-2)', margin: '0' } }, message),
-        danger ? el('p', { class: 'confirm-danger-note', role: 'alert', style: { margin: '8px 0 0', fontSize: 'var(--fs-2xs)', color: 'var(--error)', fontWeight: 600 } }, 'این عمل برگشت ندارد — درست بخوانید و بعد تأیید کنید.') : null /* S11-05 */),
+        danger ? el('p', { class: 'confirm-danger-note', role: 'alert', style: { margin: '8px 0 0', fontSize: 'var(--fs-2xs)', color: 'var(--error)', fontWeight: 600 } }, 'این عمل برگشت ندارد — درست بخوانید و بعد تأیید کنید.') : null),
       actions: [
         (close) => el('button', { class: 'btn btn--ghost', onclick: () => { done(false); close(); } }, 'انصراف'),
         (close) =>
@@ -545,14 +500,14 @@ function buildSearchableSelect(f, value, textId) {
   hiddenInput.value = value;
 
   const root = el('div', { class: 'combo' });
-  const listId = `combo-list-${(comboSeq += 1)}`; /* S11-01 */
+  const listId = `combo-list-${(comboSeq += 1)}`;
   const text = el('input', {
     class: 'input',
     type: 'text',
     id: textId ?? null,
     placeholder: f.placeholder ?? 'جستجو کنید…',
     autocomplete: 'off',
-    role: 'combobox', /* S11-01 */
+    role: 'combobox',
     'aria-expanded': 'false',
     'aria-controls': listId,
     'aria-autocomplete': 'list'
@@ -582,9 +537,9 @@ function buildSearchableSelect(f, value, textId) {
       el('div', {
         class: `combo__opt${String(o.value) === String(hiddenInput.value) ? ' is-selected' : ''}${i === activeIdx ? ' is-active' : ''}`,
         role: 'option',
-        id: `${listId}-opt-${i}`, /* S11-01: aria-activedescendant */
+        id: `${listId}-opt-${i}`,
         'aria-selected': String(String(o.value) === String(hiddenInput.value)),
-        onmousedown: (e) => e.preventDefault(), // blur قبل از click رخ ندهد
+        onmousedown: (e) => e.preventDefault(),
         onclick: () => pick(o.value)
       }, o.label)
     );
@@ -594,7 +549,7 @@ function buildSearchableSelect(f, value, textId) {
     if (activeIdx >= 0 && items[activeIdx]) text.setAttribute('aria-activedescendant', `${listId}-opt-${activeIdx}`);
     else text.removeAttribute('aria-activedescendant');
   }
-  function openList() { renderFilter(''); list.hidden = false; text.setAttribute('aria-expanded', 'true'); } /* S11-01 */
+  function openList() { renderFilter(''); list.hidden = false; text.setAttribute('aria-expanded', 'true'); }
   function closeList() { list.hidden = true; text.setAttribute('aria-expanded', 'false'); text.removeAttribute('aria-activedescendant'); }
 
   text.addEventListener('focus', openList);
@@ -603,7 +558,7 @@ function buildSearchableSelect(f, value, textId) {
     syncClear();
     renderFilter(text.value);
     list.hidden = false;
-    text.setAttribute('aria-expanded', 'true'); /* S11-01 */
+    text.setAttribute('aria-expanded', 'true');
   });
   text.addEventListener('keydown', (e) => {
     if (list.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { openList(); e.preventDefault(); return; }
@@ -613,7 +568,7 @@ function buildSearchableSelect(f, value, textId) {
       activeIdx = e.key === 'ArrowDown' ? Math.min(activeIdx + 1, items.length - 1) : Math.max(activeIdx - 1, 0);
       [...list.querySelectorAll('.combo__opt')].forEach((n, i) => {
         n.classList.toggle('is-active', i === activeIdx);
-        if (i === activeIdx) text.setAttribute('aria-activedescendant', n.id); /* S11-01 */
+        if (i === activeIdx) text.setAttribute('aria-activedescendant', n.id);
       });
     } else if (e.key === 'Enter') {
       if (!list.hidden && activeIdx >= 0 && items[activeIdx]) { e.preventDefault(); pick(items[activeIdx].value); }
@@ -627,13 +582,10 @@ function buildSearchableSelect(f, value, textId) {
   return { root, hiddenInput, text };
 }
 
-/* into (۱.۱۴.۰): پوستهٔ مودال لودینگ از openModalAsync — به‌جای مودال تازه، همین overlay درجا پر می‌شود
-   تا فرم‌هایی که متادیتا می‌خواهند (schools/classes/staff) سکوتِ چندثانیه‌ای نداشته باشند. */
 export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیره', wide = false, onSubmit, secondary, into }) {
   const form = el('form', { class: 'form-grid', novalidate: true });
   const inputs = {};
-  const visibleCtl = {}; // — کنترل قابل‌مشاهدهٔ فیلدهای ترکیبی (searchable-select/jalali) برای aria-invalid
-  // — کلاس is-invalid و aria-invalid همیشه با هم سینک می‌مانند
+  const visibleCtl = {};
   const setInvalid = (name, on) => {
     const input = inputs[name];
     if (!input) return;
@@ -653,10 +605,9 @@ export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیر
       continue;
     }
     const field = el('div', { class: `field${f.span === 2 ? ' span-2' : ''}` });
-    const fid = `fm-${f.name}-${(formFieldSeq += 1)}`; // — شناسهٔ یکتا برای اتصال label به کنترل
+    const fid = `fm-${f.name}-${(formFieldSeq += 1)}`;
     let labelEl = null;
     if (f.type !== 'switch') {
-      // — chips کنترل قابل‌نشانه‌گذاری با for ندارند؛ برچسب با id و از طریق aria-labelledby به گروه متصل می‌شود
       labelEl = el('label', { class: 'field__label', ...(f.type === 'chips' ? { id: `${fid}-label` } : { for: fid }) }, f.label, f.required ? el('span', { class: 'req' }, ' *') : null);
       field.appendChild(labelEl);
     }
@@ -687,7 +638,7 @@ export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیر
             hidden.value = String(idx);
             group.querySelectorAll('.chip').forEach((c) => c.classList.remove('is-on'));
             btn.classList.add('is-on');
-            setInvalid(f.name, false); // — اصلاح فیلد، حالت نامعتبر را پاک می‌کند
+            setInvalid(f.name, false);
           }
         }, lbl);
         group.appendChild(btn);
@@ -706,7 +657,6 @@ export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیر
     } else if (f.type === 'switch') {
       input = el('input', { type: 'checkbox', name: f.name });
       input.checked = Boolean(initial[f.name] ?? f.value ?? false);
-      // — چک‌باکس اصلی با display:none مخفی است؛ نقش switch روی span نمایان می‌نشیند تا با کیبورد و صفحه‌خوان هم قابل استفاده باشد
       const sw = el('span', {
         class: 'switch', role: 'switch', tabindex: '0',
         'aria-checked': String(input.checked),
@@ -743,13 +693,12 @@ export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیر
     }
 
     if (f.hint) field.appendChild(el('div', { class: 'field__hint' }, f.hint));
-    const errId = `fm-err-${f.name}-${formFieldSeq + 1}`; /* S11-02: خطای فیلد به کنترل وصل شود */
+    const errId = `fm-err-${f.name}-${formFieldSeq + 1}`;
     const errSlot = el('div', { class: 'field__error', id: errId, style: { display: 'none' } });
     field.appendChild(input);
     field.appendChild(errSlot);
-    input.setAttribute('aria-describedby', errId); /* S11-02 */
+    input.setAttribute('aria-describedby', errId);
     inputs[f.name] = input;
-    // — ویرایش فیلد، حالت نامعتبر را پاک می‌کند (کلاس + aria-invalid)
     const clearInvalid = () => setInvalid(f.name, false);
     input.addEventListener('input', clearInvalid);
     input.addEventListener('change', clearInvalid);
@@ -770,7 +719,7 @@ export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیر
   const collectValues = () => {
     const values = {};
     for (const f of fields) {
-      if (f.type === 'heading') continue; // — سربرگ مقدار ندارد
+      if (f.type === 'heading') continue;
       const input = inputs[f.name];
       values[f.name] = f.type === 'switch' ? input.checked : input.value.trim();
     }
@@ -810,7 +759,7 @@ export function formModal({ title, fields, initial = {}, submitLabel = 'ذخیر
           if (closing) return;
           const values = {};
           for (const f of fields) {
-            if (f.type === 'heading') continue; // — سربرگ مقدار ندارد
+            if (f.type === 'heading') continue;
             const input = inputs[f.name];
             values[f.name] = f.type === 'switch' ? input.checked : input.value.trim();
           }
@@ -867,7 +816,7 @@ export function dataTable({ columns, rows, empty, onRowClick, rowClass }) {
   const thead = el(
     'thead',
     {},
-    el('tr', {}, columns.map((c) => el('th', { scope: 'col', style: c.thStyle ?? (c.align ? { textAlign: c.align } : null) }, c.label))) /* S11-08 */
+    el('tr', {}, columns.map((c) => el('th', { scope: 'col', style: c.thStyle ?? (c.align ? { textAlign: c.align } : null) }, c.label)))
   );
   const tbody = el(
     'tbody',
@@ -878,7 +827,6 @@ export function dataTable({ columns, rows, empty, onRowClick, rowClass }) {
         {
           dataset: { id: row.id ?? '' },
           class: [onRowClick ? 'is-clickable' : null, rowClass ? rowClass(row) : null].filter(Boolean).join(' ') || null,
-          // — ردیف کلیک‌پذیر با کیبورد هم فعال شود (Enter/Space روی خودِ ردیف، نه فرزندهایش)
           ...(onRowClick
             ? {
                 tabindex: '0',
@@ -913,7 +861,7 @@ export function dataTable({ columns, rows, empty, onRowClick, rowClass }) {
   return el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, thead, tbody));
 }
 
-export function emptyState({ iconName = 'dots', title = 'چیزی اینجا نیست', hint, actionLabel, onAction, illo }) /* S11-09: جدول/فهرست خالی آیکن خطا نمی‌گیرد */ {
+export function emptyState({ iconName = 'dots', title = 'چیزی اینجا نیست', hint, actionLabel, onAction, illo }){
   return el(
     'div',
     { class: 'empty' },
@@ -924,13 +872,7 @@ export function emptyState({ iconName = 'dots', title = 'چیزی اینجا ن�
   );
 }
 
-/* ۱.۲۵.۰۵ — kpi تک‌منبع شد (قبلاً سه نسخهٔ واگرا در reports/dashboard/special-needs کپی شده بود):
-   • null/undefined → «—» (نسخهٔ reports)
-   • عدد → countUp با ارقام فارسی، مگر fmt (نسخهٔ reports)
-   • رشتهٔ آماده (fa(...) یا '—') → متن ثابت (نسخهٔ dashboard)
-   ترتیب DOM همه‌جا: برچسب، مقدار، زیرنویس (kpi__sub) — نسخهٔ special-needs که مقدار را
-   جلوتر می‌گذاشت و زیرنویسش با kpi__hint هیچ قاعدهٔ CSS نداشت، هم‌زمان اصلاح شد. */
-export const KPI_ALERT_RATE = 0.2; /* آستانهٔ بالینی ۲۰٪ نرخ لغو/غیبت — قبلاً در reports (0.2) و dashboard (20) دو واحد و دو عدد بود */
+export const KPI_ALERT_RATE = 0.2;
 
 export function kpi(label, value, sub, tone = 'primary', fmt, href) {
   let valueEl;
@@ -943,7 +885,6 @@ export function kpi(label, value, sub, tone = 'primary', fmt, href) {
   } else {
     valueEl = el('div', { class: 'kpi__value' }, value);
   }
-  /* POLISH-3 M2 — «هر نمودار یا حفر دارد یا می‌رود»: href شاخص را به فهرستِ پشتِ عدد می‌بَرد (کلیک + کیبورد) */
   return el('div', {
     class: `kpi kpi--${tone}${href ? ' kpi--link' : ''}`,
     ...(href ? {
@@ -974,13 +915,9 @@ export function rowMenu({ label = 'اقدامات بیشتر', items }) {
   );
   const root = el('div', { class: 'row-menu' }, btn, pop);
 
-  /* ۱.۲۵.۵۷ — پورتال به document.body: هر جدّی با transform/content-visibility/fixed
-     می‌شود containing-blockِ position:fixed و منو با موقعیتِ viewport جابه‌جا می‌افتد
-     (جهش و بریدن منوی ⋯ در بازی‌ها و جداول). منو هنگام بازشدن به body منتقل و
-     هنگام بستن به خانه‌اش برگردانده می‌شود؛ عمودش هم به‌جا کِلَمپ می‌شود. */
   function close() {
     pop.hidden = true;
-    if (pop.parentElement !== root) root.appendChild(pop); // بازگشت به خانه — دست‌نخوردگی DOM در حالت بسته
+    if (pop.parentElement !== root) root.appendChild(pop);
     pop.style.top = '';
     pop.style.left = '';
     pop.style.right = '';
@@ -992,8 +929,8 @@ export function rowMenu({ label = 'اقدامات بیشتر', items }) {
     if (activeRowMenuClose === close) activeRowMenuClose = null;
   }
   function open() {
-    if (activeRowMenuClose) activeRowMenuClose(); // فقط یک منو در آن واحد
-    document.body.appendChild(pop); // پورتال — بی‌اثرشدن جدّ تغییرشدهٔ fixed
+    if (activeRowMenuClose) activeRowMenuClose();
+    document.body.appendChild(pop);
     pop.hidden = false;
     btn.classList.add('is-open');
     btn.setAttribute('aria-expanded', 'true');
@@ -1002,17 +939,13 @@ export function rowMenu({ label = 'اقدامات بیشتر', items }) {
     const h = pop.offsetHeight;
     let top = r.bottom + 6;
     if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
-    if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8); // کِلَمپ دوم برای منوی بلندتر از فضا
+    if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
     pop.style.top = `${top}px`;
-    /* ۱.۱۴.۰ — لنگر افقی RTL-پایدار: قبلاً فقط با left موقعیت می‌داد؛ در موبایلِ RTL که دکمهٔ ⋯
-       نزدیک لبهٔ راست است، عرضِ واقعیِ منو (برچسب‌های بلند فارسی) از لبهٔ راست بیرون می‌زد و
-       آیکون آیتم‌ها بریده می‌شد. اکنون لنگر به نزدیک‌ترین لبه بسته می‌شود و هرگز از دید نمی‌زند. */
     pop.style.left = '';
     pop.style.right = '';
     const vw = window.innerWidth;
-    const anchorRight = vw - r.right; // فاصلهٔ دکمه تا لبهٔ راست
+    const anchorRight = vw - r.right;
     if (anchorRight <= r.left || anchorRight < 180) {
-      // دکمه سمت راست صفحه است (رایج در RTL: ستون «عملیات») — از راست لنگر بزن
       pop.style.right = `${Math.max(8, anchorRight)}px`;
     } else {
       pop.style.left = `${Math.max(8, r.left)}px`;
@@ -1026,7 +959,7 @@ export function rowMenu({ label = 'اقدامات بیشتر', items }) {
   }
   function onDoc(e) { if (!root.contains(e.target) && !pop.contains(e.target)) close(); }
   function onKey(e) { if (e.key === 'Escape') close(); }
-  function onScroll() { close(); } // با اسکرول مختصر منوی fixed از دکمه جدا می‌شود — بستن تمیزتر است
+  function onScroll() { close(); }
 
   items.forEach((it, idx) => {
     if (it.sep) return;
@@ -1085,7 +1018,6 @@ export function skeletonState(kind = 'table', rows = 5) {
   );
 }
 
-// پیام خطا از هر دو شکل می‌آید: رشته (فراخوانی‌های قدیمی) یا {message} (AppError سرور)
 export function errorStateMessage(err, fallback) {
   if (typeof err === 'string') return err;
   const msg = err?.message;
@@ -1125,7 +1057,7 @@ const BADGE_TONES = {
   failed: 'error',
   linked: 'success',
   revoked: 'error',
-  final: 'success', // کلید draft تکراری در همین شیء حذف شد (هشدار esbuild)
+  final: 'success',
   open: 'warning',
   in_progress: 'primary',
   done: 'success',
@@ -1147,7 +1079,7 @@ const BADGE_LABELS = {
   manager: 'مدیر',
   therapist: 'درمانگر',
   secretary: 'منشی',
-  supervisor: 'ناظر (فقط مشاهده)', // هم‌سان با app.js؛ «ناظر اداره» دو نام برای یک نقش می‌ساخت
+  supervisor: 'ناظر (فقط مشاهده)',
   school: 'مدرسه',
   kindergarten: 'مهدکودک',
   male: 'پسر',
@@ -1157,7 +1089,7 @@ const BADGE_LABELS = {
   failed: 'ناموفق',
   linked: 'متصل',
   revoked: 'لغوشده',
-  final: 'نهایی', // کلید draft تکراری در همین شیء حذف شد (هشدار esbuild)
+  final: 'نهایی',
   open: 'باز',
   in_progress: 'در جریان',
   done: 'تکمیل شد',
@@ -1187,10 +1119,8 @@ export function phoneCell(phone, title) {
     callBadge(phone, title));
 }
 
-/* ۱.۲۷.۷۴ — منطق تم از app.js به اینجا آمد (ساختار مشترک): دکمهٔ سربرگ و دکمهٔ صفحهٔ ورود
-   هر دو از یک مسیر می‌روند؛ هر applyTheme همهٔ دکمه‌های theme-toggle را paint می‌کند. */
 const THEME_KEY = 'cs.theme';
-const THEME_COLORS = { light: '#F7F3EA', dark: '#191C22' }; // — دارک نرم‌شده
+const THEME_COLORS = { light: '#F7F3EA', dark: '#191C22' };
 
 function currentTheme() {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -1198,7 +1128,7 @@ function currentTheme() {
 
 export function initTheme() {
   let saved = null;
-  try { saved = localStorage.getItem(THEME_KEY); } catch { /* حالت خصوصی مرورگر */ }
+  try { saved = localStorage.getItem(THEME_KEY); } catch {}
   const system = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ? 'dark' : 'light';
   applyTheme(saved === 'dark' || saved === 'light' ? saved : system, false);
 }
@@ -1209,18 +1139,15 @@ export function applyTheme(next, persist = true) {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
-    /* ۱.۲۷.۸۶ — رنگ دکمهٔ تم باید پس از جهش dataset.theme باشد: زیر startViewTransition این
-       کلوژر async اجرا می‌شود و رنگِ بیرونی با تم قدیمی می‌خورد (آیکن ماه در تم تاریک یخ می‌زد) */
     document.querySelectorAll('.theme-toggle').forEach(paintThemeBtn);
   };
-  // A15: گذار تم یکدست با View Transitions — قبلاً body fade می‌شد و بقیهٔ سطوح snap (دو سرعته)
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   if (!reduce && typeof document.startViewTransition === 'function') {
     document.startViewTransition(set);
   } else {
     set();
   }
-  if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch { /* noop */ } }
+  if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch {} }
 }
 
 export function toggleTheme() {
@@ -1236,7 +1163,6 @@ export function paintThemeBtn(btn) {
   btn.setAttribute('aria-label', label);
 }
 
-/* اتصال دکمهٔ تم (سربرگ یا صفحهٔ ورود) — idempotent: listener تکراری نمی‌چسبد */
 export function bindThemeBtn(btn) {
   if (!btn || btn.dataset.themeBound === '1') return;
   btn.dataset.themeBound = '1';
@@ -1245,7 +1171,6 @@ export function bindThemeBtn(btn) {
   paintThemeBtn(btn);
 }
 
-// — : بلوک تاشوی «پشتوانهٔ علمی و نحوهٔ استفاده» — عمومی‌شدهٔ rehabFxScienceNote؛ داده از TOOL_GUIDES
 export function scienceNote(guide) {
   if (!guide || !Array.isArray(guide.items) || guide.items.length === 0) return null;
   return el('details', { class: 'science-guide' },

@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, WEBHOOK_SECRET } from '../../test/harness';
 
-/* معرفی دانش‌آموز در بات (۱.۲۷.۳۶): دکمهٔ اول کیبورد برای عموم/نقش پایه —
- * ارجاع فقط از لینک فرم وب (خواست کارفرما: پر کردن فرم با دکمه‌های بات سنگین است و حذف شد). */
 
 type Update = Record<string, unknown>;
 
@@ -47,7 +45,7 @@ describe('معرفی دانش‌آموز — دکمهٔ اول بات، فقط �
     expect(res.handled).toBe(true);
     expect(res.reply).toContain('/public/referral');
     expect(res.reply).toContain('رایگان');
-    expect(res.buttons == null).toBe(true); // دکمهٔ inline ندارد — فقط لینک
+    expect(res.buttons == null).toBe(true);
     expect(res.keyboard?.[0]).toEqual(['معرفی دانش‌آموز']);
   });
 
@@ -75,7 +73,6 @@ describe('معرفی دانش‌آموز — دکمهٔ اول بات، فقط �
     expect(fam.reply).toContain('اتصال انجام شد');
     expect(fam.keyboard?.[0]).toEqual(['معرفی دانش‌آموز']);
 
-    // کلاس: اتصال با کد کلاس — کیبورد کلاس هم دکمهٔ اول را دارد
     const clsRow = A.sql.prepare(`SELECT code FROM class_bot_links LIMIT 1`).get() as { code: string } | undefined;
     if (clsRow) {
       const cls = await bot(A, tx(`/link ${clsRow.code}`, 7606));

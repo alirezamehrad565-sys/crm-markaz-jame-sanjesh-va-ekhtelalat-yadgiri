@@ -17,20 +17,18 @@ export interface School {
   active: boolean;
 }
 
-/* ۱.۱۳.۰ — پیش‌شمارش حذف پرونده: مودال حذف پیش از کلیک می‌داند چه سابقه‌ای پاک می‌شود؛
-   مدیر می‌تواند با «حذف با سابقه» ادامه دهد، منشی به آرشیو هدایت می‌شود */
 export interface StudentDeleteBlock {
-  key: string;        // کلید فنی (appointment / waitlist / …)
-  label: string;      // برچسب فارسی برای نمایش در مودال
+  key: string;
+  label: string;
   count: number;
 }
 export interface StudentDeleteCheck {
   studentId: string;
   fullName: string;
-  blocks: StudentDeleteBlock[];   // فقط دسته‌هایی که count > 0 دارند
-  canDelete: boolean;             // بدون سابقه = حذف آزاد
-  canForce: boolean;              // فقط مدیر — سابقه را هم می‌تواند پاک کند
-  hardBlocks: StudentDeleteBlock[]; // حتی مدیر هم نمی‌تواند (گزارش ارزیابی/مالی) → آرشیو
+  blocks: StudentDeleteBlock[];
+  canDelete: boolean;
+  canForce: boolean;
+  hardBlocks: StudentDeleteBlock[];
 }
 
 export interface SchoolClass {

@@ -1,39 +1,16 @@
-/**
- * کلاینت سینک نود دسکتاپ (rust-f4) — ماژول خالص TS بدون وابستگی
- * سند قرارداد: docs/rust/node-sync.md · طراحی: docs/rust/design.md §۵ · drill: §۳-۱۱
- *
- * جای مصرف: پوستهٔ دسکتاپ (فاز ۲ خط rust) — هر دورهٔ سینک پس از ورود موفق/شبانه.
- * اصول:
- *  • fetch تزریق‌پذیر (آزمون با makeFetch؛ محیط واقعی fetch سراسری) و ذخیره‌سازی
- *    تزریق‌پذیر با اینترفیس سازگار localStorage (کلید نود + cursor + مُهر تلاش).
- *  • فهرست سفید سمت کلاینت هم اعمال می‌شود (دفاع در عمق): آیتم‌های دامنهٔ ممنوع
- *    هرگز از میز خارج نمی‌شوند — سرور مرجع است، این لایه پیش‌فیلتر است.
- *  • قرارداد خطای نرم: هیچ تابعی هرگز throw نمی‌کند — همه‌چیز در خروجی وضعیت است؛
- *    قطع شبکه/۴۰۱/۴۰۴ فقط خروجی نرم می‌دهد و دورهٔ بعد دوباره تلاش می‌شود (حکم م۲۱۰).
- *  • کلید غایب = unconfigured بدون هیچ fetch (drill §۳-۱۱).
- *  • مُهر تلاش push سمت کلاینت هم ۱۵ دقیقه است (هم‌الگوی m1.5؛ مُهر قبل از ارسال).
- *  • هدرها عین قرارداد cp-*: X-CP-Node-Code + Authorization: Bearer + X-CP-Node-Version.
- * فهرست سفیدها آینهٔ سمت ورکر است — دو سمت باید همیشه با هم تغییر کنند (سند §۴).
- */
-
-/** دامنه‌های مجاز pull — آینهٔ NODE_PULL_DOMAINS سمت ورکر (docs/rust/node-sync.md) */
 export const NODE_PULL_DOMAINS = ['announcements', 'packages', 'library'] as const;
-/** دامنه‌های مجاز push — آینهٔ NODE_PUSH_DOMAINS سمت ورکر */
 export const NODE_PUSH_DOMAINS = ['usage_summary', 'client_errors', 'health_ping'] as const;
 
 export const NODE_PULL_DOMAIN_SET: ReadonlySet<string> = new Set(NODE_PULL_DOMAINS);
 export const NODE_PUSH_DOMAIN_SET: ReadonlySet<string> = new Set(NODE_PUSH_DOMAINS);
 
-/** حداقل فاصلهٔ دو push — هم‌ریتم گات ۱۵دقیقه‌ای ورکر (م۱.۵) */
 export const NODE_PUSH_MIN_INTERVAL_MS = 15 * 60_000;
 
-/** ذخیره‌ساز تزریق‌شده — همان شکل localStorage؛ روی میز می‌تواند فروشگاه Tauri باشد */
 export interface NodeSyncStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
 
-/** آیتم push از دید کلاینت — دامنه رشته است تا پیش‌فیلتر بتواند ممنوع را ببیند */
 export interface NodePushItemInput {
   id: string;
   domain: string;
@@ -48,17 +25,12 @@ export interface NodePullItem {
   payload: Record<string, unknown>;
 }
 
-/** پاکت هندشیک نسخه/ساعت مرکز (موج ۱، بند ۱-۳/۱-۴) — پاسخ بدون این فیلدها = همگی null */
 export interface CenterEnvelopeInfo {
-  /** نسخهٔ خود مرکز از پاسخ (center_version) */
   centerVersion: string | null;
-  /** حداقل نسخهٔ نود اعلامی مرکز (min_node_version) */
   minNodeVersion: string | null;
-  /** ساعت مرجع مرکز (server_ts) — مبنای سنجش اختلاف ساعت دستگاه */
   serverTs: string | null;
 }
 
-/** همهٔ خروجی‌ها نرم‌اند — هیچ وضعیتی throw نمی‌شود (قرارداد خطای نرم drill §۳-۱۱) */
 export type PullOutcome =
   | ({ status: 'ok'; items: NodePullItem[]; nextCursor: string | null; serverTime: string | null } & CenterEnvelopeInfo)
   | { status: 'unconfigured' }
@@ -66,12 +38,7 @@ export type PullOutcome =
   | { status: 'network_error'; message: string }
   | { status: 'http_error'; http: number; code: string | null };
 
-/* ── EXP-1 — آشتی‌ساز (reconcile) — فقط-گزارش، بدون هیچ اصلاحی ──
-   GET /node/reconcile?domains=… با همان اعتبار نود pull؛ مرکز به‌ازای هر دامنه شمارش و
-   بزرگ‌ترین updated_at را برمی‌گرداند تا runner با صندوق محلی مقایسه کند. هیچ throwی —
-   قرارداد نرم همان بقیهٔ کلاینت (drill §۳-۱۱). */
 
-/** ردیف مقایسهٔ یک دامنه از پاسخ مرکز */
 export interface NodeReconcileDomainRow {
   domain: string;
   count: number;
@@ -96,20 +63,13 @@ export type PushOutcome =
   | { status: 'http_error'; http: number; code: string | null; rejectedDomains: string[] };
 
 export interface NodeSyncClientOptions {
-  /** مبدأ ورکر — مثل https://center.example.com (بدون /node) */
   baseUrl: string;
-  /** ذخیره‌ساز کلید نود/cursor/مُهر — سازگار localStorage */
   storage: NodeSyncStore;
-  /** کلید نود از ذخیره‌ساز خوانده می‌شود (هرگز در options پاس نمی‌شود) */
   nodeCodeKey?: string;
   nodeKeyKey?: string;
-  /** fetch تزریق‌پذیر — پیش‌فرض fetch سراسری؛ آزمون makeFetch می‌فرستد */
   fetchFn?: typeof fetch;
-  /** تزریق زمان — فقط آزمون */
   now?: () => Date;
-  /** بازنویسی گات ۱۵دقیقه‌ای سمت کلاینت — فقط آزمون */
   pushMinIntervalMs?: number;
-  /** نشان نسخهٔ نود در هدر X-CP-Node-Version (اختیاری) */
   clientVersion?: string;
 }
 
@@ -118,18 +78,10 @@ const KEY_KEY_DEFAULT = 'nodesync:node-key';
 const ATTEMPT_KEY = 'nodesync:last-push-attempt';
 
 export interface NodeSyncClient {
-  /** pull فرصت‌طلب با cursor پایدار — cursor فقط بعد از پاسخ ok جلو می‌رود */
   pull(args?: { domains?: readonly string[]; limit?: number }): Promise<PullOutcome>;
-  /**
-   * EXP-1 — آشتی‌ساز: GET /node/reconcile?domains=… با همان اعتبار نود — فقط-گزارش؛
-   * دامنه‌های غایب = فهرست سفید pull کامل. هیچ throwی — خروجی نرم.
-   */
   reconcile(args?: { domains?: readonly string[] }): Promise<ReconcileOutcome>;
-  /** push با پیش‌فیلتر فهرست سفید — آیتم ممنوع هرگز ارسال نمی‌شود */
   push(args: { items: readonly NodePushItemInput[] }): Promise<PushOutcome>;
-  /** وضعیت اعتبار ثبت‌شده محلی — بدون هیچ شبکه */
   credentials(): { nodeCode: string | null; hasKey: boolean };
-  /** پاک‌کردن cursor یک دامنه‌مجموعه (بازسازی کامل اختیاری) */
   resetCursor(domains?: readonly string[]): void;
 }
 
@@ -174,7 +126,7 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
         const text = await res.text();
         if (text.length > 0) parsed = JSON.parse(text) as unknown;
       } catch {
-        parsed = null; // بدنهٔ خراب = null؛ وضعیت HTTP خودش گویاست
+        parsed = null;
       }
       return { http: res.status, body: parsed, networkError: null };
     } catch (err) {
@@ -190,7 +142,6 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
     return null;
   }
 
-  /** استخراج پاکت هندشیک نسخه/ساعت از data پاسخ مرکز — فیلد غایب/خراب = null (نرم) */
   function envelopeInfoOf(body: unknown): CenterEnvelopeInfo {
     const data = (body as { data?: Record<string, unknown> } | null)?.data;
     const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
@@ -208,7 +159,6 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
     },
 
     resetCursor(domains) {
-      // خالی = بدون cursor → دورهٔ بعد صفحهٔ نخست (بازسازی کامل اختیاری)
       storage.setItem(cursorKeyFor(domainKeyOf(domains)), '');
     },
 
@@ -238,7 +188,6 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
         const data = (r.body as { data?: { items?: unknown; next_cursor?: unknown; server_time?: unknown } } | null)?.data;
         const items = Array.isArray(data?.items) ? (data?.items as NodePullItem[]) : [];
         const nextCursor = typeof data?.next_cursor === 'string' ? (data?.next_cursor as string) : null;
-        // cursor فقط بعد از پاسخ کامل ok ذخیره می‌شود — قطعی وسط راه = تکرار همان صفحه
         storage.setItem(cursorStoreKey, nextCursor ?? '');
         return {
           status: 'ok',
@@ -270,9 +219,6 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
         if (r.http !== 200) {
           return { status: 'http_error', http: r.http, code: errorEnvelopeOf(r.body) };
         }
-        // پارس دفاعی — بدنهٔ خارج از قرارداد = خطای نرم، همان الگوی pull
-        // قرارداد آشتی‌ساز بدنهٔ «لخت» {server_ts, domains} می‌دهد (همان‌شکل /node/reconcile سمت
-        // مرکز)؛ پاکت {data:…} هم برای هم‌ریتم بقیهٔ مسیرها پذیرفته می‌شود.
         const root = (r.body as { data?: Record<string, unknown> } | null)?.data ?? (r.body as Record<string, unknown> | null);
         const data = root && typeof root === 'object' ? root : null;
         const rawRows = Array.isArray(data?.domains) ? (data?.domains as unknown[]) : null;
@@ -300,7 +246,6 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
     async push(args) {
       try {
         const items = [...(args?.items ?? [])];
-        // ۱) فهرست سفید سمت کلاینت — دامنهٔ ممنوع هرگز از میز خارج نمی‌شود (دفاع در عمق)
         const allowed = items.filter((it) => NODE_PUSH_DOMAIN_SET.has(it.domain));
         const rejectedDomains = [...new Set(items.filter((it) => !NODE_PUSH_DOMAIN_SET.has(it.domain)).map((it) => it.domain))];
         if (allowed.length === 0) {
@@ -309,11 +254,9 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
             : { status: 'rejected_domains', domains: [] };
         }
 
-        // ۲) اعتبار محلی — کلید غایب = هیچ fetch ای هم زده نمی‌شود (drill §۳-۱۱)
         const { nodeCode, nodeKey } = readCreds();
         if (!nodeCode || !nodeKey) return { status: 'unconfigured', rejectedDomains };
 
-        // ۳) گات ۱۵دقیقه‌ای سمت کلاینت — مُهر قبل از ارسال (هم‌الگوی m1.5؛ خطا = دورهٔ بعد)
         const at = now();
         const last = storage.getItem(ATTEMPT_KEY);
         const lastT = last ? Date.parse(last) : Number.NaN;
@@ -322,7 +265,6 @@ export function createNodeSyncClient(opts: NodeSyncClientOptions): NodeSyncClien
         }
         storage.setItem(ATTEMPT_KEY, at.toISOString());
 
-        // ۴) ارسال — خطای شبکه/HTTP هرگز throw نمی‌شود
         const r = await rawRequest(
           'POST',
           `${base}/node/push`,

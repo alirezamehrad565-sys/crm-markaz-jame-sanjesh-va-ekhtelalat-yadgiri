@@ -7,7 +7,6 @@ import {
   WEBHOOK_SECRET
 } from '../../test/harness';
 
-// ─── پیام آزاد به خانواده (family-report): گفتگوهای متصل خانواده در بله ───
 
 function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
@@ -41,7 +40,6 @@ describe('پیام آزاد به خانواده — family-report', () => {
   it('خانوادهٔ متصل (لینک دانش‌آموز) پیام را می‌گیرد — 201 + اعلان family_report در صف', async () => {
     const s = await createStudent(manager);
 
-    // لینک اتصال خانواده + اتصال بات با کد
     const link = await manager.post('/api/notifications/links', { student_id: s.id });
     expect(link.status).toBe(201);
     const code = (link.body as { data: { code: string } }).data.code;
@@ -64,7 +62,6 @@ describe('پیام آزاد به خانواده — family-report', () => {
   it('خانوادهٔ متصل از مسیر notification_prefs (کانال بله) هم گیرنده است و تکرار گفتگو یک بار ارسال می‌شود', async () => {
     const s = await createStudent(manager);
 
-    // prefs با کانال بله برای یک گفتگو (مسیر prefs مستقل از bot_links)
     const prefs = await manager.put(`/api/notifications/prefs/${s.id}`, {
       channel: 'bale',
       chat_id: '8200',

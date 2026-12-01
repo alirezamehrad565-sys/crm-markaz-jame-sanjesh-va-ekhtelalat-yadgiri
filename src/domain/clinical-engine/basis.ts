@@ -1,6 +1,3 @@
-// کتابخانهٔ قاعدهٔ «اگر-آنگاه» پیوند نیم‌رخ به مداخله: برای هر یک از هجده هدفِ
-// دانش‌نامه، قاعده‌هایی که از دادهٔ موجودِ پرونده تشخیص می‌دهند «مبنای پیشنهاد» فعال است
-// یا نه — هیچ دادهٔ ورودی جدیدی به فرایند روزمره اضافه نمی‌شود؛ فقط تفسیرِ همان شواهد.
 import type { EvidenceEvent } from './types';
 import {
   engineFactsOf,
@@ -14,13 +11,12 @@ import { FSIQ_BAND_BIF } from './rules';
 export interface BasisRule {
   key: string;
   targetKey: string;
-  ifFa: string;    // «اگر …» — شرط مشاهده‌شده در داده
-  thenFa: string;  // «آنگاه …» — پیشنهاد مداخلهٔ متناظر
-  sourceFa: string; // منبع دادهٔ ملاک (برای نمایش مبنا)
+  ifFa: string;
+  thenFa: string;
+  sourceFa: string;
   detect: (f: EngineFacts) => boolean;
 }
 
-// — کمکی‌های تشخیص روی همان قرارداد موتور —
 const WECHSLER_KEY = 'ce-wechsler-w4-v1';
 const READ_CORE_KEY = 'ce-read-core-v1';
 const READ_CORE_WEAK = 'ضعف آشکار';
@@ -56,14 +52,13 @@ function readCoreLevel(f: EngineFacts, itemKey: string): string | null {
 function anamNum(f: EngineFacts, fieldKey: string): number | null {
   const label = f.latest.get(f.anamKey)?.payload?.[fieldKey]?.value ?? '';
   if (!label) return null;
-  if (f.anamKey === ANAMNESIS_V2_KEY) return null; // قواعد ساخت‌یافته فقط روی v3
+  if (f.anamKey === ANAMNESIS_V2_KEY) return null;
   return anamV3ValueOf(fieldKey, label);
 }
 
 const weakIndex = (v: number | null) => v !== null && v < 85;
 
 export const BASIS_RULES: BasisRule[] = [
-  // ─── نارساخوانی ───
   {
     key: 'dyslexia_pa', targetKey: 'dyslexia',
     ifFa: 'آگاهی واج‌شناختی در هستهٔ خواندن «ضعف آشکار» است',
@@ -78,7 +73,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'پروب روانی‌خواندن',
     detect: (f) => probeColor(f, 'ce-probe-read-v1') === 'danger'
   },
-  // ─── نارسانویسی ───
   {
     key: 'dysgraphia_probe', targetKey: 'dysgraphia',
     ifFa: 'روانی‌نوشتن/املا در پروب زیر انتظار پایه است',
@@ -93,7 +87,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'چک‌لیست ملاکی نوشتن',
     detect: (f) => colorOf(f, 'ce-sld-wri-v1', 'crita') === 'danger'
   },
-  // ─── نارساحساب ───
   {
     key: 'dyscalculia_probe', targetKey: 'dyscalculia',
     ifFa: 'سلیقۀ حساب در پروب زیر انتظار پایه است',
@@ -108,7 +101,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'چک‌لیست ملاکی حساب',
     detect: (f) => colorOf(f, 'ce-sld-calc-v1', 'crita') === 'danger'
   },
-  // ─── ADHD ───
   {
     key: 'adhd_attention', targetKey: 'adhd',
     ifFa: 'کم‌توجهی در SNAP-IV (والد یا معلم) بالای برش است',
@@ -123,7 +115,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'SNAP-IV',
     detect: (f) => colorOf(f, 'ce-snap-iv-p-v1', 'hi') === 'danger' || colorOf(f, 'ce-snap-iv-t-v1', 'hi') === 'danger'
   },
-  // ─── اتیسم ───
   {
     key: 'autism_criteria', targetKey: 'autism',
     ifFa: 'چک‌لیست ملاکی اتیسم نشانه‌های محوری را بالا گزارش کرده است',
@@ -131,7 +122,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'چک‌لیست ملاکی اتیسم',
     detect: (f) => colorOf(f, 'ce-asd-criteria-v1', 'crita') === 'danger' || colorOf(f, 'ce-asd-criteria-v1', 'critb') === 'danger'
   },
-  // ─── اختلال زبان ───
   {
     key: 'speech_criteria', targetKey: 'speech_language',
     ifFa: 'چک‌لیست ملاکی زبان و گفتار نشانه‌ها را بالا گزارش کرده است',
@@ -139,7 +129,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'چک‌لیست ملاکی زبان',
     detect: (f) => colorOf(f, 'ce-speech-criteria-v1', 'lang') === 'danger' || colorOf(f, 'ce-speech-criteria-v1', 'speech') === 'danger'
   },
-  // ─── اضطراب ───
   {
     key: 'anxiety_gad', targetKey: 'anxiety',
     ifFa: 'نمرهٔ اضطراب فراگیر در SCARED بالای برش است',
@@ -157,7 +146,6 @@ export const BASIS_RULES: BasisRule[] = [
       return Boolean(ss && ss.score >= 3);
     }
   },
-  // ─── هماهنگی حرکتی ───
   {
     key: 'motor_dcdq', targetKey: 'motor_coordination',
     ifFa: 'DCDQ هماهنگی حرکتی را پایین گزارش کرده است',
@@ -165,7 +153,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'DCDQ',
     detect: (f) => colorOf(f, 'ce-dcdq-v1') === 'danger'
   },
-  // ─── نافرمانی ───
   {
     key: 'odd_criteria', targetKey: 'odd',
     ifFa: 'چک‌لیست ملاکی نافرمانی ملاک‌های A را پوشش داده است',
@@ -173,7 +160,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'چک‌لیست ملاکی ODD',
     detect: (f) => colorOf(f, 'ce-odd-criteria-v1', 'crita') === 'danger'
   },
-  // ─── دیرآموز ───
   {
     key: 'slow_learner_bif', targetKey: 'slow_learner',
     ifFa: 'هوش‌بهر کل در بازهٔ مرزی (۷۰–۸۴) با شاخص‌های نسبتاً یکنواخت است',
@@ -188,7 +174,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'شرح‌حال — دامنهٔ افت',
     detect: (f) => (anamNum(f, 'decline_scope') ?? 0) >= 0.67
   },
-  // ─── حافظهٔ کاری ───
   {
     key: 'wm_wmi', targetKey: 'working_memory',
     ifFa: 'حافظهٔ فعال (WMI) در وکسلر پایین‌تر از توان کلی است',
@@ -196,7 +181,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'وکسلر — WMI',
     detect: (f) => weakIndex(f.wFacts.wmi) && f.wFacts.fsiq !== null && f.wFacts.fsiq >= 90
   },
-  // ─── شکاف فرصت آموزشی ───
   {
     key: 'gap_absence', targetKey: 'opportunity_gap',
     ifFa: 'غیبت از مدرسه فرصت آموزش را کم کرده است',
@@ -204,7 +188,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'شرح‌حال — غیبت',
     detect: (f) => (anamNum(f, 'absence_level') ?? 0) >= 0.33
   },
-  // ─── بی‌انگیزگی ───
   {
     key: 'demotivation_gap', targetKey: 'demotivation',
     ifFa: 'افت گزارش‌شده هست ولی مهارت پایه در پروب برقرار است',
@@ -212,7 +195,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'پروب + شرح‌حال',
     detect: (f) => (anamNum(f, 'decline_scope') ?? 0) >= 0.33 && probeColor(f, 'ce-probe-read-v1') === 'ok'
   },
-  // ─── اضطراب امتحان ───
   {
     key: 'test_anxiety_anam', targetKey: 'test_anxiety',
     ifFa: 'اضطراب امتحان در شرح‌حال «متوسط» یا بیشتر گزارش شده است',
@@ -220,7 +202,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'شرح‌حال — اضطراب امتحان',
     detect: (f) => (anamNum(f, 'exam_anxiety') ?? 0) >= 0.67
   },
-  // ─── عادت مطالعه ───
   {
     key: 'study_habits_scope', targetKey: 'study_habits',
     ifFa: 'افت محدود به یکی دو درس مشخص است و غیبت مهمی نیست',
@@ -228,7 +209,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'شرح‌حال — دامنهٔ افت/غیبت',
     detect: (f) => (anamNum(f, 'decline_scope') ?? 0) >= 0.33 && (anamNum(f, 'absence_level') ?? 0) < 0.33
   },
-  // ─── گذار ───
   {
     key: 'transition_change', targetKey: 'transition',
     ifFa: 'تغییر مدرسه در سه سال اخیر گزارش شده است',
@@ -236,7 +216,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'شرح‌حال — تغییر مدرسه',
     detect: (f) => (anamNum(f, 'school_change') ?? 0) >= 0.33
   },
-  // ─── استرس خانوادگی ───
   {
     key: 'family_stress_crisis', targetKey: 'family_stress',
     ifFa: 'رویداد بحرانی اخیر در خانواده یا برای خود کودک گزارش شده است',
@@ -244,7 +223,6 @@ export const BASIS_RULES: BasisRule[] = [
     sourceFa: 'شرح‌حال — رویداد بحرانی',
     detect: (f) => (anamNum(f, 'crisis_event') ?? 0) >= 0.5
   },
-  // ─── تک‌درس ضعیف ───
   {
     key: 'single_subject_probe', targetKey: 'single_subject',
     ifFa: 'فقط یکی از پروب‌ها زیر انتظار پایه است و بقیه برقرارند',
@@ -262,7 +240,6 @@ export interface BasisSuggestion {
   rules: { key: string; ifFa: string; thenFa: string; sourceFa: string }[];
 }
 
-// مبناهای فعال پرونده — گروه‌شده بر هدف؛ فقط قاعده‌هایی که شرطشان در دادهٔ فعلی برقرار است
 export function basisSuggestionsOf(events: EvidenceEvent[]): BasisSuggestion[] {
   const facts = engineFactsOf(events);
   const map = new Map<string, BasisSuggestion>();
@@ -271,7 +248,7 @@ export function basisSuggestionsOf(events: EvidenceEvent[]): BasisSuggestion[] {
     try {
       fired = rule.detect(facts);
     } catch {
-      fired = false; // قاعده نباید مسیر تفسیر را بشکند
+      fired = false;
     }
     if (!fired) continue;
     let entry = map.get(rule.targetKey);
@@ -284,13 +261,11 @@ export function basisSuggestionsOf(events: EvidenceEvent[]): BasisSuggestion[] {
   return [...map.values()];
 }
 
-// اسنپ‌شات مبنا برای ذخیره روی مسیر — فقط قواعد همان هدف
 export function basisSnapshotForTarget(events: EvidenceEvent[], targetKey: string): BasisSuggestion | null {
   const found = basisSuggestionsOf(events).find((b) => b.targetKey === targetKey);
   return found ?? null;
 }
 
-// پوشش کتابخانه: هر هدفِ غیرتوانبخشی (۱۸ هدف) دست‌کم یک قاعده دارد
 export function basisTargetsCovered(): string[] {
   return [...new Set(BASIS_RULES.map((r) => r.targetKey))];
 }

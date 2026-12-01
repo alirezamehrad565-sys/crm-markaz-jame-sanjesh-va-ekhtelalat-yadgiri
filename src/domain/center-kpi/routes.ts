@@ -3,7 +3,6 @@ import { requireRole } from '@core/auth';
 import type { CenterKpiService } from './types';
 import { isKpiDays } from './types';
 
-// ─── شاخص‌های مرکز: مسیرها — فقط مدیر و منشی (تابلوی عملیاتی مرکز) ───
 
 export function registerCenterKpiRoutes(app: AppHono, service: CenterKpiService): void {
   const office = requireRole('manager', 'secretary');

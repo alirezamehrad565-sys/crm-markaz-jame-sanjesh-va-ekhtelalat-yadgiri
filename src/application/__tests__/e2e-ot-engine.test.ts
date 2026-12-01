@@ -12,7 +12,7 @@ interface GateBody {
   label: string;
   done: boolean;
   detail: string;
-  ord: number; // ترتیب گیت در پاسخ برمی‌گردد (بازشماری دیرآموز)
+  ord: number;
 }
 
 interface GatesBody {
@@ -49,8 +49,8 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
-  let ali: Api; // درمانگر مسئول
-  let maryam: Api; // درمانگر دیگر
+  let ali: Api;
+  let maryam: Api;
   let studentId: string;
 
   beforeAll(async () => {
@@ -70,8 +70,8 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
     expect(body.protocol).toBeNull();
     expect(body.gates).toHaveLength(5);
     expect(body.gates.every((g) => !g.done)).toBe(true);
-    expect(body.gates.map((g) => g.key)).toEqual(['anamnesis', 'wechsler', 'behavioral', 'skills', 'needs']); // T3 () — وکسلر یک خانه عقب در مسیر استاندارد
-    expect(body.otCoverage.total).toBe(83); // — فقط primary (۸۴ − ۱ مکمل دکمه/زیپ)
+    expect(body.gates.map((g) => g.key)).toEqual(['anamnesis', 'wechsler', 'behavioral', 'skills', 'needs']);
+    expect(body.otCoverage.total).toBe(83);
     expect(body.otCoverage.scored).toBe(0);
     expect(body.otCoverage.domainsMin3).toBe(0);
     expect(body.protocolSuggestions.dyslexia?.protocol).toBe('learning');
@@ -130,7 +130,7 @@ describe('/ — گیت‌های شناسایی و RBAC', () => {
     const fresh = await createStudent(ali);
     const v2Row = await A.db.queryOne<{ id: string; active: number }>(`SELECT id, active FROM case_event_types WHERE key = 'ce-anamnesis-v2'`);
     const v3Row = await A.db.queryOne<{ id: string; active: number }>(`SELECT id, active FROM case_event_types WHERE key = 'ce-anamnesis-v3'`);
-    expect(v2Row!.active).toBe(0); // — نسخهٔ ۲ برای ورودی جدید غیرفعال (پرونده‌های قدیمی دست‌نخورده)
+    expect(v2Row!.active).toBe(0);
     expect(v3Row!.active).toBe(1);
     await A.db.execute(
       `INSERT INTO case_events (id, event_type_id, student_id, occurred_at, status, payload, summary, created_by)
@@ -162,16 +162,16 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(res.status).toBe(200);
     const body = dataOf<ProfileBody>(res);
     expect(body.domains).toHaveLength(7);
-    expect(body.totals.total).toBe(83); // فقط primary
+    expect(body.totals.total).toBe(83);
     expect(body.totals.secondarySkills).toBe(1);
     for (const d of body.domains) {
       expect(d.skills).toHaveLength(12);
       expect(d.skills.map((s) => s.ord)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-      expect(d.resumeSkillId).toBe(d.skills[0].skillId); // همه نمره‌نخورده → نقطهٔ ادامه = مهارت ۱
-      expect(d.skills.every((s) => s.expectedAge)).toBe(true); // — بازهٔ سنی
+      expect(d.resumeSkillId).toBe(d.skills[0].skillId);
+      expect(d.skills.every((s) => s.expectedAge)).toBe(true);
     }
     const adl = body.domains.find((d) => d.key === 'adl')!;
-    expect(adl.total).toBe(11); // ۱۲ − ۱ مکمل (دکمه/زیپ روی خود)
+    expect(adl.total).toBe(11);
     expect(adl.totalAll).toBe(12);
     const sec8 = adl.skills.find((s) => s.skillId === 'ot-adl-08')!;
     expect(sec8.isPrimary).toBe(false);
@@ -191,7 +191,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(res.status).toBe(201);
     const saved = dataOf<{ sessionId: string; saved: number; masteryConfirmed: number; summary: string }>(res);
     expect(saved.saved).toBe(2);
-    expect(saved.masteryConfirmed).toBe(0); // جلسهٔ اول — هنوز تأیید نمی‌شود
+    expect(saved.masteryConfirmed).toBe(0);
     expect(saved.summary).toContain('جلسهٔ کاردرمانی ذهنی');
 
     const dup = await ali.post(`/api/students/${studentId}/ot/sessions`, {
@@ -207,7 +207,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(prof.totals.scored).toBe(3);
     expect(prof.totals.sessions).toBe(2);
     const gross = prof.domains.find((d) => d.key === 'gross')!;
-    expect(gross.mastered).toBe(0); // — تسلط تک‌جلسه‌ای تأیید نیست
+    expect(gross.mastered).toBe(0);
     expect(gross.masteredPending).toBe(1);
     expect(gross.withHelp).toBe(2);
     expect(gross.resumeSkillId).toBe('ot-gross-01');
@@ -221,7 +221,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(s2.sessions).toBe(1);
     expect(s2.latestNote).toContain('تعادل');
     const s3 = gross.skills.find((s) => s.skillId === 'ot-gross-03')!;
-    expect(s3.status).toBe('with_help'); // آخرین وضعیت ملاک است (dedupe)
+    expect(s3.status).toBe('with_help');
     expect(s3.promptLevel).toBe('gestural');
 
     const events = dataOf<{ typeTitle?: string }[]>(await ali.get(`/api/students/${studentId}/case-events`));
@@ -255,7 +255,7 @@ describe('/ — پروفایل مهارتی، نقطهٔ ادامه، تسلط �
     expect(skillsGate.done).toBe(true);
     expect(gates.otCoverage.domainsCovered).toBe(7);
     expect(gates.otCoverage.domainsMin3).toBe(7);
-    expect(gates.phase).toBe('identification'); // هنوز نیاز ویژه ثبت نشده
+    expect(gates.phase).toBe('identification');
   });
 });
 

@@ -1,4 +1,3 @@
-// observe.d.ts — تعریف نوع لایهٔ مشترک شواهد لمس/نمایش (G1 / ۱.۲۵.۳۵)
 import type { classifyTouch } from './machine';
 
 export interface TouchLedger {

@@ -1,15 +1,14 @@
 export interface SessionJwtPayload {
-  sub: string;              // شناسهٔ کارمندِ لاگین‌شده
-  name: string;             // نام نمایشی
+  sub: string;
+  name: string;
   role: 'manager' | 'therapist' | 'secretary' | 'supervisor';
-  email: string;            // legacy — ممکن است synthetic باشد
-  /** شناسهٔ یکتای نشست — صدور 0111 به بعد؛ توکن‌های قدیمی بدون آن ۴۰۱ می‌گیرند */
+  email: string;
   sid?: string;
   iat: number;
   exp: number;
 }
 
-export const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60; // ۱۴ روز (۱.۲۷.۸۴ — ADR-019: تصمیم محصولی تأییدشدهٔ کارفرما «همه رو انجام بده»؛ کوکی نشست هم‌سن این TTL است — هر ورود تازه عمر می‌گیرد)
+export const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
 
 function base64UrlEncode(bytes: Uint8Array): string {
   let bin = '';
@@ -42,7 +41,6 @@ export async function signSessionJwt(
   opts?: { sid?: string; ttlSeconds?: number }
 ): Promise<{ token: string; expiresAt: string; sid: string }> {
   const now = Math.floor(Date.now() / 1000);
-  // مایلستون ۱ (0111) — هر نشست sid یکتا دارد تا ردیف auth_sessions آن قابل ابطال باشد
   const sid = opts?.sid ?? crypto.randomUUID();
   const ttl = opts?.ttlSeconds ?? SESSION_TTL_SECONDS;
   const payload: SessionJwtPayload = {

@@ -1,4 +1,3 @@
-// machine.d.ts — تعریف نوع موتور ماشین حالت کلاینت (فاز ۳ بازطراحی)
 export const STATES: Record<string, string>;
 export function isTerminalState(s: string): boolean;
 export function createMachine(

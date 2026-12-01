@@ -39,9 +39,6 @@ export interface AppointmentLifecycleObserver {
   onCancelled(appointment: Appointment): Promise<void>;
 }
 
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — نتیجهٔ برگردانی دستهٔ کپی هفته: removed = نوبت‌های حذف‌شده،
-   blocked = نوبت‌های دسته که به‌دلیل سابقه (گزارش جلسه، حضور/یادداشت، ویرایش، ارجاع لیست انتظار)
-   نگه داشته شدند؛ تفکیک دلیل فقط در ردیف audit ثبت می‌شود */
 export interface UndoCopyWeekResult {
   removed: number;
   blocked: number;

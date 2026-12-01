@@ -2,12 +2,6 @@ import { api } from './api.js';
 import { el, icon, toast, toastError, openModal } from './ui.js';
 import { fa, enDigits, toJalali } from './format.js';
 
-// ─── درون‌ریزی اکسل: ویزارد چهارگامی سمت مرورگر ───
-//   گام ۱ دریافت قالب (خالی یا «داده‌های فعلی» برای ویرایش)
-//   گام ۲ بارگذاری فایل پرشده (پارس با SheetJS وندورشده — lazy load)
-//   گام ۳ بازبینی سطری از سرور (افزودن / ویرایش / خطا)
-//   گام ۴ ثبت نهایی + به‌روزرسانی نمای منو
-// تعریف ستون‌ها از GET /api/import/registry می‌آید (منبع حقیقت: backend registry)
 
 const XLSX_URL = '/assets/vendor/xlsx.full.min.js';
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
@@ -47,7 +41,6 @@ function headerKey(s) {
     .toLowerCase();
 }
 
-/** تاریخ میلادی ذخیره‌شده → شمسی با ارقام لاتین (قالب استاندارد فایل اکسل) */
 function gregorianToJalaliLatin(ymd) {
   const [y, m, d] = String(ymd).split('-').map(Number);
   if (!y || !m || !d) return String(ymd ?? '');
@@ -66,11 +59,10 @@ function recordValue(record, col) {
   return String(v);
 }
 
-// ─── ساخت فایل قالب ───
 
 function buildWorkbook(entity, dataAoa) {
   const XLSX = window.XLSX;
-  const headers = entity.columns.map((c) => c.label + (c.required ? ' *' : '')); /* I14: ★ فونت‌وابسته به * ساده */
+  const headers = entity.columns.map((c) => c.label + (c.required ? ' *' : ''));
   const ws = XLSX.utils.aoa_to_sheet([headers, ...dataAoa]);
   ws['!cols'] = entity.columns.map((c) => ({ wch: c.width ?? 18 }));
 
@@ -125,7 +117,6 @@ async function downloadWorkbook(entity, withData, btn) {
   toast(withData ? 'فایل داده‌های فعلی دانلود شد' : 'قالب اکسل دانلود شد', 'success');
 }
 
-// ─── پارس فایل بارگذاری‌شده ───
 
 function normalizeCell(v) {
   if (v === null || v === undefined) return '';
@@ -207,7 +198,6 @@ function parseWorkbook(entity, buf) {
   return { rows, unknown, sheetName: chosen };
 }
 
-// ─── ویزارد ───
 
 const STEP_LABELS = ['دریافت قالب', 'بارگذاری فایل', 'بازبینی داده‌ها', 'ثبت'];
 
@@ -227,8 +217,6 @@ export function openExcelImport({ entity: entityKey, onDone }) {
     body: () => el('div', { class: 'imp-root' }, loadingStateLocal('در حال آماده‌سازی…'))
   });
 
-  // پیش‌تر try دور یک IIFE async بود: خطای registry به‌صورت unhandled rejection
-  // رها می‌شد و مودال برای همیشه روی «در حال آماده‌سازی…» می‌ماند؛ حالا catch واقعی دارد
   (async () => {
     try {
       const reg = (await api.get('/api/import/registry')).data ?? [];
@@ -288,7 +276,7 @@ export function openExcelImport({ entity: entityKey, onDone }) {
       const s = state.validation?.summary ?? { add: 0, update: 0, error: 0 };
       const valid = s.add + s.update;
       foot.append(
-        el('button', { class: 'btn btn--ghost btn--sm', onclick: () => goStep(2) }, icon('chevL', 14), 'بارگذاری دوباره'), /* I14: → در RTL به عقبِ جریان اشاره می‌کرد؛ chevL = جلو */
+        el('button', { class: 'btn btn--ghost btn--sm', onclick: () => goStep(2) }, icon('chevL', 14), 'بارگذاری دوباره'),
         el('button', {
           class: 'btn btn--primary btn--sm',
           disabled: valid === 0,
@@ -318,7 +306,6 @@ export function openExcelImport({ entity: entityKey, onDone }) {
     if (n === 4) runCommit();
   }
 
-  // ─── بدنهٔ هر گام ───
 
   function stepBody() {
     if (state.step === 1) return step1Body();

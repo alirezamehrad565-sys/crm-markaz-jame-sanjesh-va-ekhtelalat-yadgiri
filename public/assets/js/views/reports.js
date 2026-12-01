@@ -1,14 +1,14 @@
 import { api, qs } from '../api.js';
-import { csvRow, csvTable, downloadCsv } from '../csv-rtl.js'; // ۱.۲۷.۱۴/۷۷ — خروجی CSV راست‌چین جدولی + هم‌عرضی ستون‌ها (خواست کارفرما)
+import { csvRow, csvTable, downloadCsv } from '../csv-rtl.js';
 import { fa, addDaysYmd, formatJalaliNumeric, iranianWeekdayOfYmd, tehranTodayYmd, toJalali, WEEKDAY_NAMES } from '../format.js';
-import { el, icon, skeletonState, errorState, dataTable, emptyState, toast, kpi, KPI_ALERT_RATE, statusBadge, markScrollable } from '../ui.js'; /* ۱.۲۵.۰۵ — kpi/آستانه تک‌منبع · ۱.۲۵.۵۶ — statusBadge برای نقش همکار · B7 — markScrollable */
+import { el, icon, skeletonState, errorState, dataTable, emptyState, toast, kpi, KPI_ALERT_RATE, statusBadge, markScrollable } from '../ui.js';
 import { jalaliDateInput } from '../jalali-picker.js';
-import { barChart, donut, hbars, deferredChart } from '../charts.js'; // E3 · countUp به ui.js رفت (۱.۲۵.۰۵)
+import { barChart, donut, hbars, deferredChart } from '../charts.js';
 
 const local = {
-  from: null, // روز به شکل YYYY-MM-DD
+  from: null,
   to: null,
-  mode: 'periodic' // — 'periodic' | 'advanced'
+  mode: 'periodic'
 };
 
 function defaultRange() {
@@ -16,13 +16,8 @@ function defaultRange() {
   return { from: addDaysYmd(today, -29), to: today };
 }
 
-let renderGen = 0; // F9: گارد نسل — پاسخ کهنهٔ کلیک‌های سریع فیلتر/پریست نباید جایگزین محتوا شود (الگوی waitlist/progress-board)
+let renderGen = 0;
 
-/* ۱.۲۵.۰۳ جریان پیوسته (زبان ۱.۱۹–۱.۲۱): شِلِ نما — تب‌ها و نوار ابزار هر حالت — یک‌بار مونت می‌شود
-   و تغییر بازه/پریست/به‌روزرسانی فقط ناحیهٔ داده (content) را تازه می‌کند.
-   قبلاً هر تغییر تاریخ کل نما را با اسکلت بازسازی می‌کرد: پیکر جلالی بسته، فوکوس می‌پرید و
-   نوار ابزار هم دوباره ساخته می‌شد. اکنون پیکرها/پریست‌ها سرجایشان می‌مانند و فقط
-   KPIها و کارت‌ها با پالس نرم تعویض می‌شوند. تعویض تب همچنان اسکلت کامل دارد (ناوبری است). */
 export async function renderReports(container) {
   ++renderGen;
   if (!local.from || !local.to) {
@@ -31,12 +26,12 @@ export async function renderReports(container) {
     local.to = d.to;
   }
 
-  const modeSeg = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'نوع گزارش', style: { marginBottom: 'var(--sp-4)' } }, /* S7-04 */
+  const modeSeg = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'نوع گزارش', style: { marginBottom: 'var(--sp-4)' } },
     el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'periodic', onclick: () => switchMode('periodic') }, 'گزارش دوره'),
     el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'advanced', onclick: () => switchMode('advanced') }, 'تحلیل پیشرفته'),
-    el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'attendance', onclick: () => switchMode('attendance') }, 'حضور و غیاب همکاران') /* ۱.۲۵.۵۶ — خواست کارفرما: تب CSV حضور همکاران */
+    el('button', { class: 'tab', type: 'button', role: 'tab', 'data-mode': 'attendance', onclick: () => switchMode('attendance') }, 'حضور و غیاب همکاران')
   );
-  markScrollable(modeSeg); /* B7 — در موبایل تب سوم بریده می‌شد؛ نشانهٔ اسکرول هم‌الگوی ui.tabs() */
+  markScrollable(modeSeg);
   function syncTabs() {
     modeSeg.querySelectorAll('.tab').forEach((t) => {
       const on = t.dataset.mode === local.mode;
@@ -49,7 +44,7 @@ export async function renderReports(container) {
   container.replaceChildren(modeSeg, zone);
 
   async function switchMode(mode) {
-    if (local.mode === mode && zone.querySelector('.report-content')) { syncTabs(); return; } // دوبارکلیک بی‌اثر
+    if (local.mode === mode && zone.querySelector('.report-content')) { syncTabs(); return; }
     local.mode = mode;
     syncTabs();
     await mountMode();
@@ -59,15 +54,14 @@ export async function renderReports(container) {
     const myGen = ++renderGen;
     syncTabs();
     zone.replaceChildren(skeletonState('table', 6));
-    /* نمای هر حالت، شِل خودش (سربرگ + نوار ابزار) را یک‌بار می‌سازد و load() فقط بدنه را پر می‌کند */
     const view = local.mode === 'advanced' ? buildAdvancedView(zone)
-      : local.mode === 'attendance' ? buildAttendanceView(zone) /* ۱.۲۵.۵۶ */
+      : local.mode === 'attendance' ? buildAttendanceView(zone)
       : buildView(zone);
     try {
       zone.replaceChildren(view.root);
       await view.load(myGen);
     } catch (err) {
-      if (myGen !== renderGen || !zone.isConnected) return; // F9
+      if (myGen !== renderGen || !zone.isConnected) return;
       zone.replaceChildren(errorState(err, () => mountMode()));
     }
   }
@@ -75,7 +69,6 @@ export async function renderReports(container) {
   await mountMode();
 }
 
-/* ─── گزارش دوره (حالت پیش‌فرض) ─── */
 
 function buildView(zone) {
   const content = el('div', { class: 'report-content' });
@@ -88,7 +81,6 @@ function buildView(zone) {
     const to = toWidget.getYmd();
     if (!from || !to) return;
     if (from > to) {
-      // بازهٔ معکوس بی‌صدا نادیده گرفته نمی‌شود؛ پیام دارد
       toast('بازهٔ نامعتبر: «از تاریخ» بعد از «تا تاریخ» است', 'warning');
       return;
     }
@@ -103,16 +95,12 @@ function buildView(zone) {
       const today = tehranTodayYmd();
       local.from = addDaysYmd(today, -(days - 1));
       local.to = today;
-      // پیکرهای تاریخ با بازهٔ تازه همگام می‌مانند (فقط مقدار — شِل دست‌نخورده)
       fromWidget.setYmd?.(local.from);
       toWidget.setYmd?.(local.to);
       load();
     }
   }, label);
 
-  /* ۱.۲۵.۱۰ — برچسب «از/تا» دیگر از پیکرش جدا نمی‌شود: هر تاریخ یک گروه چفت‌شده است
-     و شکستن خط فقط «میان گروه‌ها» رخ می‌دهد (قبلاً در موبایل برچسبِ یتیم و جفت‌شدنِ
-     برچسب با پیکرِ اشتباه می‌ساخت). */
   const bar = el('div', { class: 'toolbar rpt-toolbar print-hide' },
     el('div', { class: 'rpt-presets' },
       preset(7, '۷ روز'),
@@ -148,13 +136,13 @@ function buildView(zone) {
     try {
       report = (await api.get(`/api/reports${qs({ from: local.from, to: local.to })}`)).data;
     } catch (err) {
-      if (myGen !== renderGen || !content.isConnected) return; // F9: پاسخ کهنه
+      if (myGen !== renderGen || !content.isConnected) return;
       content.classList.remove('is-loading');
       content.removeAttribute('aria-busy');
       content.replaceChildren(errorState(err, () => load()));
       return;
     }
-    if (myGen !== renderGen || !content.isConnected) return; // F9: پاسخ کهنه — کلیک جدیدتری در پرواز است
+    if (myGen !== renderGen || !content.isConnected) return;
     content.classList.remove('is-loading');
     content.removeAttribute('aria-busy');
     rangeBadge.textContent = `${WEEKDAY_NAMES[iranianWeekdayOfYmd(local.from)]} ${formatJalaliNumeric(local.from)} — ${formatJalaliNumeric(local.to)}`;
@@ -168,13 +156,11 @@ function buildPeriodicBody(r) {
   const pct = (v) => `${fa(Math.round((v ?? 0) * 100))}٪`;
   const ratePct = (rate, markedCount) => markedCount > 0 ? pct(rate) : '—';
   const fa1 = (v) => fa(Math.round((v ?? 0) * 10) / 10);
-  /* ۱.۲۵.۱۰ — گرید سه‌ستونهٔ گزارش: ۹ شاخص = ۳×۳ و ۶ شاخص = ۳+۳ — سلول یتیم حذف */
-  /* POLISH-3 M2 — حفر گرید ۹KPI: هر شاخص به فهرست پشتِ عددش می‌رود */
   const kpiGrid = el('div', { class: 'kpi-grid kpi-grid--rpt', style: { marginBottom: 'var(--sp-5)' } },
     kpi('نوبت‌های بازه', r.appointments.total, `روزانه ${fa(r.appointments.avgPerDay)}`, 'primary', null, '#/appointments'),
     kpi('مجموع ساعت جلسات', r.appointments.hours, 'جلسات برنامه‌ریزی‌شده', 'accent'),
     kpi('نرخ لغو', r.appointments.total > 0 ? pct(r.appointments.cancellationRate) : '—', `${fa(r.appointments.cancelled)} نوبت لغوشده`, r.appointments.cancellationRate >= KPI_ALERT_RATE ? 'error' : 'neutral'),
-    kpi('نرخ غیبت دانش‌آموز', ratePct(r.attendance.absenceRate, r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent), `${fa(r.attendance.absent)} غیبت از ${fa(r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent)} جلسه`, (r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent) === 0 ? 'neutral' : r.attendance.absenceRate >= KPI_ALERT_RATE ? 'error' : 'success', null, '#/working-day') /* S7-08 */,
+    kpi('نرخ غیبت دانش‌آموز', ratePct(r.attendance.absenceRate, r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent), `${fa(r.attendance.absent)} غیبت از ${fa(r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent)} جلسه`, (r.attendance.present + (r.attendance.late ?? 0) + r.attendance.absent) === 0 ? 'neutral' : r.attendance.absenceRate >= KPI_ALERT_RATE ? 'error' : 'success', null, '#/working-day'),
     kpi('میانگین انتظار تا نوبت', r.waitSchedule.avgDays, r.waitSchedule.scheduled > 0 ? `${fa(r.waitSchedule.scheduled)} نوبت‌دهی از لیست انتظار` : 'نوبت‌دهی از لیست انتظار در این بازه ثبت نشده', 'primary', (v) => `${fa1(v)} روز`, '#/waitlist'),
     kpi('میانگین جلسات هر دانش‌آموز', r.perStudent.avgSessions, r.perStudent.students > 0 ? `${fa(r.perStudent.sessions)} جلسه · ${fa(r.perStudent.students)} دانش‌آموز` : 'جلسه‌ای در این بازه ثبت نشده', 'accent', (v) => fa1(v)),
     kpi('نمرهٔ تولید محتوای تیم', r.practical.score, `تولید ${fa(r.practical.exercises)} کارت · ${fa(r.practical.templates)} قالب · ${fa(r.practical.forms)} فرم`, 'success', null, '#/exercises'),
@@ -183,14 +169,12 @@ function buildPeriodicBody(r) {
   );
 
   const points = r.byDay.map((p) => ({ date: jalaliTick(p.date), total: p.total, cancelled: p.cancelled }));
-  /* UX-ممیزی فاز ۳ (P1): SVG کل بازه تا ۱۰۲۰px در قاب ~۵۳۱px رندر می‌شد و نیمی از نمودار
-     نامرئی بود. پیش‌فرض «۱۴ روز اخیر» (در قاب جا می‌شود)؛ نمای «کل بازه» با چیپ در دسترس می‌ماند. */
   const CHART_WINDOW = 14;
   let chartMode = points.length > CHART_WINDOW ? 'recent' : 'all';
   const chartMount = el('div', {});
   function drawTrend() {
     const shown = chartMode === 'recent' ? points.slice(-CHART_WINDOW) : points;
-    chartMount.replaceChildren(deferredChart(() => barChart({ points: shown }), { reserveH: 170 })); /* E3: تعویق ساخت تا نزدیک دید */
+    chartMount.replaceChildren(deferredChart(() => barChart({ points: shown }), { reserveH: 170 }));
   }
   drawTrend();
   let trendToggle = null;
@@ -208,7 +192,6 @@ function buildPeriodicBody(r) {
       el('span', { class: 'badge badge--neutral' }, chartMode === 'recent' && points.length > CHART_WINDOW
         ? '۱۴ روز اخیر از بازه'
         : `${formatJalaliNumeric(r.from)} تا ${formatJalaliNumeric(r.to)}`),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام چیدمان برنامهٔ هفته: کدام روزها اوج و افت دارند تا تصمیم ظرفیت و پذیرش تنظیم شود.'),
     ),
     el('div', { class: 'card__body' }, trendToggle, chartMount)
@@ -217,19 +200,17 @@ function buildPeriodicBody(r) {
   const attDonut = deferredChart(() => donut({
     segments: [
       { label: 'حاضر', value: r.attendance.present, tone: 'success' },
-      { label: 'تأخیر', value: r.attendance.late ?? 0, tone: 'warning' }, //
+      { label: 'تأخیر', value: r.attendance.late ?? 0, tone: 'warning' },
       { label: 'غایب', value: r.attendance.absent, tone: 'error' },
-      { label: 'در انتظار', value: r.attendance.pending, tone: 'info' }, /* C7: دیگر هم‌رنگ تأخیر نیست */
+      { label: 'در انتظار', value: r.attendance.pending, tone: 'info' },
       { label: 'لغوشده', value: r.attendance.cancelled, tone: 'neutral' }
     ],
     centerLabel: 'حضور'
-  }), { reserveH: 190 }); /* E3 */
+  }), { reserveH: 190 });
   const donutCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'وضعیت حضور دانش‌آموزان'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور دوره: چه کسانی غیبت تکراری دارند تا تصمیم گفت‌وگو با خانواده گرفته شود.')),
     el('div', { class: 'card__body' }, attDonut),
-    /* POLISH-3 M2 — حفر دونات حضور به بورد روز */
     el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/working-day'; } }, 'بورد جلسات روز', icon('chevL', 13))
     )
@@ -239,7 +220,6 @@ function buildPeriodicBody(r) {
     el('div', { class: 'card__head' },
       el('div', { class: 'card__title' }, 'بار کاری همکاران'),
       el('span', { class: 'badge badge--neutral' }, 'تعداد جلسه در بازه'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام توزیع پروندهٔ تازه: بار هر همکار چند است تا تصمیم تقسیم کار عادلانه گرفته شود.'),
     ),
     el('div', { class: 'card__body' },
@@ -253,9 +233,8 @@ function buildPeriodicBody(r) {
               tone: 'accent'
             })),
             valueFormatter: (v) => fa(v)
-          }), { reserveH: Math.max(1, r.perStaff.length) * 56 + 16 }) /* E3: ارتفاع تقریبی ردیف‌ها */
+          }), { reserveH: Math.max(1, r.perStaff.length) * 56 + 16 })
     ),
-    /* POLISH-3 M2 — حفر بار کاری به کارکنان */
     el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/staff'; } }, 'مدیریت کارکنان', icon('chevL', 13))
     )
@@ -265,7 +244,6 @@ function buildPeriodicBody(r) {
     el('div', { class: 'card__head' },
       el('div', { class: 'card__title' }, 'مدارس مبدأ دانش‌آموزان'),
       el('span', { class: 'badge badge--neutral' }, 'فقط مدارس دارای دانش‌آموز'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در گزارش فصلی: از کدام مدارس مراجعه بیشتر است تا تصمیم همکاری با همان مدارس گرفته شود.'),
     ),
     el('div', { class: 'card__body' },
@@ -273,7 +251,6 @@ function buildPeriodicBody(r) {
         ? emptyState({ iconName: 'school', title: 'دانش‌آموزی با مدرسه ثبت‌شده نیست', hint: 'مدرسهٔ هر دانش‌آموز را از «دانش‌آموزان ← ویرایش» انتخاب کنید تا این‌جا شمرده شود.' })
         : dataTable({
             columns: [
-              /* POLISH-3 M2 — حفر: دانش‌آموزان همان مدرسه (لینک عمیق فیلتر مدرسه) */
               { key: 'name', label: 'مدرسه', render: (s) => el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'دانش‌آموزان این مدرسه', onclick: () => { location.hash = `#/students?school_id=${encodeURIComponent(s.schoolId)}`; } }, s.name) },
               { key: 'students', label: 'دانش‌آموز', render: (s) => fa(s.students), align: 'end' }
             ],
@@ -284,7 +261,6 @@ function buildPeriodicBody(r) {
 
   const topStudentsCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'پرتکرارترین دانش‌آموزان'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام مرور پوشش خدمات: چه کسانی بیشترین مراجعه را دارند تا تصمیم ادامهٔ مسیر درمانشان گرفته شود.')),
     el('div', { class: 'card__body' },
       r.topStudents.length === 0
@@ -294,10 +270,9 @@ function buildPeriodicBody(r) {
               { key: 'studentName', label: 'دانش‌آموز' },
               { key: 'sessions', label: 'جلسات', render: (s) => fa(s.sessions) },
               { key: 'absents', label: 'غیبت', render: (s) => s.absents > 0 ? el('span', { class: 'badge badge--error' }, fa(s.absents)) : fa(0) },
-              /* ۱.۲۵.۱۰ — رکورد بی‌دانش‌آموز (دانش‌آموز حذف‌شده) دیگر دکمهٔ پروفایل مرده ندارد */
               { key: 'go', label: 'پروفایل', align: 'end', render: (s) => s.studentId
                 ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'پروفایل', 'aria-label': `پروفایل ${s.studentName ?? 'دانش‌آموز'}`, onclick: () => { location.hash = `#/students/${s.studentId}`; } }, icon('user', 15))
-                : el('span', { class: 'cell-sub', title: 'دانش‌آموز این رکورد حذف شده است' }, '—') } /* S7-06 */
+                : el('span', { class: 'cell-sub', title: 'دانش‌آموز این رکورد حذف شده است' }, '—') }
             ],
             rows: r.topStudents
           })
@@ -307,18 +282,13 @@ function buildPeriodicBody(r) {
   const tagsCard = r.topTags.length > 0
     ? el('div', { class: 'card' },
         el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'برچسب‌های پرتکرار'),
-          /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر و درمانگر، در مرور بایگانی: کدام موضوعها تکرار می‌شوند تا تصمیم محتوای دانش‌افزایی گرفته شود.')),
-        el('div', { class: 'card__body', style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' } }, /* 8px خام (S7-10) */
-          /* POLISH-3 M2 — حفر برچسب به فیلتر دانش‌آموزان (tag_id از قبل پشتیبانی می‌شد) */
+        el('div', { class: 'card__body', style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' } },
           r.topTags.map((t) => el('span', { class: 'badge badge--neutral', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, title: `برچسب «${t.name}» (${t.category}) — مشاهدهٔ دانش‌آموزان`, onclick: () => { location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students?tag_id=${encodeURIComponent(t.tagId)}`; } } }, `${t.name} · ${fa(t.count)}`))
         )
       )
     : null;
 
-  /* ۱.۲۵.۵۶ — تلفیق «شاخص‌های مرکز» (۱.۲۵.۴۶) در گزارش دوره (خواست کارفرما): همان بلوک
-     GET /api/kpi/summary با انتخابگر بازهٔ خودش، همراه کل گزارش چاپ می‌شود؛ نمای مستقل
-     #/center-kpi از ناوبری و روتینگ حذف شد. درون‌ریزی پویا = چانک همان از قبل. */
   const centerKpiMount = el('div', {});
   void import('./center-kpi.js').then((m) => m.renderCenterKpi(centerKpiMount, { embedded: true })).catch(() => {});
 
@@ -329,7 +299,6 @@ function buildPeriodicBody(r) {
     el('div', { class: 'report-grid' }, topStudentsCard, tagsCard),
     el('div', { class: 'card__head', style: { marginTop: 'var(--sp-5)' } },
       el('div', { class: 'card__title' }, icon('trendingUp', 16), 'شاخص‌های مرکز'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در بازبینی دوره‌ای: کدام شاخص افت کرده تا تصمیم اصلاحی دربارهٔ نوبت‌دهی و منابع گرفته شود.')),
     centerKpiMount,
     el('div', { class: 'print-footer', style: { marginTop: 'var(--sp-5)', color: 'var(--text-3)', fontSize: 'var(--fs-xs)' } },
@@ -346,11 +315,10 @@ function jalaliTick(ymd) {
 
 const JALALI_MONTHS_SHORT = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
-/* ─── تحلیل پیشرفته ─── */
 
 function buildAdvancedView(zone) {
   const content = el('div', { class: 'report-content' });
-  let currentAdv = null; // برای خروجی CSV — با هر load تازه می‌شود
+  let currentAdv = null;
 
   const pct = (v) => (v === null || v === undefined) ? '—' : `${fa(Math.round(v * 100))}٪`;
   const days = (v) => (v === null || v === undefined) ? '—' : `${fa(v)} روز`;
@@ -415,13 +383,13 @@ function buildAdvancedView(zone) {
     try {
       adv = (await api.get(`/api/reports/advanced${qs({ from: local.from, to: local.to })}`)).data;
     } catch (err) {
-      if (myGen !== renderGen || !content.isConnected) return; // F9
+      if (myGen !== renderGen || !content.isConnected) return;
       content.classList.remove('is-loading');
       content.removeAttribute('aria-busy');
       content.replaceChildren(errorState(err, () => load()));
       return;
     }
-    if (myGen !== renderGen || !content.isConnected) return; // F9
+    if (myGen !== renderGen || !content.isConnected) return;
     content.classList.remove('is-loading');
     content.removeAttribute('aria-busy');
     currentAdv = adv;
@@ -446,7 +414,6 @@ function buildAdvancedBody(adv, pct, days) {
     el('div', { class: 'card__head' },
       el('div', { class: 'card__title' }, 'روند هفتگی جلسات'),
       el('span', { class: 'badge badge--neutral' }, `${formatJalaliNumeric(adv.from)} تا ${formatJalaliNumeric(adv.to)}`),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، در مقایسهٔ هفته‌ها: رشد یا افت جلسات کجاست تا تصمیم برنامهٔ ظرفیت بعدی گرفته شود.'),
     ),
     el('div', { class: 'card__body' },
@@ -456,7 +423,7 @@ function buildAdvancedBody(adv, pct, days) {
           total: w.sessions,
           cancelled: w.cancelled
         }))
-      }), { reserveH: 170 }) /* E3 */,
+      }), { reserveH: 170 }),
       adv.weeks.length > 0
         ? el('p', { class: 'kpi__sub', style: { marginTop: 'var(--sp-2)' } }, 'هر ستون: جلسات هفته (شنبه‌محور) — بخش روشن: لغوشده')
         : null
@@ -469,21 +436,19 @@ function buildAdvancedBody(adv, pct, days) {
       { label: 'نوبت‌داده‌شده', value: adv.waitlist.scheduled, tone: 'primary' },
       { label: 'پذیرش‌شده', value: adv.waitlist.admitted, tone: 'success' },
       { label: 'ردشده', value: adv.waitlist.rejected, tone: 'error' },
-      { label: 'عدم حضور', value: adv.waitlist.noShow, tone: 'accent' }, /* C7: از ردشده جداشد */
+      { label: 'عدم حضور', value: adv.waitlist.noShow, tone: 'accent' },
       { label: 'لغوشده', value: adv.waitlist.cancelled, tone: 'neutral' }
     ],
     centerLabel: 'لیست انتظار'
-  }), { reserveH: 190 }); /* E3 */
+  }), { reserveH: 190 });
   const funnelCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'قیف لیست انتظار — کل تاریخ'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای مدیر، هنگام سنجش پذیرش: خانواده‌ها در کدام مرحلهٔ قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود.')),
     el('div', { class: 'card__body' },
       adv.waitlist.total === 0
         ? emptyState({ iconName: 'clock', title: 'متقاضی‌ای ثبت نشده', hint: 'متقاضی‌های لیست انتظار از ماژول «لیست انتظار» ثبت می‌شوند.' })
         : funnelDonut
     ),
-    /* POLISH-3 M2 — حفر قیف به لیست انتظار */
     el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/waitlist'; } }, 'لیست انتظار', icon('chevL', 13))
     )
@@ -502,7 +467,6 @@ function buildAdvancedBody(adv, pct, days) {
   });
   const weeksCard = el('div', { class: 'card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'جزئیات هفته‌ها'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پیگیری قیف: هر هفته چند فراخوان و پذیرش بوده تا تصمیم اقدام هفتهٔ بعد گرفته شود.')),
     el('div', { class: 'card__body' }, weeksTable.root ?? weeksTable)
   );
@@ -515,9 +479,6 @@ function buildAdvancedBody(adv, pct, days) {
 }
 
 function exportCsv(adv) {
-  /* ۱.۲۷.۱۴/۷۷ — خواست کارفرما: خروجی راست‌چین جدولی (csv-rtl: BOM + RLM روی سلول متنی؛
-     سلول عددی عدد می‌ماند) و هم‌عرضی ستون‌ها — عرض هر ستون = طول بزرگ‌ترین دادهٔ همان ستون.
-     سه سکشن # هم‌ساخت قبل؛ هر سکشن جدولِ هم‌عرضِ خودش را دارد تا ستون‌های سکشن‌ها با هم قاطی نشوند. */
   const lines = [];
   lines.push(csvRow(['# روند هفتگی']));
   lines.push(...csvTable([
@@ -542,24 +503,17 @@ function exportCsv(adv) {
   toast('فایل CSV دانلود شد', 'success');
 }
 
-/* ─── حضور و غیاب همکاران (۱.۲۵.۵۶ — خواست کارفرما: تب CSV در گزارش دوره) ───
-   منبع داده همان ماژول حضور همکاران است: GET /api/staff (همکاران فعال) +
-   GET /api/staff-attendance?from&to (رکوردهای ثبت‌شده). خروجی CSV = دفتر روزبه‌روز
-   (ردیف=همکار، ستون=روز بازه) + راهنما — هم‌سبک CSV تحلیل پیشرفته (BOM + سکشن #). */
 
-const STAFF_ATT_LABEL = { present: 'حاضر', absent: 'غایب', late: 'تأخیر', leave: 'مرخصی', sick: 'بیماری' }; // هم‌واژگان working-day
+const STAFF_ATT_LABEL = { present: 'حاضر', absent: 'غایب', late: 'تأخیر', leave: 'مرخصی', sick: 'بیماری' };
 const STAFF_ATT_SYM = { present: '✓', absent: 'غ', late: 'ت', leave: 'م', sick: 'ب' };
 const STAFF_ATT_TONE = { present: 'success', absent: 'error', late: 'warning', leave: 'info', sick: 'accent' };
-const STAFF_ROLE_FA = { manager: 'مدیر', therapist: 'درمانگر', secretary: 'منشی', supervisor: 'ناظر' }; // هم‌واژگان ui.BADGE_LABELS
+const STAFF_ROLE_FA = { manager: 'مدیر', therapist: 'درمانگر', secretary: 'منشی', supervisor: 'ناظر' };
 
 function attCell(st) {
   if (!st) return el('span', { class: 'cell-sub', title: 'ثبت‌نشده' }, '—');
   return el('span', { class: `badge badge--${STAFF_ATT_TONE[st] ?? 'neutral'}`, title: STAFF_ATT_LABEL[st] ?? st }, STAFF_ATT_SYM[st] ?? '—');
 }
 
-/* ۱.۲۵.۵۷ — نقشهٔ روزهای کاری هر همکار از GET /api/working-hours:
-   staffId → Set(weekday ۰=شنبه … ۶=جمعه). همکاری بدون بازهٔ تعریف‌شده = همهٔ روزها
-   (تا دفترش خالی نماند — رفتار قدیمی برای او حفظ می‌شود). */
 function buildStaffWorkdaysMap(workHours) {
   const map = new Map();
   for (const wh of workHours ?? []) {
@@ -573,11 +527,10 @@ function buildStaffWorkdaysMap(workHours) {
 function buildAttendanceModel(from, to, activeStaff, records, workdaysMap) {
   const days = [];
   let cur = from;
-  while (cur <= to && days.length < 400) { days.push(cur); cur = addDaysYmd(cur, 1); } /* سقف گارد: بیش از یک‌سال در یک دفتر معنا ندارد */
+  while (cur <= to && days.length < 400) { days.push(cur); cur = addDaysYmd(cur, 1); }
   const cell = new Map();
   for (const r of records) cell.set(`${r.staffId}|${r.date}`, r.status);
   const people = activeStaff.map((s) => {
-    /* ۱.۲۵.۵۷ — فقط روزهای کاریِ خودِ همکار: روزِ تعطِلیِ او حتی اگر رکورد داشته باشد در دفترش نمی‌آید */
     const wd = workdaysMap?.get(s.id);
     const scopedDays = wd && wd.size > 0 ? days.filter((d) => wd.has(iranianWeekdayOfYmd(d))) : days;
     const counts = { present: 0, absent: 0, late: 0, leave: 0, sick: 0, unmarked: 0 };
@@ -594,7 +547,7 @@ function buildAttendanceModel(from, to, activeStaff, records, workdaysMap) {
 
 function buildAttendanceView(zone) {
   const content = el('div', { class: 'report-content' });
-  let currentAtt = null; // برای خروجی CSV — با هر load تازه می‌شود (الگوی تحلیل پیشرفته)
+  let currentAtt = null;
 
   const fromWidget = jalaliDateInput({ value: local.from, allowClear: false, onChange: applyRange });
   const toWidget = jalaliDateInput({ value: local.to, allowClear: false, onChange: applyRange });
@@ -657,7 +610,7 @@ function buildAttendanceView(zone) {
       const [staffRes, recRes, whRes] = await Promise.all([
         api.get('/api/staff'),
         api.get(`/api/staff-attendance${qs({ from: local.from, to: local.to })}`),
-        api.get('/api/working-hours') /* ۱.۲۵.۵۷ — روزهای کاری هر همکار */
+        api.get('/api/working-hours')
       ]);
       model = buildAttendanceModel(
         local.from,
@@ -667,13 +620,13 @@ function buildAttendanceView(zone) {
         buildStaffWorkdaysMap(whRes.data ?? [])
       );
     } catch (err) {
-      if (myGen !== renderGen || !content.isConnected) return; // F9: پاسخ کهنه
+      if (myGen !== renderGen || !content.isConnected) return;
       content.classList.remove('is-loading');
       content.removeAttribute('aria-busy');
       content.replaceChildren(errorState(err, () => load()));
       return;
     }
-    if (myGen !== renderGen || !content.isConnected) return; // F9
+    if (myGen !== renderGen || !content.isConnected) return;
     content.classList.remove('is-loading');
     content.removeAttribute('aria-busy');
     currentAtt = model;
@@ -692,7 +645,6 @@ function buildAttendanceBody(model) {
     columns: [
       { key: 'name', label: 'همکار' },
       { key: 'role', label: 'نقش', render: (p) => statusBadge(p.role) },
-      /* ۱.۲۵.۵۷ — تعداد روزهای کاری خودِ همکار در بازه (ستون تازه) */
       { key: 'workdays', label: 'روزهای کاری', render: (p) => fa(p.days.length), align: 'end' },
       { key: 'present', label: 'حاضر', render: (p) => fa(p.counts.present), align: 'end' },
       { key: 'late', label: 'تأخیر', render: (p) => fa(p.counts.late), align: 'end' },
@@ -704,8 +656,6 @@ function buildAttendanceBody(model) {
     rows: model.people
   });
 
-  /* ۱.۲۵.۵۷ — دفتر روزبه‌روز تک‌نفره: هر همکار یک ردیف مستقل با فقطِ روزهای کاریِ خودش؛
-     ستون مشترک روزها دیگر بی‌معنا نیست چون روزهای کاری همکاران متفاوت است. */
   const ledger = el('div', { class: 'att-ledger' },
     ...model.people.map((p) =>
       el('div', { class: 'att-ledger__row' },
@@ -745,22 +695,18 @@ function buildAttendanceBody(model) {
 }
 
 function exportAttendanceCsv(model) {
-  /* ۱.۲۷.۱۴/۷۷ — خواست کارفرما: خروجی راست‌چین جدولی + هم‌عرضی ستون‌ها (csv-rtl: عرض هر
-     ستون = طول بزرگ‌ترین دادهٔ همان ستون؛ سلول عددی/نشانهٔ خالی دست‌نخورده) — ساختار
-     دفتر روزبه‌روز + راهنما هم‌ساخت قبل. */
   const lines = [];
   lines.push(csvRow([`# دفتر حضور و غیاب همکاران — از ${formatJalaliNumeric(model.from)} تا ${formatJalaliNumeric(model.to)}`]));
   lines.push(...csvTable([
     ['همکار', 'نقش', 'روزهای کاری', ...model.days.map((d) => jalaliTick(d)), 'حاضر', 'تأخیر', 'غایب', 'مرخصی', 'بیماری', 'ثبت‌نشده'],
     ...model.people.map((p) => {
-      /* ۱.۲۵.۵۷ — ستون روزها: فقط روزهای کاریِ خودِ همکار مقدار دارد؛ روزِ غیرِکاری خالی می‌ماند */
       const dayMark = new Map(p.days.map((d, i) => [d, p.marks[i]]));
       return [
         p.name,
         STAFF_ROLE_FA[p.role] ?? p.role,
         p.days.length,
         ...model.days.map((d) => {
-          if (!dayMark.has(d)) return ''; // غیرِکاری — خالی
+          if (!dayMark.has(d)) return '';
           const st = dayMark.get(d);
           return st ? (STAFF_ATT_SYM[st] ?? st) : '—';
         }),

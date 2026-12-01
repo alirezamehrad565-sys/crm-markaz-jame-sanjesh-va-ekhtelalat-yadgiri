@@ -1,13 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۲ (sdt150) — لنگر مشترک پاپ‌اور منوها (خواست کارفرما: «مودال ارسال با بله درست سر جاش رندر نمیشه»).
- * ریشهٔ سنجش‌شده زنده: در پهنای ≤۶۴۰px پنل fixed بدون top در «جای ایستای» سند پین می‌شد
- * (دکمه y=326، پنل y=2082 — بیرون از دید). قراردادها:
- *  ① ddOpen مشترک در ui.js: لنگر زیر دکمه + فلیپ رو به بالا اگر جا نشد + مهار در دید + پیگیری اسکرول/resize.
- *  ② هر پنج مسیر بازشدن منو (پروفایل «ارسال با بله»، فیلتر درمانگر نوبت‌ها، فیلتر برچسب بایگانی،
- *     دو فیلتر فهرست دانش‌آموزان) از همان مسیر می‌روند — دستی دست‌ساز نمی‌ماند.
- *  ③ CSS موبایل: گارد ارتفاع (100dvh) تا در گوشی افقی هم پنل داخل دید بماند.
- *  ④ مودال‌های overlay (openModal/formModal/confirmModal + چهار دستی) دست‌نخورده — سنجش مرورگری: سالم.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +33,7 @@ describe('لنگر مشترک پاپ‌اور — ۱.۲۷.۷۲', () => {
     expect(router).toContain('function enterFade(host) {');
     expect(router).toMatch(/host\.classList\.add\('view-enter'\);[\s\S]*?animationend[\s\S]*?setTimeout\(done, 340\);/);
     expect(router).toContain('enterFade(host);');
-    expect((router.match(/host\.classList\.add\('view-enter'\)/g) ?? []).length).toBe(1); // فقط داخل enterFade
+    expect((router.match(/host\.classList\.add\('view-enter'\)/g) ?? []).length).toBe(1);
   });
 
   it('③ CSS موبایل: پنل fixed با مهار افقی + گارد ارتفاع ۱۰۰dvh', () => {

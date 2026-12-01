@@ -1,11 +1,10 @@
-// ۱.۲۶.۴ — ۴-۳: لاگ گردش‌پذیر انسانی (فایل ۵MB×۷ + صفٔ settings) — سمت node ناظر
 import { describe, it, expect, afterAll } from 'vitest';
 import { mkdtempSync, rmSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
-// @ts-expect-error — ماژول plain mjs موتور (بدون declaration)
+// @ts-expect-error
 import { pushHumanEventDb, readHumanEventsDb, rotateFileIfNeeded, appendHumanEventLine, drainQueueToLog, LOG_ROTATE_BYTES, LOG_KEEP_FILES, HUMAN_EVENTS_MAX, HUMAN_EVENTS_QUEUE_KEY } from '../../scripts/engine/human-log.mjs';
 
 const dirs: string[] = [];
@@ -28,7 +27,7 @@ describe('صفٔ رویدادهای انسانی در settings', () => {
     const list = readHumanEventsDb(db);
     expect(list.length).toBe(HUMAN_EVENTS_MAX);
     expect(list[list.length - 1].msg).toBe(`رویداد ${HUMAN_EVENTS_MAX + 29}`);
-    expect(list[0].msg).toBe('رویداد 30'); // قدیمی‌ترها بیرون ریخته شدند
+    expect(list[0].msg).toBe('رویداد 30');
     const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(HUMAN_EVENTS_QUEUE_KEY) as { value: string };
     expect(JSON.parse(row.value).length).toBe(HUMAN_EVENTS_MAX);
     db.close();
@@ -38,7 +37,7 @@ describe('صفٔ رویدادهای انسانی در settings', () => {
     expect(readHumanEventsDb(null as unknown as InstanceType<typeof DatabaseSync>)).toEqual([]);
     const dir = mkdtempSync(path.join(tmpdir(), 'human-log-empty-'));
     dirs.push(dir);
-    const db = new DatabaseSync(path.join(dir, 'empty.sqlite')); // جدول settings ندارد
+    const db = new DatabaseSync(path.join(dir, 'empty.sqlite'));
     expect(readHumanEventsDb(db)).toEqual([]);
     expect(() => pushHumanEventDb(db, 'بی‌اثر', 'engine')).not.toThrow();
     db.close();
@@ -59,15 +58,14 @@ describe('چرخش فایل لاگ — ~۵ مگابایت، نگه‌داری ۷
     const dir = mkdtempSync(path.join(tmpdir(), 'human-log-rot2-'));
     dirs.push(dir);
     const p = path.join(dir, 'log.txt');
-    // هفت چرخش متوالی: log.txt → .1 → .2 ... — هر بار با فایل بزرگ تازه
     for (let i = 0; i < LOG_KEEP_FILES + 2; i += 1) {
       writeFileSync(p, Buffer.alloc(LOG_ROTATE_BYTES + 1024, 97));
       expect(rotateFileIfNeeded(p)).toBe(true);
       appendHumanEventLine(p, `چرخهٔ ${i}`);
     }
     const rotated = readdirSync(dir).filter((f) => f.startsWith('log.txt.'));
-    expect(rotated.length).toBeLessThanOrEqual(LOG_KEEP_FILES - 1); // فایل جاری + ۶ چرخیده
-    expect(existsSync(`${p}.${LOG_KEEP_FILES}`)).toBe(false); // .7 هرگز نمی‌ماند
+    expect(rotated.length).toBeLessThanOrEqual(LOG_KEEP_FILES - 1);
+    expect(existsSync(`${p}.${LOG_KEEP_FILES}`)).toBe(false);
   });
 });
 
@@ -83,7 +81,6 @@ describe('ریختن صف در فایل رویدادها', () => {
     expect(text).toContain('پشتیبان فایل‌سطح');
     expect(text).toContain('بازسازی شد');
     expect(text).toContain('[منبع: engine]');
-    // درین دوم — چیزی تازه نیست، فایل تغییر نمی‌کند
     const sizeBefore = readFileSync(logPath, 'utf8').length;
     drainQueueToLog(db, logPath);
     expect(readFileSync(logPath, 'utf8').length).toBe(sizeBefore);

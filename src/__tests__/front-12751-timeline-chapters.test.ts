@@ -1,9 +1,3 @@
-/**
- * گیت موج ۱ طرح ارتقای پرونده (۱.۲۷.۵۱) — «فصل‌های پرونده» (طرح D، PROFILE-UPGRADE-DESIGN §۵):
- * ① سرور: periodizeTimeline خالص + مرزها/milestone در سرویس + chapters در پاسخ route
- * ② کلاینت: ریل فصل‌ها + سرصفهٔ آمار-و-نقل + ستارهٔ لحظهٔ کلیدی — بدون endpoint تازه و بدون CSS بحرانی تازه
- * منطق فصل‌بندی خودش در pure-timeline.test.ts پوشش دارد؛ اینجا فقط قرارداد سیم‌کشی پین می‌شود.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,7 +32,6 @@ describe('قرارداد فصل‌های روایت — سرور', () => {
   it('chapters در TimelineResult اختیاری است و route فقط پاس‌ترو می‌کند', () => {
     expect(types).toContain('chapters?: TimelineChapter[]');
     expect(routes).toContain('chapters: result.chapters');
-    // تعهد موج ۱: فصل‌بندی SQL تازه نمی‌خرد — موج ۳ یک منبع تازه افزود (report_snapshots) → ۱۳
     expect((service.match(/db\.query</g) ?? []).length).toBe(13);
   });
 });
@@ -55,7 +48,7 @@ describe('قرارداد فصل‌های روایت — کلاینت', () => {
   it('سرصفهٔ آمار-و-نقل هر فصل در جریان رویدادها (هم در append)', () => {
     expect(view).toContain('function chapterHeader(');
     expect(view).toContain('state.lastChapterId');
-    expect(view).toContain("el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)"); // موج ۲: جست‌وجو هم نشست
+    expect(view).toContain("el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)");
   });
 
   it('ستارهٔ لحظهٔ کلیدی روی رویدادهای milestone', () => {

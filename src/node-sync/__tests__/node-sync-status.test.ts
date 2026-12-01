@@ -1,12 +1,3 @@
-/**
- * rust-f14 — آزمون قرارداد GET/POST /api/node-sync/status + استثنای جبرانی گات push
- * اپ کامل روی MockD1 (هم‌الگوی node-sync.test.ts)؛ گیت زمان‌اجرای میز با env هارنس روشن می‌شود
- * (فقط در کانفیگ capnp موتور بایند است — در وب ۴۰۴ کم‌دست).
- * پوشش: شکل دقیق پاکت GET (نام فیلدها = قرارداد UI نسخهٔ ۳ — دوازده فیلد شامل reconciliation) · آینهٔ POST → بازتاب در GET ·
- * pending_push از DB با watermark · سن cursor · هندشیک نسخه/اختلاف ساعت/خلاصهٔ جبران (موج ۱) ·
- * سازگاری عقب با آینهٔ قدیمیِ بدونِ فیلدهای تازه · ۴۰۱ سشن · ۴۰۴ وب · ۴۰۰ بدنهٔ خراب ·
- * هدر X-CP-Node-Catchup گات ۱۵دقیقه‌ای push را فقط برای دورهٔ جبرانی می‌گشاید.
- */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestApp, asRole, type TestApp } from '../../test/harness';
 import { NODE_SYNC_STATUS_MIRROR_KEY } from '../../node-sync-runner/status';
@@ -15,7 +6,7 @@ let A: TestApp;
 
 beforeEach(() => {
   A = createTestApp();
-  A.env.CENTER_DESKTOP_ENGINE = '1'; // بایند فقط در کانفیگ capnp موتور محلی (config.mjs)
+  A.env.CENTER_DESKTOP_ENGINE = '1';
 });
 
 const FAKE_CTX = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
@@ -35,7 +26,6 @@ function sqlStamp(iso: string): string {
   return iso.slice(0, 19).replace('T', ' ');
 }
 
-// ───────────────────────── شکل پاکت GET — قرارداد ثابت UI ─────────────────────────
 
 describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخهٔ ۳ (موج ۱ + EXP-1)', () => {
   it('پاکت پیش‌فرض: دقیقاً همین دوازده فیلد با مقادیر خالی نرم', async () => {
@@ -61,11 +51,11 @@ describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخ
     const body = res.body as Record<string, unknown>;
     expect(body.mode).toBe('auto');
     expect(body.state).toBe('idle');
-    expect(body.version).toBeNull(); // هنوز هیچ هندشیک نسخه‌ای دیده نشده
-    expect(body.clock_drift_minutes).toBeNull(); // ساعت مرجع مرکز هنوز ندیده شده
+    expect(body.version).toBeNull();
+    expect(body.clock_drift_minutes).toBeNull();
     expect(body.clock_warning).toBe(false);
-    expect(body.last_catchup).toBeNull(); // هنوز هیچ دورهٔ جبرانی کامل نبوده
-    expect(body.reconciliation).toBeNull(); // EXP-1 — هنوز هیچ آشتی‌سازی نبوده
+    expect(body.last_catchup).toBeNull();
+    expect(body.reconciliation).toBeNull();
     expect(body.last_error).toBeNull();
     expect(body.last_pull_cursor_age_days).toBeNull();
     expect(body.last_push_ok_at).toBeNull();
@@ -77,7 +67,7 @@ describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخ
     const anon = await A.app.request('/api/node-sync/status', { method: 'GET' }, A.env as never);
     expect(anon.status).toBe(401);
 
-    const web = createTestApp(); // env بدون CENTER_DESKTOP_ENGINE — رفتار تولید وب
+    const web = createTestApp();
     const api = await asRole(web, 'manager');
     const res = await api.get('/api/node-sync/status');
     expect(res.status).toBe(404);
@@ -85,7 +75,6 @@ describe('GET /api/node-sync/status — شکل دقیق قرارداد UI نسخ
   });
 });
 
-// ───────────────────────── آینهٔ POST → بازتاب در GET ─────────────────────────
 
 describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت‌اند', () => {
   const FOURTEEN_DAYS_AGO = new Date(Date.now() - 14 * 86_400_000).toISOString();
@@ -154,7 +143,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
 
   it('موج ۱ — آینهٔ قدیمیِ بدونِ فیلدهای تازه پذیرفته می‌شود؛ GET برای غایب‌ها پیش‌فرض نرم می‌گذارد (سازگاری عقب)', async () => {
     const api = await asRole(A, 'manager');
-    const post = await api.post('/api/node-sync/status', mirrorBody()); // بدون version/clock_*/last_catchup
+    const post = await api.post('/api/node-sync/status', mirrorBody());
     expect(post.status).toBe(200);
     const res = await api.get('/api/node-sync/status');
     const body = res.body as Record<string, unknown>;
@@ -162,7 +151,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect(body.clock_drift_minutes).toBeNull();
     expect(body.clock_warning).toBe(false);
     expect(body.last_catchup).toBeNull();
-    expect(body.reconciliation).toBeNull(); // EXP-1 — آینهٔ بدون reconciliation = null نرم
+    expect(body.reconciliation).toBeNull();
   });
 
   it('EXP-1 — آشتی‌ساز در POST ذخیره و در GET دقیق بازتاب می‌یابد (هم‌خوان و ناهم‌خوان)', async () => {
@@ -180,7 +169,6 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
       detail: [{ domain: 'library', center: 40, local: 39 }]
     });
 
-    // هم‌خوانی کامل — detail=null در پاکت GET
     const okPost = await api.post('/api/node-sync/status', {
       ...mirrorBody(),
       reconciliation: { at: nowIso(), ok: true, differences: 0, detail: null }
@@ -214,7 +202,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     });
     expect(negative.status).toBe(400);
     const res = await api.get('/api/node-sync/status');
-    expect((res.body as { reconciliation: unknown }).reconciliation).toBeNull(); // آینهٔ قبلیِ بدون reconciliation باقی است
+    expect((res.body as { reconciliation: unknown }).reconciliation).toBeNull();
   });
 
   it('موج ۱ — فیلد تازهٔ خراب (ناسازگار یا شمارندهٔ منفی) → ۴۰۰ و آینهٔ قبلی دست‌نخورده', async () => {
@@ -231,13 +219,11 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     });
     expect(badVersion.status).toBe(400);
     const res = await api.get('/api/node-sync/status');
-    expect((res.body as { version: unknown }).version).toBeNull(); // آینهٔ قبلیِ بدون version باقی است
+    expect((res.body as { version: unknown }).version).toBeNull();
   });
 
   it('pending_push از DB محلی با watermark حساب می‌شود — فقط client_errors بعد از watermark', async () => {
     const api = await asRole(A, 'manager');
-    // watermark = اکنون؛ سه خطا با occurred_at بعد از آن → pending = ۳
-    // (بکت ساعتی ping و بکت روزانه usage از watermark جلوتر نیستند → صفر)
     const waterIso = nowIso();
     const futureSql = sqlStamp(new Date(Date.now() + 60_000).toISOString());
     await seedClientError('ce-1', futureSql);
@@ -266,7 +252,7 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
     expect(bad.status).toBe(400);
     expect((bad.body as { error: string }).error).toBe('VALIDATION_ERROR');
     const res = await api.get('/api/node-sync/status');
-    expect((res.body as { mode: string }).mode).toBe('quarantined'); // آینهٔ قبلی باقی است
+    expect((res.body as { mode: string }).mode).toBe('quarantined');
   });
 
   it('آینه در جدول settings با کلید اختصاصی می‌نشیند (بدون مایگریشن تازه)', async () => {
@@ -282,7 +268,6 @@ describe('POST /api/node-sync/status — آینهٔ اسنپ‌شات فرانت
   });
 });
 
-// ───────────────────────── استثنای جبرانی گات push (rust-f14) ─────────────────────────
 
 describe('گات ۱۵دقیقه‌ای push — هدر X-CP-Node-Catchup فقط دورهٔ جبرانی را می‌گشاید', () => {
   function nodeHeaders(code: string, key: string): Record<string, string> {
@@ -309,19 +294,17 @@ describe('گات ۱۵دقیقه‌ای push — هدر X-CP-Node-Catchup فقط 
     const r1 = await push({}, 'ping-1');
     expect(((await r1.json()) as { data: { accepted: number } }).data.accepted).toBe(1);
 
-    // تیک دوره‌ای فوری — زیر گات: پاسخ صامت، بدون ردیف تازه
     const r2 = await push({}, 'ping-2');
     const d2 = (await r2.json()) as { data: { accepted: number; throttled: boolean } };
     expect(d2.data.throttled).toBe(true);
     expect(d2.data.accepted).toBe(0);
 
-    // دورهٔ جبرانی — هدر rust-f14 گات را می‌گشاید (مُهر تلاش/idempotency همان‌جا اجرا می‌شوند)
     const r3 = await push({ 'x-cp-node-catchup': '1' }, 'ping-2');
     const d3 = (await r3.json()) as { data: { accepted: number; throttled: boolean } };
     expect(d3.data.throttled).toBe(false);
     expect(d3.data.accepted).toBe(1);
 
     const rows = await A.db.query('SELECT id FROM node_push_events WHERE node_code = ?', [node_code]);
-    expect(rows).toHaveLength(2); // ping-1 و ping-2 — بدون ردیف دوباره
+    expect(rows).toHaveLength(2);
   });
 });

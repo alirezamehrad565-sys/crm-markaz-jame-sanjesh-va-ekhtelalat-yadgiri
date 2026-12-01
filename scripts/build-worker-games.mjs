@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// ساخت باندل مستقل ماژول بازی‌ها با esbuild — هم‌الگوی build-worker-bundle.mjs
-// استفاده: node scripts/build-worker-games.mjs
-// سپس برای اطمینان: node scripts/games-bundle-smoke.mjs
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,7 +18,6 @@ const args = [
 ];
 execFileSync(esbuild, args, { stdio: 'inherit' });
 
-// سربرگ توضیحی فارسی + یادداشت «دست نزنید — از منبع ساخته می‌شود»
 const banner = `/**
  * بک‌اند مستقل ماژول بازی‌های درمانی (Hono + D1) — ساخته‌شده از منبع با scripts/build-worker-games.mjs
  * هشدار این فایل را دستی ویرایش نکنید — تغییرها را در src/games-worker.ts و src/application/games-standalone بدهید و باندل را بازسازی کنید.

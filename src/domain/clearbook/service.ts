@@ -14,8 +14,8 @@ import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
-import { sanitizeFilename } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { sanitizeFilename } from '@core/shared';
 import {
   buildSeedPlans,
   dedupeTags,
@@ -37,7 +37,6 @@ import type {
   ClearbookUpdatePlanInput
 } from './types';
 
-// ─── کلر بوک مرکز: سرویس ───
 
 interface EntryRow {
   id: string;
@@ -124,14 +123,12 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
   const { db, audit, logger, storage } = deps;
   const log = logger.child('clearbook');
 
-  // کلر بوک کاملاً دفتر مرکز است — خواندن و نوشتن فقط مدیر/منشی
   function assertOffice(actor: AuthContext): void {
     if (actor.role !== 'manager' && actor.role !== 'secretary') {
       throw new ForbiddenError('کلر بوک فقط برای دفتر مرکز (مدیر/منشی) فعال است');
     }
   }
 
-  // ─── ردیف‌به‌رکورد ───
 
   function rowToEntry(row: EntryRow, tags: string[], attachments: ClearbookAttachmentMeta[]): ClearbookEntryRecord {
     return {
@@ -169,7 +166,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
   async function tagsOfEntries(entryIds: string[]): Promise<Map<string, string[]>> {
     const map = new Map<string, string[]>();
     if (entryIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی (سقف ۱۰۰ بایند D1)؛ هر ورک همیشه در یک تکه است پس ترتیب تگ‌های هر ورک حفظ می‌شود */
     const rows: { entry_id: string; tag: string }[] = [];
     for (const chunk of inParamChunks(entryIds)) {
       rows.push(...await db.query<{ entry_id: string; tag: string }>(
@@ -188,7 +184,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
   async function attachmentsOfEntries(entryIds: string[]): Promise<Map<string, ClearbookAttachmentMeta[]>> {
     const map = new Map<string, ClearbookAttachmentMeta[]>();
     if (entryIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر ورک در یک تکه است پس ترتیب پیوست‌های هر ورک حفظ می‌شود */
     const rows: AttachmentRow[] = [];
     for (const chunk of inParamChunks(entryIds)) {
       rows.push(...await db.query<AttachmentRow>(
@@ -243,7 +238,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
     return rowToPlan(row, { count: countRow?.n ?? 0, thumbs: thumbRows.map((t) => ({ entryId: t.entry_id, fileId: t.file_id })) });
   }
 
-  // ─── اعتبارسنجی فایل ───
 
   function validatePrepared(file: { filename: string; mimeType: string; size: number }): { filename: string; mime: string; kind: 'image' | 'doc' } {
     const mime = String(file.mimeType ?? '').toLowerCase();
@@ -290,7 +284,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
   }
 
   return {
-    // ─── رویدادها ───
 
     async listEntries(opts) {
       const limit = Math.min(Math.max(1, opts.limit || CLEARBOOK_ENTRY_PAGE_SIZE), CLEARBOOK_ENTRY_PAGE_MAX);
@@ -431,7 +424,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
       return { id };
     },
 
-    // ─── پیوست‌ها ───
 
     async addFiles(id, files, actor) {
       assertOffice(actor);
@@ -587,7 +579,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
       return { bytes: obj.bytes, filename: att.file_name, mime: att.file_mime ?? obj.mime, kind: att.kind };
     },
 
-    // ─── تقویم اجرایی ───
 
     async listPlans() {
       const rows = await db.query<PlanRow>(
@@ -740,7 +731,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
       if (targetExists) throw new ConflictError('سال مقصد از قبل تقویم دارد — ابتدا فازهای آن سال را حذف کنید');
       const shift = toYear - fromYear;
       const sourceIds = source.map((r) => r.id);
-      /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی: سال مبدأ می‌تواند صدها فاز داشته باشد (سقف ۱۰۰ بایند D1) */
       const rows: PlanRow[] = [];
       for (const chunk of inParamChunks(sourceIds)) {
         rows.push(...await db.query<PlanRow>(
@@ -779,7 +769,6 @@ export function createClearbookService(deps: ClearbookDeps): ClearbookService {
       return { count: rows.length };
     },
 
-    // ─── فیلترها ───
 
     async listTags() {
       const rows = await db.query<{ tag: string; n: number }>(

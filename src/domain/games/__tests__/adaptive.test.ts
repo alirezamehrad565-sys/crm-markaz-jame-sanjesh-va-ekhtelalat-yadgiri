@@ -1,4 +1,3 @@
-// آزمون طلایی سازگاری فقط-تمرین (فاز ۶ بازطراحی / ۱.۲۵.۱۶)
 import { describe, it, expect } from 'vitest';
 import {
   decideAdaptive,
@@ -133,9 +132,7 @@ describe('سریالی‌سازی و اعمال سطح', () => {
     const next = applyAdaptiveLevel(L1500, d);
     expect(next.response_window_go_ms).toBe(1400);
     expect(next.level).toBe(4);
-    // بدون تصمیم → بی‌تغییر
     expect(applyAdaptiveLevel(L1500, null)).toEqual(L1500);
-    // زنجیرهٔ آسان‌ترشدن بعد از سخت‌ترشدن
     const back = applyAdaptiveLevel(next, decideAdaptive(
       [sess({ commission_pct: 40, correct_nogo_pct: 30 }), sess({ session_id: 's2', commission_pct: 35, correct_nogo_pct: 35 })],
       next, { adaptiveEnabled: true }

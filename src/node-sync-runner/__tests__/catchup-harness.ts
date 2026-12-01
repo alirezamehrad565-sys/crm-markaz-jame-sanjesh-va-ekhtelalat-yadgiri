@@ -1,25 +1,7 @@
-/**
- * فیکسچر مشترک همگام‌سازی جبرانی (rust-f14 + EXP-3) — سیم‌کشی شبکهٔ درون‌حافظه‌ای
- *
- * استخراج‌شده از catchup.test.ts تا آزمون مبتنی بر خاصیت (catchup-property.test.ts) و
- * سنجهٔ کارایی (scripts/bench-catchup.mjs) دقیقاً «همان قرارداد» آزمون‌های موجود را مصرف
- * کنند — نه یک تقلید واگرا:
- *  • ابر — cursor کلیدsetی (base64url {d,t,i}) روی اجتماع مرتب، سقف صفحه ۵۰؛ push با
- *    idempotency جفت (node,id) و شمارش duplicates؛ درخواست بدون هدر جبرانی زیر گات
- *    ۱۵دقیقه‌ای می‌ماند (شبیه‌سازی سمت ابر).
- *  • موتور محلی — صندوق ورودی با PK (domain,id) و شمارش درج/دوباره؛ outbox با since اید
- *    و سقف ۲۰۰ آیتم؛ مسیر آینهٔ وضعیت ضبط می‌شود.
- *  • EXP-1 — مسیر آشتی‌ساز /node/reconcile هم شبیه‌سازی می‌شود: پاسخ از وضعیت واقعی
- *    pullItems و pushEventsِ همین فیک محاسبه می‌شود (نه عدد ساختگی) تا مقایسهٔ runner
- *    همیشه با حقیقتِ همین جهان سروکار داشته باشد.
- *  • carryOverState — انتقال وضعیت جهان به جهانِ «ترمیم‌شده» پس از قطعی (همان الگوی
- *    دستی آزمون‌های resume؛ برای حلقه‌های تصادفی EXP-3 عمومی شده است).
- */
 import { createNodeSyncRunner, CATCHUP_STATE_KEY } from '../runner';
 import type { CatchUpStateV1, NodeSyncRunner } from '../runner';
 import type { NodeSyncStore, NodePullItem } from '../../node-sync-client/client';
 
-// ─── کمک‌سازهای cursor — همان فرمت سمت ورکر (base64url JSON {d,t,i}) ───
 
 export function encodeCursor(d: string, t: string, i: string): string {
   const json = JSON.stringify({ d, t, i });
@@ -46,24 +28,17 @@ export function memStore(): NodeSyncStore & { dump: () => Map<string, string> } 
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), dump: () => m };
 }
 
-// ─── فیک مرکز + موتور محلی — قرارداد واقعی، شبکهٔ درون‌حافظه‌ای ───
 
 export interface PullRecord { id: string; domain: string; updated_at: string; payload: Record<string, unknown> }
 export interface OutboxRecord { id: string; domain: string; at: string; payload: Record<string, unknown> }
 
-/** موج ۱ — پاکت هندشیک مرکز (۱-۳/۱-۴): نسخه‌ها + انحراف ساعت مرکز از ساعت دستگاه آزمون */
 export interface HandshakeOpt { centerVersion: string; minNodeVersion: string; serverTsOffsetMs?: number }
 
 export function makeWorld(opts?: {
-  /** پرتاب خطای شبکه در فراخوانی n-ام pull */
   throwOnPullPage?: number;
-  /** پرتاب خطای شبکه در فراخوانی n-ام push */
   throwOnPushBatch?: number;
-  /** پرتاب خطا در فراخوانی n-ام استقرار (موتور محلی) */
   throwOnIngest?: number;
-  /** موج ۱ — پاکت هندشیک روی هر پاسخ pull/push (غایب = مرکز قدیمی بدون فیلد نسخه) */
   handshake?: HandshakeOpt;
-  /** موج ۱ — بازنویسی هندشیک فقط برای پاسخ push (آشکارسازی ناسازگاری در فاز push) */
   pushHandshake?: HandshakeOpt;
 }) {
   const center = {
@@ -73,15 +48,14 @@ export function makeWorld(opts?: {
     pushCalls: 0,
     pushIdsByCall: [] as string[][],
     pushHadCatchupHeader: [] as boolean[],
-    pushEvents: new Map<string, true>(), // PK (node_code, id)
-    /** EXP-3 — دامنهٔ هر رویداد پوش‌شده (id → domain) برای ادعای per-domain */
+    pushEvents: new Map<string, true>(),
     pushDomainsById: new Map<string, string>(),
     accepted: 0,
     duplicates: 0,
     lastPushAt: null as string | null
   };
   const engine = {
-    inbox: new Map<string, true>(), // PK (domain, id)
+    inbox: new Map<string, true>(),
     ingestCalls: 0,
     ingestIdsByCall: [] as string[][],
     ingestDuplicates: 0,
@@ -90,10 +64,9 @@ export function makeWorld(opts?: {
     mirrors: [] as Record<string, unknown>[]
   };
 
-  const PAGE_SIZE = 50; // قرارداد بریف — سقف صفحهٔ pull در سناریو
-  const OUTBOX_PAGE = 200; // آینهٔ OUTBOX_MAX_ITEMS سمت موتور محلی
+  const PAGE_SIZE = 50;
+  const OUTBOX_PAGE = 200;
 
-  /** موج ۱ — پاکت هندشیک در data پاسخ مرکز؛ غایب در opts = مرکز قدیمی بدون فیلد نسخه */
   const handshakeData = (h?: HandshakeOpt): Record<string, unknown> =>
     h
       ? {
@@ -113,9 +86,7 @@ export function makeWorld(opts?: {
       if (opts?.throwOnPullPage === center.pullCalls) throw new Error('network down (pull)');
       const parsedUrl = new URL(url);
       const cursorRaw = parsedUrl.searchParams.get('cursor');
-      // سقف صفحهٔ سناریو = ۵۰ — درخواست ۱۰۰تایی catch-up هم صفحات ۵۰تایی می‌گیرد (هم‌ریتم بریف)
       const limit = Math.min(Number(parsedUrl.searchParams.get('limit') ?? '50') || 50, PAGE_SIZE);
-      // keyset واقعی: همهٔ مقایسه‌ها روی (updated_at, id) بعد از نقطهٔ cursor
       const sorted = [...center.pullItems].sort((a, b) => (a.updated_at < b.updated_at ? -1 : a.updated_at > b.updated_at ? 1 : a.id < b.id ? -1 : 1));
       const cur = cursorRaw ? decodeCursor(cursorRaw) : null;
       const after = cur ? sorted.filter((it) => it.updated_at > cur.t || (it.updated_at === cur.t && it.id > cur.i)) : sorted;
@@ -134,9 +105,6 @@ export function makeWorld(opts?: {
     }
 
     if (url.includes('/node/reconcile')) {
-      // EXP-1 — پاسخ آشتی‌ساز از حقیقتِ همین فیک محاسبه می‌شود: شمارش هر دامنهٔ pull از
-      // pullItems و بیشینهٔ updated_at آن؛ بدنهٔ «لخت» {server_ts, domains} عین قرارداد
-      // یخ‌زدهٔ /node/reconcile سمت مرکز (بدون پاکت {data:…}).
       const parsedUrl = new URL(url);
       const requested = (parsedUrl.searchParams.get('domains') ?? '').split(',').filter((d) => d.length > 0);
       const domains = requested.length > 0 ? requested : ['announcements', 'packages', 'library'];
@@ -160,7 +128,6 @@ export function makeWorld(opts?: {
       const hadHeader = init?.headers != null && (init.headers as Record<string, string>)['X-CP-Node-Catchup'] === '1';
       center.pushHadCatchupHeader.push(hadHeader);
       const body = JSON.parse(String(init?.body ?? '{}')) as { items: Array<{ id: string; domain: string; at?: string | null; payload: Record<string, unknown> }> };
-      // گات ۱۵دقیقه‌ای سمت ابر — فقط برای درخواست «بدون» هدر جبرانی (قرارداد rust-f14)
       if (!hadHeader && center.lastPushAt && Date.parse(center.lastPushAt) + 15 * 60_000 > Date.now()) {
         return new Response(JSON.stringify({ data: { accepted: 0, duplicates: 0, throttled: true, retry_after_s: 900 } }), { status: 200 });
       }
@@ -204,7 +171,6 @@ export function makeWorld(opts?: {
     }
 
     if (url.includes('/api/internal/sync/outbox')) {
-      // مسیر outbox نسبی است (همان-مبدا) — since دستی از query خوانده می‌شود نه new URL
       const since = url.includes('since=') ? decodeURIComponent(url.split('since=')[1] ?? '') : null;
       engine.outboxSince.push(since);
       const sorted = [...engine.outbox].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));
@@ -214,7 +180,6 @@ export function makeWorld(opts?: {
     }
 
     if (url.includes('/api/internal/sync/status')) {
-      // EXP-1 — شمارش صندوق محلی بر حسب دامنه (هم‌قرارداد internal-sync/routes.ts)
       const byDomain: Record<string, number> = {};
       for (const key of engine.inbox.keys()) {
         const d = key.slice(0, key.indexOf(':'));
@@ -245,10 +210,6 @@ export function makeWorld(opts?: {
   return { center, engine, fetch: fakeFetch, makeRunner };
 }
 
-/**
- * EXP-3 — انتقال وضعیت از جهان قطع‌شده به جهانِ ترمیم‌شده: شبکه تازه می‌آید ولی صندوق،
- * ابر و شمارنده‌ها همان‌ها می‌مانند (همان الگوی دستی آزمون‌های resume در catchup.test.ts).
- */
 export function carryOverState(
   from: ReturnType<typeof makeWorld>,
   to: ReturnType<typeof makeWorld>
@@ -271,13 +232,10 @@ export function carryOverState(
   to.engine.outboxSince = from.engine.outboxSince;
 }
 
-// ─── بذرها — دامنه‌پارامتر برای EXP-3؛ فراخوانی‌های فعلی آزمون‌ها بدون تغییر می‌مانند ───
 
-const SEED_BASE = Date.parse('2026-10-27T00:00:00Z'); // دو هفته پیش — آیتم‌های انباشته در غیاب اپ
+const SEED_BASE = Date.parse('2026-10-27T00:00:00Z');
 
 export function seedPullItems(count: number, domain = 'announcements'): PullRecord[] {
-  // پیشوند آی‌دی دامنهٔ پیش‌فرض عین قرارداد قبلی آزمون‌هاست (ann-…) تا ادعاهای موجود
-  // دست‌نخورده بمانند؛ دامنه‌های تازهٔ EXP-3 پیشوند خودشان را می‌گیرند.
   const idPrefix = domain === 'announcements' ? 'ann' : domain;
   const items: PullRecord[] = [];
   for (let i = 1; i <= count; i += 1) {

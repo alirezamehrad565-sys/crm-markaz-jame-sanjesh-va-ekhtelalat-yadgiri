@@ -143,7 +143,7 @@ describe('قاعدهٔ ۵ — پلن دیرآموز (BIF) + تفکیک انطب�
     expect(plan.items.every((i) => i.priority === 'core')).toBe(true);
     expect(plan.planType).toBe('جامع');
     expect(plan.basis).toContain('مرزی/دیرآموزی');
-    expect(plan.basis).toContain('ثبت‌نشده'); // انطباق روزمره: ثبت‌نشده
+    expect(plan.basis).toContain('ثبت‌نشده');
     expect(plan.referralFa).toBeNull();
   });
 
@@ -197,7 +197,7 @@ describe('قاعدهٔ ۵ — پلن دیرآموز (BIF) + تفکیک انطب�
     expect(plan.referralFa).toBeNull();
     const keys = plan.items.map((i) => i.toolKey);
     expect(keys).toEqual(expect.arrayContaining([TOOL.probeRead]));
-    expect(keys).not.toContain(TOOL.idAdapt); // — انطباق نرمال ثبت شده؛ ابزار تکراری نمی‌آید
+    expect(keys).not.toContain(TOOL.idAdapt);
   });
 
   it('رویداد وکسلرِ پیش از T1 (فقط فیلد دستی) → فال‌بک fsiqBandOf و همان پلن دیرآموز', () => {

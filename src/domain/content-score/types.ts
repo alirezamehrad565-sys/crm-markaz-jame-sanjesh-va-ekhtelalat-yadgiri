@@ -1,7 +1,3 @@
-// تایپ‌های «امتیاز شناسنامهٔ آیتم» — 1.25.48 m6
-// امتیاز هر آیتم (میزان ارجاع و استفاده) را خودِ سامانهٔ کلاینت تولید و مادی می‌کند؛
-// شبکهٔ مراکز هنگام جمع‌آوری فقط-خواندنی همان را می‌خواند و با برچسب منبع در شناسنامه می‌گذارد.
-
 export interface ScoreReportRow {
   source_table: string;
   source_id: string;
@@ -13,7 +9,6 @@ export interface ScoreReportRow {
   updated_at: string;
 }
 
-/** شناسنامهٔ امتیاز — شکلی که در شناسنامهٔ CP و قرارداد سینک می‌رود */
 export interface ItemScore {
   score: number;
   refs: number;
@@ -22,7 +17,6 @@ export interface ItemScore {
   useScore: number;
   formulaVersion: number;
   generatedAt: string;
-  /** منبع تولید — همیشه 'client' از سمت این سامانه */
   source: 'client';
 }
 

@@ -1,16 +1,3 @@
-/**
- * v1.26.0 — ماژول «راه‌اندازی نخست» (docs/rust/first-run-and-cloud.md §۲)
- *
- * دو مسیر با دو گیت متفاوت و عمداً دو تابع ثبت جدا:
- *   registerSetupStatusRoutes   — GET /api/setup/status (عمومی، قبل از authMiddleware)
- *     فقط دو بولین: initialized (راه‌اندازی کامل شده؟) و demo_active (حساب نمایشی هنوز زنده؟)
- *     کاربرد: راهنمای «manager / 1234» در صفحهٔ ورود فقط تا پایان راه‌اندازی؛ وب هم بی‌ضرر است.
- *   registerSetupCompleteRoutes — POST /api/setup/complete (بعد از گیت‌ها، فقط manager)
- *     بدنه: { close_demo?: boolean } — بستن سه حساب نمایشی seed (active=0 + هش تصادفی)
- *     و ثبت settings.setup_completed=1؛ دوبار فراخوانی ۴۰۹ می‌دهد. هر کنش audit دارد.
- *
- * بدون هیچ دادهٔ بالینی در پاسخ — فقط وضعیت راه‌اندازی.
- */
 import { z } from 'zod';
 import { hashPassword, requireRole } from '@core/auth';
 import { ConflictError } from '@core/errors';
@@ -20,11 +7,10 @@ import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 
-/** سه حساب نمایشی seed-demo.mjs — idهای ثابت؛ بستنِ آن‌ها یعنی ورود با 1234 ناممکن می‌شود */
 export const DEMO_STAFF_IDS = [
-  '30000000-0000-4000-8000-000000000301', // manager
-  '30000000-0000-4000-8000-000000000302', // secretary
-  '30000000-0000-4000-8000-000000000303' // therapist
+  '30000000-0000-4000-8000-000000000301',
+  '30000000-0000-4000-8000-000000000302',
+  '30000000-0000-4000-8000-000000000303'
 ] as const;
 
 const SETUP_DONE_KEY = 'setup_completed';
@@ -38,20 +24,18 @@ async function readSetupFlag(db: DbClient, key: string): Promise<boolean> {
   return String(row.value).trim() === '1';
 }
 
-/** وضعیت راه‌اندازی — دو query سبک، بدون هیچ دادهٔ بالینی */
 export async function getSetupStatus(db: DbClient): Promise<{ initialized: boolean; demo_active: boolean }> {
   let completed = false;
   try {
     completed = await readSetupFlag(db, SETUP_DONE_KEY);
   } catch {
-    completed = false; // DB تازه بدون settings هم «ناآماده» است نه خطا
+    completed = false;
   }
   if (completed) return { initialized: true, demo_active: false };
 
   let realStaffActive = 0;
   try {
-    // IN-bounded: آرایهٔ محدود به ساخت — DEMO_STAFF_IDS ثابت ماژول با سه شناسهٔ seed است
-    const placeholders = DEMO_STAFF_IDS.map(() => '?').join(','); // IN-bounded: ثابت ماژول، سه شناسهٔ seed
+    const placeholders = DEMO_STAFF_IDS.map(() => '?').join(',');
     const row = await db.queryOne<{ n: number }>(
       `SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND id NOT IN (${placeholders})`,
       [...DEMO_STAFF_IDS]
@@ -69,10 +53,6 @@ export interface SetupCompleteDeps {
   logger: Logger;
 }
 
-/**
- * بستن راه‌اندازی نخست: بستن حساب‌های نمایشی + پرچم completed. هیچ حساب جدیدی اینجا
- * ساخته نمی‌شود (کارکنان با POST /api/staff ساخته می‌شوند) — این مسیر فقط «قفل» می‌کند.
- */
 export async function completeSetup(deps: SetupCompleteDeps, closeDemo: boolean): Promise<{ demo_locked: number }> {
   const { db, audit, logger } = deps;
   if (await readSetupFlag(db, SETUP_DONE_KEY)) {
@@ -81,14 +61,12 @@ export async function completeSetup(deps: SetupCompleteDeps, closeDemo: boolean)
 
   let locked = 0;
   if (closeDemo) {
-    // هش رمز تصادفی: ورود با 1234 حتی اگر ردیف دستکاری شود ناممکن می‌شود
     const randomHash = await hashPassword(crypto.randomUUID() + ':' + crypto.randomUUID());
     for (const id of DEMO_STAFF_IDS) {
       const res = await db.query(
         `UPDATE staff SET active = 0, password_hash = ?, updated_at = ? WHERE id = ? AND active = 1`,
         [randomHash, new Date().toISOString(), id]
       );
-      // DbClient.query روی UPDATE تعداد تغییرات را نمی‌دهد؛ برای audit، موجود بودن ردیف را جدا می‌پرسیم
       const row = await db.queryOne<{ id: string }>(`SELECT id FROM staff WHERE id = ?`, [id]);
       if (row) {
         locked += 1;
@@ -126,7 +104,6 @@ export function registerSetupStatusRoutes(app: AppHono, deps: { logger: Logger }
       const st = await getSetupStatus(createDb(c.env.DB));
       return c.json({ data: st }, 200);
     } catch (err) {
-      // عمومی است — هرگز ۵۰۰ خام با جزئیات نمی‌دهد
       deps.logger.child('setup').warn('setup.status_failed', {
         error: err instanceof Error ? err.message : String(err)
       });
@@ -138,7 +115,6 @@ export function registerSetupStatusRoutes(app: AppHono, deps: { logger: Logger }
 const CompleteSchema = z.object({ close_demo: z.boolean().optional().default(true) });
 
 export function registerSetupCompleteRoutes(app: AppHono, deps: SetupCompleteDeps): void {
-  /* SEC-12776 (security-004 ممیزی) — کامنت سند «فقط manager» حالا واقعاً گیت هم هست */
   app.post('/api/setup/complete', requireRole('manager'), async (c) => {
     const body = CompleteSchema.parse(await c.req.json<unknown>().catch(() => ({})));
     const out = await completeSetup(deps, body.close_demo);

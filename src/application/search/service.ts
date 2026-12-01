@@ -12,7 +12,6 @@ export interface SearchDeps {
 const PER_GROUP_LIMIT = { students: 6, staff: 4, schools: 3, tags: 4, waitlist: 4 };
 
 export interface SearchService {
-  // actorRole: برای گیت نمایش گروه «اسناد» فقط به مدیر/منشی (additive و اختیاری)
   globalSearch(rawQuery: string, actorRole?: string | null): Promise<GlobalSearchResult>;
 }
 
@@ -21,8 +20,6 @@ export function createSearchService(deps: SearchDeps): SearchService {
 
   return {
     async globalSearch(rawQuery: string, actorRole?: string | null): Promise<GlobalSearchResult> {
-      /* ۱.۲۷.۷۷ — sanitizeFaQuery: نرمال‌سازی فارسی (ي/ك عربی، أ إ آ، ة، نیم‌فاصله، ارقام)
-         علاوه بر بهداشت LIKE — جستجوی سراسری هم‌قرارداد لیست دانش‌آموزان شد */
       const q = sanitizeFaQuery(rawQuery);
       if (!isSearchable(q, SEARCH_QUERY_MIN_LENGTH)) {
         return { query: q, groups: [] };
@@ -30,7 +27,6 @@ export function createSearchService(deps: SearchDeps): SearchService {
       const pattern = likePattern(q);
       const started = Date.now();
 
-      // گروه «اسناد» فقط برای مدیر/منشی (اسناد اداری خام)
       const canSeeDocs = actorRole === 'manager' || actorRole === 'secretary';
       const [studentRows, staffRows, schoolRows, tagRows, waitlistRows, docRows] = await Promise.all([
         db.query<{
@@ -86,7 +82,6 @@ export function createSearchService(deps: SearchDeps): SearchService {
             LIMIT ${PER_GROUP_LIMIT.waitlist}`,
           [pattern, pattern, pattern, pattern]
         ),
-        // جستجوی اسناد (عنوان/توضیح/برچسب‌ها) — فقط برای مدیر/منشی اجرا می‌شود
         canSeeDocs
           ? db.query<{ id: string; title: string; category: string }>(
               `SELECT id, title, category
@@ -149,7 +144,6 @@ export function createSearchService(deps: SearchDeps): SearchService {
             })
           )
         },
-        // گروه اسناد
         {
           type: 'doc',
           items: docRows.map(

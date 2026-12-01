@@ -1,16 +1,3 @@
-/**
- * درایور D1-سازگارِ پروداکشن روی node:sqlite — بستر سلف‌هاست (Docker/سرور شخصی)
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * طرح مرجع: docs/DOCKERIZE.md §۳-۱ — همان اینترفیس D1Database (prepare/bind/all/first/run/batch)
- * تا هیچ خط کد اپلیکیشن عوض نشود. منطق از MockD1 (src/test/mock-d1.ts) با این تفاوت‌های عملیاتی:
- *   • فایل واقعی SQLite با WAL + foreign_keys=ON + busy_timeout=5000
- *   • پارامتر Uint8Array به‌صورت BLOB بایند می‌شود (نه base64 — parity با D1 واقعی)
- *   • بازگشت meta.changes/last_row_id مطابق D1 (عدد، نه bigint)
- *
- * انتخاب درایور در نقطهٔ ورود سرور (server/node-main.ts) انجام می‌شود؛ باند Cloudflare
- * (D1 واقعی از طریق wrangler) کاملاً دست‌نخورده می‌ماند.
- */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -22,7 +9,6 @@ function loadSqlite(): SqliteModule {
     'node:sqlite'
   ) as SqliteModule | undefined;
   if (!mod) {
-    // fallback برای فرایندهایی که getBuiltinModule ندارند (Node <21)
     try {
       const require = createRequire(import.meta.url);
       return require('node:sqlite') as SqliteModule;
@@ -45,7 +31,7 @@ function normalizeParam(p: unknown): BoundValue {
   if (p === null || typeof p === 'string' || typeof p === 'number' || typeof p === 'bigint') {
     return p;
   }
-  if (p instanceof Uint8Array) return Buffer.from(p); // BLOB — parity با رفتار D1 واقعی
+  if (p instanceof Uint8Array) return Buffer.from(p);
   throw new TypeError(`پارامتر غیرقابل bind برای NodeD1: ${typeof p}`);
 }
 
@@ -64,7 +50,6 @@ export class NodeD1PreparedStatement {
     return new NodeD1PreparedStatement(this.store, this.sql, params);
   }
 
-  /** @internal برای batch بدون ساخت مجدد statement */
   private execSync(): { rows: Record<string, unknown>[]; changes: number } {
     const stmt = this.store.prepare(this.sql);
     const params = this.params.map(normalizeParam);
@@ -108,7 +93,6 @@ export class NodeD1PreparedStatement {
 export class NodeD1 {
   private constructor(private readonly store: DatabaseSyncInstance) {}
 
-  /** باز کردن (در صورت نیاز ساخت) دیتابیس فایلی با تنظیمات پروداکشن */
   static open(dbPath: string): NodeD1 {
     mkdirSync(path.dirname(dbPath), { recursive: true });
     const store = new DatabaseSync(dbPath);
@@ -132,7 +116,6 @@ export class NodeD1 {
         const { rows, changes } = (
           stmt as unknown as { execSync(): { rows: Record<string, unknown>[]; changes: number } }
         ).execSync();
-        /* ۱.۲۷.۷۹-B2 (performance-001) — parity با D1 واقعی: ردیف‌های SELECT در results برمی‌گردند */
         results.push({ success: true, meta: { changes, rows_affected: changes, duration: 0 }, results: rows });
       }
       this.store.exec('COMMIT');
@@ -143,17 +126,14 @@ export class NodeD1 {
     }
   }
 
-  /** دسترسی خام (بکاپ/بازیابی/import) — خارج از اینترفیس D1 */
   get rawStore(): DatabaseSyncInstance {
     return this.store;
   }
 
-  /** بستن تمیز دیتابیس (خاموشی نرم سرور) */
   close(): void {
     try {
       this.store.exec('PRAGMA wal_checkpoint(TRUNCATE);');
     } catch {
-      // بستن نباید به‌خاطر checkpoint خطا بدهد
     }
     this.store.close();
   }

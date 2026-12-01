@@ -6,12 +6,6 @@ import {
 import { renderRxPanel, renderGamesReportPanel, prescribeModal } from '../games-console.js';
 import { session } from '../api.js';
 
-// ─── بازی‌ها (فاز ۱ بازطراحی UI) — میز درمانگر: بانک بازی‌ها | ارسال به دانش‌آموز | گزارش ───
-// بانک بازی‌ها: نوار ابزار (جست‌وجو + فیلتر حوزه/وضعیت) + دسته‌بندی حوزهٔ شناختی + کارت با
-// سلسله‌مراتب بصری (عنوان > حوزه/سن/دشواری > متادیتای فنی نرم > اکشن ثابت) + مودال جزئیات.
-// منطق، API و قابلیت‌ها دست‌نخورده — فقط ساختار نمایش. واژه‌نامهٔ ۱.۲۵.۲۶ حفظ می‌شود:
-// «تجویز» → «ارسال به دانش‌آموز»؛ بدون توضیح اضافه بالای تب‌ها؛ شناسهٔ لاتین با fa() فارسی‌نما نمی‌شود.
-// هویت کودک از پروفایل (#/games?child=…) هم می‌آید تا تفسیر هم‌زمینه بماند.
 
 const MODE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
 const STATUS_LABEL = {
@@ -27,8 +21,6 @@ const STATUS_CLASS = {
   retired: 'badge--neutral'
 };
 
-// حوزهٔ شناختی هدف — از شناسهٔ هدف (گیت‌شده با دادهٔ واقعی بسته‌های این مرکز)؛
-// ناشناخته = پیشوند عنوان هدف پیش از «—» یا «عمومی». رنگ از هشت‌گانهٔ دسته‌ای توکن‌محور.
 const DOMAIN_BY_GOAL = {
   inhibition: { title: 'توجه و بازداری پاسخ', cls: 'gmk-chip--d1', icon: 'brain' },
   scan_attention: { title: 'توجه و تمرکز', cls: 'gmk-chip--d2', icon: 'target' },
@@ -44,7 +36,6 @@ const DOMAIN_BY_GOAL = {
   adherence: { title: 'خانواده و پایبندی', cls: 'gmk-chip--d4', icon: 'heart' }
 };
 const FALLBACK_DOMAIN = { title: 'عمومی', cls: '', icon: 'gamepad' };
-// ترتیب پایدار گروه‌ها؛ حوزهٔ ناشناخته بعد از این‌ها می‌نشیند
 const DOMAIN_ORDER = [
   'توجه و بازداری پاسخ',
   'توجه و تمرکز',
@@ -67,14 +58,12 @@ function domainOf(pkg, goalNames) {
   return FALLBACK_DOMAIN;
 }
 
-// سطح دشواری — توصیف ساختار بسته، نه قضاوت
 function difficultyOf(pkg) {
   if ((pkg.body?.mode ?? 'training') === 'assessment') return 'پروتکل ثابت';
   if (pkg.body?.stages_enabled === false) return 'تک‌مرحله‌ای';
   return `${fa(5)} مرحلهٔ پیشرفتی`;
 }
 
-// گروه سنی — اولویت: body.age، سپس بازهٔ سنِ هدفِ ثبت‌شده
 function ageOf(pkg, goals) {
   const age = pkg.body?.age;
   if (age?.min != null && age?.max != null) return age;
@@ -150,7 +139,6 @@ function doseText(dose) {
   return parts.join(' · ');
 }
 
-// ─── مودال جزئیات و تنظیمات بازی ───
 function openPkgDetails(pkg, goals, goalNames, onDone) {
   const domain = domainOf(pkg, goalNames);
   const missions = Array.isArray(pkg.body?.missions) ? pkg.body.missions : [];
@@ -233,7 +221,6 @@ function openPkgDetails(pkg, goals, goalNames, onDone) {
   });
 }
 
-// ─── کارت بازی — سلسله‌مراتب: عنوان > حوزه/سن/دشواری > فنی نرم > دوز > اکشن ثابت ───
 function pkgCard(pkg, goals, goalNames, onDone) {
   const published = pkg.status === 'published';
   const retired = pkg.status === 'retired';
@@ -302,7 +289,6 @@ function pkgCard(pkg, goals, goalNames, onDone) {
   );
 }
 
-// ─── نوار ابزار بانک: جست‌وجو + فیلتر حوزه/وضعیت + شمارنده ───
 function pkgToolbar(state, domains, onFilter) {
   const search = el('input', {
     class: 'input', type: 'search', placeholder: 'جست‌وجوی نام بازی…',
@@ -451,7 +437,6 @@ function renderReportTab(container, childId) {
 }
 
 export async function renderGames(container) {
-  // دیپ‌لینک از پروفایل کودک: #/games?child=<id> — تب ارسال با فیلتر همان دانش‌آموز باز می‌شود
   const hashQuery = location.hash.split('?')[1] ?? '';
   const params = new URLSearchParams(hashQuery);
   const childId = params.get('child');
@@ -478,7 +463,7 @@ export async function renderGames(container) {
   container.replaceChildren(wrap);
 
   function select(key) {
-    tabBar.setActive(key); // kit کلیک را خودش فعال نمی‌کند — هم‌الگوی پروفایل
+    tabBar.setActive(key);
     if (key === 'packages') renderPackagesTab(body);
     else if (key === 'rx') renderPrescriptionsTab(body, childId);
     else renderReportTab(body, childId);

@@ -51,14 +51,8 @@ export async function renderArchive(container) {
     return;
   }
 
-  /* —— ۱.۲۲.۰ جریان پیوسته (زبان ۱.۱۹–۱.۲۱): شِل (جستجو/فیلترها/جدول) یک‌بار مونت می‌شود؛
-     برچسب‌ها، ویرایش، فعال‌سازی و حذف فقط ردیف خودشان را پچ یا جمع می‌کنند و
-     جستجو/فیلتر/صفحه‌بندی فقط tbody و پیجر را عوض می‌کند — هک بازگشت مکان‌نما
-     هم با همین کار بی‌معنا و حذف شد، چون input دیگر هرگز بازسازی نمی‌شود. —— */
 
   const schoolName = (id) => local.schools.find((s) => s.id === id)?.name ?? '—';
-  /* ۱.۲۵.۰۱ — ناظر فقط-خواندن: اکشن‌های نوشتنی ردیف (برچسب/ویرایش/فعال‌سازی/حذف) و «دانش‌آموز جدید»
-     پنهان می‌شوند؛ فقط مشاهدهٔ پروفایل و تاریخچهٔ تحصیلی می‌ماند (بک‌اند POST/PATCH/DELETE را ۴۰۳ می‌کند) */
   const isSupervisor = session.user?.role === 'supervisor';
   const classInfo = (s) => {
     const cls = local.classes.find((c) => c.id === s.classId);
@@ -96,7 +90,7 @@ export async function renderArchive(container) {
           class: 'btn btn--ghost btn--sm', title: 'تاریخچهٔ تحصیلی', 'aria-label': 'تاریخچهٔ تحصیلی',
           onclick: () => openEducationHistory(s)
         }, icon('school', 15)),
-        ...(isSupervisor ? [] : [ /* ۱.۲۵.۰۱ — ناظر: فقط مشاهده */
+        ...(isSupervisor ? [] : [
         el('button', { class: 'btn btn--ghost btn--sm', title: 'برچسب‌ها', 'aria-label': 'برچسب‌ها', onclick: () => openRowTagEditor(s, ctl) }, icon('tag', 15)),
         el('button', { class: 'btn btn--ghost btn--sm', title: 'ویرایش', 'aria-label': 'ویرایش', onclick: () => openArchiveStudentForm({ student: s, onSaved: ({ student }) => ctl.patch(student) }) }, icon('edit', 15)),
         el('button', {
@@ -110,7 +104,7 @@ export async function renderArchive(container) {
             try {
               await api.post(`/api/students/${s.id}/activate`);
               toast('به چرخهٔ مرکز بازگشت — در «دانش‌آموزان» دیده می‌شود', 'success');
-              ctl.remove(s.id); // — از آرشیو خارج شد؛ جمع‌شدن نرم همان ردیف
+              ctl.remove(s.id);
             } catch (err) { toastError(err); }
           })
         }, icon('check', 15), 'فعال‌سازی'),
@@ -125,7 +119,7 @@ export async function renderArchive(container) {
             } catch (err) { toastError(err); }
           })
         }, icon('trash', 15))
-        ]) /* — بستن spread ناظر ۱.۲۵.۰۱ */
+        ])
       )
     }
   ];
@@ -141,7 +135,6 @@ export async function renderArchive(container) {
         class: 'is-clickable',
         dataset: { id: String(s.id) },
         tabindex: '0',
-        // — ردیف کلیک‌پذیر با کیبورد (الگوی dataTable): Enter/Space روی خود ردیف
         onkeydown: (e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -167,16 +160,16 @@ export async function renderArchive(container) {
         title: hasFilter ? 'نتیجه‌ای در آرشیو پیدا نشد' : 'آرشیو خالی است',
         hint: hasFilter
           ? 'جستجو یا فیلتر را تغییر دهید.'
-          : 'پروندهٔ دانش‌آموزان نیاز ویژهٔ شهر — پرونده‌های خارج‌شده از چرخهٔ مرکز این‌جا نگه داشته می‌شوند و هر زمان خواستید همان‌جا به چرخه برگردانید.', /* H3 */
-        actionLabel: hasFilter || isSupervisor ? undefined : 'دانش‌آموز جدید در آرشیو' /* ۱.۲۵.۰۱ — ناظر: بدون اکشن مرده */,
-        onAction: hasFilter || isSupervisor ? undefined : openNewArchiveStudent /* ۱.۲۵.۰۱ — ناظر */
+          : 'پروندهٔ دانش‌آموزان نیاز ویژهٔ شهر — پرونده‌های خارج‌شده از چرخهٔ مرکز این‌جا نگه داشته می‌شوند و هر زمان خواستید همان‌جا به چرخه برگردانید.',
+        actionLabel: hasFilter || isSupervisor ? undefined : 'دانش‌آموز جدید در آرشیو',
+        onAction: hasFilter || isSupervisor ? undefined : openNewArchiveStudent
       })));
   }
 
   function openNewArchiveStudent() {
     openArchiveStudentForm({
       onSaved: ({ student }) => {
-        ctl.quietSync(); // جای پروندهٔ تازه را ترتیب سرور تعیین می‌کند
+        ctl.quietSync();
         if (student) setTimeout(() => openEducationHistory(student, { onChanged: () => {} }), 150);
       }
     });
@@ -192,7 +185,6 @@ export async function renderArchive(container) {
 
     const meta = res.meta ?? { page: 1, totalPages: 1, total: 0 };
     metaBar.textContent = `${fa(meta.total)} پرونده`;
-    /* UX-ممیزی P3: پیجر تک‌صفحه‌ای در لیست‌های کوتاه حذف شد */
     pagerZone.replaceChildren(
       ...(meta.totalPages > 1
         ? [el('div', { class: 'pager' },
@@ -203,7 +195,7 @@ export async function renderArchive(container) {
     );
   }
 
-  let gen = 0; // — گارد نسل: پاسخ کهنه رندر نمی‌شود
+  let gen = 0;
   async function refreshRows() {
     const myGen = ++gen;
     try {
@@ -227,8 +219,6 @@ export async function renderArchive(container) {
   function ensureNonEmptyPaint() {
     setTimeout(() => {
       if (!tbody.isConnected || tbody.querySelector('tr[data-id]')) return;
-      /* ۱.۲۲.۲ (F9) — اگر صفحهٔ کش‌شده خالی شده ولی پیجر هنوز «صفحه N از M» را نشان می‌دهد،
-         یک صفحه عقب برو و بی‌صدا همگام کن — نه نقاشی صفحهٔ خالیِ کهنه */
       const meta = result?.meta ?? {};
       if ((result?.data ?? []).length === 0 && (meta.page ?? 1) > 1) {
         local.page -= 1;
@@ -239,8 +229,6 @@ export async function renderArchive(container) {
     }, 320);
   }
 
-  /* ۱.۲۲.۲ (F8) — بازتاب محلی فیلترهای سرور (service.ts: جستجو روی نام/کد ملی، school_id دقیق، tag_id عضویت).
-     فقط وقتی پاسخ ویرایش دادهٔ آن بخش را دارد قضاوت می‌شود تا ردیف اشتباهی جمع نشود */
   function matchesLocal(s) {
     if (local.schoolId && s.schoolId != null && String(s.schoolId) !== String(local.schoolId)) return false;
     if (local.tagId && Array.isArray(s.tags) && !s.tags.some((t) => String(t?.id) === String(local.tagId))) return false;
@@ -255,18 +243,15 @@ export async function renderArchive(container) {
   }
 
   const ctl = {
-    /* پچ درجای یک پرونده از بدنهٔ پاسخ mutation — همسایه‌ها، اسکرول و فوکوس سرجایشان */
     patch(s) {
       if (!s?.id || !tbody.isConnected) { ctl.quietSync(); return; }
-      /* ۱.۲۲.۲ (F8) — کش با پاسخ ویرایش به‌روز می‌شود؛ ادغام به‌جای جایگزینی تا برچسب‌های همان ردیف
-         (که در پاسخ PATCH نیستند ولی tagChipsPreview به آن‌ها نیاز دارد) از کش نیفتند */
       const list = result?.data ?? [];
       const idx = list.findIndex((r) => String(r.id) === String(s.id));
       const merged = idx >= 0 ? { ...list[idx], ...s } : s;
       if (idx >= 0) list[idx] = merged;
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(s.id))}"]`);
       if (!old) { ctl.quietSync(); return; }
-      if (!matchesLocal(merged)) { /* از فیلتر جاری (جستجو/مدرسه/برچسب) خارج شد — جمع‌شدن نرم + کش همگام */
+      if (!matchesLocal(merged)) {
         if (idx >= 0) list.splice(idx, 1);
         if (result) result = { ...result, meta: { ...(result.meta ?? {}), total: Math.max(0, (result.meta?.total ?? 1) - 1) } };
         collapseRemove(old);
@@ -278,10 +263,7 @@ export async function renderArchive(container) {
       old.replaceWith(fresh);
       flashNode(fresh);
     },
-    /* حذف/خروج از آرشیو (پاسخ بدون بدنه یا خروج از فیلتر): جمع‌شدن نرم همان ردیف */
     remove(id) {
-      /* ۱.۲۲.۰ (رفع شبح): کش صفحهٔ جاری هم باید به‌روز شود وگرنه ensureNonEmptyPaint
-         ردیفِ حذف‌شده را از کش کهنه دوباره می‌کشد */
       if (result?.data) {
         result = {
           ...result,
@@ -293,11 +275,9 @@ export async function renderArchive(container) {
       if (old) { collapseRemove(old); ensureNonEmptyPaint(); }
       ctl.quietSyncCount();
     },
-    /* همگام‌سازی بی‌صدای فهرست + پیجر — بدون اسکلت، بدون دست‌زدن به نوار ابزار */
     quietSync: refreshRows,
-    /* فقط شمارندهٔ سربرگ (پس از حذف؛ پیجر همان‌جا می‌ماند تا انیمیشن سالم بماند) */
     quietSyncCount() {
-      const myGen = gen; /* ۱.۲۲.۲ (F10) — گارد نسل refreshRows: پاسخ عقب‌افتاده از فیلتر قبلی شمارنده را خراب نمی‌کند */
+      const myGen = gen;
       api.get(`/api/students${qs({ active: 'false', query: local.query || undefined, school_id: local.schoolId || undefined, tag_id: local.tagId || undefined, page: 1, page_size: 1 })}`)
         .then((res) => {
           if (myGen !== gen) return;
@@ -307,14 +287,14 @@ export async function renderArchive(container) {
     }
   };
 
-  const searchInput = el('input', { class: 'input', type: 'search', placeholder: 'جستجو: نام یا کد ملی…', 'aria-label': 'جستجوی نام یا کد ملی', value: local.query }); /* S5-23 */
+  const searchInput = el('input', { class: 'input', type: 'search', placeholder: 'جستجو: نام یا کد ملی…', 'aria-label': 'جستجوی نام یا کد ملی', value: local.query });
   let debounce;
   searchInput.addEventListener('input', () => {
     clearTimeout(debounce);
     debounce = setTimeout(() => {
       local.query = searchInput.value.trim();
       local.page = 1;
-      refreshRows(); // — ۱.۲۲.۰: فقط tbody؛ مکان‌نما و فوکوس همین input حفظ می‌شود
+      refreshRows();
     }, 350);
   });
 
@@ -331,7 +311,7 @@ export async function renderArchive(container) {
     tagFilter,
     el('div', { class: 'spacer' }),
     ...(isSupervisor ? [] : [el('button', { class: 'btn btn--primary btn--sm', onclick: openNewArchiveStudent },
-      icon('plus', 16), 'دانش‌آموز جدید در آرشیو')]) /* ۱.۲۵.۰۱ — ناظر: بدون ثبت */
+      icon('plus', 16), 'دانش‌آموز جدید در آرشیو')])
   );
 
   container.replaceChildren(
@@ -339,10 +319,10 @@ export async function renderArchive(container) {
       el('div', { class: 'page-head__title' }, 'آرشیو'),
       el('span', { class: 'badge badge--neutral' }, metaBar),
       el('p', { class: 'page-head__desc' },
-        'پروندهٔ دانش‌آموزان نیاز ویژهٔ شهر — پرونده‌های خارج‌شده از چرخهٔ مرکز این‌جا نگه داشته می‌شوند؛ هر زمان خواستید، همان‌جا به چرخه برگردانید.') /* H3 */
+        'پروندهٔ دانش‌آموزان نیاز ویژهٔ شهر — پرونده‌های خارج‌شده از چرخهٔ مرکز این‌جا نگه داشته می‌شوند؛ هر زمان خواستید، همان‌جا به چرخه برگردانید.')
     ),
     toolbar,
-    el('div', { class: 'card card__body--flush card--table cv-block' }, table, pagerZone) /* E2 */
+    el('div', { class: 'card card__body--flush card--table cv-block' }, table, pagerZone)
   );
 
   renderTbody(result);
@@ -356,7 +336,7 @@ function openRowTagEditor(student, ctl) {
     canCreateTag: session.user?.role === 'manager',
     onSaved: (newTags) => {
       student.tags = newTags;
-      ctl.patch(student); // — چیپ‌های برچسب همان ردیف درجا
+      ctl.patch(student);
     }
   });
 }
@@ -421,7 +401,7 @@ function buildTagDropdown(ctl) {
     document.removeEventListener('mousedown', outside, true);
     btn.classList.toggle('is-active', Boolean(local.tagId));
     btnLabel.textContent = local.tagId ? (local.tags.find((t) => t.id === local.tagId)?.name ?? 'همه برچسب‌ها') : 'همه برچسب‌ها';
-    ctl.quietSync(); // — ۱.۲۲.۰: فقط tbody؛ خود دکمهٔ دراپ‌داون درجا به‌روز شد
+    ctl.quietSync();
   }
 
   return root;

@@ -1,7 +1,4 @@
-// آزمون‌های فرانتِ پایانهٔ قابلیت‌های موتور (۱.۲۷.۱۳ — P0-1 سند ممیزی §۱):
-// استخراج نسخه از پاکت capabilities (تابع خالص) + پین‌های سیم‌کشی reload در health-panel.js
-// الگوی آزمون‌های front-*: import از فایل .js فرانت با @ts-ignore تک‌خطی + پین سورس
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { engineCapabilitiesVersionView } from '../../public/assets/js/views/health-panel.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

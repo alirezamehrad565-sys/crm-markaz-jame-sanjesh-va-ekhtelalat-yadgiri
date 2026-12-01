@@ -1,7 +1,3 @@
-// آزمون e2e ۱.۲۷.۱۶ — خواست کارفرما: فلوی ویرایش سوابق سنجش روزانه.
-// سرور از همیشه dayِ گذشته را می‌پذیرد (قالب معتبر کافی است) و PATCH/DELETE بدون محدودیت
-// روز است — این آزمون قرارداد را قفل می‌کند تا فلوی «روز قبل» UI هرگز به دیوار نخورد:
-// ثبت در روزِ گذشته → فهرست همان روز → ویرایش برچسب‌ها/جزئیات → حذف.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole } from '../../test/harness';
 import { tehranTodayYmd, addDaysYmd } from '@core/shared';
@@ -63,7 +59,7 @@ describe('سنجش روزانه — فلوی سوابق روزهای گذشته 
     const created = await manager.post('/api/screening', { name: 'نیما احمدی', tags: ['ارجاع تخصصی بینایی'], day: yesterday });
     const id = dataOf<{ id: string }>(created).id;
     const del = await manager.delete(`/api/screening/${id}`);
-    expect(del.status).toBe(200); // قرارداد این ماژول: { data: { ok: true } } با ۲۰۰
+    expect(del.status).toBe(200);
 
     const list = await manager.get(`/api/screening?from=${yesterday}&to=${yesterday}`);
     const items = dataOf<{ entries: Array<{ id: string }> }>(list).entries;

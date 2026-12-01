@@ -2,9 +2,9 @@ import { api, qs } from '../api.js';
 import { session } from '../api.js';
 import { fa, enDigits } from '../format.js';
 import { el, icon, formModal, confirmModal, openModal, toast, toastError, dataTable, statusBadge, loadingState, emptyState, callBadge, lockBtn, collapseRemove, flashNode } from '../ui.js';
-import { invalidateStudentFormMeta } from '../student-form.js'; // — کش فرم دانش‌آموز بعد از هر تغییر مدارس/کلاس تازه شود
-import { openExcelImport } from '../excel-import.js'; // درون‌ریزی اکسل
-import { resolveBotUsername, buildBotLink, botLinkBox } from '../bot-link.js'; // — لینک احراز خودکار بات
+import { invalidateStudentFormMeta } from '../student-form.js';
+import { openExcelImport } from '../excel-import.js';
+import { resolveBotUsername, buildBotLink, botLinkBox } from '../bot-link.js';
 
 let showInactive = false;
 
@@ -12,10 +12,6 @@ function canDeactivate() {
   return session.user?.role === 'manager';
 }
 
-/* ۱.۱۷.۰ — زبان واحد دایره‌های اقدام (هم‌سان با فهرست/پروندهٔ دانش‌آموز ۱.۱۵–۱.۱۶):
-   به درخواست کاربر سیستم مودال‌محورِ منوی ⋯ در مدارس هم حذف شد — دکمه‌ها مستقیم سرِ ردیف‌اند،
-   امن‌ها اول و حذفِ مخرب همیشه آخری با فاصلهٔ ایمن؛ هر دکمه قفل مشغولی واحد (ضد اسپم) دارد
-   و تأیید مخرب‌ها با همان confirmModal شفاف می‌ماند. */
 function actionCircle(iconName, label, onclick, danger = false) {
   return el('button', {
     class: `icon-circle${danger ? ' icon-circle--danger' : ''}`,
@@ -48,9 +44,6 @@ export async function renderSchools(container) {
     return;
   }
 
-  /* —— ۱.۲۲.۰ جریان پیوسته: شِل یک‌بار مونت می‌شود؛ فعال/غیرفعال‌سازی، حذف، ویرایش،
-     درون‌ریزی و فیلتر «نمایش غیرفعال‌ها» فقط tbody را عوض می‌کنند — ویرایش کلاس هم
-     دیگر کل نما را از نو نمی‌سازد (فقط فهرست مودال کلاس‌ها). —— */
 
   const searchInput = el('input', {
     class: 'input', type: 'search',
@@ -63,7 +56,6 @@ export async function renderSchools(container) {
     searchTimer = setTimeout(drawTbody, 200);
   });
 
-  /* ۱.۲۲.۲ (F7) — چک‌باکس با نام نگه داشته می‌شود تا حالت خالیِ «همه غیرفعال‌اند» بتواند آن را روشن کند */
   const showInactiveCb = el('input', { type: 'checkbox', onchange: (e) => { showInactive = e.target.checked; refreshRows(); } });
   showInactiveCb.checked = showInactive;
   showInactiveCb.style.accentColor = 'var(--primary)';
@@ -115,8 +107,6 @@ export async function renderSchools(container) {
       { key: 'active', label: 'وضعیت', render: (s) => statusBadge(s.active ? 'active' : 'inactive') },
       {
         key: 'actions', label: 'عملیات', align: 'end',
-        /* ۱.۱۷.۰ — دکمه‌ها مستقیم سرِ ردیف، همان زبان دایره‌های فهرست دانش‌آموزان (۱.۱۶.۰):
-           کلاس‌ها (رایج‌ترین) · وضعیت همکاری · ویرایش · غیرفعال‌سازی — و حذفِ مخرب آخری با فاصلهٔ ایمن */
         render: (s) => el('div', { class: 'cell-actions row-circles', role: 'group', 'aria-label': `اقدامات مدرسه ${s.name}` },
           actionCircle('student', 'کلاس‌ها و معلم‌ها', () => openClassManager(s)),
           actionCircle('zap', 'وضعیت همکاری', () => openSchoolOverview(s)),
@@ -129,16 +119,16 @@ export async function renderSchools(container) {
                     const res = await api.post(`/api/schools/${s.id}/deactivate`);
                     invalidateStudentFormMeta();
                     toast('مدرسه غیرفعال شد', 'success');
-                    ctl.patch(res.data); // — بج وضعیت همان ردیف درجا (یا با فیلتر فعال، جمع‌شدن نرم)
+                    ctl.patch(res.data);
                   } catch (err) { toastError(err); }
                 })
-              : actionCircle('check', 'فعال‌سازی', async () => { /* ۱.۲۴.۰ — قبلاً برگشت از غیرفعال مسیری نداشت */
+              : actionCircle('check', 'فعال‌سازی', async () => {
                   if (!(await confirmModal({ title: 'فعال‌سازی مدرسه', message: `«${s.name}» دوباره به انتخاب‌ها و نوبت‌دهی برمی‌گردد.`, confirmLabel: 'فعال کن' }))) return;
                   try {
                     const res = await api.post(`/api/schools/${s.id}/activate`);
                     invalidateStudentFormMeta();
                     toast('مدرسه فعال شد', 'success');
-                    ctl.patch(res.data); // — بج وضعیت همان ردیف درجا
+                    ctl.patch(res.data);
                   } catch (err) { toastError(err); }
                 })]
             : []),
@@ -148,7 +138,7 @@ export async function renderSchools(container) {
                 try {
                   await api.del(`/api/schools/${s.id}`);
                   toast('مدرسه حذف شد', 'success');
-                  ctl.remove(s.id); // — جمع‌شدن نرم همان ردیف
+                  ctl.remove(s.id);
                 } catch (err) { toastError(err); }
               }, true)]
             : [])
@@ -178,7 +168,6 @@ export async function renderSchools(container) {
 
   function emptyRow() {
     const q = searchInput.value.trim();
-    /* ۱.۲۲.۲ (F7) — مدارسی هست ولی همه غیرفعال‌اند و «نمایش غیرفعال‌ها» خاموش است: پیام «ثبت نشده» گمراه‌کننده است */
     const allHidden = !q && rows.length > 0 && !rows.some((s) => matchesVisibility(s));
     return el('tr', {}, el('td', { colspan: colCount, style: { padding: 'var(--sp-2)' } },
       emptyState(allHidden
@@ -204,7 +193,6 @@ export async function renderSchools(container) {
             })));
   }
 
-  /* ۱.۲۲.۲ (F4) — فیلتر نمایش (غیرفعال‌ها) هم مثل جستجو اعمال می‌شود؛ با پیش‌فیلتر سرور (?active=true) ایدم‌پوتنت است */
   function visibleRows() {
     const q = searchInput.value.trim();
     return rows.filter((s) => matchesVisibility(s) && matchesQuery(
@@ -212,7 +200,6 @@ export async function renderSchools(container) {
     ));
   }
 
-  /* ۱.۲۲.۲ (F5) — بج شمارنده از طول فهرستِ در واقع visible محاسبه می‌شود */
   function paintCount(filteredLen) {
     const q = searchInput.value.trim();
     countBadge.textContent = q
@@ -226,7 +213,7 @@ export async function renderSchools(container) {
     tbody.replaceChildren(...(filtered.length ? filtered.map((s) => rowEl(s)) : [emptyRow()]));
   }
 
-  let gen = 0; // — گارد نسل
+  let gen = 0;
   async function refreshRows() {
     const myGen = ++gen;
     try {
@@ -248,24 +235,21 @@ export async function renderSchools(container) {
   }
 
   const ctl = {
-    /* پچ درجای یک مدرسه از بدنهٔ پاسخ mutation — بدون GET، بدون اسکلت */
     patch(s) {
       if (!s?.id || !tbody.isConnected) { ctl.quietSync(); return; }
       rows = rows.map((r) => (r.id === s.id ? s : r));
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(s.id))}"]`);
-      if (!old) { ctl.quietSync(); return; } // با فیلتر فعلی تازه وارد دید شده
-      if (!matchesVisibility(s)) { collapseRemove(old); paintCount(visibleRows().length); ensureNonEmptyPaint(); return; } // از فیلتر خارج شد
+      if (!old) { ctl.quietSync(); return; }
+      if (!matchesVisibility(s)) { collapseRemove(old); paintCount(visibleRows().length); ensureNonEmptyPaint(); return; }
       const fresh = rowEl(s);
       old.replaceWith(fresh);
       flashNode(fresh);
     },
-    /* حذف کامل (۲۰۴ بی‌بدنه): جمع‌شدن نرم همان ردیف */
     remove(id) {
       rows = rows.filter((r) => r.id !== id);
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
       if (old) { collapseRemove(old); paintCount(visibleRows().length); ensureNonEmptyPaint(); }
     },
-    /* همگام‌سازی بی‌صدا: GET با فیلتر فعلی — فقط tbody و شمارنده */
     quietSync: refreshRows
   };
 
@@ -320,12 +304,12 @@ function openForm(school, ctl) {
         const res = await api.patch(`/api/schools/${school.id}`, payload);
         invalidateStudentFormMeta();
         toast('تغییرات ذخیره شد', 'success');
-        ctl.patch(res.data); // — همان ردیف درجا؛ بدون rebuild نما
+        ctl.patch(res.data);
       } else {
         await api.post('/api/schools', payload);
         invalidateStudentFormMeta();
         toast('مدرسه اضافه شد', 'success');
-        ctl.quietSync(); // جای ردیف تازه را ترتیب سرور تعیین می‌کند
+        ctl.quietSync();
       }
     }
   });
@@ -394,10 +378,7 @@ const REASON_LABELS = {
 
 function openClassManager(school) {
   let classes = [];
-  let classSearch = null; // — ورودی جستجو در body مودال ساخته می‌شود؛ در این اسکوپ نگه داشته می‌شود
-  /* ۱.۲۵.۶۵ — رفع TDZ (باگ واقعی «مودال کلاس‌ها لود نمی‌شود»): body مودال هم‌زمانِ ساختِ openModal
-     اجرا می‌شود و همان‌جا refresh() → ++refreshGen؛ تعریفِ این گارد بعد از openModal یعنی متغیر هنوز
-     در ناحیهٔ مرده است → ReferenceError → درخواست /api/classes هرگز شلیک نمی‌شد و اسپینر ابدی می‌ماند */
+  let classSearch = null;
   let refreshGen = 0;
   const listBox = el('div', { style: { minHeight: '120px' } }, loadingState('در حال بارگذاری کلاس‌ها…'));
   const countBadge = el('span', { class: 'badge badge--neutral' }, '—');
@@ -435,7 +416,6 @@ function openClassManager(school) {
     }
   });
 
-  /* گارد نسل + isConnected (از ۱.۲۲.۲): پاسخ کهنه در مودال بسته رندر نمی‌شود */
   async function refresh() {
     const myGen = ++refreshGen;
     try {
@@ -481,7 +461,6 @@ function openClassManager(school) {
             : el('span', { class: 'cell-sub' }, '—') },
           {
             key: 'actions', label: 'عملیات', align: 'end',
-            /* ۱.۱۷.۰ — دایره‌های اقدام سرِ ردیف کلاس؛ ویرایشِ تکراری (دکمه + منو) یکی شد */
             render: (c) => el('div', { class: 'cell-actions row-circles', role: 'group', 'aria-label': `اقدامات کلاس ${c.name}` },
               ...(c.active ? [
                 actionCircle('bot', 'کد اتصال معلم (بات)', () => openTeacherLink(c)),
@@ -502,7 +481,7 @@ function openClassManager(school) {
                         refresh();
                       } catch (err) { toastError(err); }
                     })
-                  : actionCircle('check', 'فعال‌سازی کلاس', async () => { /* ۱.۲۴.۰ — قرینهٔ غیرفعال‌سازی */
+                  : actionCircle('check', 'فعال‌سازی کلاس', async () => {
                       if (!(await confirmModal({
                         title: 'فعال‌سازی کلاس',
                         message: `کلاس «${c.name}» دوباره به انتخاب کلاس‌ها برمی‌گردد.`,
@@ -569,8 +548,6 @@ function openClassManager(school) {
           toast('کلاس اضافه شد', 'success');
         }
         done();
-        /* ۱.۲۲.۰: rebuild کل نما حذف شد — تغییر کلاس ردیف مدرسه را عوض نمی‌کند؛
-           فهرست مودال کلاس‌ها با done() همگام می‌شود و کش فرم دانش‌آموز تازه شده */
       }
     });
   }
@@ -664,7 +641,6 @@ function openClassManager(school) {
       listBox.replaceChildren(...[intro, pendingBlock, linkedBlock, othersBlock, generateRow].flat().filter(Boolean));
     }
 
-    /* ۱.۲۲.۲ (F6) — گارد نسل + isConnected: پاسخ کهنه در مودال بسته رندر نمی‌شود */
     let linkRefreshGen = 0;
     async function refresh() {
       const myGen = ++linkRefreshGen;

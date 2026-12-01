@@ -9,18 +9,16 @@ import {
   emptyState,
   skeletonState,
   errorState,
-  collapseRemove, // — ۱.۲۲.۰ جریان پیوسته: جمع‌شدن نرم کارت
-  flashNode, // — فلش توجه روی کارت پچ‌شده
-  lockBtn // — قفل مشغولی دکمه‌های mutation
+  collapseRemove,
+  flashNode,
+  lockBtn
 } from '../ui.js';
-import { illoExercises } from '../illustrations.js'; /* ۱.۲۵.۰۵ — نگارهٔ حالت خالی بانک کارت */
-import { fa, faNormalize, formatJalaliNumeric, safeExternalHref, sizeLabelEn } from '../format.js'; /* ۱.۲۷.۷۸-B2 — faNormalize آینهٔ فارسی جستجو */
+import { illoExercises } from '../illustrations.js';
+import { fa, faNormalize, formatJalaliNumeric, safeExternalHref, sizeLabelEn } from '../format.js';
 import { session } from '../api.js';
-import { hueClass, hueDot } from '../staff-hue.js'; // — رنگ ثابت سازندهٔ تمرین (همان پالت درمانگر)
-import { buildTaxonomyPicker } from '../taxonomy.js'; // درخت واحد طبقه‌بندی (یک کامپوننت برای منو/فرم/پیکر)
+import { hueClass, hueDot } from '../staff-hue.js';
+import { buildTaxonomyPicker } from '../taxonomy.js';
 
-// «کارت‌های آماده»: ریبرند بانک تمرین — هر رکورد یک کارت آمادهٔ طرح درمان است
-// حلقهٔ تکلیف (ارسال به خانواده با بله + بازگشت نتیجه) دست‌نخورده می‌ماند؛ روت #/exercises برای پایداری لینک‌ها عوض نشده
 export const LIMITS = {
   maxFileBytes: 50 * 1024 * 1024,
   maxFilesPerUpload: 10
@@ -34,21 +32,18 @@ export const EXT_MIME_FALLBACK = {
   doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 };
-// برچسب هر رکورد = نوع کارت جلسه در طرح درمان (homework = تکلیف، additive)
 const FORMAT_LABELS = { worksheet: 'تمرین', homework: 'تکلیف', game: 'بازی', instruction: 'دستورالعمل', family: 'آموزش خانواده' };
 const FORMAT_ICONS = { worksheet: 'file', homework: 'checklist', game: 'gamepad', instruction: 'board', family: 'heart' };
 const PAGE_SIZE = 18;
+export const AUDIENCE_LABELS = { child: 'کودک', therapist: 'درمانگر', family: 'خانواده', teacher: 'معلم' };
+export const SORT_LABELS = { newest: 'تازه‌ترین', updated: 'آخرین به‌روزرسانی', alpha: 'الفبایی' };
 
-// چیپ‌های هدف روزمرهٔ درمانگر — میان‌برِ فیلتر «برای چه؟». هر چیپ مجموعه‌ای از کلیدهای واقعی
-// درخت هدف (منبع: src/domain/exercise-bank/focus.ts) است؛ فیلتر ?focus= هر کلید را سمت سرور
-// به خودش + زیرشاخه‌ها گسترش می‌دهد و اجتماع کلیدها می‌آید — پس چیپ ادعای تازه‌ای نمی‌سازد.
 const GOAL_CHIPS = [
   { key: 'reading', fa: 'خواندن', icon: 'book', keys: ['lang_phonology', 'lang_comprehension', 'lang_ran', 'fluency_auto'] },
   { key: 'writing', fa: 'نوشتن', icon: 'edit', keys: ['perception_visomotor', 'spatial_relations', 'lang_expression', 'ef_org_thoughts'] },
   { key: 'math', fa: 'ریاضی', icon: 'calculator', keys: ['proc_successive', 'proc_simultaneous', 'reason_problem', 'memory_sequence'] },
   { key: 'wm_attention', fa: 'حافظهٔ کاری و توجه', icon: 'brain', keys: ['memory_working', 'attention_sustained', 'attention_selective', 'attention_divided'] }
 ];
-// چیپ‌های پایه — عضویتش از برچسب‌های واقعی پایهٔ DB (ستون پایه درخت واحد) با تطبیق نام می‌آید
 const GRADE_CHIP_DEFS = [
   { key: 'g1', fa: 'اول', re: /اول/ },
   { key: 'g2', fa: 'دوم', re: /دوم/ },
@@ -56,12 +51,10 @@ const GRADE_CHIP_DEFS = [
   { key: 'g4', fa: 'چهارم به بالا', re: /چهارم|پنجم|ششم/ }
 ];
 
-// /درخت واحد طبقه‌بندی (چهار ستون) از meta.taxonomyTree — یک زبان برای منو/فرم/پیکر
-// کلیدهای legacy (focusTree/disorderTree) از payload حذف شدند؛ هیچ‌جا خوانده نمی‌شوند
 let TAX_TREE = [];
-const TAX_LABELS = new Map(); // کلید ستون/حوزه/برگ → برچسب فارسی (بج هدف روی کارت‌ها)
+const TAX_LABELS = new Map();
 const TAX_ICONS = new Map();
-const TAX_KEY_PILLAR = new Map(); // کلید حوزه/برگ ستون برچسبی → کلید ستون (تفکیک disorder/grade برای فیلتر)
+const TAX_KEY_PILLAR = new Map();
 
 function setTaxonomyTree(tree) {
   TAX_TREE = Array.isArray(tree) ? tree : [];
@@ -113,7 +106,6 @@ async function loadStaff() {
     staffNames.clear();
     for (const s of staffList) staffNames.set(s.id, s.fullName);
   } catch {
-    /* نرم — فهرست درمانگر اختیاری است؛ نام‌ها خالی می‌مانند */
   }
 }
 
@@ -143,15 +135,13 @@ function coCreatorChip(coId) {
   );
 }
 
-// — F7: کش نشانی blob بندانگشتی تصویرها (الگوی urlCache کلر بوک) — کلید `${exId}/${fileId}`
-// کش جلسه است و با هر rebuild فهرست (فیلتر/صفحه‌بندی/silent sync) دوباره واکشی و revoke نمی‌شود؛ سقفش اندازهٔ بانک است
 const thumbUrlCache = new Map();
 
 async function exerciseThumbUrl(exId, file) {
-  const key = `${exId}/${file.id ?? ''}`; // فایل لگاسی بدون id هم با همان مسیر قدیمی کش می‌شود
+  const key = `${exId}/${file.id ?? ''}`;
   if (thumbUrlCache.has(key)) return thumbUrlCache.get(key);
   const url = file.id ? `/api/exercises/${exId}/files/${file.id}` : `/api/exercises/${exId}/file`;
-  const res = await fetch(url); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+  const res = await fetch(url);
   if (!res.ok) throw new Error('بارگذاری پیش‌نمایش ناموفق بود');
   const objUrl = URL.createObjectURL(await res.blob());
   thumbUrlCache.set(key, objUrl);
@@ -160,9 +150,6 @@ async function exerciseThumbUrl(exId, file) {
 
 export const PREVIEW_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'pdf'];
 
-/* ۱.۲۷.۷۸-B2 — آینهٔ نرمال‌سازی فارسی سرور (fa-search::faNormalize در format.js) —
-   هم‌الگوی matchesListFilter دانش‌آموزان؛ پچِ درجای ردیف‌ها همان حکم سرور را تکرار می‌کند
-   (testing-002 ۱.۲۷.۸۲: نسخهٔ خالص پارامتری برای آزمون رفتاری) */
 export function matchesFilterCore(ex, format, published, q) {
   if (format && ex.format !== format) return false;
   if (published !== 'all' && Boolean(ex.published) !== (published === 'true')) return false;
@@ -183,6 +170,29 @@ export function previewable(file) {
   return false;
 }
 
+export function shortDescOf(desc, max = 120) {
+  const s = String(desc ?? '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const stop = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('۔'), cut.lastIndexOf('؟'), cut.lastIndexOf('!'), cut.lastIndexOf(' '));
+  return `${(stop > 20 ? cut.slice(0, stop) : cut).trim()}…`;
+}
+
+export function identitySectionsOf(rec) {
+  const sections = [];
+  const push = (key, title, body) => {
+    const v = String(body ?? '').trim();
+    if (v) sections.push({ key, title, body: v });
+  };
+  push('about', 'درباره تمرین', rec?.description);
+  push('method', 'روش اجرا', rec?.method);
+  push('materials', 'وسایل مورد نیاز', rec?.materials);
+  push('easier', 'ساده‌تر کردن تمرین', rec?.easier);
+  push('harder', 'دشوارتر کردن تمرین', rec?.harder);
+  push('note', 'نکته اجرایی', rec?.executionNote);
+  return sections;
+}
+
 function formatBadge(format) {
   return el('span', { class: 'badge badge--neutral exb-format' }, icon(FORMAT_ICONS[format] ?? 'file', 13), FORMAT_LABELS[format] ?? format);
 }
@@ -191,13 +201,10 @@ function publishedBadge(published) {
   return el('span', { class: `badge ${published ? 'badge--success' : 'badge--warning'}` }, published ? 'منتشرشده' : 'پیش‌نویس');
 }
 
-/* برچسب‌های پایهٔ کارت — فقط برچسب‌های واقعی ستون پایهٔ درخت واحد (یا دستهٔ grade برچسب) */
 function gradeTagsOf(ex) {
   return (Array.isArray(ex.tags) ? ex.tags : []).filter((t) => (TAX_KEY_PILLAR.get(t.id) ?? t.category) === 'grade');
 }
 
-/* خط «برای چه؟» — صرفاً از فرادادهٔ واقعی کارت: کلیدهای درخت هدف، وگرنه برچسب اختلال،
-   وگرنه نوع کارت (هر کارت در طرح درمان به کارت جلسه تبدیل می‌شود — ادعای تازه‌ای نیست) */
 function whyLabelsOf(ex) {
   const focusItems = (Array.isArray(ex.focus) ? ex.focus : [])
     .filter((k) => TAX_LABELS.has(k))
@@ -248,7 +255,7 @@ function buildPickedChips(files, onChange) {
             type: 'button',
             class: 'exb-picked__x',
             title: 'حذف از انتخاب',
-            'aria-label': 'حذف از انتخاب', /* S6-13 */
+            'aria-label': 'حذف از انتخاب',
             onclick: () => { files.splice(i, 1); draw(); onChange?.(); }
           }, icon('x', 11))
         )
@@ -261,14 +268,14 @@ function buildPickedChips(files, onChange) {
 }
 
 function buildDropzone(onFiles) {
-  const input = el('input', { type: 'file', multiple: true, 'aria-label': 'انتخاب فایل‌های تمرین', style: { display: 'none' } }); /* S6-17 */
+  const input = el('input', { type: 'file', multiple: true, 'aria-label': 'انتخاب فایل‌های تمرین', style: { display: 'none' } });
   const hint = LIMITS.maxFileBytes >= 1024 * 1024
     ? `${fa(Math.round(LIMITS.maxFileBytes / (1024 * 1024)))} مگابایت`
     : `${fa(Math.round(LIMITS.maxFileBytes / 1024))} کیلوبایت`;
   const openPicker = () => input.click();
   const zone = el(
     'button',
-    { class: 'exb-drop', type: 'button', 'aria-label': `افزودن فایل تمرین — یا رهاکردن فایل — تا ${hint}` } /* S6-17: دکمهٔ واقعی = کیبوردپذیر */
+    { class: 'exb-drop', type: 'button', 'aria-label': `افزودن فایل تمرین — یا رهاکردن فایل — تا ${hint}` }
   );
   zone.append(
     el('span', {}, icon('upload', 22)),
@@ -295,8 +302,6 @@ function buildDropzone(onFiles) {
   return el('div', {}, input, zone);
 }
 
-// ردیف «برچسب دلخواه» فرم: دادهٔ آزاد جستجو (پیش‌فرض/سفارشی) — عضو درخت واحد نیست
-// (اختصال و پایه تحصیلی از در ستون‌های درخت واحد انتخاب می‌شوند؛ اینجا دیگر تکرار نمی‌شوند)
 function buildFreeTagPicker(tags, selected) {
   const wrap = el('div', { class: 'exb-tags' });
   const allCustom = [...(tags.other ?? [])];
@@ -304,7 +309,7 @@ function buildFreeTagPicker(tags, selected) {
     .map((d) => allCustom.find((t) => t.id === d.id || t.name === d.name))
     .filter(Boolean);
   const defaultIds = new Set(defaults.map((t) => t.id));
-  const treeTagIds = new Set([...(tags.disorder ?? []), ...(tags.grade ?? [])].map((t) => t.id)); // در درخت رندر می‌شوند
+  const treeTagIds = new Set([...(tags.disorder ?? []), ...(tags.grade ?? [])].map((t) => t.id));
   const byId = new Map(
     [...(tags.disorder ?? []), ...(tags.grade ?? []), ...(tags.other ?? [])].map((t) => [t.id, t])
   );
@@ -375,9 +380,7 @@ function buildFreeTagPicker(tags, selected) {
   return wrap;
 }
 
-// ─── /اجزای فرم مشترک: بخش‌بندی و درخت واحد طبقه‌بندی ───
 
-// سربرگ بخش‌بندی‌شدهٔ فرم — شمارهٔ فارسی + توضیح کوتاه
 function formSection(num, title, sub, fields) {
   return el(
     'div',
@@ -397,13 +400,8 @@ function formSection(num, title, sub, fields) {
   );
 }
 
-// انتخابگر درختی هدف از در ماژول مشترک taxonomy.js است — buildFocusPicker حذف شد
 
 export function renderExercises(container) {
-  /* —— ۱.۲۲.۰ جریان پیوسته (زبان ۱.۱۹–۱.۲۱): شِل نما — سربرگ، نوار فیلتر (درخت/جستجو/انتشار)،
-     چیپ‌های نوع کارت و قاب ناحیهٔ داده — یک‌بار مونت می‌شود؛ هیچ اکشنی دیگر کل نما را rebuild
-     نمی‌کند. هر mutation فقط کارت خودش را پچ می‌کند (ctl.patch/remove) یا ناحیهٔ داده را بی‌صدا
-     همگام می‌کند (ctl.quietSync)؛ شمارنده‌های درخت با syncCounts درجا تازه می‌شوند. —— */
   const toolbar = el('div', { class: 'page-head' });
   const nav = el('div', { class: 'exb-nav' });
   const body = el('div', { class: 'exb-body' });
@@ -412,16 +410,15 @@ export function renderExercises(container) {
   let tags = { disorder: [], grade: [], other: [] };
   let storage = 'd1';
   let facets = { counts: {}, total: 0 };
-  let focusFacets = {}; // شمارندهٔ کلیدهای درخت هدف
-  let disFacets = {}; // شمارندهٔ خانواده‌های اختلال
-  let gradeFacets = {}; // شمارندهٔ دوره‌های پایه تحصیلی
-  // فیلترهای درخت واحد: کلیدهای هدف (info/exec) + شناسه/کلید برچسب‌های اختلال و پایه (ستون برچسبی)
-  // پیش‌فرض انتشار: مدیر همهٔ کارت‌ها را می‌بیند؛ بقیه فقط منتشرشده را (با همان select قابل تغییر است)
+  let focusFacets = {};
+  let disFacets = {};
+  let gradeFacets = {};
+  let audienceFacets = {};
   const isAdmin = session.user?.role === 'manager';
-  const state = { format: '', q: '', published: isAdmin ? 'all' : 'true', page: 1, focus: [], disorders: [], grades: [], sort: 'new' };
-  const menuFocusSel = new Set(); // انتخاب زندهٔ ستون‌های علمی — با state.focus همگام می‌ماند
-  const menuTagSel = new Set(); // انتخاب زندهٔ ستون‌های برچسبی — با state.disorders/grades همگام می‌ماند
-  let taxPicker = null; // نمونهٔ کامپوننت مشترک taxonomy.js — ماندگار در طول عمر نما
+  const state = { format: '', q: '', published: isAdmin ? 'all' : 'true', page: 1, focus: [], disorders: [], grades: [], audiences: [], sort: 'newest' };
+  const menuFocusSel = new Set();
+  const menuTagSel = new Set();
+  let taxPicker = null;
   let items = [];
   let total = 0;
   let hasMore = false;
@@ -434,8 +431,9 @@ export function renderExercises(container) {
       if (res.data?.facets) facets = res.data.facets;
       if (res.data?.focusFacets) focusFacets = res.data.focusFacets;
       if (res.data?.disorderFacets) disFacets = res.data.disorderFacets;
-      if (res.data?.gradeFacets) gradeFacets = res.data.gradeFacets; // 
-      if (res.data?.taxonomyTree) setTaxonomyTree(res.data.taxonomyTree); // درخت واحد (منو/فرم/پیکر)
+      if (res.data?.gradeFacets) gradeFacets = res.data.gradeFacets;
+      if (res.data?.audienceFacets) audienceFacets = res.data.audienceFacets;
+      if (res.data?.taxonomyTree) setTaxonomyTree(res.data.taxonomyTree);
       if (res.data?.limits) {
         if (Number.isFinite(res.data.limits.maxFileBytes)) LIMITS.maxFileBytes = res.data.limits.maxFileBytes;
         if (Number.isFinite(res.data.limits.maxFilesPerUpload)) LIMITS.maxFilesPerUpload = res.data.limits.maxFilesPerUpload;
@@ -448,7 +446,7 @@ export function renderExercises(container) {
   const MULTIPART_MAX_BYTES = 3 * 1024 * 1024;
 
   async function uploadFiles(exerciseId, files, onProgress) {
-    let updated = null; // — ۱.۲۲.۰ آخرین رکورد تازهٔ سرور برای پچ درجای کارت برمی‌گردد
+    let updated = null;
     for (let i = 0; i < files.length; i += 1) {
       const f = files[i];
       onProgress?.(i + 1, files.length, f.name, 0);
@@ -483,29 +481,29 @@ export function renderExercises(container) {
       onPct?.(Math.round(((seq + 1) / chunks) * 100));
     }
     const done = await api.post(`/api/exercises/${exerciseId}/files/${fileId}/complete`, {});
-    return done?.data ?? null; // — ۱.۲۲.۰ رکورد تازه برای پچ درجای کارت
+    return done?.data ?? null;
   }
 
-  let gen = 0; // — ۱.۲۲.۰ گارد نسل: پاسخ کهنهٔ درخواست قبلی نباید روی دادهٔ تازه بنشیند
+  let gen = 0;
 
   async function fetchPage() {
     const qs = new URLSearchParams({ page: String(state.page), page_size: String(PAGE_SIZE) });
-    if (state.format) qs.set('format', state.format); // فیلتر نوع کارت (سرویس از آماده است)
-    if (state.focus.length > 0) qs.set('focus', state.focus.join(',')); // فیلتر هدفمند
-    if (state.disorders.length > 0) qs.set('disorder', state.disorders.join(',')); // ستون اختلال‌ها
-    if (state.grades.length > 0) qs.set('grade', state.grades.join(',')); // ستون پایه تحصیلی
+    if (state.format) qs.set('format', state.format);
+    if (state.focus.length > 0) qs.set('focus', state.focus.join(','));
+    if (state.disorders.length > 0) qs.set('disorder', state.disorders.join(','));
+    if (state.grades.length > 0) qs.set('grade', state.grades.join(','));
+    if (state.audiences.length > 0) qs.set('audience', state.audiences.join(','));
+    if (state.sort && state.sort !== 'newest') qs.set('sort', state.sort);
     if (state.q) qs.set('q', state.q);
     if (state.published !== 'all') qs.set('published', state.published);
     return api.get(`/api/exercises?${qs.toString()}`);
   }
 
-  /* ۱.۲۲.۰ — مونت اولیه فقط: اسکلت یک‌بار در عمر نما دیده می‌شود */
   async function initialLoad() {
     body.replaceChildren(skeletonState('cards', 4));
     await refreshZone();
   }
 
-  /* ۱.۲۲.۰ — همگام‌سازی بی‌صدای ناحیهٔ داده: بدون اسکلت — نوار ابزار/چیپ‌ها/درخت دست‌نخورده */
   async function refreshZone() {
     const myGen = ++gen;
     try {
@@ -513,7 +511,7 @@ export function renderExercises(container) {
       if (myGen !== gen || !body.isConnected) return;
       items = res.data?.items ?? [];
       total = res.data?.total ?? 0;
-      state.page = res.data?.page ?? state.page; // صفحهٔ clampشدهٔ سرور — برچسب pager راست بماند
+      state.page = res.data?.page ?? state.page;
       hasMore = res.data?.hasMore ?? false;
       drawList();
     } catch (err) {
@@ -522,16 +520,13 @@ export function renderExercises(container) {
     }
   }
 
-  /* ۱.۲۲.۰ — تازه‌کردن بی‌صدای شمارنده‌های درخت (chrome) — بدون بازسازی نما */
   async function syncCounts() {
     await loadMeta();
     computeCounts();
     taxPicker?.refresh();
   }
 
-  // ─── ناوبری کتابخانه با درخت واحد: همان کامپوننت taxonomy.js برای چهار ستون ───
 
-  // شمارندهٔ کارت هر گره از facets سرور — حوزهٔ ستون علمی = خودش + برگ‌ها؛ حوزهٔ ستون برچسبی = شمارندهٔ distinct
   const NODE_COUNTS = new Map();
   function computeCounts() {
     NODE_COUNTS.clear();
@@ -567,15 +562,15 @@ export function renderExercises(container) {
       tree: TAX_TREE,
       focusSel: menuFocusSel,
       tagSel: menuTagSel,
-      maxFocus: Infinity, // فیلتر — سقف ۸ پیوند مالِ ذخیرهٔ کارت است نه جستجو
+      maxFocus: Infinity,
       countOf,
-      summaryHint: 'فیلتر کتابخانه با درخت واحد — ستون را باز کنید و هدف/اختلال/پایه را برگزینید',
+      summaryHint: 'فیلتر بانک تمرین‌ها با درخت واحد — ستون را باز کنید و هدف/اختلال/پایه را برگزینید',
       hintOf: (pk) => PILLAR_HINTS[pk] ?? null,
       onChange: () => {
         state.focus = [...menuFocusSel];
         state.disorders = [...menuTagSel].filter((k) => TAX_KEY_PILLAR.get(k) === 'disorder');
         state.grades = [...menuTagSel].filter((k) => TAX_KEY_PILLAR.get(k) === 'grade');
-        syncGoalChips(); // انتخاب از درخت پیشرفته — چیپ‌های میان‌بر هم‌گام بمانند
+        syncGoalChips();
         syncGradeChips();
         state.page = 1;
         refreshZone();
@@ -585,10 +580,16 @@ export function renderExercises(container) {
     const search = el('input', {
       class: 'input exb-search',
       type: 'search',
-      placeholder: 'جستجوی عنوان یا توضیح…',
-      'aria-label': 'جستجوی عنوان یا توضیح کارت', /* S6-16 */
+      placeholder: 'عنوان تمرین، هدف یا بخشی از توضیحات را بنویس...',
+      'aria-label': 'جست‌وجو در تمرین‌ها',
       value: state.q
     });
+    const searchWrap = el(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', flex: '1', minWidth: '220px' } },
+      search,
+      el('span', { class: 'cell-sub' }, 'می‌توانی نام تمرین یا بخشی از روش اجرا را جست‌وجو کنی.')
+    );
     let debounce = null;
     search.addEventListener('input', () => {
       clearTimeout(debounce);
@@ -601,7 +602,7 @@ export function renderExercises(container) {
 
     const pubSel = el(
       'select',
-      { class: 'select', 'aria-label': 'وضعیت انتشار' }, /* S6-16 */
+      { class: 'select', 'aria-label': 'وضعیت انتشار' },
       el('option', { value: 'all', selected: state.published === 'all' }, 'همه'),
       el('option', { value: 'true', selected: state.published === 'true' }, 'منتشرشده'),
       el('option', { value: 'false', selected: state.published === 'false' }, 'پیش‌نویس')
@@ -612,27 +613,30 @@ export function renderExercises(container) {
       refreshZone();
     });
 
-    // مرتب‌سازی سمت کلاینت روی همین صفحه — سرور پارامتر sort ندارد و نباید هم داشته باشد
     const sortSel = el(
       'select',
-      { class: 'select', 'aria-label': 'مرتب‌سازیِ همین صفحه' },
-      el('option', { value: 'new', selected: state.sort === 'new' }, 'جدیدترین'),
-      el('option', { value: 'fa', selected: state.sort === 'fa' }, 'الفبای فارسی')
+      { class: 'select', 'aria-label': 'مرتب‌سازی' },
+      ...Object.entries(SORT_LABELS).map(([value, label]) =>
+        el('option', { value, selected: state.sort === value }, label)
+      )
     );
-    sortSel.addEventListener('change', () => { state.sort = sortSel.value; drawList(); });
+    sortSel.addEventListener('change', () => {
+      state.sort = sortSel.value;
+      state.page = 1;
+      refreshZone();
+    });
     const sortWrap = el(
       'label',
       { class: 'exb-sort', style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' } },
-      el('span', { class: 'cell-sub' }, 'مرتب‌سازیِ همین صفحه'),
+      el('span', { class: 'cell-sub' }, 'مرتب‌سازی'),
       sortSel
     );
 
-    // چیپ‌های هدف «برای چه؟» — میان‌بر فیلتر روی کلیدهای واقعی درخت هدف (اجتماع با گسترش سرور)
     const sameSet = (list, keys) => list.length === keys.length && keys.every((k) => list.includes(k));
     const goalChips = el(
       'div',
-      { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر هدف کارت — برای چه؟' },
-      el('span', { class: 'cell-sub' }, 'برای چه؟'),
+      { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر هدف' },
+      el('span', { class: 'cell-sub' }, 'هدف:'),
       ...GOAL_CHIPS.map((g) =>
         el('button', {
           class: `chip${sameSet(state.focus, g.keys) ? ' is-active' : ''}`,
@@ -663,7 +667,6 @@ export function renderExercises(container) {
       }
     }
 
-    // چیپ‌های پایه — عضویت از برچسب‌های واقعی پایهٔ ستون چهارم درخت (اگر برچسب پایه ثبت شده باشد)
     const gradeTags = [];
     for (const px of TAX_TREE) {
       if (px.key !== 'grade') continue;
@@ -675,7 +678,7 @@ export function renderExercises(container) {
     const gradeChips = gradeTags.length === 0 ? null : el(
       'div',
       { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر پایه تحصیلی' },
-      el('span', { class: 'cell-sub' }, 'پایه:'),
+      el('span', { class: 'cell-sub' }, 'پایه تحصیلی:'),
       ...gradeChipDefs.map((g) =>
         el('button', {
           class: `chip${sameSet(state.grades, g.ids) ? ' is-active' : ''}`,
@@ -706,14 +709,44 @@ export function renderExercises(container) {
       }
     }
 
-    // فیلتر «نوع کارت»: همین نگاشت، نوع کارت جلسه در طرح درمان را می‌سازد
-    // ۱.۲۲.۰ — چیپ‌ها یک‌بار مونت می‌مانند؛ کلیک فقط is-active را درجا عوض می‌کند و ناحیهٔ داده را quiet می‌کشد
-    const typeChips = el('div', { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر نوع کارت' },
-      el('span', { class: 'cell-sub' }, 'نوع کارت:'),
+    const audienceOptions = Object.entries(AUDIENCE_LABELS)
+      .map(([key, label]) => ({ key, label, n: audienceFacets[key] ?? 0 }))
+      .filter((o) => o.n > 0);
+    const audienceChips = audienceOptions.length === 0 ? null : el(
+      'div',
+      { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر مخاطب' },
+      el('span', { class: 'cell-sub' }, 'مخاطب:'),
+      ...audienceOptions.map((o) =>
+        el('button', {
+          class: `chip${state.audiences.includes(o.key) ? ' is-active' : ''}`,
+          type: 'button',
+          'aria-pressed': String(state.audiences.includes(o.key)),
+          style: { cursor: 'pointer' },
+          title: `${o.label} — ${fa(o.n)} تمرین`,
+          onclick: () => {
+            const on = state.audiences.includes(o.key);
+            state.audiences = on ? state.audiences.filter((k) => k !== o.key) : [...state.audiences, o.key];
+            syncAudienceChips();
+            state.page = 1;
+            refreshZone();
+          }
+        }, o.label)
+      )
+    );
+    function syncAudienceChips() {
+      for (const b of audienceChips?.querySelectorAll('button.chip') ?? []) {
+        const key = b.textContent?.trim();
+        b.classList.toggle('is-active', state.audiences.includes(key));
+        b.setAttribute('aria-pressed', String(state.audiences.includes(key)));
+      }
+    }
+
+    const typeChips = el('div', { class: 'exb-grades', role: 'group', 'aria-label': 'فیلتر نوع تمرین' },
+      el('span', { class: 'cell-sub' }, 'نوع تمرین:'),
       el('button', {
         class: `chip${state.format === '' ? ' is-active' : ''}`,
         type: 'button',
-        'aria-pressed': String(state.format === ''), /* S6-15 */
+        'aria-pressed': String(state.format === ''),
         style: { cursor: 'pointer' },
         dataset: { formatKey: '' },
         onclick: () => pickFormat('')
@@ -722,7 +755,7 @@ export function renderExercises(container) {
         el('button', {
           class: `chip${state.format === k ? ' is-active' : ''}`,
           type: 'button',
-          'aria-pressed': String(state.format === k), /* S6-15 */
+          'aria-pressed': String(state.format === k),
           style: { cursor: 'pointer' },
           title: 'در طرح درمان به کارتِ «' + label + '» تبدیل می‌شود',
           dataset: { formatKey: k },
@@ -739,7 +772,6 @@ export function renderExercises(container) {
     };
     const pickFormat = (k) => { state.format = k; syncTypeChips(); refreshZone(); };
 
-    // «فیلتر پیشرفته» — درخت چهارستونه به‌صورت جمع‌شده؛ میان‌برهای هدف/پایه بالای صفحه‌اند
     const advPanel = el('div', { id: 'exb-adv-panel', hidden: true });
     advPanel.append(taxPicker.el);
     const advBtn = el(
@@ -761,12 +793,35 @@ export function renderExercises(container) {
       icon('chevD', 13)
     );
 
+    let clearFiltersFn = null;
+    function clearFilters() {
+      state.q = '';
+      state.format = '';
+      state.focus = [];
+      state.disorders = [];
+      state.grades = [];
+      state.audiences = [];
+      state.page = 1;
+      search.value = '';
+      menuFocusSel.clear();
+      menuTagSel.clear();
+      taxPicker?.refresh();
+      syncGoalChips();
+      syncGradeChips();
+      syncAudienceChips();
+      syncTypeChips();
+      refreshZone();
+    }
+    clearFiltersFn = clearFilters;
+    const clearBtn = el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: clearFilters }, icon('refresh', 14), 'پاک کردن فیلترها');
+
     nav.replaceChildren(
-      goalChips, // میان‌بر «برای چه؟» — خواندن/نوشتن/ریاضی/حافظهٔ کاری و توجه
-      gradeChips, // میان‌بر پایه — اول/دوم/سوم/چهارم به بالا (اگر برچسب پایه ثبت شده باشد)
-      el('div', { class: 'exb-filters' }, search, pubSel, sortWrap),
+      goalChips,
+      gradeChips,
+      audienceChips,
+      el('div', { class: 'exb-filters' }, searchWrap, pubSel, sortWrap, clearBtn),
       typeChips,
-      advBtn, // درخت واحد کامل — جمع‌شده تا کاربر اول با هدف و پایه شروع کند
+      advBtn,
       advPanel
     );
   }
@@ -799,9 +854,9 @@ export function renderExercises(container) {
       role: clickable ? 'button' : undefined,
       'aria-label': clickable ? `پیش‌نمایش ${ex.title}` : undefined,
       title: clickable ? 'پیش‌نمایش' : undefined,
-      tabindex: clickable ? '0' : undefined, /* F9: فوکوس‌پذیری کیبورد */
+      tabindex: clickable ? '0' : undefined,
       onclick: clickable ? openPreview : undefined,
-      onkeydown: clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(); } } : undefined /* F9 */
+      onkeydown: clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPreview(); } } : undefined
     });
     if (img) {
       stage.append(tile('eye', 'پیش‌نمایش…'));
@@ -813,7 +868,7 @@ export function renderExercises(container) {
         started = true;
         (async () => {
           try {
-            const objUrl = await exerciseThumbUrl(ex.id, img); // — F7: از کش جلسه؛ دوباره‌واکشی و نشت blob با هر rebuild حذف شد
+            const objUrl = await exerciseThumbUrl(ex.id, img);
             stage.replaceChildren(el('img', { src: objUrl, alt: ex.title }));
           } catch {
             stage.replaceChildren(tile('file', 'پیش‌نمایش در دسترس نیست'));
@@ -838,11 +893,11 @@ export function renderExercises(container) {
         el('span', { class: 'exb-file-chip__name', title: f.filename }, f.filename),
         el('span', { class: 'exb-file-chip__size' }, sizeLabelEn(f.size)),
         previewable(f)
-          ? el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'پیش‌نمایش', 'aria-label': `پیش‌نمایش ${f.name ?? 'فایل'}`, onclick: () => openPreviewModal(ex, [f]) } /* S6-13 */, icon('eye', 12))
+          ? el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'پیش‌نمایش', 'aria-label': `پیش‌نمایش ${f.name ?? 'فایل'}`, onclick: () => openPreviewModal(ex, [f]) }, icon('eye', 12))
           : null,
-        el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'دانلود', 'aria-label': `دانلود ${f.name ?? 'فایل'}`, onclick: () => downloadFile(ex, f) } /* S6-13 */, icon('download', 12)),
+        el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'دانلود', 'aria-label': `دانلود ${f.name ?? 'فایل'}`, onclick: () => downloadFile(ex, f) }, icon('download', 12)),
         isStaff() && f.id
-          ? el('button', { class: 'exb-file-chip__btn exb-file-chip__btn--danger', type: 'button', title: 'حذف فایل', 'aria-label': `حذف ${f.name ?? 'فایل'}`, onclick: (e) => lockBtn(e.currentTarget, () => removeAttachment(ex, f)) } /* S6-13 — ۱.۲۲.۰ قفل مشغولی */, icon('trash', 12))
+          ? el('button', { class: 'exb-file-chip__btn exb-file-chip__btn--danger', type: 'button', title: 'حذف فایل', 'aria-label': `حذف ${f.name ?? 'فایل'}`, onclick: (e) => lockBtn(e.currentTarget, () => removeAttachment(ex, f)) }, icon('trash', 12))
           : null
       );
     const wrap = el('div', { class: 'exb-files' });
@@ -865,7 +920,6 @@ export function renderExercises(container) {
     return wrap;
   }
 
-  /* ۱.۲۲.۰ — سازندهٔ کارت جدا شد تا ctl.patch همان شکلی را درجا بسازد؛ هر کارت data-id دارد */
   function cardEl(ex) {
     const files = Array.isArray(ex.files) && ex.files.length > 0
       ? ex.files
@@ -873,20 +927,10 @@ export function renderExercises(container) {
         ? [{ id: '', filename: ex.file.filename, mime: ex.file.mime, size: ex.file.size }]
         : [];
     const previewFiles = files.filter(previewable);
-    // کنش اصلی کارت — پرش به ویرایشگر «طرح درمان»؛ پیوند کارت از دکمهٔ «کارت آماده» همان‌جا ساخته می‌شود
-    const canPlan = Boolean(session.user && ['manager', 'therapist'].includes(session.user.role));
-    const addPlanBtn = canPlan
-      ? el('button', {
-          class: 'btn btn--primary btn--sm',
-          type: 'button',
-          title: 'پرش به «طرح درمان» — در ویرایشگر جلسه با «کارت آماده» این کارت را به جلسه اضافه کنید',
-          onclick: () => { location.hash = '#/treatment-plans'; }
-        }, icon('plus', 14), 'افزودن به جلسهٔ طرح')
-      : null;
     const actions = el(
       'div',
       { class: 'exb-card__actions' },
-      addPlanBtn,
+      el('a', { class: 'btn btn--primary btn--sm', href: `#/exercises/${ex.id}` }, icon('eye', 14), 'مشاهده تمرین'),
       previewFiles.length > 0
         ? el(
             'button',
@@ -894,7 +938,7 @@ export function renderExercises(container) {
               class: 'btn btn--ghost btn--sm',
               type: 'button',
               title: 'پیش‌نمایش',
-              'aria-label': `پیش‌نمایش «${ex.title ?? 'کارت'}»`, /* S6-13 */
+              'aria-label': `پیش‌نمایش «${ex.title ?? 'کارت'}»`,
               onclick: () => openPreviewModal(ex, previewFiles)
             },
             icon('eye', 15)
@@ -907,44 +951,45 @@ export function renderExercises(container) {
               class: 'btn btn--ghost btn--sm',
               type: 'button',
               title: 'دانلود فایل اصلی',
-              'aria-label': `دانلود فایل اصلی «${ex.title ?? 'کارت'}»`, /* S6-13 */
+              'aria-label': `دانلود فایل اصلی «${ex.title ?? 'کارت'}»`,
               onclick: () => downloadFile(ex, files[0])
             },
             icon('download', 15)
           )
         : null,
       isStaff()
-        ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'ویرایش', 'aria-label': `ویرایش «${ex.title ?? 'کارت'}»`, onclick: () => openEditModal(ex) }, icon('edit', 15)) /* S6-13 */
+        ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'ویرایش', 'aria-label': `ویرایش «${ex.title ?? 'کارت'}»`, onclick: () => openEditModal(ex) }, icon('edit', 15))
         : null,
       isStaff()
         ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'فایل‌ها', 'aria-label': `فایل‌های «${ex.title ?? 'کارت'}»`, onclick: () => openFilesModal(ex) }, icon('file', 15))
         : null,
       isStaff()
-        ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف', 'aria-label': `حذف «${ex.title ?? 'کارت'}»`, onclick: (e) => lockBtn(e.currentTarget, () => removeExercise(ex)) }, icon('trash', 15)) /* ۱.۲۲.۰ قفل مشغولی */
+        ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف', 'aria-label': `حذف «${ex.title ?? 'کارت'}»`, onclick: (e) => lockBtn(e.currentTarget, () => removeExercise(ex)) }, icon('trash', 15))
         : null
     );
     const fileChips = files.length === 0
       ? el('span', { class: 'exb-file' }, 'بدون فایل')
       : buildCardFiles(ex, files);
     const thumb = files.length > 0 ? buildThumb(ex, files) : null;
-    // خط «برای چه؟» + چیپ پایه — اولین چیزی که درمانگر روی هر کارت می‌بیند
     const gradeTags = gradeTagsOf(ex);
     const whyLabels = whyLabelsOf(ex);
+    const audienceLabels = (Array.isArray(ex.audience) ? ex.audience : []).map((k) => AUDIENCE_LABELS[k]).filter(Boolean);
     const whyRow = el(
       'div',
       { class: 'exb-card__focus' },
-      el('span', { class: 'cell-sub' }, 'برای چه؟'),
+      el('span', { class: 'cell-sub' }, 'هدف:'),
       (whyLabels ?? [{ key: null, fa: `${FORMAT_LABELS[ex.format] ?? 'کارت'} برای جلسهٔ طرح درمان` }]).map((it) =>
         el('span', { class: 'badge badge--info exb-focus', title: it.fa }, icon(TAX_ICONS.get(it.key) ?? 'target', 12), it.fa)
       ),
       ...gradeTags.slice(0, 2).map((t) =>
         el('span', { class: 'badge badge--neutral exb-focus', title: `پایه تحصیلی: ${t.name}` }, icon('school', 12), /پایه/.test(t.name) ? t.name : `پایهٔ ${t.name}`)
       ),
-      gradeTags.length > 2 ? el('span', { class: 'badge badge--neutral' }, `+${fa(gradeTags.length - 2)}`) : null
+      gradeTags.length > 2 ? el('span', { class: 'badge badge--neutral' }, `+${fa(gradeTags.length - 2)}`) : null,
+      ...audienceLabels.map((label) => el('span', { class: 'badge badge--neutral exb-focus', title: `مخاطب: ${label}` }, label))
     );
     return el(
       'div',
-      { class: 'card exb-card', dataset: { id: String(ex.id) } }, // — ۱.۲۲.۰ data-id برای پچ/حذف درجا
+      { class: 'card exb-card', dataset: { id: String(ex.id) } },
       thumb,
       el(
         'div',
@@ -958,7 +1003,7 @@ export function renderExercises(container) {
           ex.visibility === 'private' ? privateBadge() : null)
       ),
       whyRow,
-      ex.description ? el('p', { class: 'exb-card__desc', title: ex.description }, ex.description) : null,
+      ex.description ? el('p', { class: 'exb-card__desc', title: ex.description }, shortDescOf(ex.description)) : null,
       safeExternalHref(ex.externalUrl)
         ? el('div', { style: { marginBottom: 'var(--sp-2)' } },
             el('a', { class: 'exb-file-chip exb-link-chip', href: safeExternalHref(ex.externalUrl), target: '_blank', rel: 'noopener', title: safeExternalHref(ex.externalUrl) },
@@ -980,7 +1025,6 @@ export function renderExercises(container) {
     );
   }
 
-  /* ۱.۲۲.۰ — pager هم جزو ناحیهٔ داده است؛ دکمه‌ها فقط همان ناحیه را بی‌صدا می‌کشند */
   function buildPager(totalPages) {
     const pager = el('div', { class: 'exb-pager' });
     if (state.page > 1) {
@@ -999,44 +1043,37 @@ export function renderExercises(container) {
     return pager;
   }
 
-  /* ۱.۲۲.۰ — آینهٔ فیلترهای ساده (نوع کارت/انتشار/جستجو) برای تصمیم پچ یا جمع‌شدن؛
-     فیلترهای درخت (هدف/اختلال/پایه) سمت سرور گسترش می‌یابند — در حضورشان ctl.patch به quietSync برمی‌گردد */
   function matchesFilter(ex) {
     return matchesFilterCore(ex, state.format, state.published, state.q);
   }
 
-  /* پس از جمع‌شدن نرمِ آخرین کارتِ ناحیه، حقیقت سرور بی‌صدا بنشیند (بدون اسکلت) */
   function ensureNonEmptyPaint() {
     setTimeout(() => {
       if (body.isConnected && !body.querySelector('.exb-card[data-id]')) refreshZone();
     }, 320);
   }
 
-  /* ۱.۲۲.۰ — زبان مشترک mutationها: پچ درجای کارت / جمع‌شدن نرم / همگام‌سازی بی‌صدای ناحیهٔ داده */
   const ctl = {
     patch(entry) {
       if (!entry?.id || !body.isConnected) { ctl.quietSync(); return; }
       items = items.map((r) => (r.id === entry.id ? entry : r));
       if (state.focus.length > 0 || state.disorders.length > 0 || state.grades.length > 0) { ctl.quietSync(); return; }
       const old = body.querySelector(`.exb-card[data-id="${CSS.escape(String(entry.id))}"]`);
-      if (!old) { ctl.quietSync(); return; } // با فیلتر فعلی تازه وارد دید شده
-      if (!matchesFilter(entry)) { collapseRemove(old); ensureNonEmptyPaint(); return; } // از فیلتر خارج شد
+      if (!old) { ctl.quietSync(); return; }
+      if (!matchesFilter(entry)) { collapseRemove(old); ensureNonEmptyPaint(); return; }
       const fresh = cardEl(entry);
       old.replaceWith(fresh);
       flashNode(fresh);
     },
     remove(id) {
-      const hadMore = hasMore; // — F8: مقدار پیش از آینه‌سازی — «آیا قبل از حذف دادهٔ بیشتری وجود داشت؟»
+      const hadMore = hasMore;
       items = items.filter((r) => r.id !== id);
       total = Math.max(0, total - 1);
-      hasMore = state.page * PAGE_SIZE < total; // — آینهٔ pageWindow سرور برای برچسب pager
+      hasMore = state.page * PAGE_SIZE < total;
       const old = body.querySelector(`.exb-card[data-id="${CSS.escape(String(id))}"]`);
       if (old) collapseRemove(old);
       const pager = body.querySelector('.exb-pager');
       if (pager) pager.replaceWith(buildPager(Math.max(1, Math.ceil(total / PAGE_SIZE))));
-      /* F8: حذف یک جا خالی می‌کند (مثلاً ۱۹→۱۸ و صفحهٔ ۱ فقط ۱۷ کارت با هیچ دکمهٔ بعدی) —
-         پس از پایان انیمیشن جمع‌شدن، اگر صفحه پُر نشده و پیش از حذف دادهٔ بیشتر بود،
-         سینک بی‌صدای سرور جای خالی را پر می‌کند */
       setTimeout(() => {
         if (body.isConnected && hadMore && items.length > 0 && items.length < PAGE_SIZE) ctl.quietSync();
       }, 320);
@@ -1045,34 +1082,47 @@ export function renderExercises(container) {
     quietSync: refreshZone
   };
 
-  /* مرتب‌سازی سمت کلاینت فقط روی کارت‌های همین صفحه — «جدیدترین» یعنی ترتیب سرور دست‌نخورده */
-  function sortedItems() {
-    if (state.sort !== 'fa') return items;
-    return [...items].sort((a, b) => String(a.title ?? '').localeCompare(String(b.title ?? ''), 'fa'));
-  }
-
   function drawList() {
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const resultsHead = el(
+      'div',
+      { class: 'exb-results-head' },
+      el('b', {}, 'همه تمرین‌ها'),
+      el('span', { class: 'cell-sub' }, `${fa(total)} تمرین`)
+    );
 
     if (items.length === 0) {
-      const filtered = state.format || state.q || state.focus.length || state.disorders.length || state.grades.length;
+      const hasGoal = state.focus.length > 0;
+      const hasFilter = state.format || state.q || hasGoal || state.disorders.length || state.grades.length || state.audiences.length;
+      if (hasFilter) {
+        const goalOnly = hasGoal && !state.q && !state.format && !state.disorders.length && !state.grades.length && !state.audiences.length;
+        body.replaceChildren(
+          emptyState({
+            iconName: 'search',
+            title: goalOnly ? 'هنوز تمرینی برای این هدف ثبت نشده است.' : 'تمرینی با این فیلترها پیدا نشد.',
+            hint: goalOnly ? 'می‌توانی هدف دیگری را انتخاب کنی یا فهرست همه تمرین‌ها را ببینی.' : 'یکی از فیلترها را بردار یا هدف دیگری را انتخاب کن.',
+            actionLabel: 'پاک کردن فیلترها',
+            onAction: () => clearFiltersFn?.()
+          })
+        );
+        return;
+      }
       body.replaceChildren(
         emptyState({
-          illo: filtered ? null : illoExercises, /* ۱.۲۵.۰۵ — نگاره فقط برای خالیِ واقعی */
-          iconName: filtered ? 'search' : 'grid',
-          title: filtered ? 'با این فیلترها کارتی پیدا نشد' : 'هنوز کارت آماده‌ای ثبت نشده',
-          hint: filtered
-            ? 'چیپ «برای چه؟» و پایه، فیلتر پیشرفته (درخت هدف/اختلال/پایه)، نوع کارت یا جستجو را تغییر دهید.'
-            : isStaff()
-              ? 'با «کارت جدید» اولین کارت آماده را بسازید — هدف شناختی، نوع کارت و پایه/اختلال را انتخاب کنید تا کارت در طرح درمان و بات هدفمند پیدا شود.'
-              : 'کارت‌های آمادهٔ مرکز برای طرح درمان اینجا نمایش داده می‌شود.'
+          illo: illoExercises,
+          iconName: 'grid',
+          title: 'تمرین موردنظرت را پیدا کن.',
+          hint: isStaff()
+            ? 'عنوان تمرین، هدف یا بخشی از روش اجرا را جست‌وجو کن — یا با «تمرین جدید» اولین تمرین را ثبت کن.'
+            : 'عنوان تمرین، هدف یا بخشی از روش اجرا را جست‌وجو کن.'
         })
       );
       return;
     }
 
     body.replaceChildren(
-      el('div', { class: 'exb-list' }, sortedItems().map((ex) => cardEl(ex))),
+      resultsHead,
+      el('div', { class: 'exb-list' }, items.map((ex) => cardEl(ex))),
       buildPager(totalPages)
     );
   }
@@ -1082,7 +1132,7 @@ export function renderExercises(container) {
       const url = file?.id
         ? `/api/exercises/${ex.id}/files/${file.id}`
         : `/api/exercises/${ex.id}/file`;
-      const res = await fetch(url); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+      const res = await fetch(url);
       if (!res.ok) throw new Error('دریافت فایل ناموفق بود — دوباره تلاش کنید');
       const blob = await res.blob();
       const objUrl = URL.createObjectURL(blob);
@@ -1111,7 +1161,7 @@ export function renderExercises(container) {
     try {
       const res = await api.del(`/api/exercises/${ex.id}/files/${file.id}`);
       toast('فایل حذف شد', 'success');
-      ctl.patch(res.data); // — ۱.۲۲.۰ همان کارت درجا پچ می‌شود (پاسخ سرور رکورد تازه است)
+      ctl.patch(res.data);
     } catch (err) {
       toastError(err);
     }
@@ -1156,10 +1206,10 @@ export function renderExercises(container) {
         const url = f.id
           ? `/api/exercises/${ex.id}/files/${f.id}`
           : `/api/exercises/${ex.id}/file`;
-        const res = await fetch(url); /* ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست هم‌مبدأ — هدر Bearer دستی حذف شد */
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`دریافت فایل ناموفق بود (کد ${fa(res.status)})`);
         const blob = await res.blob();
-        if (my !== seq) return; // پاسخ کهنه — کاربر فایل دیگری را باز کرده
+        if (my !== seq) return;
         const objUrl = URL.createObjectURL(blob);
         const mime = resolvedMime(f, blob);
         if (mime === 'application/pdf') {
@@ -1196,7 +1246,7 @@ export function renderExercises(container) {
 
     const onKeyNav = (e) => {
       if (!files.length || files.length < 2) return;
-      if (e.key === 'ArrowLeft') { idx = (idx + 1) % files.length; show(); } // RTL: چپ = بعدی
+      if (e.key === 'ArrowLeft') { idx = (idx + 1) % files.length; show(); }
       else if (e.key === 'ArrowRight') { idx = (idx - 1 + files.length) % files.length; show(); }
     };
     if (files.length > 1) document.addEventListener('keydown', onKeyNav);
@@ -1222,7 +1272,7 @@ export function renderExercises(container) {
         (close) => el('button', { class: 'btn btn--primary', onclick: close }, 'بستن')
       ],
       onClose: () => {
-        seq += 1; // واکنش‌های در جریه بی‌اثر می‌شوند
+        seq += 1;
         document.removeEventListener('keydown', onKeyNav);
         dropCurrent();
       }
@@ -1231,26 +1281,48 @@ export function renderExercises(container) {
   }
 
   async function openCreateModal() {
-    if (!TAX_TREE.length) await loadMeta(); // درخت واحد هنوز نیامده؟ یک‌بار دیگر بگیر (ریسک جوابِ خطای بی‌صدای meta)
+    if (!TAX_TREE.length) await loadMeta();
     const picked = [];
-    const tagSel = new Set(); // شناسهٔ برچسب‌ها (اختلال/پایه از درخت واحد + برچسب دلخواه)
-    const focusSel = new Set(); // کلیدهای درخت هدف
+    const tagSel = new Set();
+    const focusSel = new Set();
 
-    const title = el('input', { class: 'input', maxlength: 150, placeholder: 'مثلاً: تمرین حروف نقطه‌دار — پایهٔ دوم', 'aria-label': 'عنوان کارت' }); /* S6-18 */
-    const desc = el('textarea', { class: 'textarea', rows: 3, maxlength: 2000, placeholder: 'راهنمای اجرا برای خانواده (اختیاری — در پیام بات هم می‌آید)', 'aria-label': 'توضیح برای خانواده' }); /* S6-18 */
-    const link = el('input', { class: 'input', dir: 'ltr', maxlength: 500, placeholder: 'https://example.com/game — لینک بازی/تمرین آنلاین (اختیاری)', 'aria-label': 'لینک بازی یا تمرین آنلاین' }); /* S6-18 */
-    // /«نوع کارت» به‌صورت چیپ آیکون‌دار (هر گزینه همان نوع کارت جلسه در طرح درمان است)
+    const title = el('input', { class: 'input', maxlength: 150, placeholder: 'مثلاً: تمرین حروف نقطه‌دار — پایهٔ دوم', 'aria-label': 'عنوان تمرین' });
+    const desc = el('textarea', { class: 'textarea', rows: 3, maxlength: 2000, placeholder: 'راهنمای اجرا برای خانواده (اختیاری — در پیام بات هم می‌آید)', 'aria-label': 'توضیح برای خانواده' });
+    const audienceSel = new Set();
+    const duration = el('input', { class: 'input', type: 'number', min: '1', max: '600', placeholder: 'مثلاً ۱۵ — اختیاری', 'aria-label': 'مدت تقریبی اجرا (دقیقه)' });
+    const method = el('textarea', { class: 'textarea', rows: 5, maxlength: 4000, placeholder: 'مراحل اجرا را به ترتیب و با جمله‌های عملی بنویس.', 'aria-label': 'روش اجرا' });
+    const materials = el('input', { class: 'input', maxlength: 500, placeholder: 'مثلاً: کارت واژه، دفتر، مداد رنگی — اختیاری', 'aria-label': 'وسایل مورد نیاز' });
+    const easier = el('textarea', { class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'فقط تغییرات قابل اجرای واقعی را ثبت کن.', 'aria-label': 'ساده‌تر کردن تمرین' });
+    const harder = el('textarea', { class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'فقط تغییرات قابل اجرای واقعی را ثبت کن.', 'aria-label': 'دشوارتر کردن تمرین' });
+    const execNote = el('textarea', { class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'اختیاری', 'aria-label': 'نکتهٔ اجرایی' });
+    const audienceChips = el('div', { class: 'exb-fmtchips', role: 'group', 'aria-label': 'مخاطب تمرین' },
+      ...Object.entries(AUDIENCE_LABELS).map(([k, label]) =>
+        el('button', {
+          type: 'button',
+          class: 'exb-fmtchip',
+          'aria-pressed': 'false',
+          onclick: (e) => {
+            const btn = e.currentTarget;
+            const on = audienceSel.has(k);
+            if (on) audienceSel.delete(k); else audienceSel.add(k);
+            btn.classList.toggle('is-active', !on);
+            btn.setAttribute('aria-pressed', String(!on));
+          }
+        }, label)
+      )
+    );
+    const link = el('input', { class: 'input', dir: 'ltr', maxlength: 500, placeholder: 'https://example.com/game — لینک بازی/تمرین آنلاین (اختیاری)', 'aria-label': 'لینک بازی یا تمرین آنلاین' });
     let fmtValue = 'worksheet';
     const fmtChips = el(
       'div',
-      { class: 'exb-fmtchips', role: 'radiogroup', 'aria-label': 'نوع کارت' } /* S6-18 */,
+      { class: 'exb-fmtchips', role: 'radiogroup', 'aria-label': 'نوع کارت' },
       ...Object.entries(FORMAT_LABELS).map(([k, label]) =>
         el(
           'button',
           {
             type: 'button',
             class: `exb-fmtchip${k === fmtValue ? ' is-active' : ''}`,
-            role: 'radio', /* S6-18 */
+            role: 'radio',
             'aria-checked': String(k === fmtValue),
             title: 'در طرح درمان به کارتِ «' + label + '» تبدیل می‌شود',
             onclick: (e) => {
@@ -1270,7 +1342,7 @@ export function renderExercises(container) {
     );
     const visSel = el(
       'select',
-      { class: 'select', 'aria-label': 'دید کارت' } /* S6-18 */,
+      { class: 'select', 'aria-label': 'دید کارت' },
       el('option', { value: 'public', selected: 'selected' }, 'عمومی — همهٔ همکاران'),
       el('option', { value: 'private' }, 'خصوصی — فقط من و مدیر')
     );
@@ -1291,8 +1363,8 @@ export function renderExercises(container) {
         .filter((s) => s.id && s.id !== myStaffId)
         .map((s) => el('option', { value: s.id }, s.fullName))
     );
-    const freeTagPicker = buildFreeTagPicker(tags, tagSel); // برچسب دلخواه (دادهٔ آزاد جستجو)
-    const taxonomyPicker = buildTaxonomyPicker({ tree: TAX_TREE, focusSel, tagSel }); // درخت واحد چهارستونه
+    const freeTagPicker = buildFreeTagPicker(tags, tagSel);
+    const taxonomyPicker = buildTaxonomyPicker({ tree: TAX_TREE, focusSel, tagSel });
 
     let chips = null;
     const dropzoneWrap = buildDropzone((list) => {
@@ -1319,30 +1391,37 @@ export function renderExercises(container) {
     const progressLine = el('div', { class: 'exb-progress', style: { display: 'none' } });
     dropzoneWrap.append(progressLine);
 
-    // فرم سه‌بخشی: هویت → طبقه‌بندی کارت (درخت واحد + برچسب دلخواه) → محتوا
     const bodyEl = el(
       'div',
       { class: 'exb-form' },
       formSection(1, 'هویت کارت', 'عنوان و نوع کارت — هر کارت در طرح درمان به یک کارت جلسه تبدیل می‌شود', [
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'عنوان کارت', el('span', { class: 'req' }, ' *')), title,
-          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'اگر خالی بماند، از نام اولین فایل پر می‌شود')),
+          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'عنوان تمرین را کوتاه و مشخص بنویس — اگر خالی بماند، از نام اولین فایل پر می‌شود')),
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نوع کارت (در طرح درمان)'), fmtChips),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سازندهٔ کارت — امتیاز به نام او'), ownerSel,
           el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'روی دستگاه مشترک، نام واقعی سازنده را انتخاب کنید')),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازندهٔ دوم)'), coSel,
           el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین دو نفر نصف می‌شود')),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دید'), visSel,
-          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'خصوصی: در کتابخانه و انتخابگر فقط شما و مدیر می‌بینید؛ بات/خانواده هرگز'))
+          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'خصوصی: در بانک تمرین‌ها و انتخابگر فقط شما و مدیر می‌بینید؛ بات/خانواده هرگز'))
       ]),
       formSection(2, 'طبقه‌بندی کارت — درخت واحد', 'هم‌زمان در چهار ستون: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها و پایه تحصیلی — انتخاب خانواده یعنی همهٔ برچسب‌های عضو؛ کارتِ طبقه‌بندی‌شده در طرح درمان و پیکر هدفمند پیدا می‌شود', [
         el('div', { class: 'field span-2' }, taxonomyPicker.el),
         el('div', { class: 'field span-2 exb-taxfree' }, el('div', { class: 'field__label' }, 'برچسب دلخواه — جستجوی سریع (عضو درخت نیست)'), freeTagPicker)
       ]),
-      formSection(3, 'محتوای کارت', 'فایل کاربرگ/بازی، لینک آنلاین و راهنمای اجرا برای خانواده', [
-        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'فایل‌های کارت (اختیاری — تصویر/PDF/سند، حداکثر ۱۰ فایل)'), dropzoneWrap),
+      formSection(3, 'محتوای تمرین', 'فایل، لینک آنلاین، مخاطب و شناسنامهٔ اجرا — بخش‌های اختیاری در شناسنامه فقط اگر محتوا داشته باشند نمایش داده می‌شوند', [
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'فایل‌های تمرین (اختیاری — تصویر/PDF/سند، حداکثر ۱۰ فایل)'), dropzoneWrap),
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'لینک بازی/تمرین آنلاین (اختیاری)'), link,
           el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'روی کارت‌های بازی — در پیام بلهٔ خانواده و پروفایل با دکمهٔ بازی باز می‌شود')),
-        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح برای خانواده (اختیاری)'), desc)
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح برای خانواده (اختیاری)'), desc),
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'مخاطب تمرین (اختیاری)'), audienceChips,
+          el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'مخاطب را فقط در صورت تناسب واقعی انتخاب کن — بدون مقدار، فیلتر مخاطب نمایش داده نمی‌شود')),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'مدت تقریبی اجرا (دقیقه — اختیاری)'), duration),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'وسایل مورد نیاز (اختیاری)'), materials),
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'روش اجرا (اختیاری)'), method),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'ساده‌تر کردن تمرین (اختیاری)'), easier),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دشوارتر کردن تمرین (اختیاری)'), harder),
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نکتهٔ اجرایی (اختیاری)'), execNote)
       ])
     );
 
@@ -1359,10 +1438,17 @@ export function renderExercises(container) {
         const created = await api.post('/api/exercises', {
           title: title.value.trim(),
           description: desc.value.trim() || null,
-          format: fmtValue, // چیپ نوع کارت
+          format: fmtValue,
           external_url: link.value.trim() || null,
-          tag_ids: [...tagSel], // اختلال/پایه از درخت واحد + برچسب دلخواه
-          focus: [...focusSel], // پیوند به درخت هدف
+          tag_ids: [...tagSel],
+          focus: [...focusSel],
+          audience: [...audienceSel],
+          duration_minutes: duration.value ? Number(duration.value) : null,
+          method: method.value.trim() || null,
+          materials: materials.value.trim() || null,
+          easier: easier.value.trim() || null,
+          harder: harder.value.trim() || null,
+          execution_note: execNote.value.trim() || null,
           co_created_by: coSel.value || null,
           published: true,
           visibility: visSel.value,
@@ -1382,8 +1468,8 @@ export function renderExercises(container) {
         toast('کارت آماده ساخته شد', 'success');
         close();
         state.page = 1;
-        syncCounts(); // — ۱.۲۲.۰ شمارنده‌های درخت درجا تازه می‌شوند
-        ctl.quietSync(); // — جای کارت تازه را ترتیب سرور تعیین می‌کند — بدون اسکلت
+        syncCounts();
+        ctl.quietSync();
       } catch (err) {
         toastError(err);
       } finally {
@@ -1403,11 +1489,34 @@ export function renderExercises(container) {
   }
 
   async function openEditModal(ex) {
-    if (!TAX_TREE.length) await loadMeta(); // درخت واحد هنوز نیامده؟ یک‌بار دیگر بگیر
-    const tagSel = new Set(ex.tags.map((t) => t.id)); // شناسهٔ برچسب‌ها (زنده — درخت واحد و برچسب دلخواه مشترک)
+    if (!TAX_TREE.length) await loadMeta();
+    const tagSel = new Set(ex.tags.map((t) => t.id));
     const title = el('input', { class: 'input', maxlength: 150, value: ex.title });
     const desc = el('textarea', { class: 'textarea', rows: 3, maxlength: 2000 }, ex.description ?? '');
     const link = el('input', { class: 'input', dir: 'ltr', maxlength: 500, placeholder: 'https://example.com/game — اختیاری', value: ex.externalUrl ?? '' });
+    const audienceSel = new Set(Array.isArray(ex.audience) ? ex.audience : []);
+    const duration = el('input', { class: 'input', type: 'number', min: '1', max: '600', placeholder: 'مثلاً ۱۵ — اختیاری', value: ex.durationMinutes ?? '' });
+    const method = el('textarea', { class: 'textarea', rows: 5, maxlength: 4000, placeholder: 'مراحل اجرا را به ترتیب و با جمله‌های عملی بنویس.' }, ex.method ?? '');
+    const materials = el('input', { class: 'input', maxlength: 500, placeholder: 'مثلاً: کارت واژه، دفتر، مداد رنگی — اختیاری', value: ex.materials ?? '' });
+    const easier = el('textarea', { class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'فقط تغییرات قابل اجرای واقعی را ثبت کن.' }, ex.easier ?? '');
+    const harder = el('textarea', { class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'فقط تغییرات قابل اجرای واقعی را ثبت کن.' }, ex.harder ?? '');
+    const execNote = el('textarea', { class: 'textarea', rows: 2, maxlength: 1000, placeholder: 'اختیاری' }, ex.executionNote ?? '');
+    const audienceChips = el('div', { class: 'exb-fmtchips', role: 'group', 'aria-label': 'مخاطب تمرین' },
+      ...Object.entries(AUDIENCE_LABELS).map(([k, label]) =>
+        el('button', {
+          type: 'button',
+          class: `exb-fmtchip${audienceSel.has(k) ? ' is-active' : ''}`,
+          'aria-pressed': String(audienceSel.has(k)),
+          onclick: (e) => {
+            const btn = e.currentTarget;
+            const on = audienceSel.has(k);
+            if (on) audienceSel.delete(k); else audienceSel.add(k);
+            btn.classList.toggle('is-active', !on);
+            btn.setAttribute('aria-pressed', String(!on));
+          }
+        }, label)
+      )
+    );
     const fmt = el(
       'select',
       { class: 'select' },
@@ -1424,7 +1533,7 @@ export function renderExercises(container) {
     const canOwn = ex.createdBy === session.user?.staffId || session.user?.role === 'manager';
     const visSel = el(
       'select',
-      { class: 'select', 'aria-label': 'دید کارت' } /* S6-18 */,
+      { class: 'select', 'aria-label': 'دید کارت' },
       el('option', { value: 'public', selected: ex.visibility !== 'private' ? 'selected' : undefined }, 'عمومی — همهٔ همکاران'),
       el('option', { value: 'private', selected: ex.visibility === 'private' ? 'selected' : undefined }, 'خصوصی — فقط من و مدیر')
     );
@@ -1487,7 +1596,7 @@ export function renderExercises(container) {
           }
           toast(`مالکیت کارت به ${staffNames.get(reSel.value) ?? reSel.value} منتقل شد`, 'success');
           closeEdit?.();
-          ctl.patch(res.data); // — ۱.۲۲.۰ بج سازندهٔ همان کارت درجا عوض می‌شود
+          ctl.patch(res.data);
         } catch (err) {
           toastError(err);
         } finally {
@@ -1531,11 +1640,10 @@ export function renderExercises(container) {
           : [el('span', { class: 'cell-sub' }, 'همکار فعالی برای انتقال مالکیت وجود ندارد')]
       );
     }
-    const freeTagPicker = buildFreeTagPicker(tags, tagSel); // برچسب دلخواه (دادهٔ آزاد جستجو)
-    const focusSel = new Set(Array.isArray(ex.focus) ? ex.focus : []); // پیش‌فرض از رکورد
-    const taxonomyPicker = buildTaxonomyPicker({ tree: TAX_TREE, focusSel, tagSel }); // درخت واحد چهارستونه
+    const freeTagPicker = buildFreeTagPicker(tags, tagSel);
+    const focusSel = new Set(Array.isArray(ex.focus) ? ex.focus : []);
+    const taxonomyPicker = buildTaxonomyPicker({ tree: TAX_TREE, focusSel, tagSel });
 
-    // فرم سه‌بخشی ویرایش: هویت → طبقه‌بندی کارت (درخت واحد + برچسب دلخواه) → محتوا
     const bodyEl = el(
       'div',
       { class: 'exb-form' },
@@ -1558,10 +1666,17 @@ export function renderExercises(container) {
         el('div', { class: 'field span-2' }, taxonomyPicker.el),
         el('div', { class: 'field span-2 exb-taxfree' }, el('div', { class: 'field__label' }, 'برچسب دلخواه — جستجوی سریع (عضو درخت نیست)'), freeTagPicker)
       ]),
-      formSection(3, 'محتوای کارت', 'لینک بازی آنلاین و راهنمای اجرا برای خانواده', [
+      formSection(3, 'محتوای تمرین', 'لینک آنلاین، مخاطب و شناسنامهٔ اجرا — بخش‌های اختیاری در شناسنامه فقط اگر محتوا داشته باشند نمایش داده می‌شوند', [
         el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'لینک بازی/تمرین آنلاین (اختیاری)'), link,
           el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'لینک بازی روی سرویس بیرونی — در پیام بلهٔ خانواده و پروفایل با دکمهٔ بازی باز می‌شود — برای خالی‌کردن، خالی بگذارید')),
-        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح برای خانواده'), desc)
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'توضیح برای خانواده'), desc),
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'مخاطب تمرین (اختیاری)'), audienceChips),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'مدت تقریبی اجرا (دقیقه — اختیاری)'), duration),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'وسایل مورد نیاز (اختیاری)'), materials),
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'روش اجرا (اختیاری)'), method),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'ساده‌تر کردن تمرین (اختیاری)'), easier),
+        el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دشوارتر کردن تمرین (اختیاری)'), harder),
+        el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نکتهٔ اجرایی (اختیاری)'), execNote)
       ])
     );
 
@@ -1592,8 +1707,15 @@ export function renderExercises(container) {
                     format: fmt.value,
                     external_url: link.value.trim() || null,
                     published: pub.value === '1',
-                    tag_ids: [...tagSel], // اختلال/پایه از درخت واحد + برچسب دلخواه
-                    focus: [...focusSel], // جایگزینی کامل پیوندهای هدف
+                    tag_ids: [...tagSel],
+                    focus: [...focusSel],
+                    audience: [...audienceSel],
+                    duration_minutes: duration.value ? Number(duration.value) : null,
+                    method: method.value.trim() || null,
+                    materials: materials.value.trim() || null,
+                    easier: easier.value.trim() || null,
+                    harder: harder.value.trim() || null,
+                    execution_note: execNote.value.trim() || null,
                     co_created_by: coSel.value || null
                   };
                   if (canOwn) {
@@ -1602,8 +1724,8 @@ export function renderExercises(container) {
                   const res = await api.patch(`/api/exercises/${ex.id}`, patch);
                   toast('کارت به‌روزرسانی شد', 'success');
                   close();
-                  ctl.patch(res.data); // — ۱.۲۲.۰ همان کارت درجا پچ می‌شود
-                  syncCounts(); // — برچسب/هدف شاید عوض شده؛ شمارنده‌های درخت درجا تازه شوند
+                  ctl.patch(res.data);
+                  syncCounts();
                 } catch (err) {
                   toastError(err);
                 } finally {
@@ -1642,14 +1764,14 @@ export function renderExercises(container) {
                   el('span', { class: 'exb-file-chip__name', title: f.filename }, f.filename),
                   el('span', { class: 'exb-file-chip__size' }, sizeLabelEn(f.size)),
                   previewable(f)
-                    ? el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'پیش‌نمایش', 'aria-label': `پیش‌نمایش ${f.name ?? 'فایل'}`, onclick: () => openPreviewModal(ex, [f]) } /* S6-13 */, icon('eye', 12))
+                    ? el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'پیش‌نمایش', 'aria-label': `پیش‌نمایش ${f.name ?? 'فایل'}`, onclick: () => openPreviewModal(ex, [f]) }, icon('eye', 12))
                     : null,
-                  el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'دانلود', 'aria-label': `دانلود ${f.name ?? 'فایل'}`, onclick: () => downloadFile(ex, f) } /* S6-13 */, icon('download', 12)),
+                  el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'دانلود', 'aria-label': `دانلود ${f.name ?? 'فایل'}`, onclick: () => downloadFile(ex, f) }, icon('download', 12)),
                   f.id
                     ? el('button', {
                         class: 'exb-file-chip__btn exb-file-chip__btn--danger',
                         title: 'حذف فایل',
-                        onclick: (e) => lockBtn(e.currentTarget, async () => { // — ۱.۲۲.۰ قفل مشغولی
+                        onclick: (e) => lockBtn(e.currentTarget, async () => {
                           const ok = await confirmModal({
                             title: 'حذف فایل',
                             message: `فایل «${f.filename}» حذف شود؟`,
@@ -1662,7 +1784,7 @@ export function renderExercises(container) {
                             currentFiles.splice(currentFiles.indexOf(f), 1);
                             drawList();
                             toast('فایل حذف شد', 'success');
-                            ctl.patch(res.data); // — ۱.۲۲.۰ کارت پشت مودال درجا پچ می‌شود
+                            ctl.patch(res.data);
                           } catch (err) {
                             toastError(err);
                           }
@@ -1713,7 +1835,7 @@ export function renderExercises(container) {
             'button',
             {
               class: 'btn btn--primary',
-              onclick: (e) => lockBtn(e.currentTarget, async () => { // — ۱.۲۲.۰ قفل مشغولی
+              onclick: (e) => lockBtn(e.currentTarget, async () => {
                 if (picked.length === 0) {
                   toast('اول فایل انتخاب کنید', 'warning');
                   return;
@@ -1725,7 +1847,7 @@ export function renderExercises(container) {
                   });
                   toast('فایل‌ها اضافه شد', 'success');
                   close();
-                  if (rec) ctl.patch(rec); // — ۱.۲۲.۰ همان کارت درجا پچ می‌شود
+                  if (rec) ctl.patch(rec);
                   else ctl.quietSync();
                 } catch (err) {
                   toastError(err);
@@ -1741,7 +1863,7 @@ export function renderExercises(container) {
   async function removeExercise(ex) {
     const ok = await confirmModal({
       title: 'حذف کارت آماده',
-      message: `«${ex.title}» از کتابخانه حذف شود؟ حذف نرم است — کارت‌های درج‌شده در طرح‌ها و تکلیف‌های ارسال‌شده سر جایشان می‌مانند.`,
+      message: `«${ex.title}» از بانک تمرین‌ها حذف شود؟ حذف نرم است — کارت‌های درج‌شده در طرح‌ها و تکلیف‌های ارسال‌شده سر جایشان می‌مانند.`,
       confirmLabel: 'حذف',
       danger: true
     });
@@ -1749,8 +1871,8 @@ export function renderExercises(container) {
     try {
       await api.del(`/api/exercises/${ex.id}`);
       toast('کارت حذف شد', 'success');
-      ctl.remove(ex.id); // — ۱.۲۲.۰ جمع‌شدن نرم همان کارت (پاسخ حذف رکورد ندارد)
-      syncCounts(); // — شمارنده‌های درخت/برچسب کم می‌شوند — درجا
+      ctl.remove(ex.id);
+      syncCounts();
     } catch (err) {
       toastError(err);
     }
@@ -1758,19 +1880,17 @@ export function renderExercises(container) {
 
   function drawToolbar() {
     const newBtn = isStaff()
-      ? el('button', { class: 'btn btn--primary', onclick: openCreateModal }, icon('plus', 18), 'کارت جدید')
+      ? el('button', { class: 'btn btn--primary', onclick: openCreateModal }, icon('plus', 18), 'تمرین جدید')
       : null;
     toolbar.replaceChildren(
       el(
         'div',
         {},
-        el('div', { class: 'page-head__title' }, 'کارت‌های آماده'),
+        el('div', { class: 'page-head__title' }, 'بانک تمرین‌ها'),
         el(
           'div',
           { class: 'page-head__desc' },
-          // ریبرند: کتابخانهٔ کارت‌های آمادهٔ طرح درمان؛ حلقهٔ تکلیف همان مسیر قبلی
-          /* H4/B4 — نشت پیاده‌سازی «(ذخیره: D1/R2)» حذف شد؛ جملهٔ مرکب ساده شد */
-          'کتابخانهٔ کارت‌های آمادهٔ طرح درمان — هر کارت را در «طرح درمان» به جلسه اضافه کنید؛ ارسال به خانواده و برگشت نتیجه از همان پروندهٔ دانش‌آموز دنبال می‌شود.'
+          'تمرین موردنظرت را بر اساس هدف، پایه، مخاطب و نوع اجرا پیدا کن.'
         )
       ),
       newBtn ?? null
@@ -1778,11 +1898,122 @@ export function renderExercises(container) {
   }
 
   loadMeta().then(async () => {
-    if (!TAX_TREE.length) await loadMeta(); // یک تلاش دوباره (ریسک خطای بی‌صدای meta)
+    if (!TAX_TREE.length) await loadMeta();
     await loadStaff();
     drawToolbar();
     computeCounts();
     buildNav();
-    initialLoad(); // — ۱.۲۲.۰ اسکلت فقط در مونت اول؛ ادامهٔ عمر نما quiet است
+    initialLoad();
   });
+}
+
+export async function renderExerciseSheet(container, ctx = null) {
+  const id = String(ctx?.params?.id ?? '').trim();
+  container.replaceChildren(skeletonState('cards', 2));
+  let rec = null;
+  let loadErr = null;
+  try {
+    if (!id) throw new Error('شناسهٔ تمرین در نشانی نیست');
+    const [recRes] = await Promise.all([
+      api.get(`/api/exercises/${encodeURIComponent(id)}`),
+      api.get('/api/exercises/meta')
+        .then((m) => { if (m.data?.taxonomyTree) setTaxonomyTree(m.data.taxonomyTree); })
+        .catch(() => {})
+    ]);
+    rec = recRes?.data ?? null;
+  } catch (err) {
+    loadErr = err;
+  }
+  if (!rec) {
+    container.replaceChildren(
+      el(
+        'div',
+        { class: 'state-block', style: { padding: 'var(--sp-6) var(--sp-4)' } },
+        icon('alert', 30),
+        el('p', { style: { margin: '10px 0' } }, 'این تمرین در دسترس نیست.'),
+        loadErr && loadErr.message ? el('p', { class: 'cell-sub' }, loadErr.message) : null,
+        el('a', { class: 'btn btn--ghost btn--sm', href: '#/exercises' }, icon('chevR', 14), 'بازگشت به بانک تمرین‌ها')
+      )
+    );
+    return;
+  }
+
+  const gradeTags = gradeTagsOf(rec);
+  const audienceLabels = (Array.isArray(rec.audience) ? rec.audience : []).map((k) => AUDIENCE_LABELS[k]).filter(Boolean);
+  const whyLabels = whyLabelsOf(rec);
+  const files = Array.isArray(rec.files) && rec.files.length > 0
+    ? rec.files
+    : rec.file
+      ? [{ id: '', filename: rec.file.filename, mime: rec.file.mime, size: rec.file.size }]
+      : [];
+  const back = el('a', { class: 'btn btn--ghost btn--sm', href: '#/exercises' }, icon('chevR', 14), 'بازگشت به بانک تمرین‌ها');
+  const head = el(
+    'div',
+    { class: 'page-head' },
+    el(
+      'div',
+      {},
+      back,
+      el('div', { class: 'page-head__title', style: { marginTop: 'var(--sp-2)' } }, rec.title),
+      el(
+        'div',
+        { class: 'exb-card__badges', style: { marginTop: 'var(--sp-2)' } },
+        formatBadge(rec.format),
+        ...gradeTags.map((t) => el('span', { class: 'badge badge--neutral' }, /پایه/.test(t.name) ? t.name : `پایهٔ ${t.name}`)),
+        ...audienceLabels.map((label) => el('span', { class: 'badge badge--neutral' }, label)),
+        rec.durationMinutes ? el('span', { class: 'badge badge--neutral' }, `مدت تقریبی: ${fa(rec.durationMinutes)} دقیقه`) : null,
+        publishedBadge(rec.published)
+      )
+    )
+  );
+  const goalRow = whyLabels && whyLabels.length > 0
+    ? el(
+        'section',
+        { class: 'card exb-sheet__section' },
+        el('h2', { class: 'exb-sheet__title' }, 'هدف تمرین'),
+        el('div', { class: 'exb-card__focus' },
+          ...whyLabels.map((it) => el('span', { class: 'badge badge--info exb-focus', title: it.fa }, icon(TAX_ICONS.get(it.key) ?? 'target', 12), it.fa)))
+      )
+    : null;
+  const fitRow = gradeTags.length > 0 || audienceLabels.length > 0
+    ? el(
+        'section',
+        { class: 'card exb-sheet__section' },
+        el('h2', { class: 'exb-sheet__title' }, 'مناسب برای'),
+        el('p', { class: 'exb-sheet__body' },
+          [
+            gradeTags.length > 0 ? `پایه‌های ${gradeTags.map((t) => (/پایه/.test(t.name) ? t.name : `پایهٔ ${t.name}`)).join('، ')}` : null,
+            audienceLabels.length > 0 ? `مخاطبان: ${audienceLabels.join('، ')}` : null
+          ].filter(Boolean).join(' — '))
+      )
+    : null;
+  const bodySections = identitySectionsOf(rec).map((s) =>
+    el(
+      'section',
+      { class: 'card exb-sheet__section' },
+      el('h2', { class: 'exb-sheet__title' }, s.title),
+      ...(s.key === 'method'
+        ? String(s.body).split('\n').map((line) => line.trim()).filter(Boolean).map((line) => el('p', { class: 'exb-sheet__body' }, line))
+        : [el('p', { class: 'exb-sheet__body' }, s.body)])
+    )
+  );
+  const filesRow = files.length > 0
+    ? el(
+        'section',
+        { class: 'card exb-sheet__section' },
+        el('h2', { class: 'exb-sheet__title' }, 'فایل‌های تمرین'),
+        el(
+          'div',
+          { class: 'exb-card__tags' },
+          ...files.map((f) => {
+            const url = f.id ? `/api/exercises/${rec.id}/files/${f.id}` : `/api/exercises/${rec.id}/file`;
+            return el('a', { class: 'exb-file-chip', href: url, download: f.filename ?? 'exercise' }, icon('download', 13),
+              el('span', { class: 'exb-file-chip__name' }, f.filename ?? 'فایل'));
+          })
+        )
+      )
+    : null;
+  container.replaceChildren(
+    el('div', { class: 'exb-sheet' }, head, goalRow, fitRow, ...bodySections, filesRow)
+  );
 }

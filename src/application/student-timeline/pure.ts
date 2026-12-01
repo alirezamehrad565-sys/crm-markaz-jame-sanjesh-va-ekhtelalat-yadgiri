@@ -52,17 +52,15 @@ export function jalaliLabelOf(ymd: string): string {
 }
 
 export interface AppointmentStateInput {
-  status: string; // مقادیر مجاز: scheduled | cancelled
-  attendance: string; // مقادیر مجاز: pending | present | late | absent | cancelled
+  status: string;
+  attendance: string;
   startAt: string;
   endAt: string;
 }
 
-/* ۱.۱۸.۰ — سیستم موازی «وضعیت عملیاتی» (آمد/نیامد/شروع و اتمام جلسه) حذف شد؛
-   عنوان رویداد نوبت فقط از حضور و غیاب واقعی دانش‌آموز ساخته می‌شود. */
 export function appointmentEventState(a: AppointmentStateInput, now: number = Date.now()): { title: string; subtitle: string | null } {
   const durationMin = Math.max(0, Math.round((Date.parse(a.endAt) - Date.parse(a.startAt)) / 60000));
-  const who = null; // staffName در service اضافه می‌شود
+  const who = null;
   void who;
 
   if (a.status === 'cancelled') {
@@ -77,7 +75,6 @@ export function appointmentEventState(a: AppointmentStateInput, now: number = Da
   if (a.attendance === 'present') {
     return { title: 'جلسه — حضور ثبت شد', subtitle: subtitleWith(null, `${faDigits(durationMin)} دقیقه`) };
   }
-  /* ۱.۲۷.۵۹ — نقد پرونده: جلسهٔ گذشتهٔ بدون ثبت حضور، «در انتظار برگزاری» خوانده نمی‌شود */
   if (Date.parse(a.startAt) < now) {
     return { title: 'جلسه — حضور ثبت نشده', subtitle: subtitleWith(null, `${faDigits(durationMin)} دقیقه — برگزار شد، بدون ثبت حضور`) };
   }
@@ -105,7 +102,7 @@ export function mergeTimelineEvents(raw: readonly TimelineEvent[]): TimelineEven
     unique.push(e);
   }
   return unique.sort((x, y) => {
-    if (x.at !== y.at) return x.at < y.at ? 1 : -1; // نزولی
+    if (x.at !== y.at) return x.at < y.at ? 1 : -1;
     if (x.kind !== y.kind) return x.kind < y.kind ? -1 : 1;
     const rx = x.ref?.id ?? '';
     const ry = y.ref?.id ?? '';
@@ -118,8 +115,6 @@ export function filterTimelineEvents(events: readonly TimelineEvent[], filters: 
   const validKinds = filters.kinds
     ? new Set<TimelineKind>(filters.kinds.filter((k): k is TimelineKind => (TIMELINE_KINDS as readonly string[]).includes(k)))
     : null;
-  /* موج ۲ — جست‌وجوی متنی روی title/subtitle/actor (همان سه فیلد نرمال سرور)؛
-     LIKE ساده با الگوی search/service.ts — بدون پرواز به متن کامل payload */
   const q = filters.q?.trim().toLowerCase();
   return events.filter((e) => {
     if (filters.from && e.at < filters.from) return false;
@@ -183,15 +178,6 @@ export function parseCompositeRef(resourceId: string): { appointmentId: string; 
   return { appointmentId: resourceId.slice(0, idx), studentId: resourceId.slice(idx + 1) };
 }
 
-/* ═══ موج ۱ — فصل‌بندی روایت پرونده (طرح D «فصل‌های پرونده» §۲) ═══
-   اصل: قطعی و deterministic از مرزهای رویدادِ موجود — بدون جدول تازه، بدون LLM، بدون قضاوت بالینی.
-   ورودی: خط زمانی merge‌شده (رویدادها فیلد داخلی boundary را از سرویس دارند)؛ خروجی: فصل‌های پیوسته.
-   قواعد:
-   · مرز صریح (screening/assessment/plan/review) فصل تازه می‌گشاید؛ رویدادهای پیش از اولین مرز
-     به اولین فصل می‌پیوندند (نه فصل ساختگی «پراکنده»)؛
-   · آغاز جلسات/تمرین پس از plan/assessment/review یعنی دورهٔ درمان (شمارندهٔ run)؛
-   · شکاف بیش از ۲۱ روز میان دو جلسهٔ پیاپیِ درون درمان، فصل درمان را می‌شکند (دورهٔ تازه)؛
-   · اگر هیچ مرزی در کل خط زمانی نباشد → یک فصل «ثبت‌های پراکنده» (صادقانه، بدون عنوان بالینی ساختگی). */
 export const TIMELINE_PHASE_LABELS_FA: Record<TimelinePhase, string> = {
   screening: 'غربال و ورود',
   assessment: 'ارزیابی',
@@ -239,8 +225,6 @@ export function periodizeTimeline(events: readonly TimelineEvent[], opts: Period
 
     let opened = false;
     if (phase === null) {
-      // پیش از اولین مرز فاز نداریم؛ مرز واقعی فصل می‌گشاید، وگرنه فصل موقت «scattered»
-      // که با رسیدن اولین مرز ادغام می‌شود (from فصل اول در پاسخ نهایی به آغاز خط زمانی برمی‌گردد).
       openSeg(want ?? 'scattered', e.at);
       opened = true;
     } else if (want && want !== phase) {
@@ -250,7 +234,7 @@ export function periodizeTimeline(events: readonly TimelineEvent[], opts: Period
     }
     if (!opened && phase === 'treatment' && e.kind === 'appointment' && lastApptAt !== null
       && Date.parse(e.at) - Date.parse(lastApptAt) > TREATMENT_GAP_MS) {
-      openSeg('treatment', e.at); // شکاف دراز — دورهٔ درمان تازه (run بعدی)
+      openSeg('treatment', e.at);
     }
 
     const seg = segs[segs.length - 1];
@@ -258,7 +242,6 @@ export function periodizeTimeline(events: readonly TimelineEvent[], opts: Period
     if (e.kind === 'appointment') lastApptAt = e.at;
   }
 
-  // هیچ مرزی نیامده بود — تک‌فصل صادقانه
   if (segs.length === 1 && segs[0].phase === 'scattered') {
     return [buildChapter('ch-1', segs[0], asc[0].at, nowIso, asc.length)];
   }

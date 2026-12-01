@@ -1,8 +1,5 @@
-// بخش «گفت‌وگوی بات» سرویس اعلان: هر پیامی که از بله می‌رسد همین‌جا تفسیر می‌شود —
-// دستورها، احراز با کد، فایل‌های والد و منوها. بدنه‌ها عیناً از service.ts آمده‌اند.
-
 import { ConflictError } from '@core/errors';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type { Appointment } from '@core/shared';
 import { LINK_CODE_LENGTH, MAX_EXB_PARENT_FILES, addDaysYmd, addMinutes, faDigits, jalaliFullLabel, iranianWeekdayOfYmd, tehranRange, tehranTimeLabel, tehranTodayYmd, tehranYmdOf } from '@core/shared';
 import { listStaff } from '@core/auth';
@@ -29,11 +26,11 @@ export function buildBotKeyboard(owner: { kind: string; role: string | null } | 
   const unlinkRow = ['قطع اتصال'];
   if (!owner) {
     return [
-      ['معرفی دانش‌آموز'], // ۱.۲۷.۳۶ — دکمهٔ اول بات؛ ارجاع فقط از لینک فرم وب
+      ['معرفی دانش‌آموز'],
       ['معرفی مرکز', 'خدمات مرکز'],
       ['راه‌های ارتباطی', 'احراز هویت'],
       ['فایل‌های آموزشی'],
-      ['تمرین‌ها و کارت‌ها'] // ۱.۲۷.۳۸ — لینک صفحهٔ عمومی استفاده از تمرین‌ها و کارت‌های آمادهٔ مرکز
+      ['تمرین‌ها و کارت‌ها']
     ];
   }
   if (owner.kind === 'staff') {
@@ -52,7 +49,7 @@ export function buildBotKeyboard(owner: { kind: string; role: string | null } | 
   }
   if (owner.kind === 'class') {
     return [
-      ['معرفی دانش‌آموز'], // ۱.۲۷.۳۶ — دکمهٔ اول؛ معلمِ کلاس معرفی‌کنندهٔ اصلی است
+      ['معرفی دانش‌آموز'],
       ['نوبت‌های کلاس من', 'فعالیت کلاس'],
       ['کارت‌های آماده', 'آگاهی‌های اختلالات'],
       aboutRow,
@@ -60,7 +57,7 @@ export function buildBotKeyboard(owner: { kind: string; role: string | null } | 
     ];
   }
   return [
-    ['معرفی دانش‌آموز'], // ۱.۲۷.۳۶ — دکمهٔ اول برای نقش پایه (خانواده)
+    ['معرفی دانش‌آموز'],
     ['نوبت‌های دانش‌آموز من', 'تمرین‌های انجام‌نشده'],
     ['چک‌لیست‌های من', 'حضور فرزند'],
     ['فایل‌های آموزشی'],
@@ -82,10 +79,7 @@ function extractMessageText(update: unknown): string | null {
 export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService, 'handleBotUpdate' | 'processLinkCode' | 'handleScheduleCommand' | 'identifyAndReply' | 'handleMyNextCommand' | 'handleBotCancel' | 'resolveOwner' | 'handleFollowupsCommand' | 'handleFollowupDone' | 'handleAttendanceSummary' | 'handleUnlinkCommand' | 'handleClassActivityCommand' | 'handleHelpCommand' | 'handleContactCommand' | 'handleServicesCommand' | 'handleAuthGuideCommand' | 'handlePendingHomeworkCommand' | 'handlePublicFilesCommand' | 'handleActivitiesCommand' | 'handleParentFileGet'> {
   const { deps, db, audit, log, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap } = ctx;
 
-  // ۱.۲۷.۳۶ — ارجاع فقط از لینک (خواست کارفرما: پر کردن فرم با دکمه‌های بات سنگین است)؛
-  // دکمهٔ اول بات = معرفی دانش‌آموز → پیام کوتاه با لینک فرم عمومی وب.
   const refWebLink = (deps.publicBaseUrl ?? '').replace(/\/+$/, '') + '/public/referral';
-  // ۱.۲۷.۳۸ — صفحهٔ عمومی «تمرین‌ها و کارت‌های آمادهٔ مرکز» (لینک اشتراکی برای خانواده/معلم)
   const actWebLink = (deps.publicBaseUrl ?? '').replace(/\/+$/, '') + '/public/activities';
   const REFERRAL_LINK_MESSAGE =
     '🧩 معرفی دانش‌آموز به مرکز\n\n' +
@@ -148,7 +142,6 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
 
         case 'about': {
           const ownerAbout = await this.resolveOwner(cmd.chatId);
-          /* ۱.۲۵.۵۷ — «دربارهٔ مرکز» از تنظیمات (متن قابل ویرایش مدیر) می‌آید */
           return {
             handled: true,
             reply: renderTemplate('bot_about', {
@@ -276,8 +269,6 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
           return { handled: true, reply: out.text, buttons: out.buttons };
         }
 
-        // ۱.۲۷.۳۶ — معرفی دانش‌آموز: دکمهٔ اول بات برای عموم و نقش پایه؛ فقط لینک فرم وب
-        // (خواست کارفرما — پر کردن فرم با دکمه‌های بات سنگین است و حذف شد)
         case 'referral_root': {
           return { handled: true, reply: REFERRAL_LINK_MESSAGE, keyboard: buildBotKeyboard(await this.resolveOwner(cmd.chatId)) };
         }
@@ -599,7 +590,6 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       }
 
       const studentIds = studentRows.map((s) => s.id);
-      /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی: شناسه‌ها از تطابق گذرواژه/کد ملی می‌آیند و می‌توانند بزرگ شوند */
       const claimedRows: { student_id: string; chat_id: string }[] = [];
       for (const chunk of inParamChunks(studentIds)) {
         claimedRows.push(...await db.query<{ student_id: string; chat_id: string }>(
@@ -883,7 +873,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         const c: AttendanceChildSummary = { name: names.get(sid) ?? '', present: 0, absent: 0, pending: 0, cancelled: 0 };
         for (const r of rows) {
           if (r.attendance === 'present') c.present += r.cnt;
-          else if (r.attendance === 'late') c.present += r.cnt; // — تأخیر هم حضور است
+          else if (r.attendance === 'late') c.present += r.cnt;
           else if (r.attendance === 'absent') c.absent += r.cnt;
           else if (r.attendance === 'pending') c.pending += r.cnt;
           else if (r.attendance === 'cancelled') c.cancelled += r.cnt;
@@ -1009,7 +999,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         if (owner.role === 'manager' || owner.role === 'secretary') return renderTemplate('bot_help_office');
         if (owner.role === 'therapist') return renderTemplate('bot_help_therapist');
         if (owner.role === 'supervisor') return renderTemplate('bot_help_supervisor');
-        return renderTemplate('bot_help'); // نقش ناشناخته — راهنمای عمومی
+        return renderTemplate('bot_help');
       }
       if (owner.kind === 'class') return renderTemplate('bot_help_class');
       return renderTemplate('bot_help_parent');
@@ -1077,10 +1067,6 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       };
     },
 
-    /* «فایل‌های آموزشی» بر اساس نقش:
-       همکار/معلم → راهنمای کارت‌های آماده (دریافت فایل با دکمهٔ جزئیات)
-       مهمان → توضیح صادقانه + راه اتصال
-       خانواده → فهرست تمرین‌های بازِ فرزندان که فایل دارند + دکمهٔ دریافت با sendDocument */
     async handlePublicFilesCommand(chatId: string): Promise<BotReply> {
       const clinicName = await deps.settings.getClinicName();
       const owner = await this.resolveOwner(chatId);
@@ -1088,7 +1074,6 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         return { text: renderTemplate('bot_public_files', { clinicName, mode: 'staff' }), buttons: null };
       }
       if (!owner) {
-        /* ۱.۲۷.۳۸ — مهمان: علاوه بر توضیح اتصال، لینک فهرست عمومی تمرین‌ها و کارت‌های آماده */
         return {
           text: renderTemplate('bot_public_files', { clinicName, mode: 'guest' }) + `\n\n🔗 مرور تمرین‌ها و کارت‌های آمادهٔ مرکز:\n${actWebLink}`,
           buttons: null
@@ -1146,8 +1131,6 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       };
     },
 
-    /* ۱.۲۷.۳۸ — «تمرین‌ها و کارت‌ها»: لینک صفحهٔ عمومی بانک محتوای آمادهٔ مرکز؛
-       برای مهمان/خانواده/همکار همه یک پاسخ — فایل‌ها همان مسیرهای قبلی (اتصال/طرح درمان) می‌آیند */
     async handleActivitiesCommand(): Promise<BotReply> {
       const clinicName = await deps.settings.getClinicName();
       return {

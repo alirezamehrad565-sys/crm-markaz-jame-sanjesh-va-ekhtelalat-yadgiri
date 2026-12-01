@@ -1,26 +1,5 @@
-// engine.js — موتور تحلیل وکسلر WISC-IV — نسخهٔ استخراج‌شده از باندل (کامیت 365d103، engineVersion).
-//
-// ۱.۲۷.۸۸ — ممیزی روان‌سنجی: نُرم‌ها و باندهای همین موتور در رجیستری مبدأ ابزارها «بدون مبدأ — نیازمند تأیید»
-//   ثبت‌اند (هیچ ادعای منبعی برایشان ثبت نشده) — رجیستری: docs/INSTRUMENT-SOURCES.md
-//
-// بدنهٔ توابع و نُرم‌ها دست‌نخورده از باندل آمده‌اند؛ فقط دو تفاوت:
-//   * استاب‌های __name/__name2 (شیمِ نام اس‌بیلد — صرفاً متادیتا) به no-op تبدیل شده‌اند؛
-//   * بلاک export به انتهای فایل اضافه شده است.
-//
-// چیدمان فایل:
-//   * هستهٔ محاسبهٔ خالص: تعریف خرده‌آزمون‌ها، نُرم‌ها، ریاضی شاخص/خوشه/GAI/گام۵،
-// فعال‌سازی فرضیه‌ها (از فقط روان‌سنجی + شواهد {id, weight, clues} — لایهٔ
-//     تفسیر موازی حذف شده)، اعتبارسنجی، فلگ‌ها و runWechslerAnalysis (نقطهٔ ورود).
-//   * چسب فرم خام: WISC4_EVENT_KEY، RAW_FIELD_MAP (raw_si..raw_ca + نام‌های قدیمی)،
-//     extractRawScores، پارس تاریخ جلالی/میلادی، compactWechslerOutput،
-//     applyWechslerEngineToPayload (قرارداد ورودی/خروجی فرم) و summarySafePayload.
-//
-// مرز استخراج: چسبِ مسیر/دیتابیس (تاریخ تولد دانش‌آموز و هوک applyWechslerHook)
-// در سرویس رویدادها می‌ماند — API تایپ‌دار در index.ts است، wechslerHookError()
-// متن خطای همان هوک را بازمی‌گرداند و مصرف‌کنندهٔ فعال case-events/service.ts است.
-
-var __name = (target, value) => target; // استاب سازگاری با باندل — بدون اثر
-var __name2 = (target, value) => target; // استاب سازگاری با باندل — بدون اثر
+var __name = (target, value) => target;
+var __name2 = (target, value) => target;
 
 var SUBTESTS = [
   { code: "BD", col: "B", fa: "\u0637\u0631\u0627\u062D\u06CC \u0645\u06A9\u0639\u0628\u200C\u0647\u0627" },
@@ -226,9 +205,7 @@ var NARRATIVE_TEXT = {
     none: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u06CC\u0627 \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u06CC\u0627 \u0642\u0648\u062A \u0648 \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644\u06CC \u0646\u0645\u06CC \u0628\u0627\u0634\u062F",
     str_ord: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u062A\u0648\u0627\u0646\u0627\u06CC\u06CC \u0634\u062E\u0635\u06CC \u0645\u0639\u0645\u0648\u0644\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
     str_unu: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u0647\u0646\u062C\u0627\u0631\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0627\u0633\u062A \u06A9\u0647 \u0628\u0639\u0646\u0648\u0627\u0646 \u062A\u0648\u0627\u0646\u0634 \u06A9\u0644\u06CC\u062F\u06CC \u0628\u0627\u06CC\u062F \u062F\u0631 \u0646\u0638\u0631 \u06AF\u0631\u0641\u062A\u0647 \u0634\u0648\u062F.",
-    // تنها در J54 واژهٔ «نامبرده» حذف می‌شود و فاصلهٔ ابتدایی تک‌فاصله می‌ماند
     weak_ord: " \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
-    // و جملهٔ ضعفِ بحرانی (weak_crit) هم بازنویسی می‌شود
     weak_crit: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0648 \u0646\u06AF\u0631\u0627\u0646\u06CC \u0628\u0627 \u0627\u0648\u0644\u0648\u06CC\u062A \u0628\u0627\u0644\u0627 \u0645\u06CC \u0628\u0627\u0634\u062F.",
     weak_unu: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u062D\u0627\u0641\u0638\u0647 \u0641\u0639\u0627\u0644 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0645\u06CC \u0628\u0627\u0634\u062F."
   },
@@ -236,7 +213,6 @@ var NARRATIVE_TEXT = {
     guard: "\u0628\u0647 \u0639\u0644\u062A \u0646\u0627\u0647\u0645\u06AF\u0646 \u0628\u0648\u062F\u0646 \u0646\u062A\u0627\u06CC\u062C \u062E\u0631\u062F\u0647 \u0622\u0632\u0645\u0648\u0646 \u0647\u0627\u06CC \u0645\u0642\u06CC\u0627\u0633 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u0641\u0627\u0642\u062F \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F",
     none: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u06CC\u0627 \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u06CC\u0627 \u0642\u0648\u062A \u0648 \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644\u06CC \u0646\u0645\u06CC \u0628\u0627\u0634\u062F",
     str_ord: "\u0628\u0627 \u062A\u0648\u062C\u0647 \u0628\u0647 \u0646\u062A\u0627\u06CC\u062C \u062D\u0627\u0635\u0644\u0647 \u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u062A\u0648\u0627\u0646\u0627\u06CC\u06CC \u0634\u062E\u0635\u06CC \u0645\u0639\u0645\u0648\u0644\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
-    // J56 alone writes "بعنوان" as "به عنوان".
     str_unu: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0642\u0648\u062A \u0647\u0646\u062C\u0627\u0631\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0627\u0633\u062A \u06A9\u0647 \u0628\u0647 \u0639\u0646\u0648\u0627\u0646 \u062A\u0648\u0627\u0646\u0634 \u06A9\u0644\u06CC\u062F\u06CC \u0628\u0627\u06CC\u062F \u062F\u0631 \u0646\u0638\u0631 \u06AF\u0631\u0641\u062A\u0647 \u0634\u0648\u062F.",
     weak_ord: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0634\u062E\u0635\u06CC \u0645\u06CC \u0628\u0627\u0634\u062F.",
     weak_crit: "\u0646\u0627\u0645\u0628\u0631\u062F\u0647 \u062F\u0631 \u0634\u0627\u062E\u0635 \u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634 \u062F\u0627\u0631\u0627\u06CC \u0636\u0639\u0641 \u0647\u0646\u062C\u0627\u0631\u06CC \u0648 \u0634\u062E\u0635\u06CC \u063A\u06CC\u0631 \u0645\u0639\u0645\u0648\u0644 \u0628\u0648\u062F\u0647 \u0648 \u0628\u0627\u06CC\u062F \u0628\u0639\u0646\u0648\u0627\u0646 \u0646\u06AF\u0631\u0627\u0646\u06CC \u0628\u0627 \u0627\u0648\u0644\u0648\u06CC\u062A \u0628\u0627\u0644\u0627 \u062F\u0631 \u0646\u0638\u0631 \u06AF\u0631\u0641\u062A\u0647 \u0634\u0648\u062F.",
@@ -1259,12 +1235,6 @@ function buildSnapshot(result, computable) {
 }
 __name(buildSnapshot, "buildSnapshot");
 __name2(buildSnapshot, "buildSnapshot");
-// ─── T1 () — لایهٔ سیگنال بالینی: کاملاً افزودنی، بدون تغییر در محاسبات موجود ───
-// profileSignals/buildWechslerProfile فقط از خروجی موجود snapshot/analysis می‌خوانند و
-// هیچ محاسبهٔ روان‌سنجی تازه‌ای انجام نمی‌دهند. سازندهٔ سیگنال داخل خود engine تعریف می‌شود
-// چون استاندارد این فایل «JS مستقل بدون import» است؛ این تکرار نسبت به
-// src/domain/clinical-engine/signals.ts آگاهانه است. جدول FSIQ_BANDS باید با
-// FSIQ_BAND_RANGES در signals.ts هم‌ارز بماند — اگر یکی را عوض کردی، دیگری را هم عوض کن.
 var FSIQ_BANDS = [
   { band: "ID", min: 0, max: 69, fa: "بازهٔ ناتوانی هوشی (≤۶۹)" },
   { band: "BIF", min: 70, max: 84, fa: "بازهٔ مرزی/دیرآموزی (۷۰–۸۴)" },
@@ -1329,10 +1299,6 @@ function buildWechslerProfile(result) {
 __name(buildWechslerProfile, "buildWechslerProfile");
 __name2(buildWechslerProfile, "buildWechslerProfile");
 
-// ─── خوانش مستقل روان‌سنجی نیم‌رخ هوشی (فقط شواهد؛ بدون فرضیه/سناریو/وزن) ───
-// این تابع تنها خوانندهٔ نهایی نیم‌رخ است: هوش‌بهر کل، شاخص‌ها، پراکندگی، قوت/ضعف گام ۵،
-// گپ‌های میان‌شاخصی، الگوهای نمره‌ای ACID/CAD و پرچم‌های روایی — همه از snapshot/flags موجود؛
-// هیچ محاسبهٔ تشخیصی تازه‌ای انجام نمی‌شود و هیچ برچسب بالینی‌ای صادر نمی‌کند.
 function psychometricProfile(result) {
   const snap = result?.snapshot;
   if (!result || result.ok === false || !snap)
@@ -1349,7 +1315,6 @@ function psychometricProfile(result) {
   const bandEntry = fsiq !== null ? FSIQ_BANDS.find((b) => fsiq >= b.min && fsiq <= b.max) ?? null : null;
   const indices = ["VCI", "PRI", "WMI", "PSI"].map(idxOf).filter(Boolean);
   const scatter = typeof snap.indexScatter === "number" ? snap.indexScatter : null;
-  // گام ۵ — قوت/ضعف فردی؛ فقط ردیف‌های دارای برچسب معنادار
   const strengths = [];
   const weaknesses = [];
   for (const r of snap.s5rows ?? []) {
@@ -1358,7 +1323,6 @@ function psychometricProfile(result) {
     const item = { key: r.key, fa: faName(r.key), diff: Math.abs(num(r.diff) || 0) };
     (r.strength === WEAKNESS ? weaknesses : strengths).push(item);
   }
-  // گپ‌های میان‌شاخصی — فاصلهٔ شاخص‌های اجرایی از توان بالایی (کمینهٔ VCI/PRI) و فاصلهٔ VCI/PRI
   const gaps = [];
   const vals = {};
   for (const ix of indices)
@@ -1379,9 +1343,6 @@ function psychometricProfile(result) {
       gaps.push({ key: `${hi}_${lo}`, fa: `${faName(hi)} / ${faName(lo)}`, diff: d, textFa: `فاصلهٔ ${faName(hi)} و ${faName(lo)} برابر ${faNum3(d)} نمره است — ${faName(hi)} بالاتر از ${faName(lo)} قرار دارد.` });
     }
   }
-  // ─── بلوک رویکرد پردازش اطلاعات: چهار مرحلهٔ پردازش با سطح هنجاری + وضعیت شخصی گام ۵ ───
-  // قرارداد سطح هنجاری (نمرهٔ استاندارد شاخص): ≥۱۱۰ قوت · ۹۰–۱۰۹ متوسط · ۸۵–۸۹ مرزی · <۸۵ ضعف
-  // دلالت آموزشی هر حوزه ثابت و مستند است؛ هیچ برچسب تشخیصی صادر نمی‌شود.
   const PROCESS_LEVEL = [
     { min: 110, fa: "قوت" },
     { min: 90, fa: "متوسط" },
@@ -1411,9 +1372,6 @@ function psychometricProfile(result) {
       implicationFa: PROCESS_IMPLICATION[ix.key] ?? ""
     };
   });
-  // ─── جهت‌گیری توان/کارایی: میانگین شاخص‌های توان (VCI/PRI) در برابر کارایی (WMI/PSI) ───
-  // گپ ≥۱۰ نمرهٔ استاندارد معنادار است (همان آستانهٔ گپ‌های میان‌شاخصی)؛ بدون ادعای شاخص CPI
-  // به‌دلیل نبود جدول هنجار آن — صادقانه «میانگین شاخص‌ها» نامیده می‌شود.
   const abilG = [vals.VCI, vals.PRI].filter((x) => x !== void 0);
   const profG = [vals.WMI, vals.PSI].filter((x) => x !== void 0);
   let abilityProficiency = null;
@@ -1431,8 +1389,6 @@ function psychometricProfile(result) {
       };
     }
   }
-  // ─── پراکندگی درون‌شاخص (از شاخص‌های روایی خود موتور) — تفسیر واحد شاخص با احتیاط ───
-  // همان برش scatterValidity موتور: پخش خرده‌آزمون‌های هستهٔ هر شاخص ≥۵ → شاخص را یکنواخت نمی‌داند
   const scatterWithin = [];
   for (const k of ["VCI", "PRI", "WMI", "PSI"]) {
     const sp = snap.spreads?.[k];
@@ -1440,7 +1396,6 @@ function psychometricProfile(result) {
       scatterWithin.push({ key: k, fa: faName(k), spread: sp, textFa: `پراکندگی خرده‌آزمون‌های ${faName(k)} برابر ${faNum3(sp)} نمره است (حد تفسیر یکنواخت: کمتر از ۵) — این شاخص تصویر یکنواخت از حوزهٔ خود نمی‌دهد و بهتر است خرده‌آزمون‌هایش جداگانه خوانده شوند.` });
     }
   }
-  // الگوهای نمره‌ای — توصیف الگوی نمرهٔ ترازی خرده‌آزمون‌ها؛ بدون برچسب تشخیصی
   const sub = (code) => {
     const t = (snap.subtests ?? []).find((s) => s.code === code);
     return t && typeof t.scaled === "number" ? t.scaled : null;
@@ -1452,7 +1407,6 @@ function psychometricProfile(result) {
   else if (["AR", "CD", "DS"].every((c) => low7(sub(c))))
     patterns.push({ key: "CAD", textFa: "الگوی نمره‌ای CAD دیده می‌شود: حساب، رمزگذاری و فراخنای ارقام هم‌زمان در تراز ۷ یا کمترند — حافظهٔ فعال و تمرکز در کار عددی فشار می‌بیند." });
   const validityNotes = (result.flags ?? []).map((f) => f.fa);
-  // خوانش یک‌پارچه — جمله‌های کوتاه فارسی، فقط داده
   const sentences = [];
   if (fsiq !== null && bandEntry)
     sentences.push(`هوش‌بهر کل ${faNum3(fsiq)} در ${bandEntry.fa} قرار دارد.`);
@@ -1474,14 +1428,12 @@ function psychometricProfile(result) {
     sentences.push(`${st.fa} نسبت به میانگین شاخص‌های خود دانش‌آموز ${faNum3(st.diff)} نمره قوت معنادار دارد (گام ۵).`);
   for (const g of gaps)
     sentences.push(g.textFa);
-  // جملهٔ توان/کارایی و پراکندگی درون‌شاخص در خوانش یک‌پارچه (بلوک رندر اختصاصی هم دارند)
   if (abilityProficiency)
     sentences.push(abilityProficiency.textFa);
   if (scatterWithin.length) {
     const names2 = scatterWithin.map((s2) => s2.fa).join(" و ");
     sentences.push(`${names2} پراکندگی درون‌شاخص دارند — خوانش شاخصی با احتیاط و خرده‌آزمون‌به‌خرده‌آزمون انجام شود.`);
   }
-  // الگوهای نمره‌ای (ACID/CAD) در بلوک اختصاصی خودشان رندر می‌شوند — در خوانش یک‌پارچه تکرار نمی‌شوند
   if (!sentences.length)
     sentences.push("نیم‌رخ محاسبه‌شده کامل نیست — با ثبت خرده‌آزمون‌های بیشتری خوانش کامل می‌شود.");
   return {
@@ -1514,18 +1466,15 @@ function profileSignals(result) {
     const t = snap.subtests.find((s) => s.code === code);
     return t && typeof t.scaled === "number" ? t.scaled : null;
   };
-  // ۱) بازهٔ هوش‌بهر کل — از fsiq موجود snapshot
   if (typeof snap.fsiq === "number") {
     const bandEntry = FSIQ_BANDS.find((b) => snap.fsiq >= b.min && snap.fsiq <= b.max) ?? FSIQ_BANDS[FSIQ_BANDS.length - 1];
     push("cognitive_level", "cog_level.fsiq_band", 1, `هوش‌بهر کل ${faNum3(snap.fsiq)} در ${bandEntry.fa} قرار دارد.`);
   }
-  // ۲) پراکندگی بین‌شاخصی — نسبت به سقف تفسیر واحد (۲۳)
   const scatter = snap.indexScatter ?? 0;
   push("cognitive_level", "cog_level.index_scatter", scatter / 23, `پراکندگی بین‌شاخصی ${faNum3(scatter)} نمره است (سقف تفسیر واحد ۲۳).`);
   if (scatter >= 23) {
     push("validity", "validity.scatter", scatter / 23, `پراکندگی بین‌شاخصی ${faNum3(scatter)} نمره است (≥۲۳): هوش‌بهر کل تصویر واحدی از توان کلی نمی‌دهد و تفسیر به سطح شاخص‌ها منتقل می‌شود.`);
   }
-  // ۳) الگوهای ACID/CAD — همان برش موجود موتور (همهٔ زیرآزمون‌های الگو ≤۷)
   const patternValue = (codes) => {
     const vals = codes.map((c) => subScaled(c) ?? 0);
     const depth = vals.reduce((acc, s) => acc + Math.max(0, 8 - s), 0) / vals.length;
@@ -1545,7 +1494,6 @@ function profileSignals(result) {
   })) {
     push("attention", "profile.cad", patternValue(cadCodes), "الگوی CAD فعال است: حساب، رمزگردانی و فراخنای ارقام هم‌زمان ضعیف‌اند — نشانهٔ فشار بر حافظهٔ فعال و تمرکز در کار عددی.");
   }
-  // ۴) گام ۵ (نیم‌رخ شخصی) — دقیقاً از خروجی موجود گام ۵ (s5rows)، بدون محاسبهٔ تازه
   for (const row of snap.s5rows ?? []) {
     if (row.strength !== WEAKNESS && row.strength !== STRENGTH)
       continue;
@@ -1558,15 +1506,12 @@ function profileSignals(result) {
       push("cognitive_level", `cog_level.step5_strong.${row.key}`, intensity, `گام ۵ پروفایل شخصی: ${faName} نسبت به میانگین شاخص‌های خود ${faNum3(absDiff)} نمره قوت دارد (آستانهٔ ${faNum3(row.cut)}).`);
     }
   }
-  // ۵) اعتبار GAI — از analysis.gai موجود
   if (analysis?.gai && analysis.gai.validity === INVALID2) {
     push("validity", "cog_level.gai_invalid", 1, `شاخص توانایی کلی (GAI) نامعتبر است: اختلاف VCI و PRI برابر ${faNum3(num(analysis.gai.diff))} نمره و بیش از سقف مجاز ۲۳ است.`);
   }
-  // ۶) شاخص‌های ساخته‌شده با زیرآزمون جانشین
   if ((snap.substitutes ?? []).length) {
     push("validity", "validity.substitute_index", 1, `شاخص ${snap.substitutes.join(" و ")} با زیرآزمون جانشین ساخته شده است؛ تفسیر با احتیاط انجام شود.`);
   }
-  // ترتیب قطعی: مرتب‌سازی بر اساس key (و سپس fa برای پایداری کامل)
   out.sort((a, b) => {
     if (a.key !== b.key)
       return a.key < b.key ? -1 : 1;
@@ -1617,10 +1562,6 @@ function runWechslerAnalysis(input) {
     weakDomains: domains,
     monitoringInterval: monitor
   };
-  // T1 () — فیلدهای افزودنی سیگنال/پروفایل: از همان snapshot/analysis بالا ساخته می‌شوند
-  // T8 () — لایهٔ تفسیر موازی حذف شد.
-  // «سناریوساز فرضیه» (activateHypotheses) به‌کلی حذف شد؛ موتور فقط روان‌سنجی است و
-  // خوانش مستقل نیم‌رخ هوشی با psychometricProfile ساخته می‌شود (بدون فرضیه، بدون وزن، بدون برچسب).
   result.signals = profileSignals(result);
   result.profile = buildWechslerProfile(result);
   result.psychometrics = psychometricProfile(result);
@@ -1630,7 +1571,6 @@ __name(runWechslerAnalysis, "runWechslerAnalysis");
 __name2(runWechslerAnalysis, "runWechslerAnalysis");
 var WISC4_EVENT_KEY = "ce-wechsler-w4-v1";
 var RAW_FIELD_MAP = {
-  // نام‌های کانونی
   raw_si: "SI",
   raw_vc: "VC",
   raw_co: "CO",
@@ -1646,7 +1586,6 @@ var RAW_FIELD_MAP = {
   raw_cd: "CD",
   raw_ss: "SS",
   raw_ca: "CA",
-  // میراث (فرم قدیمی — رویدادهای موجود)
   raw_sim: "SI",
   raw_voc: "VC",
   raw_com: "CO",
@@ -1738,10 +1677,8 @@ function compactWechslerOutput(result) {
     flags: result.flags,
     weakDomains: result.weakDomains,
     monitoringInterval: result.monitoringInterval,
-    // T1 () — افزودنی: سیگنال/پروفایل در خروجی فشرده هم می‌آیند (compact/engineVersion دست‌نخورده)
     signals: result.signals ?? [],
     profile: result.profile ?? null,
-    // خوانش مستقل روان‌سنجی نیم‌رخ (بدون فرضیه) — hypotheses از خروجی حذف شد
     psychometrics: result.psychometrics ?? null
   };
 }

@@ -1,6 +1,3 @@
-// گیت بایند LAN موتور محلی — v1.27.20 (خواست کارفرما: موبایل‌های هم‌شبکه از مرورگر وصل شوند)
-// پیش از این: پوستهٔ Rust هرگز --bind پاس نمی‌داد → adapter روی 127.0.0.1 می‌ماند و
-// گزارش کارفرما «پورت 127.0.0.1:8787» بود. چهار پیچ در این گیت سفت می‌شود.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -10,7 +7,6 @@ describe('گیت بایند LAN موتور محلی (v1.27.20)', () => {
   it('پوستهٔ Rust ثابت DEFAULT_BIND=0.0.0.0 دارد و پرچم --bind را به adapter پاس می‌دهد', () => {
     const rs = read('desktop/src-tauri/src/engine.rs');
     expect(rs).toContain('const DEFAULT_BIND: &str = "0.0.0.0"');
-    // زنجیرهٔ spawn: --port ← --bind ← --games-port (پین ساختاری، نه فقط رشتهٔ پراکنده)
     expect(rs).toMatch(/\.arg\("--port"\)\s*\.arg\(DEFAULT_PORT\.to_string\(\)\)\s*\.arg\("--bind"\)\s*\.arg\(DEFAULT_BIND\)/s);
   });
 

@@ -1,10 +1,3 @@
-/* موج ۰ طرح ارتقای پرونده (docs/PROFILE-UPGRADE-DESIGN.md §۵ — اسکلت لولایی):
-   رجیستری تب‌محور با fallback قدیمی. قرارداد هر descriptor:
-   · key — کلید تب (همان کلید دیپ‌لینک ?tab=)
-   · mount(box, ctx) — رندر محتوای تب
-   · when?(ctx) — گیت دسترسی (RBAC موجود)؛ falsy یعنی تب به fallback قدیمی برمی‌گردد
-   قانون اسکلت لولایی: رجیستری فقط تب‌های مهاجرت‌شده را می‌شناسد؛ کلید ناشناس یا ردشده
-   توسط when به نقشهٔ قدیمی student-profile می‌افتد — هیچ گام «کل یا هیچ» وجود ندارد. */
 export function createProfileRegistry(descriptors = []) {
   const map = new Map();
   for (const d of descriptors) {
@@ -18,8 +11,6 @@ export function createProfileRegistry(descriptors = []) {
     has: (key) => map.has(key),
     get: (key) => map.get(key) ?? null,
     keys: () => [...map.keys()],
-    /* resolve: تنها نقطهٔ ورود dispatch — وقتی descriptor نیست یا when رد می‌کند null می‌دهد
-       تا پوسته به رندرر قدیمی برود (رفتار امروز عیناً حفظ می‌شود). */
     resolve: (key, ctx) => {
       const d = map.get(key);
       if (!d) return null;

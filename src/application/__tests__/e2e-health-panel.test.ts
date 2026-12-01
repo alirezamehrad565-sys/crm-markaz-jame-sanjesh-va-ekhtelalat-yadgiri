@@ -1,5 +1,3 @@
-// آزمون‌های پنل سلامت (۱.۲۵.۶۷ — ف۱ طرح ارتقا، CP-2/CP-3):
-// GET /api/health/panel فقط‌مدیر · شکل قرارداد · مُهرها → وضعیت درگاه‌ها · degraded بی‌صدا
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api, silentLogger } from '../../test/harness';
 import { createDb } from '@core/db';
@@ -34,7 +32,6 @@ describe('پنل سلامت — GET /api/health/panel (فقط‌مدیر)', () =
     expect(d.counts.client_errors_24h).toBe(0);
     expect(d.counts.rum_events_24h).toBe(0);
     expect(d.counts.bug_reports_open).toBe(0);
-    // هارنس بدون env CP → خاموش کامل، ولی شش درگاه با قرارداد کامل برمی‌گردد
     expect(d.cp_link.configured).toBe(false);
     expect(d.cp_link.channels).toHaveLength(6);
     expect(d.cp_link.channels.map((c) => c.key)).toEqual([
@@ -72,9 +69,8 @@ describe('پنل سلامت — مُهرها → وضعیت درگاه‌ها و
     expect(ann?.state).toBe('ok');
     expect(ann?.age_s).not.toBeNull();
     expect(ann?.age_s ?? 0).toBeLessThan(3600);
-    expect(pull?.state).toBe('stale'); // ده روز بی‌موفقیت از آستانهٔ ۶ساعته گذشته
+    expect(pull?.state).toBe('stale');
     expect(pull?.age_s ?? 0).toBeGreaterThan(6 * 3600);
-    // درگاه بی‌مُهر → never
     const kpi = d.cp_link.channels.find((c) => c.key === 'kpi_report');
     expect(kpi?.state).toBe('never');
   });

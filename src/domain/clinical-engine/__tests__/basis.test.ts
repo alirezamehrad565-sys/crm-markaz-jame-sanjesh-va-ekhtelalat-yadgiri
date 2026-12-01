@@ -4,7 +4,6 @@ import { engineFactsOf, PROBES } from '../infer';
 import { ALL_TARGETS_INCLUDING_REHAB } from '../targets';
 import type { EvidenceEvent } from '../types';
 
-// ─── سازنده‌های شاهد (همان قرارداد loadEvidenceEvents) ───
 
 function anamV3(values: Record<string, string>): EvidenceEvent {
   const payload: Record<string, { value: string; label: string }> = {};
@@ -55,7 +54,6 @@ function wechslerFsiq(fsiq: number, adaptDanger = false): EvidenceEvent {
 const rulesOf = (out: ReturnType<typeof basisSuggestionsOf>, targetKey: string) =>
   out.find((b) => b.targetKey === targetKey)?.rules ?? [];
 
-// ─── پوشش کتابخانه و تشخیص ───
 
 describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
   it('پوشش: هر یک از هجده هدفِ غیرتوانبخشی دست‌کم یک قاعده دارد؛ توانبخشی هیچ', () => {
@@ -75,7 +73,7 @@ describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
 
   it('پروب حساب خطر → قاعدهٔ مصورسازی عدد؛ تک‌پروب خطر + بقیه برقرار → تک‌درس', () => {
     const out = basisSuggestionsOf([
-      probe('ce-probe-calc-v1', 18, 'دوم'), // آستانهٔ خطر «دوم» = ۲۰ — ۱۸ زیر آن است
+      probe('ce-probe-calc-v1', 18, 'دوم'),
       probe('ce-probe-read-v1', 110, 'دوم'),
       probe('ce-probe-write-v1', 45, 'دوم')
     ]);
@@ -97,7 +95,7 @@ describe('کتابخانهٔ قاعدهٔ اگر-آنگاه ()', () => {
       analysis: { score: 8, band: null, answered: 10, total: 10, maxScore: 20, subscaleScores: [{ id: 'id_adapt', name: 'انطباق', score: 8, max: 20, band: null, color: 'danger' }] },
       bands: null, subscales: null
     }]);
-    expect(facts.adapt).toBe('low'); // قرارداد انطباق — مسیر ناتوانی هوشی جای قاعدهٔ دیرآموزی را می‌گیرد
+    expect(facts.adapt).toBe('low');
   });
 
   it('شرح‌حال v3: رویداد بحرانی → استرس خانوادگی؛ افت همهٔ درس‌ها → دیرآموز؛ v2 همین قاعده‌ها را فعال نمی‌کند', () => {

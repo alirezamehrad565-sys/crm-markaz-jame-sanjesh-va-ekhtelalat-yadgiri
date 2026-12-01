@@ -4,8 +4,8 @@ import { ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
-import { findAssessmentBlockConflict } from '@domain/assessment-blocks'; // ۱.۲۷.۱۵ — سد بلوک سنجش در کپی هفته (نرم، هم‌الگوی تداخل)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { findAssessmentBlockConflict } from '@domain/assessment-blocks';
 import type { AppointmentRow } from './repository';
 import type { CopyWeekInput, CopyWeekResult, UndoCopyWeekResult } from './types';
 
@@ -21,7 +21,6 @@ interface WeekCopyCtx {
 export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Promise<CopyWeekResult> {
   const { db, audit, logger, actor, input } = ctx;
 
-  /* ۱.۲۷.۴۸ — مرز هفته = شنبه (تقویم UI شنبه‌محور است؛ شرط قدیمی دوشنبه دکمهٔ کپی را همیشه می‌شکست) */
   for (const [label, ymd] of [['source_week_start', input.sourceWeekStart], ['target_week_start', input.targetWeekStart]] as const) {
     const day = new Date(`${ymd}T00:00:00.000Z`).getUTCDay();
     if (day !== 6) {
@@ -60,7 +59,6 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
   }
 
   const ids = sourceRows.map((r) => r.id);
-  /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی: کپی هفتهٔ پر (≤ ۷روز × ظرفیت روزانه) از سقف ۱۰۰ بایند D1 می‌گذرد */
   const studentRows: { appointment_id: string; student_id: string; facet_id: string | null }[] = [];
   for (const chunk of inParamChunks(ids)) {
     studentRows.push(...await db.query<{ appointment_id: string; student_id: string; facet_id: string | null }>(
@@ -101,8 +99,6 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
       });
       continue;
     }
-    // ۱.۲۷.۱۵ — سد بلوک سنجش: نوبتِ درمانگرِ درگیر به درون بازهٔ رزرو کپی نمی‌شود؛
-    // هم‌قرارداد سدِ تکی: بلوک با فهرست برای همهٔ نقش‌ها، بلوک بدون فهرست برای درمانگر/منشی
     const blockHit = await findAssessmentBlockConflict(db, { startAt: newStart, endAt: newEnd }, row.staff_id);
     if (blockHit && (blockHit.kind === 'involved' || (actor.role !== 'manager' && actor.role !== 'supervisor'))) {
       conflicts.push({
@@ -158,10 +154,6 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
 export async function undoCopyWeek(ctx: WeekCopyCtx & { batchId: string }): Promise<UndoCopyWeekResult> {
   const { db, audit, logger, actor, batchId } = ctx;
 
-  /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — یک پرس‌وجو، همهٔ نگهبان‌ها. تا اینجا فقط «attendance != pending»
-     سد می‌شد: یادداشت جلسه و نسخهٔ ویرایش‌شده بی‌صدا پاک می‌شدند، و ردیفِ دارای گزارش جلسه یا
-     ارجاع لیست انتظار کل batch را با خطای FK (۵۰۰) می‌شکست. حالا هر نوبتِ دارای سابقه نگه داشته
-     می‌شود و فقط بقیهٔ دسته حذف می‌شوند (هم‌نگهبان‌های remove تکی). */
   interface BatchRow {
     id: string;
     staff_id: string;

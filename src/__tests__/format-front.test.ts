@@ -1,5 +1,4 @@
-// format.js در public/assets/js است — عمداً خارج از تایپ‌چک TS؛ import با @ts-ignore.
-// @ts-ignore — فایل.js فرانت، خارج از include تایپ‌اسکریپت است
+// @ts-ignore
 import { enDigits, formatJalaliNumeric, formatStoredJalaliNumeric, jalaliMonthLength, parseJalaliInput, storedDateKind, toUtcIso, tehranTimeOfIso, tehranYmdOfIso } from '../../public/assets/js/format.js';
 
 describe('toUtcIso (نرمال‌ساز ضد-TZ)', () => {
@@ -99,8 +98,8 @@ describe('parseJalaliInput (ورودی آزاد تاریخ تقویم فرم‌�
     expect(parseJalaliInput('۱۴۰۲.۵.۱۴')).toBe(expected);
     expect(parseJalaliInput('۱۴۰۲ ۵ ۱۴')).toBe(expected);
     expect(parseJalaliInput('۱۴۰۲،۵،۱۴')).toBe(expected);
-    expect(parseJalaliInput('۱۴۰۲۰۵۱۴')).toBe(expected); // فشردهٔ ۸رقمی
-    expect(parseJalaliInput('١٤٠٢/٥/١٤')).toBe(expected); // رقم عربی
+    expect(parseJalaliInput('۱۴۰۲۰۵۱۴')).toBe(expected);
+    expect(parseJalaliInput('١٤٠٢/٥/١٤')).toBe(expected);
   });
 
   test('مرز ماه/روز — ۱۴۰۲/۸/۵ = 2023-10-27 (آبان)', () => {
@@ -108,20 +107,20 @@ describe('parseJalaliInput (ورودی آزاد تاریخ تقویم فرم‌�
   });
 
   test('روز نامعتبر: ۳۰ اسفند سال غیرکبیسه رد می‌شود (گردش کامل)', () => {
-    expect(parseJalaliInput('1402/12/30')).toBeNull(); // ۱۴۰۲ کبیسه نیست
-    expect(parseJalaliInput('1403/12/30')).toBe('2025-03-20'); // ۱۴۰۳ کبیسه است
+    expect(parseJalaliInput('1402/12/30')).toBeNull();
+    expect(parseJalaliInput('1403/12/30')).toBe('2025-03-20');
   });
 
   test('ورودی‌های نامعتبر → null', () => {
     expect(parseJalaliInput('abc')).toBeNull();
-    expect(parseJalaliInput('1402/13/01')).toBeNull(); // ماه ۱۳
-    expect(parseJalaliInput('1402/0/5')).toBeNull(); // ماه صفر
+    expect(parseJalaliInput('1402/13/01')).toBeNull();
+    expect(parseJalaliInput('1402/0/5')).toBeNull();
     expect(parseJalaliInput('1402/5/32')).toBeNull();
-    expect(parseJalaliInput('1402/5')).toBeNull(); // ناقص
-    expect(parseJalaliInput('02/05/14')).toBeNull(); // سال ۲رقمی
-    expect(parseJalaliInput('1402051')).toBeNull(); // فشردهٔ ۷رقمی مبهم
-    expect(parseJalaliInput('1200/1/1')).toBeNull(); // خارج از بازهٔ ۱۳۰۰–۱۵۰۰
-    expect(parseJalaliInput('2026/01/01')).toBeNull(); // سال میلادی تایپ‌شده
+    expect(parseJalaliInput('1402/5')).toBeNull();
+    expect(parseJalaliInput('02/05/14')).toBeNull();
+    expect(parseJalaliInput('1402051')).toBeNull();
+    expect(parseJalaliInput('1200/1/1')).toBeNull();
+    expect(parseJalaliInput('2026/01/01')).toBeNull();
   });
 });
 

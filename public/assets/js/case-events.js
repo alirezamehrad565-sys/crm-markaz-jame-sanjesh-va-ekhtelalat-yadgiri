@@ -5,7 +5,7 @@ import { TOOL_GUIDES } from './clinical-content.js';
 import { jalaliDateInput } from './jalali-picker.js';
 import { session } from './api.js';
 import { typeIconNode } from './case-event-icons.js';
-import { wechslerEventAnalysisSection } from './wechsler-profile.js'; // — نیم‌رخ کامل وکسلر در مودال
+import { wechslerEventAnalysisSection } from './wechsler-profile.js';
 const STATUS_LABELS = { draft: 'پیش‌نویس', completed: 'ثبت‌شده', pending_family: 'در انتظار خانواده', cancelled: 'لغوشده' };
 
 function studentLabel(student) {
@@ -21,7 +21,7 @@ function readLastTypeId() {
 }
 
 function writeLastTypeId(typeId) {
-  try { localStorage.setItem(lastTypeKey(), typeId); } catch { /* بی‌خیال */ }
+  try { localStorage.setItem(lastTypeKey(), typeId); } catch {}
 }
 
 export async function fetchCaseEventTypes(activeOnly = true) {
@@ -58,9 +58,6 @@ export async function openCaseEventForm({ student, appointmentId = null, onSaved
     toast('هنوز نوعی رویداد ساخته نشده — مدیر از «فرم‌ها و پرسش‌نامه‌ها» نوع بسازد.');
     return;
   }
-  /* ۱.۲۷.۵۷ — موج B: prefill «ادامه از جلسهٔ قبل» — تعریف فیلدهای فرم قبلی همین‌جا حل می‌شود چون
-     کتابخانهٔ انواع این‌جاست؛ پرونده فقط ارجاع می‌فرستد (eventTypeId + at + payload).
-     در اسکوپ مشترکِ هر دو مسیر (onlyKeys و preferred) — نه داخل یک شاخه */
   const previousEvent = previousEventRef
     ? (() => {
         const t = types.find((x) => x.id === previousEventRef.eventTypeId) ?? null;
@@ -84,9 +81,6 @@ export async function openCaseEventForm({ student, appointmentId = null, onSaved
   }
 
   try {
-    /* ۱.۲۷.۶۰ — نقد §۶: فرم گزارش مستقیم باز می‌شود — با defaultTypeId (نوع جلسهٔ قبل)،
-       defaultTypeKey (کلید پایدار مثل intervention) یا آخرین نوع انتخابی؛ فقط فرم درمانگر
-       مستقیم باز می‌شود — چک‌لیست خانواده/معلم باید از مسیر «ارسال با بله» برود */
     const wanted = defaultTypeId
       ? (types.find((t) => t.id === defaultTypeId) ?? null)
       : defaultTypeKey
@@ -219,7 +213,6 @@ function openTypePicker({ student, appointmentId = null, onSaved, allTypes, occu
                   el('span', { class: 'cell-sub' }, t.description || PURPOSE[t.category] || '')),
                 el('span', { class: `badge ${fillTargetOf(t).badgeClass} typegrid__badge` }, fillTargetOf(t).label)
                 ),
-                // — : «پشتوانهٔ علمی و نحوهٔ استفاده» زیر هر کارت چک‌لیست
                 scienceNote(TOOL_GUIDES[t.key])
               )
             )
@@ -265,7 +258,6 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
       if (intro) {
         form.prepend(el('div', { class: 'form-intro', style: { gridColumn: '1 / -1' } }, intro));
       }
-      // — : بلوک تاشوی «پشتوانهٔ علمی و نحوهٔ استفاده» — بالای فیلدها، بین معرفی و فرم
       const guideNode = scienceNote(TOOL_GUIDES[type.key]);
       if (guideNode) {
         guideNode.style.gridColumn = '1 / -1';
@@ -288,7 +280,7 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
           }, 'تغییر نوع فرم')
         : null;
       const bar = el('div', {
-        class: 'muted form-grid__bar', // — grid-column: 1/-1 (اسپن ثابت در گرید تک‌ستونیِ موبایل بهم می‌ریخت)
+        class: 'muted form-grid__bar',
         style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: 'var(--fs-xs)', margin: '0 0 var(--sp-2)' }
       },
         icon('calendar', 13),
@@ -298,8 +290,6 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
         changeBtn
       );
       form.prepend(bar);
-      /* ۱.۲۷.۵۷ — موج B: بلوک «ادامه از جلسهٔ قبل» — پاسخ‌های جلسهٔ پیشین را نشان می‌دهد و با اجازهٔ
-         کاربر فقط فیلدهای خالی را پر می‌کند؛ هیچ‌چیز بی‌اجازه بازنویسی نمی‌شود */
       if (previousEvent) {
         const values = previousEvent.payload ?? {};
         const val = (k) => { const raw = values[k]?.value ?? values[k]; return (raw == null || String(raw).trim() === '') ? null : String(raw); };
@@ -350,7 +340,6 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
             if (input && input.value && String(input.value).trim() !== '') answered += 1;
           }
           progressText.textContent = `پاسخ داده‌شده: ${fa(answered)} از ${fa(countable.length)}`;
-          // E1: scaleX به‌جای width — آپدیت با هر کلید فقط composite می‌شود نه layout
           progressBar.firstChild.style.transform = `scaleX(${Math.round((answered * 100) / countable.length) / 100})`;
         };
         form.addEventListener('change', update);
@@ -359,7 +348,7 @@ function openDynamicForm({ student, type, occurredYmd, appointmentId, onSaved, a
         update();
       }
     }
-  } catch { /* تزریق نوار حیاتی نیست */ }
+  } catch {}
 }
 
 async function submitEvent({ student, type, occurredYmd, appointmentId, values, draft, onSaved }) {
@@ -377,7 +366,7 @@ async function submitEvent({ student, type, occurredYmd, appointmentId, values, 
     }
   }
   const res = await api.post(`/api/students/${student.id}/case-events`, body);
-  if (!draft) writeLastTypeId(type.id); // — دفعهٔ بعد مستقیم همین فرم باز شود
+  if (!draft) writeLastTypeId(type.id);
   toast(draft ? 'پیش‌نویس ذخیره شد — بعداً از جزئیات نهایی کنید' : 'گزارش روی خط زمانی ثبت شد');
   onSaved?.(res.data);
 }
@@ -500,9 +489,6 @@ function surveyConcernTone(level) {
   return level === 'high' ? 'error' : level === 'medium' ? 'warning' : 'success';
 }
 
-/* ۱.۲۷.x — تحلیل ساختاری نظرسنجی خانواده (analysis.survey از سمت سرور): بج سطح کلی،
-   پاراگراف تفسیر توصیفی، نرخ نشانه‌ها به تفکیک بخش فرم و گویه‌های نشانه‌دار؛
-   فرم بدون بخش‌بندی فقط بج و تفسیر می‌گیرد — نوار تک‌حیطه‌ای تکرارِ بج است */
 function surveyAnalysisSection(sv) {
   const wrap = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '12px' } });
   if (sv.level) wrap.appendChild(el('div', {
@@ -544,13 +530,11 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
   const body = el('div', {});
 
   const head = el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' } },
-    /* S2-12: برچسب وضعیت تک‌منبع از STATUS_LABELS (قبلاً «تکمیل شد» + «ثبت‌شده» پشت‌سرهم بود) */
     (() => {
       const STATUS_TONE = { draft: 'warning', completed: 'success', pending_family: 'primary', cancelled: 'error' };
       return el('span', { class: `badge badge--${STATUS_TONE[event.status] ?? 'neutral'}` }, STATUS_LABELS[event.status] ?? event.status);
     })(),
     el('span', { class: 'cell-sub' }, formatJalaliDateTime(event.occurredAt)),
-    // پاسخ‌دهندهٔ واقعی (خانواده/معلم) جدا از ثبت‌کنندهٔ درمانگر؛ دیگر «ثبت: درمانگر» برای پاسخ خانواده گمراه‌کننده نیست
     event.filledByChatId
       ? el('span', { class: 'badge badge--accent' },
           event.payload?.['teacher_name']?.value ? `پاسخ معلم: ${event.payload['teacher_name'].value}` : 'پاسخ خانواده')
@@ -561,8 +545,6 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
 
   const a = event.analysis;
   if (a && a.survey) {
-    /* ۱.۲۷.x — فرم‌های چندحیطه‌ای بدون باندِ کل تحلیل ساختاری دارند؛ مسیر قدیمیِ «امتیاز تحلیل:
-       ۰ از ۰» + نیم‌رخ سبز بی‌باند گمراه‌کننده بود و جای خود را به همین بخش می‌دهد */
     body.appendChild(surveyAnalysisSection(a.survey));
   }
   if (event.analysis) {
@@ -571,13 +553,13 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
     if (!a.survey) {
       body.appendChild(el('div', {
         class: `badge badge--${bandTone}`,
-        style: { fontSize: 'var(--fs-xs)', padding: '8px 12px', marginBottom: '12px' } /* px خام → توکن (S2-13) */
+        style: { fontSize: 'var(--fs-xs)', padding: '8px 12px', marginBottom: '12px' }
       }, `امتیاز تحلیل: ${fa(event.analysis.score)} از ${fa(maxTotal)}${event.analysis.band ? ` — ${event.analysis.band}` : ''}`));
     }
 
     if (a.interpretation && !a.survey) {
       body.appendChild(el('div', {
-        style: { background: 'var(--surface-2)', borderRadius: 'var(--radius-md)', padding: '12px 14px', marginBottom: '12px', whiteSpace: 'pre-wrap', fontSize: 'var(--fs-xs)', lineHeight: 'var(--lh-relaxed)' } /* */
+        style: { background: 'var(--surface-2)', borderRadius: 'var(--radius-md)', padding: '12px 14px', marginBottom: '12px', whiteSpace: 'pre-wrap', fontSize: 'var(--fs-xs)', lineHeight: 'var(--lh-relaxed)' }
       },
       el('b', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } }, icon('compass', 14), 'تفسیر خودکار سامانه'),
       a.interpretation));
@@ -587,7 +569,7 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
         el('b', { style: { fontSize: 'var(--fs-xs)' } }, 'نیمرخ زیرمقیاس‌ها'));
       for (const s of a.subscaleScores) {
         const pct = s.max > 0 ? Math.round((s.score / s.max) * 100) : 0;
-        const barColor = s.color === 'danger' ? 'var(--danger)' : s.color === 'warn' ? 'var(--warning)' : 'var(--success)'; /* fallback خارج از پالت حذف شد */
+        const barColor = s.color === 'danger' ? 'var(--danger)' : s.color === 'warn' ? 'var(--warning)' : 'var(--success)';
         subWrap.appendChild(el('div', {},
           el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-2xs)', marginBottom: '3px' } },
             el('span', {}, s.name),
@@ -603,14 +585,12 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
         `آیتم بحرانی (${fa(a.flags.length)}): ${a.flags.map((fl) => fl.label).join('، ')}`));
     }
 
-    /* ۱.۲۵.۵۹ — پایش در خانهٔ نسخهٔ ۲: «هم‌سویی با جمع‌بندی تشخیصی» — سازه‌های درگیرِ
-       آخرین جمع‌بندی (اسنپ‌شاتِ لحظهٔ ارسال) کنار نمرهٔ همان کانون در همین پایش می‌نشینند */
     if (event.typeKey === 'ce-home-monitor-v2') {
       let focus = null;
       try {
         const raw = event.payload?.['_monitor_focus']?.value;
         if (raw) focus = JSON.parse(String(raw));
-      } catch { /* اسنپ‌شات معیوب = بدون بلوک هم‌سویی */ }
+      } catch {}
       if (focus && Array.isArray(focus.items) && focus.items.length > 0) {
         const subById = new Map((a.subscaleScores ?? []).map((s) => [s.id, s]));
         const rows = focus.items.map((f) => {
@@ -652,9 +632,9 @@ export function openCaseEventDetail(event, { onChanged } = {}) {
     try {
       const c = JSON.parse(String(payload['engine_output'].value));
       if (c && c.ok) wEng = c;
-    } catch {} /* نرم — JSON خراب → پیش‌فرض */
+    } catch {}
   }
-  const keys = Object.keys(payload).filter((k) => k !== 'engine_output' && !k.startsWith('_') && payload[k] && String(payload[k].value ?? '').length > 0); /* ۱.۲۵.۵۹: کلیدهای رزرو (_) نمایشی نیستند */
+  const keys = Object.keys(payload).filter((k) => k !== 'engine_output' && !k.startsWith('_') && payload[k] && String(payload[k].value ?? '').length > 0);
   if (wEng) {
     const wSection = wechslerEventAnalysisSection(wEng);
     if (wSection) body.appendChild(wSection);
@@ -938,7 +918,6 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
     }
   });
 
-  // — : «پشتوانهٔ علمی و نحوهٔ استفاده» چک‌لیست انتخابی — با تغییر قالب به‌روز می‌شود
   try {
     const grids = document.querySelectorAll('.modal .form-grid');
     const form = grids[grids.length - 1];
@@ -956,7 +935,7 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
       else form.prepend(wrap);
       form.addEventListener('change', renderGuide);
     }
-  } catch { /* تزریق راهنما حیاتی نیست */ }
+  } catch {}
 }
 
 function openTeacherLinkResult({ link, teacherName, student }) {
@@ -985,9 +964,6 @@ function openTeacherLinkResult({ link, teacherName, student }) {
   });
 }
 
-// — : ارسال گروهی فرم‌های انتخابی پلن — منطق تازهٔ زیر نتیجهٔ وکسلر:
-// درمانگر فرم‌های لازم (رفتاری تا ملاک‌های DSM تا توجه) را تیک می‌زند و همه یک‌جا برای خانواده/معلم می‌رود؛
-// هر فرم رویداد و لینک امن مستقل خودش را می‌گیرد (جایگزین «فرم جامع» چندبخشی).
 export async function openChecklistBatchSendModal({ student, types, onDone }) {
   if (!canCreateCaseEvents()) {
     toast('ثبت چک‌لیست برای نقش شما فعال نیست');
@@ -1033,7 +1009,7 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
       cb,
       el('span', { style: { flex: '1', minWidth: '0' } },
         el('b', { style: { fontSize: '13px', display: 'block' } }, t.title),
-        el('span', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)' } }, t.description || '')), /* S2-14 */
+        el('span', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)' } }, t.description || '')),
       el('span', { class: `badge ${target.badgeClass}`, style: { flex: 'none', alignSelf: 'center' } }, target.label)
     );
   };
@@ -1048,7 +1024,7 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
     ...teacherOptions.map((o) => el('option', { value: o.value }, o.label)));
   const newName = el('input', { class: 'input', type: 'text', maxlength: 120, placeholder: 'نام و نام خانوادگی معلم' });
   const newClass = el('input', { class: 'input', type: 'text', maxlength: 120, placeholder: 'کلاس/درس (اختیاری)' });
-  const newContact = el('input', { class: 'input', type: 'text', maxlength: 60, dir: 'auto', placeholder: 'راه ارتباطی (اختیاری)' }); /* ۱.۲۵.۰۵: dir=auto — placeholder فارسی راست‌چین، شماره/شناسه لاتین چپ‌چین (قبلاً placeholder فارسی داخل ltr به‌هم می‌ریخت) */
+  const newContact = el('input', { class: 'input', type: 'text', maxlength: 60, dir: 'auto', placeholder: 'راه ارتباطی (اختیاری)' });
   const newWrap = el('div', { style: { display: 'none', flexDirection: 'column', gap: '6px', marginTop: '6px' } }, newName, newClass, newContact);
   teacherSel.addEventListener('change', () => {
     newWrap.style.display = teacherSel.value === '__new__' ? 'flex' : 'none';
@@ -1159,7 +1135,6 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
           item.sent = send.data?.sent ?? 0;
           item.link = send.data?.link ?? null;
         } catch (err) {
-          // چت کلاس متصل نیست — برای فرم معلم لینک صادر می‌شود تا دستی برسد
           if (teacherName && audience !== 'family') {
             const issued = await api.post(`/api/case-events/${created.data.id}/teacher-link`, {
               teacher_name: teacherName,

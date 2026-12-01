@@ -1,12 +1,9 @@
-// «طرح درمان»: جایگزین کامل «مدیریت قالب‌ها» — نویسندهٔ کارت‌محورِ جلسه‌به‌جلسه
-// هدف/معیار هر جلسه + هفت نوع کارت + کتابخانهٔ «کارت‌های آماده» (ریبرند) + کارت‌های قبلی تیم + کپی طرح
 import { api } from '../api.js';
 import { el, icon, toast, toastError, confirmModal, openModal, emptyState, skeletonState, errorState } from '../ui.js';
 import { fa } from '../format.js';
 import { session } from '../api.js';
 import { cardListEditor } from '../plan-cards.js';
 import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS } from '../clinical-content.js';
-import { loadLibraryEntryIndex, entryTitleMap, entryKeyOf, resolveEntryTitles, entryTitleChip } from '../global-search.js'; /* P1 — join کلید خام مدخل → عنوان */
 
 const PROTOCOL_LABELS = { rehab: 'توانبخشی', learning: 'اختلال یادگیری', slow_learner: 'دیرآموز', mental_ot: 'کاردرمانی ذهنی' };
 
@@ -24,7 +21,6 @@ function canUse() {
   return Boolean(session.user && ['manager', 'therapist'].includes(session.user.role));
 }
 
-// ─── ویرایشگر طرح درمان (ساخت/ویرایش/کپی) ───
 function openEditor(tpl, targets, { onSaved }) {
   const isNew = !tpl;
   const copyMode = Boolean(tpl && tpl.__copy);
@@ -38,11 +34,11 @@ function openEditor(tpl, targets, { onSaved }) {
   };
 
   const addSessionBlock = (data = {}, { open = false } = {}) => {
-    const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: ارزیابی پایهٔ خواندن و تنظیم هدف', 'aria-label': 'عنوان جلسه' }); /* S6-06 */
+    const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: ارزیابی پایهٔ خواندن و تنظیم هدف', 'aria-label': 'عنوان جلسه' });
     titleInput.value = data.title ?? '';
-    const planTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'هدف این جلسه چیست؟ (مثلاً: تفکیک آواهای اول واژه با ۸۰٪ درستی)', 'aria-label': 'هدف جلسه' }); /* S6-06 */
+    const planTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'هدف این جلسه چیست؟ (مثلاً: تفکیک آواهای اول واژه با ۸۰٪ درستی)', 'aria-label': 'هدف جلسه' });
     planTa.value = data.plan ?? '';
-    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ، دو جلسهٔ پیاپی)', 'aria-label': 'معیار تسلط جلسه' }); /* S6-06 */
+    const critTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'معیار تسلط — چطور بفهمیم جلسه موفق بود؟ (مثلاً: ۸۰٪ ایتم‌های پراپ، دو جلسهٔ پیاپی)', 'aria-label': 'معیار تسلط جلسه' });
     critTa.value = data.criterion ?? '';
     const cards = cardListEditor({ items: data.items ?? [], showDone: false, canEdit: true });
 
@@ -52,7 +48,7 @@ function openEditor(tpl, targets, { onSaved }) {
     const block = el('div', { class: `tpl-session${open ? ' is-open' : ''}`, draggable: true },
       el('div', { class: 'tpl-session__head' },
         el('span', { class: 'tpl-session__grip', title: 'جابه‌جایی جلسه' }, icon('grip', 14)),
-        el('button', { class: 'tpl-session__toggle', type: 'button', title: 'نمایش/بستن فیلدهای این جلسه', 'aria-expanded': String(open), /* S6-05 */
+        el('button', { class: 'tpl-session__toggle', type: 'button', title: 'نمایش/بستن فیلدهای این جلسه', 'aria-expanded': String(open),
           onclick: (ev) => {
             block.classList.toggle('is-open');
             ev.currentTarget.setAttribute('aria-expanded', block.classList.contains('is-open') ? 'true' : 'false');
@@ -60,8 +56,6 @@ function openEditor(tpl, targets, { onSaved }) {
           el('span', { class: 'tpl-session__num' }, ''),
           ttlPreview,
           el('span', { class: 'tpl-session__chev', 'aria-hidden': 'true' }, icon('chevL', 14))),
-        /* ۱.۲۵.۱۰ — دکمهٔ بالا/پایین: ترتیب جلسه‌ها روی لمسی هم قابل عوض‌کردن است
-           (درگ HTML5 روی صفحهٔ لمسی کار نمی‌کند)؛ همان ترتیب DOM/ذخیره را عوض می‌کنند. */
         el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به بالا', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به بالا`,
           onclick: () => { const p = block.previousElementSibling; if (p) { sessionBlocks.insertBefore(block, p); renumber(); } } }, icon('chevU', 13)),
         el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به پایین', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به پایین`,
@@ -82,12 +76,11 @@ function openEditor(tpl, targets, { onSaved }) {
     });
     if (sessionBlocks.children.length >= 100) { toast('حداکثر ۱۰۰ جلسه در هر طرح جا می‌شود — برای ادامه، یکی از جلسه‌های پایین را حذف کنید'); return; }
 
-    // درگ‌ودراپ جلسه‌ها — ترتیب همان ترتیب DOM و همان ترتیب ذخیره
     block.addEventListener('dragstart', (e) => {
       dragKey = block;
       block.classList.add('is-dragging');
       e.dataTransfer.effectAllowed = 'move';
-      try { e.dataTransfer.setData('text/plain', 'tpl-session'); } catch { /* اجباری نیست */ }
+      try { e.dataTransfer.setData('text/plain', 'tpl-session'); } catch {}
     });
     block.addEventListener('dragend', () => { block.classList.remove('is-dragging'); });
     block.addEventListener('dragover', (e) => {
@@ -103,15 +96,15 @@ function openEditor(tpl, targets, { onSaved }) {
     renumber();
   };
 
-  const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: خواندن — چرخهٔ هشت‌جلسه‌ای آگاهی واجی', 'aria-label': 'عنوان طرح' }); /* S6-06 */
+  const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: خواندن — چرخهٔ هشت‌جلسه‌ای آگاهی واجی', 'aria-label': 'عنوان طرح' });
   titleInput.value = copyMode ? `${source.title} — کپی` : (editing?.title ?? '');
-  const descTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'توضیح کوتاه طرح — برای انتخاب بین طرح‌های مشابه', 'aria-label': 'توضیح طرح' }); /* S6-06 */
+  const descTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'توضیح کوتاه طرح — برای انتخاب بین طرح‌های مشابه', 'aria-label': 'توضیح طرح' });
   descTa.value = source?.description ?? '';
-  const protocolSel = el('select', { class: 'select', 'aria-label': 'پروتکل' }, /* S6-06 */
+  const protocolSel = el('select', { class: 'select', 'aria-label': 'پروتکل' },
     el('option', { value: '' }, 'بدون پروتکل'),
     ...Object.entries(PROTOCOL_LABELS).map(([k, v]) => el('option', { value: k }, v)));
   protocolSel.value = source?.protocol ?? '';
-  const targetSel = el('select', { class: 'select', 'aria-label': 'هدف پیش‌فرض' }, /* S6-06 */
+  const targetSel = el('select', { class: 'select', 'aria-label': 'هدف پیش‌فرض' },
     el('option', { value: '' }, 'بدون هدف پیش‌فرض — انتخاب هنگام ساخت مسیر'),
     ...targets.map((t) => el('option', { value: t.key }, t.title)));
   targetSel.value = source?.targetKey ?? '';
@@ -136,7 +129,7 @@ function openEditor(tpl, targets, { onSaved }) {
   async function onSave() {
     if (saveBtn.disabled) return;
     const title = titleInput.value.trim();
-    if (title.length < 2) { toast('عنوان طرح را بنویسید'); titleInput.setAttribute('aria-invalid', 'true'); titleInput.focus(); return; } /* S6-08 */
+    if (title.length < 2) { toast('عنوان طرح را بنویسید'); titleInput.setAttribute('aria-invalid', 'true'); titleInput.focus(); return; }
     titleInput.removeAttribute('aria-invalid');
     const sessions = [...sessionBlocks.children].map((b) => b._collect()).filter((s) => s.title);
     const payload = {
@@ -194,11 +187,8 @@ export async function renderTreatmentPlans(container) {
     container.replaceChildren(emptyState({ iconName: 'alert', title: 'دسترسی مجاز نیست', hint: 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.' }));
     return;
   }
-  container.replaceChildren(skeletonState('cards', 3)); // اسکلت فقط برای سوارشدن نما (ناوبری)
+  container.replaceChildren(skeletonState('cards', 3));
 
-  /* ۱.۲۵.۰۴ جریان پیوسته: هدف‌های بالینی (واژه‌نامهٔ ثابت) یک‌بار در مونت واکشی می‌شود؛
-     ذخیره/غیرفعال‌سازی/کپی فقط ناحیهٔ فهرست (data-zone) را با پالس نرم و واکشی قالب‌ها تازه می‌کند —
-     قبلاً هر ذخیره کل نما را با اسکلت بازمی‌ساخت و سربرگ و دکمهٔ «طرح جدید» هم دوباره ساخته می‌شد. */
   let targets;
   try {
     targets = (await api.get('/api/clinical-targets')).data ?? [];
@@ -226,12 +216,7 @@ export async function renderTreatmentPlans(container) {
     zone.classList.add('is-loading');
     let templates;
     try {
-      /* P1 — join گزارش: نمایهٔ مدخل‌های منتشرشده هم‌زمان با قالب‌ها می‌آید (یک fetch کش‌شدهٔ ماژول؛
-         خطای نمایه list را نمی‌شکند — join با کلید کوتاه‌شده می‌ماند) */
-      const [tplRes] = await Promise.all([
-        api.get('/api/pathway-templates'),
-        loadLibraryEntryIndex()
-      ]);
+      const tplRes = await api.get('/api/pathway-templates');
       templates = tplRes.data ?? [];
     } catch (err) {
       if (!zone.isConnected) return;
@@ -243,13 +228,7 @@ export async function renderTreatmentPlans(container) {
     if (!zone.isConnected) return;
     zone.classList.remove('is-loading');
     zone.removeAttribute('aria-busy');
-    /* P1 — Map خالص کلید→عنوان از نمایهٔ کش‌شده؛ cacheMap null = نمایه نیامده → کلید کوتاه‌شده */
-    const libCache = entryTitleMap(); // Map|null
-    const entryTitles = resolveEntryTitles(
-      (templates ?? []).flatMap((t) => (t.sessions ?? []).flatMap((s) => s.items ?? [])),
-      libCache
-    );
-    zone.replaceChildren(...buildList(templates, targets, refresh, { titles: entryTitles, ready: libCache != null }));
+    zone.replaceChildren(...buildList(templates, targets, refresh));
   }
 
   function refresh() { load(); }
@@ -257,7 +236,7 @@ export async function renderTreatmentPlans(container) {
   await load();
 }
 
-function buildList(templates, targets, refresh, libJoin = { titles: new Map(), ready: false }) {
+function buildList(templates, targets, refresh) {
   const cards = templates.map((t) => {
     const itemsCount = (t.sessions ?? []).reduce((sum, s) => sum + (s.items?.length ?? 0), 0);
     const linkedCount = (t.sessions ?? []).reduce((sum, s) => sum + (s.items ?? []).filter((it) => it.linkId).length, 0);
@@ -269,23 +248,13 @@ function buildList(templates, targets, refresh, libJoin = { titles: new Map(), r
           t.targetKey ? el('span', { class: 'badge badge--neutral' }, 'هدف پیش‌فرض') : null,
           el('span', { class: 'badge badge--neutral' }, `${fa((t.sessions ?? []).length)} جلسه`),
           itemsCount ? el('span', { class: 'badge badge--neutral' }, `${fa(itemsCount)} کارت`) : null,
-          linkedCount ? el('span', { class: 'badge badge--accent' }, `${fa(linkedCount)} پیوسته به کتابخانه`) : null),
+          linkedCount ? el('span', { class: 'badge badge--accent' }, `${fa(linkedCount)} پیوسته به بانک تمرین‌ها`) : null),
         t.description ? el('div', { class: 'cell-sub' }, t.description) : null,
         (t.sessions ?? []).length ? el('div', { class: 'tpl-card__sessions' },
           ...t.sessions.map((s, i) => el('div', { class: 'tpl-card__session' },
             el('b', {}, `جلسهٔ ${fa(i + 1)} — ${s.title}`),
-            /* P1 — کارتی که متنِ آن کلید خام lib-… است (یا متن خالی با entryKey) → چیپ عنوان مدخل با کلیک → ریدر؛
-               متن اسنپ‌شاتِ عنوان انسانی دست‌نخورده می‌ماند. ۴۰۴/ناموجود → «مدخل حذف‌شده» (الگوی نرم). */
-            ...(s.items ?? []).map((it) => {
-              const key = entryKeyOf(it);
-              const showsRawKey = key && (String(it.text ?? '').trim() === '' || key === String(it.text ?? '').trim());
-              const chip = showsRawKey ? entryTitleChip(it, libJoin.titles, libJoin.ready) : null;
-              return chip
-                ? el('span', { class: `path-session__item path-session__item--${it.type}` },
-                    SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, chip)
-                : el('span', { class: `path-session__item path-session__item--${it.type}` },
-                    SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, it.text);
-            })))
+            ...(s.items ?? []).map((it) => el('span', { class: `path-session__item path-session__item--${it.type}` },
+              SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, it.text))))
         ) : null),
       el('div', { class: 'tpl-card__actions' },
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => openEditor(t, targets, { onSaved: refresh }) },
@@ -309,7 +278,7 @@ function buildList(templates, targets, refresh, libJoin = { titles: new Map(), r
               refresh();
             } catch (err) { toastError(err); }
           }
-        }, icon('pause', 13), 'غیرفعال‌سازی')) /* S6-03 */
+        }, icon('pause', 13), 'غیرفعال‌سازی'))
     );
   });
   return [

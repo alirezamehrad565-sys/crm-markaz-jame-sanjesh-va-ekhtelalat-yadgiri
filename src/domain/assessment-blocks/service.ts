@@ -1,24 +1,12 @@
-// src/domain/assessment-blocks/service.ts — ۱.۲۷.۱۴ بلوک نوبت سنجش (خواست کارفرما)
-//
-// مدیر بازهٔ «از ساعت — تا ساعت» برای سنجش رزرو می‌کند و درمانگران درگیر را ثبت می‌کند.
-// ۱.۲۷.۱۵ — خواست کارفرما: بلوک با فهرست درمانگر، فقط نوبتِ همان درمانگرها را سد می‌کند و
-// این سد برای «هیچ نقشی» رد شدنی نیست — حتی مدیر/ناظر (سنجشِ خودِ مدیر، خودِ همین بلوک است).
-// بلوک بدون فهرست = سدِ زمانیِ کل بازه برای درمانگر/منشی (رفتار ۱.۲۷.۱۴؛ مدیر/ناظر معاف).
-// سدِ سخت در create/move/resize سرویس نوبت و نرم (تداخل شمرده‌شده) در کپی هفته اعمال می‌شود.
-//
-// تداخل با آفست ثابت +3:30 تهران محاسبه می‌شود (tehranMinuteWindow — سامانه DST ندارد،
-// هم‌قرارداد tehranDayRange). بلوک‌ها فقط برای «آیندهٔ ثبت» سد هستند؛ نوبت‌های موجود دست‌نخورده
-// می‌مانند (مدیر خودش لغو/جابه‌جا می‌کند).
 import { ConflictError, NotFoundError, ValidationError } from '@core/errors';
 import { tehranMinuteWindow, tehranYmdOf, minuteToLabel } from '@core/shared';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۷.۱۴ — دروازهٔ IN-list (هم‌الگوی appointment-core)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type { AuthContext } from '@core/shared';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { AssessmentBlock, AssessmentBlockCreateInput, AssessmentBlockDeps, AssessmentBlockPatchInput } from './types';
 
-/** id مانند بقیهٔ domain با crypto جهانی (هم‌الگوی appointment-core — سازگار Workers و Node) */
 const newId = (): string => crypto.randomUUID();
 
 interface BlockRow {
@@ -41,7 +29,7 @@ function rowToBlock(r: BlockRow): AssessmentBlock {
     const parsed: unknown = JSON.parse(r.therapist_ids ?? '[]');
     if (Array.isArray(parsed)) therapistIds = parsed.filter((x): x is string => typeof x === 'string');
   } catch {
-    therapistIds = []; // ردیف خراب → خالی؛ سد به حالت «بدون فهرست» می‌افتد (سدِ زمانی محافظه‌کارانه)
+    therapistIds = [];
   }
   return {
     id: r.id,
@@ -57,7 +45,6 @@ function rowToBlock(r: BlockRow): AssessmentBlock {
   };
 }
 
-/** روزهای تهران که پنجرهٔ [startAt,endAt) به آن‌ها می‌خورد — نوبت ≤۲۴۰ دقیقه است، بیشینه ۲ روز */
 function tehranYmdsSpanned(startAt: string, endAt: string): string[] {
   const out = new Set<string>();
   out.add(tehranYmdOf(startAt));
@@ -66,14 +53,8 @@ function tehranYmdsSpanned(startAt: string, endAt: string): string[] {
   return [...out];
 }
 
-/** نخستین تداخل بلوک سنجش با پنجرهٔ پیشنهادی — خالص برای مصرف سدِ سخت و کپی هفته */
 export type AssessmentBlockConflictHit = { block: AssessmentBlock; kind: 'involved' | 'time_only' };
 
-/**
- * جست‌وجوی تداخل پنجرهٔ پیشنهادی با بلوک‌های فعال سنجش (۱.۲۷.۱۵ — خواست کارفرما):
- * بلوک با فهرست درمانگر → فقط وقتی «درمانگرِ درگیر» همان هدفِ نوبت است تداخل می‌شمارد (kind: involved)؛
- * بلوک بدون فهرست → تداخلِ زمانیِ کل بازه (kind: time_only). پنجرهٔ نامعتبر/ناقص → null.
- */
 export async function findAssessmentBlockConflict(
   db: DbClient,
   window: { startAt: string; endAt: string },
@@ -97,7 +78,7 @@ export async function findAssessmentBlockConflict(
         if (targetStaffId && block.therapistIds.includes(targetStaffId)) {
           return { block, kind: 'involved' };
         }
-        continue; // درمانگرِ غیردرگیر — آزاد (خواست کارفرمای ۱.۲۷.۱۵)
+        continue;
       }
       return { block, kind: 'time_only' };
     }
@@ -105,11 +86,6 @@ export async function findAssessmentBlockConflict(
   return null;
 }
 
-/**
- * سد سخت بلوک سنجش — در create/move/resize سرویس نوبت صدا زده می‌شود. نوبتِ درمانگرِ درگیرِ
- * بازهٔ سنجش برای هیچ نقشی ثبت/جابه‌جا/کش‌دادنی نیست (۱.۲۷.۱۵ — خواست کارفرما)؛ بلوک بدون
- * فهرست برای درمانگر/منشی سدِ زمانی است و مدیر/ناظر معاف‌اند. پیام فارسی ValidationError.
- */
 export async function assertNoAssessmentBlockInRange(
   db: DbClient,
   window: { startAt: string; endAt: string },
@@ -124,7 +100,7 @@ export async function assertNoAssessmentBlockInRange(
       `این بازه برای «سنجش» رزرو شده است ${when} — نوبت‌گیریِ درمانگرِ درگیر در این زمان ممکن نیست.`
     );
   }
-  if (actor.role === 'manager' || actor.role === 'supervisor') return; // معافیت جلسهٔ خودِ سنجش (بلوک بدون فهرست)
+  if (actor.role === 'manager' || actor.role === 'supervisor') return;
   throw new ValidationError(
     `این بازه برای «سنجش» رزرو شده است ${when} — ثبت یا جابه‌جایی نوبت در این زمان ممکن نیست؛ با مدیر هماهنگ کنید.`
   );
@@ -141,13 +117,8 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
       if (input.endMinute <= input.startMinute) {
         throw new ValidationError('پایان بازهٔ سنجش باید بعد از شروع آن باشد');
       }
-      /* ۱.۲۷.۱۵ — فن‌اوت (خواست کارفرما: کارت گرد درگ‌پذیر به‌ازای هر درمانگر): تکراری‌ها حذف و
-         برای هر درمانگر یک ردیف مستقل ثبت می‌شود تا کارتش روی تقویم جدا درگ/حذف شود؛
-         فهرست خالی = یک ردیف سدِ زمانیِ کل بازه (رفتار ۱.۲۷.۱۴ — سایهٔ راه‌راه). */
       const therapistIds = [...new Set(input.therapistIds)];
       if (therapistIds.length > 0) {
-        // درمانگران درگیر باید همکار واقعی باشند — فرم از فهرست فعال پر می‌شود؛ این هم لایهٔ دوم است.
-        // تکه‌بندی ۹۰تایی (دروازهٔ IN-list — هم‌الگوی assertStudentsInScope در appointment-core)
         let knownCount = 0;
         for (const chunk of inParamChunks(therapistIds)) {
           const known = await db.query<{ id: string }>(
@@ -162,7 +133,6 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
       }
       const now = new Date().toISOString();
       const created: AssessmentBlock[] = [];
-      /* هر ردیف = یک درمانگر (کارت مستقل)؛ فهرست خالی = یک ردیف سدِ زمانیِ کل بازه */
       const perTherapistRows: string[][] = therapistIds.length > 0 ? therapistIds.map((t) => [t]) : [[]];
       await db.transaction(async (tx) => {
         for (const single of perTherapistRows) {
@@ -201,10 +171,6 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
       return created;
     },
 
-    /* ۱.۲۷.۱۵ — پچ کارت سنجش (خواست کارفرما): درگ/دراپ روی تقویم، کش‌دادن پایان، پرتاب به
-       ستون درمانگر دیگر و ذخیرهٔ جزئیات از مودال کلیکِ کارت — قفل خوش‌بینانهٔ نسخه، هم‌الگوی
-       update/move سرویس نوبت. سدِ نوبت‌ها (findAssessmentBlockConflict) از ردیفِ به‌روزشده
-       خودکار پیروی می‌کند؛ تداخل بین خودِ بلوک‌ها مثل قبل آزاد است (پاریتی با create). */
     async update(
       id: string,
       patch: AssessmentBlockPatchInput,
@@ -239,9 +205,6 @@ export function createAssessmentBlockService(deps: AssessmentBlockDeps) {
             : null;
       const now = new Date().toISOString();
 
-      /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — قفل خوش‌بینانهٔ واقعی: این UPDATE قید نسخه نداشت؛ مقایسهٔ نسخهٔ
-         بالا فقط «خواندن-سپس-نوشتن» بود و نوشتهٔ هم‌زمانِ کاربر دیگر بی‌صدا بازنویسی می‌شد.
-         دروازه با db.execute و «AND version = ?» — نتیجهٔ واقعی meta.changes دیده می‌شود (هم‌الگوی remove). */
       const gate = await db.execute(
         `UPDATE assessment_blocks
            SET block_date = ?, start_minute = ?, end_minute = ?, therapist_ids = ?, note = ?, version = version + 1, updated_at = ?

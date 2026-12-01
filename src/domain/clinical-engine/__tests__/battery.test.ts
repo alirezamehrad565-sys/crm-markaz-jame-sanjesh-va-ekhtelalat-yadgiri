@@ -148,7 +148,6 @@ describe('T5 () — فرم جامع خانواده: SDQ والد رسمی + سن
     expect(diffKeys).toEqual(['i06', 'i09', 'i11', 'i14', 'i19']);
     expect(p?.subscales?.map((s) => s.id)).toEqual(['emo', 'cond', 'hyper', 'peer', 'pros']);
     expect(JSON.stringify(p?.subscales)).toBe(JSON.stringify(t?.subscales));
-    // — : برش کل رسمی چهارباندی — والد ۱۳/۱۶/۱۹، معلم ۱۱/۱۵/۱۸ (برگهٔ رسمی ۴–۱۷، sdqinfo)
     const pb = p?.bands as CaseEventBand[];
     const tb = t?.bands as CaseEventBand[];
     expect(pb.map((b) => (b.max === 9999 ? 'X' : b.max))).toEqual([13, 16, 19, 'X']);
@@ -227,7 +226,6 @@ describe('باتری — برش‌ها و باندها (شواهد منتشرش�
     const odd = (def?.subscales as CaseEventSubscale[]).find((s) => s.id === 'odd');
     expect(odd?.bands?.[0].max).toBe(15);
     expect(odd?.bands?.[1].max).toBe(19);
-    // — : برش نافرمانی والد = ۱٫۸۸ (Swanson 2001/Bussing 2008) — ۱٫۶۷ برش ترکیبی والد است نه نافرمانی
   });
 
   it('SCARED: برش اجتماعی ۸ (عادی ≤۷) و مدرسه ۳ در قواعد؛ DCDQ: باندهای سنی محتاطانه ۳۱/۴۲/۶۰', () => {

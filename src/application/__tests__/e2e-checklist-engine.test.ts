@@ -35,9 +35,9 @@ describe('کتابخانهٔ سنجش آماده (seed مهاجرت)', () => {
     expect(byKey['ce-sdq-p-v1']).toBeTruthy();
     expect(byKey['ce-sdq-p-v1'].audience).toBe('family');
     expect(byKey['ce-sdq-p-v1'].category).toBe('checklist');
-    expect(byKey['sdq-parent']).toBeUndefined(); // ۱.۲۵.۵۹ — بازنشسته؛ جانشین ce-sdq-p-v1
+    expect(byKey['sdq-parent']).toBeUndefined();
     expect(byKey['conners-short']).toBeUndefined();
-    expect(byKey['ce-snap-iv-p-v1']).toBeTruthy(); // 0132 — بازگشت هم‌بودی‌ها: اسکرین توجه دوباره فعال است
+    expect(byKey['ce-snap-iv-p-v1']).toBeTruthy();
     const all = dataOf<Array<{ key: string; active: boolean }>>(await m.get('/api/case-events/types'));
     expect(all.find((t) => t.key === 'ce-snap-iv-p-v1')!.active).toBe(true);
     expect(byKey['achenbach-practical']).toBeUndefined();
@@ -79,12 +79,11 @@ describe('موتور پیشنهاد بر اساس برچسب‌های دانش�
     expect(sug[0].score).toBeGreaterThanOrEqual(1);
     expect(sug[0].matched.some((x) => x.id === ADHD_TAG)).toBe(true);
     const matchedKeys = sug.filter((x) => x.score > 0).map((x) => x.type.key);
-    // 0132 — ابزارهای هم‌بودی توجه (SNAP-IV والد/معلم) دوباره فعال‌اند و پیشنهاد می‌گیرند؛ SDQ هم هست
     expect(matchedKeys).toContain('ce-snap-iv-p-v1');
     expect(matchedKeys).toContain('ce-snap-iv-t-v1');
     expect(matchedKeys).toContain('ce-sdq-p-v1');
     expect(matchedKeys).toContain('ce-sdq-t-v1');
-    expect(sug.every((x) => x.type.category === 'checklist')).toBe(true); // — : پیشنهاد فقط چک‌لیست تکی
+    expect(sug.every((x) => x.type.category === 'checklist')).toBe(true);
 
     const s2 = await createStudent(m, {});
     const sug2 = dataOf<Suggestion[]>(await m.get(`/api/students/${s2.id}/case-events/suggest`));
@@ -151,7 +150,7 @@ describe('ارسال یک‌کلیکی چک‌لیست با بله', () => {
     const row = pending.find((p) => p.id === eventId);
     expect(row).toBeTruthy();
     expect(row!.studentName).toContain('سارا');
-    expect(row!.typeAudience).toBe('both'); // مخاطب چک‌لیست دشواری خواندن = both
+    expect(row!.typeAudience).toBe('both');
     expect(row!.sentCount).toBe(out.sent);
     expect(row!.expired).toBe(false);
   });

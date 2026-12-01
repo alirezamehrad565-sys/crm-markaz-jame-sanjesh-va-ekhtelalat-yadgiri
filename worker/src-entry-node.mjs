@@ -1,12 +1,3 @@
-// ورودی ورکر مرکزی مستقل (v1.26.0 — docs/rust/first-run-and-cloud.md §۳)
-// هدف: «ساخت سرور مرکزی» از توکن کلادفلر کاربر — cf_deploy.rs این ماژول را با
-// bindings زیر آپلود می‌کند:
-//   DB               — D1 پایگاه markaz-central (اسکیمای کامل ۱۱۵ مایگریشن)
-//   AUTH_SECRET      — راز سشن per-deploy (تصادفی ۳۲بایتی)
-//   NODE_SETUP_TOKEN — توکن یک‌بارمصرف /admin/setup (ساخت مدیر مرکز)
-// مسیرها: /healthz عمومی، /api/auth/login، /node/* (subapp کامل سینک)،
-//         /admin/setup یک‌بارمصرف، /admin/announcements فقط-مدیر.
-// هیچ دادهٔ بالینی اینجا ذخیره نمی‌شود — فهرست سفید pull/push دست‌نخورده است.
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { createNodeSyncApp } from '../src/node-sync/app';
@@ -22,7 +13,6 @@ const audit = (db) => createAuditWriter(db);
 
 const SetupSchema = z.object({
   username: z.string().min(3).max(64).regex(/^[a-z0-9._-]+$/, 'نام کاربری فقط حروف انگلیسی کوچک/عدد/نقطه/خط'),
-  /* ۱.۲۷.۸۶ — هم‌تراز با سیاست StaffPasswordSchema (حداقل ۸، فقط-رقمی ممنوع) */
   password: z.string().min(8, 'رمز باید حداقل ۸ نویسه باشد').max(128).regex(/\D/, 'رمز نمی‌تواند فقط رقم باشد'),
   full_name: z.string().min(2).max(120)
 });
@@ -45,20 +35,14 @@ function buildCentralApp(env) {
   const db = env.DB;
   const aw = audit(db);
 
-  // سلامت عمومی — cf_deploy و verifyCloudNode با 200 همین مسیر قانع می‌شوند (pull هم 200 می‌دهد)
   app.get('/healthz', (c) => c.json({ ok: true, service: 'markaz-central' }, 200));
 
-  // ورود کارکنان مرکز — همان هستهٔ auth اپ اصلی (throttle + PBKDF2 + سشن)
   registerAuthRoutes(app, { audit: aw, logger });
 
-  // زیراپ سینک نودها — عین قرارداد m1.5/rust-f4 (هدرها، فهرست سفید، idempotency، گات ۱۵دقیقه)
   app.route('/node', createNodeSyncApp({ db, audit: aw, logger }));
 
-  // فاز B — هستهٔ هم‌گامی دوسویه نمونه‌ها (§۲-۴): هر دو سو همین باندل را سرو می‌کنند؛
-  // احراز Bearer runtime-secret + X-Device-Id درون زیراپ است. مونت یک‌خطی هم‌الگوی /node.
   app.route('/instance-sync', createInstanceSyncApp({ db: createDb(db), logger }));
 
-  // ─── /admin/setup — یک‌بارمصرف با NODE_SETUP_TOKEN ───
   app.post('/admin/setup', async (c) => {
     try {
       const provided = (c.req.header('X-Setup-Token') ?? '').trim();
@@ -97,9 +81,7 @@ function buildCentralApp(env) {
     }
   });
 
-  // ─── /admin/announcements — انتشار اعلان برای نودها (فقط مدیر مرکز) ───
   app.use('/admin/*', async (c, next) => {
-    // setup از گیت توکن خودش استفاده می‌کند؛ بقیهٔ /admin با سشن
     if (c.req.path === '/admin/setup') return next();
     return authMiddleware()(c, next);
   });
@@ -138,7 +120,6 @@ function buildCentralApp(env) {
   return app;
 }
 
-// اپ per-isolate — با تغییر identity env (بازگرم‌سازی isolate) بازساخته می‌شود
 let cached = null;
 export default {
   async fetch(request, env, ctx) {

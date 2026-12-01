@@ -5,8 +5,8 @@ import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
-import { sanitizeFilename, validateExerciseFileBytes } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { sanitizeFilename, validateExerciseFileBytes } from '@core/shared';
 import type { KnowledgeService, NewKnowledgeInput, UpdateKnowledgeInput } from './types';
 
 interface KnowledgeRow {
@@ -110,7 +110,6 @@ export function createKnowledgeService(deps: KnowledgeDeps): KnowledgeService {
   async function attachmentsForItems(itemIds: string[]): Promise<Map<string, KnowledgeFileMeta[]>> {
     const map = new Map<string, KnowledgeFileMeta[]>();
     if (itemIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر آیتم در یک تکه است پس ترتیب پیوست‌های هر آیتم حفظ می‌شود */
     const rows: AttachmentRow[] = [];
     for (const chunk of inParamChunks(itemIds)) {
       rows.push(...await db.query<AttachmentRow>(

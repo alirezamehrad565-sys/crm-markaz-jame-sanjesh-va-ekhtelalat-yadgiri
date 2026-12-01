@@ -1,5 +1,3 @@
-// آزمون طلایی کیفیت جلسه (فاز ۷ بازطراحی / ۱.۲۵.۱۷) — سه‌تایی با قواعد شفاف
-// هشدار ممنوعیت نتیجه‌گیری شناختی: هیچ پرچمی دربارهٔ کودک قضاوت نمی‌کند
 import { describe, it, expect } from 'vitest';
 import { assessQuality, DEFAULT_QUALITY_THRESHOLDS, QUALITY_RULES_VERSION } from '../quality';
 import { FORBIDDEN_TEXT_PATTERNS } from '../pure';
@@ -60,7 +58,7 @@ describe('ماتریس سناریو ← پرچم (قواعد شفاف §۷)', ()
   });
 
   it('پاسخ زودتر از محرک >۳۰٪ آزمون‌ها → needs_caution', () => {
-    const q = assessQuality({ ...CLEAN, premature_total: 10 }); // ۱۰/۲۴ ≈ ۴۲٪
+    const q = assessQuality({ ...CLEAN, premature_total: 10 });
     expect(q.flags.some((f) => f.rule === 'premature_ratio')).toBe(true);
   });
 

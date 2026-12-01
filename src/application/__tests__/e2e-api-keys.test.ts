@@ -1,8 +1,3 @@
-/**
- * گیت testing-004 (۱.۲۷.۸۳، sdt160) — شاخهٔ X-Api-Key در authMiddleware سرانجام e2e دارد:
- * کلید معتبر → ۲۰۰ با هویت api-key · باطل‌شده → ۴۰۱ · مالک غیرفعال → ۴۰۱ · کلید بدشکل → ۴۰۱
- * الگو: e2e-auth.test.ts — ردیف api_keys با هارنس seed می‌شود.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 
 const FAKE_CTX = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
@@ -12,7 +7,6 @@ import { createTestApp, MANAGER_ID, ALI_ID } from '../../test/harness';
 
 const dbOf = (A: ReturnType<typeof createTestApp>): D1Database => (A.env as unknown as { DB: D1Database }).DB;
 
-/** کلید هم‌قالب looksLikeApiKey: ck_(live|test)_ + ۴۰ نویسهٔ الفبا-رقم */
 function makeKeyToken(): string {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let tail = '';

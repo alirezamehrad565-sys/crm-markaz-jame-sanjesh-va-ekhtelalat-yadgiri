@@ -14,11 +14,9 @@ import {
 import { RateLimitError } from '@core/errors';
 import { getAuthContext, requireRole } from '@core/auth';
 import { renderReferralPage } from './referral-page';
-import { GUIDE_SLUGS, renderGuidePage } from './guide-page'; // ۱.۲۷.۳۸ — فایل راهنمای عمومی هر دسته
+import { GUIDE_SLUGS, renderGuidePage } from './guide-page';
 import type { WaitlistService } from './types';
 
-/* محدودساز نرخ درون‌حافظهٔ فرم عمومی (بدون ردپای دائمی — الگوی §RUM قرارداد design.md):
- * پنجرهٔ یک‌ساعته؛ IP برای معرفی‌های عمومی و توکن بات برای معرفی‌های چت‌بسته. */
 const referralHits = new Map<string, { count: number; resetAt: number }>();
 
 function referralRateGuard(ip: string, chatKey: string | null): void {
@@ -37,7 +35,6 @@ function referralRateGuard(ip: string, chatKey: string | null): void {
   };
   hit(`ip:${ip}`, REFERRAL_RATE_PER_HOUR);
   if (chatKey) hit(`chat:${chatKey}`, REFERRAL_RATE_PER_CHAT);
-  /* هرس فرصت‌طلب پنجره‌های گذشته تا Map بی‌حد بزرگ نشود */
   if (referralHits.size > 5000) {
     for (const [key, val] of referralHits) {
       if (val.resetAt < nowMs) referralHits.delete(key);
@@ -48,7 +45,6 @@ function referralRateGuard(ip: string, chatKey: string | null): void {
 export function registerWaitlistRoutes(
   app: AppHono,
   service: WaitlistService,
-  /* ۱.۲۷.۴۴ — پایهٔ لینک عمومی معرفی برای جعبهٔ اشتراک پنل (از env استقرار؛ دسکتاپ null) */
   opts?: { publicBaseUrl?: string | null }
 ): void {
   app.get('/api/waitlist', async (c) => {
@@ -68,14 +64,11 @@ export function registerWaitlistRoutes(
     return c.json({ data: badge }, 200);
   });
 
-  /* ─── اینباکس معرفی (v1.27.33) — قبل از GET /:id ثبت می‌شود تا «referrals» به‌عنوان id پارس نشود ─── */
   app.get('/api/waitlist/referrals', async (c) => {
     const items = await service.listReferrals({
       status: c.req.query('status') || undefined,
       year: c.req.query('year') || undefined
     });
-    /* ۱.۲۷.۴۴ — جعبهٔ «لینک عمومی معرفی» پنل از همین فیلد می‌خواند؛ در موتور محلی null است
-       و نما به location.origin برمی‌گردد (لینک LAN فقط برای شبکهٔ داخلی معنا دارد). */
     return c.json({ data: items, public_base_url: opts?.publicBaseUrl ?? null }, 200);
   });
 
@@ -232,9 +225,6 @@ export function registerWaitlistRoutes(
     return c.body(null, 204);
   });
 
-  /* ─── فرم عمومی معرفی به مرکز (v1.27.33 — REFERRAL-DESIGN.md) ───
-   * صفحهٔ تعاملی بدون لاگین (الگوی family-sheet: no-store + noindex)؛ توکن اختیاریِ بات
-   * برای بستن معرفی به چت معرف. بدنهٔ >۸KB اصلاً پارس نمی‌شود؛ سقف نرخ IP/چت. */
   app.get('/public/referral', (c) => {
     const token = (c.req.query('token') ?? '').slice(0, 200) || null;
     const html = renderReferralPage({ token });
@@ -249,9 +239,6 @@ export function registerWaitlistRoutes(
     });
   });
 
-  /* ─── فایل راهنمای عمومی هر دسته (۱.۲۷.۳۸) — لینکِ «توضیحات بیشتر» صفحه‌های آگاهی ───
-   * همان قرارداد سروِ /public/referral (no-store + noindex + CSP)؛ بدون دادهٔ بالینی؛
-   * اسلاگ ناشناخته → ۴۰۴ ساده. سه دسته: delayed / learning-disorder / intellectual */
   app.get('/public/guide/:slug', (c) => {
     const slug = c.req.param('slug');
     if (!(GUIDE_SLUGS as readonly string[]).includes(slug)) {
@@ -280,8 +267,6 @@ export function registerWaitlistRoutes(
     } catch {
       return c.json({ error: 'VALIDATION_ERROR', message: 'بدنهٔ درخواست JSON معتبر نیست' }, 400);
     }
-    /* ۱.۲۷.۴۶ — پیام issue اول زود مستقیم به کاربر می‌رود (مثلاً الزام دو فیلد وضعیت خانوادهٔ معلم)
-       به‌جای پیام عمومی «ورودی نامعتبر است»؛ سقف نرخ و سقف حجم بالای سر همان است. */
     const parsedReferral = PublicReferralSubmissionSchema.safeParse(parsedBody);
     if (!parsedReferral.success) {
       return c.json({ error: 'VALIDATION_ERROR', message: parsedReferral.error.issues[0]?.message ?? 'ورودی نامعتبر است' }, 400);

@@ -2,8 +2,6 @@ import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import type { ReportExportService2 } from './service';
 
-/* دسترسی اسناد خروجی = همان سه‌گانهٔ گزارش‌های بالینی (الگوی مسیر /api/clinical-paths/:id/report)؛
-   بدون نقش تازه. خانواده/معلم فقط از مسیرهای موجود خودشان می‌خوانند و در این route نیستند. */
 const REPORT_ROLES = ['manager', 'secretary', 'therapist'] as const;
 
 export function registerReportExportRoutes(app: AppHono, service: ReportExportService2): void {

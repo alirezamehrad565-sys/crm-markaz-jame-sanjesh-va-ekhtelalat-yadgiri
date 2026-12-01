@@ -255,7 +255,6 @@ export function createFollowUpsService(deps: FollowUpDeps): FollowUpsService {
           }
         }
 
-        /* ۱.۲۷.۵۹ — نقد پرونده: بستن پیگیری بدون ثبت نتیجه، نقص اثبات‌شده بود */
         if (patch.result !== undefined) {
           const result = patch.result.trim();
           if (result !== (row.result ?? '')) {
@@ -275,7 +274,7 @@ export function createFollowUpsService(deps: FollowUpDeps): FollowUpsService {
           }
         }
 
-        if (sets.length === 0) return; // no-op idempotent — بدون audit
+        if (sets.length === 0) return;
 
         sets.push(`updated_at = datetime('now')`);
         await tx.execute(`UPDATE followups SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);

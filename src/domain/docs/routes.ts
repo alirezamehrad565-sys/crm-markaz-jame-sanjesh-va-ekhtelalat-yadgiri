@@ -3,13 +3,11 @@ import { UuidSchema } from '@core/shared';
 import { z } from 'zod';
 import { getAuthContext, requireRole } from '@core/auth';
 import { NotFoundError, ValidationError } from '@core/errors';
-import { parseMultipartStream } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { parseMultipartStream } from '@core/shared';
 import type { DocsService, DocCategory } from './types';
 import { DOC_CATEGORIES } from './types';
 
-// ─── نمون‌برگ‌ها و اسناد خام: مسیرها (همه فقط مدیر/منشی به‌جز دانلود) ───
 
-// اسکیمای Zod لوکال دامنه — @core/shared دست‌نخورده
 const DocCreateSchema = z.object({
   title: z.string().trim().min(2, 'عنوان سند حداقل ۲ نویسه است').max(150),
   category: z.enum(DOC_CATEGORIES).default('other'),
@@ -17,7 +15,6 @@ const DocCreateSchema = z.object({
   tags: z.array(z.string().min(2).max(40)).max(8).default([])
 });
 
-// ویرایش جزئی — بدون default تا فیلد غایب = حفظ موجود
 const DocUpdateSchema = z.object({
   title: z.string().trim().min(2).max(150).optional(),
   category: z.enum(DOC_CATEGORIES).optional(),
@@ -48,7 +45,6 @@ function guessMime(filename: string, declared: string): string {
 }
 
 function isPreviewable(mime: string): boolean {
-  // فقط PDF و تصویر در تب جدید پیش‌نمایش/پرینت می‌شوند — متن/HTML همیشه attachment (امنیت)
   return mime === 'application/pdf' || mime.startsWith('image/');
 }
 
@@ -58,11 +54,9 @@ function fileHeaders(filename: string, mimeType: string, inline: boolean): Recor
   const headers: Record<string, string> = {
     'Content-Type': type,
     'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
-    // صریح روی خود پاسخ فایل — هیچ کشِ میانی/مرورگری مجاز نیست پاسخ قبلی را برای فایل دیگری برگرداند
     'Cache-Control': 'no-store'
   };
   if (inline) {
-    // مثل /public/exercise-files — محتوای inline در کانتکست ایزوله رندر شود
     headers['Content-Security-Policy'] = 'sandbox';
   }
   return headers;
@@ -71,7 +65,6 @@ function fileHeaders(filename: string, mimeType: string, inline: boolean): Recor
 export function registerDocsRoutes(app: AppHono, service: DocsService): void {
   const office = requireRole('manager', 'secretary');
 
-  // ─── اسناد ───
 
   app.get('/api/docs', office, async (c) => {
     const q = c.req.query();
@@ -131,7 +124,6 @@ export function registerDocsRoutes(app: AppHono, service: DocsService): void {
     return c.json({ data: result }, 200);
   });
 
-  // ─── فایل‌ها ───
 
   app.post('/api/docs/:id/files', office, async (c) => {
     const actor = getAuthContext(c);
@@ -186,14 +178,12 @@ export function registerDocsRoutes(app: AppHono, service: DocsService): void {
     return c.json({ data: updated }, 200);
   });
 
-  // دانلود/پیش‌نمایش — مثل knowledge فقط authMiddleware سراسری کافی است (بدون requireRole)
   app.get('/api/docs/:id/files/:fileId', async (c) => {
     const id = UuidSchema.parse(c.req.param('id'));
     const fileId = UuidSchema.parse(c.req.param('fileId'));
     const file = await service.getFile(id, fileId);
     if (!file) throw new NotFoundError('فایل سند');
     const wantsInline = c.req.query('inline') === '1';
-    // متن/HTML حتی با inline=1 هم attachment می‌ماند (امنیت)
     const inline = wantsInline && isPreviewable(file.mime);
     return new Response(file.bytes as unknown as BodyInit, {
       status: 200,

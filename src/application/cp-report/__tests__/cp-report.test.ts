@@ -1,7 +1,3 @@
-/**
- * گیت گزارش‌دهی تجمیعی نود → CP (فاز غنی‌سازی پلهٔ ۱) — قرارداد درگاه موجود m1.2
- * همهٔ تست‌ها با fetch ساختگی و MockD1 (SQLite واقعی) — بدون شبکهٔ واقعی.
- */
 import { describe, it, expect } from 'vitest';
 import { createTestApp, MANAGER_ID, STUDENT1_ID, silentLogger, type TestApp } from '../../../test/harness';
 import { tehranTodayYmd, tehranDayRange } from '@core/shared';
@@ -29,7 +25,6 @@ interface IngestCall {
   headers: Record<string, string>;
   body: {
     events: Array<{ seq: number; ts: string; payload: Record<string, unknown> }>;
-    // ۱.۲۵.۶۷ — CP-2: snapshot سلامت با فیلدهای واقعی (قبلاً فقط reported_version تایپ می‌شد)
     health: {
       captured_at?: string;
       reported_version: string | null;
@@ -57,7 +52,6 @@ function fetchCapturing(status = 200): typeof fetch & { calls: IngestCall[] } {
   return fn;
 }
 
-/** درج فیکسچرهای غیربدیهی: نوبت امروز، تأخیر حضور، خطای کلاینت، رویدادهای RUM */
 async function seedFixtures(A: TestApp, now: Date): Promise<void> {
   const day = tehranDayRange(tehranTodayYmd(now));
   const startToday = new Date(Date.parse(day.start) + 3 * 60 * 60_000).toISOString();
@@ -68,7 +62,6 @@ async function seedFixtures(A: TestApp, now: Date): Promise<void> {
     [MANAGER_ID, startToday, new Date(Date.parse(startToday) + 30 * 60_000).toISOString(),
      MANAGER_ID, startToday, new Date(Date.parse(startToday) + 60 * 60_000).toISOString()]
   );
-  // تأخیر ثبت حضور: نوبتِ گذشته با attendance=pending
   await A.db.execute(
     `INSERT INTO appointments (id, staff_id, start_at, end_at, status, created_by)
      VALUES ('apt-past-1', ?, ?, ?, 'scheduled', 'seed')`,
@@ -84,8 +77,8 @@ async function seedFixtures(A: TestApp, now: Date): Promise<void> {
   );
   const ts = now.toISOString();
   const rum: Array<[string, number]> = [
-    ['LCP', 400], ['LCP', 100], ['LCP', 300], ['LCP', 200], // p75 nearest-rank → 300
-    ['CLS', 0.1], ['CLS', 0.25]                              // p75 → 0.25
+    ['LCP', 400], ['LCP', 100], ['LCP', 300], ['LCP', 200],
+    ['CLS', 0.1], ['CLS', 0.25]
   ];
   for (let i = 0; i < rum.length; i++) {
     await A.db.execute(
@@ -174,14 +167,12 @@ describe('cp-report: یک push کامل — فقط عدد، seq صعودی، م�
     expect(ev.seq).toBe(1);
     expect(ev.payload).toBeTruthy();
 
-    // قانون طلایی: همهٔ مقادیر عدد یا null — هیچ رشته‌ای از دادهٔ عملیاتی عبور نمی‌کند
     for (const [k, v] of Object.entries(ev.payload)) {
       expect(k).toMatch(/^[a-z0-9_]+$/);
       expect(['number', 'object']).toContain(typeof v);
       if (typeof v === 'object') expect(v).toBeNull();
     }
 
-    // هم‌ارزی با SQL واقعی روی همان DB (خود-سازگار، بدون عدد دستی)
     const day = tehranDayRange(tehranTodayYmd(now));
     const expected = {
       students_active: (await A.db.queryOne<{ c: number }>('SELECT COUNT(*) c FROM students WHERE active=1'))?.c,
@@ -209,7 +200,6 @@ describe('cp-report: یک push کامل — فقط عدد، seq صعودی، م�
 
     expect(call.body.health?.reported_version).toBeTruthy();
 
-    // مُهرها
     const push = await A.db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [CP_REPORT_PUSH_KEY]);
     expect(push?.value).toContain(now.toISOString().slice(0, 10));
     const seqRow = await A.db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [CP_REPORT_SEQ_KEY]);
@@ -257,7 +247,6 @@ describe('cp-report: یک push کامل — فقط عدد، seq صعودی، م�
     expect(r1.detail).toBe('http_401');
     const attempt = await A.db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [CP_REPORT_ATTEMPT_KEY]);
     expect(attempt?.value).toBeTruthy();
-    // push ناموفق مُهر seq/pass نزده
     const pushRow = await A.db.queryOne('SELECT value FROM settings WHERE key = ?', [CP_REPORT_PUSH_KEY]);
     expect(pushRow).toBeNull();
 
@@ -325,8 +314,8 @@ describe('cp-report: CP-2 — snapshot سلامت از مُهرها و صف‌ه
     await pushCpReport({ db: A.db, logger: silentLogger('it'), config: buildCpReportConfig(FULL_ENV), fetchFn: f, now: () => now });
     const h = f.calls[0].body.health!;
     expect(h.reported_version).toBeTruthy();
-    expect(h.sync_lag_s).toBeNull(); // هنوز هیچ سینک موفقی ثبت نشده
-    expect(h.error_rate_24h).toBeNull(); // بدون ترافیک ۲۴ساعته = ناشناخته نه صفر
+    expect(h.sync_lag_s).toBeNull();
+    expect(h.error_rate_24h).toBeNull();
     expect(h.outbox_depth).toBe(0);
     expect(h.unsynced_ops).toBe(0);
   });
@@ -339,8 +328,6 @@ describe('cp-report: CP-2 — snapshot سلامت از مُهرها و صف‌ه
     const r1 = await pushCpReport({ db: A.db, logger: silentLogger('it'), config: buildCpReportConfig(FULL_ENV), fetchFn: f, now: () => t0 });
     expect(r1.status).toBe('ok');
 
-    // مُهر سینک اعلان یک ساعت قبل از t0 + دو گزارش باگ ۲۴ساعته (یکی open سالم، یکی forward_error)
-    // توجه: created_at باید در پنجرهٔ واقعی datetime('now','-24 hours') باشد — ساعت هارنس با t0 موک‌شده فرق دارد
     const hourAgo = new Date(t0.getTime() - 3600_000).toISOString();
     const createdNow = isoToSqlite(new Date());
     await A.db.execute(
@@ -365,8 +352,8 @@ describe('cp-report: CP-2 — snapshot سلامت از مُهرها و صف‌ه
     expect(r2.status).toBe('ok');
     const h = f.calls[1].body.health!;
     expect(h.sync_lag_s).toBeGreaterThanOrEqual(3600);
-    expect(h.sync_lag_s).toBeLessThan(3600 + 25 * 3600); // فاصلهٔ کرون + یک ساعت، نه مقدار مسخره
-    expect(h.outbox_depth).toBe(1); // فقط شکست‌خورده در صف می‌ماند (sent دیگر در صف نیست)
-    expect(h.error_rate_24h).toBe(50); // ۱ شکسته از ۲ گزارش ۲۴ساعته
+    expect(h.sync_lag_s).toBeLessThan(3600 + 25 * 3600);
+    expect(h.outbox_depth).toBe(1);
+    expect(h.error_rate_24h).toBe(50);
   });
 });

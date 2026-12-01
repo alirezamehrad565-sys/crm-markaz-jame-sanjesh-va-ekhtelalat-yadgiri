@@ -12,9 +12,6 @@ import type {
   KpiWindow
 } from './types';
 
-// ─── شاخص‌های مرکز: سرویس تجمیع فقط-عددی ───
-// همهٔ عدد‌ها از جدول‌های واقعی نود می‌آیند؛ هیچ متنی/شناسه‌ای در پاسخ نیست.
-// پنجره‌ها تهران‌محورند (از ابتدای روز تهرانِ «fromYmd» تا انتهای امروز تهران).
 
 function round4(v: number | null): number | null {
   return v === null ? null : Math.round(v * 10_000) / 10_000;
@@ -34,12 +31,11 @@ function parseJson<T>(raw: string | null | undefined): T | null {
   }
 }
 
-/** طول نوبت به دقیقه (از ISO UTC) — ورودی خراب = ۰ */
 function durationMinutes(startIso: string, endIso: string): number {
   const s = Date.parse(startIso);
   const e = Date.parse(endIso);
   if (Number.isNaN(s) || Number.isNaN(e) || e <= s) return 0;
-  return Math.min(Math.round((e - s) / 60_000), 12 * 60); // سقف منطقی ۱۲ ساعت
+  return Math.min(Math.round((e - s) / 60_000), 12 * 60);
 }
 
 interface FidelityRow {
@@ -77,7 +73,6 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
       to_ymd: todayYmd
     };
 
-    // ─── نوبت‌ها و حضور ───
     const [apptAgg, attendAgg, overdue, schedRows, whRows, served] = await Promise.all([
       db.queryOne<{ total: number; scheduled: number; cancelled: number }>(
         `SELECT COUNT(*) AS total,
@@ -123,7 +118,6 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
       )
     ]);
 
-    // نرخ پر بودن ظرفیت: فقط روزهای گذشتهٔ پنجره (روزهای آینده هنوز نوبت نمی‌خورند)
     const bookedByDay = new Map<string, number>();
     for (const r of schedRows) {
       const ymd = tehranTodayYmd(new Date(r.start_at));
@@ -137,7 +131,7 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
     let capacityMinutes = 0;
     for (let i = 0; i < days; i++) {
       const ymd = addDaysYmd(fromYmd, i);
-      if (ymd > todayYmd) break; // فقط روزهای گذشته و امروز
+      if (ymd > todayYmd) break;
       capacityMinutes += capacityByWeekday.get(iranianWeekdayOfYmd(ymd)) ?? 0;
       bookedMinutes += bookedByDay.get(ymd) ?? 0;
     }
@@ -163,7 +157,6 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
       students_served: served?.c ?? 0
     };
 
-    // ─── کیفیت مداخله ───
     const [pathAgg, fidelityRows, gameAgg, attemptAgg, assignAgg] = await Promise.all([
       db.queryOne<{ done: number; skipped: number }>(
         `SELECT
@@ -232,7 +225,6 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
       assignment_done_rate: rate(assignAgg?.done ?? 0, (assignAgg?.done ?? 0) + (assignAgg?.cancelled ?? 0))
     };
 
-    // ─── ثبت پرونده + بازخورد خانواده (۱.۲۵.۵۹: نظرسنجی رضایت از متریک چک‌لیست بیرون است — بلوک خودش را دارد) ───
     const [studentsAgg, caseAgg, docAgg, assessAgg, familyAgg, familyScoreRows] = await Promise.all([
       db.queryOne<{ active: number }>(
         `SELECT COALESCE(SUM(CASE WHEN active = 1 THEN 1 ELSE 0 END), 0) AS active FROM students`
@@ -256,13 +248,13 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
         `SELECT COUNT(*) AS total,
                 COALESCE(SUM(CASE WHEN ce.status = 'completed' AND ce.filled_by_chat_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS filled
          FROM case_events ce JOIN case_event_types cet ON cet.id = ce.event_type_id
-         WHERE cet.family_fillable = 1 AND cet.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ')}) AND ce.created_at >= ? AND ce.created_at <= ?`, // IN-bounded: کلیدهای ثابت ماژول
+         WHERE cet.family_fillable = 1 AND cet.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ')}) AND ce.created_at >= ? AND ce.created_at <= ?`,
         [...FAMILY_SURVEY_EVENT_KEYS, fromIso, toIso]
       ),
       db.query<FamilyScoreRow>(
         `SELECT ce.analysis FROM case_events ce JOIN case_event_types cet ON cet.id = ce.event_type_id
          WHERE cet.family_fillable = 1 AND cet.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ')}) AND ce.status = 'completed' AND ce.filled_by_chat_id IS NOT NULL
-           AND ce.created_at >= ? AND ce.created_at <= ?`, // IN-bounded: کلیدهای ثابت ماژول
+           AND ce.created_at >= ? AND ce.created_at <= ?`,
         [...FAMILY_SURVEY_EVENT_KEYS, fromIso, toIso]
       )
     ]);
@@ -294,9 +286,7 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
       family_avg_score: scoreCount > 0 ? round4(scoreSum / scoreCount) : null
     };
 
-    /* ─── ۱.۲۵.۵۹ — رضایت خانواده‌ها (نظرسنجی ce-center-survey-v1): فقط-عددی
-         ۱.۲۵.۶۰ — کل خانوادهٔ نظرسنجی‌ها (تاریخی + پایان دوره + حین درمان) + میانگین پیشرفت + تفکیک نوع فرم ─── */
-    const surveyPlaceholders = FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', '); // IN-bounded: کلیدهای ثابت ماژول
+    const surveyPlaceholders = FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ');
     const surveyRows = await db.query<SurveyRow>(
       `SELECT ce.status, ce.filled_by_chat_id, ce.analysis, cet.key AS type_key
          FROM case_events ce JOIN case_event_types cet ON cet.id = ce.event_type_id
@@ -332,10 +322,10 @@ export function createCenterKpiService(deps: { db: DbClient }): CenterKpiService
           therapistSum += (score / max) * 100;
           therapistCount += 1;
         } else if (s.id === 'progress') {
-          progressSum += (score / max) * 100; // ۱.۲۵.۶۰ — پیشرفت مشاهده‌شده از نگاه خانواده
+          progressSum += (score / max) * 100;
           progressCount += 1;
         } else if (s.id === 'nps') {
-          npsSum += score; // خود مقدار ۰-۱۰
+          npsSum += score;
           npsCount += 1;
         }
       }

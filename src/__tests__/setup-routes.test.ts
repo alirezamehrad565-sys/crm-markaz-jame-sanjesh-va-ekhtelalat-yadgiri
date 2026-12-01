@@ -1,7 +1,3 @@
-/**
- * v1.26.0 — آزمون ماژول «راه‌اندازی نخست»: getSetupStatus + completeSetup
- * با فِیک DbClient (SQL مورد استفادهٔ همین ماژول) — بدون D1 واقعی.
- */
 import { describe, expect, it } from 'vitest';
 import { completeSetup, getSetupStatus, DEMO_STAFF_IDS } from '../application/setup/routes.js';
 import type { DbClient } from '@core/db';
@@ -126,7 +122,7 @@ describe('راه‌اندازی نخست — وضعیت و بستن حساب ن�
     for (const id of DEMO_STAFF_IDS) {
       const row = db.staff.get(id);
       expect(row?.active).toBe(0);
-      expect(row?.password_hash).not.toBe('pbkdf2$demo'); // هش تصادفی تازه
+      expect(row?.password_hash).not.toBe('pbkdf2$demo');
     }
     expect(db.settings.get('setup_completed')).toBe('1');
     expect(audit.entries.filter((a) => a === 'setup.demo_locked')).toHaveLength(3);

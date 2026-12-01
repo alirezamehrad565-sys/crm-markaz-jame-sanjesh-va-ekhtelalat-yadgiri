@@ -1,5 +1,3 @@
-// تست واحد محاسبات خالص پراپ پیشروی: ملاک تسلط ۸۰٪ دوجلسه‌ای، شیب OLS هم‌ارز با گزارش پیشرفت،
-// داوری نسبی روند و ارزیابی کامل سری — همه بدون دیتابیس.
 import { describe, it, expect } from 'vitest';
 import {
   PATH_PROBE_DEFAULT_THRESHOLD,
@@ -15,7 +13,6 @@ function seriesOf(values: number[], startIso = '2025-01-01T09:00:00.000Z', stepM
   return values.map((value, i) => ({ value, takenAt: new Date(Date.parse(startIso) + i * stepMs).toISOString() }));
 }
 
-// کپیِ فرمول مرجع progress-report.js برای آزمون هم‌ارزی شیب (باندل فرانت، منبع واحد فرمول)
 function progressReportOls(ys: number[]): number {
   const n = ys.length;
   if (n < 2) return 0;
@@ -79,17 +76,16 @@ describe('ملاک تسلط پراپ (۸۰٪ در دو جلسهٔ پیاپی)', 
     const s = seriesOf([79, 80, 80]);
     const m = masteryOf(s);
     expect(s[1].value).toBe(80);
-    // اگر شرط «بزرگ‌ترِ اکید» بود، دو ۸۰ حساب نمی‌شد و تسلط تأیید نمی‌گشت
     expect(m.achieved).toBe(true);
     expect(m.sinceAt).toBe(s[1].takenAt);
   });
 
   it('ملاک سفارشی ۶۰: سری ۵۵/۶۱/۶۲ که با ۸۰ تسلط نبود، با ۶۰ تسلط می‌شود', () => {
     const s = seriesOf([55, 61, 62]);
-    expect(masteryOf(s).achieved).toBe(false); // ملاک پیش‌فرض ۸۰
+    expect(masteryOf(s).achieved).toBe(false);
     const m = masteryOf(s, 60);
     expect(m.achieved).toBe(true);
-    expect(m.sinceAt).toBe(s[1].takenAt); // اولین عضو آخرین زوجِ ≥۶۰
+    expect(m.sinceAt).toBe(s[1].takenAt);
   });
 
   it('تعداد پیاپی سفارشی: با streakNeeded=۳، دو پراپِ ≥ملاک کافی نیست', () => {
@@ -124,7 +120,6 @@ describe('شیب OLS هم‌ارز با progress-report.js', () => {
 
 describe('داوری روند نسبی به دامنه', () => {
   it('شش کلید داوری با برش‌های ±۲/±۵ درصدِ دامنه', () => {
-    // دامنهٔ ۱۰۰ — rel = slope
     expect(probeVerdictOf(6, 100, 3).key).toBe('improving');
     expect(probeVerdictOf(3, 100, 3).key).toBe('gradual');
     expect(probeVerdictOf(0, 100, 3).key).toBe('plateau');
@@ -134,8 +129,8 @@ describe('داوری روند نسبی به دامنه', () => {
   });
 
   it('همان شیب با دامنهٔ بزرگ‌تر داوریِ ملایم‌تر می‌گیرد (نسبی‌بودن)', () => {
-    const narrow = probeVerdictOf(1, 10, 4); // rel = 10 → بهبود روشن
-    const wide = probeVerdictOf(1, 100, 4); // rel = 1 → تقریباً پایدار
+    const narrow = probeVerdictOf(1, 10, 4);
+    const wide = probeVerdictOf(1, 100, 4);
     expect(narrow.key).toBe('improving');
     expect(wide.key).toBe('plateau');
   });
@@ -143,7 +138,6 @@ describe('داوری روند نسبی به دامنه', () => {
   it('برش‌ها نامتقارن‌اند: ۵/۲ هم‌شاملِ حد بالا، پایدار فقط بالاتر از ۲− (دقیقاً ۲− افت خفیف است)', () => {
     expect(probeVerdictOf(5, 100, 2).key).toBe('improving');
     expect(probeVerdictOf(2, 100, 2).key).toBe('gradual');
-    // مرز پایین طبق دکترین: پایدار یعنی rel>−2 — پس دقیقاً −2 افت خفیف می‌شود
     expect(probeVerdictOf(-1.9, 100, 2).key).toBe('plateau');
     expect(probeVerdictOf(-2, 100, 2).key).toBe('slight_decline');
     expect(probeVerdictOf(-4.9, 100, 2).key).toBe('slight_decline');
@@ -161,7 +155,7 @@ describe('ارزیابی کامل سری (evaluateProbeSeries)', () => {
     expect(ev.verdict.key).toBe('improving');
     expect(ev.verdict.good).toBe(1);
     expect(ev.mastery.achieved).toBe(true);
-    expect(ev.mastery.sinceAt).toBe(s[5].takenAt); // زوج ۸۲/۸۴
+    expect(ev.mastery.sinceAt).toBe(s[5].takenAt);
   });
 
   it('سری تخت → تقریباً پایدار و بدون تسلط', () => {
@@ -187,7 +181,6 @@ describe('ارزیابی کامل سری (evaluateProbeSeries)', () => {
   });
 });
 
-// ─── پایش پیشرفت کامل: قاعدهٔ ۴-نقطه، هشدار سکون، خط هدف ───
 import { fourPointRuleOf, stallJudgementOf, goalLineOf, GOAL_LINE_WINDOW_WEEKS } from '../progress';
 
 describe('قاعدهٔ ۴-نقطه (چهار دادهٔ آخر از ۶–۸ دادهٔ نخست)', () => {
@@ -216,13 +209,13 @@ describe('قاعدهٔ ۴-نقطه (چهار دادهٔ آخر از ۶–۸ دا
   it('پنجره در سری بلند روی ۸ دادهٔ نخست می‌ماند (نه کل سری)', () => {
     const long = fourPointRuleOf(seriesOf([40, 40, 40, 40, 40, 40, 40, 40, 90, 90, 90, 90]));
     expect(long.window).toBe(8);
-    expect(long.key).toBe('indeterminate'); // جهش پس از پنجرهٔ ۸تایی ملاک نیست
+    expect(long.key).toBe('indeterminate');
   });
 });
 
 describe('داوری سکون و خط هدف', () => {
   it('سکون: شیب صفر + ۴-نقطه نامعین → پیشنهاد افزایش دوز با سه‌گانهٔ کامل', () => {
-    const evalr = evaluateProbeSeries(seriesOf([50, 50, 50, 50, 50, 50, 50, 50])); // کاملاً هموار
+    const evalr = evaluateProbeSeries(seriesOf([50, 50, 50, 50, 50, 50, 50, 50]));
     expect(evalr.monitor.fourPoint.key).toBe('indeterminate');
     expect(evalr.verdict.key).toBe('plateau');
     expect(evalr.monitor.stall.key).toBe('dose');

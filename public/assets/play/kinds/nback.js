@@ -1,30 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/nback.js — بازی «آلبوم خرچنگ» (ن‌پشت هم‌سانی دیداری) — ۱.۲۵.۴۰
-   خرچنگ عکاس برای ماهی‌ها عکس می‌گیرد؛ کودک باید بگوید عکسِ تازه از
-   «همان ماهیِ قدم قبل» است یا ماهی دیگری. اهرم سختی = پرش n (۱→۲)
-   روی خود سرور (ریجستری/مرحله‌ها) — این ماژول فقط نمایش است.
-   ماژول نمایش: شاخهٔ انتخاب زمان‌دار (timedchoice) — دو گزینهٔ ثابت
-   «همان است»=۰ / «فرق دارد»=۱؛ پنجرهٔ پاسخ از stim.window_ms آیتم
-   سرور می‌آید و بی‌لمس تا پایان پنجره = بی‌پاسخ (اُمیشن سمت سرور).
-   نمره‌دهی فقط سمت سرور است؛ هم‌سانیِ هر محرک (stim.match) هرگز به
-   این ماژول نمی‌رسد؛ کلید پاسخ فقط در بازخورد تمرین از سرور می‌آید.
-   هیچ درخواست شبکه‌ای ندارد؛ بی‌صدا؛ جنبش فقط از fx (§۹).
-   پارادایم مرجع — N-back هم‌سانی (Kirchner 1958؛ Jaeggi و همکاران
-   ۲۰۰۳/۲۰۰۸) — پیاده‌سازی اصیل و هم‌خانوادهٔ قرارداد ماژول‌های نوع
-   این سامانه (الگوی «حقه‌باز رنگ‌ها» ۱.۲۵.۳۲)؛ هیچ کد بیرونی کپی
-   نشده است. گرافیک وکتوری و همهٔ متن فارسی اصیل‌اند (بدون هیچ
-   دارایی بیرونی).
-   ═══════════════════════════════════════════════════════════════ */
+const INK = '#153E50';
+const CREAM = '#F5F0E5';
 
-const INK = '#153E50';     /* Navy دفترچهٔ وظیفه — خط جوهری کارت‌ها */
-const CREAM = '#F5F0E5';   /* پس‌زمینهٔ کارت عکس در آموزش */
-
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
-/* پالت ماهی — کلیدها قرارداد بانک authored اند؛ برچسب فارسی + رنگ بدنه (کودک‌پسند).
-   همان شش رنگ حقه‌باز رنگ‌ها تا درمانگر با یک زبان کار می‌کند */
 const FISH = {
   red:    { fa: 'ماهی قرمز',   hex: '#D9534F' },
   blue:   { fa: 'ماهی آبی',    hex: '#3E6FD9' },
@@ -32,20 +11,16 @@ const FISH = {
   yellow: { fa: 'ماهی زرد',    hex: '#E9C33C' },
   orange: { fa: 'ماهی نارنجی', hex: '#E0762F' },
   purple: { fa: 'ماهی بنفش',   hex: '#8E5BB8' },
-  /* چهار کلید بانک authored (nb-a/nb-b/nb-c از ده‌رنگ بانک) — سابقاً در پالت کلاینت نبودند و
-     کارتِ اجرای اصلی به پلاسهولدر «این کارت عکس ندارد» می‌افتاد: P0 ممیزی فازها ۱.۲۵.۴۷ */
   teal:   { fa: 'ماهی فیروزه‌ای', hex: '#2E9E9A' },
   pink:   { fa: 'ماهی صورتی',  hex: '#D96C9E' },
   lime:   { fa: 'ماهی لیمویی', hex: '#8FB33C' },
   indigo: { fa: 'ماهی نیلی',   hex: '#4A5BB8' }
 };
 
-/* کلید ناشناخته از سرور = ماهی خاکستری بی‌نام — هیچ راهی به کلید نیست */
 const FALLBACK_FISH = { fa: 'ماهی', hex: '#8A93A6' };
 
 const DEFAULT_PROMPT = 'خرچنگ عکاس عکس تازه گرفته؛ از همان ماهیِ عکسِ قبل است یا یکی دیگر؟';
 
-/* دو گزینهٔ ثابت ن‌پشت — اندیس‌ها قرارداد نمره‌دهی سرورند (۰=همان است، ۱=فرق دارد)؛ جابه‌جا نمی‌شوند */
 const OPTIONS = [
   { label: 'همان است', cls: 'same' },
   { label: 'فرق دارد', cls: 'diff' }
@@ -64,27 +39,19 @@ function fishOf(key) {
   return key && FISH[key] ? FISH[key] : FALLBACK_FISH;
 }
 
-/** stim آیتم — ناسالم = شیء خالی */
 function stimOf(item) {
   return item && item.stim && typeof item.stim === 'object' ? item.stim : {};
 }
 
-/** ماهیِ محرک — ناسالم = خاکستری امن (هیچ راهی به کلید نیست) */
 function fishKeyOf(stim) {
   return typeof stim.fish === 'string' && FISH[stim.fish] ? stim.fish : null;
 }
 
-/** سطح n برای برچسب داستانی روی کارت — ناسالم/صفر = بدون برچسب؛ فقط نمایش است */
 function nLabelOf(stim) {
   const n = typeof stim.n === 'number' && Number.isInteger(stim.n) && stim.n > 0 ? stim.n : 0;
   return n === 1 ? 'یک قدم به عقب' : n === 2 ? 'دو قدم به عقب' : null;
 }
 
-/** کارت عکس ماهی — قاب آلبوم با گوشهٔ نوار چسب و ماهی وکتوری؛ ایستا (جنبش از fx).
- *  ۱.۲۵.۴۱ (ممیزی): ماهی قبلی سرِ کرم‌رنگ و دم بی‌پر داشت و نیمه‌کاره دیده می‌شد؛
- *  ماهی تازه تک‌شکلِ پر است (بدنه + دم + دو باله همه با رنگ ماهی)، نوار چسب
- *  گوشهٔ راست (RTL) — تفاوت ماهی‌ها فقط در رنگ و چشم می‌ماند و هرگز از
- *  نیم‌پرِی گرافیک برداشت نمی‌شود. */
 export function fishCardSvg(key) {
   const f = fishOf(key);
   return '<svg class="play-nback__card" viewBox="0 0 150 110" role="img" aria-label="' + esc(f.fa) + '">' +
@@ -103,14 +70,12 @@ export function fishCardSvg(key) {
     '</svg>';
 }
 
-/** دکمهٔ گزینه — دو گزینهٔ ثابت با نشان خرچنگ کوچک؛ اندیس data-option قرارداد سرور است */
 function optionBtn(i) {
   const o = OPTIONS[i];
   return '<button type="button" class="play-option play-nback__opt play-nback__opt--' + o.cls + '" data-option="' + i +
     '" aria-label="' + esc(o.label) + '">' + esc(o.label) + '</button>';
 }
 
-/** کارت آزمون ن‌پشت — عکس تازه + پرسش + دو گزینه + نوار پنجرهٔ پاسخ */
 export function nbackMarkup(item) {
   const stim = stimOf(item);
   const key = fishKeyOf(stim);
@@ -130,7 +95,6 @@ export function nbackMarkup(item) {
     '</div>';
 }
 
-/** نشان حقیقت — برچسب گزینهٔ درست از سرور (فقط تمرین، پس از پاسخ)؛ دکمهٔ هم‌نام را آرام نشان می‌دهد */
 export function nbackRevealTruth(item, stage, answerDisplay) {
   if (typeof answerDisplay !== 'string' || answerDisplay.trim() === '') return null;
   const opts = stage && stage.querySelectorAll ? stage.querySelectorAll('.play-nback__opt') : null;
@@ -145,7 +109,6 @@ export function nbackRevealTruth(item, stage, answerDisplay) {
   return null;
 }
 
-/** مرکز اولین پاسخ برای انفجار ذرات موفقیت (fx.burstAt) — دکمهٔ انتخاب‌شده یا کارت عکس */
 export function nbackResponsePoint(stage) {
   if (!stage || !stage.querySelector) return null;
   const picked = stage.querySelector('.play-nback__opt--picked, .play-option--picked, .play-nback__opt--truth');
@@ -156,13 +119,11 @@ export function nbackResponsePoint(stage) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-/** SVG محرک برای پیش‌نمایش آموزش — کارت عکس ماهی */
 export function stimSvg(stim) {
   const s = stim && typeof stim === 'object' ? stim : {};
   return fishCardSvg(typeof s.fish === 'string' ? s.fish : null);
 }
 
-/* ─── قدم‌های آموزش — ایستا؛ هیچ ردی از کلید پاسخ یا آیتم پروب ─── */
 
 function sampleCard(key) {
   return '<div class="play-nback play-nback--sample">' + fishCardSvg(key) + '</div>';
@@ -178,7 +139,6 @@ function sampleOptions(truthIdx) {
     '</div>';
 }
 
-/** سه قدم آموزش روبه‌کودک — hint شکل سروری دارد (hint.nback.{label, stim:{fish}})؛ ناسالم = پیش‌فرض امن */
 export function previewSteps(hint) {
   const h = hint && hint.nback && typeof hint.nback === 'object' ? hint.nback : {};
   const s = h.stim && typeof h.stim === 'object' ? h.stim : {};
@@ -192,16 +152,7 @@ export function previewSteps(hint) {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G3 / ۱.۲۵.۴۰ — کارت INTRO + تمرین تعاملی «تا موفقیت» (الگوی
-   حقه‌باز رنگ‌ها): دو قدم — نخست دو عکسِ همان ماهی (پاسخ: همان است)،
-   بعد دو عکسِ ماهیِ دیگر (پاسخ: فرق دارد). کارت‌های تمرین از پالت
-   ثابت ماژول‌اند و هیچ کلیدی ندارند؛ کلید آیتم‌های واقعی فقط سمت
-   سرور می‌ماند. ارزیابی هرگز تمرین تعاملی نمی‌بیند (C1). نوار پنجره
-   در تمرین بی‌جنبش می‌ماند (§۹).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'آلبوم خرچنگ',
   rule: (hint) => {
@@ -221,14 +172,12 @@ const NBACK_PRACTICE = {
 
 const PRACTICE_WINDOW_MS = 15000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ لایه‌های دریا؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('nback') })); // قهرمان این بازی — پوستهٔ اختصاصی ۱.۲۵.۴۱
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('nback') }));
   fx.sceneAmbient(stage);
 }
 
-/** یک لمس روی دو گزینه یا یک پنجرهٔ زمانی — هر کدام زودتر؛ خواب یدکی در هر دو مسیر cancel می‌شود */
 function tapOptionWithin(stage, ms, sleeper) {
   return new Promise((resolve) => {
     const buttons = Array.from(stage.querySelectorAll('.play-option'));
@@ -237,7 +186,7 @@ function tapOptionWithin(stage, ms, sleeper) {
       if (done) return;
       done = true;
       buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — قاعدهٔ پنجرهٔ گو/نوگو
+      sleeper.cancel();
       resolve(idx === null || idx === undefined ? null : idx);
     };
     const onTap = (ev) => {
@@ -251,7 +200,6 @@ function tapOptionWithin(stage, ms, sleeper) {
   });
 }
 
-/** قدم تمرین — دو عکس پشت‌سرهم با فاصلهٔ آرام؛ پاسخ روی عکسِ دوم سنجیده می‌شود */
 function practicePairHtml(badge, firstKey, secondKey, line) {
   return (badge ? '<span class="play-step-badge">' + esc(badge) + '</span>' : '') +
     '<div class="play-nback play-nback--sample">' +
@@ -264,14 +212,6 @@ function practicePairHtml(badge, firstKey, secondKey, line) {
     sampleOptions(-1);
 }
 
-/**
- * تمرین تعاملی «آلبوم خرچنگ» — دو قدم با تکرار بی‌سرزنش تا موفقیت:
- *   قدم ۱: دو عکسِ همان ماهی → «همان است»؛ قدم ۲: دو ماهیِ متفاوت → «فرق دارد».
- *   هر دو عکس از پالت ثابت ماژول‌اند (کارت تمرین، نه آیتم بانک) — کلید سرور نمی‌بیند.
- *   پس از دو تلاش، گزینهٔ درست آرام نشان داده می‌شود (آموزش پس از پاسخ).
- * خروجی: { applied, retries, go_retries: 0, nogo_retries: 0 } — صفرهای نام‌دار فقط
- *   برای سازگاری با قرارداد practiceRetries جلسه‌اند و تلاش واقعی در retries می‌آید.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper, hint } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
@@ -332,11 +272,6 @@ export async function practiceInteractive(ctx) {
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
 }
 
-/** خلاصهٔ پایان جلسه — الگوی createDebrief با قاعدهٔ دامنهٔ صفر: جلسهٔ بی‌آزمون
- *  نمره‌خورده = '' (هیچ عدد ساختگی نمی‌آید)؛ فقط مسیر تمرین صدا می‌زند — ارزیابی
- *  هرگز عدد نمی‌بیند (C1). ورودی از session.js ساخته می‌شود و فقط دادهٔ مجاز
- *  کلاینت را می‌بیند: scored_total/scored_correct از بازخورد سرور (فقط آیتم‌های
- *  train نمره برمی‌گردانند؛ پروب‌ها هرگز)، median_rt از رکورد موتور. */
 export function debriefMarkup(summary, extra) {
   const s = summary && typeof summary === 'object' ? summary : {};
   const total = s.scored_total ?? 0;

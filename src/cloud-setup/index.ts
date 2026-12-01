@@ -1,14 +1,3 @@
-/**
- * rust-f7 — نقطهٔ ورود ماژول «راه‌اندازی نخست و اتصال ابر» (چانک lazy خط rust)
- *
- * هوک‌های وب (app.js و views/settings.js) فقط با گارد globalThis.__DESKTOP_SHELL__
- * و dynamic import به این ماژول می‌رسند؛ در وب تولیدی چانک هرگز fetch نمی‌شود.
- *
- * صادرات عمومی:
- *   maybeRunSetup     — ویزار نخست (app.js، پیش از توتوریال)
- *   cloudSetupSection — بخش «اتصال ابر» (تنظیمات)
- */
-
 export { SETUP_FEATURE, setupFlagEnabled, desktopShellChannel, shellFeatureEnabled } from './flags.js';
 export type { SetupFeatureFlags } from './flags.js';
 export {

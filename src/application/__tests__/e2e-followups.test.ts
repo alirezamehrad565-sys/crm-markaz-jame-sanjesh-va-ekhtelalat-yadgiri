@@ -81,7 +81,7 @@ describe('فاز ۳ — ساخت، خواندن و RBAC', () => {
     const fu = await createFu(mgr, {
       student_id: STUDENT1_ID,
       assignee_id: SECRETARY_ID,
-      due_at: '2026-10-10T12:30:00Z' // بدون میلی‌ثانیه — باید نرمال شود
+      due_at: '2026-10-10T12:30:00Z'
     });
     expect(fu.studentId).toBe(STUDENT1_ID);
     expect(fu.studentName).toContain('علی');
@@ -165,7 +165,7 @@ describe('فاز ۳ — ویرایش، ماتریس ترنزیشن و مالکی
   it('پایان‌حالت بسته است — done→open و done→in_progress هر دو 409؛ تکرار همان وضعیت no-op بدون audit', async () => {
     const fu = await createFu(mgr);
     await sec.patch(`/api/followups/${fu.id}`, { status: 'done' });
-    expect(auditRows(A, fu.id)).toHaveLength(2); // ساخته‌شده + تکمیل‌شده
+    expect(auditRows(A, fu.id)).toHaveLength(2);
 
     const reopen = await mgr.patch(`/api/followups/${fu.id}`, { status: 'open' });
     expect(reopen.status).toBe(409);
@@ -175,7 +175,7 @@ describe('فاز ۳ — ویرایش، ماتریس ترنزیشن و مالکی
 
     const same = await mgr.patch(`/api/followups/${fu.id}`, { status: 'done' });
     expect(same.status).toBe(200);
-    expect(auditRows(A, fu.id)).toHaveLength(2); // audit اضافه نشد
+    expect(auditRows(A, fu.id)).toHaveLength(2);
   });
 
   it('مالکیت ویرایش — خودِ مسئولِ درمانگر 200؛ درمانگرِ غیرمسئول 403؛ منشی/مدیر همیشه مجاز', async () => {
@@ -256,7 +256,7 @@ describe('فاز ۳ — گروه‌بندی §13.4، mine و فیلتر موجو
     expect(ids).toContain(fOver.id);
     expect(ids).not.toContain(fWeek.id);
     expect(ids).not.toContain(fFuture.id);
-    expect(ids).not.toContain(fNoDue.id); // بی‌مهلت overdue نمی‌شود
+    expect(ids).not.toContain(fNoDue.id);
   });
 
   it('group=week و group=future — مرزهای +۷ روز تهران', async () => {

@@ -1,7 +1,3 @@
-// ۱.۲۷.۶۱ — رگرسیون فرم عمومی رفرال سنجش: فرم برای فیلدهای اختیاریِ خالی null می‌فرستد
-// (referral-page.ts familyChildren: birth_date_text/school_text/grade_text/class_text/
-// concern_text/prior_eval_note = مقدار || null) و گام آخر با پیام
-// «Invalid input: expected string, received null» رد می‌شد — اسکیما باید nullish باشد.
 import { describe, it, expect } from 'vitest';
 import { PublicReferralSubmissionSchema } from '@core/shared/schemas';
 

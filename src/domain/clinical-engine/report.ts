@@ -1,6 +1,3 @@
-// گزارش دوره‌ای طرح درمان: تجمیع خالص جلسات/کارت‌ها و پاراگراف خانواده.
-// این فایل هیچ دسترسی به دیتابیس ندارد — service.ts رکوردها را می‌دهد و این‌جا فقط محاسبه و قالب است
-// (گزارش read-only است و هیچ‌جا persist نمی‌شود).
 import { faDigits } from '@core/shared';
 import type {
   PathSessionRecord,
@@ -14,13 +11,11 @@ import type {
   ReportSchoolVariant
 } from './types';
 
-// ─── پاسخ عددی سه پرسش گزارش: تسلط؟ روند؟ تصمیم پیشنهادی؟ + دوز و وفاداری ───
 export function buildMonitoring(
   metrics: PathProbeSeries[],
   summary: PathwayReportSummary,
   sessions: PathSessionRecord[]
 ): PathwayReportMonitoring {
-  // سنجهٔ اصلی = پراپ با بیشترین داده — گزارش یک پاسخ روشن می‌دهد نه جدول
   const primary = [...metrics].sort((a, b) => b.count - a.count)[0] ?? null;
   const doseTotal = summary.sessionsDone + summary.sessionsSkipped + summary.sessionsPlanned;
   const fidelitySessions = sessions.filter((s) => s.status === 'done' && s.fidelity);
@@ -46,7 +41,6 @@ export function buildMonitoring(
   };
 }
 
-// نتیجهٔ جلسه در پاراگراف خانواده کوتاه می‌ماند؛ متن کامل در جدول جلسات گزارش هست
 const FAMILY_OUTCOME_MAX = 140;
 
 function outcomeOf(r: PathSessionRecord): string | null {
@@ -80,13 +74,11 @@ export function summarizeSessions(sessions: PathSessionRecord[]): PathwayReportS
     }
     if (s.status !== 'done') continue;
     if (outcomeOf(s)) doneWithOutcome += 1;
-    // done_at مهرِ ملاک گزارش است؛ رکورد بدون آن (دادهٔ قدیمی خراب) در بازهٔ اول/آخر حساب نمی‌شود
     if (!s.doneAt) continue;
     if (!doneDateFirst || s.doneAt < doneDateFirst) doneDateFirst = s.doneAt;
     if (!doneDateLast || s.doneAt > doneDateLast) doneDateLast = s.doneAt;
   }
 
-  // مرتب‌سازی برای اولین/آخرین نتیجه بر اساس مهر زمانیِ انجام — نه ترتیب برنامه
   const doneOrdered = sessions
     .filter((s) => s.status === 'done' && s.doneAt)
     .sort((a, b) => (a.doneAt as string).localeCompare(b.doneAt as string));
@@ -126,9 +118,6 @@ function sessionToReport(s: PathSessionRecord): PathwayReportSession {
   };
 }
 
-// پاراگراف «خلاصه برای خانواده»: قطعی و بدون LLM؛ فقط قالب رشته با اعداد واقعی،
-// بی‌اصطلاح فنی و محترمانه — همان چیزی که می‌شود مستقیم برای والد خواند.
-// وقتی بازهٔ مشخصی خواسته شده و هیچ جلسه‌ای در آن نبوده، پیامِ «شروع نشده» گمراه‌کننده است — پیام دوره‌ای می‌دهد.
 export function familySummaryParagraph(
   summary: PathwayReportSummary,
   hasPeriod = false
@@ -181,11 +170,11 @@ export function buildPathwayReport(
   path: InterventionPathRecord,
   sessions: PathSessionRecord[],
   period: { from: string | null; to: string | null },
-  metrics: PathProbeSeries[] = [] // پراپ‌های مسیر برای پاسخ عددی سه پرسش
+  metrics: PathProbeSeries[] = []
 ): PathwayReport {
   const summary = summarizeSessions(sessions);
   const hasPeriod = Boolean(period.from || period.to);
-  const monitoring = buildMonitoring(metrics, summary, sessions); // 
+  const monitoring = buildMonitoring(metrics, summary, sessions);
   return {
     pathway: {
       id: path.id,
@@ -201,15 +190,13 @@ export function buildPathwayReport(
     period: { from: period.from, to: period.to },
     summary,
     sessions: sessions.map(sessionToReport),
-    monitoring, // 
-    parent: parentVariantOf(path, summary, monitoring), // سه گزارش از یک داده
-    school: schoolVariantOf(path, summary, monitoring, sessions), // 
+    monitoring,
+    parent: parentVariantOf(path, summary, monitoring),
+    school: schoolVariantOf(path, summary, monitoring, sessions),
     familySummary: familySummaryParagraph(summary, hasPeriod)
   };
 }
 
-// ─── سه گزارش متفاوت از یک داده — هیچ ورودی دستی جدیدی لازم نیست ───
-// (شکل واریانت‌ها در types.ts — ReportParentVariant / ReportSchoolVariant)
 
 export function parentVariantOf(
   path: InterventionPathRecord,

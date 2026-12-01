@@ -1,5 +1,3 @@
-/* مرتب‌سازی و شمارندهٔ سربرگ فهرست دانش‌آموزان — جدا از view تا فایل view سبک بماند (گیت کمپلکسیتی).
-   همهٔ کارها سمت کاربر و روی دادهٔ همین صفحه‌اند؛ GET نُه‌بتی فقط برای «جمع کل بی‌فیلتر» است. */
 import { api, qs } from '../api.js';
 import { fa } from '../format.js';
 import { el } from '../ui.js';
@@ -21,7 +19,7 @@ export function createStudentsSort({ local, hasFilter, countBadge, getResult, on
     return [...rows].sort(byName);
   }
 
-  function noteServerTotal(t) { /* بی‌فیلتر، جمع سرور همان جمع کل است */
+  function noteServerTotal(t) {
     if (!hasFilter()) totalAll = t;
   }
 
@@ -44,7 +42,6 @@ export function createStudentsSort({ local, hasFilter, countBadge, getResult, on
       .catch(() => {});
   }
 
-  /* مرتب‌سازی — فقط همین صفحه را سمت کاربر می‌چیند (بدون GET)؛ انتخاب در state ماژول می‌ماند */
   const sortSel = el('select', { class: 'select', 'aria-label': 'مرتب‌سازی', onchange: (e) => { local.sort = e.target.value; onSortChange(); } },
     el('option', { value: 'name', selected: local.sort === 'name' }, 'نام'),
     el('option', { value: 'newest', selected: local.sort === 'newest' }, 'جدیدترین'),

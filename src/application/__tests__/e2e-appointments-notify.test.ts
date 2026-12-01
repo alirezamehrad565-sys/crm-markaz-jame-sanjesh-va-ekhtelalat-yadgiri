@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { computeBatchSendAt } from '../notify/batch'; // — خنثی‌سازی بمب زمانی اعلان‌ها
+import { computeBatchSendAt } from '../notify/batch';
 import {
   createTestApp,
   Api,
@@ -16,7 +16,6 @@ import {
   SCHOOL1_ID
 } from '../../test/harness';
 
-/* ۱.۲۷.۴۸ — مرز هفتهٔ تقویم شنبه است؛ ۲۰۳۰-۰۱-۰۵ شنبه */
 const SAT_SRC = '2030-01-05';
 const SAT_DST = '2030-01-12';
 
@@ -166,7 +165,7 @@ describe('چرخهٔ حیات نوبت + موتور تعارض', () => {
     const dry = await manager.post('/api/appointments/copy-week', {
       source_week_start: SAT_SRC,
       target_week_start: SAT_DST,
-      staff_id: ALI_ID, // کپی را فقط هفتهٔ ALI می‌گیریم تا با نمای خوددرمانگر راستی‌آزمایی شود
+      staff_id: ALI_ID,
       dry_run: true
     });
     expect(dry.status).toBe(200);
@@ -228,7 +227,7 @@ describe('حضور و غیاب دانش‌آموز + اعلان هوشمند غ�
   it('ثبت حاضر/غایب + لیست معوق + آمار', async () => {
     const s1 = await createStudent(manager);
     const s2 = await createStudent(manager);
-    const past = '2026-10-05T06:00:00.000Z'; // امروز صبح تهران — گذشته
+    const past = '2026-10-05T06:00:00.000Z';
     const created = await manager.post('/api/appointments', apptBody(ALI_ID, past, 30, [s1.id, s2.id]));
     const appt = (created.body as { data: { id: string } }).data;
 

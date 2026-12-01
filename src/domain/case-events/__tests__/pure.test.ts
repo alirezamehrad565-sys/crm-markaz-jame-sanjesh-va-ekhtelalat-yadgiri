@@ -69,7 +69,7 @@ describe('analyzeChecklist و باندها', () => {
     expect(an.band).toBe('توجه');
     expect(resolveBand(8, BANDS)).toBe('مطلوب');
     expect(resolveBand(24, BANDS)).toBe('جدی');
-    expect(resolveBand(99, BANDS)).toBe('جدی'); // بالاتر از سقف آخر → آخرین باند
+    expect(resolveBand(99, BANDS)).toBe('جدی');
     expect(resolveBand(5, null)).toBeNull();
   });
 
@@ -172,7 +172,6 @@ describe('سربرگ بخش (heading) و لنگرهای کلامی (scaleLabels)
 
 describe('حذف بستهٔ «فرم جامع»', () => {
   it('قرارداد پکیج از pure حذف شده — هیچ کلیدی کامپوننت نمی‌دهد', () => {
-    // packageComponentsOf دیگر وجود ندارد؛ تعریف فرم پکیجی هم دیگر معتبر نیست
     expect(() =>
       validateTypeDefinition({
         category: 'session',
@@ -182,6 +181,6 @@ describe('حذف بستهٔ «فرم جامع»', () => {
         ],
         familyFillable: true
       })
-    ).toThrow(/چک‌لیست/); // جلسهٔ خانواده‌پذیر بدون پکیج دیگر معنا ندارد — فرم خانواده باید checklist باشد
+    ).toThrow(/چک‌لیست/);
   });
 });

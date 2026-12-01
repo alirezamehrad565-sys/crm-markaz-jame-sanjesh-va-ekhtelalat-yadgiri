@@ -1,6 +1,3 @@
-/**
- * rust-f7 — آزمون وضعیت اتصال ابر و مخزن امن
- */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   CLOUD_CONN_KEY,

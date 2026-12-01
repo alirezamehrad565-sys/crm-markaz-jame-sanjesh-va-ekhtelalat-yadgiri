@@ -150,7 +150,7 @@ describe('پیوست فایل/تصویر مقالهٔ دانش', () => {
     expect(dataOf<KnowledgeView>(del).attachments[0].filename).toBe('yeki.png');
 
     const chunks = A.sql.prepare('SELECT COUNT(*) AS n FROM exercise_file_chunks WHERE key LIKE ?').get(`knowledge/${knId}/%`) as { n: number };
-    expect(chunks.n).toBe(1); // فقط قطعه‌های پیوست باقی‌مانده
+    expect(chunks.n).toBe(1);
   });
 
   it('RBAC پیوست — درمانگر آپلود/حذف ندارد (۴۰۳)؛ منشی آپلود دارد؛ مهمان ۴۰۱', async () => {

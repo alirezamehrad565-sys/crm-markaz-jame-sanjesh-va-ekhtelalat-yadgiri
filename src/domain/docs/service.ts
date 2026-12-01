@@ -6,16 +6,13 @@ import {
   faDigits
 } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type { DocsDeps, DocCategory, DocFileBytesInput, DocFileMeta, DocListOpts, DocRecord, DocsService, NewDocInput, UpdateDocInput } from './types';
 import { DOC_CATEGORIES } from './types';
 
-// ─── نمون‌برگ‌ها و اسناد خام: سرویس ───
-// مخزن فایل‌های اداری مرکز (بخشنامه، فرم، آیین‌نامه، گزارش، …)
-// دسترسی نوشتن/خواندن فقط مدیر و منشی — گیت در routes و اینجا assertOffice
 
-const DOCS_FILES_PER_UPLOAD_MAX = 10; // حداکثر فایل در هر بار بارگذاری
-const DOCS_FILES_PER_DOC_MAX = 30; // حداکثر فایل روی هر سند
+const DOCS_FILES_PER_UPLOAD_MAX = 10;
+const DOCS_FILES_PER_DOC_MAX = 30;
 const TITLE_MAX = 150;
 const DESCRIPTION_MAX = 4000;
 const TAG_MAX = 40;
@@ -47,11 +44,10 @@ interface FileRow {
 const DOC_COLS = `d.id, d.title, d.category, d.description, d.tags, d.created_by,
        s.full_name AS created_by_name, d.created_at, d.updated_at, d.deleted_at`;
 
-// ─── کمک‌های محلی دامنه (خودکفا — بدون وابستگی به دامنه‌های دیگر) ───
 
 function normalizeTag(raw: string): string {
   return String(raw ?? '')
-    .replace(/[\u200c\u200f\u200e]/g, '\u200c') // نیم‌فاصله و کاراکترهای جهت یکدست شود
+    .replace(/[\u200c\u200f\u200e]/g, '\u200c')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -118,14 +114,12 @@ export function createDocsService(deps: DocsDeps): DocsService {
   const { db, audit, logger, storage } = deps;
   const log = logger.child('docs');
 
-  // نمون‌برگ‌ها فقط دفتر مرکز است — خواندن و نوشتن فقط مدیر/منشی
   function assertOffice(actor: AuthContext): void {
     if (actor.role !== 'manager' && actor.role !== 'secretary') {
       throw new ForbiddenError('نمون‌برگ‌ها و اسناد خام فقط برای دفتر مرکز (مدیر/منشی) فعال است');
     }
   }
 
-  // ─── ردیف‌به‌رکورد ───
 
   function rowToRecord(row: DocRow, files: DocFileMeta[]): DocRecord {
     return {
@@ -145,9 +139,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
   async function filesOfDocs(docIds: string[]): Promise<Map<string, DocFileMeta[]>> {
     const map = new Map<string, DocFileMeta[]>();
     if (docIds.length === 0) return map;
-    // ۱.۱۲.۰ — جدیدترین فایل بالا + زمان بارگذاری در متادیتا؛ ترتیب قدیمی (صعودی) کاربر را
-    // به ردیف کهنهٔ هم‌نام می‌رساند (گزارش «دانلود فایل دیگر» — ردیف‌های تکراری واقعی در تولید)
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر برگه در یک تکه است پس ترتیب فایل‌های هر برگه حفظ می‌شود */
     const rows: FileRow[] = [];
     for (const chunk of inParamChunks(docIds)) {
       rows.push(...await db.query<FileRow>(
@@ -195,7 +186,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
     return row;
   }
 
-  // ─── اعتبارسنجی ───
 
   function validateTitle(title: string): string {
     const t = String(title ?? '').replace(/\s+/g, ' ').trim();
@@ -242,7 +232,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
   }
 
   return {
-    // ─── اسناد ───
 
     async list(opts: DocListOpts) {
       const limit = Math.min(Math.max(1, opts.limit || 100), 200);
@@ -260,7 +249,7 @@ export function createDocsService(deps: DocsDeps): DocsService {
       const rows = await db.query<DocRow>(
         `SELECT ${DOC_COLS} FROM docs d JOIN staff s ON s.id = d.created_by
           WHERE ${where.join(' AND ')}
-          ORDER BY d.created_at DESC, d.id DESC
+          ORDER BY d.created_at DESC, d.rowid DESC
           LIMIT ${limit + 1} OFFSET ${Math.max(0, opts.offset)}`,
         params
       );
@@ -357,12 +346,10 @@ export function createDocsService(deps: DocsDeps): DocsService {
           changes: { title: { from: existingRow.title, to: null } }
         });
       });
-      // حذف نرم است — فایل‌ها و ردیف‌ها برای امکان بازیابی سر جایشان می‌مانند
       log.info('docs.deleted', { id, soft: true });
       return { id };
     },
 
-    // ─── فایل‌ها ───
 
     async addFiles(id, files, actor) {
       assertOffice(actor);
@@ -458,9 +445,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
       if (!stat || stat.n !== expectedRows || (stat.bl ?? 0) !== expectedB64) {
         throw new ConflictError('بارگذاری ناقص است — تکه‌ها با حجم اعلام‌شده هم‌خوان نیستند؛ دوباره تلاش کنید یا فایل را حذف کنید');
       }
-      /* ۱.۱۲.۰ — باگ نهفتهٔ مسیر chunked در انبار R2: تکه‌ها در D1 می‌ماندند و هیچ‌گاه
-         آبجکت نهایی در storage نوشته نمی‌شد؛ getFile روی R2 «پیدا نشد» می‌داد.
-         (در انبار D1 خودِ تکه‌ها ذخیره‌اند و همین مسیر درست است — به‌همین دلیل تست‌ها سبز بود.) */
       if (storage.name === 'r2' && storage.putSegments) {
         const chunkRows = await db.query<{ seq: number; content: string }>(
           `SELECT seq, content FROM exercise_file_chunks WHERE key = ? ORDER BY seq`,
@@ -475,7 +459,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
             return out;
           });
         await storage.putSegments(fileRow.file_key, segments);
-        // تکه‌های میانی D1 بعد از نوشتن آبجکت نهایی دیگر لازم نیست
         await db.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [fileRow.file_key]);
       }
       await db.transaction(async (tx) => {
@@ -515,7 +498,6 @@ export function createDocsService(deps: DocsDeps): DocsService {
     },
 
     async getFile(id, fileId) {
-      // سند حذف‌نرم‌شده فایلش را هم نمی‌دهد
       const docRow = await db.queryOne<{ id: string }>(`SELECT id FROM docs WHERE id = ? AND deleted_at IS NULL`, [id]);
       if (!docRow) return null;
       const fileRow = await db.queryOne<FileRow>(

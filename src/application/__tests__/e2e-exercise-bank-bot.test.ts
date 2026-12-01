@@ -45,7 +45,6 @@ const CHAT_NONE = 7499;
 const MANAGER_NID = '3672818690';
 const PDF_B64 = Buffer.from('%PDF-1.4 worksheet for bot flow').toString('base64');
 
-//  — فرستندهٔ آزمایشی فایل تمرین: ثبت فراخوانی + شکست قابل‌کنترل برای تست ارسال ناقص
 const sentFiles: { chatId: string; filename: string }[] = [];
 let failingNames: string[] = [];
 const stubExerciseFileSender = async (chatId: string, file: { filename: string }): Promise<boolean> => {
@@ -79,7 +78,7 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     manager = await asRole(A, 'manager');
 
     expect((await bot(A, tx(MANAGER_NID, CHAT_MGR))).reply).toContain('اتصال انجام شد');
-    const ALI_NID = '3149977797'; // کد ملی علی — seed-dev (مطابق e2e-bot-roles)
+    const ALI_NID = '3149977797';
     expect((await bot(A, tx(ALI_NID, CHAT_ALI))).reply).toContain('اتصال انجام شد');
 
     const s = await createStudent(manager, { first_name: 'سینا', last_name: 'تمرین‌زاده' });
@@ -130,7 +129,7 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
 
   it('/help همکار و معلم کلاس → خط «بانک تمرین» در راهنما', async () => {
     const ali = await bot(A, tx('/help', CHAT_ALI));
-    expect(ali.reply).toContain('کارت‌های آماده'); //  — راهنما به زبان کارت
+    expect(ali.reply).toContain('کارت‌های آماده');
 
     const teacher = await bot(A, tx('/help', CHAT_CLASS));
     expect(teacher.reply).toContain('کارت‌های آماده');
@@ -139,14 +138,13 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
   it('ریشهٔ بانک تمرین برای درمانگر → دکمه‌های مسیر', async () => {
     const res = await bot(A, tx('بانک تمرین', CHAT_ALI));
     expect(res.handled).toBe(true);
-    expect(res.reply).toContain('کارت‌های آمادهٔ مرکز'); // 
+    expect(res.reply).toContain('کارت‌های آمادهٔ مرکز');
     expect(res.buttons).not.toBeNull();
     const flat = res.buttons!.flat();
     expect(flat.some((b) => b.callbackData === 'exb:lst:a:0:1')).toBe(true);
     expect(flat.some((b) => b.callbackData === 'exb:cats:d:1')).toBe(true);
   });
 
-  // یافتن اندیس تمرین در state بات (مستقل از ترتیب فهرست)
   function exbIdxOf(titlePart: string): number {
     const row = A.sql.prepare(`SELECT payload FROM bot_menu_state WHERE chat_id = ?`).get(String(CHAT_ALI)) as { payload: string } | undefined;
     expect(row).toBeDefined();
@@ -181,14 +179,13 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     const idx = exbIdxOf(exerciseTitle);
     const sent = await bot(A, cb(`exb:get:${idx}`, CHAT_ALI, 12));
     expect(sent.reply).toContain(exerciseTitle);
-    expect(sent.reply).toContain('ارسال شد'); // تمرین تک‌فایلی → پیام موفق
+    expect(sent.reply).toContain('ارسال شد');
     expect(sentFiles.some((f) => f.filename === 'vazheha.pdf')).toBe(true);
 
     const sentFlat = sent.buttons!.flat();
     const infoBtn = sentFlat.find((b) => b.callbackData.startsWith('exb:item:'));
     expect(infoBtn).toBeDefined();
 
-    // جزئیات تمرین همچنان در دسترس است (دریافت تک‌تک فایل‌ها)
     const detail = await bot(A, cb(infoBtn!.callbackData, CHAT_ALI, 13));
     expect(detail.reply).toContain(exerciseTitle);
     expect(detail.reply).toContain('vazheha.pdf');
@@ -238,7 +235,7 @@ describe('بات: بانک تمرین — ارسال همهٔ فایل‌ها ب
     const sent = await bot(A, cb(`exb:get:${idx}`, CHAT_ALI, 32));
     failingNames = [];
     expect(sent.reply).toContain('۱ از ۲ فایل ارسال شد');
-    expect(sent.reply).toContain('جزئیات کارت'); // 
+    expect(sent.reply).toContain('جزئیات کارت');
     expect(sentFiles.slice(before).map((f) => f.filename)).toEqual(['ok-two.pdf']);
   });
 

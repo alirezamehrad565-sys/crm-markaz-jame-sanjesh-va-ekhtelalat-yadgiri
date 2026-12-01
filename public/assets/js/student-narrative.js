@@ -1,17 +1,8 @@
-/* student-narrative.js — تب «روایت بالینی» پروندهٔ دانش‌آموز (POLISH-3 M3 — ۱.۲۷.۲۶)
- *
- * نقد داستان‌محور (docs/PRODUCT-STORY-CRITIQUE.fa.md — سفر ۲): فرضیهٔ موتور، مصوبهٔ کمیته،
- * مسیر مداخله و نتیجهٔ پراپ هرکدام در جای جدا رندر می‌شدند و هیچ‌جا «روایت پیوستهٔ پرونده»
- * دیده نمی‌شد. این تب همان روایت است: خط زمان فقط‌خواندنی «از فرضیه تا نتیجه» با مُهر تاریخ.
- * منبع: GET /api/students/:id/clinical-narrative — تجمیع از دادهٔ موجود؛ بدون دادهٔ تازه،
- * بدون فرم و بدون ورودی کاربر. رندر با همان سیستم tl-* تب «تاریخچه» تا زبان بصری یکی بماند.
- */
 import { api } from './api.js';
 import { el, icon, emptyState, errorState, loadingState } from './ui.js';
 import { fa, formatJalaliNumeric, tehranYmdOfIso } from './format.js';
 import { CONFIDENCE_BADGE, PATH_STATUS_BADGE, PATH_STATUS_LABEL, DECISION_LABEL } from './clinical-content.js';
 
-/* برچسب/بج وضعیت مصوبهٔ کمیته — هم‌تراز ماتریس committee در pure.ts */
 const DECISION_STATUS_BADGE = {
   approved: 'badge--success',
   rejected: 'badge--error',
@@ -29,7 +20,6 @@ const MEETING_STATUS_LABEL = { planned: 'برنامه‌ریزی‌شده', held
 const dayStamp = (at) => (at ? formatJalaliNumeric(tehranYmdOfIso(at)) : '—');
 const round1 = (v) => Math.round((v ?? 0) * 10) / 10;
 
-/* یک ردیف خط زمان — همان الگوی tl-item تب تاریخچه (دات آیکون‌دار + کارت) */
 function narEvent({ at, tone, icon: iconName, title, time, badgeText, badgeClass, sub, body }) {
   return el('div', { class: 'tl-item' },
     el('div', { class: `tl-item__dot tl-item__dot--${tone}` }, icon(iconName, 17)),
@@ -42,7 +32,6 @@ function narEvent({ at, tone, icon: iconName, title, time, badgeText, badgeClass
       body ? el('div', { class: 'tl-item__sub' }, body) : null));
 }
 
-/* اسنپ‌شات فرضیهٔ موتور: اعتماد + امتیاز + جمع معیارها + سه شاهد برتر */
 function hypothesisBody(h) {
   const crit = h.criteriaSummary ?? {};
   const ev = (h.evidenceFa ?? []).slice(0, 3);
@@ -56,7 +45,6 @@ function hypothesisBody(h) {
 
 function pathEvents(p) {
   const events = [];
-  // ① فرضیهٔ موتور + ساخت مسیر — نقطهٔ آغاز روایت
   events.push({
     at: p.createdAt,
     tone: 'accent',
@@ -68,7 +56,6 @@ function pathEvents(p) {
       ? hypothesisBody(p.engineHypothesis)
       : el('div', { class: 'tl-item__sub', style: { marginTop: 'var(--sp-2)' } }, 'هدف دستی درمانگر — بدون فرضیهٔ موتور (مسیر بدون اسنپ‌شات علمی ساخته شده است).')
   });
-  // ② تصمیم درمانگر روی فرضیه
   if (p.decision) {
     events.push({
       at: p.decision.at,
@@ -79,7 +66,6 @@ function pathEvents(p) {
       body: p.decision.note ?? null
     });
   }
-  // ③ جلسات مسیر — خلاصه (نه ردیف‌به‌ردیف؛ جزئیات در تب جلسات و تفسیر بالینی است)
   if (p.sessionsPlanned > 0) {
     events.push({
       at: p.lastSessionDoneAt ?? p.createdAt,
@@ -88,7 +74,6 @@ function pathEvents(p) {
       title: `جلسات مسیر: ${fa(p.sessionsDone)} برگزارشده از ${fa(p.sessionsPlanned)}${p.sessionsSkipped ? ` — ${fa(p.sessionsSkipped)} رهاشده` : ''}`
     });
   }
-  // ④ نتیجهٔ پراپ — «از فرضیه تا نتیجه» همین‌جا بسته می‌شود
   if (p.probeTrend && p.probeTrend.count > 0) {
     const t = p.probeTrend;
     const mastered = p.probeSummary?.masteredMetric;
@@ -109,7 +94,6 @@ function pathEvents(p) {
 
 function committeeEvent(c) {
   return {
-    // مُهر روزمحور جلسهٔ کمیته — ساعت بی‌معناست، ترتیب روزها ملاک است
     at: `${c.meetingDate}T12:00:00Z`,
     tone: c.decisionStatus === 'approved' ? 'success' : c.decisionStatus === 'rejected' ? 'error' : c.decisionStatus === 'pending' ? 'warning' : 'neutral',
     icon: 'users',
@@ -133,7 +117,6 @@ export async function renderNarrativeTab(box, { student }) {
   const committee = data.committee ?? [];
   const paths = data.paths ?? [];
   if (committee.length === 0 && paths.length === 0) {
-    // حالت خالی راهنما — پذیرش M3: بدون مسیر، روایت غیب نمی‌شود؛ راهِ ساختنش نشان داده می‌شود
     box.replaceChildren(el('div', { class: 'card' },
       el('div', { class: 'card__body' },
         emptyState({
@@ -146,7 +129,7 @@ export async function renderNarrativeTab(box, { student }) {
 
   const events = [...committee.map(committeeEvent), ...paths.flatMap(pathEvents)]
     .filter((e) => e.at)
-    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)); // قدیمی → جدید: خوانش داستان از فرضیه تا نتیجه
+    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 
   const header = el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('book', 16), 'روایت بالینی — از فرضیه تا نتیجه')),

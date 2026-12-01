@@ -1,17 +1,3 @@
-/* views/form-builder.js — ویرایشگر بلوکی فرم‌ساز تعاملی (۱.۲۷.۳۴ — REFERRAL-DESIGN §A-1)
- *
- * بازطراحی ۱.۲۷.۴۱ (خواست کارفرما: UI/UX در سطح پرس‌لاین/Typeform/Tally):
- * ① پالت بلوک‌ها از دکمه‌های فشرده به «کتابخانهٔ نوع‌ها» کارتی — هر نوع با جعبهٔ آیکون رنگی
- *    (هشت‌گانهٔ hue توکن‌ها)، برچسب و راهنمای یک‌خطی.
- * ② بلوک‌ها کارت کامل‌اند: شمارهٔ گرادینتی، چیپ نوع، برچسب، متا، سوییچ «الزامی» درجا،
- *    تکرار بلوک، جابه‌جایی با درگ‌ودراپ (HTML5) + دکمه‌های بالا/پایین برای لمس.
- * ③ پیش‌نمایش زندهٔ واقعی در پنل کناری چسبان — کنترل‌های واقعی فرم (input/radio/checkbox/
- *    textarea/صفحهٔ آگاهی)، هم‌گام با هر تغییر؛ در صفحهٔ باریک زیر ویرایشگر می‌آید و
- *    مودال «پیش‌نمایش» همان ردیف‌ها را نشان می‌دهد.
- * ④ نوار ذخیرهٔ شناور (sticky) — ذخیره/انتشار/پیش‌نمایش همیشه در دسترس.
- * ⑤ صندوق پاسخ‌ها: فیلتر «فقط جدید» + شمارنده + پاسخ‌ها با جداسازی خط.
- * فونت و سایز فقط با توکن‌های مقیاس (--fs-*) — کف ۱۲px فارسی رعایت است.
- */
 import { api } from '../api.js';
 import { el, icon, openModal, formModal, confirmModal, toast, toastError, emptyState, loadingState, flashNode } from '../ui.js';
 
@@ -163,7 +149,6 @@ function openBlockEditor(block, onSave) {
   });
 }
 
-/* ردیف پیش‌نمایش — کنترل واقعی فرم، هم‌شکلِ آنچه پاسخ‌دهنده می‌بیند (بدون ثبت) */
 function previewRow(b, i) {
   const num = fa(i + 1);
   const label = el('span', { class: 'fb-prev-label' },
@@ -347,7 +332,6 @@ function openEditor(container, existing, backToList) {
   const blocksBadge = el('span', { class: 'badge badge--neutral' }, `${fa(blocks.length)} از ۶۰ بلوک`);
   const liveTitle = el('span', {}, existing ? existing.title : 'فرم تازه');
   const liveDesc = el('div', {});
-  /* ۱.۲۷.۴۲ — وصلهٔ پیش‌نمایش زنده: body یک‌بار ساخته نمی‌شد؛ با هر تغییر دوباره رندر می‌شود */
   const prevBody = el('div', {});
   function paintPreview() {
     prevBody.replaceChildren(renderPreviewBody({
@@ -446,7 +430,6 @@ function openEditor(container, existing, backToList) {
     )
   );
 
-  /* ۱.۲۷.۴۲ — افزودن بلوک از پالت یا ردیف پایانی فهرست (سبک Tally): یک مسیر واحد */
   function addBlockOf(kind) {
     if (blocks.length >= 60) { toastError(new Error('حداکثر ۶۰ بلوک در هر فرم')); return; }
     const fresh = kind === 'note'
@@ -455,7 +438,6 @@ function openEditor(container, existing, backToList) {
     openBlockEditor(fresh, (next) => { blocks.push(next); paintBlocks(); });
   }
 
-  /* پالت داخل مودال — ردیف «بلوک تازه» انتهای فهرست همان پالت را باز می‌کند */
   function openPaletteModal() {
     openModal({
       title: 'افزودن بلوک',

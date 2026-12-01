@@ -1,8 +1,3 @@
-/**
- * آزمون مرزی گاردهای مالی — ۱.۲۷.۸۳ (sdt160: بستن testing-007)
- * چهار گارد خالص سرویس مالی: مبلغ صحیح-مثبت، قالب تاریخ، خالی‌ناپذیری و ترتیب بازهٔ بودجه.
- * پینِ رفتار «2024-13-99 می‌گذرد» ثبت ماهیت regex-محور گارد است (مسیرها Zod هم دارند).
- */
 import { describe, it, expect } from 'vitest';
 import { assertAmount, assertYmd, assertNonEmpty, assertBudgetRange } from '../service';
 
@@ -20,7 +15,6 @@ describe('گاردهای اعتبارسنجی مالی (testing-007 — ۱.۲۷.
     expect(() => assertYmd('2026-11-25', 'تاریخ')).not.toThrow();
     expect(() => assertYmd('2026-1-25', 'تاریخ')).toThrow(/YYYY-MM-DD/);
     expect(() => assertYmd('not-a-date', 'تاریخ')).toThrow(/YYYY-MM-DD/);
-    // quirk ثبت‌شده: regex فقط قالب را می‌بیند — مسیر HTTP با Zod می‌بندد؛ تغییر رفتار تصمیم جدا می‌خواهد
     expect(() => assertYmd('2024-13-99', 'تاریخ')).not.toThrow();
   });
 

@@ -1,11 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۶ (sdt153) — موج اصلاح امنیتی از ممیزی project-context:
- * ① security-002: impersonation dev دوبُعدی شد (ENV=development + DEV_IMPERSONATION=1 از .dev.vars).
- * ② security-003: اتصال sid↔sub در middleware + fail-closed راز نشست تولید (ساخت بی‌سروصدا حذف).
- * ③ security-004: گیت نقش روی students create/patch/deactivate/activate و setup/complete.
- * ④ testing-006: شش گیت سندشده اکنون در CI سیم هستند.
- * ⑤ testing-001: تست verifyAccessToken (سنجش با گیت اجرایی جداگانهٔ cf-access-jwt.test.ts).
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

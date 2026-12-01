@@ -1,10 +1,3 @@
-/**
- * واحد ۱.۲۷.۷۹ (sdt156) — ذخیره‌ساز تکه‌ای D1 (بستن performance-001 رجیستری ممیزی):
- * مرز دقیق تکه‌ها، برابری بایتی بازسازی، بازنویسی با تکهٔ کمتر، رفتار کلید ناموجود/حذف تکراری،
- * parity بچ با D1 واقعی، و اظهار ساختاری رفت‌وبرگشت‌ها: نوشتن همه از مسیر transaction→batch
- * می‌گذرد (execute متوالی صفر) و خواندن چندتکه‌ای با بچ بازه‌ای است (query متوالی صفر).
- * اظهارهای ساختاری بر پایهٔ شمارش کوئری‌اند نه سنجهٔ زمان — پایدار در هر ماشینی.
- */
 import { describe, it, expect } from 'vitest';
 import { createTestDb } from '../../../test/harness';
 import { MockD1 } from '../../../test/mock-d1';
@@ -27,7 +20,6 @@ function expectBytesEqual(a: Uint8Array, b: Uint8Array): void {
   expect(diff).toBe(0);
 }
 
-/** wrapper شمارندهٔ رفت‌وبرگشت روی DbClient — flush درونِ transaction به این لایه نمی‌رسد */
 function counting(db: DbClient): {
   client: DbClient;
   counts: { query: number; queryOne: number; execute: number; batch: number; batchStatements: number };
@@ -121,22 +113,22 @@ describe('اثار ساختاری رفت‌وبرگشت (performance-001)', () =
     const { db } = setup();
     const { client, counts } = counting(db);
     const store = createChunkedD1ObjectStore(client);
-    await store.put('k/w', patterned(2 * CHUNK_BYTES + 1), 'application/pdf'); // ۳ تکه
-    expect(counts.execute).toBe(0); // قبلاً ۴ execute متوالی بود (DELETE + ۳ INSERT)
+    await store.put('k/w', patterned(2 * CHUNK_BYTES + 1), 'application/pdf');
+    expect(counts.execute).toBe(0);
     expect(counts.query).toBe(0);
-    expect(counts.batch).toBe(0); // تخلیه درون transaction است — بیرون از wrapper
-    expect(await chunkCount(db, 'k/w')).toBe(3); // و داده واقعاً نوشته شده
+    expect(counts.batch).toBe(0);
+    expect(await chunkCount(db, 'k/w')).toBe(3);
   });
 
   it('خواندن هفت‌تکه‌ای با یک بچ بازه‌ای دوصفحه‌ای — query متوالی صفر', async () => {
     const { db, store } = setup();
-    const src = patterned(6 * CHUNK_BYTES + 1); // ۷ تکه → ۲ صفحه → یک بچ
+    const src = patterned(6 * CHUNK_BYTES + 1);
     await store.put('k/g', src, 'application/pdf');
     const { client, counts } = counting(db);
     const reader = createChunkedD1ObjectStore(client);
     const got = await reader.get('k/g');
-    expect(counts.queryOne).toBe(1); // فقط COUNT
-    expect(counts.query).toBe(0); // کوئری متوالی OFFSET حذف شد
+    expect(counts.queryOne).toBe(1);
+    expect(counts.query).toBe(0);
     expect(counts.batch).toBe(1);
     expect(counts.batchStatements).toBe(2);
     expect(got!.size).toBe(src.length);

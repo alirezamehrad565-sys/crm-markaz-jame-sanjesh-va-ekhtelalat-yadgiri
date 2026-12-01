@@ -7,7 +7,7 @@ import type {
 } from '@core/shared';
 import { MAX_DISPATCH_ATTEMPTS } from '@core/shared';
 import { renderTemplate } from './templates';
-import { inParamChunks, inPlaceholders } from '../db/in-chunks'; // دروازهٔ IN-list (ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '../db/in-chunks';
 import {
   insertNotification,
   markNotificationFailed,
@@ -41,7 +41,6 @@ export interface NotifyService {
   registerChannel(channel: NotifyChannel): void;
   getChannel(name: string): NotifyChannel | null;
   enqueue(input: EnqueueInput): Promise<EnqueueOutcome>;
-  /** performance-002 (۱.۲۷.۸۳): رفت‌وبرگشت مستقل از تعداد گیرنده‌ها — یک SELECT dedup + حداکثر یک INSERT چندردیفی */
   enqueueMany(inputs: EnqueueInput[]): Promise<EnqueueOutcome[]>;
   dispatchPending(limit?: number): Promise<DispatchSummary>;
   retryFailed(limit?: number): Promise<number>;
@@ -115,15 +114,11 @@ export function createNotifyService(deps: NotifyDeps): NotifyService {
       }
     },
 
-    /* performance-002 (۱.۲۷.۸۳) — نسخهٔ batched رفت‌وبرگشتیِ enqueue: تعداد رفت‌وبرگشت DB
-       مستقل از تعداد گیرنده‌ها است — یک SELECT dedup با IN (...) + حداکثر یک INSERT چندردیفی.
-       خروجی همان رکوردهای enqueue تکی با همان dedupKey (قرارداد ADR ثبت‌شده). */
     async enqueueMany(inputs: EnqueueInput[]): Promise<EnqueueOutcome[]> {
       if (inputs.length === 0) return [];
       const nowIso = now().toISOString();
       const dedupKeys = [...new Set(inputs.map((i) => i.dedupKey).filter((k): k is string => Boolean(k)))];
       const existing = new Set<string>();
-      // دروازهٔ IN-list (ف۶ ⑧): تکه‌بندی ۹۰تایی استاندارد — بدون ثبت بدهی تازه
       if (dedupKeys.length > 0) {
         for (const chunk of inParamChunks(dedupKeys)) {
           const rows = await db.query<{ dedup_key: string }>(
@@ -160,7 +155,6 @@ export function createNotifyService(deps: NotifyDeps): NotifyService {
           );
         } catch (err) {
           if (!isUniqueViolation(err)) throw err;
-          // ریس یکتای بین-ایزولیت — سقوط امن به مسیر تکی (همان قرارداد enqueue)
           for (let i = 0; i < inputs.length; i += 1) {
             if (outcomes[i].duplicate) continue;
             outcomes[i] = await this.enqueue(inputs[i]);

@@ -1,6 +1,3 @@
-// آزمون باندل کلاینت (فاز C نقشهٔ کارایی): build-client.mjs باید boot نام‌دار + چانک‌های
-// جدا برای نماها بسازد، index.html موقت را idempotent بازنویسی کند و xlsx را وارد گراف نکند.
-// خروجی به tmp می‌رود — هیچ‌گاه public/ را نمی‌سازد (public/dist فقط در predeploy ساخته می‌شود).
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
@@ -13,7 +10,6 @@ const BUILD = join(ROOT, 'scripts', 'build-client.mjs');
 function runBuild() {
   const dir = mkdtempSync(join(tmpdir(), 'client-build-'));
   const html = join(dir, 'index.html');
-  // نسخهٔ موقت از index.html واقعی — تا بازنویسیِ build روی آن سنجیده شود بدون دست‌زدن به اصلی
   execFileSync('cp', [join(ROOT, 'public', 'index.html'), html]);
   execFileSync('node', [BUILD, '--outdir', join(dir, 'dist'), '--html', html, '--quiet'], {
     cwd: ROOT,
@@ -30,9 +26,7 @@ describe('build-client (باندل کلاینت نام‌دار — )', () => {
       expect(mf.boot).toMatch(/^boot\.[A-Za-z0-9_-]+\.js$/);
       expect(existsSync(join(dist, mf.boot))).toBe(true);
       for (const dep of mf.bootImports) expect(existsSync(join(dist, dep))).toBe(true);
-      // باندل ESM با splitting باید چانک مشترک داشته باشد (ماژول‌های مشترک پوسته/نماها)
       expect(mf.bootImports.length).toBeGreaterThan(0);
-      // چانک‌های تنبل نماها: حداقل ۲۰ خروجی js (۲۱ نما − docs دو export از یک ماژول)
       const jsFiles = readdirSync(dist).filter((f) => f.endsWith('.js'));
       expect(jsFiles.length).toBeGreaterThanOrEqual(20);
     } finally {
@@ -57,9 +51,7 @@ describe('build-client (باندل کلاینت نام‌دار — )', () => {
       const mfBoot = out.match(/<script type="module" src="\/assets\/dist\/(boot\.[A-Za-z0-9_-]+\.js)"><\/script>/);
       expect(mfBoot).not.toBeNull();
       expect(out).not.toContain('/assets/js/app.js?v=');
-      // modulepreload چانک‌های لحظهٔ بوت تزریق شده باشد
       expect((out.match(/<link rel="modulepreload" href="\/assets\/dist\//g) ?? []).length).toBeGreaterThan(0);
-      // theme-boot (گارد FOUC) باید قبل از ورودی باندل بیاید
       expect(out.indexOf('theme-boot.js')).toBeLessThan(out.indexOf(mfBoot![1]));
     } finally {
       cleanup();
@@ -72,7 +64,6 @@ describe('build-client (باندل کلاینت نام‌دار — )', () => {
       execFileSync('node', [BUILD, '--outdir', dist, '--html', html, '--quiet'], { cwd: ROOT, timeout: 60_000 });
       const out = readFileSync(html, 'utf8');
       expect((out.match(/<script type="module" src="\/assets\/dist\/boot\.[A-Za-z0-9_-]+\.js"><\/script>/g) ?? []).length).toBe(1);
-      // preload تکراری نباید انباشته شود (۳ چانک مشترک فعلی بوت)
       const mf = JSON.parse(readFileSync(join(dist, 'build-manifest.json'), 'utf8'));
       expect((out.match(/<link rel="modulepreload" href="\/assets\/dist\//g) ?? []).length).toBe(mf.bootImports.length);
     } finally {

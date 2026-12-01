@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""d1-inventory.py — read-only inventory of the production D1 (center-system-db).
-
-No token is stored in this file; it is read from env (CLOUDFLARE_API_TOKEN /
-CLOUDFLARE_ACCOUNT_ID) exported by the caller. Every query is SELECT-only.
-Sensitive columns (names, phones, tokens, payloads, notes, b64) are stripped
-before writing; big tables are counted/pivoted, never dumped.
-"""
 import json
 import os
 import re
@@ -63,7 +56,6 @@ if names:
     parts = [f"SELECT '{n}' AS t, COUNT(*) AS n FROM \"{n}\"" for n in names]
     wr(" UNION ALL ".join(parts) + " ORDER BY n DESC", "counts")
 
-# ---- exercise bank: real uploaded/seeded cards (titles + taxonomy, no names)
 if "exercises" in names:
     sel = ["e.title", "e.format", "e.created_at"]
     for c, alias in (("published", "published"), ("status", "status")):
@@ -82,11 +74,9 @@ if "exercises" in names:
         wr("SELECT t.label AS tag, COUNT(*) AS n FROM exercise_tags et "
            "JOIN tags t ON t.id=et.tag_id GROUP BY t.label ORDER BY n DESC LIMIT 60", "exercise_tag_usage")
 
-# ---- pathway templates (system + therapist-created), full content
 if "pathway_templates" in names:
     wr("SELECT * FROM pathway_templates ORDER BY created_at DESC LIMIT 120", "pathway_templates")
 
-# ---- real treatment plans: aggregate only (no clinical text)
 if "intervention_paths" in names:
     cset = cols.get("intervention_paths", set())
     sel = ["COUNT(*) AS total"]
@@ -105,7 +95,6 @@ if "intervention_paths" in names:
         wr("SELECT s.role AS creator_role, COUNT(*) AS n FROM intervention_paths ip "
            "JOIN staff s ON s.id=ip.created_by GROUP BY s.role", "plans_by_creator_role")
 
-# ---- case-event type census + status pivot (survey flow visibility)
 fk = None
 for c in cols.get("case_events", set()):
     if c.endswith("type_id"):
@@ -125,7 +114,6 @@ if fk and "case_event_types" in names:
         wr("SELECT substr(created_at,1,7) AS month, COUNT(*) AS n FROM case_events "
            "GROUP BY month ORDER BY month DESC LIMIT 18", "events_by_month")
 
-# ---- form responses (aggregate only)
 if "form_responses" in names:
     cset = cols.get("form_responses", set())
     g = "form_key" if "form_key" in cset else ("form_id" if "form_id" in cset else None)
@@ -136,7 +124,6 @@ if "form_responses" in names:
         wr(f"SELECT {selsel} FROM form_responses GROUP BY {g}" + (", status" if "status" in cset else "") +
            " ORDER BY n DESC LIMIT 60", "form_responses_agg")
 
-# ---- submissions (family homework loop), knowledge, games, misc
 if "exercise_submissions" in names and "status" in cols.get("exercise_submissions", set()):
     wr("SELECT status, COUNT(*) AS n FROM exercise_submissions GROUP BY status", "submissions_agg")
 if "knowledge_items" in names:

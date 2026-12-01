@@ -118,7 +118,7 @@ describe('هم‌گرایی پردازشی SLD', () => {
     const ev = h!.evidenceFa.find((t) => t.includes('حافظهٔ فعال'));
     expect(ev).toBeDefined();
     expect(ev!).toContain('تعبیر اختصاصی محدودتر');
-    expect(ev!).toContain('بازهٔ مرزی'); // یادداشت احتیاط BIF
+    expect(ev!).toContain('بازهٔ مرزی');
   });
 
   it('مسیر فعال ID بر تقویت SLD مقدم است — هیچ شاهد پردازشی اعمال نمی‌شود', () => {

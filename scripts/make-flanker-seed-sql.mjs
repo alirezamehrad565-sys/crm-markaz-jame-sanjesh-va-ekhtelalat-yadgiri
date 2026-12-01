@@ -1,18 +1,5 @@
-// ساخت SQL نشاندن بستهٔ «گلهٔ فریبکار» (نوع flanker — فلانکر اریکسن) روی D1 عملیاتی —
-// INSERT امن (idempotent) — ۱.۲۵.۳۲
-// بانک authored قطعی: seed ثابت → همان گله‌ها در هر بازتولید (PRNG mulberry32 —
-// همان الگوی make-scan-seed-sql.mjs و stimulus.ts سرور).
-// اهرم سختی گروه‌ها (تک‌اهرمِ ثابت قصه = فریبِ گرگ‌های کناری):
-//   a=مرحلهٔ ۱: ۳ گرگ هم‌جهت (بدون فریب) + پنجرهٔ ۳۵۰۰ms — گرم‌کردن بدون حواس‌پرتی
-//   b=مرحلهٔ ۲: ۵ گرگ اکثراً هم‌جهت (حداکثر یک قلابی) + ۳۰۰۰ms — معرفیِ فریب نرم
-//   c=مرحلهٔ ۳: ۵ گرگ اکثراً مخالف (فریب واقعی؛ اکثریت اطراف به آن‌سو) + ۳۰۰۰ms
-//   d=مرحلهٔ ۴: ۵ گرگ همهٔ اطراف مخالف + ۲۶۰۰ms + جابه‌جایی ایستای فاصله‌ها (±۲..۵px)
-//   p=پروب: آمیختهٔ قطعی و متوازن مطمبوع/نامطمبوع (۵/۵، شرایط خالص برای سنجهٔ تداخل) + ۲۸۰۰ms
-// مکانیک اقتباس از @jspsych-contrib/plugin-flanker (مخزن jspsych/jspsych-contrib — MIT)
-// + Eriksen & Eriksen (1974)؛ کد بازنویسی‌شده با قرارداد سامانهٔ ما — بدون دارایی بیرونی.
 import { writeFileSync } from 'node:fs';
 
-/* PRNG قطعی mulberry32 — بانک authored قابل بازتولید است */
 function mulberry32(seedNum) {
   let a = seedNum >>> 0;
   return function next() {
@@ -26,13 +13,12 @@ function mulberry32(seedNum) {
 
 const PROMPT = 'گرگ‌های قلابی سرک می‌کشند؛ فقط نگاهِ گرگِ وسط را دنبال کن.';
 
-/* پیکربندی گروه‌ها — n=شمار گرگ‌ها، win=پنجرهٔ پاسخ (ms)، mode=قاعدهٔ فریب */
 const BANDS = {
-  a: { n: 3, win: 3500, mode: 'congruent' },      // مرحلهٔ ۱ — بدون فریب
-  b: { n: 5, win: 3000, mode: 'mostly_con' },     // مرحلهٔ ۲ — حداکثر یک قلابی
-  c: { n: 5, win: 3000, mode: 'mostly_incon' },   // مرحلهٔ ۳ — فریب واقعی
-  d: { n: 5, win: 2600, mode: 'incongruent', jit: true }, // مرحلهٔ ۴ — همهٔ قلابی + جابه‌جایی
-  p: { n: 5, win: 2800, mode: 'mixed' }           // پروب — آمیختهٔ شرایط خالص
+  a: { n: 3, win: 3500, mode: 'congruent' },
+  b: { n: 5, win: 3000, mode: 'mostly_con' },
+  c: { n: 5, win: 3000, mode: 'mostly_incon' },
+  d: { n: 5, win: 2600, mode: 'incongruent', jit: true },
+  p: { n: 5, win: 2800, mode: 'mixed' }
 };
 
 const other = (d) => (d === 'L' ? 'R' : 'L');
@@ -40,26 +26,26 @@ const other = (d) => (d === 'L' ? 'R' : 'L');
 function pack(id, phase, band, salt) {
   const b = BANDS[band];
   const rand = mulberry32(0x464C41 ^ (salt * 2654435761));
-  const pi = salt - 40; // شمارهٔ پروب ۱..۱۰ — توازن قطعی شرایط
-  const n = band === 'p' ? (pi % 5 === 4 ? 3 : 5) : b.n; // دو پروب ۳ گرگی، بقیه ۵ گرگی
+  const pi = salt - 40;
+  const n = band === 'p' ? (pi % 5 === 4 ? 3 : 5) : b.n;
   const mid = (n - 1) / 2;
-  const center = salt % 2 === 0 ? 'L' : 'R'; // توازن قطعی چپ/راست در هر گروه
+  const center = salt % 2 === 0 ? 'L' : 'R';
   const opp = other(center);
   const arrows = Array.from({ length: n }, () => center);
   let flips = 0;
   if (b.mode === 'mostly_con') flips = rand() < 0.5 ? 0 : 1;
   if (b.mode === 'mostly_incon') flips = rand() < 0.5 ? 3 : 4;
   if (b.mode === 'incongruent') flips = n - 1;
-  if (b.mode === 'mixed') flips = pi % 2 === 1 ? 0 : n - 1; // پروب: یک‌درمیان مطمبوع/نامطمبوع (۵/۵)
+  if (b.mode === 'mixed') flips = pi % 2 === 1 ? 0 : n - 1;
   const sides = Array.from({ length: n }, (_, i) => i).filter((i) => i !== mid);
-  for (let i = sides.length - 1; i > 0; i--) { // جای قلابی‌ها — قطعی از seed
+  for (let i = sides.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [sides[i], sides[j]] = [sides[j], sides[i]];
   }
   for (const i of sides.slice(0, flips)) arrows[i] = opp;
   const same = arrows.filter((d) => d === center).length;
-  const cond = same >= n - same ? 'congruent' : 'incongruent'; // برچسب عمومی محرک (پوشیده در خود arrows)
-  const stim = { arrows, window_ms: b.win, cond, band }; // band = گروه authored برای فیلتر مرحله‌ها
+  const cond = same >= n - same ? 'congruent' : 'incongruent';
+  const stim = { arrows, window_ms: b.win, cond, band };
   if (b.jit) {
     stim.jitter = arrows.map((_, i) =>
       i === mid ? 0 : (rand() < 0.5 ? -1 : 1) * (2 + Math.round(rand() * 3))
@@ -67,12 +53,11 @@ function pack(id, phase, band, salt) {
   }
   return {
     id, phase, type: 'flanker', prompt: PROMPT,
-    correct: center === 'L' ? 0 : 1, // ۰=چپ، ۱=راست — فقط سمت سرور می‌ماند
+    correct: center === 'L' ? 0 : 1,
     stim
   };
 }
 
-/* خودبازرسی بانک — بانک ناسالم هرگز SQL نمی‌سازد */
 function assertItem(it) {
   const s = it.stim;
   const mid = (s.arrows.length - 1) / 2;

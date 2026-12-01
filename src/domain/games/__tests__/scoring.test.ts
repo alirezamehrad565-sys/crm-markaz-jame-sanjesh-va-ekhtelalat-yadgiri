@@ -1,4 +1,3 @@
-// آزمون طلایی موتور نمره‌دهی جلسه (فاز ۵ بازطراحی / ۱.۲۵.۱۵) — مجموع‌ها/درصدها/RT/بلوک/دامنهٔ صفر
 import { describe, it, expect } from 'vitest';
 import { summarizeAttempts } from '../scoring';
 import { scoreAttempt } from '../pure';
@@ -8,7 +7,6 @@ function missionOf(items: MissionItem[]): MissionConfig {
   return { id: 'm', game: 'gonogo', goal: 'inhibition', metric: 'accuracy_gonogo', items } as MissionItem extends never ? never : MissionConfig;
 }
 
-// سناریوی مرجع: ۱۰ گو (۸ درست با RT) + ۶ نوگو (۵ درست) — همه پروب touch_report
 function referenceItems(): MissionItem[] {
   const items: MissionItem[] = [];
   for (let i = 1; i <= 10; i++) items.push({ id: 'g' + i, phase: 'probe', type: 'touch_report', correct_touch: true });
@@ -17,12 +15,11 @@ function referenceItems(): MissionItem[] {
 }
 
 const m = missionOf(referenceItems());
-const RTS = [400, 450, 500, 550, 600, 650, 700, 750]; // RTهای درست گو
+const RTS = [400, 450, 500, 550, 600, 650, 700, 750];
 
 function referenceRun() {
   const scored = [];
   const evidence = [];
-  // ۸ گوی درست + ۲ گوی اُمیشن
   for (let i = 0; i < 8; i++) {
     scored.push(scoreAttempt(m.items[i], m, { touched: true }, RTS[i]));
     evidence.push({ presented_at_ms: 1000 + i, frame_drops: i < 2 ? 3 : 0, max_frame_delta_ms: i < 2 ? 48 : 20, touch_count: 1, premature_count: 0, multiple_count: 0, out_of_surface_count: 0, window_ms: 1500 });
@@ -31,7 +28,6 @@ function referenceRun() {
     scored.push(scoreAttempt(m.items[i], m, { touched: false }, null));
     evidence.push({ presented_at_ms: null, frame_drops: 0, max_frame_delta_ms: null, touch_count: 0, premature_count: 1, multiple_count: 0, out_of_surface_count: 1, window_ms: 1500 });
   }
-  // ۵ نوگوی درست (بازداری) + ۱ کمیسیون
   for (let i = 10; i < 15; i++) {
     scored.push(scoreAttempt(m.items[i], m, { touched: false }, null));
     evidence.push({ presented_at_ms: 2000, frame_drops: 0, max_frame_delta_ms: null, touch_count: 0, premature_count: 0, multiple_count: 0, out_of_surface_count: 0, window_ms: 1500 });
@@ -60,7 +56,7 @@ describe('خلاصهٔ جلسه — مجموع‌ها و درصدها (نمون�
     expect(s.pct.correct_nogo).toBe(83.33);
     expect(s.pct.commission).toBe(16.67);
     expect(s.pct.omission).toBe(20);
-    expect(s.pct.accuracy).toBe(81.25); // ۱۳/۱۶
+    expect(s.pct.accuracy).toBe(81.25);
   });
 
   it('RT: میانه/میانگین/SD/دامنه/تعداد — CV با ۸ دادهٔ درست حاضر است', () => {
@@ -74,19 +70,19 @@ describe('خلاصهٔ جلسه — مجموع‌ها و درصدها (نمون�
   });
 
   it('رفتار: premature/multiple/out_of_surface/افت فریم از شواهد فاز ۴', () => {
-    expect(s.behavior.premature_total).toBe(2); // دو گوی اُمیشن هرکدام یک premature
+    expect(s.behavior.premature_total).toBe(2);
     expect(s.behavior.multiple_total).toBe(1);
     expect(s.behavior.out_of_surface_total).toBe(2);
-    expect(s.behavior.frame_drops_total).toBe(7); // ۳+۳+۱
+    expect(s.behavior.frame_drops_total).toBe(7);
     expect(s.behavior.max_frame_delta_ms).toBe(48);
-    expect(s.behavior.evidence_coverage).toBe(0.88); // ۱۴ از ۱۶ با مُهر نمایش
+    expect(s.behavior.evidence_coverage).toBe(0.88);
   });
 
   it('بلوک‌ها: تقسیم بر جایگاه با blockSize=۸ — عملکرد هر بلوک', () => {
     expect(s.blocks.length).toBe(2);
-    expect(s.blocks[0]).toMatchObject({ block: 1, total: 8, correct: 8, correct_pct: 100 }); // ۸ گوی درست
-    expect(s.blocks[1]).toMatchObject({ block: 2, total: 8, correct: 5, correct_pct: 62.5 }); // ۵ بازداری درست
-    expect(s.blocks[0].median_rt).toBe(575); // میانهٔ ۴۰۰..۷۵۰ // (500+550)/2
+    expect(s.blocks[0]).toMatchObject({ block: 1, total: 8, correct: 8, correct_pct: 100 });
+    expect(s.blocks[1]).toMatchObject({ block: 2, total: 8, correct: 5, correct_pct: 62.5 });
+    expect(s.blocks[0].median_rt).toBe(575);
   });
 
   it('d-prime رزرو است و هیچ مقدار ساختگی ندارد', () => {

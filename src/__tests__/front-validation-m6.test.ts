@@ -1,11 +1,3 @@
-/**
- * POLISH-3 M6 — گیت بازنویسی کارت اعتبارسنجی بیرونی (۱.۲۷.۲۹)
- *
- * ۱) عنوان/زیرنویس روایت: «آیا تشخیص‌های ما درست از آب درمی‌آیند؟ — اثبات اعتبار تصمیم‌های بالینی»
- * ۲) حفر چهار KPI به فهرست مسیرهای پشتشان (الگوی M2 — کلیک‌پذیر با route صادقانه)
- * ۳) فرم پیگیری ۳–۶ماهه («شاهد پیامد واقعی» — وعدهٔ مایگریشن 0082) در UI + شمارش در KPI
- * ۴) نمای فقط‌خواندنی درمانگرِ همان پرونده (۴۰۳ مطلق برداشته شد — فیلتر صاحب/منتسب)
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -23,7 +15,6 @@ describe('POLISH-3 M6 — بازنویسی کارت اعتبارسنجی بیر�
   test('حفر چهار KPI: هر شاخص کلیک‌پذیر با مسیر صادقانه (الگوی M2)', () => {
     const dash = read('public/assets/js/views/dashboard.js');
     expect(dash).toContain('مشاهدهٔ فهرست پشتِ این عدد');
-    // چهار مسیر حفر: پرونده‌ها (دو شاخص) · گزارش دوره · نوبت‌ها
     expect(dash).toContain("تأیید شدند', '#/students')");
     expect(dash).toContain("روند بهبود یا تسلط دارند', '#/reports')");
     expect(dash).toContain("جلسهٔ بازنگری‌شان ثبت شده', '#/appointments')");
@@ -57,7 +48,7 @@ describe('POLISH-3 M6 — بازنویسی کارت اعتبارسنجی بیر�
     const routes = read('src/domain/clinical-engine/routes.ts');
     expect(routes).toContain("requireRole('manager', 'secretary', 'therapist')");
     expect(routes).toContain("app.post('/api/case-audits', requireRole('manager', 'secretary')");
-    const routing = read('src/application/dashboard/kpi-source.ts'); // ۱.۲۷.۸۰ — تجمیع KPI به سرویس منتقل شد (architecture-001)
+    const routing = read('src/application/dashboard/kpi-source.ts');
     expect(routing).toContain("actor.role === 'therapist'");
     expect(routing).toContain('kpis: null, audits: a ?? []');
     const dash = read('public/assets/js/views/dashboard.js');

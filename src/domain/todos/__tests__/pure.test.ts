@@ -52,11 +52,11 @@ describe('فاز ۴ — شمارش‌های badge §9', () => {
   it('urgent و overdue مستقل شمرده می‌شوند؛ done و بی‌مهلتِ عادی حذف می‌شوند', () => {
     const badge = computeBadge(
       [
-        { status: 'pending', priority: 'urgent', dueAt: '2026-10-10T10:00:00.000Z' }, // فوری آینده
-        { status: 'pending', priority: 'normal', dueAt: '2026-10-07T07:00:00.000Z' }, // عقب‌افتادهٔ عادی
-        { status: 'pending', priority: 'normal', dueAt: '2026-10-10T10:00:00.000Z' }, // عادی آینده
-        { status: 'pending', priority: 'normal', dueAt: null },                       // بی‌مهلت عادی
-        { status: 'done', priority: 'urgent', dueAt: '2020-01-01T00:00:00.000Z' }     // انجام‌شدهٔ فوری
+        { status: 'pending', priority: 'urgent', dueAt: '2026-10-10T10:00:00.000Z' },
+        { status: 'pending', priority: 'normal', dueAt: '2026-10-07T07:00:00.000Z' },
+        { status: 'pending', priority: 'normal', dueAt: '2026-10-10T10:00:00.000Z' },
+        { status: 'pending', priority: 'normal', dueAt: null },
+        { status: 'done', priority: 'urgent', dueAt: '2020-01-01T00:00:00.000Z' }
       ],
       NOW
     );

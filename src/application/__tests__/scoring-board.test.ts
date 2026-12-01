@@ -22,10 +22,10 @@ import {
 describe('فرمول سراسری: استفاده از سامانه (وزن یکنواخت ۱ امتیاز)', () => {
   it('هر اقدام پایه ۱ امتیاز است؛ اقدام بی‌وزن (ویرایش/حذف) امتیاز ندارد', () => {
     const agg = [
-      { actorId: 't1', action: 'student.create', count: 2 }, // ۱×۲ = ۲
-      { actorId: 't1', action: 'appointment.create', count: 3 }, // ۱×۳ = ۳
-      { actorId: 't1', action: 'student.update', count: 99 }, // بی‌وزن
-      { actorId: 't2', action: 'waitlist.create', count: 1 } // ۱
+      { actorId: 't1', action: 'student.create', count: 2 },
+      { actorId: 't1', action: 'appointment.create', count: 3 },
+      { actorId: 't1', action: 'student.update', count: 99 },
+      { actorId: 't2', action: 'waitlist.create', count: 1 }
     ];
     const { points, counts } = applyUsageWeights(agg);
     expect(points['t1']).toBe(5);
@@ -154,12 +154,12 @@ describe('صفرسازی با SCORING_EPOCH (شروع تازهٔ امتیازه�
   it('همهٔ دوره‌ها هرگز قدیمی‌تر از epoch نیستند — cutoff قدیمی = epoch', () => {
     const now = new Date('2026-10-14T21:00:00Z');
     expect(effectiveSince('all', undefined, now)).toBe(SCORING_EPOCH);
-    expect(effectiveSince('month', undefined, now)).toBe(SCORING_EPOCH); // ۳۰ روز قبل < epoch
+    expect(effectiveSince('month', undefined, now)).toBe(SCORING_EPOCH);
     expect(effectiveSince('week', undefined, now)).toBe(SCORING_EPOCH);
   });
 
   it('وقتی cutoff دوره جدیدتر از epoch باشد، cutoff دوره برنده است', () => {
-    const future = new Date('2026-12-20T12:00:00Z'); // ۳۰ روز قبل = ۲۰ نوامبر > epoch
+    const future = new Date('2026-12-20T12:00:00Z');
     expect(effectiveSince('month', undefined, future)).toBe('2026-11-20 12:00:00');
   });
 
@@ -253,7 +253,7 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
     expect(sara.contentScore.reference).toBe(20);
     expect(sara.total).toBe(38);
     expect(sara.rank).toBe(2);
-    expect(sara.usageCapped).toBe(false); // درمانگر سقف اداری ندارد
+    expect(sara.usageCapped).toBe(false);
 
     expect(reza.usagePoints).toBe(2);
     expect(reza.contentScore.production).toBe(12);
@@ -266,18 +266,18 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
   it('سقف فعالیت اداری: ۳۰ نوبت منشی در تابلو حداکثر سقف اداری می‌گیرد', async () => {
     const rows = await computeBoard(db, null);
     const sec = rows.find((r) => r.staffId === 'sc1')!;
-    expect(sec.usagePoints).toBe(ADMIN_USAGE_CAP); // ۳۰ خام → سقف
+    expect(sec.usagePoints).toBe(ADMIN_USAGE_CAP);
     expect(sec.usageCapped).toBe(true);
-    expect(sec.total).toBe(ADMIN_USAGE_CAP); // محتوا ندارد
-    expect(sec.rank).toBe(3); // بعد از رضا ۵۲ و سارا ۳۸ — کار اداری تابلو را نمی‌برد
-    expect(rows.find((r) => r.staffId === 'mg1')!.usageCapped).toBe(false); // بدون فعالیت
+    expect(sec.total).toBe(ADMIN_USAGE_CAP);
+    expect(sec.rank).toBe(3);
+    expect(rows.find((r) => r.staffId === 'mg1')!.usageCapped).toBe(false);
   });
 
   it('فیلتر دورهٔ ۳۰ روزه: فعالیت قدیمی (May) حساب نمی‌شود', async () => {
     const since = periodSinceUtc('month', undefined, new Date('2026-10-14T12:00:00Z'));
     const rows = await computeBoard(db, since);
     const reza = rows.find((r) => r.staffId === 'th2')!;
-    expect(reza.usagePoints).toBe(1); // فقط گزارش جلسهٔ اکتبر
+    expect(reza.usagePoints).toBe(1);
   });
 
   it('computeBoard با وزن‌های تازه — سارا با تمرین ۱۰ امتیازی به ۵۰ می‌رسد (به‌جای ۳۸)', async () => {
@@ -296,9 +296,9 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
   it('computeBoard با baseAction=2 — امتیازهای پایه دو برابر می‌شوند', async () => {
     const rows = await computeBoard(db, null, { usageFormula: effectiveUsageFormula({ baseAction: 2 }) });
     const sara = rows.find((r) => r.staffId === 'th1')!;
-    expect(sara.usagePoints).toBe(12); // ۶ خام × ۲
+    expect(sara.usagePoints).toBe(12);
     const sec = rows.find((r) => r.staffId === 'sc1')!;
-    expect(sec.usagePoints).toBe(ADMIN_USAGE_CAP); // سقف همچنان کار می‌کند
+    expect(sec.usagePoints).toBe(ADMIN_USAGE_CAP);
   });
 
   it('ردیف خودِ مدیر و منشی (بدون فعالیت مدیر) هم در تابلو هستند', async () => {
@@ -308,8 +308,8 @@ describe('computeBoard روی MockD1 (یکپارچه)', () => {
 
   it('— v2: ارسال کلاسی (assigned_by=\'class:…\') «استفاده» می‌شمارد ولی «ارجاع همکار» نه', async () => {
     const ins = raw.prepare(`INSERT INTO exercise_assignments (id, exercise_id, assigned_by, status, created_at) VALUES (?,?,?,?,?)`);
-    ins.run('cls1', 'e1', 'class:9', 'sent', '2026-10-12 14:00:00'); // معلم کلاس — همکار نیست
-    ins.run('col1', 'e1', 'th2', 'sent', '2026-10-12 15:00:00'); // همکار واقعی
+    ins.run('cls1', 'e1', 'class:9', 'sent', '2026-10-12 14:00:00');
+    ins.run('col1', 'e1', 'th2', 'sent', '2026-10-12 15:00:00');
     const rows = await computeBoard(db, null);
     const sara = rows.find((r) => r.staffId === 'th1')!;
     expect(sara.content.exerciseUses).toBe(3);
@@ -356,13 +356,13 @@ describe('پیکربندی قابل‌تنظیم امتیازدهی (تنظیم�
     const f = effectiveContentFormula({ exercises: 10, templateRefs: 100, formFills: -3, formRefs: 1.5, packages: 'x' });
     expect(f.production.find((x) => x.key === 'exercises')!.weight).toBe(10);
     expect(f.reference.find((x) => x.key === 'templateRefs')!.weight).toBe(100);
-    expect(f.usage.find((x) => x.key === 'formFills')!.weight).toBe(3); // منفی → پیش‌فرض
-    expect(f.reference.find((x) => x.key === 'formRefs')!.weight).toBe(14); // اعشاری → پیش‌فرض
-    expect(f.production.find((x) => x.key === 'packages')!.weight).toBe(8); // غیرعددی → پیش‌فرض
+    expect(f.usage.find((x) => x.key === 'formFills')!.weight).toBe(3);
+    expect(f.reference.find((x) => x.key === 'formRefs')!.weight).toBe(14);
+    expect(f.production.find((x) => x.key === 'packages')!.weight).toBe(8);
   });
 
   it('وزن پایهٔ اقدام‌ها (baseAction) یکنواخت روی همهٔ اقدام‌های پایه می‌نشیند', () => {
-    expect(USAGE_FORMULA.every(([, w]) => w === 1)).toBe(true); // پیش‌فرض
+    expect(USAGE_FORMULA.every(([, w]) => w === 1)).toBe(true);
     const f = effectiveUsageFormula({ baseAction: 3 });
     expect(f.every(([, w]) => w === 3)).toBe(true);
     expect(f.length).toBe(USAGE_FORMULA.length);
@@ -401,14 +401,14 @@ describe('پیکربندی قابل‌تنظیم امتیازدهی (تنظیم�
     const raw3 = new DatabaseSync(':memory:');
     const d1c = new MockD1(raw3);
     raw3.exec(`CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
-    expect(await readScoringConfig(d1c)).toEqual({}); // بدون سطر
+    expect(await readScoringConfig(d1c)).toEqual({});
   });
 });
 
 async function scoringToken(sub: string, secret = 'test-secret-1234567890'): Promise<string> {
   const enc = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const payload = { sub, exp: Math.floor(Date.now() / 1000) + 3600 };
-  const data = `x.${enc(payload)}`; // هدر پارس نمی‌شود — بخش اول دلخواه است
+  const data = `x.${enc(payload)}`;
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(secret),
@@ -495,7 +495,7 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
     };
     expect(usage.actions).toEqual([{ action: 'student.create', label: 'تشکیل پروندهٔ دانش‌آموز', count: 1, points: 1 }]);
     expect(usage.rawPoints).toBe(1);
-    expect(usage.adminCap).toBeNull(); // درمانگر سقف اداری ندارد
+    expect(usage.adminCap).toBeNull();
     expect(usage.capped).toBe(false);
     expect(usage.appliedPoints).toBe(1);
     const totals = data.totals as { contentScore: number; usagePoints: number; total: number; rank: number };
@@ -511,7 +511,7 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
 
     const config = data.config as { epoch: string; weightsFromSettings: boolean };
     expect(config.epoch).toBe(SCORING_EPOCH);
-    expect(config.weightsFromSettings).toBe(false); // بدون تنظیمات → پیش‌فرض
+    expect(config.weightsFromSettings).toBe(false);
   });
 
   it('explain: درمانگر توکن‌دار → 403؛ همکار ناشناس → 404؛ دورهٔ نامعتبر → 400', async () => {
@@ -546,7 +546,7 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
     const wrapped = Object.create(db) as MockD1 & { withSession: (c: string) => unknown };
     wrapped.withSession = (constraint: string) => {
       sessionCalls.push(constraint);
-      return db; // نشست تازه (اینجا همان DB ماک است)
+      return db;
     };
     const token = await scoringToken('mg1');
     const res = await handleScoring(

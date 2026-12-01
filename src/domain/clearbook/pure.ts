@@ -1,10 +1,9 @@
 import { jalaliToGregorianYmd, toJalaliParts } from '@core/shared';
 
-// ─── کلر بوک مرکز: منطق خالص (تقویم شمسی، برچسب‌ها، قالب استاندارد) ───
 
 export function normalizeTag(raw: string): string {
   return String(raw ?? '')
-    .replace(/[\u200c\u200f\u200e]/g, '\u200c') // نیم‌فاصله و کاراکترهای جهت یکدست شود
+    .replace(/[\u200c\u200f\u200e]/g, '\u200c')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -26,16 +25,13 @@ export function escapeLike(raw: string): string {
   return String(raw ?? '').replace(/[%_\\]/g, (ch) => `\\${ch}`);
 }
 
-// ─── تقویم شمسی ───
 
-/** سال تحصیلی (مهر تا شهریور): مهر ۱۴۰۴ تا شهریور ۱۴۰۵ = سال تحصیلی ۱۴۰۴ */
 export function schoolYearOfYmd(ymd: string): number {
   const [gy, gm, gd] = ymd.split('-').map(Number);
   const j = toJalaliParts(gy, gm, gd);
   return j.jm >= 7 ? j.jy : j.jy - 1;
 }
 
-/** جابه‌جایی تاریخ میلادی ذخیره‌شده به اندازهٔ n سال شمسی (با اصلاح روز نامعتبر مثل اسفند ۳۰) */
 export function shiftYmdByJalaliYears(ymd: string, n: number): string {
   const [gy, gm, gd] = ymd.split('-').map(Number);
   const j = toJalaliParts(gy, gm, gd);
@@ -49,13 +45,11 @@ export function shiftYmdByJalaliYears(ymd: string, n: number): string {
   return jalaliToGregorianYmd(target.jy, target.jm, Math.max(jd, 1));
 }
 
-// ─── قالب استاندارد تقویم اجرایی (برگرفته از سند «تقویم اجرایی و عملیاتی مرکز جامع سنجش») ───
 
 export interface ClearbookSeedRow {
   title: string;
   adminActions: string;
   centerActions: string;
-  /** ماه/روز شروع در سال شمسی (ماه‌های ۷..۱۲ در سال شروع؛ ۱..۶ در سال بعد) */
   fromMonth: number;
   fromDay: number;
   toMonth: number;
@@ -160,7 +154,6 @@ export interface ClearbookSeedPlan {
   sort_order: number;
 }
 
-/** ساخت ۱۲ فاز قالب استاندارد برای سال شروع شمسی (مهرِ سال شروع تا شهریورِ سال بعد) */
 export function buildSeedPlans(startYear: number): ClearbookSeedPlan[] {
   return CLEARBOOK_SEED_TEMPLATE.map((row, i) => {
     const fromYear = row.fromMonth >= 7 ? startYear : startYear + 1;

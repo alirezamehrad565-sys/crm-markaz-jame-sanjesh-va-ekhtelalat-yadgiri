@@ -1,5 +1,3 @@
-// نمای «خطاهای مرورگر» (۱.۲۵.۶۷ — ف۱ طرح ارتقا، آیتم P1-8): خواندن فقط‌مدیر از GET /api/client-errors
-// گروه‌بندی بر اساس پیام + فیلتر بازه و نسخه — داده از لولهٔ POST /public/client-errors (۱.۲۵.۶۶) می‌آید
 import { api } from '../api.js';
 import { el, icon, emptyState, skeletonState } from '../ui.js';
 import { fa, formatJalaliDateTime } from '../format.js';
@@ -11,7 +9,6 @@ const WINDOWS = [
   { days: 90, label: '۹۰ روز' }
 ];
 
-/** فاصلهٔ زمانی خوانا از مُهر occurred_at (فرمت datetime سرور) */
 function ageLabel(iso) {
   const t = Date.parse(String(iso ?? '').replace(' ', 'T') + 'Z');
   if (Number.isNaN(t)) return '';
@@ -30,7 +27,6 @@ function versionChip(v, active, onclick) {
 }
 
 function occurrenceRow(e) {
-  // گارد ②: مُهر غایب/خراب هرگز به‌شکل متن خام رندر نمی‌شود — فقط بج ساعت حذف می‌شود
   const at = typeof e.occurred_at === 'string' && e.occurred_at ? e.occurred_at : null;
   const meta = [at ? ageLabel(at) : '', at ? formatJalaliDateTime(at) : ''];
   if (e.app_version) meta.push(`نسخهٔ ${e.app_version}`);
@@ -49,7 +45,7 @@ function occurrenceRow(e) {
 }
 
 export async function renderClientErrors(outlet) {
-  outlet.setAttribute('aria-busy', 'true'); /* ui-005 ۱.۲۷.۸۳ — اعلام بارگذاری (الگوی reports.js) */
+  outlet.setAttribute('aria-busy', 'true');
   outlet.replaceChildren(skeletonState('list', 5));
 
   const root = el('div', {});
@@ -67,7 +63,7 @@ export async function renderClientErrors(outlet) {
         title: 'بارگذاری خطاهای مرورگر ناموفق بود',
         hint: err?.message ?? 'ارتباط با سرور برقرار نشد — دوباره تلاش کنید.',
         actionLabel: 'تلاش مجدد',
-        onAction: () => { void reload(); } // رندر درجای root متصل — همان الگوی errorState نماها
+        onAction: () => { void reload(); }
       }));
       return;
     }
@@ -76,7 +72,6 @@ export async function renderClientErrors(outlet) {
     const versions = [...new Set(errors.map((e) => e.app_version || ''))];
     const filtered = state.version ? errors.filter((e) => (e.app_version || '') === state.version) : errors;
 
-    // گروه‌بندی بر اساس پیام — خطای تکراری یک ردیف با شمارنده است
     const groups = new Map();
     for (const e of filtered) {
       const key = e.message || '(پیام خالی)';

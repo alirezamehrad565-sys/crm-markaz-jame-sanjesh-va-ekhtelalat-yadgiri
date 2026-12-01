@@ -197,8 +197,8 @@ export function openFeedbackSheetModal({ student, formulation, plan, todayLabel 
     style: {
       margin: '3px 0',
       fontSize: 'var(--fs-sm)',
-      lineHeight: 'var(--lh-relaxed)', /* ۱٫۹ جادویی → توکن (الگوی S7-16) */
-      color: it.muted ? 'var(--ink-2)' : 'var(--ink)' /* fallbackهای مرده حذف (S4-20) */
+      lineHeight: 'var(--lh-relaxed)',
+      color: it.muted ? 'var(--ink-2)' : 'var(--ink)'
     }
   }, it.text);
 

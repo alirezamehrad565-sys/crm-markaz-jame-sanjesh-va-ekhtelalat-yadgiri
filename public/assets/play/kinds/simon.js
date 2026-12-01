@@ -1,23 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/simon.js — بازی «هم‌صداها» (تقلید متوالی — سیمون) — ۱.۲۵.۵۲
-   چهار دوستِ ساحل (ماهی/خرچنگ/ستاره/عروس دریایی) یکی‌یکی با نور
-   «آواز» می‌خوانند؛ کودک همان ترتیب را هم‌صدا لمس می‌کند.
-   اهرم سختی = طول دنباله (۲→۶) + سرعت پخش (تندشونده) — هر دو
-   authored روی خود سرور (بانک/مرحله‌ها) — این ماژول فقط نمایش است.
-   ماژول نمایش: شبکهٔ ۲×۲ دوستان + پخش دنباله در session.js (فاز نور)
-   + فاز یادآوری کودک؛ پایان دنباله با پُرشدن شمار لمس‌ها یا پنجرهٔ
-   پاسخ از stim.window_ms. نمره‌دهی فقط سمت سرور است؛ پاسخ {order}
-   سرور مقایسه می‌کند و کلید (item.correct) هرگز به این ماژول نمی‌رسد.
-   هیچ درخواست شبکه‌ای ندارد؛ بی‌صدا؛ جنبش فقط از fx (§۹).
-   پارادایم مرجع — بازی سیمون/MIMM (تقلید متوالی؛ حافظهٔ ترتیب با
-   تکرار مجازِ غیرمجاور) — پیاده‌سازی اصیل و هم‌خانوادهٔ قرارداد
-   ماژول‌های نوع این سامانه (الگوی kinds/corsi.js)؛ هیچ کد بیرونی
-   کپی نشده است. گرافیک وکتوری و همهٔ متن فارسی اصیل‌اند.
-   ═══════════════════════════════════════════════════════════════ */
+const INK = '#153E50';
 
-const INK = '#153E50';   /* Navy دفترچهٔ وظیفه — خط جوهری دوستان */
-
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
@@ -32,23 +14,18 @@ function faNum(n) {
   return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
 
-/** stim آیتم — ناسالم = شیء خالی */
 function stimOf(item) {
   return item && item.stim && typeof item.stim === 'object' ? item.stim : {};
 }
 
-/** دنبالهٔ هم‌صداها از stim — محرک عمومی بازی؛ ناسالم = خالی (markup امن می‌سازد) */
 export function seqOf(item) {
   const stim = stimOf(item);
   if (!Array.isArray(stim.seq)) return [];
   return stim.seq.map((v) => Number(v)).filter((v) => Number.isInteger(v) && v >= 0 && v <= 3);
 }
 
-/** چهار دوست ساحل — وکتور ساختاری؛ رنگ هر دوست از پوسته (skins/simon.css) می‌آید.
- *  اندیس ۰ ماهی · ۱ خرچنگ · ۲ ستاره‌دریایی · ۳ عروس دریایی */
 function buddySvg(idx) {
   if (idx === 1) {
-    /* خرچنگ — بدنهٔ گرد + دو پنجه */
     return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<g class="play-simon__limbs" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round">' +
         '<path d="M30 52 C20 48 14 40 16 32"/>' +
@@ -65,7 +42,6 @@ function buddySvg(idx) {
       '</svg>';
   }
   if (idx === 2) {
-    /* ستارهٔ دریایی — پنج‌پر با دکمه‌های گوهر */
     return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<path class="play-simon__body" d="M50 12 L60 38 L88 40 L66 57 L74 85 L50 69 L26 85 L34 57 L12 40 L40 38 Z"/>' +
       '<g fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round">' +
@@ -77,7 +53,6 @@ function buddySvg(idx) {
       '</svg>';
   }
   if (idx === 3) {
-    /* عروس دریایی — گنبد + چهار پاهای موجی */
     return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<path class="play-simon__body" d="M24 52 a26 26 0 0 1 52 0 l0 6 l-52 0 Z"/>' +
       '<g class="play-simon__limbs" fill="none" stroke-width="3.4" stroke-linecap="round">' +
@@ -93,7 +68,6 @@ function buddySvg(idx) {
       '</g>' +
       '</svg>';
   }
-  /* اندیس ۰ — ماهی (پیش‌فرض اندیس ناسالم هم همین است) */
   return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
     '<path class="play-simon__body" d="M22 50 C32 34 56 28 70 38 L74 41 L88 32 L90 42 L84 50 L90 58 L88 68 L74 59 L70 62 C56 72 32 66 22 50 Z"/>' +
     '<g fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round">' +
@@ -105,7 +79,6 @@ function buddySvg(idx) {
 
 const BUDDY_NAMES = ['ماهی', 'خرچنگ', 'ستارهٔ دریایی', 'عروس دریایی'];
 
-/** شبکهٔ ۲×۲ دوستان — data-idx قرارداد session.js است (اندیس ۰..۳) */
 function gridHtml() {
   let html = '<div class="play-simon__grid" aria-label="چهار دوست هم‌صدا">';
   for (let i = 0; i < 4; i++) {
@@ -115,7 +88,6 @@ function gridHtml() {
   return html + '</div>';
 }
 
-/** کارت آزمون هم‌صداها — پرسش + شبکهٔ دوستان + نوار پنجرهٔ پاسخ (فاز یادآوری روشن می‌شود) */
 export function simonMarkup(item) {
   const stim = stimOf(item);
   const prompt = item.prompt && String(item.prompt).trim() !== '' ? esc(item.prompt) : DEFAULT_PROMPT;
@@ -129,7 +101,6 @@ export function simonMarkup(item) {
     '</div>';
 }
 
-/** آغاز فاز یادآوری — بعد از پخش دنباله؛ پیام «نوبت توست» + شبکه زنده می‌شود */
 export function simonBeginRecall(stage, seqLen) {
   if (!stage) return;
   const status = stage.querySelector('.play-simon__status');
@@ -138,7 +109,6 @@ export function simonBeginRecall(stage, seqLen) {
   if (grid) grid.classList.add('play-simon__grid--recall');
 }
 
-/** نشان حقیقت — دنبالهٔ درست از بازخورد سرور (CSV اندیس‌ها)؛ دوستان به ترتیب درست نشان‌گذاری می‌شوند */
 export function simonRevealTruth(item, stage, answerDisplay) {
   if (typeof answerDisplay !== 'string' || answerDisplay.trim() === '') return null;
   const idxs = answerDisplay.split(',').map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v >= 0);
@@ -150,13 +120,12 @@ export function simonRevealTruth(item, stage, answerDisplay) {
     const el = stage.querySelector('.play-simon__pad[data-idx="' + i + '"]');
     if (el && el.classList) {
       el.classList.add('play-simon__pad--truth');
-      el.setAttribute('data-truth-order', String(order + 1)); // ترتیب نمایش برای دسترس‌پذیری/آموزش
+      el.setAttribute('data-truth-order', String(order + 1));
     }
   });
   return pads[0];
 }
 
-/** مرکز شبکه برای انفجار ذرات موفقیت (fx.burstAt) */
 export function simonResponsePoint(stage) {
   if (!stage || !stage.querySelector) return null;
   const el = stage.querySelector('.play-simon__grid');
@@ -166,7 +135,6 @@ export function simonResponsePoint(stage) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-/** دو اندیس ناسالم → جفت امن پیش‌فرض (دو دوست متفاوت) */
 function padPair(stim) {
   const a = Number.isInteger(stim.a) && stim.a >= 0 && stim.a <= 3 ? stim.a : 0;
   let b = Number.isInteger(stim.b) && stim.b >= 0 && stim.b <= 3 ? stim.b : 2;
@@ -174,7 +142,6 @@ function padPair(stim) {
   return [a, b];
 }
 
-/** SVG محرک برای پیش‌نمایش آموزش — دو دوستِ روشن (مهرهٔ قاعده) */
 export function stimSvg(stim) {
   const [a, b] = padPair(stim && typeof stim === 'object' ? stim : {});
   let html = '<div class="play-simon play-simon--sample"><div class="play-simon__grid">';
@@ -185,9 +152,7 @@ export function stimSvg(stim) {
   return html + '</div></div>';
 }
 
-/* ─── قدم‌های آموزش — ایستا؛ هیچ ردی از کلید بانک یا آیتم پروب ─── */
 
-/** سه قدم آموزش روبه‌کودک — hint شکل سروری دارد (hint.simon.{label, stim:{a,b}})؛ ناسالم = پیش‌فرض امن */
 export function previewSteps(hint) {
   const h = hint && hint.simon && typeof hint.simon === 'object' ? hint.simon : {};
   const rule = typeof h.label === 'string' && h.label.trim() !== '' ? h.label.trim() : DEFAULT_PROMPT;
@@ -200,15 +165,7 @@ export function previewSteps(hint) {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   ۱.۲۵.۵۲ — کارت INTRO + تمرین تعاملی «تا موفقیت» (الگوی صدف‌ها):
-   دو قدم — نخست دو دوست با نمایش هم‌زمان (قدم‌آموز)، بعد دو دوست با
-   پخش واقعی یکی‌یکی. کارت‌های تمرین از پالت ثابت ماژول‌اند و هیچ
-   کلیدی ندارند؛ کلید آیتم‌های واقعی فقط سمت سرور می‌ماند. ارزیابی
-   هرگز تمرین تعاملی نمی‌بیند (C1).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'هم‌صداها',
   rule: (hint) => {
@@ -228,14 +185,12 @@ const SIMON_PRACTICE = {
 
 const PRACTICE_WINDOW_MS = 20000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ غروب؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('simon') })); // قهرمان این بازی — پوستهٔ اختصاصی
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('simon') }));
   fx.sceneAmbient(stage);
 }
 
-/** لمس دو دوست مشخص به ترتیب — یا پنجرهٔ زمانی؛ خواب یدکی در هر دو مسیر cancel می‌شود */
 function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
   return new Promise((resolve) => {
     const pads = Array.from(stage.querySelectorAll('.play-simon__pad'));
@@ -245,7 +200,7 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
       if (done) return;
       done = true;
       pads.forEach((b) => b.removeEventListener('pointerdown', onTap));
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — قاعدهٔ پنجرهٔ گو/نوگو
+      sleeper.cancel();
       resolve(ok === true);
     };
     const onTap = (ev) => {
@@ -263,7 +218,6 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
   });
 }
 
-/** کارت تمرین — شبکهٔ دوستان + پیام؛ حالت‌های روشن/انتخاب با کلاس */
 function practiceCardHtml(badge, line) {
   return (badge ? '<span class="play-step-badge">' + esc(badge) + '</span>' : '') +
     '<div class="play-simon play-simon--sample">' +
@@ -272,7 +226,6 @@ function practiceCardHtml(badge, line) {
     '</div>';
 }
 
-/** چشمک دو دوست پشت‌سرهم — پخش واقعی دنباله در تمرین؛ همهٔ دوستان خاموش شروع می‌شوند */
 async function flashTwo(stage, a, b, sleeper) {
   for (const idx of [a, b]) {
     const padEl = stage.querySelector('.play-simon__pad[data-idx="' + idx + '"]');
@@ -283,21 +236,11 @@ async function flashTwo(stage, a, b, sleeper) {
   }
 }
 
-/** پاک‌کردن انتخاب‌ها برای تلاش دوباره */
 function resetPicks(stage) {
   if (!stage || !stage.querySelectorAll) return;
   stage.querySelectorAll('.play-simon__pad--picked').forEach((el) => el.classList.remove('play-simon__pad--picked'));
 }
 
-/**
- * تمرین تعاملی «هم‌صداها» — دو قدم با تکرار بی‌سرزنش تا موفقیت:
- *   قدم ۱: دو دوست هم‌زمان روشن (نشان‌گذاری آرام) → همان دو را لمس کن.
- *   قدم ۲: پخش واقعی یکی‌یکی → همان ترتیب را لمس کن.
- *   کارت‌های تمرین از پالت ثابت ماژول‌اند — کلید آیتم‌های بانک سرور نمی‌بیند.
- *   پس از دو تلاش، دوستان درست آرام نشان‌گذاری می‌شوند (آموزش پس از پاسخ).
- * خروجی: { applied, retries, go_retries: 0, nogo_retries: 0 } — صفرهای نام‌دار فقط
- *   برای سازگاری با قرارداد practiceRetries جلسه‌اند و تلاش واقعی در retries می‌آید.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper, hint } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
@@ -305,7 +248,6 @@ export async function practiceInteractive(ctx) {
   const [a, b] = padPair(h.stim && typeof h.stim === 'object' ? h.stim : {});
   let retries = 0;
 
-  /* قدم ۱ — دو دوست هم‌زمان روشن (مهرهٔ قاعده؛ آسان) */
   {
     let misses = 0;
     for (;;) {
@@ -347,7 +289,6 @@ export async function practiceInteractive(ctx) {
     }
   }
 
-  /* قدم ۲ — پخش واقعی یکی‌یکی و یادآوری */
   {
     let misses = 0;
     for (;;) {
@@ -397,11 +338,6 @@ export async function practiceInteractive(ctx) {
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
 }
 
-/** خلاصهٔ پایان جلسه — الگوی صدف‌ها با قاعدهٔ دامنهٔ صفر: جلسهٔ بی‌آزمون
- *  نمره‌خورده = '' (هیچ عدد ساختگی نمی‌آید)؛ فقط مسیر تمرین صدا می‌زند — ارزیابی
- *  هرگز عدد نمی‌بیند (C1). ورودی از session.js ساخته می‌شود و فقط دادهٔ مجاز
- *  کلاینت را می‌بیند: scored_total/scored_correct از بازخورد سرور، median_rt از رکورد موتور؛
- *  span_best (بازهٔ امروز) از دنباله‌های کاملِ درستِ رکوردهای موتور می‌آید. */
 export function debriefMarkup(summary, extra) {
   const s = summary && typeof summary === 'object' ? summary : {};
   const total = s.scored_total ?? 0;

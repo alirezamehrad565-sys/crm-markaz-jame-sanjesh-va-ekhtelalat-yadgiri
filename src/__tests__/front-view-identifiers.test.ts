@@ -1,23 +1,13 @@
-/**
- * تست‌های رگرسیون لایهٔ فرانت (فاز ۰ ممیزی کیفیت UI):
- * ۱) «شناسه‌های تعریف‌شده در نماها» — یاریگر مشترک استفاده‌شده ولی import نشده
- *    (کلاس باگ S1-01: toast/toastError بدون import در داشبورد — مسیر ذخیره بی‌بازخورد می‌افتاد)
- * ۲) «متن خطا» — errorStateMessage باید پیام واقعی را نگه دارد، نه «خطای غیرمنتظره»
- *    (کلاس باگ S1-32/S9-01: رشته به errorState می‌رسید و دور ریخته می‌شد)
- * ۳) escapeHtml — تک‌کاراکترهای < > & " باید فرار شوند
- *    (کلاس باگ S7-13: regex فقط جفت‌دوتایی می‌گرفت و به سند چاپی تزریق می‌شد)
- */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-// @ts-ignore — فایل.js فرانت، خارج از include تایپ‌اسکریپت است
+// @ts-ignore
 import { errorStateMessage } from '../../public/assets/js/ui.js';
 // @ts-ignore
 import { escapeHtml } from '../../public/assets/js/format.js';
 
 const FRONT = join(__dirname, '../../public/assets/js');
 
-// ─── ابزار: جمع‌آوری همهٔ فایل‌های js فرانت ───
 function walkJsFiles(dir: string): string[] {
   const out: string[] = [];
   for (const name of readdirSync(dir)) {
@@ -28,7 +18,6 @@ function walkJsFiles(dir: string): string[] {
   return out;
 }
 
-/** حذف رشته‌ها، کامنت‌ها و regex literalها — تا محتوای متنی (مثل lang="fa") یافتهٔ کاذب نسازد */
 function stripStringsAndComments(src: string): string {
   let out = '';
   let i = 0;
@@ -43,7 +32,6 @@ function stripStringsAndComments(src: string): string {
       if (c === "'") { mode = 'single'; i += 1; continue; }
       if (c === '"') { mode = 'double'; i += 1; continue; }
       if (c === '`') { mode = 'template'; i += 1; continue; }
-      // regex literal — بعد از ( , = : [ ! & | ? { ; یا آغاز فایل (هیوریستیک استاندارد جداکنندهٔ تقسیم/regex)
       if (c === '/' && '([=,:![&|?{;'.includes(lastCodeChar() || ';')) {
         mode = 'regex'; i += 1; continue;
       }
@@ -55,21 +43,19 @@ function stripStringsAndComments(src: string): string {
     if (mode === 'double') { if (c === '\\') { i += 2; continue; } if (c === '"') { mode = 'code'; out += ' '; } i += 1; continue; }
     if (mode === 'regex') {
       if (c === '\\') { i += 2; continue; }
-      if (c === '[') { // کلاس نویسه — داخلش / بسته نمی‌کند
+      if (c === '[') {
         i += 1;
         while (i < src.length && src[i] !== ']') { if (src[i] === '\\') i += 1; i += 1; }
         i += 1; continue;
       }
-      if (c === '/') { mode = 'code'; out += ' '; } // پرچم‌ها (g, i, ...) حرفی‌اند و بی‌خطر
+      if (c === '/') { mode = 'code'; out += ' '; }
       i += 1; continue;
     }
-    // template — backtick تو در تو را ساده نگه می‌داریم (در این کدبیس template تودرتو نداریم)
     if (mode === 'template') { if (c === '\\') { i += 2; continue; } if (c === '`') { mode = 'code'; out += ' '; } i += 1; continue; }
   }
   return out;
 }
 
-// ─── استخراج صادرات ماژول‌های مشترک (تنظیم «قواعد شناخته‌شده») ───
 const SHARED_MODULES = ['ui.js', 'format.js', 'api.js', 'charts.js', 'session-type.js', 'staff-hue.js'];
 function exportsOfModule(filePath: string): string[] {
   const src = stripStringsAndComments(readFileSync(filePath, 'utf8'));
@@ -91,7 +77,6 @@ for (const mod of SHARED_MODULES) {
   SHARED_EXPORTS[mod] = exportsOfModule(join(FRONT, mod));
 }
 
-// ─── برای هر فایل: نام‌های import‌شده + نام‌های محلی ───
 function importedNames(src: string): Set<string> {
   const names = new Set<string>();
   for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from/g)) {
@@ -131,10 +116,9 @@ describe('شناسه‌های تعریف‌شده در نماها (کلاس با
       const rel = file.replace(FRONT + '/', '');
 
       for (const [mod, helpers] of Object.entries(SHARED_EXPORTS)) {
-        if (file.endsWith(mod)) continue; // خود ماژول صاحبِ نام است
+        if (file.endsWith(mod)) continue;
         for (const h of helpers) {
           if (imported.has(h) || local.has(h)) continue;
-          // ارجاع واقعی: مرز کلمه، نه عضویت (بدون نقطهٔ قبل) و نه کلید شیء (name:)
           const refRe = new RegExp(`(?<![\\w$.'"\`])${h}\\s*(?![\\w$:])(?!\\s*:)`);
           if (refRe.test(src)) violations.push(`${rel}: «${h}» از ${mod} استفاده شده ولی import نشده است`);
         }

@@ -14,7 +14,6 @@ export const PROBE_KEYS = ['ce-probe-read-v1', 'ce-probe-write-v1', 'ce-probe-ca
 export const REHAB_COG_KEY = 'ce-rehab-cog-v1';
 export const REHAB_MOTOR_KEY = 'ce-rehab-motor-v1';
 export const REHAB_ADL_KEY = 'ce-rehab-adl-v1';
-// REHAB_JOURNEY_KEYS (آرایهٔ بلااستفاده) حذف شد؛ هر کلید جداگانه در همین فایل مصرف می‌شود
 
 export const REHAB_FX_KEY = 'ce-rehab-fx-v1';
 
@@ -74,8 +73,6 @@ export const DECISION_LABEL = {
   need_info: 'نیاز به اطلاعات بیشتر'
 };
 
-// هفت نوع کارت جلسه: پنج نوع سابق + پراپ (سنجش کوتاه جلسه) + آموزش خانواده (محتوای والد-محور)؛
-// ارجاع به «دکترین سه‌نفره» حذف شد (سه‌گانهٔ بالینی در لغو شد، خود کارت‌ها معتبرند)
 export const SESSION_ITEM_TYPES = [
   { key: 'exercise', label: 'تمرین', placeholder: 'مثلاً: تمرین آگاهی واجی — حذف صدای اول واژه (۵ دقیقه)' },
   { key: 'homework', label: 'تکلیف', placeholder: 'مثلاً: خواندن برگهٔ تمرین برای خانواده + ثبت زمان' },
@@ -88,20 +85,17 @@ export const SESSION_ITEM_TYPES = [
 
 export const SESSION_ITEM_LABELS = Object.fromEntries(SESSION_ITEM_TYPES.map((t) => [t.key, t.label]));
 
-// پیش‌فرض‌های سنجهٔ پراپ پیشروی: پر کردن سریع فرم + واحد خودکار (شمارهٔ ۱ واحدش «واژه در دقیقه» است)
 export const PATH_PROBE_METRIC_PRESETS = [
   { metric: 'واژهٔ درست در دقیقه', unit: 'واژه/دقیقه' },
   { metric: 'آگاهی واجی', unit: '٪' },
   { metric: 'روانی یادآوری', unit: '٪' }
 ];
 
-// برچسب بج تسلط پراپ (قاعدهٔ دکترین: ملاک در دو جلسهٔ پیاپی)؛ threshold از قبل با ارقام فارسی داده می‌شود
 export const PATH_PROBE_MASTERY_LABELS = {
   achieved: (threshold) => `تسلط تأیید شد — ${threshold} در دو جلسهٔ پیاپی`,
   pending: (threshold) => `در انتظار جلسهٔ دوم (${threshold})`
 };
 
-// برچسب‌های دولایهٔ (LAYER_META) حذف شد: مدل دولایه پشت صحنه است، رابط کاربری زبانِ «لایه» ندارد.
 
 export const RESULTS_EVENT_LABELS = {
   [REHAB_COG_KEY]: 'ارزیابی شناختی',
@@ -128,7 +122,6 @@ export const GATE_GLOSS = {
     learningActionLabel: 'ثبت آزمون عملکرد مرکزی',
     rehabActionLabel: 'ثبت ارزیابی عملکردی توانبخشی'
   }
-  // کلید needs حذف شد: مرحلهٔ ۵ CTA سرستون ندارد (CTA_GATE_KEYS شامل needs نیست)
 };
 
 export const SUSPICION_CONTENT = {
@@ -253,7 +246,6 @@ export const STAGE2_META = {
     needsPatterns: 'الگوی فعال',
     pathSteps: 'گام مسیر',
     pathSessions: 'جلسهٔ برنامه‌ریزی‌شده',
-    // آمار سابقِ سرگروه لایهٔ ۲، حالا در بخش مداخله
     pathActive: 'مسیر فعال',
     pathNext: 'جلسهٔ بعد',
     pathMastered: 'تسلط پراپ',
@@ -276,7 +268,6 @@ export const SYNTHESIS_META = {
   seenTitle: 'شواهد موجود'
 };
 
-// — مالک‌های استثنایی (بند D)، جدول افتراق سه‌سطری و لج فرضیه —
 export const EXCLUSION_META = {
   rulingBadge: 'نیاز به رد استثنا',
   rulingHint: 'مالک استثنایی پررنگ فعال است — پیش از جمع‌بندی، آن را با فرم/ارزیابی مرتبط رد یا تأیید کنید؛ تصمیم مسدود نیست ولی منصفانه دیرتر می‌شود.',
@@ -323,7 +314,6 @@ export const HYP_LOG_META = {
   rulingTag: 'نیاز به رد استثنا'
 };
 
-// — پیوند نیم‌رخ به مداخله: قواعد اگر-آنگاه، نویسندهٔ هدف SMART و زنجیرهٔ تصمیم —
 export const BASIS_META = {
   suggestTitle: 'مبنای پیشنهاد (اگر — آنگاه)',
   chainTitle: 'زنجیرهٔ تصمیم',
@@ -357,13 +347,12 @@ export const PLAN_META = {
   },
   sendSelectedLabel: 'ارسال فرم‌های انتخابی با بله',
   sendSelectedHint: 'هر فرم جدا و با لینک امن خودش می‌ره — خانواده‌ای‌ها با پیام «بله»، معلمی‌ها با لینک مستقل.',
-  editLabel: 'انتخاب دستی از کتابخانه',
+  editLabel: 'انتخاب دستی از بانک تمرین‌ها',
   editHint: 'هر وقت بخواید برمی‌گردید به انتخاب دستی — هیچ گزینه‌ای قفل نیست.',
   emptyItems: 'چیز تازه‌ای برای ارسال نیست — همهٔ فرم‌های پیشنهادی قبلاً در پرونده ثبت شدن.',
   redLineLabel: 'خط قرمز ارجاع'
 };
 
-// — : «پشتوانهٔ علمی و نحوهٔ استفاده» — لحن دوستانه و ساده (بازنویسی →)
 const GUIDE_TITLE = 'پشتوانهٔ علمی و نحوهٔ استفاده';
 
 const PROBE_GUIDE = {
@@ -392,10 +381,6 @@ const SNAP_PARENT_ITEMS = [
   'این پرسش‌نامه چی نیست؟ نمرهٔ بالا یعنی ADHD نیست. تشخیص کار گفت‌وگوی بالینی و تاریخچه و بررسی دلایل دیگه‌ست.'
 ];
 
-/* S4-17: قرارداد رجیستر این فایل — ثابت:
- * ۱) راهنمای ابزار (متن خانواده/معلم، TOOL_GUIDES): محاورهٔ نوشتاری «می‌شه/بره» — والدپسند.
- * ۲) نکات داخلی همکار (rulingHint/penaltyHint/emptyHint/goalModalHint): رسمی «می‌شود».
- * این دو رجیستر عمداً جدایند؛ رشتهٔ تازه در همان خانوادهٔ خودش اضافه شود. */
 export const TOOL_GUIDES = {
   [ANAMNESIS_KEY]: {
     title: GUIDE_TITLE,
@@ -575,7 +560,7 @@ export const TOOL_GUIDES = {
       'این پرسش‌نامه چی نیست؟ تشخیص نمی‌ده و جای ابزارهای تخصصی رو نمی‌گیره؛ نقشهٔ شروعه.'
     ]
   },
-  'ce-sdq-p-v1': { title: GUIDE_TITLE, items: SDQ_PARENT_ITEMS }, /* S3-30: یک منبع متن برای SDQ والد (الگوی PROBE_GUIDE) */
+  'ce-sdq-p-v1': { title: GUIDE_TITLE, items: SDQ_PARENT_ITEMS },
   'ce-id-adapt-v1': {
     title: GUIDE_TITLE,
     items: [

@@ -30,11 +30,10 @@ describe('/ — کارکنان: CRUD + ورود با رمز', () => {
     expect(items.length).toBe(4);
     const ids = items.map((s) => s.id);
     expect(ids).toEqual(expect.arrayContaining([MANAGER_ID, ALI_ID, SECRETARY_ID]));
-    // میگریشن ۰۰۷۸ سه حساب ثابت را حذف می‌کند تا بازپخش ۰۰۷۷ دوباره نسازدشان
     const triadIds = [
-      '00000000-0000-4000-8000-000000000201', // روان‌سنج
-      '00000000-0000-4000-8000-000000000202', // روان‌شناس بالینی
-      '00000000-0000-4000-8000-000000000203' // درمانگر اختلال یادگیری
+      '00000000-0000-4000-8000-000000000201',
+      '00000000-0000-4000-8000-000000000202',
+      '00000000-0000-4000-8000-000000000203'
     ];
     for (const t of triadIds) expect(ids).not.toContain(t);
   });
@@ -349,7 +348,7 @@ describe('سقف‌بندی خواندن حضور همکاران — درمان�
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
   let secretary: Api;
-  let ali: Api; // درمانگر ali = ALI_ID
+  let ali: Api;
   let supervisor: Api;
   const today = tehranTodayYmd();
 
@@ -406,9 +405,9 @@ describe('سقف‌بندی خواندن حضور همکاران — درمان�
     const day = await manager.get(`/api/staff-attendance/day-summary?date=${today}`);
     expect(day.status).toBe(200);
     const s = (day.body as { data: { absent: number; totalActiveStaff: number; unmarked: number } }).data;
-    expect(s.totalActiveStaff).toBe(5); // چهار همکار seed + ناظر آزمون
-    expect(s.absent).toBe(1); // مریم غایب
-    expect(s.unmarked).toBe(3); // مدیر، منشی و ناظر امروز ثبت نشده‌اند
+    expect(s.totalActiveStaff).toBe(5);
+    expect(s.absent).toBe(1);
+    expect(s.unmarked).toBe(3);
   });
 
   it('ناظر (فقط-خواندنی مستندشده در supervisorGate) — دست کامل حفظ می‌شود', async () => {
@@ -521,9 +520,9 @@ describe('/ — داشبورد و گزارش‌ها', () => {
     expect(res.status).toBe(200);
     const schools = (res.body as { data: { schools: Array<{ schoolId: string; name: string; students: number }> } }).data.schools;
     expect(schools.length).toBe(3);
-    expect(schools.every((s) => s.students > 0)).toBe(true); // بدون مدرسهٔ خالی
+    expect(schools.every((s) => s.students > 0)).toBe(true);
     for (let i = 1; i < schools.length; i++) {
-      expect(schools[i - 1]!.students).toBeGreaterThanOrEqual(schools[i]!.students); // نزولی
+      expect(schools[i - 1]!.students).toBeGreaterThanOrEqual(schools[i]!.students);
     }
     const top = schools.find((s) => s.name === 'دبستان شهید مطهری');
     expect(top?.students).toBe(4);

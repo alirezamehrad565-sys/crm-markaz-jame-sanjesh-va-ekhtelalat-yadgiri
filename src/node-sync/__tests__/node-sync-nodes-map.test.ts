@@ -1,13 +1,3 @@
-/**
- * EXP-8 — نقشهٔ معماری مرکز↔نودها (فقط سمت مرکز): GET /api/central/nodes-map
- *
- * قرارداد: گیت سشن + نقش مدیر (عین /api/central/quota)؛ JSON پاکت چهارکلیدی
- * {server_ts, nodes, quota, center_version}؛ وضعیت هر نود از مُهرهای واقعی رجیستری
- * sync_nodes مشتق می‌شود و فیلدهای بدون منبع مرکزی (pending_push، reconciliation_ok)
- * صادقانه null می‌مانند (آینهٔ وضعیت فقط سمت میز ذخیره می‌شود — rust-f14).
- * ?format=html = صفحهٔ مدیریتی رندر-سروری فارسی RTL بدون هیچ JavaScript (پیشینهٔ
- * text/html در ورکر: گزارش بازی‌ها) — آزمون دود: ردیف نود + راهنمای رنگ‌ها رندر شود.
- */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestApp, asRole, loginToken, type TestApp } from '../../test/harness';
 import { APP_VERSION } from '@core/version';
@@ -29,7 +19,6 @@ async function registerNode(nodeCode: string, label: string | null = null): Prom
   return { code: body.data.node_code, key: body.data.node_key };
 }
 
-/** درخواست نودی خام (مُهرها را زنده می‌گذارد) */
 async function nodePull(code: string, key: string): Promise<number> {
   const res = await A.app.request(
     '/node/pull?domains=announcements',
@@ -49,7 +38,6 @@ async function nodesMap(token: string, url = '/api/central/nodes-map'): Promise<
   return { status: res.status, body, text, contentType: res.headers.get('content-type'), cacheControl: res.headers.get('cache-control'), csp: res.headers.get('content-security-policy') };
 }
 
-/** مُهرهای رجیستری را مستقیم تنظیم می‌کند (صادقانه: همان ستون‌هایی که stampNode* می‌نویسد) */
 async function stampNode(code: string, fields: { pull?: string | null; pushAttempt?: string | null; pushOk?: string | null }): Promise<void> {
   const sets: string[] = [];
   const params: unknown[] = [];
@@ -61,7 +49,6 @@ async function stampNode(code: string, fields: { pull?: string | null; pushAttem
   await A.db.execute(`UPDATE sync_nodes SET ${sets.join(', ')} WHERE node_code = ?`, params);
 }
 
-// ───────────────────────── احراز و قرارداد پاکت ─────────────────────────
 
 describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8 (فقط-مدیر)', () => {
   it('بی‌احراز ۴۰۱ AUTH_ERROR و منشی ۴۰۳ FORBIDDEN — عین گیت quota', async () => {
@@ -81,7 +68,7 @@ describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8
   it('مدیر: دقیقاً همین کلیدها — server_ts/nodes/quota/center_version؛ status پنج‌کلیدی با nullهای مستند', async () => {
     const token = await loginToken(A, 'manager');
     const reg = await registerNode('DESKTOP:map-shape-1', 'میز شعبهٔ یک');
-    expect((await nodePull(reg.code, reg.key))).toBe(200); // مُهر last_pull_at زنده می‌شود
+    expect((await nodePull(reg.code, reg.key))).toBe(200);
 
     const res = await nodesMap(token);
     expect(res.status).toBe(200);
@@ -103,9 +90,9 @@ describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8
     expect(Object.keys(status).sort()).toEqual(
       ['last_pull_ok_at', 'last_push_ok_at', 'pending_push', 'reconciliation_ok', 'state'].sort()
     );
-    expect(status.state).toBe('synced'); // مُهر pull تازه → سبز
-    expect(status.pending_push).toBeNull(); // انبار آینهٔ مرکز وجود ندارد — مستند
-    expect(status.reconciliation_ok).toBeNull(); // نتیجهٔ آشتی‌ساز فقط سمت میز است — مستند
+    expect(status.state).toBe('synced');
+    expect(status.pending_push).toBeNull();
+    expect(status.reconciliation_ok).toBeNull();
     expect(typeof status.last_pull_ok_at).toBe('string');
     expect(status.last_push_ok_at).toBeNull();
 
@@ -141,11 +128,10 @@ describe('GET /api/central/nodes-map — گیت و قرارداد پاکت EXP-8
     expect(body.quota.percent_requests).toBe(85);
     expect(body.quota.percent_rows_written).toBe(82);
     expect(body.quota.percent_rows_read).toBe(85);
-    expect(body.quota.level).toBe('warn'); // هر سه بالای ۸۰ و زیر ۹۵ — سطح زرد
+    expect(body.quota.level).toBe('warn');
   });
 });
 
-// ───────────────────────── مشتق وضعیت از مُهرهای رجیستری ─────────────────────────
 
 describe('status.state از مُهرهای واقعی رجیستری — synced/stale/revoked/never_seen و last_seen', () => {
   it('هرگز تماس نبوده → never_seen؛ مُهر تازهٔ pull → synced؛ مُهر قدیمی → stale؛ باطل → revoked', async () => {
@@ -157,7 +143,6 @@ describe('status.state از مُهرهای واقعی رجیستری — synced/
 
     expect((await nodePull(fresh.code, fresh.key))).toBe(200);
     const twoDaysAgo = new Date(Date.now() - 2 * 24 * 3600_000).toISOString();
-    // مُهر قدیمی مستقیم روی رجیستری (همان ستون‌هایی که stampNode* می‌نویسد)
     await stampNode(stale.code, { pull: twoDaysAgo, pushAttempt: twoDaysAgo, pushOk: twoDaysAgo });
 
     const api = await asRole(A, 'manager');
@@ -203,7 +188,6 @@ describe('status.state از مُهرهای واقعی رجیستری — synced/
   });
 });
 
-// ───────────────────────── صفحهٔ HTML رندر-سروری (?format=html) ─────────────────────────
 
 describe('GET /api/central/nodes-map?format=html — صفحهٔ مدیریتی بدون JavaScript (دود)', () => {
   it('مدیر: text/html با dir=rtl، ردیف نودها، نوار سهمیه و راهنمای رنگ‌ها — بدون هیچ <script', async () => {
@@ -222,7 +206,6 @@ describe('GET /api/central/nodes-map?format=html — صفحهٔ مدیریتی �
     expect(res.text).not.toContain('<script');
     expect(res.text.toLowerCase()).not.toContain('onload=');
 
-    // ردیف هر دو نود + وضعیت‌های رنگی + راهنما + نوار سهمیه
     expect(res.text).toContain('میز HTML سبز');
     expect(res.text).toContain('میز HTML زرد');
     expect(res.text).toContain('DESKTOP:map-html-fresh');
@@ -231,10 +214,8 @@ describe('GET /api/central/nodes-map?format=html — صفحهٔ مدیریتی �
     expect(res.text).toContain('راهنمای رنگ‌ها');
     expect(res.text).toContain('سهمیهٔ روز');
     expect(res.text).toContain('مرکز ↔ نودها');
-    // CSP سخت بدون اسکریپت — هم‌خانوادهٔ پیشینهٔ text/html ورکر (هدر پاسخ، نه بدنه)
     expect(res.csp).toContain("default-src 'none'");
     expect(res.csp).not.toContain('script-src');
-    // گریز HTML: برچسب با کاراکتر خاص به‌درستی گریز می‌شود
     const sneaky = await asRole(A, 'manager');
     await sneaky.post('/node/register', { node_code: 'DESKTOP:map-html-esc', label: '<b>&مخفی' });
     const esc = await nodesMap(token, '/api/central/nodes-map?format=html');

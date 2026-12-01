@@ -5,7 +5,7 @@ import { drawAnnouncementsAdmin } from '../announcements-admin.js';
 import { drawKnowledgeAdmin } from '../knowledge-admin.js';
 import { session } from '../api.js';
 import { weeklyEditor, renderStaffHoursInto } from './working-hours.js';
-import { navigate } from '../router.js'; /* F4: هر بازنویسی تنظیمات از مسیر روتر — host و renderSeq هر رندر محفوظ بماند */
+import { navigate } from '../router.js';
 
 const local = { tab: 'center' };
 
@@ -25,11 +25,10 @@ export async function renderSettings(container, ctx = {}) {
   const staffParam = params.get('staff') ?? '';
 
   let settings = null;
-  let settingsErr = null; // خطای بارگیری ≠ دادهٔ خالی
+  let settingsErr = null;
   try {
     settings = (await api.get('/api/settings')).data;
   } catch (err) {
-    // پیش‌تر آبجکت پیش‌فرض جعلی رندر می‌شد و ذخیره فعال بود؛ ریسک بازنویسی بازه‌های واقعی با دادهٔ خالی
     settingsErr = err;
   }
 
@@ -58,9 +57,6 @@ export async function renderSettings(container, ctx = {}) {
   const descEl = el('div', { class: 'page-head__desc' }, TAB_DESCS[local.tab] ?? '');
 
   const body = el('div', {});
-  /* ۱.۲۴.۰ (F-settings-tabs): tabs() خودش item.onSelect را صدا می‌زند — بدون onSelect هر کلیک
-     TypeError «l.onSelect is not a function» در کنسول می‌پاشاند (بایند دستی زیر هم کار می‌کرد
-     ولی خطا واقعی بود). onSelect رسمی + حذف بایند دستی querySelectorAll. */
   const selectTab = (k) => {
     local.tab = k;
     const [hashPath, hashQuery] = location.hash.split('?');
@@ -73,10 +69,9 @@ export async function renderSettings(container, ctx = {}) {
 
   const draw = () => {
     tabBar.setActive(local.tab);
-    descEl.textContent = TAB_DESCS[local.tab] ?? ''; /* UX-ممیزی: زیرنویس «بازهٔ کاری» روی تب‌های بی‌ربط حذف شد */
+    descEl.textContent = TAB_DESCS[local.tab] ?? '';
     body.replaceChildren();
     if (settingsErr) {
-      // بارگیری تنظیمات شکسته: فرمِ جعلی با دکمهٔ ذخیرهٔ فعال رندر نمی‌شود (الگوی تب امتیازبندی)
       if (local.tab === 'staff') renderStaffHoursInto(body, staffParam || undefined);
       else body.replaceChildren(errorState(settingsErr, () => renderSettings(container, ctx)));
       return;
@@ -95,7 +90,6 @@ export async function renderSettings(container, ctx = {}) {
   };
 
   draw();
-  // ستون فرم ۷۲۰px وسط‌چین RTL — هم‌قانون نماهای فرم‌محور
   container.replaceChildren(
     el('div', { style: { maxWidth: '720px', marginInline: 'auto' } },
       el('div', { class: 'page-head' },
@@ -107,8 +101,6 @@ export async function renderSettings(container, ctx = {}) {
     )
   );
 
-  /* rust-f3 — «اجرای دوبارهٔ راهنمای شروع» فقط در پوستهٔ دسکتاپ؛ در وب ماژول تور کاملاً بی‌اثر است
-     و چانکش fetch نمی‌شود. بخش ساخته‌شده از ماژول تور، زیر بدنهٔ تنظیمات می‌نشیند. */
   if (globalThis.__DESKTOP_SHELL__ === true) {
     import('../../../src/tutorial/index.ts')
       .then((m) => {
@@ -117,7 +109,6 @@ export async function renderSettings(container, ctx = {}) {
       })
       .catch(() => {});
   }
-  /* rust-f7 — «اتصال ابر» فقط در پوستهٔ دسکتاپ: وضعیت/آزمون دوباره/ویرایش/پاک‌سازی */
   if (globalThis.__DESKTOP_SHELL__ === true) {
     import('../../../src/cloud-setup/index.ts')
       .then((s) => {
@@ -449,8 +440,6 @@ function drawNotify(body, settings) {
       settings.meta.webhookEnabled ? 'webhook فعال' : 'webhook غیرفعال')
   );
 
-  /* ۱.۲۵.۵۷ — ثبت توکن بات مستقیم توسط مدیر؛ توکن هرگز در پاسخ GET نمی‌آید،
-     پس فقط وضعیت «تنظیم‌شده» نشان داده می‌شود. */
   const tokenRow = el('div', { class: 'info-list__row' },
     el('span', { class: 'info-list__key' }, 'توکن بات (BotFather بله)'),
     el('span', { class: 'info-list__val', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
@@ -483,7 +472,6 @@ function drawNotify(body, settings) {
     )
   );
 
-  /* ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» که بات در پاسخ «درباره مرکز» می‌فرستد؛ قابل ویرایش */
   const aboutPreview = (settings.botAbout ?? '').trim();
   const aboutRow = el('div', { class: 'info-list__row' },
     el('span', { class: 'info-list__key' }, 'دربارهٔ مرکز (متن بات)'),
@@ -514,7 +502,7 @@ function drawNotify(body, settings) {
             const u = res?.data?.username;
             if (u) {
               toast(`نام کاربری بات تشخیص داده شد: @${u}`, 'success');
-              navigate(location.hash); /* F4: از مسیر روتر — رندر تازه با host/renderSeq خودش، نه replaceChildren روی outlet */
+              navigate(location.hash);
             } else {
               toast('تشخیص ممکن نشد — از «ویرایش تنظیمات اعلان» دستی وارد کنید', 'warning', 5200);
               btn.disabled = false;
@@ -536,7 +524,6 @@ function drawNotify(body, settings) {
   body.appendChild(
     el('div', { class: 'settings-section' },
       el('h3', {}, 'اعلان‌ها و بات'),
-      /* ۱.۲۵.۵۷ — توضیح بلند به یک کشو بسیار کم‌رنگ تبدیل شد (کلیک برای بازشدن) */
       el('details', { class: 'hint-collapse' },
         el('summary', {}, 'توضیح اعلان‌ها'),
         el('p', { class: 'hint-text' },
@@ -562,7 +549,6 @@ function drawNotify(body, settings) {
   );
 }
 
-/* ۱.۲۵.۵۷ — فرم ثبت توکن بات؛ توکن type=password می‌ماند و هرگز بازنمایی نمی‌شود */
 function openBotTokenForm() {
   formModal({
     title: 'ثبت توکن بات بله',
@@ -589,7 +575,6 @@ function openBotTokenForm() {
   });
 }
 
-/* ۱.۲۵.۵۷ — ویرایش متن «دربارهٔ مرکز» بات؛ خالی = بازگشت به متن پیش‌فرض سامانه */
 function openBotAboutForm(settings) {
   formModal({
     title: 'ویرایش «دربارهٔ مرکز»',
@@ -653,7 +638,7 @@ function openNotifyForm(settings) {
         notify_waitlist: values.notify_waitlist
       });
       toast('تنظیمات اعلان ذخیره شد', 'success');
-      navigate(location.hash); /* F4: از مسیر روتر — host/renderSeq رندر جدید را کثیف نکن */
+      navigate(location.hash);
     }
   });
 }
@@ -669,7 +654,7 @@ function drawKeys(body, settings) {
   const connectionCard = el('div', { class: 'settings-section', style: { marginBottom: 'var(--sp-4)' } },
     el('h3', {}, 'اتصال‌های فعال'),
     el('p', { class: 'hint-text' },
-      'اتصال‌های زیر برای ارسال اعلان و کاربرد برنامه‌ای از API سامانه هستند. کلیدهای API جایگزین امنی برای اشتراک‌گذاری حساب کاربری با سرویس‌های خارجی هستند.'), /* H7 — تکرار «استفاده…استفاده» نرم شد */
+      'اتصال‌های زیر برای ارسال اعلان و کاربرد برنامه‌ای از API سامانه هستند. کلیدهای API جایگزین امنی برای اشتراک‌گذاری حساب کاربری با سرویس‌های خارجی هستند.'),
     el('div', { class: 'info-list' },
       row('بات بله (اعلان معلم و ولیّ)',
         el('span', { class: `badge ${settings.meta.baleConfigured ? 'badge--success' : 'badge--neutral'}` },

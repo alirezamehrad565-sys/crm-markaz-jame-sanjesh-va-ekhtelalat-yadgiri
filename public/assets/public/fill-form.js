@@ -1,6 +1,3 @@
-/* fill-form.js — ۱.۲۷.۸۲ (security-007/ADR-004): منطق فرم «پرکردن رویداد» از صفحهٔ رندر سرور
-   به فایل بیرونی رفت تا CSP با script-src بدون unsafe-inline بسته شود؛ total/token از بلاک
-   دادهٔ <script type="application/json" id="fill-boot"> می‌آیند (جاسازی سمت سرور امن است). */
 (function () {
   var dataEl = document.getElementById('fill-boot');
   if (!dataEl) return;
@@ -37,7 +34,7 @@
     });
     var missing = 0;
     document.querySelectorAll('#f .item').forEach(function (item) {
-      if (item.classList.contains('item--free')) return; /* ۱.۲۵.۵۹ — فیلد آزاد اختیاری است */
+      if (item.classList.contains('item--free')) return;
       var has = item.querySelector('input[type=radio]:checked');
       item.classList.toggle('is-missing', !has);
       if (!has) missing += 1;

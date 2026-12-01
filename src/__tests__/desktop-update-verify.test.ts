@@ -1,15 +1,14 @@
-// ۱.۲۶.۴ — VER-2: تأیید دو مرحله‌ای ارتقای میز (بکاپ خودکار → اجرا → مهر → جایگزینی/برگشت)
 import { describe, it, expect, afterAll } from 'vitest';
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
-// @ts-expect-error — ماژول plain mjs موتور
+// @ts-expect-error
 import { applyMigrations } from '../../scripts/engine/apply-migrations.mjs';
-// @ts-expect-error — ماژول plain mjs موتور
+// @ts-expect-error
 import { d1SqlitePath } from '../../scripts/engine/engine-paths.mjs';
-// @ts-expect-error — ماژول plain mjs اسکریپت ارتقای میز
+// @ts-expect-error
 import { preUpdateBackup, applyDesktopUpdate, promoteCandidate, readSeal, writeSeal } from '../../scripts/desktop/update-verify.mjs';
 
 const dirs: string[] = [];
@@ -76,12 +75,12 @@ describe('تأیید دو مرحله‌ای: اجرا → مهر → جایگز�
     const r = await applyDesktopUpdate({
       candidateRoot: cand,
       dataDir,
-      probeFn: async () => ({ ok: true, version: 'WRONG' }) // راند اول نسخهٔ ناهمخوان → ناکام
+      probeFn: async () => ({ ok: true, version: 'WRONG' })
     });
     expect(r.ok).toBe(false);
     expect(r.phase).toBe('verify');
     expect(r.message).toContain('نسخهٔ قبلی');
-    expect(existsSync(cand)).toBe(false); // نامزد ناکام پاک‌سازی شد
+    expect(existsSync(cand)).toBe(false);
     expect(readSeal(dataDir)).toBeNull();
   }, 30_000);
 

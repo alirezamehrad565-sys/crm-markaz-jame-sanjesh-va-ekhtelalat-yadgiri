@@ -1,15 +1,3 @@
-// scripts/check-versions.mjs — گیت هم‌خوانی مهرهای نسخه (v1.27.۱۹)
-//
-// منشأ: گزارش واقعی کارفرمای ۱.۲۷.۱۸ — نصاب تازه با موتور ۱.۲۷.۱۸ اما پوستهٔ
-// CARGO_PKG_VERSION=۱.۲۷.۱۴ → گیت خودآزمایی بوت (engine.rs — «نصب ارتقا ناقص») بوت را
-// نمی‌گذرد. چرخهٔ بامپ شش‌نقطه‌ای تا آن روز فقط package.json/version.ts/index.html/sw.js
-// را جابه‌جا می‌کرد و مهرهای دسکتاپ (Cargo.toml + tauri.conf.json) جامانده بود.
-// این گیت در CI (ci.yml + desktop-build.yml) مانع انتشار هر ناهم‌مهر می‌شود:
-// همهٔ مهرها باید با منبع یگانه (src/core/version.ts APP_VERSION که manifest نصاب و
-// باندل ورکر از آن می‌خوانند) برابر باشند.
-//
-//   node scripts/check-versions.mjs            → بررسی
-//   node scripts/check-versions.mjs --quiet    → فقط نتیجه
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +9,6 @@ let bad = 0;
 const ok = (m) => { if (!quiet) console.log(`✓ ${m}`); };
 const fail = (m) => { console.error(`✗ ${m}`); bad += 1; };
 
-/** منبع یگانه — manifest نصاب و باندل ورکر هر دو از همین می‌خوانند */
 const src = readFileSync(path.join(ROOT, 'src/core/version.ts'), 'utf8');
 const APP_VERSION = src.match(/APP_VERSION = '([^']+)'/)?.[1];
 if (!APP_VERSION) {

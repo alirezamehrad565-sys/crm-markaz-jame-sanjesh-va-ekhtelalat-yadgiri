@@ -84,7 +84,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ProbeEvent }).data;
     expect(ev.analysis?.band).toBe('در انتظار پایه');
-    expect(ev.analysis?.score).toBe(112); // ۱۲۰/۱۰۷ → ۱۱۲٪
+    expect(ev.analysis?.score).toBe(112);
     expect(ev.analysis?.flags).toBeUndefined();
   });
 
@@ -93,7 +93,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ProbeEvent }).data;
     expect(ev.analysis?.band).toBe('پایین‌تر از انتظار پایه');
-    expect(ev.analysis?.score).toBe(60); // دقت املایی ۶۰٪
+    expect(ev.analysis?.score).toBe(60);
     expect(ev.analysis?.flags?.some((f) => f.key === 'alpha15s')).toBe(true);
     expect(ev.payload?.chip_metric_1.label).toBe('دقت املایی');
     expect(ev.payload?.chip_metric_1.value).toContain('۶۰٪');
@@ -106,7 +106,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     expect(res.status).toBe(201);
     const ev = (res.body as { data: ProbeEvent }).data;
     expect(ev.analysis?.band).toBe('مرزی');
-    expect(ev.analysis?.flags).toBeUndefined(); // روانی ۸۹٪ ≥ ۸۰ → پرچم نمی‌گیرد
+    expect(ev.analysis?.flags).toBeUndefined();
   });
 
   it('حساب — تشدید مستند: مقایسهٔ مقدار ≥۶ → «پایین‌تر از انتظار پایه» حتی با درصد پایهٔ قابل قبول', async () => {

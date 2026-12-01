@@ -3,10 +3,9 @@ import { UuidSchema } from '@core/shared';
 import { NotFoundError, ValidationError } from '@core/errors';
 import { getAuthContext, requireRole } from '@core/auth';
 import { z } from 'zod';
-import { parseMultipartStream } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { parseMultipartStream } from '@core/shared';
 import type { FinanceService } from './types';
 
-// ─── بودجه و مالی مرکز: مسیرها (همه فقط مدیر) ───
 
 const EXT_MIME_FALLBACK: Record<string, string> = {
   pdf: 'application/pdf',
@@ -37,17 +36,15 @@ function fileHeaders(filename: string, mimeType: string, inline: boolean): Recor
     'Content-Type': type,
     'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`
   };
-  // پیش‌نمایش درون‌مرورگری pdf/image — مثل /public/exercise-files در سندباکس CSP اجرا شود
   if (inline) headers['Content-Security-Policy'] = 'sandbox allow-scripts allow-popups';
   return headers;
 }
 
-// ─── اسکیماهای Zod لوکال (به @core/shared چیزی اضافه نمی‌کنیم) ───
 
 const FinanceYmdSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید به قالب YYYY-MM-DD باشد');
 
 const FinanceAmountSchema = z
-  .number({ error: (iss) => (iss.input === undefined ? 'مبلغ الزامی است' : 'مبلغ باید عدد باشد') }) // zod4 — invalid_type_error/required_error حذف شده‌اند
+  .number({ error: (iss) => (iss.input === undefined ? 'مبلغ الزامی است' : 'مبلغ باید عدد باشد') })
   .int('مبلغ باید عدد صحیح باشد')
   .positive('مبلغ باید بزرگ‌تر از صفر باشد');
 
@@ -112,7 +109,6 @@ function optYmd(raw: string | undefined): string | undefined {
 export function registerFinanceRoutes(app: AppHono, service: FinanceService): void {
   const manager = requireRole('manager');
 
-  // ─── تراز بودجه ───
 
   app.get('/api/finance/summary', manager, async (c) => {
     const q = c.req.query();
@@ -120,7 +116,6 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
     return c.json({ data: result }, 200);
   });
 
-  // ─── بودجه‌ها ───
 
   app.get('/api/finance/budgets', manager, async (c) => {
     const items = await service.listBudgets();
@@ -168,7 +163,6 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
     return c.json({ data: result }, 200);
   });
 
-  // ─── فاکتورها ───
 
   app.get('/api/finance/invoices', manager, async (c) => {
     const q = c.req.query();
@@ -221,7 +215,6 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
     return c.json({ data: result }, 200);
   });
 
-  // پیوست اسکن فاکتور — مولتی‌پارت تک‌فایل (نام فیلد: file؛ هر فیلد دارای فایل پذیرفته می‌شود)
   app.post('/api/finance/invoices/:id/attachment', manager, async (c) => {
     const actor = getAuthContext(c);
     const id = UuidSchema.parse(c.req.param('id'));
@@ -262,7 +255,6 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
     return c.json({ data: result }, 200);
   });
 
-  // ─── کمک‌ها / دونیشن ───
 
   app.get('/api/finance/donations', manager, async (c) => {
     const q = c.req.query();

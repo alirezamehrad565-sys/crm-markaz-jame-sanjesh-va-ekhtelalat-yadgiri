@@ -1,24 +1,10 @@
-/* ═══════════════════════════════════════════════════════════════
-   engine/trials.js — مدیر آزمون (فاز ۳ بازطراحی / ۱.۲۵.۱۳)
-   یک آزمون کامل با ماشین حالت: FIXATION → STIMULUS (نمایش واقعی با rAF) →
-   RESPONSE_WINDOW → INTER_TRIAL_INTERVAL. مُهر نمایش، افت فریم، premature
-   و multiple — همه مستقل از UI ثبت می‌شوند.
-   امنیت: کلید پاسخ (گو بودن آیتم) هرگز به کلاینت نمی‌رسد (stripAnswerKeys
-   سمت سرور) — موتور فقط نمایش و ثبت می‌کند؛ «درستی» را سرور می‌گوید.
-   ═══════════════════════════════════════════════════════════════ */
-
 import { STATES, windowMsFor, stimulusHideMsFor } from './machine.js';
 import { afterPaint, createFrameMonitor, createPausableClock } from './timing.js';
 import { collectResponse } from './response.js';
 import * as fx from '../fx.js';
 
-const FIXATION_FALLBACK_MS = 400; /* فقط وقتی پروتکل فاقد fixation_ms باشد — پیش‌فرض امن */
+const FIXATION_FALLBACK_MS = 400;
 
-/**
- * اجرای یک آزمون — ورودی ctx:
- *   stage, machine, item, kind, protocol, sleeper, rand, onEvent
- * خروجی: رکورد خام آزمون (مبنای response سرور و گزارش خام فاز ۸)
- */
 export async function runTrial(ctx) {
   const { stage, machine, item, kind, protocol, sleeper, rand, hooks, onEvent } = ctx;
   const p = protocol && protocol.params ? protocol.params : {};
@@ -31,14 +17,12 @@ export async function runTrial(ctx) {
     if (onEvent) onEvent(name, meta);
   };
 
-  /* FIXATION — صحنهٔ خالی خنثی (محرک قبلی پاک می‌شود) */
   machine.to(STATES.FIXATION, { item: item.id });
   ev('fixation_start');
   stage.classList.add('play-stage--quiet');
   stage.innerHTML = '';
   await sleeper.sleep(fixationMs);
 
-  /* STIMULUS — نمایش واقعی: paint + دو فریم + پایش افت فریم */
   machine.to(STATES.STIMULUS, { item: item.id });
   stage.classList.remove('play-stage--quiet');
   stage.innerHTML = kind.stimSvg ? kind.stimSvg(item.stim) : '<div class="play-svg"></div>';
@@ -47,15 +31,8 @@ export async function runTrial(ctx) {
   const paintAt = await afterPaint();
   const frameStats = monitor.stop();
   ev('stimulus_presented', { presented_at: Math.round(paintAt), frame_drops: frameStats.drops });
-  /* لایهٔ حسی ۱.۲۵.۲۱: پاپ فنری ورود — پس از مُهر نمایش؛ بدون fade تا محرک از نخستین
-     فریم با تپش کامل مرئی بماند و پنجرهٔ پاسخ هیچ تأخیر ادراکی نداشته باشد */
   fx.popIn(stage.querySelector('.play-svg'), 240, false);
 
-  /* مدت نمایش محرک — نگاشت stimulus_duration بستهٔ jsPsych (۱.۲۵.۳۴): پیش‌فرض null =
-     نمایش تا پاسخ/پایان پنجره (رفتار امروز). عدد معتبر = پنهان‌سازی زودهنگام «نمایشی»؛
-     پنجرهٔ پاسخ باز می‌ماند (پاسخ پس از محو هم مجاز — مثل حالت null آن بسته).
-     شمارندهٔ خام setTimeout (شمارندهٔ پنجره در sleeper مشغول است)؛ حین مکث برگه پنهان
-     نمی‌کند و پس از ITI بی‌اثر می‌شود — فقط نمایش، بدون اثر بر شواهد. */
   const hideMs = stimulusHideMsFor(item, protocol);
   let hideTimer = 0;
   if (hideMs !== null) {
@@ -70,7 +47,6 @@ export async function runTrial(ctx) {
     }, hideMs);
   }
 
-  /* ساعت واکنش از مبنای نمایشِ تأییدشده — گیره‌های مکث visibility */
   const clock = createPausableClock();
   clock.start();
   if (hooks) {
@@ -78,7 +54,6 @@ export async function runTrial(ctx) {
     hooks.resume = () => { if (!clock.running) clock.resume(); };
   }
 
-  /* RESPONSE_WINDOW */
   machine.to(STATES.RESPONSE_WINDOW, { window_ms: windowMs });
   ev('response_window_open', { window_ms: windowMs });
   const collector = collectResponse(stage, () => machine.state, clock, {
@@ -91,14 +66,10 @@ export async function runTrial(ctx) {
   });
   sleeper.sleep(windowMs).then(() => collector.resolveNoResponse()).catch(() => undefined);
   const outcome = await collector.promise;
-  sleeper.cancel(); // پاسخ آمد یا پنجره بسته شد — شمارندهٔ پنجره یتیم نمی‌ماند
-  if (hideTimer !== 0) { window.clearTimeout(hideTimer); hideTimer = 0; } // محو برنامه‌ریزی‌شده بی‌اثر
+  sleeper.cancel();
+  if (hideTimer !== 0) { window.clearTimeout(hideTimer); hideTimer = 0; }
   if (hooks) { hooks.pause = null; hooks.resume = null; }
 
-  /* INTER_TRIAL_INTERVAL — محرک از صحنه برداشته می‌شود (پنجرهٔ نمایش محدود است):
-     برداشت فوری از تعامل (pointer-events خاموش) + محو سریع ≈۱۶۰ms که همیشه
-     پیش از FIXATION بعدی تمام می‌شود (ISI ≥۸۰۰ms + FIX ≥۴۰۰ms)؛ با کاهش‌جنبش
-     برداشت بی‌درنگ است (fx گارد می‌کند) — همان قرارداد فاز ۹ */
   machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, touched: outcome.touched });
   const stimEl = stage.firstElementChild;
   if (stimEl) {
@@ -116,7 +87,7 @@ export async function runTrial(ctx) {
 
   return {
     item_id: item.id,
-    go: null, // کلید پاسخ سمت کلاینت نمی‌آید — سرور از آیتم ذخیره‌شده می‌داند
+    go: null,
     touched: outcome.touched,
     rt_ms: outcome.rt_ms,
     touch_count: outcome.touch_count,

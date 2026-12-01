@@ -1,11 +1,4 @@
-/**
- * آزمون کانال دستی OTA فاز D چهارگانهٔ دسکتاپ (server-cloud-update-design.md §۳-۱):
- * نگاشت پاسخ فرمان پوستهٔ check_updates → برچسب فارسی/کلاس رنگ/دکمهٔ دانلود —
- * تابع خالص بی‌DOM (الگوی front-sync-status.test.ts). قرارداد:
- * latest | available{version,notes} | error{message} | ورودی غایب/خراب → بی‌کرش.
- * قاعدهٔ سخت: دکمهٔ «دانلود نصاب از مرورگر» فقط در حالت available (هیچ دانلودی داخل اپ نیست).
- */
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { updateCheckView } from '../../public/assets/js/views/health-panel.js';
 
 describe('فاز D — نمای «بررسی نسخهٔ تازه» (updateCheckView)', () => {

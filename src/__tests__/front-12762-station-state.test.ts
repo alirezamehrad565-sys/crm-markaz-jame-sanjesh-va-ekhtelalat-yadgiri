@@ -1,10 +1,3 @@
-/**
- * گیت ۱.۲۷.۶۹ — حذف ماژول فلوی ایستگاه‌ها (sdt147 — خواست کارفرما: «ماژول پیگیری آماده‌سازی برگزاری رو نمی‌خوام»).
- * قراردادها:
- *  ① ماژول خالص station-state.js با کل UI ایستگاهی (نوار فلو، بج‌های شمارشی، نوار کار، هاب) حذف شد — کد مرده نمی‌ماند.
- *  ② هیچ فایلی دیگر آن را ایمپورت نمی‌کند.
- *  ③ قابلیت واقعی همان‌جا که بود می‌ماند: پیگیری‌ها (تب مستقل) و بایگانی جلسات/حضور (تب مستقل).
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,8 +28,7 @@ describe('حذف ماژول فلوی آماده‌سازی/برگزاری — ۱
   it('③ پروفایل هیچ UI ایستگاهی ندارد؛ قابلیت‌های واقعی تب مستقل‌شان می‌ماند', () => {
     for (const sym of ['stationBadge', 'STATION_LABEL', 'STATION_ORDER', 'stbadge'])
       expect(view).not.toContain(sym);
-    expect(view).toContain('sessions: renderSessionsTab'); // بایگانی جلسات = تب مستقل
-    /* ۱.۲۷.۷۱ — قرارداد کلاسیک ۱.۲۷.۵۷: پیگیری‌ها = فیلتر اکشن‌محور تاریخچه (صف باز + ثبت نتیجه) */
+    expect(view).toContain('sessions: renderSessionsTab');
     expect(view).toContain("const queueMode = state.filter === 'followups';");
     expect(view).toContain('function buildNextActionBlock(nextAction)');
     expect(view).not.toContain('buildFollowupsCard');

@@ -4,8 +4,8 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
-import { assertNoAssessmentBlockInRange } from '@domain/assessment-blocks'; // ۱.۲۷.۱۴ — سد سخت بلوک سنجش (خواست کارفرما)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { assertNoAssessmentBlockInRange } from '@domain/assessment-blocks';
 import { rowToAppointment, rowToStudent, selectAppointmentById, selectAppointments, selectStudentsOfAppointments, APPOINTMENT_STUDENT_QUERY_CHUNK } from './repository';
 import type { AppointmentRow, AppointmentStudentRow } from './repository';
 import type { Appointment, AppointmentDeps, AppointmentLifecycleObserver, AppointmentService, AppointmentUpdatePatch, CopyWeekInput, CopyWeekResult, ListFilters, MyStudent, NewAppointmentInput, UndoCopyWeekResult } from './types';
@@ -44,7 +44,6 @@ function assertAppointmentScope(actor: AuthContext, targetStaffId: string): void
 
 const STALE_VERSION_MSG = 'این نوبت همین الان توسط کاربر دیگری تغییر کرد.';
 
-/** شمار پرونده‌های موجود از میان شناسه‌های ورودی — تکه‌بندی ۹۰تایی (سقف ۱۰۰ بایند D1) */
 async function countExistingStudents(
   reader: { query<T>(sql: string, params?: unknown[]): Promise<T[]> },
   studentIds: string[]
@@ -67,12 +66,8 @@ async function assertStudentsInScope(
   studentIds: string[]
 ): Promise<void> {
   if (actor.role !== 'therapist' || studentIds.length === 0) return;
-  /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی: studentIds از بدنهٔ درخواست است (ویرایش دسته‌جمعی می‌تواند >۱۰۰ باشد — سقف ۱۰۰ بایند D1)؛ بیرون‌مرزی = اجتماع بیرونِ هر تکه */
   const outside: { id: string }[] = [];
   for (const chunk of inParamChunks(studentIds)) {
-    /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — «دانش‌آموزِ خودم» یک تعریف دارد: همان شرطِ listMyStudents
-       (سابقهٔ نوبت با من، یا پروندهٔ فعالِ مالکِ من). تا اینجا پروندهٔ متعلق به درمانگر در انتخابگر
-       دیده می‌شد اما ثبتش ۴۰۳ می‌گرفت. شرط مالکیت NULL-safe نوشته شده (owner NULL = بی‌مالک). */
     outside.push(...await reader.query<{ id: string }>(
       `SELECT s.id FROM students s
         WHERE s.id IN (${inPlaceholders(chunk.length)})
@@ -85,18 +80,12 @@ async function assertStudentsInScope(
       [...chunk, actor.staffId, actor.staffId]
     ));
   }
-  /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — شناسهٔ ناموجود هم «بیرون» است: قبلاً چنین ردیفی در پرس‌وجوی بالا
-     اصلاً برنمی‌گشت، سد رد می‌شد و INSERT به خطای FK (۵۰۰) می‌خورد. پیام عمداً یکی است تا وجود
-     یا عدم وجود پروندهٔ دیگران لو نرود. */
   const existing = await countExistingStudents(reader, studentIds);
   if (outside.length > 0 || existing !== new Set(studentIds).size) {
     throw new ForbiddenError('نوبت‌دهی درمانگر فقط برای دانش‌آموزانِ خودِ او مجاز است');
   }
 }
 
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — پروندهٔ ناموجود/حذف‌شده در ورودی (کش SWR فرم یا درخواست دستی)
-   قبلاً به خطای FK و پاسخ ۵۰۰ می‌رسید؛ اکنون ۴۰۰ سرّه. برای درمانگر ناموجود = بی‌سابقه (۴۰۳ در
-   assertStudentsInScope) تا وجود/عدم وجود پروندهٔ دیگران لو نرود؛ تکراری در یک نوبت هم ۴۰۰ است. */
 async function assertStudentsExist(
   reader: { query<T>(sql: string, params?: unknown[]): Promise<T[]> },
   actor: AuthContext,
@@ -111,11 +100,6 @@ async function assertStudentsExist(
   }
 }
 
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — قفل خوش‌بینانهٔ واقعی. tx.execute داخل db.transaction فقط دستور را
-   صف می‌کند و نتیجهٔ batch دور ریخته می‌شود؛ پس «UPDATE … AND version = ?» داخل تراکنش هرگز
-   نمی‌توانست بگوید ۰ ردیف تغییر کرد: نوشتهٔ هم‌زمانِ کاربر دیگر بی‌صدا کنار می‌رفت و درخواستِ
-   بازنده «موفق» جواب می‌گرفت (به‌همراه audit و اعلانِ کاذب). دروازه با db.execute اجرا می‌شود تا
-   meta.changes دیده شود — هم‌الگوی games.maintenance و assessment-blocks.remove. */
 async function gateVersionedUpdate(db: DbClient, id: string, sql: string, params: unknown[]): Promise<void> {
   const res = await db.execute(sql, params);
   const changes = res?.meta?.changes;
@@ -189,9 +173,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
       if (rows.length === 0) return [];
 
       const ids = rows.map((r) => r.id);
-      // ف۵ — رفع باگ کشف baseline بار: سقف ۱۰۰ پارامتر bind در D1 («too many SQL variables» روی
-      // پنجرهٔ >۱۰۰ نوبت) — پرس‌وجوی دانش‌آموزان تکه‌تکه ۹۰تایی؛ گروه‌بندی در نقشه، ترتیب درون
-      // هر نوبت دست‌نخورده (هر نوبت همیشه در یک تکه است و هر تکه ORDER BY student_id دارد)
       const byAppointment = new Map<string, AppointmentStudentRow[]>();
       for (let i = 0; i < ids.length; i += APPOINTMENT_STUDENT_QUERY_CHUNK) {
         const { sql: ssql, params: sparams } = selectStudentsOfAppointments(ids.slice(i, i + APPOINTMENT_STUDENT_QUERY_CHUNK));
@@ -251,10 +232,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         durationMin: (Date.parse(input.endAt) - Date.parse(input.startAt)) / 60000
       });
 
-      /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — وجود پرونده «بیرون» تراکنش سنجیده می‌شود: در تراکنشِ ساختگی
-         tx.execute فقط صف می‌کند و ردیفِ پرونده‌ای که همان لحظه در یک تراکنش دیگر/قبلی ساخته شده
-         دیده نمی‌شد (جریان لیست انتظار → نوبت ۴۰۰ می‌گرفت). createWithinTx مستقیم فقط مصرف‌کنندهٔ
-         داخلیِ مورد اعتماد دارد که فهرست دانش‌آموز را خودش می‌سازد. */
       assertAppointmentScope(actor, input.staffId);
       await assertStudentsExist(db, actor, input.students.map((s) => s.studentId));
       const { appointment, warnings } = await db.transaction((tx) => service.createWithinTx(tx, input, actor));
@@ -274,9 +251,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
       assertAppointmentScope(actor, input.staffId);
       await assertStudentsInScope(tx, actor, input.students.map((s) => s.studentId));
-      // ۱.۲۷.۱۴ — سد سخت بلوک سنجش (خواست کارفرما): در بازهٔ رزرو سنجش، ثبت نوبت برای
-      // درمانگر/منشی ممکن نیست (مدیر/ناظر معاف — خودشان جلسهٔ سنجش را نوبت‌گذاری می‌کنند)
-      await assertNoAssessmentBlockInRange(tx, { startAt: input.startAt, endAt: input.endAt }, actor, input.staffId); /* ۱.۲۷.۱۵ — سد بر پایهٔ درمانگرِ درگیر */
+      await assertNoAssessmentBlockInRange(tx, { startAt: input.startAt, endAt: input.endAt }, actor, input.staffId);
 
       const id = crypto.randomUUID();
       await tx.execute(
@@ -347,7 +322,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
       const q = selectAppointmentById(id);
       const row = await db.queryOne<AppointmentRow>(q.sql, q.params);
       if (!row) throw new NotFoundError('نوبت');
-      assertAppointmentScope(actor, row.staff_id); // فاز ۵ — قبل از بررسی وضعیت
+      assertAppointmentScope(actor, row.staff_id);
       if (row.status === 'cancelled') throw new ConflictError('نوبت لغوشده قابل ویرایش نیست', row.version);
       if (row.version !== version) throw new ConflictError(STALE_VERSION_MSG, row.version);
 
@@ -355,8 +330,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
       if (patch.note === undefined || patch.note === row.note) {
         return rowToAppointment(row as AppointmentRow, students.map(rowToStudent));
       }
-      /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — این UPDATE قید نسخه نداشت: یادداشت با نسخهٔ کهنه روی تغییرِ
-         کاربر دیگر بی‌صدا می‌نشست. حالا دروازهٔ شرطی + audit پس از تأییدِ دروازه. */
       await gateVersionedUpdate(
         db,
         id,
@@ -381,16 +354,14 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
       const current = await service.getById(id);
       if (!current) throw new NotFoundError('نوبت');
-      assertAppointmentScope(actor, current.staffId); // فاز ۵ — قبل از بررسی وضعیت
+      assertAppointmentScope(actor, current.staffId);
       if (current.status === 'cancelled') throw new ConflictError('نوبت لغوشده قابل جابه‌جایی نیست', current.version);
       if (current.version !== version) throw new ConflictError(STALE_VERSION_MSG, current.version);
 
       const durationMin = (Date.parse(current.endAt) - Date.parse(current.startAt)) / 60000;
       const newEndAt = addMinutes(newStartAt, durationMin);
 
-      // ۱.۲۷.۱۴ — سد سخت بلوک سنجش: جابه‌جایی نوبتِ درمانگر/منشی به درون بازهٔ سنجش ممنوع است
-      await assertNoAssessmentBlockInRange(db, { startAt: newStartAt, endAt: newEndAt }, actor, current.staffId); /* ۱.۲۷.۱۵ */
-      // ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — دروازهٔ قفل خوش‌بینانه بیرون تراکنش (نتیجهٔ UPDATE شرطی دیده می‌شود)
+      await assertNoAssessmentBlockInRange(db, { startAt: newStartAt, endAt: newEndAt }, actor, current.staffId);
       await gateVersionedUpdate(
         db,
         id,
@@ -427,7 +398,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
     async resize(id: string, newEndAt: string, version: number, actor: AuthContext): Promise<{ appointment: Appointment; warnings: ConflictWarning[] }> {
       const current = await service.getById(id);
       if (!current) throw new NotFoundError('نوبت');
-      assertAppointmentScope(actor, current.staffId); // فاز ۵ — قبل از بررسی وضعیت
+      assertAppointmentScope(actor, current.staffId);
       if (current.status === 'cancelled') throw new ConflictError('نوبت لغوشده قابل تغییر مدت نیست', current.version);
       if (current.version !== version) throw new ConflictError(STALE_VERSION_MSG, current.version);
 
@@ -439,9 +410,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         throw new ValidationError('زمان پایان باید روی شبکه ۱۵ دقیقه‌ای باشد');
       }
 
-      // ۱.۲۷.۱۴ — سد سخت بلوک سنجش: کشیدن پایان نوبت به درون بازهٔ سنجش ممنوع است
-      await assertNoAssessmentBlockInRange(db, { startAt: current.startAt, endAt: newEndAt }, actor, current.staffId); /* ۱.۲۷.۱۵ */
-      // ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — دروازهٔ قفل خوش‌بینانه بیرون تراکنش (نتیجهٔ UPDATE شرطی دیده می‌شود)
+      await assertNoAssessmentBlockInRange(db, { startAt: current.startAt, endAt: newEndAt }, actor, current.staffId);
       await gateVersionedUpdate(
         db,
         id,
@@ -472,15 +441,12 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
     async cancel(id: string, version: number, actor: AuthContext): Promise<Appointment> {
       const current = await service.getById(id);
       if (!current) throw new NotFoundError('نوبت');
-      assertAppointmentScope(actor, current.staffId); // فاز ۵ — قبل از بررسی وضعیت
+      assertAppointmentScope(actor, current.staffId);
       if (current.status === 'cancelled') {
         throw new ConflictError('نوبت قبلاً لغو شده است', current.version);
       }
       if (current.version !== version) throw new ConflictError(STALE_VERSION_MSG, current.version);
 
-      /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — لغو، سابقهٔ حضورِ ثبت‌شده را پاک نمی‌کند: KPI مرکز و داشبورد
-         فقط بر پایهٔ همین attendance می‌شمارند و «حاضر» → «کنسل» آمار جلسهٔ برگزارشده را می‌برد.
-         اگر جلسه در واقع برگزار نشده، اول حضور به «در انتظار» برمی‌گردد، بعد لغو. */
       const recorded = await db.queryOne<{ cnt: number }>(
         `SELECT COUNT(*) AS cnt FROM appointment_students
           WHERE appointment_id = ? AND attendance IN ('present', 'late', 'absent')`,
@@ -490,7 +456,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         throw new ConflictError('این نوبت سابقهٔ حضور ثبت‌شده دارد و لغو نمی‌شود — اگر جلسه برگزار نشده، اول وضعیت حضور را به «در انتظار» برگردانید', version);
       }
 
-      // دروازهٔ قفل خوش‌بینانه بیرون تراکنش (نتیجهٔ UPDATE شرطی دیده می‌شود)
       await gateVersionedUpdate(
         db,
         id,
@@ -498,8 +463,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         [id, version]
       );
       await db.transaction(async (tx) => {
-        /* قید وضعیتِ تازه: حضور فقط تا وقتی «کنسل» می‌شود که همین لغو هنوز برقرار باشد — اگر در این
-           فاصله نوبت برگردانده شده باشد، حضورِ نوبتِ برگشته را بی‌صدا کنسل نمی‌کند */
         await tx.execute(
           `UPDATE appointment_students SET attendance = 'cancelled'
             WHERE appointment_id = ? AND attendance != 'cancelled'
@@ -529,7 +492,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
 
       await db.transaction(async (tx) => {
         const events = await tx.queryOne<{ cnt: number }>(
-          /* ۱.۲۷.۵۹ — رویدادهای حذف‌شده (deleted_at) مانع حذف نوبت نیستند */
           `SELECT COUNT(*) AS cnt FROM case_events WHERE appointment_id = ? AND deleted_at IS NULL`,
           [id]
         );
@@ -613,13 +575,12 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
     async restore(id: string, version: number, actor: AuthContext): Promise<Appointment> {
       const current = await service.getById(id);
       if (!current) throw new NotFoundError('نوبت');
-      assertAppointmentScope(actor, current.staffId); // فاز ۵ — قبل از بررسی وضعیت
+      assertAppointmentScope(actor, current.staffId);
       if (current.status !== 'cancelled') {
         throw new ConflictError('فقط نوبت لغوشده قابل برگرداندن است', current.version);
       }
       if (current.version !== version) throw new ConflictError(STALE_VERSION_MSG, current.version);
 
-      // ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — دروازهٔ قفل خوش‌بینانه بیرون تراکنش (نتیجهٔ UPDATE شرطی دیده می‌شود)
       await gateVersionedUpdate(
         db,
         id,
@@ -627,7 +588,6 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         [id, version]
       );
       await db.transaction(async (tx) => {
-        // قید وضعیتِ تازه (هم‌قرارداد cancel): اگر در این فاصله دوباره لغو شده باشد، حضورش را برنمی‌گرداند
         await tx.execute(
           `UPDATE appointment_students SET attendance = 'pending'
             WHERE appointment_id = ? AND attendance = 'cancelled'
@@ -655,10 +615,10 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         const q = selectAppointmentById(appointmentId);
         const row = await tx.queryOne<AppointmentRow>(q.sql, q.params);
         if (!row) throw new NotFoundError('نوبت');
-        assertAppointmentScope(actor, row.staff_id); // فاز ۵ — قبل از بررسی وضعیت
+        assertAppointmentScope(actor, row.staff_id);
         if (row.status === 'cancelled') throw new ConflictError('به نوبت لغوشده نمی‌توان دانش‌آموز افزود', row.version);
-        await assertStudentsInScope(tx, actor, [studentId]); // فاز ۵
-        await assertStudentsExist(tx, actor, [studentId]); // ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — پروندهٔ ناموجود: ۴۰۰ به‌جای ۵۰۰
+        await assertStudentsInScope(tx, actor, [studentId]);
+        await assertStudentsExist(tx, actor, [studentId]);
 
         const exists = await tx.queryOne<{ student_id: string }>(
           `SELECT student_id FROM appointment_students WHERE appointment_id = ? AND student_id = ?`,
@@ -687,7 +647,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         const q = selectAppointmentById(appointmentId);
         const row = await tx.queryOne<AppointmentRow>(q.sql, q.params);
         if (!row) throw new NotFoundError('نوبت');
-        assertAppointmentScope(actor, row.staff_id); // فاز ۵ — قبل از بررسی وضعیت
+        assertAppointmentScope(actor, row.staff_id);
 
         const existing = await tx.queryOne<{ student_id: string }>(
           `SELECT student_id FROM appointment_students WHERE appointment_id = ? AND student_id = ?`,

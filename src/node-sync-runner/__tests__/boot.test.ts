@@ -1,8 +1,3 @@
-/**
- * rust-f14 — آزمون ماشهٔ بوت catch-up: یک‌بار در بوت، fire-and-forget، هیچ خطایی بوت را
- * نمی‌بندد. هماهنگ‌ساز با factory تزریقی جایگزین می‌شود (قرارداد deps فقط-آزمون) تا پرتاب
- * در runCatchUp/getCreds شبیه‌سازی شود. هیچ setTimeout واقعی در مسیر داوری نیست.
- */
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   startNodeSyncBootCatchUp,
@@ -21,7 +16,6 @@ function memStore(): NodeSyncStore & { dump: () => Map<string, string> } {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), dump: () => m };
 }
 
-/** فلاش میکروتسک‌ها — ادامهٔ زنجیرهٔ fire-and-forget بدون تایمر واقعی */
 async function flush(): Promise<void> {
   for (let i = 0; i < 5; i += 1) await Promise.resolve();
   await new Promise((r) => setTimeout(r, 0));
@@ -52,7 +46,6 @@ function fakeCoordinator(hooks: {
       hooks.onStart?.();
     },
     stop() {
-      // بدون تایمر واقعی — نه چیزی هست که لغو شود
     },
     async runNow() {
       throw new Error('نباید در آزمون بوت صدا شود');
@@ -63,7 +56,6 @@ function fakeCoordinator(hooks: {
       return { catchup: emptyOk() };
     },
     notifyCredentialsChanged() {
-      // نرم
     },
     state() {
       return {
@@ -124,15 +116,14 @@ describe('ماشهٔ بوت catch-up — یک‌بار، فوری بازگشت،
       fetchFn: noopFetch,
       coordinatorFactory: () => coord
     });
-    // شروع همگام است — بوت منتظر نمی‌ماند (کار واقعی در پس‌زمینه است)
     expect(started).toEqual({ started: true });
 
     await flush();
-    expect(coord.starts).toBe(1); // تیک‌های عادی از همین بوت برنامه‌ریزی شد
-    expect(coord.catchUpCalls).toBe(1); // دورهٔ جبرانی در پس‌زمینه اجرا شده
+    expect(coord.starts).toBe(1);
+    expect(coord.catchUpCalls).toBe(1);
     gate.resolve();
     await flush();
-    expect(coord.catchUpCalls).toBe(1); // و فقط یک‌بار
+    expect(coord.catchUpCalls).toBe(1);
   });
 
   it('فراخوانی دوم در همان فرایند کاری نمی‌کند (یک‌بار در بوت)', async () => {
@@ -161,11 +152,11 @@ describe('ماشهٔ بوت catch-up — یک‌بار، فوری بازگشت،
       fetchFn: noopFetch,
       coordinatorFactory: () => coord
     });
-    expect(started.started).toBe(true); // بوت متوقف نشد
+    expect(started.started).toBe(true);
     await flush();
     expect(coord.catchUpCalls).toBe(1);
     const st = JSON.parse(store.dump().get(CATCHUP_STATE_KEY) ?? '{}') as { state: string; last_error_kind: string | null };
-    expect(st.state).toBe('error'); // وضعیت نرم در انبار — UI می‌بیند
+    expect(st.state).toBe('error');
     expect(st.last_error_kind).toBe('network');
   });
 
@@ -202,9 +193,7 @@ describe('ماشهٔ بوت catch-up — یک‌بار، فوری بازگشت،
     await flush();
     const st = JSON.parse(store.dump().get(CATCHUP_STATE_KEY) ?? '{}') as { state: string };
     expect(st.state).toBe('offline');
-    // تیک عادی هم با وضعیت خالی برنامه‌ریزی شده — بوت بدون اعتبار فقط آرام می‌ماند
     expect(COORD_INTERVAL_MS_DEFAULT).toBe(30 * 60_000);
-    // هیچ fetch مرکزی نیست (drill §۳-۱۱) — تنها فراخوانی ممکن، آینهٔ وضعیت همان-مبداست
     expect(calls.filter((u) => u.includes('/node/'))).toHaveLength(0);
   });
 
@@ -232,8 +221,8 @@ describe('ماشهٔ بوت catch-up — یک‌بار، فوری بازگشت،
     await flush();
     expect(seenRunner !== null).toBe(true);
     const seen: NodeSyncRunner = seenRunner as unknown as NodeSyncRunner;
-    expect(typeof seen.catchUp).toBe('function'); // runner واقعی به هماهنگ‌ساز داده شده
-    expect(calls.some((u) => u.includes('/node/pull'))).toBe(true); // pull واقعی از runner واقعی
+    expect(typeof seen.catchUp).toBe('function');
+    expect(calls.some((u) => u.includes('/node/pull'))).toBe(true);
     expect(coordRef !== null).toBe(true);
   });
 

@@ -1,6 +1,3 @@
-// اعتبارسنجی بیرونی: داشبورد KPI از دادهٔ موجود — هیچ ورودی دستی جدیدی به فرایند روزمره
-// اضافه نمی‌شود؛ همهٔ نرخ‌ها از همان مسیرها/جلسات/پراپ‌ها/رویدادهای پرونده محاسبه می‌شوند.
-// این فایل هیچ دسترسی به دیتابیس ندارد — سرویس رکوردها را می‌دهد، این‌جا فقط محاسبه است.
 import { faDigits } from '@core/shared';
 import type { PathDecision, RankedHypothesis } from './types';
 import { evaluateProbeSeries } from './progress';
@@ -28,25 +25,20 @@ export interface ValidationProbeAgg {
 export interface ValidationStudentInput {
   id: string;
   createdAt: string;
-  firstResultsAt: string | null; // اولین «گزارش نتایج ارزیابی» تکمیل‌شده (ce-results-v1)
+  firstResultsAt: string | null;
 }
 
 export interface KpiShare {
-  pct: number | null; // ۰..۱۰۰ — null یعنی مبنایی برای محاسبه نیست
-  base: number;       // شمار مبنا
-  hit: number;        // شمار برقرار
+  pct: number | null;
+  base: number;
+  hit: number;
 }
 
 export interface ValidationKpis {
-  // ۱ — نرخ هم‌گرایی فرضیهٔ موتور با تصمیم نهایی (مسیرهای تصمیم‌گرفته)
   hypothesisConvergence: KpiShare;
-  // ۲ — نرخ پاسخ به مداخله از داوری روند (مسیرهای دارای پراپ)
   interventionResponse: KpiShare;
-  // ۳ — نرخ بازنگری به‌موعود (مسیرهای با reassess_at سرآمده)
   reassessOnTime: KpiShare;
-  // ۴ — فاصلهٔ شروع تا جمع‌بندی شناسایی (میانهٔ روز — دانش‌آموزان دارای گزارش نتایج)
   startToIdentification: { medianDays: number | null; students: number };
-  // M6 POLISH-3 (۱.۲۷.۲۹) — «شاهد پیامد واقعی»: شمارش فرم پیگیری ۳–۶ماهه (کلید ثابت مایگریشن 0082)
   followups?: { sent: number; filled: number } | null;
   generatedAt: string;
 }
@@ -64,13 +56,10 @@ export function computeValidationKpis(
 ): ValidationKpis {
   const sessionByPath = new Map(sessions.map((s) => [s.pathwayId, s]));
 
-  // ۱ — هم‌گرایی فرضیه با تصمیم: از مسیرهای تصمیم‌گرفته (confirm/reject)، سهمی که با
-  // اسنپ‌شات فرضیهٔ موتور تأیید شده‌اند — یعنی تصمیم نهایی همان‌جایی ایستاده که شواهد می‌گفت.
   const decided = paths.filter((p) => p.decision && (p.decision.action === 'confirm' || p.decision.action === 'reject'));
   const converged = decided.filter((p) => p.decision!.action === 'confirm' && p.engineHypothesis !== null);
   const hypothesisConvergence = shareOf(decided.length, converged.length);
 
-  // ۲ — پاسخ به مداخله: مسیرهای دارای پراپ که سنجهٔ اصلی‌شان بهبود روشن/تدریجی دارد یا ملاک تسلط برقرار است
   const probesByPath = new Map<string, ValidationProbeAgg[]>();
   for (const pr of probes) {
     const list = probesByPath.get(pr.pathwayId);
@@ -87,8 +76,6 @@ export function computeValidationKpis(
   }
   const interventionResponse = shareOf(withProbes.length, responding);
 
-  // ۳ — بازنگری به‌موعود: مسیرهایی که موعد بازنگری‌شان گذشته — سهمی که دست‌کم یک جلسهٔ انجام‌شده
-  // بعد از موعد دارند (بازنگریِ انجام‌شده در داده)
   const due = paths.filter((p) => p.reassessAt && p.reassessAt <= now.toISOString());
   const onTime = due.filter((p) => {
     const s = sessionByPath.get(p.id);
@@ -96,7 +83,6 @@ export function computeValidationKpis(
   });
   const reassessOnTime = shareOf(due.length, onTime.length);
 
-  // ۴ — شروع تا جمع‌بندی شناسایی: فاصلهٔ ساخت پرونده تا اولین «گزارش نتایج» تکمیل‌شده — میانهٔ روز
   const createdAtOf = new Map(students.map((s) => [s.id, s.createdAt]));
   const spans: number[] = [];
   for (const s of students) {

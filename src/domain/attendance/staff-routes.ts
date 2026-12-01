@@ -3,11 +3,6 @@ import { getAuthContext, requireRole } from '@core/auth';
 import type { AppHono, AuthContext } from '@core/shared';
 import type { StaffAttendanceService } from './staff';
 
-/* SEC (ممیزی دسترسی) — خواندن حضور همکاران سقف‌دار است:
-   دست کامل فقط دفتر (مدیر/منشی) و ناظر (نقش فقط-خواندنی مستندشده در supervisorGate؛
-   گزارش حضور بخشی از پایش اوست). بقیهٔ نقش‌ها — درمانگر و هر نقش آینده — فقط
-   رکوردهای خودشان؛ الگوی force-scope همان routes.ts (pending/stats) است.
-   staff_id درخواستی نقش‌های سقف‌دار نادیده گرفته می‌شود؛ شکل پاسخ ثابت است. */
 function scopedStaffFilter(actor: AuthContext, requested?: string): string | undefined {
   const fullAccess = actor.role === 'manager' || actor.role === 'secretary' || actor.role === 'supervisor';
   return fullAccess ? requested : actor.staffId;

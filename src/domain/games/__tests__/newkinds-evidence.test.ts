@@ -1,6 +1,3 @@
-// golden tests ۱.۲۵.۳۲ — بازی‌های تازه (stroop/flanker؛ ردِ حذف‌شده پس از نقد سه‌گانهٔ ۱.۲۵.۵۱) + موتور شواهد + اهرم موج اسکن
-// همهٔ فرمول‌ها خالص‌اند — این آزمون‌ها قرارداد §۸ را قفل می‌کنند: کلید پاسخ هرگز به کلاینت نمی‌رود؛
-// قاعدهٔ دامنهٔ صفر (مخرج صفر = null) و بی‌تفاوتی به ترتیب/تکرار مثل scan عیناً برقرار است.
 import { describe, expect, it } from 'vitest';
 import {
   answerDisplayOf,
@@ -23,14 +20,12 @@ import type { MissionConfig, MissionItem } from '../types';
 
 const MISSION: MissionConfig = { id: 'm1', game: 'stroop', goal: 'stroop_attention', metric: 'accuracy_stroop', items: [] };
 
-// ─── استروپ — رنگ جوهر را لمس می‌کند؛ بی‌پاسخ پنجره = اُمیشن ───
 
 const stroopItem: MissionItem = {
   id: 'st1', phase: 'probe', type: 'stroop',
   prompt: 'رنگ جوهر را لمس کن.',
-  // بانک واقعی گزینه‌های رشته‌ای رنگ لاتین می‌سازد — تایپ عام فقط شکل label‌دار را می‌شناسد
   options: ['blue', 'red'] as unknown as MissionItem['options'],
-  correct: 0, // «قرمز» با جوهر آبی → جواب آبی (اندیس ۰)
+  correct: 0,
   stim: { word: 'قرمز', ink: 'blue', window_ms: 3600, congruent: false, band: 'c' }
 };
 
@@ -67,12 +62,11 @@ describe('نمره‌دهی استروپ (۱.۲۵.۳۲)', () => {
   });
 });
 
-// ─── فلانکر — فقط جهت گرگ وسط؛ cond = مبنای هم‌خوانی ───
 
 const flankerItem: MissionItem = {
   id: 'fl1', phase: 'probe', type: 'flanker',
   prompt: 'فقط نگاه گرگ وسط را دنبال کن.',
-  correct: 1, // وسط رو به راست
+  correct: 1,
   stim: { arrows: ['L', 'R', 'L', 'R', 'L'], window_ms: 2800, cond: 'incongruent' }
 };
 
@@ -90,7 +84,6 @@ describe('نمره‌دهی فلانکر (۱.۲۵.۳۲)', () => {
   });
 });
 
-// ─── فرمول‌های تداخل ───
 
 describe('سنجه‌های تداخل استروپ/فلانکر (۱.۲۵.۳۲)', () => {
   const mk = (id: string, congruent: boolean, rt: number | null, correct: boolean): ScoredAttempt => ({
@@ -117,12 +110,10 @@ describe('سنجه‌های تداخل استروپ/فلانکر (۱.۲۵.۳۲)'
     ];
     expect(computeMetricValue('congruent_acc', scored)).toBe(66.67);
     expect(computeMetricValue('incongruent_acc', scored)).toBe(100);
-    // میانهٔ هم‌خوان (۸۰۰،۱۰۰۰) = ۹۰۰ · میانهٔ ناهم‌خوان (۱۳۰۰،۱۵۰۰) = ۱۴۰۰ → ۵۰۰
     expect(computeMetricValue('interference_ms', scored)).toBe(500);
   });
 });
 
-// ─── برچسب نمایشی پاسخ درست — فقط تمرین ───
 
 describe('answerDisplayOf سه بازی تازه', () => {
   it('استروپ: برچسب فارسی رنگ جوهر', () => {
@@ -134,13 +125,12 @@ describe('answerDisplayOf سه بازی تازه', () => {
   });
 });
 
-// ─── نوع‌بازی و مراحل ───
 
 describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => {
   it('gameKindOf نوع‌های شناخته‌شده را می‌شناسد — trail حذف‌شده به گونوگو برمی‌گردد', () => {
     expect(gameKindOf('stroop')).toBe('stroop');
     expect(gameKindOf('flanker')).toBe('flanker');
-    expect(gameKindOf('trail')).toBe('gonogo'); // حذف نقد سه‌گانهٔ ۱.۲۵.۵۱ — سازگاری بسته‌های قدیمی
+    expect(gameKindOf('trail')).toBe('gonogo');
     expect(gameKindOf('maghrur')).toBe('gonogo');
   });
 
@@ -158,15 +148,15 @@ describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => 
     expect(stroopItemInStage(a, 's1')).toBe(true);
     expect(stroopItemInStage(d, 's1')).toBe(false);
     expect(stroopItemInStage(d, 's4')).toBe(true);
-    expect(stroopItemInStage(d, 's5')).toBe(true); // مرور بزرگ — همهٔ بانک
-    expect(stroopItemInStage({ stim: {} }, 's1')).toBe(true); // بی‌گروه = همیشه حاضر
+    expect(stroopItemInStage(d, 's5')).toBe(true);
+    expect(stroopItemInStage({ stim: {} }, 's1')).toBe(true);
   });
 
   it('فیلتر فلانکر بر گروه stim.band + بازگشت ساختاری برای بانک بی‌گروه', () => {
-    const calm = { stim: { arrows: ['L', 'L', 'L'] } };        // بدون قلابی — بی‌گروه
-    const one = { stim: { arrows: ['R', 'L', 'R', 'R', 'R'] } }; // یک قلابی — بی‌گروه
-    const three = { stim: { arrows: ['L', 'L', 'R', 'L', 'R'] } }; // سه قلابی (مرکز R) — بی‌گروه
-    const four = { stim: { arrows: ['L', 'L', 'R', 'L', 'L'] } }; // مرکز R — هر چهار مخالف — بی‌گروه
+    const calm = { stim: { arrows: ['L', 'L', 'L'] } };
+    const one = { stim: { arrows: ['R', 'L', 'R', 'R', 'R'] } };
+    const three = { stim: { arrows: ['L', 'L', 'R', 'L', 'R'] } };
+    const four = { stim: { arrows: ['L', 'L', 'R', 'L', 'L'] } };
     expect(flankerItemInStage(calm, 's1')).toBe(true);
     expect(flankerItemInStage(one, 's1')).toBe(false);
     expect(flankerItemInStage(one, 's2')).toBe(true);
@@ -174,10 +164,8 @@ describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => 
     expect(flankerItemInStage(three, 's2')).toBe(false);
     expect(flankerItemInStage(four, 's4')).toBe(true);
     expect(flankerItemInStage(four, 's3')).toBe(false);
-    // بانک گروه‌دار — پروب ('p') خط‌کش ثابت سنجش است و در «همهٔ» مراحل حاضر (رفع P0 ۱.۲۵.۴۷:
-    // سابقاً با پین ۱.۲۵.۳۲ فقط s5 پروب داشت و جلسه‌های s1..s4 صفر سنجه می‌ساختند)
     const bandA = { stim: { arrows: ['L', 'R', 'L'], band: 'a' } };
-    const bandP = { stim: { arrows: ['L', 'L', 'L'], band: 'p' } }; // کنگرنت ولی پروب
+    const bandP = { stim: { arrows: ['L', 'L', 'L'], band: 'p' } };
     expect(flankerItemInStage(bandA, 's1')).toBe(true);
     expect(flankerItemInStage(bandP, 's1')).toBe(true);
     expect(flankerItemInStage(bandP, 's3')).toBe(true);
@@ -185,12 +173,11 @@ describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => 
   });
 });
 
-// ─── اهرم تندشدن موج اسکن ───
 
 describe('scanStageWaveMs (۱.۲۵.۳۲)', () => {
   it('کمینهٔ زمان authored و سقف مرحله — کودک هرگز سریع‌تر از بانک نمی‌شود', () => {
     expect(scanStageWaveMs(24000, 's1')).toBe(22000);
-    expect(scanStageWaveMs(16000, 's1')).toBe(16000); // authored کوتاه‌تر — عیناً
+    expect(scanStageWaveMs(16000, 's1')).toBe(16000);
     expect(scanStageWaveMs(20000, 's5')).toBe(13000);
   });
   it('بی‌مرحله/مرحلهٔ ناشناخته = null — عیناً آیتم authored', () => {
@@ -199,7 +186,6 @@ describe('scanStageWaveMs (۱.۲۵.۳۲)', () => {
   });
 });
 
-// ─── موتور جمع‌کردن شواهد ───
 
 describe('buildEvidenceDossier (۱.۲۵.۳۲)', () => {
   const baseSummary = summarizeAttempts([
@@ -222,7 +208,6 @@ describe('buildEvidenceDossier (۱.۲۵.۳۲)', () => {
 
   it('افت دقت انتهای جلسه = پرچم خستگی و توصیهٔ تکرار آرام', () => {
     const rows: ScoredAttempt[] = [];
-    // بلوک ۱ همه درست؛ بلوک ۲ و ۳ همه نادرست — افت ≥۲۰pp
     for (let i = 0; i < 24; i++) rows.push({ itemId: 'x' + i, phase: 'probe', correct: true, rtMs: 900, rtValid: true, isGo: true });
     for (let i = 24; i < 48; i++) rows.push({ itemId: 'x' + i, phase: 'probe', correct: false, rtMs: 950, rtValid: true, isGo: true });
     for (let i = 48; i < 72; i++) rows.push({ itemId: 'x' + i, phase: 'probe', correct: false, rtMs: 980, rtValid: true, isGo: true });

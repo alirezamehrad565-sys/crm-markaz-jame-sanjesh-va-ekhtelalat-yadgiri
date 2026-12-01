@@ -1,6 +1,3 @@
-// آزمون‌های پایانهٔ قابلیت‌های موتور (۱.۲۷.۱۳ — P0-1 سند ممیزی §۱):
-// GET /api/engine/capabilities عمومی و بی‌احراز · قرارداد پاسخ · زنده‌بودنِ نقشهٔ api
-// (هر کلید نقشه با فراخوانی واقعی پشتوانه می‌شود تا نقشه نتواند دروغ بگوید)
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api } from '../../test/harness';
 import { APP_VERSION } from '@core/version';
@@ -25,7 +22,7 @@ describe('پایانهٔ قابلیت‌های موتور — GET /api/engine/ca
       api: Record<string, string>;
     };
     expect(body.ok).toBe(true);
-    expect(body.version).toBe(APP_VERSION); // منبع یکتای نسخه — نه رشتهٔ دستی
+    expect(body.version).toBe(APP_VERSION);
     expect(body.server_ts).toBeTruthy();
     expect(Object.keys(body.api).sort()).toEqual(Object.keys(ENGINE_PUBLIC_API_MAP).sort());
     expect(Object.values(body.api).every((p) => typeof p === 'string' && p.startsWith('/'))).toBe(true);

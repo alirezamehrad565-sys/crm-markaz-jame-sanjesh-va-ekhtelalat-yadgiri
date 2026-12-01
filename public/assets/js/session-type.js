@@ -17,7 +17,7 @@ export function sessionTypeOf(key) {
 export function sessionTypeChip(key) {
   const t = sessionTypeOf(key);
   if (!t) return null;
-  return el('span', { class: `st-chip st-chip--${t.key}`, title: t.hint, 'aria-label': `${t.label} — ${t.hint}` }, t.short); /* S2-11 */
+  return el('span', { class: `st-chip st-chip--${t.key}`, title: t.hint, 'aria-label': `${t.label} — ${t.hint}` }, t.short);
 }
 
 export function sessionTypeOptions({ withNone = true } = {}) {

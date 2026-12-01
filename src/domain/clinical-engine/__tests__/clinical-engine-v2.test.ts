@@ -115,7 +115,7 @@ describe('T6 — قواعد سیگنالی وکسلر (infer) — تفکیک ID/
       idAdapt(20, 'ok')
     ]);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner')!;
-    expect(slow.score).toBeCloseTo(2, 5); // ۲ (قاعدهٔ خام) نه ۳ — جمع ممنوع
+    expect(slow.score).toBeCloseTo(2, 5);
     expect(slow.evidenceFa.filter((e) => e.includes('دیرآموزی')).length).toBeLessThanOrEqual(1);
     expect(out.referralFlags.some((f) => f.includes('مسیر ناتوانی هوشی'))).toBe(false);
   });
@@ -232,7 +232,7 @@ describe('T6 — هم‌گرایی چندمنبعی (سه حالت خوانا)',
       'dataCoverage',
       'referralFlags',
       'anamnesisSignals',
-      'exclusions', // مالک‌های استثنایی (بند D) پس از سیگنال‌های شرح‌حال
+      'exclusions',
       'convergence'
     ]);
   });

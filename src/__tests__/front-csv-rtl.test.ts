@@ -1,7 +1,4 @@
-// آزمون‌های خروجی CSV راست‌چین (۱.۲۷.۱۴ — خواست کارفرما):
-// helper خالص csv-rtl.js (RLM روی متن / عدد بدون RLM / نقل‌قول) + پین‌های سیم‌کشی
-// سه خروجی (سنجش روزانه، گزارش دورهٔ پیشرفته، حضور همکاران) + ستون «جزئیات» آخرِ جدول
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { csvCell, csvRow, csvTable } from '../../public/assets/js/csv-rtl.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +26,7 @@ describe('csv-rtl — سلول و ردیف (تابع خالص)', () => {
 
   it('csvRow: سلول‌های نقل‌قول‌دار با ویرگول/کوتیشن/خط جدید', () => {
     expect(csvRow(['علی', 45, ''])).toBe(`${RLM}علی,45,`);
-    expect(csvRow(['دارای, ویرگول'])).toBe(`"${RLM}دارای, ویرگول"`); // کامای ASCII نیازمند نقل‌قول
+    expect(csvRow(['دارای, ویرگول'])).toBe(`"${RLM}دارای, ویرگول"`);
     expect(csvRow(['او گفت "سلام"'])).toBe(`"${RLM}او گفت ""سلام"""`);
     expect(csvRow(['دو\nسطر'])).toBe(`"${RLM}دو\nسطر"`);
   });
@@ -59,12 +56,9 @@ describe('csvTable — جدول هم‌عرض (۱.۲۷.۱۵ خواست کارف�
 describe('پین‌های سیم‌کشی خروجی‌های CSV', () => {
   it('سنجش روزانه (screening.js): ستون «جزئیات» آخرِ CSV و جدول روی صفحه + جدول هم‌عرض (۱.۲۷.۱۵)', () => {
     const src = read('public/assets/js/views/screening.js');
-    /* testing-002: پین مکانیک import (`from '../csv-rtl.js'`) آرایشی است — مصرفِ helperها با پین‌های پایین‌تر گرفته می‌شود */
     expect(src).toMatch(/downloadCsv\(`sanjesh-/);
     expect(src).toMatch(/csvTable\(\[/);
-    // ستون جزئیات در CSV — بعد از همهٔ ستون‌های برچسب
     expect(src).toMatch(/\.\.\.tagColumns,\s*\n?\s*'جزئیات'/);
-    // ستون جزئیات در جدول صفحه (آخرین ستون buildEntriesTable) — بدون پینِ مارکر کامنت
     expect(src).toMatch(/label: 'جزئیات'/);
   });
 
@@ -74,7 +68,6 @@ describe('پین‌های سیم‌کشی خروجی‌های CSV', () => {
     expect(src).toMatch(/downloadCsv\(`staff-attendance-/);
     expect(src).toMatch(/csvRow\(\['# روند هفتگی'\]\)/);
     expect(src).toMatch(/csvTable\(\[/);
-    // Blob دستی قدیمی نباید مانده باشد — همه از helper می‌روند
     expect(src).not.toMatch(/new Blob\(\['\\uFEFF'/);
   });
 

@@ -5,5 +5,4 @@ export function ok<T>(data: T, meta?: Record<string, unknown>): { data: T; meta?
   return meta ? { data, meta } : { data };
 }
 
-/* architecture-003 (۱.۲۷.۸۴): پیاده‌سازی به @core/shared/http-params رفت — این مسیر فقط سازگاری */
 export { pageParams } from '@core/shared';

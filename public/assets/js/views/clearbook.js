@@ -7,19 +7,13 @@ import {
   toGregorian,
   JALALI_MONTHS,
   formatJalaliNumeric,
-  sizeLabel /* ۱.۲۵.۰۲ — یکسان‌سازی sizeLabel */
+  sizeLabel
 } from '../format.js';
 import { jalaliDateInput } from '../jalali-picker.js';
-import { openExcelImport } from '../excel-import.js'; // درون‌ریزی اکسل تقویم اجرایی
+import { openExcelImport } from '../excel-import.js';
 
-// ═══════════════════════════════════════════════════════════════
-// کلر بوک مرکز
-//  خط زمانی یکپارچه: فازهای تقویم اجرایی (خاکستری/کم‌رنگ) + رویدادهای
-//  انجام‌شده (رنگی با عکس/مستند) + دو خروجی چاپ (آلبوم فعالیت‌ها، تقویم رسمی)
-//  دسترسی: فقط مدیر و منشی (router + سرور هر دو کنترل می‌کنند)
-// ═══════════════════════════════════════════════════════════════
 
-const CHUNK_UPLOAD_BYTES = 1024 * 1024;      // هر درخواست تکه‌ای ≤ ۱ مگابایت
+const CHUNK_UPLOAD_BYTES = 1024 * 1024;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const PAGE_SIZE = 50;
 const STATUS_LABELS = { planned: 'برنامه‌ریزی‌شده', active: 'در جریان', done: 'تکمیل' };
@@ -41,7 +35,6 @@ function localMime(file) {
 }
 function isImageFile(file) { return String(localMime(file) ?? '').startsWith('image/'); }
 
-// ─── تقویم شمسی ───
 
 function jalaliPartsOf(ymd) {
   const [gy, gm, gd] = String(ymd).split('-').map(Number);
@@ -51,7 +44,6 @@ function ymdOfJalali(j) {
   const g = toGregorian(j.jy, j.jm, j.jd);
   return `${g.gy}-${pad2(g.gm)}-${pad2(g.gd)}`;
 }
-/** سال تحصیلی (مهر تا شهریور): مهر ۱۴۰۴ تا شهریور ۱۴۰۵ = ۱۴۰۴ */
 function schoolYearOf(ymd) {
   const j = jalaliPartsOf(ymd);
   return j.jm >= 7 ? j.jy : j.jy - 1;
@@ -81,7 +73,6 @@ function rangeLabel(from, to) {
   return `${dateLabelOf(from)} تا ${dateLabelOf(to)}`;
 }
 
-// ─── وضعیت ویو ───
 
 let plans = [];
 let tagList = [];
@@ -91,16 +82,16 @@ let hasMore = false;
 let entryOffset = 0;
 let clinicName = 'مرکز جامع';
 const filters = { year: null, tag: null, from: '', to: '', q: '' };
-const urlCache = new Map(); // `${entryId}/${fileId}` → objectURL
+const urlCache = new Map();
 let _shellBody = null;
 let _toolbar = null;
-let _els = { yearChips: null, tagChips: null }; // — ۱.۲۲.۰: ارجاع زون چیپ‌ها برای به‌روزرسانی درجا (نوار ابزار هرگز rebuild نمی‌شود)
-let gen = 0; // — F1: گارد نسل واکشی (الگوی waitlist) — پاسخ کهنهٔ چیپ/برچسب/جستجو/تاریخ نباید روی entries/hasMore بنشیند
+let _els = { yearChips: null, tagChips: null };
+let gen = 0;
 
 async function fileObjectUrl(entryId, fileId) {
   const key = `${entryId}/${fileId}`;
   if (urlCache.has(key)) return urlCache.get(key);
-  const res = await fetch(`/api/clearbook/entries/${entryId}/files/${fileId}`); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+  const res = await fetch(`/api/clearbook/entries/${entryId}/files/${fileId}`);
   if (!res.ok) throw new Error('دریافت فایل ناموفق بود');
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
@@ -120,7 +111,6 @@ async function downloadAttachment(entryId, file) {
   }
 }
 
-/** فشرده‌سازی خودکار عکس در مرورگر — حداکثر ۱۶۰۰ پیکسل، JPEG با کیفیت ۰٫۸۲ */
 async function compressImage(file) {
   try {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
@@ -139,7 +129,7 @@ async function compressImage(file) {
     const name = (file.name || 'aks.jpg').replace(/\.[^.]+$/, '') + '.jpg';
     return new File([blob], name, { type: 'image/jpeg' });
   } catch {
-    return file; // فشرده‌سازی نشد — همان فایل اصلی می‌رود
+    return file;
   }
 }
 
@@ -162,10 +152,8 @@ async function uploadChunked(entryId, file, onPct) {
   return fileId;
 }
 
-// ─── نقطهٔ ورود ویو ───
 
 export async function renderClearbook(container) {
-  /* UX-ممیزی P1 کلر بوک دسکتاپ: اسکلت به‌جای اسپینر تنها + سقف زمانی — دیگر «در حال بارگذاری» بی‌پایان نمی‌ماند */
   container.replaceChildren(skeletonState('cards', 3));
   const withTimeout = (p, ms, message) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(message)), ms))]);
   try {
@@ -185,7 +173,7 @@ export async function renderClearbook(container) {
   try {
     const settings = await api.get('/api/settings');
     if (settings?.data?.clinicName) clinicName = settings.data.clinicName;
-  } catch { /* نام پیش‌فرض می‌ماند */ }
+  } catch {}
 
   if (filters.year === null && !filters.from && !filters.to) {
     filters.year = schoolYearOf(tehranTodayYmd());
@@ -203,11 +191,7 @@ export async function renderClearbook(container) {
   await refreshEntries({ reset: true });
 }
 
-// ─── نوار ابزار ───
 
-/* ۱.۲۲.۰ — چیپ‌های سال/برچسب به توابع سازندهٔ مستقل جدا شدند تا paintChips بتواند
-   فقط فرزندان همین دو زون را عوض کند — جستجو و تاریخ‌گیرها همان گره می‌مانند
-   و فوکوس/مکان‌نما هرگز نمی‌افتد (پایان _toolbar.replaceWith(buildToolbar())). */
 function yearChipButtons() {
   const allChip = el('button', {
     class: `chip cb-chip${filters.year === null ? ' is-active' : ''}`,
@@ -260,7 +244,7 @@ function buildToolbar() {
   let debounce = null;
   search.addEventListener('input', () => {
     clearTimeout(debounce);
-    debounce = setTimeout(() => { filters.q = search.value.trim(); refreshEntries({ reset: true }); }, 350); // فقط بدنه تازه شود؛ نوار ابزار مونت می‌ماند (الگوی docs.js) و فوکوس نمی‌افتد
+    debounce = setTimeout(() => { filters.q = search.value.trim(); refreshEntries({ reset: true }); }, 350);
   });
 
   const applyBtn = el('button', {
@@ -269,8 +253,6 @@ function buildToolbar() {
     onclick: () => { filters.year = null; refreshAll(); }
   }, icon('filter', 14), 'اعمال بازه');
 
-  /* UX-ممیزی فاز ۳: پنج دکمهٔ سربرگ (تقویم/درون‌ریزی/فاز جدید/رویداد جدید/چاپ) →
-     یک CTA اصلی («رویداد جدید») + منوی «⋯»؛ دو خروجی چاپ هم در همین منو ادغام شدند */
 
   const filtersPanel = el('div', { class: 'cb-filters print-hide' },
     el('div', { class: 'cb-fgroup' },
@@ -321,19 +303,16 @@ function buildToolbar() {
   return toolbar;
 }
 
-// ─── بارگذاری و ترسیم خط زمانی ───
 
 async function refreshAll() {
-  /* ۱.۲۲.۰: دیگر نوار ابزار replaceWith نمی‌شود — فقط چیپ‌ها درجا رنگ می‌شوند و
-     خط زمانی بی‌صدا (بدون اسکلت) همگام می‌شود. */
-  const myGen = ++gen; // — F1: گارد نسل — تعویض سریع چیپ‌ها نباید پاسخِ کهنه را حاکم کند
+  const myGen = ++gen;
   try {
     const [plansRes, tagsRes, yearsRes] = await Promise.all([
       api.get('/api/clearbook/plans'),
       api.get('/api/clearbook/tags'),
       api.get('/api/clearbook/years')
     ]);
-    if (myGen !== gen) return; // — نسل تازه‌تری در راه است؛ این پاسخ دور ریخته می‌شود
+    if (myGen !== gen) return;
     plans = plansRes.data ?? [];
     tagList = tagsRes.data ?? [];
     yearList = yearsRes.data ?? [];
@@ -347,8 +326,6 @@ async function refreshAll() {
   await refreshEntries({ reset: true, silent: true });
 }
 
-/* همگام‌سازی سبک شمارنده‌ها (برچسب‌ها + شواهد فازها) پس از mutationهای رویداد —
-   فقط چیپ‌ها و خط زمانی از کش تازه می‌شوند؛ بدون GET خط زمانی و بدون اسکلت */
 async function syncMetaQuiet() {
   try {
     const [plansRes, tagsRes] = await Promise.all([
@@ -357,14 +334,12 @@ async function syncMetaQuiet() {
     ]);
     plans = plansRes.data ?? [];
     tagList = tagsRes.data ?? [];
-  } catch { /* بی‌صدا — کش قبلی می‌ماند */ }
+  } catch {}
   paintChips();
   drawTimeline();
 }
 
 async function refreshEntries({ reset = false, append = false, silent = false } = {}) {
-  /* ۱.۲۲.۰: گزینهٔ silent — بدون فلش «در حال بارگذاری»؛ محتوای فعلی می‌ماند تا پاسخ برسد
-     (جریان پیوسته: فیلتر/چیپ/return از مودال هیچ‌وقت خالی نمی‌بیند) */
   if (reset) entryOffset = 0;
   const params = {};
   if (filters.from) params.from = filters.from;
@@ -375,7 +350,7 @@ async function refreshEntries({ reset = false, append = false, silent = false } 
   params.offset = append ? entryOffset : 0;
   const query = Object.entries(params).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
 
-  const myGen = ++gen; // — F1: گارد نسل — پاسخ کهنه (حتی append قدیمی «نمایش بیشتر») هیچ‌وقت وضعیت را بازنویسی/الحاق نمی‌کند
+  const myGen = ++gen;
   if (!append && !silent) _shellBody?.replaceChildren(loadingState('در حال بارگذاری خط زمانی…'));
   try {
     const res = await api.get(`/api/clearbook/entries?${query}`);
@@ -401,7 +376,6 @@ function plansInRange() {
   });
 }
 
-/** فهرست روز اول هر ماه شمسی بین دو تاریخ — حداکثر max ماه (اسکلت خط زمانی) */
 function monthSpanBetween(fromYmd, toYmd, max = 14) {
   if (!fromYmd || !toYmd || toYmd < fromYmd) return [];
   const endJ = jalaliPartsOf(toYmd);
@@ -417,7 +391,6 @@ function monthSpanBetween(fromYmd, toYmd, max = 14) {
   return out;
 }
 
-/* testing-002 (۱.۲۷.۸۲): منطق خالص تقویم شمسی/سال تحصیلی برای آزمون رفتاری export شد */
 export {
   pad2, jalaliPartsOf, ymdOfJalali, schoolYearOf, schoolYearBounds, schoolYearLabel,
   monthKeyOf, monthLabelOf, dateLabelOf, rangeLabel, monthSpanBetween
@@ -434,15 +407,13 @@ function emptySlot() {
   return el('div', { class: 'cb-empty-slot' }, 'فعالیتی در این ماه ثبت نشده است');
 }
 
-/* — F4: ترسیم دوبارهٔ خط زمانی (کپشن/حذف عکس/حذف رویداد) کل بدنه را rebuild می‌کند و
-   جزئیاتِ بازِ بقیهٔ کارت‌ها را می‌بندد — پیش از ترسیم ثبت و بعد از ترسیم بازگردانی می‌شود */
 function snapshotExpandedCards() {
   const out = new Set();
   for (const card of _shellBody?.querySelectorAll('.cb-card[data-id]') ?? []) {
     const details = card.querySelector('.cb-plan__details');
     if (details && !details.hidden) { out.add(card.dataset.id); continue; }
     const toggle = card.querySelector('.cb-morelink');
-    if (toggle && toggle.textContent === 'جمع کردن') out.add(card.dataset.id); // متن بلند رویداد باز است
+    if (toggle && toggle.textContent === 'جمع کردن') out.add(card.dataset.id);
   }
   return out;
 }
@@ -457,7 +428,7 @@ function restoreExpandedCards(expandedIds) {
     const p = card.querySelector('.cb-card__body');
     const entry = entries.find((x) => String(x.id) === card.dataset.id);
     if (toggle && p && entry?.body && entry.body.length > 220) {
-      p.textContent = entry.body; // بازگشت به متن کامل — همان کاری که «نمایش کامل» می‌کند
+      p.textContent = entry.body;
       toggle.textContent = 'جمع کردن';
     }
   }
@@ -465,23 +436,19 @@ function restoreExpandedCards(expandedIds) {
 
 function drawTimeline() {
   if (!_shellBody) return;
-  const expandedCards = snapshotExpandedCards(); // — F4
+  const expandedCards = snapshotExpandedCards();
   const todayYmd = tehranTodayYmd();
   const planItems = plansInRange().map((p) => ({ kind: 'plan', date: p.fromDate, plan: p }));
   const entryItems = entries.map((e) => ({ kind: 'entry', date: e.eventDate, entry: e }));
   const items = planItems.concat(entryItems).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
-  // گروه‌بندی بر حسب ماه — sample برای برچسب ماه
-  const byMonth = new Map(); // 'jy-mm' → { list: [], sample: ymd }
+  const byMonth = new Map();
   for (const item of items) {
     const mk = monthKeyOf(item.date);
     if (!byMonth.has(mk)) byMonth.set(mk, { list: [], sample: item.date });
     byMonth.get(mk).list.push(item);
   }
 
-  // اسکلت ماه‌ها: وقتی بازهٔ مشخصی (سال تحصیلی یا بازهٔ دلخواه) انتخاب شده،
-  // ساختار خط زمانی — خط عمودی و برچسب ماه‌ها — همیشه رسم می‌شود، حتی بدون هیچ فعالیتی.
-  // سقف ۱۴ ماه حذف شد؛ طول اسکلت = طول واقعی بازه (تا ۶۰۰ ماه) تا رویدادِ واکشی‌شده بی‌رندر نماند
   let span = [];
   if (filters.from && filters.to) {
     const sJ = jalaliPartsOf(filters.from);
@@ -490,7 +457,6 @@ function drawTimeline() {
     if (months > 0 && months <= 600) span = monthSpanBetween(filters.from, filters.to, months);
   }
   if (span.length === 0 && items.length === 0) {
-    // «همه سال‌ها» بدون هیچ داده‌ای → اسکلت سال تحصیلی جاری
     const b = schoolYearBounds(schoolYearOf(todayYmd));
     span = monthSpanBetween(b.from, b.to, 14);
   }
@@ -525,7 +491,6 @@ function drawTimeline() {
 
   const wrap = el('div', { class: 'cb-timeline-wrap' });
 
-  // راهنمای حالت خالی — بالای اسکلت، جمع‌وجور
   if (!anyCard) {
     wrap.appendChild(el('div', { class: 'cb-empty-hint print-hide' },
       icon('info', 17),
@@ -548,10 +513,9 @@ function drawTimeline() {
     ));
   }
   _shellBody.replaceChildren(wrap);
-  restoreExpandedCards(expandedCards); // — F4
+  restoreExpandedCards(expandedCards);
 }
 
-// ─── کارت‌ها ───
 
 function statusChip(status) {
   return el('span', { class: `cb-status cb-status--${status}` }, STATUS_LABELS[status] ?? status);
@@ -607,14 +571,14 @@ function planCard(p, order, total, todayYmd) {
           await api.del(`/api/clearbook/plans/${p.id}`);
           plans = plans.filter((x) => x.id !== p.id);
           toast('فاز حذف شد', 'success');
-          drawTimeline(); // — کارت فاز همان لحظه جمع می‌شود؛ اتصال رویدادها درجا باز می‌شود
+          drawTimeline();
           syncMetaQuiet();
         } catch (err) { toastError(err); }
       })
     }, icon('trash', 14))
   );
 
-  return el('article', { class: `cb-card cb-card--plan is-${p.status}${hasEvidence ? ' has-evidence' : ''} cv-block`, dataset: { id: String(p.id) } } /* E2 + ۱.۲۲.۰: شناسه برای پچ درجای */,
+  return el('article', { class: `cb-card cb-card--plan is-${p.status}${hasEvidence ? ' has-evidence' : ''} cv-block`, dataset: { id: String(p.id) } },
     head,
     evidence,
     details,
@@ -650,7 +614,7 @@ function entryCard(e) {
     if (long) {
       const toggle = el('button', { class: 'cb-morelink print-hide' }, 'نمایش کامل');
       toggle.addEventListener('click', () => {
-        const expanded = p.textContent.length >= 221; /* S8-11 */
+        const expanded = p.textContent.length >= 221;
         p.textContent = expanded ? e.body.slice(0, 220) + '…' : e.body;
         toggle.textContent = expanded ? 'نمایش کامل' : 'جمع کردن';
       });
@@ -698,17 +662,16 @@ function entryCard(e) {
           await api.del(`/api/clearbook/entries/${e.id}`);
           entries = entries.filter((x) => x.id !== e.id);
           toast('رویداد حذف شد', 'success');
-          drawTimeline(); // — کارت همان لحظه جمع می‌شود
-          syncMetaQuiet(); // شمارندهٔ برچسب‌ها و شواهد فازها بی‌صدا تازه می‌شود
+          drawTimeline();
+          syncMetaQuiet();
         } catch (err) { toastError(err); }
       })
     }, icon('trash', 14))
   );
 
-  return el('article', { class: 'cb-card cb-card--entry cv-block', dataset: { id: String(e.id) } } /* E2 + ۱.۲۲.۰ */, head, tagRow, bodyText, media, actions);
+  return el('article', { class: 'cb-card cb-card--entry cv-block', dataset: { id: String(e.id) } }, head, tagRow, bodyText, media, actions);
 }
 
-// ─── نمایشگر عکس (کپشن + حذف) ───
 
 function openImageModal(entry, file) {
   let url = null;
@@ -742,14 +705,14 @@ function openImageModal(entry, file) {
           if (!ok) return;
           try {
             await api.del(`/api/clearbook/entries/${entry.id}/files/${file.id}`);
-            const ck = `${entry.id}/${file.id}`; // — F6: نشانی کش‌شدهٔ فایل حذف‌شده هم آزاد شود (کلید یکتا per فایل — revoke امن است)
+            const ck = `${entry.id}/${file.id}`;
             const cu = urlCache.get(ck);
             if (cu) { URL.revokeObjectURL(cu); urlCache.delete(ck); }
             const cached = entries.find((x) => x.id === entry.id);
             if (cached) cached.attachments = cached.attachments.filter((a) => a.id !== file.id);
             toast('عکس حذف شد', 'success');
             close();
-            drawTimeline(); // — بندانگشتی همان کارت درجا می‌رود؛ بدون اسکلت
+            drawTimeline();
             syncMetaQuiet();
           } catch (err) { toastError(err); }
         })
@@ -766,7 +729,7 @@ function openImageModal(entry, file) {
             }
             toast('کپشن ذخیره شد', 'success');
             close();
-            drawTimeline(); // — کپشن همان کارت درجا
+            drawTimeline();
           } catch (err) { toastError(err); }
         })
       }, icon('check', 15), 'ذخیره کپشن')
@@ -774,7 +737,6 @@ function openImageModal(entry, file) {
   });
 }
 
-// ─── مودال ثبت/ویرایش رویداد ───
 
 function tagsEditor(initialTags = []) {
   const state = [...initialTags];
@@ -819,14 +781,14 @@ function tagsEditor(initialTags = []) {
 
 function openEntryModal({ entry = null, plan = null } = {}) {
   const isEdit = Boolean(entry);
-  const photos = []; // { file, caption, url }
-  const docs = []; // { file }
+  const photos = [];
+  const docs = [];
 
-  const titleInput = el('input', { class: 'input', type: 'text', value: entry?.title ?? '', maxlength: '150', placeholder: 'مثلاً: جشن پایان سال مرکز', 'aria-label': 'عنوان رویداد' }); /* S8-08 */
+  const titleInput = el('input', { class: 'input', type: 'text', value: entry?.title ?? '', maxlength: '150', placeholder: 'مثلاً: جشن پایان سال مرکز', 'aria-label': 'عنوان رویداد' });
   const dateInput = jalaliDateInput({ value: entry?.eventDate ?? plan?.fromDate ?? tehranTodayYmd(), allowClear: false });
-  const bodyInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', placeholder: 'توضیح کوتاه رویداد (اختیاری)', 'aria-label': 'توضیح رویداد' }, entry?.body ?? ''); /* S8-08 */
+  const bodyInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', placeholder: 'توضیح کوتاه رویداد (اختیاری)', 'aria-label': 'توضیح رویداد' }, entry?.body ?? '');
 
-  const planSelect = el('select', { class: 'select', 'aria-label': 'اتصال به فاز برنامه' }, /* S8-08 */
+  const planSelect = el('select', { class: 'select', 'aria-label': 'اتصال به فاز برنامه' },
     el('option', { value: '' }, 'بدون اتصال به فاز برنامه'),
     ...plans.map((p) => el('option', { value: p.id }, `${p.title} (${rangeLabel(p.fromDate, p.toDate)})`))
   );
@@ -834,9 +796,8 @@ function openEntryModal({ entry = null, plan = null } = {}) {
 
   const editor = tagsEditor(entry?.tags ?? (plan?.tag ? [plan.tag] : []));
 
-  // انتخاب عکس‌ها — کنترل فارسی فایل: دکمهٔ «انتخاب عکس‌ها …» با input پنهان؛ نام/حجم در فهرست زیر
   const photoList = el('div', { class: 'cb-uploadlist' });
-  const photoInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true, 'aria-label': 'انتخاب عکس‌ها', style: { display: 'none' } }); /* S8-08 */
+  const photoInput = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true, 'aria-label': 'انتخاب عکس‌ها', style: { display: 'none' } });
   const photoPick = el('button', { type: 'button', class: 'btn btn--soft btn--sm', onclick: () => photoInput.click() }, icon('upload', 15), 'انتخاب عکس‌ها …');
   photoInput.addEventListener('change', () => {
     for (const f of Array.from(photoInput.files ?? [])) {
@@ -856,7 +817,7 @@ function openEntryModal({ entry = null, plan = null } = {}) {
           el('span', { class: 'cb-doc__size' }, sizeLabel(f.size)),
           capInput
         ),
-        el('button', { type: 'button', class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'حذف از فهرست', onclick: () => { URL.revokeObjectURL(item.url); photos.splice(photos.indexOf(item), 1); row.remove(); } /* F6: نشانی blob ردیف حذف‌شده هم آزاد شود — نه فقط در بستن مودال */ }, icon('x', 14))
+        el('button', { type: 'button', class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'حذف از فهرست', onclick: () => { URL.revokeObjectURL(item.url); photos.splice(photos.indexOf(item), 1); row.remove(); }}, icon('x', 14))
       );
       photoList.appendChild(row);
     }
@@ -864,7 +825,7 @@ function openEntryModal({ entry = null, plan = null } = {}) {
   });
 
   const docList = el('div', { class: 'cb-uploadlist' });
-  const docInput = el('input', { type: 'file', accept: '.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv', multiple: true, 'aria-label': 'انتخاب مستندات', style: { display: 'none' } }); /* S8-08 */
+  const docInput = el('input', { type: 'file', accept: '.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv', multiple: true, 'aria-label': 'انتخاب مستندات', style: { display: 'none' } });
   const docPick = el('button', { type: 'button', class: 'btn btn--soft btn--sm', onclick: () => docInput.click() }, icon('file', 15), 'انتخاب مستندات …');
   docInput.addEventListener('change', () => {
     for (const f of Array.from(docInput.files ?? [])) {
@@ -909,14 +870,14 @@ function openEntryModal({ entry = null, plan = null } = {}) {
       (close) => el('button', { class: 'btn btn--ghost', onclick: () => close() }, 'انصراف'),
       (close) => el('button', {
         class: 'btn btn--primary',
-        onclick: (e) => lockBtn(e.currentTarget, async () => { // — F2: قفل مشغولی؛ بارگذاری طولانی عکس/مستند با کلیک دوباره اجرا نمی‌شود
+        onclick: (e) => lockBtn(e.currentTarget, async () => {
           const title = titleInput.value.trim();
           const eventDate = dateInput.getYmd();
           if (title.length < 2) { toast('عنوان حداقل ۲ نویسه است', 'error'); return; }
           if (!eventDate) { toast('تاریخ رویداد را انتخاب کنید', 'error'); return; }
           if (photos.length + docs.length > 10) { toast('حداکثر ۱۰ فایل در هر بار بارگذاری', 'error'); return; }
 
-          let patchedRecord = null; // — F3: پاسخ پچ ویرایش؛ برای تصمیمِ صرف‌نظر از GET بی‌صدای کل خط زمانی
+          let patchedRecord = null;
           try {
             let entryId = entry?.id;
             if (isEdit) {
@@ -927,8 +888,6 @@ function openEntryModal({ entry = null, plan = null } = {}) {
                 plan_id: planSelect.value || null,
                 tags: editor.tags()
               });
-              /* ۱.۲۲.۰: ویرایش = پچ همان کارت از پاسخ سرور (فایل‌ها دست‌نخورده) —
-                 خط زمانی از کش درجا ترسیم می‌شود؛ همگام‌سازی بی‌صدا هم بعداً حاکم می‌شود */
               const i = entries.findIndex((x) => x.id === entryId);
               if (i >= 0 && res.data) entries[i] = { ...entries[i], ...res.data };
               drawTimeline();
@@ -967,10 +926,6 @@ function openEntryModal({ entry = null, plan = null } = {}) {
 
             toast(isEdit ? 'رویداد به‌روزرسانی شد' : 'رویداد ثبت شد', 'success');
             close();
-            /* ۱.۲۲.۰: پایان rebuild کل نما — فقط خط زمانی بی‌صدا + شمارنده‌ها؛
-               برای «ثبت جدید» به‌خاطر جایگاه سرور و پیوست‌ها، همان GET بی‌صدای خط زمانی
-               — F3: ویرایشِ بدون فایل تازه که هنوز با فیلتر جاری بخواند (بازهٔ تاریخ/برچسب)
-               و بدون جستجوی فعال — کارت از پاسخ سرور درجا پچ شده؛ GET کل خط لازم نیست */
             const stillMatches = Boolean(patchedRecord) && !filters.q
               && (!filters.from || patchedRecord.eventDate >= filters.from)
               && (!filters.to || patchedRecord.eventDate <= filters.to)
@@ -988,7 +943,6 @@ function openEntryModal({ entry = null, plan = null } = {}) {
   });
 }
 
-// ─── مودال ثبت/ویرایش فاز برنامه ───
 
 function openPlanModal({ plan = null } = {}) {
   const isEdit = Boolean(plan);
@@ -1029,7 +983,7 @@ function openPlanModal({ plan = null } = {}) {
       (close) => el('button', { class: 'btn btn--ghost', onclick: () => close() }, 'انصراف'),
       (close) => el('button', {
         class: 'btn btn--primary',
-        onclick: (e) => lockBtn(e.currentTarget, async () => { // — F2: قفل مشغولی دکمهٔ ذخیرهٔ فاز
+        onclick: (e) => lockBtn(e.currentTarget, async () => {
           const title = titleInput.value.trim();
           const fromDate = fromInput.getYmd();
           if (title.length < 2) { toast('عنوان فاز حداقل ۲ نویسه است', 'error'); return; }
@@ -1050,14 +1004,14 @@ function openPlanModal({ plan = null } = {}) {
             if (isEdit) {
               const res = await api.patch(`/api/clearbook/plans/${plan.id}`, payload);
               const i = plans.findIndex((x) => x.id === plan.id);
-              if (i >= 0 && res.data) plans[i] = { ...plans[i], ...res.data }; // — ۱.۲۲.۰: پچ درجای کش
+              if (i >= 0 && res.data) plans[i] = { ...plans[i], ...res.data };
             } else {
               const res = await api.post('/api/clearbook/plans', payload);
               if (res.data) plans.push(res.data);
             }
             toast(isEdit ? 'فاز به‌روزرسانی شد' : 'فاز افزوده شد — روی خط زمانی خاکستری نمایش داده می‌شود', 'success');
             close();
-            drawTimeline(); // — خط زمانی از کش درجا؛ بدون اسکلت و بدون rebuild نوار
+            drawTimeline();
           } catch (err) { toastError(err); }
         })
       }, icon('save', 15), isEdit ? 'ذخیره تغییرات' : 'افزودن فاز')
@@ -1065,7 +1019,6 @@ function openPlanModal({ plan = null } = {}) {
   });
 }
 
-// ─── مدیریت تقویم اجرایی (جدول فازها) ───
 
 function openPlansManager() {
   const list = el('div', { class: 'cb-plansmgr' });
@@ -1094,9 +1047,9 @@ function openPlansManager() {
           await api.patch(`/api/clearbook/plans/${p.id}`, { status: statusSel.value });
           p.status = statusSel.value;
           toast('وضعیت فاز به‌روزرسانی شد', 'success');
-          drawTimeline(); // — ۱.۲۲.۰: کارت فاز روی خط زمانی هم درجا به‌روز شود
+          drawTimeline();
         } catch (err) {
-          statusSel.value = p.status; // — F5: کش مقدار قدیم را دارد؛ سلکت هم به همان برگردد
+          statusSel.value = p.status;
           toastError(err);
         }
       });
@@ -1110,7 +1063,7 @@ function openPlansManager() {
           await api.post('/api/clearbook/plans/reorder', { ids });
           await loadPlans();
           draw();
-          drawTimeline(); // — ۱.۲۲.۰: شمارهٔ فازها روی خط زمانی هم درجا
+          drawTimeline();
         } catch (err) { toastError(err); }
       };
 
@@ -1121,7 +1074,7 @@ function openPlansManager() {
         ),
         statusSel,
         el('div', { class: 'cb-plansmgr__ops' },
-          el('button', { class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'بالا', disabled: idx === 0, onclick: () => move(-1) }, icon('chevU', 14)), /* I5: برچسب «بالا/پایین» با آیکون عمودی هم‌جهت شد */
+          el('button', { class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'بالا', disabled: idx === 0, onclick: () => move(-1) }, icon('chevU', 14)),
           el('button', { class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'پایین', disabled: idx === sorted.length - 1, onclick: () => move(1) }, icon('chevD', 14)),
           el('button', { class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'ویرایش', onclick: () => openPlanModal({ plan: p }) }, icon('edit', 14)),
           el('button', {
@@ -1133,7 +1086,7 @@ function openPlansManager() {
                 await api.del(`/api/clearbook/plans/${p.id}`);
                 await loadPlans();
                 draw();
-                drawTimeline(); // — ۱.۲۲.۰: کارت فاز روی خط زمانی درجا جمع می‌شود
+                drawTimeline();
                 toast('فاز حذف شد', 'success');
               } catch (err) { toastError(err); }
             }
@@ -1160,7 +1113,7 @@ function openPlansManager() {
     actions: [
       (close) => el('button', {
         class: 'btn btn--soft',
-        onclick: (e) => lockBtn(e.currentTarget, async () => { // — F2: قفل مشغولی؛ درج دوبارهٔ قالب با کلیک دوم نشود
+        onclick: (e) => lockBtn(e.currentTarget, async () => {
           const ok = await confirmModal({
             title: 'درج قالب استاندارد',
             message: `۱۲ فاز استاندارد مرکز (مهر ${schoolYearLabel(currentSchoolYear)}) درج شود؟ اگر برای این بازه قبلاً فاز ثبت شده باشد، درج رد می‌شود.`,
@@ -1177,7 +1130,7 @@ function openPlansManager() {
       }, icon('download', 15), 'درج قالب استاندارد'),
       (close) => el('button', {
         class: 'btn btn--soft',
-        onclick: (e) => lockBtn(e.currentTarget, async () => { // — F2: قفل مشغولی؛ کپی دوباره با کلیک دوم نشود
+        onclick: (e) => lockBtn(e.currentTarget, async () => {
           const ok = await confirmModal({
             title: 'کپی تقویم برای سال تحصیلی بعد',
             message: `همهٔ فازهای سال ${schoolYearLabel(currentSchoolYear)} با تاریخ‌های یک‌سال جابه‌جا شده برای سال ${schoolYearLabel(currentSchoolYear + 1)} کپی شود؟ وضعیت‌ها به «برنامه‌ریزی‌شده» برمی‌گردند.`,
@@ -1197,9 +1150,7 @@ function openPlansManager() {
   });
 }
 
-// ─── چاپ ───
 
-/* ۱.۱۰.۰ — انتخابگر چیدمان کلاژ آلبوم: هر صفحه چند عکس (۲ تا ۴)، بزرگ و وسط‌چین با کپشن */
 function openAlbumLayoutModal() {
   let perPage = 2;
   const opts = [
@@ -1248,7 +1199,7 @@ function printRootMount(content) {
   document.body.classList.add('cb-printing');
   const cleanup = () => {
     document.body.classList.remove('cb-printing');
-    root.replaceChildren(); // خالی‌سازی — تا قاعدهٔ @page تزریق‌شده روی چاپ‌های دیگر اثر نگذارد
+    root.replaceChildren();
   };
   window.addEventListener('afterprint', cleanup, { once: true });
   setTimeout(() => window.print(), 400);
@@ -1345,13 +1296,11 @@ async function printAlbum(perPage = 2) {
       const imgs = e.attachments.filter((a) => a.kind === 'image');
       const docsList = e.attachments.filter((a) => a.kind === 'doc');
       if (imgs.length > 0) {
-        /* ۱.۱۰.۰ — کلاژ آلبوم: عکس‌ها در صفحه‌های Nتایی (۲/۳/۴) بزرگ و وسط‌چین با کپشن زیر عکس؛
-           هر گروه یک صفحهٔ مستقل با شکست چاپ اجباری */
         const loaded = [];
         for (const img of imgs) {
           try {
             loaded.push({ img, url: await fileObjectUrl(e.id, img.id) });
-          } catch { /* عکس در دسترس نبود — رد می‌شود */ }
+          } catch {}
         }
         for (let i = 0; i < loaded.length; i += perPage) {
           content.appendChild(el('div', { class: `cbp-page cbp-page--${perPage}` },
@@ -1413,7 +1362,7 @@ function printCalendar() {
   );
 
   printRootMount(el('div', {},
-    el('style', {}, '@page { size: A4 landscape; margin: 10mm; }'), // فقط برای همین چاپ تزریق می‌شود
+    el('style', {}, '@page { size: A4 landscape; margin: 10mm; }'),
     el('div', { class: 'cbp cbp--landscape' },
       el('div', { class: 'cbp-cover cbp-cover--compact' },
         el('div', { class: 'cbp-cover__brand' }, clinicName),

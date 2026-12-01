@@ -1,9 +1,3 @@
-/**
- * گیت ui-005 (۱.۲۷.۸۳، sdt160) — بج وضعیت سرور و مناطق وضعیت نماها به فناوری‌های یاری‌رسان
- * اعلام می‌شوند: pill سربرگ و کارت «سرور محلی» role=status + aria-live=polite دارند و
- * بارگذاری سه نما (خطاهای مرورگر، صندوق خروجی، ویزارد ابری) با aria-busy اعلام می‌شود
- * (الگوی زندهٔ reports.js: aria-busy سه‌گانه).
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

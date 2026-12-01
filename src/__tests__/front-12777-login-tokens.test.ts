@@ -1,11 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۷ (sdt154) — موج B1 «صفحهٔ ورود» از بازخورد کارفرما (پیام ۱۷): توکن‌سازی
- * CSS ورود + دسترس‌پذیری خطا. سنجش متنی روی منبع واقعی assets (الگوی front-*):
- * ① پدینگ کارت ورود توکن‌شد (قبلاً 28px/26px خام)، ② شعاع لوگو var(--radius-lg) و نوار
- * تزئینی var(--radius-full)، ③ z-index لایهٔ ورود و دکمهٔ تم از مقیاس معنایی base.css
- * (--z-popover / --z-row-menu) نه literal، ④ خطای ورود role="alert" برای اسکرین‌ریدر.
- * تایپوگرافی ورود از ۱.۲۷.۷۴ روی اسکیل شناور است (front-12774-login-theme پین دارد).
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

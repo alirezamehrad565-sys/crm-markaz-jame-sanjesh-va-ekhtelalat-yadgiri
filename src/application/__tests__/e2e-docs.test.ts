@@ -50,14 +50,12 @@ function tokenOf(api: Api): string {
   return (api as unknown as { token: string }).token;
 }
 
-// مسیرها قبل از اجرای تست‌ها روی همان اپ هارنس ثبت می‌شوند — دقیقاً مثل سیم نهایی در api-routing
-// (authMiddleware سراسری + registerDocsRoutes روی همان app)
 function wireDocs(A: ReturnType<typeof createTestApp>): void {
   const svc = createDocsService({
     db: A.db,
     audit: createAuditWriter(A.db),
     logger: silentLogger('docs'),
-    storage: createChunkedD1ObjectStore(A.db) // همان ObjectStore پیوست‌ها — در تست D1 تکه‌تکه
+    storage: createChunkedD1ObjectStore(A.db)
   });
   registerDocsRoutes(A.app, svc);
 }
@@ -96,14 +94,14 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
       title: 'آیین‌نامهٔ ارزشیابی نوآموزان',
       category: 'ayinnameha',
       description: 'بخشنامهٔ اداره برای ارزشیابی بدو ورود',
-      tags: ['ارزشیابی', 'ارزشیابی  ', 'بدو ورود'] // تکراری با فاصلهٔ اضافه
+      tags: ['ارزشیابی', 'ارزشیابی  ', 'بدو ورود']
     });
     expect(res.status).toBe(201);
     const doc = dataOf<DocRecord>(res);
     expect(doc.title).toBe('آیین‌نامهٔ ارزشیابی نوآموزان');
     expect(doc.category).toBe('ayinnameha');
     expect(doc.description).toContain('بدو ورود');
-    expect(doc.tags).toEqual(['ارزشیابی', 'بدو ورود']); // یکدست و بدون تکرار
+    expect(doc.tags).toEqual(['ارزشیابی', 'بدو ورود']);
     expect(doc.files).toEqual([]);
     expect(doc.createdByName).toBeTruthy();
   });
@@ -127,15 +125,14 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
     });
     expect(patched.status).toBe(200);
     const doc = dataOf<DocRecord>(patched);
-    expect(doc.title).toBe('آیین‌نامهٔ نگارش گزارش'); // دست‌نخورده
-    expect(doc.category).toBe('ayinnameha'); // دست‌نخورده
+    expect(doc.title).toBe('آیین‌نامهٔ نگارش گزارش');
+    expect(doc.category).toBe('ayinnameha');
     expect(doc.description).toBe('نسخهٔ دوم مصوب هیئت مدیره');
     expect(doc.tags).toEqual(['گزارش‌نویسی']);
 
     const renamed = await manager.patch(`/api/docs/${id}`, { title: 'آیین‌نامهٔ نگارش گزارش (اصلاحی)' });
     expect(dataOf<DocRecord>(renamed).title).toBe('آیین‌نامهٔ نگارش گزارش (اصلاحی)');
 
-    // منشی هم مجاز به ویرایش است
     expect((await secretary.patch(`/api/docs/${id}`, { category: 'bazdidha' })).status).toBe(200);
   });
 
@@ -145,7 +142,6 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
 
     const all = dataOf<DocRecord[]>(await manager.get('/api/docs'));
     expect(all.length).toBeGreaterThanOrEqual(3);
-    // مرتب بر اساس created_at DESC — آخرین سند ساخته‌شده اول است
     expect(all[0].title).toBe('گزارش مالی سه‌ماههٔ اول');
 
     const forms = dataOf<DocRecord[]>(await manager.get('/api/docs?category=sanjesh'));
@@ -153,24 +149,19 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
     expect(forms.map((d) => d.title)).toContain('نمون‌برگ سنجش همکاران');
     expect(forms.map((d) => d.title)).not.toContain('گزارش مالی سه‌ماههٔ اول');
 
-    // جستجوی عنوان
     const byTitle = dataOf<DocRecord[]>(await manager.get('/api/docs?q=سنجش همکاران'));
     expect(byTitle.map((d) => d.title)).toEqual(['نمون‌برگ سنجش همکاران']);
 
-    // جستجوی توضیح
     const byDesc = dataOf<DocRecord[]>(await manager.get('/api/docs?q=ترازنامه'));
     expect(byDesc.map((d) => d.title)).toEqual(['گزارش مالی سه‌ماههٔ اول']);
 
-    // جستجوی برچسب
     const byTag = dataOf<DocRecord[]>(await manager.get('/api/docs?q=منابع انسانی'));
     expect(byTag.map((d) => d.title)).toEqual(['نمون‌برگ سنجش همکاران']);
 
-    // جستجوی بی‌نتیجه — نه خطا، فهرست خالی
     const none = await manager.get('/api/docs?q=ناموجود-کاملاً');
     expect(none.status).toBe(200);
     expect(dataOf<DocRecord[]>(none)).toHaveLength(0);
 
-    // «all» مثل بدون فیلتر است
     const allAgain = dataOf<DocRecord[]>(await manager.get('/api/docs?category=all'));
     expect(allAgain.length).toBe(all.length);
   });
@@ -198,7 +189,6 @@ describe('نمون‌برگ‌ها و اسناد خام — CRUD، فهرست، 
     expect(list.find((d) => d.id === id)).toBeUndefined();
     expect((await manager.get(`/api/docs/${id}`)).status).toBe(404);
 
-    // حذف نرم در جدول: deleted_at پر شده
     const row = A.sql.prepare('SELECT deleted_at FROM docs WHERE id = ?').get(id) as { deleted_at: string | null };
     expect(row.deleted_at).toBeTruthy();
   });
@@ -239,7 +229,6 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     expect(pdf.size).toBe(PDF_BYTES.length);
     expect(img.mime).toBe('image/png');
 
-    // دانلود — بایت یکسان + هیچ کشی پاسخ فایل را نگه نمی‌دارد (no-store صریح)
     const headers = { authorization: `Bearer ${tokenOf(manager)}` };
     const dl = await A.app.request(`/api/docs/${doc.id}/files/${pdf.id}`, { headers }, A.env as never);
     expect(dl.status).toBe(200);
@@ -248,12 +237,10 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     expect(dl.headers.get('content-disposition')).toContain('attachment');
     expect(dl.headers.get('cache-control')).toContain('no-store');
 
-    // دانلود فایل دومِ همان سند — بایت خودش را می‌دهد نه فایل اول را (جدايی کلیدها)
     const dlImg = await A.app.request(`/api/docs/${doc.id}/files/${img.id}`, { headers }, A.env as never);
     expect(dlImg.status).toBe(200);
     expect(await dlImg.text()).toBe('%PNG-fake-docs-form-scan');
 
-    // جزئیات سند فایل‌ها را نشان می‌دهد
     const detail = dataOf<DocRecord>(await manager.get(`/api/docs/${doc.id}`));
     expect(detail.files).toHaveLength(2);
   });
@@ -280,12 +267,10 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     expect(dlImg.headers.get('content-disposition')).toContain('inline');
     expect(dlImg.headers.get('content-security-policy')).toContain('sandbox');
 
-    // متن/HTML حتی با inline=1 هم attachment (امنیت)
     const dlTxt = await A.app.request(`/api/docs/${doc.id}/files/${txt.id}?inline=1`, { headers }, A.env as never);
     expect(dlTxt.headers.get('content-disposition')).toContain('attachment');
     expect(dlTxt.headers.get('content-disposition')).not.toContain('inline');
 
-    // بدون inline — همه attachment
     const dlPlain = await A.app.request(`/api/docs/${doc.id}/files/${pdf.id}`, { headers }, A.env as never);
     expect(dlPlain.headers.get('content-disposition')).toContain('attachment');
   });
@@ -303,12 +288,10 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     expect(secUp.status).toBe(201);
     const fileId = dataOf<DocRecord>(secUp).files[0].id;
 
-    // دانلود مثل knowledge فقط authMiddleware — درمانگر احرازشده هم می‌تواند بخواند
     const therHeaders = { authorization: `Bearer ${tokenOf(therapist)}` };
     const dl = await A.app.request(`/api/docs/${doc.id}/files/${fileId}`, { headers: therHeaders }, A.env as never);
     expect(dl.status).toBe(200);
 
-    // مهمان ۴۰۱
     const anon = await A.app.request(`/api/docs/${doc.id}/files/${fileId}`, {}, A.env as never);
     expect(anon.status).toBe(401);
 
@@ -372,7 +355,6 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     const file = dataOf<DocRecord>(complete).files.find((f) => f.id === fileId)!;
     expect(file.size).toBe(big.length);
 
-    // دریافت مجدد با ObjectStore واقعی — بایت‌به‌بایت یکسان
     const svc = createDocsService({
       db: A.db,
       audit: createAuditWriter(A.db),
@@ -388,7 +370,6 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     }
     expect(same).toBe(true);
 
-    // ناقص: حجم اعلامی بزرگ‌تر ولی فقط یک تکه → ۴۰۹
     const begin2 = await manager.post(`/api/docs/${doc.id}/files/begin`, {
       filename: 'nages.pdf',
       mime: 'application/pdf',
@@ -421,16 +402,13 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     expect(del.status).toBe(200);
     const rest = dataOf<DocRecord>(del).files;
     expect(rest).toHaveLength(1);
-    // ۱.۱۲.۰ — ترتیب فایل‌ها جدیدترین-اول: files[0] آخرین بارگذاری (dovi.png) بود
     expect(rest[0].filename).toBe('yeki.pdf');
 
-    // قطعه‌های فایل حذف‌شده از ذخیره‌ساز پاک شده‌اند
     const chunkRows = A.sql
       .prepare('SELECT COUNT(*) AS n FROM exercise_file_chunks WHERE key = ?')
       .get(`docs/${doc.id}/${files[0].id}`) as { n: number };
     expect(chunkRows.n).toBe(0);
 
-    // دانلود فایل حذف‌شده ۴۰۴
     const headers = { authorization: `Bearer ${tokenOf(manager)}` };
     const dl = await A.app.request(`/api/docs/${doc.id}/files/${files[0].id}`, { headers }, A.env as never);
     expect(dl.status).toBe(404);
@@ -441,12 +419,11 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
     const form1 = new FormData();
     form1.append('files', makeFile(PDF_BYTES, 'version-a.pdf', 'application/pdf'));
     await postForm(manager, `/api/docs/${doc.id}/files`, form1);
-    await new Promise((r) => setTimeout(r, 15)); // اختلاف زمانی مطمئن بین دو بارگذاری
+    await new Promise((r) => setTimeout(r, 15));
     const form2 = new FormData();
     form2.append('files', makeFile(PNG_BYTES, 'version-b.png', 'image/png'));
     const up2 = await postForm(manager, `/api/docs/${doc.id}/files`, form2);
     const files = dataOf<DocRecord>(up2).files;
-    // جدیدترین بارگذاری اول می‌نشیند — ریشهٔ گزارش «دانلود فایل دیگر» همین ترتیب کهنه بود
     expect(files.map((f) => f.filename)).toEqual(['version-b.png', 'version-a.pdf']);
     for (const f of files) expect(typeof f.uploadedAt).toBe('string');
   });
@@ -465,7 +442,6 @@ describe('نمون‌برگ‌ها و اسناد خام — فایل‌ها', ()
   });
 
   it('audit — هر تغییر سند رخداد docs.* ثبت کرده است', async () => {
-    // یک ویرایش واقعی در همین بلوک تا اکشن docs.update هم ثبت شود
     const created = await manager.post('/api/docs', { title: 'سند برای ممیزی', category: 'other' });
     const auditDocId = dataOf<DocRecord>(created).id;
     expect((await manager.patch(`/api/docs/${auditDocId}`, { description: 'ویرایش برای ممیزی' })).status).toBe(200);

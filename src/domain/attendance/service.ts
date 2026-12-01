@@ -53,8 +53,6 @@ export function createAttendanceService(deps: AttendanceDeps): AttendanceService
       if (row.appt_status === 'cancelled') {
         throw new ValidationError('ثبت حضور روی نوبت لغوشده مجاز نیست');
       }
-      /* ۱.۲۷.۵۹ — گارد زمانی نقد پرونده: حضور فقط از دو ساعت پیش از شروع به بعد ثبت می‌شود؛
-         برگرداندن به «در انتظار» (اصلاح اشتباه) در هر زمانی مجاز است. */
       if (status !== 'pending' && Date.parse(row.start_at) > Date.now() + 2 * 60 * 60 * 1000) {
         throw new ValidationError('ثبت حضور پیش از برگزاری جلسه مجاز نیست — از دو ساعت پیش از شروع قابل ثبت است');
       }

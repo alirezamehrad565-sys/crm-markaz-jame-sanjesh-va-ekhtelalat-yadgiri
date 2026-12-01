@@ -1,14 +1,7 @@
-// ═══════════════════════════════════════════════════════════════
-// پایش کارایی از سوی کاربر (RUM)
-// سنجه‌های Core Web Vitals (LCP · CLS · INP · FCP · TTFB) بی‌نام به
-// /public/rum می‌روند — بدون شناسهٔ کاربر، بدون IP، بدون User-Agent
-// (قانون PII در design.md §۶). تله‌متری هرگز نباید اپ را بشکند:
-// هر خطا بی‌صدا بلعیده می‌شود و سقف سختِ ۸ بیکان در هر بارگذاری داریم.
-// ═══════════════════════════════════════════════════════════════
 import { onCLS, onFCP, onINP, onLCP, onTTFB } from '../vendor/web-vitals.attribution.js';
 
 const ENDPOINT = '/public/rum';
-const MAX_BEACONS = 8; // سقف ترافیک تله‌متری در هر بارگذاری صفحه
+const MAX_BEACONS = 8;
 
 let sent = 0;
 let navId = '';
@@ -21,9 +14,9 @@ try {
 function contextOf() {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   let theme = 'light';
-  try { theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; } catch { /* پیش‌فرض روشن */ }
+  try { theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; } catch {}
   let prm = false;
-  try { prm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { /* ناشناخته = false */ }
+  try { prm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch {}
   return {
     path: (location.pathname + location.hash).slice(0, 300),
     viewport_w: window.innerWidth || 0,
@@ -48,10 +41,10 @@ function send(metric) {
   const payload = JSON.stringify({ events: [event] });
   try {
     if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'application/json' }))) return;
-  } catch { /* به روش جایگزین می‌رویم */ }
+  } catch {}
   try {
     fetch(ENDPOINT, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: payload }).catch(() => {});
-  } catch { /* بی‌صدا — تله‌متری هیچ‌وقت اپ را نمی‌شکند */ }
+  } catch {}
 }
 
 export function initRum() {
@@ -61,5 +54,5 @@ export function initRum() {
     onLCP(send);
     onCLS(send);
     onINP(send);
-  } catch { /* بدون پایش هم اپ کار می‌کند */ }
+  } catch {}
 }

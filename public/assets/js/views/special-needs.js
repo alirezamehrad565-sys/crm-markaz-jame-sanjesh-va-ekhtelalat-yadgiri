@@ -1,10 +1,9 @@
 import { api, qs } from '../api.js';
-import { fa, STUDENT_GRADES, gradeLabel, tehranTimeOfIso } from '../format.js'; // ساعت تهران برای برچسب زمان محاسبه
-import { el, icon, toast, openModal, statusBadge, dataTable, loadingState, skeletonState, emptyState, errorState, kpi } from '../ui.js'; /* ۱.۲۵.۰۵ — kpi تک‌منبع */
+import { fa, STUDENT_GRADES, gradeLabel, tehranTimeOfIso } from '../format.js';
+import { el, icon, toast, openModal, statusBadge, dataTable, loadingState, skeletonState, emptyState, errorState, kpi } from '../ui.js';
 import { session } from '../api.js';
-import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js'; /* ۱.۲۵.۰۲ */
+import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js';
 
-/* ۱.۲۵.۰۲ — واژه‌نامهٔ نیاز ویژه از taxonomy.js (کپی محلی حذف شد — خطر واگرایی) */
 const TYPE_LABELS = SPECIAL_NEED_TYPE_LABELS;
 const SEVERITY_LABELS = SPECIAL_NEED_SEVERITY_LABELS;
 const SEVERITY_TONES = SPECIAL_NEED_SEVERITY_TONES;
@@ -25,23 +24,18 @@ const METRICS = [
 
 const state = { schoolId: '', grade: '', severity: '', metric: 'count' };
 
-let snGen = 0; // F10: گارد نسل — پاسخ کهنهٔ فیلترهای سریع نباید جایگزین محتوا شود (الگوی reports/waitlist)
+let snGen = 0;
 
-/* ۱.۲۵.۰۴ جریان پیوسته (زبان ۱.۲۵.۰۳ گزارش‌ها): شِل نما — سربرگ، فیلترها و چیپ‌های سنجه —
-   یک‌بار مونت می‌شود و تغییر فیلتر فقط ناحیهٔ داده (data-zone) را با پالس نرم تازه می‌کند.
-   سوییچ سنجهٔ heatmap کاملاً سمت کلاینت است (همان گرید، تجمیع دیگر) — بدون هیچ درخواستی، درجا.
-   قبلاً هر فیلتر/سنجه کل نما را با اسکلت بازسازی می‌کرد: سلکت بسته می‌شد، فوکوس می‌پرید
-   و فهرست مدارس هم با هر کلیک دوباره واکشی می‌شد. */
 export async function renderSpecialNeeds(container) {
   const myGen = ++snGen;
-  container.replaceChildren(skeletonState('table', 5)); // اسکلت فقط برای سوارشدن نما (ناوبری)
+  container.replaceChildren(skeletonState('table', 5));
 
   let schools = [];
   try {
     const schoolsRes = await api.get('/api/schools?active=true');
-    if (myGen !== snGen) return; // F10: پاسخ کهنه
+    if (myGen !== snGen) return;
     schools = schoolsRes.data ?? [];
-  } catch { /* فهرست مدرسه نیامد — فیلتر مدرسه خالی می‌ماند؛ گرید مستقل است */ }
+  } catch {}
 
   const generatedAtBadge = el('span', { class: 'badge badge--neutral', title: 'زمان محاسبه' });
 
@@ -63,20 +57,20 @@ export async function renderSpecialNeeds(container) {
       class: `chip${state.metric === m.key ? ' is-active' : ''}`,
       type: 'button',
       dataset: { metric: m.key },
-      'aria-pressed': String(state.metric === m.key), /* S9-26 */
+      'aria-pressed': String(state.metric === m.key),
       onclick: () => setMetric(m.key)
     }, m.label))
   );
 
   function setMetric(key) {
-    if (state.metric === key) return; // دوبارکلیک بی‌اثر
+    if (state.metric === key) return;
     state.metric = key;
     metricGroup.querySelectorAll('.chip').forEach((c) => {
       const on = c.dataset.metric === key;
       c.classList.toggle('is-active', on);
       c.setAttribute('aria-pressed', String(on));
     });
-    repaintData(); // سوییچ سنجه هیچ درخواستی ندارد — از گرید کش‌شده تجمیع می‌شود
+    repaintData();
   }
 
   const toolbar = el('div', { class: 'toolbar' },
@@ -100,7 +94,7 @@ export async function renderSpecialNeeds(container) {
 
   container.replaceChildren(pageHead, toolbar, dataZone);
 
-  let grid = null; // گرید کش‌شده برای سوییچ بی‌درخواستِ سنجه
+  let grid = null;
 
   async function load(parentGen = null) {
     const myGen = parentGen ?? ++snGen;
@@ -114,18 +108,18 @@ export async function renderSpecialNeeds(container) {
         severity: state.severity || undefined
       })}`)).data;
     } catch (err) {
-      if (myGen !== snGen || !dataZone.isConnected) return; // F10: پاسخ کهنه
+      if (myGen !== snGen || !dataZone.isConnected) return;
       dataZone.classList.remove('is-loading');
       dataZone.removeAttribute('aria-busy');
       dataZone.replaceChildren(errorState(err, () => load()));
       return;
     }
-    if (myGen !== snGen || !dataZone.isConnected) return; // F10: پاسخ کهنه — فیلتر جدیدتری در پرواز است
+    if (myGen !== snGen || !dataZone.isConnected) return;
     dataZone.classList.remove('is-loading');
     dataZone.removeAttribute('aria-busy');
     grid = fresh;
     generatedAtBadge.textContent = grid.generatedAt
-      ? `محاسبه: ${fa(tehranTimeOfIso(grid.generatedAt))}` /* S9-23: ساعت با پیشوند */
+      ? `محاسبه: ${fa(tehranTimeOfIso(grid.generatedAt))}`
       : '';
     dataZone.replaceChildren(buildDataBody(grid));
   }
@@ -155,7 +149,6 @@ function buildDataBody(g) {
 }
 
 function buildKpis(g) {
-  // گارد ②: پاکت ناقص هرگز «undefined» خام نشان نمی‌دهد — صفر می‌نشیند
   const ov = g.overall && typeof g.overall === 'object' ? g.overall : {};
   const sev = ov.bySeverity && typeof ov.bySeverity === 'object' ? ov.bySeverity : {};
   return el('div', { class: 'kpi-grid', style: { marginBottom: 'var(--sp-5)' } },
@@ -207,7 +200,6 @@ function intensityClass(value, max) {
 }
 
 function buildHeatmap(grid, maxVal) {
-  // گارد ②: فیلدهای غایب پاکت → آرایهٔ خالی بی‌کرش (به‌جای کرش/متن خام)
   const grades = Array.isArray(grid.grades) ? grid.grades : [];
   const schools = Array.isArray(grid.schools) ? grid.schools : [];
   const head = el('tr', {},
@@ -220,7 +212,6 @@ function buildHeatmap(grid, maxVal) {
     const cells = grades.map((g) => {
       const cell = row.cells[g];
       const v = cellMetricValue(cell, state.metric);
-      // کنش اصلی نما فقط با ماوس بود؛ حالا کیبورد/صفحه‌خوان هم دارد
       return el('td', {
         class: `sn-cell ${intensityClass(v ?? 0, maxVal)}`,
         role: 'button',
@@ -229,7 +220,7 @@ function buildHeatmap(grid, maxVal) {
         onclick: () => cellDetail(row.schoolName, row.schoolId, g),
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cellDetail(row.schoolName, row.schoolId, g); } }
       },
-        v === null || v === undefined ? el('span', { class: 'cell-sub' }, '—') : state.metric === 'percent' ? `${fa(v)}٪` : fa(v), /* S9-22: ٪ برای حالت درصد */
+        v === null || v === undefined ? el('span', { class: 'cell-sub' }, '—') : state.metric === 'percent' ? `${fa(v)}٪` : fa(v),
         cell && cell.attention > 0 ? el('span', { class: 'sn-attention-dot', title: 'نیازمند توجه' } ) : null
       );
     });
@@ -240,7 +231,7 @@ function buildHeatmap(grid, maxVal) {
         row.kind ? statusBadge(row.kind) : null
       ),
       ...cells,
-      el('td', { class: 'sn-cell sn-cell--total' }, t === null || t === undefined ? '—' : state.metric === 'percent' ? `${fa(t)}٪` : fa(t)) /* S9-22 */
+      el('td', { class: 'sn-cell sn-cell--total' }, t === null || t === undefined ? '—' : state.metric === 'percent' ? `${fa(t)}٪` : fa(t))
     );
   });
 
@@ -259,7 +250,7 @@ function buildHeatmap(grid, maxVal) {
 }
 
 function cellDetail(schoolName, schoolId, grade) {
-  if (!schoolId) { toast('مدرسه‌ای برای این سطر ثبت نشده است', 'warning'); return; } /* S9-24 */
+  if (!schoolId) { toast('مدرسه‌ای برای این سطر ثبت نشده است', 'warning'); return; }
   openModal({
     title: `${schoolName} — پایه «${gradeLabel(grade) || grade}»`,
     wide: true,
@@ -313,7 +304,7 @@ async function loadStudents(listBox, schoolId, grade, close) {
 }
 
 function buildAttentionCard(attention) {
-  const listSafe = Array.isArray(attention) ? attention : []; // گارد ② — پاکت ناقص بی‌کرش
+  const listSafe = Array.isArray(attention) ? attention : [];
   const list = listSafe.length === 0
     ? emptyState({
         iconName: 'check',

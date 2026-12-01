@@ -18,14 +18,14 @@ import {
   WEEKDAY_ABBRS,
   WEEKDAY_NAMES
 } from '../format.js';
-import { el, icon, toast, toastError, skeletonState, errorState, emptyState, statusBadge, formModal, confirmModal, collapseRemove } from '../ui.js'; /* ۱.۲۵.۰۲ — نسخهٔ محلی با undo به جعبه‌ابزار مشترک منتقل شد (rm?.undo() با قرارداد جدید سازگار است) */
-import { hueClass, staffHue } from '../staff-hue.js'; // — رنگ ثابت هر درمانگر روی کارت نوبت
-import { sessionTypeOf } from '../session-type.js'; // — نوع جلسه (جدول ۴)
+import { el, icon, toast, toastError, skeletonState, errorState, emptyState, statusBadge, formModal, confirmModal, collapseRemove } from '../ui.js';
+import { hueClass, staffHue } from '../staff-hue.js';
+import { sessionTypeOf } from '../session-type.js';
 import { openCaseEventForm, canCreateCaseEvents, fetchCaseEventTypes } from '../case-events.js';
-import { openExerciseSendModal } from '../exercise-send.js'; // — «ارسال تکلیف» مستقیم از کارت جلسه
+import { openExerciseSendModal } from '../exercise-send.js';
 import { session } from '../api.js';
 
-const local = { date: tehranTodayYmd(), viewJ: null }; // viewJ: ماه نمایش تقویم {jy, jm}
+const local = { date: tehranTodayYmd(), viewJ: null };
 let currentContainer = null;
 
 const STAFF_STATUS = [
@@ -41,9 +41,6 @@ const STAFF_STATUS_BADGE = { present: 'success', absent: 'error', late: 'warning
 const SESSION_STATUS_CLS = { present: 'ok', late: 'warn', absent: 'err', pending: 'muted', cancelled: 'muted' };
 const SESSION_STATUS_LABEL = { present: 'حاضر', late: 'تأخیر', absent: 'غایب', pending: 'در انتظار', cancelled: 'لغو' };
 
-/* ۱.۱۸.۰ — سیستم موازی «وضعیت عملیاتی نوبت» (آمد/تأخیر/شروع جلسه/اتمام جلسه/نیامد) حذف شد.
-   تنها مرجعِ وضعیت، حضور و غیاب واقعی هر دانش‌آموز است: همهٔ حاضر/تأخیر = برگزارشده؛
-   همه غایب = برگزار نشده؛ بقیه = در انتظار. */
 function attStateOf(a) {
   if (a.status === 'cancelled') return 'cancelled';
   const rows = (a.students ?? []).filter((s) => s.attendance !== 'cancelled');
@@ -72,15 +69,10 @@ function canDeleteNotes() {
   return session.user?.role === 'manager';
 }
 
-/* ۱.۱۹.۰ — جریان پیوسته: هیچ اکشنی کل نما را دوباره نمی‌سازد.
-   هر دکمه همان لحظه وضعیت خودش را روی داده و DOM وصله می‌کند (optimistic UI)
-   و درخواست در پس‌زمینه می‌رود؛ خطا = برگشت نرم به وضعیت قبل.
-   rerender کامل فقط برای ناوبری تاریخ و دکمهٔ دستی «به‌روزرسانی» می‌ماند. */
-let currentBoard = null; // مرجع دادهٔ زندهٔ بورد برای وصله‌های جراحی
-const inflight = new Set(); // قفل اکشن در جریان — جلوی دابل‌اثر و رقابت پچ‌ها
-let overdueMeta = null; // شمارندهٔ کارت «ثبت‌های عقب‌افتاده» برای پچ فوری
+let currentBoard = null;
+const inflight = new Set();
+let overdueMeta = null;
 
-/* قرینهٔ sessionStatsFromAppointments سمت سرور — شمارش سطح دانش‌آموز در نوبت‌های غیرلغوشده */
 function recomputeSessionStats(board) {
   if (!board) return;
   let present = 0, absent = 0, pending = 0, total = 0;
@@ -100,7 +92,7 @@ function recomputeSessionStats(board) {
 }
 
 function syncBoardJson() {
-  if (currentBoard) lastBoardJson = JSON.stringify(currentBoard); // softRefresh این تغییر را «خارجی» نبیند
+  if (currentBoard) lastBoardJson = JSON.stringify(currentBoard);
 }
 
 function findAppt(apptId) {
@@ -115,12 +107,11 @@ function findAppt(apptId) {
 function pulse(elm) {
   if (!elm || !elm.isConnected) return;
   elm.classList.remove('wd-flash');
-  void elm.offsetWidth; // ری‌استارت انیمیشن
+  void elm.offsetWidth;
   elm.classList.add('wd-flash');
   elm.addEventListener('animationend', () => elm.classList.remove('wd-flash'), { once: true });
 }
 
-/* برداشتن نرم یک عنصر — ۱.۲۵.۰۲: به ui.js منتقل شد (با ضبط parent/next + undo) */
 
 function refreshApptChips() {
   const box = currentContainer?.querySelector?.('.wd-appts-card .wd-att__chips');
@@ -188,7 +179,6 @@ function patchStaffBlockBadge(staffId, st) {
   pulse(wrap.querySelector('.badge'));
 }
 
-/* وصلهٔ نقطهٔ تایم‌لاین و کلاس کارت نوبت بر اساس وضعیت تازهٔ حضورها */
 function patchApptVisuals(apptId) {
   if (!currentContainer) return;
   const appt = findAppt(apptId);
@@ -206,7 +196,6 @@ function patchApptVisuals(apptId) {
   }
 }
 
-/* ثبت وضعیت یک دانش‌آموز روی دادهٔ بورد + وصلهٔ فوری DOM — prev را برمی‌گرداند */
 function applyStudentStatusInBoard(apptId, studentId, status) {
   const appt = findAppt(apptId);
   if (!appt || !currentBoard) return null;
@@ -217,7 +206,7 @@ function applyStudentStatusInBoard(apptId, studentId, status) {
   recomputeSessionStats(currentBoard);
   const rowEl = currentContainer?.querySelector?.(`.wd-appt[data-appt-id="${apptId}"] .wd-appt__student[data-student-id="${studentId}"]`);
   if (rowEl) {
-    const markEl = rowEl.querySelector('.wd-mark'); // ۱.۲۵.۰: نشان فقط روی ردیف لغوشده می‌ماند
+    const markEl = rowEl.querySelector('.wd-mark');
     if (markEl) {
       markEl.className = `wd-mark wd-mark--${SESSION_STATUS_CLS[status] ?? 'muted'}`;
       markEl.textContent = SESSION_STATUS_LABEL[status] ?? status;
@@ -259,7 +248,7 @@ function resolveOverdueRow(apptId, studentId) {
   collapseRemove(row);
   if (overdueMeta && overdueMeta.total > 0) overdueMeta.total -= 1;
   refreshOverdueBadge(card);
-  if (card && rowsLeft <= 1) collapseRemove(card); // آخرین مورد بود — کل کارت جمع می‌شود
+  if (card && rowsLeft <= 1) collapseRemove(card);
 }
 
 function refreshOverdueBadge(card) {
@@ -268,7 +257,7 @@ function refreshOverdueBadge(card) {
 }
 
 let assessmentSyncTimer = null;
-function syncAssessmentsLight() { // فقط شمارندهٔ «ارزیابی امروز» — بدون بازسازی نما
+function syncAssessmentsLight() {
   if (assessmentSyncTimer) clearTimeout(assessmentSyncTimer);
   assessmentSyncTimer = setTimeout(async () => {
     assessmentSyncTimer = null;
@@ -279,7 +268,7 @@ function syncAssessmentsLight() { // فقط شمارندهٔ «ارزیابی ا
       currentBoard.assessmentsToday = fresh.assessmentsToday;
       refreshApptChips();
       syncBoardJson();
-    } catch { /* بی‌اهمیت */ }
+    } catch {}
   }, 700);
 }
 
@@ -287,7 +276,7 @@ function rerender() {
   if (currentContainer) renderWorkingDay(currentContainer);
 }
 
-let renderSeq = 0; // — گارد نسل رندر (الگوی router.js): پاسخِ دیرِ تاریخ قبلی اجازه ندارد بورد تاریخ تازه را بازنویسی کند
+let renderSeq = 0;
 
 const REFRESH_MS = 30000;
 let refreshTimer = null;
@@ -302,25 +291,24 @@ function stopRefresh() {
 
 function isBoardBusy() {
   if (document.hidden) return true;
-  if (inflight.size > 0) return true; // پچ جراحی در جریان است — دست نزن
-  if (document.querySelector('.modal-overlay')) return true; // مودال بازی
+  if (inflight.size > 0) return true;
+  if (document.querySelector('.modal-overlay')) return true;
   const noteInput = document.querySelector('.wd-note-form__input');
-  if (noteInput && (noteInput.value || '').trim().length > 0) return true; // در حال تایپ توضیح
+  if (noteInput && (noteInput.value || '').trim().length > 0) return true;
   return false;
 }
 
 async function softRefresh() {
-  if (local.date !== tehranTodayYmd()) return; // فقط امروز
-  if (!currentContainer || !currentContainer.isConnected) { stopRefresh(); return; } // از view خارج شدیم
-  if (isBoardBusy()) return; // مزاحم نشو — دورهٔ بعد
+  if (local.date !== tehranTodayYmd()) return;
+  if (!currentContainer || !currentContainer.isConnected) { stopRefresh(); return; }
+  if (isBoardBusy()) return;
   try {
     const board = await api.get(`/api/working-day${qs({ date: local.date })}`).then((r) => r.data);
     const json = JSON.stringify(board);
-    if (json === lastBoardJson) return; // بدون تغییر — بدون ری‌رندر
-    monthApptsCache.clear(); // — بورد عوض شده؛ نقاط تقویم هم از دادهٔ تازه پر شوند
+    if (json === lastBoardJson) return;
+    monthApptsCache.clear();
     await renderWorkingDay(currentContainer, { silent: true, keepScroll: true });
   } catch {
-    /* نرم — پایش بی‌صدا؛ تیک بعدی دوباره تلاش می‌کند */
   }
 }
 
@@ -355,10 +343,10 @@ function shiftJalaliMonth(jy, jm, delta) {
 }
 
 export async function renderWorkingDay(container, opts = {}) {
-  const mySeq = ++renderSeq; // — هر ناوبری/به‌روزرسانی یک نسل تازه؛ دو کلیک سریع نباید بوردِ تاریخ کهنه را رنگ کند
+  const mySeq = ++renderSeq;
   currentContainer = container;
   currentBoard = null;
-  stopRefresh(); // جلوگیری از تایمرهای انباشته
+  stopRefresh();
   const scrollY = opts.keepScroll ? window.scrollY : null;
 
   if (!opts.silent) container.replaceChildren(skeletonState('cards', 3));
@@ -367,15 +355,15 @@ export async function renderWorkingDay(container, opts = {}) {
   try {
     board = await api.get(`/api/working-day${qs({ date: local.date })}`).then((r) => r.data);
   } catch (err) {
-    if (mySeq !== renderSeq) return; // — ناوبری/رندر تازه‌تر در جریان است؛ خطای نسخهٔ مرده رنگ نگیرد
+    if (mySeq !== renderSeq) return;
     container.replaceChildren(errorState(err, () => renderWorkingDay(container)));
     return;
   }
-  if (mySeq !== renderSeq) return; // — پاسخ بوردِ کهنه: تاریخ/رندر عوض شده — دور بریز
-  lastBoardJson = JSON.stringify(board); // مرجع مقایسهٔ auto-refresh
-  currentBoard = board; // مرجع وصله‌های جراحی (جریان پیوسته)
+  if (mySeq !== renderSeq) return;
+  lastBoardJson = JSON.stringify(board);
+  currentBoard = board;
 
-  const myAttSlot = el('span', {}); // چیپ «حضور من» — فقط درمانگر، پرشدن async (سقف‌دار سمت سرور)
+  const myAttSlot = el('span', {});
   const pageHead = el('div', { class: 'page-head' },
     el('div', {},
       el('div', { class: 'page-head__title' }, 'روز کاری'),
@@ -390,15 +378,15 @@ export async function renderWorkingDay(container, opts = {}) {
   );
 
   const flow = el('div', { class: 'wd-flow' });
-  const sanjSlot = el('div', {}); // کارت ۴ — ویجت سنجش (async)
-  const auxSlot = el('div', { class: 'wd-aux' }); // پایین: عقب‌افتاده‌ها + لیست انتظار
+  const sanjSlot = el('div', {});
+  const auxSlot = el('div', { class: 'wd-aux' });
 
   flow.append(
-    calCard(board),      // کارت ۱
-    ...(!isTherapist() ? [attCard(board)] : []), // کارت ۲ — فقط دفتر
-    apptsCard(board),    // کارت ۳
-    ...(!isTherapist() ? [sanjSlot] : []),       // کارت ۴ (پر شدن async) — فقط دفتر
-    notesCard(board),    // کارت ۵
+    calCard(board),
+    ...(!isTherapist() ? [attCard(board)] : []),
+    apptsCard(board),
+    ...(!isTherapist() ? [sanjSlot] : []),
+    notesCard(board),
     auxSlot
   );
 
@@ -430,9 +418,6 @@ function chip(num, label, tone, title) {
   );
 }
 
-/* «حضور من» — چیپ وضعیت حضور خودِ درمانگر در سربرگ؛ منبع: day-summary که سمت سرور
-   به رکوردهای خودش سقف‌خورده. واژگان و تُن‌ها همان چارت کارت دفتر (STAFF_STATUS_LABEL /
-   تُن‌های chip بالا). کارت دفتر دست‌نخورده می‌ماند؛ شکست → پنهان بی‌صدا. */
 function fillMyAttendanceChip(slot, date) {
   const MY_ATT_TONE = { present: 'success', absent: 'error', late: 'warn', leave: 'accent', sick: 'sick' };
   api.get(`/api/staff-attendance/day-summary?date=${date}`)
@@ -447,7 +432,7 @@ function fillMyAttendanceChip(slot, date) {
       el('span', {}, 'حضور من:'),
       el('b', {}, st === 'unmarked' ? 'ثبت‌نشده' : STAFF_STATUS_LABEL[st])));
     })
-    .catch(() => slot.replaceChildren()); // خاموشی نرم — چیپ هرگز بورد را نمی‌شکند
+    .catch(() => slot.replaceChildren());
 }
 
 function calCard(board) {
@@ -467,12 +452,12 @@ function calCard(board) {
       type: 'button',
       'aria-label': formatJalaliFull(ymd),
       'aria-pressed': isSel ? 'true' : 'false',
-      dataset: { ymd }, // — لنگر وصله‌کردن نقاط رنگی بعد از گرفتن دادهٔ ماه
+      dataset: { ymd },
       onclick: () => { local.date = ymd; local.viewJ = null; rerender(); }
     }, fa(d)));
   }
 
-  const grid = el('div', { class: 'wd-cal__grid', role: 'group', 'aria-label': 'تقویم ماه' }, /* S1-24: خانه‌ها دکمهٔ واقعی‌اند؛ role=grid بدون سطر/gridcell نقض ARIA بود */
+  const grid = el('div', { class: 'wd-cal__grid', role: 'group', 'aria-label': 'تقویم ماه' },
     ...WEEKDAY_ABBRS.map((w, i) => el('span', { class: 'wd-cal__dow', title: WEEKDAY_NAMES[i] }, w)),
     cells
   );
@@ -510,7 +495,7 @@ function calCard(board) {
   );
 }
 
-const monthApptsCache = new Map(); // 'jy-jm' → { at, list }
+const monthApptsCache = new Map();
 const MONTH_APTS_TTL = 60000;
 
 async function fetchMonthAppts(view) {
@@ -527,7 +512,7 @@ async function fetchMonthAppts(view) {
   try {
     list = (await api.get(`/api/appointments${qs(params)}`)).data ?? [];
   } catch {
-    return list; /* نرم — خطای واکشی کش نمی‌شود تا تیک بعدی دوباره تلاش کند */
+    return list;
   }
   monthApptsCache.set(key, { at: Date.now(), list });
   return list;
@@ -538,7 +523,7 @@ async function fillCalDots() {
   if (!grid || !grid.isConnected) return;
   const view = local.viewJ ?? jalaliOfYmd(local.date);
   const list = await fetchMonthAppts(view);
-  if (!grid.isConnected) return; // حین گرفتن داده، رندر عوض شده — این نسخه را دور بریز
+  if (!grid.isConnected) return;
 
   for (const old of grid.querySelectorAll('.wd-cal__dots')) old.remove();
 
@@ -568,7 +553,6 @@ async function fillCalDots() {
       hues.length > 3 ? el('span', { class: 'wd-cal__more' }, `+${fa(hues.length - 3)}`) : null
     ));
     cell.title = `${fa(jalaliOfYmd(ymd).jd)} ${JALALI_MONTHS[view.jm - 1]} — ${fa(dayList.length)} جلسه (${fa(hues.length)} درمانگر)`;
-    /* S1-24: شمار جلسات در aria-label هم هست، نه فقط tooltip */
     cell.setAttribute('aria-label', `${formatJalaliFull(ymd)} — ${dayList.length ? `${fa(dayList.length)} جلسه` : 'بدون جلسه'}`);
   }
 }
@@ -627,14 +611,12 @@ function attRow(col, board, canMark) {
     const btn = el('button', {
       class: `att-seg__btn att-seg__btn--${s.cls}`,
       type: 'button',
-      /* S1-25: به‌جای disabled واقعی، aria-disabled — دکمه فوکوس‌پذیر می‌ماند و دلیل در aria-label خوانده می‌شود */
       ...(canMark ? {} : { 'aria-disabled': 'true' }),
       'aria-label': canMark ? s.label : (board.isToday ? `${s.label} — فقط مدیر و منشی مجاز به ثبت هستند` : `${s.label} — ثبت حضور فقط برای امروز مجاز است`),
       title: canMark ? s.label : (board.isToday ? 'فقط مدیر و منشی مجاز به ثبت هستند' : 'ثبت حضور فقط برای امروز مجاز است'),
-      /* جریان پیوسته: کلید همان لحظه فعال می‌شود؛ PUT در پس‌زمینه */
       onclick: (e) => markStaffAttendance(col, board, s.key, e.currentTarget, { seg, segBtns, row })
     }, s.label);
-    btn.setAttribute('aria-pressed', 'false'); /* S1-25: وضعیت فعال مثل بقیهٔ سگمنت‌ها اعلام شود */
+    btn.setAttribute('aria-pressed', 'false');
     segBtns.set(s.key, btn);
     seg.appendChild(btn);
   }
@@ -674,18 +656,15 @@ function attRow(col, board, canMark) {
   return row;
 }
 
-/* جریان پیوسته — حضور همکار: سگمنت و بج‌ها همان لحظه عوض می‌شوند، PUT در پس‌زمینه؛ خطا = برگشت نرم */
 async function markStaffAttendance(col, board, status, btn, bits = {}) {
   if (!(board.isToday && canManage())) return;
   const key = `staff:${col.staffId}`;
   if (inflight.has(key)) return;
   inflight.add(key);
   const { seg, segBtns, row } = bits;
-  const prevAtt = col.attendance ?? null; // — کل شکل قبلی؛ برای برگشت نرم خطا
+  const prevAtt = col.attendance ?? null;
   const prevStatus = prevAtt?.status ?? null;
   const prevNote = prevAtt?.note ?? null;
-  /* F12: دادهٔ بورد قبل از apply به‌روز شود — وگرنه refreshAttChips داخل apply چیپ‌ها را
-     با وضعیت «قبلی» می‌شمارد و چیپ‌ها تا پایان PUT یک جهش عقب می‌مانند */
   col.attendance = { ...(prevAtt ?? {}), status, note: prevNote };
   const apply = (st) => {
     seg?.classList.toggle('wd-seg--unset', !st);
@@ -703,7 +682,7 @@ async function markStaffAttendance(col, board, status, btn, bits = {}) {
     toast(`${col.fullName}: ${STAFF_STATUS_LABEL[status]}`, 'success', 2200);
     syncBoardJson();
   } catch (err) {
-    col.attendance = prevAtt; // — برگشت نرم به دادهٔ قبل؛ apply زیر چیپ‌ها و بج‌ها را هم برمی‌گرداند
+    col.attendance = prevAtt;
     apply(prevStatus);
     toastError(err);
   } finally {
@@ -718,7 +697,7 @@ function apptsCard(board) {
   const staffBlocks = (board.staff ?? [])
     .filter((c) => !isTherapist() || c.staffId === selfId)
     .filter((c) => c.appointments.length > 0)
-    .sort((a, b) => (a.appointments[0].startAt < b.appointments[0].startAt ? -1 : 1)) // جریان روز: زودترین نوبت اول
+    .sort((a, b) => (a.appointments[0].startAt < b.appointments[0].startAt ? -1 : 1))
     .map((col) => staffBlock(col, board));
 
   const otherBlock = board.unassigned.length > 0 && !isTherapist() ? otherStaffBlock(board) : null;
@@ -738,8 +717,6 @@ function apptsCard(board) {
       el('div', { class: 'card__title' }, icon('board', 16), isTherapist() ? 'جلسات من' : 'درمانگران و نوبت‌ها'),
       el('div', { class: 'wd-att__chips' },
         chip(ss.total, 'جلسه', 'primary', 'جلسه‌های این روز'),
-        /* UX-ممیزی فاز ۳: دوازده چیپ آماری هم‌زمان سربرگ را پر می‌کرد —
-           چیپ‌های صفر اطلاعی ندارند و فقط شلوغی‌اند؛ فقط شمارنده‌های غیرصفر رندر می‌شوند */
         ss.pending > 0 ? chip(ss.pending, 'بدون ثبت', 'neutral', 'جلسات بدون ثبت حضور دانش‌آموز') : null,
         ss.present > 0 ? chip(ss.present, 'حاضر', 'success') : null,
         ss.absent > 0 ? chip(ss.absent, 'غایب', 'error') : null,
@@ -759,8 +736,6 @@ function staffBlock(col, board) {
       )
     : el('span', { class: 'wd-hours wd-hours--off' }, 'بدون بازهٔ کاری');
 
-  /* ۱.۲۵.۰ — رنگ درمانگر روی کل بلوک نشسته تا بج شمارش و حاشیهٔ کارت‌ها و آواتار سربرگ
-     همه از یک جفت متغیر hue تغذیه شوند (وحدت رنگی سربرگ ↔ کارت‌ها) */
   return el('div', { class: `wd-block ${hueClass(col.staffId)}${st === 'absent' ? ' wd-block--absent' : ''}`, dataset: { staffId: col.staffId } },
     el('div', { class: 'wd-block__head' },
       el('div', { class: `staff-mini__avatar ${hueClass(col.staffId)}`, 'aria-hidden': 'true' }, col.fullName.trim().charAt(0)),
@@ -811,7 +786,7 @@ function timeline(appointments, board) {
     }
     items.push(apptItem(a));
   }
-  if (nowLabel && !nowInserted) items.push(nowItem(nowLabel)); // بعد از همهٔ نوبت‌ها
+  if (nowLabel && !nowInserted) items.push(nowItem(nowLabel));
 
   return el('div', { class: 'wd-tl' }, items);
 }
@@ -821,7 +796,7 @@ function apptItem(a) {
   const dotKey = attStateOf(a);
   return el('div', { class: `wd-tl__item${cancelled ? ' wd-tl__item--cancelled' : ''}`, dataset: { apptId: a.id } },
     el('div', { class: 'wd-tl__time' },
-      el('b', {}, fa(tehranTimeOfIso(a.startAt))), // ۱.۲۵.۰ — شروع پررنگ‌تر از پایان
+      el('b', {}, fa(tehranTimeOfIso(a.startAt))),
       el('span', {}, `تا ${fa(tehranTimeOfIso(a.endAt))}`)
     ),
     el('div', { class: 'wd-tl__rail' },
@@ -853,13 +828,6 @@ function apptCard(a) {
   const durMin = Math.round((Date.parse(a.endAt) - Date.parse(a.startAt)) / 60000);
   const stType = sessionTypeOf(a.sessionType);
 
-  /* ۱.۲۵.۰ — بازطراحی کارت نوبت (فقط پیکربندی DOM، بدون تغییر منطق):
-     ① نام دانش‌آموز خط اول و برجسته است؛ نوع خدمت/مدت/وضعیت در ردیف فرودی زیر آن
-     ② چیپ‌های «۴۵ دقیقه» و «۱ دانش‌آموز» حذف شدند — مدت در ستون تایم‌لاین (شروع–پایان) و
-        شمارش در خود ردیف‌ها دیده می‌شود؛ آواتار حرفی دانش‌آموز هم برداشته شد
-     ③ سه دکمهٔ حاضر/تأخیر/غایب به یک سگمنت یکپارچه با وضعیت فعال در زمان رندر تبدیل شد
-     ④ data-appt-id روی کارت نشست — وصله‌های جراحی جریان پیوسته (نشان حضور + پیش‌نمایش توضیح)
-        تا ۱.۲۴.۰ انتخابگر مرده داشتند و درجا اعمال نمی‌شدند (رفع باگ واقعی) */
   const meta = el('div', { class: 'wd-appt__meta' },
     cancelled ? el('span', { class: 'badge badge--neutral' }, 'لغوشده') : null,
     stType ? el('span', { class: `st-chip st-chip--${stType.key}`, title: stType.hint }, stType.short) : null,
@@ -895,16 +863,14 @@ function apptCard(a) {
       await api.del(`/api/appointments/${appt.id}`);
       const col = removeApptFromBoard(appt.id);
       recomputeSessionStats(currentBoard);
-      /* F14: بورد ممکن است حین DELETE بازسازی شده باشد؛ گرهٔ کهنه جداافتاده و no-op می‌شد —
-         بعد از پاسخ، آیتم را از لنگر data-appt-id دوباره می‌گیریم */
       const item = currentContainer?.querySelector?.(`.wd-tl__item[data-appt-id="${appt.id}"]`);
-      collapseRemove(item); // جریان پیوسته: آیتم همان لحظه جمع می‌شود — نه رفرش کل نما
+      collapseRemove(item);
       if (col) {
         const badge = currentContainer?.querySelector?.(`.wd-block[data-staff-id="${col.staffId}"] .wd-block__stats .badge`);
         if (badge) badge.textContent = `${fa(col.appointments.length)} نوبت`;
         if ((col.appointments ?? []).length === 0) {
           const block = currentContainer?.querySelector?.(`.wd-block[data-staff-id="${col.staffId}"]`);
-          if (block) collapseRemove(block); // بلوک خالی مثل رندر تازه جمع می‌شود
+          if (block) collapseRemove(block);
         }
       }
       if ((currentBoard?.unassigned ?? []).length === 0) {
@@ -986,9 +952,6 @@ function apptCard(a) {
   );
 }
 
-/* کاهش هزینهٔ کلیک گزارش: نوع پیش‌فرض فرم از آخرین ثبت همین نما (وضعیت محلی) یا
-   اولین نوع «جلسه» می‌آید — فرم مستقیم روی فیلدها باز می‌شود و «تغییر نوع فرم»
-   داخل فرم همچنان انتخابگر را در دسترس می‌گذارد (case-events قفل نشده) */
 let lastReportTypeId = null;
 
 async function openSessionReport(appt, s) {
@@ -996,7 +959,7 @@ async function openSessionReport(appt, s) {
     const prof = await api.get(`/api/students/${s.studentId}`);
     let defaultTypeId = lastReportTypeId;
     if (!defaultTypeId) {
-      const types = await fetchCaseEventTypes(true).catch(() => []); // — خطا نرم: رفتار قبل (انتخابگر)
+      const types = await fetchCaseEventTypes(true).catch(() => []);
       defaultTypeId = types.find((t) => t.category === 'session')?.id ?? null;
     }
     openCaseEventForm({
@@ -1008,7 +971,7 @@ async function openSessionReport(appt, s) {
         const tid = saved?.eventTypeId ?? saved?.type?.id ?? null;
         if (tid) lastReportTypeId = tid;
         toast('گزارش روی خط زمانی پرونده ثبت شد', 'success', 2400);
-        syncAssessmentsLight(); // فقط چیپ «ارزیابی امروز» در پس‌زمینه — بدون بازسازی نما
+        syncAssessmentsLight();
       }
     });
   } catch (err) {
@@ -1016,8 +979,6 @@ async function openSessionReport(appt, s) {
   }
 }
 
-/* جریان پیوسته — حضور دانش‌آموز: نشان همان لحظه عوض می‌شود، نقطهٔ تایم‌لاین و چیپ‌ها در جا پچ می‌شوند؛
-   PATCH در پس‌زمینه می‌رود و در خطا همه‌چیز نرم برمی‌گردد. هیچ re-render کلی رخ نمی‌دهد. */
 async function markStudent(appt, student, status, btn) {
   const key = `st:${appt.id}:${student.studentId}`;
   if (inflight.has(key)) return;
@@ -1037,7 +998,7 @@ async function markStudent(appt, student, status, btn) {
 }
 
 function buildNoteEl(n) {
-  const isSystem = n.kind === 'system'; // فاز ۱ — D2: تفکیک انسانی/سیستمی
+  const isSystem = n.kind === 'system';
   return el('div', { class: `wd-note${isSystem ? ' wd-note--system' : ''}`, dataset: { noteId: n.id } },
     isSystem ? el('div', { class: 'wd-note__kind' }, icon('bot', 12), 'سیستمی') : null,
     el('div', { class: 'wd-note__body' }, n.body),
@@ -1050,7 +1011,6 @@ function buildNoteEl(n) {
             type: 'button',
             'aria-label': 'حذف توضیح',
             title: 'حذف (فقط مدیر)',
-            /* جریان پیوسته: توضیح فوری جمع می‌شود؛ در خطای شبکه با undo برمی‌گردد */
             onclick: async (e) => {
               const btn = e.currentTarget;
               const ok = await confirmModal({
@@ -1125,7 +1085,7 @@ function notesCard(board) {
             const textarea = btn.parentElement.querySelector('textarea');
             const body = (textarea.value || '').trim();
             if (body.length < 2) {
-              toast('متن توضیحات حداقل ۲ نویسه است', 'warning'); /* S1-23 */
+              toast('متن توضیحات حداقل ۲ نویسه است', 'warning');
               return;
             }
             btn.disabled = true;
@@ -1138,12 +1098,12 @@ function notesCard(board) {
                 appendNoteToBoard(note);
                 refreshNotesCount(currentContainer?.querySelector?.('.wd-notes-card'));
               }
-              textarea.value = ''; // حس پیوستگی: فرم فوراً خالی می‌شود و توضیح در جا می‌نشیند
+              textarea.value = '';
               toast('توضیح ثبت شد', 'success');
             } catch (err) {
               toastError(err);
             } finally {
-              btn.disabled = false; // — F11: بعد از موفقیت هم دکمه زنده بماند؛ ثبت توضیح زنجیره‌ای ممکن شود
+              btn.disabled = false;
             }
           }
         }, icon('plus', 15), 'افزودن توضیح')
@@ -1164,10 +1124,10 @@ async function drawOverdue(slot, board) {
   try {
     pending = await api.get('/api/attendance/pending').then((r) => r.data);
   } catch {
-    return; // اهمیتی ندارد — بورد نباید به‌خاطر آن شکست بخورد
+    return;
   }
   if (pending.length === 0 || !slot.isConnected) return;
-  overdueMeta = { total: pending.length }; // مرجع پچ فوری کارت
+  overdueMeta = { total: pending.length };
 
   const shown = pending.slice(0, 8);
   const card = el('div', { class: 'card' },
@@ -1199,7 +1159,6 @@ async function drawOverdue(slot, board) {
   slot.appendChild(card);
 }
 
-/* جریان پیوسته — عقب‌افتاده‌ها: ردیف فوری قفل/محو می‌شود، پس از موفقیت جمع و شمارندهٔ کارت پچ می‌شود */
 async function markOverdue(p, status, btn) {
   const key = `ov:${p.appointmentId}:${p.studentId}`;
   if (inflight.has(key)) return;
@@ -1213,11 +1172,11 @@ async function markOverdue(p, status, btn) {
   try {
     await api.patch(`/api/attendance/${p.appointmentId}/${p.studentId}`, { status });
     toast(`${p.studentName}: ${status === 'present' ? 'حاضر' : 'غایب'}`, 'success', 2200);
-    applyStudentStatusInBoard(p.appointmentId, p.studentId, status); // اگر همین نوبت روی بورد امروز دیده می‌شود
+    applyStudentStatusInBoard(p.appointmentId, p.studentId, status);
     collapseRemove(row);
     if (overdueMeta && overdueMeta.total > 0) overdueMeta.total -= 1;
     refreshOverdueBadge(card);
-    if (card && rowsLeft <= 1) collapseRemove(card); // آخرین مورد بود — کل کارت جمع می‌شود
+    if (card && rowsLeft <= 1) collapseRemove(card);
     syncBoardJson();
   } catch (err) {
     btns.forEach((b) => { b.disabled = false; });
@@ -1245,7 +1204,6 @@ function openAttendanceNoteModal(col, board) {
         note: values.note || undefined
       });
       col.attendance = { ...(col.attendance ?? { status }), status, note: values.note || null };
-      /* جریان پیوسته: فقط همین ردیف در جا تعویض می‌شود — نه کل نما */
       const rowEl = currentContainer?.querySelector?.(`.wd-att__row[data-staff-id="${col.staffId}"]`);
       if (rowEl && rowEl.isConnected) rowEl.replaceWith(attRow(col, board, board.isToday && canManage()));
       refreshAttChips();
@@ -1269,9 +1227,8 @@ function openAppointmentNoteModal(appt) {
         version: appt.version
       });
       const fresh = res?.data;
-      if (fresh?.version != null) appt.version = fresh.version; // برای ویرایش بعدی
+      if (fresh?.version != null) appt.version = fresh.version;
       appt.note = values.note || '';
-      /* جریان پیوسته: فقط پیش‌نمایش توضیح همین کارت پچ می‌شود (لنگر data-appt-id — ۱.۲۵.۰ زنده شد) */
       const cardEl = currentContainer?.querySelector?.(`.wd-appt[data-appt-id="${appt.id}"]`);
       if (cardEl) {
         const preview = cardEl.querySelector('.wd-appt__note');

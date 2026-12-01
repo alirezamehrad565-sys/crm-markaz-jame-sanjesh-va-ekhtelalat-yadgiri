@@ -4,7 +4,7 @@ import type { Logger } from '@core/logger';
 import type { AuthContext, BotLinkRecord, ClassBotLinkRecord, DispatchSummary, NotificationPrefs, NotificationRecord, NotificationStatus, ReminderEnqueueSummary, StaffBotLinkRecord, Appointment, Todo } from '@core/shared';
 import { REMINDER_HORIZON_HOURS, addMinutes } from '@core/shared';
 import { listStaff } from '@core/auth';
-import { timingSafeEqualStr } from '@core/security/timing'; /* ۱.۲۷.۴۳ */
+import { timingSafeEqualStr } from '@core/security/timing';
 import type { AppointmentService } from '@domain/appointment-core';
 import type { StudentProfileService } from '@domain/student-profile';
 import { createBaleChannel, rowToPrefs, selectPrefsMany, upsertPrefs } from '@core/notify';
@@ -30,7 +30,7 @@ import { createBotLinksSection } from './bot-links';
 import { createBotCommandsSection } from './bot-commands';
 import { createDigestSection } from './digest';
 import { createNotificationSendersSection } from './senders';
-import { createAlertSection } from './alerts'; // ف۵ (P0-3) — رساندن هشدار خودکار تا مدیر
+import { createAlertSection } from './alerts';
 
 export interface NotifyAppDeps {
   db: DbClient;
@@ -130,13 +130,12 @@ export interface NotifyAppService {
   handleAuthGuideCommand(): Promise<BotReply>;
   handlePendingHomeworkCommand(chatId: string): Promise<BotReply>;
   handlePublicFilesCommand(chatId: string): Promise<BotReply>;
-  handleActivitiesCommand(): Promise<BotReply>; // ۱.۲۷.۳۸ — لینک تمرین‌ها و کارت‌های آمادهٔ مرکز
+  handleActivitiesCommand(): Promise<BotReply>;
   handleParentFileGet(chatId: string, idx: number): Promise<BotReply>;
   notifyWaitlistSlotFreed(appointment: Appointment): Promise<void>;
   sendDailyDigest(nowDate?: Date): Promise<DigestSummary>;
   enqueueFollowupNudges(nowDate?: Date): Promise<number>;
   enqueueReassessmentNudges(nowDate?: Date): Promise<number>;
-  /** ف۵ (P0-3) — پیام هشدار خودکار برای مدیرانِ بات‌لینک‌دار صف می‌کند — تعداد صف‌شده */
   enqueueOwnerAlert(text: string, dedupKey: string): Promise<number>;
   resolveOwner(chatId: string): Promise<{ kind: string; ref_id: string; role: string | null } | null>;
   notifyAppointmentCreated(appointment: Appointment): Promise<void>;
@@ -145,7 +144,7 @@ export interface NotifyAppService {
   notifyLifecycle(event: LifecycleEvent, appointment: Appointment, previous?: { startAt: string; endAt: string }): Promise<void>;
   sendTest(input: { channel: NotificationRecord['channel']; recipient: string; text?: string }, actor: AuthContext): Promise<SendResult>;
   isWebhookEnabled(): boolean;
-  isWebhookSecretValid(secret: string | undefined): Promise<boolean>; /* ۱.۲۷.۴۳ — هم‌زمان‌ایمن */
+  isWebhookSecretValid(secret: string | undefined): Promise<boolean>;
   notifyAttendanceMarked(appointmentId: string, studentId: string, status: string): Promise<void>;
   enqueuePendingAttendanceNudges(): Promise<number>;
   notifyHomeworkGraded(input: { studentId: string; studentName: string; exerciseTitle: string; feedback: string; gradedByName: string | null }): Promise<void>;
@@ -255,7 +254,6 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
     return base ? `${base}?start=${code}` : null;
   }
 
-  // همهٔ بخش‌ها همین سبد مشترک را می‌گیرند؛ این‌جا یک بار ساخته می‌شود
   const ctx: NotifyCtx = { deps, db, audit, log, notify, now, appointments, students, followups, exbBot, subBot, clfBot, awBot, readPfState, writePfState, studentNamesMap, staffNamesMap, botDeepLink, botDeepLinkCache };
 
   return {
@@ -263,7 +261,7 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
     ...createBotCommandsSection(ctx),
     ...createDigestSection(ctx),
     ...createNotificationSendersSection(ctx),
-    ...createAlertSection(ctx), // ف۵ (P0-3) — رساندن هشدار خودکار تا مدیر روی همان کانال دایجست
+    ...createAlertSection(ctx),
 
     async listNotifications(filters: NotifyListFilters): Promise<NotificationRecord[]> {
       return notify.list(filters);
@@ -419,7 +417,7 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
       return Boolean(deps.webhookSecret);
     },
 
-    async isWebhookSecretValid(secret: string | undefined): Promise<boolean> { /* ۱.۲۷.۴۳ — هم‌زمان‌ایمن */
+    async isWebhookSecretValid(secret: string | undefined): Promise<boolean> {
       if (!deps.webhookSecret || !secret) return false;
       return timingSafeEqualStr(secret, deps.webhookSecret);
     }

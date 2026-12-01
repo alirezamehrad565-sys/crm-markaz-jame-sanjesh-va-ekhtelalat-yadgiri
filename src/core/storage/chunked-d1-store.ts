@@ -4,7 +4,6 @@ import type { ObjectStore, StoredObject } from './types';
 
 const CHUNK_BYTES = 1_500_000;
 const PAGE_CHUNKS = 6;
-/** صفحه‌ها به‌ازای هر بچ خواندن — ۳ صفحه × ۶ تکه × ~۲MB ردیف ≈ ۳۶MB، زیر سقف ۵۰MB نتیجهٔ D1 */
 const PAGES_PER_BATCH = 3;
 
 interface ChunkRow {
@@ -33,10 +32,6 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 async function writeSegments(db: DbClient, key: string, segments: Uint8Array[]): Promise<void> {
-  // (performance-001 — 1.27.79-B2) نوشتن اتمیک در یک رفت‌وبرگشت: transaction موجود در @core/db
-  // همهٔ DELETE+INSERTها را بافر و با یک d1.batch تخلیه می‌کند — قبلاً K رفت‌وبرگشت متوالی بود و
-  // خرابی میانهٔ نوشتن، تکه‌های یتیم/فایل ناقص بر جا می‌گذاشت. tx.execute بلافاصله resolve
-  // می‌کند (بافر) و همین الگوی transaction در کل مخزن جاافتاده است.
   await db.transaction(async (tx) => {
     await tx.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [key]);
     const chunk = new Uint8Array(CHUNK_BYTES);
@@ -86,10 +81,6 @@ export function createChunkedD1ObjectStore(db: DbClient): ObjectStore {
       const total = countRow?.n ?? 0;
       if (total === 0) return null;
 
-      // (performance-001 — 1.27.79-B2) خواندن با بچ بازه‌ای: ⌈صفحات/PAGES_PER_BATCH⌉ رفت‌وبرگشت
-      // به‌جای کوئری‌های متوالی OFFSET (که هر OFFSET صفحات پیشین را دوباره می‌پیمود)؛ OFFSET با
-      // bind به‌جای درون‌ریزی رشته‌ای در SQL. نتایج SELECT از batch از 1.27.79 در mock/node-d1
-      // هم‌قرارداد D1 واقعی برمی‌گردند.
       const pages = Math.ceil(total / PAGE_CHUNKS);
       const parts: Uint8Array[] = [];
       let size = 0;

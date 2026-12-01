@@ -1979,7 +1979,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.107";
+var APP_VERSION = "1.27.111";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -22456,6 +22456,8 @@ var ALLOWED_FILE_MIME_TYPES = [
   "text/csv"
 ];
 var EXERCISE_FORMATS = ["worksheet", "homework", "game", "instruction", "family"];
+var EXERCISE_AUDIENCES = ["child", "therapist", "family", "teacher"];
+var EXERCISE_DURATION_MAX_MINUTES = 600;
 var EXERCISE_TITLE_MAX = 150;
 var EXERCISE_DESCRIPTION_MAX = 2e3;
 var MAX_EXERCISE_FILE_BYTES = 512 * 1024;
@@ -23288,6 +23290,7 @@ var ChangeSpecialNeedSchema = external_exports.object({
   { message: "\u0634\u062F\u062A \u0628\u062F\u0648\u0646 \u0646\u0648\u0639 \u0646\u06CC\u0627\u0632 \u0648\u06CC\u0698\u0647 \u0645\u0639\u0646\u0627 \u0646\u062F\u0627\u0631\u062F" }
 );
 var ExerciseFormatSchema = external_exports.enum(EXERCISE_FORMATS);
+var ExerciseAudienceSchema = external_exports.enum(EXERCISE_AUDIENCES);
 var ExerciseFileSchema = external_exports.object({
   filename: external_exports.string().trim().min(1, "\u0646\u0627\u0645 \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(200, "\u0646\u0627\u0645 \u0641\u0627\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
   mime_type: external_exports.string().trim().min(3, "\u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(120),
@@ -23303,6 +23306,14 @@ var NewExerciseSchema = external_exports.object({
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional().default([]),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional().default(true),
+  // شناسنامهٔ تمرین (0138) — مخاطب بستهٔ بسته؛ متن‌های اختیاری؛ تهی یعنی ثبت نشده (حدس ممنوع — سند مهاجرت §۶)
+  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
+  duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
+  method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   file: ExerciseFileSchema.nullable().optional()
 });
 var UpdateExerciseSchema = external_exports.object({
@@ -23314,9 +23325,17 @@ var UpdateExerciseSchema = external_exports.object({
   // جایگزینی کامل پیوندهای هدف؛ نبودن فیلد یعنی بدون تغییر
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional(),
   co_created_by: UuidSchema.nullable().optional(),
-  published: external_exports.boolean().optional()
+  published: external_exports.boolean().optional(),
+  // شناسنامهٔ تمرین (0138) — نبودن فیلد یعنی بدون تغییر؛ null یعنی پاک‌کردن
+  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
+  duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
+  method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
 }).strip().refine(
-  (v) => v.title !== void 0 || v.description !== void 0 || v.format !== void 0 || v.external_url !== void 0 || v.tag_ids !== void 0 || v.focus !== void 0 || v.co_created_by !== void 0 || v.published !== void 0,
+  (v) => v.title !== void 0 || v.description !== void 0 || v.format !== void 0 || v.external_url !== void 0 || v.tag_ids !== void 0 || v.focus !== void 0 || v.co_created_by !== void 0 || v.published !== void 0 || v.audience !== void 0 || v.duration_minutes !== void 0 || v.method !== void 0 || v.materials !== void 0 || v.easier !== void 0 || v.harder !== void 0 || v.execution_note !== void 0,
   { message: "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u06CC\u0644\u062F \u0628\u0631\u0627\u06CC \u0648\u06CC\u0631\u0627\u06CC\u0634 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" }
 );
 var ReassignExerciseSchema = external_exports.object({

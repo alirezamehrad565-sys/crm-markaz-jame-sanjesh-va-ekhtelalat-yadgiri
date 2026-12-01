@@ -1,20 +1,3 @@
-/**
- * v1.26.0 — منطق ویزار راه‌اندازی نخست (بدون DOM مستقیم — refs از dom-build)
- *
- * چرخهٔ شش‌اسلایدی (docs/rust/first-run-and-cloud.md §۲):
- *   لندینگ (سه مسیر + پیام به سازنده) → اتصال ابر موجود → توکن CF اختیاری →
- *   ساخت سرور مرکزی با کلادفلر (cf_deploy پوسته + setup مدیر + ثبت نود) →
- *   تعریف کارکنان → پایان (بستن حساب‌های نمایشی).
- *
- * حفظ قراردادهای قبلی برای آزمون‌ها:
- *   «پایان» = ذخیرهٔ رازها در مخزن امن + فراداده → onFinished(false)
- *   «رد کردن» = setup_done=true بدون اعتبار → onFinished(true)
- *   testNode/testToken/next/back/skip/finish روی handle عین کاری که دکمه‌ها می‌کنند.
- * جدید: goTo (انتخاب مسیر از لندینگ) + deployCentral/adminSetup+register/addStaff.
- *
- * همهٔ مسیرهای شبکه‌ای نرم‌اند — خطا فقط در statusArea نمایش می‌یابد، هیچ throwی نیست.
- */
-
 import {
   SECRET_CF_TOKEN,
   SECRET_NODE_KEY,
@@ -47,12 +30,9 @@ export interface SetupWizardDeps {
   doc: CsDocument;
   store: CloudStore;
   secure: SecureStore;
-  /** true یعنی مخزن امن نبود و fallback محلی استفاده می‌شود — در تنظیمات هشدار می‌گیرد */
   insecure: boolean;
   fetchImpl: FetchLike;
-  /** پس از پایان یا رد شدن — در run.ts توتوریال را راه می‌اندازد */
   onFinished: (skipped: boolean) => void;
-  /** مهر زمان تزریق‌پذیر برای آزمون */
   now?: () => string;
 }
 
@@ -62,25 +42,13 @@ export interface SetupWizardHandle {
   back(): void;
   skip(): void;
   goTo(step: number): void;
-  /** پایان ویزار — تا پس از ذخیرهٔ کامل منتظر می‌ماند (آزمون‌پذیر) */
   finish(): Promise<void>;
   testNode(url: string, code: string, key: string): Promise<{ ok: boolean; message: string }>;
   testToken(token: string): Promise<{ ok: boolean; message: string }>;
-  /** v1.26.0 — ساخت سرور مرکزی با توکن کلادفلر (فرمان پوسته) — بیرون میز = نرم‌رد */
   deployCentral(token?: string, accountId?: string): Promise<{ ok: boolean; message: string }>;
-  /** v1.26.0 — ساخت مدیر مرکز + ثبت نود این میز روی سروری که deployCentral ساخته است */
   adminSetup(username: string, password: string, fullName: string): Promise<{ ok: boolean; message: string }>;
-  /** v1.26.0 — افزودن کارمند واقعی از اسلاید کارکنان (همان POST /api/staff) */
   addStaff(fullName: string, username: string, role: string, password: string): Promise<{ ok: boolean; message: string }>;
-  /**
-   * موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقرار مرکز: همان گام ۱ با همان ورودی‌ها دوباره اجرا
-   * می‌شود. پشتوانه: استقرار از ۱.۲۶.۲ per-file idempotent است (جدول پیگیری __deploy_applied
-   * سمت پوسته؛ مایگریشن‌های اعمال‌شده دوباره اعمال نمی‌شوند) — اجرای دوباره بی‌خطر است.
-   * آرگومان اختیاری فقط برای آزمون/تماس برنامه‌ای است — توکن را در ورودی همان گام می‌نشیند
-   * (عین تایپ کاربر)؛ کلیک دکمه بدون آرگومان از خود ورودی می‌خواند.
-   */
   retryDeploy(tokenArg?: string): Promise<{ ok: boolean; message: string }>;
-  /** موج ۲ (۲-۳) — نمای «تلاش دوباره» پس از شکست استقرار (برای آزمون) */
   deployRetryVisible(): boolean;
   refs: WizardRefs;
   step(): number;
@@ -95,7 +63,6 @@ const STEP_DONE = 5;
 
 const ALLOWED_ROLES = ['manager', 'secretary', 'therapist', 'supervisor'] as const;
 
-/** پاسخ فرمان پوستهٔ cloudflare_deploy (cf_deploy.rs) — ساختاریافته و نرم */
 interface DeployResult {
   ok?: boolean;
   message?: string;
@@ -105,7 +72,6 @@ interface DeployResult {
   steps?: unknown;
 }
 
-/** توکن سشن کارمند — کلید استاندارد پوسته (هم‌الگوی node-sync-runner/panel) */
 function sessionToken(): string | null {
   try {
     return localStorageStore.getItem('cs.token');
@@ -114,7 +80,6 @@ function sessionToken(): string | null {
   }
 }
 
-/** مبدأ موتور محلی — در آزمون غایب است و مسیرهای API نرم رد می‌شوند */
 function engineOrigin(): string | null {
   try {
     const loc = (globalThis as { location?: { origin?: string } }).location;
@@ -124,7 +89,6 @@ function engineOrigin(): string | null {
   }
 }
 
-/** fetch نرم با پاسخ ساختاریافته — هیچ مسیری throw نمی‌کند */
 async function softFetch(
   fetchImpl: FetchLike,
   url: string,
@@ -152,10 +116,8 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
   let step = STEP_LANDING;
   let nodeResult: VerifyResult | null = null;
   let tokenResult: VerifyResult | null = null;
-  // v1.26.0 — وضعیت گام «ساخت سرور مرکزی» — فقط در حافظه؛ در finish روی رکورد می‌نشیند
   let deployed: { worker_url: string; admin_setup_token: string } | null = null;
   let centralToken: string | null = null;
-  // handle زودتر اعلام می‌شود چون کلوژرهای اسلایدها به آن ارجاع می‌دهند (فقط پس از ساخت اجرا می‌شوند)
   let handle: SetupWizardHandle;
 
   function showStatus(text: string): void {
@@ -166,11 +128,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     refs.statusArea.style.display = 'none';
   }
 
-  /**
-   * موج ۲ (۲-۳) — اجرای گام «ساخت سرور مرکزی» — هم دکمهٔ اصلی و هم «تلاش دوباره» همین را
-   * می‌زنند: شکست → پیام (با نگاشت ۲-۴ اگر خطای توکن کلادفلر باشد) + نمایان‌شدن تلاش دوباره؛
-   * موفقیت → پنهان‌شدن تلاش دوباره + پیام ادامه. هیچ مسیری throw نمی‌کند.
-   */
   async function runDeployStep(): Promise<{ ok: boolean; message: string }> {
     hideStatus();
     const r = await handle.deployCentral(deployTokenInput.value, refs.inputs.cf_account.value);
@@ -198,8 +155,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     if (r.ok) {
       showStatus('✓ ' + r.message);
     } else {
-      // موج ۲ (۲-۴) — نگاشت خطای توکن به راهنمای عملی: چه اتفاقی افتاد + لینک مستقیم صفحهٔ
-      // توکن‌های کلادفلر + محدوده‌های لازم. خطای ناآشنا (شبکه و…) نگاشت نمی‌گیرد — پیام اصلی.
       const guide = mapCloudflareTokenError({ message: r.message, outcome: r.outcome });
       showStatus('✕ ' + (guide ? `${r.message} — ${guide.text}` : r.message));
     }
@@ -225,7 +180,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
         nodeKeySet = true;
       }
     } catch {
-      /* مخزن امن رد کرد — فراداده با node_key_set=false ذخیره می‌شود؛ هشدار در تنظیمات */
     }
     try {
       if (input.cf_token.trim()) {
@@ -233,7 +187,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
         cfTokenSet = true;
       }
     } catch {
-      /* هم‌سان گام کلید نود */
     }
     const next: CloudConnRecord = {
       ...record,
@@ -247,7 +200,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     };
     saveCloudRecord(completeCloudSetup(next, false), deps.store);
 
-    // v1.26.0 — بستن حساب‌های نمایشی (نرم): اگر توکن/مبدأ نبود یا قبلاً کامل شده، بی‌اثر می‌گذرد
     const token = sessionToken();
     const origin = engineOrigin();
     if (token && origin) {
@@ -281,7 +233,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     render();
   }
 
-  // ─── اسلاید ۱ — لندینگ: سه مسیر + پیام به سازنده + راهنمای ورود نمایشی ───
   const landing = csEl(deps.doc, 'div', 'cloud-slide');
   landing.appendChild(
     csEl(
@@ -317,7 +268,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     'پیام شما:'
   ]));
 
-  // ─── اسلاید ۲ — اتصال ابر موجود (قرارداد قبلی) ───
   const cloud = csEl(deps.doc, 'div', 'cloud-slide');
   cloud.appendChild(csEl(deps.doc, 'label', 'cloud-label', 'آدرس ورکر ابری'));
   cloud.appendChild(refs.inputs.worker_url);
@@ -331,7 +281,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     })
   );
 
-  // ─── اسلاید ۳ — توکن Cloudflare (اختیاری، قرارداد قبلی) ───
   const tokenSlide = csEl(deps.doc, 'div', 'cloud-slide');
   tokenSlide.appendChild(
     csEl(
@@ -349,15 +298,11 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     })
   );
 
-  // ─── اسلاید ۴ — ساخت سرور مرکزی با کلادفلر (v1.26.0) ───
   const deployTokenInput = csInput(deps.doc, 'password', 'توکن API کلادفلر (مجوز: Workers Scripts:Edit + D1:Edit)', 'cloud-input');
   const deployUserInput = csInput(deps.doc, 'text', 'نام کاربری مدیر مرکز (انگلیسی کوچک)', 'cloud-input');
   const deployPassInput = csInput(deps.doc, 'password', 'رمز مدیر مرکز — حداقل ۸ نویسه', 'cloud-input');
   const deployNameInput = csInput(deps.doc, 'text', 'نام کامل مدیر مرکز', 'cloud-input');
 
-  // موج ۲ (۲-۳) — بلوک «تلاش دوباره» استقرار: پس از شکست قطعهٔ i/n نمایان می‌شود؛
-  // پشتوانهٔ بی‌خطر بودن: استقرار per-file idempotent از ۱.۲۶.۲ (جدول پیگیری __deploy_applied
-  // سمت پوسته — مایگریشن‌های اعمال‌شده در اجرای دوباره شناسایی و رد می‌شوند؛ از همان قطعه ادامه).
   const deployRetryBox = csEl(deps.doc, 'div', 'cloud-retry-block');
   deployRetryBox.appendChild(
     csEl(
@@ -389,13 +334,11 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
   deploy.appendChild(csEl(deps.doc, 'label', 'cloud-label', 'شناسهٔ حساب (اگر چند حساب دارید)'));
   deploy.appendChild(refs.inputs.cf_account);
   deploy.appendChild(
-    // موج ۲ (۲-۴) — لینک مستقیم صفحهٔ توکن‌های کلادفلر (همیشه در دسترس، نه فقط در خطا)
     csButton(deps.doc, 'صفحهٔ توکن‌های کلادفلر', 'cloud-btn cloud-btn-secondary', () => {
       try {
         const g = globalThis as { open?: (url: string) => unknown };
         g.open?.(CF_TOKEN_GUIDE_URL);
       } catch {
-        /* نرم — لینک در متن راهنما هم هست */
       }
     })
   );
@@ -405,7 +348,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     })
   );
 
-  // موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» + متن اطمینان؛ فقط پس از شکست نمایان است
   deployRetryBox.appendChild(
     csButton(deps.doc, 'تلاش دوباره', 'cloud-btn cloud-btn-primary cloud-retry-btn', () => {
       void runDeployStep();
@@ -430,7 +372,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     })
   );
 
-  // ─── اسلاید ۵ — تعریف کارکنان (v1.26.0) ───
   const staffList = csEl(deps.doc, 'div', 'cloud-staff-list');
   const staffName = csInput(deps.doc, 'text', 'نام و نام خانوادگی', 'cloud-input');
   const staffUser = csInput(deps.doc, 'text', 'نام کاربری (انگلیسی کوچک)', 'cloud-input');
@@ -511,7 +452,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     return { ok: true, message: 'فهرست به‌روز شد' };
   }
 
-  // ─── اسلاید ۶ — پایان (قرارداد قبلی + بستن نمایشی‌ها در finish) ───
   const done = csEl(deps.doc, 'div', 'cloud-slide');
   done.appendChild(
     csEl(
@@ -586,7 +526,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       if (p.length < 8) return { ok: false, message: 'رمز مدیر حداقل ۸ نویسه است.' };
       if (n.length < 2) return { ok: false, message: 'نام کامل مدیر را بنویسید.' };
 
-      // ۱) ساخت مدیر با توکن یک‌بارمصرف
       const setup = await softFetch(deps.fetchImpl, `${deployed.worker_url}/admin/setup`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'X-Setup-Token': deployed.admin_setup_token },
@@ -597,7 +536,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
         return { ok: false, message: `ساخت مدیر مرکز رد شد: ${msg}` };
       }
 
-      // ۲) ورود به مرکز برای ثبت نود
       const login = await softFetch(deps.fetchImpl, `${deployed.worker_url}/api/auth/login`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -609,7 +547,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       }
       centralToken = loginData.token;
 
-      // ۳) ثبت نود این میز — کد از نصب تولید می‌شود؛ کلید فقط یک‌بار در پاسخ می‌آید
       let nodeCode = 'DESKTOP:';
       try {
         nodeCode += (crypto.randomUUID().replace(/-/g, '')).slice(0, 8).toLowerCase();
@@ -654,7 +591,6 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       return { ok: false, message: `ساخت کارمند رد شد: ${msg}` };
     },
     async retryDeploy(tokenArg?: string) {
-      // موج ۲ (۲-۳) — همان مسیر دکمهٔ «تلاش دوباره» (عین کلیک — آزمون‌پذیر)
       if (tokenArg !== undefined) deployTokenInput.value = tokenArg;
       return runDeployStep();
     },

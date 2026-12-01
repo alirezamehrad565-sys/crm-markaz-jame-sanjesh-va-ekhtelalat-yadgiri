@@ -2,7 +2,7 @@ import { NotFoundError } from '@core/errors';
 import { FOLLOWUP_OPEN_STATUSES, STUDENT_GRADES } from '@core/shared';
 import type { AuthContext, SpecialNeedSeverity, SpecialNeedType, StudentCaseStatus } from '@core/shared';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type {
   AttentionStudent,
   GridFilters,
@@ -80,14 +80,13 @@ export function createSpecialNeedsService(deps: { db: DbClient }): SpecialNeedsS
   async function openFollowupsOf(studentIds: string[]): Promise<Map<string, OpenFollowUpRef[]>> {
     const map = new Map<string, OpenFollowUpRef[]>();
     if (studentIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر دانش‌آموز در یک تکه است (FOLLOWUP_OPEN_STATUSES ثابت ماژول است) */
     const rows: FollowUpRow[] = [];
     for (const chunk of inParamChunks(studentIds)) {
       rows.push(...await db.query<FollowUpRow>(
         `SELECT id, student_id, due_at, created_at
          FROM followups
         WHERE student_id IN (${inPlaceholders(chunk.length)}) AND status IN (${FOLLOWUP_OPEN_STATUSES.map(() => '?').join(', ')})`,
-        [...chunk, ...FOLLOWUP_OPEN_STATUSES] // IN-bounded: FOLLOWUP_OPEN_STATUSES ثابت ماژول است (۱.۲۵.۷۲)
+        [...chunk, ...FOLLOWUP_OPEN_STATUSES]
       ));
     }
     for (const r of rows) {
@@ -101,7 +100,6 @@ export function createSpecialNeedsService(deps: { db: DbClient }): SpecialNeedsS
   async function sessionsOf(studentIds: string[], nowIso: string): Promise<Map<string, SessionRow>> {
     const map = new Map<string, SessionRow>();
     if (studentIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ GROUP BY هر دانش‌آموز درون تکهٔ خودش کامل است */
     const rows: { student_id: string; last_past: string | null; next_upcoming: string | null }[] = [];
     for (const chunk of inParamChunks(studentIds)) {
       rows.push(...await db.query<{ student_id: string; last_past: string | null; next_upcoming: string | null }>(

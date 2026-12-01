@@ -1,4 +1,3 @@
-// ۱.۲۶.۴ — ۴-۲: سه endpoint نجات — restart + restart-status + بستهٔ خطا (zip بدون dep)
 import { describe, it, expect } from 'vitest';
 import { Hono } from 'hono';
 import type { AppHono, AppVariables, AppBindings } from '@core/shared';
@@ -7,7 +6,6 @@ import { buildStoreZip, zipText } from '@app/system/zip';
 import { buildErrorPackage } from '@app/system/error-package';
 import type { DbClient } from '@core/db';
 
-/* فک DbClient سبک برای مسیرهای آزمون — فقط queryOne/query/execute لازم است */
 function fakeDb(rows: Record<string, unknown> = {}): DbClient {
   const kv = new Map<string, string>();
   const asDb = {
@@ -17,10 +15,8 @@ function fakeDb(rows: Record<string, unknown> = {}): DbClient {
       return [] as T[];
     },
     async queryOne<T>(sql: string, params: unknown[] = []): Promise<T | null> {
-      // پرس‌وجوهای settings پارامتری‌اند (WHERE key = ?) — با پارامتر تطبیق می‌دهیم
       if (sql.includes('FROM settings')) {
         const key = typeof params[0] === 'string' ? params[0] : '';
-        // شکل واقعی ردیف settings: { value: <JSON رشته‌ای> } — میرور و صف رویدادها هر دو
         if (key === 'nodesync:status-mirror-v1') return (rows.mirror ? { value: JSON.stringify(rows.mirror) } : null) as T;
         if (key === 'sys_human_events') return (rows.humanEvents ? { value: JSON.stringify(rows.humanEvents) } : null) as T;
         if (kv.has(key)) return { value: kv.get(key) } as T;
@@ -30,7 +26,6 @@ function fakeDb(rows: Record<string, unknown> = {}): DbClient {
       return null;
     },
     async execute(sql: string, params: unknown[] = []): Promise<D1Result> {
-      // نگهدارندهٔ سادهٔ settings در حافظه — نوشتنِ مُهر باید در خواندن restart-status دیده شود
       if (sql.includes('INSERT INTO settings') && typeof params[0] === 'string') {
         kv.set(params[0], String(params[1] ?? ''));
       }
@@ -85,7 +80,6 @@ describe('POST /api/system/restart — مُهر خروج عمدی', () => {
     expect(await r2.json()).toEqual({ ok: true, scheduled: true, already: true });
     expect(calls.filter((a) => a === 'system.restart_request').length).toBe(2);
 
-    // restart-status (مسیر عمومی ناظر) مُهر درون‌حافظه را می‌بیند
     const st = await app.request('/api/system/restart-status');
     expect(await st.json()).toEqual({ ok: true, scheduled: true });
   });
@@ -102,8 +96,8 @@ describe('GET /api/support/error-package — بستهٔ zip سبک', () => {
     expect(bytes[2]).toBe(0x03);
     expect(bytes[3]).toBe(0x04);
     const text = Buffer.from(bytes).toString('latin1');
-    expect(text).toContain('PK\x01\x02'); // central directory
-    expect(text).toContain('PK\x05\x06'); // EOCD
+    expect(text).toContain('PK\x01\x02');
+    expect(text).toContain('PK\x05\x06');
     expect(bytes.length).toBeGreaterThan(100);
   });
 

@@ -1,5 +1,3 @@
-// آزمون‌های request-id سراسری (ف۵ طرح ارتقا — P2-13):
-// هدر X-Request-Id حاضر و یکتا · پاکت خطا request_id حمل می‌کند · ردیف audit همان درخواست همان شناسه را دارد
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api, loginToken, makeNationalId } from '../../test/harness';
 import { createDb } from '@core/db';
@@ -30,7 +28,7 @@ describe('request-id سراسری — هدر X-Request-Id (P2-13)', () => {
 
   it('پاکت خطای ۴۰۱ هم request_id همان درخواست را حمل می‌کند (هندلر مرکزی خطا)', async () => {
     const anon = new Api(A);
-    const unauth = await anon.get('/api/me'); // بی‌توکن → ۴۰۱ از authMiddleware
+    const unauth = await anon.get('/api/me');
     expect(unauth.status).toBe(401);
     const body = envelopeOf(unauth);
     expect(body.error).toBe('AUTH_ERROR');
@@ -76,7 +74,6 @@ describe('request-id سراسری — هدر X-Request-Id (P2-13)', () => {
       `SELECT request_id, action FROM audit_log WHERE action = 'student.create' ORDER BY rowid DESC LIMIT 1`
     );
     expect(row?.action).toBe('student.create');
-    // نویسندهٔ audit سرویس دانش‌آموز چندلایه از میدل‌ور فاصله دارد — ALS باید شناسه را تا آن‌جا برساند
     expect(row?.request_id).toBe(created.requestId);
   });
 });

@@ -13,7 +13,7 @@ describe('api-keys', () => {
   it('هش SHA-256 قطعی و هگز ۶۴ نویسه است', async () => {
     const h1 = await hashApiKey('ck_test_abcdefghijklmnopqrst');
     const h2 = await hashApiKey('ck_test_abcdefghijklmnopqrst');
-    const h3 = await hashApiKey('ck_test_abcdefghijklmnopqrsu'); // یک حرف فرق دارد
+    const h3 = await hashApiKey('ck_test_abcdefghijklmnopqrsu');
     expect(h1).toBe(h2);
     expect(h1).not.toBe(h3);
     expect(h1).toHaveLength(64);
@@ -29,8 +29,8 @@ describe('api-keys', () => {
   it('looksLikeApiKey فقط شکل درست را می‌پذیرد', () => {
     expect(looksLikeApiKey(`ck_live_${'A1b2'.repeat(10)}`)).toBe(true);
     expect(looksLikeApiKey(`ck_test_${'x'.repeat(40)}`)).toBe(true);
-    expect(looksLikeApiKey(`ck_live_${'x'.repeat(39)}`)).toBe(false); // کوتاه
-    expect(looksLikeApiKey(`ck_live_${'x'.repeat(41)}`)).toBe(false); // بلند
+    expect(looksLikeApiKey(`ck_live_${'x'.repeat(39)}`)).toBe(false);
+    expect(looksLikeApiKey(`ck_live_${'x'.repeat(41)}`)).toBe(false);
     expect(looksLikeApiKey('xt_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')).toBe(false);
     expect(looksLikeApiKey('')).toBe(false);
   });

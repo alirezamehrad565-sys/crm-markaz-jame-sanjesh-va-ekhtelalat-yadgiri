@@ -59,7 +59,7 @@ function mapRow(r) {
   return {
     name: (r.school_name || '').trim(),
     code: (r.school_code || '').trim() || undefined,
-    kind: 'school', // همهٔ ردیف‌های فایل مدارس‌اند (دبستان)؛ مهدکودک دستی اضافه می‌شود
+    kind: 'school',
     gender_type: g,
     principal_name: (r.director_name || '').trim() || undefined,
     principal_phone: (r.director_phone || '').trim() || undefined,
@@ -79,7 +79,7 @@ async function api(path, { method = 'GET', token, body } = {}) {
   });
   const text = await res.text();
   let json = null;
-  try { json = JSON.parse(text); } catch { /* پاسخ غیر JSON */ }
+  try { json = JSON.parse(text); } catch {}
   return { status: res.status, json, text };
 }
 

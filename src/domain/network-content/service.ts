@@ -1,4 +1,3 @@
-
 import { ConflictError, NotFoundError, ValidationError } from '@core/errors';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
@@ -13,11 +12,6 @@ import type {
 } from './types';
 import { CONTENT_KINDS, CONTENT_KIND_LABELS } from './types';
 
-// ─── کتابخانهٔ شبکه: سرویس ───
-// گیت‌های طلایی این دامنه:
-//  • ردیف‌های origin='cp' فقط از مسیر سینک (UPSERT با پیشوند cp-content-) می‌آیند؛
-//    هیچ متدی اینجا روی آن‌ها می‌نویسد.
-//  • «همرسانی» = صف محلی؛ push واقعی به CP در ماژول cp-content با کلید نود انجام می‌شود.
 
 const TITLE_MAX = 150;
 const SUMMARY_MAX = 600;
@@ -95,7 +89,6 @@ function parseScore(qualityRaw: string | null): { quality: Record<string, unknow
 
 function mapRow(row: ContentRow): NetworkContentRecord {
   let tags: string[] = [];
-  /* ۱.۲۷.۴۳ — ممیزی: ستون tags خراب = آرایهٔ خالی، نه پرتاب در رندر */
   let parsed: unknown = null;
   try { parsed = row.tags ? (JSON.parse(row.tags) as unknown) : null; } catch { parsed = null; }
   if (Array.isArray(parsed)) tags = parsed.filter((t): t is string => typeof t === 'string');
@@ -139,7 +132,6 @@ const SELECT_COLS = `nc.id, nc.kind, nc.title, nc.summary, nc.body, nc.tags, nc.
 export function createNetworkContentService(deps: {
   db: DbClient;
   audit: AuditWriter;
-  /** دانلود فقط-خواندنی فایل آیتم CP با کلید نود — تزریقی برای تست؛ خالی = سینک خاموش (m6) */
   fetchCpFile?: (networkItemId: string) => Promise<{ bytes: ArrayBuffer; mime: string } | null>;
 }): NetworkContentService {
   const db = deps.db;
@@ -172,7 +164,6 @@ export function createNetworkContentService(deps: {
     const rec = await getById(id);
     if (!rec) throw new NotFoundError('محتوای شبکه');
     if (rec.origin !== 'local') {
-      // ردیف‌های CP فقط از مسیر سینک می‌آیند — هیچ ویرایش محلی مجاز نیست
       throw new ConflictError('این آیتم از شبکهٔ مراکز آمده و در مرکز قابل تغییر نیست');
     }
     return rec;
@@ -326,7 +317,6 @@ export function createNetworkContentService(deps: {
       ].filter(Boolean).join(' · ');
       const description = [rec.summary, rec.body, `— ${attribution}`].filter(Boolean).join('\n\n');
       const localId = `local-${crypto.randomUUID()}`;
-      // فرمت از تگ‌های مبدأ — همان نگاشت جمع‌آوری CP (اولین تگ معتبر)
       const VALID = new Set(['worksheet', 'homework', 'game', 'instruction', 'family']);
       const fmt = rec.tags.find((t) => VALID.has(t)) ?? 'worksheet';
       await db.execute(

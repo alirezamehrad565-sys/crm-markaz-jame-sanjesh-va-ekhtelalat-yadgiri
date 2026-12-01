@@ -1,12 +1,3 @@
-/**
- * گیت یکپارچگی درخت سورس (۱.۲۷.۴۵) — هیچ فایل سورسی حق ندارد بی‌صدا از گیت بیفتد
- *
- * ریشهٔ این گیت: قانون .gitignore «core» (مخصوص core-dump کرش) بی‌لنگر بود و هر
- * مسیر به‌نام core در هر عمقی را می‌گرفت — فایل تازهٔ src/core/security/timing.ts
- * از گیت افتاد، بیلد داکر (که از سورس می‌سازد) سرخ شد و CF سالم ماند چون باندلِ
- * کامیت‌شده را سرو می‌کند. از این به بعد: هر import داخل src/ باید به فایلی
- * برسد که «هست روی دیسک» و «ردیابی‌شده در گیت» است.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -28,7 +19,6 @@ function* walkTs(dir: string): Generator<string> {
   }
 }
 
-/** مسیر ایمپورت نسبی/ایلیاس را به مسیر مطلق فایل TS/JS درخت می‌برد (اگر داخل src باشد) */
 function resolveImport(fromFile: string, spec: string): string | null {
   let target: string | null = null;
   if (spec.startsWith('.')) target = resolve(dirname(fromFile), spec);
@@ -36,7 +26,7 @@ function resolveImport(fromFile: string, spec: string): string | null {
   else if (spec.startsWith('@core/')) target = join(ROOT, 'src/core', spec.slice(6));
   else if (spec.startsWith('@domain/')) target = join(ROOT, 'src/domain', spec.slice(8));
   else if (spec.startsWith('@app/')) target = join(ROOT, 'src/application', spec.slice(5));
-  else return null; // node: یا بستهٔ npm — خارج از دامنهٔ این گیت
+  else return null;
   for (const cand of [target, `${target}.ts`, join(target, 'index.ts')]) {
     if (existsSync(cand) && statSync(cand).isFile()) return cand;
   }
@@ -68,6 +58,6 @@ describe('گیت ۱.۲۷.۴۵ — هیچ سورسی بی‌صدا از گیت ن
 
   it('فایل ریشه‌ایای که شکست داکر ساخت، اکنون ردیابی‌شده است', () => {
     expect(tracked.has('src/core/security/timing.ts')).toBe(true);
-    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8')).toMatch(/^\/core$/m); // قانون لنگر شده
+    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8')).toMatch(/^\/core$/m);
   });
 });

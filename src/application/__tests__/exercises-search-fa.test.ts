@@ -1,9 +1,3 @@
-/**
- * e2e ۱.۲۷.۷۸ (sdt155) — جستجوی هوشمند بانک کارت‌های آماده روی مسیر واقعی API (موج B2، هم‌الگوی B3):
- * سؤال با صفحه‌کلید عربی/نیم‌فاصله باید همان کارت فارسی را بدهد، description هم جستجو می‌شود،
- * wildcard بی‌اثر است (رفتار «بدون فیلتر») و لیست/شمارش از یک قرارداد مشترک می‌خوانند.
- * دادهٔ seed هارنس هم ممکن است در جدول باشد — اظهارات «شاملِ انتظار»اند نه شمارشِ دقیق کل جدول.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole } from '../../test/harness';
 
@@ -25,8 +19,6 @@ describe('GET /api/exercises?q= — نرمال‌سازی فارسی (۱.۲۷.۷
     A = createTestApp();
     manager = await asRole(A, 'manager');
     breathing = await create({ title: 'تمرین تنفسی آگاهی', description: 'ریتم نفس برای آرام‌سازی' });
-    // کارتی که خودش با حروف عربی ذخیره شده (دادهٔ واردشده) — ستون هم باید نرمال شود؛
-    // دو واژهٔ عربی در عنوان مجاورند تا سؤال چندواژه‌ای چسبیده (هم‌قرارداد «نام کامل») را بسنجد
     storedArabic = await create({ title: 'کارت مهدي نوري', description: 'بستهٔ آموزشی' });
     karimi = await create({ title: 'کارت کریمی', description: 'آموزش خانواده' });
   });

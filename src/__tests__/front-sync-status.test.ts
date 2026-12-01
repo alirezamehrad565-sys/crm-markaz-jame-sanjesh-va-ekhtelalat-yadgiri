@@ -1,11 +1,4 @@
-/**
- * آزمون کارت «وضعیت هم‌گامی» پنل سلامت (ف۶ + موج ۱):
- * نگاشت حالت موتور هم‌گامی → برچسب فارسی/کلاس رنگ باید پایدار بماند —
- * قرارداد GET /api/node-sync/status نسخهٔ ۲: synced/catching_up/offline/error/idle
- * + version/clock_drift_minutes/clock_warning/last_catchup (موج ۱ — ۱-۱/۱-۳/۱-۴).
- * نگاشت‌ها تابع خالص‌اند (بدون DOM) — الگو: front-view-identifiers.test.ts و format-front.test.ts.
- */
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { syncErrorKindView, syncStateView, clockWarningView, catchupSummaryView, versionNumbersView, versionIncompatView, reconciliationView, reconciliationDetailView, installEngineWatchdogBanner, resetEngineWatchdogBannerForTests, engineSignalView, centerSignalView, syncLagSignalView, quotaSignalView, backupSignalView, healthToneView, lanInfoView } from '../../public/assets/js/views/health-panel.js';
 
 describe('کارت وضعیت هم‌گامی پنل سلامت — نگاشت حالت به برچسب/رنگ', () => {
@@ -40,7 +33,7 @@ describe('موج ۱ (۱-۳) — هشدار زرد اختلاف ساعت با م�
     expect(clockWarningView(null, 30)).toBeNull();
     expect(clockWarningView(true, undefined)).toBe('ساعت این دستگاه تنظیم نیست — با ساعت مرکز اختلاف دارد');
     expect(clockWarningView(true, null)).toBe('ساعت این دستگاه تنظیم نیست — با ساعت مرکز اختلاف دارد');
-    expect(clockWarningView('true', 5)).toBeNull(); // فقط true صریحِ boolean هشدار می‌دهد
+    expect(clockWarningView('true', 5)).toBeNull();
   });
 });
 
@@ -48,7 +41,7 @@ describe('موج ۱ (بقیهٔ ۱-۱) — خط سبز پس از جبران کا
   const NOW = Date.parse('2026-11-13T10:00:00Z');
 
   it('synced با خلاصهٔ تازهٔ دوطرفه → «هم‌گام شد؛ N رکورد رسید» (N = pulled+pushed، رقم فارسی)', () => {
-    const fresh = { at: '2026-11-13T09:57:00Z', pulled: 300, pushed: 500 }; // سه دقیقه پیش
+    const fresh = { at: '2026-11-13T09:57:00Z', pulled: 300, pushed: 500 };
     expect(catchupSummaryView('synced', fresh, NOW)).toBe('هم‌گام شد؛ ۸۰۰ رکورد رسید');
   });
 
@@ -62,23 +55,23 @@ describe('موج ۱ (بقیهٔ ۱-۱) — خط سبز پس از جبران کا
   });
 
   it('خارج از پنجرهٔ ۱۰دقیقه‌ای / حالت غیر synced / خلاصهٔ غایب یا خراب → null', () => {
-    const old = { at: '2026-11-13T09:00:00Z', pulled: 300, pushed: 500 }; // یک ساعت پیش
+    const old = { at: '2026-11-13T09:00:00Z', pulled: 300, pushed: 500 };
     expect(catchupSummaryView('synced', old, NOW)).toBeNull();
     const fresh = { at: '2026-11-13T09:59:00Z', pulled: 3, pushed: 4 };
     expect(catchupSummaryView('catching_up', fresh, NOW)).toBeNull();
     expect(catchupSummaryView('error', fresh, NOW)).toBeNull();
     expect(catchupSummaryView('synced', null, NOW)).toBeNull();
     expect(catchupSummaryView('synced', undefined, NOW)).toBeNull();
-    expect(catchupSummaryView('synced', { pulled: 3, pushed: 4 }, NOW)).toBeNull(); // بی‌at
+    expect(catchupSummaryView('synced', { pulled: 3, pushed: 4 }, NOW)).toBeNull();
     expect(catchupSummaryView('synced', { at: 'خراب', pulled: 3, pushed: 4 }, NOW)).toBeNull();
   });
 
   it('مرز پنجره: کمی بیش از ۱۰ دقیقه → بیرون؛ دقیقاً ۱۰ دقیقه → هنوز داخل؛ کج‌ساعت جزئی مُهر آینده → داخل', () => {
-    const justOver = { at: '2026-11-13T09:49:59Z', pulled: 1, pushed: 1 }; // ۱۰ دقیقه و ۱ ثانیه
+    const justOver = { at: '2026-11-13T09:49:59Z', pulled: 1, pushed: 1 };
     expect(catchupSummaryView('synced', justOver, NOW)).toBeNull();
-    const edge = { at: '2026-11-13T09:50:00Z', pulled: 1, pushed: 1 }; // دقیقاً ۱۰ دقیقه
+    const edge = { at: '2026-11-13T09:50:00Z', pulled: 1, pushed: 1 };
     expect(catchupSummaryView('synced', edge, NOW)).toBe('هم‌گام شد؛ ۲ رکورد رسید');
-    const skew = { at: '2026-11-13T10:00:30Z', pulled: 1, pushed: 1 }; // ۳۰ثانیه آینده — ساعت دستگاه کمی عقب
+    const skew = { at: '2026-11-13T10:00:30Z', pulled: 1, pushed: 1 };
     expect(catchupSummaryView('synced', skew, NOW)).toBe('هم‌گام شد؛ ۲ رکورد رسید');
   });
 });
@@ -97,7 +90,7 @@ describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (�
 
   it('سازگار/بی‌نسخه/ورودی خراب → null (ردیف قرمز از راه paused_version همچنان رندر می‌شود)', () => {
     expect(versionIncompatView({ client: '1.26.0', center: '1.26.2', compatible: true })).toBeNull();
-    expect(versionIncompatView({ client: '1.26.0', center: '1.26.2' })).toBeNull(); // compatible غایب = قضاوت نمی‌شود
+    expect(versionIncompatView({ client: '1.26.0', center: '1.26.2' })).toBeNull();
     expect(versionIncompatView(null)).toBeNull();
     expect(versionIncompatView(undefined)).toBeNull();
     expect(versionIncompatView('نسخه')).toBeNull();
@@ -115,7 +108,6 @@ describe('موج ۱ (۱-۴) — ردیف قرمز ناسازگاری نسخه (�
   });
 });
 
-// ───────────────────────── EXP-1 — ردیف آشتی‌ساز (قرارداد v3) ─────────────────────────
 
 describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وضعیت v3', () => {
   const NOW = Date.parse('2026-11-13T10:00:00Z');
@@ -123,7 +115,6 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
   it('ok=true و differences=0 در پنجرهٔ ۱۰دقیقه‌ای → سبز «همهٔ دامنه‌ها هم‌شمار»', () => {
     const fresh = { at: '2026-11-13T09:58:00Z', ok: true, differences: 0, detail: null };
     expect(reconciliationView(fresh, NOW)).toEqual({ tone: 'ok', message: 'آشتی‌ساز: همهٔ دامنه‌ها هم‌شمار' });
-    // دقیقاً روی مرز ۱۰ دقیقه — هنوز داخل پنجره
     const edge = { at: '2026-11-13T09:50:00Z', ok: true, differences: 0, detail: null };
     expect(reconciliationView(edge, NOW)).toMatchObject({ tone: 'ok' });
   });
@@ -142,9 +133,9 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
     expect(reconciliationView(null, NOW)).toBeNull();
     expect(reconciliationView(undefined, NOW)).toBeNull();
     expect(reconciliationView('آشتی', NOW)).toBeNull();
-    expect(reconciliationView({ ok: true, differences: 0 }, NOW)).toBeNull(); // بی‌at
+    expect(reconciliationView({ ok: true, differences: 0 }, NOW)).toBeNull();
     expect(reconciliationView({ at: 'خراب', ok: true, differences: 0 }, NOW)).toBeNull();
-    const future = { at: '2026-11-13T10:00:30Z', ok: true, differences: 0, detail: null }; // کج‌ساعت جزئی → داخل
+    const future = { at: '2026-11-13T10:00:30Z', ok: true, differences: 0, detail: null };
     expect(reconciliationView(future, NOW)).toMatchObject({ tone: 'ok' });
   });
 
@@ -156,20 +147,17 @@ describe('EXP-1 — ردیف آشتی‌ساز از فیلد reconciliation وض
   });
 });
 
-// ───────────────────────── EXP-4 — بنر نگهبان موتور (گارد کامل) ─────────────────────────
 
 describe('EXP-4 — بنر نگهبان موتور: بیرون پوستهٔ دسکتاپ no-op بی‌کرش', () => {
   it('بدون کانال __TAURI__ (مرورگر/آزمون) → نصب نمی‌شود و هیچ throwی ندارد', () => {
-    expect((globalThis as Record<string, unknown>)['__TAURI__']).toBeUndefined(); // محیط آزمون — کانال نیست
+    expect((globalThis as Record<string, unknown>)['__TAURI__']).toBeUndefined();
     const out = installEngineWatchdogBanner();
     expect(out.installed).toBe(false);
     expect(out.reason).toBe('no-tauri-channel');
-    // فراخوانی دوباره هم بی‌خطر است
     expect(installEngineWatchdogBanner().installed).toBe(false);
   });
 });
 
-// ───────────────── M4 — بنر Degraded ورکر بازی‌ها (گوش‌دادن + پیام از payload) ─────────────────
 
 describe('M4 — بنر Degraded: engine:degraded و engine:degraded_recovered روی کانال Tauri', () => {
   it('کانال مصنوعی → هر پنج رویداد گوش داده می‌شوند؛ پیام فارسی از payload به بنر می‌رود؛ payload خراب → پیام پیش‌فرض بی‌کرش', async () => {
@@ -178,45 +166,37 @@ describe('M4 — بنر Degraded: engine:degraded و engine:degraded_recovered �
     const registered: string[] = [];
     const g = globalThis as unknown as Record<string, unknown>;
     g['__TAURI__'] = { event: { listen: async (name: string, cb: (ev?: unknown) => void) => { registered.push(name); handlers[name] = cb; } } };
-    g['document'] = { getElementById: () => banner }; // بنر موجود — بدون DOM واقعی هم showEngineBanner کار می‌کند
+    g['document'] = { getElementById: () => banner };
     resetEngineWatchdogBannerForTests();
     try {
       expect(installEngineWatchdogBanner().installed).toBe(true);
-      await new Promise((r) => setTimeout(r, 0)); // IIFE گوش‌دادن‌ها async است
+      await new Promise((r) => setTimeout(r, 0));
       expect(registered).toEqual(expect.arrayContaining([
         'engine:restarting', 'engine:restored', 'engine:down', 'engine:degraded', 'engine:degraded_recovered',
       ]));
-      // رخداد Degraded → پیام فارسی payload روی بنر (زرد ماندگار)
       handlers['engine:degraded']({ payload: { kind: 'games_worker', message: 'ورکر بازی‌ها پاسخ نمی‌دهد — سرویس اصلی سالم است' } });
       expect(banner.textContent).toBe('ورکر بازی‌ها پاسخ نمی‌دهد — سرویس اصلی سالم است');
       expect(banner.style['display']).toBe('block');
-      // رخداد بازگشت → پیام سبز بازگشت از payload
       handlers['engine:degraded_recovered']({ payload: { kind: 'games_worker', message: 'ورکر بازی‌ها دوباره پاسخ می‌دهد — همه‌چیز سالم است' } });
       expect(banner.textContent).toBe('ورکر بازی‌ها دوباره پاسخ می‌دهد — همه‌چیز سالم است');
-      // payload غایب/خراب → پیام پیش‌فرض و هیچ throwی نیست
       handlers['engine:degraded']({ payload: { message: 42 } });
       expect(banner.textContent).toBe('ورکر بازی‌ها پاسخ نمی‌دهد — سرویس اصلی سالم است');
       handlers['engine:degraded_recovered'](undefined);
       expect(banner.textContent).toBe('ورکر بازی‌ها دوباره پاسخ می‌دهد');
     } finally {
-      resetEngineWatchdogBannerForTests(); // تایمر پنهان‌شدن خودکار پاک شود
+      resetEngineWatchdogBannerForTests();
       delete g['__TAURI__'];
       delete g['document'];
     }
   });
 });
 
-// ───────────────── موج ۴ (۴-۱) — پنج سیگنال §۴ نقد، هرکدام سه رنگ ─────────────────
-// نگاشت‌ها تابع خالص بی‌DOM‌اند (الگوی بالای همین فایل) — پنج سیگنال: موتور محلی، مرکز،
-// عقب‌ماندگی سینک، مصرف سهمیه، پشتیبان + EXP-6 drill عملیاتی.
 
 describe('موج ۴ (۴-۱) — سیگنال موتور محلی', () => {
   it('db سالم و بدون فیلد بازی‌ها (نسخهٔ قدیمی‌تر) → سبز؛ فیلد games افزوده با گارد کامل', () => {
     expect(engineSignalView({ version: '1.26.3', db: { ok: true, latency_ms: 3 } })).toMatchObject({ tone: 'ok', label: 'سالم' });
     expect(engineSignalView({ version: '1.26.3', db: { ok: true }, games: { ok: true, port: 8787 } })).toMatchObject({ tone: 'ok' });
-    // games حاضر ولی ok=false → زرد
     expect(engineSignalView({ db: { ok: true }, games: { ok: false, port: 8787 } })).toMatchObject({ tone: 'warn', label: 'ناتمام — بازی‌ها' });
-    // games شکل خراب → بی‌اثر (سبز عادی)
     expect(engineSignalView({ db: { ok: true }, games: 'junk' })).toMatchObject({ tone: 'ok' });
     expect(engineSignalView({ db: { ok: false } })).toMatchObject({ tone: 'error', label: 'پاسخ نمی‌دهد' });
     expect(engineSignalView(null)).toMatchObject({ tone: 'error' });
@@ -290,9 +270,9 @@ describe('۱.۲۷.۲۱ — نمای سرور محلی (lanInfoView): پاکت /a
     expect(v?.mobileUrls).toEqual(['http://192.168.1.50:8787', 'http://10.0.0.7:8787']);
     expect(v?.bootAt).toBe('2026-11-18T10:00:00.000Z');
     const rebuilt = lanInfoView({ data: { lan: { port: 8787, games_port: 0, lan_ips: ['192.168.0.12'], local_url: '' } } });
-    expect(rebuilt?.mobileUrls).toEqual(['http://192.168.0.12:8787']); // URL بازسازی از IP
-    expect(rebuilt?.gamesPort).toBeNull(); // پورت بازی‌های نامعتبر → null
-    expect(rebuilt?.localUrl).toBe('http://127.0.0.1:8787'); // پیش‌فرض ایمن
+    expect(rebuilt?.mobileUrls).toEqual(['http://192.168.0.12:8787']);
+    expect(rebuilt?.gamesPort).toBeNull();
+    expect(rebuilt?.localUrl).toBe('http://127.0.0.1:8787');
   });
 
   it('پاکت غایب/خراب/بی‌پورت → null (کارت «کشف نشد» نرم — پنل نمی‌شکند)', () => {

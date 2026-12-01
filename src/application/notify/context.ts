@@ -12,7 +12,6 @@ import type { CaseEventsBot } from './case-events-bot';
 import type { AwarenessBot } from './awareness-bot';
 import type { NotifyAppDeps } from './service';
 
-// هویت لاگ عملیات خودِ بات — بات نباید با هویت آدم‌ها audit بنویسد
 export const BOT_ACTOR: AuthContext = {
   staffId: 'bale-bot',
   email: 'bale-bot@system.local',
@@ -22,12 +21,10 @@ export const BOT_ACTOR: AuthContext = {
 
 type Stmt = { sql: string; params: unknown[] };
 
-// سازنده‌های کوئری @core/notify شیء برمی‌گردانند؛ db.query ارگومن‌های پخش‌شده می‌خواهد
 export function spreadStmt(stmt: Stmt): [string, unknown[]] {
   return [stmt.sql, stmt.params];
 }
 
-// سبد مشترک بخش‌های سرویس اعلان؛ هر فایل بخش همین را می‌گیرد تا closure دهه‌خطی تکرار نشود
 export interface NotifyCtx {
   deps: NotifyAppDeps;
   db: DbClient;

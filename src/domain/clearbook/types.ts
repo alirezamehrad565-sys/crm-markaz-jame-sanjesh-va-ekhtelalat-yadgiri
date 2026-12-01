@@ -1,6 +1,5 @@
 import type { AuthContext, ClearbookPlanStatus } from '@core/shared';
 
-// ─── کلر بوک مرکز: انواع ماژول ───
 
 export interface ClearbookAttachmentMeta {
   id: string;
@@ -16,7 +15,7 @@ export interface ClearbookEntryRecord {
   planId: string | null;
   title: string;
   body: string;
-  eventDate: string; // روز میلادی به شکل YYYY-MM-DD
+  eventDate: string;
   tags: string[];
   attachments: ClearbookAttachmentMeta[];
   createdByName: string | null;
@@ -26,7 +25,7 @@ export interface ClearbookEntryRecord {
 
 export interface ClearbookPlanEvidence {
   count: number;
-  thumbs: { entryId: string; fileId: string }[]; // تا ۳ عکس آخر برای پیش‌نمایش کارت
+  thumbs: { entryId: string; fileId: string }[];
 }
 
 export interface ClearbookPlanRecord {
@@ -34,7 +33,7 @@ export interface ClearbookPlanRecord {
   title: string;
   adminActions: string;
   centerActions: string;
-  fromDate: string; // روز میلادی به شکل YYYY-MM-DD
+  fromDate: string;
   toDate: string | null;
   status: ClearbookPlanStatus;
   tag: string | null;
@@ -46,8 +45,8 @@ export interface ClearbookPlanRecord {
 }
 
 export interface ClearbookEntryListOpts {
-  from?: string; // هر دو روزِ بازه شامل‌اند
-  to?: string; // هر دو روزِ بازه شامل‌اند
+  from?: string;
+  to?: string;
   tag?: string;
   q?: string;
   planId?: string;
@@ -99,14 +98,12 @@ export interface ClearbookFileBytesInput {
 }
 
 export interface ClearbookService {
-  // خط زمانی — رویدادها
   listEntries(opts: ClearbookEntryListOpts): Promise<{ items: ClearbookEntryRecord[]; hasMore: boolean }>;
   getEntry(id: string): Promise<ClearbookEntryRecord | null>;
   createEntry(input: ClearbookNewEntryInput, actor: AuthContext): Promise<ClearbookEntryRecord>;
   updateEntry(id: string, input: ClearbookUpdateEntryInput, actor: AuthContext): Promise<ClearbookEntryRecord>;
   removeEntry(id: string, actor: AuthContext): Promise<{ id: string }>;
 
-  // پیوست‌ها
   addFiles(id: string, files: ClearbookFileBytesInput[], actor: AuthContext): Promise<ClearbookEntryRecord>;
   beginChunkedUpload(id: string, input: { filename: string; mimeType: string; size: number }, actor: AuthContext): Promise<{ fileId: string }>;
   putUploadChunk(id: string, fileId: string, seq: number, bytes: Uint8Array, actor: AuthContext): Promise<{ received: number }>;
@@ -115,7 +112,6 @@ export interface ClearbookService {
   deleteAttachment(id: string, fileId: string, actor: AuthContext): Promise<ClearbookEntryRecord>;
   getAttachmentFile(id: string, fileId: string): Promise<{ bytes: Uint8Array; filename: string; mime: string; kind: string } | null>;
 
-  // تقویم اجرایی — فازها
   listPlans(): Promise<ClearbookPlanRecord[]>;
   createPlan(input: ClearbookNewPlanInput, actor: AuthContext): Promise<ClearbookPlanRecord>;
   updatePlan(id: string, input: ClearbookUpdatePlanInput, actor: AuthContext): Promise<ClearbookPlanRecord>;
@@ -124,7 +120,6 @@ export interface ClearbookService {
   seedTemplate(startYear: number, actor: AuthContext): Promise<{ count: number }>;
   copyYear(fromYear: number, toYear: number, actor: AuthContext): Promise<{ count: number }>;
 
-  // فیلترها
   listTags(): Promise<{ tag: string; count: number }[]>;
   listYears(): Promise<number[]>;
 }

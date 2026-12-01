@@ -8,8 +8,8 @@ function makeAppointment(overrides: Partial<Appointment> = {}): Appointment {
   return {
     id: 'appt-1',
     staffId: 'staff-1',
-    startAt: '2026-10-05T06:30:00.000Z', // 10:00 تهران
-    endAt: '2026-10-05T07:30:00.000Z',   // 11:00 تهران
+    startAt: '2026-10-05T06:30:00.000Z',
+    endAt: '2026-10-05T07:30:00.000Z',
     status: 'scheduled',
     note: null,
     version: 1,
@@ -103,13 +103,13 @@ describe('planLifecycleNotifications', () => {
       event: 'created',
       appointment: makeAppointment({
         students: [
-          { studentId: 'stu-1', facetId: null, attendance: 'pending', note: null }, // بدون chat
+          { studentId: 'stu-1', facetId: null, attendance: 'pending', note: null },
           { studentId: 'stu-2', facetId: null, attendance: 'cancelled', note: null }
         ]
       }),
       staffName: 'استاد',
       studentNames: NAMES,
-      studentTargets: new Map(), // هیچ ولیّی chat متصل ندارد
+      studentTargets: new Map(),
       staffChats: [],
       enabled: true
     });

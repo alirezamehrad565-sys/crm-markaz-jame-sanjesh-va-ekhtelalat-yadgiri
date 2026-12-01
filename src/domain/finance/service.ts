@@ -9,8 +9,8 @@ import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
-import { sanitizeFilename } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { sanitizeFilename } from '@core/shared';
 import type {
   BudgetRecord,
   DonationRecord,
@@ -30,8 +30,6 @@ import type {
   UpdateInvoiceInput
 } from './types';
 
-// ─── بودجه و مالی مرکز: سرویس ───
-// ساده و عمدی: فاکتور هزینه + کمک خانواده‌ها + تراز بودجه — فقط مدیر.
 
 interface BudgetRow {
   id: string;
@@ -78,7 +76,6 @@ interface DonationRow {
   updated_at: string;
 }
 
-/** سقف سختِ ردیف‌های فهرست — دادهٔ مالی مدیر-محور کوچک است؛ صفحه‌بندی لازم نیست */
 const LIST_LIMIT = 500;
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -105,8 +102,6 @@ function sizeLimitMessage(bytes: number): string {
   return `حجم فایل بیش از ${label} است`;
 }
 
-// ─── اعتبارسنجی دفاعی خالص (testing-007 ۱.۲۷.۸۳: export شدند تا شاخه‌های مرزی مستقیم آزمون شوند) ───
-// مسیرها هم Zod دارند؛ سرویس مستقل از HTTP درست بماند
 
 export function assertAmount(amount: number): void {
   if (!Number.isInteger(amount) || amount <= 0) {
@@ -136,14 +131,12 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
   const { db, audit, logger, storage } = deps;
   const log = logger.child('finance');
 
-  // مالی مرکز حساس‌ترین دادهٔ سامانه است — فقط مدیر
   function assertManager(actor: AuthContext): void {
     if (actor.role !== 'manager') {
       throw new ForbiddenError('بودجه و مالی فقط برای مدیر مرکز فعال است');
     }
   }
 
-  // ─── ردیف‌به‌رکورد ───
 
   function rowToBudget(row: BudgetRow): BudgetRecord {
     return {
@@ -187,7 +180,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
     };
   }
 
-  // ─── کوئری‌های پایه ───
 
   async function getBudgetRow(id: string): Promise<BudgetRow> {
     const row = await db.queryOne<BudgetRow>(
@@ -225,7 +217,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
   async function attachmentsOfInvoices(invoiceIds: string[]): Promise<Map<string, InvoiceAttachmentMeta>> {
     const map = new Map<string, InvoiceAttachmentMeta>();
     if (invoiceIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر فاکتور در یک تکه است پس «آخرین پیوست» هر فاکتور سرِ جایش می‌ماند */
     const rows: InvoiceFileRow[] = [];
     for (const chunk of inParamChunks(invoiceIds)) {
       rows.push(...await db.query<InvoiceFileRow>(
@@ -236,7 +227,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       ));
     }
     for (const r of rows) {
-      // جایگزینی پیوست یعنی همیشه حداکثر یک ردیف — فقط اولین (آخرین) را نگه می‌داریم
       if (map.has(r.invoice_id)) continue;
       map.set(r.invoice_id, { id: r.id, filename: r.file_name, mime: r.file_mime, size: r.file_size });
     }
@@ -267,7 +257,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
   }
 
   return {
-    // ─── تراز بودجه ───
 
     async summary(opts) {
       const budgetRow = await db.queryOne<{ total: number }>(
@@ -305,7 +294,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return { budgetTotal, donationsTotal, invoicesTotal, balance: budgetTotal + donationsTotal - invoicesTotal };
     },
 
-    // ─── بودجه‌ها ───
 
     async listBudgets() {
       const rows = await db.query<BudgetRow>(
@@ -402,7 +390,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return { id };
     },
 
-    // ─── فاکتورها ───
 
     async listInvoices(opts) {
       const where: string[] = ['deleted_at IS NULL'];
@@ -516,7 +503,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return { id };
     },
 
-    // ─── پیوست اسکن فاکتور ───
 
     async setInvoiceAttachment(id, file, actor) {
       assertManager(actor);
@@ -524,7 +510,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       const prepared = await validateAttachmentFile(file);
       const attId = crypto.randomUUID();
       const key = `finance/invoices/${id}/${attId}`;
-      // فایل جدید اول ذخیره می‌شود تا اگر آپلود شکست خورد، پیوست قبلی سالم بماند
       if (storage.putSegments) {
         await storage.putSegments(key, file.segments);
       } else {
@@ -554,7 +539,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
           }
         });
       });
-      // حذف فایل(های) قدیمی از ObjectStore — بهترین تلاش، بعد از ثبات DB
       for (const old of oldRows) {
         if (old.file_key !== key) await deleteStorageQuietly(old.file_key);
       }
@@ -603,7 +587,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       return rowToInvoice(await getInvoiceRow(id), null);
     },
 
-    // ─── کمک‌ها / دونیشن ───
 
     async listDonations(opts) {
       const where: string[] = ['d.deleted_at IS NULL'];

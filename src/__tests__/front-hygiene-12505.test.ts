@@ -1,8 +1,3 @@
-/**
- * گیت رفتاری ۱.۲۵.۰۵ — بهداشت فرانت: تک‌منبعی‌شدن kpi/آستانهٔ ۲۰٪، ریشه‌کنی فال‌بک‌های
- * پالت میراثی، بازگشت استایل docs از تزریق JS به views.css و نگاره‌سازی حالت خالی.
- * الگو: front-print-tokens.test.ts () و front-shared-helpers.test.ts (۱.۲۵.۰۲).
- */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -14,7 +9,7 @@ function walk(dir: string): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) {
-      if (name === 'dist') continue; /* باندلِ مولَّد — منبع گیت می‌شود */
+      if (name === 'dist') continue;
       out.push(...walk(p));
     } else if (name.endsWith('.js')) out.push(p);
   }
@@ -71,7 +66,6 @@ describe('گیت ۱.۲۵.۰۵ — استایل docs از تزریق JS به view
     for (const cls of ['.docs-root', '.docs-card', '.docs-cat--ekhtelalat', '.docs-detail']) {
       expect(views).toContain(cls);
     }
-    /* فال‌بک بنفش Tailwind در بلاک منتقل‌شده هم نباید برگردد */
     expect(views).not.toContain('#9333EA');
   });
 });

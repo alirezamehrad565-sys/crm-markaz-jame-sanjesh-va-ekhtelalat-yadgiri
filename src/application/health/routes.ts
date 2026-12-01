@@ -1,4 +1,3 @@
-// مسیرهای پنل سلامت: GET /api/health/panel — فقط‌مدیر (هم‌الگوی GET /api/client-errors)
 import type { AppHono } from '@core/shared';
 import { requireRole } from '@core/auth';
 import type { HealthService } from './service';

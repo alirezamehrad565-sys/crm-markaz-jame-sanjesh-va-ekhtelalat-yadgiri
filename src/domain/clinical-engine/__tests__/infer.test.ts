@@ -233,9 +233,8 @@ function w4Event(fsiq: number): EvidenceEvent {
 }
 
 function legacyView(out: ReturnType<typeof runInference>): Record<string, unknown> {
-  const { anamnesisSignals: _signals, convergence: _conv, exclusions: _excl, ...rest } = out; // exclusions کلید جدید است و در پایهٔ T4 نیست
+  const { anamnesisSignals: _signals, convergence: _conv, exclusions: _excl, ...rest } = out;
   const { disclaimer: _disc, ...legacy } = rest as Record<string, unknown>;
-  // سه فیلد مالک استثنایی روی تک‌تک فرضیه‌ها هم در پایهٔ T4 نیستند
   const ranked = Array.isArray(legacy.ranked)
     ? (legacy.ranked as Record<string, unknown>[]).map(({ exclusionsFa: _e, exclusionPenalty: _p, needsExclusionRuling: _n, ...h }) => h)
     : legacy.ranked;
@@ -289,14 +288,14 @@ describe('شرح‌حال v3 — سیگنال‌های ساخت‌یافته (T4
     const v3 = anamEvent(ANAMNESIS_V3_KEY, {
       chief_complaint: 'افت در همهٔ درس‌ها',
       sld_read_concern: 'زیاد — نگران‌کننده',
-      decline_scope: 'فقط یکی دو درس مشخص' // پرچم دیرآموزی نمی‌گیرد
+      decline_scope: 'فقط یکی دو درس مشخص'
     });
     const w = w4Event(80);
     const out = runInference([w, v3], T4_NOW);
     expect(out.anamnesisSignals.length).toBeGreaterThan(0);
     const slow = out.ranked.find((h) => h.targetKey === 'slow_learner');
     expect(slow).toBeDefined();
-    expect(slow!.score).toBeCloseTo(2, 5); // فقط وکسلر — decline_scope «فقط یکی دو درس» پرچم نمی‌دهد
+    expect(slow!.score).toBeCloseTo(2, 5);
   });
 
   it('پرچم v3: decline_scope «بیشترِ درس‌ها/همهٔ درس‌ها» → شاهد دیرآموزی w۱', () => {

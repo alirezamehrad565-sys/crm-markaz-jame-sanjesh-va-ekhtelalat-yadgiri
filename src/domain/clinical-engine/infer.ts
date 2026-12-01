@@ -18,7 +18,7 @@ import { WECHSLER_W4_EVENT_KEY, wechslerEngineOutputOf } from './wechsler-link';
 import type { ClinicalSignal, SignalDomain, WechslerFsiqBand } from './signals';
 import { makeSignal, sortSignals } from './signals';
 import { convergenceSourceOfTool, convergenceItemOf, idAdaptLevelOfEvent, ID_ADAPT_EVENT_KEY, type ConvergenceSource, type ConvergenceItem, type AdaptLevel } from './convergence';
-import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclusionRulingOf } from './exclusions'; // مالک‌های استثنایی (بند D)
+import { collectExclusions, exclusionsForTarget, exclusionPenaltyOf, needsExclusionRulingOf } from './exclusions';
 
 export const PROBES: ProbeDef[] = [
   { toolKey: 'ce-probe-read-v1', valueField: 'wcpm', gradeField: 'text_grade', norm: WCPM_NORM_50TH, fa: 'پروب روانی‌خواندن' },
@@ -61,7 +61,7 @@ const ANAMNESIS_V3_SIGNAL_SPEC: { fieldKey: string; sigKey: string; domain: Sign
   { fieldKey: 'school_change', sigKey: 'anam.school_change', domain: 'academic', faHead: 'تغییر مدرسه (سه سال اخیر)', valueOf: (l) => ({ 'هیچ': 0, 'یک بار': 0.33, 'دو بار': 0.67, 'سه بار یا بیشتر': 1 }[l] ?? null) }
 ];
 
-export function anamV3ValueOf(fieldKey: string, label: string): number | null { // صادره برای قواعد مبنا
+export function anamV3ValueOf(fieldKey: string, label: string): number | null {
   const spec = ANAMNESIS_V3_SIGNAL_SPEC.find((s) => s.fieldKey === fieldKey);
   return spec ? spec.valueOf(label) : null;
 }
@@ -73,7 +73,7 @@ export function anamnesisSignalsOf(event: EvidenceEvent | undefined): ClinicalSi
     const label = event.payload[spec.fieldKey]?.value;
     if (!label) continue;
     const value = spec.valueOf(label);
-    if (value === null) continue; // گزینهٔ خارج از قرارداد — نادیده (دادهٔ آینده‌پذیر)
+    if (value === null) continue;
     signals.push(makeSignal(spec.domain, spec.sigKey, value, 'anamnesis', `${spec.faHead}: ${label}`));
   }
   return sortSignals(signals);
@@ -123,7 +123,7 @@ function faNum(n: number): string {
   return String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
-export function wechslerProfileFactsOf(event: EvidenceEvent | undefined): { // صادره برای قواعد مبنا
+export function wechslerProfileFactsOf(event: EvidenceEvent | undefined): {
   fsiq: number | null;
   band: WechslerFsiqBand | null;
   indexScatter: number | null;
@@ -192,7 +192,7 @@ function payloadText(e: EvidenceEvent, keys: string[]): string {
 
 type BandColor = 'ok' | 'warn' | 'danger';
 
-export function ruleColor(rule: EvidenceRule, event: EvidenceEvent | undefined): BandColor | null { // صادره برای قواعد مبنا
+export function ruleColor(rule: EvidenceRule, event: EvidenceEvent | undefined): BandColor | null {
   if (!event) return null;
 
   if (rule.kind === 'probe') {
@@ -342,9 +342,6 @@ export interface InferOptions {
   now?: () => Date;
 }
 
-/* ۱.۲۵.۵۹ — والد-SDQ دو کلید دارد: قدیم sdq-parent (در رجیستری غیرفعال شد) و جدید ce-sdq-p-v1.
-   قواعد/ملاک‌ها/هم‌رأیی فقط کلید قدیمی را می‌شناسند؛ تازه‌ترین رویداد والد-SDQ برنده است و
-   فقط همان زیر کلید قدیم می‌ماند — نه قواعد بی‌داده می‌ماند نه دوبارشماری ساخته می‌شود. */
 function normalizeSdqParentKeys(done: EvidenceEvent[]): EvidenceEvent[] {
   const both = done.filter((e) => e.toolKey === 'sdq-parent' || e.toolKey === 'ce-sdq-p-v1');
   if (both.length === 0) return done;
@@ -357,7 +354,6 @@ function normalizeSdqParentKeys(done: EvidenceEvent[]): EvidenceEvent[] {
     .concat(winner);
 }
 
-// مجموعهٔ واقعیت‌های مشترک موتور و قواعد مبنا: یک ساختن، دو مصرف
 export interface EngineFacts {
   done: EvidenceEvent[];
   latest: Map<string, EvidenceEvent>;
@@ -383,7 +379,7 @@ export function engineFactsOf(events: EvidenceEvent[]): EngineFacts {
 
 export function runInference(events: EvidenceEvent[], options: InferOptions = {}): InferenceOutput {
   const facts = engineFactsOf(events);
-  const { latest, perTool, wEvent, wFacts, adapt, anamKey } = facts; // ساخت واقعیت‌ها یک‌جا
+  const { latest, perTool, wEvent, wFacts, adapt, anamKey } = facts;
   const now = options.now ?? (() => new Date());
 
   const seen = [...latest.keys()];
@@ -396,7 +392,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
   const referralFlags: string[] = [];
   const nextActionsSet = new Set<string>();
 
-  // مالک‌های استثنایی از دادهٔ موجود (شرح‌حال v3 + وکسلر + انطباق) یک‌بار در سطح پرونده
   const exclusionHits = collectExclusions({ anamV3: latest.get(ANAMNESIS_V3_KEY), fsiq: wFacts.fsiq, adaptLow: adapt === 'low' });
   const idPathActive = wFacts.fsiq !== null && wFacts.fsiq <= ID_PATH_MAX_FSIQ && adapt === 'low';
   if (idPathActive) {
@@ -426,9 +421,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       toolKeys.add(ruleSet.consensus.parent);
       toolKeys.add(ruleSet.consensus.teacher);
     }
-    /* ۱.۲۷.۱۰۴ — قواعد شرح‌حال به نسخهٔ زندهٔ v3 سیم‌کشی شده‌اند؛ پل دادهٔ قدیمی: اگر مجموعهٔ ابزارها به v3
-       وابسته است، کلید مؤثر شرح‌حال (v3 یا در نبودش v2ِ پرونده‌های قدیمی) هم شمرده می‌شود تا
-       رویدادهای بازنشستهٔ v2 همچنان شاهد بالینی معتبر باشند (سازگاری بایت‌به‌بایت t4-baseline). */
     if (toolKeys.has(ANAMNESIS_V3_KEY)) toolKeys.add(anamKey);
     const hasData = [...toolKeys].some((k) => {
       const e = latest.get(k);
@@ -454,7 +446,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     };
     let score = 0;
     for (const rule of ruleSet.evidence) {
-      if (rule.kind === 'anamnesis') continue; // با پرچم هدف‌محور پایین
+      if (rule.kind === 'anamnesis') continue;
       if (rule.kind === 'wechsler' && ruleSet.targetKey === 'slow_learner') continue;
       if (rule.kind === 'probe' || rule.kind === 'wechsler') {
         const color = ruleColor(rule, latest.get(rule.toolKey));
@@ -482,7 +474,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
         const color = ruleColor(rule, event);
         if (color !== null) {
           noteSource(rule.toolKey, color === rule.band);
-          break; // یک رویداد کافی است — منبع تکراری معنا ندارد
+          break;
         }
       }
     }
@@ -567,7 +559,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     }
 
     const dsm = DSM_RECORDS[ruleSet.targetKey];
-    // مالک‌های استثنایی مرتبط با همین هدف: کسر رتبهٔ وزن‌دار + سقف اطمینان + ملاک D
     const targetHits = exclusionsForTarget(exclusionHits, ruleSet.targetKey);
     const exPenalty = exclusionPenaltyOf(targetHits);
     const needsRuling = needsExclusionRulingOf(targetHits);
@@ -575,8 +566,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     if (dsm) {
       for (const criterion of dsm.criteria) {
         let status = criterionStatus(criterion.id, ruleSet, perTool);
-        // بند D: مالک پررنگ یعنی D برآورده نیست؛ مالک هشداری فقط حالت «نامعلوم» را ناقص می‌کند
-        // و پاسخ صریح کلینیشن دست‌نخورده می‌ماند — مسدودسازی نیست، عدالت رتبه‌ای است
         if (criterion.group === 'D' && targetHits.length) {
           const exFa = targetHits.map((x) => `${x.titleFa} — ${x.evidenceFa}`);
           if (needsRuling) status = { ...status, status: 'not_met', exclusionsFa: exFa };
@@ -590,8 +579,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
 
     const missingFa: string[] = [];
     for (const toolKey of ruleSet.nextInstrument) {
-      /* ۱.۲۷.۱۰۴ — ارجاع nextInstrument از نسخهٔ ۲ بازنشسته‌شده به نسخهٔ ۳ برگشت؛ دادهٔ قدیمی v2
-         همان گیت را سیراب می‌کند تا برای پرونده‌های قدیمی پیام «هنوز گرفته نشده» صادر نشود. */
       const satisfied = latest.has(toolKey) || (toolKey === ANAMNESIS_V3_KEY && latest.has(ANAMNESIS_V2_KEY));
       if (!satisfied) {
         const probe = probeDefOf(toolKey);
@@ -599,7 +586,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
       }
     }
 
-    // سقف اطمینان: با مالک پررنگ، «زیاد» به «متوسط» محدود می‌شود — رد استثنا پیش از اطمینان بالا
     const confidence: ConfidenceLevel =
       score >= CONFIDENCE_THRESHOLDS.high ? 'زیاد' : score >= CONFIDENCE_THRESHOLDS.medium ? 'متوسط' : 'کم';
     const ruledConfidence: ConfidenceLevel = needsRuling && confidence === 'زیاد' ? 'متوسط' : confidence;
@@ -640,7 +626,6 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     convergenceMap.set(ruleSet.targetKey, { positive: srcPositive, data: srcData });
   }
 
-  // رتبه با کسرِ وزن‌دار مالک استثنایی: رقیبِ بی‌مالک جلو می‌افتد (اثر مستقیم بر رتبه)
   hypotheses.sort((a, b) =>
     (b.score - b.exclusionPenalty) - (a.score - a.exclusionPenalty) ||
     b.criteriaSummary.met - a.criteriaSummary.met
@@ -675,7 +660,7 @@ export function runInference(events: EvidenceEvent[], options: InferOptions = {}
     dataCoverage: { seen, seenTitles },
     referralFlags: [...new Set(referralFlags)].slice(0, 10),
     anamnesisSignals,
-    exclusions: exclusionHits // همهٔ مالک‌های فعال برای نوار اطلاع رابط
+    exclusions: exclusionHits
   };
   return { ...output, convergence };
 }

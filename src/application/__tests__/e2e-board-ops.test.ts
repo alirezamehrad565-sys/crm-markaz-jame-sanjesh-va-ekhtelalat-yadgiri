@@ -47,9 +47,6 @@ async function createSoon(api: Api) {
   return apptOf(res);
 }
 
-/* ۱.۱۸.۰ — سیستم موازی «وضعیت عملیاتی» (آمد/نیامد/شروع و اتمام جلسه) به‌کلی حذف شد؛
-   حضور و غیاب تک‌دانش‌آموزی تنها مرجع است. این گیت‌ها تضمین می‌کنند مسیر حذف‌شده
-   واقعاً بسته است و بورد فقط با حضور کار می‌کند. */
 describe('گیت ۱.۱۸.۰ — بستن مسیر وضعیت عملیاتی', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
@@ -105,7 +102,7 @@ describe('بورد — نوبت، تماس سریع و یادداشت روز', (
   });
 
   it('ایجاد نوبت با note: null — 200/201 و ذخیرهٔ NULL (nullish)', async () => {
-    const start = tehranTodayAt(13, 0); // — ایمن به گذر نیمه‌شب (قبلاً offset 120min flaky بود)
+    const start = tehranTodayAt(13, 0);
     const res = await mgr.post('/api/appointments', { ...apptBody(ALI_ID, start, 45, [STUDENT1_ID]), note: null });
     expect(res.status).toBe(201);
     expect(apptOf(res).note ?? null).toBeNull();
@@ -165,11 +162,11 @@ describe('بورد روز کاری درمانگر (scope به خودش)', () => 
     const mineId = apptOf(mine).id;
 
     const board = boardBody(await thr.get('/api/working-day'));
-    expect(board.staff.length).toBe(1); // فقط ستون خودش
+    expect(board.staff.length).toBe(1);
     expect(board.staff[0].staffId).toBe(ALI_ID);
     expect(board.staff[0].appointments.map((a) => a.id)).toContain(mineId);
     const allIds = [...board.staff.flatMap((s) => s.appointments.map((a) => a.id)), ...board.unassigned.map((a) => a.id)];
-    expect(allIds).not.toContain(apptOf(theirs).id); // نوبت همکار دیده نمی‌شود
-    expect(board.sessionStats.total).toBe(1); // آمار فقط نوبت‌های خودش
+    expect(allIds).not.toContain(apptOf(theirs).id);
+    expect(board.sessionStats.total).toBe(1);
   });
 });

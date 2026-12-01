@@ -13,7 +13,7 @@ export {
 } from './pure';
 export { registerExerciseBankRoutes, sendBaleDocument } from './routes';
 export {
-  FOCUS_TREE, // درخت هدف کتابخانهٔ کارت (پردازش اطلاعات + کارکردهای اجرایی)
+  FOCUS_TREE,
   expandFocusKeys,
   isValidFocusKey,
   focusLabel,

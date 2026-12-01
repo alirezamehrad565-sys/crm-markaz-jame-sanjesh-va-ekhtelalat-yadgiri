@@ -1,5 +1,3 @@
-// آزمون‌های اقتباس jsPsych-timelines/go-nogo (MIT) — ۱.۲۵.۳۴
-// تمرین تعاملی «تا موفقیت» + خلاصهٔ پایان + نگاشت stimulus_duration — خالص و بدون DOM
 import { describe, it, expect } from 'vitest';
 import {
   GO_NOGO_TEXT,
@@ -15,10 +13,8 @@ import { FORBIDDEN_TEXT_PATTERNS } from '../pure';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** منبع ماژول گونوگو — برای گیت‌های تک‌منبع شخصیت (M2) */
 const gonogoSrc = readFileSync(join(__dirname, '../../../../public/assets/play/kinds/gonogo.js'), 'utf8');
 
-/** همهٔ متن‌های ممکن ماژول — برای لینت واژه‌های ممنوع */
 function allTextOutputs(): string[] {
   const out: string[] = [];
   for (const v of Object.values(GO_NOGO_TEXT)) {
@@ -44,7 +40,6 @@ describe('تمرین تعاملی — آینهٔ حلقهٔ retry بستهٔ jsP
     expect(practiceLimitOf('go', null as unknown as number)).toBe(10000);
     expect(practiceLimitOf('nogo', undefined as unknown as number)).toBe(3000);
     expect(practiceLimitOf('go', 5000)).toBe(5000);
-    // بیرون بازهٔ امن → پیش‌فرض نوع‌بازی
     expect(practiceLimitOf('go', 100)).toBe(10000);
     expect(practiceLimitOf('nogo', 999999)).toBe(3000);
     expect(practiceLimitOf('nogo', 500)).toBe(3000);
@@ -78,10 +73,10 @@ describe('خلاصهٔ پایان (debrief) — نگاشت createDebrief با ق
   it('دقت = نمرهٔ سرور (فقط train) بر کل نمره‌خورده — اعداد فارسی', () => {
     const html = debriefMarkup({ scored_total: 10, scored_correct: 8, median_rt: 654 }, null);
     expect(html).toContain('play-debrief');
-    expect(html).toContain('٪'); // ٪۸۰
+    expect(html).toContain('٪');
     expect(html).toContain('۸۰');
-    expect(html).toContain('۰٫۷ ثانیه'); // Math.round(654/100)/10
-    expect(html).not.toMatch(/[0-9]/); // هیچ رقم لاتین در خروجی
+    expect(html).toContain('۰٫۷ ثانیه');
+    expect(html).not.toMatch(/[0-9]/);
   });
 
   it('بدون median_rt معتبر فقط خط دقت می‌آید — بی‌خط ثانیه', () => {
@@ -108,9 +103,9 @@ describe('مدت نمایش محرک — نگاشت stimulus_duration بستهٔ
 
   it('مقدار بیرون بازهٔ امن (زیر ۱۵۰ یا دروازهٔ پنجره) → سقوط امن به نمایش کامل', () => {
     expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 100 } })).toBeNull();
-    expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 1460 } })).toBeNull(); // > 1500-50
-    expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 1450 } })).toBe(1450); // == w-50 مجاز
-    expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 5900 } })).toBeNull(); // > پنجرهٔ override
+    expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 1460 } })).toBeNull();
+    expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 1450 } })).toBe(1450);
+    expect(stimulusHideMsFor({}, { params: { ...base.params, stimulus_duration_ms: 5900 } })).toBeNull();
   });
 
   it('override پنجرهٔ آیتم هم ملاک سقف است — همان قرارداد windowMsFor', () => {
@@ -134,13 +129,10 @@ describe('هویت ماهی و خرچنگ — محرک‌های وکتور مو�
     const crab = stimSvg({ shape: 'crab', color: 'blue' });
     expect(fish).toContain('<svg');
     expect(crab).toContain('<svg');
-    // هویت M2: وکتور حالت idle از scene.js — ژست ثابت و آرام برای آزمون؛
-    // بدنهٔ ماهی از نقطهٔ ۱۴٫۶۲ و لاک خرچنگ از مرکز ۶۲٫۵۸ می‌آید
     expect(fish).toContain('M14 62');
-    expect(fish).toContain('Q26 70 34 66'); // لبخند جوهری — شخصیت M2
+    expect(fish).toContain('Q26 70 34 66');
     expect(crab).toContain('M34 58 a28 22');
-    expect(crab).toContain('M52 48 a3.5 3.5'); // ساقه‌چشم جوهری
-    // تک‌منبع: محرک آزمون از HERO_VECTORS می‌آید نه کپی محلی
+    expect(crab).toContain('M52 48 a3.5 3.5');
     expect(gonogoSrc).toContain('SHAPES.fish = HERO_VECTORS.fish');
     expect(gonogoSrc).toContain("from '../scene.js'");
   });

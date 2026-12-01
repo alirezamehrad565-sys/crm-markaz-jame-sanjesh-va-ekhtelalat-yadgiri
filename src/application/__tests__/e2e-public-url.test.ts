@@ -1,9 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, createStudent } from '../../test/harness';
 
-// ─── رگرسیون «آدرس عمومی سایت تنظیم نشده»: PUBLIC_BASE_URL خالی نباید ارسال چک‌لیست را بشکند ───
-// ریشهٔ باگ پروداکشن: PUBLIC_BASE_URL = "" در wrangler.toml → buildEnv رشتهٔ خالی را پاس می‌داد
-// → mintFillLink خطای ConflictError «آدرس عمومی سایت تنظیم نشده است» می‌داد.
 
 function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;

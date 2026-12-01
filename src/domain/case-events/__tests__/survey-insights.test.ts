@@ -1,9 +1,3 @@
-/**
- * واحد ۱.۲۵.۶۱ — موتور خالص تابلوی نظرسنجی‌ها (survey-insights)
- * ریاضی شاخص‌ها بدون دیتابیس: پنجرهٔ جاری/قبلی، NPS استاندارد (٪مروجان − ٪منتقدان)،
- * برش‌های روند (۷روزه→روزانه، ۳۰/۹۰روزه→۶ برش)، تفکیک فرم، کارنامهٔ درمانگران،
- * دسته‌بندی تماتیک متن‌ها و شمار معلق/مهلت‌گذشته.
- */
 import { describe, it, expect } from 'vitest';
 import {
   applySurveyStructuredAnalysis, buildSurveyInsights, buildSurveyStructuredInsight,
@@ -68,7 +62,7 @@ describe('classifySurveyNote — تم‌ها و نشانهٔ منفی', () => {
 describe('buildSurveyInsights — ریاضی تابلو', () => {
   const rows = [
     row({ id: 'a', createdAt: iso(0), center: 100, therapist: 75, progress: 100, nps: 9, staffId: 'st-1', staffName: 'درمانگر یک' }),
-    row({ id: 'b', kind: 'progress', createdAt: iso(40), center: 50, therapist: 100, progress: 75, nps: 6, staffId: null, staffName: null }), // دورهٔ قبلِ ۳۰روزه
+    row({ id: 'b', kind: 'progress', createdAt: iso(40), center: 50, therapist: 100, progress: 75, nps: 6, staffId: null, staffName: null }),
     row({ id: 'c', kind: 'progress', createdAt: iso(2), answered: false, center: null, therapist: null, progress: null, nps: null, staffId: 'st-2', staffName: 'درمانگر دو' }),
     row({ id: 'd', createdAt: iso(1), answered: false, expired: true, center: null, therapist: null, progress: null, nps: null, staffId: 'st-1', staffName: 'درمانگر یک' }),
     row({ id: 'e', createdAt: iso(3), note: 'نوبت‌ها دیر شروع می‌شد', center: 60, therapist: 50, progress: 40, nps: 3, staffId: 'st-2', staffName: 'درمانگر دو' })
@@ -77,17 +71,14 @@ describe('buildSurveyInsights — ریاضی تابلو', () => {
   it('جاری/قبلی با ریاضی دقیق — NPS شاخص استاندارد', () => {
     const ins = buildSurveyInsights(rows, { days: 30, now: NOW });
     expect(ins.window.days).toBe(30);
-    // جاری: a (پاسخ)، c (معلق)، d (مهلت‌گذشته)، e (پاسخ) — b چهل روز پیش است
     expect(ins.current.sent).toBe(4);
     expect(ins.current.filled).toBe(2);
     expect(ins.current.response_rate).toBe(0.5);
-    expect(ins.current.center_avg).toBe(80); // (۱۰۰+۶۰)/۲
+    expect(ins.current.center_avg).toBe(80);
     expect(ins.current.therapist_avg).toBeCloseTo(62.5, 2);
     expect(ins.current.progress_avg).toBe(70);
-    expect(ins.current.nps_avg).toBe(6); // (۹+۳)/۲
-    // مروجان: یک (۹) · منتقدان: یک (۳) → شاخص صفر
+    expect(ins.current.nps_avg).toBe(6);
     expect(ins.current.nps_index).toBe(0);
-    // قبلی: فقط b
     expect(ins.previous.sent).toBe(1);
     expect(ins.previous.filled).toBe(1);
     expect(ins.previous.center_avg).toBe(50);
@@ -100,15 +91,14 @@ describe('buildSurveyInsights — ریاضی تابلو', () => {
     expect(ins.by_kind.discharge.filled).toBe(2);
     expect(ins.by_kind.progress.sent).toBe(1);
     expect(ins.by_kind.progress.filled).toBe(0);
-    // درمانگر دو: یک پاسخ (e) + یک معلق (c) — مرتب بر پایهٔ پاسخ‌ها
     const t2 = ins.therapists.find((t) => t.therapist_id === 'st-2')!;
     expect(t2.sent).toBe(2);
     expect(t2.filled).toBe(1);
     expect(t2.response_rate).toBe(0.5);
     expect(t2.therapist_avg).toBe(50);
     expect(t2.nps_avg).toBe(3);
-    expect(ins.pending_open).toBe(1); // c
-    expect(ins.pending_expired).toBe(1); // d
+    expect(ins.pending_open).toBe(1);
+    expect(ins.pending_expired).toBe(1);
   });
 
   it('تم‌ها: «نوبت‌دهی» با یک منفی؛ متن منفی شمرده می‌شود', () => {
@@ -138,10 +128,6 @@ describe('buildSurveyInsights — ریاضی تابلو', () => {
   });
 });
 
-/* ─── ۱.۲۷.x — تحلیل ساختاری نظرسنجی خانواده ───
-   فیکسچر بریده‌شده از ساختار واقعی «فرم ارزیابی عملکرد حسی _فرم خانواده» (t-9fa42a382d):
-   آیتم دودویی بله=۱/خیر=۰ با subscaleId، زیرمقیاس‌های excludeFromTotal و بدون باند؛
-   یک آیتم مقیاس ۰-۲ با برچسب هم افزوده شده تا مسیر scaleLabels پوشش داده شود */
 const SURVEY_SUBS: CaseEventSubscale[] = [
   { id: 'sub_touch', name: 'بخش اول: حس لمس', excludeFromTotal: true, bands: null },
   { id: 'sub_oral', name: 'بخش دوم: حس دهانی', excludeFromTotal: true, bands: null },
@@ -157,8 +143,6 @@ const SURVEY_FIELDS: CaseEventField[] = [
   { key: 'v1', label: 'گویه وستیبولار یک', type: 'scale', scaleMax: 2, scaleLabels: ['هرگز', 'گاهی', 'همیشه'], subscaleId: 'sub_vest' },
   { key: 'v2', label: 'گویه وستیبولار دو', type: 'scale', scaleMax: 2, scaleLabels: ['هرگز', 'گاهی', 'همیشه'], subscaleId: 'sub_vest' }
 ];
-/* مقدار خام آیتم «single» = اندیس گزینه در scoredOptions (گزینهٔ صفر همینجا «بله» است) —
-   هم‌قرارداد fillByFamily که اندیس را می‌فرستد و itemScoreOf نمرهٔ گزینه را می‌خواند */
 const SURVEY_VALUES: Record<string, number> = { t1: 0, t2: 0, t3: 1, o1: 0, o2: 1, v1: 2, v2: 0 };
 
 describe('surveyConcernLevelOf — آستانه‌های توصیفی', () => {
@@ -183,7 +167,7 @@ describe('buildSurveyStructuredInsight — فرم چندحیطه‌ای با ز�
     expect(ins.items).toBe(7);
     expect(ins.answered).toBe(7);
     expect(ins.concerning).toBe(4);
-    expect(ins.concern_pct).toBe(57); // ۴/۷ ≈ ۵۷٪
+    expect(ins.concern_pct).toBe(57);
     expect(ins.level).toBe('high');
     expect(ins.level_label).toBe('بالا');
   });
@@ -192,8 +176,8 @@ describe('buildSurveyStructuredInsight — فرم چندحیطه‌ای با ز�
     const ins = buildSurveyStructuredInsight(SURVEY_FIELDS, SURVEY_VALUES, SURVEY_SUBS)!;
     expect(ins.flagged.map((f) => f.key)).toEqual(['t1', 't2', 'o1', 'v1']);
     expect(ins.flagged[0]).toEqual({ key: 't1', question: 'گویه لمس یک', answer: 'بله' });
-    expect(ins.flagged[3].answer).toBe('همیشه'); // برچسب نمرهٔ ۲ مقیاس
-    expect(ins.flagged.some((f) => f.key === 'v2')).toBe(false); // پاسخ صفر نشانه نیست
+    expect(ins.flagged[3].answer).toBe('همیشه');
+    expect(ins.flagged.some((f) => f.key === 'v2')).toBe(false);
   });
 
   it('تفسیر صریحاً توصیفی و بدون هنجار — بیشترین حیطه‌ها را نام می‌برد', () => {

@@ -120,7 +120,7 @@ export interface TrendAttendanceRow {
 }
 
 export function weekStartOfYmd(ymd: string): string {
-  const wd = iranianWeekdayOfYmd(ymd); // عدد ۰ تا ۶
+  const wd = iranianWeekdayOfYmd(ymd);
   return addDaysYmd(ymd, -wd);
 }
 
@@ -154,8 +154,6 @@ export function buildWeeklyTrend(
     else b.sessions++;
   }
 
-  /* ۱.۱۸.۰ — متریک «جلسات تکمیل‌شده» بر پایهٔ حضور و غیاب بازنویسی شد:
-     نوبت غیرلغو که همهٔ دانش‌آموزانِ غیرلغویش حاضر/تأخیرند = برگزارشده. */
   const byAppt = new Map<string, TrendAttendanceRow[]>();
   for (const r of attendance) {
     if (r.apptStatus === 'cancelled') continue;

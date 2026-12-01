@@ -1,26 +1,7 @@
-// ویزارد «پیکربندی اولیه اتصال ابری» (فاز C — سند docs/rust/server-cloud-update-design.md §۲-۵/§۶ فاز C
-// + فاز D1 «انسانی‌سازی»: واژگان رسمی UI — Worker→«مرکز ابری»، توکن CF→«کلید کلادفلر»،
-// secret→«رمز اتصال»، D1→«پایگاه‌داده ابری»؛ گام A1 متن وب + گام done پیوند «وب مرکز ابری»
-// وقتی webEnabled — هیچ تغییر قرارداد API و هیچ تغییر نام تابع، فقط متن‌ها)
-// پس از نصب تازه هیچ مسیر UIای برای اتصال این نود به ابر (یا ساخت مرکز ابری) نبود — این نما همان جریان
-// پیکربندی اولیه است: سه گزینهٔ گام انتخاب (choice) → اتصال به مرکز ابری موجود (existing/B1) یا
-// ساخت مرکز ابری تازه با کلید کلادفلر (create/A1) → کارت وضعیت (done). ردکردن = «فقط محلی» بی‌قفل
-// (قانون سند §۲-۵: هر زمان از پنل سلامت قابل انجام است).
-// قرارداد بک‌اند: GET/POST/DELETE /api/instance-sync/config + POST run-now +
-// POST provision/verify {token} → {ok, accounts:[{id,name}]} + POST provision {token, accountId?, name}
-// → {ok, workerUrl, authSecret, nodeSetupToken, workerName, d1Name, steps[]} — authSecret فقط
-// یک‌بار در پاسخ می‌آید و «فقط دسکتاپ» است (حالت وب ۵۰۱ با پیام فارسی). ذخیرهٔ secret فقط Rust:
-// invoke('cloud_secret_set') — الگوی desktopSecretChannel پنل سلامت؛ بیرون پوستهٔ میز گارد کامل.
-// نگاشت‌ها تابع خالص بی‌DOM (الگوی cloudSyncStateView) تا بی‌ماک سنگین آزمون شوند
-// (src/__tests__/front-cloud-setup.test.ts)؛ renderCloudSetup همهٔ وابستگی‌ها را تزریقی می‌گیرد
-// {api, invoke, toast, confirmModal, formModal, navigate}. هیچ CSS تازه‌ای ندارد — فقط کلاس‌های
-// موجود (card/badge/form-grid/btn/…) — بودجهٔ CSS مرز سقف است. این ماژول فقط از مسیر روتر lazy
-// می‌آید (#/cloud-setup در app.js — import داینامیک؛ گیت بودجهٔ کارایی: boot_js_gz/eager_modules).
 import { api } from '../api.js';
 import { el, icon, confirmModal, formModal, toast, lockBtn } from '../ui.js';
 import { fa, formatJalaliDateTime } from '../format.js';
 
-/* ── ثابت‌های ویزارد ─────────────────────────────────────────────────────────── */
 
 export const CLOUD_SETUP_STEPS = ['choice', 'existing', 'create', 'done'];
 
@@ -31,31 +12,21 @@ export const CLOUD_SETUP_HEADINGS = {
   done: 'اتصال ابری ثبت شد'
 };
 
-/** سه گزینهٔ گام انتخاب — متن‌ها واژگان رسمی فاز D1 (مرکز ابری/کلید اتصال/پایگاه‌داده ابری) */
 export const CLOUD_SETUP_CHOICES = [
   { key: 'existing', icon: 'link', title: 'اتصال به مرکز ابری موجود', desc: 'مرکز ابری که قبلاً ساخته شده؛ آدرس و رمز اتصال آن را وارد می‌کنید.', button: 'اتصال به مرکز موجود…' },
   { key: 'create', icon: 'upload', title: 'ساخت مرکز ابری با کلید کلادفلر', desc: 'نام دلخواه (فقط انگلیسی) و کلید کلادفلر؛ مرکز ابری و پایگاه‌داده ابری روی حساب خودتان ساخته می‌شود.', button: 'ساخت مرکز ابری تازه…' },
   { key: 'local', icon: 'save', title: 'فقط محلی', desc: 'بدون ابر؛ هر زمان از پنل سلامت می‌توانید اتصال بسازید.', button: 'فقط محلی می‌مانم' }
 ];
 
-/** پیام skip — قانون سند: ردکردن هرگز قفل نمی‌کند؛ ورود بعدی به ابر باز است (متن فاز D1) */
 export const CLOUD_SETUP_SKIP_MESSAGE = 'فقط محلی — هر زمان از پنل سلامت می‌توانید اتصال بسازید.';
 
-/** فلگ skip سشن‌محلی (بدون قفل — قانون سند)؛ بنر داشبورد هم همین کلید را می‌خواند */
 export const CLOUD_SETUP_SKIP_KEY = 'cs.cloudSetupSkipped';
 
 const SECRET_MASK = '●●●●●●●●';
 
-/** قرارداد نام ورکر — تصمیم قطعی کارفرما §۵-۶: فقط انگلیسی کوچک، بدون تبدیل اسلاگ فارسی */
 const WORKER_NAME_RE = /^[a-z][a-z0-9-]{1,61}$/;
 
-/* ── توابع خالص بی‌DOM (الگوی cloudSyncStateView) ─────────────────────────────── */
 
-/**
- * فاز C — اعتبارسنجی زندهٔ کلاینت نام ورکر: خالی/کوتاه/بلند/غیرمعتبر با پیام فارسی و
- * پیش‌نمایش نام نهایی با پیشوند markaz- (تصمیم §۵-۶: نام غیرمعتبر در فرم رد می‌شود).
- * هر ورودی غایب/خراب بی‌کرش است.
- */
 export function cloudWorkerNameView(raw) {
   const name = typeof raw === 'string' ? raw.trim() : '';
   if (!name) return { ok: false, code: 'empty', message: 'نام مرکز ابری خالی است — یک نام انگلیسی کوتاه بدهید (مثال: shoba).', preview: null };
@@ -67,16 +38,11 @@ export function cloudWorkerNameView(raw) {
   return { ok: true, code: 'ok', message: null, preview: `markaz-${name}` };
 }
 
-/**
- * فاز C — نمایش رمز یک‌بارمصرف: فقط یک‌بار آشکار (revealed=true) و بعد ماسک —
- * بی‌رمز/غایب/خراب هم ماسک بی‌کرش.
- */
 export function cloudSecretDisplayView(secret, revealed) {
   if (revealed !== true) return SECRET_MASK;
   return typeof secret === 'string' && secret ? secret : SECRET_MASK;
 }
 
-/** مُهر ISO یا unix ثانیه → جلالی فارسی؛ ورودی غایب/خراب → null بی‌کرش (الگوی cloudSyncAtView) */
 function cloudSetupAtView(at) {
   if (typeof at === 'string') {
     const ms = Date.parse(at);
@@ -92,7 +58,6 @@ function cloudSetupAtView(at) {
   return null;
 }
 
-/** جمع دو جهت آخرین هم‌گامی → «↑۲۳ ↓۴۱»؛ ورودی غایب/خراب → null (الگوی سبک cloudCountsView) */
 function cloudSetupCountsDetail(ls) {
   const num = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.round(n) : 0; };
   const sum = (m) => (m && typeof m === 'object' ? Object.values(m).reduce((a, b) => a + num(b), 0) : 0);
@@ -101,12 +66,6 @@ function cloudSetupCountsDetail(ls) {
   return push > 0 || pull > 0 ? `↑${fa(push)} ↓${fa(pull)}` : null;
 }
 
-/**
- * فاز C — مُهر سبک وضعیت اتصال ابری برای ویزارد — هم‌قرارداد با cloudSyncStateView پنل سلامت
- * (نگاشت کامل با جزئیات per-table همان‌جاست؛ این نسخهٔ کم‌حجم برای چانک lazy ویزارد است —
- * الگوی pill بوت که نگاشت سربرگ را آینه می‌کند). تقدم: unconfigured → schema → running →
- * نتیجهٔ آخرین هم‌گامی (synced/error/offline) → انتظار اولین هم‌گامی → نامشخص. بی‌کرش.
- */
 export function cloudSetupStatusView(status) {
   if (!status || typeof status !== 'object') return { badge: 'badge--neutral', dot: 'dot--neutral', label: 'وضعیت نامشخص', detail: null };
   if (status.configured !== true) return { badge: 'badge--neutral', dot: 'dot--neutral', label: 'اتصال ابری تنظیم نشده', detail: null };
@@ -128,10 +87,6 @@ export function cloudSetupStatusView(status) {
   return { badge: 'badge--neutral', dot: 'dot--neutral', label: 'وضعیت نامشخص', detail: null };
 }
 
-/**
- * فاز C — هر خطای درگاه/پوسته → پیام فارسی واحد ویزارد: ۵۰۱ = فقط-دسکتاپ (قرارداد provision)،
- * ۴۰۱/۴۰۳ = دسترسی، بی‌status = پیام خودِ خطا (پرتاب‌های داخلی) یا پیام شبکه؛ بقیه = پیام سرور.
- */
 export function cloudSetupErrorView(err) {
   const status = Number(err?.status);
   if (Number.isFinite(status) && status > 0) {
@@ -143,10 +98,6 @@ export function cloudSetupErrorView(err) {
   return msg ?? 'اتصال به موتور محلی برقرار نشد — روشن‌بودن موتور و اینترنت را بررسی و دوباره تلاش کنید.';
 }
 
-/**
- * فاز C — مدل خالص ویزارد برای گام فعلی: انتخاب‌ها/فرم B1/زنجیرهٔ A1 (accounts، پیش‌نمایش نام،
- * گام secret یک‌بارمصرف)/کارت done — همه از state نرمال‌شده؛ ورودی غایب/خراب → گام choice بی‌کرش.
- */
 export function cloudSetupView(state) {
   const s = state && typeof state === 'object' ? state : {};
   const step = CLOUD_SETUP_STEPS.includes(s.step) ? s.step : 'choice';
@@ -179,7 +130,6 @@ export function cloudSetupView(state) {
     const revealed = phase === 'secret' && s.secretRevealed === true && s.secretMasked !== true;
     out.create = {
       phase,
-      // فاز D1 — متن A1: وب مرکز ابری همان نرم‌افزار در مرورگر است (همین آدرس)
       webNote: 'مرکز ابری ساخته می‌شود و وب آن هم فعال است — همان نرم‌افزار، در مرورگر، با همین آدرس.',
       accounts: Array.isArray(s.accounts)
         ? s.accounts.filter((a) => a && typeof a === 'object' && a.id != null && typeof a.name === 'string' && a.name)
@@ -201,7 +151,6 @@ export function cloudSetupView(state) {
     };
   } else if (step === 'done') {
     out.status = cloudSetupStatusView(s.status);
-    // فاز D1 — پیوند «وب مرکز ابری» فقط وقتی اتصال با آدرس https ثبت شده است (مدل خالص webEnabled)
     const url = typeof s.status?.url === 'string' ? s.status.url : null;
     out.web = {
       enabled: s.status?.configured === true && url !== null && url.startsWith('https://'),
@@ -211,29 +160,22 @@ export function cloudSetupView(state) {
   return out;
 }
 
-/* ── skip «فقط محلی» — فلگ سشن‌محلی، بدون قفل (قانون سند §۲-۵) ─────────────────── */
 
-/** ردکردن ویزارد: فلگ سشن می‌نویسد (بنر داشبورد این سشن خاموش می‌ماند) و پیام فارسی برمی‌گرداند؛
- *  هرگز localStorage قفل نمی‌نویسد — قانون سند: اتصال هر زمان از پنل سلامت باز است. */
 export function markCloudSetupSkipped() {
-  try { globalThis.sessionStorage?.setItem?.(CLOUD_SETUP_SKIP_KEY, '1'); } catch { /* بی‌قفل — قانون سند */ }
+  try { globalThis.sessionStorage?.setItem?.(CLOUD_SETUP_SKIP_KEY, '1'); } catch {}
   return CLOUD_SETUP_SKIP_MESSAGE;
 }
 
-/** آیا در این سشن skip شده؟ — بی‌storage → false بی‌کرش */
 export function cloudSetupSkippedInSession() {
   try { return globalThis.sessionStorage?.getItem?.(CLOUD_SETUP_SKIP_KEY) === '1'; } catch { return false; }
 }
 
-/* ── کانال راز پوستهٔ میز — الگوی cloudSecretInvoke پنل سلامت (گارد کامل؛ SPA هرگز نمی‌شکند) ── */
 
-/** کانال __TAURI__ در دسترس است؟ — فعال‌سازی فیلد رمز و دکمه‌های فقط-دسکتاپ */
 export function cloudSecretChannelAvailable() {
   const tauri = globalThis.__TAURI__;
   return Boolean(tauri && typeof tauri.invoke === 'function');
 }
 
-/** فرمان راز روی پوستهٔ میز (cloud_secret_set/…) با گارد کامل؛ بیرون دسکتاپ → {ok:false, reason} */
 export async function defaultCloudSecretInvoke(command, args) {
   try {
     const tauri = globalThis.__TAURI__;
@@ -245,20 +187,11 @@ export async function defaultCloudSecretInvoke(command, args) {
   }
 }
 
-/* ── جریان‌های قراردادی (ترتیب فراخوانی‌ها عین مأموریت فاز C؛ deps تزریقی برای آزمون بی‌ماک سنگین) ── */
 
-/** پوشش پاکت پاسخ — الگوی unwrap کارت ابری: {data:…} باز می‌شود */
 function unwrapPacket(res) {
   return res?.data && typeof res.data === 'object' ? res.data : res;
 }
 
-/**
- * جریان B1 — «اتصال به ورکر موجود»: ترتیب قراردادی POST config → invoke cloud_secret_set →
- * POST run-now (الگوی فرم «پیکربندی اتصال» کارت ابری). بدون کانال میز (حالت وب) رمز رد
- * می‌شود (تنظیم آن فقط Rust است) ولی اتصال ذخیره و سینک فرمان می‌گیرد — با پیام صریح.
- * فاصلهٔ سینک: کف ۱ دقیقه؛ کمتر/خراب → بدون interval_ms (پیش‌فرض سرور ۱۰ دقیقه). شکست →
- * Error با پیام فارسی (فرم مودال باز می‌ماند — الگوی errBox).
- */
 export async function saveExistingConnection(deps, input) {
   const body = { url: input.url };
   const minutes = Number(input.minutes);
@@ -276,16 +209,6 @@ export async function saveExistingConnection(deps, input) {
     : 'اتصال ابری ذخیره شد — اولین هم‌گامی فرمان گرفت.';
 }
 
-/**
- * گام ۱ زنجیرهٔ A1 — وارسی توکن و فهرست حساب‌ها: POST provision/verify {token} →
- * {ok, accounts:[{id,name}]}؛ پاکت غایب/ناقص → accounts خالی بی‌کرش.
- */
-/**
- * فاز E (۱.۲۷.۱۸ — خواست کارفرما) — کشف مرکزهای ابری موجود با کلید کلادفلر:
- * POST provision/discover {token} → {accounts, workers:[{name,urls[]}], databases}.
- * خروجی تخت: هر دامنهٔ عمومی یک گزینهٔ {name,url}. کلید هرگز ذخیره نمی‌شود — فقط همین فراخوان.
- * پاکت غایب/ناقص → فهرست‌های خالی بی‌کرش (عین الگوی verifyProvisionToken).
- */
 export async function discoverCloudCandidates(deps, token) {
   const res = await deps.api.post('/api/instance-sync/provision/discover', { token });
   const data = unwrapPacket(res);
@@ -308,11 +231,6 @@ export async function verifyProvisionToken(deps, token) {
   return { ok: data?.ok === true, accounts };
 }
 
-/**
- * گام ۲ زنجیرهٔ A1 — ساخت ورکر: POST provision {token, accountId?, name} → پاکت کامل
- * {ok, workerUrl, authSecret, nodeSetupToken, workerName, d1Name, steps[]}؛ فیلدهای
- * ناآشنا → null/[] بی‌کرش (authSecret فقط یک‌بار در این پاسخ است).
- */
 export async function provisionNewWorker(deps, input) {
   const body = { token: input.token, name: input.name };
   if (input.accountId) body.accountId = input.accountId;
@@ -329,11 +247,6 @@ export async function provisionNewWorker(deps, input) {
   };
 }
 
-/**
- * گام پایانی زنجیرهٔ A1 — «ذخیره و اتصال»: ترتیب قراردادی invoke cloud_secret_set(authSecret) →
- * POST config {url} → POST run-now. رمز پیش از config ذخیره می‌شود تا اگر اتصال وسط راه شکست،
- * رمز یک‌بارمصرف از دست نرفته باشد (کاربر از پنل سلامت ادامه می‌دهد). شکست → Error فارسی.
- */
 export async function connectProvisionedWorker(deps, input) {
   const out = await deps.invoke('cloud_secret_set', { secret: input.authSecret });
   if (!out || out.ok !== true) {
@@ -344,18 +257,6 @@ export async function connectProvisionedWorker(deps, input) {
   return 'مرکز ابری ساخته شد و اتصال ثبت شد — اولین هم‌گامی فرمان گرفت.';
 }
 
-/* ── رندر ویزارد (DOM) — همهٔ وابستگی‌ها تزریقی؛ پیش‌فرض‌ها = ماژول‌های واقعی ──────────
-   فاز D2 (خواست کارفرما: «کل جریان پیکربندی ابری داخل کارت ابریِ پنل سلامت») — رندر به
-   mountCloudSetup(root, deps, opts) منتقل شد: همان state machine و همان بخش‌های
-   choice/existing/create/done/clone، داخل هر root دلخواه. دو میزبان، یک پیاده‌سازی:
-   • renderCloudSetup (مسیر روتر #/cloud-setup — دیپ‌لینک) = فقط سیم‌کشی به همین تابع؛
-   • کارت «اتصال ابری» پنل سلامت (health-panel.js) با opts.compact=true سوار می‌کند —
-     بدون عنوان صفحهٔ h2 و پانویسِ آن (برای کارت)، بقیه عیناً همان.
-   opts.onDone: پس از رسیدن به گام done (ذخیره و اتصال موفق/کلون) یک‌بار صدا زده می‌شود —
-   میزبان با آن ناحیه را می‌بندد و کارت را تازه می‌کند؛ شنوندهٔ خراب هرگز ویزارد را نمی‌کشد.
-   خروجی = تابع unmount (الگوی stopTimer پنل): رندرهای بعدی را خنثی می‌کند و root را خالی
-   می‌گذارد؛ دو بار صدا زدنش هم بی‌خطر است. هیچ تغییر قرارداد API و هیچ منطق بازنویسی‌شده —
-   فقط سیم‌کشی و گارد تخریب. */
 export function mountCloudSetup(root, deps = {}, opts = {}) {
   const d = {
     api: deps.api && typeof deps.api === 'object' ? deps.api : api,
@@ -369,8 +270,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
   const onDone = typeof opts.onDone === 'function' ? opts.onDone : null;
   const desktopSecret = cloudSecretChannelAvailable();
 
-  // فاز D2 — گارد تخریب: پس از unmount هیچ رندر درجا (paint ناشی از refreshStatus درجای
-  // مانده) روی root بی‌میزبان انجام نمی‌شود — الگوی «نما رندر دوباره شده» پنل سلامت
   let disposed = false;
 
   const state = {
@@ -387,19 +286,17 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     result: null
   };
 
-  // عنوان صفحه (h2 + پانویس) فقط برای میزبان تمام‌صفحه (مسیر #/cloud-setup) — حالت compact کارت آن را نمی‌خواهد
   const pageHead = compact ? null : el('div', { class: 'page-head' },
     el('h2', { class: 'page-head__title' }, 'پیکربندی اتصال ابری'),
     el('p', { class: 'page-head__desc' }, 'ویزارد پیکربندی اولیه — اتصال این دستگاه به مرکز ابری، ساخت مرکز ابری تازه روی حساب کلادفلر خودتان، یا ادامهٔ فقط-محلی. هر زمان از پنل سلامت هم می‌توانید اتصال را بسازید یا عوض کنید.')
   );
 
-  /** سیم‌کشی میزبان — رسیدن به گام done (ذخیره و اتصال موفق / کلون کامل) را اطلاع می‌دهد */
   function notifyDone() {
     if (!onDone) return;
-    try { onDone(); } catch { /* شنوندهٔ خراب میزبان هرگز ویزارد را نمی‌کشد */ }
+    try { onDone(); } catch {}
   }
 
-  const resultLine = el('div', { style: { marginBottom: 'var(--sp-4)' }, hidden: true, role: 'status', 'aria-live': 'polite' }); /* ui-005 ۱.۲۷.۸۳ — نتیجهٔ ویزارد به فناوری یاری‌رسان اعلام می‌شود */
+  const resultLine = el('div', { style: { marginBottom: 'var(--sp-4)' }, hidden: true, role: 'status', 'aria-live': 'polite' });
 
   function setResult(tone, text) {
     state.result = { tone, text };
@@ -412,7 +309,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     resultLine.hidden = true;
   }
 
-  /** وضعیت اتصال ابری — نرم: خطا → null → کارت «نامشخص» (بی‌کرش) */
   async function refreshStatus() {
     try {
       const res = await d.api.get('/api/instance-sync/status');
@@ -436,11 +332,10 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     );
   }
 
-  /* ── گام انتخاب (choice) — سه کارت ── */
   function choiceAction(key) {
     clearResult();
     if (key === 'local') {
-      const msg = markCloudSetupSkipped(); // فلگ سشن‌محلی — بدون قفل (قانون سند)
+      const msg = markCloudSetupSkipped();
       setResult('info', msg);
       d.toast(msg, 'info');
       return;
@@ -475,7 +370,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     );
   }
 
-  /* ── کلون از ابر — عین الگوی کارت ابری پنل سلامت: تأیید دوبله → POST clone {confirm:true} ── */
   async function cloneFromCloudAction() {
     const okFirst = await d.confirmModal({
       title: 'کلون از ابر',
@@ -502,7 +396,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
       state.step = 'done';
       await refreshStatus();
       paint();
-      notifyDone(); // فاز D2 — میزبان (کارت ابری) ناحیه را می‌بندد و کارت را تازه می‌کند
+      notifyDone();
     } catch (err) {
       const msg = cloudSetupErrorView(err);
       d.toast(msg, 'error');
@@ -510,7 +404,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     }
   }
 
-  /* ── گام B1 (existing) — فرم سه‌فیلدی عین «پیکربندی اتصال» کارت ابری + کلون از ابر ── */
   function openExistingForm() {
     const { form } = d.formModal({
       title: 'اتصال به مرکز ابری موجود',
@@ -523,8 +416,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
       submitLabel: 'ذخیره و اتصال',
       secondary: { label: 'کلون از ابر…', onClick: () => cloneFromCloudAction() },
       onSubmit: async (values) => {
-        // فاز E (۱.۲۷.۱۸) — آدرس خالی + کلید کلادفلر = کشف خودکار؛ اولویت با markaz-*
-        // (قرارداد provision) وگرنه اولین دامنهٔ عمومی؛ چندگانه → اولی و اطلاع با toast
         let url = String(values.url ?? '').trim();
         const cfToken = String(values.cf_token ?? '').trim();
         if (!url && cfToken) {
@@ -534,7 +425,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
           url = pick.url;
           d.toast(`آدرس از کلادفلر یافت شد: ${pick.url} (${pick.name})`, 'success');
         }
-        // URL با نگاشت مشترک پیکربندی ابر اعتبارسنجی می‌شود؛ خطا → errBox فرم و ماندن مودال باز
         const { normalizeWorkerUrl } = await import('../../../../src/cloud-setup/verify.ts');
         const nm = normalizeWorkerUrl(url);
         if (!nm.ok) throw new Error(nm.message);
@@ -547,19 +437,18 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
             secretChannel: desktopSecret
           });
         } catch (err) {
-          throw new Error(cloudSetupErrorView(err)); // errBox فارسی — مودال باز می‌ماند
+          throw new Error(cloudSetupErrorView(err));
         }
         d.toast(msg, 'success');
         setResult('ok', msg);
         state.step = 'done';
         await refreshStatus();
         paint();
-        await refreshStatus(); // پس از run-now — وضعیت زندهٔ دوم
+        await refreshStatus();
         paint();
-        notifyDone(); // فاز D2 — میزبان (کارت ابری) ناحیه را می‌بندد و کارت را تازه می‌کند
+        notifyDone();
       }
     });
-    // حالت وب — فیلد رمز غیرفعال؛ مقدار هرگز خوانده/فرستاده نمی‌شود (گارد کانال)
     if (!desktopSecret) {
       const secretInput = form.querySelector('input[name="secret"]');
       if (secretInput) { secretInput.disabled = true; secretInput.placeholder = '—'; }
@@ -590,8 +479,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     );
   }
 
-  /* ── گام A1 (create) — فرم توکن + نام با اعتبارسنجی زنده → وارسی توکن → انتخاب حساب →
-     ساخت ورکر → گام secret یک‌بارمصرف → ذخیره و اتصال ── */
   async function verifyTokenAction(btn) {
     await lockBtn(btn, async () => {
       try {
@@ -599,7 +486,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
         if (!out.ok) throw new Error('کلید تأیید نشد — مقدار کلید را از داشبورد کلادفلر دوباره بررسی کنید.');
         if (out.accounts.length === 0) throw new Error('روی این کلید حسابی یافت نشد — مجوز Account Settings:Read را بررسی کنید.');
         state.accounts = out.accounts;
-        state.selectedAccountId = out.accounts[0].id; // تک‌حساب از پیش انتخاب است؛ چندحساب با کلیک عوض می‌شود
+        state.selectedAccountId = out.accounts[0].id;
         state.createPhase = 'accounts';
         setResult('info', out.accounts.length > 1
           ? `${fa(out.accounts.length)} حساب روی این کلید پیدا شد — حساب مقصد را انتخاب کنید.`
@@ -622,7 +509,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
         }
         state.provisioned = packet;
         state.createPhase = 'secret';
-        state.secretRevealed = true; // فقط همین یک‌بار آشکار — الگوی «به کاربر یک‌بار نشان داده می‌شود»
+        state.secretRevealed = true;
         state.secretMasked = false;
         d.toast(`مرکز ابری «${packet.workerName ?? 'نام نامشخص'}» ساخته شد`, 'success');
         setResult('ok', `مرکز ابری «${packet.workerName ?? 'نام نامشخص'}» ساخته شد — پایگاه‌داده ابری ${packet.d1Name ?? '—'}؛ رمز اتصال را همین حالا جایی امن نگه دارید.`);
@@ -644,7 +531,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
         state.step = 'done';
         await refreshStatus();
         paint();
-        notifyDone(); // فاز D2 — میزبان (کارت ابری) ناحیه را می‌بندد و کارت را تازه می‌کند
+        notifyDone();
       } catch (err) {
         const msg = cloudSetupErrorView(err);
         d.toast(msg, 'error');
@@ -735,7 +622,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
         )
       );
     }
-    // فرم — توکن + نام با اعتبارسنجی زندهٔ کلاینت (بدون repaint حین تایپ؛ بدون CSS تازه)
     const tokenInput = el('input', { class: 'input', type: 'password', name: 'cf_token', autocomplete: 'off', style: { direction: 'ltr', unicodeBidi: 'plaintext' } });
     const tokenHint = el('div', { class: 'field__hint' }, cloudSetupView(state).create.tokenHint);
     const nameInput = el('input', { class: 'input', type: 'text', name: 'worker_name', placeholder: 'مثال: shoba', autocomplete: 'off' });
@@ -790,8 +676,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     );
   }
 
-  /* ── گام done — کارت وضعیت (همان پاکت status) + خط «وب مرکز ابری» (فقط وقتی webEnabled)
-       با پیوند بازکردنی + «رفتن به پنل سلامت» ── */
   function doneSection() {
     const v = cloudSetupView(state);
     return el('div', { class: 'card card__body--flush', style: { marginBottom: 'var(--sp-4)' } },
@@ -803,7 +687,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
       ),
       el('div', { class: 'card__body--flush' },
         statusRows(state.status),
-        // فاز D1 — خط «وب مرکز ابری: <آدرس>» فقط وقتی webEnabled (اتصال ثبت‌شده با آدرس https)
         v.web.enabled && v.web.url
           ? el('div', { class: 'ob-row' },
               el('div', { class: 'ob-row__main' },
@@ -829,7 +712,7 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
   }
 
   function paint() {
-    if (disposed) return; // فاز D2 — پس از unmount هیچ رندر درجای مانده انجام نمی‌شود
+    if (disposed) return;
     const v = cloudSetupView(state);
     const parts = [];
     if (v.step === 'choice') parts.push(choiceSection());
@@ -837,7 +720,6 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
     else if (v.step === 'create') parts.push(createSection());
     else parts.push(doneSection());
     if (!compact && pageHead) {
-      // ستون فرم ۷۲۰px — ویزارد فرم‌محور در میانهٔ صفحه می‌نشیند (compact کارت ابری، عرض خودش را دارد)
       root.replaceChildren(el('div', { style: { maxWidth: '720px', marginInline: 'auto' } }, pageHead, resultLine, ...parts));
     } else {
       root.replaceChildren(resultLine, ...parts);
@@ -846,16 +728,12 @@ export function mountCloudSetup(root, deps = {}, opts = {}) {
 
   paint();
 
-  /** تخریب سوارشدن — الگوی stopTimer پنل: رندرهای بعدی خنثی و root خالی می‌شود؛ دوبار صدا زدن بی‌خطر است */
   return function unmountCloudSetup() {
     disposed = true;
     root.replaceChildren();
   };
 }
 
-/* فاز D2 — میزبان تمام‌صفحه (مسیر روتر #/cloud-setup — دیپ‌لینکِ لینک پانویس boot و بنر)
-   فقط سیم‌کشی است: همان root، همان deps، بدون compact؛ منطق ویزارد یک‌جا در mountCloudSetup است.
-   خروجی unmount نادیده گرفته می‌شود — تخریب مسیر روتر با replaceChildren روتر انجام می‌شود. */
 export function renderCloudSetup(root, _ctx, deps = {}) {
   return mountCloudSetup(root, deps, {});
 }

@@ -27,7 +27,6 @@ function templateLabel(t) {
   return TEMPLATE_LABELS[t] ?? t;
 }
 
-/* sectionCard قدیمی با makeSection درجای renderOutbox یکی شد (۱.۲۱.۰) */
 
 function recordRow(n, actionButton) {
   const meta = [];
@@ -36,14 +35,12 @@ function recordRow(n, actionButton) {
   if (n.sentAt) meta.push(`فرستاده‌شده: ${formatJalaliDateTime(n.sentAt)}`);
   if (n.attempts > 0) meta.push(`تلاش: ${fa(n.attempts)}`);
 
-  /* ۱.۲۵.۱۰ — ساختار کلاس‌دار: در موبایل متن و کنش‌ها دو ردیف می‌شوند (بدون له‌شدن)؛
-     متای خالی دیگر «—» بیهوده رندر نمی‌شود. */
   return el('div', { class: 'ob-row', dataset: { notifId: String(n.id) } },
     el('div', { class: 'ob-row__main' },
       el('div', { class: 'cell-main' }, templateLabel(n.template)),
       meta.length ? el('div', { class: 'cell-sub' }, meta.join(' · ')) : null,
       n.lastError
-        ? el('div', { class: 'cell-sub', style: { color: 'var(--danger)' } }, `خطا: ${n.lastError}`) /* fallback متریال حذف (S9-11) */
+        ? el('div', { class: 'cell-sub', style: { color: 'var(--danger)' } }, `خطا: ${n.lastError}`)
         : null
     ),
     el('div', { class: 'ob-row__side' },
@@ -54,7 +51,7 @@ function recordRow(n, actionButton) {
 }
 
 export async function renderOutbox(outlet) {
-  outlet.setAttribute('aria-busy', 'true'); /* ui-005 ۱.۲۷.۸۳ — اعلام بارگذاری به فناوری یاری‌رسان (الگوی reports.js) */
+  outlet.setAttribute('aria-busy', 'true');
   outlet.replaceChildren(skeletonState('list', 6));
   let data;
   try {
@@ -71,16 +68,10 @@ export async function renderOutbox(outlet) {
     return;
   }
 
-  /* —— ۱.۲۱.۰ جریان پیوسته (زبان ۱.۱۹/۱.۲۰): شِل صفحه یک‌بار مونت می‌شود؛
-     «ارسال فوری» ردیف خودش را جمع‌وشون می‌کند و بج‌های شمارش را درجا به‌روز می‌کند؛
-     «تلاش دوبارهٔ همه» فقط بدنهٔ سه بخش را بی‌صدا همگام می‌کند.
-     دیگر هیچ اکشنی کل صندوق را با اسکلت rebuild نمی‌کند. —— */
 
   const headBadge = el('span', { class: 'badge badge--neutral' });
   const sections = {};
 
-  /* ۱.۲۵.۱۰ — «تلاش دوبارهٔ همه» از پایین صفحه به سربرگِ همان بخش «ناموفق‌ها» رفت
-     (نزدیکی کنش به داده‌اش) — قبلاً دکمه‌ای رها در انتهای صفحه بود. */
   const retryAllBtn = el('button', { class: 'btn btn--soft btn--sm', style: { marginInlineStart: 'auto' }, onclick: (e) => lockBtn(e.currentTarget, retryAll) }, icon('refresh', 15), 'تلاش دوبارهٔ همه');
 
   function makeSection(key, title, hint, extraHead) {
@@ -114,7 +105,6 @@ export async function renderOutbox(outlet) {
       el('button', { class: 'btn btn--soft btn--sm', onclick: (e) => lockBtn(e.currentTarget, () => release(n)) }, icon('refresh', 15), 'تلاش دوباره'));
   }
 
-  /* حالت خالی هر بخش — پیام کنش‌دار هم‌قانون ⑥: چه شد + چه کنم (متنی — کنشِ بخش خالی نداریم) */
   function emptySectionText(key) {
     if (key === 'drafts') return 'اعلانی در انتظار نیست — اعلان‌های ثبت نوبت تا «ساعت ارسال» اینجا می‌مانند.';
     if (key === 'ready') return 'اعلانی آمادهٔ ارسال نیست — اعلان‌های بی‌درنگ پس از ثبت، در چرخهٔ بعدی همین‌جا رد می‌شوند.';
@@ -134,10 +124,9 @@ export async function renderOutbox(outlet) {
           : [emptySectionNode(key)])
       );
     }
-    updateBadges(); /* بج‌ها/هدر/دکمهٔ تلاش‌دوباره فقط از یک‌جا — منطق تکراری حذف شد */
+    updateBadges();
   }
 
-  /* فقط بج‌های شمارش و دکمهٔ تلاش‌دوباره — بدون دست‌زدن به بدنه‌ها (انیمیشن جمع‌شدن سالم می‌ماند) */
   function updateBadges() {
     for (const key of ['drafts', 'ready', 'failed']) {
       sections[key].countBadge.textContent = fa((data[key] ?? []).length);
@@ -146,7 +135,6 @@ export async function renderOutbox(outlet) {
     syncRetryBtn();
   }
 
-  /* پس از پایان انیمیشن جمع‌شدن، حالت خالی هر بخشی که تخلیه شده بنشیند */
   function paintEmptyIfDrained() {
     if (!outlet.isConnected) return;
     for (const key of ['drafts', 'ready', 'failed']) {
@@ -166,7 +154,6 @@ export async function renderOutbox(outlet) {
     try {
       await api.post(`/api/notifications/${n.id}/release`);
       toast('اعلان ارسال شد', 'success');
-      // — حذف محلی از بخش خودش + جمع‌شدن نرم همان ردیف؛ بج‌ها درجا
       for (const key of ['drafts', 'ready', 'failed']) {
         const arr = data[key] ?? [];
         const i = arr.findIndex((x) => x.id === n.id);
@@ -174,7 +161,7 @@ export async function renderOutbox(outlet) {
       }
       const row = outlet.querySelector(`[data-notif-id="${CSS.escape(String(n.id))}"]`);
       if (row) collapseRemove(row);
-      updateBadges(); // فقط بج‌ها درجا؛ بدنه‌ها و انیمیشن دست‌نخورده
+      updateBadges();
       setTimeout(paintEmptyIfDrained, 300);
     } catch (err) {
       toastError(err);
@@ -186,7 +173,7 @@ export async function renderOutbox(outlet) {
       const res = await api.post('/api/notifications/failed/retry');
       const retried = res.data ?? 0;
       toast(`تلاش دوباره برای ${fa(retried)} اعلان ناموفق انجام شد`, 'success');
-      data = (await api.get('/api/notifications/outbox')).data; // — همگام‌سازی بی‌صدا؛ بدون اسکلت
+      data = (await api.get('/api/notifications/outbox')).data;
       renderSections();
     } catch (err) {
       toastError(err);
@@ -195,7 +182,7 @@ export async function renderOutbox(outlet) {
 
   outlet.replaceChildren(
     el('div', { class: 'page-head' },
-      el('h2', { class: 'page-head__title' }, 'صندوق اعلان‌ها') /* S9-04 */,
+      el('h2', { class: 'page-head__title' }, 'صندوق اعلان‌ها'),
       headBadge,
       el('p', { class: 'page-head__desc' },
         'اعلان‌های ثبت نوبت تا «ساعت ارسال» (پیش‌فرض ۱۸:۰۰) پیش‌نویس می‌مانند؛ بقیه فوری می‌روند.')

@@ -243,7 +243,6 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     await writeState(chatId, state);
 
     const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
-    // یک کلیک روی هر تمرین → همهٔ فایل‌هایش ارسال می‌شود (جزئیات با exb:item در دسترس می‌ماند)
     const rows: InlineButton[][] = result.items.map((e, i) => [
       { text: truncateLabel(e.title), callbackData: `exb:get:${i}` }
     ]);
@@ -341,7 +340,6 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     return { text: renderTemplate(ok ? 'bot_file_sent' : 'bot_file_failed', { filename: file.filename }), buttons: back };
   }
 
-  // یک کلیک روی تمرین در فهرست → ارسال همهٔ فایل‌ها پشت‌سرهم + خلاصهٔ نتیجه
   async function sendAllFiles(chatId: string, idx: number): Promise<BotReply> {
     const state = await readState(chatId);
     const lite = state.ex?.[idx];
@@ -353,7 +351,6 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
         buttons: [[{ text: '↩ بازگشت', callbackData: state.back ?? 'exb:root' }]]
       };
     }
-    // کارت بی‌فایل → همان نمای جزئیات («فایل پیوست ندارد»)
     if (exercise.files.length === 0 && !exercise.file) return renderItem(chatId, idx);
 
     const targets: { id: string; filename: string }[] =

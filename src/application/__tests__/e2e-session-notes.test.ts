@@ -213,11 +213,11 @@ describe('فاز ۲ — audit، idempotent و پاک کردن', () => {
     expect(list.status).toBe(200);
     const items = (list.body as { data: Array<{ id: string; assigneeId: string; studentId: string | null; status: string; dueAt: string | null; title: string }> }).data;
     expect(items).toHaveLength(1);
-    expect(items[0].assigneeId).toBe(ALI_ID); // مسئول = نویسندهٔ گزارش
+    expect(items[0].assigneeId).toBe(ALI_ID);
     expect(items[0].studentId).toBe(STUDENT1_ID);
     expect(items[0].status).toBe('open');
-    expect(items[0].dueAt).toBeTruthy(); // مهلت پیش‌فرض +۷ روز
-    expect(items[0].title).toContain('علی'); // نام دانش‌آموز در عنوان
+    expect(items[0].dueAt).toBeTruthy();
+    expect(items[0].title).toContain('علی');
 
     const created = A.sql
       .prepare(`SELECT resource_id FROM audit_log WHERE action = 'followup.created' AND resource_type = 'followup'`)

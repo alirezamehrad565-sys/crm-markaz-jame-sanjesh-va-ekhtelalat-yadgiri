@@ -1,19 +1,3 @@
-/**
- * فاز C (A1) — آزمون کلاینت ساخت خودکار ورکر ابری (provision.ts) + دو مسیر فقط-مدیر desktop-routes
- *
- * بدون شبکه — api.cloudflare.com و خودِ ورکر تازه با fetchImpl ماک شبیه‌سازی می‌شوند (CF API فیک
- * که ترتیب/شکل هر فراخوانی را ثبت می‌کند). بند قراردادهای مأموریت فاز C که این‌جا بسته می‌شوند:
- *   ① ترتیب دقیق گام‌ها (وارسی → حساب → D1 → اسکیما → ورکر → دامنه → healthz → state)
- *   ② شکل درخواست‌ها — URLها حرف‌به‌حرف، multipart با metadata (main_module/compatibility_date/
- *      bindingهای DB/AUTH_SECRET/NODE_SETUP_TOKEN) و ماژول باندل مرکزی
- *   ③ D1 موجود با همین نام = استفاده (بدون فراخوانی ساخت)
- *   ④ نام فارسی/خالی/بیش‌ازحد → invalid_name با پیام فارسی، پیش از هر فراخوانی شبکه
- *   ⑤ قطعه‌بندی اسکیما: مرز «;»، سقف ۶۴KB، بدون قطعهٔ خالی، نقل‌قول/کامنت نشکند
- *   ⑥ redaction — steps و log هرگز توکن/secret ندارند، حتی هنگام شکست گام ۵
- *   ⑦ مسیر provision با binding غایب → ۵۰۱ فارسی (workerd/تولید وب)
- *   ⑧ سلامت نهایی — state با Bearer راز سشن تازه و هدر X-Device-Id قراردادی
- * عین الگوی runner.test.ts (db ماک هارنس، ستاپ کوتاه، سشن مدیر برای مسیرهای تغییرپذیر).
- */
 import { describe, it, expect } from 'vitest';
 import { createTestApp, silentLogger, asRole } from '../../../test/harness';
 import type { TestApp, Api } from '../../../test/harness';
@@ -30,7 +14,6 @@ import type { CloudProvisionIO, DiscoverResult, ProvisionResult, VerifyCloudResu
 import { buildAssetManifest } from '../assets';
 import type { WebAssetFile } from '../assets';
 
-// ─── دارایی‌های آزمون ───
 
 const CF_BASE = 'https://api.cloudflare.com/client/v4';
 const TOKEN = 'cf-token-abcdefgh';
@@ -40,10 +23,8 @@ const SUBDOMAIN = 'test-sub';
 const WORKER_NAME = 'markaz-clinic';
 const WORKER_URL = `https://${WORKER_NAME}.${SUBDOMAIN}.workers.dev`;
 
-/** باندل مرکزی فیک — فقط برای آپلود multipart */
 const CENTRAL_WORKER = "export default { async fetch() { return new Response('central-test'); } }\n";
 
-/** اسکیمای فیک با نشان تجمیع مایگریشن‌ها (همان الگوی build-installer-runtime) — ۳ مایگریشن */
 const SCHEMA = [
   '-- schema.sql — آزمون',
   '-- ===== migration: 0001_a.sql =====',
@@ -55,37 +36,30 @@ const SCHEMA = [
 ].join('\n');
 const EXPECTED_MIGRATIONS = schemaMigrationCount(SCHEMA);
 
-/** فاز D1 — دارایی‌های وب فیک (دو فایل؛ دومی با بک‌اسلش برای آزمون نرمال‌سازی مسیر) */
 const WEB_FILES: WebAssetFile[] = [
   { path: 'index.html', bytes: new TextEncoder().encode('<!doctype html><html><body>وب مرکزی</body></html>') },
   { path: 'assets\\app.js', bytes: new TextEncoder().encode('console.log("app")') }
 ];
 
-// ─── CF API فیک + ورکر تازه ───
 
 interface RecordedCall {
   url: string;
   method: string;
   init: RequestInit;
-  /** metadata جزء multipart گام ورکر — برای وارسی bindingها و آزمون redaction */
   metadata: Record<string, unknown> | null;
 }
 
 interface FakeOptions {
-  /** D1 با همین نام از قبل موجود است (مسیر reuse) */
   existingD1?: boolean;
-  /** شمارش مایگریشن پاسخ state ابر (پیش‌فرض هم‌خوان با SCHEMA) */
   appliedMigrations?: number;
-  /** بخشی از URL که باید شکست بخورد (CF API یا ورکر تازه) */
   failMatch?: string;
   failStatus?: number;
-  /** فاز D1 — پاسخ GET / چک وب: پیش‌فرض HTML سبز؛ false → JSON (آزمون شکست گام web) */
   webHtml?: boolean;
 }
 
 function makeCfFake(opts: FakeOptions = {}) {
   const calls: RecordedCall[] = [];
-  let uploadSeq = 0; // فاز D1 — شمارش آپلودهای دارایی برای jwt ترتیبی
+  let uploadSeq = 0;
   const failOf = (url: string): Response | null => {
     if (opts.failMatch && url.includes(opts.failMatch)) {
       return Response.json({ success: false, errors: [{ code: 971, message: 'شکست فیک' }] }, { status: opts.failStatus ?? 400 });
@@ -117,7 +91,6 @@ function makeCfFake(opts: FakeOptions = {}) {
       return Response.json({ success: true, result: [{ id: ACCOUNT_ID, name: ACCOUNT_NAME }] });
     }
     if (url === `${CF_BASE}/accounts/${ACCOUNT_ID}/workers/scripts/${WORKER_NAME}/assets-upload-session` && method === 'POST') {
-      // فاز D1 — manifest بدنه را می‌خواند و hashها را در دو bucket برمی‌گرداند (آینهٔ سشن واقعی)
       let manifest: Record<string, { hash: string }> = {};
       try {
         manifest = (JSON.parse(String(init?.body ?? '{}')) as { manifest?: typeof manifest }).manifest ?? {};
@@ -139,7 +112,6 @@ function makeCfFake(opts: FakeOptions = {}) {
           : { success: true, result: [] }
       );
     }
-    // فاز E (۱.۲۷.۱۸) — شاخه‌های کشف: دامنه‌های عمومی ورکرها + فهرست D1 (بدون query)
     if (url === `${CF_BASE}/accounts/${ACCOUNT_ID}/workers/domains` && method === 'GET') {
       return Response.json({
         success: true,
@@ -171,7 +143,6 @@ function makeCfFake(opts: FakeOptions = {}) {
       return new Response('ok', { status: 200 });
     }
     if (url === `${WORKER_URL}/` && method === 'GET') {
-      // فاز D1 — چک وب گام ۷: پیش‌فرض HTML سبز؛ webHtml:false → JSON (شکست فیک)
       return opts.webHtml === false
         ? Response.json({ ok: true })
         : new Response('<!DOCTYPE html><html lang="fa"><body>وب مرکزی</body></html>', {
@@ -189,7 +160,6 @@ function makeCfFake(opts: FakeOptions = {}) {
   return { calls, fetchImpl, workerUrl: WORKER_URL };
 }
 
-/** تصادفی قطعی برای secretها — خروجی می‌تواند در آزمون redaction سنجیده شود */
 function makeDeterministicRandom() {
   let seed = 0;
   return (n: number): Uint8Array => {
@@ -200,7 +170,6 @@ function makeDeterministicRandom() {
   };
 }
 
-/** ساعت جلورو — برای آزمون انقضای بودجهٔ سلامت بدون انتظار واقعی */
 function makeFastClock() {
   let t = 0;
   return () => (t += 60_000);
@@ -231,7 +200,6 @@ async function runProvision(opts: ProvisionOpts = {}): Promise<{ result: Provisi
   return { result, fake };
 }
 
-// ─── ①/② زنجیرهٔ کامل موفق — ترتیب گام‌ها و شکل درخواست‌ها ───
 
 describe('زنجیرهٔ کامل ساخت (fetchImpl ماک)', () => {
   it('ترتیب دقیق فراخوانی‌ها — CF API فقط روی api.cloudflare.com و ورکر تازه روی workers.dev', async () => {
@@ -254,11 +222,9 @@ describe('زنجیرهٔ کامل ساخت (fetchImpl ماک)', () => {
     expect(result.workerName).toBe(WORKER_NAME);
     expect(result.d1Name).toBe(`${WORKER_NAME}-db`);
     expect(result.workerUrl).toBe(WORKER_URL);
-    // steps قراردادی — همهٔ گام‌ها به‌ترتیب و همه سبز
     expect(result.steps.map((s) => s.step)).toEqual(['verify', 'accounts', 'd1', 'schema', 'worker', 'subdomain', 'health', 'state']);
     expect(result.steps.every((s) => s.ok)).toBe(true);
     expect(result.steps.every((s) => typeof s.ms === 'number')).toBe(true);
-    // secretها — ۳۲بایت base64url بدون وابستگی، حداقل ۱۶ کاراکتر (قرارداد AUTH_SECRET)
     expect(result.authSecret).toMatch(/^[A-Za-z0-9_-]{40,}$/);
     expect(result.nodeSetupToken).toMatch(/^[A-Za-z0-9_-]{40,}$/);
     expect(result.authSecret).not.toBe(result.nodeSetupToken);
@@ -318,7 +284,6 @@ describe('زنجیرهٔ کامل ساخت (fetchImpl ماک)', () => {
   });
 });
 
-// ─── ③ reuse-existing-D1 ───
 
 describe('D1 موجود با همین نام', () => {
   it('بدون فراخوانی ساخت؛ binding DB با شناسهٔ دیتابیس موجود بسته می‌شود', async () => {
@@ -333,7 +298,6 @@ describe('D1 موجود با همین نام', () => {
   });
 });
 
-// ─── ④ نام ورکر ───
 
 describe('نام ورکر — نرمال‌سازی و خطای فارسی', () => {
   it('پیشوند markaz- خودکار؛ نام پیشونددار دست‌نخورده؛ D1 = نام + -db', () => {
@@ -367,7 +331,6 @@ describe('نام ورکر — نرمال‌سازی و خطای فارسی', () 
   });
 });
 
-// ─── ⑤ قطعه‌بندی اسکیما ───
 
 describe('قطعه‌بندی اسکیما (chunkSchemaSql)', () => {
   const encoder = new TextEncoder();
@@ -388,7 +351,6 @@ describe('قطعه‌بندی اسکیما (chunkSchemaSql)', () => {
     for (const chunk of chunks) {
       expect(encoder.encode(chunk).length).toBeLessThanOrEqual(SCHEMA_CHUNK_BYTES);
     }
-    // هیچ قطعهٔ خالی
     expect(chunks.every((c) => c.trim().length > 0)).toBe(true);
   });
 
@@ -396,7 +358,6 @@ describe('قطعه‌بندی اسکیما (chunkSchemaSql)', () => {
     const chunks = chunkSchemaSql(
       `INSERT INTO t (a) VALUES ('x;y -- z');\n-- کامنت؛ با نقطه‌ویرگول؛ داخلی\nINSERT INTO u (a) VALUES (1);\n/* بلوک؛ با ; */\nCREATE TABLE w (id TEXT);`
     );
-    // سه دستور در یک قطعه — «;»های داخل نقل‌قول/کامنت جداکننده نشده‌اند
     expect(chunks.length).toBe(1);
     expect(chunks[0]).toContain("'x;y -- z'");
     expect(chunks[0]).toContain('بلوک');
@@ -409,7 +370,6 @@ describe('قطعه‌بندی اسکیما (chunkSchemaSql)', () => {
   });
 });
 
-// ─── ⑥ redaction ───
 
 describe('redaction — هیچ secret/توکنی در steps یا log', () => {
   it('مسیر موفق — steps و پیام‌های log عاری از راز و توکن', async () => {
@@ -426,7 +386,6 @@ describe('redaction — هیچ secret/توکنی در steps یا log', () => {
       expect(line).not.toContain(result.nodeSetupToken);
       expect(line).not.toContain(TOKEN);
     }
-    // metadata آپلود رازها را داشته — پس مقایسه معنا دارد
     const put = fake.calls.find((c) => c.method === 'PUT');
     expect(JSON.stringify(put!.metadata)).toContain(result.authSecret);
   });
@@ -441,7 +400,6 @@ describe('redaction — هیچ secret/توکنی در steps یا log', () => {
       expect(result.message).toContain('آپلود ورکر');
       expect(result.message).toContain('شکست فیک');
     }
-    // رازهای واقعاً تولیدشده در همان درخواست شکسته — از metadata ثبت‌شده استخراج
     const put = fake.calls.find((c) => c.method === 'PUT');
     const bindings = ((put!.metadata as { bindings: Array<{ text?: string }> }).bindings ?? []) as Array<{ text?: string }>;
     const secrets = bindings.map((b) => b.text ?? '').filter((s) => s.length > 0);
@@ -462,7 +420,6 @@ describe('redaction — هیچ secret/توکنی در steps یا log', () => {
   });
 });
 
-// ─── شکست‌های زودرس ───
 
 describe('شکست‌های گام‌های اول', () => {
   it('خطای CF در وارسی توکن — پیام فارسی + errors CF، گام verify', async () => {
@@ -506,7 +463,6 @@ describe('شکست‌های گام‌های اول', () => {
   });
 });
 
-// ─── فاز D1 — دارایی‌های وب (گام ۵‌الف + چک وب گام ۷) ───
 
 describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
   const runWithWeb = async (extra: { webAssets?: WebAssetFile[] | null; fakeOpts?: FakeOptions } = {}) => {
@@ -542,7 +498,6 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
       'state',
       'web'
     ]);
-    // ترتیب — سشن پس از آخرین قطعهٔ اسکیما و پیش از PUT ورکر
     const urls = fake.calls.map((c) => `${c.method} ${c.url}`);
     const sessionIdx = urls.findIndex((u) => u.includes('assets-upload-session'));
     const putIdx = urls.findIndex((u) => u === `PUT ${CF_BASE}/accounts/${ACCOUNT_ID}/workers/scripts/${WORKER_NAME}`);
@@ -550,12 +505,10 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
     expect(sessionIdx).toBeGreaterThan(queryIdx);
     expect(sessionIdx).toBeLessThan(putIdx);
     expect(urls.filter((u) => u.includes('/workers/assets/upload?base64=true')).length).toBe(2);
-    // سشن — manifest با همان hashهای قطعی buildAssetManifest
     const expected = await buildAssetManifest(WEB_FILES);
     const session = fake.calls.find((c) => c.url.includes('assets-upload-session'))!;
     expect((session.init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`);
     expect(JSON.parse(String(session.init.body)).manifest).toEqual(expected);
-    // آپلود — part به نام hash و مقدار base64 صحیح؛ Authorization با jwt سشن
     const hashToFile = new Map<string, Uint8Array>();
     for (const file of WEB_FILES) {
       const key = '/' + file.path.replace(/\\/g, '/');
@@ -571,7 +524,6 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
         expect(Uint8Array.from([...atob(form.get(hash) as string)].map((ch) => ch.charCodeAt(0)))).toEqual(bytes);
       }
     }
-    // متادیتای PUT — assets.jwt توکن پایانی و config SPA
     const put = fake.calls.find((c) => c.method === 'PUT' && c.url.endsWith(`/workers/scripts/${WORKER_NAME}`))!;
     expect(put.metadata).toMatchObject({
       assets: {
@@ -579,11 +531,9 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
         config: { html_handling: 'auto-trailing-slash', not_found_handling: 'single-page-application' }
       }
     });
-    // چک وب — GET / با Accept text/html
     const webCall = fake.calls.find((c) => c.url === `${WORKER_URL}/`);
     expect(webCall).toBeTruthy();
     expect((webCall!.init.headers as Record<string, string>).accept).toBe('text/html');
-    // redaction — jwt دارایی در steps/log نمی‌آید
     const blob = `${JSON.stringify(result.steps)}\n${logs.join('\n')}`;
     expect(blob).not.toContain('assets-session-jwt');
     expect(blob).not.toContain('assets-upload-jwt');
@@ -600,7 +550,6 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
     expect(fake.calls.some((c) => c.url === `${WORKER_URL}/`)).toBe(false);
     const put = fake.calls.find((c) => c.method === 'PUT' && c.url.endsWith(`/workers/scripts/${WORKER_NAME}`))!;
     expect((put.metadata as { assets?: unknown }).assets).toBeUndefined();
-    // سازگار عقب — گام‌ها همان هشت‌گام قبلی و یادداشت skip در log
     expect(result.steps.map((s) => s.step)).toEqual(['verify', 'accounts', 'd1', 'schema', 'worker', 'subdomain', 'health', 'state']);
     expect(logs.join('\n')).toContain('چک وب رد شد');
   });
@@ -649,7 +598,6 @@ describe('فاز D1 — زنجیره با دارایی‌های وب', () => {
   });
 });
 
-// ─── گام وارسی تنها (verifyCloudToken) ───
 
 describe('verifyCloudToken — بدون هیچ پرویژن', () => {
   it('وارسی + فهرست حساب‌ها؛ هیچ فراخوانی D1/worker نمی‌زند', async () => {
@@ -693,7 +641,6 @@ describe('verifyCloudToken — بدون هیچ پرویژن', () => {
   });
 });
 
-// ─── ⑦ مسیرهای فقط-مدیر desktop-routes ───
 
 function provisionIo(): CloudProvisionIO {
   return {
@@ -738,7 +685,6 @@ describe('مسیرهای provision در desktop-routes', () => {
     expect(data.workerName).toBe(WORKER_NAME);
     expect(data.d1Name).toBe(`${WORKER_NAME}-db`);
     expect(data.steps.length).toBe(8);
-    // هیچ ردیف وضعیت محلی نوشته نشده — این مسیر فقط می‌سازد و برمی‌گرداند
   });
 
   it('verify از مسیر — فهرست حساب‌ها و بدون هیچ پرویژن (binding غایب بی‌اثر است)', async () => {
@@ -787,12 +733,10 @@ describe('مسیرهای provision در desktop-routes', () => {
   });
 
   it('لاگر silentLogger در مسیر مستقیم هم بی‌راز می‌ماند — سانتی‌نل ساده', () => {
-    // redaction در provision.ts تضمین شده؛ این سانتی‌نل فقط ثابت می‌کند ماژول بدون خطا بار می‌شود
     expect(silentLogger('t')).toBeTruthy();
   });
 });
 
-// ─── فاز E (۱.۲۷.۱۸) — کشف استقرار ابری موجود با توکن (خواست کارفرما: «ورکر رو پیدا کنه») ───
 
 describe('کشف استقرار ابری موجود (discoverCloudDeployment)', () => {
   it('مسیر موفق — گروه‌بندی دامنه‌ها بر پایهٔ ورکر + فهرست D1؛ توکن در پاسخ/لاگ نمی‌آید', async () => {
@@ -810,14 +754,12 @@ describe('کشف استقرار ابری موجود (discoverCloudDeployment)', 
       {
         name: WORKER_NAME,
         account_id: ACCOUNT_ID,
-        // مرتب‌سازی الفبایی — دامنهٔ سفارشی قبل از workers.dev
         urls: [`https://markaz-clinic.example.com`, `https://${WORKER_NAME}.${SUBDOMAIN}.workers.dev`]
       }
     ]);
     expect(result.databases).toEqual([{ name: `${WORKER_NAME}-db`, id: 'db-existing', account_id: ACCOUNT_ID }]);
     expect(JSON.stringify(result)).not.toContain(TOKEN);
     expect(logs.join('\n')).not.toContain(TOKEN);
-    // ترتیب فراخوانی: وارسی → حساب → دامنه‌ها → D1
     const urls = fake.calls.map((c) => c.url);
     expect(urls.indexOf(`${CF_BASE}/user/tokens/verify`)).toBeLessThan(urls.indexOf(`${CF_BASE}/accounts`));
     expect(urls.some((u) => u.endsWith('/workers/domains'))).toBe(true);

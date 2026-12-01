@@ -1,66 +1,25 @@
-/**
- * فاز C (A1) — کلاینت ساخت خودکار ورکر ابری (docs/rust/first-run-and-cloud.md §۳ — جدول گام‌های CF API)
- *
- * جای اجرا: دو مسیر فقط-مدیر در desktop-routes روی موتور محلی. دارایی‌ها (باندل مرکزی +
- * schema.sql) از binding CLOUD_PROVISION می‌آید (adapter/server.mjs — makeCloudProvision) و
- * این فایل هیچ خواندن فایلی ندارد؛ فقط به api.cloudflare.com و خودِ ورکر تازه درخواست می‌زند.
- *
- * قراردادهای قطعی مأموریت فاز C:
- *   • زنجیرهٔ گام‌ها دقیقاً سند §۳: وارسی توکن → حساب → D1 (موجود = استفاده) → اسکیما
- *     قطعه‌قطعه → (فاز D1: گام ۵‌الف دارایی‌های وب — Static Assets) آپلود ورکر (multipart) →
- *     دامنهٔ workers.dev → سلامت + وارسی state با Bearer (+ فاز D1: چک وب GET /).
- *   • راز سشن ابر = binding AUTH_SECRET ورکر (runtime-secret — حداقل ۱۶ کاراکتر) → گام پایانی
- *     GET /api/instance-sync/state با Bearer همین راز و هدر X-Device-Id قراردادی.
- *   • نام ورکر فقط انگلیسی ^[a-z][a-z0-9-]{1,61}$ — پیشوند «markaz-» خودکار (تصمیم §۵-۶:
- *     کد پیچیده نشود؛ نام فارسی → خطای فارسی روشن، بدون تبدیل اسلاگ). D1 = نام ورکر + «-db».
- *   • قطعه‌بندی schema در مرز «;» با سقف ۶۴KB — پورت الگوی scripts/check-d1-compat.mjs
- *     (جداکنندهٔ cf_deploy.rs: نقل‌قول تک، کامنت خطی و بلوکی). خطای هر قطعه با شمارهٔ قطعه
- *     توقف می‌شود، بدون محتوای قطعه.
- *   • secretها: crypto.getRandomValues ۳۲بایت base64url — وابستگی صفر (فقط fetch/WebCrypto
- *     استاندارد). ساعت/تصادفی تزریقی‌اند تا آزمون بی‌شبکه باشد.
- *   • redaction: در steps و log هرگز توکن/secret نمی‌آید — جایی که راز موضوع است فقط «***».
- */
-
-// ─── ثابت‌های قرارداد ───
-
 const CF_API_BASE = 'https://api.cloudflare.com/client/v4';
-/** سقف هر قطعهٔ POST /d1/query — قرارداد مأموریت: قطعه‌های ≤۶۴KB در مرز «;» */
 export const SCHEMA_CHUNK_BYTES = 64 * 1024;
-/** نشان تجمیع مایگریشن‌ها در schema.sql (الگوی build-installer-runtime) — مبنای schema_match */
 const MIGRATION_MARKER = '-- ===== migration: ';
-/** بودجهٔ سلامت ورکر تازه — ~۳۰ ثانیه retry (گام ۷ سند) */
 const HEALTH_TIMEOUT_MS = 30_000;
 const HEALTH_RETRY_MS = 1_000;
-/** شناسهٔ قراردادی برای فراخوانی state پس از provision — با DEVICE_ID_PATTERN هستهٔ سرویس سازگار است */
 const PROVISION_DEVICE_ID = 'provision-check';
-/** نام ماژول ورودی باندل مرکزی — هم نام فایل multipart، هم main_module در metadata */
 const CENTRAL_MODULE_NAME = 'central-worker.js';
-/** تاریخ سازگاری قطعی آپلود ورکر (گام ۵ سند) */
 const COMPATIBILITY_DATE = '2025-01-01';
-/** الگوی نام ورکر — قرارداد کلادفلر + پیشوند اجباری markaz- (تصمیم §۵-۶) */
 export const WORKER_NAME_PATTERN = /^[a-z][a-z0-9-]{1,61}$/;
 export const WORKER_NAME_PREFIX = 'markaz-';
 
 import { uploadWebAssets } from './assets';
 import type { WebAssetFile } from './assets';
 
-// ─── پل دارایی‌ها (binding CLOUD_PROVISION) ───
 
-/**
- * شکل binding CLOUD_PROVISION (adapter/server.mjs — makeCloudProvision). دو خوانندهٔ
- * بی‌آرگومان روی دو فایل ثابت نصب؛ هر دو غایب → null → مسیر provision «۵۰۱» می‌دهد.
- * فاز D1 — readWebAssets اختیاری است (makeWebAssetsReader): غایب/null/خالی = ساخت بدون
- * دارایی وب (سازگار عقب — خطا نیست).
- */
 export interface CloudProvisionIO {
   readCentralWorker(): Promise<string | null>;
   readSchemaSql(): Promise<string | null>;
   readWebAssets?(): Promise<WebAssetFile[] | null>;
 }
 
-// ─── شکل‌های قرارداد ───
 
-/** یک گام گزارش‌شده — هیچ مقدار secretی در detail نمی‌آید */
 export interface ProvisionStep {
   step: string;
   ok: boolean;
@@ -81,20 +40,16 @@ export interface CloudflareError {
 export interface ProvisionSuccess {
   ok: true;
   workerUrl: string;
-  /** راز سشن ابر (binding AUTH_SECRET ورکر) — یک‌بار به کاربر نشان داده می‌شود */
   authSecret: string;
-  /** توکن یک‌بارمصرف POST /admin/setup مرکز — یک‌بار به کاربر نشان داده می‌شود */
   nodeSetupToken: string;
   workerName: string;
   d1Name: string;
   steps: ProvisionStep[];
-  /** فاز D1 — نشان «وب فعال»: GET / پاسخ HTML داد (فقط وقتی دارایی وب آپلود شده بود) */
   webEnabled: boolean;
 }
 
 export interface ProvisionFailure {
   ok: false;
-  /** گام متوقف‌شده — «name» یعنی رد پیش از هر فراخوانی شبکه */
   step: string;
   kind:
     | 'invalid_name'
@@ -108,7 +63,6 @@ export interface ProvisionFailure {
     | 'schema_mismatch'
     | 'assets_error';
   message: string;
-  /** جزئیات خطای CF (گام verify و…) — بدون هیچ مقدار secret */
   errors?: CloudflareError[];
   steps: ProvisionStep[];
 }
@@ -116,38 +70,25 @@ export interface ProvisionFailure {
 export type ProvisionResult = ProvisionSuccess | ProvisionFailure;
 
 export interface ProvisionDeps {
-  /** تزریق آزمون — پیش‌فرض fetch سراسری */
   fetchImpl?: (input: string, init?: RequestInit) => Promise<Response>;
-  /** باندل مرکزی از binding CLOUD_PROVISION */
   centralWorker: string;
-  /** اسکیمای تجمیعی از binding CLOUD_PROVISION */
   schemaSql: string;
-  /**
-   * فاز D1 — فایل‌های وب (public) از binding CLOUD_PROVISION (makeWebAssetsReader).
-   * null/غایب/خالی = بدون دارایی: وب بالا نمی‌آید و چک وب گام ۷ رد می‌شود — خطا نیست
-   * (سازگار عقب با نصب‌های بدون public).
-   */
   webAssets?: WebAssetFile[] | null;
   name: string;
-  /** توکن API کلادفلر — فقط به api.cloudflare.com می‌رود و هرگز در خروجی/لاگ نمی‌آید */
   token: string;
   accountId?: string;
   log?: (message: string) => void;
   now?: () => number;
-  /** تزریق آزمون تصادفی — پیش‌فرض crypto.getRandomValues */
   random?: (bytes: number) => Uint8Array;
 }
 
-// ─── نام ورکر — نرمال‌سازی و خطای فارسی ───
 
 export type WorkerNameOutcome =
   | { ok: true; workerName: string; d1Name: string }
   | { ok: false; kind: 'invalid_name'; message: string };
 
-/** پیشوند markaz- خودکار (اگر کاربر نداد) + اعتبارسنجی الگوی فقط-انگلیسی */
 export function normalizeWorkerName(raw: unknown): WorkerNameOutcome {
   const input = typeof raw === 'string' ? raw.trim() : '';
-  // پیشوند تنها یعنی نامی داده نشده — همان خطای «نام خالی» با راهنمای فارسی
   if (!input || input === WORKER_NAME_PREFIX) {
     return {
       ok: false,
@@ -167,7 +108,6 @@ export function normalizeWorkerName(raw: unknown): WorkerNameOutcome {
   return { ok: true, workerName: candidate, d1Name: `${candidate}-db` };
 }
 
-// ─── secretها — base64url بدون وابستگی (الگوی toBase64Url نودسینک) ───
 
 function base64urlOf(bytes: Uint8Array): string {
   let bin = '';
@@ -180,7 +120,6 @@ function randomSecret(random?: (bytes: number) => Uint8Array): string {
   return base64urlOf(bytes);
 }
 
-// ─── فراخوانی CF API — خطای شبکه/HTTP/بدنه به یک شکل ───
 
 interface CfBody {
   success?: boolean;
@@ -193,7 +132,6 @@ type CfOutcome =
   | { kind: 'network'; message: string }
   | { kind: 'cf'; status: number; body: CfBody };
 
-/** شکل شکست — خروجی callCf پس از ناروایی kind !== 'ok' */
 type CfFailureOutcome = { kind: 'network'; message: string } | { kind: 'cf'; status: number; body: CfBody };
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
@@ -225,7 +163,6 @@ function cfErrorList(body: CfBody): CloudflareError[] {
   return Array.isArray(body.errors) ? body.errors.slice(0, 5) : [];
 }
 
-/** پیام فارسی شکست CF — پیام پایه + جزئیات errors؛ هرگز شامل توکن/بدنهٔ درخواست نیست */
 function cfFailMessage(prefix: string, outcome: CfFailureOutcome): string {
   if (outcome.kind === 'network') return outcome.message;
   const detail = cfErrorList(outcome.body)
@@ -235,9 +172,7 @@ function cfFailMessage(prefix: string, outcome: CfFailureOutcome): string {
   return detail ? `${prefix} (HTTP ${outcome.status}) — ${detail}` : `${prefix} (HTTP ${outcome.status})`;
 }
 
-// ─── قطعه‌بندی اسکیما — پورت الگوی scripts/check-d1-compat.mjs (جداکنندهٔ cf_deploy.rs) ───
 
-/** جداکنندهٔ دستورها با احترام به نقل‌قول تک، کامنت خطی و بلوکی — عین cf_deploy.rs::split_statements */
 function splitStatements(sql: string): string[] {
   const out: string[] = [];
   let cur = '';
@@ -315,11 +250,6 @@ function splitStatements(sql: string): string[] {
   return out;
 }
 
-/**
- * گروه‌بندی دستورها در قطعه‌های ≤۶۴KB (بایت UTF-8) — الگوی cf_deploy.rs::chunk_statements؛
- * دستور منفرد بزرگ‌تر از سقف در قطعهٔ خودش می‌رود (گیت ④ check-d1-compat مانع چنین دستوری است).
- * همیشه دست‌کم یک دستور در هر قطعه — هیچ قطعهٔ خالی تولید نمی‌شود.
- */
 export function chunkSchemaSql(sql: string, limitBytes: number = SCHEMA_CHUNK_BYTES): string[] {
   const statements = splitStatements(sql);
   const encoder = new TextEncoder();
@@ -327,7 +257,7 @@ export function chunkSchemaSql(sql: string, limitBytes: number = SCHEMA_CHUNK_BY
   let cur = '';
   let curBytes = 0;
   for (const st of statements) {
-    const stBytes = encoder.encode(st).length + 2; // + «;\n»
+    const stBytes = encoder.encode(st).length + 2;
     if (cur.length > 0 && curBytes + stBytes > limitBytes) {
       chunks.push(cur);
       cur = '';
@@ -340,7 +270,6 @@ export function chunkSchemaSql(sql: string, limitBytes: number = SCHEMA_CHUNK_BY
   return chunks;
 }
 
-/** شمار مایگریشن‌های تجمیع‌شده در schema.sql — نشان «migration:» مونتاژ نصاب؛ مبنای schema_match */
 export function schemaMigrationCount(schemaSql: string): number {
   let n = 0;
   let idx = schemaSql.indexOf(MIGRATION_MARKER);
@@ -351,7 +280,6 @@ export function schemaMigrationCount(schemaSql: string): number {
   return n;
 }
 
-// ─── زنجیرهٔ کامل ساخت ───
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
@@ -386,7 +314,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
     );
   };
 
-  // ─── نام — پیش از هر فراخوانی شبکه ───
   const nameCheck = normalizeWorkerName(deps.name);
   if (!nameCheck.ok) {
     return fail('name', 'invalid_name', nameCheck.message);
@@ -394,7 +321,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   const workerName = nameCheck.workerName;
   const d1Name = nameCheck.d1Name;
 
-  // ─── گام ۱ — وارسی توکن ───
   let t0 = now();
   let outcome = await callCf(doFetch, '/user/tokens/verify', {
     method: 'POST',
@@ -403,7 +329,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   if (outcome.kind !== 'ok') return failFromOutcome('verify', t0, 'توکن کلادفلر پذیرفته نشد', outcome);
   record('verify', t0, true);
 
-  // ─── گام ۲ — حساب‌ها: تک‌حساب خودکار؛ accountId پاس‌شده باید در فهرست دسترسی باشد ───
   t0 = now();
   outcome = await callCf(doFetch, '/accounts', { headers: authHeaders(deps.token) });
   if (outcome.kind !== 'ok') return failFromOutcome('accounts', t0, 'فهرست حساب‌های کلادفلر گرفته نشد', outcome);
@@ -445,7 +370,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   }
   record('accounts', t0, true, `${accounts.length} حساب`);
 
-  // ─── گام ۳ — D1: موجود با همین نام = استفاده؛ نه → ساخت ───
   t0 = now();
   outcome = await callCf(doFetch, `/accounts/${accountId}/d1/database?name=${encodeURIComponent(d1Name)}`, {
     headers: authHeaders(deps.token)
@@ -478,7 +402,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   }
   record('d1', t0, true, d1Existed ? 'موجود بود — استفاده شد' : 'ساخته شد');
 
-  // ─── گام ۴ — اسکیما: قطعه‌بندی ≤۶۴KB مرز «;» و اعمال به‌ترتیب؛ شکست = توقف با شمارهٔ قطعه ───
   t0 = now();
   const chunks = chunkSchemaSql(deps.schemaSql);
   if (chunks.length === 0) {
@@ -504,8 +427,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   }
   record('schema', t0, true, `${chunks.length} قطعه`);
 
-  // ─── گام ۵‌الف (فاز D1) — دارایی‌های وب: Static Assets Direct Upload (سشن → bucketها → توکن) ───
-  // webAssets غایب/null/خالی = بدون وب — گام کلاً رد می‌شود (سازگار عقب؛ خطا نیست)
   const webFiles = Array.isArray(deps.webAssets) ? deps.webAssets : [];
   let assetsJwt = '';
   if (webFiles.length > 0) {
@@ -524,7 +445,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       return fail(uploaded.step, uploaded.kind, uploaded.message, uploaded.errors);
     }
     assetsJwt = uploaded.jwt;
-    // jwt دارایی هرگز در detail نمی‌آید — فقط نشان ***
     record(
       'assets-upload',
       t0,
@@ -533,7 +453,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
     );
   }
 
-  // ─── گام ۵ — آپلود ورکر: multipart با metadata + ماژول باندل مرکزی (+ دارایی‌های وب فاز D1) ───
   t0 = now();
   const authSecret = randomSecret(deps.random);
   const nodeSetupToken = randomSecret(deps.random);
@@ -545,8 +464,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       { type: 'secret_text', name: 'AUTH_SECRET', text: authSecret },
       { type: 'secret_text', name: 'NODE_SETUP_TOKEN', text: nodeSetupToken }
     ],
-    // فاز D1 — دارایی‌های وب فقط وقتی آپلود شدند الصاق می‌شود (SPA؛ بدون binding ASSETS —
-    // workers.dev خودش دارایی‌ها را سرو می‌کند و مسیرهای غیراستاتیک به اسکریپت می‌روند)
     ...(assetsJwt
       ? {
           assets: {
@@ -561,11 +478,10 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   form.append(CENTRAL_MODULE_NAME, new Blob([deps.centralWorker], { type: 'application/javascript+module' }), CENTRAL_MODULE_NAME);
   outcome = await callCf(doFetch, `/accounts/${accountId}/workers/scripts/${workerName}`, {
     method: 'PUT',
-    headers: { authorization: `Bearer ${deps.token}` }, // content-type نمی‌آید — مرز multipart خودکار ست می‌شود
+    headers: { authorization: `Bearer ${deps.token}` },
     body: form
   });
   if (outcome.kind !== 'ok') return failFromOutcome('worker', t0, 'آپلود ورکر مرکزی ناموفق بود', outcome);
-  // رازها هرگز در detail نمی‌آیند — فقط نشان ***
   record(
     'worker',
     t0,
@@ -575,7 +491,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
       : 'باندل مرکزی آپلود شد — bindingهای DB/AUTH_SECRET/NODE_SETUP_TOKEN ست شدند (رازها: ***)'
   );
 
-  // ─── گام ۶ — دامنه: زیردامنهٔ حساب + فعال‌سازی workers.dev برای همین ورکر ───
   t0 = now();
   outcome = await callCf(doFetch, `/accounts/${accountId}/workers/subdomain`, { headers: authHeaders(deps.token) });
   if (outcome.kind !== 'ok') return failFromOutcome('subdomain', t0, 'زیردامنهٔ workers.dev حساب گرفته نشد', outcome);
@@ -593,7 +508,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   const workerUrl = `https://${workerName}.${subdomain}.workers.dev`;
   record('subdomain', t0, true, workerUrl);
 
-  // ─── گام ۷ — سلامت: GET /healthz با retry تا ~۳۰ ثانیه ───
   t0 = now();
   const healthStarted = now();
   let healthy = false;
@@ -605,7 +519,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
         break;
       }
     } catch {
-      // هنوز بالا نیامده — تلاش بعدی تا بودجهٔ ۳۰ ثانیه
     }
     if (now() - healthStarted >= HEALTH_TIMEOUT_MS) break;
     await sleep(HEALTH_RETRY_MS);
@@ -620,7 +533,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   }
   record('health', t0, true);
 
-  // ─── گام ۷ پی‌گرفته — state با Bearer راز سشن تازه تا schema_match وارسی شود ───
   t0 = now();
   let stateRes: Response;
   try {
@@ -652,8 +564,6 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
   }
   record('state', t0, true, applied === null ? 'شمارش مایگریشن ابر نامعلوم — پاسخ سبز' : `${applied} مایگریشن`);
 
-  // ─── گام ۷ پی‌گرفته (فاز D1) — چک وب: GET / با Accept text/html → ۲۰۰ + بدنهٔ HTML ───
-  // فقط وقتی دارایی وب رفت؛ بدون دارایی skip با یادداشت در log (بدون گام — سازگار عقب)
   let webEnabled = false;
   if (assetsJwt) {
     t0 = now();
@@ -682,11 +592,9 @@ export async function provisionCloudWorker(deps: ProvisionDeps): Promise<Provisi
     deps.log?.('چک وب رد شد — دارایی وبی برای این ساخت آپلود نشد');
   }
 
-  // خروجی نهایی — رازها یک‌بار به کاربر نشان داده می‌شوند و هیچ‌جا ذخیره/لاگ نمی‌شوند
   return { ok: true, workerUrl, authSecret, nodeSetupToken, workerName, d1Name, steps, webEnabled };
 }
 
-// ─── گام وارسی تنها (مسیر verify — بدون هیچ پرویژن) ───
 
 export interface VerifyCloudDeps {
   fetchImpl?: FetchFn;
@@ -705,7 +613,6 @@ export type VerifyCloudResult =
       errors?: CloudflareError[];
     };
 
-/** وارسی توکن + فهرست حساب‌ها — عین گام‌های ۱ و ۲ زنجیره؛ هیچ ساختن‌ای ندارد */
 export async function verifyCloudToken(deps: VerifyCloudDeps): Promise<VerifyCloudResult> {
   const doFetch: FetchFn = deps.fetchImpl ?? ((input, i) => fetch(input, i));
   const outcome = await callCf(doFetch, '/user/tokens/verify', {
@@ -753,10 +660,6 @@ export async function verifyCloudToken(deps: VerifyCloudDeps): Promise<VerifyClo
   return { ok: true, accounts };
 }
 
-// ─── فاز E (۱.۲۷.۱۸ — خواست کارفرما) — کشف استقرار ابری موجود با توکن ───
-// «کلون از ابر» تا پیش از این نشانی ورکر را دستی می‌خواست؛ حالا با همان توکنِ provision
-// فهرست مرکزهای ابری موجود (ورکر + نشانی‌های عمومی + D1) برمی‌گردد تا ویزار اتصال خودکار
-// پر کند. فقط خواندنی — هیچ ساخت/حذف/دیپلویی این‌جا نیست؛ توکن هرگز در پاسخ/لاگ نمی‌آید.
 
 export interface DiscoverDeps {
   token: string;
@@ -764,14 +667,12 @@ export interface DiscoverDeps {
   log?: (m: string) => void;
 }
 
-/** مرکز ابری کشف‌شده — نام ورکر + نشانی‌های عمومی (workers.dev / دامنه‌های سفارشی) */
 export interface CloudWorkerCandidate {
   name: string;
   account_id: string;
   urls: string[];
 }
 
-/** پایگاه‌دادهٔ D1 کشف‌شده در همان حساب */
 export interface CloudD1Candidate {
   name: string;
   id: string;
@@ -788,12 +689,6 @@ export type DiscoverResult =
       errors?: CloudflareError[];
     };
 
-/**
- * کشف استقرار ابری موجود: وارسی توکن → حساب‌ها → برای هر حساب دامنه‌های عمومی ورکرها
- * (Workers Domains — مجوز Workers Scripts:Read) و پایگاه‌های D1 (مجوز D1:Read).
- * شکست هر شاخهٔ اختیاری (دامنه/D1) کاوش را نمی‌کشد — فقط آن بخش خالی می‌ماند؛ فقط شکست
- * وارسی توکن/حساب‌ها (لازم‌های مشترک با verify) نتیجهٔ ناموفق می‌دهد.
- */
 export async function discoverCloudDeployment(deps: DiscoverDeps): Promise<DiscoverResult> {
   const doFetch: FetchFn = deps.fetchImpl ?? ((input, i) => fetch(input, i));
   const verify = await verifyCloudToken({ token: deps.token, fetchImpl: doFetch, log: deps.log });
@@ -810,7 +705,6 @@ export async function discoverCloudDeployment(deps: DiscoverDeps): Promise<Disco
   const databases: CloudD1Candidate[] = [];
   for (const account of verify.accounts) {
     const headers = authHeaders(deps.token);
-    // دامنه‌های عمومی ورکرها — شکست (مثلاً بدون مجوز Zone/Workers) بخش را خالی می‌گذارد
     const domainsOutcome = await callCf(doFetch, `/accounts/${account.id}/workers/domains`, { headers });
     if (domainsOutcome.kind === 'ok' && Array.isArray(domainsOutcome.body.result)) {
       const byService = new Map<string, string[]>();
@@ -827,7 +721,6 @@ export async function discoverCloudDeployment(deps: DiscoverDeps): Promise<Disco
     } else {
       deps.log?.(`دامنه‌های حساب «${account.name || account.id}» خوانده نشد — بخش ورکرها خالی می‌ماند`);
     }
-    // پایگاه‌های D1 — شکست بخش را خالی می‌گذارد (پرویژن از این فهرست فقط «نمایش» می‌کند)
     const d1Outcome = await callCf(doFetch, `/accounts/${account.id}/d1/database`, { headers });
     if (d1Outcome.kind === 'ok' && Array.isArray(d1Outcome.body.result)) {
       for (const row of d1Outcome.body.result as Array<Record<string, unknown>>) {

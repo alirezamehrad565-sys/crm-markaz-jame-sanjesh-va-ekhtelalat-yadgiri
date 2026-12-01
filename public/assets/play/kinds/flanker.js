@@ -1,27 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/flanker.js — بازی «گلهٔ فریبکار» (فلانکر اریکسن) — ۱.۲۵.۳۲
-   ماژول نمایش: ردیف گرگ‌های وکتور در شب دشت، دو دکمهٔ درشت چپ/راست،
-   نشان حقیقت (گرگِ وسط + دکمهٔ درست) — فقط تمرین.
-   منبع اقتباس: @jspsych-contrib/plugin-flanker — مخزن
-   github.com/jspsych/jspsych-contrib (packages/plugin-flanker)،
-   مجوز MIT (نویسنده Josh de Leeuw؛ فیلد license در package.json).
-   مکانیک اقتباسی: آرایهٔ مرکز + فلانکرهای کناری، تعیین جهت هدف از
-   گرگِ وسط، پاسخ دکمه‌ای چپ/راست، پنجرهٔ پاسخ با پایان آرام.
-   کد از صفر با قرارداد سامانهٔ ما بازنویسی شده — فقط ایده و الگوریتم.
-   مرجع مفهومی: Eriksen & Eriksen (1974).
-   حس عدی در صحنه است (شب دشت، ماه کامل، گرگ‌های قلابی چشم‌قرمز محو)
-   — هرگز در گفتار با کودک (§۲). نمره‌دهی فقط سمت سرور است؛ کلید پاسخ
-   («correct») هرگز به این ماژول نمی‌رسد؛ هیچ درخواست شبکه‌ای ندارد.
-   بی‌صدا؛ جنبش فقط از fx (§۹)؛ تفاوت گرگ واقعی و قلابی فقط چشم است:
-   کهربایی روشن = واقعی، قرمزِ محو = قلابی (بعد حواس‌پرتی یگانه، کودک‌پسند).
-   ═══════════════════════════════════════════════════════════════ */
-
-const INK = '#1F2733';       /* شب دشت — خط جوهری گرگ */
-const BODY = '#8E97A8';      /* خاکستری-نیلی — بدنهٔ گرگ (واقعی و قلابی یکسان) */
-const EYE_REAL = '#FFC46B';  /* کهربایی روشن — چشم گرگ واقعی (وسط) */
-const EYE_FAKE = '#C4605F';  /* قرمزِ محو — چشم گرگ قلابی */
-const MOON = '#F3EEDC';      /* ماه کامل وکتوری */
-const MOON_DARK = '#E2D9BC'; /* دهانه‌های ماه */
+const INK = '#1F2733';
+const BODY = '#8E97A8';
+const EYE_REAL = '#FFC46B';
+const EYE_FAKE = '#C4605F';
+const MOON = '#F3EEDC';
+const MOON_DARK = '#E2D9BC';
 
 const DEFAULT_PROMPT = 'گرگ‌های قلابی سرک می‌کشند؛ فقط نگاهِ گرگِ وسط را دنبال کن.';
 
@@ -30,7 +12,6 @@ const ARROW_L = '<svg class="play-flanker__arrow" viewBox="0 0 48 48" aria-hidde
 const ARROW_R = '<svg class="play-flanker__arrow" viewBox="0 0 48 48" aria-hidden="true">' +
   '<path d="M18 10 L32 24 L18 38" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
@@ -38,7 +19,6 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** آرایهٔ جهت گرگ‌ها — فقط 'L'/'R'، طول فرد ۳..۷؛ ناسالم = ['L','L','L'] (پیش‌فرض امن) */
 function arrowsOf(item) {
   const s = item && item.stim && typeof item.stim === 'object' ? item.stim : {};
   const raw = Array.isArray(s.arrows) ? s.arrows : [];
@@ -47,7 +27,6 @@ function arrowsOf(item) {
   return ok ? raw.slice() : ['L', 'L', 'L'];
 }
 
-/** جابه‌جایی ایستای فاصله‌ها (مرحلهٔ د) — عدد کلان‌شدهٔ ۸-..۸؛ ناسالم = null */
 function jitterOf(item) {
   const s = item && item.stim && typeof item.stim === 'object' ? item.stim : {};
   if (!Array.isArray(s.jitter)) return null;
@@ -55,14 +34,11 @@ function jitterOf(item) {
   return j.length > 0 ? j : null;
 }
 
-/* اندیس گرگ واقعی — همیشه وسط آرایه (قرارداد بانک) */
 function midOf(n) {
   return (n - 1) / 2;
 }
 
-/* ─── وکتور گرگ — بدنه/گوش/پا یکسان؛ فقط چشم واقعی و قلابی فرق دارد ─── */
 
-/** درون‌ساخت گرگ رو به راست؛ جهت چپ با آینهٔ کامل */
 function wolfInner(dir, real) {
   const eye = real ? EYE_REAL : EYE_FAKE;
   const face = real
@@ -81,13 +57,11 @@ function wolfInner(dir, real) {
     '</g>' + face + '</g>';
 }
 
-/** گرگ وکتور تکی — dir: 'L' یا 'R'؛ real: چشم کهربایی روشن */
 export function wolfSvg(dir, real) {
   return '<svg class="play-flanker__wolf" viewBox="0 0 100 72" role="img" aria-hidden="true">' +
     wolfInner(dir === 'L' ? 'L' : 'R', real === true) + '</svg>';
 }
 
-/** ماه کامل وکتوری — تزئین ایستای پوستهٔ شب */
 function moonSvg() {
   return '<svg class="play-flanker__moon" viewBox="0 0 60 60" aria-hidden="true">' +
     '<circle cx="30" cy="30" r="26" fill="' + MOON + '"/>' +
@@ -96,7 +70,6 @@ function moonSvg() {
     '<circle cx="26" cy="42" r="3" fill="' + MOON_DARK + '"/></svg>';
 }
 
-/** ردیف گرگ‌ها برای قدم‌های آموزش — نمونهٔ ایستا با گرگِ وسط نشان‌دار */
 function packSample(arrows) {
   const mid = midOf(arrows.length);
   const slots = arrows.map((d, i) =>
@@ -106,7 +79,6 @@ function packSample(arrows) {
   return '<div class="play-flanker play-flanker--sample"><div class="play-flanker__row">' + slots + '</div></div>';
 }
 
-/* ─── موج آیتم فلانکر — قاعده + شب دشت + ردیف گرگ‌ها + دو دکمهٔ درشت ─── */
 
 export function flankerMarkup(item) {
   const arrows = arrowsOf(item);
@@ -133,9 +105,6 @@ export function flankerMarkup(item) {
     '</div>';
 }
 
-/* ─── نشان حقیقت — فقط تمرین، پس از پاسخ؛ برچسب درست از سرور می‌آید ───
-   ترجیح با برچسبِ سرور (answerDisplay)؛ اگر نیامد، جهت گرگِ وسط از خود
-   محرک عمومی (stim.arrows) — هیچ راهی برای فریب نمره از این مسیر نیست. */
 
 export function flankerRevealTruth(item, stage, answerDisplay) {
   const arrows = arrowsOf(item);
@@ -151,7 +120,6 @@ export function flankerRevealTruth(item, stage, answerDisplay) {
   return marked.length > 0 ? marked : null;
 }
 
-/** مرکز گرگِ واقعی — هدف انفجار ذرات موفقیت (fx.burstAt)؛ جایگزین: نخستین دکمه */
 export function flankerResponsePoint(stage) {
   const slot = stage ? stage.querySelector('.play-flanker__slot--real') : null;
   const r = slot ? slot.getBoundingClientRect() : null;
@@ -162,7 +130,6 @@ export function flankerResponsePoint(stage) {
   return null;
 }
 
-/* ─── SVG محرک برای پیش‌نمایش آموزش — کل ردیف در یک وکتور ─── */
 
 export function stimSvg(stim) {
   const s = stim && typeof stim === 'object' ? stim : {};
@@ -178,7 +145,6 @@ export function stimSvg(stim) {
   return '<svg class="play-flanker__pack" viewBox="0 0 ' + width + ' 72" role="img" aria-hidden="true">' + group + '</svg>';
 }
 
-/* ─── قدم‌های آموزش — ایستا؛ هیچ ردی از کلید پاسخ یا آیتم پروب ─── */
 
 export function previewSteps(hint) {
   const h = hint && hint.flanker && hint.flanker.stim && typeof hint.flanker.stim === 'object'
@@ -202,16 +168,7 @@ export function previewSteps(hint) {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G3 / ۱.۲۵.۳۷ — کارت INTRO + تمرین تعاملی «تا موفقیت» (همان الگوی
-   حلقهٔ تمرین گونوگو، اقتباس jsPsych): دو قدم — نخست گلهٔ هم‌جهت (آسان)،
-   بعد گلهٔ ناهم‌جهت (درسِ اصلی: فقط گرگِ وسط). جهتِ گرگِ وسطِ کارت تمرین
-   روبه‌کودک پیدا است (قانون خود بازی)، پس تمرین هیچ کلیدی ندارد؛ کلید
-   آیتم‌های واقعی فقط سمت سرور می‌ماند. ارزیابی هرگز تمرین تعاملی نمی‌بیند
-   (C1). نوار پنجره در تمرین بی‌جنبش می‌ماند (§۹).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'گلهٔ فریبکار',
   rule: (hint) => {
@@ -231,14 +188,12 @@ const FLANKER_PRACTICE = {
 
 const PRACTICE_WINDOW_MS = 15000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ لایه‌های دریا؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('flanker') })); // قهرمان این بازی — پوستهٔ اختصاصی ۱.۲۵.۴۱
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('flanker') }));
   fx.sceneAmbient(stage);
 }
 
-/** یک لمس روی دو دکمهٔ چپ/راست یا یک پنجرهٔ زمانی — هر کدام زودتر؛ خواب یدکی cancel می‌شود */
 function tapAnswerWithin(stage, ms, sleeper) {
   return new Promise((resolve) => {
     const buttons = Array.from(stage.querySelectorAll('.play-option'));
@@ -247,7 +202,7 @@ function tapAnswerWithin(stage, ms, sleeper) {
       if (done) return;
       done = true;
       buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — قاعدهٔ پنجرهٔ گو/نوگو
+      sleeper.cancel();
       resolve(idx === null || idx === undefined ? null : idx);
     };
     const onTap = (ev) => {
@@ -267,12 +222,6 @@ function practiceCardHtml(badge, fakeItem, line) {
     '<p class="play-line">' + esc(line) + '</p>';
 }
 
-/**
- * تمرین تعاملی «گلهٔ فریبکار» — دو قدم با تکرار بی‌سرزنش تا موفقیت:
- * قدم ۱ گلهٔ هم‌جهت، قدم ۲ گلهٔ ناهم‌جهت (جهتِ گرگِ وسط عوض می‌شود، کناری‌ها برعکس).
- * پس از دو تلاش، گرگِ وسط و دکمهٔ درست آرام نشان داده می‌شوند (آموزش پس از پاسخ؛
- * جهت گرگِ وسطِ کارت تمرین دانش عمومی است، نه کلید). خروجی: { applied, retries }.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
@@ -312,7 +261,7 @@ export async function practiceInteractive(ctx) {
       stage.innerHTML = practiceCardHtml(step.badge, fakeItem, line);
       decoratePractice(stage);
       fx.revealStage(stage);
-      if (misses >= 2) flankerRevealTruth(fakeItem, stage, want === 0 ? 'چپ' : 'راست'); // آموزش پس از پاسخ
+      if (misses >= 2) flankerRevealTruth(fakeItem, stage, want === 0 ? 'چپ' : 'راست');
       await sleeper.sleep(1600);
     }
   }

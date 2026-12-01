@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-/**
- * EXP-5 — سنجهٔ کارایی همگام‌سازی جبرانی (catch-up) — اسکریپت نود خام (خارج از vitest)
- *
- * اجرا: node scripts/bench-catchup.mjs [--n=5000]   (پیش‌فرض ۵۰۰۰)
- *
- * همان فیکسچر آزمون‌ها را مصرف می‌کند (src/node-sync-runner/__tests__/catchup-harness.ts —
- * ابر کلیدsetی درون‌حافظه‌ای + صندوق/outbox فیک) و با esbuildِ موجود در node_modules (وابستگی
- * transitivِ vitest — وابستگی تازه نصب نمی‌شود) باندلش می‌کند تا نود خام بتواند TS را بخواند.
- * سناریو: n رکورد سمت مرکز (pull) + n رکورد صندوق خروج محلی (push) — سپس «یک» دورهٔ
- * catchUp با سقف‌های پیش‌فرض و چاپ جدول فارسی: تعداد رکورد، زمان pull، زمان push، زمان کل،
- * همگرایی ✓/✗. زمان‌سنجی فازها با مُهر تکمیلِ فراخوانی‌های /node/pull و /node/push فیک.
- */
 import { build } from 'esbuild';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -21,7 +9,6 @@ import { pathToFileURL } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HARNESS = join(ROOT, 'src/node-sync-runner/__tests__/catchup-harness.ts');
 
-// ─── پرچم --n (پیش‌فرض ۵۰۰۰) ───
 function parseN(argv) {
   for (const a of argv) {
     const m = /^--n=(\d+)$/.exec(a);
@@ -37,12 +24,10 @@ function parseN(argv) {
 
 const N = parseN(process.argv.slice(2));
 
-// ─── ارقام فارسی و ممیز فارسی برای جدول ───
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 const fa = (v) => String(v).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 const faMs = (ms) => `${fa((Math.round(ms * 100) / 100).toFixed(2)).replace('.', '٫')} میلی‌ثانیه`;
 
-// ─── باندل فیکسچر TS با esbuild موجود در node_modules → فایل موقت ESM ───
 async function bundleHarness() {
   const dir = await mkdtemp(join(tmpdir(), 'bench-catchup-'));
   const entry = join(dir, 'entry.ts');
@@ -72,7 +57,6 @@ const { dir, url } = await bundleHarness();
 try {
   const H = await import(url);
 
-  // ─── جهان فیک با n رکورد در هر جهت + مُهر زمان فازها روی فراخوانی‌های شبکه ───
   const world = H.makeWorld();
   world.center.pullItems = H.seedPullItems(N);
   world.engine.outbox = H.seedOutboxItems(N);
@@ -83,15 +67,12 @@ try {
     const t0 = performance.now();
     const res = await world.fetch(input, init);
     const dt = performance.now() - t0;
-    // تفکیک فازها بر پایهٔ مسیر: pull = خواندن ابر + استقرار در موتور محلی؛
-    // push = صندوق خروج محلی + ارسال به ابر (همان دو فاز catchUp)
     if (urlStr.includes('/node/pull') || urlStr.includes('/api/internal/sync/ingest')) T.pullMs += dt;
     else if (urlStr.includes('/api/internal/sync/outbox') || urlStr.includes('/node/push')) T.pushMs += dt;
     return res;
   };
 
-  // runner هم با esbuild باندل می‌شود — نود خام TS را مستقیم نمی‌خواند (importهای .js)
-  const dirR = dir; // همان دیر موقت
+  const dirR = dir;
   const entry2 = join(dirR, 'runner-entry.ts');
   const runnerOut = join(dirR, 'runner.mjs');
   await writeFile(
@@ -121,8 +102,6 @@ try {
     tokenProvider: () => 'sess-token'
   });
 
-  // ─── دوره‌های catchUp تا تخلیهٔ کامل — یک دوره می‌تواند سقف سالم (۱۰۰ صفحه/۵۰ بسته) بخورد؛
-  // همگرایی واقعی با «حقیقت داده» سنجیده می‌شود نه فقط پرچم آخرین دوره ───
   const MAX_ROUNDS = 10;
   let rounds = 0;
   let out = null;
@@ -137,14 +116,12 @@ try {
   const pullMs = T.pullMs;
   const pushMs = T.pushMs;
 
-  // ─── همگرایی: صندوق == مرکز و ابر == صندوق خروج (PKها صفر ردیف دوباره تضمین می‌کنند) ──
   const pullCount = world.center.pullItems.length;
   const pushCount = world.engine.outbox.length;
   const inboxOk = world.engine.inbox.size === pullCount;
   const pushOk = world.center.pushEvents.size === pushCount;
   const converged = Boolean(out) && out.status === 'ok' && out.pull_done && out.push_done && inboxOk && pushOk;
 
-  // ─── جدول فارسی ───
   const W = [34, 30];
   const line = (l, r) => `│ ${l.padEnd(W[0])}│ ${String(r).padEnd(W[1])}│`;
   const rule = () => `├─${'─'.repeat(W[0])}┼─${'─'.repeat(W[1])}┤`;

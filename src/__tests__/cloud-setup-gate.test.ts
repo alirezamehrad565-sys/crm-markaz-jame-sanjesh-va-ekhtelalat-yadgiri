@@ -1,6 +1,3 @@
-/**
- * rust-f7 — گات فعال‌سازی و سیم‌کشی شل (وب بایت‌به‌بایت ثابت می‌ماند)
- */
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -59,7 +56,7 @@ describe('گات دفاع دوکاناله', () => {
     ROOT['__DESKTOP_SHELL__'] = true;
     ROOT['__DESKTOP_FEATURES__'] = { setup: true };
     expect(setupFlagEnabled()).toBe(true);
-    expect(tutorialFlagEnabled()).toBe(false); // تور کلید خودش را دارد
+    expect(tutorialFlagEnabled()).toBe(false);
     ROOT['__DESKTOP_FEATURES__'] = { setup: true, tutorial: true };
     expect(tutorialFlagEnabled()).toBe(true);
   });
@@ -143,7 +140,6 @@ describe('سیم‌کشی شل', () => {
   });
 });
 
-/* کمک‌ساز حداقلی برای ساخت عنصر در آزمون maybeRunSetup */
 function minimalEl(): Record<string, unknown> {
   const children: unknown[] = [];
   const el = {

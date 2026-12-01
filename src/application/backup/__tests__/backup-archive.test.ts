@@ -1,4 +1,3 @@
-// ۱.۲۶.۴ — ۴-۲: آرشیو پشتیبان تأییدشده + GET /api/backup/download (قرارداد frozen)
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Hono } from 'hono';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -15,7 +14,6 @@ import { registerBackupRoutes } from '@app/backup/routes';
 import type { AppHono, AppBindings, AppVariables } from '@core/shared';
 import type { DbClient } from '@core/db';
 
-/** DbClient واقعی روی node:sqlite — هم‌سطح ماک D1 مخزن (query/queryOne/execute) */
 function sqliteDb(dbPath: string): DbClient {
   const raw = new DatabaseSync(dbPath);
   const toRows = <T>(rows: unknown[]): T[] => rows as T[];

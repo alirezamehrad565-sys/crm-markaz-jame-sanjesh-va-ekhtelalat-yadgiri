@@ -1,9 +1,6 @@
 import { CLEARBOOK_PLAN_STATUS_LABELS } from '@core/shared';
 import type { ImportRegistryEntity } from './types';
 
-// ─── درون‌ریزی اکسل: رجیستری موجودیت‌ها ───
-// منبع حقیقت ستون‌ها: هم اعتبارسنجی سمت سرور و هم ساخت قالب اکسل سمت مرورگر از همین تعریف می‌خواند.
-// موجودیت تازه = یک ورودی اینجا + منطق validate/commit در service.ts
 
 export const IMPORT_ROWS_MAX = 500;
 

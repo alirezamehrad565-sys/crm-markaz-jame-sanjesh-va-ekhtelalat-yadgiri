@@ -1,12 +1,4 @@
-/**
- * createApp باریک — ۱.۲۷.۸۰ (architecture-001 — sdt157): تفکیک سه نقشِ api-routing.
- * ریشهٔ ترکیب (ساخت ۴۸ سرویس + نصب ۸ ناظر) در ./composition است، میان‌افزار سراسری در
- * ./middleware و رجیستری مسیرها در ./routes. این فایل فقط ترتیبِ چیدمان را نگه می‌دارد —
- * ترتیبی که خودش رفتار است: میان‌افزارها → روت‌های عمومی و subappها → گیت auth/ناظر →
- * روت‌های محافظت‌شده → خطا/۴۰۴. افزودن یک ماژول دامنه فقط یک ورودی به ./routes است
- * (done_when یافتهٔ architecture-001 رجیستری ممیزی).
- */
-import { installNotFound } from '@app/http/chain'; // architecture-008 (۱.۲۷.۸۳)
+import { installNotFound } from '@app/http/chain';
 import { Hono } from 'hono';
 import type { AppHono, AppBindings, AppVariables } from '@core/shared';
 import { authMiddleware, supervisorGate } from '@core/auth';
@@ -24,7 +16,6 @@ export function createApp(deps: AppDeps): AppHono {
 
   const app: AppHono = new Hono<{ Bindings: AppBindings; Variables: AppVariables }>();
 
-  // — هوک تستی: دسترسی به سرویس‌ها برای e2e (مثلاً setFillObserver در آزمون)
   (app as unknown as { __services?: Services }).__services = services;
 
   installGlobalMiddleware(app, services);
@@ -38,7 +29,7 @@ export function createApp(deps: AppDeps): AppHono {
 
   app.onError(errorHandler);
 
-  installNotFound(app, 'مسیر درخواستی یافت نشد'); // architecture-008 (۱.۲۷.۸۳)
+  installNotFound(app, 'مسیر درخواستی یافت نشد');
 
   return app;
 }

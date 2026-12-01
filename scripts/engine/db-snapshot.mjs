@@ -1,29 +1,9 @@
-// scripts/engine/db-snapshot.mjs — پشتیبان فایل‌سطح پایگاه موتور محلی + بازسازی خودکار بی‌صدا
-// (باقی‌ماندهٔ موج ۳ / DB-1 طرح ارتقا + لایهٔ محلی بکاپ سه‌لایه)
-//
-// چرا فایل‌سطح؟ هنگامی که quick_check سرخ می‌شود، موتور SQLite قابل اعتماد نیست و بازیابی از
-// پاکت JSON ماژول src/application/backup (که خودش به کوئری زنده تکیه دارد) ممکن نیست؛ تنها
-// منبع قابل‌اتکا در آن لحظه، «تصویر تأییدشدهٔ» فایل پایگاه است. این ماژول همان نویسندهٔ
-// پشتیبانِ مسیر بوت/شبانهٔ میز است و هم توسط engine.mjs و هم توسط گیت ارتقای میز (VER-2)
-// مصرف می‌شود.
-//
-// قراردادها:
-//  - پشتیبان‌ها در <dataDir>/backups/backup-<UTCts>.db نگه‌داری می‌شوند؛ هر پشتیبان پیش از
-//    پذیرش با quick_check تأیید می‌شود («بکاپِ تست‌نشده = بکاپِ نیست»).
-//  - چرخش: آخرین ۷ فایل پشتیبان حفظ، قدیمی‌ترها حذف می‌شوند (فقط فایل‌های خودمان).
-//  - فایل آسیب‌دیده هرگز حذف یا بازنویسی نمی‌شود — ابتدا کپی نشانه‌دار
-//    <name>.corrupt-<UTCts>.bak گرفته می‌شود (داده مقدس است).
-//  - بازسازی فقط در همین حالتِ «quick_check سرخ در بوت» انجام می‌شود؛ هیچ‌_CASE_ دیگری
-//    اصلاح خودکار ندارد.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, unlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-// node:sqlite با createRequire بارگذاری می‌شود (هم‌الگوی src/test/mock-d1.ts) تا ماژول
-// هم زیر node خام و هم زیر لودر vitest/vite قابل بارگذاری باشد
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 
-/** مُهر UTC برای نام فایل — رقم لاتین برای نام فایل امن (پیام‌ها فارسی رقم می‌شوند) */
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const faNum = (n) => String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 
@@ -35,12 +15,10 @@ export function utcStamp(d = new Date()) {
   );
 }
 
-/** پوشهٔ پشتیبان‌های فایل‌سطح موتور */
 export function backupsDirOf(dataDir) {
   return join(dataDir, 'backups');
 }
 
-/** quick_check روی یک فایل پایگاه — true فقط با پاسخ دقیق «ok» */
 export function verifyDbFile(dbPath) {
   let db = null;
   try {
@@ -51,32 +29,28 @@ export function verifyDbFile(dbPath) {
   } catch {
     return false;
   } finally {
-    try { db?.close(); } catch { /* بستن بی‌اثر */ }
+    try { db?.close(); } catch {}
   }
 }
 
-/** چک‌پوینت WAL روی پایگاه زنده — تا فایل اصلی همهٔ نوشته‌ها را داشته باشد (best-effort) */
 function checkpointLiveWal(dbPath) {
   let db = null;
   try {
     db = new DatabaseSync(dbPath);
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   } catch {
-    // شکست چک‌پوینت مانع پشتیبان نیست — کپی همچنان سازگارِ لحظهٔ کپی است
   } finally {
-    try { db?.close(); } catch { /* بستن بی‌اثر */ }
+    try { db?.close(); } catch {}
   }
 }
 
-/** چرخش پشتیبان‌ها — آخرین «keep» فایل backup-*.db تأییدشده می‌ماند؛ بقیهٔ فایل‌های خودمان حذف */
 export function rotateSnapshots(backupsDir, keep = 7) {
   let files = [];
   try {
-    // مُهر دوم‌دقت + پسوند شمارنده → الفبایی کافی نیست؛ مرتب‌سازی واقعی با mtime
     files = readdirSync(backupsDir)
       .filter((f) => /^backup-\d{8}-\d{6}(-\d+)?\.db$/.test(f))
       .map((f) => ({ f, m: statSync(join(backupsDir, f)).mtimeMs }))
-      .sort((a, b) => b.m - a.m) // تازه‌ترین اول
+      .sort((a, b) => b.m - a.m)
       .map((x) => x.f);
   } catch {
     return [];
@@ -87,16 +61,11 @@ export function rotateSnapshots(backupsDir, keep = 7) {
       unlinkSync(join(backupsDir, f));
       removed.push(f);
     } catch {
-      // حذف ناموفق — فایل بعدی؛ مانع جریان نیست
     }
   }
   return removed;
 }
 
-/**
- * گرفتن یک پشتیبان فایل‌سطح تأییدشده از پایگاه زنده.
- * برگشت: { ok, path, bytes, verified, name } — ok=false یعنی کپی/تأیید نشد (پیام در log).
- */
 export function takeSnapshot(dbPath, dataDir, opts = {}) {
   const log = opts.log ?? ((msg) => console.log(`[engine] ${msg}`));
   const backupsDir = backupsDirOf(dataDir);
@@ -104,7 +73,6 @@ export function takeSnapshot(dbPath, dataDir, opts = {}) {
   let name = `backup-${stamp}.db`;
   let outPath = join(backupsDir, name);
   let dup = 2;
-  // دو پشتیبان در یک ثانیه (شبانه + دستی) — پسوند شمارنده، نه بازنویسی
   while (existsSync(outPath)) {
     name = `backup-${stamp}-${dup}.db`;
     outPath = join(backupsDir, name);
@@ -116,8 +84,7 @@ export function takeSnapshot(dbPath, dataDir, opts = {}) {
     copyFileSync(dbPath, outPath);
     const verified = verifyDbFile(outPath);
     if (!verified) {
-      // پشتیبان تأییدنشده سطل زباله نیست ولی «پشتیبان» هم نیست — حذف و گزارش
-      try { unlinkSync(outPath); } catch { /* حذف بی‌اثر */ }
+      try { unlinkSync(outPath); } catch {}
       log(`پشتیبان فایل‌سطح تأیید نشد و کنار گذاشته شد (${name}) — پایگاه زنده دست‌نخورده ماند`);
       return { ok: false, path: null, bytes: 0, verified: false, name: null };
     }
@@ -131,14 +98,13 @@ export function takeSnapshot(dbPath, dataDir, opts = {}) {
   }
 }
 
-/** تازه‌ترین پشتیبان تأییدشدهٔ موجود — یا null */
 export function newestVerifiedSnapshot(backupsDir) {
   let files = [];
   try {
     files = readdirSync(backupsDir)
       .filter((f) => /^backup-\d{8}-\d{6}(-\d+)?\.db$/.test(f))
       .map((f) => ({ f, m: statSync(join(backupsDir, f)).mtimeMs }))
-      .sort((a, b) => b.m - a.m) // تازه‌ترین اول — بر اساس mtime
+      .sort((a, b) => b.m - a.m)
       .map((x) => x.f);
   } catch {
     return null;
@@ -150,11 +116,6 @@ export function newestVerifiedSnapshot(backupsDir) {
   return null;
 }
 
-/**
- * نشانه‌گذاری فایل آسیب‌دیده — کپی به <name>.corrupt-<UTCts>.bak (همراه -wal اگر بود).
- * هرگز چیزی حذف یا بازنویسی نمی‌شود؛ اگر مقصد موجود بود پسوند عددی می‌گیرد.
- * برگشت: نام فایل نشانه یا null.
- */
 export function snapshotCorruptFile(dbPath) {
   const dir = join(dbPath, '..');
   const base = basename(dbPath);
@@ -180,15 +141,13 @@ export function snapshotCorruptFile(dbPath) {
   return main;
 }
 
-/** جایگزینی فایل زنده با پشتیبان — فایل‌های WAL/SHM کهنهٔ پایگاهِ آسیب‌دیده باید بروند */
 export function restoreSnapshotOver(livePath, snapshotPath) {
   for (const side of [`${livePath}-wal`, `${livePath}-shm`]) {
-    try { rmSync(side, { force: true }); } catch { /* حذف بی‌اثر */ }
+    try { rmSync(side, { force: true }); } catch {}
   }
   copyFileSync(snapshotPath, livePath);
 }
 
-/** ثبت رویداد audit مستقیم با node:sqlite — هم‌شکل audit_log مایگریشن 0001 (actor = system) */
 export function writeAuditRow(db, action, resourceType, resourceId, changes) {
   db.prepare(
     `INSERT INTO audit_log (id, actor_id, action, resource_type, resource_id, changes, created_at)
@@ -196,16 +155,6 @@ export function writeAuditRow(db, action, resourceType, resourceId, changes) {
   ).run(randomUUID(), action, resourceType, resourceId, JSON.stringify(changes ?? null));
 }
 
-/**
- * مسیر بوت — بررسی یکپارچگی و در صورت خرابی، بازسازی خودکار بی‌صدا از پشتیبان تأییدشده.
- * ترتیب صریح (طرح موج ۳ / DB-1):
- *   ① quick_check → ok: بدون کاری برگشت می‌دهیم
- *   ② خراب: فایل آسیب‌دیده به نشانهٔ <name>.corrupt-<UTCts>.bak کپی می‌شود (هرگز حذف/بازنویسی نمی‌شود)
- *   ③ تازه‌ترین پشتیبان تأییدشده → جایگزینی فایل زنده (بدون WAL/SHM کهنه)
- *   ④ quick_check دوباره → گذر: ادامهٔ بوت با پیام فارسی + ردیف audit
- *                        → سرخ: بوت متوقف با پیام فارسی (هیچ‌چیز دیگری امتحان نمی‌شود)
- * opts.fatal برای تست جایگزین خروج process می‌شود (پیش‌فرض: پیام + exit(1)).
- */
 export function ensureDbIntegrityOrRestore(dbPath, dataDir, opts = {}) {
   const log = opts.log ?? ((msg) => console.log(`[engine] ${msg}`));
   const fatal =
@@ -215,13 +164,10 @@ export function ensureDbIntegrityOrRestore(dbPath, dataDir, opts = {}) {
       process.exit(1);
     });
 
-  // ⓪ بوت اول: اگر فایل پایگاه هنوز وجود ندارد (یا صفر-بایت است) بررسی بی‌معناست؛
-  // مایگریشن بعدی آن را می‌سازد — «نبودن» خرابی نیست و نباید مسیر بازسازی برود.
   if (!existsSync(dbPath) || statSync(dbPath).size === 0) {
     return { db: null, restored: null, fresh: true };
   }
 
-  // ① باز کردن + quick_check
   let db = null;
   let firstError = '';
   try {
@@ -233,24 +179,22 @@ export function ensureDbIntegrityOrRestore(dbPath, dataDir, opts = {}) {
   } catch (err) {
     firstError = `باز کردن ممکن نشد: ${err?.message ?? err}`;
   }
-  try { db?.close(); } catch { /* بستن بی‌اثر */ }
+  try { db?.close(); } catch {}
 
-  // ② نشانهٔ فایل آسیب‌دیده — داده مقدس است؛ فقط کپی
   const corruptSnap = snapshotCorruptFile(dbPath);
   log(`پایگاه داده بررسی یکپارچگی را نگذراند (${firstError})`);
   log(corruptSnap ? `نسخهٔ آسیب‌دیده به «${basename(corruptSnap)}» کپی شد — هیچ داده‌ای حذف نشد` : 'کپی نشانهٔ فایل آسیب‌دیده ممکن نشد');
 
-  // ③ تازه‌ترین پشتیبان تأییدشده
   const snap = newestVerifiedSnapshot(backupsDirOf(dataDir));
   if (!snap) {
     fatal('[engine] هیچ پشتیبان تأییدشده‌ای موجود نیست — بوت متوقف شد؛ لطفاً با پشتیبانی تماس بگیرید');
-    return null; // برای تست‌ها با fatal تزریقی این خط اجرا نمی‌شود
+    return null;
   }
 
   let restoredOk = false;
   try {
     restoreSnapshotOver(dbPath, snap.path);
-    restoredOk = verifyDbFile(dbPath); // ④ quick_check دوباره
+    restoredOk = verifyDbFile(dbPath);
   } catch (err) {
     log(`بازسازی از پشتیبان ناموفق بود: ${err?.message ?? err}`);
   }
@@ -260,7 +204,6 @@ export function ensureDbIntegrityOrRestore(dbPath, dataDir, opts = {}) {
     return null;
   }
 
-  // پیام انسانی فارسی + ردیف audit در همان پایگاهِ بازسازی‌شده — «ساعت X» از نام پشتیبان
   const m = snap.name.match(/^backup-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.db$/);
   const when = m
     ? `${faNum(m[1])}/${faNum(m[2])}/${faNum(m[3])} ساعت ${faNum(m[4])}:${faNum(m[5])}:${faNum(m[6])} (UTC)`
@@ -276,7 +219,6 @@ export function ensureDbIntegrityOrRestore(dbPath, dataDir, opts = {}) {
     });
     restored.close();
   } catch {
-    // ثبت audit نباید بوت را نگه دارد — پیام فارسی در لاگ هست
   }
   db = new DatabaseSync(dbPath);
   return { db, restored: { message, from: snap.name, corrupt_snapshot: corruptSnap ? basename(corruptSnap) : null } };

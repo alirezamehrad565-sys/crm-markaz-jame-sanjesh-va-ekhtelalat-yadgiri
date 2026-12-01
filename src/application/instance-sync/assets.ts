@@ -1,42 +1,13 @@
-/**
- * فاز D1 (B2) — دارایی‌های وب ورکر ابری: Workers Static Assets Direct Upload
- *
- * هدف: همان نرم‌افزار مرورگری (public/ — index.html + sw.js + assets/dist + css + فونت‌ها) روی
- * workers.dev سرو شود؛ مسیرهای غیراستاتیک (/api/*، /healthz، هم‌گامی) به اسکریپت می‌روند.
- * قرارداد سه‌تماسی مستند رسمی direct-upload:
- *   ① POST /accounts/{aid}/workers/scripts/{name}/assets-upload-session — بدنهٔ JSON با manifest
- *     {«/مسیر»: {hash, size}}؛ کلید = مسیر نسبی با اسلش آغازین و hash = ۳۲ کاراکتر نخست hex رمزنگاری
- *     SHA-256 بایت فایل. پاسخ result = {jwt, buckets: [[hash,...],...]}.
- *   ② برای هر bucket: POST /accounts/{aid}/workers/assets/upload?base64=true — multipart/form-data
- *     با هدر Authorization: Bearer jwt سشن؛ هر part به نام hash و مقدار base64 محتوا.
- *   ③ توکن پایانی: buckets خالی → همان jwt سشن؛ وگرنه jwt در پاسخ ۲۰۱ِ آخرین آپلود.
- *   ④ provision.ts این توکن را در متادیتای PUT اسکریپت می‌گذارد (assets.config = SPA) — بدون binding
- *     ASSETS؛ workers.dev خودش دارایی‌ها را سرو می‌کند.
- *   ⑤ هیچ فایلی که hash آن در buckets نیست دوباره آپلود نمی‌شود — هر مسیر باید در manifest باشد.
- *
- * جای اجرا: گام «۵‌الف» provision.ts روی موتور محلی. فایل‌ها از binding CLOUD_PROVISION
- * (makeWebAssetsReader — adapter/server.mjs) می‌آید و این فایل هیچ خواندن فایلی ندارد؛
- * وابستگی صفر — فقط crypto.subtle و fetch استاندارد. redaction: jwt سشن/توکن پایانی هرگز در
- * steps یا log نمی‌آید؛ مسیر فایل‌ها بی‌خطرند و مجازند.
- */
-
-// ─── ثابت‌های قرارداد ───
-
 const CF_API_BASE = 'https://api.cloudflare.com/client/v4';
-/** سقف مجموع دارایی‌های وب — آینهٔ سد adapter/server.mjs (makeWebAssetsReader) */
 export const WEB_ASSETS_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
-/** سقف هر فایل دارایی — آینهٔ سد adapter/server.mjs (makeWebAssetsReader) */
 export const WEB_ASSETS_MAX_FILE_BYTES = 8 * 1024 * 1024;
 
-// ─── شکل‌های قرارداد ───
 
-/** یک فایل وب — مسیر نسبی نرمال (به اسلش آغازین) + بایت محتوا */
 export interface WebAssetFile {
   path: string;
   bytes: Uint8Array;
 }
 
-/** ردیف manifest — کلید = مسیر با اسلش آغازین */
 export interface AssetManifestEntry {
   hash: string;
   size: number;
@@ -44,13 +15,11 @@ export interface AssetManifestEntry {
 
 export type AssetManifest = Record<string, AssetManifestEntry>;
 
-/** جزئیات خطای CF — همان شکل CloudflareError provision.ts (بدون وابستگی به آن) */
 export interface WebAssetsCfError {
   code?: number;
   message?: string;
 }
 
-/** گام متوقف‌شدهٔ آپلود دارایی — size پیش از هر تماس CF، session/upload روی تماس‌ها */
 export type UploadWebAssetsStep = 'assets-size' | 'assets-session' | 'assets-upload';
 
 export type UploadWebAssetsResult =
@@ -64,28 +33,21 @@ export type UploadWebAssetsResult =
     };
 
 export interface UploadWebAssetsDeps {
-  /** تزریق آزمون — پیش‌فرض fetch سراسری */
   fetchImpl?: (input: string, init?: RequestInit) => Promise<Response>;
-  /** توکن API کلادفلر — فقط به api.cloudflare.com می‌رود و هرگز در خروجی/لاگ نمی‌آید */
   token: string;
   accountId: string;
   scriptName: string;
-  /** null/خالی = بدون دارایی — سبز با manifest تهی و بدون هیچ تماس با کلادفلر */
   files: WebAssetFile[] | null | undefined;
   log?: (message: string) => void;
-  /** تزریق آزمون ساعت — فقط برای مدت‌سنجی log؛ پیش‌فرض Date.now */
   now?: () => number;
 }
 
-// ─── ابزارها — بدون وابستگی (عین الگوی provision.ts) ───
 
-/** نرمال مسیر: بک‌اسلش → اسلش + اسلش آغازین */
 function normalizeAssetPath(raw: string): string {
   const p = String(raw).replace(/\\/g, '/');
   return p.startsWith('/') ? p : `/${p}`;
 }
 
-/** base64 بایت‌ها — قطعه‌بندی ۳۲K برای جلوگیری از سرریز پشتهٔ spread */
 function base64Of(bytes: Uint8Array): string {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -94,7 +56,6 @@ function base64Of(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
-/** ۳۲ کاراکتر نخست hex رمزنگاری SHA-256 بایت‌ها — قرارداد manifest کلادفلر */
 async function sha256Prefix32(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   let hex = '';
@@ -120,7 +81,6 @@ async function readJsonBody(res: Response): Promise<CfResponseBody> {
   }
 }
 
-/** پیام فارسی شکست CF — پیام پایه + جزئیات errors؛ هرگز شامل توکن/jwt/بدنهٔ درخواست نیست */
 function cfFailMessage(prefix: string, status: number, errors?: WebAssetsCfError[]): string {
   const detail = (Array.isArray(errors) ? errors : [])
     .map((e) => (e && typeof e.message === 'string' && e.message ? e.message : e && e.code !== undefined ? `کد ${e.code}` : ''))
@@ -130,12 +90,7 @@ function cfFailMessage(prefix: string, status: number, errors?: WebAssetsCfError
   return detail ? `${prefix} (HTTP ${status}) — ${detail}` : `${prefix} (HTTP ${status})`;
 }
 
-// ─── manifest دارایی‌ها ───
 
-/**
- * ساخت manifest دارایی‌ها — کلید = مسیر نرمال با اسلش آغازین (بک‌اسلش → اسلش)، hash = ۳۲ hex نخست
- * SHA-256 بایت‌ها و size = بایت. مسیر تکراری قطعهٔ جدا نمی‌سازد (آخرین محتوا می‌ماند).
- */
 export async function buildAssetManifest(files: WebAssetFile[]): Promise<AssetManifest> {
   const manifest: AssetManifest = {};
   for (const f of files) {
@@ -145,18 +100,15 @@ export async function buildAssetManifest(files: WebAssetFile[]): Promise<AssetMa
   return manifest;
 }
 
-// ─── آپلود دارایی‌ها — سشن → bucketها → توکن پایانی ───
 
 export async function uploadWebAssets(deps: UploadWebAssetsDeps): Promise<UploadWebAssetsResult> {
   const started = deps.now ?? Date.now;
   const doFetch: (input: string, init?: RequestInit) => Promise<Response> = deps.fetchImpl ?? ((input, i) => fetch(input, i));
   const files = Array.isArray(deps.files) ? deps.files : [];
   if (files.length === 0) {
-    // بدون دارایی — هیچ تماسی با کلادفلر نمی‌رود (provision بدون وب ادامه می‌یابد)
     return { ok: true, jwt: '', manifest: {}, fileCount: 0, uploadedCount: 0 };
   }
 
-  // ─── گارد حجم — پیش از هر تماس با کلادفلر؛ آینهٔ سد سخت adapter/server.mjs ───
   let totalBytes = 0;
   for (const f of files) {
     const size = f?.bytes?.length ?? 0;
@@ -179,7 +131,6 @@ export async function uploadWebAssets(deps: UploadWebAssetsDeps): Promise<Upload
     };
   }
 
-  // ─── گام ۱ — سشن آپلود با manifest کامل ───
   const manifest = await buildAssetManifest(files);
   const bytesByHash = new Map<string, Uint8Array>();
   for (const f of files) {
@@ -238,7 +189,6 @@ export async function uploadWebAssets(deps: UploadWebAssetsDeps): Promise<Upload
   }
   deps.log?.(`سشن آپلود دارایی‌های وب ساخته شد — ${files.length} فایل در manifest، ${buckets.length} bucket`);
 
-  // ─── گام ۲ — آپلود فقط hashهای داخل buckets (فایل هش‌همسان دوباره نمی‌رود) ───
   let finalJwt = sessionJwt;
   let uploadedCount = 0;
   for (let i = 0; i < buckets.length; i += 1) {
@@ -275,7 +225,6 @@ export async function uploadWebAssets(deps: UploadWebAssetsDeps): Promise<Upload
         ...(uploadBody.errors && uploadBody.errors.length > 0 ? { errors: uploadBody.errors.slice(0, 5) } : {})
       };
     }
-    // توکن پایانی = jwt پاسخ آخرین آپلود (قرارداد ۲۰۱) — jwt سشن هرگز لاگ نمی‌شود
     const uploadJwt = (uploadBody.result as { jwt?: unknown } | undefined)?.jwt;
     if (typeof uploadJwt === 'string' && uploadJwt) finalJwt = uploadJwt;
     uploadedCount += buckets[i].length;

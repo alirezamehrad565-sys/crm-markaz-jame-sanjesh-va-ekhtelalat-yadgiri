@@ -11,10 +11,6 @@ import {
 } from '../../test/harness';
 import type { Api } from '../../test/harness';
 
-/* ۱.۲۷.۶۲ — آزمون حساس-به-زمان بود: نوبتِ «امروز ساعت ۱۰» بعد از نیمه‌شب تهران ~۲۹ ساعت
-   در آینده می‌افتاد و گارد دو-ساعتهٔ حضور ۴۰۰ می‌داد. تاریخ‌ها نسبی به now شدند. */
-/* ۱.۲۷.۶۲ — اصلاح حساسیت زمانی: نوبت باید روی شبکهٔ ۱۵دقیقه‌ای باشد (سد isOnGrid) و
-   حضور فقط تا now+۲h بسته است؛ پس تاریخ‌های آزمون «گذشتهٔ روی-شبکه» شدند — در هر ساعتی از شبانه‌روز پایدار. */
 const pastOnGridIso = (minutesAgo: number): string => {
   const grid = 15 * 60_000;
   return new Date(Math.floor((Date.now() - minutesAgo * 60_000) / grid) * grid).toISOString();
@@ -23,7 +19,7 @@ const pastOnGridIso = (minutesAgo: number): string => {
 describe('دسترسی‌های تازهٔ درمانگر', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
-  let ali: Api; // درمانگر ۱
+  let ali: Api;
   let secretary: Api;
 
   beforeAll(async () => {
@@ -80,7 +76,7 @@ describe('دسترسی‌های تازهٔ درمانگر', () => {
       last_name: 'مالکیت m74',
       gender: 'female',
       guardian_phone: '09121113344',
-      owner_staff_id: MARYAM_ID // تلاش برای سپردن به دیگری — باید نادیده گرفته شود
+      owner_staff_id: MARYAM_ID
     });
     expect(res.status).toBe(201);
     const student = (res.body as { data: { ownerStaffId: string; active: boolean } }).data;

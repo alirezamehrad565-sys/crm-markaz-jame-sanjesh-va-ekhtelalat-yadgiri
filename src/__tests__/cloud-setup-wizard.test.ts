@@ -1,6 +1,3 @@
-/**
- * rust-f7 — آزمون منطق ویزار راه‌اندازی نخست (فِیک DOM/انبار/مخزن امن — بدون مرورگر)
- */
 import { describe, expect, it } from 'vitest';
 import {
   CLOUD_CONN_KEY,
@@ -21,7 +18,6 @@ import {
 import { openSetupWizard } from '../cloud-setup/wizard.js';
 import { CF_TOKEN_GUIDE_URL, mapCloudflareTokenError } from '../cloud-setup/token-errors.js';
 
-/* ─── فِیک DOM سازگار با قرارداد CsElement ─── */
 
 interface FakeEl extends CsElement {
   readonly children: FakeEl[];
@@ -84,7 +80,6 @@ function fakeDoc(): { doc: Parameters<typeof buildWizardShell>[0]; body: FakeEl 
   return { doc, body };
 }
 
-/* ─── فِیک انبار و مخزن امن ─── */
 
 function fakeStore(): CloudStore & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -172,9 +167,9 @@ describe('ویزار راه‌اندازی نخست', () => {
       fetchImpl: okFetch,
       onFinished: () => {}
     });
-    handle.goTo(3); // مسیر «ساخت سرور مرکزی با کلادفلر»
+    handle.goTo(3);
     expect(handle.step()).toBe(3);
-    handle.goTo(4); // مسیر «تعریف کارکنان»
+    handle.goTo(4);
     expect(handle.step()).toBe(4);
     handle.goTo(0);
     expect(handle.refs.backBtn.style.display).toBe('none');
@@ -212,7 +207,7 @@ describe('ویزار راه‌اندازی نخست', () => {
     const r = await handle.testNode('https://w.example/', 'DESKTOP:a', 'nk_live_x');
     expect(r.ok).toBe(true);
     expect(handle.refs.statusArea.textContent.startsWith('✓')).toBe(true);
-    expect(store.map.has(CLOUD_CONN_KEY)).toBe(false); // آزمون، ذخیره نمی‌کند
+    expect(store.map.has(CLOUD_CONN_KEY)).toBe(false);
   });
 
   it('پایان: رازها در مخزن امن + فراداده در انبار + onFinished(false)', async () => {
@@ -236,7 +231,7 @@ describe('ویزار راه‌اندازی نخست', () => {
     handle.refs.inputs.node_key.value = ' nk_live_secret ';
     handle.refs.inputs.cf_token.value = 'cf_tok';
     await handle.finish();
-    expect(secure.data.get(SECRET_NODE_KEY)).toBe('nk_live_secret'); // trim شده
+    expect(secure.data.get(SECRET_NODE_KEY)).toBe('nk_live_secret');
     expect(secure.data.get(SECRET_CF_TOKEN)).toBe('cf_tok');
     const rec = loadCloudRecord(store);
     expect(rec.setup_done).toBe(true);
@@ -246,7 +241,7 @@ describe('ویزار راه‌اندازی نخست', () => {
     expect(rec.cf_token_set).toBe(true);
     expect(rec.insecure_fallback).toBe(false);
     expect(finished).toBe(false);
-    expect(body.children).toHaveLength(0); // modal بسته شد
+    expect(body.children).toHaveLength(0);
   });
 
   it('مخزن امن شکست خورد: ویزار نمی‌شکند، راز ست نمی‌شود، setup_done می‌ماند', async () => {
@@ -310,17 +305,12 @@ describe('ویزار راه‌اندازی نخست', () => {
   });
 });
 
-/* ─── موج ۲ — ۲-۳ تلاش دوبارهٔ استقرار و ۲-۴ نگاشت خطای توکن ─────────────────────────
-   پشتوانهٔ «اجرای دوباره بی‌خطر است»: استقرار per-file idempotent از ۱.۲۶.۲ (جدول پیگیری
-   __deploy_applied سمت پوسته). فرمان پوسته با پل __TAURI_INTERNALS__.invoke شبیه‌سازی می‌شود. */
 
-/** جست‌وجوی عمقی متن در فِیک DOM — برای یافتن بلوک تلاش دوباره در اسلاید استقرار */
 function findText(node: { textContent: string; children: readonly { textContent: string; children: readonly unknown[] }[] }, needle: string): boolean {
   if (node.textContent.includes(needle)) return true;
   return node.children.some((c) => findText(c as never, needle));
 }
 
-/** پل Tauri شبیه‌سازی‌شده — نتیجهٔ n-ام فراخوانی cloudflare_deploy را برمی‌گرداند */
 function stubTauriDeploy(results: Array<Record<string, unknown>>): { calls: () => number; restore: () => void } {
   const g = globalThis as { __TAURI_INTERNALS__?: { invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> } };
   const previous = g.__TAURI_INTERNALS__;
@@ -355,7 +345,6 @@ describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقر�
       expect(r.ok).toBe(false);
       expect(r.message).toContain('قطعهٔ ۵/۱۲');
       expect(handle.deployRetryVisible()).toBe(true);
-      // اسلاید استقرار حاوی دکمهٔ تلاش دوباره + متن اطمینان + دکمهٔ لینک توکن کلادفلر است
       handle.goTo(3);
       expect(findText(handle.refs.stepBody as never, 'تلاش دوباره')).toBe(true);
       expect(findText(handle.refs.stepBody as never, 'اجرای دوباره بی‌خطر است')).toBe(true);
@@ -417,9 +406,7 @@ describe('موج ۲ (۲-۴) — نگاشت خطای توکن کلادفلر', ()
     expect(mapCloudflareTokenError({ status: 403, message: '' })?.kind).toBe('insufficient_scope');
     expect(mapCloudflareTokenError({ message: 'آپلود ورکر رد شد (HTTP 403): forbidden' })?.kind).toBe('insufficient_scope');
     expect(mapCloudflareTokenError({ outcome: 'invalid_token', message: 'توکن معتبر نیست: Invalid or expired token' })?.kind).toBe('invalid_token');
-    // عدد 4010 نه 401 است — الگوی کد HTTP وسط عدد بزرگ‌تر نگاشت نمی‌گیرد
     expect(mapCloudflareTokenError({ message: 'خطای 4010 نامشخص' })).toBeNull();
-    // قطعی شبکه — توکن نیست، نگاشت توکن گمراه‌کننده است
     expect(mapCloudflareTokenError({ message: 'دسترسی به api.cloudflare.com برقرار نشد — اینترنت را بررسی کنید.' })).toBeNull();
     expect(mapCloudflareTokenError({})).toBeNull();
   });

@@ -11,7 +11,7 @@ interface TypeRow {
   id: string;
   key: string;
   category: string;
-  active: number; // ۱.۲۵.۵۹ — آزمون بازنشستگی نرم رجیستری به active نیاز دارد
+  active: number;
   fields: CaseEventField[];
   bands: { max: number; label: string; color?: string; advice?: string }[] | null;
   subscales: CaseEventSubscale[] | null;
@@ -33,7 +33,7 @@ describe('seedهای ارتقایافته (روان‌سنجی v2) — ۱.۲۵.�
     const all = dataOf<TypeRow[]>(await m.get('/api/case-events/types'));
     const old = all.find((t) => t.key === 'sdq-parent')!;
     expect(old).toBeTruthy();
-    expect(old.active).toBe(false); // ۱.۲۵.۵۹ — نسخهٔ قدیمی از رجیستری خارج شد (رویدادهای قبلی سالم می‌مانند)
+    expect(old.active).toBe(false);
     const types = dataOf<TypeRow[]>(await m.get('/api/case-events/types?active=true'));
     const sdq = types.find((t) => t.key === 'ce-sdq-p-v1')!;
     expect(sdq).toBeTruthy();
@@ -50,7 +50,7 @@ describe('seedهای ارتقایافته (روان‌سنجی v2) — ۱.۲۵.�
     const all = dataOf<TypeRow[]>(await m.get('/api/case-events/types'));
     const q = all.find((t) => t.key === 'quick-multi-v1')!;
     expect(q).toBeTruthy();
-    expect(q.active).toBe(false); // ۱.۲۵.۵۹
+    expect(q.active).toBe(false);
     const single = q.fields.filter((f) => f.type === 'single');
     expect(single.length).toBe(4);
     expect(single.every((f) => (f.scoredOptions ?? []).length >= 2)).toBe(true);
@@ -158,7 +158,6 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
     manager = await asRole(A, 'manager');
     const s = await createStudent(manager, { first_name: 'عرشیا', last_name: 'نمره‌آزمون' });
     studentId = s.id;
-    /* ۱.۲۵.۵۹ — غربال چندگزینه‌ای قدیمی بازنشسته شد؛ مکانیک گزینهٔ نمره‌دار + آیتم بحرانی با قالب دستی هم‌ساختار گیت می‌شود */
     const multi = await manager.post('/api/case-events/types', {
       title: 'غربال آزمونی نمره‌دار',
       category: 'checklist',
@@ -217,7 +216,7 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
       await manager.get(`/api/case-events/${multiEventId}`)
     );
     const a = ev.analysis;
-    expect(a.score).toBe(9); // ۲+۱+۳+۱+۰ + گزینهٔ «شدید» (۲)
+    expect(a.score).toBe(9);
     expect(a.maxScore).toBe(17);
     expect(a.band).toBe('مرزی — نیاز به توجه');
     expect(a.flags?.map((f) => f.key)).toEqual(['q6']);
@@ -230,9 +229,8 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
     const answers: Record<string, number> = {};
     const keys = Array.from({ length: 25 }, (_, i) => `i${String(i + 1).padStart(2, '0')}`);
     for (const k of keys) answers[k] = 0;
-    for (const k of ['i03', 'i08', 'i13', 'i16', 'i24']) answers[k] = 2; // هیجانی
-    answers['i19'] = 2; // هم‌سالان (نمعکوس)
-    // معکوس‌ها (i07/i11/i14/i21/i25) روی ۰ می‌مانند — نمرهٔ مؤثر ۲ می‌گیرند
+    for (const k of ['i03', 'i08', 'i13', 'i16', 'i24']) answers[k] = 2;
+    answers['i19'] = 2;
     const res = await A.app.request(`/public/case-events/${sdqEventId}/fill`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -242,15 +240,15 @@ describe('موتور نمره‌گذاری: پر کردن چک‌لیست v2', (
 
     const ev = dataOf<{ analysis: Analysis }>(await manager.get(`/api/case-events/${sdqEventId}`));
     const a = ev.analysis;
-    expect(a.score).toBe(22); // هیجانی ۱۰ + هم‌سالان ۶ (۱۹=۲، معکوس‌های ۱۱/۱۴=۲) + بیش‌فعالی ۴ (معکوس‌های ۲۱/۲۵) + رفتاری ۲ (معکوس ۰۷)
-    expect(a.maxScore).toBe(40); // ۲۰ آیتم داخل جمع × ۲ (پنج‌گانهٔ pros خارج)
+    expect(a.score).toBe(22);
+    expect(a.maxScore).toBe(40);
     const emo = a.subscaleScores?.find((s) => s.id === 'emo')!;
     expect(emo.score).toBe(10);
     expect(emo.band).toBe('قابل توجه — نیاز به بررسی بیشتر');
     const pros = a.subscaleScores?.find((s) => s.id === 'pros')!;
     expect(pros.score).toBe(0);
-    expect(pros.band).toBe('نیازمند تقویت — قابل توجه'); // باند جهت معکوس نقاط قوت
-    expect(a.band).toBe('قابل توجه — سطح شدید'); // باند کل ۰۰۶۱
+    expect(pros.band).toBe('نیازمند تقویت — قابل توجه');
+    expect(a.band).toBe('قابل توجه — سطح شدید');
     expect(a.interpretation).toContain('حال و احساسات');
   });
 });

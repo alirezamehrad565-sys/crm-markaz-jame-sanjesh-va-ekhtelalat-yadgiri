@@ -18,8 +18,6 @@ type BoundValue = string | number | bigint | null;
 
 function normalizeParam(p: unknown): BoundValue {
   if (p === undefined) return null;
-  /* testing-003 (۱.۲۷.۸۳): D1 واقعی boolean را رد می‌کند — ماک هم همان‌طور رد کند
-     (قبلاً بی‌سروصدا به 1/0 تبدیل می‌شد و باگ bind بولی در تست دیده نمی‌شد) */
   if (typeof p === 'boolean') {
     throw new TypeError('bind boolean برای D1 نامعتبر است — صریح 1/0 بفرستید');
   }
@@ -31,8 +29,6 @@ function normalizeParam(p: unknown): BoundValue {
 }
 
 function isRowReturning(sql: string): boolean {
-  /* testing-003 (۱.۲۷.۸۳): پسوند RETURNING هم «سطر برگرداننده» است — DELETE/INSERT … RETURNING
-     باید با .all برود وگرنه pruneOld-styleها در تست همیشه صفر می‌گرفتند */
   if (/RETURNING\b/i.test(sql)) return true;
   return /^\s*(SELECT|WITH|PRAGMA|EXPLAIN)/i.test(sql);
 }
@@ -104,8 +100,6 @@ export class MockD1 {
         const { rows, changes } = (
           stmt as unknown as { execSync(): { rows: Record<string, unknown>[]; changes: number | bigint } }
         ).execSync();
-        /* ۱.۲۷.۷۹-B2 (performance-001) — parity با D1 واقعی: ردیف‌های SELECT در results برمی‌گردند
-           (قبلاً دور ریخته می‌شد و «خواندن با batch» را در تست ناممکن می‌کرد) */
         results.push({ success: true, meta: { changes, rows_affected: changes, duration: 0 }, results: rows });
       }
       this.store.exec('COMMIT');

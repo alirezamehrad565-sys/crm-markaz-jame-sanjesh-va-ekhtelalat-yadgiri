@@ -1,16 +1,3 @@
-/**
- * rust-f3 — لایهٔ DOM باریک توتوریال
- *
- * tsconfig پروژه lib:DOM ندارد (کد سرور-سازگار است)؛ پس فقط همان قلمرو کوچکی که تور
- * لازم دارد، با اینترفیس‌های ساختاریِ خودش تعریف می‌شود. در مرورگر همین اینترفیس‌ها با
- * document واقعی سازگارند (cast ساختاری، بدون any)، و در آزمون‌ها با فِیک مینیمال.
- *
- * قواعد فاز ۳: بدون CSS تازه (همه‌چیز style درون‌خطی)، بدون وابستگی npm،
- * بدون import از public/assets/js (ماژول تور کاملاً خودبسنده است).
- */
-
-/* ——— اینترفیس‌های باریک (زیرمجموعهٔ ساختاری DOM واقعی) ——— */
-
 export interface TutRect {
   top: number;
   left: number;
@@ -49,14 +36,12 @@ export interface TutDocument {
 
 export type KeydownEvent = { key?: unknown; preventDefault?: () => void };
 
-/** دسترسی گاردشده به document واقعی؛ نبودش (سرور/آزمون node) یعنی null */
 export function defaultTutorialDocument(): TutDocument | null {
   const d = (globalThis as { document?: unknown }).document;
   if (!d || typeof (d as { createElement?: unknown }).createElement !== 'function') return null;
   return d as unknown as TutDocument;
 }
 
-/** یک عنصر تازه با class و style درون‌خطی */
 export function tutEl(doc: TutDocument, tag: string, className: string, styleCss: Record<string, string>): TutElement {
   const el = doc.createElement(tag);
   el.className = className;
@@ -64,12 +49,10 @@ export function tutEl(doc: TutDocument, tag: string, className: string, styleCss
   return el;
 }
 
-/** ارقام فارسی — ماژول تور خودبسنده است و از format.js وب import نمی‌کند */
 export function faDigits(n: number): string {
   return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
-/** ردیف دکمه‌های حباب: [قبلی] [گام i از n] [بعدی/پایان] + دکمهٔ مستقل «رد کردن» */
 export interface BubbleControls {
   row: TutElement;
   prevBtn: TutElement;
@@ -111,7 +94,6 @@ export function buildBubbleControls(doc: TutDocument, index: number, total: numb
   return { row, prevBtn, progress, nextBtn, skipBtn };
 }
 
-/** جعبهٔ هایلایت روی عنصر هدف — قاب درون‌خطی، بدون CSS تازه */
 export function buildHighlight(doc: TutDocument, rect: TutRect): TutElement {
   const pad = 6;
   const box = tutEl(doc, 'div', 'tutorial-highlight', {
@@ -131,10 +113,6 @@ export function buildHighlight(doc: TutDocument, rect: TutRect): TutElement {
   return box;
 }
 
-/**
- * حباب توضیح گام — کنار هدف (زیر یا بالای آن) یا وسط صفحه وقتی هدفی نیست.
- * عرض حباب محدود است تا در پنجره‌های کوچک هم سالم بماند.
- */
 export function buildBubble(
   doc: TutDocument,
   title: string,
@@ -173,7 +151,6 @@ export function buildBubble(
 
   const w = 340;
   const estH = 190;
-  // دسترسی باریک به viewport — بدون lib DOM در tsconfig
   const viewport = globalThis as { innerWidth?: number; innerHeight?: number };
   if (anchor && anchor.width > 0) {
     const below = anchor.top + anchor.height + 12;
@@ -193,14 +170,13 @@ export function buildBubble(
   return bubble;
 }
 
-/** یافتن عنصر هدف گام با سلکتور — در سند تزریقی؛ null یعنی «بدون هایلایت، حباب مرکزی» */
 export function findStepTarget(doc: TutDocument, selector: string | null): TutRect | null {
   if (!selector) return null;
   let el: TutElement | null = null;
   try {
     el = doc.querySelector(selector);
   } catch {
-    return null; // سلکتور نامعتبر هرگز نباید تور را بیندازد
+    return null;
   }
   if (!el) return null;
   const rect = el.getBoundingClientRect();
@@ -208,7 +184,6 @@ export function findStepTarget(doc: TutDocument, selector: string | null): TutRe
   return rect;
 }
 
-/** بخش «اجرای دوبارهٔ راهنمای شروع» برای نمای تنظیمات (فقط دسکتاپ) */
 export function buildRerunSection(doc: TutDocument, onRerun: () => void): TutElement {
   const section = tutEl(doc, 'div', 'settings-section tutorial-rerun', {
     marginTop: 'var(--sp-3, 16px)'

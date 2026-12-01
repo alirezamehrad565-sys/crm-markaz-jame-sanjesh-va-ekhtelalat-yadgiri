@@ -1,29 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/stroop.js — بازی «حقه‌باز رنگ‌ها» (استروپ) — ۱.۲۵.۳۲ — ۱۴۰۵/۰۸/۱۷
-   ماژول نمایش: واژهٔ رنگ به جوهرِ اشتباه کشیده می‌شود؛ کودک رنگِ جوهر را
-   در میان لکه‌های رنگ لمس می‌کند — نه معنی واژه. نشانِ جواب درست فقط تمرین.
-   حس عدی در صحنه است (غار شبِ بنفش-نیلی، حاشیهٔ هشدار ایستا، وکتور حقه‌باز
-   پیه‌سوز بدجنس ولی کودک‌پسند) — هرگز در گفتار با کودک (§۲).
-   نمره‌دهی فقط سمت سرور است؛ کلید پاسخ (اندیس رنگ جوهر) هرگز به این ماژول
-   نمی‌رسد؛ هیچ درخواست شبکه‌ای ندارد. بی‌صدا؛ جنبش فقط از fx (§۹).
-   منبع اقتباس — مجوز MIT:
-   · jspsych/jspsych-timelines روی GitHub — بستهٔ packages/stroop-task
-     (@jspsych-timelines/stroop-task) — مولد ضرب‌دکارتی واژه×جوهر،
-     پرچم congruent، correct_response = اندیس رنگ جوهر در گزینه‌ها، پنجرهٔ
-     زمانی پاسخ (trial_timeout) و بازخورد تمرین از همین تایم‌لاین اقتباس و به
-     قرارداد این سامانه (timedchoice، stim.window_ms، پاسخ {option}) وفق شد.
-   · jsPsych هسته — مخزن jspsych/jsPsych روی GitHub؛ مجوز MIT.
-   گرافیک وکتوری و همهٔ متن فارسی اصیل‌اند (بدون هیچ دارایی بیرونی).
-   ═══════════════════════════════════════════════════════════════ */
+const INK = '#153E50';
+const CREAM = '#F5F0E5';
 
-const INK = '#153E50';     /* Navy دفترچهٔ وظیفه — خط جوهری لکه‌ها و حقه‌باز */
-const CREAM = '#F5F0E5';   /* پس‌زمینهٔ کارت واژه در آموزش */
-
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
-/* پالت ثابت ۶ رنگ — کلیدها قرارداد بانک‌اند؛ برچسب فارسی + رنگ جوهر (کودک‌پسند) */
 const PALETTE = {
   red:    { fa: 'قرمز',   hex: '#D9534F' },
   blue:   { fa: 'آبی',    hex: '#3E6FD9' },
@@ -33,7 +13,6 @@ const PALETTE = {
   purple: { fa: 'بنفش',   hex: '#8E5BB8' }
 };
 
-/* کلید ناشناخته از سرور = لکهٔ خاکستری بی‌نام — اندیس گزینه‌ها دست نمی‌خورد */
 const FALLBACK_SWATCH = { fa: 'رنگ', hex: '#8A93A6' };
 
 const DEFAULT_PROMPT = 'حقه‌باز رنگِ واژه را عوض می‌کند؛ تو رنگِ واقعی را لمس کن.';
@@ -51,35 +30,26 @@ function paletteOf(key) {
   return key && PALETTE[key] ? PALETTE[key] : FALLBACK_SWATCH;
 }
 
-/** stim آیتم — ناسالم = شیء خالی */
 function stimOf(item) {
   return item && item.stim && typeof item.stim === 'object' ? item.stim : {};
 }
 
-/** واژهٔ محرک — ناسالم = پیش‌فرض امن آموزش (هیچ راهی به کلید نیست) */
 function wordOf(stim) {
   return typeof stim.word === 'string' && stim.word.trim() !== '' ? stim.word : 'قرمز';
 }
 
-/** کلید جوهر — ناسالم = آبی (پیش‌فرض امن) */
 function inkKeyOf(stim) {
   return typeof stim.ink === 'string' && PALETTE[stim.ink] ? stim.ink : 'blue';
 }
 
-/**
- * گزینه‌ها — ترتیب عیناً بانک می‌ماند تا اندیس‌ها با کلید سرور هم‌تراز بمانند؛
- * کلید ناشناخته حذف نمی‌شود (فقط لکهٔ خاکستری می‌شود) — اندیس‌ها یگانه می‌مانند.
- */
 function optionsOf(item) {
   return item && Array.isArray(item.options) ? item.options.filter((k) => typeof k === 'string') : [];
 }
 
-/* ستون‌های شبکهٔ گزینه‌ها — ۲ ستون تا ۴ گزینه، ۳ ستون برای ۵ و ۶ گزینه */
 function colsFor(n) {
   return n >= 5 ? 3 : 2;
 }
 
-/** وکتور حقه‌باز — چهرهٔ شیطان‌مَس پیه‌سوز با لکهٔ دودهٔ بنفش؛ بدجنس ولی کودک‌پسند، بی‌ترس */
 export function tricksterSvg() {
   const SOOT = '#4A3F63';
   return '<svg class="play-stroop__trickster" viewBox="0 0 120 108" role="img" aria-hidden="true">' +
@@ -102,7 +72,6 @@ export function tricksterSvg() {
     '</svg>';
 }
 
-/** لکهٔ رنگ گزینه — قطرهٔ جوهر با حاشیهٔ Navy و برق کوچک */
 function blobSvg(hex) {
   return '<svg class="play-stroop__blob" viewBox="0 0 64 64" aria-hidden="true">' +
     '<path d="M32 7 C45 5 56 14 58 27 C60 40 53 52 40 56 C27 60 12 55 8 43 C4 31 10 13 23 9 C26 8 29 8 32 7 Z" fill="' + hex +
@@ -111,7 +80,6 @@ function blobSvg(hex) {
     '</svg>';
 }
 
-/** کارت واژهٔ آموزش — واژه با جوهر رنگِ اشتباه روی کارت کرم (ایستا) */
 function wordCardSvg(word, hex, inkFa) {
   return '<svg class="play-stroop__card" viewBox="0 0 160 92" role="img" aria-label="واژهٔ ' + esc(word) + ' با جوهرِ ' + esc(inkFa) + '">' +
     '<rect x="3" y="3" width="154" height="86" rx="18" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3"/>' +
@@ -127,7 +95,6 @@ function optionBtn(key, i) {
     '</button>';
 }
 
-/** کارت آزمون استروپ — قاعده + واژهٔ حقه‌باز‌شده + لکه‌های رنگ + نوار پنجرهٔ پاسخ */
 export function stroopMarkup(item) {
   const opts = optionsOf(item);
   if (opts.length === 0) return '<p class="play-muted">این کارت رنگ ندارد.</p>';
@@ -149,7 +116,6 @@ export function stroopMarkup(item) {
     '</div>';
 }
 
-/** نشان حقیقت — برچسب گزینهٔ درست از سرور (فقط تمرین، پس از پاسخ)؛ لکهٔ هم‌نام را آرام نشان می‌دهد */
 export function stroopRevealTruth(item, stage, answerDisplay) {
   if (typeof answerDisplay !== 'string' || answerDisplay.trim() === '') return null;
   const opts = stage && stage.querySelectorAll ? stage.querySelectorAll('.play-stroop__opt') : null;
@@ -165,10 +131,6 @@ export function stroopRevealTruth(item, stage, answerDisplay) {
   return null;
 }
 
-/**
- * مرکز اولین پاسخ برای انفجار ذرات موفقیت (fx.burstAt) —
- * دکمهٔ نشان‌گذاری‌شدهٔ برنچ timedchoice اگر باشد، وگرنه مرکز واژهٔ محرک.
- */
 export function stroopResponsePoint(stage) {
   if (!stage || !stage.querySelector) return null;
   const picked = stage.querySelector('.play-stroop__opt--picked, .play-option--picked, .play-stroop__opt--truth');
@@ -179,7 +141,6 @@ export function stroopResponsePoint(stage) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-/** SVG محرک برای پیش‌نمایش آموزش — کارت واژه با جوهر رنگ */
 export function stimSvg(stim) {
   const s = stim && typeof stim === 'object' ? stim : {};
   const word = typeof s.word === 'string' && s.word.trim() !== '' ? s.word : 'آبی';
@@ -187,7 +148,6 @@ export function stimSvg(stim) {
   return wordCardSvg(word, ink.hex, ink.fa);
 }
 
-/* ─── قدم‌های آموزش — ایستا؛ هیچ ردی از کلید پاسخ یا آیتم پروب ─── */
 
 function sampleWordCard(word, inkKey) {
   const ink = paletteOf(inkKey);
@@ -206,7 +166,6 @@ function sampleOptions(keys, truthIdx) {
     '</div>';
 }
 
-/** سه قدم آموزش روبه‌کودک — hint شکل سروری دارد (hint.stroop.{label, stim:{word, ink}})؛ ناسالم = پیش‌فرض امن */
 export function previewSteps(hint) {
   const h = hint && hint.stroop && typeof hint.stroop === 'object' ? hint.stroop : {};
   const s = h.stim && typeof h.stim === 'object' ? h.stim : {};
@@ -222,16 +181,7 @@ export function previewSteps(hint) {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G3 / ۱.۲۵.۳۷ — کارت INTRO + تمرین تعاملی «تا موفقیت» (همان الگوی
-   حلقهٔ تمرین گونوگو، اقتباس jsPsych): دو قدم — نخست هم‌آوا (آسان)،
-   بعد حقهٔ واقعی (واژه و جوهر دو رنگ). رنگ جوهرِ کارت تمرین روبه‌کودک
-   پیدا است — «رنگ را بخوان» خودِ قانون بازی است، پس تمرین هیچ کلیدی
-   ندارد؛ کلید آیتم‌های واقعی فقط سمت سرور می‌ماند. ارزیابی هرگز تمرین
-   تعاملی نمی‌بیند (C1). نوار پنجره در تمرین بی‌جنبش می‌ماند (§۹).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'حقه‌باز رنگ‌ها',
   rule: (hint) => {
@@ -251,14 +201,12 @@ const STROOP_PRACTICE = {
 
 const PRACTICE_WINDOW_MS = 15000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ لایه‌های دریا؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('stroop') })); // قهرمان این بازی — پوستهٔ اختصاصی ۱.۲۵.۴۱
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('stroop') }));
   fx.sceneAmbient(stage);
 }
 
-/** یک لمس روی گزینه‌ها یا یک پنجرهٔ زمانی — هر کدام زودتر؛ خواب یدکی در هر دو مسیر cancel می‌شود */
 function tapOptionWithin(stage, ms, sleeper) {
   return new Promise((resolve) => {
     const buttons = Array.from(stage.querySelectorAll('.play-option'));
@@ -267,7 +215,7 @@ function tapOptionWithin(stage, ms, sleeper) {
       if (done) return;
       done = true;
       buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — قاعدهٔ پنجرهٔ گو/نوگو
+      sleeper.cancel();
       resolve(idx === null || idx === undefined ? null : idx);
     };
     const onTap = (ev) => {
@@ -287,13 +235,6 @@ function practiceCardHtml(badge, fakeItem, line) {
     '<p class="play-line">' + esc(line) + '</p>';
 }
 
-/**
- * تمرین تعاملی «حقه‌باز رنگ‌ها» — دو قدم با تکرار بی‌سرزنش تا موفقیت:
- *   قدم ۱ هم‌آوا (واژه = جوهر) و قدم ۲ حقهٔ واقعی (واژه ≠ جوهر) — جوهرِ قدم ۲ از
- *   راهنمای سرور می‌آید تا آموزش با محرک authored هم‌خوان بماند؛ واژهٔ ناهم‌آوا از
- *   پالت ثابت انتخاب می‌شود. پس از دو تلاش، لکهٔ درست آرام نشان داده می‌شود.
- * خروجی: { applied, retries } — applied=false یعنی صحنه/ساعت آماده نبود.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper, hint } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
@@ -301,7 +242,6 @@ export async function practiceInteractive(ctx) {
   const s = h.stim && typeof h.stim === 'object' ? h.stim : {};
   const inkKey = typeof s.ink === 'string' && PALETTE[s.ink] ? s.ink : 'red';
   const ink = PALETTE[inkKey];
-  /* واژهٔ ناهم‌آوا — نخستین رنگ پالت که نامش با جوهر یکی نیست (کارت تمرین، نه آیتم بانک) */
   const trickWord = Object.keys(PALETTE).map((k) => PALETTE[k].fa).find((fa) => fa !== ink.fa) || 'آبی';
   const otherKey = Object.keys(PALETTE).find((k) => k !== inkKey) || 'blue';
   const steps = [
@@ -340,7 +280,7 @@ export async function practiceInteractive(ctx) {
       stage.innerHTML = practiceCardHtml(step.badge, fakeItem, line);
       decoratePractice(stage);
       fx.revealStage(stage);
-      if (misses >= 2) stroopRevealTruth(fakeItem, stage, ink.fa); // آموزش پس از پاسخ
+      if (misses >= 2) stroopRevealTruth(fakeItem, stage, ink.fa);
       await sleeper.sleep(1600);
     }
   }

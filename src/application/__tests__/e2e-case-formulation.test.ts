@@ -1,9 +1,3 @@
-/**
- * e2e ۱.۲۵.۰۵ — احیای صورت‌بندی مورد: GET /api/students/:id/case-formulation
- * مسیری که فرانت‌اند از همیشه صدا می‌زد ولی تا امروز هیچ سرویس‌دهنده‌ای نداشت (۴۰۴ بی‌صدا).
- * قرارداد: FormulationResult موتور case-formulation + تلفیق استنتاج زندهٔ موتور بالینی.
- * الگو: e2e-ot-engine.test.ts () — دادهٔ آزمونی محلی، بدون دست‌زدن به تولید.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   createTestApp,
@@ -42,8 +36,8 @@ describe('/api/students/:id/case-formulation — احیای جمع‌بندی ت
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
-  let ali: Api; // درمانگر مسئول
-  let maryam: Api; // درمانگر دیگر
+  let ali: Api;
+  let maryam: Api;
   let studentId: string;
 
   beforeAll(async () => {
@@ -61,7 +55,7 @@ describe('/api/students/:id/case-formulation — احیای جمع‌بندی ت
     const f = dataOf<FormulationBody>(res);
     expect(f.schemaVersion).toBe('.2');
     expect(f.childId).toBe(studentId);
-    expect(f.constructs.length).toBeGreaterThanOrEqual(8); // سازه‌های شناختی-رفتاری موتور
+    expect(f.constructs.length).toBeGreaterThanOrEqual(8);
     expect(f.constructs.every((c) => c.level === 'پایین' && c.rawScore === 0)).toBe(true);
     expect(['هم‌گرا', 'ناقص', 'واگرا']).toContain(f.coherence);
     expect(f.confidence).toBeGreaterThanOrEqual(0);
@@ -70,7 +64,6 @@ describe('/api/students/:id/case-formulation — احیای جمع‌بندی ت
     expect(f.dataCoverage.percent).toBeLessThanOrEqual(100);
     expect(Array.isArray(f.patterns)).toBe(true);
     expect(Array.isArray(f.nextActions)).toBe(true);
-    /* تلفیق استنتاج زنده: خروجی runInference در همان پاسخ می‌نشیند */
     expect(Array.isArray(f.inferenceRanked)).toBe(true);
     expect(Array.isArray(f.inferenceConvergence)).toBe(true);
   });

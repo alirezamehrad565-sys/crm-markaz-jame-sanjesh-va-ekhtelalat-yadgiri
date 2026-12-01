@@ -1,5 +1,3 @@
-// آزمون‌های واحد موتور کلاینت گو/نوگو (فاز ۳ بازطراحی / ۱.۲۵.۱۳)
-// ماشین ۱۴-حالته، دسته‌بندی لمس، پنجرهٔ پاسخ، نمرهٔ موقت موتور — خالص و بدون DOM
 import { describe, it, expect } from 'vitest';
 import {
   STATES,
@@ -38,11 +36,11 @@ describe('ماشین ۱۴-حالتهٔ دفترچهٔ وظیفه', () => {
   it('گذار غیرمجاز پرتاب می‌شود — از COMPLETED هیچ خروجی نیست', () => {
     const m = createMachine();
     m.to(STATES.INSTRUCTION);
-    expect(() => m.to(STATES.FIXATION)).toThrow(/گذار غیرمجاز/); // INSTRUCTION→FIXATION ممنوع
+    expect(() => m.to(STATES.FIXATION)).toThrow(/گذار غیرمجاز/);
     m.to(STATES.READY);
     m.to(STATES.FIXATION);
     m.to(STATES.STIMULUS);
-    m.to(STATES.INTER_TRIAL_INTERVAL); // بدون پنجره — مسیر بی‌پاسخ فوری مجاز
+    m.to(STATES.INTER_TRIAL_INTERVAL);
     m.to(STATES.COMPLETED);
     expect(m.can(STATES.READY)).toBe(false);
     expect(isTerminalState(STATES.COMPLETED)).toBe(true);
@@ -101,10 +99,10 @@ describe('پنجرهٔ پاسخ — پروتکل اول، override آیتم سا
   const proto = { params: { response_window_go_ms: 1500, response_window_nogo_ms: 1500 } };
   it('بدون override → پنجرهٔ پروتکل؛ override معتبر/نامعتبر', () => {
     expect(windowMsFor({}, proto)).toBe(1500);
-    expect(windowMsFor({ stim: { window_ms: 6000 } }, proto)).toBe(6000); // بستهٔ آزمون QA
-    expect(windowMsFor({ stim: { window_ms: 100 } }, proto)).toBe(1500);  // زیر کف → پروتکل
+    expect(windowMsFor({ stim: { window_ms: 6000 } }, proto)).toBe(6000);
+    expect(windowMsFor({ stim: { window_ms: 100 } }, proto)).toBe(1500);
     expect(windowMsFor({ stim: { window_ms: 99999 } }, proto)).toBe(1500);
-    expect(windowMsFor(null, null)).toBe(1500); // بدون پروتکل → پیش‌فرض امن
+    expect(windowMsFor(null, null)).toBe(1500);
   });
 });
 
@@ -135,7 +133,7 @@ describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی ر
     expect(s.total).toBe(4);
     expect(s.touched).toBe(3);
     expect(s.no_response).toBe(1);
-    expect(s.median_rt).toBe(600); // میانهٔ [500, 700] — با فرم واقعی rt_ms
+    expect(s.median_rt).toBe(600);
     expect(s.premature_total).toBe(1);
     expect(s.multiple_total).toBe(1);
     expect(s.out_of_surface_total).toBe(2);
@@ -152,7 +150,6 @@ describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی ر
   });
 
   it('اسنپ‌شات پروتکل سرور با موتور سازگار است — همهٔ پارامترهای مصرفی موتور حاضرند', () => {
-    // وارد کردن داینامیک برای پرهیز از وابستگی نوع در زمان اجرا
     const snap = {
       protocol_id: 'gonogo-standard', version: '1.0.0', mode: 'training', age_band: '7-12',
       params: {
@@ -163,7 +160,6 @@ describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی ر
       },
       behavior: { feedback_in_main: true, star_basket: true, adaptive: true, progress_visible: true, instruction_style: 'playful' }
     } as unknown as ProtocolSnapshot;
-    // همهٔ کلیدهای params مصرف‌شده در safeProtocol/session باید حاضر باشند
     for (const k of ['response_window_go_ms', 'isi_min_ms', 'isi_max_ms', 'fixation_ms', 'block_size', 'break_min_ms', 'stimulus_scale_vmin', 'feedback_ms', 'preview_step_ms']) {
       expect(snap.params[k as keyof typeof snap.params], k).toBeDefined();
     }
@@ -181,13 +177,13 @@ describe('ساعت RT مکث‌پذیر — رگرسیون P1-1 (G1)', () => {
     expect(frozen).toBeGreaterThan(0);
     expect(clock.running).toBe(false);
     await new Promise((r) => setTimeout(r, 20));
-    expect(clock.acc).toBe(frozen); // زمانِ مکث به حساب اضافه نمی‌شود — قلب P1-1
-    expect(clock.peek()).toBe(Math.round(frozen)); // peek پس از فریز = حساب انباشته (گردشده)
+    expect(clock.acc).toBe(frozen);
+    expect(clock.peek()).toBe(Math.round(frozen));
     clock.resume();
     expect(clock.running).toBe(true);
     await new Promise((r) => setTimeout(r, 5));
-    expect(clock.peek()).toBeGreaterThan(frozen); // بخش در حال گردش در peek دیده می‌شود
-    expect(clock.acc).toBe(frozen); // حساب تا pause بعدی ثابت می‌ماند — قرارداد touch
+    expect(clock.peek()).toBeGreaterThan(frozen);
+    expect(clock.acc).toBe(frozen);
     const t = clock.touch();
     expect(t).toBe(Math.round(clock.acc));
     expect(clock.running).toBe(false);
@@ -199,11 +195,11 @@ describe('ساعت RT مکث‌پذیر — رگرسیون P1-1 (G1)', () => {
     const p1 = clock.peek();
     await new Promise((r) => setTimeout(r, 10));
     const p2 = clock.peek();
-    expect(p2).toBeGreaterThan(p1); // ساعت هنوز می‌چرخد — peek فقط خواندن است
+    expect(p2).toBeGreaterThan(p1);
     expect(clock.running).toBe(true);
     clock.pause();
     const p3 = clock.peek();
-    expect(p3).toBe(Math.round(clock.acc)); // پس از فریز، peek = حساب انباشته
+    expect(p3).toBe(Math.round(clock.acc));
   });
 
   it('پس از touch، resume دوباره می‌چرخد از صفرِ حساب — رفتار سازگار با trials', async () => {
@@ -213,7 +209,7 @@ describe('ساعت RT مکث‌پذیر — رگرسیون P1-1 (G1)', () => {
     clock.pause();
     const acc = clock.acc;
     clock.resume();
-    expect(clock.acc).toBeLessThanOrEqual(clock.peek() + 1); // peek گردشده است — با حاشیهٔ یک میلی‌ثانیه
+    expect(clock.acc).toBeLessThanOrEqual(clock.peek() + 1);
     expect(clock.acc).toBeGreaterThanOrEqual(0);
     void acc;
   });
@@ -252,6 +248,6 @@ describe('دفتر لمس مشترک — رگرسیون P1-2 (G1): شواهد ص
     ledger.record(STATES.STIMULUS, { insideStage: true, alreadyAnswered: false });
     ledger.record(STATES.STIMULUS, { insideStage: true, alreadyAnswered: false });
     expect(ledger.evidenceCounts()).toEqual({ premature_count: 0, multiple_count: 0, out_of_surface_count: 0 });
-    expect(ledger.touchCount()).toBe(3); // سه انتخاب خانهٔ اسکن — بدون پرچم کیفیت کاذب
+    expect(ledger.touchCount()).toBe(3);
   });
 });

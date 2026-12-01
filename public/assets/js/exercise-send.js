@@ -13,7 +13,7 @@ function studentLabel(student) {
 
 export async function downloadSubmissionFile(submissionId, filename) {
   try {
-    const res = await fetch(`/api/exercises/submissions/${submissionId}/file`); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+    const res = await fetch(`/api/exercises/submissions/${submissionId}/file`);
     if (!res.ok) throw new Error('دریافت فایل بازگشتی ناموفق بود');
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
@@ -27,8 +27,6 @@ export async function downloadSubmissionFile(submissionId, filename) {
   }
 }
 
-/* preset (اختیاری): { studentId, studentName? } — برای بازکننده‌هایی که فقط شناسهٔ دانش‌آموز دارند
-   (کارت جلسهٔ روز کاری)؛ فراخوانی‌های فعلی با student کامل دست‌نخورده می‌مانند */
 export async function openExerciseSendModal({ student, onSent, preset } = {}) {
   if (!isStaff()) {
     toast('ارسال تمرین برای نقش شما فعال نیست');
@@ -45,16 +43,16 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
   }
   const exercises = suggestions?.exercises ?? [];
   if (exercises.length === 0) {
-    toast('کارت آماده‌ای ثبت نشده — اول از «کارت‌های آماده» کارت بسازید'); // ریبرند
+    toast('کارت آماده‌ای ثبت نشده — اول از «کارت‌های آماده» کارت بسازید');
     return;
   }
 
-  const picked = new Set(); // exerciseId → انتخاب‌ها
+  const picked = new Set();
   if (exercises.some((s) => s.score > 0)) {
     for (const s of exercises) if (s.score > 0) picked.add(s.exercise.id);
   }
 
-  const search = el('input', { class: 'input exb-search', type: 'search', placeholder: 'جستجوی تمرین…', 'aria-label': 'جستجوی تمرین', style: { marginBottom: 'var(--sp-2)' } }); /* S4-26 */
+  const search = el('input', { class: 'input exb-search', type: 'search', placeholder: 'جستجوی تمرین…', 'aria-label': 'جستجوی تمرین', style: { marginBottom: 'var(--sp-2)' } });
   const listBox = el('div', { style: { maxHeight: '300px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-2)' } });
   const hint = el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } });
 
@@ -84,8 +82,8 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
       });
       const subParts = [];
       if (s.matched.length > 0) subParts.push(`مناسب: ${s.matched.map((m) => m.name).join('، ')}`);
-      if (s.matchedFocus?.length > 0) subParts.push(`هدف: ${s.matchedFocus.map((f) => f.fa).join('، ')}`); // هم‌راستایی هدف پروفایل
-      if (subParts.length === 0) subParts.push(s.exercise.format === 'game' ? 'بازی' : s.exercise.format === 'instruction' ? 'دستورالعمل' : s.exercise.format === 'family' ? 'آموزش خانواده' : 'تمرین'); // برچسب نوع کارت
+      if (s.matchedFocus?.length > 0) subParts.push(`هدف: ${s.matchedFocus.map((f) => f.fa).join('، ')}`);
+      if (subParts.length === 0) subParts.push(s.exercise.format === 'game' ? 'بازی' : s.exercise.format === 'instruction' ? 'دستورالعمل' : s.exercise.format === 'family' ? 'آموزش خانواده' : 'تمرین');
       if (s.exercise.externalUrl) subParts.push('بازی آنلاین');
       return el(
         'label',
@@ -295,7 +293,7 @@ export async function renderExercisesTab(box, { student, onChanged }) {
         item.submission
           ? el(
               'button',
-              { class: 'btn btn--ghost btn--sm', type: 'button', title: `بازگشتی: ${item.submission.filename ?? '—'}`, 'aria-label': `دانلود فایل بازگشتی — ${item.submission.filename ?? 'بدون نام'}`, onclick: () => downloadSubmissionFile(item.submission.id, item.submission.filename ?? 'submission') }, /* S4-05 */
+              { class: 'btn btn--ghost btn--sm', type: 'button', title: `بازگشتی: ${item.submission.filename ?? '—'}`, 'aria-label': `دانلود فایل بازگشتی — ${item.submission.filename ?? 'بدون نام'}`, onclick: () => downloadSubmissionFile(item.submission.id, item.submission.filename ?? 'submission') },
               icon('download', 13)
             )
           : null
@@ -331,7 +329,7 @@ export async function renderExercisesTab(box, { student, onChanged }) {
           isStaff()
             ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => remind(b) }, icon('bell', 14), 'یادآوری')
             : null,
-          el('div', { class: 'cell-sub', style: { alignSelf: 'center' } }, b.sentCount > 0 ? `${fa(b.sentCount)} بار پیام رفته` : '') /* S4-28 */
+          el('div', { class: 'cell-sub', style: { alignSelf: 'center' } }, b.sentCount > 0 ? `${fa(b.sentCount)} بار پیام رفته` : '')
         )
       )
     );

@@ -1,8 +1,3 @@
-// golden test ۱.۲۵.۵۲ — «هم‌صداها» (simon — تقلید متوالی) با الگوی seqmem-golden:
-// قرارداد §۸ قفل می‌شود: کلید پاسخ (correct) هرگز به کلاینت نمی‌رود؛ مقایسهٔ دنبالهٔ
-// کامل سمت سرور است — و برخلاف کرسی، تکرارِ غیرمجاور در دنباله مجاز و معیار است
-// (امضای سیمون). span_max قاعدهٔ دامنهٔ صفر دارد؛ اهرم مرحله‌ها پیش‌ماندهٔ بانک
-// authored است (پروب در همهٔ مراحل — خط‌کش ثابت سنجش) و محرک را بازنویسی نمی‌کند.
 import { describe, expect, it } from 'vitest';
 import {
   answerDisplayOf,
@@ -24,7 +19,6 @@ import type { MissionConfig, MissionItem } from '../types';
 
 const MISSION: MissionConfig = { id: 'mz', game: 'simon', goal: 'simon_seq_memory', metric: 'accuracy_simon', items: [] };
 
-/* آیتم با تکرارِ غیرمجاور — امضای سیمون؛ در کرسی چنین کلیدی ناممکن است */
 const simonItem: MissionItem = {
   id: 'sm1', phase: 'probe', type: 'simon',
   prompt: 'دوستان یکی‌یکی نور می‌گیرند؛ همان ترتیب را لمس کن.',
@@ -38,14 +32,12 @@ describe('نمره‌دهی هم‌صداها (simon — ۱.۲۵.۵۲)', () => {
     expect(s.correct).toBe(true);
     expect(s.spanLen).toBe(4);
     expect(s.omission).toBe(false);
-    expect(s.rtValid).toBe(true); // کف ۱۵۰ms هم‌صداها
+    expect(s.rtValid).toBe(true);
   });
 
   it('تکرارِ غیرمجاور عیناً معیار است — حذف تکرار نمره را نمی‌شکند (امضای سیمون، تفاوت با کرسی)', () => {
-    // کلید [0,2,3,0] — پاسخ بدون تکرار [0,2,3] یا با تکرار جای دیگر هرگز درست نیست
     expect(scoreAttempt(simonItem, MISSION, { order: [0, 2, 3] }, 900).correct).toBe(false);
     expect(scoreAttempt(simonItem, MISSION, { order: [0, 2, 3, 2] }, 900).correct).toBe(false);
-    // ترتیب جابه‌جا = نادرست
     expect(scoreAttempt(simonItem, MISSION, { order: [0, 3, 2, 0] }, 900).correct).toBe(false);
   });
 
@@ -78,9 +70,9 @@ describe('نمره‌دهی هم‌صداها (simon — ۱.۲۵.۵۲)', () => {
 describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.۲۵.۵۲)', () => {
   it('نوع simon در GAME_KIND_IDS هست و هویت دارد — ناشناخته‌ها همچنان به گونوگو برمی‌گردند', () => {
     expect(gameKindOf('simon')).toBe('simon');
-    expect(gameKindOf('simon')).toBe('simon'); // (از مسیر stages هم همین قرارداد)
-    expect(gameKindOf('trail')).toBe('gonogo'); // حذف‌شدهٔ نقد ۱.۲۵.۵۱ دست‌نخورده
-    expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('simon'); // تولد در انتها — ترتیب قطعی
+    expect(gameKindOf('simon')).toBe('simon');
+    expect(gameKindOf('trail')).toBe('gonogo');
+    expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('simon');
   });
 
   it('نردبان سقف طول — ۲/۳/۴/۵/null (مرحلهٔ پایانی همهٔ دنباله‌ها تا ۶)', () => {
@@ -90,11 +82,11 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
   it('پیش‌ماندهٔ مرحله — سقف فقط تمرین؛ پروب در همهٔ مراحل (خط‌کش ثابت سنجش)', () => {
     const probeLen6: MissionItem = { ...simonItem, phase: 'probe', stim: { ...simonItem.stim, seq: [0, 1, 2, 3, 0, 2] } };
     const trainLen6: MissionItem = { ...simonItem, phase: 'train' };
-    expect(simonItemInStage(probeLen6, 's1')).toBe(true);  // پروب همه‌جا
-    expect(simonItemInStage(trainLen6, 's1')).toBe(false); // طول ۶ در س۱ نه
+    expect(simonItemInStage(probeLen6, 's1')).toBe(true);
+    expect(simonItemInStage(trainLen6, 's1')).toBe(false);
     const trainLen2: MissionItem = { ...simonItem, phase: 'train', stim: { ...simonItem.stim, seq: [0, 2] } };
     expect(simonItemInStage(trainLen2, 's1')).toBe(true);
-    expect(simonItemInStage(trainLen2, 's5')).toBe(true);  // س۵ = همه
+    expect(simonItemInStage(trainLen2, 's5')).toBe(true);
   });
 
   it('آستانهٔ مشترک SEQ_MEMORY (۶۵/۷۸/۸۸) و گذار دقت‌محور — هم‌پلهٔ کرسی و بازهٔ عدد', () => {

@@ -1,19 +1,12 @@
 import { api } from '../api.js';
 import { el, icon, toast, toastError, confirmModal, openModal, emptyState, loadingState, errorState, lockBtn } from '../ui.js';
-import { fa, formatJalaliDateTime, sizeLabel } from '../format.js'; /* ۱.۲۵.۰۲ — یکسان‌سازی sizeLabel */
+import { fa, formatJalaliDateTime, sizeLabel } from '../format.js';
 
-// ═══════════════════════════════════════════════════════════════
-// نمون‌برگ‌ها و اسناد خام
-// مخزن فایل‌های اداری مرکز — دسته‌ها: سنجش، اختلالات، حسابداری، بازدیدها، تابلو/مُهر/پوستر، آیین‌نامه‌ها، سایر
-//  دسترسی: فقط مدیر و منشی (router + سرور هر دو کنترل می‌کنند)
-//  روت‌ها: #/docs (لیست) و #/docs/:id (جزئیات) — ثبت در app.js با عامل اصلی
-// ═══════════════════════════════════════════════════════════════
 
 const DOCS_LIST_LIMIT = 100;
 
-let docsListGen = 0; /* F7: گارد نسل — پاسخ جستجو/صفحه‌بندی کهنه نباید listItems تازه را بازنویسی کند */
+let docsListGen = 0;
 
-// — دسته‌ها: کد + برچسب فارسی + کلاس رنگ (فقط توکن)
 const DOC_CATEGORIES = [
   { key: 'sanjesh', label: 'سنجش', tone: 'docs-cat--sanjesh' },
   { key: 'ekhtelalat', label: 'اختلالات', tone: 'docs-cat--ekhtelalat' },
@@ -28,10 +21,8 @@ const CATEGORY_LABEL = Object.fromEntries(DOC_CATEGORIES.map((c) => [c.key, c.la
 const CATEGORY_TONE = Object.fromEntries(DOC_CATEGORIES.map((c) => [c.key, c.tone]));
 
 
-// ─── کمک‌های محلی ───
 
 
-/** بج فرمت فایل — PDF/IMG/DOC/XLS/CSV/TXT/… */
 function fmtOf(file) {
   const m = String(file.mime ?? '').toLowerCase();
   if (m === 'application/pdf') return { label: 'PDF', tone: 'docs-fmt--pdf' };
@@ -42,12 +33,12 @@ function fmtOf(file) {
   if (m === 'text/plain') return { label: 'TXT', tone: 'docs-fmt--gen' };
   const ext = String(file.filename ?? '').split('.').pop() ?? '';
   const label = ext && ext.length <= 4 ? ext.toUpperCase() : 'فایل';
-  return { label, lat: /^[A-Z0-9]+$/.test(label), tone: 'docs-fmt--gen' }; /* S8-20 */
+  return { label, lat: /^[A-Z0-9]+$/.test(label), tone: 'docs-fmt--gen' };
 }
 
 function fmtBadge(file) {
   const f = fmtOf(file);
-  return el('span', { class: `docs-fmt ${f.tone}${f.lat ? ' docs-fmt--lat' : ''}` }, f.label); /* S8-20 */
+  return el('span', { class: `docs-fmt ${f.tone}${f.lat ? ' docs-fmt--lat' : ''}` }, f.label);
 }
 
 function catBadge(code) {
@@ -64,14 +55,12 @@ function totalSizeOf(doc) {
   return (doc.files ?? []).reduce((n, f) => n + (Number(f.size) || 0), 0);
 }
 
-/** فقط PDF و تصویر پیش‌نمایش/پرینت در تب جدید دارند */
 function isPreviewable(file) {
   const m = String(file.mime ?? '').toLowerCase();
   return m === 'application/pdf' || m.startsWith('image/');
 }
 
 async function downloadFile(docId, file, btn) {
-  // ۱.۱۲.۰ — قفل دکمهٔ دانلود (دوبارکلیک = دو دانلود) + نام فایل در toast تا «این فایل همین بود» شفاف شود
   await lockBtn(btn, async () => {
     try {
       const { blob, filename } = await api.downloadBlob(`/api/docs/${docId}/files/${file.id}`);
@@ -88,9 +77,6 @@ async function downloadFile(docId, file, btn) {
   });
 }
 
-/** پیش‌نمایش/پرینت — همان الگوی knowledge-admin (۱.۱۱.۱): بایتِ احرازشده → objectURL → تب جدید.
- *  window.open مستقیم روی /api/* توکن ندارد و ۴۰۱ می‌گیرد؛ محتوا همیشه از همان fileId می‌آید.
- *  ۱.۱۲.۰ — با lockBtn قفل شد تا دوبارکلیک دو تب باز نکند. */
 async function previewFile(docId, file, btn) {
   await lockBtn(btn, async () => {
     try {
@@ -98,7 +84,6 @@ async function previewFile(docId, file, btn) {
       const objUrl = URL.createObjectURL(blob);
       const w = window.open(objUrl, '_blank', 'noopener');
       if (!w) {
-        // پاپ‌آپ‌بلاکر — بازِ جایگزین با کلیک لنگر (کلیک لنگر مسدود نمی‌شود)
         const a = el('a', { href: objUrl, target: '_blank', rel: 'noopener' });
         document.body.appendChild(a);
         a.click();
@@ -111,9 +96,8 @@ async function previewFile(docId, file, btn) {
   });
 }
 
-/** انتخاب فایل‌ها — الگوی فارسی کنترل فایل: دکمهٔ «انتخاب فایل …» + input پنهان + نام/حجم با sizeLabel */
 function filePicker({ accept = '', hint = '' } = {}) {
-  const picked = []; // آرایهٔ File خام
+  const picked = [];
   const input = el('input', { type: 'file', multiple: true, accept, 'aria-label': 'انتخاب فایل‌ها', style: { display: 'none' } });
   const pickBtn = el('button', {
     class: 'btn btn--soft btn--sm',
@@ -169,14 +153,13 @@ function parseTagsInput(raw) {
     .slice(0, 8);
 }
 
-// ─── مودال ساخت سند (+ بارگذاری اولین فایل‌ها) ───
 
 function openCreateDocModal({ onDone }) {
-  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', placeholder: 'مثلاً: بخشنامهٔ ارزشیابی بدو ورود', 'aria-label': 'عنوان سند' }); /* S8-08 */
+  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', placeholder: 'مثلاً: بخشنامهٔ ارزشیابی بدو ورود', 'aria-label': 'عنوان سند' });
   const catSelect = el('select', { class: 'select', 'aria-label': 'دستهٔ سند' },
     DOC_CATEGORIES.map((c) => el('option', { value: c.key }, c.label)));
   catSelect.value = 'other';
-  const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', placeholder: 'توضیح کوتاه سند (اختیاری)', 'aria-label': 'توضیح سند' }); /* S8-08 */
+  const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', placeholder: 'توضیح کوتاه سند (اختیاری)', 'aria-label': 'توضیح سند' });
   const tagsInput = el('input', {
     class: 'input', type: 'text', maxlength: '200',
     placeholder: 'جدا با ویرگول، مثلاً: ارزشیابی، بدو ورود',
@@ -204,7 +187,7 @@ function openCreateDocModal({ onDone }) {
           onclick: async (e) => {
             const title = titleInput.value.trim();
             if (title.length < 2) { toast('عنوان سند حداقل ۲ نویسه است', 'error'); return; }
-            await lockBtn(e.currentTarget, async () => { // ۱.۱۲.۰ — قفل + چرخ‌نده (سند تکراری + آپلود دوباره)
+            await lockBtn(e.currentTarget, async () => {
               try {
                 const payload = {
                   title,
@@ -224,7 +207,7 @@ function openCreateDocModal({ onDone }) {
                 if (files.length > 0 && docId) {
                   try {
                     const form = new FormData();
-                    for (const f of files) form.append('files', f, f.name); // — فیلد فایل: files (مثل knowledge)
+                    for (const f of files) form.append('files', f, f.name);
                     await api.postForm(`/api/docs/${docId}/files`, form);
                   } catch (err) {
                     toastError(err);
@@ -238,7 +221,6 @@ function openCreateDocModal({ onDone }) {
                 close();
                 onDone?.(docId);
               } finally {
-                // بازکردن قفل با lockBtn در finally خودش انجام می‌شود
               }
             });
           }
@@ -249,14 +231,13 @@ function openCreateDocModal({ onDone }) {
   });
 }
 
-// ─── مودال ویرایش مشخصات سند (بدون فایل) ───
 
 function openEditDocModal(doc, { onDone }) {
-  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', value: doc.title, 'aria-label': 'عنوان سند' }); /* S8-08 */
+  const titleInput = el('input', { class: 'input', type: 'text', maxlength: '150', value: doc.title, 'aria-label': 'عنوان سند' });
   const catSelect = el('select', { class: 'select', 'aria-label': 'دستهٔ سند' },
     DOC_CATEGORIES.map((c) => el('option', { value: c.key }, c.label)));
   catSelect.value = doc.category ?? 'other';
-  const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', 'aria-label': 'توضیح سند' }, doc.description ?? ''); /* S8-08 */
+  const descInput = el('textarea', { class: 'textarea', rows: '3', maxlength: '4000', 'aria-label': 'توضیح سند' }, doc.description ?? '');
   const tagsInput = el('input', {
     class: 'input', type: 'text', maxlength: '200',
     value: (doc.tags ?? []).join('، '),
@@ -279,7 +260,7 @@ function openEditDocModal(doc, { onDone }) {
         onclick: async (e) => {
           const title = titleInput.value.trim();
           if (title.length < 2) { toast('عنوان سند حداقل ۲ نویسه است', 'error'); return; }
-          await lockBtn(e.currentTarget, async () => { // ۱.۱۲.۰ — قفل ذخیره
+          await lockBtn(e.currentTarget, async () => {
             try {
               await api.patch(`/api/docs/${doc.id}`, {
                 title,
@@ -298,7 +279,6 @@ function openEditDocModal(doc, { onDone }) {
   });
 }
 
-// ─── مودال افزودن فایل به سند موجود ───
 
 function openAddFilesModal(doc, { onDone }) {
   const picker = filePicker({ accept: '.pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv', hint: 'PDF/Word/Excel/متن یا تصویر — چند فایل هم‌زمان' });
@@ -312,9 +292,7 @@ function openAddFilesModal(doc, { onDone }) {
         onclick: async (e) => {
           const files = picker.files();
           if (files.length === 0) { toast('حداقل یک فایل انتخاب کنید', 'error'); return; }
-          await lockBtn(e.currentTarget, async () => { // ۱.۱۲.۰ — قفل بارگذاری (شاهد تولید: دو ردیف یکسان با ۱ ثانیه اختلاف)
-            // هشدار هم‌نامی: ریشهٔ گزارش «فایل بارگذاری می‌کنم، دانلود فایل دیگری است» —
-            // دو ردیف هم‌نام بدون زمان، کاربر را به ردیف کهنه می‌رساند
+          await lockBtn(e.currentTarget, async () => {
             const existing = new Set((doc.files ?? []).map((f) => f.filename));
             const dup = files.filter((f) => existing.has(f.name));
             if (dup.length > 0) {
@@ -327,7 +305,7 @@ function openAddFilesModal(doc, { onDone }) {
             }
             try {
               const form = new FormData();
-              for (const f of files) form.append('files', f, f.name); // — فیلد فایل: files (مثل knowledge)
+              for (const f of files) form.append('files', f, f.name);
               await api.postForm(`/api/docs/${doc.id}/files`, form);
               toast('فایل(ها) اضافه شد', 'success');
               close();
@@ -340,7 +318,6 @@ function openAddFilesModal(doc, { onDone }) {
   });
 }
 
-// ─── حذف سند (نرم) با تأیید ───
 
 async function deleteDocWithConfirm(doc, onDone) {
   const ok = await confirmModal({
@@ -372,7 +349,6 @@ async function deleteFileWithConfirm(doc, file, onDone) {
   } catch (err) { toastError(err); }
 }
 
-// ─── ویو: لیست نمون‌برگ‌ها ───
 
 export async function renderDocsList(container, ctx) {
   const state = {
@@ -380,10 +356,9 @@ export async function renderDocsList(container, ctx) {
     category: String(ctx?.query?.category ?? 'all')
   };
   if (!DOC_CATEGORIES.some((c) => c.key === state.category) && state.category !== 'all') state.category = 'all';
-  let listItems = []; // فهرست انباشته برای «نمایش بیشتر»
+  let listItems = [];
   let docsHasMore = false;
 
-  // ─── سربرگ صفحه ───
   const head = el('div', { class: 'page-head' },
     el('div', {},
       el('h2', { class: 'page-head__title' }, 'نمون‌برگ‌ها و اسناد خام'),
@@ -395,7 +370,6 @@ export async function renderDocsList(container, ctx) {
     }, icon('upload', 15), 'بارگذاری سند')
   );
 
-  // ─── جستجوی زنده + فیلتر دسته ───
   const search = el('input', {
     class: 'input docs-search',
     type: 'search',
@@ -408,7 +382,7 @@ export async function renderDocsList(container, ctx) {
     clearTimeout(debounce);
     debounce = setTimeout(() => {
       state.q = search.value.trim();
-      refreshList(); // — فقط محتوای لیست آپدیت می‌شود؛ نما مونت می‌ماند
+      refreshList();
     }, 250);
   });
 
@@ -433,15 +407,13 @@ export async function renderDocsList(container, ctx) {
     chipsWrap
   );
 
-  // ─── بدنهٔ لیست — تا پایان عمر نما مونت می‌ماند (جستجوی زنده بدون فلش) ───
   const listArea = el('div', { class: 'docs-list' }, loadingState('در حال بارگذاری اسناد…'));
 
   const page = el('div', { class: 'docs-root' }, head, toolbar, listArea);
   container.replaceChildren(page);
 
   async function refreshList({ reset = true } = {}) {
-    const myGen = ++docsListGen; // F7
-    // سقف خاموش ۱۰۰ حذف شد: meta.hasMore خوانده می‌شود و «نمایش بیشتر» دارد
+    const myGen = ++docsListGen;
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
     if (state.category && state.category !== 'all') params.set('category', state.category);
@@ -451,11 +423,11 @@ export async function renderDocsList(container, ctx) {
     let hasMore = false;
     try {
       const res = await api.get(`/api/docs?${params.toString()}`);
-      if (myGen !== docsListGen) return; /* F7: پاسخ کهنه — نتایجِ شرط عوض‌شده را بازنویسی نکن */
+      if (myGen !== docsListGen) return;
       items = res?.data ?? [];
       hasMore = Boolean(res?.meta?.hasMore);
     } catch (err) {
-      if (myGen !== docsListGen) return; /* F7: خطای درخواستِ مرده — خطای نما که رفته را خراب نکن */
+      if (myGen !== docsListGen) return;
       listArea.replaceChildren(errorState(err, () => refreshList({ reset })));
       return;
     }
@@ -544,12 +516,10 @@ export async function renderDocsList(container, ctx) {
   await refreshList();
 }
 
-// ─── ویو: جزئیات سند ───
 
 export async function renderDocsDetail(container, ctx, opts = {}) {
   const docId = String(ctx?.params?.id ?? '');
 
-  // — crumb دستی بازگشت به لیست
   const crumb = el('button', { class: 'docs-crumb', type: 'button', onclick: () => { location.hash = '#/docs'; } },
     icon('chevR', 14), 'نمون‌برگ‌ها و اسناد خام');
 
@@ -568,7 +538,6 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
     return;
   }
 
-  // ─── کارت مشخصات سند ───
   const actionsRow = el('div', { class: 'docs-tools-row' },
     el('button', { class: 'btn btn--primary btn--sm', onclick: () => openAddFilesModal(doc, () => rerender()) },
       icon('upload', 14), 'افزودن فایل'),
@@ -595,7 +564,6 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
     actionsRow
   );
 
-  // ─── فهرست فایل‌ها ───
   const fileArea = el('div', { class: 'docs-list' });
 
   function fileRow(file) {
@@ -603,12 +571,12 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
     if (isPreviewable(file)) {
       actions.appendChild(el('button', {
         class: 'btn btn--soft btn--sm',
-        onclick: (e) => previewFile(docId, file, e.currentTarget) /* ۱.۱۱.۱: احراز + ۱.۱۲.۰: قفل */
+        onclick: (e) => previewFile(docId, file, e.currentTarget)
       }, icon('printer', 14), 'پیش‌نمایش / پرینت'));
     }
     actions.appendChild(el('button', {
       class: 'btn btn--ghost btn--sm',
-      onclick: (e) => downloadFile(docId, file, e.currentTarget) /* ۱.۱۲.۰: قفل دکمه */
+      onclick: (e) => downloadFile(docId, file, e.currentTarget)
     }, icon('download', 14), 'دانلود'));
     actions.appendChild(el('button', {
       class: 'btn btn--ghost btn--icon btn--sm',
@@ -621,7 +589,6 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
     return el('div', { class: 'docs-file' },
       fmtBadge(file),
       el('span', { class: 'docs-file__name' }, file.filename),
-      // ۱.۱۲.۰ — زمان بارگذاری هر ردیف: تفکیک ردیف‌های هم‌نام (جدیدترین بالا — سرور)
       el('span', { class: 'docs-meta' }, sizeLabel(file.size), file.uploadedAt ? ` · ${formatJalaliDateTime(file.uploadedAt)}` : ''),
       actions
     );
@@ -648,13 +615,10 @@ export async function renderDocsDetail(container, ctx, opts = {}) {
   container.replaceChildren(root);
   drawFiles();
 
-  // — بازگرداندن اسکرول بعد از تازه‌سازی درجا (گلایهٔ «رفرش و برگشت منو»):
-  //    جای دید کاربر روی صفحه حفظ می‌شود، نه پرش به بالای صفحه
   if (typeof opts.scrollTop === 'number') {
     requestAnimationFrame(() => window.scrollTo({ top: opts.scrollTop }));
   }
 
-  // — پس از هر تغییر (ویرایش/افزودن/حذف فایل) جزئیات تازه می‌شود — بدون پرش اسکرول
   function rerender() {
     renderDocsDetail(container, ctx, { scrollTop: window.scrollY });
   }

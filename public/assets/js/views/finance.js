@@ -16,17 +16,10 @@ import { fa, enDigits, formatJalaliNumeric, sizeLabel, tehranTodayYmd } from '..
 import { jalaliDateInput } from '../jalali-picker.js';
 import { session } from '../api.js';
 
-// ═══════════════════════════════════════════════════════════════
-// بودجه و مالی مرکز (دولتی، تک‌بودجه)
-//  سه چیز و همین سه چیز: فاکتور هزینه، کمک/دونیشن خانواده‌ها، تراز بودجه
-//  دسترسی: فقط مدیر (روتر + سرور + گارد داخل ویو)
-//  ۱.۲۵.۰۴ — استایل‌های fin-* به views.css بازگشت (توکن‌های طراحی، یک‌جای واحد)
-// ═══════════════════════════════════════════════════════════════
 
 const CATEGORIES = ['اجاره', 'حق‌الزحمه', 'ملزومات اداری', 'خدمات', 'تعمیرات', 'سایر'];
 const SEARCH_DEBOUNCE_MS = 280;
 
-// ─── قالب‌بندی ───
 
 function money(n) {
   return fa(Number(n || 0).toLocaleString('en-US'));
@@ -44,13 +37,11 @@ function rangeLabel() {
   return 'همهٔ تاریخ‌ها';
 }
 function centerName() {
-  // نام مرکز از تنظیمات (مثل clearbook) — اگر هنوز بارگذاری نشده از عنوان سند
   if (state.clinicName) return state.clinicName;
   const t = String(document.title || '').split('—')[0].trim();
   return t || 'مرکز';
 }
 
-// ─── وضعیت ویو ───
 
 const state = {
   tab: 'invoices',
@@ -65,7 +56,7 @@ const state = {
   qDon: ''
 };
 
-let loadGen = 0; /* F2: گارد نسل — پاسخ کندِ بازهٔ قبلی نباید state را بازنویسی کند (چاپ/CSV از همین state می‌خواند) */
+let loadGen = 0;
 
 async function loadAll() {
   const myGen = ++loadGen;
@@ -79,30 +70,27 @@ async function loadAll() {
       api.get('/api/finance/budgets')
     ]);
   } catch (err) {
-    if (myGen !== loadGen) return false; /* خطای درخواستِ کهنه — بی‌اثر */
+    if (myGen !== loadGen) return false;
     throw err;
   }
-  if (myGen !== loadGen) return false; /* بازه عوض شده — state با پاسخ کهنه بازنویسی نشود */
+  if (myGen !== loadGen) return false;
   state.summary = s?.data ?? state.summary;
   state.invoices = i?.data ?? [];
   state.donations = d?.data ?? [];
   state.budgets = b?.data ?? [];
-  // نام مرکز برای سربرگ گزارش چاپی/CSV — بهترین تلاش (نبود تنظیمات هم خطا نیست)
   try {
     const st = await api.get('/api/settings');
     if (myGen === loadGen && st?.data?.clinicName) state.clinicName = st.data.clinicName;
-  } catch { /* نام پیش‌فرض می‌ماند */ }
+  } catch {}
   return true;
 }
 
 async function refresh({ silent = false } = {}) {
-  /* ۱.۲۵.۰۴ — پالس نرم نواحی داده (هم‌زبان با report-content ۱.۲۵.۰۳): بدون اسکلت، بدون پرش؛
-     finally تضمین می‌کند حتی در خطا/بازگشت کهنه، پالس خاموش شود */
   const busy = [_kpis, _barBlock, _panel].filter((n) => n && n.isConnected);
   busy.forEach((n) => { n.classList.add('is-loading'); n.setAttribute('aria-busy', 'true'); });
   try {
     const fresh = await loadAll();
-    if (!fresh) return; /* پاسخ کهنه — repaint با state بازهٔ قدیمی ممنوع */
+    if (!fresh) return;
     repaint();
     if (!silent) toast('به‌روزرسانی شد', 'success', 1800);
   } catch (err) {
@@ -112,7 +100,6 @@ async function refresh({ silent = false } = {}) {
   }
 }
 
-// ─── برگ‌های صفحه (برای repaint) ───
 
 let _root = null;
 let _kpis = null;
@@ -164,7 +151,6 @@ function drawBar() {
   );
 }
 
-// ─── تب فاکتورها ───
 
 function invoicesPanel() {
   const tbody = el('tbody');
@@ -243,7 +229,7 @@ function invoicesPanel() {
         : '—'),
       el('td', { class: 'fin-actions', dataset: { label: 'عملیات' } },
         inv.attachment
-          ? el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': `پیش‌نمایش یا دانلود پیوست فاکتور ${inv.title}`, title: 'پیش‌نمایش / دانلود پیوست', onclick: (e) => lockBtn(e.currentTarget, () => openAttachment(inv)) }, icon('eye', 16)) /* F3: قفل دوبارکلیک — دو تب/دو دانلود نشود */
+          ? el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': `پیش‌نمایش یا دانلود پیوست فاکتور ${inv.title}`, title: 'پیش‌نمایش / دانلود پیوست', onclick: (e) => lockBtn(e.currentTarget, () => openAttachment(inv)) }, icon('eye', 16))
           : null,
         el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': `ویرایش فاکتور ${inv.title}`, title: 'ویرایش', onclick: () => openInvoiceModal(inv) }, icon('edit', 16)),
         el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': `حذف فاکتور ${inv.title}`, title: 'حذف', onclick: () => removeInvoice(inv) }, icon('trash', 16))
@@ -288,7 +274,6 @@ async function removeInvoice(inv) {
   }
 }
 
-// ─── مودال فاکتور (ثبت / ویرایش) ───
 
 function moneyInput(initial) {
   const input = el('input', {
@@ -302,7 +287,7 @@ function moneyInput(initial) {
   input.value = initial ? money(initial) : '';
   input.addEventListener('input', () => {
     const digits = enDigits(input.value).replace(/[^\d]/g, '');
-    input.value = digits ? fa(Number(digits).toLocaleString('en-US')) : ''; /* S9-14: پیکرهٔ رقم واحد با جدول */
+    input.value = digits ? fa(Number(digits).toLocaleString('en-US')) : '';
   });
   return input;
 }
@@ -313,7 +298,6 @@ function amountOf(input) {
 }
 
 function field(labelText, control, hint) {
-  /* S9-16: نام دسترس‌پذیری از مسیر واحد — لیبل برادر با کنترل هم‌نام می‌شود (مگر کنترل خودش aria-label داشته باشد) */
   if (control && typeof control.setAttribute === 'function' && !control.getAttribute('aria-label')) {
     control.setAttribute('aria-label', labelText);
   }
@@ -332,7 +316,6 @@ function openInvoiceModal(existing = null) {
   const datalist = el('datalist', { id: 'fin-cat-list' }, CATEGORIES.map((c) => el('option', { value: c })));
   const category = el('input', { class: 'input', type: 'text', list: 'fin-cat-list', value: existing?.category ?? '', 'aria-label': 'دستهٔ هزینه', placeholder: 'اجاره، ملزومات، …' });
   const description = el('input', { class: 'input', type: 'text', value: existing?.description ?? '', 'aria-label': 'توضیح فاکتور' });
-  /* کنترل فارسی فایل: دکمهٔ «انتخاب فایل …» با input پنهان + نام/حجم با sizeLabel (الگوی مشترک نماها) */
   const fileInput = el('input', { type: 'file', accept: 'image/*,.pdf', 'aria-label': 'پیوست اسکن فاکتور', style: { display: 'none' } });
   const fileLabel = el('span', { class: 'field__hint', style: { margin: 0 } }, 'فایلی انتخاب نشده است');
   const fileClear = el('button', {
@@ -384,7 +367,7 @@ function openInvoiceModal(existing = null) {
       category: category.value.trim(),
       description: description.value.trim()
     };
-    await lockBtn(btn, async () => { /* F1: قفل مشغولی — دوبارکلیک حین آپلود پیوست = فاکتور تکراری در دفتر */
+    await lockBtn(btn, async () => {
       try {
         const res = isEdit
           ? await api.patch(`/api/finance/invoices/${existing.id}`, payload)
@@ -407,7 +390,6 @@ function openInvoiceModal(existing = null) {
   void modal;
 }
 
-// ─── انتخابگر دانش‌آموز (جستجو از /api/search) ───
 
 function studentPicker(initialId, initialName) {
   const picked = { id: initialId ?? null, name: initialName ?? '' };
@@ -423,7 +405,7 @@ function studentPicker(initialId, initialName) {
   const clearBtn = el('button', { type: 'button', 'aria-label': 'لغو اتصال دانش‌آموز', title: 'لغو اتصال', onclick: clear }, '×');
   const selChip = el('div', { class: 'fin-sp__sel', hidden: !picked.id }, el('span', {}, picked.name || ''), clearBtn);
   const wrap = el('div', { class: 'fin-sp' }, input, dd, selChip);
-  input.setAttribute('role', 'combobox'); /* S9-17 */
+  input.setAttribute('role', 'combobox');
   input.setAttribute('aria-expanded', 'false');
   input.setAttribute('aria-controls', 'fin-sp-dd');
   dd.id = 'fin-sp-dd';
@@ -476,7 +458,7 @@ function studentPicker(initialId, initialName) {
     }, SEARCH_DEBOUNCE_MS);
   });
 
-  input.addEventListener('keydown', (e) => { /* S9-17: فلش‌ها بین گزینه‌ها حرکت می‌کنند */
+  input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeDd(); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (dd.hidden) return;
@@ -488,7 +470,6 @@ function studentPicker(initialId, initialName) {
       (cur === -1 ? opts[0] : opts[next]).focus();
     }
   });
-  // شنوندهٔ سطح سند با close() جمع می‌شود تا هر بار بازشدن مودال کمک نشت نکند
   const onDocClick = (e) => { if (!wrap.isConnected) { detach(); return; } if (!wrap.contains(e.target)) closeDd(); };
   function detach() { document.removeEventListener('click', onDocClick); }
   document.addEventListener('click', onDocClick);
@@ -500,7 +481,6 @@ function studentPicker(initialId, initialName) {
   };
 }
 
-// ─── تب کمک‌ها ───
 
 function donationsPanel() {
   const tbody = el('tbody');
@@ -554,7 +534,7 @@ function donationsPanel() {
     }
     tbody.replaceChildren(...rows.map((d) =>
       el('tr', {},
-        el('td', { dataset: { label: 'اهداکننده' } }, d.donorName), // برچسب کارت موبایل
+        el('td', { dataset: { label: 'اهداکننده' } }, d.donorName),
         el('td', { class: 'fin-amount', dataset: { label: 'مبلغ (تومان)' } }, money(d.amount)),
         el('td', { dataset: { label: 'تاریخ' } }, dateLabel(d.donationDate)),
         el('td', { dataset: { label: 'دانش‌آموز متصل' } }, d.studentName || '—'),
@@ -596,7 +576,6 @@ async function removeDonation(don) {
   }
 }
 
-// ─── مودال کمک (ثبت / ویرایش) ───
 
 function openDonationModal(existing = null) {
   const isEdit = Boolean(existing);
@@ -636,7 +615,7 @@ function openDonationModal(existing = null) {
       student_id: picker.studentId,
       note: note.value.trim()
     };
-    await lockBtn(btn, async () => { /* F1: قفل مشغولی — دوبارکلیک = کمک تکراری در دفتر */
+    await lockBtn(btn, async () => {
       try {
         if (isEdit) await api.patch(`/api/finance/donations/${existing.id}`, payload);
         else await api.post('/api/finance/donations', payload);
@@ -650,7 +629,6 @@ function openDonationModal(existing = null) {
   }
 }
 
-// ─── تب بودجه‌ها ───
 
 function budgetsPanel() {
   const tbody = el('tbody');
@@ -676,7 +654,7 @@ function budgetsPanel() {
     }
     tbody.replaceChildren(...state.budgets.map((b) =>
       el('tr', {},
-        el('td', { dataset: { label: 'عنوان' } }, b.title), // برچسب کارت موبایل
+        el('td', { dataset: { label: 'عنوان' } }, b.title),
         el('td', { class: 'fin-amount', dataset: { label: 'مبلغ (تومان)' } }, money(b.amount)),
         el('td', { dataset: { label: 'بازه' } }, b.periodFrom || b.periodTo ? `${b.periodFrom ? dateLabel(b.periodFrom) : '…'} تا ${b.periodTo ? dateLabel(b.periodTo) : '…'}` : '—'),
         el('td', { dataset: { label: 'یادداشت' } }, b.notes || '—'),
@@ -758,7 +736,7 @@ function openBudgetModal(existing = null) {
       period_to: periodTo,
       notes: notes.value.trim()
     };
-    await lockBtn(btn, async () => { /* F1: قفل مشغولی — دوبارکلیک = بودجه تکراری در دفتر */
+    await lockBtn(btn, async () => {
       try {
         if (isEdit) await api.patch(`/api/finance/budgets/${existing.id}`, payload);
         else await api.post('/api/finance/budgets', payload);
@@ -772,7 +750,6 @@ function openBudgetModal(existing = null) {
   }
 }
 
-// ─── گزارش چاپی ───
 
 function reportTable(headers, rows) {
   return el('table', {},
@@ -836,11 +813,10 @@ function printReport() {
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);
-  setTimeout(cleanup, 60_000); // محافظ: اگر afterprint نیامد
+  setTimeout(cleanup, 60_000);
   window.print();
 }
 
-// ─── خروجی CSV ───
 
 function csvCell(v) {
   const s = String(v ?? '');
@@ -880,7 +856,6 @@ function exportCsv() {
   toast('فایل CSV ساخته شد', 'success', 2200);
 }
 
-// ─── پانل‌ها و تب‌ها ───
 
 function drawPanel() {
   if (!_panel) return;
@@ -898,12 +873,10 @@ function buildTabs() {
   return ctl;
 }
 
-// ─── نقطهٔ ورود ویو ───
 
 export async function renderFinance(container, ctx) {
-  void ctx; // روتر ctx = { params, query, path } — اینجا لازم نیست
+  void ctx;
 
-  // گارد نقش — روتر هم roleOnly(['manager']) می‌گذارد؛ این لایهٔ دوم است
   if (session.user?.role !== 'manager') {
     container.replaceChildren(
       el('div', { class: 'view-pad' },
@@ -923,7 +896,6 @@ export async function renderFinance(container, ctx) {
 
   _root = el('div', { class: 'fin-root' });
 
-  // فیلتر بازهٔ تاریخ (اختیاری)
   const fromCtl = jalaliDateInput({
     value: state.from,
     onChange: (v) => {

@@ -1,5 +1,3 @@
-// ابزارهای قالب‌بندی فرانت: ارقام فارسی، تاریخ جلالی، مبلغ و مدت — تنها منبع این تبدیل‌ها در سمت مرورگر.
-// نماها به‌جای کپی‌کردن، از همین ماژول import می‌کنند؛ معادل سمت سرور: src/core/shared/time.ts.
 const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
 export function fa(input) {
@@ -12,11 +10,9 @@ export function enDigits(input) {
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 }
 
-/* ۱.۲۷.۷۷ — نرمال‌سازی فارسی جستجو: هم‌الگوی @core/shared/fa-search سمت سرور (همان قواعد،
-   همان ترتیب) — صفحه‌کلید عربی (ي ك)، همزه‌ها، ة، نیم‌فاصله و ارقام جستجو را نمی‌شکنند */
 export function faNormalize(input) {
   return enDigits(String(input ?? ''))
-    .replace(/[\u064B-\u065F\u0670]/g, '') /* اعراب — هم‌قرارداد fa-search سمت سرور */
+    .replace(/[\u064B-\u065F\u0670]/g, '')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
     .replace(/[أإآ]/g, 'ا')
@@ -34,7 +30,6 @@ export function isPlaceholderNid(nid) {
 
 const TEHRAN_OFFSET_MS = 210 * 60 * 1000;
 
-/* S1-06/S2-07: «اکنون تهران» تک‌منبع — به‌جای +۲۱۰ دقیقهٔ هاردکد در نماها */
 export function tehranNowShifted(now = new Date()) {
   return new Date(now.getTime() + TEHRAN_OFFSET_MS);
 }
@@ -80,8 +75,8 @@ export function addDaysYmd(ymd, n) {
 }
 
 export function iranianWeekdayOfYmd(ymd) {
-  const ms = new Date(`${ymd}T12:00:00.000Z`).getTime() + TEHRAN_OFFSET_MS; // midday → safe
-  const jsDay = new Date(ms).getUTCDay(); // 0=Sun … 6=Sat
+  const ms = new Date(`${ymd}T12:00:00.000Z`).getTime() + TEHRAN_OFFSET_MS;
+  const jsDay = new Date(ms).getUTCDay();
   return (jsDay + 1) % 7;
 }
 
@@ -258,7 +253,7 @@ export function parseJalaliInput(raw) {
   const s = enDigits(String(raw ?? '')).trim();
   if (!s) return '';
   let segs;
-  const compact = s.match(/^(\d{4})(\d{2})(\d{2})$/); // ۱۴۰۲۰۵۱۴
+  const compact = s.match(/^(\d{4})(\d{2})(\d{2})$/);
   if (compact) {
     segs = [compact[1], compact[2], compact[3]];
   } else {
@@ -341,14 +336,10 @@ export function safeExternalHref(url) {
   return /^https?:\/\//i.test(trimmed) ? trimmed : null;
 }
 
-// فرار HTML برای قالب‌های رشته‌ای چاپی؛ تک‌منبع به‌جای regex خراب محلی
 export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-/* ۱.۲۵.۰۲ — برچسب خوانأ حجم فایل — یکسان‌سازی چهار نسخهٔ پراکندهٔ sizeLabel
-   (knowledge-admin/docs/clearbook فارسی؛ exercises لاتین). رفتار عیناً حفظ شد:
-   ورودی نامعتبر → رشتهٔ خالی؛ ≥۱MB با یک رقم اعشار (≥۱۰ گرد)؛ سپس KB گرد؛ وگرنه بایت. */
 export function sizeLabel(bytes) {
   if (!bytes && bytes !== 0) return '';
   if (bytes >= 1024 * 1024) {

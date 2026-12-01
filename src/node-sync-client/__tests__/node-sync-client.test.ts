@@ -1,9 +1,3 @@
-/**
- * گیت‌های کلاینت سینک نود دسکتاپ (rust-f4) — ماژول خالص src/node-sync-client
- * قرارداد آزمون: fetch تزریق‌پذیر (الگوی makeFetch) + ذخیره‌ساز تزریق‌شده سازگار localStorage.
- * تمرکز: drill §۳-۱۱ — کلید غایب/شبکه قطع = خطای نرم (بدون throw خام)؛ فهرست سفید سمت
- * کلاینت؛ مُهر تلاش push سمت کلاینت؛ ماندگاری cursor.
- */
 import { describe, it, expect } from 'vitest';
 import {
   createNodeSyncClient,
@@ -13,7 +7,6 @@ import {
 } from '../index';
 import type { NodeSyncStore } from '../index';
 
-/** ذخیره‌ساز حافظه‌ای با همان اینترفیس localStorage */
 function memStore(initial: Record<string, string> = {}): NodeSyncStore & { dump(): Record<string, string> } {
   const m = new Map(Object.entries(initial));
   return {
@@ -26,7 +19,6 @@ function memStore(initial: Record<string, string> = {}): NodeSyncStore & { dump(
 const CODE = 'DESKTOP:install-1';
 const KEY = 'nk_live_abcabcabcabcabcabcabcabcabcabcabcabcabc';
 
-/** هارنس fetch ساختگی — هم‌الگوی makeFetch آزمون‌های cp-* */
 function makeFetch(responder: (url: string, init: RequestInit) => Response | Promise<Response>) {
   const calls: Array<{ url: string; init: RequestInit }> = [];
   const fn: typeof fetch = async (url, init) => {
@@ -63,7 +55,7 @@ function configuredStore(): NodeSyncStore & { dump(): Record<string, string> } {
 describe('node-sync-client: کلید غایب — drill §۳-۱۱', () => {
   it('بدون کلید/کد → unconfigured و صفر fetch (نه فقط خطا — هیچ تماس شبکه‌ای)', async () => {
     const { calls, fn } = makeFetch(() => okJson({ data: {} }));
-    const store = memStore({ 'nodesync:node-code': CODE }); // کلید غایب
+    const store = memStore({ 'nodesync:node-code': CODE });
     const client = clientOf(store, fn);
     const p = await client.pull();
     expect(p.status).toBe('unconfigured');
@@ -142,14 +134,14 @@ describe('node-sync-client: pull با cursor', () => {
 
 describe('node-sync-client: push با فهرست سفید سمت کلاینت', () => {
   const okItem = { id: 'evt-1', domain: 'health_ping', payload: { ok: true } };
-  const clinicalItem = { id: 'evt-2', domain: 'students', payload: { name: 'سارا' } }; // بالینی — ممنوع
+  const clinicalItem = { id: 'evt-2', domain: 'students', payload: { name: 'سارا' } };
 
   it('آیتم بالینی هرگز ارسال نمی‌شود؛ اگر همه ممنوع بودند هیچ fetch ای زده نمی‌شود', async () => {
     const { calls, fn } = makeFetch(() => okJson({ data: { accepted: 0, duplicates: 0, throttled: false } }));
     const client = clientOf(configuredStore(), fn);
     const out = await client.push({ items: [clinicalItem, { id: 'evt-3', domain: 'patients', payload: { x: 1 } }] });
     expect(out.status).toBe('rejected_domains');
-    expect(calls.length).toBe(0); // هیچ بایتی از میز خارج نشد
+    expect(calls.length).toBe(0);
   });
 
   it('push مخلوط → فقط سفیدها می‌روند و دامنه‌های ردشده گزارش می‌شوند', async () => {
@@ -163,7 +155,7 @@ describe('node-sync-client: push با فهرست سفید سمت کلاینت', 
     }
     expect(calls.length).toBe(1);
     const sent = JSON.parse(String(calls[0].init.body)) as { items: Array<{ domain: string }> };
-    expect(sent.items.map((i) => i.domain)).toEqual(['health_ping']); // فقط سفید
+    expect(sent.items.map((i) => i.domain)).toEqual(['health_ping']);
   });
 
   it('مُهر تلاش سمت کلاینت — تلاش دوم فوری = skipped بدون fetch؛ بعد از گات = ارسال', async () => {
@@ -178,7 +170,7 @@ describe('node-sync-client: push با فهرست سفید سمت کلاینت', 
 
     const second = await client.push({ items: [okItem] });
     expect(second.status).toBe('skipped');
-    expect(calls.length).toBe(1); // fetch دوم زده نشد — نویز-سپر سمت کلاینت
+    expect(calls.length).toBe(1);
 
     current = new Date(current.getTime() + NODE_PUSH_MIN_INTERVAL_MS + 1_000);
     const third = await client.push({ items: [okItem] });
@@ -193,12 +185,12 @@ describe('node-sync-client: push با فهرست سفید سمت کلاینت', 
     const out = await client.push({ items: [okItem] });
     expect(out.status).toBe('network_error');
     if (out.status === 'network_error') expect(out.message).toBe('network down');
-    expect(store.dump()['nodesync:last-push-attempt']).toBeTruthy(); // مُهر قبل از ارسال
+    expect(store.dump()['nodesync:last-push-attempt']).toBeTruthy();
   });
 
   it('پاسخ throttled سرور → وضعیت throttled با retry_after_s', async () => {
     const { fn } = makeFetch(() => okJson({ data: { accepted: 0, duplicates: 0, throttled: true, retry_after_s: 840 } }));
-    const client = clientOf(configuredStore(), fn, { pushMinIntervalMs: 0 }); // گات کلاینت خاموش تا سرور دیده شود
+    const client = clientOf(configuredStore(), fn, { pushMinIntervalMs: 0 });
     const out = await client.push({ items: [okItem] });
     expect(out.status).toBe('throttled');
     if (out.status === 'throttled') expect(out.retryAfterS).toBe(840);
@@ -212,11 +204,9 @@ describe('node-sync-client: آینهٔ فهرست سفید', () => {
   });
 });
 
-// ───────────────────────── EXP-1 — آشتی‌ساز (reconcile) ─────────────────────────
 
 describe('node-sync-client: reconcile — فقط-گزارش، قرارداد نرم', () => {
   it('پاسخ قراردادی → ok با ردیف‌های دامنه + server_ts؛ درخواست با همان اعتبار نود pull', async () => {
-    // بدنهٔ «لخت» — عین قرارداد یخ‌زدهٔ /node/reconcile سمت مرکز (بدون پاکت {data:…})
     const { fn, calls } = makeFetch(() =>
       okJson({
         server_ts: '2026-11-13T10:05:00.000Z',
@@ -238,7 +228,7 @@ describe('node-sync-client: reconcile — فقط-گزارش، قرارداد ن�
     }
     const url = new URL(calls[0]?.url ?? 'https://x.invalid');
     expect(url.pathname).toBe('/node/reconcile');
-    expect(url.searchParams.get('domains')).toBe('announcements,packages,library'); // فهرست سفید کامل (ترتیب قرارداد کلاینت)
+    expect(url.searchParams.get('domains')).toBe('announcements,packages,library');
     expect((calls[0]?.init.headers as Record<string, string>)['X-CP-Node-Code']).toBe(CODE);
     expect((calls[0]?.init.headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
   });
@@ -287,9 +277,9 @@ describe('node-sync-client: reconcile — فقط-گزارش، قرارداد ن�
           data: {
             domains: [
               { domain: 'announcements', count: 5, max_updated_at: '2026-11-12T08:00:00.000Z' },
-              { domain: 'خراب', count: -3, max_updated_at: null }, // شمارندهٔ منفی — حذف نرم
-              { domain: 'بدون-شمارش', max_updated_at: null }, // بدون count — حذف نرم
-              'رشتهٔ مسموم' // خارج از قرارداد — حذف نرم
+              { domain: 'خراب', count: -3, max_updated_at: null },
+              { domain: 'بدون-شمارش', max_updated_at: null },
+              'رشتهٔ مسموم'
             ]
           }
         })

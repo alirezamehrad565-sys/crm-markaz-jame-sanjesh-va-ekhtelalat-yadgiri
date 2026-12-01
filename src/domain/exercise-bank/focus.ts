@@ -1,20 +1,12 @@
-// درخت هدف‌های کتابخانهٔ کارت آماده و مداخلات — نسخهٔ v2 به زبان درمانگر (۴ ستون علمی)
-// تصمیم بالینی: طبقه‌بندی علمی «در کد» نسخه‌پذیر است (گیت تست دارد)؛ نیازهای آزادِ روزمره
-// همچنان با «برچسب دلخواه» (tags) پوشش داده می‌شود — ستون اختلال‌ها همان برچسب‌های dynamic است.
-// هر کارت/مدخل می‌تواند به چند مهارت هدف متصل شود (پیوند چندبه‌چند در جدول پیوند).
-// قانون پایداری v2 (تصمیم ثبت‌شده): کلیدهای موجود هرگز تغییر نمی‌کنند — فقط افزودن مجاز است؛
-// تغییر متن (fa/hint) آزاد است، تغییر کلید ممنوع. هر برگ جدید باید مصرف‌کننده داشته باشد (گیت نگاشت).
-// سند مرجع زبان درمانگر + قالب شش‌بخشی + نگاشت هدف↔مهارت: library-drafts/README.md
-
 export interface FocusSkill {
   key: string;
   fa: string;
-  hint: string; // راهنمای بالینی کوتاه — در tooltip و فرم اضافه‌کردن
+  hint: string;
 }
 export interface FocusDomain {
   key: string;
   fa: string;
-  icon: string; // نام آیکون در ui.js PATHS
+  icon: string;
   skills: FocusSkill[];
 }
 export interface FocusPillar {
@@ -24,8 +16,6 @@ export interface FocusPillar {
   domains: FocusDomain[];
 }
 
-// ─── ستون ۱: مغز و پردازش اطلاعات — «مغز بچه اطلاعات را چه‌طور می‌گیرد، نگه می‌دارد و با آن کار می‌کند» ───
-// متن راهنما به زبان روزمرهٔ درمانگر؛ اصطلاح علمی فقط در سند مرجع (library-drafts/README.md) با ارجاع می‌آید.
 export const PILLAR_INFO: FocusPillar = {
   key: 'info',
   fa: 'مغز و پردازش اطلاعات',
@@ -116,7 +106,6 @@ export const PILLAR_INFO: FocusPillar = {
   ]
 };
 
-// ─── ستون ۲: مدیریت خود — «مهار کردن، مرتب کردن، برنامه‌ریزی و رساندن کار به آخر» ───
 export const PILLAR_EXEC: FocusPillar = {
   key: 'exec',
   fa: 'مدیریت خود',
@@ -163,9 +152,6 @@ export const PILLAR_EXEC: FocusPillar = {
   ]
 };
 
-// ─── ستون ۳ (نسخهٔ v2): یادگیری مدرسه — کارکردهای درسی که فعالیت‌های بانک مستقیم روی آن‌ها کار می‌کنند ───
-// روانی و درک خواندن همان برگ‌های fluency_auto و lang_comprehension ستون ۱ است — دوتایی‌شدن مهارت ممنوع
-// (یک خانه برای هر مهارت)؛ نگاشت هدف↔مهارت در library-drafts/README.md.
 export const PILLAR_SCHOOL: FocusPillar = {
   key: 'school',
   fa: 'یادگیری مدرسه',
@@ -212,9 +198,6 @@ export const PILLAR_SCHOOL: FocusPillar = {
   ]
 };
 
-// ─── ستون ۴ (نسخهٔ v2): انگیزه و تاب‌آوری — همراهِ پنهان یادگیری ───
-// بدون باور به خود، آرامش و تحمل، هر تمرینی بعد از چند هفته می‌شکند؛ هدف‌های بی‌انگیزگی،
-// اضطراب امتحان و عادت مطالعهٔ کاتالوگ حالا برگ مهارتی دارند که کارت‌ها به آن وصل می‌شوند.
 export const PILLAR_HEART: FocusPillar = {
   key: 'heart',
   fa: 'انگیزه و تاب‌آوری',
@@ -251,15 +234,12 @@ export const PILLAR_HEART: FocusPillar = {
   ]
 };
 
-// ─── ستون ۳ منو («اختلال‌ها»): برچسب‌های dynamic دیتابیس داخل خانواده‌های بالینی ثابت ───
-// برچسب اختلال دادهٔ آزاد کاربر است (سقف محتوایی ندارد)؛ خانواده‌ها چارچوب بالینی ثابت‌اند که
-// هر برچسب را با قاعدهٔ تطبیق متنی به یکی از خانواده‌ها می‌برند — برچسب ناشناخته به «سایر» می‌رود.
 export interface DisorderFamily {
   key: string;
   fa: string;
-  icon: string; // نام آیکون در ui.js PATHS
-  hint: string; // راهنمای بالینی کوتاه — tooltip ردیف خانواده
-  match: RegExp[]; // قاعدهٔ تطبیق نام برچسب → خانواده (اولین تطبیق برنده است)
+  icon: string;
+  hint: string;
+  match: RegExp[];
 }
 
 export const DISORDER_FAMILY_OTHER_KEY = 'fam_other';
@@ -302,7 +282,6 @@ export const DISORDER_FAMILIES: DisorderFamily[] = [
   }
 ];
 
-/** کلید خانوادهٔ هر برچسب اختلال — اولین تطبیق برنده است؛ ناشناخته → «سایر» */
 export function disorderFamilyOf(name: string): string {
   const n = String(name ?? '');
   for (const fam of DISORDER_FAMILIES) {
@@ -327,10 +306,6 @@ export interface DisorderTreeFamily {
   tags: DisorderTreeTag[];
 }
 
-/**
- * درخت ستون اختلال‌ها برای meta: خانواده‌های ثابت به ترتیب بالینی + «سایر» فقط اگر عضو دارد.
- * خانوادهٔ خالی نمایش داده نمی‌شود تا درخت همیشه پرمحتوا بماند.
- */
 export function buildDisorderTree(disorderTags: DisorderTreeTag[]): DisorderTreeFamily[] {
   const list = Array.isArray(disorderTags) ? disorderTags : [];
   const tree: DisorderTreeFamily[] = [];
@@ -345,11 +320,6 @@ export function buildDisorderTree(disorderTags: DisorderTreeTag[]): DisorderTree
   return tree;
 }
 
-/**
- * گسترش انتخاب ستون اختلال‌ها به شناسهٔ برچسب — آینهٔ expandFocusKeys:
- * کلید خانواده → همهٔ برچسب‌های عضو؛ شناسهٔ برچسب → خودش (فقط شناسه‌های شناخته‌شده)؛ بدون تکرار.
- * خروجی به ترتیب ورودی برچسب‌ها پایدار است؛ خروجی خالی یعنی هیچ شرطی به فیلتر اضافه نشود.
- */
 export function expandDisorderSelection(keys: string[], disorderTags: DisorderTreeTag[]): string[] {
   const byId = new Map((Array.isArray(disorderTags) ? disorderTags : []).map((t) => [t.id, t]));
   const out = new Set<string>();
@@ -366,18 +336,12 @@ export function expandDisorderSelection(keys: string[], disorderTags: DisorderTr
   return [...byId.keys()].filter((id) => out.has(id));
 }
 
-// ─── ستون ۴ درخت واحد: «پایه تحصیلی» — همان الگوی اختلال‌ها ───
-// حوزه‌های تحصیلی «در کد» نسخه‌پذیرند؛ اعضا برچسب‌های dynamic با category=grade هستند.
-// قاعدهٔ تطبیق متنی (اولین تطبیق برنده)؛ برچسب ناشناخته به «سایر پایه‌ها»ی پویا می‌رود.
-// به تصمیم کاربر، کلینیک فقط پیش‌دبستانی تا ششم دبستان را پوشش می‌دهد؛
-// دوره‌های متوسطهٔ اول/دوم حذف شدند و برچسب‌های seed آن‌ها با مهاجرت 0084 از DB پاک شد.
-// برچسب پایهٔ خارج از این دامنه (اگر روزی ساخته شود) خودکار زیر «سایر پایه‌ها» می‌رود.
 export interface GradeBand {
   key: string;
   fa: string;
-  icon: string; // نام آیکون در ui.js PATHS
-  hint: string; // راهنمای کوتاه — tooltip ردیف حوزه
-  match: RegExp[]; // قاعدهٔ تطبیق نام برچسب پایه → حوزه (اولین تطبیق برنده است)
+  icon: string;
+  hint: string;
+  match: RegExp[];
 }
 
 export const GRADE_BAND_OTHER_KEY = 'band_other';
@@ -395,12 +359,10 @@ export const GRADE_BANDS: GradeBand[] = [
     fa: 'دبستان — اول تا ششم',
     icon: 'book',
     hint: 'دورهٔ ابتدایی — جای اصلی مداخله‌های خواندن، نوشتن و حساب',
-    // قاعدهٔ تطبیق = زیررشتهٔ ساده (سبک \b با خط فارسی کار نمی‌کند)؛ اولین تطبیق برنده است
     match: [/اول/, /دوم/, /سوم/, /چهارم/, /پنجم/, /ششم/, /ابتدایی/]
   }
 ];
 
-/** حوزهٔ هر برچسب پایه — اولین تطبیق برنده است؛ ناشناخته → «سایر پایه‌ها» */
 export function gradeBandOf(name: string): string {
   const n = String(name ?? '');
   for (const band of GRADE_BANDS) {
@@ -425,10 +387,6 @@ export interface GradeTreeBand {
   tags: GradeTreeTag[];
 }
 
-/**
- * درخت ستون پایه تحصیلی برای درخت واحد: حوزه‌های ثابت به ترتیب دوره + «سایر پایه‌ها» فقط اگر عضو دارد.
- * حوزهٔ خالی نمایش داده نمی‌شود تا درخت همیشه پرمحتوا بماند (آینهٔ buildDisorderTree).
- */
 export function buildGradeTree(gradeTags: GradeTreeTag[]): GradeTreeBand[] {
   const list = Array.isArray(gradeTags) ? gradeTags : [];
   const tree: GradeTreeBand[] = [];
@@ -443,9 +401,6 @@ export function buildGradeTree(gradeTags: GradeTreeTag[]): GradeTreeBand[] {
   return tree;
 }
 
-// ─── گسترش انتخاب ستون پایه تحصیلی به شناسهٔ برچسب (فیلتر GET /api/exercises?grade=) ───
-// آینهٔ expandDisorderSelection: کلید دوره → همهٔ برچسب‌های عضو؛ شناسهٔ برچسب → خودش
-// (فقط شناسه‌های شناخته‌شده)؛ بدون تکرار و پایدار به ترتیب ورودی برچسب‌ها.
 export function expandGradeSelection(keys: string[], gradeTags: GradeTreeTag[]): string[] {
   const byId = new Map((Array.isArray(gradeTags) ? gradeTags : []).map((t) => [t.id, t]));
   const out = new Set<string>();
@@ -462,18 +417,14 @@ export function expandGradeSelection(keys: string[], gradeTags: GradeTreeTag[]):
   return [...byId.keys()].filter((id) => out.has(id));
 }
 
-// ─── درخت واحد طبقه‌بندی کارت: ستون‌های علمی + ستون‌های برچسبی، یک شکل ───
-// «برچسب‌ها» و «درخت هدف» دو منبعِ یک درخت واحدند (تصمیم):
-// ستون‌های علمی (info/exec/school/heart) برگ‌شان کلید هدف است؛ ستون‌های dynamic (disorder/grade) برگ‌شان شناسهٔ برچسب.
-// ذخیره‌سازی تفکیک‌شده می‌ماند: کلید علمی → exercise_focus_links · شناسهٔ برچسب → exercise_tags.
 export interface TaxonomyLeaf {
-  key: string; // کلید مهارت هدف یا شناسهٔ برچسب — یکتا در کل درخت
+  key: string;
   fa: string;
   hint?: string;
-  tagId?: string; // ستون‌های dynamic — برگ = برچسب واقعی DB
+  tagId?: string;
 }
 export interface TaxonomyDomain {
-  key: string; // کلید حوزه/خانواده — برای ستون dynamic انتخاب خانواده یعنی همهٔ برگ‌ها
+  key: string;
   fa: string;
   icon: string;
   hint?: string;
@@ -483,7 +434,7 @@ export interface TaxonomyPillar {
   key: string;
   fa: string;
   icon: string;
-  source: 'focus' | 'tag'; // مقصد ذخیره: کلید هدف (focus) یا شناسهٔ برچسب (tagIds)
+  source: 'focus' | 'tag';
   domains: TaxonomyDomain[];
 }
 
@@ -492,7 +443,6 @@ export interface TaxonomySources {
   gradeTags: GradeTreeTag[];
 }
 
-/** درخت واحد برای meta — ترتیب: مغز و پردازش، مدیریت خود، یادگیری مدرسه، انگیزه و تاب‌آوری، اختلال‌ها، پایه تحصیلی */
 export function buildTaxonomyTree(sources: TaxonomySources): TaxonomyPillar[] {
   const disorder = buildDisorderTree(sources.disorderTags ?? []);
   const grade = buildGradeTree(sources.gradeTags ?? []);
@@ -528,8 +478,6 @@ export function buildTaxonomyTree(sources: TaxonomySources): TaxonomyPillar[] {
   ];
 }
 
-// نسخهٔ v2 (تصمیم ثبت‌شدهٔ بیس اسکیل): ۴ ستون علمی — دو ستون قدیمی با کلید ثابت + دو ستون تازهٔ v2 (یادگیری مدرسه، انگیزه و تاب‌آوری).
-// ستون‌های اختلال‌ها و پایه تحصیلی (برچسبی) در buildTaxonomyTree به این چهار ستون اضافه می‌شوند.
 export const FOCUS_TREE: FocusPillar[] = [PILLAR_INFO, PILLAR_EXEC, PILLAR_SCHOOL, PILLAR_HEART];
 
 type KeyEntry =
@@ -549,7 +497,6 @@ const KEY_INDEX: Map<string, KeyEntry> = (() => {
   return map;
 })();
 
-/** همهٔ کلیدهای مجاز — ستون‌ها، حوزه‌ها و مهارت‌های برگ */
 export function allFocusKeys(): string[] {
   return [...KEY_INDEX.keys()];
 }
@@ -558,7 +505,6 @@ export function isValidFocusKey(key: string): boolean {
   return KEY_INDEX.has(key);
 }
 
-/** برچسب فارسی هر کلید (برای خطاهای اعتبارسنجی و بج‌ها) */
 export function focusLabel(key: string): string | undefined {
   const e = KEY_INDEX.get(key);
   if (!e) return undefined;
@@ -567,12 +513,6 @@ export function focusLabel(key: string): string | undefined {
   return e.pillar.fa;
 }
 
-/**
- * گسترش هر کلید به «خودش + همهٔ مهارت‌های برگ زیرمجموعه‌اش»:
- * انتخاب ستون = خود ستون و همهٔ مهارت‌ها؛ انتخاب حوزه = خودش و مهارت‌هایش؛ انتخاب مهارت = خودش.
- * کارت می‌تواند در هر سطحی (ستون/حوزه/مهارت) متصل شده باشد؛ گسترش خودکلید، پوشش آن را تضمین می‌کند.
- * خروجی به ترتیب درخت (برای پرس‌وجوی پایدار) و بدون تکرار.
- */
 export function expandFocusKeys(keys: string[]): string[] {
   const out = new Set<string>();
   for (const k of keys) {
@@ -588,7 +528,6 @@ export function expandFocusKeys(keys: string[]): string[] {
       }
     }
   }
-  // ترتیب درختی پایدار — کلیدهای ذخیره‌شده می‌توانند ستون/حوزه/مهارت باشند (خودکلید حفظ می‌شود)
   return allFocusKeys().filter((k) => out.has(k));
 }
 
@@ -596,13 +535,11 @@ export function allSkillKeys(): string[] {
   return FOCUS_TREE.flatMap((p) => p.domains.flatMap((d) => d.skills.map((s) => s.key)));
 }
 
-/** مرتب‌سازی کلیدهای ذخیره‌شدهٔ یک کارت به ترتیب درخت (بدون افزودن یا حذف عضو) */
 export function sortFocusKeys(keys: string[]): string[] {
   const set = new Set(keys);
   return allFocusKeys().filter((k) => set.has(k));
 }
 
-// نگاشت backfill برچسب‌های موجود → مهارت هدف (در مهاجرت 0083 به‌کار رفته؛ این ثابت برای گاه‌شمار و تست هم‌خوانی است)
 export const FOCUS_BACKFILL_BY_TAG_NAME: Record<string, string> = {
   'حافظهٔ فعال': 'memory_working',
   'حافظهٔ کاری': 'memory_working',

@@ -16,7 +16,7 @@ import {
   CONTENT_FORMULA,
   SCORING_EPOCH,
   USAGE_FORMULA
-} from '@core/scoring/scoring.js' /* architecture-006 ۱.۲۷.۸۴ */;
+} from '@core/scoring/scoring.js';
 
 export interface SettingsDeps {
   db: DbClient;
@@ -39,7 +39,7 @@ export interface UpdateSettingsInput {
   clinicPhone?: string;
   notifyBatchHour?: number;
   botUsername?: string;
-  botAbout?: string; // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ خالی = بازگشت به پیش‌فرض
+  botAbout?: string;
   screeningTargets?: ScreeningTargetConfig[];
 }
 
@@ -59,9 +59,9 @@ export interface SettingsService {
   getBatchHour(): Promise<number>;
   getBotUsername(): Promise<string>;
   setBotUsername(username: string, actor: AuthContext): Promise<string>;
-  getBotAbout(): Promise<string>; // ۱.۲۵.۵۷
-  getBaleBotToken(): Promise<string | null>; // ۱.۲۵.۵۷ — هرگز در پاسخ GET نمی‌رود
-  setBaleBotToken(token: string | null, actor: AuthContext): Promise<void>; // null = پاک‌کردن
+  getBotAbout(): Promise<string>;
+  getBaleBotToken(): Promise<string | null>;
+  setBaleBotToken(token: string | null, actor: AuthContext): Promise<void>;
   getNotifyFlags(): Promise<{ onCreate: boolean; onMove: boolean; onCancel: boolean; digestEnabled: boolean; waitlistEnabled: boolean; defaultReminderHours: number }>;
   getExerciseBankEnabled(): Promise<boolean>;
   getScreeningTargets(): Promise<ScreeningTargetConfig[]>;
@@ -84,8 +84,6 @@ function tehranYmdOfEpochUtc(epoch: string): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-/* performance-002 (۱.۲۷.۸۳) — کش درون‌ایزولیت نام مرکز (الگوی baleTokenCache — ۶۰ثانیه؛
-   انحرال در update() روی همان کلید) — getClinicName در هر رویداد اعلان صدا زده می‌شود */
 let clinicNameCache: { value: string; at: number } | null = null;
 const CLINIC_NAME_CACHE_TTL_MS = 60_000;
 
@@ -99,7 +97,7 @@ function defaultScoringWeights(): ScoringWeights {
   for (const x of [...CONTENT_FORMULA.production, ...CONTENT_FORMULA.usage, ...CONTENT_FORMULA.reference]) {
     w[x.key] = x.weight;
   }
-  w.baseAction = 1; // — هر اقدام پایه ۱ امتیاز
+  w.baseAction = 1;
   w.adminCap = ADMIN_USAGE_CAP;
   return w as ScoringWeights;
 }
@@ -168,7 +166,7 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
       const storedBatch = stored.get(SETTING_KEYS.NOTIFY_BATCH_HOUR);
       const storedBotUsername = stored.get(SETTING_KEYS.BOT_USERNAME);
       const storedBotAbout = stored.get(SETTING_KEYS.BOT_ABOUT);
-      const dbBaleToken = await this.getBaleBotToken(); // ۱.۲۵.۵۷ — env یا DB
+      const dbBaleToken = await this.getBaleBotToken();
 
       return {
         centerHours: Array.isArray(hours) ? (hours as CenterHourRange[]) : [...DEFAULT_CENTER_HOURS],
@@ -187,7 +185,7 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
         botUsername: typeof storedBotUsername === 'string' ? storedBotUsername : DEFAULT_SETTINGS[SETTING_KEYS.BOT_USERNAME],
         botAbout: typeof storedBotAbout === 'string' ? storedBotAbout : DEFAULT_SETTINGS[SETTING_KEYS.BOT_ABOUT],
         meta: {
-          baleConfigured: deps.baleConfigured || dbBaleToken !== null, // ۱.۲۵.۵۷ — env یا DB
+          baleConfigured: deps.baleConfigured || dbBaleToken !== null,
           webhookEnabled: deps.webhookEnabled
         }
       };
@@ -198,7 +196,7 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
 
       if (input.clinicName !== undefined) {
         await upsertSetting(SETTING_KEYS.CLINIC_NAME, input.clinicName.trim(), actor);
-        clinicNameCache = null; // performance-002 — انحرال کش نام مرکز
+        clinicNameCache = null;
       }
       if (input.defaultReminderHours !== undefined) {
         await upsertSetting(SETTING_KEYS.DEFAULT_REMINDER_HOURS, input.defaultReminderHours, actor);
@@ -228,7 +226,6 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
         await upsertSetting(SETTING_KEYS.BOT_USERNAME, input.botUsername.trim().replace(/^@/, ''), actor);
       }
       if (input.botAbout !== undefined) {
-        /* ۱.۲۵.۵۷ — خالی = بازگشت به متن پیش‌فرض سامانه */
         await upsertSetting(SETTING_KEYS.BOT_ABOUT, input.botAbout.trim(), actor);
       }
       if (input.screeningTargets !== undefined) {
@@ -338,7 +335,6 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
           const parsed = JSON.parse(row.value) as unknown;
           if (typeof parsed === 'string' && parsed.trim().length > 0) resolved = parsed;
         } catch {
-          /* نرم — مقدار خراب در تنظیمات → پیش‌فرض */
         }
       }
       clinicNameCache = { value: resolved, at: Date.now() };
@@ -380,15 +376,12 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
       return clean;
     },
 
-    /* ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ خالی = پیش‌فرض سامانه */
     async getBotAbout(): Promise<string> {
       const stored = await readAll();
       const v = stored.get(SETTING_KEYS.BOT_ABOUT);
       return typeof v === 'string' ? v : '';
     },
 
-    /* ۱.۲۵.۵۷ — توکن بات از DB؛ فقط برای ساخت کلاینت بات مصرف می‌شود و
-       هرگز در پاسخ GET /api/settings نمی‌رود (meta.baleConfigured فقط بول است). */
     async getBaleBotToken(): Promise<string | null> {
       const row = await db.queryOne<SettingRow>(
         `SELECT value FROM settings WHERE key = ? LIMIT 1`,
@@ -399,12 +392,10 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
         const parsed = JSON.parse(row.value) as unknown;
         if (typeof parsed === 'string' && parsed.trim().length > 0) return parsed.trim();
       } catch {
-        // مقدار خراب = توکن‌ نداریم
       }
       return null;
     },
 
-    /* ۱.۲۵.۵۷ — ثبت/پاک‌کردن توکن؛ audit فقط وضعیت «تنظیم‌شده» را می‌بیند، نه خود توکن را */
     async setBaleBotToken(token: string | null, actor: AuthContext): Promise<void> {
       const before = await this.getBaleBotToken();
       if (token === null) {
@@ -419,7 +410,7 @@ export function createSettingsService(deps: SettingsDeps): SettingsService {
         resourceType: 'settings',
         resourceId: 'bale_bot_token',
         changes: {
-          configured: { from: before !== null, to: after !== null } // فقط بول — خود توکن هرگز لاگ نمی‌شود
+          configured: { from: before !== null, to: after !== null }
         }
       });
       log.info('bot_token.updated', { configured: after !== null });

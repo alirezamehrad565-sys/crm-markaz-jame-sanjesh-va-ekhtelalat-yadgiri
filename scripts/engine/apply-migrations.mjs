@@ -1,8 +1,3 @@
-// scripts/engine/apply-migrations.mjs — مایگریشن فایل SQLite موتور محلی (فاز ۲ خط rust)
-//
-// طراحی: docs/rust/design.md §۴ — مایگریشن خودکار در اولین اجرا با همان `migrations/` رسمی
-// (ترتیب عددی، ۱۱۱ فایل). idempotent: جدول `_migrations(version, applied_at)` ثبت می‌کند.
-// دیتابیس همان فایل SQLite پشتهٔ D1 موتور محلی است (چیدمان عین miniflare).
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -18,8 +13,6 @@ export function applyMigrations(dbPath) {
     applied_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`);
   const applied = new Set(db.prepare('SELECT version FROM _migrations').all().map((r) => r.version));
-  // v1.27.۰۳ — در نصاب دسکتاپ (باندل engine-server) پوشهٔ migrations مخزن وجود ندارد؛
-  // دیتابیس از d1-seed از پیش مایگریت‌شده می‌آید → بدون پوشه، مایگریشن صفر و ادامهٔ بوت
   const dir = path.join(REPO_ROOT, 'migrations');
   const files = existsSync(dir)
     ? readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
@@ -35,7 +28,6 @@ export function applyMigrations(dbPath) {
   return { total: files.length, appliedCount };
 }
 
-// اجرای مستقیم: node scripts/engine/apply-migrations.mjs --data-dir <مسیر>
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const i = args.indexOf('--data-dir');

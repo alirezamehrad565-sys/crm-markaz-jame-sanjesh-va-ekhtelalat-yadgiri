@@ -6,8 +6,8 @@ import { CaseEventTypeInputSchema, CaseEventTypeUpdateSchema, SurveyCreateSchema
 import type { CaseEventsService, CaseEventTypeInput } from './types';
 import { renderFillFormPage, familySectionsOf } from './public-form';
 import { renderPreviewPage, renderPreviewErrorPage } from './preview-form';
-import { PUBLIC_PAGE_CSP } from '@core/shared/csp'; // ۱.۲۷.۸۲ (security-007/ADR-004): پرکردن شکاف CSP صفحات عمومی فرم
-import { batteryCategoryOf } from '@domain/clinical-engine/instruments'; /* ۱.۲۷.۸۸ — ممیزی روان‌سنجی: دستهٔ کتابخانهٔ باتری از رجیستری JSON */
+import { PUBLIC_PAGE_CSP } from '@core/shared/csp';
+import { batteryCategoryOf } from '@domain/clinical-engine/instruments';
 
 export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsService): void {
 
@@ -16,8 +16,6 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
       activeOnly: c.req.query('active') === undefined ? false : c.req.query('active') === 'true',
       category: (c.req.query('category') || undefined) as never
     });
-    /* ۱.۲۷.۸۸ — دستهٔ کتابخانهٔ باتری از رجیستری JSON باتری (کلید محور) به پاسخ اضافه می‌شود؛
-       فقط بلوک‌های باتری مقدار دارند و قالب‌های دیگر null می‌گیرند — ستون DB ندارد. */
     return c.json({ data: items.map((it) => ({ ...it, batteryCategory: batteryCategoryOf(it.key) })) }, 200);
   });
 
@@ -25,7 +23,6 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     const actor = getAuthContext(c);
     const body = CaseEventTypeInputSchema.parse(await c.req.json<unknown>());
     const item = await service.createType({ ...body, category: body.category as CaseEventTypeInput['category'] }, actor);
-    /* ۱.۲۷.۱۰۴ — پاسخ ساخت/ویرایش هم شناسنامهٔ باتری را دارد تا پچ درجای کارت، ردیف «دستهٔ باتری» را نگه دارد */
     return c.json({ data: { ...item, batteryCategory: batteryCategoryOf(item.key) } }, 201);
   });
 
@@ -58,8 +55,6 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ data: items }, 200);
   });
 
-  /* ۱.۲۵.۵۹ — نظرسنجی رضایت مرکز/درمانگر: ساخت گروهی فقط مدیر
-     ۱.۲۵.۶۰ — فهرست هم فقط مدیر (ماژول مستقل «نظرسنجی خانواده‌ها») */
   app.post('/api/case-events/surveys', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const body = SurveyCreateSchema.parse(await c.req.json<unknown>());
@@ -76,7 +71,6 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ data: items }, 200);
   });
 
-  /* ۱.۲۵.۶۱ — تابلوی شاخص‌های نظرسنجی: پنجرهٔ جاری/قبل + روند + تفکیک فرم + کارنامهٔ درمانگران + تم‌ها — فقط مدیر */
   app.get('/api/case-events/surveys/insights', requireRole('manager'), async (c) => {
     const raw = Number(c.req.query('days') ?? 30);
     const days = raw === 7 || raw === 90 ? raw : 30;
@@ -263,8 +257,6 @@ export function registerCaseEventPublicRoutes(
     const type = await service.getTypeById(event.eventTypeId);
     const teacherName = teacherBindingOfPayload(event.payload)?.name ?? null;
 
-    /* ۱.۲۵.۵۹ — کانون‌های پایش: اسنپ‌شات _monitor_focus (نوشته‌شده هنگام ارسال) بنر فرم را می‌سازد
-       و زیرمقیاس‌های درگیر به ابتدای فرم می‌آیند؛ رویدادهای بدون اسنپ‌شات مثل قبل می‌مانند */
     let focusNote: string | null = null;
     const focusKeys = new Set<string>();
     const focusPayloadRaw = (event.payload as Record<string, { value?: unknown } | undefined> | null)?.['_monitor_focus']?.value;
@@ -276,15 +268,11 @@ export function registerCaseEventPublicRoutes(
           focusNote = items.map((i) => i.titleFa ?? i.key).join('، ');
           for (const i of items) focusKeys.add(i.key as string);
         }
-      } catch { /* اسنپ‌شات معیوب = بدون بنر؛ فرم کامل عادی رندر می‌شود */ }
+      } catch {}
     }
 
-    /* ۱.۲۵.۸۱ — بخش‌بندی فرم خانواده به تابع مشترک familySectionsOf منتقل شد؛ پیش‌نمایش
-       فرم‌ساز (نقطه‌های پایانی preview پایین) از همین یک تابع می‌خواند تا «پیش‌نمایش = عین
-       چیزی که خانواده می‌بیند» یک قاعدهٔ یکتا بماند. */
     const subscaleName = new Map((type?.subscales ?? []).map((s) => [s.id, s.name] as const));
     const sections = familySectionsOf(type?.fields ?? [], type?.subscales ?? null);
-    /* ترتیب کانون‌محور: بخش‌های درگیر اول — بقیه به ترتیب کتابخانه */
     sections.sort((a, b) => {
       const keyOf = (s: { title: string | null }) => [...subscaleName.entries()].find(([, n]) => n === s.title)?.[0] ?? null;
       const ai = focusKeys.has(keyOf(a) ?? '') ? 0 : 1;
@@ -332,14 +320,6 @@ export function registerCaseEventPublicRoutes(
     }
   });
 
-  /* ۱.۲۵.۸۱ — «پیش‌نمایش از نگاه خانواده» در فرم‌ساز (خواست کارفرما): همکار با یک کلیک می‌بیند
-     خانواده دقیقاً چه صفحه‌ای می‌بیند، فرم را تا آخر پر می‌کند و «چه جوابی می‌دهد» — همان
-     تحلیلی که پس از ارسال واقعی در پرونده ثبت می‌شود. قراردادهای سخت:
-     ① هیچ نوشتنی — نه db، نه audit، نه sync؛ فقط رندر HTML و محاسبهٔ خالص (analyzeChecklist).
-     ② مسیر زیر /public است (میدل‌ور auth فقط /api را می‌پوشاند) پس توکن نشست کارمند در بدنه
-        می‌آید (یا از کوکی نشست همان‌مبدأ — ۱.۲۷.۸۲/ADR-005) و عین مسیر Bearer میدل‌ور تأیید
-        می‌شود: verifySessionJwt + کارمند فعال + نقش مجاز.
-     ③ توکن فقط در پاسخِ همان تبِ خود همکار برمی‌گردد (no-store، noindex) — هیچ لاگی از آن نیست. */
   const STAFF_ROLES = ['manager', 'secretary', 'therapist'];
   async function previewStaffOf(env: AppBindings, token: string): Promise<StaffRow> {
     if (!token) throw new AuthError('توکن دسترسی موجود نیست');
@@ -353,7 +333,6 @@ export function registerCaseEventPublicRoutes(
     return staff;
   }
 
-  /* ۱.۲۷.۴۳ — ممیزی نشتی‌ها: احراز «قبل از» خواندن بدنه + سقف حجم بدنهٔ عمومی (۴۱۳) */
   const PREVIEW_BODY_MAX_BYTES = 512 * 1024;
   const previewBodyTooLarge = (c: { req: { header: (k: string) => string | undefined } }): boolean => {
     const len = Number(c.req.header('content-length') ?? '0');
@@ -363,7 +342,7 @@ export function registerCaseEventPublicRoutes(
   app.post('/public/case-events/preview', async (c) => {
     let definition: unknown = null;
     let token = '';
-    if (previewBodyTooLarge(c)) { /* ۱.۲۷.۴۳ — سقف حجم پیش از هر خواندنی؛ احراز بلافاصله پس از پارس */
+    if (previewBodyTooLarge(c)) {
       return c.html(renderPreviewErrorPage('حجم درخواست زیاد است', 'تعریف قالب حداکثر ۵۱۲ کیلوبایت است.'), 413);
     }
     const ct = c.req.header('content-type') ?? '';
@@ -377,7 +356,7 @@ export function registerCaseEventPublicRoutes(
       try { definition = JSON.parse(String(form?.get('definition') ?? 'null')); }
       catch { definition = null; }
     }
-    await previewStaffOf(c.env, token || readSessionCookie(c.req.header('Cookie')) || ''); /* ۱.۲۷.۴۳ — احراز پس از پارس و پیش از هر رندر؛ ۱.۲۷.۸۲ — fallback کوکی نشست */
+    await previewStaffOf(c.env, token || readSessionCookie(c.req.header('Cookie')) || '');
     const parsed = CaseEventTypeInputSchema.safeParse(definition);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
@@ -423,7 +402,7 @@ export function registerCaseEventPublicRoutes(
       const payload: Record<string, { value: string; label: string }> = {};
       for (const f of def.fields) {
         const raw = values[f.key];
-        if (raw === undefined || raw === null || String(raw).trim() === '') continue; // اختیاری خالی ثبت نمی‌شود
+        if (raw === undefined || raw === null || String(raw).trim() === '') continue;
         const display = f.type === 'single' ? (f.scoredOptions?.[Number(raw)]?.label ?? String(raw)) : String(raw);
         payload[f.key] = { value: display, label: f.label };
       }
@@ -435,8 +414,6 @@ export function registerCaseEventPublicRoutes(
         note: 'این قالب خانواده‌پرکن نیست — نمرهٔ خودکار فقط برای چک‌لیست خانواده ساخته می‌شود.'
       }, 200);
     }
-    /* عین مسیر fillByFamily (service.ts) — بدون هیچ نوشتنی: الزامی‌ها، نگاشت عددی، تحلیل و
-       summary. نتیجه = دقیقاً همان شیئی که در ستون analysis پرونده می‌نشیند. */
     const scoredKeys = new Set(def.fields.filter((f) => f.type === 'scale' || f.type === 'single').map((f) => f.key));
     for (const f of def.fields) {
       if (f.type === 'longtext' || f.type === 'text') {

@@ -170,12 +170,6 @@ export const STUDENT_OWNER_PROJECTION = `,
        s.owner_staff_id,
        (SELECT st2.full_name FROM staff st2 WHERE st2.id = s.owner_staff_id) AS owner_name`;
 
-/**
- * شرطِ متنیِ جستجوی دانش‌آموز (۱.۲۷.۷۷ — جستجوی هوشمند پیام ۱۶): نامِ کاملِ چسبیده، نام ولیّ،
- * کد ملی و تلفن ولیّ — سؤال و ستون‌ها هر دو با قواعد فارسیِ @core/shared/fa-search هم‌سطح
- * می‌شوند (ي/ك عربی، أ إ آ، ة، نیم‌فاصله، ارقام)؛ wildcard های LIKE هم بی‌اثر می‌شوند.
- * `p` = پیشوند ستون ('s.' در لیست، '' در کوئری شمارش) — دو کوئری همیشه یک قرارداد دارند.
- */
 export function studentTextCondition(
   query: string,
   p: 's.' | ''

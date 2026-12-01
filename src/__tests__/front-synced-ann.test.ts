@@ -1,8 +1,3 @@
-/**
- * گیت فرانت rust-f15 — نمایش UI اطلاعیه‌های سینک‌شده از synced_announcements (گیت فاز ۶)
- * منبع سومِ بنرها فقط در میز (گیت CENTER_DESKTOP_ENGINE؛ وب ۴۰۴ کم‌دست و نرم رد می‌شود)
- * + نشان «از مرکز — سینک میز» + استایل آن + مسیر سرور پشت requireDesktopEngine.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +16,7 @@ describe('گیت فرانت rust-f15 — بنر اطلاعیه‌های سینک
     expect(banners).toContain('از مرکز — سینک میز');
     expect(banners).toContain('Number(a.active) === 1');
     expect(banners).toContain('const syncedIds = new Set()');
-    expect(banners).toContain('تولید وب این منبع ندارد'); // فیل نرم — رفتار وب دست‌نخورده
+    expect(banners).toContain('تولید وب این منبع ندارد');
   });
 
   it('مسیر سرور پشت گیت میز + سشن کارمند؛ فهرست جدیدترین‌اول با سقف ۵۰', () => {

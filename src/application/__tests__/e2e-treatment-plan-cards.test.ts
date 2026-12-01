@@ -1,5 +1,3 @@
-// طرح درمان کارت‌محور: کارت v2 (done/linkId)، انواع probe/family، جابه‌جایی جلسات،
-// کارت‌های قبلی تیم، کپی هدف/معیار از قالب به جلسه، و اصلاح باگ پاک‌شدن هدف در toggle وضعیت
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   createTestApp,
@@ -90,7 +88,7 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const items = tpl.sessions[0].items;
     expect(items).toHaveLength(3);
     expect(items[0].linkId).toBe(exerciseId);
-    expect(items[0].done).toBe(false); // تیک در قالب بی‌معناست
+    expect(items[0].done).toBe(false);
     expect(items[1].type).toBe('probe');
     expect(items[2].type).toBe('family');
   });
@@ -127,7 +125,6 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const created = await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl--reading', target_key: 'dyslexia' });
     const path = dataOf<PathBody>(created);
     const sid = path.sessions[0].id;
-    // اصلاح متن هدف و یادداشت؛ بعد فقط وضعیت را عوض می‌کنیم
     await ali.patch(`/api/clinical-paths/${path.id}/sessions/${sid}`, { plan: 'هدف اصلاح‌شده', note: 'یادداشت درمانگر' });
     const done = await ali.patch(`/api/clinical-paths/${path.id}/sessions/${sid}`, { status: 'done' });
     expect(done.status).toBe(200);
@@ -158,7 +155,6 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const studentId = (await createStudent(ali)).id;
     const created = await ali.post(`/api/students/${studentId}/clinical-paths`, { template_key: 'tpl--reading', target_key: 'dyslexia' });
     const path = dataOf<PathBody>(created);
-    // جلسهٔ سوم اضافه می‌کنیم
     const add = await ali.post(`/api/clinical-paths/${path.id}/sessions`, { title: 'جلسهٔ ۳ — روان‌خوانی', criterion: '۹۰ واژه در دقیقه' });
     expect(add.status).toBe(201);
     const ids = [path.sessions[1].id, path.sessions[0].id, dataOf<SessionBody>(add).id];
@@ -173,7 +169,7 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const sessions = dataOf<SessionBody[]>(ok);
     expect(sessions.map((s) => s.id)).toEqual(ids);
     expect(sessions.map((s) => s.ord)).toEqual([1, 2, 3]);
-    expect(sessions[0].title).toContain('ادغام'); // جلسهٔ ۲ حالا اول است
+    expect(sessions[0].title).toContain('ادغام');
   });
 
   it('کارت‌های قبلی تیم — دیکشانده با شمارندهٔ استفاده؛ منشی ۴۰۳', async () => {
@@ -181,15 +177,12 @@ describe('طرح درمان: نویسندهٔ کارت‌محور', () => {
     const res = await ali.get('/api/clinical-cards');
     expect(res.status).toBe(200);
     const cards = dataOf<{ type: string; text: string; usageCount: number; linkId: string | null }[]>(res);
-    // «تمرین آگاهی واجی» هم در قالب و هم در جلسات کپی‌شدهٔ دو مسیر → حداقل ۳ بار
     const card = cards.find((c) => c.text.includes('حذف آوای اول'));
     expect(card).toBeDefined();
     expect(card!.usageCount).toBeGreaterThanOrEqual(3);
     expect(card!.linkId).toBe(exerciseId);
-    // پراپ و خانواده هم در فهرست‌اند
     expect(cards.some((c) => c.type === 'probe')).toBe(true);
     expect(cards.some((c) => c.type === 'family')).toBe(true);
-    // بدون تکرار — کلیدهای یکتا
     const keys = cards.map((c) => `${c.type}:${c.text}`);
     expect(new Set(keys).size).toBe(keys.length);
   });

@@ -1,12 +1,3 @@
-/**
- * گیت‌های قرارداد سینک کتابخانهٔ شبکه (۱.۲۵.۴۶ — محور دوم غنی‌سازی شبکه)
- * سند مرجع: docs/cp-node-content-hub.md
- *  ۱) خاموشی کامل بدون env  ۲) گیت ۱۵دقیقه‌ای با مُهر مشترک
- *  ۳) pull: فقط پیشوند cp-content- (لایهٔ JS) + UPSERT + بایگانی active:false
- *  ۴) push: فقط status='queued' محلی؛ موفقیت → submitted؛ خطا → صف دست‌نخورده
- *  ۵) استقلال: خطای push مانع pull نیست و برعکس
- *  ۶) ۴۰۴ CP (درگاه هنوز نیست) = warn و تلاش دورهٔ بعد — کرش ممنوع
- */
 import { describe, it, expect } from 'vitest';
 import { createTestApp, silentLogger } from '../../../test/harness';
 import {
@@ -50,7 +41,6 @@ function okJson(body: unknown): Response {
 }
 
 const CP_ITEM_BASE = {
-  // 1.25.48 m6 — شکل قرارداد واقعی CP (docs/cp-content-sharing.md)
   kind: 'exercise' as 'exercise' | 'card' | 'document' | 'plan' | 'doc' | 'clearbook',
   title: 'بستهٔ برگزیدهٔ دقت دیداری',
   summary: 'خلاصهٔ برگزیده',
@@ -119,7 +109,6 @@ describe('قرارداد خاموشی و گیت', () => {
     expect(second.status).toBe('skipped');
     const stampRow = await db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [CP_CONTENT_ATTEMPT_KEY]);
     expect(stampRow).toBeTruthy();
-    // دورهٔ اول فقط pull را fetch می‌کند (push با صف خالی بدون fetch برمی‌گردد)؛ دورهٔ دوم skipped
     expect(calls.length).toBe(1);
   });
 
@@ -151,7 +140,7 @@ describe('قرارداد pull برگزیده‌ها', () => {
 
     const pullUrl = calls.find((c) => c.init.method === 'GET')?.url ?? '';
     expect(pullUrl.startsWith('https://network-control-plane.sanjeshm.workers.dev/api/node/content/sync')).toBe(true);
-    expect(pullUrl).not.toContain('since='); // اولین دوره بدون سینک موفق قبلی
+    expect(pullUrl).not.toContain('since=');
 
     const rows = await db.query<{ id: string; origin: string; status: string; source_center: string | null; author_name: string | null; quality: string | null }>(
       `SELECT id, origin, status, source_center, author_name, quality FROM network_content ORDER BY id`
@@ -183,7 +172,6 @@ describe('قرارداد pull برگزیده‌ها', () => {
     });
     const deps = { db, logger: silentLogger('t'), config: configOf(), fetchFn: fn };
     await runCpContentCycle(deps);
-    // مُهر sync دور اول → دورهٔ دوم باید since داشته باشد؛ با گیت ۱۵دقیقه‌ای override صفر
     await db.execute(
       `UPDATE settings SET value = ? WHERE key = ?`,
       [JSON.stringify('2026-11-05T12:00:00.000Z'), CP_CONTENT_ATTEMPT_KEY]
@@ -198,13 +186,13 @@ describe('قرارداد pull برگزیده‌ها', () => {
       [id]
     );
     expect(row?.title).toBe('عنوان ویرایش‌شدهٔ شبکه');
-    expect(row?.active).toBe(0); // بایگانی — حذف فیزیکی ممنوع
+    expect(row?.active).toBe(0);
     expect(row?.status).toBe('published');
   });
 
   it('ردیف محلی هرگز از مسیر pull تغییر نمی‌کند (حتی اگر CP چنین آیتمی بفرستد — فیلتر JS)', async () => {
     const db = createTestApp().db;
-    await insertLocalDraft(db, '11111111-2222-4333-8444-555555555555', 'بستهٔ محلیِ دست‌نخورده'); // draft تا push آن را نبرد
+    await insertLocalDraft(db, '11111111-2222-4333-8444-555555555555', 'بستهٔ محلیِ دست‌نخورده');
     const { fn } = makeFetch(() =>
       okJson({
         data: {
@@ -278,10 +266,10 @@ describe('قرارداد push همرسانی‌ها', () => {
     expect(res.status).toBe('error');
     expect(res.detail).toContain('http_500');
     expect(res.pushed ?? 0).toBe(0);
-    expect(res.applied).toBe(1); // pull مستقل موفق شد
+    expect(res.applied).toBe(1);
 
     const row = await db.queryOne<{ status: string }>('SELECT status FROM network_content WHERE id = ?', ['99999999-1111-4111-8111-111111111111']);
-    expect(row?.status).toBe('queued'); // دورهٔ بعد دوباره تلاش می‌شود
+    expect(row?.status).toBe('queued');
     void round;
   });
 
@@ -324,7 +312,7 @@ describe('رفع CP-1 — سقف صفحهٔ pull جدا از دستهٔ push (۱
     expect(res.status).toBe('error');
     expect(res.detail).toContain('payload_invalid');
     const stamp = await db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [CP_CONTENT_SYNC_KEY]);
-    expect(stamp).toBeFalsy(); // مُهر فقط روی موفقیت پیش می‌رود
+    expect(stamp).toBeFalsy();
   });
 
   it('ثابت‌های جهت‌دار: PULL=۱۰۰ قراردادی، PUSH=۲۰ دستهٔ همرسانی', () => {

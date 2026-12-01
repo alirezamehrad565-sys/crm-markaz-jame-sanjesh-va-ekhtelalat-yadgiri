@@ -1,4 +1,3 @@
-// سرویس پایش کارایی (RUM): ثبت بی‌نام رویدادها + جمع‌بندی صدک برای مدیر
 import type { DbClient } from '@core/db';
 import type { Logger } from '@core/logger';
 import { RateLimitError } from '@core/errors';
@@ -24,7 +23,7 @@ export interface RumMetricSummary {
   count: number;
   p50: number;
   p75: number;
-  poor_share: number; // سهم نمونه‌های «ضعیف» بین ۰ و ۱
+  poor_share: number;
 }
 
 export interface RumSummary {
@@ -36,20 +35,15 @@ export interface RumSummary {
 export interface RumDeps {
   db: DbClient;
   logger: Logger;
-  /** سقف درخواست تله‌متری per isolate — پیش‌فرض ۱۲۰ در دقیقه */
   rateLimit?: { max: number; windowMs: number };
 }
 
-const MAX_SUMMARY_ROWS = 20_000; // سقف خواندن برای محاسبهٔ صدک — حجم تله‌متری کلینیک خیلی زیر این است
+const MAX_SUMMARY_ROWS = 20_000;
 
 export interface RumService {
-  /** دروازهٔ نرخ برای مسیر عمومی — تخطی ⇒ RateLimitError (۴۲۹) */
   assertAllowed(): void;
-  /** ثبت رویدادهای اعتبارسنجی‌شده (توسط zod مسیر) — تعداد ثبت‌شده برمی‌گردد */
   record(events: RumEventInput[]): Promise<number>;
-  /** جمع‌بندی صدک سنجه‌ها در پنجرهٔ چندروز اخیر (فقط مدیر) */
   summary(days: number): Promise<RumSummary>;
-  /** ۱.۲۵.۶۶ — حذف رویدادهای قدیم‌تر از ۹۰ روز (کرون شبانه) — تعداد حذف‌شده */
   pruneOld(): Promise<number>;
 }
 
@@ -95,7 +89,6 @@ export function createRumService(deps: RumDeps): RumService {
     },
 
     async summary(days: number): Promise<RumSummary> {
-      // پیش‌فرض ۷ فقط برای غایب/NaN؛ صفر و منفی با گیرهٔ ۱..۹۰ گرفته می‌شود
       const requested = Number.isFinite(days) ? Math.floor(days) : 7;
       const windowDays = Math.min(Math.max(requested, 1), 90);
       const since = new Date(Date.now() - windowDays * 86_400_000).toISOString();
@@ -126,7 +119,6 @@ export function createRumService(deps: RumDeps): RumService {
       return { window_days: windowDays, total: rows.length, metrics };
     },
 
-    /* ۱.۲۵.۶۶ — rum_events تا امروز بی‌نگه‌دار بود و بی‌کران رشد می‌کرد؛ کرون شبانه سقف ۹۰ روز را اجرا می‌کند */
     async pruneOld(): Promise<number> {
       const cutoff = new Date(Date.now() - 90 * 86_400_000).toISOString();
       const deleted = await db.query<{ id: number }>(

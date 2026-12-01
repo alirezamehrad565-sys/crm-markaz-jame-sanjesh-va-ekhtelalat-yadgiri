@@ -1,32 +1,13 @@
 #!/usr/bin/env node
-// مولد deterministic مایگریشن 0114 «هستهٔ هم‌گامی دوسویه instance-sync» (فاز B — مأموریت SB2)
-// سند طرح: docs/rust/server-cloud-update-design.md §۲-۴ · قرار مأموریت SB/SB2
-// کار مولد:
-//   ۱) اسکیمای نهایی را از migrations/*.sql (به‌ترتیب اعمال) بازمی‌سازد: CREATE + DROP + RENAME
-//      تا فقط جداول «زنده» هدف قرار گیرند (سه جدول staff_attendance/bot_links/network_content
-//      در 0046/0047/0099 بازسازی و از طریق *_new با RENAME برگشته‌اند — نام‌های _new در پایان زنده نیستند).
-//   ۲) جداول دامنه را جدا می‌کند (استثناها با کلاس‌بندی مستند پایین فایل).
-//   ۳) migrations/0114_instance_sync.sql را می‌سازد: سه جدول bookkeeping سینک + ADD COLUMN
-//      updated_at برای جداول فاقد + پسافت + بذر cursor اپوک — بدون هیچ trigger و بدون تراکنش
-//      دستی (سیاست D1-clean: گیت scripts/check-d1-compat.mjs ①/⑬ — بدنهٔ چنددستوری trigger با
-//      جداکنندهٔ «;» در قطعه‌بندی POST /d1/query می‌شکند و D1 هر /query را batch اجرا می‌کند).
-//   ۴) scripts/engine/local-triggers.sql را می‌سازد: همان ۳×N trigger فقط-میز (INSERT-stamp /
-//      UPDATE-stamp / DELETE→تومب‌استون) برای موتور محلی node:sqlite — هرگز وارد migrations/ یا
-//      schema.sql نمی‌شود؛ بوت موتور محلی (scripts/engine/engine.mjs) پس از مایگریشن‌ها اعمالش می‌کند.
-//   ۵) وارسی خودکار پایان کار: با همان regexهای گیت، 0114 باید صفر بخورد (سبز ماندن گیت)؛
-//      local-triggers.sql خارج از migrations/ است و مجاز — فقط شمار درست triggerها می‌سنجیم.
-//   ۶) src/application/instance-sync/tables.ts را با SYNC_TABLES هم‌منبع تولید می‌کند.
-// اجرای دوباره مولد باید بایت‌به‌بایت همان خروجی را بدهد (deterministic: مرتب‌سازی الفبایی، بدون تاریخ روز).
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = '/home/z/my-project/gh-rust';
 const MIG = path.join(ROOT, 'migrations');
-const BACKFILL_TS = '2026-11-15T00:00:00.000Z'; // ثابت مأموریت — پسافت جداول فاقد created_at
+const BACKFILL_TS = '2026-11-15T00:00:00.000Z';
 const EPOCH = '1970-01-01T00:00:00.000Z';
-const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"; // مُهر ISO با میلی‌ثانیه — هم‌فرمت مُهرهای سرویس
+const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-// ─── کلاس‌بندی استثناها (مأموریت SB بند ۲ — هر گروه یک کامنت فارسی در خروجی) ───
 const EXCLUDED = {
   'audit_log': 'ممیزی سیستم — فقط-افزودنی و ویژهٔ هر نصب؛ همگام‌شدنی نیست',
   'case_audits': 'ردیف ممیزی رویداد بالینی — trace همان نمونه؛ همگام‌شدنی نیست',
@@ -63,11 +44,10 @@ const EXCLUDED = {
   'staff_bot_links': 'پیوند بات کارمند — ویژهٔ هر نصب'
 };
 
-// ─── پارس مایگریشن‌ها به‌ترتیب اعمال (همان مرتب‌سازی لغوی هارنس تست) ───
 function stripComments(sql) {
   return sql
-    .replace(/--[^\n]*/g, '') // کامنت خطی
-    .replace(/\/\*[\s\S]*?\*\//g, ''); // کامنت بلوکی
+    .replace(/--[^\n]*/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
 function extractCreateTables(sql) {
@@ -124,7 +104,7 @@ function parseTable(body) {
   return { columns, pk: colPk.length ? colPk : tablePk };
 }
 
-const live = new Map(); // نام → {pk, columns} — فقط جداولی که در پایان زنده‌اند
+const live = new Map();
 for (const f of readdirSync(MIG).filter((x) => x.endsWith('.sql')).sort()) {
   const sql = stripComments(readFileSync(path.join(MIG, f), 'utf8'));
   for (const t of extractCreateTables(sql)) live.set(t.name, parseTable(t.body));
@@ -137,9 +117,8 @@ for (const f of readdirSync(MIG).filter((x) => x.endsWith('.sql')).sort()) {
   }
 }
 
-// ─── جداول دامنه = زنده − استثنا − سه جدول bookkeeping خود سینک ───
 const syncTables = [...live.keys()]
-  .filter((n) => !EXCLUDED[n] && !n.startsWith('_sync_')) // _sync_* = زیرساخت خود این مایگریشن؛ دامنه نیستند
+  .filter((n) => !EXCLUDED[n] && !n.startsWith('_sync_'))
   .sort()
   .map((name) => {
     const meta = live.get(name);
@@ -152,7 +131,6 @@ console.log(`جداول زنده: ${live.size} · دامنه (همگام): ${syn
 console.log('دامنه:', syncTables.map((t) => t.name).join(', '));
 console.log('فاقد updated_at:', syncTables.filter((t) => !t.hasUpdatedAt).map((t) => t.name).join(', '));
 
-// ─── تولید SQL مایگریشن 0114 — بدون trigger و بدون تراکنش دستی (سیاست D1-clean) ───
 const num = '0114';
 const out = [];
 out.push(`-- ${num} — فاز B: هستهٔ هم‌گامی دوسویه instance-sync (docs/rust/server-cloud-update-design.md §۲-۴)
@@ -220,7 +198,6 @@ for (const t of syncTables) {
 }
 out.push('');
 
-// بذر cursor اپوک برای همهٔ جداول همگام
 const epochJson = `{"rows":"${EPOCH}","deleted":"${EPOCH}"}`;
 out.push('-- بذر cursor اپوک برای همهٔ جداول دامنه (پیش‌فرض نقطهٔ شروع pull/push هر نمونه)');
 for (const t of syncTables) {
@@ -228,7 +205,6 @@ for (const t of syncTables) {
 }
 const migText = out.join('\n') + '\n';
 
-// ─── وارسی خودکار با همان regexهای گیت (قرارداد SB2 بند ۱ — پیش از نوشتن فایل) ───
 const GATE_D1 = [
   { re: /\bPRAGMA\b/i, label: 'PRAGMA' },
   { re: /\bBEGIN\s+(TRANSACTION|DEFERRED|IMMEDIATE|EXCLUSIVE)?\b/i, label: 'BEGIN' },
@@ -244,8 +220,6 @@ if (migHits.length > 0) {
 }
 console.log('✓ وارسی گیت: migrations/0114 روی هر ۷ regex گیت check-d1-compat صفر خورد (بند ① و ⑬ سبز)');
 
-// ─── تولید local-triggers.sql — همان ۳×N trigger، فقط برای موتور محلی node:sqlite ───
-// هشدار در trigger پس از DELETE فقط OLD در دسترس است (NEW تعریف نشده) — pk از OLD خوانده می‌شود.
 const trig = [];
 trig.push(`-- local-triggers.sql — triggerهای فقط-میز هم‌گامی instance-sync (فاز B — مأموریت SB2)
 -- فقط-میز؛ D1 این فایل را هرگز نمی‌بیند — گیت check-d1-compat آن را نمی‌سنجد چون خارج از migrations/ است؛
@@ -286,7 +260,6 @@ END;`);
 }
 const trigText = trig.join('\n') + '\n';
 
-// وارسی فایل دوم — خارج از migrations/ است و مجاز به خوردن regexهای گیت؛ فقط شمار درست triggerها
 const trigCount = (trigText.match(/CREATE\s+TRIGGER\s+IF\s+NOT\s+EXISTS/gi) ?? []).length;
 if (trigCount !== syncTables.length * 3) {
   throw new Error(`local-triggers.sql ناقص شد: ${trigCount} از ${syncTables.length * 3} trigger`);
@@ -300,7 +273,6 @@ writeFileSync(path.join(ROOT, trigFile), trigText, 'utf8');
 console.log(`✓ ${sqlFile} — ALTER: ${alters} · trigger: ۰ (D1-clean) · seed: ${syncTables.length}`);
 console.log(`✓ ${trigFile} — trigger: ${trigCount} (فقط-میز؛ هرگز وارد migrations/ یا schema.sql نمی‌شود)`);
 
-// ─── تولید tables.ts هم‌منبع ───
 const metaLines = syncTables.map((t) => `  { table: '${t.name}', pk: [${t.pk.map((p) => `'${p}'`).join(', ')}], hasUpdatedAt: ${t.hasUpdatedAt} }`);
 const excludedComment = excludedLive.map((n) => `//   · ${n} — ${EXCLUDED[n]}`).join('\n');
 

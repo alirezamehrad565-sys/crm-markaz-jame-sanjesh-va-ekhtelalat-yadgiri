@@ -1,16 +1,9 @@
-/**
- * گیت data-003 (۱.۲۷.۸۳، sdt160) — سیاست صریح report_snapshots در حذف دانش‌آموز:
- * حذفِ دانش‌آموزِ بی‌سابقه (مسیر عادی) snapshots را هم پاک می‌کند؛ حذف قطعی force روی
- * پروندهٔ باسابقه هم snapshots را پاک می‌کند؛ و حذفِ رد‌شده (Conflict 409) چیزی پاک نمی‌کند —
- * یعنی snapshot فقط با حذف واقعی پرونده می‌رود (سیاست ثبت‌شده در TABLE_POLICIES).
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import type { D1Database } from '@cloudflare/workers-types';
 import { createTestApp, asRole, makeNationalId, MANAGER_ID } from '../../test/harness';
 
 const dbOf = (A: ReturnType<typeof createTestApp>): D1Database => (A.env as unknown as { DB: D1Database }).DB;
 
-/** دانش‌آموز مستقیم از DB — ردیف مادر برای snapshots */
 async function createStudent(A: ReturnType<typeof createTestApp>): Promise<string> {
   const id = crypto.randomUUID();
   await dbOf(A).prepare(
@@ -31,7 +24,6 @@ async function snapshotExists(A: ReturnType<typeof createTestApp>, studentId: st
   return row !== null;
 }
 
-/** سابقهٔ غیرمالی — پیگیری متعلق به پرونده (منابع مالی حتی force را هم می‌بندند — سیاست ثبت‌شده) */
 async function seedHistoryRef(A: ReturnType<typeof createTestApp>, studentId: string): Promise<void> {
   await dbOf(A).prepare(
     `INSERT INTO followups (id, entity_type, entity_id, student_id, title, assignee_id, created_by)

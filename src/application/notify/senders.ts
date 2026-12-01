@@ -1,6 +1,3 @@
-// بخش «ارسال‌کننده‌ها»: اعلان‌های گزارش، آزادشدن نوبت، چرخهٔ نوبت، پیام آزمایشی و
-// اعلان‌های عملیات روزانه (حضور/تمرین/کار ارجاعی). بدنه‌ها عیناً از service.ts آمده‌اند.
-
 import { ConflictError, NotFoundError } from '@core/errors';
 import type { AuthContext, Appointment, Todo } from '@core/shared';
 import { addDaysYmd, faDigits, jalaliFullLabel, tehranRange, tehranTimeLabel, tehranTodayYmd, tehranYmdOf } from '@core/shared';
@@ -60,7 +57,6 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
       return { enqueued, className: cls?.name ?? null };
     },
 
-    // پیام آزاد به خانواده: گفتگوهای متصلِ خانواده (bot_links + notification_prefs)
     async sendReportToStudentFamily(studentId: string, text: string, actor: AuthContext): Promise<{ enqueued: number }> {
       const student = await students.getStudentById(studentId);
       if (!student) throw new NotFoundError('دانش‌آموز');
@@ -120,7 +116,7 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
           `SELECT COUNT(*) AS n FROM waitlist WHERE deleted_at IS NULL AND status IN ('waiting', 'called')`
         );
         const openCount = openRow?.n ?? 0;
-        if (openCount === 0) return; // لیست انتظار خالی — پیام بی‌مصرف نیست
+        if (openCount === 0) return;
 
         const officeRows = await db.query<{ chat_id: string }>(
           `SELECT DISTINCT l.chat_id
@@ -249,7 +245,7 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
         staffChats,
         classTargets,
         staffChannel,
-        enabled: true, // پرچم بالاتر بررسی شد
+        enabled: true,
         clinicName
       });
 

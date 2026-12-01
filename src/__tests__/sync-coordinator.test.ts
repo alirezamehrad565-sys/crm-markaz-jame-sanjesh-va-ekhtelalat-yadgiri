@@ -1,7 +1,3 @@
-/**
- * v1.26.0 — آزمون هماهنگ‌ساز سینک (docs/rust/first-run-and-cloud.md §۴ ماتریس خرابی)
- * بدون شبکه واقعی — runner فِیک با خروجی‌های نرم؛ زمان‌سنج تزریق‌پذیر (بدون setTimeout واقعی).
- */
 import { describe, expect, it } from 'vitest';
 import { createSyncCoordinator, readCoordinatorState, SYNC_COORD_KEY } from '../node-sync-runner/coordinator.js';
 import type { SyncCoordinator } from '../node-sync-runner/coordinator.js';
@@ -78,7 +74,6 @@ function fakeStore(): { store: { getItem(k: string): string | null; setItem(k: s
   return { map, store: { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: (k) => void map.delete(k) } };
 }
 
-/** زمان‌سنج دستی — هیچ setTimeout واقعی؛ تیک‌ها صریح */
 function fakeSchedule(): { fn: (fn: () => void, ms: number) => () => void; tick(): void; lastDelay: number } {
   let pending: (() => void) | null = null;
   const s = {
@@ -101,7 +96,7 @@ function fakeSchedule(): { fn: (fn: () => void, ms: number) => () => void; tick(
 
 let clock = 0;
 const now = () => new Date(clock);
-const jitter = () => 1; // بدون لرزش — عدد دقیق برای آزمون
+const jitter = () => 1;
 
 describe('هماهنگ‌ساز سینک — ماتریس خرابی', () => {
   it('خطای شبکه → backoff نمایی ۳۰s → ۶۰s → ۱۲۰s و ادامهٔ خودکار', async () => {
@@ -145,12 +140,10 @@ describe('هماهنگ‌ساز سینک — ماتریس خرابی', () => {
     await coord.runNow();
     expect(coord.state().mode).toBe('quarantined');
     expect(coord.state().next_attempt_at).toBeNull();
-    // حتی بعد از تیک زمان‌سنج هم تلاش خودکار نه — تیک فقط وقتی auto برنامه‌ریزی شده
     expect(sched.lastDelay).toBeGreaterThanOrEqual(1000);
 
     coord.notifyCredentialsChanged();
     expect(coord.state().mode).toBe('auto');
-    // تلاش فوری برنامه‌ریزی شده (۱ ثانیه بعد)
     expect(coord.state().next_attempt_at).not.toBeNull();
   });
 
@@ -167,8 +160,8 @@ describe('هماهنگ‌ساز سینک — ماتریس خرابی', () => {
     const runner = fakeRunner([{ pull: 'network_error' }, { pull: 'ok', push: 'ok' }]);
     const { store } = fakeStore();
     const coord = createSyncCoordinator({ runner, progressStorage: store, now, jitter, scheduleFn: fakeSchedule().fn, intervalMs: 1_800_000 });
-    await coord.runNow(); // شکست
-    await coord.runNow(); // موفق + پوش ok
+    await coord.runNow();
+    await coord.runNow();
     const st = coord.state();
     expect(st.mode).toBe('auto');
     expect(st.consecutive_failures).toBe(0);

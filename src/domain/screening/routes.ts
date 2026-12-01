@@ -38,9 +38,9 @@ export function registerScreeningRoutes(app: AppHono, service: ScreeningService)
         name: body.name,
         tags: body.tags,
         day: body.day,
-        birth_date: body.birth_date ?? null,       /* ۱.۲۵.۵۰ */
-        readiness_score: body.readiness_score ?? null, /* ۱.۲۵.۵۰ */
-        note: body.note ?? null                    /* ۱.۲۵.۵۷ */
+        birth_date: body.birth_date ?? null,
+        readiness_score: body.readiness_score ?? null,
+        note: body.note ?? null
       },
       actor
     );
@@ -55,9 +55,9 @@ export function registerScreeningRoutes(app: AppHono, service: ScreeningService)
       {
         name: body.name,
         tags: body.tags,
-        birth_date: body.birth_date,       /* ۱.۲۵.۵۰ — undefined = دست‌نخورده؛ null = پاک‌کردن */
+        birth_date: body.birth_date,
         readiness_score: body.readiness_score,
-        note: body.note                    /* ۱.۲۵.۵۷ — undefined = دست‌نخورده؛ null = پاک‌کردن */
+        note: body.note
       },
       actor
     );
@@ -70,9 +70,6 @@ export function registerScreeningRoutes(app: AppHono, service: ScreeningService)
     return c.json({ data: { ok: true } }, 200);
   });
 
-  /* ─── نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد» (v1.27.33) ───
-   * GET برای بارگذاری مقادیر قبلی در ویرایش (ناظر هم می‌بیند)؛ POST مدیر/منشی/درمانگر —
-   * ثبت بدون انتخاب گزینهٔ ۱..۷ سمت کلاینت غیرفعال است و اینجا zod رد می‌کند. */
   app.get('/api/screening/:id/iq-evaluation', async (c) => {
     const data = await service.getIqEvaluation(c.req.param('id'));
     return c.json({ data }, 200);

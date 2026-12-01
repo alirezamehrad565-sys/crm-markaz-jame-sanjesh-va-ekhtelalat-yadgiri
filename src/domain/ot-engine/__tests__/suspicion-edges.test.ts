@@ -1,8 +1,3 @@
-/**
- * آزمون مرزی موتور OT — ۱.۲۷.۸۳ (sdt160: بستن testing-007)
- * computeSuspicion خالص: برش‌های SNAP-IV والد/معلم (۱۶/۱۱ و ۱۶/۱۴ · HI ۱۳/۱۱)، SCARED
- * (۳۰/۲۵/۲۰)، رنگ SDQ، تجمیع هم‌گرایی والد+معلم و فیلتر تازگی ۱۲ماهه — همه با now تزریقی.
- */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — سرویس OT خارج از مسیر آزمون‌های فرانت است اما خالص است
 import { computeSuspicion, isFresh, sourceOf, numOf } from '../service';
@@ -33,7 +28,7 @@ describe('computeSuspicion — برش‌ها و تازگی (testing-007 — ۱.�
 
   it('SNAP معلم — مرزهای جدا: IA watch از ۱۴ و HI high از ۱۱', () => {
     expect(computeSuspicion([snapEvent('t', 14, null)] as unknown as EventsArg, null, freshIso).signals.some((s) => s.construct === 'adhd' && s.level === 'watch')).toBe(true);
-    expect(computeSuspicion([snapEvent('t', 11, null)] as unknown as EventsArg, null, freshIso).signals).toHaveLength(0); // زیر مرز معلم
+    expect(computeSuspicion([snapEvent('t', 11, null)] as unknown as EventsArg, null, freshIso).signals).toHaveLength(0);
     const hiHit = computeSuspicion([snapEvent('t', null, 11)] as unknown as EventsArg, null, freshIso);
     expect(hiHit.signals.some((s) => s.construct === 'adhd' && s.level === 'high')).toBe(true);
   });
@@ -73,14 +68,13 @@ describe('computeSuspicion — برش‌ها و تازگی (testing-007 — ۱.�
     expect(computeSuspicion([stale] as unknown as EventsArg, null, freshIso).signals).toHaveLength(0);
     const fresh = snapEvent('p', 16, null, '2026-08-01T10:00:00Z');
     expect(computeSuspicion([fresh] as unknown as EventsArg, null, freshIso).signals.length).toBeGreaterThan(0);
-    // رویداد ناتمام هم بیرون است
     expect(computeSuspicion([{ ...fresh, status: 'pending' }] as unknown as EventsArg, null, freshIso).signals).toHaveLength(0);
   });
 
   it('isFresh — مرز دقیق پنجرهٔ ۱۲×۳۰ روز + قالب بدون T', () => {
-    expect(isFresh('2026-05-27T00:00:00Z', () => new Date('2026-11-25T00:00:00Z'))).toBe(true);  // ~۱۱٫۹ ماه
-    expect(isFresh('2025-11-24T00:00:00Z', () => new Date('2026-11-25T00:00:00Z'))).toBe(false); // ~۱۲+ ماه
-    expect(isFresh('2026-06-01 10:00:00', () => new Date('2026-11-25T00:00:00Z'))).toBe(true);   // بدون T → UTC فرض
+    expect(isFresh('2026-05-27T00:00:00Z', () => new Date('2026-11-25T00:00:00Z'))).toBe(true);
+    expect(isFresh('2025-11-24T00:00:00Z', () => new Date('2026-11-25T00:00:00Z'))).toBe(false);
+    expect(isFresh('2026-06-01 10:00:00', () => new Date('2026-11-25T00:00:00Z'))).toBe(true);
     expect(isFresh('نامعتبر', NOW)).toBe(false);
     expect(isFresh(undefined, NOW)).toBe(false);
   });

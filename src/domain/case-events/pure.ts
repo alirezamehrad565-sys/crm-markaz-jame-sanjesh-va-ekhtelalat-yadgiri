@@ -1,5 +1,3 @@
-// توابع خالص رویدادهای پرونده: امتیازدهی فیلدها، نوارهای تفسیر و اعتبارسنجی فرم — بدون دست‌زدن به دیتابیس.
-// سرویس (service.ts) همین‌ها را صدا می‌زند؛ قواعد امتیاز و رنگ نوارها با types.ts مشترک است.
 import { z } from 'zod';
 import { ValidationError } from '@core/errors';
 import { ALLOWED_FILE_MIME_TYPES, MAX_FILE_BYTES } from '@core/shared';
@@ -15,9 +13,6 @@ export const FIELD_LABEL_MAX = 240;
 export const FIELD_KEY_MAX = 60;
 export const FIELD_OPTION_MAX = 120;
 export const FIELD_OPTIONS_MAX = 16;
-/* ۱.۲۵.۸۱ — سقف ۴۵ → ۱۲۰: گزارش همکار مرکز — پرسش‌نامهٔ ۱۰۰ ایتمی طراحی می‌کرد و فرم‌ساز
-   رد می‌کرد. ۱۲۰ = حاشیهٔ رشد کافی برای پرسش‌نامه‌های استاندارد (SDQ ۲۵، CBCL ۱۱۳،Connor ۱۰۰)
-   و هنوز زیر هر محدودیت اندازهٔ سطر/درخواست D1. صرفاً سقف — منطق نمره و رندر تغییری نکرده است. */
 export const FIELDS_MAX = 120;
 export const SCALE_MAX_LIMIT = 10;
 export const EVENT_TEXT_MAX = 200;
@@ -158,15 +153,12 @@ export const CaseEventTypeInputSchema = z.object({
   subscales: z.array(CaseEventSubscaleSchema).max(SUBSCALES_MAX, `حداکثر ${SUBSCALES_MAX} زیرمقیاس`).nullish(),
   tags: z.array(z.string().min(8).max(64)).max(12, 'حداکثر ۱۲ برچسب برای هر قالب').nullish(),
   audience: z.enum(['family', 'teacher', 'both']).nullish(),
-  toolSource: z.string().max(TYPE_DESCRIPTION_MAX).nullish(), // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — منبع/مرجع
-  toolNorm: z.string().max(TYPE_DESCRIPTION_MAX).nullish() // ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — هنجار سنی/روایی
+  toolSource: z.string().max(TYPE_DESCRIPTION_MAX).nullish(),
+  toolNorm: z.string().max(TYPE_DESCRIPTION_MAX).nullish()
 });
 
 export const CaseEventTypeUpdateSchema = CaseEventTypeInputSchema.partial();
 
-/* ۱.۲۵.۵۹ — ساخت گروهی نظرسنجی رضایت: خانواده‌های انتخابی + درمانگر اختیاری مورد ارزیابی
-   ۱.۲۵.۶۰ — kind: انتخاب فرم ساخت‌یافته («discharge» پایان دوره/ترخیص، «progress» حین درمان)؛
-   پیش‌فرض «discharge» برای سازگاری کلاینت‌های کهنه (تا سرویس‌ورکر تازه نشیند). */
 export const SurveyCreateSchema = z.object({
   student_ids: z.array(z.string().min(1).max(64)).min(1, 'حداقل یک دانش‌آموز انتخاب کنید').max(200, 'حداکثر ۲۰۰ خانواده در هر بار'),
   therapist_id: z.string().min(1).max(64).nullish(),
@@ -312,7 +304,7 @@ export interface PayloadEntry {
 export function buildEventPayload(fields: CaseEventField[], values: Record<string, string | number | null | undefined>, strict = true): Record<string, PayloadEntry> {
   const payload: Record<string, PayloadEntry> = {};
   for (const f of fields) {
-    if (f.type === 'heading') continue; // — سربرگ بخش مقدار ندارد
+    if (f.type === 'heading') continue;
     const raw = values[f.key];
     const isMissing = raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '');
     if (isMissing) {

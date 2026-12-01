@@ -49,7 +49,7 @@ describe('aggregateDay', () => {
     expect(s.late).toBe(0);
     expect(s.leave).toBe(1);
     expect(s.sick).toBe(0);
-    expect(s.unmarked).toBe(2); // ۵ کارمند فعال − ۳ ثبت‌شده
+    expect(s.unmarked).toBe(2);
     expect(s.totalActiveStaff).toBe(5);
   });
 
@@ -74,7 +74,7 @@ describe('aggregateDay', () => {
   it('ثبت تکراری یک همکار unmarked را منفی نمی‌کند', () => {
     const rows = [
       row({ staff_id: 's1', status: 'present' }),
-      row({ staff_id: 's1', status: 'absent' }) // اصلاح → هنوز یک نفر
+      row({ staff_id: 's1', status: 'absent' })
     ];
     const s = aggregateDay('2026-10-01', rows, 1);
     expect(s.unmarked).toBe(0);
@@ -92,7 +92,7 @@ describe('aggregateRange', () => {
     expect(out).toHaveLength(3);
     const s1 = out.find((p) => p.staffId === 's1')!;
     expect(s1.present).toBe(1);
-    expect(s1.unmarked).toBe(9); // ۱۰ روز − ۱ ثبت
+    expect(s1.unmarked).toBe(9);
     const s2 = out.find((p) => p.staffId === 's2')!;
     expect(s2.sick).toBe(1);
     expect(s2.unmarked).toBe(9);

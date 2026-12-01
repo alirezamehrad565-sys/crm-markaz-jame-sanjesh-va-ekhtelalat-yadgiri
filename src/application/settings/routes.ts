@@ -29,7 +29,7 @@ export function registerSettingsRoutes(app: AppHono, service: SettingsService): 
         clinicPhone: body.clinic_phone,
         notifyBatchHour: body.notify_batch_hour,
         botUsername: body.bot_username,
-        botAbout: body.bot_about, // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات
+        botAbout: body.bot_about,
         screeningTargets: body.screening_targets
       },
       actor
@@ -37,9 +37,6 @@ export function registerSettingsRoutes(app: AppHono, service: SettingsService): 
     return c.json({ data }, 200);
   });
 
-  /* ۱.۲۵.۵۷ — ثبت/پاک‌کردن توکن بات بله مستقیم توسط کاربر (مدیر).
-     توکن در DB می‌نشیند (env اولویت دارد)، هرگز در پاسخ GET نمی‌رود و
-     audit فقط «configured» را ثبت می‌کند. پاسخ همیشه بی‌توکن است. */
   app.put('/api/settings/bot-token', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const body = BotTokenUpdateSchema.parse(await c.req.json<unknown>());

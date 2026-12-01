@@ -1,13 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۵ (sdt153) — موج تعمیر مودال/لمس از ممیزی project-context (Waves C) + امنیت:
- * ① ui-004: فوکوس اولیهٔ openModal فقط روی عنصر واقعاً رندرشده (صافی getClientRects مشترک
- *    با تلهٔ فوکوس) — querySelector خام می‌توانست input مخفی را فوکوس کند.
- * ② ui-001: قاعدهٔ coarse مردهٔ tag-chip__x — specificity بالاتر (.tag-chip .tag-chip__x)
- *    تا اندازهٔ دیدنی 22px واقعاً اعمال شود + گسترش ناحیهٔ ضربه با ::after.
- * ③ ui-002: کف لمسی ۴۲px اپ روی pointer:coarse برای کنترل‌های مستقل + hit-area ≥۴۲px
- *    برای کنترل‌های درون‌خطی (tag-del/combo__clear/toast__close).
- * ④ security-001: safeJson در games/page.ts — توکن URL هرگز خام در <script> نمی‌نشیند.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,7 +17,6 @@ describe('مودال/لمس/امنیت — ۱.۲۷.۷۵', () => {
   });
 
   it('② قاعدهٔ tag-chip__x با specificity زنده است + hit-area شفاف', () => {
-    /* testing-002: قالب دقیق اعلان CSS پین نمی‌شود — اندازه‌های قراردادی a11y با regex شل‌تر گرفته می‌شوند */
     expect(css).toMatch(/\.tag-chip\s+\.tag-chip__x\s*\{[^}]*width:\s*22px[^}]*height:\s*22px/);
     expect(css).toMatch(/\.tag-chip\s+\.tag-chip__x::after\s*\{[^}]*inset:\s*-10px/);
   });
@@ -44,12 +33,12 @@ describe('مودال/لمس/امنیت — ۱.۲۷.۷۵', () => {
 
   it('④ embed توکن صفحهٔ بازی: بلاک دادهٔ JSON + بوت بیرونی — بدون unsafe-inline (ADR-004، ۱.۲۷.۸۲)', () => {
     expect(page).toContain('<script type="application/json" id="page-boot">${safeJsonEmbed(token)}</script>');
-    expect(page).not.toMatch(/<script>\s*\(function/); // هیچ اسکریپت اجرایی درون‌خطی در صفحه
-    expect(page).not.toContain('JSON.stringify(token)'); // توکن هرگز خام جاسازی نمی‌شود
-    expect(cspSrc).toContain('export function safeJsonEmbed'); // helper امن مشترک
+    expect(page).not.toMatch(/<script>\s*\(function/);
+    expect(page).not.toContain('JSON.stringify(token)');
+    expect(cspSrc).toContain('export function safeJsonEmbed');
     const boot = read('public/assets/play/page-boot.js');
     expect(boot).toContain("getElementById('page-boot')");
     expect(boot).toContain('JSON.parse');
-    expect(boot).not.toMatch(/TOKEN\s*=\s*['"]/); // توکن در کد اجرایی نیست — از بلاک داده می‌آید
+    expect(boot).not.toMatch(/TOKEN\s*=\s*['"]/);
   });
 });

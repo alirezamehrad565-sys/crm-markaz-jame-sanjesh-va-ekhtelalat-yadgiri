@@ -1,28 +1,13 @@
-/**
- * اجراکنندهٔ مهاجرت‌ها برای بستر سلف‌هاست — جایگزین `wrangler d1 migrations apply`
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * رفتار:
- *   ۱) جدول رهگیری `_selfhost_migrations` ساخته می‌شود (idempotent).
- *   ۲) فایل‌های `migrations/*.sql` به‌ترتیب الفبایی (مثل wrangler) اعمال می‌شوند.
- *   ۳) اگر دیتابیس از یک dump کامل D1 (d1 export) پر شده باشد ولی رهگیری خالی باشد،
- *      اسکیما موجود فرض می‌شود و همهٔ مهاجرت‌ها «اعمال‌شده» ثبت می‌شوند تا اجرای دوباره
- *      (مثلاً ALTER TABLE تکراری) خراب نشود.
- */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSyncInstance } from './node-d1';
 
 const TRACKING_TABLE = '_selfhost_migrations';
-/** جدول مرجع برای تشخیص «اسکما از قبل موجود است» (dump کامل D1) */
 const SCHEMA_SENTINEL_TABLE = 'staff';
 
 export interface MigrationOutcome {
-  /** فایل‌هایی که این بار واقعاً اجرا شدند */
   applied: string[];
-  /** فایل‌هایی که از قبل ثبت بودند و رد شدند */
   skipped: number;
-  /** true یعنی اسکیما از dump موجود بود و فقط ثبت شدند */
   assumedFromSchema: boolean;
 }
 
@@ -43,7 +28,6 @@ export function applySelfhostMigrations(
     .sort();
   if (files.length === 0) throw new Error(`هیچ فایل مهاجرتی در ${migrationsDir} یافت نشد`);
 
-  // — حالت dump کامل: جدول‌ها موجودند ولی رهگیری خالی است —
   if (applied.size === 0) {
     const sentinel = store
       .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`)

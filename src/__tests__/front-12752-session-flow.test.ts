@@ -1,9 +1,3 @@
-/**
- * گیت موج ۲ طرح ارتقای پرونده (۱.۲۷.۵۲) — جریان کار روزمره (طرح‌های D+B+E، PROFILE-UPGRADE-DESIGN §۵):
- * ① جست‌وجوی q سرور-محور در روایت ② «جدیدها» با seen-at محلی ③ صف پیگیری اکشن‌محور (بج سررسیده + ثبت نتیجه)
- * ④ برگهٔ جلسه برای متخصص/منشی/مدیر با صفر fetch تازه + لندینگ نقش‌محور درمانگرِ مسئول.
- * منطق سرور در pure-timeline.test.ts پوشش دارد؛ اینجا قرارداد سیم‌کشی پین می‌شود.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -40,8 +34,8 @@ describe('موج ۲ — کلاینت', () => {
 
   it('صف پیگیری: ترتیب سررسیدی + بج سررسیده/باز + ثبت نتیجه با PATCH موجود', () => {
     expect(view).toContain('const queueMode = state.filter === \'followups\';');
-    expect(view).toContain("'عقب‌افتاده'"); // ۱.۲۷.۵۵ — واژهٔ روزمره جای «سررسیده‌گذشته»
-    expect(view).toContain("api.patch(`/api/followups/${e.ref?.id}`"); // ۱.۲۷.۷۱ — قرارداد کلاسیک: ارجاع سند کافی است
+    expect(view).toContain("'عقب‌افتاده'");
+    expect(view).toContain("api.patch(`/api/followups/${e.ref?.id}`");
     expect(view).toContain("'ثبت نتیجه'");
   });
 

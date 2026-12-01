@@ -1,16 +1,11 @@
-// مالک‌های استثنایی (بند D ویرایش DSM-5-TR): شش عاملی که می‌توانند نشانه‌های
-// یادگیری/رفتاری را «به‌جای» اختلال توضیح بدهند. خروجی این ماژول مستقیم بر رتبهٔ فرضیه
-// (کسر رتبه‌ای وزن‌دار)، سقف اطمینان و وضعیت ملاک D جدول ملاک‌ها اثر می‌گذارد —
-// تصمیم‌گیری را نمی‌بندد، فقط منصفانه دیرترش می‌کند.
 import type { EvidenceEvent, ExclusionFactorKey, ExclusionHit } from './types';
 
 export interface ExclusionFactorDef {
   key: ExclusionFactorKey;
   titleFa: string;
-  weight: number; // وزن رتبه در حالت «پررنگ» (danger) — در حالت هشدار نصف می‌شود
+  weight: number;
 }
 
-// وزن‌ها عدد راهنمای رتبه‌اند، نه تشخیص: رقیبی که مالک فعال ندارد جلوتر می‌افتد.
 export const EXCLUSION_FACTORS: ExclusionFactorDef[] = [
   { key: 'id_deficit', titleFa: 'نقص ذهنی', weight: 2 },
   { key: 'sensory', titleFa: 'نقص حسی', weight: 1.5 },
@@ -20,9 +15,6 @@ export const EXCLUSION_FACTORS: ExclusionFactorDef[] = [
   { key: 'psychosocial', titleFa: 'عامل روانی-اجتماعی', weight: 1 }
 ];
 
-// کدام مالک می‌تواند کدام فرضیه را توضیح بدهد — مبنای بند D: نارسایی فکری،
-// اختلال حسی، آموزش ناکافی، غیبت، زبان دومِ آموزش و فقر روانی-اجتماعی.
-// «دیرآموز» عمداً در فهرست id_deficit نیست — هوش پایین خودِ فرضیهٔ دیرآموزی است نه مالک آن.
 export const EXCLUSION_APPLIES: Record<ExclusionFactorKey, string[]> = {
   id_deficit: ['dyslexia', 'dysgraphia', 'dyscalculia'],
   sensory: ['dyslexia', 'dysgraphia', 'dyscalculia'],
@@ -32,8 +24,6 @@ export const EXCLUSION_APPLIES: Record<ExclusionFactorKey, string[]> = {
   psychosocial: ['adhd', 'anxiety', 'odd']
 };
 
-// — نگاشت برچسب شرح‌حال v3 به عدد (همان قرارداد ANAMNESIS_V3_SIGNAL_SPEC در infer —
-//   اینجا جدا نگه داشته شده تا infer ↔ exclusions همدیگر را import نکنند) —
 const HOME_LANGUAGE: Record<string, number> = { 'فارسی': 0, 'دوزبانه': 0.5, 'غیرفارسی': 1 };
 const ABSENCE: Record<string, number> = { 'ندارد': 0, 'کمتر از یک ماه': 0.33, 'یک تا سه ماه': 0.67, 'بیش از سه ماه': 1 };
 const SCHOOL_CHANGE: Record<string, number> = { 'هیچ': 0, 'یک بار': 0.33, 'دو بار': 0.67, 'سه بار یا بیشتر': 1 };
@@ -45,13 +35,13 @@ function anamLabelOf(event: EvidenceEvent | undefined, fieldKey: string): number
   if (!label) return null;
   const map = { home_language: HOME_LANGUAGE, absence_level: ABSENCE, school_change: SCHOOL_CHANGE, sensory_concern: SENSORY, crisis_event: CRISIS }[fieldKey];
   const v = map?.[label];
-  return v === undefined ? null : v; // گزینهٔ خارج از قرارداد — نادیده (دادهٔ آینده‌پذیر)
+  return v === undefined ? null : v;
 }
 
 export interface ExclusionContext {
-  anamV3: EvidenceEvent | undefined; // آخرین شرح‌حال v3 تکمیل‌شده
-  fsiq: number | null;               // هوش‌بهر کل وکسلر (null = ثبت نشده)
-  adaptLow: boolean;                 // انطباق روزمرهٔ «پایین» از سنجهٔ id-adapt
+  anamV3: EvidenceEvent | undefined;
+  fsiq: number | null;
+  adaptLow: boolean;
 }
 
 export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
@@ -62,7 +52,6 @@ export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
     hits.push({ key, titleFa: def.titleFa, strength, weight: strength === 'danger' ? def.weight : def.weight * 0.5, evidenceFa });
   };
 
-  // نقص ذهنی — هوش‌بهر کل ۷۰ یا کمتر پررنگ است؛ انطباق پایینِ بی‌وکسلر فقط هشدار
   if (ctx.fsiq !== null && ctx.fsiq <= 70) {
     push('id_deficit', 'danger', `هوش‌بهر کل ${String(ctx.fsiq).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])} (۷۰ یا کمتر)`);
   } else if (ctx.adaptLow) {
@@ -97,7 +86,6 @@ export function collectExclusions(ctx: ExclusionContext): ExclusionHit[] {
   return hits;
 }
 
-// مالک‌های فعالِ مرتبط با یک هدف — مبنای کسر رتبه، سقف اطمینان و ملاک D
 export function exclusionsForTarget(hits: ExclusionHit[], targetKey: string): ExclusionHit[] {
   return hits.filter((h) => EXCLUSION_APPLIES[h.key]?.includes(targetKey) ?? false);
 }

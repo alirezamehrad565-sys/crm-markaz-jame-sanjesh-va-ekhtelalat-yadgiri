@@ -1,9 +1,5 @@
 name: Deploy (Cloudflare)
-# انتشار خودکار تولیدی با هر پوش مؤثر روی main:
-# پشتیبان D1 → مایگریشن → deploy → دروازهٔ سلامت ×۳ → رولبک خودکار (scripts/update-remote.mjs)
-# اعتبارها از رازهای مخزن: CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID
-# گیت انتشار: ابتدا ci.yml (workflow_call — job «ci-gates») باید سبز شود؛ سپس deploy
-# در environment: production اجرا می‌شود (امکان تأیید دستی/قواعد حفاظت در تنظیمات مخزن)
+
 on:
   push:
     branches: [main]
@@ -32,8 +28,7 @@ permissions:
   contents: read
 
 jobs:
-  # دروازهٔ انتشار — همان گیت‌های ci.yml به‌صورت workflow_call؛ deploy تنها پس از سبزی آن اجرا می‌شود
-  # (timeout در خود ci.yml تعریف شده — job فراخوانِ ورک‌فلوی قابل‌استفاده timeout-minutes قبول نمی‌کند)
+
   ci-gates:
     name: CI gates (تایپ، آزمون، بودجه، امنیت و بسته‌سازی)
     uses: ./.github/workflows/ci.yml
@@ -43,15 +38,13 @@ jobs:
     needs: ci-gates
     environment: production
     runs-on: ubuntu-latest
-    # پین صریح wrangler — با نسخهٔ قفل‌شدهٔ مخزن (package-lock.json) هم‌مِهری دارد؛
-    # گام «کنترل پین wrangler» بعد از npm ci هر انحراف را سریع قرمز می‌کند.
+
     env:
       WRANGLER_VERSION: 3.114.17
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      # پیش‌پرواز سریع: نبودِ توکن باید در چند ثانیه قرمز شود، نه وسط دیپلوی.
       - name: پیش‌پرواز — کنترل وجود توکن Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -62,7 +55,7 @@ jobs:
           fi
           echo "پیش‌پرواز: توکن Cloudflare موجود است ✓"
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
           cache: npm
@@ -70,8 +63,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # پین wrangler: اجرای اسکریپت انتشار با npx همیشه از node_modules محلی می‌گیرد؛
-      # این گام فقط تضمین می‌کند همان پین ۳.۱۱۴.۱۷ نصب شده باشد.
       - name: کنترل پین wrangler
         run: |
           INSTALLED="$(npx --no-install wrangler --version | tail -n 1 | tr -d ' ')"
@@ -93,7 +84,7 @@ jobs:
 
       - name: آپلود پشتیبان D1 به آرتیفکت اجرا
         if: hashFiles('backups/*.sql') != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: d1-backup
           path: backups/

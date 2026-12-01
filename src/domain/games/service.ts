@@ -1,12 +1,10 @@
-// service.ts — سرویس بازی: توکن، نمره‌دهی سروری، دوز سمت سرور، ماشین حالت لینک (M1 / ۱.۲۵.۰۷)
-// قرارداد §۵/§۶/§۸ نقشهٔ راه. هیچ کلید پاسخی از این سرویس به کلاینت نمی‌رود.
 import type { AuthContext } from '@core/shared';
 import { tehranDayRange, tehranTodayYmd } from '@core/shared';
 import { ConflictError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import {
   computeMetricValue,
   decideValidity,
@@ -49,7 +47,6 @@ import { buildComparison, type ChildGameReport, type ReportRawAttempt, type Repo
 import { decideAdaptive, applyAdaptiveLevel, serializeDecision, type AdaptiveSessionInput, type AdaptiveDecision } from './adaptive';
 import { generateSequence, serializeSequence, parseSequenceRecord, nbackRotationOffsetOf, nbackOrderedItems, serializeNbackRotation, parseNbackRotation } from './stimulus';
 import { ENGINE_METRICS, ENGINE_ONLY_FORMULAS, mergeEngineMetrics } from './registry-extra';
-// رجیستری نوع-محور (G4الف/رفع P3-4) — تجزیهٔ kind و پرچم‌های نوع تک‌منبعش همین نقشه است
 import { gameKindOf } from './registry';
 import type {
   AttemptDraftInput,
@@ -83,13 +80,13 @@ import type {
 
 const LINK_URL_PATH = '/m/';
 const PREVIEW_URL_PATH = '/play/preview/';
-const PREVIEW_TTL_MINUTES = 30; // توکن کوتاه‌عمر — ممیزی فاز ۰ U4
+const PREVIEW_TTL_MINUTES = 30;
 const FEEDBACK_OK = 'گرفتی!';
-const FEEDBACK_WITHHOLD = 'عالی، صبر کردی!'; // بازداری درست گو/نوگو — سند محتوا بستهٔ ۳
-const FEEDBACK_RETRY = 'این یکی سخته؛ بیا با هم دوباره نگاهش کنیم.'; // متن پیش‌فرض خطا §۲ — هیچ سرزنشی
-const MAX_RT_MS = 120000; // بیش از ۲ دقیقه = زمان واکنش بی‌معنا
-const STALE_SESSION_MS = 6 * 3600 * 1000; // جلسهٔ بی‌فعالیت >۶ ساعت = رهاشده (لینک هم ≤۱۲ ساعت عمر دارد)
-const STALL_DAYS = 7; // رکود تبعیت: ≥۷ روز بی‌جلسه در تجویز فعال
+const FEEDBACK_WITHHOLD = 'عالی، صبر کردی!';
+const FEEDBACK_RETRY = 'این یکی سخته؛ بیا با هم دوباره نگاهش کنیم.';
+const MAX_RT_MS = 120000;
+const STALE_SESSION_MS = 6 * 3600 * 1000;
+const STALL_DAYS = 7;
 
 interface LinkRow {
   jti: string;
@@ -122,7 +119,6 @@ interface PrescriptionRow {
   created_at: string;
 }
 
-/** ردیف فهرست تجویزها با هم‌پیوند هویت انسانی (۱.۲۵.۲۴) — ترکیب p.* با ستون‌های join */
 type PrescriptionListRow = PrescriptionRow & {
   child_name: string | null;
   goal_title_fa: string | null;
@@ -180,7 +176,7 @@ async function sha256Hex(input: string): Promise<string> {
 }
 
 function randomSecret(): string {
-  const bytes = new Uint8Array(32); // ۲۵۶ بیت — فراتر از حداقل ۱۲۸ بیت §۱۱
+  const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -204,7 +200,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
   const now = deps.now ?? (() => new Date());
   const linkTtlHours = deps.linkTtlHours ?? 12;
 
-  // ─── رجیستری ───
 
   async function upsertMetric(input: { id: string; titleFa: string; unit: RegistryMetric['unit']; higherIsBetter: boolean; source: RegistryMetric['source']; formula: RegistryMetric['formula'] }, actor: AuthContext): Promise<RegistryMetric> {
     const id = input.id.trim();
@@ -226,7 +221,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const rows = await db.query<RegistryMetric>(
       `SELECT id, title_fa, unit, higher_is_better != 0 AS higher_is_better, source, formula FROM game_metrics ORDER BY id`
     );
-    return mergeEngineMetrics(rows); // سنجه‌های درصدی موتورمحور هم در رجیستری دیده می‌شوند
+    return mergeEngineMetrics(rows);
   }
 
   async function upsertGoal(input: { id: string; titleFa: string; packageId: string; metricId: string; ageMin?: number | null; ageMax?: number | null }, actor: AuthContext): Promise<RegistryGoal> {
@@ -248,7 +243,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return db.query<RegistryGoal>(`SELECT id, title_fa, package_id, metric_id, age_min, age_max FROM game_goals ORDER BY id`);
   }
 
-  // ─── بستهٔ محتوا ───
 
   async function packageRowToRecord(row: { id: string; version: string; title_fa: string; evidence_level: string; dose_json: string; status: string; body_json: string; reviewed_by: string | null; reviewed_at: string | null; created_at: string }): Promise<PackageRecord> {
     return {
@@ -344,8 +338,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return loadPackage(packageId, version);
   }
 
-  /** بازنشسته‌کردن نسخهٔ بسته (۱.۲۵.۲۴) — تجویز تازه می‌بندد (create فقط منتشرشده می‌پذیرد)؛
-   *  تجویز/مأموریت موجود نسخه‌قفل می‌ماند (§۱۳) — رفتار نسخه‌پین‌شده عمداً دست‌نخورده */
   async function retirePackage(packageId: string, version: string, actor: AuthContext): Promise<PackageRecord> {
     const record = await loadPackage(packageId, version);
     if (record.status === 'retired') return record;
@@ -364,7 +356,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return loadPackage(packageId, version);
   }
 
-  // ─── تجویز ───
 
   async function createPrescription(input: PrescriptionCreateInput, actor: AuthContext): Promise<PrescriptionRecord> {
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ? AND active = 1`, [input.childId]);
@@ -430,10 +421,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  /** سوییپ مأموریت رهاشده (۱.۲۵.۲۵ G3؛ فراخوانی cron از G1/۱.۲۵.۳۵) — جلسهٔ child_active
-   *  بی‌فعالیت >۶ ساعت مأموریتش را به pending برمی‌گرداند تا شمارندهٔ «در جریان» صادق بماند.
-   *  بی‌خطر و idempotent؛ خود جلسه دست نمی‌خورد — با لینک تازه همان جلسه ادامه می‌یابد
-   *  و پاسخ‌های ثبت‌شدهٔ کودک حفظ می‌شود. خروجی: شمار ردیف‌های بازگردانده‌شده برای cron. */
   async function expireStaleMissions(): Promise<number> {
     try {
       const cutoff = isoOf(new Date(now().getTime() - STALE_SESSION_MS));
@@ -447,15 +434,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
       if (changed > 0) logger.info('games.sweep.stale_missions', { restored: changed });
       return changed;
     } catch (err) {
-      // سوییپ هرگز مسیر فهرست/تجویز را نمی‌شکند
       logger.warn('games.sweep.failed', { error: err instanceof Error ? err.message : String(err) });
       return 0;
     }
   }
 
-  /** نگهداشت دوره‌ای بازی‌ها (G1 / P2-3 — از cron شبانه؛ هرگز مسیر درخواست نیست):
-   *  مأموریت رهاشده + لینک منقضی + توکن پیش‌نمایش منقضی — تا امروز فقط lazy پاک می‌شدند.
-   *  همهٔ گام‌ها idempotent و بی‌خطر؛ خطای هر بخش بقیه را نمی‌شکند. */
   async function maintenance(): Promise<{ swept_missions: number; removed_links: number; removed_preview_tokens: number }> {
     const sweptMissions = await expireStaleMissions();
     let removedLinks = 0;
@@ -479,7 +462,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { swept_missions: sweptMissions, removed_links: removedLinks, removed_preview_tokens: removedPreviews };
   }
 
-  /** فهرست تجویزها برای میز درمانگر (۱.۲۵.۲۴) — هویت انسانی + شمار مأموریت‌ها؛ فهرست محدود (رشد ناپذیر) */
   async function listPrescriptions(query?: string | PrescriptionListQuery): Promise<PrescriptionListRecord[]> {
     await expireStaleMissions();
     const q: PrescriptionListQuery = typeof query === 'string' ? { childId: query } : (query ?? {});
@@ -518,9 +500,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }));
   }
 
-  /** میز پیگیری تبعیت (۱.۲۵.۲۵ G2) — تجویزهای فعال با دلیل پیگیری؛ شدیدترین اول.
-   *  دلایل فقط رفتار داده را توصیف می‌کنند: بی‌برنامه‌سازی، رکود ≥۷ روز،
-   *  مأموریتِ تاریخ‌گذشتهٔ اجرانشده، مأموریتِ امروزِ بی‌لینک زنده. */
   async function listFollowups(): Promise<FollowupRow[]> {
     await expireStaleMissions();
     const today = tehranTodayYmd(now());
@@ -564,7 +543,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       if (r.mission_total > 0 && r.mission_done < r.mission_total && idleDays !== null && idleDays >= STALL_DAYS) reasons.push('stalled');
       if (r.pending_overdue > 0) reasons.push('pending_overdue');
       if (r.today_unlinked > 0) reasons.push('today_unlinked');
-      if (reasons.length === 0) continue; // میز پیگیری فقط ردیف‌های نیازمند توجه
+      if (reasons.length === 0) continue;
       out.push({
         prescriptionId: r.id,
         childId: r.child_id,
@@ -583,7 +562,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
         reasons
       });
     }
-    // شدیدترین اول: رکود بیشتر، بعد بی‌برنامه‌سازی، بعد امروزِ بی‌لینک
     out.sort((a, b) =>
       (b.idleDays ?? -1) - (a.idleDays ?? -1) ||
       b.pendingOverdue - a.pendingOverdue ||
@@ -604,17 +582,15 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return (await loadPrescription(id))!;
   }
 
-  // ─── مأموریت ───
 
   function missionRowToRecord(row: MissionRow): MissionRecord {
     return { id: row.id, prescriptionId: row.prescription_id, scheduledFor: row.scheduled_for, missionRef: row.mission_ref, status: row.status };
   }
 
-  /** شمارش مأموریت‌های همان کودک در همان روز — سقف دوز فقط سمت سرور (§۸) */
   async function missionsOnDateForChild(childId: string, scheduledFor: string, statuses: string[]): Promise<number> {
     const row = await db.queryOne<{ n: number }>(
       `SELECT COUNT(*) AS n FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
-       WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN (${statuses.map(() => '?').join(',')})`, // IN-bounded: statuses ثابت ماژول است
+       WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN (${statuses.map(() => '?').join(',')})`,
       [childId, scheduledFor, ...statuses]
     );
     return row?.n ?? 0;
@@ -647,7 +623,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return mergedDose(pkg.dose, override);
   }
 
-  /** فهرست مأموریت‌های تجویز (۱.۲۵.۲۴) — عنوان از بدنهٔ بسته + لینک زندهٔ هر مأموریت برای پیگیری تبعیت */
   async function listMissions(prescriptionId: string): Promise<MissionRecord[]> {
     const rows = await db.query<MissionRow>(`SELECT * FROM game_missions WHERE prescription_id = ? ORDER BY scheduled_for, created_at`, [prescriptionId]);
     let titles = new Map<string, string>();
@@ -656,11 +631,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
       try {
         const pkg = await loadPackage(rx.packageId, rx.packageVersion);
         titles = new Map(pkg.body.missions.map((m) => [m.id, m.title ?? m.id]));
-      } catch { /* بسته/نسخه در دسترس نیست — عنوان‌ها خالی می‌ماند */ }
+      } catch {}
     }
     const linkByMission = new Map<string, { jti: string; expiresAt: string }>();
     if (rows.length > 0) {
-      /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی (سقف ۱۰۰ بایند D1)؛ هر مأموریت در یک تکه است */
       const liveLinks: { mission_id: string; jti: string; expires_at: string }[] = [];
       for (const chunk of inParamChunks(rows.map((r) => r.id))) {
         liveLinks.push(...await db.query<{ mission_id: string; jti: string; expires_at: string }>(
@@ -678,7 +652,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }));
   }
 
-  // ─── لینک امضاشده ───
 
   async function issueLink(missionId: string, actor: AuthContext): Promise<LinkIssueOutcome> {
     const missionRow = await db.queryOne<MissionRow>(`SELECT * FROM game_missions WHERE id = ?`, [missionId]);
@@ -694,19 +667,17 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (missionRow.status === 'done' || missionRow.status === 'expired') {
       throw new ConflictError('این مأموریت قابل صدور لینک نیست');
     }
-    // سقف دوز: مأموریت‌های اجراشدهٔ امروز همان کودک
     const dose = await loadPackageDose(rxRow.package_id, rxRow.package_version, parseJson(rxRow.dose_override, null as PrescriptionRecord['doseOverride']));
     const executed = await missionsOnDateForChild(rxRow.child_id, missionRow.scheduled_for, ['in_progress', 'done']);
     if (executed >= dose.max_missions_per_day) {
       throw new ConflictError('سقف مأموریت‌های امروز پر است؛ پیام پایان آرام نشان داده می‌شود');
     }
-    // لینک‌های قبلی همان مأموریت باطل می‌شوند — هر مأموریت فقط یک لینک زنده دارد
     await db.execute(`UPDATE game_links SET revoked_at = ? WHERE mission_id = ? AND revoked_at IS NULL`, [isoOf(now()), missionId]);
     const jti = crypto.randomUUID();
     const secret = randomSecret();
     const token = `${jti}.${secret}`;
     const issuedAt = now();
-    const endOfDay = tehranDayRange(missionRow.scheduled_for).end; // پایان همان روز (تهران)
+    const endOfDay = tehranDayRange(missionRow.scheduled_for).end;
     const ttlEnd = new Date(issuedAt.getTime() + linkTtlHours * 3600 * 1000);
     const expiresAt = new Date(Math.min(new Date(endOfDay).getTime(), ttlEnd.getTime()));
     await db.execute(
@@ -726,7 +697,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { ok: true };
   }
 
-  // ─── پیش‌نمایش فقط-پرسنلی (۱.۲۵.۲۰) — ممیزی فاز ۰ §۳.۱۰/U4: توکن کوتاه‌عمر، رندر بی‌کلید، صفر نوشتن ───
 
   interface PreviewTokenRow {
     jti: string;
@@ -756,7 +726,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { jti, token, url: `${base}${PREVIEW_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
   }
 
-  /** حل توکن پیش‌نمایش → بستهٔ منتشرشده؛ منقضی/باطل/ناشناس = null (هیچ پیام بالینی نمی‌دهد) */
   async function resolvePreview(token: string): Promise<PackageRecord | null> {
     const dot = token.indexOf('.');
     if (dot <= 0) return null;
@@ -772,14 +741,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return packageRowToRecord(pkgRow);
   }
 
-  /** مدل رندر صفحهٔ پیش‌نمایش — مأموریت نخستِ آیتم‌لمسی + اسنپ‌شات پروتکل باند پیش‌فرض (بی‌سن) */
   async function previewState(token: string): Promise<PreviewStateView | null> {
     const pkg = await resolvePreview(token);
     if (!pkg) return null;
     const mission = previewMissionOf(pkg.body);
     if (!mission) return null;
     const mode: ProtocolMode = pkg.body.mode ?? 'training';
-    // پیش‌نمایش بی‌تاریخچه = دید کودکِ تازه — مرحلهٔ ۱ با امضای دیداری‌اش (۱.۲۵.۲۳)
     const previewStageId = mode === 'training' && pkg.body.stages_enabled !== false ? 's1' : null;
     return {
       packageTitle: pkg.titleFa,
@@ -791,7 +758,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  /** آیتم موقعیت n — بی‌حالت و بی‌نوشت؛ دنبالهٔ قطعی از seed ثابت بسته (همان منطق start) */
   async function previewItem(token: string, position: number): Promise<{ item: ItemView | null; progress: { done: number; total: number } }> {
     const pkg = await resolvePreview(token);
     if (!pkg) throw new NotFoundError('پیش‌نمایش');
@@ -802,12 +768,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const hasProtocol = mode === 'assessment' || pkg.body.protocol != null;
     let seq: ReturnType<typeof parseSequenceRecord> = null;
     if (hasProtocol && touchItems.length >= 4) {
-      const prot = protocolForAge(mode, null); // پیش‌نمایش بی‌سن — باند پیش‌فرض پروتکل
+      const prot = protocolForAge(mode, null);
       const poolRatio = touchItems.length > 0
         ? touchItems.filter((it) => it.correct_touch === true).length / touchItems.length
         : null;
       seq = parseSequenceRecord(serializeSequence(generateSequence({
-        seed: `preview:${pkg.id}@${pkg.version}`, // ثابت نسخهٔ بسته — هر پیش‌نمایشِ همان نسخه، همان ترتیب
+        seed: `preview:${pkg.id}@${pkg.version}`,
         count: touchItems.length,
         goRatio: poolRatio ?? prot.params.go_ratio.value,
         maxConsecutiveSame: prot.params.max_consecutive_same.value,
@@ -815,7 +781,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       })));
     }
     const at = previewItemAt(mission, seq, position);
-    // امضای دیداری مرحلهٔ ۱ در پیش‌نمایش (۱.۲۵.۲۳) — فقط نمایش؛ هیچ کلیدی در DOM نیست
     let view = at.item ? toItemView(at.item) : null;
     if (view && view.type === 'touch_report' && mode === 'training' && pkg.body.stages_enabled !== false) {
       const authored = (mission.items ?? []).find((it) => it.id === view!.id);
@@ -824,7 +789,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { item: view, progress: at.progress };
   }
 
-  /** بازخورد آزمایشی — نمره‌دهی فقط سمت سرور از آیتم ذخیره‌شده؛ هیچ رکوردی نوشته نمی‌شود */
   async function previewFeedback(token: string, itemId: string, response: unknown, rtMs: number | null): Promise<AttemptFeedback> {
     const pkg = await resolvePreview(token);
     if (!pkg) throw new NotFoundError('پیش‌نمایش');
@@ -839,7 +803,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return feedbackOf(item, scored.correct, response);
   }
 
-  /** حل توکن خام → پیوند کامل؛ هرگز پیام خطای بالینی نمی‌دهد */
   interface ResolvedLink {
     link: LinkRow;
     mission: MissionRow;
@@ -881,16 +844,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return m;
   }
 
-  /**
-   * راهنمای شروع بازی کودک (M2) — فقط از آیتم‌های آموزشی touch_report ساخته می‌شود؛
-   * آیتم‌های پروب هرگز به این راهنما راه ندارند تا شناسهٔ هدف از پیش لو نرود.
-   */
   function playHintOf(mission: MissionConfig, stageId: string | null = null): PublicStateView['playHint'] {
     const train = (mission.items ?? []).filter((it) => it.phase === 'train' && it.type === 'touch_report');
     const go = train.find((it) => it.correct_touch === true);
     const nogo = train.find((it) => it.correct_touch === false);
-    // حملهٔ جاسوس‌ها (۱.۲۵.۳۰) — مأموریت اسکن: قاعدهٔ موج از نخستین آیتم آموزشی؛
-    // امضای هدف عمومی است (کودک باید قاعده را ببیند)؛ «کدام خانه» هرگز این‌جا نیست
     const scanTrain = (mission.items ?? []).find((it) => it.phase === 'train' && it.type === 'scan');
     if (scanTrain && !go && !nogo) {
       const stim = (scanTrain.stim ?? {}) as Record<string, unknown>;
@@ -904,15 +861,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
         scan: { label, stim: stripAnswerKeys({ signature: sig }) }
       };
     }
-    // سه بازی تازه + ن‌پشت (۱.۲۵.۳۲/۱.۲۵.۴۰) — قاعدهٔ بازی از پرامپت آیتم آموزشی؛ هیچ کلیدی این‌جا نیست؛
-    // محرک آموزش، عین همان چیزی است که کودک در اجرا می‌بیند
     const newTrain = (mission.items ?? []).find((it) =>
       it.phase === 'train' && (it.type === 'stroop' || it.type === 'flanker' || it.type === 'nback'
         || it.type === 'corsi' || it.type === 'span' || it.type === 'simon'));
     if (newTrain && !go && !nogo) {
       const kindKey = newTrain.type as 'stroop' | 'flanker' | 'nback' | 'corsi' | 'span' | 'simon';
-      // سد نشتی data-hint — stim راهنما از stripAnswerKeys می‌گذرد (کلید همسانی match
-      // ن‌پشت و هر کلید پاسخی در هر عمق این‌جا می‌ماند؛ برای بانک‌های فعلی بی‌اثر)
       const stim = stripAnswerKeys((newTrain.stim ?? {}) as Record<string, unknown>);
       const label = typeof newTrain.prompt === 'string' && newTrain.prompt.trim() !== '' ? newTrain.prompt : '';
       return {
@@ -922,8 +875,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       };
     }
     if (!go && !nogo) return null;
-    // درون‌مایهٔ دیداری مرحله (۱.۲۵.۲۳) — قدم آموزش دقیقاً همان چیزی را نشان می‌دهد
-    // که کودک در اجرای اصلی می‌بیند؛ کلید پاسخ در برچسب نیست (فقط توصیف ظاهری)
     const goStim = stripAnswerKeys(stageStimViewOf(go?.stim, true, stageId));
     const nogoStim = nogo ? stripAnswerKeys(stageStimViewOf(nogo.stim, false, stageId)) : null;
     return {
@@ -932,7 +883,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  /** سن کودک از تاریخ تولد — برای انتخاب باند سنی پروتکل (فاز ۱ بازطراحی)؛ بی‌تاریخ تولد = null */
   async function childAgeOf(childId: string): Promise<number | null> {
     try {
       const row = await db.queryOne<{ birth_date: string | null }>(
@@ -957,11 +907,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const mode: ProtocolMode = res.pkg.body.mode ?? 'training';
     const childAge = state === 'child_active' ? await childAgeOf(res.rx.child_id) : null;
     let snap = protocolSnapshotOf(protocolForAge(mode, childAge));
-    // ن‌پشت (۱.۲۵.۴۰) — snapshot با پارامترهای پروتکل نوع-محور بازنویسی می‌شود؛
-    // برای شش نوع دیگر بی‌اثر است و بازنویسی مرحله (ISI/تثبیت) روی همین می‌نشیند
     if (kind === 'nback') snap = applyNbackProtocol(snap, bandForAge(childAge).band);
-    // نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — فقط تمرین؛ پنجره/ISI/تثبیت بر پایهٔ مرحلهٔ فعال بازنویسی می‌شود؛
-    // ارزیابی هرگز مرحله نمی‌بیند (C1) و کلید خاموشی درمانگر همیشه محترم است
     let stage: StageDef | null = null;
     let progress: StageProgress | null = null;
     if (state === 'child_active' && mode === 'training') {
@@ -972,9 +918,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
         snap = { ...snap, params: applyStageOverrides(snap.params, stage) };
       }
     }
-    // سازگاری فقط-تمرین (فاز ۶): آخرین تصمیم معتبر تجویز پنجرهٔ این جلسه را تنظیم می‌کند؛
-    // بر پایهٔ مرحله (۱.۲۵.۲۲): گام آخر سازگاری به‌صورت افست روی پنجرهٔ مرحله می‌نشیند —
-    // ارزیابی هرگز، و کلید خاموشی بسته/درمانگر همیشه محترم است
     if (state === 'child_active' && mode === 'training' && res.pkg.body.protocol != null && res.pkg.body.adaptive_enabled !== false) {
       const { decision } = await latestAdaptiveDecisionOf(res.rx.id);
       if (decision?.change && decision.change.param === 'response_window_go_ms') {
@@ -983,7 +926,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
         snap = { ...snap, params: { ...snap.params, response_window_go_ms: w } };
       }
     }
-    // کارت پایان (۱.۲۵.۲۲): نتیجهٔ مرحلهٔ جلسهٔ آخر — فقط تمرین با ستارهٔ ثبت‌شده در summary
     let stageResult: PublicStateView['playStageResult'] = undefined;
     if (state === 'child_done' && mode === 'training' && res.session?.stage_id && res.pkg.body.stages_enabled !== false) {
       const sum = parseJson<{ stage?: { id?: string; index?: number; title_fa?: string; passed?: boolean; stars?: number } } | null>(res.session.summary_json, null);
@@ -1002,9 +944,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
         };
       }
     }
-    // ادامهٔ نرم جلسهٔ نیمه‌تمام (U7/G3): فرادادهٔ «چند قدم مانده» برای کارت خوش‌برگشتی —
-    // فقط وقتی این جلسه حداقل یک پاسخ ثبت‌شده دارد؛ کل = آزمون‌های جریانِ مرحلهٔ منجمد
-    // (همان فیلتر nextItem)؛ کلاینت فقط پیام کودک‌زبان می‌سازد — هیچ کلید/محرکی نیست.
     let resumeMeta: PublicStateView['playResume'] = null;
     if (state === 'child_active' && res.session) {
       try {
@@ -1012,15 +951,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
           `SELECT COUNT(*) AS n FROM game_attempts WHERE session_id = ?`, [res.session.id]);
         const doneN = doneRow?.n ?? 0;
         if (doneN > 0) {
-          // فیلتر جریان مرحله از رجیستری نوع-محور (G4الف) — جای زنجیرهٔ if per-kind
           const inStg = (it: MissionItem): boolean => itemInStageFor(kind, it, res.session!.stage_id);
           resumeMeta = { done: doneN, total: (m.items ?? []).filter(inStg).length };
         }
-      } catch { resumeMeta = null; } // فرادادهٔ ادامه هرگز ورود را نمی‌شکند
+      } catch { resumeMeta = null; }
     }
-    // پس‌گفت والد (U8/G3): محتوای واقعی توصیفی — شمار جلسهٔ آغازشدهٔ هفته و پاسخ‌های همین
-    // جلسه + جملهٔ فردا از parent_copy.after بستهٔ نسخه‌دار (لینت واژهٔ ممنوع دارد).
-    // توصیف رفتار است، نه حکم بالینی — هیچ هنجار/درصدی/آستانه‌ای روبه‌والد نمی‌آید.
     let parentPost: PublicStateView['parentPost'] = undefined;
     if (state === 'parent_post') {
       try {
@@ -1041,15 +976,13 @@ export function createGamesService(deps: GamesDeps): GamesService {
           attempts_today: todayRow?.n ?? 0,
           tomorrow_fa: afterFa
         };
-      } catch { parentPost = undefined; } // پس‌گفت هرگز ورود والد را نمی‌شکند
+      } catch { parentPost = undefined; }
     }
     return {
       state,
       missionRef: m.id,
       missionTitle: m.title ?? m.id,
       packageTitle: res.pkg.titleFa,
-      /* هویت نوع‌بازی برای هر دو شاخهٔ والد و کودک — کارت والدِ pre قهرمان خود بازی را می‌بیند
-         (رفع P0 ممیزی فازها: قبلاً فقط child_active پُر می‌شد و همهٔ کارت‌های والد ماهی گونوگو می‌گرفتند) */
       playGame: m.game,
       expiresAt: res.link.expires_at,
       validity: res.session ? (res.session.validity as PublicStateView['validity']) : undefined,
@@ -1088,7 +1021,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return res.session;
   }
 
-  // ─── زنجیرهٔ عمومی ───
 
   async function getState(token: string): Promise<PublicStateView> {
     const res = await resolveLink(token);
@@ -1096,7 +1028,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return stateViewOf(res);
   }
 
-  /** آخرین تصمیم سازگاری فعال تجویز (فاز ۶) — برای سطح فعلی جلسهٔ جدید */
   async function latestAdaptiveDecisionOf(prescriptionId: string): Promise<{ decision: AdaptiveDecision | null; history: AdaptiveSessionInput[] }> {
     try {
       const rows = await db.query<{ adaptive_json: string | null; summary_json: string | null; validity: string; id: string }>(
@@ -1134,7 +1065,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
   }
 
-  /** تاریخچهٔ مرحلهٔ تجویز (۱.۲۵.۲۲) — جلسه‌های دارای stage_id با درصدی‌های خلاصه؛ قدیمی→جدید */
   async function stageHistoryOf(prescriptionId: string): Promise<StageHistoryRow[]> {
     try {
       const rows = await db.query<{ stage_id: string | null; validity: string; summary_json: string | null }>(
@@ -1160,8 +1090,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
   }
 
-  /** زمینهٔ مرحلهٔ تمرین (۱.۲۵.۲۲) — پیشرفت + مرحلهٔ فعال؛ فقط تمرین با کلید خاموشی روشن؛
-   *  ملاک گذار و عنوان مرحله‌ها نوع‌بازی‌آگاه است (۱.۲۵.۲۸) */
   async function stageContextOf(
     prescriptionId: string,
     childAge: number | null,
@@ -1179,24 +1107,19 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function start(token: string): Promise<PublicStateView> {
     const res = await requireActiveToken(token);
     if (res.session) {
-      if (res.session.state === 'child_active') return stateViewOf(res); // رفرش: ادامهٔ همان جلسه
+      if (res.session.state === 'child_active') return stateViewOf(res);
       if (res.session.state !== 'parent_pre') throw new ConflictError('گذار وضعیت مجاز نیست');
     }
     const rxStatusOk = res.rx.status === 'active';
     if (!rxStatusOk) throw new ConflictError('ارسال فعال نیست');
     if (!res.session) {
       const id = crypto.randomUUID();
-      // دو حالت مستقل + دنبالهٔ seed-دار (فاز ۳ بازطراحی):
-      // بستهٔ دارای protocol/mode → دنبالهٔ قطعی با seed یگانهٔ جلسه، قابل‌بازتولید برای ممیزی
       const mode: ProtocolMode = res.pkg.body.mode ?? 'training';
       const mission = missionConfigOf(res);
       const touchItems = (mission.items ?? []).filter((it) => it.type === 'touch_report');
       const hasProtocol = mode === 'assessment' || res.pkg.body.protocol != null;
       const poolGo = touchItems.filter((it) => it.correct_touch === true).length;
       const poolRatio = touchItems.length > 0 ? poolGo / touchItems.length : null;
-      // مرحلهٔ فعال مسیر پیشرفت (۱.۲۵.۲۲) — فقط تمرین؛ resolve از تاریخچهٔ تجویز و ماندگاری در جلسه؛
-      // عنوان/ملاک مرحله‌ها نوع‌بازی‌آگاه (۱.۲۵.۲۸) — پیش از نوشتن جلسه منجمد می‌شود تا
-      // رکورد چرخش ن‌پشت هم روی جریانِ همان مرحله بسته شود
       let stageId: string | null = null;
       if (mode === 'training') {
         const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
@@ -1205,9 +1128,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       let sequenceJson: string | null = null;
       const missionKind = gameKindOf(mission.game);
       if (missionKind === 'nback') {
-        // ن‌پشت (۱.۲۵.۴۰) — به‌جای دنبالهٔ g/n، رکورد چرخش لنگر-مقید در جلسه می‌نشیند:
-        // آفست قطعی از seed جلسه، فقط روی سرِ زنجیره‌های مجاز (rot_start) پسوند پروب —
-        // سرِ جریان چرخیده همیشه لنگر است و حکم‌های همسانی درون زنجیره‌ها سالم می‌مانند
         const flowItems = (mission.items ?? []).filter((it) => itemInStageFor(missionKind, it, stageId));
         const trainCount = flowItems.filter((it) => it.phase === 'train').length;
         const probeSuffix = flowItems.slice(trainCount);
@@ -1222,7 +1142,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       } else if (hasProtocol && touchItems.length >= 4) {
         const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
         const seq = generateSequence({
-          seed: id, // seed = شناسهٔ جلسه — یگانه، قابل‌ذخیره، بازتولیدپذیر
+          seed: id,
           count: touchItems.length,
           goRatio: poolRatio ?? prot.params.go_ratio.value,
           maxConsecutiveSame: prot.params.max_consecutive_same.value,
@@ -1248,26 +1168,20 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const kind = gameKindOf(mission.game);
     const attempts = await db.query<AttemptRow>(`SELECT * FROM game_attempts WHERE session_id = ?`, [session.id]);
     const doneIds = new Set(attempts.map((a) => a.item_id));
-    // موج مرحلهٔ خط عددی/اسکن/استروپ/فلانکر/رد — فیلتر بانک هر نوع از رجیستری (G4الف)؛
-    // گونوگو و بی‌مرحله = همهٔ آیتم‌ها؛ نمره‌دهی همیشه روی آیتم authored می‌ماند
     const inStage = (it: MissionItem): boolean => itemInStageFor(kind, it, session.stage_id);
     const stageItems = (mission.items ?? []).filter(inStage);
     const total = stageItems.length;
     const unansweredOf = (pred: (it: MissionItem) => boolean): MissionItem | undefined =>
       stageItems.find((it) => !doneIds.has(it.id) && pred(it));
 
-    // ترتیب seed-دار (فاز ۳): جایگاه = شمار پاسخ‌های ثبت‌شده؛ دستهٔ g/n تعیین‌کنندهٔ
-    // انتخاب آیتم است — کلید پاسخ هرگز به کلاینت نمی‌رود، فقط خودِ آیتمِ برگزیده.
     const seq = parseSequenceRecord(session.sequence_json);
     let next: MissionItem | undefined;
     if (seq && doneIds.size < seq.trials.length) {
       const kindTrial = seq.trials[doneIds.size].kind;
       next = unansweredOf((it) => (it.correct_touch === true) === (kindTrial === 'go'))
-        ?? unansweredOf(() => true); // سهمیهٔ دسته خالی — نزدیک‌ترین سازگار
+        ?? unansweredOf(() => true);
     }
     if (!next) {
-      // ن‌پشت (۱.۲۵.۴۰) — ترتیب چرخشی از رکورد جلسه (ضدحفظ، لنگر-مقید)؛ رکورد خراب =
-      // جریان بی‌چرخش روی ترتیب authored — هرگز انتخاب آیتم نمی‌شکند
       const rot = kind === 'nback' ? parseNbackRotation(session.sequence_json) : null;
       const flow = rot
         ? nbackOrderedItems(stageItems, { train_count: rot.train_count, offset: rot.offset })
@@ -1277,17 +1191,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
     await db.execute(`UPDATE game_sessions SET last_activity_at = ? WHERE id = ?`, [isoOf(now()), session.id]);
 
-    // درون‌مایهٔ دیداری مرحله (۱.۲۵.۲۳) — فقط نمایش؛ نمره‌دهی روی آیتم authored می‌ماند
-    // و کلید پاسخ (correct_touch) هرگز در نمای کلاینت نیست (toItemView).
-    // شناسهٔ مرحله از خود جلسه می‌آید — همان که در start منجمد شده، برای همهٔ آیتم‌ها پایدار.
     let view: ItemView | null = null;
     if (next) {
       let display = next;
       if (next.type === 'touch_report' && (res.pkg.body.mode ?? 'training') === 'training' && res.pkg.body.stages_enabled !== false) {
         display = { ...next, stim: stageStimViewOf(next.stim, next.correct_touch === true, session.stage_id) };
       }
-      // اهرم تندشدن موج اسکن (۱.۲۵.۳۲) — فقط نمایش؛ کلید/محرک authored دست‌نخورده؛
-      // کمینهٔ زمان authored و سقف مرحله — کودک هرگز سریع‌تر از بانک نمی‌شود
       if (next.type === 'scan' && (res.pkg.body.mode ?? 'training') === 'training' && res.pkg.body.stages_enabled !== false) {
         const s = (next.stim ?? {}) as Record<string, unknown>;
         const wave = scanStageWaveMs(typeof s.wave_ms === 'number' ? s.wave_ms : null, session.stage_id);
@@ -1305,16 +1214,13 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const item = mission.items.find((it) => it.id === draft.item_id);
     if (!item) throw new ValidationError('آیتم به این مأموریت تعلق ندارد');
     if (!draft.idem_key || draft.idem_key.length > 100) throw new ValidationError('idem_key لازم است');
-    // نمره‌دهی فقط سمت سرور — فاز آیتم از دادهٔ ذخیره‌شده می‌آید، نه ادعای کلاینت
     const rtMs = typeof draft.rt_ms === 'number' && Number.isFinite(draft.rt_ms)
       ? (draft.rt_ms < 0 ? null : draft.rt_ms > MAX_RT_MS ? null : Math.round(draft.rt_ms))
       : null;
     const scored = scoreAttempt(item, mission, draft.response, rtMs);
     const evidence = trialEvidenceOf(draft.response);
     const existing = await db.queryOne<AttemptRow>(`SELECT * FROM game_attempts WHERE idem_key = ?`, [draft.idem_key]);
-    if (existing) return feedbackOf(item, existing.correct === 1, parseJson(existing.response_json, {})); // تکرار ایمن: همان بازخورد اول
-    // سد سروری آیتم پاسخ‌داده‌شده (۱.۲۵.۲۵ G1) — idem_key تازه برای همان آیتم پاسخ دوم نمی‌سازد؛
-    // این پاسخ در خلاصه/ستاره/سازگاری دوبرابر نمی‌شود (یگانگی (session,item) در مایگریشن ۰۰۹۷ هم تضمین است)
+    if (existing) return feedbackOf(item, existing.correct === 1, parseJson(existing.response_json, {}));
     const answered = await db.queryOne<{ correct: number | null; response_json: string }>(
       `SELECT correct, response_json FROM game_attempts WHERE session_id = ? AND item_id = ?`,
       [session.id, item.id]
@@ -1333,22 +1239,18 @@ export function createGamesService(deps: GamesDeps): GamesService {
           isoOf(now())]
       );
     } catch (err) {
-      // سد رقابت هم‌زمانی (P2-2 ممیزی M0 / G1): دو ارسال هم‌زمان به یگانگی‌های DB
-      // (idem_key / session+item — مایگریشن ۰۰۹۷) می‌خورند؛ پاسخِ برنده همان بازخورد رسمی است —
-      // پیام خام درایور هرگز به کلاینت عمومی نمی‌رسد و پاسخ دوم دوباره شمرده نمی‌شود
       const winner = await db.queryOne<AttemptRow>(
         `SELECT * FROM game_attempts WHERE idem_key = ? OR (session_id = ? AND item_id = ?)
          ORDER BY created_at LIMIT 1`,
         [draft.idem_key, session.id, item.id]
       );
-      if (!winner) throw err; // خطای واقعی — نه رقابت یگانگی
+      if (!winner) throw err;
       return feedbackOf(item, winner.correct === 1, parseJson(winner.response_json, {}));
     }
     await db.execute(`UPDATE game_sessions SET last_activity_at = ? WHERE id = ?`, [isoOf(now()), session.id]);
     return feedbackOf(item, scored.correct, draft.response);
   }
 
-  /** شواهد نمایش واقعی کلاینت (فاز ۴) — فقط مقادیر عددی محدود؛ ادعای درستی هرگز از کلاینت پذیرفته نمی‌شود */
   function trialEvidenceOf(response: unknown): {
     presented_at_ms: number | null; frame_drops: number | null; max_frame_delta_ms: number | null;
     touch_count: number | null; premature_count: number | null; multiple_count: number | null;
@@ -1371,13 +1273,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   function feedbackOf(item: MissionItem, correct: boolean, response: unknown): AttemptFeedback {
     if (item.phase === 'probe') {
-      return { recorded: true, phase: 'probe' }; // پروب: هیچ بازخوردی (§۵)
+      return { recorded: true, phase: 'probe' };
     }
     const touched = (response ?? {}) === Object(response)
       ? (response as Record<string, unknown>).touched === true
       : false;
-    // خط عددی (۱.۲۵.۲۸): دو سطح موفقیت — دقیق / نزدیک؛ نادرست = متن پیش‌فرض §۲ بی‌سرزنش
-    // حملهٔ جاسوس‌ها (۱.۲۵.۳۰): موج کامل = تحسین دقیق؛ ناقص = متن آرام + CSV جاسوس‌های جامانده
     const message = item.type === 'touch_report' && correct && !touched
       ? FEEDBACK_WITHHOLD
       : item.type === 'numline' && correct
@@ -1400,7 +1300,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function finish(token: string, sessionEvidence?: SessionEvidenceFromClient): Promise<{ state: PublicStateView; metrics: SessionMetricOutcome[] }> {
     const res = await requireActiveToken(token);
     if (res.session && res.session.state === 'child_done') {
-      // تکرار ایمن finish (شبکهٔ ناپایدار): همان وضعیت و همان سنجه‌های ذخیره‌شده
       return { state: await stateViewOf(res), metrics: parseJson<SessionMetricOutcome[]>(res.session.metrics_json, []) };
     }
     const session = requireSessionIn(res, ['child_active']);
@@ -1408,8 +1307,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const attempts = await db.query<AttemptRow>(`SELECT * FROM game_attempts WHERE session_id = ? ORDER BY created_at`, [session.id]);
     const nowIso = isoOf(now());
 
-    // اعتبار جلسه: شکاف بیکاری + نسبت تکمیل (§۶/§۸) — نسبت تکمیل خط عددی به «جادهٔ مرحلهٔ»
-    // همان جلسه سنجیده می‌شود نه کل بانک (۱.۲۵.۲۸)؛ گونوگو/بی‌مرحله = کل مأموریت
     const finishKind = gameKindOf(mission.game);
     const finishStage = finishKind !== 'gonogo'
       ? stageById('7-12', session.stage_id, finishKind)
@@ -1422,8 +1319,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       .map((v) => new Date(v).getTime());
     const validity = decideValidity(activity, attempts.length, finishTotal);
 
-    // سنجه فقط از Attemptهای معتبر پروب (§۸) — همهٔ سنجه‌های مأموریت (مثل چهار سنجهٔ گو/نوگو)
-    // + لایهٔ محاسبه‌شدهٔ scoring.ts (فاز ۵) برای گزارش درمانگر — جدا از سنجه‌های رجیستری
     const metricIds = mission.metrics && mission.metrics.length > 0 ? mission.metrics : [mission.metric];
     const scoredRows = attempts.map((a) => ({
       a,
@@ -1435,8 +1330,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       )
     }));
     const probeScored = scoredRows.filter((r) => r.a.phase === 'probe').map((r) => r.scored);
-    // خلاصهٔ محاسبه‌شده از همهٔ آزمون‌های جلسه (۱.۲۵.۲۸: خط عددی هم شامل است — رفتار/RT/پوشش
-    // شواهد برای هر نوع‌بازی ثبت می‌شود؛ برای گو/نوگو همان مجموعهٔ قبلی است چون همهٔ آیتم‌ها لمسی‌اند)
     const summary = summarizeAttempts(
       scoredRows.map((r) => r.scored),
       scoredRows.map((r) => ({
@@ -1453,7 +1346,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     );
     const metrics: SessionMetricOutcome[] = [];
     for (const metricId of metricIds) {
-      // رجیستری DB + سنجه‌های موتورمحور (فاز ۱) — درصدی‌ها هم در زنجیرهٔ سنجه و پراپ می‌آیند
       const metricRow = (await db.queryOne<RegistryMetric>(`SELECT * FROM game_metrics WHERE id = ?`, [metricId]))
         ?? ENGINE_METRICS.find((m) => m.id === metricId) ?? null;
       if (!metricRow) continue;
@@ -1463,8 +1355,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       }
     }
 
-    // تزریق پراپ به مسیر مداخله (addPathProbe) — با زمینهٔ درمانگر تجویزکننده؛
-    // هر سنجه یک سری زمانی مستقل در pathway_probes می‌گیرد
     if (metrics.length > 0 && res.rx.pathway_id && deps.injectPathProbe) {
       const actor = await staffActorOf(res.rx.created_by);
       if (actor) {
@@ -1479,14 +1369,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
             }, actor);
             outcome.injected = true;
           } catch (err) {
-            // خطای تزریق جلسهٔ کودک را نمی‌شکند؛ سنجه در game_sessions می‌ماند
             logger.warn('games.probe.inject_failed', { error: err instanceof Error ? err.message : String(err) });
           }
         }
       }
     }
 
-    // کیفیت جلسه (فاز ۷) — سه‌تایی با قواعد شفاف؛ هیچ نتیجه‌گیری شناختی
     const idleGapMax = activity.length > 1
       ? Math.max(...activity.slice(1).map((t, i) => t - activity[i]))
       : null;
@@ -1504,8 +1392,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       evidence_coverage: summary.behavior.evidence_coverage,
       rt_floor_violations: attempts.filter((a) => a.rt_valid === 0).length
     });
-    // نتیجهٔ مرحله (۱.۲۵.۲۲) — فقط تمرین با جلسهٔ معتبر؛ گذار/ستاره در summary_json می‌ماند و
-    // پیشرفت (stageProgressOf) در جلسه‌های بعدی از همین رکوردها ساخته می‌شود
     const sessionMode: ProtocolMode = res.pkg.body.mode ?? 'training';
     const stagesOn = sessionMode === 'training' && res.pkg.body.stages_enabled !== false;
     const ageFin = stagesOn ? await childAgeOf(res.rx.child_id) : null;
@@ -1515,10 +1401,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
       : null;
     let summaryBody: unknown = summary;
     if (sessionStage && validity === 'valid') {
-      // ملاک گذار نوع‌بازی‌آگاه (۱.۲۵.۲۸) — گونوگو: گو/نوگو؛ بقیه: دقت جای عدد/موج/پاسخ/رد
       const outcome = stageOutcomeFor(sessionKind, summary);
-      // موتور جمع‌کردن شواهد (۱.۲۵.۳۲) — نشانه‌ها + پرچم‌ها + توصیهٔ غیربالینی؛
-      // ملاک گذار همان قواعد مرحله است — شواهد فقط پیشنهاد می‌دهد و در گزارش می‌ماند
       const evidence = buildEvidenceDossier(sessionKind, summary, outcome.passed);
       summaryBody = {
         ...summary,
@@ -1537,9 +1420,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
       `UPDATE game_sessions SET state = 'child_done', validity = ?, ended_at = ?, last_activity_at = ?, metrics_json = ?, summary_json = ?, quality_json = ? WHERE id = ?`,
       [validity, nowIso, nowIso, metrics.length > 0 ? JSON.stringify(metrics) : null, JSON.stringify(summaryBody), serializeQuality(quality), session.id]
     );
-    // تصمیم سازگاری (فاز ۶) — فقط تمرین با پروتکل فعال و کلید خاموشی روشن؛
-    // بر پایهٔ مرحله (۱.۲۵.۲۲): سطح جاری از پنجرهٔ مرحله شروع می‌شود نه پایهٔ پروتکل —
-    // ورودی‌های تصمیم عیناً در adaptive_json می‌مانند (شفافیت برای درمانگر)
     const adaptiveEnabled = sessionMode === 'training' && res.pkg.body.protocol != null && res.pkg.body.adaptive_enabled !== false;
     if (adaptiveEnabled) {
       const prot = protocolForAge('training', ageFin);
@@ -1617,7 +1497,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
   async function getSessionDetail(missionId: string): Promise<{ sessions: unknown[]; attempts: unknown[] }> {
     const sessions = await db.query<SessionRow>(`SELECT * FROM game_sessions WHERE mission_id = ? ORDER BY created_at DESC`, [missionId]);
     const sessionIds = sessions.map((s) => s.id);
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر جلسه در یک تکه است پس ترتیب تلاش‌های هر جلسه حفظ می‌شود */
     const attempts: AttemptRow[] = [];
     for (const chunk of inParamChunks(sessionIds)) {
       attempts.push(...await db.query<AttemptRow>(
@@ -1653,7 +1532,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  /** گزارش درمانگر (فاز ۸) — خام/محاسبه‌شدهٔ جدا + مقایسهٔ جلسه‌ها؛ بدون هیچ برچسب بالینی */
   async function getChildReport(childId: string): Promise<ChildGameReport> {
     const sessions = await db.query<SessionRow & { mission_ref: string; mission_title: string | null }>(
       `SELECT s.*, m.mission_ref, m.id AS mission_row_id
@@ -1671,7 +1549,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     );
     const missionRefOf = new Map(missionRows.map((m) => [m.id, m.mission_ref]));
     const sessionIds = sessions.map((s) => s.id);
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر جلسه در یک تکه است پس ترتیب تلاش‌های هر جلسه حفظ می‌شود */
     const attempts: AttemptRow[] = [];
     for (const chunk of inParamChunks(sessionIds)) {
       attempts.push(...await db.query<AttemptRow>(
@@ -1741,8 +1618,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     };
   }
 
-  /** ممیزی خروج دادهٔ کودک (۱.۲۵.۲۵ G5) — هر گزارش JSON/HTML/CSV در دفترچهٔ حسابرسی می‌ماند:
-   *  چه کسی، برای کدام کودک، با چه قالبی — بدون خودِ دادهٔ بالینی */
   async function auditReportExport(childId: string, format: string, actor: AuthContext): Promise<void> {
     await audit.log({
       actorId: actor.staffId,

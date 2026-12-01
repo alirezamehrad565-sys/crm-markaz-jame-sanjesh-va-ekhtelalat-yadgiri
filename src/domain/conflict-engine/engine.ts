@@ -1,9 +1,9 @@
 export interface ExistingAppointment {
   id: string;
   staffId: string;
-  startAt: string; // زمان ISO UTC از سرور
-  endAt: string;   // زمان ISO UTC از سرور
-  status: string;  // مقادیر مجاز: scheduled | cancelled
+  startAt: string;
+  endAt: string;
+  status: string;
 }
 
 export interface ProposedWindow {

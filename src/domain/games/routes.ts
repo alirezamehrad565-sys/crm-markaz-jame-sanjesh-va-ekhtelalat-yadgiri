@@ -1,10 +1,8 @@
-// routes.ts — API پرسنلی /api/games/* و زنجیرهٔ عمومی /m/:token + /api/m/:token/*
-// زنجیرهٔ عمومی باید «پیش از» گیت authMiddleware در api-routing ثبت شود — قرارداد §۵ نقشهٔ راه.
 import { z, ZodError } from 'zod';
 import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
-import { PUBLIC_PAGE_CSP } from '@core/shared/csp'; // ۱.۲۷.۸۲ (security-007/ADR-004): سیاست یگانهٔ صفحات عمومی — بدون unsafe-inline اسکریپت
+import { PUBLIC_PAGE_CSP } from '@core/shared/csp';
 import type { GamesService } from './types';
 import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv } from './report';
@@ -41,7 +39,7 @@ const PackageSchema = z.object({
     max_missions_per_day: z.number().int().min(1).max(10),
     min_weeks: z.number().int().min(1).max(52)
   }),
-  body: z.record(z.string(), z.unknown()) // zod4 — کلید صریح
+  body: z.record(z.string(), z.unknown())
 });
 
 const PrescriptionSchema = z.object({
@@ -78,7 +76,6 @@ const AttemptSchema = z.object({
   idem_key: z.string().trim().min(8).max(100)
 });
 
-// پیش‌نمایش فقط-پرسنلی (۱.۲۵.۲۰) — صدور با نقش درمانگر/مدیر؛ مصرف با توکن خودش
 const PreviewSchema = z.object({
   package_id: z.string().trim().min(2).max(64),
   version: z.string().trim().min(1).max(40)
@@ -90,7 +87,6 @@ const PreviewFeedbackSchema = z.object({
   rt_ms: z.number().min(0).max(120000).nullable().optional()
 });
 
-/** نمای HTML گزارش درمانگر — داده‌محور، بدون هیچ برچسب بالینی (فاز ۸) */
 function renderReportHtml(report: import('./report').ChildGameReport, childId: string): string {
   const esc = (s: unknown): string =>
     String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -134,7 +130,6 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
 </body></html>`;
 }
 
-/** ثبت مسیرهای پرسنلی — پشت authMiddleware (در api-routing بعد از گیت‌ها) */
 export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   app.get('/api/games/metrics', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     return c.json({ data: await service.listMetrics() }, 200);
@@ -186,7 +181,6 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data: { id: published.id, version: published.version, status: published.status, reviewedBy: published.reviewedBy } }, 200);
   });
 
-  // بازنشسته‌کردن نسخه (۱.۲۵.۲۴) — فقط مدیر؛ تجویز تازه می‌بندد، تجویز موجود نسخه‌قفل می‌ماند
   app.post('/api/games/packages/:id/:version/retire', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const retired = await service.retirePackage(c.req.param('id'), c.req.param('version'), actor);
@@ -214,7 +208,6 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data: await service.listPrescriptions({ childId: childId || undefined, status: status || undefined, limit, offset }) }, 200);
   });
 
-  // میز پیگیری تبعیت (۱.۲۵.۲۵) — تجویزهای فعال نیازمند توجه؛ تریاژ به‌جای جست‌وجوی فهرست
   app.get('/api/games/followups', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     return c.json({ data: await service.listFollowups() }, 200);
   });
@@ -254,15 +247,12 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data: await service.getSessionDetail(c.req.param('id')) }, 200);
   });
 
-  // صدور توکن پیش‌نمایش فقط-پرسنلی (۱.۲۵.۲۰) — فقط بستهٔ منتشرشده؛ توکن ۳۰ دقیقه‌ای
   app.post('/api/games/preview', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PreviewSchema.parse(await c.req.json<unknown>());
     return c.json({ data: await service.issuePreview(body.package_id, body.version, actor) }, 201);
   });
 
-  // گزارش درمانگر (فاز ۸) — JSON پیش‌فرض؛ ?format=html نمای چاپ‌پذیر؛ ?format=csv دفترچهٔ جلسه‌ها (۱.۲۵.۲۴)
-  // هر خروجی دادهٔ کودک در دفترچهٔ حسابرسی می‌ماند (۱.۲۵.۲۵ G5)
   app.get('/api/games/children/:childId/report', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const format = c.req.query('format') ?? 'json';
@@ -289,9 +279,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   });
 }
 
-/** ثبث زنجیرهٔ عمومی — فقط پیش از authMiddleware فراخوانی شود (قرارداد §۵؛ بدون احراز هویت، توکن خودِ لینک) */
 export function registerGamesPublicRoutes(app: AppHono, service: GamesService): void {
-  // صفحهٔ سه‌حالته — CSP سخت‌گیرانه، بدون تحلیل‌گر و منبع بیرونی (§۱۱)
   app.get('/m/:token', async (c) => {
     let model;
     try {
@@ -312,8 +300,6 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
 
   const jsonHeaders = { 'Cache-Control': 'no-store' } as const;
 
-  // صفحهٔ پیش‌نمایش فقط-پرسنلی (۱.۲۵.۲۰) — توکن کوتاه‌عمر جای احراز؛ رندر بدون کلید پاسخ؛
-  // همان CSP سخت‌گیرانهٔ صفحهٔ کودک؛ منقضی/ناشناس = کارت محترمانه، نه خطای خام
   app.get('/play/preview/:token', async (c) => {
     const state = await service.previewState(c.req.param('token')).catch(() => null);
     const html = renderPreviewPage(state, state ? c.req.param('token') : '');
@@ -328,7 +314,6 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
     });
   });
 
-  // آیتم موقعیت n پیش‌نمایش — بی‌نوشت؛ کلید پاسخ همین‌جا کنار گذاشته می‌شود (toItemView)
   app.get('/api/play/preview/:token/item/:n', async (c) => {
     try {
       const n = Number(c.req.param('n'));
@@ -339,7 +324,6 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
     }
   });
 
-  // بازخورد آزمایشی پیش‌نمایش — نمره‌دهی سروری؛ هیچ رکوردی نوشته نمی‌شود
   app.post('/api/play/preview/:token/feedback', async (c) => {
     try {
       const body = PreviewFeedbackSchema.parse(await c.req.json<unknown>());
@@ -410,12 +394,10 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
 }
 
 function publicError(c: { json: (body: unknown, status: number, headers?: Record<string, string>) => Response }, err: unknown): Response {
-  // پاکت تخت هم‌سان با error-handler سامانه؛ بدون هیچ اطلاعات بالینی
   if (err instanceof AppError) {
     return c.json({ error: err.code, message: err.message }, err.status as 400 | 404 | 409, { 'Cache-Control': 'no-store' });
   }
   if (err instanceof ZodError) {
-    // ورودی نامعتبر — همان شکل error-handler سامانه؛ پیام ثابت، جزئیات مسیر/قاعدهٔ zod
     return c.json(
       { error: 'VALIDATION_ERROR', message: 'ورودی نامعتبر است', details: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) },
       400,
@@ -423,9 +405,7 @@ function publicError(c: { json: (body: unknown, status: number, headers?: Record
     );
   }
   if (err instanceof SyntaxError) {
-    // بدنهٔ JSON خراب — هم‌سان با error-handler سامانه؛ بدون متن خام پارسر
     return c.json({ error: 'INVALID_JSON', message: 'بدنهٔ درخواست JSON معتبر نیست' }, 400, { 'Cache-Control': 'no-store' });
   }
-  // خطای غیرمنتظره — پیام خام درایور/سیستم هرگز به زنجیرهٔ عمومی نمی‌رسد (P2-2 ممیزی M0 / G1)
   return c.json({ error: 'INTERNAL_ERROR', message: 'خطای غیرمنتظره؛ لطفاً کمی بعد دوباره تلاش کنید' }, 500, { 'Cache-Control': 'no-store' });
 }

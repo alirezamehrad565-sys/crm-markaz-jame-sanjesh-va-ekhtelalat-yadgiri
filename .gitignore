@@ -92,3 +92,6 @@ engine-data/
 /download/
 /upload/
 /gh-work/
+docs/reports/desktop-drill-*.md
+docs/reports/leak-audit-*.md
+docs/qa/

@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-/**
- * گیت دیسدیپلین هش CSP — طرح ارتقا §۴ آیتم ۱۱ (ف۲).
- * هر بلاک <script> inline در public/index.html باید sha256-اش در public/_headers
- * (script-src) باشد؛ و هر هش ثبت‌شده در _headers باید متعلق به یک بلاک inline موجود
- * باشد — بلاکِ تغییرکرده با هش کهنه = صف امنیتی شکسته در تولید، همان ریسکی که این
- * گیت پیش از دیپلوی می‌گیرد.
- * اجرا: node scripts/check-csp-hash.mjs — خروج ۰ = سبز، ۱ = قرمز.
- */
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
@@ -19,7 +11,6 @@ const HEADERS = join(ROOT, 'public', '_headers');
 const html = readFileSync(INDEX, 'utf8');
 const headersText = readFileSync(HEADERS, 'utf8');
 
-// هش‌های ثبت‌شده در CSP (script-src)
 const cspLine = headersText
   .split('\n')
   .map((l) => l.trim())
@@ -30,7 +21,6 @@ if (!cspLine) {
 }
 const pinned = [...cspLine.matchAll(/'sha256-([^']+)'/g)].map((m) => m[1]);
 
-// بلاک‌های inline واقعی (script بدون src)
 const inlineHashes = [];
 const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
 let m;

@@ -1,21 +1,21 @@
 import { api, qs } from '../api.js';
 import { fa, faNormalize, gradeLabel, isPlaceholderNid } from '../format.js';
 import { el, icon, confirmModal, toast, toastError, statusBadge, skeletonState, emptyState, callBadge, collapseRemove, flashNode, lockBtn, ddOpen } from '../ui.js';
-import { illoStudents } from '../illustrations.js'; /* ۱.۲۵.۰۵ — نگارهٔ حالت خالی */
+import { illoStudents } from '../illustrations.js';
 import { fetchTags, tagChipsPreview, openTagEditor } from '../tagging.js';
-import { openFocusEditor } from '../student-focus.js'; // درخت هدف در پروفایل
+import { openFocusEditor } from '../student-focus.js';
 import { openStudentForm } from '../student-form.js';
-import { openStudentDelete } from '../student-delete.js'; // — جریان واحد حذف کامل پرونده (مشترک با کارت پروفایل)
-import { hueClass, hueDot } from '../staff-hue.js'; // — رنگ درمانگر روی ردیف جدول/چیپ فیلتر/راهنما
+import { openStudentDelete } from '../student-delete.js';
+import { hueClass, hueDot } from '../staff-hue.js';
 import { session } from '../api.js';
-import { createStudentsSort } from './students-sort.js'; // — سورت و شمارندهٔ سربرگ (گیت کمپلکسیتی)
+import { createStudentsSort } from './students-sort.js';
 
 const local = {
   query: '',
   schoolId: '',
   tagId: '',
   ownerId: '',
-  sort: 'name', // — مرتب‌سازی سمت کاربر روی همان صفحه؛ ماندگاری مثل فیلترها در همین state ماژول
+  sort: 'name',
   page: 1,
   pageSize: 20,
   schools: [],
@@ -63,7 +63,6 @@ export async function renderStudents(container, ctx) {
   }
 
   if (ctx?.query && 'tag_id' in ctx.query) local.tagId = ctx.query.tag_id || '';
-  /* POLISH-3 M2 — حفر «مدارس مبدأ» گزارش دوره: فیلتر مدرسه از لینک عمیق می‌آید */
   if (ctx?.query && 'school_id' in ctx.query) local.schoolId = ctx.query.school_id || '';
 
   container.replaceChildren(skeletonState('table', 6));
@@ -84,10 +83,6 @@ export async function renderStudents(container, ctx) {
     return;
   }
 
-  /* —— ۱.۲۳.۰ جریان ترکیبی (زبان ۱.۱۹–۱.۲۲): شِل (جستجو/فیلترها/جدول/پیجر) یک‌بار مونت می‌شود؛
-     برچسب‌ها = پچ همان ردیف از آبجکت محلی، آرشیو/فعال‌سازی = پچ بج وضعیت از پاسخ سرور
-     (این لیست فعال‌ها و غیرفعال‌ها را با هم نشان می‌دهد)، حذف = جمع‌شدن نرم،
-     ایجاد/ویرایش = همگام‌سازی بی‌صدای فقط-tbody. فیلتر/جستجو/صفحه‌بندی هم فقط tbody. —— */
 
   const schoolName = (id) => local.schools.find((s) => s.id === id)?.name ?? '—';
   const classInfo = (s) => {
@@ -101,16 +96,11 @@ export async function renderStudents(container, ctx) {
   const ownerBadgeLabel = (id) => (id === session.user?.staffId ? 'خود شما' : ownerName(id) ?? 'همکار');
   const hasFilter = () => Boolean(local.query || local.schoolId || local.tagId || local.ownerId);
 
-  /* — بازسازی سمت کاربر همان فیلترهای سرور (service.searchStudents): query روی نام/کد ملی،
-     school_id/owner_id دقیق، tag_id روی برچسب‌های ردیف — برای پچ درجای ردیف‌هایی که با ویرایش از فیلتر خارج می‌شوند.
-     عمداً همیشه نه سخت‌گیرتر از سرور: عدم‌تطابق مرزی فقط ردیف را تا refresh بعدی نگه می‌دارد. */
   function matchesListFilter(s) {
     if (local.schoolId && String(s.schoolId ?? '') !== String(local.schoolId)) return false;
     if (local.ownerId && String(s.ownerStaffId ?? '') !== String(local.ownerId)) return false;
     if (local.tagId && !(s.tags ?? []).some((t) => String(t?.id ?? t) === String(local.tagId))) return false;
     if (local.query) {
-      /* ۱.۲۷.۷۷ — جستجوی هوشمند (پیام ۱۶): آینهٔ قرارداد سرور (studentTextCondition) —
-         نرمال فارسی روی سؤال و همهٔ ستون‌ها + تطبیق نامِ کامل + نام/تلفن ولیّ */
       const q = faNormalize(local.query);
       const name = faNormalize(`${s.firstName ?? ''} ${s.lastName ?? ''}`);
       const nid = faNormalize(String(s.nationalId ?? ''));
@@ -120,7 +110,6 @@ export async function renderStudents(container, ctx) {
     return true;
   }
 
-  /* ۱.۲۷.۷۷ — برچسب وضعیت پرونده (پیام ۱۶: «جزئیات پرونده» روی کارت) — مقادیر = STUDENT_CASE_STATUSES سمت سرور */
   const CASE_STATUS_LABELS = {
     identified: 'شناسایی‌شده',
     awaiting_assessment: 'در انتظار ارزیابی',
@@ -145,7 +134,7 @@ export async function renderStudents(container, ctx) {
         classInfo(s) ? el('div', { class: 'cell-sub' }, classInfo(s)) : null
       )
     },
-    { key: 'tags', label: 'برچسب‌ها', render: (s) => tagChipsPreview(s.tags, 2) }, /* ۱.۱۶.۰: پیش‌نمایش ۲ چیپ — جا برای دایره‌های اقدام بدون اسکرول افقی */
+    { key: 'tags', label: 'برچسب‌ها', render: (s) => tagChipsPreview(s.tags, 2) },
     {
       key: 'owner', label: 'مسئول پرونده',
       render: (s) => s.ownerStaffId
@@ -154,7 +143,6 @@ export async function renderStudents(container, ctx) {
             el('span', { class: 'badge badge--accent' }, ownerBadgeLabel(s.ownerStaffId)))
         : el('span', { class: 'cell-sub', title: 'هنوز مسئولی تعیین نشده' }, '—')
     },
-    /* ۱.۲۷.۷۷ — ولیّ: نام اصلی + تلفن زیرِ آن (قبلاً فقط تلفن بود و نام ولیّ هیچ‌جا رندر نمی‌شد) */
     { key: 'guardianPhone', label: 'ولیّ', render: (s) => (s.guardianName || s.guardianPhone)
       ? el('div', {},
           s.guardianName ? el('div', { class: 'cell-main' }, s.guardianName) : null,
@@ -175,7 +163,6 @@ export async function renderStudents(container, ctx) {
     },
     {
       key: 'active', label: 'وضعیت',
-      /* ۱.۲۷.۷۷ — جزئیات پرونده کنار وضعیت: برچسب caseStatus وقتی موجود است */
       render: (s) => el('div', { style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'center', justifyContent: 'center' } },
         s.caseStatus && CASE_STATUS_LABELS[s.caseStatus]
           ? el('span', { class: 'badge badge--neutral', title: 'وضعیت پرونده' }, CASE_STATUS_LABELS[s.caseStatus])
@@ -186,9 +173,6 @@ export async function renderStudents(container, ctx) {
   ];
 
   if (isOffice()) {
-    /* ۱.۱۶.۰ — به درخواست کاربر: سیستم مودال‌محورِ منوی ⋯ حذف شد — دکمه‌ها مستقیم سرِ ردیف‌اند.
-       ترتیب: امن‌ها اول (ویرایش/برچسب/هدف/آرشیو)؛ حذفِ مخرب همیشه آخری با فاصلهٔ ایمن اضافه.
-       هر دکمه قفل مشغولی واحد lockBtn دارد (ضد اسپم/دوبارکلیک). دسترسی‌ها دست‌نخورده ماند. */
     const rowCircle = (iconName, label, onclick, danger = false) =>
       el('button', {
         class: `icon-circle${danger ? ' icon-circle--danger' : ''}`,
@@ -214,7 +198,7 @@ export async function renderStudents(container, ctx) {
     try {
       const res = await api.post(`/api/students/${s.id}/deactivate`);
       toast('به آرشیو منتقل شد — در ماژول «آرشیو» دیده می‌شود', 'success');
-      ctl.patch(res.data); // — این لیست غیرفعال‌ها را هم نشان می‌دهد؛ فقط بج وضعیت و دایرهٔ اقدام عوض می‌شود
+      ctl.patch(res.data);
     } catch (err) { toastError(err); }
   }
 
@@ -232,7 +216,7 @@ export async function renderStudents(container, ctx) {
   const table = el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, thead, tbody));
   const legendZone = el('div', {});
   const pagerZone = el('div', {});
-  const tableZone = el('div', {}, legendZone, el('div', { class: 'card card__body--flush card--table cv-block' }, table, pagerZone)); /* E2 */
+  const tableZone = el('div', {}, legendZone, el('div', { class: 'card card__body--flush card--table cv-block' }, table, pagerZone));
   const countBadge = el('span', { class: 'badge badge--neutral' });
 
   const sortCtl = createStudentsSort({ local, hasFilter, countBadge, getResult: () => result, onSortChange: () => renderTbody(result) });
@@ -255,7 +239,6 @@ export async function renderStudents(container, ctx) {
         class: ['is-clickable', s.ownerStaffId ? hueClass(s.ownerStaffId) : null].filter(Boolean).join(' ') || null,
         dataset: { id: String(s.id) },
         tabindex: '0',
-        // — ردیف کلیک‌پذیر با کیبورد (الگوی dataTable): Enter/Space روی خود ردیف
         onkeydown: (e) => {
           if (e.target !== e.currentTarget) return;
           if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -276,7 +259,7 @@ export async function renderStudents(container, ctx) {
   function emptyRow() {
     return el('tr', {}, el('td', { colspan: colCount, style: { padding: 'var(--sp-2)' } },
       emptyState({
-        illo: hasFilter() ? null : illoStudents, /* ۱.۲۵.۰۵ — نگاره فقط برای خالیِ واقعی، نه «نتیجه‌ای پیدا نشد» */
+        illo: hasFilter() ? null : illoStudents,
         iconName: 'student',
         title: hasFilter() ? 'نتیجه‌ای پیدا نشد' : (session.user?.role === 'therapist' ? 'هنوز دانش‌آموزی در لیست شما نیست' : 'هنوز دانش‌آموزی ثبت نشده'),
         hint: hasFilter()
@@ -317,7 +300,6 @@ export async function renderStudents(container, ctx) {
     tbody.replaceChildren(...(rows.length ? rows.map((s) => rowEl(s)) : [emptyRow()]));
     paintLegend(rows);
 
-    /* UX-ممیزی P3: پیجر «صفحه ۱ از ۱» در لیست‌های تک‌صفحه‌ای حذف شد */
     pagerZone.replaceChildren(
       ...(meta.totalPages > 1
         ? [el('div', { class: 'pager' },
@@ -328,12 +310,12 @@ export async function renderStudents(container, ctx) {
     );
   }
 
-  let gen = 0; // — گارد نسل: پاسخ کهنه رندر نمی‌شود (تایپ/فیلتر سریع)
+  let gen = 0;
   async function refreshRows() {
     const myGen = ++gen;
     try {
       const r = await fetchPage();
-      if (myGen !== gen || !tbody.isConnected) return; // پاسخ کهنه — کاربر ادامه تایپ/فیلتر زده
+      if (myGen !== gen || !tbody.isConnected) return;
       renderTbody(r);
     } catch (err) {
       if (myGen !== gen || !tbody.isConnected) return;
@@ -346,7 +328,6 @@ export async function renderStudents(container, ctx) {
     setTimeout(() => {
       if (!tbody.isConnected || tbody.querySelector('tr[data-id]')) return;
       if ((result?.meta?.page ?? 1) > 1) {
-        // — آخرین ردیف یک صفحهٔ غیراول حذف شد: کش صفحهٔ خالی را رنگ نکن؛ یک صفحه عقب برو (آن‌جا ردیف هست)
         local.page -= 1;
         refreshRows();
         return;
@@ -356,17 +337,15 @@ export async function renderStudents(container, ctx) {
   }
 
   const ctl = {
-    /* پچ درجای یک ردیف — همسایه‌ها، اسکرول و فوکوس سرجایشان */
     patch(s) {
       if (!s?.id || !tbody.isConnected) { ctl.quietSync(); return; }
-      const stillMatches = matchesListFilter(s); // — با برچسب/مالکِ تازه هنوز در فیلتر جاری هست؟
+      const stillMatches = matchesListFilter(s);
       const list = result?.data ?? [];
       const idx = list.findIndex((r) => String(r.id) === String(s.id));
       if (idx >= 0) list[idx] = s;
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(s.id))}"]`);
       if (!old) { ctl.quietSync(); return; }
       if (!stillMatches) {
-        /* از فیلتر جاری خارج شد (مثلاً آخرین برچسب برداشته شد) — جمع‌شدن نرم + کش یکدست؛ الگوی waitlist */
         if (result) {
           result = {
             ...result,
@@ -383,7 +362,6 @@ export async function renderStudents(container, ctx) {
       old.replaceWith(fresh);
       flashNode(fresh);
     },
-    /* حذف کامل (پاسخ بدون رکورد): جمع‌شدن نرم همان ردیف + کش صفحهٔ جاری به‌روز (رفع شبح ۱.۲۲) */
     remove(id) {
       if (result?.data) {
         result = {
@@ -396,13 +374,11 @@ export async function renderStudents(container, ctx) {
       if (old) { collapseRemove(old); ensureNonEmptyPaint(); }
       ctl.quietSyncCount();
     },
-    /* همگام‌سازی بی‌صدای فهرست + پیجر — بدون اسکلت، بدون دست‌زدن به نوار ابزار */
     quietSync: refreshRows,
-    /* فقط شمارندهٔ سربرگ (پس از حذف؛ پیجر همان‌جا می‌ماند تا انیمیشن سالم بماند) */
     quietSyncCount: () => sortCtl.quietSyncCount()
   };
 
-  const searchInput = el('input', { class: 'input', type: 'search', placeholder: 'جستجو: نام یا کد ملی…', 'aria-label': 'جستجوی نام یا کد ملی', value: local.query }); /* S5-03 */
+  const searchInput = el('input', { class: 'input', type: 'search', placeholder: 'جستجو: نام یا کد ملی…', 'aria-label': 'جستجوی نام یا کد ملی', value: local.query });
   let searchTimer = null;
 
   function runSearch() {
@@ -428,7 +404,7 @@ export async function renderStudents(container, ctx) {
     else if (e.key === 'Escape' && searchInput.value) { searchInput.value = ''; clearTimeout(searchTimer); runSearch(); }
   });
 
-  const schoolSel = el('select', { class: 'select', 'aria-label': 'فیلتر مدرسه', onchange: (e) => { local.schoolId = e.target.value; local.page = 1; refreshRows(); } }, /* S5-03 */
+  const schoolSel = el('select', { class: 'select', 'aria-label': 'فیلتر مدرسه', onchange: (e) => { local.schoolId = e.target.value; local.page = 1; refreshRows(); } },
     el('option', { value: '' }, 'همه مدارس'),
     local.schools.map((s) => el('option', { value: s.id, selected: s.id === local.schoolId }, s.name))
   );
@@ -437,7 +413,6 @@ export async function renderStudents(container, ctx) {
   if (isOffice() && local.staff.length > 0) {
     const pickOwner = (id) => { local.ownerId = id; local.page = 1; refreshRows(); };
     if (local.staff.length > 5) {
-      // درمانگرهای زیاد: فیلتر کشویی؛ نوار اسکرولی داخل تولبار با تعداد زیاد چیدمان را می‌شکست
       ownerChips = buildOwnerDropdown();
     } else {
       ownerChips = el('div',
@@ -473,12 +448,11 @@ export async function renderStudents(container, ctx) {
       : null
   );
 
-  // فیلتر مسئول پرونده برای درمانگرهای زیاد: کشویی با همان الگوی برچسب‌ها؛ هرگز تولبار را نمی‌شکند
   function buildOwnerDropdown() {
     const panel = el('div', { class: 'dd__panel', style: { display: 'none' } });
-    const dotSlot = el('span', { style: { display: local.ownerId ? 'inline-flex' : 'none' } }, local.ownerId ? hueDot(local.ownerId, 10) : null); // — لنگر دات رنگ برای sync در pick
-    const btnLabel = el('span', {}, local.ownerId ? (ownerName(local.ownerId) ?? 'مسئول پرونده') : 'مسئول پرونده: همه'); // — لنگر برچسب برای sync در pick
-    const btn = el('button', { class: `btn btn--soft btn--sm${local.ownerId ? ' is-active' : ''}`, type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', title: 'فیلتر مسئول پرونده', onclick: toggle }, /* S5-04 */
+    const dotSlot = el('span', { style: { display: local.ownerId ? 'inline-flex' : 'none' } }, local.ownerId ? hueDot(local.ownerId, 10) : null);
+    const btnLabel = el('span', {}, local.ownerId ? (ownerName(local.ownerId) ?? 'مسئول پرونده') : 'مسئول پرونده: همه');
+    const btn = el('button', { class: `btn btn--soft btn--sm${local.ownerId ? ' is-active' : ''}`, type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', title: 'فیلتر مسئول پرونده', onclick: toggle },
       dotSlot,
       btnLabel,
       icon('chevL', 13)
@@ -505,7 +479,7 @@ export async function renderStudents(container, ctx) {
       panel.replaceChildren(...items);
     }
 
-    function ddEsc(e) { /* S5-04: Escape منو را می‌بندد، نه مودال/نما */
+    function ddEsc(e) {
       if (e.key !== 'Escape') return;
       panel.style.display = 'none';
       btn.setAttribute('aria-expanded', 'false');
@@ -528,7 +502,6 @@ export async function renderStudents(container, ctx) {
       document.removeEventListener('mousedown', outside, true);
       local.ownerId = id;
       local.page = 1;
-      /* — قرینهٔ دراپ‌داون برچسب‌ها: دکمهٔ خود فیلتر درجا sync می‌شود؛ فقط tbody عوض می‌شود */
       btn.classList.toggle('is-active', Boolean(local.ownerId));
       dotSlot.style.display = local.ownerId ? 'inline-flex' : 'none';
       if (local.ownerId) dotSlot.replaceChildren(hueDot(local.ownerId, 10));
@@ -542,7 +515,7 @@ export async function renderStudents(container, ctx) {
   function buildTagDropdown() {
     const panel = el('div', { class: 'dd__panel', style: { display: 'none' } });
     const btnLabel = el('span', {}, activeTag ? activeTag.name : 'همه برچسب‌ها');
-    const btn = el('button', { class: `btn btn--soft btn--sm${activeTag ? ' is-active' : ''}`, type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', onclick: toggle }, /* S5-04 */
+    const btn = el('button', { class: `btn btn--soft btn--sm${activeTag ? ' is-active' : ''}`, type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', onclick: toggle },
       icon('tag', 15),
       btnLabel,
       icon('chevL', 13)
@@ -582,7 +555,7 @@ export async function renderStudents(container, ctx) {
       panel.replaceChildren(...items);
     }
 
-    function ddEsc(e) { /* S5-04: Escape منو را می‌بندد، نه مودال/نما */
+    function ddEsc(e) {
       if (e.key !== 'Escape') return;
       panel.style.display = 'none';
       btn.setAttribute('aria-expanded', 'false');
@@ -607,7 +580,7 @@ export async function renderStudents(container, ctx) {
       document.removeEventListener('mousedown', outside, true);
       btn.classList.toggle('is-active', Boolean(local.tagId));
       btnLabel.textContent = local.tagId ? (local.tags.find((t) => t.id === local.tagId)?.name ?? 'همه برچسب‌ها') : 'همه برچسب‌ها';
-      refreshRows(); // — خود دکمهٔ دراپ‌داون درجا به‌روز شد؛ فقط tbody عوض می‌شود
+      refreshRows();
     }
 
     return root;
@@ -637,13 +610,11 @@ function openRowTagEditor(student, ctl) {
     canCreateTag: session.user?.role === 'manager',
     onSaved: (newTags) => {
       student.tags = newTags;
-      ctl.patch(student); // — چیپ‌های برچسب همان ردیف درجا؛ بدون GET
+      ctl.patch(student);
     }
   });
 }
 
-// ویرایش هدف‌های شناختی با همان درخت واحد؛ هیچ ستونی از این لیست هدف‌ها را نشان نمی‌دهد
-// بنابراین بعد از ذخیره هیچ بازترسیمی لازم نیست (بدون اسکلت، بدون GET)
 function openRowFocusEditor(student) {
   openFocusEditor({ student, onSaved: () => {} });
 }

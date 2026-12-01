@@ -1,10 +1,3 @@
-/**
- * rust-f3 — گات فلگ دوکاناله + سیم‌کشی شل + چرخهٔ کامل شروع/ردشدن/تکرار
- *
- * قید طلایی: در وب (فلگ خاموش) حتی با کانال روشن، maybeStartTutorial باید بدون
- * هیچ اثر جانبی (نه DOM، نه navigate، نه نوشتن انبار) برگردد.
- */
-
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -46,7 +39,7 @@ describe('tutorial-gate — دفاع دوکاناله', () => {
   });
 
   it('منفی (وب): حتی با کانال روشن، فلگ خاموش = بدون هیچ اثر جانبی', async () => {
-    SHELL.__DESKTOP_SHELL__ = true; // کانال روشن، فلگ خاموش
+    SHELL.__DESKTOP_SHELL__ = true;
     const doc = new FakeDocument([fakeNavItem('#/dashboard')]);
     const store = new FakeStore();
     const navTargets: string[] = [];
@@ -59,21 +52,21 @@ describe('tutorial-gate — دفاع دوکاناله', () => {
       }
     });
     expect(result).toBe('flag_off');
-    expect(navTargets).toEqual([]);          // نه تغییر مسیر
-    expect(doc.body.children).toHaveLength(0); // نه DOM
-    expect(store.writes).toHaveLength(0);      // نه انبار
+    expect(navTargets).toEqual([]);
+    expect(doc.body.children).toHaveLength(0);
+    expect(store.writes).toHaveLength(0);
   });
 
   it('مثبت (rust-f7): فلگ استاتیک «یا» کانال ویژگی پوسته گات را باز می‌کند', () => {
     TUTORIAL_FEATURE.enabled = true;
-    expect(tutorialFlagEnabled()).toBe(true); // فلگ استاتیک — مسیر بیلد اختصاصی میز
+    expect(tutorialFlagEnabled()).toBe(true);
     TUTORIAL_FEATURE.enabled = false;
     SHELL.__DESKTOP_SHELL__ = true;
-    expect(tutorialFlagEnabled()).toBe(false); // فقط کانال شل، بدون ویژگی صریح
+    expect(tutorialFlagEnabled()).toBe(false);
     (globalThis as Record<string, unknown>)['__DESKTOP_FEATURES__'] = { tutorial: true, setup: true };
-    expect(tutorialFlagEnabled()).toBe(true); // کانال ویژگی پوسته (تزریق lib.rs پیش از ناوبری)
+    expect(tutorialFlagEnabled()).toBe(true);
     TUTORIAL_FEATURE.enabled = true;
-    expect(tutorialFlagEnabled()).toBe(true); // هر دو
+    expect(tutorialFlagEnabled()).toBe(true);
   });
 });
 
@@ -112,11 +105,9 @@ describe('tutorial-gate — سیم‌کشی شل (چانک تور در وب fetc
     expect(navTargets).toEqual(['#/dashboard']);
     expect(doc.body.findByClass('tutorial-bubble')).not.toBeNull();
 
-    // نقش ناشناخته تور نمی‌بیند
     const sup = await maybeStartTutorial({ role: 'supervisor' }, { deps: { doc, store, waitForView: async () => {} } });
     expect(sup).toBe('unsupported_role');
 
-    // گام بعد از حباب (بعدی → گام ۲)
     const bubble = doc.body.findByClass('tutorial-bubble');
     const nextBtn = bubble!.buttons().find((b) => b.textContent === 'بعدی');
     nextBtn!.click();
@@ -124,18 +115,15 @@ describe('tutorial-gate — سیم‌کشی شل (چانک تور در وب fetc
     expect(loadTutorialState().stepIndex).toBe(1);
     expect(navTargets).toEqual(['#/dashboard', '#/appointments']);
 
-    // رد کردن از دکمه → skipped
     const bubble2 = doc.body.findByClass('tutorial-bubble');
     bubble2!.buttons().find((b) => b.textContent === 'رد کردن')!.click();
     await flushMicrotasks();
     expect(loadTutorialState().status).toBe('skipped');
     expect(doc.body.findByClass('tutorial-bubble')).toBeNull();
 
-    // تور تمام‌شده دوباره خودکار بالا نمی‌آید
     const again = await maybeStartTutorial({ role: 'manager' }, { deps: { doc, store, waitForView: async () => {} } });
     expect(again).toBe('already_done');
 
-    // «اجرای دوبارهٔ راهنمای شروع» = force: reset و شروع از صفر
     const rerun = await maybeStartTutorial({ role: 'manager' }, {
       deps: { doc, store, waitForView: async () => {}, navigate: (h) => navTargets.push(h) },
       force: true

@@ -1,10 +1,3 @@
-/**
- * e2e امنیتی ۱.۲۷.۷۶ (sdt153) — بستن دو یافتهٔ ممیزی روی مسیر واقعی API:
- * ① security-002: هدر X-Dev-Staff-Id حتی در ENV=development وقتی DEV_IMPERSONATION تنظیم
- *    نشده باشد impersonation نمی‌کند (اپ جدا با devImpersonation:false).
- * ② security-003: توکن امضاشده با راز مشترک ولی sid نشستِ کاربر دیگر (اتصال sid↔sub) رد می‌شود.
- * ③ security-004: deactivate/activate دانش‌آموز برای درمانگر ۴۰۳ می‌دهد (مدیر/منشی مجاز).
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { DEV_AUTH_SECRET, signSessionJwt } from '@core/auth';
 import { createTestApp, Api, asRole, loginToken, createStudent, ALI_ID, MANAGER_ID } from '../../test/harness';
@@ -43,7 +36,6 @@ describe('اتصال sid↔sub — توکن امضاشده با نشست کار�
     const token = await loginToken(A, 'manager');
     const payloadB64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const payload = JSON.parse(atob(payloadB64 + '='.repeat((4 - (payloadB64.length % 4)) % 4))) as { sid: string };
-    // توکن معتبرِ امضاشده با همان راز، ولی sub = علی با sid نشستِ مدیر
     const forged = (
       await signSessionJwt(
         { id: ALI_ID, fullName: 'علی', role: 'therapist', email: 'ali@test.example.com' },

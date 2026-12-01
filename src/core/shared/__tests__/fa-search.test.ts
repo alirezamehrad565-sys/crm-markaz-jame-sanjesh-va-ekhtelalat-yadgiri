@@ -1,8 +1,3 @@
-/**
- * واحد ۱.۲۷.۷۷ (sdt154) — fa-search: تنها منبع نرمال‌سازی فارسی جستجو (موج B3 پیام ۱۶).
- * قواعد: ي/ى عربی→ی، ك→ک، أ/إ/آ→ا، ة→ه، حذف نیم‌فاصله، ارقام→لاتین، فشردن فاصله،
- * بی‌اثرسازی wildcard های LIKE در sanitizeFaQuery، و قرارداد زنجیرهٔ REPLACE در faHaystackExpr.
- */
 import { describe, it, expect } from 'vitest';
 import { faNormalize, sanitizeFaQuery, likePattern, faHaystackExpr, toLatinDigits } from '../fa-search';
 
@@ -29,7 +24,7 @@ describe('faNormalize', () => {
   it('اعراب/شدّه از سؤال حذف می‌شود', () => {
     expect(faNormalize('عَلي')).toBe('علی');
     expect(faNormalize('رضّایی')).toBe('رضایی');
-    expect(faNormalize('مُحًممَد')).toBe('محممد'); // هر ترکیبی از اعراب
+    expect(faNormalize('مُحًممَد')).toBe('محممد');
   });
 
   it('ارقام فارسی/عربی → لاتین', () => {
@@ -67,6 +62,6 @@ describe('likePattern / faHaystackExpr', () => {
     expect(expr).toContain("'إ'");
     expect(expr).toContain("'آ'");
     expect(expr).toContain("'ة'");
-    expect(expr).toContain('\u200c'); // نیم‌فاصله واقعی داخل SQL literal
+    expect(expr).toContain('\u200c');
   });
 });

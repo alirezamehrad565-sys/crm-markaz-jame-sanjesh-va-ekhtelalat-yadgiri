@@ -35,8 +35,8 @@ describe('conflict-engine.findOverlaps', () => {
   });
 
   it('T3: هم‌پوشانی جزئی → تشخیص داده می‌شود', () => {
-    const rows = [existing({ id: 'a1' })]; // بازهٔ ۸ تا ۸:۳۰ صبح
-    const warnings = findOverlaps(rows, proposed()); // بازهٔ ۸:۱۵ تا ۸:۴۵ — هم‌پوشان با قبلی
+    const rows = [existing({ id: 'a1' })];
+    const warnings = findOverlaps(rows, proposed());
     expect(warnings).toHaveLength(1);
     expect(warnings[0].appointmentId).toBe('a1');
     expect(warnings[0].type).toBe('overlap');

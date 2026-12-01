@@ -384,7 +384,7 @@ export function recommendChecklistPlan(ctx: ChecklistPlanContext): ChecklistPlan
     );
   }
   if (!parentSdqPresent || !teacherSdqPresent) {
-    builder.domains.add('behavior'); // — باتری رفتاری پایه (: جایگزینِ پوششِ «فرم جامع»)
+    builder.domains.add('behavior');
   }
 
   const items = [...builder.items.values()].filter((it) => {

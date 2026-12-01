@@ -1,11 +1,3 @@
-/**
- * POLISH-3 M5 — گیت نظم زیرساخت و نام‌ربی (۱.۲۷.۲۸)
- *
- * ۱) نمای واحد «پیوندهای بیرون» در پنل سلامت — چهار سطر با یک واژگان (مرکز ابری / شبکهٔ مراکز / بازی ابری / بات بله)
- * ۲) یک‌واژه‌سازی: هیچ «کنترل‌پلین»ای در src/public/docs نمی‌ماند — همه «شبکهٔ مراکز»
- * ۳) شناسنامهٔ ابزار در فرم‌ساز — مایگریشن 0117 + zod + سرویس + UI (منبع/هنجار سنی-روایی)
- * ۴) مستندات منقطع‌ها و تصمیم‌های بیرونی (بازی ابری/PUBLIC_BASE_URL، OTA، چرخهٔ باگ)
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,10 +11,8 @@ describe('POLISH-3 M5 — نظم زیرساخت و نام‌ربی', () => {
     for (const title of ['مرکز ابری', 'شبکهٔ مراکز', 'بازی ابری', 'بات بله']) {
       expect(hp).toContain(`{ title: '${title}'`);
     }
-    // منابع داده: node-sync/status (sync)، cp_link از health/panel، بازی‌ها، bot-username
     expect(hp).toContain('externalLinksView({ sync, cpLink: data?.cp_link, games: data?.games, botUsername })');
     expect(hp).toContain("/api/notifications/bot-username");
-    // بخش پنجم پنل — و شماره‌گذاری پس از او دست‌نخورده
     expect(hp).toContain("'۵ — پیوندهای بیرون'");
     expect(hp).toContain("'۶ — کارهای اضطراری'");
     expect(hp).toContain("'۷ — هشدارهای فعال'");

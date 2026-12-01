@@ -131,7 +131,7 @@ export function createTodosService(deps: TodoDeps): TodosService {
   }
 
   async function assertValidAssignee(tx: Pick<DbClient, 'queryOne'>, assigneeId: string, actor: AuthContext): Promise<void> {
-    if (assigneeId === actor.staffId) return; // — کار شخصی
+    if (assigneeId === actor.staffId) return;
     const row = await tx.queryOne<{ id: string; role: string; active: number }>(
       `SELECT id, role, active FROM staff WHERE id = ?`,
       [assigneeId]
@@ -276,7 +276,7 @@ export function createTodosService(deps: TodoDeps): TodosService {
           }
         }
 
-        if (sets.length === 0) return; // no-op idempotent — بدون audit
+        if (sets.length === 0) return;
 
         sets.push(`updated_at = datetime('now')`);
         await tx.execute(`UPDATE todos SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
@@ -377,7 +377,7 @@ export function createTodosService(deps: TodoDeps): TodosService {
         }
         const items = parseChecklist(row.checklist);
         if (!items || index >= items.length) throw new NotFoundError('مورد چک‌لیست');
-        if (items[index].done === done) return; // no-op — وضعیت همان است
+        if (items[index].done === done) return;
         const openBefore = items.filter((i) => !i.done).length;
         items[index] = { ...items[index], done };
         const openAfter = items.filter((i) => !i.done).length;

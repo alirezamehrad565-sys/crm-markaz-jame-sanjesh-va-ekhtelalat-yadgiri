@@ -46,10 +46,10 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
   let sec: Api;
   let ali: Api;
   let anon: Api;
-  let s1: string; // مدرسه ۱ — سوم — dyslexia/severe
-  let s2: string; // مدرسه ۱ — سوم — adhd/mild
-  let s3: string; // مدرسه ۲ — چهارم — autism/moderate
-  let s4: string; // مهدکودک بدون پایه — بدون نیاز ویژه
+  let s1: string;
+  let s2: string;
+  let s3: string;
+  let s4: string;
 
   beforeAll(async () => {
     A = createTestApp();
@@ -143,7 +143,7 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
     expect(ev.title).toBe('نیاز ویژه ثبت شد');
     expect(ev.subtitle).toContain('نارساخوانی');
     expect(ev.subtitle).toContain('شدید');
-    expect(ev.actor).toBe('زهرا کریمی'); // منشی — بازیگر واقعی
+    expect(ev.actor).toBe('زهرا کریمی');
   });
 
   it('گرید — گروه‌بندی مدرسه×پایه با شمارش دقیق سلول‌ها', async () => {
@@ -152,16 +152,16 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
     const school1 = body.schools.find((r) => r.schoolId === SCHOOL1_ID);
     expect(school1).toBeTruthy();
     expect(school1!.cells['سوم'].special).toBe(2);
-    expect(school1!.cells['سوم'].total).toBe(3); // seed: حسین + s1 + s2
+    expect(school1!.cells['سوم'].total).toBe(3);
     expect(school1!.cells['سوم'].bySeverity).toEqual({ severe: 1, mild: 1 });
 
     const school2 = body.schools.find((r) => r.schoolId === SCHOOL2_ID);
     expect(school2!.cells['چهارم'].special).toBe(1);
-    expect(school2!.cells['چهارم'].total).toBeGreaterThanOrEqual(1); // seed: فاطمه ششم است، s3 چهارم
+    expect(school2!.cells['چهارم'].total).toBeGreaterThanOrEqual(1);
 
     const school3 = body.schools.find((r) => r.schoolId === SCHOOL3_ID);
     expect(school3).toBeTruthy();
-    expect(school3!.cells['—'].total).toBe(2); // seed: زهرا + s4 — هر دو بدون پایه
+    expect(school3!.cells['—'].total).toBe(2);
     expect(school3!.cells['—'].special).toBe(0);
 
     expect(body.overall.byType['dyslexia']).toBe(1);
@@ -202,8 +202,8 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
     const attentionIds = new Set(body.attention.map((a) => a.id));
     expect(attentionIds.has(s2)).toBe(true);
     expect(attentionIds.has(s3)).toBe(true);
-    expect(attentionIds.has(s1)).toBe(false); // سالم — بدون دلیل توجه
-    expect(attentionIds.has(s4)).toBe(false); // بدون نیاز ویژه اصلاً در گرید نمی‌آید
+    expect(attentionIds.has(s1)).toBe(false);
+    expect(attentionIds.has(s4)).toBe(false);
 
     const s2Row = body.attention.find((a) => a.id === s2)!;
     expect(s2Row.reasons).toContain('overdue_followup');
@@ -219,11 +219,11 @@ describe('فاز ۷ — نیازهای ویژه و وضعیت همکاری مد�
     expect(res.status).toBe(200);
     const body = (res.body as { data: OverviewResponse }).data;
     expect(body.school.id).toBe(SCHOOL2_ID);
-    expect(body.metrics.studentsActive).toBeGreaterThanOrEqual(2); // فاطمه (seed) + s3
+    expect(body.metrics.studentsActive).toBeGreaterThanOrEqual(2);
     expect(body.metrics.specialNeeds).toBe(1);
     expect(body.metrics.attention).toBe(1);
     expect(body.attention.map((a) => a.id)).toContain(s3);
-    expect(body.metrics.admitted).toBe(0); // مهدکودک/مدرسه ۲ در این تست پذیرش ندارد
+    expect(body.metrics.admitted).toBe(0);
   });
 
   it('overview — ۴۰۴ برای مدرسهٔ ناشناخته', async () => {

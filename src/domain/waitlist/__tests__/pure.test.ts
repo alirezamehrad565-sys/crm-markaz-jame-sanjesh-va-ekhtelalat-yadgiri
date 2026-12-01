@@ -71,7 +71,7 @@ describe('orderWaitlist — ترتیب خودکار و دستی', () => {
   it('حالت دستی: manual_order حاکم است حتی اگر urgent باشد', () => {
     const a = row('1', { manualOrder: 2 });
     const b = row('2', { manualOrder: 1, priority: 'normal' });
-    const c = row('3', { priority: 'urgent', manualOrder: null }); // جدید — append به انتها
+    const c = row('3', { priority: 'urgent', manualOrder: null });
     const out = orderWaitlist([a, b, c]);
     expect(out.map((r) => r.id)).toEqual(['2', '1', '3']);
   });

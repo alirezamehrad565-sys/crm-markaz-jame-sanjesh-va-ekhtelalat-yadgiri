@@ -30,7 +30,7 @@ describe('addDaysYmd (pure)', () => {
 
   it('T7: سال کبیسه', () => {
     expect(addDaysYmd('2028-02-28', 1)).toBe('2028-02-29');
-    expect(addDaysYmd('2026-02-28', 1)).toBe('2026-03-01'); // 2026 کبیسه نیست
+    expect(addDaysYmd('2026-02-28', 1)).toBe('2026-03-01');
   });
 
   it('T8: روزهای منفی (دیروز)', () => {
@@ -45,7 +45,7 @@ describe('addDaysYmd (pure)', () => {
 describe('tehranMinuteWindow — پنجرهٔ دقیقه‌محور تهران (۱.۲۷.۱۴ بلوک سنجش)', () => {
   it('W1: ۱۰:۰۰–۱۱:۰۰ تهران → بازهٔ UTC با آفست ثابت -3:30', () => {
     const w = tehranMinuteWindow('2026-10-05', 600, 660);
-    expect(w.start).toBe('2026-10-05T06:30:00.000Z'); // نیمه‌شب تهران = ۲۰:۳۰ روز قبل UTC
+    expect(w.start).toBe('2026-10-05T06:30:00.000Z');
     expect(w.end).toBe('2026-10-05T07:30:00.000Z');
   });
 

@@ -3,7 +3,6 @@ import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { ObjectStore } from '@core/storage';
 import type { MediaFetcher, NotifyService } from '@core/notify';
-/* architecture-003 (۱.۲۷.۸۳): وابستگی به @app/settings با تزریق تابع عوض شد (الگوی formulationOt) */
 import type { NotificationTemplateId } from '@core/shared';
 
 export type GetClinicNameFn = () => Promise<string>;

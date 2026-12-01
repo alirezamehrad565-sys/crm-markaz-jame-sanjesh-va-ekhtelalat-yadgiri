@@ -1,33 +1,14 @@
-/**
- * rust-f3 — گام‌های تور نقش‌محور «راهنمای شروع» (طراحی docs/rust/design.md §۷)
- *
- * - مدیر ۱۰ گام / منشی ۱۱ گام / درمانگر ۱۰ گام — همهٔ متن‌ها فارسی.
- * - شناسهٔ گام‌ها در کل سه نقش یکتاست (آزمون tutorial-steps).
- * - هر گام: مسیر hash (تور با روتر می‌رود، هرگز مستقیم DOM دستکاری نمی‌شود) +
- *   سلکتور هایلایت — آیتم سایدبار با data-nav="#/…" (الگوی buildSidebar در app.js).
- * - قاعدهٔ طلایی: «هرگز مسیر قفل نشود» — تور هیچ‌وقت ناوبری را مسدود نمی‌کند؛
- *   هر لحظه با «رد کردن» یا Escape بسته می‌شود و هیچ مسیری از کاربر گرفته نمی‌شود.
- * - مسیر هر گام برای نقشِ همان گام مجاز است (roleOnly/managerOnly روتر وب را دور نمی‌زنیم).
- * - «پنل سلامت» از ۱.۲۵.۷۱ در UI قطع شده است → نقش مدیر به‌جایش گام «آمار دوره» (#/reports) دارد.
- */
-
 export type TutorialRole = 'manager' | 'secretary' | 'therapist';
 
 export interface TutorialStep {
-  /** شناسهٔ یکتا در کل سه نقش — برای آزمون‌پذیری و ردیابی */
   id: string;
   role: TutorialRole;
-  /** عنوان کوتاه گام */
   title: string;
-  /** متن توضیح فارسی */
   text: string;
-  /** مسیر hash که تور به آن می‌رود — همیشه از روتر (location.hash) */
   path: string;
-  /** سلکتور هایلایت؛ null یعنی حباب وسط صفحه بدون هایلایت (گام خوش‌آمد/پایان) */
   selector: string | null;
 }
 
-/** سلکتور آیتم سایدبار برای مسیر داده‌شده — تنها الگوی هایلایت این تور */
 function nav(hash: string): string {
   return `[data-nav="${hash}"]`;
 }
@@ -43,7 +24,6 @@ function step(
   return { id, role, title, text, path, selector };
 }
 
-/** تور نقش مدیر — ۱۰ گام */
 export const MANAGER_STEPS: TutorialStep[] = [
   step('mgr-01-welcome', 'manager', 'به «مرکز جامع» خوش آمدید',
     'این تور کوتاه، صفحه‌های اصلی مرکز را از دید مدیر نشان می‌دهد. هر لحظه می‌توانید با «رد کردن» خارج شوید — تور هیچ مسیری را قفل نمی‌کند.',
@@ -77,7 +57,6 @@ export const MANAGER_STEPS: TutorialStep[] = [
     '#/settings', nav('#/settings')),
 ];
 
-/** تور نقش منشی — ۱۱ گام */
 export const SECRETARY_STEPS: TutorialStep[] = [
   step('sec-01-welcome', 'secretary', 'به «مرکز جامع» خوش آمدید',
     'این تور کوتاه، صفحه‌های روزمرهٔ منشی را نشان می‌دهد. هر لحظه می‌توانید با «رد کردن» خارج شوید — تور هیچ مسیری را قفل نمی‌کند.',
@@ -114,7 +93,6 @@ export const SECRETARY_STEPS: TutorialStep[] = [
     '#/settings', nav('#/settings')),
 ];
 
-/** تور نقش درمانگر — ۱۰ گام */
 export const THERAPIST_STEPS: TutorialStep[] = [
   step('thr-01-welcome', 'therapist', 'به «مرکز جامع» خوش آمدید',
     'این تور کوتاه، ابزارهای درمانگری را نشان می‌دهد. هر لحظه می‌توانید با «رد کردن» خارج شوید — تور هیچ مسیری را قفل نمی‌کند.',
@@ -148,19 +126,16 @@ export const THERAPIST_STEPS: TutorialStep[] = [
     '#/dashboard', null),
 ];
 
-/** گام‌های یک نقش */
 export function stepsForRole(role: TutorialRole): TutorialStep[] {
   if (role === 'manager') return MANAGER_STEPS;
   if (role === 'secretary') return SECRETARY_STEPS;
   return THERAPIST_STEPS;
 }
 
-/** همهٔ گام‌ها — برای آزمون یکتایی شناسه‌ها */
 export function allTutorialSteps(): TutorialStep[] {
   return [...MANAGER_STEPS, ...SECRETARY_STEPS, ...THERAPIST_STEPS];
 }
 
-/** نقش پشتیبانی‌شده یا null (ناظر و نقش‌های ناشناخته تور نمی‌بینند) */
 export function supportedRole(role: string | null | undefined): TutorialRole | null {
   if (role === 'manager' || role === 'secretary' || role === 'therapist') return role;
   return null;

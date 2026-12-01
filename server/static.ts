@@ -1,12 +1,3 @@
-/**
- * سروِ فایل‌های استاتیک برای بستر سلف‌هاست — بازسازی رفتار Workers Assets
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * • قواعد کش/امنیت از همان `public/_headers` خوانده می‌شود (تک منبع حقیقت — parse در بوت)
- * • ETag قوی بر اساس (size,mtime) + پاسخ 304 بر اساس If-None-Match درخواست
- * • محافظت از path traversal؛ `_headers` و dotfileها هرگز سرو نمی‌شوند
- * • مسیر ناشناخته → null (درخواست به worker می‌رسد و 404 JSON همان پروداکشن برمی‌گردد)
- */
 import { statSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
@@ -40,13 +31,11 @@ const CONTENT_TYPES: Record<string, string> = {
   '.wasm': 'application/wasm'
 };
 
-/** الگوی _headers (مثل /assets/*) به regex لنگردار — * = هر چیزی */
 export function patternToRegex(pattern: string): RegExp {
   const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
   return new RegExp(`^${escaped}$`);
 }
 
-/** پارسر فایل _headers — قواعد به‌ترتیب؛ کامنت‌ها (#) و خطوط خالی نادیده */
 export function parseHeadersFile(content: string): StaticRule[] {
   const rules: StaticRule[] = [];
   let current: StaticRule | null = null;
@@ -54,7 +43,6 @@ export function parseHeadersFile(content: string): StaticRule[] {
     const line = raw.trimEnd();
     if (line.trim().length === 0 || line.trim().startsWith('#')) continue;
     if (/^\s/.test(raw)) {
-      // خط هدر (تودرتو) — متعلق به آخرین قاعده
       const idx = line.indexOf(':');
       if (current === null || idx <= 0) continue;
       current.headers[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
@@ -67,10 +55,6 @@ export function parseHeadersFile(content: string): StaticRule[] {
 }
 
 export interface StaticServer {
-  /**
-   * پاسخ استاتیک یا null اگر مسیر فایل استاتیک نبود.
-   * @param ifNoneMatch مقدار هدر If-None-Match درخواست (برای 304)
-   */
   handle(pathname: string, method: string, ifNoneMatch?: string | null): Response | null;
 }
 
@@ -81,7 +65,6 @@ export function createStaticServer(publicDir: string): StaticServer {
     : [];
 
   function headersFor(servedPath: string, base: Record<string, string>): Record<string, string> {
-    // همهٔ قواعد منطبق به‌ترتیب اعمال می‌شوند؛ قاعدهٔ بعدی (خاص‌تر) بازنویسی می‌کند — مثل Cloudflare
     const merged: Record<string, string> = { ...base };
     for (const rule of rules) {
       if (rule.pattern.test(servedPath)) Object.assign(merged, rule.headers);
@@ -99,7 +82,6 @@ export function createStaticServer(publicDir: string): StaticServer {
   function handle(pathname: string, method: string, ifNoneMatch?: string | null): Response | null {
     if (method !== 'GET' && method !== 'HEAD') return null;
 
-    // مسیر امن: decode + جلوگیری از خروج از ریشه
     let rel: string;
     try {
       rel = decodeURIComponent(pathname);
@@ -118,7 +100,7 @@ export function createStaticServer(publicDir: string): StaticServer {
     try {
       st = statSync(filePath);
     } catch {
-      return null; // فایل استاتیک نیست → worker تصمیم بگیرد (404 JSON، parity با پروداکشن)
+      return null;
     }
     if (!st.isFile()) return null;
 

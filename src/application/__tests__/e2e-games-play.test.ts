@@ -1,5 +1,3 @@
-// پخش‌کنندهٔ کودک — صفحهٔ /m/:token در حالت کودک، راهنمای بی‌نشت و بازخورد گو/نوگو (M2 / ۱.۲۵.۰۸)
-// قرارداد §۹ سند طراحی: پیش‌نمایش «این هدف است / این نه» فقط از آیتم‌های آموزشی؛ پروب هرگز لو نمی‌رود.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole, createStudent } from '../../test/harness';
 import { APP_VERSION } from '../../core/version';
@@ -11,7 +9,6 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-/** بستهٔ توجه آزمونی: آموزش سبز/آبی + پروب با غیرهدف بنفش — برای آزمون نشت */
 function gonogoM2Body() {
   return {
     package_id: 'attention2',
@@ -69,7 +66,6 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
 
     await mgr.post('/api/games/packages', gonogoM2Body());
     await mgr.post('/api/games/packages/attention2/1.0.0/publish', {});
-    // هدف آزمونی همین بسته — هدف seed به بستهٔ دیگری تعلق دارد
     const goal = await mgr.post('/api/games/goals', {
       id: 'inhibition_m2', title_fa: 'بازداری پاسخ (آزمون M2)', package_id: 'attention2', metric_id: 'accuracy_gonogo'
     });
@@ -87,8 +83,6 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
     const html = await pageHtml(link.token);
     expect(html).toContain('آمادهٔ شروع هستیم');
     expect(html).not.toContain('play-root');
-    /* ۱.۲۷.۸۲ (ADR-004): page-boot.js (بوت گذارهای صفحه) در همهٔ شاخه‌ها هست؛
-       دارایی پخش‌کننده (css/js/skins) فقط در شاخهٔ کودک/پیش‌نمایش */
     expect(html).not.toMatch(/assets\/play\/(?!page-boot\.js)/);
   });
 
@@ -99,8 +93,6 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
     expect(html).toContain('data-kind="gonogo"');
     expect(html).toContain(`/assets/play/play.js?v=${APP_VERSION}`);
     expect(html).toContain(`/assets/play/play.css?v=${APP_VERSION}`);
-    // راهنما فقط از آموزش — با امضای دیداری مرحلهٔ ۱ (۱.۲۵.۲۳): «ماهی نارنجی» و «خرچنگ آبی»
-    // (محرک authored «ستاره سبز» فقط نمایش است و جای امضای مرحله را می‌دهد)
     expect(html).toContain('ماهی نارنجی');
     expect(html).toContain('خرچنگ آبی');
     const st = dataOf<StateBody>(await anon.get(`/api/m/${link.token}/state`));
@@ -125,13 +117,11 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
     expect(withhold.correct).toBe(true);
     expect(withhold.message).toBe('عالی، صبر کردی!');
 
-    // سد سروری آیتم پاسخ‌داده‌شده (۱.۲۵.۲۵): ارسال دوبارهٔ همان آیتم با idem_key تازه
-    // پاسخ دوم نمی‌سازد — همان بازخورد نخست برمی‌گردد و دفترچه یک ردیف بیشتری ندارد
     const again = dataOf<{ message: string; correct: boolean }>(await anon.post(`/api/m/${tk}/attempts`, { item_id: 'tr-nogo', response: { touched: true }, rt_ms: 300, idem_key: 'm2-tr-nogo-x' }));
     expect(again.correct).toBe(true);
     expect(again.message).toBe('عالی، صبر کردی!');
     const trNogoRows = A.sql.prepare(`SELECT COUNT(*) AS n FROM game_attempts WHERE item_id = 'tr-nogo'`).get() as { n: number };
-    expect(trNogoRows.n).toBe(1); // حتی با کلید تکرار تازه، یک پاسخ برای هر آیتم
+    expect(trNogoRows.n).toBe(1);
   });
 
   it('پروب همچنان هیچ بازخوردی ندارد و پایان جلسه صفحهٔ کودک را عوض می‌کند', async () => {
@@ -152,7 +142,6 @@ describe('پخش‌کنندهٔ کودک (M2) — صفحه، راهنمای بی
   });
 });
 
-// ─── فاز ۳/۴ بازطراحی — دنبالهٔ seed-دار سرور + شواهد نمایش واقعی (۱.۲۵.۱۳/۱۴) ───
 
 function gonogoAssessmentBody() {
   return {
@@ -200,7 +189,7 @@ describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دن�
     student2 = (await createStudent(mgr2)).id;
     await mgr2.post('/api/games/packages', gonogoAssessmentBody());
     const pub = await mgr2.post('/api/games/packages/attention-assess/1.0.0/publish', {});
-    expect(pub.status).toBe(200); // همه‌پروب + پروتکل هم‌نسخه → گیت سبز
+    expect(pub.status).toBe(200);
     await mgr2.post('/api/games/goals', {
       id: 'inhibition_assess', title_fa: 'بازداری پاسخ (ارزیابی)', package_id: 'attention-assess', metric_id: 'accuracy_gonogo'
     });
@@ -226,7 +215,7 @@ describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دن�
     const seq = JSON.parse(sess.sequence_json!) as { seed: string; kinds: string; count: number; go_count: number };
     expect(seq.kinds).toMatch(/^[gn]+$/);
     expect(seq.count).toBe(5);
-    expect(seq.go_count).toBe(3); // نسبت بانک آیتم (۳ گو / ۵)
+    expect(seq.go_count).toBe(3);
   });
 
   it('ترتیب nextItem از دنبالهٔ g/n می‌آید — بدون افشای کلید', async () => {
@@ -240,7 +229,6 @@ describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دن�
       expect(kinds[i]).toMatch(/^[gn]$/);
       if (kinds[i] === 'g') expect(goIds).toContain(nx.item.id);
       else expect(nogoIds).toContain(nx.item.id);
-      // کلید پاسخ هرگز در آیتم نیست
       expect(JSON.stringify(nx.item)).not.toContain('correct_touch');
       await anon2.post(`/api/m/${link2.token}/attempts`, {
         item_id: nx.item.id,
@@ -258,18 +246,14 @@ describe('فاز ۳/۴ بازطراحی — ارزیابی مستقل با دن�
     expect(det.attempts.length).toBe(5);
     const withEvidence = det.attempts.find((a) => a.itemId === 'a-g1');
     expect(withEvidence).toBeTruthy();
-    // presented_at به جایگاه در دنبالهٔ seed-دار وابسته است (seed تصادفی هر جلسه) — فقط حضور و بازه را ادعا می‌کنیم
     expect(typeof withEvidence!.evidence.presented_at_ms).toBe('number');
     expect(withEvidence!.evidence.presented_at_ms as number).toBeGreaterThanOrEqual(1000);
     expect(withEvidence!.evidence.window_ms).toBe(1500);
-    // پاسخ خام هم حفظ شده — تفکیک خام/محاسبه‌شده (فاز ۸ از همین می‌خواند)
     expect(withEvidence!.response.touched).toBe(true);
-    // و هیچ کلیدی نشت نکرده
     expect(JSON.stringify(det)).not.toContain('correct_touch');
   });
 });
 
-// ─── فاز ۸ بازطراحی — گزارش درمانگر: خام/محاسبه‌شدهٔ جدا، مقایسهٔ جلسه‌ها، بدون برچسب بالینی ───
 
 describe('فاز ۸ بازطراحی — گزارش درمانگر (کودک)', () => {
   let A3: ReturnType<typeof createTestApp>;
@@ -295,7 +279,6 @@ describe('فاز ۸ بازطراحی — گزارش درمانگر (کودک)', 
     const missionId3 = (sch.body as { data: { id: string } }).data.id;
     const lk = dataOf<LinkBody>(await mgr3.post(`/api/games/missions/${missionId3}/link`, {}));
     await anon3.post(`/api/m/${lk.token}/start`, {});
-    // همهٔ ۵ آیتم با پاسخ درست گو و بازداری درست نوگو
     const goIds = ['a-g1', 'a-g2', 'a-g3'];
     const nogoIds = ['a-n1', 'a-n2'];
     for (let i = 0; i < 5; i++) {
@@ -325,18 +308,15 @@ describe('فاز ۸ بازطراحی — گزارش درمانگر (کودک)', 
 
     const s = rep.sessions[0];
     expect(s.purpose).toBe('assessment');
-    // لایهٔ محاسبه‌شده
     expect(s.computed).toBeTruthy();
     expect(s.computed!.summary!.totals.total).toBe(5);
     expect(s.computed!.summary!.pct.correct_go).toBe(100);
     expect(s.computed!.summary!.pct.correct_nogo).toBe(100);
     expect(['explainable', 'needs_caution', 'incomplete_or_invalid']).toContain(s.computed!.quality_verdict);
-    // لایهٔ خام جدا و کامل + شواهد نمایش فاز ۴
     expect(s.raw.attempt_count).toBe(5);
     expect((s.raw.attempts[0] as { evidence: { window_ms: number } }).evidence.window_ms).toBe(1500);
-    // مقایسهٔ سری زمانی هر سنجه
     const byMetric = Object.fromEntries(rep.comparison.by_metric.map((m) => [m.metric_id, m]));
-    expect(Object.keys(byMetric).length).toBeGreaterThanOrEqual(5); // سنجهٔ اصلی + ۴ درصدی موتور
+    expect(Object.keys(byMetric).length).toBeGreaterThanOrEqual(5);
     expect(byMetric['accuracy_gonogo'] === undefined || byMetric['accuracy_gonogo'].points.length >= 0).toBe(true);
     expect(byMetric['correct_go_pct_gonogo'].points[0].value).toBe(100);
     expect(byMetric['commission_pct_gonogo'].points[0].value).toBe(0);

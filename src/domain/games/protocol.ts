@@ -1,43 +1,22 @@
-// protocol.ts — لایهٔ تنظیمات پروتکل گو/نوگو (فاز ۱ بازطراحی حرفه‌ای / ۱.۲۵.۱۱)
-// دفترچهٔ وظیفه §۱: «همهٔ پارامترهای پروتکل در سیستم تنظیمات مستقل می‌نشینند —
-// هیچ هاردکدی در UI یا کلاینت مجاز نیست» و §۱۰: «هر پارامتر = مقدار پیشنهادی +
-// مبنا + وضعیت تأیید». وضعیت‌ها صادقانه‌اند: چیزی که پیلوت نشده «validated» نوشته نمی‌شود.
-//
-// دو حالت مستقل (§ دفترچهٔ وظیفه «Training/Assessment دو حالت مستقل»):
-//   · training  — آموزش، تمرین، بازخورد فوری، سازگاری خودکار، سبد ستاره
-//   · assessment — دستورالعمل ثابت، اجرای بدون بازخورد، پروتکل نسخه‌دارِ ثابت
-// تنظیمات هر حالت از این فایل می‌آید؛ موتور و UI فقط این قرارداد را می‌خوانند.
-
 export type ProtocolMode = 'training' | 'assessment';
 export type AgeBandId = '4-6' | '7-12';
 export type ParamStatus = 'validated' | 'pilot' | 'proposed';
 
-/** نسخهٔ پروتکل — هر تغییر عددی در این فایل باید این نسخه را بامپ کند تا
- *  مقایسهٔ جلسه‌های بین پروتکل‌ها از پیش ممنوع شود (دفترچهٔ وظیفه: پروتکل نسخه‌دار). */
 export const PROTOCOL_VERSION = '1.0.0';
 
-/** شناسهٔ پروتکل گو/نوگو در رجیستری بسته‌ها */
 export const PROTOCOL_ID = 'gonogo-standard';
 
 export interface ProtocolParam {
-  /** مقدار عملیاتی برای این باند سنی */
   value: number;
-  /** مبنا: چرا این مقدار؟ (ادعای علمی بدون منبع ممنوع — شواهدِ کلی متعارف آزمون) */
   rationale: string;
-  /** وضعیت اعتبارسنجی: validated = با پیلوت خود مرکز تأیید شده؛ pilot = در پیلوت؛ proposed = پیشنهاد کارشناس */
   status: ParamStatus;
 }
 
 export interface ProtocolBehavior {
-  /** اجرای اصلی بازخورد فوری دارد؟ — ارزیابی: هرگز (خنثی‌سازی واکنش) */
   feedback_in_main: boolean;
-  /** سبد ستاره و تشویق شمارشی — فقط تمرین؛ ارزیابی صفر */
   star_basket: boolean;
-  /** سازگاری خودکارِ سختی — فقط تمرین (فاز ۶) */
   adaptive: boolean;
-  /** نوار پیشرفت در اجرای اصلی — ارزیابی: خیر (عدم مزاحمت برای زمان‌بندی) */
   progress_visible: boolean;
-  /** پیش‌نمایش/آموزش پیش از اجرای اصلی — ارزیابی: نسخهٔ دستورالعمل ثابت کوتاه */
   instruction_style: 'playful' | 'standard';
 }
 
@@ -47,31 +26,18 @@ export interface ProtocolSpec {
   mode: ProtocolMode;
   age_band: AgeBandId;
   params: {
-    /** پنجرهٔ پاسخ محرک گو (ms) — از لحظهٔ نمایش تا سقف پذیرش لمس */
     response_window_go_ms: ProtocolParam;
-    /** پنجرهٔ پاسخ محرک نوگو (ms) — مدت شمارش بازداری؛ معمولاً هم‌طول گو */
     response_window_nogo_ms: ProtocolParam;
-    /** فاصلهٔ بین‌آزمونشی ISI — حداقل (ms) */
     isi_min_ms: ProtocolParam;
-    /** فاصلهٔ بین‌آزمونشی ISI — حداکثر (ms) */
     isi_max_ms: ProtocolParam;
-    /** تثبیت پیش از محرک (ms) — مکث خنثی بی‌فلاش بین ISI و نمایش */
     fixation_ms: ProtocolParam;
-    /** نسبت محرک گو در دنبالهٔ تولیدی (۰..۱) */
     go_ratio: ProtocolParam;
-    /** سقف تکرار پیاپی یک دسته (go یا nogo) — شکستن ریتم قابل حفظ‌کردن */
     max_consecutive_same: ProtocolParam;
-    /** طول بلوک (تعداد آزمون در هر بلوک) */
     block_size: ProtocolParam;
-    /** استراحت بین بلوک‌ها (ms) — کودک با لمس ادامه می‌دهد */
     break_min_ms: ProtocolParam;
-    /** تعداد بلوک در جلسهٔ ارزیابی استاندارد */
     assessment_blocks: ProtocolParam;
-    /** مقیاس نمایش محرک — درصد قطر کوچک ویوپورت (سن‌محور، نه عدد جادویی ثابت پیکسل) */
     stimulus_scale_vmin: ProtocolParam;
-    /** مدت نمایش بازخورد آموزشی (فقط تمرین؛ ارزیابی بی‌معنا) */
     feedback_ms: ProtocolParam;
-    /** مدت هر گام پیش‌نمایش/آموزش (ms) */
     preview_step_ms: ProtocolParam;
   };
   behavior: ProtocolBehavior;
@@ -79,10 +45,6 @@ export interface ProtocolSpec {
 
 const PARAM = (value: number, rationale: string, status: ParamStatus): ProtocolParam => ({ value, rationale, status });
 
-/**
- * باندهای سنی دفترچهٔ وظیفه: ۴–۶ و ۷–۱۲.
- * سن بیرون از باند (زیر ۴ یا بالای ۱۲) به نزدیک‌ترین باند می‌نشیند — با ثبت صریح، نه بی‌صدا.
- */
 export function bandForAge(age: number | null | undefined): { band: AgeBandId; clamped: boolean } {
   if (typeof age !== 'number' || !Number.isFinite(age)) return { band: '7-12', clamped: false };
   if (age <= 6) return { band: '4-6', clamped: age < 4 };
@@ -151,7 +113,6 @@ const TRAINING_BEHAVIOR: ProtocolBehavior = {
   instruction_style: 'playful'
 };
 
-/** پروتکل کامل برای حالت و باند سنی — تنها ورودی مجاز موتور و UI */
 export function protocolFor(mode: ProtocolMode, band: AgeBandId): ProtocolSpec {
   const params = mode === 'assessment' ? ASSESSMENT_PARAMS[band] : TRAINING_PARAMS[band];
   return {
@@ -164,31 +125,20 @@ export function protocolFor(mode: ProtocolMode, band: AgeBandId): ProtocolSpec {
   };
 }
 
-/** پروتکل از سن کودک — باند بیرونی با پرچم clamp ثبت می‌شود، بی‌صدا نه */
 export function protocolForAge(mode: ProtocolMode, age: number | null | undefined): ProtocolSpec & { age_clamped: boolean } {
   const { band, clamped } = bandForAge(age);
   return { ...protocolFor(mode, band), age_clamped: clamped };
 }
 
-/** گارد سروری: نسخهٔ پروتکلِ بسته باید با نسخهٔ جاری هم‌خوان باشد، وگرنه انتشار رد می‌شود */
 export function isProtocolVersionSupported(v: string | undefined | null): boolean {
   return typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v) && v === PROTOCOL_VERSION;
 }
 
-// ─── پروتکل «ن‌پشت» / آلبوم خرچنگ (۱.۲۵.۴۰) ───
-// همان قرارداد پروتکل نسخه‌دار گو/نوگو، برای نوع‌بازی nback: پارامترهای زمان‌بندی
-// دنبالهٔ n-back با مبنا و وضعیت صادقانه. چیزی که پروتکل نمی‌گوید روی خود آیتم
-// authored می‌نشیند (پنجرهٔ پاسخ = stim.window_ms آیتم) — پارامتر این‌جا «پایهٔ مرجع»
-// است تا کلاینت و ممیزی یک مرجع مشترک داشته باشند.
-// هر تغییر عددی در این جدول = بامپ NBACK_PROTOCOL_VERSION تا مقایسهٔ بین‌پروتکلی ممنوع بماند.
 
-/** شناسهٔ پروتکل ن‌پشت در رجیستری بسته‌ها */
 export const NBACK_PROTOCOL_ID = 'nback-standard';
 
-/** نسخهٔ پروتکل ن‌پشت — مستقل از پروتکل گو/نوگو تا تغییر یکی دیگری را نپاشد */
 export const NBACK_PROTOCOL_VERSION = '1.0.0';
 
-/** کلیدهای پارامتر ن‌پشت — فقط این‌ها از پروتکل می‌آیند؛ بقیهٔ snapshot دست‌نخورده می‌ماند */
 const NBACK_PARAM_KEYS = [
   'isi_min_ms',
   'isi_max_ms',
@@ -199,8 +149,6 @@ const NBACK_PARAM_KEYS = [
   'response_window_ms'
 ] as const;
 
-/** جدول پارامترهای ن‌پشت برای هر باند سنی — همهٔ وضعیت‌ها proposed تا پیلوت مرکز (G6)؛
- *  صادره‌شده برای بازبینی/آزمون — مقدار عملیاتی فقط از nbackParamsOf خوانده شود */
 export const NBACK_PARAMS: Record<AgeBandId, Record<(typeof NBACK_PARAM_KEYS)[number], ProtocolParam>> = {
   '4-6': {
     isi_min_ms: PARAM(2200, 'ISI بلندتر برای ۴–۶ سال — بار نگه‌داشت n قدم عقب‌تر در این سن بیشتر است؛ حد پایین محافظه‌کارانه', 'proposed'),
@@ -222,7 +170,6 @@ export const NBACK_PARAMS: Record<AgeBandId, Record<(typeof NBACK_PARAM_KEYS)[nu
   }
 };
 
-/** پارامترهای عملیاتی ن‌پشت برای یک باند سنی — اعداد خالص برای snapshot/کلاینت */
 export function nbackParamsOf(band: AgeBandId): Record<string, number> {
   const table = NBACK_PARAMS[band];
   const out: Record<string, number> = {};
@@ -230,15 +177,10 @@ export function nbackParamsOf(band: AgeBandId): Record<string, number> {
   return out;
 }
 
-/**
- * بازنویسی snapshot پروتکل با پارامترهای ن‌پشت — شناسه/نسخهٔ پروتکل ن‌پشت و باند سنی
- * صریح می‌شود؛ mode/behavior از snapshot مبدأ می‌ماند. برای هر نوع دیگری بی‌اثر است.
- */
 export function applyNbackProtocol(snap: ProtocolSnapshot, band: AgeBandId): ProtocolSnapshot {
   return { ...snap, protocol_id: NBACK_PROTOCOL_ID, version: NBACK_PROTOCOL_VERSION, age_band: band, params: { ...snap.params, ...nbackParamsOf(band) } };
 }
 
-/** پروفایل سریالی پروتکل برای ذخیره در جلسه — فقط اعداد عملیاتی، بدون متن مبنا (صرفهٔ ذخیره‌سازی) */
 export interface ProtocolSnapshot {
   protocol_id: string;
   version: string;

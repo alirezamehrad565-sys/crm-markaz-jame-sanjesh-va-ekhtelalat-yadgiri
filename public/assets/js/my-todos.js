@@ -59,23 +59,16 @@ export function renderMyTodosCard() {
   );
 
   let box = 'inbox';
-  let assignees = null; // کش سبک — کارکنان privileged غیر از خودم
-  let items = []; // — کش محلی برای پچ درجای آیتم‌ها
-  let gen = 0; // — گارد نسل: پاسخ کهنه رندر نمی‌شود
+  let assignees = null;
+  let items = [];
+  let gen = 0;
   let chromeBuilt = false;
   let listZone = null;
   let tabApi = null;
 
-  /* —— ۱.۲۱.۰ جریان پیوسته (زبان ۱.۱۹/۱.۲۰):
-     شِل کارت — ردیف افزودن + تب‌ها — یک‌بار ساخته می‌شود؛ اسکلت فقط در نخستین mount.
-     هر اکشن (انجام/ویرایش/حذف/افزودن/تیک چک‌لیست) آیتم خودش را درجا پچ می‌کند
-     (upsertTodoItem) و بج توجه را بی‌صدا همگام می‌کند (syncQuiet) —
-     دیگر هیچ مسیری کل بدنهٔ کارت را با اسکلت rebuild نمی‌کند. —— */
   async function refresh({ silent = false } = {}) {
     const myGen = ++gen;
     if (!silent) {
-      // — بدنه با اسکلت عوض می‌شود؛ شِل باید در موفقیت بعدی دوباره مونت شود،
-      //   وگرنه renderList در listZone جداشده نقاشی می‌کند و کارت برای همیشه اسکلت می‌ماند
       chromeBuilt = false;
       listZone = null;
       body.replaceChildren(skeletonState('list', 5));
@@ -97,15 +90,12 @@ export function renderMyTodosCard() {
       renderList();
     } catch (err) {
       if (myGen !== gen) return;
-      chromeBuilt = false; // — بدنه عوض شد؛ شِل در موفقیت بعدی از نو مونت شود
+      chromeBuilt = false;
       listZone = null;
       body.replaceChildren(errorState(err, () => refresh()));
     }
   }
 
-  /* همگام‌سازی بی‌صدای فهرست + بج پس از mutation — بدون اسکلت، ردیف افزودن و تب‌ها دست‌نخورده؛
-     با list:false فقط بج از همین GET سبک تازه می‌شود (پاسخ mutation بج ندارد) و
-     renderList رد نمی‌شود تا فلش تازهٔ آیتم پچ‌شده درجا زنده بماند */
   async function syncQuiet({ list = true } = {}) {
     const myGen = ++gen;
     try {
@@ -115,7 +105,6 @@ export function renderMyTodosCard() {
       syncBadge(res.badge ?? { urgent: 0, overdue: 0, attention: 0 });
       if (list) renderList();
     } catch {
-      /* بی‌صدا — پچ درجای قبلاً اعمال شده؛ سرور در همگام‌سازی بعدی حاکم می‌شود */
     }
   }
 
@@ -130,11 +119,8 @@ export function renderMyTodosCard() {
 
   function buildChrome() {
     chromeBuilt = true;
-    /* UX-ممیزی گلایهٔ ۴: ردیف ۶ کنترلیِ افزودن، همیشه بالا بود و ناحیهٔ میانی را خالی نشان می‌داد؛
-       اکنون پشت دکمهٔ «کار جدید» جمع می‌شود و با باز شدن فوکوس مستقیم روی عنوان می‌رود */
     if (!quickRow) quickRow = quickAddRow();
     addToggle.classList.toggle('is-active', !quickRow.hidden);
-    // — رفع باگ واقعی: tabs بدون onSelect ساخته می‌شد؛ کلیک تب TypeError می‌داد و جعبه هرگز عوض نمی‌شد
     tabApi = tabs(
       [
         { key: 'inbox', label: 'دریافتی', icon: 'check', onSelect: switchBox },
@@ -155,7 +141,7 @@ export function renderMyTodosCard() {
     if (key === box) return;
     box = key;
     tabApi?.setActive(key);
-    refresh({ silent: true }); // — تعویض جعبه: GET تازه فقط برای محلهٔ فهرست، بدون اسکلت کل کارت
+    refresh({ silent: true });
   }
 
   function renderList() {
@@ -163,14 +149,13 @@ export function renderMyTodosCard() {
     listZone.replaceChildren(box === 'inbox' ? inboxList(items) : outboxList(items));
   }
 
-  /* به‌روزرسانی درجای یک آیتم از بدنهٔ پاسخ mutation — همسایه‌ها، اسکرول و فوکوس سرجایشان */
   function upsertTodoItem(t) {
     if (!t?.id) { syncQuiet(); return; }
     const i = items.findIndex((x) => x.id === t.id);
     if (i >= 0) items[i] = t;
     else items.unshift(t);
     const oldEl = listZone?.querySelector(`.todo-item[data-id="${CSS.escape(String(t.id))}"]`);
-    if (!listZone || !oldEl) { syncQuiet(); return; } // در جعبهٔ فعلی نیست (مثلاً واگذاری از دریافتی) — همگام آرام
+    if (!listZone || !oldEl) { syncQuiet(); return; }
     const fresh = box === 'inbox' ? buildInboxItem(t) : buildOutboxItem(t);
     oldEl.replaceWith(fresh);
     flashNode(fresh);
@@ -196,17 +181,17 @@ export function renderMyTodosCard() {
   );
 
   function quickAddRow() {
-    const title = el('input', { class: 'input', placeholder: 'کار جدید… (شخصی یا واگذاری)', maxlength: 200, autocomplete: 'off', 'aria-label': 'عنوان کار جدید' }); /* S1-12 */
+    const title = el('input', { class: 'input', placeholder: 'کار جدید… (شخصی یا واگذاری)', maxlength: 200, autocomplete: 'off', 'aria-label': 'عنوان کار جدید' });
     const sel = el(
       'select',
       { class: 'select', title: 'مسئول کار', 'aria-label': 'مسئول کار' },
       el('option', { value: SELF_VALUE }, 'برای خودم'),
       (assignees ?? []).map((s) => el('option', { value: s.id }, s.fullName))
     );
-    sel.value = SELF_VALUE; // — پیش‌فرض: کارِ شخصی (چک‌لیست خودم)
+    sel.value = SELF_VALUE;
     const prio = el(
       'select',
-      { class: 'select', 'aria-label': 'اولویت' }, /* S1-12 */
+      { class: 'select', 'aria-label': 'اولویت' },
       el('option', { value: 'normal' }, 'عادی'),
       el('option', { value: 'urgent' }, 'فوری')
     );
@@ -258,11 +243,9 @@ export function renderMyTodosCard() {
         checkArea.value = '';
         checkArea.hidden = true;
         window.dispatchEvent(new Event('todos:changed'));
-        quickRow.hidden = true; /* UX-ممیزی: پس از ثبت، ردیف افزودن دوباره جمع می‌شود */
+        quickRow.hidden = true;
         addToggle.setAttribute('aria-expanded', 'false');
         addToggle.classList.remove('is-active');
-        /* ۱.۲۱.۰: پرش اجباری به تب «واگذارشده‌ها» حذف شد — کاربر روی همین تب می‌ماند؛
-           کار تازه اگر متعلق به جعبهٔ فعلی باشد همان‌جا با فلش ظاهر می‌شود */
         await syncQuiet();
         flashNode(listZone?.querySelector(`.todo-item[data-id="${CSS.escape(String(res.data?.id ?? ''))}"]`));
       } catch (err) {
@@ -377,7 +360,6 @@ export function renderMyTodosCard() {
     return el('div', { class: 'todo-list' }, list.map((t) => buildInboxItem(t)));
   }
 
-  /* سازندهٔ تک‌آیتم (۱.۲۱.۰) — شناسه‌دار برای پچ درجای upsertTodoItem */
   function buildInboxItem(t) {
     const meta = [];
     if (t.priority === 'urgent') meta.push(el('span', { class: 'badge badge--error' }, 'فوری'));
@@ -449,18 +431,16 @@ export function renderMyTodosCard() {
     );
   }
 
-  /* ۱.۲۱.۰: تیک انجام — آیتم درجا is-done می‌شود (پاسخ سرور)، بج توجه بی‌صدا تازه می‌شود؛
-     دیگر اسکلت و rebuild کل کارت در کار نیست */
   async function completeTodo(t, cb) {
     try {
       const res = await api.post(`/api/todos/${t.id}/complete`);
       toast(`«${t.title}» انجام شد`, 'success');
       window.dispatchEvent(new Event('todos:changed'));
       upsertTodoItem(res.data ?? { ...t, status: 'done' });
-      syncQuiet({ list: false }); // — فلش تازهٔ آیتم نباید با رندر کامل فهرست نابود شود
+      syncQuiet({ list: false });
     } catch (err) {
       toastError(err);
-      if (cb) cb.checked = false; // — برگرداندن تیک در خطا
+      if (cb) cb.checked = false;
     }
   }
 
@@ -504,8 +484,8 @@ export function renderMyTodosCard() {
         });
         toast('تغییرات ذخیره شد', 'success');
         window.dispatchEvent(new Event('todos:changed'));
-        upsertTodoItem(res.data ?? t); // — همان آیتم درجا؛ بدون rebuild فهرست
-        syncQuiet({ list: false }); // — فلش تازهٔ آیتم نباید با رندر کامل فهرست نابود شود
+        upsertTodoItem(res.data ?? t);
+        syncQuiet({ list: false });
       }
     });
   }
@@ -524,11 +504,11 @@ export function renderMyTodosCard() {
       window.dispatchEvent(new Event('todos:changed'));
       items = items.filter((x) => x.id !== t.id);
       const row = listZone?.querySelector(`.todo-item[data-id="${CSS.escape(String(t.id))}"]`);
-      if (row) collapseRemove(row); // — جمع‌شدن نرم همان آیتم
+      if (row) collapseRemove(row);
       setTimeout(() => {
-        if (listZone?.isConnected && !listZone.querySelector('.todo-item')) renderList(); // حالت خالی بدون قطع انیمیشن
+        if (listZone?.isConnected && !listZone.querySelector('.todo-item')) renderList();
       }, 300);
-      setTimeout(syncQuiet, 300); // بج توجه پس از پایان انیمیشن تازه می‌شود
+      setTimeout(syncQuiet, 300);
     } catch (err) {
       toastError(err);
     }

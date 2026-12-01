@@ -39,7 +39,7 @@ describe('notification templates (pure)', () => {
 
   it('T4: bot_welcome و bot_help — ورود خودکار و دستور /link در راهنما هست', () => {
     const welcome = renderTemplate('bot_welcome');
-    expect(welcome).toContain('کد ملی');           //: ورود خودکار روش اول است
+    expect(welcome).toContain('کد ملی');
     expect(renderTemplate('bot_help')).toContain('/link CODE');
     expect(renderTemplate('bot_help')).toContain('/myid');
     expect(renderTemplate('bot_help')).toContain('نوبت‌های من');

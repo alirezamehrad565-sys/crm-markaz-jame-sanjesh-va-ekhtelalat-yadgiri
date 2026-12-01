@@ -1,7 +1,3 @@
-// ممیزی صفحهٔ تقویم نوبت‌ها (#/appointments) — تست‌های بازتولید و رگرسیون رفع‌ها.
-// هر آزمون «رفتار درست» را pin می‌کند؛ پیش از رفع، همین آزمون‌ها روی درخت تغییرنیافته قرمز بودند
-// (شواهد یافته‌های ممیزی). مرزها: قفل خوش‌بینانهٔ نوبت و کارت سنجش، برگردانی دستهٔ کپی هفته،
-// اعتبارسنجی ورودی، محدودهٔ درمانگرِ مالک پرونده، لغو نوبتِ با حضور ثبت‌شده، و افشای کمترِ دادهٔ کارکنان.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import {
@@ -38,7 +34,6 @@ function messageOf(res: { body: unknown }): string {
   return (res.body as { message?: string } | null)?.message ?? '';
 }
 
-/* نمای حداقلیِ D1 ماک — فقط برای نصب قلابِ زیر */
 interface RawStmt {
   bind(...params: unknown[]): RawStmt;
   run(): Promise<unknown>;
@@ -52,12 +47,6 @@ interface RawD1 {
   batch(stmts: RawStmt[]): Promise<unknown[]>;
 }
 
-/**
- * شبیه‌سازی قطعیِ پنجرهٔ رقابت: درست پیش از اجرای نخستین دستورِ نوشتنِ ما روی جدول هدف، نوشتهٔ
- * «کاربر دیگر» (version += 1) روی همان ردیف می‌نشیند — همان چیزی که در D1 واقعی بین خواندنِ
- * پیش‌شرط و نوشتن رخ می‌دهد. قلاب هم مسیر db.execute (دروازهٔ بیرون تراکنش) و هم مسیر batchِ
- * داخل db.transaction را می‌گیرد، پس رفتار قبل و بعد از رفع را یکسان و قطعی می‌سنجد.
- */
 function landCompetingWrite(A: TestApp, table: 'appointments' | 'assessment_blocks', rowId: string): void {
   const d1 = A.d1 as unknown as RawD1;
   const pattern = new RegExp(`\\bUPDATE\\s+${table}\\s+SET\\b`);
@@ -192,7 +181,6 @@ describe('ممیزی تقویم — قفل خوش‌بینانه: نوشتن ب�
 
 describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته نباید سابقهٔ بالینی را دور بزند', () => {
   const DAY_MS = 24 * 60 * 60 * 1000;
-  /** هر آزمون دیتابیس مستقل دارد (ردیفِ مانده از آزمون قبل به هفتهٔ منبعِ بعدی نشت نکند) */
   async function freshApp(): Promise<{ A: TestApp; sec: Api }> {
     const A = createTestApp();
     return { A, sec: await asRole(A, 'secretary') };
@@ -200,7 +188,6 @@ describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته 
   const exists = (A: TestApp, id: string): boolean =>
     count(A, `SELECT COUNT(*) AS cnt FROM appointments WHERE id = ?`, id) === 1;
 
-  /** دو نوبت در هفتهٔ منبع (شنبه) و کپی‌شان به هفتهٔ بعد؛ شنبه‌های ۲۰۳۱ */
   async function copyTwo(
     A: TestApp,
     sec: Api,
@@ -269,7 +256,6 @@ describe('ممیزی تقویم — برگردانی دستهٔ کپی هفته 
     expect(data<{ removed: number; blocked: number }>(undo)).toMatchObject({ removed: 0, blocked: 2 });
     expect(exists(A, copies[0].id)).toBe(true);
     expect(exists(A, copies[1].id)).toBe(true);
-    // ارجاع لیست انتظار هم دست‌نخورده می‌ماند (برگردانی نباید بی‌صدا ردیف لیست انتظار را بگرداند)
     expect(count(A, `SELECT COUNT(*) AS cnt FROM waitlist WHERE scheduled_appointment_id = ?`, copies[1].id)).toBe(1);
   });
 
@@ -335,7 +321,7 @@ describe('ممیزی تقویم — درمانگرِ مالک پرونده می�
   });
 
   it('فهرست my-students و قاعدهٔ نوبت‌دهی یک تعریف دارند: پروندهٔ متعلق به درمانگر = دانش‌آموزِ خودش', async () => {
-    const owned = await createStudent(ali); // POST /api/students برای درمانگر: owner_staff_id = خودش
+    const owned = await createStudent(ali);
     const list = await ali.get('/api/appointments/my-students');
     expect((list.body as { data: Array<{ id: string }> }).data.some((s) => s.id === owned.id)).toBe(true);
 
@@ -386,7 +372,6 @@ describe('ممیزی تقویم — لغو نوبت سابقهٔ حضورِ ثب
     expect(after.students.find((s) => s.studentId === st2.id)?.attendance).toBe('absent');
     expect(count(A, `SELECT COUNT(*) AS cnt FROM audit_log WHERE resource_id = ? AND action = 'appointment.cancel'`, appt.id)).toBe(0);
 
-    // جلسه در واقع برگزار نشده؟ اول حقیقتِ ثبت‌شده اصلاح می‌شود، بعد لغو
     expect((await sec.patch(`/api/attendance/${appt.id}/${st1.id}`, { status: 'pending' })).status).toBe(200);
     expect((await sec.patch(`/api/attendance/${appt.id}/${st2.id}`, { status: 'pending' })).status).toBe(200);
     const ok = await sec.post(`/api/appointments/${appt.id}/cancel`, { version: appt.version });

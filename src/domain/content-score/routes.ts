@@ -1,7 +1,3 @@
-// روت‌های «امتیاز شناسنامهٔ آیتم» — 1.25.48 m6
-// POST /api/content-scores/refresh — بازتولید امتیازها (فقط مدیر مرکز)
-// GET  /api/content-scores/:table/:id — شناسنامهٔ امتیاز یک آیتم (مدیر/درمانگر)
-
 import { z } from 'zod';
 import { ZodError } from 'zod';
 import type { AppHono } from '@core/shared';

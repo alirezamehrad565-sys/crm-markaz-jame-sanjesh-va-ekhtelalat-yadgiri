@@ -1,6 +1,6 @@
 export interface HourRange {
-  weekday: number;      // 0 = Saturday … 6 = Friday (Iranian week)
-  startMinute: number;  // دقیقه از نیمه‌شب
+  weekday: number;
+  startMinute: number;
   endMinute: number;
 }
 

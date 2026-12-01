@@ -1,12 +1,3 @@
-/**
- * e2e ۱.۲۵.۵۹/۱.۲۵.۶۰ — نظرسنجی خانواده‌ها (ماژول مستقل فقط-مدیر) + پایش در خانهٔ نسخهٔ ۲
- * خواستهٔ کارفرما: «بخش نظر سنجی فقط باید برای مدیر باشه»، «یه دوتا فرم نظر سنجی سیستمی
- * ساخت یافته درست کن که موقع ترخیص و اتمام جلسه و یکی هم حین درمان از خانواده نظر سنجی
- * کنه و kpi بده به مدیر» و «ممکنه این ماژول بازخورد از خانواده رو تبدیل به یه پنجره یا
- * ماژول جدا کنی» — ماژول مستقل #/family-surveys با دو کلید ce-survey-discharge-v1 /
- * ce-survey-progress-v1 و خروج نظرسنجی از صف عمومی فرم‌ساز.
- * الگو: e2e-case-event-forms.test.ts — دادهٔ آزمونی محلی، بدون دست‌زدن به تولید.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, createStudent, WEBHOOK_SECRET } from '../../test/harness';
 import { formulateCase } from '@domain/case-formulation';
@@ -85,7 +76,7 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
     s1 = (await createStudent(manager, { first_name: 'آوا', last_name: 'نظرسنجی۱' })).id;
     s2 = (await createStudent(manager, { first_name: 'آرمین', last_name: 'نظرسنجی۲' })).id;
     const s3row = await createStudent(manager, { first_name: 'نوید', last_name: 'نظرسنجی۳' });
-    s3 = s3row.id; // برای بستن چت بلهٔ ارسال موفق
+    s3 = s3row.id;
     s3Nid = s3row.nationalId;
     const staff = dataOf<{ id: string; role: string; full_name: string }[]>(await manager.get('/api/staff'));
     therapistStaffId = staff.find((x) => x.role === 'therapist')!.id;
@@ -181,11 +172,11 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ token: tokenDischarge, answers })
     });
-    expect(again.status).toBe(409); // تک‌مصرف
+    expect(again.status).toBe(409);
 
     const row = A.sql.prepare(`SELECT analysis, payload FROM case_events WHERE id = ?`).get(dischargeEvent) as { analysis: string; payload: string };
     const a = JSON.parse(row.analysis) as { score: number; maxScore: number; subscaleScores: { id: string; score: number; max: number }[] };
-    expect(a.score).toBe(36); // مرکز ۱۲ + درمانگر ۱۲ + پیشرفت ۱۲ (NPS خارج از کل)
+    expect(a.score).toBe(36);
     expect(a.maxScore).toBe(40);
     expect(a.subscaleScores.find((s) => s.id === 'center')?.score).toBe(12);
     expect(a.subscaleScores.find((s) => s.id === 'therapist')?.score).toBe(12);
@@ -219,7 +210,7 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
     expect(doneD.progressScore).toBe(100);
     expect(doneD.nps).toBe(9);
     expect(doneD.note).toContain('نوبت');
-    expect(doneD.link).toBeNull(); // لینک فقط برای در انتظارها
+    expect(doneD.link).toBeNull();
     expect(doneP.centerScore).toBe(50);
     expect(doneP.therapistScore).toBe(100);
     expect(doneP.progressScore).toBe(75);
@@ -228,7 +219,7 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
   });
 
   it('ارسال و لغو نظرسنجی فقط از دسترسی مدیر — دفاع در عمق سمت سرویس', async () => {
-    expect((await bot(A, tx(s3Nid, CHAT_PARENT1))).reply).toContain('اتصال انجام شد'); // ارسال موفق نیازمند چت بلهٔ پیوسته است
+    expect((await bot(A, tx(s3Nid, CHAT_PARENT1))).reply).toContain('اتصال انجام شد');
     const res = await manager.post('/api/case-events/surveys', { student_ids: [s3], kind: 'progress' });
     expect(res.status).toBe(201);
     extraProgressEvent = dataOf<{ created: SurveyItem[] }>(res).created[0].id;
@@ -263,15 +254,15 @@ describe('نظرسنجی خانواده‌ها — ماژول مستقل فقط-
     }>(res);
     expect(body.family_survey.surveys_sent).toBe(3);
     expect(body.family_survey.surveys_filled).toBe(2);
-    expect(body.family_survey.response_rate).toBe(0.6667); // ۲ از ۳
-    expect(body.family_survey.center_avg).toBe(75); // (۱۰۰ + ۵۰) / ۲
-    expect(body.family_survey.therapist_avg).toBe(87.5); // (۷۵ + ۱۰۰) / ۲
-    expect(body.family_survey.progress_avg).toBe(87.5); // (۱۰۰ + ۷۵) / ۲
+    expect(body.family_survey.response_rate).toBe(0.6667);
+    expect(body.family_survey.center_avg).toBe(75);
+    expect(body.family_survey.therapist_avg).toBe(87.5);
+    expect(body.family_survey.progress_avg).toBe(87.5);
     expect(body.family_survey.nps_avg).toBe(7.5);
     expect(body.family_survey.by_kind.discharge).toEqual({ sent: 1, filled: 1 });
     expect(body.family_survey.by_kind.progress).toEqual({ sent: 2, filled: 1 });
     expect(body.family_survey.by_kind.general).toEqual({ sent: 0, filled: 0 });
-    expect(body.documentation.family_requests).toBe(0); // نظرسنجی دیگر «فرم خانواده»ی چک‌لیستی نمی‌شمارد
+    expect(body.documentation.family_requests).toBe(0);
   });
 });
 
@@ -308,11 +299,10 @@ describe('پایش در خانهٔ نسخهٔ ۲ — کانون‌های جمع�
     expect(payload._monitor_focus).toBeTruthy();
     const focus = JSON.parse(payload._monitor_focus!.value) as { generatedAt: string; coherence: string; items: unknown[] };
     expect(typeof focus.generatedAt).toBe('string');
-    expect(Array.isArray(focus.items)).toBe(true); // پروندهٔ نو → صفر کانون؛ اسنپ‌شات به‌هرحال می‌نشیند
+    expect(Array.isArray(focus.items)).toBe(true);
   });
 
   it('فرم عمومی پایش: بنر کانون + تقدم بخش درگیر + فیلد توضیحات اختیاری', async () => {
-    // اسنپ‌شات دست‌ساز (پروندهٔ نو خروجی موتور خالی می‌دهد) — قرارداد نمایش را گیت می‌کند
     const focus = {
       generatedAt: new Date().toISOString(),
       coherence: 'ناقص',
@@ -327,9 +317,8 @@ describe('پایش در خانهٔ نسخهٔ ۲ — کانون‌های جمع�
     const html = await page.text();
     expect(html).toContain('کانون‌های این دوره');
     expect(html).toContain('توجه و کارکرد اجرایی');
-    // تقدم کانون درگیر: بخش توجه پیش از رفتارهای برون‌ریزی (اولین بخش کتابخانه) بیاید
     expect(html.indexOf('توجه و کارکرد اجرایی')).toBeLessThan(html.indexOf('رفتارهای برون‌ریزی'));
-    expect(html).toContain('textarea'); // توضیحات اختیاری
+    expect(html).toContain('textarea');
   });
 
   it('پر کردن کامل ۲۴ گویه + توضیحات: تحلیل هشت‌کانونی و حفظ اسنپ‌شات کانون پس از پاسخ', async () => {
@@ -352,21 +341,19 @@ describe('پایش در خانهٔ نسخهٔ ۲ — کانون‌های جمع�
     const row = A.sql.prepare(`SELECT status, analysis, payload FROM case_events WHERE id = ?`).get(monitorEventId) as { status: string; analysis: string; payload: string };
     expect(row.status).toBe('completed');
     const a = JSON.parse(row.analysis) as { score: number; band: string; subscaleScores: { id: string; score: number; max: number; color: string | null }[] };
-    expect(a.score).toBe(48); // ۲۴ × ۲
+    expect(a.score).toBe(48);
     expect(a.band).toBe('چند کانون پررنگ');
     expect(a.subscaleScores).toHaveLength(8);
     const att = a.subscaleScores.find((s) => s.id === 'attention_exec')!;
     expect(att.score).toBe(6);
     expect(att.color).toBe('danger');
     const payload = JSON.parse(row.payload) as { _monitor_focus?: { value: string }; hm_note?: { value: string } };
-    expect(payload._monitor_focus).toBeTruthy(); // اسنپ‌شات کانون با پر شدن نمی‌سوزد
+    expect(payload._monitor_focus).toBeTruthy();
     expect(payload.hm_note?.value).toContain('پرت');
   });
 });
 
 describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲۵.۵۹) در سازه‌ها می‌نشینند', () => {
-  /* رویدادها با قرارداد کامل موتور (EngineEvidenceEvent) ساخته می‌شوند و به سازه‌های
-     صورت‌بندی (FormulationEvidence.events — قرارداد سبک‌تر) داده می‌شوند؛ هم‌ساخت‌اند. */
   const evidenceOf = (events: EngineEvidenceEvent[]): FormulationEvidence => ({
     events: events as unknown as FormulationEvidence['events'],
     wechsler: null,
@@ -423,11 +410,11 @@ describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲
     });
     const f = formulateCase(evidenceOf([fx]));
     const att = f.constructs.find((c) => c.key === 'attention_exec')!;
-    expect(att.evidenceFa.filter((e) => e.toolId === 'ce-rehab-fx-v1').length).toBeGreaterThanOrEqual(3); // سه ضعف + ضعف چندگانه
+    expect(att.evidenceFa.filter((e) => e.toolId === 'ce-rehab-fx-v1').length).toBeGreaterThanOrEqual(3);
     expect(att.evidenceFa.some((e) => e.signal === 'fx_multi_weak')).toBe(true);
     const cog = f.constructs.find((c) => c.key === 'general_cog')!;
-    expect(cog.evidenceFa.some((e) => e.toolId === 'ce-rehab-fx-v1' && e.signal === 'fx_ps_weak')).toBe(false); // حل‌مسئله مرزی است نه ضعف
-    expect(cog.evidenceFa.some((e) => e.toolId === 'ce-rehab-fx-v1')).toBe(true); // ولی پرچم مرزی می‌آید
+    expect(cog.evidenceFa.some((e) => e.toolId === 'ce-rehab-fx-v1' && e.signal === 'fx_ps_weak')).toBe(false);
+    expect(cog.evidenceFa.some((e) => e.toolId === 'ce-rehab-fx-v1')).toBe(true);
   });
 
   it('پایش خانهٔ v2: زیرمقیاس‌های هم‌نام سازه‌ها به جمع‌بندی می‌نشینند', () => {
@@ -468,9 +455,8 @@ describe('موتور صورت‌بندی — ورودی‌های تازه (۱.۲
     const facts = engineFactsOf([old, newer]);
     const parent = facts.perTool.get('sdq-parent') ?? [];
     expect(parent).toHaveLength(1);
-    expect(parent[0].occurredAt).toBe('2026-11-05T10:00:00.000Z'); // تازه‌تر برنده است
+    expect(parent[0].occurredAt).toBe('2026-11-05T10:00:00.000Z');
     expect(facts.latest.has('ce-sdq-p-v1')).toBe(false);
-    // فقط قدیمی (بدون جدید): قاعده به همان رویداد می‌رسد
     const facts2 = engineFactsOf([old]);
     expect((facts2.perTool.get('sdq-parent') ?? []).length).toBe(1);
   });

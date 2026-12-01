@@ -1,12 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════
-   engine/session.js — مدیر جلسه (فاز ۳ بازطراحی / ۱.۲۵.۱۳)
-   پنج‌شِمال دفترچهٔ وظیفه §۲: معرفی/آموزش/تمرین/اجرای اصلی/پایان —
-   دو حالت مستقل از یک موتور با تنظیمات پروتکل:
-     · training  — آموزش بازی‌گوش، بازخورد آموزشی، سبد ستاره، استراحت
-     · assessment — دستورالعمل ثابت کوتاه، اجرای بی‌بازخورد/بی‌نمره/بی‌سبد
-   هیچ پارامتری هاردکد نیست — همه از اسنپ‌شات پروتکل سرور می‌آید.
-   ═══════════════════════════════════════════════════════════════ */
-
 import { STATES, createMachine } from './machine.js';
 import { createSleeper, createPausableClock } from './timing.js';
 import { runTrial } from './trials.js';
@@ -19,25 +10,19 @@ const rand = (min, max) => Math.floor(min + Math.random() * (max - min + 1));
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const faNum = (n) => String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 
-/* صحنهٔ دریایی برای لحظه‌های تشریفاتی (M2/۱.۲۵.۳۶ — راه A): فقط تمرین؛ ارزیابی هرگز
-   صحنهٔ هنر نمی‌بیند (C1 دستورالعمل ثابت، خنثی). جنبش همه از fx.sceneAmbient؛
-   شاخه‌های آزمون عیناً به‌صورت امروز می‌مانند — CSS صحنه در شِمال اجرای اصلی هم خاموش است */
 function decorateScene(stage, variant, hero) {
   if (!stage) return;
   stage.insertAdjacentHTML('afterbegin', sceneMarkup(variant, hero));
   fx.sceneAmbient(stage);
 }
 
-const HERO_FISH_COLOR = '#E8925A'; /* نارنجی ماهی — امضای مرحلهٔ اول (s1) */
+const HERO_FISH_COLOR = '#E8925A';
 
-/* نوع‌بازی از کلاف (data-kind) — کلید قهرمان صحنهٔ آموزش (پوستهٔ اختصاصی ۱.۲۵.۴۱) */
 function kindOf(root) {
   return root && typeof root.dataset === 'object' && typeof root.dataset.kind === 'string'
     ? root.dataset.kind.trim() : '';
 }
 
-/* نام بازی برای کارت INTRO — نام مأموریت از سرور (data-title مأموریت بسته)؛
-   نبود = نام ماژول نوع‌بازی (ممیزی ۱.۲۵.۴۱: کارت معرفی دیگر نام عام نمی‌بیند) */
 function missionTitleOf(root, fallback) {
   const t = root && typeof root.dataset === 'object' && typeof root.dataset.title === 'string'
     ? root.dataset.title.trim() : '';
@@ -52,7 +37,6 @@ function card(line, muted) {
   return '<p class="play-line">' + esc(line) + '</p>' + (muted ? '<p class="play-muted">' + esc(muted) + '</p>' : '');
 }
 
-/** پروتکل امن: هر پارامتر با پیش‌فرض هم‌نسخه؛ اسنپ‌شات خراب جلسه را نمی‌شکند */
 function safeProtocol(snap) {
   const p = snap && snap.params ? snap.params : {};
   const n = (v, d) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : d);
@@ -71,13 +55,8 @@ function safeProtocol(snap) {
       stimulus_scale_vmin: n(p.stimulus_scale_vmin, 33),
       feedback_ms: n(p.feedback_ms, 1400),
       preview_step_ms: n(p.preview_step_ms, 2000),
-      /* مدت نمایش محرک — نگاشت stimulus_duration بستهٔ jsPsych (۱.۲۵.۳۴):
-         null = نمایش تا پاسخ/پایان پنجره (رفتار امروز)؛ سمت machine.stimulusHideMsFor بسته‌بندی می‌شود */
       stimulus_duration_ms: typeof p.stimulus_duration_ms === 'number' && Number.isFinite(p.stimulus_duration_ms)
         ? p.stimulus_duration_ms : null,
-      /* پنجرهٔ پاسخ گسترده برای شاخه‌های بی‌پنجرهٔ شمارشی — خط عددی/انتخاب (G1 / ۱.۲۵.۳۵):
-         کودکِ بی‌پاسخ حلقه را تا بی‌نهایت نگه نمی‌دارد (P2-1 ممیزی M0)؛
-         پیش‌فرض ۳۰ ثانیه — سرور-آگاه: مقدار در response با window_ms ثبت می‌شود */
       response_window_extended_ms: n(p.response_window_extended_ms, 30000)
     },
     behavior: {
@@ -91,15 +70,6 @@ function safeProtocol(snap) {
   };
 }
 
-/**
- * اجرای جلسه — ورودی ctx:
- *   root/stage/bubble/bar/basketEl/countEl: عناصر صفحه
- *   api: { nextItem, submit, finish } — تک‌نقطهٔ شبکه (requestJson پخش‌کننده)
- *   protocol: اسنپ‌شات سرور (data-protocol)
- *   kind: ماژول نوع‌بازی (kinds/*.js) — stimSvg/previewSteps/…
- *   hint: راهنمای آموزشی سرور (فقط از آیتم‌های train)
- *   onNetworkFail(abort): پنل آرام شبکه
- */
 export async function runSession(ctx) {
   const { root, stage, bubble, bar, basketEl, countEl, api, protocol: rawProtocol, kind, hint, stageMeta, resume, onNetworkFail } = ctx;
   const protocol = safeProtocol(rawProtocol);
@@ -107,19 +77,14 @@ export async function runSession(ctx) {
   const P = protocol.params;
   const B = protocol.behavior;
 
-  /* پروتکل → صفحه: مقیاس محرک، حالت، سبد */
   root.dataset.mode = protocol.mode === 'assessment' ? 'assessment' : 'training';
   root.style.setProperty('--stim-scale', String(P.stimulus_scale_vmin));
   if (B.star_basket && !isAssessment && basketEl) root.dataset.basket = 'on';
   else if (basketEl) root.removeAttribute('data-basket');
 
-  /* پوستهٔ اختصاصی نوع‌بازی (G7/۱.۲۵.۴۳) — کلاس ماندگار از INTRO تا پایان روی #play-root؛
-     برخلاف play-stage--<type> سطری که فقط در جریان آیتم می‌ماند. نام از data-kind سرور
-     می‌آید و صفحه skins/<kind>.css را سرو می‌کند — موتور نوع-آگنوست می‌ماند (بدون فهرست) */
   const KIND_NAME = root.dataset.kind || '';
   if (KIND_NAME && /^[a-z][a-z0-9]*$/.test(KIND_NAME)) root.classList.add('play-skin--' + KIND_NAME);
 
-  /* ماشین حالت + ساعت‌ها + گیره‌های مکث آزمون در جریان + ردیابی مکث برگه (فاز ۷) */
   const trialHooks = { pause: null, resume: null };
   const pauseTracker = { count: 0, total_ms: 0, since: null };
   const machine = createMachine((state, from) => {
@@ -129,10 +94,6 @@ export async function runSession(ctx) {
   });
   const sleeper = createSleeper();
 
-  /* ─── مکث برگه (فاز ۷) — پنهان‌شدن برگه = مکث کامل: ماشین به PAUSED،
-     خواب/ساعت/پنجرهٔ پاسخ فریز؛ برگشت به همان نقطه. (۱.۲۵.۴۵) قفل جهت حذف شد:
-     عمودی و افقی هر دو اجرای واقعی‌اند و جهت دیگر مکث نمی‌سازد — پوشش «بچرخان»
-     روی موبایل جواب نداد و از مدار خارج شد؛ کیفیت داده حالا فقط از مکث برگه پاس می‌شود ─── */
   let pausedFrom = null;
   const pausableStates = [STATES.FIXATION, STATES.STIMULUS, STATES.RESPONSE_WINDOW, STATES.INTER_TRIAL_INTERVAL, STATES.PRACTICE, STATES.READY];
   const gatePause = () => {
@@ -161,10 +122,6 @@ export async function runSession(ctx) {
     else gateResume();
   });
 
-  /* ─── ۱) INTRO — بسته‌بندی معرفی بازی (G3/۱.۲۵.۳۷): نام/قانون/دکمهٔ بزرگ + ادامهٔ نرم (U7) ───
-     نام و قانون از ماژول نوع‌بازی (intro.rule از راهنمای سرور می‌آید — فقط آیتم‌های train)؛
-     ادامهٔ نرم جلسهٔ نیمه‌تمام: پیام خوش‌برگشتی بی‌سرزنش + «چند قدم مانده» به زبان کودک (U7).
-     ارزیابی عیناً دستورالعمل ثابت کوتاه قبلی — هیچ نام/صحنه/دکمهٔ بازی‌گوش نمی‌بیند (C1). */
   machine.to(STATES.INSTRUCTION);
   stage.className = 'play-stage';
   stage.classList.add(isAssessment ? 'play-stage--main' : 'play-stage--teach');
@@ -192,38 +149,30 @@ export async function runSession(ctx) {
             : '')
         : '<p class="play-muted">دکمهٔ بزرگ را لمس کن تا شروع کنیم.</p>') +
       '<button type="button" class="play-btn play-btn--intro">شروع!</button>';
-    decorateScene(stage, 'teach', { svg: kindHero(kindOf(root)) }); // قهرمان این بازی — پوستهٔ اختصاصی (۱.۲۵.۴۱)
+    decorateScene(stage, 'teach', { svg: kindHero(kindOf(root)) });
     fx.revealStage(stage);
     fx.popIn(stage.querySelector('.play-intro__name'));
-    await bigButtonContinue(stage); // تنها راه ادامه: دکمهٔ بزرگ معرفی
+    await bigButtonContinue(stage);
   } else {
-    /* مدار قدیمی — نوع‌بازی بدون intro (پخش‌کنندهٔ عام) */
     stage.innerHTML = card('سلام!', 'برای شروع، صفحه را لمس کن');
     decorateScene(stage, 'teach', { svg: kindHero(kindOf(root)) });
     fx.revealStage(stage);
     await tapToContinue(stage);
   }
   stage.className = 'play-stage';
-  stage.innerHTML = ''; // صحنهٔ معرفی هم جمع می‌شود — محرک اول در صحنهٔ خالی می‌آید
+  stage.innerHTML = '';
 
-  /* ─── ۲) آموزش/دستورالعمل ─── */
   machine.to(STATES.DEMONSTRATION);
-  /* تمرین تعاملی «تا موفقیت» — اقتباس بستهٔ jsPsych-timelines/go-nogo (۱.۲۵.۳۴):
-     فقط اگر ماژول نوع‌بازی آن را دارد (گونوگو) و راهنمای آموزشی سرور آماده باشد؛
-     سایر بازی‌ها و ارزیابی همان مدار قبلی را می‌بینند — صفر تغییر رفتار برای آن‌ها */
   let practiceRetries = null;
   if (isAssessment) {
-    /* ارزیابی: دستورالعمل ثابت کوتاه — بدون شُشی، بدون پیش‌نمایش بازی‌گوش */
     stage.classList.add('play-stage--teach');
     stage.innerHTML = card('وقتی شکل آمد، صفحه را لمس کن؛ وقتیش نیامد، دست نزن.', 'قسمت‌های تمرینی کوتاه اول می‌آیند');
     await sleeper.sleep(P.preview_step_ms);
   } else if (typeof kind.practiceInteractive === 'function') {
     const practiced = await kind.practiceInteractive({ stage, sleeper, hint });
     if (practiced && practiced.applied) {
-      /* retries جمع تلاش‌های تمرین نوع‌های بدون گو/نوگو (ن‌پشت ۱.۲۵.۴۰) — کلیدهای گو/نوگو برایشان صفر می‌ماند */
       practiceRetries = { go_retries: practiced.go_retries, nogo_retries: practiced.nogo_retries, retries: practiced.retries };
     } else {
-      /* راهنمای سرور آماده نبود — مدار قدیمی گام‌نما برای سازگاری کامل */
       const steps = typeof kind.previewSteps === 'function' ? kind.previewSteps(hint) : [];
       let step = 0;
       for (const s of steps) {
@@ -237,7 +186,6 @@ export async function runSession(ctx) {
       }
     }
   } else {
-    /* مدار گام‌نمای قبلی — بازی‌های بدون تمرین تعاملی (خط عددی/اسکن/…) عیناً همین را می‌بینند */
     const steps = typeof kind.previewSteps === 'function' ? kind.previewSteps(hint) : [];
     let step = 0;
     for (const s of steps) {
@@ -252,9 +200,6 @@ export async function runSession(ctx) {
   }
   stage.className = 'play-stage';
 
-  /* ─── ۲٫۵) کارت مرحله (۱.۲۵.۲۲) — فقط تمرین؛ فراداده فقط از سرور (data-stage) ───
-     مسیر پیشرفت پنج‌مرحله‌ای با بهترین ستارهٔ همین مرحله؛ لحن §۲ بی‌رقارت،
-     ارزیابی هرگز این کارت را نمی‌بیند (C1 — دستورالعمل ثابت) */
   if (!isAssessment && stageMeta && typeof stageMeta.index === 'number' && stageMeta.title_fa) {
     stage.className = 'play-stage';
     stage.classList.add('play-stage--teach');
@@ -263,28 +208,24 @@ export async function runSession(ctx) {
       '<p class="play-line">' + esc(stageMeta.title_fa) + '</p>' +
       (stageMeta.goal_fa ? '<p class="play-muted">' + esc(stageMeta.goal_fa) + '</p>' : '') +
       fx.starRow(stageMeta.best_stars);
-    decorateScene(stage, 'teach'); // صحنهٔ آرام پشت کارت مرحله — بدون قهرمان؛ ستاره‌ها نقش اصلی‌اند
+    decorateScene(stage, 'teach');
     fx.revealStage(stage);
     fx.popStars(stage);
     await tapToContinue(stage);
     stage.className = 'play-stage';
-    stage.innerHTML = ''; // صحنه خالی پیش از ISI — ردیف ستاره حواس‌پرتی/کاشف محرک اشتباه نمی‌سازد
+    stage.innerHTML = '';
   }
 
-  /* ─── ۳) حلقهٔ مأموریت — تمرین/اجرای اصلی از یک موتور ─── */
   machine.to(isAssessment ? STATES.READY : STATES.PRACTICE);
   const trials = [];
   let starCount = 0;
   let streak = 0;
   let doneCount = 0;
-  let stepsLeftShown = false; // نشانهٔ «چند قدم مانده» یک‌بار در جلسه — نه فشار تکراری (U7)
-  /* خلاصهٔ پایان فقط از دادهٔ مجاز کلاینت (۱.۲۵.۳۴): کلید پاسخ (گو بودن) هرگز به کلاینت
-     نمی‌رسد — درستی فقط از بازخورد سرور می‌آید (فقط آیتم‌های train نمره برمی‌گردانند؛
-     پروب‌ها بی‌نمره‌اند و در نسبت دقت کارت پایان نمی‌آیند — ملاک همیشه سرور است) */
+  let stepsLeftShown = false;
   let scoredTotal = 0;
   let scoredCorrect = 0;
-  let spanBest = 0; // بلندترین دنبالهٔ کاملِ درست (G8) — از طول محرک عمومی؛ کلید از سرور می‌آید
-  let practiceMode = true; // تا نخستین آیتم اصلی (فاز پروب/آیتم‌های جاری در ارزیابی)
+  let spanBest = 0;
+  let practiceMode = true;
   machine.practiceMode = practiceMode;
 
   for (;;) {
@@ -300,8 +241,6 @@ export async function runSession(ctx) {
     if (B.progress_visible && bar) setProgress(bar, next.progress.done, next.progress.total);
     if (!item) break;
 
-    /* نشانهٔ کودک‌زبان «چند قدم مانده» (U7/G3) — یک‌بار در جلسه، فقط تمرین؛
-       پیل آرام جای نوار خام؛ ارزیابی هرگز نشانهٔ جریان نمی‌بیند (C1) */
     if (!isAssessment && !stepsLeftShown && next.progress && Number.isFinite(next.progress.total) && next.progress.total > 0) {
       const remainN = Math.max(0, next.progress.total - next.progress.done);
       if (remainN > 0 && remainN <= 3) {
@@ -310,14 +249,12 @@ export async function runSession(ctx) {
       }
     }
 
-    /* تمرین ↔ اجرای اصلی — از فاز آیتم سرور (ادعای کلاینت نیست) */
     const isPractice = item.phase === 'train';
     if (isPractice !== practiceMode) {
       practiceMode = isPractice;
       machine.practiceMode = practiceMode;
     }
 
-    /* استراحت بلوکی — هر block_size آیتم؛ ارزیابی هم استراحت دارد اما بی‌شُشی */
     if (doneCount > 0 && P.block_size > 0 && doneCount % P.block_size === 0) {
       machine.to(STATES.BREAK, { after_items: doneCount });
       stage.className = 'play-stage';
@@ -325,25 +262,19 @@ export async function runSession(ctx) {
       stage.innerHTML = card('استراحت کوچولو', isAssessment
         ? 'هر وقت آماده بودی لمس کن.'
         : 'یک نفس عمیق بکش؛ هر وقت آماده بودی لمس کن.');
-      if (!isAssessment) decorateScene(stage, 'teach', { svg: kindHero(kindOf(root)) }); // قهرمان این بازی در استراحت — پوستهٔ اختصاصی
+      if (!isAssessment) decorateScene(stage, 'teach', { svg: kindHero(kindOf(root)) });
       fx.revealStage(stage);
       await sleeper.sleep(Math.min(P.break_min_ms, 2000));
       await tapToContinue(stage);
       stage.className = 'play-stage';
-      stage.innerHTML = ''; // صحنهٔ استراحت جمع می‌شود — ISI بعدی در صحنهٔ خالی می‌آید
+      stage.innerHTML = '';
       machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_break: true });
     }
 
-    /* ورود به حلقهٔ آزمون — از READY/PRACTICE */
     await sleeper.sleep(rand(P.isi_min_ms, P.isi_max_ms));
 
-    /* آیتم خط عددی — «جادهٔ عددها» (۱.۲۵.۲۸): نمایش از kinds/numline.js؛ RT از نمایش جاده؛
-       پاسخ {chosen} سرور نمره می‌دهد (آستانهٔ authored)؛ شواهد همان قرارداد فاز ۴؛
-       بازخورد دو-سطحی + نشان حقیقت فقط در تمرین — ارزیابی بی‌بازخورد/بی‌ستاره/بی‌استریک */
     if (item.type === 'numline' && Array.isArray(item.range) && typeof kind.numlineMarkup === 'function') {
-      machine.to(STATES.FIXATION, { item: item.id, numline: true }); // مسیر اجباری ماشین: READY/PRACTICE → FIXATION → STIMULUS
-      /* شواهد مشترک G1 — از همین‌جا (حتی پیش از محرک): premature لمس حین تثبیت،
-         out_of_surface لمس بیرون صحنه — همان قرارداد فاز ۴، به‌جای صفر هاردکد (P1-2) */
+      machine.to(STATES.FIXATION, { item: item.id, numline: true });
       const ledgerN = createTouchLedger();
       ledgerN.start();
       let answeredN = false;
@@ -353,23 +284,19 @@ export async function runSession(ctx) {
       const stopFramesN = observeDisplayFrames();
       fx.popIn(stage.querySelector('.play-numline__chip'), 240, false);
       machine.to(STATES.STIMULUS, { item: item.id, numline: true });
-      const shownAt = performance.now(); // RT از همین لحظه — نه از شروع حلقه
-      /* ساعت RT مکث‌پذیر (P1-1) — مکث برگه دیگر rt_ms را نمی‌ترکاند؛
-         گیره‌ها پیش از await نصب می‌شوند تا visibilitychange در میانهٔ آیتم ساعت را فریز کند */
+      const shownAt = performance.now();
       const clockN = createPausableClock();
       clockN.start();
       trialHooks.pause = () => clockN.pause();
       trialHooks.resume = () => { if (!clockN.running) clockN.resume(); };
-      /* پنجرهٔ پاسخ پروتکل‌محور (P2-1) — کودکِ بی‌پاسخ حلقه را تا بی‌نهایت نگه نمی‌دارد؛
-         بی‌پاسخ = اُمیشن سمت سرور (chosen=null)، همان قرارداد شاخهٔ انتخاب زمان‌دار */
       const winN = Math.min(60000, Math.max(5000, P.response_window_extended_ms));
       const pick = await new Promise((resolve) => {
         const road = stage.querySelector('.play-numline__road');
         const onTap = (ev) => {
-          ev.preventDefault(); // جادهٔ لمسی — اسکرول اشتباه نمی‌سازد
+          ev.preventDefault();
           road.removeEventListener('pointerdown', onTap);
           answeredN = true;
-          const rt = clockN.peek(); // RT در نقطهٔ لمس — بدون فریز ساعت (مکث برگه بعدی بی‌اثر)
+          const rt = clockN.peek();
           clockN.pause();
           resolve({ value: kind.numlineValueFromTap(item, stage, ev), at: performance.now(), rt, timedOut: false });
         };
@@ -377,7 +304,7 @@ export async function runSession(ctx) {
         sleeper.sleep(winN).then(() => resolve({ value: null, at: null, rt: null, timedOut: true }));
       });
       const timedOutN = pick.timedOut === true;
-      sleeper.cancel(); // پاسخ آمد یا پنجره بست — خواب یدکی یتیم نمی‌ماند (قاعدهٔ پنجرهٔ گو/نوگو)
+      sleeper.cancel();
       trialHooks.pause = null;
       trialHooks.resume = null;
       stopTouchN();
@@ -430,10 +357,9 @@ export async function runSession(ctx) {
       if (canFeedbackN) {
         fx.popBubble(bubble, fbN.message, okN ? 'ok' : 'calm', P.feedback_ms);
         if (!okN && fbN.answer_display != null && typeof kind.numlineRevealTruth === 'function') {
-          // نشان حقیقت — آموزش پس از پاسخ؛ مقدار از بازخورد سرور می‌آید، نه از کلاینت
           const truthEl = kind.numlineRevealTruth(item, stage, Number(fbN.answer_display));
           fx.popIn(truthEl, 300);
-          await sleeper.sleep(P.feedback_ms + 600); // کمی وقت برای دیدن جای درست
+          await sleeper.sleep(P.feedback_ms + 600);
         } else {
           const pt = okN && typeof kind.numlineGuessPoint === 'function'
             ? kind.numlineGuessPoint(stage)
@@ -444,7 +370,6 @@ export async function runSession(ctx) {
       } else {
         await sleeper.sleep(Math.max(400, recordNum.isi_ms || 600));
       }
-      /* سبد ستاره و استریک — همان حلقهٔ گو/نوگو؛ ارزیابی هرگز */
       if (!isAssessment && B.star_basket && fbN && fbN.phase === 'train' && okN) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -464,27 +389,19 @@ export async function runSession(ctx) {
       continue;
     }
 
-    /* آیتم اسکن — «حملهٔ جاسوس‌ها» (۱.۲۵.۳۰): موج ربات‌ها؛ همهٔ جاسوس‌ها را بگیر و «گزارش بده!» را لمس کن.
-       حس عدی در صحنه است (پوستهٔ شب/آژیر) — هرگز در گفتار با کودک (§۲).
-       پاسخ {hits} سرور نمره می‌دهد؛ کلید («کدام خانه») هرگز به کلاینت نمی‌رود؛
-       RT از نمایش موج (نخستین لمس)؛ شواهد همان قرارداد فاز ۴؛
-       بازخورد آموزشی + نشان جاسوس‌های جامانده از answer_display سرور — ارزیابی بی‌بازخورد/بی‌ستاره */
     if (item.type === 'scan' && item.stim && Array.isArray(item.stim.tiles) && typeof kind.scanMarkup === 'function') {
-      machine.to(STATES.FIXATION, { item: item.id, scan: true }); // مسیر اجباری ماشین: READY/PRACTICE → FIXATION → STIMULUS
-      /* شواهد مشترک G1 — از تثبیت خنثی پیش از موج؛ لمس حین تثبیت = premature (P1-2) */
+      machine.to(STATES.FIXATION, { item: item.id, scan: true });
       const ledgerS = createTouchLedger();
       ledgerS.start();
       let scanAnswered = false;
       const stopTouchS = attachTouchEvidence(stage, ledgerS, () => machine.state, () => scanAnswered);
       stage.classList.remove('play-stage--quiet');
-      stage.classList.add('play-stage--scan'); // پوستهٔ عدی: شب، حاشیهٔ آژیر، اسکادران
-      await sleeper.sleep(400); // تثبیت کوتاه خنثی پیش از موج — بدون فلاش (§۹)
+      stage.classList.add('play-stage--scan');
+      await sleeper.sleep(400);
       stage.innerHTML = kind.scanMarkup(item);
       const stopFramesS = observeDisplayFrames();
       machine.to(STATES.STIMULUS, { item: item.id, scan: true });
-      const shownAt = performance.now(); // RT از لحظهٔ نمایش موج — نه از شروع حلقه
-      /* ساعت RT مکث‌پذیر (P1-1) — چندلمسی: RT از نخستین لمس با peek بدون فریز؛
-         ساعت تا پایان موج زنده می‌ماند تا مکث برگه فقط به «مکث‌ها» اثر کند */
+      const shownAt = performance.now();
       const clockS = createPausableClock();
       clockS.start();
       const stimRaw = item.stim || {};
@@ -499,7 +416,6 @@ export async function runSession(ctx) {
         let firstAt = null;
         let tapCount = 0;
         let settled = false;
-        // نوار زمان موج — نما با CSS transition؛ مکث برگه از trialHooks نما را هم منجمد می‌کند
         let waveRemain = waveMs;
         let wavePausedAt = null;
         const freezeBar = () => {
@@ -517,7 +433,7 @@ export async function runSession(ctx) {
         };
         trialHooks.pause = () => {
           wavePausedAt = performance.now();
-          clockS.pause(); // ساعت RT هم با مکث برگه فریز می‌شود (P1-1)
+          clockS.pause();
           freezeBar();
         };
         trialHooks.resume = () => {
@@ -532,7 +448,7 @@ export async function runSession(ctx) {
           if (settled) return;
           settled = true;
           scanAnswered = true;
-          sleeper.cancel(); // موج با «گزارش بده!» تمام شد — خواب یدکی یدک نمی‌ماند تا خواب موج بعد را زودرس نبرد (همان قاعدهٔ پنجرهٔ گو/نوگو)
+          sleeper.cancel();
           trialHooks.pause = null;
           trialHooks.resume = null;
           tiles.forEach((b) => b.removeEventListener('pointerdown', onTile));
@@ -542,7 +458,7 @@ export async function runSession(ctx) {
         const onTile = (ev) => {
           const btn = ev.target.closest('.play-scan__tile');
           if (!btn) return;
-          ev.preventDefault(); // شبکهٔ لمسی — اسکرول اشتباه نمی‌سازد
+          ev.preventDefault();
           tapCount += 1;
           if (firstAt === null) firstAt = performance.now();
           const idx = Number(btn.dataset.idx);
@@ -562,7 +478,7 @@ export async function runSession(ctx) {
       stopTouchS();
       const framesS = stopFramesS();
       const sortedHits = result.hits.slice().sort((a, b) => a - b);
-      const usedMs = result.usedMs; // ساعت مکث‌پذیر — مکث برگه در «مدت استفادهٔ موج» هم حساب نمی‌شود
+      const usedMs = result.usedMs;
       const recordScan = {
         item_id: item.id,
         go: null,
@@ -607,9 +523,8 @@ export async function runSession(ctx) {
       if (canFeedbackS) {
         fx.popBubble(bubble, fbS.message, okS ? 'ok' : 'calm', P.feedback_ms);
         if (!okS && fbS.answer_display != null && typeof kind.scanRevealTruth === 'function') {
-          // نشان حقیقت — جاسوس‌های جامانده؛ فهرست از بازخورد سرور می‌آید، نه از کلاینت
           kind.scanRevealTruth(item, stage, String(fbS.answer_display));
-          await sleeper.sleep(P.feedback_ms + 600); // وقت دیدن جاسوس‌های جامانده
+          await sleeper.sleep(P.feedback_ms + 600);
         } else {
           if (okS) {
             const pt = typeof kind.scanCatchPoint === 'function' ? kind.scanCatchPoint(stage) : null;
@@ -621,8 +536,7 @@ export async function runSession(ctx) {
         await sleeper.sleep(Math.max(400, 600));
       }
       stage.classList.remove('play-stage--scan');
-      stage.innerHTML = ''; // صحنه خالی پیش از ISI بعدی — موج جاسوس‌ها شبح نمی‌ماند
-      /* سبد ستاره و استریک — همان حلقهٔ گو/نوگو؛ ارزیابی هرگز */
+      stage.innerHTML = '';
       if (!isAssessment && B.star_basket && fbS && fbS.phase === 'train' && okS) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -642,22 +556,15 @@ export async function runSession(ctx) {
       continue;
     }
 
-    /* آیتم دنبالهٔ صدف‌ها — «صدف‌های جادویی» (G8/۱.۲۵.۴۸): کرسی بلوک-تپینگ.
-       صدف‌ها یکی‌یکی روشن می‌شوند (دنبالهٔ authored از stim.seq) و کودک همان ترتیب را
-       لمس می‌کند. دنباله محرک عمومی خود بازی است (کودک می‌بیند)؛ کلید نمره‌دهی
-       (item.correct) هرگز به کلاینت نمی‌رود و سرور پاسخ را مقایسه می‌کند.
-       فازها: تثبیت → پخش دنباله (لمس در این فاز premature می‌شود و بی‌اثر است) →
-       نوبت کودک (پنجره از stim.window_ms) → ثبت/بازخورد آموزشی.
-       RT از نخستین لمسِ فاز کودک (ساعت مکث‌پذیر بعد از پخش دنباله) — شواهد همان قرارداد فاز ۴ */
     if (item.type === 'corsi' && item.stim && Array.isArray(item.stim.seq) && typeof kind.corsiMarkup === 'function') {
-      machine.to(STATES.FIXATION, { item: item.id, corsi: true }); // مسیر اجباری ماشین
+      machine.to(STATES.FIXATION, { item: item.id, corsi: true });
       const ledgerK = createTouchLedger();
       ledgerK.start();
       let corsiAnswered = false;
       const stopTouchK = attachTouchEvidence(stage, ledgerK, () => machine.state, () => corsiAnswered);
       stage.classList.remove('play-stage--quiet');
-      stage.classList.add('play-stage--corsi'); // پوستهٔ خلیج مروارید
-      await sleeper.sleep(250); // تثبیت کوتاه پیش از دنباله — بدون فلاش (§۹)
+      stage.classList.add('play-stage--corsi');
+      await sleeper.sleep(250);
       stage.innerHTML = kind.corsiMarkup(item);
       machine.to(STATES.STIMULUS, { item: item.id, corsi: true });
       const shownAtK = performance.now();
@@ -667,7 +574,6 @@ export async function runSession(ctx) {
         ? Math.min(1200, Math.max(350, Math.round(stimK.flash_ms))) : 620;
       const gapMs = typeof stimK.gap_ms === 'number' && Number.isFinite(stimK.gap_ms)
         ? Math.min(600, Math.max(120, Math.round(stimK.gap_ms))) : 240;
-      /* فاز پخش دنباله — ساعت RT هنوز خاموش؛ هر لمس این‌جا premature دفتر لمس است */
       for (const idx of seqK) {
         const tileEl = stage.querySelector('.play-corsi__tile[data-idx="' + idx + '"]');
         if (tileEl) tileEl.classList.add('play-corsi__tile--lit');
@@ -677,7 +583,7 @@ export async function runSession(ctx) {
       }
       if (typeof kind.corsiBeginRecall === 'function') kind.corsiBeginRecall(stage, seqK.length);
       const clockK = createPausableClock();
-      clockK.start(); // RT فاز کودک از همین‌جا — پخش دنباله در RT نیست
+      clockK.start();
       const stopFramesK = observeDisplayFrames();
       const winK = typeof stimK.window_ms === 'number' && Number.isFinite(stimK.window_ms)
         ? Math.min(60000, Math.max(6000, Math.round(stimK.window_ms))) : 16000;
@@ -716,7 +622,7 @@ export async function runSession(ctx) {
           if (settled) return;
           settled = true;
           corsiAnswered = true;
-          sleeper.cancel(); // دنباله کامل شد یا پنجره بست — خواب یدکی یتیم نمی‌ماند
+          sleeper.cancel();
           trialHooks.pause = null;
           trialHooks.resume = null;
           tiles.forEach((b) => b.removeEventListener('pointerdown', onTile));
@@ -725,12 +631,12 @@ export async function runSession(ctx) {
         const onTile = (ev) => {
           const btn = ev.target.closest('.play-corsi__tile');
           if (!btn || btn.classList.contains('play-corsi__tile--picked')) return;
-          ev.preventDefault(); // شبکهٔ لمسی — اسکرول اشتباه نمی‌سازد
+          ev.preventDefault();
           tapCount += 1;
           if (firstAt === null) firstAt = performance.now();
           btn.classList.add('play-corsi__tile--picked');
           order.push(Number(btn.dataset.idx));
-          if (seqK.length > 0 && order.length >= seqK.length) finishRecall(false); // دنبالهٔ کامل شد
+          if (seqK.length > 0 && order.length >= seqK.length) finishRecall(false);
         };
         tiles.forEach((b) => b.addEventListener('pointerdown', onTile));
         unfreezeBar(winK);
@@ -780,14 +686,13 @@ export async function runSession(ctx) {
         return;
       }
       const okK = fbK !== null && typeof fbK === 'object' && fbK.correct === true;
-      if (okK && seqK.length > spanBest) spanBest = seqK.length; // بازهٔ واقعی — فقط دنبالهٔ کاملِ درست
+      if (okK && seqK.length > spanBest) spanBest = seqK.length;
       const canFeedbackK = !isAssessment && fbK && fbK.phase === 'train' && fbK.message && B.feedback_in_main;
       if (canFeedbackK) {
         fx.popBubble(bubble, fbK.message, okK ? 'ok' : 'calm', P.feedback_ms);
         if (!okK && fbK.answer_display != null && typeof kind.corsiRevealTruth === 'function') {
-          // نشان حقیقت — دنبالهٔ درست صدف‌ها از بازخورد سرور می‌آید، نه از کلاینت
           kind.corsiRevealTruth(item, stage, String(fbK.answer_display));
-          await sleeper.sleep(P.feedback_ms + 800); // وقت دیدن دنبالهٔ درست
+          await sleeper.sleep(P.feedback_ms + 800);
         } else {
           if (okK && typeof kind.corsiResponsePoint === 'function') {
             const ptK = kind.corsiResponsePoint(stage);
@@ -799,8 +704,7 @@ export async function runSession(ctx) {
         await sleeper.sleep(Math.max(400, 600));
       }
       stage.classList.remove('play-stage--corsi');
-      stage.innerHTML = ''; // صحنه خالی پیش از ISI بعدی — دنباله شبح نمی‌ماند
-      /* سبد ستاره و استریک — همان حلقهٔ گو/نوگو؛ ارزیابی هرگز */
+      stage.innerHTML = '';
       if (!isAssessment && B.star_basket && fbK && fbK.phase === 'train' && okK) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -820,23 +724,15 @@ export async function runSession(ctx) {
       continue;
     }
 
-    /* آیتم «هم‌صداها» (simon — ۱.۲۵.۵۲): تقلید متوالی با چهار دوستِ ساحل.
-       دنباله authored از stim.seq یکی‌یکی نور می‌گیرد (پخش با سرعت authored —
-       اهرم تندشونده) و کودک همان ترتیب را لمس می‌کند؛ تکرارِ غیرمجاور در
-       دنباله مجاز است و پاسخ {order} عیناً با کلید سرور مقایسه می‌شود.
-       کلید نمره‌دهی (item.correct) هرگز به کلاینت نمی‌رود.
-       فازها: تثبیت → پخش دنباله (لمس premature می‌شود) → یادآوری
-       (پنجره از stim.window_ms) → ثبت/بازخورد آموزشی. RT از نخستین لمس یادآوری.
-       ساختار = همان شاخهٔ صدف‌های جادویی (corsi) — نه نوشتن از صفر. */
     if (item.type === 'simon' && item.stim && Array.isArray(item.stim.seq) && typeof kind.simonMarkup === 'function') {
-      machine.to(STATES.FIXATION, { item: item.id, simon: true }); // مسیر اجباری ماشین
+      machine.to(STATES.FIXATION, { item: item.id, simon: true });
       const ledgerM = createTouchLedger();
       ledgerM.start();
       let simonAnswered = false;
       const stopTouchM = attachTouchEvidence(stage, ledgerM, () => machine.state, () => simonAnswered);
       stage.classList.remove('play-stage--quiet');
-      stage.classList.add('play-stage--simon'); // پوستهٔ غروب هم‌نوا
-      await sleeper.sleep(250); // تثبیت کوتاه پیش از دنباله — بدون فلاش (§۹)
+      stage.classList.add('play-stage--simon');
+      await sleeper.sleep(250);
       stage.innerHTML = kind.simonMarkup(item);
       machine.to(STATES.STIMULUS, { item: item.id, simon: true });
       const shownAtM = performance.now();
@@ -846,7 +742,6 @@ export async function runSession(ctx) {
         ? Math.min(1200, Math.max(220, Math.round(stimM.flash_ms))) : 620;
       const gapMsM = typeof stimM.gap_ms === 'number' && Number.isFinite(stimM.gap_ms)
         ? Math.min(600, Math.max(90, Math.round(stimM.gap_ms))) : 240;
-      /* فاز پخش دنباله — ساعت RT هنوز خاموش؛ هر لمس این‌جا premature دفتر لمس است */
       for (const idx of seqM) {
         const padEl = stage.querySelector('.play-simon__pad[data-idx="' + idx + '"]');
         if (padEl) padEl.classList.add('play-simon__pad--lit');
@@ -856,7 +751,7 @@ export async function runSession(ctx) {
       }
       if (typeof kind.simonBeginRecall === 'function') kind.simonBeginRecall(stage, seqM.length);
       const clockM = createPausableClock();
-      clockM.start(); // RT فاز کودک از همین‌جا — پخش دنباله در RT نیست
+      clockM.start();
       const stopFramesM = observeDisplayFrames();
       const winM = typeof stimM.window_ms === 'number' && Number.isFinite(stimM.window_ms)
         ? Math.min(60000, Math.max(6000, Math.round(stimM.window_ms))) : 16000;
@@ -895,7 +790,7 @@ export async function runSession(ctx) {
           if (settled) return;
           settled = true;
           simonAnswered = true;
-          sleeper.cancel(); // دنباله کامل شد یا پنجره بست — خواب یدکی یتیم نمی‌ماند
+          sleeper.cancel();
           trialHooks.pause = null;
           trialHooks.resume = null;
           pads.forEach((b) => b.removeEventListener('pointerdown', onPad));
@@ -904,12 +799,12 @@ export async function runSession(ctx) {
         const onPad = (ev) => {
           const btn = ev.target.closest('.play-simon__pad');
           if (!btn || btn.classList.contains('play-simon__pad--picked')) return;
-          ev.preventDefault(); // شبکهٔ لمسی — اسکرول اشتباه نمی‌سازد
+          ev.preventDefault();
           tapCount += 1;
           if (firstAt === null) firstAt = performance.now();
           btn.classList.add('play-simon__pad--picked');
           order.push(Number(btn.dataset.idx));
-          if (seqM.length > 0 && order.length >= seqM.length) finishRecall(false); // دنبالهٔ کامل شد
+          if (seqM.length > 0 && order.length >= seqM.length) finishRecall(false);
         };
         pads.forEach((b) => b.addEventListener('pointerdown', onPad));
         unfreezeBar(winM);
@@ -959,14 +854,13 @@ export async function runSession(ctx) {
         return;
       }
       const okM = fbM !== null && typeof fbM === 'object' && fbM.correct === true;
-      if (okM && seqM.length > spanBest) spanBest = seqM.length; // بازهٔ واقعی — فقط دنبالهٔ کاملِ درست
+      if (okM && seqM.length > spanBest) spanBest = seqM.length;
       const canFeedbackM = !isAssessment && fbM && fbM.phase === 'train' && fbM.message && B.feedback_in_main;
       if (canFeedbackM) {
         fx.popBubble(bubble, fbM.message, okM ? 'ok' : 'calm', P.feedback_ms);
         if (!okM && fbM.answer_display != null && typeof kind.simonRevealTruth === 'function') {
-          // نشان حقیقت — دنبالهٔ درست هم‌صداها از بازخورد سرور می‌آید، نه از کلاینت
           kind.simonRevealTruth(item, stage, String(fbM.answer_display));
-          await sleeper.sleep(P.feedback_ms + 800); // وقت دیدن دنبالهٔ درست
+          await sleeper.sleep(P.feedback_ms + 800);
         } else {
           if (okM && typeof kind.simonResponsePoint === 'function') {
             const ptM = kind.simonResponsePoint(stage);
@@ -978,8 +872,7 @@ export async function runSession(ctx) {
         await sleeper.sleep(Math.max(400, 600));
       }
       stage.classList.remove('play-stage--simon');
-      stage.innerHTML = ''; // صحنه خالی پیش از ISI بعدی — دنباله شبح نمی‌ماند
-      /* سبد ستاره و استریک — همان حلقهٔ گو/نوگو؛ ارزیابی هرگز */
+      stage.innerHTML = '';
       if (!isAssessment && B.star_basket && fbM && fbM.phase === 'train' && okM) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -999,21 +892,14 @@ export async function runSession(ctx) {
       continue;
     }
 
-    /* آیتم بازهٔ عدد — «حباب‌های عدد» (G8/۱.۲۵.۴۸): بازهٔ عدد رو به جلو.
-       عددها یکی‌یکی در حباب بالا می‌آیند (دنبالهٔ authored از stim.seq) و کودک همان
-       عددها را با صفحه‌کلید بزرگ به ترتیب وارد می‌کند و ✓ می‌زند. عددها محرک عمومی
-       خود بازی‌اند؛ کلید نمره‌دهی (item.correct) هرگز به کلاینت نمی‌رود.
-       فازها: تثبیت → نمایش عددها (لمس premature می‌شود) → ورود با صفحه‌کلید
-       (پنجره از stim.window_ms؛ ✓ یا پایان پنجره) → ثبت/بازخورد آموزشی.
-       RT از نخستین لمس صفحه‌کلید (زمان واکنش نیست — فقط توصیفی) */
     if (item.type === 'span' && item.stim && Array.isArray(item.stim.seq) && typeof kind.spanMarkup === 'function') {
-      machine.to(STATES.FIXATION, { item: item.id, span: true }); // مسیر اجباری ماشین
+      machine.to(STATES.FIXATION, { item: item.id, span: true });
       const ledgerD = createTouchLedger();
       ledgerD.start();
       let spanAnswered = false;
       const stopTouchD = attachTouchEvidence(stage, ledgerD, () => machine.state, () => spanAnswered);
       stage.classList.remove('play-stage--quiet');
-      stage.classList.add('play-stage--span'); // پوستهٔ شبِ فانوس
+      stage.classList.add('play-stage--span');
       await sleeper.sleep(250);
       stage.innerHTML = kind.spanMarkup(item);
       machine.to(STATES.STIMULUS, { item: item.id, span: true });
@@ -1024,7 +910,6 @@ export async function runSession(ctx) {
         ? Math.min(1400, Math.max(450, Math.round(stimD.pace_ms))) : 760;
       const gapMsD = typeof stimD.gap_ms === 'number' && Number.isFinite(stimD.gap_ms)
         ? Math.min(600, Math.max(150, Math.round(stimD.gap_ms))) : 340;
-      /* فاز نمایش عددها — ساعت RT هنوز خاموش؛ لمس در این فاز premature دفتر لمس است */
       for (const d of seqD) {
         const bubbleEl = stage.querySelector('.play-span__bubble');
         if (bubbleEl) {
@@ -1087,7 +972,7 @@ export async function runSession(ctx) {
           if (settled) return;
           settled = true;
           spanAnswered = true;
-          sleeper.cancel(); // ✓ آمد یا پنجره بست — خواب یدکی یتیم نمی‌ماند
+          sleeper.cancel();
           trialHooks.pause = null;
           trialHooks.resume = null;
           if (pad) pad.removeEventListener('pointerdown', onPad);
@@ -1096,14 +981,14 @@ export async function runSession(ctx) {
         const onPad = (ev) => {
           const key = ev.target.closest('[data-key]');
           if (!key) return;
-          ev.preventDefault(); // صفحه‌کلید لمسی — اسکرول اشتباه نمی‌سازد
+          ev.preventDefault();
           tapCount += 1;
           if (firstAt === null) firstAt = performance.now();
           const k = key.getAttribute('data-key');
           if (k === 'back') { digits.pop(); renderEntry(); return; }
           if (k === 'go') { finishInput(false); return; }
           const d = Number(k);
-          if (!Number.isInteger(d) || digits.length >= Math.max(seqD.length, 3) + 2) return; // سقف ورود — خطای لمس بی‌نهایت نمی‌شود
+          if (!Number.isInteger(d) || digits.length >= Math.max(seqD.length, 3) + 2) return;
           digits.push(d);
           renderEntry();
         };
@@ -1156,12 +1041,11 @@ export async function runSession(ctx) {
         return;
       }
       const okD = fbD !== null && typeof fbD === 'object' && fbD.correct === true;
-      if (okD && seqD.length > spanBest) spanBest = seqD.length; // بازهٔ واقعی — فقط دنبالهٔ کاملِ درست
+      if (okD && seqD.length > spanBest) spanBest = seqD.length;
       const canFeedbackD = !isAssessment && fbD && fbD.phase === 'train' && fbD.message && B.feedback_in_main;
       if (canFeedbackD) {
         fx.popBubble(bubble, fbD.message, okD ? 'ok' : 'calm', P.feedback_ms);
         if (!okD && fbD.answer_display != null && typeof kind.spanRevealTruth === 'function') {
-          // نشان حقیقت — دنبالهٔ عدد درست از بازخورد سرور می‌آید، نه از کلاینت
           kind.spanRevealTruth(item, stage, String(fbD.answer_display));
           await sleeper.sleep(P.feedback_ms + 800);
         } else {
@@ -1175,8 +1059,7 @@ export async function runSession(ctx) {
         await sleeper.sleep(Math.max(400, 600));
       }
       stage.classList.remove('play-stage--span');
-      stage.innerHTML = ''; // صحنه خالی پیش از ISI بعدی — حباب‌ها شبح نمی‌مانند
-      /* سبد ستاره و استریک — همان حلقهٔ گو/نوگو؛ ارزیابی هرگز */
+      stage.innerHTML = '';
       if (!isAssessment && B.star_basket && fbD && fbD.phase === 'train' && okD) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -1196,22 +1079,16 @@ export async function runSession(ctx) {
       continue;
     }
 
-    /* آیتم انتخاب زمان‌دار — «حقه‌باز رنگ‌ها»، «گلهٔ فریبکار» (۱.۲۵.۳۲) و «آلبوم خرچنگ» (۱.۲۵.۴۰):
-       استروپ/فلانکر/ن‌پشت با پنجرهٔ پاسخ از stim.window_ms؛ بی‌لمس تا پایان پنجره = بی‌پاسخ
-       (اُمیشن سمت سرور). نمایش از kinds/<kind>.js (markupFor) و در نبودش قالب عام؛
-       RT از لحظهٔ نمایش محرک؛ شواهد همان قرارداد فاز ۴؛ حس عدی در پوستهٔ صحنه —
-       گفتار روبه‌کودک آرام (§۲)؛ ارزیابی بی‌بازخورد/بی‌ستاره */
     if ((item.type === 'stroop' || item.type === 'flanker' || item.type === 'nback') &&
         (typeof kind.markupFor?.[item.type] === 'function' || (Array.isArray(item.options) && item.options.length > 0))) {
-      machine.to(STATES.FIXATION, { item: item.id, timedchoice: true }); // مسیر اجباری ماشین: READY/PRACTICE → FIXATION → STIMULUS
-      /* شواهد مشترک G1 — از تثبیت پوسته پیش از محرک (P1-2) */
+      machine.to(STATES.FIXATION, { item: item.id, timedchoice: true });
       const ledgerT = createTouchLedger();
       ledgerT.start();
       let answeredT = false;
       const stopTouchT = attachTouchEvidence(stage, ledgerT, () => machine.state, () => answeredT);
       stage.classList.remove('play-stage--quiet');
-      stage.classList.add('play-stage--' + item.type); // پوستهٔ عدی نوع‌بازی (شب/حاشیهٔ هشدار)
-      await sleeper.sleep(250); // تثبیت کوتاه پوسته پیش از محرک — بدون فلاش (§۹)
+      stage.classList.add('play-stage--' + item.type);
+      await sleeper.sleep(250);
       stage.innerHTML = typeof kind.markupFor?.[item.type] === 'function'
         ? kind.markupFor[item.type](item)
         : (item.prompt ? '<p class="play-line">' + esc(item.prompt) + '</p>' : '') +
@@ -1219,8 +1096,7 @@ export async function runSession(ctx) {
           item.options.map((o, i) => '<button type="button" class="play-option" data-option="' + i + '">' + esc(o.label ?? o) + '</button>').join('') +
           '</div>';
       machine.to(STATES.STIMULUS, { item: item.id, timedchoice: true });
-      const shownAtTc = performance.now(); // RT از لحظهٔ نمایش محرک — نه از شروع حلقه
-      /* ساعت RT مکث‌پذیر (P1-1) — گیره‌ها پیش از await نصب می‌شوند */
+      const shownAtTc = performance.now();
       const clockT = createPausableClock();
       clockT.start();
       const stopFramesT = observeDisplayFrames();
@@ -1247,7 +1123,7 @@ export async function runSession(ctx) {
             timerBar.style.width = '0%';
           });
         };
-        trialHooks.pause = () => { winPausedAt = performance.now(); clockT.pause(); freezeBar(); }; // ساعت RT هم فریز (P1-1)
+        trialHooks.pause = () => { winPausedAt = performance.now(); clockT.pause(); freezeBar(); };
         trialHooks.resume = () => {
           if (!clockT.running) clockT.resume();
           if (winPausedAt !== null) {
@@ -1259,8 +1135,8 @@ export async function runSession(ctx) {
         const finishWindow = (val) => {
           if (settled) return;
           settled = true;
-          answeredT = val && val.option !== null ? true : answeredT; // پاسخ اصلی ثبت شد (اُمیشن پاسخ نیست)
-          sleeper.cancel(); // پنجره تمام شد — خواب یدکی یتیم نمی‌ماند (قاعدهٔ پنجرهٔ گو/نوگو)
+          answeredT = val && val.option !== null ? true : answeredT;
+          sleeper.cancel();
           trialHooks.pause = null;
           trialHooks.resume = null;
           buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
@@ -1270,7 +1146,7 @@ export async function runSession(ctx) {
           const btn = ev.target.closest('.play-option');
           if (!btn) return;
           ev.preventDefault();
-          const rt = clockT.peek(); // RT در نقطهٔ لمس — بدون فریز ساعت (P1-1)
+          const rt = clockT.peek();
           finishWindow({ option: Number(btn.dataset.option), at: performance.now(), rt });
         };
         buttons.forEach((b) => b.addEventListener('pointerdown', onTap));
@@ -1325,7 +1201,6 @@ export async function runSession(ctx) {
       if (canFeedbackT) {
         fx.popBubble(bubble, fbT.message, okT ? 'ok' : 'calm', P.feedback_ms);
         if (!okT && fbT.answer_display != null && typeof kind.revealFor?.[item.type] === 'function') {
-          // نشان حقیقت — آموزش پس از پاسخ؛ برچسب درست از بازخورد سرور می‌آید، نه از کلاینت
           kind.revealFor[item.type](item, stage, fbT.answer_display);
           await sleeper.sleep(P.feedback_ms + 600);
         } else {
@@ -1339,8 +1214,7 @@ export async function runSession(ctx) {
         await sleeper.sleep(Math.max(400, 600));
       }
       stage.classList.remove('play-stage--' + item.type);
-      stage.innerHTML = ''; // صحنه خالی پیش از ISI بعدی — محرک شبح نمی‌ماند
-      /* سبد ستاره و استریک — همان حلقهٔ گو/نوگو؛ ارزیابی هرگز */
+      stage.innerHTML = '';
       if (!isAssessment && B.star_basket && fbT && fbT.phase === 'train' && okT) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -1361,11 +1235,8 @@ export async function runSession(ctx) {
     }
 
 
-    /* آیتم انتخابی (choice) — پنجرهٔ پاسخ پروتکل‌محور (P2-1): بی‌پاسخ = اُمیشن؛
-       کف ۲۰۰ms سروری (§۸)؛ همان کلاس‌های CSS پخش‌کننده؛ RT از نمایش هر آیتم؛
-       ساعت مکث‌پذیر + شواهد مشترک G1 (P1-1/P1-2) */
     if (item.type === 'choice' && Array.isArray(item.options) && item.options.length > 0) {
-      machine.to(STATES.FIXATION, { item: item.id, choice: true }); // مسیر اجباری ماشین (رفع باگ خام)
+      machine.to(STATES.FIXATION, { item: item.id, choice: true });
       const ledgerC = createTouchLedger();
       ledgerC.start();
       let answeredC = false;
@@ -1377,7 +1248,7 @@ export async function runSession(ctx) {
         '</div>';
       const stopFramesC = observeDisplayFrames();
       machine.to(STATES.STIMULUS, { item: item.id, choice: true });
-      const pickStart = performance.now(); // RT از لحظهٔ نمایش همین گزینه‌ها
+      const pickStart = performance.now();
       const clockC = createPausableClock();
       clockC.start();
       trialHooks.pause = () => clockC.pause();
@@ -1390,7 +1261,7 @@ export async function runSession(ctx) {
           if (!btn) return;
           buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
           answeredC = true;
-          const rt = clockC.peek(); // RT در نقطهٔ لمس — بدون فریز ساعت (P1-1)
+          const rt = clockC.peek();
           clockC.pause();
           resolve({ option: Number(btn.dataset.option), at: performance.now(), rt, timedOut: false });
         };
@@ -1398,7 +1269,7 @@ export async function runSession(ctx) {
         sleeper.sleep(winC).then(() => resolve({ option: null, at: null, rt: null, timedOut: true }));
       });
       const timedOutC = pickAt.timedOut === true;
-      sleeper.cancel(); // پاسخ آمد یا پنجره بست — خواب یدکی یتیم نمی‌ماند
+      sleeper.cancel();
       trialHooks.pause = null;
       trialHooks.resume = null;
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, choice: true });
@@ -1457,7 +1328,6 @@ export async function runSession(ctx) {
       continue;
     }
 
-    /* نوع‌های هنوز نساخته (خط عددی و…) — همان تمامِ آرام نسخهٔ قبل */
     if (item.type !== 'touch_report') {
       machine.to(STATES.COMPLETED, { reason: 'unsupported_kind', item: item.id });
       break;
@@ -1470,7 +1340,6 @@ export async function runSession(ctx) {
     trials.push(record);
     doneCount += 1;
 
-    /* ثبت پاسخ — زنجیرهٔ توکن‌دار؛ idem_key یگانه */
     let fb = null;
     try {
       fb = await api.submit({
@@ -1494,12 +1363,8 @@ export async function runSession(ctx) {
       return;
     }
 
-    /* بازخورد — فقط تمرین؛ ارزیابی هرگز (behavior.feedback_in_main=false و آیتم پروب سرور هم بی‌بازخورد است) */
-    /* لایهٔ حسی ۱.۲۵.۲۱: حباب شناور درست‌جای + انفجار ذره‌ای + ستارهٔ پران به سبد + پیل استریک؛
-       همهٔ جنبش در fx.js با گارد کاهش‌جنبش — ارزیابی هرگز از این لایه نمی‌بیند (شرطِ isAssessment پایین) */
     const canFeedback = !isAssessment && fb && fb.phase === 'train' && fb.message && B.feedback_in_main;
     const trialOk = fb !== null && typeof fb === 'object' && fb.correct === true;
-    /* خلاصهٔ پایان — فقط آزمون نمره‌خوردهٔ سرور (بازخورد train با correct صریح)؛ پروب هرگز */
     if (fb && typeof fb === 'object' && typeof fb.correct === 'boolean') {
       scoredTotal += 1;
       if (trialOk) scoredCorrect += 1;
@@ -1512,7 +1377,6 @@ export async function runSession(ctx) {
       await sleeper.sleep(record.isi_ms);
     }
 
-    /* سبد ستاره — فقط تمرین؛ هر ۵ ستاره یک تشویق آرام */
     if (!isAssessment && B.star_basket && fb && fb.phase === 'train' && fb.correct === true) {
       starCount += 1;
       if (countEl) countEl.textContent = faNum(starCount);
@@ -1524,18 +1388,15 @@ export async function runSession(ctx) {
       }
     }
 
-    /* استریک — تشویق پشت‌سرهم بی‌رقارت؛ هرگز سرزنش/فشار ندارد (لحن §۲) */
     if (trialOk) streak += 1; else if (fb && fb.correct === false) streak = 0;
     const streakMsg = streakLine(streak);
     if (canFeedback && streakMsg) fx.pillShow(streakMsg);
 
-    /* بازگشت به حالت انتظار — تمرین می‌ماند، اصلی به READY */
     if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
       machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
     }
   }
 
-  /* ─── ۴) پایان محترمانه — هیچ «یک دور دیگر» وجود ندارد (§۲) ─── */
   machine.to(STATES.COMPLETED);
   const summary = summarizeSession(trials);
   stage.className = 'play-stage';
@@ -1548,11 +1409,7 @@ export async function runSession(ctx) {
         : card('مأموریت امروز تمام شد. خسته نباشی!', 'فردا هم یک مأموریت تازه داری.')) +
       (B.star_basket && starCount > 0
         ? '<p class="play-muted">' + faNum(starCount) + ' ستاره در سبد تو جمع شد.</p>' : '');
-  /* صحنهٔ پایان (M2) — ماهی خوشحال + خرچنگ آرام کنار هم؛ فقط تمرین؛ ارزیابی همان پایان آرام قبلی */
-  if (!isAssessment) decorateScene(stage, 'end', { svg: kindHero(kindOf(root)) }); // قهرمان این بازی در پایان — پوستهٔ اختصاصی
-  /* خلاصهٔ پایان — نگاشت debrief بستهٔ jsPsych (۱.۲۵.۳۴): فقط تمرین؛ ارزیابی هرگز عدد نمی‌بیند؛
-     ورودی فقط دادهٔ مجاز کلاینت: نمره از بازخورد سرور (train)، میانهٔ RT از رکوردهای موتور؛
-     قاعدهٔ دامنهٔ صفر داخل ماژول نوع‌بازی است — جلسهٔ بی‌آزمون نمره‌خورده هیچ کارتی نمی‌سازد */
+  if (!isAssessment) decorateScene(stage, 'end', { svg: kindHero(kindOf(root)) });
   if (!isAssessment && typeof kind.debriefMarkup === 'function') {
     const touchedRts = trials.filter((x) => x.touched === true && Number.isFinite(x.rt_ms)).map((x) => x.rt_ms);
     const debriefHtml = kind.debriefMarkup({
@@ -1572,12 +1429,12 @@ export async function runSession(ctx) {
   const finishBtn = document.createElement('button');
   finishBtn.type = 'button';
   finishBtn.className = 'play-btn';
-  finishBtn.textContent = isAssessment ? 'اتمام جلسه' : 'اتمام مأموریت'; // بدون تکرار «تمام شد» با تیتر کارت (ممیزی فازها)
+  finishBtn.textContent = isAssessment ? 'اتمام جلسه' : 'اتمام مأموریت';
   finishBtn.addEventListener('click', async () => {
     finishBtn.disabled = true;
     try {
       await api.finish({ session_evidence: { pause_count: pauseTracker.count, pause_total_ms: Math.round(pauseTracker.total_ms) } });
-      location.reload(); // سرور حالت child_done را رندر می‌کند
+      location.reload();
     } catch (err) {
       onNetworkFail();
     }
@@ -1586,7 +1443,6 @@ export async function runSession(ctx) {
   return { summary, starCount, machine };
 }
 
-/* ─── کمک‌های UI ─── */
 
 function tapToContinue(stage) {
   return new Promise((resolve) => {
@@ -1598,8 +1454,6 @@ function tapToContinue(stage) {
   });
 }
 
-/** ادامه از INTRO با دکمهٔ بزرگ معرفی — تنها دکمهٔ صفحه؛ لمس و کلیک هر دو (G3/۱.۲۵.۳۷).
- *  اگر دکمه نبود (مدار قدیمی)، ادامه بی‌درنگ — رفتار قبلی محفوظ می‌ماند. */
 function bigButtonContinue(stage) {
   return new Promise((resolve) => {
     const btn = stage.querySelector('.play-btn--intro');
@@ -1612,7 +1466,6 @@ function bigButtonContinue(stage) {
   });
 }
 
-/* خط استریک — فقط نقاط عطف؛ متن بی‌رقارت لحن §۲ */
 function streakLine(n) {
   if (n === 3) return faNum(3) + ' تا پشت سر هم!';
   if (n === 5) return faNum(5) + ' تا پشت سر هم! چه تمرکزی!';

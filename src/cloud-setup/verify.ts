@@ -1,18 +1,3 @@
-/**
- * rust-f7 — آزمونگرهای اتصال ابر (با fetch تزریق‌پذیر، عین الگوی makeFetch)
- *
- * دو مسیر جدا با دو اعتبار جدا — عمداً با هم قاطی نمی‌شوند:
- *   ۱) verifyCloudNode  — «آیا این ورکر، این نود را می‌شناسد؟»
- *      GET {worker_url}/node/pull?domains=announcements&limit=1
- *      با هدرهای عین پاکت نود m1.2 (X-CP-Node-Code + Bearer node_key).
- *      ۲۰۰ = متصل؛ ۴۰۱/۴۰۳ = کلید بد؛ خطای شبکه = نرم و قابل تلاش دوباره.
- *   ۲) verifyCloudToken — «آیا این توکن Cloudflare معتبر است؟»
- *      POST https://api.cloudflare.com/client/v4/user/tokens/verify
- *      توکن فقط به api.cloudflare.com می‌رود و هیچ‌گاه به ورکر/لاگ ما نمی‌رسد.
- *
- * هیچ مسیری throw خام نمی‌کند — همیشه نتیجهٔ ساختاریافته با پیام فارسی (حکم م۲۱۰).
- */
-
 import type { CloudVerifyOutcome } from './state.js';
 
 export interface VerifyResult {
@@ -30,7 +15,6 @@ export interface FetchLike {
 const NODE_VERIFY_TIMEOUT_MS = 8000;
 const CF_VERIFY_TIMEOUT_MS = 8000;
 
-/** اعتبارسنجی و نرمال‌سازی آدرس ورکر — فقط https یا http روی loopback */
 export function normalizeWorkerUrl(input: string): { ok: true; url: string } | { ok: false; message: string } {
   const trimmed = input.trim().replace(/\/+$/, '');
   if (!trimmed) return { ok: false, message: 'آدرس ورکر خالی است.' };
@@ -77,7 +61,6 @@ export interface NodeVerifyInput {
   timeoutMs?: number;
 }
 
-/** آزمون «شناسایی نود» روی ورکر ابری — همان پاکت pull سینک */
 export async function verifyCloudNode(fetchImpl: FetchLike, input: NodeVerifyInput): Promise<VerifyResult> {
   const urlCheck = normalizeWorkerUrl(input.workerUrl);
   if (!urlCheck.ok) return { ok: false, outcome: 'bad_url', message: urlCheck.message };
@@ -132,7 +115,6 @@ interface CfVerifyBody {
   errors?: Array<{ message?: string }>;
 }
 
-/** آزمون اعتبار توکن Cloudflare — توکن فقط به api.cloudflare.com می‌رود */
 export async function verifyCloudToken(fetchImpl: FetchLike, input: TokenVerifyInput): Promise<VerifyResult> {
   const token = input.token.trim();
   if (!token) return { ok: false, outcome: 'invalid_token', message: 'توکن Cloudflare خالی است.' };

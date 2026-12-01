@@ -1,27 +1,14 @@
-// src/application/system/error-package.ts — سازندهٔ «گزارش خطا برای پشتیبانی» (۴-۲)
-//
-// بستهٔ ZIP بدون وابستگی تازه (STORE — zip.ts) با این محتوا:
-//   status.json        — نسخهٔ اپ/موتور، نسخهٔ مرکز از آینهٔ وضعیت سینک (اگر دسترس‌پذیر)،
-//                        شمارش pending ارسال/دریافت سینک، ENV، لحظهٔ ساخت
-//   human-events.txt   — دم لاگ رویدادهای انسانی فارسی (صفٔ sys_human_events — ۴-۳)
-//   audit-tail.txt     — دم audit_log (آخرین ۱۰۰ رویداد ممیزی سامانه)
-//   client-errors-tail.txt — دم خطاهای مرورگر (تنها لاگ درون‌دسترسِ ورکر؛ لاگ stderr موتور
-//                        یعنی workerd.log روی دیسکِ ناظر است و از داخل سندباکس ورکر خواندنی
-//                        نیست — این محدودیت در readme بسته صادقانه نوشته شده است)
-//   readme.txt         — توضیح فارسی بسته برای ادمین و پشتیبانی
 import { APP_VERSION } from '@core/version';
 import type { DbClient } from '@core/db';
 import { readHumanEvents } from '@core/human-events';
-import { NODE_SYNC_STATUS_MIRROR_KEY } from '@sync/node-sync-runner/status'; // فقط-خواندنی؛ اصلاح نمی‌شود
+import { NODE_SYNC_STATUS_MIRROR_KEY } from '@sync/node-sync-runner/status';
 import { buildStoreZip, zipText } from './zip';
 import type { ZipEntry } from './zip';
 
-/** سقف دم‌ها — بسته باید سبک بماند */
 const AUDIT_TAIL = 100;
 const CLIENT_ERRORS_TAIL = 50;
 const HUMAN_EVENTS_TAIL = 200;
 
-/** شکل status.json — صادقانه؛ ناشناخته‌ها null می‌آیند نه حدس */
 export interface ErrorPackageStatus {
   generated_at: string;
   app_version: string;
@@ -32,7 +19,6 @@ export interface ErrorPackageStatus {
   pending_pull: number | null;
 }
 
-/** خواندن نرم آینهٔ وضعیت سینک از settings (هم‌کلید rust-f14؛ بدون zod تا ماژول مرکزی دست‌نخورده بماند) */
 async function readSyncMirrorSoft(db: DbClient): Promise<{ version?: { center?: string }; push_watermark?: string } | null> {
   try {
     const row = await db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [
@@ -47,10 +33,6 @@ async function readSyncMirrorSoft(db: DbClient): Promise<{ version?: { center?: 
   }
 }
 
-/**
- * شمارش نرم pending_push — همان قاعدهٔ rust-f14 (client_errors بعد از watermark + دو بکت
- * لحظه‌ای) بدون تغییر آن ماژول؛ خطا/جدول غایب = null (نامعلوم، نه صفرِ دروغین).
- */
 async function pendingPushSoft(db: DbClient, watermark: string | null | undefined): Promise<number | null> {
   try {
     let count = 0;
@@ -93,7 +75,6 @@ function readmeText(status: ErrorPackageStatus): string {
   ].join('\n');
 }
 
-/** ساخت محتوای متنی audit tail — بدون هیچ دادهٔ حساس اضافی؛ فقط ستون‌های لاگ */
 async function auditTailText(db: DbClient): Promise<string> {
   try {
     const rows = await db.query<{ id: string; created_at: string; actor_id: string; action: string; resource_type: string; resource_id: string }>(
@@ -110,7 +91,6 @@ async function auditTailText(db: DbClient): Promise<string> {
   }
 }
 
-/** دم خطاهای مرورگر — جدول 0106؛ ستون‌های فنی بدون محتوای بالینی */
 async function clientErrorsTailText(db: DbClient): Promise<string> {
   try {
     const rows = await db.query<{ occurred_at: string; kind: string; message: string }>(
@@ -127,7 +107,6 @@ async function clientErrorsTailText(db: DbClient): Promise<string> {
   }
 }
 
-/** خروجی سازنده — بایت‌های zip + نام فایل پیشنهادی (قرارداد ۴-۲) */
 export interface ErrorPackageResult {
   bytes: Uint8Array;
   filename: string;
@@ -139,7 +118,6 @@ export function errorPackageStamp(d = new Date()): string {
   return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
 }
 
-/** ساخت کامل بسته — هر جزء best-effort است؛ شکست یک جزء بسته را نمی‌شکند */
 export async function buildErrorPackage(db: DbClient, opts: { envName?: string | null } = {}): Promise<ErrorPackageResult> {
   const mirror = await readSyncMirrorSoft(db);
   const status: ErrorPackageStatus = {
@@ -149,9 +127,6 @@ export async function buildErrorPackage(db: DbClient, opts: { envName?: string |
     env: opts.envName ?? null,
     center_version: typeof mirror?.version?.center === 'string' ? mirror.version.center : null,
     pending_push: await pendingPushSoft(db, mirror?.push_watermark ?? null),
-    // سینک pull بر پایهٔ cursor است و «شمار رکورد در انتظار دریافتی» سمت مرکز شمرده می‌شود؛
-    // از نود برآورد قابل‌اعتمادی ندارد — صادقانه null (طرح: «مشخص نبودن خودش خطاست» ولی
-    // عددِ دروغین بدتر است؛ ردیف سینک پنل همین را با state نشان می‌دهد)
     pending_pull: null
   };
 

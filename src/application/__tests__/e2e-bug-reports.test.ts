@@ -1,9 +1,3 @@
-/**
- * e2e گزارش باگ به پشتیبانی CP (بازاعمال ۱.۲۵.۵۱؛ ۱.۲۵.۵۷ — چرخهٔ دوطرفه m8)
- * مسیرهای /api/bug-reports + چرخهٔ ارسال/دریافت @app/bug-report-forward با fetch ساختگی.
- * قرارداد CP m7+m8: POST /api/node/feedback — 201 تازه / 200 تکراری؛
- * GET /api/node/feedback/replies?since= — pull پاسخ پشتیبانی با کلید خود گزارش.
- */
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { createTestApp, asRole, type TestApp } from '../../test/harness';
 import type { Api } from '../../test/harness';
@@ -12,7 +6,7 @@ import { createDb } from '@core/db';
 import { createLogger } from '@core/logger';
 
 let app: TestApp;
-let api: Api; // مدیر
+let api: Api;
 let therapist: Api;
 
 function dataOf<T>(res: { body: unknown }): T {
@@ -102,7 +96,6 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     const fetchMock = vi.fn(async (url: string | URL, init?: RequestInit) => {
       calls.push({ url: String(url), init: init ?? {} });
       if (String(url).includes('/api/node/feedback/replies')) {
-        /* pull پاسخ‌ها — در این آزمون پاسخی نیست */
         return new Response(JSON.stringify({ ok: true, data: { server_time: '2026-11-10T08:00:01Z', items: [] } }), { status: 200 });
       }
       return new Response(JSON.stringify({ ok: true, data: { id: 'fb-x', duplicate: false } }), { status: 201 });
@@ -121,14 +114,12 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
       fetchFn: fetchMock as unknown as typeof fetch,
       now
     });
-    // چرخهٔ دوطرفه ۱.۲۵.۵۷: اول pull پاسخ‌ها، بعد سه POST — همه در همین دوره
     expect(res).toMatchObject({ status: 'done', sent: 3, failed: 0, pulled: 0 });
     expect(calls.length).toBe(4);
     expect(calls[0].url).toBe('https://network-control-plane.sanjeshm.workers.dev/api/node/feedback/replies');
     expect(calls[0].init.method).toBe('GET');
     const postCalls = calls.slice(1);
     expect(postCalls.every((c) => c.url === 'https://network-control-plane.sanjeshm.workers.dev/api/node/feedback')).toBe(true);
-    /* ترتیب هم‌ثانیه‌ها با id تصادفی است — گزارش بحرانی games را از میان سه بدنه پیدا کن */
     const bodies = postCalls.map((c) => JSON.parse(String(c.init.body)) as { areas: string[]; severity: string; created_at: string; page: string | null });
     const gamesIdx = bodies.findIndex((b) => b.severity === 'critical');
     expect(gamesIdx).toBeGreaterThanOrEqual(0);
@@ -138,7 +129,7 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     expect(headers['X-CP-Node-Version']).toBeTruthy();
     expect(bodies[gamesIdx].areas).toEqual(['games']);
     expect(bodies[gamesIdx].created_at).toBeTruthy();
-    expect(bodies[gamesIdx].page).toBeNull(); // در این آزمون page نفرستادیم
+    expect(bodies[gamesIdx].page).toBeNull();
 
     const list = dataOf<Array<{ status: string; forwarded_at: string | null }>>(
       await api.get('/api/bug-reports')
@@ -149,7 +140,6 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     const stamp = app.db
       .queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [BUG_REPORT_ATTEMPT_KEY]);
     expect(stamp).toBeTruthy();
-    /* مُهر since هم پیش رفته (pull موفق با server_time) */
     const since = await app.db
       .queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [BUG_REPORT_REPLY_SINCE_KEY]);
     expect(JSON.parse(since!.value)).toBe('2026-11-10T08:00:01Z');
@@ -184,14 +174,14 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     const first = await runBugReportForward({
       db: app.db, logger: createLogger('test'), config: cfg, fetchFn: fetchMock as unknown as typeof fetch, now: () => t1
     });
-    expect(first).toMatchObject({ status: 'done', failed: 2 }); // ردیف آزمون 500 + ردیف تازه هر دو در صف می‌مانند
+    expect(first).toMatchObject({ status: 'done', failed: 2 });
     const callsAfterFirst = fetchMock.mock.calls.length;
     const second = await runBugReportForward({
       db: app.db, logger: createLogger('test'), config: cfg, fetchFn: fetchMock as unknown as typeof fetch,
       now: () => new Date(t1.getTime() + 60_000)
     });
     expect(second).toEqual({ status: 'skipped' });
-    expect(fetchMock.mock.calls.length).toBe(callsAfterFirst); // fetch تازه‌ای نشده
+    expect(fetchMock.mock.calls.length).toBe(callsAfterFirst);
   });
 
   it('۱.۲۵.۵۷ — pull پاسخ پشتیبانی: آیتم‌ها با کلید خودِ گزارش UPSERT می‌شوند و مُهر since پیش می‌رود', async () => {
@@ -242,10 +232,8 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
     expect(after?.reply_by).toBe('پشتیبانی شبکه');
     expect(after?.reply_at).toBe('2026-11-10T11:30:00Z');
 
-    /* مُهر since = server_time — دورهٔ بعد فقط تازه‌ترها را می‌گیرد */
     const since = await app.db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [BUG_REPORT_REPLY_SINCE_KEY]);
     expect(JSON.parse(since!.value)).toBe('2026-11-10T12:00:00Z');
-    /* درگاه pull همان مسیر رسمی CP است (since ممکن است از دورهٔ قبل همراه بیاید) */
     expect(String(fetchMock.mock.calls[0][0]).startsWith('https://cp.example/api/node/feedback/replies')).toBe(true);
   });
 
@@ -259,7 +247,6 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
       const u = String(url);
       if (u.includes('/api/node/feedback/replies')) {
         seenSince = new URL(u).searchParams.get('since');
-        /* پاسخ قدیمی‌تر (۱۰:۰۰ < ۱۱:۳۰ فعلی) — گارد تازگی نباید ردیف را عوض کند */
         return new Response(
           JSON.stringify({
             ok: true,
@@ -284,12 +271,12 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
       now: () => new Date('2026-11-10T18:00:00Z')
     });
     expect(res).toMatchObject({ status: 'done' });
-    expect(seenSince).toBe('2026-11-10T12:00:00Z'); // مُهر دورهٔ قبل
+    expect(seenSince).toBe('2026-11-10T12:00:00Z');
 
     const after = dataOf<Array<{ id: string; reply_text: string | null }>>(
       await api.get('/api/bug-reports')
     ).find((x) => x.id === replied!.id);
-    expect(after?.reply_text).toBe('بررسی شد — در نسخهٔ بعد رفع می‌شود'); // متن تازه سرِ جایش
+    expect(after?.reply_text).toBe('بررسی شد — در نسخهٔ بعد رفع می‌شود');
   });
 
   it('۱.۲۵.۵۸ — Service Binding اولویت دارد: pull/push از binding.fetch می‌رود نه fetch عمومی (خطای ۱۰۴۲ هم‌زون)', async () => {
@@ -313,8 +300,8 @@ describe('چرخهٔ ارسال به CP — runBugReportForward', () => {
       now: () => new Date('2026-11-10T20:00:00Z')
     });
     expect(res).toMatchObject({ status: 'done', sent: 1, failed: 0 });
-    expect(calls.length).toBe(2); // ۱ pull + ۱ push — همه از binding
-    expect(calls[0].startsWith('https://cp.example/api/node/feedback/replies')).toBe(true); // since از دورهٔ قبل همراه است
-    expect(publicFetch).not.toHaveBeenCalled(); // fetch عمومی هرگز مصرف نشد
+    expect(calls.length).toBe(2);
+    expect(calls[0].startsWith('https://cp.example/api/node/feedback/replies')).toBe(true);
+    expect(publicFetch).not.toHaveBeenCalled();
   });
 });

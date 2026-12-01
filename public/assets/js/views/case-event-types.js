@@ -1,21 +1,13 @@
 import { api } from '../api.js';
 import { fa, formatJalaliDateTime } from '../format.js';
-import { el, icon, openModal, formModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, scienceNote, rowMenu, collapseRemove, flashNode, lockBtn } from '../ui.js'; /* ۱.۲۲.۰ — collapseRemove/flashNode/lockBtn برای جریان پیوسته */
+import { el, icon, openModal, formModal, confirmModal, toast, toastError, emptyState, errorState, skeletonState, scienceNote, rowMenu, collapseRemove, flashNode, lockBtn } from '../ui.js';
 import { TOOL_GUIDES } from '../clinical-content.js';
 import { session } from '../api.js';
 import { openChecklistSendModal, fillTargetOf } from '../case-events.js';
 import { TYPE_ICON_CHOICES, typeIconNode } from '../case-event-icons.js';
-/* ۱.۲۵.۶۰ — نظرسنجی خانواده‌ها به ماژول مستقل «#/family-surveys» منتقل شد (فقط مدیر)؛
-   این نما فقط فرم‌ساز است و تب نظرسنجی/کدهای آن از این‌جا حذف شده‌اند. */
 
 const CATEGORY_LABELS = { session: 'جلسه', checklist: 'چک‌لیست', note: 'یادداشت' };
 
-/* دسته‌بندی کشویی کتابخانهٔ فرم‌ها — خواست کارفرمای ۱.۲۷.۹۴: «۳۳+ فرم، فهرست تخت طولانی است؛
-   به دسته‌بندی کشویی با سربرگ فارسی نیاز داریم». از دل مقادیر واقعیِ موجودِ DB مشتق شده، نه
-   طبقه‌بندی موازی: هر کلید از خانوادهٔ واقعی کلیدها/کارکردش به یکی از هشت دستهٔ زیر می‌رود —
-   هیچ مقداری در DB عوض نمی‌شود و category='checklist' در نمره‌دهی، باتری و ارسال لینک
-   دست‌نخوردنی می‌ماند. قالب‌های سفارشی مرکز (t-*) و هر قالب آیندهٔ غیرسیستمی همیشه دستهٔ
-   خودشان را دارند؛ قالب سیستمی ناشناختهٔ آینده به سطل امن «پایش و پیگیری» می‌رود، نه گم‌شدن. */
 export const FORM_CATEGORY_ORDER = ['intake', 'sld', 'scales', 'family', 'monitor', 'comorbid', 'clinic', 'custom'];
 export const FORM_CATEGORY_LABELS = {
   intake: 'ورودی و سوابق',
@@ -27,16 +19,13 @@ export const FORM_CATEGORY_LABELS = {
   clinic: 'ثبت جلسه و جمع‌بندی درمانگر',
   custom: 'ابزارهای سفارشی مرکز'
 };
-/* نقشهٔ صریح کلیدهای واقعی seed (مایگریشن‌های 0029 تا 0105) — خوانا و قابل ممیزی، نه regex تاریک */
 const KEY_CATEGORY = {
-  // ورودی و سوابق — گفت‌وگوی اول/شرح‌حال و بستهٔ جامع غربالگری
   anamnesis: 'intake',
   'ce-anamnesis-v2': 'intake',
   'ce-anamnesis-v3': 'intake',
   'ce-comp-family-v2': 'intake',
   'ce-comp-teacher-v2': 'intake',
   legacy_assessment: 'intake',
-  // سنجش‌های SLD — چک‌لیست‌های ملاک خواندن/نوشتن/حساب + پروب‌های کوتاه درمانگر
   'ce-sld-read-v1': 'sld',
   'ce-sld-wri-v1': 'sld',
   'ce-sld-calc-v1': 'sld',
@@ -44,7 +33,6 @@ const KEY_CATEGORY = {
   'ce-probe-read-v1': 'sld',
   'ce-probe-write-v1': 'sld',
   'ce-probe-calc-v1': 'sld',
-  // مقیاس‌های استاندارد والد/معلم
   'sdq-parent': 'scales',
   'ce-sdq-p-v1': 'scales',
   'ce-sdq-t-v1': 'scales',
@@ -56,20 +44,16 @@ const KEY_CATEGORY = {
   'teacher-classroom': 'scales',
   'quick-multi-v1': 'scales',
   'ce-dcdq-v1': 'scales',
-  // خانواده و خانه — مشاهده/پایش در خانه و انطباق روزمره
   home_behavior: 'family',
   'ce-home-monitor-v2': 'family',
   'ce-id-adapt-v1': 'family',
-  // پایش و پیگیری — نظرسنجی‌ها و فرم پیگیری ۳–۶ماهه
   'ce-followup-3m-v1': 'monitor',
   'ce-survey-progress-v1': 'monitor',
   'ce-survey-discharge-v1': 'monitor',
   'ce-center-survey-v1': 'monitor',
-  // ابزارهای هم‌بودی و افتراق — چک‌لیست‌های ملاک DSM چندمنبعی
   'ce-asd-criteria-v1': 'comorbid',
   'ce-odd-criteria-v1': 'comorbid',
   'ce-speech-criteria-v1': 'comorbid',
-  // ثبت جلسه و جمع‌بندی درمانگر — وکسلر، کاردرمانی ذهنی، نتایج و لج‌ها
   'ce-ot-session-v1': 'clinic',
   'ce-rehab-adl-v1': 'clinic',
   'ce-rehab-cog-v1': 'clinic',
@@ -86,13 +70,12 @@ export function formCategoryOf(t) {
   if (!t || !t.isSystem) return 'custom';
   const key = String(t.key ?? '');
   if (KEY_CATEGORY[key]) return KEY_CATEGORY[key];
-  // قواعد خانوادهٔ کلید برای قالب‌های سیستمی آینده — همان منطق قبلی با دسته‌های تازه
   if (/^ce-(sld|probe)-/.test(key)) return 'sld';
   if (/(sdq|snap|scared|conners|dcdq|achenbach|quick-multi)/.test(key)) return 'scales';
   if (/-criteria(-|$)/.test(key)) return 'comorbid';
   if (/^ce-(survey|followup)/.test(key)) return 'monitor';
   if (t.category === 'session' || t.category === 'note') return 'clinic';
-  return 'monitor'; // سطل امن — هر چک‌لیست سیستمی ناشناخته = پایش/نظرسنجی
+  return 'monitor';
 }
 export function categoryGroups(types) {
   return FORM_CATEGORY_ORDER
@@ -106,7 +89,6 @@ export function typeMatchesFilter(t, f) {
     && (f.aud === 'all' || t.audience === f.aud || t.audience === 'both')
     && (!q || String(t.title ?? '').includes(q));
 }
-// — برچسب فارسی آیکون‌ها برای aria-label دکمه‌های انتخاب آیکون (title انگلیسیِ آیکون برای منطق انتخاب فعال باید بماند)
 const ICON_LABELS = {
   clipboard: 'برگهٔ فرم', puzzle: 'پازل', note: 'یادداشت', book: 'کتاب', edit: 'ویرایش',
   calculator: 'ماشین‌حساب', zap: 'برق', speech: 'گفتار', heart: 'قلب', activity: 'فعالیت',
@@ -124,18 +106,12 @@ const FIELD_TYPE_LABELS = {
 };
 const BAND_COLOR_LABELS = { ok: 'مطلوب (سبز)', warn: 'مرزی/هشدار (زرد)', danger: 'قابل توجه (قرمز)' };
 const BAND_TONES = { ok: 'success', warn: 'warning', danger: 'error' };
-/* هشت رنگ زیرمقیاس از توکن‌های hue (S3-11) — تعداد ۸ با SUBSCALES_MAX می‌خواند؛ در هر دو تم نسخهٔ درست خودش را می‌گیرد */
 const SUBSCALE_DOT_COLORS = ['var(--hue-1-strong)', 'var(--hue-7-strong)', 'var(--hue-4-strong)', 'var(--hue-2-strong)', 'var(--hue-5-strong)', 'var(--hue-8-strong)', 'var(--hue-6-strong)', 'var(--hue-3-strong)'];
 const SCALE_MAX_LIMIT = 10;
 const FIELD_OPTIONS_MAX = 12;
 const SUBSCALES_MAX = 8;
-const TYPE_DESCRIPTION_MAX = 1200; /* هم‌رقم TYPE_DESCRIPTION_MAX در src/domain/case-events/pure.ts — توضیح روایی قالب */
+const TYPE_DESCRIPTION_MAX = 1200;
 
-/* ۱.۲۷.۸۸ — ممیزی روان‌سنجی (quick wins): «کتابخانهٔ باتری» — بخش فقط-خواندنی بالای نما.
-   قالب‌های سیستمی باتری (بلوک‌های JSON باتری) با دستهٔ ۹‌گانهٔ batteryCategory گروه می‌شوند؛
-   هر ردیف: نام + چیپ مخاطب + شناسنامهٔ ابزار (مبدأ/هنجار — ستون‌های مایگریشن ۰۱۱۷).
-   قالب بی‌مبدأ «مبدأ ثبت‌نشده». برای همهٔ نقش‌های این نما فقط-خواندنی است و هیچ اکشنی ندارد.
-   ۱.۲۷.۱۰۴ — ردیف‌ها مرتب شدند: مخاطب همیشه فارسی، «مبدأ» و «هنجار» فقط وقتی ثبت شده‌اند. */
 const BATTERY_CATEGORY_ORDER = ['شناختی/هوش', 'توجه/اجرایی', 'حرکتی', 'زبان-گفتار', 'اجتماعی-هیجانی', 'رفتار/تنظیم', 'خودیاری والدین', 'غربگری', 'پروتکل درمانی'];
 const BATTERY_NO_SOURCE = 'مبدأ ثبت‌نشده';
 
@@ -197,10 +173,6 @@ function totalMax(fields, subscales) {
   return fields.filter((f) => !(f.subscaleId && excluded.has(f.subscaleId))).reduce((s, f) => s + itemMax(f), 0);
 }
 
-/* ۱.۲۷.۱۰۴ — «شناسنامهٔ مرتب» کارت فرم: هر ویژگی یک ردیف با برچسب فارسی ساده + مقدار فارسی؛
-   ردیف بی‌مقدار اصلاً برنمی‌گردد تا کارت خالی و بی‌دانه رندر نشود. کدهای خام (مخاطب family/teacher/both)
-   با نگاشت AUDIENCE_LABELS فارسی می‌شوند و مبدأ/هنجار عین متن فارسیِ شناسنامهٔ ابزار می‌آیند.
-   خالص و اکسپورت‌شده تا آزمون رفتاری front-form-groups-logic هم همان نگاشت‌ها را ببیند. */
 export function typeIdentityRows(t) {
   const isChecklist = t?.category === 'checklist';
   const fields = t?.fields ?? [];
@@ -248,40 +220,30 @@ export async function renderCaseEventTypes(container) {
   const tagName = new Map((tags ?? []).map((t) => [t.id, t.name]));
   const state = { tab: 'library', grp: 'all', aud: 'all', types, pending, tagName };
 
-  /* —— ۱.۲۲.۰ جریان پیوسته (زبان ۱.۱۹–۱.۲۱): شِلِ نما — سربرگ، تب‌ها، نوار فیلترهای
-     کتابخانه و ناحیه‌های فهرست — یک‌بار مونت می‌شود و هیچ اکشنی دیگر کل container را
-     با اسکلت rebuild نمی‌کند. ساخت/ویرایش/غیرفعال‌سازی/حذف قالب فقط همان کارت را پچ
-     (ctl.patch) یا جمع (ctl.remove) می‌کنند یا ناحیهٔ فهرست را بی‌صدا همگام می‌کنند
-     (ctl.quietSync)؛ یادآوری/لغو/حذف چک‌لیست هم فقط ناحیهٔ صف انتظار را. فیلتر
-     گروه/مخاطب/جستجو فقط ناحیهٔ فهرست را عوض می‌کند و چیپ‌ها درجا فعال می‌شوند —
-     ورودی جستجو دیگر هرگز بازسازی نمی‌شود، پس هک بازگرداندن مکان‌نما (searchRefocus)
-     حذف شد. اسکلت فقط روی مونت اولیه و خطای مرگبار بارگذاری. —— */
-  let gen = 0; // — گارد نسل قالب‌ها: پاسخ کهنهٔ درخواست قبلی نباید روی دادهٔ تازه بنشیند
-  let pendingGen = 0; /* ۱.۲۲.۲ (F11) — گارد نسل مستقل صف انتظار؛ درخواست قالب‌ها و صف همدیگر را دور نمی‌ریزند */
+  let gen = 0;
+  let pendingGen = 0;
 
   const head = el('div', { class: 'page-head' },
     el('div', {},
       el('div', { class: 'page-head__title' }, 'فرم‌ها و پرسش‌نامه‌ها — رویدادساز'),
       el('div', { class: 'page-head__desc' },
-        'فرم و پرسش‌نامهٔ استاندارد بسازید — با نمره‌گذاری، زیرمقیاس و تفسیر خودکار — و چک‌لیست را با یک کلیک برای خانواده و معلم در بله بفرستید.' /* H1 — بازنویسی انسانی: انباشت اصطلاح و «به‌علاوهٔ» حذف شد */
+        'فرم و پرسش‌نامهٔ استاندارد بسازید — با نمره‌گذاری، زیرمقیاس و تفسیر خودکار — و چک‌لیست را با یک کلیک برای خانواده و معلم در بله بفرستید.'
       )
     ),
-    el('button', { class: 'btn btn--primary', onclick: () => openTypeForm({ tagName, onSaved: () => ctl.quietSync() }) }, /* ۱.۲۲.۰ — جای قالب تازه را ترتیب سرور تعیین می‌کند */
+    el('button', { class: 'btn btn--primary', onclick: () => openTypeForm({ tagName, onSaved: () => ctl.quietSync() }) },
       icon('plus', 16), 'قالب جدید')
   );
 
-  /* ۱.۲۷.۴۰ — فرم‌ساز تعاملی از آیتم مستقل منو به تب سوم همین نما منتقل شد (خواست کارفرما،
-     هم‌الگوی ادغام صندوق ورودی در لیست انتظار ۱.۲۷.۳۸)؛ #/form-builder فقط ریدایرکت می‌ماند. */
-  const tabBtns = { /* ۱.۲۲.۰ — ارجاع تب‌ها برای تازه‌سازی شمارنده‌ها بدون rebuild */
+  const tabBtns = {
     library: tabBtn('library', `کتابخانهٔ فرم‌ها (${fa(types.filter((t) => t.active).length)})`),
     pending: tabBtn('pending', `در انتظار پاسخ (${fa(pending.length)})`),
-    builder: tabBtn('builder', 'فرم‌ساز تعاملی') /* ۱.۲۷.۴۰ */
-  }; /* ۱.۲۵.۶۰ — تب «نظرسنجی خانواده‌ها» حذف شد؛ ماژول مستقل #/family-surveys (فقط مدیر) */
+    builder: tabBtn('builder', 'فرم‌ساز تعاملی')
+  };
   const tabs = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', margin: '0 0 var(--sp-4)', flexWrap: 'wrap' } },
     tabBtns.library, tabBtns.pending, tabBtns.builder
   );
-  const TAB_INDEX = { library: 0, pending: 1, builder: 2 }; /* ۱.۲۷.۴۰ */
-  let builderStarted = false; /* ۱.۲۷.۴۰ — فرم‌ساز فقط بار اول lazy-import می‌شود؛ تعویض تب دوباره نمی‌سازد */
+  const TAB_INDEX = { library: 0, pending: 1, builder: 2 };
+  let builderStarted = false;
   function tabBtn(key, label) {
     return el('button', {
       class: `btn btn--sm ${state.tab === key ? 'btn--primary' : 'btn--soft'}`,
@@ -296,17 +258,15 @@ export async function renderCaseEventTypes(container) {
     const activeBtn = tabs.querySelectorAll('button')[TAB_INDEX[state.tab] ?? 0];
     activeBtn.classList.remove('btn--soft');
     activeBtn.classList.add('btn--primary');
-    renderBodyZone(); /* ۱.۲۲.۰ — تعویض تب فقط ناحیهٔ بدنه را جابه‌جا می‌کند؛ شِل دست‌نخورده */
+    renderBodyZone();
   }
 
-  /* ۱.۲۲.۰ — ناحیه‌های یک‌بارمونت: نوار فیلتر کتابخانه، فهرست قالب‌ها و صف انتظار */
   const libraryFilters = buildLibraryFilters();
-  /* ۱.۲۷.۸۸ — کتابخانهٔ باتری: فقط-خواندنی، بالای تب‌ها؛ با هر همگام‌سازی بی‌صدا تازه می‌شود */
   const batteryZone = el('div', {});
   paintBatteryZone();
   const listZone = el('div', {});
   const pendingZone = el('div', {});
-  const builderZone = el('div', {}); /* ۱.۲۷.۴۰ */
+  const builderZone = el('div', {});
   const body = el('div', {});
   container.replaceChildren(head, batteryZone, tabs, body);
   renderBodyZone();
@@ -320,7 +280,6 @@ export async function renderCaseEventTypes(container) {
       body.replaceChildren(libraryFilters, listZone);
       paintTypeZone();
     } else if (state.tab === 'builder') {
-      /* ۱.۲۷.۴۰ — فرم‌ساز تعاملی: ماژول لِیزی خودش می‌ماند (چانک جدا؛ eager ratchet دست نمی‌خورد) */
       body.replaceChildren(builderZone);
       if (!builderStarted) {
         builderStarted = true;
@@ -334,37 +293,30 @@ export async function renderCaseEventTypes(container) {
     }
   }
 
-  /* ۱.۲۲.۰ — شمارندهٔ تب‌ها پس از هر mutation تازه می‌شود (به‌جای rebuild کل نما) */
   function updateCounts() {
     tabBtns.library.textContent = `کتابخانهٔ فرم‌ها (${fa(state.types.filter((t) => t.active).length)})`;
     tabBtns.pending.textContent = `در انتظار پاسخ (${fa(state.pending.length)})`;
   }
 
-  /* فیلتر بخش فعال — همان منطق قبلی renderLibrary؛ فیلتر «دسته» به «گروه» کتابخانه ارتقا یافت */
   function matchesTypeFilter(t) {
     return typeMatchesFilter(t, state);
   }
 
-  /* ۱.۲۲.۰ — رندر «فقط ناحیهٔ فهرست قالب‌ها» از state محلی — بدون GET، بدون اسکلت، بدون پرش اسکرول
-     ۱.۲۷.۴۰ — خواست کارفرما: قالب‌های غیرفعال دیگر هیچ‌جا رندر نمی‌شوند (نه بخش جدا، نه کم‌رنگ)
-     ۱.۲۷.۹۴ — دسته‌های کشویی: هر دسته یک <details> با الگوی همان .pr-domain («گزارش پیشرفت» —
-       سربرگ + نشان تعداد + فلش). حالت باز/بستهٔ هر دسته در sessionStorage همین نشست می‌ماند؛
-       با جستجوی فعال، دسته‌های غیرخالی همه باز می‌شوند تا نتیجه پشت سرهم نباشد. */
   const LIB_OPEN_KEY = 'case-event-types.lib-open';
   function openCatsOf() {
     try {
       const raw = sessionStorage.getItem(LIB_OPEN_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
-    } catch { /* حافظهٔ نشست اختیاری است */ }
-    return { intake: true }; // پیش‌فرض: فقط «ورودی و سوابق» باز — بقیه جمع‌شده
+    } catch {}
+    return { intake: true };
   }
   function rememberOpenCat(id, open) {
     try {
       const cats = openCatsOf();
       cats[id] = open;
       sessionStorage.setItem(LIB_OPEN_KEY, JSON.stringify(cats));
-    } catch { /* حافظهٔ نشست اختیاری است */ }
+    } catch {}
   }
 
   function paintTypeZone() {
@@ -393,15 +345,13 @@ export async function renderCaseEventTypes(container) {
           const det = el('details', { class: 'pr-domain', dataset: { cat: g.id }, style: { margin: '0 0 var(--sp-4)' } },
             summary,
             el('div', { style: { padding: 'var(--sp-3) var(--sp-4)' } }, grid));
-          det.open = searchActive ? true : Boolean(openCats[g.id]); // جستجو → دسته‌های غیرخالی خودکار باز
+          det.open = searchActive ? true : Boolean(openCats[g.id]);
           det.addEventListener('toggle', () => rememberOpenCat(g.id, det.open));
           return det;
         }))
     );
   }
 
-  /* ۱.۲۲.۰ — پس از جمع‌شدن نرمِ یک کارت، اگر فهرست با state ناهم‌خوان شد حالت درستِ همان
-     ناحیه بی‌صدا بنشیند (بدون قطع انیمیشن) — ۱.۲۷.۴۰: بخش «غیرفعال» حذف شد */
   function ensureNonEmptyPaint() {
     setTimeout(() => {
       if (!listZone.isConnected) return;
@@ -414,13 +364,12 @@ export async function renderCaseEventTypes(container) {
     }, 320);
   }
 
-  /* ۱.۲۲.۰ — نوار فیلترهای کتابخانه (چیپ‌های گروه/مخاطب + جستجو) — یک‌بار ساخته می‌شود */
   function buildLibraryFilters() {
     const chip = (label, active, onClick, key = null) => el('button', {
       class: `chip ${active ? 'is-active' : ''}`,
       type: 'button',
-      'aria-pressed': String(active), /* S3-21 */
-      ...(key ? { dataset: { chip: key } } : {}), /* ۱.۲۲.۰ — کلید چیپ برای فعال‌سازی درجا */
+      'aria-pressed': String(active),
+      ...(key ? { dataset: { chip: key } } : {}),
       style: { cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' },
       onclick: onClick
     }, label);
@@ -434,7 +383,7 @@ export async function renderCaseEventTypes(container) {
     let searchTimer = null;
     searchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { state.q2 = searchInput.value.trim(); paintTypeZone(); }, 250); /* ۱.۲۲.۰ — فقط ناحیهٔ فهرست؛ گرهٔ input و مکان‌نما سرِ جایش می‌ماند */
+      searchTimer = setTimeout(() => { state.q2 = searchInput.value.trim(); paintTypeZone(); }, 250);
     });
 
     return el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: '0 0 var(--sp-4)', alignItems: 'center' } },
@@ -450,7 +399,6 @@ export async function renderCaseEventTypes(container) {
     );
   }
 
-  /* ۱.۲۲.۰ — تغییر فیلتر گروه/مخاطب: فقط ناحیهٔ فهرست رندر می‌شود؛ فعال‌بودن چیپ‌ها درجا عوض می‌شود */
   function setTypeFilter(kind, value) {
     if (kind === 'grp') state.grp = value;
     else state.aud = value;
@@ -462,11 +410,10 @@ export async function renderCaseEventTypes(container) {
     for (const b of libraryFilters.querySelectorAll('button[data-chip]')) {
       const on = b.dataset.chip === `grp:${state.grp}` || b.dataset.chip === `aud:${state.aud}`;
       b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on)); /* S3-21 */
+      b.setAttribute('aria-pressed', String(on));
     }
   }
 
-  /* ۱.۲۲.۰ — رندر «فقط ناحیهٔ صف انتظار» از state محلی */
   function paintPendingZone() {
     if (!pendingZone.isConnected) return;
     updateCounts();
@@ -484,18 +431,16 @@ export async function renderCaseEventTypes(container) {
     );
   }
 
-  /* ۱.۲۲.۰ — حذف نرم کارت از صف (لغو/حذف — پاسخ سرور کارت‌پذیر نیست): جمع‌شدن همان کارت */
   function removePending(id) {
     state.pending = state.pending.filter((x) => x.id !== id);
     updateCounts();
     const old = pendingZone.querySelector(`[data-id="${CSS.escape(String(id))}"]`);
     if (old) collapseRemove(old);
     setTimeout(() => {
-      if (pendingZone.isConnected && !pendingZone.querySelector('[data-id]')) paintPendingZone(); // حالت خالی پس از جمع‌شدن
+      if (pendingZone.isConnected && !pendingZone.querySelector('[data-id]')) paintPendingZone();
     }, 320);
   }
 
-  /* ۱.۲۲.۰ — همگام‌سازی بی‌صدای دادهٔ صف (پاسخ «ارسال» فقط شمارنده دارد) — بدون اسکلت */
   async function refreshPending() {
     const myGen = ++pendingGen;
     try {
@@ -509,30 +454,26 @@ export async function renderCaseEventTypes(container) {
     }
   }
   const ctl = {
-    /* ۱.۲۲.۰ — پچ درجای یک کارت از بدنهٔ پاسخ mutation — بدون GET، بدون اسکلت، بدون پرش اسکرول */
     patch(t) {
       updateCounts();
       const prev = state.types.find((x) => x.id === t?.id);
-      if (prev?.batteryCategory) paintBatteryZone(); /* ۱.۲۷.۸۸ — شناسنامهٔ ابزار باتری درجا تازه شود (پاسخ mutation شناسنامه را ندارد) */
+      if (prev?.batteryCategory) paintBatteryZone();
       if (!t?.id || !listZone.isConnected) { ctl.quietSync(); return; }
       state.types = state.types.map((x) => (x.id === t.id ? t : x));
       const old = listZone.querySelector(`[data-id="${CSS.escape(String(t.id))}"]`);
-      if (!old) { ctl.quietSync(); return; } // با فیلتر فعلی تازه وارد دید شده — همگام‌سازی بی‌صدا
-      // از فیلتر گروه/مخاطب/جستجو خارج شد (فقط کارت‌های فعال فیلتر می‌شوند — ۱.۲۷.۴۰: غیرفعال‌ها اصلاً رندر نمی‌شوند)
+      if (!old) { ctl.quietSync(); return; }
       if (t.active && !matchesTypeFilter(t)) { collapseRemove(old); ensureNonEmptyPaint(); return; }
-      if (Boolean(prev?.active) !== Boolean(t.active) || formCategoryOf(prev) !== formCategoryOf(t)) { paintTypeZone(); return; } // قالب غیرفعال شد یا دسته‌اش عوض شد → رندر تازهٔ فهرست
+      if (Boolean(prev?.active) !== Boolean(t.active) || formCategoryOf(prev) !== formCategoryOf(t)) { paintTypeZone(); return; }
       const fresh = typeCard(t);
       old.replaceWith(fresh);
       flashNode(fresh);
     },
-    /* ۱.۲۲.۰ — حذف کامل قالب (پاسخ {ok:true} بی‌داده): جمع‌شدن نرم همان کارت */
     remove(id) {
       state.types = state.types.filter((x) => x.id !== id);
       updateCounts();
       const old = listZone.querySelector(`[data-id="${CSS.escape(String(id))}"]`);
       if (old) { collapseRemove(old); ensureNonEmptyPaint(); }
     },
-    /* ۱.۲۲.۰ — همگام‌سازی بی‌صدا: GET قالب‌ها → فقط ناحیهٔ فهرست؛ سربرگ/تب‌ها/فیلترها دست‌نخورده */
     async quietSync() {
       const myGen = ++gen;
       try {
@@ -540,7 +481,7 @@ export async function renderCaseEventTypes(container) {
         if (myGen !== gen) return;
         state.types = res.data ?? [];
         updateCounts();
-        paintBatteryZone(); /* ۱.۲۷.۸۸ — شناسنامهٔ باتری با دادهٔ تازه */
+        paintBatteryZone();
         if (listZone.isConnected) paintTypeZone();
       } catch (err) {
         if (myGen === gen) toastError(err);
@@ -552,7 +493,7 @@ export async function renderCaseEventTypes(container) {
     const sentLine = p.sentCount > 0
       ? `ارسال: ${fa(p.sentCount)} بار — آخرین: ${formatJalaliDateTime(p.sentAt)}`
       : 'هنوز از پنل ارسال نشده — خانواده فقط از داخل بات می‌تواند آن را ببیند';
-    return el('div', { class: 'card', dataset: { id: String(p.id) } }, /* ۱.۲۲.۰ — data-id برای پچ/حذف درجای کارت */
+    return el('div', { class: 'card', dataset: { id: String(p.id) } },
       el('div', { class: 'card__body' },
         el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
           el('span', { class: 'typegrid__icon typegrid__icon--lg', style: { display: 'inline-flex' } }, typeIconNode(null, p.typeIcon, 20)),
@@ -563,17 +504,16 @@ export async function renderCaseEventTypes(container) {
         ),
         el('div', { class: 'cell-sub', style: { margin: 'var(--sp-2) 0' } },
           `ثبت: ${formatJalaliDateTime(p.occurredAt)} — ${sentLine}`),
-        /* UX-ممیزی فاز ۳: چهار دکمهٔ هم‌اندازه در هر کارت → یک CTA اصلی + منوی «⋯» با تفکیک مخرب‌ها */
         el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
           el('button', {
             class: 'btn btn--primary btn--sm',
-            onclick: async (e) => lockBtn(e.currentTarget, async () => { /* ۱.۲۲.۰ — قفل دکمه + همگام‌سازی بی‌صدای صف */
+            onclick: async (e) => lockBtn(e.currentTarget, async () => {
               try {
                 const res = await api.post(`/api/case-events/${p.id}/send`, { audience: p.typeAudience });
                 toast(res.data.sent > 0
                   ? `یادآوری برای ${fa(res.data.sent)} نفر ارسال شد`
                   : 'همین حالا ارسال شده — یک دقیقه بعد تلاش کنید', res.data.sent > 0 ? 'success' : 'warning');
-                refreshPending(); // — پاسخ سرور فقط شمارندهٔ ارسال دارد؛ فقط ناحیهٔ صف بی‌صدا همگام می‌شود
+                refreshPending();
               } catch (err) { toastError(err); }
             })
           }, icon('bell', 14), p.sentCount > 0 ? 'یادآوری دوباره' : 'ارسال پیام بله'),
@@ -587,7 +527,7 @@ export async function renderCaseEventTypes(container) {
                   try {
                     await api.post(`/api/case-events/${p.id}/cancel`, {});
                     toast('لغو شد');
-                    removePending(p.id); // ۱.۲۲.۰ — جمع‌شدن نرم همان کارت از صف (رویداد دیگر «در انتظار» نیست)
+                    removePending(p.id);
                   } catch (err) { toastError(err); }
                 } },
               isManager()
@@ -601,7 +541,7 @@ export async function renderCaseEventTypes(container) {
                     try {
                       await api.del(`/api/case-events/${p.id}`);
                       toast('رویداد حذف شد');
-                      removePending(p.id); // ۱.۲۲.۰ — جمع‌شدن نرم همان کارت از صف
+                      removePending(p.id);
                     } catch (err) { toastError(err); }
                   } }
                 : null
@@ -618,15 +558,15 @@ export async function renderCaseEventTypes(container) {
       .filter((x) => x.name);
     const isChecklist = t.category === 'checklist';
     const subscales = t.subscales ?? [];
-    return el('div', { class: 'card', dataset: { id: String(t.id) } }, /* ۱.۲۲.۰ — data-id برای پچ/حذف درجای کارت */
-      el('div', { class: 'card__body', style: { display: 'flex', flexDirection: 'column', height: '100%' } }, /* ۱.۲۷.۴۲ — فوتر کارت‌ها هم‌تراز */
+    return el('div', { class: 'card', dataset: { id: String(t.id) } },
+      el('div', { class: 'card__body', style: { display: 'flex', flexDirection: 'column', height: '100%' } },
         el('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-3)', flex: '1' } },
           el('div', {
             class: 'typegrid__icon typegrid__icon--lg',
             style: {
               width: '44px', height: '44px', borderRadius: 'var(--radius-sm)', flexShrink: '0',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: isChecklist ? 'var(--accent-soft)' : 'var(--surface-2)', /* fallback غلط آبی حذف (S3-22) */
+              background: isChecklist ? 'var(--accent-soft)' : 'var(--surface-2)',
               color: 'var(--primary)'
             }
           }, typeIconNode(t.category, t.icon, 22)),
@@ -635,18 +575,16 @@ export async function renderCaseEventTypes(container) {
               el('b', {}, t.title),
               el('span', { class: 'badge badge--neutral' }, CATEGORY_LABELS[t.category] ?? t.category),
               el('span', { class: `badge ${fillTargetOf(t).badgeClass}` }, fillTargetOf(t).badge)
-              /* ۱.۲۷.۴۰ — نشان «غیرفعال» حذف شد: قالب غیرفعال اصلاً رندر نمی‌شود */
             ),
-            /* ۱.۲۷.۱۰۴ — شناسنامهٔ مرتب: ردیف‌های برچسب‌دار فارسی؛ مقدار خالی اصلاً رندر نمی‌شود */
             el('div', { class: 'cell-sub', style: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: 'var(--sp-2)' } },
               ...typeIdentityRows(t).map((r) => el('div', { style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'baseline' } },
                 el('span', { style: { flexShrink: '0', fontWeight: '600' } }, `${r.label}:`),
                 el('span', { style: { minWidth: '0', overflowWrap: 'anywhere' } }, r.value)))),
             subscales.length > 0
               ? el('div', { style: { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap', marginTop: 'var(--sp-2)' } },
-                  ...subscales.slice(0, 4).map((s, i) => el('span', { /* ۱.۲۷.۴۲ — سقف نمایش چهار زیرمقیاس؛ بقیه با شمارنده */
+                  ...subscales.slice(0, 4).map((s, i) => el('span', {
                     class: 'chip',
-                    style: { fontSize: 'var(--fs-2xs)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } /* S3-12 */
+                    style: { fontSize: 'var(--fs-2xs)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }
                   },
                   el('span', { style: { width: '8px', height: '8px', borderRadius: '50%', background: SUBSCALE_DOT_COLORS[i % SUBSCALE_DOT_COLORS.length], display: 'inline-block' } }),
                   s.name + (s.excludeFromTotal ? ' (خارج از کل)' : ''))),
@@ -656,32 +594,29 @@ export async function renderCaseEventTypes(container) {
               : null,
             tagChips.length > 0
               ? el('div', { style: { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap', marginTop: 'var(--sp-2)' } },
-                  ...tagChips.slice(0, 4).map((x) => el('span', { class: 'chip', style: { fontSize: 'var(--fs-2xs)' } }, `#${x.name}`)), /* S3-12 */
+                  ...tagChips.slice(0, 4).map((x) => el('span', { class: 'chip', style: { fontSize: 'var(--fs-2xs)' } }, `#${x.name}`)),
                   tagChips.length > 4
                     ? el('span', { class: 'chip', title: tagChips.map((x) => '#' + x.name).join(' '), style: { fontSize: 'var(--fs-2xs)' } }, `+${fa(tagChips.length - 4)} بیشتر`)
                     : null)
               : null
           )
         ),
-        /* ۱.۲۷.۱۰۴ — «حذف پنجرهٔ فقط‌خواندنی»: اکشن اصلی کارت = ویرایش قالب (باز کردن همان ادیتور)؛
-           قالب سیستمی هم به همان ادیتور در حالت «مرور» می‌رود. پیش‌نمایش دید خانواده دیگر دکمهٔ کارت
-           نیست — آیتم فرعی منوی «⋯» است، با همان پیش‌نمایش فقط-خواندنی قبلی و برچسب روشن‌تر. */
         el('div', { style: { display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-3)', flexWrap: 'wrap', alignItems: 'center' } },
           el('button', {
             class: 'btn btn--primary btn--sm',
-            onclick: () => openTypeForm({ type: t, tagName: state.tagName, onSaved: (updated) => (updated ? ctl.patch(updated) : ctl.quietSync()) }) /* ۱.۲۲.۰ — پس از ذخیره، همان کارت درجا پچ می‌شود */
+            onclick: () => openTypeForm({ type: t, tagName: state.tagName, onSaved: (updated) => (updated ? ctl.patch(updated) : ctl.quietSync()) })
           }, icon('edit', 14), t.isSystem ? 'مرور قالب' : 'ویرایش قالب'),
           isChecklist && t.familyFillable && t.active
             ? el('button', {
                 class: 'btn btn--soft btn--sm',
                 onclick: () => openStudentPicker(t)
-              }, icon('zap', 14), `ارسال برای ${fillTargetOf(t).label}`) /* B6 — گیرندهٔ واقعی فرم خانواده/معلم است؛ «دانش‌آموز» فقط معرفی‌کنندهٔ پرونده است */
+              }, icon('zap', 14), `ارسال برای ${fillTargetOf(t).label}`)
             : null,
           rowMenu({
             label: `اقدامات بیشتر برای «${t.title}»`,
             items: [
               t.active
-                ? { icon: 'eye', label: 'پیش‌نمایش دید خانواده', onclick: () => openSavedPreview(t) } /* ۱.۲۷.۱۰۴ — فرعی شد؛ همان POST /public/case-events/preview با برچسب روشن‌تر */
+                ? { icon: 'eye', label: 'پیش‌نمایش دید خانواده', onclick: () => openSavedPreview(t) }
                 : null,
               t.active
                 ? { icon: 'x', label: 'غیرفعال‌سازی', danger: true, onclick: async () => {
@@ -690,7 +625,7 @@ export async function renderCaseEventTypes(container) {
                     try {
                       await api.post(`/api/case-events/types/${t.id}/deactivate`, {});
                       toast('قالب غیرفعال شد');
-                      ctl.quietSync(); // ۱.۲۲.۰ — پاسخ {ok:true} بی‌داده است؛ فقط ناحیهٔ فهرست بی‌صدا همگام می‌شود (کارت به بخش «غیرفعال» می‌رود)
+                      ctl.quietSync();
                     } catch (err) { toastError(err); }
                   } }
                 : null,
@@ -706,26 +641,23 @@ export async function renderCaseEventTypes(container) {
                     try {
                       await api.del(`/api/case-events/types/${t.id}`);
                       toast('قالب حذف شد');
-                      ctl.remove(t.id); // ۱.۲۲.۰ — جمع‌شدن نرم همان کارت
+                      ctl.remove(t.id);
                     } catch (err) { toastError(err); }
                   } }
                 : null
             ].filter(Boolean)
           })
         ),
-        // — : «پشتوانهٔ علمی و نحوهٔ استفاده» زیر هر کارت چک‌لیست
         scienceNote(TOOL_GUIDES[t.key])
       )
     );
   }
 
-  /* ۱.۲۷.۴۲ — پیش‌نمایش قالب ذخیره‌شده از خود کارت — همان POST /public/case-events/preview
-     که «پیش‌نمایش از نگاه خانواده» ادیتور می‌زند؛ این‌بار از تعریف ذخیره‌شدهٔ قالب */
   function openSavedPreview(t) {
     const hidden = (name, value) => el('input', { type: 'hidden', name, value });
     const definition = {
       title: t.title,
-      description: t.description ?? null, /* ۱.۲۷.۱۰۴ — توضیح روایی هم در پیش‌نمایش، عین فرم خانواده */
+      description: t.description ?? null,
       category: t.category,
       icon: t.icon ?? null,
       familyFillable: Boolean(t.familyFillable),
@@ -739,8 +671,6 @@ export async function renderCaseEventTypes(container) {
     };
     const form = el('form', { method: 'POST', action: '/public/case-events/preview', target: '_blank', style: { display: 'none' } },
       hidden('definition', JSON.stringify(definition)));
-    /* ۱.۲۷.۸۲ (ADR-005): فیلد مخفی توکن حذف شد — فرم هم‌مبدأ کوکی نشست را می‌فرستد و
-       سمت سرور previewStaffOf از کوکی fallback می‌گیرد */
     document.body.appendChild(form);
     form.submit();
     setTimeout(() => form.remove(), 2000);
@@ -748,7 +678,6 @@ export async function renderCaseEventTypes(container) {
 
   function openStudentPicker(type) {
     const results = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', margin: 'var(--sp-3) 0', maxHeight: '320px', overflowY: 'auto' } });
-    /* B5 — مودال بدون راهنما باز می‌شد: فقط یک input خالی؛ کاربر نمی‌دانست باید تایپ کند */
     const hint = el('p', { class: 'cell-sub', style: { margin: 'var(--sp-3) 0' } }, 'بخشی از نام یا کد ملی دانش‌آموز را بنویسید تا فهرست بگیرید.');
     results.replaceChildren(hint);
     const input = el('input', {
@@ -761,7 +690,6 @@ export async function renderCaseEventTypes(container) {
     async function search(q) {
       results.replaceChildren(el('p', { class: 'cell-sub' }, 'در حال جستجو…'));
       try {
-        /* B2 — سرور پارامتر «query» را می‌خواند نه «q»؛ با «q» فیلتر بی‌صدا بی‌اثر می‌شد (هم‌الگو: games-console.js) */
         const res = await api.get(`/api/students?query=${encodeURIComponent(q)}&page=1&pageSize=8`);
         const items = res.data?.items ?? res.data ?? [];
         if (items.length === 0) {
@@ -775,7 +703,7 @@ export async function renderCaseEventTypes(container) {
             style: { justifyContent: 'flex-start', width: '100%' },
             onclick: () => {
               closeModal();
-              openChecklistSendModal({ student: s, typeId: type.id, onSent: () => refreshPending() }); /* ۱.۲۲.۰ — شمارندهٔ صف و داده‌اش بی‌صدا تازه می‌شود */
+              openChecklistSendModal({ student: s, typeId: type.id, onSent: () => refreshPending() });
             }
           }, `${name}${s.class_name ? ` — ${s.class_name}` : ''}`);
         }));
@@ -786,7 +714,7 @@ export async function renderCaseEventTypes(container) {
     input.addEventListener('input', () => {
       clearTimeout(timer);
       const q = input.value.trim();
-      if (q.length < 2) { results.replaceChildren(hint); return; } /* B5 — بر گشت به راهنما */
+      if (q.length < 2) { results.replaceChildren(hint); return; }
       timer = setTimeout(() => search(q), 350);
     });
 
@@ -802,13 +730,10 @@ export async function renderCaseEventTypes(container) {
 function openTypeForm({ type = null, tagName = null, onSaved }) {
   const isEdit = Boolean(type);
   const isChecklistInit = isEdit ? type.category === 'checklist' : true;
-  /* ۱.۲۷.۱۰۴ — «حذف پنجرهٔ فقط‌خواندنی»: قالب سیستمی باتری سمت سرور قابل ویرایش نیست (is_system —
-     پیام ۴۰۹ سرویس: «تغییر ملاک فقط با نسخهٔ جدید سامانه»)؛ برای آن‌ها همین ادیتور حالت «مرور»
-     می‌سازد: همهٔ کنترل‌ها خاموش، بدون دکمهٔ ذخیره — پنجرهٔ جداگانهٔ فقط-خواندنی وجود ندارد. */
   const readOnly = Boolean(type?.isSystem);
   const st = {
     title: type?.title ?? '',
-    description: type?.description ?? '', /* ۱.۲۷.۱۰۴ — توضیح روایی قالب (فرم خانواده و پیش‌نمایش نشان می‌دهند) */
+    description: type?.description ?? '',
     category: type?.category ?? 'checklist',
     icon: TYPE_ICON_CHOICES.includes(type?.icon ?? '') ? type.icon : 'clipboard',
     familyFillable: type?.familyFillable ?? (isChecklistInit ? true : false),
@@ -817,9 +742,9 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     bands: isEdit && type.bands ? JSON.parse(JSON.stringify(type.bands)) : null,
     subscales: isEdit && type.subscales ? JSON.parse(JSON.stringify(type.subscales)) : null,
     tags: new Set(isEdit ? (type.tags ?? []) : []),
-    toolSource: type?.toolSource ?? '', /* ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — منبع/مرجع */
-    toolNorm: type?.toolNorm ?? '', /* ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار — هنجار سنی/روایی */
-    batteryCategory: type?.batteryCategory ?? null /* ۱.۲۷.۱۰۴ — دستهٔ باتری از رجیستری ممیزی روان‌سنجی (GET types) — فقط نمایش */
+    toolSource: type?.toolSource ?? '',
+    toolNorm: type?.toolNorm ?? '',
+    batteryCategory: type?.batteryCategory ?? null
   };
   const tagMap = tagName instanceof Map ? tagName : new Map(Object.entries(tagName ?? {}));
   const availableTags = [...tagMap.entries()].map(([id, name]) => ({ id, name }));
@@ -833,14 +758,14 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
           (closeModal) => el('button', { class: 'btn btn--ghost', onclick: closeModal }, 'بستن')
         ]
       : [
-          (closeModal) => el('button', { /* ۱.۲۵.۸۱ — خواست کارفرما: پیش‌نمایش از نگاه خانواده */
+          (closeModal) => el('button', {
             class: 'btn btn--soft',
             type: 'button',
             onclick: () => openFamilyPreview()
           }, icon('eye', 16), 'پیش‌نمایش از نگاه خانواده'),
           (closeModal) => el('button', {
             class: 'btn btn--primary',
-            onclick: (e) => lockBtn(e.currentTarget, () => save(closeModal)) /* ۱.۲۲.۲ (F12) — قفل مشغولی: دوبارکلیک قالب تکراری نمی‌سازد */
+            onclick: (e) => lockBtn(e.currentTarget, () => save(closeModal))
           }, icon('check', 16), isEdit ? 'ذخیره تغییرات' : 'ساخت قالب'),
           (closeModal) => el('button', { class: 'btn btn--ghost', onclick: closeModal }, 'انصراف')
         ]
@@ -851,10 +776,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
 
   function v(text) { return String(text ?? '').trim(); }
 
-  /* ۱.۲۷.۱۰۴ — «شناسنامهٔ پرسشنامه» — همهٔ ویژگی‌های شناسنامه‌ای در یک بخش بالای مودال:
-     عنوان، توضیح روایی، دسته، آیکون، پرکردن توسط خانواده/مخاطب، برچسب‌ها، مرجع ابزار و هنجار،
-     و دستهٔ باتری (از رجیستری ممیزی روان‌سنجی — فقط نمایش). حالت «قالب جدید» همین‌جا خالی
-     باز می‌شود و قابل پر کردن است. */
   function identitySection() {
     const titleInput = el('input', { class: 'input', type: 'text', value: st.title, placeholder: 'مثلاً: پرسش‌نامهٔ رفتار کودک — فرم خانواده', style: { width: '100%' } });
     titleInput.addEventListener('input', () => { st.title = titleInput.value; });
@@ -871,15 +792,15 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         el('button', {
           type: 'button',
           class: `iconpicker__btn${st.icon === name ? ' is-active' : ''}`,
-          dataset: { icon: name }, /* S3-15: کلید داخلی در dataset، نه در tooltip */
+          dataset: { icon: name },
           title: ICON_LABELS[name] ?? name,
           'aria-label': `آیکون ${ICON_LABELS[name] ?? name}`,
-          'aria-pressed': String(st.icon === name), /* S3-21 */
+          'aria-pressed': String(st.icon === name),
           onclick: () => {
             st.icon = name;
             for (const b of iconPicker.querySelectorAll('button')) {
               b.classList.toggle('is-active', b.dataset.icon === name);
-              b.setAttribute('aria-pressed', String(b.title === name)); /* S3-21 */
+              b.setAttribute('aria-pressed', String(b.title === name));
             }
           }
         }, icon(name, 17))
@@ -905,14 +826,13 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         'پرکنندهٔ این فرم: درمانگر — در پروندهٔ دانش‌آموز، همین‌جا در سایت باز و پر می‌شود (ثبت روی تایم‌لاین پرونده).'));
     }
 
-    /* برچسب‌های مرتبط — از بخش «۵)» پایین مودال به شناسنامه منتقل شد تا همهٔ شناسنامه یک‌جا باشد */
     const tagChips = availableTags.length === 0
       ? el('p', { class: 'cell-sub', style: { margin: 'var(--sp-1) 0' } }, 'برچسبی تعریف نشده است — برچسب‌های اختلال از بخش مدیریت برچسب‌ها اضافه می‌شوند.')
       : el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', margin: 'var(--sp-2) 0' } },
           ...availableTags.map((t) => el('button', {
             class: `chip ${st.tags.has(t.id) ? 'is-active' : ''}`,
             type: 'button',
-            'aria-pressed': String(st.tags.has(t.id)), /* S3-21 */
+            'aria-pressed': String(st.tags.has(t.id)),
             style: { cursor: 'pointer' },
             onclick: () => {
               if (st.tags.has(t.id)) st.tags.delete(t.id);
@@ -921,8 +841,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
             }
           }, `#${t.name}`)));
 
-    /* دستهٔ باتری — مقدار از رجیستری ممیزی روان‌سنجی (کلید قالب محور) می‌آید؛ ستون DB ندارد و
-       بدون مایگریشن قابل ذخیره نیست، پس فقط نمایش داده می‌شود (نه منوی انتخاب). */
     const batteryRow = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', fontSize: 'var(--fs-2xs)', color: 'var(--muted)', gridColumn: '1 / -1' } },
       'دستهٔ باتری (ممیزی روان‌سنجی)',
       el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-xs)', fontWeight: '600', color: 'var(--ink)' } },
@@ -937,8 +855,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
       rows,
       tagChips,
       el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-1)' } }, 'قالب برای دانش‌آموزانی که همین برچسب‌ها را دارند پیشنهاد خودکار می‌شود.'),
-      /* ۱.۲۷.۲۸ — M5 POLISH-3: شناسنامهٔ ابزار — منبع و هنجار سنی/روایی؛ اختیاری، در شناسنامهٔ
-         کارت کتابخانه هم نمایش داده می‌شود تا «این ابزار از کجاست» برای هر قالب صریح باشد. */
       el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--sp-3)', marginTop: 'var(--sp-2)' } },
         fieldWrap('مرجع ابزار (اختیاری — از کجا آمده؟)',
           el('textarea', { class: 'input', rows: 2, placeholder: 'مثلاً اداپتهٔ رسمی فارسی SDQ — یا «ساخت درون‌مرکزی»', oninput: (e) => { st.toolSource = e.target.value; } }, st.toolSource ?? '')),
@@ -949,7 +865,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     );
   }
 
-  /* ۱.۲۷.۱۰۴ — بنر «مرور قالب سیستمی»: چرا دکمهٔ ذخیره نیست و چه چیزی قابل تغییر نیست */
   function systemNotice() {
     return el('div', { style: { background: 'var(--accent-soft)', border: '1px solid var(--accent)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-3)' } },
       el('b', { style: { fontSize: 'var(--fs-xs)' } }, 'ابزار سیستمی باتری بالینی — مرور ساختار'),
@@ -1022,12 +937,12 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
         f.type === 'scale' ? el('span', { class: 'cell-sub' }, `تا ${fa(f.scaleMax ?? 3)}`) : null,
         f.type === 'select' && f.options?.length ? el('span', { class: 'cell-sub' }, `(${fa(f.options.length)} گزینه)`) : null,
         f.subscaleId && subName.has(f.subscaleId)
-          ? el('span', { class: 'chip', style: { fontSize: 'var(--fs-2xs)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } }, /* S3-12 */
+          ? el('span', { class: 'chip', style: { fontSize: 'var(--fs-2xs)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' } },
               el('span', { style: { width: '8px', height: '8px', borderRadius: '50%', background: dotColor, display: 'inline-block' } }),
               subName.get(f.subscaleId))
           : null,
         el('span', { style: { flex: 1 } }),
-        el('button', { class: 'btn btn--ghost btn--icon', title: 'بالا', 'aria-label': 'بالا', onclick: () => { if (i > 0) { [st.fields[i - 1], st.fields[i]] = [st.fields[i], st.fields[i - 1]]; rerender(); } } }, icon('chevU', 14)), /* I3: ↑ خام به آیکون */
+        el('button', { class: 'btn btn--ghost btn--icon', title: 'بالا', 'aria-label': 'بالا', onclick: () => { if (i > 0) { [st.fields[i - 1], st.fields[i]] = [st.fields[i], st.fields[i - 1]]; rerender(); } } }, icon('chevU', 14)),
         el('button', { class: 'btn btn--ghost btn--icon', title: 'پایین', 'aria-label': 'پایین', onclick: () => { if (i < st.fields.length - 1) { [st.fields[i + 1], st.fields[i]] = [st.fields[i], st.fields[i + 1]]; rerender(); } } }, icon('chevD', 14)),
         el('button', { class: 'btn btn--ghost btn--icon', title: 'ویرایش', 'aria-label': 'ویرایش', onclick: () => openFieldEditor(f, (nf) => { st.fields[i] = nf; rerender(); }) }, icon('edit', 14)),
         el('button', { class: 'btn btn--ghost btn--icon', title: 'حذف', 'aria-label': 'حذف', onclick: () => { st.fields.splice(i, 1); rerender(); } }, icon('x', 14))
@@ -1081,12 +996,11 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     );
   }
 
-  /* ۱.۲۷.۱۰۴ — بخش «۵) برچسب‌های مرتبط» به «شناسنامهٔ پرسشنامه» (بخش ۱) منتقل شد؛ شماره‌گذاری بخش‌ها بی‌پرش ماند. */
 
   function rerender() {
     if (!bodySlot) return;
     const parts = [];
-    if (readOnly) parts.push(systemNotice()); /* ۱.۲۷.۱۰۴ — بنر مرور قالب سیستمی، بالای شناسنامه */
+    if (readOnly) parts.push(systemNotice());
     parts.push(identitySection());
     if (st.category === 'checklist') {
       parts.push(subscalesSection(), fieldsSection(), bandsSection());
@@ -1097,8 +1011,6 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
   }
   rerender();
   if (readOnly) {
-    /* ۱.۲۷.۱۰۴ — حالت مرور قالب سیستمی: همهٔ کنترل‌های بدنهٔ مودال خاموش می‌شوند — هیچ تغییری
-       درون مودال ممکن نیست و دکمهٔ ذخیره هم وجود ندارد (اکشن‌های مودال فقط «بستن» دارند). */
     for (const node of bodySlot.querySelectorAll('input, select, textarea, button')) node.disabled = true;
   }
 
@@ -1109,18 +1021,16 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     );
   }
   function fieldWrap(label, inputEl, hint) {
-    return el('label', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', fontSize: 'var(--fs-2xs)', color: 'var(--muted)' } }, /* */
+    return el('label', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', fontSize: 'var(--fs-2xs)', color: 'var(--muted)' } },
       label, inputEl,
-      hint ? el('span', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)' } }, hint) : null /* S3-12 */
+      hint ? el('span', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)' } }, hint) : null
     );
   }
 
-  /* ۱.۲۵.۸۱ — تعریف قالب از حالت همین‌لحظهٔ ادیتور (حتی ذخیره‌نشده) — save و پیش‌نمایش
-     هر دو از همین یک سازنده می‌خوانند تا «پیش‌نمایش = عین چیزی که ذخیره می‌شود». */
   function definitionPayload() {
     return {
       title: v(st.title),
-      description: v(st.description) || null, /* ۱.۲۷.۱۰۴ — توضیح روایی قالب */
+      description: v(st.description) || null,
       category: st.category,
       icon: v(st.icon) || null,
       familyFillable: st.category === 'checklist' ? Boolean(st.familyFillable) : false,
@@ -1129,15 +1039,11 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
       subscales: st.category === 'checklist' ? (st.subscales && st.subscales.length > 0 ? st.subscales : null) : null,
       tags: [...st.tags],
       audience: st.category === 'checklist' ? st.audience : 'family',
-      toolSource: v(st.toolSource) || null, /* ۱.۲۷.۲۸ — M5: شناسنامهٔ ابزار */
+      toolSource: v(st.toolSource) || null,
       toolNorm: v(st.toolNorm) || null
     };
   }
 
-  /* ۱.۲۵.۸۱ — «پیش‌نمایش از نگاه خانواده» (خواست کارفرما): تعریفِ در حال طراحی با فرم POST
-     در تب تازه باز می‌شود؛ صفحهٔ بازشده عین فرم خانواده است و پر کردنش هیچ جایی ذخیره
-     نمی‌شود (تحلیل خالص سمت سرور). فرم مخفی = تنها راه گذاشتن تعریف بزرگ در بدنهٔ POST
-     با تب تازه؛ ۱.۲۷.۸۲ (ADR-005) — احراز با کوکی نشست هم‌مبدأ است و هیچ توکنی در بدنه یا هدر نمی‌رود. */
   function openFamilyPreview() {
     if (v(st.title).length < 2 || st.fields.length === 0) {
       toast('برای پیش‌نمایش، عنوان قالب و حداقل یک آیتم لازم است', 'error');
@@ -1146,7 +1052,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     const hidden = (name, value) => el('input', { type: 'hidden', name, value });
     const form = el('form', { method: 'POST', action: '/public/case-events/preview', target: '_blank', style: { display: 'none' } },
       hidden('definition', JSON.stringify(definitionPayload())));
-    document.body.appendChild(form); // ۱.۲۷.۸۲ (ADR-005): توکن مخفی حذف شد — احراز با کوکی نشست
+    document.body.appendChild(form);
     form.submit();
     setTimeout(() => form.remove(), 2000);
   }
@@ -1169,7 +1075,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
     const payload = definitionPayload();
     try {
       if (isEdit) {
-        const res = await api.patch(`/api/case-events/types/${type.id}`, payload); /* ۱.۲۲.۰ — بدنهٔ پاسخ سرور برای پچ درجای همان کارت */
+        const res = await api.patch(`/api/case-events/types/${type.id}`, payload);
         toast('قالب به‌روزرسانی شد', 'success');
         onSaved?.(res?.data);
       } else {
@@ -1253,7 +1159,7 @@ function openTypeForm({ type = null, tagName = null, onSaved }) {
           `باندها صعودی‌اند؛ سقف آخرین باند باید برابر ماکسیمم (${fa(expectedMax)}) باشد. رنگ هر باند و توصیهٔ آن در تفسیر خودکار نتیجه می‌آید.`),
         list,
         rows.length < 5
-          ? el('button', { class: 'btn btn--soft btn--sm', style: { marginTop: 'var(--sp-2)' }, onclick: () => { rows.push({ max: expectedMax, label: 'باند جدید', color: 'warn', advice: '' }); rerender(); } }, icon('plus', 14), 'باند جدید') /* S3-19 */
+          ? el('button', { class: 'btn btn--soft btn--sm', style: { marginTop: 'var(--sp-2)' }, onclick: () => { rows.push({ max: expectedMax, label: 'باند جدید', color: 'warn', advice: '' }); rerender(); } }, icon('plus', 14), 'باند جدید')
           : null
       );
     }

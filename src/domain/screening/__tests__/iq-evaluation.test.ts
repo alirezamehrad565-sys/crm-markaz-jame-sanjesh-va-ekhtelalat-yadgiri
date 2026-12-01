@@ -5,7 +5,7 @@ import { schoolYearOfYmd } from '@core/shared';
 const data = <T>(res: { body: unknown }): T => (res.body as { data: T }).data;
 
 const todayYmd = (): string => {
-  const t = new Date(Date.now() + 210 * 60_000); // امروز تهران (+۳:۳۰)
+  const t = new Date(Date.now() + 210 * 60_000);
   return t.toISOString().slice(0, 10);
 };
 
@@ -74,7 +74,7 @@ describe('نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشن�
     });
     expect(res.status).toBe(200);
     const d = data<{ id: string; resultOption: number; autismReferral: boolean; leiterScore: number | null; wechslerVerbalScore: number | null }>(res);
-    expect(d.id).toBe(first.id); // — ردیف دوم ساخته نشد؛ همان ردیف ویرایش شد
+    expect(d.id).toBe(first.id);
     expect(d.resultOption).toBe(5);
     expect(d.autismReferral).toBe(false);
     expect(d.leiterScore).toBeNull();

@@ -1,9 +1,3 @@
-/**
- * گیت ساختاری ۱.۲۷.۸۰ (sdt157 — بستن architecture-001 رجیستری ممیزی): تفکیک سه نقشِ
- * api-routing. createApp باریک است (نه سرویس می‌سازد، نه هندلر منطق‌دار دارد)؛ ترکیب در
- * composition، میان‌افزار سراسری در middleware، رجیستری مسیرها در routes — با ترتیبِ
- * قطعیِ چیدمان: عمومی → گیت → محافظت‌شده. افزودن ماژول دامنه فقط یک ورودی به routes.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,7 +17,7 @@ describe('گیت ساختاری api-routing (architecture-001) — ۱.۲۷.۸۰'
     expect(index).toContain('installGlobalMiddleware(app, services)');
     expect(index).toContain('registerPublicRoutes(app, services, deps)');
     expect(index).toContain('registerProtectedRoutes(app, services, deps)');
-    expect(index).toContain('__services'); // قرارداد تستی حفظ شده
+    expect(index).toContain('__services');
   });
 
   it('② composition root: سرویس‌های دو-ناقلهٔ سابق و تجمیع KPI این‌جا ساخته می‌شوند', () => {
@@ -38,7 +32,7 @@ describe('گیت ساختاری api-routing (architecture-001) — ۱.۲۷.۸۰'
   it('③ میان‌افزار: ماسک مسیر (security-005) و سقف GET توکن‌دار (security-008) این‌جایند', () => {
     expect(middleware).toContain("import { maskSensitivePath } from '@core/shared/log-mask'");
     expect(middleware).toContain('path: maskSensitivePath(c.req.path)');
-    expect(middleware).not.toMatch(/path:\s*c\.req\.path[,}]/); // فرمِ خام بازنگشته
+    expect(middleware).not.toMatch(/path:\s*c\.req\.path[,}]/);
     expect(middleware).toContain('parseTokenGetRateLimitPerMin');
     expect(middleware).toContain("tokenGetLimiter.allow(`tg:${perMin}:${ip}`");
   });
@@ -65,8 +59,8 @@ describe('گیت ساختاری api-routing (architecture-001) — ۱.۲۷.۸۰'
   });
 
   it('⑥ import scoring از لایهٔ مسیریابی بیرون کشیده شد — فقط در kpi-source است', () => {
-    expect(read('src/application/dashboard/kpi-source.ts')).toContain("from '@core/scoring/scoring.js'"); /* architecture-006 ۱.۲۷.۸۴ */
+    expect(read('src/application/dashboard/kpi-source.ts')).toContain("from '@core/scoring/scoring.js'");
     expect(read('src/application/dashboard/kpi-source.ts')).toContain('scoringBoardForEnv');
-    expect(index + routes + composition + middleware).not.toContain('worker/scoring'); /* src هرگز به worker/ import نمی‌کند */
+    expect(index + routes + composition + middleware).not.toContain('worker/scoring');
   });
 });

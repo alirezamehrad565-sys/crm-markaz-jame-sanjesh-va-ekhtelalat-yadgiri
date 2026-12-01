@@ -1,33 +1,16 @@
-// engine.js — موتور صورت‌بندی مورد (Case Formulation) — استخراج‌شده از باندل (کامیت 365d103).
-//
-// بدنهٔ توابع، ثابت‌ها و متن‌های فارسی دست‌نخورده از باندل آمده‌اند؛ تفاوت‌ها:
-//   ۱. شیم‌های نام (__name/__name2) همین‌جا تعریف می‌شوند — فقط متادیتای name تابع را ست می‌کنند؛
-//   ۲. جدول‌های وابستگی مشترک با کامنتِ مبدأ کپی شده‌اند (در باندل متغیر سراسری بودند)؛
-//   ۳. بلاک export در انتهای فایل اضافه شده است.
-//   ۴. ۱.۲۵.۰۶ — پایان fork: قواعد DSM و برش‌های پرسشنامه از موتور بالینی زنده import می‌شوند
-//      (rules.ts/instruments.ts) تا هر اصلاح بالینی یک‌جا اعمال شود — نسخهٔ کپی‌شده حذف شد.
-//
-// API عمومی: formulateCase(evidence, options) → JSON صورت‌بندی
-//   evidence = { events, wechsler, ot, gates, child } — همان شیئی که سرویسِ مسیر
-//   case-formulation برای پرونده می‌سازد؛ options.now برای زمان‌گذاری قابل تزریق است.
-
-// ── ۱.۲۵.۰۶ — منبع یگانهٔ قواعد و برش‌ها (پایان نسخهٔ کپی‌شده) ──
 import { rulesOf, ODD_MIN_FULL_CRITERIA, ASD_B_FULL_CRITERIA } from '../clinical-engine/rules.ts';
 import { SNAP_IV_CUTOFFS, SCARED_CUTOFFS, DCDQ_WARN_CEILING, dcdqDangerCutoffFor } from '../clinical-engine/instruments.ts';
 
-// ── شیم‌های نام اس‌بیلد (فقط متادیتای name تابع) ──
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 var __name2 = __name;
 
-// ── وابستگی مشترک: فرمترِ رقم فارسی ──
 function faNum5(s) {
   return String(s).replace(/[0-9]/g, (d) => "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9"[Number(d)]);
 }
 __name(faNum5, "faNum5");
 __name2(faNum5, "faNum");
 
-// ── وابستگی مشترک: نُرم‌های پروزبانهٔ خوانش — صدک ۵۰ ──
 var WCPM_NORM_50TH = {
   "\u0627\u0648\u0644": 60,
   "\u062F\u0648\u0645": 89,
@@ -59,9 +42,7 @@ var DIGITS_2MIN_NORM = {
   "\u0647\u0634\u062A\u0645": 55
 };
 
-// ── قواعد DSM (autism/odd) و rulesOf از ../clinical-engine/rules.ts می‌آیند — fork حذف شد (۱.۲۵.۰۶) ──
 
-// ── ENGINE REGION (verbatim from worker/bundle.js lines 29109-30981) ──
 var CONSTRUCT_KEYS = [
   "attention_exec",
   "externalizing",
@@ -108,7 +89,6 @@ var OT_MIN_SCORED = 4;
 var OT_AGE_DELAY_YEARS = 2;
 var REHAB_HIGH_MEAN = 2.5;
 var REHAB_WARN_MIN_MEAN = 1.5;
-/* ۱.۲۵.۰۶ — برش‌ها از منبع یگانه (instruments.ts)؛ نام‌های محلی برای دست‌نخوردگی بدنه حفظ شد */
 var SNAP_CUTOFFS = SNAP_IV_CUTOFFS;
 var SCARED_DANGER = SCARED_CUTOFFS.danger;
 var SCARED_WARN_MIN = SCARED_CUTOFFS.warnMin;
@@ -119,7 +99,7 @@ var CRITERIA_CUTOFFS = {
   speech: { danger: 16, warn: 11 },
   odd: { danger: 11, warn: 7 }
 };
-var ODD_MIN_FULL_CRITERIA2 = ODD_MIN_FULL_CRITERIA; /* ۱.۲۵.۰۶ — از rules.ts */
+var ODD_MIN_FULL_CRITERIA2 = ODD_MIN_FULL_CRITERIA;
 var ASD_B_FULL_CRITERIA2 = ASD_B_FULL_CRITERIA;
 var SDQ_PROS_WEAK_MAX = 4;
 var TOOL_SOURCE = {
@@ -298,7 +278,7 @@ __name2(criteriaMetFor, "criteriaMetFor");
 function oddRuleActive(event) {
   if (!event)
     return false;
-  const full = criteriaMetFor("ce-odd-criteria-v1", ["odd.a1", "odd.a2", "odd.a3", "odd.a4", "odd.a5", "odd.a6", "odd.a7", "odd.a8"] /* ۱.۲۵.۰۶ — ملاک هشتم (oA6→odd.a6) بازگشت */, event);
+  const full = criteriaMetFor("ce-odd-criteria-v1", ["odd.a1", "odd.a2", "odd.a3", "odd.a4", "odd.a5", "odd.a6", "odd.a7", "odd.a8"], event);
   return full >= ODD_MIN_FULL_CRITERIA2;
 }
 __name(oddRuleActive, "oddRuleActive");
@@ -404,8 +384,6 @@ function mapScared(rows, event) {
 __name(mapScared, "mapScared");
 __name2(mapScared, "mapScared");
 function mapDcdq(rows, event, ageYears) {
-  /* ۱.۲۵.۰۶ — باند سنی: مرز خطر از dcdqDangerCutoffFor(سن) (m176: ۵-۷→۳۱ · ۸-۹→۴۰ · ۱۰-۱۵→۴۲)
-     وقتی سن و نمرهٔ کل هر دو موجودند؛ وگرنه مثل قبل باند نمایشی DB (totalColor). */
   let c = totalColor(event);
   const score = event.analysis?.score;
   if (ageYears !== undefined && ageYears !== null && typeof score === "number") {
@@ -632,9 +610,6 @@ function anamnesisTextFor(construct) {
 }
 __name(anamnesisTextFor, "anamnesisTextFor");
 __name2(anamnesisTextFor, "anamnesisTextFor");
-/* 1.25.59 — هم‌قراردادسازی ورودی‌های تازه با صورت‌بندی: شرح‌حال نسخهٔ ۳ (ساخت‌یافته)،
-   ارزیابی عملکردی FX (ثبت درمانگر) و پایش خانهٔ نسخهٔ ۲ (هشت زیرمقیاس = هشت سازهٔ همین موتور).
-   تا پیش از این، سه ورودی اصلی پرونده در جمع‌بندی تشخیصی هیچ نقشی نداشتند. */
 var ANAM3_CONCERN_FIELDS = [
   { key: "attention_concern", construct: "attention_exec", fa: "توجه و تمرکز" },
   { key: "hyper_concern", construct: "externalizing", fa: "بی‌قراری و شتاب‌زدگی" },
@@ -667,10 +642,9 @@ function anamnesis3SeverityOf(value) {
   if (!value) return null;
   if (value.includes("زیاد") || value.includes("بیشتر روزها")) return "high";
   if (value.includes("متوسط")) return "mid";
-  return null; // «کم/گاهی» برای جمع‌بندی بی‌سروصدا رد می‌شود — نویز نمی‌سازد
+  return null;
 }
 function mapAnamnesisV3(rows, event, ctx) {
-  /* گویه‌های نگرانی ساخت‌یافته — مستقیم به سازهٔ هم‌نام می‌نشیند */
   for (const f of ANAM3_CONCERN_FIELDS) {
     const sev = anamnesis3SeverityOf(payloadField(event, f.key));
     if (!sev) continue;
@@ -681,7 +655,6 @@ function mapAnamnesisV3(rows, event, ctx) {
       textFa: `در شرح‌حال، نگرانی خانواده از ${f.fa} ${sev === "high" ? "زیاد گزارش شده است." : "متوسط گزارش شده است."}`
     });
   }
-  /* همان چرخهٔ کلیدواژهٔ متن آزاد نسخهٔ ۲ — کلیدهای مشترک (chief_complaint/weak_subjects/development) */
   for (const [constructKey, keywords] of Object.entries(ANAMNESIS_KEYWORDS)) {
     const fields = ANAM_FIELD_MAP[constructKey] ?? ["chief_complaint"];
     const text = payloadText2(event, fields);
@@ -690,7 +663,6 @@ function mapAnamnesisV3(rows, event, ctx) {
       addRow(rows, { construct: constructKey, toolId: event.toolKey, signal: "anamnesis_kw", weight: 1, danger: false, sourceType: TOOL_SOURCE[event.toolKey], textFa: anamnesisTextFor(constructKey) });
     }
   }
-  /* پرچم‌های قرمز و زمینه — از فیلدهای ساخت‌یافتهٔ همان نسخهٔ ۳ */
   const medical = payloadField(event, "medical");
   const dev = payloadField(event, "development");
   const cc = payloadField(event, "chief_complaint");
@@ -714,7 +686,7 @@ function mapRehabFx(rows, event) {
   let weak = 0;
   for (const f of flags) {
     const spec = FX_DOMAIN_FA[f.key];
-    if (!spec) continue; // پرچم توالی داستان و غیره بدون سازهٔ مستقیم
+    if (!spec) continue;
     const isWeak = String(f.label ?? "").includes("ضعف");
     if (isWeak) weak += 1;
     addRow(rows, {
@@ -733,7 +705,7 @@ function mapHomeMonitor(rows, event) {
   const source = TOOL_SOURCE[event.toolKey] ?? "parent";
   for (const s of event.analysis?.subscaleScores ?? []) {
     const fa = HOME_MONITOR_FA[s.id];
-    if (!fa) continue; // زیرمقیاس ناشناخته (مثلاً فرم دستی) — بی‌سروصدا رد می‌شود
+    if (!fa) continue;
     const c = subscaleColor(event, s.id);
     if (c === "danger") {
       addRow(rows, { construct: s.id, toolId: event.toolKey, signal: `home_mon_${s.id}_danger`, weight: 1, danger: true, sourceType: source, textFa: `در پایش خانه، کانون «${fa}» پررنگ گزارش شده است.` });
@@ -746,8 +718,6 @@ __name(mapHomeMonitor, "mapHomeMonitor");
 __name2(mapHomeMonitor, "mapHomeMonitor");
 function normalizeEvents(events, opts = {}) {
   const latest = latestPerTool2(events);
-  /* ۱.۲۵.۵۹ — دو کلید SDQ والد (قدیم/جدید) هرگز با هم نمره نمی‌خورند — تازه‌تر برنده است
-     تا جابه‌جایی از sdq-parent به ce-sdq-p-v1 دوبار‌شماری نسازد */
   const sdqNew = latest.get("ce-sdq-p-v1");
   const sdqOld = latest.get("sdq-parent");
   if (sdqNew && sdqOld) {
@@ -1027,8 +997,6 @@ function injectWechsler(result) {
   if (fsiqVal !== null && fsiqVal >= IQ_GIFTED_FSIQ || gaiVal !== null && gaiVal >= IQ_GIFTED_FSIQ) {
     rows.push({ construct: "general_cog", toolId: WECHSLER_TOOL, signal: "wisc_iq_gifted", weight: 1, danger: false, sourceType: "examiner", textFa: "\u0638\u0631\u0641\u06CC\u062A \u0634\u0646\u0627\u062E\u062A\u06CC \u06A9\u0644\u06CC \u0628\u0627\u0644\u0627\u062A\u0631 \u0627\u0632 \u062D\u062F \u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0633\u062A." });
   }
-  // outcomes/main/comorbid موتور قدیم خوانده نمی‌شوند؛ حوزه‌های ضعیف خودشان
-  // روان‌سنجی‌اند (شاخص < ۸۵) و مستقیم به سازه‌ها تزریق می‌شوند.
   const weakDomainsFa = result.weakDomains ?? [];
   if (weakDomainsFa.length > 0) {
     const map = [
@@ -1690,7 +1658,6 @@ function pickNextActions(input, norm, levels, redFlags, wInj, divergences) {
   if (input.gates && !input.gates.gates.find((g) => g.key === "skills")?.done) {
     add({ priority: 2, actionFa: "\u067E\u0631\u0648\u0641\u0627\u06CC\u0644 \u0645\u0647\u0627\u0631\u062A\u06CC \u06A9\u0627\u0631\u062F\u0631\u0645\u0627\u0646\u06CC \u062A\u0627 \u062D\u062F\u0627\u0642\u0644 \u06F3 \u0645\u0647\u0627\u0631\u062A \u062F\u0631 \u0647\u0631 \u06F7 \u062D\u06CC\u0637\u0647 \u062A\u06A9\u0645\u06CC\u0644 \u0634\u0648\u062F.", toolId: OT_PROFILE_TOOL, reasonFa: "\u067E\u06CC\u0634\u200C\u0646\u06CC\u0627\u0632 \u0642\u0627\u0639\u062F\u0647\u0654 \u062D\u06CC\u0637\u0647\u0654 \u0639\u0642\u0628\u200C\u0645\u0627\u0646\u062F\u0647." });
   }
-  /* ۱.۲۵.۵۹ — حلقهٔ بازگشت جمع‌بندی: کانون درگیر → پیشنهاد پایش خانهٔ نسخهٔ ۲ و ارزیابی عملکردی FX */
   if (atLeastLevel(levels, "attention_exec", "\u0645\u0631\u0632\u06CC") && !present.has("ce-home-monitor-v2")) {
     add({ priority: 2, actionFa: "\u0641\u0631\u0645 \u067E\u0627\u06CC\u0634 \u062F\u0631 \u062E\u0627\u0646\u0647 (\u0646\u0633\u062E\u0647\u0654 \u06F2) \u0628\u0631\u0627\u06CC \u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0627\u0631\u0633\u0627\u0644 \u0634\u0648\u062F \u2014 \u06A9\u0627\u0646\u0648\u0646\u200C\u0647\u0627\u06CC \u062F\u0631\u06AF\u06CC\u0631 \u067E\u0631\u0648\u0646\u062F\u0647\u060C \u062F\u0631 \u0627\u0628\u062A\u062F\u0627\u06CC \u0641\u0631\u0645 \u0639\u0644\u0627\u0645\u062A \u0645\u06CC\u200C\u062E\u0648\u0631\u0646\u062F.", toolId: "ce-home-monitor-v2", reasonFa: "\u062C\u0645\u0639\u200C\u0628\u0646\u062F\u06CC \u06A9\u0627\u0646\u0648\u0646 \u062F\u0631\u06AF\u06CC\u0631 \u062F\u0627\u0631\u062F\u061B \u067E\u0627\u06CC\u0634 \u062E\u0627\u0646\u0647\u0654 \u0647\u0645\u200C\u0633\u0627\u0632\u0647 \u0631\u0648\u0634\u0646\u0627\u06CC\u06CC \u0645\u06CC\u200C\u062F\u0647\u062F." });
   }
@@ -1769,7 +1736,7 @@ __name(suggestMonitoring, "suggestMonitoring");
 __name2(suggestMonitoring, "suggestMonitoring");
 function buildCaseFormulation(input, options = {}) {
   const now = options.now ?? (() => /* @__PURE__ */ new Date());
-  const norm = normalizeEvents(input.events, { ageYears: input.child.ageYears }); /* ۱.۲۵.۰۶ */
+  const norm = normalizeEvents(input.events, { ageYears: input.child.ageYears });
   const wInj = injectWechsler(input.wechsler);
   const rows = [...norm.rows, ...wInj.rows];
   const otStatuses = otDomainStatuses(input.ot, input.child.ageYears);
@@ -1935,8 +1902,6 @@ function wechslerFromEvent(payload) {
     flags: [],
     weakDomains: [],
     monitoringInterval: ""
-    // کلیدهای legacy (hypotheses/answers/queue/outcomes/main/comorbid/binaryScenarios/treatments)
-    // از شکل دستی حذف شدند؛ رویدادهای قدیمیِ D1 دست‌نخورده‌اند و injectWechsler دیگر آن‌ها را نمی‌خواند.
   };
 }
 __name(wechslerFromEvent, "wechslerFromEvent");
@@ -1970,7 +1935,6 @@ __name2(ageYearsFromBirthDate, "ageYearsFromBirthDate");
 
 
 
-// ── exports (additive; no bundle counterpart) ──
 export { buildCaseFormulation as formulateCase, buildCaseFormulation, wechslerFromEvent, ageYearsFromBirthDate };
 
 export const __tables = {

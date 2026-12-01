@@ -1,6 +1,3 @@
-// آزمون‌های محدودسازی نرخ /api/* (ف۵ طرح ارتقا — P2-15):
-// بلاک پس از سقف · IP دیگر بی‌تأثیر · GET بی‌تأثیر · خاموشی با «۰» · استثنای مسیر ورود · پارس env
-// هارنس پیش‌فرض محدودساز را خاموش می‌گذارد؛ این فایل با env صریح خودش رفتار را می‌آزماید.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, loginToken, ALI_ID, quarterHourFromNow } from '../../test/harness';
 import { parseApiRateLimitPerMin, parseTokenGetRateLimitPerMin, API_RATE_LIMIT_PER_MIN_DEFAULT, API_RATE_LIMIT_PER_MIN_MAX, API_TOKEN_GET_RATE_LIMIT_PER_MIN_DEFAULT } from '../http/rate-limit';
@@ -9,7 +6,6 @@ const FAKE_CTX = { waitUntil: () => undefined, passThroughOnException: () => und
 
 type App = ReturnType<typeof createTestApp>;
 
-/** env بدون کلید محدودساز — رفتار پیش‌فرض (۲۴۰/دقیقه) */
 function defaultEnv(A: App): unknown {
   return { DB: A.env.DB, ENV: A.env.ENV, CF_ACCESS_TEAM_DOMAIN: A.env.CF_ACCESS_TEAM_DOMAIN };
 }
@@ -61,13 +57,11 @@ describe('محدودسازی نرخ /api/* — متدهای نوشتنی (P2-15)
   it('IP دیگر از بلاکِ IP اول بی‌تأثیر می‌ماند', async () => {
     const env = { ...A.env, API_RATE_LIMIT_PER_MIN: '5' };
     const token = await loginToken(A, 'manager');
-    // IP آزمایشی هم در همین آزمون سقفش را پر می‌کند…
     for (let i = 0; i < 5; i++) {
       const res = await call(A, env, 'POST', '/api/conflicts/check', { token, ip: '10.1.1.1', body: conflictBody() });
       expect(res.status).toBe(200);
     }
     expect((await call(A, env, 'POST', '/api/conflicts/check', { token, ip: '10.1.1.1', body: conflictBody() })).status).toBe(429);
-    // …ولی IP تازه همان لحظه آزاد است
     const fresh = await call(A, env, 'POST', '/api/conflicts/check', { token, ip: '10.1.1.2', body: conflictBody() });
     expect(fresh.status).toBe(200);
   });
@@ -95,7 +89,6 @@ describe('محدودسازی نرخ /api/* — متدهای نوشتنی (P2-15)
     const env = { ...A.env, API_RATE_LIMIT_PER_MIN: '3' };
     for (let i = 0; i < 4; i++) {
       const res = await call(A, env, 'POST', '/api/auth/login', { body: { username: 'manager', password: 'wrong-pass' } });
-      // اگر سقف سراسری روی ورود می‌نشست، چهارمی ۴۲۹ می‌شد؛ throttle ورود هم هنوز زیر ۵ تلاش است
       expect(res.status).toBe(401);
       const body = (await res.json()) as { error: string };
       expect(body.error).toBe('AUTH_ERROR');
@@ -136,7 +129,7 @@ describe('محدودسازی GETهای توکن‌دار عمومی (security-00
     const env = { ...A.env, API_TOKEN_GET_RATE_LIMIT_PER_MIN: '2' };
     for (let i = 0; i < 2; i++) {
       const res = await call(A, env, 'GET', '/m/tok-unknown', { ip: '10.3.0.1' });
-      expect(res.status).toBe(200); // توکن ناشناخته → صفحهٔ سه‌حالتهٔ «منقضی» با ۲۰۰
+      expect(res.status).toBe(200);
     }
     const blocked = await call(A, env, 'GET', '/m/tok-unknown', { ip: '10.3.0.1' });
     expect(blocked.status).toBe(429);
@@ -149,7 +142,7 @@ describe('محدودسازی GETهای توکن‌دار عمومی (security-00
   it('GETهای /api/m/:token/* هم زیر همین سقف‌اند (سقف=۱: اولی عبور، دومی ۴۲۹)', async () => {
     const env = { ...A.env, API_TOKEN_GET_RATE_LIMIT_PER_MIN: '1' };
     const first = await call(A, env, 'GET', '/api/m/tok-unknown/state', { ip: '10.3.1.1' });
-    expect(first.status).not.toBe(429); // رفتار هندلر (توکن ناشناخته) مهم نیست — دروازه فقط سقف را می‌سنجد
+    expect(first.status).not.toBe(429);
     const second = await call(A, env, 'GET', '/api/m/tok-unknown/state', { ip: '10.3.1.1' });
     expect(second.status).toBe(429);
   });
@@ -157,10 +150,8 @@ describe('محدودسازی GETهای توکن‌دار عمومی (security-00
   it('سقف فقط برای مسیرهای توکن‌دار است — /api/me با همان IPِ بلاک‌شده عبور می‌کند', async () => {
     const env = { ...A.env, API_TOKEN_GET_RATE_LIMIT_PER_MIN: '1' };
     const token = await loginToken(A, 'manager');
-    // سقف GET توکن‌دار را با یک درخواست پر کن…
     expect((await call(A, env, 'GET', '/m/tok-x', { ip: '10.3.2.1' })).status).not.toBe(429);
     expect((await call(A, env, 'GET', '/m/tok-x', { ip: '10.3.2.1' })).status).toBe(429);
-    // …ولی خواندنیِ احرازدار همان IP بی‌تأثیر می‌ماند
     const reads = await call(A, env, 'GET', '/api/me', { token, ip: '10.3.2.1' });
     expect(reads.status).toBe(200);
   });

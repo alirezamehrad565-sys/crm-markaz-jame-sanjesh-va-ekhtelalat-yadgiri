@@ -1,6 +1,3 @@
-// گیت سروری G1 تثبیت موتور و صحت داده (۱.۲۵.۳۵) — رفع‌های P2-2/P2-3 ممیزی M0:
-//  · maintenance(): نگهداشت دوره‌ای از cron — سوییپ مأموریت رهاشده + پاکسازی لینک/توکن منقضی
-//  · publicError: پیام خام درایور/zod هرگز به زنجیرهٔ عمومی نمی‌رسد؛ پاکت ثابت و آرام
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole, createStudent, silentLogger } from '../../test/harness';
 import { createAuditWriter } from '@core/audit';
@@ -9,7 +6,6 @@ import { createGamesService } from '@domain/games';
 
 interface LinkBody { jti: string; token: string; url: string; expiresAt: string }
 
-/** امروز تهران — مأموریت با تاریخ UTC، در مرز نیمه‌شب تهران (۲۰:۳۰ UTC) منقضی می‌شد */
 function todayYmd(): string {
   const tehran = new Date(Date.now() + 3.5 * 3600 * 1000);
   return tehran.toISOString().slice(0, 10);
@@ -94,8 +90,7 @@ describe('G1/P2-3 — نگهداشت دوره‌ای بازی‌ها از cron',
     expect(out.removed_links).toBe(1);
     expect(out.removed_preview_tokens).toBe(1);
     const live = A.sql.prepare(`SELECT COUNT(*) AS n FROM game_links WHERE jti = 'jti-g1-live'`).get() as { n: number };
-    expect(live.n).toBe(1); // لینک زنده دست نمی‌خورد
-    // دوباره = صفر (idempotent)
+    expect(live.n).toBe(1);
     const again = await svc.maintenance();
     expect(again.removed_links).toBe(0);
     expect(again.removed_preview_tokens).toBe(0);
@@ -103,7 +98,6 @@ describe('G1/P2-3 — نگهداشت دوره‌ای بازی‌ها از cron',
 
   it('مأموریت رهاشده (بی‌فعالیت >۶ ساعت) به pending برمی‌گردد — سوییپ در maintenance', async () => {
     const svc = gamesService();
-    // مأموریت تازه به در جریان می‌رود و جلسهٔ کامی‌آن فعال می‌گیرد
     await mgr.post(`/api/games/missions/${missionId}/link`, {});
     const staleIso = '2000-01-01T00:00:00.000Z';
     A.sql.prepare(`UPDATE game_missions SET status = 'in_progress' WHERE id = ?`).run(missionId);
@@ -114,7 +108,7 @@ describe('G1/P2-3 — نگهداشت دوره‌ای بازی‌ها از cron',
     const out = await svc.maintenance();
     expect(out.swept_missions).toBeGreaterThanOrEqual(1);
     const row = A.sql.prepare(`SELECT status FROM game_missions WHERE id = ?`).get(missionId) as { status: string };
-    expect(row.status).toBe('pending'); // شمارندهٔ «در جریان» صادق می‌ماند
+    expect(row.status).toBe('pending');
   });
 });
 
@@ -143,7 +137,6 @@ describe('G1/P2-2 — پاکت خطای عمومی بی‌نشتی', () => {
       scheduled_for: todayYmd()
     });
     expect(m.status).toBe(201);
-    // لینک از نقطهٔ رسمی link صادر می‌شود — توکن زندهٔ مأموریت
     const issued = await mgr.post(`/api/games/missions/${(m.body as { data: { id: string } }).data.id}/link`, {});
     expect(issued.status).toBe(201);
     link = (issued.body as { data: LinkBody }).data;
@@ -155,7 +148,7 @@ describe('G1/P2-2 — پاکت خطای عمومی بی‌نشتی', () => {
     expect(res.status).toBe(400);
     const b = res.body as { error?: string; message?: string };
     expect(b.error).toBe('VALIDATION_ERROR');
-    expect(b.message).toBe('ورودی نامعتبر است'); // پیش از G1 متن خام zod نشت می‌کرد
+    expect(b.message).toBe('ورودی نامعتبر است');
   });
 
   it('آیتم ناشناس — همان پیام آرام سروری (مسیر AppError دست‌نخورده)', async () => {

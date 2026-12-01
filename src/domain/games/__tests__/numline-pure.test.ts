@@ -1,4 +1,3 @@
-// آزمون طلایی خط عددی «جادهٔ عددها» (۱.۲۵.۲۸) — آستانهٔ پذیرش، خطا، بازخورد دو-سطحی، نمای آیتم
 import { describe, it, expect } from 'vitest';
 import {
   scoreAttempt,
@@ -45,18 +44,18 @@ describe('نمره‌دهی خط عددی — آستانهٔ پذیرش سن‌�
     const itA = item({ correct: 7, range: [0, 10], tolerance: 0.5 });
     const sA = scoreAttempt(itA, missionOf([itA]), { chosen: 9 }, 900);
     expect(sA.correct).toBe(false);
-    expect(sA.numlineErrorPct).toBe(20); // |9-7|/10 × ۱۰۰
+    expect(sA.numlineErrorPct).toBe(20);
     const itB = item({ correct: 63, range: [0, 100], tolerance: 4 });
     const sB = scoreAttempt(itB, missionOf([itB]), { chosen: 67 }, 900);
-    expect(sB.correct).toBe(true); // |67−63|=۴ ≤ آستانهٔ ۴
+    expect(sB.correct).toBe(true);
     expect(sB.numlineErrorPct).toBe(4);
-    expect(scoreAttempt(itB, missionOf([itB]), { chosen: 68 }, 900).correct).toBe(false); // ۵ > ۴
+    expect(scoreAttempt(itB, missionOf([itB]), { chosen: 68 }, 900).correct).toBe(false);
   });
 
   it('بدون پاسخ عددی یا بدون گستره = نادرست؛ RT منفی بی‌اندازه نه زیر کف', () => {
     const it1 = item({});
     expect(scoreAttempt(it1, missionOf([it1]), {}, 900).correct).toBe(false);
-    expect(scoreAttempt(it1, missionOf([it1]), { chosen: 12 }, 900).rtValid).toBe(true); // کف خط عددی صفر است
+    expect(scoreAttempt(it1, missionOf([it1]), { chosen: 12 }, 900).rtValid).toBe(true);
     expect(scoreAttempt(it1, missionOf([it1]), { chosen: 12 }, -5).rtMs).toBeNull();
   });
 });
@@ -98,9 +97,9 @@ describe('خلاصهٔ جلسه — میانگین خطای خط عددی با �
     ];
     const m = missionOf(items);
     const scored = [
-      scoreAttempt(items[0], m, { chosen: 7 }, 900),   // درست — خطا ۰
-      scoreAttempt(items[1], m, { chosen: 13 }, 900),  // درست (آستانهٔ ۱) — خطا ۵
-      scoreAttempt(items[2], m, { chosen: 30 }, 900)   // نادرست — خطا ۱۴
+      scoreAttempt(items[0], m, { chosen: 7 }, 900),
+      scoreAttempt(items[1], m, { chosen: 13 }, 900),
+      scoreAttempt(items[2], m, { chosen: 30 }, 900)
     ];
     const sum = summarizeAttempts(scored);
     expect(sum.pct.accuracy).toBeCloseTo(66.67);

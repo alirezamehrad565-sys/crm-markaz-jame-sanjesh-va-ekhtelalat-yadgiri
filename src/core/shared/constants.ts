@@ -192,7 +192,6 @@ export const BATCH_MIN_LEAD_HOURS = 12;
 
 export const DIGEST_CRON = '0 4 * * *' as const;
 
-/** سینک اعلان از شبکهٔ مراکز (قرارداد m1.5) — هر ۱۵ دقیقه؛ با env خالی خاموش است */
 export const CP_SYNC_CRON = '*/15 * * * *' as const;
 
 export const LINK_CODE_LENGTH = 6;
@@ -214,16 +213,15 @@ export const SETTING_KEYS = {
   NOTIFY_BATCH_HOUR: 'notify_batch_hour',
   SCORING_CONFIG: 'scoring_config',
   BOT_USERNAME: 'bot_username',
-  BOT_ABOUT: 'bot_about', // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات، قابل ویرایش توسط کاربر
-  BALE_BOT_TOKEN: 'bale_bot_token', // ۱.۲۵.۵۷ — توکن بات وقتی env نیست، از DB؛ هرگز در پاسخ GET نمی‌رود
-  BACKUP_DESTINATIONS: 'backup_destinations', // مقصدهای ارسال پشتیبان به بله (JSON)
-  BACKUP_AUTO_SEND: 'backup_auto_send' // پشتیبان خودکار شبانه (JSON)
+  BOT_ABOUT: 'bot_about',
+  BALE_BOT_TOKEN: 'bale_bot_token',
+  BACKUP_DESTINATIONS: 'backup_destinations',
+  BACKUP_AUTO_SEND: 'backup_auto_send'
 } as const;
 
-// ─── ارسال پشتیبان به آیدی بله ───
 export const BACKUP_MAX_DESTINATIONS = 10;
-export const BACKUP_MAX_SEND_BYTES = 48 * 1024 * 1024; // سقف امن زیر سقف ~۵۰ مگابایت بله
-export const BACKUP_CHAT_ID_RE = /^-?\d{3,32}$/; // آیدی عددی بله (کاربر/گروه/کانال)
+export const BACKUP_MAX_SEND_BYTES = 48 * 1024 * 1024;
+export const BACKUP_CHAT_ID_RE = /^-?\d{3,32}$/;
 
 export const DEFAULT_SETTINGS = {
   [SETTING_KEYS.CLINIC_NAME]: DEFAULT_CLINIC_NAME,
@@ -238,7 +236,7 @@ export const DEFAULT_SETTINGS = {
   [SETTING_KEYS.CLINIC_PHONE]: '',
   [SETTING_KEYS.NOTIFY_BATCH_HOUR]: 18,
   [SETTING_KEYS.BOT_USERNAME]: '',
-  [SETTING_KEYS.BOT_ABOUT]: '' // خالی = متن پیش‌فرض خودِ سامانه در templates
+  [SETTING_KEYS.BOT_ABOUT]: ''
 } as const;
 
 export interface ScreeningTargetConfig {
@@ -297,7 +295,11 @@ export const ALLOWED_FILE_MIME_TYPES = [
   'text/csv'
 ] as const;
 
-export const EXERCISE_FORMATS = ['worksheet', 'homework', 'game', 'instruction', 'family'] as const; // +آموزش خانواده · +تکلیف (نوع کارت کتابخانهٔ طرح درمان)
+export const EXERCISE_FORMATS = ['worksheet', 'homework', 'game', 'instruction', 'family'] as const;
+
+export const EXERCISE_AUDIENCES = ['child', 'therapist', 'family', 'teacher'] as const;
+
+export const EXERCISE_DURATION_MAX_MINUTES = 600;
 
 export const EXERCISE_TITLE_MAX = 150;
 
@@ -332,13 +334,13 @@ export const MAX_EXB_PARENT_FILES = 6;
 export const ALLOWED_EXERCISE_VIDEO_MIME_TYPES = [
   'video/mp4',
   'video/webm',
-  'video/quicktime', //.mov
+  'video/quicktime',
   'video/x-m4v',
-  'video/x-msvideo', //.avi
+  'video/x-msvideo',
   'video/avi',
-  'video/x-matroska', //.mkv
-  'video/3gpp', //.3gp
-  'video/x-ms-wmv', //.wmv
+  'video/x-matroska',
+  'video/3gpp',
+  'video/x-ms-wmv',
   'video/mpeg'
 ] as const;
 
@@ -389,7 +391,7 @@ export const EDUCATION_HISTORY_NOTE_MAX = 1000;
 export const STAFF_USERNAME_MIN = 3;
 export const STAFF_USERNAME_MAX = 40;
 export const STAFF_PHONE_MAX = 20;
-export const STAFF_PASSWORD_MIN = 8; /* ۱.۲۷.۸۶ — از ۴ به ۸: حداقلِ متعارف برای رمز کارمند */
+export const STAFF_PASSWORD_MIN = 8;
 export const STAFF_PASSWORD_MAX = 64;
 
 export const FOLLOWUP_STATUSES = ['open', 'in_progress', 'done', 'cancelled'] as const;
@@ -429,12 +431,9 @@ export const WAITLIST_LIST_LIMIT = 500;
 
 export const WAITLIST_ALERT_DAYS = 7;
 
-/* ─── معرفی به مرکز (waitlist_referrals — v1.27.33 · REFERRAL-DESIGN.md) ───
- * enumها الگوی D7: در SQL هیچ CHECKی نیست؛ اعمال رنج فقط از مسیر همین ثابت‌ها + zod. */
 export const REFERRAL_ROLES = ['family', 'teacher'] as const;
 export const REFERRAL_CHANNELS = ['web', 'bot', 'manual'] as const;
 export const REFERRAL_STATUSES = ['new', 'accepted', 'rejected'] as const;
-/* ۱.۲۷.۳۶ — سطح سه‌گانهٔ فرم تکمیلی خانواده (فرهنگی/مالی/همکاری) — «نمی‌دانم» سمت UI با null می‌آید */
 export const REFERRAL_FAMILY_LEVELS = [
   'low',
   'mid',
@@ -450,14 +449,13 @@ export const REFERRAL_CATEGORIES = [
   'speech',
   'other'
 ] as const;
-export const REFERRAL_CHILDREN_MAX = 50;      // سقف ثبت دسته‌ای معلم در هر بار
-export const REFERRAL_CONCERN_MAX = 1000;     // شرح دغدغهٔ اصلی
+export const REFERRAL_CHILDREN_MAX = 50;
+export const REFERRAL_CONCERN_MAX = 1000;
 export const REFERRAL_REJECT_REASON_MAX = 300;
 export const REFERRAL_LIST_LIMIT = 500;
-export const REFERRAL_RATE_PER_HOUR = 20;      // به‌ازای هر IP — بدنه‌های >۸KB اصلاً پارس نمی‌شوند
-export const REFERRAL_RATE_PER_CHAT = 5;       // به‌ازای هر توکن بات (سقف پنجرهٔ یک‌ساعته)
+export const REFERRAL_RATE_PER_HOUR = 20;
+export const REFERRAL_RATE_PER_CHAT = 5;
 
-/* ─── فرم‌ساز تعاملی عمومی (form-builder — v1.27.34 · REFERRAL-DESIGN §A) ─── */
 export const FORM_BLOCK_KINDS = [
   'text',
   'longtext',
@@ -476,7 +474,7 @@ export const FORM_BLOCK_OPTIONS_MAX = 12;
 export const FORM_OPTION_MAX = 100;
 export const FORM_NOTE_MAX = 2000;
 export const FORM_RESPONSE_LIMIT = 500;
-export const FORM_RATE_PER_HOUR = 30;          // به‌ازای هر IP برای ثبت پاسخ عمومی
+export const FORM_RATE_PER_HOUR = 30;
 
 export const TODO_STATUSES = ['pending', 'done'] as const;
 
@@ -518,7 +516,6 @@ export const SPECIAL_NEED_SEVERITIES = ['mild', 'moderate', 'severe'] as const;
 
 export type SpecialNeedSeverity = (typeof SPECIAL_NEED_SEVERITIES)[number];
 
-// ─── کلر بوک مرکز (خط زمانی فعالیت‌ها + تقویم اجرایی) ───
 export const CLEARBOOK_TITLE_MAX = 150;
 export const CLEARBOOK_BODY_MAX = 4000;
 export const CLEARBOOK_TAG_MAX = 40;
@@ -540,9 +537,6 @@ export const CLEARBOOK_PLAN_STATUS_LABELS: Record<ClearbookPlanStatus, string> =
   done: 'تکمیل'
 };
 
-// ─── گزارش باگ سامانه به پشتیبانی CP (بازاعمال ۱.۲۵.۵۱ — مایگریشن 0101) ───
-// قرارداد گیرندهٔ CP (m7): POST /api/node/feedback — NodeFeedbackSubmitSchema.
-// محدوده‌ها عیناً هم‌قرارداد CP است تا گزارش هرگز در سمت CP رد نشود.
 export const BUG_REPORT_AREA_ID_MAX = 60;
 export const BUG_REPORT_AREAS_MAX = 24;
 export const BUG_REPORT_DESCRIPTION_MAX = 2000;
@@ -552,7 +546,6 @@ export const BUG_REPORT_SEVERITIES = ['minor', 'major', 'critical'] as const;
 
 export type BugReportSeverity = (typeof BUG_REPORT_SEVERITIES)[number];
 
-/** شناسهٔ ماژول‌های گزارش‌پذیر — هم‌قرارداد نقشهٔ برچسب CP («گزارش باگ» پنل شبکه) */
 export const BUG_REPORT_AREAS = [
   { id: 'appointments', label: 'نوبت‌دهی و تقویم' },
   { id: 'working-day', label: 'روز کاری' },
@@ -570,17 +563,12 @@ export const BUG_REPORT_AREAS = [
 
 export const BUG_REPORT_AREA_IDS: readonly string[] = BUG_REPORT_AREAS.map((a) => a.id);
 
-// ─── ۱.۲۵.۵۹ — کلید فرم‌های سیستمی تازهٔ رجیستری (migration 0104) ───
-export const HOME_MONITOR_EVENT_KEY = 'ce-home-monitor-v2'; // پایش در خانه — هشت زیرمقیاس = هشت سازهٔ صورت‌بندی
-export const CENTER_SURVEY_EVENT_KEY = 'ce-center-survey-v1'; // نظرسنجی عمومی (۱.۲۵.۵۹ — از ۱.۲۵.۶۰ فقط تاریخی؛ ساخت تازه بازنشسته)
+export const HOME_MONITOR_EVENT_KEY = 'ce-home-monitor-v2';
+export const CENTER_SURVEY_EVENT_KEY = 'ce-center-survey-v1';
 
-// ─── ۱.۲۵.۶۰ — خانوادهٔ نظرسنجی‌های خانواده (ماژول مستقل فقط-مدیر) ───
-/** دو فرم سیستمی ساخت‌یافتهٔ تازه — پایان دوره (ترخیص/اتمام جلسه‌ها) و حین درمان */
 export const SURVEY_DISCHARGE_EVENT_KEY = 'ce-survey-discharge-v1';
 export const SURVEY_PROGRESS_EVENT_KEY = 'ce-survey-progress-v1';
-/** کلیدهای سازندهٔ خانوادهٔ نظرسنجی — فهرست، صف عمومی و KPI همه با همین مجموعه کار می‌کنند */
 export const FAMILY_SURVEY_EVENT_KEYS = [CENTER_SURVEY_EVENT_KEY, SURVEY_DISCHARGE_EVENT_KEY, SURVEY_PROGRESS_EVENT_KEY] as const;
-/** نوع نظرسنجی ← کلید رجیستری؛ «general» فقط برای رویدادهای تاریخی ce-center-survey-v1 */
 export const SURVEY_KIND_EVENT_KEYS = {
   general: CENTER_SURVEY_EVENT_KEY,
   discharge: SURVEY_DISCHARGE_EVENT_KEY,

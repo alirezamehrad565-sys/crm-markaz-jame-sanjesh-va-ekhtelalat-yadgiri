@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// دودِ باندل مستقل بازی‌ها — worker/games-bundle.js روی D1 شبیه‌سازی‌شده بالا می‌آید و پروب می‌شود.
-// استفاده: node scripts/games-bundle-smoke.mjs   (پس از build-worker-games.mjs)
-// هم‌الگوی bundle-smoke.mjs ولی برای بستهٔ بازی‌ها: سلامت ماژول + گیت احراز + API پرسنلی.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -67,7 +64,6 @@ class MockD1 {
   }
 }
 
-// [متد، مسیر، staffId، بدنه، انتظار وضعیت، انتظارهای روی متن پاسخ]
 const CASES = [
   ['GET', '/health', null, null, 200, ['"module":"games"', '"ok":true']],
   ['GET', '/api/games/packages', null, null, 401, null],
@@ -78,7 +74,6 @@ const CASES = [
 const mod = await import(pathToFileURL(BUNDLE).href);
 const worker = mod.default;
 const db = new MockD1(makeDb());
-/* SEC-12776 — impersonation دولبقه‌ای است: ENV=development کافی نیست، DEV_IMPERSONATION=1 هم لازم */
 const env = { DB: db, ENV: 'development', DEV_IMPERSONATION: '1', CF_ACCESS_TEAM_DOMAIN: '', API_RATE_LIMIT_PER_MIN: '0' };
 const ctx = { waitUntil() {}, passThroughOnException() {} };
 

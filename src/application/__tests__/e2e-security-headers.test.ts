@@ -28,7 +28,7 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
   });
 
   it('پاسخ JSON بدون CSP صفحه‌ای — CSP حداقلی بسته می‌گیرد (security-007/ADR-004 — ۱.۲۷.۸۲)', async () => {
-    const res = await rawRequest(A, '/api/me'); // ۴۰۱ با بدنهٔ JSON
+    const res = await rawRequest(A, '/api/me');
     expect(res.headers.get('Content-Type') ?? '').toContain('application/json');
     const csp = res.headers.get('Content-Security-Policy') ?? '';
     expect(csp).toContain("default-src 'none'");

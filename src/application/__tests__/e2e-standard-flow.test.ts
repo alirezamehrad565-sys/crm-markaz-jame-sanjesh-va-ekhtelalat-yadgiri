@@ -229,8 +229,6 @@ describe('بات خانواده: «چک‌لیست‌های من» (فلو هم�
     parentNid = s.nationalId;
     expect((await bot(A, tx(parentNid, CHAT_PARENT))).reply).toContain('اتصال انجام شد');
 
-    /* ۱.۲۵.۵۹ — پایش رفتار در خانه (home_behavior) بازنشسته شد؛ چرخهٔ بات با چک‌لیست هشت‌آیتمی دستی گیت می‌شود
-       (فرم واقعی پایش ۲۴ گویه دارد و در بات عمداً به وب می‌رود — سقف CHECKLIST_BOT_MAX_ITEMS) */
     const custom = await manager.post('/api/case-events/types', {
       title: 'پایش کوتاه بات‌آزمون',
       category: 'checklist',

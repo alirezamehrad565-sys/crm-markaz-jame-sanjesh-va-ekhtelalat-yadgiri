@@ -1,4 +1,3 @@
-// آزمون‌های فاز ۱ بازطراحی گو/نوگو (۱.۲۵.۱۱) — پروتکل، مولد محرک seed-دار، فرمول‌های درصدی
 import { describe, it, expect } from 'vitest';
 import {
   PROTOCOL_VERSION,
@@ -29,7 +28,6 @@ import {
 import type { MissionConfig, MissionItem, PackageBody } from '../types';
 import type { ScoredAttempt } from '../pure';
 
-// ─── پروتکل ───
 
 describe('پروتکل نسخه‌دار گو/نوگو', () => {
   it('نسخهٔ پروتکل semver و شناسهٔ ثابت دارد', () => {
@@ -105,12 +103,10 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(snap.params.response_window_go_ms).toBe(2000);
     expect(snap.behavior.star_basket).toBe(true);
     expect(JSON.stringify(snap).length).toBeLessThan(600);
-    // بدون مبنا در snapshot — صرفهٔ ذخیره‌سازی
     expect(JSON.stringify(snap).includes('rationale')).toBe(false);
   });
 });
 
-// ─── مولد محرک ───
 
 describe('مولد محرک seed-دار', () => {
   const OPTS = { seed: 'جلسه-۱۲۳', count: 72, goRatio: 0.75, maxConsecutiveSame: 3, blockSize: 24 };
@@ -120,7 +116,6 @@ describe('مولد محرک seed-دار', () => {
     const b = generateSequence(OPTS);
     expect(a.trials).toEqual(b.trials);
     expect(a.go_count).toBe(b.go_count);
-    // طلایی: نخستین ۱۲ دسته با seed ثابت — بازتولید آیندهٔ همین خروجی را الزام می‌کند
     expect(a.trials.slice(0, 12).map((t) => t.kind)).toEqual([
       'go', 'go', 'go', 'nogo', 'go', 'go', 'go', 'nogo', 'go', 'go', 'nogo', 'go'
     ]);
@@ -180,14 +175,13 @@ describe('مولد محرک seed-دار', () => {
     expect(allGo.go_count).toBe(10);
     const allNogo = generateSequence({ ...OPTS, goRatio: 0, count: 10 });
     expect(allNogo.go_count).toBe(0);
-    // ۹ گو و ۱ نوگو با سقف ۳ ناممکن است — نسبت به سقف امکان قطعی می‌نشیند (هرگز دنبالهٔ شکسته نمی‌سازد)
     const tight = generateSequence({ ...OPTS, count: 10, goRatio: 0.9, maxConsecutiveSame: 3 });
     let run = 1;
     for (let i = 1; i < tight.trials.length; i++) {
       run = tight.trials[i].kind === tight.trials[i - 1].kind ? run + 1 : 1;
       expect(run <= 3).toBe(true);
     }
-    expect(tight.go_count).toBeLessThanOrEqual(6); // (۱ نوگو+۱)×۳ سقف گو
+    expect(tight.go_count).toBeLessThanOrEqual(6);
   });
 
   it('PRNG پایه قطعی است', () => {
@@ -197,7 +191,6 @@ describe('مولد محرک seed-دار', () => {
   });
 });
 
-// ─── فرمول‌های درصدی ───
 
 function s(partial: Partial<ScoredAttempt>): ScoredAttempt {
   return {
@@ -207,7 +200,6 @@ function s(partial: Partial<ScoredAttempt>): ScoredAttempt {
 }
 
 describe('فرمول‌های درصدی گو/نوگو با قاعدهٔ دامنهٔ صفر', () => {
-  // سناریوی مرجع: ۱۰ گو (۸ درست، ۲ اُمیشن) + ۶ نوگو (۵ بازداری درست، ۱ کمیسیون)
   const REF: ScoredAttempt[] = [
     s({ isGo: true, correct: true }), s({ isGo: true, correct: true, rtMs: 500 }),
     s({ isGo: true, correct: true, rtMs: 700 }), s({ isGo: true, correct: true, rtMs: 900 }),
@@ -224,7 +216,6 @@ describe('فرمول‌های درصدی گو/نوگو با قاعدهٔ دام�
     expect(correctNogoPctOf(REF)).toBe(83.33);
     expect(commissionPctOf(REF)).toBe(16.67);
     expect(omissionPctOf(REF)).toBe(20);
-    // شمارش‌های قدیمی دست‌نخورده
     expect(computeMetricValue('commission', REF)).toBe(1);
     expect(computeMetricValue('omission', REF)).toBe(2);
   });
@@ -257,7 +248,6 @@ describe('فرمول‌های درصدی گو/نوگو با قاعدهٔ دام�
   });
 });
 
-// ─── گیت انتشار حالت ارزیابی ───
 
 function bodyOf(over: Partial<PackageBody>): PackageBody {
   return {
@@ -276,7 +266,6 @@ function bodyOf(over: Partial<PackageBody>): PackageBody {
   };
 }
 
-/** بدنهٔ ارزیابی — همهٔ آیتم‌ها پروب (گیت فاز ۳) */
 function assessmentBody(over: Partial<PackageBody>): PackageBody {
   const b = bodyOf(over);
   b.missions = b.missions.map((m) => ({ ...m, items: m.items.map((it) => ({ ...it, phase: 'probe' as const })) }));

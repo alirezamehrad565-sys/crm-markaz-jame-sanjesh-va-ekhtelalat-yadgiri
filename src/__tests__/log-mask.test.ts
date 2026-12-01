@@ -1,8 +1,3 @@
-/**
- * واحد ۱.۲۷.۷۸ (sdt155) — ماسک مسیرِ لاگ (موج B1، بستن security-005):
- * segmentهای اعتبار-حامل (توکن لینک عمومی بازی و سکرت وب‌هوک) باید با :masked جایگزین شوند
- * و مسیرهای عادی دست‌نخورده بمانند.
- */
 import { describe, it, expect } from 'vitest';
 import { maskSensitivePath } from '../core/shared/log-mask';
 
@@ -27,7 +22,7 @@ describe('maskSensitivePath — ماسک segmentهای اعتبار-حامل (se
     expect(maskSensitivePath('/api/students/42/timeline')).toBe('/api/students/42/timeline');
     expect(maskSensitivePath('/api/me')).toBe('/api/me');
     expect(maskSensitivePath('/')).toBe('/');
-    expect(maskSensitivePath('/m/')).toBe('/m/'); // segment توکن ندارد
+    expect(maskSensitivePath('/m/')).toBe('/m/');
     expect(maskSensitivePath('/api/games')).toBe('/api/games');
   });
 

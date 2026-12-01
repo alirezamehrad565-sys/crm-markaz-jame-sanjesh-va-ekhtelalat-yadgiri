@@ -22,8 +22,6 @@ import type {
   ImportValidateResult
 } from './types';
 
-// ─── درون‌ریزی اکسل: سرویس (اعتبارسنجی سطری + ثبت تراکنشی) ───
-// قاعدهٔ ویرایش: خانهٔ خالی = مقدار قبلی حفظ می‌شود (در راهنمای قالب هم آمده است).
 
 type RawRow = Record<string, string>;
 
@@ -34,11 +32,11 @@ interface FieldResult {
 }
 
 interface InternalRow {
-  index: number; // از ۱
+  index: number;
   raw: RawRow;
   result: FieldResult;
   status: 'add' | 'update' | 'error';
-  key: string | null; // کلید نرمال‌شدهٔ تطبیق
+  key: string | null;
   existingId: string | null;
 }
 
@@ -111,14 +109,12 @@ function labelOf(col: ImportColumnSpec): string {
   return col.label;
 }
 
-// ─── اعتبارسنجی سطری — مدارس ───
 
 function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): FieldResult {
   const errors: string[] = [];
   const display: Record<string, string> = {};
   const normalized: Record<string, unknown> = {};
 
-  // نام (الزامی — کلید تطبیق)
   const name = normalizeCellText(raw.name ?? '');
   if (!name) errors.push(`«${labelOf(colByKey.get('name')!)}» خالی است`);
   else if (name.length < 2) errors.push('«نام مدرسه» حداقل ۲ نویسه است');
@@ -126,7 +122,6 @@ function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>)
   normalized.name = name || null;
   display.name = name;
 
-  // نوع
   const kindRaw = normalizeCellText(raw.kind ?? '');
   if (!kindRaw) {
     normalized.kind = null;
@@ -140,7 +135,6 @@ function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>)
     }
   }
 
-  // جنسیت
   const genderRaw = normalizeCellText(raw.gender_type ?? '');
   if (!genderRaw) {
     normalized.gender_type = null;
@@ -154,7 +148,6 @@ function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>)
     }
   }
 
-  // کد مدرسه
   const codeRaw = normalizeCellText(raw.code ?? '');
   if (codeRaw) {
     const code = normalizeCode(codeRaw);
@@ -168,7 +161,6 @@ function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>)
     display.code = '';
   }
 
-  // تلفن‌ها
   for (const key of ['phone', 'principal_phone'] as const) {
     const rawVal = normalizeCellText(raw[key] ?? '');
     if (!rawVal) {
@@ -185,13 +177,11 @@ function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>)
     }
   }
 
-  // نام مدیر
   const principalName = normalizeCellText(raw.principal_name ?? '');
   if (principalName.length > 120) errors.push('«نام مدیر» حداکثر ۱۲۰ نویسه است');
   normalized.principal_name = principalName || null;
   display.principal_name = principalName;
 
-  // نشانی و یادداشت
   for (const key of ['address', 'notes'] as const) {
     const v = normalizeCellText(raw[key] ?? '');
     const max = colByKey.get(key)!.maxLength ?? 500;
@@ -203,14 +193,12 @@ function validateSchoolRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>)
   return { errors, display, normalized };
 }
 
-// ─── اعتبارسنجی سطری — تقویم اجرایی ───
 
 function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): FieldResult {
   const errors: string[] = [];
   const display: Record<string, string> = {};
   const normalized: Record<string, unknown> = {};
 
-  // عنوان (الزامی — کلید تطبیق)
   const title = normalizeCellText(raw.title ?? '');
   if (!title) errors.push(`«${labelOf(colByKey.get('title')!)}» خالی است`);
   else if (title.length < 2) errors.push('عنوان فاز حداقل ۲ نویسه است');
@@ -218,7 +206,6 @@ function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): 
   normalized.title = title || null;
   display.title = title;
 
-  // از تاریخ (الزامی)
   const fromRaw = normalizeCellText(raw.from_date ?? '');
   if (!fromRaw) {
     errors.push('«از تاریخ» خالی است');
@@ -231,7 +218,6 @@ function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): 
     }
   }
 
-  // تا تاریخ (اختیاری)
   const toRaw = normalizeCellText(raw.to_date ?? '');
   if (toRaw) {
     const g = parseFlexibleDate(toRaw);
@@ -245,12 +231,10 @@ function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): 
     display.to_date = '';
   }
 
-  // ترتیب بازه
   const from = normalized.from_date as string | null;
   const to = normalized.to_date as string | null;
   if (from && to && to < from) errors.push('«تا تاریخ» نمی‌تواند قبل از «از تاریخ» باشد');
 
-  // متن‌های بلند (خالی = بدون تغییر در ویرایش → null)
   for (const key of ['admin_actions', 'center_actions'] as const) {
     const v = normalizeCellText(raw[key] ?? '');
     if (v.length > 2000) errors.push(`«${labelOf(colByKey.get(key)!)}» حداکثر ۲۰۰۰ نویسه است`);
@@ -258,7 +242,6 @@ function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): 
     display[key] = v;
   }
 
-  // وضعیت
   const statusRaw = normalizeCellText(raw.status ?? '');
   if (!statusRaw) {
     normalized.status = null;
@@ -272,7 +255,6 @@ function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): 
     }
   }
 
-  // برچسب
   const tag = normalizeCellText(raw.tag ?? '');
   if (tag.length > 40) errors.push('«برچسب فعالیت‌ها» حداکثر ۴۰ نویسه است');
   normalized.tag = tag || null;
@@ -281,21 +263,18 @@ function validatePlanRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): 
   return { errors, display, normalized };
 }
 
-// ─── اعتبارسنجی سطری — کلاس‌ها و معلمان ───
 
 function validateClassRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>): FieldResult {
   const errors: string[] = [];
   const display: Record<string, string> = {};
   const normalized: Record<string, unknown> = {};
 
-  // نام مدرسه (الزامی — اتصال کلاس به مدرسهٔ ثبت‌شده)
   const school = normalizeCellText(raw.school ?? '');
   if (!school) errors.push(`«${labelOf(colByKey.get('school')!)}» خالی است`);
   else if (school.length > 200) errors.push('«نام مدرسه» حداکثر ۲۰۰ نویسه است');
   normalized.school = school || null;
   display.school = school;
 
-  // نام کلاس (الزامی — کلید تطبیق همراه مدرسه)
   const cls = normalizeCellText(raw.class_name ?? '');
   if (!cls) errors.push(`«${labelOf(colByKey.get('class_name')!)}» خالی است`);
   else if (cls.length < 2) errors.push('«نام کلاس» حداقل ۲ نویسه است');
@@ -303,13 +282,11 @@ function validateClassRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>):
   normalized.class_name = cls || null;
   display.class_name = cls;
 
-  // نام معلم
   const teacher = normalizeCellText(raw.teacher_name ?? '');
   if (teacher.length > 120) errors.push('«نام معلم کلاس» حداکثر ۱۲۰ نویسه است');
   normalized.teacher_name = teacher || null;
   display.teacher_name = teacher;
 
-  // تلفن معلم
   const phoneRaw = normalizeCellText(raw.teacher_phone ?? '');
   if (!phoneRaw) {
     normalized.teacher_phone = null;
@@ -327,7 +304,6 @@ function validateClassRow(raw: RawRow, colByKey: Map<string, ImportColumnSpec>):
   return { errors, display, normalized };
 }
 
-// ─── تطبیق با پایگاه داده + تکراری‌های درون فایل ───
 
 async function finishSchoolRows(
   db: DbClient,
@@ -351,14 +327,12 @@ async function finishSchoolRows(
     const key = row.result.normalized.name ? nameKey(row.result.normalized.name as string) : null;
     row.key = key;
 
-    // تکرار درون فایل
     if (key && seenKeys.has(key)) {
       row.result.errors.push(`این ${colByKey.get('name')!.label} در سطر ${faDigits(seenKeys.get(key)!)} هم آمده است`);
     } else if (key) {
       seenKeys.set(key, row.index);
     }
 
-    // کد تکراری درون فایل یا تعارض با مدرسهٔ دیگر
     const code = row.result.normalized.code as string | null;
     if (code) {
       const owner = codeOwner.get(code);
@@ -372,7 +346,6 @@ async function finishSchoolRows(
       }
     }
 
-    // وضعیت افزودن/ویرایش
     if (key && byKey.has(key)) {
       row.status = 'update';
       row.existingId = byKey.get(key)!.id;
@@ -547,12 +520,11 @@ export function createImportService(deps: {
           for (const row of valid) {
             const n = row.result.normalized;
             if (row.status === 'update' && row.existingId) {
-              // خانهٔ خالی = حفظ مقدار قبلی؛ کلاس هم‌نامِ غیرفعال دوباره فعال می‌شود
               const cur = await tx.queryOne<ClassDbRow>(
                 `SELECT id, school_id, name, teacher_name, teacher_phone, active FROM classes WHERE id = ?`,
                 [row.existingId]
               );
-              if (!cur) continue; // بین اعتبارسنجی و ثبت حذف شده — نادیده
+              if (!cur) continue;
               await tx.execute(
                 `UPDATE classes SET name = ?, teacher_name = ?, teacher_phone = ?, active = 1 WHERE id = ?`,
                 [
@@ -590,12 +562,11 @@ export function createImportService(deps: {
           for (const row of valid) {
             const n = row.result.normalized;
             if (row.status === 'update' && row.existingId) {
-              // خانهٔ خالی = حفظ مقدار قبلی
               const cur = await tx.queryOne<SchoolRow>(
                 `SELECT id, name, kind, gender_type, phone, address, principal_name, principal_phone, code, notes FROM schools WHERE id = ?`,
                 [row.existingId]
               );
-              if (!cur) continue; // بین اعتبارسنجی و ثبت حذف شده — نادیده
+              if (!cur) continue;
               await tx.execute(
                 `UPDATE schools SET name = ?, kind = ?, gender_type = ?, phone = ?, address = ?, principal_name = ?, principal_phone = ?, code = ?, notes = ? WHERE id = ?`,
                 [

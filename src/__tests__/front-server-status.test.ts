@@ -1,13 +1,4 @@
-/**
- * آزمون نشانگرهای دوگانهٔ «سرور محلی» (فاز A — طرح docs/rust/server-cloud-update-design.md §۱):
- * نگاشت حالت FSM موتور → برچسب فارسی/کلاس رنگ باید پایدار بماند —
- * قرارداد پوسته ↔ فرانت: رویداد engine:status + فرمان‌های invoke: engine_status /
- * engine_restart / open_data_dir با پاکت {state, port, gamesPort, startedAtUnix,
- * lastEventAtUnix, degradedReason, appVersion}؛ حالت‌ها = رشته‌های FSM موتور (lib.rs):
- * Booting/Validating/Starting/Ready/Degraded/Recovering/Failed.
- * نگاشت‌ها تابع خالص‌اند (بدون DOM) — الگو: front-sync-status.test.ts.
- */
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { serverStateView, degradedReasonView, serverPortsView, unixJalaliView, unixAgeView, serverDiagnosticsText, copyTextToClipboard, unwrapEngineStatus, installServerStatusFeed, subscribeServerStatus, lastServerStatus, engineInvoke, resetServerStatusFeedForTests, serverAddressView, engineAppVersionGapView, engineGapShortView, makeServerCardPaint } from '../../public/assets/js/views/health-panel.js';
 
 describe('serverStateView — نگاشت حالت FSM موتور به برچسب/رنگ', () => {
@@ -19,7 +10,6 @@ describe('serverStateView — نگاشت حالت FSM موتور به برچسب
     expect(serverStateView('Validating')).toMatchObject({ badge: 'badge--warning', dot: 'dot--warning', label: 'در حال راه‌اندازی…' });
     expect(serverStateView('Starting')).toMatchObject({ badge: 'badge--warning', dot: 'dot--warning', label: 'در حال راه‌اندازی…' });
     expect(serverStateView('Recovering')).toMatchObject({ badge: 'badge--error', dot: 'dot--error', label: 'در حال بازیابی…' });
-    // Restarting = حالت واقعی سورسِ امروز (رویداد engine:restarting نگهبان در lib.rs) → زرد
     expect(serverStateView('Restarting')).toMatchObject({ badge: 'badge--warning', dot: 'dot--warning', label: 'در حال بازیابی…' });
   });
 
@@ -27,7 +17,7 @@ describe('serverStateView — نگاشت حالت FSM موتور به برچسب
     expect(serverStateView('Degraded')).toMatchObject({ badge: 'badge--warning', label: 'سرور محلی ناتمام — دلیل نامشخص' });
     expect(serverStateView('Degraded', null)).toMatchObject({ label: 'سرور محلی ناتمام — دلیل نامشخص' });
     expect(serverStateView('Degraded', 'other_reason')).toMatchObject({ label: 'سرور محلی ناتمام — دلیل نامشخص' });
-    expect(serverStateView('Degraded', 'games_unhealthy').badge).toBe('badge--warning'); // رنگ با بی‌دلیل فرق نمی‌کند
+    expect(serverStateView('Degraded', 'games_unhealthy').badge).toBe('badge--warning');
   });
 
   it('حالت ناشناخته/غایب/خراب → خنثی «وضعیت نامشخص» بی‌کرش (درگاه شاید هنوز مستقر نباشد)', () => {
@@ -37,7 +27,7 @@ describe('serverStateView — نگاشت حالت FSM موتور به برچسب
     expect(serverStateView(null)).toMatchObject({ dot: 'dot--neutral', label: 'وضعیت نامشخص' });
     expect(serverStateView('')).toMatchObject({ badge: 'badge--neutral', label: 'وضعیت نامشخص' });
     expect(serverStateView(42 as unknown as string)).toMatchObject({ badge: 'badge--neutral', label: 'وضعیت نامشخص' });
-    expect(serverStateView('ready')).toMatchObject({ badge: 'badge--neutral', label: 'وضعیت نامشخص' }); // بزرگی/کوچکی حروف پایدار
+    expect(serverStateView('ready')).toMatchObject({ badge: 'badge--neutral', label: 'وضعیت نامشخص' });
   });
 });
 
@@ -63,12 +53,12 @@ describe('serverStateView/serverPortsView — خط پورت‌های پاکت و
 });
 
 describe('unixJalaliView/unixAgeView — نگاشت مُهرهای unix پاکت وضعیت', () => {
-  const NOW = 1730000123_000; // میلی‌ثانیه — متناظر unix 1730000123
+  const NOW = 1730000123_000;
 
   it('unix ثانیه معتبر → تاریخ جلالی فارسی؛ غایب/صفر/خراب → «—»', () => {
     const txt = unixJalaliView(1730000000);
     expect(txt).not.toBe('—');
-    expect(txt).toContain('،'); // قالب «تاریخ، ساعت» formatJalaliDateTime
+    expect(txt).toContain('،');
     expect(unixJalaliView(0)).toBe('—');
     expect(unixJalaliView(-5)).toBe('—');
     expect(unixJalaliView('junk')).toBe('—');
@@ -77,11 +67,11 @@ describe('unixJalaliView/unixAgeView — نگاشت مُهرهای unix پاکت
   });
 
   it('سن آخرین رویداد خوانا؛ مُهر آیندهٔ عجیب → «—»', () => {
-    expect(unixAgeView(1730000123 - 30, NOW)).toBe('لحظه‌ها پیش'); // ۳۰ ثانیه پیش
-    expect(unixAgeView(1730000123 - 1800, NOW)).toBe('۳۰ دقیقه پیش'); // نیم‌ساعت
-    expect(unixAgeView(1730000123 - 3660, NOW)).toBe('۱ ساعت پیش'); // مرز ۳۶۰۰ثانیه‌ای ageHuman
-    expect(unixAgeView(1730000123 - 90, NOW)).toBe('۲ دقیقه پیش'); // مرز ۹۰ثانیه‌ای ageHuman
-    expect(unixAgeView(1730000123 + 60, NOW)).toBe('—'); // مُهر آینده — کج‌ساعت عجیب
+    expect(unixAgeView(1730000123 - 30, NOW)).toBe('لحظه‌ها پیش');
+    expect(unixAgeView(1730000123 - 1800, NOW)).toBe('۳۰ دقیقه پیش');
+    expect(unixAgeView(1730000123 - 3660, NOW)).toBe('۱ ساعت پیش');
+    expect(unixAgeView(1730000123 - 90, NOW)).toBe('۲ دقیقه پیش');
+    expect(unixAgeView(1730000123 + 60, NOW)).toBe('—');
     expect(unixAgeView(0, NOW)).toBe('—');
     expect(unixAgeView('junk', NOW)).toBe('—');
     expect(unixAgeView(undefined, NOW)).toBe('—');
@@ -145,12 +135,11 @@ describe('engineInvoke — فرمان پوستهٔ میز با گارد', () => 
   });
 });
 
-// ───────────────── feed مشترک وضعیت سرور (engine:status + poll ۳۰ثانیه‌ای) ─────────────────
 
 describe('installServerStatusFeed — بیرون پوستهٔ دسکتاپ no-op بی‌کرش', () => {
   it('بدون کانال __TAURI__ → نصب نمی‌شود؛ فراخوانی دوباره هم بی‌خطر است', () => {
     resetServerStatusFeedForTests();
-    expect((globalThis as Record<string, unknown>)['__TAURI__']).toBeUndefined(); // محیط آزمون — کانال نیست
+    expect((globalThis as Record<string, unknown>)['__TAURI__']).toBeUndefined();
     const out = installServerStatusFeed();
     expect(out.installed).toBe(false);
     expect(out.reason).toBe('no-tauri-channel');
@@ -175,34 +164,32 @@ describe('installServerStatusFeed — روی کانال مصنوعی: گوش‌�
     const unsubRef: Array<() => void> = [];
     try {
       expect(installServerStatusFeed().installed).toBe(true);
-      await new Promise((r) => setTimeout(r, 0)); // گوش‌دادن و poll نخست async است
+      await new Promise((r) => setTimeout(r, 0));
       expect(registered).toEqual(expect.arrayContaining(['engine:status']));
       expect(invoked).toContain('engine_status');
       expect(lastServerStatus()).toMatchObject({ state: 'Booting' });
 
       const seen: Array<Record<string, unknown>> = [];
       unsubRef.push(subscribeServerStatus((s: Record<string, unknown>) => seen.push(s)));
-      expect(seen.length).toBe(1); // آخرین وضعیت شناخته‌شده بلافاصله می‌رسد
+      expect(seen.length).toBe(1);
       expect(seen[0]).toMatchObject({ state: 'Booting' });
 
-      // رویداد پوسته → شنونده درجا تازه می‌شود (پاکت ناآشنا نادیده گرفته می‌شود)
       handlers['engine:status']({ payload: { state: 'Degraded', degradedReason: 'games_unhealthy', port: 8787 } });
       expect(seen.length).toBe(2);
       expect(seen[1]).toMatchObject({ state: 'Degraded', degradedReason: 'games_unhealthy' });
       handlers['engine:status']({ payload: { junk: true } });
       handlers['engine:status'](undefined);
-      expect(seen.length).toBe(2); // پاکت ناآشنا — وضعیت قبلی می‌ماند
+      expect(seen.length).toBe(2);
 
-      // شنوندهٔ خراب هرگز feed را نمی‌کشد
       subscribeServerStatus(() => { throw new Error('boom'); });
       handlers['engine:status']({ payload: { state: 'Ready', port: 8787 } });
-      expect(seen.length).toBe(3); // شنوندهٔ سالم هم رخداد Ready را گرفته
+      expect(seen.length).toBe(3);
       expect(lastServerStatus()).toMatchObject({ state: 'Ready' });
 
       unsubRef[0]();
       handlers['engine:status']({ payload: { state: 'Failed' } });
-      expect(seen.length).toBe(3); // پس از لغو اشتراک پیام نمی‌گیرد
-      expect(lastServerStatus()).toMatchObject({ state: 'Failed' }); // ولی feed زنده است
+      expect(seen.length).toBe(3);
+      expect(lastServerStatus()).toMatchObject({ state: 'Failed' });
     } finally {
       if (unsubRef[0]) unsubRef[0]();
       resetServerStatusFeedForTests();
@@ -225,14 +212,13 @@ describe('installServerStatusFeed — روی کانال مصنوعی: گوش‌�
   });
 });
 
-/* ── ۱.۲۷.۱۲ — آدرس سرور محلی در کارت + هشدار ناهم‌نسخه‌ای موتور/برنامه + پرِ اولیهٔ کارت ── */
 
 describe('serverAddressView — آدرس سرور محلی برای کارت (خواست کارفرما: «۱۲۷.۰.۰.۱ نشون نمی‌دهد»)', () => {
   it('پورت عددی معتبر → http://127.0.0.1:<پورت> با رقم فارسی + copyText لاتین و isDefault=false', () => {
     expect(serverAddressView({ port: 8787, gamesPort: 8788 }, null)).toEqual({ address: 'http://127.0.0.1:۸۷۸۷', copyText: 'http://127.0.0.1:8787', isDefault: false });
-    expect(serverAddressView({ port: 8901 }, null).address).toBe('http://127.0.0.1:۸۹۰۱'); // متن فارسی پورت با fa
-    expect(serverAddressView({ port: 8901 }, null).copyText).toBe('http://127.0.0.1:8901'); // کپی همیشه رقم لاتین — آدرس چسبانده‌شده مستقیم کار کند
-    expect(serverAddressView({ port: '8787' }, null).isDefault).toBe(false); // پورت رشته‌ای عددی هم معتبر
+    expect(serverAddressView({ port: 8901 }, null).address).toBe('http://127.0.0.1:۸۹۰۱');
+    expect(serverAddressView({ port: 8901 }, null).copyText).toBe('http://127.0.0.1:8901');
+    expect(serverAddressView({ port: '8787' }, null).isDefault).toBe(false);
   });
 
   it('پورت غایب/خراب → پیش‌فرض ۸۷۸۷ با isDefault=true (رندر، sub «پورت پیش‌فرض» را می‌گذارد)', () => {
@@ -247,9 +233,7 @@ describe('serverAddressView — آدرس سرور محلی برای کارت (خ
   it('حالت وب — کانال تائوری نیست: origin خودش آدرس است (isDefault=false، همان تابع)', () => {
     expect(serverAddressView(null, 'http://192.168.1.10:8787')).toEqual({ address: 'http://192.168.1.10:8787', copyText: 'http://192.168.1.10:8787', isDefault: false });
     expect(serverAddressView({}, 'https://markaz.example.com')).toEqual({ address: 'https://markaz.example.com', copyText: 'https://markaz.example.com', isDefault: false });
-    // پورت معتبر بر origin مقدم است
     expect(serverAddressView({ port: 8901 }, 'https://markaz.example.com').address).toBe('http://127.0.0.1:۸۹۰۱');
-    // origin بی‌ارزش ('null' بی‌کانال واقعی/تهی) → پیش‌فرض
     expect(serverAddressView(null, 'null')).toEqual({ address: 'http://127.0.0.1:۸۷۸۷', copyText: 'http://127.0.0.1:8787', isDefault: true });
     expect(serverAddressView(null, '')).toEqual({ address: 'http://127.0.0.1:۸۷۸۷', copyText: 'http://127.0.0.1:8787', isDefault: true });
     expect(serverAddressView(null, 42 as unknown as string)).toEqual({ address: 'http://127.0.0.1:۸۷۸۷', copyText: 'http://127.0.0.1:8787', isDefault: true });
@@ -263,25 +247,23 @@ describe('engineAppVersionGapView — هشدار ناهم‌نسخه‌ای مو
     expect(gap).toMatchObject({ engineVersion: '1.27.4', appVersion: '1.27.11' });
     expect(gap.text).toContain('موتور محلی (1.27.4) قدیمی‌تر از برنامهٔ نمایش (1.27.11) است');
     expect(gap.text).toContain('آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود');
-    expect(gap.text).toContain('فایل اشغال است'); // جملهٔ دوم — راهِ نصبِ نافرجام
-    // مقایسهٔ عددی segment به segment: 4 < 11 — مقایسهٔ رشته‌ای می‌گفت '4' > '1'
+    expect(gap.text).toContain('فایل اشغال است');
     expect(engineAppVersionGapView('1.26.9', '1.27.11')).toMatchObject({ engineVersion: '1.26.9' });
     expect(engineAppVersionGapView('1.27.10', '1.27.11')).toMatchObject({ engineVersion: '1.27.10' });
   });
 
   it('برابر / موتور تازه‌تر → null بی‌هشدار', () => {
     expect(engineAppVersionGapView('1.27.11', '1.27.11')).toBeNull();
-    expect(engineAppVersionGapView('1.27.12', '1.27.11')).toBeNull(); // موتور تازه‌تر از برنامه
+    expect(engineAppVersionGapView('1.27.12', '1.27.11')).toBeNull();
     expect(engineAppVersionGapView('2.0.0', '1.27.11')).toBeNull();
     expect(engineAppVersionGapView('1.27.4', '1.27.4')).toBeNull();
-    expect(engineAppVersionGapView('1.27', '1.27.0')).toBeNull(); // پُرکردن صفر — برابر
+    expect(engineAppVersionGapView('1.27', '1.27.0')).toBeNull();
   });
 
   it('رقم فارسی/عربی نرمال می‌شود («۱.۲۷.۴» → 1.27.4) و gap درست می‌دهد', () => {
     const gap = engineAppVersionGapView('۱.۲۷.۴', '1.27.11');
     expect(gap).toMatchObject({ engineVersion: '1.27.4', appVersion: '1.27.11' });
-    expect(gap.text).toContain('موتور محلی (1.27.4)'); // متن هم با نسخهٔ نرمال‌شده
-    // ارقام عربی (٠-٩) هم نرمال می‌شوند
+    expect(gap.text).toContain('موتور محلی (1.27.4)');
     expect(engineAppVersionGapView('١.٢٧.٤', '1.27.11')).toMatchObject({ engineVersion: '1.27.4' });
   });
 
@@ -295,14 +277,13 @@ describe('engineAppVersionGapView — هشدار ناهم‌نسخه‌ای مو
     const gap = engineAppVersionGapView('1.27.4', '1.27.11');
     const short = engineGapShortView(gap);
     expect(short).toBe('موتور محلی (1.27.4) قدیمی‌تر از برنامهٔ نمایش (1.27.11) است — آخرین نصاب را اجرا کنید تا موتور هم به‌روز شود');
-    expect(short).not.toContain('؛'); // کوتاه‌شده — جملهٔ دوم نصب حذف است
+    expect(short).not.toContain('؛');
     expect(engineGapShortView(null)).toBeNull();
     expect(engineGapShortView({ text: '' })).toBeNull();
     expect(engineGapShortView({} as unknown as { text: string })).toBeNull();
   });
 });
 
-/* ── DOM مصنوعی کمینه — الگوی آزمون mountCloudSetup در front-cloud-setup.test.ts ── */
 
 class FakeNode {
   tagName: string;
@@ -347,7 +328,6 @@ class FakeText extends FakeNode {
   constructor(text: string) { super('#text'); this.text = text; }
 }
 
-/** نصب DOM مصنوعی روی globalThis (ui.js append به instanceof Node گارد می‌زند) — خروجی = بازگردانی */
 function installFakeDom(): () => void {
   const g = globalThis as unknown as Record<string, unknown>;
   const prevDocument = g['document'];
@@ -365,7 +345,6 @@ function installFakeDom(): () => void {
   };
 }
 
-/** همهٔ گره‌های زیرین + متن یک گره (فقط گره‌های متنی) — الگوی آزمون mountCloudSetup */
 function allNodes(root: FakeNode): FakeNode[] {
   const out: FakeNode[] = [];
   const walk = (n: FakeNode) => { out.push(n); for (const c of n.children) walk(c); };
@@ -392,22 +371,22 @@ describe('makeServerCardPaint — پرِ اولیهٔ کارت «سرور محل
   it('پرِ اولیه (isInitial=true) حتی با status=null پُر می‌شود: خط وضعیت خاکستری + آدرس محلی + سه دکمه', () => {
     const restore = installFakeDom();
     try {
-      const body = new FakeNode('div'); // جدا از DOM — همان لحظهٔ ساخت کارت داخل آرایهٔ el در reload
+      const body = new FakeNode('div');
       const ctx = makeCtx();
       const paint = makeServerCardPaint(body, ctx);
-      paint(null, true); // پرِ اولیه — با گارد قدیمی بی‌صدا رد می‌شد و کارت خالی می‌ماند
+      paint(null, true);
       expect(body.children.length).toBeGreaterThan(0);
       const t = textOf(body);
-      expect(t).toContain('وضعیت هنوز از پوستهٔ برنامه نرسیده'); // ردیف وضعیت خاکستری «وضعیت نامشخص»
+      expect(t).toContain('وضعیت هنوز از پوستهٔ برنامه نرسیده');
       expect(t).toContain('وضعیت نامشخص');
-      expect(t).toContain('آدرس محلی'); // ردیف تازهٔ آدرس بعد از ردیف وضعیت — خواست کارفرما
-      expect(t).toContain('http://127.0.0.1:۸۷۸۷'); // بی‌پورت → پیش‌فرض
+      expect(t).toContain('آدرس محلی');
+      expect(t).toContain('http://127.0.0.1:۸۷۸۷');
       expect(t).toContain('پورت پیش‌فرض — پس از رسیدن وضعیت پوسته، آدرس دقیق می‌شود');
       for (const label of ['راه‌اندازی دوباره', 'بازکردن پوشهٔ داده', 'کپی اطلاعات عیب‌یابی']) {
-        expect(findButton(body, label)).not.toBeNull(); // سه دکمهٔ کارت
+        expect(findButton(body, label)).not.toBeNull();
       }
       expect(findButton(body, 'کپی آدرس')).not.toBeNull();
-      expect(ctx.onStaleSubscription).not.toHaveBeenCalled(); // پرِ اولیه اشتراک کهنه را نمی‌بندد
+      expect(ctx.onStaleSubscription).not.toHaveBeenCalled();
     } finally { restore(); }
   });
 
@@ -417,21 +396,21 @@ describe('makeServerCardPaint — پرِ اولیهٔ کارت «سرور محل
       const body = new FakeNode('div');
       const ctx = makeCtx();
       const paint = makeServerCardPaint(body, ctx);
-      paint(null, true); // پرِ اولیه — جدا از DOM
+      paint(null, true);
       const before = body.children.length;
-      paint({ state: 'Ready', port: 8901 }, false); // emit feed — بدنه هنوز جدا
-      expect(ctx.onStaleSubscription).toHaveBeenCalledTimes(1); // بستن اشتراک کهنه (پیام عین قبل)
-      expect(body.children.length).toBe(before); // گارد — بدون رندر
+      paint({ state: 'Ready', port: 8901 }, false);
+      expect(ctx.onStaleSubscription).toHaveBeenCalledTimes(1);
+      expect(body.children.length).toBe(before);
       const root = new FakeNode('div');
       root.isRoot = true;
-      root.appendChild(body); // کارت وصل شد
+      root.appendChild(body);
       paint({ state: 'Ready', port: 8901 }, false);
-      expect(ctx.onStaleSubscription).toHaveBeenCalledTimes(1); // بستن اضافی نه
+      expect(ctx.onStaleSubscription).toHaveBeenCalledTimes(1);
       const t = textOf(body);
-      expect(t).toContain('سرور محلی روشن است'); // Ready — خط پورت انسانی
-      expect(t).toContain('http://127.0.0.1:۸۹۰۱'); // آدرس واقعی از پورت وضعیت — خواست کارفرما
+      expect(t).toContain('سرور محلی روشن است');
+      expect(t).toContain('http://127.0.0.1:۸۹۰۱');
       expect(t).not.toContain('وضعیت هنوز از پوستهٔ برنامه نرسیده');
-      expect(t).not.toContain('پورت پیش‌فرض'); // پورت واقعی آمد — توضیح پیش‌فرض حذف
+      expect(t).not.toContain('پورت پیش‌فرض');
     } finally { restore(); }
   });
 });

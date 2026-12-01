@@ -4,8 +4,8 @@ import type { NotificationTemplateId, TemplateVars } from '@core/shared';
 const UNKNOWN_TEMPLATE_FALLBACK = 'اطلاع‌رسانی سامانه مرکز';
 
 export interface ScheduleEntry {
-  timeLabel: string;   // HH:MM تهران
-  title: string;       // نام دانش‌آموز یا متخصص
+  timeLabel: string;
+  title: string;
   subtitle?: string;
   cancelled?: boolean;
 }
@@ -217,7 +217,6 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
       ].filter((l) => l !== '').join('\n');
 
     case 'family_report':
-      // پیام آزاد درمانگر/مرکز به خانواده
       return [
         '📩 پیام مرکز',
         '',
@@ -512,8 +511,6 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
       ].join('\n');
 
     case 'bot_about': {
-      /* ۱.۲۵.۵۷ — متن قابل ویرایش مدیر (settings.bot_about) اولویت دارد؛
-         خالی = متن پیش‌فرض سامانه. متن کاربر با سربرگ نام مرکز می‌نشیند. */
       const about = vars.aboutText?.trim();
       if (about) {
         return [`🏥 ${clinic}`, 'دربارهٔ مرکز', '', about].join('\n');
@@ -726,7 +723,6 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
     }
 
     case 'bot_activities': {
-      /* ۱.۲۷.۳۸ — «تمرین‌ها و کارت‌ها»: لینک صفحهٔ عمومی بانک محتوای آمادهٔ مرکز */
       const actLink = (vars.actLink ?? '').trim();
       const refLink = (vars.refLink ?? '').trim();
       const head = `🎲 تمرین‌ها و کارت‌های آمادهٔ ${clinic}`;
@@ -879,7 +875,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 }
 
 export function renderScheduleMessage(opts: {
-  title: string;            // مثلاً «برنامه امروز شما — شنبه ۱۴ مهر ۱۴۰۴»
+  title: string;
   entries: ScheduleEntry[];
   clinicName?: string;
 }): string {

@@ -1,7 +1,3 @@
-// golden tests G8/۱.۲۵.۴۹ — دو بازی حافظهٔ دنباله‌ای (صدف‌های جادویی corsi / حباب‌های عدد span)
-// قرارداد §۸ قفل می‌شود: کلید پاسخ (correct) هرگز به کلاینت نمی‌رود؛ مقایسهٔ دنباله کامل
-// سمت سرور است؛ span_max قاعدهٔ دامنهٔ صفر دارد (بدون دنبالهٔ درست = null)؛ اهرم مرحله‌ها
-// پیش‌ماندهٔ بانک authored است (پروب در همهٔ مراحل — خط‌کش ثابت سنجش) و محرک را بازنویسی نمی‌کند.
 import { describe, expect, it } from 'vitest';
 import {
   answerDisplayOf,
@@ -44,7 +40,7 @@ describe('نمره‌دهی صدف‌های جادویی (corsi — G8)', () => 
     expect(s.correct).toBe(true);
     expect(s.spanLen).toBe(3);
     expect(s.omission).toBe(false);
-    expect(s.rtValid).toBe(true); // کف ۱۵۰ms کرسی
+    expect(s.rtValid).toBe(true);
   });
 
   it('ترتیب جابه‌جا = نادرست؛ دنبالهٔ ناقص = نادرست؛ بی‌لمس = اُمیشن', () => {
@@ -71,12 +67,12 @@ describe('نمره‌دهی صدف‌های جادویی (corsi — G8)', () => 
 
   it('کلید پاسخ هرگز به نمای کلاینت نمی‌رود — اما دنبالهٔ نمایش (محرک) می‌رود', () => {
     const viewC = toItemView(corsiItem);
-    expect(viewC.stim).toHaveProperty('seq'); // محرک عمومی — کودک باید ببیند
+    expect(viewC.stim).toHaveProperty('seq');
     expect((viewC as unknown as Record<string, unknown>).correct).toBeUndefined();
     const viewS = toItemView(spanItem);
     expect(viewS.stim).toHaveProperty('seq');
     expect((viewS as unknown as Record<string, unknown>).correct).toBeUndefined();
-    expect(answerDisplayOf(corsiItem)).toBe('1,4,7'); // فقط در بازخورد تمرین از سرور می‌آید
+    expect(answerDisplayOf(corsiItem)).toBe('1,4,7');
   });
 });
 
@@ -109,9 +105,9 @@ describe('فرمول span_max — قاعدهٔ دامنهٔ صفر (G8)', () => 
   it('بلندترین دنبالهٔ کاملِ درست؛ پاسخ نادرست هرگز به فرمول نمی‌رسد', () => {
     const rows: ScoredAttempt[] = [
       { itemId: 'a', phase: 'probe', correct: true, rtMs: 900, rtValid: true, spanLen: 2 },
-      { itemId: 'b', phase: 'probe', correct: false, rtMs: 900, rtValid: true, spanLen: 5 }, // نادرست — نمی‌شمارد
+      { itemId: 'b', phase: 'probe', correct: false, rtMs: 900, rtValid: true, spanLen: 5 },
       { itemId: 'c', phase: 'probe', correct: true, rtMs: 900, rtValid: true, spanLen: 4 },
-      { itemId: 'd', phase: 'probe', correct: true, rtMs: 900, rtValid: true } // بی‌spanLen (نوع دیگر) — بی‌اثر
+      { itemId: 'd', phase: 'probe', correct: true, rtMs: 900, rtValid: true }
     ];
     expect(spanMaxOf(rows)).toBe(4);
     expect(computeMetricValue('span_max', rows)).toBe(4);
@@ -149,10 +145,9 @@ describe('اهرم مرحله‌ها — پیش‌ماندهٔ بانک authored
     expect(corsiItemInStage(trainSeq(4), 's2')).toBe(false);
     expect(corsiItemInStage(trainSeq(5), 's4')).toBe(true);
     expect(corsiItemInStage(trainSeq(5), 's3')).toBe(false);
-    expect(corsiItemInStage(trainSeq(5), 's5')).toBe(true); // مرور بزرگ — همهٔ بانک
-    expect(corsiItemInStage(trainSeq(5), null)).toBe(true); // بی‌مرحله = همه
-    expect(corsiItemInStage({ stim: {} }, 's2')).toBe(false); // دنبالهٔ ناسالم = صفر → جا نمی‌شود
-    // پروب = خط‌کش ثابت سنجش — در هر مرحله حاضر (رفع P0 ممیزی فازها، هم‌قرارداد اسکن)
+    expect(corsiItemInStage(trainSeq(5), 's5')).toBe(true);
+    expect(corsiItemInStage(trainSeq(5), null)).toBe(true);
+    expect(corsiItemInStage({ stim: {} }, 's2')).toBe(false);
     expect(corsiItemInStage(probeSeq(5), 's1')).toBe(true);
     expect(corsiItemInStage(probeSeq(5), 's2')).toBe(true);
   });

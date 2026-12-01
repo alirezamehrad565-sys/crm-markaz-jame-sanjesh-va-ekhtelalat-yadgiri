@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { el, openModal, formModal, confirmModal, toast, toastError, loadingState, emptyState, icon, openModalAsync } from './ui.js';
-import { STUDENT_GRADES, isPlaceholderNid, fa, formatStoredJalaliNumeric, tehranYmdOfIso } from './format.js'; // نمایش جلالی با مرز روز تهران
+import { STUDENT_GRADES, isPlaceholderNid, fa, formatStoredJalaliNumeric, tehranYmdOfIso } from './format.js';
 import { session } from './api.js';
 import { ensureFormMeta, normalizePhone } from './student-form.js';
 
@@ -9,7 +9,6 @@ function isOffice() {
 }
 
 export function openArchiveStudentForm(args = {}) {
-  /* ۱.۱۴.۰ — همان پوستهٔ لودینگ فرم دانش‌آموز: متادیتا که آمد همین overlay پر می‌شود. */
   const shell = openModalAsync({
     title: args.student ? 'ویرایش پروندهٔ آرشیو' : 'دانش‌آموز جدید در آرشیو',
     wide: true,
@@ -25,15 +24,13 @@ export function openArchiveStudentForm(args = {}) {
 async function openArchiveStudentFormInner({ student = null, onSaved, into, initial = null } = {}) {
   const meta = await ensureFormMeta();
   const isEdit = Boolean(student);
-  /* ۱.۲۷.۳۸ — پیش‌پُر از «صندوق ورودی»: فقط برای ثبت جدید؛ نام کامل به نام/نام‌خانوادگی شکسته می‌شود،
-     مدرسه فقط با تطبیق دقیق نام مدرسهٔ همکار از پیش انتخاب می‌شود و پایه فقط اگر با فهرست بخواند. */
   const pre = initial && !student ? initial : null;
   const preName = String(pre?.full_name ?? '').trim().split(/\s+/).filter(Boolean);
   const preFirstName = preName[0] ?? '';
   const preLastName = preName.slice(1).join(' ');
   const preSchool = pre?.school_text ? meta.schools.find((s) => s.active && s.name === pre.school_text) ?? null : null;
   const preGrade = STUDENT_GRADES.includes(pre?.grade_text) ? pre.grade_text : '';
-  const preBirth = /^\d{8}$/.test(String(pre?.birth_date ?? '')) ? pre.birth_date : ''; // فقط عدد جلالی — متن آزاد به تقویم نمی‌رود
+  const preBirth = /^\d{8}$/.test(String(pre?.birth_date ?? '')) ? pre.birth_date : '';
 
   formModal({
     into,
@@ -166,7 +163,7 @@ export function openEducationHistory(student, { onChanged } = {}) {
       const actions = el('div', { style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' } });
       if (canEdit) {
         actions.appendChild(el('button', {
-          class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف این سال', 'aria-label': `حذف سال تحصیلی ${h.year ?? ''}`, /* S5-24 */
+          class: 'btn btn--ghost btn--sm', type: 'button', title: 'حذف این سال', 'aria-label': `حذف سال تحصیلی ${h.year ?? ''}`,
           onclick: async () => {
             if (!(await confirmModal({
               title: 'حذف سابقهٔ تحصیلی',
@@ -194,8 +191,8 @@ export function openEducationHistory(student, { onChanged } = {}) {
             ),
             h.schoolName ? el('div', { class: 'cell-sub', style: { marginTop: '4px' } }, `مدرسه/آموزشگاه: ${h.schoolName}`) : null,
             h.notes ? el('div', { class: 'cell-sub', style: { marginTop: '4px', whiteSpace: 'pre-wrap' } }, h.notes) : null,
-            el('div', { class: 'cell-sub', style: { marginTop: '6px', fontSize: 'var(--fs-2xs)' } }, /* 12px خام (S5-06) */
-              h.createdByName ? `ثبت: ${h.createdByName} — ` : '', h.createdAt ? formatStoredJalaliNumeric(tehranYmdOfIso(h.createdAt)) : '—') // تاریخ ثبت جلالی با مرز روز تهران
+            el('div', { class: 'cell-sub', style: { marginTop: '6px', fontSize: 'var(--fs-2xs)' } },
+              h.createdByName ? `ثبت: ${h.createdByName} — ` : '', h.createdAt ? formatStoredJalaliNumeric(tehranYmdOfIso(h.createdAt)) : '—')
           ),
           actions
         )
@@ -232,7 +229,7 @@ export function openEducationHistory(student, { onChanged } = {}) {
         yearIn.value = ''; schoolIn.value = ''; levelIn.value = ''; notesIn.value = '';
         await reload();
         onChanged?.();
-        yearIn.focus(); // برای ثبت پشت‌سرهم سال‌ها
+        yearIn.focus();
       } catch (err) {
         toastError(err);
       }
@@ -243,7 +240,7 @@ export function openEducationHistory(student, { onChanged } = {}) {
       class: 'card',
       style: { border: '1px dashed var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', background: 'var(--surface-2)' }
     },
-      el('div', { class: 'card__title', style: { marginBottom: 'var(--sp-2)', fontSize: 'var(--fs-sm)' } }, 'افزودن سال تحصیلی') /* 14px خام */,
+      el('div', { class: 'card__title', style: { marginBottom: 'var(--sp-2)', fontSize: 'var(--fs-sm)' } }, 'افزودن سال تحصیلی'),
       el('div', { class: 'form-grid', style: { gap: 'var(--sp-2)' } },
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سال تحصیلی', el('span', { class: 'req' }, ' *')), yearIn),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'مدرسه/آموزشگاه'), schoolIn),

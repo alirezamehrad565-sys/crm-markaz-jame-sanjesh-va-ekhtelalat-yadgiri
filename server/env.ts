@@ -1,15 +1,7 @@
-/**
- * پیکربندی مشترک بستر سلف‌هاست — خواندن متغیرهای محیطی با مقادیر پیش‌فرض
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * در Docker: DATA_DIR=/data (volume دائمی)، بقیه از .env داکر کامپ می‌آید.
- * بدون Docker: همه‌چیز نسبت به ریشهٔ مخزن حل می‌شود (dist/ ../).
- */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** ریشهٔ پروژه (والدِ dist/) */
 export const ROOT_DIR = path.resolve(HERE, '..');
 
 export interface SelfhostConfig {

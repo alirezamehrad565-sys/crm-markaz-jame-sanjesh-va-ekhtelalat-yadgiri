@@ -1,8 +1,3 @@
-/**
- * e2e شاخص‌های مرکز (۱.۲۵.۴۶ — محور اول غنی‌سازی شبکه)
- * GET /api/kpi/summary — تجمیع فقط-عددی از نوبت‌ها/حضور، کیفیت مداخله و
- * ثبت پرونده + بازخورد خانواده. گیت نقش: مدیر و منشی.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, MANAGER_ID, ALI_ID, STUDENT1_ID, STUDENT2_ID, STUDENT3_ID, type TestApp } from '../../test/harness';
 import type { Api } from '../../test/harness';
@@ -13,7 +8,6 @@ let therapist: Api;
 
 const DAY = 24 * 60 * 60_000;
 
-// JsonOutcome در harness به‌صورت unknown برمی‌گردد — پاکت {data} اینجا باز می‌شود
 function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
@@ -50,7 +44,6 @@ beforeAll(async () => {
   therapist = await asRole(app, 'therapist');
   const db = app.db;
 
-  // ─── نوبت‌ها و حضور ───
   const a1 = '30000000-0000-0000-0000-000000000001';
   const a2 = '30000000-0000-0000-0000-000000000002';
   await db.execute(
@@ -72,21 +65,18 @@ beforeAll(async () => {
     `INSERT INTO appointment_students (appointment_id, student_id, attendance) VALUES (?, ?, 'pending')`,
     [a2, STUDENT3_ID]
   );
-  // ظرفیت اعلام‌شده برای روز هفتهٔ نوبت a1 — فقط برای پر شدن مسیر محاسبهٔ fill_rate
-  const weekday = new Date(iso(2)).getUTCDay(); // getUTCDay: یکشنبه=۰ … شنبه=۶ → نگاشت ایرانی: (d+1)٪۷
+  const weekday = new Date(iso(2)).getUTCDay();
   await db.execute(
     `INSERT INTO working_hours (id, staff_id, weekday, start_minute, end_minute) VALUES (?, ?, ?, 480, 720)`,
     ['40000000-0000-0000-0000-000000000001', ALI_ID, (weekday + 1) % 7]
   );
 
-  // تمرین پایه — پیش از تکلیف ارجاعی (FK روشن است)
   await db.execute(
     `INSERT INTO exercises (id, title, description, format, published, created_by, created_at, updated_at)
      VALUES ('00000000-0000-0000-0000-000000000000', 'تمرین پایه', 'توضیح', 'worksheet', 1, ?, ?, ?)`,
     [ALI_ID, iso(6), iso(6)]
   );
 
-  // ─── ثبت پرونده + بازخورد خانواده (نوع‌های seed مایگریشن 0029) ───
   await db.execute(
     `INSERT INTO case_events (id, event_type_id, student_id, status, analysis, filled_by_chat_id, created_by, occurred_at, created_at, updated_at)
      VALUES ('50000000-0000-0000-0000-000000000001', 'seed-home-behavior-0001', ?, 'completed', '{"score":10,"band":"در محدودهٔ مطلوب","answered":8,"total":8}', 'web:1700000000', ?, ?, ?, ?)`,
@@ -103,7 +93,6 @@ beforeAll(async () => {
     [STUDENT1_ID, MANAGER_ID, iso(1), iso(1), iso(1)]
   );
 
-  // ─── کیفیت مداخله: جلسهٔ طرح درمان با وفاداری کامل ───
   await db.execute(
     `INSERT INTO intervention_paths (id, student_id, target_key, status, created_by, created_at, updated_at)
      VALUES ('60000000-0000-0000-0000-000000000001', ?, 'attention', 'active', ?, ?, ?)`,
@@ -166,7 +155,7 @@ describe('GET /api/kpi/summary — گیت‌های نقش و شکل پاسخ', (
 describe('GET /api/kpi/summary — صحت تجمیع روی دادهٔ درون‌ریزی‌شده', () => {
   it('نوبت‌ها و حضور: جا نیفتادن، لغو، تأخیر ثبت حضور و دانش‌آموز تحت خدمت', async () => {
     const data = dataOf<KpiShape>(await api.get('/api/kpi/summary?days=30'));
-    expect(data.appointments.scheduled).toBe(1); // a1 برنامه‌ریزی‌شده؛ a2 لغوشده است
+    expect(data.appointments.scheduled).toBe(1);
     expect(data.appointments.cancelled).toBe(1);
     expect(data.appointments.cancel_rate).toBeGreaterThan(0);
     expect(data.appointments.attendance.present).toBe(1);
@@ -175,7 +164,6 @@ describe('GET /api/kpi/summary — صحت تجمیع روی دادهٔ درون�
     expect(data.appointments.pending_overdue).toBeGreaterThanOrEqual(1);
     expect(data.appointments.students_served).toBe(3);
     expect(data.appointments.capacity_minutes).toBeGreaterThanOrEqual(0);
-    // نرخ پر بودن ظرفیت عدد بین ۰ و ۱ یا null (بدون ظرفیت)
     if (data.appointments.fill_rate !== null) {
       expect(data.appointments.fill_rate).toBeGreaterThan(0);
       expect(data.appointments.fill_rate).toBeLessThanOrEqual(1);

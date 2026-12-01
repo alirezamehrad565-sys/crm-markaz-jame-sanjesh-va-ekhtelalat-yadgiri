@@ -1,16 +1,3 @@
-/**
- * rust-f3 — مغز اجرای تور: maybeStartTutorial
- *
- * ورود نخست: هوک انتهای app.js فقط در پوستهٔ دسکتاپ (__DESKTOP_SHELL__) این تابع را با
- * dynamic import صدا می‌زند؛ login.js پس از ورود موفق location.reload() می‌زند، پس این
- * فراخوانی روی بوتِ پس از نشست معتبر رخ می‌دهد = «ورود نخست». وب: گات فلگ در نخستین
- * خط برمی‌گردد — نه DOM، نه fetch، نه تغییر مسیر (قید طلایی فاز ۳).
- *
- * قاعدهٔ «هرگز مسیر قفل نشود»: ناوبری با روتر (location.hash) انجام می‌شود و کاربر در
- * تمام طول تور آزاد است هر مسیری برود یا تور را رد کند؛ اگر عنصر هدف پیدا نشود هم تور
- * با حباب مرکزی ادامه می‌یابد — هیچ خطایی مسیر یا UI را قفل نمی‌کند.
- */
-
 import { tutorialFlagEnabled } from './flags.js';
 import { createTutorialOverlay, closeTutorialOverlay } from './overlay.js';
 import type { TutorialOverlay } from './overlay.js';
@@ -34,12 +21,10 @@ export interface TutorialUser {
   role?: string | null;
 }
 
-/** وابستگی‌های تزریق‌پذیر — در تولید همه از پیش‌فرض‌های واقعی می‌آیند */
 export interface TutorialDeps {
   doc: TutDocument | null;
   navigate: (hash: string) => void;
   store: TutorialStore;
-  /** انتظار برای رندر نمای مقصد پیش از هایلایت (پیش‌فرض: وقفهٔ کوتاه) */
   waitForView: () => Promise<void>;
 }
 
@@ -49,19 +34,18 @@ function defaultStore(): TutorialStore {
 }
 
 const DEFAULT_DEPS: TutorialDeps = {
-  doc: null, // null یعنی «document واقعی در لحظهٔ اجرا»
+  doc: null,
   navigate(hash) {
     try {
       const loc = (globalThis as { location?: { hash: string } }).location;
       if (loc) loc.hash = hash;
     } catch {
-      /* محیط بدون location — بی‌خطر رد می‌شود؛ تور هرگز نمی‌شکند */
     }
   },
   store: defaultStore(),
   waitForView: () => new Promise<void>((resolve) => {
     try {
-      setTimeout(() => resolve(), 450); // فرصت رندر نمای lazy (الگوی lazyView روتر وب)
+      setTimeout(() => resolve(), 450);
     } catch {
       resolve();
     }
@@ -69,36 +53,29 @@ const DEFAULT_DEPS: TutorialDeps = {
 };
 
 export type TutorialStartResult =
-  | 'flag_off'         // وب یا پوستهٔ خاموش: هیچ کاری انجام نشد (رفتار تولید دست‌نخورده)
-  | 'no_dom'           // کانال فعال است ولی DOM مرورگر در دسترس نیست
-  | 'already_done'     // تور پیش‌تر کامل/رد شده و force هم نیامده
-  | 'unsupported_role' // ناظر/نقش ناشناخته: تور نقش‌محور ندارد
-  | 'started'          // آغاز تازه از گام صفر
-  | 'resumed'          // ادامهٔ تور نیمه‌کاره از گام ذخیره‌شده
-  | 'rerun';           // اجرای دوباره از تنظیمات (force)
+  | 'flag_off'
+  | 'no_dom'
+  | 'already_done'
+  | 'unsupported_role'
+  | 'started'
+  | 'resumed'
+  | 'rerun';
 
-/** جایگزینی وابستگی‌ها برای آزمون‌ها — در تولید هرگز صدا زده نمی‌شود */
 export function setTutorialDepsForTests(deps: Partial<TutorialDeps> | null): void {
   if (deps) Object.assign(DEFAULT_DEPS, deps);
   else Object.assign(DEFAULT_DEPS, { doc: null, store: defaultStore() });
 }
 
 export interface RunOptions {
-  /** اجرای دوباره از تنظیمات: وضعیت reset و تور از صفر */
   force?: boolean;
   deps?: Partial<TutorialDeps>;
 }
 
-/**
- * نقطهٔ ورود تور. همیشه بی‌استثنا برمی‌گردد (خطاها بلعیده می‌شوند — تور هرگز بوت پنل را
- * نمی‌شکند) و کد نتیجه برمی‌گرداند تا آزمون‌ها و هوک‌ها تکلیفشان روشن باشد.
- */
 export async function maybeStartTutorial(
   user: TutorialUser | null | undefined,
   options: RunOptions = {}
 ): Promise<TutorialStartResult> {
   try {
-    // گات دوکاناله — در وب همین‌جا تمام می‌شود: نه DOM، نه fetch، نه تغییر مسیر
     if (!tutorialFlagEnabled()) return 'flag_off';
 
     const deps: TutorialDeps = { ...DEFAULT_DEPS, ...(options.deps ?? {}) };
@@ -116,7 +93,6 @@ export async function maybeStartTutorial(
       try {
         deps.store.removeItem(TUTORIAL_STATE_KEY);
       } catch {
-        /* بی‌اثر */
       }
       return await launch(doc, steps, role, 0, 'rerun', deps);
     }
@@ -130,7 +106,7 @@ export async function maybeStartTutorial(
     }
     return await launch(doc, steps, role, 0, 'started', deps);
   } catch {
-    return 'flag_off'; // آخرین دفاع: تور هرگز اثر جانبی روی بوت پنل نگذارد
+    return 'flag_off';
   }
 }
 
@@ -145,10 +121,10 @@ async function launch(
   let startIdx = 0;
   if (code === 'resumed') {
     startIdx = Math.min(Math.max(0, startIndex), steps.length - 1);
-    startTutorialState(role); // اگر به هر دلیل active نیست، فعال می‌شود
+    startTutorialState(role);
     advanceTutorialState(startIdx);
   } else {
-    startTutorialState(role); // از not_started به active با stepIndex صفر
+    startTutorialState(role);
   }
 
   let overlay: TutorialOverlay | null = null;
@@ -158,7 +134,6 @@ async function launch(
     index = Math.max(0, Math.min(i, steps.length - 1));
     if (save) advanceTutorialState(index);
     const step = steps[index];
-    // ناوبری فقط از روتر — hash. اگر کاربر همین مسیر است، hash تکراری بی‌ضرر می‌ماند
     if ((globalThis as { location?: { hash?: string } }).location?.hash !== step.path) {
       deps.navigate(step.path);
     }
@@ -190,7 +165,6 @@ async function launch(
   return code;
 }
 
-/** یافتن مستقیم هدف یک گام — برای آزمون‌های یکپارچگی و رفع اشکال دستی */
 export function tutorialTargetRect(doc: TutDocument, step: TutorialStep): TutRect | null {
   return findStepTarget(doc, step.selector);
 }

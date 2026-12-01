@@ -1,5 +1,3 @@
-// e2e نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — مسیر پیشرفت فقط-تمرین، ستارهٔ پایان، گذار قفل‌گشایی
-// قرارداد: ارزیابی هرگز مرحله نمی‌بیند (C1) · کلید خاموشی محترم است · گذار فقط از جلسهٔ معتبر
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole, createStudent } from '../../test/harness';
 
@@ -17,7 +15,6 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-/** بستهٔ تمرین با دوز ۶ مأموریت در روز — برای زنجیرهٔ گذار مرحله در همان روز آزمون */
 function trainingBody() {
   return {
     package_id: 'stage-train', version: '1.0.0', title_fa: 'بستهٔ مرحله‌دار تمرین', evidence_level: 'B',
@@ -61,7 +58,6 @@ function assessmentBody() {
   };
 }
 
-/** بازی کامل درست — همهٔ گوها لمس، همهٔ نوگوها بازداری؛ RT سالم */
 async function playAllCorrect(anon: Api, token: string) {
   const nx = dataOf<{ item: { id: string } | null; progress: { done: number; total: number } }>(await anon.get(`/api/m/${token}/next-item`));
   const itemIds: string[] = [];
@@ -92,7 +88,7 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     mgr = await asRole(A, 'manager');
     anon = new Api(A);
     const kid = (await createStudent(mgr, {
-      birth_date: new Date(Date.now() - 8 * 365.2425 * 24 * 3600 * 1000).toISOString().slice(0, 10) // ۸ سال — باند ۷–۱۲
+      birth_date: new Date(Date.now() - 8 * 365.2425 * 24 * 3600 * 1000).toISOString().slice(0, 10)
     })).id;
 
     await mgr.post('/api/games/packages', trainingBody());
@@ -127,7 +123,6 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     const html = await raw.text();
     expect(html).toContain('data-stage=');
     expect(html).toContain('گرم‌کردن');
-    // هیچ آستانه‌ای به کلاینت نمی‌رود — فقط فرادادهٔ نمایش
     expect(html).not.toContain('nogo_pct');
     expect(html).not.toContain('go_pct');
   });
@@ -160,7 +155,6 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     expect(st.playStage!.id).toBe('s2');
     expect(st.playStage!.index).toBe(2);
     expect(st.playStage!.title_fa).toBe('تمرین');
-    // بهترین ستارهٔ مرحلهٔ فعلی صفر است (نخستین رویارویی با s2)
     expect(st.playStage!.best_stars).toBe(0);
   });
 
@@ -168,7 +162,6 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     const m3 = await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'gonogo_stage', scheduled_for: todayYmd() });
     const link3 = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m3).id}/link`, {}));
     await anon.post(`/api/m/${link3.token}/start`, {});
-    // فقط یک آیتم — جلسه ناقص می‌ماند
     const it = dataOf<{ item: { id: string } | null }>(await anon.get(`/api/m/${link3.token}/next-item`)).item!;
     await anon.post(`/api/m/${link3.token}/attempts`, {
       item_id: it.id,
@@ -178,7 +171,6 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     });
     await anon.post(`/api/m/${link3.token}/finish`, {});
     const st = dataOf<StateBody>(await anon.get(`/api/m/${link3.token}/state`));
-    // کارت پایان بدون ستاره — جلسهٔ partial نتیجهٔ مرحله ندارد
     expect(st.playStageResult).toBeUndefined();
     const raw = await A.app.request(`/m/${link3.token}`, {}, A.env as never);
     const html = await raw.text();
@@ -186,7 +178,6 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     const m4 = await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'gonogo_stage', scheduled_for: todayYmd() });
     const link4 = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m4).id}/link`, {}));
     await anon.post(`/api/m/${link4.token}/start`, {});
-    // گذار از s1 به s2 قبلاً رخ داده؛ جلسهٔ ناقص s2 را به s3 نمی‌برد
     const st2 = dataOf<StateBody>(await anon.get(`/api/m/${link4.token}/state`));
     expect(st2.playStage!.index).toBe(2);
   });

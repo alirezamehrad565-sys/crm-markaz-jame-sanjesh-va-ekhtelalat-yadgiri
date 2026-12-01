@@ -1,13 +1,3 @@
-/**
- * گیت bloat-005 (۱.۲۷.۸۳، sdt160) — ۵۵ کلاس مردهٔ views.css حذف شدند (بازسازی ممیزی:
- * کاندیدهای بی-ارجاع در ناحیه‌های نام‌بردهٔ یافته + تک‌کلاس‌ها). قراردادهای گیت:
- * ① هیچ قاعدهٔ مستقلی با این انتخابگرها در views.css نیست (حضور در انتخابگر ترکیبی با
- *    کلاس زنده مجاز است — قاعده بدون رفتار تغییری نمی‌کند)؛
- * ② این نام‌ها در منابع کلاینت (JS/HTML) نیز صفر ارجاع‌اند — بازگشت CSS بدون مصرف را می‌گیرد؛
- * ③ کلاس‌های زندهٔ همسایه سرِ جایشان‌اند — حذف اشتباه نمی‌شود (grid-day/grid-cell با ساخت
- *    پویای `grid-day${…}` در appointments.js:579/611 زنده‌اند و در تصحیح همین موج برگردانده شدند).
- * بودجهٔ کارایی: وزن مردهٔ views.css از critical_css_gz خارج شد (perf-budget پاس).
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +5,6 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const views = readFileSync(join(ROOT, 'public/assets/css/views.css'), 'utf8');
 
-/** کلاس‌های حذف‌شده — قاعدهٔ مستقل هرکدام باید غایب باشد */
 const REMOVED = [
   'appt-card', 'appt-card__bar',
   'att-chip', 'att-chip--absent', 'att-chip--late', 'att-chip--leave', 'att-chip--present', 'att-chip--sick', 'att-chip--unmarked',
@@ -29,7 +18,6 @@ const REMOVED = [
   'pr-domain-row', 'staff-mini__nums', 'staff-mini__total', 'staff-score-card', 'tpl-list-row', 'wl-board-card__title',
 ];
 
-/** کلاس‌های زندهٔ همسایه که نباید در موج حذف اشتباهی از دست بروند */
 const LIVE = ['grid-day', 'grid-cell', 'grid-inner', 'att-seg__btn', 'help-toc__n', 'help-points__n', 'exb-pillar__count', 'wd-appt', 'grid-appt'];
 
 describe('گیت bloat-005 — حذف ۵۵ کلاس مردهٔ views.css (۱.۲۷.۸۳)', () => {

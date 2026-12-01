@@ -31,8 +31,6 @@ export interface MarkStaffAttendanceInput {
 export interface StaffAttendanceService {
   mark(input: MarkStaffAttendanceInput, actor: AuthContext): Promise<StaffAttendanceRecord>;
   list(filters: { from: string; to: string; staffId?: string }): Promise<StaffAttendanceRecord[]>;
-  /* staffId اختیاری: سقف‌گذاری خواندن به یک همکار (مسیر سقف‌دارِ staff-routes)؛
-     بدون آن رفتار کامل دفتر — شکل پاسخ در هر دو حالت یکسان است. */
   daySummary(date: string, staffId?: string): Promise<StaffAttendanceDaySummary>;
   rangeSummary(from: string, to: string, staffId?: string): Promise<StaffAttendancePersonSummary[]>;
 }
@@ -97,7 +95,7 @@ export function aggregateDay(date: string, rows: StaffAttendanceRow[], totalActi
     seenStaff.add(row.staff_id);
     if (row.status === 'present') summary.present++;
     else if (row.status === 'absent') summary.absent++;
-    else if (row.status === 'late') summary.late++; //
+    else if (row.status === 'late') summary.late++;
     else if (row.status === 'leave') summary.leave++;
     else if (row.status === 'sick') summary.sick++;
   }
@@ -132,7 +130,7 @@ export function aggregateRange(
     agg.unmarked = Math.max(0, agg.unmarked - 1);
     if (row.status === 'present') agg.present++;
     else if (row.status === 'absent') agg.absent++;
-    else if (row.status === 'late') agg.late++; //
+    else if (row.status === 'late') agg.late++;
     else if (row.status === 'leave') agg.leave++;
     else if (row.status === 'sick') agg.sick++;
   }
@@ -234,7 +232,6 @@ export function createStaffAttendanceService(deps: StaffAttendanceDeps): StaffAt
     },
 
     async daySummary(date, staffId?): Promise<StaffAttendanceDaySummary> {
-      /* سقف‌دار: فقط ردیف‌های همان همکار — totalActiveStaff=۱ تا «ثبت‌نشده» معنای فردی بگیرد */
       const [staffCount, rows] = await Promise.all([
         staffId ? Promise.resolve({ n: 1 }) : db.queryOne<{ n: number }>(`SELECT COUNT(*) AS n FROM staff WHERE active = 1`),
         db.query<StaffAttendanceRow>(
@@ -247,7 +244,6 @@ export function createStaffAttendanceService(deps: StaffAttendanceDeps): StaffAt
     },
 
     async rangeSummary(from, to, staffId?): Promise<StaffAttendancePersonSummary[]> {
-      /* سقف‌دار: فقط ردیف فعال همان همکار — خروجی آرایهٔ همان شکل با حداکثر یک عضو */
       const [staffRows, rows] = await Promise.all([
         db.query<{ id: string; displayName: string; role: string }>(
           `SELECT id, full_name AS displayName, role FROM staff

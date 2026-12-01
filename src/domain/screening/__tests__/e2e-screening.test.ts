@@ -152,7 +152,6 @@ describe('ماژول سنجش روزانه', () => {
     expect((await mgr.delete('/api/screening/00000000-0000-4000-8000-0000000000ff')).status).toBe(404);
   });
 
-  /* —— ۱.۲۵.۵۰ — دو فیلد اختیاری ثبت روزانه: تاریخ تولد + نمرهٔ آمادگی تحصیلی —— */
 
   it('ثبت با تولد و آمادگی + گردش کامل در لیست', async () => {
     const res = await sec.post('/api/screening', {
@@ -193,17 +192,14 @@ describe('ماژول سنجش روزانه', () => {
     });
     const id = data<ScreeningEntryResponse>(seed).id;
 
-    /* فقط برچسب را عوض می‌کنیم — تولد/آمادگی باید دست‌نخورده بماند */
     const tagsOnly = await mgr.patch(`/api/screening/${id}`, { tags: ['عدم همکاری'] });
     expect(data<ScreeningEntryResponse>(tagsOnly).birthDate).toBe('2019-09-21');
     expect(data<ScreeningEntryResponse>(tagsOnly).readinessScore).toBe(22);
 
-    /* آمادگی را ویرایش می‌کنیم */
     const rescored = await mgr.patch(`/api/screening/${id}`, { readiness_score: 31 });
     expect(data<ScreeningEntryResponse>(rescored).readinessScore).toBe(31);
     expect(data<ScreeningEntryResponse>(rescored).birthDate).toBe('2019-09-21');
 
-    /* پچ فقط-null — پاک‌کردن هر دو فیلد */
     const cleared = await mgr.patch(`/api/screening/${id}`, { birth_date: null, readiness_score: null });
     expect(data<ScreeningEntryResponse>(cleared).birthDate).toBeNull();
     expect(data<ScreeningEntryResponse>(cleared).readinessScore).toBeNull();

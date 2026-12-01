@@ -1,11 +1,3 @@
-/**
- * گیت هم‌قراردادی لینک CP — CP-4 فیکسچر فریز + CP-7 قرارداد NODE_DB
- * (طرح ارتقای بک‌اند §۳-۱۶ پلهٔ ۱ و §۳-۴؛ ف۲ انتشار ۱.۲۵.۶۸)
- *
- * اصل: قرمزی این آزمون یعنی رانش قرارداد CP — کشف پیش از تولید، نه باگ نود.
- * فیکسچرها: src/test/fixtures/cp/ (پرووننس خط‌به‌خط در README همان پوشه).
- * فهرست جدول‌های NODE_DB: منبع فریز در cp-link/node-db-contract.ts.
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -63,7 +55,6 @@ const CP_ENV = {
   CP_SYNC_STAFF_ID: MANAGER_ID
 };
 
-// ─── CP-4 — فیکسچر فریز: پاسخ واقعی هر درگاه از سیم CP می‌گذرد ───
 
 describe('CP-4 فیکسچر اعلان‌ها — announcements-sync.json از خط لولهٔ واقعی cp-sync', () => {
   let A: TestApp;
@@ -93,8 +84,7 @@ describe('CP-4 فیکسچر اعلان‌ها — announcements-sync.json از �
     expect(live.active).toBe(1);
     expect(live.show_login).toBe(1);
     const retired = rows.find((r) => r.id === 'cp-an-fixture-0002') as Record<string, unknown>;
-    expect(retired.active).toBe(0); // active:false = بایگانی
-    // مُهر سینک = server_time فیکسچر
+    expect(retired.active).toBe(0);
     const stamp = await A.db.queryOne<{ value: string }>(
       'SELECT value FROM settings WHERE key = ?',
       [CP_SYNC_SETTINGS_KEY]
@@ -108,7 +98,6 @@ describe('CP-4 فیکسچر اعلان‌ها — announcements-sync.json از �
     const fixture = loadFixture('announcements-sync.json') as {
       data: { items: Array<Record<string, unknown>> };
     };
-    // شکل مرجع سیم CP: buildSyncItem در cp-repo@4dc81df announcements/pure.ts:137
     const expected = [
       'id',
       'title',
@@ -154,13 +143,12 @@ describe('CP-4 فیکسچر برگزیده‌ها — content-sync.json از چ�
     expect(exercise.active).toBe(1);
     expect(JSON.parse(String(exercise.tags))).toEqual(['دقت دیداری', 'کارت آماده']);
     expect(JSON.parse(String(exercise.quality))).toEqual({ refs: 12, uses: 4 });
-    expect(exercise.source_center).toBe('مرکز مبدأ نمونه'); // source_center_name مبدأ می‌شود
+    expect(exercise.source_center).toBe('مرکز مبدأ نمونه');
     const retired = rows.find((r) => r.id === 'cp-content-cc-fixture-002') as Record<string, unknown>;
-    expect(retired.status).toBe('published'); // نود همیشه status='published' می‌نویسد — بایگانی با active
-    expect(retired.active).toBe(0); // retired CP = بایگانی نود
+    expect(retired.status).toBe('published');
+    expect(retired.active).toBe(0);
     expect(retired.file_name).toBe('کاربرگ-نمونه.pdf');
     expect(retired.file_size).toBe(19687);
-    // مُهر سینک = server_time فیکسچر
     const stamp = await A.db.queryOne<{ value: string }>(
       'SELECT value FROM settings WHERE key = ?',
       [CP_CONTENT_SYNC_KEY]
@@ -174,7 +162,6 @@ describe('CP-4 فیکسچر برگزیده‌ها — content-sync.json از چ�
     const fixture = loadFixture('content-sync.json') as {
       data: { items: Array<Record<string, unknown>> };
     };
-    // آینهٔ فریز SYNC_ITEM_KEYS سمت CP — تغییر هر سو باید همین‌جا قرمز شود
     const SYNC_ITEM_KEYS = [
       'id',
       'kind',
@@ -208,7 +195,6 @@ describe('CP-4 فیکسچر بازخورد — feedback-replies.json از خط �
   });
 
   it('پاسخ فریز‌شده روی bug_reports می‌نشیند — پاسخ پشتیبانی گم نمی‌شود', async () => {
-    // دو گزارش بازِ هم‌شناسهٔ فیکسچر — مکالمهٔ واقعی نود↔CP (severity CHECK جدول 0101: minor/major/critical)
     await A.db.execute(
       `INSERT OR IGNORE INTO bug_reports (id, areas, severity, description, status, created_at)
        VALUES ('br-20261110-a1b2c3d4', '["بایگانی"]', 'minor', 'گزارش فیکسچر ۱', 'open', '2026-11-10 08:00:00')`
@@ -231,7 +217,6 @@ describe('CP-4 فیکسچر بازخورد — feedback-replies.json از خط �
     });
     if (res.status !== 'done') throw new Error('forward cycle must be done');
     expect(res.status).toBe('done');
-    // applyReplies هر دو ردیف را UPDATE می‌زند (ردیف بی‌پاسخ هم match است — reply null روی null بی‌اثر ولی changes می‌شمارد)
     expect(res.pulled).toBe(2);
 
     const row = await A.db.queryOne<Record<string, unknown>>(
@@ -249,7 +234,6 @@ describe('CP-4 فیکسچر بازخورد — feedback-replies.json از خط �
     const fixture = loadFixture('feedback-submit-response.json') as {
       data: Record<string, unknown>;
     };
-    // شکل مرجع: submitNodeFeedback در cp-repo@4dc81df feedback/service.ts — پاسخ ok(result)
     expect(Object.keys(fixture.data).sort()).toEqual(['duplicate', 'id']);
     expect(String(fixture.data.id)).toMatch(/^fb-/);
     expect(fixture.data.duplicate).toBe(false);
@@ -266,7 +250,6 @@ describe('CP-4 فیکسچر بازخورد — feedback-replies.json از خط �
   });
 });
 
-// ─── CP-7 — گیت همگامی شِمای خواندنی‌های NODE_DB ───
 
 describe('CP-7 قرارداد NODE_DB — فهرست فریز ↔ مایگریشن‌های نود ↔ سند §۳-۴', () => {
   const migrationsDir = join(__dirname, '../../../../migrations');

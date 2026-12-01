@@ -124,19 +124,19 @@ describe('scoreboard (pure)', () => {
     const entries = computeScoreboard(
       [T('a', 'آ'), T('b', 'ب'), T('c', 'پ'), T('d', 'ت')],
       new Map([
-        ['a', C(3, 0, 0, 0)], // امتیاز ۶
-        ['b', C(0, 2, 0, 0)], // امتیاز ۶
-        ['c', C(5, 0, 0, 0)], // امتیاز ۱۰
-        ['d', C(0, 0, 0, 0)] // امتیاز ۰
+        ['a', C(3, 0, 0, 0)],
+        ['b', C(0, 2, 0, 0)],
+        ['c', C(5, 0, 0, 0)],
+        ['d', C(0, 0, 0, 0)]
       ])
     );
-    expect(entries[0].staffId).toBe('c'); // امتیاز ۱۰
+    expect(entries[0].staffId).toBe('c');
     expect(entries[0].rank).toBe(1);
-    expect(entries[1].staffId).toBe('a'); // 6 — هم‌امتیاز با b (سپس جلسات بیشتر)
+    expect(entries[1].staffId).toBe('a');
     expect(entries[2].staffId).toBe('b');
     expect(entries[1].rank).toBe(2);
-    expect(entries[2].rank).toBe(2); // هم‌امتیاز = رتبهٔ یکسان
-    expect(entries[3].rank).toBe(4); // پرش از ۲ به ۴ (استاندارد مسابقه)
+    expect(entries[2].rank).toBe(2);
+    expect(entries[3].rank).toBe(4);
   });
 
   it('S3: درمانگرِ غایب در counts هم صفر امتیاز می‌گیرد و در تابلو می‌ماند', () => {

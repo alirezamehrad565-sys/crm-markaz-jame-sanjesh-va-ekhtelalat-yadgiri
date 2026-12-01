@@ -1,8 +1,3 @@
-/**
- * parseMultipartStream — پارسر استریم multipart/form-data (بدون hono — خالص)
- * architecture-005 (۱.۲۷.۸۴): از src/domain/exercise-bank/multipart.ts به هستهٔ مشترک منتقل شد —
- * پنج دامنه (تمرین/کلیربوک/اسناد/دانش/مالی) همین یک تعریف را می‌خوانند؛ یال domain→domain حذف.
- */
 import { ValidationError } from '@core/errors';
 
 const SEGMENT_TARGET = 1_500_000;
@@ -78,8 +73,8 @@ export async function parseMultipartStream(
   const fields = new Map<string, string>();
 
   const reader = body.getReader();
-  let win: Uint8Array = EMPTY; // پنجرهٔ جستجو — کوچک
-  let pending: Uint8Array = EMPTY; // دنبالهٔ کوچکِ در‌انتظار قطعه‌شدن
+  let win: Uint8Array = EMPTY;
+  let pending: Uint8Array = EMPTY;
 
   type Mode = 'preamble' | 'headers' | 'content' | 'done';
   let mode: Mode = 'preamble';

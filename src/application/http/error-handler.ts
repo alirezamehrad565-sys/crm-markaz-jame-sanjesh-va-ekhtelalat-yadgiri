@@ -3,14 +3,12 @@ import { ZodError } from 'zod';
 import { AppError, ConflictError } from '@core/errors';
 import type { Logger } from '@core/logger';
 
-/** پاکت خطا همیشه request-id همان درخواست را حمل می‌کند (ف۵ — P2-13) تا لاگ/audit/پاسخ با هم بسته شوند */
 function requestIdOf(c: Context): string | undefined {
   return c.get('requestId') as string | undefined;
 }
 
 export function errorHandler(err: Error, c: Context): Response {
   const requestId = requestIdOf(c);
-  // پیوست اختیاری request_id — نبود میدل‌ور (مسیرهای بیرون /api/*) یعنی فیلد اصلاً نمی‌آید
   const withRequestId = (body: Record<string, unknown>): Record<string, unknown> =>
     requestId ? { ...body, request_id: requestId } : body;
 
@@ -37,7 +35,6 @@ export function errorHandler(err: Error, c: Context): Response {
   }
 
   if (err instanceof AppError) {
-    // ف۵ — جزئیات خطا (مثل retry_after_seconds در ۴۲۹) اکنون به پاکت می‌آید؛ قبلاً ساخته می‌شد ولی هرگز ارسال نمی‌شد
     return c.json(
       withRequestId({
         error: err.code,

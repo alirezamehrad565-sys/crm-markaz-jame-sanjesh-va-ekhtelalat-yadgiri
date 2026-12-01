@@ -83,7 +83,7 @@ export async function readScoringConfig(d1) {
     if (parsed.weights && typeof parsed.weights === 'object') out.weights = parsed.weights;
     return out;
   } catch {
-    return {}; // سطر خراب یا جدول در دسترس نیست → پیش‌فرض‌ها
+    return {};
   }
 }
 
@@ -109,7 +109,7 @@ export function applyUsageWeights(aggRows, formula = USAGE_FORMULA) {
   const counts = {};
   for (const row of aggRows) {
     const w = weights.get(row.action);
-    if (!w) continue; // اقدام‌های بی‌وزن (ویرایش/حذف/سیستمی) امتیازی ندارند
+    if (!w) continue;
     points[row.actorId] = (points[row.actorId] ?? 0) + w * row.count;
     (counts[row.actorId] ??= {})[row.action] = (counts[row.actorId]?.[row.action] ?? 0) + row.count;
   }
@@ -237,7 +237,7 @@ export async function computeBoard(d1, sinceUtc, cfg = {}) {
     try {
       arr = JSON.parse(r.usageJson ?? '[]');
     } catch {
-      arr = []; // سطر خراب → استفادهٔ صفر برای همین همکار
+      arr = [];
     }
     for (const u of arr) {
       if (u && u.a) agg.push({ actorId: r.staffId, action: String(u.a), count: Number(u.c) || 0 });
@@ -329,7 +329,7 @@ async function resolveSessionSecret(env) {
     try {
       const parsed = JSON.parse(row.value);
       if (typeof parsed === 'string' && parsed.length >= 32) return parsed;
-    } catch { /* سطر خراب → ساخت secret جدید در باندل اصلی */ }
+    } catch {}
   }
   throw new Error('sys_auth_secret یافت نشد');
 }
@@ -366,8 +366,6 @@ export async function bumpSessionBookmark(db) {
   }
 }
 
-/* architecture-006 (۱.۲۷.۸۴): ورودی خالص تابلو — بدون Request/auth؛ KPI داشبورد مستقیم صدا می‌زند */
-/* ورودی env-سطح — مصرف‌کنندهٔ اپ (KPI) بدون Request/auth */
 export async function scoringBoardForEnv(env, periodKey, now = new Date()) {
   return scoringBoardData(scoringDb(env), periodKey, now);
 }

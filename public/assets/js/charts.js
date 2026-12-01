@@ -1,8 +1,8 @@
-import { el, markScrollable, prefersReducedMotion } from './ui.js'; // ۱.۲۵.۰۵ — countUp/prefersReducedMotion به ui.js رفت (kpi مشترک؛ پرهیز از چرخهٔ import)
+import { el, markScrollable, prefersReducedMotion } from './ui.js';
 import { fa } from './format.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-let uidSeq = 0; // شناسهٔ یکتای گرادیان‌ها (چند نمودار در یک صفحه)
+let uidSeq = 0;
 
 function svg(tag, attrs = {}) {
   const node = document.createElementNS(NS, tag);
@@ -12,9 +12,6 @@ function svg(tag, attrs = {}) {
   return node;
 }
 
-/* E3: ساخت نمودارهای زیرِ فولد تعویق می‌شود. wrap با ارتفاع رزروشده (minHeight) فوراً
-   برمی‌گردد تا CLS صفر بماند؛ ساخت SVG سنگین فقط وقتی ~۳۲۰px به دید نزدیک شد انجام می‌شود.
-   در محیط بدون IntersectionObserver (تست) ساخت فوری است؛ PRM ربطی به تعویقِ رندر ندارد. */
 export function deferredChart(build, { reserveH = 190 } = {}) {
   const wrap = el('div', { class: 'chart chart--deferred', style: { minHeight: `${reserveH}px` }, 'aria-busy': 'true' });
   let io = null;
@@ -34,8 +31,6 @@ export function deferredChart(build, { reserveH = 190 } = {}) {
   return wrap;
 }
 
-/* ─── C4: لایهٔ tooltip مشترک (جانشین <title> بومی: بدون تأخیر، با لمس و فوکوس) ───
-   tip.show(html, targetEl) بالای هدف می‌نشیند و از لبهٔ wrap بیرون نمی‌زند. */
 function makeTip(wrap) {
   const tip = el('div', { class: 'chart-tip', 'aria-hidden': 'true' });
   wrap.classList.add('chart--tipped');
@@ -56,7 +51,6 @@ function makeTip(wrap) {
   return { show, hide };
 }
 
-/* هیت‌تارگت شفاف قابل‌فوکوس روی یک نقطه/ستون — event ها به tip وصل می‌شوند */
 function hitTarget({ wrap, tip, x, y, w = 16, h = 16, label, html }) {
   const hit = svg('rect', {
     x, y, width: w, height: h, fill: 'transparent', class: 'chart__hit',
@@ -71,7 +65,6 @@ function hitTarget({ wrap, tip, x, y, w = 16, h = 16, label, html }) {
   return hit;
 }
 
-/* C9: مسیر مونوتون-کوبیک (Catmull-Rom → Bezier با کلمپ Y) — جانشین polyline شکسته */
 function smoothPath(xs, ys) {
   if (xs.length < 2) return '';
   const n = xs.length;
@@ -81,7 +74,7 @@ function smoothPath(xs, ys) {
     const x1 = xs[i], y1 = ys[i];
     const x2 = xs[i + 1], y2 = ys[i + 1];
     const x3 = xs[Math.min(i + 2, n - 1)], y3 = ys[Math.min(i + 2, n - 1)];
-    const t = 0.2; // — کشش کم تا overshoot ندهد (مونوتون عملی)
+    const t = 0.2;
     const cp1x = x1 + (x2 - x0) * t, cp1y = y1 + (y2 - y0) * t;
     const cp2x = x2 - (x3 - x1) * t, cp2y = y2 - (y3 - y1) * t;
     d += ` C${cp1x.toFixed(1)},${Math.max(ys[i], Math.min(ys[i + 1], cp1y)).toFixed(1)} ${cp2x.toFixed(1)},${Math.max(ys[i], Math.min(ys[i + 1], cp2y)).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
@@ -89,7 +82,6 @@ function smoothPath(xs, ys) {
   return d;
 }
 
-/* C11: میله با فقط گوشهٔ بالای داده گرد (rx چهارگوشه فرم قالبی بود) */
 function roundedTopBar(x, y, w, h, r) {
   const rr = Math.min(r, w / 2, h);
   const bottom = y + h;
@@ -97,7 +89,7 @@ function roundedTopBar(x, y, w, h, r) {
   return `M${x},${bottom} V${y + rr} Q${x},${y} ${x + rr},${y} H${x + w - rr} Q${x + w},${y} ${x + w},${y + rr} V${bottom} Z`;
 }
 
-export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }) { // پیش‌فرض ارقام فارسی
+export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }) {
   const wrap = el('div', { class: 'chart chart--bars' });
   if (!points.length) {
     wrap.appendChild(el('p', { class: 'chart__empty' }, 'داده‌ای برای نمایش نیست'));
@@ -105,12 +97,12 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
   }
   const max = Math.max(1, ...points.map((p) => p.total));
   const W = Math.max(320, points.length * 34);
-  const pad = { top: 18, bottom: 22, right: 34, left: 8 }; // C3: پدینگ راست برای برچسب مقادیر (RTL)
+  const pad = { top: 18, bottom: 22, right: 34, left: 8 };
 
   const hasCancelled = points.some((p) => p.cancelled > 0);
   const node = svg('svg', {
     viewBox: `0 0 ${W} ${height}`,
-    width: W, height, // C1: رندر ۱:۱ (متن‌ها دیگر با viewBox له نمی‌شوند)؛ عرض زیاد در اسکرول رپر
+    width: W, height,
     preserveAspectRatio: 'xMidYMid meet',
     class: 'chart__svg',
     role: 'img',
@@ -119,7 +111,7 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
   const desc = svg('desc');
   desc.textContent = `ستون‌های نوبت روزانه؛${hasCancelled ? ' بخش کهرباییِ هر ستون سهم لغوشده است.' : ''}`;
   node.appendChild(desc);
-  for (const [frac, lab] of [[1, max], [0.5, max / 2]]) { // C10: گرید با برچسب مقدار
+  for (const [frac, lab] of [[1, max], [0.5, max / 2]]) {
     const y = pad.top + (height - pad.top - pad.bottom) * (1 - frac);
     node.appendChild(svg('line', { x1: pad.left, x2: W - pad.right, y1: y, y2: y, class: 'chart__grid' }));
     const t = svg('text', { x: W - pad.right + 6, y: y + 4, class: 'chart__axis', 'text-anchor': 'start' });
@@ -141,10 +133,10 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
     const rect = svg('path', {
       d: roundedTopBar(x, prefersReducedMotion() ? yBase : height - pad.bottom, barW, prefersReducedMotion() ? hBase : 0, 4),
       class: `chart__bar`,
-      style: `transition-delay: ${Math.min(i * 18, 500)}ms` /* C6: stagger واقعی با transition-delay */
+      style: `transition-delay: ${Math.min(i * 18, 500)}ms`
     });
     g.appendChild(rect);
-    if (hCancel > 0) { // C11: لغوشده = سگمنت انباشتهٔ جدا (نه رنگ مخلوط مبهم)
+    if (hCancel > 0) {
       g.appendChild(svg('rect', {
         x, y: yBase - hCancel, width: barW, height: prefersReducedMotion() ? hCancel : 0,
         class: 'chart__bar-cancel',
@@ -168,26 +160,21 @@ export function barChart({ points, height = 170, valueFormatter = (v) => fa(v) }
     }));
     node.appendChild(g);
 
-    /* ۱.۲۵.۱۰ — تراکم برچسب: هر برچسب حداقل ۴۶px جای می‌خواهد؛ اگر slot کمتر بود
-       هر چندتا‌یکی نمایش داده می‌شود (قبلاً تا ۱۶ نقطه همه برچسب‌ها روی هم می‌افتادند).
-       آخرین (تازه‌ترین) برچسب اگر به‌اندازهٔ کافی از قبلی دور باشد همیشه می‌آید. */
     const tickEvery = Math.max(1, Math.ceil((points.length * 46) / W));
     const lastIdx = points.length - 1;
     if (i % tickEvery === 0 || (i === lastIdx && ((lastIdx % tickEvery) * slot) >= 46)) {
       const t = svg('text', { x: slot * i + slot / 2, y: height - 6, class: 'chart__tick', 'text-anchor': 'middle' });
-      // برچسب جلالی (حاوی فاصله) همان‌طور نمایش داده می‌شود؛ ISO فقط بخش روز
       t.textContent = typeof p.date === 'string' && p.date.includes(' ') ? p.date : String(p.date ?? '').slice(8, 10);
       node.appendChild(t);
     }
   });
 
-  if (hasCancelled) { // C11: کپشن مشترک برای ستون‌های دارای لغوشده
+  if (hasCancelled) {
     wrap.appendChild(el('p', { class: 'chart__caption' }, 'بخش کهربایی هر ستون: نوبت‌های لغوشدهٔ همان روز'));
   }
 
-  // C1: سری متراکم داخل اسکرول افقی (عرض واقعی حفظ می‌شود؛ متن خوانا می‌ماند)
   if (W > 640) {
-    wrap.appendChild(markScrollable(el('div', { class: 'chart__scroll' }, node))); /* UX-ممیزی: نشانهٔ اسکرول */
+    wrap.appendChild(markScrollable(el('div', { class: 'chart__scroll' }, node)));
   } else {
     node.removeAttribute('width'); node.removeAttribute('height');
     wrap.appendChild(node);
@@ -223,15 +210,13 @@ export function donut({ segments, centerLabel = '', size = 190, stroke = 26 }) {
       fill: 'none',
       class: `chart__seg chart__seg--${seg.tone}`,
       'stroke-width': stroke,
-      // C8: کف دید ۱٫۵ — سهم‌های ریز دیگر کاملاً نامرئی نمی‌شوند
       'stroke-dasharray': `${Math.max(dash - 2, 1.5)} ${c - Math.max(dash - 2, 1.5)}`,
-      'stroke-dashoffset': prefersReducedMotion() ? -acc * c + c / 4 : c / 4 - acc * c - c, // شروع خارج از دید
+      'stroke-dashoffset': prefersReducedMotion() ? -acc * c + c / 4 : c / 4 - acc * c - c,
       'stroke-linecap': 'butt',
-      style: `transition-delay: ${i * 120}ms`, /* C6 */
+      style: `transition-delay: ${i * 120}ms`,
       transform: `rotate(90 ${size / 2} ${size / 2})`,
       tabindex: '0', role: 'img', 'aria-label': `${seg.label}: ${fa(seg.value)} (${fa(Math.round(frac * 100))}٪)`
     });
-    // C4: سگمنت خودش رویداد پوینتر/فوکوس می‌گیرد (جانشین <title> بومی)
     const on = () => tip.show(`<b>${seg.label}</b><span>${fa(seg.value)} · ${fa(Math.round(frac * 1000) / 10)}٪</span>`, circle);
     circle.addEventListener('pointerenter', on);
     circle.addEventListener('pointermove', on);
@@ -242,13 +227,13 @@ export function donut({ segments, centerLabel = '', size = 190, stroke = 26 }) {
     acc += frac;
     if (!prefersReducedMotion()) {
       requestAnimationFrame(() => {
-        circle.setAttribute('stroke-dashoffset', c / 4 - acc * c + c); // اصلاح نسبی — با transition
+        circle.setAttribute('stroke-dashoffset', c / 4 - acc * c + c);
       });
     }
   }
 
   const centerText = svg('text', { x: '50%', y: '50%', class: 'chart__center', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
-  centerText.textContent = fa(total); // ارقام فارسی مرکز دونات
+  centerText.textContent = fa(total);
   const centerCap = svg('text', { x: '50%', y: `${50 + 18}%`, class: 'chart__center-cap', 'text-anchor': 'middle' });
   centerCap.textContent = centerLabel;
   node.appendChild(centerText);
@@ -259,7 +244,7 @@ export function donut({ segments, centerLabel = '', size = 190, stroke = 26 }) {
       el('div', { class: 'chart__legend-item' },
         el('span', { class: `chart__dot chart__dot--${s.tone}` }),
         el('span', { class: 'chart__legend-label' }, s.label),
-        el('b', {}, fa(s.value)) // ارقام فارسی legend
+        el('b', {}, fa(s.value))
       )
     )
   );
@@ -269,7 +254,7 @@ export function donut({ segments, centerLabel = '', size = 190, stroke = 26 }) {
   return wrap;
 }
 
-export function hbars({ items, valueFormatter = (v) => fa(v) }) { // پیش‌فرض ارقام فارسی
+export function hbars({ items, valueFormatter = (v) => fa(v) }) {
   const wrap = el('div', { class: 'chart chart--hbars' });
   if (!items.length) {
     wrap.appendChild(el('p', { class: 'chart__empty' }, 'داده‌ای برای نمایش نیست'));
@@ -284,16 +269,14 @@ export function hbars({ items, valueFormatter = (v) => fa(v) }) { // پیش‌ف
             el('span', { class: 'chart__hbar-label' }, item.label),
             el('b', { class: 'chart__hbar-value' }, valueFormatter(item.value))
           ),
-          // C19: نقش progressbar با مقدار (الگوی goal-bar داشبورد)
           el('div', {
             class: 'chart__hbar-track', role: 'progressbar',
             'aria-valuemin': '0', 'aria-valuemax': max, 'aria-valuenow': item.value,
             'aria-label': `${item.label}: ${valueFormatter(item.value)}`
           },
-            // E1: پرشدن با scaleX (composite) به‌جای width (layout) — origin راست در CSS
             el('div', {
               class: `chart__hbar-fill chart__hbar-fill--${item.tone ?? 'accent'}`,
-              style: `transform: scaleX(0); transition-delay: ${i * 60}ms`, /* C6: stagger واقعی */
+              style: `transform: scaleX(0); transition-delay: ${i * 60}ms`,
               'data-sx': String(Math.max(item.value / max, 0.02))
             })
           ),
@@ -316,7 +299,7 @@ export function hbars({ items, valueFormatter = (v) => fa(v) }) { // پیش‌ف
   return wrap;
 }
 
-export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFormatter = (v) => fa(Math.round(v)), threshold = null, goalLine = null, ticks = null }) { // goalLine · ticks اختیاری (C21)
+export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFormatter = (v) => fa(Math.round(v)), threshold = null, goalLine = null, ticks = null }) {
   const wrap = el('div', { class: 'chart chart--line' });
   if (!points.length) {
     wrap.appendChild(el('p', { class: 'chart__empty' }, 'داده‌ای برای نمایش نیست'));
@@ -326,10 +309,10 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
   const hi = yMax ?? Math.max(...points.map((p) => p.y));
   const span = Math.max(1e-9, hi - lo);
   const W = Math.max(320, Math.min(760, points.length * 68));
-  const pad = { top: 18, right: 38, bottom: 26, left: 12 }; // C3: محور Y سمت راست (RTL)
+  const pad = { top: 18, right: 38, bottom: 26, left: 12 };
   const node = svg('svg', {
     viewBox: `0 0 ${W} ${height}`,
-    width: W > 640 ? W : null, height: W > 640 ? height : null, // C1: ۱:۱ برای سری متراکم
+    width: W > 640 ? W : null, height: W > 640 ? height : null,
     preserveAspectRatio: 'xMidYMid meet',
     class: 'chart__svg',
     role: 'img',
@@ -341,7 +324,6 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
   const plotH = height - pad.top - pad.bottom;
   const plotW = W - pad.left - pad.right;
   const yOf = (v) => pad.top + plotH * (1 - (v - lo) / span);
-  // C21: تیک‌های معنادار اختیاری (مثلاً پراپ: ۱ تا ۴) — تیک ۰ بی‌معنا حذف
   const tickVals = (Array.isArray(ticks) && ticks.length ? ticks : [lo, lo + span / 2, hi])
     .filter((v) => v >= lo && v <= hi);
   for (const v of tickVals) {
@@ -351,7 +333,6 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
     t.textContent = valueFormatter(v);
     node.appendChild(t);
   }
-  // خط ملاک اختیاری (مثلاً «خط ملاک ۸۰٪»): خط‌چین + برچسب کوچک؛ بیرون از بازهٔ محور رسم نمی‌شود
   if (threshold && typeof threshold.value === 'number' && threshold.value >= lo && threshold.value <= hi) {
     const ty = yOf(threshold.value);
     node.appendChild(svg('line', {
@@ -365,7 +346,6 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
   const xOf = (i) => (points.length > 1
     ? pad.left + (plotW * i) / (points.length - 1)
     : pad.left + plotW / 2);
-  // خط هدف اختیاری: از خط پایه با گام هفتگی تا ملاک — خط‌چین بین دو نقطهٔ اندیس‌دار
   if (goalLine && points.length > 1
     && goalLine.fromY >= lo && goalLine.fromY <= hi && goalLine.toY >= lo && goalLine.toY <= hi) {
     node.appendChild(svg('line', {
@@ -381,7 +361,6 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
   const xs = points.map((_, i) => xOf(i));
   const ys = points.map((p) => yOf(p.y));
   const uid = `chart-grad-${(uidSeq += 1)}`;
-  // C9: ناحیهٔ زیر منحنی با گرادیان توکن‌محور + مسیر نرم مونوتون
   const defs = svg('defs');
   const grad = svg('linearGradient', { id: uid, x1: '0', y1: '0', x2: '0', y2: '1' });
   const s1 = svg('stop', { offset: '0' }); s1.setAttribute('style', 'stop-color: var(--primary); stop-opacity: 0.16;');
@@ -397,11 +376,10 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
   }
 
   const tip = makeTip(wrap);
-  // C22: گام برچسب X بر اساس عرض تخمینی (در موبایل دیگر روی‌هم نمی‌افتد)
   const step = Math.max(1, Math.ceil((points.length * 46) / W));
   points.forEach((p, i) => {
     const last = i === points.length - 1;
-    if (last) { // C9: نقطهٔ آخر برجسته با هاله و بج مقدار
+    if (last) {
       node.appendChild(svg('circle', { cx: xs[i].toFixed(1), cy: ys[i].toFixed(1), r: 9, class: 'chart__dot-halo' }));
       const badge = svg('text', { x: xs[i].toFixed(1), y: (ys[i] - 12).toFixed(1), class: 'chart__lastval', 'text-anchor': 'middle' });
       badge.textContent = valueFormatter(p.y);
@@ -421,7 +399,7 @@ export function lineChart({ points, yMin = 0, yMax = null, height = 190, valueFo
     }
   });
   if (W > 640) {
-    wrap.appendChild(markScrollable(el('div', { class: 'chart__scroll' }, node))); /* UX-ممیزی: نشانهٔ اسکرول */
+    wrap.appendChild(markScrollable(el('div', { class: 'chart__scroll' }, node)));
   } else {
     wrap.appendChild(node);
   }

@@ -1,9 +1,3 @@
-/**
- * گیت فرانت ۱.۲۷.۴۱ — دو خواست کارفرما:
- * ① تحویل دسکتاپ = فقط نصاب Setup.exe — پک USB/autorun از CI، بستهٔ npm، اسکریپت سازنده و راهنمای کاربر حذف شد
- * ② بازطراحی UI/UX فرم‌ساز تعاملی (الهام پرس‌لاین/Typeform/Tally): پالت کارتی رنگی، درگ‌ودراپ بلوک‌ها،
- *    سوییچ «الزامی» درجا، پیش‌نمایش زندهٔ واقعی در پنل کناری، نوار ذخیرهٔ شناور، صندوق پاسخ‌ها با فیلتر «فقط جدید»
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -57,7 +51,6 @@ describe('گیت فرانت ۱.۲۷.۴۱ — بازطراحی فرم‌ساز', 
     expect(fb).toContain('fb-prev-row');
     expect(fb).toContain('fb-side');
     expect(fb).toContain('نمای پاسخ‌دهنده');
-    // کنترل‌های واقعی پیش‌نمایش — همهٔ نوع‌ها
     expect(fb).toContain("type: 'radio'");
     expect(fb).toContain("type: 'checkbox'");
     expect(fb).toContain("class: 'fb-note'");

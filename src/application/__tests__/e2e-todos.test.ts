@@ -140,7 +140,7 @@ describe('فاز ۴ — صندوق‌ها و badge', () => {
     await createTodo(m, { title: 'فوریِ عقب‌افتاده', priority: 'urgent', due_at: PAST_DUE });
     await createTodo(m, { title: 'عادی آینده', due_at: FUTURE_DUE });
     const done = await createTodo(m, { title: 'انجام‌شدهٔ فوری', priority: 'urgent' });
-    expect((await s.post(`/api/todos/${done.id}/complete`)).status).toBe(200); // انجام‌شده از badge خارج
+    expect((await s.post(`/api/todos/${done.id}/complete`)).status).toBe(200);
 
     const inbox = listBody(await s.get('/api/todos?box=inbox'));
     expect(inbox.badge).toEqual({ urgent: 2, overdue: 2, attention: 3 });

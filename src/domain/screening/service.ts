@@ -43,7 +43,6 @@ function parseTagsJson(raw: string): string[] {
   }
 }
 
-/* ─── نتیجهٔ ارزیابی تخصصی (v1.27.33) ─── */
 interface IqEvalRow {
   id: string;
   screening_entry_id: string;
@@ -89,10 +88,10 @@ interface Row {
   name: string;
   day: string;
   tags: string;
-  birth_date: string | null;      /* ۱.۲۵.۵۰ */
-  readiness_score: number | null; /* ۱.۲۵.۵۰ */
-  note: string | null;            /* ۱.۲۵.۵۷ */
-  iq_referral_handled_at: string | null; /* ۱.۲۷.۳۳ */
+  birth_date: string | null;
+  readiness_score: number | null;
+  note: string | null;
+  iq_referral_handled_at: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -227,13 +226,11 @@ export function createScreeningService(deps: ScreeningDeps) {
       }
       const tags = mergeTags(parsed, sanitizeTags(input.tags));
       const day = /^\d{4}-\d{2}-\d{2}$/.test(input.day ?? '') ? (input.day as string) : tehranTodayYmd();
-      /* ۱.۲۵.۵۰ — فیلدهای اختیاری؛ الگوی تاریخ مثل day (فقط قالب معتبر می‌نشیند) */
       const birthDate = /^\d{4}-\d{2}-\d{2}$/.test(input.birth_date ?? '') ? (input.birth_date as string) : null;
       const readinessScore =
         typeof input.readiness_score === 'number' && Number.isFinite(input.readiness_score)
           ? Math.trunc(input.readiness_score)
           : null;
-      /* ۱.۲۵.۵۷ — توضیحات اختیاری؛ خالی/undefined = null */
       const note =
         typeof input.note === 'string' && input.note.trim().length > 0 ? input.note.trim() : null;
       const id = crypto.randomUUID();
@@ -286,7 +283,6 @@ export function createScreeningService(deps: ScreeningDeps) {
         input.tags !== undefined || parsed.hashTags.length > 0
           ? mergeTags(parsed, sanitizeTags(input.tags ?? []))
           : prevTags;
-      /* ۱.۲۵.۵۰ — فیلدهای اختیاری: undefined = دست‌نخورده؛ null = پاک‌کردن */
       const birthDate =
         input.birth_date === undefined
           ? current.birth_date
@@ -299,7 +295,6 @@ export function createScreeningService(deps: ScreeningDeps) {
           : typeof input.readiness_score === 'number' && Number.isFinite(input.readiness_score)
             ? Math.trunc(input.readiness_score)
             : null;
-      /* ۱.۲۵.۵۷ — توضیحات: undefined = دست‌نخورده؛ خالی/null = پاک‌کردن */
       const note =
         input.note === undefined
           ? current.note
@@ -350,9 +345,6 @@ export function createScreeningService(deps: ScreeningDeps) {
       log.info('screening.deleted', { id });
     },
 
-    /* ─── نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد» (v1.27.33 — خواست کارفرما) ───
-     * یک ردیف فعال به‌ازای هر سنجش — ثبت دوباره = ویرایش همان ردیف (upsert)؛ ثبت نتیجه،
-     * ردیف را از پیگیری فعال خارج می‌کند (iq_referral_handled_at) و سال تحصیلی از day سنجش می‌نشیند. */
     async getIqEvaluation(entryId: string): Promise<IqEvaluation | null> {
       const row = await db.queryOne<IqEvalRow>(IQ_EVAL_BY_ENTRY, [entryId]);
       return row ? iqRowToEval(row) : null;
@@ -361,7 +353,6 @@ export function createScreeningService(deps: ScreeningDeps) {
     async saveIqEvaluation(entryId: string, input: IqEvaluationInput, actor: AuthContext): Promise<IqEvaluation> {
       const entry = await getEntryRow(entryId);
       const existing = await db.queryOne<IqEvalRow>(IQ_EVAL_BY_ENTRY, [entryId]);
-      /* نمرات: فقط عدد متناهی می‌نشیند — هیچ محاسبه یا تفسیری انجام نمی‌شود؛ متن مشاهدات عیناً ذخیره می‌شود */
       const score = (v: number | null | undefined): number | null =>
         typeof v === 'number' && Number.isFinite(v) ? v : null;
       const observations =

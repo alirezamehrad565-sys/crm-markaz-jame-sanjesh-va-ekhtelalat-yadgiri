@@ -120,9 +120,9 @@ describe('مرز «لیست دانش‌آموزهای هر معلم» روی GET
   let A: ReturnType<typeof createTestApp>;
   let sec: Api;
   let ali: Api;
-  let ownedByAli: string; // مسئول پرونده = علی (بدون هیچ جلسه)
-  let historyWithAli: string; // سابقهٔ جلسه با علی
-  let maryamsOnly: string; // هیچ ربطی به علی ندارد
+  let ownedByAli: string;
+  let historyWithAli: string;
+  let maryamsOnly: string;
 
   beforeAll(async () => {
     A = createTestApp();
@@ -146,9 +146,9 @@ describe('مرز «لیست دانش‌آموزهای هر معلم» روی GET
     expect(res.status).toBe(200);
     const rows = rowsOf(res);
     const ids = new Set(rows.map((r) => r.id));
-    expect(ids.has(ownedByAli)).toBe(true); // مسئول پرونده
-    expect(ids.has(historyWithAli)).toBe(true); // سابقهٔ جلسه
-    expect(ids.has(maryamsOnly)).toBe(false); // بی‌ربط به علی
+    expect(ids.has(ownedByAli)).toBe(true);
+    expect(ids.has(historyWithAli)).toBe(true);
+    expect(ids.has(maryamsOnly)).toBe(false);
   });
 
   it('دفتر کل مرکز را می‌بیند و می‌تواند به‌ازای هر همکار فیلتر کند', async () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildDaySeries, buildPerStaff, buildTopStudents, safeRate, daysBetween } from '../pure';
 
-const TZ_OFFSET = 210 * 60 * 1000; // تهران +03:30
+const TZ_OFFSET = 210 * 60 * 1000;
 
 function tehranIso(ymd: string, hour = 10): string {
   const h = Math.floor(hour);
@@ -69,7 +69,7 @@ describe('buildTopStudents', () => {
     expect(out[0].sessions).toBe(3);
     expect(out[0].absents).toBe(1);
     const b = out.find((r) => r.studentId === 'b')!;
-    expect(b.sessions).toBe(1); // لغوشده حذف شد
+    expect(b.sessions).toBe(1);
   });
 
   it('محدودیت limit', () => {

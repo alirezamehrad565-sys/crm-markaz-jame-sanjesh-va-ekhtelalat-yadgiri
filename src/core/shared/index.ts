@@ -30,11 +30,11 @@ export {
   MarkAttendanceSchema,
   MoveAppointmentSchema,
   AssessmentBlockCreateSchema,
-  AssessmentBlockPatchSchema, /* ۱.۲۷.۱۵ — پچ کارت نوبت سنجش (درگ/جزئیات) */
+  AssessmentBlockPatchSchema,
   NationalIdSchema,
   NewAppointmentSchema,
   NewAppointmentSchema as AppointmentSchema,
-  AppointmentStudentRefSchema, /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — اسکیمای افزودن دانش‌آموز به نوبت */
+  AppointmentStudentRefSchema,
   NewApiKeySchema,
   NewClassSchema,
   NewSchoolSchema,
@@ -111,14 +111,14 @@ export {
   CreateExerciseBatchSchema,
   ScoringWeightsSchema,
   ScoringConfigSchema,
-  BotTokenUpdateSchema, // ۱.۲۵.۵۷ — ثبت/پاک‌کردن توکن بات مستقیم از کاربر
-  SCREENING_READINESS_MAX, // ۱.۲۵.۵۷ — سقف ۳۴ نمای فرمت کلاینت هم است
+  BotTokenUpdateSchema,
+  SCREENING_READINESS_MAX,
   SCREENING_NOTE_MAX,
   BOT_ABOUT_MAX,
-  IqEvaluationCreateSchema, // ۱.۲۷.۳۳ — نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد»
-  PublicReferralSubmissionSchema, // ۱.۲۷.۳۳ — فرم عمومی معرفی به مرکز
+  IqEvaluationCreateSchema,
+  PublicReferralSubmissionSchema,
   ReferralRejectSchema,
-  FormBlockSchema, // ۱.۲۷.۳۴ — فرم‌ساز تعاملی عمومی
+  FormBlockSchema,
   FormUpsertSchema,
   FormResponseSubmitSchema
 } from './schemas';
@@ -301,6 +301,8 @@ export {
   STUDENT_CASE_STATUSES,
   SPECIAL_NEED_TYPES,
   SPECIAL_NEED_SEVERITIES,
+  EXERCISE_AUDIENCES,
+  EXERCISE_DURATION_MAX_MINUTES,
   EXERCISE_FORMATS,
   EXERCISE_TITLE_MAX,
   EXERCISE_DESCRIPTION_MAX,
@@ -428,7 +430,7 @@ export { toLatinDigits, faNormalize, sanitizeFaQuery, likePattern, faHaystackExp
 export { isValidIranianNationalId, normalizeNationalId } from './national-id';
 
 export { FEATURES } from './features';
-export { pageParams } from './http-params'; // architecture-003 (۱.۲۷.۸۴)
-export { SNAP_IV_CUTOFFS, SCARED_CUTOFFS } from './cutoffs'; // architecture-005 (۱.۲۷.۸۴)
-export { parseMultipartStream } from './multipart'; // architecture-005 (۱.۲۷.۸۴)
-export { estimateBase64Bytes, stripDataUrlPrefix, isAllowedExerciseMimeType, sanitizeFilename, validateExerciseFileInput, validateExerciseFileBytes } from './file-sanitize'; // architecture-005 (۱.۲۷.۸۴)
+export { pageParams } from './http-params';
+export { SNAP_IV_CUTOFFS, SCARED_CUTOFFS } from './cutoffs';
+export { parseMultipartStream } from './multipart';
+export { estimateBase64Bytes, stripDataUrlPrefix, isAllowedExerciseMimeType, sanitizeFilename, validateExerciseFileInput, validateExerciseFileBytes } from './file-sanitize';

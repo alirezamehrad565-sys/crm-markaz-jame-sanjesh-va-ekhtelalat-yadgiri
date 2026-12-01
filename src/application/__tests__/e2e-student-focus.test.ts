@@ -1,5 +1,3 @@
-// درخت هدف در پروفایل دانش‌آموز: PUT/GET /api/students/:id/focus + پیشنهاد دو-بعدی (برچسب + هدف)
-// «فاز جدا» نقشهٔ همان قرارداد برای کارت‌ها: کلید ناشناخته ۴۰۰، سقف ۸ پیوند، audit کامل.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, createStudent, Api, loginToken } from '../../test/harness';
 
@@ -39,7 +37,6 @@ describe('پیوند درخت هدف با پروفایل دانش‌آموز', (
     studentId = s.id;
     A.sql.prepare(`INSERT OR IGNORE INTO student_tags (student_id, tag_id) VALUES (?, ?)`).run(studentId, ADHD_TAG);
 
-    // هدف پروفایل: کلید حوزهٔ «توجه» — با گسترش درختی مهارت‌های زیر را می‌پوشاند
     const put = await manager.put(`/api/students/${studentId}/focus`, { focus_keys: ['attention_divided', 'attention'] });
     expect(put.status).toBe(200);
 
@@ -97,7 +94,6 @@ describe('پیوند درخت هدف با پروفایل دانش‌آموز', (
     expect(changed.status).toBe(200);
     expect(count()).toBe(2);
 
-    // برگشت به حالت اصلی برای تست‌های پیشنهاد
     const back = await manager.put(`/api/students/${studentId}/focus`, { focus_keys: ['attention'] });
     expect(back.status).toBe(200);
     expect(dataOf<string[]>(back)).toEqual(['attention']);
@@ -117,14 +113,13 @@ describe('پیوند درخت هدف با پروفایل دانش‌آموز', (
     const focusOnly = byId.get(exFocusOnly);
     expect(focusOnly?.score).toBe(1);
     expect(focusOnly?.matched).toEqual([]);
-    // گسترش درختی: حوزهٔ «توجه» پروفایل، مهارت «توجه انتخابی» کارت را می‌پوشاند
     expect(focusOnly?.matchedFocus).toEqual([{ key: 'attention_selective', fa: 'توجه انتخابی' }]);
 
     const tagOnly = byId.get(exTagOnly);
     expect(tagOnly?.score).toBe(1);
     expect(tagOnly?.matchedFocus).toEqual([]);
 
-    expect(sug.exercises[0].exercise.id).toBe(exBoth); // امتیاز ۲ سر فهرست
+    expect(sug.exercises[0].exercise.id).toBe(exBoth);
     expect(sug.exercises.every((s) => s.exercise.published)).toBe(true);
   });
 
@@ -160,7 +155,6 @@ describe('پیوند درخت هدف با پروفایل دانش‌آموز', (
   });
 
   it('شِمای مهاجرت ۰۰۸۵ — ستون‌های جدول پیوند هدف پروفایل', () => {
-    // گارد ساختاری: مهاجرت ۰۰۸۵ باید جدول را بسازد — harness همهٔ مایگریشن‌ها را اجرا کرده است
     const cols = A.sql.prepare(`PRAGMA table_info(student_focus_links)`).all() as { name: string }[];
     expect(cols.map((c) => c.name)).toEqual(expect.arrayContaining(['student_id', 'focus_key', 'created_at']));
   });

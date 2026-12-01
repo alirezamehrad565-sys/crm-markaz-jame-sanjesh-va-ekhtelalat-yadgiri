@@ -1,4 +1,3 @@
-// آزمون‌های پایش کارایی (RUM): نوشتن عمومی بی‌نام + جمع‌بندی فقط‌مدیر + توابع محض
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api } from '../../test/harness';
 import { percentile, makeRateLimiter } from '../rum/pure';
@@ -30,7 +29,7 @@ describe('RUM — نوشتن عمومی /public/rum', () => {
 
   beforeAll(() => {
     A = createTestApp();
-    anon = new Api(A); // بی‌توکن — تله‌متری از صفحهٔ ورود هم می‌آید
+    anon = new Api(A);
   });
 
   it('رویداد معتبر بی‌احراز ثبت می‌شود — ۲۰۰ و no-store', async () => {
@@ -83,7 +82,6 @@ describe('RUM — جمع‌بندی /api/rum/summary', () => {
   beforeAll(async () => {
     A = createTestApp();
     const anon = new Api(A);
-    // چند رویداد با توزیع شناخته‌شده: LCP = 1000, 2000, 3000, 4000 → p75 = 3250
     const values = [4000, 1000, 3000, 2000];
     await anon.post('/public/rum', {
       events: values.map((v) =>

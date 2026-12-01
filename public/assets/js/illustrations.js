@@ -2,7 +2,6 @@ function svg(inner, cls = 'illo') {
   const span = document.createElement('span');
   span.className = cls;
   span.setAttribute('aria-hidden', 'true');
-  /* I10: وزن خط و گوشهٔ واحد با زبان آیکون اپ (قبلاً سه وزن مخلوط + گوشهٔ تیز miter) */
   span.innerHTML = `<svg viewBox="0 0 160 120" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
   return span;
 }
@@ -25,8 +24,6 @@ export const illoHeroOrnament = () => svg(`
   <circle cx="104" cy="120" r="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
   <circle cx="150" cy="96" r="3.5" fill="var(--primary-soft)" stroke="var(--primary)"/>`, 'illo illo--hero');
 
-/* ─── ۱.۲۵.۰۵ — نگاره‌های حالت خالی نماهای پربازدید (هم‌زبان با سه وکتور بالا:
-   خط وزن ۲، گوشهٔ گرد، رنگ فقط از توکن‌ها — جای قالب عمومی «چیزی اینجا نیست») ─── */
 
 export const illoStudents = () => svg(`
   <circle cx="56" cy="46" r="13" fill="var(--primary-soft)" stroke="var(--primary)"/>

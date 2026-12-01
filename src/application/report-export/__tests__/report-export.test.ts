@@ -3,8 +3,6 @@ import { createReportExportService, reportNoOf, jalaliYearOfIso, sha256Hex } fro
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 
-/* موج ۳ طرح ارتقای پرونده (طرح C) — قطعی‌سازی خروجی: snapshot-first با شمارهٔ سالانه/هش/امضا.
-   دیتابیس فیک است؛ تمرکز روی قرارداد قطعی‌سازی، راستی‌آزمایی هش و رفتار رقابت شماره. */
 
 const actor = {
   staffId: 'st1',
@@ -15,7 +13,7 @@ const actor = {
 
 function makeDeps() {
   const stored: Array<Record<string, unknown>> = [];
-  let pendingOther = 0; // ردیفی که «نویسندهٔ دیگر» بین شمارش و درج اضافه می‌کند (شبیه‌سازی رقابت)
+  let pendingOther = 0;
   let failFirstWithUnique = false;
   const db = {
     async query() {
@@ -30,7 +28,7 @@ function makeDeps() {
     async execute(_sql: string, params: unknown[]) {
       if (failFirstWithUnique) {
         failFirstWithUnique = false;
-        pendingOther = 1; // نویسندهٔ دیگر 0001 را گرفت
+        pendingOther = 1;
         throw new Error('UNIQUE constraint failed: report_snapshots.report_no');
       }
       stored.push({
@@ -68,7 +66,7 @@ describe('ابزارهای قطعی‌سازی — توابع خالص', () => {
   });
 
   it('jalaliYearOfIso — تهران مبنای تقویم مرکز است', () => {
-    expect(jalaliYearOfIso('2025-10-07T06:30:00Z')).toBe(1404); // ۱۵ مهر ۱۴۰۴
+    expect(jalaliYearOfIso('2025-10-07T06:30:00Z')).toBe(1404);
     expect(jalaliYearOfIso('2026-11-22T10:00:00Z')).toBe(1405);
   });
 
@@ -113,7 +111,7 @@ describe('createReportExportService — snapshot-first (طرح C)', () => {
 
   it('رقابت شماره — UNIQUE باعث شمارش دوباره و شمارهٔ بعدی می‌شود (تا ۳ تلاش)', async () => {
     const { deps, simulateUniqueRace } = makeDeps();
-    simulateUniqueRace(); // نویسندهٔ دیگر بین شمارش و درج، 0001 را می‌گیرد
+    simulateUniqueRace();
     const svc = createReportExportService(deps);
     const rec = await svc.create('s1', { pathId: 'p1' }, actor);
     expect(rec.reportNo).toBe('1405-0002');

@@ -1,9 +1,3 @@
-/**
- * آزمون مرزی جدول‌های نُرم وکسلر — ۱.۲۷.۸۳ (sdt160: بستن testing-007)
- * done_when: «تبدیل نمرهٔ خامِ حدی/مرزی» — سقف/کف هر جدول، clamp بالایی، گاردهای زیر کف و
- * NaN، پنج باند FSIQ، کلاس توصیفی و rawRange. مقادیر مرزی با اجرای واقعی جدول‌ها استخراج و
- * پین شده‌اند (probe 1.27.83).
- */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — باندل خالص JS موتور (خارج از tsconfig)
 import {
@@ -21,20 +15,20 @@ describe('مرزهای جدول نُرم وکسلر (testing-007 — ۱.۲۷.۸�
   });
 
   it('scaledFor — اولین/آخرین سطر جدول + clamp بالایی + گارد زیر کف و NaN', () => {
-    expect(scaledFor({ BD: 0 }, 6).BD).toBe(2);      // سطر اول sq-6 BD
-    expect(scaledFor({ BD: 50 }, 6).BD).toBe(19);    // سطر آخر (سقف خام ۵۰)
-    expect(scaledFor({ BD: 51 }, 6).BD).toBe(19);    // بالای سقف → clamp به آخرین سطر
-    expect(scaledFor({ BD: -1 }, 6).BD).toBe(0);     // زیر کف → 0
+    expect(scaledFor({ BD: 0 }, 6).BD).toBe(2);
+    expect(scaledFor({ BD: 50 }, 6).BD).toBe(19);
+    expect(scaledFor({ BD: 51 }, 6).BD).toBe(19);
+    expect(scaledFor({ BD: -1 }, 6).BD).toBe(0);
     expect(scaledFor({ BD: Number.NaN }, 6).BD).toBe(0);
-    expect(scaledFor({}, 6).BD).toBe(0);             // خام ناموجود → 0
+    expect(scaledFor({}, 6).BD).toBe(0);
   });
 
   it('convertIndex — مرزهای FSIQ (۱..۱۵۸) و GAI (۶..۱۱۵) با clamp و null زیر کف', () => {
     expect(convertIndex('FSIQ', 1)).toMatchObject({ sum: 1, scaled: 0, percentile: 0 });
     expect(convertIndex('FSIQ', 158)?.scaled).toBe(145);
-    expect(convertIndex('FSIQ', 159)?.scaled).toBe(145); // بالای سقف → clamp
+    expect(convertIndex('FSIQ', 159)?.scaled).toBe(145);
     expect(convertIndex('FSIQ', Number.NaN)).toBeUndefined();
-    expect(convertIndex('GAI', 5)).toBeUndefined();      // زیر کف جدول → سطر نیست
+    expect(convertIndex('GAI', 5)).toBeUndefined();
     expect(convertIndex('GAI', 6)?.scaled).toBe(40);
     expect(convertIndex('GAI', 115)?.scaled).toBe(160);
   });
@@ -79,7 +73,7 @@ describe('مرزهای جدول نُرم وکسلر (testing-007 — ۱.۲۷.۸�
     expect(num('1.5')).toBe(1.5);
     expect(num('x')).toBe(0);
     expect(num(null)).toBe(0);
-    expect(num('<b>3</b>')).toBe(0); // [<>. ] حذف می‌شوند؛ «b3/b» عدد نیست → ۰ (پینِ رفتار واقعی)
+    expect(num('<b>3</b>')).toBe(0);
   });
 
   it('جدول‌های NORMS — قرارداد ساختاری (باند سن و شاخص‌ها سرِ جایشان)', () => {
@@ -96,7 +90,7 @@ describe('مرزهای جدول نُرم وکسلر (testing-007 — ۱.۲۷.۸�
     expect(JSON.stringify(nonInt.errors)).toContain('raw_range');
     const over = validateWechslerInput({ raw: { BD: 999 }, testDate: [1405, 9, 4], birthDate: [1399, 6, 1] } as never);
     expect(over.ok).toBe(false);
-    expect(JSON.stringify(over.errors)).toContain('50'); // سقف جدول sq-6 BD در پیام
+    expect(JSON.stringify(over.errors)).toContain('50');
     const empty = validateWechslerInput({ raw: {}, testDate: [1405, 9, 4], birthDate: [1399, 6, 1] } as never);
     expect(empty.ok).toBe(false);
     expect(JSON.stringify(empty.errors)).toContain('no_data');

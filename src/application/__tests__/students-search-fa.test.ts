@@ -1,9 +1,3 @@
-/**
- * e2e ۱.۲۷.۷۷ (sdt154) — جستجوی هوشمند دانش‌آموز روی مسیر واقعی API (موج B3 پیام ۱۶):
- * سؤال با صفحه‌کلید عربی/نیم‌فاصله/ارقام فارسی باید همان نتیجهٔ فارسیِ درست را بدهد،
- * نامِ کاملِ چسبیده و نام ولیّ هم جستجو می‌شوند، و wildcard بی‌اثر است (نه صفرِ غلط، نه انفجار الگو).
- * دادهٔ seed هارنس هم در جدول است — اظهارات «شاملِ انتظار»اند نه شمارشِ دقیق کل جدول.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole, createStudent } from '../../test/harness';
 
@@ -22,7 +16,6 @@ describe('GET /api/students?query= — نرمال‌سازی فارسی (۱.۲۷
       last_name: 'رضایی',
       guardian_name: 'زهرا محمدی'
     });
-    // رکوردی که خودش با حروف عربی ذخیره شده (دادهٔ واردشده) — ستون هم باید نرمال شود
     storedArabic = await createStudent(manager, { first_name: 'مهدي', last_name: 'نوري' });
     karimi = await createStudent(manager, { first_name: 'سارا', last_name: 'کریمی' });
   });

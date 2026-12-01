@@ -1,10 +1,3 @@
-/**
- * POLISH-3 M7 — گیت برچسب داستان «این برای کدام تصمیم است» (۱.۲۷.۳۰)
- *
- * هر کارتِ نیمه‌داستانِ باقی‌مانده یک زیرنویس یک‌خطی می‌گیرد که آزمون سه‌پرسشی را جواب می‌دهد:
- * برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ — الگو: کارت اعتبارسنجی بیرونی (M6).
- * ۱۷ کارت: ۷ داشبورد + ۱۰ گزارش (۶ گزارش مدیر + ۴ تحلیل پیشرفته) — دونات‌های بدون حفر هم داخل همین‌اند.
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,7 +9,6 @@ describe('POLISH-3 M7 — برچسب داستان کارت‌های باقی‌�
   test('الگوی مشترک زیرنویس (سطر دوم در card__head)', () => {
     const dash = read('public/assets/js/views/dashboard.js');
     const rep = read('public/assets/js/views/reports.js');
-    // الگوی M6: hint-text با flexBasis کامل → زیر عنوان می‌نشیند
     expect(dash).toContain("class: 'hint-text', style: { flexBasis: '100%'");
     expect(rep).toContain("class: 'hint-text', style: { flexBasis: '100%'");
     expect(dash).toContain('M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟');
@@ -32,18 +24,16 @@ describe('POLISH-3 M7 — برچسب داستان کارت‌های باقی‌�
       ["'اطلاع‌رسانی مرکز'", 'چه خبر تعطیلی یا تغییر برنامه اعلام شده تا تصمیم فردی دربارهٔ حضورشان درست باشد'],
       ["'دانش‌افزایی'", 'چه مطلب تازه‌ای منتشر شده تا تصمیم به‌روزرسانی دانش بالینی گرفته شود'],
       ["'سنجش روزانه — گزارش کوتاه'", 'چند غربال ثبت و چند مانده تا تصمیم ارجاع یا فراخوان بعدی گرفته شود'],
-      // کارت تازهٔ «شروع سریع طرح SLD» — همان الگوی M7 (برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟)
       ["'شروع سریع طرح SLD'", 'یکی از شش طرح آمادهٔ اختلال یادگیری را باز کنید — در «طرح درمان» با «کپی» نسخهٔ قابل‌ویرایش همان طرح ساخته می‌شود']
     ];
     for (const [card, label] of cards) {
       expect(dash).toContain(card);
       expect(dash).toContain(label);
-      // برچسب باید در همان کارت باشد — پس از عنوان، پیش از کارت بعدی
       const at = dash.indexOf(card);
       const after = dash.indexOf(label, at);
       expect(after).toBeGreaterThan(at);
     }
-    expect(dash.split("class: 'hint-text', style: { flexBasis: '100%'").length - 1).toBe(7); // ۷ کارت M7 — کارت اعتبارسنجی M6 الگوی margin دارد
+    expect(dash.split("class: 'hint-text', style: { flexBasis: '100%'").length - 1).toBe(7);
   });
 
   test('گزارش مدیر — ۶ کارت برچسب داستان دارند', () => {
@@ -78,7 +68,6 @@ describe('POLISH-3 M7 — برچسب داستان کارت‌های باقی‌�
 
   test('دونات‌های بدون حفرِ باقی‌مانده پوشش داده شدند', () => {
     const rep = read('public/assets/js/views/reports.js');
-    // دونات حضور drill بورد روز را در M2 گرفت؛ دونات مدارس مبدأ و قیف با برچسب داستان M7 پوشش می‌گیرند
     expect(rep).toContain('از کدام مدارس مراجعه بیشتر است تا تصمیم همکاری با همان مدارس گرفته شود');
     expect(rep).toContain('خانواده‌ها در کدام مرحلهٔ قیف می‌مانند تا تصمیم بازکردن گلوگاه جذب گرفته شود');
   });

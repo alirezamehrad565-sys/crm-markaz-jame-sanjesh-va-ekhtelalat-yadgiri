@@ -12,15 +12,15 @@ export interface InlineButton {
 }
 
 export interface OutboundMessage {
-  to: string;      // chat_id / مقصد
-  text: string;    // متن رندرشده نهایی
+  to: string;
+  text: string;
   buttons?: InlineButton[][];
   keyboard?: string[][];
 }
 
 export interface SendResult {
   ok: boolean;
-  externalId?: string; // شناسه پیام در سمت سرویس‌دهنده (مثلاً message_id بله)
+  externalId?: string;
   error?: string;
 }
 

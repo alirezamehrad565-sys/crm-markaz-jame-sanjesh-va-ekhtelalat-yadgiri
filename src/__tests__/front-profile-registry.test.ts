@@ -1,9 +1,3 @@
-/**
- * گیت موج ۰ طرح ارتقای پرونده — رجیستری تب‌محور با fallback قدیمی (PROFILE-UPGRADE-DESIGN §۵).
- * ① رفتار رجیستری (import واقعی ماژول وانیل‌JS)
- * ② قرارداد اسکلت لولایی در student-profile.js: dispatch رجیستری‌اول + نقشهٔ قدیمی به‌عنوان fallback + chunk داینامیک حفظ
- * ③ رجیستری خارج از گراف بوت است (فقط student-profile استاتیک می‌گیرد؛ app.js دست‌نخورده)
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,14 +5,14 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
-// @ts-expect-error — ماژول فرانت وانیل‌JS است و خارج از tsconfig قرار دارد
+// @ts-expect-error
 const mod = await import('../../public/assets/js/profile/registry.js');
 
 describe('createProfileRegistry — رفتار رجیستری', () => {
   const reg = mod.createProfileRegistry([
     { key: 'clinical', when: () => true, mount: () => 'clinical' },
     { key: 'games', when: () => false, mount: () => 'games' },
-    { key: 'timeline', mount: () => 'timeline' } // بدون when
+    { key: 'timeline', mount: () => 'timeline' }
   ]);
 
   it('resolve — تب مهاجرت‌شده با when درست برمی‌گردد', () => {
@@ -64,10 +58,8 @@ describe('قرارداد اسکلت لولایی در student-profile.js', () =>
   it('dispatch رجیستری‌اول و سپس fallback قدیمی', () => {
     expect(view).toContain("import { createProfileRegistry } from '../profile/registry.js'");
     expect(view).toContain('const desc = profileTabs.resolve(key, ctx);');
-    /* ۱.۲۷.۷۱ — قرارداد کلاسیک: dispatch در selectTab با ظرف مشترک content */
     expect(view).toContain('function selectTab(key, { silent = false } = {})');
     expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
-    // نقشهٔ قدیمی کامل باقی است — کلیدهای مهاجرت‌شده هم fallback دارند
     for (const k of ['info: renderInfoTab', 'clinical: renderClinicalTabContent', 'timeline: renderTimelineTab', 'sessions: renderSessionsTab', 'comms: renderCommsTab', 'exercises: renderExercisesTabContent', 'games: renderGamesTabContent', 'narrative: renderNarrativeTabContent']) {
       expect(view).toContain(k);
     }

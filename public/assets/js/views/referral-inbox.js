@@ -1,22 +1,14 @@
-/* views/referral-inbox.js — صندوق ورودی معرفی‌ها (۱.۲۷.۳۸ — ادغام‌شده در لیست انتظار به خواست کارفرما)
- *
- * از ۱.۲۷.۳۸ این نما به‌صورت تبِ دوم داخل #/waitlist مونت می‌شود (opts.embedded) — نه آیتم مستقل منو.
- * سه مسیر برای هر معرفی: پذیرش اتمیک در لیست انتظار، رد با دلیل،
- * و «افزودن به آرشیو» — پروندهٔ آرشیو با پیش‌پُر از دادهٔ معرفی (۱.۲۷.۳۸).
- * نسبت به تب قدیمی v1.27.33: فیلتر وضعیت + جست‌وجو، فرم تکمیلی خانواده (فرهنگی/مالی/همکاری)،
- * بدون تأکید اتیسم به خواست کارفرما، اعداد فارسی، دکمه‌های هم‌اندازه.
- */
 import { api } from '../api.js';
 import { el, icon, openModal, toast, toastError, emptyState, loadingState } from '../ui.js';
 import { fa } from '../format.js';
-import { openArchiveStudentForm } from '../archive-form.js'; // ۱.۲۷.۳۸ — افزودن دانش‌آموز به آرشیو از صندوق
+import { openArchiveStudentForm } from '../archive-form.js';
 
 const CAT_LABELS = {
   delayed: 'دیرآموزی',
   learning_disorder: 'اختلال یادگیری',
   intellectual: 'مشکوک به کم‌توانی ذهنی',
   speech: 'تأخیر گفتار و زبان',
-  autism: 'سایر (دادهٔ قدیمی)', /* دادهٔ قدیمی — دیگر از فرم پیشنهاد نمی‌شود */
+  autism: 'سایر (دادهٔ قدیمی)',
   other: 'سایر'
 };
 
@@ -24,7 +16,6 @@ const FAMILY_LABELS = {
   culture: { low: 'فرهنگی: کم', mid: 'فرهنگی: متوسط', high: 'فرهنگی: غنی' },
   finance: { low: 'مالی: کم‌برخوردار', mid: 'مالی: متوسط', high: 'مالی: برخوردار' },
   cooperation: { low: 'همکاری: کم', mid: 'همکاری: متوسط', high: 'همکاری: زیاد' },
-  /* ۱.۲۷.۴۶ — سطح ترکیبی «مالی‌فرهنگی» از مسیر معلم (خواست کارفرما: دو فیلد همکاری + مالی‌فرهنگی) */
   liv: { low: 'مالی‌فرهنگی: کم‌برخوردار', mid: 'مالی‌فرهنگی: متوسط', high: 'مالی‌فرهنگی: برخوردار' }
 };
 
@@ -38,14 +29,12 @@ const FILTERS = [
 ];
 
 export async function renderReferralInbox(container, opts = {}) {
-  const embedded = opts.embedded === true; // ۱.۲۷.۳۸ — مونت داخل نمای لیست انتظار: بدون سربرگ h1
+  const embedded = opts.embedded === true;
   let rows = [];
   let filter = 'new';
   let query = '';
-  let shareBase = ''; /* ۱.۲۷.۴۴ — از پاسخ API (env استقرار) یا محل فعلی پنل */
+  let shareBase = '';
 
-  /* جعبهٔ «لینک عمومی معرفی به مرکز» — خواست کارفرما ۱.۲۷.۴۴: لینک برای گذاشتن در گروه‌ها/کانال‌ها؛
-     فرم بدون ورود برای همه باز است و معرفی‌ها در همین صندوق می‌آید. */
   function shareUrl() {
     return `${String(shareBase || location.origin).replace(/\/+$/, '')}/public/referral`;
   }
@@ -65,7 +54,7 @@ export async function renderReferralInbox(container, opts = {}) {
       shareInput.value = url;
       shareInput.focus();
       shareInput.select();
-      document.execCommand('copy'); /* fallback مرورگرهای بدون clipboard API */
+      document.execCommand('copy');
       toast('لینک کپی شد', 'success');
     }
   }
@@ -110,7 +99,6 @@ export async function renderReferralInbox(container, opts = {}) {
   function famBadges(r) {
     if (!r.familyContext) return [];
     const fc = r.familyContext;
-    /* ۱.۲۷.۴۶ — ترتیب: فیلدهای ثبتِ معلم اول (همکاری + مالی‌فرهنگی)، بعد فرم تکمیلی خانواده */
     return ['cooperation', 'liv', 'culture', 'finance']
       .map((k) => fc[k] ? el('span', { class: 'badge badge--neutral' }, FAMILY_LABELS[k][fc[k]] ?? null) : null)
       .filter(Boolean);
@@ -153,8 +141,6 @@ export async function renderReferralInbox(container, opts = {}) {
     });
   }
 
-  /* ۱.۲۷.۳۸ — «افزودن به آرشیو»: فرم پروندهٔ آرشیو با پیش‌پُر از دادهٔ معرفی باز می‌شود؛
-     ثبت‌کننده بازبینی می‌کند و پس از ثبت، معرفی در صندوق می‌ماند تا مسیر پذیرش/رد هم طی شود. */
   function openArchivePrefill(r) {
     openArchiveStudentForm({
       initial: {
@@ -268,8 +254,6 @@ export async function renderReferralInbox(container, opts = {}) {
     const news = rows.filter((r) => r.status === 'new');
     const accepted = rows.filter((r) => r.status === 'accepted');
     const rejected = rows.filter((r) => r.status === 'rejected');
-    /* ۱.۲۷.۴۶ — «کم‌برخوردار» هم از فرم تکمیلی خانواده (finance) و هم از گزارش معلم (liv)؛
-       همکاریِ زیاد معلم‌ها KPI خودش را گرفت — موقعیت طراحی‌شدهٔ دو فیلد تازه در صندوق */
     const poor = rows.filter((r) => r.status !== 'rejected' && (r.familyContext?.finance === 'low' || r.familyContext?.liv === 'low'));
     const coopHigh = rows.filter((r) => r.status !== 'rejected' && r.familyContext?.cooperation === 'high');
     kpis.replaceChildren(el('div', { class: 'kpi-grid', style: { marginBottom: 'var(--sp-3)' } },
@@ -318,10 +302,10 @@ export async function renderReferralInbox(container, opts = {}) {
     try {
       const res = await api.get('/api/waitlist/referrals');
       rows = res.data ?? [];
-      shareBase = String(res.public_base_url ?? '').trim() || location.origin; /* ۱.۲۷.۴۴ */
+      shareBase = String(res.public_base_url ?? '').trim() || location.origin;
       shareInput.value = shareUrl();
       paint();
-      opts.onCount?.(rows.filter((r) => r.status === 'new').length); // ۱.۲۷.۳۸ — شمار تب «صندوق ورودی» در لیست انتظار
+      opts.onCount?.(rows.filter((r) => r.status === 'new').length);
     } catch (err) {
       toastError(err);
       list.replaceChildren(el('div', { class: 'card' }, el('div', { class: 'card__body' }, emptyState({
@@ -332,7 +316,7 @@ export async function renderReferralInbox(container, opts = {}) {
     }
   }
 
-  container.replaceChildren(head, shareCard, kpis, chipbar, list); /* ۱.۲۷.۴۴ — جعبهٔ اشتراک بعد از سرتیتر */
+  container.replaceChildren(head, shareCard, kpis, chipbar, list);
   paint();
   await load();
 }

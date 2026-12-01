@@ -2,12 +2,6 @@ import { api, qs } from '../api.js';
 import { fa, formatJalaliNumeric } from '../format.js';
 import { el, icon, toastError, emptyState, errorState, loadingState, kpi, KPI_ALERT_RATE } from '../ui.js';
 
-// ─── شاخص‌های مرکز (۱.۲۵.۴۶ — محور اول غنی‌سازی شبکه) ───
-// تابلوی فقط-خواندنی از تجمیع‌های سمت سرور (GET /api/kpi/summary):
-//  · نوبت‌ها و حضور: پر بودن ظرفیت، جا نیفتادن‌ها، لغوها، تأخیر ثبت حضور
-//  · کیفیت مداخله: جلسات طرح درمان، وفاداری اجرا، اعتبار جلسات بازی، تکالیف
-//  · ثبت پرونده و بازخورد خانواده: پوشش ثبت، گزارش جلسه، فرم‌های خانواده و نمره‌ها
-// همهٔ نرخ‌ها از سرور با گرد ۴ اعشار می‌آیند؛ نمایش درصد با یک اعشار فارسی.
 
 const WINDOWS = [
   { days: 7, label: '۷ روز اخیر' },
@@ -24,20 +18,17 @@ function num(v) {
   return v === null || v === undefined ? '—' : fa(v);
 }
 
-/** کارت نرخ با رنگ آستانه‌دار — هم‌قانون KPI_ALERT_RATE داشبورد (۲۰٪) */
 function rateKpi(label, value, sub) {
   const tone = value === null || value === undefined ? 'neutral' : value >= KPI_ALERT_RATE ? 'error' : 'success';
   return kpi(label, pct(value), sub, tone);
 }
 
-/* POLISH-3 M2 — هر بخش شاخص یک پیوند حفر به نمای مرجع خودش می‌گیرد (فقط‌خواندنیِ بی‌حفر ممنوع) */
 function sectionTitle(iconName, text, linkTo = null) {
   return el('div', { class: 'card__head', style: { marginTop: 'var(--sp-5)', alignItems: 'center' } },
     el('div', { class: 'card__title' }, icon(iconName, 16), text),
     linkTo ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهدهٔ جزئیات', icon('chevL', 13)) : null);
 }
 
-/* ۱.۲۵.۶۰ — نشان تفکیک نوع فرم نظرسنجی: «ارسالی ۴ · پاسخ ۲» */
 function kindBadge(label, agg) {
   const sent = Number(agg?.sent ?? 0);
   const filled = Number(agg?.filled ?? 0);
@@ -46,8 +37,6 @@ function kindBadge(label, agg) {
 }
 
 export async function renderCenterKpi(container, opts = {}) {
-  /* ۱.۲۵.۵۶ — حالت جاسازی‌شده: در انتهای تب «گزارش دوره» (#/reports) رندر می‌شود؛
-     دکمهٔ چاپ تکراری حذف (گزارش خودش «چاپ گزارش» دارد) — نمای مستقل #/center-kpi حذف شد. */
   const showPrint = opts.embedded !== true;
   container.replaceChildren(loadingState('در حال محاسبهٔ شاخص‌ها…'));
 
@@ -84,7 +73,7 @@ export async function renderCenterKpi(container, opts = {}) {
     const a = data.appointments ?? {};
     const iv = data.intervention ?? {};
     const dc = data.documentation ?? {};
-    const fs = data.family_survey ?? {}; /* ۱.۲۵.۵۹ — رضایت خانواده‌ها (نظرسنجی) */
+    const fs = data.family_survey ?? {};
     const win = data.window ?? {};
 
     const range = win.from_ymd && win.to_ymd
@@ -99,7 +88,6 @@ export async function renderCenterKpi(container, opts = {}) {
         showPrint ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => window.print() }, icon('printer', 15), 'چاپ') : null
       ),
 
-      // ─── نوبت‌ها و حضور: خالی نبودن نوبت‌ها و جا نیفتادن‌ها ───
       sectionTitle('calendar', 'نوبت‌ها و حضور', '#/working-day'),
       el('div', { class: 'kpi-grid' },
         kpi('نوبت‌های پنجره', num(a.total), `برنامه‌ریزی‌شده ${num(a.scheduled)} · لغوشده ${num(a.cancelled)}`, 'primary'),
@@ -110,7 +98,6 @@ export async function renderCenterKpi(container, opts = {}) {
         kpi('دانش‌آموز تحت خدمت', num(a.students_served), 'یکتا در پنجره', 'accent')
       ),
 
-      // ─── کیفیت مداخله ───
       sectionTitle('clipboard', 'کیفیت مداخله', '#/treatment-plans'),
       el('div', { class: 'kpi-grid' },
         kpi('جلسات انجام‌شدهٔ طرح درمان', num(iv.pathway_sessions_done), `رهاشده ${num(iv.pathway_sessions_skipped)}`, 'primary'),
@@ -121,7 +108,6 @@ export async function renderCenterKpi(container, opts = {}) {
         rateKpi('انجام تکالیف ارجاعی', iv.assignment_done_rate, `انجام‌شده ${num(iv.assignments_done)} · رهاشده ${num(iv.assignments_cancelled)}`)
       ),
 
-      // ─── ثبت پرونده و بازخورد خانواده ───
       sectionTitle('file', 'ثبت پرونده و بازخورد خانواده', '#/case-event-types'),
       el('div', { class: 'kpi-grid' },
         kpi('رویدادهای پرونده', num(dc.case_events_total), `گزارش جلسهٔ مداخله ${num(dc.session_notes)}`, 'primary'),
@@ -132,7 +118,6 @@ export async function renderCenterKpi(container, opts = {}) {
         kpi('میانگین نمرهٔ خانواده', dc.family_avg_score === null || dc.family_avg_score === undefined ? '—' : fa(Math.round(dc.family_avg_score * 10) / 10), 'از چک‌لیست‌های پرشدهٔ پنجره', dc.family_avg_score === null || dc.family_avg_score === undefined ? 'neutral' : 'accent')
       ),
 
-      // ─── رضایت خانواده‌ها (نظرسنجی — ۱.۲۵.۵۹ / تفکیک دو فرم ساخت‌یافته — ۱.۲۵.۶۰) ───
       sectionTitle('heart', 'رضایت خانواده‌ها (نظرسنجی)', '#/family-surveys'),
       el('div', { class: 'kpi-grid' },
         kpi('نظرسنجی‌های ارسالی', num(fs.surveys_sent), `پاسخ‌گرفته ${num(fs.surveys_filled)}`, 'primary'),

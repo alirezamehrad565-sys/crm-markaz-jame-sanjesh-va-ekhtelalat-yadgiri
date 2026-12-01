@@ -50,7 +50,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
 
   beforeAll(async () => {
     A = createTestApp();
-    ali = await asRole(A, 'therapist'); // کاربر متناظر با ALI_ID
+    ali = await asRole(A, 'therapist');
     sec = await asRole(A, 'secretary');
     mgr = await asRole(A, 'manager');
     maryam = new Api(A, await loginToken(A, 'maryam'));
@@ -63,7 +63,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
   });
 
   it('درمانگر برای خودش با دانش‌آموزِ بی‌سابقه — 403 (D4: فقط دانش‌آموزان خودش)', async () => {
-    const st = await createStudent(sec); // هنوز هیچ نوبتی با ali ندارد
+    const st = await createStudent(sec);
     const res = await ali.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(90), 45, [st.id]));
     expect(res.status).toBe(403);
     expect((res.body as { message: string }).message).toContain('دانش‌آموزانِ خودِ او');
@@ -136,12 +136,12 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
     await sec.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(540), 45, [st.id]));
     const mine = apptOf(await ali.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(600), 45, [st.id])));
 
-    const stranger = await createStudent(sec); // بی‌سابقه با ali
+    const stranger = await createStudent(sec);
     const add1 = await ali.post(`/api/appointments/${mine.id}/students`, { student_id: stranger.id });
     expect(add1.status).toBe(403);
 
     const add2 = await ali.post(`/api/appointments/${mine.id}/students`, { student_id: st.id });
-    expect(add2.status).toBe(409); // قبلاً در نوبت هست — گارد رد شد، قاعدهٔ duplicate
+    expect(add2.status).toBe(409);
 
     const mine2 = apptOf(await ali.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(660), 45, [st.id])));
     const del = await ali.delete(`/api/appointments/${mine2.id}/students/${st.id}`);
@@ -153,7 +153,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
   });
 
   it('copy-week: درمانگر فقط هفتهٔ خودش؛ بدون staff_id هم 403', async () => {
-    const src = '2030-01-05'; // شنبه (مرز هفتهٔ تقویم — ۱.۲۷.۴۸)
+    const src = '2030-01-05';
     const dst = '2030-01-12';
 
     const hack = await ali.post('/api/appointments/copy-week', {
@@ -174,7 +174,7 @@ describe('فاز ۵ — گارد محدودهٔ نوشتن نوبت', () => {
 
   it('رگرسیون ۱.۲۷.۴۸ — دوشنبه رد می‌شود (مرز هفتهٔ تقویم شنبه است؛ باگ دکمهٔ کپی)', async () => {
     const bad = await sec.post('/api/appointments/copy-week', {
-      source_week_start: '2030-01-07', // دوشنبه — دیگر پذیرفته نیست
+      source_week_start: '2030-01-07',
       target_week_start: '2030-01-14',
       dry_run: true
     });

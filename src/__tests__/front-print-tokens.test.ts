@@ -1,27 +1,17 @@
-/**
- * گیت ۱.۲۵.۰۵ — توکن‌های چاپ (views.css @media print) باید آینهٔ مقدارهای تم روشنِ base.css باشند.
- * زمینه: بلاک چاپ ~۶۰ توکن روشن را برای تحمیل کاغذ سفید روی تم تاریک بازتعریف می‌کند؛ این کپی
- * قبلاً بی‌گیت بود و همان‌طور که پالت‌های مُرده در فال‌بک‌ها fossil می‌ساختند، اینجا هم هر
- * بازکالیبرهٔ برند در base.css می‌توانست از چاپ بگذرد. از این پس: هر واگرایی باید در ALLOW
- * با دلیل ثبت شود (الگو: front-font-floor.test.ts).
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BASE = readFileSync(join(__dirname, '../../public/assets/css/base.css'), 'utf8');
 const VIEWS = readFileSync(join(__dirname, '../../public/assets/css/views.css'), 'utf8');
 
-/* استخراج scope-آگاه: base.css چند لایهٔ متناوب روشن/تاریک دارد؛ مقدار معتبر «تم روشن»
-   هر توکن = آخرین تعریفش داخل قواعد سطح-بالای :rootِ غیرتاریک (نه صرفاً اولین تعریف فایل). */
 function topLevelRootTokens(css: string): Map<string, string> {
-  const src = css.replace(/\/\*[\s\S]*?\*\//g, ''); /* حذف کامنت‌ها */
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const map = new Map<string, string>();
   let i = 0;
   while (i < src.length) {
     const open = src.indexOf('{', i);
     if (open === -1) break;
     const selector = src.slice(i, open).trim();
-    /* پیدا کردن } متناظر با توازن آکولاد */
     let depth = 1, j = open + 1;
     while (j < src.length && depth > 0) {
       if (src[j] === '{') depth++;
@@ -32,8 +22,6 @@ function topLevelRootTokens(css: string): Map<string, string> {
     const isRoot = /(^|,)\s*:root(\s*,|$)/.test(selector) || selector === ':root' || selector.startsWith(':root,') || selector === ":root[data-theme='light']" || selector.startsWith(":root[data-theme='light'],");
     const isDark = selector.includes('dark');
     if ((isRoot && !isDark) || selector.startsWith('@media')) {
-      /* داخل قواعد :root روشن توکن‌ها را بگیر؛ @media (مثل prefers-reduced-motion) هم سطح-بالاست اما
-         توکن‌های چاپ/حرکت آن را عمداً نادیده می‌گیریم — بلاک چاپِ گیت‌شونده در views.css است */
       if (!selector.startsWith('@media')) {
         for (const m of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
           map.set(m[1], m[2].trim());
@@ -47,7 +35,6 @@ function topLevelRootTokens(css: string): Map<string, string> {
 
 const lightTokens = topLevelRootTokens(BASE);
 
-/* بلاک @media print { :root, :root[data-theme='dark'] { ... } } در views.css */
 const printBlockMatch = VIEWS.match(/@media print\s*\{\s*:root,\s*:root\[data-theme='dark'\]\s*\{([\s\S]*?)\n\s*\}\s*\n\s*\*,/);
 if (!printBlockMatch) {
   throw new Error('بلاک توکن‌های چاپ در views.css پیدا نشد — گیت نمی‌تواند بنویسد (سرنخ: «@media print» + «:root[data-theme=dark]»)');
@@ -58,7 +45,6 @@ for (const m of printBlockMatch[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
   printTokens.set(m[1], m[2].trim());
 }
 
-/* استثناهای ثبت‌شده: مقدار چاپ عمداً با تم روشن فرق دارد */
 const ALLOW = new Map<string, string>([
   ['--shadow-1', 'چاپ سایه ندارد — flattening عمدی است'],
   ['--shadow-2', 'چاپ سایه ندارد — flattening عمدی است'],

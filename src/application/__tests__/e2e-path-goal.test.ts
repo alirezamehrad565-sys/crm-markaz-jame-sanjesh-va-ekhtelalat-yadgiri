@@ -6,8 +6,6 @@ import {
   createStudent
 } from '../../test/harness';
 
-// پیوند نیم‌رخ به مداخله: هدف SMART روی مسیر + اسنپ‌شات مبنا + برچسب «بدون هدف»
-// معیار پذیرش سند: هر مسیر فعال هدف اندازه‌پذیر متصل به دادهٔ مبنا؛ ساخت بدون هدف ممکن ولی برچسب‌دار.
 
 interface PathBody {
   id: string;
@@ -34,7 +32,6 @@ describe('هدف SMART و مبنا روی مسیر مداخله ()', () => {
     A = createTestApp();
     ali = await asRole(A, 'therapist');
     studentId = (await createStudent(ali)).id;
-    // هستهٔ خواندن با آگاهی واج‌شناختی ضعف آشکار → قاعدهٔ «تمرین واج‌شناسی» فعال می‌شود
     const rc = await ali.post(`/api/students/${studentId}/case-events/read-core`, { levels: { pa: 2, dec: 2, flu: 1, voc: 0, comp: 0 } });
     expect(rc.status).toBe(201);
   });

@@ -1,22 +1,3 @@
-// scripts/desktop/build-installer-runtime.mjs — مونتاژ رانتایم نصاب میز (rust-f13 — گیت فاز ۲ ردیف ۹)
-//
-//   node scripts/desktop/build-installer-runtime.mjs --target x86_64-pc-windows-msvc [--check]
-//
-// v1.27.۰۳ — تعویض موتور دسکتاپ: workerd از مسیر نصاب حذف شد (issueهای باز upstream
-// workerd#4668/#7581 — کرش init ویندوزی؛ گزارش نصاب واقعی کارفرما: حتی با redist تازه‌تر
-// از نسخهٔ بسته، همین کرش تکرار شد). موتور تازه: سایدکار node + engine-server.js
-// (باندل engine.mjs با حالت adapter درون‌پروسه‌ای) + باندل‌های همان ورکرها به‌صورت فایل.
-// کارها (بدون هیچ عملیات Cloudflare؛ دانلود فقط از nodejs.org رسمی):
-//   ① دانلود سایدکار node نسخهٔ pinned (zip ویندوز / tar لینوکس) → binaries/node-<target>
-//   ② کپی public/ (خروجی build:client) → resources/engine/public — سرویس استاتیک adapter
-//   ③ d1-seed: دیتابیس مایگریت‌شده (+ seed نمایشی) در چیدمان قطعی miniflare — بوت نخست lib.rs
-//     کپی می‌کند؛ shim D1 (node:sqlite) همین فایل را باز می‌کند — دادهٔ کارفرما سازگار می‌ماند
-//   ④ کپی engine-server.js + باندل‌های ورکر (worker/games-bundle.js) → resources/engine
-//   ⑤ دارایی‌های «ساخت سرور مرکزی» (central-worker.js + schema.sql) — بدون تغییر v1.26.0
-//   ⑥ ثبت هش‌ها در engine-runtime-manifest.json (معیار «ثبت هش» گیت ردیف ۹) — v1.27.۰۵: این
-//     فایل داخل resources/engine می‌نشیند تا glob resources نصاب آن را شحنه کند و پوستهٔ Rust
-//     (engine.rs — PRECHECK) در بوت، هش سه فایل رانتایم و نسخهٔ سایدکار node را تطبیق دهد
-// با --check: همهٔ خروجی‌ها و هش‌های manifest دوباره وارسی می‌شوند (بدون دانلود).
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { mkdtempSync } from 'node:fs';
@@ -33,7 +14,6 @@ import { d1SqlitePath } from '../engine/engine-paths.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const P = installerPaths(ROOT);
 
-/** v1.27.۰۳ — نسخهٔ pinned سایدکار node (LTS Jod — node:sqlite از 22.5 در این خط است) */
 export const PINNED_NODE_VERSION = '22.23.5';
 
 function sha256(file) {
@@ -57,16 +37,11 @@ function dirStats(dir) {
   return { files, bytes };
 }
 
-/** نام سایدکار node با پسوند هدف — هم‌قرارداد با find_node_binary در engine.rs */
 function nodeSidecarFileName(target) {
   const ext = target.includes('windows') ? '.exe' : '';
   return `node-${target}${ext}`;
 }
 
-/**
- * ① دانلود سایدکار node از dist رسمی nodejs.org — zip ویندوز (node.exe داخل ریشهٔ بسته)،
- * tar.gz لینوکس (bin/node داخل بسته). امضای PE/ELF و حداقل حجم وارسی می‌شود.
- */
 async function downloadNodeSidecar(target) {
   const isWin = target.includes('windows');
   const version = PINNED_NODE_VERSION;
@@ -80,8 +55,6 @@ async function downloadNodeSidecar(target) {
   writeFileSync(archive, Buffer.from(await res.arrayBuffer()));
 
   const extractDir = mkdtempSync(path.join(os.tmpdir(), 'node-extract-'));
-  /* ۱.۲۷.۲۵ — tar گنو روی لینوکس zip را باز نمی‌کند (tar.exe ویندوز همان bsdtar است و zip را باز می‌کند)؛
-     در میزبان posix برای بستهٔ zip از unzip استفاده می‌شود تا mount رانتایم در سندباکس/CI هم سبز شود */
   if (isWin && process.platform !== 'win32') {
     execFileSync('unzip', ['-q', '-o', archive, '-d', extractDir]);
   } else {
@@ -105,7 +78,6 @@ async function downloadNodeSidecar(target) {
   return { sidecar, bytes: statSync(sidecar).size };
 }
 
-/** d1-seed: مایگریشن‌های رسمی + seed نمایشی، بعد checkpoint تا فایل sqlite تکی و تمیز باشد */
 function buildD1Seed() {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'center-d1seed-'));
   const dbPath = d1SqlitePath(tmp);
@@ -113,7 +85,6 @@ function buildD1Seed() {
   mkdirSync(path.dirname(dbPath), { recursive: true });
   const mig = applyMigrations(dbPath);
   const seeded = seedDemo(dbPath);
-  // WAL را ادغام کن تا d1-seed فقط فایل اصلی را حمل کند
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   db.close();
@@ -123,7 +94,6 @@ function buildD1Seed() {
   rmSync(P.d1SeedDir, { recursive: true, force: true });
   mkdirSync(path.dirname(P.d1SeedDir), { recursive: true });
   cpSync(d1Dir, P.d1SeedDir, { recursive: true });
-  // مسیر نسبی sqlite داخل چیدمان DO (ساختار زیرپوشه حفظ می‌شود)
   const seedSqlite = path.join(P.d1SeedDir, path.relative(d1Dir, dbPath));
   rmSync(tmp, { recursive: true, force: true });
   return { appliedCount: mig.appliedCount, total: mig.total, seededUsers: seeded.usersCreated, seedSqlite };
@@ -134,24 +104,18 @@ async function main() {
   const checkOnly = argv.includes('--check');
   const targetIdx = argv.indexOf('--target');
   const target = targetIdx >= 0 ? argv[targetIdx + 1] : 'x86_64-pc-windows-msvc';
-  const centralDir = path.join(P.resourcesEngineDir, 'central'); // v1.26.0 — ورکر مرکزی + اسکیما
-  const bundlesDir = path.join(P.resourcesEngineDir, 'bundles'); // v1.27.۰۳ — باندل‌های ورکر (فایل)
+  const centralDir = path.join(P.resourcesEngineDir, 'central');
+  const bundlesDir = path.join(P.resourcesEngineDir, 'bundles');
   const engineServer = path.join(P.resourcesEngineDir, 'engine-server.js');
-  // ۱.۲۷.۱۳ — خودآزمایی بوت (P0-2 ممیزی §۲): نسخهٔ برنامه در manifest نصاب ثبت می‌شود تا
-  // PRECHECK پوسته (verify_runtime_integrity در engine.rs) ناهم‌نسخه‌ای موتور/پوسته را در
-  // لحظهٔ بوت ببندد (کلاس «موتور کهنه با SPA تازه» — گزارش کارفرمای ۱.۲۷.۱۲). منبع یکتا: src/core/version.ts
   const appVersion = readFileSync(path.join(ROOT, 'src', 'core', 'version.ts'), 'utf8').match(/APP_VERSION = '([^']+)'/)?.[1];
   if (!appVersion) throw new Error('APP_VERSION از src/core/version.ts خوانده نشد — بامپ شش‌نقطه‌ای را بررسی کنید');
 
   if (checkOnly) {
     if (!existsSync(P.manifest)) throw new Error(`manifest نیست — ابتدا مونتاژ را اجرا کنید: ${P.manifest}`);
     const m = JSON.parse(readFileSync(P.manifest, 'utf8'));
-    // v1.27.۰۵ — pin نسخهٔ سایدکار هم باید در manifest ثبت و هم‌گام باشد (PRECHECK پوسته)
     if (m.nodeVersion !== PINNED_NODE_VERSION) {
       throw new Error(`nodeVersion manifest (${m.nodeVersion}) با pin (${PINNED_NODE_VERSION}) هم‌گام نیست`);
     }
-    // ۱.۲۷.۱۳ — خودآزمایی بوت: appVersion manifest باید با منبع یکتا یکی باشد —
-    // اگر نسخه پس از مونتاژ بامپ شده باشد، مونتاژ کهنه است و باید دوباره اجرا شود
     if (m.appVersion !== appVersion) {
       throw new Error(`appVersion manifest (${m.appVersion}) با src/core/version.ts (${appVersion}) هم‌گام نیست — مونتاژ کهنه است؛ دوباره اجرا کنید`);
     }
@@ -174,7 +138,6 @@ async function main() {
     return;
   }
 
-  // پیش‌نیازها — باندل موتور و باندل‌های ورکر باید از پیش ساخته و کامیت شده باشند
   for (const [file, hint] of [
     ['scripts/engine/engine-server.js', 'npm run build:engine-server'],
     ['worker/bundle.js', 'npm run build:worker (scripts/build-worker-bundle.mjs)'],
@@ -186,19 +149,15 @@ async function main() {
     throw new Error('public/index.html نیست — ابتدا «npm run build:client» را اجرا کنید');
   }
 
-  // ① سایدکار node pinned
   const { sidecar, bytes } = await downloadNodeSidecar(target);
 
-  // ② کپی public برای سرویس استاتیک adapter
   rmSync(P.resourcesEngineDir, { recursive: true, force: true });
   mkdirSync(P.publicDir, { recursive: true });
   cpSync(path.join(ROOT, 'public'), P.publicDir, { recursive: true });
   const pub = dirStats(P.publicDir);
 
-  // ③ d1-seed مایگریت‌شده + seed
   const seed = buildD1Seed();
 
-  // ④ v1.27.۰۳ — باندل موتور + باندل‌های ورکر به‌صورت فایل (adapter داینامیک import می‌کند)
   const engineServerDst = path.join(P.resourcesEngineDir, 'engine-server.js');
   cpSync(path.join(ROOT, 'scripts/engine/engine-server.js'), engineServerDst);
   const engineServerBytes = statSync(engineServerDst).size;
@@ -213,9 +172,6 @@ async function main() {
   const mainBundleBytes = statSync(mainBundle).size;
   const gamesBundleBytes = statSync(gamesBundle).size;
 
-  // ⑤ v1.26.0 — دارایی‌های «ساخت سرور مرکزی»: central-worker.js + schema.sql (docs/rust/first-run-and-cloud.md §۳)
-  //   باندل مرکزی از منبع «commit» شده است (worker/central-bundle.js — بازسازی: scripts/build-central-bundle.mjs
-  //   در محیط توسعه/لینوکس)؛ اینجا فقط کپی + دود پروب تا روی ویندوز به .bin/esbuild نیاز نباشد.
   rmSync(centralDir, { recursive: true, force: true });
   mkdirSync(centralDir, { recursive: true });
   const centralWorkerSrc = path.join(ROOT, 'worker', 'central-bundle.js');
@@ -240,15 +196,10 @@ async function main() {
   const centralWorkerBytes = statSync(centralWorker).size;
   const centralSchemaBytes = statSync(centralSchema).size;
 
-  // ⑥ ثبت هش‌ها
   const manifest = {
     generatedAt: new Date().toISOString(),
     target,
-    // v1.27.۰۵ — نسخهٔ pinned سایدکار در سطح بالا؛ PRECHECK پوسته (engine.rs) خروجی
-    // «node --version» سایدکار نصب‌شده را با همین فیلد تطبیق می‌دهد (هم‌مقدار node.version)
     nodeVersion: PINNED_NODE_VERSION,
-    // ۱.۲۷.۱۳ — خودآزمایی بوت: PRECHECK پوسته این فیلد را با CARGO_PKG_VERSION می‌سنجد؛
-    // manifestهای کهنه بدون این فیلد بی‌خطا رد می‌شوند (الگوی nodeVersion — ناسازگاری رو به جلو)
     appVersion,
     node: {
       version: PINNED_NODE_VERSION,

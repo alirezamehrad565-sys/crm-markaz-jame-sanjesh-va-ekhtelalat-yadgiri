@@ -75,7 +75,7 @@ describe('تیک «منتظر دریافت خدمت»', () => {
     const first = entryOf(await waitStatus(sec, st.id, true, { source: 'self', priority: 'normal' }));
     const again = await waitStatus(sec, st.id, true, { source: 'self', priority: 'normal' });
     expect(again.status).toBe(200);
-    expect((again.body as { data: EntryBody | null }).data).toBeNull(); // هیچ تغییری لازم نبود
+    expect((again.body as { data: EntryBody | null }).data).toBeNull();
 
     const updated = entryOf(await waitStatus(sec, st.id, true, { source: 'self', priority: 'urgent' }));
     expect(updated.id).toBe(first.id);
@@ -188,7 +188,7 @@ describe('پذیرش خودکار با اولین جلسهٔ واقعی', () => 
     expect(res.status).toBe(201);
     const body = res.body as { data: { entry: EntryBody; student: { id: string } } };
     expect(body.data.entry.status).toBe('scheduled');
-    expect(body.data.student.id).toBe(st.id); // پروندهٔ متصل — بدون ساخت پروندهٔ تکراری
+    expect(body.data.student.id).toBe(st.id);
     expect(body.data.entry.studentId).toBe(st.id);
   });
 

@@ -1,17 +1,6 @@
-/**
- * آزمون ویزارد «پیکربندی اولیه اتصال ابری» (فاز C — طرح docs/rust/server-cloud-update-design.md
- * §۲-۵/§۶ فاز C): مدل خالص cloudSetupView برای چهار گام choice/existing/create/done — بی‌DOM
- * (الگوی cloudSyncStateView)؛ اعتبارسنجی نام ورکر با پیشوند markaz- (تصمیم §۵-۶: فقط انگلیسی)؛
- * گام secret یک‌بارمصرف (نمایش یک‌بار و بعد ماسک)؛ جریان‌های قراردادی با deps ماک:
- * B1 = POST config → invoke cloud_secret_set → POST run-now؛
- * A1 = verify → (انتخاب حساب) → provision → invoke → config → run-now؛
- * skip بی‌قفل (قانون سند §۲-۵)؛ خطاهای شبکه/۵۰۱ وب → پیام فارسی «فقط دسکتاپ».
- * الگو: front-cloud-sync.test.ts — import از فایل js فرانت با @ts-ignore تک‌خطی.
- */
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { cloudSetupView, cloudWorkerNameView, cloudSecretDisplayView, cloudSetupStatusView, cloudSetupErrorView, saveExistingConnection, verifyProvisionToken, provisionNewWorker, connectProvisionedWorker, markCloudSetupSkipped, cloudSetupSkippedInSession, mountCloudSetup } from '../../public/assets/js/views/cloud-setup.js';
 
-/** پاکت سبز status — مرجع آزمون‌های کارت وضعیت (هم‌شکل FULL_SYNCED آزمون فاز B) */
 const FULL_STATUS = {
   configured: true,
   url: 'https://markaz-test.workers.dev',
@@ -20,7 +9,6 @@ const FULL_STATUS = {
   schema_match: true
 };
 
-/** deps ماک با ثبت ترتیب فراخوانی‌ها — برای آزمون جریان‌ها بی‌ماک سنگین DOM */
 function makeDeps(opts: { failInvoke?: boolean; postData?: Record<string, unknown> } = {}) {
   const calls: string[] = [];
   const deps = {
@@ -85,7 +73,7 @@ describe('cloudSetupView — مدل خالص ویزارد (بی‌DOM، الگو
     const web = cloudSetupView({ step: 'existing' });
     expect(web.existing.desktopSecret).toBe(false);
     expect(web.existing.secretHint).toContain('دسکتاپ');
-    expect(web.status.label).toBe('وضعیت نامشخص'); // بی‌status → نامشخص بی‌کرش
+    expect(web.status.label).toBe('وضعیت نامشخص');
   });
 
   it('گام create/form: hint مجوزهای توکن (Workers/D1/Account) + نام فارسی از پیش نامعتبر', () => {
@@ -120,7 +108,6 @@ describe('cloudSetupView — مدل خالص ویزارد (بی‌DOM، الگو
     expect(v.create.secretWarning).toContain('دوباره نمایش داده نمی‌شود');
     expect(v.create.provisioned).toMatchObject({ workerName: 'markaz-shoba', d1Name: 'markaz-shoba-db' });
     expect(v.create.provisioned.steps).toEqual(['D1 ساخته شد', 'ورکر دیپلوی شد']);
-    // بعد از ماسک (یا بدون reveal) — هرگز دوباره آشکار نمی‌شود
     expect(cloudSetupView({ ...base, secretMasked: true }).create.authSecretText).toBe('●●●●●●●●');
     expect(cloudSetupView({ ...base, secretRevealed: false }).create.nodeSetupTokenText).toBe('●●●●●●●●');
   });
@@ -139,15 +126,13 @@ describe('cloudSetupView — مدل خالص ویزارد (بی‌DOM، الگو
   });
 
   it('فاز D1 — پیوند «وب مرکز ابری» در done فقط وقتی webEnabled (اتصال ثبت‌شده با آدرس https)', () => {
-    // اتصال ثبت‌شده با https → پیوند فعال با همان آدرس
     const on = cloudSetupView({ step: 'done', status: { configured: true, url: 'https://markaz-x.workers.dev' } });
     expect(on.web).toMatchObject({ enabled: true, url: 'https://markaz-x.workers.dev' });
-    // بی‌اتصال / بی‌آدرس / آدرس غیر-https → بی‌پیوند
     expect(cloudSetupView({ step: 'done', status: { configured: false, url: 'https://markaz-x.workers.dev' } }).web.enabled).toBe(false);
     expect(cloudSetupView({ step: 'done', status: { configured: true } }).web.enabled).toBe(false);
     expect(cloudSetupView({ step: 'done', status: { configured: true, url: 'http://insecure.example' } }).web.enabled).toBe(false);
     expect(cloudSetupView({ step: 'done' }).web).toMatchObject({ enabled: false, url: null });
-    expect(cloudSetupView({ step: 'choice' }).web).toBeUndefined(); // فقط گام done فیلد وب دارد
+    expect(cloudSetupView({ step: 'choice' }).web).toBeUndefined();
   });
 
   it('فاز D1 — سوپ واژگان: در متن‌های UI ویزارد «توکن» و «schema» و «ورکر» خام نیاید', () => {
@@ -167,7 +152,6 @@ describe('cloudSetupView — مدل خالص ویزارد (بی‌DOM، الگو
         expect(String(t)).not.toContain(banned);
       }
     }
-    // نام مجوزهای کلادفلر (برچسب‌های کنسول CF) عیناً می‌ماند — راهنمای واقعی کاربر
     expect(cloudSetupView({ step: 'create', createPhase: 'form' }).create.tokenHint).toContain('Workers Scripts:Edit');
   });
 });
@@ -175,7 +159,7 @@ describe('cloudSetupView — مدل خالص ویزارد (بی‌DOM، الگو
 describe('cloudWorkerNameView — اعتبارسنجی نام ورکر (تصمیم §۵-۶: فقط انگلیسی کوچک)', () => {
   it('نام معتبر → ok + پیش‌نمایش با پیشوند markaz-؛ مرز ۶۲ نویسه پذیرفته و ۶۳ رد', () => {
     expect(cloudWorkerNameView('shoba')).toMatchObject({ ok: true, code: 'ok', message: null, preview: 'markaz-shoba' });
-    expect(cloudWorkerNameView('a' + 'b'.repeat(61)).ok).toBe(true); // ۶۲ نویسه — مرز
+    expect(cloudWorkerNameView('a' + 'b'.repeat(61)).ok).toBe(true);
     const long = cloudWorkerNameView('a'.repeat(63));
     expect(long.ok).toBe(false);
     expect(long.message).toContain('حداکثر ۶۲');
@@ -252,7 +236,7 @@ describe('saveExistingConnection — جریان B1: ترتیب config → secret
     await saveExistingConnection(deps, { url: 'https://markaz-x.workers.dev', secret: 'sec-1', minutes: 0.5, secretChannel: true });
     expect(calls[0]).toBe('POST /api/instance-sync/config {"url":"https://markaz-x.workers.dev"}');
     await saveExistingConnection(deps, { url: 'https://markaz-x.workers.dev', secret: 'sec-1', minutes: 1, secretChannel: true });
-    expect(calls[3]).toContain('"interval_ms":60000'); // کف ۱ دقیقه پذیرفته است
+    expect(calls[3]).toContain('"interval_ms":60000');
   });
 
   it('شکست invoke secret → Error فارسی + run-now هرگز فرمان نمی‌گیرد (config از قبل ذخیره بوده)', async () => {
@@ -282,7 +266,7 @@ describe('زنجیرهٔ A1 — verify → (انتخاب حساب) → provision
     expect(calls[0]).toBe('POST /api/instance-sync/provision/verify {"token":"tok-1"}');
     expect(out.ok).toBe(true);
     expect(out.accounts).toEqual([{ id: 'a1', name: 'حساب مرکز' }, { id: 'a2', name: 'حساب دوم' }]);
-    const bare = makeDeps(); // پاسخ بدون پاکت شناخته
+    const bare = makeDeps();
     const empty = await verifyProvisionToken(bare.deps, 'tok-2');
     expect(empty.ok).toBe(false);
     expect(empty.accounts).toEqual([]);
@@ -299,7 +283,7 @@ describe('زنجیرهٔ A1 — verify → (انتخاب حساب) → provision
     expect(packet).toMatchObject({ ok: true, workerUrl: 'https://markaz-shoba.workers.dev', authSecret: 'sec-9', nodeSetupToken: 'nst-1', workerName: 'markaz-shoba', d1Name: 'markaz-shoba-db' });
     expect(packet.steps).toHaveLength(3);
     const packet2 = await provisionNewWorker(deps, { token: 'tok-1', name: 'shoba' });
-    expect(calls[1]).toBe('POST /api/instance-sync/provision {"token":"tok-1","name":"shoba"}'); // بدون accountId
+    expect(calls[1]).toBe('POST /api/instance-sync/provision {"token":"tok-1","name":"shoba"}');
     expect(packet2.steps).toHaveLength(3);
   });
 });
@@ -343,7 +327,7 @@ describe('skip «فقط محلی» — بی‌قفل (قانون سند §۲-۵)
       const msg = markCloudSetupSkipped();
       expect(msg).toContain('هر زمان از پنل سلامت می‌توانید اتصال بسازید');
       expect(cloudSetupSkippedInSession()).toBe(true);
-      expect(localStore.getItem('cloudSetupSeen')).toBeNull(); // بدون قفل — قانون سند
+      expect(localStore.getItem('cloudSetupSeen')).toBeNull();
     } finally {
       delete g['sessionStorage'];
       delete g['localStorage'];
@@ -356,11 +340,6 @@ describe('skip «فقط محلی» — بی‌قفل (قانون سند §۲-۵)
   });
 });
 
-/* ── فاز D2 — mountCloudSetup: یک پیاده‌سازی، دو میزبان (مسیر روتر #/cloud-setup + کارت ابری
-   پنل سلامت با compact). محیط آزمون node است و jsdom ندارد؛ یک DOM مصنوعی کمینه (فقط همان سطحی
-   که سوارشدن لمس می‌کند: createElement/createElementNS/createTextNode/appendChild/replaceChildren/
-   setAttribute/classList/addEventListener) — بدون هیچ وابستگی تازه. گارد globals با try/finally
-   (الگوی آزمون skip بالای همین فایل). ── */
 
 class FakeNode {
   tagName: string;
@@ -377,7 +356,7 @@ class FakeNode {
 
   constructor(tag: string, ns: string | null = null) {
     this.tagName = String(tag).toUpperCase();
-    void ns; // فضانام svg — برای آزمون همین سطح کافی است
+    void ns;
   }
 
   get isConnected(): boolean {
@@ -418,7 +397,7 @@ class FakeNode {
     };
   }
   click(): void { for (const fn of [...(this.listeners.get('click') ?? [])]) fn({ currentTarget: this }); }
-  querySelector(): FakeNode | null { return null; } // فرم مصنوعی فرزند ندارد — گارد فیلد رمز وب رد می‌شود
+  querySelector(): FakeNode | null { return null; }
 }
 
 class FakeText extends FakeNode {
@@ -426,7 +405,6 @@ class FakeText extends FakeNode {
   constructor(text: string) { super('#text'); this.text = text; }
 }
 
-/** نصب DOM مصنوعی روی globalThis (ui.js append به instanceof Node گارد می‌زند) — خروجی = بازگردانی */
 function installFakeDom(): () => void {
   const g = globalThis as unknown as Record<string, unknown>;
   const prevDocument = g['document'];
@@ -444,7 +422,6 @@ function installFakeDom(): () => void {
   };
 }
 
-/** همهٔ گره‌های زیرین (BFS عمقی) + متن یک گره (فقط گره‌های متنی) */
 function allNodes(root: FakeNode): FakeNode[] {
   const out: FakeNode[] = [];
   const walk = (n: FakeNode) => { out.push(n); for (const c of n.children) walk(c); };
@@ -469,13 +446,13 @@ describe('mountCloudSetup — سوارشدن در root دلخواه (فاز D2؛
       const { calls, deps } = makeDeps();
       const unmount = mountCloudSetup(root, deps, { compact: true });
       expect(typeof unmount).toBe('function');
-      expect(allNodes(root).filter((n) => n.tagName === 'H2')).toHaveLength(0); // compact — بدون h2 و پانویس صفحه
+      expect(allNodes(root).filter((n) => n.tagName === 'H2')).toHaveLength(0);
       expect(allNodes(root).filter((n) => n.tagName === 'H3').map(textOf))
         .toEqual(expect.arrayContaining(['اتصال به مرکز ابری موجود', 'ساخت مرکز ابری با کلید کلادفلر', 'فقط محلی']));
       for (const label of ['اتصال به مرکز موجود…', 'ساخت مرکز ابری تازه…', 'فقط محلی می‌مانم']) {
         expect(findButton(root, label)).not.toBeNull();
       }
-      expect(calls.filter((c) => c.startsWith('GET')).length).toBe(0); // گام choice — هیچ درگاهی خوانده نمی‌شود
+      expect(calls.filter((c) => c.startsWith('GET')).length).toBe(0);
     } finally { restore(); }
   });
 
@@ -500,13 +477,13 @@ describe('mountCloudSetup — سوارشدن در root دلخواه (فاز D2؛
       const { deps } = makeDeps();
       const unmount = mountCloudSetup(root, deps, { compact: true });
       expect(root.children.length).toBeGreaterThan(0);
-      findButton(root, 'اتصال به مرکز موجود…')?.click(); // گام existing — refreshStatus در جریان می‌افتد
+      findButton(root, 'اتصال به مرکز موجود…')?.click();
       expect(root.children.length).toBeGreaterThan(0);
-      unmount(); // تخریب
+      unmount();
       expect(root.children.length).toBe(0);
-      await new Promise((r) => setTimeout(r, 0)); // پاسخ fetch درجای مانده می‌رسد
-      expect(root.children.length).toBe(0); // گارد disposed — هیچ رندر درجای مانده root را پر نمی‌کند
-      unmount(); // دوبار صدا زدن بی‌خطر است
+      await new Promise((r) => setTimeout(r, 0));
+      expect(root.children.length).toBe(0);
+      unmount();
       expect(root.children.length).toBe(0);
     } finally { restore(); }
   });
@@ -514,7 +491,7 @@ describe('mountCloudSetup — سوارشدن در root دلخواه (فاز D2؛
   it('سیم‌کشی onDone — جریان B1 داخل سوارشدن: submit فرم existing → config → secret → run-now → توست موفقیت → onDone یک‌بار', async () => {
     const restore = installFakeDom();
     const g = globalThis as unknown as Record<string, unknown>;
-    g['__TAURI__'] = { invoke: async () => '●●●●۱۲۳۴' }; // کانال میز حاضر — secretChannel فعال (الگوی آزمون راز)
+    g['__TAURI__'] = { invoke: async () => '●●●●۱۲۳۴' };
     try {
       const root = new FakeNode('div');
       root.isRoot = true;
@@ -531,19 +508,18 @@ describe('mountCloudSetup — سوارشدن در root دلخواه (فاز D2؛
       };
       const onDone = vi.fn();
       const unmount = mountCloudSetup(root, depsFull, { compact: true, onDone });
-      findButton(root, 'اتصال به مرکز موجود…')?.click(); // گام existing
+      findButton(root, 'اتصال به مرکز موجود…')?.click();
       await new Promise((r) => setTimeout(r, 0));
-      findButton(root, 'پیکربندی اتصال…')?.click(); // فرم مودال — onSubmit ثبت می‌شود
+      findButton(root, 'پیکربندی اتصال…')?.click();
       expect(submits).toHaveLength(1);
       await submits[0]({ url: 'https://markaz-x.workers.dev', secret: 'sec-1', interval_minutes: '10' });
-      // ترتیب قراردادی B1 — بدون GETهای وضعیت (calls اول GET /api/instance-sync/status ورود به گام است)
       const writes = calls.filter((c) => c.startsWith('POST') || c.startsWith('invoke'));
       expect(writes[0]).toContain('POST /api/instance-sync/config');
       expect(writes[1]).toContain('invoke cloud_secret_set');
       expect(writes[2]).toContain('POST /api/instance-sync/run-now');
       expect(toasts.some(([m, t]) => t === 'success' && m.includes('اتصال ابری ذخیره شد'))).toBe(true);
-      expect(allNodes(root).filter((n) => n.tagName === 'H3').map(textOf)).toContain('اتصال ابری ثبت شد'); // گام done
-      expect(onDone).toHaveBeenCalledTimes(1); // میزبان با این سیگنال ناحیه را می‌بندد و کارت را تازه می‌کند
+      expect(allNodes(root).filter((n) => n.tagName === 'H3').map(textOf)).toContain('اتصال ابری ثبت شد');
+      expect(onDone).toHaveBeenCalledTimes(1);
       unmount();
     } finally {
       delete g['__TAURI__'];

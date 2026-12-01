@@ -1,13 +1,3 @@
-/**
- * e2e ۱.۲۷.۸۸ — جریان داشبورد درمانگر: «پرونده‌های اخیر من» + «نظرسنجی‌های در انتظار»
- * خواستهٔ کارفرما: درمانگر پرونده‌هایی که اخیراً رویشان کار کرده را ببیند و وضعیت
- * پرسشنامهٔ ارسالی به خانواده (در انتظار/تکمیل‌شده) را بدون کند‌وکاو در تاریخچه بداند.
- * رشتهٔ واقعی پرسشنامه: ساخت نظرسنجی توسط مدیر (POST /api/case-events/surveys → case_events
- * با status='pending_family' و staff_id=درمانگرِ ارزیابی‌شده) → پر کردن خانواده از وب
- * (POST /public/case-events/:id/fill → status='completed').
- * دامنهٔ «دانش‌آموزِ خودم» = همان تعریف my-students (سابقهٔ نوبت یا مالکیت فعال).
- * الگو: e2e-dashboard.test.ts / e2e-family-survey-monitor.test.ts — دادهٔ آزمونی محلی.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { tehranTodayYmd, tehranYmdOf } from '@core/shared';
 import {
@@ -26,7 +16,6 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-/* نوبتِ گذشته روی شبکهٔ ۱۵دقیقه‌ای — هم‌الگوی e2e-dashboard.test.ts (پایدار در هر ساعت اجرا) */
 const pastOnGridIso = (minutesAgo: number): string => {
   const grid = 15 * 60_000;
   return new Date(Math.floor((Date.now() - minutesAgo * 60_000) / grid) * grid).toISOString();
@@ -75,9 +64,9 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
   beforeAll(async () => {
     A = createTestApp();
     mgr = await asRole(A, 'manager');
-    ther = await asRole(A, 'therapist'); // علی (ALI_ID)
+    ther = await asRole(A, 'therapist');
     sec = await asRole(A, 'secretary');
-    maryam = new Api(A, await loginToken(A, 'maryam')); // درمانگر دوم
+    maryam = new Api(A, await loginToken(A, 'maryam'));
 
     sMine1 = (await createStudent(mgr, { first_name: 'آرش', last_name: 'جریان‌۱' })).id;
     sMine2 = (await createStudent(mgr, { first_name: 'بهنام', last_name: 'جریان‌۲' })).id;
@@ -87,11 +76,9 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
       expect((await mgr.patch(`/api/students/${sid}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
     }
 
-    // جلسهٔ گذشتهٔ علی با sMine1 + جلسهٔ مریم با دانش‌آموز بیگانه (سابقهٔ نوبت هرکدام با خودشان)
     expect((await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(30), 45, [sMine1]))).status).toBe(201);
     expect((await mgr.post('/api/appointments', apptBody(MARYAM_ID, pastOnGridIso(45), 45, [sForeign]))).status).toBe(201);
 
-    // رویداد پروندهٔ ثبت‌شده توسط علی روی sMine3
     const t = await mgr.post('/api/case-events/types', {
       title: 'یادداشت مشاهدهٔ جریان',
       category: 'session',
@@ -103,20 +90,17 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
       (await ther.post(`/api/students/${sMine3}/case-events`, { eventTypeId: typeId, values: { note: 'ارزیابی نخست' } })).status
     ).toBe(201);
 
-    // تمرینِ حواله‌شده توسط علی به sMine2 (assigned_by = علی)
     const ex = await ther.post('/api/exercises', { title: 'کاربرگ جریان داشبورد', description: null, format: 'worksheet', published: true });
     expect(ex.status).toBe(201);
     const exerciseId = dataOf<{ id: string }>(ex).id;
     expect((await ther.post(`/api/students/${sMine2}/exercises/batches`, { exercise_ids: [exerciseId] })).status).toBe(201);
 
-    // طرح درمانِ قدیمیِ علی برای sMine2 — seed مستقیم، هم‌الگوی e2e-kpi-summary.test.ts
     await A.db.execute(
       `INSERT INTO intervention_paths (id, student_id, target_key, status, created_by, created_at, updated_at)
        VALUES ('6f100000-0000-0000-0000-000000000001', ?, 'attention', 'active', ?, ?, ?)`,
       [sMine2, ALI_ID, daysAgoIso(5), daysAgoIso(5)]
     );
 
-    // نظرسنجی حین درمان برای sMine1 — مدیر می‌سازد؛ درمانگرِ ارزیابی‌شده: علی
     const sv = await mgr.post('/api/case-events/surveys', { student_ids: [sMine1], therapist_id: ALI_ID, kind: 'progress' });
     expect(sv.status).toBe(201);
     const created = dataOf<{ created: { id: string }[] }>(sv).created;
@@ -130,7 +114,6 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     expect(row.sent_at).toBeNull();
     surveyToken = row.fill_token;
 
-    // نظرسنجیِ مریم روی دانش‌آموز بیگانه — نباید در خروجی علی دیده شود
     expect((await mgr.post('/api/case-events/surveys', { student_ids: [sForeign], therapist_id: MARYAM_ID, kind: 'progress' })).status).toBe(201);
   });
 
@@ -144,11 +127,10 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     expect(ids).not.toContain(sForeign);
     expect(rc.length).toBeLessThanOrEqual(6);
 
-    // تازه‌ترین فعالیت علی = نظرسنجیِ ساخته‌شده برای sMine1
     expect(rc[0].studentId).toBe(sMine1);
     const first = rc.find((r) => r.studentId === sMine1)!;
     expect(first.kind).toBe('survey');
-    expect(first.brief).toContain('حین درمان'); // عنوان فارسی فرم ce-survey-progress-v1
+    expect(first.brief).toContain('حین درمان');
     expect(first.lastAt).toContain('T');
 
     const second = rc.find((r) => r.studentId === sMine2)!;
@@ -159,18 +141,13 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     expect(third.kind).toBe('event');
     expect(third.brief).toContain('یادداشت مشاهدهٔ جریان');
 
-    // ترتیب نزولی lastAt (فقط جفت‌های قطعی — ممیزِ ثانیه‌ای تمرین با رویداد نامعین است)
     const i1 = rc.indexOf(first);
     for (let i = i1 + 1; i < rc.length; i++) {
       expect(rc[i - 1].lastAt >= rc[i].lastAt).toBe(true);
     }
   });
 
-  /* ۱.۲۷.۹۴ — شاخهٔ جلسه: نوبت پیش‌روی «همین امروزِ تهران» هم پروندهٔ اخیر می‌سازد
-     (باگ: درمانگری که روزش را با نوبت‌های پیش‌رو شروع کرده، کارنامهٔ خالی می‌دید).
-     رد شدن در پنجرهٔ ~۳۵دقیقه‌ای نزدیک نیمه‌شب تهران صادقانه skip می‌شود — آن‌جا
-     دیگر اسلوت شبکهٔ ۱۵دقیقه‌ایِ «بعد از الان» داخل امروزِ تهران وجود ندارد. */
-  const upcomingStart = quarterHourFromNow(20); // اولین اسلوت شبکهٔ ۱۵دقیقه‌ای، دست‌کم ۲۰ دقیقه بعد
+  const upcomingStart = quarterHourFromNow(20);
   const upcomingIsToday = tehranYmdOf(upcomingStart) === tehranTodayYmd();
 
   it.skipIf(!upcomingIsToday)(
@@ -184,18 +161,14 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
       const row = (me.recentCases ?? []).find((r) => r.studentId === sUp);
       expect(row).toBeDefined();
       expect(row!.kind).toBe('session');
-      expect(row!.brief).toContain('پیش‌رو'); // برچسب «جلسهٔ امروز — پیش‌رو» — شکل payload دست‌نخورده
+      expect(row!.brief).toContain('پیش‌رو');
       expect(row!.lastAt).toContain('T');
     }
   );
 
-  /* ۱.۲۷.۹۴ — شاخهٔ تازهٔ «جلسات طرح»: ویرایش جلسهٔ طرح درمان و کارت‌های پیوندشده در آن
-     (pathway_sessions.items_json با linkId) پروندهٔ اخیر می‌سازد. ستون updated_by روی
-     intervention_paths وجود ندارد (0044/0051) — پوششِ ویرایش‌ها از همین منبع می‌آید. */
   it('ویرایش جلسهٔ طرح درمان (pathway_sessions) در پرونده‌های اخیر هست — kind=plan', async () => {
     const sPlan = (await createStudent(mgr, { first_name: 'چهارم', last_name: 'جلسهٔ طرح' })).id;
     expect((await mgr.patch(`/api/students/${sPlan}/owner`, { owner_staff_id: ALI_ID })).status).toBe(200);
-    // طرح دو روز پیش ساخته شده و جلسه‌اش همین حالا ویرایش شده — ویرایش جلسه تازه‌ترین فعالیت است
     await A.db.execute(
       `INSERT INTO intervention_paths (id, student_id, target_key, status, created_by, created_at, updated_at)
        VALUES ('6f100000-0000-0000-0000-000000000009', ?, 'attention', 'active', ?, ?, ?)`,
@@ -227,7 +200,7 @@ describe('جریان داشبورد درمانگر — پرونده‌های ا�
     expect(item.formName).toContain('حین درمان');
     expect(item.status).toBe('pending');
     expect(item.completedAt).toBeNull();
-    expect(item.sentAt).toBeNull(); // با /send ارسال نشده (لینک هنگام ساخت داده شد) — ستون واقعی sent_at
+    expect(item.sentAt).toBeNull();
   });
 
   it('پس از پر کردن خانواده از وب — status=completed و completedAt و count صفر', async () => {

@@ -1,8 +1,3 @@
-/**
- * اعتبارسنجی فایل پیوست — ۱.۲۷.۸۴ (sdt161: architecture-005)
- * از src/domain/exercise-bank/pure.ts به هستهٔ مشترک منتقل شد؛ چهار دامنه (تمرین/کلیربوک/
- * اسناد/دانش/مالی) همین یک تعریف را می‌خوانند — مسیر قدیمی در exercise-bank/pure فقط re-export است.
- */
 import { ALLOWED_EXERCISE_FILE_MIME_TYPES, MAX_EXERCISE_FILE_BYTES } from './constants';
 
 function faNum(n: number | string): string {

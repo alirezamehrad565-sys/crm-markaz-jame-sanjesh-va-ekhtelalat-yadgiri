@@ -1,20 +1,8 @@
-/* ═══════════════════════════════════════════════════════════════
-   fx.js — لایهٔ حسی بازی (۱.۲۵.۲۱)
-   تمام جنبش‌های تزئینی پخش‌کننده از همین ماژول می‌آیند: با Web
-   Animations API (موتور مرکب مرورگر — بدون کتابخانهٔ بیرونی) و گارد
-   کامل کاهش‌جنبش. الهام الگو: حلقهٔ پاداش بازی‌های تمرین شناختی —
-   بازخورد شناور درست‌جای، پاپ فنری محرک، انفجار ذره‌ای موفقیت،
-   ستارهٔ پران به سبد و پیل تشویق — همه بازنویسی اصلی با پالت خودی.
-   قواعد حسی §۹: بی‌صدا، بدون فلاش، بدون شمارندهٔ تکرار؛ هیچ ساعت
-   اندازه‌گیری این‌جا نیست — جنبش هرگز RT و شواهد فاز ۴ نمی‌بیند.
-   ═══════════════════════════════════════════════════════════════ */
-
-const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';     /* نشست نرم */
-const EASE_SPRING = 'cubic-bezier(.34,1.56,.64,1)'; /* فنری ملایم */
+const EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
+const EASE_SPRING = 'cubic-bezier(.34,1.56,.64,1)';
 const STAR_PATH = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
 const BIT_COLORS = ['#E4AA46', '#438C89', '#63B37F', '#E8925A'];
 
-/** گاه جنبش: با کاهش‌جنبش سیستم، همهٔ افکت‌ها خاموش می‌شوند — محتوای کارکردی می‌ماند */
 function motionOk() {
   try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   catch (err) { return false; }
@@ -25,8 +13,6 @@ function animate(el, frames, opts) {
   try { return el.animate(frames, opts); } catch (err) { return null; }
 }
 
-/* ─── ورود محرک — فنری؛ گزینهٔ fade=false برای نمایش آزمون: محرک از نخستین
-   فریم با تپش کامل مرئی است (شفافیت هرگز پنجرهٔ پاسخ را عقب نمی‌برد) ─── */
 
 export function popIn(el, ms, fade) {
   if (!motionOk() || !el) return;
@@ -36,7 +22,6 @@ export function popIn(el, ms, fade) {
   animate(el, frames, { duration: ms || 240, easing: EASE_SPRING });
 }
 
-/* ─── خروج محرک در آغاز ITI — برداشت سریع (~۱۶۰ms) با pointer-events خاموش ─── */
 
 export function outThenRemove(el, ms) {
   if (!el) return;
@@ -48,7 +33,6 @@ export function outThenRemove(el, ms) {
   else el.remove();
 }
 
-/* ─── گذار شِمال صحنه — بالا-آمدن نرم محتوا در معرفی/آموزش/استراحت/پایان ─── */
 
 export function revealStage(stage, ms) {
   if (!motionOk() || !stage) return;
@@ -57,7 +41,6 @@ export function revealStage(stage, ms) {
     { duration: ms || 340, easing: EASE_OUT });
 }
 
-/* ─── انفجار ذره‌ای موفقیت — هشت تکهٔ رنگی از مرکز صحنه؛ بی‌ردپا پس از پایان ─── */
 
 export function burstCenter(stage, count) {
   if (!stage) return;
@@ -81,7 +64,7 @@ export function burstAt(x, y, count) {
     const ang = (Math.PI * 2 * i) / n + Math.random() * 0.6;
     const dist = 54 + Math.random() * 72;
     const dx = Math.round(Math.cos(ang) * dist);
-    const dy = Math.round(Math.sin(ang) * dist - 28); /* کشش ملایم رو به بالا */
+    const dy = Math.round(Math.sin(ang) * dist - 28);
     const a = animate(p,
       [{ opacity: 1, transform: 'translate(0,0) scale(1) rotate(0deg)' },
        { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.35) rotate(' + Math.round(200 + Math.random() * 160) + 'deg)' }],
@@ -91,7 +74,6 @@ export function burstAt(x, y, count) {
   }
 }
 
-/* ─── ستارهٔ پران — از مرکز صحنه تا سبد ستاره (حلقهٔ پاداش) ─── */
 
 export function flyStar(fromEl, toEl) {
   if (!motionOk() || !fromEl || !toEl) return;
@@ -118,7 +100,6 @@ export function flyStar(fromEl, toEl) {
   else star.remove();
 }
 
-/* ─── تپ شمارندهٔ سبد هنگام رسیدن ستاره ─── */
 
 export function popCount(el, ms) {
   if (!motionOk() || !el) return;
@@ -127,9 +108,6 @@ export function popCount(el, ms) {
     { duration: ms || 320, easing: EASE_SPRING });
 }
 
-/* ─── ردیف ستارهٔ مرحله (۱.۲۵.۲۲) — سه ستارهٔ مسیر پیشرفت؛ فقط تمرین ───
-   نشانه‌گذاری از همین‌جا (تک‌منبع شکل ستاره)؛ جنبش روشن‌شدن هم از fx است
-   تا گیت «همهٔ جنبش تزئینی فقط از fx» برقرار بماند. */
 
 export function starRow(lit) {
   const n = Math.max(0, Math.min(3, Math.round(Number(lit) || 0)));
@@ -150,10 +128,6 @@ export function popStars(container, ms) {
   });
 }
 
-/* ─── جنبش محیطی صحنهٔ دریایی (M2 / ۱.۲۵.۳۶) — تاب جلبک، بالارفتن حباب،
-   شنای آرام قهرمان؛ همهٔ حلقه‌ها بی‌نهایتِ خیلی آرام و فقط-تزئینی؛ با
-   کاهش‌جنبش کل صحنه ایستا می‌ماند. عناصر با stage.innerHTML='' می‌میرند و
-   انیمیشن‌هایشان با خودشان — هیچ ردپایی روی ساعت اندازه‌گیری نیست ─── */
 
 export function sceneAmbient(stage) {
   if (!motionOk() || !stage) return;
@@ -176,8 +150,6 @@ export function sceneAmbient(stage) {
   }
 }
 
-/* ─── حباب بازخورد شناور — بالای صحنه، جایی که نگاه کودک است؛ نه پایین صفحه ───
-   متن در عنصر ثابت می‌ماند (ابزار QA می‌خواند)؛ دو لحن: ok / calm ─── */
 
 let bubbleTimer = null;
 
@@ -206,7 +178,6 @@ function hideBubble(bubble) {
   bubble.hidden = true;
 }
 
-/* ─── پیل تشویق استریک — یک عنصر یگانه؛ هرگز روی هم انباشته نمی‌شود ─── */
 
 let pillEl = null;
 let pillTimer = null;

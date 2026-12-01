@@ -1,30 +1,13 @@
 #!/usr/bin/env node
-// scripts/sec-audit.mjs — ممیزی نشتی‌های امنیتی و خطاهای پنهان (۱.۲۷.۴۳)
-//
-// طراحی: ۱۲ خانوادهٔ الگو روی کل مخزن (بدون node_modules/dist/bundle) با سه‌گانه‌سازی:
-//   [HIGH] قطعی/پرریسک — باید رفع شود
-//   [MED]  مظنون — بازبینی دستی
-//   [LOW]  اطلاعی
-// خروجی: فهرست یافته‌ها با فایل:خط + خلاصه؛ کد خروج ۱ اگر HIGH داشته باشد.
-//
-// خانواده‌ها:
-//  S1 رازِ هاردکد/جایگزین ثابت        S2 مقایسهٔ غیرهم‌زمان‌ایمن راز
-//  S3 err.message در پاسخ HTTP        S4 توکن در URL (نشتی رفرر/لاگ)
-//  S5 HTML رشته‌ای بدون esc           S6 JSON.parse ورودی نامعتبر بدون try
-//  S7 console.* در ورکر               S8 لاگِ PII/راز (meta با phone/token/...)
-//  S9 localStorage حساس در SPA        S10 فایل‌های ردیابی‌شدهٔ رازدار (git)
-//  S11 تنظیمات ناامن دسکتاپ (Tauri)   S12 سقف نداشتن بدنهٔ POST عمومی
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-// فقط سورس محصول اسکن می‌شود؛ پوشه‌های همسایهٔ ریشه (مهارت‌های محیط، تحویل‌ها، ورودی‌ها،
-// پوشه‌های سرگردان) کد اجرایی محصول نیستند — فیکسچر آزمایشی داخلشان «راز» ساختگی دارد.
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'target', 'installer', 'workerd', 'skills', 'download', 'upload', 'refs', 'gh-work']);
 
 const findings = [];
-const SELF = 'scripts/sec-audit.mjs'; // خود-دفع: اسکنر الگوهای خودش را گزارش نکند
+const SELF = 'scripts/sec-audit.mjs';
 const add = (sev, fam, file, line, note) => {
   findings.push({ sev, fam, file: path.relative(ROOT, file), line, note });
 };
@@ -51,9 +34,8 @@ for (const f of walk(ROOT)) {
     const n = i + 1;
     const rel = f;
     if (f.endsWith(SELF)) return;
-    if (/__SEC_ACCEPT__/.test(line)) return; /* الگوی پذیرفته‌شدهٔ طراحی با مستندسازی در محل */
+    if (/__SEC_ACCEPT__/.test(line)) return;
 
-    /* S1 — راز جایگزین ثابت و راز هاردکد واقعی‌نما (اسناد مارک‌داون: ذکر تاریخچه‌ای، نه کد اجرایی) */
     if (/insecure-dev-secret|change-me|CHANGEME|fixme-secret|default-secret|my-secret|secret123/.test(line) && !/^\s*(\/\/|\*|#)/.test(line) && !f.endsWith('.md')) {
       add('HIGH', 'S1', rel, n, 'راز جایگزین ثابت در کد اجرایی');
     }
@@ -61,22 +43,18 @@ for (const f of walk(ROOT)) {
       add('MED', 'S1', rel, n, 'رشتهٔ رازمانند هاردکد');
     }
 
-    /* S2 — مقایسهٔ راز با === یا !== */
     if (/\b(secret|webhookSecret|apiToken|apiKey|password)\w*\s*={2,3}\s*/.test(line) && /===|!==/.test(line) && !/length/.test(line) && isWorkerSrc(f) && !/test|__tests__/.test(f)) {
       add('MED', 'S2', rel, n, 'مقایسهٔ راز با === — باید هم‌زمان‌ایمن باشد');
     }
 
-    /* S3 — err.message در پاسخ HTTP (json({... error ...})) */
     if (/error:\s*(err|e|error)\s*instanceof\s*Error\s*\?\s*(err|e|error)\.message/.test(line) && /\/(routes|index|api-routing)\//.test(f)) {
       add('MED', 'S3', rel, n, 'پیام خطای داخلی در ساختار پاسخ — بررسی این که به کلاینت بی‌احراز می‌رسد یا نه');
     }
 
-    /* S4 — توکن در URL (اسناد و باندل‌های مینیفای‌شدهٔ تولیدی در این خانواده بی‌معناست) */
     if (/[?&](token|access_token|secret|sig)=/.test(line) && !/noindex|gate|test/.test(line) && !/\.md$/.test(f) && !/worker\/bundle\.js$|resources\/engine\/bundles\//.test(f)) {
       add('MED', 'S4', rel, n, 'توکن در کوئری‌استرینگ — نشتی رفرر/لاگ');
     }
 
-    /* S5 — عبارت درج‌شده در HTML که تابع امن نمی‌خواند (esc/esc2/fa/stepNo/…) */
     if (isWorkerSrc(f) && /\.innerHTML\s*[+]?=|insertAdjacentHTML/.test(line) && !/esc\(|escapeHtml|esc2\(/.test(line)) {
       const exprs = line.match(/\$\{([^}]*)\}|'\s*\+\s*([A-Za-z_][\w.]*)\s*\+|\+\s*([A-Za-z_][\w.]*)\s*\+\s*'/g) ?? [];
       const unsafe = exprs.filter((e) => !/esc\w*\(|fa\w*\(|stepNo|String\(|Number\(|encodeURIComponent|JSON\.stringify|Math\.|===|\?\?|'\+'|\+\s*'|'\s*\+/.test(e));
@@ -85,7 +63,6 @@ for (const f of walk(ROOT)) {
       }
     }
 
-    /* S6 — JSON.parse بیرون try (فقط در مسیر worker — خطا خام) */
     if (isWorkerSrc(f) && /JSON\.parse\(/.test(line) && !/__tests__|schema|migration|package\.json|tsconfig/.test(f) && !/__SEC_ACCEPT__/.test(line)) {
       const ctx = lines.slice(Math.max(0, i - 6), i + 6).join('\n');
       if (!/try|catch|safeJson|parseJson|__SAFE__/.test(ctx)) {
@@ -93,12 +70,10 @@ for (const f of walk(ROOT)) {
       }
     }
 
-    /* S7 — console در ورکر (باید فقط logger باشد) */
     if (isWorkerSrc(f) && /console\.(log|error|warn|debug|info)/.test(line) && !/logger\.ts|test\/harness\.ts/.test(f)) {
       add('LOW', 'S7', rel, n, 'console.* در سورس ورکر — به logger مسیر داده شود');
     }
 
-    /* S8 — متادیتای لاگ با دادهٔ حساس */
     if (isWorkerSrc(f) && /(logger|audit|pushHumanEvent|writeAuditRow)\w*\.\w*\(\s*['"][^'"]+['"]\s*,\s*\{/.test(line)) {
       const ctx = lines.slice(i, Math.min(lines.length, i + 4)).join('\n');
       if (/(national_id|nationalId|guardian_phone|password|secret|access_token|\btoken\s*:|file_id\s*:)/.test(ctx)) {
@@ -106,12 +81,10 @@ for (const f of walk(ROOT)) {
       }
     }
 
-    /* S9 — localStorage حساس در SPA */
     if (/public\/assets\/js\//.test(f) && /localStorage\.setItem\(['"][^'"]*(token|secret|pass|national|phone)/i.test(line)) {
       add('MED', 'S9', rel, n, 'ذخیرهٔ دادهٔ حساس در localStorage');
     }
 
-    /* S12 — بدنهٔ POST عمومی بدون سقف حجم */
     if (isWorkerSrc(f) && /await\s+(req|request)\.json\(\)/.test(line) && /public|referral|preview|webhook|bug-report/.test(f)) {
       const ctx = lines.slice(Math.max(0, i - 8), i + 2).join('\n');
       if (!/(CONTENT_LENGTH|content-length|MAX_.*BYTES|MAX_.*SIZE|contentLength|byteLimit|sizeLimit|LIMIT)/.test(ctx)) {
@@ -121,11 +94,9 @@ for (const f of walk(ROOT)) {
   });
 }
 
-/* S10 — فایل‌های ردیابی‌شدهٔ رازدار */
 try {
   const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
   for (const t of tracked) {
-    /* ۱.۲۷.۷۷ — فایل‌های .example به‌صورت قراردادی بی‌رازند (نمونهٔ فلگ‌ها؛ خود قانون .env پایین همین استثنا را دارد) */
     if (/\.(sqlite|db|pem|key|p12|pfx|kdbx)$/.test(t) || /(^|\/)(\.dev\.vars|auth-secret|secrets?\.|credentials)(?!\.example)/.test(t)) {
       add('HIGH', 'S10', path.join(ROOT, t), 0, 'فایل رازدار/دیتابیسی ردیابی‌شده در گیت');
     }
@@ -137,7 +108,6 @@ try {
   add('LOW', 'S10', 'git', 0, `git ls-files ناموفق: ${e.message}`);
 }
 
-/* S11 — تنظیمات ناامن Tauri */
 const tauriConf = path.join(ROOT, 'desktop/src-tauri/tauri.conf.json');
 if (existsSync(tauriConf)) {
   const s = readFileSync(tauriConf, 'utf8');
@@ -145,7 +115,6 @@ if (existsSync(tauriConf)) {
   if (/contextIsolation['"]?\s*:\s*false/.test(s)) add('HIGH', 'S11', tauriConf, 0, 'contextIsolation خاموش');
 }
 
-/* S12b — سقف‌های صریح موجود (برای گزارش سبز) */
 const caps = [];
 for (const f of walk(ROOT)) {
   if (!isWorkerSrc(f)) continue;

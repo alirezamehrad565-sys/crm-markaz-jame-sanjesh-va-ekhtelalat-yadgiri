@@ -1,7 +1,7 @@
 import { el, icon } from './ui.js';
 import { fa } from './format.js';
-import { GATE_GLOSS, STAGE2_META } from './clinical-content.js'; // — «ثبت دستی» + پانویس خط قرمز یک‌بار در کل کد (رفع تکرار ۳۹-C + یافتهٔ ۵ CONTENT-SPEC)
-import { wechslerProfileChart } from './wechsler-chart.js'; // — نمودار نیم‌رخ (پنل شاخص‌ها + پنل خرده‌آزمون‌ها) — درخواست کاربر 
+import { GATE_GLOSS, STAGE2_META } from './clinical-content.js';
+import { wechslerProfileChart } from './wechsler-chart.js';
 
 export const WEAKEST_FA = { language: 'زبان و بیان', knowledge: 'دانش و شناخت', working_memory: 'حافظهٔ فعال', attention: 'توجه و تمرکز', processing_speed: 'سرعت پردازش', visual_spatial: 'دیداری‌فضایی', fluid_reasoning: 'استدلال سیال', crystallized: 'دانش جابه‌جاشده', fine_motor: 'مهارت حرکتی ظریف', academic: 'مهارت‌های تحصیلی', executive: 'کارکردهای اجرایی', social: 'اجتماعی', adaptive: 'سازشی' };
 
@@ -380,7 +380,7 @@ function renderProfile(view, { nested = false } = {}) {
     head,
     el('div', { class: 'card__body' },
       chipsRow(view),
-      wechslerProfileChart(view), // نمودار نیم‌رخ: مستقل از psychometrics (رویدادهای قدیمی هم)
+      wechslerProfileChart(view),
       psychometricsSection(view),
       p ? indexRowsSection(p) : null,
       p ? step5Section(p) : null,

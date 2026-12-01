@@ -1,11 +1,10 @@
 import { api } from './api.js';
 import { el, icon, toast, toastError, openModal, skeletonState, emptyState } from './ui.js';
 import { fa } from './format.js';
-import { hueDot } from './staff-hue.js'; // — چیپ رنگی سازندهٔ تمرین
-import { buildTaxonomyPicker } from './taxonomy.js'; // درخت واحد طبقه‌بندی (یک کامپوننت برای منو/فرم/پیکر)
+import { hueDot } from './staff-hue.js';
+import { buildTaxonomyPicker } from './taxonomy.js';
 
-const PAGE_SIZE = 50; // با جستجو + فیلتر درخت کافی است — مرور کامل در نمای «کارت‌های آماده»
-// زبان کارت: هر رکورد کتابخانه یک نوع کارت جلسه دارد (هم‌راستا با FORMAT_LABELS نمای کتابخانه)
+const PAGE_SIZE = 50;
 const CARD_TYPE_LIST = [
   { key: 'worksheet', label: 'تمرین' },
   { key: 'homework', label: 'تکلیف' },
@@ -14,7 +13,7 @@ const CARD_TYPE_LIST = [
   { key: 'family', label: 'آموزش خانواده' }
 ];
 const CARD_TYPE_LABELS = Object.fromEntries(CARD_TYPE_LIST.map((t) => [t.key, t.label]));
-const ITEM_TEXT_MAX = 500; // PATHWAY_SESSION_ITEM_TEXT_MAX سمت سرور
+const ITEM_TEXT_MAX = 500;
 
 export function appendExerciseToTextarea(ta, title) {
   if (!ta || !title) return;
@@ -33,27 +32,25 @@ export function bankPickButton({ onPick }) {
   return el('button', {
     class: 'btn btn--ghost btn--sm expick-open',
     type: 'button',
-    title: 'افزودن کارت آماده از کتابخانه',
+    title: 'افزودن کارت آماده از بانک تمرین‌ها',
     onclick: () => openExercisePicker({ onPick })
   }, icon('download', 13), 'کارت آماده');
 }
 
 export function openExercisePicker({ onPick } = {}) {
-  // فیلترها با درخت واحد: کلید هدف (info/exec) + کلید/شناسهٔ برچسب (disorder/grade)
-  // جمعِ درون ستون، اجتماعِ بین ستون‌ها — همان زبان منوی کتابخانه
   const state = { q: '', format: '', focus: [], disorders: [], grades: [] };
-  const pickFocusSel = new Set(); // انتخاب زندهٔ ستون‌های علمی — کامپوننت پر می‌کند
-  const pickTagSel = new Set(); // انتخاب زندهٔ ستون‌های برچسبی
-  let taxLabels = new Map(); // کلید → برچسب فارسی (بج هدف سطرها)
-  let taxKeyPillar = new Map(); // کلید حوزه/برگ برچسبی → کلید ستون (تفکیک disorder/grade)
-  let seq = 0; // پاسخ‌های کهنهٔ جستجو نادیده گرفته شوند
+  const pickFocusSel = new Set();
+  const pickTagSel = new Set();
+  let taxLabels = new Map();
+  let taxKeyPillar = new Map();
+  let seq = 0;
   let staffNames = new Map();
   const staffReady = (async () => {
     try {
       const res = await api.get('/api/staff');
       const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
       staffNames = new Map(items.map((s) => [s.id, s.fullName]));
-    } catch { /* چیپ سازنده نمایش داده نمی‌شود */ }
+    } catch {}
   })();
 
   const listBox = el('div', { class: 'expick-list' });
@@ -62,13 +59,12 @@ export function openExercisePicker({ onPick } = {}) {
   function row(ex) {
     const fileCount = Array.isArray(ex.files) ? ex.files.length : 0;
     const ownerName = ex.createdBy ? staffNames.get(ex.createdBy) : null;
-    // نگاشت کلید/شناسه → برچسب از درخت واحد
     const focusLabelOf = (k) => taxLabels.get(k) ?? null;
     return el('div', { class: 'expick-row' },
       el('div', { class: 'expick-row__main' },
         el('b', { class: 'expick-row__title' }, ex.title),
         el('div', { class: 'expick-row__meta' },
-          el('span', { class: 'badge badge--neutral' }, CARD_TYPE_LABELS[ex.format] ?? ex.format), // نوع کارت جلوی چشم
+          el('span', { class: 'badge badge--neutral' }, CARD_TYPE_LABELS[ex.format] ?? ex.format),
           ownerName ? el('span', { class: 'staff-chip exb-owner expick-owner' }, hueDot(ex.createdBy, 9), ownerName) : null,
           ex.visibility === 'private' ? el('span', { class: 'badge badge--warning' }, 'خصوصی') : null,
           ex.teamCreated ? el('span', { class: 'badge badge--neutral' }, 'تیمی') : null,
@@ -87,17 +83,17 @@ export function openExercisePicker({ onPick } = {}) {
 
   async function load() {
     const mySeq = ++seq;
-    await staffReady; // چیپ سازنده بدون رقابت با فهرست
+    await staffReady;
     listBox.replaceChildren(skeletonState('list', 5));
     try {
       const qs = new URLSearchParams({ page: '1', page_size: String(PAGE_SIZE) });
-      if (state.format) qs.set('format', state.format); // فیلتر نوع کارت
-      if (state.focus.length) qs.set('focus', state.focus.join(',')); // فیلتر هدفمند (گسترش درختی سمت سرور)
-      if (state.disorders.length) qs.set('disorder', state.disorders.join(',')); // ستون اختلال‌ها
-      if (state.grades.length) qs.set('grade', state.grades.join(',')); // ستون پایه تحصیلی
+      if (state.format) qs.set('format', state.format);
+      if (state.focus.length) qs.set('focus', state.focus.join(','));
+      if (state.disorders.length) qs.set('disorder', state.disorders.join(','));
+      if (state.grades.length) qs.set('grade', state.grades.join(','));
       if (state.q) qs.set('q', state.q);
       const res = await api.get(`/api/exercises?${qs.toString()}`);
-      if (mySeq !== seq) return; // پاسخ کهنه
+      if (mySeq !== seq) return;
       const items = res.data?.items ?? [];
       const total = res.data?.total ?? 0;
       if (!items.length) {
@@ -106,7 +102,7 @@ export function openExercisePicker({ onPick } = {}) {
           title: 'کارتی پیدا نشد',
           hint: state.q || state.focus.length || state.disorders.length || state.grades.length || state.format
             ? 'جستجو، نوع کارت یا فیلترهای درخت را تغییر دهید.'
-            : 'کتابخانه خالی است — اول از نمای «کارت‌های آماده» کارت بسازید.'
+            : 'بانک تمرین‌ها خالی است — اول از نمای «کارت‌های آماده» کارت بسازید.'
         }));
       } else {
         listBox.replaceChildren(...items.map(row));
@@ -133,10 +129,9 @@ export function openExercisePicker({ onPick } = {}) {
     debounce = setTimeout(() => { state.q = search.value.trim(); load(); }, 300);
   });
 
-  // پاپ‌اُور درخت واحد: جایگزین select کشویی هدف و چیپ‌های تخت اختلال/پایه
   const treeSummary = el('span', {}, '');
   const treeChev = el('span', { class: 'expick-treebtn__chev' }, icon('chevL', 13));
-  const treePanel = el('div', { class: 'expick-treepanel', id: 'expick-treepanel', hidden: true }); /* S6-25: id برای aria-controls */
+  const treePanel = el('div', { class: 'expick-treepanel', id: 'expick-treepanel', hidden: true });
   let taxPicker = null;
 
   function treeBtnLabel() {
@@ -150,7 +145,7 @@ export function openExercisePicker({ onPick } = {}) {
     class: 'btn btn--soft btn--sm expick-treebtn',
     type: 'button',
     title: 'فیلتر طبقه‌بندی با درخت واحد — چهار ستون',
-    'aria-expanded': 'false', /* S6-25 */
+    'aria-expanded': 'false',
     'aria-controls': 'expick-treepanel',
     onclick: () => {
       treePanel.hidden = !treePanel.hidden;
@@ -177,7 +172,7 @@ export function openExercisePicker({ onPick } = {}) {
       tree,
       focusSel: pickFocusSel,
       tagSel: pickTagSel,
-      maxFocus: Infinity, // فیلتر — سقف ۸ پیوند مالِ ذخیرهٔ کارت است نه جستجو
+      maxFocus: Infinity,
       summaryHint: 'فیلتر پیکر با درخت واحد — ستون را باز کنید و هدف/اختلال/پایه را برگزینید؛ انتخاب خانواده یعنی همهٔ برچسب‌های عضو',
       onChange: () => {
         state.focus = [...pickFocusSel];
@@ -191,7 +186,6 @@ export function openExercisePicker({ onPick } = {}) {
     treeBtnLabel();
   }
 
-  // ردیف «نوع کارت»: انتخاب تکی
   const typeRow = el('div', { class: 'expick-chips' },
     el('button', {
       class: `chip${state.format === '' ? ' is-active' : ''}`, type: 'button',
@@ -208,7 +202,7 @@ export function openExercisePicker({ onPick } = {}) {
     title: 'افزودن کارت آماده',
     body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
       search,
-      treeBtn, // دکمهٔ بازکردن پاپ‌اُور درخت
+      treeBtn,
       treePanel,
       typeRow,
       listBox,
@@ -223,9 +217,9 @@ export function openExercisePicker({ onPick } = {}) {
   (async () => {
     try {
       const res = await api.get('/api/exercises/meta');
-      const tree = res.data?.taxonomyTree; // درخت واحد
+      const tree = res.data?.taxonomyTree;
       if (Array.isArray(tree) && tree.length) buildPicker(tree);
-    } catch { /* درخت خالی — جستجو کار می‌کند */ }
+    } catch {}
   })();
 
   load();

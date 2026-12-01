@@ -1,4 +1,3 @@
-// آزمون طلایی مرحله‌های «حملهٔ جاسوس‌ها» (۱.۲۵.۳۰) — سقف موج، آستانه‌ها، پیشرفت، نسخهٔ قواعد ۱.۲.۰
 import { describe, it, expect } from 'vitest';
 import {
   SCAN_STAGE_THRESHOLDS,
@@ -40,7 +39,7 @@ describe('آستانه‌های گذار اسکن — وضعیت proposed تا �
   });
 
   it('بامپ نسخهٔ قواعد — قواعد اسکن با نسخهٔ ۱.۲.۰ ثبت می‌شوند', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.7.0'); // ۱.۲۵.۵۲ — قواعد هم‌صداها (simon) افزوده شد؛ قواعد هفت نوع مانده عیناً
+    expect(STAGE_RULES_VERSION).toBe('1.7.0');
   });
 
   it('آستانه‌ها همان ۶۵/۷۸/۸۸ خط عددی‌اند — proposed', () => {
@@ -54,13 +53,13 @@ describe('پیش‌ماندهٔ موج در مرحله — اهرم سختی = �
   });
 
   it('موج‌ها با اندازهٔ خود در مرحله می‌مانند — سقف شامل، بیش‌سقف حذف', () => {
-    expect(scanItemInStage(waveStim(3, 2), 's1')).toBe(true);  // ۶
-    expect(scanItemInStage(waveStim(3, 3), 's1')).toBe(false); // ۹
+    expect(scanItemInStage(waveStim(3, 2), 's1')).toBe(true);
+    expect(scanItemInStage(waveStim(3, 3), 's1')).toBe(false);
     expect(scanItemInStage(waveStim(3, 3), 's2')).toBe(true);
-    expect(scanItemInStage(waveStim(4, 3), 's2')).toBe(false); // ۱۲
+    expect(scanItemInStage(waveStim(4, 3), 's2')).toBe(false);
     expect(scanItemInStage(waveStim(4, 3), 's3')).toBe(true);
-    expect(scanItemInStage(waveStim(5, 3), 's4')).toBe(true);  // ۱۵
-    expect(scanItemInStage(waveStim(5, 3), 's5')).toBe(true);  // مرور بزرگ: همه
+    expect(scanItemInStage(waveStim(5, 3), 's4')).toBe(true);
+    expect(scanItemInStage(waveStim(5, 3), 's5')).toBe(true);
   });
 
   it('بی‌مرحله/موج ناسالم — سازگاری: بی‌مرحله همهٔ موج‌ها؛ موج ناسالم هیچ‌جا', () => {
@@ -93,7 +92,7 @@ describe('پیشرفت مسیر اسکن — گذار فقط از جلسهٔ م�
       row({ stage_id: 's1', accuracy: 90 }),
       row({ stage_id: 's1', accuracy: 70 }),
       row({ stage_id: 's2', accuracy: 80 }),
-      row({ stage_id: 's3', validity: 'partial', accuracy: 95 }) // نامعتبر = هیچ
+      row({ stage_id: 's3', validity: 'partial', accuracy: 95 })
     ]);
     expect(progress.unlocked_index).toBe(3);
     expect(progress.best['s1']?.stars).toBe(3);

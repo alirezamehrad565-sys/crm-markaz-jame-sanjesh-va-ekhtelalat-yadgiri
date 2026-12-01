@@ -8,7 +8,7 @@ import {
 } from '@core/shared';
 
 export interface GoalDayCount {
-  day: string; // تاریخ به شکل YYYY-MM-DD
+  day: string;
   count: number;
 }
 

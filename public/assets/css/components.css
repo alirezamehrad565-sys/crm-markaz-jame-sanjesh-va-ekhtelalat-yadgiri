@@ -1,15 +1,12 @@
-/* A18: زبان ورود واحد پاپ‌اورها (dd-in/rowmenu-in/combo/jdate) */
 @keyframes pop-fade {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 }
 
-/* I15: قانون پایهٔ آیکون از style اینلاین ui.js به CSS آمد (یک منبع حقیقت) */
 .ico {
   display: inline-flex;
   flex-shrink: 0;
   vertical-align: middle;
 }
-/* I4: آینهٔ RTL برای آیکون‌های جهت‌دار (undo/send) — بدون دست‌زدن به فراخوان‌ها */
 html[dir='rtl'] .ico--flip svg { transform: scaleX(-1); }
 html[dir='ltr'] .ico--flip svg { transform: none; }
 
@@ -19,25 +16,22 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
   justify-content: center;
   gap: var(--sp-2);
   padding: 9px var(--sp-4);
-  border-radius: var(--radius-full); /* دکمه قرصی (زبان واحد با nav/چیپ/بج) */
+  border-radius: var(--radius-full);
   border: 1px solid transparent;
   font-size: var(--fs-md);
   font-weight: 500;
-  line-height: var(--lh-ui, 1.5); /* -e — از مقیاس تایپ */
+  line-height: var(--lh-ui, 1.5);
   transition: background var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
   user-select: none;
   white-space: nowrap;
 }
-.btn:active { transform: var(--press); } /* A21: زبان واحد فشار (translateY یک‌وسط بود) */
+.btn:active { transform: var(--press); }
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
 }
 
-/* ۱.۱۲.۰ — قفل مشغولی دکمه: با lockBtn فعال می‌شود (disabled + aria-busy + چرخ‌ندهٔ کوچک
-   کنار برچسب) تا دوبارکلیک/اسپم هم در سطح UI و هم در سطح API مهار شود.
-   فقط transform/opacity — بدون جابه‌جایی layout (زبان حرکت سطح ۱–۲). */
 .btn.is-busy { cursor: progress; }
 .btn.is-busy::before {
   content: '';
@@ -57,7 +51,6 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
 .btn--primary {
   background: var(--grad-primary, var(--primary));
   color: var(--on-primary);
-  /* ۱.۲۷.۴۹ — عمق نرم‌تر دکمه (بازتنظیم به خواست کارفرما): دولایه ملایم + هایلایت بالای قرص */
   box-shadow:
     0 1px 4px color-mix(in srgb, var(--primary) 22%, transparent),
     0 8px 20px -8px color-mix(in srgb, var(--primary) 32%, transparent),
@@ -68,7 +61,7 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
   box-shadow:
     0 2px 6px color-mix(in srgb, var(--primary) 26%, transparent),
     0 12px 26px -8px color-mix(in srgb, var(--primary) 40%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18); /* ۱.۲۷.۴۹ نرم‌تر — glow سه‌لایهٔ hover حذف شد */
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .btn--primary:active:not(:disabled) { box-shadow: none; }
 
@@ -85,30 +78,27 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
 .btn--soft {
   background: var(--primary-soft);
   color: var(--on-primary-soft);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--primary) 12%, transparent), 0 4px 10px -4px color-mix(in srgb, var(--primary) 16%, transparent); /* ۱.۲۷.۴۹ نرم‌تر */
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--primary) 12%, transparent), 0 4px 10px -4px color-mix(in srgb, var(--primary) 16%, transparent);
 }
 .btn--soft:hover:not(:disabled) { background: color-mix(in srgb, var(--primary-soft) 70%, var(--primary) 12%); }
 
 .btn--accent {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18); /* ۱.۲۷.۴۹ نرم‌تر */
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .btn--accent:hover:not(:disabled) { background: var(--accent-hover); }
 
 .btn--danger {
   background: transparent;
-  color: var(--on-error-soft); /* --error خالص در لایت ≈۴٫۲ زیر AA بود (S11-14)؛ در تیره هم روی hover-soft سالم‌تر */
+  color: var(--on-error-soft);
   border-color: color-mix(in srgb, var(--error) 45%, transparent);
 }
 .btn--danger:hover:not(:disabled) { background: var(--error-soft); }
 
-.btn--sm { padding: 5px var(--sp-3); font-size: var(--fs-sm); } /* قرصی مثل btn اصلی */
-/* سلکت هم‌اندازهٔ btn--sm (مثل ردیف «مسئول پرونده» در پروفایل دانش‌آموز) */
+.btn--sm { padding: 5px var(--sp-3); font-size: var(--fs-sm); }
 .select--sm { padding-block: 5px; font-size: var(--fs-sm); border-radius: var(--radius-sm); }
 
-/* ۱.۲۵.۲۶ — ردیف نتایج جستجوی دانش‌آموز (دراپ‌داون): اندازهٔ درست لمسی، جای درست متن،
-   فقط نام دانش‌آموز — یک زبان با فهرست‌های منوی ردیفی */
 button.search-row {
   display: block;
   width: 100%;
@@ -121,7 +111,7 @@ button.search-row {
   font-size: var(--fs-md);
   text-align: start;
   cursor: pointer;
-  min-height: 42px; /* کف لمسی */
+  min-height: 42px;
 }
 button.search-row:last-child { border-block-end: none; }
 button.search-row:hover { background: var(--primary-soft); }
@@ -130,7 +120,7 @@ button.search-row:active { background: color-mix(in srgb, var(--primary-soft) 70
   width: 40px;
   height: 40px;
   padding: 0;
-  border-radius: var(--radius-sm); /* آیکون‌باکس هم‌تیرواژ کنترل کوچک توکن؛ دایرهٔ کامل شبیه قالب‌های آماده بود */
+  border-radius: var(--radius-sm);
 }
 
 .field {
@@ -160,11 +150,11 @@ button.search-row:active { background: color-mix(in srgb, var(--primary-soft) 70
   width: 100%;
   padding: 9px var(--sp-3);
   border-radius: var(--radius);
-  border: 1px solid var(--border-strong); /* مرز کنترل تعاملی ≥۳:۱ (WCAG 1.4.11)؛ جداکننده‌های غیرتعاملی --border می‌مانند */
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs-md);
-  line-height: var(--lh-snug, 1.6); /* F1 */
+  line-height: var(--lh-snug, 1.6);
   transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
 }
 .input:hover, .select:hover, .textarea:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
@@ -218,10 +208,10 @@ button.search-row:active { background: color-mix(in srgb, var(--primary-soft) 70
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg); /* Tier B */
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg, var(--shadow-3));
-  z-index: var(--z-dropdown); /* مقیاس z توکنی (S11-04) */
-  animation: pop-fade var(--fast) both; /* A18 */
+  z-index: var(--z-dropdown);
+  animation: pop-fade var(--fast) both;
 }
 .combo__opt {
   padding: 8px 12px;
@@ -286,7 +276,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl); /* کارت‌های گردتر (هماهنگ با سایدبار شناور) */
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-1);
   transition: background var(--normal), border-color var(--normal);
 }
@@ -298,10 +288,9 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
-.card__title { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-heading, 1.4); margin-inline-end: auto; } /* -e */
+.card__title { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-heading, 1.4); margin-inline-end: auto; }
 .card__body { padding: var(--sp-5); }
 .card__body--flush { padding: 0; }
-/* کروم کارت جدول‌دار؛ جایگزین استایل درون‌خطی تکراری در viewها (students/archive/staff/schools) */
 .card--table {
   box-shadow: var(--shadow-1);
   background: var(--surface);
@@ -314,7 +303,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   width: 100%;
   border-collapse: collapse;
   font-size: var(--fs-md);
-  line-height: var(--lh-snug, 1.6); /* -e — جدول فشرده‌تر از بدنه، نه 1.8 */
+  line-height: var(--lh-snug, 1.6);
 }
 .table th {
   text-align: start;
@@ -326,7 +315,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   white-space: nowrap;
   background: var(--surface-2);
 }
-/* override تیرهٔ thead حذف شد: text-3 جدید (#8E98A4) روی surface-2 = ۴٫۵۹ بالای AA */
 .table td {
   padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
@@ -336,10 +324,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 .table tbody tr:hover { background: var(--surface-2); }
 .table tbody tr:last-child td { border-bottom: none; }
 .table .cell-main { font-weight: 600; color: var(--text); }
-.table .cell-sub { font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; line-height: var(--lh-snug, 1.6); /* F7: جدایی عنوان→زیرنویس سلول */ }
-/* قاعدهٔ سراسری .cell-sub — همان مقادیر دقیق قاعدهٔ جدولی بالا؛ ~۹۷ مصرف .cell-sub در نماها خارج از
-   .table قبلاً بدون استایل پایه بودند (زیرنویس کم‌رنگ استاندارد) — overrideهای موجود (sanj-*/scw/clx)
-   و هیچ کلاس مشترک دیگر (chip/badge/card/alert) دست‌نخورده می‌مانند */
+.table .cell-sub { font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; line-height: var(--lh-snug, 1.6);  }
 .cell-sub { font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; line-height: var(--lh-snug, 1.6); }
 .table .cell-actions { display: flex; gap: var(--sp-1); justify-content: flex-end; }
 .table tbody tr.is-clickable { cursor: pointer; }
@@ -354,7 +339,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
     display: block;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg); /* ردیف‌کارت موبایل = Tier B */
+    border-radius: var(--radius-lg);
     padding: var(--sp-1) 0;
     box-shadow: var(--shadow-1);
   }
@@ -393,28 +378,17 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border-radius: var(--radius-full);
   font-size: var(--fs-xs);
   font-weight: 600;
-  line-height: var(--lh-ui, 1.5); /* -e — قبلاً 1.8 بود و بج‌ها بادکرده می‌شدند */
+  line-height: var(--lh-ui, 1.5);
   white-space: nowrap;
 }
-/* ═══ نقشهٔ ابعادی بج/چیپ/سگمنت (دو تم) — الزام design.md §۷ ═══
-   بج: قرصی (--radius-full) · padding 2px 10px · --fs-xs/600 · lh --lh-ui · گپ 5px
-   چیپ/سگمنت: همان قرص با padding 5px 14px · --fs-sm
-   قانون رنگ (هر دو تم): زمینهٔ soft با متن on-X-soft جفت است — هرگز strong روی soft.
-   جفت‌ها (کنتراست WCAG — گیت: src/__tests__/front-contrast.test.ts):
-     لایت:  primary-soft+on=۵٫۹ · success ۶٫۹ · error ۶٫۷ · warning ۵٫۷ · accent ۴٫۸
-            info ۶٫۴ · sick-soft ۷٫۳ · neutral ۶٫۶ · thead ۴٫۶ · login ۶٫۸
-     تیره:  primary ۶٫۳ · success ۶٫۹ · error ۶٫۸ · warning ۷٫۲ · info ۷٫۰
-            sick-soft ۷٫۷ · neutral ۷٫۴ · thead ۶٫۴ · login ۶٫۸ · تب فعال ۶٫۵
-   متن روی توپُر: --on-primary/--on-success/--on-error/--on-warning/--on-accent/--on-sick
-   ══════════════════════════════════════════════════════════════ */
 .badge--primary { background: var(--primary-soft); color: var(--on-primary-soft); }
-.badge--success { background: var(--success-soft); color: var(--on-success-soft); } /* متن strong روی soft در لایت ≈۳٫۳ بود (S1-02/S5-01/S11-11) */
-.badge--error { background: var(--error-soft); color: var(--on-error-soft); } /* */
-.badge--warning { background: var(--warning-soft); color: var(--on-warning-soft); } /* */
-.badge--neutral { background: var(--surface-3); color: color-mix(in srgb, var(--text-2) 55%, var(--text)); } /* text-2 خالص در لایت ۳٫۹۶ */
+.badge--success { background: var(--success-soft); color: var(--on-success-soft); }
+.badge--error { background: var(--error-soft); color: var(--on-error-soft); }
+.badge--warning { background: var(--warning-soft); color: var(--on-warning-soft); }
+.badge--neutral { background: var(--surface-3); color: color-mix(in srgb, var(--text-2) 55%, var(--text)); }
 .badge--accent  { background: var(--accent-soft);  color: var(--on-accent-soft); }
-.badge--info { background: var(--info-soft); color: var(--on-info-soft); } /* هم‌خانوادهٔ soft؛ fallback مرده حذف شد */
-.badge--sick { background: var(--sick-soft); color: var(--on-sick-soft); } /* جفت توکنی به‌جای color-mix ۱۴٪ + fallback */
+.badge--info { background: var(--info-soft); color: var(--on-info-soft); }
+.badge--sick { background: var(--sick-soft); color: var(--on-sick-soft); }
 
 .dot {
   width: 7px;
@@ -424,7 +398,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   flex-shrink: 0;
 }
 .dot--success { background: var(--success); }
-.dot--warning { background: var(--warning); } /* ف۶ — کارت «وضعیت هم‌گامی» پنل سلامت: جبرانی/خارج از خط */
+.dot--warning { background: var(--warning); }
 .dot--error   { background: var(--error); }
 .dot--neutral { background: var(--text-3); }
 
@@ -438,36 +412,35 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border: 1px solid var(--border);
   font-size: var(--fs-sm);
   font-weight: 500;
-  line-height: var(--lh-ui, 1.5); /* -e — هماهنگ با مقیاس تایپ */
+  line-height: var(--lh-ui, 1.5);
 }
 
 .alert {
   display: flex;
   gap: var(--sp-3);
   align-items: flex-start;
-  flex-wrap: wrap; /* UX-ممیزی گلایهٔ ۱: در عرض کم، دکمه به ردیف بعدی می‌رود نه له‌شدن متن */
+  flex-wrap: wrap;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--radius);
   font-size: var(--fs-sm);
-  line-height: var(--lh-body, 1.8); /* F1: ۱٫۷ → بدنه */
+  line-height: var(--lh-body, 1.8);
   border: 1px solid transparent;
 }
 .alert > .ico { margin-top: 2px; }
-.alert--warning { background: var(--warning-soft); color: var(--on-warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); } /* warning روی soft ۲٫۶۹ بود؛ قرارداد */
+.alert--warning { background: var(--warning-soft); color: var(--on-warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
 .alert--error   { background: var(--error-soft);   color: var(--error);   border-color: color-mix(in srgb, var(--error) 30%, transparent); }
 .alert--info    { background: var(--primary-soft); color: var(--on-primary-soft); border-color: color-mix(in srgb, var(--primary) 25%, transparent); }
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: var(--backdrop); /* پردهٔ مودال از rgba ثابت به توکن تم (در تیره عمیق‌تر) */
-  /* ۱.۲۷.۶۷ — هماهنگ با کشو/سایدبار: تاری ۱۲px + اشباع ۱٫۲۵ */
+  background: var(--backdrop);
   backdrop-filter: blur(12px) saturate(1.25);
   -webkit-backdrop-filter: blur(12px) saturate(1.25);
   display: grid;
   place-items: center;
   padding: var(--sp-4);
-  z-index: var(--z-modal); /* */
+  z-index: var(--z-modal);
   animation: fade-in var(--fast) both;
 }
 .modal {
@@ -519,7 +492,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   padding: var(--sp-4) var(--sp-5);
   border-top: 1px solid var(--border);
   background: var(--surface-2);
-  border-radius: 0 0 calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px); /* تو در توی دقیق داخل بدنه */
+  border-radius: 0 0 calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px);
 }
 .modal__foot .spacer { margin-inline-start: auto; }
 
@@ -536,7 +509,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  z-index: var(--z-toast); /* */
+  z-index: var(--z-toast);
   max-width: min(420px, calc(100vw - 40px));
 }
 .toast {
@@ -544,7 +517,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--radius-lg); /* Tier B سطح شناور */
+  border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-3);
@@ -553,7 +526,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   animation: toast-in var(--dur-4, 380ms) var(--ease-spring) both;
 }
 .toast.is-leaving { animation: toast-out var(--fast) both; }
-.toast__close { /* S11-07: دکمهٔ بستن toast · محتوا آیکون SVG شد (× خام) */
+.toast__close {
   flex: none; width: 24px; height: 24px; margin-inline-start: auto;
   border: none; background: transparent; color: var(--text-3);
   border-radius: var(--radius-full); cursor: pointer; line-height: 1;
@@ -608,7 +581,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   display: inline-flex;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-full); /* قرصی، هماهنگ با att-seg */
+  border-radius: var(--radius-full);
   padding: 3px;
   gap: 2px;
 }
@@ -623,7 +596,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   transition: background var(--fast), color var(--fast), box-shadow var(--fast);
 }
 .seg__btn:hover { color: var(--text); }
-.seg__btn:active:not(:disabled) { transform: var(--press); } /* A21: بازخورد لمسی seg که نداشت */
+.seg__btn:active:not(:disabled) { transform: var(--press); }
 .seg__btn.is-active {
   background: var(--surface);
   color: var(--text);
@@ -635,7 +608,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: var(--sp-4);
 }
-/* داوری تصویری — زیر ۹۸۰px دو ستون با مهار سلول یتیم؛ زیر ۵۶۰ تک‌ستون */
 @media (max-width: 980px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .kpi-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -665,7 +637,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   background: var(--kpi-tint, var(--primary));
   opacity: 0.75;
 }
-/* POLISH-3 M2 — حفر شاخص: KPI کلیک‌پذیر با هُور و فوکوس کیبورد */
 .kpi--link { cursor: pointer; transition: border-color 0.15s ease; }
 .kpi--link:hover { border-color: var(--primary); }
 .kpi--link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -736,9 +707,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   from { opacity: 0; transform: translateY(24px); }
 }
 
-/* iOS Safari: هر ورودیِ متن با font-size <16px هنگام فوکوس زوم می‌کند — کف 16px روی همهٔ
-   دستگاه‌های لمسی (تبلت ≥640px هم پوشش داده شود؛ قاعدهٔ skill طراحی: base 16px).
-   لَپ‌های scoped فونت‌ریز (sess-note/ot-skill) در انتهای views.css روی لمس اصلاح می‌شوند. */
 @media (pointer: coarse) {
   .input, .select, .textarea { font-size: 16px; }
 }
@@ -755,17 +723,11 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   .tab { padding: 12px 16px; }
   .btn--sm { padding: 8px var(--sp-3); }
   .select--sm { padding-block: 8px; }
-  /* UX-ممیزی الگوی ۳: تکمیل اهداف لمسی زیر ۲۴px (کف WCAG 2.5.8 AA) روی لمس */
-  /* 12775 (ui-001/ui-002 ممیزی): کف لمسی اپ ۴۲px روی لمس — کنترل‌های مستقل مستقیم بزرگ
-     می‌شوند؛ کنترل‌های کوچک درون‌خطی اندازهٔ دیدنی خود را نگه می‌دارند و فقط ناحیهٔ ضربه
-     با ::after شفاف به ≥۴۲px گسترش می‌یابد (position:relative برای لنگرِ inset) */
   .row-menu__btn { width: 42px; height: 42px; }
   .row-menu__item { min-height: 42px; }
   .call-badge { width: 42px; height: 42px; }
   .tag-del { width: 24px; height: 24px; position: relative; }
   .tag-del::after { content: ''; position: absolute; inset: -9px; }
-  /* قاعدهٔ coarse قبلی (tag-chip__x برابر 22px) با ترتیب منبع توسط قاعدهٔ پایهٔ 15px مغلوب
-     می‌شد — کد مرده (ui-001 ممیزی). specificity بالاتر: اندازهٔ دیدنی 22px واقعاً اعمال می‌شود */
   .tag-chip .tag-chip__x { width: 22px; height: 22px; position: relative; }
   .tag-chip .tag-chip__x::after { content: ''; position: absolute; inset: -10px; }
   .combo__clear { width: 26px; height: 26px; position: relative; }
@@ -781,7 +743,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 .tag-chip--disorder, .tag-toggle--disorder { --tag-color: var(--primary); }
 .tag-chip--grade, .tag-toggle--grade       { --tag-color: var(--accent); }
 .tag-chip--school_type, .tag-toggle--school_type { --tag-color: var(--success); }
-/* بنفش تگ سفارشی: از هاردکد به توکن --tag-custom آمد (همان زوج روشن/تیرهٔ عمدی) */
 .tag-chip--custom, .tag-toggle--custom     { --tag-color: var(--tag-custom); }
 :root[data-theme='dark'] .tag-chip--custom, :root[data-theme='dark'] .tag-toggle--custom { --tag-color: var(--tag-custom); }
 
@@ -941,7 +902,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   gap: 6px;
 }
 
-/* بلوک .gsearch-btn حذف شد: از جستجوی سراسری به سایدبار (‎.side-search‎) منتقل شده و این استایل مرده بود */
 
 .modal--gsearch .modal__body { display: flex; flex-direction: column; gap: var(--sp-3); }
 .gsearch__input { font-size: var(--fs-lg); }
@@ -995,7 +955,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 .gsearch__item.is-active .gsearch__item-icon { background: var(--surface); color: var(--primary); }
 .gsearch__item-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .gsearch__item-title { font-weight: 500; }
-/* ۱.۲۷.۷۳ — اکشن مستقیم روی نتیجهٔ پالت (پرینت خام سند / اقدام دانش‌آموز) */
 .gsearch__act {
   display: inline-flex;
   align-items: center;
@@ -1070,13 +1029,13 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   flex: 0 0 auto;
   width: 42px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm); /* آیکون‌باکس هم‌شکل btn--icon */
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--text-2);
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background var(--fast), border-color var(--fast); /* از توکن سرعت واحد */
+  transition: background var(--fast), border-color var(--fast);
 }
 .jdate__iconbtn:hover {
   background: var(--surface-3);
@@ -1087,7 +1046,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   position: absolute;
   top: calc(100% + 6px);
   inset-inline-start: 0;
-  z-index: var(--z-popover); /* قبلاً ۲۱۰ خام، حتی بالاتر از toast */
+  z-index: var(--z-popover);
   width: 284px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1152,7 +1111,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   font-weight: 700;
 }
 .jdate__hint { font-size: var(--fs-xs); color: var(--text-3); text-align: center; }
-.jdate__err { font-size: var(--fs-2xs); color: var(--error); min-height: 1em; margin-top: 3px; } /* S3-27/S8-35 */
+.jdate__err { font-size: var(--fs-2xs); color: var(--error); min-height: 1em; margin-top: 3px; }
 
 .table .cell-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .wl-actions .linklike { display: inline-flex; align-items: center; }
@@ -1275,9 +1234,9 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   background: var(--primary);
   border-radius: 4px 4px 0 0;
   min-height: 3px;
-} /* C20: spark__bar هم همین زبان گوشه را گرفت */
+}
 .sanj-chart__label {
-  font-size: var(--fs-2xs); /* S3-04: برچسب چارت سنجش، کف ۱۲px */
+  font-size: var(--fs-2xs);
   color: var(--text-3);
   white-space: nowrap;
 }
@@ -1302,7 +1261,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1080px) {
-  /* ۱.۲۵.۵۰ — دو پنجرهٔ ثبت روزانه در دسکتاپ هم‌اندازه‌اند (قبلاً ۵fr/۷fr نامتقارن بود) */
   .sanj-daily {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
@@ -1313,7 +1271,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   }
 }
 
-/* ۱.۲۵.۵۰/۵۷ — فیلدهای اختیاری زیر ثبت سریع: تاریخ تولد + نمرهٔ آمادگی تحصیلی (از ۳۴) + توضیحات */
 .sanj-extra {
   display: grid;
   gap: var(--sp-3);
@@ -1342,7 +1299,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   opacity: 0.75;
 }
 
-/* ۱.۲۵.۵۷ — کشوی توضیح بسیار کم‌رنگ (الگوی «کلی ①»: توضیح بلند جمع شود، در دسترس بماند) */
 .hint-collapse {
   margin: 0 0 var(--sp-3);
   border: 0;
@@ -1365,7 +1321,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   height: 0;
   border-inline-start: 4px solid currentColor;
   border-block: 3.5px solid transparent;
-  transform: rotate(-90deg); /* RTL: فلش رو به پایین در حالت بسته */
+  transform: rotate(-90deg);
   transition: transform 0.15s ease;
 }
 .hint-collapse[open] > summary::after { transform: rotate(90deg); }
@@ -1376,7 +1332,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   color: var(--text-3);
 }
 
-/* ۱.۲۵.۵۷ — دفتر روزبه‌روز تک‌نفرهٔ حضور همکاران (فقط روزهای کاری هر همکار) */
 .att-ledger {
   display: grid;
   gap: var(--sp-3);
@@ -1449,7 +1404,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   gap: 2px;
   text-align: center;
   background: var(--surface-2);
-  border-radius: var(--radius-sm); /* قبلاً --r-md توکن ارواح */
+  border-radius: var(--radius-sm);
   padding: var(--sp-2) var(--sp-1);
   min-width: 0;
 }
@@ -1492,8 +1447,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   width: 100%;
   border-radius: 999px;
   background: linear-gradient(270deg, var(--primary), var(--primary-hover));
-  /* E1: پرشدن با scaleX (فقط composite) به‌جای width (layout)؛ origin راست چون RTL؛
-     JS مقدار نهایی transform را ست می‌کند — پیش از آن نوار خالی می‌ماند */
   transform: scaleX(0);
   transform-origin: 100% 50%;
   transition: transform var(--slow);
@@ -1567,7 +1520,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   flex-wrap: wrap;
   padding: var(--sp-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md); /* قبلاً --r-md توکن ارواح */
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .sanj-targets__row .field { display: grid; gap: 4px; }
@@ -1589,7 +1542,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   padding: var(--sp-3) var(--sp-5);
   border-top: 1px solid var(--border);
   background: var(--surface-2);
-  border-radius: 0 0 calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px); /* هم‌شعاع با کارت ۲۲px */
+  border-radius: 0 0 calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px);
   font-size: var(--fs-sm); color: var(--text-2);
 }
 
@@ -1605,8 +1558,8 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   padding: 1px 8px; border-radius: var(--radius-full);
   font-size: var(--fs-xs); font-weight: 700;
 }
-.kpi__trend--up { color: var(--on-success-soft); background: var(--success-soft); } /* strong روی soft ۳٫۳۴ بود */
-.kpi__trend--down { color: var(--on-error-soft); background: var(--error-soft); } /* */
+.kpi__trend--up { color: var(--on-success-soft); background: var(--success-soft); }
+.kpi__trend--down { color: var(--on-error-soft); background: var(--error-soft); }
 .kpi--neutral .kpi__ico { color: var(--text-3); background: var(--surface-3); }
 
 .illo { width: min(180px, 62%); height: auto; display: block; margin-inline: auto; padding: var(--sp-2) 0; }
@@ -1666,7 +1619,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 
 .skel-card {
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl); /* Tier A مثل کارت واقعی */
+  border-radius: var(--radius-xl);
   background: var(--surface);
   box-shadow: var(--shadow-1);
   padding: var(--sp-4);
@@ -1678,7 +1631,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 .skel-state {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl); /* Tier A مثل کارت واقعی */
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-1);
   overflow: hidden;
 }
@@ -1696,7 +1649,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 
 @media (prefers-reduced-motion: reduce) {
   .skel {
-    /* A13: گات سراسری با !important این پالس opacity-محور را می‌کشت؛ عمداً مستثنا می‌شود (حرکت دهیجی نیست) */
     animation: skel-pulse 1.8s ease-in-out infinite !important;
     background: var(--skel-base);
   }
@@ -1721,18 +1673,18 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 }
 .row-menu__pop {
   position: fixed;
-  z-index: var(--z-row-menu); /* توکن ۹۰ (S11-04) */
+  z-index: var(--z-row-menu);
   min-width: 172px;
-  max-width: calc(100vw - 16px); /* ۱.۱۴.۰: هرگز از لبه‌های دید بیرون نزند */
+  max-width: calc(100vw - 16px);
   padding: 6px;
-  background: var(--surface); /* توکن‌شد (قبلاً --surface-1 ناموجود با fallback) */
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg); /* Tier B هماهنگ با dd__panel */
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  animation: rowmenu-in var(--fast) both; /* A18: ease دوم حذف؛ هم‌خانوادهٔ pop-fade */
+  animation: rowmenu-in var(--fast) both;
 }
 .row-menu__pop[hidden] { display: none; }
 @keyframes rowmenu-in {
@@ -1747,7 +1699,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   border: 0;
   background: none;
   cursor: pointer;
-  border-radius: var(--radius-xs); /* توکن‌شد */
+  border-radius: var(--radius-xs);
   font: inherit;
   font-size: var(--fs-xs);
   color: var(--text);
@@ -1764,7 +1716,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   background: var(--border);
 }
 
-/* .expick-chipswrap حذف شد (چیپ‌های تخت پیکر با پاپ‌اُور درخت جایگزین شدند) */
 .expick-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1812,7 +1763,6 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 }
 .field__labelrow .field__label { margin: 0; }
 
-/* ── ۱.۲۵.۶۳ — گزارش به پشتیبانی: قرص شدت + ردیف کارت‌مانند + بلوک پاسخ (CSS وعدهٔ ۱.۲۵.۵۷ اکنون واقعاً این‌جاست؛ خواست کارفرما: UI/UX درست و حسابی) ── */
 .bug-sev { position: relative; display: inline-flex; cursor: pointer; }
 .bug-sev input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
 .bug-sev span { display: inline-block; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); border-radius: var(--radius-full); padding: 4px 14px; font-size: var(--fs-sm); font-weight: 600; transition: background var(--fast), border-color var(--fast), color var(--fast); }

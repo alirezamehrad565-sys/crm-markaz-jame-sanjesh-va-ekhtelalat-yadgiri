@@ -1,14 +1,3 @@
-/**
- * مسیرهای قرارداد instance-sync (فاز B — §۲-۴): سه endpoint دو-سویه با گیت Bearer runtime-secret
- *   GET  /state  — وضعیت هم‌گامی (cursorها + مایگریشن‌های اعمال‌شده + فهرست جداول)
- *   POST /pull   — { since } → ردیف‌ها + تومب‌استون‌ها + next_cursors
- *   POST /push   — { device_id, tables } → اعمال FWW + echo وضعیت نهایی برنده
- *
- * احراز: همان helper handshake مرکز↔نمونه‌ها — resolveSessionSecret (@core/auth؛ runtime-secret
- * per-deploy ورکر یا DEV در محیط توسعه) با Authorization: Bearer + هدر X-Device-Id.
- * مقایسهٔ توکن زمان-ثابت است (الگوی هش-مقایسه node-sync) و پاسخ رد یک‌شکل و کم‌دست می‌ماند.
- * ثبت این زیراپ در api-routing **پیش از گیت authMiddleware** است — احراز خودش این‌جاست.
- */
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppBindings, AppVariables } from '@core/shared';
@@ -25,7 +14,6 @@ export interface InstanceSyncDeps {
   logger: Logger;
 }
 
-// ─── اعتبارسنجی بدنه (zod4 — کلید صریح record؛ هم‌الگوی node-sync/service) ───
 
 const SinceTableSchema = z.object({
   rows: z.string().min(10).optional(),
@@ -57,16 +45,13 @@ const PushSchema = z.object({
   )
 });
 
-// ─── گیت مشترک ───
 
-/** استخراج توکن از Authorization — عین bearerToken در node-sync/service */
 function bearerToken(header: string | undefined): string | null {
   const value = header?.trim();
   if (!value) return null;
   return value.startsWith('Bearer ') ? value.slice(7).trim() || null : null;
 }
 
-/** مقایسهٔ زمان-ثابت رشته‌ها (بدون early-return روی نابرابری) — الگوی دفاع node-sync */
 function timingSafeEqualStr(a: string, b: string): boolean {
   const len = Math.max(a.length, b.length);
   let diff = a.length ^ b.length;
@@ -80,24 +65,17 @@ const authFailed = (c: { json: (body: unknown, status: 401) => Response }): Resp
 const deviceInvalid = (c: { json: (body: unknown, status: 400) => Response }): Response =>
   c.json({ error: 'DEVICE_ID_INVALID', message: 'هدر X-Device-Id الزامی است و باید معتبر باشد' }, 400);
 
-/**
- * زیراپ instance-sync — در api-routing با یک خط پیش از گیت auth سوار می‌شود:
- *   app.route('/api/instance-sync', createInstanceSyncApp({ db, logger }))
- * و در ورکر مرکزی مستقل: app.route('/instance-sync', …) (همان باندل، دو سو — §۲-۴).
- */
 export function createInstanceSyncApp(deps: InstanceSyncDeps) {
   const { db, logger } = deps;
   const log = logger.child('instance-sync');
 
   const app = new Hono<Env>();
 
-  // — پاسخ‌های هم‌گامی هرگز کش نمی‌شوند (هم‌الگوی زیراپ /node) —
   app.use('*', async (c, next) => {
     await next();
     c.header('Cache-Control', 'no-store');
   });
 
-  /** گیت Bearer runtime-secret + هدر device — برندهٔ احراز، شناسهٔ نمونه را برمی‌گرداند */
   async function authorize(c: { env: AppBindings; req: { header: (name: string) => string | undefined } }): Promise<string | null> {
     const token = bearerToken(c.req.header('Authorization'));
     if (!token) return null;
@@ -111,7 +89,6 @@ export function createInstanceSyncApp(deps: InstanceSyncDeps) {
     return deviceId;
   }
 
-  // ─── GET /state ───
   app.get('/state', async (c) => {
     const deviceId = await authorize(c);
     if (deviceId === null) return authFailed(c);
@@ -119,7 +96,6 @@ export function createInstanceSyncApp(deps: InstanceSyncDeps) {
     return c.json({ data: state }, 200);
   });
 
-  // ─── POST /pull {since} ───
   app.post('/pull', async (c) => {
     const deviceId = await authorize(c);
     if (deviceId === null) return authFailed(c);
@@ -132,7 +108,6 @@ export function createInstanceSyncApp(deps: InstanceSyncDeps) {
     return c.json({ data: result }, 200);
   });
 
-  // ─── POST /push {device_id, tables} ───
   app.post('/push', async (c) => {
     const deviceId = await authorize(c);
     if (deviceId === null) return authFailed(c);

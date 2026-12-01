@@ -1,13 +1,5 @@
-/**
- * گیت موج ۲ (۱.۲۷.۶۳) — فرود پوستهٔ «کارگاه درمان»: نگاشت دیپ‌لینک‌ها با تابع خالص.
- * قرارداد برنامهٔ بازطراحی (docs/PROFILE-REDESIGN-PROGRAM.md §۵):
- *  ① فرود بی‌پارامتر = هاب درمان (تفسیر بالینی) برای نقش بالینی، هاب امروز برای بقیه.
- *  ② ?tab=clinical → هاب؛ ?tab=info/timeline/narrative/exercises/games/comms → کشوی مرجع.
- *  ③ ?tab=sessions → ایستگاه «ثبت گزارش» (رفتار کلاسیک حفظ)؛ ?tab=followups → تاریخچه با فیلتر.
- *  ④ تب بدون صلاحیت به کشو نمی‌رود — به هاب برمی‌گردد (هیچ درِ قفل‌شده‌ای باز نمی‌شود).
- */
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error — ماژول خالص پوسته (بدون وابستگی) مستقیم وارد می‌شود
+// @ts-expect-error
 import { resolveWorkshopLanding } from '../../public/assets/js/profile/landing.js';
 
 describe('resolveWorkshopLanding — فرود پوستهٔ کارگاه (موج ۲)', () => {

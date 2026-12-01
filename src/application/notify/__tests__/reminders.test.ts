@@ -66,8 +66,8 @@ describe('planReminders (pure)', () => {
     expect(p.dedupKey).toBe('reminder:a1:st-1');
     expect(p.payload.studentName).toBe('علی محمدی');
     expect(p.payload.staffName).toBe('دکتر علی رضایی');
-    expect(p.payload.dateYmd).toBe('2026-10-12'); // روز تهران
-    expect(p.payload.timeLabel).toBe('09:30');    // ۰۶:۰۰ UTC + آفست ۳:۳۰ تهران
+    expect(p.payload.dateYmd).toBe('2026-10-12');
+    expect(p.payload.timeLabel).toBe('09:30');
   });
 
   it('T2: reminders_enabled=false → رد با دلیل disabled', () => {
@@ -93,7 +93,7 @@ describe('planReminders (pure)', () => {
   });
 
   it('T5: نوبت خارج از افق ۲۴ ساعته → رد با دلیل too_soon', () => {
-    const far = appt({ id: 'a2', startAt: '2026-10-13T06:00:00.000Z' }); // ۴۴h بعد
+    const far = appt({ id: 'a2', startAt: '2026-10-13T06:00:00.000Z' });
     const r = plan([far]);
     expect(r.skips[0].reason).toBe('too_soon');
   });
@@ -121,7 +121,7 @@ describe('planReminders (pure)', () => {
         ]
       })
     ], [prefs(), prefs({ studentId: 'st-2', chatId: 'chat-2' })]);
-    expect(r.considered).toBe(1); // فقط st-2
+    expect(r.considered).toBe(1);
     expect(r.skips).toHaveLength(1);
     expect(r.skips[0].reason).toBe('cancelled');
     expect(r.plans[0].studentId).toBe('st-2');

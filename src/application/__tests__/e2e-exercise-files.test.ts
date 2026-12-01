@@ -105,7 +105,7 @@ describe('پیوست‌های چندگانهٔ تمرین', () => {
     const created = await manager.post('/api/exercises', { title: 'تمرین mkv بدون نوع', published: true });
     const exId = (created.body as { data: ExerciseView }).data.id;
     const form = new FormData();
-    form.append('files', makeFile(MP4_BYTES, 'klip.mkv', '')); // برخی مرورگرها نوع خالی می‌دهند
+    form.append('files', makeFile(MP4_BYTES, 'klip.mkv', ''));
     const up = await postForm(manager, `/api/exercises/${exId}/files`, form);
     expect(up.status).toBe(201);
     const rec = (up.body as { data: ExerciseView }).data;

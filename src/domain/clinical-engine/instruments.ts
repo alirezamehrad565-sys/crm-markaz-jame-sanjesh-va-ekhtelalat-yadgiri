@@ -5,8 +5,6 @@ import type { BatteryDef } from './types';
 
 type RawBatteryDef = BatteryDef;
 
-/* ۱.۲۷.۸۸ — ممیزی روان‌سنجی (quick wins): دستهٔ کتابخانهٔ باتری — ۹ دستهٔ فارسی ثابت.
-   هر بلوک JSON فیلد batteryCategory دارد؛ lookup سمت API: batteryCategoryOf(key). */
 export const BATTERY_CATEGORIES = [
   'شناختی/هوش',
   'توجه/اجرایی',
@@ -47,7 +45,6 @@ export function batteryDef(key: string): BatteryDef | undefined {
   return BY_KEY.get(key);
 }
 
-/* ۱.۲۷.۸۸ — دستهٔ باتری هر کلید ce-* (فقط بلوک‌های JSON باتری؛ بقیه null) */
 const BATTERY_CATEGORY_BY_KEY = new Map<string, BatteryCategory>(
   BATTERY.map((d) => [d.key, d.batteryCategory as BatteryCategory])
 );
@@ -58,8 +55,6 @@ export function batteryCategoryOf(key: string): BatteryCategory | null {
 export const WCPM_NORM_50TH: Record<string, number> = {
   'اول': 60, 'دوم': 89, 'سوم': 107, 'چهارم': 123, 'پنجم': 139, 'ششم': 150, 'هفتم': 150, 'هشتم': 150
 };
-/* ۱.۲۷.۸۸ — ممیزی روان‌سنجی: هر سه جدول هنجار بالا «بدون مبدأ — نیازمند تأیید» ثبت‌اند؛
-   ادعای منبعی برایشان ثبت نشده است — رجیستری: docs/INSTRUMENT-SOURCES.md */
 
 export const ALPHA_15S_NORM: Record<string, number> = {
   'اول': 20, 'دوم': 35, 'سوم': 45, 'چهارم': 50, 'پنجم': 55, 'ششم': 60, 'هفتم': 60, 'هشتم': 60
@@ -69,19 +64,8 @@ export const DIGITS_2MIN_NORM: Record<string, number> = {
   'اول': 15, 'دوم': 25, 'سوم': 35, 'چهارم': 45, 'پنجم': 55, 'ششم': 55, 'هفتم': 55, 'هشتم': 55
 };
 
-/* ─── ۱.۲۵.۰۶ — تک‌منبع برش‌های پرسشنامه‌های گزارش‌دهنده ───
-   قبلاً دو کپی واگرا در کد وجود داشت: ot-engine/service.ts (بدون odd) و fork موتور صورت‌بندی
-   (case-formulation/engine.js)؛ باندهای نمایشی DB (m176) هم جدول جداگانهٔ خودش را دارد.
-   از این پس موتورها و گیت‌ها همه از همین جدول می‌خوانند. اعداد = ارزش‌های عملیاتیِ جاری
-   (خانوادهٔ Swanson 95th برای والد: IA ۱۶ · HI ۱۳ — همان‌هایی که گیت رفتاری از اول می‌شناخت).
-   تفاوت عمدی با باندهای نمایشی m176 (severity tiers) در CHANGELOG ۱.۲۵.۰۶ ثبت شده است. */
-/* architecture-005 (۱.۲۷.۸۴): تعریف به @core/shared/cutoffs رفت — این مسیر فقط سازگاری */
 export { SNAP_IV_CUTOFFS, SCARED_CUTOFFS } from '@core/shared';
 
-/* DCDQ: مرزهای سنی مستند بازبینی بیرونی مرکز (m176 راهنمای باند «بسته به سن»):
-   ۵ تا ۷ سال → ۳۱ · ۸ تا ۹ سال → ۴۰ · ۱۰ تا ۱۵ سال → ۴۲؛ نمرهٔ کل ≤ مرزِ سن = خطر.
-   سن نامعلوم → ۳۱ (سخت‌گیرانه‌ترین = همان تیرِ همگانی «پایین‌تر از مرز همهٔ گروه‌های سنی» m176).
-   سقف تیرِ مرزی (warn) = ۴۲ — سقف مطلق مرز سنی؛ بالاتر از آن «در انتظار سن یا بالاتر» (m176). */
 export const DCDQ_WARN_CEILING = 42;
 export function dcdqDangerCutoffFor(ageYears: number | null | undefined): number {
   if (ageYears === null || ageYears === undefined) return 31;

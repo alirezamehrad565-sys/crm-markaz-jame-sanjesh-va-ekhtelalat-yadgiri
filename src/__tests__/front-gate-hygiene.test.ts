@@ -1,18 +1,9 @@
-/**
- * گیت بهداشت گیت‌های فرانت — ۱.۲۷.۸۲ (sdt159: بستن testing-002، بند دوم done_when):
- * «فایل‌های گیت دیگر توکن‌های آرایشیِ سورس را پین نکنند». مکانیزم توقف:
- *   ① سقف (ratchet) برای تعداد کل پین‌های متنِ سورسِ فرانت در front-*.test.ts — تنها از این
- *      پس فقط کاهش مجاز است؛ هر پین تازه یا باید رفتاری شود یا با تصریح، این سقف پایین آورده شود.
- *   ② سه الگوی آرایشی مطلقاً ممنوع: مُهر نسخهٔ docs، مکانیکِ مسیر import، مارکر کامنتِ نسخه‌دار.
- *   ③ چهار ویو بزرگ باید در سوئیت اجرا شوند (نه فقط متن‌خوانی) — فایل‌های *-logic.test.ts سیم‌اند.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const TESTS = join(__dirname, '.');
 
-/** شمارش پین‌های متنِ سورسِ فرانت: expect(<var از read منابع public/assets>).toMatch/toContain */
 function countSourcePins(): { total: number; files: number } {
   let total = 0;
   let files = 0;
@@ -80,7 +71,7 @@ describe('گیت بهداشت گیت‌های فرانت (testing-002 — بند
       const f = join(TESTS, `front-${view}-logic.test.ts`);
       const src = readFileSync(f, 'utf8');
       expect(src).toContain(`views/${view}.js`);
-      expect(src.length).toBeGreaterThan(2000); // آزمون واقعی، نه اسمی
+      expect(src.length).toBeGreaterThan(2000);
     }
   });
 });

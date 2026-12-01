@@ -1,14 +1,5 @@
-// scoring.ts — موتور نمره‌دهی جلسه (فاز ۵ بازطراحی گو/نوگو / ۱.۲۵.۱۵)
-// دفترچهٔ وظیفه §۵: مجموع‌ها، درصدها، میانه/پراکندگی RT، عملکرد بلوکی —
-// مستقل از UI، با قاعدهٔ دامنهٔ صفر (مخرج صفر = null، هرگز صفرِ ساختگی) و
-// جایگاه رزرو d-prime (بدون برقراری پایهٔ نُرم هیچ مقداری تولید نمی‌شود).
-// تعریف‌های فرمولی موجود در pure.ts دست‌نخورده — این لایه تجمیعِ گزارش است.
-// «خام در برابر محاسبه‌شده»: خروجی این ماژول لایهٔ محاسبه‌شده است؛ دادهٔ خام
-// (response_json + شواهد فاز ۴) جدا در game_attempts می‌ماند.
-
 import { commissionCountOf, commissionPctOf, correctGoPctOf, correctNogoPctOf, meanNumlineErrorOf, medianRtOf, nbackFaPctOf, nbackMatchPctOf, nbackMissPctOf, nbackNonmatchPctOf, omissionCountOf, omissionPctOf, accuracyOf, scanFaPctOf, scanMissPctOf, type ScoredAttempt } from './pure';
 
-/** شواهد نمایش واقعی هر آزمون (فاز ۴) — همه nullable */
 export interface AttemptEvidence {
   presented_at_ms?: number | null;
   frame_drops?: number | null;
@@ -51,7 +42,6 @@ export interface SessionSummary {
     median: number | null;
     mean: number | null;
     sd: number | null;
-    /** ضریب تغییرپذیری (SD/میانگین) — پراکندگی نسبی؛ دادهٔ کافی نبود: null */
     cv: number | null;
     min: number | null;
     max: number | null;
@@ -64,15 +54,10 @@ export interface SessionSummary {
     out_of_surface_total: number;
     frame_drops_total: number;
     max_frame_delta_ms: number | null;
-    /** نسبت آزمون‌های دارای شواهد نمایش — شفافیت کیفیت داده، نه ادعای دقت */
     evidence_coverage: number | null;
   };
-  /** رزرو — بدون پایهٔ نُرم هیچ مقداری تولید نمی‌شود (دفترچهٔ وظیفه §۵) */
   dprime: null;
-  /** خط عددی (۱.۲۵.۲۸) — میانگین خطای نرمال‌شدهٔ جای عدد (۰..۱۰۰)؛ بدون آیتم خط عددی = null */
   numline: { mean_error_pct: number | null };
-  /** حملهٔ جاسوس‌ها (۱.۲۵.۳۰) — دقت موج‌ها + نرخ گرفتن هم‌نوع/جاانداختن جاسوس؛ بدون آیتم اسکن = null
-   *  ۱.۲۵.۳۲: میانهٔ زمان نخستین لمس موج (سرعت ورود به شکار) هم افزوده شد */
   scan: {
     waves: number;
     correct_waves: number;
@@ -81,8 +66,6 @@ export interface SessionSummary {
     miss_pct: number | null;
     median_first_tap_ms: number | null;
   } | null;
-  /** ن‌پشت/آلبوم خرچنگ (۱.۲۵.۴۰) — جمع‌های همسان + چهار درصد دوگزینه‌ای + میانهٔ RT پاسخ
-   *  درست به همسان‌ها؛ بدون آیتم ن‌پشت = null (قاعدهٔ دامنهٔ صفر عیناً) */
   nback: {
     trials: number;
     matches: number;
@@ -93,11 +76,10 @@ export interface SessionSummary {
     miss_pct: number | null;
     median_rt_match_ms: number | null;
   } | null;
-  /** ردیابی قاعدهٔ دامنهٔ صفر — گزارش شفاف می‌گوید کدام سنجه قابل محاسبه نبود و چرا */
   zero_denominator: string[];
 }
 
-const CV_MIN_RT_COUNT = 5; // کمتر از ۵ RT درست: CV ناپایدار → null (صادقانه)
+const CV_MIN_RT_COUNT = 5;
 
 export function summarizeAttempts(
   scored: ScoredAttempt[],
@@ -136,7 +118,6 @@ export function summarizeAttempts(
     if (rts.length >= CV_MIN_RT_COUNT && mean > 0) cv = Math.round((sd / mean) * 1000) / 1000;
   }
 
-  // عملکرد بلوکی — بر جایگاه آزمون (ترتیب ثبت) با بلوک پروتکل
   const size = Math.max(1, Math.floor(blockSize));
   const blockCount = Math.ceil(t.length / size);
   const blocks: BlockPerformance[] = [];
@@ -201,7 +182,6 @@ export function summarizeAttempts(
   };
 }
 
-/** خلاصهٔ اسکن از آزمون‌های scan — بدون موج اسکن = null (قاعدهٔ دامنهٔ صفر) */
 function scanSummaryOf(t: ScoredAttempt[], zeroDenominator: string[]): SessionSummary['scan'] {
   const waves = t.filter((s) => typeof s.scanSpies === 'number');
   if (waves.length === 0) return null;
@@ -210,7 +190,6 @@ function scanSummaryOf(t: ScoredAttempt[], zeroDenominator: string[]): SessionSu
   const miss = scanMissPctOf(waves);
   if (fa === null) zeroDenominator.push('scan: هم‌نوع=۰ — fa_pct تعریف‌نشده');
   if (miss === null) zeroDenominator.push('scan: جاسوس=۰ — miss_pct تعریف‌نشده');
-  // میانهٔ نخستین لمس موج (۱.۲۵.۳۲) — از RTهای معتبرِ موج‌های درست؛ بدون موج درست = null
   const firstTaps = waves
     .filter((s) => s.correct && s.rtValid && typeof s.rtMs === 'number' && (s.rtMs as number) >= 0)
     .map((s) => s.rtMs as number)
@@ -230,7 +209,6 @@ function scanSummaryOf(t: ScoredAttempt[], zeroDenominator: string[]): SessionSu
   };
 }
 
-/** خلاصهٔ ن‌پشت از آزمون‌های nback — بدون آیتم ن‌پشت = null (قاعدهٔ دامنهٔ صفر) */
 function nbackSummaryOf(t: ScoredAttempt[], zeroDenominator: string[]): SessionSummary['nback'] {
   const trials = t.filter((s) => typeof s.match === 'boolean');
   if (trials.length === 0) return null;
@@ -243,7 +221,6 @@ function nbackSummaryOf(t: ScoredAttempt[], zeroDenominator: string[]): SessionS
   const missPct = nbackMissPctOf(trials);
   if (matchPct === null || missPct === null) zeroDenominator.push('nback: همسان=۰ — match/miss درصدشان تعریف‌نشده');
   if (nonmatchPct === null || faPct === null) zeroDenominator.push('nback: ناهمسان=۰ — nonmatch/fa درصدشان تعریف‌نشده');
-  // میانهٔ RT پاسخ درست به همسان‌ها — از RTهای معتبر؛ بدون پاسخ درست همسان = null
   const matchRts = matches
     .filter((s) => s.correct && s.rtValid && typeof s.rtMs === 'number' && (s.rtMs as number) >= 0)
     .map((s) => s.rtMs as number)

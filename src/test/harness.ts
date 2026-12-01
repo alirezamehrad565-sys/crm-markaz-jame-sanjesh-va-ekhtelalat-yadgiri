@@ -1,5 +1,3 @@
-// هارنس تست e2e: اپ کامل (مسیریابی، احراز، خطا) روی MockD1 بالا می‌آید — D1 با node:sqlite
-// شبیه‌سازی می‌شود و نه Miniflare لازم است نه شبکه؛ پس تست‌ها همان مسیر پروداکشن را می‌پیمایند.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -15,26 +13,26 @@ import type { MediaFetcher } from '@core/notify';
 import type { BackupDocumentSender } from '@app/backup';
 import type { ExerciseFileSender } from '@domain/exercise-bank';
 import { createApp } from '@app/api-routing';
-import { createGamesApp } from '@app/games-standalone'; // ۱.۲۵.۷۵ — بستهٔ مستقل بازی‌ها
+import { createGamesApp } from '@app/games-standalone';
 
 export const MANAGER_ID = '00000000-0000-0000-0000-000000000001';
-export const ALI_ID = '00000000-0000-0000-0000-000000000002'; // نقش درمانگر
-export const MARYAM_ID = '00000000-0000-0000-0000-000000000003'; // نقش درمانگر
+export const ALI_ID = '00000000-0000-0000-0000-000000000002';
+export const MARYAM_ID = '00000000-0000-0000-0000-000000000003';
 export const SECRETARY_ID = '00000000-0000-0000-0000-000000000004';
 
 export const SCHOOL1_ID = '10000000-0000-0000-0000-000000000001';
 export const SCHOOL2_ID = '10000000-0000-0000-0000-000000000002';
 export const SCHOOL3_ID = '10000000-0000-0000-0000-000000000003';
 
-export const STUDENT1_ID = '20000000-0000-0000-0000-000000000001'; // علی محمدی
-export const STUDENT2_ID = '20000000-0000-0000-0000-000000000002'; // سارا کریمی
-export const STUDENT3_ID = '20000000-0000-0000-0000-000000000003'; // فاطمه احمدی
+export const STUDENT1_ID = '20000000-0000-0000-0000-000000000001';
+export const STUDENT2_ID = '20000000-0000-0000-0000-000000000002';
+export const STUDENT3_ID = '20000000-0000-0000-0000-000000000003';
 export const STUDENT4_ID = '20000000-0000-0000-0000-000000000004';
 export const STUDENT5_ID = '20000000-0000-0000-0000-000000000005';
 export const STUDENT6_ID = '20000000-0000-0000-0000-000000000006';
 
-export const TAG_DISORDER_1 = 'aaaaaaaa-0000-4000-8000-000000000001'; // نارساخوانی
-export const TAG_GRADE_5 = 'aaaaaaaa-0000-4000-8000-000000000106'; // پنجم
+export const TAG_DISORDER_1 = 'aaaaaaaa-0000-4000-8000-000000000001';
+export const TAG_GRADE_5 = 'aaaaaaaa-0000-4000-8000-000000000106';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MIGRATIONS_DIR = path.resolve(HERE, '../../migrations');
@@ -60,7 +58,6 @@ function silentLogger(scope = 'test'): Logger {
     debug: () => undefined,
     info: () => undefined,
     warn: dbg('warn'),
-    // eslint-disable-next-line no-console -- دیباگ موقت
     error: ((msg: string, meta?: unknown) => { if (process.env.DEBUG_ERRORS) console.error(`[ERR:${scope}]`, msg, meta); }) as Logger['error'],
     child: (sub) => silentLogger(`${scope}.${sub}`)
   };
@@ -79,16 +76,10 @@ export interface TestApp {
     ENV: string;
     CF_ACCESS_TEAM_DOMAIN: string;
     AUTH_SECRET?: string;
-    /** SEC-12776 — impersonation dev در هارنس پیش‌فرض روشن؛ با devImpersonation:false خاموش می‌شود */
     DEV_IMPERSONATION?: string;
-    /** ف۵ (P2-15) — هارنس پیش‌فرض محدودساز را خاموش می‌گذارد تا آزمون‌های موجود با رگبار درخواست ۴۲۹ نخورند؛
-     *  آزمون اختصاصی محدودساز خودش مقدار مشخص می‌دهد (هم‌الگوی صریح‌نگه‌داشتن رفتار در آزمون) */
     API_RATE_LIMIT_PER_MIN?: string;
-    /** EXP-7 — سقف نودی per-node در دقیقه؛ هارنس مقدار پیش‌فرض نمی‌گذارد (پارس در node-sync/service) */
     NODE_RATE_LIMIT_PER_MIN?: string;
-    /** rust-f9 — گیت زمان‌اجرای میز: فقط در کانفیگ capnp موتور محلی بایند می‌شود */
     CENTER_DESKTOP_ENGINE?: string;
-    /** ۱.۲۷.۲۱ — نشانی LAN سرور محلی (رشتهٔ JSON از adapter)؛ آزمون /api/system/lan خودش مقدار می‌دهد */
     LAN_INFO?: string;
   };
 }
@@ -101,9 +92,9 @@ export function createTestApp(
     mediaFetcher?: MediaFetcher | null;
     baleToken?: string | null;
     backupDocumentSender?: BackupDocumentSender | null;
-    exerciseFileSender?: ExerciseFileSender | null; // ارسال همهٔ فایل‌های تمرین با یک کلیک (تست)
-    publicBaseUrl?: string | null; // بازنویسی برای تست تنظیم‌نبودن آدرس عمومی
-    devImpersonation?: boolean; // SEC-12776 — پیش‌فرض true؛ false = impersonation بسته
+    exerciseFileSender?: ExerciseFileSender | null;
+    publicBaseUrl?: string | null;
+    devImpersonation?: boolean;
   }
 ): TestApp {
   const store = sql ?? createTestDb();
@@ -126,15 +117,12 @@ export function createTestApp(
     DB: d1 as unknown as D1Database,
     ENV: 'development',
     CF_ACCESS_TEAM_DOMAIN: 'test.team.example.com',
-    // SEC-12776 — هارنس impersonation dev را روشن می‌کند؛ آزمونِ «بسته با بودن DEV_IMPERSONATION»
-    // با devImpersonation:false خودش اپ جدا می‌سازد
     DEV_IMPERSONATION: opts?.devImpersonation === false ? undefined : '1',
-    API_RATE_LIMIT_PER_MIN: '0' // هارنس: محدودساز خاموش — آزمون اختصاصی P2-15 خودش سقف می‌دهد
+    API_RATE_LIMIT_PER_MIN: '0'
   };
   return { sql: store, d1, db, app, env };
 }
 
-/** اپ مستقل بازی‌ها روی همان MockD1 — e2e بستهٔ games-standalone (۱.۲۵.۷۵)؛ هم‌شکل TestApp اصلی */
 export function createTestGamesApp(
   sql?: DatabaseSyncInstance,
   opts?: { publicBaseUrl?: string | null }
@@ -153,7 +141,7 @@ export function createTestGamesApp(
     DB: d1 as unknown as D1Database,
     ENV: 'development',
     CF_ACCESS_TEAM_DOMAIN: 'test.team.example.com',
-    API_RATE_LIMIT_PER_MIN: '0' // هارنس: محدودساز خاموش — هم‌الگوی اپ اصلی
+    API_RATE_LIMIT_PER_MIN: '0'
   };
   return { sql: store, d1, db, app, env };
 }
@@ -163,7 +151,6 @@ const FAKE_CTX = { waitUntil: () => undefined, passThroughOnException: () => und
   ok: boolean;
   body: T;
   cacheControl: string | null;
-  /** ف۵ (P2-13) — هدر X-Request-Id پاسخ (هم‌بستگی لاگ/audit/پاکت خطا) */
   requestId: string | null;
 }
 
@@ -183,8 +170,6 @@ export class Api {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (this.token) headers['authorization'] = `Bearer ${this.token}`;
-    /* ۱.۲۷.۸۲ (ADR-005): هارنس هم‌زمان کوکی نشست و Bearer می‌فرستد — هر دو مسیر احراز
-       در کل سوئیت اثبات می‌شوند؛ ۱۱۶ فایل آزمون بدون تغییر دو مسیر را می‌پوشانند. */
     if (this.cookie) headers['cookie'] = this.cookie;
     const res = await this.testApp.app.request(
       url,

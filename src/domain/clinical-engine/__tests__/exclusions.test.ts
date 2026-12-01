@@ -15,7 +15,6 @@ import {
 } from '../hypothesis-log';
 import type { EvidenceEvent, RankedHypothesis } from '../types';
 
-// ─── سازنده‌های رویداد شاهد (همان قرارداد loadEvidenceEvents سرویس) ───
 
 function sldEvent(eventId: string, values: Record<string, number>, occurredAt = '2026-10-01T08:00:00.000Z'): EvidenceEvent {
   const payload: Record<string, { value: string; label: string }> = {};
@@ -108,7 +107,6 @@ function fakeHypothesis(targetKey: string, score: number, confidence: RankedHypo
   };
 }
 
-// ─── مالک‌های استثنایی: جمع‌آوری از دادهٔ موجود ───
 
 describe('مالک‌های استثنایی — collectExclusions ()', () => {
   it('بدون داده → هیچ مالکی فعال نیست', () => {
@@ -124,7 +122,7 @@ describe('مالک‌های استثنایی — collectExclusions ()', () => {
 
     const warn = collectExclusions({ anamV3: anamEvent({ home_language: 'دوزبانه' }), fsiq: null, adaptLow: false });
     expect(warn[0].strength).toBe('warn');
-    expect(warn[0].weight).toBe(0.75); // نصف وزن در حالت هشدار
+    expect(warn[0].weight).toBe(0.75);
   });
 
   it('غیبت: بیش از سه ماه پررنگ، یک تا سه ماه هشدار', () => {
@@ -142,7 +140,6 @@ describe('مالک‌های استثنایی — collectExclusions ()', () => {
     const adaptOnly = collectExclusions({ anamV3: undefined, fsiq: null, adaptLow: true });
     expect(adaptOnly[0].key).toBe('id_deficit');
     expect(adaptOnly[0].strength).toBe('warn');
-    // هوش‌بهر طبیعی + انطباق عادی → هیچ
     expect(collectExclusions({ anamV3: undefined, fsiq: 100, adaptLow: false })).toEqual([]);
   });
 
@@ -174,16 +171,13 @@ describe('مالک‌های استثنایی — collectExclusions ()', () => {
     expect(exclusionPenaltyOf([
       { key: 'bilingualism', titleFa: 'x', strength: 'danger', weight: 1.5, evidenceFa: 'x' },
       { key: 'absenteeism', titleFa: 'x', strength: 'warn', weight: 0.75, evidenceFa: 'x' }
-    ])).toBe(2.3); // ۱٫۵ + ۰٫۷۵ — گرد به یک رقم اعشار
+    ])).toBe(2.3);
   });
 });
 
-// ─── اثر بر موتور: رتبه، سقف اطمینان و ملاک D ───
 
 describe('اثر مالک استثنایی بر runInference ()', () => {
   it('کسر رتبهٔ وزن‌دار: ADHD امتیاز کمتر ولی بی‌مالک، بالای نارساخوانیِ صاحب مالک می‌نشیند', () => {
-    // نارساخوانی: پروب (۲) + چک‌لیست (۲) = ۴ خام — با دوزبانگی+غیبت پررنگ → کسر ۳ → کلید رتبه ۱
-    // ADHD: یک فرم SNAP والد (۲) خام، بدون مالک → کلید رتبه ۲
     const events = [
       anamEvent({ home_language: 'غیرفارسی', absence_level: 'بیش از سه ماه' }),
       probeReadEvent(40, 'دوم'),
@@ -192,10 +186,10 @@ describe('اثر مالک استثنایی بر runInference ()', () => {
     ];
     const out = runInference(events, { now: () => new Date('2026-10-13T06:00:00.000Z') });
     expect(out.exclusions.map((x) => x.key)).toEqual(['absenteeism', 'bilingualism']);
-    expect(out.ranked[0].targetKey).toBe('adhd'); // بدون نارساخوانی اول بود
+    expect(out.ranked[0].targetKey).toBe('adhd');
     const dys = out.ranked.find((h) => h.targetKey === 'dyslexia');
     expect(dys).toBeDefined();
-    expect(dys!.score).toBe(4); // امتیاز شواهد دست نمی‌خورد
+    expect(dys!.score).toBe(4);
     expect(dys!.exclusionPenalty).toBe(3);
     expect(dys!.needsExclusionRuling).toBe(true);
     expect(dys!.exclusionsFa.some((x) => x.includes('دوزبانگی'))).toBe(true);
@@ -210,8 +204,8 @@ describe('اثر مالک استثنایی بر runInference ()', () => {
     ];
     const out = runInference(events, { now: () => new Date('2026-10-13T06:00:00.000Z') });
     const dys = out.ranked.find((h) => h.targetKey === 'dyslexia');
-    expect(dys!.score).toBeGreaterThanOrEqual(3.5); // خام در آستانهٔ «زیاد»
-    expect(dys!.confidence).toBe('متوسط'); // ولی با مالک پررنگ سقف می‌خورد
+    expect(dys!.score).toBeGreaterThanOrEqual(3.5);
+    expect(dys!.confidence).toBe('متوسط');
     expect(out.nextActions.some((a) => a.includes('رد یا تأیید'))).toBe(true);
   });
 
@@ -222,7 +216,7 @@ describe('اثر مالک استثنایی بر runInference ()', () => {
     ];
     const out = runInference(events, { now: () => new Date('2026-10-13T06:00:00.000Z') });
     const d = out.criteria.find((c) => c.targetKey === 'dyslexia' && c.group === 'D');
-    expect(d!.status).toBe('not_met'); // مالک پررنگ → D نقض می‌شود
+    expect(d!.status).toBe('not_met');
     expect(d!.exclusionsFa?.some((x) => x.includes('دوزبانگی'))).toBe(true);
   });
 
@@ -230,19 +224,18 @@ describe('اثر مالک استثنایی بر runInference ()', () => {
     const events = [
       anamEvent({ home_language: 'دوزبانه' }),
       probeReadEvent(40, 'دوم'),
-      sldEvent('sld1', { rA1: 2, rA2: 2, rA3: 2, rA4: 2, rA5: 2, rA6: 2, rB1: 2, rB2: 2, rC1: 2 }) // rD1 پاسخ نداده → unknown
+      sldEvent('sld1', { rA1: 2, rA2: 2, rA3: 2, rA4: 2, rA5: 2, rA6: 2, rB1: 2, rB2: 2, rC1: 2 })
     ];
     const out = runInference(events, { now: () => new Date('2026-10-13T06:00:00.000Z') });
     const dys = out.ranked.find((h) => h.targetKey === 'dyslexia');
     expect(dys!.needsExclusionRuling).toBe(false);
-    expect(dys!.confidence).toBe('زیاد'); // خامِ بالا با مالک هشداری سقف نمی‌خورد
-    expect(dys!.exclusionPenalty).toBe(0.8); // ۰٫۷۵ گردشده به یک رقم اعشار (همان قرارداد گردکردن امتیاز)
+    expect(dys!.confidence).toBe('زیاد');
+    expect(dys!.exclusionPenalty).toBe(0.8);
     const d = out.criteria.find((c) => c.targetKey === 'dyslexia' && c.group === 'D');
     expect(d!.status).toBe('partial');
   });
 });
 
-// ─── لج فرضیه: اثرانگشت، خلاصه و جابه‌جایی رتبه ───
 
 describe('لج فرضیه — helpers خالص ()', () => {
   it('اثرانگشت: کلید/امتیاز/اطمینان/ترتیب — تغییر هرکدام اثرانگشت را عوض می‌کند', () => {
@@ -263,7 +256,7 @@ describe('لج فرضیه — helpers خالص ()', () => {
     expect(payload.ranked[0].needsExclusionRuling).toBe(true);
     const summary = hypothesisLogSummary(ranked);
     expect(summary).toContain('لج فرضیه');
-    expect(summary).toContain('نارساخوانی'.length ? 'dyslexia' : 'dyslexia'); // targetTitle از خود فرضیه می‌آید
+    expect(summary).toContain('نارساخوانی'.length ? 'dyslexia' : 'dyslexia');
     expect(summary.length).toBeLessThanOrEqual(300);
   });
 

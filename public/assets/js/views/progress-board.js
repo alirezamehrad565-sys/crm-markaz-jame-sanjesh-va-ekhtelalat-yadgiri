@@ -77,17 +77,17 @@ function boardRow(row, meId, period) {
     )
   );
 
-  const detailId = `pb-detail-${(pbDetailSeq += 1)}`; /* S1-33 */
+  const detailId = `pb-detail-${(pbDetailSeq += 1)}`;
   const rowEl = el('button', {
     class: `pb-row${row.staffId === meId ? ' is-me' : ''}`,
     type: 'button',
-    'aria-expanded': 'false', /* S1-33 */
+    'aria-expanded': 'false',
     'aria-controls': detailId,
     onclick: () => {
       isOpen.v = !isOpen.v;
       detail.hidden = !isOpen.v;
       rowEl.classList.toggle('is-open', isOpen.v);
-      rowEl.setAttribute('aria-expanded', String(isOpen.v)); /* S1-33 */
+      rowEl.setAttribute('aria-expanded', String(isOpen.v));
     }
   },
     el('span', { class: 'pb-row__rank' }, row.total > 0 ? fa(row.rank) : '—'),
@@ -98,10 +98,10 @@ function boardRow(row, meId, period) {
     el('span', { class: 'pb-row__score' }, fa(row.total))
   );
 
-  return el('div', { class: 'pb-rowwrap' }, rowEl, el('div', { id: detailId }, detail)); /* S1-33 */
+  return el('div', { class: 'pb-rowwrap' }, rowEl, el('div', { id: detailId }, detail));
 }
 
-let pbDetailSeq = 0; /* S1-33 */
+let pbDetailSeq = 0;
 
 function explainSection(title, summary, ...body) {
   return el('div', { class: 'pb-explain__sec' },
@@ -182,7 +182,7 @@ function renderExplain(d) {
 
 function openExplainModal(row, period) {
   const box = el('div', { class: 'pb-explain' },
-    skeletonState('table', 4) /* S1-35: اسکلت به‌جای متن لودینگ */);
+    skeletonState('table', 4));
   openModal({
     title: `جزئیات امتیاز — ${row.fullName}`,
     wide: true,
@@ -198,7 +198,7 @@ function openExplainModal(row, period) {
 }
 
 export function renderProgressBoardCard(container) {
-  const tabs = el('div', { class: 'pb-tabs', role: 'tablist', 'aria-label': 'بازهٔ تابلوی پیشرفت' }, /* S1-16 */
+  const tabs = el('div', { class: 'pb-tabs', role: 'tablist', 'aria-label': 'بازهٔ تابلوی پیشرفت' },
     PERIOD_TABS.map((t) =>
       el('button', { class: 'btn btn--sm pb-tab', type: 'button', role: 'tab', 'aria-selected': 'false', 'data-period': t.key, onclick: () => load(t.key) }, t.label)
     ));
@@ -213,12 +213,12 @@ export function renderProgressBoardCard(container) {
     tabs.querySelectorAll('.pb-tab').forEach((b) => {
       const on = b.dataset.period === period;
       b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', String(on)); /* S1-16 */
+      b.setAttribute('aria-selected', String(on));
     });
     body.replaceChildren(skeletonState('table', 5));
     try {
       const { data } = await api.get(`/api/scoring/board?period=${encodeURIComponent(period)}`);
-      if (currentPeriod !== period) return; // پاسخ کهنه — کاربر دورهٔ دیگری زده
+      if (currentPeriod !== period) return;
       render(data);
     } catch (err) {
       body.replaceChildren(errorState(err?.message ?? 'خطا در دریافت تابلو', () => load(period)));

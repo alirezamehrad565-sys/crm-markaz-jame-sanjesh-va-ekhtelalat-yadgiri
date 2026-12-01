@@ -6,11 +6,6 @@ import type { Logger } from '@core/logger';
 import { createChunkedD1ObjectStore } from '@core/storage';
 import { createFinanceService, registerFinanceRoutes } from '@domain/finance';
 
-// ─── بودجه و مالی مرکز: تست e2e ───
-// دسترسی فقط مدیر؛ ریاضیِ تراز؛ حذف نرم؛ پیوست اسکن فاکتور؛ اتصال کمک به دانش‌آموز
-//
-// نکتهٔ سیم‌کشی: تا وقتی عامل اصلی createFinanceService را در api-routing وصل نکرده،
-// سویت خودش ماژول را روی همان app ثبت می‌کند (اگر قبلاً وصل شده باشد، دوباره ثبت نمی‌شود).
 
 function silentLogger(scope = 'it'): Logger {
   const base: Logger = {
@@ -40,7 +35,7 @@ function createFinanceApp(): ReturnType<typeof createTestApp> {
   return A;
 }
 
-const M1_1404 = jalaliToGregorianYmd(1404, 7, 1); // ۲۰۲۵-۰۹-۲۳
+const M1_1404 = jalaliToGregorianYmd(1404, 7, 1);
 const M10_1404 = jalaliToGregorianYmd(1404, 7, 10);
 const ABAN15_1404 = jalaliToGregorianYmd(1404, 8, 15);
 const FARVARDIN_1_1405 = jalaliToGregorianYmd(1405, 1, 1);
@@ -237,19 +232,18 @@ describe('بودجه و مالی — تراز بودجه و ریاضی خلاص�
     expect(s.budgetTotal).toBe(10_000_000);
     expect(s.invoicesTotal).toBe(4_500_000);
     expect(s.donationsTotal).toBe(2_500_000);
-    expect(s.balance).toBe(10_000_000 + 2_500_000 - 4_500_000); // ۸٬۰۰۰٬۰۰۰
+    expect(s.balance).toBe(10_000_000 + 2_500_000 - 4_500_000);
   });
 
   it('خلاصهٔ با فیلتر بازه — بودجه بی‌تأثیر از تاریخ می‌ماند', async () => {
     const res = await manager.get(`/api/finance/summary?from=${M1_1404}&to=${M10_1404}`);
     expect(res.status).toBe(200);
     const s = dataOf<SummaryView>(res);
-    expect(s.budgetTotal).toBe(10_000_000); // بدون فیلتر تاریخ
-    expect(s.invoicesTotal).toBe(3_000_000); // فقط اجاره مهر (آبان خارج است)
-    expect(s.donationsTotal).toBe(2_500_000); // هر دو کمک در بازه‌اند (۱ مهر و ۱۰ مهر)
+    expect(s.budgetTotal).toBe(10_000_000);
+    expect(s.invoicesTotal).toBe(3_000_000);
+    expect(s.donationsTotal).toBe(2_500_000);
     expect(s.balance).toBe(9_500_000);
 
-    // بازهٔ فقط آبان: فاکتور ملزومات، بدون هیچ کمکی
     const aban = dataOf<SummaryView>(await manager.get(`/api/finance/summary?from=${ABAN15_1404}&to=${ABAN15_1404}`));
     expect(aban.invoicesTotal).toBe(1_500_000);
     expect(aban.donationsTotal).toBe(0);
@@ -294,7 +288,6 @@ describe('بودجه و مالی — تراز بودجه و ریاضی خلاص�
     expect(s.invoicesTotal).toBe(1_500_000);
     expect(s.balance).toBe(10_000_000 + 2_500_000 - 1_500_000);
 
-    // ردیف نرم‌حذف‌شده در DB هست ولی در خواندن نمی‌آید
     const row = A.sql.prepare('SELECT deleted_at FROM finance_invoices WHERE id = ?').get(invoice1Id) as {
       deleted_at: string | null;
     };
@@ -309,7 +302,6 @@ describe('بودجه و مالی — تراز بودجه و ریاضی خلاص�
     expect(byRange).toHaveLength(0);
     const all = dataOf<InvoiceView[]>(await manager.get('/api/finance/invoices'));
     expect(all.length).toBeGreaterThanOrEqual(1);
-    // مرتب‌سازی نزولی تاریخ
     for (let i = 1; i < all.length; i += 1) {
       expect(all[i - 1].invoiceDate >= all[i].invoiceDate).toBe(true);
     }
@@ -357,7 +349,6 @@ describe('بودجه و مالی — پیوست اسکن فاکتور', () => {
     expect(inline.headers.get('content-disposition')).toContain('inline');
     expect(inline.headers.get('content-security-policy')).toBe('sandbox allow-scripts allow-popups');
 
-    // درمانگر ممنوع
     const therHeaders = { authorization: `Bearer ${(therapist as unknown as { token: string }).token}` };
     expect(
       (await A.app.request(`/api/finance/invoices/${invoiceId}/attachment`, { headers: therHeaders }, A.env as never)).status
@@ -381,7 +372,6 @@ describe('بودجه و مالی — پیوست اسکن فاکتور', () => {
     const newKey = `finance/invoices/${invoiceId}/${newAtt.id}`;
     expect((A.sql.prepare('SELECT COUNT(*) AS n FROM exercise_file_chunks WHERE key = ?').get(newKey) as { n: number }).n).toBeGreaterThan(0);
 
-    // pdf → inline مجاز است
     const headers = { authorization: `Bearer ${(manager as unknown as { token: string }).token}` };
     const inline = await A.app.request(`/api/finance/invoices/${invoiceId}/attachment?inline=1`, { headers }, A.env as never);
     expect(inline.headers.get('content-disposition')).toContain('inline');
@@ -398,7 +388,6 @@ describe('بودجه و مالی — پیوست اسکن فاکتور', () => {
       (await A.app.request(`/api/finance/invoices/${invoiceId}/attachment`, { headers }, A.env as never)).status
     ).toBe(404);
 
-    // حذف دوباره — پیوست وجود ندارد
     expect((await manager.delete(`/api/finance/invoices/${invoiceId}/attachment`)).status).toBe(404);
   });
 
@@ -454,7 +443,7 @@ describe('بودجه و مالی — کمک‌ها و بودجه‌ها (CRUD + 
     const rec = dataOf<DonationView>(patched);
     expect(rec.studentId).toBeNull();
     expect(rec.studentName).toBeNull();
-    expect(rec.amount).toBe(1_300_000); // پچ قبلی حفظ شده
+    expect(rec.amount).toBe(1_300_000);
     expect(rec.donorName).toBe('خانواده سارا');
   });
 
@@ -472,7 +461,7 @@ describe('بودجه و مالی — کمک‌ها و بودجه‌ها (CRUD + 
     expect(patched.status).toBe(200);
     const rec = dataOf<BudgetView>(patched);
     expect(rec.amount).toBe(6_000_000);
-    expect(rec.title).toBe('بودجه آزمایشی'); // دست‌نخورده
+    expect(rec.title).toBe('بودجه آزمایشی');
     expect(rec.notes).toBe('اصلاحی');
 
     const before = dataOf<SummaryView>(await manager.get('/api/finance/summary'));
@@ -522,7 +511,7 @@ describe('بودجه و مالی — audit', () => {
     const byManager = A.sql
       .prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action LIKE 'finance.%' AND actor_id = ?`)
       .get(MANAGER_ID) as { n: number };
-    expect(byManager.n).toBe(total.n); // همهٔ عملیات فقط توسط مدیر انجام شده
+    expect(byManager.n).toBe(total.n);
     for (const action of [
       'finance.budget.create',
       'finance.invoice.create',

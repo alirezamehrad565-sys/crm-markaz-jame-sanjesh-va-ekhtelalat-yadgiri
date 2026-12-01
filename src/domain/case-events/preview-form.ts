@@ -1,15 +1,6 @@
-/* ۱.۲۵.۸۱ — صفحهٔ «پیش‌نمایش از نگاه خانواده» برای فرم‌ساز (خواست کارفرما):
-   همکار طراح با یک کلیک باید ببیند خانواده دقیقاً چه صفحه‌ای می‌بیند، فرم را تا آخر پر کند و
-   «چه جوابی می‌دهد» — یعنی همان تحلیلی که پس از ارسال واقعی خانواده در پرونده ثبت می‌شود.
-   قراردادهای سختِ این صفحه:
-   ① رندر = همان زبان بصری renderFillFormPage (بخش‌بندی از familySectionsOf مشترک).
-   ② هیچ نوشتنی: این صفحه فقط HTML رندرشده است؛ «تحلیل» با POST /preview/analyze روی
-      توابع خالص (analyzeChecklist/buildSummary) انجام می‌شود — بدون db، بدون audit، بدون sync.
-   ③ بنر زرد + پانوشت صریح: «هیچ پاسخی ذخیره نمی‌شود» — تا همکار و خانواده اشتباه نکنند.
-   ④ پیام‌کوتاه واقعی این صفحه نیست — پر کردن پیش‌نمایش «پاسخ داده‌شده» تولید نمی‌کند. */
 import type { CaseEventTypeInput, CaseEventSubscale } from './types';
 import { familySectionsOf } from './public-form';
-import { safeJsonEmbed } from '@core/shared/csp'; // ۱.۲۷.۸۲ (security-007/ADR-004): بلاک دادهٔ JSON به‌جای اسکریپت درون‌خطی
+import { safeJsonEmbed } from '@core/shared/csp';
 import { APP_VERSION } from '@core/version';
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
@@ -174,7 +165,6 @@ export function renderPreviewPage(def: CaseEventTypeInput, token: string): strin
 </html>`;
 }
 
-/** صفحهٔ خطای پیش‌نمایش — وقتی تعریف در حال طراحی هنوز کامل نیست (مثلاً آیتم بدون برچسب) */
 export function renderPreviewErrorPage(title: string, message: string): string {
   const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   return `<!doctype html>

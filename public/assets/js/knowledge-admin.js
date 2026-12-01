@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { el, icon, toast, toastError, confirmModal, formModal, emptyState, loadingState, openModal } from './ui.js';
 import { session } from './api.js';
-import { fa, formatJalaliDateTime, sizeLabel } from './format.js'; /* ۱.۲۵.۰۲ — یکسان‌سازی sizeLabel */
+import { fa, formatJalaliDateTime, sizeLabel } from './format.js';
 
 const CATEGORY_LABELS = { tip: 'نکتهٔ آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
 const CATEGORY_BADGE = { tip: 'badge--primary', protocol: 'badge--success', article: 'badge--accent', news: 'badge--neutral' };
@@ -16,8 +16,8 @@ const EXT_MIME_FALLBACK = {
   doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 };
-const CHUNK_UPLOAD_BYTES = 1024 * 1024;      // هر درخواست تکه‌ای ≤ ۱ مگابایت — امن با سقف CPU
-const MULTIPART_MAX_BYTES = 3 * 1024 * 1024; // تا ۳ مگابایت یک‌جا می‌رود؛ بزرگ‌تر تکه‌تکه
+const CHUNK_UPLOAD_BYTES = 1024 * 1024;
+const MULTIPART_MAX_BYTES = 3 * 1024 * 1024;
 
 function isImageMime(mime) {
   return String(mime ?? '').toLowerCase().startsWith('image/');
@@ -72,7 +72,7 @@ async function uploadAttachments(itemId, files, onProgress) {
 }
 
 async function fetchAttachmentBlob(itemId, file) {
-  const res = await fetch(`/api/knowledge/${itemId}/files/${file.id}`); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+  const res = await fetch(`/api/knowledge/${itemId}/files/${file.id}`);
   if (!res.ok) throw new Error(`دریافت فایل ناموفق بود (کد ${fa(res.status)})`);
   return res.blob();
 }
@@ -89,7 +89,7 @@ function openAttachmentInTab(itemId, file) {
 
 function buildThumb(itemId, file) {
   const img = el('img', {
-    alt: file.filename, /* S10-24: درخواست اضافهٔ src='' حذف شد */
+    alt: file.filename,
     title: `${file.filename} — ${sizeLabel(file.size)}`,
     style: {
       width: '44px', height: '44px', objectFit: 'cover', borderRadius: '8px',
@@ -112,9 +112,9 @@ function buildThumb(itemId, file) {
 function attachmentChip(itemId, file, onChanged) {
   const name = el('span', { class: 'exb-file-chip__name', title: file.filename }, file.filename);
   const size = el('span', { class: 'exb-file-chip__size' }, sizeLabel(file.size));
-  const openBtn = el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'بازکردن در تب جدید', 'aria-label': `بازکردن ${file.filename} در تب جدید` }, icon('link', 12)); /* S10-20 */
+  const openBtn = el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'بازکردن در تب جدید', 'aria-label': `بازکردن ${file.filename} در تب جدید` }, icon('link', 12));
   openBtn.addEventListener('click', () => openAttachmentInTab(itemId, file));
-  const delBtn = el('button', { class: 'exb-file-chip__btn exb-file-chip__btn--danger', type: 'button', title: 'حذف فایل', 'aria-label': `حذف ${file.filename}` }, icon('trash', 12)); /* S10-20 */
+  const delBtn = el('button', { class: 'exb-file-chip__btn exb-file-chip__btn--danger', type: 'button', title: 'حذف فایل', 'aria-label': `حذف ${file.filename}` }, icon('trash', 12));
   delBtn.addEventListener('click', async () => {
     const ok = await confirmModal({
       title: 'حذف پیوست',
@@ -165,7 +165,7 @@ function attachmentsSection(k, refresh) {
       return;
     }
     try {
-      for (const f of files) validateLocalFile(f); // اعتبارسنجی همه قبل از ارسال
+      for (const f of files) validateLocalFile(f);
     } catch (err) {
       toastError(err);
       return;
@@ -190,7 +190,7 @@ function attachmentsSection(k, refresh) {
     input.value = '';
     handleFiles(list);
   });
-  wrap.addEventListener('dragover', (e) => { e.preventDefault(); wrap.classList.add('is-over'); }); /* S10-23 */
+  wrap.addEventListener('dragover', (e) => { e.preventDefault(); wrap.classList.add('is-over'); });
   wrap.addEventListener('dragleave', () => wrap.classList.remove('is-over'));
   wrap.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -289,17 +289,17 @@ function buildPickedChips(files, onChange) {
 }
 
 function composeForm(onSaved) {
-  const title = el('input', { class: 'input', placeholder: 'عنوان مقاله…', maxlength: 140, 'aria-label': 'عنوان مقاله' }); /* S10-21 */
-  const bodyIn = el('textarea', { class: 'textarea', rows: 5, placeholder: 'متن مقاله — نکتهٔ آموزشی، پروتکل، راهنما یا خبر مرکز…', maxlength: 6000, 'aria-label': 'متن مقاله' }); /* S10-21 */
+  const title = el('input', { class: 'input', placeholder: 'عنوان مقاله…', maxlength: 140, 'aria-label': 'عنوان مقاله' });
+  const bodyIn = el('textarea', { class: 'textarea', rows: 5, placeholder: 'متن مقاله — نکتهٔ آموزشی، پروتکل، راهنما یا خبر مرکز…', maxlength: 6000, 'aria-label': 'متن مقاله' });
 
-  const selCategory = el('select', { class: 'input', 'aria-label': 'دستهٔ مقاله' }, /* S10-21 */
+  const selCategory = el('select', { class: 'input', 'aria-label': 'دستهٔ مقاله' },
     ...Object.entries(CATEGORY_LABELS).map(([value, label]) => el('option', { value }, label))
   );
   selCategory.value = 'tip';
 
   const chkPinned = el('input', { type: 'checkbox' });
   const chkPublished = el('input', { type: 'checkbox' });
-  chkPublished.checked = true; // پیش‌فرض منطقی — انتشار فوری
+  chkPublished.checked = true;
 
   const picked = [];
   let chips = null;
@@ -394,7 +394,7 @@ function knRow(k, refresh) {
   const badges = el('div', { class: 'ann-badges' },
     el('span', { class: `badge ${CATEGORY_BADGE[k.category] ?? 'badge--neutral'}` }, CATEGORY_LABELS[k.category] ?? k.category),
     k.pinned ? el('span', { class: 'badge badge--accent' }, 'سنجاق‌شده') : null,
-    k.published ? el('span', { class: 'badge badge--success' }, 'منتشرشده') : el('span', { class: 'badge badge--warning' }, 'پیش‌نویس') /* S10-22 */,
+    k.published ? el('span', { class: 'badge badge--success' }, 'منتشرشده') : el('span', { class: 'badge badge--warning' }, 'پیش‌نویس'),
     (k.attachments?.length ?? 0) > 0 ? el('span', { class: 'badge badge--neutral' }, icon('file', 12), ` ${fa(k.attachments.length)} پیوست`) : null
   );
 
@@ -412,7 +412,7 @@ function knRow(k, refresh) {
         (k.attachments?.length ?? 0) > 0
           ? el('div', { class: 'exb-picked', style: { marginTop: '14px' } },
               ...k.attachments.map((f) => {
-                const open = el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'بازکردن در تب جدید', 'aria-label': 'بازکردن پیوست در تب جدید' }, icon('link', 12)); /* S10-20 */
+                const open = el('button', { class: 'exb-file-chip__btn', type: 'button', title: 'بازکردن در تب جدید', 'aria-label': 'بازکردن پیوست در تب جدید' }, icon('link', 12));
                 open.addEventListener('click', () => openAttachmentInTab(k.id, f));
                 return el('span', { class: 'exb-file-chip' },
                   el('span', { style: { display: 'flex' } }, icon('file', 14)),

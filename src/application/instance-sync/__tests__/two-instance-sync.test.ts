@@ -1,16 +1,3 @@
-/**
- * e2e هستهٔ هم‌گامی دوسویه instance-sync (فاز B — قرار مأموریت SB بند ۷ · تنظیم SB2)
- * دو نمونهٔ کامل createTestApp با db جدا (دو «نصب» واقعی با همان schema) — رفت‌وبرگشت فقط از
- * مسیر قرارداد /api/instance-sync (گیت Bearer runtime-secret + X-Device-Id) و هستهٔ service:
- *   ① متقارنی و حاشیه‌های داور (rowWinner/stampHashWinner — تصمیم کارفرما §۲-۴)
- *   ② رفتار triggerهای فقط-میز (local-triggers.sql — مایگریشن 0114 دیگر trigger ندارد:
- *      سیاست D1-clean؛ db سناریوهای مُهر/تومب‌استون خودش فایل فقط-میز را اعمال می‌کند)
- *   ③ تداخل ردیف (B زودتر ساخته → برندهٔ B) + ردیف conflict با loser_payload + echo همگرا
- *   ④ حذف→تومب‌استون و پذیرش حذف همتا با داور مُهر
- *   ⑤ cursor دوبار → بدون تکرار
- *   ⑥ چانک ۵۲۰ با برش «گروه کامل مُهر»
- *   ⑦ گارد قرارداد D1: مایگریشن 0114 هیچ CREATE TRIGGER/BEGIN/COMMIT ندارد (رشته‌های دقیق گیت)
- */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -22,17 +9,11 @@ import { rowWinner, stampHashWinner, syncHash, canonicalJson } from '../winner';
 import { syncPkValueOfRow, syncPkValueSplit, SYNC_TABLES } from '../tables';
 import { PULL_MAX_ROWS_PER_TABLE } from '../service';
 
-// ─── ابزار تست ───
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** فایل triggerهای فقط-میز (خارج migrations/ — بوت موتور محلی همین را اعمال می‌کند) */
 const LOCAL_TRIGGERS_SQL = path.resolve(HERE, '..', '..', '..', '..', 'scripts', 'engine', 'local-triggers.sql');
 const MIG_0114_SQL = path.resolve(HERE, '..', '..', '..', '..', 'migrations', '0114_instance_sync.sql');
 
-/**
- * نمونهٔ تست با triggerهای فقط-میز اعمال‌شده — سناریوهای مُهر/تومب‌استون اکنون وابستهٔ
- * اعمال صریح local-triggers.sql است، نه وجود trigger در مایگریشن (SB2: مایگریشن‌ها D1-clean).
- */
 function createTriggeredApp(): TestApp {
   const A = createTestApp();
   A.sql.exec(readFileSync(LOCAL_TRIGGERS_SQL, 'utf8'));
@@ -43,7 +24,6 @@ const DEV_A = 'dev:aaaa-0001';
 const DEV_B = 'dev:bbbb-0002';
 const EPOCH_CURSOR = { rows: '1970-01-01T00:00:00.000Z', deleted: '1970-01-01T00:00:00.000Z' };
 
-/** درخواست قراردادی با احراز درست — مسیر تولید: Bearer runtime-secret + X-Device-Id */
 function syncReq(A: TestApp, method: 'GET' | 'POST', path: string, body?: unknown, opts?: { secret?: string; device?: string | null }) {
   const headers: Record<string, string> = {
     authorization: `Bearer ${opts?.secret ?? DEV_AUTH_SECRET}`
@@ -58,7 +38,6 @@ async function jsonOf(res: Response): Promise<{ status: number; body: any }> {
   return { status: res.status, body: text ? JSON.parse(text) : null };
 }
 
-/** درج دانش‌آموز با مُهرهای صریح (مسیر سینک — trigger حفظ می‌کند) */
 function insertStudent(A: TestApp, id: string, firstName: string, createdAt: string, updatedAt: string) {
   A.sql
     .prepare(
@@ -72,7 +51,6 @@ function studentOf(A: TestApp, id: string): Record<string, unknown> | null {
   return (A.sql.prepare(`SELECT * FROM students WHERE id = ?`).get(id) as Record<string, unknown> | undefined) ?? null;
 }
 
-// ─── ① داور ───
 
 describe('داور زمانی هم‌گامی (rowWinner/stampHashWinner)', () => {
   const early = { id: 'x', created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-02T00:00:00.000Z', v: 'اول' };
@@ -80,7 +58,7 @@ describe('داور زمانی هم‌گامی (rowWinner/stampHashWinner)', () =
 
   it('زودترتشکیل‌شده برنده است و متقارن می‌ماند (جابه‌جایی a/b همان ردیف را برمی‌گرداند)', async () => {
     expect(await rowWinner(early, late)).toBe('a');
-    expect(await rowWinner(late, early)).toBe('b'); // متقارنی: همان ردیف «early» برندهٔ هر دو فراخوان
+    expect(await rowWinner(late, early)).toBe('b');
   });
 
   it('تساوی مُهر تشکیل → updated_at کوچک‌تر؛ تساوی کامل → هش بزرگ‌تر', async () => {
@@ -100,7 +78,6 @@ describe('داور زمانی هم‌گامی (rowWinner/stampHashWinner)', () =
   it('حاشیه‌ها: created_at گم‌شده به updated_at می‌افتد؛ هر دو مُهر تهی → هش', async () => {
     const noCreated = { id: 'x', updated_at: '2026-02-01T00:00:00.000Z', v: 1 };
     const stamped = { id: 'x', created_at: '2026-05-01T00:00:00.000Z', updated_at: '2026-05-01T00:00:00.000Z', v: 2 };
-    // COALESCE(created_at, updated_at) → 2026-02-01 < 2026-05-01 → بی‌created_at برنده است
     expect(await rowWinner(noCreated, stamped)).toBe('a');
     expect(await rowWinner(stamped, noCreated)).toBe('b');
 
@@ -113,12 +90,12 @@ describe('داور زمانی هم‌گامی (rowWinner/stampHashWinner)', () =
   it('داور مُهر: تومب‌استون در برابر ردیف — کوچک‌تر برنده، تساوی → هش بزرگ‌تر؛ متقارن', async () => {
     const tomb = { stamp: '2026-02-01T00:00:00.000Z', hash: 'aa' };
     const row = { stamp: '2026-04-01T00:00:00.000Z', hash: 'bb' };
-    expect(stampHashWinner(tomb, row)).toBe('a'); // حذفِ زودتر بر ویرایشِ بعد می‌چربد
+    expect(stampHashWinner(tomb, row)).toBe('a');
     expect(stampHashWinner(row, tomb)).toBe('b');
 
     const equalTomb = { stamp: '2026-02-01T00:00:00.000Z', hash: 'zz' };
     const equalRow = { stamp: '2026-02-01T00:00:00.000Z', hash: 'aa' };
-    expect(stampHashWinner(equalTomb, equalRow)).toBe('a'); // هش بزرگ‌تر
+    expect(stampHashWinner(equalTomb, equalRow)).toBe('a');
     expect(stampHashWinner(equalRow, equalTomb)).toBe('b');
   });
 
@@ -128,7 +105,6 @@ describe('داور زمانی هم‌گامی (rowWinner/stampHashWinner)', () =
   });
 });
 
-// ─── ② رفتار triggerهای فقط-میز (local-triggers.sql — SB2: مایگریشن trigger ندارد) ───
 
 describe('رفتار triggerهای فقط-میز روی نمونهٔ واقعی (db تست local-triggers.sql را اعمال می‌کند)', () => {
   it('درج بی‌مُهر → مُهر؛ به‌روزرسانی بی‌مُهر → مُهر تازه؛ مُهر صریح → حفظ (نویسندهٔ دستی و سینک)', () => {
@@ -143,13 +119,13 @@ describe('رفتار triggerهای فقط-میز روی نمونهٔ واقعی 
     const afterInsert = (studentOf(A, id) as { updated_at: string }).updated_at;
     expect(afterInsert).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
 
-    sleepMs(3); // مُهر تازه‌تر برای تفکیک قطعی دو مُهر پشت‌سرهم
+    sleepMs(3);
     A.sql.prepare(`UPDATE students SET guardian_phone = '09120000000' WHERE id = ?`).run(id);
     const afterUpdate = (studentOf(A, id) as { updated_at: string }).updated_at;
     expect(afterUpdate > afterInsert).toBe(true);
 
     A.sql.prepare(`UPDATE students SET guardian_phone = '09130000000', updated_at = '2026-06-01T00:00:00.000Z' WHERE id = ?`).run(id);
-    expect((studentOf(A, id) as { updated_at: string }).updated_at).toBe('2026-06-01T00:00:00.000Z'); // نویسندهٔ دستی/سینکی حفظ شد
+    expect((studentOf(A, id) as { updated_at: string }).updated_at).toBe('2026-06-01T00:00:00.000Z');
   });
 
   it('حذف → تومب‌استون با pk کانونی «|» روی جدول تک‌pk و چندستونی', () => {
@@ -160,7 +136,6 @@ describe('رفتار triggerهای فقط-میز روی نمونهٔ واقعی 
     const tomb = A.sql.prepare(`SELECT pk, deleted_at FROM _sync_deleted WHERE table_name = 'students' AND pk = ?`).get(id);
     expect(tomb).toBeTruthy();
 
-    // چندستونی: student_tags (student_id+tag_id)
     const TAG = 'cccccccc-0000-4000-8000-000000000001';
     const sid = 'it-tomb-stu-2';
     A.sql
@@ -182,14 +157,12 @@ describe('رفتار triggerهای فقط-میز روی نمونهٔ واقعی 
     expect(/\bBEGIN\s+(TRANSACTION|DEFERRED|IMMEDIATE|EXCLUSIVE)?\b/i.test(mig)).toBe(false);
     expect(/\bCOMMIT\b/i.test(mig)).toBe(false);
 
-    // قرینهٔ قرارداد: triggerها واقعاً در فایل فقط-میز‌اند — دقیقاً ۳×N با IF NOT EXISTS (idempotent)
     const local = readFileSync(LOCAL_TRIGGERS_SQL, 'utf8');
     expect((local.match(/CREATE\s+TRIGGER\s+IF\s+NOT\s+EXISTS/gi) ?? []).length).toBe(SYNC_TABLES.length * 3);
-    expect(/\bBEGIN\b/.test(local)).toBe(true); // بدنهٔ چنددستوری trigger — فقط node:sqlite، هرگز D1
+    expect(/\bBEGIN\b/.test(local)).toBe(true);
   });
 });
 
-// ─── گیت احراز قرارداد ───
 
 describe('گیت Bearer runtime-secret + X-Device-Id', () => {
   it('توکن اشتباه → ۴۰۱ کم‌دست؛ هدر device غایب → ۴۰۱', async () => {
@@ -211,20 +184,17 @@ describe('گیت Bearer runtime-secret + X-Device-Id', () => {
   });
 });
 
-// ─── ③ تداخل ردیف + conflict + echo همگرا ───
 
 describe('تداخل دو نمونه: B زودتر ساخته → برندهٔ B؛ conflict با loser_payload؛ echo همگرا', () => {
   it('رفت‌وبرگشت کامل push دو سو روی همان pk', async () => {
     const A = createTestApp();
     const B = createTestApp();
     const id = 'it-conflict-stu-1';
-    // B زودتر (FWW: برنده) — A دیرتر (بازنده)
     insertStudent(B, id, 'برنده-بی', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z');
     insertStudent(A, id, 'بازنده-ای', '2026-03-01T00:00:00.000Z', '2026-03-02T00:00:00.000Z');
     const bRow = studentOf(B, id) as Record<string, unknown>;
     const aOriginal = studentOf(A, id) as Record<string, unknown>;
 
-    // push B → A (قرارداد: همتا به من push می‌کند)
     const pushBtoA = await jsonOf(
       await syncReq(A, 'POST', '/api/instance-sync/push', { device_id: DEV_B, tables: { students: { rows: [bRow] } } }, { device: DEV_B })
     );
@@ -234,7 +204,6 @@ describe('تداخل دو نمونه: B زودتر ساخته → برندهٔ B
     expect(outcomeA.upserts).toBe(1);
     expect((outcomeA.echo[id] as Record<string, unknown>).first_name).toBe('برنده-بی');
 
-    // push A (وضعیت قدیمی خودش) → B — برندهٔ داوری همچنان B است
     const pushAtoB = await jsonOf(
       await syncReq(B, 'POST', '/api/instance-sync/push', { device_id: DEV_A, tables: { students: { rows: [aOriginal] } } }, { device: DEV_A })
     );
@@ -243,11 +212,9 @@ describe('تداخل دو نمونه: B زودتر ساخته → برندهٔ B
     expect(outcomeB.conflicts).toBe(1);
     expect((outcomeB.echo[id] as Record<string, unknown>).first_name).toBe('برنده-بی');
 
-    // همگرایی محتوا در دو سو
     expect(studentOf(A, id)).toEqual(studentOf(B, id));
     expect((studentOf(A, id) as { first_name: string }).first_name).toBe('برنده-بی');
 
-    // دفتر داوری: loser_payload کامل ردیف بازنده در هر دو سو
     const conflictA = A.sql.prepare(`SELECT winner_side, loser_payload, device_id FROM _sync_conflicts WHERE table_name = 'students' AND pk = ?`).get(id) as Record<string, string>;
     expect(conflictA.winner_side).toBe('remote');
     expect(JSON.parse(conflictA.loser_payload).first_name).toBe('بازنده-ای');
@@ -258,15 +225,12 @@ describe('تداخل دو نمونه: B زودتر ساخته → برندهٔ B
   });
 });
 
-// ─── ④ حذف → تومب‌استون و پذیرش با داور مُهر ───
 
 describe('حذف→تومب‌استون: تحویل در pull و اعمال با stampHashWinner', () => {
   it('حذف در A به تومب‌استون می‌نشیند، pull آن را می‌دهد و B با داور مُهر حذف نهایی را می‌پذیرد', async () => {
-    // SB2: تومب‌استونِ حذف محلی فقط با triggerهای فقط-میز ساخته می‌شود — هر دو «نصب» فایل را اعمال می‌کنند
     const A = createTriggeredApp();
     const B = createTriggeredApp();
     const id = 'it-delete-stu-1';
-    // ردیف در هر دو سو با همان تاریخچه؛ ویرایش دیرهنگامِ همتا پیش از حذف
     insertStudent(A, id, 'حذف‌شدنی', '2026-01-01T00:00:00.000Z', '2026-01-05T00:00:00.000Z');
     insertStudent(B, id, 'حذف‌شدنی', '2026-01-01T00:00:00.000Z', '2026-01-05T00:00:00.000Z');
     B.sql.prepare(`UPDATE students SET guardian_phone = '09110000000', updated_at = '2026-03-01T00:00:00.000Z' WHERE id = ?`).run(id);
@@ -274,17 +238,13 @@ describe('حذف→تومب‌استون: تحویل در pull و اعمال ب�
     A.sql.prepare(`DELETE FROM students WHERE id = ?`).run(id);
     const tombOnA = A.sql.prepare(`SELECT pk, deleted_at FROM _sync_deleted WHERE table_name = 'students' AND pk = ?`).get(id) as { pk: string; deleted_at: string };
     expect(tombOnA).toBeTruthy();
-    // مُهر حذف را به لحظهٔ منطقی حذف برمی‌گردانیم (زمان‌آزمایی قطعی — رفتار واقعی: مُهر اکنون)
     A.sql.prepare(`UPDATE _sync_deleted SET deleted_at = '2026-02-01T00:00:00.000Z' WHERE table_name = 'students' AND pk = ?`).run(id);
 
-    // pull از A توسط B: تومب‌استون در بستهٔ deleted می‌آید
     const pulled = await jsonOf(await syncReq(A, 'POST', '/api/instance-sync/pull', { since: { tables: {} } }, { device: DEV_B }));
     expect(pulled.status).toBe(200);
     const deletedItems = pulled.body.data.tables.students.deleted;
     expect(deletedItems.some((d: { pk: string }) => d.pk === id)).toBe(true);
 
-    // اعمال روی B (مسیر push قرارداد): حذفِ 2026-02-01 بر ویرایشِ 2026-03-01 — نه! ویرایشِ 03-01 «بعد از» حذف است؛
-    // طبق قرار §۲-۴ مُهر کوچک‌تر برنده است → تومب‌استون (02-01) برندهٔ ویرایشِ پس از خودش می‌شود
     const applied = await jsonOf(
       await syncReq(B, 'POST', '/api/instance-sync/push', {
         device_id: DEV_A,
@@ -293,7 +253,7 @@ describe('حذف→تومب‌استون: تحویل در pull و اعمال ب�
     );
     expect(applied.status).toBe(200);
     const outcome = applied.body.data.tables.students;
-    expect(outcome.echo[id]).toBeNull(); // حذف نهایی
+    expect(outcome.echo[id]).toBeNull();
     expect(studentOf(B, id)).toBeNull();
     const tombOnB = B.sql.prepare(`SELECT deleted_at, device_id FROM _sync_deleted WHERE table_name = 'students' AND pk = ?`).get(id) as Record<string, string>;
     expect(tombOnB.deleted_at).toBe('2026-02-01T00:00:00.000Z');
@@ -302,7 +262,6 @@ describe('حذف→تومب‌استون: تحویل در pull و اعمال ب�
   });
 });
 
-// ─── ⑤ cursor دوبار → بدون تکرار ───
 
 describe('cursor: pull دوباره با همان since چیزی تکرار نمی‌کند', () => {
   it('دور اول پر، دور دوم خالی؛ next_cursors تک‌سویه', async () => {
@@ -315,7 +274,6 @@ describe('cursor: pull دوباره با همان since چیزی تکرار نم
     const delivered = first.body.data.tables.students.rows as Record<string, unknown>[];
     const mine1 = delivered.filter((r) => String(r.id).startsWith('it-cur-'));
     expect(mine1).toHaveLength(3);
-    // cursor = بزرگ‌ترین مُهرِ تحویل‌شده (شامل ردیف‌های seed — تک‌سویه و هرگز عقب‌رو)
     const maxStampDelivered = delivered.map((r) => String(r.updated_at)).sort().at(-1);
     expect(first.body.data.tables.students.next_cursors.rows).toBe(maxStampDelivered);
 
@@ -325,7 +283,7 @@ describe('cursor: pull دوباره با همان since چیزی تکرار نم
       })
     );
     const mine2 = second.body.data.tables.students.rows.filter((r: Record<string, unknown>) => String(r.id).startsWith('it-cur-'));
-    expect(mine2).toHaveLength(0); // cursor همان → بدون تکرار
+    expect(mine2).toHaveLength(0);
 
     const third = await jsonOf(
       await syncReq(A, 'POST', '/api/instance-sync/pull', {
@@ -337,7 +295,6 @@ describe('cursor: pull دوباره با همان since چیزی تکرار نم
   });
 });
 
-// ─── ⑥ چانک ۵۲۰ ───
 
 describe('چانک‌سازی: ۵۲۰ ردیف با مُهر متمایز در دو صفحهٔ ۵۰۰+۲۰ بدون تکرار', () => {
   it('سقف ۵۰۰ با برش گروه مُهر', async () => {
@@ -368,7 +325,6 @@ describe('چانک‌سازی: ۵۲۰ ردیف با مُهر متمایز در �
     expect(rows1.length).toBe(PULL_MAX_ROWS_PER_TABLE);
     expect(mine1.length + mine2.length).toBe(520);
 
-    // بدون تکرار و بدون افت — ۵۲۰ pk یکتای مال آزمون (ردیف‌های seed کنار می‌مانند)
     const mine = [...rows1, ...rows2].filter((r: Record<string, unknown>) => String(r.id).startsWith('it-chunk-'));
     const ids = new Set(mine.map((r: Record<string, unknown>) => String(r.id)));
     expect(ids.size).toBe(520);
@@ -376,7 +332,6 @@ describe('چانک‌سازی: ۵۲۰ ردیف با مُهر متمایز در �
   });
 });
 
-// ─── قرارداد pk کانونی ───
 
 describe('کمک‌تابع‌های pk کانونی', () => {
   it('ساخت و شکستن با «|» متقارن است', () => {
@@ -384,12 +339,11 @@ describe('کمک‌تابع‌های pk کانونی', () => {
     const value = syncPkValueOfRow({ student_id: 's1', tag_id: 't1' }, pk);
     expect(value).toBe('s1|t1');
     expect(syncPkValueSplit(value, pk)).toEqual(['s1', 't1']);
-    expect(syncPkValueSplit('s1|t1|اضافی', pk)).toEqual([]); // تعداد ناخورده → نامعتبر
+    expect(syncPkValueSplit('s1|t1|اضافی', pk)).toEqual([]);
   });
 });
 
-/** صبر کوتاه برای تفکیک قطعی مُهرهای میلی‌ثانیه‌ای پشت‌سرهم (هم‌الگوی دود smoke) */
 function sleepMs(ms: number): void {
   const end = Date.now() + ms;
-  while (Date.now() < end) { /* busy-wait کوتاه */ }
+  while (Date.now() < end) {}
 }

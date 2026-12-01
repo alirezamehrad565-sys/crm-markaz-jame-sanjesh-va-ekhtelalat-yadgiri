@@ -20,9 +20,6 @@ export function authMiddleware(): MiddlewareHandler<Env> {
     const env = c.env;
     const db = env.DB;
 
-    /* SEC-12776 (security-002 ممیزی) — impersonation فقط با هر دو شرط ENV=development
-       و متغیر صریح DEV_IMPERSONATION=1 (از .dev.vars که هرگز کامیت/دیپلوی نمی‌شود).
-       ENV یک var committed است؛ خطای پیکربندی استقرار دیگر به‌تنهایی درِ جعل هویت را باز نمی‌کند. */
     if (env.ENV === 'development' && env.DEV_IMPERSONATION === '1') {
       const devStaffId = c.req.header(DEV_STAFF_HEADER);
       if (devStaffId) {
@@ -64,11 +61,6 @@ export function authMiddleware(): MiddlewareHandler<Env> {
       return next();
     }
 
-    /* ۱.۲۷.۸۲ (security-009/ADR-005): توکن نشست از کوکی httpOnly یا Bearer می‌آید.
-       کوکی مسیر SPA است (اسکریپت‌ناخوان)؛ Bearer مسیر کلاینت‌های غیرمرورگری (wizard ابری،
-       node-tools، گذار آزمون‌ها). CSRF: درخواستِ احرازشده با کوکی و متد نوشتنی باید هم‌مبدأ
-       باشد (SameSite=Strict لایهٔ اول؛ بررسی Origin لایهٔ دوم) — نبود Origin در کلاینت‌های
-       غیرمرورگری مجاز است و Bearer از این گیت خارج است چون مبدأ متفاوتش عمدی است. */
     const authHeader = c.req.header('Authorization');
     const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
     const fromCookie = !bearerToken;
@@ -87,8 +79,6 @@ export function authMiddleware(): MiddlewareHandler<Env> {
       }
       const payload = await verifySessionJwt(sessionToken, await resolveSessionSecret(env));
       if (payload) {
-        // مایلستون ۱ (0111) — ابطال سمت‌سرور: امضای معتبر کافی نیست؛ ردیف نشست باید
-        // موجود و زنده باشد. توکن بدون sid (صدور پیش از 0111) عمداً رد می‌شود.
         if (!payload.sid) {
           throw new AuthError('توکن فاقد شناسهٔ نشست است — ورود دوباره لازم است');
         }
@@ -100,8 +90,6 @@ export function authMiddleware(): MiddlewareHandler<Env> {
         if (!session || session.revoked_at !== null || session.expires_at <= nowIso) {
           throw new AuthError('نشست باطل یا منقضی شده است — ورود دوباره لازم است');
         }
-        /* SEC-12776 (security-003 ممیزی) — اتصال sid↔sub: توکنِ امضاشده با راز مشترک
-           (سناریوی instance-sync/سرقت راز) با sid نشستِ کاربر دیگر پذیرفته نمی‌شود. */
         if (session.staff_id !== payload.sub) {
           throw new AuthError('نشست به کاربر دیگری تعلق دارد — ورود دوباره لازم است');
         }
@@ -158,8 +146,6 @@ export function requireRole(...roles: string[]): MiddlewareHandler<Env> {
 }
 
 export function supervisorGate(audit: { log(entry: { actorId: string; action: string; resourceType: string; resourceId: string; changes?: unknown }): Promise<void> }): MiddlewareHandler<Env> {
-  // ناظر: همهٔ GETهای /api/* باز است؛ هیچ متد نوشتنی (POST/PUT/PATCH/DELETE) عبور نمی‌کند.
-  // فقط ردشدن‌ها audit می‌شوند — لاگِ هر GET سیل audit_log می‌آورد.
   return async (c: Context<Env>, next) => {
     const ctx = c.get('authContext');
     if (!ctx || ctx.role !== 'supervisor') return next();
@@ -178,7 +164,6 @@ export function supervisorGate(audit: { log(entry: { actorId: string; action: st
           changes: { role: { from: null, to: 'supervisor' } }
         });
       } catch {
-        /* نرم — سونامهٔ «ردِ ناظر» حیاتی نیست؛ شکست DB نباید مسیر ۴۰۳ را بشکند */
       }
       throw new ForbiddenError('حساب ناظر فقط خواندنی است — ثبت یا تغییر اطلاعات مجاز نیست');
     }

@@ -1,5 +1,3 @@
-/* architecture-005 (۱.۲۷.۸۴): گروه اعتبارسنجی فایل به @core/shared/file-sanitize رفت —
-   این مسیر فقط سازگاری برای مصرف‌کنندگان درون-دامنه است */
 export {
   estimateBase64Bytes,
   stripDataUrlPrefix,

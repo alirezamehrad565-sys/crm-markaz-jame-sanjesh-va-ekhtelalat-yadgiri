@@ -4,7 +4,7 @@ import { NewStaffSchema, UpdateStaffSchema, LoginSchema } from '../schemas';
 const VALID_BASE = {
   full_name: 'سارا محمدی',
   phone: '09121234567',
-  national_id: '3672818690', // checksum معتبر
+  national_id: '3672818690',
   username: 'sara.m',
   role: 'therapist' as const
 };
@@ -48,8 +48,8 @@ describe('NewStaffSchema', () => {
 
   it('رمز اختیاری است ولی حداقل ۸ نویسه و غیرِفقط-رقمی (۱.۲۷.۸۶)', () => {
     expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '12' }).success).toBe(false);
-    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '12345678' }).success).toBe(false); // فقط رقم
-    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '1234' }).success).toBe(false); // هم کوتاه هم فقط رقم
+    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '12345678' }).success).toBe(false);
+    expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: '1234' }).success).toBe(false);
     expect(NewStaffSchema.safeParse({ ...VALID_BASE, password: 's3cure-pass' }).success).toBe(true);
   });
 });

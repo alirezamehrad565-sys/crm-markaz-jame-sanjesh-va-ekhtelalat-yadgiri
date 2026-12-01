@@ -1,8 +1,3 @@
-/**
- * آزمون مرزی موتور صورت‌بندی — ۱.۲۷.۸۳ (sdt160: بستن testing-007)
- * سطح خالص engine.js: wechslerFromEvent (سه مسیر: engine_output / فیلدهای دستی / همه‌null)،
- * ageYearsFromBirthDate (میلادی/جلالی/خارج بازه) و تک‌منبعی جدول‌های آستانه از __tables.
- */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — باندل خالص موتور صورت‌بندی
 import { wechslerFromEvent, ageYearsFromBirthDate, __tables } from '../engine.js';
@@ -26,7 +21,7 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
     const payload = { vci: { value: '11' }, pri: { value: '8' }, wmi: { value: '9' }, psi: { value: '12' }, fsiq: { value: '98' } };
     const w = wechslerFromEvent(payload) as unknown as WResult;
     expect(w?.snapshot?.fsiq).toBe(98);
-    expect(w?.snapshot?.indexScatter).toBeGreaterThan(0); // پراکندگی گزارش می‌شود (قرارداد)
+    expect(w?.snapshot?.indexScatter).toBeGreaterThan(0);
     expect(w?.snapshot?.indices?.VCI?.scaled).toBe(11);
   });
 
@@ -42,11 +37,11 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
   });
 
   it('ageYearsFromBirthDate — میلادی دقیق با مرز ماه/روز و بازهٔ مجاز', () => {
-    expect(ageYearsFromBirthDate('2018-06-15')).toBe(8);       // تا 2026-11-25 هنوز ۸
-    expect(ageYearsFromBirthDate('2018-05-20')).toBe(8);       // تولد گذشتهٔ سال → ۸
-    expect(ageYearsFromBirthDate('2018-12-31')).toBe(7);       // تولد نیامده → ۷
-    expect(ageYearsFromBirthDate('2025-01-01')).toBe(1);       // کف بازه
-    expect(ageYearsFromBirthDate('2030-01-01')).toBeUndefined(); // آینده → خارج بازه
+    expect(ageYearsFromBirthDate('2018-06-15')).toBe(8);
+    expect(ageYearsFromBirthDate('2018-05-20')).toBe(8);
+    expect(ageYearsFromBirthDate('2018-12-31')).toBe(7);
+    expect(ageYearsFromBirthDate('2025-01-01')).toBe(1);
+    expect(ageYearsFromBirthDate('2030-01-01')).toBeUndefined();
     expect(ageYearsFromBirthDate('نامعتبر')).toBeUndefined();
   });
 
@@ -59,6 +54,6 @@ describe('مرزهای موتور صورت‌بندی (testing-007 — ۱.۲۷.�
 
   it('جدول‌های آستانه از __tables — تک‌منبعِ level/اجماع/سقف نمره', () => {
     const tables = (__tables ?? {}) as Record<string, unknown>;
-    expect(JSON.stringify(tables)).toContain('border'); // LEVEL_THRESHOLDS در جدول‌های افشا‌شده هست
+    expect(JSON.stringify(tables)).toContain('border');
   });
 });

@@ -1,5 +1,3 @@
-// stage-visual.test.ts — آزمون طلایی درون‌مایهٔ دیداری مرحله‌ها (۱.۲۵.۲۳)
-// قواعد: گو همیشه گرم · نوگو همیشه سرد · فقط نمایش · شناسهٔ ناشناخته = محرک authored
 import { describe, expect, it } from 'vitest';
 import { STAGE_VISUALS, stageVisualFor, stageStimViewOf } from '../stages';
 import { stimLabelOf } from '../pure';
@@ -12,9 +10,9 @@ describe('امضای دیداری مرحله‌ها', () => {
     expect(Object.keys(STAGE_VISUALS).sort()).toEqual(['s1', 's2', 's3', 's4', 's5']);
     for (const v of Object.values(STAGE_VISUALS)) {
       expect(v.go.shape).toBeTruthy();
-      expect(v.nogo.shape).not.toBe(v.go.shape); // دو دسته دیداری متمایز
-      expect(WARM).toContain(v.go.color);        // قاعدهٔ رنگ: گو گرم
-      expect(COOL).toContain(v.nogo.color);      // نوگو سرد — پشتوانهٔ کوررنگ‌ها دو نشانه‌ای
+      expect(v.nogo.shape).not.toBe(v.go.shape);
+      expect(WARM).toContain(v.go.color);
+      expect(COOL).toContain(v.nogo.color);
     }
   });
 
@@ -42,7 +40,6 @@ describe('امضای دیداری مرحله‌ها', () => {
     const authored = { shape: 'star', color: 'yellow' };
     expect(stageStimViewOf(authored, true, null)).toEqual(authored);
     expect(stageStimViewOf(undefined, false, 's2')).toEqual({ shape: 'butterfly', color: 'purple' });
-    // برگشتِ کپی — دست‌کاری خروجی به مرحله آسیب نمی‌زند
     const v = stageStimViewOf(authored, true, 's1') as { shape: string };
     v.shape = 'hack';
     expect(STAGE_VISUALS.s1.go.shape).not.toBe('hack');

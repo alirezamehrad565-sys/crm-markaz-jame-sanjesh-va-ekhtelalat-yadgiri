@@ -63,7 +63,7 @@ export function computeAttendanceStats(appointments: Appointment[]): AttendanceS
     for (const s of a.students) {
       switch (s.attendance) {
         case 'present': present++; break;
-        case 'late': late++; break; //
+        case 'late': late++; break;
         case 'absent': absent++; break;
         case 'pending': pending++; break;
         case 'cancelled': cancelled++; break;

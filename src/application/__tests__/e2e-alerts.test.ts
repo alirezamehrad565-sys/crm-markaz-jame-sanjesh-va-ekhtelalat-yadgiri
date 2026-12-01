@@ -1,8 +1,3 @@
-// آزمون‌های هشدار خودکار (ف۵ طرح ارتقا — P0-3 حداقلی):
-// رانش مُهر تلاش/موفقیت → دیگر هیچ هشداری سمت نود نمی‌سازد (م۲۱۰ — مالکیت هشدار CP-channel به
-// شبکهٔ مراکز منتقل شد: CP m9 node-health → channel_alerts) · مُهر ارزیابی باز هم نوشته می‌شود ·
-// سالم → بی‌هشدار · جهش خطاهای مرورگر (قاعدهٔ محلی-نودی) → هشدار · kill-switch → هیچ
-// ساعت «فریز» با مُهرهای دست‌کاری‌شدهٔ settings برقرار می‌شود (هم‌الگوی e2e-health-panel) نه با تایمر ساختگی.
 import { describe, it, expect } from 'vitest';
 import { createTestApp, asRole, silentLogger, MANAGER_ID } from '../../test/harness';
 import { createDb } from '@core/db';
@@ -20,7 +15,6 @@ import {
 
 type App = ReturnType<typeof createTestApp>;
 
-/** لاگ‌ضبط — به‌جای لاگ خاموش، خطاها جمع می‌شوند تا «زنگ‌زدن» قابل ادعا باشد */
 function recordingLogger(scope = 'alerts-it'): Logger & { errors: Array<{ code: string; meta: unknown }> } {
   const base = silentLogger(scope);
   const errors: Array<{ code: string; meta: unknown }> = [];
@@ -59,7 +53,6 @@ describe('هشدار خودکار — رانش مُهر تلاش/موفقیت (�
     const db = createDb(A.env.DB as never);
     await clearSeal(db);
     const now = Date.now();
-    // مُهر تلاش تازه، مُهر موفقیت کهنه — فاصله از آستانهٔ ۶ساعتهٔ درگاه گذشته است
     await setStamp(db, 'cp_sync.last_attempt_at', new Date(now - 1 * 3600_000).toISOString());
     await setStamp(db, 'cp_sync.last_sync_at', new Date(now - 10 * 86_400_000).toISOString());
     await linkManagerChat(db, 'mgr-chat-1');
@@ -70,19 +63,15 @@ describe('هشدار خودکار — رانش مُهر تلاش/موفقیت (�
     const outcome = await runAlertCycle({ db, health, notify: services.notify, logger: log, clientErrorsMax: null });
 
     expect(outcome.disabled).toBe(false);
-    // حکم م۲۱۰: هشدار CP-channel در نود ساخته نمی‌شود — نه پنل، نه لاگ error، نه اعلان مدیر.
-    // مالکیت هشدار شبکهٔ مراکز است (CP m9 node-health → channel_alerts kind='seal_drift').
     expect(outcome.alerts).toHaveLength(0);
     expect(log.errors).toHaveLength(0);
     expect(outcome.enqueued).toBe(0);
 
-    // هیچ ردیف اعلانی برای مدیر صف نشده باشد
     const notif = await db.queryOne<{ id: string }>(
       `SELECT id FROM notifications WHERE recipient = 'mgr-chat-1' LIMIT 1`
     );
     expect(notif).toBeNull();
 
-    // مُهر ارزیابی حتی در صورت صفر هشدار هم باید بنشیند — نشانِ «دیدیم و چیزی نبود»
     expect(await readAlertsSeal(db)).toBeTruthy();
     expect(outcome.evaluated_at).toBeTruthy();
   });
@@ -96,7 +85,6 @@ describe('هشدار خودکار — رانش مُهر تلاش/موفقیت (�
     const health = createHealthService({ db, cpConfigured: true, envName: null });
     const panel = await health.panel();
     expect(panel.alerts).toHaveLength(0);
-    // درگاهِ رانش‌دار در جدول باقی می‌ماند (دادهٔ خام برای عیب‌یابی مدیر) — stale، بدون هیچ پیام هشدار
     const ch = panel.cp_link.channels.find((c) => c.key === 'announcements');
     expect(ch?.state).toBe('stale');
     expect(ch?.success_at).toBeTruthy();
@@ -137,7 +125,6 @@ describe('هشدار خودکار — جهش خطاهای مرورگر', () => {
     expect(panel.alerts[0].severity).toBe('warning');
     expect(panel.alerts[0].message).toContain('۲۴ ساعت');
 
-    // همان داده با پیش‌فرض ۱۰۰: بی‌هشدار — عدد پیش‌فرض از env/پیش‌فرض می‌آید نه از حدس
     const healthDefault = createHealthService({ db, cpConfigured: false, envName: null });
     expect((await healthDefault.panel()).alerts).toHaveLength(0);
   });
@@ -174,10 +161,9 @@ describe('هشدار خودکار — kill-switch و قرارداد مُهر', (
     expect(res1.status).toBe(200);
     const d1 = (res1.body as { data: { alerts: unknown[]; alerts_last_evaluated_at: string | null } }).data;
     expect(Array.isArray(d1.alerts)).toBe(true);
-    expect(d1.alerts).toHaveLength(0); // هارنس: CP خاموش و خطای مرورگری نیست — بی‌هشدار
+    expect(d1.alerts).toHaveLength(0);
     expect(d1.alerts_last_evaluated_at).toBeNull();
 
-    // مُهر ارزیابی بنشینیم → پنل همان را نشان می‌دهد
     const db = createDb(A.env.DB as never);
     const iso = new Date().toISOString();
     await setStamp(db, ALERTS_SEAL_KEY, iso);

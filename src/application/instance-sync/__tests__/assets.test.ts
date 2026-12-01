@@ -1,22 +1,7 @@
-/**
- * فاز D1 (B2) — آزمون دارایی‌های وب ورکر ابری (assets.ts — Workers Static Assets Direct Upload)
- *
- * بدون شبکه — api.cloudflare.com با fetchImpl ماک شبیه‌سازی می‌شود و ترتیب/شکل هر فراخوانی ثبت
- * می‌گردد. بندهای قرارداد مأموریت فاز D1 که این‌جا بسته می‌شوند:
- *   ① شکل manifest — hash ۳۲hex قطعی روی بایت نمونه (برش sha256)، مسیر نرمال با اسلش آغازین و
- *     بک‌اسلش→اسلش، بدون قطعهٔ تکراری
- *   ② گارد حجم — تک‌فایل > ۸MB و مجموع > ۲۰MB → خطای فارسی assets-error، پیش از هر تماس CF
- *   ③ جریان آپلود با API فیک — ترتیب سشن → فقط hashهای داخل buckets → توکن پایانی از آخرین
- *     آپلود؛ multipart شامل hashهای درست با base64 صحیح؛ Authorization هر تماس درست
- *   ④ buckets خالی → همان jwt سشن، بدون هیچ آپلود
- *   ⑤ خطای سشن/آپلود — step مشخص با پیام فارسی؛ قطع شبکه هم جدا
- * عین الگوی provision.test.ts (CF API فیک — هیچ secret/jwt در log نمی‌آید).
- */
 import { describe, it, expect } from 'vitest';
 import { buildAssetManifest, uploadWebAssets } from '../assets';
 import type { WebAssetFile } from '../assets';
 
-// ─── دارایی‌های آزمون ───
 
 const CF_BASE = 'https://api.cloudflare.com/client/v4';
 const TOKEN = 'cf-token-abcdefgh';
@@ -25,7 +10,6 @@ const WORKER_NAME = 'markaz-clinic';
 const SESSION_JWT = 'assets-session-jwt-1';
 const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
 
-/** digest کامل sha256 برای مقایسهٔ مستقل با برش ۳۲hex ماژول */
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -38,11 +22,8 @@ interface RecordedCall {
 }
 
 interface FakeOptions {
-  /** buckets سشن — پیش‌فرض همهٔ hashها در یک bucket */
   buckets?: string[][] | null;
-  /** شکست فیک سشن آپلود دارایی */
   failSession?: boolean;
-  /** شمارهٔ bucket (۱-مبنا) که باید شکست بخورد */
   failUploadAt?: number;
 }
 
@@ -91,7 +72,6 @@ function decodedOf(b64: string): Uint8Array {
   return Uint8Array.from([...atob(b64)].map((ch) => ch.charCodeAt(0)));
 }
 
-// ─── ① شکل manifest ───
 
 describe('buildAssetManifest — شکل و قطعیت', () => {
   const HELLO = enc('hello');
@@ -99,7 +79,7 @@ describe('buildAssetManifest — شکل و قطعیت', () => {
   it('hash = برش ۳۲hex sha256 بایت‌ها (قطعی) و size = بایت', async () => {
     const manifest = await buildAssetManifest([{ path: 'index.html', bytes: HELLO }]);
     expect(Object.keys(manifest)).toEqual(['/index.html']);
-    expect(manifest['/index.html'].hash).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e'); // sha256('hello')
+    expect(manifest['/index.html'].hash).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e');
     expect(manifest['/index.html'].hash).toBe((await sha256Hex(HELLO)).slice(0, 32));
     expect(manifest['/index.html'].size).toBe(HELLO.length);
     for (const entry of Object.values(manifest)) {
@@ -129,7 +109,6 @@ describe('buildAssetManifest — شکل و قطعیت', () => {
   });
 });
 
-// ─── ② گارد حجم — پیش از هر تماس CF ───
 
 describe('گارد حجم — بدون هیچ تماس با کلادفلر', () => {
   it('تک‌فایل بزرگ‌تر از ۸ مگابایت → step assets-size با پیام فارسی و مسیر فایل', async () => {
@@ -149,7 +128,7 @@ describe('گارد حجم — بدون هیچ تماس با کلادفلر', () 
 
   it('مجموع بزرگ‌تر از ۲۰ مگابایت → step assets-size؛ هر فایل زیر سقف تک‌فایل', async () => {
     const fake = makeCfFake();
-    const chunk = new Uint8Array(7 * 1024 * 1024); // ۷ مگابایت — زیر سقف تک‌فایل
+    const chunk = new Uint8Array(7 * 1024 * 1024);
     const out = await uploadWebAssets(
       depsOf(
         [
@@ -170,7 +149,6 @@ describe('گارد حجم — بدون هیچ تماس با کلادفلر', () 
   });
 });
 
-// ─── ③ جریان آپلود با API فیک ───
 
 describe('uploadWebAssets — جریان سشن → bucketها → توکن پایانی', () => {
   const F1: WebAssetFile = { path: 'index.html', bytes: enc('<!doctype html><html><body>وب</body></html>') };
@@ -184,7 +162,7 @@ describe('uploadWebAssets — جریان سشن → bucketها → توکن پا
     const out = await uploadWebAssets({ ...depsOf([F1, F2], fake), log: (m) => logs.push(m) });
     expect(out.ok).toBe(true);
     if (!out.ok) throw new Error('غیرقابل‌دسترس');
-    expect(out.jwt).toBe('assets-upload-jwt-2'); // توکن پایانی از پاسخ آخرین آپلود
+    expect(out.jwt).toBe('assets-upload-jwt-2');
     expect(out.fileCount).toBe(2);
     expect(out.uploadedCount).toBe(2);
     expect(out.manifest).toEqual(manifest);
@@ -193,11 +171,9 @@ describe('uploadWebAssets — جریان سشن → bucketها → توکن پا
       `POST ${CF_BASE}/accounts/${ACCOUNT_ID}/workers/assets/upload?base64=true`,
       `POST ${CF_BASE}/accounts/${ACCOUNT_ID}/workers/assets/upload?base64=true`
     ]);
-    // سشن — Authorization با توکن CF و بدنهٔ JSON با همان manifest
     const session = fake.calls[0];
     expect((session.init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`);
     expect(JSON.parse(String(session.init.body)).manifest).toEqual(manifest);
-    // آپلودها — Authorization با jwt سشن؛ هر part به نام hash و مقدار base64 صحیح
     const uploads = fake.calls.filter((c) => c.url.includes('/workers/assets/upload'));
     const hashToFile = new Map<string, Uint8Array>([
       [manifest['/index.html'].hash, F1.bytes],
@@ -212,7 +188,6 @@ describe('uploadWebAssets — جریان سشن → bucketها → توکن پا
       expect(bytes).toBeTruthy();
       expect(decodedOf(form.get(partHashes[0]) as string)).toEqual(bytes);
     }
-    // redaction — هیچ jwt/توکنی در log نمی‌آید
     for (const line of logs) {
       expect(line).not.toContain(SESSION_JWT);
       expect(line).not.toContain('assets-upload-jwt');
@@ -260,7 +235,6 @@ describe('uploadWebAssets — جریان سشن → bucketها → توکن پا
   });
 });
 
-// ─── ⑤ خطای سشن/آپلود با step مشخص ───
 
 describe('خطاهای آپلود دارایی — step فارسی مشخص', () => {
   const F1: WebAssetFile = { path: 'index.html', bytes: enc('<!doctype html><html></html>') };

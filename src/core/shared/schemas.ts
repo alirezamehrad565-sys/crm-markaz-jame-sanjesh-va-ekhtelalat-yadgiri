@@ -22,6 +22,8 @@ import {
   CLASS_NAME_MAX,
   DAY_NOTE_BODY_MAX,
   EXERCISE_DESCRIPTION_MAX,
+  EXERCISE_AUDIENCES,
+  EXERCISE_DURATION_MAX_MINUTES,
   EXERCISE_FORMATS,
   EXERCISE_PACKAGE_TITLE_MAX,
   EXERCISE_TITLE_MAX,
@@ -84,8 +86,6 @@ import {
 import { isValidIranianNationalId, normalizeNationalId } from './national-id';
 import { isOnGrid, tehranTodayYmd } from './time';
 
-// zod4 — z.uuid() فقط UUID استاندارد RFC 9562 می‌پذیرد (نسخهٔ ۱..۸ + واریانت 89ab)؛
-// برای حفظ رفتار zod3 روی داده‌های موجود D1 و فیکسچرها (مثل seedهای «۱۱۱…») همان پذیرش باز با regex بازتولید شد
 const UUID_LOOSE_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 export const UuidSchema = z.string().regex(UUID_LOOSE_RE, 'شناسه معتبر نیست');
 
@@ -148,9 +148,6 @@ export const NewAppointmentSchema = z
     }
   );
 
-/* ۱.۲۷.۱۴ — بلوک نوبت سنجش (خواست کارفرما): بازهٔ رزرو مدیر برای سنجش با درمانگران درگیر؛
-   در این بازه ثبت/جابه‌جایی نوبتِ درمانگر/منشی سد سخت می‌خورد (assertNoAssessmentBlockInRange
-   در appointment-core). دقیقه‌ها «از نیمه‌شب تهران» — هم‌واژگان مرکز ساعات کاری. */
 export const AssessmentBlockCreateSchema = z
   .object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید شکل YYYY-MM-DD باشد'),
@@ -164,9 +161,6 @@ export const AssessmentBlockCreateSchema = z
     path: ['end_minute']
   });
 
-/* ۱.۲۷.۱۵ — پچ کارت نوبت سنجش (خواست کارفرما: کارت درگ‌پذیر به‌ازای هر درمانگر):
-   جابه‌جایی روز/ساعت، کش‌دادن پایان، جابه‌جایی به ستون درمانگر دیگر و نوشتن جزئیات —
-   با قفل خوش‌بینانهٔ نسخه (هم‌الگوی UpdateAppointmentSchema). */
 export const AssessmentBlockPatchSchema = z
   .object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید شکل YYYY-MM-DD باشد').optional(),
@@ -201,7 +195,6 @@ export const CancelAppointmentSchema = z.object({
 });
 
 export const CopyWeekSchema = z.object({
-  /* ۱.۲۷.۴۸ — کپی هفته بر پایهٔ شنبه (مرز هفتهٔ تقویم) */
   source_week_start: TehranYmdSchema,
   target_week_start: TehranYmdSchema,
   staff_id: UuidSchema.optional(),
@@ -325,7 +318,7 @@ const StaffUsernameSchema = z
   .trim()
   .min(STAFF_USERNAME_MIN, `نام کاربری باید حداقل ${STAFF_USERNAME_MIN} نویسه باشد`)
   .max(STAFF_USERNAME_MAX, 'نام کاربری بیش از حد طولانی است')
-  .regex(/^[A-Za-z0-9._-]+$/, 'نام کاربری فقط حروف لاتین، عدد و نقطه، خط تیره و زیرخط مجاز است' /* S9-03: تطویل از متن حذف شد؛ رجکس آن را نمی‌پذیرفت */);
+  .regex(/^[A-Za-z0-9._-]+$/, 'نام کاربری فقط حروف لاتین، عدد و نقطه، خط تیره و زیرخط مجاز است');
 
 const StaffPhoneSchema = z
   .string()
@@ -338,10 +331,8 @@ export const StaffPasswordSchema = z
   .string()
   .min(STAFF_PASSWORD_MIN, `رمز باید حداقل ${STAFF_PASSWORD_MIN} نویسه باشد`)
   .max(STAFF_PASSWORD_MAX, 'رمز بیش از حد طولانی است')
-  /* ۱.۲۷.۸۶ — فقط-رقمی ممنوع: حدس رمز عددی کوتاه چندثانیه‌ای است (الگوی رمز پیش‌فرض کهنه) */
   .regex(/\D/, 'رمز نمی‌تواند فقط رقم باشد');
 
-// ناظر فقط نام کاربری + رمز: تلفن/کد ملی اختیاری‌اند و فقط برای بقیهٔ نقش‌ها الزام می‌شوند
 export const NewStaffSchema = z
   .object({
     full_name: z.string().min(2, 'نام باید حداقل ۲ نویسه باشد').max(200),
@@ -353,7 +344,7 @@ export const NewStaffSchema = z
     notify_enabled: z.boolean().optional()
   })
   .superRefine((v, ctx) => {
-    if (v.role === 'supervisor') return; // ناظر بدون کد ملی/تلفن ساخته می‌شود
+    if (v.role === 'supervisor') return;
     if (!v.phone) {
       ctx.addIssue({ code: 'custom', path: ['phone'], message: 'شماره تلفن برای این نقش الزامی است' });
     }
@@ -478,12 +469,8 @@ export const ReplaceCenterHoursSchema = z.object({
   items: z.array(WorkingHourRangeSchema).max(70, 'حداکثر ۷۰ بازه در هفته مجاز است')
 });
 
-/* ۱.۲۵.۵۷ — سقف متن «دربارهٔ مرکز» بات؛ رشتهٔ خالی = بازگشت به متن پیش‌فرض */
 export const BOT_ABOUT_MAX = 1500;
 
-/* ۱.۲۵.۵۷ — توکن بات بله مستقیم از کاربر: یا ثبت توکن تازه یا پاک‌کردن.
-   توکن بله شکل «123456:AA...» دارد — حداقل طول ۲۰ و فقط نویسه‌های امن.
-   پاسخ GET هرگز توکن را برنمی‌گرداند؛ audit فقط «configured» را ثبت می‌کند. */
 export const BotTokenUpdateSchema = z.union([
   z.object({
     token: z
@@ -510,7 +497,6 @@ export const UpdateSettingsSchema = z.object({
     .max(65, 'نام کاربری بات حداکثر ۶۴ نویسه است')
     .regex(/^@?[A-Za-z0-9_]*$/, 'نام کاربری بات فقط حروف لاتین، رقم و خط زیر است')
     .optional(),
-  /* ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ رشتهٔ خالی = بازگشت به متن پیش‌فرض سامانه */
   bot_about: z
     .string()
     .max(BOT_ABOUT_MAX, `متن «دربارهٔ مرکز» حداکثر ${BOT_ABOUT_MAX} نویسه است`)
@@ -540,7 +526,7 @@ export const UpdateSettingsSchema = z.object({
           const hasFrom = typeof v.from === 'string' && v.from.length > 0;
           const hasTo = typeof v.to === 'string' && v.to.length > 0;
           if (hasFrom !== hasTo) {
-            ctx.addIssue({ code: 'custom', message: 'هر دو تاریخ «از» و «تا» باید با هم وارد شوند' }); // zod4 — ZodIssueCode حذف شده
+            ctx.addIssue({ code: 'custom', message: 'هر دو تاریخ «از» و «تا» باید با هم وارد شوند' });
             return;
           }
           if (hasFrom && hasTo) {
@@ -562,7 +548,7 @@ export const UpdateSettingsSchema = z.object({
 });
 
 const ScoringWeightField = z
-  .number({ error: 'وزن باید عدد باشد' }) // zod4
+  .number({ error: 'وزن باید عدد باشد' })
   .int('وزن باید عدد صحیح باشد')
   .min(0, 'وزن نمی‌تواند منفی باشد')
   .max(10000, 'وزن حداکثر ۱۰۰۰۰ است');
@@ -580,7 +566,7 @@ export const ScoringWeightsSchema = z.object({
   formRefs: ScoringWeightField,
   base_action: ScoringWeightField,
   admin_cap: z
-    .number({ error: 'سقف باید عدد باشد' }) // zod4
+    .number({ error: 'سقف باید عدد باشد' })
     .int('سقف باید عدد صحیح باشد')
     .min(0, 'سقف نمی‌تواند منفی باشد')
     .max(100000, 'سقف حداکثر ۱۰۰۰۰۰ است')
@@ -620,7 +606,6 @@ export const ReplaceStudentTagsSchema = z.object({
   tag_ids: z.array(UuidSchema).max(MAX_TAGS_PER_STUDENT, `حداکثر ${MAX_TAGS_PER_STUDENT} برچسب مجاز است`)
 });
 
-// پیوند درخت هدف با پروفایل دانش‌آموز؛ اعتبار کلید در سرویس (درخت در کد است، همان قرارداد)
 export const ReplaceStudentFocusSchema = z.object({
   focus_keys: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف مجاز است')
 });
@@ -698,7 +683,6 @@ export const UpdateKnowledgeSchema = z.object({
   published: z.boolean().optional()
 });
 
-// ─── کلر بوک مرکز ───
 const ClearbookYmdSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید در قالب میلادی YYYY-MM-DD ذخیره شود');
 
 export const ClearbookTagsSchema = z
@@ -775,7 +759,6 @@ export const TeacherReportSchema = z.object({
   text: z.string().trim().min(2, 'متن گزارش حداقل ۲ نویسه است').max(2000)
 });
 
-// پیام آزاد به خانواده (هم‌شکل گزارش معلم؛ گیرنده: گفتگوهای متصل خانواده)
 export const FamilyReportSchema = z.object({
   student_id: UuidSchema,
   text: z.string().trim().min(2, 'متن پیام حداقل ۲ نویسه است').max(2000)
@@ -995,6 +978,8 @@ export const ChangeSpecialNeedSchema = z.object({
 
 export const ExerciseFormatSchema = z.enum(EXERCISE_FORMATS);
 
+export const ExerciseAudienceSchema = z.enum(EXERCISE_AUDIENCES);
+
 export const ExerciseFileSchema = z.object({
   filename: z.string().trim().min(1, 'نام فایل الزامی است').max(200, 'نام فایل حداکثر ۲۰۰ نویسه است'),
   mime_type: z.string().trim().min(3, 'نوع فایل الزامی است').max(120),
@@ -1022,10 +1007,22 @@ export const NewExerciseSchema = z.object({
     .nullable()
     .optional(),
   tag_ids: z.array(UuidSchema).max(10, 'حداکثر ۱۰ برچسب برای هر تمرین').optional().default([]),
-  // کلیدهای درخت هدف (پردازش اطلاعات/کارکردهای اجرایی)؛ اعتبار کلید در سرویس بررسی می‌شود
   focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت').optional().default([]),
   co_created_by: UuidSchema.nullable().optional(),
   published: z.boolean().optional().default(true),
+  audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین').optional().default([]),
+  duration_minutes: z
+    .number()
+    .int('مدت باید عدد صحیحِ دقیقه باشد')
+    .min(1, 'مدت حداقل ۱ دقیقه است')
+    .max(EXERCISE_DURATION_MAX_MINUTES, `مدت حداکثر ${EXERCISE_DURATION_MAX_MINUTES} دقیقه است`)
+    .nullable()
+    .optional(),
+  method: z.string().trim().max(4000, 'روش اجرا بیش از ۴۰۰۰ نویسه است').nullable().optional(),
+  materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
+  easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+  harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+  execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional(),
   file: ExerciseFileSchema.nullable().optional()
 });
 
@@ -1052,14 +1049,26 @@ export const UpdateExerciseSchema = z
       .nullable()
       .optional(),
     tag_ids: z.array(UuidSchema).max(10, 'حداکثر ۱۰ برچسب برای هر تمرین').optional(),
-    // جایگزینی کامل پیوندهای هدف؛ نبودن فیلد یعنی بدون تغییر
     focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت').optional(),
     co_created_by: UuidSchema.nullable().optional(),
-    published: z.boolean().optional()
+    published: z.boolean().optional(),
+    audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین').optional(),
+    duration_minutes: z
+      .number()
+      .int('مدت باید عدد صحیحِ دقیقه باشد')
+      .min(1, 'مدت حداقل ۱ دقیقه است')
+      .max(EXERCISE_DURATION_MAX_MINUTES, `مدت حداکثر ${EXERCISE_DURATION_MAX_MINUTES} دقیقه است`)
+      .nullable()
+      .optional(),
+    method: z.string().trim().max(4000, 'روش اجرا بیش از ۴۰۰۰ نویسه است').nullable().optional(),
+    materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
+    easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+    harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+    execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional()
   })
   .strip()
   .refine(
-    (v) => v.title !== undefined || v.description !== undefined || v.format !== undefined || v.external_url !== undefined || v.tag_ids !== undefined || v.focus !== undefined || v.co_created_by !== undefined || v.published !== undefined,
+    (v) => v.title !== undefined || v.description !== undefined || v.format !== undefined || v.external_url !== undefined || v.tag_ids !== undefined || v.focus !== undefined || v.co_created_by !== undefined || v.published !== undefined || v.audience !== undefined || v.duration_minutes !== undefined || v.method !== undefined || v.materials !== undefined || v.easier !== undefined || v.harder !== undefined || v.execution_note !== undefined,
     { message: 'حداقل یک فیلد برای ویرایش لازم است' }
   );
 
@@ -1142,10 +1151,8 @@ export const CreateExerciseBatchSchema = z
 
 export const SCREENING_NAME_MAX = 80;
 export const SCREENING_TAGS_MAX = 12;
-/* ۱.۲۵.۵۷ — نمرهٔ آمادگی تحصیلی از ۳۴ است (خواست کارفرما: فرم اصلی ۳۴ آیتمی است) */
 export const SCREENING_READINESS_MIN = 0;
 export const SCREENING_READINESS_MAX = 34;
-/* ۱.۲۵.۵۷ — فیلد اختیاری «توضیحات» سنجش روزانه */
 export const SCREENING_NOTE_MAX = 500;
 
 const ScreeningTagSchema = z
@@ -1154,8 +1161,6 @@ const ScreeningTagSchema = z
   .min(1, 'برچسب خالی مجاز نیست')
   .max(60, 'برچسب حداکثر ۶۰ نویسه است');
 
-/* ۱.۲۵.۵۰ — دو فیلد اختیاری ثبت روزانه: تاریخ تولد (میلادی YYYY-MM-DD، نمایش شمسی سمت کلاینت)
-   و نمرهٔ آمادگی تحصیلی (۰..۱۰۰) — هر دو null-پذیر؛ خالی = ثبت‌نشده */
 const ScreeningBirthDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ تولد باید به قالب YYYY-MM-DD باشد');
@@ -1212,9 +1217,6 @@ export const ScreeningQuerySchema = z.object({
   tag: z.string().trim().max(800).optional()
 });
 
-/* ─── نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد» (v1.27.33 — INTAKE-DESIGN §۳.۵) ───
- * تنها الزام ثبت، انتخاب یکی از گزینه‌های ۱ تا ۷ است؛ اتیسم/نمرات/مشاهدات چهار دادهٔ مستقل‌اند
- * و هیچ تفسیر یا محاسبهٔ خودکاری روی نمرات اعمال نمی‌شود. */
 export const IqEvaluationCreateSchema = z.object({
   result_option: z
     .number()
@@ -1228,22 +1230,14 @@ export const IqEvaluationCreateSchema = z.object({
   clinical_observations: z.string().max(2000, 'مشاهدات بالینی حداکثر ۲۰۰۰ نویسه است').optional()
 });
 
-/* ─── معرفی به مرکز از فرم عمومی خانواده/معلم (v1.27.33 — REFERRAL-DESIGN.md) ───
- * خانواده دقیقاً یک کودک می‌فرستد؛ معلم تا سقف REFERRAL_CHILDREN_MAX در یک ثبت دسته‌ای. */
 export const ReferralChildSchema = z.object({
   first_name: z.string().trim().min(2, 'نام کودک حداقل ۲ نویسه است').max(80, 'نام کودک حداکثر ۸۰ نویسه است'),
   birth_date: TehranYmdSchema.nullish(),
-  /* تاریخ تولد شمسیِ تایپی از فرم عمومی — سرویس با jalaliToGregorianYmd به میلادی می‌بَرد؛
-     تبدیل در یک نقطهٔ سمت سرور تا الگوریتم مشترکِ تست‌شدهٔ سامانه تک‌منبع بماند
-     ۱.۲۷.۶۱ — فرم عمومی برای «خالی» null می‌فرستد (قرارداد صفحه)؛ این فیلدها nullish‌اند
-     وگرنه گام آخرِ رفرال با «expected string, received null» رد می‌شد؛ سرویس از قبل null را می‌فهمد */
   birth_date_text: z.string().trim().max(20, 'تاریخ تولد حداکثر ۲۰ نویسه است').nullish(),
   school_text: z.string().trim().max(120).nullish(),
   grade_text: z.string().trim().max(40).nullish(),
   class_text: z.string().trim().max(40).nullish(),
   concern_category: z.enum(REFERRAL_CATEGORIES).nullish(),
-  /* تلفن ولیّ هر کودک — در ثبت دسته‌ای معلم به‌ازای هر ردیف جدا می‌آید؛
-     در ثبت خانواده خود معرف همان ولیّ است و از referrer_phone استفاده می‌شود */
   guardian_phone: GuardianPhoneSchema.nullish(),
   concern_tags: z
     .array(z.string().trim().min(2).max(40))
@@ -1253,12 +1247,9 @@ export const ReferralChildSchema = z.object({
   concern_text: z.string().trim().max(REFERRAL_CONCERN_MAX).nullish(),
   prior_eval: z.boolean().nullish(),
   prior_eval_note: z.string().trim().max(300).nullish(),
-  /* ۱.۲۷.۳۶ — فرم تکمیلی وضعیت خانواده زیر هر دانش‌آموز (اختیاری؛ «نمی‌دانم» ارسال نمی‌شود) */
   family_culture: z.enum(REFERRAL_FAMILY_LEVELS).nullish(),
   family_finance: z.enum(REFERRAL_FAMILY_LEVELS).nullish(),
   family_cooperation: z.enum(REFERRAL_FAMILY_LEVELS).nullish(),
-  /* ۱.۲۷.۴۶ — «سطح مالی و فرهنگی خانواده» (فیلد ترکیبی مسیر معلم؛ خواست کارفرما) —
-     معلم یک ارزیابی کلی می‌دهد؛ فرهنگی/مالی جدا فقط از فرم تکمیلی خانواده پر می‌شود */
   family_liv: z.enum(REFERRAL_FAMILY_LEVELS).nullish()
 });
 
@@ -1267,7 +1258,6 @@ export const PublicReferralSubmissionSchema = z
     role: z.enum(['family', 'teacher'], { message: 'نقش معرف باید خانواده یا معلم باشد' }),
     referrer_name: z.string().trim().min(2, 'نام معرف حداقل ۲ نویسه است').max(80, 'نام معرف حداکثر ۸۰ نویسه است'),
     referrer_phone: GuardianPhoneSchema,
-    /* ۱.۲۷.۶۱ — مسیر معلم هم برای «بدون مدرسه/پایه/کلاس» null می‌فرستد */
     school_text: z.string().trim().max(120).nullish(),
     grade_text: z.string().trim().max(40).nullish(),
     class_text: z.string().trim().max(40).nullish(),
@@ -1277,8 +1267,6 @@ export const PublicReferralSubmissionSchema = z
       .min(1, 'حداقل یک کودک لازم است')
       .max(REFERRAL_CHILDREN_MAX, `حداکثر ${REFERRAL_CHILDREN_MAX} کودک در هر ثبت`)
   })
-  /* ۱.۲۷.۴۶ — در مسیر معلم، دو فیلد وضعیت خانواده برای «هر» دانش‌آموز الزامی است
-     (خواست کارفرما: همکاری خانواده + سطح مالی‌فرهنگی — خوراک KPI صندوق ورودی) */
   .superRefine((v, ctx) => {
     if (v.role !== 'teacher') return;
     v.children.forEach((c, i) => {
@@ -1303,8 +1291,6 @@ export const ReferralRejectSchema = z.object({
     .max(REFERRAL_REJECT_REASON_MAX, `دلیل رد حداکثر ${REFERRAL_REJECT_REASON_MAX} نویسه است`)
 });
 
-/* ─── فرم‌ساز تعاملی عمومی (v1.27.34 — REFERRAL-DESIGN §A) ───
- * بلوک‌ها JSON شِمادارند؛ select/multi حداقل دو گزینه و note (صفحهٔ آگاهی) متن لازم دارد. */
 export const FormBlockSchema = z
   .object({
     kind: z.enum(['text', 'longtext', 'number', 'phone', 'select', 'multi', 'yes_no', 'note'], {

@@ -1,19 +1,13 @@
 import { api } from '../api.js';
-import { fa, formatJalaliDateTime, sizeLabel } from '../format.js'; /* ۱.۲۵.۰۲ — یکسان‌سازی sizeLabel */
+import { fa, formatJalaliDateTime, sizeLabel } from '../format.js';
 import { el, icon, toast, toastError, loadingState, errorState, skeletonState, flashNode } from '../ui.js';
 
-// ─── پشتیبان‌گیری و بازیابی + ارسال به آیدی بله — فقط مدیر مرکز ───
-// مکانیک: گرفتن یک فایل JSON از کل داده‌ها + بازیابی جایگزینی‌کل با دو گارد امنیتی
-// (گام ۱: فایل اطمینان از وضعیت فعلی — گام ۲: تایپ عبارت تأیید)
-// : همان فایل پشتیبان با ربات بله به مقصدهای انتخابی (آیدی‌های عددی ذخیره‌شده)
-// فرستاده می‌شود؛ ارسال خودکار شبانه هم اختیاری و قابل خاموش/روشن کردن است.
 
 const CONFIRM_WORD = 'بازیابی';
 const LAST_BACKUP_KEY = 'cs.lastBackupAt';
 const MAX_FILE_BYTES = 60 * 1024 * 1024;
 const BALE_SEND_CAP_TEXT = 'فایل‌های پیوستی اگر روی‌هم از حدود ۴۸ مگابایت بیشتر شوند برای بله زیاد است — در آن حالت از «دریافت فایل پشتیبان» استفاده کنید.';
 
-// ارقام فارسی/عربی → لاتین (برای فیلد آیدی بله)
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 function normalizeDigits(input) {
@@ -49,7 +43,6 @@ function backupFileName() {
 }
 
 function isoOfAudit(value) {
-  // created_at دفتر ثبت به شکل «2026-10-23 15:00:00» است — به ISO برمی‌گردانیم
   if (!value) return null;
   const iso = value.includes('T') ? value : value.replace(' ', 'T');
   return iso.endsWith('Z') ? iso : `${iso}Z`;
@@ -74,16 +67,13 @@ function section(title, iconName, hint, ...children) {
   );
 }
 
-// ─── بخش «ارسال پشتیبان به بله» با مقصد انتخابی ───
-// سه کارت داخلی: (۱) مدیریت مقصدها (آیدی‌های عددی بله)، (۲) ارسال دستی به تیک‌خوردها،
-// (۳) پشتیبان خودکار شبانه. ذخیره = PUT /api/backup/delivery؛ ارسال = POST /api/backup/send
 function drawDelivery(delivery) {
   let botReady = Boolean(delivery.bot_ready);
   const state = {
     destinations: (delivery.destinations || []).map((d) => ({ ...d })),
     auto: { ...delivery.auto_send }
   };
-  const refs = { autoOn: null, autoFiles: null }; // عناصر زندهٔ بخش ارسال خودکار
+  const refs = { autoOn: null, autoFiles: null };
 
   const root = el('div', { class: 'settings-section', style: { marginBottom: 'var(--sp-4)' } });
 
@@ -101,7 +91,7 @@ function drawDelivery(delivery) {
         return el('label', {
           style: {
             display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', cursor: 'pointer',
-            padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--line)', borderRadius: 'var(--radius-xs)', /* fallback و ۸px خام (S10-29) */
+            padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--line)', borderRadius: 'var(--radius-xs)',
             fontSize: 'var(--fs-sm)', marginTop: 'var(--sp-2)'
           }
         }, c, ` ${d.label || 'بدون نام'} (${d.chat_id})${d.active ? '' : ' — غیرفعال'}`);
@@ -111,7 +101,6 @@ function drawDelivery(delivery) {
   function build() {
     const box = el('div', {});
 
-    // سرگروه + هشدار توکن
     box.appendChild(el('h3', {}, icon('send', 18), ' ', 'ارسال پشتیبان به بله (آیدی انتخابی)'));
     box.appendChild(el('p', { class: 'hint-text' },
       'فایل پشتیبان با ربات مرکز مستقیماً به آیدی بلهٔ انتخابی‌تان فرستاده می‌شود — لازم نیست چیزی دانلود و جابه‌جا کنید. اول آیدی‌های موردنظر را در «مدیریت مقصدها» ذخیره کنید؛ بعد هر بار مقصدهای همان ارسال را تیک بزنید. فایل پشتیبان اطلاعات حساس دارد — آیدی گرو‌ه‌ها را فقط به افراد مطمئن بدهید.'));
@@ -120,7 +109,6 @@ function drawDelivery(delivery) {
         icon('alert', 16), ' توکن ربات بله هنوز روی سرور تنظیم نشده است — تا وقتی «BALE_BOT_TOKEN» ست نشود، ارسال انجام نمی‌شود.'));
     }
 
-    // ── ۱) مدیریت مقصدها ──
     const rowsBox = el('div', {});
     function renderRows() {
       rowsBox.replaceChildren();
@@ -179,7 +167,6 @@ function drawDelivery(delivery) {
       addBtn, ' ', saveBtn
     ));
 
-    // ── ۲) ارسال دستی به تیک‌خوردها ──
     const sendChecksBox = el('div', {});
     chipCheckList([], false, 'send').forEach((n) => sendChecksBox.appendChild(n));
     const sendFilesInp = el('input', { type: 'checkbox' });
@@ -229,7 +216,6 @@ function drawDelivery(delivery) {
       sendResultBox
     ));
 
-    // ── ۳) پشتیبان خودکار شبانه ──
     const autoOnInp = el('input', { type: 'checkbox', checked: state.auto.enabled });
     const autoChecksBox = el('div', {});
     chipCheckList(state.auto.destination_ids, true, 'auto').forEach((n) => autoChecksBox.appendChild(n));
@@ -271,7 +257,6 @@ function smallText(...children) {
   return el('div', { style: { fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginTop: 'var(--sp-1)' } }, ...children);
 }
 
-/* UX-ممیزی: گارد تعلیق — درخواست‌های کند به خطای قابل‌اقدام با «تلاش دوباره» تبدیل می‌شوند */
 function withTimeout(p, ms, message) {
   return Promise.race([
     p,
@@ -280,7 +265,6 @@ function withTimeout(p, ms, message) {
 }
 
 export async function renderBackup(container) {
-  /* UX-ممیزی الگوی ۷: اسکلت به‌جای اسپینر تنها + سقف زمانی تا صفحه برای همیشه «در حال خواندن» نماند */
   container.replaceChildren(skeletonState('list', 5));
 
   let status = null;
@@ -291,44 +275,35 @@ export async function renderBackup(container) {
     return;
   }
 
-  // تنظیمات ارسال به بله (اگر خطا خورد، بقیهٔ پنل کار می‌کند)
   let delivery = null;
   let deliveryErr = null;
   try {
     delivery = (await api.get('/api/backup/delivery')).data;
   } catch (err) {
     delivery = null;
-    deliveryErr = err; /* S10-27: شکست بی‌صدا نباشد — مدیر فکر می‌کند تنظیم نشده */
+    deliveryErr = err;
   }
 
-  // ستون فرم ۷۲۰px وسط‌چین RTL — هم‌قانون نماهای فرم‌محور (settings)
   const wrap = el('div', { style: { maxWidth: '720px', marginInline: 'auto' } });
 
-  // سربرگ استاندارد نما — هم‌قانون بقیهٔ نماها (page-head__title/page-head__desc)
   wrap.appendChild(el('div', { class: 'page-head' },
     el('h2', { class: 'page-head__title' }, 'پشتیبان‌گیری و بازیابی'),
     el('p', { class: 'page-head__desc' }, 'یک فایل از همهٔ اطلاعات مرکز بگیرید، به آیدی بله بفرستید یا روز نیاز دوباره برنشانید — هر گام حساس با تأیید فارسی همراه است.')
   ));
 
-  // ─── توضیح دوستانه ───
   wrap.appendChild(section('پشتیبان‌گیری چیست؟', 'info',
     'این بخش از همهٔ اطلاعات مرکز (دانش‌آموزها، جلسه‌ها، فرم‌ها، اعلان‌ها و…) یک نسخهٔ ذخیره به شکل یک فایل می‌گیرد. اگر روزی چیزی خراب شد یا اشتباهی پاک شد، همان فایل را دوباره داخل سامانه برمی‌گردانید و همه‌چیز به جای خودش برمی‌گردد.',
     el('p', { class: 'hint-text' },
       'پیشنهاد: هفته‌ای یک‌بار (و همیشه قبل از تغییرهای بزرگ) پشتیبان بگیرید و فایل را جای امنی مثل رایانهٔ شخصی یا حافظهٔ جدا نگه دارید. فایل پشتیبان اطلاعات حساس دارد — جایی نگذارید که دیگران ببینند.')
   ));
 
-  // ─── وضعیت داده‌ها ───
-  // ۱.۲۳.۰: چیپ «آخرین دریافت پشتیبان» مرجع زنده شد — بعد از دانلود درجا به‌روز می‌شود
-  // (reload کل صفحه که فقط برای همین چیپ بود حذف شد)
   const lastAt = localStorage.getItem(LAST_BACKUP_KEY);
   const lastChip = el('span', { class: 'chip' },
     lastAt ? `آخرین دریافت پشتیبان در این مرورگر: ${formatJalaliDateTime(lastAt)}` : 'در این مرورگر هنوز پشتیبانی گرفته نشده — با «دریافت فایل پشتیبان» اولین نسخه را بگیرید');
 
-  /* F8: به‌روزرسانی چیپ «آخرین دریافت» یک مسیر مشترک — هم دانلود عادی، هم پشتیبانِ اطمینانِ گام ۱ بازیابی
-     (پیش‌تر گام ۱ فقط localStorage می‌نوشت و چیپ ثانیه‌ها بعد «هرگز پشتیبانی گرفته نشده» نشان می‌داد) */
   function touchLastChip() {
     lastChip.textContent = `آخرین دریافت پشتیبان در این مرورگر: ${formatJalaliDateTime(localStorage.getItem(LAST_BACKUP_KEY))}`;
-    flashNode(lastChip); // — ۱.۲۳.۰: به‌جای reload کل صفحه، همان چیپ درجا با فلش توجه
+    flashNode(lastChip);
   }
 
   wrap.appendChild(section('وضعیت داده‌ها', 'dashboard', null,
@@ -338,7 +313,7 @@ export async function renderBackup(container) {
       el('span', { class: 'chip' }, `${fmtNum(status.totalRows)} ردیف اطلاعات`),
       lastChip
     ),
-    (status.recent ?? []).length > 0 /* F9: قرارداد سرور بدون گارد نباشد */
+    (status.recent ?? []).length > 0
       ? el('div', { style: { marginTop: 'var(--sp-3)' } },
           el('h4', { style: { fontSize: 'var(--fs-sm)', margin: '0 0 var(--sp-2)' } }, 'رویدادهای اخیر پشتیبان‌گیری:'),
           ...status.recent.map((r) => smallText(
@@ -348,7 +323,6 @@ export async function renderBackup(container) {
           smallText('تا این‌جا رویدادی ثبت نشده است — پس از اولین دریافت یا ارسال پشتیبان، رویدادها همین‌جا می‌آیند.'))
   ));
 
-  // ─── دریافت پشتیبان ───
   let includeFiles = false;
   const filesCheck = el('input', { type: 'checkbox' });
   filesCheck.addEventListener('change', () => { includeFiles = filesCheck.checked; });
@@ -360,7 +334,7 @@ export async function renderBackup(container) {
     try {
       await downloadBackup(includeFiles);
       toast('فایل پشتیبان دانلود شد — جای امنی نگه‌اش دارید', 'success');
-      touchLastChip(); /* F8 */
+      touchLastChip();
       downloadBtn.disabled = false;
       downloadBtn.replaceChildren(icon('download', 18), ' دریافت فایل پشتیبان');
     } catch (err) {
@@ -376,12 +350,9 @@ export async function renderBackup(container) {
     downloadBtn
   ));
 
-  // ─── ارسال پشتیبان به آیدی بله (مقصد انتخابی) ───
   if (delivery) wrap.appendChild(drawDelivery(delivery));
-  else if (deliveryErr) wrap.appendChild(errorState(deliveryErr, renderBackup)); /* S10-27 */
+  else if (deliveryErr) wrap.appendChild(errorState(deliveryErr, renderBackup));
 
-  // ─── بازیابی ───
-  /* کنترل فارسی فایل (S10-30): input[type=file] خام رندر نمی‌شود — دکمهٔ انتخاب + input پنهان + سطر وضعیت */
   const fileInput = el('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'انتخاب فایل پشتیبان برای بازیابی', style: { display: 'none' } });
   const filePickBtn = el('button', { class: 'btn btn--primary', type: 'button', onclick: () => fileInput.click() },
     icon('archive', 16), ' انتخاب فایل پشتیبان…');
@@ -424,7 +395,6 @@ export async function renderBackup(container) {
       resetFileRow();
       return;
     }
-    // بررسی سمت سامانه — بدون هیچ نوشتنی
     let summary;
     try {
       summary = (await api.post('/api/backup/inspect', parsed)).data;
@@ -444,7 +414,7 @@ export async function renderBackup(container) {
       .join(' — ');
 
     const state = { safetyDownloaded: false };
-    const wordInput = el('input', { type: 'text', placeholder: `عبارت «${CONFIRM_WORD}» را اینجا تایپ کنید`, 'aria-label': `برای بازیابی، عبارت «${CONFIRM_WORD}» را تایپ کنید`, style: { width: '100%', marginTop: 'var(--sp-2)' } }); /* S10-30 */
+    const wordInput = el('input', { type: 'text', placeholder: `عبارت «${CONFIRM_WORD}» را اینجا تایپ کنید`, 'aria-label': `برای بازیابی، عبارت «${CONFIRM_WORD}» را تایپ کنید`, style: { width: '100%', marginTop: 'var(--sp-2)' } });
     const restoreBtn = el('button', { class: 'btn btn--danger', disabled: true, style: { marginTop: 'var(--sp-3)' } },
       icon('alert', 16), ' بازیابی را شروع کن');
     const safetyBtn = el('button', { class: 'btn', style: { marginTop: 'var(--sp-3)' } },
@@ -463,7 +433,7 @@ export async function renderBackup(container) {
         step2.style.display = 'block';
         safetyBtn.replaceChildren(icon('check', 16), ' پشتیبان وضعیت فعلی گرفته شد');
         toast('فایل اطمینان دانلود شد — نگه‌اش دارید', 'success');
-        touchLastChip(); /* F8: چیپ «آخرین دریافت» همین‌جا هم زنده شود */
+        touchLastChip();
       } catch (err) {
         toastError(err);
         safetyBtn.disabled = false;
@@ -511,9 +481,9 @@ export async function renderBackup(container) {
           ? null
           : el('div', { style: { color: 'var(--error)', fontWeight: 600, marginTop: 'var(--sp-2)' } },
               'این فایل با نسخهٔ فعلی سامانه هم‌خوان نیست و بازیابی انجام نمی‌شود: ',
-              ...(summary.problems ?? []).flatMap((p, i) => [i > 0 ? '؛ ' : '', p]), /* F9: قرارداد سرور بدون گارد نباشد */
+              ...(summary.problems ?? []).flatMap((p, i) => [i > 0 ? '؛ ' : '', p]),
               '. اگر فایل پشتیبان از نسخهٔ خیلی قدیمی سامانه است، با مدیر فنی سامانه تماس بگیرید.'),
-        el('ul', { style: { margin: 'var(--sp-2) 0 0', paddingRight: 'var(--sp-4)', fontSize: 'var(--fs-sm)', lineHeight: 'var(--lh-relaxed)' } }, /* */
+        el('ul', { style: { margin: 'var(--sp-2) 0 0', paddingRight: 'var(--sp-4)', fontSize: 'var(--fs-sm)', lineHeight: 'var(--lh-relaxed)' } },
           el('li', {}, `نسخهٔ سامانهٔ وقت پشتیبان: ${summary.app_version}`),
           el('li', {}, `زمان گرفتن پشتیبان: ${summary.created_at && summary.created_at !== '—' ? formatJalaliDateTime(summary.created_at) : '—'}`),
           el('li', {}, `${fa(summary.tableCount)} جدول، ${fmtNum(summary.totalRows)} ردیف`),

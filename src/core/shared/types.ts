@@ -35,13 +35,10 @@ export interface AuthContext {
   email: string;
   role: StaffRole;
   displayName: string;
-  /** شناسهٔ نشست فعال (0111) — فقط در مسیر توکن سشن؛ خروج با آن ردیف را ابطال می‌کند */
   sessionId?: string;
 }
 
 export interface ConflictWarning {
-  /* ۱.۲۷.۱۵ — نوع سوم «assessment_block»: نوبت به بازهٔ رزرو سنجش برخورد (بلوک سنجش نوبتِ
-     موجودِ روی مبدأ ندارد — فیلدهای existing/appointmentId فقط برای overlap پر می‌شوند) */
   type: 'overlap' | 'assessment_block';
   appointmentId?: string;
   staffId: string;
@@ -63,8 +60,8 @@ export interface AppointmentStudent {
 export interface Appointment {
   id: string;
   staffId: string;
-  startAt: string; // زمان ISO UTC از سرور
-  endAt: string;   // زمان ISO UTC از سرور
+  startAt: string;
+  endAt: string;
   status: AppointmentStatus;
   sessionType?: import('./constants').SessionTypeKey | null;
   note: string | null;
@@ -86,9 +83,8 @@ export interface NewAppointmentInput {
 }
 
 export interface CopyWeekInput {
-  /* ۱.۲۷.۴۸ — قرارداد صادقانه: هفتهٔ برنامه از شنبه است (تقویم UI)؛ نام قدیمی sourceMonday دروغ می‌گفت */
-  sourceWeekStart: string; // شنبهٔ هفتهٔ مبدأ — YYYY-MM-DD
-  targetWeekStart: string; // شنبهٔ هفتهٔ مقصد — YYYY-MM-DD
+  sourceWeekStart: string;
+  targetWeekStart: string;
   staffId?: string;
   dryRun?: boolean;
 }
@@ -115,7 +111,7 @@ export interface AttendanceStats {
   late: number;
   pending: number;
   cancelled: number;
-  absenceRate: number; // عدد بین ۰ و ۱
+  absenceRate: number;
 }
 
 export interface PaginationMeta {
@@ -137,38 +133,38 @@ export type NotificationTemplateId = (typeof NOTIFICATION_TEMPLATES)[number];
 export interface TemplateVars {
   studentName?: string;
   staffName?: string;
-  dateYmd?: string;   // YYYY-MM-DD تهران
-  timeLabel?: string; // HH:MM تهران
+  dateYmd?: string;
+  timeLabel?: string;
   clinicName?: string;
-  code?: string;      // کد اتصال بات
+  code?: string;
   chatId?: string;
   extra?: string;
-  oldDateYmd?: string;    // زمان قبلی برای «تغییر نوبت»
+  oldDateYmd?: string;
   oldTimeLabel?: string;
-  studentsLine?: string;  // فهرست نام دانش‌آموزان نوبت (برای پیام کارمند)
-  announcementTitle?: string; // عنوان اعلان مدیر
-  className?: string;     // نام کلاس مدرسه
-  teacherName?: string;   // نام معلم مدرسه
-  name?: string;          // نام کارمند/شخص متصل‌شده
-  roleLine?: string;      // خط سمت («سمت: همکار (متخصص)»)
-  studentNames?: string;  // فهرست نام دانش‌آموزان پیام لغو بات
-  taskTitle?: string;     // عنوان کار داخلی واگذارشده
-  exerciseTitle?: string; // عنوان تمرین
-  dueYmd?: string;        // تاریخ بازسنجی (YYYY-MM-DD)
-  phone?: string;         // شمارهٔ تماس مرکز (bot_contact)
-  aboutText?: string;     // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» از تنظیمات (bot_about)
-  list?: string;          // فهرست چندخطی آماده (bot_public_files/bot_class_activity)
-  actLink?: string;       // ۱.۲۷.۳۸ — لینک صفحهٔ عمومی تمرین‌ها و کارت‌های آماده (bot_activities)
-  refLink?: string;       // ۱.۲۷.۳۸ — لینک فرم عمومی معرفی (bot_activities)
-  count?: string;         // شمارش فارسی (bot_pending_homework)
-  title?: string;         // عنوان فایل/گزارش (bot_doc_received)
-  senderName?: string;    // نام فرستنده (homework_graded)
-  mode?: string;          // حالت مخاطب فایل‌های آموزشی (staff/class/guest/parent_empty)
-  filename?: string;      // نام فایل ارسال‌شده (bot_file_sent)
-  formTitle?: string;     // عنوان چک‌لیست/فرم (bot_checklist_result)
-  score?: string;         // امتیاز فارسی (bot_checklist_result)
-  band?: string | null;   // باند تحلیل چک‌لیست (bot_checklist_result)
-  feedback?: string;      // بازخورد تصحیح تکلیف (homework_graded)
+  studentsLine?: string;
+  announcementTitle?: string;
+  className?: string;
+  teacherName?: string;
+  name?: string;
+  roleLine?: string;
+  studentNames?: string;
+  taskTitle?: string;
+  exerciseTitle?: string;
+  dueYmd?: string;
+  phone?: string;
+  aboutText?: string;
+  list?: string;
+  actLink?: string;
+  refLink?: string;
+  count?: string;
+  title?: string;
+  senderName?: string;
+  mode?: string;
+  filename?: string;
+  formTitle?: string;
+  score?: string;
+  band?: string | null;
+  feedback?: string;
 }
 
 export interface NotificationRecord {
@@ -238,8 +234,8 @@ export interface ClassBotLinkRecord {
 }
 
 export interface CenterHourRange {
-  weekday: number;      // 0 = شنبه … 6 = جمعه
-  startMinute: number;  // دقیقه از نیمه‌شب تهران
+  weekday: number;
+  startMinute: number;
   endMinute: number;
 }
 
@@ -281,7 +277,7 @@ export interface CenterSettings {
   clinicPhone: string;
   notifyBatchHour: number;
   botUsername: string;
-  botAbout: string; // ۱.۲۵.۵۷ — متن «دربارهٔ مرکز» بات؛ خالی = متن پیش‌فرض سامانه
+  botAbout: string;
   meta: {
     baleConfigured: boolean;
     webhookEnabled: boolean;
@@ -306,7 +302,7 @@ export interface TagRef {
   color: string | null;
 }
 
-export type SearchEntityType = 'student' | 'staff' | 'school' | 'tag' | 'waitlist' | 'doc'; // + اسناد
+export type SearchEntityType = 'student' | 'staff' | 'school' | 'tag' | 'waitlist' | 'doc';
 
 export interface SearchItem {
   type: SearchEntityType;
@@ -333,9 +329,9 @@ export interface DispatchSummary {
 }
 
 export interface ReminderEnqueueSummary {
-  horizonFrom: string;  // زمان ISO UTC از سرور
-  horizonTo: string;    // زمان ISO UTC از سرور
-  considered: number;   // جفت‌های نوبت×دانش‌آموز بررسی‌شده
+  horizonFrom: string;
+  horizonTo: string;
+  considered: number;
   enqueued: number;
   duplicates: number;
   skippedDisabled: number;
@@ -348,24 +344,17 @@ export interface AppBindings {
   ENV: string;
   CF_ACCESS_TEAM_DOMAIN: string;
   AUTH_SECRET?: string;
-  /** SEC-12776 (security-002) — impersonation dev فقط با «۱» باز می‌شود؛ از .dev.vars که هرگز کامیت/دیپلوی نمی‌شود */
   DEV_IMPERSONATION?: string;
-  /** ف۵ (P2-15) — سقف نوشتنی per-IP در دقیقه روی /api/*؛ رشتهٔ «۰» = خاموش (پارس در @app/http/rate-limit) */
   API_RATE_LIMIT_PER_MIN?: string;
-  /** security-008 (۱.۲۷.۷۸) — سقف GETهای توکن‌دار عمومی (/m/:token و /api/m/*) per-IP در دقیقه؛ رشتهٔ «۰» = خاموش */
   API_TOKEN_GET_RATE_LIMIT_PER_MIN?: string;
-  /** EXP-7 — سقف درخواست نودی per-node در دقیقه روی /node/pull|push|reconcile؛ رشتهٔ «۰» = خاموش (پارس در node-sync/service) */
   NODE_RATE_LIMIT_PER_MIN?: string;
-  /** ENG-4 (۱.۲۶.۴) — نشانی /health ورکر بازی‌ها؛ فقط در موتور محلی بسته می‌شود (config.mjs) — تولید وب غایب */
   GAMES_HEALTH_URL?: string;
-  /** ۱.۲۷.۲۱ — نشانی LAN سرور محلی (رشتهٔ JSON: IPهای دستگاه + پورت‌های واقعی بوت از lan.mjs)؛ adapter دسکتاپ می‌سازد — تولید وب غایب */
   LAN_INFO?: string;
 }
 
 export interface AppVariables {
   authContext: AuthContext;
   logger: Logger;
-  /** ف۵ (P2-13) — شناسهٔ همبستگی درخواست (`req-<uuid>`)؛ در هدر X-Request-Id و پاکت خطا هم می‌آید */
   requestId: string;
 }
 
@@ -379,9 +368,9 @@ export interface DashboardStaffCard {
 }
 
 export interface DashboardTodayCards {
-  date: string; // روزِ تهران به شکل YYYY-MM-DD
-  rangeStartAt: string; // زمان ISO UTC از سرور
-  rangeEndAt: string;   // زمان ISO UTC از سرور
+  date: string;
+  rangeStartAt: string;
+  rangeEndAt: string;
   appointments: {
     total: number;
     scheduled: number;
@@ -406,15 +395,15 @@ export interface DashboardTodayCards {
 }
 
 export interface DashboardSummaryDay {
-  date: string; // روزِ تهران به شکل YYYY-MM-DD
+  date: string;
   total: number;
   scheduled: number;
   cancelled: number;
 }
 
 export interface DashboardPeriodSummary {
-  from: string; // روزِ تهران به شکل YYYY-MM-DD
-  to: string;   // روزِ تهران به شکل YYYY-MM-DD
+  from: string;
+  to: string;
   appointments: {
     total: number;
     scheduled: number;
@@ -452,7 +441,7 @@ export interface DashboardScreeningGoalItem {
 }
 
 export interface DashboardScreeningGoal {
-  todayYmd: string; // روزِ تهران به شکل YYYY-MM-DD
+  todayYmd: string;
   jalaliYear: number;
   todayCount: number;
   weekCount: number;
@@ -487,7 +476,7 @@ export interface ApiKeyCreated {
 }
 
 export interface ReportDayPoint {
-  date: string; // روزِ تهران به شکل YYYY-MM-DD
+  date: string;
   total: number;
   cancelled: number;
 }
@@ -497,7 +486,7 @@ export interface ReportStaffRow {
   staffName: string;
   role: StaffRole;
   sessions: number;
-  hours: number;       // ساعت اعشاری
+  hours: number;
   cancelled: number;
 }
 
@@ -529,8 +518,8 @@ export interface PeriodReport {
     total: number;
     scheduled: number;
     cancelled: number;
-    cancellationRate: number; // عدد بین ۰ و ۱
-    hours: number;            // مجموع ساعت جلسات برنامه‌ریزی‌شده
+    cancellationRate: number;
+    hours: number;
     avgPerDay: number;
   };
   attendance: {
@@ -548,7 +537,7 @@ export interface PeriodReport {
     leave: number;
     sick: number;
     unmarked: number;
-    attendanceRate: number; // (present + late) / کل ثبت‌شده‌ها
+    attendanceRate: number;
   };
   newStudents: number;
   byDay: ReportDayPoint[];
@@ -722,7 +711,7 @@ export interface StaffAttendanceRecord {
   staffId: string;
   staffName: string;
   role: StaffRole;
-  date: string; // YYYY-MM-DD به وقت تهران (میلادی؛ نمایش جلالی در UI)
+  date: string;
   status: StaffAttendanceStatus;
   note: string | null;
   updatedAt: string;
@@ -753,7 +742,7 @@ export interface StaffAttendancePersonSummary {
 
 export interface DayNote {
   id: string;
-  date: string; // YYYY-MM-DD به وقت تهران
+  date: string;
   body: string;
   createdBy: string;
   creatorName: string;
@@ -777,7 +766,7 @@ export interface WorkingDayAppointment {
   note: string | null;
   version: number;
   students: WorkingDayAppointmentStudent[];
-  sessionType?: string | null; /* ۱.۲۵.۰: نوع جلسه روی بورد روز کاری — قبلاً SELECT نمی‌شد و چیپ نوع هرگز رندر نمی‌شد */
+  sessionType?: string | null;
 }
 
 export interface WorkingDayStaffColumn {

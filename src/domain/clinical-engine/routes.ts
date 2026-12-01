@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { AppHono } from '@core/shared';
-import { TehranYmdSchema } from '@core/shared'; // تاریخ بازهٔ گزارش با قالب YYYY-MM-DD
+import { TehranYmdSchema } from '@core/shared';
 import { getAuthContext, requireRole, resolveSessionSecret } from '@core/auth';
-import { verifyFamilySheetToken, renderFamilySheetPage, sheetErrorPage } from './family-sheet'; // ۱.۲۷.۲۷ — M4 برگهٔ پیشرفت خانواده
+import { verifyFamilySheetToken, renderFamilySheetPage, sheetErrorPage } from './family-sheet';
 import type { ClinicalEngineService } from './service';
 import {
   DECISION_NOTE_MAX,
@@ -39,35 +39,31 @@ export const ClinicalPathCreateSchema = z
     template_key: z.string().min(4).max(TEMPLATE_KEY_MAX).nullish(),
     note: z.string().max(DECISION_NOTE_MAX).nullish(),
     exercise_ids: z.array(z.string().min(1)).max(20).nullish(),
-    goal: z.string().max(PATHWAY_GOAL_MAX).nullish() // هدف اندازه‌پذیر (اختیاری)
+    goal: z.string().max(PATHWAY_GOAL_MAX).nullish()
   })
   .superRefine((v, ctx) => {
     if (!v.target_key && !v.template_key) {
       ctx.addIssue({
-        code: 'custom', // zod4 — ZodIssueCode حذف شده
+        code: 'custom',
         message: 'هدف درمانی یا قالب مسیر لازم است',
         path: ['target_key']
       });
     }
   });
 
-// کارتِ جلسه: متن + تیک انجام + پیوند اختیاری به بانک تمرین + پیوند اختیاری به مدخل کتابخانهٔ مداخلات
 export const PathSessionItemSchema = z.object({
   type: z.enum(PATHWAY_ITEM_TYPES),
   text: z.string().min(1).max(PATHWAY_SESSION_ITEM_TEXT_MAX),
   done: z.boolean().nullish(),
   link_id: z.string().regex(/^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/, 'شناسهٔ تمرین نامعتبر است').nullish(),
-  // فرمت کلید مدخل: «lib-<هدف>-<۸ نویسه» — اعتبارِ «منتشرشده بودن» در سرویس با تزریق کتابخانه چک می‌شود
-  entry_key: z.string().trim().max(64).regex(/^[a-z0-9][a-z0-9_-]{2,63}$/, 'کلید مدخل کتابخانه نامعتبر است').nullish()
 });
 
 export function itemInputsToDomain(items: z.infer<typeof PathSessionItemSchema>[] | null | undefined): PathSessionItem[] | null | undefined {
   if (items === undefined) return undefined;
   if (items === null) return null;
-  return items.map((it) => ({ type: it.type, text: it.text, done: it.done ?? false, linkId: it.link_id ?? null, entryKey: it.entry_key ?? null }));
+  return items.map((it) => ({ type: it.type, text: it.text, done: it.done ?? false, linkId: it.link_id ?? null }));
 }
 
-// جلسهٔ قالب: هدف/معیار اختیاری از zod به شکل دامنه
 export function templateSessionInputsToDomain(sessions: z.infer<typeof PathwayTemplateSessionSchema>[] | null | undefined) {
   if (sessions === undefined) return undefined;
   if (sessions === null) return null;
@@ -86,13 +82,12 @@ export const PathSessionAddSchema = z.object({
   items: z.array(PathSessionItemSchema).max(PATHWAY_SESSION_ITEMS_MAX).nullish()
 });
 
-export const PathSessionFidelitySchema = z.object({ // وفاداری اجرا: سه بولی
+export const PathSessionFidelitySchema = z.object({
   protocol: z.boolean(),
   homework: z.boolean(),
   parent: z.boolean()
 });
 
-// حسابرسی موردی دو-ارزیاب
 export const CaseAuditCreateSchema = z.object({
   student_id: z.string().min(8),
   reviewer_a: z.string().min(2).max(80),
@@ -110,7 +105,7 @@ export const PathSessionUpdateSchema = z.object({
   outcome: z.string().max(PATHWAY_SESSION_CRITERION_MAX).nullish(),
   note: z.string().max(PATHWAY_SESSION_NOTE_MAX).nullish(),
   items: z.array(PathSessionItemSchema).max(PATHWAY_SESSION_ITEMS_MAX).nullish(),
-  fidelity: PathSessionFidelitySchema.nullish() // 
+  fidelity: PathSessionFidelitySchema.nullish()
 });
 
 export const PathwayTemplateSessionSchema = z.object({
@@ -120,7 +115,6 @@ export const PathwayTemplateSessionSchema = z.object({
   items: z.array(PathSessionItemSchema).max(PATHWAY_SESSION_ITEMS_MAX)
 });
 
-// جابه‌جایی جلسات مسیر: ترتیب کامل شناسه‌ها
 export const SessionsReorderSchema = z.object({
   session_ids: z.array(z.string().min(1)).min(1).max(200)
 });
@@ -148,7 +142,6 @@ export const PathwayTemplateCreateSchema = PathwayTemplateUpsertSchema.extend({
   key: z.string().regex(PATHWAY_TEMPLATE_KEY_RE, 'کلید قالب: ۴ تا ۶۰ نویسهٔ لاتین کوچک، رقم یا خط تیره')
 });
 
-// پرسش گزارش دوره‌ای طرح درمان: from/to اختیاری (YYYY-MM-DD)؛ غیبت هر دو یعنی کل دوره
 export const PathwayReportQuerySchema = z
   .object({
     from: TehranYmdSchema.nullish(),
@@ -160,23 +153,20 @@ export const PathwayReportQuerySchema = z
     }
   });
 
-// پرسش فهرست پراپ‌ها: فیلتر اختیاری سنجه + ملاک تسلط (۱۵۰۰)؛ coerce برای ورود عدد از query string
 export const PathProbeListQuerySchema = z.object({
   metric: z.string().trim().min(1).max(PATH_PROBE_METRIC_MAX).optional(),
   threshold: z.coerce.number().finite().min(1).max(100).optional()
 });
 
-// ثبت پراپ پیشروی: سنجه/واحد/یادداشت رشتهٔ تریم‌شده، اندازهٔ ۰..۱۰۰۰۰، مهر ISO با آفست اختیاری
 export const PathProbeAddSchema = z.object({
   metric: z.string().trim().min(2).max(PATH_PROBE_METRIC_MAX),
   value: z.number().finite().min(0).max(PATH_PROBE_VALUE_MAX),
   unit: z.string().trim().min(1).max(PATH_PROBE_UNIT_MAX).nullish(),
   session_id: z.string().min(1).nullish(),
-  taken_at: z.iso.datetime({ offset: true }).nullish(), // zod4 — z.iso.datetime جای z.string().datetime()
+  taken_at: z.iso.datetime({ offset: true }).nullish(),
   note: z.string().trim().max(PATH_PROBE_NOTE_MAX).nullish()
 });
 
-// اصلاح پراپ: هر کلیدی غایب باشد یعنی مقدار قبلی دست‌نخورده (درس عبور nullish عیناً)
 export const PathProbeUpdateSchema = z.object({
   value: z.number().finite().min(0).max(PATH_PROBE_VALUE_MAX).nullish(),
   unit: z.string().trim().min(1).max(PATH_PROBE_UNIT_MAX).nullish(),
@@ -198,7 +188,7 @@ export const ClinicalPathDecisionSchema = z
   });
 
 export const PathGoalSchema = z.object({
-  goal: z.string().max(PATHWAY_GOAL_MAX).nullish() // متن هدف SMART؛ null یعنی حذف هدف
+  goal: z.string().max(PATHWAY_GOAL_MAX).nullish()
 });
 
 export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngineService): void {
@@ -214,25 +204,18 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
-  /* ۱.۲۵.۰۵ — صورت‌بندی مورد: مسیری که فرانت‌اند (کارت «جمع‌بندی تشخیصی» در تحلیل بالینی)
-     از همیشه صدا می‌زد ولی تا امروز هیچ سرویس‌دهنده‌ای نداشت (۴۰۴ بی‌صدا). نقش‌ها عیناً
-     هم‌تراز clinical-insights است؛ ناظر (فقط-خواندن) مانند تفسیر بالینی مشمول نمی‌شود. */
   app.get('/api/students/:id/case-formulation', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const data = await service.getCaseFormulation(c.req.param('id'), actor);
     return c.json({ data }, 200);
   });
 
-  /* ۱.۲۷.۲۶ — M3 POLISH-3: روایت بالینی پرونده — تجمیع فقط‌خواندنی «فرضیهٔ موتور ← کمیته ← مسیر ← پراپ»؛
-     نقش‌ها عیناً هم‌تراز case-formulation است (ناظر مانند تفسیر بالینی مشمول نمی‌شود). */
   app.get('/api/students/:id/clinical-narrative', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const data = await service.getClinicalNarrative(c.req.param('id'), actor);
     return c.json({ data }, 200);
   });
 
-  /* ۱.۲۷.۲۷ — M4 POLISH-3: پیوند برگهٔ پیشرفت خانواده — کارمند مجاز می‌سازد؛ صفحهٔ بدون auth با
-     توکن امضاشدهٔ HS256 (scope: family-sheet، انقضای ۱۸۰ روز) — فقط مسیر/جلسه/پراپ همان بچه. */
   app.post('/api/students/:id/progress-sheet-link', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const secret = await resolveSessionSecret(c.env);
@@ -278,7 +261,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 201);
   });
 
-  // هدف‌گذاری/ویرایش هدف مسیر پس از ساخت (SMART)
   app.patch('/api/clinical-paths/:id/goal', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PathGoalSchema.parse(await c.req.json<unknown>());
@@ -286,7 +268,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
-  // اعتبارسنجی بیرونی: KPIها (فقط مدیر) + حسابرسی موردی
   app.get('/api/validation-kpis', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const data = await service.getValidationKpis(actor);
@@ -300,7 +281,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
-  /* M6 POLISH-3 (۱.۲۷.۲۹) — POST هم‌راستا با دکمهٔ UI (canAudit = manager/secretary): منشی هم ثبت می‌کند */
   app.post('/api/case-audits', requireRole('manager', 'secretary'), async (c) => {
     const actor = getAuthContext(c);
     const body = CaseAuditCreateSchema.parse(await c.req.json<unknown>());
@@ -311,13 +291,11 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 201);
   });
 
-  // کارت‌های قبلی تیم (کتابخانهٔ استفادهٔ مجدد — حذف دوباره‌کاری)
   app.get('/api/clinical-cards', requireRole('manager', 'therapist'), async (c) => {
     const data = await service.listRecentCards();
     return c.json({ data }, 200);
   });
 
-  // گزارش دوره‌ای طرح درمان: تجمیع جلسات/کارت‌ها با بازهٔ اختیاری — فقط‌خواندنی
   app.get('/api/clinical-paths/:id/report', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const q = PathwayReportQuerySchema.parse({ from: c.req.query('from') ?? null, to: c.req.query('to') ?? null });
@@ -343,7 +321,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
-  // ─── پراپ‌های پیشروی مسیر (سری زمانی سنجه‌ها) ───
   app.post('/api/clinical-paths/:id/probes', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PathProbeAddSchema.parse(await c.req.json<unknown>());
@@ -368,7 +345,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
   app.patch('/api/clinical-paths/:id/probes/:pid', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PathProbeUpdateSchema.parse(await c.req.json<unknown>());
-    // فیلدهای اختیاری عیناً عبور می‌کنند: کلید غایب = دست‌نخوردن مقدار قبلی
     const data = await service.updatePathProbe(
       c.req.param('id'),
       c.req.param('pid'),
@@ -378,7 +354,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
-  // ─── قالب‌های مسیر (بازگردانی از باندل اصلی) ───
   app.get('/api/pathway-templates', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const data = await service.listPathTemplates();
     return c.json({ data }, 200);
@@ -396,7 +371,7 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
         protocol: body.protocol ?? null,
         targetKey: body.target_key ?? null,
         steps: body.steps ?? null,
-        sessions: templateSessionInputsToDomain(body.sessions) ?? null, // در ساخت، غایب = خالی
+        sessions: templateSessionInputsToDomain(body.sessions) ?? null,
         active: body.active ?? null
       },
       actor
@@ -416,7 +391,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
         protocol: body.protocol,
         targetKey: body.target_key,
         steps: body.steps,
-        // عیناً عبور: sessions غایب یعنی جلسات قبلی دست‌نخورده (مثل قبل از بازسازی)
         sessions: templateSessionInputsToDomain(body.sessions),
         active: body.active
       },
@@ -425,7 +399,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 200);
   });
 
-  // ─── جلسات مسیر (پروتکل جلسه‌به‌جلسه) ───
   app.post('/api/clinical-paths/:id/sessions', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PathSessionAddSchema.parse(await c.req.json<unknown>());
@@ -437,7 +410,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
     return c.json({ data }, 201);
   });
 
-  // جابه‌جایی جلسات (درگ‌ودراپ) — ترتیب کامل با یک فراخوان
   app.post('/api/clinical-paths/:id/sessions/reorder', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = SessionsReorderSchema.parse(await c.req.json<unknown>());
@@ -448,8 +420,6 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
   app.patch('/api/clinical-paths/:id/sessions/:sid', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PathSessionUpdateSchema.parse(await c.req.json<unknown>());
-    // فیلدهای اختیاری عیناً عبور می‌کنند: کلید غایب = دست‌نخوردن مقدار قبلی
-    // (اصلاح باگ : «?? null» باعث می‌شد toggle وضعیت، هدف/یادداشت جلسه را پاک کند)
     const data = await service.updatePathSession(
       c.req.param('id'),
       c.req.param('sid'),
@@ -461,7 +431,7 @@ export function registerClinicalEngineRoutes(app: AppHono, service: ClinicalEngi
         outcome: body.outcome,
         note: body.note,
         items: itemInputsToDomain(body.items),
-        fidelity: body.fidelity // عیناً عبور: کلید غایب = undefined = دست‌نخوردن قبلی (قرارداد)
+        fidelity: body.fidelity
       },
       actor
     );

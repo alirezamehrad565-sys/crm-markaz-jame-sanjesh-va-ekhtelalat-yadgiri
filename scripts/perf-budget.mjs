@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// گات بودجهٔ کارایی (پیش‌پرواز دیپلوی)
-// پیل بوت (گراف استاتیک app.js) و CSS بحرانی و فونت‌ها را با سقف‌های scripts/perf-budget.json می‌سنجد.
-// الگوی ratchet: سقف‌ها از خط پایه شروع می‌شوند و فقط سفت‌تر می‌شوند.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -26,7 +23,6 @@ function importsOf(file) {
   return out;
 }
 
-// — گراف بوت: از app.js فقط ایمپورت‌های استاتیک (dynamic import یعنی chunk تنبل — خارج از بوت)
 const eager = new Set();
 const q = [resolve(JS_DIR, 'app.js')];
 while (q.length) {
@@ -36,8 +32,6 @@ while (q.length) {
   for (const spec of importsOf(file)) q.push(resolve(dirname(file), spec));
 }
 
-// — : اگر باندل کلاینت ساخته شده، سنجهٔ واقعی بوت = خروجی dist (باندل + چانک‌های لحظهٔ بوت)
-//   وگرنه (dev/نخستین build) همان گراف منبع بالا معیار است.
 const MANIFEST = resolve(PUB, 'assets/dist/build-manifest.json');
 let distBoot = null;
 if (existsSync(MANIFEST)) {
@@ -46,7 +40,6 @@ if (existsSync(MANIFEST)) {
     const names = [mf.boot, ...(mf.bootImports ?? [])];
     const missing = names.filter((n) => !existsSync(resolve(PUB, 'assets/dist', n)));
     if (missing.length) fail(`مانیفست باندل با dist هم‌خوان نیست — فایل نیست: ${missing.join(', ')} (build-client را دوباره اجرا کنید)`);
-    // تازگی: index.html باید به boot همین مانیفست ارجاع دهد
     const htmlRef = readFileSync(resolve(PUB, 'index.html'), 'utf8');
     if (!htmlRef.includes(`/assets/dist/${mf.boot}`)) fail(`index.html به boot فعلی (${mf.boot}) ارجاع نمی‌دهد — build-client را دوباره اجرا کنید`);
     distBoot = { names, boot: mf.boot };
@@ -77,18 +70,15 @@ if (distBoot) {
     vendorInBoot = vendorInBoot || /xlsx/i.test(f);
   }
 }
-// — CSS بحرانی: همان‌هایی که index.html در head می‌بندد
 const html = readFileSync(resolve(PUB, 'index.html'), 'utf8');
 const cssFiles = [...html.matchAll(/href="(\/assets\/css\/[^?"]+)/g)].map((m) => resolve(PUB, `.${m[1]}`));
 let cssGz = 0;
 for (const f of cssFiles) cssGz += gzipSync(readFileSync(f), { level: 9 }).length;
 
-// — فونت‌ها (woff2 خودش فشرده است؛ بایت خام می‌شماریم)
 const fontDir = resolve(PUB, 'assets/fonts');
 let fontsRaw = 0;
 for (const f of readdirSync(fontDir)) if (f.endsWith('.woff2')) fontsRaw += readFileSync(resolve(fontDir, f)).length;
 
-// — جداسازی وندور سنگین: xlsx هرگز نباید در گراف بوت باشد (vendorInBoot بالا در هر دو شاخه پر می‌شود)
 
 const rows = [
   ['boot_js_gz', bootGz, BUDGETS.boot_js_gz, 'بایت gzip'],
@@ -113,7 +103,7 @@ console.log(`   (بوت: ${bootCount} فایل · ${(bootRaw / 1024).toFixed(0)}
 
 if (red) {
   console.error('✋ بودجهٔ کارایی: سقف شکسته شد — سقف‌ها در scripts/perf-budget.json (فرار اضطراری در دیپلوی: --skip-perf).');
-  process.exitCode = 1; // خروج نرم تا stdout کامل بریزد
+  process.exitCode = 1;
 } else {
   console.log('   بودجهٔ کارایی: ✓');
 }

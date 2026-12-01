@@ -1,6 +1,4 @@
-// الگوی format-front.test.ts — فایل public/assets/js خارج از include تایپ‌اسکریپت است؛ import با @ts-ignore.
-
-// @ts-ignore — فایل.js فرانت، خارج از include تایپ‌اسکریپت است
+// @ts-ignore
 import { buildFeedbackSheet, feedbackSheetTextOf } from '../../public/assets/js/feedback-sheet.js';
 
 const STUDENT = { firstName: 'آوا', lastName: 'کریمی' };

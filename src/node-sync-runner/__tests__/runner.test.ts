@@ -1,8 +1,3 @@
-/**
- * rust-f9 + rust-f11 — آزمون زمان‌بند سینک فرانت‌اند (runner.ts)
- * fetch تزریق‌شده؛ انبار پیشرفت در حافظه — همان قرارداد نرم drill §۳-۱۱.
- * rust-f11: آزمون‌های pushNow (outbox موتور محلی → client.push → ابر) در describe جدا.
- */
 import { describe, it, expect } from 'vitest';
 import { createNodeSyncRunner, SYNC_STATUS_KEY, PUSH_WATERMARK_KEY } from '../runner';
 import type { SyncStatusV1 } from '../runner';
@@ -10,7 +5,6 @@ import type { NodeSyncStore, NodePullItem } from '../../node-sync-client/client'
 
 type FetchCall = { url: string; init: RequestInit };
 
-/** آیتم outbox آزمون — هم‌شکل قرارداد GET /api/internal/sync/outbox */
 type OutboxFixture = { id: string; domain: string; at: string | null; payload: Record<string, unknown> };
 
 function memStore(): NodeSyncStore & { dump: () => Map<string, string> } {
@@ -26,7 +20,6 @@ function pullItem(id: string, domain: string): NodePullItem {
   return { id, domain, updated_at: '2026-11-12T00:00:00Z', payload: { title: id } };
 }
 
-/** کلود مک دوصفحه‌ای + مسیر استقرار ضبط‌شده + outbox/push نود (rust-f11) */
 function makeFetch(opts?: {
   pullStatus?: number;
   ingestStatus?: number;
@@ -35,7 +28,6 @@ function makeFetch(opts?: {
   outboxItems?: OutboxFixture[];
   outboxGeneratedAt?: string;
   pushStatus?: number;
-  /** پرتاب خطا به‌جای پاسخ — برای مسیر network_error نرم */
   throwOn?: 'outbox' | 'push';
 }) {
   const calls: FetchCall[] = [];
@@ -109,11 +101,9 @@ describe('node-sync-runner (rust-f9)', () => {
     expect(ingests).toHaveLength(2);
     expect((ingests[0].init.headers as Record<string, string>).Authorization).toBe('Bearer sess-token');
     const page2 = JSON.parse(String(ingests[1].init.body)) as { items: NodePullItem[] };
-    expect(page2.items[0].id).toBe('k1'); // صفحهٔ دوم = آیتم بعد از cursor
-    // cursor در انبار پیشرفت پیش رفته و در انتها خالی شده (پایان صفحه‌ها) — کلید استاندارد client
+    expect(page2.items[0].id).toBe('k1');
     const cursorKey = `nodesync:cursor:${['announcements', 'library', 'packages'].sort().join('+')}`;
     expect(store.dump().get(cursorKey)).toBe('');
-    // وضعیت موفق ثبت شده است
     const st = JSON.parse(store.dump().get(SYNC_STATUS_KEY) ?? '{}') as SyncStatusV1;
     expect(st.v).toBe(1);
     expect(st.last_ok_at).toBeTruthy();
@@ -127,9 +117,9 @@ describe('node-sync-runner (rust-f9)', () => {
     const runner = createNodeSyncRunner({ baseUrl: 'http://cloud.test', nodeCode: 'DESKTOP:t1', nodeKey: 'nk', progressStorage: store, fetchFn: fetch, tokenProvider: () => null });
     const out = await runner.syncNow();
     const ingests = calls.filter((c) => c.url.includes('/ingest'));
-    expect(ingests.length).toBeGreaterThan(0); // درخواست استقرار رخ می‌دهد — گارد سختِ توکن حذف شد
+    expect(ingests.length).toBeGreaterThan(0);
     const h = ((ingests[0].init.headers ?? {}) as Record<string, string>);
-    expect(h['Authorization']).toBeUndefined(); // بدون توکن — کوکی نشست هم‌مبدأ مسیر احراز است
+    expect(h['Authorization']).toBeUndefined();
     expect(out.status).not.toBe('ingest_error');
   });
 
@@ -141,7 +131,7 @@ describe('node-sync-runner (rust-f9)', () => {
     expect(out.status).toBe('http_error');
     expect(calls.filter((c) => c.url.includes('/ingest'))).toHaveLength(0);
     const cursorKey = `nodesync:cursor:${['announcements', 'library', 'packages'].sort().join('+')}`;
-    expect(store.dump().get(cursorKey) ?? null).toBeNull(); // هیچ okای نبوده — cursor هرگز نوشته نشده
+    expect(store.dump().get(cursorKey) ?? null).toBeNull();
     expect(runner.status().last_error).toContain('HTTP 500');
   });
 
@@ -206,7 +196,7 @@ describe('node-sync-runner pushNow (rust-f11)', () => {
     if (out.status === 'ok') expect(out.sent).toBe(0);
     expect(calls.filter((c) => c.url.includes('/api/internal/sync/outbox'))).toHaveLength(1);
     expect(calls.filter((c) => c.url.includes('/node/push'))).toHaveLength(0);
-    expect(calls[0].url).not.toContain('since='); // watermark اولیه غایب است
+    expect(calls[0].url).not.toContain('since=');
     expect(store.dump().get(PUSH_WATERMARK_KEY)).toBe('2026-11-12T10:00:00Z');
     expect(runner.status().last_push_ok_at).toBeTruthy();
     expect(runner.status().last_push_error).toBeNull();
@@ -222,14 +212,12 @@ describe('node-sync-runner pushNow (rust-f11)', () => {
     const outboxCalls = calls.filter((c) => c.url.includes('/api/internal/sync/outbox'));
     expect(outboxCalls).toHaveLength(1);
     expect(outboxCalls[0].url).not.toContain('since=');
-    // outbox فقط سشن کارمند می‌خواهد — نه اعتبار نود
     expect((outboxCalls[0].init.headers as Record<string, string>).Authorization).toBe('Bearer sess-token');
-    // push از راه کلاینت — فقط items چک می‌شود؛ هدرهای نود کار خود client.ts است
     const pushCalls = calls.filter((c) => c.url.includes('/node/push'));
     expect(pushCalls).toHaveLength(1);
     const sent = JSON.parse(String(pushCalls[0].init.body)) as { items: OutboxFixture[] };
     expect(sent.items).toEqual([E1, E2]);
-    expect(store.dump().get(PUSH_WATERMARK_KEY)).toBe('2026-11-12T09:30:00Z'); // at آیتم آخر
+    expect(store.dump().get(PUSH_WATERMARK_KEY)).toBe('2026-11-12T09:30:00Z');
     expect(runner.status().last_push_ok_at).toBeTruthy();
     expect(runner.status().last_push_error).toBeNull();
   });
@@ -237,17 +225,17 @@ describe('node-sync-runner pushNow (rust-f11)', () => {
   it('دورهٔ دوم با گات ۱۵دقیقه‌ای کلاینت → skipped؛ watermark دست‌نخورده و since فرستاده می‌شود', async () => {
     const { fetch, calls } = makeFetch({ outboxItems: [E1, E2] });
     const store = memStore();
-    const runner = pushRunner(store, fetch, () => new Date('2026-11-12T12:00:00Z')); // now ثابت → گات می‌گیرد
+    const runner = pushRunner(store, fetch, () => new Date('2026-11-12T12:00:00Z'));
     const first = await runner.pushNow();
     expect(first.status).toBe('ok');
     expect(store.dump().get(PUSH_WATERMARK_KEY)).toBe('2026-11-12T09:30:00Z');
     const second = await runner.pushNow();
     expect(second.status).toBe('skipped');
-    expect(store.dump().get(PUSH_WATERMARK_KEY)).toBe('2026-11-12T09:30:00Z'); // دست‌نخورده
+    expect(store.dump().get(PUSH_WATERMARK_KEY)).toBe('2026-11-12T09:30:00Z');
     const outboxCalls = calls.filter((c) => c.url.includes('/api/internal/sync/outbox'));
     expect(outboxCalls).toHaveLength(2);
     expect(outboxCalls[1].url).toContain(`since=${encodeURIComponent('2026-11-12T09:30:00Z')}`);
-    expect(calls.filter((c) => c.url.includes('/node/push'))).toHaveLength(1); // push دوم هرگز ارسال نشد
+    expect(calls.filter((c) => c.url.includes('/node/push'))).toHaveLength(1);
   });
 
   it('outbox ۵۰۰ → outbox_error نرم؛ بدون push و watermark دست‌نخورده', async () => {
@@ -299,7 +287,7 @@ describe('node-sync-runner pushNow (rust-f11)', () => {
     for (const sc of scenarios) {
       const { fetch } = makeFetch(sc);
       const runner = pushRunner(memStore(), fetch);
-      const out = await runner.pushNow(); // پرتاب = شکست آزمون
+      const out = await runner.pushNow();
       expect(['outbox_error', 'push_failed', 'network_error']).toContain(out.status);
     }
   });

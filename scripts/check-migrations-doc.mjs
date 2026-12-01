@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-/**
- * گیت همگامی MIGRATIONS.md — هر فایل migrations/*.sql باید سطری در docs/MIGRATIONS.md داشته باشد.
- * (ف۲ — طرح ارتقا §۷: «همگامی MIGRATIONS.md»؛ بدهی ردیف‌های جامانده دقیقاً کاری است که این گیت می‌گرفت.)
- * اجرا: node scripts/check-migrations-doc.mjs  — خروج ۰ = سبز، ۱ = قرمز با فهرست ردیف‌های جامانده.
- */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

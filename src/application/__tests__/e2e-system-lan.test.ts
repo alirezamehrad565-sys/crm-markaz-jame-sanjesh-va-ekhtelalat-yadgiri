@@ -1,6 +1,3 @@
-// آزمون‌های نشانی سرور محلی (۱.۲۷.۲۱): GET /api/system/lan فقط‌مدیر —
-// بایندینگ LAN_INFO adapter دسکتاپ → پاکت خوانا · غایب (تولید وب) → lan:null نرم ·
-// پارس دفاعی: JSON خراب / پورت نامعتبر → null (کارت پنل نجات «کشف نشد» می‌گیرد، نمی‌شکند)
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api } from '../../test/harness';
 import { parseLanInfo } from '../system/routes';
@@ -14,7 +11,6 @@ describe('GET /api/system/lan — نشانی سرور محلی (فقط‌مدی�
 
   beforeAll(() => {
     A = createTestApp();
-    // همان رشتهٔ JSON که adapter دسکتاپ در بوت می‌سازد — قرارداد یکسان با تولید
     A.env.LAN_INFO = JSON.stringify({
       host: '0.0.0.0',
       port: 8787,

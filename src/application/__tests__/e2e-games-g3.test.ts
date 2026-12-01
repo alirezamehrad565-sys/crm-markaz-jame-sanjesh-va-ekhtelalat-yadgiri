@@ -1,7 +1,3 @@
-// گیت سروری G3 آموزش و جریان کودک (۱.۲۵.۳۷) — رفع U7/U8 ممیزی:
-//  · U7 — ادامهٔ نرم جلسهٔ نیمه‌تمام: فرادادهٔ playResume فقط با حداقل یک پاسخ؛ شمار پاسخ/کل از سرور
-//  · U8 — parent_post با محتوای واقعی توصیفی: شمار جلسهٔ هفته + پاسخ‌های امروز + جملهٔ فردا از parent_copy
-// هیچ عدد هنجاری/درصدی و هیچ ادعای بالینی روبه‌والد نمی‌آید؛ کلید پاسخ در هیچ‌یک از این نماها نیست.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole, createStudent } from '../../test/harness';
 
@@ -17,7 +13,6 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-/** بستهٔ توجه آزمونی — پنج آیتم (۲ آموزش + ۳ پروب) با parent_copy کامل */
 function g3PackageBody() {
   return {
     package_id: 'attention-g3',
@@ -105,9 +100,7 @@ describe('G3/U7 — ادامهٔ نرم جلسهٔ نیمه‌تمام (فراد
     expect(st.state).toBe('child_active');
     expect(st.playResume).toEqual({ done: 1, total: 5 });
     const html = await pageHtml(link.token);
-    // esc صفحه وال‌های JSON را می‌پوشاند — فراداده با شمارهای واقعی سرور می‌آید
     expect(html).toContain('&quot;done&quot;:1,&quot;total&quot;:5');
-    // هیچ کلیدی در فرادادهٔ ادامه نیست — فقط شمارها
     expect(html).not.toContain('correct_touch');
   });
 });
@@ -159,23 +152,22 @@ describe('G3/U8 — پس‌گفت والد با محتوای واقعی (parent_
     expect(fin.status).toBe(200);
     expect(dataOf<{ state: StateBody }>(fin).state.state).toBe('child_done');
 
-    const gate = await anon.post(`/api/m/${tk}/parent-gate`, {}); // دکمهٔ «من مامان هستم» → گیت والد
+    const gate = await anon.post(`/api/m/${tk}/parent-gate`, {});
     expect(gate.status).toBe(200);
     expect(dataOf<StateBody>(gate).state).toBe('parent_gate');
-    const gateSolve = await anon.post(`/api/m/${tk}/parent-gate`, { solve: true }); // تأیید والد → پس‌گفت
+    const gateSolve = await anon.post(`/api/m/${tk}/parent-gate`, { solve: true });
     expect(gateSolve.status).toBe(200);
     const st = dataOf<StateBody>(await anon.get(`/api/m/${tk}/state`));
     expect(st.state).toBe('parent_post');
     expect(st.parentPost).toBeDefined();
-    expect(st.parentPost!.sessions_week).toBe(1); // جلسهٔ آغازشدهٔ همین هفته
+    expect(st.parentPost!.sessions_week).toBe(1);
     expect(st.parentPost!.attempts_today).toBe(5);
-    expect(st.parentPost!.tomorrow_fa).toBe('فردا ۱۰ دقیقه کافی است.'); // از parent_copy بسته
+    expect(st.parentPost!.tomorrow_fa).toBe('فردا ۱۰ دقیقه کافی است.');
 
     const html = await pageHtml(tk);
     expect(html).toContain('جلسه بازی آغاز شده است');
     expect(html).toContain('پاسخ ثبت شد');
     expect(html).toContain('فردا ۱۰ دقیقه کافی است.');
-    // جای‌گذار قدیمی رفته است؛ هیچ عدد هنجاری/درصدی و هیچ ادعای بالینی روبه‌والد نمی‌آید
     expect(html).not.toContain('بازخورد توصیفی این‌جا نمایش داده می‌شود');
     expect(html).not.toContain('درصد');
     expect(html).not.toContain('answer_display');
@@ -184,10 +176,10 @@ describe('G3/U8 — پس‌گفت والد با محتوای واقعی (parent_
 
   it('دو تأیید پایانی والد → closed؛ parentPost در حالت بسته دیگر محتوایی نمی‌سازد', async () => {
     const tk = link.token;
-    const conf1 = await anon.post(`/api/m/${tk}/confirm`, {}); // نخستین تأیید — پایبندی اول
+    const conf1 = await anon.post(`/api/m/${tk}/confirm`, {});
     expect(conf1.status).toBe(200);
     expect(dataOf<StateBody>(conf1).state).toBe('parent_post');
-    const conf2 = await anon.post(`/api/m/${tk}/confirm`, {}); // دومین تأیید — بستن امروز
+    const conf2 = await anon.post(`/api/m/${tk}/confirm`, {});
     expect(conf2.status).toBe(200);
     const st = dataOf<StateBody>(await anon.get(`/api/m/${tk}/state`));
     expect(st.state).toBe('closed');

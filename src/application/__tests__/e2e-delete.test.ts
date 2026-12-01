@@ -49,10 +49,10 @@ describe('حذف کامل نوبت (ثبت اشتباه/تکراری)', () => {
     const appt = (created.body as { data: ApptJson }).data;
 
     const marked = await mgr.patch(`/api/attendance/${appt.id}/${st.id}`, { status: 'present' });
-    expect(marked.status).toBe(400); // گارد زمانی نقد: حضور برای جلسهٔ برگزارنشده بسته است
+    expect(marked.status).toBe(400);
 
     const del = await mgr.delete(`/api/appointments/${appt.id}`);
-    expect(del.status).toBe(204); // نوبت بدون سابقهٔ بالینی پاک می‌شود
+    expect(del.status).toBe(204);
   });
 
   it('نوبت گذشته با سابقهٔ جلسه (present) → ۴۰۹ — تاریخچهٔ بالینی حذف نمی‌شود', async () => {
@@ -67,7 +67,7 @@ describe('حذف کامل نوبت (ثبت اشتباه/تکراری)', () => {
     expect(del.status).toBe(409);
 
     const back = await mgr.get(`/api/appointments?id=${appt.id}`);
-    expect(back.status).toBe(200); // دست‌نخورده
+    expect(back.status).toBe(200);
   });
 
   it('نوبت لغوشدهٔ بدون سابقه قابل حذف است — پاک‌شدن از تقویم', async () => {
@@ -392,9 +392,6 @@ describe('حذف پروندهٔ دانش‌آموز', () => {
   });
 });
 
-/* ۱.۱۳.۰ — «حذف با سابقه»: پروندهٔ اشتباهی که نوبت/رویداد دارد دیگر بن‌بست نیست؛
-   مدیر با force کامل حذف می‌کند (cascade امن FK)، منشی ۴۰۳ می‌گیرد،
-   گزارش ارزیابی رسمی/مالی سد سخت می‌ماند و پیش‌شمارش (delete-check) پیش از مودال می‌آید */
 describe('حذف با سابقه (force) و پیش‌شمارش حذف پرونده', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
@@ -417,9 +414,9 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     expect(data.blocks).toHaveLength(1);
     expect(data.blocks[0].key).toBe('appointment');
     expect(data.blocks[0].count).toBe(1);
-    expect(data.blocks[0].label).toContain('نوبت'); // برچسب فارسی — نه نام جدول خام
+    expect(data.blocks[0].label).toContain('نوبت');
     expect(data.canDelete).toBe(false);
-    expect(data.canForce).toBe(true); // مدیر
+    expect(data.canForce).toBe(true);
     expect(data.hardBlocks).toHaveLength(0);
   });
 
@@ -429,8 +426,8 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     const del = await mgr.delete(`/api/students/${st.id}`);
     expect(del.status).toBe(409);
     const msg = (del.body as { message?: string }).message ?? '';
-    expect(msg).toContain('نوبت');          // دیگر «appointment_students» خام نیست
-    expect(msg).toContain('حذف با سابقه'); // راهنمای مسیر مدیر
+    expect(msg).toContain('نوبت');
+    expect(msg).toContain('حذف با سابقه');
   });
 
   it('مدیر با force پروندهٔ سابقه‌دار را کامل حذف می‌کند — نوبت یتیم هم از تقویم پاک می‌شود و کد ملی آزاد', async () => {
@@ -445,11 +442,9 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     const back = await mgr.get(`/api/students/${st.id}`);
     expect(back.status).toBe(404);
 
-    // نوبتِ تک‌دانش‌آموزیِ همین پرونده یتیم شده — باید از تقویم هم رفته باشد
     const apptBack = await mgr.get(`/api/appointments?id=${appt.id}`);
     expect(apptBack.status).toBe(404);
 
-    // کد ملی برای ثبت مجدد آزاد شده (دردِ اصلی ثبت اشتباه)
     const again = await mgr.post('/api/students', {
       national_id: nid,
       first_name: 'ثبت مجدد',
@@ -466,7 +461,7 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     const del = await sec.delete(`/api/students/${st.id}?force=true`);
     expect(del.status).toBe(403);
     const back = await sec.get(`/api/students/${st.id}`);
-    expect(back.status).toBe(200); // دست‌نخورده
+    expect(back.status).toBe(200);
   });
 
   it('سد سخت: پروندهٔ دارای گزارش ارزیابی رسمی حتی با force حذف نمی‌شود — ۴۰۹', async () => {
@@ -479,7 +474,6 @@ describe('حذف با سابقه (force) و پیش‌شمارش حذف پرون�
     const back = await mgr.get(`/api/students/${st.id}`);
     expect(back.status).toBe(200);
 
-    // پیش‌شمارش هم سد سخت را نشان می‌دهد
     const check = await mgr.get(`/api/students/${st.id}/delete-check`);
     const data = (check.body as { data: { hardBlocks: Array<{ key: string }>; canForce: boolean } }).data;
     expect(data.hardBlocks).toHaveLength(1);

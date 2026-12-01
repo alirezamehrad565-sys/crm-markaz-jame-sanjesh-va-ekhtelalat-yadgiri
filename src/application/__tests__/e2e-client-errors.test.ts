@@ -1,6 +1,3 @@
-// آزمون‌های لولهٔ خطای مرورگر (۱.۲۵.۶۶): نوشتن عمومی بی‌احراز + خواندن فقط‌مدیر + نگه‌داری ۹۰روزه
-// زمینه: تا امروز کلاینت به /api/client-errors (مسیرِ موجود نبود) پست می‌کرد و ۴۰۱ می‌گرفت —
-// هیچ خطای مرورگری به سرور نمی‌رسید؛ این گیت قرارداد مسیر تازهٔ /public/client-errors را قفل می‌کند
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api } from '../../test/harness';
 import { createDb } from '@core/db';
@@ -38,7 +35,7 @@ describe('خطاهای کلاینت — نوشتن عمومی POST /public/clien
 
   beforeAll(() => {
     A = createTestApp();
-    anon = new Api(A); // بی‌توکن — خطاهای صفحهٔ ورود هم باید گزارش شوند
+    anon = new Api(A);
   });
 
   it('گزارش معتبر بی‌احراز ثبت می‌شود — ۲۰۰ و no-store', async () => {
@@ -153,7 +150,6 @@ describe('خطاهای کلاینت — برش دفاعی و نگه‌داری �
     const db = createDb(A.env.DB as never);
     const svc = createClientErrorsService({ db, logger: silentLogger() });
     await svc.record({ message: 'تازه' });
-    // ردیف کهنه — مستقیم با فرمت هم‌قرارداد datetime('now') جدول 0057، صدروز پیش
     const old = new Date(Date.now() - 100 * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
     await db.execute(`INSERT INTO client_errors (id, occurred_at, message) VALUES ('old-1', '${old}', 'کهنه')`);
     await svc.pruneOld();

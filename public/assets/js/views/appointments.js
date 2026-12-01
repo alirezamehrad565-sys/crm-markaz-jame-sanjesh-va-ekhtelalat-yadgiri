@@ -12,7 +12,7 @@ import {
   tehranDayRange,
   tehranTimeOfIso,
   tehranTodayYmd,
-  tehranNowShifted, /* S2-07 */
+  tehranNowShifted,
   tehranYmdMinuteToIso,
   tehranYmdOfIso,
   timeToMinute,
@@ -20,32 +20,28 @@ import {
   WEEKDAY_NAMES,
   gradeLabel
 } from '../format.js';
-import { el, icon, openModal, confirmModal, formModal, toast, toastError, statusBadge, emptyState, skeletonState, lockBtn, collapseRemove, ddOpen } from '../ui.js'; /* ۱.۲۵.۰۲ — collapseRemove از جعبه‌ابزار مشترک (نسخهٔ محلی با ui یکسان بود) */
-import { hueClass, hueDot } from '../staff-hue.js'; // — رنگ ثابت هر درمانگر
-import { sessionTypeOf, sessionTypeChip, sessionTypeOptions } from '../session-type.js'; // — نوع جلسه (جدول ۴)
+import { el, icon, openModal, confirmModal, formModal, toast, toastError, statusBadge, emptyState, skeletonState, lockBtn, collapseRemove, ddOpen } from '../ui.js';
+import { hueClass, hueDot } from '../staff-hue.js';
+import { sessionTypeOf, sessionTypeChip, sessionTypeOptions } from '../session-type.js';
 import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents } from '../case-events.js';
 import { session } from '../api.js';
-import { fetchAllStudents } from '../student-fetch.js'; // حلقهٔ صفحه‌بندی مشترک (سقف خاموش ۱۰۰ حذف شد)
+import { fetchAllStudents } from '../student-fetch.js';
 
-const DAY_START = 6 * 60;    // کف مطلق شبکه (فقط پشتیبان)
-const DAY_END = 22 * 60;     // سقف مطلق — فقط اگر نوبت واقعی بیرون بزند باز می‌شود
-const CELL_MINUTES = 30;     // هر سلول ۳۰ دقیقه
-const PPM_WORK_WEEK = 1.9;   // — پیکسل بر دقیقه «داخل بازهٔ کاری» (هفتگی): کارت‌های بلندتر
-const PPM_WORK_DAY = 2.6;    // نمای روزانه موبایل: ردیف‌های بلندتر برای لمس راحت‌تر
-const PPM_OFF = 0.5;         // — ساعت‌های بیرون بازهٔ کاری فشرده می‌شوند
-const WORK_CAP = 21 * 60;    // — شیفت عصر فعال شد: بازهٔ کاری مرکز تا ۲۱:۰۰ رندر می‌شود (قبلاً ۱۸:۰۰)
-let WORK_PPM = PPM_WORK_WEEK; // در ابتدای هر رندر بر اساس حالت تنظیم می‌شود
+const DAY_START = 6 * 60;
+const DAY_END = 22 * 60;
+const CELL_MINUTES = 30;
+const PPM_WORK_WEEK = 1.9;
+const PPM_WORK_DAY = 2.6;
+const PPM_OFF = 0.5;
+const WORK_CAP = 21 * 60;
+let WORK_PPM = PPM_WORK_WEEK;
 
-let SCALE = null; // { start, end, workStart, workEnd, yOf(m), span(a, b), total }
+let SCALE = null;
 
-/* ۱.۲۰.۰ — جریان پیوستهٔ تقویم (الگوی ۱.۱۹.۰ روز کاری): هیچ اکشنی دیگر کل نما را re-render نمی‌کند.
-   بعد از هر mutation فقط همان کارت روی گرید زنده پچ می‌شود (upsertApptCard/removeApptCard) و
-   ناوبری هفته/روز/فیلتر هم فقط بدنهٔ گرید را بی‌صدا تازه می‌کند (refreshGrid) — بدون اسکلت و پرش اسکرول. */
-let VIEW = null; // دستگیره‌های نمای زندهٔ تقویم — در هر لحظه حداکثر یک نمونه
-let gridSeq = 0; // گارد نسل: پاسخ کهنهٔ ناوبری سریع نباید روی گرید تازه بنشیند
+let VIEW = null;
+let gridSeq = 0;
 
 export function buildScaleCore(visibleYmds, items, centerHours, workPpm) {
-  /* نسخهٔ خالصِ buildScale — برای آزمون رفتاری (testing-002): همهٔ ورودی‌ها پارامترند */
   const wdSet = new Set(visibleYmds.map((ymd) => iranianWeekdayOfYmd(ymd)));
   let wStart = Infinity, wEnd = -Infinity, hasHours = false;
   for (const r of centerHours ?? []) {
@@ -82,7 +78,7 @@ export function buildScaleCore(visibleYmds, items, centerHours, workPpm) {
 function buildScale(visibleYmds, items) {
   return buildScaleCore(visibleYmds, items, state.centerHours, WORK_PPM);
 }
-const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240]; /* S2-06 */
+const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
 
 const NEXT_ACTION_LABELS = { none: 'هیچ', follow_up: 'پیگیری', next_appointment: 'نوبت بعدی', contact: 'تماس با خانواده', referral: 'ارجاع' };
 
@@ -98,24 +94,14 @@ function canManage(appt) {
   return r === 'manager' || r === 'secretary' || (r === 'therapist' && session.user.staffId === appt.staffId);
 }
 
-/* ۱.۲۵.۰۱ — ناظر فقط-خواندن: سطح ماژول تا buildDayColumn/apptOnGrid/handleDrop هم بتوانند گارد بگیرند
-   (قبل فقط دکمه‌های نوار ابزار گارد داشتند؛ کلیک روی سلول مودال «نوبت تازه» و درگ کارت به ۴۰۳ سرور می‌افتاد) */
 function isSupervisorRole() {
   return session.user?.role === 'supervisor';
 }
 
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — دستهٔ کپیِ قابل برگردانی فقط اگر متعلق به همین کاربر باشد برمی‌گردد.
-   sessionStorage با reload زنده می‌ماند و شناسهٔ دستهٔ کاربرِ قبلیِ همین تب (خروج یا انقضای نشست)
-   به دکمهٔ «برگردان آخرین کپی» می‌رسید؛ مالک کنار شناسهٔ دسته نگه داشته می‌شود. مقدار رشته‌ای
-   «null» (کپی از هفتهٔ خالی) هم رد می‌شود — قبلاً بعد از reload دکمه برای دستهٔ ناموجود ظاهر می‌شد. */
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — ستون مقصدِ دراپ کارت سنجش: ستون درمانگرِ دیگر هدف است؛ همان
-   ستون، ستون «سایر» و ستونِ بدون درمانگر (نمای هفتگی) هدف نیستند. خالص تا رفتاری آزموده شود. */
 export function dropTargetStaff(colStaff, fromStaffId) {
   return colStaff && colStaff !== '_other' && colStaff !== fromStaffId ? colStaff : undefined;
 }
 
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — پیام «برگردان آخرین کپی»: وقتی نوبتی به دلیل سابقهٔ جلسه مانده،
-   هر دو تعداد گفته می‌شود (هشدار)؛ وگرنه فقط تعداد برگردانده‌شده (موفقیت). */
 export function undoCopyMessage(removed, blocked) {
   if (blocked > 0) {
     return {
@@ -134,30 +120,26 @@ export function restoreLastBatchId(storage, staffId) {
     if (storage.getItem('cs.lastBatchOwner') !== (staffId ?? '')) return null;
     return id;
   } catch {
-    return null; /* حالت خصوصی */
+    return null;
   }
 }
 
 const state = {
-  weekStart: null, // YMD شنبه
-  viewMode: null,  // 'week' | 'day' — پیش‌فرض همیشه هفتگی (تصمیم کاربر)؛ نمای روزانه با سوییچ دستی
-  dayYmd: null,    // روز انتخابی در نمای روزانه
+  weekStart: null,
+  viewMode: null,
+  dayYmd: null,
   staffFilter: '',
   staffList: [],
-  therapistList: [], // — فقط نقش درمانگر (ستون‌ها/انتخاب‌گرها)
+  therapistList: [],
   studentNames: new Map(),
-  studentsAll: [], // — همه دانش‌آموزان فعال (همه صفحه‌ها) برای pickerها
-  myStudents: [], // فاز ۵ — دانش‌آموزان همکار جاری (picker نقش درمانگر)
-  lastBatchId: restoreLastBatchId(sessionStorage, session.user?.staffId), /* S2-09 */
+  studentsAll: [],
+  myStudents: [],
+  lastBatchId: restoreLastBatchId(sessionStorage, session.user?.staffId),
   lastDuration: 45,
-  centerHours: [], // [{weekday, startMinute, endMinute}]
-  blocks: [] // ۱.۲۷.۱۴ — بلوک‌های نوبت سنجش (رزرو مدیر): [{id, date, startMinute, endMinute, therapistIds, note}]
+  centerHours: [],
+  blocks: []
 };
 
-/* ۱.۲۷.۱۵ — آیا این دقیقه برای «این درمانگر» بسته است؟ گارد نمایشی کلیک/درگ/فرم؛ سدِ نهایی
-   سمت سرور است (findAssessmentBlockConflict — هم‌قرارداد با آن). بلوک با فهرست درمانگر →
-   فقط نوبتِ همان درمانگرها سد می‌شود و برای همهٔ نقش‌ها حتی مدیر (خواست کارفرما)؛ بلوک بدون
-   فهرست = سدِ زمانیِ کل بازه برای همکاران (مدیر/ناظر معاف — رفتار ۱.۲۷.۱۴). */
 function isBlockedMinute(ymd, minute, staffId) {
   const role = session.user?.role;
   return state.blocks.some((b) => {
@@ -167,17 +149,13 @@ function isBlockedMinute(ymd, minute, staffId) {
   });
 }
 
-/* ۱.۲۷.۱۴ — بارگیری دوبارهٔ بلوک‌ها پس از ثبت/حذف (خرابی نرم — سایهٔ تقویم خالی می‌ماند) */
 async function reloadBlocks() {
   try {
     state.blocks = (await api.get('/api/assessment-blocks')).data ?? [];
   } catch {
-    /* نرم — بقیهٔ تقویم نمی‌شکند */
   }
 }
 
-/* ۱.۱۸.۰ — رنگ/تیک نوبت از حضور واقعی دانش‌آموزان می‌آید (سیستم وضعیت عملیاتی حذف شد):
-   همهٔ حاضر/تأخیر = برگزارشده (is-attended)؛ همه غایب = برگزارنشده (is-noshow). */
 function attStateOf(a) {
   if (a.status === 'cancelled') return 'cancelled';
   const rows = (a.students ?? []).filter((s) => s.attendance !== 'cancelled');
@@ -195,7 +173,6 @@ function apptStatusClass(a) {
   return '';
 }
 
-/* testing-002 (۱.۲۷.۸۲): منطق خالص تقویم از این پس در سوئیت اجرا می‌شود (نه فقط به‌صورت متن) */
 export {
   DAY_START, DAY_END, CELL_MINUTES, WORK_CAP,
   DURATIONS, NEXT_ACTION_LABELS,
@@ -205,16 +182,14 @@ export {
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function renderAppointments(container, ctx = {}) {
-  gridSeq++; /* F8: هر رندر تازه (مثلاً setMode → rerender) پاسخ در پروازِ refreshGrid نمونهٔ قبلی را کهنه می‌کند */
+  gridSeq++;
   if (ctx.query?.tab === 'waitlist') {
-    location.replace('#/waitlist'); // — ماژول مستقل
+    location.replace('#/waitlist');
     return;
   }
 
   if (!state.weekStart) state.weekStart = weekStartOf(tehranTodayYmd());
   if (!state.viewMode) {
-    /* UX-ممیزی: نمای هفتگی در موبایل = اسکرول افقی ~۳ برابر عرض صفحه؛
-       اولین ورود در دستگاه لمسی/باریک با «روز» شروع می‌شود (انتخاب کاربر در نشست حفظ می‌شود) */
     const coarse = window.matchMedia?.('(pointer: coarse)')?.matches;
     const narrow = window.matchMedia?.('(max-width: 640px)')?.matches;
     state.viewMode = (coarse || narrow) ? 'day' : 'week';
@@ -232,7 +207,7 @@ export async function renderAppointments(container, ctx = {}) {
     fetchAllStudents(),
     api.get('/api/settings/center-hours'),
     isTherapist ? api.get('/api/appointments/my-students') : Promise.resolve(null),
-    api.get('/api/assessment-blocks') // ۱.۲۷.۱۴ — سایهٔ بلوک سنجش برای همهٔ نقش‌ها؛ خرابی نرم است
+    api.get('/api/assessment-blocks')
   ]);
   if (staffRes.status === 'fulfilled') state.staffList = staffRes.value.data;
   state.therapistList = state.staffList.filter((s) => s.role === 'therapist');
@@ -262,27 +237,24 @@ export async function renderAppointments(container, ctx = {}) {
   const weekLabel = `${formatJalaliShort(state.weekStart)} تا ${formatJalaliShort(weekEnd)}`;
 
   const modeSeg = el('div', { class: 'seg mode-seg', role: 'group', 'aria-label': 'حالت تقویم' },
-    el('button', { class: `seg__btn${!isDay ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(!isDay), onclick: () => setMode('week') }, 'هفته'), /* S2-02 */
+    el('button', { class: `seg__btn${!isDay ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(!isDay), onclick: () => setMode('week') }, 'هفته'),
     el('button', { class: `seg__btn${isDay ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(isDay), onclick: () => setMode('day') }, 'روز')
   );
-  // فیلتر درمانگر نوار هفته: بیش از ۵ نفر به منوی کشویی می‌رود (همان الگوی تب دانش‌آموزان)؛
-  // ردیف چیپ‌ها داخل فلکسِ week-bar با تعداد زیاد درمانگر چیدمان را می‌شکست
-  let dayTitle = null;   // — ۱.۲۰.۰: برچسب زندهٔ روز (refreshGrid فقط متنش را عوض می‌کند)
-  let weekTitle = null;  // — ۱.۲۰.۰: برچسب زندهٔ هفته
-  let undoBtn = null;    // — ۱.۲۰.۰: دکمهٔ برگردان کپی (نمایانی با syncUndoBtn)
-  let staffChipsRoot = null;     // — ۱.۲۰.۰: ریشهٔ چیپ‌های فیلتر برای همگام‌سازی in-place
-  let staffDropdownSync = null;  // — ۱.۲۰.۰: همگام‌ساز دکمهٔ دراپ‌داون فیلتر
+  let dayTitle = null;
+  let weekTitle = null;
+  let undoBtn = null;
+  let staffChipsRoot = null;
+  let staffDropdownSync = null;
   function buildStaffDropdown() {
     const panel = el('div', { class: 'dd__panel', style: { display: 'none' } });
     const btn = el('button',
-      { class: `btn btn--soft btn--sm${state.staffFilter ? ' is-active' : ''}`, type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', title: 'فیلتر درمانگر', onclick: toggle }, /* S2-02 */
+      { class: `btn btn--soft btn--sm${state.staffFilter ? ' is-active' : ''}`, type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', title: 'فیلتر درمانگر', onclick: toggle },
       state.staffFilter ? hueDot(state.staffFilter) : null,
       el('span', {}, state.staffFilter ? staffName(state.staffFilter) : 'همه درمانگرها'),
       icon('chevL', 13)
     );
     const root = el('div', { class: 'dd' }, btn, panel);
 
-    /* ۱.۲۰.۰ — همگام‌سازی in-place دکمهٔ فیلتر (جای rebuild کل نوار) */
     function syncDropdownBtn() {
       btn.classList.toggle('is-active', Boolean(state.staffFilter));
       btn.replaceChildren(
@@ -312,7 +284,7 @@ export async function renderAppointments(container, ctx = {}) {
 
     function toggle() {
       const open = panel.style.display !== 'none';
-      if (open) { panel.style.display = 'none'; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', outside, true); } /* S2-02 */
+      if (open) { panel.style.display = 'none'; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', outside, true); }
       else { drawPanel(); ddOpen(btn, panel); document.addEventListener('mousedown', outside, true); }
     }
 
@@ -325,13 +297,12 @@ export async function renderAppointments(container, ctx = {}) {
       document.removeEventListener('mousedown', outside, true);
       state.staffFilter = id;
       syncDropdownBtn();
-      refreshGrid(); /* ۱.۲۰.۰ — فیلتر فقط گرید را تازه می‌کند؛ نوار و اسکرول سر جایش */
+      refreshGrid();
     }
 
     return root;
   }
 
-  /* ۱.۲۰.۰ — همگام‌سازی in-place ظاهر فیلتر درمانگر بعد از تغییر state.staffFilter */
   function syncStaffFilterUi() {
     if (isTherapist) return;
     if (staffChipsRoot) {
@@ -353,25 +324,22 @@ export async function renderAppointments(container, ctx = {}) {
         { class: 'staff-chips', role: 'group', 'aria-label': 'فیلتر درمانگر' },
         el(
           'button',
-          { class: `staff-chip${state.staffFilter === '' ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(state.staffFilter === ''), dataset: { staff: '' }, onclick: () => { state.staffFilter = ''; syncStaffFilterUi(); refreshGrid(); } }, /* S2-02 · ۱.۲۰.۰ */
+          { class: `staff-chip${state.staffFilter === '' ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(state.staffFilter === ''), dataset: { staff: '' }, onclick: () => { state.staffFilter = ''; syncStaffFilterUi(); refreshGrid(); } },
           'همه'
         ),
         state.therapistList.map((s) =>
           el(
             'button',
-            { class: `staff-chip ${hueClass(s.id)}${state.staffFilter === s.id ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(state.staffFilter === s.id), dataset: { staff: s.id }, onclick: () => { state.staffFilter = s.id; syncStaffFilterUi(); refreshGrid(); } }, /* S2-02 · ۱.۲۰.۰ */
+            { class: `staff-chip ${hueClass(s.id)}${state.staffFilter === s.id ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(state.staffFilter === s.id), dataset: { staff: s.id }, onclick: () => { state.staffFilter = s.id; syncStaffFilterUi(); refreshGrid(); } },
             hueDot(s.id),
             s.fullName
           )
         )
       ));
-  // ناظر فقط-خواندن: دکمهٔ نوشتنی (نوبت جدید/کپی هفته) از نوار تقویم حذف می‌شود
   const isSupervisor = session.user?.role === 'supervisor';
   const newBtn = isSupervisor
     ? null
     : el('button', { class: 'btn btn--primary btn--sm', onclick: () => openCreateModal(container) }, icon('zap', 16), 'نوبت جدید');
-  // ۱.۲۷.۱۴ — نوبت سنجش (فقط مدیر): رزرو بازهٔ از-تا با درمانگران درگیر؛ در این بازه
-  // همکاران نمی‌توانند نوبت بگذارند (سد سخت سمت سرور + سایهٔ کهربایی روی گرید)
   const assessBtn = session.user?.role === 'manager'
     ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openAssessmentBlockModal(container) }, icon('calendar', 16), 'نوبت سنجش')
     : null;
@@ -379,29 +347,27 @@ export async function renderAppointments(container, ctx = {}) {
   const bar = el('div', { class: 'week-bar' },
     modeSeg,
     ...(isDay ? [
-      el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز قبل', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, -1); refreshGrid(); } }, icon('chevR', 18)), /* ۱.۲۰.۰ */
-      el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.dayYmd = tehranTodayYmd(); refreshGrid(); } }, 'امروز'), /* ۱.۲۰.۰ */
-      el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز بعد', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, 1); refreshGrid(); } }, icon('chevL', 18)), /* ۱.۲۰.۰ */
+      el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز قبل', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, -1); refreshGrid(); } }, icon('chevR', 18)),
+      el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.dayYmd = tehranTodayYmd(); refreshGrid(); } }, 'امروز'),
+      el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'روز بعد', onclick: () => { state.dayYmd = addDaysYmd(state.dayYmd, 1); refreshGrid(); } }, icon('chevL', 18)),
       dayTitle = el('div', { class: 'week-bar__title' }, formatJalaliFull(state.dayYmd))
     ] : [
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'هفته قبل', onclick: () => shiftWeek(-1) }, icon('chevR', 18)),
-      el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.weekStart = weekStartOf(tehranTodayYmd()); refreshGrid(); } }, 'این هفته'), /* ۱.۲۰.۰ */
+      el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { state.weekStart = weekStartOf(tehranTodayYmd()); refreshGrid(); } }, 'این هفته'),
       el('button', { class: 'btn btn--ghost btn--icon', 'aria-label': 'هفته بعد', onclick: () => shiftWeek(1) }, icon('chevL', 18)),
       weekTitle = el('div', { class: 'week-bar__title' }, weekLabel),
       el('div', { class: 'spacer' }),
-      undoBtn = el('button', { class: 'btn btn--ghost btn--sm', onclick: (e) => lockBtn(e.currentTarget, undoLastCopy) /* F7: قفل مشغولی — دوبارکلیک undo دوبار اجرا نمی‌کند */, style: state.lastBatchId && !isSupervisor ? null : { display: 'none' } }, icon('undo', 16), 'برگردان آخرین کپی'), /* ۱.۲۰.۰ — همیشه ساخته می‌شود؛ نمایانی با syncUndoBtn */
+      undoBtn = el('button', { class: 'btn btn--ghost btn--sm', onclick: (e) => lockBtn(e.currentTarget, undoLastCopy), style: state.lastBatchId && !isSupervisor ? null : { display: 'none' } }, icon('undo', 16), 'برگردان آخرین کپی'),
       !isSupervisor
-        ? el('button', { class: 'btn btn--ghost btn--sm', onclick: (e) => lockBtn(e.currentTarget, copyPrevWeek) /* F7: قفل مشغولی — دوبارکلیک کپی دوبار اجرا نمی‌کند */ }, icon('copy', 16), 'کپی از هفته قبل')
+        ? el('button', { class: 'btn btn--ghost btn--sm', onclick: (e) => lockBtn(e.currentTarget, copyPrevWeek)}, icon('copy', 16), 'کپی از هفته قبل')
         : null
     ]),
     isDay ? el('div', { class: 'spacer' }) : null,
     staffSelect,
-    newBtn, // برای ناظر null است
-    assessBtn // ۱.۲۷.۱۴ — فقط برای مدیر (غیرمدیر null)
+    newBtn,
+    assessBtn
   );
 
-  /* — ۱.۲۰.۰: گرید و راهنمای رنگ در ظرف‌های ماندگار ساخته می‌شوند؛
-     refreshGrid فقط همین دو را بازسازی می‌کند (بدون اسکلت، بدون تغییر نوار و اسکرول). */
   const legendEl = el('div', {});
   const gridInner = el('div', { class: 'grid-inner' });
 
@@ -430,8 +396,6 @@ export async function renderAppointments(container, ctx = {}) {
     return { ws, we, from: tehranDayRange(ws).start, to: tehranDayRange(we).end };
   }
 
-  /* — تازه‌سازی بی‌صدای گرید: ناوبری روز/هفته/فیلتر و عملیات‌های انبوه فقط همین را صدا می‌زنند
-     (۱.۲۰.۰ — بدون اسکلت، بدون rebuild نوار، بدون پرش اسکرول) */
   async function refreshGrid() {
     const seq = ++gridSeq;
     const r = currentRange();
@@ -442,7 +406,7 @@ export async function renderAppointments(container, ctx = {}) {
       toastError(err);
       return;
     }
-    if (seq !== gridSeq || VIEW?.container !== container || !container.isConnected) return; // پاسخ کهنه / نمای عوض‌شده
+    if (seq !== gridSeq || VIEW?.container !== container || !container.isConnected) return;
     if (state.viewMode === 'day') { if (dayTitle) dayTitle.textContent = formatJalaliFull(state.dayYmd); }
     else if (weekTitle) weekTitle.textContent = `${formatJalaliShort(r.ws)} تا ${formatJalaliShort(r.we)}`;
     syncUndoBtn();
@@ -454,7 +418,6 @@ export async function renderAppointments(container, ctx = {}) {
     if (undoBtn) undoBtn.style.display = state.lastBatchId && !isSupervisor ? '' : 'none';
   }
 
-  /* بازسازی فقط بدنهٔ گرید + راهنمای رنگ (۱.۲۰.۰) */
   function drawGrid(appts) {
     const isDayNow = state.viewMode === 'day';
     VIEW.isDay = isDayNow;
@@ -467,7 +430,6 @@ export async function renderAppointments(container, ctx = {}) {
       : Array.from({ length: 7 }, (_, i) => addDaysYmd(state.weekStart, i));
     SCALE = buildScale(visibleYmds, isDayNow ? (byDay.get(state.dayYmd) ?? []) : appts);
 
-    /* شمارندهٔ زندهٔ هر سرستون — پچ‌های درجا فقط متن همین span را عوض می‌کنند */
     const countEl = (key, text) => {
       const s = el('span', {}, text);
       VIEW.countEls.set(key, s);
@@ -566,7 +528,7 @@ export async function renderAppointments(container, ctx = {}) {
         el('span', { class: 'appt-legend__name' }, 'راهنمای رنگ:'),
         state.therapistList.filter((s) => visibleHues.has(s.id)).map((s) => el('span', { class: 'appt-legend__item' }, hueDot(s.id), s.fullName)),
         el('span', { class: 'appt-legend__item' }, icon('check', 12), 'برگزارشده'),
-        el('span', { class: 'appt-legend__item' }, icon('grid', 11), 'لغوشده') /* S2-04 */,
+        el('span', { class: 'appt-legend__item' }, icon('grid', 11), 'لغوشده'),
         el('span', { class: 'appt-legend__item' }, icon('x', 12), 'نیامد')
       )
     : null;
@@ -574,7 +536,7 @@ export async function renderAppointments(container, ctx = {}) {
   }
 
   function autoScrollToWorkingHours() {
-    if (window.scrollY > 120) return; // بعد از عملیات‌های درون‌صفحه صفحه را نجاتک
+    if (window.scrollY > 120) return;
     const today = tehranTodayYmd();
     const weekday = iranianWeekdayOfYmd(state.viewMode === 'day' ? state.dayYmd : today);
     const ranges = state.centerHours.filter((r) => r.weekday === weekday);
@@ -588,7 +550,7 @@ export async function renderAppointments(container, ctx = {}) {
 
   function shiftWeek(n) {
     state.weekStart = addDaysYmd(state.weekStart, n * 7);
-    refreshGrid(); /* ۱.۲۰.۰ — بدون اسکلت */
+    refreshGrid();
   }
 
   function setMode(m) {
@@ -608,7 +570,7 @@ export async function renderAppointments(container, ctx = {}) {
 
 function buildDayColumn(ymd, items, isToday, opts = {}) {
   const showStaffName = opts.showStaffName !== false;
-  const ds = { ymd }; // — ۱.۲۰.۰: ستون با ymd/staff شناس‌پذیر می‌شود تا پچ درجا بتواند پیدایش کند
+  const ds = { ymd };
   if (opts.staff) ds.staff = opts.staff;
   const col = el('div', { class: `grid-day${isToday ? ' is-today' : ''}`, dataset: ds });
 
@@ -616,9 +578,6 @@ function buildDayColumn(ymd, items, isToday, opts = {}) {
     col.appendChild(el('div', { class: 'grid-off', style: { top: `${off.top}px`, height: `${off.height}px` } }));
   }
 
-  /* ۱.۲۷.۱۵ — بازطراحی فلوی نوبت سنجش (خواست کارفرما): هر درمانگرِ درگیر «کارت گرد معمولی»
-     هم‌شکل بقیهٔ کارت‌های تقویم دارد — قابل درگ/دراپ (مدیر) و کلیک → مودال جزئیات با حذف.
-     ردیف بدون درمانگر (سد زمانیِ کل بازه) مثل قبل سایهٔ راه‌راه می‌ماند. */
   for (const b of state.blocks) {
     if (b.date !== ymd) continue;
     if (b.therapistIds.length === 0) {
@@ -635,7 +594,7 @@ function buildDayColumn(ymd, items, isToday, opts = {}) {
       continue;
     }
     for (const sid of b.therapistIds) {
-      if (opts.staff && opts.staff !== sid) continue; // نمای روزانه: کارت در ستونِ همان درمانگر می‌نشیند
+      if (opts.staff && opts.staff !== sid) continue;
       col.appendChild(assessCardOnGrid(b, sid, ymd, opts));
     }
   }
@@ -645,18 +604,14 @@ function buildDayColumn(ymd, items, isToday, opts = {}) {
       class: `grid-cell${m % 60 === 0 ? ' is-hour' : ''}`,
       style: { height: `${SCALE.span(m, m + CELL_MINUTES)}px` },
       dataset: { minute: String(m), ymd }
-      /* S2-01: سلول عمداً فوکوس‌پذیر نیست — صدها تاب‌استاپ می‌ساخت؛ ساخت نوبت با کیبورد از دکمهٔ «نوبت تازه» نوار ابزار و کارت‌های فوکوس‌پذیر می‌گذرد */
     });
     cell.addEventListener('click', () => {
-      // ۱.۲۷.۱۵ — پیش‌بازخورد بلوک سنجش بر پایهٔ درمانگرِ درگیر (staffFilter = هدف در نمای
-      // تک-همکار)؛ در نمای همه‌همکاران، فرمِ ثبت سد را می‌گذارد
-      // (سدِ نهایی سمت سرور است — همین گارد فقط پیام فارسیِ فوری می‌دهد)
       if (!isSupervisorRole() && isBlockedMinute(ymd, m, state.staffFilter)) {
         toast('این بازه برای «سنجش» رزرو شده است — ثبت نوبت در این زمان ممکن نیست؛ با مدیر هماهنگ کنید', 'warning');
         return;
       }
       if (!isSupervisorRole()) openQuickCreate(ymd, m);
-    }); /* ۱.۲۵.۰۱ — ناظر: ساخت نوبت ندارد */
+    });
     cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drop-target'); });
     cell.addEventListener('dragleave', () => cell.classList.remove('drop-target'));
     cell.addEventListener('drop', (e) => {
@@ -697,7 +652,7 @@ function offRanges(ymd) {
 }
 
 function currentTehranMinute() {
-  const t = tehranNowShifted(); /* S2-07 */
+  const t = tehranNowShifted();
   return t.getUTCHours() * 60 + t.getUTCMinutes();
 }
 
@@ -714,7 +669,7 @@ function apptOnGrid(a, ymd, opts = {}) {
   const tall = height >= 56;
   const students = (a.students ?? []).map((s) => state.studentNames.get(s.studentId) ?? 'دانش‌آموز');
 
-  const stType = sessionTypeOf(a.sessionType); // — نوع جلسه در title
+  const stType = sessionTypeOf(a.sessionType);
   const titleLines = [
     `${fa(tehranTimeOfIso(a.startAt))} – ${fa(tehranTimeOfIso(a.endAt))}`,
     staffName(a.staffId),
@@ -741,10 +696,9 @@ function apptOnGrid(a, ymd, opts = {}) {
     {
       class: `grid-appt${apptStatusClass(a)} ${hueClass(a.staffId)}`,
       style: { top: `${top}px`, height: `${height}px` },
-      draggable: isSupervisorRole() ? null : 'true', /* ۱.۲۵.۰۱ — ناظر: جابه‌جایی نوبت ندارد */
+      draggable: isSupervisorRole() ? null : 'true',
       dataset: { id: a.id, version: String(a.version), ymd, start: a.startAt },
       title: titleLines.join('\n'),
-      /* S2-01: کارت تقویم با کیبورد باز می‌شود */
       role: 'button',
       tabindex: '0',
       'aria-label': titleLines.join(' — ')
@@ -762,12 +716,12 @@ function apptOnGrid(a, ymd, opts = {}) {
   );
 
   card.addEventListener('click', () => openDetailModal(a.id));
-  card.addEventListener('keydown', (e) => { /* S2-01 */
+  card.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetailModal(a.id); }
   });
-  if (!isSupervisorRole()) { /* ۱.۲۵.۰۱ — ناظر: شنونده‌های درگ کلاً سوار نمی‌شوند */
+  if (!isSupervisorRole()) {
     card.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/plain', JSON.stringify({ id: a.id, version: a.version, fromYmd: ymd, staffId: a.staffId })); /* ۱.۲۷.۱۵ — staffId برای گارد بلوک سنجش */
+      e.dataTransfer.setData('text/plain', JSON.stringify({ id: a.id, version: a.version, fromYmd: ymd, staffId: a.staffId }));
       e.dataTransfer.effectAllowed = 'move';
       card.classList.add('is-dragging');
     });
@@ -777,9 +731,6 @@ function apptOnGrid(a, ymd, opts = {}) {
   return card;
 }
 
-/* ۱.۲۷.۱۵ — کارت نوبت سنجش روی گرید: هم‌شکل و هم‌سایز کارت نوبت عادی (grid-appt) با تن
-   کهرباییِ سنجش و رنگِ همان درمانگر (hueClass) — درگ‌پذیر فقط برای مدیر، کلیک/Enter برای همه
-   → مودال جزئیات. payload درگ با kind: 'assessment-block' از نوبت عادی تفکیک می‌شود. */
 function assessCardOnGrid(b, therapistId, ymd, opts = {}) {
   const showStaffName = opts.showStaffName !== false;
   const isManager = session.user?.role === 'manager';
@@ -798,7 +749,7 @@ function assessCardOnGrid(b, therapistId, ymd, opts = {}) {
       class: `grid-appt grid-appt--assess ${hueClass(therapistId)}`,
       style: { top: `${top}px`, height: `${height}px` },
       draggable: isManager ? 'true' : null,
-      dataset: { blockId: b.id, version: String(b.version) }, /* blockId — از نوبت عادی تفکیک؛ helpers کارت نوبت آن را نمی‌بینند */
+      dataset: { blockId: b.id, version: String(b.version) },
       title: titleLines.join('\n'),
       role: 'button',
       tabindex: '0',
@@ -819,7 +770,7 @@ function assessCardOnGrid(b, therapistId, ymd, opts = {}) {
   if (isManager) {
     card.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', JSON.stringify({
-        kind: 'assessment-block', /* ۱.۲۷.۱۵ — تمایز از نوبت عادی در handleDrop */
+        kind: 'assessment-block',
         id: b.id,
         version: b.version,
         fromYmd: ymd,
@@ -845,9 +796,6 @@ async function handleDrop(e, targetYmd, cellMinute, cell) {
   }
   if (!payload?.id) return;
 
-  /* ۱.۲۷.۱۵ — دراپ کارت سنجش: جابه‌جایی روز/ساعت (هر دو نما) و پرتاب به ستون درمانگر دیگر
-     (نمای روزانه). سدِ isBlockedMinute فقط برای نوبت‌های عادی است — بلوک‌ها روی هم سد نمی‌خورند
-     (پاریتی با create). قفل نسخه سمت سرور؛ خطا فقط toast می‌شود و DOM دست‌نخورده می‌ماند. */
   if (payload.kind === 'assessment-block') {
     if (session.user?.role !== 'manager') return;
     const rect = cell.getBoundingClientRect();
@@ -857,11 +805,8 @@ async function handleDrop(e, targetYmd, cellMinute, cell) {
     const snapped = Math.round(newMinute / 15) * 15;
     const dur = Math.max(15, Math.min(480, Number(payload.dur) || 60));
     const endMinute = Math.min(1440, snapped + dur);
-    /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — ستون درمانگر روی .grid-day است نه روی .grid-cell؛ تا اینجا
-       دیتاستِ سلول همیشه بدون staff بود و «پرتاب به ستون درمانگر دیگر» در نمای روزانه عملاً
-       فقط ساعت را جابه‌جا می‌کرد (درمانگرِ کارت عوض نمی‌شد). */
     const targetStaff = dropTargetStaff(cell.closest('.grid-day')?.dataset?.staff, payload.staffId);
-    if (targetYmd === payload.fromYmd && snapped === payload.fromMinute && !targetStaff) return; // درگ بی‌اثر
+    if (targetYmd === payload.fromYmd && snapped === payload.fromMinute && !targetStaff) return;
     try {
       await api.patch(`/api/assessment-blocks/${payload.id}`, {
         date: targetYmd,
@@ -882,7 +827,6 @@ async function handleDrop(e, targetYmd, cellMinute, cell) {
     return;
   }
 
-  // ۱.۲۷.۱۵ — پیش‌بازخورد بلوک سنجش بر پایهٔ درمانگرِ درگیرِ نوبتِ کشیده‌شده؛ سد نهایی سمت سرور می‌ماند
   if (isBlockedMinute(targetYmd, cellMinute, payload.staffId)) {
     toast('این بازه برای «سنجش» رزرو شده است — جابه‌جایی نوبت به این زمان ممکن نیست؛ با مدیر هماهنگ کنید', 'warning');
     return;
@@ -900,9 +844,9 @@ async function handleDrop(e, targetYmd, cellMinute, cell) {
       const res = await api.patch(`/api/appointments/${payload.id}/move`, { start_at: newStartAt, version: payload.version });
       toast(`نوبت به ${fa(minuteToLabel(snapped))} جابه‌جا شد`, 'success');
       if (res.warnings?.length) toast(`${fa(res.warnings.length)} تداخل نرم — جابه‌جایی انجام شد`, 'warning', 6000);
-      if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ — کارت درجا پرواز می‌کند؛ نه اوتلت، نه refetch */
+      if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.();
     } catch (err) {
-      toastError(err); /* ۱.۲۰.۰ — DOM دست‌نخورده مانده؛ نیازی به بازسازی نیست */
+      toastError(err);
     }
   } else {
     let a;
@@ -932,7 +876,6 @@ function rerender(container) {
   renderAppointments(container);
 }
 
-/* — ۱.۲۰.۰ جعبه‌ابزار پچ درجای گرید (همان زبان ۱.۱۹.۰ روز کاری) — */
 function findGridCol(ymd, staffId) {
   if (!VIEW || !VIEW.container.isConnected) return null;
   const esc = CSS.escape;
@@ -956,7 +899,7 @@ function updateColCount(col) {
   const key = VIEW.isDay ? `${col.dataset.ymd}|${col.dataset.staff}` : col.dataset.ymd;
   const elc = VIEW.countEls.get(key);
   if (!elc) return;
-  const n = col.querySelectorAll(':scope > .grid-appt:not(.grid-appt--assess)').length; /* ۱.۲۷.۱۵ — کارت سنجش در شمارندهٔ نوبت نمی‌آید */
+  const n = col.querySelectorAll(':scope > .grid-appt:not(.grid-appt--assess)').length;
   elc.textContent = VIEW.isDay ? `${fa(n)} نوبت` : ` · ${fa(n)} نوبت`;
 }
 
@@ -966,7 +909,6 @@ function insertApptSorted(col, card, a) {
   else col.appendChild(card);
 }
 
-/* پرواز FLIP تک‌کارت — جایگزین flipMoveAppointment قدیمی که کل اوتلت را رندر می‌کرد */
 function flyFrom(card, prevTop) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
   requestAnimationFrame(() => {
@@ -982,7 +924,6 @@ function flyFrom(card, prevTop) {
   });
 }
 
-/* ساخت/به‌روزرسانی یک کارت نوبت روی گرید زنده؛ false یعنی خارج از دید/مقیاس است → refreshGrid */
 function upsertApptCard(a, { animate = false } = {}) {
   if (!VIEW || !SCALE || !a?.id) return false;
   const ymd = isoToYmd(a.startAt);
@@ -1028,7 +969,7 @@ function groupByDay(appointments) {
 }
 
 function isoToYmd(iso) {
-  return tehranYmdOfIso(iso); /* S2-07: هلپر مشترک */
+  return tehranYmdOfIso(iso);
 }
 
 function staffName(id) {
@@ -1039,9 +980,6 @@ function openQuickCreate(ymd, minute) {
   openCreateModal(document.getElementById('outlet'), { ymd, minute });
 }
 
-/* ۱.۲۷.۱۴ — مودال «نوبت سنجش» (فقط مدیر — خواست کارفرما): رزرو بازهٔ از ساعت تا ساعت؛
-   ۱.۲۷.۱۵ — چیپ‌های چندانتخابی → برای هر درمانگر یک کارت مستقل ثبت می‌شود (فن‌اوت سمت سرور).
-   حذف بازه از مودال جزئیاتِ کلیکِ کارت انجام می‌شود، نه از این فرم. */
 function openAssessmentBlockModal(container) {
   const pickedTherapists = new Set();
   const defaultYmd = state.viewMode === 'day'
@@ -1086,7 +1024,6 @@ function openAssessmentBlockModal(container) {
   setTimeout(() => {
     const form = document.querySelector('.modal .form-grid');
     if (!form) return;
-    // ① درمانگران درگیر — چیپ‌های چندانتخابی؛ ۱.۲۷.۱۵: برای هر نفر یک کارت مستقل ثبت می‌شود
     const chipRow = el('div', { class: 'chip-row', role: 'group', 'aria-label': 'درمانگران درگیر' });
     const drawChips = () => {
       for (const chip of chipRow.querySelectorAll('.chip')) {
@@ -1111,8 +1048,6 @@ function openAssessmentBlockModal(container) {
   }, 50);
 }
 
-/* ۱.۲۷.۱۵ — مودال جزئیات کارت سنجش (خواست کارفرما): کلیک روی کارت → بازه/درمانگر + نوشتن
-   جزئیات (PATCH note) + «حذف بازهٔ سنجش» از همین مودال — دیگر حذف از فرم «نوبت سنجش» نیست. */
 function openAssessmentBlockDetailModal(blockId) {
   const b = state.blocks.find((x) => x.id === blockId);
   if (!b) {
@@ -1140,7 +1075,7 @@ function openAssessmentBlockDetailModal(blockId) {
       btn.disabled = true;
       try {
         const res = await api.patch(`/api/assessment-blocks/${b.id}`, { note: noteTa.value || null, version: b.version });
-        Object.assign(b, res.data); /* نسخهٔ تازه برای ذخیرهٔ بعدی — قفل خوش‌بینانه نمی‌خورد */
+        Object.assign(b, res.data);
         toast('جزئیات بازهٔ سنجش ذخیره شد', 'success', 2200);
       } catch (err) {
         toastError(err);
@@ -1201,7 +1136,7 @@ function openCreateModal(container, preset = {}) {
   const defaultYmd = preset.ymd ?? (state.weekStart === weekStartOf(tehranTodayYmd()) ? tehranTodayYmd() : state.weekStart);
   const defaultMinute = preset.minute ?? (9 * 60);
 
-  const searchInput = el('input', { class: 'input', placeholder: 'جستجوی نام دانش‌آموز…', 'aria-label': 'جستجوی نام دانش‌آموز' }); /* S2-10 */
+  const searchInput = el('input', { class: 'input', placeholder: 'جستجوی نام دانش‌آموز…', 'aria-label': 'جستجوی نام دانش‌آموز' });
   const listBox = el('div', { class: 'pick-list' });
 
   const drawList = () => {
@@ -1249,13 +1184,12 @@ function openCreateModal(container, preset = {}) {
       const startAt = tehranYmdMinuteToIso(ymd, startMinute);
       const endAt = tehranYmdMinuteToIso(ymd, startMinute + Number(values.duration));
       state.lastDuration = Number(values.duration);
-      /* ۱.۲۷.۱۵ — سد نمایشی بلوک سنجش: نوبتِ درمانگرِ درگیر در بازهٔ رزرو ثبت نمی‌شود (سد نهایی سرور است) */
       for (let m = startMinute; m < startMinute + Number(values.duration); m += 15) {
         if (isBlockedMinute(ymd, m, values.staff_id)) {
           throw new Error('این بازه برای «سنجش» رزرو شده است — نوبت‌گیریِ درمانگرِ درگیر در این زمان ممکن نیست');
         }
       }
-      if (picked.size === 0) throw new Error('حداقل یک دانش‌آموز را برای نوبت انتخاب کنید'); /* ۱.۲۷.۸۸ — همان قاعدهٔ سرور، پیش از ارسال */
+      if (picked.size === 0) throw new Error('حداقل یک دانش‌آموز را برای نوبت انتخاب کنید');
       const res = await api.post('/api/appointments', {
         staff_id: values.staff_id,
         start_at: startAt,
@@ -1268,7 +1202,7 @@ function openCreateModal(container, preset = {}) {
       if (res.warnings?.length) {
         toast(`${fa(res.warnings.length)} تداخل زمانی نرم شناسایی شد (نوبت ثبت ماند)`, 'warning', 6000);
       }
-      if (!upsertApptCard(res.data)) await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ — کارت نو همان لحظه روی گرید می‌نشیند */
+      if (!upsertApptCard(res.data)) await VIEW?.refreshGrid?.();
     }
   });
 
@@ -1289,7 +1223,7 @@ function openCreateModal(container, preset = {}) {
           el('button', {
             type: 'button',
             class: `chip${Number(durationSelect.value) === d ? ' is-active' : ''}`,
-            'aria-pressed': String(Number(durationSelect.value) === d), /* S2-02 */
+            'aria-pressed': String(Number(durationSelect.value) === d),
             dataset: { d: String(d) },
             onclick: () => { durationSelect.value = String(d); drawChips(); }
           }, durationLabel(d))
@@ -1310,7 +1244,6 @@ function openCreateModal(container, preset = {}) {
     }
 
     const block = el('div', { class: 'field span-2' },
-      /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — برچسب قبلی «(اختیاری)» بود ولی سرور بدون دانش‌آموز ۴۰۰ می‌داد */
       el('label', { class: 'field__label' }, 'دانش‌آموزان (حداقل یک نفر)'),
       searchInput, listBox
     );
@@ -1329,13 +1262,11 @@ async function openDetailModal(appointmentId) {
     return;
   }
 
-  /* ۱.۲۰.۰ — بعد از تغییر حضور/دانش‌آموزان، کارت همین نوبت روی گرید بی‌صدا پچ می‌شود
-     (رفع stale کهن: قبلاً گرید تا ناوبری بعدی قدیمی می‌ماند) */
   async function syncGridCard() {
     try {
       const fresh = (await api.get(`/api/appointments${qs({ id: a.id })}`)).data;
       if (!upsertApptCard(fresh)) await VIEW?.refreshGrid?.();
-    } catch { /* بی‌صدا — گرید در ناوبری بعدی تازه می‌شود */ }
+    } catch {}
   }
 
   const studentsBox = el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } });
@@ -1430,7 +1361,7 @@ async function openDetailModal(appointmentId) {
   let apptEvents = [];
   try {
     apptEvents = (await api.get(`/api/appointments/${a.id}/case-events`)).data ?? [];
-  } catch { /* اختیاری */ }
+  } catch {}
   const eventsOf = (sid) => apptEvents.filter((e) => e.studentId === sid && e.status !== 'cancelled');
   const eventsBlock = (sid) => {
     const evs = eventsOf(sid);
@@ -1458,22 +1389,22 @@ async function openDetailModal(appointmentId) {
               class: 'cell-main',
               style: { fontSize: 'var(--fs-sm)', color: 'var(--text-1)', textDecoration: 'none' },
               title: 'مشاهده پروندهٔ دانش‌آموز',
-              onclick: () => close() // مودال روی نمای جدید معنا ندارد
+              onclick: () => close()
             }, state.studentNames.get(s.studentId) ?? s.studentId),
             el('span', { style: { marginInlineStart: 'auto' } },
               canManage(a) ? el('select', {
                 class: 'select',
                 style: { width: 'auto', padding: 'var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-sm)' },
-                'aria-label': `وضعیت حضور ${state.studentNames.get(s.studentId) ?? ''}`, /* S2-08 */
+                'aria-label': `وضعیت حضور ${state.studentNames.get(s.studentId) ?? ''}`,
                 onchange: async (e) => {
-                  const prev = s.attendance ?? 'pending'; /* F6: آخرین مقدار ذخیره‌شده برای برگرداندن انتخاب در خطا */
+                  const prev = s.attendance ?? 'pending';
                   try {
                     await api.patch(`/api/attendance/${a.id}/${s.studentId}`, { status: e.target.value });
-                    s.attendance = e.target.value; /* F6: مدل محلی همگام بماند تا revert بعدی مقدار درست را دارد */
+                    s.attendance = e.target.value;
                     toast('وضعیت حضور ثبت شد', 'success');
-                    syncGridCard(); /* ۱.۲۰.۰ — تیک/رنگ کارت همان لحظه */
+                    syncGridCard();
                   } catch (err) {
-                    e.target.value = prev; /* F6: وضعیت ردشده روی select نماند */
+                    e.target.value = prev;
                     toastError(err);
                   }
                 }
@@ -1487,12 +1418,12 @@ async function openDetailModal(appointmentId) {
               : el('span', { class: 'badge badge--neutral' }, { pending: 'در انتظار', present: 'حاضر', late: 'تأخیر', absent: 'غایب', cancelled: 'لغو حضور' }[s.attendance] ?? s.attendance)
             ),
             canManage(a) ? el('button', {
-              class: 'range-chip__x', type: 'button', title: 'حذف از نوبت', 'aria-label': `حذف ${state.studentNames.get(s.studentId) ?? ''} از نوبت`, /* S4-05 خانواده */
+              class: 'range-chip__x', type: 'button', title: 'حذف از نوبت', 'aria-label': `حذف ${state.studentNames.get(s.studentId) ?? ''} از نوبت`,
               onclick: async () => {
                 try {
                   await api.del(`/api/appointments/${a.id}/students/${s.studentId}`);
                   toast('دانش‌آموز از نوبت حذف شد', 'success');
-                  syncGridCard(); /* ۱.۲۰.۰ */
+                  syncGridCard();
                   close();
                   setTimeout(() => openDetailModal(a.id), 100);
                 } catch (err) {
@@ -1531,7 +1462,7 @@ async function openDetailModal(appointmentId) {
                 try {
                   await api.post(`/api/appointments/${a.id}/students`, { student_id: s.id });
                   toast('دانش‌آموز اضافه شد', 'success');
-                  syncGridCard(); /* ۱.۲۰.۰ */
+                  syncGridCard();
                   close();
                   setTimeout(() => openDetailModal(a.id), 100);
                 } catch (err) {
@@ -1575,7 +1506,7 @@ async function openDetailModal(appointmentId) {
                   const res = await api.post(`/api/appointments/${a.id}/restore`, { version: a.version });
                   toast('نوبت دوباره برقرار شد', 'success');
                   closeRoot();
-                  if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ */
+                  if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.();
                 } catch (err) {
                   toastError(err);
                 }
@@ -1592,7 +1523,7 @@ async function openDetailModal(appointmentId) {
                   const res = await api.post(`/api/appointments/${a.id}/cancel`, { version: a.version });
                   toast('نوبت لغو شد (اعلان لغو صف شد)', 'success');
                   closeRoot();
-                  if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ */
+                  if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.();
                 } catch (err) {
                   toastError(err);
                 }
@@ -1615,7 +1546,7 @@ async function openDetailModal(appointmentId) {
                   await api.del(`/api/appointments/${a.id}`);
                   toast('نوبت حذف شد', 'success');
                   closeRoot();
-                  if (!removeApptCard(a.id)) await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ — جمع‌شدن انیمیشنی کارت */
+                  if (!removeApptCard(a.id)) await VIEW?.refreshGrid?.();
                 } catch (err) {
                   toastError(err);
                 }
@@ -1653,7 +1584,6 @@ function openEditModal(a, currentDuration, preset = {}) {
       const newStartMinute = timeToMinute(values.start);
       const newStartAt = tehranYmdMinuteToIso(newYmd, newStartMinute);
       const newDuration = Number(values.duration);
-      /* ۱.۲۷.۱۵ — سد نمایشی بلوک سنجش در ویرایش: پنجرهٔ تازهٔ نوبتِ درمانگرِ درگیر نباید در بازه بیفتد */
       for (let m = newStartMinute; m < newStartMinute + newDuration; m += 15) {
         if (isBlockedMinute(newYmd, m, a.staffId)) {
           throw new Error('این بازه برای «سنجش» رزرو شده است — نوبت‌گیریِ درمانگرِ درگیر در این زمان ممکن نیست');
@@ -1674,11 +1604,11 @@ function openEditModal(a, currentDuration, preset = {}) {
           end_at: tehranYmdMinuteToIso(newYmd, newStartMinute + newDuration),
           version: current.version
         });
-        current = res.data ?? current; /* ۱.۲۰.۰ — نسخهٔ تازه برای پچ درجا */
+        current = res.data ?? current;
         if (res.warnings?.length) toast(`${fa(res.warnings.length)} تداخل نرم — مدت تغییر کرد`, 'warning', 6000);
       }
       toast('نوبت به‌روزرسانی شد', 'success');
-      if (!upsertApptCard(current, { animate: true })) await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ */
+      if (!upsertApptCard(current, { animate: true })) await VIEW?.refreshGrid?.();
     }
   });
 }
@@ -1691,15 +1621,12 @@ async function copyPrevWeek() {
     confirmLabel: 'کپی کن'
   }))) return;
   try {
-    /* ۱.۲۷.۴۸ — قرارداد شنبه‌محور: قبلاً source_monday می‌فرستادیم و بک‌اندِ دوشنبه‌خواه 400 می‌داد (باگ دکمهٔ کپی) */
     const res = await api.post('/api/appointments/copy-week', {
       source_week_start: source,
       target_week_start: state.weekStart,
       staff_id: state.staffFilter || undefined,
       dry_run: false
     });
-    /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — هفتهٔ خالی batchId: null می‌دهد؛ قبلاً رشتهٔ «null» ذخیره می‌شد و
-       بعد از reload دکمهٔ «برگردان» برای دستهٔ ناموجود ظاهر می‌شد. مالکِ دسته هم کنارش می‌نشیند. */
     state.lastBatchId = res.data.batchId || null;
     try {
       if (state.lastBatchId) {
@@ -1708,9 +1635,9 @@ async function copyPrevWeek() {
       } else {
         sessionStorage.removeItem('cs.lastBatchId');
       }
-    } catch { /* خصوصی */ } /* S2-09 */
+    } catch {}
     toast(`${fa(res.data.copied)} نوبت کپی شد${res.data.conflicts?.length ? ` — ${fa(res.data.conflicts.length)} تداخل` : ''}`, res.data.conflicts?.length ? 'warning' : 'success', 6000);
-    await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ — بدون اسکلت؛ دکمهٔ برگردان با syncUndoBtn ظاهر می‌شود */
+    await VIEW?.refreshGrid?.();
   } catch (err) {
     toastError(err);
   }
@@ -1720,21 +1647,16 @@ async function undoLastCopy() {
   if (!state.lastBatchId) return;
   try {
     const res = await api.post(`/api/appointments/copy-week/${state.lastBatchId}/undo`);
-    /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — نوبت‌هایی که بعد از کپی سابقه گرفته‌اند (گزارش جلسه، یادداشت،
-       ارجاع لیست انتظار، جابه‌جایی) عمداً می‌مانند؛ تعدادشان باید گفته شود وگرنه «N نوبت برگردانده شد»
-       با آنچه کاربر روی گرید می‌بیند نمی‌خواند. */
     const outcome = undoCopyMessage(Number(res.data?.removed ?? 0), Number(res.data?.blocked ?? 0));
     toast(outcome.message, outcome.type, outcome.ttl);
     state.lastBatchId = null;
-    try { sessionStorage.removeItem('cs.lastBatchId'); } catch { /* خصوصی */ } /* F5: بعد از reload دکمهٔ برگردان برای دستهٔ انجام‌شده دوباره ظاهر نشود */
-    await VIEW?.refreshGrid?.(); /* ۱.۲۰.۰ */
+    try { sessionStorage.removeItem('cs.lastBatchId'); } catch {}
+    await VIEW?.refreshGrid?.();
   } catch (err) {
     toastError(err);
-    /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — دستهٔ ناموجود (در تب دیگر برگردانده/پاک شده): دکمهٔ «برگردان»
-       برای دستهٔ مرده می‌ماند و هر کلیک ۴۰۴ می‌داد؛ شناسه پاک و نوار همگام می‌شود. */
     if (err?.status === 404) {
       state.lastBatchId = null;
-      try { sessionStorage.removeItem('cs.lastBatchId'); } catch { /* خصوصی */ }
+      try { sessionStorage.removeItem('cs.lastBatchId'); } catch {}
       await VIEW?.refreshGrid?.();
     }
   }

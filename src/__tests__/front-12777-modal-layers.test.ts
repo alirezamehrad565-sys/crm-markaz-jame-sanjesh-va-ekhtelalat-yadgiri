@@ -1,11 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۷ (sdt154) — موج B2 «مودال‌ها/لایه‌ها» از بازخورد کارفرما (پیام ۱۵):
- * ممیزی A1/A2 نشان داد سیستم مودال سالم است (پورتال به body، position:fixed، focus trap،
- * ARIA) — این گیت «قرارداد مودال» را پین می‌کند و باقی‌ماندهٔ لایه‌بندی را می‌بندد:
- * ① مقیاس z معنایی با حلقهٔ تازهٔ --z-drawer-backdrop، ② حذف literalهای خارج مقیاس
- * (سایدبار/تاپ‌بار/اسکریم کشویی/fin-sp/ورود)، ③ z خام JS (9999/30/20) به توکن،
- * ④ backdrop کشویی هم‌رنگ اسکریم مودال، ⑤ RTL: صفر text-align فیزیکی در views.css.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

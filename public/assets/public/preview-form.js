@@ -1,12 +1,9 @@
-/* preview-form.js — ۱.۲۷.۸۲ (security-007/ADR-004): منطق پیش‌نمایش فرم از دید خانواده از
-   صفحهٔ رندر سرور به فایل بیرونی رفت تا CSP با script-src بدون unsafe-inline بسته شود؛
-   token/definition/total از بلاک <script type="application/json" id="preview-boot"> می‌آیند. */
 (function () {
   var dataEl = document.getElementById('preview-boot');
   if (!dataEl) return;
   var data = JSON.parse(dataEl.textContent || 'null') || {};
   var TOKEN = data.token || '';
-  var DEFINITION = JSON.stringify(data.def ?? null); /* قرارداد قبلی: مصرف‌کننده JSON.parse(DEFINITION) */
+  var DEFINITION = JSON.stringify(data.def ?? null);
   var f = document.getElementById('f');
   var msg = document.getElementById('msg');
   var progText = document.getElementById('progText');

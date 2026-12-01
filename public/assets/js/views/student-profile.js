@@ -1,22 +1,22 @@
 import { api, qs } from '../api.js';
 import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatStoredJalaliNumeric, STUDENT_GRADES, gradeLabel, isPlaceholderNid } from '../format.js';
 import { el, icon, formModal, openModal, confirmModal, toast, toastError, statusBadge, dataTable, skeletonState, emptyState, errorState, tabs, callBadge, lockBtn, ddOpen } from '../ui.js';
-import { openStudentDelete } from '../student-delete.js'; // — حذف کامل پرونده (جریان واحد با فهرست دانش‌آموزان)
-import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js'; /* ۱.۲۵.۰۲ — واژه‌نامهٔ مشترک نیاز ویژه */
-import { openTeacherManager } from '../student-teachers.js'; // — مدیریت معلم‌ها: افزودن/حذف (APIهای POST/DELETE معلم)
+import { openStudentDelete } from '../student-delete.js';
+import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js';
+import { openTeacherManager } from '../student-teachers.js';
 import { session } from '../api.js';
 import { fetchTags, fetchStudentTags, tagChip, openTagEditor } from '../tagging.js';
-import { fetchStudentFocus, focusLabels, openFocusEditor } from '../student-focus.js'; // درخت هدف در پروفایل
-import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents, openChecklistSendModal, fillTargetOf } from '../case-events.js'; // — رویدادهای پرونده + ارسال چک‌لیست + سه‌هدف
-import { openExerciseSendModal, renderExercisesTab } from '../exercise-send.js'; // — ارسال تمرین با بله + تب تمرین‌ها
-import { renderClinicalTab } from '../clinical-insights.js'; // — تب تفسیر بالینی + پروتکل قضاوت
-import { pathwayChip, canEditPathway, openPathwayModal } from '../session-type.js'; // — مسیر پرونده
-import { PATH_STATUS_LABEL, PATH_STATUS_BADGE } from '../clinical-content.js'; // — ۱.۲۷.۵۷ موج C: برچسب فارسی وضعیت مسیر (هم‌منبع با تب تفسیر بالینی؛ در همان چانک)
-import { openEducationHistory } from '../archive-form.js'; // — تاریخچهٔ تحصیلی
-import { openStudentForm } from '../student-form.js'; // — فرم مشترک ویرایش (کد ملی/مسئول/مسیر) — جایگزین فرم قدیمی داخلی
-import { openBotLinkModal, resolveBotUsername, buildBotLink } from '../bot-link.js'; // — لینک احراز خودکار بات (: ساخت لینک در تب ارتباطات هم)
-import { renderDocsQuickCard } from '../document-requests.js'; // — : درخواست مدارک با بله + کارت مدارک دریافتی
-import { createProfileRegistry } from '../profile/registry.js'; // — موج ۰ اسکلت لولایی: dispatch تب از رجیستری + fallback قدیمی
+import { fetchStudentFocus, focusLabels, openFocusEditor } from '../student-focus.js';
+import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents, openChecklistSendModal, fillTargetOf } from '../case-events.js';
+import { openExerciseSendModal, renderExercisesTab } from '../exercise-send.js';
+import { renderClinicalTab } from '../clinical-insights.js';
+import { pathwayChip, canEditPathway, openPathwayModal } from '../session-type.js';
+import { PATH_STATUS_LABEL, PATH_STATUS_BADGE } from '../clinical-content.js';
+import { openEducationHistory } from '../archive-form.js';
+import { openStudentForm } from '../student-form.js';
+import { openBotLinkModal, resolveBotUsername, buildBotLink } from '../bot-link.js';
+import { renderDocsQuickCard } from '../document-requests.js';
+import { createProfileRegistry } from '../profile/registry.js';
 
 const KIND_META = {
   student_created: { icon: 'user', tone: 'success' },
@@ -28,30 +28,28 @@ const KIND_META = {
   appointment_moved: { icon: 'undo', tone: 'warning' },
   session_note: { icon: 'file', tone: 'primary' },
   followup: { icon: 'bell', tone: 'error' },
-  committee: { icon: 'clip', tone: 'accent' }, // — مصوبهٔ کمیسیون روی تایم‌لاین
+  committee: { icon: 'clip', tone: 'accent' },
   notification: { icon: 'bot', tone: 'success' },
   exercise: { icon: 'file', tone: 'accent' },
-  case_event: { icon: 'clip', tone: 'primary' }, // — رویداد پرونده (فرم جلسه/چک‌لیست)
-  report_export: { icon: 'file', tone: 'accent' } // موج ۳ — سند خروجی نسخه‌دار (طرح C)
+  case_event: { icon: 'clip', tone: 'primary' },
+  report_export: { icon: 'file', tone: 'accent' }
 };
 
 const TIMELINE_FILTERS = [
   { key: 'all', label: 'همه', kinds: null },
   { key: 'sessions', label: 'جلسات', kinds: 'appointment,appointment_moved' },
   { key: 'notes', label: 'یادداشت جلسه', kinds: 'session_note' },
-  { key: 'case_events', label: 'رویدادها/گزارش‌ها', kinds: 'case_event' }, //
+  { key: 'case_events', label: 'رویدادها/گزارش‌ها', kinds: 'case_event' },
   { key: 'followups', label: 'پیگیری', kinds: 'followup' },
-  { key: 'committee', label: 'کمیسیون', kinds: 'committee' }, //
+  { key: 'committee', label: 'کمیسیون', kinds: 'committee' },
   { key: 'exercises', label: 'تکلیف تمرین', kinds: 'exercise' },
-  { key: 'reports', label: 'گزارش‌های خروجی', kinds: 'report_export' }, // موج ۳ — آرشیو اسناد نسخه‌دار
+  { key: 'reports', label: 'گزارش‌های خروجی', kinds: 'report_export' },
   { key: 'messages', label: 'پیام‌ها', kinds: 'notification' },
   { key: 'profile', label: 'پرونده', kinds: 'student_created,case_status,special_need,tags,waitlist' }
 ];
 
 const TIMELINE_PAGE = 30;
 
-/* موج ۱ — فصل‌های روایت (طرح D «فصل‌های پرونده»): برچسب/آیکون هر فاز؛ جمع‌بندی «آمار-و-نقل»
-   و نوار روند از سرور می‌آید (periodizeTimeline قطعی — بدون LLM و بدون ادعای بالینی). */
 export const TIMELINE_PHASE_META = {
   screening: { label: 'غربال و ورود', icon: 'clock' },
   assessment: { label: 'ارزیابی', icon: 'clip' },
@@ -61,7 +59,6 @@ export const TIMELINE_PHASE_META = {
   scattered: { label: 'ثبت‌های پراکنده', icon: 'clock' }
 };
 
-/* سرصفهٔ هر فصل در جریان خط زمانی — فقط از دادهٔ همان پاسخ؛ بدون fetch تازه */
 function chapterHeader(ch) {
   const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
   const s = ch.summary ?? {};
@@ -109,14 +106,11 @@ export async function renderStudentProfile(container, ctx) {
   let appointments = [];
   let studentTags = [];
   let allTags = [];
-  let studentFocus = []; // [{key, fa}] هدف‌های شناختی پروفایل با برچسب فارسی
+  let studentFocus = [];
   let caseEvents = [];
   let noteEvents = [];
   let staff = [];
   let timeline = { data: [], nextAction: null, meta: { hasMore: false } };
-  /* UX-ممیزی فاز ۳ (P1 «تا تکمیل ۹ درخواست موازی فقط اسکلت»): درخواست‌های موازی به پس‌زمینه
-     رفتند؛ کروم صفحه (کارت وضعیت + نوار تب‌ها) بلافاصله با دادهٔ خود دانش‌آموز رندر می‌شود و
-     وقتی پاسخ‌ها رسید، کارت و تب‌ها درجا تازه و تب درخواستی با دادهٔ کامل رندر می‌شود. */
   let auxDone = false;
   let pendingTab = null;
   const auxPromise = (async () => {
@@ -130,20 +124,19 @@ export async function renderStudentProfile(container, ctx) {
         api.get(`/api/students/${id}/timeline${qs({ kinds: 'session_note', limit: 200 })}`).catch(() => ({ data: [] })),
         api.get('/api/staff').catch(() => ({ data: [] })),
         api.get(`/api/students/${id}/timeline${qs({ limit: TIMELINE_PAGE })}`),
-        fetchStudentFocus(id), //
-        focusLabels() // برچسب فارسی کلیدها از درخت واحد
+        fetchStudentFocus(id),
+        focusLabels()
       ]);
       schools = schoolsRes.data;
       appointments = apptRes.data;
       studentTags = tagsRes;
       allTags = allTagsRes;
-      studentFocus = focusKeysRes.map((k) => ({ key: k, fa: focusLabelMap[k] ?? k })); //
+      studentFocus = focusKeysRes.map((k) => ({ key: k, fa: focusLabelMap[k] ?? k }));
       caseEvents = evRes.data;
       noteEvents = notesRes.data;
       staff = staffRes.data;
       timeline = tlRes;
     } catch (err) {
-      // پیش‌تر catch خالی بود: خطای واکشی مثل «پروندهٔ خالی» رندر می‌شد؛ حالا بازخورد دارد
       toastError(err);
     }
   })();
@@ -157,17 +150,13 @@ export async function renderStudentProfile(container, ctx) {
     ['manager', 'secretary'].includes(session.user.role) ||
     (session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId)
   );
-  /* ۱.۲۵.۲۴ — تب بازی‌ها: هم‌سطح دسترسی سرور (تجویز/گزارش فقط مدیر/درمانگر)؛
-     chunk مخصوص خودش دارد (import داینامیک در renderGamesTabContent) تا از بار پروفایل سبک بماند */
   const canSeeGames = session.user && ['manager', 'therapist'].includes(session.user.role);
 
-  /* موج ۲ — ابزارهای جلسه/پیگیری در سطح نما: هم برگهٔ جلسه (طرح B)، هم تب جلسات و خط زمانی از همین می‌خوانند */
   const eventsOfAppt = (apptId) => caseEvents.filter((e) => e.appointmentId === apptId && e.status !== 'cancelled');
   const noteApptIdSet = () => new Set(noteEvents.map((n) => (n.ref?.id ? String(n.ref.id).split('/')[0] : null)).filter(Boolean));
   const isProfileOwner = () => Boolean(session.user?.staffId && student.ownerStaffId && student.ownerStaffId === session.user.staffId);
   const canCompleteFollowup = () => session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role);
 
-  /* موج ۲ — «ثبت نتیجه» روی صف پیگیری: PATCH موجود /api/followups/:id؛ حلقهٔ پیگیری بسته می‌شود */
   async function completeFollowup(e) {
     try {
       await api.patch(`/api/followups/${e.ref?.id}`, { status: 'done' });
@@ -178,15 +167,12 @@ export async function renderStudentProfile(container, ctx) {
     }
   }
 
-  /* موج ۲ (طرح D §۳) — «جدیدها» فقط سمت کلاینت با seen-at محلی؛ صفر ریسک audit/حریم */
   const seenKey = `cs.profile.seen.${id}`;
   let seenAt = null;
   try { seenAt = localStorage.getItem(seenKey); } catch { seenAt = null; }
   const isNewEvent = (e) => Boolean(seenAt && e.at > seenAt);
-  setTimeout(() => { try { localStorage.setItem(seenKey, new Date().toISOString()); } catch { /* حالت خصوصی مرورگر */ } }, 5000);
+  setTimeout(() => { try { localStorage.setItem(seenKey, new Date().toISOString()); } catch {} }, 5000);
 
-  /* ۱.۲۷.۵۶ — موج A بازطراحی پرونده (برندهٔ مسابقهٔ شش‌طرح: «فلوهای هدایت‌شده» + قاعدهٔ طرح ۱
-     «هر عمل یک خانهٔ ثابت»): منطق معلق‌ها یک منبع است — هم کارت وضعیت و هم برگهٔ جلسه از همین می‌خوانند. */
   const upcomingAppt = () => {
     const nowMs = Date.now();
     return appointments
@@ -199,25 +185,20 @@ export async function renderStudentProfile(container, ctx) {
     return appointments
       .filter((a) => a.status === 'scheduled' && Date.parse(a.startAt) <= nowMs && a.myAttendance !== 'cancelled'
         && !notes.has(a.appointmentId) && eventsOfAppt(a.appointmentId).length === 0)
-      .sort((a, b) => (a.startAt > b.startAt ? -1 : 1)); // قدیمی‌ترین اول
+      .sort((a, b) => (a.startAt > b.startAt ? -1 : 1));
   };
 
-  /* ۱.۲۷.۵۷ — موج B: برچسب فصل در یک نقطه — هم کارت وضعیت هم ریل تاریخچه از همین می‌خوانند
-     (نسخهٔ قبلی داخل اسکوپ تب تاریخچه بود و از کارت وضعیت دیده نمی‌شد) */
   const chapterLabelOf = (ch) => {
     const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
     return ch.phase === 'treatment' && (ch.run ?? 1) > 1 ? `${meta.label} ${fa(ch.run)}` : meta.label;
   };
 
-  /* ۱.۲۷.۵۷ — موج B: ارجاع «ادامه از جلسهٔ قبل» — آخرین رویداد قطعی جلسه‌های پیشین؛
-     مستقل از ترتیب آرایه نوبت‌ها (صعودی/نزولی) با مقایسهٔ زمان، نه اندیس؛
-     تعریف فیلدهای فرم قبلی در case-events حل می‌شود چون کتابخانهٔ انواع آن‌جاست */
   const previousSessionEvent = (apptId) => {
     const cur = appointments.find((a) => a.appointmentId === apptId);
     if (!cur) return null;
     const before = appointments
       .filter((a) => a.appointmentId !== apptId && Date.parse(a.startAt) < Date.parse(cur.startAt))
-      .sort((a, b) => (a.startAt > b.startAt ? -1 : 1)); // نزدیک‌ترین جلسهٔ قبل اول
+      .sort((a, b) => (a.startAt > b.startAt ? -1 : 1));
     for (const a of before) {
       const ev = caseEvents
         .filter((e) => e.appointmentId === a.appointmentId && e.status !== 'cancelled' && e.status !== 'draft')
@@ -227,8 +208,6 @@ export async function renderStudentProfile(container, ctx) {
     return null;
   };
 
-  /* ۱.۲۷.۵۶ — حضور از خود پرونده ثبت‌شدنی می‌شود (گپ واقعی بازطراحی):
-     PATCH موجود /api/attendance/:apptId/:studentId؛ سرور گیت دارد (درمانگر فقط جلسهٔ خودش). */
   async function markAttendance(a, status) {
     try {
       await api.patch(`/api/attendance/${a.appointmentId}/${id}`, { status });
@@ -252,10 +231,6 @@ export async function renderStudentProfile(container, ctx) {
     void close;
   }
 
-  /* ۱.۱۵.۰ — دکمه‌های دایره‌ای سادهٔ اقدام، روی خودِ کارت پرونده (به‌جای کاوش در تب‌ها و منوها):
-     ویرایش · برچسب‌ها · هدف‌ها · معلم · تاریخچهٔ تحصیلی · حذف — همیشه جلوی چشم.
-     هر دکمه با الگوی واحد قفل مشغولی (lockBtn) در برابر اسپم/دوبارکلیک محفوظ است و
-     هر کدام مستقیم API خودش را می‌کوبد: PATCH پرونده، PUT هدف‌ها، POST/DELETE معلم، DELETE پرونده. */
   function buildCardCircles() {
     const circle = (iconName, label, onclick, danger = false) =>
       el('button', {
@@ -287,7 +262,7 @@ export async function renderStudentProfile(container, ctx) {
       circle('users', 'معلم‌های پرونده — افزودن و حذف', () =>
         openTeacherManager(student, { onChanged: () => rerenderTabIf(['info']) })),
       circle('school', 'تاریخچهٔ تحصیلی', () =>
-        openEducationHistory(student)), // — ۱.۲۰.۰: تاریخچه چیزی از این نما را عوض نمی‌کند؛ بدون rebuild
+        openEducationHistory(student)),
       canManageCase
         ? circle('trash', 'حذف کامل پرونده', () =>
             openStudentDelete(student, { onDeleted: () => { location.hash = '#/students'; } }), true)
@@ -295,8 +270,6 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  /* کارت وضعیت دو مرحله‌ای: در رندر فوری فقط هویت و بج‌های پایه (دادهٔ خود دانش‌آموز)؛
-     پس از رسیدن دادهٔ موازی، «اقدام بعدی» و ردیف اقدامات هم اضافه می‌شوند. */
   function buildStatusCard() {
     const nextActionBlock = auxDone ? buildNextActionBlock(timeline.nextAction) : null;
     return el('div', { class: 'card' },
@@ -318,7 +291,6 @@ export async function renderStudentProfile(container, ctx) {
                     onclick: () => openPathwayModal(student, onPathwaySaved)
                   }, icon('edit', 13), 'مسیر')
                 : null,
-              /* ۱.۲۷.۵۷ — موج B: فصل جاری پرونده در یک نگاه — از همان فصل‌بندی تاریخچه (یک منبع) */
               auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0
                 ? el('span', { class: 'badge badge--primary', title: 'فصل جاری پرونده — از فصل‌بندی تاریخچه' },
                     `فصل جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}`)
@@ -333,12 +305,11 @@ export async function renderStudentProfile(container, ctx) {
               el('span', { class: 'cell-sub' }, `مدرسه: ${schoolName(student.schoolId) ?? '—'}${student.className ? ` — ${student.className}` : ''}`)
             )
           ),
-          buildCardCircles() /* ۱.۱۵.۰ — دایره‌های اقدام گوشهٔ کارت؛ وابسته به دادهٔ موازی نیستند */
+          buildCardCircles()
         ),
           auxDone
           ? el('div', { class: 'profile-actions' },
               nextActionBlock,
-              /* ۱.۲۷.۵۶ — موج A: جلسه‌های بی‌گزارش از دلِ تب جلسات به ردیف اقدام می‌آیند (یک منبع با برگهٔ جلسه) */
               missingReportAppts().length > 0
                 ? el('button', {
                     class: 'chip', type: 'button',
@@ -346,7 +317,6 @@ export async function renderStudentProfile(container, ctx) {
                     onclick: () => { const m = missingReportAppts()[0]; openCaseEventForm({ student, appointmentId: m.appointmentId, previousEventRef: previousSessionEvent(m.appointmentId), onSaved: onCaseEventSaved }); }
                   }, icon('file', 13), `${fa(missingReportAppts().length)} جلسهٔ بی‌گزارش`)
                 : null,
-              /* ۱.۲۷.۵۶ — موج A: خانهٔ ثابتِ «شروع ثبت» — هر عمل با گیت خودش (منشی هم گزارش و صدور دارد) */
               (canCreateCaseEvents() || canSendReport)
                 ? el('div', { class: 'profile-actions__row' },
                     canCreateCaseEvents()
@@ -356,8 +326,7 @@ export async function renderStudentProfile(container, ctx) {
                         }, icon('plus', 15), 'ثبت رویداد پرونده')
                       : null,
                     canCreateCaseEvents()
-                      ? /* UX-ممیزی: دو دکمهٔ هم‌شکل که فقط در یک واژه فرق داشتند («ارسال چک‌لیست با بله» / «ارسال تمرین با بله»)
-                           در یک منوی «ارسال با بله» ادغام شدند */
+                      ?
                         baleSendMenu()
                       : null,
                     canSendReport
@@ -382,40 +351,35 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   const content = el('div', {});
-  let activeTabKey = 'info'; // تب فعال — برای بازسازی نوار پس از رسیدن داده
+  let activeTabKey = 'info';
 
-  /* موج ۰ طرح ارتقای پرونده (PROFILE-UPGRADE-DESIGN §۵) — سه تب کم‌اتصال (فقط student لازم دارند)
-     از رجیستری سرو می‌گیرند؛ info/sessions/comms/exercises/timeline فعلاً روی fallback قدیمی‌اند
-     (S4..S7 مهاجرت بعدی). رندررهای پایین عیناً به‌عنوان fallback می‌مانند — رفتار امروز دست‌نخورده. */
   const profileTabs = createProfileRegistry([
     { key: 'clinical', when: () => canSeeClinical, mount: (box) => renderClinicalTabContent(box) },
     { key: 'narrative', when: () => canSeeClinical, mount: (box) => renderNarrativeTabContent(box) },
-    { key: 'games', when: () => canSeeGames, mount: (box) => renderGamesTabContent(box) } // ۱.۲۵.۲۴ — chunk داینامیک حفظ می‌شود
+    { key: 'games', when: () => canSeeGames, mount: (box) => renderGamesTabContent(box) }
   ]);
 
 
   function selectTab(key, { silent = false } = {}) {
     activeTabKey = key;
-    tabBar.setActive(key); // kit خودش کلیک را فعال نمی‌کند — صریح فعال می‌کنیم
-    if (!silent) content.replaceChildren(skeletonState('list', 4)); /* silent = بازسازی درجای تب فعال (جریان پیوستهٔ ۱.۲۰.۰) */
-    if (!auxDone) { pendingTab = key; return; } // دادهٔ موازی هنوز نرسیده — بعد از رسیدن رندر می‌شود
-    /* موج ۰ — dispatch رجیستری‌اول؛ null یعنی fallback (نقشهٔ کامل قدیمی پایین حفظ شده است) */
+    tabBar.setActive(key);
+    if (!silent) content.replaceChildren(skeletonState('list', 4));
+    if (!auxDone) { pendingTab = key; return; }
     const desc = profileTabs.resolve(key, ctx);
     if (desc) { desc.mount(content, ctx); return; }
     const renderer = {
       info: renderInfoTab,
-      clinical: renderClinicalTabContent, //
+      clinical: renderClinicalTabContent,
       timeline: renderTimelineTab,
       sessions: renderSessionsTab,
       comms: renderCommsTab,
       exercises: renderExercisesTabContent,
-      games: renderGamesTabContent, // ۱.۲۵.۲۴ — میز تجویز بازی در خود پرونده
-      narrative: renderNarrativeTabContent // ۱.۲۷.۲۶ — M3 POLISH-3: روایت بالینی
+      games: renderGamesTabContent,
+      narrative: renderNarrativeTabContent
     }[key];
     (renderer ?? renderInfoTab)(content);
   }
 
-  /* UX-ممیزی: منوی «ارسال با بله» — جای دو دکمهٔ دوقلو */
   function baleSendMenu() {
     const panel = el('div', { class: 'dd__panel', style: { display: 'none' } });
     const btn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
@@ -436,7 +400,7 @@ export async function renderStudentProfile(container, ctx) {
         el('button', { class: 'dd__item', onclick: () => { close(); openChecklistSendModal({ student, onSent: onCaseEventSaved }); } }, icon('checklist', 14), el('span', {}, 'چک‌لیست جلسه')), 
         el('button', { class: 'dd__item', onclick: () => { close(); openExerciseSendModal({ student, onSent: onBaleSent }); } }, icon('file', 14), el('span', {}, 'تمرین‌های دانش‌آموز'))
       );
-      ddOpen(btn, panel); /* ۱.۲۷.۷۲ — منو زیر دکمه لنگر می‌شود؛ دیگر در اسکرول موبایل جدا نمی‌افتد */
+      ddOpen(btn, panel);
       document.addEventListener('mousedown', outside, true);
       document.addEventListener('keydown', esc, true);
     });
@@ -447,18 +411,18 @@ export async function renderStudentProfile(container, ctx) {
     return [
       { key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab },
       ...(canSeeClinical ? [{ key: 'clinical', label: 'تفسیر بالینی', icon: 'brain', onSelect: selectTab }] : []),
-      ...(canSeeClinical ? [{ key: 'narrative', label: 'روایت بالینی', icon: 'book', onSelect: selectTab }] : []), // ۱.۲۷.۲۶ — M3 POLISH-3: خط زمان «از فرضیه تا نتیجه»
+      ...(canSeeClinical ? [{ key: 'narrative', label: 'روایت بالینی', icon: 'book', onSelect: selectTab }] : []),
       { key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab },
       { key: 'sessions', label: auxDone ? `جلسات (${fa(appointments.length)})` : 'جلسات', icon: 'calendar', onSelect: selectTab },
       { key: 'exercises', label: 'تمرین‌ها', icon: 'file', onSelect: selectTab },
-      ...(canSeeGames ? [{ key: 'games', label: 'بازی‌ها', icon: 'gamepad', onSelect: selectTab }] : []), // ۱.۲۵.۲۴
+      ...(canSeeGames ? [{ key: 'games', label: 'بازی‌ها', icon: 'gamepad', onSelect: selectTab }] : []),
       { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }
     ];
   }
   let tabBar = tabs(tabItems(), 'info');
 
   const docsMount = el('div', { style: { marginTop: 'var(--sp-4)' } });
-  renderDocsQuickCard(docsMount, student); // — ۱.۲۰.۰: کارت مدارک خودگردان است؛ نیازی به rebuild کل نما ندارد
+  renderDocsQuickCard(docsMount, student);
 
   let statusCard = buildStatusCard();
 
@@ -481,20 +445,14 @@ export async function renderStudentProfile(container, ctx) {
   if (canSeeClinical) knownTabs.splice(1, 0, 'clinical', 'narrative');
   selectTab(requestedTab === 'followups' ? 'timeline' : (knownTabs.includes(requestedTab) ? requestedTab : 'info'));
 
-  /* ۱.۲۷.۷۳ — سرچ هوشمند: اقدام مستقیم از پالت ⌘K با دیپ‌لینک ?action= — همان مودال ردیف وضعیت */
   const deepAction = ctx.query?.action;
   if (deepAction === 'event' && canManageCase) openCaseEventForm({ student, onSaved: onCaseEventSaved });
   else if (deepAction === 'teacher-report' && canSendReport) openTeacherReportModal(student);
   else if (deepAction === 'definite' && canSendReport) openSnapshotBuilder();
 
-  /* رسیدن دادهٔ پس‌زمینه: کارت وضعیت و نوار تب‌ها درجا تازه می‌شوند و تب در انتظار (یا تب فعال)
-     با دادهٔ کامل رندر می‌شود. */
   auxPromise.then(() => {
     auxDone = true;
     repaintChrome();
-    /* موج ۲ (طرح B) — لندینگ نقش‌محور: فقط وقتی کاربر خودش تب درخواست نکرده و درمانگرِ مسئول
-       نوبت امروز/فردای نزدیک دارد، برگهٔ جلسه (تب جلسات) جای اطلاعات پایه می‌نشیند؛
-       دیپ‌لینک‌ها عیناً محترم‌اند. */
     const nowMs = Date.now();
     if (!requestedTab && !pendingTab && isProfileOwner()
       && appointments.some((a) => a.status === 'scheduled' && Date.parse(a.startAt) > nowMs && Date.parse(a.startAt) - nowMs <= 2 * 86_400_000)) {
@@ -506,13 +464,9 @@ export async function renderStudentProfile(container, ctx) {
     selectTab(target);
   });
 
-  /* — ۱.۲۰.۰ جریان پیوستهٔ پروفایل (الگوی ۱.۱۹.۰ روز کاری): هیچ اکشنی دیگر کل نما را re-render نمی‌کند.
-     هر mutation فقط دادهٔ خودش را بی‌صدا تازه می‌کند و کارت وضعیت/نوار تب‌ها درجا عوض می‌شوند؛
-     تب فعال فقط وقتی دوباره رندر می‌شود که دادهٔ آن واقعاً عوض شده — بدون اسکلت کل صفحه و پرش اسکرول. */
   let refreshSeq = 0;
   const seqGuard = () => { const s = ++refreshSeq; return () => s === refreshSeq; };
 
-  /* تعویض درجای کارت وضعیت + نوار تب‌ها (همان الگوی رسیدن دادهٔ پس‌زمینه) */
   function repaintChrome() {
     const freshCard = buildStatusCard();
     statusCard.replaceWith(freshCard);
@@ -522,7 +476,6 @@ export async function renderStudentProfile(container, ctx) {
     tabBar = freshBar;
   }
 
-  /* تب فعال فقط وقتی دوباره رندر می‌شود که دادهٔ آن واقعاً عوض شده — صفحه‌بندی/فیلتر محلی بقیهٔ تب‌ها می‌ماند */
   function rerenderTabIf(keys) {
     if (keys.includes(activeTabKey)) selectTab(activeTabKey, { silent: true });
   }
@@ -548,7 +501,6 @@ export async function renderStudentProfile(container, ctx) {
     return isStale();
   }
 
-  /* رویدادها + صفحهٔ اول تایم‌لاین: nextAction کارت وضعیت هم از همین تایم‌لاین می‌آید */
   async function refreshEventsData() {
     const isStale = seqGuard();
     try {
@@ -572,11 +524,9 @@ export async function renderStudentProfile(container, ctx) {
   const onBaleSent = async () => { if (await refreshEventsData()) { repaintChrome(); rerenderTabIf(['timeline', 'sessions', 'exercises']); } };
 
   function renderExercisesTabContent(box) {
-    renderExercisesTab(box, { student, onChanged: async () => { if (await refreshEventsData()) rerenderTabIf(['timeline', 'sessions']); } }); /* ۱.۲۰.۰ */
+    renderExercisesTab(box, { student, onChanged: async () => { if (await refreshEventsData()) rerenderTabIf(['timeline', 'sessions']); } });
   }
 
-  /* ۱.۲۵.۲۴ — تب بازی‌ها: میز تجویز/مأموریت/لینک در خود پرونده؛
-     chunk بازی‌ها فقط با ورود به این تب fetch می‌شود (خارج از بوت و خارج از chunk پروفایل) */
   function renderGamesTabContent(box) {
     box.replaceChildren(skeletonState('list', 3));
     import('../games-console.js')
@@ -588,7 +538,6 @@ export async function renderStudentProfile(container, ctx) {
       });
   }
 
-  /* ۱.۲۷.۲۶ — M3 POLISH-3: تب روایت بالینی — chunk فقط با ورود به تب fetch می‌شود (الگوی games-console) */
   function renderNarrativeTabContent(box) {
     box.replaceChildren(skeletonState('list', 3));
     import('../student-narrative.js')
@@ -601,7 +550,6 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   function renderInfoTab(box) {
-    // بج هدف‌های شناختی پروفایل (نیمهٔ علمی درخت؛ برچسب فارسی از درخت واحد)
     const focusBadges = studentFocus.length > 0
       ? el('div', { class: 'profile-tags__list' }, studentFocus.map((f) =>
           el('span', { class: 'tag-chip', title: 'هدف شناختی پروفایل' }, icon('target', 12), f.fa)))
@@ -662,7 +610,7 @@ export async function renderStudentProfile(container, ctx) {
               : '—'),
             row('تاریخ ثبت', formatJalaliNumeric((student.createdAt || '').slice(0, 10)))
           ),
-          el('div', { style: { marginTop: 'var(--sp-4)' } }, focusRow), // هدف‌های شناختی، بالای برچسب‌ها
+          el('div', { style: { marginTop: 'var(--sp-4)' } }, focusRow),
           el('div', { style: { marginTop: 'var(--sp-4)' } }, tagsRow),
           buildSpecialNeedBlock(student, canManageCase, container, ctx),
           el('div', {
@@ -675,13 +623,10 @@ export async function renderStudentProfile(container, ctx) {
             ),
             el('button', {
               class: 'btn btn--soft btn--sm',
-              onclick: () => openEducationHistory(student) // — ۱.۲۰.۰
+              onclick: () => openEducationHistory(student)
             }, icon('eye', 15), 'مشاهده / مدیریت')
           ),
           renderTeachersCard(student, container, ctx)
-          /* ۱.۲۷.۵۶ — موج A: ردیف تکراری انتهای تب info حذف شد — «ویرایش اطلاعات» در دایره‌های
-             اقدام کارت وضعیت است و «گزارش به معلم» و «صدور گزارش قطعی» خانهٔ ثابت‌شان ردیف
-             اقدامِ همان کارت است (همیشه نمایان، مستقل از تب فعال) */
         )
       )
     );
@@ -695,15 +640,14 @@ export async function renderStudentProfile(container, ctx) {
       hasMore: deepFilter ? false : (timeline.meta?.hasMore ?? false),
       events: deepFilter ? [] : [...timeline.data],
       loading: false,
-      chapters: Array.isArray(timeline.chapters) ? timeline.chapters : [], // موج ۱ — فصل‌های کل خط زمانی
-      range: null, // موج ۱ — نمای یک فصل با from/to سرور (پارامتر موجود)
-      lastChapterId: null, // موج ۱ — سرصفهٔ فصل در append ادامه می‌یابد
-      q: null // موج ۲ — جست‌وجوی متنی سرور-محور
+      chapters: Array.isArray(timeline.chapters) ? timeline.chapters : [],
+      range: null,
+      lastChapterId: null,
+      q: null
     };
 
     const list = el('div', { class: 'tl-list' });
-    const moreBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { marginTop: 'var(--sp-4)' }, onclick: (e) => { const btn = e.currentTarget; /* F1: currentTarget بعد از dispatch تهی می‌شود — پیش از کار ناهمگام گرفتارش کن */ btn.disabled = true; btn.setAttribute('aria-busy', 'true'); loadMore().finally(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); }); } /* S4-23 */ }, icon('refresh', 15), 'نمایش رویدادهای بیشتر');
-    /* موج ۲ — جست‌وجوی متنی سرور-محور (طرح D §۳): q با debounce؛ گارد نسل همان F2 */
+    const moreBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { marginTop: 'var(--sp-4)' }, onclick: (e) => { const btn = e.currentTarget;btn.disabled = true; btn.setAttribute('aria-busy', 'true'); loadMore().finally(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); }); }}, icon('refresh', 15), 'نمایش رویدادهای بیشتر');
     let searchTimer = 0;
     const searchInput = el('input', {
       class: 'input', type: 'search',
@@ -730,10 +674,9 @@ export async function renderStudentProfile(container, ctx) {
       chips.appendChild(chip);
     }
 
-    /* موج ۱ — ریل فصل‌ها: کلیک روی هر فصل = نمای همان بازه با from/to سرور؛ بدون endpoint تازه */
     const rail = el('div', { class: 'tl-filters', style: { marginBottom: 'var(--sp-2)' } });
     function chapterLabel(ch) {
-      return chapterLabelOf(ch); /* ۱.۲۷.۵۷ — موج B: یک منبع، هم کارت وضعیت هم ریل */
+      return chapterLabelOf(ch);
     }
     function paintRail() {
       const chs = state.chapters ?? [];
@@ -765,28 +708,28 @@ export async function renderStudentProfile(container, ctx) {
       state.filter = key;
       state.offset = 0;
       state.events = [];
-      state.range = null; // موج ۱ — فیلتر نوع، نمای فصل را پاک می‌کند
+      state.range = null;
       refreshChips();
       paintRail();
       load(false);
     }
 
-    let gen = 0; // F2: گارد نسل — پاسخ کهنهٔ فیلتر عوض‌شده نباید زیر چیپ فعال بنشیند (الگوی waitlist/progress-board)
+    let gen = 0;
     async function load(append) {
       const myGen = ++gen;
       state.loading = true;
-      if (!append) state.lastChapterId = null; // موج ۱ — سرصفه از نو
+      if (!append) state.lastChapterId = null;
       const f = TIMELINE_FILTERS.find((x) => x.key === state.filter);
       const query = { limit: TIMELINE_PAGE, offset: state.offset };
       if (f?.kinds) query.kinds = f.kinds;
       if (state.range) { query.from = state.range.from; query.to = state.range.to; }
-      if (state.q) query.q = state.q; // موج ۲
+      if (state.q) query.q = state.q;
       try {
         const res = await api.get(`/api/students/${id}/timeline${qs(query)}`);
-        if (myGen !== gen) return; // F2: پاسخ کهنه — فیلتر/صفحهٔ جدیدتری در پرواز است
+        if (myGen !== gen) return;
         state.events = append ? [...state.events, ...res.data] : res.data;
         state.hasMore = Boolean(res.meta?.hasMore);
-        if (Array.isArray(res.meta?.chapters) && res.meta.chapters.length > 0) { // موج ۱ — فصل‌ها همیشه از کل خط زمانی
+        if (Array.isArray(res.meta?.chapters) && res.meta.chapters.length > 0) {
           state.chapters = res.meta.chapters;
           paintRail();
         }
@@ -798,7 +741,7 @@ export async function renderStudentProfile(container, ctx) {
     }
 
     function loadMore() {
-      if (state.loading) return; // بار در پرواز است — «بیشتر» تا پایانش صفحه می‌پرد
+      if (state.loading) return;
       state.offset += TIMELINE_PAGE;
       load(true);
     }
@@ -809,8 +752,6 @@ export async function renderStudentProfile(container, ctx) {
           emptyState({ iconName: 'clock', title: 'رویدادی ثبت نشده', hint: 'با ثبت نوبت، گزارش جلسه، ارزیابی یا پیگیری، تاریخچهٔ پرونده اینجا ساخته می‌شود.' })
         );
       } else {
-        /* موج ۱ — سرصفهٔ فصل پیش از اولین رویداد هر فصل در جریان (هم در صفحهٔ اول، هم در append)؛
-           موج ۲ — در «صف پیگیری» ترتیب سررسیدی حاکم است و سرصفه فصل نمی‌گیرد (نمای وظیفه‌محور) */
         const queueMode = state.filter === 'followups';
         let evs = state.events;
         if (queueMode) {
@@ -844,8 +785,6 @@ export async function renderStudentProfile(container, ctx) {
     box.replaceChildren(el('div', { class: 'card' },
       el('div', { class: 'card__head' },
         el('div', { class: 'card__title' }, 'تاریخچهٔ پرونده')
-        /* ۱.۲۷.۵۶ — موج A: دکمهٔ «ثبت رویداد» از سرصفه حذف شد — خانهٔ ثابتِ آن ردیف اقدام کارت
-           وضعیت است (همیشه نمایان)؛ میان‌بر تکراری گیج‌کننده بود */
       ),
       el('div', { class: 'card__body' }, rail, searchInput, chips, list, moreBtn)
     ));
@@ -857,18 +796,18 @@ export async function renderStudentProfile(container, ctx) {
 
   const KIND_LINKS = {
     session_note: { hash: '#/reports', label: 'یادداشت جلسه در «گزارش جلسات من»' },
-    exercise: { hash: '#/exercises', label: 'مشاهده در کارت‌های آماده' }, // ریبرند
+    exercise: { hash: '#/exercises', label: 'مشاهده در کارت‌های آماده' },
     followup: { hash: `#/students/${id}?tab=timeline&filter=followups`, label: 'مشاهده در تاریخچه (فیلتر پیگیری)' },
     appointment: { hash: '#/appointments', label: 'مشاهده در تقویم نوبت‌ها' },
     appointment_moved: { hash: '#/appointments', label: 'مشاهده در تقویم نوبت‌ها' },
     notification: { hash: `#/students/${id}?tab=comms`, label: 'مشاهده در تب ارتباطات' },
-    waitlist: { hash: '#/waitlist', label: 'مشاهده لیست انتظار' } // — ماژول مستقل
+    waitlist: { hash: '#/waitlist', label: 'مشاهده لیست انتظار' }
   };
 
   function timelineItem(e) {
     const meta = KIND_META[e.kind] ?? { icon: 'clock', tone: 'neutral' };
     const isCaseEvent = e.kind === 'case_event' && e.ref?.type === 'case_event';
-    const isSnapshot = e.kind === 'report_export' && e.ref?.type === 'report_snapshot'; // موج ۳
+    const isSnapshot = e.kind === 'report_export' && e.ref?.type === 'report_snapshot';
     const link = !isCaseEvent && !isSnapshot ? KIND_LINKS[e.kind] : null;
     const clickable = isCaseEvent || isSnapshot || Boolean(link);
     const openAction = isSnapshot
@@ -888,14 +827,13 @@ export async function renderStudentProfile(container, ctx) {
     const card = el('div', {
       class: 'tl-item__card',
       style: clickable ? { cursor: 'pointer' } : null,
-      /* S4-22: آیتم کلیک‌پذیرِ تایم‌لاین با کیبورد هم باز می‌شود */
       ...(clickable ? { role: 'button', tabindex: '0' } : {}),
       onclick: openAction
     },
       el('div', { class: 'tl-item__head' },
         el('span', { class: 'tl-item__title' }, e.title),
-        e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظهٔ کلیدی تاریخچهٔ پرونده', 'aria-label': 'لحظهٔ کلیدی' }, icon('star', 13)) : null, // موج ۱
-        isNewEvent(e) ? el('span', { class: 'badge badge--primary' }, 'جدید') : null, // موج ۲
+        e.milestone ? el('span', { title: e.milestoneLabel ?? 'لحظهٔ کلیدی تاریخچهٔ پرونده', 'aria-label': 'لحظهٔ کلیدی' }, icon('star', 13)) : null,
+        isNewEvent(e) ? el('span', { class: 'badge badge--primary' }, 'جدید') : null,
         el('span', { class: 'tl-item__time' }, formatJalaliDateTime(e.at))
       ),
       e.subtitle ? el('div', { class: 'tl-item__sub' }, e.subtitle) : null,
@@ -908,16 +846,16 @@ export async function renderStudentProfile(container, ctx) {
             canCompleteFollowup()
               ? el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: (ev2) => lockBtn(ev2.currentTarget, () => completeFollowup(e)) }, icon('check', 12), 'ثبت نتیجه')
               : null)
-        : null, // موج ۲ — صف پیگیری اکشن‌محور (طرح B/E)
+        : null,
       isCaseEvent ? (() => {
         const ev = caseEvents.find((x) => x.id === e.ref?.id);
         if (!ev) return null;
         const t = fillTargetOf({ category: ev.typeCategory, familyFillable: ev.typeFamilyFillable, audience: ev.typeAudience });
         return el('div', { style: { marginTop: 'var(--sp-2)' } }, el('span', { class: `badge ${t.badgeClass}` }, t.badge));
       })() : null,
-      link ? el('div', { class: 'tl-item__actor', style: { color: 'var(--primary)' } }, `↖ ${link.label}` /* S4-06 */) : null
+      link ? el('div', { class: 'tl-item__actor', style: { color: 'var(--primary)' } }, `↖ ${link.label}`) : null
     );
-    if (openAction) card.addEventListener('keydown', (e) => { /* S4-22 */
+    if (openAction) card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAction(); }
     });
     return el('div', { class: 'tl-item' },
@@ -926,12 +864,10 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  /* موج ۲ (طرح B) — برگهٔ جلسه: پاسخ سه‌سؤالِ قبل از جلسه («از قبل چه گذشت / چه معلق است / جلسهٔ بعد کی»)
-     فقط از دادهٔ همین نما — صفر fetch تازه؛ بدون برگه معنادار، اصلاً رندر نمی‌شود (بدون placeholder) */
   function buildSessionSheet() {
     if (!canCreateCaseEvents()) return null;
     const nowMs = Date.now();
-    const upcoming = upcomingAppt(); // ۱.۲۷.۵۶ — منبع واحد معلق‌ها با کارت وضعیت
+    const upcoming = upcomingAppt();
     const missingReports = missingReportAppts();
     const openFollowup = timeline.nextAction?.type === 'followup' ? timeline.nextAction : null;
     if (!upcoming && missingReports.length === 0 && !openFollowup) return null;
@@ -976,9 +912,6 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  /* ═══ موج ۳ (طرح C «پروندهٔ ناشر») — خروجی نسخه‌دار ═══
-     فلوی سه‌گامی: انتخاب مسیر → قطعی‌سازی (snapshot با شمارهٔ سالانه/SHA-256/امضا) → بازکردن نسخهٔ قطعی.
-     بازخوانی فقط از snapshot نه دادهٔ زنده؛ رندر نسخهٔ قطعی از سند ذخیره‌شده است (snapshot-first). */
 
   function renderSnapshotBody(content, rec, variant) {
     const sec = rec.sections ?? {};
@@ -1026,7 +959,6 @@ export async function renderStudentProfile(container, ctx) {
       return;
     }
 
-    // واریانت متخصص: جمع‌بندی + پایش سه‌پرسشی + جدول جلسات + خلاصهٔ خانواده
     content.replaceChildren(
       el('div', { class: 'card' },
         el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'جمع‌بندی دوره')),
@@ -1067,8 +999,6 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  /* ۱.۲۷.۵۷ — موج C: چاپ A4 از snapshot — همان محتوای واریانت جاری با سربرگ سند؛ فقط از سند
-     قطعی رندر می‌شود نه دادهٔ زندهٔ پرونده (snapshot-first) */
   function printSnapshot(rec, variant, contentNode) {
     const audienceLabel = { clinical: 'برای مخاطب: متخصص', family: 'برای مخاطب: خانواده', school: 'برای مخاطب: مدرسه' }[variant] ?? '';
     let root = document.getElementById('print-root');
@@ -1135,9 +1065,6 @@ export async function renderStudentProfile(container, ctx) {
       return;
     }
     if (!Array.isArray(paths) || paths.length === 0) {
-      /* ۱.۲۷.۵۴ — بازتولید باگ «دکمهٔ خروجی کار نمی‌کند»: پیام بن‌بست جای اقدام بود.
-         گزارش نسخه‌دار از مسیر مداخله ساخته می‌شود؛ اگر مسیری نیست، کاربر مستقیم به جای
-         ساختنش برود — نه یک toast بی‌خروجی. */
       const { close } = openModal({
         title: 'پیش‌نیاز گزارش: مسیر مداخله',
         body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
@@ -1155,8 +1082,6 @@ export async function renderStudentProfile(container, ctx) {
     const rows = paths.map((p) => el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-2)', flexWrap: 'wrap', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: 'var(--sp-2) var(--sp-3)' } },
       el('div', {},
         el('div', { style: { fontWeight: 600 } }, p.targetTitle ?? p.title ?? 'مسیر مداخله'),
-        /* ۱.۲۷.۵۷ — موج C: پیش‌نمایش پیش از صدور — وضعیت با بج درست (نشتی کلید انگلیسی بسته شد) +
-           شمار جلسات ثبت‌شدهٔ مسیر؛ کاربر قبل از قطعی‌شدن می‌داند در چه چیزی شماره می‌گیرد */
         el('div', { style: { display: 'flex', gap: 'var(--sp-1)', flexWrap: 'wrap', alignItems: 'center' } },
           p.templateTitle ? el('span', { class: 'cell-sub' }, p.templateTitle) : null,
           el('span', { class: `badge ${PATH_STATUS_BADGE[p.status] ?? 'badge--neutral'}` }, PATH_STATUS_LABEL[p.status] ?? p.status),
@@ -1199,7 +1124,7 @@ export async function renderStudentProfile(container, ctx) {
     );
 
     const canReport = canCreateCaseEvents();
-    const noteApptIds = noteApptIdSet(); // موج ۲ — منبع واحد با برگهٔ جلسه
+    const noteApptIds = noteApptIdSet();
 
     const reportCell = (a) => {
       const evs = eventsOfAppt(a.appointmentId);
@@ -1210,7 +1135,7 @@ export async function renderStudentProfile(container, ctx) {
           class: 'chip is-active',
           type: 'button',
           title: evs.length > 1 ? `نمایش رویدادها — آخرین از ${fa(evs.length)} رویداد این جلسه` : 'نمایش رویدادهای این جلسه',
-          'aria-label': evs.length > 1 ? `رویدادهای جلسه (${fa(evs.length)} رویداد — گشودن آخرین)` : 'نمایش رویدادهای این جلسه', /* S4-24/S4-25 */
+          'aria-label': evs.length > 1 ? `رویدادهای جلسه (${fa(evs.length)} رویداد — گشودن آخرین)` : 'نمایش رویدادهای این جلسه',
           onclick: () => openCaseEventDetail(evs[0], { onChanged: onCaseEventSaved })
         }, `رویداد (${fa(evs.length)})`));
       }
@@ -1231,8 +1156,6 @@ export async function renderStudentProfile(container, ctx) {
       el('div', { class: 'card' },
         el('div', { class: 'card__head' },
           el('div', { class: 'card__title' }, 'نوبت‌ها و حضور')
-          /* ۱.۲۷.۵۶ — موج A: دکمهٔ تکراری «ثبت رویداد» حذف شد؛ ثبت گزارش هر جلسه در ستون «گزارش»
-             همان جدول است و خانهٔ ثابتِ اقدام، کارت وضعیت */
         ),
         el('div', { class: 'card__body' },
           buildSessionSheet(),
@@ -1246,7 +1169,7 @@ export async function renderStudentProfile(container, ctx) {
                   { key: 'status', label: 'وضعیت نوبت', render: (a) => statusBadge(a.status) },
                   { key: 'myAttendance', label: 'حضور', render: (a) => canReport && a.status === 'scheduled'
                     ? el('button', { class: 'chip', type: 'button', title: 'ثبت/تغییر حضور', onclick: () => openAttendanceModal(a) }, statusBadge(a.myAttendance))
-                    : statusBadge(a.myAttendance) }, // ۱.۲۷.۵۶ — حضور از خود پرونده ثبت‌شدنی شد
+                    : statusBadge(a.myAttendance) },
                   { key: 'report', label: 'گزارش', render: reportCell },
                   { key: 'go', label: '', align: 'end', render: () => el('button', { class: 'btn btn--ghost btn--sm', title: 'مشاهده در تقویم', onclick: () => { location.hash = '#/appointments'; } }, icon('calendar', 15)) }
                 ],
@@ -1259,7 +1182,7 @@ export async function renderStudentProfile(container, ctx) {
 
   async function renderCommsTab(box) {
     box.replaceChildren(skeletonState('list', 4));
-    const canManageNotify = Boolean(session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role)); // درمانگر هم می‌تواند لینک دعوت خانواده/معلم بسازد
+    const canManageNotify = Boolean(session.user && ['manager', 'secretary', 'therapist'].includes(session.user.role));
 
     let familyCard = null;
     let teacherCard = null;
@@ -1267,8 +1190,6 @@ export async function renderStudentProfile(container, ctx) {
     try {
       familyCard = await buildFamilyInviteCard(student, { canManage: canManageNotify });
       teacherCard = await buildTeacherInviteCard(student, { canManage: canManageNotify });
-      // کارت «یادآوری و اعلان‌ها» (زمان‌بندی اعلان) حذف شد؛ جای آن پیام آزاد به معلم نشست
-      // F3: داخل try — رد شدنش تب ارتباطات را تا ابد روی اسکلت نمی‌گذارد
       if (canManageNotify) teacherMessageCard = await buildTeacherMessageCard(student);
     } catch (err) {
       box.replaceChildren(errorState(err, () => renderCommsTab(box)));
@@ -1283,7 +1204,6 @@ export async function renderStudentProfile(container, ctx) {
       )
     );
 
-    // کارت «یادآوری و اعلان‌ها» حذف شد (بالا در try ساخته می‌شود)
 
     box.replaceChildren(
       el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
@@ -1297,7 +1217,6 @@ export async function renderStudentProfile(container, ctx) {
 }
 
 function buildNextActionBlock(nextAction) {
-  // — : مکانیک پیگیری/اقدام بعدی حذف شده؛ وقتی اقدام واقعی وجود ندارد هیچ بلوکی رندر نمی‌شود (جای‌نگهدار حذف شد)
   if (!nextAction) return null;
   if (nextAction.type === 'appointment') {
     return el('div', { class: 'next-action' },
@@ -1318,12 +1237,9 @@ function buildNextActionBlock(nextAction) {
 }
 
 function buildOwnerEditor(student, onSaved) {
-  // پیش از این: fetch فروخورده و پیش‌فرض گزینه‌ها «برداشتن مسئول» بود؛
-  // ثبت زودهنگام یا شکست فهرست، مسئول فعلی را بی‌صدا حذف می‌کرد. الان پیش‌فرض =
-  // «مسئول فعلی»، دکمه تا پایان بارگیری فهرست قفل است و «برداشتن» گزینهٔ صریح جداست.
   const NONE = '__none__';
   let staff = [];
-  const sel = el('select', { class: 'select select--sm', 'aria-label': 'مسئول پرونده', style: { width: 'auto', minWidth: '210px', maxWidth: '300px', flex: '1 1 210px' } }, /* S4-08 */
+  const sel = el('select', { class: 'select select--sm', 'aria-label': 'مسئول پرونده', style: { width: 'auto', minWidth: '210px', maxWidth: '300px', flex: '1 1 210px' } },
     el('option', { value: '', selected: true }, student.ownerStaffId ? 'در حال بارگذاری…' : 'بدون مسئول — انتخاب کنید…')
   );
   const btn = el('button', {
@@ -1524,7 +1440,7 @@ function openTeacherReportModal(student) {
       (c) => el('button', { class: 'btn btn--ghost', onclick: c }, 'انصراف'),
       (c) => el('button', {
         class: 'btn btn--primary',
-        onclick: (e) => lockBtn(e.currentTarget, async () => { /* F4: قفل مشغولی — دوبارکلیک ارسال تکراری نمی‌زند (هم‌الگوی دکمهٔ بله) */
+        onclick: (e) => lockBtn(e.currentTarget, async () => {
           const text = textarea.value.trim();
           if (text.length < 2) {
             toast('متن گزارش را بنویسید', 'warning');
@@ -1548,12 +1464,6 @@ export function relationLabel(rel) {
   return { father: 'پدر', mother: 'مادر', other: 'سایر' }[rel] ?? rel ?? '—';
 }
 
-/* پیام آزاد به معلم / معلم مدرسه (جایگزین کارت حذف‌شدهٔ زمان‌بندی اعلان):
-   درمانگر/منشی/مدیر متن دلخواه می‌نویسد و با دو کانال می‌فرستد:
-   • «ارسال با پیامک» — لینک sms: با شمارهٔ معلم (اپ پیامک گوشی کاربر)
-   • «ارسال به بله» — POST /api/notifications/teacher-report (بات اتصالیافتهٔ کلاس)
-   گیرندهٔ «خانواده» هم اضافه شد: ولیّ دانش‌آموز (نام/تلفن از رکورد) +
-   «ارسال به بله» خانواده → POST /api/notifications/family-report (گفتگوهای متصل خانواده) */
 async function buildTeacherMessageCard(student) {
   const hasClass = Boolean(student.classId);
 
@@ -1562,7 +1472,6 @@ async function buildTeacherMessageCard(student) {
     teacherItems = (await api.get(`/api/students/${student.id}/teachers`)).data ?? [];
   } catch { teacherItems = []; }
 
-  // گیرنده‌ها: معلم کلاس (از رکورد دانش‌آموز) + معلم‌های ثبت‌شدهٔ پرونده + خانواده (ولیّ) — بدون تکرار نام
   const recipients = [];
   if (student.className) {
     recipients.push({
@@ -1581,7 +1490,6 @@ async function buildTeacherMessageCard(student) {
       sub: [t.classLabel, t.contact].filter(Boolean).join(' — ') || 'معلم پرونده'
     });
   }
-  // خانواده — ولیّ دانش‌آموز از رکورد (همیشه پیشنهاد می‌شود؛ بله با اتصال خانواده کار می‌کند)
   recipients.push({
     type: 'family',
     name: student.guardianName || 'خانواده (ولیّ)',
@@ -1600,7 +1508,7 @@ async function buildTeacherMessageCard(student) {
   }
 
   const sel = recipients.length > 1
-    ? el('select', { class: 'select', 'aria-label': 'گیرنده', style: { maxWidth: '360px' } }, /* S4-08 */
+    ? el('select', { class: 'select', 'aria-label': 'گیرنده', style: { maxWidth: '360px' } },
         ...recipients.map((r, i) => el('option', { value: String(i) }, r.type === 'family' ? `${r.name} — خانواده` : r.name)))
     : null;
   const currentRecipient = () => (sel ? recipients[Number(sel.value || 0)] : recipients[0]) ?? null;
@@ -1611,7 +1519,7 @@ async function buildTeacherMessageCard(student) {
   });
 
   const smsLink = el('a', { class: 'btn btn--soft', role: 'button', tabindex: '0', style: { textDecoration: 'none' } }, icon('message', 15), 'ارسال با پیامک');
-  smsLink.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); smsLink.click(); } }); /* S4-29: لنگر بی‌href با کیبورد فعال می‌شود */
+  smsLink.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); smsLink.click(); } });
   const baleBtn = el('button', {
     class: 'btn btn--primary',
     onclick: async () => {
@@ -1754,7 +1662,7 @@ function buildSmsInviteSection({ heading, storedPhone, phonePlaceholder, getInvi
   const actionsRow = el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } });
 
   const smsLink = el('a', { class: 'btn btn--primary btn--sm', role: 'button', tabindex: '0', style: { textDecoration: 'none' } }, icon('send', 15), 'دعوت با پیامک');
-  smsLink.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); smsLink.click(); } }); /* S4-29 */
+  smsLink.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); smsLink.click(); } });
   const copyBtn = el('button', {
     class: 'btn btn--soft btn--sm',
     onclick: async () => {
@@ -1825,7 +1733,6 @@ function paintLinkChips(box, links, { emptyText }) {
                 onclick: () => openBotLinkModal(l.code, { intro: 'این لینک چندبارمصرف است — برای گفتگوی جدید همان را بفرستید:' })
               }, 'دیدن لینک')
             )),
-          /* S4-30: مازاد بی‌صدا پنهان نمی‌شود */
           links.length > shown.length ? el('span', { class: 'cell-sub' }, `+ ${fa(links.length - shown.length)} لینک دیگر`) : null
         ])
   );
@@ -1893,7 +1800,6 @@ async function buildFamilyInviteCard(student, { canManage }) {
       el('p', { class: 'cell-sub', style: { margin: 0 } },
         'لینک احراز خودکار بات بله — ولیّ با کلیک روی لینک به بات متصل می‌شود و اعلان نوبت‌ها و گزارش‌ها را می‌گیرد. لینک چندبارمصرف است و منقضی نمی‌شود.'),
       el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'لینک‌های اتصال خانواده'), listBox),
-      /* ۱.۲۷.۲۷ — M4 POLISH-3: برگهٔ پیشرفت خانواده — صفحهٔ فقط‌خواندنی توکن‌محور (بدون لاگین، ۱۸۰ روز) */
       el('div', { class: 'field' },
         el('label', { class: 'field__label' }, 'برگهٔ پیشرفت خانواده'),
         el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
@@ -1904,7 +1810,6 @@ async function buildFamilyInviteCard(student, { canManage }) {
   );
 }
 
-/* ۱.۲۷.۲۷ — M4 POLISH-3: برگهٔ پیشرفت خانواده — پیوند توکن‌محور (کپی) + ارسال با بات بله */
 async function openProgressSheetModal(student, { familyCode = null, botUsername = null } = {}) {
   let res;
   try {

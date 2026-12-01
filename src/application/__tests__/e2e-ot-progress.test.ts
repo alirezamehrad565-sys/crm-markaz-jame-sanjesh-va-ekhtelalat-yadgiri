@@ -78,7 +78,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     await sleep(10);
     const s2 = await therapist.post(`/api/students/${studentId}/ot/sessions`, {
       items: [
-        { skill_id: 'ot-gross-01', status: 'mastered' }, // دوجلسه‌ای → تأیید
+        { skill_id: 'ot-gross-01', status: 'mastered' },
         { skill_id: 'ot-aud-01', status: 'with_help', prompt_level: 'gestural' }
       ]
     });
@@ -99,7 +99,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     expect(first.mastered).toBe(1);
     expect(first.withHelp).toBe(1);
     expect(first.notYet).toBe(1);
-    expect(first.confirmedNew).toBe(0); // جلسهٔ اول — هنوز تأیید نمی‌شود
+    expect(first.confirmedNew).toBe(0);
     expect(first.prompts).toEqual({ verbal: 1 });
     const gross1 = first.domains.find((d) => d.key === 'gross')!;
     expect(gross1).toEqual({ key: 'gross', mastered: 1, withHelp: 1, notYet: 1 });
@@ -109,7 +109,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     expect(second.total).toBe(2);
     expect(second.mastered).toBe(1);
     expect(second.withHelp).toBe(1);
-    expect(second.confirmedNew).toBe(1); // ot-gross-01 دوجلسه‌ای تأیید شد
+    expect(second.confirmedNew).toBe(1);
     expect(second.prompts).toEqual({ gestural: 1 });
     expect(second.domains.find((d) => d.key === 'gross')!.mastered).toBe(1);
     expect(second.domains.find((d) => d.key === 'auditory')!.withHelp).toBe(1);
@@ -143,7 +143,7 @@ describe('پیشرفت جلسه‌به‌جلسه — GET /ot/progress ()', () =
     expect(attSus.color).toBe('ok');
     expect(attSus.prompt).toBe('بدون راهنما');
     const wm = body.baseline!.find((b) => b.key === 'wm')!;
-    expect(wm.valueFa).toContain('رقم'); // واحد از label فیلد payload می‌آید
+    expect(wm.valueFa).toContain('رقم');
     expect(body.summary.sessions).toBe(2);
   });
 

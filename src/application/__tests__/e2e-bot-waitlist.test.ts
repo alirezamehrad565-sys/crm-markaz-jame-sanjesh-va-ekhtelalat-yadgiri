@@ -60,7 +60,6 @@ describe('لیست انتظار ↔ اعلان لغو نوبت (: منوی با�
     const s = await createStudent(manager, { guardian_phone: '09125550099' });
     expect((await bot(A, tx(s.nationalId, CHAT_PARENT))).reply).toContain('اتصال انجام شد');
 
-    // متقاضیان باز لیست انتظار — شرط اعلان «نوبت خالی شد» (در فهرست‌برداری از بات حذف شد ولی اعلان باقی است)
     const w1 = await manager.post('/api/waitlist', {
       first_name: 'حسین', last_name: 'رضایی‌مبارکه', phone: '09123330011',
       source: 'self', priority: 'normal', service_type: 'گفتاردرمانی'

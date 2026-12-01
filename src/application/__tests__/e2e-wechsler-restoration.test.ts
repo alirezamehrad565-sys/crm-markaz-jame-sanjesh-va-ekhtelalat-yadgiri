@@ -6,10 +6,6 @@ import {
   createStudent
 } from '../../test/harness';
 
-// — بازسازی هوک وکسلر و خلاصهٔ گیت‌ها (رگرسیون → )
-// ریشه: پس از بازسازی باندل از src ()، هوک «تحلیل خودکار وکسلر ۴» هنگام ثبت فرم
-// و فیلد wechslerSummary/suspicion در /clinical-gates از سرویس‌های TS افتاده بود —
-// نتیجه: فرم وکسلر در تاریخچه دیده می‌شد ولی تب تفسیر بالینی همیشه «بدون داده» بود.
 
 interface GatesBody {
   phase: string;
@@ -76,7 +72,6 @@ describe('/ — هوک وکسلر + wechslerSummary + suspicion در گیت‌ه
     const eng = JSON.parse(event.payload['engine_output'].value) as { ok: boolean; snapshot: { fsiq: number | null } };
     expect(eng.ok).toBe(true);
     expect(eng.snapshot.fsiq).not.toBeNull();
-    // — buildSummary از summarySafePayload می‌خواند؛ JSON موتور نباید در خلاصه باشد
     expect(event.summary ?? '').not.toContain('engineVersion');
   });
 

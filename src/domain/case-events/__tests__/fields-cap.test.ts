@@ -1,13 +1,3 @@
-/**
- * ۱.۲۵.۸۱ — گیت سقف آیتم قالب‌ها + بخش‌بندی مشترک فرم خانواده
- * خواست کارفرما: «یکی از همکار‌ها می‌خواد تو فرم‌ها و پرسشنامه‌ها پرسشنامه طراحی کنه،
- * پرسشنامه‌ش ۱۰۰ ایتمه ولی محدودیت پرسشنامه ۴۵ ایتمه — اینو درست کن».
- * ① سقف ۴۵ → ۱۲۰: پرسش‌نامهٔ ۱۰۰ ایتمی هم به schema می‌گذرد هم validateTypeDefinition
- *   (۱۲۰ حاشیهٔ رشد — CBCL ۱۱۳، Connor ۱۰۰ — و زیر محدودیت اندازهٔ D1).
- * ② پیام ردشدن فارسی و روشن (نه پیام پیش‌فرض انگلیسی zod).
- * ③ familySectionsOf: بخش‌بندی مشترک فرم واقعی و پیش‌نمایش — گروه‌بندی زیرمقیاس،
- *   حذف سربرگ/متن آزاد از شمارش، یکتایی قاعده «پیش‌نمایش = عین فرم خانواده».
- */
 import { describe, it, expect } from 'vitest';
 import { CaseEventTypeInputSchema, validateTypeDefinition, FIELDS_MAX } from '@domain/case-events/pure';
 import { familySectionsOf } from '@domain/case-events/public-form';
@@ -88,7 +78,7 @@ describe('familySectionsOf — بخش‌بندی مشترک فرم واقعی و
     expect(sections.map((s) => s.title)).toEqual(['هیجانی', 'اجتماعی', null]);
     expect(sections[0].items.map((i) => i.key)).toEqual(['a1', 'a2']);
     expect(sections[1].items.map((i) => i.key)).toEqual(['b1']);
-    expect(sections[2].items.map((i) => i.key)).toEqual(['f1']); // select به گیرنده نمی‌رسد (فقط scale/single/longtext)
+    expect(sections[2].items.map((i) => i.key)).toEqual(['f1']);
   });
 
   it('سربرگ از فرم خانواده حذف می‌شود؛ teacherLabel برای فرم معلم عبور می‌کند', () => {
@@ -105,6 +95,6 @@ describe('familySectionsOf — بخش‌بندی مشترک فرم واقعی و
     const sections = familySectionsOf(fields, null);
     expect(sections).toHaveLength(1);
     expect(sections[0].title).toBeNull();
-    expect(sections[0].items).toHaveLength(4); // a1,a2,b1,f1 — سربرگ و select حذف
+    expect(sections[0].items).toHaveLength(4);
   });
 });

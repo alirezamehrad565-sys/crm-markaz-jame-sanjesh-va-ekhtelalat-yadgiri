@@ -2,7 +2,7 @@ import type { AppHono, SchoolKind } from '@core/shared';
 import { ChangeCaseStatusSchema, ChangeOwnerSchema, ChangePathwaySchema, ChangeSpecialNeedSchema, NewClassSchema, NewEducationHistorySchema, NewSchoolSchema, NewStudentSchema, UpdateClassSchema, UpdateSchoolSchema, UpdateStudentSchema } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { ForbiddenError, NotFoundError } from '@core/errors';
-import { normalizeNationalId, pageParams } from '@core/shared'; // architecture-003 (۱.۲۷.۸۴)
+import { normalizeNationalId, pageParams } from '@core/shared';
 
 import { z } from 'zod';
 import type { StudentProfileService } from './types';
@@ -15,8 +15,6 @@ const StudentTeacherSchema = z.object({
 
 export function registerRoutes(app: AppHono, service: StudentProfileService): void {
 
-  /* v1.27.33 — فهرست عمومی مدارس همکار برای فرم معرفی (REFERRAL-DESIGN.md):
-   * بدون لاگین، فقط نام مدرسه و کلاس‌های فعال — هیچ دادهٔ دانش‌آموز/کارمند نمی‌آید */
   app.get('/public/partner-schools', async (c) => {
     const schools = await service.listSchools({ active: true });
     const classes = await service.listClasses({ active: true });
@@ -74,7 +72,6 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
     return c.json({ data: school }, 200);
   });
 
-  /* ۱.۲۴.۰ — فعال‌سازی مجدد مدرسه؛ قرینهٔ deactivate (رفع حفرهٔ برگشت‌ناپذیری) */
   app.post('/api/schools/:id/activate', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const school = await service.activateSchool(c.req.param('id'), actor);
@@ -129,7 +126,6 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
     return c.json({ data: cls }, 200);
   });
 
-  /* ۱.۲۴.۰ — فعال‌سازی مجدد کلاس؛ قرینهٔ deactivate */
   app.post('/api/classes/:id/activate', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const cls = await service.activateClass(c.req.param('id'), actor);
@@ -142,8 +138,6 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
     return c.body(null, 204);
   });
 
-  /* SEC-12776 (security-004 ممیزی) — گیت نقش: ثبت/ویرایش پایه با هر سه نقش عملیاتی
-     (رفتار therapist-محورِ create حفظ)، supervisor بسته؛ حذف/وضعیت/مالک فقط مدیر و منشی */
   app.post('/api/students', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = NewStudentSchema.parse(await c.req.json<unknown>());
@@ -245,15 +239,12 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
     return c.json({ data: student }, 200);
   });
 
-  /* ۱.۱۳.۰ — پیش‌شمارش حذف: مودال حذف پیش از تأیید می‌داند چه سابقه‌ای پاک می‌شود */
   app.get('/api/students/:id/delete-check', requireRole('manager', 'secretary'), async (c) => {
     const actor = getAuthContext(c);
     const check = await service.getStudentDeleteCheck(c.req.param('id'), actor);
     return c.json({ data: check }, 200);
   });
 
-  /* حذف پرونده — force=true فقط مدیر: «حذف با سابقه» (سابقهٔ نوبت/رویداد/… پاک می‌شود)؛
-     سدهای سخت (ارزیابی رسمی/مالی) در سرویس حتی برای مدیر بسته می‌مانند */
   app.delete('/api/students/:id', requireRole('manager', 'secretary'), async (c) => {
     const actor = getAuthContext(c);
     const force = c.req.query('force') === 'true';

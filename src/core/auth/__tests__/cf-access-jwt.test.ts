@@ -1,8 +1,3 @@
-/**
- * پوشش شاخهٔ احراز CF Access — testing-001 ممیزی (high): verifyAccessToken تا ۱.۲۷.۷۵
- * صفر تست داشت و هیچ تستی هدر Cf-Access-Jwt-Assertion نمی‌فرستاد. این آزمون اجرای
- * واقعی RS256 است: کلید RSA تولید و با JWKS ساختگی (fetch mocked) اعتبارسنجی می‌شود.
- */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 type JwtModule = typeof import('../jwt');
@@ -128,7 +123,6 @@ describe('verifyAccessToken — شاخهٔ Cf-Access-Jwt-Assertion (testing-001)
   it('JWKS fetch ناموفق → JWKS_FETCH_FAILED (رفتار مستندشده: throw به بالادست)', async () => {
     const { verifyAccessToken } = await loadFresh();
     const key = await makeKey('k1');
-    // توکن ساختاری معتبر تا جریان تا مرحلهٔ fetch پیش برود
     const token = await signToken(key, { email: 'staff@x.y', exp: Math.floor(Date.now() / 1000) + 600 });
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })));
     await expect(verifyAccessToken(token, 'test.team.example.com')).rejects.toThrow('JWKS_FETCH_FAILED');

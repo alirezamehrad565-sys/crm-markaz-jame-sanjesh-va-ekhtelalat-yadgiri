@@ -1,25 +1,10 @@
 #!/usr/bin/env node
-// scripts/complexity-bench.mjs — بنچمارک کمپلکس‌بودن کد (۱.۲۷.۴۴)
-//
-// سؤال کارفرما: «چون AI همه‌چیز را از پایه می‌سازد، کد کمپلکس و ناخوانا نشده؟»
-// این اسکریپت با عدد جواب می‌دهد — بدون وابستگی خارجی، روی کد اجرایی (بدون tests):
-//   · LOC فایل + طول توابع (P50/P90/max) + شمار توابع بلند
-//   · کمپلکسیتی سیکلوماتیک تقریبی هر تابع (تصمیم‌ها: if/for/while/case/catch/&&/||/?:)
-//   · عمق تودرتویی بیشینهٔ هر تابع
-//   · تکرار بلوکی بین‌فایلی (پنجرهٔ ۸خطی نرمال‌شده) = بوی «از پایه ساختن»
-//   · سهم دو سبک UI: DOM کمکی el() در برابر HTML رشته‌ای
-// حالت‌ها:
-//   node scripts/complexity-bench.mjs              → گزارش + (اگر بیس‌لاین هست) مقایسه
-//   node scripts/complexity-bench.mjs --baseline   → نوشتن/به‌روزرسانی بیس‌لاین
-//   node scripts/complexity-bench.mjs --gate       → گیت رِچت: بدترشدن معنادار = خطا
-// بیس‌لاین: scripts/complexity-baseline.json — عدد بد → بهتر شدن آزاد، بدترشدن > آستانه = fail.
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
 const BASELINE_PATH = path.join(ROOT, 'scripts/complexity-baseline.json');
 const SKIP_DIRS = new Set(['node_modules', 'dist', '__tests__', 'test', 'target', 'resources', 'bundles']);
-// باندل‌های worker/*.js خروجی esbuild و مینیفای‌شده‌اند — «سورس» نیستند و فقط عدد را می‌آلودند
 const TARGETS = ['src', 'public/assets/js'];
 
 function* walk(dir) {
@@ -35,7 +20,6 @@ function* walk(dir) {
   }
 }
 
-/* ── تجزیهٔ تابع‌ها: خط‌های function/method/arrow-assign و بستن با توازن آکولاد ── */
 function analyzeFile(file) {
   const raw = readFileSync(file, 'utf8').split('\n');
   const src = raw.join('\n');
@@ -72,7 +56,7 @@ function analyzeFile(file) {
     if (cur) {
       cur.decisions += (line.match(/\b(if|for|while|case|catch)\b/g) || []).length;
       cur.decisions += (line.match(/&&|\|\|/g) || []).length;
-      cur.decisions += (line.match(/\?[^.?:]/g) || []).length; // ternary
+      cur.decisions += (line.match(/\?[^.?:]/g) || []).length;
     }
   }
   if (cur) fns.push({ ...cur, length: lines.length - cur.start });
@@ -90,7 +74,6 @@ function analyzeFile(file) {
   };
 }
 
-/* ── تکرار بلوکی: پنجرهٔ ۸خطی نرمال‌شده ── */
 function duplication(all) {
   const WIN = 8;
   const seen = new Map();
@@ -124,7 +107,6 @@ for (const t of TARGETS) {
   if (existsSync(base)) for (const f of walk(base)) all.push(analyzeFile(f));
 }
 
-/* ── تجمیع ── */
 const totalLoc = all.reduce((m, f) => m + f.loc, 0);
 const allFns = all.flatMap((f) => f.fns.map((x) => ({ ...x, file: f.file })));
 const lenSorted = allFns.map((f) => f.length).sort((a, b) => a - b);
@@ -163,7 +145,6 @@ console.log('-heavy توابع:');
 for (const f of worstFns.slice(0, 10)) console.log(`  ${f.file.split('/').slice(-2).join('/')}::${f.name} — ${f.length}خط · تصمیم=${f.decisions} · تودرتویی=${f.maxDepth}`);
 console.log('هات‌اسپات تکرار:', dup.hotspots.map(([f, n]) => `${f.split('/').slice(-1)[0]}:${n}`).join(' · '));
 
-/* ── حالت‌ها ── */
 const arg = process.argv[2] ?? '';
 if (arg === '--baseline') {
   writeFileSync(BASELINE_PATH, JSON.stringify(summary, null, 2) + '\n');

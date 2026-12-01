@@ -26,9 +26,6 @@ import type { ClassRow, SchoolRow, StudentRow, StudentTagJoinRow } from './repos
 import type { StudentDeleteBlock, StudentDeleteCheck } from './types';
 import type { TagRef } from '@core/shared';
 
-/* ۱.۱۳.۰ — نقشهٔ سابقه‌های حذف پرونده:
-   · STUDENT_DELETE_REFS — دسته‌های سابقه‌ای که حذفِ آزاد را می‌بندند (ترتیب = ترتیب نمایش)
-   · STUDENT_DELETE_LABELS — برچسب فارسی برای پیام خطا و مودال (قبلاً نام جدول خام می‌آمد) */
 const STUDENT_DELETE_REFS: Record<string, string> = {
   appointment: `SELECT COUNT(*) AS cnt FROM appointment_students WHERE student_id = ?`,
   waitlist: `SELECT COUNT(*) AS cnt FROM waitlist WHERE (student_id = ? OR admitted_student_id = ?) AND deleted_at IS NULL`,
@@ -221,7 +218,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
       });
     },
 
-    /* ۱.۲۴.۰ — فعال‌سازی مجدد مدرسه (قبلاً deactivate یک‌طرفه بود و هیچ مسیر برگشتی UI/API نداشت) */
     async activateSchool(id: string, actor: AuthContext): Promise<School> {
       return db.transaction(async (tx) => {
         const row = await tx.queryOne<SchoolRow>(`SELECT id, name, kind, gender_type, phone, address, principal_name, principal_phone, active FROM schools WHERE id = ?`, [id]);
@@ -387,7 +383,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
       });
     },
 
-    /* ۱.۲۴.۰ — فعال‌سازی مجدد کلاس (برگشت دانش‌آموزان خودکار نمی‌شود — صرفاً کلاس به انتخاب‌ها برمی‌گردد) */
     async activateClass(id: string, actor: AuthContext): Promise<SchoolClass> {
       return db.transaction(async (tx) => {
         const row = await tx.queryOne<ClassRow>(`SELECT id, school_id, name, teacher_name, teacher_phone, active FROM classes WHERE id = ?`, [id]);
@@ -523,7 +518,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         resourceType: 'student',
         resourceId: id,
         changes: {
-          national_id: input.nationalId ? { from: null, to: '***' } : { from: null, to: 'NAS-placeholder' }, // بدون PII در action — فقط نشانه
+          national_id: input.nationalId ? { from: null, to: '***' } : { from: null, to: 'NAS-placeholder' },
           grade: { from: null, to: input.grade ?? null },
           owner_staff_id: { from: null, to: input.ownerStaffId ?? null },
           active: { from: null, to: active },
@@ -676,7 +671,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         if (!row) throw new NotFoundError('دانش‌آموز');
 
         const changes: Record<string, { from: unknown; to: unknown }> = {};
-        const setMap: [string, unknown, unknown][] = []; // [ستون، مقدار نو، مقدار قدیم]
+        const setMap: [string, unknown, unknown][] = [];
         if (patch.firstName !== undefined && patch.firstName !== row.first_name) setMap.push(['first_name', patch.firstName, row.first_name]);
         if (patch.lastName !== undefined && patch.lastName !== row.last_name) setMap.push(['last_name', patch.lastName, row.last_name]);
         if (patch.birthDate !== undefined && patch.birthDate !== row.birth_date) setMap.push(['birth_date', patch.birthDate, row.birth_date]);
@@ -943,8 +938,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
       });
     },
 
-    /* ۱.۱۳.۰ — پیش‌شمارش حذف: مودال حذف دقیقاً می‌داند چه سابقه‌ای پاک می‌شود؛
-       مدیر مسیر «حذف با سابقه» را می‌بیند، منشی به «انتقال به آرشیو» هدایت می‌شود */
     async getStudentDeleteCheck(id: string, actor: AuthContext): Promise<StudentDeleteCheck> {
       const row = await db.queryOne<{ id: string; first_name: string; last_name: string }>(
         `SELECT id, first_name, last_name FROM students WHERE id = ?`,
@@ -960,8 +953,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         const count = hit?.cnt ?? 0;
         if (count > 0) blocks.push({ key, label: STUDENT_DELETE_LABELS[key] ?? key, count });
       }
-      /* سدهای سخت — حتی «حذف با سابقه»ی مدیر هم از آن‌ها عبور نمی‌کند:
-         رکورد رسمی ارزیابی و رکورد مالی باید بمانند؛ راه درست «انتقال به آرشیو» است */
       const asm = await db.queryOne<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM assessments WHERE student_id = ?`, [id]);
       if (asm && asm.cnt > 0) hardBlocks.push({ key: 'assessment', label: STUDENT_DELETE_LABELS.assessment, count: asm.cnt });
       const don = await db.queryOne<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM finance_donations WHERE student_id = ?`, [id]);
@@ -979,7 +970,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
     async deleteStudent(id: string, actor: AuthContext, opts?: { force?: boolean }): Promise<void> {
       const force = opts?.force === true;
       if (force && actor.role !== 'manager') {
-        throw new ForbiddenError('«حذف با سابقه» فقط برای مدیر مرکز مجاز است'); // لایهٔ دوم گارد — روت هم گارد دارد
+        throw new ForbiddenError('«حذف با سابقه» فقط برای مدیر مرکز مجاز است');
       }
       await db.transaction(async (tx) => {
         const row = await tx.queryOne<{ id: string; first_name: string; last_name: string }>(
@@ -995,7 +986,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
           const hit = await tx.queryOne<{ cnt: number }>(sql, params);
           counts[key] = hit?.cnt ?? 0;
         }
-        /* سدهای سخت (گزارش ارزیابی رسمی / مالی) حتی برای مدیر — حذف ممنوع، آرشیو راه درست است */
         const asmCnt = (await tx.queryOne<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM assessments WHERE student_id = ?`, [id]))?.cnt ?? 0;
         const donCnt = (await tx.queryOne<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM finance_donations WHERE student_id = ?`, [id]))?.cnt ?? 0;
         if (asmCnt > 0 || donCnt > 0) {
@@ -1013,7 +1003,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
           throw new ConflictError(`پروندهٔ «${fullName}» سابقهٔ ${STUDENT_DELETE_LABELS[refKey] ?? refKey} دارد و حذف نمی‌شود — از «انتقال به آرشیو» استفاده کنید${hint}`);
         }
 
-        /* پاک‌سازی فرزندها — بدون سابقه: همان ستون‌های قبلی؛ با force: cascade کامل به ترتیب امن FK */
         await tx.execute(`DELETE FROM case_event_files WHERE case_event_id IN (SELECT id FROM case_events WHERE student_id = ?)`, [id]);
         if (force) {
           await tx.execute(`DELETE FROM case_events WHERE student_id = ?`, [id]);
@@ -1032,9 +1021,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
           await tx.execute(`DELETE FROM exercise_batches WHERE student_id = ?`, [id]);
           await tx.execute(`DELETE FROM followups WHERE student_id = ?`, [id]);
           await tx.execute(`DELETE FROM committee_items WHERE student_id = ?`, [id]);
-          /* دادهٔ بازی کودک هم با پرونده پاک می‌شود (۱.۲۵.۲۵ G4) — ترتیب امن FK:
-             attempts → adherence → links → sessions → missions → prescriptions؛
-             حذف صریح تا در هر بستر (D1/خود‌میزبان) آبشار تضمین باشد، نه وابسته به PRAGMA foreign_keys */
           await tx.execute(
             `DELETE FROM game_attempts WHERE session_id IN (
                SELECT s.id FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
@@ -1061,9 +1047,7 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
             [id]
           );
           await tx.execute(`DELETE FROM game_prescriptions WHERE child_id = ?`, [id]);
-          /* ورودی لیست انتظارِ پیوسته، متقاضی است نه پرونده — پیوندش خنثی می‌شود نه حذف */
           await tx.execute(`UPDATE waitlist SET student_id = NULL, admitted_student_id = NULL WHERE student_id = ? OR admitted_student_id = ?`, [id, id]);
-          /* نوبت یتیم: نوبتی که دیگر هیچ دانش‌آموزی ندارد و رویداد/حضور دیگری به آن گره نخورده — از تقویم پاک می‌شود */
           const orphanAppts = await tx.query<{ id: string }>(
             `SELECT DISTINCT aps.appointment_id AS id FROM appointment_students aps
              WHERE aps.student_id = ?
@@ -1078,12 +1062,9 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
           }
         }
         await tx.execute(`DELETE FROM student_tags WHERE student_id = ?`, [id]);
-        await tx.execute(`DELETE FROM student_focus_links WHERE student_id = ?`, [id]); // پیوندهای هدف پروفایل هم با پرونده پاک می‌شوند
+        await tx.execute(`DELETE FROM student_focus_links WHERE student_id = ?`, [id]);
         await tx.execute(`DELETE FROM case_events WHERE student_id = ?`, [id]);
         await tx.execute(`DELETE FROM intervention_paths WHERE student_id = ?`, [id]);
-        /* data-003 (۱.۲۷.۸۳) — سیاست صریح report_snapshots: نسخه‌های قطعیِ سند ماندگارند تا وقتی
-           پرونده هست؛ حذف قطعی دانش‌آموز (force) آن‌ها را هم صریحاً حذف می‌کند — ردیف یتیمِ
-           بی‌صاحب باقی نمی‌ماند و گزارش رشد دیگر این جدول را «بی‌سیاست» نمی‌بیند */
         await tx.execute(`DELETE FROM report_snapshots WHERE student_id = ?`, [id]);
         await tx.execute(`DELETE FROM students WHERE id = ?`, [id]);
         await audit.logInTransaction(tx, {
@@ -1127,7 +1108,6 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         conditions.push(`a.start_at <= ?`);
         params.push(filters.to);
       }
-      // گارد NaN/عدد نامعتبر (مثلاً ?limit=abc قبلاً LIMIT NaN و ۵۰۰ می‌ساخت)
       const rawLimit = filters?.limit;
       const limit = Math.min(Math.max(1, Number.isFinite(rawLimit) ? Number(rawLimit) : 100), 200);
 

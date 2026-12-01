@@ -1,6 +1,3 @@
-/**
- * تست زمان‌بند cron سلف‌هاست — پارسر فیلدها، تطبیق UTC و ایمنی تیک
- */
 import { describe, expect, it } from 'vitest';
 import { ALL_CRONS, cronMatches, parseCronField } from '../crons';
 
@@ -19,15 +16,13 @@ describe('parseCronField', () => {
 
 describe('cronMatches', () => {
   it('۲ — عبارت‌های واقعی پروداکشن روی UTC تطبیق می‌کنند', () => {
-    // 17:00 UTC = 20:30 تهران
     expect(cronMatches('0 17 * * *', new Date('2026-01-15T17:00:00Z'))).toBe(true);
     expect(cronMatches('0 17 * * *', new Date('2026-01-15T17:01:00Z'))).toBe(false);
     expect(cronMatches('30 6 * * *', new Date('2026-01-15T06:30:00Z'))).toBe(true);
     expect(cronMatches('30 14 * * *', new Date('2026-01-15T14:30:00Z'))).toBe(true);
     expect(cronMatches('0 4 * * *', new Date('2026-01-15T04:00:00Z'))).toBe(true);
-    // فیلد روز هفته
-    expect(cronMatches('0 17 * * 1', new Date('2026-01-19T17:00:00Z'))).toBe(true); // دوشنبه
-    expect(cronMatches('0 17 * * 1', new Date('2026-01-18T17:00:00Z'))).toBe(false); // یکشنبه
+    expect(cronMatches('0 17 * * 1', new Date('2026-01-19T17:00:00Z'))).toBe(true);
+    expect(cronMatches('0 17 * * 1', new Date('2026-01-18T17:00:00Z'))).toBe(false);
   });
 
   it('۳ — فهرست کرون‌ها همان ۵ عبارت wrangler.prod.toml است (چهار عبارت اصلی + سینک CP هر ۱۵ دقیقه)', () => {

@@ -52,8 +52,8 @@ describe('تفسیر بالینی (GET clinical-insights)', () => {
   let A: ReturnType<typeof createTestApp>;
   let mgr: Api;
   let sec: Api;
-  let ali: Api; // درمانگر
-  let maryam: Api; // درمانگر دیگر
+  let ali: Api;
+  let maryam: Api;
   let studentId: string;
 
   beforeAll(async () => {
@@ -72,7 +72,7 @@ describe('تفسیر بالینی (GET clinical-insights)', () => {
     expect(body.batteryVersion).toBe('battery-v1');
     expect(body.ranked).toHaveLength(0);
     expect(body.criteria).toHaveLength(0);
-    expect('disclaimer' in body).toBe(false); // : پانویس انکار حذف شد
+    expect('disclaimer' in body).toBe(false);
     expect(body.student.id).toBe(studentId);
     expect(body.narrative).toContain('فرضیهٔ روشنی ساخته نشده');
   });
@@ -149,7 +149,7 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     expect(body.targetTitle).toBe('نارساخوانی');
     expect(body.steps.map((s) => s.key)).toEqual(['observe', 'assess', 'intervene', 'monitor']);
     expect(body.steps.every((s) => s.doneAt === null)).toBe(true);
-    expect(body.engineHypothesis).toBeNull(); // بدون داده — هدف دستی درمانگر
+    expect(body.engineHypothesis).toBeNull();
   });
 
   it('RBAC — منشی ساخت/تصمیم ۴۰۳؛ درمانگر غیرمسئول ۴۰۳؛ مشاهده ۲۰۰', async () => {
@@ -181,7 +181,7 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     expect(p2.status).toBe(201);
     expect((await ali.post(`/api/clinical-paths/${p2.body.id}/decision`, { action: 'confirm' })).status).toBe(200);
     const p3 = await createPath(ali, 'anxiety');
-    expect(p3.status).toBe(201); // ساخت پیشنهاد آزاد است
+    expect(p3.status).toBe(201);
     const cap = await ali.post(`/api/clinical-paths/${p3.body.id}/decision`, { action: 'confirm' });
     expect(cap.status).toBe(409);
   });

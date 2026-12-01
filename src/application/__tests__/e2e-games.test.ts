@@ -1,6 +1,3 @@
-// زنجیرهٔ کامل بازی مادر ← کودک ← مادر (M1 / ۱.۲۵.۰۷) — قرارداد §۵/§۶/§۸ نقشهٔ راه
-// انتشار گیت‌دار ← تجویز درمانگر ← مأموریت ← لینک امضاشده ← سه‌حالته ← نمره‌دهی سروری
-// ← تزریق پراپ به مسیر مداخله ← تأیید دومضربهٔ پایبندی
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   createTestApp,
@@ -18,7 +15,6 @@ function dataOf<T>(res: { body: unknown }): T {
 }
 
 function errorOf(res: { body: unknown }): string {
-  // پاکت خطای سامانه تخت است: { error: 'CODE', message: '…' }
   const b = res.body as { error?: unknown; message?: unknown };
   const code = typeof b.error === 'string' ? b.error : JSON.stringify(b.error ?? '');
   return `${code} ${typeof b.message === 'string' ? b.message : ''}`.trim();
@@ -77,12 +73,12 @@ function attentionBody() {
         items: [
           { id: 'g1', phase: 'train', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },
           { id: 'g2', phase: 'train', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },
-          { id: 'pg1', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },  // لمس شد، ۴۰۰ms
-          { id: 'pg2', phase: 'probe', type: 'touch_report', stim: { color: 'blue' }, correct_touch: false },   // لمس شد → commission
-          { id: 'pg3', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },  // لمس نشد → omission
-          { id: 'pg4', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },  // لمس شد، ۳۲۰ms
-          { id: 'pg5', phase: 'probe', type: 'touch_report', stim: { color: 'blue' }, correct_touch: false },   // لمس نشد → درست
-          { id: 'pg6', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true }   // لمس شد، ۱۰۰ms → rt نامعتبر
+          { id: 'pg1', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },
+          { id: 'pg2', phase: 'probe', type: 'touch_report', stim: { color: 'blue' }, correct_touch: false },
+          { id: 'pg3', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },
+          { id: 'pg4', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true },
+          { id: 'pg5', phase: 'probe', type: 'touch_report', stim: { color: 'blue' }, correct_touch: false },
+          { id: 'pg6', phase: 'probe', type: 'touch_report', stim: { color: 'yellow' }, correct_touch: true }
         ]
       }],
       parent_copy: { before: 'این بازی تمرین مهارت است، نه درمان.', after: 'فردا ۱۰ دقیقه کافی است.' }
@@ -91,7 +87,6 @@ function attentionBody() {
 }
 
 function todayYmd(): string {
-  // روز محلّی تهران — همان قرارداد هارنس سامانه
   const now = new Date();
   const tehran = new Date(now.getTime() + 3.5 * 3600 * 1000);
   return tehran.toISOString().slice(0, 10);
@@ -108,7 +103,7 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
   let rxId: string;
   let missionId: string;
   let link: LinkBody;
-  let attLink: LinkBody | null = null; // لینک مأموریت توجه (برای آزمون انقضا)
+  let attLink: LinkBody | null = null;
   const today = todayYmd();
 
   beforeAll(async () => {
@@ -124,7 +119,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     pathId = dataOf<{ id: string }>(path).id;
   });
 
-  // ─── انتشار گیت‌دار ───
 
   it('منشی نمی‌تواند بسته بسازد (۴۰۳) و بستهٔ سالم پیش‌نویس می‌شود', async () => {
     expect((await sec.post('/api/games/packages', numsenseBody())).status).toBe(403);
@@ -153,14 +147,12 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
   });
 
   it('تجویز فقط با امضای درمانگر و از بستهٔ منتشرشده ساخته می‌شود', async () => {
-    // بستهٔ پیش‌نویس: تجویز رد می‌شود
     await mgr.post('/api/games/packages', attentionBody());
     const draftRx = await ali.post('/api/games/prescriptions', {
       child_id: studentId, package_id: 'attention', package_version: '1.0.0', goal_id: 'inhibition'
     });
     expect(draftRx.status).toBe(400);
 
-    // هدف از بستهٔ دیگر رد می‌شود
     const wrongGoal = await ali.post('/api/games/prescriptions', {
       child_id: studentId, package_id: 'numsense', package_version: '1.0.0', goal_id: 'inhibition'
     });
@@ -174,10 +166,9 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const rx = dataOf<{ id: string; approvedBy: string; suggestedBy: string }>(res);
     rxId = rx.id;
     expect(rx.suggestedBy).toBe('recommender');
-    expect(rx.approvedBy).toBeTruthy(); // هیچ تجویزی بدون امضا فعال نمی‌شود
+    expect(rx.approvedBy).toBeTruthy();
   });
 
-  // ─── مأموریت و سقف دوز ───
 
   it('مأموریت امروز درج می‌شود؛ مأموریت دوم همان روز با سقف دوز ۱ رد می‌شود (۴۰۹)', async () => {
     const unknownRef = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'ناموجود', scheduled_for: today });
@@ -196,7 +187,7 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const res = await ali.post(`/api/games/missions/${missionId}/link`, {});
     expect(res.status).toBe(201);
     link = dataOf<LinkBody>(res);
-    expect(link.token.length).toBeGreaterThan(60); // jti + ۲۵۶ بیت هگز
+    expect(link.token.length).toBeGreaterThan(60);
     expect(link.url).toContain('/m/');
     expect(link.url.endsWith(link.token)).toBe(true);
 
@@ -204,13 +195,11 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(again.status).toBe(201);
     const second = dataOf<LinkBody>(again);
     expect(second.token).not.toBe(link.token);
-    // لینک قدیم باطل شده — حالتش revoked است
     expect((await anon.get(`/api/m/${link.token}/state`)).status).toBe(200);
     expect(dataOf<StateBody>((await anon.get(`/api/m/${link.token}/state`))).state).toBe('revoked');
     link = second;
   });
 
-  // ─── صفحهٔ عمومی و حالت‌ها ───
 
   it('صفحهٔ /m/:token بدون احراز هویت باز می‌شود؛ CSP و noindex دارد', async () => {
     const raw = await A.app.request(`/m/${link.token}`, {}, A.env as never);
@@ -218,14 +207,14 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(raw.headers.get('content-type')).toContain('text/html');
     expect(raw.headers.get('content-security-policy')).toContain("default-src 'none'");
     expect(raw.headers.get('content-security-policy')).toContain("script-src 'self'");
-    expect(raw.headers.get('content-security-policy')).not.toContain("script-src 'self' 'unsafe-inline'"); // ADR-004 (۱.۲۷.۸۲)
+    expect(raw.headers.get('content-security-policy')).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(raw.headers.get('x-robots-tag')).toContain('noindex');
     const html = await raw.text();
     expect(html).toContain('آمادهٔ شروع هستیم');
     expect(html).toContain('dir="rtl"');
-    expect(html).toContain('<script type="application/json" id="page-boot">'); // دادهٔ صفحه در بلاک JSON
-    expect(html).toContain('/assets/play/page-boot.js'); // اسکریپت اجرایی از مبدأ خودی
-    expect(html).not.toMatch(/<script>\s*\(function/); // اسکریپت درون‌خطی اجرایی حذف شده
+    expect(html).toContain('<script type="application/json" id="page-boot">');
+    expect(html).toContain('/assets/play/page-boot.js');
+    expect(html).not.toMatch(/<script>\s*\(function/);
   });
 
   it('حالت اولیه parent_pre است و نام کودک هیچ‌جا لو نمی‌رود', async () => {
@@ -235,7 +224,7 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const st = dataOf<StateBody>(res);
     expect(st.state).toBe('parent_pre');
     expect(st.missionTitle).toContain('خط عددی');
-    expect(JSON.stringify(res.body)).not.toContain('خانواده'); // نام خانوادگی کودک آزمونی
+    expect(JSON.stringify(res.body)).not.toContain('خانواده');
     expect(JSON.stringify(res.body)).not.toContain('first_name');
   });
 
@@ -244,7 +233,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(res.status).toBe(409);
   });
 
-  // ─── زنجیرهٔ کودک: آیتم بدون کلید ← پاسخ ← بازخورد ───
 
   it('شروع جلسه: child_active؛ رفرش همان جلسه را برمی‌گرداند', async () => {
     const res = await anon.post(`/api/m/${link.token}/start`, {});
@@ -274,13 +262,13 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(fb.recorded).toBe(true);
     expect(fb.correct).toBe(false);
     expect(fb.answer_display).toBe('70');
-    expect(fb.message).toBe('این یکی سخته؛ بیا با هم دوباره نگاهش کنیم.'); // متن پیش‌فرض خطا §۲ (M2)
+    expect(fb.message).toBe('این یکی سخته؛ بیا با هم دوباره نگاهش کنیم.');
   });
 
   it('تکرار idem_key همان بازخورد را می‌دهد و پاسخ تکراری ثبت نمی‌شود', async () => {
     const res = await anon.post(`/api/m/${link.token}/attempts`, { item_id: 't1', response: { chosen: 70 }, rt_ms: 900, idem_key: 'idem-t1-0001' });
     const fb = dataOf<{ correct: boolean }>(res);
-    expect(fb.correct).toBe(false); // نتیجهٔ نخست حفظ می‌شود — تغییرپذیری پاسخ ممنوع
+    expect(fb.correct).toBe(false);
     const next = await anon.get(`/api/m/${link.token}/next-item`);
     expect(dataOf<{ progress: { done: number } }>(next).progress.done).toBe(1);
   });
@@ -289,7 +277,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const res = await anon.post(`/api/m/${link.token}/attempts`, { item_id: 't2', response: { chosen: 30 }, rt_ms: 800, idem_key: 'idem-t2-0001' });
     const fb = dataOf<{ correct: boolean; message: string; answer_display: string | null }>(res);
     expect(fb.correct).toBe(true);
-    // ۱.۲۵.۲۸: خط عددی دو سطح موفقیت دارد — لمسِ همان عدد = تحسین دقیق
     expect(fb.message).toBe('دقیقاً همان‌جا! آفرین.');
     expect(fb.answer_display).toBeNull();
 
@@ -311,7 +298,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(res.status).toBe(400);
   });
 
-  // ─── پایان: سنجهٔ سروری + تزریق پراپ ───
 
   it('finish: سنجه از پروب محاسبه و به مسیر مداخله تزریق می‌شود', async () => {
     await anon.post(`/api/m/${link.token}/attempts`, { item_id: 'p2', response: { chosen: 70 }, rt_ms: 650, idem_key: 'idem-p2-0001' });
@@ -326,12 +312,10 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(res.status).toBe(200);
     const out = dataOf<{ state: StateBody; metrics: MetricOutcome[] }>(res);
     expect(out.state.state).toBe('child_done');
-    // خطاها: |55-50|=5٪ ، |70-70|=0 ، |40-20|=20٪ → میانگین ۸٫۳۳
     expect(out.metrics[0].metricId).toBe('pct_error_numline');
     expect(out.metrics[0].value).toBeCloseTo(8.33, 1);
     expect(out.metrics[0].injected).toBe(true);
 
-    // پراپ واقعاً در سری زمانی مسیر مداخله است
     const probes = dataOf<{ metrics: { metric: string; points: { value: number }[] }[] }>(
       await ali.get(`/api/clinical-paths/${pathId}/probes`)
     );
@@ -350,10 +334,8 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const missions = dataOf<{ id: string; status: string }[]>(await ali.get(`/api/games/missions?prescription_id=${rxId}`));
     expect(missions.find((m) => m.id === missionId)?.status).toBe('done');
 
-    // مأموریت فردا درج می‌شود (سقف روزِ دیگری است)
     const tomorrow = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: '2026-12-31' });
     expect(tomorrow.status).toBe(201);
-    // اما اگر تاریخش با SQL به امروز کشیده شود، صدور لینک با سقف دوز می‌گیرد (شمارش سمت سرور)
     const mid = dataOf<{ id: string }>(tomorrow).id;
     A.sql.prepare(`UPDATE game_missions SET scheduled_for = ? WHERE id = ?`).run(today, mid);
     const capped = await ali.post(`/api/games/missions/${mid}/link`, {});
@@ -361,7 +343,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(errorOf(capped)).toContain('سقف');
   });
 
-  // ─── حلقهٔ والد: دروازه و تأیید دومضربه ───
 
   it('گذار والد: child_done ← parent_gate ← parent_post؛ بعد از دروازه، کودک بازی ندارد', async () => {
     const open = await anon.post(`/api/m/${link.token}/parent-gate`, {});
@@ -389,7 +370,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
   });
 
   it('جلسهٔ ناقص (شکاف بیش از ۵ دقیقه) وارد سنجه می‌شود ولی برچسب ناقص می‌خورد', async () => {
-    // مأموریت فردا: همهٔ آیتم‌ها را اجرا می‌کنیم، بعد شکاف بیکاری را در داده می‌سازیم
     const m2 = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: '2026-12-30' });
     const m2id = dataOf<{ id: string }>(m2).id;
     const l2 = dataOf<LinkBody>(await ali.post(`/api/games/missions/${m2id}/link`, {}));
@@ -398,7 +378,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     for (let i = 0; i < ids.length; i++) {
       await anon.post(`/api/m/${l2.token}/attempts`, { item_id: ids[i], response: { chosen: 50 }, rt_ms: 600 + i, idem_key: `partial-${i}` });
     }
-    // started_at = ۱۰ دقیقه پیش؛ نخستین فعالیت = ۲ دقیقه پیش → شکاف ۸ دقیقه
     A.sql.prepare(`UPDATE game_sessions SET started_at = ? WHERE mission_id = ?`).run(
       new Date(Date.now() - 10 * 60 * 1000).toISOString(), m2id
     );
@@ -409,7 +388,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const fin = await anon.post(`/api/m/${l2.token}/finish`, {});
     const out = dataOf<{ state: StateBody; metrics: MetricOutcome[] }>(fin);
     expect(out.state.validity).toBe('partial');
-    // پاسخ همه «۵۰»: خطاها ۰٪ / ۲۰٪ / ۳۰٪ → میانگین ۱۶٫۶۷
     expect(out.metrics[0].value).toBeCloseTo(16.67, 1);
     expect(out.metrics[0].injected).toBe(true);
 
@@ -417,7 +395,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(note).toContain('ناقص');
   });
 
-  // ─── گو/نوگو: چهار سنجهٔ هم‌زمان از یک مأموریت ───
 
   describe('بستهٔ توجه — چهار سنجهٔ گو/نوگو', () => {
     let attRxId: string;
@@ -438,10 +415,8 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
 
     it('لمس go با ۱۴۹ms ثبت می‌شود ولی از میانه حذف می‌شود (۱۰۰ms آزمونی هم نامعتبر)', async () => {
       const tk = attLink!.token;
-      // آموزش
       await anon.post(`/api/m/${tk}/attempts`, { item_id: 'g1', response: { touched: true }, rt_ms: 350, idem_key: 'att-go1-0001' });
       await anon.post(`/api/m/${tk}/attempts`, { item_id: 'g2', response: { touched: true }, rt_ms: 410, idem_key: 'att-go2-0001' });
-      // پروب: pg1 لمس ۴۰۰ / pg2 لمس nogo ۲۵۰ / pg3 نلمسیدن / pg4 لمس ۳۲۰ / pg5 نلمسیدن nogo / pg6 لمس ۱۰۰
       const seq: [string, unknown, number | null][] = [
         ['pg1', { touched: true }, 400],
         ['pg2', { touched: true }, 250],
@@ -458,27 +433,20 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
       const out = dataOf<{ state: StateBody; metrics: MetricOutcome[] }>(fin);
       expect(out.state.state).toBe('child_done');
       const byId = Object.fromEntries(out.metrics.map((m) => [m.metricId, m]));
-      // دقت ۴ از ۶ = ۶۶٫۶۷
       expect(byId.accuracy_gonogo.value).toBeCloseTo(66.67, 1);
-      // میانهٔ درست‌های معتبر: [۳۲۰،۴۰۰] → ۳۶۰ (۱۰۰ms نامعتبر و nogoها حذف)
       expect(byId.median_rt_gonogo.value).toBe(360);
       expect(byId.commission_gonogo.value).toBe(1);
       expect(byId.omission_gonogo.value).toBe(1);
-      // بدون مسیر مداخله → تزریق نمی‌شود ولی سنجه ذخیره می‌ماند
       expect(byId.accuracy_gonogo.injected).toBe(false);
     });
   });
 
-  // ─── امنیت لینک ───
 
   it('انقضا و ابطال و توکن ساختگی رفتار خنثی دارند', async () => {
-    // توکن ساختگی
     expect((await anon.get('/api/m/not-a-token/state')).status).toBe(404);
-    // jti واقعی + رمز اشتباه → پیدا نمی‌شود
     const fake = `${link.token.split('.')[0]}.${'0'.repeat(64)}`;
     expect((await anon.get(`/api/m/${fake}/state`)).status).toBe(404);
 
-    // انقضا با کشیدن تاریخ به عقب
     A.sql.prepare(`UPDATE game_links SET expires_at = ? WHERE jti = ?`).run(
       '2020-01-01T00:00:00.000Z', attLink!.token.split('.')[0]
     );
@@ -486,7 +454,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     const action = await anon.post(`/api/m/${attLink!.token}/finish`, {});
     expect(action.status).toBe(409);
 
-    // ابطال پرسنلی
     const jti = link.token.split('.')[0];
     const rev = await ali.post(`/api/games/links/${jti}/revoke`, {});
     expect(rev.status).toBe(200);
@@ -510,7 +477,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
       id: 'writing_test', title_fa: 'هدف آزمایشی', package_id: 'writing', metric_id: 'accuracy_writing_test', age_min: 6, age_max: 9
     });
     expect(g.status).toBe(201);
-    // هدف با سنجهٔ ناموجود رد می‌شود
     const badGoal = await mgr.post('/api/games/goals', {
       id: 'writing_bad', title_fa: 'بد', package_id: 'writing', metric_id: 'ناموجود'
     });
@@ -520,7 +486,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(metrics.some((x) => x.id === 'accuracy_writing_test')).toBe(true);
     const goals = dataOf<{ id: string }[]>(await sec.get('/api/games/goals'));
     expect(goals.some((x) => x.id === 'writing_test')).toBe(true);
-    // منشی ساختن نمی‌تواند
     expect((await sec.post('/api/games/metrics', {
       id: 'hack_metric', title_fa: 'هک', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'accuracy'
     })).status).toBe(403);
@@ -536,16 +501,15 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
   });
 
   it('صفحهٔ HTML در حالت‌های بسته و باطل خنثی است', async () => {
-    // لینک اصلی در آزمون امنیت باطل شد؛ برای دیدن صفحهٔ «ثبت شد» موقتاً ابطال برداشته می‌شود
     A.sql.prepare(`UPDATE game_links SET revoked_at = NULL WHERE jti = ?`).run(link.token.split('.')[0]);
     const closedRaw = await A.app.request(`/m/${link.token}`, {}, A.env as never);
     const closedHtml = await closedRaw.text();
-    expect(closedHtml).toContain('ثبت شد'); // حالت بسته فقط خواندنی
+    expect(closedHtml).toContain('ثبت شد');
     expect(closedHtml).not.toContain('آمادهٔ شروع');
 
     const revokedRaw = await A.app.request(`/m/${attLink!.token}`, {}, A.env as never);
     const revokedHtml = await revokedRaw.text();
-    expect(revokedHtml).toContain('این پیوند فعال نیست'); // منقضی/باطل = صفحهٔ ساده
+    expect(revokedHtml).toContain('این پیوند فعال نیست');
     expect(revokedHtml).not.toContain('گرفتی');
   });
 
@@ -558,8 +522,6 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(detail.sessions[0].validity).toBe('valid');
     expect(Array.isArray(detail.attempts)).toBe(true);
     expect(detail.attempts.length).toBe(5);
-    // پاسخ ثبت‌شده فقط ورودی خود کودک است — کلید آیتم از بسته به این نما درز نمی‌کند؛
-    // پرچم correct این‌جا «نتیجهٔ نمره‌دهی سروری» است و برای درمانگر لازم است.
     for (const a of detail.attempts as { response: Record<string, unknown> }[]) {
       expect(Object.keys(a.response)).not.toContain('correct');
       expect(Object.keys(a.response)).not.toContain('correct_touch');

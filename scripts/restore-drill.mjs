@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-/**
- * drill بازیابی ماهانه (ف۴ طرح ارتقا — P1-7): اعتبارسنجی کاملِ فایل پشتیبان gh-backup v1
- * بدونِ هیچ دست‌زدنی به پایگاه داده — «بکاپِ تست‌نشده = بکاپِ نیست» (طرح §۶-۶).
- *
- * بررسی‌ها: قالب/نسخهٔ پاکت · برابری row_count اعلام‌شده با ردیف‌های واقعی · checksum پایدار
- * هر جدول (JSON قطعی با کلیدهای مرتب + SHA-256) · هم‌خوانی اسکیما (فهرست جدول‌های فایل ↔
- * CREATE TABLEهای مایگریشن‌ها) · ثبت RTO واقعی (ساعت‌دیواری).
- *
- * اجرا: node scripts/restore-drill.mjs --file <backup.json> [--report docs/reports/...]
- * خروجی ۰ فقط با PASS — هر FAIL خروجی ۱ می‌دهد (گزارش فارسی در docs/reports/ می‌نشیند).
- */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, mkdtempSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
@@ -21,13 +10,11 @@ const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MIGRATIONS_DIR = join(ROOT, 'migrations');
 const DEFAULT_REPORT_DIR = join(ROOT, 'docs', 'reports');
 
-const BACKUP_FORMAT = 'gh-backup'; // هم‌قرارداد src/application/backup/service.ts
+const BACKUP_FORMAT = 'gh-backup';
 const BACKUP_FORMAT_VERSION = 1;
 const IDENT_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-// جدول‌های سیستمی که هیچ مایگریشن مخزن نمی‌سازد ولی در خروجی واقعی می‌آیند
 const SYSTEM_TABLES = new Set(['schema_migrations', 'd1_migrations']);
 
-/* ─── CLI ─── */
 const args = process.argv.slice(2);
 function argOf(name) {
   const i = args.indexOf(name);
@@ -35,16 +22,14 @@ function argOf(name) {
 }
 const fileArg = argOf('--file');
 let reportArg = argOf('--report');
-const noteArg = argOf('--note'); // یادداشت اختیاری منشأ فایل (مثلاً «خروجی زندهٔ پروداکشن»)
+const noteArg = argOf('--note');
 
 if (!fileArg) {
   console.error('استفاده: node scripts/restore-drill.mjs --file <backup.json> [--report docs/reports/...] [--note «منشأ»]');
   process.exit(1);
 }
 
-/* ─── ابزار ─── */
 
-/** JSON قطعی (کلیدهای مرتب، بازگشتی) — مبنای checksum پایدار */
 function stableStringify(value) {
   if (Array.isArray(value)) return `[${value.map((v) => stableStringify(v)).join(',')}]`;
   if (value !== null && typeof value === 'object') {
@@ -62,10 +47,8 @@ function faNum(n) {
   return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
-/** فهرست CREATE TABLEهای همهٔ مایگریشن‌ها — مرجع اسکیما */
 function migrationTableNames() {
   const createRe = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["'`]?([A-Za-z_][A-Za-z0-9_]*)["'`]?/gi;
-  // نام‌های گذرای الگوی «CREATE X_new … ALTER TABLE X_new RENAME TO Y» — در اسکیمای زنده هرگز وجود ندارند
   const renameRe = /ALTER\s+TABLE\s+["'`]?([A-Za-z_][A-Za-z0-9_]*)["'`]?\s+RENAME\s+TO/gi;
   const names = new Set();
   const renamedAway = new Set();
@@ -82,11 +65,10 @@ function utcToday() {
   return new Date().toISOString().slice(0, 10);
 }
 
-/* ─── اجرا ─── */
 const t0 = Date.now();
 const problems = [];
 const warnings = [];
-const checks = []; // { name, state: 'PASS'|'WARN'|'FAIL', detail }
+const checks = [];
 
 function record(name, state, detail) {
   checks.push({ name, state, detail });
@@ -94,7 +76,6 @@ function record(name, state, detail) {
   if (state === 'WARN') warnings.push(`${name}: ${detail}`);
 }
 
-// ۱) بارگذاری و JSON
 let envelope = null;
 let parsed = null;
 try {
@@ -105,12 +86,10 @@ try {
 }
 const fileSize = (() => { try { return statSync(fileArg).size; } catch { return 0; } })();
 
-// هم پاکت مستقیم و هم پوشش { backup: {...} } می‌پذیریم (هم‌الگوی POST /api/backup/inspect)
 if (parsed) {
   envelope = parsed.backup !== undefined ? parsed.backup : parsed;
 }
 
-// ۲) قالب و نسخه
 if (envelope) {
   if (envelope.format !== BACKUP_FORMAT) {
     record('قالب فایل', 'FAIL', `format = «${String(envelope.format)}» است؛ «${BACKUP_FORMAT}» انتظار می‌رود — این فایل پشتیبان سامانه نیست`);
@@ -124,7 +103,6 @@ if (envelope) {
   }
 }
 
-// ۳) ساختار جدول‌ها
 const tableNames = [];
 if (envelope) {
   const tables = envelope.tables;
@@ -157,7 +135,6 @@ if (envelope) {
   }
 }
 
-// ۴) checksum پایدار هر جدول
 const tableRows = [];
 if (envelope && envelope.tables) {
   for (const name of tableNames) {
@@ -171,7 +148,6 @@ if (envelope && envelope.tables) {
     `${faNum(tableRows.length)} checksum SHA-256 روی JSON قطعی (کلیدهای مرتب) — قابل بازتولید برای مقایسهٔ ماه‌به‌ماه`);
 }
 
-// ۵) هم‌خوانی اسکیما با مایگریشن‌ها
 let schemaOk = true;
 if (envelope && tableNames.length > 0) {
   const migrationNames = migrationTableNames();
@@ -192,9 +168,6 @@ if (envelope && tableNames.length > 0) {
   }
 }
 
-// ۶) بازپخش end-to-end (data-006 — ۱.۲۷.۸۳): بسته → پایگاه‌دادهٔ SQLite موقت با همان
-//    مایگریشن‌های مخزن → درج همهٔ ردیف‌ها به ترتیب جدول‌ها (با defer_foreign_keys برای
-//    چرخه‌های FK) → مقایسهٔ شمارش هر جدول. PASS فقط با بازپخش موفق — «بکاپِ تست‌نشده = نیست».
 let replayRan = false;
 if (envelope && tableNames.length > 0 && schemaOk) {
   replayRan = true;
@@ -241,7 +214,6 @@ const rtoMs = Date.now() - t0;
 const pass = problems.length === 0;
 const stamp = pass ? 'PASS' : 'FAIL';
 
-/* ─── گزارش فارسی ─── */
 let reportPath = reportArg
   ? resolve(reportArg.startsWith('/') ? reportArg : join(ROOT, reportArg))
   : join(DEFAULT_REPORT_DIR, `restore-drill-${utcToday()}.md`);
@@ -300,7 +272,6 @@ md.push('');
 mkdirSync(dirname(reportPath), { recursive: true });
 writeFileSync(reportPath, md.join('\n'), 'utf8');
 
-/* ─── خلاصهٔ کنسول ─── */
 console.log('═'.repeat(64));
 console.log(' drill بازیابی — مُهر بازیابی‌پذیری:', pass ? '✅ PASS' : '❌ FAIL');
 console.log('═'.repeat(64));

@@ -1,8 +1,3 @@
-/* ۱.۲۷.۶۴ — موج ۳ «گزارش از دل گام» (برنامهٔ بازطراحی پروفایل — docs/PROFILE-REDESIGN-PROGRAM.md):
-   خط درمان از گام‌های واقعی پرونده — تابع خالص و بدون وابستگی؛ رندرر بالینی (clinical-insights)
-   همان دادهٔ خودش را به همین می‌دهد و نتیجه با onTherapyLine به نوار sticky هاب می‌رود —
-   تک‌منبع، صفر fetch تازه، چیپ‌های هاب و کارت‌های گام دو حرف نمی‌زنند. اعداد خام. */
-
 export function therapyLineOf({
   events = [],
   typesById = new Map(),

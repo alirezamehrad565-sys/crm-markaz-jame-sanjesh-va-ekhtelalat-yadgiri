@@ -48,11 +48,11 @@ describe('/ — auth & session (API واقعی)', () => {
     expect(raw.status).toBe(200);
     const sc = raw.headers.get('set-cookie') ?? '';
     expect(sc).toContain('cs_session=');
-    expect(sc).toContain('HttpOnly');  // اسکریپت صفحه نمی‌تواند بخواند
+    expect(sc).toContain('HttpOnly');
     expect(sc).toContain('Secure');
     expect(sc).toContain('SameSite=Strict');
     expect(sc).toContain('Path=/');
-    expect(sc).toMatch(/Max-Age=\d{6,}/); // ۱۴ روز (ADR-019) — الگوی عرضی عمداً وابسته به عدد نیست
+    expect(sc).toMatch(/Max-Age=\d{6,}/);
   });
 
   it('احراز با کوکی تنها (بدون Bearer) کار می‌کند — /api/me ۲۰۰', async () => {
@@ -87,7 +87,7 @@ describe('/ — auth & session (API واقعی)', () => {
       { method: 'POST', headers: { authorization: `Bearer ${token}`, origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{}' },
       A.env as never
     );
-    expect(viaBearer.status).not.toBe(403); // Bearer مسیر عمدی کلاینت غیرمرورگری است
+    expect(viaBearer.status).not.toBe(403);
   });
 
   it('logout کوکی نشست را پاک می‌کند (Max-Age=0) و همان کوکی بلافاصله ۴۰۱ می‌گیرد', async () => {
@@ -101,7 +101,7 @@ describe('/ — auth & session (API واقعی)', () => {
     expect(out.status).toBe(200);
     expect(out.headers.get('set-cookie') ?? '').toContain('Max-Age=0');
     const me = await A.app.request('/api/me', { method: 'GET', headers: { cookie } }, A.env as never);
-    expect(me.status).toBe(401); // ابطال سمت‌سرور sid + کوکی پاک‌شده
+    expect(me.status).toBe(401);
   });
 
   it('رمز اشتباه — 401 با پیام عامدانه کلی', async () => {
@@ -145,7 +145,7 @@ describe('/ — auth & session (API واقعی)', () => {
     expect(data.role).toBe('secretary');
     expect(data.staffId).toBe(SECRETARY_ID);
     expect(data.displayName).toBe('زهرا کریمی');
-    expect(data.sessionId).toBeUndefined(); /* SEC ممیزی — شناسهٔ نشست از /api/me حذف شد (فقط مصرف سرورِ خروج) */
+    expect(data.sessionId).toBeUndefined();
   });
 
   it('dev bypass با X-Dev-Staff-Id در ENV=development', async () => {
@@ -286,7 +286,6 @@ describe('RBAC — نقش‌ها روی endpointهای محافظت‌شده', (
     expect(res.body).toHaveProperty('data');
   });
 
-  // ─── سخت‌سازی امنیتی ───
 
   it('چرخش نام کاربری از یک IP: پس از ۲۰ خطا، 429 می‌گیرد (throttle دومِ IP)', async () => {
     const loginAs = (username: string) =>
@@ -299,15 +298,12 @@ describe('RBAC — نقش‌ها روی endpointهای محافظت‌شده', (
         },
         A.env as never
       );
-    // ۲۰ خطا با ۲۰ نام کاربری متفاوت — همه 401 (هیچ نام کاربری به سقف ۵ نمی‌رسد)
     for (let i = 0; i < 20; i += 1) {
       const res = await loginAs(`rotating-${i}`);
       expect(res.status).toBe(401);
     }
-    // تلاش ۲۱م — حتی با نام کاربری تازه — 429
     const blocked = await loginAs('rotating-fresh');
     expect(blocked.status).toBe(429);
-    // همان IP با رمز درست هم بلاک است ( brute force با cred جعلی متوقف می‌ماند)
     const blockedValid = await A.app.request(
       '/api/auth/login',
       {
@@ -318,7 +314,6 @@ describe('RBAC — نقش‌ها روی endpointهای محافظت‌شده', (
       A.env as never
     );
     expect(blockedValid.status).toBe(429);
-    // IP دیگر بی‌تأثیر از این بلاک است
     const otherIp = await A.app.request(
       '/api/auth/login',
       {
@@ -344,15 +339,12 @@ describe('RBAC — نقش‌ها روی endpointهای محافظت‌شده', (
   });
 });
 
-// ─── مایلستون ۱ بخش ۸ (0111) — ابطال سمت‌سرور نشست‌ها ───
-// JWT دیگر بی‌حالت نیست: امضای معتبر + ردیف auth_sessions زنده هر دو لازم است.
 
 function decodePayload(token: string): { sid?: string; sub: string } {
   const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
   return JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))) as { sid?: string; sub: string };
 }
 
-/** امضای دستی توکن «قدیمی» بدون sid — دقیقاً شکل صدور پیش از 0111 */
 async function signLegacyToken(secret: string): Promise<string> {
   const enc = (o: unknown): string =>
     btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -408,7 +400,7 @@ describe('auth_sessions — ابطال سمت‌سرور (0111، مایلستو�
   });
 
   it('نشست منقضی‌شده در DB (باطل‌سازی دستی/مدیریتی) → ۴۰۱ با JWT سالم', async () => {
-    const token = await loginToken(A, 'ali'); // درمانگر (نام کاربری seed هارنس)
+    const token = await loginToken(A, 'ali');
     const sid = decodePayload(token).sid as string;
     A.sql.prepare("UPDATE auth_sessions SET expires_at = '2020-01-01T00:00:00.000Z' WHERE sid = ?").run(sid);
     expect((await new Api(A).withToken(token).get('/api/me')).status).toBe(401);

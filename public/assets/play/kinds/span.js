@@ -1,23 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/span.js — بازی «حباب‌های عدد» (بازهٔ عدد رو به جلو) — G8/۱.۲۵.۴۸
-   حباب‌های عدد در شبِ فانوس یکی‌یکی بالا می‌آیند؛ کودک همان عددها را
-   با صفحه‌کلید بزرگ به ترتیب وارد می‌کند و ✓ می‌زند. اهرم سختی = شمار
-   عددها (۳→۶) روی خود سرور (رجیستری/مرحله‌ها) — این ماژول فقط نمایش است.
-   ماژول نمایش: حباب نمایش عدد + صفحهٔ ورود اسلات‌دار + صفحه‌کلید ۰..۹
-   با پاک‌کن و ✓؛ نمایش عددها و جمع‌آوری ورود در session.js انجام
-   می‌شود. نمره‌دهی فقط سمت سرور است؛ پاسخ {digits} سرور مقایسه می‌کند
-   و کلید (item.correct) هرگز به این ماژول نمی‌رسد.
-   هیچ درخواست شبکه‌ای ندارد؛ بی‌صدا؛ جنبش فقط از fx (§۹).
-   پارادایم مرجع — Digit Span (Wechsler؛ استاندارد WAIS/بررسی‌های
-   حافظهٔ کاری) — پیاده‌سازی اصیل و هم‌خانوادهٔ قرارداد ماژول‌های نوع
-   این سامانه؛ هیچ کد بیرونی کپی نشده است. عددها به شکل لاتین (مطابق
-   جادهٔ عددها — داخل جاده dir='ltr' است) و همهٔ متن فارسی اصیل‌اند
-   (بدون هیچ دارایی بیرونی).
-   ═══════════════════════════════════════════════════════════════ */
+const INK = '#153E50';
 
-const INK = '#153E50';   /* Navy دفترچهٔ وظیفه — خط جوهری حباب و صفحه‌کلید */
-
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
@@ -32,20 +14,18 @@ function faNum(n) {
   return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
 
-/** stim آیتم — ناسالم = شیء خالی */
 function stimOf(item) {
   return item && item.stim && typeof item.stim === 'object' ? item.stim : {};
 }
 
-/** فانوس وکتوری — ستون نور نارنجیِ گرم روی شبِ فانوس (هویت پوسته) */
 function lanternSvg() {
   return '<svg viewBox="0 0 100 130" aria-hidden="true">' +
     '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">' +
-      '<path d="M38 22 C38 14 44 8 50 8 C56 8 62 14 62 22 Z" fill="#E86F9E"/>' + /* سر فانوس */
+      '<path d="M38 22 C38 14 44 8 50 8 C56 8 62 14 62 22 Z" fill="#E86F9E"/>' +
       '<rect x="34" y="22" width="32" height="8" rx="3" fill="#E86F9E"/>' +
-      '<path d="M36 30 L64 30 L68 78 L32 78 Z" fill="#F5D9A8"/>' + /* بدنهٔ شیشه‌ای روشن */
+      '<path d="M36 30 L64 30 L68 78 L32 78 Z" fill="#F5D9A8"/>' +
       '<path d="M40 34 L60 34 L62 74 L38 74 Z" fill="none" opacity="0.6"/>' +
-      '<rect x="42" y="46" width="16" height="20" rx="4" fill="#F0B23E"/>' + /* شعله */
+      '<rect x="42" y="46" width="16" height="20" rx="4" fill="#F0B23E"/>' +
       '<path d="M32 78 L68 78 L66 90 L34 90 Z" fill="#E86F9E"/>' +
       '<path d="M44 90 L56 90 L54 104 L46 104 Z" fill="#B8537A"/>' +
       '<path d="M50 104 L50 118" fill="none"/>' +
@@ -54,7 +34,6 @@ function lanternSvg() {
     '</svg>';
 }
 
-/** کارت آزمون حباب‌های عدد — پرسش + حباب نمایش + نوار ورود + صفحه‌کلید (ورود پنهان شروع می‌شود) */
 export function spanMarkup(item) {
   const stim = stimOf(item);
   const prompt = item.prompt && String(item.prompt).trim() !== '' ? esc(item.prompt) : DEFAULT_PROMPT;
@@ -71,7 +50,6 @@ export function spanMarkup(item) {
     '</div>';
 }
 
-/** صفحه‌کلید بزرگ ۱..۹ + ۰ + پاک‌کن + ✓ — data-key قرارداد session.js است؛ ورود تا آغاز فاز ورود پنهان است */
 function keypadHtml() {
   const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   let html = '<div class="play-span__pad play-span__pad--hidden">';
@@ -85,7 +63,6 @@ function keypadHtml() {
   return html;
 }
 
-/** آغاز فاز ورود — صفحه‌کلید و نوار پنجره روشن می‌شوند؛ پیام «نوبت توست» */
 export function spanBeginInput(stage, spanLen) {
   if (!stage) return;
   const pad = stage.querySelector('.play-span__pad');
@@ -96,7 +73,6 @@ export function spanBeginInput(stage, spanLen) {
   if (bubble) bubble.classList.add('play-span__bubble--wait');
 }
 
-/** نشان حقیقت — دنبالهٔ عدد درست از بازخورد سرور (CSV)؛ اسلات‌های نوار ورود پر می‌شوند */
 export function spanRevealTruth(item, stage, answerDisplay) {
   if (typeof answerDisplay !== 'string' || answerDisplay.trim() === '') return null;
   const digits = answerDisplay.split(',').map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v >= 0);
@@ -110,11 +86,10 @@ export function spanRevealTruth(item, stage, answerDisplay) {
   }
   entryEl.innerHTML = html;
   const pad = stage.querySelector('.play-span__pad');
-  if (pad) pad.classList.add('play-span__pad--hidden'); // صفحه‌کلید در آموزش حقیقت جمع می‌شود
+  if (pad) pad.classList.add('play-span__pad--hidden');
   return entryEl;
 }
 
-/** مرکز نوار ورود برای انفجار ذرات موفقیت (fx.burstAt) */
 export function spanResponsePoint(stage) {
   if (!stage || !stage.querySelector) return null;
   const el = stage.querySelector('.play-span__entry');
@@ -124,7 +99,6 @@ export function spanResponsePoint(stage) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-/** SVG محرک برای پیش‌نمایش آموزش — حباب با عدد + فانوس */
 export function stimSvg(stim) {
   const s = stim && typeof stim === 'object' ? stim : {};
   const d = Number.isInteger(s.d) && s.d >= 0 && s.d <= 9 ? s.d : 4;
@@ -136,9 +110,7 @@ export function stimSvg(stim) {
     '</div>';
 }
 
-/* ─── قدم‌های آموزش — ایستا؛ هیچ ردی از کلید بانک یا آیتم پروب ─── */
 
-/** سه قدم آموزش روبه‌کودک — hint شکل سروری دارد (hint.span.{label, stim:{d}})؛ ناسالم = پیش‌فرض امن */
 export function previewSteps(hint) {
   const h = hint && hint.span && typeof hint.span === 'object' ? hint.span : {};
   const rule = typeof h.label === 'string' && h.label.trim() !== '' ? h.label.trim() : DEFAULT_PROMPT;
@@ -151,15 +123,7 @@ export function previewSteps(hint) {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G8/۱.۲۵.۴۸ — کارت INTRO + تمرین تعاملی «تا موفقیت» (الگوی ن‌پشت):
-   دو قدم — نخست یک عدد (قدم‌آموز با حباب ثابت)، بعد دو عدد با نمایش
-   یکی‌یکی و ورود صفحه‌کلیدی. کارت‌های تمرین از پالت ثابت ماژول‌اند و
-   هیچ کلیدی ندارند؛ کلید آیتم‌های واقعی فقط سمت سرور می‌ماند.
-   ارزیابی هرگز تمرین تعاملی نمی‌بیند (C1).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'حباب‌های عدد',
   rule: (hint) => {
@@ -179,14 +143,12 @@ const SPAN_PRACTICE = {
 
 const PRACTICE_WINDOW_MS = 25000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ شب فانوس؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('span') })); // قهرمان این بازی — پوستهٔ اختصاصی G8
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('span') }));
   fx.sceneAmbient(stage);
 }
 
-/** یک لمس روی کلید مشخص — یا پنجرهٔ زمانی؛ خواب یدکی در هر دو مسیر cancel می‌شود */
 function tapKeyWithin(stage, wantKey, ms, sleeper) {
   return new Promise((resolve) => {
     const pad = stage.querySelector('.play-span__pad');
@@ -195,7 +157,7 @@ function tapKeyWithin(stage, wantKey, ms, sleeper) {
       if (done) return;
       done = true;
       if (pad) pad.removeEventListener('pointerdown', onTap);
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — قاعدهٔ پنجره
+      sleeper.cancel();
       resolve(ok === true);
     };
     const onTap = (ev) => {
@@ -209,7 +171,6 @@ function tapKeyWithin(stage, wantKey, ms, sleeper) {
   });
 }
 
-/** کارت تمرین — حباب + نوار ورود + صفحه‌کلید (الگوی آزمون، بی‌فانوس برای سبک‌تر بودن تمرین) */
 function practiceCardHtml(badge, line, digit) {
   return (badge ? '<span class="play-step-badge">' + esc(badge) + '</span>' : '') +
     '<div class="play-span play-span--sample">' +
@@ -223,7 +184,6 @@ function practiceCardHtml(badge, line, digit) {
     '</div>';
 }
 
-/** آغاز فاز ورود در تمرین — همان قرارداد آزمون */
 function beginPad(stage, line) {
   const pad = stage.querySelector('.play-span__pad');
   if (pad) pad.classList.remove('play-span__pad--hidden');
@@ -231,25 +191,15 @@ function beginPad(stage, line) {
   if (status && line) status.textContent = line;
 }
 
-/**
- * تمرین تعاملی «حباب‌های عدد» — دو قدم با تکرار بی‌سرزنش تا موفقیت:
- *   قدم ۱: یک عدد ثابت در حباب (۴) → لمس ۴.
- *   قدم ۲: نمایش یکی‌یکی دو عدد (۳ سپس ۷) → ورود ۳ و ۷ به ترتیب.
- *   کارت‌های تمرین از پالت ثابت ماژول‌اند — کلید آیتم‌های بانک سرور نمی‌بیند.
- *   پس از دو تلاش، عدد درست آرام نشان داده می‌شود (آموزش پس از پاسخ).
- * خروجی: { applied, retries, go_retries: 0, nogo_retries: 0 } — صفرهای نام‌دار فقط
- *   برای سازگاری با قرارداد practiceRetries جلسه‌اند و تلاش واقعی در retries می‌آید.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper, hint } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
   const h = hint && hint.span && typeof hint.span === 'object' ? hint.span : {};
   const s = h.stim && typeof h.stim === 'object' ? h.stim : {};
   const d1 = Number.isInteger(s.d) && s.d >= 0 && s.d <= 9 ? s.d : 4;
-  const d2 = d1 === 3 ? 7 : 3; // عدد دوم تمرین — همیشه متفاوت از اولی
+  const d2 = d1 === 3 ? 7 : 3;
   let retries = 0;
 
-  /* قدم ۱ — یک عدد ثابت؛ آشنایی با صفحه‌کلید */
   {
     let misses = 0;
     for (;;) {
@@ -285,7 +235,6 @@ export async function practiceInteractive(ctx) {
     }
   }
 
-  /* قدم ۲ — دو عدد یکی‌یکی؛ بازهٔ واقعی */
   {
     let misses = 0;
     for (;;) {
@@ -294,7 +243,6 @@ export async function practiceInteractive(ctx) {
       stage.innerHTML = practiceCardHtml('قدم ۲ از ۲', SPAN_PRACTICE.step2, undefined);
       decoratePractice(stage);
       fx.revealStage(stage);
-      /* پخش دو عدد — یکی‌یکی؛ همان قرارداد آزمون */
       const bubble = stage.querySelector('.play-span__bubble');
       for (const d of [d1, d2]) {
         if (bubble) {
@@ -368,10 +316,6 @@ export async function practiceInteractive(ctx) {
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
 }
 
-/** خلاصهٔ پایان جلسه — الگوی ن‌پشت با قاعدهٔ دامنهٔ صفر: جلسهٔ بی‌آزمون
- *  نمره‌خورده = '' (هیچ عدد ساختگی نمی‌آید)؛ فقط مسیر تمرین صدا می‌زند — ارزیابی
- *  هرگز عدد نمی‌بیند (C1). span_best (بازهٔ امروز) از دنباله‌های کاملِ درستِ
- *  رکوردهای موتور می‌آید؛ median_rt در این بازی فقط توصیفی است (ورود صفحه‌کلیدی). */
 export function debriefMarkup(summary, extra) {
   const s = summary && typeof summary === 'object' ? summary : {};
   const total = s.scored_total ?? 0;

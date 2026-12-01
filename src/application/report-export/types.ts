@@ -2,10 +2,6 @@ import type { AuditWriter } from '@core/audit';
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 
-/* موج ۳ طرح ارتقای پرونده (طرح C «پروندهٔ ناشر» — PROFILE-UPGRADE-DESIGN §۵):
-   اسناد خروجی نسخه‌دار. snapshot-first: هر خروجی سند قطعی با شمارهٔ سالانهٔ مرکزی،
-   هش SHA-256 و امضاکنندهٔ لحظهٔ قطعی‌سازی؛ بازخوانی فقط از snapshot نه دادهٔ زنده.
-   سازندهٔ گزارش تزریقی است (قرارداد «نه وابستگی ماژولی domain→domain» — هم‌الگوی formulationOt). */
 export interface ReportSnapshotDeps {
   db: DbClient;
   audit: AuditWriter;
@@ -22,7 +18,7 @@ export interface ReportSnapshotRecord {
   periodTo: string | null;
   reportNo: string;
   contentHash: string;
-  hashVerified: boolean; // بازمحاسبهٔ هش در لحظهٔ خواندن — «بازتولید عین محتوا» گیت موج ۳
+  hashVerified: boolean;
   signedBy: string | null;
   signedName: string | null;
   signedRole: string | null;

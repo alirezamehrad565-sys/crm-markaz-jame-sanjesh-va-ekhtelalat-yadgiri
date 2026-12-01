@@ -1,19 +1,3 @@
-// scripts/desktop/update-verify.mjs — تأیید دو مرحله‌ای ارتقای میز (VER-2 — نقد شکست وسط ارتقا)
-//
-// یافتهٔ بررسی (گزارش کار): «به‌روزرسانی میز» در مخزن مسیر واقعی و سیم‌شده‌ای ندارد —
-// نصاب NSIS یک‌بار نصب می‌کند و هیچ updater/هوک ارتقایی برای میز وجود ندارد؛ تنها جریان
-// ارتقای موجود «مرکز» است (npm run update → scripts/update-remote.mjs) که گام پشتیبان +
-// دروازهٔ سلامت ×۳ + رولبک را خودش دارد. پس منطق VER-2 این‌جا به‌صورت ماژول + CLI
-// قابل‌استفاده ساخته شد تا نصاب/هوک آیندهٔ میز فقط آن را صدا بزند (هوک نصاب = پیگیری).
-//
-// تأیید دو مرحله‌ای (مطابق سطر VER-2 نقد):
-//   مرحلهٔ ۱ — «نصب»: باندل/کد نسخهٔ جدید در پوشهٔ نامزد (candidate) استاند می‌شود —
-//             نسخهٔ زنده هیچ‌وقت بازنویسی نمی‌شود.
-//   مرحلهٔ ۲ — «اجرا → مهر»: بکاپ خودکار از پایگاه (همان نویسندهٔ db-snapshot موتور) →
-//             بوت واقعی موتور از نامزد روی پورت/دادهٔ موقت + دروازهٔ سلامت ×۳ و برابری
-//             نسخه → فقط در صورت سبزی، «مهر» نوشته و نامزد به‌جای نسخهٔ زنده می‌نشیند
-//             (نسخهٔ زندهٔ کهنه به live.retired-<ts> جابه‌جا می‌شود تا برگشت ممکن بماند).
-// هر شکست → پاک‌سازی نامزد + پیام فارسی + خروج ۱؛ نسخهٔ زنده و داده دست‌نخورده می‌مانند.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -26,7 +10,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const faNum = (n) => String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 
-/** نسخهٔ یک ریشهٔ کد از src/core/version.ts */
 export function readVersionOf(root) {
   try {
     return readFileSync(path.join(root, 'src', 'core', 'version.ts'), 'utf8').match(/APP_VERSION = '([^']+)'/)?.[1] ?? null;
@@ -35,7 +18,6 @@ export function readVersionOf(root) {
   }
 }
 
-/** یک پورت آزاد از هستهٔ سیستم (هم‌الگوی engine.mjs) */
 export function freePort() {
   return new Promise((resolve, reject) => {
     const srv = createServer();
@@ -47,10 +29,6 @@ export function freePort() {
   });
 }
 
-/**
- * گام «بکاپ خودکار پیش از ارتقا» — همان نویسندهٔ پشتیبان فایل‌سطح موتور (db-snapshot.mjs)
- * با تأیید quick_check و چرخش ۷ تایی. شکست پشتیبان = شکست کل ارتقا (داده مقدس است).
- */
 export function preUpdateBackup(dataDir, opts = {}) {
   const dbPath = d1SqlitePath(dataDir);
   if (!existsSync(dbPath)) {
@@ -63,11 +41,6 @@ export function preUpdateBackup(dataDir, opts = {}) {
   return { ok: true, name: snap.name, path: snap.path, bytes: snap.bytes };
 }
 
-/**
- * گام «اجرا» — بوت واقعی موتور از ریشهٔ نامزد + دروازهٔ سلامت ×۳ (هم‌فلسفهٔ
- * update-remote.mjs) و برابری نسخهٔ زندهٔ پروب با نسخهٔ اعلامی نامزد.
- * probeFn تزریق‌پذیر است (آزمون‌ها پروب فیک می‌دهند)؛ پیش‌فرض: بوت واقعی engine.mjs نامزد.
- */
 export async function runVerification(candidateRoot, opts = {}) {
   const probe = opts.probeFn ?? ((info) => bootProbe(candidateRoot, info));
   const expected = readVersionOf(candidateRoot);
@@ -88,7 +61,6 @@ export async function runVerification(candidateRoot, opts = {}) {
   };
 }
 
-/** پروب واقعی: بوت موتور از ریشهٔ نامزد روی پورت/دادهٔ موقت + خواندن نسخهٔ /health */
 async function bootProbe(candidateRoot, info) {
   const { spawnSync } = await import('node:child_process');
   const os = await import('node:os');
@@ -100,7 +72,6 @@ async function bootProbe(candidateRoot, info) {
   const port = await freePort();
   const dataDir = fsMod.mkdtempSync(path.join(os.tmpdir(), 'update-verify-'));
   const engineBin = path.join(candidateRoot, 'node_modules', 'workerd', 'bin', 'workerd');
-  // پروب سبک: اجرای موتور نامزد با workerdِ نامزد (اگر نبود، workerd مخزن زنده از PATH/repo)
   const env = { ...process.env, CENTER_WORKERD_BIN: existsSync(engineBin) ? engineBin : process.env.CENTER_WORKERD_BIN ?? '' };
   const child = spawn(process.execPath, [engineScript, '--port', String(port), '--data-dir', dataDir], {
     cwd: candidateRoot,
@@ -131,14 +102,12 @@ async function bootProbe(candidateRoot, info) {
   return { ok: ok && (info.expectedVersion === null || version === info.expectedVersion), version };
 }
 
-/** نوشتن «مهر» ارتقای تأییدشده — سند بوتِ verified bump در dataDir میز */
 export function writeSeal(dataDir, seal) {
   const sealPath = path.join(dataDir, 'update-seal.json');
   writeFileSync(sealPath, JSON.stringify({ ...seal, sealed_at: new Date().toISOString() }, null, 2), 'utf8');
   return sealPath;
 }
 
-/** خواندن مهر — برای نمایش/بازرسی */
 export function readSeal(dataDir) {
   try {
     return JSON.parse(readFileSync(path.join(dataDir, 'update-seal.json'), 'utf8'));
@@ -147,10 +116,6 @@ export function readSeal(dataDir) {
   }
 }
 
-/**
- * ارتقای نسخهٔ زنده پس از مهر — کهنه به live.retired-<ts> می‌رود (حذف نمی‌شود)،
- * نامزد جای آن می‌نشیند. هر شکست جابه‌جایی → پیام فارسی، وضعیت نیمه‌تمام نمی‌ماند.
- */
 export function promoteCandidate(candidateRoot, liveRoot, opts = {}) {
   const stamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
   const retired = `${liveRoot}.retired-${stamp}`;
@@ -160,18 +125,13 @@ export function promoteCandidate(candidateRoot, liveRoot, opts = {}) {
     renameSync(candidateRoot, liveRoot);
     return { ok: true, retired, message: `نسخهٔ جدید جایگزین شد — نسخهٔ قبلی در ${retired} نگه‌داری می‌شود` };
   } catch (err) {
-    // برگشت وضعیت: نامزد برگردد، زندهٔ کهنه سر جایش
     try {
       if (!existsSync(liveRoot) && existsSync(retired)) renameSync(retired, liveRoot);
-    } catch { /* بهترین‌تلاش */ }
+    } catch {}
     return { ok: false, message: `جابه‌جایی نسخهٔ جدید ناموفق بود: ${err?.message ?? err} — نسخهٔ قبلی سر جایش ماند` };
   }
 }
 
-/**
- * ارکستراسیون کامل دو مرحله‌ای — «نصب → اجرا → مهر» با بکاپ خودکار و برگشت امن.
- * probeFn برای آزمون تزریق‌پذیر است. هرگز نسخهٔ زنده را پیش از مهر بازنویسی نمی‌کند.
- */
 export async function applyDesktopUpdate(opts = {}) {
   const log = opts.log ?? ((m) => console.log(`[update] ${m}`));
   const candidateRoot = opts.candidateRoot;
@@ -186,18 +146,15 @@ export async function applyDesktopUpdate(opts = {}) {
   const toVersion = readVersionOf(candidateRoot);
   log(`ارتقای میز: ${fromVersion ?? '?'} → ${toVersion ?? '?'} (تأیید دو مرحله‌ای)`);
 
-  // مرحلهٔ ۰ — بکاپ خودکار پیش از هر تغییر (reuse نویسندهٔ پشتیبان موتور)
   const backup = preUpdateBackup(dataDir, { log });
   if (!backup.ok) {
     return { ok: false, phase: 'backup', message: backup.message, fromVersion, toVersion };
   }
   log(`پشتیبان پیش از ارتقا: ${backup.name}`);
 
-  // مرحلهٔ ۱+۲ — اجرای نامزد + دروازهٔ سلامت ×۳
   const verification = await runVerification(candidateRoot, { probeFn: opts.probeFn });
   log(verification.message);
   if (!verification.ok) {
-    // برگشت: نامزد استاند بوده و هرگز زنده را بازنویسی نکرده — فقط پاک‌سازی
     if (!opts.keepCandidate) rmSync(candidateRoot, { recursive: true, force: true });
     return {
       ok: false,
@@ -210,7 +167,6 @@ export async function applyDesktopUpdate(opts = {}) {
     };
   }
 
-  // مهر — پس از گذر دروازه؛ سپس جایگزینی
   const seal = {
     from_version: fromVersion,
     to_version: toVersion,
@@ -232,7 +188,6 @@ export async function applyDesktopUpdate(opts = {}) {
   return { ok: true, phase: 'sealed-only', sealPath, fromVersion, toVersion, message: 'مهر نوشته شد — liveRoot داده نشد تا جایگزینی انجام شود' };
 }
 
-/* اجرای مستقیم به‌عنوان CLI */
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const argOf = (name) => {

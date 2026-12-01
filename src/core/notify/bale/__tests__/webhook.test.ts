@@ -66,7 +66,7 @@ describe('parseBotUpdate (pure)', () => {
   });
 
   it('T9: chatId عددی بزرگ (اما safe) → string دقیق', () => {
-    const cmd = parseBotUpdate(updateWithText('/start', 9007199254740991)); // 2^53-1
+    const cmd = parseBotUpdate(updateWithText('/start', 9007199254740991));
     expect(cmd?.chatId).toBe('9007199254740991');
   });
 });
@@ -75,7 +75,7 @@ describe('generateLinkCode (pure)', () => {
   it('T10: طول کد مطابق ثابت و فقط از الفبای مجاز', () => {
     const code = generateLinkCode(LINK_CODE_LENGTH);
     expect(code).toHaveLength(LINK_CODE_LENGTH);
-    expect(code).toMatch(/^[A-HJ-NP-Z2-9]+$/); // بدون O, I, 0, 1
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]+$/);
   });
 
   it('T11: دو کد پشت‌هم احتمال تکرار عملاً صفر (random واقعی)', () => {

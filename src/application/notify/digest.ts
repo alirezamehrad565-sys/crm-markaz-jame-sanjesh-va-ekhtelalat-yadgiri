@@ -57,7 +57,6 @@ export function followupsNudgeBody(list: FollowUp[], now: Date): {
   return { total: overdue + today, overdue, today, extra: lines.join('\n') };
 }
 
-// بخش «گزارش روزانه و یادآورها» از service.ts منتقل شد؛ هلپرهای همین فایل را مستقیم صدا می‌زند.
 import type { Appointment } from '@core/shared';
 import { tehranRange, tehranTimeLabel, tehranTodayYmd } from '@core/shared';
 import { selectStaffChats, selectStudentIdsByChat, renderDigestBody } from '@core/notify';

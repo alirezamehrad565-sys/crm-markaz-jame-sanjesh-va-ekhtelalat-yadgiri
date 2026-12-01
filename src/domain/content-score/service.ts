@@ -1,8 +1,3 @@
-// سرویس «امتیاز شناسنامهٔ آیتم» — 1.25.48 m6
-// مولد امتیاز خودِ سامانهٔ کلاینت: refs/uses را از دادهٔ واقعی همین مرکز می‌شمارد و
-// با فرمول v1 در content_score_report مادی می‌کند — CP فقط-خواندنی همان را می‌خواند.
-// هیچ PII نمی‌شمارد — فقط COUNT ماشینی.
-
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import { computeItemScore, SCORE_FORMULA_VERSION } from './pure';
@@ -10,9 +5,7 @@ import type { ScoreRefreshResult } from './types';
 import type { ScoreSourceTable } from './pure';
 
 export interface ContentScoreService {
-  /** بازتولید کامل گزارش امتیاز — idempotent روی (source_table, source_id) با UPSERT */
   refresh(): Promise<ScoreRefreshResult>;
-  /** شناسنامهٔ امتیاز یک آیتم — null یعنی هنوز تولید نشده */
   get(sourceTable: ScoreSourceTable, sourceId: string): Promise<{ refs: number; uses: number; score: number; formulaVersion: number } | null>;
 }
 
@@ -28,8 +21,6 @@ export function createContentScoreService(db: DbClient, audit: AuditWriter): Con
       const startMs = Date.now();
       const nowIso = new Date().toISOString();
 
-      // کارت‌های آماده: refs = ارجاع در کارت‌های جلسهٔ pathway + exercise_ids مسیر فعال؛
-      // uses = تخصیص واقعی (لغوشده شمرده نمی‌شود)
       const exerciseRows = await db.query<CountRow>(
         `SELECT e.id,
                 (SELECT COUNT(*) FROM pathway_sessions ps JOIN intervention_paths ip ON ip.id = ps.pathway_id
@@ -42,7 +33,6 @@ export function createContentScoreService(db: DbClient, audit: AuditWriter): Con
         []
       );
 
-      // قالب‌های طرح درمان: uses = مسیر مداخلهٔ فعال برخاسته از قالب
       const templateRows = await db.query<CountRow>(
         `SELECT t.id,
                 0 AS refs,

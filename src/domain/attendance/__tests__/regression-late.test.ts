@@ -1,6 +1,3 @@
-// ۱.۲۷.۶۰ — رگرسیون نقد پرونده روی مهاجرت‌های واقعی (نه خواندن متن کد):
-// CHECK جدول appointment_students مقدار late را می‌پذیرد (نقص ۱)، گارد زمانی جلسهٔ آینده را می‌بندد
-// و برگشت به «در انتظار» برای اصلاح پذیرفته است (نقص ۲).
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,10 +12,9 @@ import { createAttendanceService } from '@domain/attendance';
 import { ValidationError } from '@core/errors';
 import type { DbClient } from '@core/db';
 
-/** DbClient واقعی روی node:sqlite — هم‌سطح الگوی backup-archive.test.ts */
 function sqliteDb(dbPath: string): DbClient {
   const raw = new DatabaseSync(dbPath);
-  try { raw.exec('PRAGMA foreign_keys = OFF'); } catch { /* نسخه‌های قدیمی node:sqlite */ }
+  try { raw.exec('PRAGMA foreign_keys = OFF'); } catch {}
   const toRows = <T>(rows: unknown[]): T[] => rows as T[];
   return {
     async query<T>(sql: string, params: unknown[] = []): Promise<T[]> {

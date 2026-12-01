@@ -1,19 +1,8 @@
-//! secure_store.rs — rust-f7: مخزن امن رازهای اتصال ابر
-//!
-//! کلید نود (node_key) و توکن Cloudflare (cf_token) هرگز در localStorage یا
-//! فایل پروژه ذخیره نمی‌شوند — فقط در Credential Manager ویندوز از طریق crate
-//! keyring. کامپایل در CI (cargo در سندباکس نیست)؛ گیت ساختاری desktop:check
-//! هم‌گامی را می‌گیرد.
-//!
-//! سمت کلاینت: src/cloud-setup/state.ts → tauriSecureStore() با پل
-//! __TAURI_INTERNALS__.invoke('desktop_secure_store', …).
 
 use keyring::Entry;
 
-/// نام سرویس در Credential Manager — ثابت تا مهاجرت‌ها را بشکند
 const SERVICE: &str = "center-desktop-cloud-conn";
 
-/// فقط این کلیدها مجازند — سوراخ‌سازی خدمات سیستم‌عامل ممنوع (دفاع در عمق)
 const ALLOWED_KEYS: [&str; 2] = ["node_key", "cf_token"];
 
 fn entry(key: &str) -> Result<Entry, String> {
@@ -23,7 +12,6 @@ fn entry(key: &str) -> Result<Entry, String> {
     Entry::new(SERVICE, key).map_err(|e| format!("دسترسی به مخزن امن ممکن نشد: {e}"))
 }
 
-/// کنش‌های مخزن امن: get / set / delete — پاسخ خطا همیشه پیام فارسی
 #[tauri::command]
 pub fn desktop_secure_store(
     action: String,

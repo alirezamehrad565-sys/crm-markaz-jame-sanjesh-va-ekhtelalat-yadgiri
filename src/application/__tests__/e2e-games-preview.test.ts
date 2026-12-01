@@ -1,6 +1,3 @@
-// پیش‌نمایش فقط-پرسنلی بازی (۱.۲۵.۲۰) — ممیزی فاز ۰ §۳.۱۰/U4:
-// صدور پرسنلی (مدیر/درمانگر)، صفحهٔ بی‌کلید پاسخ، آیتم بی‌کلید، بازخورد بی‌نوشت،
-// انقضای محترمانه؛ توکن کوتاه‌عمر جای احراز — هیچ رکورد بالینی ساخته نمی‌شود.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole } from '../../test/harness';
 
@@ -84,7 +81,6 @@ describe('پیش‌نمایش فقط-پرسنلی بازی (۱.۲۵.۲۰)', () =
     expect(html).toContain('پیش‌نمایش درمانگر');
     expect(html).toContain('/assets/play/preview.js?v=');
     expect(html).toContain('/assets/play/play.css?v=');
-    // تمایز با نسخهٔ شبح ۰۹: کلید پاسخ و شناسهٔ آیتم هرگز به صفحهٔ عمومی نمی‌رسد
     expect(html).not.toContain('correct_touch');
     expect(html).not.toContain('"correct"');
     expect(html).not.toContain('pv-g1');
@@ -122,7 +118,6 @@ describe('پیش‌نمایش فقط-پرسنلی بازی (۱.۲۵.۲۰)', () =
       await anon.post(`/api/play/preview/${tk}/feedback`, { item_id: 'pv-n2', response: { touched: true }, rt_ms: 300 }));
     expect(probe.phase).toBe('probe');
     expect(probe.message).toBeUndefined();
-    // صفر نوشتن — هیچ جلسه و هیچ پاسخی ساخته نشد؛ پیش‌نمایش از جریان بالینی جداست
     const sess = A.sql.prepare(`SELECT COUNT(*) AS n FROM game_sessions`).get() as { n: number };
     const att = A.sql.prepare(`SELECT COUNT(*) AS n FROM game_attempts`).get() as { n: number };
     expect(sess.n).toBe(0);

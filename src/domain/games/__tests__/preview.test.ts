@@ -1,5 +1,3 @@
-// نگاشت بی‌حالت پیش‌نمایش (۱.۲۵.۲۰) — هم‌ترازی انتخاب جلسهٔ واقعی با دنبالهٔ seed-دار
-// و ترتیب authored برای بستهٔ بی‌پروتکل؛ نمونهٔ طلایی روی همان مولد stimulus.ts.
 import { describe, it, expect } from 'vitest';
 import { previewItemAt, previewMissionOf } from '../pure';
 import { generateSequence, parseSequenceRecord, serializeSequence } from '../stimulus';
@@ -23,7 +21,7 @@ function seqFor(count = 5, goCount = 3): { trials: Array<{ kind: 'go' | 'nogo' }
     seed: 'golden-preview', count, goRatio: goCount / count,
     maxConsecutiveSame: 2, blockSize: 5
   });
-  expect(seq.trials.filter((t) => t.kind === 'go')).toHaveLength(goCount); // نسبت دقیق مولد
+  expect(seq.trials.filter((t) => t.kind === 'go')).toHaveLength(goCount);
   const parsed = parseSequenceRecord(serializeSequence(seq));
   if (!parsed) throw new Error('بازتولید دنبالهٔ طلایی ناموفق بود');
   return parsed;
@@ -72,7 +70,6 @@ describe('previewItemAt — هم‌ترازی با انتخاب جلسهٔ وا�
       expect((at.item!.correct_touch === true) === (kind === 'go'), `دستهٔ جایگاه ${n} باید ${kind} باشد`).toBe(true);
       (kind === 'go' ? goSeen : nogoSeen).push(at.item!.id);
     }
-    // هر دسته به ترتیب authored همان دسته مصرف می‌شود — بدون تکرار
     expect(goSeen).toEqual(['g1', 'g2', 'g3'].slice(0, goSeen.length));
     expect(nogoSeen).toEqual(['n1', 'n2'].slice(0, nogoSeen.length));
     expect(new Set([...goSeen, ...nogoSeen]).size).toBe(goSeen.length + nogoSeen.length);

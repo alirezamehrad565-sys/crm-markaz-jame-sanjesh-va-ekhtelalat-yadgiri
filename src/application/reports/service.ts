@@ -8,7 +8,7 @@ import type {
 import type { DbClient } from '@core/db';
 import type { Logger } from '@core/logger';
 import { tehranRange } from '@core/shared';
-import { effectiveContentFormula, productionScoreOf, SCORING_CONFIG_KEY } from '@core/scoring/scoring.js' /* architecture-006 ۱.۲۷.۸۴ */;
+import { effectiveContentFormula, productionScoreOf, SCORING_CONFIG_KEY } from '@core/scoring/scoring.js';
 import {
   avgWaitDaysOf,
   buildDaySeries,
@@ -71,7 +71,7 @@ export function createReportService(deps: ReportDeps): ReportService {
       for (const r of attRows) {
         if (r.appt_status === 'cancelled') attendance.cancelled++;
         else if (r.attendance === 'present') attendance.present++;
-        else if (r.attendance === 'late') attendance.late++; //
+        else if (r.attendance === 'late') attendance.late++;
         else if (r.attendance === 'absent') attendance.absent++;
         else attendance.pending++;
       }
@@ -84,7 +84,7 @@ export function createReportService(deps: ReportDeps): ReportService {
       for (const r of staffAttRows) {
         if (r.status === 'present') staffAttendance.present++;
         else if (r.status === 'absent') staffAttendance.absent++;
-        else if (r.status === 'late') staffAttendance.late++; //
+        else if (r.status === 'late') staffAttendance.late++;
         else if (r.status === 'leave') staffAttendance.leave++;
         else if (r.status === 'sick') staffAttendance.sick++;
       }
@@ -212,7 +212,7 @@ export function createReportService(deps: ReportDeps): ReportService {
         },
         staffAttendance: {
           ...staffAttendance,
-          unmarked: 0, // در سطح بازه شمارش unmarked بی‌معناست — فقط ثبت‌شده‌ها
+          unmarked: 0,
           attendanceRate: safeRate(staffAttendance.present + staffAttendance.late, staffAttendance.present + staffAttendance.late + staffAttendance.absent + staffAttendance.leave + staffAttendance.sick)
         },
         newStudents: newStudentsRow?.n ?? 0,
@@ -269,8 +269,6 @@ export function createReportService(deps: ReportDeps): ReportService {
       );
       const firstAdmitted = new Map<string, string>();
       if (wlIdRows.length > 0) {
-        // ف۵ — سقف ۱۰۰ پارامتر bind در D1 (هم‌کلاس باگ کشف baseline بار روی summary):
-        // پرس‌وجوی audit_log تکه‌تکه ۹۰تایی روی admittedهای بی‌کران؛ MIN تکه‌ها همان MIN کل است
         for (let i = 0; i < wlIdRows.length; i += 90) {
           const chunk = wlIdRows.slice(i, i + 90);
           const auditRows = await db.query<{ resource_id: string; admitted_at: string }>(
@@ -280,7 +278,7 @@ export function createReportService(deps: ReportDeps): ReportService {
                 AND resource_id IN (${chunk.map(() => '?').join(',')})
               GROUP BY resource_id`,
             chunk.map((r) => r.id)
-          ); // IN-bounded: صدا زننده همان حلقهٔ تکهٔ ۹۰تایی ف۵ است (متغیر chunk)
+          );
           for (const r of auditRows) firstAdmitted.set(r.resource_id, r.admitted_at);
         }
       }

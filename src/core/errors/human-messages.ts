@@ -1,9 +1,3 @@
-// src/core/errors/human-messages.ts — نگاشت «کد خطای ماشینی → پیام انسانی فارسی»
-//
-// قرارداد (docs/rust/design.md — رابط کاربری فارسی): میز/میزکار هرگز متن خام خطای ماشینی
-// را به کاربر نشان نمی‌دهد؛ برای هر نوع خطای شناخته‌شده یک { title, hint, action } فارسی،
-// عملیاتی و بدون اصطلاح فنی داریم. جای‌خالی‌ها با الگوی {var} در متن می‌آیند و
-// humanizeError موقع نمایش جانشین می‌کند ({port}، {free_mb}، {chunk}، {total}).
 export type HumanErrorKind =
   | 'engine_spawn_failed'
   | 'engine_port_busy'
@@ -19,7 +13,6 @@ export type HumanErrorKind =
   | 'games_worker_restarted'
   | 'update_rolled_back';
 
-/** پیام انسانیِ یک خطا: عنوان کوتاه + راهنمای علت + اقدام مشخص برای کاربر غیرفنی */
 export interface HumanMessage {
   title: string;
   hint: string;
@@ -52,7 +45,6 @@ export const HUMAN_MESSAGES: Record<HumanErrorKind, HumanMessage> = {
     hint: 'بررسی خودکارِ سلامت فایل داده ناکام ماند؛ ادامهٔ کار روی همین فایل ممکن است داده‌ها را خراب‌تر کند.',
     action: 'اول آخرین پشتیبان را بازگردانید؛ اگر بازگردانی ممکن نشد، پیش از هر کاری با پشتیبانی تماس بگیرید.',
   },
-  // ۱.۲۶.۴ — پوشش رویدادهای تازه (۴-۳: رویدادهای مهم به فارسی ساده؛ هم‌ماژول با نگاشت ۱.۲۶.۱)
   db_restored_from_backup: {
     title: 'پایگاه داده آسیب دیده بود؛ از پشتیبان بازسازی شد',
     hint: 'بررسی خودکارِ بوت فایل داده را سالم ندید و بی‌صدا از تازه‌ترین پشتیبانِ تأییدشده بازسازی کرد؛ نسخهٔ آسیب‌دیده با پسوند .corrupt نگه‌داشته شد و هیچ داده‌ای حذف نشد.',
@@ -100,10 +92,6 @@ export const HUMAN_MESSAGES: Record<HumanErrorKind, HumanMessage> = {
   },
 };
 
-/**
- * تبدیل نوع خطای ماشینی به پیام انسانی فارسی؛ متغیرهای {var} داخل متن با مقادیر داده‌شده
- * جانشین می‌شوند. نوع ناشناخته را عمداً با خطا رد می‌کنیم تا بوی خطای بی‌پیام به UI نرسد.
- */
 export function humanizeError(kind: HumanErrorKind, vars?: Record<string, string | number>): HumanMessage {
   const template = HUMAN_MESSAGES[kind];
   if (!template) throw new Error(`برای این نوع خطا پیام انسانی تعریف نشده است: ${String(kind)}`);

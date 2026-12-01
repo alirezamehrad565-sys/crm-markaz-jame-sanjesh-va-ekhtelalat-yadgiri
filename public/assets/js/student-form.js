@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { el, formModal, openModalAsync, toast, toastError } from './ui.js';
 import { STUDENT_GRADES, isPlaceholderNid } from './format.js';
-import { STUDENT_PATHWAYS } from './session-type.js'; // — مسیر پرونده
+import { STUDENT_PATHWAYS } from './session-type.js';
 import { session } from './api.js';
 
 let metaCache = null;
@@ -25,9 +25,6 @@ function canAssignOwner() {
 }
 
 export function openStudentForm(args = {}) {
-  /* ۱.۱۴.۰ — پوستهٔ لودینگ همان لحظه باز می‌شود؛ schools/classes/staff که آمدند همین overlay درجا
-     به فرم کامل تبدیل می‌شود — بدون سکوتِ چندثانیه‌ای و بدون مودالِ دیرهنگام روی صفحهٔ دیگر
-     (ریشهٔ گزارش «دکمه‌ها باز نمی‌شوند»). */
   const shell = openModalAsync({
     title: args.student ? 'ویرایش دانش‌آموز' : 'دانش‌آموز جدید',
     wide: true,
@@ -58,7 +55,7 @@ async function openStudentFormInner({ student = null, archived = false, onSaved,
     wide: true,
     fields: [
       student
-        ? // — پروندهٔ نگه‌دارنده‌دار (NAS-…) = «بدون کد ملی» — ثبت واقعی همین‌جا ممکن است
+        ?
           isPlaceholderNid(student.nationalId)
           ? { name: 'national_id', label: 'کد ملی (ثبت نشده — اختیاری)', ltr: true, hint: 'اگر کد ملی را از خانواده گرفتید این‌جا ثبت کنید — بعد از ثبت قابل تغییر نیست', placeholder: '0012345679' }
           : { name: '_nid', label: 'کد ملی (غیرقابل تغییر)', ltr: true, value: student.nationalId, hint: 'برای تغییر کد ملی با مدیر سامانه تماس بگیرید' }
@@ -183,7 +180,6 @@ async function openStudentFormInner({ student = null, archived = false, onSaved,
       const list = meta.classes.filter((c) => c.schoolId === sid);
       const prev = classSel.value;
       classSel.replaceChildren(
-        /* S5-07: وقتی مدرسه‌ای انتخاب نشده، وعدهٔ placeholder برمی‌گردد نه پیام اشتباه «کلاسی ثبت نشده» */
         el('option', { value: '' }, sid === '' ? 'اول مدرسه را انتخاب کنید…' : list.length === 0 ? 'کلاسی ثبت نشده' : 'بدون کلاس'),
         ...list.map((c) => el('option', { value: c.id }, c.teacherName ? `${c.name} — ${c.teacherName}` : c.name))
       );

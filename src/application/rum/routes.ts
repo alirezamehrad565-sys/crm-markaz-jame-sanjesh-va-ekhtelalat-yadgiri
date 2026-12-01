@@ -1,13 +1,9 @@
-// مسیرهای RUM: نوشتن عمومی بی‌نام (POST /public/rum) + جمع‌بندی فقط‌مدیر (GET /api/rum/summary)
-// مسیر عمومی طبق الگوی /public/announcements و /public/case-events بیرون از authMiddleware است؛
-// گیت ناظر هم فقط /api/* را می‌پوشاند — پس تله‌متریِ مرورگر ناظر هم از دست نمی‌رود.
 import { z } from 'zod';
 import type { AppHono } from '@core/shared';
 import { requireRole } from '@core/auth';
 import { ValidationError } from '@core/errors';
 import type { RumService } from './service';
 
-// اسکیمای خود ماژول — قانون zod سنترد (design.md §۵: «اسکیمای خود ماژول» مجاز است)
 const RUM_METRICS = ['LCP', 'CLS', 'INP', 'FCP', 'TTFB'] as const;
 const RUM_RATINGS = ['good', 'needs-improvement', 'poor'] as const;
 
@@ -29,7 +25,7 @@ const RumPayloadSchema = z.object({
   events: z.array(RumEventSchema).min(1).max(10)
 });
 
-const MAX_BODY_BYTES = 4096; // سقف سخت بدنه — تله‌متری کوچک است؛ بزرگ‌ترش یعنی سوءاستفاده یا باگ
+const MAX_BODY_BYTES = 4096;
 
 export function registerRumRoutes(app: AppHono, service: RumService): void {
   app.post('/public/rum', async (c) => {
@@ -45,7 +41,6 @@ export function registerRumRoutes(app: AppHono, service: RumService): void {
   });
 
   app.get('/api/rum/summary', requireRole('manager'), async (c) => {
-    // NaN (غایب/غیرعددی) به سرویس می‌رود تا خودش پیش‌فرض ۷ را بگذارد؛ صفر و منفی با گیرهٔ ۱..۹۰ گرفته می‌شود
     const days = Number.parseInt(c.req.query('days') ?? '', 10);
     const data = await service.summary(days);
     return c.json({ data }, 200);

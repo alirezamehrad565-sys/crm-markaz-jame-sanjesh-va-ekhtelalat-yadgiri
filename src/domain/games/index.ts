@@ -1,7 +1,5 @@
-// index.ts — ماژول بازی‌های درمانی (M1 / ۱.۲۵.۰۷)
 export { createGamesService } from './service';
 export { registerGamesRoutes, registerGamesPublicRoutes } from './routes';
-// رجیستری نوع-محور (G4الف/رفع P3-4) — نقشهٔ تک‌منبع هر نوع‌بازی برای مصرف بیرون ماژول
 export {
   GAME_KIND_IDS,
   GAME_KINDS,

@@ -1,5 +1,3 @@
-// page.ts — صفحهٔ سه‌حالتهٔ لینک (M1: گذارها · M2: پخش‌کنندهٔ کودک · فاز ۲ بازطراحی: پنج‌شِمال)
-// این صفحه فقط گذارها را می‌راند و هیچ منبع بیرونی ندارد؛ دارایی‌های بازی از همان مبدأ با ?v= نسخه می‌آیند.
 import { APP_VERSION } from '@core/version';
 import { safeJsonEmbed } from '@core/shared/csp';
 import { GAME_KIND_IDS } from './registry';
@@ -15,13 +13,7 @@ function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/* ۱.۲۷.۸۲ (security-007/ADR-004): embed امن JSON حالا در بلاک دادهٔ <script type="application/json">
-   می‌نشیند — CSP اجرایی نیست و جاسازی امن آن با safeJsonEmbed مشترک انجام می‌شود. اسکریپت اجرایی
-   صفحه به فایل بیرونی /assets/play/page-boot.js رفت تا script-src بدون unsafe-inline بسته شود.
-   توکن از مسیر URL می‌آید و باید هرگز خام در کد اجرایی نباشد. */
 
-/* پوستهٔ اختصاصی نوع‌بازی (G7/۱.۲۵.۴۳) — هر بازی فایل CSS خودش را می‌گیرد؛
-   فقط برای نوع‌های شناخته‌شدهٔ رجیستری سرو می‌شود (نام مسیر از ورودی کاربر ساخته نمی‌شود) */
 function skinLink(kind: unknown): string {
   const k = String(kind ?? '');
   return (GAME_KIND_IDS as readonly string[]).includes(k)
@@ -29,8 +21,6 @@ function skinLink(kind: unknown): string {
     : '';
 }
 
-/* قهرمان کوچک هر نوع‌بازی برای کارت والد (۱.۲۵.۴۱) — همان وکتورهای درون‌کد پخش‌کننده؛
-   هیچ دارایی بیرونی؛ نوع ناشناخته = ماهی کهربایی */
 const KIND_FIGS: Record<string, string> = {
   gonogo: '<path d="M14 62 C26 40 52 30 76 40 L84 44 L102 32 L104 44 L98 60 L104 76 L102 88 L84 76 L76 80 C52 90 26 84 14 62 Z M46 40 Q58 20 72 38 Q58 34 50 44 Z M54 84 Q62 94 72 88 Q64 88 58 82 Z" fill="#E4AA46" stroke="#153E50" stroke-width="3" stroke-linejoin="round"/><path d="M80 52 a4.5 4.5 0 1 0 0.01 0 M72 46 Q66 58 72 70 M20 64 Q26 70 34 66" fill="none" stroke="#153E50" stroke-width="3" stroke-linecap="round"/>',
   numline: '<path d="M34 58 a28 22 0 1 0 56 0 a28 22 0 1 0 -56 0 M22 42 a9 9 0 1 0 0.01 0 M102 42 a9 9 0 1 0 0.01 0 M14 36 Q22 30 28 36 M96 36 Q102 30 110 36" fill="#D97C4F" stroke="#153E50" stroke-width="3" stroke-linejoin="round"/><path d="M52 48 a3.5 3.5 0 1 0 0.01 0 M72 48 a3.5 3.5 0 1 0 0.01 0 M52 40 L50 32 M72 40 L74 32 M58 58 Q62 62 66 58 M40 78 L32 90 M50 80 L46 94 M74 80 L78 94 M84 78 L92 90" fill="none" stroke="#153E50" stroke-width="3" stroke-linecap="round"/>',
@@ -105,7 +95,6 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   }
 
   if (model.state === 'parent_pre') {
-    // درس کوتاه والد (U8/G3): متن واقعی از parent_copy بستهٔ نسخه‌دار؛ نبود = متن پیش‌فرض ملایم
     const beforeFa = typeof model.parentCopyBefore === 'string' && model.parentCopyBefore.trim() !== ''
       ? model.parentCopyBefore.trim()
       : 'این بازی تمرین تمرکز و مهار است، نه درمان؛ نقش شما کنار ماندن و تشویق آرام است.';
@@ -117,9 +106,6 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   }
 
   if (model.state === 'child_active') {
-    // پخش‌کنندهٔ کودک (فاز ۲ بازطراحی) — حالت فقط در سرور است؛ رفرش = بازسازی همین صفحه از آیتم بعدی
-    // پروتکل فقط از سرور می‌آید؛ کلاینت پارامتر را فقط از data-protocol می‌خواند — هاردکد ممنوع
-    // فرادادهٔ مرحلهٔ فقط-تمرین (۱.۲۵.۲۲) — فقط وقتی مرحله واقعاً هست؛ ارزیابی هرگز این ویژگی را ندارد
     const hint = JSON.stringify(model.playHint ?? null);
     const protocol = JSON.stringify(model.playProtocol ?? null);
     const resume = JSON.stringify(model.playResume ?? null);
@@ -146,7 +132,6 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   }
 
   if (model.state === 'child_done') {
-    // کارت پایان با ستاره‌های مرحله (۱.۲۵.۲۲) — فقط تمرین؛ لحن §۲: بی‌رقارت، بدون سرزنش، دعوت آرام
     const r = model.playStageResult;
     const STAR_PATH_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
     const stageCard = r ? `<div class="stage-done">
@@ -170,8 +155,6 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   }
 
   if (model.state === 'parent_post') {
-    // پس‌گفت والد با محتوای واقعی (U8/G3): خلاصهٔ توصیفی هفته/امروز + جملهٔ فردا از بسته؛
-    // توصیف رفتار است — هیچ عدد قضاوتی روبه‌والد نمی‌آید.
     const conf = model.adherenceConfirmed ? faNum(2) : faNum(1);
     const pp = model.parentPost;
     const postHtml = pp
@@ -185,16 +168,10 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
       <div class="msg muted">با دومین تأیید، پایبندی امروز ثبت می‌شود.</div></div>`);
   }
 
-  // closed — فقط خواندنی
   return page(model, token, `<div class="card"><h1>ثبت شد</h1>
     <p class="muted">پایبندی امروز ثبت شد. سپاس از همراهی شما.</p></div>`);
 }
 
-/**
- * صفحهٔ پیش‌نمایش فقط-پرسنلی (۱.۲۵.۲۰) — همان پوسته و همان موتور پخش‌کنندهٔ کودک؛
- * توکن کوتاه‌عمر جای احراز، بدون هیچ کلید پاسخی در DOM، صفر نوشتن.
- * توکن خالی/نامعتبر = کارت محترمانهٔ «فعال نیست» — نه خطای خام.
- */
 export function renderPreviewPage(state: PreviewStateView | null, token: string): string {
   if (!state || !token) {
     return page(
@@ -226,7 +203,6 @@ export function renderPreviewPage(state: PreviewStateView | null, token: string)
     <link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />
     ${skinLink(state.game)}
     <script type="module" src="/assets/play/preview.js?v=${APP_VERSION}"></script>`;
-  // پوستهٔ مشترک صفحه — گذارهای لینک در پیش‌نمایش معنا ندارد و bindهایش بی‌اثر می‌مانند
   return page(
     { state: 'expired', missionRef: '', missionTitle: state.missionTitle, packageTitle: state.packageTitle, expiresAt: '' } as unknown as PublicStateView,
     token,

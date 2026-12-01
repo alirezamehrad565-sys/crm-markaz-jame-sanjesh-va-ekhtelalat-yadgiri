@@ -1,8 +1,3 @@
-/**
- * سفر ۲ — قرارداد امنیتی پاسخ‌های موتور محلی (۱.۲۷.۸۴)
- * همان گیت‌های csp/request-id که e2e-های سرویس پین کرده‌اند، این‌بار از بیرونِ مرورگر واقعی:
- * JSON API ها CSP سختگیرانه دارند، X-Request-Id روی خطا می‌نشیند و سلامت پاکت کامل می‌دهد.
- */
 import { test, expect } from '@playwright/test';
 
 test('۴۰۱ JSON با CSP سختگیرانه + X-Request-Id', async ({ request }) => {
@@ -13,7 +8,7 @@ test('۴۰۱ JSON با CSP سختگیرانه + X-Request-Id', async ({ request 
   expect(csp).toContain("frame-ancestors 'none'");
   expect(res.headers()['x-request-id']).toMatch(/^req-/);
   const body = (await res.json()) as { error?: string };
-  expect(body.error).toBe('AUTH_ERROR'); // قرارداد واقعی پاکت ۴۰۱ (pin)
+  expect(body.error).toBe('AUTH_ERROR');
 });
 
 test('سلامت موتور: پاکت ok/نسخه/زمان سرور', async ({ request }) => {
@@ -28,7 +23,6 @@ test('سلامت موتور: پاکت ok/نسخه/زمان سرور', async ({ r
 test('صفحهٔ اپ تا فرم ورود بوت می‌شود و CSS خود را می‌گیرد', async ({ page }) => {
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
-  // فرم ورود رندرِ runtime است — منتظر بوت واقعی SPA می‌مانیم (نه متن شلِ ثابت)
   await expect(page.locator('#login-username')).toBeVisible({ timeout: 15_000 });
   const cssRes = await page.request.get('/assets/css/base.css');
   expect(cssRes.status()).toBe(200);

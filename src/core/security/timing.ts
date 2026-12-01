@@ -1,9 +1,3 @@
-/* timing.ts — مقایسهٔ رازها به‌صورت هم‌زمان‌ایمن (۱.۲۷.۴۳ — حاصل ممیزی نشتی‌ها)
- *
- * الگو: هر دو مقدار با SHA-256 خلاصه می‌شوند (طول و بایت‌ها پنهان می‌مانند) و دیجست‌های
- * هم‌طول با XOR مقایسه می‌شوند — زمان مصرف مستقل از تعداد بایت‌های متفاوت است.
- * مصرف‌کننده: اعتبارسنجی سِکرِت وبهوک بات (notify/service) — و الگو برای هر مقایسهٔ راز تازه.
- */
 export async function timingSafeEqualStr(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
   const [da, db] = await Promise.all([

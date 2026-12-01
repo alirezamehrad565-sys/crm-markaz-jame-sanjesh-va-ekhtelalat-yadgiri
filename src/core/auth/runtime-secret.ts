@@ -22,15 +22,6 @@ export function d1AsSecretStore(db: D1Database): SecretStore {
   };
 }
 
-/**
- * SEC-12776 (security-003 ممیزی) — سیاست راز نشست در تولید، بسته:
- *   ① AUTH_SECRET صریح (≥۱۶) همیشه برنده است.
- *   ② محیط توسعه (development/test) راز ثابت توسعه می‌گیرد.
- *   ③ تولید بدون AUTH_SECRET فقط با رازِ ذخیره‌شدهٔ معتبرِ قبلی (deployهای موجود که
- *      پیش‌تر fallback تصادفی برایشان ساخته بود) ادامه می‌یابد؛
- *   ④ تولیدِ بدون هیچ راز = خطای صریح — ساختِ بی‌سروصدا حذف شد تا راز نشست هرگز
- *      پنهانی در settings/backups ننشیند و استقرار تازه راز قوی بخواهد.
- */
 export async function resolveSessionSecret(env: {
   AUTH_SECRET?: string;
   ENV: string;
@@ -47,7 +38,6 @@ export async function resolveSessionSecret(env: {
       const parsed = JSON.parse(row.value) as unknown;
       if (typeof parsed === 'string' && parsed.length >= 32) return parsed;
     } catch {
-      /* نرم — مقدار خراب راز معتبر نیست؛ به خطای صریح می‌رسیم */
     }
   }
   throw new Error(

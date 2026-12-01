@@ -6,7 +6,6 @@ import {
   createStudent
 } from '../../test/harness';
 
-// پایش پیشرفت کامل: گزارش دوره‌ای به سه پرسش عددی پاسخ می‌دهد + وفاداری اجرا + شمارش دوز
 
 interface MonitoringBody {
   metric: string | null;
@@ -56,7 +55,6 @@ describe('پایش پیشرفت کامل (سه پرسش عددی گزارش)', (
   it('پراپ ۸تایی روند رو به سکون + جلسهٔ انجام‌شده با وفاداری → گزارش سه پرسش را عددی پاسخ می‌دهد', async () => {
     for (const v of [40, 40, 41, 40, 40, 41, 40, 40]) await addProbe(v, 0);
 
-    // یک جلسهٔ انجام‌شده با وفاداری کامل + یک جلسهٔ برنامه‌ریزی‌شده (دوز)
     const ses = dataOf<{ id: string }>(await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ ۱ — آشنایی' }));
     await ali.patch(`/api/clinical-paths/${pathId}/sessions/${ses.id}`, {
       status: 'done',
@@ -71,13 +69,13 @@ describe('پایش پیشرفت کامل (سه پرسش عددی گزارش)', (
     expect(m.points).toBe(8);
     expect(m.trendKey).toBe('plateau');
     expect(m.fourPointKey).toBe('indeterminate');
-    expect(m.decision).toBe('dose'); // سکون → افزایش دوز
+    expect(m.decision).toBe('dose');
     expect(m.decisionLabel).toContain('دوز');
-    expect(m.dosePlanned).toBe(2); // یک انجام‌شده + یک برنامه‌ریزی‌شده
+    expect(m.dosePlanned).toBe(2);
     expect(m.doseDone).toBe(1);
     expect(m.doseAdherencePct).toBe(50);
-    expect(m.fidelityPct).toBe(100); // هر سه بولی جلسهٔ انجام‌شده برقرار
-    expect(m.masteryPct).toBe(50); // ۴۰ نسبت به ملاک ۸۰
+    expect(m.fidelityPct).toBe(100);
+    expect(m.masteryPct).toBe(50);
     expect(m.masteryAchieved).toBe(false);
   });
 

@@ -1,9 +1,3 @@
-/**
- * گیت e2e m6 (۱.۲۵.۴۸) — «امتیاز شناسنامهٔ آیتم» + «برگزیده‌های غنی‌شده»
- * ۱) مولد امتیاز خودِ سامانهٔ کلاینت: فرمول v1، مادی‌سازی idempotent
- * ۲) pull غنی‌شده: طراح/امتیاز/فایل/زیردسته در network_content می‌نشیند
- * ۳) افزودن به بانک کارت با حفظ اثر + دانلود فایل تزریقی
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, MANAGER_ID } from '../../test/harness';
 import { createAuditWriter } from '@core/audit';
@@ -77,7 +71,6 @@ describe('m6 — برگزیده‌های غنی‌شده و افزودن به ب
     A = createTestApp();
     await runCpContentCycle({
       db: A.db,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       logger: { child: () => ({ info: () => undefined, warn: () => undefined, error: () => undefined }) } as any,
       config: CFG,
       fetchFn: fetchOk([netItem()]),
@@ -132,10 +125,8 @@ describe('m6 — برگزیده‌های غنی‌شده و افزودن به ب
     });
     const file = await svc.cpFile('cp-content-cc-00000000-0000-4000-8000-00000000000a');
     expect(new TextDecoder().decode(file!.bytes)).toBe('PDFBYTES');
-    // بایگانی از CP → دانلود بسته
     await runCpContentCycle({
       db: A.db,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       logger: { child: () => ({ info: () => undefined, warn: () => undefined, error: () => undefined }) } as any,
       config: CFG,
       fetchFn: fetchOk([netItem({ status: 'retired', updated_at: '2026-11-09T11:00:00.000Z' })]),
@@ -146,7 +137,6 @@ describe('m6 — برگزیده‌های غنی‌شده و افزودن به ب
 
   it('گیت نقش: درمانگر می‌تواند نصب کند؛ منشی نمی‌تواند', async () => {
     const th = await asRole(A, 'therapist');
-    // کارت قبلاً نصب شده — پاسخ خطای منطقی (۴۰۰+) نه ۴۰۳
     const res = await th.post('/api/network-content/cp/cp-content-cc-00000000-0000-4000-8000-00000000000a/install', {});
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.status).not.toBe(403);

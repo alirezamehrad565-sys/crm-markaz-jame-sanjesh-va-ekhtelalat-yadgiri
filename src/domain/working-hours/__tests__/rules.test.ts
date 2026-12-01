@@ -11,10 +11,10 @@ const r = (weekday: number, startMinute: number, endMinute: number): HourRange =
 describe('working-hours rules', () => {
   it('accepts a clean week (different days, touching edges are fine)', () => {
     const week = [
-      r(0, 480, 720), // Saturday 08:00–12:00
-      r(0, 720, 960), // Saturday 12:00–16:00 — touching edge is OK ([,))
-      r(1, 480, 720), // یکشنبه
-      r(6, 480, 720)  // جمعه
+      r(0, 480, 720),
+      r(0, 720, 960),
+      r(1, 480, 720),
+      r(6, 480, 720)
     ];
     expect(findOverlap(week)).toBeNull();
   });

@@ -1,4 +1,3 @@
-// آزمون طلایی نمره‌دهی «حملهٔ جاسوس‌ها» (۱.۲۵.۳۰) — مجموعهٔ دقیق، بازخورد CSV، فرمول‌ها و خلاصهٔ اسکن
 import { describe, it, expect } from 'vitest';
 import {
   scoreAttempt,
@@ -13,7 +12,6 @@ import {
 import { summarizeAttempts } from '../scoring';
 import type { MissionItem, MissionConfig } from '../types';
 
-/** موج آزمونی — شبکهٔ ۳×۲ با جاسوس‌های معلوم؛ سایر خانه‌ها هم‌نوع با آنتن متفاوت */
 function wave(over: Partial<MissionItem> & { correct?: number[]; tiles?: number[] } = {}): MissionItem {
   const correct = over.correct ?? [0, 3];
   const tiles = over.tiles ?? [2, 1, 2, 4, 1, 1];
@@ -63,7 +61,7 @@ describe('scoreAttempt نوع scan — دقیقاً همان مجموعهٔ جا
     expect(s.correct).toBe(false);
     expect(s.scanMissed).toBe(2);
     const fast = scoreAttempt(wave(), mission, { hits: [0, 3] }, 90);
-    expect(fast.rtValid).toBe(false); // زیر کف ۱۵۰ — حدس
+    expect(fast.rtValid).toBe(false);
   });
 
   it('پاسخ خراب (بدون hits) هرگز درست نیست — کلید فقط سرور', () => {
@@ -84,7 +82,7 @@ describe('بازخورد اسکن — CSV جاسوس‌های جامانده ف�
     expect(scanMissedCsv(wave(), { hits: [0] })).toBe('3');
     expect(scanMissedCsv(wave(), { hits: [3] })).toBe('0');
     expect(scanMissedCsv(wave(), { hits: [0, 3] })).toBeNull();
-    expect(scanMissedCsv(wave(), { hits: [0, 1, 3] })).toBeNull(); // نادرست اما هیچ جاسوسی جامانده نیست
+    expect(scanMissedCsv(wave(), { hits: [0, 1, 3] })).toBeNull();
     expect(scanMissedCsv(wave({ correct: [0, 2, 4] }), { hits: [0] })).toBe('2,4');
   });
 
@@ -101,12 +99,10 @@ describe('فرمول‌های اسکن — دامنه از خود موج، قا�
   ];
 
   it('fa روی هم‌نوع‌ها — جمع خطاها تقسیم بر جمع هم‌نوع‌ها', () => {
-    // هم‌نوع‌ها: موج۱=۴ (۶−۲) · موج۲=۲ (۳−۱) · موج۳=۴ (۶−۲) → ۱۰؛ خطا: موج۲=۱ → ۱۰٪
     expect(scanFaPctOf(scored)).toBe(10);
   });
 
   it('miss روی جاسوس‌ها — جمع اُمیشن تقسیم بر جمع جاسوس‌ها', () => {
-    // جاسوس‌ها: ۲+۱+۲=۵؛ جامانده: موج۳=۱ → ۲۰٪
     expect(scanMissPctOf(scored)).toBe(20);
   });
 
@@ -144,14 +140,13 @@ describe('خلاصهٔ جلسهٔ اسکن — بلوک scan جدا از گو/ن
     expect(sum.scan?.correct_waves).toBe(2);
     expect(sum.scan?.correct_waves_pct).toBeCloseTo(66.67, 1);
     expect(sum.scan?.fa_pct).toBe(0);
-    expect(sum.scan?.miss_pct).toBeCloseTo(16.67, 1); // ۱ جامانده از ۶ جاسوس (۲+۲+۲)
-    expect(sum.pct.accuracy).toBeCloseTo(66.67, 1); // دقت عمومی = دقت موج‌ها
+    expect(sum.scan?.miss_pct).toBeCloseTo(16.67, 1);
+    expect(sum.pct.accuracy).toBeCloseTo(66.67, 1);
     const empty = summarizeAttempts([], [], 24);
     expect(empty.scan).toBeNull();
   });
 
   it('هم‌نوع صفر در کل جلسه → fa_pct null با توضیح صادقانه', () => {
-    // موج ۲×۲ که همهٔ خانه‌هایش جاسوس است — مخرج fa صفر
     const four = [scoreAttempt(wave({ id: 'wp9', phase: 'probe', correct: [0, 1, 2, 3], stim: { cols: 2, rows: 2, wave_ms: 15000, signature: 2, tiles: [2, 2, 2, 2] } }), mission, { hits: [0, 1, 2, 3] }, 800)];
     const sum = summarizeAttempts(four, [], 24);
     expect(sum.scan?.fa_pct).toBeNull();

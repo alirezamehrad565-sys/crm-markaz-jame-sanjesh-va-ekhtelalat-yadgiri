@@ -1,7 +1,3 @@
-// games-worker — ورودی ورکرِ مستقل ماژول بازی‌های درمانی (۱.۲۵.۷۵)
-// همان قرارداد src/index.ts، فقط برای بازی‌ها: بدون کرون، بدون CP، بدون بقیهٔ ماژول‌ها.
-// بسته‌بندی: scripts/build-worker-games.mjs → worker/games-bundle.js → worker/games-entry.js (main در wrangler.games.toml)
-// مسیر rust: همین باندل واحدِ میزبانی بازی‌ها در میزبان محلی Tauri/Rust است (workerd سازگار + D1 محلی).
 import { createDb } from '@core/db';
 import { createAuditWriter } from '@core/audit';
 import { createLogger } from '@core/logger';
@@ -12,9 +8,7 @@ export interface GamesWorkerEnv {
   ENV: string;
   CF_ACCESS_TEAM_DOMAIN: string;
   AUTH_SECRET?: string;
-  /** مبنای لینک‌های عمومی مأموریت (/m/:token) — در استقرار مستقل، آدرس خود ورکر بازی */
   PUBLIC_BASE_URL?: string;
-  /** ف۵ (P2-15) — سقف نوشتنی per-IP (رشته؛ «۰» = خاموش) */
   API_RATE_LIMIT_PER_MIN?: string;
 }
 

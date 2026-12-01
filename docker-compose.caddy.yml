@@ -1,8 +1,5 @@
-# ─────────────────────────────────────────────────────────────
-# لایهٔ HTTPS عمومی — فقط برای استقرار روی سرور با دامنهٔ واقعی
-# استفاده:  docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build
-# دامنه را در .env روی PUBLIC_DOMAIN بگذارید؛ Caddy گواهی Let's Encrypt را خودکار می‌گیرد.
-# ─────────────────────────────────────────────────────────────
+
+
 services:
   caddy:
     image: caddy:2

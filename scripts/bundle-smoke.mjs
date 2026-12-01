@@ -1,7 +1,3 @@
-// آزمون برابری عملکردی دو باندل (قدیم ↔ بازسازی‌شده) روی یک D1 شبیه‌سازی‌شده
-// استفاده: node scripts/bundle-smoke.mjs <bundleOld> <bundleNew>
-// یا:      node scripts/bundle-smoke.mjs <bundle>      ← باندلِ داده‌شده ↔ باندلِ زندهٔ committed
-// یا:      node scripts/bundle-smoke.mjs               ← خودپروب باندلِ زندهٔ committed (worker/bundle.js)
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -76,16 +72,15 @@ const CASES = [
   ['GET', '/api/reports', MANAGER_ID, null],
   ['GET', '/api/dashboard/today', MANAGER_ID, null],
   ['GET', '/api/case-event-types', MANAGER_ID, null],
-  ['GET', '/api/students', null, null], // بدون احراز → 401
-  ['GET', '/api/scoring/board', MANAGER_ID, null] // لایهٔ امتیاز
+  ['GET', '/api/students', null, null],
+  ['GET', '/api/scoring/board', MANAGER_ID, null]
 ];
 
-const DEFAULT_BUNDLE = path.join(ROOT, 'worker', 'bundle.js'); // باندلِ زندهٔ committed
+const DEFAULT_BUNDLE = path.join(ROOT, 'worker', 'bundle.js');
 
 async function probe(bundlePath) {
   const mod = await import(pathToFileURL(path.resolve(bundlePath)).href);
   const worker = mod?.default;
-  // شکلِ باندل: export default با تابع fetch (هم‌شکلِ ورودیِ Worker). اگر خراب/کهرطرف شود، خطا صریح باشد نه «undefined.fetch»
   if (!worker || typeof worker.fetch !== 'function') {
     throw new TypeError(
       `باندل شکلِ موردانتظار را ندارد: انتظار «export default { fetch(request, env, ctx), scheduled(...) }» — ` +
@@ -93,7 +88,6 @@ async function probe(bundlePath) {
     );
   }
   const db = new MockD1(makeDb());
-  /* SEC-12776 — impersonation دولبقه‌ای است: ENV=development کافی نیست، DEV_IMPERSONATION=1 هم لازم */
   const env = { DB: db, ENV: 'development', DEV_IMPERSONATION: '1', CF_ACCESS_TEAM_DOMAIN: '' };
   const ctx = { waitUntil() {}, passThroughOnException() {} };
   const out = [];
@@ -106,36 +100,23 @@ async function probe(bundlePath) {
     }), env, ctx);
     const text = await res.text();
     let norm = text;
-    try { norm = JSON.stringify(JSON.parse(text)); } catch { /* متن خام */ }
+    try { norm = JSON.stringify(JSON.parse(text)); } catch {}
     norm = norm.replace(/"ts":"[^"]*"/g, '"ts":"<TS>"');
-    // ۱.۲۷.۱۴ — مُهرهای پسونددار هم رفتار نیستند (server_ts در /health، boot_ts در بازی‌ها)؛
-    // بدون این دو، جفت‌پروبِ سالم به‌خاطر چند صد میلی‌ثانیه فاصلهٔ اجرا قرمز کاذب می‌شد
     norm = norm.replace(/"server_ts":"[^"]*"/g, '"server_ts":"<TS>"');
     norm = norm.replace(/"boot_ts":"[^"]*"/g, '"boot_ts":"<TS>"');
-    // ۱.۲۵.۴۰ — مُهرهای زمانی seed بین دو اجرا فرق می‌کنند؛ رفتار نیستند
     norm = norm.replace(/"createdAt":"[^"]*"/g, '"createdAt":"<TS>"');
     norm = norm.replace(/"started_at":"[^"]*"/g, '"started_at":"<TS>"');
-    // ۱.۲۵.۵۷ — نسخهٔ /health و فیلد تازهٔ botAbout در تنظیمات، محصولِ bumpاند نه تغییر رفتار
     norm = norm.replace(/"version":"[0-9][0-9.]*"/g, '"version":"<V>"');
-    norm = norm.replace(/"botAbout":"[^"]*",?/g, ''); // فیلد در باندل کهنه اصلاً نیست — حضور/غیاب مقایسه‌نشود
-    // ۱.۲۵.۵۹ — iat/exp توکن لاگین بین دو پروب فرق می‌کنند (مرز ثانیه) — رفتار نیستند
+    norm = norm.replace(/"botAbout":"[^"]*",?/g, '');
     norm = norm.replace(/"iat":[0-9]+/g, '"iat":<IAT>').replace(/"exp":[0-9]+/g, '"exp":<EXP>');
-    // ۱.۲۵.۶۵ — خودِ رشتهٔ JWT مهرِ iat را درون payload کدگذاری‌شده دارد؛ مرز ثانیه کل رشتهٔ توکن
-    // را عوض می‌کرد و مقایسهٔ رفتاری را کاذب‌قرمز می‌کرد — فقط رشتهٔ مات می‌شود (حضور/غیاب می‌ماند)
     norm = norm.replace(/"token":"[^"]*"/g, '"token":"<TOKEN>"');
-    // ۱.۲۵.۶۶ — expiresAt پاسخ لاگین هم مهر ثانیه‌ای now+۳۰روز است — رفتار نیست
     norm = norm.replace(/"expiresAt":"[^"]*"/g, '"expiresAt":"<EXPIRES>"');
-    // ۱.۲۵.۷۰ — ف۵ request-id سراسری: پاکت خطای ۴xx/۵xx اکنون request_id تصادفی دارد —
-    // رفتارِ تازهٔ طراحی است؛ شناسه رندوم است و در باندل کهنه اصلاً نیست — حضور/غیاب مقایسه‌نشود (هم‌الگوی botAbout)
     norm = norm.replace(/,?"request_id":"req-[^"]*"/g, '');
     out.push(`${method} ${urlPath} → ${res.status} :: ${norm.slice(0, 4000)}`);
   }
   return out;
 }
 
-/* آرگومان‌ها: ۲ = مقایسهٔ زوج‌پروب <قدیم> <جدید>؛ ۱ = داده‌شده ↔ باندلِ زندهٔ committed؛
-   ۰ = خودپروب باندلِ زندهٔ committed. خطای TypeError دربارهٔ «paths» قبلاً از path.resolve(undefined)
-   می‌آمد — یعنی probe با آرگومانِ غایب صدا زده می‌شد؛ این‌جا تضمین می‌شود هر دو مسیر رشتهٔ معتبر باشند */
 const args = process.argv.slice(2);
 let oldPath, newPath;
 if (args.length === 0) {

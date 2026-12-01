@@ -1,13 +1,3 @@
-/**
- * POLISH-3 M4 — گیت برگهٔ پیشرفت خانواده (۱.۲۷.۲۷)
- *
- * نقد سفر ۴: خانواده هیچ دیدی از پیشرفت فرزندش نداشت؛ روایت درمان داخل سامانه می‌ماند.
- * این گیت قفل می‌کند:
- * ۱) توکن امضاشدهٔ HS256 با scope جداگانهٔ family-sheet (توکن نشست کارمند هرگز برگه را باز نمی‌کند)
- * ۲) صفحهٔ HTML سمت سرور — RTL، SVG سبک، بدون وب‌فونت و بدون وابستگی به SPA؛ هدرهای no-store/noindex
- * ۳) دامنهٔ داده: فقط مسیر/جلسه/پراپ همان بچه — کمیته و حسابرسی در برگهٔ خانواده نیستند
- * ۴) دکمهٔ پروفایل: پیوند + کپی + ارسال با بات بله (کد اتصال خانوادهٔ موجود)
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -22,7 +12,6 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(sheet).toContain("const SHEET_SCOPE = 'family-sheet'");
     expect(sheet).toContain('if (payload.scope !== SHEET_SCOPE) return null');
     expect(sheet).toContain('if (payload.exp * 1000 < Date.now()) return null');
-    // انقضای ۱۸۰ روز — نه ابدی، نه چندساعته
     expect(sheet).toMatch(/FAMILY_SHEET_TTL_SECONDS = 15552000/);
   });
 
@@ -34,7 +23,6 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(sheet).toContain('<html lang="fa" dir="rtl">');
     expect(sheet).toContain('export function probeSvg');
     expect(sheet).toContain('<polyline');
-    // بدون وب‌فونت بیرونی و بدون JS — صفحهٔ سبک برای موبایل خانواده
     expect(sheet).toMatch(/font-family: Vazirmatn, Tahoma/);
     expect(sheet).not.toMatch(/@import|fonts\.googleapis|<script/);
   });
@@ -44,7 +32,6 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(routes).toMatch(/app\.post\('\/api\/students\/:id\/progress-sheet-link', requireRole\('manager', 'secretary', 'therapist'\)/);
     expect(routes).toContain("app.get('/public/family/progress-sheet/:token'");
     expect(routes).toContain('await verifyFamilySheetToken(c.req.param(\'token\'), secret)');
-    // صفحهٔ خانواده با actor = null باز می‌شود — توکن خودش اجازه است
     expect(routes).toContain('service.getFamilyProgressSheet(sid, null)');
     expect(routes).toContain("'Cache-Control': 'no-store'");
     expect(routes).toContain("'X-Robots-Tag': 'noindex, nofollow'");
@@ -55,7 +42,6 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(service).toContain('async function getFamilyProgressSheet(studentId: string, actor: AuthContext | null)');
     expect(service).toContain('if (actor) assertCanView(student, actor);');
     expect(service).toContain('listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink }');
-    // برگهٔ خانواده کمیته/حسابرسی ندارد — سند روایت درمان نیست
     const sheetStart = service.indexOf('async function getFamilyProgressSheet');
     const sheetEnd = service.indexOf('async function mintProgressSheetLink');
     const body = service.slice(sheetStart, sheetEnd);
@@ -71,7 +57,6 @@ describe('POLISH-3 M4 — برگهٔ پیشرفت خانواده', () => {
     expect(profile).toContain("api.post(`/api/students/${student.id}/progress-sheet-link`)");
     expect(profile).toContain('readonly');
     expect(profile).toContain('navigator.clipboard.writeText(url)');
-    // بات بله: پیوند اتصال خانوادهٔ موجود در مودال عرض می‌شود
     expect(profile).toContain('buildBotLink(botUsername, familyCode)');
   });
 

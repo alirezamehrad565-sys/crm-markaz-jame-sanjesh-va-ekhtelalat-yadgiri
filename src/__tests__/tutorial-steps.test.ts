@@ -1,7 +1,3 @@
-/**
- * rust-f3 — آزمون گام‌ها: شمارش/یکتایی/متن فارسی/یکپارچگی با app.js واقعی/گیت نقش‌ها
- */
-
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -19,7 +15,6 @@ const APP_JS = readFileSync(
   'utf8'
 );
 
-/** جدول نقش‌های NAV از سورس واقعی app.js — حقیقتِ «این نقش کجا می‌تواند برود» */
 function navHashesFor(role: TutorialRole): Set<string> {
   const hashes = new Set<string>();
   const re = /hash:\s*'(#\/[a-z0-9:/-]+)'[\s\S]*?(?:roles:\s*\[([^\]]*)\])?\s*\},/g;
@@ -27,7 +22,7 @@ function navHashesFor(role: TutorialRole): Set<string> {
     const hash = m[1];
     const rolesRaw = m[2];
     if (!rolesRaw) {
-      hashes.add(hash); // بدون قید نقش = همه
+      hashes.add(hash);
       continue;
     }
     const roles = rolesRaw.split(',').map((s) => s.trim().replace(/'/g, ''));

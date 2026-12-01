@@ -108,7 +108,6 @@ export async function computeBoard(
 
 export async function handleScoring(request: Request, env: { DB: unknown; AUTH_SECRET?: string; ENV?: string }): Promise<Response>;
 
-/* architecture-006 (۱.۲۷.۸۴): ورودی خالص تابلو — بدون Request/auth */
 export declare function scoringBoardData(
   db: unknown,
   periodKey: string,

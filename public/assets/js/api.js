@@ -1,11 +1,9 @@
-/* ۱.۲۷.۸۵ (sdt162 — performance-003): session از state.js به api.js ادغام شد —
-   همهٔ مصرف‌کنندگان session از قبل api.js را import می‌کردند؛ شیم ۳۴ بایتیِ چانک مشترک از گراف بوت حذف می‌شود */
 export const session = {
-  user: null // {staffId, email, role, displayName}
+  user: null
 };
 
 const STAFF_ID_KEY = 'cs.staffId';
-const TOKEN_KEY = 'cs.token'; // میراث — فقط برای پاک‌سازی نشست‌های قدیمی (ADR-005، ۱.۲۷.۸۲)
+const TOKEN_KEY = 'cs.token';
 
 export function getDevStaffId() {
   return localStorage.getItem(STAFF_ID_KEY) || '';
@@ -16,18 +14,13 @@ export function setDevStaffId(id) {
   else localStorage.removeItem(STAFF_ID_KEY);
 }
 
-/* ۱.۲۷.۸۲ (security-009/ADR-005): توکن نشست در کوکی httpOnly است و اسکریپت آن را نمی‌خواند؛
-   fetch هم‌مبدأ کوکی را خودکار می‌فرستد. getToken/setToken حذف شدند — هیچ نقطه‌ای از فرانت
-   دیگر توکن را ذخیره یا ارسال نمی‌کند. */
 export function clearSession() {
-  localStorage.removeItem(TOKEN_KEY); // پاک‌سازی میراث نشست‌های پیش از مهاجرت در همان خروج اول
+  localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(STAFF_ID_KEY);
-  /* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — شناسهٔ دستهٔ کپی هفته stateِ «این نشست» است؛ sessionStorage با
-     reload زنده می‌ماند و برای کاربر بعدیِ همین تب دکمهٔ «برگردان آخرین کپی» می‌ساخت */
   try {
     sessionStorage.removeItem('cs.lastBatchId');
     sessionStorage.removeItem('cs.lastBatchOwner');
-  } catch { /* حالت خصوصی */ }
+  } catch {}
 }
 
 export const ERROR_TEXT = {
@@ -40,23 +33,16 @@ export const ERROR_TEXT = {
   NETWORK: 'ارتباط با سرور برقرار نشد'
 };
 
-/* ── لایهٔ داده ─────────────────────────────────────────────────────
-   ۱) AbortController به عمرِ هر نما: روتر با setViewSignal سیگنال نما را می‌دهد؛
-      GETهای نما خودکار با آن لغو می‌شوند (ناوبری بعدی = لغو کارِ مرده).
-      فراخوانِ سطح پوسته (badgeها، احراز، بنر) از getDetached استفاده می‌کند — بی‌سیگنال.
-   ۲) dedup درخواست‌های GET هم‌زمان (دو کامپوننت یک مسیر = یک رفت‌وبرگشت).
-   ۳) کش SWR سبک نشست‌محور برای مراجع کم‌تغییر (مدارس/کارکنان/بانک تمرین) — TTL ۴ دقیقه؛
-      کلید = مسیر کامل با query (باست‌باستینگ ?v= خودکار رعایت می‌شود)؛ هر موتاسیون موفق کش را خالی می‌کند. */
 let viewSignal = null;
 export function setViewSignal(signal) {
   viewSignal = signal ?? null;
 }
 
 const SWR_BASES = ['/api/schools', '/api/staff', '/api/exercises'];
-const SWR_TTL_MS = 240000; // ۴ دقیقه — میانهٔ بازهٔ ۲–۵ دقیقهٔ نقشه
-const swrCache = new Map(); // «GET path?query» → { at, payload }
-const inflight = new Map(); // «GET path?query» → Promise در جریان
-const inflightMut = new Map(); // ۱.۱۲.۰ «M method path body» → Promise در جریان (ضدِ دوبارسپاری)
+const SWR_TTL_MS = 240000;
+const swrCache = new Map();
+const inflight = new Map();
+const inflightMut = new Map();
 
 function swrAllowed(path) {
   const p = path.split('?')[0];
@@ -95,7 +81,6 @@ async function doRequest(method, path, body, signal) {
   try {
     payload = await res.json();
   } catch {
-    /* نرم — بدنهٔ خالی/غیر-JSON → payload null می‌ماند */
   }
 
   if (!res.ok) {
@@ -112,16 +97,12 @@ async function doRequest(method, path, body, signal) {
 
 async function request(method, path, body) {
   if (method !== 'GET') {
-    /* ۱.۱۲.۰ — ضدِ دوبارسپاری سراسری (گلایهٔ «اسپم دکمه»):
-       دو کلیک پشت‌سرهم روی یک دکمه = دو فراخوانی یکسانِ هم‌زمان؛ دومی به همان
-       Promise اول می‌پیوندد → فقط یک نوشتن واقعی رخ می‌دهد حتی اگر نماها
-       خودشان قفل دکمه نداشته باشند. قفل UI در ui.lockBtn است؛ این تورِ ایمنی لایهٔ داده. */
     const mkey = `M ${method} ${path} ${JSON.stringify(body ?? null)}`;
     if (inflightMut.has(mkey)) return inflightMut.get(mkey);
     const mp = doRequest(method, path, body, null)
       .finally(() => inflightMut.delete(mkey))
       .then((data) => {
-        swrCache.clear(); // هر موتاسیون موفق، کش مراجع را باطل می‌کند
+        swrCache.clear();
         return data;
       });
     inflightMut.set(mkey, mp);
@@ -141,7 +122,6 @@ async function request(method, path, body) {
   return p;
 }
 
-/* فراخوانِ بیرون از عمر نما (badge سایدبار، احراز، بنر اعلان) — بدون سیگنال/dedup/SWR */
 function requestDetached(path) {
   return doRequest('GET', path, undefined, null);
 }
@@ -156,9 +136,6 @@ export const api = {
 };
 
 async function requestForm(method, path, formData) {
-  /* ۱.۱۲.۰ — ضدِ دوبارسپاری آپلود: دوبارکلیک روی «بارگذاری» (شاهد واقعی در تولید:
-     دو ردیف یکسان با یک‌ثانیه اختلاف در docs_files) → کلید از نام+حجم+lastModified فایل‌ها
-     ساخته می‌شود؛ همان فایل‌های همان File object = همان کلید = یک رفت‌وبرگشت. */
   const sig = [];
   for (const [k, v] of formData.entries()) {
     sig.push(v instanceof File ? `${k}:${v.name}:${v.size}:${v.lastModified}` : `${k}:${v}`);
@@ -183,7 +160,6 @@ async function requestForm(method, path, formData) {
   try {
     payload = await res.json();
   } catch {
-    /* نرم — بدنهٔ خالی/غیر-JSON → payload null می‌ماند */
   }
   if (!res.ok) {
     const err = new Error(payload?.message || ERROR_TEXT[payload?.error] || `خطا (${res.status})`);
@@ -204,7 +180,6 @@ async function requestForm(method, path, formData) {
 
 api.postForm = (path, formData) => requestForm('POST', path, formData);
 
-// دانلود فایل باینری/JSON (احراز با کوکی نشست — برای پشتیبان‌گیری)
 api.downloadBlob = async (path) => {
   const headers = { Accept: '*/*' };
   const staffId = getDevStaffId();
@@ -219,7 +194,7 @@ api.downloadBlob = async (path) => {
   }
   if (!res.ok) {
     let payload = null;
-    try { payload = await res.json(); } catch { /* متن خام */ }
+    try { payload = await res.json(); } catch {}
     const err = new Error(payload?.message || ERROR_TEXT[payload?.error] || `خطا (${res.status})`);
     err.status = res.status;
     err.code = payload?.error;
@@ -253,7 +228,6 @@ async function requestRaw(method, path, arrayBuffer) {
   try {
     payload = await res.json();
   } catch {
-    /* نرم — بدنهٔ خالی/غیر-JSON → payload null می‌ماند */
   }
   if (!res.ok) {
     const err = new Error(payload?.message || ERROR_TEXT[payload?.error] || `خطا (${res.status})`);

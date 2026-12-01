@@ -28,7 +28,7 @@ import {
 describe('درخت هدف کتابخانهٔ کارت ()', () => {
   it('ساختار درخت سالم است — کلیدها یکتا، هر ستون حوزه و هر حوزه دست‌کم یک مهارت دارد', () => {
     const seen = new Set<string>();
-    expect(FOCUS_TREE.length).toBe(4); // نسخهٔ v2: مغز و پردازش + مدیریت خود + یادگیری مدرسه + انگیزه و تاب‌آوری — ستون‌های برچسبی درخت مجزا دارند
+    expect(FOCUS_TREE.length).toBe(4);
     for (const p of FOCUS_TREE) {
       expect(seen.has(p.key)).toBe(false);
       seen.add(p.key);
@@ -50,20 +50,20 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
   it('allFocusKeys/allSkillKeys — کلیدهای برگ زیرمجموعهٔ کل کلیدها هستند و اعتبارسنجی کار می‌کند', () => {
     const all = allFocusKeys();
     const skills = allSkillKeys();
-    expect(skills.length).toBeGreaterThanOrEqual(30); // نسخهٔ v2: ۵۳ برگ — ۲۶ پردازش + ۱۰ اجرایی + ۱۰ مدرسه + ۷ دل
+    expect(skills.length).toBeGreaterThanOrEqual(30);
     for (const s of skills) expect(all).toContain(s);
     expect(isValidFocusKey('memory_working')).toBe(true);
-    expect(isValidFocusKey('memory')).toBe(true); // حوزه
-    expect(isValidFocusKey('info')).toBe(true); // ستون
+    expect(isValidFocusKey('memory')).toBe(true);
+    expect(isValidFocusKey('info')).toBe(true);
     expect(isValidFocusKey('nope_missing')).toBe(false);
-    expect(focusLabel('memory_working')).toBe('حافظهٔ کاری'); // زبان درمانگر v2
+    expect(focusLabel('memory_working')).toBe('حافظهٔ کاری');
   });
 
   it('expandFocusKeys — مهارت = خودش؛ حوزه = خودش + مهارت‌ها؛ ستون = همه', () => {
     expect(expandFocusKeys(['memory_working'])).toEqual(['memory_working']);
 
     const memory = expandFocusKeys(['memory']);
-    expect(memory).toContain('memory'); // خود حوزه
+    expect(memory).toContain('memory');
     expect(memory).toContain('memory_working');
     expect(memory).toContain('memory_shortterm');
     expect(memory).not.toContain('attention_sustained');
@@ -73,9 +73,8 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
     const infoSkills = allSkillKeys().filter((k) => k.startsWith('attention_') || k.startsWith('perception_') || k.startsWith('memory_') || k.startsWith('lang_') || k.startsWith('spatial_') || k.startsWith('reason_') || k.startsWith('proc_') || k.startsWith('speed_') || k.startsWith('fluency_'));
     expect(info.length).toBeGreaterThanOrEqual(infoSkills.length);
     expect(info).toContain('attention_sustained');
-    expect(info).not.toContain('ef_inhibition'); // ستون اجرایی جدا است
+    expect(info).not.toContain('ef_inhibition');
 
-    // چند کلید همزمان بدون تکرار — «اتصال به بخش‌های مختلف»
     const multi = expandFocusKeys(['memory_working', 'ef_inhibition', 'exec']);
     const dedup = new Set(multi);
     expect(multi.length).toBe(dedup.size);
@@ -87,7 +86,7 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
     const out = expandFocusKeys(['ef_inhibition', 'memory_working', 'unknown_key']);
     const order = allSkillKeys();
     const idx = out.map((k) => order.indexOf(k));
-    expect([...idx].sort((a, b) => a - b)).toEqual(idx); // صعودی = ترتیب درخت
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     expect(out).not.toContain('unknown_key');
   });
 
@@ -109,10 +108,9 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
   it('مهاجرت 0083 همهٔ نگاشت‌های backfill را دارد و کلیدها با درخت هم‌خوان‌اند', () => {
     const sql = readFileSync(path.resolve(__dirname, '../../../../migrations/0083_exercise_focus_m229.sql'), 'utf8');
     for (const [tag, key] of Object.entries(FOCUS_BACKFILL_BY_TAG_NAME)) {
-      expect(sql).toContain(`'${tag}'`); // نام برچسب
-      expect(sql).toContain(`'${key}'`); // کلید هدف
+      expect(sql).toContain(`'${tag}'`);
+      expect(sql).toContain(`'${key}'`);
     }
-    // هیچ کلید ناشناخته‌ای در مهاجرت نیست
     for (const key of allFocusKeys()) {
       if (sql.includes(`'${key}'`)) expect(isValidFocusKey(key)).toBe(true);
     }
@@ -120,7 +118,6 @@ describe('درخت هدف کتابخانهٔ کارت ()', () => {
 });
 
 describe('درخت ستون اختلال‌ها () — خانواده‌های بالینی روی برچسب‌های dynamic', () => {
-  // نام‌های seed مهاجرت‌های 0006/0041/0042 — بدون شناسه (تطبیق فقط با نام است)
   const SEED_DISORDERS = [
     { id: 't1', name: 'نارساخوانی (دیس‌لکسی)' },
     { id: 't2', name: 'نارسانویسی (دیس‌گرافی)' },
@@ -160,7 +157,7 @@ describe('درخت ستون اختلال‌ها () — خانواده‌های �
     expect(disorderFamilyOf('اختلال زبانی و بیان')).toBe('fam_language');
     expect(disorderFamilyOf('طیف اتیسم')).toBe('fam_development');
     expect(disorderFamilyOf('اختلال هماهنگی حرکتی')).toBe('fam_development');
-    expect(disorderFamilyOf('اختلال تیک')).toBe(DISORDER_FAMILY_OTHER_KEY); // ناشناخته → سایر
+    expect(disorderFamilyOf('اختلال تیک')).toBe(DISORDER_FAMILY_OTHER_KEY);
     expect(disorderFamilyOf('')).toBe(DISORDER_FAMILY_OTHER_KEY);
   });
 
@@ -172,8 +169,8 @@ describe('درخت ستون اختلال‌ها () — خانواده‌های �
     expect(byKey.get('fam_behavior')?.tags.map((t) => t.id).sort()).toEqual(['t10', 't7'].sort());
     expect(byKey.get('fam_language')?.tags.map((t) => t.id)).toEqual(['t6']);
     expect(byKey.get('fam_development')?.tags.map((t) => t.id).sort()).toEqual(['t5', 't8'].sort());
-    expect(byKey.has(DISORDER_FAMILY_OTHER_KEY)).toBe(false); // همهٔ seed شناخته‌اند
-    expect(tree.every((f) => f.tags.length > 0)).toBe(true); // خانوادهٔ خالی رندر نمی‌شود
+    expect(byKey.has(DISORDER_FAMILY_OTHER_KEY)).toBe(false);
+    expect(tree.every((f) => f.tags.length > 0)).toBe(true);
 
     const withUnknown = buildDisorderTree([...SEED_DISORDERS, { id: 't99', name: 'تیک' }]);
     expect(withUnknown.find((f) => f.key === DISORDER_FAMILY_OTHER_KEY)?.tags.map((t) => t.id)).toEqual(['t99']);
@@ -188,17 +185,13 @@ describe('درخت ستون اختلال‌ها () — خانواده‌های �
     expect([...mixed].sort()).toEqual(['t4', 't7'].sort());
 
     expect(expandDisorderSelection([], SEED_DISORDERS)).toEqual([]);
-    expect(expandDisorderSelection(['fam_nope', 'ghost-id'], SEED_DISORDERS)).toEqual([]); // هیچ شرطی نمی‌سازد
-    // ترتیب خروجی = ترتیب ورودی برچسب‌ها (پایدار برای کوئری)
+    expect(expandDisorderSelection(['fam_nope', 'ghost-id'], SEED_DISORDERS)).toEqual([]);
     const stable = expandDisorderSelection(['t9', 't1', 'fam_development'], SEED_DISORDERS);
     expect(stable).toEqual(['t1', 't5', 't8', 't9']);
   });
 });
 
 describe('ستون پایه تحصیلی (/) — دوره‌های کد روی برچسب‌های dynamic', () => {
-  // نام‌های قدیم seed مهاجرت 0006 (category=grade) — تطبیق فقط با نام است.
-  // : پس از مهاجرت 0084 شش برچسب متوسطه (g7..g12) در DB نیستند — اینجا فقط رفتار گروه‌بندی سند می‌شود:
-  // برچسب پایهٔ خارج از دوره‌های کد باید زیر «سایر پایه‌ها» بماند و با شناسه‌اش همچنان قابل فیلتر باشد.
   const SEED_GRADES = [
     { id: 'g0', name: 'پیش‌دبستانی' },
     { id: 'g1', name: 'اول' },
@@ -217,7 +210,7 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
 
   it('دوره‌ها سالم‌اند: کلید یکتا، برچسب/راهنما و دست‌کم یک قاعدهٔ تطبیق', () => {
     const seen = new Set<string>();
-    expect(GRADE_BANDS.length).toBe(2); // فقط پیش‌دبستانی + دبستان (تصمیم کاربر)
+    expect(GRADE_BANDS.length).toBe(2);
     for (const band of GRADE_BANDS) {
       expect(seen.has(band.key)).toBe(false);
       seen.add(band.key);
@@ -233,9 +226,8 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
   it('gradeBandOf — تطبیق فارسی برچسب‌های seed به دورهٔ درست', () => {
     expect(gradeBandOf('پیش‌دبستانی')).toBe('band_preschool');
     for (const g of ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم']) expect(gradeBandOf(g)).toBe('band_primary');
-    // دوره‌های متوسطه حذف شدند؛ برچسب‌هایشان دیگر دوره‌ای ندارند → «سایر پایه‌ها»
     for (const g of ['هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم']) expect(gradeBandOf(g)).toBe(GRADE_BAND_OTHER_KEY);
-    expect(gradeBandOf('کاردانشی')).toBe(GRADE_BAND_OTHER_KEY); // ناشناخته → سایر پایه‌ها
+    expect(gradeBandOf('کاردانشی')).toBe(GRADE_BAND_OTHER_KEY);
     expect(gradeBandOf('')).toBe(GRADE_BAND_OTHER_KEY);
   });
 
@@ -244,9 +236,8 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
     const byKey = new Map(tree.map((b) => [b.key, b]));
     expect(byKey.get('band_preschool')?.tags.map((t) => t.id)).toEqual(['g0']);
     expect(byKey.get('band_primary')?.tags.map((t) => t.id).sort()).toEqual(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].sort());
-    expect(byKey.has('band_middle')).toBe(false); // دورهٔ حذف‌شده در درخت نیست
+    expect(byKey.has('band_middle')).toBe(false);
     expect(byKey.has('band_high')).toBe(false);
-    // seed متوسطه (g7..g12) دیگر دوره‌ای ندارد → «سایر پایه‌ها»
     expect(byKey.get(GRADE_BAND_OTHER_KEY)?.tags.map((t) => t.id).sort()).toEqual(['g7', 'g8', 'g9', 'g10', 'g11', 'g12'].sort());
     expect(tree.every((b) => b.tags.length > 0)).toBe(true);
 
@@ -256,21 +247,17 @@ describe('ستون پایه تحصیلی (/) — دوره‌های کد روی �
     expect(buildGradeTree([])).toEqual([]);
   });
 
-  // /فیلتر GET /api/exercises?grade= — آینهٔ expandDisorderSelection
   it('expandGradeSelection — دوره → اعضا؛ شناسه → خودش؛ ناشناخته نادیده؛ بدون تکرار و پایدار', () => {
     const band = expandGradeSelection(['band_primary'], SEED_GRADES);
     expect([...band].sort()).toEqual(['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].sort());
 
-    // کلید دورهٔ حذف‌شده دیگر شناخته نیست؛ فقط شناسه‌های معتبر اعمال می‌شوند
     const mixed = expandGradeSelection(['band_middle', 'g5', 'nope', 'band_middle'], SEED_GRADES);
     expect([...mixed].sort()).toEqual(['g5']);
-    // اما شناسهٔ برچسب پایهٔ خارج دامنه همچنان خودش انتخاب می‌شود (فیلتر با شناسه کار می‌کند)
     const legacyId = expandGradeSelection(['g9', 'g1'], SEED_GRADES);
     expect(legacyId).toEqual(['g1', 'g9']);
 
     expect(expandGradeSelection([], SEED_GRADES)).toEqual([]);
-    expect(expandGradeSelection(['band_nope', 'ghost-id'], SEED_GRADES)).toEqual([]); // هیچ شرطی نمی‌سازد
-    // ترتیب خروجی = ترتیب ورودی برچسب‌ها (پایدار برای کوئری)
+    expect(expandGradeSelection(['band_nope', 'ghost-id'], SEED_GRADES)).toEqual([]);
     const stable = expandGradeSelection(['g9', 'g1', 'band_primary'], SEED_GRADES);
     expect(stable).toEqual(['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g9']);
   });
@@ -280,7 +267,7 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
   const disorderTags = [
     { id: 'd1', name: 'نارساخوانی (دیس‌لکسی)' },
     { id: 'd4', name: 'بیش‌فعالی و کم‌توجهی (ADHD)' },
-    { id: 'd99', name: 'اختلال تیک' } // → سایر
+    { id: 'd99', name: 'اختلال تیک' }
   ];
   const gradeTags = [{ id: 'g1', name: 'اول' }, { id: 'g99', name: 'کاردانشی' }];
 
@@ -289,8 +276,8 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
     expect(tree.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
     expect(tree[0].source).toBe('focus');
     expect(tree[1].source).toBe('focus');
-    expect(tree[2].source).toBe('focus'); // یادگیری مدرسه (v2)
-    expect(tree[3].source).toBe('focus'); // انگیزه و تاب‌آوری (v2)
+    expect(tree[2].source).toBe('focus');
+    expect(tree[3].source).toBe('focus');
     expect(tree[4].source).toBe('tag');
     expect(tree[5].source).toBe('tag');
   });
@@ -299,7 +286,6 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
     const tree = buildTaxonomyTree({ disorderTags, gradeTags });
     const memory = tree[0].domains.find((d) => d.key === 'memory')!;
     expect(memory.leaves.some((l) => l.key === 'memory_working' && !l.tagId)).toBe(true);
-    // ستون‌های تازهٔ v2: برگ علمی بدون tagId و کلید یکتا
     const reading = tree[2].domains.find((d) => d.key === 'reading')!;
     expect(reading.leaves.some((l) => l.key === 'reading_decode' && !l.tagId)).toBe(true);
     const motivation = tree[3].domains.find((d) => d.key === 'motivation')!;
@@ -309,7 +295,6 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
     const leaf = learning.leaves.find((l) => l.key === 'd1')!;
     expect(leaf.tagId).toBe('d1');
     expect(leaf.fa).toBe('نارساخوانی (دیس‌لکسی)');
-    // برچسب ناشناخته به «سایر» ستون اختلال می‌رود
     expect(tree[4].domains.find((d) => d.key === 'fam_other')?.leaves.map((l) => l.key)).toEqual(['d99']);
 
     const primary = tree[5].domains.find((d) => d.key === 'band_primary')!;
@@ -332,7 +317,6 @@ describe('درخت واحد طبقه‌بندی کارت () — شش ستون، 
         }
       }
     }
-    // ستون‌های برچسبی بدون هیچ برچسبی همچنان در درخت‌اند — تب فرم نباید ناپدید شود
     const empty = buildTaxonomyTree({ disorderTags: [], gradeTags: [] });
     expect(empty.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
     expect(empty[4].domains).toEqual([]);

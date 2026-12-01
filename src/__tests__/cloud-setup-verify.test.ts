@@ -1,6 +1,3 @@
-/**
- * rust-f7 — آزمون آزمونگرهای اتصال (fetch مک — الگوی makeFetch)
- */
 import { describe, expect, it } from 'vitest';
 import { normalizeWorkerUrl, verifyCloudNode, verifyCloudToken } from '../cloud-setup/verify.js';
 

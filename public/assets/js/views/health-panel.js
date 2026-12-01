@@ -1,29 +1,7 @@
-// نمای «پنل نجات و سلامت» (۱.۲۷.۲۱ — بازنویسی کامل به درخواست کارفرما)
-//
-// جریان قبلی شلوغ بود و کارفرما دوباره خواست: «کل health-panel را بازنویسی کن؛ فلو شلوغ و
-// کامل خراب است؛ در قسمت سرور محلی، IP دستگاه روی شبکه و پورت درست پیدا نمی‌شود؛ بخش‌های
-// راهنما/پنل نجات اضافه و تکراری را حذف کن و پنل نجات تمیز با طبقه‌بندی واژگان فارسی ساده
-// اما فنی بنویس؛ موبایلِ همان وای‌فای نشانی چاپ‌شده در بوت (مثل http://192.168.1.50:8787)
-// را در مرورگر باز کند؛ و با کلید کلادفلر بتوان ورکر جدید ساخت و سایت آنلاین داشت.»
-//
-// پنل اکنون هفت بخش مرتب دارد (بخش‌شماره‌ها روی عنوان‌ها):
-//   ۱) چراغ‌های وضعیت — پنج سیگنال §۴ نقد با سه رنگ و دکمهٔ اقدام
-//   ۲) سرور محلی روی شبکه — feed پوسته (FSM) + GET /api/system/lan (۱.۲۷.۲۱): نشانی واقعی
-//      این رایانه + نشانی‌های موبایل روی همان وای‌فای/مودم با دکمهٔ کپی + سه قدم بازکردن
-//   ۳) سایت ابری (کلادفلر) — کارت هم‌گامی instance-sync + ویزارد کامل پیکربندی/ساخت ورکر
-//      (mountCloudSetup) — همان ماشین ۱.۲۷.۱۸/۲۰ با واژگان ساده
-//   ۴) هم‌گامی با مرکز — وضعیت نود با مرکز (جبرانی/خارج از خط/خطا/انتظار)
-//   ۵) کارهای اضطراری — راه‌اندازی دوباره / پشتیبان فوری / گزارش خطا (zip)
-//   ۶) هشدارهای فعال — همان دادهٔ پنل با حکم محلی-نودی (م۲۱۰)
-// حذف‌شده‌ها (اضافه/تکراری به خواست کارفرما): گزارش رشد جدول‌ها، جدول شش درگاه CP، کارت
-// تفصیلی «مصرف مرکز»، ثبت drill عملیاتی، راهنمای درون‌برنامه‌ای هفت‌بخشی، کارت «سامانه» و
-// آکاردئون «بقیهٔ بخش‌های پنل». درگاه‌های دادهٔ حذف‌شده سمت سرور زنده‌اند — بازگشت هر بخش
-// با برگرداندن همان تابع ممکن است. بنر نگهبان موتور (EXP-4) و feedهای سرور/ابر سر جایشان.
 import { api } from '../api.js';
 import { el, icon, emptyState, skeletonState, confirmModal, formModal, toast, toastError, lockBtn } from '../ui.js';
 import { fa, formatJalaliDateTime } from '../format.js';
 
-/** فاصلهٔ خوانا به فارسی — از ثانیه */
 function ageHuman(sec) {
   if (sec == null) return '—';
   if (sec < 90) return 'لحظه‌ها پیش';
@@ -32,7 +10,6 @@ function ageHuman(sec) {
   return `${fa(Math.round(sec / 86400))} روز پیش`;
 }
 
-/** درصد به رقم فارسی با ممیز فارسی؛ ورودی غایب/خراب → «—» (چراغ سهمیه) */
 function pctNum(n) {
   if (n == null) return '—';
   const v = Number(n);
@@ -40,14 +17,12 @@ function pctNum(n) {
   return fa(String(Math.round(v * 10) / 10)).replace('.', '٫');
 }
 
-/** ISO معتبر → مُهر میلی‌ثانیه؛ ورودی خراب/حذف‌شده → null (تا NaN به تاریخ فارسی نشت نکند) */
 function isoMsOf(iso) {
   if (typeof iso !== 'string' || !iso) return null;
   const t = Date.parse(iso);
   return Number.isFinite(t) ? t : null;
 }
 
-/** تازه‌ترین ISO معتبر میان چند مُهر — «آخرین هم‌گامی» از جفت push/pull */
 function newestIso(...isos) {
   let best = null;
   let bestMs = -1;
@@ -58,10 +33,6 @@ function newestIso(...isos) {
   return best;
 }
 
-/* ── وضعیت هم‌گامی نود — نگاشت‌های خالص بی‌DOM (بی‌ماک سنگین آزمون می‌شوند) ────────
-   قرائت GET /api/node-sync/status (فقط‌مدیر). همهٔ فیلدها اختیاری فرض می‌شوند و هر
-   خرابی فقط همین کارت را degraded می‌کند — «وضعیت هم‌گامی نامشخص» بی‌صدا، بقیهٔ
-   پنل سالم می‌ماند. */
 
 const SYNC_STATE_VIEWS = {
   synced: { badge: 'badge--success', dot: 'dot--success', short: 'هم‌گام شد', label: 'هم‌گام شد' },
@@ -73,22 +44,16 @@ const SYNC_STATE_VIEWS = {
 
 const SYNC_STATE_UNKNOWN = { badge: 'badge--neutral', dot: 'dot--neutral', short: 'نامشخص', label: 'وضعیت هم‌گامی نامشخص' };
 
-/** حالت هم‌گامی → (برچسب فارسی، کلاس رنگ). حالت ناشناخته/حذف‌شده هم بی‌کرش به «نامشخص» می‌افتد */
 export function syncStateView(state) {
   return SYNC_STATE_VIEWS[state] ?? SYNC_STATE_UNKNOWN;
 }
 
 const SYNC_ERROR_KIND_VIEWS = { network: 'مشکل شبکه', quota: 'سقف مصرف', version: 'ناسازگاری نسخه' };
 
-/** گونهٔ آخرین خطای هم‌گامی → فارسی؛ گونهٔ ناشناخته/حذف‌شده → «خطای نامشخص» */
 export function syncErrorKindView(kind) {
   return SYNC_ERROR_KIND_VIEWS[kind] ?? 'خطای نامشخص';
 }
 
-/* ===== M5 POLISH-3 (۱.۲۷.۲۸) — نمای واحد «پیوندهای بیرون» =====
- * چهار سطر وضعیت با یک واژگان: مرکز ابری (node-sync)، شبکهٔ مراکز (CP)، بازی ابری، بات بله.
- * جمعِ دادهٔ کارت ابر + node-sync/status + health/panel (cp_link/games) + bot-username —
- * همهٔ ورودی‌ها اختیاری فرض می‌شوند تا شکست هر منبع فقط سطر خودش را «نامشخص» کند، نه کل پنل را. */
 export function externalLinksView({ sync, cpLink, games, botUsername } = {}) {
   const st = syncStateView(sync?.state);
   const cloud = { short: st.short, badge: st.badge, note: st.label };
@@ -125,12 +90,8 @@ export function externalLinksView({ sync, cpLink, games, botUsername } = {}) {
   );
 }
 
-const CATCHUP_SUMMARY_WINDOW_MS = 10 * 60_000; // پیام «هم‌گام شد؛ N رکورد رسید» فقط ۱۰ دقیقه پس از جبران
+const CATCHUP_SUMMARY_WINDOW_MS = 10 * 60_000;
 
-/**
- * هشدار زرد اختلاف ساعت: فقط وقتی clockWarning صریحاً true است پیام می‌دهد؛
- * X = clock_drift_minutes (قدر مطلق). ورودی غایب/ناشناخته = null (بی‌هشدار، بی‌کرش).
- */
 export function clockWarningView(clockWarning, driftMinutes) {
   if (clockWarning !== true) return null;
   const m = driftMinutes == null ? Number.NaN : Number(driftMinutes);
@@ -140,16 +101,12 @@ export function clockWarningView(clockWarning, driftMinutes) {
     : `ساعت این دستگاه تنظیم نیست — با ساعت مرکز ${fa(shown)} دقیقه اختلاف دارد`;
 }
 
-/**
- * خط سبز پس از جبران کامل: state=synced و خلاصهٔ catch-up در پنجرهٔ ۱۰دقیقه‌ای باشد →
- * «هم‌گام شد؛ N رکورد رسید». خارج از پنجره/بی‌خلاصه/دستاورد صفر = null.
- */
 export function catchupSummaryView(state, lastCatchup, nowMs = Date.now()) {
   if (state !== 'synced' || !lastCatchup || typeof lastCatchup !== 'object') return null;
   const at = isoMsOf(lastCatchup.at);
   if (at === null) return null;
   const age = nowMs - at;
-  if (age > CATCHUP_SUMMARY_WINDOW_MS || age < -60_000) return null; // کج‌ساعت جزئی مُهر آینده پذیرفته است
+  if (age > CATCHUP_SUMMARY_WINDOW_MS || age < -60_000) return null;
   const pulled = Number(lastCatchup.pulled) || 0;
   const pushed = Number(lastCatchup.pushed) || 0;
   const n = pulled + pushed;
@@ -159,7 +116,6 @@ export function catchupSummaryView(state, lastCatchup, nowMs = Date.now()) {
   return `هم‌گام شد؛ ${fa(n)} رکورد دریافت شد`;
 }
 
-/** خط نسخه‌های دیده‌شده از هندشیک: «نسخهٔ نود X · حداقل نسخهٔ مرکز Y»؛ هیچ عددی نباشد = null */
 export function versionNumbersView(version) {
   if (!version || typeof version !== 'object') return null;
   const client = typeof version.client === 'string' && version.client ? version.client : null;
@@ -168,15 +124,13 @@ export function versionNumbersView(version) {
   return `نسخهٔ نود ${client ?? '—'} · حداقل نسخهٔ مرکز ${center ?? '—'}`;
 }
 
-/** ردیف قرمز ناسازگاری نسخه: فقط وقتی compatible صریحاً false است (یکپارچه با paused_version) */
 export function versionIncompatView(version) {
   if (!version || typeof version !== 'object' || version.compatible !== false) return null;
   return { message: 'نسخه ناسازگار — اول مرکز را ارتقا دهید', detail: versionNumbersView(version) };
 }
 
-const RECONCILE_WINDOW_MS = 10 * 60_000; // پیام آشتی‌ساز فقط ۱۰ دقیقه پس از مقایسه معتبر است
+const RECONCILE_WINDOW_MS = 10 * 60_000;
 
-/** ردیف آشتی‌ساز از فیلد reconciliation وضعیت v3؛ نتیجهٔ کهنه/غایب/خراب → null */
 export function reconciliationView(recon, nowMs = Date.now()) {
   if (!recon || typeof recon !== 'object') return null;
   const atMs = isoMsOf(recon.at);
@@ -195,7 +149,6 @@ export function reconciliationView(recon, nowMs = Date.now()) {
   return null;
 }
 
-/** خط جزئیات ردیف‌های ناهم‌خوانی: «library — مرکز ۴۰ · این دستگاه ۳۹» (حداکثر ۳) */
 export function reconciliationDetailView(detail) {
   if (!Array.isArray(detail) || detail.length === 0) return null;
   const parts = detail.slice(0, 3).map((d) => {
@@ -209,7 +162,6 @@ export function reconciliationDetailView(detail) {
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-/** پوشش پاسخ درگاه وضعیت: پاکت {data:…} سرور باز می‌شود؛ پاسخِ بی‌هیچ فیلد شناخته → null */
 function unwrapNodeSyncStatus(payload) {
   const raw = payload && typeof payload === 'object' && payload.data && typeof payload.data === 'object'
     ? payload.data
@@ -220,7 +172,6 @@ function unwrapNodeSyncStatus(payload) {
   return known ? raw : null;
 }
 
-/** پوشش پاسخ درگاه سهمیهٔ مرکز: پاکت {data:…} باز می‌شود؛ پاسخ بی‌فیلد شناخته → null */
 function unwrapQuota(payload) {
   const raw = payload && typeof payload === 'object' && payload.data && typeof payload.data === 'object'
     ? payload.data
@@ -332,15 +283,6 @@ function syncSection(sync, syncError) {
   );
 }
 
-/* ── بنر نگهبان موتور (فقط-دسکتاپ، گارد کامل) ─────────────────────────────────
-   Rust نگهبان موتور رویدادهای engine:restarting {attempt, delay_ms} / engine:restored {port}
-   / engine:down {attempts} + M4: engine:degraded {kind, message} / engine:degraded_recovered
-   {kind, message} را emit می‌کند (desktop/src-tauri/src/lib.rs). کانال دریافت:
-   window.__TAURI__.event.listen — با withGlobalTauri در tauri.conf.json فعال می‌شود.
-   همه‌چیز گاردشده است: بیرون پوستهٔ دسکتاپ (مرورگر/آزمون/IPC ردشده) کل تابع no-op می‌ماند
-   و SPA هرگز نمی‌شکند. بنر ثابت بالای صفحه: زرد راه‌اندازی دوباره، سبز «دوباره راه افتاد»
-   با پنهان‌شدن خودکار ۱۰ثانیه‌ای، قرمز ماندگار «پاسخ نمی‌دهد»؛ زرد ماندگار Degraded
-   (فقط ورکر بازی‌ها پایین است — سرویس اصلی سالم و اپ کار می‌کند) و سبز بازگشت آن. */
 
 const ENGINE_BANNER_ID = 'engine-watchdog-banner';
 const ENGINE_BANNER_AUTOHIDE_MS = 10_000;
@@ -348,13 +290,11 @@ let engineWatchdogInstalled = false;
 let engineBannerHideTimer = null;
 
 const ENGINE_BANNER_TONES = {
-  // رنگ‌ها از توکن پالت (هر دو تم نسخهٔ خودشان را می‌گیرند) — رنگ خام inline ممنوع
   warn: { background: 'var(--warning-soft)', color: 'var(--on-warning-soft)', border: 'var(--warning)' },
   ok: { background: 'var(--success-soft)', color: 'var(--on-success-soft)', border: 'var(--success)' },
   danger: { background: 'var(--error-soft)', color: 'var(--on-error-soft)', border: 'var(--error)' }
 };
 
-/** گرهٔ بنر — تک‌نمونه روی body؛ در محیط بی‌DOM هرگز ساخته نمی‌شود */
 function engineBannerNode() {
   if (typeof document === 'undefined') return null;
   const existing = document.getElementById(ENGINE_BANNER_ID);
@@ -368,7 +308,7 @@ function engineBannerNode() {
       top: 'var(--sp-3)',
       left: '50%',
       transform: 'translateX(-50%)',
-      zIndex: 'var(--z-toast)', /* ۱.۲۷.۷۷: از 9999 خام به لایهٔ توست مقیاس — بنر وضعیت = هم‌لایهٔ اعلان */
+      zIndex: 'var(--z-toast)',
       padding: 'var(--sp-2) var(--sp-4)',
       borderRadius: '10px',
       fontSize: '0.85rem',
@@ -401,11 +341,6 @@ function showEngineBanner(tone, text, autoHide) {
   }
 }
 
-/**
- * نصب یک‌بارهٔ گوش‌دادن‌های نگهبان موتور. خروجی فقط برای آزمون/تشخیص:
- * { installed: false, reason } یعنی کانال Tauri در دسترس نیست (مرورگر/آزمون) و هیچ چیز
- * نصب نشده — SPA در مرورگر و آزمون‌ها بی‌کرش ادامه می‌دهد.
- */
 export function installEngineWatchdogBanner() {
   if (engineWatchdogInstalled) return { installed: true };
   try {
@@ -422,28 +357,26 @@ export function installEngineWatchdogBanner() {
           showEngineBanner('warn', `موتور در حال راه‌اندازی دوباره… (تلاش ${shown})`, false);
         });
         await listen('engine:restored', () => {
-          showEngineBanner('ok', 'موتور دوباره راه افتاد', true); // پنهان‌شدن خودکار ۱۰ثانیه‌ای
+          showEngineBanner('ok', 'موتور دوباره راه افتاد', true);
         });
         await listen('engine:down', (ev) => {
           const attempts = ev?.payload?.attempts;
           const n = Number.isFinite(Number(attempts)) && Number(attempts) > 0 ? fa(Math.round(Number(attempts))) : null;
-          showEngineBanner('danger', `موتور پاسخ نمی‌دهد${n ? ` — پس از ${n} تلاش` : ''} — صفحهٔ بوت را باز کنید`, false); // ماندگار
+          showEngineBanner('danger', `موتور پاسخ نمی‌دهد${n ? ` — پس از ${n} تلاش` : ''} — صفحهٔ بوت را باز کنید`, false);
         });
-        // M4 — ناسالمی مستقل ورکر بازی‌ها با سرویس اصلی سالم: زرد ماندگار تا بازگشت سلامت
         await listen('engine:degraded', (ev) => {
           const msg = typeof ev?.payload?.message === 'string' && ev.payload.message
             ? ev.payload.message
             : 'ورکر بازی‌ها پاسخ نمی‌دهد — سرویس اصلی سالم است';
-          showEngineBanner('warn', msg, false); // ماندگار تا engine:degraded_recovered
+          showEngineBanner('warn', msg, false);
         });
         await listen('engine:degraded_recovered', (ev) => {
           const msg = typeof ev?.payload?.message === 'string' && ev.payload.message
             ? ev.payload.message
             : 'ورکر بازی‌ها دوباره پاسخ می‌دهد';
-          showEngineBanner('ok', msg, true); // پنهان‌شدن خودکار ۱۰ثانیه‌ای
+          showEngineBanner('ok', msg, true);
         });
       } catch {
-        // IPC گوش‌دادن ناموفق (مثلاً مجوز رد شد) — نرم؛ بنر هرگز SPA را نمی‌شکند
       }
     })();
     return { installed: true };
@@ -452,15 +385,11 @@ export function installEngineWatchdogBanner() {
   }
 }
 
-/** بازنشانی گارد بنر — فقط آزمون */
 export function resetEngineWatchdogBannerForTests() {
   engineWatchdogInstalled = false;
   if (engineBannerHideTimer) { clearTimeout(engineBannerHideTimer); engineBannerHideTimer = null; }
 }
 
-/* ── چراغ‌های وضعیت — پنج سیگنال §۴ نقد، هرکدام سه رنگ + دکمهٔ اقدام ──────────────
-   tone: ok سبز / warn زرد / error قرمز / unknown خاکستری (درگاه ناآشنا).
-   همهٔ نگاشت‌ها تابع خالص بی‌DOM تا بی‌ماک سنگین آزمون شوند. */
 
 const SIGNAL_TONES = {
   ok: { badge: 'badge--success', dot: 'dot--success' },
@@ -469,16 +398,10 @@ const SIGNAL_TONES = {
   unknown: { badge: 'badge--neutral', dot: 'dot--neutral' }
 };
 
-/** tone → کلاس نشان/نقطهٔ رنگی؛ ناشناخته → خنثی */
 export function healthToneView(tone) {
   return SIGNAL_TONES[tone] ?? SIGNAL_TONES.unknown;
 }
 
-/**
- * چراغ ۱ — موتور محلی. ورودی: پاکت GET /api/health/panel.
- * db.ok = پایگاه محلی سالم؛ فیلد بازی‌ها افزوده‌ای است و شاید غایب باشد — حاضر و
- * ok=false = زرد. پاسخ ناآشنا = قرمز «پاسخ نمی‌دهد».
- */
 export function engineSignalView(data) {
   if (!data || typeof data !== 'object') {
     return { tone: 'error', label: 'پاسخ نمی‌دهد', detail: 'سلامت سامانه پاسخ نداد — چند لحظه بعد دوباره بررسی کنید' };
@@ -496,11 +419,6 @@ export function engineSignalView(data) {
   return { tone, label, detail: parts.length > 0 ? parts.join(' · ') : '—' };
 }
 
-/**
- * چراغ ۲ — مرکز. ورودی: پاکت GET /api/node-sync/status (+nowMs برای آزمون).
- * هندشیک نسخه قرمز می‌دهد؛ خطای هم‌گامی قرمز؛ خارج از خط/در انتظار زرد؛
- * هم‌گام با نسخهٔ مرکز سبز. وضعیت آینه غایب/ناآشنا = خاکستری.
- */
 export function centerSignalView(sync, nowMs = Date.now()) {
   if (!sync || typeof sync !== 'object') {
     return { tone: 'unknown', label: 'نامشخص', detail: 'وضعیت هم‌گامی برای سنجش مرکز در دسترس نیست' };
@@ -520,11 +438,9 @@ export function centerSignalView(sync, nowMs = Date.now()) {
     const kindText = syncErrorKindView(sync.last_error?.kind);
     return { tone: 'error', label: 'پاسخ نمی‌دهد', detail: kindText };
   }
-  // offline / idle / catching_up — مرکز دیده نشده ولی داده محفوظ است
   return { tone: 'warn', label: 'قطع — داده محفوظ است', detail: 'با بازگشت خط، هم‌گام‌سازی خودش ادامه می‌یابد' };
 }
 
-/** چراغ ۳ — عقب‌ماندگی سینک. صفر و هم‌گام = سبز؛ رکورد در انتظار/خارج از خط = زرد؛ توقف نسخه/خطا = قرمز */
 export function syncLagSignalView(sync) {
   if (!sync || typeof sync !== 'object') {
     return { tone: 'unknown', label: 'نامشخص', detail: 'وضعیت هم‌گامی در دسترس نیست' };
@@ -547,7 +463,6 @@ export function syncLagSignalView(sync) {
   return { tone: 'warn', label: 'خارج از خط', detail: 'ثبت‌های محلی صف شده‌اند — هیچ چیز گم نمی‌شود' };
 }
 
-/** چراغ ۴ — مصرف سهمیهٔ مرکز. بدترین سطح میان سه شاخص؛ درگاه ناآشنا = خاکستری */
 export function quotaSignalView(quota) {
   if (!quota || typeof quota !== 'object') {
     return { tone: 'unknown', label: 'دریافت نشد', detail: 'اطلاعات سهمیهٔ مرکز فعلاً در دسترس نیست — با اتصال شبکه دوباره بررسی کنید' };
@@ -562,11 +477,9 @@ export function quotaSignalView(quota) {
   return { tone: 'ok', label: 'زیر سقف', detail: 'مصرف روزانه در محدودهٔ امن است' + pctText };
 }
 
-/** آستانه‌های رنگ چراغ پشتیبان — هفتگی سبز، تا یک ماه زرد، بیشتر قرمز */
 const BACKUP_OK_DAYS = 7;
 const BACKUP_WARN_DAYS = 30;
 
-/** چراغ ۵ — پشتیبان. منبع مُهر: کلید موجود cs.lastBackupAt. مُهر غایب = قرمز «بی‌پشتیبان». */
 export function backupSignalView(lastBackupIso, nowMs = Date.now()) {
   const ms = isoMsOf(lastBackupIso);
   if (ms === null) {
@@ -582,8 +495,6 @@ export function backupSignalView(lastBackupIso, nowMs = Date.now()) {
   return { tone: 'error', label: 'بیش از یک ماه', detail: `آخرین پشتیبان ${fa(days)} روز پیش — فوری پشتیبان بگیرید` };
 }
 
-/* (۱.۲۷.۰۸) پاکت‌سنج unwrapEngineStatus و feed مشترک وضعیت سرور به views/server-pill.js
-   رفت‌اند (خروج از گراف بوت) — همین‌جا از همان ماژول صادر و مصرف می‌شوند. */
 
 import {
   degradedReasonView, serverStateView, unwrapEngineStatus,
@@ -595,7 +506,6 @@ export {
   installServerStatusFeed, subscribeServerStatus, lastServerStatus, resetServerStatusFeedForTests
 };
 
-/** پاکت وضعیت → خط پورت‌ها با رقم فارسی؛ پورت غایب/خراب → «—» */
 export function serverPortsView(status) {
   const port = Number(status?.port);
   const games = Number(status?.gamesPort);
@@ -604,14 +514,12 @@ export function serverPortsView(status) {
   return `پورت اصلی ${p} · بازی‌ها ${g}`;
 }
 
-/** unix ثانیه → تاریخ جلالی فارسی؛ ورودی غایب/خراب → «—» (نگاشت مُهرهای پاکت) */
 export function unixJalaliView(sec) {
   const n = Number(sec);
   if (!Number.isFinite(n) || n <= 0) return '—';
   try { return formatJalaliDateTime(new Date(n * 1000).toISOString()); } catch { return '—'; }
 }
 
-/** unix ثانیه → «چند وقت پیش» خوانا؛ ورودی غایب/خراب/مُهر آیندهٔ عجیب → «—» */
 export function unixAgeView(sec, nowMs = Date.now()) {
   const n = Number(sec);
   if (!Number.isFinite(n) || n <= 0) return '—';
@@ -620,11 +528,6 @@ export function unixAgeView(sec, nowMs = Date.now()) {
   return ageHuman(age);
 }
 
-/**
- * فاز A — رشتهٔ «کپی اطلاعات عیب‌یابی»: نسخهٔ اپ + وضعیت FSM + دلیل + پورت‌ها + آخرین رویداد
- * (اعداد/نسخه لاتین می‌ماند — برای پیوست در گزارش پشتیبانی). تابع خالص: پاکت غایب هم رشتهٔ
- * «نامشخص» می‌دهد تا دکمهٔ کپی هرگز بی‌اثر نماند.
- */
 export function serverDiagnosticsText(status) {
   const s = status && typeof status === 'object' ? status : null;
   const view = serverStateView(s?.state, s?.degradedReason);
@@ -641,14 +544,13 @@ export function serverDiagnosticsText(status) {
   ].join('\n');
 }
 
-/** کپی متن در کلیپ‌بورد با fallback — true فقط اگر واقعاً کپی شد؛ بی‌DOM → false بی‌کرش */
 export async function copyTextToClipboard(text) {
   try {
     if (typeof navigator !== 'undefined' && navigator?.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
       return true;
     }
-  } catch { /* fallback پایین */ }
+  } catch {}
   try {
     if (typeof document === 'undefined') return false;
     const ta = document.createElement('textarea');
@@ -664,12 +566,7 @@ export async function copyTextToClipboard(text) {
   } catch { return false; }
 }
 
-/* ── ۱.۲۷.۱۲ — آدرس محلی، هشدار ناهم‌نسخه‌ای موتور/برنامه و کارخانه‌های paint دو کارت ─────
-   همهٔ نگاشت‌ها تابع خالص بی‌DOM‌اند (الگوی serverPortsView/cloudCardView) تا بی‌ماک سنگین
-   آزمون شوند؛ کارخانه‌های paint (الگوی آزمون mountCloudSetup — DOM مصنوعی کمینه) همان بدنهٔ
-   پویای قبلی دو کارت را می‌سازند، فقط با گارد دومایه‌ای پرِ اولیه. */
 
-/** fa وارون — رقم فارسی/عربی → لاتین (تابع کمکی محلی؛ نسخه‌ها شاید «۱.۲۷.۴» بیایند) */
 function unfaDigits(v) {
   const faD = '۰۱۲۳۴۵۶۷۸۹';
   const arD = '٠١٢٣٤٥٦٧٨٩';
@@ -679,7 +576,6 @@ function unfaDigits(v) {
   });
 }
 
-/** نسخهٔ متنی → آرایهٔ عددی segmentها (برای مقایسهٔ نقطه‌ای — نه رشته‌ای)؛ نامعتبر/تهی → null (نامعلوم) */
 function versionSegmentsOf(v) {
   if (typeof v !== 'string' && typeof v !== 'number') return null;
   const s = unfaDigits(v).trim().replace(/^v/i, '');
@@ -687,7 +583,6 @@ function versionSegmentsOf(v) {
   return s.split('.').map((p) => Number.parseInt(p, 10));
 }
 
-/** مقایسهٔ segment به segment با پُرکردن صفر (1.27 == 1.27.0)؛ -1 یعنی a قدیمی‌تر */
 function cmpVersionSegments(a, b) {
   const n = Math.max(a.length, b.length);
   for (let i = 0; i < n; i += 1) {
@@ -698,16 +593,11 @@ function cmpVersionSegments(a, b) {
   return 0;
 }
 
-/**
- * ۱.۲۷.۱۲ — نمای هشدار ناهم‌نسخه‌ای موتور محلی/برنامهٔ نمایش (تابع خالص): فقط وقتی هر دو
- * نسخه معلوم‌اند و موتور واقعاً قدیمی‌تر است چیزی می‌دهد؛ برابر/موتور تازه‌تر/نامعلوم → null
- * (بی‌هشدار، بی‌کرش). متن دو جمله‌ای ساده برای مدیر غیرفنی: اجرای نصاب + راهِ فایل اشغال.
- */
 export function engineAppVersionGapView(engineVersion, appVersion) {
   const eng = versionSegmentsOf(engineVersion);
   const app = versionSegmentsOf(appVersion);
   if (!eng || !app) return null;
-  if (cmpVersionSegments(eng, app) !== -1) return null; // برابر یا موتور تازه‌تر — بی‌هشدار
+  if (cmpVersionSegments(eng, app) !== -1) return null;
   const ev = unfaDigits(engineVersion).trim().replace(/^v/i, '');
   const av = unfaDigits(appVersion).trim().replace(/^v/i, '');
   return {
@@ -717,37 +607,21 @@ export function engineAppVersionGapView(engineVersion, appVersion) {
   };
 }
 
-/** متن کوتاه‌شدهٔ هشدار ناهم‌نسخه‌ای (تا پیش از «؛») برای cell-sub ردیف بی‌اتصال کارت ابری؛ gap غایب → null */
 export function engineGapShortView(gap) {
   if (!gap || typeof gap.text !== 'string') return null;
   const head = gap.text.split('؛')[0].trim();
   return head || null;
 }
 
-/**
- * ۱.۲۷.۱۳ — استخراج نسخه از پاکت /api/engine/capabilities (تابع خالص — P0-1 ممیزی §۱):
- * پاکت معلوم {ok:true, version:string} → رشتهٔ نسخه؛ پاکت ناآشنا/کوتاه/خرابی شبکه → null
- * (بی‌کرش — پنل به منبع قبلی نسخه برمی‌گردد؛ سنت «پنل هرگز نمی‌شکند»).
- */
 export function engineCapabilitiesVersionView(caps) {
   if (!caps || caps.ok !== true) return null;
   if (typeof caps.version !== 'string' || !caps.version.trim()) return null;
   return caps.version.trim();
 }
 
-/**
- * ۱.۲۷.۱۲ — آدرس سرور محلی برای نمایش در کارت (تابع خالص — خواست کارفرما: «آدرس ۱۲۷.۰.۰.۱
- * نشون نمی‌دهد»): status.port عددی معتبر → http://127.0.0.1:<port> با isDefault=false (پورت با
- * رقم فارسی — هم‌الگوی serverPortsView)؛ وگرنه origin (حالت وب — کانال تائوری نیست) خودش آدرس
- * است با isDefault=false؛ در غیر این دو حالت پورت پیش‌فرض با isDefault=true تا رندر، توضیح
- * «آدرس پس از رسیدن وضعیت پوسته دقیق می‌شود» را نشان دهد.
- * ۱.۲۷.۲۱ — نشانی‌های موبایل (IPهای LAN واقعی) از درگاه /api/system/lan در ردیف‌های جدا
- * می‌آیند (lanMobileRowsView) — همین تابع برای «این رایانه» دست‌نخورده ماند (پین‌های آزمون).
- */
 export function serverAddressView(status, origin) {
   const port = Number(status?.port);
   if (Number.isFinite(port) && port > 0) {
-    // copyText با رقم لاتین — آدرسِ چسبانده‌شده باید مستقیم در مرورگر کار کند؛ متن نمایشی رقم فارسی می‌ماند
     return { address: `http://127.0.0.1:${fa(port)}`, copyText: `http://127.0.0.1:${port}`, isDefault: false };
   }
   const org = typeof origin === 'string' && origin.trim() && origin.trim() !== 'null' ? origin.trim() : null;
@@ -755,7 +629,6 @@ export function serverAddressView(status, origin) {
   return { address: `http://127.0.0.1:${fa(8787)}`, copyText: 'http://127.0.0.1:8787', isDefault: true };
 }
 
-/** ردیف «آدرس محلی» کارت سرور — main برچسب + متن LTR آدرس + دکمهٔ ghost «کپی آدرس» (توست «آدرس کپی شد») */
 function serverAddressRow(addr) {
   const copyBtn = el('button', {
     class: 'btn btn--ghost',
@@ -776,7 +649,6 @@ function serverAddressRow(addr) {
   );
 }
 
-/** ردیف اطلاعات ساده — main برچسب + sub مقدار (مصرف لایهٔ پیشرفتهٔ کارت ابری) */
 function infoRow(label, valueEl) {
   return el('div', { class: 'ob-row' },
     el('div', { class: 'ob-row__main' },
@@ -786,26 +658,15 @@ function infoRow(label, valueEl) {
   );
 }
 
-/**
- * ۱.۲۷.۱۲ — کارخانهٔ paint کارت «سرور محلی» (بدنهٔ پویای قبلی همان کارت؛ بیرون‌کشی شد تا با
- * DOM مصنوعی کمینه — الگوی آزمون mountCloudSetup — بی‌ماک سنگین آزمون شود). خروجی paint(status, isInitial):
- * پرِ اولیه (isInitial=true) همیشه بدنه را پُر می‌کند حتی وقتی بدنه هنوز به DOM وصل نیست — کارت
- * داخل آرایهٔ el در reload ساخته می‌شود و تا root.replaceChildren بعدی وصل نیست؛ با گارد قدیمی
- * پرِ اولیه بی‌صدا رد می‌شد و کارت تا اولین emit feed خالی می‌ماند (اشکال گزارش‌شدهٔ کارفرما).
- * گارد «بستن اشتراک کهنه» فقط برای emitهای feed است — پیام/رفتارش عین قبل.
- * ctx: { resultLine, engineRestartAction, openDataDirAction, copyDiagAction, checkUpdatesAction, openReleasePageAction, updaterState, onStaleSubscription }
- */
 export function makeServerCardPaint(body, ctx = {}) {
   return (status, isInitial) => {
     if (!isInitial && !body.isConnected) {
-      // نما رندر دوباره شده (بازخوانی ۶۰ثانیه‌ای کل پنل) — اشتراک کهنه بسته شود
       if (typeof ctx.onStaleSubscription === 'function') ctx.onStaleSubscription();
       return;
     }
     const view = serverStateView(status?.state, status?.degradedReason);
-    body.setAttribute('role', 'status'); /* ui-005 ۱.۲۷.۸۳ — کارت سرور محلی منطقهٔ زندهٔ اعلام وضعیت است */
+    body.setAttribute('role', 'status');
     body.setAttribute('aria-live', 'polite');
-    // فاز D1 — توضیح انسانی پورت‌ها (خواست کارفرما: «سرور محلی روشن است روی پورت …»)
     const portLine = status?.state === 'Ready' ? `سرور محلی روشن است — ${serverPortsView(status)}` : serverPortsView(status);
     body.replaceChildren(
       el('div', { class: 'ob-row' },
@@ -822,10 +683,7 @@ export function makeServerCardPaint(body, ctx = {}) {
           el('span', { class: `badge ${view.badge}` }, typeof status?.state === 'string' && status.state ? status.state : '—')
         )
       ),
-      // ۱.۲۷.۱۲ — ردیف آدرس محلی، بلافاصله بعد از ردیف وضعیت (خواست کارفرما)
       serverAddressRow(serverAddressView(status, null)),
-      // ۱.۲۷.۲۱ — ردیف‌های «نشانی موبایل» (IPهای LAN واقعی از /api/system/lan) + بازی‌ها +
-      // خط سه‌قدم — بی‌پاکت/بی‌کارت LAN اینجا هیچ ردیفی اضافه نمی‌شود (پین‌های آزمون دست‌نخورده)
       ...(Array.isArray(ctx.gamesRow) ? ctx.gamesRow : (ctx.gamesRow ? [ctx.gamesRow] : [])),
       ...(Array.isArray(ctx.lanRows) ? ctx.lanRows : []),
       ...(ctx.stepsRow ? [ctx.stepsRow] : []),
@@ -844,21 +702,14 @@ export function makeServerCardPaint(body, ctx = {}) {
           el('button', { class: 'btn btn--ghost', type: 'button', onclick: (e) => void ctx.checkUpdatesAction(e.currentTarget) }, 'بررسی نسخهٔ تازه')
         )
       ),
-      // فاز D — ردیف نتیجهٔ «بررسی نسخهٔ تازه» — فقط پس از اولین بررسی رندر می‌شود (پین‌های آزمون دست‌نخورده)
       ...(typeof ctx.updaterState === 'function' && ctx.updaterState() ? [updaterRowView(ctx.updaterState(), ctx)] : []),
       ctx.resultLine ?? null
     );
   };
 }
 
-/** ۱.۲۷.۱۲ — توضیح cell-sub ردیف وضعیت کارت ابری وقتی status=null (موتور کهنهٔ بدون
-   /api/instance-sync/* هم همین‌جا می‌افتد — poll ابر شکست می‌خورد و feed هرگز notify نمی‌شود) */
 const CLOUD_STATUS_PENDING_TEXT = 'وضعیت اتصال ابری از سرور نگرفته شد — اگر موتور محلی قدیمی است، با به‌روزرسانی نصب درست می‌شود.';
 
-/* ── فاز D — OTA: کانال دستی «بررسی نسخهٔ تازه» (server-cloud-update-design.md §۳-۱) ─────────
-   قرارداد فرمان پوستهٔ check_updates → {state:'latest'|'available'|'error', current, version?, notes?}
-   نمای خالص بی‌DOM (الگوی serverStateView). دانلود/نصب هرگز از داخل اپ نیست — فقط مرورگر
-   (هیچ دانلودی تک‌مسیر نیست؛ درس ریسک ۴). بی‌کانال/خراب → بی‌کرش با پیام فارسی. */
 export function updateCheckView(res) {
   const r = res && typeof res === 'object' ? res : null;
   if (!r || typeof r.state !== 'string') {
@@ -881,7 +732,6 @@ export function updateCheckView(res) {
   return { badge: 'badge--neutral', label: 'وضعیت نامشخص', sub: '', download: false };
 }
 
-/** فاز D — ردیف نتیجهٔ بررسی: بج + یادداشت کوتاه + دکمهٔ «دانلود نصاب از مرورگر» فقط وقتی نسخهٔ تازه هست */
 function updaterRowView(state, ctx) {
   const v = state && state.badge ? state : updateCheckView(state);
   return el('div', { class: 'ob-row' },
@@ -898,24 +748,12 @@ function updaterRowView(state, ctx) {
   );
 }
 
-/** فاز D-۵ — قاعدهٔ سخت «بدون آسیب به دیتا»: یادداشت پشتیبان پیش از نصب، عین سند §۳-۲ */
 const UPDATER_BACKUP_HINT = 'پیش از نصب نسخهٔ تازه، از کارت «۵ — کارهای اضطراری» یک «پشتیبان فوری» بگیرید.';
 
-/**
- * ۱.۲۷.۱۲ — کارخانهٔ paint کارت «اتصال ابری» (بدنهٔ پویای قبلی همان کارت؛ بیرون‌کشی برای آزمون
- * با DOM مصنوعی کمینه). paint(status, isInitial) — پرِ اولیه همیشه می‌نشیند حتی با بدنهٔ جدا از
- * DOM؛ اگر feed هرگز emit نکند (موتور کهنه — poll ابر همیشه شکست می‌خورد) کارت تا ابد خالی
- * می‌ماند؛ همان اشکال کارفرما. گارد «بستن اشتراک کهنه» فقط برای emitهای feed. دو تفاوت متن
- * با قبل (خواست کارفرما): status=null → توضیح «وضعیت اتصال ابری از سرور نگرفته شد» به‌جای «—»؛
- * ردیف بی‌اتصال وقتی status=null و موتور کهنه است، متن کوتاه‌شدهٔ هشدار ناهم‌نسخه‌ای را هم می‌آورد.
- * ctx: { setupToggleBtn, advancedToggleBtn, advancedBody, resultLine, runNowAction,
- *        configureAction, deleteConnectionAction, gapShort, onStaleSubscription }
- */
 export function makeCloudCardPaint(body, ctx = {}) {
   const { setupToggleBtn, advancedToggleBtn, advancedBody, resultLine } = ctx;
   return (status, isInitial) => {
     if (!isInitial && !body.isConnected) {
-      // نما رندر دوباره شده (بازخوانی ۶۰ثانیه‌ای کل پنل) — اشتراک کهنه بسته شود
       if (typeof ctx.onStaleSubscription === 'function') ctx.onStaleSubscription();
       return;
     }
@@ -927,11 +765,9 @@ export function makeCloudCardPaint(body, ctx = {}) {
     const subParts = [];
     if (view.detail) subParts.push(view.detail);
     if (counts.detail) subParts.push(counts.detail);
-    // ۱.۲۷.۱۲ — به‌جای «—» توضیح انسانی «وضعیت نگرفته شد» (دکمه‌ها و CTA دست‌نخورده)
     const statusSub = status == null
       ? CLOUD_STATUS_PENDING_TEXT
       : (subParts.length > 0 ? subParts.join(' · ') : '—');
-    /* لایهٔ عادی — خط وضعیت انسانی + همگام‌سازی خودکار + دو دکمهٔ برجستهٔ همان قرارداد run-now */
     const rows = [
       el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
@@ -963,20 +799,14 @@ export function makeCloudCardPaint(body, ctx = {}) {
       )
     ];
     if (!vm.configured) {
-      // بی‌اتصال — مسیر ساخت اتصال در لایهٔ عادی می‌ماند (مدیر تازه‌کار نباید دنبالش بگردد)؛
-      // فاز D2 — دکمه ناوبری نمی‌کند: ناحیهٔ داخلی ویزارد را بازو/بسته می‌کند (جریان کامل داخل کارت).
-      // ۱.۲۷.۱۲ — وقتی وضعیت از سرور نگرفته شده و موتور کهنه است، متن کوتاه هشدار ناهم‌نسخه‌ای
-      // هم می‌آید تا «شروع پیکربندی ابری» بدون توضیح نماند.
       const ctaText = 'با «پیکربندی اولیه» این دستگاه به مرکز ابری وصل می‌شود — چند دقیقه بیشتر طول نمی‌کشد.';
       rows.push(el('div', { class: 'ob-row' },
         el('div', { class: 'ob-row__main' },
           el('div', { class: 'cell-sub' }, status == null && ctx.gapShort ? `${ctx.gapShort} · ${ctaText}` : ctaText)),
-        // فاز C — ورودی ویزارد «پیکربندی اولیه اتصال ابری» (سه‌گامی: existing/create/فقط محلی)
         el('div', { class: 'ob-row__side' },
           setupToggleBtn)
       ));
     }
-    /* لایهٔ پیشرفته — جزئیات نشست‌محلی؛ فقط با اتصال رندر می‌شود (الگوی guideSection) */
     const adv = cloudAdvancedView(status);
     advancedBody.replaceChildren(
       ...(vm.configured ? [
@@ -1006,13 +836,7 @@ export function makeCloudCardPaint(body, ctx = {}) {
   };
 }
 
-/* (۱.۲۷.۰۸) پاکت‌سنج unwrapEngineStatus و feed مشترک وضعیت سرور به views/server-pill.js
-   رفت‌اند (خروج از گراف بوت) — همین‌جا از همان ماژول صادر و مصرف می‌شوند. */
 
-/**
- * فاز A — فرمان پوستهٔ میز با گارد کامل (engine_restart / open_data_dir / …):
- * بیرون دسکتاپ یا Err پوسته → {ok:false, reason} با پیام فارسی‌پذیر — SPA هرگز نمی‌شکند.
- */
 export async function engineInvoke(command) {
   try {
     const tauri = globalThis.__TAURI__;
@@ -1024,24 +848,12 @@ export async function engineInvoke(command) {
   }
 }
 
-/* ── فاز B — قرارداد «اتصال ابری» (سند §۲-۵؛ هم‌گامی دوسویهٔ میز↔ابر instance-sync) ────────
-   قرارداد، جدای هم‌گامی نود با CP است (ف۶ بالای همین فایل — دو کارت جدا). درگاه‌ها:
-   GET /api/instance-sync/status (فقط‌مدیر) + POST run-now / config + DELETE config +
-   POST clone {confirm:true} (۴۰۹=نیاز confirm). نگاشت‌ها همه تابع خالص بی‌DOM
-   (الگوی serverStateView/syncStateView) تا بی‌ماک سنگین آزمون شوند
-   (src/__tests__/front-cloud-sync.test.ts). فرمان‌های راز فقط روی کانال __TAURI__
-   (cloud_secret_set/get/delete — Credential Manager در lib.rs)؛ بیرون پوستهٔ میز
-   گارد کامل {ok:false, reason} — SPA هرگز نمی‌شکند (الگوی engineInvoke). feed وضعیت
-   HTTP است و برخلاف feed سرور فاز A به کانال پوسته نیاز ندارد: poll هر ۳۰ثانیه +
-   poll فوری پس از هر کنش؛ کارت پنل با subscribe/unsubscribe (rebuild و teardown)
-   روی همین feed مشترک می‌نشیند. */
 
-const CLOUD_SYNC_POLL_MS = 30_000; // poll ۳۰ثانیه‌ای — هم‌ریتم feed وضعیت سرور (فاز A)
+const CLOUD_SYNC_POLL_MS = 30_000;
 const CLOUD_SYNC_STATUS_PATH = '/api/instance-sync/status';
 
 const CLOUD_SYNC_UNKNOWN = { badge: 'badge--neutral', dot: 'dot--neutral', label: 'وضعیت نامشخص' };
 
-/** مُهر آخرین هم‌گامی → فارسی؛ ISO یا unix ثانیه — ورودی غایب/خراب → null (بی‌کرش) */
 function cloudSyncAtView(at) {
   if (typeof at === 'string' && isoMsOf(at) !== null) return formatJalaliDateTime(at);
   const n = Number(at);
@@ -1049,19 +861,12 @@ function cloudSyncAtView(at) {
   return null;
 }
 
-/** خطای هم‌گامی → متن کوتاه (سقف ۱۲۰ نویسه)؛ غایب/خراب → null */
 function cloudSyncErrorShort(err) {
   if (typeof err !== 'string' || !err.trim()) return null;
   const t = err.trim();
   return t.length > 120 ? `${t.slice(0, 120)}…` : t;
 }
 
-/**
- * فاز B — وضعیت اتصال ابری → برچسب فارسی/کلاس رنگ (تابع خالص — الگوی serverStateView).
- * تقدم: unconfigured → ناسازگاری schema → در جریان → نتیجهٔ آخرین هم‌گامی (synced/error/
- * offline) → بی‌last_sync → ناشناخته. clock_warning=true → ضمیمهٔ «اختلاف ساعت با مقصد!»
- * (فقط وقتی اتصال هست — بی‌اتصال مقصدی در کار نیست). هر ورودی غایب/ناقص/ناشناخته بی‌کرش است.
- */
 export function cloudSyncStateView(status) {
   if (!status || typeof status !== 'object') return CLOUD_SYNC_UNKNOWN;
   let out;
@@ -1083,7 +888,7 @@ export function cloudSyncStateView(status) {
     } else if (ls.result === 'offline') {
       out = { badge: 'badge--warning', dot: 'dot--warning', label: 'خارج از خط — تلاش دوباره خودکار', detail: null };
     } else {
-      out = CLOUD_SYNC_UNKNOWN; // نتیجهٔ ناشناخته — خنثی بی‌کرش
+      out = CLOUD_SYNC_UNKNOWN;
     }
   }
   if (status.configured === true && status.clock_warning === true) {
@@ -1092,11 +897,6 @@ export function cloudSyncStateView(status) {
   return out;
 }
 
-/**
- * فاز B — شمارنده‌های آخرین هم‌گامی → «↑۲۳ ↓۴۱» (ارسال/دریافت) + جزئیات per-table مرتب
- * بر الفبای نام جدول — فقط جدول‌های غیرصفر (الگوی reconciliationDetailView). ورودی غایب/
- * خراب → «↑۰ ↓۰» بی‌کرش؛ مقدار منفی/غیرعددی همان صفر می‌شود.
- */
 export function cloudCountsView(pulled, pushed) {
   const num = (v) => {
     const n = Number(v);
@@ -1121,22 +921,12 @@ export function cloudCountsView(pulled, pushed) {
   return { head: `↑${fa(pushTotal)} ↓${fa(pullTotal)}`, detail: parts.length > 0 ? parts.join(' · ') : null };
 }
 
-/**
- * فاز B — ماسک secret برای نمایش: رشتهٔ ماسک‌شدهٔ پوسته («●●●●۱۲۳۴» — خروجی cloud_secret_get)
- * → خودش؛ غایب/خراب/تهی → «—» بی‌کرش.
- */
 export function cloudSecretMaskView(masked) {
   if (typeof masked !== 'string') return '—';
   const t = masked.trim();
   return t ? t : '—';
 }
 
-/**
- * فاز B — گاردهای کارت «اتصال ابری» (تابع خالص): کدام دکمه غیرفعال/پنهان و کدام ردیف
- * نمایش می‌شود. «هم‌گام‌سازی اکنون» بی‌اتصال یا در جریان بودن غیرفعال است؛ «حذف اتصال»
- * فقط با اتصال؛ ردیف‌های url/device/interval/تعارض فقط وقتی configured. پاکت غایب →
- * همهٔ گاردها بسته، بی‌کرش.
- */
 export function cloudCardView(status) {
   const s = status && typeof status === 'object' ? status : null;
   const configured = s?.configured === true;
@@ -1158,13 +948,7 @@ export function cloudCardView(status) {
   };
 }
 
-/* ── فاز D1 — «انسانی‌سازی» کارت «اتصال ابری» (خواست کارفرما: UI/UX طبقه‌بندی‌شده و واژگان ساده) ──
-   همه تابع خالص بی‌DOM (الگوی cloudSyncStateView) تا بی‌ماک سنگین آزمون شوند. نگاشت گونهٔ خطا
-   به واژگان موجود error kindها (network_error/http_error/throttled/auth_error/version_error —
-   همان واژگان node-sync-runner/runner.ts) و سه پیام وضعیتِ کارفرما عیناً؛ هیچ تغییر قرارداد API
-   و هیچ تغییر نام تابع — فقط متن‌ها و ترتیب نمایش. */
 
-/** گونهٔ خطای آخرین هم‌گامی → واژگان موجود error kindها؛ فقط برای انتخاب جملهٔ انسانی (بی‌کرش) */
 export function cloudSyncErrorKindOf(ls) {
   if (!ls || typeof ls !== 'object') return null;
   if (ls.result === 'offline') return 'network_error';
@@ -1184,7 +968,6 @@ const CLOUD_SYNC_KIND_HISTORY = {
   version_error: 'نیاز به به‌روزرسانی برنامه'
 };
 
-/** گونهٔ خطا → جملهٔ کوتاه تاریخچهٔ خطاها؛ گونهٔ ناشناخته/غایب → null (فراخوان پیام خودش را می‌گذارد) */
 export function cloudSyncErrorKindView(kind) {
   return CLOUD_SYNC_KIND_HISTORY[kind] ?? null;
 }
@@ -1197,16 +980,10 @@ const CLOUD_SYNC_KIND_MESSAGES = {
   version_error: 'برنامه نیاز به به‌روزرسانی دارد — اول به‌روزرسانی، بعد هم‌گامی'
 };
 
-/** گونهٔ خطا → پیام وضعیت انسانی (سه پیام کارفرما عیناً)؛ گونهٔ ناشناخته → null */
 export function cloudSyncStatusMessageView(kind) {
   return CLOUD_SYNC_KIND_MESSAGES[kind] ?? null;
 }
 
-/**
- * فاز D1 — خط وضعیت انسانی لایهٔ عادی کارت (یک جملهٔ کوتاه فعل‌محور): بی‌اتصال → «اتصال ابری
- * تنظیم نشده»؛ در جریان؛ سبز «متصل به مرکز ابری — آخرین هم‌گامی: …»؛ خطا/قطع با سه پیام
- * کارفرما عیناً (نگاشت گونهٔ خطا). ورودی غایب/خراب بی‌کرش. tone = همان واژگان healthToneView.
- */
 export function cloudHumanStatusView(status, nowMs = Date.now()) {
   const s = status && typeof status === 'object' ? status : null;
   if (!s || s.configured !== true) return { tone: 'unknown', text: 'اتصال ابری تنظیم نشده' };
@@ -1226,7 +1003,6 @@ export function cloudHumanStatusView(status, nowMs = Date.now()) {
     const msg = cloudSyncStatusMessageView(kind);
     text = msg ?? 'هم‌گامی این‌بار کامل نشد — اطلاعات محلی سالم است و دوباره تلاش می‌شود';
   }
-  // هشدار کج‌ساعت فقط ضمیمه می‌شود — سه پیام کارفرما بدون آن عیناً می‌مانند
   if (s.clock_warning === true) text += ' — اختلاف ساعت با مقصد';
   let tone;
   if (!ls) tone = 'unknown';
@@ -1239,11 +1015,6 @@ export function cloudHumanStatusView(status, nowMs = Date.now()) {
   return { tone, text };
 }
 
-/**
- * فاز D1 — مدل خالص لایهٔ پیشرفتهٔ کارت (جزئیات نشست‌محلی؛ پیش‌فرض بسته): نسخهٔ ساختار اطلاعات
- * با جملهٔ «یکسان است/متفاوت است»، تعارض اطلاعات با جملهٔ امن، تاریخچهٔ خطاها با متن انسانی.
- * بی‌اتصال → هر سه null (لایهٔ پیشرفته اصلاً رندر نمی‌شود). هر ورودی غایب/خراب بی‌کرش.
- */
 export function cloudAdvancedView(status) {
   const s = status && typeof status === 'object' ? status : null;
   if (!s || s.configured !== true) return { schemaText: null, conflictsText: null, errorText: null };
@@ -1267,30 +1038,17 @@ export function cloudAdvancedView(status) {
   return { schemaText, conflictsText, errorText };
 }
 
-/** فاز D1 — بازو/بستن «جزئیات پیشرفته»: پیش‌فرض بسته (مدیر تازه‌کار فقط لایهٔ عادی را می‌بیند) */
 export function cloudAdvancedToggleView(open) {
   if (open === true) return { label: 'بستن جزئیات پیشرفته', hidden: false, expanded: true };
   return { label: 'جزئیات پیشرفته', hidden: true, expanded: false };
 }
 
-/* ── فاز D2 — دو خواست کارفرما پس از v1.27.10 (همه تابع خالص بی‌DOM — الگوی cloudAdvancedToggleView) ──
-   ۱) «کل جریان پیکربندی ابری داخل کارت ابری»: کارت بی‌اتصال دیگر به صفحهٔ جدا #/cloud-setup نمی‌رود؛
-      دکمهٔ «شروع پیکربندی ابری» ناحیهٔ داخلی را بازو/بسته می‌کند و ویزارد کامل (mountCloudSetup —
-      views/cloud-setup.js) با import پویا فقط هنگام باز شدن lazy سوار می‌شود. مدل دکمه خالص است
-      تا بی‌DOM آزمون شود؛ مسیر #/cloud-setup فقط دیپ‌لینک (لینک پانویس boot/بنر) می‌ماند.
-   ۲) «منوی کارت سلامت خیلی طولانیه — ساده شود»: بالای صفحه فقط سه چیز (سلامت یک‌نگاهی + سرور محلی +
-      اتصال ابری)؛ بقیهٔ بخش‌ها زیر آکاردئون واحد «جزئیات پیشرفته» با پیش‌فرض بسته — باز/بسته
-      سشن‌محلی با کلید hp.advancedOpen (الگوی cs.cloudSetupSkipped ویزارد: sessionStorage، بی‌قفل). */
 
-/** فاز D2 — مدل خالص دکمهٔ ورودی ویزارد در کارت بی‌اتصال: بازو/بستهٔ ناحیهٔ داخلی؛ هیچ ناوبری به
- *  صفحهٔ جدا برای شروع پیکربندی نوشته نمی‌شود — جریان کامل داخل کارت است (خواست کارفرما). */
 export function cloudSetupEntryToggleView(open) {
   if (open === true) return { label: 'بستن پیکربندی ابری', hidden: false, expanded: true };
   return { label: 'شروع پیکربندی ابری', hidden: true, expanded: false };
 }
 
-/** فاز D2 — کلید سشن‌محلی آکاردئون «جزئیات پیشرفته» پنل سلامت (الگوی CLOUD_SETUP_SKIP_KEY ویزارد) */
-/** پوشش پاسخ درگاه وضعیت اتصال ابری: پاکت {data:…} باز می‌شود؛ بی‌هیچ فیلد شناخته → null (الگوی unwrapQuota) */
 export function unwrapInstanceSyncStatus(payload) {
   const raw = payload && typeof payload === 'object' && payload.data && typeof payload.data === 'object'
     ? payload.data
@@ -1301,12 +1059,6 @@ export function unwrapInstanceSyncStatus(payload) {
   return known ? raw : null;
 }
 
-/**
- * فاز B — فرمان راز ابری روی پوستهٔ میز با گارد کامل (cloud_secret_set/get/delete):
- * فقط وقتی کانال __TAURI__ هست اجرا می‌شود؛ بیرون دسکتاپ یا Err پوسته → {ok:false, reason}
- * با پیام فارسی‌پذیر — SPA هرگز نمی‌شکند (الگوی engineInvoke). کانال __TAURI_INTERNALS__
- * به‌تنهایی کافی نیست — معیار، کانال عمومی __TAURI__ است (هم‌الگوی بقیهٔ feedهای این فایل).
- */
 export async function cloudSecretInvoke(command, args) {
   try {
     const tauri = globalThis.__TAURI__;
@@ -1318,17 +1070,11 @@ export async function cloudSecretInvoke(command, args) {
   }
 }
 
-/** کانال راز دسکتاپ در دسترس است؟ — فعال‌سازی فیلد secret در فرم پیکربندی */
 export function cloudSecretChannelAvailable() {
   const tauri = globalThis.__TAURI__;
   return Boolean(tauri && typeof tauri.invoke === 'function');
 }
 
-/* ── فاز B — feed مشترک وضعیت اتصال ابری (HTTP) ────────────────────────────────
-   برخلاف feed سرور فاز A (رویداد پوسته + poll) این feed صرفاً HTTP است و در حالت وب هم
-   کار می‌کند. poll نخست بلافاصله، سپس هر ۳۰ثانیه؛ pollCloudSyncNow برای poll فوری پس از
-   هر کنش (ذخیره/حذف/هم‌گام‌سازی اکنون). پاکت ناآشنا نادیده گرفته می‌شود — وضعیت قبلی
-   می‌ماند؛ شنوندهٔ خراب هرگز feed را نمی‌کشد (الگوی notifyServerStatus). */
 
 let cloudSyncFeedInstalled = false;
 let cloudSyncFeedTimer = null;
@@ -1338,10 +1084,10 @@ const cloudSyncCallbacks = new Set();
 
 function notifyCloudSyncStatus(payload) {
   const clean = unwrapInstanceSyncStatus(payload);
-  if (!clean) return; // پاکت ناآشنا — وضعیت قبلی دست‌نخورده می‌ماند
+  if (!clean) return;
   lastCloudSyncPayload = clean;
   for (const cb of [...cloudSyncCallbacks]) {
-    try { cb(clean); } catch { /* شنوندهٔ خراب هرگز feed را نمی‌کشد */ }
+    try { cb(clean); } catch {}
   }
 }
 
@@ -1349,18 +1095,13 @@ function defaultCloudSyncFetcher() {
   return api.get(CLOUD_SYNC_STATUS_PATH);
 }
 
-/** poll یک‌بارهٔ وضعیت اتصال ابری — fetcher تزریقی فقط برای آزمون؛ خرابی درگاه نرم است */
 export async function pollCloudSyncNow(fetcher) {
   const f = typeof fetcher === 'function' ? fetcher : (cloudSyncFetcher ?? defaultCloudSyncFetcher);
   try {
     notifyCloudSyncStatus(await f());
-  } catch { /* درگاه هنوز مستقر نیست یا خط رفت — نرم؛ poll دوره‌ای ادامه می‌یابد */ }
+  } catch {}
 }
 
-/**
- * فاز B — نصب یک‌بارهٔ feed وضعیت اتصال ابری: poll نخست فوری + setInterval هر ۳۰ثانیه.
- * fetcher اختیاری فقط برای آزمون؛ بیرون آن api.get روی درگاه فقط‌مدیر استفاده می‌شود.
- */
 export function startCloudSyncFeed(fetcher) {
   if (cloudSyncFeedInstalled) return { installed: true };
   cloudSyncFeedInstalled = true;
@@ -1370,22 +1111,19 @@ export function startCloudSyncFeed(fetcher) {
   return { installed: true };
 }
 
-/** اشتراک شنوندهٔ وضعیت اتصال ابری — آخرین وضعیت شناخته‌شده بلافاصله می‌رسد؛ خروجی لغو اشتراک */
 export function subscribeCloudSyncStatus(cb) {
   if (typeof cb !== 'function') return () => {};
   cloudSyncCallbacks.add(cb);
   if (lastCloudSyncPayload) {
-    try { cb(lastCloudSyncPayload); } catch { /* نرم */ }
+    try { cb(lastCloudSyncPayload); } catch {}
   }
   return () => cloudSyncCallbacks.delete(cb);
 }
 
-/** آخرین وضعیت پاک‌سازی‌شدهٔ پاکت instance-sync/status — برای رندر نخست کارت (غایب → null) */
 export function lastCloudSyncStatus() {
   return lastCloudSyncPayload;
 }
 
-/** بازنشانی feed اتصال ابری — فقط آزمون */
 export function resetCloudSyncFeedForTests() {
   cloudSyncFeedInstalled = false;
   if (cloudSyncFeedTimer) { clearInterval(cloudSyncFeedTimer); cloudSyncFeedTimer = null; }
@@ -1394,10 +1132,6 @@ export function resetCloudSyncFeedForTests() {
   lastCloudSyncPayload = null;
 }
 
-/* ── موج ۴ (۴-۵) — راهنمای درون‌برنامه‌ای ─────────────────────────────────────────
-   چکیدهٔ دستی و فشردهٔ docs/ADMIN-GUIDE.fa.md (نسخهٔ ساده برای مدیر غیرفنی) — در همین فایل
-   تعبیه شده است؛ در زمان اجرا هیچ فایل راهنما خوانده نمی‌شود و هیچ مسیر تازه‌ای به ناوبری
-   اضافه نمی‌شود (حکم کارفرما: نمای پنل جدا از ناوبری می‌ماند). هفت بخش = هفت عنوان راهنما. */
 
 const GUIDE_SECTIONS = [
   {
@@ -1468,18 +1202,7 @@ const GUIDE_SECTIONS = [
 
 
 
-/* ── ۱.۲۷.۲۱ — سرور محلی روی شبکه: پاکت GET /api/system/lan → ردیف‌های نشانی موبایل ──────
-   خواست کارفرما: کارت «سرور محلی» فقط 127.0.0.1 نشان می‌داد و IP واقعی دستگاه روی شبکه و
-   پورت درست را نمی‌داد. adapter دسکتاپ حالا در بوت IPهای خصوصی LAN (همان lan.mjs چاپ بوت)
-   و پورت‌های واقعی را در بایندینگ LAN_INFO می‌گذارد و درگاه فقط‌مدیر /api/system/lan همان
-   را به پنل می‌دهد — موبایلِ همان وای‌فای/مودم نشانی چاپ‌شده در بوت را زنده از خود پنل
-   می‌گیرد. پاکت غایب/خراب → null (کارت به ردیف 127.0.0.1/origin قبلی برمی‌گردد؛ نمی‌شکند). */
 
-/**
- * پاکت /api/system/lan → نمای خوانا؛ پاکت غایب/خراب/بی‌پورت → null (کارت «کشف نشد» نرم).
- * URLهای موبایل اگر در پاکت ساخته‌شده باشند همان‌ها؛ وگرنه از lan_ips + پورت بازساخته می‌شوند
- * (همان قرارداد بوت: بایند همه‌کارت‌ها → هر IP یک نشانی).
- */
 export function lanInfoView(payload) {
   const raw = payload && typeof payload === 'object' && payload.data && typeof payload.data === 'object'
     ? payload.data
@@ -1502,7 +1225,6 @@ export function lanInfoView(payload) {
   };
 }
 
-/** ردیف «نشانی موبایل» کارت سرور — برچسب + متن LTR نشانی + دکمهٔ کپی (کپی با رقم لاتین) */
 function lanMobileRow(url) {
   const copyBtn = el('button', {
     class: 'btn btn--ghost',
@@ -1525,7 +1247,6 @@ function lanMobileRow(url) {
   );
 }
 
-/** خط «سه قدم بازکردن روی موبایل» — زیر ردیف‌های نشانی کارت سرور (واژگان ساده، فنی) */
 function lanMobileStepsRow() {
   return el('div', { class: 'ob-row' },
     el('div', { class: 'ob-row__main' },
@@ -1538,13 +1259,11 @@ export async function renderHealthPanel(outlet) {
   const root = el('div', {});
   outlet.replaceChildren(root);
 
-  // بنر نگهبان موتور یک‌بار در هر نشست نصب می‌شود؛ بیرون دسکتاپ no-op
   installEngineWatchdogBanner();
 
   let timer = null;
   const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
 
-  // خط نتیجهٔ هر کارت: متن + نقطهٔ رنگی (بازخورد کنش‌ها بدون rebuild کل نما)
   function setResult(line, text, tone) {
     if (!line) return;
     const t = healthToneView(tone);
@@ -1553,7 +1272,6 @@ export async function renderHealthPanel(outlet) {
     line.appendChild(document.createTextNode(text));
   }
 
-  // ذخیرهٔ blob دانلودشده — الگوی نمای پشتیبان‌گیری (downloadBlob + لینک موقت)
   function saveBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = el('a', { href: url, download: filename });
@@ -1571,8 +1289,6 @@ export async function renderHealthPanel(outlet) {
     }
   }
 
-  // «راه‌اندازی دوبارهٔ سامانه» — POST /api/system/restart با تأیید فارسی
-  // قرارداد موتور: {ok:true, scheduled:true} یا {already:true} روی دوباره‌زنی.
   async function restartAction(btn, { title, message, resultLine } = {}) {
     await lockBtn(btn, async () => {
       const okGo = await confirmModal({
@@ -1597,13 +1313,12 @@ export async function renderHealthPanel(outlet) {
     });
   }
 
-  // «دریافت پشتیبان فوری» — GET /api/backup/download؛ مُهر cs.lastBackupAt تازه می‌شود
   async function backupDownloadAction(btn, resultLine) {
     await lockBtn(btn, async () => {
       try {
         const { blob, filename } = await api.downloadBlob('/api/backup/download');
         saveBlob(blob, filename || fallbackBackupName());
-        try { localStorage.setItem('cs.lastBackupAt', new Date().toISOString()); } catch { /* نرم */ }
+        try { localStorage.setItem('cs.lastBackupAt', new Date().toISOString()); } catch {}
         toast('پشتیبان فوری دریافت شد — فایل را روی حافظهٔ جدا (نه همین رایانه) نگه دارید', 'success');
         setResult(resultLine, 'پشتیبان فوری دریافت شد — روی حافظهٔ جدا نگه دارید', 'ok');
       } catch (err) {
@@ -1613,7 +1328,6 @@ export async function renderHealthPanel(outlet) {
     });
   }
 
-  // «دریافت گزارش خطا (zip)» — GET /api/support/error-package
   async function errorPackageAction(btn, resultLine) {
     await lockBtn(btn, async () => {
       try {
@@ -1628,8 +1342,6 @@ export async function renderHealthPanel(outlet) {
     });
   }
 
-  // «آزمایش اتصال» مرکز — پینگ واقعی همین حالا: verifyCloudNode (همان مسیر pull
-  // یک‌آیتمی با اعتبار نود) روی worker_url ثبت‌شده در «اتصال ابر». اعتبار ناقص = پیام نرم.
   async function centerPingAction(btn, resultLine) {
     await lockBtn(btn, async () => {
       try {
@@ -1660,7 +1372,6 @@ export async function renderHealthPanel(outlet) {
     });
   }
 
-  // «جبران دوباره» — نقطهٔ ورود جبرانِ موجود runner: coordinator.runCatchUp()
   const CATCHUP_STATUS_FA = {
     ok: 'کامل شد',
     unconfigured: 'اتصال ابری کامل نیست',
@@ -1688,8 +1399,6 @@ export async function renderHealthPanel(outlet) {
           nodeCode: rec.node_code,
           nodeKey: key,
           progressStorage: storage,
-          /* ۱.۲۷.۸۲ (security-009/ADR-005): توکن دیگر در localStorage نیست — رانر در webview
-             با کوکی نشستِ هم‌مبدأ احراز می‌شود؛ provider فقط برای تزریق آزمون/گذار مانده است */
           tokenProvider: () => null
         });
         const coord = coordM.createSyncCoordinator({ runner, progressStorage: storage });
@@ -1711,7 +1420,6 @@ export async function renderHealthPanel(outlet) {
     });
   }
 
-  // «بازخوانی سهمیه» — GET /api/central/quota همان درگاه چراغ سهمیه
   async function quotaRefetchAction(btn, resultLine) {
     await lockBtn(btn, async () => {
       try {
@@ -1728,7 +1436,6 @@ export async function renderHealthPanel(outlet) {
     });
   }
 
-  // کارت چراغ — سه رنگ + دکمهٔ اقدام + خط نتیجه
   function signalCardEl({ title, view, actionLabel, onAction }) {
     const tone = healthToneView(view.tone);
     const resultLine = el('div', { class: 'hint-text', style: { marginTop: 'var(--sp-2)', whiteSpace: 'normal' } });
@@ -1752,7 +1459,6 @@ export async function renderHealthPanel(outlet) {
     );
   }
 
-  // بخش ۱ — چراغ‌ها: پنج سیگنال، هرکدام کارت با سه رنگ + اقدام
   function oneGlanceSection(data, sync, quota, lastBackupAt) {
     const cards = [
       { title: 'موتور محلی', view: engineSignalView(data), actionLabel: 'راه‌اندازی دوبارهٔ موتور', onAction: (btn, line) => restartAction(btn, {
@@ -1777,13 +1483,6 @@ export async function renderHealthPanel(outlet) {
     );
   }
 
-  /* ── بخش ۲ — سرور محلی روی شبکه (لایهٔ دوم نشانگر + نشانی‌های واقعی LAN) ───────────
-     وضعیت/پورت‌ها/نسخهٔ اپ/آخرین بوت از feed مشترک پوسته (رویداد engine:status + poll
-     ۳۰ثانیه‌ای engine_status) — رندر کارت درجا با شنونده تازه می‌شود، بدون rebuild کل نما.
-     ۱.۲۷.۲۱ — ردیف‌های «نشانی موبایل» از GET /api/system/lan (lanView) کنار ردیف آدرس
-     محلی می‌نشینند + خط سه‌قدم موبایل؛ کنش‌ها: راه‌اندازی دوباره (engine_restart)،
-     بازکردن پوشهٔ داده (open_data_dir)، کپی اطلاعات عیب‌یابی (کلیپ‌بورد با fallback).
-     بیرون پوستهٔ میز → کارت «حالت وب» با origin + همان ردیف‌های LAN (از درگاه اپ). */
   function serverSection(lanView) {
     const lanRows = lanView && lanView.mobileUrls.length > 0
       ? lanView.mobileUrls.map((u) => lanMobileRow(u))
@@ -1802,7 +1501,6 @@ export async function renderHealthPanel(outlet) {
     const tauri = globalThis.__TAURI__;
     const hasChannel = Boolean(tauri && (typeof tauri.invoke === 'function' || (tauri.event && typeof tauri.event.listen === 'function')));
     if (!hasChannel) {
-      // ۱.۲۷.۱۲ — حالت وب هم آدرس را نشان می‌دهد — کانال تائوری نیست: origin خودش آدرس است
       const webAddr = serverAddressView(null, typeof window !== 'undefined' && window?.location?.origin ? window.location.origin : null);
       return el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
         el('div', { class: 'card__head' },
@@ -1835,7 +1533,6 @@ export async function renderHealthPanel(outlet) {
       body
     );
 
-    // «راه‌اندازی دوباره» — invoke engine_restart؛ Err فارسی با الگوی پیام موجود (restartAction)
     async function engineRestartAction(btn) {
       await lockBtn(btn, async () => {
         const okGo = await confirmModal({
@@ -1859,7 +1556,6 @@ export async function renderHealthPanel(outlet) {
       });
     }
 
-    // «بازکردن پوشهٔ دیتا» — invoke open_data_dir (همان فرمان صفحهٔ بوت)
     async function openDataDirAction(btn) {
       await lockBtn(btn, async () => {
         const out = await engineInvoke('open_data_dir');
@@ -1873,7 +1569,6 @@ export async function renderHealthPanel(outlet) {
       });
     }
 
-    // «کپی اطلاعات عیب‌یابی» — نسخه + state + reason + پورت‌ها + آخرین رویداد، با fallback
     async function copyDiagAction(btn) {
       await lockBtn(btn, async () => {
         const copied = await copyTextToClipboard(serverDiagnosticsText(lastServerStatus()));
@@ -1886,8 +1581,7 @@ export async function renderHealthPanel(outlet) {
       });
     }
 
-    // فاز D — کانال دستی OTA: «بررسی نسخهٔ تازه» فقط وارسی می‌کند؛ نصب همیشه از مرورگر با نصاب رسمی
-    let updaterState = null; // آخرین نتیجهٔ check_updates — با paint دوباره در کارت رندر می‌شود
+    let updaterState = null;
     async function checkUpdatesAction(btn) {
       await lockBtn(btn, async () => {
         const out = await engineInvoke('check_updates');
@@ -1903,7 +1597,6 @@ export async function renderHealthPanel(outlet) {
         }
       });
     }
-    // «دانلود نصاب از مرورگر» — بازکردن صفحهٔ ریلیز گیت‌هاب (فرمان پوستهٔ open_release_page)
     async function openReleasePageAction(btn) {
       await lockBtn(btn, async () => {
         const out = await engineInvoke('open_release_page');
@@ -1919,7 +1612,6 @@ export async function renderHealthPanel(outlet) {
 
     let unsubscribed = false;
     let unsubscribe = null;
-    // paint دومایه‌ای (status, isInitial) + ردیف‌های LAN از ctx — ۱.۲۷.۲۱
     const paint = makeServerCardPaint(body, {
       resultLine,
       engineRestartAction,
@@ -1932,7 +1624,6 @@ export async function renderHealthPanel(outlet) {
       stepsRow,
       gamesRow,
       onStaleSubscription: () => {
-        // نما رندر دوباره شده (بازخوانی ۶۰ثانیه‌ای کل پنل) — اشتراک کهنه بسته شود
         if (unsubscribe && !unsubscribed) { unsubscribed = true; unsubscribe(); }
       }
     });
@@ -1941,17 +1632,11 @@ export async function renderHealthPanel(outlet) {
     return card;
   }
 
-  /* ── بخش ۳ — سایت ابری (کلادفلر): همان کارت instance-sync با عنوان و واژگان تازه ──────
-     با کلید کلادفلر، ویزارد درون‌کارت (mountCloudSetup) پایگاه D1 + ورکر markaz-central +
-     دامنهٔ workers.dev را می‌سازد و همین دستگاه را به آن وصل می‌کند؛ دریافت/ارسال اطلاعات
-     و پیکربندی/کلون/حذف با feed مشترک HTTP (poll ۳۰ثانیه‌ای) — ماشین ۱.۲۷.۱۸/۲۰ دست‌نخورده. */
   function cloudSyncSection(engineGap) {
     const desktopSecret = cloudSecretChannelAvailable();
     const gapShort = engineGapShortView(engineGap);
     const resultLine = el('div', { class: 'hint-text', style: { marginTop: 'var(--sp-2)', whiteSpace: 'normal' } });
     const body = el('div', { class: 'card__body--flush' });
-    // ناحیهٔ سوارشدن ویزارد داخل کارت: عمداً بیرون از body تا بازخوانی‌های ۳۰ثانیه‌ای feed
-    // (paint فقط body را عوض می‌کند) ویزاردِ بازِ نیمه‌کاره را نشویند؛ بسته/خالی → گره تهی بی‌اثر
     const setupHost = el('div', {});
     const card = el('div', { class: 'card card__body--flush', style: { marginBottom: 'var(--sp-4)' } },
       el('div', { class: 'ob-section__head' },
@@ -1965,7 +1650,6 @@ export async function renderHealthPanel(outlet) {
       setupHost
     );
 
-    // «دریافت اطلاعات»/«ارسال اطلاعات» — POST run-now + poll فوری؛ در جریان بودن → دکمه غیرفعال (گارد paint)
     async function runNowAction(btn) {
       await lockBtn(btn, async () => {
         try {
@@ -1979,7 +1663,6 @@ export async function renderHealthPanel(outlet) {
       });
     }
 
-    // «کلون از ابر…» — تأیید دوبله + هشدار جایگزینی اطلاعات → POST clone {confirm:true}
     async function cloneFromCloudAction() {
       const okFirst = await confirmModal({
         title: 'کلون از ابر',
@@ -2006,11 +1689,10 @@ export async function renderHealthPanel(outlet) {
         await pollCloudSyncNow();
       } catch (err) {
         setResult(resultLine, `کلون از ابر ناموفق بود: ${err?.message ?? 'خطای نامشخص'}`, 'error');
-        throw err; // errBox فرم — مودال باز می‌ماند تا کاربر پیام را ببیند
+        throw err;
       }
     }
 
-    // «تغییر» (ویرایش اتصال) — فرم آدرس مرکز ابری + همگام‌سازی خودکار + کلید اتصال (فقط دسکتاپ)
     function configureAction() {
       let secretHint = 'تنظیم کلید اتصال فقط در نسخهٔ دسکتاپ فعال است';
       const openForm = () => {
@@ -2053,12 +1735,11 @@ export async function renderHealthPanel(outlet) {
           secretHint = mask !== '—'
             ? `کلید اتصال فعلی: ${mask} — برای تغییر، مقدار تازه بدهید`
             : 'کلید اتصال — یک‌بار در حافظهٔ امن ویندوز ذخیره می‌شود';
-        } catch { /* خواندن ماسک نافرجام ماند — hint پیش‌فرض */ }
+        } catch {}
         openForm();
       })();
     }
 
-    // «حذف اتصال» — تأیید دوبله + پیام پشتیبان/cursorها → DELETE config (+ پاک‌کردن راز در میز)
     async function deleteConnectionAction(btn) {
       await lockBtn(btn, async () => {
         const okFirst = await confirmModal({
@@ -2090,7 +1771,6 @@ export async function renderHealthPanel(outlet) {
 
     let unsubscribed = false;
     let unsubscribe = null;
-    // لایهٔ پیشرفته: بازو/بستهٔ محلی با پیش‌فرض بسته (مدیر تازه‌کار فقط لایهٔ عادی را می‌بیند)
     let advancedOpen = false;
     const advancedBody = el('div', { style: { display: 'none' } });
     const advancedToggleBtn = el('button', {
@@ -2106,8 +1786,6 @@ export async function renderHealthPanel(outlet) {
     };
     paintAdvanced();
 
-    // جریان کامل پیکربندی ابری داخل کارت: «شروع پیکربندی ابری» ناحیهٔ داخلی را بازو/بسته می‌کند؛
-    // ویزارد کامل با import پویا فقط هنگام باز شدن lazy سوار می‌شود (mountCloudSetup — compact).
     let setupOpen = false;
     let setupUnmount = null;
     const setupToggleBtn = el('button', {
@@ -2125,7 +1803,7 @@ export async function renderHealthPanel(outlet) {
     async function toggleSetupArea() {
       if (setupOpen) {
         setupOpen = false;
-        if (setupUnmount) { setupUnmount(); setupUnmount = null; } // تخریب ویزارد — الگوی unmount
+        if (setupUnmount) { setupUnmount(); setupUnmount = null; }
         paintSetupToggle();
         return;
       }
@@ -2133,7 +1811,7 @@ export async function renderHealthPanel(outlet) {
       paintSetupToggle();
       try {
         const mod = await import('./cloud-setup.js');
-        if (!setupOpen || !body.isConnected) return; // در فاصلهٔ import بسته/تخریب شده — سوار نشود
+        if (!setupOpen || !body.isConnected) return;
         setupUnmount = mod.mountCloudSetup(setupHost, {
           api,
           invoke: cloudSecretInvoke,
@@ -2144,9 +1822,9 @@ export async function renderHealthPanel(outlet) {
           compact: true,
           onDone: () => {
             setupOpen = false;
-            if (setupUnmount) { const unmount = setupUnmount; setupUnmount = null; unmount(); } // ناحیه بسته شود
+            if (setupUnmount) { const unmount = setupUnmount; setupUnmount = null; unmount(); }
             paintSetupToggle();
-            void pollCloudSyncNow(); // کارت با feed موجود به حالت «متصل» می‌رود
+            void pollCloudSyncNow();
           }
         });
       } catch {
@@ -2175,7 +1853,6 @@ export async function renderHealthPanel(outlet) {
     return card;
   }
 
-  // بخش ۵ — کارهای اضطراری: سه کنش نجات، همیشه در دسترس
   function rescueBarSection() {
     const line = el('div', { class: 'hint-text', style: { marginTop: 'var(--sp-2)', whiteSpace: 'normal' } });
     return el('div', { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
@@ -2195,7 +1872,6 @@ export async function renderHealthPanel(outlet) {
     );
   }
 
-  // بخش ۶ — هشدارهای فعال: همان دادهٔ پنل با حکم محلی-نودی (م۲۱۰ — جهش خطاهای مرورگر ۲۴ساعت)
   function alertsSection(alerts, lastEvaluatedAt) {
     const count = (alerts ?? []).length;
     const headBadge = count === 0
@@ -2235,16 +1911,11 @@ export async function renderHealthPanel(outlet) {
   }
 
   async function reload() {
-    // پنل سلامت، وضعیت هم‌گامی، سهمیهٔ مرکز، قابلیت‌های موتور و نشانی LAN هم‌زمان گرفته
-    // می‌شوند؛ خرابیِ هر بخش فقط کارت خودش را degraded می‌کند — پنل هرگز نمی‌شکند
     const [healthOut, syncOut, quotaOut, capsOut, lanOut] = await Promise.allSettled([
       api.get('/api/health/panel'),
       api.get('/api/node-sync/status'),
       api.get('/api/central/quota'),
-      // پایانهٔ قابلیت‌های موتور (P0-1 ممیزی §۱): عمومی و بی‌احراز؛ خرابیِ آن فقط کارت نسخه را
-      // به منبع قبلی برمی‌گرداند — بقیهٔ پنل هرگز نمی‌شکند
       api.get('/api/engine/capabilities'),
-      // ۱.۲۷.۲۱ — نشانی واقعی سرور روی شبکه (بایندینگ LAN_INFO adapter)؛ غایب → کارت به ردیف قبلی برمی‌گردد
       api.get('/api/system/lan')
     ]);
     if (healthOut.status === 'rejected') {
@@ -2263,13 +1934,11 @@ export async function renderHealthPanel(outlet) {
     const quota = quotaOut.status === 'fulfilled' ? unwrapQuota(quotaOut.value) : null;
     const lanView = lanOut.status === 'fulfilled' ? lanInfoView(lanOut.value) : null;
 
-    // مُهر پشتیبان از کلید موجود نمای پشتیبان‌گیری (cs.lastBackupAt)
     let lastBackupAt = null;
-    try { lastBackupAt = localStorage.getItem('cs.lastBackupAt'); } catch { /* نرم */ }
+    try { lastBackupAt = localStorage.getItem('cs.lastBackupAt'); } catch {}
 
-    // هشدار ناهم‌نسخه‌ای موتور/برنامه: نسخهٔ موتور با اولویت capabilities → data.version → feed
     let appVersion = null;
-    try { appVersion = (await import('../../../../src/core/version.ts')).APP_VERSION ?? null; } catch { /* نرم — بی‌هشدار نسخه */ }
+    try { appVersion = (await import('../../../../src/core/version.ts')).APP_VERSION ?? null; } catch {}
     const feedAppVersion = lastServerStatus()?.appVersion;
     const caps = capsOut.status === 'fulfilled' ? capsOut.value : null;
     const engineVersionText = engineCapabilitiesVersionView(caps)
@@ -2277,8 +1946,6 @@ export async function renderHealthPanel(outlet) {
       || (typeof feedAppVersion === 'string' && feedAppVersion ? feedAppVersion : null);
     const engineGap = engineAppVersionGapView(engineVersionText, appVersion);
 
-    // کارت وضعیت هم‌گامی: هر خطای غیرمنتظرهٔ ساخت فقط به «نامشخص» بی‌صدا می‌افتد — پنل هرگز نمی‌شکند
-    // ۱.۲۷.۲۸ — M5: نام بات بله برای کارت «پیوندهای بیرون» — شکستش فقط آن سطر را «نامشخص» می‌کند
     let botUsername = null;
     try {
       botUsername = (await api.get('/api/notifications/bot-username'))?.data?.username ?? null;
@@ -2305,10 +1972,8 @@ export async function renderHealthPanel(outlet) {
           `هفت بخش مرتب: چراغ‌ها · سرور محلی · سایت ابری · هم‌گامی · پیوندهای بیرون · کارهای اضطراری · هشدارها — بازخوانی خودکار هر ۶۰ ثانیه · نسخهٔ ${data?.version ?? '—'}${data?.env ? ` (${data.env})` : ''}`)
       ),
 
-      oneGlanceSection(data, sync, quota, lastBackupAt), // ۱ — چراغ‌های وضعیت
+      oneGlanceSection(data, sync, quota, lastBackupAt),
 
-      // ۲ سرور محلی + ۳ سایت ابری کنار هم (روی نمایشگر باریک خودش می‌شکند — auto-fit)؛
-      // هشدار زرد ناهم‌نسخه‌ای بالای کارت سرور با span همهٔ ستون‌ها (۱.۲۷.۱۲ — دست‌نخورده)
       el('div', { class: 'hp-section-grid' },
         engineGap
           ? el('div', { class: 'card card__body--flush', style: { gridColumn: '1 / -1' } },
@@ -2323,20 +1988,19 @@ export async function renderHealthPanel(outlet) {
           : null,
         serverSection(lanView), cloudSyncSection(engineGap)),
 
-      syncCard, // ۴ — هم‌گامی با مرکز
+      syncCard,
 
-      externalLinksView({ sync, cpLink: data?.cp_link, games: data?.games, botUsername }), // ۵ — پیوندهای بیرون (۱.۲۷.۲۸)
+      externalLinksView({ sync, cpLink: data?.cp_link, games: data?.games, botUsername }),
 
-      rescueBarSection(), // ۶ — کارهای اضطراری
+      rescueBarSection(),
 
-      alertsSection(data?.alerts, data?.alerts_last_evaluated_at), // ۷ — هشدارهای فعال
+      alertsSection(data?.alerts, data?.alerts_last_evaluated_at),
 
       el('p', { class: 'hint-text' },
         `آخرین بازخوانی: ${formatJalaliDateTime(data?.now)}`)
     );
   }
 
-  // بازخوانی خودکار ۶۰ثانیه‌ای — وقتی نما از DOM بیرون رفت، تایمر خودش را می‌بندد
   await reload();
   stopTimer();
   timer = setInterval(() => {

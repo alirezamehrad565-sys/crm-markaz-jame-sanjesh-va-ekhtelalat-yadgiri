@@ -5,18 +5,13 @@ import { createDb } from '@core/db';
 import { AuthError, RateLimitError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
-// rust-f15 — شمارش برآوردی سهمیهٔ روزانه: هر تلاش ورود (موفق/ناموفق) شمارندهٔ quota_usage را
-// جمع می‌زند. import مستقیم از service (نه barrel) تا زیراپ app.ts و زنجیرهٔ آن کشیده نشود.
 import { bumpQuotaUsage } from '@sync/node-sync/service';
 
-const LOGIN_MAX_FAILURES = 5; // بر اساس نام کاربری — 
-const LOGIN_IP_MAX_FAILURES = 20; // بر اساس IP (سخت‌گیرتر از ۵ نیست — NAT دفتر قفل نشود) — 
+const LOGIN_MAX_FAILURES = 5;
+const LOGIN_IP_MAX_FAILURES = 20;
 const LOGIN_WINDOW_MINUTES = 15;
 const LOGIN_WINDOW_MS = LOGIN_WINDOW_MINUTES * 60 * 1000;
 
-// هم‌زمان‌سازی زمان پاسخ: برای «کاربر ناموجود» هم یک PBKDF2 واقعی اجرا می‌شود
-// تا مهاجم نتواند با تایمینگ وجود/عدم‌وجود نام کاربری را حدس بزند.
-// رمز ساختگی per-isolate تصادفی است و هیچ‌کس آن را نمی‌داند.
 let dummyHashPromise: Promise<string> | null = null;
 function getDummyHash(): Promise<string> {
   dummyHashPromise ??= hashPassword(crypto.randomUUID() + crypto.randomUUID());
@@ -64,7 +59,6 @@ async function clearThrottle(db: D1Database, identity: string): Promise<void> {
   try {
     await db.prepare('DELETE FROM login_throttle WHERE identity = ? OR window_start <= ?').bind(identity, windowFloorIso()).run();
   } catch {
-    /* نرم — پاک‌کردن سنجهٔ محدودساز پس از ورود موفق حیاتی نیست؛ پنجره به‌هرحال می‌گذرد */
   }
 }
 
@@ -77,16 +71,12 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
   app.post('/api/auth/login', async (c) => {
     const body = LoginSchema.parse(await c.req.json<unknown>());
 
-    // rust-f15 — شمارش سهمیه: هر تلاش ورود — موفق، ناموفق یا گات‌خورده — یک درخواست است و
-    // با برآورد ثابت هندلر ورود (service.ts سینک نود) در quota_usage جمع می‌شود. خطای شمارش
-    // در bumpQuotaUsage بلعیده می‌شود (حکم م۲۱۰) و مسیر ورود هرگز به‌خاطر آن سرخ نمی‌شود.
     await bumpQuotaUsage(createDb(c.env.DB), 'login');
 
     const identity = body.username.trim().toLowerCase();
     const ip = (c.req.header('cf-connecting-ip') ?? 'unknown').slice(0, 64);
     const ipKey = `ip:${ip}`;
 
-    // دو لایه throttle: نام کاربری (۵/۱۵دقیقه) + IP (۲۰/۱۵دقیقه) تا چرخش نام کاربری bypass نشود
     const blockedFor = await throttleRemainingSeconds(c.env.DB, identity, LOGIN_MAX_FAILURES);
     if (blockedFor > 0) {
       await deps.audit.log({
@@ -117,8 +107,6 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
     }
 
     const staff = await findStaffByUsername(c.env.DB, body.username);
-    /* ۱.۲۷.۸۶ — سطل سوم throttle روی شناسهٔ کانونی حساب: ورود با username و email دو کلید خام
-       جدا می‌ساخت و سقف ۵تایی را عملاً ۱۰تایی می‌کرد؛ کلید staff:<id> هر دو مسیر را یکی می‌کند */
     const idKey = staff ? `staff:${staff.id}` : null;
     if (staff && idKey) {
       const idBlockedFor = await throttleRemainingSeconds(c.env.DB, idKey, LOGIN_MAX_FAILURES);
@@ -138,7 +126,6 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
     }
 
     if (!staff || staff.active !== 1) {
-      // PBKDF2 ساختگی برای هم‌زمان‌سازی زمان پاسخ با مسیر «رمز اشتباه»
       await verifyPassword(body.password, await getDummyHash());
       await recordLoginFailure(c.env.DB, identity);
       await recordLoginFailure(c.env.DB, ipKey);
@@ -171,7 +158,6 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
     await clearThrottle(c.env.DB, identity);
     if (idKey) await clearThrottle(c.env.DB, idKey);
 
-    /* ۱.۲۷.۸۶ — ارتقای هش نه فقط برای legacy بدون‌دُر، که برای هر هش با دورِ زیر دورِ جاری (۲۵هزار → ۱۰۰هزار) */
     if (passwordNeedsUpgrade(staff.password_hash ?? '')) {
       try {
         const upgraded = await hashPassword(body.password);
@@ -191,7 +177,6 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
       await resolveSessionSecret(c.env)
     );
 
-    // مایلستون ۱ (0111) — ثبت نشست برای ابطال سمت‌سرور + هرس فرصت‌طلب نشست‌های منقضی
     const nowIso = new Date().toISOString();
     await c.env.DB.prepare(
       'INSERT INTO auth_sessions (sid, staff_id, issued_at, expires_at) VALUES (?, ?, ?, ?)'
@@ -209,9 +194,6 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
 
     deps.logger.child('auth').info('login.ok', { role: staff.role });
 
-    /* ۱.۲۷.۸۲ (security-009/ADR-005): نشست SPA با کوکی httpOnly صادر می‌شود — توکن در بدنه
-       فقط برای کلاینت‌های غیرمرورگری (wizard ابری با مبدأ متفاوت) و گذار می‌ماند و SPA دیگر
-       آن را ذخیره نمی‌کند. */
     c.header('Set-Cookie', buildSessionCookie(token));
     return c.json(
       {
@@ -233,11 +215,6 @@ export function registerAuthRoutes(app: AppHono, deps: AuthRoutesDeps): void {
 
 }
 
-// بستن حلقهٔ خروج: لاگین رویداد ممیزی داشت ولی خروج stub بی‌اثر بود. این روت بعد از
-// authMiddleware/supervisorGate در api-routing سوار می‌شود: کاربر احرازشده رویداد «auth.logout» می‌سازد،
-// ناشناس ۴۰۱ می‌گیرد (کلاینت محلی پاک می‌کند و نمی‌سوزد) و ناظر طبق از گیت رد می‌شود.
-// مایلستون ۱ (0111) — ابطال سمت‌سرور: JWT دیگر بی‌حالت نیست؛ خروج ردیف نشستِ توکن جاری
-// (ctx.sessionId) را ابطال می‌کند و همان توکن بلافاصله ۴۰۱ می‌گیرد.
 export function registerLogoutRoute(app: AppHono, deps: AuthRoutesDeps): void {
   app.post('/api/auth/logout', async (c) => {
     const ctx = getAuthContext(c);
@@ -255,7 +232,7 @@ export function registerLogoutRoute(app: AppHono, deps: AuthRoutesDeps): void {
       resourceId: ctx.staffId
     });
     deps.logger.child('auth').info('logout.ok', { role: ctx.role });
-    c.header('Set-Cookie', clearSessionCookie()); // ۱.۲۷.۸۲ (ADR-005) — کوکی نشست در مرورگر هم پاک می‌شود
+    c.header('Set-Cookie', clearSessionCookie());
     return c.json({ data: { ok: true } }, 200);
   });
 }

@@ -12,41 +12,22 @@ import {
 import { sendBaleDocument } from '@domain/exercise-bank/routes';
 import type { SendResult } from '@core/notify/types';
 
-// ─── مکانیک پشتیبان‌گیری و بازیابی + ارسال به آیدی بله ───
-// قالب فایل: gh-backup v1 (JSON با پاکت) — همهٔ جداول دیتابیس به‌جز جدول‌های سیستمی
-// بازیابی = جایگزینی کامل هر جدول در یک تراکنش (delete + insert در یک batch اتمیک)
-// ترتیب جداول: توپولوژیک بر اساس کلیدهای خارجی واقعی (PRAGMA foreign_key_list)
-// : خروجی همان پاکت به‌صورت فایل با متد sendDocument ربات بله به مقصدهای
-// انتخابی (آیدی عددی بله) فرستاده می‌شود؛ مقصدها و تنظیم ارسال خودکار شبانه در
-// جدول settings (کلیدهای backup_destinations / backup_auto_send) ذخیره می‌شوند.
 
 export const BACKUP_FORMAT = 'gh-backup';
 export const BACKUP_FORMAT_VERSION = 1;
 
-/**
- * آرشیو محلی «آخرین پشتیبان تأییدشده» — ۴-۲ (دریافت پشتیبان فوری) و مکمل لایهٔ ۱ بکاپ:
- * همان پاکت gh-backup که نویسندهٔ موجود (buildExportStream) می‌سازد، پس از گذر از inspect
- * (اعتبارسنجی قالب + هم‌خوانی اسکیما) در جدول settings نگه‌داری می‌شود تا:
- *   ① دکمهٔ «دریافت پشتیبان فوری» بدون رفت‌وبرگشت بیرونی همیشه یک پشتیبان تأییدشده بدهد،
- *   ② سقف چرخش = ۱ (آخرین) — کلید ثابت، جای‌گزینی هر شب.
- * workerd به فایل‌سیستم دسترسی ندارد؛ تنها انبار درون‌دسترسِ اپ همین جدول settings است.
- */
 export const BACKUP_ARCHIVE_KEY = 'backup:archive-latest';
 
-// جدول‌های سیستمی که هرگز در بازیابی دست نمی‌خورند
-// (d1_migrations = تاریخچهٔ مهاجرت‌های خود D1 — بازگرداندن نسخهٔ کهنه‌اش
-// باعث می‌شود «d1 migrations apply» بعدی سعی کند مهاجرت‌های اعمال‌شده را دوباره بزند)
 const SKIP_RESTORE_TABLES = new Set(['schema_migrations', 'd1_migrations']);
-// جدول نگهداری بایت فایل‌های پیوستی (سنگین‌ترین جدول — به‌صورت اختیاری در پشتیبان می‌آید)
 export const FILES_TABLE = 'exercise_file_chunks';
 
 const IDENT_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const MAX_REQUEST_BYTES = 60 * 1024 * 1024; // سقف حجم فایل پشتیبان هنگام بازیابی
-const PAGE_SIZE = 400; // صفحهٔ خواندن ردیف‌ها هنگام خروجی گرفتن
-const FILES_PAGE_SIZE = 4; // ردیف‌های جدول فایل‌ها تا ~۲ مگابایت هرکدام‌اند — صفحهٔ کوچک تا یک کوئری سنگین نشود
-const MAX_STATEMENTS_PER_BATCH = 30; // تعداد دستور در هر batch درج
-const MAX_BATCH_PARAM_BYTES = 2 * 1024 * 1024; // حدود حجم پارامترهای هر batch
-const MAX_COLUMNS = 90; // زیر سقف ۱۰۰ پارامتر D1 در هر دستور
+const MAX_REQUEST_BYTES = 60 * 1024 * 1024;
+const PAGE_SIZE = 400;
+const FILES_PAGE_SIZE = 4;
+const MAX_STATEMENTS_PER_BATCH = 30;
+const MAX_BATCH_PARAM_BYTES = 2 * 1024 * 1024;
+const MAX_COLUMNS = 90;
 
 export interface BackupTableData {
   row_count?: number;
@@ -92,7 +73,6 @@ export interface RestoreReport {
   warnings: string[];
 }
 
-// ─── ارسال پشتیبان به آیدی بله ───
 
 export interface BackupDestination {
   id: string;
@@ -145,14 +125,12 @@ export interface ScheduledAutoSendOutcome {
   report?: SendReport;
 }
 
-/** نتیجهٔ آرشیو محلی آخرین پشتیبان — ۴-۲ */
 export interface ArchiveOutcome {
   archived: boolean;
   bytes: number;
-  reason?: 'too_large' | 'schema_incompatible' | 'error' | 'invalid_envelope'; /* ۱.۲۷.۴۳ — پاکت خراب */
+  reason?: 'too_large' | 'schema_incompatible' | 'error' | 'invalid_envelope';
 }
 
-/** پشتیبان آرشیوشدهٔ محلی — برای دانلود (۴-۲) */
 export interface ArchivedBackup {
   bytes: Uint8Array;
   createdAt: string | null;
@@ -166,7 +144,6 @@ function assertIdent(name: string): string {
   return name;
 }
 
-// ارقام فارسی/عربی → لاتین (برای آیدی بله که کاربر ممکن است با کیبورد فارسی بنویسد)
 const FA_AR_DIGITS = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩';
 export function normalizeDigits(input: string): string {
   return input.replace(/[۰-۹٠-٩]/g, (ch) => String(FA_AR_DIGITS.indexOf(ch) % 10));
@@ -194,7 +171,7 @@ function encodeValue(v: unknown): unknown {
 
 interface TableLevel {
   tables: string[];
-  merged: boolean; // چرخهٔ FK — باید در یک batch واحد بازیابی شوند
+  merged: boolean;
 }
 
 export interface BackupService {
@@ -204,14 +181,11 @@ export interface BackupService {
   logExport(actor: { staffId: string }, includeFiles: boolean): Promise<void>;
   inspect(input: unknown): Promise<BackupSummary>;
   restore(actor: { staffId: string }, input: unknown, opts: { confirmed: boolean }): Promise<RestoreReport>;
-  // ارسال به آیدی بله
   getDelivery(): Promise<DeliveryConfig>;
   saveDelivery(actor: { staffId: string }, input: unknown): Promise<DeliveryConfig>;
   sendBackup(actor: { staffId: string }, input: unknown): Promise<SendReport>;
   runScheduledAutoSend(): Promise<ScheduledAutoSendOutcome>;
-  /** آرشیو محلی آخرین پشتیبان تأییدشده در settings (۴-۲) — best-effort */
   archiveLatest(actor: { staffId: string }): Promise<ArchiveOutcome>;
-  /** خواندن آرشیو محلی — هیچ پشتیبانی تأییدشده‌ای نیست = null */
   getArchivedBackup(): Promise<ArchivedBackup | null>;
 }
 
@@ -224,7 +198,6 @@ export function createBackupService(deps: {
 }): BackupService {
   const { db, audit, logger, baleToken, sender } = deps;
 
-  // ─── خواندن/نوشتن تنظیمات ارسال ───
 
   async function readSetting<T>(key: string, fallback: T): Promise<T> {
     try {
@@ -364,11 +337,6 @@ export function createBackupService(deps: {
   }
 
   async function listTables(): Promise<string[]> {
-    // هشدار : جدول داخلی _cf_KV (متعلق به خود D1) روی پروداکشن در sqlite_master هست؛
-    // کوئری زدن روی آن از داخل Worker با «D1_ERROR: not authorized: SQLITE_AUTH» رد می‌شود
-    // (از wrangler/REST مجاز است — فقط binding داخل Worker محافظت می‌شود).
-    // همین امر پنل پشتیبان (status)، خروجی (export) و بازیابی (inspect) را ۵۰۰ می‌کرد.
-    // پس جدول‌های سیستمی sqlite_% و _cf_% همیشه حذف می‌شوند.
     const rows = await db.query<{ name: string }>(
       `SELECT name FROM sqlite_master WHERE type = 'table'
        AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name`
@@ -405,7 +373,6 @@ export function createBackupService(deps: {
     while (remaining.length > 0) {
       const ready = remaining.filter((t) => (refs.get(t) ?? []).every((r) => placed.has(r)));
       if (ready.length === 0) {
-        // چرخهٔ کلید خارجی — همهٔ باقی‌مانده باید در یک batch بازیابی شوند
         levels.push({ tables: remaining, merged: true });
         break;
       }
@@ -421,7 +388,7 @@ export function createBackupService(deps: {
       throw new ValidationError('فایل پشتیبان خوانده نشد — محتوای JSON معتبر نیست');
     }
     const env = input as Record<string, unknown>;
-    const wrapped = env.backup !== undefined ? env.backup : env; // هم {backup:{…}} و هم خود پاکت
+    const wrapped = env.backup !== undefined ? env.backup : env;
     if (typeof wrapped !== 'object' || wrapped === null) {
       throw new ValidationError('ساختار فایل پشتیبان شناخته نشد');
     }
@@ -461,8 +428,6 @@ export function createBackupService(deps: {
     if (unknownInFile.length > 0) {
       problems.push(`این جدول‌ها در پایگاه دادهٔ فعلی وجود ندارند (نسخهٔ اسکیما تفاوت دارد): ${unknownInFile.join('، ')}`);
     }
-    // پیش‌اعتبارسنجی ستون‌های الزامی (NOT NULL بدون پیش‌فرض) — اگر در فایل نیستند،
-    // درج وسط کار شکست می‌خورد؛ همین حالا با پیام روشن رد می‌کنیم تا پایگاه داده دست‌نخورده بماند
     for (const name of fileTables) {
       if (SKIP_RESTORE_TABLES.has(name) || !current.includes(name)) continue;
       const info = await db.query<{ name: string; notnull: number; dflt_value: unknown }>(
@@ -520,7 +485,7 @@ export function createBackupService(deps: {
     if (data.rows.length === 0) return { restoredRows: 0, skippedColumns: [...fileExtra] };
 
     const colList = cols.map((c) => `"${c}"`).join(', ');
-    const placeholders = cols.map(() => '?').join(', '); // IN-bounded: cols از pragma ستون‌های جدول است — محدود به اسکیما (۱.۲۵.۷۲)
+    const placeholders = cols.map(() => '?').join(', ');
     const insertSql = `INSERT INTO "${table}" (${colList}) VALUES (${placeholders})`;
     const selfRef = await hasSelfReference(table);
 
@@ -552,8 +517,7 @@ export function createBackupService(deps: {
       batch.push(db.prepare(insertSql, params));
       paramBytes += JSON.stringify(params).length;
       restored += 1;
-      const stmtCount = batch.length - 1; // منهای PRAGMA
-      // جدول خودارجاع باید همهٔ ردیف‌هایش در یک batch بماند (ارجاع به هم نوع‌ها)
+      const stmtCount = batch.length - 1;
       if (!selfRef && (stmtCount >= MAX_STATEMENTS_PER_BATCH || paramBytes >= MAX_BATCH_PARAM_BYTES)) {
         await flush();
       }
@@ -567,8 +531,6 @@ export function createBackupService(deps: {
     async getStatus() {
       const tables = await listTables();
       const withCounts: { name: string; rows: number }[] = [];
-      // دفاع دوم: اگر جدولی به هر دلیل خوانا نبود، پنل نباید ۵۰۰ بدهد —
-      // همان جدول با هشدار جا می‌ماند و بقیهٔ آمار سالم نمایش داده می‌شود
       for (const t of tables) {
         try {
           withCounts.push({ name: t, rows: await rowCount(t) });
@@ -601,8 +563,6 @@ export function createBackupService(deps: {
       const encoder = new TextEncoder();
       const excluded = includeFiles ? [] : [FILES_TABLE];
 
-      // مولد صفحه‌به‌صفحه — هر «pull» فقط یک گام جلو می‌رود تا صف استریم
-      // (و حافظهٔ Worker) همیشه کوچک بماند، حتی برای فایل پشتیبان صد مگابایتی
       async function* exportGen(): AsyncGenerator<string> {
         const allTables = await listTables();
         const tables = allTables.filter((t) => !excluded.includes(t));
@@ -694,11 +654,6 @@ export function createBackupService(deps: {
       const reportTables: RestoreReport['tables'] = [];
       let totalRows = 0;
 
-      // ── فاز ۱: خالی‌کردن همهٔ جدول‌های هدف در یک تراکنش واحد ──
-      // چون تا پایان همین batch همهٔ جدول‌ها خالی می‌شوند، هیچ ردیف کهنی نمی‌ماند
-      // که به ردیف حذف‌شدهٔ یک جدول والد ارجاع بدهد — ریشهٔ خطای
-      // «FOREIGN KEY constraint failed» در بازیابی دادهٔ واقعی همین بود:
-      // حذف+درجِ هر جدول جداگانه بود و فرزندان کهن به درج‌های chunk بعدیِ والد برمی‌خوردند.
       const wipe: D1PreparedStatement[] = [db.prepare('PRAGMA defer_foreign_keys = ON')];
       for (const t of target) wipe.push(db.prepare(`DELETE FROM "${assertIdent(t)}"`));
       try {
@@ -713,16 +668,14 @@ export function createBackupService(deps: {
         );
       }
 
-      // ── فاز ۲: درج ردیف‌ها در ترتیب توپولوژیک (والد قبل از فرزند) ──
       const levels = await topoLevels(target);
       for (const level of levels) {
         if (level.merged && level.tables.length > 1) {
-          // چرخهٔ FK — همهٔ درج‌ها در یک batch با تعویق کلید خارجی
           const batch: D1PreparedStatement[] = [db.prepare('PRAGMA defer_foreign_keys = ON')];
           for (const t of level.tables) {
             const cols = await tableColumns(t);
             const colList = cols.map((c) => `"${c}"`).join(', ');
-            const placeholders = cols.map(() => '?').join(', '); // IN-bounded: cols از pragma ستون‌های جدول است — محدود به اسکیما (۱.۲۵.۷۲)
+            const placeholders = cols.map(() => '?').join(', ');
             for (const row of env.tables[t]?.rows ?? []) {
               batch.push(
                 db.prepare(
@@ -762,7 +715,6 @@ export function createBackupService(deps: {
       return { ok: true, durationMs, totalRows, tables: reportTables, warnings };
     },
 
-    // ─── ارسال پشتیبان به آیدی بله (مقصد انتخابی) ───
 
     async getDelivery(): Promise<DeliveryConfig> {
       const destinations = await readSetting<BackupDestination[]>(SETTING_KEYS.BACKUP_DESTINATIONS, []);
@@ -875,18 +827,14 @@ export function createBackupService(deps: {
       return { skipped: false, report };
     },
 
-    // ─── آرشیو محلی آخرین پشتیبان تأییدشده (۴-۲) ───
 
     async archiveLatest(actor): Promise<ArchiveOutcome> {
       try {
-        // نویسندهٔ همان پاکت gh-backup (buildExportStream) — بدون فایل‌های پیوستی تا سبک بماند
         const { bytes } = await collectExport(false);
         if (bytes.byteLength > BACKUP_MAX_SEND_BYTES) {
           logger.warn('backup.archive.too_large', { bytes: bytes.byteLength });
           return { archived: false, bytes: bytes.byteLength, reason: 'too_large' };
         }
-        // «تأییدشده» = همان inspect پنل بازیابی (قالب + هم‌خوانی اسکیما) روی خودِ پاکت بگذرد
-        /* ۱.۲۷.۴۳ — ممیزی: پاکت خراب هرگز پرتاب نمی‌شود؛ reason صریح برمی‌گردد */
         let envelope: unknown = null;
         try { envelope = JSON.parse(new TextDecoder().decode(bytes)) as unknown; } catch { envelope = null; }
         if (envelope === null) {
@@ -938,7 +886,6 @@ export function createBackupService(deps: {
           BACKUP_ARCHIVE_KEY
         ]);
         if (!row?.value) return null;
-        /* ۱.۲۷.۴۳ — ممیزی: سطر settings خراب = null، نه پرتاب */
         let parsed: unknown = null;
         try { parsed = JSON.parse(row.value) as unknown; } catch { parsed = null; }
         if (!parsed || typeof parsed !== 'object') return null;

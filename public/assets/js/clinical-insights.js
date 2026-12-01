@@ -1,16 +1,16 @@
 import { api, qs } from './api.js';
 import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, loadingState, scienceNote } from './ui.js';
-import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatJalaliShort, formatStoredJalaliNumeric, parseJalaliInput, tehranDayRange, tehranTodayYmd, tehranYmdOfIso, toJalali, gradeLabel } from './format.js'; // enDigits/جلالی برای فرم پراپ
-import { lineChart } from './charts.js'; // روند پراپ پیشروی با خط ملاک
+import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatJalaliShort, formatStoredJalaliNumeric, parseJalaliInput, tehranDayRange, tehranTodayYmd, tehranYmdOfIso, toJalali, gradeLabel } from './format.js';
+import { lineChart } from './charts.js';
 import { session } from './api.js';
 import { openExerciseSendModal } from './exercise-send.js';
-import { cardListEditor } from './plan-cards.js'; // ویرایشگر کارت جلسه (کارت‌های آماده + کارت‌های قبلی + کارت آزاد)
-import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal } from './case-events.js'; // — : ارسال گروهی فرم‌های پلن + : بازکردن جزئیات فرم از ردیف‌های تب بالینی
-import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js'; // — مسیر پرونده
-import { therapyLineOf } from './profile/therapy-line.js'; // — ۱.۲۷.۶۴ موج ۳: گام‌های واقعی خط درمان (تابع خالص، تک‌منبع)
-import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js'; // — فلو دوفازی شناسایی→مداخله (openNeedsModal در کارت جمع‌بندی) + پنل پیشرفت جلسه‌به‌جلسه
-import { synthesisSection, fetchFormulation } from './case-formulation.js'; // — کارت واحد جمع‌بندی تشخیصی
-import { wechslerProfileBlock, wechslerSourceBadge, connectionsSection, WEAKEST_FA } from './wechsler-profile.js'; // — نیم‌رخ وکسلر + «پیوند با سایر اطلاعات» → مرحلهٔ ۵
+import { cardListEditor } from './plan-cards.js';
+import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal } from './case-events.js';
+import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
+import { therapyLineOf } from './profile/therapy-line.js';
+import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
+import { synthesisSection, fetchFormulation } from './case-formulation.js';
+import { wechslerProfileBlock, wechslerSourceBadge, connectionsSection, WEAKEST_FA } from './wechsler-profile.js';
 import {
   ANAMNESIS_KEY,
   ANAMNESIS_LEGACY_KEY,
@@ -195,7 +195,7 @@ function loadOpenIds(studentId) {
 }
 
 function saveOpenIds(studentId, ids) {
-  try { sessionStorage.setItem(openStateKey(studentId), JSON.stringify(ids)); } catch { /* حالت خصوصی مرورگر */ }
+  try { sessionStorage.setItem(openStateKey(studentId), JSON.stringify(ids)); } catch {}
 }
 
 function syncAria(details) {
@@ -255,7 +255,6 @@ function checklistPlanCard({ student, plan, typesById, canDecide, refresh }) {
   const M = PLAN_META;
   const titleOf = (key) => typesById.get(key)?.title ?? key;
 
-  // — : هر آیتم پلن یک تیک انتخاب دارد (همه از پیش علامت‌خورده)؛ درمانگر لازم‌ها را نگه می‌دارد
   const checked = new Map((plan.items ?? []).map((it) => [it.toolKey, true]));
   const itemRows = (plan.items ?? []).map((it) => {
     const pb = M.priorityBadge[it.priority] ?? M.priorityBadge.optional;
@@ -566,7 +565,6 @@ function openProbeModal(area, student, onDone) {
       } catch (err) { toastError(err); return false; }
     }
   });
-  // — : بلوک «پشتوانهٔ علمی و نحوهٔ استفاده» بالای فیلدهای پروب
   try {
     const grids = document.querySelectorAll('.modal .form-grid');
     const form = grids[grids.length - 1];
@@ -575,7 +573,7 @@ function openProbeModal(area, student, onDone) {
       guideNode.style.gridColumn = '1 / -1';
       form.prepend(guideNode);
     }
-  } catch { /* تزریق راهنما حیاتی نیست */ }
+  } catch {}
 }
 
 function probeAssessSection({ student, events, typesById, canDecide, refresh }) {
@@ -618,7 +616,6 @@ function probeAssessSection({ student, events, typesById, canDecide, refresh }) 
         el('div', { class: 'cell-sub' }, area.desc),
         act));
   });
-  // لنگر مردهٔ func-assess-anchor حذف شد؛ هیچ اسکرولی به آن ارجاع ندارد
   return el('div', { class: 'clx-probe-wrap' },
     el('div', { class: 'clx-probe-wrap__head' },
       el('strong', {}, icon('zap', 15), 'آزمون‌های عملکرد مرکزی — ثبت درمانگر'),
@@ -682,7 +679,6 @@ function openRehabFxModal(student, onDone) {
       } catch (err) { toastError(err); return false; }
     }
   });
-  // — : بلوک «پشتوانهٔ علمی و نحوهٔ استفاده» بالای فیلدهای خط پایه
   try {
     const grids = document.querySelectorAll('.modal .form-grid');
     const form = grids[grids.length - 1];
@@ -691,7 +687,7 @@ function openRehabFxModal(student, onDone) {
       guideNode.style.gridColumn = '1 / -1';
       form.prepend(guideNode);
     }
-  } catch { /* تزریق راهنما حیاتی نیست */ }
+  } catch {}
 }
 
 function rehabFxScienceNote() {
@@ -828,7 +824,6 @@ function gateActionOf(g, { student, gates, typesById, anamnesisTypeId, canDecide
       return act(GATE_GLOSS.skills.rehabActionLabel, 'btn--soft', () => {
         const iv = document.getElementById('clxacc-intervention');
         if (iv && !iv.open) iv.open = true;
-        // A14: اسکرول نرم از گات reduced-motion عبور می‌کرد (الگوی charts.js)
         const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         requestAnimationFrame(() => document.getElementById('ot-checklist-anchor')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }));
       });
@@ -837,7 +832,6 @@ function gateActionOf(g, { student, gates, typesById, anamnesisTypeId, canDecide
   }
 }
 
-// پارامتر بلااستفادهٔ insights حذف شد (کد مردهٔ امضای تابع)
 function wechslerConnections({ formulation, gates }) {
   const lines = [];
   const w = gates?.wechslerSummary ?? null;
@@ -883,13 +877,12 @@ const rowStatusBadge = (e) =>
   e.status === 'completed' ? el('span', { class: 'badge badge--success' }, 'ثبت‌شده')
     : e.status === 'draft' ? el('span', { class: 'badge badge--warning' }, 'پیش‌نویس')
       : e.status === 'pending_family' ? el('span', { class: 'badge badge--warning' }, 'در انتظار پاسخ')
-        : el('span', { class: 'badge badge--neutral' }, e.status ? 'وضعیت دیگر' : '—'); /* S4-16: وضعیت ناشناختهٔ آینده انگلیسی خام نمی‌شود */
+        : el('span', { class: 'badge badge--neutral' }, e.status ? 'وضعیت دیگر' : '—');
 
-// نشان پاسخ‌دهنده: چک‌لیستِ پرشده توسط خانواده/معلم مشخص است
 function informantBadgeOf(e) {
   if (!e.filledByChatId) return null;
   const tName = e.payload?.['teacher_name']?.value;
-  return el('span', { class: 'badge badge--accent', style: { fontSize: 'var(--fs-2xs)', padding: '1px 8px' } }, /* S4-14 */
+  return el('span', { class: 'badge badge--accent', style: { fontSize: 'var(--fs-2xs)', padding: '1px 8px' } },
     tName ? `پاسخ معلم: ${tName}` : 'پاسخ خانواده');
 }
 
@@ -904,12 +897,12 @@ function eventRowsBlock({ events, typesById, keys, cap = 6, expandable = true, o
 
   const rows = mine.map((e) => {
     const k = wantedKeyOf(e.eventTypeId);
-    const clickable = Boolean(onOpen); // ردیف‌ها کلیک‌پذیر: جزئیات + تفسیر مستقیم باز می‌شود
+    const clickable = Boolean(onOpen);
     return el('div', {
       ...(clickable ? {
         role: 'button', tabindex: '0', class: 'clx-row--link',
         onclick: () => onOpen(e),
-        onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onOpen(e); } } /* S4-19: Space هم */
+        onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onOpen(e); } }
       } : {})
     },
       el('span', { style: { fontWeight: 600, fontSize: 'var(--fs-sm)' } }, e.typeTitle ?? RESULTS_LABELS[k] ?? 'فرم'),
@@ -937,7 +930,6 @@ function seenChipsBlock(insights) {
       : el('div', { class: 'cell-sub' }, 'هنوز ابزاری ثبت نشده است.'));
 }
 
-// جابه‌جایی رتبهٔ هر هدف نسبت به اسنپ‌شات قبلی لج (آینهٔ rankMovementsOf سمت سرور)
 function logMovementOf(current, previous) {
   const map = {};
   const prevIdx = new Map((previous ?? []).map((h, i) => [h.targetKey, i]));
@@ -948,7 +940,6 @@ function logMovementOf(current, previous) {
   return map;
 }
 
-// نوار مالک‌های استثنایی فعال در سطح پرونده (از دادهٔ موجود، نه ورودی جدید)
 function exclusionsStrip(insights) {
   const hits = insights.exclusions ?? [];
   if (!hits.length) return null;
@@ -961,7 +952,6 @@ function exclusionsStrip(insights) {
       }, h.titleFa))));
 }
 
-// جدول افتراق سه‌سطری: هر رقیب با وضعیت پوشش و دکمهٔ ارسال فرم مرتبط
 function differentialSection({ student, insights, events, typesById, refresh }) {
   const isSld = (k) => ['dyslexia', 'dysgraphia', 'dyscalculia'].includes(k);
   if (!(insights.ranked ?? []).some((h) => isSld(h.targetKey))) return null;
@@ -995,7 +985,6 @@ function differentialSection({ student, insights, events, typesById, refresh }) 
         el('tbody', {}, rows))));
 }
 
-// لج فرضیه: پنج اسنپ‌شات آخر از رویدادهای پرونده، با نشان جابه‌جایی رتبه
 function hypothesisLogSection(events) {
   const logs = (events ?? [])
     .filter((e) => e.status === 'completed' && e.payload?.fingerprint)
@@ -1022,7 +1011,6 @@ function hypothesisLogSection(events) {
     el('div', { class: 'clx-hyplog' }, ...rows));
 }
 
-// ترکیب متن هدف از چهار پرسش SMART — حداقل «رفتار قابل‌مشاهده» لازم است
 function composeSmartGoal(v) {
   const behavior = String(v?.behavior ?? '').trim();
   if (!behavior) return null;
@@ -1036,7 +1024,6 @@ function composeSmartGoal(v) {
   return text;
 }
 
-// ساخت مسیر با نویسندهٔ هدف SMART: ثبت با هدف یا پرش («ثبت بدون هدف»)
 function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refresh }) {
   const proceed = async (goal) => {
     try {
@@ -1066,41 +1053,6 @@ function openPathCreateWithGoal({ student, targetKey, targetTitle, action, refre
     }
   });
 
-  // جعبهٔ «مدخل‌های مرجع این هدف» — پشتوانهٔ علمی در نقطهٔ تصمیم؛ اطلاع‌رسانی با دو اکشن کوچک (بدون بلوک همیشه‌باز):
-  // «متن مرجع» (مودال ریدر) و لینک «همهٔ مدخل‌ها» (نمای کتابخانه — هم‌قرارداد entryTargetHash).
-  // افزودن کارت مرجع در جلسات جدا انجام می‌شود و خطای این جعبه مسیر ثبت هدف را نمی‌بندد.
-  const refContent = el('div', { class: 'cell-sub' }, 'در حال بررسی کتابخانهٔ مداخلات…');
-  form.appendChild(el('div', { class: 'field span-2' },
-    el('div', { class: 'field__label' }, 'مدخل‌های مرجع این هدف'),
-    refContent));
-  void (async () => {
-    let items = [];
-    let failed = false;
-    try {
-      const res = await api.get(`/api/library/suggest${qs({ target_key: targetKey, limit: 3 })}`);
-      items = res.data ?? [];
-    } catch { failed = true; /* جعبهٔ اطلاع‌رسانی — شکست fetch ثبت هدف را مسدود نمی‌کند */ }
-    if (!refContent.isConnected) return;
-    if (failed) { refContent.textContent = 'نمایش مدخل‌های مرجع ناموفق بود.'; return; }
-    if (!items.length) { refContent.textContent = 'برای این هدف هنوز مدخلی ثبت نشده.'; return; }
-    refContent.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)', alignItems: 'flex-start' } },
-      ...items.map((s) => el('div', { class: 'exb-grades' },
-        el('b', {}, s.title),
-        // «متن مرجع»: مودال ریدر با fetch by-key — ماژول پیکر/ریدر با import داینامیک (بودجهٔ بوت دست نمی‌خورد)
-        el('button', { class: 'btn btn--ghost btn--sm', type: 'button',
-          title: 'مشاهدهٔ متن کامل مرجع در کتابخانهٔ مداخلات',
-          onclick: async () => {
-            try {
-              const lp = await import('./library-pick.js'); // الگوی lazyView — مصرف فقط داخل هندلر
-              lp.openEntryReaderByKey(s.key);
-            } catch (err) { toastError(err); }
-          } }, icon('book', 11), 'متن مرجع'),
-        // «همهٔ مدخل‌ها»: نمای کتابخانه — هم‌قرارداد entryTargetHash (مقصد واحد #/library)
-        el('button', { class: 'linklike', type: 'button',
-          style: { fontSize: 'var(--fs-xs)', cursor: 'pointer', background: 'none', border: 'none', color: 'var(--primary)', padding: '0' },
-          onclick: async () => { location.hash = (await import('./library-pick.js')).entryTargetHash(); } },
-          'همهٔ مدخل‌ها')))));
-  })();
 }
 
 function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, basis }) {
@@ -1120,14 +1072,12 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
               confirmLabel: 'تأیید و فعال‌سازی'
             });
             if (!ok) return;
-            // نویسندهٔ هدف SMART: ثبت با هدف یا پرش («ثبت بدون هدف»)
             openPathCreateWithGoal({ student, targetKey: h.targetKey, targetTitle: h.targetTitle, action: 'confirm', refresh });
           }
         }, icon('check', 15), 'تأیید و فعال‌سازی مسیر'),
         el('button', {
           class: 'btn btn--soft btn--sm',
           onclick: () => {
-            // نویسندهٔ هدف SMART برای ثبت پیشنهاد هم
             openPathCreateWithGoal({ student, targetKey: h.targetKey, targetTitle: h.targetTitle, action: 'suggest', refresh });
           }
         }, icon('clock', 15), 'ثبت پیشنهاد — بازبینی بعداً')
@@ -1140,7 +1090,6 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
         el('span', { class: 'clx-hyp__rank' }, fa(rank)),
         el('strong', { class: 'clx-hyp__title' }, h.targetTitle),
         el('span', { class: `badge ${CONFIDENCE_BADGE[h.confidence] ?? 'badge--neutral'}` }, `اطمینان ${h.confidence}`),
-        // بج «نیاز به رد استثنا»: مالک پررنگ فعال است؛ تصمیم مسدود نیست ولی منصفانه دیرتر می‌شود
         h.needsExclusionRuling
           ? el('span', { class: 'badge badge--accent clx-excl-badge', title: EXCLUSION_META.rulingHint }, icon('shield', 13), EXCLUSION_META.rulingBadge)
           : null,
@@ -1151,7 +1100,6 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
         countChip('ناقص', cs.partial, 'badge--warning'),
         countChip('بررسی', cs.unknown, 'badge--info'),
         countChip('رد', cs.notMet, 'badge--neutral'),
-        // کسر رتبهٔ وزن‌دار مالک‌های استثنایی همین فرضیه
         h.exclusionPenalty
           ? el('span', { class: 'badge badge--warning', title: EXCLUSION_META.penaltyHint }, `${EXCLUSION_META.penaltyLabel}: ${fa(h.exclusionPenalty)}`)
           : null
@@ -1164,11 +1112,9 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
       h.evidenceFa?.length ? el('div', { class: 'clx-sub' },
         el('div', { class: 'clx-sub__title' }, 'شواهد:'),
         iconList(h.evidenceFa, 'check', 'ok')) : null,
-      // مالک‌های استثنایی مرتبط با همین فرضیه
       h.exclusionsFa?.length ? el('div', { class: 'clx-sub' },
         el('div', { class: 'clx-sub__title' }, icon('shield', 14), 'مالک‌های استثنایی این فرضیه:'),
         iconList(h.exclusionsFa, 'alert', 'diff')) : null,
-      // مبنای پیشنهاد (اگر — آنگاه) از قواعد فعالِ دادهٔ پرونده
       basis?.rules?.length ? el('div', { class: 'clx-sub' },
         el('div', { class: 'clx-sub__title' }, icon('zap', 14), BASIS_META.suggestTitle),
         iconList(basis.rules.map((r) => `اگر ${r.ifFa} ← آنگاه ${r.thenFa} (منبع: ${r.sourceFa})`), 'zap', 'diff')) : null,
@@ -1185,7 +1131,6 @@ function hypothesisCard(h, rank, { student, paths, canDecide, refresh, conv, bas
         iconList(h.differentialsFa, 'compass', 'diff')) : null,
       livePath
         ? el('div', { class: 'clx-livenote' }, icon('eye', 14),
-            // زبان «لایه» از رابط کاربری حذف شد؛ ارجاع فقط به بخش «مداخله»
             `برای این هدف مسیر «${PATH_STATUS_LABEL[livePath.status]}» ثبت است — تصمیم در بخش «مداخله» همین تب، فهرست مسیرهای طرح درمان.`)
         : null,
       actions
@@ -1231,7 +1176,6 @@ function criteriaGroups(criteria, ranked) {
                   ),
                   el('td', {},
                     el('span', { class: `badge ${st.cls}` }, st.label),
-                    // مالک استثنایی فعال روی همین ملاک (معمولاً ملاک D)
                     ...(c.exclusionsFa?.length
                       ? [el('div', { class: 'clx-crit__excl' }, ...c.exclusionsFa.map((x) => el('span', { class: 'badge badge--warning' }, x)))]
                       : [])),
@@ -1384,7 +1328,7 @@ function pathBand(p) {
   const steps = p.steps ?? [];
   if (!steps.length) return null;
   const doneCount = steps.filter((s) => s.doneAt).length;
-  return el('div', { class: 'path-band', role: 'progressbar', title: `نوار مداخله — ${fa(doneCount)} از ${fa(steps.length)} سگمنت`, 'aria-label': `پیشروی مسیر — ${fa(doneCount)} از ${fa(steps.length)} جلسه`, 'aria-valuemin': '0', 'aria-valuemax': String(steps.length), 'aria-valuenow': String(doneCount) }, /* S4-18 */
+  return el('div', { class: 'path-band', role: 'progressbar', title: `نوار مداخله — ${fa(doneCount)} از ${fa(steps.length)} سگمنت`, 'aria-label': `پیشروی مسیر — ${fa(doneCount)} از ${fa(steps.length)} جلسه`, 'aria-valuemin': '0', 'aria-valuemax': String(steps.length), 'aria-valuenow': String(doneCount) },
     ...steps.map((s) => el('div', {
       class: `path-band__seg${s.doneAt ? ' is-done' : ''}`,
       title: `${s.title}${s.doneAt ? ' — انجام‌شده' : ''}`
@@ -1392,7 +1336,6 @@ function pathBand(p) {
   );
 }
 
-// پیش‌نمایش کارتِ پیوسته (کارتِ لینک‌دار → رکورد زندهٔ «کارت‌های آماده» — )
 async function openLinkedExercisePreview(exerciseId) {
   let ex;
   try {
@@ -1405,7 +1348,7 @@ async function openLinkedExercisePreview(exerciseId) {
   const downloadFile = async (f) => {
     try {
       const url = f?.id ? `/api/exercises/${ex.id}/files/${f.id}` : `/api/exercises/${ex.id}/file`;
-      const res = await fetch(url); /* ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست هم‌مبدأ — هدر Bearer دستی حذف شد */
+      const res = await fetch(url);
       if (!res.ok) throw new Error('دریافت فایل ناموفق بود');
       const blob = await res.blob();
       const objUrl = URL.createObjectURL(blob);
@@ -1417,7 +1360,7 @@ async function openLinkedExercisePreview(exerciseId) {
     } catch (err) { toastError(err); }
   };
   openModal({
-    title: 'کارت پیوسته به کتابخانه',
+    title: 'کارت پیوسته به بانک تمرین‌ها',
     body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
       el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
         el('b', {}, ex.title),
@@ -1428,18 +1371,14 @@ async function openLinkedExercisePreview(exerciseId) {
       ...(files.length ? files.map((f) => el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
         el('span', { class: 'cell-sub' }, f.filename),
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => downloadFile(f) }, icon('download', 12), 'دانلود'))) : []),
-      el('div', { class: 'cell-sub' }, 'متن کارت در جلسه، اسنپ‌شاتِ عنوان در لحظهٔ درج است — تغییر نام کارت در کتابخانه، کارت‌های قبلی را نمی‌شکند.'))
+      el('div', { class: 'cell-sub' }, 'متن کارت در جلسه، اسنپ‌شاتِ عنوان در لحظهٔ درج است — تغییر نام کارت در بانک تمرین‌ها، کارت‌های قبلی را نمی‌شکند.'))
   });
 }
 
-// بازخورد میدان برای مدخل کتابخانه از روی کارت جلسهٔ انجام‌شده — بستن حلقهٔ «بازخورد از جلسهٔ انجام‌شده».
-// برچسب سنجه از متن کارت پراپ (پیشوند «پراپ:» برداشته می‌شود) برای پیش‌پرکردن فرم
 function probeMetricFromCard(text) {
   return String(text ?? '').replace(/^\s*پراپ\s*[:：]\s*/, '').trim().slice(0, 40);
 }
 
-// پنل «پیشروی پراپ»: fetch تنبل (اولین باز شدن)، فرم ثبت برای مدیر/درمانگرِ مسئول،
-// کارت روند با خط ملاک، داوری روند و بج تسلط. ملاک پیش‌فرض ۸۰٪ و با ورودی عددی عوض می‌شود (?threshold=).
 function pathProbesPanel(p, { sessions, canManage, refresh }) {
   const VERDICT_BADGE = {
     improving: 'badge--success',
@@ -1451,7 +1390,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
   };
 
   let threshold = 80;
-  let state = null; // { metrics, total } از GET /probes
+  let state = null;
   let selectedMetric = null;
   let loaded = false;
 
@@ -1468,7 +1407,6 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     el('option', { value: '' }, 'بدون اتصال به جلسه'),
     ...sessions.map((s) => el('option', { value: s.id }, `جلسهٔ ${fa(s.ord)} — ${s.title.slice(0, 34)}`)));
 
-  // واحد خودکار: انتخاب سنجه از پیش‌فرض‌ها، واحد را پر می‌کند (دستی هم قابل ویرایش)
   metricInput.addEventListener('input', () => {
     const preset = PATH_PROBE_METRIC_PRESETS.find((m) => m.metric === metricInput.value.trim());
     if (preset) unitInput.value = preset.unit;
@@ -1506,7 +1444,6 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     const th = s.mastery.threshold;
     const pts = s.points.map((pt) => ({ x: formatJalaliShort(tehranYmdOfIso(pt.takenAt)), y: pt.value }));
     const yHi = Math.max(...s.points.map((pt) => pt.value), th);
-    // خط هدف: از خط پایه با گام هفتگی ثابت (ملاک − پایه)/۶ هفته تا آخرین داده؛ فقط برای ترسیم
     let goalLine = null;
     if (pts.length > 1 && th > pts[0].y) {
       const days = (new Date(s.points[s.points.length - 1].takenAt) - new Date(s.points[0].takenAt)) / 864e5;
@@ -1548,7 +1485,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
       const v = Number(thresholdInput.value);
       if (!Number.isFinite(v) || v < 1 || v > 100) { thresholdInput.value = String(threshold); return; }
       threshold = v;
-      await load(); // ملاک عوض شد: با ?threshold= دوباره خوانده می‌شود
+      await load();
     });
     bodyBox.replaceChildren(
       el('div', { class: 'path-probes__toolbar' }, metricPick, thresholdPickRow(thresholdInput)),
@@ -1586,7 +1523,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
     if (dateInput.value.trim()) {
       const gYmd = parseJalaliInput(dateInput.value);
       if (!gYmd) { toast('تاریخ را به شکل ۱۴۰۴/۰۵/۱۲ وارد کنید'); dateInput.focus(); return; }
-      payload.taken_at = tehranDayRange(gYmd).start; // پراپِ تاریخ‌دار در ابتدای همان روز تهران ثبت می‌شود
+      payload.taken_at = tehranDayRange(gYmd).start;
     }
     if (sessionSel.value) payload.session_id = sessionSel.value;
     submitBtn.disabled = true;
@@ -1595,7 +1532,7 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
       toast('پراپ ثبت شد', 'success');
       valueInput.value = '';
       await load();
-      refresh(); // شمارش/بج سرستون کارت هم به‌روز شود
+      refresh();
     } catch (err) { toastError(err); }
     finally { submitBtn.disabled = false; }
   });
@@ -1623,7 +1560,6 @@ function pathProbesPanel(p, { sessions, canManage, refresh }) {
 
   return {
     el: details,
-    // «ثبت نتیجه» روی کارت پراپ: باز کردن پنل + پیش‌پرکردن سنجه از متن کارت
     openWith(metric) {
       details.open = true;
       if (metric) {
@@ -1649,7 +1585,6 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
   };
   const STATUS_LABEL = { planned: 'برنامه‌ریزی‌شده', done: 'انجام‌شده', skipped: 'رد‌شده' };
 
-  // ساخت/ویرایش جلسه با ویرایشگر کارت: هدف + معیار تسلط + (نتیجه در ویرایش) + کارت‌ها
   function openSessionModal(s = null) {
     const isEdit = Boolean(s);
     const titleInput = el('input', { class: 'input', placeholder: 'مثلاً: جلسهٔ ۱ — آشنایی و خط‌مایهٔ خواندن' });
@@ -1660,7 +1595,6 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
     critTa.value = s?.criterion ?? '';
     const outcomeTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'نتیجهٔ جلسه پس از اجرا — پراپ/مشاهدهٔ درمانگر' });
     outcomeTa.value = s?.outcome ?? '';
-    // چک‌لیست وفاداری اجرا (فقط در ویرایش جلسه — مال جلسهٔ انجام‌شده است)
     const FIDELITY_ITEMS = [
       { key: 'protocol', label: 'پروتکل کامل اجرا شد' },
       { key: 'homework', label: 'تمرین خانگی تنظیم شد' },
@@ -1688,7 +1622,6 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       };
       if (isEdit) payload.outcome = outcomeTa.value.trim() || null;
       if (isEdit && fidelityBoxes) {
-        // وفاداری اجرا همیشه با ذخیرهٔ جلسهٔ انجام‌شده می‌آید (سه بولی)
         payload.fidelity = Object.fromEntries(fidelityBoxes.map((f) => [f.key, f.cb.checked]));
       }
       saveBtn.disabled = true;
@@ -1722,14 +1655,12 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
     });
   }
 
-  // تیک کارت — بدون باز کردن مودال؛ همان لحظه در جلسه علامت می‌خورد
   async function toggleCardDone(s, card) {
     const items = (s.items ?? []).map((it) => ({
       type: it.type,
       text: it.text,
       done: it === card ? !it.done : Boolean(it.done),
       link_id: it.linkId ?? null,
-      entry_key: it.entryKey ?? null // پیوند مدخل کتابخانه در PATCH پاک نشود — حلقهٔ بازخورد از جلسهٔ انجام‌شده
     }));
     try {
       await api.patch(`/api/clinical-paths/${p.id}/sessions/${s.id}`, { items });
@@ -1740,7 +1671,6 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
   const rowsBox = el('div', { class: 'path-sessions__rows' });
   let dragRow = null;
 
-  // پنل پیشروی پراپ؛ قبل از ساخت ردیف‌ها ساخته می‌شود تا «ثبت نتیجه» کارت‌های پراپ به آن دسترسی داشته باشد
   const probesPanel = pathProbesPanel(p, { sessions, canManage, refresh });
 
   const rows = sessions.map((s) => {
@@ -1759,16 +1689,9 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
         el('span', { class: `path-session__item path-session__item--${it.type}` },
           el('b', {}, `${SESSION_ITEM_LABELS[it.type] ?? it.type}:`), ' ', it.text),
         it.linkId
-          ? el('button', { class: 'plan-chip-link', type: 'button', title: 'کارت پیوسته به کتابخانه — باز کردن پیش‌نمایش',
-              onclick: () => openLinkedExercisePreview(it.linkId) }, icon('link', 11), 'کتابخانه')
+          ? el('button', { class: 'plan-chip-link', type: 'button', title: 'کارت پیوسته به بانک تمرین‌ها — باز کردن پیش‌نمایش',
+              onclick: () => openLinkedExercisePreview(it.linkId) }, icon('link', 11), 'بانک تمرین‌ها')
           : null,
-        // «فعالیت» روی کارت مرجع کتابخانه (entryKey): صفحهٔ کامل فعالیت با همهٔ اطلاعات اجرا — هم‌قرارداد چیپ‌های plan-cards
-        it.entryKey
-          ? el('button', { class: 'plan-chip-link', type: 'button',
-              title: 'باز کردن صفحهٔ کامل فعالیت — متن مرجع و همهٔ اطلاعات اجرا',
-              onclick: () => { location.hash = '#/library/' + it.entryKey; } }, icon('book', 11), 'فعالیت')
-          : null,
-        // «ثبت نتیجه» روی کارت پراپ: باز کردن پنل پیشروی + پیش‌پرکردن سنجه از متن کارت
         it.type === 'probe' && canManage
           ? el('button', { class: 'btn btn--ghost btn--sm path-probes__cardbtn', type: 'button',
               title: 'ثبت اندازه‌گیری این پراپ در پایش پیشروی',
@@ -1811,14 +1734,13 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
     );
   });
 
-  // درگ‌ودراپ جلسات؛ رهاسازی = یک فراخوان reorder روی سرور
   if (canManage && sessions.length > 1) {
     for (const row of rows) {
       row.addEventListener('dragstart', (e) => {
         dragRow = row;
         row.classList.add('is-dragging');
         e.dataTransfer.effectAllowed = 'move';
-        try { e.dataTransfer.setData('text/plain', 'path-session'); } catch { /* اجباری نیست */ }
+        try { e.dataTransfer.setData('text/plain', 'path-session'); } catch {}
       });
       row.addEventListener('dragend', () => { row.classList.remove('is-dragging'); });
       row.addEventListener('dragover', (e) => {
@@ -1831,7 +1753,7 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       row.addEventListener('drop', async (e) => {
         e.preventDefault();
         const orderedIds = [...rowsBox.querySelectorAll('.path-session')].map((r) => r.dataset.id);
-        if (orderedIds.join() === sessions.map((s) => s.id).join()) return; // ترتیب عوض نشد
+        if (orderedIds.join() === sessions.map((s) => s.id).join()) return;
         try {
           await api.post(`/api/clinical-paths/${p.id}/sessions/reorder`, { session_ids: orderedIds });
           toast('ترتیب جلسات ذخیره شد', 'success');
@@ -1861,7 +1783,6 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
         icon('clock', 13), `جلسهٔ بعد: ${fa(planned[0].ord)} — ${planned[0].title}`)
     : null;
 
-  // لینک «گزارش دوره»: گزارش چاپی تجمیعی همین طرح درمان (جلسات، کارت‌ها، نتیجه‌ها)
   const reportBtn = student?.id
     ? el('button', {
         class: 'btn btn--soft btn--sm',
@@ -1879,7 +1800,7 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
     emptyLine,
     rowsBox,
     nextLine,
-    probesPanel.el // پنل پیشروی پراپ (fetch تنبل روی باز شدن)
+    probesPanel.el
   );
 }
 
@@ -1943,7 +1864,6 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
   const decisions = decisionButtons(p, { student, refresh, canDecide });
   if (decisions) footer.push(decisions);
 
-  // زنجیرهٔ «مبنا ← هدف ← معیار» روی کارت مسیر + برچسب «بدون هدف اندازه‌پذیر»
   const liveBasis = (insights?.basis ?? []).find((b) => b.targetKey === p.targetKey) ?? null;
   const chainBasis = p.goalBasis?.rules?.length
     ? p.goalBasis.rules.map((r) => r.ifFa).join(' · ')
@@ -2008,14 +1928,12 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
         el('strong', { class: 'clx-hyp__title' }, icon('target', 16), p.targetTitle),
         el('span', { class: `badge ${PATH_STATUS_BADGE[p.status] ?? 'badge--neutral'}` }, PATH_STATUS_LABEL[p.status] ?? p.status),
         p.templateTitle ? el('span', { class: 'badge badge--info', title: 'این مسیر از قالب سیستمی ساخته شده است' }, `قالب: ${p.templateTitle}`) : null,
-        // بج تسلط پراپ از probeSummary فهرست مسیر (بدون فراخوان اضافه)
         p.probeSummary?.masteredMetric
           ? el('span', { class: 'badge badge--success', title: `ملاک ۸۰٪ در دو جلسهٔ پیاپی — سنجهٔ «${p.probeSummary.masteredMetric}»` }, icon('medal', 12), 'تسلط پراپ')
           : null,
         el('span', { class: 'cell-sub' }, `ثبت: ${formatJalaliDateTime(p.createdAt)}`)
       ),
       engineLine,
-      // بج «بدون هدف اندازه‌پذیر» + زنجیرهٔ مبنا ← هدف ← معیار
       noGoalBadge,
       chainBlock,
       decisionLine,
@@ -2044,8 +1962,6 @@ function protocolStrip(protoCardNode) {
     steps);
 }
 
-/* ۱.۲۷.۶۴ — موج ۳ «گزارش از دل گام»: محاسبهٔ گام‌ها در ماژول خالص profile/therapy-line.js —
-   اینجا فقط دادهٔ همین رندرر به آن داده می‌شود و نتیجه با onTherapyLine به نما می‌رود (تک‌منبع). */
 export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
   const canDecide = canDecideFor(student);
 
@@ -2055,19 +1971,19 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
     let insights = null;
     let paths = [];
     let anamnesisTypeId = null;
-    let typesById = new Map(); // — کلید → تعریف نوع (فرم‌های نتایج/وکسلر/توانبخشی)
-    let gates = null; // — گیت‌های شناسایی + فاز/پروتکل
-    let otProfile = null; // — پروفایل چک‌لیست ۷ حیطه‌ای (فقط MODE_OT واکشی می‌شود — )
-    let otProgress = null; // — پیشرفت جلسه‌به‌جلسه (فقط MODE_OT واکشی می‌شود)
-    let skillsMode = SKILL_MODE_SLD; // — حالت مرحلهٔ ۴؛ درست زیر از گیت‌ها/مسیر حل می‌شود
-    let events = []; // — پاسخ واحد /case-events؛ ردیف‌های مراحل ۱/۲/۴ از همین می‌آید (GET رشد نمی‌کند)
-    let plan = null; // — پلن پیشنهادی چک‌لیست (T3/) — کارت مرحلهٔ وکسلر
+    let typesById = new Map();
+    let gates = null;
+    let otProfile = null;
+    let otProgress = null;
+    let skillsMode = SKILL_MODE_SLD;
+    let events = [];
+    let plan = null;
     try {
       const [insRes, pathRes, gatesRes, planRes] = await Promise.all([
         api.get(`/api/students/${student.id}/clinical-insights`),
         api.get(`/api/students/${student.id}/clinical-paths`).catch(() => ({ data: [] })),
         api.get(`/api/students/${student.id}/clinical-gates`).catch(() => null),
-        api.get(`/api/students/${student.id}/checklist-plan`).catch(() => null) // T3 — پیشنهاد پلن (خواندن ارزان و قطعی)
+        api.get(`/api/students/${student.id}/checklist-plan`).catch(() => null)
       ]);
       insights = insRes.data;
       paths = pathRes.data ?? [];
@@ -2088,7 +2004,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         typesById = new Map(types.map((t) => [t.key, t]));
       } catch { anamnesisTypeId = null; }
       try {
-        events = (await api.get(`/api/students/${student.id}/case-events?limit=200`)).data ?? []; // : حد پیش‌فرض ۵۰ تاریخچه را بی‌صدا می‌بُرید
+        events = (await api.get(`/api/students/${student.id}/case-events?limit=200`)).data ?? [];
       } catch { events = []; }
     } catch (err) {
       box.replaceChildren(emptyState({
@@ -2101,8 +2017,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
 
     const refresh = () => { load(); };
 
-    // کلیدهای چک‌لیست خانواده/معلم از خود تعریف نوع‌ها خوانده می‌شود، نه فهرست هاردکد؛
-    // هیچ فرم پرشدهٔ خانواده/معلم از ردیف‌های مرحلهٔ رفتاری جا نمی‌ماند
     const staticChecklistKeys = [...SCREEN_KEYS, ...SPECIFIC_KEYS];
     const dynamicChecklistKeys = [];
     for (const [k, t] of typesById) {
@@ -2113,8 +2027,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
     }
     const checklistAllKeys = [...staticChecklistKeys, ...dynamicChecklistKeys];
 
-    /* ۱.۲۷.۶۴ — موج ۳: گام‌های واقعی همین پرونده بی‌درنگ به نما گزارش می‌شود — نوار sticky هاب
-       چیپ‌های «از دل گام» را با همان دادهٔ همین رندرر می‌سازد (صفر fetch تازه، تک‌منبع) */
     if (typeof onTherapyLine === 'function') {
       try {
         onTherapyLine(therapyLineOf({
@@ -2122,10 +2034,10 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
           checklistKeys: checklistAllKeys,
           probeTypeKeys: PROBE_AREAS.map((a) => a.typeKey)
         }));
-      } catch { /* نما مقاوم است */ }
+      } catch {}
     }
 
-    const openEventDetailOf = async (e) => { // ردیف‌ها کلیک‌پذیر
+    const openEventDetailOf = async (e) => {
       try {
         const full = (await api.get(`/api/case-events/${e.id}`)).data;
         openCaseEventDetail(full, { onChanged: refresh });
@@ -2156,11 +2068,11 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
     const hasRanked = (insights.ranked?.length ?? 0) > 0;
 
     const stateOf = (key) => {
-      if (phase === 'intervention') return key === 'intervention' ? 'current' : 'done'; // آرشیو مراحل ۱–۵
+      if (phase === 'intervention') return key === 'intervention' ? 'current' : 'done';
       if (key === 'intervention') return skillsMode === SKILL_MODE_OT ? 'todo' : 'locked';
       const g = gateByKey(key);
       if (key === 'needs') return g?.done ? 'needsDone' : (currentKey === key ? 'current' : 'todo');
-      if (key === 'wechsler' && wechslerEmpty) return 'noData'; // §5 — بدون بازشدن خودکار
+      if (key === 'wechsler' && wechslerEmpty) return 'noData';
       if (g?.done) return 'done';
       return currentKey === key ? 'current' : 'todo';
     };
@@ -2268,7 +2180,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
           if (isRehabCase) {
             const fx = rehabFxEventOf(events, typesById);
             if (fx?.analysis?.score != null) stats.push(statItem(ST.skillsFx, `${fa(Number(fx.analysis.score))} از ${fa(6)}`));
-            // آمار چک‌لیست ۷ حیطه‌ای (خودِ طرح درمان) زیر «ارزیابی عملکردی» نمی‌نشیند — به بخش مداخله رفت
             return stats;
           }
           const cov = gates?.otCoverage ?? null;
@@ -2297,7 +2208,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
       },
       intervention: () => {
         const stats = [];
-        // در مسیر توانبخشی چک‌لیست ۷ حیطه‌ای خودش طرح درمان است؛ آمارش کنار کارت چک‌لیست در همین بخش می‌نشیند
         if (skillsMode === SKILL_MODE_OT && isRehabCase) {
           const cov = gates?.otCoverage ?? (otProfile?.totals ? { scored: otProfile.totals.scored, total: otProfile.totals.total } : null);
           if (cov?.total) stats.push(statItem(ST.skillsCoverage, `${fa(cov.scored)} از ${fa(cov.total)}`));
@@ -2320,7 +2230,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         }
         if (stepsTotal) stats.push(statItem(ST.pathSteps, `${fa(stepsDone)} از ${fa(stepsTotal)}`));
         stats.push(countStat(ST.pathSessions, planned));
-        // آماری که پیش‌تر در سرگروه «لایهٔ ۲» می‌نشست به خودِ بخش مداخله آمد (بدون زبانِ لایه)
         const activePaths = paths.filter((p) => p.status === 'active').length;
         const masteredN = paths.filter((p) => p.probeSummary?.masteredMetric).length;
         const nextPlanned = paths
@@ -2333,7 +2242,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
       }
     };
 
-    const anamRows = eventRowsBlock({ events, typesById, keys: [ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY], cap: 1, expandable: false, onOpen: openEventDetailOf }); // — T4: v3 + تاریخچهٔ v2
+    const anamRows = eventRowsBlock({ events, typesById, keys: [ANAMNESIS_KEY, ANAMNESIS_LEGACY_KEY], cap: 1, expandable: false, onOpen: openEventDetailOf });
     const checklistRows = eventRowsBlock({ events, typesById, keys: checklistAllKeys, cap: 6, expandable: true, onOpen: openEventDetailOf });
     const resultsRows = eventRowsBlock({ events, typesById, keys: [RESULTS_KEY], cap: 6, expandable: true, onOpen: openEventDetailOf });
 
@@ -2357,12 +2266,11 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
           crits)
       : null;
     const seenBlock = seenChipsBlock(insights);
-    const exclStrip = hasData ? exclusionsStrip(insights) : null; // نوار مالک‌های فعال
+    const exclStrip = hasData ? exclusionsStrip(insights) : null;
     const synthesis = await synthesisSection({
       student, formulation, insights, gates, canDecide, refresh, plan,
       engineDetails: [critsSection, hypotheses, exclStrip, seenBlock].filter(Boolean)
     });
-    // جدول افتراق و لج فرضیه: دو بخش مستقل در مرحلهٔ ۵ (جمع‌بندی) برای دیده‌شدن
     const diffSection = hasData ? differentialSection({ student, insights, events, typesById, refresh }) : null;
     const logSection = hypothesisLogSection(events);
 
@@ -2396,7 +2304,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
     const otCard = skillsMode === SKILL_MODE_OT && otProfile
       ? otChecklistCard({
           student, profile: otProfile, canDecide, refresh,
-          scrollTarget: true, // fix — لنگر اسکرول CTA مرحلهٔ ۴؛ کارت حالا همیشه در تب مداخله است
+          scrollTarget: true,
           protocolLabel: otProtocolLabel,
           priorityDomains: otPriorityDomains
         })
@@ -2437,7 +2345,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         const body = [];
         if (!checklistRows.count && !(gates?.suspicion?.decided)) body.push(el('div', { class: 'cell-sub' }, SM.behavioral.emptyHint));
         const sus = suspicionBlock({ student, gates, typesById, canDecide, refresh });
-        if (sus) body.push(sus); // فقط با سیگنال/تصمیم؛ بدون بلوک خالی
+        if (sus) body.push(sus);
         if (checklistRows.node) body.push(checklistRows.node);
         if (!g?.done) {
           const cta = gateActionOf(g, stageCtx);
@@ -2474,7 +2382,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
               ? (isRehabCase ? SM.protocol.monitoringMovedRehab : SM.protocol.monitoringMoved)
               : SM.protocol.monitoringMoved));
           if (!isRehabCase && !g?.detail) body.push(el('div', { class: 'cell-sub' }, SM.skills.emptyHint));
-          body.push(seenChipsBlock(insights)); // تنها جای چیپ‌های «چه فرم‌هایی آمده» در مرحلهٔ ۴
+          body.push(seenChipsBlock(insights));
           if (!g?.done) {
             const cta = gateActionOf(g, stageCtx);
             if (cta) body.push(el('div', { class: 'clx-actions' }, cta));
@@ -2484,7 +2392,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         body.push(probeAssessSection({ student, events, typesById, canDecide, refresh }));
         const readCore = readCoreChipCard({ student, events, typesById, canDecide, refresh });
         if (readCore) body.push(readCore);
-        body.push(seenChipsBlock(insights)); // تنها جای چیپ‌های «چه فرم‌هایی آمده» در مرحلهٔ ۴
+        body.push(seenChipsBlock(insights));
         if (resultsRows.node) body.push(resultsRows.node);
         if (!g?.done) {
           const cta = gateActionOf(g, stageCtx);
@@ -2495,9 +2403,9 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
       needs: () => {
         const body = [];
         if (synthesis) body.push(synthesis);
-        if (diffSection) body.push(diffSection); // افتراق سه‌سطری
-        if (logSection) body.push(logSection); // لج فرضیه
-        if (connections.length) body.push(connectionsSection(connections)); // MOVE از کارت وکسلر → مرحلهٔ ۵
+        if (diffSection) body.push(diffSection);
+        if (logSection) body.push(logSection);
+        if (connections.length) body.push(connectionsSection(connections));
         if (!body.length) body.push(el('div', { class: 'cell-sub' }, SM.needs.emptyHint));
         return body;
       },
@@ -2562,7 +2470,7 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
       const byId = new Map(sections.map((s) => [s.id, s]));
       openIds = persisted.filter((id) => {
         const s = byId.get(id);
-        return Boolean(s) && !s.classList.contains('is-locked'); // R5 — بخش قفل‌شده بازیابی نمی‌شود
+        return Boolean(s) && !s.classList.contains('is-locked');
       });
     }
     if (!openIds.length) {
@@ -2574,9 +2482,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
       if (openIds.includes(s.id)) { s.open = true; syncAria(s); }
     }
 
-    // مدل دولایه (قرارداد design.md §۳) پشت صحنه ماند (داده و منطق)، ولی ظاهر یک
-    // آکاردئون پیوسته است: نه دکمهٔ «لایهٔ ۱/لایهٔ ۲»، نه نوار سفر، نه برچسب لایه.
-    // بخش کشویی «مداخله» خودش حامل لایهٔ ۲ است؛ پل لایهٔ ۱ → لایهٔ ۲ از CTA کارت فرضیه انجام می‌شود.
     const flow = el('div', { class: 'clxacc-flow' }, ...sections);
 
     flow.addEventListener('toggle', (e) => {
@@ -2584,7 +2489,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
       if (!(d instanceof HTMLDetailsElement) || !d.matches('details[data-clxacc]')) return;
       syncAria(d);
       if (d.dataset.clxaccLevel === 'top') {
-        // با حذف سرگروه‌های لایه، بخش‌ها دوباره فرزند مستقیمِ flow هستند
         saveOpenIds(student.id, [...flow.querySelectorAll('details[data-clxacc][data-clxacc-level="top"][open]')].map((x) => x.id));
       }
     }, true);
@@ -2619,7 +2523,6 @@ export async function renderClinicalTab(box, { student, onTherapyLine } = {}) {
         el('div', { class: 'card__title', style: { display: 'flex', alignItems: 'center', gap: '6px' } },
           icon('brain', 17), 'تفسیر بالینی'),
         el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
-          // نه بج فاز، نه نوار سفر: ترتیب بخش‌ها خودش روند را نشان می‌دهد
           pathwayChip(student.pathway) ?? el('span', { class: 'badge badge--neutral', title: 'مسیر پرونده هنوز تعیین نشده — پیش‌فرض: مسیر اختلال یادگیری' }, 'مسیر: تعیین‌نشده'),
           protocolChip(protocol),
           ...profileChips,

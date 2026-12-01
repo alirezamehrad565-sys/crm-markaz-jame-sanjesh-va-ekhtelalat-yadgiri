@@ -52,7 +52,7 @@ function tagBadges(doc, requestOfId) {
 }
 
 export function openDocRequestModal(student, { onSent } = {}) {
-  const pickedRecipients = new Set(['family']); // — خانواده پیش‌فرض؛ معلم به‌اختیار
+  const pickedRecipients = new Set(['family']);
   const pickedTags = new Set();
 
   const recipientChips = DOC_RECIPIENTS.map((r) => {
@@ -90,7 +90,7 @@ export function openDocRequestModal(student, { onSent } = {}) {
         type: 'button',
         class: 'chip is-active',
         title: 'حذف تگ دلخواه',
-        'aria-pressed': 'true', /* S6-23 خانواده */
+        'aria-pressed': 'true',
         'aria-label': `حذف تگ ${t}`,
         onclick: () => {
           pickedTags.delete(t);
@@ -208,7 +208,7 @@ function openDocPreviewModal(doc) {
   (async () => {
     stage.replaceChildren(el('span', { class: 'exb-preview__status' }, 'در حال دریافت پیش‌نمایش…'));
     try {
-      const res = await fetch(docFileUrl(doc)); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+      const res = await fetch(docFileUrl(doc));
       if (!res.ok) throw new Error(`دریافت فایل ناموفق بود (کد ${fa(res.status)})`);
       const blob = await res.blob();
       const objUrl = URL.createObjectURL(blob);
@@ -237,7 +237,7 @@ function openDocPreviewModal(doc) {
 
 export async function openDocDownload(doc) {
   try {
-    const res = await fetch(docFileUrl(doc)); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+    const res = await fetch(docFileUrl(doc));
     if (!res.ok) throw new Error('دریافت فایل ناموفق بود');
     const blob = await res.blob();
     const objUrl = URL.createObjectURL(blob);
@@ -255,7 +255,7 @@ function docThumb(doc) {
   const mime = resolvedMime(doc);
   const stage = el('div', {
     class: `exb-thumb${mime === 'application/pdf' || mime.startsWith('image/') ? ' exb-thumb--click' : ''}`,
-    ...(mime === 'application/pdf' || mime.startsWith('image/') ? { role: 'button', tabindex: '0' } : {}), /* S4-32 */
+    ...(mime === 'application/pdf' || mime.startsWith('image/') ? { role: 'button', tabindex: '0' } : {}),
     'aria-label': `مشاهدهٔ ${doc.fileName}`,
     title: 'مشاهده',
     onclick: mime === 'application/pdf' || mime.startsWith('image/')
@@ -263,7 +263,7 @@ function docThumb(doc) {
       : null
   });
   if (mime === 'application/pdf' || mime.startsWith('image/')) {
-    stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDocPreviewModal(doc); } }); /* S4-32 */
+    stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDocPreviewModal(doc); } });
   }
   if (mime.startsWith('image/')) {
     stage.append(el('span', { class: 'exb-thumb__tile' }, icon('eye', 20), el('b', {}, 'پیش‌نمایش…')));
@@ -272,7 +272,7 @@ function docThumb(doc) {
       obs.disconnect();
       (async () => {
         try {
-          const res = await fetch(docFileUrl(doc)); // ۱.۲۷.۸۲ (ADR-005): احراز با کوکی نشست
+          const res = await fetch(docFileUrl(doc));
           if (!res.ok) throw new Error('بارگذاری پیش‌نمایش ناموفق بود');
           const objUrl = URL.createObjectURL(await res.blob());
           stage.replaceChildren(el('img', { src: objUrl, alt: doc.fileName }));
@@ -304,7 +304,6 @@ export function renderDocsQuickCard(mount, student, { onChanged } = {}) {
       requests = reqRes.data ?? [];
       docs = docsRes.data ?? [];
     } catch {
-      /* نرم — فهرست اختیاری است */
     }
     const requestOfId = new Map(requests.map((r) => [r.id, r]));
     const openRequests = requests.filter((r) => r.status !== 'closed');

@@ -1,6 +1,3 @@
-/* form-builder/service.ts — سرویس فرم‌ساز عمومی (v1.27.34 — REFERRAL-DESIGN §A/M4/M8)
- * CRUD فرم‌ها (مدیر/منشی) + ثبت پاسخ عمومی با اعتبارسنجی کامل در برابر بلوک‌های منتشرشده.
- * حذف نرم + audit همه‌جا؛ بدون CHECK در SQL — enumها در constants+Zod. */
 import type { AuthContext } from '@core/shared';
 import { FORM_RESPONSE_LIMIT, currentSchoolYear } from '@core/shared';
 import { ConflictError, NotFoundError, ValidationError } from '@core/errors';
@@ -113,7 +110,6 @@ export function createFormBuilderService(deps: FormBuilderDeps): FormBuilderServ
     if (dup) throw new ConflictError('این اسلاگ قبلاً گرفته شده — لینک عمومی باید یکتا بماند');
   }
 
-  /* اعتبارسنجی بلوک‌ها فراتر از شِما: گزینه‌های تکراری و اندیس‌گذاری امن */
   function assertBlocksSane(blocks: unknown[]): void {
     const parsed = blocks as FormBlock[];
     for (const b of parsed) {
@@ -168,7 +164,6 @@ export function createFormBuilderService(deps: FormBuilderDeps): FormBuilderServ
       return formRowToDomain(await loadForm(id));
     },
 
-    /* ویرایش کل‌جایگزین — ویرایشگر همیشه کل فرم را می‌فرستد (عین الگوی ثبت نتیجهٔ ارزیابی) */
     async update(id: string, input: FormUpsertInput, actor: AuthContext): Promise<FormDefinition> {
       const current = await loadForm(id);
       if (current.slug !== input.slug) await assertSlugFree(input.slug, id);
@@ -227,7 +222,6 @@ export function createFormBuilderService(deps: FormBuilderDeps): FormBuilderServ
       return row ? formRowToDomain(row) : null;
     },
 
-    /* ثبت پاسخ عمومی — فقط فرم منتشرشده؛ اعتبارسنجی کامل پاسخ‌ها در برابر بلوک‌های زندهٔ فرم */
     async submitResponse(slug: string, input: FormResponseSubmitInput, meta: ResponseMeta): Promise<FormResponse> {
       const form = await db.queryOne<FormRow>(`${FORM_SELECT} AND slug = ? AND published = 1`, [slug]);
       if (!form) throw new NotFoundError('فرم');

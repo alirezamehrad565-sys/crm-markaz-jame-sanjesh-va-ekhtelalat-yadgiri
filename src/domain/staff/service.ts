@@ -66,8 +66,8 @@ export function createStaffService(deps: StaffDeps): StaffService {
 
     async create(input: NewStaffInput, actor: AuthContext): Promise<StaffMember> {
       const username = input.username.trim();
-      const nationalId = (input.nationalId ?? '').trim() || null; // ناظر بدون کد ملی → NULL
-      const phone = (input.phone ?? '').trim() || null; // ناظر بدون تلفن → NULL
+      const nationalId = (input.nationalId ?? '').trim() || null;
+      const phone = (input.phone ?? '').trim() || null;
 
       const dupUser = await db.queryOne<{ id: string }>(
         `SELECT id FROM staff WHERE lower(trim(username)) = lower(?)`,
@@ -83,8 +83,6 @@ export function createStaffService(deps: StaffDeps): StaffService {
         if (dupNid) throw new ConflictError('این کد ملی قبلاً ثبت شده است');
       }
 
-      /* ۱.۲۷.۸۶ — بدون رمزِ تعیین‌شده، رمز تصادفی ناشناخته هش می‌شود (قبلاً ثابتِ شناخته‌شدهٔ «۱۲۳۴»
-         درِ جلویی سامانه بود). حساب تا زمانی که مدیر رمز بگذارد عملاً ورودناپذیر است. */
       const passwordHash = await hashPassword(
         input.password?.trim() ? input.password.trim() : crypto.randomUUID() + crypto.randomUUID()
       );
@@ -122,7 +120,7 @@ export function createStaffService(deps: StaffDeps): StaffService {
         if (!row) throw new NotFoundError('کارمند');
 
         const changes: Record<string, { from: unknown; to: unknown }> = {};
-        const setMap: [string, unknown, unknown][] = []; // [ستون، مقدار نو، مقدار قدیم]
+        const setMap: [string, unknown, unknown][] = [];
         let roleOverride: StaffRole | null = null;
 
         if (patch.username !== undefined && patch.username.trim().toLowerCase() !== (row.username ?? '').toLowerCase()) {
@@ -135,7 +133,7 @@ export function createStaffService(deps: StaffDeps): StaffService {
           setMap.push(['username', username, row.username]);
         }
         if (patch.nationalId !== undefined) {
-          const nationalId = patch.nationalId.trim() || null; // خالی یعنی پاک‌کردن، نه رشتهٔ تهی
+          const nationalId = patch.nationalId.trim() || null;
           if (nationalId !== (row.national_id ?? null)) {
             if (nationalId) {
               const dup = await tx.queryOne<{ id: string }>(
@@ -148,7 +146,7 @@ export function createStaffService(deps: StaffDeps): StaffService {
           }
         }
         if (patch.phone !== undefined) {
-          const phone = patch.phone.trim() || null; // خالی یعنی پاک‌کردن
+          const phone = patch.phone.trim() || null;
           if (phone !== (row.phone ?? null)) {
             setMap.push(['phone', phone, row.phone]);
           }
@@ -169,8 +167,6 @@ export function createStaffService(deps: StaffDeps): StaffService {
         if (patch.password !== undefined && patch.password.trim() !== '') {
           const passwordHash = await hashPassword(patch.password.trim());
           await tx.execute(`UPDATE staff SET password_hash = ? WHERE id = ?`, [passwordHash, id]);
-          /* ۱.۲۷.۸۶ — تغییر رمز، همهٔ نشست‌های جاری همان کارمند را ابطال می‌کند: توکن مسروقه/دستگاه
-             گم‌شده تا ۱۴ روز TTL نشست زنده نمی‌ماند (هم‌تراز با ابطال خروج در auth/logout) */
           await tx.execute(
             `UPDATE auth_sessions SET revoked_at = ? WHERE staff_id = ? AND revoked_at IS NULL`,
             [new Date().toISOString(), id]
@@ -196,7 +192,7 @@ export function createStaffService(deps: StaffDeps): StaffService {
 
         const merged: StaffRow = { ...row };
         for (const [col, to] of setMap) (merged as unknown as Record<string, unknown>)[col] = to;
-        if (roleOverride) merged.role = roleOverride; // نقش مؤثر در پاسخ
+        if (roleOverride) merged.role = roleOverride;
         return rowToMember(merged);
       });
     },

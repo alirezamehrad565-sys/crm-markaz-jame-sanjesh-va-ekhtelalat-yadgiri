@@ -1,10 +1,3 @@
-/**
- * rust-f9 — پنل «همگام‌سازی محتوا از ابر» در بخش تنظیمات اتصال ابر (فقط-دسکتاپ)
- *
- * فقط چیدمان DOM نازک: خواندن وضعیت از انبار پیشرفت + دکمهٔ «همگام‌سازی اکنون» که
- * اعتبار را از «اتصال ابر» (record + مخزن امن) می‌گیرد و runner می‌سازد و syncNow
- * می‌زند. همهٔ کنش‌ها نرم‌اند — خطا در خط وضعیت نمایش داده می‌شود، نه پرتاب.
- */
 import { csEl, csButton } from '@sync/cloud-setup/dom-build.js';
 import type { CsDocument, CsElement } from '@sync/cloud-setup/dom-build.js';
 import { createNodeSyncRunner } from './runner.js';
@@ -13,21 +6,16 @@ import { createSyncCoordinator, modeFa, readCoordinatorState, COORD_INTERVAL_MS_
 import type { SyncCoordinator } from './coordinator.js';
 import type { NodeSyncStore } from '@sync/node-sync-client/client.js';
 
-/** v1.26.0 — هماهنگ‌سازهای زندهٔ همین صفحه — «ویرایش اتصال» با notifyCoordinatorsChanged خبرشان می‌کند */
 const activeCoordinators: SyncCoordinator[] = [];
 
-/** صدا زدن از run.ts پس از ذخیرهٔ اعتبار تازه — خروج از قرنطینه + تلاش فوری */
 export function notifySyncCredentialsChanged(): void {
   for (const c of activeCoordinators) c.notifyCredentialsChanged();
 }
 
 export interface SyncSectionDeps {
-  /** اعتبار از اتصال ابر — در لحظهٔ کلیک خوانده می‌شود (راز در انبار نمی‌نشیند) */
   getCreds: () => Promise<{ baseUrl: string | null; nodeCode: string | null; nodeKey: string | null }>;
-  /** انبار پیشرفت — هم‌انبار cursor/مُهر client (پیش‌فرض localStorage) */
   progressStorage?: NodeSyncStore;
   tokenProvider: () => string | null;
-  /** قرارداد string-input — هم‌سازگار با FetchLike اتصال ابر */
   fetchFn?: RunnerFetch;
   now?: () => Date;
 }
@@ -49,7 +37,6 @@ function outcomeFa(out: SyncNowOutcome): string {
   }
 }
 
-/** rust-f11 — پسوند خط وضعیت برای نتیجهٔ push نود (نرم؛ هر وضعیتی جملهٔ خودش را دارد) */
 function pushSuffixFa(push: PushNowOutcome): string {
   switch (push.status) {
     case 'ok':
@@ -76,7 +63,6 @@ export function buildSyncSection(doc: CsDocument, deps: SyncSectionDeps): CsElem
   const box = csEl(doc, 'div', 'cloud-sync-section');
   box.appendChild(csEl(doc, 'h3', 'cloud-section-title', 'همگام‌سازی محتوا از ابر (نسخهٔ میز)'));
 
-  // فقط برای خواندن وضعیت — بدون اعتبار؛ cursor/مُهر/وضعیت از انبار پیشرفت
   const statusReader = createNodeSyncRunner({ baseUrl: null, nodeCode: null, nodeKey: null, progressStorage: deps.progressStorage, tokenProvider: deps.tokenProvider, fetchFn: deps.fetchFn, now: deps.now });
   const st = statusReader.status();
   const lastRow = csEl(doc, 'div', 'cloud-row');
@@ -104,7 +90,6 @@ export function buildSyncSection(doc: CsDocument, deps: SyncSectionDeps): CsElem
   }
   box.appendChild(lastRow);
 
-  // v1.26.0 — وضعیت هماهنگ‌ساز: حالت، تلاش بعدی، خطاهای پیاپی (ماتریس §۴ سند طراحی)
   const coordSt = readCoordinatorState(deps.progressStorage);
   const modeRow = csEl(doc, 'div', 'cloud-row');
   modeRow.appendChild(csEl(doc, 'span', 'cloud-row-label', 'حالت همگام‌سازی خودکار'));
@@ -134,21 +119,17 @@ export function buildSyncSection(doc: CsDocument, deps: SyncSectionDeps): CsElem
         const creds = await deps.getCreds();
         const runner = createNodeSyncRunner({ ...creds, progressStorage: deps.progressStorage, tokenProvider: deps.tokenProvider, fetchFn: deps.fetchFn, now: deps.now });
         const out = await runner.syncNow();
-        // rust-f11 — پس از pull/استقرار، push نود هم در همان دوره انجام می‌شود (نرم؛ گات ۱۵دقیقه‌ای داخل کلاینت)
         const push = await runner.pushNow();
         const fresh = runner.status();
         lastValue.textContent = isoFa(fresh.last_ok_at);
         result.textContent = `${outcomeFa(out)}${pushSuffixFa(push)}`;
         result.style.display = 'block';
-        // وضعیت هماهنگ‌ساز هم با این تلاش دستی به‌روز می‌ماند — runner همان انبار را می‌نویسد
       })();
     })
   );
 
   box.appendChild(result);
 
-  // v1.26.0 — راه‌اندازی هماهنگ‌ساز خودکار (یک‌بار در هر رندر بخش، فقط با اعتبار کامل):
-  // تایمر در همین صفحهٔ میز زنده است؛ اعتبار از getCreds همان لحظه می‌آید و راز انبار نمی‌شود.
   void (async () => {
     try {
       const creds = await deps.getCreds();
@@ -163,7 +144,6 @@ export function buildSyncSection(doc: CsDocument, deps: SyncSectionDeps): CsElem
       coord.start();
       activeCoordinators.push(coord);
     } catch {
-      /* نرم — همگام‌سازی خودکار نباید رندر تنظیمات را بشکند */
     }
   })();
 

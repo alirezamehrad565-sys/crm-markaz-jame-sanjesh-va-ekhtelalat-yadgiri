@@ -90,7 +90,6 @@ export interface WaitlistService {
   badge(): Promise<WaitlistBadge>;
   softDelete(id: string, actor: AuthContext): Promise<void>;
 
-  /* ─── معرفی به مرکز (v1.27.33 — REFERRAL-DESIGN.md) ─── */
   submitReferral(input: PublicReferralSubmitInput, meta: ReferralMeta): Promise<WaitlistReferral[]>;
   listReferrals(filters: ReferralListFilters): Promise<WaitlistReferral[]>;
   acceptReferral(id: string, actor: AuthContext): Promise<WaitlistEntry>;
@@ -99,7 +98,6 @@ export interface WaitlistService {
   onAttendanceMarked(appointmentId: string, studentId: string, status: string): Promise<void>;
 }
 
-/* ─── معرفی به مرکز — مدل داده (v1.27.33) ─── */
 export interface WaitlistReferral {
   id: string;
   refRole: 'family' | 'teacher';
@@ -144,7 +142,7 @@ export interface ReferralChildInput {
   family_culture?: string | null;
   family_finance?: string | null;
   family_cooperation?: string | null;
-  family_liv?: string | null; /* ۱.۲۷.۴۶ — سطح ترکیبی مالی‌فرهنگی از مسیر معلم */
+  family_liv?: string | null;
 }
 
 export interface PublicReferralSubmitInput {
@@ -168,7 +166,6 @@ export interface ReferralListFilters {
   year?: string;
 }
 
-/* برچسب دستهٔ دغدغه — هم برای service_type ردیف لیست انتظار هنگام پذیرش و هم برای badge اینباکس */
 export const REFERRAL_CATEGORY_LABELS: Record<string, string> = {
   delayed: 'دیرآموز',
   learning_disorder: 'اختلال یادگیری',

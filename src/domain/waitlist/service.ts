@@ -103,7 +103,6 @@ const SELECT_BASE = `
     LEFT JOIN schools s ON s.id = COALESCE(st.school_id, w.school_id)
     LEFT JOIN classes c ON c.id = COALESCE(st.class_id, w.class_id)`;
 
-/* ─── معرفی به مرکز (v1.27.33 — REFERRAL-DESIGN.md) ─── */
 interface ReferralRow {
   id: string;
   ref_role: string;
@@ -141,9 +140,7 @@ function referralRowToDomain(row: ReferralRow): WaitlistReferral {
     const parsed = JSON.parse(row.concern_tags);
     if (Array.isArray(parsed)) tags = parsed.filter((t): t is string => typeof t === 'string');
   } catch {
-    /* برچسب خراب = خالی — هرگز ثبت معرفی را نمی‌شکند */
   }
-  /* ۱.۲۷.۳۶ — فرم تکمیلی خانواده (JSON) — خراب/خالی = null؛ هرگز ثبت را نمی‌شکند */
   let familyContext: WaitlistReferral['familyContext'] = null;
   if (row.family_context) {
     try {
@@ -152,7 +149,6 @@ function referralRowToDomain(row: ReferralRow): WaitlistReferral {
         culture: typeof fc.culture === 'string' ? fc.culture : null,
         finance: typeof fc.finance === 'string' ? fc.finance : null,
         cooperation: typeof fc.cooperation === 'string' ? fc.cooperation : null,
-        /* ۱.۲۷.۴۶ — سطح ترکیبی مالی‌فرهنگی از مسیر معلم */
         liv: typeof fc.liv === 'string' ? fc.liv : null
       };
     } catch {
@@ -188,7 +184,6 @@ function referralRowToDomain(row: ReferralRow): WaitlistReferral {
   };
 }
 
-/* تاریخ تولد شمسیِ تایپیِ فرم عمومی → میلادی استاندارد سامانه؛ نامعتبر = null (بدون استثنا) */
 function parseJalaliBirthDate(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const norm = String(raw)
@@ -784,9 +779,6 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
       }
     },
 
-    /* ─── معرفی به مرکز (v1.27.33 — REFERRAL-DESIGN.md) ───
-     * ثبت عمومی خانواده (دقیقاً یک کودک) یا معلم (ثبت دسته‌ای تا سقف) — هر کودک یک ردیف مستقل؛
-     * ضدتکرار: نام کودک + تلفن معرف در همان سال تحصیلی (به‌جز ردشده‌ها). */
     async submitReferral(input: PublicReferralSubmitInput, meta: ReferralMeta): Promise<WaitlistReferral[]> {
       if (input.role === 'family' && input.children.length !== 1) {
         throw new ValidationError('فرم خانواده دقیقاً یک کودک ثبت می‌کند');
@@ -830,7 +822,6 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
               child.concern_text ?? null,
               child.prior_eval === true ? 1 : child.prior_eval === false ? 0 : null,
               child.prior_eval_note ?? null,
-              /* ۱.۲۷.۳۶ — فرم تکمیلی خانواده (JSON) — هیچ‌کدام خالی؟ ستون NULL */
               (child.family_culture || child.family_finance || child.family_cooperation || child.family_liv)
                 ? JSON.stringify({
                     culture: child.family_culture ?? null,
@@ -887,8 +878,6 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
       return rows.map(referralRowToDomain);
     },
 
-    /* پذیرش معرفی همیشه از مسیر create لیست انتظار می‌گذرد — تبدیل اتمیک به پرونده/نوبت دست‌نخورده؛
-     * پذیرش = خروج خودکار از لیست با اولین حضور، همان قرارداد قبلی. */
     async acceptReferral(id: string, actor: AuthContext): Promise<WaitlistEntry> {
       const referral = await loadReferral(id);
       if (referral.status !== 'new') {
@@ -940,7 +929,6 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
           });
         });
       } catch (err) {
-        /* پیوند نخورد؟ ردیف تازهٔ لیست انتظار جمع می‌شود تا معرفی دوباره قابل پذیرش بماند */
         await service.softDelete(entry.id, actor).catch(() => undefined);
         throw err;
       }

@@ -1,16 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/numline.js — بازی «جادهٔ عددها» (خط عددی) — ۱.۲۵.۲۸
-   ماژول نمایش: ساخت جادهٔ عددی، تبدیل لمس به مقدار، نشان‌های حدس/حقیقت.
-   نمره‌دهی فقط سمت سرور است؛ این ماژول هیچ کلیدی نمی‌داند و هیچ
-   درخواست شبکه‌ای ندارد. بی‌صدا؛ بدون فلاش؛ جنبش فقط از fx.js (§۹).
-   جادهٔ عدد ریاضی چپ‌به‌راست است (۰ در چپ) — مطابق کتاب درسی؛ داخل
-   جاده dir='ltr' تا جهت فارسی صفحه آن را برنگرداند.
-   ═══════════════════════════════════════════════════════════════ */
-
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const faNum = (n) => String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
@@ -24,7 +14,6 @@ function rangeOf(item) {
   return r;
 }
 
-/* گام تیک و برچسب از خود گستره — هیچ عدد جادویی؛ جادهٔ بزرگ‌تر تیک خلاصه‌تر */
 function stepsOf(span) {
   if (span <= 10) return { tick: 1, label: 1 };
   if (span <= 20) return { tick: 2, label: 5 };
@@ -32,7 +21,6 @@ function stepsOf(span) {
   return { tick: 10, label: 20 };
 }
 
-/** جادهٔ عددی آیتم — پرامپت + چیپ عدد + ریل با تیک/برچسب + دو جای نشان (حدس/حقیقت) */
 export function numlineMarkup(item) {
   const r = rangeOf(item);
   if (!r) return '<p class="play-muted">این آیتم جاده ندارد.</p>';
@@ -60,7 +48,6 @@ export function numlineMarkup(item) {
     '</div>';
 }
 
-/** تبدیل لمس روی جاده به مقدار — گرد به صحیح، کران‌دار به گسترهٔ آیتم */
 export function numlineValueFromTap(item, stage, ev) {
   const r = rangeOf(item);
   const road = stage.querySelector('.play-numline__road');
@@ -83,17 +70,14 @@ function placeMark(stage, cls, value, item) {
   return mark;
 }
 
-/** نشان حدس کودک — پس از لمس؛ عنصر برای جنبش پاپ از fx */
 export function numlinePlaceGuess(item, stage, value) {
   return placeMark(stage, '.play-numline__mark--guess', value, item);
 }
 
-/** نشان حقیقت — فقط پس از پاسخ، از بازخورد آموزشی سرور؛ فقط تمرین */
 export function numlineRevealTruth(item, stage, value) {
   return placeMark(stage, '.play-numline__mark--truth', value, item);
 }
 
-/** مرکز نشان حدس در مختصات صفحه — هدف انفجار ذره‌ای موفقیت (fx.burstAt) */
 export function numlineGuessPoint(stage) {
   const m = stage.querySelector('.play-numline__mark--guess');
   if (!m || m.hidden) return null;
@@ -102,7 +86,6 @@ export function numlineGuessPoint(stage) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-/** نمونهٔ کوچک جاده برای قدم آموزش — بی‌کلید؛ فقط شکل کار */
 function roadSample(withMark) {
   let ticks = '';
   for (let v = 0; v <= 10; v++) {
@@ -120,7 +103,6 @@ function roadSample(withMark) {
     '</div></div>';
 }
 
-/** وکتور سادهٔ جاده برای قرارداد stimSvg — در تمرین گو/نوگو استفاده نمی‌شود */
 export function stimSvg() {
   return '<svg class="play-svg" viewBox="0 0 120 40" role="img" aria-hidden="true">' +
     '<line x1="8" y1="20" x2="112" y2="20" stroke="#438C89" stroke-width="4" stroke-linecap="round"/>' +
@@ -129,7 +111,6 @@ export function stimSvg() {
     '</svg>';
 }
 
-/** قدم آموزش «جادهٔ عددها» — ایستا؛ هیچ ردی از کلید پاسخ یا آیتم پروب */
 export function previewSteps() {
   return [
     { svg: roadSample(false), line: 'این جادهٔ عددهاست؛ از ۰ شروع می‌شود و تا انتهای جاده می‌رود.' },
@@ -139,16 +120,7 @@ export function previewSteps() {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G3 / ۱.۲۵.۳۷ — کارت INTRO + تمرین تعاملی «تا موفقیت» (اقتباس حلقهٔ
-   تمرین بستهٔ jsPsych-timelines/go-nogo، همان الگوی گونوگو ۱.۲۵.۳۴):
-   تکرار بی‌نهایتِ هر قدم با بازخورد آرام بی‌سرزنش تا موفقیت؛ پنجرهٔ
-   سخاوتمند؛ محتوای تمرین دانش عمومی خود جاده است (جای عدد ۰..۱۰) —
-   کلید پاسخ آیتم‌های واقعی هرگز این‌جا نیست؛ نمره فقط سرور می‌دهد.
-   ارزیابی هرگز تمرین تعاملی نمی‌بیند (C1 — مصرف تمرین).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'جادهٔ عددها',
   rule: (hint) => {
@@ -165,22 +137,17 @@ const NUMLINE_PRACTICE = {
   practiceDone: 'تمرین تمام شد! حالا جادهٔ واقعی شروع می‌شود.'
 };
 
-/* جادهٔ تمرین ۰..۱۰ و دو عدد قدم آموزش — ثابت و امن؛ جای عدد روی جاده دانش عمومی است
-   (مثل برچسب ردپاهای رد پای دزد)، پس لمسِ تمرین هیچ کلیدی را لو نمی‌دهد.
-   کنارِ سخاوتمند آموزش: فاصله تا عدد هدف = یک واحد — آموزش است نه سنجه. */
 const PRACTICE_RANGE = [0, 10];
 const PRACTICE_TARGETS = [7, 3];
 const PRACTICE_NEAR = 1;
 const PRACTICE_WINDOW_MS = 15000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ لایه‌های دریا؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('numline') })); // قهرمان این بازی — پوستهٔ اختصاصی ۱.۲۵.۴۱
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('numline') }));
   fx.sceneAmbient(stage);
 }
 
-/** یک لمس روی جاده یا یک پنجرهٔ زمانی — هر کدام زودتر؛ خواب یدکی در هر دو مسیر cancel می‌شود */
 function tapRoadWithin(stage, fakeItem, ms, sleeper) {
   return new Promise((resolve) => {
     const road = stage.querySelector('.play-numline__road');
@@ -189,7 +156,7 @@ function tapRoadWithin(stage, fakeItem, ms, sleeper) {
       if (done) return;
       done = true;
       if (road) road.removeEventListener('pointerdown', onTap);
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — همان قاعدهٔ پنجرهٔ گو/نوگو
+      sleeper.cancel();
       resolve(ev && road ? numlineValueFromTap(fakeItem, stage, ev) : null);
     };
     const onTap = (ev) => { ev.preventDefault(); finish(ev); };
@@ -204,12 +171,6 @@ function practiceCardHtml(badge, fakeItem, line) {
     '<p class="play-line">' + esc(line) + '</p>';
 }
 
-/**
- * تمرین تعاملی «جادهٔ عددها» — دو قدم لمس جای عدد با تکرار بی‌سرزنش تا موفقیت.
- * پس از دو تلاشِ بی‌موفقیت، نشان حقیقت همان قدم آرام نشان داده می‌شود (آموزش پس از پاسخ).
- * خروجی: { applied, retries } — applied=false یعنی صحنه/ساعت آماده نبود و مدار قدیمی
- * previewSteps باید برقرار بماند. هیچ listener و شبکه‌ای بیرون این تابع زنده نمی‌ماند.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
@@ -245,7 +206,7 @@ export async function practiceInteractive(ctx) {
       stage.innerHTML = practiceCardHtml(badge, fakeItem, line);
       decoratePractice(stage);
       fx.revealStage(stage);
-      if (misses >= 2) fx.popIn(numlineRevealTruth(fakeItem, stage, target), 300); // آموزش پس از پاسخ
+      if (misses >= 2) fx.popIn(numlineRevealTruth(fakeItem, stage, target), 300);
       await sleeper.sleep(1600);
     }
   }

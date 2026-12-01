@@ -1,9 +1,4 @@
-// پین‌های ۱.۲۷.۱۵ — بازطراحی فلوی نوبت سنجش در تقویم (خواست کارفرما):
-// ① هر درمانگرِ درگیر «کارت گرد معمولی» هم‌شکل بقیهٔ کارت‌ها (grid-appt--assess + hueClass) — درگ‌پذیر و کلیک‌پذیر
-// ② دراپ کارت با kind: 'assessment-block' → PATCH /api/assessment-blocks/:id (روز/ساعت/ستون درمانگر دیگر)
-// ③ کلیک روی کارت → مودال جزئیات: «ذخیره جزئیات» + «حذف بازهٔ سنجش» — حذف دیگر از فرم ساختن نیست
-// ④ ساخت چنددرمانگره با یک دکمه (چیپ‌های چندانتخابی) — سرور فن‌اوت می‌کند؛ مایگریشن ۰۱۱۰ ردیف‌های قدیمی را شکست
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است
+// @ts-ignore
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -29,7 +24,6 @@ describe('۱.۲۷.۱۵ — کارت نوبت سنجش روی گرید (عین ک
     expect(appts).toMatch(/payload\.kind === 'assessment-block'/);
     expect(appts).toMatch(/api\.patch\(`\/api\/assessment-blocks\/\$\{payload\.id\}`/);
     expect(appts).toMatch(/staff_id: targetStaff/);
-    // درگ بی‌اثر (همان روز/همان دقیقه/همان ستون) PATCH نمی‌زند
     expect(appts).toMatch(/if \(targetYmd === payload\.fromYmd && snapped === payload\.fromMinute && !targetStaff\) return;/);
   });
 
@@ -37,7 +31,6 @@ describe('۱.۲۷.۱۵ — کارت نوبت سنجش روی گرید (عین ک
     expect(appts).toMatch(/if \(opts\.staff && opts\.staff !== sid\) continue;/);
     expect(appts).toMatch(/if \(b\.therapistIds\.length === 0\) \{/);
     expect(css).toMatch(/\.grid-assess\s*\{/);
-    // شمارندهٔ سرستون کارت سنجش را «نوبت» نمی‌شمارد
     expect(appts).toMatch(/:scope > \.grid-appt:not\(\.grid-appt--assess\)/);
   });
 });

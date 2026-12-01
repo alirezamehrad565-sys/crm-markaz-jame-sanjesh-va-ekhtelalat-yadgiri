@@ -80,8 +80,7 @@ describe('فرم‌ساز تعاملی عمومی (۱.۲۷.۳۴)', () => {
     const html = await res.text();
     expect(html).toContain('نظرسنجی جلسات');
     expect(html).toContain('کدام فعالیت مفیدتر بود؟');
-    // ۱.۲۷.۴۲ — وزیرمتن خودی از /assets/fonts؛ CSP دیگر هیچ مبدا بیرونی برای فونت ندارد
-    expect(html).toContain('/assets/fonts/Vazirmatn-Variable.woff2') /* ۱.۲۷.۴۲ — فونت خودی */;
+    expect(html).toContain('/assets/fonts/Vazirmatn-Variable.woff2');
     expect(html).toContain('@keyframes fadein');
     expect(html).toContain('prefers-reduced-motion');
     expect(res.headers.get('content-security-policy')).toContain("font-src 'self'");

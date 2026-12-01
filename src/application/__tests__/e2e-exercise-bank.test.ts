@@ -291,7 +291,7 @@ describe('بانک تمرین: مالکیت (owner_staff_id بسته + reassign 
     expect(res.status).toBe(200);
     const body = res.body as { data: { createdBy: string }; unchanged?: boolean };
     expect(body.data.createdBy).toBe(ALI_ID);
-    expect(body.unchanged).toBeUndefined(); // تغییر واقعی — پرچم بدون‌عمل ندارد
+    expect(body.unchanged).toBeUndefined();
 
     const viaGet = await manager.get(`/api/exercises/${exerciseId}`);
     expect((viaGet.body as { data: { createdBy: string } }).data.createdBy).toBe(ALI_ID);
@@ -326,7 +326,7 @@ describe('بانک تمرین: مالکیت (owner_staff_id بسته + reassign 
     const after = A.sql.prepare(
       `SELECT COUNT(*) AS cnt FROM audit_log WHERE action = 'exercise.reassigned' AND resource_id = ?`
     ).get(exerciseId) as { cnt: number };
-    expect(after.cnt).toBe(before.cnt); // سطر تازه ندارد
+    expect(after.cnt).toBe(before.cnt);
   });
 
   it('reassign: تمرین ناموجود ۴۰۴ و کارمند ناموجود/غیرفعال ۴۰۴', async () => {
@@ -427,7 +427,7 @@ describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیل
     expect(res.status).toBe(201);
     const ex = (res.body as { data: { id: string; focus: string[] } }).data;
     focusId = ex.id;
-    expect(ex.focus).toEqual(['memory', 'memory_working', 'ef_inhibition']); // ترتیب درخت
+    expect(ex.focus).toEqual(['memory', 'memory_working', 'ef_inhibition']);
   });
 
   it('فیلتر focus: مهارت، حوزه (گسترش به زیرشاخه) و ستون', async () => {
@@ -473,7 +473,7 @@ describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیل
     expect(touch.status).toBe(200);
     const noTouch = await manager.patch(`/api/exercises/${focusId}`, { title: 'ماز عدد — حافظهٔ فعال (ویرایش عنوان)' });
     expect(noTouch.status).toBe(200);
-    expect((noTouch.body as { data: { focus: string[] } }).data.focus).toEqual(['memory_working']); // دست‌نخورده
+    expect((noTouch.body as { data: { focus: string[] } }).data.focus).toEqual(['memory_working']);
   });
 
   it('meta درخت واحد و شمارنده را برمی‌گرداند — backfill برچسب «حافظهٔ فعال» از seed (: بدون کلیدهای legacy)', async () => {
@@ -484,7 +484,7 @@ describe('درخت هدف کتابخانهٔ کارت () — پیوند، فیل
     const exec = data.taxonomyTree.find((p) => p.key === 'exec')!;
     expect(info.domains.length).toBe(8);
     expect(exec.domains.length).toBe(4);
-    expect((data.focusFacets['memory_working'] ?? 0)).toBeGreaterThanOrEqual(1); // کارت ساخته‌شده در همین describe + backfill
+    expect((data.focusFacets['memory_working'] ?? 0)).toBeGreaterThanOrEqual(1);
   });
 
   it('حذف نرم: کارتِ حذف‌شده از فیلتر focus و شمارنده خارج می‌شود', async () => {
@@ -504,7 +504,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
   let manager: Api;
   let dyslexiaCardId = '';
   let oddCardId = '';
-  const TAG_ODD = 'aaaaaaaa-0000-4000-8000-00000000000a'; // رفتاری و نافرمانی (ODD) — seed مهاجرت 0042
+  const TAG_ODD = 'aaaaaaaa-0000-4000-8000-00000000000a';
 
   beforeAll(async () => {
     A = createTestApp();
@@ -535,7 +535,7 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     const byFam = await manager.get('/api/exercises?disorder=fam_learning');
     const famItems = (byFam.body as { data: { items: { id: string }[] } }).data.items;
     expect(famItems.map((i) => i.id)).toContain(dyslexiaCardId);
-    expect(famItems.map((i) => i.id)).not.toContain(oddCardId); // خانوادهٔ دیگر
+    expect(famItems.map((i) => i.id)).not.toContain(oddCardId);
 
     const byFamBehavior = await manager.get('/api/exercises?disorder=fam_behavior');
     const behaviorItems = (byFamBehavior.body as { data: { items: { id: string }[] } }).data.items;
@@ -545,13 +545,11 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     const byId = await manager.get(`/api/exercises?disorder=${TAG_DISORDER_1}`);
     expect((byId.body as { data: { items: { id: string }[] } }).data.items.map((i) => i.id)).toContain(dyslexiaCardId);
 
-    // اجتماع: خانوادهٔ یادگیری + برچسب ODD → هر دو کارت
     const union = await manager.get(`/api/exercises?disorder=fam_learning,${TAG_ODD}`);
     const unionItems = (union.body as { data: { items: { id: string }[] } }).data.items;
     expect(unionItems.map((i) => i.id)).toContain(dyslexiaCardId);
     expect(unionItems.map((i) => i.id)).toContain(oddCardId);
 
-    // کلید ناشناخته → بدون شرط، همان‌طور که focus کلید ناشناخته را نادیده می‌گیرد
     const unknown = await manager.get('/api/exercises?disorder=fam_nope');
     expect(unknown.status).toBe(200);
   });
@@ -570,10 +568,9 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     const learning = pillar.domains.find((d) => d.key === 'fam_learning')!;
     expect(learning.leaves.some((l) => l.tagId === TAG_DISORDER_1)).toBe(true);
     expect(learning.leaves.every((l) => l.fa.length > 0 && typeof l.tagId === 'string' && l.tagId.length > 0)).toBe(true);
-    // هر کارت فقط یک برچسب از خانواده دارد → شمارندهٔ distinct = ۱ برای هر دو
     expect(data.disorderFacets['fam_learning']).toBeGreaterThanOrEqual(1);
     expect(data.disorderFacets['fam_behavior']).toBeGreaterThanOrEqual(1);
-    expect(keys).not.toContain('fam_other'); // همهٔ برچسب‌های seed شناخته‌اند
+    expect(keys).not.toContain('fam_other');
   });
 
   it('meta: taxonomyTree درخت واحد چهارستونه — بدون کلیدهای legacy ()', async () => {
@@ -586,7 +583,6 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
         disorderTree?: unknown;
       }
     }).data;
-    // ترتیب محصول v2: مغز و پردازش، مدیریت خود، یادگیری مدرسه، انگیزه و تاب‌آوری، اختلال‌ها، پایه تحصیلی
     expect(data.taxonomyTree.map((p) => p.key)).toEqual(['info', 'exec', 'school', 'heart', 'disorder', 'grade']);
     expect(data.taxonomyTree[0].source).toBe('focus');
     expect(data.taxonomyTree[1].source).toBe('focus');
@@ -594,10 +590,8 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     expect(data.taxonomyTree[3].source).toBe('focus');
     expect(data.taxonomyTree[4].source).toBe('tag');
     expect(data.taxonomyTree[5].source).toBe('tag');
-    // ستون علمی: حوزهٔ حافظه با برگ کلید هدف — بدون tagId
     const memory = data.taxonomyTree[0].domains.find((d) => d.key === 'memory')!;
     expect(memory.leaves.some((l) => l.key === 'memory_working' && !l.tagId)).toBe(true);
-    // ستون‌های برچسبی: برگ = شناسهٔ برچسب واقعی دیتابیس (همان شناسه‌ای که در tag_ids نوشته می‌شود)
     const disorderLeaves = data.taxonomyTree[4].domains.flatMap((d) => d.leaves);
     expect(disorderLeaves.length).toBeGreaterThan(0);
     expect(disorderLeaves.every((l) => typeof l.tagId === 'string' && l.tagId.length > 0)).toBe(true);
@@ -605,7 +599,6 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
     const gradeLeaves = data.taxonomyTree[5].domains.flatMap((d) => d.leaves);
     expect(gradeLeaves.length).toBeGreaterThan(0);
     expect(gradeLeaves.some((l) => l.tagId === TAG_GRADE_5)).toBe(true);
-    // کلیدهای legacy از payload حذف شدند
     expect(data.focusTree).toBeUndefined();
     expect(data.disorderTree).toBeUndefined();
   });
@@ -626,7 +619,6 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
   });
 
   it('حذف نرم: کارتِ حذف‌شده از فیلتر خانواده خارج و شمارنده یکی کم می‌شود', async () => {
-    // شمارندهٔ قبل — اپ seed کارت‌های 0043 با برچسب اختلال هم دارد؛ پس کاهش یک‌واحدی معیار درست است
     const metaBefore = await manager.get('/api/exercises/meta');
     const before = (metaBefore.body as { data: { disorderFacets: Record<string, number> } }).data.disorderFacets['fam_behavior'] ?? 0;
 
@@ -644,11 +636,10 @@ describe('ستون اختلال‌ها () — خانواده، فیلتر اجت
 describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌مانده، «سایر پایه‌ها» و فیلتر', () => {
   let A: ReturnType<typeof createTestApp>;
   let manager: Api;
-  let primaryCardId = ''; // کارت با برچسب «پنجم» → دورهٔ دبستان
-  let otherCardId = ''; // کارت با برچسب پایهٔ خارج دامنه → «سایر پایه‌ها»
-  let otherTagId = ''; // برچسب grade سفارشی — عضو هیچ دورهٔ کد نیست
-  // هفتم — seed قدیم 0006؛ مهاجرت 0084 () شش برچسب متوسطه را از DB حذف کرده است
-  const TAG_ODD = 'aaaaaaaa-0000-4000-8000-00000000000a'; // رفتاری و نافرمانی (ODD)
+  let primaryCardId = '';
+  let otherCardId = '';
+  let otherTagId = '';
+  const TAG_ODD = 'aaaaaaaa-0000-4000-8000-00000000000a';
 
   beforeAll(async () => {
     A = createTestApp();
@@ -683,9 +674,8 @@ describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌ما�
     const byBand = await manager.get('/api/exercises?grade=band_primary');
     const primaryItems = (byBand.body as { data: { items: { id: string }[] } }).data.items;
     expect(primaryItems.map((i) => i.id)).toContain(primaryCardId);
-    expect(primaryItems.map((i) => i.id)).not.toContain(otherCardId); // خارج این دوره
+    expect(primaryItems.map((i) => i.id)).not.toContain(otherCardId);
 
-    // دورهٔ بدون کارت — خالی (پیش‌دبستانی)
     const byPreschool = await manager.get('/api/exercises?grade=band_preschool');
     expect((byPreschool.body as { data: { items: { id: string }[] } }).data.items).toEqual([]);
 
@@ -697,20 +687,17 @@ describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌ما�
     expect(otherItems.map((i) => i.id)).toContain(otherCardId);
     expect(otherItems.map((i) => i.id)).not.toContain(primaryCardId);
 
-    // اجتماع: دبستان + سایر پایه‌ها → هر دو کارت
     const union = await manager.get(`/api/exercises?grade=band_primary,${otherTagId}`);
     const unionItems = (union.body as { data: { items: { id: string }[] } }).data.items;
     expect(unionItems.map((i) => i.id)).toContain(primaryCardId);
     expect(unionItems.map((i) => i.id)).toContain(otherCardId);
 
-    // کلید دورهٔ حذف‌شده (متوسطه) دیگر کلید معتبر نیست → نادیده → بدون شرط پایه
     const legacyBand = await manager.get('/api/exercises?grade=band_middle');
     expect(legacyBand.status).toBe(200);
     const legacyItems = (legacyBand.body as { data: { items: { id: string }[] } }).data.items;
     expect(legacyItems.map((i) => i.id)).toContain(primaryCardId);
     expect(legacyItems.map((i) => i.id)).toContain(otherCardId);
 
-    // کلید ناشناخته → بدون شرط، همان‌طور که disorder کلید ناشناخته را نادیده می‌گیرد
     const unknown = await manager.get('/api/exercises?grade=band_nope');
     expect(unknown.status).toBe(200);
   });
@@ -719,26 +706,23 @@ describe('ستون پایه تحصیلی () — دو دورهٔ باقی‌ما�
     const both = await manager.get('/api/exercises?disorder=fam_learning&grade=band_primary');
     const bothItems = (both.body as { data: { items: { id: string }[] } }).data.items;
     expect(bothItems.map((i) => i.id)).toContain(primaryCardId);
-    expect(bothItems.map((i) => i.id)).not.toContain(otherCardId); // پایه درست اما خانوادهٔ دیگر
+    expect(bothItems.map((i) => i.id)).not.toContain(otherCardId);
 
     const narrow = await manager.get('/api/exercises?disorder=fam_behavior&grade=band_primary');
-    expect((narrow.body as { data: { items: { id: string }[] } }).data.items).toEqual([]); // هیچ کارتی هر دو شرط ندارد
+    expect((narrow.body as { data: { items: { id: string }[] } }).data.items).toEqual([]);
   });
 
   it('meta: gradeFacets و درخت واحد بدون دوره‌های متوسطه', async () => {
     const res = await manager.get('/api/exercises/meta');
     expect(res.status).toBe(200);
     const data = (res.body as { data: { gradeFacets: Record<string, number>; taxonomyTree: { key: string; domains: { key: string; leaves: { tagId?: string }[] }[] }[] } }).data;
-    // هر کارت فقط یک برچسب از گروه خودش دارد → شمارندهٔ distinct = ۱
     expect(data.gradeFacets['band_primary']).toBeGreaterThanOrEqual(1);
-    expect(data.gradeFacets['band_other']).toBeGreaterThanOrEqual(1); // کارت با برچسب خارج دامنه
-    expect(data.gradeFacets['band_middle']).toBeUndefined(); // دورهٔ حذف‌شده شمارنده ندارد
+    expect(data.gradeFacets['band_other']).toBeGreaterThanOrEqual(1);
+    expect(data.gradeFacets['band_middle']).toBeUndefined();
     expect(data.gradeFacets['band_high']).toBeUndefined();
-    // درخت واحد: ستون پایه با برگ‌های DB واقعی — «پنجم» زیر دورهٔ دبستان
     const gradePillar = data.taxonomyTree.find((p) => p.key === 'grade')!;
     const primary = gradePillar.domains.find((d) => d.key === 'band_primary')!;
     expect(primary.leaves.some((l) => l.tagId === TAG_GRADE_5)).toBe(true);
-    // دوره‌های متوسطه در درخت نیستند؛ برچسب خارج دامنه زیر «سایر پایه‌ها»
     expect(gradePillar.domains.some((d) => d.key === 'band_middle')).toBe(false);
     expect(gradePillar.domains.some((d) => d.key === 'band_high')).toBe(false);
     const others = gradePillar.domains.find((d) => d.key === 'band_other')!;

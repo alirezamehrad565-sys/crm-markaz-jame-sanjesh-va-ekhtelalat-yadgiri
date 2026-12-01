@@ -1,5 +1,3 @@
-// بخش «اتصال بات» سرویس اعلان: کدِ اتصال دانش‌آموز/همکار/کلاس + ترجیحات یادآور.
-// بدنه‌ها عیناً از service.ts منتقل شده‌اند؛ این فایل فقط سبد ctx می‌گیرد.
 import { NotFoundError } from '@core/errors';
 import type { AuthContext, BotLinkRecord, ClassBotLinkRecord, NotificationPrefs, StaffBotLinkRecord } from '@core/shared';
 import { LINK_CODE_LENGTH } from '@core/shared';
@@ -169,7 +167,7 @@ export function createBotLinksSection(ctx: NotifyCtx): Pick<NotifyAppService, 'g
     async revokeClassLink(id: string, actor: AuthContext): Promise<ClassBotLinkRecord> {
       const row = await db.queryOne<ClassBotLinkRow>(`SELECT * FROM class_bot_links WHERE id = ?`, [id]);
       if (!row) throw new NotFoundError('کد اتصال معلم');
-      if (row.status === 'revoked') return rowToClassBotLink(row); // ایده‌امپوتنت — اجرای دوباره اثر ندارد
+      if (row.status === 'revoked') return rowToClassBotLink(row);
 
       await db.execute(
         `UPDATE class_bot_links SET status = 'revoked', updated_at = ? WHERE id = ?`,

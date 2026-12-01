@@ -1,7 +1,3 @@
-/* page-boot.js — ۱.۲۷.۸۲ (security-007/ADR-004): گذارهای صفحهٔ لینک بازی از صفحهٔ رندر سرور
-   به فایل بیرونی رفت تا CSP با script-src بدون unsafe-inline بسته شود. توکن از بلاک دادهٔ
-   <script type="application/json" id="page-boot"> خوانده می‌شود (سمت سرور با safeJsonEmbed
-   جاسازی امن شده) — توکن هرگز در کد اجرایی نیست. */
 (function () {
   var dataEl = document.getElementById('page-boot');
   var TOKEN = dataEl ? JSON.parse(dataEl.textContent || 'null') : null;

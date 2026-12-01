@@ -1,5 +1,3 @@
-// scoring.d.ts — تعریف نوع خلاصهٔ موتور کلاینت (بازنویسی G1 / ۱.۲۵.۳۵)
-// کلاینت کلید پاسخ ندارد — این خلاصه فقط توصیف رفتار ثبت‌شده است؛ مرجع سنجه سرور است (§۸).
 export interface EngineTrial {
   item_id?: string;
   touched?: boolean;

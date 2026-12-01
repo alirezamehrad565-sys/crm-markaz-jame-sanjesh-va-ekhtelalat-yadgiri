@@ -1,9 +1,7 @@
-// سرویس خطاهای کلاینت: نوشتن بی‌نام محدودشده روی جدول موجود 0057 + خواندن فقط‌مدیر + نگه‌داری ۹۰روزه
-// هم‌الگوی @app/rum — نوشتن عمومی بیرون authMiddleware با سقف بدنه و محدودکنندهٔ نرخ per-isolate
 import type { DbClient } from '@core/db';
 import type { Logger } from '@core/logger';
 import { RateLimitError } from '@core/errors';
-import { makeRateLimiter } from '@app/rum/pure'; // تابع محض عمومی (محدودکنندهٔ نرخ درون‌حافظه) — بدون وابستگی دامنه
+import { makeRateLimiter } from '@app/rum/pure';
 import type { RateLimiter } from '@app/rum/pure';
 
 export interface ClientErrorInput {
@@ -37,27 +35,21 @@ export interface ClientErrorsWindow {
 export interface ClientErrorsDeps {
   db: DbClient;
   logger: Logger;
-  /** سقف درخواست per isolate — پیش‌فرض ۶۰ در دقیقه (کلاینت خودش ≤۱۰ در نشست است) */
   rateLimit?: { max: number; windowMs: number };
 }
 
-/** برش دفاعی — قرارداد ستون‌ها؛ کلاینت هم قبل از ارسال می‌بُرد ولی مشتریان کهنه بی‌گارد نمی‌مانند */
 function clip(value: string | null | undefined, max: number): string | null {
   if (value === null || value === undefined) return null;
   const s = String(value);
   return s.length > max ? s.slice(0, max) : s;
 }
 
-const RETENTION_DAYS = 90; // کرون شبانه این سقف را اجرا می‌کند (هم‌سایهٔ rum_events)
+const RETENTION_DAYS = 90;
 
 export interface ClientErrorsService {
-  /** دروازهٔ نرخ برای مسیر عمومی — تخطی ⇒ RateLimitError (۴۲۹) */
   assertAllowed(): void;
-  /** ثبت خطای اعتبارسنجی‌شده (توسط zod مسیر) — شناسهٔ ردیف ثبت‌شده */
   record(input: ClientErrorInput): Promise<string>;
-  /** خطاهای روزهای اخیر (فقط‌مدیر) — تازه‌ترین اول؛ line_no/col_no با قرارداد line/col */
   recent(days: number, limit: number): Promise<ClientErrorsWindow>;
-  /** حذف ردیف‌های قدیم‌تر از سقف نگه‌داری (کرون شبانه) — تعداد حذف‌شده */
   pruneOld(): Promise<number>;
 }
 
@@ -74,8 +66,6 @@ export function createClientErrorsService(deps: ClientErrorsDeps): ClientErrorsS
 
     async record(input: ClientErrorInput): Promise<string> {
       const id = crypto.randomUUID();
-      // occurred_at با DEFAULT datetime('now') پر می‌شود — هم‌قرارداد COUNTهای cp-report
-      // (occurred_at >= datetime('now','-24 hours'))؛ user_agent عمداً هرگز نوشته نمی‌شود (PII)
       await db.execute(
         `INSERT INTO client_errors (id, message, source, line_no, col_no, stack, url, app_version)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -95,7 +85,6 @@ export function createClientErrorsService(deps: ClientErrorsDeps): ClientErrorsS
     },
 
     async recent(days: number, limit: number): Promise<ClientErrorsWindow> {
-      // گیرهٔ پنجره: ۱..۹۰ روز؛ گیرهٔ سقف ردیف: ۱..۵۰۰ — NaN از مسیر می‌آید تا پیش‌فرض بماند
       const windowDays = Number.isFinite(days) ? Math.min(Math.max(Math.trunc(days), 1), 90) : 7;
       const rowLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 500) : 200;
       const since = new Date(Date.now() - windowDays * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
@@ -115,7 +104,6 @@ export function createClientErrorsService(deps: ClientErrorsDeps): ClientErrorsS
     },
 
     async pruneOld(): Promise<number> {
-      // برش با فرمت هم‌قرارداد datetime('now') جدول 0057 — 'YYYY-MM-DD HH:MM:SS'
       const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
       const deleted = await db.query<{ id: string }>(
         `DELETE FROM client_errors WHERE occurred_at < ? RETURNING id`,

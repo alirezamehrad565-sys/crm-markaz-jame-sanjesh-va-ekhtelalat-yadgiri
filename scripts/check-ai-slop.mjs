@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-/**
- * گیت ضد-AI-slop — ۱.۲۷.۸۵ (sdt162)
- * اموجی تزئینی در اسناد (.md) و کامنت‌های کد، و متا-اشاره‌های ابزار تولیدکننده قرمز است؛
- * اموجی درون رشته‌های نمایشی محصول (آیکن‌ها، محتوای باتری، اعلان‌ها) تصمیم محصول است و مجاز.
- * زبان نویسه‌ای مخزن برای کنسول/جدول: ✓ ✗ ✋ — نه ✅ ❌ ⚠️.
- */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,11 +6,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2705}\u{274C}\u{26A0}\u{FE0F}\u{2B50}\u{2728}\u{2764}\u{2139}\u{23E9}-\u{23FA}\u{25AA}\u{25AB}\u{25B6}\u{25C0}\u{2934}\u{2935}\u{3030}\u{303D}\u{3297}\u{3299}]/u;
 const META = /(claude|chatgpt|openai|co-authored-by|AI-generated)/i;
-const FILENAME_TOKENS = /\b(claude|agents|gemini|copilot)\.(md|json|ya?ml)\b/gi; // ارجاع به فایل واقعی مخزن = فنی
+const FILENAME_TOKENS = /\b(claude|agents|gemini|copilot)\.(md|json|ya?ml)\b/gi;
 const EXT = new Set(['.md', '.ts', '.js', '.mjs', '.json', '.html']);
-// رشته‌های نمایشی محصول و جاهای تحویلیِ آیکن‌دار — اموجی آن‌ها تصمیم محصول است
 const PRODUCT_ALLOW = [
-  'desktop/src-tauri/boot-dist/' // warnico — آیکن HTML محصول
+  'desktop/src-tauri/boot-dist/'
 ];
 
 const offenders = [];
@@ -33,7 +26,7 @@ function walk(dir) {
       continue;
     }
     const rel = p.slice(ROOT.length + 1);
-    if (rel === 'scripts/check-ai-slop.mjs') continue; // الگوی خود گیت کد است نه slop
+    if (rel === 'scripts/check-ai-slop.mjs') continue;
     if (!EXT.has(p.slice(p.lastIndexOf('.')))) continue;
     if (PRODUCT_ALLOW.some((a) => rel.startsWith(a))) continue;
     let src;

@@ -83,7 +83,6 @@ describe('حلقهٔ کامل بازگشت فایل (وبهوک واقعی + fet
   }
 
   async function sendHomeworkFromBot(): Promise<void> {
-    // : تکلیف از پنل ثبت می‌شود (فلو exb:send بات حذف شد) — درمانگر (علی) تا اعلان بازگشت به چتش برسد
     const therapist = await asRole(A, 'therapist');
     const batch = await therapist.post(`/api/students/${studentId}/exercises/batches`, { exercise_ids: [exerciseId] });
     expect(batch.status).toBe(201);

@@ -1,9 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۸ (sdt155) — موج B2 «جستجوی هوشمند بانک کارت‌های آماده» (هم‌الگوی B3 پیام ۱۶):
- * ① شرط q سرور با هستهٔ مشترک fa-search (لیست و شمارش یک قرارداد)، ② آینهٔ کلاینت با
- * faNormalize، ③ منبع آینه (format.js) سرِ جایش است، ④ e2e فارسی سرِ جایش است،
- * ⑤ قرارداد fa-search پین می‌ماند.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,12 +15,10 @@ describe('گیت B2 — جستجوی هوشمند کارت‌های آماده �
     expect(service).toContain('const like = likePattern(sanitizeFaQuery(filters.q));');
     expect(service).toContain('faHaystackExpr("(e.title || \' \' || COALESCE(e.description, \'\'))")');
     expect(service).toContain("conds.push(`(${hay} LIKE ? ESCAPE '\\\\')`);");
-    expect(service).not.toContain('conds.push("(e.title LIKE ?'); // الگوی خامِ لیست بازنگشته
+    expect(service).not.toContain('conds.push("(e.title LIKE ?');
   });
 
   it('② آینهٔ کلاینت matchesFilter با faNormalize است — toLowerCase خام بازنگشته', () => {
-    /* ۱.۲۷.۸۲ (testing-002): فیلتر به matchesFilterCore پارامتری بالاکش شد — رفتارش در
-       front-exercises-logic.test.ts اجرا می‌شود (ی/ي هم‌ارز)؛ اینجا فقط سیمِ آینه پین است */
     expect(view).toContain("faNormalize(`${ex.title ?? ''} ${ex.description ?? ''}`)");
     expect(view).toContain('matchesFilterCore(ex, state.format, state.published, state.q)');
     expect(view).not.toContain('state.q.toLowerCase()');

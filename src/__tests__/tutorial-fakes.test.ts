@@ -1,7 +1,3 @@
-/**
- * rust-f3 — آزمون فِیک‌های DOM/انبار (پایهٔ اعتبار آزمون‌های overlay و gate)
- */
-
 import { describe, expect, it } from 'vitest';
 import { FakeDocument, FakeElement, FakeStore, fakeNavItem } from './tutorial-fakes.js';
 
@@ -24,7 +20,7 @@ describe('tutorial-fakes — انبار درون‌حافظه‌ای', () => {
 describe('tutorial-fakes — عنصر و سند مینیمال', () => {
   it('dataset آیتم سایدبار با سلکتور data-nav تور تطبیق می‌کند', () => {
     const item = fakeNavItem('#/reports');
-    expect(FakeDocument.prototype.querySelector).toBeTypeOf('function'); // قرارداد سند حفظ است
+    expect(FakeDocument.prototype.querySelector).toBeTypeOf('function');
     const doc = new FakeDocument([item]);
     expect(doc.querySelector('[data-nav="#/reports"]')).toBe(item);
     expect(doc.querySelector('[data-nav="#/backup"]')).toBeNull();

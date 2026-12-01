@@ -1,12 +1,3 @@
-/* activities-page.ts — صفحهٔ عمومی «تمرین‌ها و کارت‌های آمادهٔ مرکز» (۱.۲۷.۳۸)
- *
- * خواست کارفرما: «لینک استفاده از تمرین‌ها و کارت‌های آمادهٔ مرکز» — یک نشانی قابل اشتراک
- * که خانواده/معلم ببیند مرکز چه محتوای آماده‌ای دارد و چطور استفاده کند.
- * فقط متادیتای امنِ منتشرشده (عنوان/توضیح/قالب/برچسب) از exercise-bank می‌آید —
- * بدون کلید فایل و بدون دادهٔ دانش‌آموز؛ فایل‌ها همان مسیر قبلی (اتصال بات) می‌آیند.
- * الگوی سرو: عین /public/referral (no-store + noindex + CSP)؛ بدون اسکریپت.
- */
-
 export interface ActivitiesViewInput {
   clinicName: string;
   items: Array<{ id: string; title: string; description: string | null; format: string; tags: string[] }>;

@@ -58,12 +58,12 @@ export interface WechslerResult {
 }
 
 export interface OtSkill {
-  status?: string | null;      // مقادیر مجاز: mastered | with_help | not_yet | null
-  expectedAge?: string | null; // e.g. "۶-۸"
+  status?: string | null;
+  expectedAge?: string | null;
 }
 
 export interface OtDomain {
-  key: string;               // مقادیر مجاز: gross | fine | visual | auditory | cognitive | adl | social
+  key: string;
   scored?: number;
   notYet?: number;
   withHelp?: number;
@@ -75,7 +75,7 @@ export interface OtProfile {
 }
 
 export interface GateStatus {
-  key: string;               // مقادیر مجاز: anamnesis | behavioral | wechsler | skills | needs
+  key: string;
   label?: string;
   done?: boolean;
   detail?: string;
@@ -121,7 +121,7 @@ export interface ConstructReport {
 }
 
 export interface ComorbidityPattern {
-  key: string; // شناسهٔ مسیر بین P1 تا P12 — مثلاً P12_GLOBAL_WEAK
+  key: string;
   titleFa: string;
   baseRateFa: string;
   constructs: readonly string[];
@@ -147,7 +147,7 @@ export interface FormulationResult {
   nextActions: readonly { priority: number; actionFa: string; toolId?: string; reasonFa?: string }[];
   protocolSuggestion: { protocol: string; secondary?: string; rationaleFa: string } | null;
   monitoring: { intervalMonths: number; rationaleFa: string };
-  confidence: number; // عدد بین ۰٫۱ و ۰٫۹۵
+  confidence: number;
   capsFa: string[];
   disclaimer: string;
   inferenceRanked?: readonly RankedHypothesis[];

@@ -1,6 +1,3 @@
-/**
- * تست سروِ استاتیک سلف‌هاست — پارسر _headers، کش، 304 و امنیت مسیر
- */
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -39,7 +36,6 @@ describe('parseHeadersFile', () => {
   it('۱ — قواعد به‌ترتیب پارس می‌شوند و کامنت/خالی نادیده است', () => {
     const rules = parseHeadersFile('# comment\n/*\n  A: 1\n  # inner comment\n/x/*\n  B: 2\n');
     expect(rules).toHaveLength(2);
-    // تابعی: /* همه‌چیز زیر ریشه را می‌گیرد
     expect(rules[0]?.pattern.test('/')).toBe(true);
     expect(rules[0]?.pattern.test('/index.html')).toBe(true);
     expect(rules[0]?.headers).toEqual({ A: '1' });
@@ -61,8 +57,8 @@ describe('createStaticServer', () => {
     expect(res).not.toBeNull();
     expect(res?.status).toBe(200);
     expect(res?.headers.get('content-type')).toContain('text/html');
-    expect(res?.headers.get('cache-control')).toBe('no-cache'); // قاعدهٔ خاص‌تر برنده
-    expect(res?.headers.get('x-content-type-options')).toBe('nosniff'); // قاعدهٔ /* باقی می‌ماند
+    expect(res?.headers.get('cache-control')).toBe('no-cache');
+    expect(res?.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res?.headers.get('etag')).toBeTruthy();
   });
 

@@ -114,7 +114,7 @@ function panelIndicesSVG(data) {
   for (const t of [40, 60, 80, 85, 100, 120, 140, 160]) {
     const isRed = t === 85;
     s.appendChild(svg('text', {
-      x: p1X(t).toFixed(1), y: P1.axisY + 24, 'text-anchor': 'middle', 'font-size': isRed ? '22' : '20', /* C17: در مقیاس viewBox ≥۱۲px مؤثر */
+      x: p1X(t).toFixed(1), y: P1.axisY + 24, 'text-anchor': 'middle', 'font-size': isRed ? '22' : '20',
       'font-weight': isRed ? '700' : '400', fill: isRed ? 'var(--danger)' : 'var(--text-3)'
     }, String(fa(t))));
   }
@@ -167,7 +167,7 @@ function panelSubtestsSVG(data) {
   for (let sc = 1; sc <= 19; sc += 2) {
     const y = p2Y(sc).toFixed(1);
     s.appendChild(svg('line', { x1: P2.x0 - 14, y1: y, x2: P2.x1 + 14, y2: y, stroke: 'var(--border)', 'stroke-width': sc === 1 ? '1.2' : '0.8', opacity: sc === 1 ? '1' : '0.55' }));
-    s.appendChild(svg('text', { x: P2.x0 - 22, y: Number(y) + 4.5, 'text-anchor': 'end', 'font-size': '19', fill: 'var(--text-3)' /* C17 + fallback میراثی حذف */ }, String(fa(sc))));
+    s.appendChild(svg('text', { x: P2.x0 - 22, y: Number(y) + 4.5, 'text-anchor': 'end', 'font-size': '19', fill: 'var(--text-3)'}, String(fa(sc))));
   }
 
   const bandTop = p2Y(13).toFixed(1);
@@ -234,19 +234,19 @@ export function wechslerProfileChart(view) {
     panels.push(el('div', {},
       panelTitle('activity', 'شاخص‌های شناختی — نمرهٔ استاندارد ۴۰ تا ۱۶۰'),
       idxSvg,
-      el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } }, /* کف ۱۲px */
+      el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } },
         'باند روشن: باند میانگین ۸۵–۱۱۵ · خط عمودی خاکستری: میانگین ۱۰۰ · خط قرمز: مرز ۸۵')));
   }
 
   const subSvg = panelSubtestsSVG(data);
   if (subSvg) {
-    const legend = el('div', { class: 'clx-chips', style: { marginTop: '6px', fontSize: 'var(--fs-2xs)', gap: '10px', flexWrap: 'wrap' } }, /* */
+    const legend = el('div', { class: 'clx-chips', style: { marginTop: '6px', fontSize: 'var(--fs-2xs)', gap: '10px', flexWrap: 'wrap' } },
       ...SUBTEST_GROUPS.map((g) => legendChip(INDEX_COLOR[g.key], `${INDEX_FA[g.key]} (${g.key})`)));
     panels.push(el('div', {},
       panelTitle('checklist', 'پروفایل خرده‌آزمون‌ها — نمرهٔ مقیاس ۱ تا ۱۹'),
       subSvg,
       legend,
-      el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } }, /* کف ۱۲px */
+      el('div', { class: 'cell-sub', style: { fontSize: 'var(--fs-2xs)', marginTop: '2px' } },
         'باند روشن: باند میانگین ۷–۱۳ · نقطهٔ توخالی: خرده‌آزمون جانشین',
         data.personalSubMean !== null ? ' · خط‌چین قرمز: میانگین فرد خرده‌آزمون‌های همین دانش‌آموز' : '')));
   }

@@ -69,7 +69,6 @@ describe('فرم‌ساز انواع رویداد (پنل مدیر)', () => {
     expect(v3.active).toBe(true);
     expect(v3.familyFillable).toBe(false);
     expect(v3.fields).toHaveLength(44);
-    /* ۱.۲۵.۵۹ — ضدتکرار رجیستری: چهار فرم کم‌ارزش بازنشسته شدند؛ جانشین پایش خانه‌ی v2 فعال است */
     expect(keys).not.toContain('home_behavior');
     expect(keys).not.toContain('sdq-parent');
     expect(keys).not.toContain('quick-multi-v1');
@@ -139,7 +138,7 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
 
     const missing = await therapist.post(`/api/students/${studentId}/case-events`, {
       eventTypeId: typeIdAnamnesis,
-      values: { pregnancy_birth: 'سابقهٔ طبیعی' } // chief_complaint الزامی خالی
+      values: { pregnancy_birth: 'سابقهٔ طبیعی' }
     });
     expect(missing.status).toBe(400);
 
@@ -155,9 +154,9 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
     const ev = (ok.body as { data: { id: string; status: string; payload: Record<string, { value: string; label: string }>; summary: string | null; staffName: string | null } }).data;
     eventId = ev.id;
     expect(ev.status).toBe('completed');
-    expect(ev.payload.source.label).toBe('این فرم با چه کسی پر شده؟'); // — برچسب روایی فیلد منبع
+    expect(ev.payload.source.label).toBe('این فرم با چه کسی پر شده؟');
     expect(ev.payload.chief_complaint.value).toContain('تأخیر در تکلم');
-    expect(ev.summary).toContain('مشکل را به زبان خودتان بگویید'); // — برچسب روایی فیلد شکایت
+    expect(ev.summary).toContain('مشکل را به زبان خودتان بگویید');
     expect(ev.staffName).toContain('علی');
   });
 
@@ -190,7 +189,7 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
     const tl = await therapist.get(`/api/students/${studentId}/timeline?kinds=case_event`);
     expect(tl.status).toBe(200);
     const events = (tl.body as { data: { title: string; subtitle: string | null }[] }).data;
-    expect(events.some((e) => e.title.includes('شرح‌حال'))).toBe(true); // — عنوان روایی
+    expect(events.some((e) => e.title.includes('شرح‌حال'))).toBe(true);
     expect(events.some((e) => e.subtitle === 'رویداد لغو شد')).toBe(true);
   });
 
@@ -266,7 +265,7 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
 
   it('ثبت چک‌لیست از پنل (: فلو بات همکار حذف شد) → وضعیت در انتظار خانواده + «چک‌لیست‌های من» والد — پایش v2 با لینک وب', async () => {
     const types = (await manager.get('/api/case-events/types?active=true')).body as { data: { id: string; title: string; key: string }[] };
-    const monitor = types.data.find((x) => x.key === 'ce-home-monitor-v2'); // ۱.۲۵.۵۹ — جانشین پایش رفتار در خانه
+    const monitor = types.data.find((x) => x.key === 'ce-home-monitor-v2');
     expect(monitor).toBeTruthy();
     const created = await manager.post(`/api/students/${studentId}/case-events`, { eventTypeId: monitor!.id, values: {} });
     expect(created.status).toBe(201);
@@ -287,12 +286,10 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
   });
 
   it('فرم بلند در بات به وب حواله می‌شود (سقف هشت آیتم)؛ چرخهٔ هشت‌آیتمی با قالب کوتاه گیت می‌شود', async () => {
-    /* ۱.۲۵.۵۹ — پایش خانه‌ی v2 بیست‌وپنج فیلد دارد؛ بات باید لینک امن بدهد، نه ویزارد ۲۴تایی */
     const longStart = await bot(A, cb(`clf:fill:${checklistEventId}`, CHAT_PARENT));
     expect(longStart.reply).toContain('مرورگر');
     expect(longStart.reply).not.toContain('آیتم ۱ از');
 
-    /* چرخهٔ کامل ویزارد (تحلیل/اعلان/تایم‌لاین) با چک‌لیست هشت‌آیتمی دستی */
     const shortType = await manager.post('/api/case-events/types', {
       title: 'پایش کوتاه هشت‌آیتمی',
       category: 'checklist',
@@ -345,7 +342,7 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
     expect(filled!.actor).toBe('خانواده');
 
     const mine = await bot(A, tx('چک‌لیست‌های من', CHAT_PARENT));
-    expect(mine.reply).toContain('در انتظار پاسخ (۱)'); // پایش v2 هنوز در انتظار است (کوتاهه ثبت شد)
+    expect(mine.reply).toContain('در انتظار پاسخ (۱)');
     const again = await bot(A, cb(`clf:fill:${shortId}`, CHAT_PARENT));
     expect(again.reply).toContain('قبلاً');
   });
@@ -378,7 +375,7 @@ describe('چک‌لیست خانواده (clf) + وب‌فرم (: ویزارد t
     expect(html).toContain('آیتم 10');
 
     const answers: Record<string, number> = {};
-    for (let i = 1; i <= 10; i++) answers[`i${i}`] = 2; // جمع ۲۰ → «توجه»
+    for (let i = 1; i <= 10; i++) answers[`i${i}`] = 2;
     const post = await A.app.request(`/public/case-events/${webEventId}/fill`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -422,7 +419,6 @@ describe('c — تصحیح تکلیف + مسئول پرونده', () => {
     expect(ex.status).toBe(201);
     const exerciseId = (ex.body as { data: { id: string } }).data.id;
 
-    // : تکلیف از پنل ثبت می‌شود (فلو «دانش‌آموزان فعال» بات حذف شد)
     const batch = await therapist.post(`/api/students/${studentId}/exercises/batches`, { exercise_ids: [exerciseId] });
     expect(batch.status).toBe(201);
 
@@ -550,19 +546,16 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
       )
       .run(studentId);
     const types = dataOf<Array<{ id: string; key: string }>>(await manager.get('/api/case-events/types?active=true'));
-    // 0131 — فرم‌های خارج از مأموریت SLD/دیرآموزی بایگانی شدند؛ جریان تکی روی فرم‌های فعال مأموریت می‌رود
     for (const k of ['ce-sld-read-v1', 'ce-sdq-p-v1', 'ce-id-adapt-v1']) {
       const t = types.find((x) => x.key === k);
       expect(t, k).toBeTruthy();
       typeIds[k] = t!.id;
     }
-    // — SNAP-IV والد و SCARED والد: با 0132 به گردش برگشتند (نگاه متخصص: اسکرین هم‌بودی لازمِ کلینیک SLD است)
     expect(types.find((x) => x.key === 'ce-snap-iv-p-v1')).toBeTruthy();
     expect(types.find((x) => x.key === 'ce-scared-p-v1')).toBeTruthy();
     const all = (await manager.get('/api/case-events/types')).body as { data: { key: string; active: boolean }[] };
     expect(all.data.find((x) => x.key === 'ce-snap-iv-p-v1')!.active).toBe(true);
     expect(all.data.find((x) => x.key === 'ce-scared-p-v1')!.active).toBe(true);
-    // — دو فرم جامع دیگر در کتابخانه نیست
     expect(types.find((x) => x.key === 'ce-comp-family-v2')).toBeUndefined();
     expect(types.find((x) => x.key === 'ce-comp-teacher-v2')).toBeUndefined();
   });
@@ -618,7 +611,6 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
     expect(post.status).toBe(200);
     const analysisRow = A.sql.prepare(`SELECT analysis FROM case_events WHERE id = ?`).get(rec.id) as { analysis: string };
     const a = JSON.parse(analysisRow.analysis) as { score: number; band: string | null; subscaleScores: { id: string; band: string | null }[] };
-    // همهٔ آیتم‌ها در ۱ (وسط طیف): نشانه‌های خواندن ۶ + تأثیر ۲ = ۸ (شروع دشواری/دلایل دیگر از جمع خارج‌اند)
     expect(a.score).toBe(8);
     expect(a.subscaleScores.map((x) => x.id)).toEqual(['crita', 'critb', 'critc', 'critd']);
     expect(a.subscaleScores.find((x) => x.id === 'crita')!.band).toBe('مرزی — نیاز به بررسی');
@@ -641,7 +633,7 @@ describe('فرم‌های تکی خانواده جای «فرم جامع» (هر
     const start = await bot(A, cb(`clf:fill:${rec.id}`, 9151, 5051));
     expect(start.reply).toContain('لینک امن');
     expect(start.reply).toMatch(/https?:\/\//);
-    expect(start.reply).not.toContain('فرم جامع'); // — : متن بستهٔ جامع دیگر وجود ندارد
+    expect(start.reply).not.toContain('فرم جامع');
   });
 });
 
@@ -689,7 +681,7 @@ describe('FillObserver: نتیجهٔ چک‌لیست خانواده/معلم ب�
     const row = A.sql.prepare(`SELECT fill_token, staff_id FROM case_events WHERE id = ?`).get(eventId) as { fill_token: string; staff_id: string | null };
     expect(row.fill_token).toBeTruthy();
 
-    expect(fills.length).toBe(0); // — قبل از پاسخ، اعلانی نیست
+    expect(fills.length).toBe(0);
     const post = await A.app.request(`/public/case-events/${eventId}/fill`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -697,7 +689,7 @@ describe('FillObserver: نتیجهٔ چک‌لیست خانواده/معلم ب�
     });
     expect(post.status).toBe(200);
 
-    expect(fills.length).toBe(1); // — دقیقاً یک اعلان
+    expect(fills.length).toBe(1);
     const f = fills[0];
     expect(f.eventId).toBe(eventId);
     expect(f.via).toBe('web');
@@ -731,7 +723,6 @@ describe('FillObserver: نتیجهٔ چک‌لیست خانواده/معلم ب�
     const eventId = (created.body as { data: { id: string } }).data.id;
     const row = A.sql.prepare(`SELECT fill_token FROM case_events WHERE id = ?`).get(eventId) as { fill_token: string };
 
-    // — مقیدکردن معلم به رویداد (مانند لینک معلم)
     A.sql.prepare(`UPDATE case_events SET payload = ? WHERE id = ?`)
       .run(JSON.stringify({ teacher_binding: { name: 'خانم صادقی', teacherId: null } }), eventId);
 

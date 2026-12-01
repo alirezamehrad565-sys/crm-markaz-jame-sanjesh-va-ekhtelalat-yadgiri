@@ -1,11 +1,3 @@
-/**
- * گیت G3 آموزش و جریان کودک (۱.۲۵.۳۷) — رفع U7/U8 ممیزی + تمرین تعاملی همهٔ نوع‌ها + INTRO:
- *  · تمرین تعاملی «تا موفقیت» برای هر شش نوع‌بازی — همان الگوی گونوگو (اقتباس jsPsych)
- *  · کارت INTRO با نام/قانون/دکمهٔ بزرگ — فقط تمرین؛ ارزیابی دستورالعمل ثابت (C1)
- *  · U7 — خداحافظی نرم جلسهٔ ناتمام + «چند قدم مانده» به زبان کودک
- *  · U8 — parent_post با محتوای واقعی توصیفی (بدون هیچ ادعای بالینی)
- * الگو: front-play-gates.test.ts
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -47,21 +39,17 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
       expect(src, `${k}: جنبش فقط از fx — بدون .animate(`).not.toMatch(/\.animate\(/);
       expect(src, `${k}: بدون کلید سروری`).not.toMatch(/correct_touch|answer_display/);
     }
-    // کلید پاسخ در هیچ ماژول نمایشی نیست — نمره فقط سرور
     for (const k of ['numline', 'scan']) {
       expect(kindSrc(k), `${k}: بدون tolerance و کلید لمس`).not.toMatch(/tolerance|correct_touch/);
     }
   });
 
   it('محتوای تمرین دانش عمومی خود بازی است — هیچ آیتم بانک/پروبی در تمرین نیست', () => {
-    // ترکیب تمرین در ماژول ثابت است (جادهٔ ۰..۱۰ / موج چهارخانه / دو قدم استروپ / …)
     expect(kindSrc('numline')).toContain('PRACTICE_RANGE = [0, 10]');
     expect(kindSrc('scan')).toContain('spyIdxs = [0, 2]');
     expect(kindSrc('flanker')).toContain("['R', 'L', 'R']");
-    // تمرین صحنهٔ آموزش می‌گیرد و در شِمال --teach می‌ماند — هرگز --main
     for (const k of ['numline', 'scan', 'stroop', 'flanker']) {
       expect(kindSrc(k), `${k}: صحنهٔ تمرین`).toContain("sceneMarkup('teach'");
-      // پوستهٔ اختصاصی ۱.۲۵.۴۱ — قهرمان همان بازی، نه ماهی عام
       expect(kindSrc(k), `${k}: قهرمان نوع‌محور`).toContain(`kindHero('${k}')`);
     }
   });
@@ -75,29 +63,24 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
 
 describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) و مرز ارزیابی', () => {
   it('موتور جلسه INTRO را فقط در تمرین می‌سازد — ارزیابی عیناً دستورالعمل ثابت کوتاه قبلی', () => {
-    // شاخهٔ ارزیابی: متن ثابت + ادامه با لمس صفحه — هیچ کارت معرفی/صحنه/دکمه‌ای ندارد (C1)
     const assessBranch = sessionJs.split('if (isAssessment) {')[1]?.split('} else if (intro) {')[0] ?? '';
-    expect(assessBranch).toContain('به دستورالعمل گوش کن'); // متن ارزیابی دست‌نخورده
+    expect(assessBranch).toContain('به دستورالعمل گوش کن');
     expect(assessBranch).toContain('tapToContinue');
     expect(assessBranch).not.toContain('play-intro');
     expect(assessBranch).not.toContain('decorateScene');
-    // شاخهٔ INTRO تمرین: بج مأموریت + نام + قانون + دکمهٔ بزرگ
     const practiceBranch = sessionJs.split('} else if (intro) {')[1]?.split('} else {')[0] ?? '';
     expect(practiceBranch).toContain('مأموریت امروز');
     expect(practiceBranch).toContain('play-intro__name');
     expect(practiceBranch).toContain('play-btn--intro');
     expect(practiceBranch).toContain('شروع!');
-    // صحنهٔ معرفی با قهرمان همین بازی — پوستهٔ اختصاصی (۱.۲۵.۴۱)؛ نام INTRO از مأموریت سرور
     expect(practiceBranch).toContain("kindHero(kindOf(root))");
     expect(practiceBranch).toContain('missionTitleOf(root, intro.name)');
-    // مدار قدیمی برای نوع‌بازی بدون intro محفوظ است
     expect(sessionJs).toContain('مدار قدیمی');
   });
 
   it('ادامه از INTRO فقط با دکمهٔ بزرگ — بدون شنوندهٔ لمس سراسری روی صفحه', () => {
     expect(sessionJs).toContain('function bigButtonContinue');
     expect(sessionJs).toContain("querySelector('.play-btn--intro')");
-    // دکمهٔ بزرگ از .play-btn ارث می‌برد — هدف لمسی ≥۶۴px گیت‌دار باقی می‌ماند
     const css = read(join(PLAY, 'play.css'));
     expect(css).toContain('.play-btn--intro');
     expect(css).toMatch(/\.play-intro__name\s*\{/);
@@ -107,11 +90,9 @@ describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) �
 
 describe('گیت G3 — U7 خداحافظی نرم جلسهٔ ناتمام + «چند قدم مانده»', () => {
   it('فرادادهٔ ادامهٔ نرم از سرور می‌آید و فقط با حداقل یک پاسخ فعال می‌شود', () => {
-    // صفحه: data-resume؛ پخش‌کننده: dataset.resume؛ موتور: پارامتر resume
     expect(pageSrc).toContain('data-resume=');
     expect(playJs).toContain('dataset.resume');
     expect(sessionJs).toMatch(/stageMeta, resume, onNetworkFail|resume,\s*onNetworkFail/);
-    // سرور: فقط جلسهٔ دارای پاسخ؛ کل = فیلتر جریان مرحله؛ خرابی هرگز ورود را نمی‌شکند
     expect(serviceSrc).toContain('playResume: resumeMeta');
     expect(serviceSrc).toContain('SELECT COUNT(*) AS n FROM game_attempts WHERE session_id = ?');
   });
@@ -120,7 +101,6 @@ describe('گیت G3 — U7 خداحافظی نرم جلسهٔ ناتمام + «�
     const introBranch = sessionJs.split('else if (intro) {')[1]?.split('} else {')[0] ?? '';
     expect(introBranch).toContain('نیمه‌تمام مونده بود');
     expect(introBranch).toContain('قدم مانده');
-    // کلمات سرزنش‌آمیز در پیام ادامه نیست (لحن §۲)
     for (const w of ['باید بیشتر', 'دیر کردی', 'نبودت']) {
       expect(introBranch).not.toContain(w);
     }
@@ -129,7 +109,6 @@ describe('گیت G3 — U7 خداحافظی نرم جلسهٔ ناتمام + «�
   it('نشانهٔ «چند قدم مانده» در جریان جلسه یک‌بار و فقط تمرین است — پیل آرام جای نوار خام', () => {
     expect(sessionJs).toContain('stepsLeftShown');
     expect(sessionJs).toContain('قدم مانده');
-    // گارد فقط-تمرین پیش از پیل — ارزیابی هرگز نشانهٔ جریان نمی‌بیند (C1)
     expect(sessionJs.match(/!isAssessment && !stepsLeftShown/g)?.length).toBe(1);
   });
 
@@ -147,7 +126,6 @@ describe('گیت G3 — U8 پس‌گفت والد با محتوای واقعی',
     expect(pageSrc).toContain('attempts_today');
     expect(pageSrc).toContain('tomorrow_fa');
     expect(serviceSrc).toContain('parentCopy.after');
-    // جملهٔ فردا با نبودِ متن بسته به پیش‌فرض ملایم می‌رسد — هرگز جای‌گذار نمی‌شود
     expect(serviceSrc).toContain('فردا یک مأموریت تازه در راه است');
   });
 
@@ -159,7 +137,6 @@ describe('گیت G3 — U8 پس‌گفت والد با محتوای واقعی',
   it('پس‌گفت والد توصیف رفتار است — هیچ عدد هنجاری/درصدی و هیچ ادعای بالینی روبه‌والد نیست', () => {
     const postBranch = pageSrc.split("state === 'parent_post'")[1]?.split('if (model.state')[0] ?? '';
     expect(postBranch).not.toMatch(/درصد|هنجار|تست|تشخیص/);
-    // هیچ مسیر کلید پاسخ در نمای والد نیست — عدد فقط شمار جلسه/پاسخ است
     expect(postBranch).not.toContain('correct');
     expect(postBranch).not.toContain('answer_display');
   });

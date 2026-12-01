@@ -1,4 +1,3 @@
-// آزمون نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — موتور خالص stages.ts
 import { describe, it, expect } from 'vitest';
 import {
   applyStageOverrides,
@@ -139,7 +138,7 @@ describe('پیشرفت مسیر از تاریخچه', () => {
       stage_id: 's' + i, validity: 'valid', correct_go_pct: 90, correct_nogo_pct: 88
     }));
     const p = stageProgressOf(rows);
-    expect(p.unlocked_index).toBe(5); // آخرین مرحله — جلوتر مسیری نیست
+    expect(p.unlocked_index).toBe(5);
     expect(currentStageOf(p, '7-12')!.id).toBe('s5');
   });
 

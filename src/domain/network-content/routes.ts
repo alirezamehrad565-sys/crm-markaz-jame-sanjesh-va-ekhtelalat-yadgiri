@@ -6,8 +6,6 @@ import { NotFoundError } from '@core/errors';
 import type { ContentKind, NetworkContentService } from './types';
 import { CONTENT_KINDS } from './types';
 
-// ─── کتابخانهٔ شبکه: مسیرها ───
-// خواندن: مدیر و منشی · نوشتن/همرسانی: فقط مدیر (تصمیم همرسانی با شبکه تصمیم مرکز است)
 
 const ContentCreateSchema = z.object({
   kind: z.enum(CONTENT_KINDS),
@@ -34,10 +32,8 @@ export function registerNetworkContentRoutes(app: AppHono, service: NetworkConte
   const manager = requireRole('manager');
   const staff = requireRole('manager', 'therapist');
 
-  // شناسهٔ ردیف CP — «cp-content-…» (قانون طلایی سینک)؛ UuidSchema نیست
   const CpIdSchema = z.string().trim().min(8).max(140).refine((v) => v.startsWith('cp-content-'), 'شناسهٔ برگزیدهٔ شبکه نامعتبر است');
 
-  // m6 — دانلود فایل آیتم برگزیده (فقط-خواندنی از CP با کلید نود)
   app.get('/api/network-content/cp/:id/file', office, async (c) => {
     const id = CpIdSchema.parse(c.req.param('id'));
     const file = await service.cpFile(id);
@@ -53,7 +49,6 @@ export function registerNetworkContentRoutes(app: AppHono, service: NetworkConte
     });
   });
 
-  // m6 — افزودن برگزیدهٔ شبکه به بانک کارت محلی (کارت آماده؛ حفظ اثر طراح)
   app.post('/api/network-content/cp/:id/install', staff, async (c) => {
     const actor = getAuthContext(c);
     const id = CpIdSchema.parse(c.req.param('id'));

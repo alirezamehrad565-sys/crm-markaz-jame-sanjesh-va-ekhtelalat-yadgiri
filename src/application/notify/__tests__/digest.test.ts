@@ -28,12 +28,12 @@ const NOW = new Date('2026-10-06T04:30:00.000Z');
 describe('groupFollowUpsForBot (pure) — گروه‌بندی §13.4', () => {
   it('مهلت گذشته → overdue؛ امروز → today؛ این هفته → week؛ دورتر → future؛ بی‌مهلت → open', () => {
     const list = [
-      fu({ id: 'a', dueAt: '2026-10-05T10:00:00.000Z' }), // دیروز → عقب‌افتاده
-      fu({ id: 'b', dueAt: '2026-10-06T10:00:00.000Z' }), // امروز تهران → امروز
-      fu({ id: 'c', dueAt: '2026-10-08T10:00:00.000Z' }), // ظرف FOLLOWUP_DEFAULT_DUE_DAYS → هفته
-      fu({ id: 'd', dueAt: '2027-01-01T10:00:00.000Z' }), // دور → آینده
-      fu({ id: 'e', dueAt: null }),                        // بدون مهلت → open
-      fu({ id: 'f', status: 'done', dueAt: '2026-10-05T10:00:00.000Z' }) // بسته → نادیده
+      fu({ id: 'a', dueAt: '2026-10-05T10:00:00.000Z' }),
+      fu({ id: 'b', dueAt: '2026-10-06T10:00:00.000Z' }),
+      fu({ id: 'c', dueAt: '2026-10-08T10:00:00.000Z' }),
+      fu({ id: 'd', dueAt: '2027-01-01T10:00:00.000Z' }),
+      fu({ id: 'e', dueAt: null }),
+      fu({ id: 'f', status: 'done', dueAt: '2026-10-05T10:00:00.000Z' })
     ];
     const g = groupFollowUpsForBot(list, NOW);
     expect(g.overdue.map((i) => i.id)).toEqual(['a']);
@@ -47,7 +47,7 @@ describe('groupFollowUpsForBot (pure) — گروه‌بندی §13.4', () => {
     const g = groupFollowUpsForBot([fu({ id: 'x', status: 'in_progress', dueAt: '2026-10-05T10:00:00.000Z' })], NOW);
     expect(g.overdue).toHaveLength(1);
     expect(g.overdue[0].dueLabel).toBeTruthy();
-    expect(g.overdue[0].dueLabel).not.toMatch(/2026-10-05/); // تاریخ جلالی نه ISO
+    expect(g.overdue[0].dueLabel).not.toMatch(/2026-10-05/);
   });
 });
 
@@ -62,7 +62,7 @@ describe('followupsNudgeBody (pure) — بدنهٔ پوش یادآور', () => {
     expect(body.total).toBe(10);
     expect(body.extra).toContain('عقب‌افتاده: ۱۰');
     expect(body.extra).toContain('• تماس 0');
-    expect(body.extra).toContain('پیگیری دیگر'); // ۱۰ − ۸ = ۲ مورد باقی‌مانده
+    expect(body.extra).toContain('پیگیری دیگر');
     expect(body.extra).not.toContain('• تماس 9');
   });
 
@@ -119,7 +119,7 @@ describe('رندررهای پیام بات (pure)', () => {
       ]
     });
     expect(text).toContain('• پویا امیدی: حاضر ۸ · غایب ۱ · بدون ثبت ۲');
-    expect(text).toContain('• پریا امیدی: حاضر ۰ · غایب ۰'); // بدون «لغو ۰»
+    expect(text).toContain('• پریا امیدی: حاضر ۰ · غایب ۰');
     expect(text).not.toContain('لغو ۰');
   });
 });

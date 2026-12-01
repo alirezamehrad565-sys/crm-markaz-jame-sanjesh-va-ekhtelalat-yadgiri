@@ -5,17 +5,6 @@ import { lineChart, hbars } from '../charts.js';
 import { session } from '../api.js';
 import { fetchAllStudents } from '../student-fetch.js';
 
-/* ═══ ۱.۲۵.۶۱ — بازطراحی مستقل «نظرسنجی خانواده‌ها» در سه تب ═══
-   خواست کارفرما: «این ماژول باید دوباره بازنگری و باز طراحی بشه به صورت مستقل — تحقیق کن
-   ببین مهم‌ترین گزارش‌هایی که از سامانه یه مدیر می‌تونه بگیره چیه … چه آمارهایی و چه شکل
-   ارائه‌ای برات مهمه … سپس کل ماژول رو باز طراحی کن و اجرا».
-   پژوهش مدیر-محور (Valant/CareTap/CSQ-8/NPS سلامت/IBCS): عددِ بدون هدف و بدون مقایسه برای
-   مدیر بی‌معنی است — پس تابلوی تازه سه تب دارد:
-   ① «تابلوی شاخص‌ها» — باند هشدار استثنا (فقط وقتی چیزی نیازِ توجه دارد) + شش کارت RAG
-      با دلتای دورهٔ قبل + روند برشی سه شاخص + مقایسهٔ دو فرم + کارنامهٔ درمانگران.
-   ② «نظرسنجی‌ها» — عملیات روزمره (ساخت/لینک/ارسال/لغو/جزئیات پاسخ) — همان رفتار آزمودهٔ ۱.۲۵.۶۰.
-   ③ «صدای خانواده» — متن‌های آزاد دسته‌بندی‌شده با تم + پرچم «نیازمند پیگیری» برای نشانهٔ منفی.
-   همهٔ اعداد از /api/case-events/surveys/insights می‌آیند (فقط-مدیر، فقط-عددی). */
 
 const KIND_META = {
   discharge: { label: 'پایان دوره', hint: 'ترخیص و اتمام جلسه‌ها — تجربهٔ کل دوره', badge: 'badge--primary' },
@@ -30,7 +19,6 @@ const SURVEY_STATUS = {
   draft: { label: 'پیش‌نویس', cls: 'badge--neutral' }
 };
 
-/* هم‌نام با SURVEY_NOTE_THEMES سرور — برای چیپ تمِ متن‌ها */
 const THEME_LABEL = {
   scheduling: 'نوبت‌دهی و زمان',
   therapist: 'درمانگر و برخورد',
@@ -40,7 +28,6 @@ const THEME_LABEL = {
   finance: 'هزینه و شهریه'
 };
 
-/* آستانه‌های RAG — هم‌قرارداد پژوهش: رضایت ۷۵/۶۰ · نرخ پاسخ ۴۰٪ · NPS ۵۰/۰ */
 const SAT_OK = 75;
 const SAT_WARN = 60;
 const RESP_GOAL = 0.4;
@@ -55,11 +42,10 @@ const satTone = (v) => (v === null || v === undefined ? 'neutral' : v >= SAT_OK 
 const respTone = (rate, sent) => (rate === null || sent < 5 ? 'neutral' : rate >= RESP_GOAL ? 'success' : 'warning');
 const npsTone = (v) => (v === null || v === undefined ? 'neutral' : v >= 50 ? 'success' : v >= 0 ? 'warning' : 'error');
 
-/* دلتای پنجرهٔ جاری نسبت به پنجرهٔ قبلی — جهت با ▲▼ و عدد فارسی */
 function deltaLine(cur, prev, key, { suffix = '' } = {}) {
   const c = cur?.[key];
   const p = prev?.[key];
-  if (c === null || c === undefined || p === null || p === undefined) return 'دادهٔ دورهٔ قبل برای مقایسه نیست'; /* H6 — فعل بی‌فاعل نرم شد */
+  if (c === null || c === undefined || p === null || p === undefined) return 'دادهٔ دورهٔ قبل برای مقایسه نیست';
   const d = Math.round((c - p) * 10) / 10;
   if (Math.abs(d) < 0.5) return 'هم‌سطح دورهٔ قبل';
   return `${d > 0 ? '▲' : '▼'} ${fa(Math.abs(d))}${suffix} نسبت به دورهٔ قبل`;
@@ -76,7 +62,6 @@ function sectionCard(title, desc, body, { extra = null } = {}) {
   );
 }
 
-/* ═══ ① تابلوی شاخص‌ها — نمای اجرایی (باند هشدار + کارت‌های RAG + روند + تفکیک + کارنامه) ═══ */
 async function renderBoard(zone) {
   zone.replaceChildren(skeletonState('table', 5));
   let ins;
@@ -87,7 +72,6 @@ async function renderBoard(zone) {
     return;
   }
 
-  /* — باند هشدار استثنا: فقط وقتی چیزی واقعاً نیاز توجه دارد — */
   const alerts = [];
   const cur = ins.current;
   const bk = ins.by_kind;
@@ -112,7 +96,6 @@ async function renderBoard(zone) {
     alerts.push({ tone: 'warning', text: `${fa(ins.pending_expired)} نظرسنجی مهلت‌گذشتهٔ بی‌پاسخ دارید — در تب «نظرسنجی‌ها» فیلتر «لغو/مهلت‌گذشته» و سپس لغو کنید تا فهرست تمیز بماند.` });
   }
 
-  /* — شش کارت اجرایی با آستانه و دلتا — */
   const kpiGrid = el('div', { class: 'kpi-grid kpi-grid--rpt', style: { marginBottom: 'var(--sp-4)' } },
     kpi('رضایت از مرکز', cur.center_avg,
       `${fa(cur.filled)} پاسخ · ${deltaLine(cur, ins.previous, 'center_avg', { suffix: ' واحد' })}`,
@@ -136,7 +119,6 @@ async function renderBoard(zone) {
       ins.pending_expired > 0 ? 'warning' : 'neutral', (x) => fa(x))
   );
 
-  /* — روند برشی سه شاخص — */
   const trendChart = (title, key) => {
     const has = ins.trend.some((b) => b[key] !== null);
     const points = ins.trend.map((b) => ({ x: formatJalaliShort(b.from_ymd), y: b[key] ?? 0 }));
@@ -154,7 +136,6 @@ async function renderBoard(zone) {
     trendChart('پیشرفت از نگاه خانواده', 'progress_avg')
   ));
 
-  /* — مقایسهٔ دو فرم (پایان دوره در برابر حین درمان) — */
   const kindBar = (label, stat, key) => {
     const v = stat[key];
     if (v === null || stat.filled === 0) return null;
@@ -181,7 +162,6 @@ async function renderBoard(zone) {
       : emptyState({ iconName: 'clipboard', title: 'در این بازه پاسخی برای تفکیک نیست', hint: 'با ارسال نظرسنجی تازه، دادهٔ مقایسه ساخته می‌شود.' })
   );
 
-  /* — کارنامهٔ درمانگران — */
   const thSec = sectionCard('کارنامهٔ درمانگران', 'رضایت از درمانگر فقط از پاسخ‌های همین بازه',
     dataTable({
       columns: [
@@ -237,7 +217,6 @@ async function renderBoard(zone) {
   }
 }
 
-/* ═══ ③ صدای خانواده — متن‌های آزاد با تم و پرچم پیگیری ═══ */
 async function renderVoice(zone) {
   zone.replaceChildren(skeletonState('table', 4));
   let ins;
@@ -315,7 +294,6 @@ async function renderVoice(zone) {
   paint();
 }
 
-/* ═══ ② نظرسنجی‌ها — عملیات روزمره (ساخت/لینک/ارسال/لغو/جزئیات) — رفتار آزمودهٔ ۱.۲۵.۶۰ ═══ */
 async function renderSurveys(zone, { openCreate = false } = {}) {
   zone.replaceChildren(skeletonState('table', 4));
   let surveys;
@@ -550,7 +528,6 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
     }
   }
 
-  /* ─── ساخت نظرسنجی جدید: انتخاب فرم ساخت‌یافته + خانواده‌ها + درمانگر اختیاری ─── */
   async function openCreateModal() {
     let students = [];
     let staffList = [];
@@ -671,7 +648,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
           searchStudent, listWrap, footNote
         )
       ),
-      actions: [(closeShell) => submitBtn], /* قرارداد openModal: هر اکشن تابعی است که close می‌گیرد و گره می‌دهد — ریشهٔ باگ «باز نمی‌شد» ۱.۲۵.۵۹ */
+      actions: [(closeShell) => submitBtn],
     });
     paintStudentList('');
     syncFooter();
@@ -685,8 +662,7 @@ async function renderSurveys(zone, { openCreate = false } = {}) {
   if (openCreate) openCreateModal();
 }
 
-/* ═══ شِل ماژول: سربرگ + سه تب + مونت هر تب ═══ */
-const local = { tab: 'board', days: 30 }; /* بین مراجعه‌های درون جلسه می‌ماند */
+const local = { tab: 'board', days: 30 };
 
 export async function renderFamilySurveys(container) {
   if (!isManager()) {
@@ -720,7 +696,7 @@ export async function renderFamilySurveys(container) {
     el('div', {},
       el('div', { class: 'page-head__title' }, 'نظرسنجی خانواده‌ها — تابلوی بازخورد و شاخص‌های مرکز'),
       el('div', { class: 'page-head__desc' },
-        'دو فرم سیستم («پایان دوره» و «حین درمان») را خانواده‌ها پر می‌کنند؛ پاسخ‌ها این‌جا به شاخص تبدیل می‌شود: نمره با مقایسهٔ دورهٔ قبل، روند زمانی، مقایسهٔ دو فرم، کارنامهٔ درمانگران و صدای خانواده. پاسخ‌ها بی‌نام جمع می‌شوند و فقط متن پیشنهاد با نام خانواده می‌آید.' /* H2 — جملهٔ دیوار‌مانند به سه جملهٔ کوتاه شکسته شد؛ هیچ مفهومی حذف نشد */
+        'دو فرم سیستم («پایان دوره» و «حین درمان») را خانواده‌ها پر می‌کنند؛ پاسخ‌ها این‌جا به شاخص تبدیل می‌شود: نمره با مقایسهٔ دورهٔ قبل، روند زمانی، مقایسهٔ دو فرم، کارنامهٔ درمانگران و صدای خانواده. پاسخ‌ها بی‌نام جمع می‌شوند و فقط متن پیشنهاد با نام خانواده می‌آید.'
       )
     ),
     el('button', { class: 'btn btn--primary', onclick: async () => { await mount('surveys', { openCreate: true }); } },

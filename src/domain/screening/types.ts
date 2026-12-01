@@ -18,11 +18,10 @@ export interface ScreeningEntry {
   name: string;
   day: string;
   tags: string[];
-  /* ۱.۲۵.۵۰ — دو فیلد اختیاری ثبت روزانه */
-  birthDate: string | null;      // میلادی YYYY-MM-DD؛ نمایش شمسی سمت کلاینت
-  readinessScore: number | null; // ۰..۳۴ (۱.۲۵.۵۷)
-  note: string | null;           // ۱.۲۵.۵۷ — توضیحات اختیاری (سقف ۵۰۰ نویسه)
-  iqHandledAt: string | null;    // ۱.۲۷.۳۳ — لحظهٔ ثبت نتیجهٔ ارزیابی تخصصی (null = هنوز در پیگیری)
+  birthDate: string | null;
+  readinessScore: number | null;
+  note: string | null;
+  iqHandledAt: string | null;
   createdBy: string;
   creatorName: string | null;
   createdAt: string;
@@ -52,8 +51,8 @@ export interface ScreeningStats {
 }
 
 export interface ScreeningListFilters {
-  from?: string; // تاریخ به شکل YYYY-MM-DD
-  to?: string;   // تاریخ به شکل YYYY-MM-DD
+  from?: string;
+  to?: string;
   q?: string;
   tags?: string[];
 }
@@ -75,17 +74,17 @@ export interface ScreeningEntryInput {
   name: string;
   tags: string[];
   day?: string;
-  birth_date?: string | null;      // ۱.۲۵.۵۰ — اختیاری
-  readiness_score?: number | null; // ۱.۲۵.۵۰ — اختیاری
-  note?: string | null;            // ۱.۲۵.۵۷ — اختیاری
+  birth_date?: string | null;
+  readiness_score?: number | null;
+  note?: string | null;
 }
 
 export interface ScreeningEntryPatch {
   name?: string;
   tags?: string[];
-  birth_date?: string | null;      // ۱.۲۵.۵۰ — اختیاری؛ null = پاک‌کردن
-  readiness_score?: number | null; // ۱.۲۵.۵۰ — اختیاری؛ null = پاک‌کردن
-  note?: string | null;            // ۱.۲۵.۵۷ — اختیاری؛ null = پاک‌کردن
+  birth_date?: string | null;
+  readiness_score?: number | null;
+  note?: string | null;
 }
 
 export interface ScreeningService {
@@ -104,10 +103,6 @@ export interface ScreeningActor {
   role: string;
 }
 
-/* ─── نتیجهٔ ارزیابی تخصصی «اظهارنظر و پیشنهاد» (v1.27.33 — INTAKE-DESIGN §۳.۵) ───
- * هفت گزینهٔ استاندارد فرم آموزش‌وپرورش استثنایی — عین متن کارفرما؛ UI کارت‌ها را از همین
- * ثابت می‌سازد تا متن در کد و دیتابیس تکرار نشود. انتخاب یکی برای ثبت الزامی است؛
- * ارجاع اتیسم کاملاً مستقل است و با هر گزینه‌ای هم‌زمان می‌شود. */
 export const IQ_RESULT_OPTIONS = [
   { option: 1, title: 'گروه عادی (همسن)', text: 'آزمودنی در گروه عادی (همسن) قرار دارد و به مدرسه عادی معرفی می‌گردد.' },
   { option: 2, title: 'گروه دیرآموز (مرزی)', text: 'آزمودنی در گروه دیرآموز (مرزی) قرار دارد و ثبت‌نام نامبرده در سال تحصیلی جاری در مدرسه عادی بلامانع است.' },
@@ -133,8 +128,6 @@ export interface IqEvaluation {
   updatedAt: string;
 }
 
-/* ورودی ثبت نتیجه — ثبتِ کل‌جایگزین است (ویرایش همیشه با بارگذاری مقادیر قبلی شروع می‌شود)؛
- * نمرهٔ خالی/undefined = null؛ هیچ تفسیر یا سقف علمی روی نمرات اعمال نمی‌شود. */
 export interface IqEvaluationInput {
   result_option: number;
   autism_referral?: boolean;

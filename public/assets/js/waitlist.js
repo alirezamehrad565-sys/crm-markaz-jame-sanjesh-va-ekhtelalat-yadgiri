@@ -1,10 +1,10 @@
 import { api } from './api.js';
-import { fetchAllStudents } from './student-fetch.js'; // حلقهٔ صفحه‌بندی مشترک (سقف خاموش ۱۰۰ حذف شد)
+import { fetchAllStudents } from './student-fetch.js';
 import { el, icon, formModal, confirmModal, openModal, toast, toastError, emptyState, phoneCell, rowMenu, lockBtn, loadingState, collapseRemove, flashNode } from './ui.js';
-import { illoWaitlist } from './illustrations.js'; /* ۱.۲۵.۰۵ — نگارهٔ حالت خالی */
+import { illoWaitlist } from './illustrations.js';
 import { fa, addDaysYmd, relativeDayLabel, tehranTodayYmd, tehranYmdMinuteToIso, tehranYmdOfIso, timeToMinute, gridTimes, toUtcIso } from './format.js';
-import { session } from './api.js'; // — دسترسی نقش‌محور (درمانگر: فقط افزودن)
-import { renderReferralInbox } from './views/referral-inbox.js'; // ۱.۲۷.۳۸ — تب «صندوق ورودی» داخل همین نما (خواست کارفرما: ادغام در لیست انتظار)
+import { session } from './api.js';
+import { renderReferralInbox } from './views/referral-inbox.js';
 
 export const WL_STATUS_LABELS = {
   waiting: 'در انتظار',
@@ -67,7 +67,7 @@ async function ensureMeta() {
   const [staffRes, schoolsRes, studentsRes] = await Promise.allSettled([
     api.get('/api/staff'),
     api.get('/api/schools?active=true'),
-    fetchAllStudents() // حلقهٔ صفحه‌بندی؛ سقف ۱۰۰ گزینهٔ خاموش نبود
+    fetchAllStudents()
   ]);
   metaCache = {
     staff: staffRes.status === 'fulfilled' ? staffRes.value.data ?? [] : [],
@@ -77,7 +77,7 @@ async function ensureMeta() {
   return metaCache;
 }
 
-async function openAddModal(ctl, prefillName = '') { /* ۱.۲۱.۰: rerender کل نما ← همگام‌سازی بی‌صدای tbody */
+async function openAddModal(ctl, prefillName = '') {
   const meta = await ensureMeta();
   const prefillParts = prefillName.trim().split(/\s+/);
   const prefillFirst = prefillParts.length > 1 ? prefillParts.slice(0, -1).join(' ') : prefillName.trim();
@@ -145,7 +145,7 @@ async function openAddModal(ctl, prefillName = '') { /* ۱.۲۱.۰: rerender ک�
         });
         toast(values.student_id ? 'پروندهٔ موجود به لیست انتظار پیوست' : 'متقاضی در لیست انتظار ثبت شد', 'success');
         dispatchChanged();
-        ctl.quietSync(); // ورودی تازه در جای درستِ ترتیبِ سرور می‌نشیند — بدون اسکلت
+        ctl.quietSync();
       } catch (err) {
         toastError(err);
         throw err;
@@ -219,7 +219,7 @@ async function openEditModal(entry, ctl) {
         });
         toast('تغییرات ذخیره شد', 'success');
         dispatchChanged();
-        ctl.patch(res.data); // همان ردیف، درجا
+        ctl.patch(res.data);
       } catch (err) {
         toastError(err);
         throw err;
@@ -239,7 +239,7 @@ async function openNoShowModal(entry, ctl) {
     const res = await api.post(`/api/waitlist/${entry.id}/no-show`, {});
     toast('عدم مراجعه ثبت شد + پیگیری ساخته شد', 'success');
     dispatchChanged();
-    ctl.patch(res.data); // بج وضعیت همان ردیف درجا عوض می‌شود (یا با فیلتر فعال، جمع‌شدن نرم)
+    ctl.patch(res.data);
   } catch (err) {
     toastError(err);
   }
@@ -293,7 +293,7 @@ async function openDeleteModal(entry, ctl) {
     await api.del(`/api/waitlist/${entry.id}`);
     toast('ورودی حذف شد', 'success');
     dispatchChanged();
-    ctl.remove(entry.id); // جمع‌شدن نرم همان ردیف — همسایه‌ها سرجایشان
+    ctl.remove(entry.id);
   } catch (err) {
     toastError(err);
   }
@@ -309,7 +309,7 @@ function openCallModal(entry, ctl) {
         const res = await api.post(`/api/waitlist/${entry.id}/call`, { note: values.note || undefined });
         toast('تماس ثبت شد', 'success');
         dispatchChanged();
-        ctl.patch(res.data); // «آخرین تماس» و بج وضعیت همان ردیف درجا
+        ctl.patch(res.data);
       } catch (err) {
         toastError(err);
         throw err;
@@ -409,7 +409,7 @@ async function openScheduleModal(entry, ctl) {
         const warnings = res.data?.warnings ?? [];
         toast(warnings.length > 0 ? 'نوبت ثبت شد — با نوبت دیگری هم‌پوشانی دارد' : 'نوبت ثبت شد و از لیست انتظار خارج شد', warnings.length > 0 ? 'warning' : 'success');
         dispatchChanged();
-        ctl.quietSync(); // وضعیت خروج از صف را سرور تعیین می‌کند — فقط tbody همگام می‌شود
+        ctl.quietSync();
       } catch (err) {
         toastError(err);
         throw err;
@@ -424,12 +424,9 @@ function toIso(ymd, hhmm) {
 }
 
 function gridTimeOptions() {
-  return gridTimes('06:00', '22:00').map((t) => ({ value: t, label: fa(t) })); // ساعت فارسی، هم‌زبان پیکر نوبت‌ها
+  return gridTimes('06:00', '22:00').map((t) => ({ value: t, label: fa(t) }));
 }
 
-/* ۱.۲۱.۰: همان دو درخواستِ همیشه (GET برای ترتیبِ صحیحِ کل صفِ باز — با فیلتر فعال هم درست)،
-   اما دیگر rebuild کل نما نیست: پاسخ reorder فهرست تازه را می‌دهد و فقط tbody عوض می‌شود
-   + فلش کوتاه روی ردیف جابه‌جاشده. */
 async function moveRow(entry, direction, ctl) {
   try {
     const res = await api.get('/api/waitlist');
@@ -459,7 +456,7 @@ async function resetOrder(ctl) {
     const res = await api.post('/api/waitlist/auto-order', {});
     toast('ترتیب خودکار فعال شد', 'success');
     dispatchChanged();
-    ctl.applyList(res.data ?? []); // پاسخ خودِ سرور = فهرست تازه — بدون GET اضافه و بدون اسکلت
+    ctl.applyList(res.data ?? []);
   } catch (err) {
     toastError(err);
   }
@@ -467,17 +464,11 @@ async function resetOrder(ctl) {
 
 export async function renderWaitlist(container, initialQuery = '', prefillName = '') {
   const state = { status: '', priority: '', q: initialQuery, rows: [] };
-  let gen = 0; // — گارد نسل: پاسخ کهنهٔ درخواست قبلی نباید روی دادهٔ تازه بنشیند
+  let gen = 0;
   const isOfficeUser = session.user?.role === 'manager' || session.user?.role === 'secretary';
-  /* ۱.۲۵.۰۱ — ناظر فقط-خواندن: ثبت متقاضی/تغییر وضعیت ندارد (بک‌اند POST را ۴۰۳ می‌کند — دکمه‌ها از اول پنهان شوند) */
   const isSupervisor = session.user?.role === 'supervisor';
   const canAddApplicant = !isSupervisor;
 
-  /* —— ۱.۲۱.۰ جریان پیوسته (زبان ۱.۱۹/۱.۲۰): شِلِ نما — نوار ابزار، راهنما و جدول — یک‌بار
-     مونت می‌شود؛ هیچ اکشنی دیگر کل container را rebuild نمی‌کند.
-     هر mutation فقط ردیف خودش را پچ می‌کند (ctl.patch/remove) یا tbody را بی‌صدا
-     همگام می‌کند (ctl.quietSync/applyList). هک بازگشتِ مکان‌نمای جستجو هم با این کار
-     بی‌معنا شد و حذف شد — گرهٔ input دیگر هیچ‌وقت بازسازی نمی‌شود. —— */
 
   const statusSel = el(
     'select',
@@ -506,7 +497,7 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
   });
   const addBtn = canAddApplicant
     ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => openAddModal(ctl, prefillName) }, icon('plus', 16), 'متقاضی جدید')
-    : null; /* ۱.۲۵.۰۱ — ناظر: بدون ثبت */
+    : null;
   const autoBtn = isOfficeUser
     ? el('button', { class: 'btn btn--ghost btn--sm', onclick: (e) => lockBtn(e.currentTarget, () => resetOrder(ctl)) }, icon('refresh', 16), 'ترتیب خودکار')
     : null;
@@ -526,10 +517,10 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
               class: 'linklike', style: { fontSize: '12px', cursor: 'pointer', background: 'none', border: 'none', color: 'var(--primary)', padding: '0' },
               onclick: (e) => { e.stopPropagation(); location.hash = `#/students/${r.studentId}`; }
             }, icon('user', 12), ' پرونده')
-          : el('div', { class: 'muted', style: { fontSize: 'var(--fs-2xs)' } }, 'بدون پرونده') /* S2-20 */
+          : el('div', { class: 'muted', style: { fontSize: 'var(--fs-2xs)' } }, 'بدون پرونده')
       )
     },
-    { key: 'phone', label: 'تلفن ولیّ', render: (r) => phoneCell(r.phone, `تماس با ولیّ ${[r.firstName, r.lastName].filter(Boolean).join(' ') || 'ثبت‌نکننده'} — ${fa(r.phone)}`) } /* S2-19 */,
+    { key: 'phone', label: 'تلفن ولیّ', render: (r) => phoneCell(r.phone, `تماس با ولیّ ${[r.firstName, r.lastName].filter(Boolean).join(' ') || 'ثبت‌نکننده'} — ${fa(r.phone)}`) },
     { key: 'source', label: 'منبع', render: (r) => WL_SOURCE_LABELS[r.source] ?? r.source },
     {
       key: 'priority',
@@ -591,7 +582,7 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
     const hasFilter = Boolean(state.status || state.priority || state.q);
     return stateRow(
       emptyState({
-        illo: hasFilter ? null : illoWaitlist, /* ۱.۲۵.۰۵ — نگاره فقط برای خالیِ واقعی */
+        illo: hasFilter ? null : illoWaitlist,
         iconName: 'clock',
         title: 'لیست انتظار خالی است',
         hint: hasFilter ? 'موردی با این فیلترها نیست — فیلترها را باز کنید.' : 'متقاضیان نوبت که هنوز پرونده نشده‌اند اینجا نگه داشته می‌شوند.',
@@ -607,7 +598,6 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
     if (flashId) flashNode(tbody.querySelector(`tr[data-id="${CSS.escape(String(flashId))}"]`));
   }
 
-  /* پس از جمع‌شدن نرمِ آخرین ردیفِ یک بخش، حالت خالی بنشیند (بدون قطع انیمیشن) */
   function ensureNonEmptyPaint() {
     setTimeout(() => {
       if (tbody.isConnected && !tbody.querySelector('tr[data-id]')) renderTbody(state.rows);
@@ -631,26 +621,22 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
   }
 
   const ctl = {
-    /* پچ درجای یک ردیف از بدنهٔ پاسخ mutation — بدون GET، بدون اسکلت، بدون پرش اسکرول */
     patch(entry) {
       if (!entry?.id || !tbody.isConnected) { ctl.quietSync(); return; }
       state.rows = state.rows.map((r) => (r.id === entry.id ? entry : r));
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(entry.id))}"]`);
-      if (!old) { ctl.quietSync(); return; } // با فیلتر فعلی تازه وارد دید شده — همگام‌سازی آرام
-      if (!matchesFilter(entry)) { collapseRemove(old); ensureNonEmptyPaint(); return; } // از فیلتر خارج شد
+      if (!old) { ctl.quietSync(); return; }
+      if (!matchesFilter(entry)) { collapseRemove(old); ensureNonEmptyPaint(); return; }
       const fresh = rowEl(entry);
       old.replaceWith(fresh);
       flashNode(fresh);
     },
-    /* حذف کامل (۲۰۴ بی‌بدنه): جمع‌شدن نرم همان ردیف */
     remove(id) {
       state.rows = state.rows.filter((r) => r.id !== id);
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
       if (old) { collapseRemove(old); ensureNonEmptyPaint(); }
     },
-    /* همگام‌سازی بی‌صدا: GET با فیلترهای فعلی و تعویض فقط tbody — نوار ابزار/مکان‌نما دست‌نخورده */
     quietSync: refreshRows,
-    /* نشاندن فهرست آمادهٔ سرور (پاسخ reorder/auto-order) — بدون GET اضافه */
     applyList(rows, flashId = null) {
       if (tbody.isConnected) renderTbody(rows ?? [], { flashId });
     }
@@ -667,17 +653,15 @@ export async function renderWaitlist(container, initialQuery = '', prefillName =
   const toolbar = el('div', { class: 'week-bar' },
     statusSel, prioritySel, searchInput,
     el('div', { class: 'spacer' }),
-    ...(autoBtn ? [autoBtn] : []), /* ۱.۲۵.۰۱ — ناظر: addBtn null است؛ پخش شرطی تا گره خالی ساخته نشود */
+    ...(autoBtn ? [autoBtn] : []),
     ...(addBtn ? [addBtn] : [])
   );
   const roleNote = isOfficeUser
     ? null
     : el('div', { class: 'alert alert--info', style: { marginBottom: 'var(--sp-3)' } },
         icon('info', 17),
-        el('span', {}, isSupervisor ? 'دسترسی شما: فقط مشاهدهٔ لیست انتظار.' : 'دسترسی شما: فقط ثبت متقاضی جدید.')); /* ۱.۲۵.۰۱ — ناظر */
+        el('span', {}, isSupervisor ? 'دسترسی شما: فقط مشاهدهٔ لیست انتظار.' : 'دسترسی شما: فقط ثبت متقاضی جدید.'));
 
-  /* v1.27.38 — تب «صندوق ورودی» دوباره داخل لیست انتظار است (خواست کارفرما: ادغام؛ برخلاف v1.27.35)
-     با طراحی تازهٔ views/referral-inbox.js — مونت تنبل، شمار «جدید» روی خود تب، فقط برای مدیر/منشی */
   container.replaceChildren(...[roleNote, toolbar, legend, table].filter(Boolean));
   tbody.replaceChildren(stateRow(loadingState('بارگذاری لیست انتظار…')));
   await refreshRows();
@@ -734,7 +718,6 @@ export async function renderWaitlistModule(container, ctx = {}) {
   const inboxZone = el('div', { style: { display: 'none' } });
   let inboxMounted = false;
 
-  /* ۱.۲۷.۳۸ — تب‌های لیست انتظار / صندوق ورودی؛ فقط مدیر و منشی (API صندوق دفترمحور است) */
   const tabList = el('button', { class: 'btn btn--primary btn--sm', onclick: () => switchTab('list') }, icon('clock', 15), 'لیست انتظار');
   const tabInbox = el('button', { class: 'btn btn--ghost btn--sm', onclick: () => switchTab('inbox') }, icon('clipboard', 15), 'صندوق ورودی');
   function switchTab(tab) {

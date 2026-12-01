@@ -41,7 +41,7 @@ describe('RBAC و شکل پاسخ', () => {
     expect(adv.from).toBe(FROM);
     expect(adv.to).toBe(TO);
     expect(adv.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(adv.weeks.length).toBeGreaterThanOrEqual(12); // سه ماه = ~۱۳ هفته
+    expect(adv.weeks.length).toBeGreaterThanOrEqual(12);
     expect(adv.weeks[0].weekStart).toBeTruthy();
     expect(adv.waitlist).toHaveProperty('conversionRate');
     expect(adv.assessments).toHaveProperty('coverageRate');
@@ -59,7 +59,7 @@ describe('محاسبات با دادهٔ واقعی', () => {
   it('R4: روند هفتگی از نوبت واقعی + پوشش گزارش جلسه', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
-    const t = await asRole(A, 'therapist'); // خواندن لیست با درمانگرِ صاحب برنامه (: دفتر هم مجاز است)
+    const t = await asRole(A, 'therapist');
     const st = await createStudent(m);
 
     await m.post('/api/appointments', apptBody(ALI_ID, '2026-10-03T06:00:00.000Z', 45, [st.id]));
@@ -89,7 +89,7 @@ describe('محاسبات با دادهٔ واقعی', () => {
   it('R5: قیف لیست انتظار — پذیرش واقعی از مسیر attendance observer و میانگین انتظار از audit', async () => {
     const A = createTestApp();
     const m = await asRole(A, 'manager');
-    const t = await asRole(A, 'therapist'); // خواندن لیست با درمانگرِ صاحب برنامه (: دفتر هم مجاز است)
+    const t = await asRole(A, 'therapist');
     const st = await createStudent(m);
 
     await m.post(`/api/students/${st.id}/wait-status`, { awaiting: true, source: 'school', priority: 'normal' });
@@ -164,6 +164,6 @@ describe('محاسبات با دادهٔ واقعی', () => {
     );
     expect(adv.assessments.activeStudents).toBeGreaterThanOrEqual(1);
     expect(adv.assessments.withAny).toBeGreaterThanOrEqual(1);
-    expect(adv.assessments.withFinal).toBe(0); // پیش‌نویس — جزو withFinal نیست
+    expect(adv.assessments.withFinal).toBe(0);
   });
 });

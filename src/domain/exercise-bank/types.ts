@@ -4,7 +4,11 @@ import type { Logger } from '@core/logger';
 import type { AuthContext, TagRef } from '@core/shared';
 import type { ObjectStore } from '@core/storage';
 
-export type ExerciseFormat = 'worksheet' | 'homework' | 'game' | 'instruction' | 'family'; // +آموزش خانواده · +تکلیف
+export type ExerciseFormat = 'worksheet' | 'homework' | 'game' | 'instruction' | 'family';
+
+export type ExerciseAudience = 'child' | 'therapist' | 'family' | 'teacher';
+
+export type ExerciseSort = 'newest' | 'updated' | 'alpha';
 
 export type AssignmentVia = 'bot' | 'panel';
 export type AssignmentStatus = 'assigned' | 'done' | 'corrected' | 'cancelled';
@@ -21,8 +25,15 @@ export interface ExerciseRecord {
   format: ExerciseFormat;
   published: boolean;
   externalUrl: string | null;
+  audience: string[];
+  durationMinutes: number | null;
+  method: string | null;
+  materials: string | null;
+  easier: string | null;
+  harder: string | null;
+  executionNote: string | null;
   tags: TagRef[];
-  focus: string[]; // کلیدهای درخت هدف (پردازش اطلاعات/کارکردهای اجرایی) — مرتب به ترتیب درخت
+  focus: string[];
   file: ExerciseFileMeta | null;
   files: ExerciseFileMetaWithId[];
   assignCount?: number;
@@ -54,8 +65,15 @@ export interface NewExerciseInput {
   description?: string | null;
   format: ExerciseFormat;
   externalUrl?: string | null;
+  audience?: string[];
+  durationMinutes?: number | null;
+  method?: string | null;
+  materials?: string | null;
+  easier?: string | null;
+  harder?: string | null;
+  executionNote?: string | null;
   tagIds?: string[];
-  focus?: string[]; // اتصال کارت به درخت هدف (ستون/حوزه/مهارت) — اعتبارسنجی کلید در سرویس
+  focus?: string[];
   coCreatedBy?: string | null;
   published?: boolean;
   file?: NewExerciseFileInput | null;
@@ -66,8 +84,15 @@ export interface UpdateExerciseInput {
   description?: string | null;
   format?: ExerciseFormat;
   externalUrl?: string | null;
+  audience?: string[];
+  durationMinutes?: number | null;
+  method?: string | null;
+  materials?: string | null;
+  easier?: string | null;
+  harder?: string | null;
+  executionNote?: string | null;
   tagIds?: string[];
-  focus?: string[]; // undefined یعنی بدون تغییر؛ آرایه یعنی جایگزینی کامل پیوندها
+  focus?: string[];
   coCreatedBy?: string | null;
   published?: boolean;
 }
@@ -86,25 +111,27 @@ export interface ListExercisesFilters {
   q?: string;
   tagId?: string;
   tagIds?: string[];
-  format?: ExerciseFormat | null; // فیلتر فرمت برای پیکر کارت طرح درمان
-  focus?: string[]; // فیلتر هدفمند: هر کلید به خودش + زیرشاخه‌ها گسترش می‌یابد (اجتماع)
-  disorder?: string[]; // ستون اختلال‌ها: کلید خانواده یا شناسهٔ برچسب (اجتماع)
-  grade?: string[]; // ستون پایه تحصیلی: کلید دوره یا شناسهٔ برچسب (اجتماع) — آینهٔ disorder
+  format?: ExerciseFormat | null;
+  focus?: string[];
+  disorder?: string[];
+  grade?: string[];
+  audience?: string[];
+  sort?: ExerciseSort;
   publishedOnly?: boolean;
   page?: number;
   pageSize?: number;
 }
 
 export interface FocusFacets {
-  counts: Record<string, number>; // تعداد کارت به ازای هر کلید ذخیره‌شدهٔ درخت هدف
+  counts: Record<string, number>;
 }
 
 export interface DisorderFacets {
-  counts: Record<string, number>; // تعداد distinct کارت به ازای هر خانوادهٔ اختلال
+  counts: Record<string, number>;
 }
 
 export interface GradeFacets {
-  counts: Record<string, number>; // تعداد distinct کارت به ازای هر دورهٔ پایه تحصیلی
+  counts: Record<string, number>;
 }
 
 export interface ExerciseFacets {
@@ -181,7 +208,6 @@ export interface PackageListResult {
 export interface ExerciseSuggestion {
   exercise: ExerciseRecord;
   matched: { id: string; name: string }[];
-  // هدف‌های مشترک پروفایل ↔ کارت (گسترش درختی؛ برچسب فارسی برای نمایش بدون درخت)
   matchedFocus: { key: string; fa: string }[];
   score: number;
 }
@@ -343,7 +369,6 @@ export interface ExerciseBankService {
   softDeletePackage(id: string, actor: AuthContext): Promise<void>;
 
   suggestForStudent(studentId: string): Promise<StudentExerciseSuggestions>;
-  // درخت هدف در پروفایل دانش‌آموز («فاز جدا» نقشهٔ)
   focusForStudent(studentId: string): Promise<string[]>;
   replaceFocusForStudent(studentId: string, keys: string[], actor: AuthContext): Promise<string[]>;
   createBatch(input: CreateBatchInput, actor: AuthContext): Promise<BatchRecord>;
@@ -354,11 +379,12 @@ export interface ExerciseBankService {
   readonly limits: ExerciseUploadLimits;
 
   list(filters: ListExercisesFilters, actor: AuthContext): Promise<ExerciseListResult>;
-  idsExist(ids: string[]): Promise<Set<string>>; // اعتبارسنجی لینک کارت طرح درمان (تزریق به clinical-engine)
+  idsExist(ids: string[]): Promise<Set<string>>;
   facets(): Promise<ExerciseFacets>;
-  focusFacets(): Promise<FocusFacets>; // شمارندهٔ کارت به ازای کلیدهای درخت هدف
-  disorderFacets(): Promise<DisorderFacets>; // شمارندهٔ distinct کارت به ازای خانواده‌های اختلال
-  gradeFacets(): Promise<GradeFacets>; // شمارندهٔ distinct کارت به ازای دوره‌های پایه تحصیلی
+  focusFacets(): Promise<FocusFacets>;
+  disorderFacets(): Promise<DisorderFacets>;
+  gradeFacets(): Promise<GradeFacets>;
+  audienceFacets(): Promise<{ counts: Record<string, number> }>;
   getById(id: string): Promise<ExerciseRecord | null>;
   create(input: NewExerciseInput, actor: AuthContext): Promise<ExerciseRecord>;
   update(id: string, input: UpdateExerciseInput, actor: AuthContext): Promise<ExerciseRecord>;
@@ -380,7 +406,6 @@ export interface ExerciseBankService {
   mintDownloadToken(exerciseId: string, fileId?: string | null): Promise<string>;
   verifyDownloadToken(token: string): Promise<{ exerciseId: string; fileId: string | null } | null>;
   categories(): Promise<ExerciseCategoryGroup>;
-  /* ۱.۲۷.۳۸ — فهرست عمومیِ امن برای صفحهٔ /public/activities (فقط متادیتای منتشرشده) */
   listPublicActivities(): Promise<PublicActivityItem[]>;
   assign(input: AssignExerciseInput, actor: AuthContext): Promise<AssignmentRecord>;
   listAssignments(filters: { studentId?: string; exerciseId?: string; limit?: number }): Promise<AssignmentRecord[]>;
@@ -394,11 +419,10 @@ export interface ExerciseBankService {
   getSubmissionFile(submissionId: string): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null>;
 }
 
-/* ۱.۲۷.۳۸ — یک کارت آماده در صفحهٔ عمومی تمرین‌ها؛ فقط متادیتای امن، بدون فایل */
 export interface PublicActivityItem {
   id: string;
   title: string;
   description: string | null;
-  format: string; // worksheet | game | instruction
+  format: string;
   tags: string[];
 }

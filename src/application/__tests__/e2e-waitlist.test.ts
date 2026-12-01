@@ -132,7 +132,7 @@ describe('فاز W — تماس، ویرایش، ترتیب', () => {
       phone: '09122220000',
       service_type: 'گفتاردرمانی',
       priority: 'urgent',
-      status: 'admitted' // کلید غیرمجاز — باید نادیده گرفته شود
+      status: 'admitted'
     });
     expect(res.status).toBe(200);
     const after = entryOf(res);
@@ -248,7 +248,6 @@ describe('فاز W — تبدیل به نوبت (اتمیک)', () => {
     const r = await sec.post(`/api/waitlist/${e.id}/schedule`, { ...scheduleBody(), student_id: STUDENT1_ID });
     const apptId = (r.body as { data: { appointment: { id: string } } }).data.appointment.id;
 
-    // ۱.۲۷.۶۰ — گارد زمانی نقد: پذیرش خودکار هنگام برگزاری واقعی (شروع در گذشته) مجاز است
     A.sql.prepare(`UPDATE appointments SET start_at = ?, end_at = ? WHERE id = ?`)
       .run(new Date(Date.now() - 3_600_000).toISOString(), new Date(Date.now() - 2_700_000).toISOString(), apptId);
 
@@ -402,8 +401,8 @@ describe('فاز ۳ — هوک رد/نیامد لیست انتظار → پیگ�
     expect(items[0].title).toContain('بهاره');
     expect(items[0].assigneeId).toBe(SECRETARY_ID);
     expect(items[0].status).toBe('open');
-    expect(items[0].dueAt).toBeTruthy(); // مهلت پیش‌فرض +۷ روز
-    expect(items[0].studentId).toBeNull(); // هنوز پرونده نداشته
+    expect(items[0].dueAt).toBeTruthy();
+    expect(items[0].studentId).toBeNull();
   });
 
   it('نیامد بعد از نوبت‌دهی → پیگیری «نیامده» با اتصال به پروندهٔ متصل', async () => {

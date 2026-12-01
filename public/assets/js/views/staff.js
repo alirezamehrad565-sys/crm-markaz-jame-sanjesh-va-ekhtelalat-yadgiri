@@ -1,11 +1,11 @@
 import { api } from '../api.js';
 import { fa, formatJalaliNumeric, tehranYmdOfIso } from '../format.js';
 import { el, icon, formModal, confirmModal, toast, toastError, statusBadge, loadingState, emptyState, errorState, phoneCell, collapseRemove, flashNode, lockBtn } from '../ui.js';
-import { renderProgressBoardCard } from './progress-board.js'; // — تابلوی پیشرفت (مدیر)
-import { invalidateStudentFormMeta } from '../student-form.js'; // — کش فرم دانش‌آموز بعد از هر تغییر کارکنان تازه شود
-import { openBotLinkModal } from '../bot-link.js'; // — لینک احراز خودکار بات
+import { renderProgressBoardCard } from './progress-board.js';
+import { invalidateStudentFormMeta } from '../student-form.js';
+import { openBotLinkModal } from '../bot-link.js';
 
-let filter = ''; // مقادیر مجاز: '' | 'true' | 'false'
+let filter = '';
 
 export async function renderStaff(container) {
   container.replaceChildren(loadingState('بارگذاری کارکنان…'));
@@ -19,10 +19,6 @@ export async function renderStaff(container) {
     return;
   }
 
-  /* —— ۱.۲۲.۰ جریان پیوسته (زبان ۱.۱۹–۱.۲۱): شِل یک‌بار مونت می‌شود؛
-     فعال/غیرفعال‌سازی، ویرایش و حذف فقط همان ردیف را پچ یا جمع می‌کنند و
-     فیلتر وضعیت فقط tbody را عوض می‌کند — دیگر هیچ مسیری کل نما (و تابلوی پیشرفت
-     پایین صفحه) را با اسکلت از صفر نمی‌سازد. —— */
 
   const columns = [
     {
@@ -46,7 +42,7 @@ export async function renderStaff(container) {
     { key: 'role', label: 'نقش', render: (s) => statusBadge(s.role) },
     { key: 'notify', label: 'اعلان بله', render: (s) => el('span', { class: `badge ${s.notifyEnabled ? 'badge--success' : 'badge--neutral'}` }, s.notifyEnabled ? 'دریافت می‌کند' : 'دریافت نمی‌کند') },
     { key: 'active', label: 'وضعیت', render: (s) => statusBadge(s.active ? 'active' : 'inactive') },
-    { key: 'createdAt', label: 'تاریخ ایجاد', render: (s) => (s.createdAt ? formatJalaliNumeric(tehranYmdOfIso(s.createdAt)) : '—') }, // مرز روز تهران (حساب‌های بعد ۲۰:۳۰ یک روز جابه‌جا نشان داده می‌شد)
+    { key: 'createdAt', label: 'تاریخ ایجاد', render: (s) => (s.createdAt ? formatJalaliNumeric(tehranYmdOfIso(s.createdAt)) : '—') },
     {
       key: 'actions',
       label: 'عملیات',
@@ -65,7 +61,7 @@ export async function renderStaff(container) {
                     const res = await api.post(`/api/staff/${s.id}/deactivate`);
                     invalidateStudentFormMeta();
                     toast('کارمند غیرفعال شد', 'success');
-                    ctl.patch(res.data); // — بج وضعیت همان ردیف درجا
+                    ctl.patch(res.data);
                   } catch (err) { toastError(err); }
                 })
               }, icon('x', 15))
@@ -87,7 +83,7 @@ export async function renderStaff(container) {
               try {
                 await api.del(`/api/staff/${s.id}`);
                 toast('همکار حذف شد', 'success');
-                ctl.remove(s.id); // — جمع‌شدن نرم همان ردیف
+                ctl.remove(s.id);
               } catch (err) { toastError(err); }
             })
           }, icon('trash', 15))
@@ -128,17 +124,16 @@ export async function renderStaff(container) {
 
   function renderTbody(list) {
     rows = list;
-    const visible = list.filter(matchesFilter); /* ۱.۲۲.۲ (F1) — همیشه با فیلتر فعلی نقاشی می‌شود؛ ضد شبحِ ردیف غیرفعال‌شده — بدون فیلتر ایدم‌پوتنت است */
+    const visible = list.filter(matchesFilter);
     countBadge.textContent = `نتیجه: ${fa(visible.length)} نفر`;
     tbody.replaceChildren(...(visible.length ? visible.map((s) => rowEl(s)) : [emptyRow()]));
   }
 
-  /* ۱.۲۲.۲ (F2) — بج شمارنده پس از حذف/خروج از فیلتر بی‌درنگ تازه می‌شود — بدون GET */
   function updateCountBadge() {
     countBadge.textContent = `نتیجه: ${fa(rows.filter(matchesFilter).length)} نفر`;
   }
 
-  let gen = 0; // — گارد نسل: پاسخ کهنه رندر نمی‌شود
+  let gen = 0;
   async function refreshRows() {
     const myGen = ++gen;
     try {
@@ -159,33 +154,30 @@ export async function renderStaff(container) {
   }
 
   const ctl = {
-    /* پچ درجای یک ردیف از بدنهٔ پاسخ mutation — بدون GET، بدون اسکلت */
     patch(s) {
       if (!s?.id || !tbody.isConnected) { ctl.quietSync(); return; }
       rows = rows.map((r) => (r.id === s.id ? s : r));
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(s.id))}"]`);
-      if (!old) { ctl.quietSync(); return; } // با فیلتر فعلی تازه وارد دید شده
-      if (!matchesFilter(s)) { collapseRemove(old); updateCountBadge(); ensureNonEmptyPaint(); return; } // از فیلتر خارج شد
+      if (!old) { ctl.quietSync(); return; }
+      if (!matchesFilter(s)) { collapseRemove(old); updateCountBadge(); ensureNonEmptyPaint(); return; }
       const fresh = rowEl(s);
       old.replaceWith(fresh);
       flashNode(fresh);
     },
-    /* حذف کامل (۲۰۴ بی‌بدنه): جمع‌شدن نرم همان ردیف */
     remove(id) {
       rows = rows.filter((r) => r.id !== id);
       const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
       if (old) { collapseRemove(old); updateCountBadge(); ensureNonEmptyPaint(); }
     },
-    /* همگام‌سازی بی‌صدا: GET با فیلتر فعلی — فقط tbody */
     quietSync: refreshRows
   };
 
-  const countBadge = el('span', { class: 'badge badge--neutral', title: 'شمار نتیجهٔ فیلتر فعلی' }); /* S9-05 */
+  const countBadge = el('span', { class: 'badge badge--neutral', title: 'شمار نتیجهٔ فیلتر فعلی' });
 
   const toolbar = el(
     'div',
     { class: 'toolbar' },
-    el('select', { class: 'select', 'aria-label': 'فیلتر وضعیت کارکنان', onchange: (e) => { filter = e.target.value; refreshRows(); } }, /* S9-07 */
+    el('select', { class: 'select', 'aria-label': 'فیلتر وضعیت کارکنان', onchange: (e) => { filter = e.target.value; refreshRows(); } },
       el('option', { value: '', selected: filter === '' }, 'همه کارکنان'),
       el('option', { value: 'true', selected: filter === 'true' }, 'فقط فعال'),
       el('option', { value: 'false', selected: filter === 'false' }, 'فقط غیرفعال')
@@ -198,7 +190,7 @@ export async function renderStaff(container) {
 
   container.replaceChildren(
     el('div', { class: 'page-head' },
-      el('h2', { class: 'page-head__title' }, 'کارکنان') /* S9-04 */,
+      el('h2', { class: 'page-head__title' }, 'کارکنان'),
       countBadge
     ),
     toolbar,
@@ -213,7 +205,6 @@ export async function renderStaff(container) {
 }
 
 function openStaffForm(member, ctl) {
-  // ناظر فقط نام کاربری + رمز: تلفن/کد ملی برای نقش ناظر اختیاری است و با تغییر نقش زنده عوض می‌شود
   const isSupervisorRole = (r) => r === 'supervisor';
   const phoneField = {
     name: 'phone', label: 'شماره تلفن', type: 'tel', ltr: true,
@@ -231,7 +222,7 @@ function openStaffForm(member, ctl) {
       { name: 'full_name', label: 'نام و نام خانوادگی', required: true, value: member?.fullName },
       phoneField,
       nidField,
-      { name: 'username', label: 'نام کاربری ورود', required: true, ltr: true, value: member?.username, hint: 'فقط حروف لاتین، عدد و نقطه، خط تیره و زیرخط' /* S9-03 */, placeholder: 'manager' },
+      { name: 'username', label: 'نام کاربری ورود', required: true, ltr: true, value: member?.username, hint: 'فقط حروف لاتین، عدد و نقطه، خط تیره و زیرخط', placeholder: 'manager' },
       {
         name: 'password',
         label: member ? 'رمز عبور جدید (اختیاری)' : 'رمز عبور (اختیاری)',
@@ -249,7 +240,7 @@ function openStaffForm(member, ctl) {
         ],
         value: member?.role ?? 'therapist',
         onChange: (val) => {
-          const sup = isSupervisorRole(val); // الزام تلفن/کد ملی فقط برای غیرناظر
+          const sup = isSupervisorRole(val);
           phoneField.required = !sup;
           nidField.required = !sup;
         }
@@ -261,7 +252,7 @@ function openStaffForm(member, ctl) {
     onSubmit: async (values) => {
       const base = {
         full_name: values.full_name,
-        phone: values.phone || undefined, // ناظر ممکن است خالی بگذارد
+        phone: values.phone || undefined,
         national_id: values.national_id || undefined,
         username: values.username,
         role: values.role
@@ -274,7 +265,7 @@ function openStaffForm(member, ctl) {
         });
         invalidateStudentFormMeta();
         toast('تغییرات ذخیره شد', 'success');
-        ctl.patch(res.data); // — همان ردیف درجا؛ بدون rebuild فهرست و تابلو
+        ctl.patch(res.data);
       } else {
         await api.post('/api/staff', {
           ...base,
@@ -282,7 +273,7 @@ function openStaffForm(member, ctl) {
         });
         invalidateStudentFormMeta();
         toast('کارمند اضافه شد', 'success');
-        ctl.quietSync(); // جای ردیف تازه را ترتیب سرور تعیین می‌کند — همگام‌سازی بی‌صدا
+        ctl.quietSync();
       }
     }
   });

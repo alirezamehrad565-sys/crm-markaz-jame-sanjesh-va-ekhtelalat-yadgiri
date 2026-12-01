@@ -2,13 +2,6 @@ import { api } from '../api.js';
 import { el, icon, emptyState, errorState, progressRing, skeletonState } from '../ui.js';
 import { fa, formatJalaliNumeric, tehranTimeOfIso, tehranYmdOfIso } from '../format.js';
 
-/* «آمار من» — دید آماری شخصی درمانگر از GET /api/dashboard/me (خودِ سرور این مسیر را برای
-   کاربر لاگین‌شده برمی‌گرداند). ممیزی UX: درمانگر هیچ نمای آماری خودش را نداشت — #/reports
-   فقط دفتری بود و درمانگر به «روز کاری» بونس می‌شد. الگوها از views/dashboard.js قرض گرفته
-   شده‌اند (hero-score / score-tile / spark / alert) چون آن ماژول با بودجهٔ eager سازگار نیست
-   و helperهایش export نمی‌شوند — نسخه‌های کوچک محلی، فقط el() و بدون رشتهٔ HTML.
-   شکست کل دریافت → errorState با «تلاش مجدد» (الگوی داشبورد)؛ نقصِ یک بخش از پاسخ →
-   «—» + چیپ تلاش مجدد در همان بخش؛ نبودِ دادهٔ واقعی (نوبت آینده ندارید) → حذف یا emptyState. */
 
 export async function renderMyStats(container) {
   container.replaceChildren(skeletonState('cards', 4));
@@ -42,8 +35,6 @@ function pageHead(onRefresh) {
   );
 }
 
-/* حلقهٔ امتیاز — سقف صادقانه «بهترین ماهِ خودِ کاربر» است (داشبورد صدرِ همکاران را سقف می‌گیرد؛
-   اینجا تابلوی همکاران در دسترس نیست، پس مقایسه با رکورد خود کاربر کمی‌کنت‌گذاری نمی‌شود). */
 function heroCard(stats) {
   const histScores = Array.isArray(stats.history) ? stats.history.map((h) => h.score) : [];
   const best = Math.max(1, stats.score, ...histScores);
@@ -93,8 +84,6 @@ function rankChipEl(stats) {
   );
 }
 
-/* گزارش جلسه‌های بدون ثبت — n>0: همان آلرت داشبورد با متن/کنش هم‌عبارت؛ n===0: کارت تأیید؛
-   شمارندهٔ نایافته از پاسخ: «—» + چیپ تلاش مجدد (شکست نرم همان بخش). */
 function missingNotesCard(stats, retry) {
   const n = typeof stats.missingNotes === 'number' ? stats.missingNotes : null;
   if (n === null) {
@@ -142,7 +131,6 @@ function missingNotesCard(stats, retry) {
 function nextAppointmentCard(stats) {
   const nx = stats.nextAppointment;
   if (!nx) {
-    // داده سالم است ولی نوبت آینده‌ای نیست — حالت خالی رسمی (emptyState از ui.js)
     return el(
       'div',
       { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
@@ -160,8 +148,6 @@ function nextAppointmentCard(stats) {
   );
 }
 
-/* چهار شمارندهٔ ماه جاری با مقایسهٔ ماه قبل — همان مارک‌آپ score-tile داشبورد؛ حفرها
-   فقط به مقصدهایی می‌روند که در دسترسِ درمانگر است (رویداد/گزارش در «روز کاری»). */
 function scoreTilesRow(stats) {
   const tile = (label, value, prev, route) => {
     const diff = value - prev;
@@ -188,8 +174,6 @@ function scoreTilesRow(stats) {
   );
 }
 
-/* روند ۶ ماه اخیر — همان زبان spark داشبورد (ستون/عدد/میله/برچسب ماه)؛ صفر واقعی =
-   نقطهٔ پایهٔ کم‌رنگ نه میلهٔ ۴px (الگوی C13 داشبورد). پاسخ بدون history → «—» + تلاش مجدد. */
 function historyCard(stats, retry) {
   const hist = Array.isArray(stats.history) ? stats.history : [];
   const head = el(

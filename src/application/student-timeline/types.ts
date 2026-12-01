@@ -16,7 +16,7 @@ export const TIMELINE_KINDS = [
   'exercise',
   'clinical_path',
   'case_event',
-  'report_export' // موج ۳ — سند خروجی نسخه‌دار از پرونده (طرح C: گزارش در تاریخچه «سند» است نه رویداد)
+  'report_export'
 ] as const;
 
 export type TimelineKind = (typeof TIMELINE_KINDS)[number];
@@ -28,20 +28,14 @@ export interface TimelineEvent {
   subtitle?: string | null;
   actor?: string | null;
   ref?: { type: string; id: string } | null;
-  /* موج ۱ (طرح D §۲) — فصل‌بندی و لحظه‌های کلیدی:
-     boundary فقط قرارداد داخلی سرور برای periodizeTimeline است (کلاینت مصرف نمی‌کند)؛
-     milestone/milestoneLabel رویدادهای گره‌خورده با تصمیم‌ها (کمیسیون/وضعیت/مسیر/پذیرش/وکسلر)؛
-     chapterId پس از فصل‌بندی به هر رویداد می‌چسبد تا کلاینت سرصفهٔ فصل را در جریان بگذارد. */
   boundary?: 'screening' | 'assessment' | 'plan' | 'review';
   milestone?: boolean;
   milestoneLabel?: string;
   chapterId?: string;
-  /* موج ۲ — فقط رویدادهای پیگیری: سررسید و باز/بسته برای بج «سررسیده» و صف اکشن‌محور (طرح B/E) */
   dueAt?: string | null;
   open?: boolean;
 }
 
-/* موج ۱ — فصل‌های روایت پرونده: قطعی، بدون LLM و بدون ادعای بالینی (فقط آمار-و-نقل) */
 export type TimelinePhase = 'screening' | 'assessment' | 'plan' | 'treatment' | 'review' | 'scattered';
 
 export interface TimelineChapterSummary {
@@ -67,7 +61,7 @@ export interface TimelineChapterTrend {
 export interface TimelineChapter {
   id: string;
   phase: TimelinePhase;
-  run?: number; // شمارهٔ دورهٔ درمان (۱، ۲، …) — فقط برای phase=treatment
+  run?: number;
   from: string;
   to: string;
   eventCount: number;
@@ -88,7 +82,6 @@ export interface TimelineFilters {
   kinds?: TimelineKind[];
   limit?: number;
   offset?: number;
-  /* موج ۲ — جست‌وجوی متنی روی title/subtitle/actor (طرح D §۳؛ سرور بلااستفاده بود) */
   q?: string;
 }
 
@@ -100,8 +93,6 @@ export interface TimelineResult {
   events: TimelineEvent[];
   nextAction: TimelineNextAction | null;
   hasMore: boolean;
-  /* موج ۱ — فصل‌های کل خط زمانی (مستقل از صفحه‌سازی؛ سرور کل ردیف‌ها را می‌خواند).
-     اختیاری تا مصرف‌کنندهٔ کهنه نشکند. */
   chapters?: TimelineChapter[];
 }
 

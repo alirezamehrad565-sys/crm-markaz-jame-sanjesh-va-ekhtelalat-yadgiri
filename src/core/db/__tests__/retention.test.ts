@@ -1,14 +1,7 @@
-/**
- * گیت data-002/004 (۱.۲۷.۸۳، sdt160) — ماژول نگه‌داری شبانه:
- * ① pruneRowsOlderThan فقط ردیف‌های کهنه‌تر از cutoff را با RETURNING می‌شمارد
- * ② pruneOrphanExerciseChunks فقط chunk یتیمِ پیشوند exercise/ را می‌بُرد —
- *    chunkِ زنده و chunkِ دامنهٔ دیگر (clearbook/*) هر دو سالم می‌مانند
- */
 import { describe, it, expect } from 'vitest';
 import { MockD1, DatabaseSync } from '../../../test/mock-d1';
 import { cutoffIso, cutoffYmd, pruneOrphanExerciseChunks, pruneRowsOlderThan } from '../retention';
 
-/** DbLike کوچک روی MockD1 — همان قرارداد wrapper تولیدی (query) */
 function dbLike(d1: MockD1) {
   return {
     query: async <T>(sql: string, params: unknown[] = []) => {
@@ -50,7 +43,7 @@ describe('نگه‌داری شبانهٔ سیستم (data-002/004 — ۱.۲۷.۸
   it('pruneOrphanExerciseChunks — فقط یتیمِ تمرین می‌بُرد؛ زنده و دامنهٔ دیگر سالم', async () => {
     const d1 = freshDb();
     const db = dbLike(d1);
-    expect(await pruneOrphanExerciseChunks(db)).toBe(1); // فقط exercise/ex-9/orphan
+    expect(await pruneOrphanExerciseChunks(db)).toBe(1);
     const left = await dbLike(d1).query<{ key: string }>(`SELECT DISTINCT key FROM exercise_file_chunks ORDER BY key`);
     expect(left.map((r) => r.key).sort()).toEqual(['clearbook/entry-1/f-1', 'exercise/ex-1/f-1']);
   });

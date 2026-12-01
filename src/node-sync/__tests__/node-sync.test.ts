@@ -1,17 +1,8 @@
-/**
- * گیت‌های قرارداد سینک ترکیبی نودهای دسکتاپ (rust-f4) — سمت ورکر
- * سند مرجع: docs/rust/node-sync.md · طراحی: docs/rust/design.md §۵ · phases.md فاز ۴
- * همهٔ تست‌ها با اپ کامل (createTestApp — زیراپ /node روی همان مسیر تولید سوار است) و
- * MockD1 (SQLite واقعی)؛ تست مُهر تلاش با زیراپ مستقیم و ساعت تزریقی.
- * پوشش: احراز درست/رد کلید بد · سفید-فهرستی (patients → رد صریح) · idempotency ·
- * cursor صفحه‌بندی و پایداری · مُهر تلاش (پاسخ صامت/بدون رشد لاگ) · drill کلید غایب/
- * ۴۰۱ تمیز · ۴۰۴ کم‌دست · ثبت فقط-مدیر با audit.
- */
 import { describe, it, expect } from 'vitest';
 import { createTestApp, asRole, MANAGER_ID, type TestApp } from '../../test/harness';
 import { createAuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
-import { APP_VERSION, NODE_MIN_VERSION } from '@core/version'; // موج ۱ — هندشیک نسخه (۱-۴)
+import { APP_VERSION, NODE_MIN_VERSION } from '@core/version';
 import {
   createNodeSyncApp,
   NODE_PUSH_BODY_MAX_BYTES,
@@ -65,7 +56,6 @@ function nodeHeaders(code: string, key: string): Record<string, string> {
   return { 'x-cp-node-code': code, authorization: `Bearer ${key}` };
 }
 
-/** ثبت نود با ورود مدیر — کلید plaintext فقط همین‌جا در دست تست است */
 async function registerNode(
   A: TestApp,
   nodeCode = 'DESKTOP:test-node-1',
@@ -99,7 +89,6 @@ async function seedPullFixtures(A: TestApp): Promise<void> {
   );
 }
 
-/** بازگرداندن مُهر تلاش push به عقب — برای عبور از گات در e2e (هم‌الگوی «دورهٔ بعد») */
 async function rewindPushSeal(A: TestApp, nodeCode: string, minutesAgo = 16): Promise<void> {
   const past = new Date(Date.now() - minutesAgo * 60_000).toISOString();
   await A.db.execute(`UPDATE sync_nodes SET last_push_attempt_at = ? WHERE node_code = ?`, [past, nodeCode]);
@@ -117,7 +106,6 @@ function countingLogger(): { logger: Logger; names: string[] } {
   return { logger, names };
 }
 
-// ───────────────────────── ثبت نود فقط-مدیر ─────────────────────────
 
 describe('node-sync: ثبت نود فقط-مدیر (پیوند دستی)', () => {
   it('مدیر نود را ثبت می‌کند — plaintext فقط یک‌بار؛ در DB فقط هش؛ audit بدون کلید', async () => {
@@ -136,7 +124,7 @@ describe('node-sync: ثبت نود فقط-مدیر (پیوند دستی)', () =>
     );
     expect(row).not.toBeNull();
     expect(row?.key_hash).toHaveLength(64);
-    expect(row?.key_hash).not.toBe(data.node_key); // plaintext هرگز ذخیره نمی‌شود
+    expect(row?.key_hash).not.toBe(data.node_key);
     expect(row?.key_fingerprint).toBe(data.key_fingerprint);
     expect(row?.active).toBe(1);
 
@@ -145,7 +133,7 @@ describe('node-sync: ثبت نود فقط-مدیر (پیوند دستی)', () =>
     );
     expect(auditRow).not.toBeNull();
     expect(auditRow?.changes ?? '').toContain(data.key_fingerprint);
-    expect(auditRow?.changes ?? '').not.toContain(data.node_key); // کلید در audit نیست
+    expect(auditRow?.changes ?? '').not.toContain(data.node_key);
   });
 
   it('غیرمدیر ۴۰۳ و بی‌احراز ۴۰۱ می‌گیرد؛ کد بدشکل ۴۰۰؛ تکراری ۴۰۹', async () => {
@@ -158,7 +146,7 @@ describe('node-sync: ثبت نود فقط-مدیر (پیوند دستی)', () =>
     expect(anon.status).toBe(401);
 
     const manager = await asRole(A, 'manager');
-    const bad = await manager.post('/node/register', { node_code: 'laptop-1' }); // بدون پیشوند DESKTOP:
+    const bad = await manager.post('/node/register', { node_code: 'laptop-1' });
     expect(bad.status).toBe(400);
     expect((bad.body as { error: string }).error).toBe('VALIDATION_ERROR');
 
@@ -218,7 +206,6 @@ describe('node-sync: ثبت نود فقط-مدیر (پیوند دستی)', () =>
   });
 });
 
-// ───────────────────────── احراز نود (هم‌قرارداد cp-link) ─────────────────────────
 
 describe('node-sync: احراز نود — ۴۰۱ تمیز و یک‌شکل', () => {
   it('بدون هدر / کلید غلط / کد ناشناس — همه یک پاکت NODE_AUTH_FAILED با request-id', async () => {
@@ -232,7 +219,6 @@ describe('node-sync: احراز نود — ۴۰۱ تمیز و یک‌شکل', ()
       const res = await nodeReq(A, 'GET', '/node/pull?domains=announcements', headers);
       expect(res.status).toBe(401);
       expect((res.body as { error: string }).error).toBe('NODE_AUTH_FAILED');
-      // پاسخ تمیز: هیچ نشانه‌ای از علت رد، و هیچ نشانی از داده‌ها
       expect(JSON.stringify(res.body)).not.toContain('announcements');
       expect(res.requestId).toMatch(/^req-/);
       expect(res.cacheControl).toBe('no-store');
@@ -252,19 +238,16 @@ describe('node-sync: احراز نود — ۴۰۱ تمیز و یک‌شکل', ()
   it('گیت سشن کارمندان روی مسیر نود ننشسته — زیراپ پیش از authMiddleware است (زنجیرهٔ §۵)', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
-    // توکن بیرحمانهٔ سشن‌نما: اگر گیت سشن روی /node/* بود، ۴۰۱ AUTH_ERROR می‌داد
     const res = await nodeReq(A, 'GET', '/node/pull?domains=announcements', {
       authorization: 'Bearer not-a-session-token'
     });
     expect(res.status).toBe(401);
     expect((res.body as { error: string }).error).toBe('NODE_AUTH_FAILED');
-    // و با اعتبار نود، حتی بدون هیچ سشنی، درگاه باز است
     const ok = await nodeReq(A, 'GET', '/node/pull?domains=announcements', nodeHeaders(reg.code, reg.key));
     expect(ok.status).toBe(200);
   });
 });
 
-// ───────────────────────── pull — سفیدفهرستی و cursor ─────────────────────────
 
 describe('node-sync: pull سفیدفهرستی و پاکت', () => {
   it('دامنهٔ بالینی patients → رد صریح ۴۰۳ با کد NODE_DOMAIN_FORBIDDEN', async () => {
@@ -275,7 +258,6 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
     const body = res.body as { error: string; details: { domains: string[] } };
     expect(body.error).toBe('NODE_DOMAIN_FORBIDDEN');
     expect(body.details.domains).toEqual(['patients']);
-    // مخلوط: یکی سفید، یکی ممنوع → باز هم رد صریح (fail-closed)
     const mixed = await nodeReq(A, 'GET', '/node/pull?domains=announcements,students', nodeHeaders(reg.code, reg.key));
     expect(mixed.status).toBe(403);
     expect((mixed.body as { details: { domains: string[] } }).details.domains).toEqual(['students']);
@@ -296,13 +278,13 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
     expect(lib).toBeTruthy();
 
     expect(ann?.payload).toMatchObject({ title: 'اعلان سینک', show_login: true, show_panel: true });
-    expect(ann?.updated_at).toBe('2026-11-01T10:00:00Z'); // نرمال ISO — با فرمت‌های دوگانهٔ ستون‌ها یکدست
+    expect(ann?.updated_at).toBe('2026-11-01T10:00:00Z');
     expect(pkg?.id).toBe('numsense@1.2.0');
     expect(pkg?.payload).toMatchObject({ title_fa: 'حس عدد', evidence_level: 'A', status: 'published' });
     expect((pkg?.payload.dose as Record<string, unknown>).days_per_week).toBe(3);
     expect(lib?.payload).toMatchObject({ kind: 'exercise', title: 'بستهٔ برگزیده', source_center: 'sanjesh-center' });
     expect(lib?.payload.tags).toEqual(['دقت']);
-    expect(data.next_cursor).toBeNull(); // کمتر از حد صفحه — پایان
+    expect(data.next_cursor).toBeNull();
     expect(data.server_time).toBeTruthy();
   });
 
@@ -334,7 +316,7 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
       if (!cursor) break;
     }
     expect(seen).toHaveLength(5);
-    expect(new Set(seen).size).toBe(5); // هیچ دوباره‌ای
+    expect(new Set(seen).size).toBe(5);
     expect(seen.sort()).toEqual(['ns-page-1', 'ns-page-2', 'ns-page-3', 'ns-page-4', 'ns-page-5']);
 
     const badCursor = await nodeReq(
@@ -356,7 +338,6 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
     const page1 = await nodeReq(A, 'GET', '/node/pull?domains=announcements&limit=2', nodeHeaders(reg.code, reg.key));
     const d1 = (page1.body as { data: { items: Array<{ id: string }>; next_cursor: string } }).data;
     expect(d1.items.map((i) => i.id)).toEqual(['ns-stable-1', 'ns-stable-2']);
-    // درج تازه وسط صفحه‌بندی — بزرگ‌تر از همه؛ باید در انتها بیاید نه وسط
     await insertAnnouncement(A, 'ns-stable-new', '2026-11-09T10:00:00.000Z');
     const page2 = await nodeReq(A, 'GET', `/node/pull?domains=announcements&limit=10&cursor=${encodeURIComponent(d1.next_cursor)}`, nodeHeaders(reg.code, reg.key));
     const d2 = (page2.body as { data: { items: Array<{ id: string }>; next_cursor: string | null } }).data;
@@ -365,7 +346,6 @@ describe('node-sync: pull سفیدفهرستی و پاکت', () => {
   });
 });
 
-// ───────────────────────── موج ۱ — هندشیک نسخه و ساعت مرجع مرکز (۱-۳/۱-۴) ─────────────────────────
 
 describe('node-sync: هندشیک نسخه و ساعت مرجع مرکز در پاسخ‌های موفق (موج ۱)', () => {
   it('pull موفق → center_version/min_node_version/server_ts کنار server_time قدیمی در پاکت است', async () => {
@@ -374,17 +354,17 @@ describe('node-sync: هندشیک نسخه و ساعت مرجع مرکز در پ
     const res = await nodeReq(A, 'GET', '/node/pull?domains=announcements', nodeHeaders(reg.code, reg.key));
     expect(res.status).toBe(200);
     const data = (res.body as { data: Record<string, unknown> }).data;
-    expect(data.center_version).toBe(APP_VERSION); // نسخهٔ خود مرکز (یک شماره، یک حقیقت: src/core/version.ts)
-    expect(data.min_node_version).toBe(NODE_MIN_VERSION); // حداقل نسخهٔ نود اعلامی مرکز — همان کد receiving-سر
+    expect(data.center_version).toBe(APP_VERSION);
+    expect(data.min_node_version).toBe(NODE_MIN_VERSION);
     expect(typeof data.server_ts).toBe('string');
-    expect(Number.isNaN(Date.parse(data.server_ts as string))).toBe(false); // ISO UTC
-    expect(data.server_time).toBe(data.server_ts); // قرارداد قبلی با همان مقدار — سازگاری عقب
+    expect(Number.isNaN(Date.parse(data.server_ts as string))).toBe(false);
+    expect(data.server_time).toBe(data.server_ts);
   });
 
   it('push موفق → همان پاکت هندشیک در پاسخ ۲۰۰؛ پاسخ صامت زیر گات هم حامل آن است', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
-    await rewindPushSeal(A, reg.code); // عبور از گات ۱۵دقیقه‌ای برای push اول
+    await rewindPushSeal(A, reg.code);
 
     const ok = await nodeReq(
       A,
@@ -399,7 +379,6 @@ describe('node-sync: هندشیک نسخه و ساعت مرجع مرکز در پ
     expect(okData.min_node_version).toBe(NODE_MIN_VERSION);
     expect(Number.isNaN(Date.parse(okData.server_ts as string))).toBe(false);
 
-    // push دوم فوری — زیر گات؛ پاسخ صامت هم باید هندشیک را حمل کند تا نودِ گات‌خورده هم نسخه را ببیند
     const gated = await nodeReq(
       A,
       'POST',
@@ -416,7 +395,6 @@ describe('node-sync: هندشیک نسخه و ساعت مرجع مرکز در پ
   });
 });
 
-// ───────────────────────── push — سفیدفهرستی، idempotency، مُهر تلاش ─────────────────────────
 
 describe('node-sync: push سفیدفهرستی و idempotency', () => {
   function pushBody() {
@@ -447,21 +425,21 @@ describe('node-sync: push سفیدفهرستی و idempotency', () => {
       [reg.code]
     );
     expect(node?.last_push_ok_at).toBeTruthy();
-    expect(node?.last_pull_at).toBeNull(); // pull هنوز نداشته
+    expect(node?.last_pull_at).toBeNull();
   });
 
   it('idempotency — push دوباره با همان (node_code,id) → بدون دوپلیکیکت', async () => {
     const A = createTestApp();
     const reg = await registerNode(A);
     await nodeReq(A, 'POST', '/node/push', nodeHeaders(reg.code, reg.key), pushBody());
-    await rewindPushSeal(A, reg.code); // عبور از گات ۱۵دقیقه‌ای برای رسیدن به لایهٔ idempotency
+    await rewindPushSeal(A, reg.code);
     const res = await nodeReq(A, 'POST', '/node/push', nodeHeaders(reg.code, reg.key), pushBody());
     expect(res.status).toBe(200);
     const data = (res.body as { data: { accepted: number; duplicates: number } }).data;
     expect(data.accepted).toBe(0);
     expect(data.duplicates).toBe(3);
     const rows = await A.db.query('SELECT id FROM node_push_events WHERE node_code = ?', [reg.code]);
-    expect(rows).toHaveLength(3); // هیچ ردیف تازه‌ای
+    expect(rows).toHaveLength(3);
   });
 
   it('دامنهٔ بالینی patients در push → ۴۰۳ صریح و صفر ردیف (fail-closed)', async () => {
@@ -478,7 +456,7 @@ describe('node-sync: push سفیدفهرستی و idempotency', () => {
     expect(body.error).toBe('NODE_DOMAIN_FORBIDDEN');
     expect(body.details.domains.sort()).toEqual(['patients', 'students']);
     const rows = await A.db.query('SELECT id FROM node_push_events');
-    expect(rows).toHaveLength(0); // حتی یک بایت هم نوشته نشد
+    expect(rows).toHaveLength(0);
   });
 
   it('payload نامعتبر بر حسب دامنه → ۴۰۰ VALIDATION_ERROR (usage_summary فقط-عددی)', async () => {
@@ -503,7 +481,6 @@ describe('node-sync: push سفیدفهرستی و idempotency', () => {
   });
 });
 
-// ───────────────────────── مُهر تلاش (نویز-سپر m1.5) ─────────────────────────
 
 describe('node-sync: مُهر تلاش push — زیر گات پاسخ صامت و بدون رشد لاگ', () => {
   it('e2e: push دوم زیر ۱۵ دقیقه → ۲۰۰ throttled؛ صفر ردیف تازه؛ audit_log رشد نمی‌کند', async () => {
@@ -523,8 +500,8 @@ describe('node-sync: مُهر تلاش push — زیر گات پاسخ صامت 
     expect(data.accepted).toBe(0);
     expect(data.retry_after_s).toBeGreaterThan(0);
 
-    expect((await A.db.query('SELECT id FROM node_push_events')).length).toBe(rowsBefore); // بدون رشد داده
-    expect((await A.db.query('SELECT id FROM audit_log')).length).toBe(auditBefore); // بدون رشد ممیزی
+    expect((await A.db.query('SELECT id FROM node_push_events')).length).toBe(rowsBefore);
+    expect((await A.db.query('SELECT id FROM audit_log')).length).toBe(auditBefore);
   });
 
   it('ساعت تزریقی: زیر گات = صامت (بدون هیچ لاگ/نوشتن)؛ روی گات = پذیرش — همان الگوی m1.5', async () => {
@@ -541,23 +518,19 @@ describe('node-sync: مُهر تلاش push — زیر گات پاسخ صامت 
         body: JSON.stringify({ items: [{ id: 'ping-1', domain: 'health_ping', payload: { ok: true } }] })
       });
 
-    // تلاش اول — پذیرش + لاگ
     const r1 = await callPush();
     expect(((await r1.json()) as { data: { throttled: boolean } }).data.throttled).toBe(false);
     expect(names.filter((n) => n === 'node_sync.push')).toHaveLength(1);
     expect(names.some((n) => n === 'node_sync.auth_failed')).toBe(false);
 
-    // تلاش دوم بعد از ۱ دقیقه — صامت: نه لاگ، نه نوشتن
     current = new Date('2026-11-12T08:01:00.000Z');
     const r2 = await callPush();
     expect(((await r2.json()) as { data: { throttled: boolean } }).data.throttled).toBe(true);
-    expect(names).toHaveLength(1); // رشد لاگ صفر
+    expect(names).toHaveLength(1);
 
-    // ردیف تازه‌ای هم نیست
     const rows = await A.db.query('SELECT id FROM node_push_events WHERE node_code = ?', [reg.code]);
     expect(rows).toHaveLength(1);
 
-    // دورهٔ بعد (۱۶ دقیقه بعد) — دوباره پذیرش و لاگ
     current = new Date('2026-11-12T08:16:00.000Z');
     const r3 = await callPush();
     expect(((await r3.json()) as { data: { throttled: boolean } }).data.throttled).toBe(false);
@@ -574,7 +547,6 @@ describe('node-sync: مُهر تلاش push — زیر گات پاسخ صامت 
   });
 });
 
-// ───────────────────────── استقلال و ۴۰۴ کم‌دست ─────────────────────────
 
 describe('node-sync: ۴۰۴ کم‌دست و ابزارهای محض', () => {
   it('مسیر ناشناختهٔ زیر /node → ۴۰۴ بدون هیچ جزئیات مسیر', async () => {
@@ -582,7 +554,7 @@ describe('node-sync: ۴۰۴ کم‌دست و ابزارهای محض', () => {
     const res = await nodeReq(A, 'GET', '/node/definitely-not-here');
     expect(res.status).toBe(404);
     expect((res.body as { error: string }).error).toBe('NOT_FOUND');
-    expect(JSON.stringify(res.body)).not.toContain('definitely-not-here'); // کم‌دست
+    expect(JSON.stringify(res.body)).not.toContain('definitely-not-here');
   });
 
   it('timingSafeHexEqual — درست/غلط/طول‌متفاوت', () => {
@@ -598,7 +570,7 @@ describe('node-sync: ۴۰۴ کم‌دست و ابزارهای محض', () => {
     expect(decodeNodeCursor('')).toBeNull();
     expect(decodeNodeCursor(undefined)).toBeNull();
     expect(decodeNodeCursor('!!!not-base64!!!')).toBeNull();
-    expect(decodeNodeCursor(encodeNodeCursor({ d: 'x', t: '', i: 'y' }))).toBeNull(); // t خالی نامعتبر
+    expect(decodeNodeCursor(encodeNodeCursor({ d: 'x', t: '', i: 'y' }))).toBeNull();
     expect(decodeNodeCursor('a'.repeat(600))).toBeNull();
   });
 
@@ -608,6 +580,6 @@ describe('node-sync: ۴۰۴ کم‌دست و ابزارهای محض', () => {
     expect(k.keyHash).toMatch(/^[0-9a-f]{64}$/);
     expect(k.fingerprint).toBe(k.keyHash.slice(0, 12));
     const k2 = await generateNodeKey();
-    expect(k2.token).not.toBe(k.token); // یکتایی
+    expect(k2.token).not.toBe(k.token);
   });
 });

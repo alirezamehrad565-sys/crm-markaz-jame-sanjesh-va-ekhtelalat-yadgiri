@@ -1,5 +1,3 @@
-// پایش پیشروی SLD: پراپ‌های سری زمانی مسیر مداخله — ثبت/فهرست/اصلاح، ملاک تسلط ۸۰٪ دوجلسه‌ای،
-// فیلتر metric/threshold، دسترسی نقش‌ها، اتصال به جلسه (SET NULL)، مسیر بسته و بج listPaths
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   createTestApp,
@@ -67,7 +65,6 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(created.status).toBe(201);
     pathId = dataOf<{ id: string }>(created).id;
 
-    // یک جلسهٔ برنامه برای تست اتصال پراپ به جلسه
     const ses = await ali.post(`/api/clinical-paths/${pathId}/sessions`, { title: 'جلسهٔ ۱ — پراپ خواندن' });
     expect(ses.status).toBe(201);
   });
@@ -81,10 +78,10 @@ describe('پراپ‌های پیشروی مسیر', () => {
       note: 'خط پایه'
     });
     expect(res.status).toBe(201);
-    expect(res.cacheControl).toBe('no-store'); // قرارداد §۵
+    expect(res.cacheControl).toBe('no-store');
     const probe = dataOf<ProbeBody>(res);
     expect(probe.pathwayId).toBe(pathId);
-    expect(probe.targetKey).toBe('dyslexia'); // اسنپ‌شات هدف مسیر در لحظهٔ ثبت
+    expect(probe.targetKey).toBe('dyslexia');
     expect(probe.metric).toBe('واژهٔ درست در دقیقه');
     expect(probe.value).toBe(60);
     expect(probe.unit).toBe('واژه/دقیقه');
@@ -122,21 +119,19 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(s.metric).toBe('واژهٔ درست در دقیقه');
     expect(s.unit).toBe('واژه/دقیقه');
     expect(s.count).toBe(3);
-    expect(s.points.map((p) => p.value)).toEqual([60, 70, 82]); // صعودی بر اساس taken_at
+    expect(s.points.map((p) => p.value)).toEqual([60, 70, 82]);
     expect(s.latestValue).toBe(82);
     expect(s.firstAt).toBe('2025-01-06T09:00:00.000Z');
     expect(s.lastAt).toBe('2025-01-20T09:00:00.000Z');
     expect(s.slope).toBeGreaterThan(0);
-    expect(s.verdict.key).toBe('improving'); // rel = ۱۱/۲۲×۱۰۰ ≈ ۵۰ ≥ ۵
-    expect(s.mastery.achieved).toBe(false); // فقط ۸۲ بالای ملاک است — دنبالهٔ انتهایی ۱
+    expect(s.verdict.key).toBe('improving');
+    expect(s.mastery.achieved).toBe(false);
   });
 
   it('ملاک تسلط: ۸۰/۸۴ تأیید می‌شود ولی ۸۲/۷۰ دنبالهٔ انتهایی ندارد؛ آستانهٔ ۶۰ داوری را عوض می‌کند', async () => {
-    // سنجهٔ آگاهی واجی: ۸۰ بعد ۸۴ → دنبالهٔ انتهایی ۲ → تسلط (هر دو ≥ ملاک)
     await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'آگاهی واجی', value: 80, unit: '٪', taken_at: '2025-02-03T09:00:00.000Z' });
     const r2 = await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'آگاهی واجی', value: 84, unit: '٪', taken_at: '2025-02-10T09:00:00.000Z' });
     const awareness82 = dataOf<ProbeBody>(r2).id;
-    // سنجهٔ روانی یادآوری: ۸۲ بعد ۷۰ → دنبالهٔ انتهایی ۱ → بدون تسلط در ۸۰
     await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'روانی یادآوری', value: 82, unit: '٪', taken_at: '2025-02-04T09:00:00.000Z' });
     await ali.post(`/api/clinical-paths/${pathId}/probes`, { metric: 'روانی یادآوری', value: 70, unit: '٪', taken_at: '2025-02-11T09:00:00.000Z' });
 
@@ -145,15 +140,13 @@ describe('پراپ‌های پیشروی مسیر', () => {
     const awareness = byMetric.get('آگاهی واجی')!;
     expect(awareness.mastery.achieved).toBe(true);
     expect(awareness.mastery.streak).toBe(2);
-    expect(awareness.mastery.sinceAt).toBe('2025-02-03T09:00:00.000Z'); // اولین عضو زوج
+    expect(awareness.mastery.sinceAt).toBe('2025-02-03T09:00:00.000Z');
     expect(awareness.mastery.threshold).toBe(80);
 
     const recall = byMetric.get('روانی یادآوری')!;
     expect(recall.mastery.achieved).toBe(false);
-    // «دنباله» انتهایی است: آخرین پراپ (۷۰) زیر ملاک است → دنبالهٔ فعلی صفر، هرچند ۸۲ قبلاً آمده
     expect(recall.mastery.streak).toBe(0);
 
-    // آستانهٔ ۶۰: هر دو مقدارِ روانی یادآوری بالای ملاک می‌روند → تسلط
     const withTh = dataOf<{ metrics: SeriesBody[] }>(
       await mgr.get(`/api/clinical-paths/${pathId}/probes?threshold=60`)
     );
@@ -161,7 +154,6 @@ describe('پراپ‌های پیشروی مسیر', () => {
     expect(recallTh.mastery.achieved).toBe(true);
     expect(recallTh.mastery.threshold).toBe(60);
 
-    // ملاک خارج از بازهٔ مجاز → ۴۰۰
     expect((await mgr.get(`/api/clinical-paths/${pathId}/probes?threshold=0`)).status).toBe(400);
     expect((await mgr.get(`/api/clinical-paths/${pathId}/probes?threshold=abc`)).status).toBe(400);
     expect(awareness82).toBeDefined();
@@ -191,7 +183,6 @@ describe('پراپ‌های پیشروی مسیر', () => {
   });
 
   it('اصلاح پراپ: نمرهٔ تصحیح‌شده در سری می‌نشیند؛ پراپ/مسیر ناموجود ۴۰۴؛ کلید غایب دست‌نخورده', async () => {
-    // ۸۲ → ۸۵ فقط با کلید value — بقیهٔ فیلدها باید دست‌نخورده بمانند (درس)
     const fixed = await ali.patch(`/api/clinical-paths/${pathId}/probes/${probeIds[2]}`, { value: 85 });
     expect(fixed.status).toBe(200);
     const body = dataOf<ProbeBody>(fixed);
@@ -203,7 +194,7 @@ describe('پراپ‌های پیشروی مسیر', () => {
     const wpm = list.metrics.find((m) => m.metric === 'واژهٔ درست در دقیقه')!;
     expect(wpm.latestValue).toBe(85);
     expect(wpm.points[wpm.points.length - 1].value).toBe(85);
-    expect(wpm.mastery.achieved).toBe(false); // ۶۰/۷۰/۸۵ — فقط ۸۵ بالای ملاک (دنبالهٔ ۱)
+    expect(wpm.mastery.achieved).toBe(false);
     expect(wpm.mastery.streak).toBe(1);
 
     expect((await ali.patch(`/api/clinical-paths/${pathId}/probes/00000000-0000-4000-8000-ffffffffffff`, { value: 1 })).status).toBe(404);
@@ -236,14 +227,13 @@ describe('پراپ‌های پیشروی مسیر', () => {
 
     const del = await ali.delete(`/api/clinical-paths/${pathId}/sessions/${sessionId}`);
     expect(del.status).toBe(200);
-    // پراپ زنده است و پیوندش null شده — اندازه‌گیری متعلق به مسیر است نه جلسه
     const survivor = A.sql.prepare(`SELECT session_id FROM pathway_probes WHERE id = ?`).get(linkedId);
     expect(survivor).toBeDefined();
     expect((survivor as { session_id: string | null }).session_id).toBeNull();
     const list = dataOf<{ metrics: SeriesBody[] }>(await mgr.get(`/api/clinical-paths/${pathId}/probes`));
     const awareness = list.metrics.find((m) => m.metric === 'آگاهی واجی')!;
     expect(awareness.count).toBe(3);
-    expect(awareness.mastery.streak).toBe(3); // ۸۸ هم به دنباله اضافه شد
+    expect(awareness.mastery.streak).toBe(3);
   });
 
   it('مسیر بسته پراپ جدید نمی‌پذیرد → ۴۰۹', async () => {
@@ -261,7 +251,6 @@ describe('پراپ‌های پیشروی مسیر', () => {
     const mine = paths.find((p) => p.id === pathId)!;
     expect(mine.probeSummary).not.toBeNull();
     expect(mine.probeSummary!.count).toBeGreaterThanOrEqual(8);
-    // آخرین سنجهٔ تسلط‌یافته: آگاهی واجی (پراپ ۸۸ در ۱۷ فوریه جدیدتر از زوج ۷۰/۸۲ واژه در دقیقه است)
     expect(mine.probeSummary!.masteredMetric).toBe('آگاهی واجی');
   });
 });

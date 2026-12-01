@@ -39,7 +39,7 @@ describe('mergeTimelineEvents — ترتیب قطعی', () => {
     const input = [ev('2025-01-01T00:00:00Z', 'student_created'), ev('2025-01-01T00:00:00Z', 'student_created')];
     const merged = mergeTimelineEvents(input);
     expect(merged).toHaveLength(1);
-    expect(input).toHaveLength(2); // ورودی دست‌نخورده
+    expect(input).toHaveLength(2);
   });
 });
 
@@ -73,7 +73,7 @@ describe('filterTimelineEvents — from/to/kinds', () => {
     expect(filterTimelineEvents(evs, { q: 'تنفس' }).map((x) => x.title)).toEqual(['رویداد: چک‌لیست']);
     expect(filterTimelineEvents(evs, { q: 'رضا' })).toHaveLength(1);
     expect(filterTimelineEvents(evs, { q: 'حضور' })).toHaveLength(1);
-    expect(filterTimelineEvents(evs, { q: '   ' })).toHaveLength(3); // فقط فاصله = بی‌فیلتر
+    expect(filterTimelineEvents(evs, { q: '   ' })).toHaveLength(3);
     expect(filterTimelineEvents(evs, { q: 'چیزی-که-نیست' })).toHaveLength(0);
   });
 });
@@ -150,7 +150,6 @@ describe('appointmentEventState — ماتریس عنوان وضعیت جلسه 
     expect(out.title).toBe('جلسه — حضور ثبت شد');
     expect(out.subtitle).toContain('۴۵ دقیقه');
   });
-  /* ۱.۲۷.۵۹ — نقد پرونده: جلسهٔ گذشتهٔ بدون ثبت حضور دیگر «در انتظار برگزاری» نیست */
   it('گذشتهٔ بدون ثبت حضور → حضور ثبت نشده (۱.۲۷.۵۹)', () => {
     const out = appointmentEventState({ ...base, status: 'scheduled', attendance: 'pending' }, Date.parse('2025-02-01T00:00:00Z'));
     expect(out.title).toBe('جلسه — حضور ثبت نشده');
@@ -172,7 +171,7 @@ describe('ابزارها', () => {
   });
 
   it('jalaliDateTimeLabel — خروجی فارسی با ارقام فارسی', () => {
-    const label = jalaliDateTimeLabel('2025-10-07T06:30:00Z'); // ۱۵ مهر ۱۴۰۴ ۱۰:۰۰ تهران
+    const label = jalaliDateTimeLabel('2025-10-07T06:30:00Z');
     expect(label).toMatch(/مهر/);
     expect(label).toMatch(/[۰-۹]/);
   });
@@ -199,11 +198,10 @@ describe('periodizeTimeline — فصل‌بندی قطعی روایت (موج ۱
     ];
     const chs = periodizeTimeline(events, { nowIso: NOW });
     expect(chs.map((c) => c.phase)).toEqual(['screening', 'assessment', 'plan', 'treatment', 'review', 'treatment']);
-    // رویدادِ پیش از اولین مرز به اولین فصل می‌پیوندد — نه فصل ساختگی «پراکنده»
     expect(chs[0].from).toBe('2025-01-01T00:00:00Z');
     expect(chs[3].run).toBe(1);
     expect(chs[5].run).toBe(2);
-    for (let i = 0; i < chs.length - 1; i++) expect(chs[i].to).toBe(chs[i + 1].from); // پیوستگی
+    for (let i = 0; i < chs.length - 1; i++) expect(chs[i].to).toBe(chs[i + 1].from);
     expect(chs[chs.length - 1].to).toBe(NOW);
     expect(chs.every((c) => c.eventCount > 0)).toBe(true);
   });
@@ -213,8 +211,8 @@ describe('periodizeTimeline — فصل‌بندی قطعی روایت (موج ۱
       ev('2025-01-01T00:00:00Z', 'waitlist', 'وارد لیست انتظار شد', 'w1', { boundary: 'screening' }),
       ev('2025-01-10T00:00:00Z', 'waitlist', 'پذیرش شد', 'w1', { boundary: 'assessment' }),
       ev('2025-01-15T00:00:00Z', 'appointment', 'جلسه'),
-      ev('2025-03-01T00:00:00Z', 'appointment', 'جلسه'), // ~۴۵ روز بعد — دورهٔ تازه
-      ev('2025-03-08T00:00:00Z', 'appointment', 'جلسه') // ۷ روز بعد — ادامهٔ همان دوره
+      ev('2025-03-01T00:00:00Z', 'appointment', 'جلسه'),
+      ev('2025-03-08T00:00:00Z', 'appointment', 'جلسه')
     ];
     const chs = periodizeTimeline(events, { nowIso: NOW });
     expect(chs.map((c) => c.phase)).toEqual(['screening', 'assessment', 'treatment', 'treatment']);

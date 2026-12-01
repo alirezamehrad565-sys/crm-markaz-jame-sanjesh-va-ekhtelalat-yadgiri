@@ -38,8 +38,6 @@ function summarySafePayload(payload: PayloadMap): PayloadMap {
   return rest;
 }
 
-/* ۱.۲۵.۵۹ — ردیف فهرست نظرسنجی + نگاشت به آیتم خروجی (درصد زیرمقیاس‌ها از analysis)
-   ۱.۲۵.۶۰ — کلید/عنوان فرم هم می‌آید تا kind هر ردیف مشخص باشد */
 interface SurveyListRow {
   id: string;
   student_id: string;
@@ -58,14 +56,12 @@ interface SurveyListRow {
   type_title: string;
 }
 
-/* ۱.۲۵.۶۰ — کلید فرم ← نوع نظرسنجی؛ «general» فقط برای رویدادهای تاریخی ce-center-survey-v1 */
 function surveyKindOfKey(key: string): SurveyEventItem['kind'] {
   if (key === SURVEY_KIND_EVENT_KEYS.progress) return 'progress';
   if (key === SURVEY_KIND_EVENT_KEYS.discharge) return 'discharge';
   return 'general';
 }
 
-/* ۱.۲۵.۶۰ — این رویداد جزو خانوادهٔ نظرسنجی‌های خانواده است؟ (صف عمومی و گاردهای نقش) */
 function isFamilySurveyKey(key: string): boolean {
   return (FAMILY_SURVEY_EVENT_KEYS as readonly string[]).includes(key);
 }
@@ -81,7 +77,7 @@ function surveyItemOf(r: SurveyListRow, publicBaseUrl: string | null): SurveyEve
   const nps = sub('nps');
   const payload = parseJson<Record<string, { value?: string; label?: string } | null> | null>(r.payload, null);
   const link = publicBaseUrl && r.status === 'pending_family' && r.fill_token
-    ? `${publicBaseUrl.replace(/\/+$/, '')}/public/case-events/${r.id}/fill?token=${r.fill_token}` /* __SEC_ACCEPT__: لینک دعوت one-time — توکن crypto.randomUUID، انقضای fill_expires_at، noindex/no-store (الگوی magic-link) */
+    ? `${publicBaseUrl.replace(/\/+$/, '')}/public/case-events/${r.id}/fill?token=${r.fill_token}`
     : null;
   return {
     id: r.id,
@@ -106,7 +102,6 @@ function surveyItemOf(r: SurveyListRow, publicBaseUrl: string | null): SurveyEve
   };
 }
 
-/* ۱.۲۵.۶۱ — ردیف تابلوی تحلیل: بدون توکن لینک (قانون طلایی) */
 interface SurveyInsightDbRow {
   id: string;
   student_name: string | null;
@@ -176,19 +171,19 @@ interface TypeRow {
   id: string;
   key: string;
   title: string;
-  description: string | null;   // — معرفی روایی فرم
+  description: string | null;
   category: string;
   icon: string | null;
   family_fillable: number;
   fields: string;
   bands: string | null;
-  tags: string | null;          // — JSON آرایهٔ tag id
-  audience: string | null;      // — family | teacher | both
-  tool_source: string | null;   // — ۱.۲۷.۲۸ M5: شناسنامهٔ ابزار — منبع/مرجع
-  tool_norm: string | null;     // — ۱.۲۷.۲۸ M5: شناسنامهٔ ابزار — هنجار سنی/روایی
-  subscales: string | null;     // — JSON آرایهٔ زیرمقیاس‌ها
+  tags: string | null;
+  audience: string | null;
+  tool_source: string | null;
+  tool_norm: string | null;
+  subscales: string | null;
   active: number;
-  is_system: number;            // — ابزار سیستمی باتری بالینی
+  is_system: number;
   created_at: string;
   updated_at: string;
 }
@@ -206,9 +201,9 @@ interface EventRow {
   analysis: string | null;
   summary: string | null;
   fill_expires_at: string | null;
-  sent_at: string | null;       //
-  sent_count: number;           //
-  filled_by_chat_id: string | null; // — : ردیابی پاسخ‌دهنده (خانواده/معلم)
+  sent_at: string | null;
+  sent_count: number;
+  filled_by_chat_id: string | null;
   created_by: string;
   created_at: string;
   type_title: string;
@@ -216,9 +211,9 @@ interface EventRow {
   type_category: string;
   type_icon: string | null;
   type_bands: string | null;
-  type_audience: string | null; //
-  type_family_fillable: number; // — شفافیت «چه کسی فرم را پر می‌کند»
-  student_name?: string;        // — join صف انتظار
+  type_audience: string | null;
+  type_family_fillable: number;
+  student_name?: string;
 }
 
 interface EventFileRow {
@@ -321,8 +316,8 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
   const now = deps.now ?? (() => new Date());
   const fillExpiryHours = deps.fillExpiryHours ?? 168;
   let sendFn: SendObserver | null = null;
-  let fillFn: FillObserver | null = null; // — : اعلان نتیجه به درمانگر برای پر کردن خانواده/معلم (وب و بات)
-  let focusFn: MonitorFocusProvider | null = null; // ۱.۲۵.۵۹ — تزریق از موتور بالینی؛ برای اسنپ‌شات کانون‌های پایش
+  let fillFn: FillObserver | null = null;
+  let focusFn: MonitorFocusProvider | null = null;
 
   const EVENT_SELECT = `
     SELECT e.id, e.event_type_id, e.student_id, e.staff_id, s.full_name AS staff_name,
@@ -661,7 +656,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const rows = await db.query<EventRow>(
         `${EVENT_SELECT} AND e.appointment_id IN (${ids.map(() => '?').join(', ')})
           ORDER BY e.occurred_at DESC, e.created_at DESC`,
-        ids // IN-bounded: ids با .slice(0, 100) پیش از IN محدود شده‌اند (۱.۲۵.۷۲)
+        ids
       );
       const map = new Map<string, CaseEventRecord[]>();
       for (const r of rows) {
@@ -687,7 +682,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       if (!type.active) throw new ConflictError('این نوع رویداد غیرفعال است');
 
       const isChecklist = type.category === 'checklist';
-      const asDraft = Boolean(input.draft) && !isChecklist; // چک‌لیست هرگز پیش‌نویس نمی‌شود
+      const asDraft = Boolean(input.draft) && !isChecklist;
       let status: CaseEventStatus = 'completed';
       let payload: Record<string, { value: string; label: string }> | null = null;
       let analysis: CaseEventAnalysis | null = null;
@@ -936,7 +931,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         for (const f of type.fields) {
           mergedValues[f.key] = f.key in currentPayload ? currentPayload[f.key].value : null;
         }
-        const payload = buildEventPayload(type.fields, mergedValues, true); // سخت‌گیری کامل
+        const payload = buildEventPayload(type.fields, mergedValues, true);
         const hookedPayload = await applyWechslerHook(db, type.key, payload, row.student_id, row.occurred_at);
         const summary = buildSummary(summarySafePayload(hookedPayload), null);
         await tx.execute(
@@ -958,7 +953,6 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
 
     async cancelEvent(id, actor) {
       const row = await getEventRow(id);
-      /* ۱.۲۵.۶۰ — لغو نظرسنجی خانواده فقط مدیر */
       if (isFamilySurveyKey(row.type_key) && actor.role !== 'manager') {
         throw new ForbiddenError('لغو نظرسنجی خانواده فقط از دسترسی مدیر مجاز است');
       }
@@ -985,7 +979,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       if (actor.role !== 'manager') {
         throw new ForbiddenError('حذف رویداد فقط برای مدیر مجاز است');
       }
-      const row = await getEventRow(id); // خودش حذف‌شده‌ها را نمی‌بیند (deleted_at IS NULL)
+      const row = await getEventRow(id);
       await db.execute(
         `UPDATE case_events SET deleted_at = ?, deleted_by = ?, updated_at = ? WHERE id = ?`,
         [now().toISOString(), actor.staffId, now().toISOString(), id]
@@ -1181,7 +1175,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
             AND t.key NOT IN (${FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ')})
             AND e.deleted_at IS NULL
           ORDER BY e.occurred_at DESC LIMIT 100`,
-      [...FAMILY_SURVEY_EVENT_KEYS] // IN-bounded: FAMILY_SURVEY_EVENT_KEYS ثابت ماژول است (۱.۲۵.۷۲)
+      [...FAMILY_SURVEY_EVENT_KEYS]
       );
       const nowMs = now().getTime();
       return rows.map((r) => {
@@ -1207,7 +1201,6 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       if (!sendFn) throw new ConflictError('سرویس اعلان در دسترس نیست');
       const row = await getEventRow(eventId);
       const type = typeRowToRecord(await loadTypeRow(row.event_type_id));
-      /* ۱.۲۵.۶۰ — نظرسنجی خانواده فقط از ماژول مدیر ارسال/یادآوری می‌شود (دفاع در عمق — حتی اگر کلاینت قدیمی تلاش کند) */
       if (isFamilySurveyKey(row.type_key) && actor.role !== 'manager') {
         throw new ForbiddenError('ارسال نظرسنجی خانواده فقط از دسترسی مدیر مجاز است');
       }
@@ -1234,13 +1227,11 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         );
       }
 
-      const base = deps.publicBaseUrl?.trim() || null; // خالی/فاصله‌دار = تنظیم‌نشده
+      const base = deps.publicBaseUrl?.trim() || null;
       if (!base) throw new ConflictError('آدرس عمومی سایت تنظیم نشده است — ساخت لینک فرم ممکن نیست');
       const link = await this.mintFillLink(eventId, base);
       if (!link) throw new ConflictError('ساخت لینک فرم ممکن نیست');
 
-      /* ۱.۲۵.۵۹ — پایش خانهٔ نسخهٔ ۲: کانون‌های درگیرِ آخرین جمع‌بندی تشخیصی در لحظهٔ ارسال
-         اسنپ‌شات می‌شود تا فرم خانواده با تقدم همان کانون‌ها رندر شود؛ شکست موتور ارسال را نمی‌شکند */
       if (type.key === HOME_MONITOR_EVENT_KEY && focusFn) {
         try {
           const focus = await focusFn(row.student_id, actor);
@@ -1303,7 +1294,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const teacherName = sanitizeTeacherName(input.teacherName ?? null);
       if (!teacherName) throw new ValidationError('نام معلم برای صدور لینک الزامی است');
       await bindTeacherToEvent(row, { name: teacherName, teacherId: input.teacherId ?? null });
-      const base = deps.publicBaseUrl?.trim() || null; // خالی/فاصله‌دار = تنظیم‌نشده
+      const base = deps.publicBaseUrl?.trim() || null;
       if (!base) throw new ConflictError('آدرس عمومی سایت تنظیم نشده است — ساخت لینک فرم ممکن نیست');
       const link = await this.mintFillLink(eventId, base);
       if (!link) throw new ConflictError('ساخت لینک فرم ممکن نیست');
@@ -1327,7 +1318,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     setMonitorFocusProvider(fn) {
-      focusFn = fn; // ۱.۲۵.۵۹ — از روت مرکزی سیم‌کشی می‌شود (موتور بالینی)
+      focusFn = fn;
     },
 
     async verifyFillToken(id, token) {
@@ -1346,7 +1337,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       );
       if (!row || row.status !== 'pending_family' || !row.fill_token) return null;
       const base = publicBaseUrl.replace(/\/+$/, '');
-      return `${base}/public/case-events/${id}/fill?token=${row.fill_token}`; /* __SEC_ACCEPT__: magic-link — همان قرارداد بالا */
+      return `${base}/public/case-events/${id}/fill?token=${row.fill_token}`;
     },
 
     async fillByFamily(id, input, actor) {
@@ -1367,8 +1358,6 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       const bands = type.bands;
       const subscales = type.subscales;
       const values = input.values;
-      /* ۱.۲۵.۵۹ — فیلد متنی آزاد (longtext/text) اختیاری است مگر required صریح؛
-         گویه‌های نمره‌دار مانند قبل اجباری‌اند — نظرسنجی بدون متن آزاد هم کامل است */
       const scoredKeys = new Set(type.fields.filter((f) => f.type === 'scale' || f.type === 'single').map((f) => f.key));
       for (const f of type.fields) {
         if (f.type === 'longtext' || f.type === 'text') {
@@ -1387,10 +1376,6 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
           .map(([k, v]) => [k, Number(v)])
       );
       const analysis = analyzeChecklist(type.fields, bands, numericValues, subscales);
-      /* ۱.۲۷.x — تحلیل ساختاری نظرسنجی خانواده: چک‌لیست‌های چندحیطه‌ای بدون باندِ کل
-         (زیرمقیاس‌های excludeFromTotal مثل فرم عملکرد حسی خانواده) خروجی قدیمی «۰ از ۰» می‌گرفتند؛
-         تحلیل توصیفی حیطه‌ای از ساختار خودِ فرم به analysis.survey می‌نشیند.
-         فرم‌های بانددار (مسیر قدیمی) دقیقاً مثل قبل می‌مانند. */
       const structured = buildSurveyStructuredInsight(type.fields, numericValues, subscales);
       if (structured && analysis.band === null) applySurveyStructuredAnalysis(analysis, structured);
       const teacher = teacherBindingOfPayload(parseJson<unknown>(row.payload, null));
@@ -1398,7 +1383,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         const p: Record<string, { value: string; label: string }> = {};
         for (const f of type.fields) {
           const raw = values[f.key];
-          if (raw === undefined || raw === null || String(raw).trim() === '') continue; // اختیاری خالی ثبت نمی‌شود
+          if (raw === undefined || raw === null || String(raw).trim() === '') continue;
           const display = f.type === 'single'
             ? (f.scoredOptions?.[Number(raw)]?.label ?? String(raw))
             : String(raw);
@@ -1406,12 +1391,10 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         }
         return p;
       })(), teacher);
-      /* کلیدهای رزرو (_) پیش از پر شدن حفظ می‌شوند — _monitor_focus پر کردن را زنده نمی‌سوزاند */
       const previous = parseJson<Record<string, { value: string; label: string }> | null>(row.payload, null) ?? {};
       for (const [k, v] of Object.entries(previous)) {
         if (k.startsWith('_') && v && !payload[k]) payload[k] = v;
       }
-      /* summary: برای فرم‌های با تحلیل ساختاری، خط بی‌معنای «امتیاز: ۰ از ۰» با خلاصهٔ توصیفی جایگزین می‌شود */
       const baseSummary = buildSummary(payload, analysis);
       const summary = analysis.survey
         ? (analysis.maxScore === 0
@@ -1439,7 +1422,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
         }
       });
       log.info('event.family_filled', { id, answered: analysis.answered, score: analysis.score, via: input.viaWeb ? 'web' : 'bot' });
-      await notifyFillResult({ // نتیجه به درمانگر ثبت‌کننده می‌رسد (وب و بات)
+      await notifyFillResult({
         eventId: id,
         studentId: row.student_id,
         staffId: row.staff_id,
@@ -1452,9 +1435,6 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       return eventRowToRecord(await getEventRow(id));
     },
 
-    /* ۱.۲۵.۵۹ — نظرسنجی رضایت: ساخت گروهی رویداد در انتظار خانواده (مدیر) —
-       هر خانواده لینک امن ۷روزهٔ خودش را می‌گیرد؛ درمانگر مورد ارزیابی در staff_id می‌نشیند
-       ۱.۲۵.۶۰ — kind: فرم ساخت‌یافتهٔ «discharge» (پایان دوره) یا «progress» (حین درمان) */
     async createSurveyEvents(input, actor) {
       const typeKey = SURVEY_KIND_EVENT_KEYS[input.kind];
       const typeRow = await loadTypeRowByKey(typeKey);
@@ -1513,7 +1493,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
           createdAt: nowIso,
           fillExpiresAt: fillExpires,
           sentAt: null,
-          link: base ? `${base.replace(/\/+$/, '')}/public/case-events/${id}/fill?token=${token}` : null, /* __SEC_ACCEPT__: magic-link — همان قرارداد بالا */
+          link: base ? `${base.replace(/\/+$/, '')}/public/case-events/${id}/fill?token=${token}` : null,
           kind: input.kind,
           typeKey: type.key,
           typeTitle: type.title,
@@ -1529,7 +1509,7 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
     },
 
     async listSurveys() {
-      const placeholders = FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', '); // IN-bounded: FAMILY_SURVEY_EVENT_KEYS ثابت ماژول است (۱.۲۵.۷۲)
+      const placeholders = FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ');
       const rows = await db.query<SurveyListRow>(
         `SELECT e.id, e.student_id, e.staff_id, st.first_name || ' ' || st.last_name AS student_name, s.full_name AS staff_name,
                 e.status, e.occurred_at, e.created_at, e.fill_expires_at, e.sent_at, e.fill_token, e.analysis, e.payload,
@@ -1546,16 +1526,14 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       return rows.map((r) => surveyItemOf(r, base));
     },
 
-    /* ۱.۲۵.۶۱ — تابلوی شاخص‌های نظرسنجی: پنجرهٔ جاری/قبلی + روند + تفکیک فرم +
-       کارنامهٔ درمانگران + تم‌های متن آزاد — فقط-عددی، بدون توکن لینک */
     async surveyInsights(days) {
       const nowMs = now().getTime();
       const todayYmd = tehranTodayYmd(now());
       const firstYmd = addDaysYmd(todayYmd, -(days - 1));
-      const earliestYmd = addDaysYmd(firstYmd, -days); // پنجرهٔ قبلی هم لازم است
+      const earliestYmd = addDaysYmd(firstYmd, -days);
       const fromIso = tehranDayRange(earliestYmd).start;
       const toIso = tehranDayRange(todayYmd).end;
-      const placeholders = FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', '); // IN-bounded: FAMILY_SURVEY_EVENT_KEYS ثابت ماژول است (۱.۲۵.۷۲)
+      const placeholders = FAMILY_SURVEY_EVENT_KEYS.map(() => '?').join(', ');
       const rows = await db.query<SurveyInsightDbRow>(
         `SELECT e.id, st.first_name || ' ' || st.last_name AS student_name, e.staff_id, s.full_name AS staff_name, e.status, e.filled_by_chat_id, e.fill_expires_at,
                 e.created_at, e.analysis, e.payload, t.key AS type_key

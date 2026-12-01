@@ -1,20 +1,10 @@
-/**
- * آزمون کارت «اتصال ابری» (فاز B — طرح docs/rust/server-cloud-update-design.md §۲-۵):
- * قرارداد GET /api/instance-sync/status فقط‌مدیر — پاکت {configured, url, device_id,
- * secret_present, running, interval_ms, last_sync: null|{at, result:'synced'|'error'|'offline',
- * pulled, pushed, error}, conflicts_total, clock_warning, schema_match}. فرمان‌های راز فقط روی
- * کانال پوستهٔ میز: cloud_secret_set / cloud_secret_get / cloud_secret_delete (Credential Manager).
- * نگاشت‌ها تابع خالص‌اند (بدون DOM) — الگو: front-server-status.test.ts و front-sync-status.test.ts.
- * feed وضعیت HTTP است: poll ۳۰ثانیه‌ای + poll فوری پس از هر کنش؛ پاکت ناآشنا نادیده می‌ماند.
- */
-// @ts-ignore — فایل .js فرانت، خارج از include تایپ‌اسکریپت است (import تک‌خطی تا @ts-ignore نشتی را بپوشاند)
+// @ts-ignore
 import { cloudSyncStateView, cloudCountsView, cloudSecretMaskView, cloudCardView, cloudSyncErrorKindOf, cloudSyncErrorKindView, cloudSyncStatusMessageView, cloudHumanStatusView, cloudAdvancedView, cloudAdvancedToggleView, unwrapInstanceSyncStatus, cloudSecretInvoke, startCloudSyncFeed, pollCloudSyncNow, subscribeCloudSyncStatus, lastCloudSyncStatus, resetCloudSyncFeedForTests, cloudSetupEntryToggleView, makeCloudCardPaint, lanInfoView, engineGapShortView, engineAppVersionGapView } from '../../public/assets/js/views/health-panel.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FRONT = join(__dirname, '../../public/assets/js');
 
-/** پاکت کامل سبز — مرجع مشترک آزمون‌های حالت */
 const FULL_SYNCED = {
   configured: true,
   url: 'https://markaz-test.workers.dev',
@@ -42,10 +32,9 @@ describe('cloudSyncStateView — تقدم حالت‌های اتصال ابری 
     const iso = cloudSyncStateView(FULL_SYNCED);
     expect(iso).toMatchObject({ badge: 'badge--success', dot: 'dot--success', label: 'هم‌گام شد' });
     expect(iso.detail).toContain('آخرین هم‌گامی:');
-    expect(iso.detail).toContain('،'); // قالب «تاریخ، ساعت» formatJalaliDateTime
+    expect(iso.detail).toContain('،');
     const unix = cloudSyncStateView({ ...FULL_SYNCED, last_sync: { at: 1767225600, result: 'synced' } });
     expect(unix.detail).toContain('آخرین هم‌گامی:');
-    // مُهر خراب → بدون زمان ولی بی‌کرش و همچنان سبز
     const brokenAt = cloudSyncStateView({ ...FULL_SYNCED, last_sync: { at: 'junk', result: 'synced' } });
     expect(brokenAt.badge).toBe('badge--success');
     expect(brokenAt.detail).toBeNull();
@@ -56,7 +45,6 @@ describe('cloudSyncStateView — تقدم حالت‌های اتصال ابری 
     expect(view).toMatchObject({ badge: 'badge--error', dot: 'dot--error', label: 'خطای هم‌گامی' });
     expect(view.detail?.length).toBeLessThanOrEqual(121);
     expect(view.detail?.endsWith('…')).toBe(true);
-    // بدون error → فقط برچسب، بی‌کرش
     expect(cloudSyncStateView({ ...FULL_SYNCED, last_sync: { result: 'error' } }).detail).toBeNull();
   });
 
@@ -76,7 +64,6 @@ describe('cloudSyncStateView — تقدم حالت‌های اتصال ابری 
     expect(cloudSyncStateView(null)).toMatchObject({ dot: 'dot--neutral', label: 'وضعیت نامشخص' });
     expect(cloudSyncStateView('junk' as unknown as Record<string, unknown>)).toMatchObject({ label: 'وضعیت نامشخص' });
     expect(cloudSyncStateView(42 as unknown as Record<string, unknown>)).toMatchObject({ label: 'وضعیت نامشخص' });
-    // پاکت تهی هم بی‌کرش است — به شاخهٔ unconfigured می‌افتد (خنثی)
     expect(cloudSyncStateView({})).toMatchObject({ badge: 'badge--neutral', label: 'اتصال ابری تنظیم نشده' });
     expect(cloudSyncStateView({ configured: true, last_sync: { result: 'weird' } }))
       .toMatchObject({ badge: 'badge--neutral', label: 'وضعیت نامشخص' });
@@ -87,7 +74,6 @@ describe('cloudSyncStateView — تقدم حالت‌های اتصال ابری 
     expect(warn.label).toBe('هم‌گام شد — اختلاف ساعت با مقصد!');
     expect(cloudSyncStateView({ ...FULL_SYNCED, running: true, clock_warning: true }).label)
       .toBe('هم‌گامی در جریان… — اختلاف ساعت با مقصد!');
-    // بی‌اتصال مقصدی در کار نیست — پیام ضمیمه نمی‌شود
     expect(cloudSyncStateView({ ...FULL_SYNCED, configured: false, clock_warning: true }).label)
       .toBe('اتصال ابری تنظیم نشده');
     expect(cloudSyncStateView({ ...FULL_SYNCED, clock_warning: false }).label).toBe('هم‌گام شد');
@@ -97,14 +83,13 @@ describe('cloudSyncStateView — تقدم حالت‌های اتصال ابری 
 describe('cloudCountsView — جمع دو جهت + جزئیات مرتب per-table', () => {
   it('جمع صحیح در هر دو جهت و جزئیات مرتب بر الفبای جدول (فقط غیرصفرها)', () => {
     const out = cloudCountsView({ games: 4, clients: 1 }, { games: 2, sessions: 20 });
-    expect(out.head).toBe('↑۲۲ ↓۵'); // pushed=۲۲ (↑) · pulled=۵ (↓)
+    expect(out.head).toBe('↑۲۲ ↓۵');
     expect(out.detail).toBe('clients ↓۱ · games ↑۲ ↓۴ · sessions ↑۲۰');
   });
 
   it('صفرها از جزئیات حذف می‌شوند؛ همه صفر → detail null', () => {
     expect(cloudCountsView({ a: 0 }, {})).toMatchObject({ head: '↑۰ ↓۰', detail: null });
     expect(cloudCountsView({}, {})).toMatchObject({ head: '↑۰ ↓۰', detail: null });
-    // جدول با فقط-دریافت nonzero — جهت تنها می‌آید (آرگومان اول pulled/↓، دوم pushed/↑)
     expect(cloudCountsView({ a: 0, b: 2 }, { b: 0 })).toMatchObject({ head: '↑۰ ↓۲', detail: 'b ↓۲' });
   });
 
@@ -121,7 +106,7 @@ describe('cloudCountsView — جمع دو جهت + جزئیات مرتب per-tab
 describe('cloudSecretMaskView — ماسک secret پوسته («●●●●آخرین ۴ رقم»)', () => {
   it('رشتهٔ ماسک‌شده → خودش؛ غایب/خراب/تهی → «—»', () => {
     expect(cloudSecretMaskView('●●●●۱۲۳۴')).toBe('●●●●۱۲۳۴');
-    expect(cloudSecretMaskView('  ●●●●abcd  ')).toBe('●●●●abcd'); // نرم حاشیه‌ای بریده می‌شود
+    expect(cloudSecretMaskView('  ●●●●abcd  ')).toBe('●●●●abcd');
     expect(cloudSecretMaskView(null)).toBe('—');
     expect(cloudSecretMaskView(undefined)).toBe('—');
     expect(cloudSecretMaskView('')).toBe('—');
@@ -147,11 +132,11 @@ describe('cloudCardView — گاردهای دکمه‌ها/ردیف‌های ک�
   });
 
   it('interval_ms → دقیقهٔ فارسی گردشده؛ خراب/صفر/بی‌اتصال → null', () => {
-    expect(cloudCardView({ ...FULL_SYNCED, interval_ms: 90_000 }).intervalText).toBe('هر ۲ دقیقه'); // ۱.۵ گرد می‌شود
+    expect(cloudCardView({ ...FULL_SYNCED, interval_ms: 90_000 }).intervalText).toBe('هر ۲ دقیقه');
     expect(cloudCardView({ ...FULL_SYNCED, interval_ms: 59_000 }).intervalText).toBe('هر ۱ دقیقه');
     expect(cloudCardView({ ...FULL_SYNCED, interval_ms: 0 }).intervalText).toBeNull();
     expect(cloudCardView({ ...FULL_SYNCED, interval_ms: 'junk' }).intervalText).toBeNull();
-    expect(cloudCardView({ configured: false, interval_ms: 600_000 }).intervalText).toBeNull(); // بی‌اتصال — ردیف نشان داده نمی‌شود
+    expect(cloudCardView({ configured: false, interval_ms: 600_000 }).intervalText).toBeNull();
   });
 
   it('پاکت غایب/ناقص → همهٔ گاردها بسته بی‌کرش (runNow غیرفعال، حذف پنهان، ردیف‌ها خالی)', () => {
@@ -173,8 +158,6 @@ describe('cloudCardView — گاردهای دکمه‌ها/ردیف‌های ک�
   });
 });
 
-/* ── فاز D1 — «انسانی‌سازی» کارت «اتصال ابری»: نگاشت گونهٔ خطا، پیام‌های وضعیت کارفرما،
-   خط وضعیت انسانی لایهٔ عادی، مدل لایهٔ پیشرفته و بازو/بستن پیش‌فرض‌بسته — همه تابع خالص. ── */
 
 describe('cloudSyncErrorKindOf/cloudSyncErrorKindView — گونهٔ خطا → جملهٔ انسانی تاریخچه', () => {
   it('نگاشت واژگان موجود error kindها به جملات تاریخچهٔ خطاها (قطع اینترنت/ابر شلوغ/کلید/به‌روزرسانی)', () => {
@@ -183,7 +166,7 @@ describe('cloudSyncErrorKindOf/cloudSyncErrorKindView — گونهٔ خطا → 
     expect(cloudSyncErrorKindView('throttled')).toBe('ابر شلوغ بود');
     expect(cloudSyncErrorKindView('auth_error')).toBe('کلید اتصال پذیرفته نشد');
     expect(cloudSyncErrorKindView('version_error')).toBe('نیاز به به‌روزرسانی برنامه');
-    expect(cloudSyncErrorKindView('weird')).toBeNull(); // ناشناخته → null بی‌کرش
+    expect(cloudSyncErrorKindView('weird')).toBeNull();
     expect(cloudSyncErrorKindView(undefined)).toBeNull();
   });
 
@@ -220,7 +203,6 @@ describe('cloudHumanStatusView — خط وضعیت انسانی لایهٔ عا�
     expect(human.text).toContain('متصل به مرکز ابری');
     expect(human.text).toContain('آخرین هم‌گامی:');
     expect(human.text).toContain('۲ دقیقه پیش');
-    // بی‌last_sync با اتصال → انتظار اولین رد و بدل
     expect(cloudHumanStatusView({ configured: true }).text).toContain('در انتظار اولین دریافت و ارسال');
   });
 
@@ -235,7 +217,6 @@ describe('cloudHumanStatusView — خط وضعیت انسانی لایهٔ عا�
     expect(http.text)
       .toBe('مرکز ابری در دسترس نیست؛ کار عادی ادامه دارد و پس از وصل شدن، اطلاعات خودکار رد و بدل می‌شود');
     expect(http.tone).toBe('warn');
-    // در جریان بودن + کج‌ساعت ضمیمهٔ کوتاه خودش را دارد
     expect(cloudHumanStatusView({ ...FULL_SYNCED, running: true }).text).toContain('در جریان است');
     const clock = cloudHumanStatusView({ ...FULL_SYNCED, clock_warning: true });
     expect(clock.text.endsWith('— اختلاف ساعت با مقصد')).toBe(true);
@@ -256,7 +237,6 @@ describe('cloudAdvancedView — مدل لایهٔ پیشرفته (پیش‌فر�
       .toBe('۳ رکورد دو نسخه‌ای شدند — نسخهٔ قدیمی‌تر به‌عنوان مرجع است و نسخهٔ دیگر امن ذخیره شده');
     const err = cloudAdvancedView({ ...FULL_SYNCED, last_sync: { at: '2026-01-01T10:00:00Z', result: 'offline' } });
     expect(err.errorText).toContain('قطع اینترنت');
-    // بی‌اتصال → هر سه null (لایهٔ پیشرفته اصلاً رندر نمی‌شود)
     expect(cloudAdvancedView(null)).toMatchObject({ schemaText: null, conflictsText: null, errorText: null });
     expect(cloudAdvancedView({ configured: false, conflicts_total: 5 }).conflictsText).toBeNull();
   });
@@ -312,7 +292,7 @@ describe('cloudSecretInvoke — گارد کلیک فرمان راز با کان�
     try {
       await expect(cloudSecretInvoke('cloud_secret_set', { secret: 'abc' }))
         .resolves.toMatchObject({ ok: false, reason: 'no-tauri-channel' });
-      expect(calls.length).toBe(0); // گارد کلیک — هیچ فرمانی به پوسته نرفت
+      expect(calls.length).toBe(0);
       await expect(cloudSecretInvoke('cloud_secret_get')).resolves.toMatchObject({ ok: false, reason: 'no-tauri-channel' });
       expect(calls.length).toBe(0);
     } finally {
@@ -333,11 +313,10 @@ describe('cloudSecretInvoke — گارد کلیک فرمان راز با کان�
     try {
       const out = await cloudSecretInvoke('cloud_secret_set', { secret: 'abc' });
       expect(out).toMatchObject({ ok: true, value: '●●●●۱۲۳۴' });
-      // پین رشتهٔ فرمان راز — قرارداد با lib.rs: cloud_secret_set با آرگومان secret
       expect(calls[0][0]).toBe('cloud_secret_set');
       expect(calls[0][1]).toEqual({ secret: 'abc' });
       await expect(cloudSecretInvoke('cloud_secret_get')).resolves.toMatchObject({ ok: true });
-      expect(calls[1]).toEqual(['cloud_secret_get', {}]); // بدون آرگومان — پاکت خالی می‌رود
+      expect(calls[1]).toEqual(['cloud_secret_get', {}]);
       await expect(cloudSecretInvoke('cloud_secret_boom')).resolves.toMatchObject({ ok: false, reason: 'پوسته رد کرد' });
     } finally {
       delete g['__TAURI__'];
@@ -352,34 +331,34 @@ describe('startCloudSyncFeed — feed مشترک وضعیت اتصال ابری 
     const fetcher = async () => { polls.push(1); return FULL_SYNCED; };
     try {
       expect(startCloudSyncFeed(fetcher).installed).toBe(true);
-      expect(startCloudSyncFeed(fetcher).installed).toBe(true); // نصب دوباره بی‌خطر — poll دوم نمی‌سازد
+      expect(startCloudSyncFeed(fetcher).installed).toBe(true);
       await new Promise((r) => setTimeout(r, 0));
-      expect(polls.length).toBe(1); // poll نخست فوری — تایمر ۳۰ثانیه‌ای در آزمون نمی‌رسد
+      expect(polls.length).toBe(1);
       expect(lastCloudSyncStatus()).toMatchObject({ configured: true });
 
       const seen: Array<Record<string, unknown>> = [];
       const unsubs: Array<() => void> = [];
       unsubs.push(subscribeCloudSyncStatus((s: Record<string, unknown>) => seen.push(s)));
-      expect(seen.length).toBe(1); // آخرین وضعیت شناخته‌شده بلافاصله می‌رسد
+      expect(seen.length).toBe(1);
       expect(seen[0]).toMatchObject({ configured: true });
 
       await pollCloudSyncNow(async () => ({ configured: false }));
       expect(seen.length).toBe(2);
       expect(seen[1]).toMatchObject({ configured: false });
 
-      await pollCloudSyncNow(async () => ({ junk: 1 })); // پاکت ناآشنا — وضعیت قبلی می‌ماند
+      await pollCloudSyncNow(async () => ({ junk: 1 }));
       await pollCloudSyncNow(async () => null);
       expect(seen.length).toBe(2);
 
-      subscribeCloudSyncStatus(() => { throw new Error('boom'); }); // شنوندهٔ خراب
+      subscribeCloudSyncStatus(() => { throw new Error('boom'); });
       await pollCloudSyncNow(async () => ({ configured: true, running: true }));
-      expect(seen.length).toBe(3); // شنوندهٔ سالم رخداد را گرفت و feed زنده ماند
+      expect(seen.length).toBe(3);
       expect(lastCloudSyncStatus()).toMatchObject({ running: true });
 
       unsubs[0]();
       await pollCloudSyncNow(async () => ({ configured: true }));
-      expect(seen.length).toBe(3); // پس از لغو اشتراک پیام نمی‌گیرد
-      expect(lastCloudSyncStatus()).toMatchObject({ configured: true }); // ولی feed زنده است
+      expect(seen.length).toBe(3);
+      expect(lastCloudSyncStatus()).toMatchObject({ configured: true });
     } finally {
       resetCloudSyncFeedForTests();
     }
@@ -401,10 +380,10 @@ describe('startCloudSyncFeed — feed مشترک وضعیت اتصال ابری 
     const bCalls: number[] = [];
     try {
       startCloudSyncFeed(async () => { aCalls.push(1); return null; });
-      resetCloudSyncFeedForTests(); // teardown — تایمر بسته و fetcher پاک می‌شود
+      resetCloudSyncFeedForTests();
       startCloudSyncFeed(async () => { bCalls.push(1); return { configured: true }; });
       await new Promise((r) => setTimeout(r, 0));
-      expect(bCalls.length).toBe(1); // feed تازه با fetcher تازه از اول نصب شد
+      expect(bCalls.length).toBe(1);
       expect(lastCloudSyncStatus()).toMatchObject({ configured: true });
     } finally {
       resetCloudSyncFeedForTests();
@@ -412,9 +391,6 @@ describe('startCloudSyncFeed — feed مشترک وضعیت اتصال ابری 
   });
 });
 
-/* ── فاز D2 — دو خواست کارفرما پس از v1.27.10 (همه مدل خالص بی‌DOM — الگوی cloudAdvancedToggleView):
-   ۱) جریان کامل پیکربندی ابری داخل کارت بی‌اتصال (بدون ناوبری به صفحهٔ جدا)؛
-   ۲) کوتاه‌سازی پنل سلامت: بالای صفحه سه چیز؛ بقیه زیر آکاردئون واحد «جزئیات پیشرفته». ── */
 
 describe('cloudSetupEntryToggleView — دکمهٔ «شروع پیکربندی ابری» کارت بی‌اتصال (بازو/بستهٔ ناحیهٔ داخلی)', () => {
   it('بسته (پیش‌فرض) → «شروع پیکربندی ابری» با hidden/expanded بسته؛ باز → برچسب «بستن پیکربندی ابری»', () => {
@@ -426,23 +402,17 @@ describe('cloudSetupEntryToggleView — دکمهٔ «شروع پیکربندی �
   it('سوپ منفی — مدل ورودی ویزارد هیچ ناوبری به صفحهٔ جدا ندارد؛ شاخهٔ بی‌اتصال سورس هم به دکمهٔ داخلی وصل است', () => {
     for (const open of [false, true]) {
       const json = JSON.stringify(cloudSetupEntryToggleView(open));
-      expect(json).not.toContain('#/cloud-setup'); // شروع پیکربندی ناوبری ندارد — جریان داخل کارت است
+      expect(json).not.toContain('#/cloud-setup');
       expect(json).not.toContain('location.hash');
     }
     const src = readFileSync(join(FRONT, 'views/health-panel.js'), 'utf8');
-    // ردیف بی‌اتصال کارت به دکمهٔ سوارکنندهٔ داخلی وصل است (نه به ناوبری)
     expect(src).toMatch(/'با «پیکربندی اولیه» این دستگاه به مرکز ابری وصل می‌شود[\s\S]{0,400}setupToggleBtn\)/);
-    // ویزارد با import پویا lazy سوار می‌شود (فقط هنگام باز شدن) و compact می‌گیرد
     expect(src).toMatch(/import\('\.\/cloud-setup\.js'\)/);
     expect(src).toMatch(/mountCloudSetup\(setupHost/);
-    // مسیر دیپ‌لینک #/cloud-setup فقط در لایهٔ پیشرفتهٔ کارت متصل می‌ماند (deep-link دست‌نخورده)
     expect(src).toContain("vm.configured ? el('button'");
   });
 });
 
-/* ── ۱.۲۷.۱۲ — پرِ اولیهٔ کارت «اتصال ابری» با بدنهٔ جدا از DOM (اشکال گزارش‌شدهٔ کارفرما:
-   باگ paint اولیه + موتور کهنهٔ بدون /api/instance-sync/* — feed هرگز emit نمی‌کند) ──
-   DOM مصنوعی کمینه — الگوی آزمون mountCloudSetup در front-cloud-setup.test.ts. ── */
 
 class FakeNode {
   tagName: string;
@@ -487,7 +457,6 @@ class FakeText extends FakeNode {
   constructor(text: string) { super('#text'); this.text = text; }
 }
 
-/** نصب DOM مصنوعی روی globalThis (ui.js append به instanceof Node گارد می‌زند) — خروجی = بازگردانی */
 function installFakeDom(): () => void {
   const g = globalThis as unknown as Record<string, unknown>;
   const prevDocument = g['document'];
@@ -505,7 +474,6 @@ function installFakeDom(): () => void {
   };
 }
 
-/** همهٔ گره‌های زیرین + متن یک گره (فقط گره‌های متنی) — الگوی آزمون mountCloudSetup */
 function allNodes(root: FakeNode): FakeNode[] {
   const out: FakeNode[] = [];
   const walk = (n: FakeNode) => { out.push(n); for (const c of n.children) walk(c); };
@@ -522,14 +490,13 @@ function findButton(root: FakeNode, label: string): FakeNode | null {
 }
 
 describe('makeCloudCardPaint — پرِ اولیهٔ کارت «اتصال ابری» با بدنهٔ جدا از DOM (۱.۲۷.۱۲)', () => {
-  // متن کوتاه هشدار ناهم‌نسخه‌ای — از همان تابع خالص، تا سوپِ رندر با مدل هم‌خوان بماند
   const GAP_SHORT = engineGapShortView(engineAppVersionGapView('1.27.4', '1.27.11')) as string;
 
   const makeCtx = (over: Record<string, unknown> = {}) => {
     const setupToggleBtn = new FakeNode('button');
-    setupToggleBtn.appendChild(new FakeText('شروع پیکربندی ابری')); // برچسب paintSetupToggle در section
+    setupToggleBtn.appendChild(new FakeText('شروع پیکربندی ابری'));
     const advancedToggleBtn = new FakeNode('button');
-    advancedToggleBtn.appendChild(new FakeText('جزئیات پیشرفته')); // برچسب paintAdvanced در section
+    advancedToggleBtn.appendChild(new FakeText('جزئیات پیشرفته'));
     return {
       setupToggleBtn,
       advancedToggleBtn,
@@ -547,22 +514,21 @@ describe('makeCloudCardPaint — پرِ اولیهٔ کارت «اتصال اب�
   it('پرِ اولیه (isInitial=true) حتی با status=null و بدنهٔ جدا از DOM پُر می‌شود: توضیح + دو دکمهٔ غیرفعال + CTA', () => {
     const restore = installFakeDom();
     try {
-      const body = new FakeNode('div'); // جدا از DOM — همان لحظهٔ ساخت کارت داخل آرایهٔ el در reload
+      const body = new FakeNode('div');
       const ctx = makeCtx();
       const paint = makeCloudCardPaint(body, ctx);
-      paint(null, true); // با گارد قدیمی بی‌صدا رد می‌شد و کارت تا ابد خالی می‌ماند
+      paint(null, true);
       expect(body.children.length).toBeGreaterThan(0);
       const t = textOf(body);
-      // سوپ — خواست کارفرما: خروجی کارت بی‌اتصال شامل متن توضیحِ «وضعیت نگرفته شده» است
       expect(t).toContain('وضعیت اتصال ابری از سرور نگرفته شد — اگر موتور محلی قدیمی است، با به‌روزرسانی نصب درست می‌شود.');
       for (const label of ['دریافت اطلاعات', 'ارسال اطلاعات']) {
         const b = findButton(body, label);
         expect(b).not.toBeNull();
-        expect(b?.disabled).toBe(true); // بی‌اتصال → غیرفعال (دکمه‌ها و CTA دست‌نخورده)
+        expect(b?.disabled).toBe(true);
       }
-      expect(findButton(body, 'شروع پیکربندی ابری')).not.toBeNull(); // CTA در خروجی است
+      expect(findButton(body, 'شروع پیکربندی ابری')).not.toBeNull();
       expect(t).toContain('با «پیکربندی اولیه» این دستگاه به مرکز ابری وصل می‌شود');
-      expect(ctx.onStaleSubscription).not.toHaveBeenCalled(); // پرِ اولیه اشتراک کهنه را نمی‌بندد
+      expect(ctx.onStaleSubscription).not.toHaveBeenCalled();
     } finally { restore(); }
   });
 
@@ -574,9 +540,8 @@ describe('makeCloudCardPaint — پرِ اولیهٔ کارت «اتصال اب�
       const paint = makeCloudCardPaint(body, ctx);
       paint(null, true);
       const t = textOf(body);
-      expect(t).toContain(GAP_SHORT); // متن کوتاه هشدار کنار CTA
-      expect(t).toContain('با «پیکربندی اولیه»'); // متن اصلی CTA هم هست
-      // شرط status=null است: با وضعیت رسیده (بدنهٔ وصل) متن gap در ردیف بی‌اتصال نمی‌آید
+      expect(t).toContain(GAP_SHORT);
+      expect(t).toContain('با «پیکربندی اولیه»');
       const body2 = new FakeNode('div');
       const root = new FakeNode('div');
       root.isRoot = true;
@@ -586,7 +551,7 @@ describe('makeCloudCardPaint — پرِ اولیهٔ کارت «اتصال اب�
       const t2 = textOf(body2);
       expect(t2).toContain('با «پیکربندی اولیه»');
       expect(t2).not.toContain(GAP_SHORT);
-      expect(t2).not.toContain('وضعیت اتصال ابری از سرور نگرفته شد'); // status واقعی → توضیح «نگرفته شد» حذف
+      expect(t2).not.toContain('وضعیت اتصال ابری از سرور نگرفته شد');
     } finally { restore(); }
   });
 
@@ -596,11 +561,11 @@ describe('makeCloudCardPaint — پرِ اولیهٔ کارت «اتصال اب�
       const body = new FakeNode('div');
       const ctx = makeCtx();
       const paint = makeCloudCardPaint(body, ctx);
-      paint(null, true); // پرِ اولیه — جدا از DOM
+      paint(null, true);
       const before = body.children.length;
-      paint({ configured: true, running: true }, false); // emit feed — بدنه هنوز جدا
-      expect(ctx.onStaleSubscription).toHaveBeenCalledTimes(1); // بستن اشتراک کهنه (پیام عین قبل)
-      expect(body.children.length).toBe(before); // گارد — بدون رندر
+      paint({ configured: true, running: true }, false);
+      expect(ctx.onStaleSubscription).toHaveBeenCalledTimes(1);
+      expect(body.children.length).toBe(before);
     } finally { restore(); }
   });
 
@@ -610,17 +575,17 @@ describe('makeCloudCardPaint — پرِ اولیهٔ کارت «اتصال اب�
       const body = new FakeNode('div');
       const ctx = makeCtx();
       const paint = makeCloudCardPaint(body, ctx);
-      paint(FULL_SYNCED, true); // پرِ اولیه با پاکت کامل
+      paint(FULL_SYNCED, true);
       const t = textOf(body);
       expect(t).toContain('متصل به مرکز ابری');
       expect(t).toContain('همگام‌سازی خودکار: هر ۱۰ دقیقه');
       expect(t).toContain('↑۰ ↓۰');
-      expect(t).toContain('نسخهٔ ساختار اطلاعات'); // لایهٔ پیشرفته با اتصال رندر می‌شود
+      expect(t).toContain('نسخهٔ ساختار اطلاعات');
       expect(t).toContain('کلید اتصال');
       expect(t).toContain('تنظیم شده');
-      expect(findButton(body, 'دریافت اطلاعات')?.disabled).toBe(false); // با اتصال → فعال
-      expect(findButton(body, 'شروع پیکربندی ابری')).toBeNull(); // ردیف بی‌اتصال نیست
-      expect(t).not.toContain('وضعیت اتصال ابری از سرور نگرفته شد'); // فقط وقتی status=null
+      expect(findButton(body, 'دریافت اطلاعات')?.disabled).toBe(false);
+      expect(findButton(body, 'شروع پیکربندی ابری')).toBeNull();
+      expect(t).not.toContain('وضعیت اتصال ابری از سرور نگرفته شد');
     } finally { restore(); }
   });
 });

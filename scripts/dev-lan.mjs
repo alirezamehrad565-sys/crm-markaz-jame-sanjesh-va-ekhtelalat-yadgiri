@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// dev شبکه‌ای — v1.27.20: همان wrangler dev اما با بایند LAN (خواست کارفرما: موبایل‌های هم‌شبکه)
-// استفاده: npm run dev  — معادل «wrangler dev --ip 0.0.0.0 --port 8787» + چاپ نشانی موبایل‌ها
 import { spawn } from 'node:child_process';
 import { bootUrlsOf } from './engine/adapter/lan.mjs';
 
@@ -15,5 +13,5 @@ const child = spawn('npx', ['wrangler', 'dev', '--ip', '0.0.0.0', '--port', Stri
 });
 child.on('exit', (code) => process.exit(code ?? 1));
 process.on('SIGINT', () => {
-  try { child.kill('SIGINT'); } catch { /* بسته است */ }
+  try { child.kill('SIGINT'); } catch {}
 });

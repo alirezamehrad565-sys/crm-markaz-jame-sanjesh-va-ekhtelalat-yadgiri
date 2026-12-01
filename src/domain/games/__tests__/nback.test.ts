@@ -1,6 +1,3 @@
-// golden tests ۱.۲۵.۴۰ — بازی هفتم «آلبوم خرچنگ» (nback / ن‌پشت همسانی دیداری) — پلهٔ ۱ سمت سرور
-// قراردادها این‌جا قفل می‌شوند: دوگزینه‌ای «همان است/فرق دارد» با نمره‌دهی سرور، سد نشتی کلید
-// همسانی (match) در هر عمق، چرخش لنگر-مقید ضدحفظ و قاعدهٔ دامنهٔ صفر در فرمول‌ها.
 import { describe, expect, it } from 'vitest';
 import {
   answerDisplayOf,
@@ -47,7 +44,6 @@ import type { MissionConfig, MissionItem } from '../types';
 
 const MISSION: MissionConfig = { id: 'm1', game: 'nback', goal: 'nback_working_memory', metric: 'accuracy_nback', items: [] };
 
-// ─── بانک کوچک دوگزینه‌ای — ۰=«همان است» / ۱=«فرق دارد» ───
 
 const matchItem: MissionItem = {
   id: 'nb1', phase: 'probe', type: 'nback',
@@ -112,7 +108,6 @@ describe('نمره‌دهی دوگزینه‌ای ن‌پشت (۱.۲۵.۴۰)', (
   });
 });
 
-// ─── سد نشتی — کلید همسانی هرگز به ItemView/راهنما نمی‌رود (C1) ───
 
 describe('سد نشتی کلید همسانی (۱.۲۵.۴۰)', () => {
   it('toItemView بدون match/correct — ولی n و محرک دیداری می‌ماند', () => {
@@ -141,9 +136,6 @@ describe('سد نشتی کلید همسانی (۱.۲۵.۴۰)', () => {
   });
 });
 
-// ─── چرخش لنگر-مقید ضدحفظ ───
-// زنجیره‌های مستقل n-back: هر زنجیره با لنگر (rot_start) آغاز می‌شود؛ سومین آیتم هر
-// زنجیره همسانِ سرِ زنجیره است — چرخشِ سالم باید این حکم‌ها را در هر آفستِ مجاز نگه دارد.
 
 const nb = (id: string, match: boolean, rotStart: boolean, shape: string): MissionItem => ({
   id, phase: 'probe', type: 'nback',
@@ -151,17 +143,17 @@ const nb = (id: string, match: boolean, rotStart: boolean, shape: string): Missi
   stim: { shape, n: 2, match, ...(rotStart ? { rot_start: true } : {}) }
 });
 const chainOf = (p: string): MissionItem[] => [
-  nb(p + 'a', false, true, p + '-head'),  // لنگر — سر زنجیره
-  nb(p + 'b', false, false, p + '-mid'),  // n قدم کامل ندارد — همسان نیست
-  nb(p + 'c', true, false, p + '-head')   // همسان با سر زنجیره (۲ قدم عقب‌تر)
+  nb(p + 'a', false, true, p + '-head'),
+  nb(p + 'b', false, false, p + '-mid'),
+  nb(p + 'c', true, false, p + '-head')
 ];
 const bank: MissionItem[] = [
   { id: 't1', phase: 'train', type: 'nback', correct: 1, stim: { shape: 'fish', n: 2, match: false } },
   { id: 't2', phase: 'train', type: 'nback', correct: 1, stim: { shape: 'shark', n: 2, match: false } },
-  { id: 't3', phase: 'train', type: 'nback', correct: 0, stim: { shape: 'fish', n: 2, match: true } }, // همسان با t۱ (۲ قدم عقب‌تر)
+  { id: 't3', phase: 'train', type: 'nback', correct: 0, stim: { shape: 'fish', n: 2, match: true } },
   ...chainOf('c1'), ...chainOf('c2'), ...chainOf('c3')
 ];
-const ANCHORS = [0, 3, 6]; // اندیس سرِ زنجیره‌ها درون پسوند پروب
+const ANCHORS = [0, 3, 6];
 
 describe('چرخش لنگر-مقید (۱.۲۵.۴۰)', () => {
   it('آفست قطعی از میان لنگرها؛ بانک بی‌لنگر = صفر', () => {
@@ -176,15 +168,11 @@ describe('چرخش لنگر-مقید (۱.۲۵.۴۰)', () => {
   it('راستیِ حکم‌ها در هر سرِ چرخش مجاز — پیشوند تمرین ثابت، زنجیره‌ها سالم', () => {
     for (const a of ANCHORS) {
       const ordered = nbackOrderedItems(bank, { train_count: 3, offset: a });
-      // پیشوند تمرین عیناً — چرخش فقط پسوند پروب
       expect(ordered.slice(0, 3).map((it) => it.id)).toEqual(['t1', 't2', 't3']);
-      // سرِ جریان چرخیده همیشه لنگر است
       expect(((ordered[3].stim ?? {}) as Record<string, unknown>).rot_start).toBe(true);
       expect(ordered[3].id).toBe(bank[3 + a].id);
-      // همان مجموعه — جای‌به‌جا، نه کم‌وزیاد
       expect([...ordered].sort((x, y) => x.id.localeCompare(y.id)).map((it) => it.id))
         .toEqual([...bank].sort((x, y) => x.id.localeCompare(y.id)).map((it) => it.id));
-      // هر حکم «همسان» واقعاً به محرکِ ۲ قدم عقب‌تر می‌خورد — حکم‌ها در چرخش سالم مانده‌اند
       for (let i = 2; i < ordered.length; i++) {
         const s = (ordered[i].stim ?? {}) as Record<string, unknown>;
         if (s.match !== true) continue;
@@ -192,7 +180,6 @@ describe('چرخش لنگر-مقید (۱.۲۵.۴۰)', () => {
         expect(back.shape).toBe(s.shape);
       }
     }
-    // آفست صفر = ترتیب authored عیناً
     expect(nbackOrderedItems(bank, { train_count: 3, offset: 0 }).map((it) => it.id)).toEqual(bank.map((it) => it.id));
   });
 
@@ -202,8 +189,7 @@ describe('چرخش لنگر-مقید (۱.۲۵.۴۰)', () => {
     expect(parseNbackRotation(null)).toBeNull();
     expect(parseNbackRotation('چرت‌وپرت')).toBeNull();
     expect(parseNbackRotation(JSON.stringify({ ...rec, v: 2 }))).toBeNull();
-    expect(parseNbackRotation(JSON.stringify({ ...rec, offset: 10 }))).toBeNull(); // بیرون پسوند
-    // پارسر گونوگو رکورد ن‌پشت را نمی‌خورد و برعکس — ترتیب session_json ابهام ندارد
+    expect(parseNbackRotation(JSON.stringify({ ...rec, offset: 10 }))).toBeNull();
     expect(parseSequenceRecord(serializeNbackRotation(rec))).toBeNull();
     const gng = serializeSequence(generateSequence({ seed: 'x', count: 6, goRatio: 0.75, maxConsecutiveSame: 3, blockSize: 4 }));
     expect(parseNbackRotation(gng)).toBeNull();
@@ -211,23 +197,21 @@ describe('چرخش لنگر-مقید (۱.۲۵.۴۰)', () => {
   });
 });
 
-// ─── ورودی رجیستری، نردبان مراحل و اهرم n ───
 
 describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
   it('nback در انتهای GAME_KIND_IDS — ترتیب سنجه‌های بازی‌های پیشین دست‌نخورده؛ trail حذف شد', () => {
     expect(gameKindOf('nback')).toBe('nback');
     expect(GAME_KIND_IDS.slice(0, 5)).toEqual(['gonogo', 'numline', 'scan', 'stroop', 'flanker']);
-    expect(GAME_KIND_IDS[5]).toBe('nback'); // trail (رد پای دزد) پس از نقد سه‌گانهٔ ۱.۲۵.۵۱ حذف شد؛ G8 و simon در انتها نشستند
+    expect(GAME_KIND_IDS[5]).toBe('nback');
     expect((GAME_KIND_IDS as readonly string[]).includes('trail')).toBe(false);
     expect(GAME_KINDS.nback.rt_floor_ms).toBe(200);
     expect(GAME_KINDS.nback.timed_choice).toBe(true);
     const ids = ENGINE_METRICS.map((m) => m.id);
-    expect(ids.length).toBe(19); // G8 — +corsi_span_max +digitspan_span_max − trail_prefix_pct؛ ۱.۲۵.۵۲ +simon_span_max
-    expect(ids.slice(12, 16)).toEqual(['nback_match_pct', 'nback_nonmatch_pct', 'nback_false_alarm_pct', 'nback_miss_pct']); // ن‌پشت در جایگاه خودش
+    expect(ids.length).toBe(19);
+    expect(ids.slice(12, 16)).toEqual(['nback_match_pct', 'nback_nonmatch_pct', 'nback_false_alarm_pct', 'nback_miss_pct']);
     expect(ids.slice(0, 12).some((id) => id.includes('nback'))).toBe(false);
     expect(ids.some((id) => id.includes('trail'))).toBe(false);
-    expect(ids.slice(-3)).toEqual(['corsi_span_max', 'digitspan_span_max', 'simon_span_max']); // G8 + simon در انتها
-    // آستانه‌ها ۶۵/۷۸/۸۸ — همه proposed
+    expect(ids.slice(-3)).toEqual(['corsi_span_max', 'digitspan_span_max', 'simon_span_max']);
     expect(NBACK_THRESHOLDS.pass.value).toBe(65);
     expect(NBACK_THRESHOLDS.star2.value).toBe(78);
     expect(NBACK_THRESHOLDS.star3.value).toBe(88);
@@ -235,7 +219,6 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
       expect(t.status).toBe('proposed');
       expect(t.rationale.length).toBeGreaterThan(0);
     }
-    // ملاک گذار از همان قاعدهٔ دقت
     const pct = (a: number | null) => ({ correct_go: null, correct_nogo: null, accuracy: a });
     expect(stageOutcomeFor('nback', { pct: pct(64) }).passed).toBe(false);
     expect(stageOutcomeFor('nback', { pct: pct(65) }).passed).toBe(true);
@@ -259,7 +242,6 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(nbackItemInStage({ stim: { n: 2 } }, 's3')).toBe(true);
     expect(nbackItemInStage({ stim: { n: 1 } }, 's5')).toBe(false);
     expect(nbackItemInStage({ stim: { n: 2 } }, 's5')).toBe(true);
-    // بی‌مرحله/مرحلهٔ ناشناخته = همهٔ آیتم‌ها — و مسیر عمومی itemInStageFor هم همین می‌گوید
     expect(nbackItemInStage({ stim: { n: 1 } }, null)).toBe(true);
     expect(nbackItemInStage({ stim: { n: 1 } }, 's9')).toBe(true);
     expect(itemInStageFor('nback', { stim: { n: 2 } }, 's2')).toBe(false);
@@ -267,14 +249,13 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
   });
 });
 
-// ─── فرمول‌های چهارگانه — قاعدهٔ دامنهٔ صفر ───
 
 describe('فرمول‌های درصدی ن‌پشت با دامنهٔ صفر (۱.۲۵.۴۰)', () => {
   const rows: ScoredAttempt[] = [
-    scoreAttempt(matchItem, MISSION, { option: 0 }, 900),     // hit
-    scoreAttempt(matchItem, MISSION, { option: 1 }, 1000),    // جاخوردن
-    scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 800),  // رد صحیح
-    scoreAttempt(nonmatchItem, MISSION, { option: 0 }, 700)   // هشدار کاذب
+    scoreAttempt(matchItem, MISSION, { option: 0 }, 900),
+    scoreAttempt(matchItem, MISSION, { option: 1 }, 1000),
+    scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 800),
+    scoreAttempt(nonmatchItem, MISSION, { option: 0 }, 700)
   ];
 
   it('چهار درصد از مخرج خودشان — بدون دامنه = null نه صفرِ ساختگی', () => {
@@ -300,7 +281,6 @@ describe('فرمول‌های درصدی ن‌پشت با دامنهٔ صفر (�
   });
 });
 
-// ─── پروتکل دو باند ───
 
 describe('پروتکل ن‌پشت دو باند (۱.۲۵.۴۰)', () => {
   it('پارامترهای مرجع دو باند — همه proposed با مبنا؛ مقادیر قراردادی', () => {
@@ -341,16 +321,15 @@ describe('پروتکل ن‌پشت دو باند (۱.۲۵.۴۰)', () => {
   });
 });
 
-// ─── خلاصهٔ جلسه با دامنهٔ صفر + شواهد ───
 
 describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () => {
   const rows: ScoredAttempt[] = [
     scoreAttempt(matchItem, MISSION, { option: 0 }, 800),
     scoreAttempt(matchItem, MISSION, { option: 0 }, 1000),
     scoreAttempt(matchItem, MISSION, { option: 0 }, 1200),
-    scoreAttempt(matchItem, MISSION, { option: 1 }, 900),    // جاخوردن
+    scoreAttempt(matchItem, MISSION, { option: 1 }, 900),
     scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 700),
-    scoreAttempt(nonmatchItem, MISSION, { option: 0 }, 600)  // هشدار کاذب
+    scoreAttempt(nonmatchItem, MISSION, { option: 0 }, 600)
   ];
 
   it('جمع‌ها و چهار درصد و میانهٔ RT همسان‌های درست', () => {
@@ -363,7 +342,7 @@ describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () 
     expect(s.nback!.miss_pct).toBe(25);
     expect(s.nback!.nonmatch_pct).toBe(50);
     expect(s.nback!.false_alarm_pct).toBe(50);
-    expect(s.nback!.median_rt_match_ms).toBe(1000); // میانهٔ ۸۰۰/۱۰۰۰/۱۲۰۰
+    expect(s.nback!.median_rt_match_ms).toBe(1000);
   });
 
   it('بدون آیتم ن‌پشت = null؛ دامنهٔ ناقص در zero_denominator صادقانه ثبت می‌شود', () => {
@@ -390,9 +369,8 @@ describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () 
     const s = summarizeAttempts(withOmission, [], 24);
     const d = buildEvidenceDossier('nback', s, false);
     const miss = d.signals.find((x) => x.id === 'window_miss_pct');
-    expect(miss?.value).toBe(50); // ۲ اُمیشن از ۴ آزمون
+    expect(miss?.value).toBe(50);
     expect(d.flags.disengagement).toBe(true);
-    // شش نوع غیر زمان‌دار همچنان بدون این نشانه
     const dGo = buildEvidenceDossier('gonogo', summarizeAttempts(rows, [], 24), false);
     expect(dGo.signals.find((x) => x.id === 'window_miss_pct')?.value).toBeNull();
   });

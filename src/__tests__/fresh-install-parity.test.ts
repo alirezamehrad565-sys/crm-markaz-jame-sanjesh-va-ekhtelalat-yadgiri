@@ -1,11 +1,3 @@
-/**
- * گیت ۱.۲۷.۷۹ (sdt156) — parity «نصب از صفر» با پروداکشن (بستن data-001 رجیستری ممیزی):
- * createTestDb دقیقاً همان مسیر نصب تازه است — replay لغویِ نام فایل‌ها روی SQLite واقعی
- * (هم‌الگوی ترتیب wrangler و scripts/engine/apply-migrations.mjs). این گیت قراردادهای
- * هم‌ارزی را پین می‌کند: ① جدول آشتی‌شدهٔ central_records پس از replay لغوی حاضر است
- * (مایگریشن 0124)، ② فهرست بحرانی جدول‌ها همه ساخته شده‌اند، ③ تنها شماره‌های تکراری همان
- * چهار مورد مستند MIGRATIONS.md است، ④ الگوی نام فایل رعایت شده است.
- */
 import { describe, it, expect } from 'vitest';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +6,7 @@ import { createTestDb } from '../test/harness';
 const MIGRATIONS_DIR = join(__dirname, '../../migrations');
 
 describe('گیت parity نصب از صفر (data-001) — ۱.۲۷.۷۹', () => {
-  const db = createTestDb(false); // بدون seed — فقط شِمای replay لغوی کامل
+  const db = createTestDb(false);
 
   it('① central_records پس از replay لغوی موجود است (آشتی 0124)', () => {
     const row = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='central_records'").get();

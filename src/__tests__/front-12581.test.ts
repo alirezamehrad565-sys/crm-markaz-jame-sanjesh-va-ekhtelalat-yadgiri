@@ -1,16 +1,3 @@
-/**
- * گیت فرانت ۱.۲۵.۸۱ — «پیش‌نمایش از نگاه خانواده» در فرم‌ساز + برداشتن سقف ۴۵ آیتمی
- * خواست کارفرما: «یکی از همکار‌ها می‌خواد تو فرم‌ها و پرسشنامه‌ها پرسشنامه طراحی کنه،
- * پرسشنامه‌ش ۱۰۰ ایتمه ولی محدودیت ۴۵ ایتمه — درستش کن؛ یه گزینه پیش‌نمایش بزار که همکار
- * ببینه خانواده دقیقاً چی می‌بینه و بعد از پر کردن چه جوابی می‌ده؛ نتایج امتحانی جایی
- * ذخیره نشه». این گیت سیم‌کشی را پین می‌کند:
- * ① دکمهٔ «پیش‌نمایش از نگاه خانواده» در نوار کنش مودال فرم‌ساز (قبل از ذخیره)
- * ② definitionPayload واحد — save و پیش‌نمایش از یک سازنده (پیش‌نمایش = عین ذخیره)
- * ③ فرم POST مخفی به /public/case-events/preview با توکن نشست (مسیر /public سرِتیت هدر ندارد)
- * ④ نقطهٔ پایانی تحلیل = مسیر خالص بدون نوشتنی؛ توکن با verifySessionJwt تأیید می‌شود
- * ⑤ سقف آیتم = ۱۲۰ (پرسش‌نامهٔ ۱۰۰ ایتمی می‌گذرد) با پیام فارسی
- * الگو: front-12561.test.ts — گیت محتوایی سورس‌خوان
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,7 +21,7 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
     const saveBtnIdx = view.indexOf("lockBtn(e.currentTarget, () => save(closeModal))");
     expect(actionsIdx).toBeGreaterThan(-1);
     expect(previewBtnIdx).toBeGreaterThan(actionsIdx);
-    expect(saveBtnIdx).toBeGreaterThan(previewBtnIdx); // ترتیب: پیش‌نمایش → ذخیره → انصراف
+    expect(saveBtnIdx).toBeGreaterThan(previewBtnIdx);
   });
 
   it('② save و پیش‌نمایش از یک definitionPayload می‌خوانند — پیش‌نمایش = عین ذخیره', () => {
@@ -49,9 +36,9 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
   it('③ فرم POST مخفی به /public/case-events/preview — تب تازه؛ احراز با کوکی نشست (ADR-005 — ۱.۲۷.۸۲)', () => {
     expect(view).toContain("action: '/public/case-events/preview'");
     expect(view).toContain("target: '_blank'");
-    expect(view).not.toContain("hidden('token'"); // فیلد مخفی توکن حذف شد — اسکریپت دیگر توکن ندارد
+    expect(view).not.toContain("hidden('token'");
     expect(view).toContain("import { api } from '../api.js'");
-    expect(view).not.toContain('getToken'); // هیچ مصرف توکن در ویو باقی نمانده است
+    expect(view).not.toContain('getToken');
   });
 
   it('④ نقطهٔ پایانی تحلیل = خالص و بدون نوشتنی؛ توکن با verifySessionJwt + نقش مجاز', () => {
@@ -60,7 +47,6 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
     expect(routes).toContain('verifySessionJwt');
     expect(routes).toContain("STAFF_ROLES = ['manager', 'secretary', 'therapist']");
     expect(routes).toContain('analyzeChecklist(def.fields, def.bands ?? null, numericValues, def.subscales ?? null)');
-    // عین مسیر fillByFamily — نگاشت عددی فقط از آیتم‌های نمره‌دار
     expect(routes).toContain(".filter(([k]) => scoredKeys.has(k))");
   });
 
@@ -73,12 +59,10 @@ describe('گیت فرانت ۱.۲۵.۸۱ — پیش‌نمایش از نگاه �
   it('⑥ صفحهٔ پیش‌نمایش بنر «ذخیره نمی‌شود» دارد و بخش‌بندی مشترک می‌خواند', () => {
     expect(previewPage).toContain('هیچ پاسخی جایی ذخیره نمی‌شود');
     expect(previewPage).toContain('familySectionsOf');
-    /* ۱.۲۷.۸۲ (ADR-004): منطق اجرایی به فایل بیرونی رفت — endpoint تحلیل و fetch آن‌جاست */
     expect(previewBoot).toContain('/public/case-events/preview/analyze');
     expect(previewBoot).toContain('document.open(); document.write(html); document.close();');
     expect(previewPage).toContain('/assets/public/preview-form.js');
     expect(publicForm).toContain('export function familySectionsOf');
-    // نسخه
-    expect(version).toContain("APP_VERSION = '1.27.107'");
+    expect(version).toContain("APP_VERSION = '1.27.111'");
   });
 });

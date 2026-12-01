@@ -1,6 +1,3 @@
-// موج ۳ ارتقای پرونده — طرح C «پروندهٔ ناشر»: قطعی‌سازی (snapshot) خروجی‌های پرونده.
-// این ماژول هیچ موتور گزارشی را دوباره‌تعریف نمی‌کند؛ سازندهٔ گزارش تزریقی است و این‌جا فقط
-// قطعی‌سازی (hash + شمارهٔ سالانه + امضا) و بازخوانیِ راستی‌آزمایی‌شده انجام می‌شود.
 import { NotFoundError } from '@core/errors';
 import { tehranYmdOf, toJalaliParts } from '@core/shared';
 import type { AuthContext } from '@core/shared';
@@ -9,12 +6,10 @@ import type { ReportSnapshotDeps, ReportSnapshotRecord } from './types';
 
 const TEMPLATE_PATHWAY = 'pathway_report';
 
-/* شمارهٔ گزارش: `سال جلالی-ترتیب` با چهار رقم — 1405-0047؛ UNIQUE در جدول رقابت دو صدور هم‌زمان را می‌بندد */
 export function reportNoOf(jy: number, seq: number): string {
   return `${jy}-${String(seq).padStart(4, '0')}`;
 }
 
-/* سال جلالی لحظهٔ قطعی‌سازی — از ymd تهران (قرارداد مخزن: ملاک تقویم مرکز تهران است) */
 export function jalaliYearOfIso(iso: string): number {
   const ymd = tehranYmdOf(iso);
   const [gy, gm, gd] = ymd.split('-').map((x) => Number.parseInt(x, 10));
@@ -54,7 +49,7 @@ function rowToRecord(row: SnapshotRow): ReportSnapshotRecord {
     periodTo: row.period_to,
     reportNo: row.report_no,
     contentHash: row.content_hash,
-    hashVerified: false, // در getOne با بازمحاسبه پر می‌شود؛ لیست صرفاً فهرست است
+    hashVerified: false,
     signedBy: row.signed_by,
     signedName: row.signed_name,
     signedRole: row.signed_role,
@@ -68,7 +63,6 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
   const now = deps.now ?? (() => new Date());
 
   return {
-    /* قطعی‌سازی: گزارش زندهٔ مسیر → JSON قطعی + هش + شمارهٔ سالانه + امضاکننده → snapshot مُهر می‌شود */
     async create(studentId: string, input: { pathId: string }, actor: AuthContext): Promise<ReportSnapshotRecord> {
       const report = (await deps.buildReport(input.pathId, actor)) as { pathway?: { studentId?: string } } | null;
       if (!report?.pathway || report.pathway.studentId !== studentId) {
@@ -80,7 +74,6 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
       const jy = jalaliYearOfIso(nowIso);
       const id = crypto.randomUUID();
 
-      // شمارندهٔ سالانهٔ مرکز — UNIQUE(report_no) رقابت دو صدور هم‌زمان را می‌بندد؛ تا ۳ تلاش دوباره‌شمارش
       let lastErr: unknown = null;
       for (let attempt = 0; attempt < 3; attempt++) {
         const cnt = await db.queryOne<{ n: number }>(
@@ -122,7 +115,6 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
           };
         } catch (err) {
           lastErr = err;
-          // فقط برخورد UNIQUE شماره = تلاش دوباره؛ بقیهٔ خطاها واقعی‌اند
           if (!String((err as Error)?.message ?? '').includes('UNIQUE')) throw err;
         }
       }
@@ -143,7 +135,6 @@ export function createReportExportService(deps: ReportSnapshotDeps) {
       return rows.map(rowToRecord);
     },
 
-    /* بازخوانی نسخهٔ قطعی — هش در لحظهٔ خواندن بازمحاسبه می‌شود: «بازتولید عین محتوا» */
     async getOne(studentId: string, id: string): Promise<ReportSnapshotRecord> {
       const row = await db.queryOne<SnapshotRow>(
         `SELECT id, student_id, template_key, path_id, period_from, period_to,

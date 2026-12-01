@@ -1,18 +1,3 @@
-// scripts/engine/desktop-drill.mjs — rust-f8: drill یکپارچهٔ دسکتاپ (docs/rust/phases.md فاز ۶)
-//
-//   node scripts/engine/desktop-drill.mjs
-//
-// سه سفر با کد و شبکهٔ واقعی — هیچ mock ماژولی:
-//   سفر الف (موتور): بوت روی D1 موقت + سلامت/پوسته + گیت احراز + ورود سه نقش +
-//     logout → ۴۰۱ (اثبات زندهٔ لغو نشست) + چانک‌های توتوریال/اتصال‌ابر در dist.
-//   سفر ب (سینک): کلاینت واقعی node-sync-client (باندل esbuild) مقابل ورکر ابر مک
-//     (HTTP واقعی) با قرارداد m1.2 — pull/push موفق، cursor پایدار، فهرست سفید
-//     دفاع-در-عمق، گات ۱۵دقیقه‌ای، ۴۰۱/۵۰۰/قطعی شبکه = خطای نرم (drill §۳-۱۱).
-//   سفر ج (خرابی): SIGKILL به گروه فرایند موتور → پورت می‌میرد → بوت دوباره روی
-//     همان D1 بدون seed → ورود کار می‌کند (دوام داده پس از کرش).
-// دیسک: بازیابی از پشتیبان با restore:drill پوشش داده شده (P1-7) — شبیه‌سازی «دیسک
-// پر» فقط روی VM ویندوز معنادار است؛ در گزارش ثبت می‌شود، اینجا شبیه‌سازی نمی‌شود.
-// خروجی: گزارش فارسی در docs/reports/ + کد خروج ۰ فقط با صفر خطا.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -64,7 +49,6 @@ async function getJson(url, { method = 'GET', body, token } = {}) {
   try {
     json = JSON.parse(text);
   } catch {
-    /* متن خام */
   }
   return { status: res.status, json, text };
 }
@@ -82,14 +66,12 @@ async function waitHealthy(url, child, timeoutMs = 30_000) {
       const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(1500) });
       if (res.ok) return true;
     } catch {
-      /* هنوز بالا نیامده */
     }
     await delay(400);
   }
   return false;
 }
 
-/** بوت موتور در گروه فرایند جدا (برای SIGKILL گروهی در سفر ج) */
 function bootEngine(port, gamesPort, dataDir, withSeed) {
   const args = [path.join(REPO_ROOT, 'scripts/engine/engine.mjs'), '--port', String(port), '--games-port', String(gamesPort), '--data-dir', dataDir];
   if (withSeed) args.push('--seed');
@@ -101,7 +83,6 @@ function bootEngine(port, gamesPort, dataDir, withSeed) {
   return child;
 }
 
-/* ═══ سفر ب — ورکر ابر مک با HTTP واقعی ═══ */
 
 function startMockCloud() {
   const calls = [];
@@ -149,7 +130,6 @@ function startMockCloud() {
   });
 }
 
-/* ═══ اجرا ═══ */
 
 const enginePort = await freePort();
 const gamesPort = await freePort();
@@ -159,7 +139,6 @@ console.log(`[drill] پورت اپ=${enginePort} بازی‌ها=${gamesPort} | 
 
 let engine = null;
 try {
-  // ── سفر الف: موتور ──
   console.log('\n[سفر الف] موتور محلی — بوت، احراز، لغو نشست، چانک‌های خط rust');
   engine = bootEngine(enginePort, gamesPort, dataDir, true);
   const booted = await waitHealthy(base, engine);
@@ -177,7 +156,6 @@ try {
       if (f.includes('tutorial')) tutorialChunk = f;
     }
   } catch {
-    /* dist نبود = بیلد کلاینت اجرا نشده */
   }
   check('چانک cloud-setup در dist بیلد کلاینت هست', Boolean(cloudChunk), distDir);
   check('چانک tutorial در dist بیلد کلاینت هست', Boolean(tutorialChunk), distDir);
@@ -197,13 +175,9 @@ try {
   const me = await getJson(`${base}/api/me`, { token: roles.manager });
   check('/api/me با Bearer → نقش manager', me.status === 200 && me.text.includes('manager'), me.text.slice(0, 100));
 
-  // بستن حلقهٔ خروج (قرارداد فعلی سند روت): logout → ۲۰۰ + رویداد audit.auth.logout.
-  // توکن JWT بی‌حالت است — ابطال سمت‌سرور مایلستون مستند خودش است (کامنت registerLogoutRoute)
-  // و در گزارش drill به‌عنوان شکاف شناخته‌شده ثبت می‌شود.
   const logout = await getJson(`${base}/api/auth/logout`, { method: 'POST', token: roles.secretary });
   check('logout → ۲۰۰ با data.ok (بستن حلقهٔ خروج + audit.auth.logout)', logout.status === 200 && logout.json?.data?.ok === true, logout.text.slice(0, 120));
 
-  // ── سفر ب: سینک با کلاینت واقعی + ورکر مک ──
   console.log('\n[سفر ب] سینک ترکیبی — کلاینت واقعی vs ورکر ابر مک (HTTP واقعی)');
   const clientOut = path.join(dataDir, 'drill-node-sync-client.mjs');
   await esbuild.build({
@@ -261,7 +235,6 @@ try {
   const push2 = await client.push({ items: [{ id: 'u2', domain: 'usage_summary', payload: { n: 3 } }] });
   check('گات ۱۵دقیقه‌ای سمت کلاینت: push بلافاصله = skipped', push2.status === 'skipped' && push2.reason === 'interval_gate', JSON.stringify(push2).slice(0, 120));
 
-  // گات ۱۵دقیقه‌ای درست کار می‌کند — برای آزمون ۴۰۱/قطعی در push، مُهر تلاش به گذشته برمی‌گردد
   const backdateAttempt = () => storage.setItem('nodesync:last-push-attempt', new Date(Date.now() - 16 * 60_000).toISOString());
 
   cloud.setMode({ pullStatus: 401, pushStatus: 401 });
@@ -280,18 +253,14 @@ try {
   client.resetCursor();
   check('resetCursor: cursor پاک شد (بازسازی کامل اختیاری)', (storage.getItem('nodesync:cursor:all') ?? '') === '');
 
-  // rust-f9 — استقرار واقعی در موتور: آیتم pullشده از کلود مک → صندوق ورودی موتور محلی
-  // (مسیر /api/internal/sync/* فقط در موتور زنده است — بایند CENTER_DESKTOP_ENGINE در capnp)
   const ingest = await getJson(`${base}/api/internal/sync/ingest`, { method: 'POST', token: roles.manager, body: { items: p1.items } });
   check('استقرار در موتور: آیتم pull → صندوق ورودی (inserted:1)', ingest.status === 200 && ingest.json?.data?.inserted === 1, JSON.stringify(ingest.json).slice(0, 140));
   const ingest2 = await getJson(`${base}/api/internal/sync/ingest`, { method: 'POST', token: roles.manager, body: { items: p1.items } });
   check('استقرار تکراری → duplicates:1 (idempotency موتور با domain,id)', ingest2.status === 200 && ingest2.json?.data?.duplicates === 1, JSON.stringify(ingest2.json).slice(0, 140));
   const inbox = await getJson(`${base}/api/internal/sync/status`, { token: roles.manager });
   check('وضعیت صندوق: announcements=1 (نشانگر آخرین همگامی)', inbox.status === 200 && inbox.json?.data?.by_domain?.announcements === 1, JSON.stringify(inbox.json).slice(0, 140));
-  // rust-f12 — نگاشت صندوق به جدول نمایشی synced_announcements (0112)
   check('نگاشت صندوق: synced_announcements=1 (upsert نمایشی، بدون دروغ FK)', inbox.status === 200 && inbox.json?.data?.synced_announcements === 1, JSON.stringify(inbox.json).slice(0, 160));
 
-  // rust-f11+f12 — outbox موتور برای push نود: در DB تازه یک health_ping + یک usage_summary عددی
   const outbox = await getJson(`${base}/api/internal/sync/outbox`, { token: roles.manager });
   const outItems = Array.isArray(outbox.json?.data?.items) ? outbox.json.data.items : [];
   const pingItem = outItems.find((i) => i.domain === 'health_ping');
@@ -300,7 +269,6 @@ try {
   const outboxSince = await getJson(`${base}/api/internal/sync/outbox?since=${encodeURIComponent(new Date().toISOString())}`, { token: roles.manager });
   check('outbox با since=اکنون → خالی (پیشروی watermark کلاینت؛ بکت‌های usage/ping همیشه ≤ اکنون)', outboxSince.status === 200 && outboxSince.json?.data?.items?.length === 0, JSON.stringify(outboxSince.json).slice(0, 100));
 
-  // ── سفر ج: مرگ موتور و بازگشت (drill خرابی ۱) ──
   console.log('\n[سفر ج] drill خرابی — SIGKILL گروه موتور، بوت دوباره روی همان D1');
   try {
     process.kill(-engine.pid, 'SIGKILL');
@@ -320,7 +288,6 @@ try {
   const enginePort2 = await freePort();
   const gamesPort2 = await freePort();
   const base2 = `http://127.0.0.1:${enginePort2}`;
-  // موتور دوم بدون detached — همان مسیر آزمون‌شدهٔ engine-smoke برای خاموشی تمیز
   engine = spawn(process.execPath, [path.join(REPO_ROOT, 'scripts/engine/engine.mjs'), '--port', String(enginePort2), '--games-port', String(gamesPort2), '--data-dir', dataDir], { stdio: ['ignore', 'pipe', 'pipe'] });
   engine.log = '';
   engine.stdout.on('data', (d) => (engine.log += d));
@@ -328,7 +295,6 @@ try {
   engine.killed = false;
   const booted2 = await waitHealthy(base2, engine);
   check('بوت دوباره روی همان D1 (بدون seed) → سالم', booted2, engine.log.slice(-200));
-  // هندلر SIGTERM در engine.mjs پس از انتظار سلامت داخلی‌اش ثبت می‌شود — تا نشان لاگش صبر کن
   for (let i = 0; i < 40 && !engine.log.includes('/health سبز است'); i++) await delay(200);
   await delay(300);
   const relogin = await login(base2, 'manager', '1234');
@@ -344,13 +310,11 @@ try {
       process.kill(-engine.pid, 'SIGTERM');
       await delay(1500);
     } catch {
-      /* جمع‌شده */
     }
     if (engine.exitCode === null) {
       try {
         process.kill(-engine.pid, 'SIGKILL');
       } catch {
-        /* جمع‌شده */
       }
     }
   }
@@ -366,7 +330,6 @@ try {
   check('پاک‌سازی: دایرکتوری موقت حذف شد', cleaned);
 }
 
-/* ── گزارش ── */
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const reportDir = path.join(REPO_ROOT, 'docs/reports');
 mkdirSync(reportDir, { recursive: true });

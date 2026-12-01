@@ -84,34 +84,28 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
     const t = createTestApp();
     const manager = await asRole(t, 'manager');
 
-    // ۱) دادهٔ اولیه: یک دانش‌آموز ثبت می‌شود
     const before = await manager.get('/api/students');
     const studentsBefore = (before.body as { data: unknown[] }).data;
     expect(studentsBefore.length).toBeGreaterThan(0);
 
-    // ۲) پشتیبان گرفته می‌شود
     const backup = (await manager.get('/api/backup/export')).body;
 
-    // ۳) تخریب عمدی: همهٔ دانش‌آموزان حذف + یک ردیف تازه اضافه
     t.sql.exec("DELETE FROM students");
     t.sql.exec("INSERT INTO students (id, national_id, first_name, last_name, gender, grade, school_id, guardian_name, guardian_relation, guardian_phone, created_at) VALUES ('99999999-0000-0000-0000-000000000009', '1111111111', 'تازه', 'واردشده', 'male', 'اول', '10000000-0000-0000-0000-000000000001', 'ولی', 'father', '09120000000', datetime('now'))");
     const wiped = await manager.get('/api/students');
     expect((wiped.body as { data: unknown[] }).data).toHaveLength(1);
 
-    // ۴) بازیابی فایل پشتیبان
     const res = await manager.post('/api/backup/restore', { backup, confirm: true });
     expect(res.status).toBe(200);
     const report = (res.body as { data: { ok: boolean; totalRows: number; tables: { name: string; restoredRows: number }[] } }).data;
     expect(report.ok).toBe(true);
     expect(report.totalRows).toBeGreaterThan(0);
 
-    // ۵) داده‌ها دقیقاً مثل لحظهٔ پشتیبان برگشته‌اند
     const after = await manager.get('/api/students');
     expect((after.body as { data: unknown[] }).data).toEqual(studentsBefore);
     const ghosts = t.sql.prepare("SELECT COUNT(*) AS c FROM students WHERE id = '99999999-0000-0000-0000-000000000009'").get() as { c: number };
     expect(ghosts.c).toBe(0);
 
-    // ۶) رویداد بازیابی در دفتر ثبت آمده
     const audits = t.sql.prepare("SELECT COUNT(*) AS c FROM audit_log WHERE action = 'backup.restore'").get() as { c: number };
     expect(audits.c).toBe(1);
   });
@@ -122,7 +116,6 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
     const backup = (await manager.get('/api/backup/export')).body;
     expect((await manager.post('/api/backup/restore', { backup })).status).toBe(400);
     expect((await manager.post('/api/backup/restore', { backup, confirm: false })).status).toBe(400);
-    // دیتابیس دست‌نخورده مانده
     const students = await manager.get('/api/students');
     expect((students.body as { data: unknown[] }).data.length).toBeGreaterThan(0);
   });
@@ -131,7 +124,6 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
     const t = createTestApp();
     const manager = await asRole(t, 'manager');
     const backup = (await manager.get('/api/backup/export')).body as { tables: Record<string, unknown> };
-    // جدولی از فایل حذف می‌شود
     const broken = JSON.parse(JSON.stringify(backup));
     delete broken.tables.waitlist;
     const res = await manager.post('/api/backup/restore', { backup: broken, confirm: true });
@@ -144,7 +136,6 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
 
   it('چرخهٔ کلید خارجی (جداول درهم‌پیوسته) را هم بازیابی می‌کند', async () => {
     const t = createTestApp();
-    // دو جدول موقت با ارجاع دوطرفه — مسیر «ادغام چرخه» را آزمایش می‌کند
     t.sql.exec(`
       CREATE TABLE zz_cycle_a (id TEXT PRIMARY KEY, b_id TEXT NOT NULL REFERENCES zz_cycle_b(id));
       CREATE TABLE zz_cycle_b (id TEXT PRIMARY KEY, a_id TEXT NOT NULL REFERENCES zz_cycle_a(id));
@@ -157,7 +148,7 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
     const manager = await asRole(t, 'manager');
     const backup = (await manager.get('/api/backup/export')).body;
 
-    t.sql.exec('BEGIN; PRAGMA defer_foreign_keys = ON; DELETE FROM zz_cycle_a; DELETE FROM zz_cycle_b; COMMIT;'); // چرخه — با تأخیر FK
+    t.sql.exec('BEGIN; PRAGMA defer_foreign_keys = ON; DELETE FROM zz_cycle_a; DELETE FROM zz_cycle_b; COMMIT;');
     expect((t.sql.prepare('SELECT COUNT(*) AS c FROM zz_cycle_a').get() as { c: number }).c).toBe(0);
 
     const res = await manager.post('/api/backup/restore', { backup, confirm: true });
@@ -172,7 +163,7 @@ describe('پشتیبان‌گیری — بازیابی کامل (چرخهٔ رف
       INSERT INTO exercise_file_chunks (key, seq, content) VALUES ('k-test', 0, x'414243');
     `);
     const manager = await asRole(t, 'manager');
-    const light = (await manager.get('/api/backup/export')).body; // بدون include_files
+    const light = (await manager.get('/api/backup/export')).body;
     const res = await manager.post('/api/backup/restore', { backup: light, confirm: true });
     expect(res.status).toBe(200);
     const chunks = t.sql.prepare("SELECT COUNT(*) AS c FROM exercise_file_chunks WHERE key = 'k-test'").get() as { c: number };
@@ -185,7 +176,6 @@ describe('پشتیبان‌گیری — ستون‌های ناشناخته', () 
     const t = createTestApp();
     const manager = await asRole(t, 'manager');
     const backup = (await manager.get('/api/backup/export')) as unknown as { body: { tables: Record<string, { rows: Record<string, unknown>[] }> } };
-    // ستون خیالی به اولین ردیف تنظیمات اضافه می‌شود — بازیابی نباید بشکند
     const tags = backup.body.tables.tags;
     if (tags.rows.length > 0) tags.rows[0].__future_column = 'x';
     const res = await manager.post('/api/backup/restore', { backup: backup.body, confirm: true });
@@ -195,12 +185,9 @@ describe('پشتیبان‌گیری — ستون‌های ناشناخته', () 
   });
 });
 
-// ─── رگرسیون‌های دیباگ روی دادهٔ واقعی پروداکشن ───
 
 describe('پشتیبان‌گیری — رگرسیون‌های بازیابی واقعی ()', () => {
   it('جدول والدِ چندچانکه (بیش از ۳۰ ردیف) با فرزندِ ارجاع‌دهنده به چانک بعدی بازیابی می‌شود', async () => {
-    // ریشهٔ خطای «FOREIGN KEY constraint failed» در پروداکشن: کد قدیم DELETE+INSERT
-    // هر جدول را جداگانه می‌کرد؛ فرزندان قدیمی به والدِ حذف‌شدهٔ چانک بعدی برمی‌خوردند.
     const t = createTestApp();
     t.sql.exec(`
       CREATE TABLE zz_many_parent (id TEXT PRIMARY KEY, label TEXT NOT NULL);
@@ -210,7 +197,6 @@ describe('پشتیبان‌گیری — رگرسیون‌های بازیابی �
     for (let i = 1; i <= 35; i++) {
       inserts.push(`INSERT INTO zz_many_parent (id, label) VALUES ('p${String(i).padStart(2, '0')}', 'والد ${i}');`);
     }
-    // فرزند به ردیف ۳۳ ارجاع دارد — بیرون از چانک اولِ ۳۰تایی
     inserts.push(`INSERT INTO zz_many_child (id, parent_id) VALUES ('c1', 'p33');`);
     t.sql.exec(inserts.join('\n'));
 
@@ -231,12 +217,10 @@ describe('پشتیبان‌گیری — رگرسیون‌های بازیابی �
     `);
     const manager = await asRole(t, 'manager');
     const backup = (await manager.get('/api/backup/export')).body;
-    // بعد از پشتیبان، یک مهاجرت جدید «اعمال» می‌شود
     t.sql.exec(`INSERT INTO d1_migrations (name) VALUES ('0003_new_migration.sql');`);
     const res = await manager.post('/api/backup/restore', { backup, confirm: true });
     expect(res.status).toBe(200);
     const rows = t.sql.prepare('SELECT name FROM d1_migrations ORDER BY id').all() as { name: string }[];
-    // مهاجرت‌های قدیمی حفظ می‌شوند (پشتیبان) و مهاجرتِ بعد از پشتیبان هم پاک نمی‌شود (skip)
     expect(rows.map((r) => r.name)).toContain('0002_notifications.sql');
     expect(rows.map((r) => r.name)).toContain('0003_new_migration.sql');
   });
@@ -257,7 +241,6 @@ describe('پشتیبان‌گیری — رگرسیون‌های بازیابی �
     const t = createTestApp();
     const manager = await asRole(t, 'manager');
     const backup = (await manager.get('/api/backup/export')) as unknown as { body: { tables: Record<string, { rows: Record<string, unknown>[] }> } };
-    // national_id در students «NOT NULL بدون پیش‌فرض» است — حذفش یعنی فایل ناقص
     const students = backup.body.tables.students;
     expect(students.rows.length).toBeGreaterThan(0);
     delete students.rows[0].national_id;
@@ -270,13 +253,11 @@ describe('پشتیبان‌گیری — رگرسیون‌های بازیابی �
 
     const res = await manager.post('/api/backup/restore', { backup: backup.body, confirm: true });
     expect(res.status).toBe(400);
-    // دیتابیس دست‌نخورده مانده باشد
     const after = await manager.get('/api/students');
     expect((after.body as { data: unknown[] }).data.length).toBeGreaterThan(0);
   });
 });
 
-// ─── ارسال پشتیبان به آیدی بله (مقصد انتخابی) ───
 
 describe('ارسال پشتیبان به بله — مقصدها', () => {
   it('فهرست مقصدهای خالی را با bot_ready=false برمی‌گرداند', async () => {
@@ -304,7 +285,7 @@ describe('ارسال پشتیبان به بله — مقصدها', () => {
     const saved = (save.body as { data: { destinations: { id: string; label: string; chat_id: string; active: boolean }[]; auto_send: { enabled: boolean } } }).data;
     expect(saved.destinations).toHaveLength(2);
     expect(saved.destinations[0].id).toBe('d1');
-    expect(saved.destinations[1].id).toBeTruthy(); // id خودکار ساخته شد
+    expect(saved.destinations[1].id).toBeTruthy();
     expect(saved.destinations[1].active).toBe(false);
     expect(saved.auto_send.enabled).toBe(true);
 
@@ -383,7 +364,6 @@ describe('ارسال پشتیبان به بله — مکانیک ارسال', ()
 
     expect(calls).toHaveLength(1);
     expect(calls[0].chatId).toBe('222222222');
-    // فایل ارسالی همان قالب gh-backup است
     const env = JSON.parse(new TextDecoder().decode(calls[0].bytes)) as { format: string };
     expect(env.format).toBe(BACKUP_FORMAT);
     expect(calls[0].caption).toContain('پشتیبان سامانه');
@@ -403,7 +383,7 @@ describe('ارسال پشتیبان به بله — مکانیک ارسال', ()
   });
 
   it('بدون توکن ربات، خطای روشن فارسی می‌دهد', async () => {
-    const t = createTestApp(); // بدون sender و بدون baleToken
+    const t = createTestApp();
     const manager = await asRole(t, 'manager');
     await manager.put('/api/backup/delivery', { destinations: [{ id: 'd1', label: 'مدیر', chat_id: '111111111' }] });
     const res = await manager.post('/api/backup/send', { destinations: ['d1'] });
@@ -478,7 +458,7 @@ describe('پشتیبان خودکار شبانه ()', () => {
     });
     const out = await services.backup.runScheduledAutoSend();
     expect(out.skipped).toBe(false);
-    expect(out.report?.sent).toBe(1); // مقصد غیرفعال حذف شد
+    expect(out.report?.sent).toBe(1);
     expect(out.report?.results[0].chat_id).toBe('111111111');
     expect(calls).toHaveLength(1);
 
@@ -507,10 +487,6 @@ describe('پشتیبان خودکار شبانه ()', () => {
   });
 });
 
-// ─── جدول داخلی _cf_KV (D1) نباید پشتیبان‌گیری را ۵۰۰ کند ───
-// روی پروداکشن، D1 جدول داخلی _cf_KV را در sqlite_master دارد و هر کوئری روی آن
-// از داخل Worker با «not authorized: SQLITE_AUTH» رد می‌شود. همین امر status/export/
-// inspect را ۵۰۰ می‌کرد (پنل پشتیبان روی پروداکشن باز نمی‌شد).
 describe('پشتیبان‌گیری در حضور جدول داخلی _cf_KV ()', () => {
   function plantCfKv(t: ReturnType<typeof createTestApp>): void {
     t.sql.exec('CREATE TABLE _cf_KV (key TEXT PRIMARY KEY, value BLOB)');
@@ -560,7 +536,6 @@ describe('پشتیبان‌گیری در حضور جدول داخلی _cf_KV ()'
     expect(res.status).toBe(200);
     const after = await manager.get('/api/students');
     expect((after.body as { data: unknown[] }).data.length).toBeGreaterThan(0);
-    // جدول سیستمی دست نخورده باقی مانده باشد
     const kv = t.sql.prepare("SELECT COUNT(*) AS c FROM _cf_KV").get() as { c: number };
     expect(kv.c).toBe(1);
   });

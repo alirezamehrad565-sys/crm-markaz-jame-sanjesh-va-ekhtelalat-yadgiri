@@ -1,5 +1,3 @@
-// ویرایشگر کارت جلسهٔ طرح درمان (مشترک: نمای «طرح درمان» + پنل جلسات پرونده)
-// منابع کارت: کارت‌های آماده (کارتِ پیوسته با linkId — ریبرند)، کارت‌های قبلی تیم، کارت آزاد، رویدادساز
 import { api } from './api.js';
 import { el, icon, toast, toastError, openModal, emptyState, skeletonState } from './ui.js';
 import { fa } from './format.js';
@@ -7,7 +5,6 @@ import { openExercisePicker } from './exercise-pick.js';
 import { openEventPicker } from './event-pick.js';
 import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS } from './clinical-content.js';
 
-// نگاشت فرمت رکورد کتابخانه → نوع کارت جلسه (کارت‌های آماده = کتابخانهٔ کارت — )
 const FORMAT_TO_CARD = { worksheet: 'exercise', homework: 'homework', game: 'game', instruction: 'instruction', family: 'family' };
 
 export function cardTypeBadgeClass(type) {
@@ -15,22 +12,19 @@ export function cardTypeBadgeClass(type) {
 }
 
 function typeSelect(value, { onchange }) {
-  const sel = el('select', { class: 'select plan-cardrow__type', title: 'نوع کارت', 'aria-label': 'نوع کارت' }, /* S6-27 */
+  const sel = el('select', { class: 'select plan-cardrow__type', title: 'نوع کارت', 'aria-label': 'نوع کارت' },
     ...SESSION_ITEM_TYPES.map((t) => el('option', { value: t.key }, t.label)));
   sel.value = value;
   sel.addEventListener('change', () => onchange(sel.value));
   return sel;
 }
 
-// ─── ویرایشگر فهرست کارت‌های یک جلسه ───
-// showDone: تیک «انجام شد» فقط برای جلسهٔ دانش‌آموز معنا دارد؛ در طرحِ کتابخانه‌ای همیشه false می‌ماند
 export function cardListEditor({ items = [], showDone = false, canEdit = true } = {}) {
   const state = (items ?? []).map((it) => ({
     type: it.type ?? 'instruction',
     text: it.text ?? '',
     done: it.done === true,
-    linkId: it.linkId ?? null,
-    entryKey: it.entryKey ?? null // پیوند مدخل کتابخانهٔ مداخلات — در نوشتن با entry_key سرور می‌رود
+    linkId: it.linkId ?? null
   }));
 
   const rowsBox = el('div', { class: 'plan-cards' });
@@ -39,7 +33,7 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
   function render() {
     rowsBox.replaceChildren();
     state.forEach((card, i) => {
-      const textInput = el('input', { class: 'input plan-cardrow__text', placeholder: 'متن کارت…', 'aria-label': `متن کارت ${fa(i + 1)}` }); /* S6-27 */
+      const textInput = el('input', { class: 'input plan-cardrow__text', placeholder: 'متن کارت…', 'aria-label': `متن کارت ${fa(i + 1)}` });
       textInput.value = card.text;
       textInput.addEventListener('input', () => { state[i].text = textInput.value; });
       textInput.disabled = !canEdit;
@@ -50,15 +44,7 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
       typeSel.disabled = !canEdit;
 
       const linkChip = card.linkId
-        ? el('span', { class: 'plan-chip-link', title: 'پیوسته به کارت آماده در کتابخانه' }, icon('link', 11), 'آماده')
-        : null;
-
-      // چیپ کارت مرجع (entryKey): کلیک → صفحهٔ کامل فعالیت در کتابخانه (متن مرجع و همهٔ اطلاعات اجرا یک‌جا)
-      // (خواندن نیازی به مجوز ویرایش ندارد؛ حتی در نمایش فقط‌خواندنی هم باز می‌شود)
-      const entryChip = card.entryKey
-        ? el('button', { class: 'plan-chip-link', type: 'button',
-            title: 'باز کردن صفحهٔ کامل فعالیت — متن مرجع و همهٔ اطلاعات اجرا',
-            onclick: () => { location.hash = '#/library/' + card.entryKey; } }, icon('book', 11), 'مرجع')
+        ? el('span', { class: 'plan-chip-link', title: 'پیوسته به کارت آماده در بانک تمرین‌ها' }, icon('link', 11), 'آماده')
         : null;
 
       const doneBox = showDone
@@ -80,7 +66,6 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
         typeSel,
         textInput,
         linkChip,
-        entryChip,
         doneBox,
         canEdit
           ? el('button', { class: 'btn btn--ghost btn--sm plan-cardrow__del', type: 'button', title: 'حذف کارت',
@@ -93,7 +78,7 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
           dragIndex = i;
           row.classList.add('is-dragging');
           e.dataTransfer.effectAllowed = 'move';
-          try { e.dataTransfer.setData('text/plain', String(i)); } catch { /* اجباری نیست */ }
+          try { e.dataTransfer.setData('text/plain', String(i)); } catch {}
         });
         row.addEventListener('dragend', () => { row.classList.remove('is-dragging'); });
         row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('is-over'); });
@@ -113,20 +98,20 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
 
     if (!state.length) {
       rowsBox.appendChild(el('div', { class: 'cell-sub plan-cards__empty' },
-        'کارت نیست — از دکمه‌های زیر اضافه کنید؛ «کارت آماده» کارت را به رکورد کتابخانه پیوند می‌زند.'));
+        'کارت نیست — از دکمه‌های زیر اضافه کنید؛ «کارت آماده» کارت را به رکورد بانک تمرین‌ها پیوند می‌زند.'));
     }
   }
 
   function addCard(card) {
     if (state.length >= 10) { toast('حداکثر ۱۰ کارت برای هر جلسه'); return; }
-    state.push({ type: card.type ?? 'instruction', text: card.text ?? '', done: false, linkId: card.linkId ?? null, entryKey: card.entryKey ?? null });
+    state.push({ type: card.type ?? 'instruction', text: card.text ?? '', done: false, linkId: card.linkId ?? null });
     render();
   }
 
   const addFreeBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
     onclick: () => addCard({ type: 'instruction', text: '' }) }, icon('plus', 12), 'کارت آزاد');
   const addBankBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
-    title: 'از کتابخانهٔ کارت‌های آماده — کارت پیوسته می‌سازد',
+    title: 'از بانک تمرین‌ها — کارت پیوسته می‌سازد',
     onclick: () => openExercisePicker({ onPick: (ex) => addCard({
       type: FORMAT_TO_CARD[ex.format] ?? 'exercise',
       text: ex.title,
@@ -134,27 +119,15 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
     }) }) }, icon('download', 12), 'کارت آماده');
   const addRecentBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
     title: 'افزودن سریع از کارت‌های قبلی تیم — بدون دوباره‌نویسی',
-    // entryKey هم پاس می‌شود تا انتخاب کارت قدیمیِ مرجع، پیوند کتابخانه را زنده نگه دارد
-    onclick: () => openRecentCardsPicker({ onPick: (c) => addCard({ type: c.type, text: c.text, linkId: c.linkId, entryKey: c.entryKey }) }) },
+    onclick: () => openRecentCardsPicker({ onPick: (c) => addCard({ type: c.type, text: c.text, linkId: c.linkId }) }) },
     icon('sparkles', 12), 'کارت‌های قبلی');
   const addEventBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
     onclick: () => openEventPicker({ onPick: (t) => addCard({ type: 'event', text: t.title }) }) },
     icon('clipboard', 12), 'رویداد');
-  // دکمهٔ پنجم: مرجع کتابخانهٔ مداخلات — کارت instruction با پیوند زندهٔ entryKey به مدخل منتشرشده
-  // (پیکر کتابخانه با import داینامیک lazy می‌آید — بودجهٔ بوت دست نمی‌خورد)
-  const addLibRefBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button', disabled: !canEdit,
-    title: 'از مدخل‌های منتشرشدهٔ کتابخانهٔ مداخلات — کارت مرجع با پیوند زنده',
-    onclick: async () => {
-      try {
-        const lp = await import('./library-pick.js'); // پیکر کتابخانه lazy — الگوی lazyView
-        lp.openLibraryEntryPicker({ onPick: (entry) => addCard(lp.entryCardPayload(entry)) });
-      } catch (err) { toastError(err); }
-    } }, icon('book', 12), 'مرجع کتابخانه');
-
   const wrap = el('div', { class: 'plan-cards-wrap' },
     rowsBox,
     canEdit
-      ? el('div', { class: 'plan-cards__ops' }, addFreeBtn, addBankBtn, addRecentBtn, addEventBtn, addLibRefBtn)
+      ? el('div', { class: 'plan-cards__ops' }, addFreeBtn, addBankBtn, addRecentBtn, addEventBtn)
       : null
   );
 
@@ -163,14 +136,12 @@ export function cardListEditor({ items = [], showDone = false, canEdit = true } 
   return {
     el: wrap,
     collect: () => state
-      // wire سرور snake_case است: link_id و entry_key — وگرنه zod کلید ناشناس را حذف و پیوند را در هر ذخیره پاک می‌کرد
-      .map((c) => ({ type: c.type, text: c.text.trim(), done: c.done === true, link_id: c.linkId ?? null, entry_key: c.entryKey ?? null }))
+      .map((c) => ({ type: c.type, text: c.text.trim(), done: c.done === true, link_id: c.linkId ?? null }))
       .filter((c) => c.text),
     addCard
   };
 }
 
-// ─── پیکر «کارت‌های قبلی» — کتابخانهٔ استفادهٔ مجدد تیم (حذف دوباره‌کاری) ───
 export function openRecentCardsPicker({ onPick } = {}) {
   const listBox = el('div', { class: 'expick-list' });
   const search = el('input', { class: 'input', placeholder: 'جستجو در کارت‌های قبلی…' });
@@ -198,11 +169,7 @@ export function openRecentCardsPicker({ onPick } = {}) {
         el('div', { class: 'expick-row__meta' },
           el('span', { class: `badge badge--neutral path-session__item ${cardTypeBadgeClass(c.type)}` }, SESSION_ITEM_LABELS[c.type] ?? c.type),
           c.usageCount > 1 ? el('span', { class: 'cell-sub' }, `${fa(c.usageCount)} بار استفاده`) : null,
-          c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به کتابخانه') : null,
-          // چیپ کارت مرجع: این کارت به مدخل کتابخانهٔ مداخلات گره خورده (entryKey) — کلیک → صفحهٔ کامل فعالیت
-          c.entryKey ? el('button', { class: 'plan-chip-link', type: 'button',
-            title: 'باز کردن صفحهٔ کامل فعالیت — متن مرجع و همهٔ اطلاعات اجرا',
-            onclick: () => { location.hash = '#/library/' + c.entryKey; } }, icon('book', 11), 'مرجع کتابخانه') : null)),
+          c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به بانک تمرین‌ها') : null)),
       el('button', { class: 'btn btn--soft btn--sm', type: 'button',
         onclick: () => { onPick?.(c); close(); } }, icon('plus', 13), 'افزودن')
     )));

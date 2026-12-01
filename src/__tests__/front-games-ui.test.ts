@@ -1,10 +1,3 @@
-/**
- * گیت UI میز بازی‌ها — فاز ۱ بازطراحی رابط کاربری بازی درمانی.
- * قفل ساختار تازه در برابر رگرسیون: سلسله‌مراتب کارت، نوار ابزار بانک، دسته‌بندی حوزهٔ
- * شناختی، جزئیات بازی، خلاصهٔ ارسال و وضعیت خالی آموزندهٔ گزارش؛ هم‌زمان نگه‌داشت
- * واژه‌نامهٔ ۱.۲۵.۲۶ («ارسال به دانش‌آموز») و ممنوعیت بازگشت چیدمان‌های بی‌سلسله‌مراتب.
- * منطق/API هرگز این‌جا قفل نمی‌شود — فقط نمایش.
- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -18,7 +11,6 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toContain("label: 'بانک بازی‌ها'");
     expect(gamesView).toContain("label: 'ارسال به دانش‌آموز'");
     expect(gamesView).toContain("label: 'گزارش'");
-    // واژه‌نامهٔ قدیمی ممنوع — در متن UI (رشته‌ها)، نه کامنت‌ها
     expect(gamesView).not.toContain('تجویز تازه');
     expect(gamesView).not.toContain("'تجویز'");
     expect(gamesConsole).not.toMatch(/label: 'تجویز تازه'/);
@@ -30,14 +22,11 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toContain("class: 'gmk-card__facts'");
     expect(gamesView).toContain("class: 'gmk-card__meta'");
     expect(gamesView).toContain("class: 'gmk-card__actions'");
-    // چیدمان قدیمی: card-body با style درون‌خطی در کارت بسته — نباید برگردد
     expect(gamesView).not.toContain("el('div', { class: 'card-body', style: 'display:flex");
   });
 
   test('شناسهٔ بسته هرگز فارسی‌نما نمی‌شود و ایزولهٔ لترال است (رفع سرریز موبایل)', () => {
-    // کلاس ایزولهٔ لترال روی شناسه
     expect(gamesView).toContain("class: 'gmk-id'");
-    // شناسهٔ خام از fa() عبور نمی‌کند (bug ۱.۲۵.۲۶: attention۲)
     expect(gamesView).not.toMatch(/fa\(pkg\.id\)/);
     expect(gamesConsole).not.toMatch(/fa\(rx\.packageId\)/);
   });
@@ -54,9 +43,7 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toContain('DOMAIN_BY_GOAL');
     expect(gamesView).toContain('DOMAIN_ORDER');
     expect(gamesView).toContain('function groupedDeck');
-    // حوزهٔ شناختی از هدف — نه از هیچ فیلد ساختگی
     expect(gamesView).toContain('function domainOf');
-    // سطح دشواری توصیف ساختار است نه قضاوت
     expect(gamesView).toContain('function difficultyOf');
     expect(gamesView).toContain('مرحلهٔ پیشرفتی');
   });
@@ -67,7 +54,6 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toContain('هدف‌های درمانی');
     expect(gamesView).toContain('گروه سنی');
     expect(gamesView).toContain('سطح دشواری');
-    // ارسال از جزئیات با همان مودال رسمی میز (نه مسیر موازی)
     expect(gamesView).toMatch(/prescribeModal\(\{ childId: null, childName: '', onCreated: onDone \}\)/);
   });
 
@@ -77,7 +63,6 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toContain('/retire`');
     expect(gamesView).toContain("params.get('child')");
     expect(gamesView).toContain("isManager()");
-    // مدیریت با rowMenu یکدست — نه دکمه‌های پراکندهٔ قدیمی
     expect(gamesView).toMatch(/rowMenu\(\{ label: 'مدیریت بازی'/);
     expect(gamesView).not.toContain("'بازنشستگی')\n      : null,\n    retired");
   });
@@ -95,7 +80,6 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesConsole).toContain("class: 'gmk-guides'");
     expect(gamesConsole).toContain('چه چیزی گزارش می‌شود');
     expect(gamesConsole).toContain('سه سنجهٔ کیفیت جلسه');
-    // انتخابگر دانش‌آموز حفظ شده
     expect(gamesConsole).toMatch(/renderGamesReportPanel\(container, \{ childId: s\.id/);
   });
 
@@ -103,10 +87,8 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(viewsCss).toContain('.gmk-deck { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }');
     expect(viewsCss).toMatch(/@media \(max-width: 640px\)[\s\S]*\.gmk-deck \{ grid-template-columns: 1fr; \}/);
     expect(viewsCss).toMatch(/\.gmk-toolbar__actions \.btn \{ flex: 1; justify-content: center; \}/);
-    // بهداشت: بدون fallback هگز در گمک
     const gmkBlock = viewsCss.slice(viewsCss.indexOf('میز بازی‌ها (gmk)'));
     expect(gmkBlock).not.toMatch(/var\(--[\w-]+,\s*#/);
-    // کف فونت: هیچ px زیر ۱۲ در گمک (token-محور)
     expect(gmkBlock).not.toMatch(/font-size:\s*\d+px/);
   });
 

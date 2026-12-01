@@ -1,17 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   Service Worker (PWA)
-   سیاست کش، هم‌راستا با _headers:
-     • /assets/img/* و /assets/fonts/* و /assets/help/* → کش-اول (immutable؛ نام یا ?v= ثابت)
-     • /assets/dist/* (باندل نام‌دار boot/chunkها) → شبکه-اول با پشتیبان کش (۱.۲۵.۲۷)
-       چرا نه کش-اول؟ نام hashدار برای «محتوا» تغییرناپذیر است اما برای «موجودیت» نه —
-       بیلد هر انتشار dist را از نو می‌سازد و hashهای قبلی از سرور حذف می‌شوند؛ کش-اول
-       اینجا یعنی کلاینتِ عقب‌مانده به chunkهای 404 ارجاع می‌دهد (رگبار 404 پس از انتشار).
-     • /assets/js/* و /assets/css/*     → شبکه-اول (منبع خام/dev؛ هماهنگی انتشار)
-     • ناوبری‌ها                         → شبکه-اول با بازگشت به پوستهٔ کش‌شده
-     • /api/*                           → هیچ‌گاه دخالت نمی‌شود (هرگز کش نمی‌شود)
-   نسخه‌گذاری: با هر انتشار VERSION را bump کنید تا کش‌های کهنه در activate پاک شوند.
-   ═══════════════════════════════════════════════════════════════ */
-const VERSION = 'v1.27.107';
+const VERSION = 'v1.27.111';
 const CACHE = `shell-${VERSION}`;
 const IMMUTABLE = ['/assets/img/', '/assets/fonts/', '/assets/help/'];
 
@@ -44,10 +31,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/')) return; // دادهٔ زنده — هرگز کش
-  if (url.pathname.startsWith('/downloads/')) return; // مرکز دانلود — بدون کش
+  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/downloads/')) return;
 
-  // ۱) دارایی‌های تغییرناپذیر → کش-اول
   if (IMMUTABLE.some((p) => url.pathname.startsWith(p))) {
     e.respondWith(
       caches.match(req).then((hit) =>
@@ -57,7 +43,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // ۲) favicon و مانیفست → شبکه-اول با پشتیبان کش
   if (url.pathname === '/favicon.png' || url.pathname === '/favicon.svg' || url.pathname === '/manifest.webmanifest') {
     e.respondWith(
       fetch(req)
@@ -67,8 +52,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // ۳) JS/CSS و باندل نام‌دار dist → شبکه-اول (هم‌گامی تضمین‌شده با نسخهٔ زنده؛
-  //    کش فقط پشتیبان آفلاین — پس از انتشار هرگز chunk کهنه سرو نمی‌شود)
   if (url.pathname.startsWith('/assets/js/') || url.pathname.startsWith('/assets/css/') || url.pathname.startsWith('/assets/dist/')) {
     e.respondWith(
       fetch(req)
@@ -78,7 +61,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // ۴) ناوبری‌های SPA → شبکه-اول؛ آفلاین: پوستهٔ کش‌شده
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)

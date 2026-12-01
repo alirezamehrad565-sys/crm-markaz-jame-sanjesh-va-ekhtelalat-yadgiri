@@ -1,27 +1,10 @@
-// scripts/engine/adapter/d1.mjs — shim کامل API ـD1 روی node:sqlite (v1.27.03)
-//
-// زمینه: موتور محلی دسکتاپ از workerd به اجرای in-process باندل‌های همان ورکرها روی Node
-// منتقل شد (issueهای باز upstream workerd#4668/#7581 — کرش init ویندوزی؛ گزارش نصاب واقعی
-// v1.27.0x). بک‌اند همان Hono + D1 است؛ فقط لایهٔ D1 باید روی node:sqlite بنشیند.
-//
-// سطح API مصرفی باندل‌ها (پروب worker/bundle.js و worker/games-bundle.js):
-//   prepare(...).bind(...).all() / .first(col?) / .run()  ·  batch([...])  ·  exec(sql)
-// (raw() مصرف نمی‌شود؛ WebSocket و HTMLRewriter هم در باندل‌ها نیست.)
-// نتایج با همان شکل D1 برگردانده می‌شود: { results, success, meta{changes,last_row_id,duration} }.
 import { DatabaseSync } from 'node:sqlite';
 
-/** سطح مجاز کش PrepareStatement — سقف ساده؛ عبور از آن = تخلیهٔ کامل (دسکتاپ تک‌کاربره) */
 const PREP_CACHE_MAX = 400;
 
-/**
- * یک نمونهٔ D1-سازگار روی فایل SQLite مشخص می‌سازد.
- * همان فایلِ پشتهٔ D1 موتور محلی باز می‌شود (d1SqlitePath — چیدمان عین miniflare)؛
- * پس دادهٔ نصب کارفرما بدون هیچ تبدیلی حفظ می‌ماند.
- */
 export function makeD1(dbPath, { log } = {}) {
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA foreign_keys = ON;');
-  // حالت journal فایل را همان‌طور که workerd/D1 می‌گذاشت نگه می‌داریم (WAL)
   try { db.exec('PRAGMA journal_mode = WAL;'); } catch (e) { log?.(`تغییر journal_mode رد شد: ${e?.message ?? e}`); }
 
   const cache = new Map();
@@ -35,7 +18,6 @@ export function makeD1(dbPath, { log } = {}) {
     return st;
   };
 
-  // D1 مقدار undefined را نمی‌پذیرد → null؛ Uint8Array/ArrayBuffer → Buffer (blob)
   const conv = (v) => {
     if (v === undefined) return null;
     if (v instanceof Uint8Array) return Buffer.from(v.buffer, v.byteOffset, v.byteLength);
@@ -52,7 +34,6 @@ export function makeD1(dbPath, { log } = {}) {
     bind(...args) {
       return new D1PreparedStatement(this.sql, args.map(conv));
     }
-    /** اجرای خام node:sqlite — برای run/batch */
     _raw() {
       return prep(this.sql).run(...this.args);
     }
@@ -89,7 +70,6 @@ export function makeD1(dbPath, { log } = {}) {
 
   return {
     prepare: (sql) => new D1PreparedStatement(sql),
-    /** batch در D1 اتمی است — روی تراکنش واقعی SQLite پیاده شد */
     async batch(statements) {
       const t0 = Date.now();
       db.exec('BEGIN IMMEDIATE');
@@ -99,20 +79,18 @@ export function makeD1(dbPath, { log } = {}) {
         db.exec('COMMIT');
         return out;
       } catch (err) {
-        try { db.exec('ROLLBACK'); } catch { /* بهترین‌تلاش */ }
+        try { db.exec('ROLLBACK'); } catch {}
         throw err;
       }
     },
-    /** exec چند-دستوری (مسیر مایگریشن‌ها) — شکل D1: { count, duration } */
     async exec(sql) {
       const t0 = Date.now();
       db.exec(sql);
       const count = String(sql).split(';').filter((s) => s.trim().length > 0).length;
       return { count, duration: Date.now() - t0 };
     },
-    /** خاموشی تمیز — engine.mjs هنگام چک‌پوینت/ری‌استارت صدا می‌زند */
     close() {
-      try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* بهترین‌تلاش */ }
+      try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch {}
       try { cache.clear(); db.close(); } catch (e) { log?.(`بستن DB رد شد: ${e?.message ?? e}`); }
     },
   };

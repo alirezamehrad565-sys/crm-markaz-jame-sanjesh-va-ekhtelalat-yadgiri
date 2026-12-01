@@ -8,15 +8,10 @@ import { IMPORT_ROWS_MAX } from './registry';
 import { faDigits } from '@core/shared';
 import { createImportService } from './service';
 
-// ─── درون‌ریزی اکسل: مسیرها ───
-//   GET  /api/import/registry            → موجودیت‌های مجاز نقش فعلی + ستون‌ها
-//   POST /api/import/:entity/validate    → وضعیت هر ردیف (افزودن/ویرایش/خطا)
-//   POST /api/import/:entity/commit      → ثبت تراکنشی ردیف‌های معتبر
-// دسترسی نهایی per-entity در سرویس کنترل می‌شود (مدارس: فقط مدیر؛ تقویم اجرایی: مدیر+منشی)
 
 const ImportRowsSchema = z.object({
   rows: z
-    .array(z.record(z.string(), z.unknown())) // zod4 — کلید صریح
+    .array(z.record(z.string(), z.unknown()))
     .min(1, 'هیچ ردیفی برای درون‌ریزی ارسال نشده است')
     .max(IMPORT_ROWS_MAX, `حداکثر ${faDigits(IMPORT_ROWS_MAX)} ردیف در هر بار درون‌ریزی مجاز است`)
 });

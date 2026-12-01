@@ -1,8 +1,3 @@
-// پایش پیشروی SLD: محاسبات خالص پراپ مسیر مداخله (شیب OLS، ملاک تسلط ۸۰٪ دوجلسه‌ای، داوری روند).
-// این فایل هیچ دسترسی به دیتابیس ندارد — همان الگوی report.ts: سرویس رکوردها را می‌دهد، این‌جا فقط محاسبه است.
-// سری ورودی باید صعودی بر اساس takenAt مرتب شده باشد (قرارداد فراخواننده).
-
-// دکترین پایش پیشروی: ملاک تسلط ۸۰٪ و دو جلسهٔ پیاپی (هم‌راستا با معیار تسلط کارت‌های)
 export const PATH_PROBE_DEFAULT_THRESHOLD = 80;
 export const PATH_PROBE_MASTERY_STREAK = 2;
 
@@ -16,8 +11,8 @@ export interface ProbeVerdict {
 export interface ProbeMasteryEvaluation {
   achieved: boolean;
   threshold: number;
-  streak: number;      // طول دنبالهٔ انتهاییِ مقادیر ≥ ملاک
-  sinceAt: string | null; // لحظه‌ای که دنبالهٔ لازم تکمیل شد (takenAt اولین عضو زوج/دنبالهٔ واجد شرط)
+  streak: number;
+  sinceAt: string | null;
 }
 
 export interface ProbePointLike {
@@ -25,8 +20,6 @@ export interface ProbePointLike {
   takenAt: string;
 }
 
-// رگرسیون خطی کمینه‌مربع‌ها روی اندیس‌ها؛ فرمول هم‌ارز olsSlope در progress-report.js
-// (تقسیم بر دامنهٔ اندیس 0..n-1) — n<2 یعنی شیب معنا ندارد و صفر برمی‌گردد.
 export function olsSlopeOf(values: number[]): number {
   const n = values.length;
   if (n < 2) return 0;
@@ -41,8 +34,6 @@ export function olsSlopeOf(values: number[]): number {
   return den ? numr / den : 0;
 }
 
-// تسلط = دنبالهٔ انتهاییِ پراپ‌های ≥ ملاک به بلندی حداقل streakNeeded؛
-// «پیاپی» یعنی همسایگی در سری سنجه (ورودی‌های کنار هم)، نه همسایگی در تقویم.
 export function masteryOf(
   series: ProbePointLike[],
   threshold: number = PATH_PROBE_DEFAULT_THRESHOLD,
@@ -54,16 +45,12 @@ export function masteryOf(
     else break;
   }
   if (streak >= streakNeeded) {
-    // «از چه زمانی»: اولین عضوِ آخرین پنجرهٔ واجد شرط (زوج/دنبالهٔ انتهایی)؛
-    // مثلاً با سه پراپِ ≥ملاک، تسلط از پراپِ دوم تأیید شده است نه سوم.
     const sinceIdx = series.length - streakNeeded;
     return { achieved: true, threshold, streak, sinceAt: series[sinceIdx].takenAt };
   }
   return { achieved: false, threshold, streak, sinceAt: null };
 }
 
-// داوری روند نسبی به دامنهٔ سری است نه مطلق: rel = شیب/دامنه×۱۰۰ (درصدِ پهنای تغییر).
-// با این نسبی‌بودن، هم سری ٪ (دامنهٔ کوچک) و هم واژه در دقیقه (دامنهٔ بزرگ) با یک برش منطقی طبقه‌بندی می‌شوند.
 export function probeVerdictOf(slope: number, span: number, count: number): ProbeVerdict {
   if (count < 2) {
     return {
@@ -120,24 +107,20 @@ export interface ProbeSeriesEvaluation {
   mastery: ProbeMasteryEvaluation;
   latestValue: number | null;
   count: number;
-  // داوری خودکار کنار شیب: قاعدهٔ ۴-نقطه + هشدار سکون با پیشنهاد سه‌گانه
   monitor: ProbeMonitor;
 }
 
-// ─── پایش پیشرفت کامل: قاعدهٔ ۴-نقطه، هشدار سکون، خط هدف ───
 
 export type FourPointKey = 'insufficient' | 'rising' | 'falling' | 'indeterminate';
 
 export interface FourPointEvaluation {
   key: FourPointKey;
   label: string;
-  window: number | null;  // چند نقطهٔ نخست ملاک قرار گرفت (۶ تا ۸)
-  above: number | null;   // چند نقطه از چهار تای آخر بالای خط پایه بود (۰..۴)
-  baseline: number | null; // میانهٔ نیمهٔ اول پنجره
+  window: number | null;
+  above: number | null;
+  baseline: number | null;
 }
 
-// قاعدهٔ ۴-نقطهٔ کتاب‌درسی: چهار دادهٔ آخر از شش تا هشت دادهٔ نخست نسبت به خط پایه (میانهٔ نیمهٔ اول)
-// — سه یا چهار نقطه بالای پایه = صعود، سه یا چهار پایین = نزول، وسط = نامعین
 export function fourPointRuleOf(series: ProbePointLike[]): FourPointEvaluation {
   if (series.length < 6) {
     return { key: 'insufficient', label: 'برای قاعدهٔ ۴-نقطه حداقل شش داده لازم است', window: null, above: null, baseline: null };
@@ -161,10 +144,9 @@ export type StallKey = 'continue' | 'dose' | 'change' | 'none';
 export interface StallJudgement {
   key: StallKey;
   label: string;
-  hint: string; // سه‌گانهٔ ادامه/افزایش دوز/تغییر روش — تصمیم پیشنهادی با دلیل
+  hint: string;
 }
 
-// داوری سکون: ترکیب داوری OLS و قاعدهٔ ۴-نقطه و تسلط — «تصمیم پیشنهادی» می‌دهد، تصمیم نهایی دست درمانگر است
 export function stallJudgementOf(
   verdict: ProbeVerdict,
   fourPoint: FourPointEvaluation,
@@ -183,12 +165,9 @@ export function stallJudgementOf(
   if (verdict.key === 'gradual') {
     return { key: 'continue', label: 'بهبود آرام — ادامه با پایش', hint: `صعود آرام اما پیوسته؛ برنامه ادامه یابد و دوز در بازنگری هفتگی سنجیده شود. ${threeWay}` };
   }
-  // سکون: شیب تقریباً صفر یا نامعین — پیشنهاد پیش‌فرض افزایش دوز پیش از تغییر روش
   return { key: 'dose', label: 'سکون — افزایش دوز', hint: `روند هنوز حرکتی نکرده؛ پیش از تغییر روش، دوز (تعداد/تناوب جلسه و تمرین خانگی) افزایش یابد. ${threeWay}` };
 }
 
-// خط هدف: از خط پایه (اولین پراپ) با گام هفتگی ثابت تا ملاک تسلط در پنجرهٔ پیش‌فرض شش‌هفته‌ای؛
-// برگشتی برای ترسیم روی نمودار موجود — خواندنی، بدون ذخیره.
 export const GOAL_LINE_WINDOW_WEEKS = 6;
 
 export interface GoalLineSpec {
@@ -216,8 +195,6 @@ export function goalLineOf(
   };
 }
 
-// ارزیابی کامل یک سنجه: شیب، داوری، تسلط و آخرین اندازه — سرویس به‌ازای هر metric صدا می‌زند.
-// به‌همراه داوری خودکار قاعدهٔ ۴-نقطه و هشدار سکون (کنار شیب OLS، جانشینش نیست).
 export interface ProbeMonitor {
   fourPoint: FourPointEvaluation;
   stall: StallJudgement;

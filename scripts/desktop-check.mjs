@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// گیت ساختار دسکتاپ (فاز ۱) — سلامت scaffold خط rust بدون نیاز به toolchain Rust
-// استفاده: node scripts/desktop-check.mjs   (npm run desktop:check)
-// بررسی‌ها: فایل‌های الزامی، پارس JSON/Cargo، هم‌گامی نسخه با APP_VERSION،
-// آیکن واقعی (سربرگ ICO)، capabilities، اسکریپت‌های npm، gitignore بیلد.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -16,7 +12,6 @@ const ok = (msg) => lines.push(`✓ ${msg}`);
 const bad = (msg) => { failed = true; lines.push(`✗ ${msg}`); };
 const mustExist = (p, label) => existsSync(p) ? ok(`${label} موجود است`) : bad(`${label} یافت نشد: ${p}`);
 
-// ① فایل‌های الزامی اسکلت
 for (const rel of [
   'desktop/src-tauri/tauri.conf.json', 'desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/build.rs',
   'desktop/src-tauri/src/main.rs', 'desktop/src-tauri/src/lib.rs',
@@ -24,7 +19,6 @@ for (const rel of [
   'desktop/src-tauri/icons/icon.png', 'desktop/README.md', 'docs/rust/design.md', 'docs/rust/phases.md'
 ]) mustExist(path.join(ROOT, rel), rel);
 
-// ② هم‌گامی نسخه — یک شماره، یک حقیقت (D7 design.md)
 const appVersion = readFileSync(path.join(ROOT, 'src', 'core', 'version.ts'), 'utf8')
   .match(/APP_VERSION = '([^']+)'/)?.[1];
 let conf = null;
@@ -40,7 +34,6 @@ cargoVer === appVersion
   ? ok('نسخهٔ Cargo.toml هم‌گام است')
   : bad(`نسخهٔ Cargo.toml (${cargoVer}) با APP_VERSION (${appVersion}) هم‌گام نیست`);
 
-// ③ قراردادهای فاز ۲ + v1.26.0 — صفحهٔ بوت و productName ASCII
 if (conf) {
   conf.build?.frontendDist === 'boot-dist'
     ? ok('frontendDist = boot-dist (صفحهٔ بوت — v1.26.0)')
@@ -68,7 +61,6 @@ try {
   boot.includes('پیام به سازنده')
     ? ok('صفحهٔ بوت: کنش «پیام به سازنده» هست')
     : bad('صفحهٔ بوت: کنش «پیام به سازنده» غایب است');
-  // v1.27.01 — فونت وزیر باید در خود صفحهٔ بوت باندل باشد (نه Tahoma خام و نه CDN آنلاین)
   boot.includes('@font-face') && boot.includes('Vazirmatn') && boot.includes('fonts/vazirmatn-fa-regular.woff2')
     ? ok("صفحهٔ بوت: فونت وزیر متن (@font-face محلی) سیم است")
     : bad('صفحهٔ بوت: فونت وزیر در صفحهٔ بوت نیست — فونت خام Tahoma ممنوع');
@@ -79,7 +71,6 @@ try {
   }
 } catch { bad('صفحهٔ بوت خوانده نشد'); }
 
-// ④ آیکن واقعی (سربرگ ICO: 00 00 01 00) و حجم معنادار
 try {
   const ico = readFileSync(path.join(T, 'icons', 'icon.ico'));
   const magic = ico[0] === 0 && ico[1] === 0 && ico[2] === 1 && ico[3] === 0;
@@ -88,7 +79,6 @@ try {
     : bad(`icon.ico نامعتبر — magic=${magic} size=${ico.length}`);
 } catch { bad('icon.ico خوانده نشد'); }
 
-// ⑤ capabilities — پنجرهٔ main + هستهٔ مجوزها
 try {
   const cap = JSON.parse(readFileSync(path.join(T, 'capabilities', 'default.json'), 'utf8'));
   cap.windows?.includes('main') && cap.permissions?.includes('core:default')
@@ -96,7 +86,6 @@ try {
     : bad('capabilities: پنجرهٔ main یا core:default غایب است');
 } catch { bad('capabilities/default.json پارس نشد'); }
 
-// ⑥ اسکریپت‌های npm + gitignore بیلد Rust
 const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 pkg.scripts?.['desktop:check']
   ? ok('npm run desktop:check سیم‌کشی شده است')
@@ -106,8 +95,6 @@ gitignore.includes('desktop/src-tauri/target/')
   ? ok('gitignore بیلد Rust را پوشش می‌دهد')
   : bad('.gitignore شامل desktop/src-tauri/target/ نیست');
 
-// ⑦ rust-f13 + v1.27.۰۳ — رانتایم نصاب: سایدکار node پین‌شده + باندل engine-server + بوت lib.rs
-// (workerd فقط موتور «توسعه» است — در نصاب دیگر هیچ نقشی ندارد)
 try {
   const installedW = JSON.parse(readFileSync(path.join(ROOT, 'node_modules', 'workerd', 'package.json'), 'utf8')).version;
   installedW === PINNED_WORKERD_VERSION
@@ -122,9 +109,6 @@ try {
   conf?.bundle?.resources?.includes('resources/engine/**/*')
     ? ok('resources = resources/engine/**/* در tauri.conf')
     : bad('resources = resources/engine/**/* در tauri.conf نیست');
-  // v1.27.۰۵ — manifest رانتایم باید داخل resources/engine نوشته شود (با glob resources شحنه
-  // می‌شود) و مونتاژ باید فیلدهای engineServer و nodeVersion را بنویسد — PRECHECK پوستهٔ Rust
-  // (engine.rs) در بوت هش سه فایل رانتایم و نسخهٔ سایدکار node را با این فیلدها تطبیق می‌دهد.
   const cfgSrc = readFileSync(path.join(ROOT, 'scripts', 'desktop', 'config.mjs'), 'utf8');
   cfgSrc.includes("manifest: path.join(tauri, RESOURCES_ENGINE_DIR, MANIFEST_NAME)")
     ? ok('config.mjs: manifest داخل resources/engine نوشته می‌شود — نصاب آن را شحنه می‌کند')
@@ -152,12 +136,9 @@ try {
     ? ok('cf_deploy.rs (ماژول کلادفلر) موجود است')
     : bad('cf_deploy.rs نیست — ماژول کلادفلر v1.26.0 غایب است');
   const engineSrc = readFileSync(path.join(T, 'src', 'engine.rs'), 'utf8');
-  // v1.27.۰۴ — قرارداد spawn ضد-EISDIR: main نسبی + cwd صریح + پیش‌بازرسی + لاگ خط فرمان
   for (const t of ['find_node_binary', 'engine-config.json', 'engine.log', '--engine', 'adapter', 'CREATE_NO_WINDOW', 'current_dir', 'Result<PathBuf, String>', 'نصب رانتایم ناقص']) {
     engineSrc.includes(t) ? ok(`engine.rs: ${t.replace('Result<PathBuf, String>', 'find_node_binary → Result')} سیم است`) : bad(`engine.rs: ${t} غایب است`);
   }
-  // M4 — سلامت مستقل Games Worker: پروب جداگانهٔ gamesPort در حلقهٔ نگهبان + سیاست Degraded
-  // (۳ دَور پیاپی با اپ سالم → Degraded؛ ~۶ دَور → ری‌استارت یک‌باره) + رویداد/فاز تازه در lib.rs
   engineSrc.includes('GAMES_DEGRADED_ROUNDS') && engineSrc.includes('GAMES_RESTART_ROUNDS') && engineSrc.includes('health_once(games_port)')
     ? ok('engine.rs: پروب مستقل بازی‌ها + سیاست DEGRADED (M4) سیم است')
     : bad('engine.rs: پروب مستقل بازی‌ها/سیاست DEGRADED (M4) غایب است');
@@ -179,8 +160,6 @@ try {
   bad(`بخش rust-f13 خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑧ v1.27.۰۳ — موتور درون‌پروسه‌ای (adapter): shim D1 روی node:sqlite + سرورهای HTTP در همین
-// فرایند + قرارداد engine-config.json — ریشهٔ کرش ویندوزی (باینری بومی workerd) از مسیر حذف شد.
 try {
   mustExist(path.join(ROOT, 'scripts/engine/adapter/server.mjs'), 'adapter/server.mjs');
   mustExist(path.join(ROOT, 'scripts/engine/adapter/d1.mjs'), 'adapter/d1.mjs');
@@ -189,7 +168,6 @@ try {
     d1.includes(t) ? ok(`d1.mjs: ${t.replace("'node:sqlite'", 'node:sqlite')} سیم است`) : bad(`d1.mjs: ${t} غایب است`);
   }
   const srv = readFileSync(path.join(ROOT, 'scripts', 'engine', 'adapter', 'server.mjs'), 'utf8');
-  // ۱.۲۷.۲۱ — پین بایند به‌روز شد: از ۱.۲۷.۱۸ بایند از پارامتر host می‌آید (engine.rs پاس می‌دهد 0.0.0.0)
   for (const t of ['startAdapterEngine', 'serveStatic', 'createServer', 'srv.listen(p, host', 'CLINIC_NAME', 'AUTH_SECRET', 'LAN_INFO']) {
     srv.includes(t) ? ok(`server.mjs: ${t} سیم است`) : bad(`server.mjs: ${t} غایب است`);
   }
@@ -206,9 +184,6 @@ try {
   es.includes('startAdapterEngine') && es.includes('engine-config.json')
     ? ok('باندل engine-server موتور adapter را در خود دارد')
     : bad('باندل engine-server کهنه است — build:engine-server را دوباره بزنید');
-  // v1.27.۰۵ — تک‌بوت: گارد «اجرای مستقیم» engine.mjs در باندل باید خاموش باشد؛ وگرنه در posix
-  // file://argv[1] با import.meta.url باندل تصادفی برابر می‌شود و runEngine دو بار می‌گشت
-  // (دو موتور در یک پروسه — یافتهٔ installer-sim؛ روی ویندوز ورود بی‌شرط تنها بوت‌کننده است).
   const bes = readFileSync(path.join(ROOT, 'scripts', 'build-engine-server.mjs'), 'utf8');
   em.includes("typeof IS_ENGINE_BUNDLE === 'undefined'") && bes.includes("IS_ENGINE_BUNDLE: 'true'")
     ? ok('تک‌بوت: گارد اجرای مستقیم در باندل با IS_ENGINE_BUNDLE خاموش می‌شود')
@@ -217,7 +192,6 @@ try {
   smoke.includes('SMOKE_ENGINE') && smoke.includes('--engine')
     ? ok('engine-smoke: گیت دوهاته workerd/adapter سیم است')
     : bad('engine-smoke: حالت adapter سیم نیست');
-  // M4 — پروب مستقل gamesPort در smoke (هر دو حالت workerd/adapter) + گوش‌دادن بنر Degraded در پنل سلامت
   smoke.includes('سلامت مستقل gamesPort')
     ? ok('engine-smoke: پروب مستقل gamesPort در هر دو حالت سیم است (M4 — پاریتی ۲۸/۲۸)')
     : bad('engine-smoke: پروب مستقل gamesPort (M4) غایب است');
@@ -229,9 +203,6 @@ try {
   bad(`گیت adapter خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑨ v1.27.۰۳ — نصاب: سایدکار node از nodejs.org رسمی + حذف قطعی redist و هوک VC++
-// (گزارش کارفرما: redist سیستمش 14.52 تازه‌تر از نسخهٔ بسته بود — دانگرید رد شد؛ کرش هم
-// باقی بود → راه‌حل درست حذف وابستگی بومی بود نه تعویض redist)
 try {
   const bir = readFileSync(path.join(ROOT, 'scripts', 'desktop', 'build-installer-runtime.mjs'), 'utf8');
   bir.includes('nodejs.org/dist/') && bir.includes('PINNED_NODE_VERSION') && bir.includes('nodeSidecarFileName')
@@ -243,8 +214,6 @@ try {
   bir.includes('vc_redist') || bir.includes('aka.ms')
     ? bad('مونتاژ رانتایم هنوز redist دارد — باید حذف شده باشد')
     : ok('redist از مونتاژ رانتایم حذف شده است');
-  // ⑨-الف v1.27.۱۲ — قلاب نصاب فقط «بستن موتور جامانده» است؛ نصب VC++/redist در هوک همچنان ممنوع
-  // (نیت پین قدیمی حفظ شده: redist سیستم کارفرما تازه‌تر از بسته بود — هیچ نصب VC++ی نباید برگردد)
   const hookPath = path.join(T, 'installer-hooks.nsh');
   const hasHook = existsSync(hookPath);
   const hookText = hasHook ? readFileSync(hookPath, 'utf8') : '';
@@ -269,14 +238,8 @@ try {
   bad(`گیت سایدکار node خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑩ v1.27.۰۵ — گیت قرارداد مسیر رانتایم: تیپل نصاب lib.rs ↔ مونتاژ (کلاس خطای نسخهٔ بستهٔ ۱.۲۷.۰۴).
-// ریشهٔ آن خطا: شاخهٔ نصاب lib.rs دنبال central/worker.js و central/games.js بود در حالی که
-// مونتاژ باندل‌های موتور را در bundles/ می‌گذارد — و هیچ آزمونی این قرارداد را نمی‌پوشاند.
-// از این پس: پین رشته‌ای دو سمت + شبیه‌ساز بوت که مسیرها را از خود lib.rs استخراج می‌کند
-// (installer-sim.mjs) — هر ناهم‌گامی آینده همین‌جا قرمز می‌شود، نه روی ماشین کارفرما.
 try {
   const libSrc5 = readFileSync(path.join(T, 'src', 'lib.rs'), 'utf8');
-  // کامنت‌های تاریخی (مثل شرح خطای ۱.۲۷.۰۴) مسیرهای کهنه را یاد می‌کنند — فقط کد باید سنجیده شود
   const libCode5 = libSrc5.replace(/\/\/[^\n]*/g, '');
   libCode5.includes('engine_res.join("bundles/worker.js")') && libCode5.includes('engine_res.join("bundles/games.js")')
     ? ok('lib.rs: تیپل نصاب به bundles/ اشاره می‌کند (هم‌گام با مونتاژ)')
@@ -303,10 +266,6 @@ try {
   bad(`گیت قرارداد رانتایم خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑪ پین‌های P2 — چرخش لاگ (ریسک ۹) + تکی‌نمونه/ثبت نصب (ریسک ۱۰ و ردیف ۱۱) + cargo test در CI
-// + drill خرابی هش: شبیه‌ساز دوم با --corrupt (دو فراخوانی پشت‌سرهم — عادی در ⑩، drill این‌جا).
-// پین‌ها سخت و کامل‌اند: تا merge سه تغییر هم‌زمان (engine.rs / lib.rs / Cargo.toml) قرمزند و
-// بعد از merge هر سه باید همه سبز شوند — گارد موقت/هشدارِ نرم عمداً ندارد.
 try {
   const engineSrc11 = readFileSync(path.join(T, 'src', 'engine.rs'), 'utf8');
   engineSrc11.includes('rotate_engine_log')
@@ -326,7 +285,6 @@ try {
   wf11.includes('cargo test --all-targets')
     ? ok('CI دسکتاپ: گام cargo test --all-targets سیم است')
     : bad('CI دسکتاپ: cargo test --all-targets در گردش‌کار نیست');
-  // drill خرابی — شبیه‌ساز با --corrupt: گیت هش باید دام را بگیرد (exit≠0 → قرمز)
   const simC = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'desktop', 'installer-sim.mjs'), '--corrupt'], {
     cwd: ROOT, encoding: 'utf8', timeout: 120_000,
   });
@@ -338,11 +296,6 @@ try {
   simC.status === 0
     ? ok('drill خرابی: شبیه‌ساز --corrupt سبز است — گیت هش دام را گرفت')
     : bad(`drill خرابی قرمز است (exit=${simC.status}) — گیت هش از خرابی گذشت یا drill شکست خورد`);
-  // فاز A — قرارداد وضعیت/ری‌استارت موتور در دسکتاپ (تغییرات هم‌زمان عامل R و عامل F):
-  // پین‌های زیر سخت‌اند (رشتهٔ دقیق) و تا merge دو عامل قرمزند — قرمزیِ آن‌ها در این مرحله انتظار است.
-  // تنها استثنا: پین capabilities «نرم هوشمند» است؛ چون نام دقیق مجوز فرمان‌های تازه در الگوی
-  // Tauri v2 هنوز قطعی نیست (allow-engine-status یا allow_engine_status — با خط‌تیره یا زیرخط)،
-  // حضور یکی از دو الگوی engine-status / engine_status پس از merge عامل R کافی است.
   for (const t of ['engine_status', 'engine_restart', 'open_data_dir', 'engine:status']) {
     libSrc11.includes(t)
       ? ok(`lib.rs: ${t} سیم است (فاز A — فرمان/رویداد موتور)`)
@@ -367,13 +320,9 @@ try {
     ? ok('capabilities: مجوز فرمان‌های موتور (engine_status یا engine-status) ثبت شده است (فاز A)')
     : bad('capabilities/default.json مجوز فرمان‌های موتور را ندارد — پس از merge عامل R باید الگوی allow-engine-status یا allow_engine_status در permissions باشد (پین نرم هوشمند فاز A: یکی از دو الگو کافی است)');
 
-  // فاز B — قرارداد هم‌گامی دوسویهٔ میز↔ابر «instance-sync» (سند §۲-۴/§۲-۵؛ تغییرات هم‌زمان
-  // سه عامل: بک‌اند instance-sync / پوستهٔ Rust / فرانت پنل سلامت). پین‌های زیر سخت‌اند و
-  // تا merge عامل‌های موازی قرمزند — قرمزیِ آن‌ها در این مرحله انتظار است و پس از merge
-  // هر سه باید همه سبز شوند. عمداً هیچ پین نرم/هشدارِ موقتی این‌جا نیست.
   const pinB = (file, tokens, label) => {
     let src = null;
-    try { src = readFileSync(file, 'utf8'); } catch { /* غایب — پیام پایین */ }
+    try { src = readFileSync(file, 'utf8'); } catch {}
     if (src === null) {
       bad(`${label} یافت نشد: ${file} (فاز B — تا merge عامل موازی)`);
       return;
@@ -387,8 +336,6 @@ try {
   const IS_DIR = path.join(ROOT, 'src', 'application', 'instance-sync');
   pinB(path.join(IS_DIR, 'service.ts'), ['rowWinner', 'instanceState'], 'instance-sync/service.ts');
   pinB(path.join(IS_DIR, 'tables.ts'), ['SYNC_TABLES'], 'instance-sync/tables.ts');
-  // ③ مایگریشن هم‌گامی — کشف داینامیک با readdirSync (الگوی apply-migrations): پین به شمارهٔ
-  // مایگریشن گره نمی‌خورد؛ نام فایل (با شماره) در پیام می‌آید تا قرمزی قابل ردیابی باشد.
   try {
     const migDir = path.join(ROOT, 'migrations');
     const migFiles = readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort();
@@ -411,22 +358,16 @@ try {
   pinB(path.join(IS_DIR, '__tests__', 'two-instance-sync.test.ts'), ['rowWinner'], 'آزمون two-instance-sync.test.ts');
   pinB(path.join(ROOT, 'worker', 'central-bundle.js'), ['instance-sync'], 'worker/central-bundle.js');
 
-  // فاز C — ویزارد «پیکربندی اولیه اتصال ابری» (سند §۲-۵/§۶ فاز C؛ عامل فرانت): پین‌های سخت
-  // رشته‌ای — هم‌الگوی pinB فاز B. view تازهٔ ویزارد + روت/بنر/هدایت اولین اجرا در app.js +
-  // لینک پانویس boot-dist در حالت «موتور آماده» + آزمون خالص. عمداً فقط همین پین‌ها — هیچ چیز دیگر.
   pinB(path.join(ROOT, 'public', 'assets', 'js', 'views', 'cloud-setup.js'), ['cloudSetupView', 'provision'], 'cloud-setup (ویزارد فاز C)');
   pinB(path.join(ROOT, 'public', 'assets', 'js', 'app.js'), ['/#/cloud-setup'], 'app.js (روت/بنر فاز C)');
   pinB(path.join(ROOT, 'desktop', 'src-tauri', 'boot-dist', 'index.html'), ['پیکربندی اتصال ابری'], 'boot-dist (لینک فاز C)');
   pinB(path.join(ROOT, 'src', '__tests__', 'front-cloud-setup.test.ts'), ['cloudSetupView'], 'آزمون front-cloud-setup.test.ts');
 
-  // فاز D — OTA (سند §۳): پین‌های سخت کانال دستی + قاعدهٔ سخت dataDir — هم‌الگوی پین‌های فاز B/C
   pinB(path.join(T, 'src', 'lib.rs'), ['tauri_plugin_updater', 'check_updates', 'open_release_page'], 'lib.rs (فاز D — OTA)');
   pinB(path.join(T, 'Cargo.toml'), ['tauri-plugin-updater'], 'Cargo.toml (فاز D — updater)');
   pinB(path.join(ROOT, 'public', 'assets', 'js', 'views', 'health-panel.js'), ['updateCheckView', 'بررسی نسخهٔ تازه'], 'health-panel (فاز D — کانال دستی)');
   pinB(path.join(ROOT, 'src', '__tests__', 'front-updater.test.ts'), ['updateCheckView'], 'آزمون front-updater.test.ts');
   pinB(path.join(ROOT, 'scripts', 'make-latest-json.mjs'), ['latest.json', 'windows-x86_64'], 'make-latest-json.mjs');
-  // قاعدهٔ سخت D-۴ — پیکرهٔ فرمان‌های ارتقا هرگز به dataDir اشاره نمی‌کند
-  // (نصاب per-user NSIS فقط شاخهٔ برنامه را لمس می‌کند؛ dataDir بیرون شاخهٔ نصب است)
   const updSrc = readFileSync(path.join(T, 'src', 'lib.rs'), 'utf8');
   const updFn = updSrc.slice(updSrc.indexOf('async fn check_updates'), updSrc.indexOf('pub fn run()'));
   if (/data_dir|dataDir|DATA_DIR/i.test(updFn)) bad('قاعدهٔ سخت فاز D: کد ارتقا به dataDir اشاره دارد');
@@ -434,9 +375,6 @@ try {
   bad(`گیت پین‌های P2 خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑫ v1.27.۱۳ — پایانهٔ قابلیت‌های موتور (P0-1 ممیزی §۱): مسیر عمومی /api/engine/capabilities —
-// نسخهٔ باندل + نقشهٔ api؛ مصرف پوسته/صفحهٔ بوت/پنل سلامت. پین‌ها سخت‌اند: رشتهٔ مسیر هم در
-// منبع TS هم در باندل worker (بازساخت الزامی) + آزمون e2e + مصرف فرانت + آزمون آن.
 try {
   mustExist(path.join(ROOT, 'src', 'application', 'engine-capabilities', 'routes.ts'), 'engine-capabilities/routes.ts');
   mustExist(path.join(ROOT, 'src', 'application', 'engine-capabilities', 'index.ts'), 'engine-capabilities/index.ts');
@@ -444,7 +382,7 @@ try {
   capsSrc.includes("'/api/engine/capabilities'") && capsSrc.includes('APP_VERSION')
     ? ok('پایانهٔ قابلیت‌ها: مسیر عمومی با APP_VERSION منبع یکتا سیم است')
     : bad('engine-capabilities/routes.ts: مسیر/APP_VERSION غایب است');
-  const routingSrc = readFileSync(path.join(ROOT, 'src', 'application', 'api-routing', 'routes.ts'), 'utf8'); // ۱.۲۷.۸۰ — رجیستری مسیرها به routes.ts منتقل شد (architecture-001)
+  const routingSrc = readFileSync(path.join(ROOT, 'src', 'application', 'api-routing', 'routes.ts'), 'utf8');
   routingSrc.includes('registerEngineCapabilitiesRoutes')
     ? ok('api-routing: ثبت پایانهٔ قابلیت‌ها سیم است (ناحیهٔ عمومی — پیش از گیت auth)')
     : bad('api-routing: registerEngineCapabilitiesRoutes غایب است');
@@ -462,9 +400,6 @@ try {
   bad(`گیت پایانهٔ قابلیت‌ها خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑬ v1.27.۱۳ — خودآزمایی بوت (P0-2 ممیزی §۲): appVersion در manifest نصاب + وارسی در
-// PRECHECK پوسته + engineVersion در قرارداد وضعیت + یادداشت صفحهٔ بوت. ناسازگاری رو به جلو
-// (manifest کهنه بدون appVersion) با آزمون ⑩ engine.rs قفل شده است — پین‌ها سخت‌اند.
 try {
   const bir13 = readFileSync(path.join(ROOT, 'scripts', 'desktop', 'build-installer-runtime.mjs'), 'utf8');
   bir13.includes('appVersion')
@@ -491,9 +426,6 @@ try {
   bad(`گیت خودآزمایی بوت خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑭ v1.27.۱۳ — Windows Job Object (P0-3 ممیزی §۳): پایان «موتور جامانده» — کودک در Job با
-// KILL_ON_JOB_CLOSE؛ FFI خالص بدون crate تازه (قاعدهٔ Cargo). کامپایل ویندوز در CI؛ جاب
-// لینوکسی CI این ماژول را نمی‌بیند (cfg(windows)) و بدون آن کامپایل می‌شود.
 try {
   mustExist(path.join(T, 'src', 'job_object.rs'), 'job_object.rs');
   const jobSrc = readFileSync(path.join(T, 'src', 'job_object.rs'), 'utf8');
@@ -515,7 +447,6 @@ try {
   bad(`گیت Job Object خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑮ گیت زبان کاربر — اسکن رشته‌های رندرشوندهٔ UI (روایت بازآرایی / ژاژخان فنی / توکن ممنوعه)
 try {
   const { spawnSync: ss15 } = await import('node:child_process');
   const r15 = ss15(process.execPath, [path.join(ROOT, 'scripts', 'ui-voice-check.mjs')], { timeout: 60_000, encoding: 'utf8' });
@@ -525,7 +456,6 @@ try {
   bad(`اجرای گیت زبان کاربر خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑯ گیت کنتراست AA — جفت‌های توکن رنگی در هر دو تم (۴٫۵ متن عادی / ۳ مؤلفه و مرز)
 try {
   const { spawnSync: ss16 } = await import('node:child_process');
   const r16 = ss16('node', [path.join(ROOT, 'scripts', 'contrast-check.mjs')], { timeout: 60_000, encoding: 'utf8' });
@@ -535,7 +465,6 @@ try {
   bad(`اجرای گیت کنتراست خطا داد: ${e instanceof Error ? e.message : String(e)}`);
 }
 
-// ⑰ گیت ضد-AI-slop — اموجی تزئینی در اسناد/کامنت‌ها و متا-اشاره ممنوع (۱.۲۷.۸۵ — sdt162)
 try {
   const { spawnSync: ss17 } = await import('node:child_process');
   const r17 = ss17('node', [path.join(ROOT, 'scripts', 'check-ai-slop.mjs')], { timeout: 60_000, encoding: 'utf8' });

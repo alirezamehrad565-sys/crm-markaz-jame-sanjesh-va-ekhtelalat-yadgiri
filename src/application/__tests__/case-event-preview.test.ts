@@ -1,18 +1,3 @@
-/**
- * ۱.۲۵.۸۱ — گیت «پیش‌نمایش از نگاه خانواده» (خواست کارفرما):
- * «یه گزینه پیش‌نمایش تو پرسشنامه‌ها بزار؛ همکار با کلیک روش ببینه خانواده دقیقاً چی می‌بینه،
- * بعد از پر کردنش چه جوابی میده، و این نتایج امتحانی جایی ذخیره نشه».
- *
- * قراردادهای پین‌شده در این آزمون:
- * ① POST /public/case-events/preview → صفحهٔ عین فرم خانواده (بنر زرد «هیچ پاسخی ذخیره
- *   نمی‌شود» + همهٔ آیتم‌ها) — برای تعریف ۱۰۰ ایتمی هم بدون ریزش.
- * ② POST /public/case-events/preview/analyze → تحلیل = دقیقاً همان شیء analyzeChecklist/
- *   buildSummary که در مسیر واقعی fillByFamily به ستون analysis پرونده می‌نشیند.
- * ③ «جایی ذخیره نشه» — شمارش case_events / audit_log / case_event_types پیش و پس از
- *   پیش‌نمایش و تحلیل باید کلاً یکسان بماند: هیچ نوشتنی، نه دیتا نه سونامه.
- * ④ توکن نشست در بدنه (مسیر /public سرِتیتِ هدر Authorization است) — بدون توکن ۴۰۱،
- *   نقش ناظر ۴۰۳، تعریف ناقص ۴۰۰ با پیام فارسی.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, loginToken, type TestApp } from '../../test/harness';
 import { createDb } from '@core/db';
@@ -82,7 +67,7 @@ describe('پیش‌نمایش از نگاه خانواده — رندر، تحل
     const html = await res.text();
     expect(html).toContain('هیچ پاسخی جایی ذخیره نمی‌شود');
     expect(html).toContain('پرسش‌نامهٔ پیش‌نمایش — رفتار کودک');
-    expect(html).toContain('آیتم شمارهٔ 1'); // برچسب عین تعریف همکار — esc بدون تبدیل رقم
+    expect(html).toContain('آیتم شمارهٔ 1');
     expect((html.match(/class="item"/g) ?? []).length).toBe(6);
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
@@ -101,7 +86,7 @@ describe('پیش‌نمایش از نگاه خانواده — رندر، تحل
   it('② تحلیل پیش‌نمایش = دقیقاً همان شیء مسیر واقعی fillByFamily', async () => {
     const def = previewDefinition(6);
     const answers: Record<string, number> = {};
-    for (let i = 0; i < 6; i++) answers[`it_${i}`] = i % 2 === 0 ? 3 : 1; // جمع نمره = 9
+    for (let i = 0; i < 6; i++) answers[`it_${i}`] = i % 2 === 0 ? 3 : 1;
     const res = await analyzePost(A, { token, definition: def, answers });
     expect(res.status).toBe(200);
     const body = JSON.parse(await res.text()) as { ok: boolean; analysis: Record<string, unknown>; summary: string; payload: Record<string, { value: string; label: string }> };
@@ -140,7 +125,7 @@ describe('پیش‌نمایش از نگاه خانواده — رندر، تحل
   });
 
   it('④ب — تعریف ناقص ۴۰۰ با پیام فارسی و هدایت به ذخیره در فرم‌ساز', async () => {
-    const broken = { ...previewDefinition(3), title: 'x' }; // عنوان زیر حداقل ۲ نویسه
+    const broken = { ...previewDefinition(3), title: 'x' };
     const res = await formPost(A, new URLSearchParams({ definition: JSON.stringify(broken), token }));
     expect(res.status).toBe(400);
     const html = await res.text();

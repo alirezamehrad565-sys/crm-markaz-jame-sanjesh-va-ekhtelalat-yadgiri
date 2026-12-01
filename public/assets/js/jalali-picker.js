@@ -54,14 +54,14 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
     class: 'jdate__iconbtn',
     'aria-label': 'باز کردن تقویم',
     'aria-haspopup': 'dialog',
-    'aria-expanded': 'false', /* S3-26 */
+    'aria-expanded': 'false',
     onclick: (e) => { e.stopPropagation(); togglePop(); }
   }, icon('calendar', 16));
 
   const root = el('div', { class: 'jdate' }, el('div', { class: 'jdate__row' }, calBtn, field), hiddenInput);
-  const err = el('div', { class: 'jdate__err', role: 'status', 'aria-live': 'polite' }); /* S3-27/S8-35: پیام خطا، نه فقط حاشیهٔ قرمز */
+  const err = el('div', { class: 'jdate__err', role: 'status', 'aria-live': 'polite' });
   root.appendChild(err);
-  const setInvalid = (on) => { /* aria-invalid همراه کلاس */
+  const setInvalid = (on) => {
     field.classList.toggle('is-invalid', on);
     if (on) {
       field.setAttribute('aria-invalid', 'true');
@@ -74,7 +74,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
 
   function setYmd(ymd, silent = false) {
     hiddenInput.value = ymd || '';
-    setInvalid(false); /* */
+    setInvalid(false);
     if (ymd) {
       field.value = displayOfStored(ymd);
       field.classList.remove('is-empty');
@@ -86,7 +86,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
   }
 
   let pop = null;
-  let view = null; // {jy, jm} ماه در حال نمایش
+  let view = null;
 
   const jOf = (ymd) => {
     const [gy, gm, gd] = ymd.split('-').map(Number);
@@ -97,11 +97,10 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
     pop?.remove();
     pop = null;
     document.removeEventListener('mousedown', outside, true);
-    document.removeEventListener('keydown', popEsc, true); /* S3-26/S8-34 */
+    document.removeEventListener('keydown', popEsc, true);
     calBtn.setAttribute('aria-expanded', 'false');
   }
 
-  /* S3-26/S8-34: Escape پاپ‌آور را می‌بندد، نه کل مودال */
   function popEsc(e) {
     if (e.key !== 'Escape') return;
     e.preventDefault();
@@ -143,7 +142,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
     const yearSel = el('select', { class: 'select jdate__sel jdate__sel--year', 'aria-label': 'سال' });
     const tJ = jOf(today);
     const sJ = selected ? jalaliPartsOfStored(selected) : null;
-    const minJy = Math.min(tJ.jy - 80, view.jy, sJ ? sJ.jy : view.jy); /* S8-37: اسناد آرشیوی قدیمی‌تر */
+    const minJy = Math.min(tJ.jy - 80, view.jy, sJ ? sJ.jy : view.jy);
     const maxJy = Math.max(tJ.jy + 2, view.jy, sJ ? sJ.jy : view.jy);
     for (let y = maxJy; y >= minJy; y -= 1) yearSel.appendChild(el('option', { value: String(y) }, fa(y)));
     yearSel.value = String(view.jy);
@@ -173,7 +172,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
 
     const g = toGregorian(view.jy, view.jm, 1);
     const firstYmd = `${g.gy}-${String(g.gm).padStart(2, '0')}-${String(g.gd).padStart(2, '0')}`;
-    const offset = iranianWeekdayOfYmd(firstYmd); // 0=شنبه
+    const offset = iranianWeekdayOfYmd(firstYmd);
     const len = jalaliMonthLength(view.jy, view.jm);
 
     const cells = [];
@@ -186,7 +185,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
       cells.push(el('button', {
         type: 'button',
         class: `jdate__day${isToday ? ' is-today' : ''}${isSel ? ' is-selected' : ''}`,
-        'aria-label': `${fa(d)} ${JALALI_MONTHS[view.jm - 1]} ${fa(view.jy)}${isToday ? ' — امروز' : ''}${isSel ? ' — انتخاب‌شده' : ''}`, /* S3-28/S8-36 */
+        'aria-label': `${fa(d)} ${JALALI_MONTHS[view.jm - 1]} ${fa(view.jy)}${isToday ? ' — امروز' : ''}${isSel ? ' — انتخاب‌شده' : ''}`,
         'aria-pressed': String(isSel),
         onclick: () => pick(ymd)
       }, fa(d)));
@@ -216,7 +215,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
   }
 
   field.addEventListener('input', () => {
-    setInvalid(false); /* */
+    setInvalid(false);
     field.classList.toggle('is-empty', field.value.trim() === '');
     if (pop) {
       const ymd = parseJalaliInput(field.value);
@@ -232,16 +231,16 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
 
   field.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    e.preventDefault(); // فرم مودال submit نشود
+    e.preventDefault();
     e.stopPropagation();
     const raw = field.value.trim();
     if (!raw) {
       if (allowClear) { setYmd(''); closePop(); field.blur(); }
-      else setInvalid(true); /* */
+      else setInvalid(true);
       return;
     }
     const ymd = parseJalaliInput(raw);
-    if (!ymd) { setInvalid(true); return; } /* */
+    if (!ymd) { setInvalid(true); return; }
     setYmd(ymd);
     closePop();
     field.blur();
@@ -249,13 +248,13 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
 
   field.addEventListener('blur', () => {
     const raw = field.value.trim();
-    if (!raw) { setYmd(hiddenInput.value || '', true); return; } // برگشت به آخرین مقدار معتبر
+    if (!raw) { setYmd(hiddenInput.value || '', true); return; }
     const ymd = parseJalaliInput(raw);
     if (ymd) {
       if (ymd !== hiddenInput.value) setYmd(ymd);
     } else {
       setYmd(hiddenInput.value || '', true);
-      setInvalid(true); /* پیام دارد و ۱٫۵ ثانیه پاک نمی‌شود */
+      setInvalid(true);
     }
   });
 

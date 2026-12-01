@@ -63,7 +63,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(ev.status).toBe('completed');
     expect(ev.typeTitle).toContain('ارزیابی عملکردی توانبخشی ذهنی');
     expect(ev.analysis?.band).toBe('نیاز به مداخلهٔ همه‌جانبهٔ ذهنی');
-    expect(ev.analysis?.score).toBe(1); // فقط flex=1 در انتظار
+    expect(ev.analysis?.score).toBe(1);
     expect(ev.analysis?.maxScore).toBe(6);
     expect(ev.analysis?.answered).toBe(6);
     expect(ev.analysis?.flags?.some((f) => f.key === 'att_sus')).toBe(true);
@@ -74,8 +74,8 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(ev.payload?.fx_att_sus_band.value).toBe('ضعف آشکار');
     expect(ev.payload?.fx_att_sus_prompt.value).toBe('راهنمای کلامی');
     expect(ev.payload?.fx_wm_prompt.value).toBe('لمسی جزئی');
-    expect(ev.payload?.fx_ps_band.value).toBe('مرزی'); // پازل ۷ → مرزی
-    expect(ev.payload?.fx_flex_band.value).toBe('در انتظار'); // ۱ کمک → در انتظار
+    expect(ev.payload?.fx_ps_band.value).toBe('مرزی');
+    expect(ev.payload?.fx_flex_band.value).toBe('در انتظار');
     expect(ev.payload?.chip_metric_1.value).toContain('۳');
     expect(ev.payload?.chip_band).toEqual({ value: 'نیاز به مداخلهٔ همه‌جانبهٔ ذهنی', label: 'باند کلی' });
     expect(ev.payload?.norm_fa.value).toContain('ot-cog-07');
@@ -108,7 +108,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(ev.analysis?.band).toBe('نیم‌رخ پایه در انتظار');
     expect(ev.analysis?.score).toBe(6);
     expect(ev.analysis?.flags).toBeUndefined();
-    expect(ev.payload?.advice_1).toBeUndefined(); // حیطهٔ مرزی/ضعیف نیست
+    expect(ev.payload?.advice_1).toBeUndefined();
     expect(ev.payload?.fx_ps_band.value).toBe('در انتظار');
   });
 
@@ -131,7 +131,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
 
   it('حیطهٔ جا / خارج از قلم‌رو / راهنمای نامعتبر → ۴۰۰ فارسی و بدون رکورد', async () => {
     const before = fxCount(A);
-    const missing = await postFx({ d_att_sus: 10, d_wm: 4, d_inh: 1, d_flex: 0, d_ps: 9 }); // d_att_sel جا
+    const missing = await postFx({ d_att_sus: 10, d_wm: 4, d_inh: 1, d_flex: 0, d_ps: 9 });
     expect(missing.status).toBe(400);
     expect((missing.body as { message?: string }).message).toContain('بی‌پاسخ مانده است');
     expect((missing.body as { message?: string }).message).toContain('توجه انتخابی');
@@ -169,7 +169,6 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     expect(skills.done).toBe(true);
     expect(skills.detail).toContain('خط پایهٔ شش حیطه‌ای موجود است');
     const needs = gates.gates.find((g) => g.key === 'needs')!;
-    // ثبت نتیجه آزاد است؛ زبان ترتیبی («پس از…») حذف شد
     expect(needs.detail).toContain('ثبت نتیجه در هر زمان آزاد است');
   });
 
@@ -195,7 +194,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
       if (arr.length < 3) arr.push(s.id);
       byDomain.set(s.domain, arr);
     }
-    expect(byDomain.size).toBe(7); // هفت حیطه واقعاً پوشیده شود
+    expect(byDomain.size).toBe(7);
     let i = 0;
     for (const ids of byDomain.values()) {
       for (const skillId of ids) {

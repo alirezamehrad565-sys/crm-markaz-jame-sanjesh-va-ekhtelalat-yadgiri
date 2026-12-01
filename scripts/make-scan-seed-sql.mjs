@@ -1,9 +1,5 @@
-// ساخت SQL نشاندن بستهٔ «حملهٔ جاسوس‌ها» (نوع scan) روی D1 عملیاتی — INSERT امن (idempotent) — ۱.۲۵.۳۰
-// بانک authored قطعی: seed ثابت → همان موج‌ها در هر بازتولید؛ امضای هدف = ۲ آنتن در همهٔ مرحله‌ها
-// (الگوی d2: بعد حواس‌پرتی یگانه — فقط شمار آنتن)، اهرم سختی = اندازهٔ موج (SCAN_STAGE_MAX_TILES).
 import { writeFileSync } from 'node:fs';
 
-/* PRNG قطعی mulberry32 — همان الگوی stimulus.ts سرور؛ بانک authored قابل بازتولید است */
 function mulberry32(seedNum) {
   let a = seedNum >>> 0;
   return function next() {
@@ -17,20 +13,18 @@ function mulberry32(seedNum) {
 
 const PROMPT = 'جاسوس‌ها ربات‌هایی با ۲ آنتن‌اند — همه را بگیر، هم‌نوع‌ها را دست نزن.';
 
-/* پیکربندی موج‌های هر گروه — spies = شمار جاسوس، tiles = ستون×ردیف */
 const WAVES = {
-  a: { cols: 3, rows: 2, spies: 2, dis: [1, 4], wave: 20000 }, // مرحلهٔ ۱ — سقف ۶ خانه
-  b: { cols: 3, rows: 3, spies: 2, dis: [1, 3, 4], wave: 18000 }, // مرحلهٔ ۲ — سقف ۹
-  c: { cols: 4, rows: 3, spies: 3, dis: [1, 3, 4], wave: 16000 }, // مرحلهٔ ۳ — سقف ۱۲
-  d: { cols: 5, rows: 3, spies: 4, dis: [1, 3, 4], wave: 15000 }, // مرحلهٔ ۴ — سقف ۱۵
-  p: { cols: 4, rows: 3, spies: 3, dis: [1, 3, 4], wave: 16000 }  // پروب — ۱۲ خانه
+  a: { cols: 3, rows: 2, spies: 2, dis: [1, 4], wave: 20000 },
+  b: { cols: 3, rows: 3, spies: 2, dis: [1, 3, 4], wave: 18000 },
+  c: { cols: 4, rows: 3, spies: 3, dis: [1, 3, 4], wave: 16000 },
+  d: { cols: 5, rows: 3, spies: 4, dis: [1, 3, 4], wave: 15000 },
+  p: { cols: 4, rows: 3, spies: 3, dis: [1, 3, 4], wave: 16000 }
 };
 
 function wave(id, phase, band, salt) {
   const w = WAVES[band];
   const rand = mulberry32(0x53C4A1 ^ (salt * 2654435761));
   const tiles = w.cols * w.rows;
-  // جای جاسوس‌ها — قطعی از seed؛ بقیه خانه‌ها هم‌نوع با آنتن‌های متفاوت
   const idxs = Array.from({ length: tiles }, (_, i) => i);
   for (let i = tiles - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

@@ -1,5 +1,3 @@
-// زنجیرهٔ کامل «آلبوم خرچنگ» (ن‌پشت / nback) — بستهٔ آزمونی → انتشار → صفحهٔ کودک → نشتی‌سنجی → چرخش لنگر-مقید (۱.۲۵.۴۰)
-// الگو: e2e-games-play.test.ts — سرور-محور؛ کلید همسانی (match) هرگز از هیچ لایه‌ای بیرون نمی‌زند.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, Api, asRole, createStudent } from '../../test/harness';
 
@@ -17,13 +15,6 @@ function todayYmd(): string {
   return tehran.toISOString().slice(0, 10);
 }
 
-/**
- * بستهٔ آزمونی ن‌پشت — همان شکل بانک عملیاتی، کوچک‌تر:
- * تمرین ۳ (n=1، سر تمرین ثابت) + دو گروه ۴تایی n=1 با rot_start روی سر گروه.
- * حکم همسانی هر آیتم نسبت به یک قدم عقب‌تر در ترتیب authored؛ سرِ هر گروه پنجرهٔ
- * n قدم کامل ندارد = ناهمسان؛ چرخشِ سالم باید حکم‌ها را در هر دو سرِ چرخش نگه دارد
- * (آفست ۰ = ترتیب authored، آفست ۴ = سر گروه دوم — گیت طلایی بانک عملیاتی همین را می‌بندد).
- */
 function nbackE2eBody() {
   const item = (id: string, phase: 'train' | 'probe', fish: string, match: boolean, win: number, flags: Record<string, unknown> = {}) => ({
     id, phase, type: 'nback',
@@ -49,16 +40,13 @@ function nbackE2eBody() {
         title: 'آلبوم خرچنگ',
         mastery: { threshold: 65, sessions: 1 },
         items: [
-          // پیشوند تمرین — هرگز نمی‌چرخد: بی‌مرجع / همسان / ناهمسان
           item('nbm-t1', 'train', 'red', false, 4200),
-          item('nbm-t2', 'train', 'red', true, 4200),   // همسان با nbm-t1
-          item('nbm-t3', 'train', 'blue', false, 4200), // ناهمسان با nbm-t2
-          // گروه اول — سر زنجیره با rot_start؛ ماهی‌ها در هر گروه دو همسان دارند
+          item('nbm-t2', 'train', 'red', true, 4200),
+          item('nbm-t3', 'train', 'blue', false, 4200),
           item('nbm-e1', 'probe', 'green', false, 4200, { rot_start: true }),
           item('nbm-e2', 'probe', 'green', true, 4200),
           item('nbm-e3', 'probe', 'yellow', false, 4200),
           item('nbm-e4', 'probe', 'orange', false, 4200),
-          // گروه دوم — سر زنجیرهٔ دوم؛ ناهمسانیِ سر نسبت به گروه اول و پیش‌موج تمرین بسته است
           item('nbm-f1', 'probe', 'purple', false, 3600, { rot_start: true }),
           item('nbm-f2', 'probe', 'purple', true, 3600),
           item('nbm-f3', 'probe', 'blue', false, 3600),
@@ -90,7 +78,6 @@ describe('آلبوم خرچنگ (ن‌پشت) — زنجیرهٔ کامل کود
     anon = new Api(A);
     studentId = (await createStudent(mgr)).id;
 
-    // سنجه‌ها و هدف پیش از انتشار — گیت انتشار واژه‌نامهٔ سنجه/هدف را می‌خواند
     await mgr.post('/api/games/metrics', { id: 'accuracy_nback', title_fa: 'دقت حکم همسانی ن‌پشت', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'accuracy' });
     await mgr.post('/api/games/metrics', { id: 'median_rt_nback', title_fa: 'میانهٔ زمان حکم همسانی', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' });
     await mgr.post('/api/games/packages', nbackE2eBody());
@@ -116,12 +103,10 @@ describe('آلبوم خرچنگ (ن‌پشت) — زنجیرهٔ کامل کود
     const html = await pageHtml(link.token);
     expect(html).toContain('id="play-root"');
     expect(html).toContain('data-kind="nback"');
-    // سد نشتی — کلید همسانی و هر کلید پاسخی در HTML نیست (راهنما از stripAnswerKeys می‌گذرد)
     expect(html).not.toContain('"match"');
     expect(html).not.toContain('correct');
     const st = dataOf<StateBody>(await anon.get(`/api/m/${link.token}/state`));
     expect(st.playGame).toBe('nback');
-    // راهنما فقط از آیتم تمرین — قاعدهٔ بازی روبه‌کودک، بدون حکم همسانی
     expect(st.playHint?.nback?.label).toContain('همان است');
   });
 
@@ -145,31 +130,29 @@ describe('آلبوم خرچنگ (ن‌پشت) — زنجیرهٔ کامل کود
     const rec = JSON.parse(sess.sequence_json) as { kind: string; v: number; train_count: number; probe_count: number; offset: number };
     expect(rec.kind).toBe('nback');
     expect(rec.v).toBe(1);
-    expect(rec.train_count).toBe(3); // پیشوند تمرین ثابت
-    expect(rec.probe_count).toBe(8); // دو گروه ۴تایی
-    // آفست فقط از میان جایگاه‌های rot_start پسوند پروب برمی‌آید (۰ و ۴)
+    expect(rec.train_count).toBe(3);
+    expect(rec.probe_count).toBe(8);
     expect([0, 4]).toContain(rec.offset);
   });
 
   it('دو پاسخ تمرین هم‌گام با کلید سرور ثبت می‌شود و پیشرفت done=2 می‌رسد', async () => {
     const tk = link.token;
-    // حکم آیتم‌های تمرین از بانک خود آزمون: nbm-t1 ناهمسان (۱) و nbm-t2 همسان (۰) — کلید سرور همین را می‌داند
     const first = dataOf<{ item: ItemBody | null }>(await anon.get(`/api/m/${tk}/next-item`));
     expect(first.item!.id).toBe('nbm-t1');
     const fb1 = dataOf<{ correct: boolean; message?: string }>(await anon.post(`/api/m/${tk}/attempts`, {
       item_id: first.item!.id, response: { option: 1, timed_out: false }, rt_ms: 600, idem_key: 'nback-e2e-t1'
     }));
-    expect(fb1.correct).toBe(true); // «فرق دارد» برای بی‌مرجع — درست
+    expect(fb1.correct).toBe(true);
 
     const second = dataOf<{ item: ItemBody | null }>(await anon.get(`/api/m/${tk}/next-item`));
     expect(second.item!.id).toBe('nbm-t2');
     const fb2 = dataOf<{ correct: boolean; message?: string }>(await anon.post(`/api/m/${tk}/attempts`, {
       item_id: second.item!.id, response: { option: 0, timed_out: false }, rt_ms: 700, idem_key: 'nback-e2e-t2'
     }));
-    expect(fb2.correct).toBe(true); // «همان است» برای همسان — درست
+    expect(fb2.correct).toBe(true);
 
     const third = dataOf<{ item: ItemBody | null; progress: { done: number; total: number } }>(await anon.get(`/api/m/${tk}/next-item`));
     expect(third.progress.done).toBe(2);
-    expect(third.item!.id).toBe('nbm-t3'); // جریان تمرین به ترتیب پیش می‌رود
+    expect(third.item!.id).toBe('nbm-t3');
   });
 });

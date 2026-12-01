@@ -92,7 +92,7 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data }, 200);
   });
 
-  app.post('/api/notifications/links', requireRole('manager', 'secretary', 'therapist'), async (c) => { // درمانگر هم می‌تواند لینک دعوت خانواده بسازد
+  app.post('/api/notifications/links', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = CreateLinkSchema.parse(await c.req.json<unknown>());
     const data = await service.createLink(body.student_id, actor);
@@ -120,12 +120,12 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data }, 200);
   });
 
-  app.get('/api/notifications/bot-username', requireRole('manager', 'secretary', 'therapist'), async (c) => { // 
+  app.get('/api/notifications/bot-username', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const data = await service.resolveBotUsername();
     return c.json({ data }, 200);
   });
 
-  app.post('/api/notifications/class-links', requireRole('manager', 'secretary', 'therapist'), async (c) => { // درمانگر هم می‌تواند کد اتصال معلم بسازد
+  app.post('/api/notifications/class-links', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = CreateClassLinkSchema.parse(await c.req.json<unknown>());
     const data = await service.createClassLink(body.class_id, actor);
@@ -153,7 +153,6 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data }, 201);
   });
 
-  // پیام آزاد به خانواده (گفتگوهای متصل خانواده در بله)
   app.post('/api/notifications/family-report', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = FamilyReportSchema.parse(await c.req.json<unknown>());
@@ -175,7 +174,6 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     if (!service.isWebhookEnabled()) {
       return c.json({ error: { code: 'NOT_FOUND', message: 'webhook غیرفعال است' } }, 404);
     }
-    /* ۱.۲۷.۴۳ — سکرت از مسیر یا هدر استاندارد X-Telegram-Bot-Api-Secret-Token (هر کدام حاضر)؛ مقایسه هم‌زمان‌ایمن */
     const presentedSecret = c.req.param('secret') || c.req.header('x-telegram-bot-api-secret-token') || undefined;
     if (!(await service.isWebhookSecretValid(presentedSecret))) {
       return c.json({ error: { code: 'FORBIDDEN', message: 'secret نامعتبر است' } }, 403);

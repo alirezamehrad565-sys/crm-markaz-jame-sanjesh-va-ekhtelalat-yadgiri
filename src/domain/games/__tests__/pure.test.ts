@@ -1,4 +1,3 @@
-// آزمون موتور نمره‌دهی و گیت‌های انتشار بازی (M1 / ۱.۲۵.۰۷) — نمونه‌های طلایی §۸
 import { describe, it, expect } from 'vitest';
 import {
   accuracyOf,
@@ -80,7 +79,7 @@ describe('نمره‌دهی آیتم — سمت سرور', () => {
     expect(scoreAttempt(ch, m, { option: 0 }, 499).rtValid).toBe(false);
     expect(scoreAttempt(ch, m, { option: 0 }, 500).rtValid).toBe(true);
     const clamped = scoreAttempt(ch, m, { option: 0 }, -50);
-    expect(clamped.rtMs).toBeNull(); // زمان منفی = بدون اندازه‌گیری، نه صفرِ زیر کف
+    expect(clamped.rtMs).toBeNull();
     expect(clamped.rtValid).toBe(true);
   });
 });
@@ -101,10 +100,9 @@ describe('فرمول‌های سنجه با نمونهٔ طلایی', () => {
   it('میانهٔ زمان واکنش: فقط پاسخ‌های درست و معتبر', () => {
     const mk = (correct: boolean, rtMs: number | null, rtValid = true) =>
       ({ itemId: 'x', phase: 'probe' as const, correct, rtMs, rtValid });
-    // نادرست و نامعتبر حذف می‌شوند → [۳۰۰،۵۰۰،۴۰۰] → ۴۰۰
     const pts = [mk(true, 300), mk(true, 500), mk(false, 100), mk(true, 400), mk(true, null), mk(true, 90, false)];
     expect(medianRtOf(pts)).toBe(400);
-    expect(medianRtOf([mk(true, 300), mk(true, 500)])).toBe(400); // زوج = میانگین
+    expect(medianRtOf([mk(true, 300), mk(true, 500)])).toBe(400);
     expect(medianRtOf([])).toBeNull();
   });
 
@@ -155,7 +153,6 @@ describe('اعتبار جلسه و تسلط', () => {
   });
 });
 
-// ─── بدنهٔ معتبر بسته برای گیت‌ها ───
 function validBody(over: Partial<PackageBody> = {}): PackageBody {
   return {
     package_id: 'numsense',
@@ -238,7 +235,7 @@ describe('گیت‌های انتشار (§۴)', () => {
     });
     const errs = runPublishGates(body, VALID_DOSE, 'B', GATE_CTX);
     const homophone = errs.filter((e) => e.rule === 'homophone');
-    expect(homophone.length).toBe(1); // فقط p1 رد می‌شود؛ س/ش هم‌آوا نیست
+    expect(homophone.length).toBe(1);
     expect(homophone[0].message).toContain('p1');
   });
 
@@ -277,9 +274,9 @@ describe('لینت لحن و پاک‌سازی کلید پاسخ', () => {
   });
 
   it('جفت‌های هم‌آوا: تشخیص مستقیم', () => {
-    expect(containsHomophonePair(Array.from('توطئه'))).toBe(true);  // ت/ط
-    expect(containsHomophonePair(Array.from('سیب'))).toBe(false);   // س/ش هم‌آوا نیست
-    expect(containsHomophonePair(Array.from('ظفر'))).toBe(false);   // تک‌عضوی
+    expect(containsHomophonePair(Array.from('توطئه'))).toBe(true);
+    expect(containsHomophonePair(Array.from('سیب'))).toBe(false);
+    expect(containsHomophonePair(Array.from('ظفر'))).toBe(false);
   });
 });
 
@@ -292,7 +289,6 @@ describe('برچسب فارسی محرک برای راهنمای بازی کود
   });
 
   it('کلید ناشناختهٔ لاتین نمایش داده نمی‌شود و محرک تهی «هدف» می‌دهد', () => {
-    // 'ufo' از ۱.۲۵.۲۳ شکل شناخته‌شدهٔ درون‌مایهٔ مرحله‌هاست — ناشناختهٔ واقعی: 'unicorn'
     expect(stimLabelOf({ shape: 'unicorn', color: 'crimson' })).toBe('هدف');
     expect(stimLabelOf(null)).toBe('هدف');
     expect(stimLabelOf(undefined)).toBe('هدف');

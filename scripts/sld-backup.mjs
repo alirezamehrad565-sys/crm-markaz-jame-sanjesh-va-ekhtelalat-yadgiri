@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-/**
- * scripts/sld-backup.mjs — پیش‌ثبت (before-state) هر ردیفی که مایگریشن 0131_sld_specialization.sql لمس می‌کند.
- *
- * مایگریشن 0131 سه بایگانی نرم + لینک‌سازی انجام می‌دهد. این اسکریپت «قبل» آن ردیف‌ها را SELECT می‌کند و
- * به download/evidence/sld-specialization-backup.json می‌نویسد — خواندنی برای بازگشت (reverse) دستی.
- *
- * اجرا (دو حالت):
- *   node scripts/sld-backup.mjs --prod    ← روی تولید با wrangler (پیش از اجرای 0131 روی تولید):
- *        پیش‌نیاز: CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID در محیط (الگوی scripts/d1-inventory.py).
- *        هر کوئری SELECT-only است و اجرای مایگریشن کاری ندارد.
- *   node scripts/sld-backup.mjs --local   ← روی SQLite ساخته‌شده از migrations/*.sql به‌جز خود 0131
- *        (قبلِ seed — همان چیزی که تولید پس از اعمال 001..0130 دارد).
- *
- * خروجی: { generated_at, source, pathway_templates[11], exercises[4], case_event_types[6] }
- */
 import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -64,10 +49,8 @@ function buildLocalDb() {
   const dir = mkdtempSync(join(tmpdir(), 'sld-backup-'));
   const db = new DatabaseSync(join(dir, 'backup.db'));
   const files = readdirSync(MIG_DIR).filter((f) => f.endsWith('.sql')).sort()
-    .filter((f) => f !== '0131_sld_specialization.sql'); // قبلِ خود 0131
+    .filter((f) => f !== '0131_sld_specialization.sql');
   for (const f of files) db.exec(readFileSync(join(MIG_DIR, f), 'utf8'));
-  // کارت‌های 0043/0129 در تولید با staff موجود seed شده‌اند؛ در محلی، staff پس از مایگریشن‌ها ساخته می‌شود —
-  // آینهٔ الگوی هارنس (src/test/harness.ts و e2e-system-content-bundle.test.ts): staff + replay idempotent.
   db.exec(`INSERT OR IGNORE INTO staff (id, email, full_name, role) VALUES ('staff-backup-seed', 'backup@local', 'پیش‌ثبت 0131', 'manager')`);
   for (const f of ['0043_exercise_seed.sql', '0129_system_exercise_cards.sql']) {
     db.exec(readFileSync(join(MIG_DIR, f), 'utf8'));

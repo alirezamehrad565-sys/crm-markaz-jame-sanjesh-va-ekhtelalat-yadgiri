@@ -1,10 +1,3 @@
-/**
- * سینک ترکیبی نودهای دسکتاپ (rust-f4) — سمت ورکر
- *  • service.ts — منطق: احراز کلید (cp-link)، رجیستری فقط-مدیر، pull کلیدsetی،
- *    push سفیدفهرستی idempotent با مُهر تلاش m1.5
- *  • app.ts — زیراپ Hono /node/* (پیش از گیت auth ثبت می‌شود؛ هم‌الگوی زنجیرهٔ عمومی §۵)
- * سند قرارداد: docs/rust/node-sync.md
- */
 export { createNodeSyncApp } from './app';
 export type { NodeSyncAppDeps } from './app';
 export {
@@ -42,7 +35,6 @@ export {
   UsageSummaryPayloadSchema,
   ClientErrorPayloadSchema,
   HealthPingPayloadSchema,
-  // rust-f15 — سهمیهٔ روزانهٔ مرکز و هم‌راستاسازی
   QUOTA_LIMITS,
   NODE_PULL_ROWS_WRITTEN_EST,
   NODE_PULL_ROWS_READ_EST,
@@ -56,13 +48,11 @@ export {
   quotaPercent,
   centralQuotaSnapshot,
   reconcileDomainCounts,
-  // EXP-7 — محدودساز نرخ per-node (پنجرهٔ لغزان درون‌حافظه)
   NODE_RATE_LIMIT_PER_MIN_DEFAULT,
   NODE_RATE_LIMIT_PER_MIN_MAX,
   NODE_RATE_LIMIT_WINDOW_MS,
   parseNodeRateLimitPerMin,
   makeNodeSlidingWindowLimiter,
-  // EXP-8 — نقشهٔ معماری مرکز↔نودها (فقط سمت مرکز)
   NODE_STALE_AFTER_MS,
   centralNodesMap,
   nodeLastSeenOf,
@@ -87,7 +77,6 @@ export type {
   QuotaLevel,
   CentralQuotaSnapshot,
   ReconcileDomainStatus,
-  // EXP-7 / EXP-8
   NodeSlidingWindowLimiter,
   CentralNodeMapState,
   CentralNodeMapStatus,

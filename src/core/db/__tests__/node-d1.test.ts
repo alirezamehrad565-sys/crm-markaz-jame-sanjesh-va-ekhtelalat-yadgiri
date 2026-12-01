@@ -1,7 +1,3 @@
-/**
- * تست NodeD1 (درایور سلف‌هاست روی node:sqlite) و اجراکنندهٔ مهاجرت‌ها
- * parity رفتاری با MockD1 — همان قراردادهایی که ۱۳۰۰ تست e2e روی آن سبز است
- */
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -63,7 +59,7 @@ describe('NodeD1', () => {
       d1.batch([d1.prepare('INSERT INTO t (v) VALUES (3)'), d1.prepare('INSERT INTO t (v) VALUES (1)')])
     ).rejects.toThrow();
     const n = await d1.prepare('SELECT COUNT(*) AS n FROM t').first<{ n: number }>('n');
-    expect(n).toBe(2); // مقدار ۳ ثبت نشده باشد (rollback)
+    expect(n).toBe(2);
     d1.close();
   });
 
@@ -113,7 +109,6 @@ describe('applySelfhostMigrations', () => {
     writeFileSync(path.join(dir, 'migrations', '0001_a.sql'), 'CREATE TABLE staff (id TEXT PRIMARY KEY);');
     writeFileSync(path.join(dir, 'migrations', '0002_bad.sql'), 'ALTER TABLE staff ADD COLUMN nonexistent_ref TEXT;');
     const d1 = NodeD1.open(path.join(dir, 'app.db'));
-    // شبیه‌سازی dump کامل D1: جدول staff از قبل هست
     d1.rawStore.exec('CREATE TABLE staff (id TEXT PRIMARY KEY);');
 
     const out = applySelfhostMigrations(d1.rawStore, path.join(dir, 'migrations'));

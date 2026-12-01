@@ -1,6 +1,3 @@
-// ورودی ساخت باندل ورکر — از این فایل، worker/bundle.js با esbuild ساخته می‌شود.
-// مکانیک: همهٔ بک‌اند از src/ باندل می‌شود + لایهٔ امتیاز (worker/scoring.js) روی مسیرهای /api/scoring/
-// این کار «بازسازی از منبع» را جایگزین ویرایش جراحی باندل می‌کند تا src ↔ bundle همیشه هم‌گام بماند.
 import src from '../src/index';
 import { handleScoring } from './scoring.js';
 

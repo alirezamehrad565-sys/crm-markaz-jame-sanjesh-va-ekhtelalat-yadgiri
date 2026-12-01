@@ -1,9 +1,3 @@
-/**
- * هستهٔ هم‌گامی دوسویه instance-sync (فاز B — docs/rust/server-cloud-update-design.md §۲-۴)
- * نقطهٔ ورود واحد ماژول: زیراپ مسیرها + هستهٔ سرویس + فهرست جداول + داور — مصرف‌کنندگان:
- *   • api-routing (قبل از گیت auth) و ورکر مرکزی مستقل (worker/src-entry-node.mjs)؛
- *   • عامل موازی فاز C (desktop-routes) و تست e2e دو-نمونه‌ای.
- */
 export { createInstanceSyncApp } from './routes';
 export {
   instanceState,
@@ -26,7 +20,6 @@ export type {
 } from './service';
 export { SYNC_TABLES, isSyncTable, syncTableMeta, syncPkValueOfRow, syncPkValueSplit } from './tables';
 export { canonicalJson, syncHash, rowWinner, stampHashWinner, tombstoneCanonical, parseCursorPair } from './winner';
-// فاز C (A1) — کلاینت ساخت خودکار ورکر ابری + پل دارایی‌های binding CLOUD_PROVISION
 export {
   provisionCloudWorker,
   verifyCloudToken,
@@ -49,7 +42,6 @@ export type {
   VerifyCloudResult,
   WorkerNameOutcome
 } from './provision';
-// فاز D1 (B2) — دارایی‌های وب ورکر ابری: Workers Static Assets Direct Upload
 export {
   buildAssetManifest,
   uploadWebAssets,

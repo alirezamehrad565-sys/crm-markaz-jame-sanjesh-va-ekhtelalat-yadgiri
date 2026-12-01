@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # cf-deploy.yml این گیت‌ها را با workflow_call صدا می‌زند: انتشار تولیدی فقط پس از سبزی همین گیت‌ها جلو می‌رود
+
   workflow_call:
 
 permissions:
@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
           cache: npm
@@ -28,9 +28,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # ف۳ — از ۱.۲۵.۶۹ zod@4.6.7 (GHSA-mrhx-c7xc-m3w5 بسته شد) و npm audit بلاک‌کننده است:
-      # هر HIGH تازه در درخت تولید = قرمز CI. دامنهٔ گیت فقط درخت تولید است؛
-      # درخت dev (زنجیرهٔ wrangler→miniflare→@fastify/busboy) بدهی جداست و ارتقای کنترل‌شدهٔ wrangler جداگانه می‌رود.
       - name: npm audit (deps production — بلاک‌کننده از ف۳)
         run: npm audit --omit=dev --audit-level=high
 
@@ -52,9 +49,6 @@ jobs:
       - name: Build games worker bundle
         run: node scripts/build-worker-games.mjs
 
-      # v1.27.۰۳ — گیت فاز ۲ دوهاته: موتور توسعهٔ workerd و موتور دسکتاپ adapter (نصاب).
-      # پاریتی: هر دو حالت همین مجموعهٔ بررسی را اجرا می‌کنند (پروب مستقل gamesPort در هر دو —
-      # شمارش برابر، خروجی هر گام با «[smoke] نتیجه (<mode>)» برچسب حالت دارد) → مقایسه‌پذیر.
       - name: Engine smoke — workerd (حالت توسعه)
         run: node scripts/engine/engine-smoke.mjs
 
@@ -64,9 +58,6 @@ jobs:
       - name: Performance budget (پیل بوت/CSS/فونت)
         run: node scripts/perf-budget.mjs
 
-      # 1.27.76 (sdt153) — سیم‌کردن شش گیت سندشده به CI (testing-006 ممیزی project-context):
-      # تا پیش از این این گیت‌ها فقط «سند» بودند و هیچ‌کدام در CI اجرا نمی‌شدند؛
-      # کمپلکسیتی ۳۰ انتشار بی‌نظور رشد کرده بود. انتشار بدون سبزیِ همه ممکن نیست.
       - name: Complexity ratchet gate (توابع ≥۸۰خط/≥۱۵۰خط)
         run: node scripts/complexity-bench.mjs --gate
 
@@ -85,41 +76,23 @@ jobs:
       - name: Desktop structure gate (بدون toolchain Rust)
         run: npm run desktop:check
 
-      # ف۲ — گیت همگامی MIGRATIONS.md: هر فایل مایگریشن باید سطر سند داشته باشد
       - name: MIGRATIONS.md sync gate
         run: node scripts/check-migrations-doc.mjs
 
-      # sdt156 (data-001) — گیت مانیفست محتوای مایگریشن‌ها: ویرایش بی‌صدای فایل اعمال‌شده را می‌گیرد
       - name: Migrations content manifest gate
         run: node scripts/check-migrations-manifest.mjs
 
-      # sdt158 (architecture-004) — گیت رجیستری مسیرها: نقطهٔ واحد کشف endpointها؛ هر ثبت/حذف
-      # مسیر باید با --update در docs/route-registry.json ثبت شود وگرنه CI سرخ می‌شود
       - name: Route registry gate
         run: node scripts/check-route-registry.mjs
 
-      # v1.27.۱۹ — گیت هم‌مِهری نسخه‌ها (منبع یگانه version.ts ↔ package.json/tauri.conf.json/
-      # Cargo.toml/sw.js/پین‌های index.html) — منشأ: گزارش کارفرمای ۱.۲۷.۱۸ (CARGO_PKG_VERSION
-      # جامانده → گیت «نصب ارتقا ناقص» پوسته). بامپ فقط با scripts/bump-version.mjs.
       - name: Version stamps gate (هم‌مِهری نسخه‌ها)
         run: node scripts/check-versions.mjs
 
-      # v1.26.0 — گیت سازگاری D1: پورت جداکنندهٔ cf_deploy.rs + اجرای کامل schema.sql روی SQLite
-      # و برابری sqlite_master با مسیر فایل‌به‌فایل — «همان SQL به موتور محلی و markaz-central می‌رود»
       - name: D1 compatibility gate (schema.sql ↔ Cloudflare D1)
         run: node scripts/check-d1-compat.mjs
 
-      # ف۲ — گیت دیسدیپلین هش CSP: بلاک inline ↔ هش‌های _headers
       - name: CSP hash discipline gate
         run: node scripts/check-csp-hash.mjs
-
-      # bundle-smoke عمداً این‌جا نیست: مقایسهٔ رفتاری «باندل زندهٔ تولید ↔ بازسازی» است
-      # و فقط در چرخهٔ انتشار محلی (کنار باندل کهنه) معنا دارد — آیتم ۶ §۳-۱۶ سند.
-
-      # ⚠️ «Golden engine tests» حذف شد — موتور صورت‌بندی از (بازسازی esbuild باندل از src)
-      # دیگر جزو باندل سرور نیست (مصرف‌کنندهٔ آن فقط فرانت‌اند است: public/assets/js/case-formulation.js)
-      # و فرضِ آزمون «برابری src با باندل» بی‌معنا شده بود؛ از آن پس این استپ همیشه قرمز بود.
-      # پاریتی رفتار سرور اکنون با scripts/bundle-smoke.mjs + تست‌های مسیر پوشش داده می‌شود.
 
       - name: Self-host build & smoke (پایهٔ ایمیج داکر GHCR)
         run: |

@@ -67,7 +67,7 @@ async function api(path, { method = 'GET', token, body } = {}) {
   });
   const text = await res.text();
   let json = null;
-  try { json = JSON.parse(text); } catch { /* پاسخ غیر JSON */ }
+  try { json = JSON.parse(text); } catch {}
   return { status: res.status, json, text };
 }
 
@@ -100,7 +100,7 @@ for (let si = 0; si < schools.length; si++) {
   for (const r of rows) {
     seq++;
     const noTeacher = seq % 19 === 0;
-    const gt = s.genderType ?? s.gender_type; // API camelCase می‌دهد
+    const gt = s.genderType ?? s.gender_type;
     const gender = gt === 'female' ? 'female' : gt === 'male' ? 'male' : (r.gi + si) % 2 ? 'female' : 'male';
     plan.push({
       school: { id: s.id, name: s.name, code: s.code || '—', genderType: gt },

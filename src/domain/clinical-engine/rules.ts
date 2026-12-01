@@ -107,10 +107,6 @@ export const RULES: RuleSet[] = [
     ],
     consensus: { parent: 'ce-snap-iv-p-v1', teacher: 'ce-snap-iv-t-v1' },
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — پرشدن ردگیر ملاک‌ها (قبلاً خالی بود → وضعیت ملاک همیشه «نامشخص»):
-         A1 از ۹ نشانهٔ کم‌توجهی و A2 از ۹ نشانهٔ بی‌قراری SNAP-IV (هر دو مرجع)؛ نشانهٔ بالینی
-         روی پاسخ «خیلی» (۲) به بالا — همان معیار Swanson. C (دو محیط) = هر دو مرجع پرچم‌اند
-         و ماشین هم‌گرایی (metCount≥2) همان دو-منبعی را می‌شمارد. */
       { criterionId: 'adhd.a1', toolKey: 'ce-snap-iv-p-v1', itemRefs: ['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09'], passScore: 2 },
       { criterionId: 'adhd.a1', toolKey: 'ce-snap-iv-t-v1', itemRefs: ['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09'], passScore: 2 },
       { criterionId: 'adhd.a2', toolKey: 'ce-snap-iv-p-v1', itemRefs: ['s10', 's11', 's12', 's13', 's14', 's15', 's16', 's17', 's18'], passScore: 2 },
@@ -178,8 +174,6 @@ export const RULES: RuleSet[] = [
       { kind: 'instrument', toolKey: 'ce-scared-p-v1', subscaleId: 'gad', band: 'danger', weight: EVIDENCE_WEIGHTS.instrumentDanger, fa: 'عامل اضطراب فراگیر بالای حد انتظار است.' },
       { kind: 'sdq', toolKey: 'sdq-parent', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ والد قابل توجه است.' },
       { kind: 'sdq', toolKey: 'ce-sdq-t-v1', subscaleId: 'emo', band: 'danger', weight: EVIDENCE_WEIGHTS.sdqDanger, fa: 'زیرمقیاس هیجانی SDQ معلم قابل توجه است.' },
-      /* ۱.۲۷.۱۰۴ — سیم شرح‌حال ساخت‌یافته به نسخهٔ زنده بازگشت: ارجاع ابزار از نسخهٔ ۲ بازنشسته‌شده به نسخهٔ ۳ (0060/m148)؛
-         رویدادهای قدیمی v2 همچنان با پل anamKey در infer.ts همان پرچم را می‌گیرند. */
       { kind: 'anamnesis', toolKey: 'ce-anamnesis-v3', band: 'danger', weight: EVIDENCE_WEIGHTS.anamnesisFlag, fa: 'نشانهٔ جسمانی صبحگاهی بدون علت پزشکی در شرح حال ثبت شده است.' }
     ],
     consensus: { parent: 'ce-scared-p-v1', teacher: 'ce-sdq-t-v1' },
@@ -203,9 +197,6 @@ export const RULES: RuleSet[] = [
     ],
     consensus: undefined,
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — dcd.a از ۱۵ آیتم DCDQ با پاس‌سختِ ۴ از ۴ (دشواری شدید)؛ چون DCDQ تک-گزارش‌دهنده
-         است، این ملاک حداکثر «ناقص» می‌گیرد نه «برآورده» — صادقانه، نه inflate. dcd.b (اختلال
-         روزمره) منبع صریح جداگانه ندارد و آگاهانه خالی می‌ماند — نامشخصِ صادق بهتر از نشانه‌سازی است. */
       { criterionId: 'dcd.a', toolKey: 'ce-dcdq-v1', itemRefs: ['d01', 'd02', 'd03', 'd04', 'd05', 'd06', 'd07', 'd08', 'd09', 'd10', 'd11', 'd12', 'd13', 'd14', 'd15'], passScore: 4 },
       { criterionId: 'dcd.b', toolKey: 'ce-dcdq-v1', itemRefs: [], passScore: 0 }
     ],
@@ -226,9 +217,6 @@ export const RULES: RuleSet[] = [
     ],
     consensus: { parent: 'ce-odd-criteria-v1', teacher: 'ce-odd-criteria-v1' },
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — اصلاح ملاک هشتم DSM-5: oA6 (زودرنجی) قبلاً به odd.a1 تا شده بود و odd.a6
-         هیچ‌وقت مپ نمی‌شد (۷ ملاک از ۸). اکنون: oA1→a1 … oA8→a8 عیناً + آیتم‌های ODD فُرم
-         SNAP-IV (s19–s26) هر دو مرجع به‌عنوان منبع دوم برای هم‌گرایی خانه/مدرسه. */
       { criterionId: 'odd.a1', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oA1'], passScore: 2 },
       { criterionId: 'odd.a2', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oA2'], passScore: 2 },
       { criterionId: 'odd.a3', toolKey: 'ce-odd-criteria-v1', itemRefs: ['oA3'], passScore: 2 },
@@ -272,10 +260,6 @@ export const RULES: RuleSet[] = [
     ],
     consensus: undefined,
     criteriaMap: [
-      /* ۱.۲۵.۰۶ — bif.a آگاهانه خالی می‌ماند: ملاک «هوشبهر ۷۰–۸۵» بازه‌ای است و ماشین ملاک‌ها
-         فقط «هر آیتم ≥ پاس‌سخت» می‌فهمد — fsiq≥70 هوشبهر ۱۲۰ را هم «برآورده» می‌کرد (غلط).
-         رتبه‌بندی همین مسیر با قاعدهٔ شواهد وکسلری (band danger روی BIF_IQ_RANGE) پوشش داده
-         می‌شود؛ bif.b/c هم مقادیر شرح‌حال v3 برچسبی‌اند (نه عددی) و از itemRefs عددمی‌شوند. */
       { criterionId: 'bif.a', toolKey: 'ce-wechsler-w4-v1', itemRefs: [], passScore: 0 },
       { criterionId: 'bif.b', toolKey: 'ce-anamnesis-v3', itemRefs: [], passScore: 0 },
       { criterionId: 'bif.c', toolKey: 'ce-anamnesis-v3', itemRefs: [], passScore: 0 }

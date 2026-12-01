@@ -4,9 +4,6 @@ import { getAuthContext, requireRole } from '@core/auth';
 import { NotFoundError } from '@core/errors';
 import type { StaffMember, StaffPublicMember, StaffService } from './types';
 
-/* ممیزی صفحهٔ تقویم (۱.۲۷.۸۸) — اصل حداقل داده: فهرست کارکنان برای انتخابگرِ تقویم/تمرین/پیگیری
-   به همهٔ نقش‌های احرازشده باز است و تا اینجا تلفن، کد ملی، نام کاربری و ایمیل همهٔ همکاران را
-   به هر نقش می‌داد. این فیلدها فقط به مدیر/ناظر می‌رسد؛ بقیه فقط پروجکشن عمومی می‌گیرند. */
 function visibleTo(actor: AuthContext, member: StaffMember): StaffMember | StaffPublicMember {
   if (actor.role === 'manager' || actor.role === 'supervisor') return member;
   const { id, fullName, role, active, notifyEnabled, createdAt } = member;

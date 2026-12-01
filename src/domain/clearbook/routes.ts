@@ -12,10 +12,9 @@ import {
 } from '@core/shared';
 import { NotFoundError, ValidationError } from '@core/errors';
 import { getAuthContext, requireRole } from '@core/auth';
-import { parseMultipartStream } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { parseMultipartStream } from '@core/shared';
 import type { ClearbookService } from './types';
 
-// ─── کلر بوک مرکز: مسیرها (همه فقط مدیر/منشی) ───
 
 const EXT_MIME_FALLBACK: Record<string, string> = {
   pdf: 'application/pdf',
@@ -59,7 +58,6 @@ function optYmd(raw: string | undefined): string | undefined {
 export function registerClearbookRoutes(app: AppHono, service: ClearbookService): void {
   const office = requireRole('manager', 'secretary');
 
-  // ─── رویدادها ───
 
   app.get('/api/clearbook/entries', office, async (c) => {
     const q = c.req.query();
@@ -116,7 +114,6 @@ export function registerClearbookRoutes(app: AppHono, service: ClearbookService)
     return c.json({ data: result }, 200);
   });
 
-  // ─── پیوست‌ها ───
 
   app.post('/api/clearbook/entries/:id/files', office, async (c) => {
     const actor = getAuthContext(c);
@@ -199,7 +196,6 @@ export function registerClearbookRoutes(app: AppHono, service: ClearbookService)
     return c.json({ data: updated }, 200);
   });
 
-  // ─── تقویم اجرایی ───
 
   app.get('/api/clearbook/plans', office, async (c) => {
     const items = await service.listPlans();
@@ -272,7 +268,6 @@ export function registerClearbookRoutes(app: AppHono, service: ClearbookService)
     return c.json({ data: result }, 201);
   });
 
-  // ─── فیلترها ───
 
   app.get('/api/clearbook/tags', office, async (c) => {
     const items = await service.listTags();

@@ -12,16 +12,14 @@ import {
   WEEKDAY_NAMES,
   formatJalaliNumeric
 } from '../format.js';
-import { el, icon, skeletonState, errorState, emptyState, openModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, flashNode } from '../ui.js'; // toast/toastError گم‌شده بود: مسیر ذخیرهٔ حسابرسی بی‌بازخورد می‌افتد · ۱.۲۵.۰۵: kpi/آستانه تک‌منبع · flashNode: فلش کارت مقصد حفرهای درون‌صفحه
-import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js'; // — وکتورها
-import { sessionTypeChip } from '../session-type.js'; // — چیپ نوع جلسه (جدول ۴) برای «برنامهٔ امروز»
+import { el, icon, skeletonState, errorState, emptyState, openModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, flashNode } from '../ui.js';
+import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js';
+import { sessionTypeChip } from '../session-type.js';
 import { session } from '../api.js';
 
 const KNOWLEDGE_CATEGORY_LABELS = { tip: 'نکتهٔ آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
 
 export async function renderDashboard(container) {
-  /* ۱.۲۷.۹۴ — اسکلت تک‌ستونه: داشبورد (هر دو نقش) پشتهٔ کارت‌های تک‌ستونه است، نه گرید چهارکارتی؛
-     اسکلت ناهم‌شکل = پرش بزرگ اول-ثانیه (CLS). همان اجزای skel با یک وارینت stack. */
   const skel = skeletonState('cards', 4);
   skel.classList.add('skel-state--stack');
   container.replaceChildren(skel);
@@ -36,9 +34,6 @@ export async function renderDashboard(container) {
 
   const safe = (p) => p.then((r) => r.data).catch(() => null);
 
-  /* فاز F: ۱۱ GET هم‌زمان → یک GET تلفیقی /api/dashboard/kpis (یک رفت‌وبرگشت + یک بررسی auth).
-     شکل پاسخ همان الگوی قبلی است؛ شکست تک‌بخش سمت سرور → null (همان قرارداد safe).
-     endpointهای قدیمی هنوز زنده‌اند (انتقال تدریجی — design.md §API). */
   const kpis = await safe(
     api.get(`/api/dashboard/kpis${qs({ date: today, from, to: today, appt_from: dayRange.start, appt_to: dayRange.end })}`)
   );
@@ -54,7 +49,6 @@ export async function renderDashboard(container) {
   const followups = kpis?.followups ?? null;
   const validation = kpis?.validation ?? null;
 
-  /* برای درمانگر، null بودن me یعنی شکست بارگذاری — به‌جای کارت‌های خالیِ بی‌صدا، خطا با تلاش مجدد */
   if ((!isTherapist && !todayData) || (isTherapist && !myStats)) {
     container.replaceChildren(errorState(new Error('بارگذاری داشبورد ناموفق بود'), () => renderDashboard(container)));
     return;
@@ -83,39 +77,20 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     )
   );
 
-  /* ۱.۱۱.۰ — درخواست مدیر: اعلان و دانش‌افزایی در داشبورد درمانگر هم بیاید بالا —
-     اطلاع‌رسانی مرکز + دانش‌افزایی درست زیر سربرگ، پیش از کارنامهٔ امتیاز */
-  /* «شروع سریع» درمانگر — تنبل: فقط پس از رسیدن داده (یا خطای هر بخش) درجا نقاشی می‌شود،
-     بدون اسکلت اضافه و بدون مسدودکردن رندر داشبورد.
-     ۱.۲۷.۹۴ — سه ناحیهٔ تنبلِ زیر هم (شروع سریع/برنامهٔ امروز/طرح SLD) تا رسیدن داده با
-     کلاس dz-reserve جای خود را نگه می‌دارند (min-height) تا سه پرش چیدمانی زیرِ فولد صفر شود؛
-     با پر شدن/خطای هر ناحیه کلاس برداشته می‌شود تا ارتفاع واقعی حکم کند. */
   const unreserve = (zone) => zone.classList.remove('dz-reserve');
   const quickZone = el('div', { class: 'dz-reserve' });
   parts.push(quickZone);
   const pendingSurveysCount = typeof myStats?.pendingSurveys?.count === 'number' ? myStats.pendingSurveys.count : null;
   loadQuickStrip(quickZone, pendingSurveysCount, () => unreserve(quickZone));
 
-  /* «برنامهٔ امروز» درمانگر — درست زیر نوار شروع سریع؛ تنبل مثل نوار: پس از رسیدن داده درجا نقاشی می‌شود.
-     data-dash-panel مقصد حفرهای KPI «جلسات امروز» است (کلیک → اسکرول + فلش همین صفحه). */
   const planZone = el('div', { class: 'dz-reserve', dataset: { dashPanel: 'today' } });
   parts.push(planZone);
   loadTodayPlan(planZone, () => unreserve(planZone));
 
-  /* «شروع سریع طرح SLD» — شش طرح کتابخانه‌ای سیستمی از همان API قالب‌ها؛ کارت اختیاری و تنبل */
   const sldZone = el('div', { class: 'dz-reserve' });
   parts.push(sldZone);
   loadSldQuickStart(sldZone, () => unreserve(sldZone));
 
-  /* P1 — «کتابخانهٔ مداخلات» — ناحیهٔ تنبل بعد از شروع سریع طرح؛ درمانگر واجد گیت نقش نما است */
-  const libZone = el('div', { class: 'dz-reserve' });
-  parts.push(libZone);
-  loadLibraryCard(libZone, () => unreserve(libZone));
-
-  /* ۱.۲۷.۸۸ — «پرونده‌های اخیر» + «پرسشنامه‌های خانواده» درمانگر، درست زیر «برنامهٔ امروز»؛
-     از همان payload مایگرفته تغذیه می‌شوند (kpis.me = getMyStats — فیلدهای ADDITIVE تازهٔ
-     recentCases/pendingSurveys) — بدون GET دوم. شکست کل payload پیش‌تر در renderDashboard با
-     errorState + تلاش مجدد گرفته می‌شود؛ نبودِ اختیاریِ فیلد = حالت خالی رسمی. */
   parts.push(recentCasesCard(myStats));
   parts.push(pendingSurveysCard(myStats));
 
@@ -128,8 +103,6 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
 
   if (myStats) {
     if (myStats.missingNotes > 0) {
-      /* UX-ممیزی گلایهٔ ۱: دکمه در هم‌ردیفِ متن بود و در عرض کم متن را له می‌کرد —
-         اکنون متن و دکمه در بدنهٔ آلرت دو ردیف مستقل‌اند (wrap هم تضمین CSS می‌شود) */
       parts.push(
         el(
           'div',
@@ -159,7 +132,7 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
       parts.push(
         el(
           'div',
-          { class: 'alert alert--info', style: { marginBottom: 'var(--sp-4)', cursor: 'pointer' }, title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; } } /* POLISH-3 M2 — حفر آلرت نوبت بعدی درمانگر */,
+          { class: 'alert alert--info', style: { marginBottom: 'var(--sp-4)', cursor: 'pointer' }, title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; } },
           icon('clock', 18),
           el(
             'span',
@@ -173,13 +146,11 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     parts.push(scoreTiles(myStats));
   }
 
-  if (scoreRows.length) parts.push(leaderboardCard(scoreRows, 'تابلوی پیشرفت', session.user?.staffId, scoring?.since)); // درمانگر: بدون لینک (#/staff فقط مدیر است)
+  if (scoreRows.length) parts.push(leaderboardCard(scoreRows, 'تابلوی پیشرفت', session.user?.staffId, scoring?.since));
 
   return parts;
 }
 
-/* حفر درون‌صفحه‌ای (الگوی کارت اعتبارسنجی M2): کلیک/کیبورد روی شاخص → اسکرول + فلش کارت مقصدِ همان داشبورد.
-   مقصدها با data-dash-panel شناسه‌دارند — «برنامهٔ امروز» و «پرسشنامه‌های خانواده». */
 function focusDashPanel(key) {
   const target = document.querySelector(`[data-dash-panel="${CSS.escape(key)}"]`);
   if (!target) return;
@@ -198,10 +169,6 @@ function panelKpi(tile, key, hint) {
   return tile;
 }
 
-/* «شروع سریع» درمانگر — سه شمارندهٔ کلیک‌پذیر + یک کنش برجسته، در یک ردیف kpi-grid (همان اجزای ui).
-   سه GET هم‌زمان؛ شکست هر شمارنده مستقل نرم می‌شود («—»). شمارندهٔ «پاسخ‌های منتظر» از payload
-   مایگرفته می‌آید (GET دوم ندارد). «جلسات امروز» به‌جای پرش به تقویم، کارت «برنامهٔ امروز» همین
-   صفحه را نشانه می‌گیرد (حفر درون‌صفحه). تا پاسخ نیامده هیچ‌چیز نقاشی نمی‌شود — بدون اسکلت. */
 function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null) {
   const dayRange = tehranDayRange(tehranTodayYmd());
   const countOf = (p) => p.then((r) => {
@@ -216,7 +183,7 @@ function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null) {
     countOf(api.get('/api/pathway-templates'))
   ]).then(([students, todayAppts, plans]) => {
     if (!zone.isConnected) return;
-    onDone?.(); // ۱.۲۷.۹۴ — رزرو ارتفاع با رسیدن داده تمام می‌شود
+    onDone?.();
     zone.replaceChildren(
       el('div', { class: 'kpi-grid', style: { marginBottom: 'var(--sp-4)' } },
         kpi('دانش‌آموزان من', students, null, 'primary', null, '#/students'),
@@ -230,9 +197,6 @@ function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null) {
   });
 }
 
-/* «برنامهٔ امروز» درمانگر — نوبت‌های امروزِ تهران از /api/appointments (سرور خودش فقط برنامهٔ همان
-   درمانگر را برمی‌گرداند؛ لغوشده حذف می‌شود — همان قرارداد نوار شروع سریع). نام دانش‌آموزان از
-   /api/appointments/my-students — دو GET هم‌زمان؛ شکست فهرست نام‌ها نرم می‌شود («دانش‌آموز»). */
 function loadTodayPlan(zone, onDone = null) {
   const dayRange = tehranDayRange(tehranTodayYmd());
   const nameMap = api.get('/api/appointments/my-students').then((r) => {
@@ -246,7 +210,7 @@ function loadTodayPlan(zone, onDone = null) {
     .catch(() => null);
   Promise.all([rows, nameMap]).then(([list, names]) => {
     if (!zone.isConnected) return;
-    onDone?.(); // ۱.۲۷.۹۴
+    onDone?.();
     zone.replaceChildren(
       list === null
         ? errorState(new Error('بارگذاری داشبورد ناموفق بود'), () => loadTodayPlan(zone))
@@ -275,9 +239,6 @@ function todayPlanCard(rows, nameMap) {
   );
 }
 
-/* ردیف نوبت — بازهٔ ساعت + نوع جلسه + دانش‌آموزان + چیپ حضور (از students[].attendance)؛
-   کنش‌ها: «گزارش جلسه» → روز کاری (جریان موجود) و «ارسال تکلیف» → مودال ارسال با پیش‌انتخاب
-   همان دانش‌آموز (openExerciseSendModal با student اختیاری — import پویا، فقط با کلیک). */
 function todayPlanRow(a, nameMap) {
   const studs = (a.students ?? []).filter((s) => s.attendance !== 'cancelled');
   const nameOf = (s) => `${nameMap.get(s.studentId)?.firstName ?? ''} ${nameMap.get(s.studentId)?.lastName ?? ''}`.trim() || 'دانش‌آموز';
@@ -315,13 +276,7 @@ function todayPlanRow(a, nameMap) {
   );
 }
 
-/* ── ۱.۲۷.۸۸ — دو کارت تازهٔ درمانگر از payload مایگرفته (بدون GET دوم) ─────────────
-   واژگان چیپ نوع فعالیت = واژه‌های جاافتادهٔ همین کدبیس (جلسه/رویداد/پرسش‌نامه/طرح/تمرین)؛
-   تاریخ نسبت‌ها از relativeDayLabel (مشترک format.js) و تاریخ کامل از formatJalaliNumeric —
-   قالب‌ساز تازه‌ای نوشته نمی‌شود. کلیک ردیف → پروفایل همان دانش‌آموز (#/students/:id). */
 const CASE_KIND_CHIPS = { session: 'جلسه', event: 'رویداد', survey: 'پرسشنامه', plan: 'طرح', exercise: 'تمرین' };
-/* فیلترهای «پرونده‌های اخیر» — همهٔ فیلترها سمت کلاینت روی همان payload مایگرفته می‌ماند
-   (فیلدها: kind ∈ جلسه/رویداد/پرسشنامه/طرح/تمرین + lastAt ISO)؛ هیچ GET تازه‌ای در کار نیست. */
 const CASE_KIND_FILTERS = ['', 'session', 'survey', 'plan', 'event', 'exercise'];
 
 function recentCasesCard(stats) {
@@ -413,9 +368,6 @@ function kindChip(kind) {
   return CASE_KIND_CHIPS[kind] ? el('span', { class: 'badge badge--neutral' }, CASE_KIND_CHIPS[kind]) : null;
 }
 
-/* «پرسشنامه‌های خانواده» — در انتظارها اول و تکمیل‌شده‌ها بعد (ترتیب تازه‌به‌کهنِ سرور در هر گروه
-   حفظ می‌شود). sentAt null = لینک ساخته‌شده ولی ارسال‌نشده («ارسال نشده» — هم‌واژهٔ exercise-send).
-   count > items.length ← «و N مورد دیگر». بج سرِ کارت = شمار کل در انتظارها در دامنهٔ درمانگر. */
 function pendingSurveysCard(stats) {
   const ps = stats?.pendingSurveys ?? null;
   const items = Array.isArray(ps?.items) ? ps.items : [];
@@ -424,7 +376,7 @@ function pendingSurveysCard(stats) {
   const rest = count - items.length;
   return el(
     'div',
-    { class: 'card', style: { marginBottom: 'var(--sp-4)' }, dataset: { dashPanel: 'surveys' } }, // مقصد حفر KPI «پاسخ‌های منتظر»
+    { class: 'card', style: { marginBottom: 'var(--sp-4)' }, dataset: { dashPanel: 'surveys' } },
     el(
       'div',
       { class: 'card__head' },
@@ -441,10 +393,6 @@ function pendingSurveysCard(stats) {
   );
 }
 
-/* ردیف پرسشنامهٔ خانواده — بازشونده: سرِ ردیف نام + وضعیت؛ بدنهٔ بازشده نام فرم، وضعیت و زمان‌ها
-   را کامل نشان می‌دهد. payload این کارت لینک/توکن عمومی ندارد (پیوند عمومی فقط هنگام ارسال با
-   بات ساخته می‌شود) — پس کنشِ ردیف صادقانه به رویدادهای فرم خانواده در پروندهٔ همان دانش‌آموز
-   می‌رود و متن راهنما همین را می‌گوید؛ هیچ endpoint از‌ساخت‌درِ این نما صدا نمی‌شود. */
 function surveyRow(s) {
   const done = s?.status === 'completed';
   const detail = el(
@@ -505,11 +453,6 @@ function surveyRow(s) {
   );
 }
 
-/* ── «شروع سریع طرح SLD» — شش طرح کتابخانه‌ای سیستمی مرکز (seed مایگریشن ۰۱۲۸/۰۱۳۰) ─────
-   منبع: همان GET /api/pathway-templates که نمای «طرح درمان» می‌خواند — کلیدهای sys-*
-   فیلتر می‌شوند و هر ردیف فقط به همان نما می‌رود؛ ویرایشگر طرح در نمای مقصد باز می‌شود و
-   «کپی» همان طرح، نسخهٔ قابل‌ویرایش برای دانش‌آموز می‌سازد. لینک عمیقِ پیش‌انتخاب قالب در
-   نمای مقصد وجود ندارد، پس به‌جای اختراع قاعدهٔ تازه، ناوبری صادقانه + راهنمای «کپی». */
 const SLD_PLAN_KEYS = ['sys-sld-reading', 'sys-sld-writing', 'sys-sld-math', 'sys-wm-primary', 'sys-writing-g12', 'sys-math-g1'];
 
 function loadSldQuickStart(zone, onDone = null) {
@@ -518,11 +461,11 @@ function loadSldQuickStart(zone, onDone = null) {
       if (!zone.isConnected) return;
       const tpls = Array.isArray(r?.data) ? r.data : [];
       const rows = SLD_PLAN_KEYS.map((k) => tpls.find((t) => t?.key === k)).filter(Boolean);
-      onDone?.(); // ۱.۲۷.۹۴ — هم مسیر خالی و هم مسیر کارت: رزرو ارتفاع تمام می‌شود
-      if (rows.length === 0) return; // طرح‌های سیستمی در دسترس نیست — کارت اختیاری است، بی‌صدا حذف
+      onDone?.();
+      if (rows.length === 0) return;
       zone.replaceChildren(sldQuickStartCard(rows));
     })
-    .catch(() => { onDone?.(); /* بی‌صدا — کارت شروع سریع اختیاری است؛ بقیهٔ داشبورد سالم می‌ماند */ });
+    .catch(() => { onDone?.();});
 }
 
 function sldQuickStartCard(rows) {
@@ -559,89 +502,11 @@ function sldQuickStartCard(rows) {
   );
 }
 
-/* ── P1 — «کتابخانهٔ مداخلات» روی داشبورد + بج منو ────────────────────────────────
-   کارت اختیاری و تنبل: یک GET پس از رندر داشبورد با page_size=۱۰۰ — پاسخ total دارد
-   (LibraryListResult) اما شمار کل از ردیف‌ها می‌آید و صفحه‌بندی/تکه‌تکه نیست؛
-   اگر total از برش ۱۰۰تایی بزرگ‌تر شد فقط یادداشت بریدگی می‌آید. خطا = بی‌کارت بی‌صدا
-   (بدون استپ همیشه‌باز، بدون نویز کنسول). گیت نقش کارت = همان گیت نما (manager/therapist). */
-
-/* شمار کل مدخل‌های کتابخانه — همهٔ مدخل‌ها یک‌جا منتشرشده و برای همهٔ همکاران بازند؛
-   بدون تفکیک وضعیت. ورودی تهی/نامعتبر → صفر. خالص و تست‌پذیر. */
-export function libraryCardStats(rows) {
-  const list = Array.isArray(rows) ? rows : [];
-  return { total: list.length };
-}
-
-/* شمار بج منو — مدیر: مدخل در انتظار داوری؛ درمانگر: پیش‌نویسِ خودش (createdBy ردیف‌ها از
-   همان یک GET مشترک در دسترس است — ارزان). ورودی تهی یا نقش دیگر → null؛ صفر → ۰
-   (فراخوان با falsy بج را پنهان می‌کند). خالص و تست‌پذیر — مصرف app.js و تست. */
-export function menuBadgeCount(rows, user) {
-  const list = Array.isArray(rows) ? rows : [];
-  if (list.length === 0) return null;
-  const want = user?.role === 'manager' ? 'in_review' : user?.role === 'therapist' ? 'draft' : null;
-  if (!want) return null;
-  let n = 0;
-  for (const r of list) {
-    if (r?.status !== want) continue;
-    if (want === 'draft' && r?.createdBy !== user?.staffId) continue;
-    n += 1;
-  }
-  return n;
-}
-
-/* بارگذار کارت — الگوی loadSldQuickStart: پس از رسیدن داده درجا نقاشی می‌شود؛ رزرو ارتفاع
-   هم با داده و هم با خطا تمام می‌شود؛ جداشدن زون از DOM (ناوبری) نقاشی را رها می‌کند. */
-function loadLibraryCard(zone, onDone = null) {
-  api.get(`/api/library/entries${qs({ page_size: 100 })}`)
-    .then((res) => {
-      if (!zone.isConnected) return;
-      const d = res?.data;
-      const rows = Array.isArray(d?.items) ? d.items : [];
-      onDone?.(); // ۱.۲۷.۹۴ — رزرو ارتفاع با رسیدن داده تمام می‌شود
-      zone.replaceChildren(libraryDashboardCard(rows, (d?.total ?? rows.length) > rows.length));
-    })
-    .catch(() => { onDone?.(); /* بی‌صدا — کارت کتابخانه اختیاری است؛ بقیهٔ داشبورد سالم می‌ماند */ });
-}
-
-function libraryDashboardCard(rows, truncated = false) {
-  const stats = libraryCardStats(rows);
-  return el(
-    'div',
-    { class: 'card', style: { marginBottom: 'var(--sp-4)' } },
-    el(
-      'div',
-      { class: 'card__head' },
-      el('div', { class: 'card__title' }, icon('book', 16), 'کتابخانهٔ مداخلات'),
-      el('span', { class: 'badge badge--neutral' }, `${fa(stats.total)} مدخل فعال`)
-    ),
-    el(
-      'div',
-      { class: 'card__body', style: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' } },
-      el(
-        'div',
-        { class: 'goal-report' },
-        goalMini(fa(stats.total), 'مدخل فعال')
-      ),
-      el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'همهٔ مدخل‌ها برای همهٔ همکاران باز است.'),
-      truncated
-        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, 'بیش از ۱۰۰ مدخل ثبت شده است — فهرست کامل در خود کتابخانه.')
-        : null,
-      el(
-        'div',
-        { style: { padding: 'var(--sp-2) 0 0' } },
-        el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/library'; } }, 'رفتن به کتابخانه', icon('chevL', 13))
-      )
-    )
-  );
-}
-
 function heroScore(scoreRow, rows, since = null) {
   const top = Math.max(1, ...rows.map((r) => r.total));
   const isTop = scoreRow.rank === 1 && scoreRow.total > 0;
   const gap = Math.max(0, top - scoreRow.total);
 
-  // — v1.08.0 ریورک کارت ورودی داشبورد درمانگر: حلقهٔ واقعی + نوار رتبهٔ آیکون‌دار + راهنمای فاصله تا صدر؛
-  //   حذف وکتور تزئینی غالب و رفع تکرار عنوان «تابلوی پیشرفت» (لیبل کارت ← «امتیاز کل شما»)
   const rankChip = el(
     'div',
     { class: `hero-score__rank${isTop ? ' hero-score__rank--gold' : ''}` },
@@ -664,7 +529,7 @@ function heroScore(scoreRow, rows, since = null) {
 
   return el(
     'div',
-    { class: 'hero-score', style: { cursor: 'pointer' }, title: 'جزئیات در گزارش دوره', onclick: () => { location.hash = '#/working-day'; } } /* POLISH-3 M2 — حفر امتیاز کل؛ مقصد واقعی درمانگر «روز کاری» است (پرش بی‌مقصد #/reports حذف شد — ممیزی UX) */,
+    { class: 'hero-score', style: { cursor: 'pointer' }, title: 'جزئیات در گزارش دوره', onclick: () => { location.hash = '#/working-day'; } },
     el(
       'div',
       { class: 'hero-score__ring' },
@@ -676,7 +541,7 @@ function heroScore(scoreRow, rows, since = null) {
       { class: 'hero-score__main' },
       el('div', { class: 'hero-score__label' }, 'امتیاز کل شما'),
       sinceLabel
-        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)', color: 'var(--on-primary-soft)' } }, sinceLabel) // text-3 روی primary-soft تیره ≈۳٫۴ (S1-11)
+        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)', color: 'var(--on-primary-soft)' } }, sinceLabel)
         : null,
       hint
         ? el('div', { class: 'hero-score__hint', style: { color: 'var(--on-primary-soft)' } }, icon('zap', 13), hint)
@@ -705,9 +570,6 @@ function scoreTiles(myStats) {
   return el(
     'div',
     { class: 'score-tiles', style: { marginBottom: 'var(--sp-4)' } },
-    /* حفر نقش‌آگاه (ممیزی UX) — #/reports برای درمانگر به #/working-day پرش می‌کند؛ مستقیم به مقصد
-       واقعی می‌رویم: گزارش جلسه و رویداد پرونده در «روز کاری» ثبت می‌شوند. پیگیری نمای تجمیعی
-       در دسترس درمانگر ندارد — بدون حفر (tile بدون route کلیک‌پذیر نیست). */
     tile('جلسات برگزارشده', myStats.sessions, myStats.sessionsPrev, '#/working-day'),
     tile('تمرین افزوده به بانک', myStats.exercises, myStats.exercisesPrev, '#/exercises'),
     tile('رویداد پروندهٔ ثبت‌شده', myStats.events, myStats.eventsPrev, '#/working-day'),
@@ -733,7 +595,7 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
     parts.push(
       el(
         'div',
-        { class: 'alert alert--info', style: { marginBottom: 'var(--sp-4)', cursor: 'pointer' }, title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; } } /* POLISH-3 M2 — حفر آلرت نوبت بعدی */,
+        { class: 'alert alert--info', style: { marginBottom: 'var(--sp-4)', cursor: 'pointer' }, title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; } },
         icon('clock', 18),
         el('span', {}, `نوبت بعدی امروز: ساعت ${fa(tehranTimeOfIso(next.startAt))} — ${staffName}`)
       )
@@ -747,14 +609,6 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
     ? (waitlist.data ?? waitlist).filter((w) => w.status === 'waiting' || w.status === 'called').length
     : null;
 
-  /* ۱.۱۱.۰ — بازطراحی داشبورد مدیر به روایت خود مدیر:
-     ① «کارهای من» کارت قهرمان صفحه است — بزرگ‌تر (دوسوم عرض) و در صدرِ داشبورد؛
-     ② «اطلاع‌رسانی مرکز» بغل‌به‌بغلِ همان کارت (یک‌سوم باقی‌مانده)؛
-     ③ «دانش‌افزایی» هم بیاید بالا — بلافاصله زیر ردیف قهرمان؛
-     ④ کارت رویدادهای روز حذف شد — مدیران راضی نبودند و ضرورت نداشت (تقویم نوبت‌ها مرجع کامل همان داده است)؛
-     ⑤ بقیهٔ ماژول‌ها (شاخص‌ها، تابلو، پیگیری‌ها، روند و هدف) زیر این سه می‌نشینند. */
-  /* performance-003 (۱.۲۷.۸۳): my-todos از گراف بوت خارج شد — فقط برای نقش‌هایی که کارت
-     «کارهای من» را می‌بینند با import پویا در لحظهٔ رندر می‌آید (eager_modules ۷→۶) */
   const todosMod = await import('../my-todos.js');
   const todosCard = todosMod.canSeeTodos() ? todosMod.renderMyTodosCard() : null;
   const anCard = announcementsCard(announcements);
@@ -766,29 +620,20 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
   const knCard = knowledgeCard(knowledge);
   if (knCard) parts.push(knCard);
 
-  /* P1 — کارت «کتابخانهٔ مداخلات» — فقط مدیر (گیت نقش نما؛ منشی/ناظر کارت را نمی‌بینند) — تنبل با رزرو ارتفاع */
-  if (session.user?.role === 'manager') {
-    const libZone = el('div', { class: 'dz-reserve' });
-    parts.push(libZone);
-    loadLibraryCard(libZone, () => libZone.classList.remove('dz-reserve'));
-  }
-
   parts.push(
-    // A19: stagger فقط در mount اول نشست — هر refresh داده KPIها دوباره «می‌رقصیدند»
     el(
       'div',
       { class: `kpi-grid${document.body.dataset.kpiStaggered ? '' : ' stagger'}`, style: { marginBottom: 'var(--sp-5)' }, ...(document.body.dataset.kpiStaggered ? {} : { dataset: { staggerOnce: '1' } }) },
-      /* POLISH-3 M2 — حفر گرید KPI: هر شاخص به فهرست پشتِ عددش می‌رود */
       kpi('نوبت‌های امروز', fa(todayData.appointments.total), `برنامه‌ریزی‌شده ${fa(todayData.appointments.scheduled)} · لغوشده ${fa(todayData.appointments.cancelled)}`, 'primary', null, '#/appointments'),
       kpi('در انتظار حضور و غیاب', fa(todayData.pendingAttendance), 'نوبت‌های امروز بدون وضعیت', 'accent', null, '#/working-day'),
-      kpi('نرخ غیبت', hasAttendanceData ? `${fa(absencePct)}٪` : '—', hasAttendanceData ? 'آمار حضور امروز' : 'هنوز حاضری امروز ثبت نشده', hasAttendanceData ? ((todayData.absenceRate ?? 0) >= KPI_ALERT_RATE ? 'error' : 'success') : 'neutral', null, '#/working-day') /* ۱.۲۵.۰۵: مقایسه با نرخ خام و آستانهٔ مشترک — قبلاً 20 روی درصد گردشده بود */,
+      kpi('نرخ غیبت', hasAttendanceData ? `${fa(absencePct)}٪` : '—', hasAttendanceData ? 'آمار حضور امروز' : 'هنوز حاضری امروز ثبت نشده', hasAttendanceData ? ((todayData.absenceRate ?? 0) >= KPI_ALERT_RATE ? 'error' : 'success') : 'neutral', null, '#/working-day'),
       waitingCount !== null
         ? kpi('لیست انتظار', fa(waitingCount), 'متقاضیِ در صف (در انتظار/فراخوانده)', waitingCount > 0 ? 'accent' : 'neutral', null, '#/waitlist')
         : null,
       kpi('دانش‌آموزان فعال', fa(todayData.studentsSummary.totalStudents), `در ${fa(todayData.studentsSummary.totalSchools)} مدرسه`, 'primary', null, '#/students')
     )
   );
-  if (!document.body.dataset.kpiStaggered) document.body.dataset.kpiStaggered = '1'; /* A19 */
+  if (!document.body.dataset.kpiStaggered) document.body.dataset.kpiStaggered = '1';
 
   const scoreRows = scoring?.rows ?? [];
   if (scoreRows.length) {
@@ -800,13 +645,9 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
   const agingCard = waitlistAgingCard(waitlist);
   if (agingCard) parts.push(agingCard);
 
-  // اعتبارسنجی بیرونی (M6 ۱.۲۷.۲۹): روایت + حفر KPI + فرم پیگیری ۳–۶ماهه + نمای درمانگرِ همان پرونده
-  // fetch تنبل در renderDashboard انجام می‌شود و از پارامتر می‌آید (officeDashboard همگام است)
   if (validation) parts.push(validationCard(validation.kpis, validation.audits));
 
   if (summaryData) {
-    /* UX-ممیزی P2: «روند ۷ روز اخیر» با همهٔ صفرها = نیم‌صفحهٔ مرده؛
-       اگر در کل هفته حتی یک نوبت نبوده، کارت اصلاً رندر نمی‌شود */
     const weekHasAny = summaryData.byDay.some((d) => d.total > 0);
     if (weekHasAny) parts.push(weekTrendCard(summaryData, todayData, today));
   }
@@ -826,7 +667,6 @@ function weekTrendCard(summaryData, todayData) {
       { class: 'card__head' },
       el('div', { class: 'card__title' }, 'روند ۷ روز اخیر'),
       el('span', { class: 'badge badge--neutral' }, `${formatJalaliNumeric(addDaysYmd(todayData.date ?? tehranTodayYmd(), -6))} تا ${formatJalaliNumeric(todayData.date ?? tehranTodayYmd())}`),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر مرکز، صبح مرور هفته: کدام روزها پر و کدام خالی بوده‌اند تا تصمیم ساعت‌بندی و ظرفیت جلسات روی داده گرفته شود.'),
     ),
     el(
@@ -840,7 +680,6 @@ function weekTrendCard(summaryData, todayData) {
             'div',
             { class: 'spark__col', 'aria-label': `${formatJalaliNumeric(d.date)} — ${fa(d.total)} نوبت`, role: 'img' },
             el('div', { class: 'spark__num' }, fa(d.total)),
-            // C13: صفر واقعی = نقطهٔ پایهٔ کم‌رنگ، نه میلهٔ ۴px که از مقدار کم تفکیک‌ناپذیر است
             d.total === 0
               ? el('div', { class: 'spark__bar spark__bar--zero', style: { height: '4px', opacity: '.35' } })
               : el('div', { class: 'spark__bar', style: { height: `${Math.max(4, Math.round((d.total / maxTotal) * 72))}px` } }),
@@ -848,7 +687,6 @@ function weekTrendCard(summaryData, todayData) {
           )
         )
       ),
-      /* POLISH-3 M2 — حفر: گزارش دورهٔ کامل */
       el('div', { style: { padding: 'var(--sp-2) 0 0' } },
         el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/reports'; } }, 'گزارش دوره', icon('chevL', 13))
       )
@@ -859,8 +697,6 @@ function weekTrendCard(summaryData, todayData) {
 function leaderboardCard(rows, title, meStaffId, since = null, linkTo = null) {
   const max = Math.max(1, ...rows.map((x) => x.total));
   const body =
-    /* اِنتای خالی نقش‌آوار (ممیزی UX): ارجاع به ماژول «کارکنان» فقط برای دفتر معنا دارد —
-       درمانگر به‌جای آن راه رشد می‌بیند (همان راهنمای امتیازِ هیرو، بدون اشاره به ماژول غیرقابل‌دسترس) */
     rows.length === 0
       ? emptyState({
           iconName: 'users',
@@ -920,23 +756,20 @@ function leaderboardCard(rows, title, meStaffId, since = null, linkTo = null) {
       { class: 'card__head' },
       el('div', { class: 'card__title' }, icon('trophy', 16), title),
       el('div', { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' } }, headBadge, linkTo
-        ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهدهٔ همکاران', icon('chevL', 13)) /* POLISH-3 M2 — حفر تابلو به کارکنان */
+        ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = linkTo; } }, 'مشاهدهٔ همکاران', icon('chevL', 13))
         : null)
     ),
     el('div', { class: 'card__body' }, body)
   );
 }
 
-/* ۱.۱۱.۰ — کارت رویدادهای روز از داشبورد مدیر حذف شد (بازخورد مدیران: ضرورتی نداشت؛
-   تقویم نوبت‌ها #/appointments مرجع کامل همان داده است). تابع سازندهٔ آن و CSSهای tl-card
-   همراهش نیز برداشته شدند. */
 
 function followupsDueCard(rows, todayYmd) {
   const open = (Array.isArray(rows) ? rows : (rows?.data ?? [])).filter((f) => (f.status === 'open' || f.status === 'in_progress') && f.dueAt);
   const dueAll = open
     .filter((f) => String(f.dueAt).slice(0, 10) <= todayYmd)
     .sort((a, b) => String(a.dueAt).localeCompare(String(b.dueAt)));
-  const due = dueAll.slice(0, 6); // بج از کل آرایهٔ سررسیده شمرده می‌شود، نه سقف ۶
+  const due = dueAll.slice(0, 6);
   if (dueAll.length === 0) return null;
   return el(
     'div',
@@ -946,7 +779,6 @@ function followupsDueCard(rows, todayYmd) {
       { class: 'card__head' },
       el('div', { class: 'card__title' }, icon('bell', 16), 'پیگیری‌های سررسیده'),
       el('span', { class: 'badge badge--error' }, `${fa(dueAll.length)} مورد`),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر و دفتر، در شروع روز: چه کسی منتظر تماس مانده تا تصمیم پیگیریِ امروز پیش از سرد شدن خانواده گرفته شود.'),
     ),
     el(
@@ -966,7 +798,6 @@ function followupsDueCard(rows, todayYmd) {
           el('span', { class: `badge ${overdue ? 'badge--error' : 'badge--warning'}` }, overdue ? 'عقب‌افتاده' : 'امروز')
         );
       }),
-      /* POLISH-3 M2 — حفر: لیست کامل پیگیری‌ها */
       el('div', { style: { padding: 'var(--sp-2) 0 0' } },
         el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/special-needs'; } }, 'پیگیری‌های معوق در نیازهای ویژه', icon('chevL', 13))
       )
@@ -996,7 +827,7 @@ function waitlistAgingCard(waitlist) {
       'div',
       { class: 'aging-row' },
       el('span', { class: 'aging-row__label' }, label),
-      el('div', { class: 'aging-row__bar' }, el('div', { class: `aging-row__fill aging-row__fill--${cls}`, style: { transform: `scaleX(${Math.max(3, Math.round((arr.length / total) * 100)) / 100})` } })) /* E1: scaleX به‌جای width */,
+      el('div', { class: 'aging-row__bar' }, el('div', { class: `aging-row__fill aging-row__fill--${cls}`, style: { transform: `scaleX(${Math.max(3, Math.round((arr.length / total) * 100)) / 100})` } })),
       el('b', { class: 'aging-row__num' }, fa(arr.length))
     );
   return el(
@@ -1007,20 +838,15 @@ function waitlistAgingCard(waitlist) {
       { class: 'card__head' },
       el('div', { class: 'card__title' }, icon('hourglass', 16), 'چه مدت در انتظارند؟'),
       el('span', { class: 'badge badge--neutral' }, `${fa(total)} متقاضی`),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، هنگام فراخوانی لیست انتظار: چه کسی بیشترین انتظار را داشته تا تصمیم نوبت‌دهی عادلانه گرفته شود.'),
     ),
     el('div', { class: 'card__body' }, row('۰ تا ۷ روز', buckets.ok, 'ok'), row('۸ تا ۱۴ روز', buckets.warn, 'warn'), row('۱۵ روز و بیشتر', buckets.late, 'late')),
-    /* POLISH-3 M2 — حفر: مدیریت لیست انتظار */
     el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
       el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/waitlist'; } }, 'لیست انتظار', icon('chevL', 13))
     )
   );
 }
 
-/* ۱.۱۱.۰ — کارت اطلاع‌رسانی و کارت دانش‌افزایی از هم جدا شدند تا داشبورد مدیر بتواند
-   «اطلاع‌رسانی» را بغل‌به‌بغلِ «کارهای من» بگذارد و «دانش‌افزایی» را درست زیر آن ردیف بیاورد بالا.
-   infoGrid (جفت دوستونهٔ دو کارت) برای داشبورد درمانگر سرِ جایش می‌ماند. */
 function announcementsCard(announcements) {
   const anItems = (announcements ?? []).slice(0, 3);
   const isOffice = ['manager', 'secretary'].includes(session.user?.role);
@@ -1029,7 +855,6 @@ function announcementsCard(announcements) {
     'div',
     { class: 'card an-card' },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('bell', 16), 'اطلاع‌رسانی مرکز'),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای همهٔ کاربران، در لحظهٔ ورود: چه خبر تعطیلی یا تغییر برنامه اعلام شده تا تصمیم فردی دربارهٔ حضورشان درست باشد.')),
     el(
       'div',
@@ -1054,7 +879,6 @@ function announcementsCard(announcements) {
             )
           )
     ),
-    /* POLISH-3 M2 — حفر: مدیریت اعلان‌ها برای دفتر */
     isOffice
       ? el('div', { style: { padding: '0 var(--sp-5) var(--sp-4)' } },
           el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => { location.hash = '#/settings?tab=announce'; } }, 'مدیریت اعلان‌ها', icon('chevL', 13)))
@@ -1070,7 +894,6 @@ function knowledgeCard(knowledge) {
     'div',
     { class: 'card kn-card', style: { marginBottom: 'var(--sp-4)' } },
     el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, icon('file', 16), 'دانش‌افزایی'), knItems.length ? el('span', { class: 'badge badge--neutral' }, `${fa(knowledge.length)} مقاله`) : null,
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای درمانگر، در وقفهٔ بین جلسات: چه مطلب تازه‌ای منتشر شده تا تصمیم به‌روزرسانی دانش بالینی گرفته شود.')),
     el(
       'div',
@@ -1151,7 +974,7 @@ function goalRowItem(g) {
     el(
       'div',
       { class: 'goal-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': g.percent },
-      el('div', { class: 'goal-bar__fill', style: { transform: `scaleX(${Math.max(2, g.percent) / 100})` } }) /* E1: scaleX به‌جای width */
+      el('div', { class: 'goal-bar__fill', style: { transform: `scaleX(${Math.max(2, g.percent) / 100})` } })
     ),
     el('div', { class: 'cell-sub' }, sub)
   );
@@ -1171,7 +994,6 @@ function drawScreeningGoalCard(goal) {
       { class: 'card__head' },
       el('div', { class: 'card__title' }, icon('board', 16), 'سنجش روزانه — گزارش کوتاه'),
       el('span', { class: 'badge badge--primary' }, `سال ${fa(goal.jalaliYear)}`),
-      /* M7 POLISH-3 (۱.۲۷.۳۰) — برچسب داستان: برای کی؟ در چه لحظه‌ای؟ به کدام تصمیم؟ */
       el('p', { class: 'hint-text', style: { flexBasis: '100%', margin: '0' } }, 'برای دفتر، در پایان روز غربال: چند غربال ثبت و چند مانده تا تصمیم ارجاع یا فراخوان بعدی گرفته شود.'),
     ),
     el(
@@ -1198,7 +1020,7 @@ function drawScreeningGoalCard(goal) {
             el(
               'div',
               { class: 'goal-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': goal.targetPercent },
-              el('div', { class: 'goal-bar__fill', style: { transform: `scaleX(${Math.max(2, goal.targetPercent) / 100})` } }) /* E1: scaleX به‌جای width */
+              el('div', { class: 'goal-bar__fill', style: { transform: `scaleX(${Math.max(2, goal.targetPercent) / 100})` } })
             ),
             el(
               'div',
@@ -1258,15 +1080,11 @@ function drawScreeningGoalCard(goal) {
   );
 }
 
-// ─── اعتبارسنجی بیرونی — M6 POLISH-3 (۱.۲۷.۲۹): بازنویسی روایت‌دار ───
-// عنوان/زیرنویس روایت + حفر چهار KPI به فهرست پشت‌شان (الگوی M2) + بخش «شاهد پیامد واقعی»
-// (فرم پیگیری ۳–۶ماهه — وعدهٔ مایگریشن 0082) + نمای فقط‌خواندنی درمانگرِ همان پرونده.
-const FOLLOWUP_TYPE_ID = 'bbbbbbbb-8231-4000-8000-000000000001'; // کلید ثابت seed مایگریشن 0082 (ce-followup-3m-v1)
+const FOLLOWUP_TYPE_ID = 'bbbbbbbb-8231-4000-8000-000000000001';
 
 function validationCard(kpis, audits) {
-  const isTherapistView = !kpis; // باندل برای درمانگر فقط حسابرسی پرونده‌های خودش را می‌آورد (M6)
+  const isTherapistView = !kpis;
   const share = (k) => k.pct == null ? '—' : `${fa(k.pct)}٪`;
-  /* حفر KPI (M6/الگوی M2): هر شاخص به فهرستِ پشتِ عددش می‌رود — مسیرِ صادقانه در همین ناوبری */
   const kpi = (numv, label, hint, route) => {
     const node = el('div', { class: 'pr-kpi', title: hint || '' },
       el('div', { class: 'pr-kpi__num' }, numv),
@@ -1283,10 +1101,9 @@ function validationCard(kpis, audits) {
     return node;
   };
 
-  /* ۱.۲۵.۰۱ — ناظر فقط-خواندن: ثبت حسابرسی (POST /api/case-audits) فقط دفتر مرکز — دکمه از اول پنهان شود */
   const canAudit = ['manager', 'secretary'].includes(session.user?.role);
 
-  const card = el('div', { class: 'card', dataset: { validationCard: '1' } }, /* ۱.۲۱.۰: شناسه‌دار برای رفرش درجای فقط همین کارت */
+  const card = el('div', { class: 'card', dataset: { validationCard: '1' } },
     el('div', { class: 'card__head' },
       el('div', {},
         el('div', { class: 'card__title' }, icon('compass', 16), 'آیا تشخیص‌های ما درست از آب درمی‌آیند؟'),
@@ -1320,7 +1137,6 @@ function validationCard(kpis, audits) {
         : null,
       audits.length
         ? el('div', { class: 'clx-chips', style: { marginTop: 'var(--sp-3)' } },
-            /* ۱.۲۷.۲۶ — M3 POLISH-3: حفر چیپ حسابرسی به روایت بالینی همان پرونده (تب «روایت بالینی» پروفایل) */
             ...audits.slice(0, 5).map((a) => el('span', { class: `badge ${a.agreed ? 'badge--success' : 'badge--warning'}`, title: a.note ? `${a.note} — مشاهدهٔ روایت بالینی پرونده` : 'مشاهدهٔ روایت بالینی پرونده', role: 'link', tabindex: 0, style: { cursor: 'pointer' }, onclick: () => { location.hash = `#/students/${a.studentId}?tab=narrative`; }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = `#/students/${a.studentId}?tab=narrative`; } } },
               `${a.studentName} — ${a.reviewerA} / ${a.reviewerB} ${a.agreed ? '· توافق' : '· اختلاف'}`)))
         : el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-3)' } },
@@ -1332,8 +1148,6 @@ function validationCard(kpis, audits) {
   return card;
 }
 
-/* M6 POLISH-3 (۱.۲۷.۲۹) — «ارسال به خانواده»: ساخت رویداد فرم پیگیری ۳–۶ماهه و ارسال با بات بله
-   (همان دو فراخوانیِ جریان ارسال چک‌لیست پروفایل: create → send با audience=family) */
 function openFollowupSendModal() {
   const studentIn = el('input', { class: 'input', placeholder: 'شناسهٔ پرونده — از تب دانش‌آموزان کپی شود' });
   const sendBtn = el('button', { class: 'btn btn--primary', type: 'button' }, 'ساخت و ارسال با بات');
@@ -1365,9 +1179,6 @@ function openFollowupSendModal() {
   });
 }
 
-/* ۱.۲۱.۰ — پس از ثبت حسابرسی فقط همین کارت درجا تازه می‌شود (دو GET کوچک؛ بدون اسکلت،
-   بدون پرش اسکرول، بدون رقص دوبارهٔ بقیهٔ کارت‌های داشبورد) —
-   جایگزین renderDashboard(#view) که کل داشبورد را با اسکلت از صفر می‌ساخت */
 async function refreshValidationCard(cardEl) {
   try {
     const [kRes, aRes] = await Promise.all([
@@ -1377,7 +1188,6 @@ async function refreshValidationCard(cardEl) {
     if (!cardEl.isConnected || !kRes?.data) return;
     cardEl.replaceWith(validationCard(kRes.data, aRes.data ?? []));
   } catch {
-    /* بی‌صدا — ثبت حسابرسی موفق بوده؛ کارت با دادهٔ فعلی می‌ماند */
   }
 }
 
@@ -1405,7 +1215,7 @@ function openCaseAuditModal() {
       toast('حسابرسی موردی ثبت شد', 'success');
       if (closeFn) closeFn();
       const cardEl = document.querySelector('[data-validation-card]');
-      if (cardEl) refreshValidationCard(cardEl); // — فقط کارت اعتبارسنجی؛ کل داشبورد سرجایش
+      if (cardEl) refreshValidationCard(cardEl);
     } catch (err) { toastError(err); }
     finally { saveBtn.disabled = false; }
   });

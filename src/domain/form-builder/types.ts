@@ -1,9 +1,3 @@
-/* form-builder/types.ts — فرم‌ساز تعاملی عمومی (v1.27.34 — REFERRAL-DESIGN §A / INTAKE-DESIGN §۳.۲)
- *
- * جدول تازه = ماژول تازه (قرارداد design.md). فرم تعریفشده با بلوک‌های JSON شِمادار منتشر
- * می‌شود و پاسخ‌های بدون‌لاگین در form_responses می‌نشیند. شمای بلوک‌ها در FormBlockSchema
- * (core/shared) اعمال می‌شود؛ منطق پاسخ‌ها در pure.ts.
- */
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
@@ -57,7 +51,6 @@ export interface FormResponse {
   createdAt: string;
 }
 
-/* ورودی‌ها از مسیر FormUpsertSchema / FormResponseSubmitSchema (core/shared) parse می‌شوند */
 export interface FormUpsertInput {
   title: string;
   slug: string;

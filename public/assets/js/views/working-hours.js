@@ -1,14 +1,14 @@
 import { api, qs } from '../api.js';
 import { fa, gridTimes, minuteToLabel, timeToMinute, weeklyHoursLabel, WEEKDAY_NAMES, WEEKDAY_ABBRS } from '../format.js';
-import { el, icon, toast, toastError, emptyState, errorState, confirmModal } from '../ui.js'; /* + S10-14 */
+import { el, icon, toast, toastError, emptyState, errorState, confirmModal } from '../ui.js';
 
-const GRID_START_MINUTE = 6 * 60;   // ۰۶:۰۰
-const GRID_END_MINUTE = 21 * 60;    // ۲۱:۰۰
-export const SHIFT_BREAK_MINUTE = 13 * 60; // — مرز نمایشی شیفت صبح/عصر (۱.۲۵.۵۷: از ۱۳:۰۰، به خواست کارفرما؛ testing-002: برای گیت رفتاری export شد)
-const SLOT_MINUTES = 30;            // رزولوشن نقاشی (مضرب ۱۵ دقیقه‌ایِ اسکیما)
-const SLOT_COUNT = (GRID_END_MINUTE - GRID_START_MINUTE) / SLOT_MINUTES; // ۳۰ ردیف
+const GRID_START_MINUTE = 6 * 60;
+const GRID_END_MINUTE = 21 * 60;
+export const SHIFT_BREAK_MINUTE = 13 * 60;
+const SLOT_MINUTES = 30;
+const SLOT_COUNT = (GRID_END_MINUTE - GRID_START_MINUTE) / SLOT_MINUTES;
 
-let activePaintAbort = null; /* F5: شنونده‌های pointerup/cancel سطح window فقط برای آخرین ویرایشگر زنده بمانند — نسخهٔ جدید، نسل قبلی را سقط می‌کند */
+let activePaintAbort = null;
 
 export function weeklyEditor(opts) {
   let items = [...opts.items];
@@ -38,7 +38,7 @@ export function weeklyEditor(opts) {
     if (opts.onChanged) opts.onChanged();
   }
 
-  const filled = new Set(); // کلید = شمارهٔ روز×۱۰۰ + شمارهٔ اسلات
+  const filled = new Set();
   const key = (wd, slot) => wd * 100 + slot;
 
   function syncFromItems() {
@@ -82,12 +82,10 @@ export function weeklyEditor(opts) {
     items = next;
   }
 
-  const cells = new Map(); // key → cell element
+  const cells = new Map();
 
   const grid = el('div', {
     class: 'wgrid',
-    // touch-action: pan-y — کشیدن افقی رنگ می‌زند، کشیدن عمودی صفحه را پیمایش می‌کند
-    // (قبلاً none بود: در موبایل سوایپ روی گریدِ ۶۰vh به‌جای اسکرول رنگ می‌زد)
     style: { touchAction: 'pan-y' }
   });
 
@@ -117,7 +115,7 @@ export function weeklyEditor(opts) {
         class: 'wgrid__cell',
         dataset: { wd: String(wd), slot: String(slot) },
         role: 'button',
-        tabindex: '0', /* S10-08: خانه‌ها با کیبورد هم روشن/خاموش می‌شوند */
+        tabindex: '0',
         'aria-label': `${WEEKDAY_NAMES[wd]} ${minuteToLabel(minute)}`
       });
       cell.addEventListener('keydown', (e) => {
@@ -174,7 +172,6 @@ export function weeklyEditor(opts) {
     applyAt(e.clientX, e.clientY);
   });
 
-  // F5: هر ویرایشگر شنونده‌های سطح window خودش را با signal می‌بندد — هر مونت/تب/تغییر کارمند، گریدِ نسل قبلی را جمع نمی‌کند
   const paintAbort = new AbortController();
   if (activePaintAbort) activePaintAbort.abort();
   activePaintAbort = paintAbort;
@@ -186,7 +183,6 @@ export function weeklyEditor(opts) {
     notifyChanged();
   }, { signal: paintAbort.signal });
 
-  // وقتی مرورگر ژست را برای اسکرول عمودی می‌گیرد، جلسهٔ رنگ‌آمیزی تمام است
   window.addEventListener('pointercancel', () => {
     if (!painting) return;
     painting = false;
@@ -264,7 +260,6 @@ export function weeklyEditor(opts) {
       return;
     }
     const days = QUICK_SCOPES[quickScope.value] ?? QUICK_SCOPES.all;
-    /* S10-14: بازنویسی یک‌جای برنامهٔ چند روز — مخرب است و تأیید می‌خواهد */
     const ok = await confirmModal({
       title: 'تنظیم سریع بازهٔ کاری',
       message: `برنامهٔ ${fa(days.length)} روز با بازهٔ ${fa(minuteToLabel(from))} تا ${fa(minuteToLabel(to))} جایگزین می‌شود — برنامهٔ فعلی همان روزها پاک می‌شود. ادامه می‌دهید؟`,
@@ -308,7 +303,7 @@ const local = {
   items: []
 };
 
-let staffGen = 0; /* F6: گارد نسل — پاسخ کندِ کارمند قبلی نباید زیر نامِ آخرین انتخاب بنشیند */
+let staffGen = 0;
 
 export async function renderStaffHoursInto(container, requestedStaff = '') {
   const myGen = ++staffGen;
@@ -316,12 +311,11 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
   try {
     local.staffList = (await api.get('/api/staff?active=true')).data;
   } catch (err) {
-    staffErr = err; // خطای شبکه ≠ «کارمندی نیست»
+    staffErr = err;
   }
-  if (myGen !== staffGen) return; // F6: درخواست جدیدتری در راه است — نقاشی ممنوع
+  if (myGen !== staffGen) return;
 
   if (staffErr) {
-    // پیش‌تر خطا بی‌صدا به فهرست خالی تبدیل می‌شد و دکمهٔ ذخیره فعال می‌ماند
     container.replaceChildren(errorState(staffErr, () => renderStaffHoursInto(container, requestedStaff)));
     return;
   }
@@ -343,9 +337,9 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
       endMinute: r.endMinute
     }));
   } catch (err) {
-    itemsErr = err; // خطای واکشی برنامه ≠ برنامهٔ خالی (ریسک بازنویسی با خالی)
+    itemsErr = err;
   }
-  if (myGen !== staffGen) return; // F6: پاسخ کهنه — برنامهٔ کارمند قبلی زیر نام جدید نقاشی نشود
+  if (myGen !== staffGen) return;
 
   if (itemsErr) {
     container.replaceChildren(errorState(itemsErr, () => renderStaffHoursInto(container, requestedStaff)));
@@ -363,7 +357,7 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
       try {
         await api.put(`/api/working-hours/staff/${local.staffId}`, { items: editor.getItems() });
         toast('برنامه هفتگی ذخیره شد', 'success');
-        hasEdits = false; /* F6: ذخیره شد → دیگر کثیف نیست */
+        hasEdits = false;
       } catch (err) {
         toastError(err);
       } finally {
@@ -372,12 +366,12 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
     }
   }, icon('check', 16), 'ذخیره تغییرات');
 
-  let hasEdits = false; // F6: هر ویرایش گرید این را روشن می‌کند — جابه‌جایی کارمند تأیید می‌خواهد
+  let hasEdits = false;
 
   const staffSel = el('select', {
     class: 'select',
     onchange: async (e) => {
-      if (hasEdits) { /* F6: ویرایش ذخیره‌نشده را بی‌هشدار دور نریز */
+      if (hasEdits) {
         const ok = await confirmModal({
           title: 'جابه‌جایی بدون ذخیره',
           message: 'برنامهٔ هفتگی این همکار تغییر کرده ولی ذخیره نشده است — با جابه‌جایی، تغییرها از دست می‌رود. ادامه می‌دهید؟',
@@ -395,14 +389,14 @@ export async function renderStaffHoursInto(container, requestedStaff = '') {
 
   const editor = weeklyEditor({
     items: local.items,
-    onChanged: () => { hasEdits = true; } /* F6 */
+    onChanged: () => { hasEdits = true; }
   });
 
   container.replaceChildren(
     el('div', { class: 'toolbar' },
       staffSel,
       el('div', { class: 'spacer' }),
-      editor.root.firstChild, // چیپ جمع کل
+      editor.root.firstChild,
       saveBtn
     ),
     el('div', { class: 'card', style: { padding: 'var(--sp-4)', background: 'var(--surface)' } }, editor.root.lastChild)

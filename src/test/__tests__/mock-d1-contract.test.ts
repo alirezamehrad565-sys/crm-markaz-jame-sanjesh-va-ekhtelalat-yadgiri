@@ -1,9 +1,3 @@
-/**
- * گیت testing-003 (۱.۲۷.۸۳، sdt160) — قرارداد MockD1 با D1 واقعی:
- * ① پسوند RETURNING سطر برمی‌گرداند (pruneOld-style در تست هم حقیقی می‌شمارد)
- * ② bind بولی همان‌طور که D1 رد می‌کند رد می‌شود (نه تبدیل بی‌صدای 1/0)
- * ③ batch نتیجهٔ هر جمله را جدا برمی‌گرداند (parity از ۱.۲۷.۷۹ پابرجاست)
- */
 import { describe, it, expect } from 'vitest';
 import { MockD1, DatabaseSync } from '../mock-d1';
 
@@ -23,7 +17,7 @@ describe('قرارداد MockD1 با D1 واقعی (testing-003 — ۱.۲۷.۸۳
       .all<{ id: string }>();
     expect(rows.results.map((r) => r.id).sort()).toEqual(['old-1', 'old-2']);
     const left = await db.prepare(`SELECT COUNT(*) AS n FROM client_errors`).first<{ n: number }>();
-    expect(left?.n).toBe(1); // فقط ردیف تازه مانده است
+    expect(left?.n).toBe(1);
   });
 
   it('INSERT … RETURNING هم سطر برمی‌گرداند', async () => {

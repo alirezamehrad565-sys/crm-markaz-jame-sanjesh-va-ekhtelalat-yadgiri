@@ -152,7 +152,7 @@ describe('حلقهٔ چیپ هستهٔ خواندن — مسیر اختصاصی 
       levels: { pa: 0, dec: 0, flu: 0, voc: 0, comp: 0 }
     });
     expect(missing.status).toBe(404);
-    expect(chipCount(A)).toBe(chipCount(A)); // بدون تغییر
+    expect(chipCount(A)).toBe(chipCount(A));
   });
 
   it('رویداد چیپ در تایم‌لاین دانش‌آموز با summary باندخورده ظاهر می‌شود', async () => {

@@ -1,4 +1,3 @@
-// gonogo.d.ts — تعریف نوع ماژول نوع‌بازی گو/نوگو + لایهٔ اقتباس jsPsych (۱.۲۵.۳۴)
 export function stimSvg(stim: { shape?: unknown; color?: unknown } | null | undefined): string;
 export function previewSteps(hint: { go?: { stim?: Record<string, unknown>; label?: string } | null; nogo?: { stim?: Record<string, unknown>; label?: string } | null } | null): Array<{ svg: string; line: string }>;
 

@@ -1,12 +1,3 @@
-/**
- * گیت فرانت ۱.۲۷.۴۲ — خواست‌های کارفرمای این نوبت:
- * ① فرم‌های عمومی دقیقاً وسط صفحه (عمودی‌چین با safe center — پدینگ متقارن)
- * ② فونت وزیر متن فقط خودی و واقعاً لودشونده در همهٔ صفحات عمومی (حذف CDN jsdelivr + CSP سخت‌گیرانه)
- * ③ حذف «فرم تکمیلی خانواده (وضعیت خانواده)» از مسیر ولی + دستهٔ تازهٔ «مشکلات رفتاری هیجانی»
- * ④ پرسشنامه‌های سیستمی: دکمهٔ پیش‌نمایش روی کارت + فوتر هم‌تراز + سقف چیپ‌ها
- * ⑤ فرم‌ساز: ردیف «بلوک تازه» + پیش‌نمایش زندهٔ واقعاً هم‌گام + شمارندهٔ زندهٔ بلوک‌ها
- * ⑥ متن‌های بازنویسی‌شدهٔ بات (محاوره‌ای) در templates/bot-commands
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,7 +19,7 @@ describe('گیت فرانت ۱.۲۷.۴۲ — فرم‌ها دقیقاً وسط �
       expect(src, name).toMatch(/flex-direction:\s*column/);
       expect(src, name).toMatch(/justify-content:\s*safe center/);
       expect(src, name).toMatch(/min-height:\s*100dvh/);
-      expect(src, name).not.toMatch(/padding:\s*32px 16px 64px/); // پدینگ نامتقارن قدیمی حذف شد
+      expect(src, name).not.toMatch(/padding:\s*32px 16px 64px/);
       void head;
     }
   });

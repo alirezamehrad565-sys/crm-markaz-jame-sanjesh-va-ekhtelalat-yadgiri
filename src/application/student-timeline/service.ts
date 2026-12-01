@@ -2,7 +2,7 @@ import { NotFoundError } from '@core/errors';
 import { FOLLOWUP_OPEN_STATUSES, faDigits } from '@core/shared';
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type { TimelineChapter, TimelineEvent, TimelineFilters, TimelineResult, StudentTimelineService } from './types';
 import {
   appointmentEventState,
@@ -91,8 +91,6 @@ interface SnapshotRow {
 }
 
 export function createStudentTimelineService(db: DbClient): StudentTimelineService {
-  /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی (سقف ۱۰۰ بایند D1): خط زمانیِ یک دانش‌آموز سال‌ها رویداد دارد؛
-     ادغام تکه‌ها بی‌اشکال است چون mergeTimelineEvents کل خط زمانی را دوباره مرتب می‌کند */
   async function auditsIn(resourceType: string, resourceIds: string[], extraWhere: string): Promise<AuditRow[]> {
     const out: AuditRow[] = [];
     for (const chunk of inParamChunks(resourceIds)) {
@@ -239,7 +237,6 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
         [studentId]
       );
 
-      /* موج ۳ (طرح C) — گزارش‌های خروجی نسخه‌دار: منبع دهم تجمیع؛ سند با شماره و امضا در روایت می‌نشیند */
       const snapshots = await db.query<SnapshotRow>(
         `SELECT id, report_no, template_key, signed_name,
                 strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
@@ -274,7 +271,6 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
           const changes = parseChanges(a.changes);
           const from = labelOf(CASE_STATUS_LABELS_FA, changes?.case_status?.from);
           const to = labelOf(CASE_STATUS_LABELS_FA, changes?.case_status?.to);
-          /* موج ۱ — تغییر وضعیت پرونده یک «تصمیم» است: مرز review + لحظهٔ کلیدی */
           raw.push({ at: a.created_at, kind: 'case_status', title: 'وضعیت پرونده تغییر کرد', subtitle: `از «${from}» به «${to}»`, actor: actorOf(a.actor_id), ref: { type: 'student', id: studentId }, boundary: 'review', milestone: true, milestoneLabel: `تغییر وضعیت پرونده: ${to}` });
         } else if (a.action === 'student.special_need.changed') {
           const changes = parseChanges(a.changes);
@@ -348,7 +344,6 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
       for (const fa of followupAudits) {
         const fu = fuById.get(fa.resource_id);
         if (!fu) continue;
-        /* موج ۲ — سررسید و باز/بسته روی رویداد پیگیری: بج «سررسیده» و صف اکشن‌محور کلاینت (طرح B/E) */
         const open = (FOLLOWUP_OPEN_STATUSES as readonly string[]).includes(fu.status);
         if (fa.action === 'followup.created') {
           raw.push({ at: fa.created_at, kind: 'followup', title: 'پیگیری ایجاد شد', subtitle: fu.title, actor: actorOf(fa.actor_id), ref: { type: 'followup', id: fu.id }, dueAt: fu.due_at, open });
@@ -409,7 +404,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
               subtitle: `${ci.topic} · ${meetingLabel}`,
               actor: actorOf(ca.actor_id),
               ref: { type: 'committee_item', id: ci.id },
-              boundary: 'review', // موج ۱ — تصمیم کمیسیون مرز بازسنجی + لحظهٔ کلیدی
+              boundary: 'review',
               milestone: true,
               milestoneLabel: `تصمیم کمیسیون: ${toLabel}`
             });
@@ -477,7 +472,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
             subtitle: null,
             actor: actorOf(pa.actor_id),
             ref: { type: 'clinical_path', id: pa.resource_id },
-            boundary: 'plan' // موج ۱ — آغاز فاز طرح درمان
+            boundary: 'plan'
           });
         } else if (pa.action === 'clinical_path.decision') {
           const changes = parseChanges(pa.changes);
@@ -490,19 +485,17 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
             subtitle: changes?.reassess_at?.to ? 'بازسنجی ۴–۶ هفته برنامه‌ریزی شد' : null,
             actor: actorOf(pa.actor_id),
             ref: { type: 'clinical_path', id: pa.resource_id },
-            boundary: 'review', // موج ۱ — تصمیم مسیر مرز بازسنجی + لحظهٔ کلیدی
+            boundary: 'review',
             milestone: true,
             ...(toLabel ? { milestoneLabel: `تصمیم مسیر مداخله: ${toLabel}` } : {})
           });
         }
       }
 
-      /* موج ۱ — نمونه‌های امتیاز رویدادها برای نوار روند فصل‌ها (نرمال به درصد) */
       const scoreSamples: Array<{ at: string; pct: number }> = [];
       for (const ce of caseEvents) {
         const cancelled = ce.status === 'cancelled';
         const pending = ce.status === 'pending_family';
-        // تشخیص پاسخ‌دهنده: معلمِ مقیدشده (teacher_name/teacher_binding) ≠ خانواده
         let informantName: string | null = null;
         let milestone: boolean | undefined;
         let milestoneLabel: string | undefined;
@@ -518,22 +511,19 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
             const tb = pp['teacher_binding'] as { name?: unknown };
             if (typeof tb?.name === 'string' && tb.name.trim()) informantName = tb.name.trim();
           }
-          /* موج ۱ — وکسلر از دل case_events: مهم‌ترین سند ارزیابی اول‌بار در روایت سطح می‌گیرد
-             (طرح D §۳؛ شکل داده: wechsler-link.ts — engine_output.value = JSON با ok+profile.fsiq) */
           const eo = pp?.['engine_output'];
           const rawVal = eo && typeof eo === 'object' ? (eo as { value?: unknown }).value : eo;
           if (typeof rawVal === 'string' && rawVal.includes('"fsiq"')) {
-            /* payload رویداد موتور دست‌ساز است — ناقص/خراب فقط این روایت را می‌اندازد، نه تایم‌لاین را */
             type WechslerEngineOutput = { ok?: unknown; profile?: { fsiq?: number | null; fsiqBand?: string | null } | null };
             let eng: WechslerEngineOutput | null = null;
-            try { eng = JSON.parse(rawVal) as WechslerEngineOutput; } catch { /* روایت وکسلر نادیده گرفته می‌شود */ }
+            try { eng = JSON.parse(rawVal) as WechslerEngineOutput; } catch {}
             if (eng?.ok && typeof eng.profile?.fsiq === 'number') {
               milestone = true;
               const band = eng.profile?.fsiqBand;
               milestoneLabel = `نیم‌رخ وکسلر — FSIQ ${faDigits(String(eng.profile?.fsiq))}${band ? ` — ${band}` : ''}`;
             }
           }
-        } catch { /* keep null */ }
+        } catch {}
         let subtitle: string | null = ce.summary;
         if (cancelled) subtitle = 'رویداد لغو شد';
         else if (pending) subtitle = informantName ? 'در انتظار پاسخ معلم' : 'در انتظار پاسخ خانواده';
@@ -545,7 +535,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
             if (max > 0 && typeof an.score === 'number') {
               scoreSamples.push({ at: ce.occurred_at, pct: Math.max(0, Math.min(100, Math.round((100 * an.score) / max))) });
             }
-          } catch { /* keep summary */ }
+          } catch {}
         }
         raw.push({
           at: ce.occurred_at,
@@ -558,7 +548,6 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
         });
       }
 
-      /* موج ۳ (طرح C) — اسناد خروجی در روایت: «گزارش‌دادن» خودش رویداد پرونده می‌شود (سند، نه پیام) */
       for (const s of snapshots) {
         raw.push({
           at: s.created_at,
@@ -571,9 +560,6 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
       }
 
       const merged = mergeTimelineEvents(raw);
-      /* ═══ موج ۱ — فصل‌بندی روایت پرونده (طرح D) ═══
-         periodizeTimeline خالص و قطعی است؛ جمع‌بندی هر فصل «آمار-و-نقل» از ردیف‌های
-         ساخت‌یافتهٔ همین فراخوانی است — هیچ SQL تازه‌ای اضافه نمی‌شود (تعهد موج ۱). */
       const nowIso = new Date().toISOString();
       const periods = periodizeTimeline(merged, { nowIso });
       const chapterBounds = periods.map((p, i) => ({ from: p.from, to: i === periods.length - 1 ? nowIso : periods[i + 1].from }));

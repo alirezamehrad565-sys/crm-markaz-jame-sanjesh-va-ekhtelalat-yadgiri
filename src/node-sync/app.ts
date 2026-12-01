@@ -1,43 +1,4 @@
-/**
- * زیراپ سینک نودهای دسکتاپ (rust-f4) — /node/*
- * سند قرارداد: docs/rust/node-sync.md · طراحی: docs/rust/design.md §۵
- *
- * جای ثبت: در createApp «پیش از» گیت authMiddleware ثبت می‌شود (هم‌الگوی زنجیرهٔ عمومی §۵
- * نقشهٔ راه) — احراز این مسیرها خودِ نودی است (node_code + node_key) نه سشن کارمندان؛
- * مسیرهای مدیریتی (register/rotate-key/revoke/nodes) درون همین زیراپ با همان گیت
- * authMiddleware + requireRole('manager') بسته می‌شوند و با audit_log ثبت می‌شوند.
- *
- * زنجیرهٔ عمومی درون زیراپ (هم‌الگوی اپ اصلی و games-standalone):
- *   request-id سراسری (X-Request-Id + زمینهٔ audit) → محدودساز نوشتنی per-IP → no-store
- *   → ۴۰۴ کم‌دست (بدون جزئیات مسیر). هدرهای امنیتی و لاگ درخواست از میزبان می‌آیند.
- *
- * قراردادهای ارثی از m1.5 (همه در service.ts سند شده‌اند):
- *   • هدرهای نود: X-CP-Node-Code + Authorization: Bearer <node_key>
- *   • مُهر تلاش push با گات ۱۵دقیقه‌ای — زیر گات پاسخ صامت (بدون لاگ/audit/نوشتن)
- *   • idempotency با جفت (node_code, id)
- *   • دامنهٔ بیرون فهرست سفید = 403 با کد آزمون‌پذیر NODE_DOMAIN_FORBIDDEN
- *   • هرگز مسیری نمی‌شکند: خطا = پاکت تمیز؛ حکم م۲۱۰ سمت نود فقط warn و دورهٔ بعد
- *
- * rust-f15 — سهمیه و هم‌راستاسازی:
- *   • هر pull/pushِ احرازشده شمارندهٔ روزانهٔ quota_usage را با UPSERT تک‌دستوری جمع می‌زند
- *     (برآورد ثابت هندلر در service.ts؛ خواندنی‌های مدیریتی شمرده نمی‌شوند)؛ پاسخ صامت زیر
- *     گات push به قرارداد m1.5 «بدون نوشتن» می‌ماند و شمارش هم اضافه نمی‌کند.
- *   • GET /node/reconcile — شمارش/تازه‌ترین مُهر دامنه‌های pull برای هم‌راستاسازی نود؛
- *     دامنهٔ بیرون فهرست سفید = ۴۰۰ با همان پاکت NODE_DOMAIN_FORBIDDEN (قرارداد rust-f15).
- *   • registerCentralQuotaRoutes — GET /api/central/quota فقط-مدیر (سشن + نقش مدیر)؛
- *     در api-routing «بعد از» گیت‌های سراسری ثبت می‌شود.
- *
- * EXP-7 — محدودساز نرخ per-node: روی /node/pull، /node/push و /node/reconcile پنجرهٔ لغزان
- *   درون‌حافظهٔ per-node (پیش‌فرض ۱۲۰ درخواست در دقیقه بر node_code؛ env «۰» = خاموش)؛
- *   ردِ ۴۲۹ با پاکت استاندارد RateLimitError + یک ردیف audit به‌ازای هر ۴۲۹ (تلاش
- *   محدودشده مشکوک است). قرارداد پاسخ pull/push/reconcile دست‌نخورده می‌ماند — این لایه
- *   فقط «مسیر ۴۲۹ تازه» اضافه می‌کند و تحت سقف هیچ رفتاری عوض نمی‌شود.
- *
- * EXP-8 — نقشهٔ معماری فقط-سمت-مرکز: registerCentralNodesMapRoutes مسیر GET
- *   /api/central/nodes-map را با همان گیت quota (سشن + نقش مدیر) ثبت می‌کند؛ خروجی JSON
- *   پاکت قراردادی و با ?format=html صفحهٔ مدیریتی رندر-سروری فارسی RTL بدون هیچ JavaScript.
- */
-import { installRequestId, installWriteRateLimit, installNoStore, installNotFound } from '@app/http/chain'; // architecture-008 (۱.۲۷.۸۳)
+import { installRequestId, installWriteRateLimit, installNoStore, installNotFound } from '@app/http/chain';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { z } from 'zod';
@@ -48,7 +9,6 @@ import type { AuditWriter } from '@core/audit';
 import type { DbClient } from '@core/db';
 import type { Logger } from '@core/logger';
 import { ConflictError, NotFoundError, RateLimitError, ValidationError } from '@core/errors';
-// موج ۱ (۱-۳/۱-۴) — نسخهٔ مرکز و حداقل نسخهٔ نود در پاسخ‌های موفق pull/push حمل می‌شوند
 import { APP_VERSION, NODE_MIN_VERSION } from '@core/version';
 import {
   parseApiRateLimitPerMin,
@@ -94,17 +54,13 @@ export interface NodeSyncAppDeps {
   db: DbClient;
   audit: AuditWriter;
   logger: Logger;
-  /** تزریق زمان — فقط برای آزمون مُهر تلاش (پیش‌فرض: ساعت واقعی) */
   now?: () => Date;
-  /** بازنویسی گات ۱۵دقیقه‌ای push — فقط برای آزمون */
   pushMinIntervalMs?: number;
-  /** بازنویسی پنجرهٔ محدودساز per-node (EXP-7) — فقط برای آزمون؛ پیش‌فرض NODE_RATE_LIMIT_WINDOW_MS */
   rateLimitWindowMs?: number;
 }
 
 type Env = { Bindings: AppBindings; Variables: AppVariables };
 
-/** صف پس‌زمینه وقتی ExecutionContext هست؛ وگرنه اجرای نرم بدون شکستن مسیر */
 function fireAndForget(c: Context<Env>, p: Promise<unknown>): void {
   try {
     c.executionCtx.waitUntil(p);
@@ -130,16 +86,8 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
 
   const app: AppHono = new Hono<Env>();
 
-  // — request-id سراسری زیراپ (architecture-008 ۱.۲۷.۸۳ — تعریف یگانه، مسیر '*') —
   installRequestId(app, '*');
 
-  // ─── EXP-7 — محدودساز نرخ per-node روی pull/push/reconcile (پنجرهٔ لغزان per-isolate) ───
-  // کلید = node_code هدر (هویت نود؛ مقدار غیرمحرمانه)؛ هدر غایب = کلید per-IP در حافظهٔ همین
-  // isolate (IP هرگز لاگ/ذخیره نمی‌شود — قانون PII §۶). سقف از env NODE_RATE_LIMIT_PER_MIN
-  // («۰» = خاموش، پیش‌فرض ۱۲۰) و در کلید سطل هم می‌نشیند تا تغییر سقف سطل تازه بسازد.
-  // ردِ ۴۲۹: پاکت استاندارد RateLimitError (errorHandler میزبان) + Retry-After + یک ردیف
-  // audit به‌ازای هر ۴۲۹ — تلاش محدودشده مشکوک است (نظرسنجی ماشینی یا کلید سرقتی).
-  // ثبت پیش از احراز نود: رگبار بی‌کلید هم پیش از پرس‌وجوی رجیستری بسته شود.
   const nodeLimitWindowMs = deps.rateLimitWindowMs ?? NODE_RATE_LIMIT_WINDOW_MS;
   const nodeLimiter = makeNodeSlidingWindowLimiter(nodeLimitWindowMs);
   const nodeRateLimitGuard = async (c: Context<Env>, next: () => Promise<void>): Promise<void> => {
@@ -160,7 +108,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
           changes: { path: { from: null, to: c.req.path } }
         });
       } catch {
-        // حکم م۲۱۰ — ممیزی هرگز مسیر را نمی‌شکند
       }
       throw new RateLimitError(
         retryAfterS,
@@ -173,8 +120,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
   app.use('/push', nodeRateLimitGuard);
   app.use('/reconcile', nodeRateLimitGuard);
 
-  // — محدودساز نوشتنی per-IP (architecture-008 ۱.۲۷.۸۳ — تعریف یگانه؛ بدون مستثنی و با
-  //   پیشوند کلید و پیام اختصاصی سینک) + no-store سراسری —
   installWriteRateLimit(app, {
     path: '*',
     exceptionPaths: [],
@@ -183,7 +128,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
   });
   installNoStore(app, '*');
 
-  // ─── احراز نود مشترک pull/push — پاسخ رد یک‌شکل و کم‌دست (بدون نشت وجود/عدم‌وجود کد) ───
   async function authNode(c: Context<Env>): Promise<SyncNodeRow | null> {
     const outcome = await verifyNodeCredentials(db, {
       nodeCode: c.req.header('X-CP-Node-Code'),
@@ -197,17 +141,12 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
   const authFailed = (c: Context<Env>): Response =>
     c.json({ error: 'NODE_AUTH_FAILED', message: 'اعتبار نود پذیرفته نشد' }, 401);
 
-  // ─── GET /node/pull?domains=...&cursor=...&limit=... ───
   app.get('/pull', async (c) => {
     const node = await authNode(c);
     if (!node) return authFailed(c);
 
-    // rust-f15 — شمارش سهمیه: هر pullِ احرازشده یک درخواست است (+۱ و برآورد ردیف هندلر).
-    // تلاشِ احراز-نشدن شمرده نمی‌شود تا مهاجمِ بی‌کلید نتواند سهمیهٔ روز را با نویز متورم کند؛
-    // خطای شمارش هم در bumpQuotaUsage بلعیده می‌شود (حکم م۲۱۰) و pull را نمی‌شکند.
     await bumpQuotaUsage(db, 'pull', now());
 
-    // فهرست سفید pull — هر دامنهٔ بیرون فهرست (مثل patients) رد صریح ۴۰۳ دارد
     const rawDomains = (c.req.query('domains') ?? '')
       .split(',')
       .map((d) => d.trim().toLowerCase())
@@ -236,8 +175,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       ? Math.min(parsedLimit, NODE_PULL_MAX_LIMIT)
       : NODE_PULL_DEFAULT_LIMIT;
 
-    // موج ۱ (۱-۳/۱-۴) — ساعت مرجع مرکز + هندشیک نسخه در هر پاسخ موفق pull (فقط-افزودنی؛
-    // server_time قرارداد قبلی است و برای سازگاری عقب می‌ماند — همان مقدار server_ts).
     const at = now().toISOString();
     const page = await pullNodePage(db, { domains, cursor, limit });
     fireAndForget(c, stampNodePull(db, node.node_code, now()).catch(() => undefined));
@@ -257,11 +194,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
     );
   });
 
-  // ─── GET /node/reconcile?domains=... — هم‌راستاسازی شمارش (rust-f15) ───
-  // احراز دقیقاً هم‌الگوی pull (نودِ فعال با node_code+node_key)؛ دامنه‌ها همان فهرست سفید pull.
-  // پاسخ: server_ts لحظهٔ مرکز + count/max_updated_at بر حسب دامنه — بدون پاکت data (قرارداد).
-  // شمارش روی «همان ردیف‌هایی که pull تحویل می‌دهد» انجام می‌شود (شرط پایهٔ دامنه) تا نود بتواند
-  // با صندوق محلی‌اش مقایسه کند. این مسیر در سهمیه شمرده نمی‌شود (خواندنی نودی سبک).
   app.get('/reconcile', async (c) => {
     const node = await authNode(c);
     if (!node) return authFailed(c);
@@ -272,7 +204,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       .filter((d) => d.length > 0);
     const unknownDomains = [...new Set(rawDomains.filter((d) => !NODE_PULL_DOMAIN_SET.has(d)))];
     if (unknownDomains.length > 0) {
-      // قرارداد rust-f15: دامنهٔ بیرون فهرست سفید → ۴۰۰ با همان پاکت رد سفیدفهرست (کد آزمون‌پذیر)
       return c.json(
         {
           error: 'NODE_DOMAIN_FORBIDDEN',
@@ -289,20 +220,12 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
     return c.json({ server_ts: now().toISOString(), domains: statuses }, 200);
   });
 
-  // ─── POST /node/push — سفیدفهرستی + مُهر تلاش + idempotency ───
   app.post('/push', async (c) => {
     const node = await authNode(c);
     if (!node) return authFailed(c);
 
-    // ۱) گات ۱۵دقیقه‌ای — زیر گات پاسخ صامت: بدون خواندن بدنه، بدون لاگ، بدون نوشتن.
-    //    (مُهر تلاش مشترک؛ نودِ خوش‌رفتار هرگز این پاسخ را نمی‌بیند — کلاینت خودش فاصله می‌گیرد.)
-    // rust-f14 — استثنای همگام‌سازی جبرانی: درخواستی که صراحتاً خودش را catch-up اعلام می‌کند
-    // (هدر NODE_PUSH_CATCHUP_HEADER — فقط بوت/تخلیهٔ صندوق) از گات می‌گذرد تا بوتِ پس از
-    // هفته‌ها آفلاین در چند بستهٔ پشت‌سرهم کامل تخلیه شود. مُهر تلاش و بقیهٔ قراردادها همین‌جا
-    // عیناً اجرا می‌شوند؛ تیک دوره‌ای بدون هدر زیر گات می‌ماند (هم‌ریتم m1.5).
     const catchUpDeclared = c.req.header(NODE_PUSH_CATCHUP_HEADER) === '1';
     const at = now();
-    // موج ۱ (۱-۳/۱-۴) — پاکت نسخه/ساعت مرکز؛ روی پاسخ موفق و پاسخ صامت زیر گات هر دو می‌نشیند
     const handshake = {
       server_ts: at.toISOString(),
       center_version: APP_VERSION,
@@ -319,24 +242,17 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       );
     }
 
-    // ۲) rust-f15 — شمارش سهمیه فقط برای pushهایی که از گات گذشتند (+۱ و برآورد ردیف هندلر):
-    //    پاسخ صامت زیر گات به قرارداد m1.5 «بدون لاگ/نوشتن» می‌ماند و شمارش سهمیه هم اضافه
-    //    نمی‌کند؛ خطای شمارش در bumpQuotaUsage بلعیده می‌شود و push را نمی‌شکند (حکم م۲۱۰).
     await bumpQuotaUsage(db, 'push', now());
 
-    // ۳) سقف سخت بدنه (اعتراف Content-Length — هم‌الگوی لولهٔ خطای مرورگر)
     const contentLength = Number.parseInt(c.req.header('content-length') ?? '0', 10) || 0;
     if (contentLength > NODE_PUSH_BODY_MAX_BYTES) {
       return c.json({ error: 'NODE_BODY_TOO_LARGE', message: 'حجم بدنهٔ push بیش از حد مجاز است' }, 400);
     }
 
-    // ۴) مُهر تلاش قبل از کار — همان الگوی m1.5 (خطای بعدی هم فاصله می‌گیرد)
     await stampNodePushAttempt(db, node.node_code, at);
 
-    // ۵) شکل کلی بدنه (SyntaxError → پاکت INVALID_JSON با errorHandler میزبان)
     const raw = NodePushRawBodySchema.parse(await c.req.json<unknown>());
 
-    // ۶) فهرست سفید push — رد صریح کل درخواست؛ حتی یک بایت هم نوشته نمی‌شود (fail-closed)
     const unknownDomains = [...new Set(raw.items.map((it) => it.domain).filter((d) => !NODE_PUSH_DOMAIN_SET.has(d)))];
     if (unknownDomains.length > 0) {
       log.warn('node_sync.push_domain_forbidden', { domains: unknownDomains });
@@ -350,10 +266,8 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
       );
     }
 
-    // ۷) اعتبارسنجی سفت بر حسب دامنه (ZodError → ۴۰۰ با details)
     const items = raw.items.map((it: NodePushRawItem) => validatePushItem(it));
 
-    // ۸) درج idempotent — جفت (node_code, id)؛ دوباره‌فرستادن همان id هیچ ردیفی اضافه نمی‌کند
     const outcome = await pushNodeEvents(db, node.node_code, items);
     await stampNodePushOk(db, node.node_code, at).catch(() => undefined);
     log.info('node_sync.push', { node: node.node_code, accepted: outcome.accepted, duplicates: outcome.duplicates });
@@ -364,9 +278,6 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
     );
   });
 
-  // ─── مسیرهای فقط-مدیر — همان گیت سشن کارمندان + audit_log ───
-  // (نکتهٔ «پیوند دستی CP↔نود»: ثبت نود فقط با ورود مدیر اپ ابری انجام می‌شود؛
-  //  plaintext کلید فقط یک‌بار در پاسخ همین مسیرها برمی‌گردد.)
 
   app.post('/register', authMiddleware(), requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
@@ -423,23 +334,13 @@ export function createNodeSyncApp(deps: NodeSyncAppDeps): AppHono {
     return c.json({ data: { nodes: await listNodes(db) } }, 200);
   });
 
-  // ۴۰۴ کم‌دست — هیچ جزئیاتی از مسیرهای زیر /node لو نمی‌رود (هم‌قرارداد §۵؛ architecture-008)
   installNotFound(app);
 
-  // خطاها به errorHandler میزبان می‌روند (زیراپ همیشه در اپ اصلی سوار است)؛
-  // errorHandler پاکت استاندارد + request_id همین زیراپ را می‌پیوندد.
   return app;
 }
 
-// ─── rust-f15 — GET /api/central/quota: دید مصرف روزانهٔ سهمیهٔ مرکز (فقط-مدیر) ───
-// احراز: همان الگوی مسیرهای مدیریتی دیگر ورکر — گیت سشن authMiddleware + requireRole('manager')
-// (عین مسیرهای register/rotate-key/revoke/nodes زیراپ). جای ثبت: api-routing «بعد از» گیت‌های
-// سراسری /api/* تا سشن بگیرد و no-store/request-id از زنجیرهٔ عمومی بیاید.
-// پاسخ: پاکت خام قرارداد rust-f15 (بدون لفاف data) — day/requests/rows_written/rows_read_est +
-// limits/percent/level + estimated:true + failed_logins_24h. منطق در centralQuotaSnapshot است.
 export interface CentralQuotaRoutesDeps {
   db: DbClient;
-  /** تزریق زمان — فقط برای آزمون (پیش‌فرض: ساعت واقعی) */
   now?: () => Date;
 }
 
@@ -451,15 +352,8 @@ export function registerCentralQuotaRoutes(app: AppHono, deps: CentralQuotaRoute
   });
 }
 
-// ─── EXP-8 — GET /api/central/nodes-map: نقشهٔ معماری مرکز↔نودها (فقط-مدیر) ───
-// احراز: عین مسیر quota — گیت سشن authMiddleware + requireRole('manager'). جای ثبت:
-// api-routing «بعد از» گیت‌های سراسری /api/* (هم‌الگوی quota) تا سشن بگیرد و no-store و
-// request-id از زنجیرهٔ عمومی بیاید. JSON = پاکت قراردادی EXP-8؛ ?format=html = صفحهٔ
-// مدیریتی رندر-سروری (پیشینهٔ text/html در ورکر: گزارش بازی‌ها routes.ts `?format=html` و
-// صفحهٔ /m/:token — هدرهای همان خانواده: no-store + noindex + CSP سخت بدون اسکریپت).
 export interface CentralNodesMapRoutesDeps {
   db: DbClient;
-  /** تزریق زمان — فقط برای آزمون (پیش‌فرض: ساعت واقعی) */
   now?: () => Date;
 }
 
@@ -483,11 +377,7 @@ export function registerCentralNodesMapRoutes(app: AppHono, deps: CentralNodesMa
   });
 }
 
-// ─── EXP-8 — رندر سروری صفحهٔ نقشهٔ معماری ───
-// خودکفا: CSS درون‌خطی، بدون هیچ JavaScript، فارسی RTL. خروجی «فقط-گزارش» است — هیچ دکمهٔ
-// اقدامی ندارد (قرارداد آشتی‌ساز/داشبورد: گزارش می‌دهد، اصلاح نمی‌کند).
 
-/** گریز HTML برای مقادیرِ از رجیستری (label ورودی مدیر است — همیشه گریز می‌شود) */
 function escHtml(v: string): string {
   return v
     .replace(/&/g, '&amp;')
@@ -497,7 +387,6 @@ function escHtml(v: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** نمایش مقدار تاریخ/رشته؛ null/خالی = «—» (فیلد بدون منبع مرکزی، صادقانه خالی می‌ماند) */
 function faCell(v: string | null | undefined): string {
   if (!v) return '—';
   return faDigits(v.slice(0, 19).replace('T', ' '));

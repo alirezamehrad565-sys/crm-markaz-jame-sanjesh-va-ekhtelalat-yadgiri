@@ -45,7 +45,7 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-const MEHR_1_1404 = jalaliToGregorianYmd(1404, 7, 1); // ۲۰۲۵-۰۹-۲۳
+const MEHR_1_1404 = jalaliToGregorianYmd(1404, 7, 1);
 const MEHR_7_1404 = jalaliToGregorianYmd(1404, 7, 7);
 const ABAN_30_1404 = jalaliToGregorianYmd(1404, 8, 30);
 const FARVARDIN_1_1405 = jalaliToGregorianYmd(1405, 1, 1);
@@ -119,13 +119,11 @@ describe('کلر بوک مرکز — تقویم اجرایی', () => {
     expect(first!.tag).toBe('سازمان‌دهی');
     expect(first!.evidence.count).toBe(0);
 
-    // درج دوباره در همان بازه تعارض دارد
     const again = await manager.post('/api/clearbook/plans/seed-template', { start_year: 1404 });
     expect(again.status).toBe(409);
   });
 
   it('کپی تقویم برای سال بعد — تاریخ‌ها یک سال شمسی جابه‌جا و وضعیت‌ها «برنامه‌ریزی‌شده» می‌شوند', async () => {
-    // یکی از فازهای ۱۴۰۴ را «در جریان» می‌کنیم — در کپی باید به planned برگردد
     const plans = dataOf<PlanView[]>(await manager.get('/api/clearbook/plans'));
     const target = plans[0];
     await manager.patch(`/api/clearbook/plans/${target.id}`, { status: 'active' });
@@ -140,7 +138,6 @@ describe('کلر بوک مرکز — تقویم اجرایی', () => {
     expect(copied!.fromDate).toBe(jalaliToGregorianYmd(1405, 7, 1));
     expect(copied!.status).toBe('planned');
 
-    // کپی دوباره در سال مقصد تعارض دارد
     const again = await manager.post('/api/clearbook/plans/copy', { from_year: 1404, to_year: 1405 });
     expect(again.status).toBe(409);
   });
@@ -173,9 +170,8 @@ describe('کلر بوک مرکز — تقویم اجرایی', () => {
     const entries = dataOf<EntryView[]>(await manager.get('/api/clearbook/entries?tag=آزمایش'));
     const still = entries.find((e) => e.title === 'فعالیت متصل به فاز');
     expect(still).toBeDefined();
-    expect(still!.planId).toBeNull(); // فقط لینک پاک شده، خود رویداد باقی است
+    expect(still!.planId).toBeNull();
 
-    // مرتب‌سازی دستی
     const reorder = await manager.post('/api/clearbook/plans/reorder', { ids: plans.map((p) => p.id).reverse() });
     expect(reorder.status).toBe(200);
   });
@@ -257,7 +253,6 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     expect(byPlan.every((e) => e.planId === planId)).toBe(true);
     expect(byPlan.length).toBeGreaterThanOrEqual(2);
 
-    // فیلتر برچسب بی‌معنا خالی برمی‌گردد نه خطا
     expect((await manager.get('/api/clearbook/entries?tag=ناموجود')).status).toBe(200);
   });
 
@@ -265,7 +260,7 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     const tags = dataOf<{ tag: string; count: number }[]>(await manager.get('/api/clearbook/tags'));
     expect(tags.find((t) => t.tag === 'سنجش بدو ورود')?.count).toBeGreaterThanOrEqual(1);
     const years = dataOf<number[]>(await manager.get('/api/clearbook/years'));
-    expect(years).toContain(1404); // سال تحصیلی: فروردین ۱۴۰۵ هم زیر ۱۴۰۴ می‌نشیند
+    expect(years).toContain(1404);
     expect(years).not.toContain(1405);
   });
 
@@ -287,12 +282,11 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     const dlImg = await A.app.request(`/api/clearbook/entries/${entry.id}/files/${img.id}`, { headers }, A.env as never);
     expect(dlImg.status).toBe(200);
     expect(await dlImg.text()).toBe('%PNG-fake-clearbook-photo');
-    expect(dlImg.headers.get('content-disposition')).toContain('inline'); // عکس برای <img> آماده است
+    expect(dlImg.headers.get('content-disposition')).toContain('inline');
 
     const dlDoc = await A.app.request(`/api/clearbook/entries/${entry.id}/files/${doc.id}`, { headers }, A.env as never);
     expect(dlDoc.headers.get('content-disposition')).toContain('attachment');
 
-    // درمانگر فایل را نمی‌تواند ببیند
     const therHeaders = { authorization: `Bearer ${(therapist as unknown as { token: string }).token}` };
     const blocked = await A.app.request(`/api/clearbook/entries/${entry.id}/files/${img.id}`, { headers: therHeaders }, A.env as never);
     expect(blocked.status).toBe(403);
@@ -312,7 +306,6 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     const clearCap = await manager.patch(`/api/clearbook/entries/${entry.id}/files/${fileId}`, { caption: null });
     expect(dataOf<EntryView>(clearCap).attachments[0].caption).toBeNull();
 
-    // منشی هم مجاز است؛ درمانگر ممنوع
     const secForm = new FormData();
     secForm.append('files', makeFile(PNG_BYTES, 's.png', 'image/png'));
     expect((await postForm(secretary, `/api/clearbook/entries/${entry.id}/files`, secForm)).status).toBe(201);
@@ -381,7 +374,6 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     }
     expect(same).toBe(true);
 
-    // ناقص: فایل تازه با حجم اعلامی بزرگ‌تر ولی تکهٔ کم
     const begin2 = await manager.post(`/api/clearbook/entries/${entry.id}/files/begin`, {
       filename: 'nages.pdf',
       mime: 'application/pdf',
@@ -426,7 +418,6 @@ describe('کلر بوک مرکز — رویدادها و پیوست‌ها', () 
     expect(plan.evidence.count).toBeGreaterThanOrEqual(1);
     expect(plan.evidence.thumbs.length).toBeGreaterThanOrEqual(1);
     expect(plan.evidence.thumbs.length).toBeLessThanOrEqual(3);
-    // دو عکس همین رویداد آخرین بارگذاری‌ها هستند → بالای فهرست بندانگشتی
     expect(plan.evidence.thumbs[0].entryId).toBe(entry.id);
     expect(plan.evidence.thumbs[1].entryId).toBe(entry.id);
   });

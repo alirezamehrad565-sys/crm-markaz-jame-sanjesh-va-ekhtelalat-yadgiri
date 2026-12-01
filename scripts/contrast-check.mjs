@@ -1,48 +1,22 @@
 #!/usr/bin/env node
-// گیت کنتراست AA توکن‌های پالت — هر دو تم (روشن/تیره)، فقط دامنهٔ صفحه
-//
-// اجرا: node scripts/contrast-check.mjs   (npm run contrast-check — به scripts/desktop-check.mjs بلوک ⑬ سیم شده)
-// منبع: public/assets/css/base.css — توکن‌ها از بلاک‌های :root پارس می‌شوند؛ هر قاعدهٔ at-level
-//   (@media print / prefers-reduced-motion / @font-face) با توازن آکولاد «کلاً» نادیده گرفته می‌شود
-//   (بلاک چاپِ views.css هم بیرون دامنهٔ این گیت است — گیت آینهٔ چاپ: front-print-tokens.test.ts).
-//
-// تقسیم کار با گیت‌های موجود (هم‌پوشانی عمدی ندارد):
-//   • جفت‌های view-سطح (هیت‌مپ، login__error، لینک‌های خاص) در src/__tests__/front-contrast.test.ts پین‌اند؛
-//   • این گیت پوشش «توکنیِ» هر دو تم را می‌دهد: جفت‌های واقعاً مصرف‌شدهٔ اپ —
-//     پس‌زمینهٔ صفحه، سطح کارت، سطح ۲/۳، مرزها، دکمهٔ اصلی/ثانویه/تونل، بج‌های توکنی، لینک و حلقهٔ فوکوس.
-//
-// آستانه‌ها (WCAG 2.x — AA): متن عادی ≥۴٫۵ · متن‌درشت/مؤلفهٔ UI و مرز ≥۳٫۰
-//   (متن بدنه روی کارت: هدف مأموریت ≥۷ — سخت‌گیرانه‌تر از AA پین شده است.)
-//
-// خروجی: جدول «جفت × تم × نسبت × وضعیت» + جمع؛ وضعیت‌ها: ✓ سبز · ✗ قرمز · … مجازِ ثبت‌شده
-//   (تخلفِ تمی که در allow جفت با دلیل ثبت شده — الگوی ALLOW در ui-voice-check و front-print-tokens).
-// کد خروج: ۰ = همه سبز/مجاز · ۱ = حداقل یک تخلف واقعی · ۲ = خطای پیکربندی (توکن/رنگ ناپارس).
-//
-// هوک آزمون: CONTRAST_NO_MAIN=1 اجرای خودکار را خاموش می‌کند (import در آزمون‌ها).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BASE_CSS = path.join(ROOT, 'public', 'assets', 'css', 'base.css');
 
-/* ── نقش‌ها و آستانهٔ AA هر نقش ── */
 const ROLES = {
-  body: 4.5,      // متن بدنه
-  secondary: 4.5, // متن ثانویه
-  hint: 4.5,      // متن راهنما/زیرنویس
-  border: 3.0,    // مرز — مؤلفهٔ UI (WCAG 1.4.11)
-  button: 4.5,    // متن روی کنترل پر (دکمه/سگمنت)
-  badge: 4.5,     // متن بج/چیپ
-  link: 4.5,      // متن لینک
-  ui: 3.0,        // مؤلفهٔ UI غیرمتنی (حلقهٔ فوکوس)
+  body: 4.5,
+  secondary: 4.5,
+  hint: 4.5,
+  border: 3.0,
+  button: 4.5,
+  badge: 4.5,
+  link: 4.5,
+  ui: 3.0,
 };
 
-/* ── جفت‌های داوری: نام توکن متن × نام توکن پس‌زمینه + نقش ──
-   فقط جفت‌هایی که واقعاً در اپ مصرف می‌شوند (کارت، صفحه، سطح ۲/۳، دکمه‌ها، بج‌ها).
-   fg می‌تواند عبارت color-mix توکنی باشد (بج neutral). backing برای ترکیب روی transparent.
-   allow.<تم> = تخلفِ ثبت‌شدهٔ آن تم با دلیل — قرمز حساب نمی‌شود اما در جدول با «…» پیداست. */
 const PAIRS = [
-  // بدنه / ثانویه / راهنما روی سطوح صفحه و کارت
   { role: 'body', fg: '--text', bg: '--bg', label: 'متن بدنه روی پس‌زمینهٔ صفحه' },
   { role: 'body', fg: '--text', bg: '--surface', min: 7, label: 'متن بدنه روی کارت (هدف مأموریت ≥۷)' },
   { role: 'secondary', fg: '--text-2', bg: '--surface', label: 'ثانویه روی کارت (page-head__desc، btn--ghost)' },
@@ -52,7 +26,6 @@ const PAIRS = [
   { role: 'hint', fg: '--text-3', bg: '--surface', label: 'راهنما روی کارت (brand__sub، crumb)' },
   { role: 'hint', fg: '--text-3', bg: '--bg', label: 'راهنما روی صفحه' },
   { role: 'hint', fg: '--text-3', bg: '--surface-2', label: 'راهنما روی سطح ۲ (thead، side-search)' },
-  // مرزها — مؤلفهٔ UI (WCAG 1.4.11)
   { role: 'border', fg: '--border', bg: '--surface', label: 'مرز کارت روی کارت',
     allow: { light: 'مرز روشن تزئینی است؛ مرز معنایی کنترل‌ها --border-strong است (آن جفت سبز) — بازطراحی تم روشن خارج از دامنه' } },
   { role: 'border', fg: '--border', bg: '--bg', label: 'مرز روی پس‌زمینهٔ صفحه',
@@ -61,7 +34,6 @@ const PAIRS = [
     allow: { light: 'همان استثنای مرز تزئینی تم روشن' } },
   { role: 'border', fg: '--border-strong', bg: '--surface', label: 'مرز قوی کنترل تعاملی روی کارت' },
   { role: 'border', fg: '--border-strong', bg: '--bg', label: 'مرز قوی کنترل تعاملی روی صفحه' },
-  // دکمه‌ها — متن روی fill (اصلی/هاور/تونل) و کنترل خط‌دار
   { role: 'button', fg: '--on-primary', bg: '--primary', label: 'btn--primary (fill برند)' },
   { role: 'button', fg: '--on-primary', bg: '--primary-hover', label: 'btn--primary هاور' },
   { role: 'button', fg: '--on-accent', bg: '--accent', label: 'btn--accent' },
@@ -73,7 +45,6 @@ const PAIRS = [
   { role: 'button', fg: '--on-sick', bg: '--sick', label: 'سگمنت مرخصی استعلاجی فعال' },
   { role: 'button', fg: '--on-primary-soft', bg: '--primary-soft', label: 'btn--soft / nav__item فعال' },
   { role: 'button', fg: '--on-error-soft', bg: '--surface', label: 'btn--danger خط‌دار — متن روی کارت' },
-  // بج‌های توکنی (خانوادهٔ soft) + بج neutral
   { role: 'badge', fg: '--on-success-soft', bg: '--success-soft', label: 'badge--success' },
   { role: 'badge', fg: '--on-error-soft', bg: '--error-soft', label: 'badge--error' },
   { role: 'badge', fg: '--on-warning-soft', bg: '--warning-soft', label: 'badge--warning' },
@@ -81,15 +52,11 @@ const PAIRS = [
   { role: 'badge', fg: '--on-info-soft', bg: '--info-soft', label: 'badge--info' },
   { role: 'badge', fg: '--on-sick-soft', bg: '--sick-soft', label: 'badge--sick' },
   { role: 'badge', fg: 'color-mix(in srgb, var(--text-2) 55%, var(--text))', bg: '--surface-3', label: 'badge--neutral' },
-  // لینک و حلقهٔ فوکوس
   { role: 'link', fg: '--primary', bg: '--bg', label: 'لینک روی صفحه' },
   { role: 'link', fg: '--primary', bg: '--surface', label: 'لینک روی کارت' },
   { role: 'ui', fg: '--focus', bg: '--surface', label: 'حلقهٔ فوکوس (غیرمتنی — §2.4.11)' },
 ];
 
-/* ── پارس توکن‌ها از base.css — هر دو تم، فقط دامنهٔ صفحه ──
-   حذف کامنت‌ها → پیمایش قواعد سطح‌بالا با توازن آکولاد؛ هر قاعدهٔ @ (از جمله @media print)
-   «کلاً» می‌پرد. ترتیب فایل = آبشار: تعریفِ بعدی برنده است. :root خالی به هر دو تم می‌ریزد. */
 export function parseTokens(css) {
   const src = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const maps = { light: {}, dark: {} };
@@ -105,7 +72,7 @@ export function parseTokens(css) {
       j++;
     }
     const body = src.slice(open + 1, j - 1);
-    if (sel.startsWith('@')) { i = j; continue; } // @media print و امثالش — بیرون دامنهٔ صفحه
+    if (sel.startsWith('@')) { i = j; continue; }
     const targets = /data-theme='dark'/.test(sel) ? ['dark']
       : /data-theme='light'/.test(sel) ? ['light']
       : /:root/.test(sel) ? ['light', 'dark']
@@ -120,7 +87,6 @@ export function parseTokens(css) {
   return maps;
 }
 
-/* ── حل زنجیرهٔ var() با نقشهٔ همان تم ── */
 function resolve(raw, map) {
   let v = raw.trim();
   const varRe = /var\((--[\w-]+)(?:\s*,\s*([^()]+))?\)/;
@@ -137,7 +103,6 @@ function hexToRgb(hex) {
   return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)];
 }
 
-/* sRGB → خطی (آستانهٔ WCAG 2.x) */
 function srgbLin(c) {
   const s = c / 255;
   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -150,11 +115,9 @@ export function contrastRatio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/* رنگ → RGB؛ color-mix روی transparent به backing نیاز دارد، rgba آلفادار هم روی backing ترکیب می‌شود */
 function toRgb(raw, map, backing) {
   let v = raw.trim();
   if (v.startsWith('--')) {
-    /* ورودی نام توکن است — ابتدا در نقشهٔ همان تم جستجو شود (تعریف‌نشده = خطای پیکربندی) */
     if (!(v in map)) throw new Error(`توکن تعریف‌نشده در تم: ${raw}`);
     v = map[v];
   }
@@ -190,7 +153,6 @@ function toRgb(raw, map, backing) {
   throw new Error(`رنگ ناپارس: ${raw} → «${v}»`);
 }
 
-/* ── سنجش یک جفت در یک تم ── */
 function judge(theme, pair, maps) {
   const min = pair.min ?? ROLES[pair.role];
   let ratio, err = null;
@@ -206,7 +168,6 @@ function judge(theme, pair, maps) {
   return { ratio, min, ok, allowed: !ok && !!allowReason, allowReason };
 }
 
-/* ── اجرای گیت — بدون process.exit؛ برای آزمون ساختار کامل برمی‌گردد ── */
 export function runGate(baseCssPath = BASE_CSS) {
   const maps = parseTokens(readFileSync(baseCssPath, 'utf8'));
   const lines = [];
@@ -242,5 +203,4 @@ export function main() {
   process.exit(r.red === 0 ? 0 : 1);
 }
 
-// هوک آزمون: با CONTRAST_NO_MAIN=1 اجرای خودکار خاموش می‌شود
 if (!process.env.CONTRAST_NO_MAIN) main();

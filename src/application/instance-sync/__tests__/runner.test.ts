@@ -1,19 +1,3 @@
-/**
- * فاز B — آزمون رانر هم‌گامی میز↔ابر (runner.ts + desktop-routes.ts)
- *
- * ابر فیک = خودِ هستهٔ سرویس (service.ts) روی دیتابیس دوم MockD1 — یعنی سناریوها دو
- * نمونهٔ واقعی هم-باندل را می‌پیمایند، نه ماک دستی قرارداد. چهار درس شناخته‌شدهٔ موج
- * قبل — ریشه‌ای بسته شده‌اند (نه وصلهٔ موردی):
- *   ① شمارش push: انتظار >=1 و سنجش per-table روی جدول مشخص (appointments) — نه عدد سحرآمیز؛
- *     pushed کل با >= ادعا می‌شود چون بذر هارنس در جداول دیگر هم ردیف دارد.
- *   ② cursor با ثابت SYNC_EPOCH_CURSOR (اپوک) مقایسه می‌شود — نه null؛ بعد از نخستین
- *     دورهٔ موفق cursor push باید از اپوک جلوتر باشد.
- *   ③ چرخش بکاپ: بکاپ فقط هنگام اعمال ساخته می‌شود (رفتار درست) — «مقصد» بین دوره‌ها
- *     تغییر می‌کند تا سه بکاپ شود؛ دورهٔ بی‌اعمال بکاپ نمی‌سازد.
- *   ④ ریشهٔ ۴۰۱ وسط سناریو: گیت فقط-مدیرِ run-now + تداخل زمان‌بند با سناریوهای تست —
- *     ریشه‌ای: زمان‌بند در vitest هیچ تایمری نمی‌سازد؛ سناریوها با سشن مدیر می‌روند و
- *     خود گیت با ۴۰۱ (بی‌سشن) و ۴۰۳ (غیرمدیر) صریح آزمون می‌شود.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -45,13 +29,11 @@ import type { CloudFsIO, CloudSyncDeps } from '../runner';
 
 const SECRET = 'test-secret-123456';
 
-/** SB2 — فایل triggerهای فقط-میز (خارج migrations/)؛ مایگریشن 0114 دیگر trigger ندارد (D1-clean) */
 const LOCAL_TRIGGERS_SQL = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..', '..', '..', '..', 'scripts', 'engine', 'local-triggers.sql'
 );
 
-// ─── پل فایل‌های ابری درون‌حافظه (عین قرارداد CLOUD_FS adapter) ───
 
 function memoryCloudFs(): CloudFsIO & { files: Map<string, string> } {
   const files = new Map<string, string>();
@@ -65,7 +47,6 @@ function memoryCloudFs(): CloudFsIO & { files: Map<string, string> } {
   };
 }
 
-// ─── ابر فیک — خود هستهٔ سرویس روی دیتابیس دوم (هم-باندل، دو سو واقعی) ───
 
 const APPT_INSERT_SQL = `INSERT INTO appointments (id, staff_id, start_at, end_at, status, note, version, batch_id, created_by, created_at, updated_at, ops_status, session_type)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
@@ -90,10 +71,9 @@ class FakeCloud {
   clockOffsetMs = 0;
   networkDown = false;
   authDown = false;
-  snapshot: unknown = null; // پاکت export برای مسیر کلون
+  snapshot: unknown = null;
   calls: Array<{ path: string }> = [];
 
-  /** دیتابیس ابر — همان مایگریشن‌ها + بذر (مرکزی که کارکرده است؛ FK ردیف‌های وارده برقرار بماند) */
   readonly store = createTestDb(true);
   readonly db = createDb(new MockD1(this.store) as unknown as D1Database);
 
@@ -124,7 +104,6 @@ class FakeCloud {
     return this.store.prepare('SELECT * FROM appointments').all() as Array<Record<string, unknown>>;
   }
 
-  /** مایگریشن‌های اعمال‌شدهٔ ابر — جدول رهگیری d1_migrations (قرارداد instanceState) */
   seedCloudMigrations(count: number): void {
     this.store.exec('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, applied_at TEXT)');
     for (let i = 1; i <= count; i += 1) {
@@ -163,7 +142,6 @@ class FakeCloud {
   };
 }
 
-// ─── مونتاژ اپ آزمون با bindingهای موتور میز ───
 
 interface Mount {
   A: TestApp;
@@ -187,7 +165,7 @@ async function mount(): Promise<Mount> {
   (A.env as Record<string, unknown>).ENGINE_CLOUD_SECRET = SECRET;
   (A.env as Record<string, unknown>).CLOUD_FS = fs;
   (A.env as Record<string, unknown>).CLOUD_FETCH = cloud.fetch;
-  const api = await asRole(A, 'manager'); // درس ④: همهٔ تغییرپذیرها با سشن مدیر
+  const api = await asRole(A, 'manager');
   return { A, fs, cloud, api };
 }
 
@@ -209,7 +187,6 @@ interface RunData {
 const auditCount = (A: TestApp, action: string): number =>
   (A.sql.prepare('SELECT COUNT(*) AS c FROM audit_log WHERE action = ?').get(action) as { c: number }).c;
 
-// ─── توابع خالص قرارداد ───
 
 describe('قرارداد پیکربندی (parseCloudConfigPayload)', () => {
   it('نشانی غیر-https رد می‌شود', () => {
@@ -243,12 +220,11 @@ describe('زمان‌بند — گارد محیط تست (درس ④)', () => {
       backup: null
     });
     expect(() => startCloudSyncScheduler(makeDeps, silentLogger('t'))).not.toThrow();
-    startCloudSyncScheduler(makeDeps, silentLogger('t')); // پرچم ماژول: دوباره‌کاری بی‌اثر
+    startCloudSyncScheduler(makeDeps, silentLogger('t'));
     expect(process.env.VITEST).toBeTruthy();
   });
 });
 
-// ─── گیت‌ها و شکل قرارداد UI ───
 
 describe('گیت‌های مسیر (درس ④ — ریشهٔ ۴۰۱ وسط سناریو)', () => {
   it('بدون گیت میز → ۴۰۴ کم‌دست (رفتار تولید وب)', async () => {
@@ -300,7 +276,6 @@ describe('شکل قرارداد status', () => {
   });
 });
 
-// ─── پیکربندی از مسیر رسمی ───
 
 describe('POST /api/instance-sync/config', () => {
   it('نشانی http رد می‌شود؛ https با کف interval ذخیره می‌شود و device_id UUID خودکار می‌گیرد', async () => {
@@ -340,7 +315,6 @@ describe('POST /api/instance-sync/config', () => {
   });
 });
 
-// ─── هم‌گامی دوسویه سالم + درس ①/② ───
 
 describe('هم‌گامی دوسویه سالم', () => {
   it('push ردیف‌های محلی با شمارش per-table مشخص (درس ①) و cursor از اپوک می‌گذرد (درس ②)', async () => {
@@ -353,16 +327,14 @@ describe('هم‌گامی دوسویه سالم', () => {
     expect(res.status).toBe(200);
     const body = (res.body as RunData).data;
     expect(body?.result).toBe('synced');
-    // درس ① — pushed دست‌کم یک ردیف؛ ردیف‌های ابر per-table دقیق سنجیده می‌شوند
     expect(body?.pushed).toBeGreaterThanOrEqual(1);
     expect(m.cloud.appointments().map((r) => String(r.id)).sort()).toEqual(['appt-seed-1', 'appt-seed-2'].sort());
 
-    // درس ② — cursor push از اپوک گذشته و برابر بیشینهٔ updated_at ارسالی جدول است
     const cursors = await readSyncCursors(m.fs);
     expect(cursors.push.appointments?.rows).toBeTruthy();
     expect(cursors.push.appointments.rows).not.toBe(SYNC_EPOCH_CURSOR);
     expect(cursors.push.appointments.rows).toBe('2026-01-05T09:00:00.000Z');
-    expect(auditCount(m.A, 'cloud.sync')).toBe(1); // audit بی‌راز ثبت شده است
+    expect(auditCount(m.A, 'cloud.sync')).toBe(1);
   });
 
   it('دورهٔ دوم: pull ردیف ابر به محلی و push ردیف تازهٔ محلی به ابر', async () => {
@@ -391,21 +363,15 @@ describe('هم‌گامی دوسویه سالم', () => {
     expect(((await runNow(m)).body as RunData).data?.result).toBe('synced');
     expect(m.cloud.appointments().length).toBe(1);
 
-    // SB2: تومب‌استونِ حذف محلی کار triggerهای فقط-میز است — db میز این آزمون فایل را صریح اعمال
-    // می‌کند (رفتار تولید میز: بوت موتور محلی همین را پس از مایگریشن می‌نشاند)
     m.A.sql.exec(readFileSync(LOCAL_TRIGGERS_SQL, 'utf8'));
-    m.A.sql.prepare("DELETE FROM appointments WHERE id = 'appt-del-1'").run(); // trigger → _sync_deleted (مُهر «الان»)
+    m.A.sql.prepare("DELETE FROM appointments WHERE id = 'appt-del-1'").run();
     const body = ((await runNow(m)).body as RunData).data;
     expect(body?.result).toBe('synced');
-    // قاعدهٔ قطعی: زودترتشکیل‌شده برنده است — ردیف (2026-01-05) از تومب‌استون (اکنون) کهنه‌تر
-    // تشکیل شده پس برنده می‌ماند؛ echo برنده، ردیف حذف‌شدهٔ محلی را هم باز زنده می‌کند
-    // (خودِ باززنده‌شدن، اجرای داوری دو-سویه را اثبات می‌کند)
     expect(m.cloud.appointments().length).toBe(1);
     expect((m.A.sql.prepare("SELECT COUNT(*) AS c FROM appointments WHERE id = 'appt-del-1'").get() as { c: number }).c).toBe(1);
   });
 });
 
-// ─── تداخل FWW + echo (داور واقعی هستهٔ سرویس در هر دو سو) ───
 
 describe('تداخل FWW و echo (همگرایی بازنده)', () => {
   it('ردیف ابرِ زودترتشکیل‌شده بر ردیف محلی تازه‌تر می‌راند + تعارض ثبت می‌شود', async () => {
@@ -458,7 +424,6 @@ describe('تداخل FWW و echo (همگرایی بازنده)', () => {
   });
 });
 
-// ─── شکست شبکه → offline + cursor دست‌نخورده + بی‌اسپم audit ───
 
 describe('آفلاین — شکست شبکه', () => {
   it('نتیجهٔ offline صریح، cursor دست‌نخورده، بدون ردیف audit (بی‌اسپم)', async () => {
@@ -476,8 +441,8 @@ describe('آفلاین — شکست شبکه', () => {
     expect(body?.result).toBe('offline');
     expect(body?.pulled).toBe(0);
     expect(body?.pushed).toBe(0);
-    expect(m.fs.files.get('sync-state.json')).toBe(cursorsBefore); // هم‌گامی از سرِ امن
-    expect(auditCount(m.A, 'cloud.sync')).toBe(auditBefore); // آفلاین audit نمی‌گیرد
+    expect(m.fs.files.get('sync-state.json')).toBe(cursorsBefore);
+    expect(auditCount(m.A, 'cloud.sync')).toBe(auditBefore);
     const st = await m.api.get('/api/instance-sync/status');
     expect((st.body as { data: { last_sync: { result: string } } }).data.last_sync.result).toBe('offline');
   });
@@ -504,7 +469,6 @@ describe('آفلاین — شکست شبکه', () => {
   });
 });
 
-// ─── single-flight ───
 
 describe('single-flight («در جریان»)', () => {
   it('دورهٔ دوم حین جریان → ۴۰۹ و پایان آن، پرچم آزاد می‌شود', async () => {    const m = await mount();
@@ -515,8 +479,6 @@ describe('single-flight («در جریان»)', () => {
     });
     const hanging = async (input: string | URL | RequestInfo, init?: RequestInit): Promise<Response> => {
       await gate;
-      // پس از رهایی فقط state پاسخ می‌دهد؛ مسیرهای دیگر به ابر واقعی فیک سپرده می‌شوند
-      // (init باید عبور کند — وگرنه ابر همیشه از اپوک می‌دهد و حلقهٔ pull بی‌پایان می‌شود)
       if (String(input).endsWith('/api/instance-sync/state')) {
         return Response.json({ data: { applied_migrations: null, cursors: {}, table_count: 0, device_id: null } });
       }
@@ -541,7 +503,6 @@ describe('single-flight («در جریان»)', () => {
   }, 30_000);
 });
 
-// ─── چرخش بکاپ ×۳ (درس ③) ───
 
 describe('چرخش بکاپ پیش از اعمال (درس ③)', () => {
   it('بکاپ فقط هنگام اعمال ساخته می‌شود؛ سه دورهٔ اعمالی → ۳ فایل، دورهٔ بی‌اعمال بکاپ نمی‌سازد، دورهٔ بعد چرخش می‌کند', async () => {
@@ -550,23 +511,20 @@ describe('چرخش بکاپ پیش از اعمال (درس ③)', () => {
     m.cloud.addAppointment('appt-r1', '2026-01-01T00:00:00.000Z');
     expect(((await runNow(m)).body as RunData).data?.result).toBe('synced');
     expect((await m.fs.list('cloud-sync-pre-')).length).toBe(1);
-    m.cloud.addAppointment('appt-r2', '2026-01-02T00:00:00.000Z'); // تغییر مقصد
+    m.cloud.addAppointment('appt-r2', '2026-01-02T00:00:00.000Z');
     expect(((await runNow(m)).body as RunData).data?.result).toBe('synced');
     expect((await m.fs.list('cloud-sync-pre-')).length).toBe(2);
-    m.cloud.addAppointment('appt-r3', '2026-01-03T00:00:00.000Z'); // تغییر مقصد
+    m.cloud.addAppointment('appt-r3', '2026-01-03T00:00:00.000Z');
     expect(((await runNow(m)).body as RunData).data?.result).toBe('synced');
     expect((await m.fs.list('cloud-sync-pre-')).length).toBe(3);
-    // دورهٔ بی‌اعمال — بکاپ تازه ساخته نمی‌شود
     expect(((await runNow(m)).body as RunData).data?.result).toBe('synced');
     const before = await m.fs.list('cloud-sync-pre-');
     expect(before.length).toBe(3);
-    // ردیف چهارم ابر → اعمال → چرخش: باز هم ۳ فایل و کهنه‌ترین رفته است
     m.cloud.addAppointment('appt-r4', '2026-01-04T00:00:00.000Z');
     expect(((await runNow(m)).body as RunData).data?.result).toBe('synced');
     const after = await m.fs.list('cloud-sync-pre-');
     expect(after.length).toBe(3);
-    expect(new Set(after).has(before[before.length - 1])).toBe(false); // کهنه‌ترین حذف شده (فهرست نزولی)
-    // GET /api/instance-sync/backups همین فهرست را می‌دهد
+    expect(new Set(after).has(before[before.length - 1])).toBe(false);
     const listing = await m.api.get('/api/instance-sync/backups');
     expect(listing.status).toBe(200);
     const listingData = (listing.body as { data: { dir: string; backups: Array<{ kind: string }> } }).data;
@@ -575,7 +533,6 @@ describe('چرخش بکاپ پیش از اعمال (درس ③)', () => {
   });
 });
 
-// ─── کلون ابر→میز ───
 
 describe('کلون ابر→میز', () => {
   async function mountClone(): Promise<Mount> {
@@ -604,9 +561,8 @@ describe('کلون ابر→میز', () => {
     expect(data.backup_path).toContain('cloud-sync-clone-');
     const student = m.A.sql.prepare('SELECT first_name FROM students WHERE id = ?').get(STUDENT1_ID) as { first_name: string };
     expect(student.first_name).toBe('علی');
-    expect((await m.fs.list('cloud-sync-clone-')).length).toBe(1); // بدون چرخش
+    expect((await m.fs.list('cloud-sync-clone-')).length).toBe(1);
     const cursors = await readSyncCursors(m.fs);
-    // ریست cursor به مُهر مقصد (سراند Date پاسخ state) — هر دو محور، نه اپوک
     expect(cursors.pull.appointments?.rows).toBeTruthy();
     expect(cursors.pull.appointments.rows).not.toBe(SYNC_EPOCH_CURSOR);
     expect(cursors.push.appointments?.rows).toBeTruthy();
@@ -616,7 +572,6 @@ describe('کلون ابر→میز', () => {
 
   it('کلون روی دیتای فقط-کارکنان (بدون students/appointments) — گارد غیر-خالی: بدون confirm ۴۰۹ و با confirm ۲۰۰', async () => {
     const m = await mountClone();
-    // students/appointments صفر می‌شوند اما staff می‌ماند (سشن مدیر معتبر بماند) → DB غیر-خالی است
     m.A.sql.exec('PRAGMA foreign_keys = OFF; DELETE FROM appointments; DELETE FROM students; PRAGMA foreign_keys = ON;');
     const denied = await m.api.post('/api/instance-sync/clone', {});
     expect(denied.status).toBe(409);
@@ -634,7 +589,6 @@ describe('کلون ابر→میز', () => {
   });
 });
 
-// ─── DELETE config با نگه‌داری cursor ───
 
 describe('DELETE /api/instance-sync/config', () => {
   it('پیکربندی حذف می‌شود، cursorها باقی می‌مانند و audit cloud.unlink ثبت می‌شود', async () => {
@@ -653,11 +607,10 @@ describe('DELETE /api/instance-sync/config', () => {
     const st = await m.api.get('/api/instance-sync/status');
     expect((st.body as { data: { configured: boolean } }).data.configured).toBe(false);
     expect(auditCount(m.A, 'cloud.unlink')).toBe(1);
-    expect((await runNow(m)).status).toBe(400); // بدون پیکربندی — هم‌گامی بی‌هدف نداریم
+    expect((await runNow(m)).status).toBe(400);
   });
 });
 
-// ─── schema_match و clock_warning ───
 
 describe('schema_match و clock_warning', () => {
   it('شمارش مایگریشن‌های ناهم‌خوان → error صریح و cursor دست‌نخورده', async () => {
@@ -678,7 +631,7 @@ describe('schema_match و clock_warning', () => {
     await configureViaRoute(m);
     m.A.sql.exec("CREATE TABLE _migrations (version TEXT PRIMARY KEY, applied_at TEXT); INSERT INTO _migrations (version) VALUES ('a'), ('b'), ('c')");
     m.cloud.seedCloudMigrations(3);
-    m.cloud.clockOffsetMs = 5 * 60_000; // ۵ دقیقه جلوتر (سراند Date)
+    m.cloud.clockOffsetMs = 5 * 60_000;
     const body = ((await runNow(m)).body as RunData).data;
     expect(body?.result).toBe('synced');
     const st = await m.api.get('/api/instance-sync/status');

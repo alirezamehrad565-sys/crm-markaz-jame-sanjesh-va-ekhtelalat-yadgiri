@@ -1,16 +1,7 @@
-/**
- * گیت ۱.۲۷.۶۴/۶۹ — «گزارش از دل گام» (موج ۳) در پوستهٔ تازهٔ میز پرونده.
- * قراردادها:
- *  ① گام‌های خط درمان از تابع خالص therapy-line.js — clinical-insights همان دادهٔ خودش را می‌دهد؛
- *    در پوستهٔ ۱.۲۷.۶۹ گام‌ها داخل کارت بالینی زندگی می‌کنند (بدون هاب sticky و بدون onTherapyLine بی‌مصرف).
- *  ② فلوی ایستگاه‌ها حذف شده — ماژول station-state و بج‌های شمارشی سرصفه کنار رفتند (گیت ۱۲۷۶۲).
- *  ③ تب کلاسیک ui.tabs: setActive با openRef همگام است؛ بدون فلش/اسکرول اجباری بالینی.
- *  ④ دیپ‌لینک ?tab=/?section= فوری باز می‌شود، نه بعد از رسیدن دادهٔ موازی.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-// @ts-expect-error — ماژول خالص پوسته (بدون وابستگی) مستقیم وارد می‌شود
+// @ts-expect-error
 import { therapyLineOf } from '../../public/assets/js/profile/therapy-line.js';
 const ROOT = join(__dirname, '../..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -29,7 +20,7 @@ describe('therapyLineOf — خط درمان از دل گام (موج ۳)', () =>
         { eventTypeId: 't2', status: 'done' },
         { eventTypeId: 't3', status: 'done' },
         { eventTypeId: 't4', status: 'done' },
-        { eventTypeId: 't9', status: 'done' } // نوع ناشناس — شمرده نمی‌شود
+        { eventTypeId: 't9', status: 'done' }
       ],
       typesById,
       anamnesisTypeId: 't1',
@@ -63,7 +54,7 @@ describe('therapyLineOf — خط درمان از دل گام (موج ۳)', () =>
     });
     expect(out[0]).toMatchObject({ done: true });
     expect(out[1]).toMatchObject({ done: true, doneCount: 1, total: 1 });
-    expect(out[2]).toMatchObject({ done: false, doneCount: 0, total: 0 }); // چک‌لیستی تعریف نشده — صفر صادقانه
+    expect(out[2]).toMatchObject({ done: false, doneCount: 0, total: 0 });
   });
 
   it('۴) خالی مطلق — هیچ گامی ادعای انجام ندارد', () => {
@@ -81,7 +72,7 @@ describe('ساختار ۱.۲۷.۶۴/۶۹ — پوستهٔ میز پرونده (�
   it('۶) گام‌ها تک‌منبع از therapyLineOf در clinical-insights؛ پروفایل دیگر callback بی‌مصرف نمی‌گذرد', () => {
     expect(clx).toContain("import { therapyLineOf } from './profile/therapy-line.js';");
     expect(clx).toMatch(/onTherapyLine\(therapyLineOf\(\{[\s\S]*?probeTypeKeys: PROBE_AREAS\.map/);
-    expect(view).toContain('renderClinicalTab(box, { student });'); // پوستهٔ ۱.۲۷.۶۹: بدون هاب
+    expect(view).toContain('renderClinicalTab(box, { student });');
     expect(view).not.toContain('onTherapyLine');
     for (const sym of ['hub__stitle', 'chip--', 'buildHubSticky'])
       expect(view).not.toContain(sym);

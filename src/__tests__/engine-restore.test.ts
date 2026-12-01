@@ -1,4 +1,3 @@
-// ۱.۲۶.۴ — بازسازی خودکار بی‌صدا از بکاپ (باقی‌ماندهٔ موج ۳ / DB-1) — آزمون مسیر بوت واقعی
 import { describe, it, expect, afterAll } from 'vitest';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
@@ -7,11 +6,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
 import { setTimeout as delay } from 'node:timers/promises';
-// @ts-expect-error — plain mjs موتور
+// @ts-expect-error
 import { applyMigrations } from '../../scripts/engine/apply-migrations.mjs';
-// @ts-expect-error — ماژول plain mjs موتور (بدون declaration)
+// @ts-expect-error
 import { takeSnapshot, ensureDbIntegrityOrRestore, newestVerifiedSnapshot, snapshotCorruptFile } from '../../scripts/engine/db-snapshot.mjs';
-// @ts-expect-error — plain mjs موتور
+// @ts-expect-error
 import { d1SqlitePath } from '../../scripts/engine/engine-paths.mjs';
 
 function newDataDir(): string {
@@ -53,7 +52,7 @@ describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح مو
       expect(r.verified).toBe(true);
     }
     const backups = readdirSync(path.join(dataDir, 'backups')).filter((f) => f.endsWith('.db'));
-    expect(backups.length).toBe(7); // نگه‌داری ۷ فایل — قدیمی‌ترها حذف
+    expect(backups.length).toBe(7);
     expect(newestVerifiedSnapshot(path.join(dataDir, 'backups'))).not.toBeNull();
   });
 
@@ -76,7 +75,7 @@ describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح مو
     expect(snap!.endsWith('.corrupt-')).toBe(false);
     expect(snap).toContain('.corrupt-');
     expect(existsSync(snap!)).toBe(true);
-    expect(existsSync(dbPath)).toBe(true); // فایل اصلی حذف/بازنویسی نشده
+    expect(existsSync(dbPath)).toBe(true);
   });
 
   it('بازسازی خودکار: خراب → نشانه → بازیابی پشتیبان → داده سالم + پیام فارسی + audit', () => {
@@ -85,7 +84,6 @@ describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح مو
     const dbPath = makeDbWithData(dataDir);
     const snap = takeSnapshot(dbPath, dataDir, { log: () => {} });
     expect(snap.ok).toBe(true);
-    // دادهٔ پس از پشتیبان — باید پس از بازسازی گم شود (بازسازی به لحظهٔ پشتیبان برمی‌گردد)
     const db = new DatabaseSync(dbPath);
     db.prepare(`INSERT INTO settings (key, value) VALUES ('after_backup', '"lost"')`).run();
     db.close();
@@ -106,8 +104,7 @@ describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح مو
     expect(r.restored!.message).toContain('پایگاه داده آسیب دیده بود');
     expect(r.restored!.message).toContain('بازسازی شد');
     expect(r.restored!.corrupt_snapshot).toContain('.corrupt-');
-    expect(readProbe(dbPath)).toBe('v1'); // دادهٔ لحظهٔ پشتیبان برگشته است
-    // ردیف audit بازسازی در همان پایگاه ثبت شده باشد
+    expect(readProbe(dbPath)).toBe('v1');
     const auditDb = new DatabaseSync(dbPath, { readOnly: true });
     try {
       const row = auditDb.prepare(`SELECT action FROM audit_log WHERE action = 'db.restore_from_backup'`).get();
@@ -123,7 +120,6 @@ describe('db-snapshot — نویسندهٔ پشتیبان فایل‌سطح مو
     dirs.push(dataDir);
     const dbPath = makeDbWithData(dataDir);
     writeFileSync(dbPath, Buffer.from('garbage-not-a-sqlite-file', 'utf8'));
-    // هیچ backups/ نساخته‌ایم
     let fatalMsg: string | null = null;
     expect(() => {
       ensureDbIntegrityOrRestore(dbPath, dataDir, {
@@ -151,7 +147,6 @@ describe('مسیر بوت واقعی engine.mjs با پایگاه خراب — �
       if (existsSync(side)) rmSync(side, { force: true });
     }
 
-    // پورت آزاد واقعی — هم‌الگوی engine-smoke.mjs
     const net = await import('node:net');
     const port = await new Promise<number>((resolve, reject) => {
       const srv = net.createServer();
@@ -182,12 +177,10 @@ describe('مسیر بوت واقعی engine.mjs با پایگاه خراب — �
       }
     }
 
-    // عیب‌یابی‌پذیری دائمی: اگر بوت نشد، آخرِ لاگ موتور چاپ می‌شود تا علت ریشه‌ای دیده شود
     if (!booted) console.error('=== ENGINE LOG (خرابی بوت) ===\n' + log.slice(-4000));
     expect(booted).toBe(true);
     expect(log).toContain('پایگاه داده آسیب دیده بود');
     expect(log).toContain('بازسازی شد');
-    // نسخهٔ آسیب‌دیده با نشانهٔ .corrupt نگه‌داری شده — داده مقدس است
     const d1Dir = path.join(dataDir, 'd1');
     const corrupt = readdirSync(d1Dir, { recursive: true }).find((f) => String(f).includes('.corrupt-'));
     expect(corrupt).toBeTruthy();

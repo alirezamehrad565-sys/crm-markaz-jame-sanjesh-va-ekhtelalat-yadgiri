@@ -1,7 +1,7 @@
 import type { AuthContext } from '@core/shared';
-import { tehranDayRange } from '@core/shared'; // مرز روزِ بازهٔ گزارش با آفست تهران (قرارداد §۷)
+import { tehranDayRange } from '@core/shared';
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
@@ -24,10 +24,10 @@ import type {
   PathwayReport,
   RankedHypothesis
 } from './types';
-import { buildPathwayReport } from './report'; // تجمیع خالص گزارش دوره‌ای
-import { mintFamilySheetToken } from './family-sheet'; // ۱.۲۷.۲۷ — M4 برگهٔ پیشرفت خانواده (توکن امضاشده)
+import { buildPathwayReport } from './report';
+import { mintFamilySheetToken } from './family-sheet';
 import type { FamilySheetModel, FamilySheetPath } from './family-sheet';
-import { evaluateProbeSeries, masteryOf } from './progress'; // محاسبات خالص پراپ پیشروی
+import { evaluateProbeSeries, masteryOf } from './progress';
 import type { ChecklistPlan } from './recommender';
 import { INTERVENTION_PATH_STATUS_LABELS, PATHWAY_ITEM_TYPES, PATHWAY_SESSION_STATUSES } from './types';
 import type {
@@ -42,13 +42,13 @@ import type {
   SessionFidelity
 } from './types';
 import { runInference } from './infer';
-import { WECHSLER_W4_EVENT_KEY } from './wechsler-link'; // ۱.۲۵.۰۵ — واکشی آخرین رویداد وکسلر برای صورت‌بندی
-import { formulateCase, ageYearsFromBirthDate } from '@domain/case-formulation'; // ۱.۲۵.۰۵ — احیای صورت‌بندی مورد (موتور + تلفیق استنتاج زنده)
+import { WECHSLER_W4_EVENT_KEY } from './wechsler-link';
+import { formulateCase, ageYearsFromBirthDate } from '@domain/case-formulation';
 import type { FormulationEvidence, FormulationResult } from '@domain/case-formulation';
-import type { GatesOutput, OtProfile } from '@domain/ot-engine/types'; // فقط تایپ — بدون وابستگی زمان‌اجرا
-import { HYPOTHESIS_LOG_EVENT_KEY, hypothesisLogFingerprint, hypothesisLogPayload, hypothesisLogSummary } from './hypothesis-log'; // لج فرضیه
-import { basisSuggestionsOf, basisSnapshotForTarget, type BasisSuggestion } from './basis'; // قواعد اگر-آنگاه مبنا
-import { computeValidationKpis, type ValidationKpis, type ValidationPathInput, type ValidationSessionAgg, type ValidationProbeAgg, type ValidationStudentInput } from './validation'; // اعتبارسنجی بیرونی
+import type { GatesOutput, OtProfile } from '@domain/ot-engine/types';
+import { HYPOTHESIS_LOG_EVENT_KEY, hypothesisLogFingerprint, hypothesisLogPayload, hypothesisLogSummary } from './hypothesis-log';
+import { basisSuggestionsOf, basisSnapshotForTarget, type BasisSuggestion } from './basis';
+import { computeValidationKpis, type ValidationKpis, type ValidationPathInput, type ValidationSessionAgg, type ValidationProbeAgg, type ValidationStudentInput } from './validation';
 import { checklistPlanContextOf, recommendChecklistPlan } from './recommender';
 import { narrativeOf, narrativeOfHypothesis } from './narrative';
 import { ALL_TARGETS_INCLUDING_REHAB, targetOf } from './targets';
@@ -56,11 +56,10 @@ import { ALL_TARGETS_INCLUDING_REHAB, targetOf } from './targets';
 export const MAX_ACTIVE_PATHS = 2;
 export const DECISION_NOTE_MAX = 500;
 
-// — محدودیت‌های پروتکل جلسه‌به‌جلسه و قالب مسیر (پاریسی با باندل اصلی) —
 export const PATHWAY_SESSION_TITLE_MAX = 120;
 export const PATHWAY_SESSION_PLAN_MAX = 500;
 export const PATHWAY_SESSION_NOTE_MAX = 300;
-export const PATHWAY_SESSION_CRITERION_MAX = 300; // معیار تسلط جلسه
+export const PATHWAY_SESSION_CRITERION_MAX = 300;
 export const PATHWAY_SESSION_MAX = 200;
 export const PATHWAY_TEMPLATE_SESSIONS_MAX = 100;
 export const PATHWAY_SESSION_ITEMS_MAX = 10;
@@ -68,10 +67,9 @@ export const PATHWAY_SESSION_ITEM_TEXT_MAX = PATHWAY_SESSION_PLAN_MAX;
 export const PATHWAY_TEMPLATE_DESC_MAX = 300;
 export const PATHWAY_TEMPLATE_STEP_HINT_MAX = 200;
 export const PATHWAY_TEMPLATE_KEY_RE = /^[a-z0-9][a-z0-9-]{3,59}$/;
-export const PATHWAY_ITEM_LINK_ID_RE = /^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/; // فرمت id رکورد بانک تمرین
-export const PATHWAY_ITEM_ENTRY_KEY_RE = /^[a-z0-9][a-z0-9_-]{2,63}$/; // فرمت کلید مدخل کتابخانه (lib-<هدف>-<۸ نویسه>)
-export const PATHWAY_RECENT_CARDS_MAX = 60; // سقف کارت‌های قبلی تیم
-export const PATHWAY_GOAL_MAX = 300; // سقف متن هدف SMART مسیر
+export const PATHWAY_ITEM_LINK_ID_RE = /^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/;
+export const PATHWAY_RECENT_CARDS_MAX = 60;
+export const PATHWAY_GOAL_MAX = 300;
 const PATHWAY_TEMPLATE_STEP_MAX = 12;
 const PATHWAY_TEMPLATE_PROTOCOLS = ['learning', 'slow_learner', 'mental_ot', 'rehab'] as const;
 
@@ -80,7 +78,7 @@ export interface ClinicalPathCreateInput {
   templateKey?: string | null;
   note?: string | null;
   exerciseIds?: string[] | null;
-  goal?: string | null; // هدف اندازه‌پذیر (اختیاری — مسیر بدون هدف برچسب می‌گیرد)
+  goal?: string | null;
 }
 
 export interface PathTemplateUpsertInput {
@@ -110,10 +108,9 @@ export interface PathSessionUpdateInput {
   outcome?: string | null;
   note?: string | null;
   items?: PathSessionItem[] | null;
-  fidelity?: SessionFidelity | null; // وفاداری اجرا (null = پاک‌کردن)
+  fidelity?: SessionFidelity | null;
 }
 
-// حسابرسی موردی دو-ارزیاب: ثبت سادهٔ توافق/اختلاف — بدون حساب جدید
 export interface CaseAuditCreateInput {
   studentId: string;
   reviewerA: string;
@@ -136,7 +133,7 @@ export interface CaseAuditRecord {
   createdAt: string;
 }
 
-export const CASE_AUDIT_NOTE_MAX = 300; // سقف یادداشت توافق/اختلاف
+export const CASE_AUDIT_NOTE_MAX = 300;
 
 interface CaseAuditRow {
   id: string;
@@ -150,7 +147,6 @@ interface CaseAuditRow {
   created_at: string;
 }
 
-// — محدودیت‌های پراپ پیشروی (برچسب سنجه/واحد/یادداشت + سقف اندازه و تعداد) —
 export const PATH_PROBE_METRIC_MAX = 40;
 export const PATH_PROBE_UNIT_MAX = 20;
 export const PATH_PROBE_NOTE_MAX = 300;
@@ -167,7 +163,6 @@ export interface PathProbeAddInput {
 }
 
 export interface PathProbeUpdateInput {
-  // کلیدِ غایب یعنی مقدار قبلی دست‌نخورده (درس عبور nullish عیناً)
   value?: number | null;
   unit?: string | null;
   note?: string | null;
@@ -186,11 +181,8 @@ export interface ClinicalEngineDeps {
   audit: AuditWriter;
   logger: Logger;
   now?: () => Date;
-  publicBaseUrl?: string | null; // ۱.۲۷.۲۷ — M4: آدرس عمومی برگهٔ خانواده (تزریقی، هم‌الگوی case-events)
-  exerciseIdsExist?: (ids: string[]) => Promise<Set<string>>; // اعتبارسنجی لینک کارت به بانک تمرین (تزریقی)
-  libraryEntryKeysExist?: (keys: string[]) => Promise<Set<string>>; // اعتبارسنجی entry_key به مدخل «منتشرشده» کتابخانه (تزریقی — فاز ۲ رودمپ)
-  /* ۱.۲۵.۰۵ — زمینهٔ OT برای صورت‌بندی مورد: تزریقی (قرارداد «وابستگی ماژولی domain→domain ممنوع»)
-     تا سرویس بالینی بدون تزریق هم در تست‌ها بالا بیاید؛ نبودش فقط پوشش داده را کم می‌کند */
+  publicBaseUrl?: string | null;
+  exerciseIdsExist?: (ids: string[]) => Promise<Set<string>>;
   formulationOt?: {
     gatesOf: (studentId: string, actor: AuthContext) => Promise<GatesOutput>;
     otProfileOf: (studentId: string, actor: AuthContext) => Promise<OtProfile>;
@@ -231,8 +223,8 @@ interface PathRow {
   template_key: string | null;
   template_title: string | null;
   reassess_at: string | null;
-  goal: string | null; // 
-  goal_basis: string | null; // 
+  goal: string | null;
+  goal_basis: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -264,7 +256,7 @@ interface PathSessionRow {
   status: string;
   done_at: string | null;
   note: string | null;
-  fidelity: string | null; // JSON وفاداری اجرا
+  fidelity: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -301,20 +293,16 @@ export function sanitizeSessionItems(raw: unknown): PathSessionItem[] {
   if (!Array.isArray(raw)) return [];
   const out: PathSessionItem[] = [];
   for (const it of raw) {
-    const t = (it ?? {}) as { type?: unknown; text?: unknown; done?: unknown; linkId?: unknown; entryKey?: unknown };
+    const t = (it ?? {}) as { type?: unknown; text?: unknown; done?: unknown; linkId?: unknown };
     if (typeof t.type !== 'string' || !PATHWAY_ITEM_TYPES.includes(t.type as PathwayItemType)) continue;
     const text = typeof t.text === 'string' ? t.text.trim() : '';
     if (!text) continue;
-    // لینک کارت فقط با فرمت معتبر نگه داشته می‌شود؛ متن کارت اسنپ‌شاتِ عنوان در لحظهٔ درج است
     const linkId = typeof t.linkId === 'string' && PATHWAY_ITEM_LINK_ID_RE.test(t.linkId.trim()) ? t.linkId.trim() : null;
-    // پیوند مدخل کتابخانه هم فقط با فرمت معتبر؛ اعتبار «منتشرشده بودن» در assertLibraryEntryLinksExist
-    const entryKey = typeof t.entryKey === 'string' && PATHWAY_ITEM_ENTRY_KEY_RE.test(t.entryKey.trim()) ? t.entryKey.trim() : null;
     out.push({
       type: t.type as PathwayItemType,
       text: text.slice(0, PATHWAY_SESSION_ITEM_TEXT_MAX),
       done: t.done === true,
-      linkId,
-      entryKey
+      linkId
     });
     if (out.length >= PATHWAY_SESSION_ITEMS_MAX) break;
   }
@@ -329,7 +317,6 @@ export function sanitizeTemplateSessions(raw: unknown): PathwayTemplateSession[]
     if (!title) continue;
     out.push({
       title: title.slice(0, PATHWAY_SESSION_TITLE_MAX),
-      // هدف و معیار تسلط جلسه در طرح هم نوشته می‌شود؛ تیک کارت در قالب بی‌معناست و همیشه false می‌ماند
       plan: parseText(typeof (s as { plan?: unknown })?.plan === 'string' ? (s as { plan: string }).plan : null, PATHWAY_SESSION_PLAN_MAX),
       criterion: parseText(typeof (s as { criterion?: unknown })?.criterion === 'string' ? (s as { criterion: string }).criterion : null, PATHWAY_SESSION_CRITERION_MAX),
       items: sanitizeSessionItems((s as { items?: unknown })?.items).map((it) => ({ ...it, done: false }))
@@ -357,14 +344,12 @@ export function sanitizeTemplateSteps(raw: unknown): PathwayTemplateStep[] {
 
 export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   const { db, audit, logger } = deps;
-  const exerciseIdsExist = deps.exerciseIdsExist ?? null; // تزریقی؛ نبودش فقط اعتبارسنجی لینک را رد می‌کند
-  const libraryEntryKeysExist = deps.libraryEntryKeysExist ?? null; // تزریقی؛ نبودش فقط اعتبارسنجی entry_key را رد می‌کند
-  const formulationOt = deps.formulationOt ?? null; // ۱.۲۵.۰۵ — تزریقی؛ نبودش صورت‌بندی را بدون OT/گیت می‌سازد
+  const exerciseIdsExist = deps.exerciseIdsExist ?? null;
+  const formulationOt = deps.formulationOt ?? null;
   const log = logger.child('clinical-engine');
   const now = deps.now ?? (() => new Date());
   const iso = () => now().toISOString();
 
-  // کارتِ پیوسته باید به تمرین موجود بانک وصل باشد؛ حذف تمرین بعداً فقط chip لینک را می‌شکند نه متن کارت را
   async function assertCardLinksExist(items: PathSessionItem[]): Promise<void> {
     if (!exerciseIdsExist) return;
     const ids = [...new Set(items.map((it) => it.linkId).filter((x): x is string => Boolean(x)))];
@@ -373,18 +358,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const missing = ids.filter((id) => !found.has(id));
     if (missing.length) {
       throw new ValidationError('یکی از کارت‌های پیوسته به تمرینی حذف‌شده یا ناموجود وصل است — لینک آن کارت را بردارید');
-    }
-  }
-
-  // پیوند entry_key فقط به مدخلِ «منتشرشده» کتابخانهٔ مداخلات — هم‌قرارداد گیت کارت یتیم (فاز ۲ رودمپ)
-  async function assertLibraryEntryLinksExist(items: PathSessionItem[]): Promise<void> {
-    if (!libraryEntryKeysExist) return;
-    const keys = [...new Set(items.map((it) => it.entryKey).filter((x): x is string => Boolean(x)))];
-    if (!keys.length) return;
-    const found = await libraryEntryKeysExist(keys);
-    const missing = keys.filter((k) => !found.has(k));
-    if (missing.length) {
-      throw new ValidationError('پیوند مدخل کتابخانه فقط به مدخلِ منتشرشده مجاز است — پیوند نامعتبر: ' + missing.join('، '));
     }
   }
 
@@ -447,8 +420,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }));
   }
 
-  // لج فرضیه: اسنپ‌شات رتبه‌بندی در رویداد پرونده — فقط وقتی اثرانگشت عوض شده باشد.
-  // ناظر (فقط-خواندن) هرگز در مسیر GET چیزی نمی‌نویسد؛ دانش‌آموز بی‌فرضیه هم رکورد نمی‌گیرد.
   async function persistHypothesisLogIfChanged(studentId: string, actor: AuthContext, result: InferenceOutput): Promise<void> {
     try {
       if (actor.role === 'supervisor') return;
@@ -457,7 +428,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         `SELECT id FROM case_event_types WHERE key = ? AND deleted_at IS NULL`,
         [HYPOTHESIS_LOG_EVENT_KEY]
       );
-      if (!type) return; // مایگریشن ۰۰۷۹ اعمال نشده — بی‌سروصدا رد می‌شود
+      if (!type) return;
       const last = await db.queryOne<{ payload: string | null }>(
         `SELECT e.payload
            FROM case_events e
@@ -488,13 +459,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       });
       log.debug('hypothesis log appended', { studentId, fingerprint });
     } catch (err) {
-      // لج کمکی است — خطای نوشتنش نباید تفسیر بالینی را بشکند
       log.warn('hypothesis log write failed', { studentId, error: String(err) });
     }
   }
 
   async function getInsights(studentId: string, actor: AuthContext): Promise<InferenceOutput & {
-    basis: BasisSuggestion[]; // مبناهای پیشنهاد فعال
+    basis: BasisSuggestion[];
     student: { id: string; name: string; grade: string | null };
     narrative: ReturnType<typeof narrativeOf>['text'];
     ranked: (InferenceOutput['ranked'][number] & { narrative: ReturnType<typeof narrativeOfHypothesis> })[];
@@ -503,12 +473,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     assertCanView(student, actor);
     const events = await loadEvidenceEvents(studentId);
     const result = runInference(events, { now });
-    await persistHypothesisLogIfChanged(studentId, actor, result); // اسنپ‌شات لج فرضیه
+    await persistHypothesisLogIfChanged(studentId, actor, result);
     log.debug('insights computed', { studentId, ranked: result.ranked.length });
     return {
       ...result,
       ranked: result.ranked.map((h) => ({ ...h, narrative: narrativeOfHypothesis(h) })),
-      basis: basisSuggestionsOf(events), // مبناهای پیشنهاد فعال از دادهٔ موجود
+      basis: basisSuggestionsOf(events),
       student: { id: student.id, name: studentNameOf(student), grade: student.grade },
       narrative: narrativeOf(result).text
     };
@@ -523,12 +493,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return plan;
   }
 
-  /* ۱.۲۵.۰۵ — احیای صورت‌بندی مورد: فرانت‌اند از همیشه «جمع‌بندی تشخیصی» را از
-     GET /api/students/:id/case-formulation می‌خواند ولی هیچ روت این مسیر را سرو نمی‌کرد —
-     ۴۰۴ بی‌صدا catch می‌شد و کارت هرگز برای هیچ‌کس نمی‌نشست. همین قرارداد به موتورِ
-     case-formulation وصل شد: رویدادهای شواهد + خروجی وکسلر + پروفایل OT + گیت‌های شناسایی.
-     خروجی formulateCase استاندارد FormulationResult است و استنتاج زندهٔ موتور بالینی
-     (ranked/convergence) هم در همان پاسخ تلفیق می‌شود. */
   async function getCaseFormulation(studentId: string, actor: AuthContext): Promise<FormulationResult> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
@@ -544,7 +508,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         [studentId, WECHSLER_W4_EVENT_KEY]
       )
     ]);
-    /* خروجی موتور وکسلر از همان قفل payload['engine_output'].value باز می‌شود که wechsler-link می‌خواند */
     let wechsler: FormulationEvidence['wechsler'] = null;
     const payloadRaw = wechslerRow?.payload ? parseJson<{ engine_output?: { value?: string } | null } | null>(wechslerRow.payload, null) : null;
     const engineRaw = payloadRaw?.engine_output?.value?.trim();
@@ -552,14 +515,11 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       try {
         const parsed = JSON.parse(engineRaw) as { ok?: unknown } | null;
         if (parsed && typeof parsed === 'object' && parsed.ok) wechsler = parsed as FormulationEvidence['wechsler'];
-      } catch { /* خروجی معیوب = بدون وکسلر؛ صورت‌بندی با بقیهٔ شواهد ادامه می‌یابد */ }
+      } catch {}
     }
     const ot = formulationOt ? await formulationOt.otProfileOf(studentId, actor) : null;
     const gates = formulationOt ? await formulationOt.gatesOf(studentId, actor) : null;
     const evidence: FormulationEvidence = {
-      /* مرز اقتباس: EvidenceEvent موتور بالینی و موتور صورت‌بندی هم‌شکل زمان‌اجراست
-         (toolKey/status/payload/analysis.flags[].label/subscaleScores)؛ فقط تایپ CaseEventFlag
-         ایندکس-امضا ندارد — در این مرز پذیرفته می‌شود، موتور فقط label می‌خواند */
       events: events as unknown as FormulationEvidence['events'],
       wechsler,
       ot,
@@ -571,9 +531,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return result;
   }
 
-  /* ۱.۲۵.۵۹ — کانون‌های پایش خانه: سازه‌های درگیرِ آخرین جمع‌بندی تشخیصی (قابل‌توجه/هم‌گرا-بالا)
-     مرتب‌شده برمی‌گردد تا هنگام ارسال «پایش در خانه نسخهٔ ۲» در رویداد اسنپ‌شات شود و
-     فرم خانواده با تقدم همان کانون‌ها رندر شود (تزریق از روت مرکزی به case-events). */
   async function homeMonitorFocusOf(studentId: string, actor: AuthContext) {
     const result = await getCaseFormulation(studentId, actor);
     const items = result.constructs
@@ -600,7 +557,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       status,
       doneAt: r.done_at,
       note: r.note,
-      fidelity: parseJson<SessionFidelity | null>(r.fidelity ?? null, null), // 
+      fidelity: parseJson<SessionFidelity | null>(r.fidelity ?? null, null),
       createdBy: r.created_by,
       createdAt: r.created_at,
       updatedAt: r.updated_at
@@ -618,7 +575,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   async function loadSessionsOfPaths(pathIds: string[]): Promise<Map<string, PathSessionRecord[]>> {
     const map = new Map<string, PathSessionRecord[]>();
     if (pathIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی؛ هر مسیر در یک تکه است پس ترتیب جلسه‌های هر مسیر حفظ می‌شود */
     const rows: PathSessionRow[] = [];
     for (const chunk of inParamChunks(pathIds)) {
       rows.push(...await db.query<PathSessionRow>(
@@ -652,10 +608,10 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       templateKey: r.template_key ?? null,
       templateTitle: r.template_title ?? null,
       sessions,
-      probeSummary, // فقط listPaths بج را پر می‌کند؛ مسیرهای تکی null می‌مانند
+      probeSummary,
       reassessAt: r.reassess_at,
       goal: r.goal ?? null,
-      goalBasis: parseJson<PathBasisSnapshot | null>(r.goal_basis, null), // 
+      goalBasis: parseJson<PathBasisSnapshot | null>(r.goal_basis, null),
       createdBy: r.created_by,
       createdAt: r.created_at,
       updatedAt: r.updated_at
@@ -674,12 +630,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return row;
   }
 
-  // بج پراپ فهرست مسیرها بدون N+1: یک کوئری سقف‌دار (۴۰۰ سطر جدیدتر کل) برای همهٔ مسیرها؛
-  // masteredMetric = آخرین سنجهٔ مسیر که دنبالهٔ انتهایی‌اش ملاک تسلط را گذرانده (masteryOf).
   async function loadProbeSummariesOfPaths(pathIds: string[]): Promise<Map<string, PathProbeSummaryBadge>> {
     const map = new Map<string, PathProbeSummaryBadge>();
     if (pathIds.length === 0) return map;
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی + مرتب‌سازی سراسری پس از ادغام (LIMIT 400 سراسری بین تکه‌ها معنا ندارد) */
     const rows: { pathway_id: string; metric: string; value: number; taken_at: string }[] = [];
     for (const chunk of inParamChunks(pathIds)) {
       rows.push(...await db.query<{ pathway_id: string; metric: string; value: number; taken_at: string }>(
@@ -691,9 +644,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       ));
     }
     rows.sort((a, b) => (a.taken_at < b.taken_at ? 1 : a.taken_at > b.taken_at ? -1 : 0));
-    rows.length = Math.min(rows.length, 400); // هم‌قرارداد LIMIT 400 پیشین — سقف سراسری پس از ادغام تکه‌ها
-    // سقف ۴۰۰ سطر: بج اطلاع‌رسانی است نه گزارش رسمی؛ ۴۰۰ پراپِ جدیدتر برای دنبالهٔ تسلط کافی است
-    // (ترتیب DESC یعنی جدیدترین‌ها می‌مانند) و شمارش بیش از سقف، کمتر از واقعی دیده می‌شود.
+    rows.length = Math.min(rows.length, 400);
     type MetricSeries = { points: { value: number; takenAt: string }[]; lastAt: string };
     const byPathMetric = new Map<string, Map<string, MetricSeries>>();
     const counts = new Map<string, number>();
@@ -705,15 +656,15 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         byPathMetric.set(r.pathway_id, metrics);
       }
       const s = metrics.get(r.metric) ?? { points: [], lastAt: r.taken_at };
-      s.points.push({ value: r.value, takenAt: r.taken_at }); // DESC ورودی — بعد برعکس می‌شود
-      s.lastAt = r.taken_at; // اولین سطر دیده‌شده = جدیدترین
+      s.points.push({ value: r.value, takenAt: r.taken_at });
+      s.lastAt = r.taken_at;
       metrics.set(r.metric, s);
     }
     for (const [pathId, metrics] of byPathMetric) {
       let masteredMetric: string | null = null;
       let masteredAt = '';
       for (const [metric, s] of metrics) {
-        const asc = [...s.points].reverse(); // صعودی برای masteryOf
+        const asc = [...s.points].reverse();
         if (masteryOf(asc).achieved && s.lastAt > masteredAt) {
           masteredMetric = metric;
           masteredAt = s.lastAt;
@@ -736,7 +687,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       [studentId]
     );
     const sessionsByPath = await loadSessionsOfPaths(rows.map((r) => r.id));
-    const probesByPath = await loadProbeSummariesOfPaths(rows.map((r) => r.id)); // بج پراپ
+    const probesByPath = await loadProbeSummariesOfPaths(rows.map((r) => r.id));
     return rows.map((r) => pathRowToRecord(r, sessionsByPath.get(r.id) ?? [], probesByPath.get(r.id) ?? null));
   }
 
@@ -775,7 +726,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const events = await loadEvidenceEvents(studentId);
     const result = runInference(events, { now });
     const hypothesis = result.ranked.find((h) => h.targetKey === targetKey) ?? null;
-    // اسنپ‌شات قواعد اگر-آنگاهِ فعالِ همین هدف در لحظهٔ ساخت (مبنای پیشنهاد)
     const goalBasis = basisSnapshotForTarget(events, targetKey);
     const goal = input.goal?.trim() ? input.goal.trim().slice(0, PATHWAY_GOAL_MAX) : null;
 
@@ -848,7 +798,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
             throw new ConflictError(`حداکثر ${MAX_ACTIVE_PATHS} مسیر فعال هم‌زمان مجاز است — یکی را ببندید`);
           }
         }
-        newStatus = 'active'; // تأیید → مسیر مداخله فعال (تشخیص/هدف درمانی فقط این‌جا)
+        newStatus = 'active';
         if (input.exerciseIds) {
           const ids = input.exerciseIds.filter((x) => typeof x === 'string' && x.length > 0).slice(0, 20);
           exerciseIds = ids;
@@ -863,7 +813,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         targetKey = input.targetKey;
         break;
       case 'reject':
-        newStatus = 'closed'; // رد ثبت می‌شود (دادهٔ کالیبراسیون) — مسیر ساخته نمی‌شود
+        newStatus = 'closed';
         break;
       case 'need_info':
         newStatus = 'reviewed';
@@ -950,7 +900,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return ALL_TARGETS_INCLUDING_REHAB.map((t) => ({ key: t.key, title: t.title, group: t.group }));
   }
 
-  // ─── قالب‌های مسیر (بازگردانی بخش مدیریت قالب‌ها از باندل اصلی) ───
   function templateRowToSummary(r: TemplateRow): PathwayTemplateSummary {
     return {
       key: r.key,
@@ -1001,8 +950,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const sessions = input.sessions !== undefined
       ? sanitizeTemplateSessions(input.sessions)
       : sanitizeTemplateSessions(parseJson<PathwayTemplateSession[] | null>(existing?.sessions_json ?? null, []));
-    await assertCardLinksExist(sessions.flatMap((s) => s.items)); // لینک کارت‌های طرح به بانک تمرین بررسی شود
-    await assertLibraryEntryLinksExist(sessions.flatMap((s) => s.items)); // پیوند مدخل کتابخانه فقط به منتشرشده (فاز ۲)
+    await assertCardLinksExist(sessions.flatMap((s) => s.items));
     const active = input.active !== undefined ? (input.active ? 1 : 0) : existing?.active ?? 1;
 
     if (existing) {
@@ -1042,7 +990,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return templateRowToSummary(row as TemplateRow);
   }
 
-  // ─── جلسات مسیر مداخله (پروتکل جلسه‌به‌جلسه) ───
   async function listPathSessions(pathId: string, actor: AuthContext): Promise<PathSessionRecord[]> {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
@@ -1070,8 +1017,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const plan = parseText(input.plan, PATHWAY_SESSION_PLAN_MAX);
     const criterion = parseText(input.criterion, PATHWAY_SESSION_CRITERION_MAX);
     const items = sanitizeSessionItems(input.items);
-    await assertCardLinksExist(items); // لینک کارت‌ها به بانک تمرین بررسی شود
-    await assertLibraryEntryLinksExist(items); // پیوند مدخل کتابخانه فقط به منتشرشده (فاز ۲)
+    await assertCardLinksExist(items);
     await db.execute(
       `INSERT INTO pathway_sessions (id, pathway_id, ord, title, plan, criterion, items_json, status, created_by, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'planned', ?, ?, ?)`,
@@ -1108,10 +1054,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     const nextNote = input.note !== undefined ? parseText(input.note, PATHWAY_SESSION_NOTE_MAX) : session.note;
     const nextItems = input.items !== undefined ? sanitizeSessionItems(input.items) : sanitizeSessionItems(parseJson<PathSessionItem[]>(session.items_json ?? '[]', []));
     if (input.items !== undefined) {
-      await assertCardLinksExist(nextItems); // فقط وقتی آیتم‌ها عوض شدند لینک‌ها بررسی شود
-      await assertLibraryEntryLinksExist(nextItems); // پیوند مدخل کتابخانه فقط به منتشرشده (فاز ۲)
+      await assertCardLinksExist(nextItems);
     }
-    // وفاداری اجرا: فقط سه بولی؛ null = پاک‌کردن چک‌لیست
     let nextFidelity: SessionFidelity | null;
     if (input.fidelity !== undefined) {
       nextFidelity = input.fidelity
@@ -1164,7 +1108,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     log.info('path session deleted', { pathId, sessionId });
   }
 
-  // ─── جابه‌جایی جلسات طرح (درگ‌ودراپ) — ترتیب کامل با یک فراخوان ───
   async function reorderPathSessions(pathId: string, orderedIds: string[], actor: AuthContext): Promise<PathSessionRecord[]> {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
@@ -1188,7 +1131,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     }
     const beforeOrder = [...sessions].sort((a, b) => a.ord - b.ord).map((s) => s.id);
     const changed = orderedIds.some((id, i) => beforeOrder[i] !== id);
-    if (!changed) return loadPathSessions(pathId); // ترتیب یکسان — نوشتن بی‌دلیل
+    if (!changed) return loadPathSessions(pathId);
     await db.transaction(async (tx) => {
       for (const [i, id] of orderedIds.entries()) {
         await tx.execute(
@@ -1208,7 +1151,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return loadPathSessions(pathId);
   }
 
-  // ─── پراپ‌های پیشروی مسیر (سری زمانی سنجه‌ها) ───
   function probeRowToRecord(r: PathProbeRow): PathProbeRecord {
     return {
       id: r.id,
@@ -1239,7 +1181,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       );
       if (!session) throw new NotFoundError('جلسهٔ برنامه');
     }
-    // مهر پراپ ISO UTC نرمال می‌شود؛ ورودی بی‌معنا همین‌جا رد می‌شود (روت هم با zod می‌گیرد)
     let takenAt = iso();
     if (input.takenAt) {
       const t = new Date(input.takenAt);
@@ -1281,7 +1222,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   ): Promise<{ metrics: PathProbeSeries[]; total: number }> {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
-    assertCanView(student, actor); // همان قاعدهٔ دید پرونده — منشی هم می‌خواند
+    assertCanView(student, actor);
     const conds = ['pathway_id = ?'];
     const params: string[] = [pathId];
     if (opts?.metric) {
@@ -1292,7 +1233,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       `SELECT * FROM pathway_probes WHERE ${conds.join(' AND ')} ORDER BY taken_at ASC, created_at ASC`,
       params
     );
-    // گروه‌بندی بر اساس سنجه به ترتیب اولین دیده‌شدن؛ هر گروه سری صعودی مستقل خودش را دارد
     const groups = new Map<string, PathProbeRow[]>();
     for (const r of rows) {
       const list = groups.get(r.metric);
@@ -1315,7 +1255,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         slope: ev.slope,
         verdict: ev.verdict,
         mastery: ev.mastery,
-        monitor: ev.monitor, // قاعدهٔ ۴-نقطه + هشدار سکون
+        monitor: ev.monitor,
         points: list.map((r) => ({ value: r.value, takenAt: r.taken_at }))
       };
     });
@@ -1332,14 +1272,13 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     );
     if (!probe) throw new NotFoundError('پراپ');
 
-    // اصلاح نمرهٔ اشتباه‌گرفته‌شده؛ کلید غایب = دست‌نخوردن مقدار قبلی (درس)
     const nextValue = input.value !== undefined ? input.value : probe.value;
     const nextUnit = input.unit !== undefined ? parseText(input.unit, PATH_PROBE_UNIT_MAX) : probe.unit;
     const nextNote = input.note !== undefined ? parseText(input.note, PATH_PROBE_NOTE_MAX) : probe.note;
     let nextSessionId = probe.session_id;
     if (input.sessionId !== undefined) {
       if (input.sessionId === null) {
-        nextSessionId = null; // بازکردن پیوند صریح
+        nextSessionId = null;
       } else {
         const session = await db.queryOne<{ id: string }>(
           `SELECT id FROM pathway_sessions WHERE id = ? AND pathway_id = ?`,
@@ -1368,9 +1307,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return probeRowToRecord(updated as PathProbeRow);
   }
 
-  // ─── گزارش دوره‌ای طرح درمان (فقط‌خواندنی، روی‌دادِ محاسبه‌شده — هیچ جدول گزارشی نیست) ───
-  // بازهٔ from/to روی مهر زمانیِ جلسه (done_at) فیلتر می‌شود؛ جلسات بدون مهر (planned/skipped)
-  // فقط در گزارش «کل دوره» می‌آیند — گزارش دوره‌ای یعنی «در این بازه چه اتفاقی افتاد».
   async function getPathwayReport(
     pathId: string,
     query: { from: string | null; to: string | null },
@@ -1378,14 +1314,12 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   ): Promise<PathwayReport> {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
-    assertCanView(student, actor); // همان قاعدهٔ دید پروندهٔ بالینی — درمانگر فقط پروندهٔ خودش
-    // ورودی تاریخ YYYY-MM-DD است؛ مرز روز با آفست تهران به لحظهٔ UTC تبدیل می‌شود («تا» شاملِ کل آن روز)
+    assertCanView(student, actor);
     const startAt = query.from ? tehranDayRange(query.from).start : null;
     const endAt = query.to ? tehranDayRange(query.to).end : null;
     if (startAt && endAt && startAt > endAt) {
       throw new ValidationError('بازهٔ گزارش نامعتبر است — تاریخ «از» بعد از «تا» است');
     }
-    // کوئری پارامتری؛ صفت‌های بازه فقط وقتی که تاریخ آمده اضافه می‌شوند
     const conds = ['pathway_id = ?'];
     const params: string[] = [pathId];
     if (startAt) {
@@ -1405,7 +1339,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       period: query.from || query.to ? `${query.from ?? ''}..${query.to ?? ''}` : 'full',
       sessions: sessions.length
     });
-    // پراپ‌های مسیر برای پاسخ عددی سه پرسش گزارش (همهٔ دوره — روند به کل داده نگاه می‌کند)
     const probeRows = await db.query<PathProbeRow>(
       `SELECT * FROM pathway_probes WHERE pathway_id = ? ORDER BY taken_at ASC, created_at ASC`,
       [pathId]
@@ -1435,7 +1368,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return buildPathwayReport(pathRowToRecord(row), sessions, { from: query.from, to: query.to }, metrics);
   }
 
-  // ─── کارت‌های قبلی تیم (کتابخانهٔ استفادهٔ مجدد) — دیکشانده با شمارندهٔ استفاده ───
   async function listRecentCards(): Promise<RecentCardRecord[]> {
     const tplRows = await db.query<{ sessions_json: string | null; updated_at: string }>(
       `SELECT sessions_json, updated_at FROM pathway_templates WHERE active = 1 AND sessions_json IS NOT NULL`
@@ -1457,7 +1389,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
           prev.usageCount += 1;
           if (usedAt > prev.lastUsedAt) prev.lastUsedAt = usedAt;
         } else {
-          seen.set(key, { type: it.type, text: it.text, linkId: it.linkId, entryKey: it.entryKey, usageCount: 1, lastUsedAt: usedAt });
+          seen.set(key, { type: it.type, text: it.text, linkId: it.linkId, usageCount: 1, lastUsedAt: usedAt });
         }
       }
     };
@@ -1475,7 +1407,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       .slice(0, PATHWAY_RECENT_CARDS_MAX);
   }
 
-  // هدف‌گذاری/ویرایش هدف مسیر (SMART) — مسیر بدون هدف هم قابل‌هدف‌گذاری است
   async function updatePathGoal(pathId: string, goal: string | null, actor: AuthContext): Promise<InterventionPathRecord> {
     const row = await loadPathRow(pathId);
     const student = await loadStudent(row.student_id);
@@ -1496,7 +1427,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return pathRowToRecord(await loadPathRow(pathId), await loadPathSessions(pathId));
   }
 
-  // ─── اعتبارسنجی بیرونی: KPIها فقط از دادهٔ موجود + حسابرسی موردی ───
 
   async function getValidationKpis(actor: AuthContext): Promise<ValidationKpis> {
     if (actor.role !== 'manager') {
@@ -1541,7 +1471,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       withProbes: kpis.interventionResponse.base,
       dueReassess: kpis.reassessOnTime.base
     });
-    // M6 POLISH-3 (۱.۲۷.۲۹) — «شاهد پیامد واقعی»: چند فرم پیگیری ۳–۶ماهه ارسال/پر شده؟
     const fuRow = await db.queryOne<{ sent: number; filled: number }>(
       `SELECT COUNT(*) AS sent,
               SUM(CASE WHEN e.status = 'completed' THEN 1 ELSE 0 END) AS filled
@@ -1576,8 +1505,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
   }
 
   async function listCaseAudits(actor: AuthContext, studentId: string | null): Promise<CaseAuditRecord[]> {
-    // M6 POLISH-3 (۱.۲۷.۲۹) — ۴۰۳ مطلق برداشته شد: درمانگر حسابرسیِ پرونده‌های خودش را
-    // فقط‌خواندنی می‌بیند (صاحب پرونده یا منتسب در نوبت‌ها) — مدیر/منشی همه را می‌بینند.
     if (actor.role === 'therapist') {
       const rows = await db.query<CaseAuditRow & { student_first: string; student_last: string }>(
         `SELECT a.*, s.first_name AS student_first, s.last_name AS student_last
@@ -1625,9 +1552,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     };
   }
 
-  /* ۱.۲۷.۲۶ — M3 POLISH-3: روایت بالینی پرونده — تجمیع فقط‌خواندنی «فرضیهٔ موتور ← مصوبهٔ کمیته ←
-     مسیر مداخله و جلساتش ← نتیجهٔ پراپ». مسیرها از listPaths با همان دسترسی (assertCanView) می‌آیند؛
-     کمیته و روند پراپ با دو کوئری سبک اضافه می‌شوند (بدون N+1 — IN تکه‌بندی‌شده با قرارداد §ف۶ ⑧). */
   async function getClinicalNarrative(studentId: string, actor: AuthContext): Promise<ClinicalNarrative> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
@@ -1643,7 +1567,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       [studentId]
     );
 
-    // روند پراپ هر مسیر: سنجهٔ اصلی = سنجهٔ آخرین پراپ؛ سقف ۴۰۰ هم‌قرارداد بج فهرست مسیرها
     const pathIds = paths.map((p) => p.id);
     const probeRows: { pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }[] = [];
     for (const chunk of inParamChunks(pathIds)) {
@@ -1660,7 +1583,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       let metrics = byPathMetric.get(r.pathway_id);
       if (!metrics) { metrics = new Map(); byPathMetric.set(r.pathway_id, metrics); }
       const s = metrics.get(r.metric) ?? { unit: r.unit, points: [] };
-      s.points.push({ value: r.value, taken_at: r.taken_at }); // DESC ورودی
+      s.points.push({ value: r.value, taken_at: r.taken_at });
       metrics.set(r.metric, s);
     }
     const trends = new Map<string, NarrativeProbeTrend>();
@@ -1673,7 +1596,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       }
       if (!primaryMetric) continue;
       const s = metrics.get(primaryMetric)!;
-      const asc = [...s.points].reverse(); // صعودی برای first/last
+      const asc = [...s.points].reverse();
       const first = asc.length > 0 ? asc[0].value : null;
       const last = asc.length > 0 ? asc[asc.length - 1].value : null;
       trends.set(pathId, {
@@ -1732,9 +1655,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     };
   }
 
-  /* ۱.۲۷.۲۷ — M4 POLISH-3: دادهٔ برگهٔ پیشرفت خانواده — فقط‌خواندنی و فقط مسیر/جلسه/پراپ همان بچه
-     (کمیته/حسابرسی/مالی عمداً بیرون است: برگهٔ خانواده سند روایت درمان نیست). actor = null یعنی
-     زمینهٔ توکن خانواده — خودِ توکن امضاشده اجازه است؛ actor کارمند یعنی ساخت پیوند با assertCanView. */
   async function getFamilyProgressSheet(studentId: string, actor: AuthContext | null): Promise<FamilySheetModel> {
     const student = await loadStudent(studentId);
     if (actor) assertCanView(student, actor);
@@ -1744,7 +1664,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     );
     const pathIds = rows.map((r) => r.id);
 
-    // شمارش جلسات هر مسیر — یک کوئری گروه‌بندی‌شده برای همهٔ مسیرها (بدون N+1)
     const sessMap = new Map<string, { planned: number; done: number }>();
     for (const chunk of inParamChunks(pathIds)) {
       const srows = await db.query<{ pathway_id: string; planned: number; done: number }>(
@@ -1755,7 +1674,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       for (const s of srows) sessMap.set(s.pathway_id, { planned: s.planned, done: s.done });
     }
 
-    // پراپ‌ها: جدیدترین ۴۰۰ هم‌قرارداد بج فهرست مسیرها — بعد صعودی می‌شوند
     const probeRows: { pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }[] = [];
     for (const chunk of inParamChunks(pathIds)) {
       probeRows.push(...await db.query<{ pathway_id: string; metric: string; unit: string | null; value: number; taken_at: string }>(
@@ -1769,7 +1687,6 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     probeRows.sort((a, b) => (a.taken_at < b.taken_at ? 1 : a.taken_at > b.taken_at ? -1 : 0));
     probeRows.length = Math.min(probeRows.length, 400);
 
-    // سنجهٔ اصلی هر مسیر = سنجهٔ آخرین پراپ؛ ملاک تسلط از همان محاسبات پراپ پیشروی (masteryOf)
     const byPath = new Map<string, Map<string, { unit: string | null; points: { value: number; taken_at: string }[] }>>();
     for (const r of probeRows) {
       let metrics = byPath.get(r.pathway_id);
@@ -1798,7 +1715,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         if (metric) {
           const s = metrics.get(metric)!;
           unit = s.unit;
-          points = [...s.points].reverse(); // صعودی برای روند و ملاک
+          points = [...s.points].reverse();
           first = points[0]?.value ?? null;
           last = points[points.length - 1]?.value ?? null;
           improved = first !== null && last !== null ? last > first : null;
@@ -1831,18 +1748,16 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     };
   }
 
-  /* ۱.۲۷.۲۷ — M4: ساخت پیوند برگهٔ خانواده — کارمند مجاز با assertCanView؛ توکن HS256 با secret نشست؛
-     آدرس عمومی از deps تزریق می‌شود (هم‌الگوی case-events). */
   async function mintProgressSheetLink(studentId: string, actor: AuthContext, secret: string): Promise<{ token: string; url: string; expiresAt: string }> {
     const student = await loadStudent(studentId);
     assertCanView(student, actor);
-    const base = deps.publicBaseUrl?.trim() || null; // خالی/فاصله‌دار = تنظیم‌نشده
+    const base = deps.publicBaseUrl?.trim() || null;
     if (!base) throw new ValidationError('آدرس عمومی سامانه (PUBLIC_BASE_URL) تنظیم نشده است — ساخت پیوند برگهٔ خانواده ممکن نیست.');
     const { token, expiresAt } = await mintFamilySheetToken(studentId, secret);
     return { token, url: `${base.replace(/\/+$/, '')}/public/family/progress-sheet/${token}`, expiresAt };
   }
 
-  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink }; // پراپ‌های پیشروی · هدف مسیر · اعتبارسنجی · صورت‌بندی مورد (۱.۲۵.۰۵) · روایت بالینی (۱.۲۷.۲۶) · برگهٔ خانواده (۱.۲۷.۲۷)
+  return { getInsights, getCaseFormulation, homeMonitorFocusOf, getChecklistPlan, listPaths, createPath, decidePath, getPath, listTargets, toggleStep, listPathTemplates, upsertPathTemplate, listPathSessions, addPathSession, updatePathSession, deletePathSession, reorderPathSessions, listRecentCards, getPathwayReport, addPathProbe, listPathProbes, updatePathProbe, updatePathGoal, getValidationKpis, createCaseAudit, listCaseAudits, getClinicalNarrative, getFamilyProgressSheet, mintProgressSheetLink };
 }
 
 export type ClinicalEngineService = ReturnType<typeof createClinicalEngineService>;

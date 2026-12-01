@@ -1,43 +1,16 @@
-/**
- * گزارش‌دهی تجمیعی نود → شبکهٔ مراکز — «فاز غنی‌سازی» پلهٔ ۱
- * قرارداد: درگاه موجودِ `POST /api/node/ingest` در CP (m1.2) — صفر تغییر سمت CP.
- *
- * قانون طلایی (سند نقشه‌برداری §۱۱): «تجمیع در نود، فقط عدد در CP» —
- * payload فقط شمارنده/درصد/p75 است؛ هیچ رکورد خام، هیچ متن، هیچ شناسهٔ دانش‌آموز.
- * رشتهٔ خطاهای client_errors هرگز از مرز عبور نمی‌کند — فقط COUNT.
- *
- * مسیر انتقال: Service Binding «CP» اگر موجود باشد (هم‌قرارداد cp-sync؛ fetch عمومی
- * هم‌زونِ ورکرها 1042 می‌دهد)، وگرنه fetch عمومی. منشأ آدرس: origin مسیر سینک اعلان
- * (CP_SYNC_URL) + `/api/node/ingest` — متغیر env تازه‌ای نمی‌خواهد.
- *
- * خاموشی کامل (kill switch بدون دیپلوی): هر سه متغیر CP_SYNC_URL / CP_NODE_CODE /
- * CP_NODE_KEY لازم است — هر کدام خالی باشد این ماژول صفر کار می‌کند.
- *
- * ریتم: حداکثر یک push در ۲۴ ساعت (تجمیع روزانه؛ سند نقشه‌برداری §۱۲ فاز ۱).
- * مُهر تلاش مشترک cron و دروازهٔ فرصت‌طلب تا هرگز دوباره‌کاری نشود؛ خطا کرش نمی‌کند
- * — log.warn و تلاش در دورهٔ بعد.
- */
 import { APP_VERSION } from '@core/version';
 import { tehranTodayYmd, tehranDayRange } from '@core/shared';
-// ۱.۲۵.۶۷ — CP-2: مُهرهای سینک از ماژول‌های مالکشان — snapshot سلامت از «دادهٔ واقعی موجود» پر می‌شود نه null
 import { CP_SYNC_SETTINGS_KEY } from '@app/cp-sync/announcements';
 import { CP_CONTENT_SYNC_KEY } from '@app/cp-content/sync';
-// ۱.۲۵.۶۸ — CP-5: سقف بدنهٔ پاسخ پیش از parse (طرح ارتقا §۳-۵/§۴ آیتم ۲۴)
 import { readTextCapped } from '@app/cp-link/body';
 import type { DbClient } from '@core/db';
 import type { Logger } from '@core/logger';
 
-/** مُهر «آخرین push موفق» (ISO UTC) */
 export const CP_REPORT_PUSH_KEY = 'cp_report.last_push_at';
-/** مُهر «آخرین تلاش» — رگولاتور مشترک cron و دروازهٔ فرصت‌طلب */
 export const CP_REPORT_ATTEMPT_KEY = 'cp_report.last_attempt_at';
-/** شمارندهٔ seq رویدادها — صعودی و یکتا در طول عمر نود (قرارداد ingest m1.2) */
 export const CP_REPORT_SEQ_KEY = 'cp_report.last_seq';
-/** حداقل فاصلهٔ دو push — ۲۴ ساعت (تجمیع روزانه) */
 export const CP_REPORT_MIN_INTERVAL_MS = 24 * 60 * 60_000;
-/** سقف خواندن ردیف‌های RUM برای محاسبهٔ p75 (حفاظ حافظه؛ مرکزهای کوچک هرگز نمی‌خورند) */
 export const RUM_SAMPLE_CAP = 5_000;
-/** مهلت یک push */
 export const CP_REPORT_TIMEOUT_MS = 15_000;
 
 export interface CpReportConfig {
@@ -53,7 +26,6 @@ function clean(v: Stringish): string | null {
   return s ? s : null;
 }
 
-/** origin آدرس سینک اعلان + مسیر ingest — ورودی خراب = null (خاموش) */
 export function ingestUrlFrom(baseUrl: Stringish): string | null {
   const s = clean(baseUrl);
   if (!s) return null;
@@ -64,7 +36,6 @@ export function ingestUrlFrom(baseUrl: Stringish): string | null {
   }
 }
 
-/** ورودی: هر شیء حاوی سه کلید env (Env ورکر یا آبجکت تست) */
 export function buildCpReportConfig(env: {
   CP_SYNC_URL?: Stringish;
   CP_NODE_CODE?: Stringish;
@@ -77,7 +48,6 @@ export function buildCpReportConfig(env: {
   };
 }
 
-// ─── شکل سیم ورودی ingest — هم‌قرارداد CP m1.2 (snake_case) ───
 
 export interface CpReportEventInput {
   seq: number;
@@ -112,14 +82,11 @@ export type CpReportStatus = 'disabled' | 'ok' | 'error' | 'skipped';
 
 export interface CpReportResult {
   status: CpReportStatus;
-  /** تعداد رویداد اعمال‌شده — فقط در status=ok */
   applied?: number;
-  /** seq رویدادِ ثبت‌شده — فقط در status=ok */
   seq?: number;
   detail?: string;
 }
 
-// ─── خواندن/نوشتن مُهرها ───
 
 async function readSettingsRaw(db: DbClient, key: string): Promise<string | null> {
   const row = await db.queryOne<{ value: string }>('SELECT value FROM settings WHERE key = ?', [key]);
@@ -133,7 +100,6 @@ async function readSettingsIso(db: DbClient, key: string): Promise<string | null
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed === 'string' && parsed.length > 0) return parsed;
   } catch {
-    // مقدار خراب = انگار مُهری نیست
   }
   return null;
 }
@@ -145,7 +111,6 @@ async function readSettingsInt(db: DbClient, key: string): Promise<number | null
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed === 'number' && Number.isFinite(parsed)) return parsed;
   } catch {
-    // مقدار خراب = صفر شروع می‌کنیم
   }
   return null;
 }
@@ -159,15 +124,7 @@ async function writeSettings(db: DbClient, key: string, jsonValue: string, nowIs
   );
 }
 
-/**
- * ۱.۲۵.۶۷ — CP-2 (طرح ارتقا §۳-۶.۲): snapshot سلامتِ گزارش روزانه از مُهرها و صف‌های واقعی پر می‌شود —
- * تا ۱.۲۵.۶۶ به‌جز reported_version همه‌اش null بود در حالی که همهٔ داده‌هایش همین حالا در
- * settings/جدول‌ها هست (مُهرهای سینک، forward_error صف باگ از 0101). CP می‌تواند روی لینک هشدار بدهد.
- * هم‌قرارداد CpReportHealthInput (snake_case) — هرگز throw نمی‌کند (حکم ماتریس خرابی §۳-۵).
- */
 async function collectHealthSnapshot(db: DbClient, at: Date): Promise<CpReportHealthInput> {
-  // sync_lag_s: کهنگی «تازه‌ترین موفقیتِ pull» بین دو درگاه CP→نود (اعلان‌ها، برگزیده‌ها) —
-  // کوچک‌ترین فاصله از حال = تازه‌ترین؛ هیچ موفقیتی ثبت نشده = null (پیش از نخستین سینک)
   let syncLagS: number | null = null;
   for (const iso of [
     await readSettingsIso(db, CP_SYNC_SETTINGS_KEY),
@@ -180,18 +137,14 @@ async function collectHealthSnapshot(db: DbClient, at: Date): Promise<CpReportHe
     if (syncLagS === null || lag < syncLagS) syncLagS = lag;
   }
 
-  // unsynced_ops: همرسانی‌های محلی هنوز نرفته به CP (status='queued') — عمق صف همرسانی
   const queuedRow = await db
     .queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM network_content WHERE origin = 'local' AND status = 'queued'")
-    .catch(() => null); // جدول غایب (نصب بسیار قدیمی) = صفر — استقلال
+    .catch(() => null);
 
-  // outbox_depth: گزارش‌های باگ باز/شکست‌خوردهٔ ارسال (صف forward از 0101)
   const outboxRow = await db
     .queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM bug_reports WHERE status = 'open' OR forward_error IS NOT NULL")
     .catch(() => null);
 
-  // error_rate_24h: نسبت گزارش‌های ۲۴ساعته‌ای که ارسالشان به CP شکسته —
-  // مخرج = گزارش‌های ساخته‌شدهٔ ۲۴ساعته (created_at هم‌فرمت datetime('now')؛ سرویس bug-reports)
   const errRow = await db
     .queryOne<{ total: number; failed: number }>(
       `SELECT COUNT(*) AS total,
@@ -209,7 +162,7 @@ async function collectHealthSnapshot(db: DbClient, at: Date): Promise<CpReportHe
     reported_version: APP_VERSION,
     outbox_depth: outboxRow?.n ?? null,
     unsynced_ops: queuedRow?.n ?? null,
-    error_rate_1h: null, // نرخ یک‌ساعته مبنای دیتایی پایداری ندارد — سند CP-2 فقط ۲۴ساعته را ثبت کرد
+    error_rate_1h: null,
     error_rate_24h: errorRate24h,
     sync_lag_s: syncLagS,
     extras: null
@@ -231,16 +184,13 @@ export async function stampCpReportAttempt(db: DbClient, at: Date = new Date()):
   await writeSettings(db, CP_REPORT_ATTEMPT_KEY, JSON.stringify(at.toISOString()), at.toISOString());
 }
 
-// ─── تجمیع فقط-عددی (هیچ رشته‌ای از دادهٔ عملیاتی عبور نمی‌کند) ───
 
-/** p75 با روش nearest-rank روی آرایهٔ مرتب‌شده */
 export function percentile75(sorted: number[]): number | null {
   if (sorted.length === 0) return null;
   const idx = Math.ceil(0.75 * sorted.length) - 1;
   return sorted[Math.min(Math.max(idx, 0), sorted.length - 1)] ?? null;
 }
 
-/** هر مقدار یا ۰ یا عدد — قرارداد سفت payload */
 export interface KpiBucket {
   students_active: number;
   students_archived: number;
@@ -323,11 +273,9 @@ export async function collectKpiBucket(db: DbClient, now: Date = new Date()): Pr
   };
 }
 
-// ─── دروازهٔ فرصت‌طلب + یک دورهٔ کامل push ───
 
 export type CpReportProbeResult = CpReportResult | { status: 'skipped' };
 
-/** دروازهٔ فرصت‌طلب روی مسیر fetch — همان الگوی cp-sync؛ بدون env = صفر بار اضافه */
 export async function cpReportOpportunistic(deps: {
   db: DbClient;
   logger: Logger;
@@ -349,10 +297,6 @@ export async function cpReportOpportunistic(deps: {
   return pushCpReport({ db, logger, config, binding: deps.binding, fetchFn: deps.fetchFn, now: deps.now });
 }
 
-/**
- * یک دورهٔ گزارش‌دهی — از scheduled (کرون ۱۵دقیقه‌ای موجود) و دروازهٔ فرصت‌طلب صدا زده
- * می‌شود؛ گیت ۲۴ساعتهٔ درونی دوباره‌کاری را می‌بندد. هرگز throw نمی‌کند.
- */
 export async function pushCpReport(deps: {
   db: DbClient;
   logger: Logger;
@@ -365,7 +309,6 @@ export async function pushCpReport(deps: {
   const { db, logger, config } = deps;
   const log = logger.child('cp-report');
 
-  // ۱) خاموشِ کامل — هر سه متغیر لازم (kill switch بدون دیپلوی)
   if (!config.ingestUrl || !config.cpNodeCode || !config.cpNodeKey) {
     return { status: 'disabled' };
   }
@@ -373,19 +316,16 @@ export async function pushCpReport(deps: {
   const now = deps.now ?? (() => new Date());
 
   try {
-    // ۲) گیت ۲۴ساعته — مشترک بین cron و فرصت‌طلب (مُهر تلاش قبل از کار، مثل cp-sync)
     const lastIso = await readSettingsIso(db, CP_REPORT_ATTEMPT_KEY);
     if (!shouldPushCpReport(lastIso, now(), deps.minIntervalMs ?? CP_REPORT_MIN_INTERVAL_MS)) {
       return { status: 'skipped' };
     }
     await stampCpReportAttempt(db, now());
 
-    // ۳) تجمیع فقط-عددی از جدول‌های واقعی نود
     const at = now();
     const atIso = at.toISOString();
     const kpi = await collectKpiBucket(db, at);
 
-    // ۴) seq صعودی + رویداد واحد kpi_daily + اسنپ‌شات سلامت (نسخهٔ گزارش‌شده)
     const lastSeq = (await readSettingsInt(db, CP_REPORT_SEQ_KEY)) ?? 0;
     const seq = lastSeq + 1;
     const body: CpReportPayloadInput = {
@@ -402,7 +342,6 @@ export async function pushCpReport(deps: {
       health: await collectHealthSnapshot(db, at)
     };
 
-    // ۵) push با کلید نود m1.2 — binding اگر هست، وگرنه HTTPS عمومی
     const init: RequestInit = {
       method: 'POST',
       headers: {
@@ -421,7 +360,6 @@ export async function pushCpReport(deps: {
     if (!res.ok) {
       let bodyHead = '';
       try {
-        // ۱.۲۵.۶۸ — CP-5: بدنهٔ خطا هم سقف‌دار (پاسخ عظیم isolate را نمی‌بلعد)
         bodyHead = (await readTextCapped(res)).slice(0, 180);
       } catch {
         bodyHead = '';
@@ -435,7 +373,6 @@ export async function pushCpReport(deps: {
       return { status: 'error', detail: `http_${res.status}` };
     }
 
-    // ۶) موفق — مُهر push و seq
     await writeSettings(db, CP_REPORT_PUSH_KEY, JSON.stringify(atIso), atIso);
     await writeSettings(db, CP_REPORT_SEQ_KEY, JSON.stringify(seq), atIso);
     log.info('cp_report.push', { seq, students_active: kpi.students_active });

@@ -1,27 +1,20 @@
-/**
- * آزمون رفتاری رفع‌های ممیزی صفحهٔ تقویم — ۱.۲۷.۸۸ (الگوی مرجع: front-appointments-logic —
- * توابع خالصِ appointments.js در node اجرا می‌شوند، نه فقط به‌صورت متن). تنها سد import:
- * خواند سطح‌ماژولِ sessionStorage در state — استاب سبک. پشتِ همین‌ها تست سرویس در
- * src/application/__tests__/audit-page-appointments.test.ts نشسته است.
- */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
 describe('۱.۲۷.۸۸ — منطق رفع‌های ممیزی تقویم (behavioral)', () => {
-  // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
+  // @ts-ignore
   let A: typeof import('../../public/assets/js/views/appointments.js');
 
   beforeAll(async () => {
     (globalThis as Record<string, unknown>).sessionStorage = {
       getItem: () => null, setItem: () => {}, removeItem: () => {}
     };
-    // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
+    // @ts-ignore
     A = await import('../../public/assets/js/views/appointments.js');
   });
   afterAll(() => {
     delete (globalThis as Record<string, unknown>).sessionStorage;
   });
 
-  /** حافظهٔ نشستِ آزمونی — فقط کلیدهای داده‌شده را می‌داند */
   const mem = (rows: Record<string, string>) => ({
     getItem: (k: string): string | null => (k in rows ? rows[k] : null),
     setItem: () => {},

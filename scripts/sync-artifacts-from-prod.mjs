@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// همگام‌سازی آرتیفکت مخزن با تولید زنده — بازیابی م۵ (منبع واقعی = باندل زندهٔ ۱.۲۵.۷۲)
-// استفاده: node scripts/sync-artifacts-from-prod.mjs [--apply]
-// بدون --apply فقط گزارش تفاوت می‌دهد (dry-run).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,13 +17,11 @@ function fetchBuf(path) {
 const log = (...a) => console.log(...a);
 const changes = [];
 
-// ۱) مانیفست زنده
 const manifest = JSON.parse(fetchBuf('/assets/dist/build-manifest.json').toString());
 const liveFiles = new Set([manifest.boot, ...(manifest.bootImports ?? [])]);
 for (const o of manifest.outputs ?? []) liveFiles.add(o.name);
 log(`مانیفست زنده: boot=${manifest.boot} — ${liveFiles.size} فایل`);
 
-// ۲) باندل ورکر زنده — از دانلود API کلادفلر (multipart) بخش entry.js استخراج می‌شود
 import { existsSync } from 'node:fs';
 const deployedPath = '/tmp/deployed-now.js';
 if (!existsSync(deployedPath)) {
@@ -36,11 +31,11 @@ if (!existsSync(deployedPath)) {
 }
 function extractEntryJs(rawBuf) {
   const raw = rawBuf.toString('latin1');
-  if (!raw.startsWith('--')) return rawBuf; // اسکریپت خام — نه multipart
+  if (!raw.startsWith('--')) return rawBuf;
   const boundary = raw.split('\n', 1)[0].trim().replace(/^--/, '');
   const tokens = raw.split(`--${boundary}`);
   for (const t of tokens.slice(1)) {
-    if (t.startsWith('--')) break; // closing --
+    if (t.startsWith('--')) break;
     const body = t.replace(/^\r?\n/, '');
     const sep = body.includes('\r\n\r\n') ? '\r\n\r\n' : '\n\n';
     const [head, ...rest] = body.split(sep);
@@ -57,7 +52,6 @@ if (!workerBundle.equals(localBundle)) {
   if (APPLY) writeFileSync(join(root, 'worker', 'bundle.js'), workerBundle);
 }
 
-// ۳) فایل‌های dist زنده
 const localFiles = new Set(readdirSync(distDir));
 for (const name of [...liveFiles].sort()) {
   const buf = fetchBuf(`/assets/dist/${name}`);
@@ -70,21 +64,18 @@ for (const name of [...liveFiles].sort()) {
   }
   localFiles.delete(name);
 }
-// حذف فایل‌های محلی که در مجموعهٔ زنده نیستند (به‌جز خود مانیفست و build-manifest)
 for (const name of [...localFiles].sort()) {
   if (name === 'build-manifest.json') continue;
   changes.push(`dist/${name}: حذف (در تولید زنده نیست)`);
   if (APPLY) unlinkSync(join(distDir, name));
 }
 
-// ۴) مانیفست محلی — بایت‌به‌بایت با زنده
 const liveManifest = fetchBuf('/assets/dist/build-manifest.json');
 if (!liveManifest.equals(readFileSync(join(distDir, 'build-manifest.json')))) {
   changes.push('dist/build-manifest.json: به‌روزرسانی');
   if (APPLY) writeFileSync(join(distDir, 'build-manifest.json'), liveManifest);
 }
 
-// ۵) index.html و sw.js زنده
 for (const [urlPath, localPath] of [['/', 'public/index.html'], ['/sw.js', 'public/sw.js']]) {
   const buf = fetchBuf(urlPath);
   let local;

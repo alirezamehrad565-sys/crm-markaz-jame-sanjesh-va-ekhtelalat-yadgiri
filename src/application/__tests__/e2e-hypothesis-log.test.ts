@@ -8,8 +8,6 @@ import {
   makeNationalId
 } from '../../test/harness';
 
-// لج فرضیه: اسنپ‌شات هر محاسبه با «تغییر رتبه» در رویداد پرونده می‌نشیند؛
-// تکرار بدون تغییر رکورد نمی‌سازد و ناظر (فقط-خواندن) هرگز چیزی نمی‌نویسد.
 
 interface InsightsBody {
   ranked: { targetKey: string; score: number; confidence: string }[];
@@ -72,7 +70,6 @@ describe('لج فرضیه (اسنپ‌شات در رویداد پرونده)', (
     expect(payload.fingerprint).toContain('dyslexia');
     expect(rows[0].summary).toContain('لج فرضیه');
 
-    // GET تکراری بدون تغییر داده → همان یک رکورد
     await ali.get(`/api/students/${studentId}/clinical-insights`);
     rows = logRowsOf(A, studentId);
     expect(rows).toHaveLength(1);
@@ -82,17 +79,15 @@ describe('لج فرضیه (اسنپ‌شات در رویداد پرونده)', (
     const values = { rA1: 2, rA2: 2, rA3: 2, rA4: 2, rA5: 2, rA6: 2, rB1: 2, rB2: 2, rC1: 2, rD1: 0 };
     await postAndFill(A, ali, studentId, sldReadTypeId, values);
     await ali.get(`/api/students/${studentId}/clinical-insights`);
-    expect(logRowsOf(A, studentId)).toHaveLength(1); // امتیاز/ترتیب همان است
+    expect(logRowsOf(A, studentId)).toHaveLength(1);
 
-    // چک‌لیست نوشتن با همهٔ آیتم‌ها در بیشینه → فرضیهٔ نارسانویسی تازه وارد فهرست → اثرانگشت عوض می‌شود
-    // (0131 — SNAP-IV والد بایگانی است؛ مأموریت مرکز SLD/دیرآموزی، فرم فعال مأموریتی استفاده می‌شود)
     const wriFields = JSON.parse(
       (A.sql.prepare(`SELECT fields FROM case_event_types WHERE key = 'ce-sld-wri-v1'`).get() as { fields: string }).fields
     ) as { key: string; type: string }[];
     const wriTypeId = (dataOf<{ id: string; key: string }[]>(await ali.get('/api/case-events/types?active=true')).find((t) => t.key === 'ce-sld-wri-v1'))!.id;
     const answers: Record<string, number> = {};
     for (const f of wriFields) if (f.type === 'scale') answers[f.key] = 2;
-    answers['wD1'] = 0; // الگوی ردیف خواندن — «بررسی دلایل دیگر» بیشینه نمی‌گیرد
+    answers['wD1'] = 0;
     await postAndFill(A, ali, studentId, wriTypeId, answers);
 
     const res = await ali.get(`/api/students/${studentId}/clinical-insights`);
@@ -123,6 +118,6 @@ describe('لج فرضیه (اسنپ‌شات در رویداد پرونده)', (
     const sup = new Api(A, await loginToken(A, 'supervisor223', 'sup-pass-2026'));
     const res = await sup.get(`/api/students/${studentId}/clinical-insights`);
     expect(res.status).toBe(403);
-    expect(logRowsOf(A, studentId)).toHaveLength(2); // بدون نوشتن جدید
+    expect(logRowsOf(A, studentId)).toHaveLength(2);
   });
 });

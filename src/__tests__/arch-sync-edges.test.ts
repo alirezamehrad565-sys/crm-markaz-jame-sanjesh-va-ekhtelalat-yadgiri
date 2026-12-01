@@ -1,8 +1,3 @@
-/**
- * گیت یال‌های خانوادهٔ سینک — ۱.۲۷.۸۴ (sdt161: architecture-007)
- * قرارداد: پنج پوشهٔ خانواده فقط با aliasهای @sync/* به هم می‌رسند؛ جهت‌های مجاز در
- * docs/rust/node-sync.md §«یال‌های مجاز» ثبت است و این گیت کد↔سند را هم‌خوان نگه می‌دارد.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -10,7 +5,6 @@ import { join, relative } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const FAMILY = ['internal-sync', 'node-sync', 'node-sync-client', 'node-sync-runner', 'cloud-setup'];
 
-/** یال‌های مجاز — عیناً در docs/rust/node-sync.md §یال‌های مجاز */
 const APPROVED_EDGES: Record<string, string> = {
   'internal-sync→node-sync': 'آینهٔ فهرست سفید و قرارداد صندوق',
   'node-sync-runner→node-sync-client': 'رانر روی کلاینت سینک',

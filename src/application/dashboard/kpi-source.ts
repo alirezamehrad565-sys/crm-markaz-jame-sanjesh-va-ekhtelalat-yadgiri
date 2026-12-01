@@ -1,12 +1,3 @@
-/**
- * ۱.۲۷.۸۰ (architecture-001 — sdt157) — تجمیع KPI داشبورد از لایهٔ مسیریابی به سرویس منتقل شد
- * (change_boundary یافتهٔ ممیزی؛ done_when: createApp هندلر چندخطی منطق‌دار ندارد).
- * منطق عیناً از api-routing/index.ts (بخش «فاز F») منتقل شده است: همان ۱۱ منبع موازی، همان
- * گارد نقش‌ها (درمانگر فقط‌خواندنی؛ دفتر؛ مدیر) و همان قرارداد «شکست تک‌بخشی → null» (part()).
- * ۱.۲۷.۸۴ (architecture-006): تابلوی پیشرفت دیگر با بازسازی Request صدا زده نمی‌شود —
- * ورودی خالص scoringBoardForEnv از هستهٔ مشترک @core/scoring مستقیم خوانده می‌شود (actor همین‌جا
- * احراز شده است؛ بوک‌مارک نشست فقط متعلق به مسیر HTTP /api/scoring است نه محاسبهٔ KPI).
- */
 import { DashboardSummaryQuerySchema, DashboardTodayQuerySchema } from '@core/shared';
 import type { AppBindings, AuthContext } from '@core/shared';
 import { scoringBoardForEnv } from '@core/scoring/scoring.js';
@@ -28,7 +19,6 @@ export interface DashboardKpiDeps {
   clinicalEngine: ClinicalEngineService;
 }
 
-/** پرس‌وجوی خام مسیر (پیش از اعتبارسنجی — اسکیما درون سرویس parse می‌شود، همان پیش‌فرض‌های قبلی) */
 export interface DashboardKpiQuery {
   date?: string;
   from: string;
@@ -37,7 +27,6 @@ export interface DashboardKpiQuery {
   apptTo?: string;
 }
 
-/** زمینهٔ فراخوانی که بازسازی Request برای scoring لازم دارد (url/headers/env از context می‌آید) */
 export interface DashboardKpiCall {
   url: string;
   headers: Headers;
@@ -121,7 +110,7 @@ export function createDashboardKpiService(deps: DashboardKpiDeps): DashboardKpiS
               ]).then(([k, a]) => (k ? { kpis: k, audits: a ?? [] } : null))
             )
           : actor.role === 'therapist'
-            ? /* M6 POLISH-3 (۱.۲۷.۲۹) — نمای فقط‌خواندنی درمانگر: حسابرسی پرونده‌های خودش (KPIهای دفتر نمی‌آید) */
+            ?
               part(deps.clinicalEngine.listCaseAudits(actor, null).then((a) => ({ kpis: null, audits: a ?? [] })))
             : Promise.resolve(null)
       ]);

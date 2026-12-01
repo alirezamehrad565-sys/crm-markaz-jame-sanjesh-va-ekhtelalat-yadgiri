@@ -1,12 +1,3 @@
-/**
- * CLI نگهداری بستر سلف‌هاست — جایگزین `wrangler d1 …` روی نصب Docker/محلی
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * استفاده (داخل کانتینر):
- *   node dist/cli.js migrate                 اعمال مهاجرت‌های در انتظار
- *   node dist/cli.js sql <file.sql>          اجرای فایل SQL (bootstrap یا بازیابی dump)
- *   node dist/cli.js status                  وضعیت مهاجرت‌ها + شمارش جدول‌ها
- */
 import { readFileSync, statSync } from 'node:fs';
 import { NodeD1 } from '@core/db/node-d1';
 import { applySelfhostMigrations } from '@core/db/selfhost-migrate';
@@ -67,7 +58,6 @@ switch (cmd) {
     const sql = readFileSync(arg, 'utf8');
     const store = d1.rawStore;
     const t0 = Date.now();
-    // ترتیب insertهای dump ممکن است به FK وابسته باشد — موقتاً خاموش، مثل دستورالعمل docs/DOCKERIZE.md §۵
     store.exec('PRAGMA foreign_keys = OFF;');
     try {
       store.exec(sql);

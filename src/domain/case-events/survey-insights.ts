@@ -1,11 +1,3 @@
-// ─── ۱.۲۵.۶۱ — تابلوی تحلیل «نظرسنجی خانواده‌ها»: موتور خالص و فقط-عددی ───
-// خواست کارفرما: «این ماژول باید دوباره بازنگری و باز طراحی بشه به صورت مستقل — تحقیق کن
-// ببین مهم‌ترین گزارش‌هایی که از سامانه یه مدیر می‌تونه بگیره چیه … چه آمارهایی و چه شکل
-// ارائه‌ای برات مهمه … سپس کل ماژول رو باز طراحی کن و اجرا».
-// خروجی این ماژول خوراک «تابلوی شاخص‌ها» است: پنجرهٔ جاری در برابر دورهٔ قبل، روند زمانی،
-// تفکیک دو فرم، کارنامه درمانگران و دسته‌بندی تماتیک متن‌های آزاد.
-// قانون طلایی cp-report: هیچ شناسهٔ خانواده/چت و هیچ توکن لینک در خروجی نمی‌آید؛
-// نام درمانگر و نام دانش‌آموزِ متن آزاد فقط به مدیر می‌رسد (هم‌سطح فهرست موجود).
 import { addDaysYmd, SURVEY_KIND_EVENT_KEYS, tehranDayRange, tehranTodayYmd } from '@core/shared';
 import { itemScoreOf } from './pure';
 import type {
@@ -15,23 +7,18 @@ import type {
 
 export type SurveyKindName = 'discharge' | 'progress' | 'general';
 
-/** ردیف نرمال‌شدهٔ نظرسنجی — سرویس از case_events می‌سازد؛ تحلیل فقط با همین قرارداد کار می‌کند */
 export interface SurveyInsightRow {
   id: string;
   kind: SurveyKindName;
-  /** پاسخ داده شده = status 'completed' با filled_by_chat_id */
   answered: boolean;
-  /** در انتظارِ مهلت‌گذشته (بی‌پاسخ مانده) */
   expired: boolean;
   createdAt: string;
   staffId: string | null;
   staffName: string | null;
   studentName: string | null;
-  /** درصد ۰-۱۰۰ زیرمقیاس‌ها — null یعنی پاسخ نداده */
   center: number | null;
   therapist: number | null;
   progress: number | null;
-  /** توصیه ۰-۱۰ */
   nps: number | null;
   note: string | null;
 }
@@ -39,14 +26,11 @@ export interface SurveyInsightRow {
 export interface SurveyWindowStats {
   sent: number;
   filled: number;
-  /** filled / sent — null وقتی ارسالی نیست */
   response_rate: number | null;
   center_avg: number | null;
   therapist_avg: number | null;
   progress_avg: number | null;
-  /** میانگین توصیه ۰-۱۰ */
   nps_avg: number | null;
-  /** شاخص NPS استاندارد: ٪مروجان (۹-۱۰) − ٪منتقدان (۰-۶) — دامنه ۱۰۰- تا ۱۰۰+ */
   nps_index: number | null;
 }
 
@@ -85,7 +69,6 @@ export interface SurveyThemeStat {
   id: string;
   label: string;
   count: number;
-  /** از این تم، چند متن نشانهٔ منفی دارد */
   negative_count: number;
 }
 
@@ -110,15 +93,11 @@ export interface SurveyInsights {
   therapists: SurveyTherapistCard[];
   themes: SurveyThemeStat[];
   notes: SurveyNoteItem[];
-  /** شمار متن‌های با نشانهٔ منفی در پنجرهٔ جاری — کاندیدای پیگیری */
   notes_negative_count: number;
-  /** در انتظار پاسخ (مهلت زنده) در پنجرهٔ جاری */
   pending_open: number;
-  /** در انتظارِ مهلت‌گذشته در پنجرهٔ جاری — کاندیدای لغو/پاک‌سازی */
   pending_expired: number;
 }
 
-/* ─── دسته‌بندی تماتیک متن آزاد — کلیدواژه‌های فارسی، پایدار و آزمون‌پذیر ─── */
 export const SURVEY_NOTE_THEMES = [
   { id: 'scheduling', label: 'نوبت‌دهی و زمان', words: ['نوبت', 'ساعت', 'وقت', 'انتظار', 'تأخیر', 'تاخیر', 'برنامه'] },
   { id: 'therapist', label: 'درمانگر و برخورد', words: ['درمانگر', 'تراپیست', 'روانشناس', 'برخورد', 'مهربان', 'صبور'] },
@@ -162,7 +141,6 @@ function avgOf(values: number[]): number | null {
   return round2(values.reduce((a, b) => a + b, 0) / values.length);
 }
 
-/** آیا ISO در بازهٔ [fromIso, toIso] است؟ (بر پایهٔ created_at — هم‌قانون KPI مرکز) */
 function inWindow(iso: string, fromIso: string, toIso: string): boolean {
   return iso >= fromIso && iso <= toIso;
 }
@@ -198,7 +176,6 @@ function kindStatOf(rows: SurveyInsightRow[], fromIso: string, toIso: string, ki
   };
 }
 
-/** برش‌های زمانی: ۷ روز → روزانه (۷ برش) · ۳۰ روز → ۵روزه (۶ برش) · ۹۰ روز → ۱۵روزه (۶ برش) */
 export function surveyTrendSlices(days: 7 | 30 | 90): { bucketDays: number; count: number } {
   const bucketDays = days <= 7 ? 1 : days <= 30 ? 5 : 15;
   return { bucketDays, count: Math.ceil(days / bucketDays) };
@@ -260,7 +237,6 @@ function therapistsOf(rows: SurveyInsightRow[], fromIso: string, toIso: string):
       last_filled_at: lastFilledAt
     });
   }
-  // پرتعدادترین پاسخ اول، بعد رضایت بالاتر؛ کارت بدون درمانگر (ثبت‌کننده) آخر
   cards.sort((a, b) => {
     if (a.therapist_id === null && b.therapist_id !== null) return 1;
     if (b.therapist_id === null && a.therapist_id !== null) return -1;
@@ -292,7 +268,6 @@ function themesOf(notes: SurveyNoteItem[]): { themes: SurveyThemeStat[]; negativ
   return { themes, negativeCount };
 }
 
-/** موتور اصلی: از ردیف‌های نرمال‌شده، تابلوی کامل را می‌سازد */
 export function buildSurveyInsights(
   rows: SurveyInsightRow[],
   opts: { days: 7 | 30 | 90; now: Date }
@@ -304,7 +279,7 @@ export function buildSurveyInsights(
   const curFrom = tehranDayRange(firstYmd).start;
   const curTo = tehranDayRange(todayYmd).end;
   const prevFrom = tehranDayRange(prevFirstYmd).start;
-  const prevTo = tehranDayRange(firstYmd).end; // پایانِ روزِ قبل از پنجرهٔ جاری
+  const prevTo = tehranDayRange(firstYmd).end;
 
   const curRows = rows.filter((r) => inWindow(r.createdAt, curFrom, curTo));
   const notes: SurveyNoteItem[] = curRows
@@ -347,25 +322,17 @@ export function buildSurveyInsights(
   };
 }
 
-/** کلید فرم ← نام نوع نظرسنجی (هم‌قرارداد سرویس) */
 export function surveyKindOfEventKey(key: string): SurveyKindName {
   if (key === SURVEY_KIND_EVENT_KEYS.discharge) return 'discharge';
   if (key === SURVEY_KIND_EVENT_KEYS.progress) return 'progress';
   return 'general';
 }
 
-/* ═══ ۱.۲۷.x — تحلیل ساختاری نظرسنجی خانواده (چک‌لیست چندحیطه‌ای) ═══
-   انگیزه: فرم‌های خانواده‌محور بدون باندِ کل (زیرمقیاس‌های excludeFromTotal — مثل «فرم ارزیابی
-   عملکرد حسی _فرم خانواده») از analyzeChecklist فقط «نمرهٔ کل: ۰ از ۰» می‌گرفتند و درمانگر
-   تحلیل واقعی نداشت. موتور ساختارمحور است — از بخش‌بندی خودِ فرم (subscaleId یا سربرگ‌ها) نرخ
-   نشانه‌ها را به تفکیک حیطه درمی‌آورد؛ هیچ هنجار روان‌سنجی ساخته نمی‌شود و تحلیل صریحاً توصیفی
-   است. به کلید فرم خاصی سیم‌کشی نیست — برای هر چک‌لیست با آیتم نمره‌دار کار می‌کند. */
 
 export type SurveyConcernLevel = 'low' | 'medium' | 'high';
 
 export const SURVEY_CONCERN_LEVEL_LABELS: Record<SurveyConcernLevel, string> = { low: 'کم', medium: 'متوسط', high: 'بالا' };
 
-/** آستانه‌های نمایشی سطح نشانه‌ها — هیوریستیک توصیفیِ این ماژول، نه هنجار روان‌سنجی */
 export const SURVEY_CONCERN_MEDIUM_MIN = 20;
 export const SURVEY_CONCERN_HIGH_MIN = 50;
 
@@ -384,12 +351,10 @@ function pctOf(part: number, whole: number): number {
   return whole > 0 ? Math.round((100 * part) / whole) : 0;
 }
 
-/** نمرهٔ مؤثر آیتم با همان قرارداد itemScoreOf (آیتم معکوس هم لحاظ می‌شود) — مقدار نامعتبر = بی‌پاسخ */
 function effScoreOf(f: CaseEventField, raw: number): number | null {
   try { return itemScoreOf(f, raw); } catch { return null; }
 }
 
-/** متن پاسخ نشانه‌دار: برچسب گزینهٔ «single» یا برچسب نمرهٔ «scale» — همان که خانواده دیده است */
 function answerTextOf(f: CaseEventField, raw: number): string {
   const label = f.type === 'single' ? (f.scoredOptions ?? [])[raw]?.label : (f.scaleLabels ?? [])[raw];
   return label ?? faDigits(raw);
@@ -399,7 +364,6 @@ interface DomainAcc { id: string | null; name: string; items: number; answered: 
 
 interface SurveyWalkResult { grouped_by: CaseEventSurveyAnalysis['grouped_by']; accs: DomainAcc[]; flagged: CaseEventSurveyFlag[] }
 
-/** بخش‌بندی و شمارش: زیرمقیاس‌های فرم → سربرگ‌های فرم → تک‌حیطهٔ «همهٔ آیتم‌ها» (به‌ترتیب فرم) */
 function surveyDomainWalkOf(fields: CaseEventField[], values: Record<string, number>, subs: CaseEventSubscale[]): SurveyWalkResult {
   const subNameOf = new Map(subs.map((s) => [s.id, s.name] as const));
   const isScored = (f: CaseEventField) => f.type === 'scale' || f.type === 'single';
@@ -413,7 +377,7 @@ function surveyDomainWalkOf(fields: CaseEventField[], values: Record<string, num
     return acc;
   };
   const grouped_by: CaseEventSurveyAnalysis['grouped_by'] = usesSubscales ? 'subscale' : fields.some((f) => f.type === 'heading') ? 'heading' : 'none';
-  if (usesSubscales) for (const s of subs) accFor(s.id, s.name); // ترتیب خودِ فرم حفظ می‌شود
+  if (usesSubscales) for (const s of subs) accFor(s.id, s.name);
   const accOfField = (f: CaseEventField, heading: string | null): DomainAcc => {
     if (usesSubscales) return f.subscaleId && subNameOf.has(f.subscaleId) ? accFor(f.subscaleId, subNameOf.get(f.subscaleId)!) : accFor(null, UNASSIGNED_DOMAIN_NAME);
     return grouped_by === 'heading' ? accFor(null, heading ?? UNASSIGNED_DOMAIN_NAME) : accFor(null, UNGROUPED_DOMAIN_NAME);
@@ -430,7 +394,6 @@ function surveyDomainWalkOf(fields: CaseEventField[], values: Record<string, num
     const eff = effScoreOf(f, Number(raw));
     if (eff === null) continue;
     acc.answered += 1;
-    /* «نشانه‌دار» = نمرهٔ مؤثر غیرصفر — همان امتیازدهی چک‌لیست؛ «بله»/بیشترین نمره در فرم دودویی */
     if (eff > 0) {
       acc.concerning += 1;
       flagged.push({ key: f.key, question: f.label, answer: answerTextOf(f, Number(raw)) });
@@ -439,10 +402,6 @@ function surveyDomainWalkOf(fields: CaseEventField[], values: Record<string, num
   return { grouped_by, accs, flagged };
 }
 
-/**
- * موتور تحلیل ساختاری: fields + پاسخ‌های نمره‌دار → تفکیک حیطه‌ای، گویه‌های نشانه‌دار و پاراگراف توصیفی.
- * خروجی null یعنی فرم آیتم نمره‌دار ندارد و مسیر تحلیل قدیمی باید دست‌نخورده بماند.
- */
 export function buildSurveyStructuredInsight(
   fields: CaseEventField[],
   values: Record<string, number>,
@@ -465,7 +424,6 @@ export function buildSurveyStructuredInsight(
   };
 }
 
-/** پاراگراف تفسیر توصیفی — صریح دربارهٔ بی‌هنجاری: هیچ برچسب تشخیصی یا هنجار روان‌سنجی ندارد */
 function surveyInterpretationOf(
   grouped_by: CaseEventSurveyAnalysis['grouped_by'],
   domains: CaseEventSurveyDomain[], answered: number, concerning: number,
@@ -488,9 +446,6 @@ function surveyInterpretationOf(
   return lines.join('\n');
 }
 
-/* اتصال به خروجی analyzeChecklist: تحلیل ساختاری در کلید اختیاری survey می‌نشیند و تفسیر قدیمی
-   فقط وقتی فاقد محتواست (maxScore صفر — «نمرهٔ کل: ۰ از ۰») جایگزین می‌شود؛ در غیر این صورت
-   پاراگراف توصیفی به انتهای تفسیر موجود اضافه می‌گردد (extend، نه break). */
 export function applySurveyStructuredAnalysis(analysis: CaseEventAnalysis, insight: CaseEventSurveyAnalysis): CaseEventAnalysis {
   analysis.survey = insight;
   const legacy = (analysis.interpretation ?? '').trim();
@@ -499,7 +454,6 @@ export function applySurveyStructuredAnalysis(analysis: CaseEventAnalysis, insig
   return analysis;
 }
 
-/** خلاصهٔ تک‌خطی برای ستون summary فهرست‌ها — توصیفی، بدون هنجار */
 export function surveyStructuredSummaryFa(insight: CaseEventSurveyAnalysis): string {
   if (insight.answered === 0) return 'تحلیل توصیفی: پاسخ نمره‌داری ثبت نشده است';
   return `تحلیل توصیفی: ${faDigits(insight.concerning)} نشانه از ${faDigits(insight.answered)} پاسخ (${faDigits(insight.concern_pct)}٪) — سطح کلی: ${insight.level_label ?? 'نامشخص'}`;

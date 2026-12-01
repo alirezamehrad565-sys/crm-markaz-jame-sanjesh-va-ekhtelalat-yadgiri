@@ -102,7 +102,7 @@ describe('دانش‌آموزان: CRUD + اعتبارسنجی', () => {
   });
 
   it('جستجوی متنی دانش‌آموز (query) — بر اساس نام', async () => {
-    const res = await manager.get('/api/students?query=%D8%B3%D8%A7%D8%B1%D8%A7'); // سارا
+    const res = await manager.get('/api/students?query=%D8%B3%D8%A7%D8%B1%D8%A7');
     expect(res.status).toBe(200);
     const body = res.body as { data: Array<{ first_name: string; id: string }> };
     expect(body.data.some((s) => s.id === STUDENT2_ID)).toBe(true);
@@ -301,13 +301,13 @@ describe('برچسب‌ها و جستجوی سراسری', () => {
   });
 
   it('جستجوی «مدیر» — کارمند پیدا می‌شود؛ کوئری خیلی کوتاه — بدون 500', async () => {
-    const res = await manager.get('/api/search?q=%D9%85%D8%AF%DB%8C%D8%B1'); // مدیر
+    const res = await manager.get('/api/search?q=%D9%85%D8%AF%DB%8C%D8%B1');
     expect(res.status).toBe(200);
     const data = res.body as { data: { groups: Array<{ type: string; items: Array<{ id: string }> }> } };
     const staffGroup = data.data.groups.find((g) => g.type === 'staff');
     expect(staffGroup?.items.length ?? 0).toBeGreaterThanOrEqual(1);
 
-    const short = await manager.get('/api/search?q=%D8%B3'); // ۱ حرف
+    const short = await manager.get('/api/search?q=%D8%B3');
     expect(short.status).toBe(200);
     const shortData = short.body as { data: { groups: unknown[] } };
     expect(shortData.data.groups).toEqual([]);
@@ -344,7 +344,7 @@ describe('پروندهٔ رویداد (جایگزین ارزیابی)', () => {
     const res = await therapist.post(`/api/students/${studentId}/case-events`, {
       eventTypeId: typeId,
       draft: true,
-      values: {} // پیش‌نویس: فیلد الزامی فعلاً می‌تواند خالی بماند
+      values: {}
     });
     expect(res.status).toBe(201);
     const data = (res.body as { data: { id: string; status: string } }).data;

@@ -1,13 +1,13 @@
 export interface FillFormItem {
   key: string;
   label: string;
-  kind?: 'scale' | 'single' | 'longtext'; // ۱.۲۵.۵۹ — longtext به‌صورت textarea اختیاری رندر می‌شود
+  kind?: 'scale' | 'single' | 'longtext';
   scaleMax?: number;
   scoredOptions?: { label: string }[];
   scaleLabels?: string[];
-  hint?: string | null; // — : مثال ساده زیر گویه (خاکستری)
-  teacherLabel?: string | null; // — : متن جایگزین گویه برای فرم معلم
-  teacherHint?: string | null; // — : مثال جایگزین برای فرم معلم
+  hint?: string | null;
+  teacherLabel?: string | null;
+  teacherHint?: string | null;
 }
 
 export interface FillFormSection {
@@ -22,10 +22,10 @@ export interface FillFormModel {
   audience?: 'family' | 'teacher' | 'both' | null;
   description?: string | null;
   teacherLabel?: string | null;
-  focusNote?: string | null; // ۱.۲۵.۵۹ — کانون‌های درگیر جمع‌بندی؛ در بنر بالای فرم
+  focusNote?: string | null;
 }
 
-import { safeJsonEmbed } from '@core/shared/csp'; // ۱.۲۷.۸۲ (security-007/ADR-004): بلاک دادهٔ JSON به‌جای اسکریپت درون‌خطی
+import { safeJsonEmbed } from '@core/shared/csp';
 import { APP_VERSION } from '@core/version';
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
@@ -34,9 +34,6 @@ function faNum(n: number): string {
   return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
 
-/* ۱.۲۵.۸۱ — بخش‌بندی مشترک فرم خانواده: هم مسیر واقعی /fill و هم پیش‌نمایش فرم‌ساز از همین
-   تابع می‌خوانند تا «پیش‌نمایش = عین چیزی که خانواده می‌بیند» به قاعدهٔ یکتا تبدیل شود؛
-   قبلاً همین منطق داخل routes.ts کپی بود و هر اصلاح باید دو جا می‌رفت. */
 export interface FamilySectionItem {
   key: string;
   label: string;
@@ -45,7 +42,7 @@ export interface FamilySectionItem {
   scoredOptions?: { label: string }[];
   scaleLabels?: string[];
   hint?: string | null;
-  teacherLabel?: string | null; // — فرم معلم: متن جایگزین گویه
+  teacherLabel?: string | null;
   teacherHint?: string | null;
 }
 
@@ -56,7 +53,7 @@ export function familySectionsOf(
   const subscaleName = new Map((subscales ?? []).map((s) => [s.id, s.name] as const));
   const sections: { title: string | null; items: FamilySectionItem[] }[] = [];
   for (const f of fields) {
-    if (f.type !== 'scale' && f.type !== 'single' && f.type !== 'longtext') continue; // — آیتم نمره‌دار + متن آزاد به گیرنده می‌رسد
+    if (f.type !== 'scale' && f.type !== 'single' && f.type !== 'longtext') continue;
     const title = f.subscaleId ? subscaleName.get(f.subscaleId) ?? null : null;
     const item: FamilySectionItem = {
       key: f.key, label: f.label,
@@ -83,7 +80,6 @@ const SCALE_LABELS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'
 export function renderFillFormPage(model: FillFormModel, token: string): string {
   const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   let counter = 0;
-  /* ۱.۲۵.۵۹ — فقط گویه‌های نمره‌دار در شمارندهٔ پیشرفت؛ فیلد آزاد اختیاری نمی‌آید */
   const total = model.sections.reduce((sum, s) => sum + s.items.filter((f) => f.kind !== 'longtext').length, 0);
   const isTeacherForm = model.audience === 'teacher' || !!model.teacherLabel;
   const headTitle = isTeacherForm ? 'پرسش‌نامهٔ دانش‌آموز شما — فرم معلم' : 'پرسش‌نامهٔ فرزند شما';
@@ -96,7 +92,6 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
       const qLabel = isTeacherForm && f.teacherLabel ? f.teacherLabel : f.label;
       const qHint = isTeacherForm && f.teacherHint ? f.teacherHint : f.hint;
       if (f.kind === 'longtext') {
-        /* ۱.۲۵.۵۹ — فیلد آزاد اختیاری؛ از شمارندهٔ پیشرفت خارج و خالی ماندنش خطا نیست */
         counter -= 1;
         return `<div class="item item--free"><div class="q">${esc(qLabel)}</div>${qHint ? `<div class="hint">${esc(qHint)}</div>` : ''}<textarea class="free" name="${esc(f.key)}" maxlength="1500" rows="3" placeholder="اختیاری — اگر چیزی برای گفتن دارید بنویسید"></textarea></div>`;
       }
@@ -229,4 +224,3 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
 </body>
 </html>`;
 }
-

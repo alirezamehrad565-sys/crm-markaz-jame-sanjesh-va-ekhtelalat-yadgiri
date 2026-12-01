@@ -1,7 +1,3 @@
-// ─── گزارش باگ سامانه به پشتیبانی CP: سرویس ───
-// بازاعمال ۱.۲۵.۵۱ روی درخت ۱.۲۵.۵۳ — فقط DB محلی (مایگریشن 0101)؛
-// ارسال به CP در @app/bug-report-forward انجام می‌شود و همین سرویس را به‌روز می‌کند.
-// قانون قرارداد: گزارش هرگز حذف فیزیکی نمی‌شود — فقط وضعیت open→sent.
 import { BUG_REPORT_AREA_IDS } from '@core/shared';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
@@ -20,9 +16,9 @@ interface BugReportRow {
   forward_error: string | null;
   created_at: string;
   forwarded_at: string | null;
-  reply_text: string | null;  /* ۱.۲۵.۵۷ */
-  reply_by: string | null;    /* ۱.۲۵.۵۷ */
-  reply_at: string | null;    /* ۱.۲۵.۵۷ */
+  reply_text: string | null;
+  reply_by: string | null;
+  reply_at: string | null;
 }
 
 function recordOf(row: BugReportRow): BugReportRecord {
@@ -52,7 +48,6 @@ function recordOf(row: BugReportRow): BugReportRecord {
   };
 }
 
-/** نگهبان درونی: فقط شناسهٔ ماژول‌های شناخته‌شده می‌روند (CP هم برچسب دارد؛ ناشناخته برچسب خام می‌گیرد) */
 function sanitizeAreas(areas: string[]): string[] {
   const seen = new Set<string>();
   for (const a of areas) {
@@ -64,7 +59,7 @@ function sanitizeAreas(areas: string[]): string[] {
 export function createBugReportService(db: DbClient, audit: AuditWriter): BugReportService {
   return {
     async create(actor, input, opts) {
-      const id = crypto.randomUUID(); // Web Crypto — هم در Workers و هم هارنس
+      const id = crypto.randomUUID();
       const now = opts?.now ?? new Date().toISOString().replace('T', ' ').slice(0, 19);
       const areas = sanitizeAreas(input.areas);
       await db.execute(
@@ -124,9 +119,6 @@ export function createBugReportService(db: DbClient, audit: AuditWriter): BugRep
       await db.execute('UPDATE bug_reports SET forward_error = ? WHERE id = ?', [error.slice(0, 300), id]);
     },
 
-    /* ۱.۲۵.۵۷ — UPSERT پاسخ پشتیبانی با کلید خودِ گزارش (id سمت نود = node_report_id سمت CP).
-       گارد تازگی: اگر ردیف از قبل reply_at تازه‌تر دارد، پاسخ قدیمی‌تر بازنویسی نمی‌شود —
-       ترتیب آیتم‌های pull تضمین‌شده نیست و دوباره‌کاری pull هم بی‌اثر می‌ماند. */
     async applyReplies(items): Promise<number> {
       let updated = 0;
       for (const item of items) {

@@ -2,8 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { buildPathwayReport, parentVariantOf, schoolVariantOf } from '../report';
 import type { InterventionPathRecord, PathSessionRecord, PathwayReportSummary } from '../types';
 
-// سه گزارش از یک داده: بالینی (موجود) + والدپسند (زبان ساده) + مدرسه (توصیهٔ اجرایی)
-// معیار پذیرش سند: تولید هر سه گزارش بدون بازنویسی دستی و با یک دکمه.
 
 function fakeSummary(over: Partial<PathwayReportSummary> = {}): PathwayReportSummary {
   return {
@@ -54,7 +52,7 @@ describe('سه گزارش از یک داده ()', () => {
     const all = v.paragraphs.join(' ') + v.tips.join(' ');
     expect(all).not.toContain('OLS');
     expect(all).not.toContain('۴-نقطه');
-    expect(all).toContain('۷۵ درصد هدف'); // ارقام فارسی
+    expect(all).toContain('۷۵ درصد هدف');
     expect(v.tips.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -62,8 +60,8 @@ describe('سه گزارش از یک داده ()', () => {
     const v = schoolVariantOf(fakePath(), fakeSummary(), fakeMonitoring(), []);
     expect(v.headline).toContain('مدرسه');
     expect(v.performance.join(' ')).toContain('نارساخوانی');
-    expect(v.performance.join(' ')).toContain('۸۰٪'); // هدف SMART روی کارت مسیر
-    expect(v.actions.join(' ')).toContain('هفتگی'); // توصیهٔ سنجش کلاسی از تصمیم continue
+    expect(v.performance.join(' ')).toContain('۸۰٪');
+    expect(v.actions.join(' ')).toContain('هفتگی');
     expect(v.actions.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -77,6 +75,6 @@ describe('سه گزارش از یک داده ()', () => {
     const rep = buildPathwayReport(fakePath(), sessions, { from: null, to: null });
     expect(rep.parent.paragraphs.length).toBeGreaterThan(0);
     expect(rep.school.actions.length).toBeGreaterThan(0);
-    expect(rep.familySummary).toContain('جلسه'); // پاراگراف موجود دست‌نخورده
+    expect(rep.familySummary).toContain('جلسه');
   });
 });

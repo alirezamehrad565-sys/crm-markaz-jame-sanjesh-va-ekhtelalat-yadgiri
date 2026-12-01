@@ -1,7 +1,3 @@
-/**
- * گیت قرارداد cp-sync اعلان‌ها — قرارداد m1.5 (cp-node-announcement-sync.md)
- * همهٔ تست‌ها با fetch ساختگی و MockD1 همگام — بدون شبکهٔ واقعی.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   createTestApp,
@@ -134,7 +130,6 @@ describe('cp-sync: مسیر خوش‌فرض (pull + UPSERT)', () => {
   });
 
   it('هدرهای قرارداد: X-CP-Node-Code + Bearer + X-CP-Node-Version', async () => {
-    // app ایزوله — تا «آخرین سینک موفقِ» تست قبلی در URL این تست since نسازد
     const B = createTestApp();
     const f = fetchReturning([]);
     await syncCpAnnouncements({
@@ -147,7 +142,7 @@ describe('cp-sync: مسیر خوش‌فرض (pull + UPSERT)', () => {
     expect(f.calls[0].headers['X-CP-Node-Code']).toBe('demo-a');
     expect(f.calls[0].headers['Authorization']).toBe('Bearer ck_live_test_key');
     expect(f.calls[0].headers['X-CP-Node-Version']).toBeTruthy();
-    expect(f.calls[0].url).toBe(CP_URL); // بدون سینک قبلی: بدون since
+    expect(f.calls[0].url).toBe(CP_URL);
   });
 
   it('سینک دوم since = آخرین سینک موفق − ۶۰ ثانیه را می‌فرستد و settings ثبت می‌شود', async () => {
@@ -194,13 +189,11 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
 
   it('اعلان محلی مدیر با UPSERT گارددار بازنویسی نمی‌شود (لایهٔ SQL)', async () => {
     const A = createTestApp();
-    // اعلان محلی با id خودِ آن در پاسخ CP — فقط گارد SQL باید جلویش را بگیرد
     A.db.execute(
       `INSERT INTO announcements (id, title, body, show_login, show_panel, active, created_by, created_at, updated_at)
        VALUES ('announcement-local-1', 'اعلان خود مرکز', 'متن مدیر', 1, 1, 1, ?, '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z')`,
       [MANAGER_ID]
     );
-    // شبیه‌سازی: اگر روزی CP id بدون پیشوند فرستاد و فیلتر JS دور زده شد، گارد SQL می‌ایستد
     const countBefore = (await listAnnouncements(A)).length;
     const f = fetchReturning([cpItem({ id: 'announcement-local-1', title: 'بازنویسی ممنوع' })]);
     const res = await syncCpAnnouncements({
@@ -213,7 +206,7 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
     expect(res.applied).toBe(0);
     const rows = await listAnnouncements(A);
     expect(rows).toHaveLength(countBefore);
-    expect(rows[0].title).toBe('اعلان خود مرکز'); // دست‌نخورده
+    expect(rows[0].title).toBe('اعلان خود مرکز');
   });
 
   it('ترتیب اعمال قدیمی→جدید است — جدیدترین updated_at برنده می‌شود (CP نزولی می‌فرستد)', async () => {
@@ -230,7 +223,7 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
       fetchFn: f
     });
     expect(res.status).toBe('ok');
-    expect(res.applied).toBe(2); // همان id دوبار اعمال شد
+    expect(res.applied).toBe(2);
     const row = await A.db.queryOne<Record<string, unknown>>('SELECT * FROM announcements WHERE id = ?', [id]);
     expect(row!.title).toBe('نسخهٔ جدیدتر');
     expect(row!.body).toBe('متن نهایی');
@@ -244,8 +237,8 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
     const f2 = fetchReturning([cpItem({ id, active: false, updated_at: '2026-11-07T18:00:00.000Z' })]);
     await syncCpAnnouncements({ db: A.db, logger: silentLogger('it'), config: buildCpSyncConfig(FULL_ENV), fetchFn: f2 });
     const row = await A.db.queryOne<Record<string, unknown>>('SELECT * FROM announcements WHERE id = ?', [id]);
-    expect(row).not.toBeNull(); // هنوز هست
-    expect(row!.active).toBe(0); // فقط بایگانی
+    expect(row).not.toBeNull();
+    expect(row!.active).toBe(0);
   });
 
   it('UPSERT پرچم‌های ارسال بات محلی را دست نمی‌زند', async () => {
@@ -258,7 +251,7 @@ describe('cp-sync: قانون طلایی و ترتیب', () => {
     await syncCpAnnouncements({ db: A.db, logger: silentLogger('it'), config: buildCpSyncConfig(FULL_ENV), fetchFn: f2 });
     const row = await A.db.queryOne<Record<string, unknown>>('SELECT * FROM announcements WHERE id = ?', [id]);
     expect(row!.title).toBe('ویرایش CP');
-    expect(row!.bot_sent_staff).toBe(1); // حفظ شد
+    expect(row!.bot_sent_staff).toBe(1);
     expect(row!.bot_sent_families).toBe(1);
   });
 });
@@ -327,7 +320,7 @@ describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم ر
     const res = await cpSyncOpportunistic({
       db: A.db,
       logger: silentLogger('it'),
-      config: buildCpSyncConfig({ CP_SYNC_URL: CP_URL }), // بقیه خالی
+      config: buildCpSyncConfig({ CP_SYNC_URL: CP_URL }),
       fetchFn: fetchReturning([])
     });
     expect(res.status).toBe('skipped');
@@ -337,7 +330,7 @@ describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم ر
   it('تلاش تازه (< ۱۵ دقیقه) → skipped و fetch زده نمی‌شود', async () => {
     const A = createTestApp();
     const now = new Date('2026-11-07T15:00:00.000Z');
-    await stampCpSyncAttempt(A.db, new Date('2026-11-07T14:50:00.000Z')); // فقط ۱۰ دقیقه قبل
+    await stampCpSyncAttempt(A.db, new Date('2026-11-07T14:50:00.000Z'));
     const f = fetchReturning([cpItem()]);
     const res = await cpSyncOpportunistic({
       db: A.db,
@@ -353,7 +346,7 @@ describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم ر
   it('گذشتهٔ ۱۵ دقیقه → مُهر تلاش می‌خورد و سینک اجرا می‌شود', async () => {
     const A = createTestApp();
     const now = new Date('2026-11-07T15:00:00.000Z');
-    await stampCpSyncAttempt(A.db, new Date('2026-11-07T14:44:00.000Z')); // ۱۶ دقیقه قبل
+    await stampCpSyncAttempt(A.db, new Date('2026-11-07T14:44:00.000Z'));
     const f = fetchReturning([cpItem()]);
     const res = await cpSyncOpportunistic({
       db: A.db,
@@ -416,8 +409,8 @@ describe('cp-sync: دروازهٔ فرصت‌طلب (جای کرون پنجم ر
     const now = new Date('2026-11-07T15:00:00.000Z');
     expect(shouldAttemptCpSync(null, now)).toBe(true);
     expect(shouldAttemptCpSync('garbage', now)).toBe(true);
-    expect(shouldAttemptCpSync('2026-11-07T14:45:00.000Z', now)).toBe(true); // دقیقاً ۱۵ دقیقه
-    expect(shouldAttemptCpSync('2026-11-07T14:45:00.500Z', now)).toBe(false); // ۵۰۰ms کمتر
+    expect(shouldAttemptCpSync('2026-11-07T14:45:00.000Z', now)).toBe(true);
+    expect(shouldAttemptCpSync('2026-11-07T14:45:00.500Z', now)).toBe(false);
   });
 });
 

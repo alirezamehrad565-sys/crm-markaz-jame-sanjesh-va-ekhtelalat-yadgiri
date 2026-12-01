@@ -1,6 +1,3 @@
-// هش رمز عبور با PBKDF2 (۱۰۰ هزار دور از ۱.۲۷.۸۶ — قبلاً ۲۵ هزار، SHA-256، نمک ۱۶ بایتی) روی WebCrypto.
-// دُرِ iteration در قالب هش ذخیره می‌شود → هش‌های کهنه با دورِ خودشان وریفای و در ورود بعدی ارتقا می‌یابند.
-// مقایسهٔ هش‌ها زمان-ثابت است تا حملهٔ تایمینگ ممکن نشود — حساب بدون رمزِ تعیین‌شده با رمز تصادفی ناشناخته ساخته می‌شود.
 import { hashApiKey } from './api-keys';
 
 const PBKDF2_ITERATIONS = 100_000;
@@ -55,8 +52,6 @@ export function isLegacyPasswordHash(storedHash: string): boolean {
   return Boolean(storedHash) && !storedHash.startsWith(`${HASH_PREFIX}$`);
 }
 
-/* ۱.۲۷.۸۶ — آیا هش ذخیره‌شده از پارامترهای جاری ضعیف‌تر است؟ (legacy بدون‌دُر، یا دُر زیر دورِ جاری)
-   مبنای ارتقای شفاف هش در ورود موفق — بدون اجبار کاربر به تغییر رمز. */
 export function passwordNeedsUpgrade(storedHash: string): boolean {
   if (!storedHash) return false;
   if (isLegacyPasswordHash(storedHash)) return true;

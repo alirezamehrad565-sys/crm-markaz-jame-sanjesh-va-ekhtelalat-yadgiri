@@ -6,7 +6,7 @@ import { renderTemplate } from '@core/notify';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type {
   DocBotReply,
   DocRecipient,
@@ -69,7 +69,6 @@ function parseStoredDocPayload(raw: string): { tags: string[]; recipients: DocRe
       return { tags, recipients: recipients.length > 0 ? recipients : ['family'] };
     }
   } catch {
-    /* نرم — پاکت خراب → پیش‌فرض */
   }
   return { tags: [], recipients: ['family'] };
 }
@@ -173,7 +172,6 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
   }
 
   async function newestOpenRequest(studentIds: string[], needRecipient: DocRecipient | null): Promise<{ id: string; student_id: string } | null> {
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی + مرتب‌سازی سراسری پس از ادغام (ORDER BY+LIMIT سراسری بین تکه‌ها معنا ندارد) */
     const rows: { id: string; student_id: string; templates: string; sent_at: string }[] = [];
     for (const chunk of inParamChunks(studentIds)) {
       rows.push(...await db.query<{ id: string; student_id: string; templates: string; sent_at: string }>(
@@ -183,7 +181,6 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
         chunk
       ));
     }
-    /* مرتب‌سازی سراسری هم‌قرارداد ORDER BY sent_at DESC, id DESC سرور */
     rows.sort((a, b) => (a.sent_at !== b.sent_at ? (a.sent_at < b.sent_at ? 1 : -1) : a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
     for (const row of rows) {
       if (!needRecipient) return row;
@@ -237,8 +234,6 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
       const extra = buildDocRequestBody(tags, customNote, dueHint);
       const clinicName = await deps.getClinicName();
       const channel: 'bale' | 'internal' = notify.getChannel('bale') ? 'bale' : 'internal';
-      /* architecture-002 (۱.۲۷.۸۳): حلقهٔ enqueue/flush به تزریق enqueueMany/flushPending
-         منتقل شد — همان helper مشترک @app/notify که در composition root سیم شده است */
       const outcomes = await deps.enqueueMany(
         chats.map((chatId) => ({
           channel,

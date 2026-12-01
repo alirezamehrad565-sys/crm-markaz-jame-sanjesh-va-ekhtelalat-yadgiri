@@ -86,7 +86,7 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
       entity_id: s.id,
       title: 'تماس با ولیّ برای گزارش جلسه',
       assignee_id: ALI_ID,
-      due_at: new Date(Date.now() - 2 * 86400000).toISOString() // دو روز پیش → عقب‌افتاده
+      due_at: new Date(Date.now() - 2 * 86400000).toISOString()
     });
     expect(overdue.status).toBe(201);
     fuOverdueId = (overdue.body as { data: { id: string } }).data.id;
@@ -186,10 +186,10 @@ describe('بات اطلاع‌رسان: پیگیری‌ها، حضور فرزن�
     expect(res.status).toBe(200);
     const summary = (res.body as { data: { staffSent: number; familySent: number; followupNudges: number; skippedEmpty: number; enqueued: number; flagEnabled: boolean } }).data;
     expect(summary.flagEnabled).toBe(true);
-    expect(summary.staffSent).toBeGreaterThanOrEqual(1);  // chat علی (نوبت امروز دارد)
-    expect(summary.familySent).toBeGreaterThanOrEqual(1); // chat والد (نوبت امروز فرزند)
-    expect(summary.followupNudges).toBeGreaterThanOrEqual(1); // پیگیری عقب‌افتادهٔ علی
-    expect(summary.skippedEmpty).toBeGreaterThanOrEqual(1); // chat مدیر — امروز نوبتی ندارد
+    expect(summary.staffSent).toBeGreaterThanOrEqual(1);
+    expect(summary.familySent).toBeGreaterThanOrEqual(1);
+    expect(summary.followupNudges).toBeGreaterThanOrEqual(1);
+    expect(summary.skippedEmpty).toBeGreaterThanOrEqual(1);
 
     const rows = A.sql
       .prepare(`SELECT template, recipient, dedup_key, status FROM notifications WHERE template IN ('digest_staff','digest_family','followup_nudge') AND rowid > ?`)

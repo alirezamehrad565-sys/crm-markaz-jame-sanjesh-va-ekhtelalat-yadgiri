@@ -1,6 +1,5 @@
-// ۱.۲۶.۴ — ENG-4: ماشین وضعیت واچ‌داگ ورکر بازی‌ها (آینهٔ engine_watchdog.rs) + پیام فارسی
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error — ماژول plain mjs موتور (بدون declaration)
+// @ts-expect-error
 import { nextAction, restartMessage, GAMES_WATCHDOG_POLICY, GAMES_FAIL_THRESHOLD } from '../../scripts/engine/games-watchdog.mjs';
 
 const record = (at_ms: number, delay_ms: number) => ({ at_ms, delay_ms });

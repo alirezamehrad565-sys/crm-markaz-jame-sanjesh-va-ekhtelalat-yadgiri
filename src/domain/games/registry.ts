@@ -1,62 +1,28 @@
-// registry.ts — رجیستری نوع-محور بازی‌ها (G4الف / رفع P3-4 / ۱.۲۵.۳۹)
-// پیش از این، «چیستیِ هر نوع‌بازی» بین ≥۷ ماژول پخش شده بود (types/pure/scoring/stages/
-// service/registry-extra/kind) و افزودن یک بازی یعنی لمس همهٔ آن‌ها — همان fan-out ممیزی M0.
-// این فایل تک‌منبع نقشه است: برای هر kind قواعد گذار مرحله، آستانه‌ها، اهرم‌های مرحله،
-// کف RT، سنجه‌های موتورمحور و پرچم‌های رفتاری در یک ورودی نشسته‌اند؛ بازی تازه فقط
-// یک ورودی به GAME_KINDS اضافه می‌کند و مصرف‌کننده‌ها lookup یک‌خطی می‌خوانند.
-//
-// قواعد ثابت این بازآرایی:
-//   · رفتار عیناً حفظ شده — هیچ عدد/ترتیب/پیامی عوض نشده؛ فقط محلِ تعریف تک‌منبع شد
-//     (bundle-smoke و ۲۰۰۵ آزمون طلایی، محافظ برابری رفتار).
-//   · ترتیب GAME_KIND_IDS قطعی است (ترتیب تولد نوع‌ها: ۱.۲۵.۰۷/۲۸/۳۰/۳۲) — ترتیب
-//     آرایهٔ سنجه‌های موتور از همین ترتیب می‌آید و هرگز جابه‌جا نمی‌شود.
-//   · همهٔ آستانه‌ها وضعیت صادقانهٔ «proposed» دارند تا پیلوت مرکز (G6) آن‌ها را
-//     به validated برساند — هیچ عددی برچسب تأییدِ بی‌پیلوت نمی‌گیرد.
-//   · سمت کلاینت دست نخورده — loadKind آن‌جا قابلیت‌محور است و سود رجیستری صفر،
-//     ریسک گیت‌های ایستا.
-
 import type { AgeBandId, ParamStatus } from './protocol';
 import type { StageDef } from './stages';
 import type { RegistryMetric } from './types';
 
-// ─── شناسه‌های نوع — ترتیب قطعی؛ افزودن بازی تازه فقط این‌جا و یک ورودی نقشه ───
-// «ن‌پشت» (nback / ۱.۲۵.۴۰) در انتها نشسته — ترتیب پیشین شش نوع دست‌نخورده تا ترتیب
-// آرایهٔ سنجه‌های موتور (ENGINE_METRICS) و مقایسه‌های بین‌نسخه‌ای از هم نپاشد.
 
-// G8/۱.۲۵.۴۹: corsi (صدف‌های جادویی — حافظهٔ کاری دیداری-فضایی) و span (حباب‌های عدد —
-// بازهٔ عددی) در انتها نشسته‌اند تا ترتیب سنجه‌های موتور بازی‌های پیشین عیناً بماند.
-// نقد سه‌گانهٔ ۱.۲۵.۵۱: «رد پای دزد» (trail) از رجیستری حذف شد — سقف سختی ۷ گره در برابر
-// TMT واقعی ۲۵ گره، آموزش کم‌بار، بار شناختی ناکافی؛ بستهٔ trail1 در DB بازنشسته شد
-// (migration 0101) و gameKindOf('trail') به‌طور خودکار به گونوگو برمی‌گردد.
 export const GAME_KIND_IDS = ['gonogo', 'numline', 'scan', 'stroop', 'flanker', 'nback', 'corsi', 'span', 'simon'] as const;
 export type GameKind = (typeof GAME_KIND_IDS)[number];
 
-/** نوع‌بازی از فیلد mission.game — ناشناخته = گونوگو (سازگاری با بسته‌های قدیمی) */
 export function gameKindOf(v: string | null | undefined): GameKind {
   return (GAME_KIND_IDS as readonly string[]).includes(v as string) ? (v as GameKind) : 'gonogo';
 }
 
-// ─── شکل‌های قرارداد رجیستری ───
 
-/** ساختار آیتم که پیش‌ماندهٔ مرحله می‌خواند — آیتم کامل مأموریت ساختاری با آن سازگار است */
 export interface StageItemLike {
   range?: [number, number] | undefined;
   stim?: Record<string, unknown> | null | undefined;
-  /** فاز آیتم (۱.۲۵.۴۷) — پروب = خط‌کش سنجش است و باید در «هر» مرحله حاضر باشد؛
-   *  سابقاً سقف/گروه مراحل پروب‌ها را می‌انداخت و جلسه‌های s1..s4 صفر سنجه می‌ساختند (P0 ممیزی فازها) */
   phase?: 'train' | 'probe' | string | undefined;
 }
 
-/** آستانه با وضعیت صادقانه — قرارداد §۴ نقشهٔ راه: هر عدد فقط با مبنا و وضعیت ثبت می‌شود */
 export interface ThresholdParam {
   value: number;
-  /** مبنا: چرا این مقدار؟ (ادعای علمی بی‌منبع ممنوع) */
   rationale: string;
-  /** validated = پیلوت‌شدهٔ خود مرکز · pilot = در پیلوت · proposed = پیشنهاد کارشناس */
   status: ParamStatus;
 }
 
-/** قاعدهٔ گذار گونوگو — دو ملاک مستقل گو/نوگو (قواعد هرگز با دقت کلی مخلوط نمی‌شوند) */
 export interface GoNogoStageRule {
   shape: 'go_nogo';
   pass: { go_pct: ThresholdParam; nogo_pct: ThresholdParam };
@@ -64,7 +30,6 @@ export interface GoNogoStageRule {
   star3: { go_pct: ThresholdParam; nogo_pct: ThresholdParam };
 }
 
-/** قاعدهٔ گذار دقت‌محور — بقیهٔ نوع‌ها بر دقت خلاصهٔ جلسه (درصد) */
 export interface AccuracyStageRule {
   shape: 'accuracy';
   pass: ThresholdParam;
@@ -74,38 +39,22 @@ export interface AccuracyStageRule {
 
 export type StageRule = GoNogoStageRule | AccuracyStageRule;
 
-/** اهرم‌های مرحله — کلید جدول‌ها شناسهٔ مرحلهٔ s1..s5 است؛ null = همهٔ بانک (مرور بزرگ).
- *  اهرم فقط «انتخاب از بانک authored» یا «نمایش» است — محرک/کلید هرگز بازنویسی نمی‌شود. */
 export interface KindLevers {
-  /** سقف عددی بانک هر مرحله — مثل گسترهٔ جادهٔ خط عددی یا شمار خانه‌های موج اسکن */
   bank_caps?: Record<string, number | null>;
-  /** گروه‌های مجاز بانک هر مرحله — بانک authored گروه‌دار (stim.band) */
   bank_bands?: Record<string, string[] | null>;
-  /** اهرم فقط-نمایش — مثل پنجرهٔ موج اسکن؛ هرگز محرک آزمون و نه کلید */
   display?: Record<string, number | null>;
 }
 
-/** بدنهٔ مشترک ورودی نقشه برای هر نوع — بازی تازه فقط یک GameKindSpec تازه می‌سازد */
 export interface GameKindSpecBase {
-  /** کف اعتبار RT این نوع (ms) — زیر آن حدس است و از سنجه‌های زمانی حذف می‌شود (§۸) */
   rt_floor_ms: number;
-  /** انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن ثبت می‌شود و نشانهٔ «بی‌پاسخی
-   *  پنجره» در شواهد فقط برای این گروه تعریف است؛ بقیهٔ نوع‌ها false */
   timed_choice: boolean;
-  /** مرحله‌های مسیر تمرین — گونوگو باندسنی است (۴–۶ نرم‌تر از ۷–۱۲)؛ بقیه فهرست واحد */
   stageList: (band: AgeBandId) => StageDef[];
-  /** اهرم‌های مرحله — گونوگو اهرمش بازنویسی پارامتر زمان‌بندی در خود StageDef است (جدول ندارد) */
   levers: KindLevers;
-  /** پیش‌ماندهٔ آیتم در مرحله — بانک authored با سقف/گروهِ مرحله؛ بی‌مرحله/ناشناخته = همهٔ آیتم‌ها
-   *  (سازگاری با جلسه‌های بی‌مرحله). نمره‌دهی سرور همیشه روی آیتم authored است. */
   itemInStage: (item: StageItemLike, stageId: string | null | undefined) => boolean;
-  /** سنجه‌های موتورمحور این نوع — دستی upsert نمی‌شوند؛ ترتیب درون نوع عیناً حفظ است */
   engine_metrics: readonly RegistryMetric[];
 }
 
-/** ورودی نقشه با قاعدهٔ گذار نوع‌دقیق — گونوگو ملاک جفت گو/نوگو، بقیه دقت */
 export type GameKindSpec<K extends GameKind = GameKind> = GameKindSpecBase & {
-  /** قاعدهٔ گذار مرحله — شکل ملاک + آستانه‌های {value, rationale, status} */
   stage_rule: K extends 'gonogo' ? GoNogoStageRule : AccuracyStageRule;
 };
 
@@ -115,9 +64,7 @@ const P = (value: number, rationale: string, status: ParamStatus = 'proposed'): 
   status
 });
 
-// ─── آستانه‌های گذار و ستاره — وضعیت proposed تا پیلوت مرکز (G6) ───
 
-/** گونوگو — درصدی‌های گو/نوگو (۱.۲۵.۲۲)؛ برای هر دو باند سنی مشترک */
 const GONOGO_STAGE_RULE: GoNogoStageRule = {
   shape: 'go_nogo',
   pass: {
@@ -134,9 +81,6 @@ const GONOGO_STAGE_RULE: GoNogoStageRule = {
   }
 };
 
-/** آستانهٔ مشترک دقت — ۶۵/۷۸/۸۸ (۱.۲۵.۲۸ برای خط عددی؛ ۱.۲۵.۳۰ اسکن؛ ۱.۲۵.۳۲ سه‌تای تازه)
- *  عیناً همان عدد برای همهٔ دقت‌محورها تا مقایسهٔ بین‌بازی گول‌زننده نشود؛ جداسازی آینده
- *  نیازمند پیلوت است و با پیلوت تصمیم می‌گیرد، نه با کپی عدد. */
 const ACCURACY_STAGE_RULE: AccuracyStageRule = {
   shape: 'accuracy',
   pass: P(65, 'گذار با دقت ≥۶۵٪ — بالای شانس حدس بانک فعلی؛ پیشنهاد کارشناس ۱.۲۵.۲۸'),
@@ -144,8 +88,6 @@ const ACCURACY_STAGE_RULE: AccuracyStageRule = {
   star3: P(88, 'سه‌ستاره — دقت تقریباً بی‌خطا؛ ارتقای آن با دادهٔ پیلوت مرکز')
 };
 
-/** آستانهٔ «ن‌پشت» (۱.۲۵.۴۰) — همان پلهٔ ۶۵/۷۸/۸۸ دقت‌محورها؛ خروجی جداگانه‌اش برای
- *  این‌که آیندهٔ این نوع به پیلوت خودش وابسته بماند، نه به جدول مشترک */
 export const NBACK_THRESHOLDS: AccuracyStageRule = {
   shape: 'accuracy',
   pass: P(65, 'گذار با دقت دوگزینه‌ای ≥۶۵٪ — بالای شانس حدس ۵۰٪ دودویی؛ پیشنهاد کارشناس ۱.۲۵.۴۰'),
@@ -153,9 +95,6 @@ export const NBACK_THRESHOLDS: AccuracyStageRule = {
   star3: P(88, 'سه‌ستاره — دقت تقریباً بی‌خطا؛ ارتقای آن با دادهٔ پیلوت مرکز')
 };
 
-/** آستانهٔ مشترک دو بازی حافظهٔ دنباله‌ای (G8/۱.۲۵.۴۹) — همان پلهٔ ۶۵/۷۸/۸۸ دقت‌محورها؛
- *  دشواریِ بلندشدن بازه خودش را در نردبان مرحله‌ها نشان می‌دهد، نه در آستانهٔ جدا؛
- *  خروجی جداگانه برای این‌که آیندهٔ این دو نوع به پیلوت خودشان وابسته بماند */
 export const SEQ_MEMORY_THRESHOLDS: AccuracyStageRule = {
   shape: 'accuracy',
   pass: P(65, 'گذار با دقت دنبالهٔ کامل ≥۶۵٪ — همان پلهٔ دقت‌محورها؛ پیشنهاد کارشناس G8'),
@@ -163,9 +102,7 @@ export const SEQ_MEMORY_THRESHOLDS: AccuracyStageRule = {
   star3: P(88, 'سه‌ستاره — دنباله تقریباً همیشه کامل؛ ارتقای آن با دادهٔ پیلوت مرکز')
 };
 
-// ─── مرحله‌های مسیر تمرین — پارامترها و متن‌ها عیناً از stages.ts پیشین (۱.۲۵.۲۲..۳۲) ───
 
-// گونوگو: پنج مرحله با اهرم زمان‌بندی — باند سنی جدی گرفته می‌شود (۴–۶ نرم‌تر از ۷–۱۲)
 const GONOGO_STAGES_4_6: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'گرم‌کردن', goal_fa: 'با ستاره‌ها دوست شو؛ آهسته و خوش‌حال.', difficulty: 1,
@@ -173,7 +110,7 @@ const GONOGO_STAGES_4_6: StageDef[] = [
   },
   {
     id: 's2', index: 2, title_fa: 'تمرین', goal_fa: 'همان‌طور که یاد گرفتی ادامه بده.', difficulty: 2,
-    overrides: {} // پارامترهای پایهٔ پروتکل — بدون بازنویسی
+    overrides: {}
   },
   {
     id: 's3', index: 3, title_fa: 'تندتر', goal_fa: 'حالا کمی تندتر می‌شود؛ حواست کنار نباشه.', difficulty: 3,
@@ -214,7 +151,6 @@ const GONOGO_STAGES_7_12: StageDef[] = [
 
 const GONOGO_STAGES: Record<AgeBandId, StageDef[]> = { '4-6': GONOGO_STAGES_4_6, '7-12': GONOGO_STAGES_7_12 };
 
-// خط عددی «جادهٔ عددها» (۱.۲۵.۲۸) — اهرم سختی = گسترهٔ جاده؛ بدون بازنویسی پارامتر زمان‌بندی
 const NUMLINE_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'جادهٔ کوچک', goal_fa: 'عددهای ۰ تا ۱۰؛ آهسته و خوش‌حال.', difficulty: 1,
@@ -238,7 +174,6 @@ const NUMLINE_STAGES: StageDef[] = [
   }
 ];
 
-// اسکن «حملهٔ جاسوس‌ها» (۱.۲۵.۳۰) — اهرم = اندازهٔ موج؛ امضای هدف هرگز بازنویسی نمی‌شود
 const SWARM_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'کاوش شب اول', goal_fa: 'جاسوس‌ها کم‌اند؛ آهسته و خوش‌حال بگیرشان.', difficulty: 1,
@@ -262,9 +197,6 @@ const SWARM_STAGES: StageDef[] = [
   }
 ];
 
-// استروپ «حقه‌باز رنگ‌ها» (۱.۲۵.۳۲) — اهرم = آمیختهٔ هم‌خوان/ناهم‌خوان و پنجرهٔ پاسخ
-// ۱.۲۵.۵۱ — روایت مراحل با بانک ۱.۱.۰ هم‌راستا شد: حیله از س۱ در کار است؛ کارتِ گرم‌کردنِ
-// بی‌حیلهٔ بانک ۱.۰.۰ (ساکن‌دل) حذف شد — متن کارت مرحله فقط نمایش است و ارزیابی را دست نمی‌زند
 const STROOP_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'اولین حقه', goal_fa: 'حقه‌باز بیدار شده؛ واژه دروغ می‌گوید — رنگِ واقعی را لمس کن.', difficulty: 1,
@@ -288,7 +220,6 @@ const STROOP_STAGES: StageDef[] = [
   }
 ];
 
-// فلانکر «گلهٔ فریبکار» (۱.۲۵.۳۲) — گرگ واقعی وسط گلهٔ قلابی
 const FLANKER_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'گلهٔ آرام', goal_fa: 'همهٔ گرگ‌ها یک‌سو نگاه می‌کنند؛ آهسته و خوش‌حال.', difficulty: 1,
@@ -312,9 +243,6 @@ const FLANKER_STAGES: StageDef[] = [
   }
 ];
 
-// «ن‌پشت» / آلبوم خرچنگ (۱.۲۵.۴۰) — اهرم سختی = پلهٔ n؛ s1/s2 با n=1 و s3 به بعد n=2؛
-// overrides فقط ISI/تثبیت — پرش n در s3 با فرود نرمِ فاصلهٔ بین‌آزمونشی جبران می‌شود،
-// پنجرهٔ پاسخ دست مرحله نیست (عملیاتی روی stim.window_ms آیتم)
 const NBACK_STAGES_4_6: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'دوتا عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
@@ -322,11 +250,10 @@ const NBACK_STAGES_4_6: StageDef[] = [
   },
   {
     id: 's2', index: 2, title_fa: 'آلبوم تمرین', goal_fa: 'همان‌طور که یاد گرفتی ادامه بده.', difficulty: 2,
-    overrides: {} // پارامترهای پایهٔ پروتکل — بدون بازنویسی
+    overrides: {}
   },
   {
     id: 's3', index: 3, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
-    // فرود نرم پرش n — فاصلهٔ بین‌آزمونشی کمی بلندتر از پایه تا حافظهٔ تازه فشار زمانی تازه نگیرد
     overrides: { isi_min_ms: 2400, isi_max_ms: 3000, fixation_ms: 400 }
   },
   {
@@ -364,10 +291,8 @@ const NBACK_STAGES_7_12: StageDef[] = [
 
 const NBACK_STAGES: Record<AgeBandId, StageDef[]> = { '4-6': NBACK_STAGES_4_6, '7-12': NBACK_STAGES_7_12 };
 
-/** پلهٔ n هر مرحلهٔ ن‌پشت — سیکل بانک authored این را می‌خواند؛ کلید = s1..s5 */
 export const NBACK_STAGE_LEVELS: Record<string, 1 | 2> = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 2 };
 
-/** پیش‌ماندٔ آیتم ن‌پشت در مرحله — فیلتر بر سطح n بانک authored؛ بی‌مرحله/ناشناخته = همهٔ آیتم‌ها */
 export function nbackItemInStage(item: StageItemLike, stageId: string | null | undefined): boolean {
   const level = typeof stageId === 'string' ? NBACK_STAGE_LEVELS[stageId] : undefined;
   if (!level) return true;
@@ -375,9 +300,7 @@ export function nbackItemInStage(item: StageItemLike, stageId: string | null | u
   return s.n === level;
 }
 
-// ─── اهرم‌های مرحله — جدول‌های سقف بانک authored و اهرم نمایشی (کلید = s1..s5) ───
 
-/** سقف گسترهٔ جاده در هر مرحلهٔ خط عددی — null = همهٔ جاده‌ها (مرحلهٔ پایانی مرور بزرگ) */
 const NUMLINE_STAGE_MAX: Record<string, number | null> = {
   s1: 10,
   s2: 20,
@@ -386,7 +309,6 @@ const NUMLINE_STAGE_MAX: Record<string, number | null> = {
   s5: null
 };
 
-/** سقف شمار خانه‌های موج در هر مرحلهٔ اسکن — null = همهٔ موج‌ها */
 const SCAN_STAGE_MAX_TILES: Record<string, number | null> = {
   s1: 6,
   s2: 9,
@@ -395,9 +317,6 @@ const SCAN_STAGE_MAX_TILES: Record<string, number | null> = {
   s5: null
 };
 
-/** پنجرهٔ نمایش موج (ms) در هر مرحلهٔ اسکن — اهرم فقط-نمایش؛ null = دست‌نخوردهٔ آیتم.
- *  قاعده: زمان مرحله فقط اگر از آیتم authored کوتاه‌تر یا برابر باشد — کودک همیشه
- *  حداقلِ زمان authored را دارد. */
 const SCAN_STAGE_WAVE_MS: Record<string, number | null> = {
   s1: 22000,
   s2: 19000,
@@ -406,27 +325,22 @@ const SCAN_STAGE_WAVE_MS: Record<string, number | null> = {
   s5: 13000
 };
 
-/** بانک مجاز هر مرحلهٔ استروپ — گروه‌های authored بانک (a=مرحلهٔ ۱ … d=مرحلهٔ ۴، p=پروب).
- *  پروب ('p') در «همهٔ» مراحل حاضر است — خط‌کش ثابت سنجش؛ رفع P0: سابقاً فقط s5 پروب داشت. */
 const STROOP_STAGE_BANDS: Record<string, string[] | null> = {
   s1: ['a', 'p'],
   s2: ['a', 'b', 'p'],
   s3: ['a', 'b', 'c', 'p'],
   s4: ['a', 'b', 'c', 'd', 'p'],
-  s5: null // همهٔ بانک — مرور بزرگ
-};
-
-/** سقف شمار گرگ قلابی در هر مرحلهٔ فلانکر — null = همهٔ گله‌ها */
-const FLANKER_STAGE_MAX_DECOYS: Record<string, number | null> = {
-  s1: 0,   // گلهٔ آرام — هیچ قلابی
-  s2: 1,   // حداکثر یک قلابی
-  s3: 3,   // نگاه‌های فریبکار
-  s4: null, // گلهٔ فریبکار — همهٔ گله‌ها
   s5: null
 };
 
-/** بانک مجاز هر مرحلهٔ فلانکر — ناسالم بودن گروه = بازگشت ساختاری (شمار قلابی‌ها).
- *  پروب ('p') در همهٔ مراحل — خط‌کش ثابت سنجش (رفع P0 ممیزی فازها). */
+const FLANKER_STAGE_MAX_DECOYS: Record<string, number | null> = {
+  s1: 0,
+  s2: 1,
+  s3: 3,
+  s4: null,
+  s5: null
+};
+
 const FLANKER_STAGE_BANDS: Record<string, string[] | null> = {
   s1: ['a', 'p'],
   s2: ['a', 'b', 'p'],
@@ -435,8 +349,6 @@ const FLANKER_STAGE_BANDS: Record<string, string[] | null> = {
   s5: null
 };
 
-// صدف‌های جادویی / کرسی بلوک-تپینگ (G8/۱.۲۵.۴۹) — اهرم سختی = طول دنبالهٔ صدف‌ها (۲→۵)؛
-// خلیج مروارید: صدف‌ها یکی‌یکی روشن می‌شوند و کودک همان ترتیب را لمس می‌کند
 const CORSI_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'دفترچهٔ صدف', goal_fa: 'دو صدف روشن می‌شوند؛ به همان ترتیب لمس کن.', difficulty: 1,
@@ -460,8 +372,6 @@ const CORSI_STAGES: StageDef[] = [
   }
 ];
 
-// حباب‌های عدد / بازهٔ عدد رو به جلو (G8/۱.۲۵.۴۹) — اهرم سختی = شمار عددهای دنباله (۳→۶)؛
-// شبِ فانوس: عددها یکی‌یکی در حباب بالا می‌آیند و کودک همان‌ها را با صفحه‌کلید وارد می‌کند
 const SPAN_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'حباب‌های کوچک', goal_fa: 'عددها یکی‌یکی می‌آیند؛ همان‌ها را به ترتیب بگو.', difficulty: 1,
@@ -485,9 +395,7 @@ const SPAN_STAGES: StageDef[] = [
   }
 ];
 
-// ─── پیش‌ماندهٔ آیتم در مرحله — منطق هر نوع کنار جدول خودش نشسته تا با هم خوانده شوند ───
 
-/** سقف طول دنبالهٔ صدف‌ها در هر مرحلهٔ کرسی — null = همهٔ دنباله‌ها (مرحلهٔ پایانی مرور بزرگ) */
 const CORSI_STAGE_MAX_SPAN: Record<string, number | null> = {
   s1: 2,
   s2: 3,
@@ -496,7 +404,6 @@ const CORSI_STAGE_MAX_SPAN: Record<string, number | null> = {
   s5: null
 };
 
-/** سقف شمار عددهای دنباله در هر مرحلهٔ بازهٔ عدد — null = همهٔ دنباله‌ها */
 const SPAN_STAGE_MAX_DIGITS: Record<string, number | null> = {
   s1: 3,
   s2: 4,
@@ -505,8 +412,6 @@ const SPAN_STAGE_MAX_DIGITS: Record<string, number | null> = {
   s5: null
 };
 
-// هم‌صداها / تقلید متوالی (۱.۲۵.۵۲) — اهرم سختی = طول دنبالهٔ دوستان (۲→۶) + سرعت پخش
-// (authored در بانک؛ تندشونده با طول)؛ ساحل غروب: دوستان یکی‌یکی نور می‌گیرند و کودک همان ترتیب را لمس می‌کند
 const SIMON_STAGES: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'دو هم‌صدا', goal_fa: 'دو دوست نور می‌گیرند؛ به همان ترتیب لمس کن.', difficulty: 1,
@@ -530,7 +435,6 @@ const SIMON_STAGES: StageDef[] = [
   }
 ];
 
-/** سقف طول دنبالهٔ دوستان در هر مرحلهٔ هم‌صداها — null = همهٔ دنباله‌ها (تا ۶) */
 const SIMON_STAGE_MAX_SPAN: Record<string, number | null> = {
   s1: 2,
   s2: 3,
@@ -539,7 +443,6 @@ const SIMON_STAGE_MAX_SPAN: Record<string, number | null> = {
   s5: null
 };
 
-/** شمار گرگ قلابی فلانکر — فلانکرهای مخالف مرکز؛ ناسالم = صفر */
 function flankerIncongruentCountOf(item: StageItemLike): number {
   const s = (item.stim ?? {}) as Record<string, unknown>;
   const arrows = Array.isArray(s.arrows) ? s.arrows.filter((v) => v === 'L' || v === 'R') : [];
@@ -549,11 +452,7 @@ function flankerIncongruentCountOf(item: StageItemLike): number {
   return arrows.filter((a) => a !== center).length;
 }
 
-// ─── سنجه‌های موتورمحور هر نوع — عیناً از registry-extra.ts پیشین؛ ترتیب قطعی ───
-// این سنجه‌ها با نسخهٔ موتور می‌آیند، دستی upsert نمی‌شوند و در metrics_json عیناً
-// مثل بقیه ثبت می‌شوند؛ تعریف‌های شمارشی DB دست‌نخورده (تصمیم فاز ۱ بازطراحی).
 
-/** فرمول‌هایی که فقط از موتور می‌آیند — upsert دستی ممنوع (CHECK دیتابیس می‌پذیرد اما کد اجازه نمی‌دهد) */
 export const ENGINE_ONLY_FORMULAS: readonly string[] = [
   'correct_go_pct',
   'correct_nogo_pct',
@@ -568,19 +467,16 @@ export const ENGINE_ONLY_FORMULAS: readonly string[] = [
   'nback_nonmatch',
   'nback_fa',
   'nback_miss',
-  'span_max' // G8/۱.۲۵.۴۹ — بلندترین دنبالهٔ کامل درست (صدف‌های جادویی / حباب‌های عدد)
+  'span_max'
 ];
 
-// ─── نقشهٔ نوع-محور — تک‌منبع؛ ترتیب کلیدها = ترتیب قطعی GAME_KIND_IDS ───
 
 export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
   gonogo: {
-    // گو/نوگو — کف ۱۵۰ms: زیر آن حدس است (§۸)
     rt_floor_ms: 150,
-    timed_choice: false, // اُمیشن گونوگو از خودِ لمس تعریف می‌شود، نه از پایان پنجره
+    timed_choice: false,
     stage_rule: GONOGO_STAGE_RULE,
     stageList: (band) => GONOGO_STAGES[band] ?? GONOGO_STAGES['7-12'],
-    // اهرم سختی گونوگو بازنویسی پارامتر زمان‌بندی در خود StageDef است — فیلتر بانک ندارد
     levers: {},
     itemInStage: () => true,
     engine_metrics: [
@@ -591,7 +487,6 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     ]
   },
   numline: {
-    // خط عددی — کف صفر: اندازه‌گیری جای عدد است نه سرعت؛ RT ملاک نیست
     rt_floor_ms: 0,
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -602,18 +497,15 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       if (max === null) return true;
       return Array.isArray(item.range) && item.range[1] <= max;
     },
-    // سنجهٔ خط عددی (numline_error) از فرمول DB می‌آید — سنجهٔ موتور-فقط ندارد
     engine_metrics: []
   },
   scan: {
-    // اسکن — کف ۱۵۰ms روی نخستین لمس موج؛ زیر آن حدس است
     rt_floor_ms: 150,
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: () => SWARM_STAGES,
     levers: { bank_caps: SCAN_STAGE_MAX_TILES, display: SCAN_STAGE_WAVE_MS },
     itemInStage: (item, stageId) => {
-      // پروب در هر مرحله — خط‌کش ثابت سنجش؛ سقف خانه‌ها فقط برای تمرین است (رفع P0 ممیزی فازها)
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in SCAN_STAGE_MAX_TILES ? SCAN_STAGE_MAX_TILES[stageId] : null;
       if (max === null) return true;
@@ -623,16 +515,13 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       const tiles = cols * rows;
       return tiles > 0 && tiles <= max;
     },
-    // دقت موج‌ها از فرمول 'accuracy' در DB می‌آید (accuracy_scan) — دو سنجهٔ تبعی موتور-فقط‌اند
     engine_metrics: [
       { id: 'scan_fa_pct', title_fa: 'درصد گرفتن هم‌نوع در موج', unit: 'percent', higher_is_better: false, source: 'auto', formula: 'scan_fa' },
       { id: 'scan_miss_pct', title_fa: 'درصد جاانداختن جاسوس', unit: 'percent', higher_is_better: false, source: 'auto', formula: 'scan_miss' }
     ]
   },
   stroop: {
-    // استروپ — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
     rt_floor_ms: 200,
-    // انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن است
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: () => STROOP_STAGES,
@@ -642,7 +531,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       if (allowed === null) return true;
       const s = (item.stim ?? {}) as Record<string, unknown>;
       const band = typeof s.band === 'string' ? s.band : '';
-      if (band === '') return true; // آیتم بی‌گروه (بانک قدیمی) — همیشه حاضر
+      if (band === '') return true;
       return allowed.includes(band);
     },
     engine_metrics: [
@@ -652,7 +541,6 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     ]
   },
   flanker: {
-    // فلانکر — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۳۲)
     rt_floor_ms: 200,
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
@@ -664,7 +552,6 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       const s = (item.stim ?? {}) as Record<string, unknown>;
       const band = typeof s.band === 'string' ? s.band : '';
       if (band !== '') return allowed.includes(band);
-      // بانک بی‌گروه (سازگاری قدیمی) — قاعدهٔ ساختاری: شمار گرگ قلابی
       const max = typeof stageId === 'string' && stageId in FLANKER_STAGE_MAX_DECOYS ? FLANKER_STAGE_MAX_DECOYS[stageId] : null;
       if (max === null) return true;
       const decoys = flankerIncongruentCountOf(item);
@@ -677,13 +564,10 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     ]
   },
   nback: {
-    // ن‌پشت (آلبوم خرچنگ) — کف ۲۰۰ms: لمس تصادفی حذف می‌شود (۱.۲۵.۴۰)
     rt_floor_ms: 200,
-    // انتخاب زمان‌دار — بی‌پاسخی پنجره سمت سرور اُمیشن است (عملیاتی روی stim.window_ms آیتم)
     timed_choice: true,
     stage_rule: NBACK_THRESHOLDS,
     stageList: (band) => NBACK_STAGES[band] ?? NBACK_STAGES['7-12'],
-    // اهرم سختی ن‌پشت فیلتر سطح n در خود itemInStage است — جدول سقف/گروه جدا ندارد
     levers: {},
     itemInStage: nbackItemInStage,
     engine_metrics: [
@@ -694,14 +578,12 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     ]
   },
   corsi: {
-    // صدف‌های جادویی (کرسی بلوک-تپینگ) — کف ۱۵۰ms روی نخستین لمس یادآوری؛ زیر آن حدس است
     rt_floor_ms: 150,
-    timed_choice: false, // دنباله‌ای چندلمسی — پایان با دنبالهٔ کامل یا پنجره (مثل رد)
+    timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: () => CORSI_STAGES,
     levers: { bank_caps: CORSI_STAGE_MAX_SPAN },
     itemInStage: (item, stageId) => {
-      // پروب در هر مرحله — خط‌کش ثابت سنجش (همان رفع P0 ممیزی فازها)؛ سقف فقط برای تمرین
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in CORSI_STAGE_MAX_SPAN ? CORSI_STAGE_MAX_SPAN[stageId] : null;
       if (max === null) return true;
@@ -709,20 +591,17 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       const len = Array.isArray(s.seq) ? s.seq.length : 0;
       return len > 0 && len <= max;
     },
-    // دقت دنباله از فرمول 'accuracy' در DB می‌آید؛ بازه (بلندترین دنبالهٔ کامل درست) موتور-فقط است
     engine_metrics: [
       { id: 'corsi_span_max', title_fa: 'بلندترین دنبالهٔ صدف کامل درست (بازهٔ دیداری-فضایی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
     ]
   },
   span: {
-    // حباب‌های عدد (بازهٔ عدد) — کف صفر: ورود صفحه‌کلیدی زمان واکنش نیست (مثل خط عددی)
     rt_floor_ms: 0,
-    timed_choice: false, // ورود صفحه‌کلیدی — پایان با ✓ یا پنجره
+    timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: () => SPAN_STAGES,
     levers: { bank_caps: SPAN_STAGE_MAX_DIGITS },
     itemInStage: (item, stageId) => {
-      // پروب در هر مرحله — خط‌کش ثابت سنجش (همان رفع P0 ممیزی فازها)؛ سقف فقط برای تمرین
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in SPAN_STAGE_MAX_DIGITS ? SPAN_STAGE_MAX_DIGITS[stageId] : null;
       if (max === null) return true;
@@ -735,14 +614,12 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     ]
   },
   simon: {
-    // هم‌صداها (تقلید متوالی) — کف ۱۵۰ms روی نخستین لمس یادآوری؛ زیر آن حدس است (مثل کرسی)
     rt_floor_ms: 150,
-    timed_choice: false, // دنباله‌ای چندلمسی — پایان با دنبالهٔ کامل یا پنجره
+    timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: () => SIMON_STAGES,
     levers: { bank_caps: SIMON_STAGE_MAX_SPAN },
     itemInStage: (item, stageId) => {
-      // پروب در هر مرحله — خط‌کش ثابت سنجش (همان رفع P0 ممیزی فازها)؛ سقف فقط برای تمرین
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in SIMON_STAGE_MAX_SPAN ? SIMON_STAGE_MAX_SPAN[stageId] : null;
       if (max === null) return true;
@@ -750,7 +627,6 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
       const len = Array.isArray(s.seq) ? s.seq.length : 0;
       return len > 0 && len <= max;
     },
-    // دقت دنباله از فرمول 'accuracy' در DB می‌آید؛ بازه (بلندترین آواز کامل درست) موتور-فقط است
     engine_metrics: [
       { id: 'simon_span_max', title_fa: 'بلندترین آواز کامل درست (بازهٔ تقلید متوالی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
     ]

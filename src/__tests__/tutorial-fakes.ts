@@ -1,13 +1,5 @@
-/**
- * rust-f3 — فِیک‌های مینیمال برای آزمون توتوریال بدون مرورگر
- *
- * محیط vitest پروژه node است و lib DOM ندارد؛ این فایل همان قلمروی کوچکی که
- * dom-build/overlay/run لازم دارند را شبیه‌سازی می‌کند: عنصر، سند، انبار، ناوبر.
- */
-
 import type { TutDocument, TutElement, TutRect } from '../tutorial/dom-build.js';
 
-/** تطبیق سادهٔ سلکتور موردنیاز تور: [data-nav="#/x"] و .class */
 export function fakeMatches(el: FakeElement, selector: string): boolean {
   const dataNav = selector.match(/^\[data-nav="([^"]+)"\]$/);
   if (dataNav) return el.dataset['nav'] === dataNav[1];
@@ -33,7 +25,6 @@ export class FakeElement implements TutElement {
     this.tagName = tagName.toUpperCase();
   }
 
-  /* همان معنای DOM واقعی: خواندن = متن خود + همهٔ نوادگان */
   get textContent(): string {
     return this._text + this.children.map((c) => c.textContent).join('');
   }
@@ -92,12 +83,10 @@ export class FakeElement implements TutElement {
     return this.rect;
   }
 
-  /** راحتی آزمون: شلیک رویداد کلیک */
   click(): void {
     for (const l of [...(this.listeners['click'] ?? [])]) l();
   }
 
-  /** جست‌وجوی زیردرخت بر اساس class */
   findByClass(cls: string): FakeElement | null {
     if (this.className.split(' ').includes(cls)) return this;
     for (const c of this.children) {
@@ -107,7 +96,6 @@ export class FakeElement implements TutElement {
     return null;
   }
 
-  /** همهٔ دکمه‌های زیردرخت */
   buttons(): FakeElement[] {
     const out: FakeElement[] = [];
     if (this.tagName === 'BUTTON') out.push(this);
@@ -152,7 +140,6 @@ export class FakeDocument implements TutDocument {
     if (i >= 0) arr.splice(i, 1);
   }
 
-  /** راحتی آزمون: شلیک keydown در سطح سند */
   keydown(ev: { key?: string; preventDefault?: () => void }): void {
     for (const l of [...(this.docListeners['keydown'] ?? [])]) l(ev);
   }
@@ -162,7 +149,6 @@ export class FakeDocument implements TutDocument {
   }
 }
 
-/** انبار درون‌حافظه‌ای با ثبت ترتیب نوشته‌ها */
 export class FakeStore {
   private readonly map = new Map<string, string>();
   readonly writes: Array<{ key: string; value: string }> = [];
@@ -182,7 +168,6 @@ export class FakeStore {
   }
 }
 
-/** سازندهٔ آیتم سایدبار — همان قرارداد dataset: { nav: hash } در buildSidebar */
 export function fakeNavItem(hash: string): FakeElement {
   const btn = new FakeElement('button');
   btn.className = 'nav__item';
@@ -190,7 +175,6 @@ export function fakeNavItem(hash: string): FakeElement {
   return btn;
 }
 
-/** یک مکث کوتاه برای رسیدن به تعهدات async داخلی (void gotoStep) */
 export async function flushMicrotasks(): Promise<void> {
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
 }

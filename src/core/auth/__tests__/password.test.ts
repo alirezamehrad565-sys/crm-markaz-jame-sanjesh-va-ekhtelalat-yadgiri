@@ -54,7 +54,6 @@ describe('verifyPassword', () => {
   });
 
   it('هش‌های نیازمند ارتقا (legacy و دُرِ کهنه) تشخیص داده می‌شوند — ۱.۲۷.۸۶', async () => {
-    // DEFAULT_PASSWORD حذف شد — حساب بدون رمز با هش تصادفی ناشناخته ساخته می‌شود
     expect(passwordNeedsUpgrade(LEGACY_1234)).toBe(true);
     expect(passwordNeedsUpgrade('pbkdf2$25000$AAAA$AAAA')).toBe(true);
     expect(passwordNeedsUpgrade(await hashPassword('s3cure-pass'))).toBe(false);

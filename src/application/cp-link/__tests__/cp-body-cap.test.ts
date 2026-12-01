@@ -1,7 +1,3 @@
-/**
- * گیت CP-5 — سقف بدنهٔ پاسخ پیش از parse (طرح ارتقا §۳-۵ سطر «پاسخ عظیم»)
- * پاسخ عظیم = حکم ماتریس خرابی: warn و دورهٔ بعد؛ isolate هرگز نمی‌بلعد.
- */
 import { describe, it, expect } from 'vitest';
 import {
   CP_RESPONSE_BODY_MAX_BYTES,
@@ -49,9 +45,8 @@ describe('CP-5 — readJsonCapped: CP بی‌سر/دروغگو (خواندن ج�
   it('جریانِ تکه‌تکه زیر سقف کامل و درست parse می‌شود — فارسی سالم', async () => {
     const payload = { data: { server_time: '2026-11-11T08:30:00.000Z', items: [{ id: 'cp-an-1', title: 'اعلان — فارس/سالم', body: 'متنی طولانی' }] } };
     const text = JSON.stringify(payload);
-    // سه تکهٔ ناهم‌مرز — UTF-8 نباید لُختی بخورد
     const a = text.slice(0, 40), b = text.slice(40, 90), c = text.slice(90);
-    const res = streamedRes([a, b, c]); // بدون content-length
+    const res = streamedRes([a, b, c]);
     const parsed = (await readJsonCapped(res)) as typeof payload;
     expect(parsed.data.items[0].title).toBe('اعلان — فارس/سالم');
   });
@@ -79,7 +74,7 @@ describe('CP-5 — خواندن‌های دیگر', () => {
   });
 
   it('readBytesCapped فایل سالم را کامل می‌دهد — هم‌قرارداد arrayBuffer', async () => {
-    const bytes = new Uint8Array([0x25, 0x50, 0x44, 0x46]); // %PDF
+    const bytes = new Uint8Array([0x25, 0x50, 0x44, 0x46]);
     const res = new Response(bytes.slice(), { status: 200, headers: { 'content-type': 'application/pdf' } });
     const buf = await readBytesCapped(res);
     expect(new Uint8Array(buf)).toEqual(bytes);

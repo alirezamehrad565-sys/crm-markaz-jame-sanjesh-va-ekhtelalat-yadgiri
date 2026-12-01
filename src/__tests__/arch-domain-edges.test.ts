@@ -1,11 +1,3 @@
-/**
- * گیت یال‌های دامنه — ۱.۲۷.۸۴ (sdt161: architecture-003 + architecture-005)
- * دو قرارداد ساختاری را دائمی می‌کند:
- * ① در src/domain هیچ `from '@app/` نیست (sdt160: document-requests با تزریق تابع؛
- *    sdt161: pageParams به @core/shared رفت).
- * ② یال‌های domain→domain فقط از دفتر مصوب docs/rust/design.md §۱۱ می‌آیند —
- *    گیت کد↔سند را هم‌خوان نگه می‌دارد؛ یال تازهٔ بی‌مجوز قرمز است.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -13,7 +5,6 @@ import { join, relative } from 'node:path';
 const ROOT = join(__dirname, '../..');
 const DOMAIN = join(ROOT, 'src/domain');
 
-/** یال‌های مصوب — باید عیناً در docs/rust/design.md §۱۱ هم بیاید */
 const APPROVED_EDGES: Record<string, string> = {
   'appointment-core→assessment-blocks': 'سد بلوک سنجش — خواست کارفرما (۱.۲۷.۱۴/۱۵)',
   'clinical-engine→case-events': 'فقط-تایپ — قرارداد رویداد پرونده',

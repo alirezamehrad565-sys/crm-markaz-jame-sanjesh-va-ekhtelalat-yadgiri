@@ -3,9 +3,9 @@ import { CreateExerciseBatchSchema, NewExercisePackageSchema, NewExerciseSchema,
 import { getAuthContext, requireRole } from '@core/auth';
 import { NotFoundError, ValidationError } from '@core/errors';
 import type { ExerciseBankService, ListExercisesFilters } from './types';
-import { buildTaxonomyTree } from './focus'; // درخت واحد طبقه‌بندی
-import { renderActivitiesPage } from './activities-page'; // ۱.۲۷.۳۸ — صفحهٔ عمومی تمرین‌ها و کارت‌های آماده
-import { parseMultipartStream } from '@core/shared'; /* architecture-005 ۱.۲۷.۸۴ */
+import { buildTaxonomyTree } from './focus';
+import { renderActivitiesPage } from './activities-page';
+import { parseMultipartStream } from '@core/shared';
 import type { SendResult } from '@core/notify/types';
 import type { BaleApiResponse, SendDocumentOptions } from '@core/notify/bale/documents';
 
@@ -52,9 +52,6 @@ function downloadHeaders(filename: string, mimeType: string, inline: boolean): R
 }
 
 export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankService): void {
-  /* ─── صفحهٔ عمومی «تمرین‌ها و کارت‌های آمادهٔ مرکز» (۱.۲۷.۳۸) — لینک اشتراکی از بات ───
-   * فقط متادیتای امنِ منتشرشده (listPublicActivities)؛ بدون کلید فایل، بدون دادهٔ دانش‌آموز؛
-   * قرارداد سرو عین /public/referral: no-store + noindex + همان CSP؛ بدون اسکریپت. */
   app.get('/public/activities', async (c) => {
     const items = await service.listPublicActivities();
     const html = renderActivitiesPage({ clinicName: 'مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام', items });
@@ -72,13 +69,12 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
   app.get('/api/exercises/meta', async (c) => {
     const categories = await service.categories();
     const facets = await service.facets();
-    const focusFacets = await service.focusFacets(); // شمارندهٔ درخت هدف
-    const disorderFacets = await service.disorderFacets(); // شمارندهٔ خانواده‌های اختلال
-    const gradeFacets = await service.gradeFacets(); // شمارندهٔ دوره‌های پایه تحصیلی
-    // درخت واحد طبقه‌بندی: چهار ستون در یک payload
-    // کلیدهای legacy (focusTree/disorderTree) حذف شدند — از هیچ‌جا خوانده نمی‌شدند
+    const focusFacets = await service.focusFacets();
+    const disorderFacets = await service.disorderFacets();
+    const gradeFacets = await service.gradeFacets();
+    const audienceFacets = await service.audienceFacets();
     const taxonomyTree = buildTaxonomyTree({ disorderTags: categories.disorder ?? [], gradeTags: categories.grade ?? [] });
-    return c.json({ data: { storage: service.storageName, limits: service.limits, categories, facets, focusFacets: focusFacets.counts, disorderFacets: disorderFacets.counts, gradeFacets: gradeFacets.counts, taxonomyTree } }, 200);
+    return c.json({ data: { storage: service.storageName, limits: service.limits, categories, facets, focusFacets: focusFacets.counts, disorderFacets: disorderFacets.counts, gradeFacets: gradeFacets.counts, audienceFacets: audienceFacets.counts, taxonomyTree } }, 200);
   });
 
   app.get('/api/exercises', async (c) => {
@@ -87,15 +83,19 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    const focusKeys = (c.req.query('focus') ?? '') // فیلتر هدفمند (کلید ستون/حوزه/مهارت)
+    const focusKeys = (c.req.query('focus') ?? '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    const disorderKeys = (c.req.query('disorder') ?? '') // ستون اختلال‌ها (کلید خانواده یا شناسهٔ برچسب)
+    const disorderKeys = (c.req.query('disorder') ?? '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    const gradeKeys = (c.req.query('grade') ?? '') // ستون پایه تحصیلی (کلید دوره یا شناسهٔ برچسب)
+    const gradeKeys = (c.req.query('grade') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const audienceKeys = (c.req.query('audience') ?? '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
@@ -107,7 +107,9 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
         focus: focusKeys.length > 0 ? focusKeys : undefined,
         disorder: disorderKeys.length > 0 ? disorderKeys : undefined,
         grade: gradeKeys.length > 0 ? gradeKeys : undefined,
-        format: (c.req.query('format') || undefined) as ListExercisesFilters['format'] | undefined, // 
+        audience: audienceKeys.length > 0 ? audienceKeys : undefined,
+        sort: (c.req.query('sort') || undefined) as ListExercisesFilters['sort'],
+        format: (c.req.query('format') || undefined) as ListExercisesFilters['format'] | undefined,
         publishedOnly: c.req.query('published') === undefined ? undefined : c.req.query('published') === 'true',
         page: c.req.query('page') ? Number(c.req.query('page')) : undefined,
         pageSize: c.req.query('page_size') ? Number(c.req.query('page_size')) : undefined
@@ -127,7 +129,7 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
         format: body.format,
         externalUrl: body.external_url ?? null,
         tagIds: body.tag_ids ?? [],
-        focus: body.focus ?? [], // پیوند کارت به درخت هدف
+        focus: body.focus ?? [],
         coCreatedBy: body.co_created_by ?? null,
         published: body.published,
         file: body.file
@@ -245,7 +247,7 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
         format: body.format,
         externalUrl: body.external_url,
         tagIds: body.tag_ids,
-        focus: body.focus, // جایگزینی پیوندهای هدف (undefined = بدون تغییر)
+        focus: body.focus,
         coCreatedBy: body.co_created_by,
         published: body.published
       },
@@ -378,7 +380,6 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     return c.json({ data: suggestions }, 200);
   });
 
-  // درخت هدف در پروفایل دانش‌آموز؛ الگوی دسترسی = برچسب‌های دانش‌آموز (GET باز، نوشتن با گیت سراسری)
   app.get('/api/students/:id/focus', async (c) => {
     const keys = await service.focusForStudent(UuidSchema.parse(c.req.param('id')));
     return c.json({ data: keys }, 200);
@@ -426,8 +427,6 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
   });
 }
 
-/** ارسال مستند به بله با multipart/form-data — : از core/notify/bale/documents به اینجا منتقل شد
- * (هم فرانت پنل و هم سیم‌کشی فایل‌های تمرین از همین نقطه استفاده می‌کنند) */
 export async function sendBaleDocument(options: SendDocumentOptions): Promise<SendResult> {
   const base = (options.apiBase ?? 'https://tapi.bale.ai').replace(/\/+$/, '');
   const doFetch = options.fetchImpl ?? fetch;

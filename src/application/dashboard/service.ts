@@ -52,7 +52,6 @@ export interface DashboardService {
   getPeriodSummary(fromYmd: string, toYmd: string): Promise<DashboardPeriodSummary>;
   getScreeningGoal(): Promise<DashboardScreeningGoal>;
   getScoreboard(actorStaffId: string | null): Promise<TherapistScoreboard>;
-  /* ۱.۲۷.۸۸ — خروجی با فیلدهای اختیاری recentCases/pendingSurveys الحاقی غنی‌تر شده (ADDITIVE) */
   getMyStats(actorStaffId: string): Promise<MyDashboardStats>;
 }
 
@@ -70,8 +69,6 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
 
   async function activityCounts(fromYmd: string, toYmd: string): Promise<Map<string, TherapistActivityCounts>> {
     const range = tehranRange(fromYmd, toYmd);
-    // — شمارنده‌ها با مرز UTC آگاه (range.start/end) مقایسه می‌شوند نه substr تاریخ UTC؛ وگرنه از نیمه‌شب تا ۰۳:۳۰ تهران،
-    // created_at (UTC روز قبل) از پنجرهٔ روز تهران بیرون می‌افتد و تمرین/رویداد/پیگیری صفر می‌شود (رفع باگ).
     const [monthAppointments, exRows, evRows, fuRows] = await Promise.all([
       appointments.list({ from: range.start, to: range.end }),
       db.query<{ staffId: string; cnt: number }>(
@@ -298,7 +295,6 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
             LIMIT 1`,
           [actorStaffId, new Date().toISOString()]
         ),
-        /* ۱.۲۷.۸۸ — پرونده‌های اخیر من + نظرسنجی‌های در انتظار (الحاقی؛ هم‌زمان با بقیه) */
         loadMyActivity(db, actorStaffId)
       ]);
 
@@ -352,7 +348,6 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
           ? { id: nextRow.id, startAt: nextRow.start_at, endAt: nextRow.end_at, studentNames: (nextRow.names ?? '').split('، ').filter(Boolean) }
           : null,
         history: [...prevHistory, { label: `${JALALI_MONTHS_FA[j.jm - 1]} ${j.jy}`, score: scoreOf(cur) }],
-        /* ۱.۲۷.۸۸ — الحاقی ADDITIVE: تا ۶ پروندهٔ اخیرِ من + وضعیت پرسشنامه‌های خانواده */
         recentCases: myActivity.recentCases,
         pendingSurveys: myActivity.pendingSurveys
       };

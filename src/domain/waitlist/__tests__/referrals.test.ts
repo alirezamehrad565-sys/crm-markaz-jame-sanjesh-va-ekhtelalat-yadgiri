@@ -47,8 +47,7 @@ describe('فرم عمومی معرفی به مرکز + اینباکس لیست �
     expect(rows[0].referrerPhone).toBe('09123456789');
     expect(rows[0].channel).toBe('web');
     expect(rows[0].academicYear).toBe(currentSchoolYear());
-    expect(rows[0].birthDate).toBe('2019-08-03'); // ۱۳۹۸/۰۵/۱۲
-    /* ۱.۲۷.۳۶ — فرم تکمیلی خانواده در ستون JSON ثبت شده است */
+    expect(rows[0].birthDate).toBe('2019-08-03');
     const famRow = A.sql.prepare(`SELECT family_context FROM waitlist_referrals WHERE id = ?`).get(familyId) as { family_context: string | null };
     expect(JSON.parse(famRow.family_context ?? '{}')).toEqual({ culture: 'mid', finance: 'low', cooperation: 'high', liv: null });
   });
@@ -95,8 +94,7 @@ describe('فرم عمومی معرفی به مرکز + اینباکس لیست �
     expect(new Set(rows.map((r) => r.submissionGroup)).size).toBe(1);
     expect(rows[0].refRole).toBe('teacher');
     expect(rows[0].guardianPhone).toBe('09123333331');
-    expect(rows[2].guardianPhone).toBe('09123333333'); // — ارقام فارسی هم نرمال شد
-    /* ۱.۲۷.۴۶ — دو فیلد وضعیت خانوادهٔ معلم در JSON هر ردیف (همکاری + مالی‌فرهنگی ترکیبی) */
+    expect(rows[2].guardianPhone).toBe('09123333333');
     const tRow = A.sql.prepare(`SELECT family_context FROM waitlist_referrals WHERE id = ?`).get(rows[1].id) as { family_context: string | null };
     expect(JSON.parse(tRow.family_context ?? '{}')).toEqual({ culture: null, finance: null, cooperation: 'mid', liv: 'low' });
   });
@@ -194,7 +192,7 @@ describe('فرم عمومی معرفی به مرکز + اینباکس لیست �
     const otherIp = await new Api(A).post('/public/referrals', {
       role: 'family', referrer_name: 'تست نرخ', referrer_phone: '09120000002', children: [{ first_name: 'کودک نرخ دیگر' }]
     });
-    expect(otherIp.status).toBe(201); // — IP دیگر سهم خودش را دارد
+    expect(otherIp.status).toBe(201);
   });
 
   it('صفحهٔ عمومی فرم معرفی — HTML بدون لاگین با no-store/noindex/CSP', async () => {
@@ -202,27 +200,25 @@ describe('فرم عمومی معرفی به مرکز + اینباکس لیست �
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('معرفی به مرکز');
-    expect(html).toContain('شروع'); // — متن خوش‌آمد در اسکریپت صفحه است
+    expect(html).toContain('شروع');
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(res.headers.get('x-robots-tag')).toContain('noindex');
     expect(res.headers.get('content-security-policy')).toContain('script-src');
-    // ۱.۲۷.۳۵ — وزیرمتن + افکت فید روی صفحهٔ معرفی هم
-    expect(html).toContain('/assets/fonts/Vazirmatn-Variable.woff2') /* ۱.۲۷.۴۲ — فونت خودی */;
+    expect(html).toContain('/assets/fonts/Vazirmatn-Variable.woff2');
     expect(html).toContain('@keyframes fadein');
-    expect(res.headers.get('content-security-policy')).toContain("font-src 'self'"); // ۱.۲۷.۴۲ — فونت فقط خودی
-    /* ۱.۲۷.۳۶ — گام فرم تکمیلی خانواده هست؛ گزینهٔ اتیسم دیگر پیشنهاد نمی‌شود */
-    expect(html).not.toContain('فرم تکمیلی'); // ۱.۲۷.۴۲ — گام فرم تکمیلی خانواده حذف شد؛ ۱.۲۷.۴۶ جای آن پیل‌های مسیر معلم است
-    expect(html).toContain('همکاری خانواده'); // ۱.۲۷.۴۶ — دو فیلد وضعیت خانواده در ثبت دسته‌ای معلم
+    expect(res.headers.get('content-security-policy')).toContain("font-src 'self'");
+    expect(html).not.toContain('فرم تکمیلی');
+    expect(html).toContain('همکاری خانواده');
     expect(html).toContain('سطح مالی و فرهنگی خانواده');
-    expect(html).toContain("famPills(FC_LEVELS,'fcp'"); // پیل‌های همکاری (کم/متوسط/زیاد)
-    expect(html).toContain("famPills(LIV_LEVELS,'lvp'"); // پیل‌های مالی‌فرهنگی (کم‌برخوردار/متوسط/برخوردار)
+    expect(html).toContain("famPills(FC_LEVELS,'fcp'");
+    expect(html).toContain("famPills(LIV_LEVELS,'lvp'");
     expect(html).toContain('قبلاً جایی ارزیابی یا تشخیص داشته؟');
-    expect(html).not.toContain('سطح مالی خانواده <') /* ۱.۲۷.۴۲ گام قدیمی؛ ۱.۲۷.۴۶ برچسب تازه «سطح مالی و فرهنگی خانواده» است */;
-    expect(html).not.toContain('میزان همکاری خانواده') /* ۱.۲۷.۴۲ */;
-    expect(html).not.toContain('نمی‌دانم') /* ۱.۲۷.۴۲ — گام حذف‌شده */;
-    expect(html).not.toContain('data-c="autism"'); // کارت دغدغهٔ اتیسم حذف شده
-    expect(html).not.toContain('data-cat="autism"'); // دستهٔ معلم هم
-    expect(html).toContain("flex:1 1 0"); // دکمه‌های هم‌اندازه
+    expect(html).not.toContain('سطح مالی خانواده <');
+    expect(html).not.toContain('میزان همکاری خانواده');
+    expect(html).not.toContain('نمی‌دانم');
+    expect(html).not.toContain('data-c="autism"');
+    expect(html).not.toContain('data-cat="autism"');
+    expect(html).toContain("flex:1 1 0");
   });
 
   it('GET /api/waitlist/referrals هرگز به‌عنوان id پارس نمی‌شود', async () => {

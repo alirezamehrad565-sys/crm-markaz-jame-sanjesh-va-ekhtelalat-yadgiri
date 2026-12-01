@@ -1,8 +1,8 @@
 import { api } from './api.js';
 import { el, icon } from './ui.js';
 import { fa, formatJalaliFull, tehranTodayYmd } from './format.js';
-import { openNeedsModal } from './ot-checklist.js'; // — ثبت نتیجهٔ نیاز ویژه (دروازهٔ فاز مداخله)
-import { openFeedbackSheetModal } from './feedback-sheet.js'; // — T9/: برگهٔ بازخورد خانواده (ترکیب سمت مرورگر)
+import { openNeedsModal } from './ot-checklist.js';
+import { openFeedbackSheetModal } from './feedback-sheet.js';
 import { CONFIDENCE_BADGE, SYNTHESIS_META } from './clinical-content.js';
 
 const LEVEL_BADGE = {
@@ -39,7 +39,7 @@ function levelBar(level) {
     segs.push(el('span', {
       style: {
         display: 'inline-block', width: '14px', height: '6px', borderRadius: '3px',
-        background: i < n ? 'var(--brand)' : 'var(--line)', /* fallback بنفش قدیم حذف (S4-20) */
+        background: i < n ? 'var(--brand)' : 'var(--line)',
         marginInlineEnd: '2px'
       }
     }));
@@ -65,7 +65,7 @@ function constructRow(c) {
   const elevated = c.level !== 'پایین';
   const evList = (c.evidenceFa ?? []).map((e) =>
     el('li', { style: { margin: '3px 0', color: 'var(--ink-2)' } },
-      el('span', { class: 'badge badge--neutral', style: { fontSize: 'var(--fs-2xs)', padding: '1px 6px', marginInlineEnd: '5px' } }, /* S4-15 */ e.sourceType === 'parent' ? 'خانه' : e.sourceType === 'teacher' ? 'مدرسه' : e.sourceType === 'examiner' ? 'کلینیک' : 'عملکرد'),
+      el('span', { class: 'badge badge--neutral', style: { fontSize: 'var(--fs-2xs)', padding: '1px 6px', marginInlineEnd: '5px' } },e.sourceType === 'parent' ? 'خانه' : e.sourceType === 'teacher' ? 'مدرسه' : e.sourceType === 'examiner' ? 'کلینیک' : 'عملکرد'),
       e.textFa
     ));
   return el('details', { class: 'clx-syn__construct', style: { borderTop: '1px solid var(--line)', padding: '7px 2px' } },
@@ -73,7 +73,7 @@ function constructRow(c) {
       el('span', { style: { fontWeight: elevated ? 700 : 400, minWidth: '190px' } }, c.titleFa),
       el('span', { class: `badge ${LEVEL_BADGE[c.level] ?? 'badge--neutral'}` }, c.level),
       levelBar(c.level),
-      c.subtypeFa?.length ? el('span', { class: 'badge badge--info', style: { fontSize: 'var(--fs-2xs)' } }, c.subtypeFa.join(' + ')) : null, /* S4-15 */
+      c.subtypeFa?.length ? el('span', { class: 'badge badge--info', style: { fontSize: 'var(--fs-2xs)' } }, c.subtypeFa.join(' + ')) : null,
       c.sharedWith ? el('span', { class: 'badge badge--info', style: { fontSize: 'var(--fs-2xs)', title: 'با یک توضیح تلفیقی گزارش شد (پارسیمونی)' } }, 'اشتراکی') : null,
       (c.conflictFa ?? []).length ? el('span', { class: 'badge badge--danger', style: { fontSize: 'var(--fs-2xs)' } }, 'واگرایی') : null
     ),
@@ -188,7 +188,7 @@ function nextStepsBlock({ f, insights }) {
   const actionList = actions.length
     ? el('ol', { class: 'clx-syn__actions' },
         actions.map((a) => el('li', { style: { margin: '3px 0' } },
-          a?.priority === 1 ? el('span', { class: 'badge badge--danger', style: { fontSize: 'var(--fs-2xs)', marginInlineEnd: '4px' } }, 'فوری') : null, /* S4-15 */
+          a?.priority === 1 ? el('span', { class: 'badge badge--danger', style: { fontSize: 'var(--fs-2xs)', marginInlineEnd: '4px' } }, 'فوری') : null,
           a.actionFa ?? a)))
     : null;
 
@@ -210,7 +210,7 @@ export async function fetchFormulation({ student }) {
   try {
     return (await api.get(`/api/students/${student.id}/case-formulation`)).data;
   } catch {
-    return null; // کارت اختیاری است — نباید تب را بشکند
+    return null;
   }
 }
 
@@ -219,8 +219,6 @@ export async function synthesisSection({ student, formulation = null, insights =
 
   const top = (insights?.ranked ?? [])[0] ?? null;
 
-  // ثبت نتیجهٔ نیاز ویژه آزاد است (تصمیم صریح کاربر): حتی وقتی موتور هنوز شواهدی ندارد،
-  // کارت جمع‌بندی با دکمهٔ ثبت می‌نشیند؛ با آمدن شواهد، موتور کلینکی فعال و همین‌جا شواهد کنار هم می‌نشیند
   const needsDone = Boolean((gates?.gates ?? []).find((g) => g.key === 'needs')?.done);
   const needsBtn = canDecide && !needsDone
     ? el('button', {

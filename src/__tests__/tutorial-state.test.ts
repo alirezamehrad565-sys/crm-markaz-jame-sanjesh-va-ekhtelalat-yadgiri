@@ -1,7 +1,3 @@
-/**
- * rust-f3 — آزمون وضعیت: ترانزیشن‌های not_started → active → completed/skipped + reset
- */
-
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   TUTORIAL_STATE_KEY,

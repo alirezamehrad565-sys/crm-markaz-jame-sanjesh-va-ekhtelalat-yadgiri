@@ -1,16 +1,7 @@
-/**
- * گیت ۱.۲۷.۶۶ (sdt144) — درخواست کارفرما بعد از موج ۴:
- * ① «پیگیری» که فقط در ایستگاه پیگیری/ارتباطات زندگی می‌کرد، خانهٔ ۳ ریل شد (تو ۴ تای بالا)
- *    و کارت پیگیری تک‌منبع شد — ایستگاه follow و بخش کشو هر دو از buildFollowupsCard می‌خوانند.
- * ② «تب اطلاعات اولیه» با نوار بالای صفحه ادغام شد: ریل دکمهٔ info ندارد؛ سوییچ
- *    «اطلاعات کامل» زیر نوار هویت همان رندرر تب اطلاعات را mount تنبل می‌کند (Esc می‌بندد).
- * ③ موبایل: منوهای بازشو تمام‌عرضِ مهارشده (دیگر از لبه بریده نمی‌شوند)، چیپ‌های sticky هاب
- *    تک‌ردیفهٔ اسکرول‌شونده، و ویرایشگر مسئول/وضعیت فقط در حالت کامل دیده می‌شود.
- */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-// @ts-expect-error — تابع خالص فرود پوسته (بدون وابستگی) مستقیم وارد می‌شود
+// @ts-expect-error
 import { resolveWorkshopLanding } from '../../public/assets/js/profile/landing.js';
 
 const ROOT = join(__dirname, '../..');
@@ -22,7 +13,7 @@ describe('landing — خانهٔ تازهٔ پیگیری‌ها و اطلاعا�
     expect(resolveWorkshopLanding({ ...clinical, query: { section: 'followups' } })).toMatchObject({ drawer: 'followups' });
     expect(resolveWorkshopLanding({ ...clinical, query: { section: 'info' } })).toMatchObject({ drawer: 'info' });
     expect(resolveWorkshopLanding({ ...clinical, query: {} })).toMatchObject({ drawer: null });
-    expect(resolveWorkshopLanding({ ...clinical, query: { tab: 'followups' } })).toMatchObject({ drawer: 'timeline' }); // قرارداد قدیمی
+    expect(resolveWorkshopLanding({ ...clinical, query: { tab: 'followups' } })).toMatchObject({ drawer: 'timeline' });
   });
 });
 
@@ -54,9 +45,7 @@ describe('ساختار sdt144 — بررسی منبع', () => {
   it('۵) موبایل: منوی تمام‌عرض + sticky تک‌ردیفه + مسئول فقط در حالت کامل', () => {
     const base = read('public/assets/css/base.css');
     expect(css).toMatch(/\.dd__panel \{\s*position: fixed;\s*inset-inline: 12px;/);
-    /* ۱.۲۷.۶۹ — نوار تب کلاسیک ui.tabs (تک‌ردیفهٔ اسکرول با markScrollable) */
     expect(css).toMatch(/\.tabs \{/);
-    /* سرریز افقی سند از کشوی بیرون‌صفحه — clip روی body (روی html کنار overflow-y:scroll به auto تبدیل می‌شد) */
     expect(base).toMatch(/body \{\s*overflow-x: clip;\s*\}/);
   });
 
@@ -77,13 +66,13 @@ describe('۱.۲۷.۶۷ (sdt145) — ردیف فشردهٔ «همه‌چیز» ن
     expect(view).toContain('callBadge(student.guardianPhone');
     expect(view).toContain('callBadge(student.teacherPhone');
     expect(view).toContain('relationLabel(student.guardianRelation)');
-    expect(css).not.toMatch(/\.idbar__facts \{/); // نوار هویت ۱.۲۷.۶۷ با پوستهٔ کلاسیک کنار رفت
+    expect(css).not.toMatch(/\.idbar__facts \{/);
   });
 
   it('۸) بلور پس‌زمینه یکدست و حرفه‌ای: مودال و سایدبار ۱۲px + اشباع ۱٫۲۵ — کشو کلاً حذف شد', () => {
     expect(css).not.toMatch(/\.refdrawer/);
     expect(comp).toMatch(/\.modal-overlay \{[\s\S]*?backdrop-filter: blur\(12px\) saturate\(1\.25\);/);
     expect(base).toMatch(/\.sidebar-backdrop \{[\s\S]*?backdrop-filter: blur\(12px\) saturate\(1\.25\);/);
-    expect(css).not.toMatch(/rgb\(0 0 0 \/ \.38\)/); // پردهٔ میراثی جایش را توکن تم داد
+    expect(css).not.toMatch(/rgb\(0 0 0 \/ \.38\)/);
   });
 });

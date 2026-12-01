@@ -9,7 +9,6 @@ import {
 } from '../../test/harness';
 
 const PKG = 'ce-comp-teacher-v2';
-// 0131 — ce-snap-iv-t-v1 بایگانی شد؛ جریان معلم روی فرم‌های فعال مأموریت (SDQ-T و ملاک‌های کلاسی) می‌رود
 const COMPONENTS = ['ce-sdq-t-v1', 'ce-sld-class-t-v1'];
 
 describe('انتخاب معلم — CRUD معلم‌های پرونده (student_teachers)', () => {
@@ -70,7 +69,7 @@ describe('انتخاب معلم — CRUD معلم‌های پرونده (student
     ).run();
     const migration = readFileSync(path.resolve(__dirname, '../../../migrations/0062_student_teachers.sql'), 'utf8');
     A.sql.exec(migration);
-    A.sql.exec(migration); // ایده‌امپوتنت — اجرای دوباره اثر ندارد
+    A.sql.exec(migration);
     const rows = A.sql.prepare(`SELECT name, class_label, contact FROM student_teachers WHERE student_id = 's-t7-seed'`).all() as Array<{ name: string; class_label: string; contact: string }>;
     expect(rows).toHaveLength(1);
     expect(rows[0].name).toBe('سرکار امینی');
@@ -108,11 +107,9 @@ describe(' — فرم‌های تکی معلم (SDQ-T / ملاک‌های کلا
       expect(t, k).toBeTruthy();
       typeIds[k] = t!.id;
     }
-    // — SNAP-IV معلم: با 0132 به گردش برگشت (فرم فعال)؛ خودِ جریان بستهٔ معلم هدفمند روی SDQ-T می‌ماند
     expect(types.find((x) => x.key === 'ce-snap-iv-t-v1')).toBeTruthy();
     const allTypes = dataOf<Array<{ key: string; active: boolean }>>(await manager.get('/api/case-events/types'));
     expect(allTypes.find((x) => x.key === 'ce-snap-iv-t-v1')!.active).toBe(true);
-    // — فرم جامع معلم دیگر در کتابخانه نیست
     expect(types.find((x) => x.key === 'ce-comp-teacher-v2')).toBeUndefined();
   });
 
@@ -163,7 +160,6 @@ describe(' — فرم‌های تکی معلم (SDQ-T / ملاک‌های کلا
     const payload = JSON.parse(rec.payload) as Record<string, { value: string; label: string }>;
     expect(payload.teacher_name).toEqual({ value: 'سرکار موسوی', label: 'پاسخ معلم' });
     const a = JSON.parse(rec.analysis) as { score: number; subscaleScores: { id: string; score: number; band: string | null }[] };
-    // همهٔ آیتم‌ها در ۱ (وسط طیف — آیتم‌های معکوس هم بی‌اثر): چهار زیرمقیاس شماری‌پذیر ۵×۴ = ۲۰؛ pros از جمع خارج است
     expect(a.subscaleScores.map((x) => x.id)).toEqual(['emo', 'cond', 'hyper', 'peer', 'pros']);
     expect(a.score).toBe(20);
     expect(a.subscaleScores.find((x) => x.id === 'hyper')!.score).toBe(5);

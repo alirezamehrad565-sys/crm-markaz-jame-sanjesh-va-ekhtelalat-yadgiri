@@ -1,8 +1,3 @@
-// src/domain/assessment-blocks/routes.ts — ۱.۲۷.۱۴ بلوک نوبت سنجش (خواست کارفرما)
-// GET برای همهٔ کاربرانِ احرازشده (تقویم باید سایهٔ بلوک را برای همه نشان دهد)؛
-// POST/PATCH/DELETE فقط مدیر — هم‌الگوی requireRole('manager') در ماژول‌های دیگر.
-// ۱.۲۷.۱۵ — خواست کارفرما: کارت گرد درگ‌پذیر به‌ازای هر درمانگر → POST فن‌اوت می‌شود
-// (برای هر درمانگر یک ردیف مستقل) و PATCH برای جابه‌جایی/کش/جزئیات همان کارت می‌آید.
 import type { AppHono } from '@core/shared';
 import { AssessmentBlockCreateSchema, AssessmentBlockPatchSchema } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
@@ -31,8 +26,6 @@ export function registerAssessmentBlockRoutes(app: AppHono, service: AssessmentB
     return c.json({ data: blocks }, 201);
   });
 
-  /* ۱.۲۷.۱۵ — پچ کارت سنجش: درگ/دراپ روی تقویم، کش‌دادن پایان، پرتاب به ستون درمانگر دیگر
-     و ذخیرهٔ جزئیات از مودال کلیکِ کارت — قفل خوش‌بینانهٔ نسخه، فقط مدیر. */
   app.patch('/api/assessment-blocks/:id', requireRole('manager'), async (c) => {
     const actor = getAuthContext(c);
     const body = AssessmentBlockPatchSchema.parse(await c.req.json<unknown>());

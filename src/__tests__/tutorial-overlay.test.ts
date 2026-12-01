@@ -1,7 +1,3 @@
-/**
- * rust-f3 — آزمون اورلی: هایلایت/حباب/دکمه‌ها/فوکوس/Escape/پاک‌سازی کامل
- */
-
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTutorialOverlay, isTutorialOverlayOpen } from '../tutorial/overlay.js';
 import type { TutorialOverlayHandlers } from '../tutorial/overlay.js';
@@ -120,7 +116,7 @@ describe('tutorial-overlay — کنترل‌ها', () => {
     ov2!.show(1);
     expect(doc.body.findByClass('tutorial-bubble')).not.toBeNull();
     const bubbles = doc.body.children.filter((c) => c.className.includes('tutorial-bubble'));
-    expect(bubbles).toHaveLength(1); // حبابِ اورلی اول پاک شده است
+    expect(bubbles).toHaveLength(1);
     ov2!.close();
     expect(doc.body.findByClass('tutorial-bubble')).toBeNull();
     expect(doc.body.findByClass('tutorial-highlight')).toBeNull();

@@ -1,19 +1,3 @@
--- local-triggers.sql — triggerهای فقط-میز هم‌گامی instance-sync (فاز B — مأموریت SB2)
--- فقط-میز؛ D1 این فایل را هرگز نمی‌بیند — گیت check-d1-compat آن را نمی‌سنجد چون خارج از migrations/ است؛
--- سیاست بدون-trigger فقط برای مایگریشن‌ها/ابر است.
--- مولد: scripts/gen-instance-sync-migration.mjs (هم‌منبع با migrations/0114 و SYNC_TABLES در
--- src/application/instance-sync/tables.ts) — هرگز دستی ویرایش نشود؛ بازتولید = اجرای دوبارهٔ مولد.
--- اعمال: بوت موتور محلی (scripts/engine/engine.mjs) پس از پایان مایگریشن‌ها روی همان db محلی —
--- idempotent (همهٔ triggerها IF NOT EXISTS دارند؛ اجرای دوباره بی‌خطا)؛ شکست اعمال بوت را نمی‌کشد:
--- فقط هشدار فارسی و ادامهٔ بوت (بدون trigger هم هم‌گامی کار می‌کند — مُهر را سرویس‌ها خودشان
--- می‌نویسند؛ این‌جا فقط مُهر خودکار و تومب‌استون خودکار حذف از دست می‌رود).
--- مسیر فقط node-side است: باندل ورکر و استقرار ابری این فایل را import/exec نمی‌کنند و تولید
--- schema.sql/cf_deploy فقط migrations/ را می‌بلعد (local-triggers.sql در scripts/engine/ است).
--- سه trigger برای هر جدول دامنه (60 جدول → 180 trigger):
---   INSERT  WHEN NEW.updated_at IS NULL → مُهر اکنون (نویسندهٔ سینک که مُهر می‌آورد دست‌نخورده)؛
---   UPDATE  WHEN NEW.updated_at IS OLD.updated_at → مُهر اکنون (نویسندهٔ دستیِ بدون مُهر مُهر می‌گیرد؛
---           نویسنده‌ای که updated_at را صریح می‌فرستد — یعنی مسیر سینک — حفظ می‌شود)؛
---   DELETE  → تومب‌استون در _sync_deleted با pk کانونی '|'.
 
 CREATE TRIGGER IF NOT EXISTS trg_is_announcements_ins AFTER INSERT ON announcements
 WHEN NEW.updated_at IS NULL

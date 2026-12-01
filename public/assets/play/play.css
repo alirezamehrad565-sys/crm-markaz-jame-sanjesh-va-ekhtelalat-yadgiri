@@ -1,15 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   play.css — پخش‌کنندهٔ کودک (فاز ۲ بازطراحی گو/نوگو / ۱.۲۵.۱۲)
-   پالت دفترچهٔ وظیفه §۲: Navy #153E50 · Teal #438C89 · Amber #E4AA46 ·
-   Cream #F5F0E5 · White — فونت Vazirmatn زیرمجموعهٔ خودی (CSP 'self').
-   مقیاس محرک سن‌محور: --stim-scale از پروتکل (protocol.stimulus_scale_vmin)
-   با data-protocol صفحه تنظیم می‌شود — هیچ عدد جادویی پیکسلی.
-   پنج‌شِمال: معرفی/آموزش/تمرین/اجرای اصلی/پایان — اجرای اصلی بی‌نمره،
-   بی‌دکمه، بی‌بازخورد (دفترچهٔ وظیفه §۲).
-   قواعد حسی §۹: هدف لمسی ≥۶۴px، بدون فلاش، همهٔ جنبش زیر prefers-reduced-motion خاموش.
-   ═══════════════════════════════════════════════════════════════ */
 
-/* فونت خودی زیرمجموعه‌شده (فارسی+لاتین) — بدون هیچ منبع بیرونی */
 @font-face {
   font-family: 'Vazirmatn Play';
   src: url('/assets/fonts/vazirmatn-fa-regular.woff2') format('woff2');
@@ -26,14 +15,13 @@
 }
 
 :root, .play-root {
-  --p-navy: #153E50;   /* مرکب متن/خط جوهری محرک */
-  --p-teal: #438C89;   /* محرک نوگو (مربع) — دفترچهٔ وظیفه §۲ */
-  --p-amber: #E4AA46;  /* محرک گو (ستاره) */
-  --p-cream: #F5F0E5;  /* پس‌زمینهٔ آرام */
+  --p-navy: #153E50;
+  --p-teal: #438C89;
+  --p-amber: #E4AA46;
+  --p-cream: #F5F0E5;
   --p-white: #ffffff;
-  --p-soft: #5A6B74;   /* متن کم‌رنگ خنثی — کنتراست ≥۴.۵ روی سفید (ممیزی ۱.۲۵.۴۱) */
-  --p-line: #E3DCC9;   /* خط جداکنندهٔ ملایم */
-  /* مقیاس محرک — پیش‌فرض میانه؛ از پروتکل بازنویسی می‌شود (٪ قطر کوچک ویوپورت) */
+  --p-soft: #5A6B74;
+  --p-line: #E3DCC9;
   --stim-scale: 33;
 }
 
@@ -47,7 +35,6 @@
   font-family: 'Vazirmatn Play', 'Vazirmatn', Tahoma, sans-serif;
 }
 
-/* ─── کارت والد (۱.۲۵.۴۱) — تصویر قهرمان بازی + وسط‌چین در ارتفاع کامل ─── */
 .play-kindfig {
   width: 96px;
   height: 100px;
@@ -62,13 +49,12 @@
 }
 .wrap:has(.parent-gate) .card { margin-top: 0; }
 
-/* ─── نوار پیشرفت — آرام و بی‌عدد؛ در ارزیابی مخفی (پروتکل behavior.progress_visible) ─── */
 
 .play-progress {
   height: 12px;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: rgba(21, 62, 80, .26); /* ریل همیشه-دیده روی روشن و شب (ممیزی ۱.۲۵.۴۱) */
+  background: rgba(21, 62, 80, .26);
   overflow: hidden;
   box-shadow: inset 0 1px 2px rgba(21, 62, 80, .12);
 }
@@ -83,7 +69,6 @@
 
 .play-root[data-mode='assessment'] .play-progress { visibility: hidden; }
 
-/* ─── صحنه — قلب پنج‌شِمال ─── */
 
 .play-stage {
   flex: 1;
@@ -104,8 +89,6 @@
 
 .play-stage--quiet { cursor: default; }
 
-/* شِمال اجرای اصلی: خنثی و متمرکز — هیچ نشانهٔ نمره/دکمه/بازخورد ندارد؛
-   هالهٔ گرم ملایم پشت محرک (ایستا، بی‌فلاش) حس صحنهٔ بازی می‌دهد */
 .play-stage--main {
   position: relative;
   overflow: hidden;
@@ -122,17 +105,14 @@
   pointer-events: none;
 }
 
-/* شِمال آموزش: کارت راهنمای ملایم */
 .play-stage--teach {
   background: var(--p-white);
 }
 
-/* شِمال پایان: بستن محترمانه */
 .play-stage--end {
   background: var(--p-white);
 }
 
-/* ─── محرک — مقیاس سن‌محور از پروتکل (٪ قطر کوچک ویوپورت) ─── */
 
 .play-svg {
   width: min(calc(var(--stim-scale) * 1vmin), 220px);
@@ -140,13 +120,11 @@
   display: block;
 }
 
-/* اجرای اصلی: محرک قلب صفحه است — کمی درشت‌تر + عمق نرم */
 .play-stage--main .play-svg {
   width: min(calc(calc(var(--stim-scale) + 4) * 1vmin), 240px);
   filter: drop-shadow(0 8px 16px rgba(21, 62, 80, .16));
 }
 
-/* ─── متن‌ها ─── */
 
 .play-line {
   font-size: 18px;
@@ -161,7 +139,6 @@
   margin: 0;
 }
 
-/* بج گام آموزش («قدم ۱ از ۳») — یادآور ملایم، نه شمارندهٔ فشار */
 .play-step-badge {
   display: inline-block;
   font-size: 13px;
@@ -173,9 +150,6 @@
   margin-bottom: 4px;
 }
 
-/* ─── کارت INTRO — بسته‌بندی معرفی بازی (G3/۱.۲۵.۳۷): نام درشت + قانون + دکمهٔ بزرگ ───
-   فقط شِمال آموزش؛ ارزیابی هرگز این کارت را نمی‌بیند (دستورالعمل ثابت کوتاه — C1).
-   ایستا؛ هیچ قالب کلیدی و هیچ انیمیشن CSS — ورود از fx.popIn با گارد کاهش‌جنبش. */
 
 .play-intro__name {
   font-size: 26px;
@@ -199,12 +173,11 @@
   box-shadow: 0 10px 24px rgba(21, 62, 80, .18);
 }
 
-/* ─── دکمه‌ها و گزینه‌ها — هدف لمسی سخاوتمند ─── */
 
 .play-btn {
   display: block;
   width: 100%;
-  min-height: 64px; /* هدف لمسی سخاوتمند — کاردرمانگر §۹ */
+  min-height: 64px;
   border: 0;
   border-radius: 14px;
   background: var(--p-navy);
@@ -248,9 +221,6 @@
 
 .play-option:active { transform: scale(.97); border-color: var(--p-teal); }
 
-/* ─── حباب بازخورد — شناور بالای صحنه، جایی که نگاه کودک است (۱.۲۵.۲۱):
-   دیگر در جریان صفحه و زیر صحنه نیست — ظاهرشدنش هیچ چیدمانی را نمی‌لرزاند؛
-   فقط تمرین؛ ارزیابی هرگز حباب ندارد. دو لحن با ورود فنری از fx.js ─── */
 
 .play-bubble {
   position: fixed;
@@ -273,7 +243,7 @@
 .play-bubble--ok {
   background: var(--p-white);
   color: var(--p-navy);
-  border: 2px solid rgba(228, 170, 70, .45); /* هالهٔ Amber موفقیت */
+  border: 2px solid rgba(228, 170, 70, .45);
 }
 
 .play-bubble--calm {
@@ -284,7 +254,6 @@
 
 .play-bubble[hidden] { display: none; }
 
-/* ─── پیل استریک — نقاط عطف پشت‌سرهم؛ بی‌رقارت و آرام ─── */
 
 .play-pill {
   position: fixed;
@@ -304,7 +273,6 @@
 
 .play-pill[hidden] { display: none; }
 
-/* ─── ذرات و ستارهٔ پران — بی‌اثر برای لمس؛ با کاهش‌جنبش اصلاً ساخته نمی‌شوند ─── */
 
 .play-fx-bit {
   position: fixed;
@@ -330,8 +298,6 @@
   stroke-width: 6;
 }
 
-/* ─── سبد ستاره — فقط حالت تمرین (پروتکل behavior.star_basket) ───
-   شمارش مثبت بی‌رقارت: هر ۵ ستاره یک تشویق آرام؛ در ارزیابی کلاً غایب است. */
 
 .play-basket {
   position: fixed;
@@ -360,10 +326,6 @@
   stroke-width: 1.5;
 }
 
-/* ─── جادهٔ عددها (۱.۲۵.۲۸) — بازی خط عددی ───
-   ریل Teal، چیپ عدد Amber با جوهر Navy، نشان حدس Amber و نشان حقیقت Teal —
-   هدف لمسی جاده ≥۷۶px (§۹)؛ هیچ انیمیشن CSS — جنبش نشان‌ها از fx.popIn می‌آید.
-   دو نشانهٔ رنگ + مکان برای کوررنگ؛ داخل جاده dir=ltr (۰ همیشه چپ، کتاب درسی). */
 .play-numline {
   width: 100%;
   max-width: 430px;
@@ -397,7 +359,7 @@
 .play-numline__road {
   position: relative;
   width: 100%;
-  height: 78px; /* هدف لمسی سخاوتمند ≥۶۴px — کل جاده لمس‌پذیر است */
+  height: 78px;
   touch-action: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -437,7 +399,6 @@
   color: var(--p-soft);
 }
 
-/* نشان‌ها — دایرهٔ حدس روی ریل می‌نشیند؛ حقیقت حلقهٔ Teal دور جای درست */
 .play-numline__mark {
   position: absolute;
   width: 22px;
@@ -464,27 +425,18 @@
 
 .play-numline__mark[hidden] { display: none; }
 
-/* ─── تبلت افقی: صحنه وسط می‌ماند و حاشیهٔ مرده روی محتوا اثر نمی‌گذارد ─── */
 @media (min-width: 700px) and (orientation: landscape) {
   .play-root { max-width: 640px; margin: 0 auto; width: 100%; }
   .play-stage { min-height: 320px; }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   دو نما (۱.۲۵.۴۵) — قفل جهت حذف شد؛ عمودی و افقی هر دو اجرای واقعی‌اند.
-   پوشش «گوشی را بچرخان» و گیت آن کامل برداشته شد — روی موبایل جواب نداد.
-   مکث فقط از پنهان‌شدن برگه می‌آید (سمت session.js). قواعد §۹ دست‌نخورده:
-   کف لمس، بدون فلاش.
-   ═══════════════════════════════════════════════════════════════ */
 
-/* عمودی — صحنه بلندتر و حاشیهٔ مرده کمتر (قبلاً ۷۸vh بود) */
 @media (orientation: portrait) {
   .wrap:has(#play-root) { max-width: none; padding: 12px 10px 20px; }
   .play-root { min-height: 88vh; }
   .play-stage { min-height: 340px; }
 }
 
-/* افقی — کلاف تمام‌صفحه؛ صحنه قلب صفحه؛ حاشیهٔ مرده ممنوع */
 @media (orientation: landscape) {
   .wrap:has(#play-root) { max-width: none; padding: 8px 12px 10px; }
   .play-root {
@@ -495,28 +447,21 @@
     gap: 8px;
   }
   .play-stage { min-height: 0; padding: 12px 16px; }
-  /* محرک عام — در افقی بزرگ‌تر ولی کران‌دار */
   .play-stage--main .play-svg { width: min(calc(calc(var(--stim-scale) + 8) * 1vmin), 300px); }
-  /* گزینه‌ها — در افقی کنار هم؛ کف لمس بلندتر */
   .play-options { max-width: min(94%, 760px); flex-direction: row; flex-wrap: wrap; }
   .play-option { flex: 1 1 220px; min-height: 92px; }
   .play-btn { min-height: 64px; }
-  /* خط عددی — جاده کشیده‌تر می‌شود */
   .play-numline { max-width: min(94%, 780px); }
   .play-numline__road { height: 92px; }
-  /* سبد و پیل و حباب — بیرون از میدان بازی می‌مانند */
   .play-bubble { top: 8px; max-width: min(60vw, 520px); padding: 10px 16px; font-size: 15px; }
   .play-pill { top: 6px; }
   .play-basket { bottom: 8px; inset-inline-start: 10px; }
 }
 
-/* افقی و دسکتاپ هر دو: دکمهٔ تمام‌عرض از قانون بیرون می‌آید تا با گزینه‌ها هم‌سطر شود */
 @media (orientation: landscape) {
   .play-scan__confirm { width: auto; align-self: center; }
 }
 
-/* افقیِ کوتاه — گوشی موبایل (ارتفاع ≤۵۰۰px): قواعد فشرده؛ هیچ محتوایی بریده نمی‌شود.
-   یافتهٔ ممیزی ۱.۲۵.۴۱: کارت‌های آموزش/تمرین از ارتفاع ۳۹۰ بیرون می‌زدند. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-root { gap: 6px; }
   .play-stage { padding: 10px 14px; gap: 8px; overflow-y: auto; }
@@ -545,8 +490,6 @@
   .play-basket { min-height: 42px; padding: 4px 12px; bottom: 6px; }
 }
 
-/* افقیِ کوتاه روی پوسته‌های G7 — هم‌ارجاع با قاعدهٔ پوسته (.play-skin--kind) تا
-   اندازه‌های پوسته در ارتفاع ۳۹۰ هم فرو کاسته شوند و هیچ محتوایی زیر لبه نرود */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-root.play-skin--stroop .play-stroop__word { font-size: clamp(32px, 9vmin, 54px); padding: 4px 14px 8px; }
   .play-root.play-skin--stroop .play-option.play-stroop__opt { min-height: 60px; }
@@ -565,11 +508,6 @@
   .play-root.play-skin--numline .play-numline__chip { font-size: 32px; min-width: 76px; }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G8/۱.۲۵.۴۸ — دو بازی حافظهٔ دنباله‌ای: صدف‌های جادویی (corsi) و
-   حباب‌های عدد (span) — ساختار پایهٔ مشترک؛ هنر پوسته در skins/.
-   هدف لمسی ≥۶۴px (§۹)؛ بی‌فلاش؛ جنبش فقط ترنزیشن ملایم.
-   ═══════════════════════════════════════════════════════════════ */
 .play-corsi, .play-span {
   display: flex;
   flex-direction: column;
@@ -594,7 +532,6 @@
   text-align: center;
 }
 
-/* ─── صدف‌های جادویی — شبکهٔ ۳×۳؛ همیشه کامل داخل کادر ─── */
 .play-corsi__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -627,10 +564,8 @@
 .play-corsi__tile--picked .play-corsi__shell-body { fill: var(--corsi-picked, #BFE3D2); transform: scale(.96); }
 .play-corsi__tile--truth .play-corsi__shell-body { fill: var(--corsi-truth, #F3CE8B); }
 .play-corsi__tile--truth .play-corsi__pearl { fill: var(--p-amber); }
-/* در فاز پخش دنباله، صدف‌ها هنوز دکمهٔ فعال نیستند — نشانهٔ بصری آرام */
 .play-corsi__grid:not(.play-corsi__grid--recall) .play-corsi__tile { cursor: default; }
 
-/* ─── هم‌صداها (۱.۲۵.۵۲) — شبکهٔ ۲×۲ دوستان؛ ساختار پایه؛ هنر پوسته در skins/ ─── */
 .play-simon {
   display: flex;
   flex-direction: column;
@@ -689,26 +624,20 @@
   stroke: var(--p-navy);
   transition: stroke .18s ease;
 }
-/* رنگ هر دوست از پوسته می‌آید (—buddy-0..3)؛ پیش‌فرض‌های امن خنثی‌اند */
 .play-simon__pad--0 .play-simon__body { fill: var(--simon-buddy-0, #E0605E); }
 .play-simon__pad--1 .play-simon__body { fill: var(--simon-buddy-1, #3E9C93); }
 .play-simon__pad--2 .play-simon__body { fill: var(--simon-buddy-2, #8A6FD1); }
 .play-simon__pad--3 .play-simon__body { fill: var(--simon-buddy-3, #E9A13B); }
-/* نور گرفتن — دوست «آواز» می‌خواند: روشن و کمی بزرگ */
 .play-simon__pad--lit .play-simon__body { filter: brightness(1.35) drop-shadow(0 0 12px var(--simon-glow, #FFE2A8)); transform: scale(1.07); }
-/* انتخاب کودک — کمی جمع‌تر؛ بازخورد لمسی آرام */
 .play-simon__pad--picked .play-simon__body { filter: brightness(.88); transform: scale(.95); }
-/* نشان حقیقت — حلقهٔ طلایی آموزش */
 .play-simon__pad--truth .play-simon__body { filter: brightness(1.12) drop-shadow(0 0 8px var(--simon-truth, #F3CE8B)); }
 .play-simon__pad--truth {
   outline: 3px solid var(--simon-truth, #F3CE8B);
   outline-offset: 2px;
   border-radius: 22px;
 }
-/* در فاز پخش دنباله، دوستان هنوز دکمهٔ فعال نیستند — نشانهٔ بصری آرام */
 .play-simon__grid:not(.play-simon__grid--recall) .play-simon__pad { cursor: default; }
 
-/* ─── حباب‌های عدد — حباب نمایش + فانوس ─── */
 .play-span__stage {
   position: relative;
   display: flex;
@@ -735,12 +664,11 @@
   opacity: 0;
   transform: scale(.82);
   transition: opacity .18s ease, transform .18s ease;
-  direction: ltr; /* عددهای لاتین — مطابق جادهٔ عددها */
+  direction: ltr;
 }
 .play-span__bubble--show { opacity: 1; transform: scale(1); }
 .play-span__bubble--wait { opacity: .35; border-style: dashed; }
 
-/* نوار ورود — اسلات‌های خالی/پر */
 .play-span__entry {
   display: flex;
   gap: 8px;
@@ -765,7 +693,6 @@
 .play-span__slot--filled { border-style: solid; background: rgba(255, 255, 255, .55); }
 .play-span__slot--truth { border-style: solid; background: rgba(243, 206, 139, .8); }
 
-/* صفحه‌کلید بزرگ — ۴×۳؛ ورود ≥۶۴px (§۹)؛ تا فاز ورود پنهان */
 .play-span__pad {
   display: grid;
   grid-template-columns: repeat(3, minmax(72px, 96px));
@@ -795,13 +722,11 @@
 .play-span__timer > span, .play-corsi__timer > span { display: block; height: 100%; width: 100%; border-radius: 999px; background: var(--p-amber); }
 .play-corsi__timer { width: 100%; max-width: 340px; height: 10px; border-radius: 999px; background: rgba(21, 62, 80, .18); overflow: hidden; }
 
-/* نمونه‌های آموزش/پیش‌نمایش — نسخهٔ سبک بدون نوار پنجره */
 .play-corsi--sample .play-corsi__grid { max-width: 260px; }
 .play-span--sample .play-span__stage { min-height: 120px; }
 .play-span--sample .play-span__pad { display: none; }
 .play-span--sample .play-span__pad--hidden { display: none; }
 
-/* افقیِ کوتاه (ارتفاع ≤۵۰۰px) — فشرده بدون برش */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-corsi, .play-span { gap: 6px; }
   .play-corsi__grid { max-width: 240px; }
@@ -814,16 +739,12 @@
   .play-span__pad { grid-template-columns: repeat(3, minmax(60px, 84px)); }
 }
 
-/* هیچ انیمیشنی تندتر از ۳ هرتز وجود ندارد؛ با کاهش‌جنبش همه‌چیز ایستا می‌شود */
 @media (prefers-reduced-motion: reduce) {
   .play-progress__bar { transition: none; }
   .play-stage, .play-btn, .play-option, .play-basket { transition: none; animation: none; }
   .play-fx-bit, .play-fx-star { display: none; }
 }
 
-/* ─── ردیف ستارهٔ مرحله (۱.۲۵.۲۲) — مسیر پیشرفت فقط-تمرین ───
-   نشانه‌گذاری از fx.starRow؛ جنبش روشن‌شدن هم از fx.popStars می‌آید —
-   این‌جا فقط شکل ایستا تعریف می‌شود (گیت لایهٔ حسی: جنبش فقط از fx). */
 .play-stars {
   display: flex;
   gap: 8px;
@@ -843,8 +764,6 @@
   stroke-linejoin: round;
 }
 
-/* ستارهٔ خاموش = حفرهٔ خالی — روی کارت کرم و شبِ پوسته‌ها هرگز «ستارهٔ گرفته‌شده» خوانده نمی‌شود
-  (رفع P2 ممیزی فازها: کودک تازه با بهترین ۰ نباید ۳ ستارهٔ پُر ببیند) */
 .play-stars__star:not(.play-stars__lit) path {
   fill: transparent;
 }
@@ -853,9 +772,6 @@
   fill: var(--p-amber);
 }
 
-/* ─── حملهٔ جاسوس‌ها (۱.۲۵.۳۰) — نوع scan؛ حس عدی در صحنه، آرامش در گفتار (§۲) ───
-   پوستهٔ شب: Navy عمیق + حاشیهٔ آژیر ایستا (بدون فلاش و پالس — §۹).
-   ربات‌ها وکتور درون‌کدند (kinds/scan.js)؛ گوی آنتن قرمز = بعد حواس‌پرتی یگانه. */
 .play-stage--scan {
   background: linear-gradient(180deg, #0E2A3A 0%, #153E50 68%, #1B4A5C 100%);
   box-shadow: inset 0 0 0 3px rgba(217, 108, 108, 0.55), inset 0 0 0 6px rgba(21, 62, 80, 0.9);
@@ -906,21 +822,18 @@
 
 .play-scan__bot { width: 100%; height: auto; display: block; }
 
-/* گرفتن ربات — حلقهٔ کهربایی؛ لمس دوباره = پس گرفتن */
 .play-scan__tile--catch {
   border-color: var(--p-amber);
   background: #FDF6E7;
   box-shadow: 0 0 0 3px rgba(228, 170, 70, 0.35), 0 4px 10px rgba(21, 62, 80, 0.25);
 }
 
-/* جاسوس جامانده — نشان حقیقت پس از پاسخ آموزشی؛ خط‌چین قرمز آرام، ایستا */
 .play-scan__tile--miss {
   border-color: #D96C6C;
   border-style: dashed;
   background: #FBEAEA;
 }
 
-/* نوار زمان موج — خط لبهٔ پایین؛ فقط عرض از JS inline تنظیم می‌شود (بدون keyframes — §۹) */
 .play-scan__timer {
   width: min(72%, 320px);
   height: 10px;
@@ -936,7 +849,6 @@
   background: linear-gradient(90deg, var(--p-amber) 0%, #D96C6C 100%);
 }
 
-/* دکمهٔ گزارش — از .play-btn ارث می‌برد (کف ۶۴px گیت)؛ رنگ آژیر ملایم */
 .play-scan__confirm {
   min-width: 180px;
   background: var(--p-amber);
@@ -952,17 +864,7 @@
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   css-fragment.css — «حقه‌باز رنگ‌ها» (نوع stroop) — ۱.۲۵.۳۲ — ۱۴۰۵/۰۸/۱۷
-   فقط کلاس‌های خودِ این بازی — الگوی .play-stage--scan در play.css.
-   پوستهٔ عدی: غار شبِ بنفش-نیلی + حاشیهٔ هشدار ایستا (بدون فلاش/پالس — §۹)؛
-   حس عدی فقط در صحنه است، گفتار روبه‌کودک آرام می‌ماند (§۲).
-   انیمیشن CSS ممنوع — جنبش فقط از fx.js؛ prefers-reduced-motion همه را خاموش می‌کند.
-   کف لمس گزینه‌ها ≥۶۴px (§۹)؛ هیچ دارایی بیرونی — همهٔ گرافیک SVG درون‌کد است.
-   ═══════════════════════════════════════════════════════════════ */
 
-/* ─── پوستهٔ عدی — غار حقه‌باز: شب بنفش-نیلی + حاشیهٔ هشدار ایستا ───
-   برنچ timedchoice این کلاس را روی صحنه می‌گذارد (همان الگوی play-stage--scan). */
 .play-stage--stroop {
   background: linear-gradient(180deg, #171031 0%, #2A1B4A 62%, #38255E 100%);
   box-shadow: inset 0 0 0 3px rgba(228, 170, 70, 0.55), inset 0 0 0 6px rgba(23, 16, 49, 0.9);
@@ -978,10 +880,8 @@
   width: 100%;
 }
 
-/* نمونهٔ آموزش — کوچک‌تر و بی‌لمس */
 .play-stroop--sample { max-width: 300px; gap: 10px; }
 
-/* ─── قاعده + حقه‌باز ─── */
 
 .play-stroop__trickrow {
   display: flex;
@@ -1008,8 +908,6 @@
   display: block;
 }
 
-/* ─── واژهٔ محرک — جوهر از استایل درون‌خطی (color) می‌آید ───
-   درشت و پرکنندهٔ صحنه؛ سایهٔ آرام برای خوانایی روی شب بنفش (ایستا). */
 .play-stroop__word {
   font-size: clamp(46px, 13vmin, 96px);
   font-weight: 700;
@@ -1020,9 +918,6 @@
   text-shadow: 0 3px 10px rgba(10, 6, 26, 0.45);
 }
 
-/* ─── گزینه‌ها — شبکهٔ لکه‌های رنگ ───
-   دکمه‌ها کلاس play-option را هم دارند (برنچ سشن روی همین کلاس کلیک می‌کند)؛
-   سلکتور دوتایی برای اولویتِ قطعی بر پایهٔ play.css. */
 .play-stroop__options {
   display: grid;
   grid-template-columns: repeat(var(--stroop-cols, 2), minmax(88px, 150px));
@@ -1037,7 +932,7 @@
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  min-height: 84px; /* هدف لمسی سخاوتمند ≥۶۴px — کاردرمانگر §۹ */
+  min-height: 84px;
   padding: 10px 8px 8px;
   border: 3px solid rgba(245, 240, 229, 0.28);
   border-radius: 16px;
@@ -1063,7 +958,6 @@
   color: var(--p-navy);
 }
 
-/* جواب درست نشان‌گذاری‌شده — فقط تمرین، پس از پاسخ؛ خط‌چین کهربایی آرام، ایستا */
 .play-option.play-stroop__opt.play-stroop__opt--truth {
   border-color: var(--p-amber);
   border-style: dashed;
@@ -1071,14 +965,11 @@
   box-shadow: 0 0 0 3px rgba(228, 170, 70, 0.3);
 }
 
-/* جای لمس کودک — اگر برنچ timedchoice کلاس picked بگذارد، آرام و ایستا روشن می‌شود */
 .play-option.play-stroop__opt.play-stroop__opt--picked {
   border-color: var(--p-teal);
   background: #FDF6E7;
 }
 
-/* ─── نوار پنجرهٔ پاسخ — خط لبهٔ پایین ───
-   فقط عرض از JS inline تنظیم می‌شود (بدون keyframes — §۹)؛ الگوی play-scan__timer. */
 .play-stroop__timer {
   width: min(72%, 320px);
   height: 10px;
@@ -1094,14 +985,12 @@
   background: linear-gradient(90deg, var(--p-amber) 0%, #D96C6C 100%);
 }
 
-/* کارت واژهٔ آموزش — پیش‌نمایش ایستا */
 .play-stroop__card {
   width: min(64vw, 230px);
   height: auto;
   display: block;
 }
 
-/* ─── تبلت افقی: صحنه پر می‌شود، حاشیهٔ مرده نمی‌ماند (§۲) ─── */
 @media (min-width: 700px) and (orientation: landscape) {
   .play-stroop { gap: 16px; }
   .play-stroop__word { font-size: clamp(56px, 15vmin, 118px); }
@@ -1114,7 +1003,6 @@
   .play-stroop__trickster { width: 64px; }
 }
 
-/* کاهش‌جنبش: همهٔ انتقال‌ها و فشارهای لمسی این بازی ایستا می‌شوند (§۹) */
 @media (prefers-reduced-motion: reduce) {
   .play-option.play-stroop__opt,
   .play-stroop__blob,
@@ -1124,13 +1012,6 @@
 }
 
 
-/* ─── گلهٔ فریبکار (۱.۲۵.۳۲) — نوع flanker؛ حس عدی در صحنه، آرامش در گفتار (§۲) ───
-   پوستهٔ شب دشت خاکستری-نیلی + ماه کامل وکتوری + حاشیهٔ هشدار ایستا
-   (بدون فلاش و پالس — §۹). گرگ‌ها وکتور درون‌کدند (kinds/flanker.js)؛
-   چشم کهربایی روشن = گرگ واقعی، قرمزِ محو = قلابی — بدون ترسناک بودن.
-   هیچ انیمیشن CSS — جنبش فقط از fx.js کلاینت؛ translateY جابه‌جایی ایستای
-   مرحلهٔ «د» است، نه جنبش. ردیف گرگ‌ها و دکمه‌ها با direction:ltr می‌شینند
-   تا اندیس‌های stim با ترتیب دیداری چپ→راست یکی بماند (مطابق فلانکر کلاسیک). */
 
 .play-stage--flanker {
   position: relative;
@@ -1160,7 +1041,6 @@
   padding: 0 8px;
 }
 
-/* آسمان شب — ماه کامل گوشهٔ صحنه؛ ایستا و بی‌اثر برای لمس */
 .play-flanker__sky {
   position: relative;
   width: 100%;
@@ -1181,7 +1061,7 @@
 }
 
 .play-flanker__row {
-  direction: ltr; /* گرگِ اندیس ۰ همیشه چپ‌ترین — هم‌تراز با stimSvg و فلانکر کلاسیک */
+  direction: ltr;
   width: 100%;
   display: flex;
   align-items: flex-end;
@@ -1193,10 +1073,9 @@
 .play-flanker__slot {
   flex: 0 1 clamp(56px, 14vw, 128px);
   min-width: 52px;
-  transform: translateY(var(--jit, 0px)); /* ایستا — فقط مقدار inline از بانک (مرحلهٔ د) */
+  transform: translateY(var(--jit, 0px));
 }
 
-/* گرگ واقعی — هالهٔ کهربایی نرم و ایستا؛ بدون پالس (§۹) */
 .play-flanker__slot--real {
   flex: 0 1 clamp(64px, 16vw, 148px);
   filter: drop-shadow(0 0 14px rgba(255, 196, 107, 0.35));
@@ -1206,7 +1085,6 @@
 
 .play-flanker__pack { width: 100%; max-width: 380px; height: auto; display: block; }
 
-/* نشانگر هدف — سه‌گوش کهربایی بالای گرگ وسط؛ نشانهٔ دوم برای کوررنگ و توجه ضعیف (۱.۲۵.۴۱) */
 .play-flanker__slot--real { position: relative; }
 .play-flanker__slot--real::after {
   content: '';
@@ -1218,7 +1096,6 @@
   border-bottom: 11px solid var(--p-amber);
 }
 
-/* افق دشت — نوار ایستای تیره زیر پنجه‌ها */
 .play-flanker__ground {
   width: 100%;
   max-width: 520px;
@@ -1227,7 +1104,6 @@
   background: linear-gradient(90deg, rgba(21, 27, 38, 0), rgba(21, 27, 38, 0.55) 30%, rgba(21, 27, 38, 0.55) 70%, rgba(21, 27, 38, 0));
 }
 
-/* نوار پنجرهٔ پاسخ — فقط عرض از JS inline تنظیم می‌شود (بدون keyframes — §۹) */
 .play-flanker__timer {
   width: min(72%, 320px);
   height: 10px;
@@ -1243,7 +1119,6 @@
   background: linear-gradient(90deg, var(--p-amber) 0%, #D96C6C 100%);
 }
 
-/* دو دکمهٔ درشت چپ/راست — کنار هم؛ «چپ» همیشه سمت چپ صفحه؛ کف لمس ≥۸۴px */
 .play-flanker__answers {
   direction: ltr;
   flex-direction: row;
@@ -1262,7 +1137,6 @@
 
 .play-flanker__arrow { width: 30px; height: 30px; flex: 0 0 auto; }
 
-/* نشان حقیقت — فقط تمرین، پس از پاسخ؛ ایستا و آرام */
 .play-flanker__slot--truth {
   filter: drop-shadow(0 0 18px rgba(255, 196, 107, 0.6));
 }
@@ -1273,7 +1147,6 @@
   box-shadow: 0 0 0 3px rgba(67, 140, 137, 0.3);
 }
 
-/* چیپ نمونهٔ آموزش — غیرلمسی؛ همان شکل دکمه‌ها */
 .play-flanker__demo {
   display: inline-flex;
   align-items: center;
@@ -1290,7 +1163,6 @@
   font-weight: 700;
 }
 
-/* تبلت افقی — محرک کل صحنه را پر می‌کند؛ حاشیهٔ مرده ممنوع (§۲) */
 @media (min-width: 700px) and (orientation: landscape) {
   .play-flanker__slot { flex-basis: clamp(96px, 12vw, 150px); }
   .play-flanker__slot--real { flex-basis: clamp(112px, 14vw, 170px); }
@@ -1307,9 +1179,6 @@
 }
 
 
-/* ─── خلاصهٔ پایان جلسه (۱.۲۵.۳۴ — اقتباس debrief بستهٔ jsPsych) ───
-   فقط مسیر تمرین؛ اعداد فارسی؛ بی‌رقارت — بدون مقایسه و بدون سرزنش (§۲).
-   هیچ انیمیشن و هیچ شمارش‌معکوس نیست — کارت ایستا (§۹) */
 .play-debrief {
   margin-top: 14px;
   padding: 12px 18px;
@@ -1335,14 +1204,6 @@
   .play-debrief { transition: none; }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   صحنهٔ دریایی (M2 مسترپرامپت / ۱.۲۵.۳۶ — راه A): سه لایهٔ عمق + حباب‌ها
-   فقط لحظه‌های تشریفاتی (معرفی/استراحت/کارت مرحله/پایان/تمرین)؛ در شِمال
-   اجرای اصلی هم display:none — آزمون هرگز صحنهٔ هنر نمی‌بیند (RT پاک).
-   صحنه ایستاست؛ همهٔ جنبش آرام محیطی از fx.sceneAmbient (WAAPI) می‌آید و
-   با کاهش‌جنبش خاموش می‌شود — این بلوک هیچ قالب کلیدی و هیچ انیمیشن CSS ندارد.
-   ترتیب رنگ‌آمیزی: صحنه z=0 زیر محتوا (z=1)؛ لایه‌ها بی‌متن و aria-hidden.
-   ═══════════════════════════════════════════════════════════════ */
 
 .play-scene {
   position: absolute;
@@ -1353,24 +1214,18 @@
   pointer-events: none;
 }
 
-/* محتوای شِمال‌های تشریفاتی همیشه یک لایه بالای صحنه می‌نشیند */
 .play-stage--teach > *, .play-stage--end > * { position: relative; z-index: 1; }
 .play-stage--teach > .play-scene, .play-stage--end > .play-scene { position: absolute; z-index: 0; }
 
-/* کمربند و بند — اجرای اصلی/ارزیابی هرگز صحنه نمی‌بیند حتی اگر نشست باقی مانده باشد */
 .play-stage--main .play-scene { display: none; }
 
-/* دکور مینیمال (۱.۲۵.۴۱) — حباب‌های نرم + قهرمان گوشه‌نشین؛ مرجان/بستر شنی/جلبک
-   حذف شدند (ممیزی اسکرین‌شات: عامل حس «بهم‌ریخته») */
 .play-scene__bubbles { position: absolute; inset: 0; color: var(--p-teal); opacity: .5; }
 
 .play-scene__bubble { position: absolute; }
-/* سه‌کوشهٔ امن — هیچ حبابی وسط کادر که جای متن و محرک است نمی‌نشیند */
 .play-scene__bubble--0 { left: 7%; bottom: 9%; }
 .play-scene__bubble--1 { left: 20%; bottom: 20%; }
 .play-scene__bubble--2 { right: 7%; bottom: 10%; }
 
-/* قهرمان صحنه — گوشه‌نشین و کاملاً داخل کادر؛ سایهٔ زمین زیرش */
 .play-scene__hero {
   position: absolute;
   right: 6%;
@@ -1390,32 +1245,18 @@
 }
 .play-scene__hero > svg { width: 96px; height: 99px; }
 
-/* رد پای دزد — میدان پر از گره است؛ قهرمان با گره‌ها برخورد می‌کند — حذف */
 
-/* کارت باریک — قهرمان کوچک‌تر تا با متن برخورد نکند */
 @media (max-width: 700px) {
   .play-scene__hero > svg { width: 72px; height: 74px; }
   .play-scene__hero { right: 5%; bottom: 7%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* صحنه ایستاست به‌صورت پیش‌فرض؛ جنبش‌های WAAPI در fx گارد می‌شوند —
-     این‌جا فقط اطمینان: هیچ گذاری CSS روی عناصر صحنه نماند */
   .play-scene, .play-scene svg { transition: none; }
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   «آلبوم خرچنگ» (ن‌پشت همسانی دیداری / نوع nback) — ۱.۲۵.۴۰ — ۱۴۰۵/۰۸/۱۷
-   فقط کلاس‌های خودِ این بازی — الگوی .play-stage--stroop/.play-stage--flanker.
-   پوستهٔ آلبوم دریایی: سبز-فیروزهٔ عمق دریا با قاب کرمِ دفترچه (ایستا) —
-   حس عدی فقط در صحنه است، گفتار روبه‌کودک آرام می‌ماند (§۲).
-   جنبش CSS ممنوع — همهٔ جنبش از fx.js با گارد کاهش‌جنبش می‌آید؛
-   بلوک کاهش‌جنبش این بازی فقط گذارها را خاموش می‌کند.
-   کف لمس دکمه‌های حکم ≥۶۴px (§۹)؛ هیچ دارایی بیرونی — ماهی‌ها SVG درون‌کد.
-   ═══════════════════════════════════════════════════════════════ */
 
-/* ─── پوستهٔ آلبوم دریایی — برنچ timedchoice کلاس 'play-stage--' + item.type می‌گذارد ─── */
 .play-stage--nback {
   background: linear-gradient(180deg, #0C3A40 0%, #135157 58%, #1D6862 100%);
   box-shadow: inset 0 0 0 3px rgba(245, 240, 229, 0.38), inset 0 0 0 8px rgba(9, 42, 47, 0.85);
@@ -1431,11 +1272,9 @@
   width: 100%;
 }
 
-/* نمونهٔ آموزش — کوچک‌تر و بی‌لمس */
 .play-nback--sample { max-width: 320px; gap: 10px; }
 .play-nback--practice { max-width: 420px; gap: 12px; }
 
-/* ─── قاعدهٔ بازی ─── */
 
 .play-nback__prompt {
   font-size: 15px;
@@ -1447,9 +1286,6 @@
   max-width: 420px;
 }
 
-/* ─── صفحهٔ آلبوم — قاب کرم + عکس ماهی + برچسب پلهٔ n ───
-   قاب دفترچه‌وار ایستاست تا کودک «عکس در آلبوم» را ببیند؛ هیچ حرکتی ندارد
-   تا RT از لحظهٔ نمایش پاک بماند (پاپ ورود از fx پس از مُهر نمایش می‌آید). */
 .play-nback__album {
   display: flex;
   flex-direction: column;
@@ -1477,12 +1313,8 @@
   padding: 3px 14px;
 }
 
-/* نسخهٔ نمایشی قدم آموزش — بی‌سایه و بی‌لمس */
 .play-nback__album--demo { box-shadow: none; }
 
-/* ─── نوار یادآوری تمرین — جفت عکس «قدم عقب ← امروز» روبه‌کودک پیدا ───
-   مقایسه در تمرین خودِ قانون آموزشی است، نه کلید بانک؛ به همین دلیل
-   این صحنه فقط در تمرین تعاملی می‌آید و هرگز در آزمون. */
 .play-nback__memo {
   display: flex;
   align-items: center;
@@ -1517,9 +1349,6 @@
 
 .play-nback__memo-arrow { width: 30px; height: auto; flex: 0 0 auto; }
 
-/* ─── دو دکمهٔ ثابت حکم — «همان است / فرق دارد» ───
-   دکمه‌ها کلاس play-option را هم دارند (برنچ سشن روی همین کلاس لمس می‌گیرد)؛
-   سلکتور دوتایی برای اولویتِ قطعی بر پایهٔ play.css. */
 .play-nback__answers {
   display: flex;
   gap: 12px;
@@ -1529,7 +1358,7 @@
 
 .play-option.play-nback__opt {
   min-width: 132px;
-  min-height: 84px; /* هدف لمسی سخاوتمند ≥۶۴px — کاردرمانگر §۹ */
+  min-height: 84px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1549,7 +1378,6 @@
 
 .play-nback__optname { font-weight: 700; }
 
-/* جواب درست نشان‌گذاری‌شده — فقط تمرین، پس از پاسخ؛ خط‌چین کهربایی آرام، ایستا */
 .play-option.play-nback__opt.play-nback__opt--truth {
   border-color: var(--p-amber);
   border-style: dashed;
@@ -1557,13 +1385,11 @@
   box-shadow: 0 0 0 3px rgba(228, 170, 70, 0.3);
 }
 
-/* جای لمس کودک — اگر برنچ timedchoice کلاس picked بگذارد، آرام و ایستا روشن می‌شود */
 .play-option.play-nback__opt.play-nback__opt--picked {
   border-color: var(--p-teal);
   background: #FDF6E7;
 }
 
-/* دکمهٔ نمایشی قدم آموزش — بی‌لمس و ایستا */
 .play-nback__demo {
   min-width: 132px;
   min-height: 64px;
@@ -1579,8 +1405,6 @@
   font-weight: 700;
 }
 
-/* ─── نوار پنجرهٔ پاسخ — خط لبهٔ پایین ───
-   فقط عرض از JS inline تنظیم می‌شود (بدون keyframes — §۹)؛ الگوی play-stroop__timer. */
 .play-nback__timer {
   width: min(72%, 320px);
   height: 10px;
@@ -1596,7 +1420,6 @@
   background: linear-gradient(90deg, var(--p-amber) 0%, #D96C6C 100%);
 }
 
-/* ─── تبلت افقی: صحنه پر می‌شود، حاشیهٔ مرده نمی‌ماند (§۲) ─── */
 @media (min-width: 700px) and (orientation: landscape) {
   .play-nback { gap: 18px; }
   .play-nback__fish { width: min(40vmin, 300px); }
@@ -1605,14 +1428,12 @@
   .play-option.play-nback__opt { min-height: 92px; min-width: 168px; font-size: 21px; }
 }
 
-/* موبایل باریک — کارت‌های یادآوری کوچک‌تر تا ردیف نشکند */
 @media (max-width: 380px) {
   .play-nback__memo-fish { width: 88px; }
   .play-nback__memo-arrow { width: 22px; }
   .play-option.play-nback__opt { min-width: 112px; font-size: 17px; }
 }
 
-/* کاهش‌جنبش: گذارهای این بازی ایستا می‌شوند (§۹) — جنبش اصلی از پیش در fx گارد است */
 @media (prefers-reduced-motion: reduce) {
   .play-option.play-nback__opt,
   .play-nback__album,

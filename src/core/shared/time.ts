@@ -1,5 +1,3 @@
-// زمان‌شناسی سامانه — همه‌چیز تهران‌محور: ذخیره ISO UTC و محاسبهٔ «روز» با آفست ثابت +3:30.
-// تبدیل جلالی هم همین‌جاست (جدول BREAKS)؛ معادل فرانت در format.js است — دست یکی را دادی، دیگری را هم بده.
 import { TEHRAN_OFFSET_MINUTES } from './constants';
 
 const TEHRAN_OFFSET_MS = TEHRAN_OFFSET_MINUTES * 60 * 1000;
@@ -53,11 +51,6 @@ export function tehranTimeLabel(isoUtc: string): string {
   return `${pad2(tehran.getUTCHours())}:${pad2(tehran.getUTCMinutes())}`;
 }
 
-/**
- * ۱.۲۷.۱۴ — بازهٔ UTC معادل یک پنجرهٔ دقیقه‌محور تهران (بلوک نوبت سنجش): ymd + دقیقهٔ
- * شروع/پایان از نیمه‌شب تهران → دو لَحظهٔ ISO UTC. با آفست ثابت +3:30 (هم‌قرارداد
- * tehranDayRange — سامانه DST ندارد). مصرف: تداخل نوبت با بلوک سنجش + آزمون واحد.
- */
 export function tehranMinuteWindow(ymd: string, fromMinute: number, toMinute: number): { start: string; end: string } {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
     throw new Error(`INVALID_DATE: ${ymd}`);
@@ -181,8 +174,8 @@ export function jalaliToGregorianYmd(jy: number, jm: number, jd: number): string
 }
 
 export function iranianWeekdayOfYmd(ymd: string): number {
-  const ms = new Date(`${ymd}T12:00:00.000Z`).getTime() + TEHRAN_OFFSET_MS; // ظهر → امن
-  const jsDay = new Date(ms).getUTCDay(); // 0=Sun … 6=Sat
+  const ms = new Date(`${ymd}T12:00:00.000Z`).getTime() + TEHRAN_OFFSET_MS;
+  const jsDay = new Date(ms).getUTCDay();
   return (jsDay + 1) % 7;
 }
 
@@ -205,16 +198,12 @@ export function jalaliFullLabel(ymd: string): string {
   return `${WEEKDAY_NAMES_FA[iranianWeekdayOfYmd(ymd)]} ${jalaliLabel(ymd)}`;
 }
 
-/** سال تحصیلی مهر-محور: مهر ۱۴۰۴ تا شهریور ۱۴۰۵ = سال تحصیلی ۱۴۰۴.
- *  منبع یگانهٔ جریان پذیرش (لیست انتظار/سنجش/معرفی/نتیجهٔ ارزیابی) — آینهٔ همان تابع در
- *  clearbook/pure.ts که دفتر بالینی از آن استفاده می‌کند؛ اینجا برای کل shared در دسترس است. */
 export function schoolYearOfYmd(ymd: string): number {
   const [gy, gm, gd] = ymd.split('-').map(Number);
   const j = toJalaliParts(gy, gm, gd);
   return j.jm >= 7 ? j.jy : j.jy - 1;
 }
 
-/** سال تحصیلیِ «الان» به وقت تهران — مقدار پیش‌فرض ستون academic_year جریان پذیرش */
 export function currentSchoolYear(now: Date = new Date()): string {
   return String(schoolYearOfYmd(tehranTodayYmd(now)));
 }

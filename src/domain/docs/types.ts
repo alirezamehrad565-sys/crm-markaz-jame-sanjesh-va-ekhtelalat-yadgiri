@@ -4,10 +4,7 @@ import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
 
-// ─── نمون‌برگ‌ها و اسناد خام: انواع ماژول ───
 
-// دسته‌بندی جدید مرکز (به ترتیب منو): سنجش، اختلالات، حسابداری، بازدیدها،
-// تابلو/مُهر/پوستر، آیین‌نامه‌ها، سایر — نگاشت داده‌های قدیمی: مایگریشن 0074
 export const DOC_CATEGORIES = ['sanjesh', 'ekhtelalat', 'hesabdari', 'bazdidha', 'tablo_mohr_poster', 'ayinnameha', 'other'] as const;
 
 export type DocCategory = (typeof DOC_CATEGORIES)[number];
@@ -17,7 +14,7 @@ export interface DocFileMeta {
   filename: string;
   mime: string;
   size: number;
-  uploadedAt: string; // ۱.۱۲.۰ — زمان بارگذاری هر فایل (تفکیک ردیف‌های هم‌نام؛ ریشهٔ «دانلود فایل اشتباه»)
+  uploadedAt: string;
 }
 
 export interface DocRecord {
@@ -69,14 +66,12 @@ export interface DocsDeps {
 }
 
 export interface DocsService {
-  // اسناد
   list(opts: DocListOpts): Promise<{ items: DocRecord[]; hasMore: boolean }>;
   get(id: string): Promise<DocRecord | null>;
   create(input: NewDocInput, actor: AuthContext): Promise<DocRecord>;
   update(id: string, input: UpdateDocInput, actor: AuthContext): Promise<DocRecord>;
-  remove(id: string, actor: AuthContext): Promise<{ id: string }>; // حذف نرم — deleted_at
+  remove(id: string, actor: AuthContext): Promise<{ id: string }>;
 
-  // فایل‌های پیوست
   addFiles(id: string, files: DocFileBytesInput[], actor: AuthContext): Promise<DocRecord>;
   beginChunkedUpload(id: string, input: { filename: string; mimeType: string; size: number }, actor: AuthContext): Promise<{ fileId: string }>;
   putUploadChunk(id: string, fileId: string, seq: number, bytes: Uint8Array, actor: AuthContext): Promise<{ received: number }>;

@@ -1,22 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════
-   kinds/corsi.js — بازی «صدف‌های جادویی» (کرسی بلوک-تپینگ) — G8/۱.۲۵.۴۸
-   صدف‌های خلیج مروارید یکی‌یکی روشن می‌شوند؛ کودک همان ترتیب را لمس
-   می‌کند. اهرم سختی = طول دنباله (۲→۵) روی خود سرور (رجیستری/مرحله‌ها) —
-   این ماژول فقط نمایش است.
-   ماژول نمایش: شبکهٔ ۳×۳ صدف + پخش دنباله در session.js (فاز lit) +
-   فاز یادآوری کودک؛ پایان دنباله با پرشدن شمار صدف‌ها یا پنجرهٔ پاسخ
-   از stim.window_ms. نمره‌دهی فقط سمت سرور است؛ پاسخ {order} سرور
-   مقایسه می‌کند و کلید (item.correct) هرگز به این ماژول نمی‌رسد.
-   هیچ درخواست شبکه‌ای ندارد؛ بی‌صدا؛ جنبش فقط از fx (§۹).
-   پارادایم مرجع — Corsi Block-Tapping (Corsi 1972؛ Kessels و همکاران
-   ۲۰۰۰ — مرور استاندارد) — پیاده‌سازی اصیل و هم‌خانوادهٔ قرارداد
-   ماژول‌های نوع این سامانه؛ هیچ کد بیرونی کپی نشده است. گرافیک
-   وکتوری و همهٔ متن فارسی اصیل‌اند (بدون هیچ دارایی بیرونی).
-   ═══════════════════════════════════════════════════════════════ */
+const INK = '#153E50';
 
-const INK = '#153E50';   /* Navy دفترچهٔ وظیفه — خط جوهری صدف‌ها */
-
-/* جنبش تزئینی و صحنهٔ آموزش — همهٔ جنبش از fx با گارد کاهش‌جنبش؛ این ماژول هرگز مستقیم animate نمی‌کند */
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
@@ -31,24 +14,19 @@ function faNum(n) {
   return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }
 
-/** stim آیتم — ناسالم = شیء خالی */
 function stimOf(item) {
   return item && item.stim && typeof item.stim === 'object' ? item.stim : {};
 }
 
-/** دنبالهٔ صدف‌ها از stim — محرک عمومی بازی؛ ناسالم = خالی (markup امن می‌سازد) */
 export function seqOf(item) {
   const stim = stimOf(item);
   if (!Array.isArray(stim.seq)) return [];
   return stim.seq.map((v) => Number(v)).filter((v) => Number.isInteger(v) && v >= 0);
 }
 
-/** یک صدف وکتوری — کاسهٔ بستهٔ صدف با شیارهای شعاعی؛ حالت‌ها با کلاس CSS روشن می‌شوند */
 function shellSvg(idx) {
   return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    /* بدنهٔ بادبزنی صدف */
     '<path class="play-corsi__shell-body" d="M50 88 C28 88 12 72 12 52 C12 34 24 20 42 14 L46 12 C48 11 52 11 54 12 L58 14 C76 20 88 34 88 52 C88 72 72 88 50 88 Z"/>' +
-    /* شیارهای شعاعی — جوهر ناویر */
     '<g class="play-corsi__shell-ribs" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linecap="round">' +
       '<path d="M50 84 L50 18"/>' +
       '<path d="M38 82 C34 62 32 42 38 20"/>' +
@@ -56,12 +34,10 @@ function shellSvg(idx) {
       '<path d="M26 74 C24 56 26 38 34 22"/>' +
       '<path d="M74 74 C76 56 74 38 66 22"/>' +
     '</g>' +
-    /* مروارید کوچک گوشهٔ صدف — فقط برای جلوهٔ صحنه */
     '<circle class="play-corsi__pearl" cx="50" cy="66" r="7"/>' +
     '</svg>';
 }
 
-/** شبکهٔ ۳×۳ صدف‌ها — data-idx قرارداد session.js است (اندیس ۰..۸) */
 function gridHtml() {
   let html = '<div class="play-corsi__grid" aria-label="' + faNum(9) + ' صدف خلیج">';
   for (let i = 0; i < 9; i++) {
@@ -71,7 +47,6 @@ function gridHtml() {
   return html + '</div>';
 }
 
-/** کارت آزمون صدف‌ها — پرسش + شبکهٔ صدف + نوار پنجرهٔ پاسخ (فاز یادآوری روشن می‌شود) */
 export function corsiMarkup(item) {
   const stim = stimOf(item);
   const prompt = item.prompt && String(item.prompt).trim() !== '' ? esc(item.prompt) : DEFAULT_PROMPT;
@@ -84,7 +59,6 @@ export function corsiMarkup(item) {
     '</div>';
 }
 
-/** آغاز فاز یادآوری — بعد از پخش دنباله؛ پیام «نوبت توست» + نوار پنجره زنده می‌شود */
 export function corsiBeginRecall(stage, spanLen) {
   if (!stage) return;
   const status = stage.querySelector('.play-corsi__status');
@@ -93,7 +67,6 @@ export function corsiBeginRecall(stage, spanLen) {
   if (grid) grid.classList.add('play-corsi__grid--recall');
 }
 
-/** نشان حقیقت — دنبالهٔ درست از بازخورد سرور (CSV اندیس‌ها)؛ صدف‌ها به ترتیب درست نشان‌گذاری می‌شوند */
 export function corsiRevealTruth(item, stage, answerDisplay) {
   if (typeof answerDisplay !== 'string' || answerDisplay.trim() === '') return null;
   const idxs = answerDisplay.split(',').map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v >= 0);
@@ -105,13 +78,12 @@ export function corsiRevealTruth(item, stage, answerDisplay) {
     const el = stage.querySelector('.play-corsi__tile[data-idx="' + i + '"]');
     if (el && el.classList) {
       el.classList.add('play-corsi__tile--truth');
-      el.setAttribute('data-truth-order', String(order + 1)); // ترتیب نمایش برای دسترس‌پذیری/آموزش
+      el.setAttribute('data-truth-order', String(order + 1));
     }
   });
   return tiles[0];
 }
 
-/** مرکز شبکه برای انفجار ذرات موفقیت (fx.burstAt) */
 export function corsiResponsePoint(stage) {
   if (!stage || !stage.querySelector) return null;
   const el = stage.querySelector('.play-corsi__grid');
@@ -121,7 +93,6 @@ export function corsiResponsePoint(stage) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-/** SVG محرک برای پیش‌نمایش آموزش — دو صدف روشن (مهرهٔ قاعده) */
 export function stimSvg(stim) {
   const s = stim && typeof stim === 'object' ? stim : {};
   const a = Number.isInteger(s.a) && s.a >= 0 && s.a <= 8 ? s.a : 1;
@@ -139,9 +110,7 @@ export function stimSvg(stim) {
     '</div></div>';
 }
 
-/* ─── قدم‌های آموزش — ایستا؛ هیچ ردی از کلید بانک یا آیتم پروب ─── */
 
-/** سه قدم آموزش روبه‌کودک — hint شکل سروری دارد (hint.corsi.{label, stim:{a,b}})؛ ناسالم = پیش‌فرض امن */
 export function previewSteps(hint) {
   const h = hint && hint.corsi && typeof hint.corsi === 'object' ? hint.corsi : {};
   const rule = typeof h.label === 'string' && h.label.trim() !== '' ? h.label.trim() : DEFAULT_PROMPT;
@@ -155,15 +124,7 @@ export function previewSteps(hint) {
   ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   G8/۱.۲۵.۴۸ — کارت INTRO + تمرین تعاملی «تا موفقیت» (الگوی ن‌پشت):
-   دو قدم — نخست دنبالهٔ دو صدفی با نمایش هم‌زمان (قدم‌آموز)، بعد
-   دنبالهٔ دو صدفی با پخش واقعی یکی‌یکی. کارت‌های تمرین از پالت ثابت
-   ماژول‌اند و هیچ کلیدی ندارند؛ کلید آیتم‌های واقعی فقط سمت سرور
-   می‌ماند. ارزیابی هرگز تمرین تعاملی نمی‌بیند (C1).
-   ═══════════════════════════════════════════════════════════════ */
 
-/** کارت INTRO — نام + قانون یک‌خطی از راهنمای سرور؛ ناسالم = قانون امن ایستا */
 export const intro = {
   name: 'صدف‌های جادویی',
   rule: (hint) => {
@@ -183,14 +144,12 @@ const CORSI_PRACTICE = {
 
 const PRACTICE_WINDOW_MS = 20000;
 
-/** صحنهٔ تمرین — دکور پس‌زمینهٔ خلیج؛ جنبش از fx؛ بی‌اثر برای پاسخ */
 function decoratePractice(stage) {
   if (!stage) return;
-  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('corsi') })); // قهرمان این بازی — پوستهٔ اختصاصی G8
+  stage.insertAdjacentHTML('afterbegin', sceneMarkup('teach', { svg: kindHero('corsi') }));
   fx.sceneAmbient(stage);
 }
 
-/** لمس دو صدف مشخص به ترتیب — یا پنجرهٔ زمانی؛ خواب یدکی در هر دو مسیر cancel می‌شود */
 function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
   return new Promise((resolve) => {
     const tiles = Array.from(stage.querySelectorAll('.play-corsi__tile'));
@@ -200,7 +159,7 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
       if (done) return;
       done = true;
       tiles.forEach((b) => b.removeEventListener('pointerdown', onTap));
-      sleeper.cancel(); // خواب یدکی یتیم نمی‌ماند — قاعدهٔ پنجرهٔ گو/نوگو
+      sleeper.cancel();
       resolve(ok === true);
     };
     const onTap = (ev) => {
@@ -218,7 +177,6 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
   });
 }
 
-/** کارت تمرین — شبکهٔ صدف + پیام؛ حالت‌های روشن/انتخاب با کلاس */
 function practiceCardHtml(badge, line) {
   return (badge ? '<span class="play-step-badge">' + esc(badge) + '</span>' : '') +
     '<div class="play-corsi play-corsi--sample">' +
@@ -227,7 +185,6 @@ function practiceCardHtml(badge, line) {
     '</div>';
 }
 
-/** چشمک دو صدف پشت‌سرهم — پخش واقعی دنباله در تمرین؛ همهٔ صدف‌ها خاموش شروع می‌شوند */
 async function flashTwo(stage, a, b, sleeper) {
   for (const idx of [a, b]) {
     const tileEl = stage.querySelector('.play-corsi__tile[data-idx="' + idx + '"]');
@@ -238,21 +195,11 @@ async function flashTwo(stage, a, b, sleeper) {
   }
 }
 
-/** پاک‌کردن انتخاب‌ها برای تلاش دوباره */
 function resetPicks(stage) {
   if (!stage || !stage.querySelectorAll) return;
   stage.querySelectorAll('.play-corsi__tile--picked').forEach((el) => el.classList.remove('play-corsi__tile--picked'));
 }
 
-/**
- * تمرین تعاملی «صدف‌های جادویی» — دو قدم با تکرار بی‌سرزنش تا موفقیت:
- *   قدم ۱: دو صدف هم‌زمان روشن (نشان‌گذاری آرام) → همان دو را لمس کن.
- *   قدم ۲: پخش واقعی یکی‌یکی → همان ترتیب را لمس کن.
- *   کارت‌های تمرین از پالت ثابت ماژول‌اند — کلید آیتم‌های بانک سرور نمی‌بیند.
- *   پس از دو تلاش، صدف‌های درست آرام نشان‌گذاری می‌شوند (آموزش پس از پاسخ).
- * خروجی: { applied, retries, go_retries: 0, nogo_retries: 0 } — صفرهای نام‌دار فقط
- *   برای سازگاری با قرارداد practiceRetries جلسه‌اند و تلاش واقعی در retries می‌آید.
- */
 export async function practiceInteractive(ctx) {
   const { stage, sleeper, hint } = ctx || {};
   if (!stage || !sleeper) return { applied: false, retries: 0 };
@@ -262,7 +209,6 @@ export async function practiceInteractive(ctx) {
   const b = Number.isInteger(s.b) && s.b >= 0 && s.b <= 8 ? s.b : 5;
   let retries = 0;
 
-  /* قدم ۱ — دو صدف هم‌زمان روشن (مهرهٔ قاعده؛ آسان) */
   {
     let misses = 0;
     for (;;) {
@@ -304,7 +250,6 @@ export async function practiceInteractive(ctx) {
     }
   }
 
-  /* قدم ۲ — پخش واقعی یکی‌یکی و یادآوری */
   {
     let misses = 0;
     for (;;) {
@@ -354,11 +299,6 @@ export async function practiceInteractive(ctx) {
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
 }
 
-/** خلاصهٔ پایان جلسه — الگوی ن‌پشت با قاعدهٔ دامنهٔ صفر: جلسهٔ بی‌آزمون
- *  نمره‌خورده = '' (هیچ عدد ساختگی نمی‌آید)؛ فقط مسیر تمرین صدا می‌زند — ارزیابی
- *  هرگز عدد نمی‌بیند (C1). ورودی از session.js ساخته می‌شود و فقط دادهٔ مجاز
- *  کلاینت را می‌بیند: scored_total/scored_correct از بازخورد سرور، median_rt از رکورد موتور؛
- *  span_best (بازهٔ امروز) از دنباله‌های کاملِ درستِ رکوردهای موتور می‌آید. */
 export function debriefMarkup(summary, extra) {
   const s = summary && typeof summary === 'object' ? summary : {};
   const total = s.scored_total ?? 0;

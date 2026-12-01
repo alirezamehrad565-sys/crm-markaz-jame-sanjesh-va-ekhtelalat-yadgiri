@@ -1,8 +1,5 @@
-/* form-builder/pure.ts — منطق خالص فرم‌ساز (v1.27.34 — REFERRAL-DESIGN §A-2)
- * اعتبارسنجی پاسخ‌ها در برابر بلوک‌های فرم + نرمال‌سازی — هیچ دسترسی به db/audit ندارد. */
 import type { FormAnswer, FormBlock, FormBlockKind } from './types';
 
-/* برچسب انواع بلوک — آینهٔ کلاینت در views/form-builder.js */
 export const FORM_KIND_LABELS: Record<FormBlockKind, string> = {
   text: 'متن کوتاه',
   longtext: 'متن بلند',
@@ -14,7 +11,6 @@ export const FORM_KIND_LABELS: Record<FormBlockKind, string> = {
   note: 'صفحهٔ آگاهی'
 };
 
-/* ارقام فارسی/عربی → لاتین (هم‌الگوی GuardianPhoneSchema) */
 export function normalizeLatinDigits(raw: string): string {
   return String(raw ?? '')
     .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
@@ -34,11 +30,6 @@ export interface AnswersValidation {
   normalized: FormAnswer[];
 }
 
-/* اعتبارسنجی پاسخ‌ها در برابر بلوک‌های منتشرشده:
- *  - اندیس‌های ناشناخته رد می‌شوند؛ بلوک note پاسخ نمی‌گیرد؛
- *  - بلوک اجباری باید پاسخ غیرخالی داشته باشد؛
- *  - select/multi فقط از میان گزینه‌های تعریف‌شده؛ yes_no فقط yes/no؛
- *  - number عدد متناهی؛ phone نرمال و ۱۱رقم با ۰۹. */
 export function validateAnswers(blocks: FormBlock[], answers: { index: number; value: unknown }[]): AnswersValidation {
   const byIndex = new Map<number, unknown>();
   for (const a of answers) {
@@ -50,13 +41,13 @@ export function validateAnswers(blocks: FormBlock[], answers: { index: number; v
   const normalized: FormAnswer[] = [];
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
-    if (block.kind === 'note') continue; // صفحهٔ آگاهی پاسخ ندارد
+    if (block.kind === 'note') continue;
     const raw = byIndex.get(i);
     const present = raw !== undefined && raw !== null && !(typeof raw === 'string' && raw.trim().length === 0) && !(Array.isArray(raw) && raw.length === 0);
     if (block.required && !present) {
       return { ok: false, error: `پاسخ به «${block.label}» الزامی است`, normalized: [] };
     }
-    if (!present) continue; // اختیاریِ خالی = بدون پاسخ
+    if (!present) continue;
 
     if (block.kind === 'select') {
       const v = String(raw);
@@ -101,7 +92,6 @@ export function validateAnswers(blocks: FormBlock[], answers: { index: number; v
       normalized.push({ index: i, value: v });
       continue;
     }
-    // text / longtext — رشتهٔ عیناً (بدون تغییر ذخیره می‌شود)
     const v = String(raw);
     if (v.length > 2000) {
       return { ok: false, error: `پاسخ «${block.label}» حداکثر ۲۰۰۰ نویسه است`, normalized: [] };
@@ -111,7 +101,6 @@ export function validateAnswers(blocks: FormBlock[], answers: { index: number; v
   return { ok: true, normalized };
 }
 
-/* گزینه‌های تکراری در select/multi — در ذخیرهٔ فرم رد می‌شود (نه در پاسخ) */
 export function hasDuplicateOptionValues(block: FormBlock): boolean {
   if (!block.options) return false;
   const values = block.options.map((o) => o.value);

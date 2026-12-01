@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-/**
- * گیت مانیفست محتوای مایگریشن‌ها (sdt156 — بستن data-001 رجیستری ممیزی، 1.27.79-B1):
- * d1_migrations پروداکشن فقط *نام فایل* را ردگیری می‌کند؛ پس ویرایشِ بی‌صدای محتوای یک فایل
- * اعمال‌شده، نصب تازه را از پروداکشن جدا می‌کند بدون هیچ ردی. این گیت SHA-256 هر فایل
- * migrations/*.sql را با docs/migrations-manifest.json مقایسه می‌کند:
- *   • فایل تازه بدون ردیف مانیفست = قرمز (ثبت: ابتدا ردیف سند MIGRATIONS.md، سپس --update)
- *   • فایل حذف‌شده با ردیف مانیفست = قرمز (حذف فایل اعمال‌شده ممنوع — سیاست MIGRATIONS.md)
- *   • ویرایش محتوای فایل اعمال‌شده = قرمز (مطلقاً ممنوع — فقط مایگریشن انتهایی تازه)
- * اجرا: node scripts/check-migrations-manifest.mjs        (سبز/قرمز)
- *       node scripts/check-migrations-manifest.mjs --update  (بازنویسی مانیفست پس از افزودن فایل تازه)
- */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

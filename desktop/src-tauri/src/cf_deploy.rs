@@ -1,17 +1,3 @@
-//! cf_deploy.rs — v1.26.0 ماژول «ساخت سرور مرکزی روی حساب کلادفلر کاربر»
-//! طراحی: docs/rust/first-run-and-cloud.md §۳
-//!
-//! ورودی: توکن API کلادفلر (فقط به api.cloudflare.com می‌رود؛ هرگز لاگ/ذخیره نمی‌شود).
-//! گام‌ها: verify → حساب → D1 (ساخت/یافتن markaz-central) → جدول پیگیری __deploy_applied →
-//! اعمال schema.sql فایل‌به‌فایل با برنامهٔ deploy_plan (شکست میانه + تلاش دوباره، فایل‌های
-//! اعمال‌شده را Skip می‌کند — رفع CEN-3: خطای duplicate column name روی ALTERهای ساده) →
-//! آپلود ماژول central-worker.js با bindings (DB/AUTH_SECRET/NODE_SETUP_TOKEN) →
-//! فعال‌سازی workers.dev → انتظار /healthz.
-//! خروجی ساختاریافته: {ok, worker_url, admin_setup_token, auth_secret, steps[]} —
-//! هرگز Err خام نمی‌دهد (UI ویزار همیشه نتیجهٔ کامل می‌گیرد).
-//!
-//! دارایی‌ها از رانتایم نصاب خوانده می‌شوند: resources/engine/central/{central-worker.js, schema.sql}
-//! (در build-installer-runtime.mjs ساخته می‌شوند — §۶ سند طراحی).
 
 use crate::deploy_plan::{
     plan_deploy, split_migration_files, unix_now, utc_iso_from_unix, AppliedRecord, DeployAction,
@@ -25,7 +11,6 @@ const D1_NAME: &str = "markaz-central";
 const COMPAT_DATE: &str = "2024-09-23";
 const QUERY_CHUNK_BYTES: usize = 60_000;
 
-/// یک گام ثبت‌شده در لاگ deploy — هم برای UI هم عیب‌یابی
 struct Step {
     name: &'static str,
     ok: bool,
@@ -41,7 +26,6 @@ fn steps_value(steps: &[Step]) -> Value {
     )
 }
 
-/// راز تصادفی — هم‌الگوی lib.rs (SipHash بر کلید تصادفی OS؛ فقط loopback-محور)
 fn random_hex_secret() -> String {
     use std::collections::hash_map::RandomState;
     use std::hash::{BuildHasher, Hasher};
@@ -54,7 +38,6 @@ fn random_hex_secret() -> String {
     out
 }
 
-/// پاکت استاندارد CF v4 — success=false یعنی خطای ساختاریافته
 async fn cf_call(
     client: &reqwest::Client,
     token: &str,
@@ -93,8 +76,6 @@ async fn cf_call(
     Ok(body.get("result").cloned().unwrap_or(Value::Null))
 }
 
-/// جداکنندهٔ دستورهای SQL — آگاه از نقل‌قول تک (با '' escape)، کامنت خطی و بلوکی.
-/// مایگریشن‌های مخزن هیچ trigger BEGIN/END ندارند؛ برای همان سطح سادگی طراحی شده است.
 fn split_statements(sql: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut cur = String::new();
@@ -122,7 +103,7 @@ fn split_statements(sql: &str) -> Vec<String> {
             cur.push(c);
             if c == '\'' {
                 if chars.peek() == Some(&'\'') {
-                    cur.push(chars.next().unwrap()); // '' = نقل‌قول escape‌شده
+                    cur.push(chars.next().unwrap());
                 } else {
                     in_single = false;
                 }
@@ -161,7 +142,6 @@ fn split_statements(sql: &str) -> Vec<String> {
     out
 }
 
-/// قطعه‌بندی دستورها برای POST /d1/query — هر قطعه تا ~۶۰KB، هرگز تهی نیست
 fn chunk_statements(statements: Vec<String>) -> Vec<String> {
     let mut chunks: Vec<String> = Vec::new();
     let mut cur = String::new();
@@ -179,7 +159,6 @@ fn chunk_statements(statements: Vec<String>) -> Vec<String> {
     chunks
 }
 
-/// فرم آپلود ماژول: بخش metadata + بخش worker.js (نام بخش باید با main_module یکی باشد)
 fn build_upload_form(metadata: &str, worker_js: &str) -> Result<reqwest::multipart::Form, String> {
     let meta_part = reqwest::multipart::Part::text(metadata.to_string())
         .file_name("metadata.json")
@@ -227,7 +206,6 @@ pub async fn cloudflare_deploy(
         Err(e) => return fail(&steps, format!("ساخت کلاینت HTTP ناموفق: {e}")),
     };
 
-    // — گام ۱: اعتبارسنجی توکن —
     let verified = cf_call(&client, &token, reqwest::Method::POST, &format!("{CF_API}/user/tokens/verify"), None).await;
     if let Err(e) = verified {
         steps.push(Step { name: "verify_token", ok: false, detail: e.clone() });
@@ -235,7 +213,6 @@ pub async fn cloudflare_deploy(
     }
     steps.push(Step { name: "verify_token", ok: true, detail: "توکن معتبر است".into() });
 
-    // — گام ۲: حساب —
     let accounts = match cf_call(&client, &token, reqwest::Method::GET, &format!("{CF_API}/accounts"), None).await {
         Ok(v) => v,
         Err(e) => {
@@ -249,7 +226,6 @@ pub async fn cloudflare_deploy(
         Err(msg) => return fail(&steps, msg),
     };
 
-    // — گام ۳: پایگاه D1 —
     let db_id = match ensure_d1(&client, &token, &account_id, &mut steps).await {
         Ok(id) => id,
         Err((step_name, msg)) => {
@@ -258,7 +234,6 @@ pub async fn cloudflare_deploy(
         }
     };
 
-    // — گام ۴: اسکیما — فایل‌به‌فایل با پیگیری اعمال (رفع CEN-3) —
     let app_dir = app
         .path()
         .resource_dir()
@@ -273,7 +248,6 @@ pub async fn cloudflare_deploy(
         Err(e) => return fail(&steps, format!("خواندن schema.sql ({}) ناموفق: {e}", schema_path.display())),
     };
 
-    // جدول پیگیری — زیرساختِ ابزار deploy (نه migrations/)؛ از همان مسیر query همان پایگاه
     let created = d1_query(&client, &token, &account_id, &db_id, json!({ "sql": DEPLOY_APPLIED_DDL })).await;
     if let Err(e) = created {
         steps.push(Step { name: "deploy_tracking", ok: false, detail: e.clone() });
@@ -281,7 +255,6 @@ pub async fn cloudflare_deploy(
     }
     steps.push(Step { name: "deploy_tracking", ok: true, detail: "جدول پیگیری __deploy_applied حاضر است".into() });
 
-    // رکوردهای قبلاً اعمال‌شده → برنامهٔ قطعی اعمال (Skip / Fresh / Reapply / Reset)
     let applied = load_applied_records(&client, &token, &account_id, &db_id).await;
     let applied = match applied {
         Ok(v) => v,
@@ -308,10 +281,8 @@ pub async fn cloudflare_deploy(
         if *action == DeployAction::Skip {
             continue;
         }
-        // برنامه از همین فهرست ساخته شده — فایل همیشه پیدا می‌شود
         let Some(file) = files.iter().find(|f| &f.name == name) else { continue };
         applied_now += 1;
-        // هر فایل با همان جداکننده/قطعه‌بند قبلی اعمال می‌شود — «قطعهٔ i/n» حفظ شده است
         let chunks = chunk_statements(split_statements(&file.sql));
         let total = chunks.len();
         for (i, chunk) in chunks.iter().enumerate() {
@@ -330,7 +301,6 @@ pub async fn cloudflare_deploy(
                 detail: format!("فایل {}/{} ({}) — قطعهٔ {}/{} اعمال شد", j + 1, total_files, name, i + 1, total),
             });
         }
-        // ثبت رکورد فقط پس از موفقیت کامل فایل — تلاش دوبارهٔ بعدی همین فایل را Skip می‌کند
         let record = AppliedRecord {
             name: file.name.clone(),
             checksum: Some(file.checksum.clone()),
@@ -358,7 +328,6 @@ pub async fn cloudflare_deploy(
         detail: format!("{applied_now} فایل این‌بار اعمال شد و {skipped} فایل از قبل بود"),
     });
 
-    // — گام ۵: آپلود ورکر —
     let worker_path = central_dir.join("central-worker.js");
     let worker_js = std::fs::read_to_string(&worker_path);
     let worker_js = match worker_js {
@@ -411,7 +380,6 @@ pub async fn cloudflare_deploy(
     }
     steps.push(Step { name: "worker_upload", ok: true, detail: format!("ماژول {script_name} آپلود شد") });
 
-    // — گام ۶: دامنهٔ workers.dev —
     let sub = match cf_call(&client, &token, reqwest::Method::GET, &format!("{CF_API}/accounts/{account_id}/workers/subdomain"), None).await {
         Ok(v) => v
             .get("subdomain")
@@ -434,11 +402,10 @@ pub async fn cloudflare_deploy(
         &format!("{CF_API}/accounts/{account_id}/workers/scripts/{script_name}/subdomain"),
         Some(json!({ "enabled": true, "previews_enabled": false })),
     )
-    .await; // اگر قبلاً فعال باشد رد می‌شود — نرم رد می‌کنیم
+    .await;
     let worker_url = format!("https://{script_name}.{sub}.workers.dev");
     steps.push(Step { name: "subdomain", ok: true, detail: worker_url.clone() });
 
-    // — گام ۷: انتظار سلامت —
     let mut healthy = false;
     for _ in 0..12 {
         if client
@@ -469,7 +436,6 @@ pub async fn cloudflare_deploy(
     })
 }
 
-/// نقطهٔ پایانی query پایگاه D1 — همهٔ خواندن/نوشتنِ این ماژول از همین مسیر cf_call می‌رود
 async fn d1_query(
     client: &reqwest::Client,
     token: &str,
@@ -487,8 +453,6 @@ async fn d1_query(
     .await
 }
 
-/// خواندن رکوردهای __deploy_applied — پاسخ /query آرایه‌ای از مجموعه‌نتایج است؛
-/// checksum تهی = رکورد قدیمی/بدون اثر انگشت → در برنامه NeedsReset می‌شود
 async fn load_applied_records(
     client: &reqwest::Client,
     token: &str,
@@ -525,7 +489,6 @@ async fn load_applied_records(
         .collect())
 }
 
-/// انتخاب حساب: صریح ← تک‌حساب ← خطا با فهرست نام‌ها
 fn resolve_account(accounts: &Value, explicit: Option<&str>, steps: &mut Vec<Step>) -> Result<String, String> {
     let arr = accounts.as_array().cloned().unwrap_or_default();
     if let Some(want) = explicit.map(str::trim).filter(|s| !s.is_empty()) {
@@ -563,7 +526,6 @@ fn resolve_account(accounts: &Value, explicit: Option<&str>, steps: &mut Vec<Ste
     })
 }
 
-/// یافتن یا ساخت پایگاه markaz-central — خروجی: uuid
 async fn ensure_d1(
     client: &reqwest::Client,
     token: &str,

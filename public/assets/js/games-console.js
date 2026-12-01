@@ -1,7 +1,3 @@
-// games-console.js — میز حلقهٔ درمانگر بازی‌ها (۱.۲۵.۲۴)
-// حلقهٔ کامل «تجویز → مأموریت → لینک → پیگیری → گزارش» یکی‌جا؛
-// دو سطح استفاده: نمای «بازی‌ها» (#/games) و تب «بازی‌ها» پروفایل کودک.
-// هیچ کلید پاسخی این‌جا نیست — نمره‌دهی همیشه سمت سرور است.
 import { api, getDevStaffId } from './api.js';
 import { fa, formatJalaliDateTime, tehranTodayYmd } from './format.js';
 import {
@@ -10,7 +6,6 @@ import {
 } from './ui.js';
 import qrcode from 'qrcode-generator';
 
-// ─── واژه‌نامه ───
 const RX_STATUS = {
   active: { label: 'فعال', cls: 'badge--success' },
   paused: { label: 'متوقف موقت', cls: 'badge--warning' },
@@ -34,7 +29,6 @@ const QUALITY = {
   incomplete_or_invalid: { label: 'ناقص/نامعتبر', cls: 'badge--error' }
 };
 const PURPOSE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
-// پالت دفترچهٔ وظیفه — برای نمودار (SVG attribute، نه CSS)
 const CHART_COLORS = {
   correct_go_pct: '#438C89',
   correct_nogo_pct: '#153E50',
@@ -52,17 +46,12 @@ function badge(label, cls) {
   return el('span', { class: `badge ${cls ?? 'badge--neutral'}` }, label);
 }
 
-// ─── جستجوی دانش‌آموز (الگوی shared — یک ورودی، نتیجهٔ زندهٔ فیلترشده) ───
-// ۱.۲۵.۲۶ — رفع: سرور پارامتر جستجو را «query» می‌خواند نه «q» — پیش‌تر هر ورودی
-// کل دانش‌آموزان را بی‌فیلتر برمی‌گرداند؛ ردیف‌ها هم فقط نام دارند (بدون کد شناسه).
-// حالت inline برای مودال‌ها — چون .modal__body برش overflow دارد، لایهٔ شناور داخل مودال
-// بریده می‌شد؛ در حالت inline نتیجه‌ها در جریان سند زیر ورودی می‌نشینند.
 export function childSearchField({ onPick, placeholder = 'نام دانش‌آموز یا کد ملی…', ariaLabel = 'جستجوی دانش‌آموز', inline = false }) {
   const input = el('input', { class: 'input', type: 'search', placeholder, 'aria-label': ariaLabel, autocomplete: 'off' });
   const results = el('div', {
     style: inline
       ? { display: 'none', marginTop: '6px', overflow: 'hidden', borderRadius: '12px' }
-      : { position: 'absolute', zIndex: 'var(--z-dropdown)', top: '100%', right: '0', left: '0', display: 'none', overflow: 'hidden', borderRadius: '12px' }, /* ۱.۲۷.۷۷: literal ۳۰ → مقیاس معنایی */
+      : { position: 'absolute', zIndex: 'var(--z-dropdown)', top: '100%', right: '0', left: '0', display: 'none', overflow: 'hidden', borderRadius: '12px' },
     class: 'card'
   });
   const wrap = inline
@@ -76,7 +65,7 @@ export function childSearchField({ onPick, placeholder = 'نام دانش‌آم
     results.replaceChildren(el('p', { class: 'cell-sub', style: { padding: '10px 12px' } }, 'در حال جستجو…'));
     try {
       const res = await api.get(`/api/students?query=${encodeURIComponent(q)}&page=1&pageSize=8`);
-      if (ticket !== seq) return; // پاسخ کهنه — کاربر جلوتر رفته
+      if (ticket !== seq) return;
       const items = res.data?.items ?? res.data ?? [];
       if (!items.length) {
         results.replaceChildren(el('p', { class: 'cell-sub', style: { padding: '10px 12px' } }, 'دانش‌آموزی با این نام یا کد ملی پیدا نشد.'));
@@ -109,7 +98,6 @@ export function childSearchField({ onPick, placeholder = 'نام دانش‌آم
   return { root: wrap, input };
 }
 
-// ─── بارگیری بسته‌ها و هدف‌ها (کش در سطح فراخوانی) ───
 async function loadCatalog() {
   const [pkgs, goals] = await Promise.all([
     api.get('/api/games/packages').then((r) => r.data ?? []),
@@ -127,7 +115,6 @@ function doseSummary(dose) {
   return parts.join(' · ');
 }
 
-// ─── مودال انتخاب کودک (گام پیش از تجویز وقتی کودک معلوم نیست) ───
 function openChildPickModal({ onPicked }) {
   let picked = null;
   let picker;
@@ -155,7 +142,6 @@ function openChildPickModal({ onPicked }) {
   });
 }
 
-// ─── مودال تجویز تازه ───
 export function prescribeModal({ childId, childName, onCreated }) {
   openChildPickGate(childId, async (resolved) => {
     let catalog;
@@ -236,7 +222,6 @@ export function prescribeModal({ childId, childName, onCreated }) {
   });
 }
 
-/** اگر childId معلوم بود همان را می‌دهد؛ وگرنه گام انتخاب کودک باز می‌شود */
 function openChildPickGate(childId, run) {
   if (childId) {
     run({ childId, childName: null });
@@ -247,7 +232,6 @@ function openChildPickGate(childId, run) {
   });
 }
 
-// ─── مودال مأموریت‌های یک تجویز ───
 export async function missionsModal(rx, { childName = '', onChanged } = {}) {
   const bodyEl = el('div', {});
   openModal({
@@ -269,7 +253,7 @@ export async function missionsModal(rx, { childName = '', onChanged } = {}) {
       return;
     }
     bodyEl.replaceChildren(renderMissionsBody(rx, missions, { childName, onChanged: refresh }));
-    onChanged?.(); // شمارنده‌های فهرست پشتِ مودال هم هم‌قدم بمانند
+    onChanged?.();
   }
   await refresh();
 }
@@ -371,7 +355,6 @@ function openMissionForm(rx, onChanged) {
   })();
 }
 
-// ─── صدور لینک + QR + کپی + ابطال ───
 async function openLinkIssue(mission, onChanged) {
   let out;
   try {
@@ -399,7 +382,7 @@ async function openLinkIssue(mission, onChanged) {
     svgEl.setAttribute('width', '168');
     svgEl.setAttribute('height', '168');
     qrBox.replaceChildren(svgEl);
-  } catch { /* QR ناموفق — جعبه خالی می‌ماند؛ کپی متن کافی است */ }
+  } catch {}
 
   const copyBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button' }, icon('copy', 14), 'کپی نشانی');
   copyBtn.addEventListener('click', async () => {
@@ -447,10 +430,9 @@ async function openLinkIssue(mission, onChanged) {
       (close) => el('button', { class: 'btn btn--primary', type: 'button', onclick: close }, 'پایان')
     ]
   });
-  onChanged?.(); // لینک زندهٔ تازه در جدول هم بازتاب شود
+  onChanged?.();
 }
 
-// ─── پنل فهرست تجویزها (میز درمانگر) ───
 export function renderRxPanel(container, { childId = null, childName = '', embedded = false } = {}) {
   const state = { childId, childName, status: '' };
   let listWrap;
@@ -493,7 +475,6 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
         return el('div', { class: 'gmk-toolbar__search', style: { display: 'flex', gap: '6px', alignItems: 'center' } }, picker.root, clearBtn);
       })();
 
-  // ردیف خلاصهٔ ارسال — سه سنجهٔ زنده با کیت kpi موجود (فاز ۱ بازطراحی UI)
   const kpiActive = kpi('ارسال فعال', null, 'در جریان تمرین', 'success');
   const kpiLive = kpi('مأموریت در جریان', null, 'لینک زندهٔ صادرشده', 'accent');
   const kpiFollow = kpi('نیازمند پیگیری', null, 'میز پیگیری تبعیت', 'warning');
@@ -523,23 +504,22 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
       rows = (await api.get(`/api/games/prescriptions?${params.toString()}`)).data ?? [];
     } catch (err) {
       listWrap.replaceChildren(errorState(err, refresh));
-      loadFollowups(); // فهرست شکست خورد — میز پیگیری همچنان تلاش می‌کند
+      loadFollowups();
       return;
     }
     listWrap.replaceChildren(renderRxTable(rows, { onOpenMissions: (rx) => missionsModal(rx, { childName: rx.childName ?? '', onChanged: refresh }), onChanged: refresh }));
     setKpi(kpiActive, rows.filter((r) => r.status === 'active').length);
     setKpi(kpiLive, rows.reduce((acc, r) => acc + (r.missionLive ?? 0), 0));
-    if (!state.childId) loadFollowups(); // تریاژ سراسری — با فیلتر کودک خودِ جدول کافی است
+    if (!state.childId) loadFollowups();
     else followupsWrap.replaceChildren();
   }
 
-  // میز پیگیری تبعیت (۱.۲۵.۲۵) — کارت «نیازمند پیگیری» بالای فهرست؛ اختیاری و بی‌سروصدا
   async function loadFollowups() {
     let rows;
     try {
       rows = (await api.get('/api/games/followups')).data ?? [];
     } catch {
-      followupsWrap.replaceChildren(); // خطای میز پیگیری هرگز فهرست اصلی را نمی‌بندد
+      followupsWrap.replaceChildren();
       return;
     }
     followupsWrap.replaceChildren(rows.length > 0 ? renderFollowupsCard(rows) : document.createTextNode(''));
@@ -547,7 +527,6 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
   }
 }
 
-// کد دلیل پیگیری — فقط توصیف رفتار داده، بدون هیچ تفسیر بالینی
 const FOLLOWUP_REASON = {
   never_scheduled: { text: () => 'مأموریتی برنامه‌ریزی نشده', cls: 'badge--warning' },
   stalled: { text: (r) => `${fa(r.idleDays ?? 0)} روز بدون جلسه`, cls: 'badge--error' },
@@ -654,7 +633,6 @@ async function changeStatus(rx, action, onChanged) {
   } catch (err) { toastError(err); }
 }
 
-// ─── نمودار خطی SVG سبک (بدون کتابخانه) ───
 function lineChart(seriesList, { height = 190, yMax = null, unit = '' } = {}) {
   const W = 560;
   const H = height;
@@ -725,7 +703,6 @@ function lineChart(seriesList, { height = 190, yMax = null, unit = '' } = {}) {
   return el('div', { style: { marginTop: '8px' } }, svg, legend);
 }
 
-// ─── دریافت خام گزارش (HTML/CSV) — احراز با کوکی نشست (ADR-005، ۱.۲۷.۸۲) ───
 async function fetchReportBlob(childId, format) {
   const headers = { Accept: format === 'csv' ? 'text/csv' : 'text/html' };
   const staffId = getDevStaffId();
@@ -744,12 +721,10 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-// ─── پنل گزارش بازی کودک ───
 export function renderGamesReportPanel(container, { childId = null, childName = '' } = {}) {
   const panel = el('div', {});
   container.replaceChildren(panel);
   if (!childId) {
-    // فاز ۱ بازطراحی — وضعیت خالی آموزنده: انتخابگر + راهنمای خواندن گزارش تا فضا بی‌استفاده نماند
     const guideCard = (iconName, title, text) => el('div', { class: 'card gmk-guide' },
       el('span', { class: 'gmk-guide__icon', 'aria-hidden': 'true' }, icon(iconName, 17)),
       el('div', {},
@@ -805,7 +780,6 @@ function buildReportBody(report, childId, childName) {
     kpi('کیفیت آخرین جلسه', lastQ ? badge(lastQ.label, lastQ.cls) : '—')
   );
 
-  // سری‌های نمودار از مقایسهٔ آمادهٔ گزارش
   const sessionIndex = new Map(sessions.map((s, i) => [s.session_id, i]));
   const METRIC_LABELS = {
     correct_go_pct: 'گو درست ٪',

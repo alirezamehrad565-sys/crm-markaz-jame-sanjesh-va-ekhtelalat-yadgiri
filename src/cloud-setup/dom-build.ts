@@ -1,12 +1,3 @@
-/**
- * rust-f7 — لایهٔ DOM باریک ویزار راه‌اندازی (بدون lib DOM در tsconfig)
- *
- * عین رویکرد src/tutorial/dom-build.ts: یک قرارداد حداقلی از گره DOM که
- * مرورگر واقعی و فِیک آزمون هر دو آن را برآورده می‌کنند (سازگاری ساختاری).
- * این ماژول فقط پوسته/کمک‌سازهاست؛ اسلایدها و منطق در wizard.ts.
- * ویزار هرگز querySelector نمی‌زند — همهٔ ارجاع‌ها از سازنده برمی‌گردند (refs).
- */
-
 import type { CloudConnRecord, CloudVerifyOutcome } from './state.js';
 
 export interface CsStyle {
@@ -36,7 +27,6 @@ export interface CsDocument {
   body: CsElement;
 }
 
-/** خواندن سند واقعی با گارد کامل — در محیط بدون DOM نال است */
 export function defaultCloudDocument(): CsDocument | null {
   const doc = (globalThis as Record<string, unknown>)['document'] as
     | { createElement?: unknown; body?: unknown }
@@ -82,7 +72,6 @@ export const WIZARD_STEP_TITLES = [
 
 export const WIZARD_STEP_COUNT = WIZARD_STEP_TITLES.length;
 
-/** متنی که دکمهٔ پیش‌روی در گام پایان دارد */
 export const FINISH_LABEL = 'پایان و شروع راهنمای شروع';
 
 const OUTCOME_FA: Record<CloudVerifyOutcome, string> = {
@@ -104,7 +93,6 @@ export interface WizardInputDom {
   node_code: CsElement;
   node_key: CsElement;
   cf_token: CsElement;
-  /** v1.26.0 — شناسهٔ حساب کلادفلر (وقتی توکن به چند حساب دسترسی دارد) */
   cf_account: CsElement;
 }
 
@@ -119,11 +107,6 @@ export interface WizardRefs {
   inputs: WizardInputDom;
 }
 
-/**
- * پوستهٔ modal ویزار: عنوان + بدنه + ناوبری (قبلی/بعدی/رد کردن) + ناحیهٔ نتیجه
- * + چهار ورودی. دکمه‌ها هندلر خالی دارند — سیم‌کشی واقعی در wizard.ts.
- * ورودی‌ها از رکورد موجود پیش‌پر می‌شوند (ویرایش دوباره از تنظیمات).
- */
 export function buildWizardShell(doc: CsDocument, initial: CloudConnRecord): WizardRefs {
   const root = csEl(doc, 'div', 'cloud-setup-overlay');
   const modal = csEl(doc, 'div', 'cloud-setup-modal');
@@ -158,7 +141,6 @@ export function buildWizardShell(doc: CsDocument, initial: CloudConnRecord): Wiz
   return { root, stepTitle, stepBody, statusArea, backBtn, nextBtn, skipBtn, inputs };
 }
 
-/** جای‌گذاری اسلاید جاری در بدنهٔ ویزار + وضعیت دکمه‌ها */
 export function renderWizardStep(refs: WizardRefs, stepIndex: number, slides: CsElement[]): void {
   refs.stepTitle.textContent = WIZARD_STEP_TITLES[stepIndex] ?? '';
   while (refs.stepBody.firstChild) refs.stepBody.firstChild.remove();
@@ -171,7 +153,6 @@ export function renderWizardStep(refs: WizardRefs, stepIndex: number, slides: Cs
   refs.skipBtn.style.display = isDone ? 'none' : 'inline-block';
 }
 
-/** بخش تنظیمات «اتصال ابر» — وضعیت فعلی بدون کنش‌ها (کنش‌ها در run.ts سیم می‌شوند) */
 export function buildCloudSection(doc: CsDocument, record: CloudConnRecord, insecure: boolean): CsElement {  const box = csEl(doc, 'div', 'cloud-setup-section');
   box.appendChild(csEl(doc, 'h3', 'cloud-section-title', 'اتصال ابر (نسخهٔ میز)'));
   box.appendChild(csRow(doc, 'آدرس ورکر', record.worker_url ?? '— تنظیم نشده'));
@@ -194,14 +175,9 @@ export function buildCloudSection(doc: CsDocument, record: CloudConnRecord, inse
   return box;
 }
 
-/** آدرس صفحهٔ گزارش مخزن — «پیام به سازنده» هیچ ایمیل ساختگی ندارد؛ گزارش کپی + این صفحه */
 export const REPORT_ISSUES_URL =
   'https://github.com/sdt144/crm-markaz-jame-sanjesh-va-ekhtelalat-yadgiri/issues/new';
 
-/**
- * v1.26.0 — بلوک «پیام به سازنده»: گزارش نسخه/خطا کپی می‌شود و صفحهٔ گزارش مخزن باز می‌شود.
- * دو کنش، هیچ throwی — کلیپ‌بورد/تب ناموفق = پیام نرم.
- */
 export function buildReportBlock(doc: CsDocument, reportLines: readonly string[]): CsElement {
   const box = csEl(doc, 'div', 'cloud-report');
   box.appendChild(
@@ -225,7 +201,6 @@ export function buildReportBlock(doc: CsDocument, reportLines: readonly string[]
             copiedNote.style.display = 'block';
           }
         } catch {
-          /* نرم — متن در pre قابل انتخاب است */
         }
       })();
     })
@@ -236,7 +211,6 @@ export function buildReportBlock(doc: CsDocument, reportLines: readonly string[]
         const g = globalThis as { open?: (url: string) => unknown };
         g.open?.(REPORT_ISSUES_URL);
       } catch {
-        /* نرم */
       }
     })
   );

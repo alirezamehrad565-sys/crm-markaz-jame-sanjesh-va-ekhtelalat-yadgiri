@@ -1,7 +1,3 @@
-/* form-builder/routes.ts — مسیرهای فرم‌ساز (v1.27.34)
- * ادمین: CRUD فرم + صندوق پاسخ‌ها (مدیر/منشی می‌نویسند؛ درمانگر و ناظر می‌خوانند).
- * عمومی: صفحهٔ تعاملی GET /public/form/:slug (بدون لاگین، no-store/noindex — الگوی referral-page)
- * و ثبت پاسخ POST /public/form/:slug/submit با سقف نرخ درون‌حافظه (الگوی §RUM قرارداد). */
 import type { AppHono } from '@core/shared';
 import { FormResponseSubmitSchema, FormUpsertSchema, FORM_RATE_PER_HOUR } from '@core/shared';
 import { RateLimitError } from '@core/errors';
@@ -9,7 +5,6 @@ import { getAuthContext, requireRole } from '@core/auth';
 import { renderFormPage, renderFormNotFoundPage } from './form-page';
 import type { FormBuilderService } from './types';
 
-/* سقف نرخ ثبت پاسخ عمومی — پنجرهٔ یک‌ساعته به‌ازای هر IP (بدون ردپای دائمی) */
 const formHits = new Map<string, { count: number; resetAt: number }>();
 
 function formRateGuard(ip: string): void {
@@ -47,7 +42,6 @@ const PAGE_HEADERS: Record<string, string> = {
 };
 
 export function registerFormBuilderRoutes(app: AppHono, service: FormBuilderService): void {
-  /* ─── عمومی ─── */
   app.get('/public/form/:slug', async (c) => {
     const slug = c.req.param('slug').slice(0, 60);
     const form = await service.getBySlugPublished(slug);
@@ -82,7 +76,6 @@ export function registerFormBuilderRoutes(app: AppHono, service: FormBuilderServ
     return c.json({ data: created }, 201);
   });
 
-  /* ─── ادمین ─── */
   app.get('/api/forms', async (c) => {
     const items = await service.list();
     return c.json({ data: items }, 200);

@@ -1,13 +1,3 @@
-/**
- * e2e ۱.۲۵.۶۱ — تابلوی شاخص‌های «نظرسنجی خانواده‌ها» (بازطراحی مستقل ماژول)
- * خواست کارفرما: «این ماژول باید دوباره بازنگری و باز طراحی بشه به صورت مستقل — تحقیق کن
- * ببین مهم‌ترین گزارش‌هایی که از سامانه یه مدیر می‌تونه بگیره چیه … چه آمارهایی و چه شکل
- * ارائه‌ای برات مهمه … سپس کل ماژول رو باز طراحی کن و اجرا».
- * تابلوی تازه: پنجرهٔ جاری در برابر دورهٔ قبل + شاخص NPS استاندارد (٪مروجان − ٪منتقدان) +
- * روند برشی زمانی + تفکیک دو فرم + کارنامهٔ درمانگران + دسته‌بندی تماتیک متن‌های آزاد +
- * شمار معلق/مهلت‌گذشته — همه فقط-مدیر، فقط-عددی و بدون هیچ توکن لینک (قانون طلایی).
- * الگو: e2e-family-survey-monitor.test.ts — دادهٔ آزمونی محلی، بدون دست‌زدن به تولید.
- */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, createStudent } from '../../test/harness';
 
@@ -45,7 +35,6 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     const staff = dataOf<{ id: string; role: string }[]>(await manager.get('/api/staff'));
     therapistStaffId = staff.find((x) => x.role === 'therapist')!.id;
 
-    // ① نظرسنجی پایان دورهٔ s1 با درمانگر مشخص — کامل پر می‌شود (نظر آزادِ تم‌دار و منفی)
     const resD = await manager.post('/api/case-events/surveys', {
       student_ids: [s1], therapist_id: therapistStaffId, kind: 'discharge'
     });
@@ -68,7 +57,6 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     });
     expect(fillD.status).toBe(200);
 
-    // ② نظرسنجی حین درمانِ s2 بدون درمانگر — پر می‌شود و بعداً به دورهٔ قبل منتقل می‌شود
     const resP = await manager.post('/api/case-events/surveys', {
       student_ids: [s2], kind: 'progress'
     });
@@ -91,13 +79,11 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     });
     expect(fillP.status).toBe(200);
 
-    // ③ نظرسنجی معلقِ مهلت‌گذشته + ④ نظرسنجی معلقِ زنده
     const res3 = await manager.post('/api/case-events/surveys', { student_ids: [s3], kind: 'progress' });
     expiredEvent = dataOf<{ created: { id: string }[] }>(res3).created[0].id;
     const res4 = await manager.post('/api/case-events/surveys', { student_ids: [s4], kind: 'discharge' });
     openEvent = dataOf<{ created: { id: string }[] }>(res4).created[0].id;
 
-    // جابه‌جایی زمانی: s2 به ۴۰ روز پیش (پنجرهٔ قبلیِ ۳۰روزه) — s3 مهلتش به دیروز
     A.sql.prepare(`UPDATE case_events SET created_at = ?, occurred_at = ?, updated_at = ? WHERE id = ?`)
       .run(new Date(Date.now() - 40 * DAY).toISOString(), new Date(Date.now() - 40 * DAY).toISOString(), new Date(Date.now() - 40 * DAY).toISOString(), progressEvent);
     A.sql.prepare(`UPDATE case_events SET fill_expires_at = ? WHERE id = ?`)
@@ -118,17 +104,14 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     }>(await manager.get('/api/case-events/surveys/insights?days=30'));
 
     expect(ins.window.days).toBe(30);
-    // جاری: s1 (پاسخ‌داده) + s3، s4 (معلق) — s2 به دورهٔ قبل منتقل شده
     expect(ins.current.sent).toBe(3);
     expect(ins.current.filled).toBe(1);
     expect(ins.current.response_rate).toBeCloseTo(1 / 3, 3);
-    expect(ins.current.center_avg).toBe(100); // ۱۲/۱۲
-    expect(ins.current.therapist_avg).toBe(75); // ۱۲/۱۶
+    expect(ins.current.center_avg).toBe(100);
+    expect(ins.current.therapist_avg).toBe(75);
     expect(ins.current.progress_avg).toBe(100);
     expect(ins.current.nps_avg).toBe(9);
-    // شاخص NPS استاندارد: یک مروجان (۹)، صفر منتقدان → ۱۰۰
     expect(ins.current.nps_index).toBe(100);
-    // قبلی: فقط s2 — نرخ ۱۰۰٪، مرکز ۵۰٪، NPS شش = منتقد → ۱۰۰−
     expect(ins.previous.sent).toBe(1);
     expect(ins.previous.filled).toBe(1);
     expect(ins.previous.response_rate).toBe(1);
@@ -164,7 +147,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     expect(tCard.nps_avg).toBe(9);
     expect(tCard.last_filled_at).toBeTruthy();
     const other = ins.therapists.find((c) => c.therapist_id !== therapistStaffId)!;
-    expect(other.sent).toBe(2); // s3 و s4 بدون درمانگر انتخابی
+    expect(other.sent).toBe(2);
     expect(other.filled).toBe(0);
     expect(other.therapist_avg).toBeNull();
   });
@@ -176,7 +159,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
       notes_negative_count: number;
     }>(await manager.get('/api/case-events/surveys/insights?days=30'));
     expect(ins.themes).toEqual([{ id: 'scheduling', label: 'نوبت‌دهی و زمان', count: 1, negative_count: 1 }]);
-    expect(ins.notes).toHaveLength(1); // متن s2 در پنجرهٔ قبلی است
+    expect(ins.notes).toHaveLength(1);
     const n = ins.notes[0];
     expect(n.note).toContain('نوبت');
     expect(n.themes).toEqual(['scheduling']);
@@ -198,7 +181,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
       await manager.get('/api/case-events/surveys/insights?days=30')
     );
     expect(ins30.trend).toHaveLength(6);
-    expect(ins30.trend[0].sent).toBe(0); // s2 چهل روز پیش است — بیرون کل پنجره
+    expect(ins30.trend[0].sent).toBe(0);
     expect(ins30.trend[0].center_avg).toBeNull();
     const last = ins30.trend[ins30.trend.length - 1];
     expect(last.filled).toBe(1);
@@ -208,7 +191,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
     const ins7 = dataOf<{ current: { sent: number; filled: number }; previous: { sent: number; response_rate: number | null }; trend: unknown[] }>(
       await manager.get('/api/case-events/surveys/insights?days=7')
     );
-    expect(ins7.current.sent).toBe(3); // s1 امروز + s3/s4 معلقِ امروز — s2 چهل روز پیش است
+    expect(ins7.current.sent).toBe(3);
     expect(ins7.current.filled).toBe(1);
     expect(ins7.previous.sent).toBe(0);
     expect(ins7.previous.response_rate).toBeNull();
@@ -218,7 +201,7 @@ describe('تابلوی شاخص‌های نظرسنجی — بازطراحی م�
   it('قانون طلایی: هیچ توکن لینک و هیچ شناسهٔ خانواده در خروجی تابلو نیست', async () => {
     const res = await manager.get('/api/case-events/surveys/insights?days=30');
     const text = JSON.stringify(res.body);
-    expect(text).not.toContain(tokenDischarge); // توکن امن هرگز بیرون نمی‌آید
+    expect(text).not.toContain(tokenDischarge);
     expect(text).not.toContain('fill_token');
     expect(text).not.toContain('link');
   });

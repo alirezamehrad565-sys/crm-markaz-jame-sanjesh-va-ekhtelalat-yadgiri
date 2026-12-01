@@ -1,9 +1,5 @@
-/**
- * آزمون رفتاری منطق خالص پروندهٔ دانش‌آموز — ۱.۲۷.۸۲ (sdt159: بستن testing-002)
- * الگوی front-updater: import مستقیم ماژول وانیل + اجرای واقعی توابع خالص.
- */
 import { describe, it, expect } from 'vitest';
-// @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
+// @ts-ignore
 import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META } from '../../public/assets/js/views/student-profile.js';
 
 describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.js — behavioral)', () => {
@@ -28,7 +24,7 @@ describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.
     expect(relationLabel('father')).toBe('پدر');
     expect(relationLabel('mother')).toBe('مادر');
     expect(relationLabel('other')).toBe('سایر');
-    expect(relationLabel('guardian')).toBe('guardian'); // ناشناخته → خود کلید
+    expect(relationLabel('guardian')).toBe('guardian');
     expect(relationLabel(undefined)).toBe('—');
   });
 

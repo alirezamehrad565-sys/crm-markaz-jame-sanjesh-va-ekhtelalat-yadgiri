@@ -74,14 +74,14 @@ export async function openBotLinkModal(code, { intro, extraHint } = {}) {
   const link = buildBotLink(username, code);
   const codeBox = el('div', {
     style: {
-      fontSize: 'var(--fs-3xl)', fontWeight: '700', letterSpacing: '.4em', textAlign: 'center', /* S9-28/S9-29: وزن بارگذاری‌شده و فاصلهٔ نسبی */
+      fontSize: 'var(--fs-3xl)', fontWeight: '700', letterSpacing: '.4em', textAlign: 'center',
       background: 'var(--surface-2)', border: '1px dashed var(--border)',
       borderRadius: 'var(--radius)', padding: '14px', direction: 'ltr', userSelect: 'all'
     }
   }, code);
 
   const fallbackHint = el('p', { style: { margin: '0', fontSize: 'var(--fs-sm)', color: 'var(--text-3)' } },
-    'کافی است در بات این پیام را بفرستد: ', el('bdi', {}, '/link ' + code), /* S9-30 */
+    'کافی است در بات این پیام را بفرستد: ', el('bdi', {}, '/link ' + code),
     ' — پس از اتصال، اعلان نوبت‌ها و برنامه (/today و /week) دریافت می‌کند.');
 
   const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },

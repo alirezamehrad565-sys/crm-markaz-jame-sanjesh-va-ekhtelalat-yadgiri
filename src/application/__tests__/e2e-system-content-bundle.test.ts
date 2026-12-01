@@ -8,10 +8,6 @@ import { batteryDef } from '../../domain/clinical-engine/instruments';
 import { allSkillKeys, isValidFocusKey } from '../../domain/exercise-bank/focus';
 import { EXERCISE_FORMATS } from '../../core/shared/constants';
 
-// باندل محتوای سیستمی «طرح درمان» (0128 قالب‌های مسیر + 0129 کارت‌های تمرین + 0130 بسته‌های چندجلسه‌ای پایهٔ اول تا سوم
-//   + 0131 بازموضع‌سازی اختصاصی به SLD/دیرآموزی):
-// دروازهٔ درستی محتوا — کلید هدف/پراپ/ابزار ارجاعی باید در دارایی‌های authored موجود باشد
-// و کارت‌ها تاکسونومی کامل (قالب/برگ هدف/اختلال/پایه) داشته باشند.
 
 const SYSTEM_TEMPLATE_KEYS = [
   'sys-adhd-preschool',
@@ -27,8 +23,6 @@ const SYSTEM_TEMPLATE_KEYS = [
   'sys-writing-g12'
 ];
 
-// 0131 — بازموضع‌سازی مرکز فقط به اختلال یادگیری/دیرآموزی: پنج قالب بایگانی نرم (active=0 + یادداشت) شدند
-// و شش قالب مأموریتِ جدید (SLD/حافظهٔ کاری/نوشتن/حساب پایهٔ اول) فعال می‌مانند.
 const ARCHIVED_TEMPLATE_KEYS = ['sys-adhd-preschool', 'sys-adhd-primary', 'sys-anxiety-emotion', 'sys-speech-delay', 'sys-attention-g123'];
 const ACTIVE_TEMPLATE_KEYS = SYSTEM_TEMPLATE_KEYS.filter((k) => !ARCHIVED_TEMPLATE_KEYS.includes(k));
 const ARCHIVE_NOTE_MARKER = '[بایگانی 0131';
@@ -66,10 +60,6 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-// seed تمرین‌ها (0043 و 0129) در زمان مایگریشن به گارد «هستی staff» چشم می‌دوزد — الگوی 0043.
-// در پروداکشن مایگریشن روی پایگاهی با staffِ موجود اعمال می‌شود؛ هارنس هم staff را در seed-dev بعد از
-// مایگریشن می‌سازد. پس برای آینه‌کردن پروداکشن، هر دو فایل idempotent پس از seed دوباره اجرا می‌شوند
-// (INSERT OR IGNORE — ردیف تکراری نمی‌سازد) و همین اجرای دوم خودش بخشی از ادعای idempotency است.
 const MIG_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const BUNDLE_FILES = ['0128_system_pathway_templates.sql', '0129_system_exercise_cards.sql', '0130_system_pathway_templates_g123.sql', '0131_sld_specialization.sql'];
 const EXERCISE_SEED_FILE = '0043_exercise_seed.sql';
@@ -80,7 +70,6 @@ function replaySystemBundle(sql: { exec: (s: string) => void }): void {
   for (const f of BUNDLE_FILES) sql.exec(readMigration(f));
 }
 
-// همهٔ توکن‌های ce-* در متن قالب — منبع ارجاع: گام‌ها (hint) + جلسات (title/plan/criterion/آیتم‌ها)
 function ceTokensOf(row: TemplateRow): string[] {
   const hay = [
     row.steps,
@@ -98,8 +87,8 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
   beforeAll(async () => {
     A = createTestApp();
     ali = await asRole(A, 'therapist');
-    replaySystemBundle(A.sql); // آینهٔ پروداکشن: staff موجود است — seed idempotent دوباره اجرا می‌شود
-    A.sql.exec(readMigration(EXERCISE_SEED_FILE)); // seed 0043 هم با گارد staff — لینک کارت‌های قدیمی برای دروازهٔ ۴ لازم است
+    replaySystemBundle(A.sql);
+    A.sql.exec(readMigration(EXERCISE_SEED_FILE));
   });
 
   it('یازده قالب سیستمی — شش فعال (مأموریت SLD/دیرآموزی) و پنج بایگانی نرم با یادداشت (0131)', () => {
@@ -108,7 +97,6 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
       .all() as unknown as TemplateRow[];
     expect(rows.map((r) => r.key)).toEqual([...SYSTEM_TEMPLATE_KEYS].sort());
 
-    // 0131 — قالب‌های خارج از مأموریتِ «اختلال یادگیری/دیرآموزی» بایگانی نرم شدند (active=0، ردیف محفوظ)
     for (const r of rows) {
       expect(r.is_system, `${r.key}: is_system`).toBe(1);
       if (ARCHIVED_TEMPLATE_KEYS.includes(r.key)) {
@@ -154,7 +142,6 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
   });
 
   it('دروازهٔ درستی ۲ — کلید پراپ ارجاعی فقط از پراپ‌های واقعی همان هدف‌ها', () => {
-    // پراپ‌های authored: فقط سه پراپ موتور (از آرایهٔ probes خودِ هدف‌ها برداشت می‌شود — نه لیست دستی)
     const knownProbes = new Set(
       ALL_TARGETS_INCLUDING_REHAB.flatMap((t) => t.probes ?? [])
     );
@@ -181,7 +168,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
     let instrumentRefs = 0;
     for (const r of rows) {
       for (const tok of ceTokensOf(r)) {
-        if (tok.startsWith('ce-probe-')) continue; // پراپ در آزمون قبل پوشش داده شد
+        if (tok.startsWith('ce-probe-')) continue;
         instrumentRefs++;
         expect(batteryDef(tok), `${r.key}: ابزار ${tok} باید در باتری موجود باشد`).toBeTruthy();
       }
@@ -213,28 +200,22 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
   });
 
   it('لینک‌سازی 0131 — شناسهٔ کارتِ بانکِ تولید در لحظهٔ اجرا با عنوان دقیق حل می‌شود؛ بدون کارت، null می‌ماند', () => {
-    // مایگریشن 0131 شناسهٔ ردیف‌های بانکِ تولید (عنوان‌های exercises.json) را نمی‌داند — با زیرکوئری عنوانِ
-    // دقیق در لحظهٔ اجرا حل می‌کند و با گارد EXISTS، در نبود کارت بی‌اثر می‌ماند. اینجا با ساخت یک ردیف
-    // هم‌عنوانِ واقعی، مکانیزم «شناسهٔ واقعی، نه ساختگی» اثبات می‌شود.
     const before = JSON.parse(
       (A.sql.prepare(`SELECT sessions_json j FROM pathway_templates WHERE key = 'sys-wm-primary'`).get() as { j: string }).j
     ) as SessionJson[];
     expect(before[0].items![1].linkId, 'قبل از وجود کارتِ بانکِ تولید — null (هیچ شناسه‌ای ساخته نشده)').toBeNull();
 
     A.sql.exec(`INSERT INTO exercises (id, title, format, published, created_by) VALUES ('cccccccc-1301-4000-8000-000000000131', 'شمارش برعکس', 'worksheet', 1, (SELECT id FROM staff ORDER BY created_at LIMIT 1))`);
-    replaySystemBundle(A.sql); // اجرای دوبارهٔ باندل شامل 0131 — idempotent
+    replaySystemBundle(A.sql);
 
     const after = JSON.parse(
       (A.sql.prepare(`SELECT sessions_json j FROM pathway_templates WHERE key = 'sys-wm-primary'`).get() as { j: string }).j
     ) as SessionJson[];
     expect(after[0].items![1].linkId, 'شناسهٔ واقعیِ همان ردیف تازه‌ساخته').toBe('cccccccc-1301-4000-8000-000000000131');
-    // تکلیف‌های هم‌عنوان («تکرار شمارش برعکس») هم به همان کارت می‌رسند
     expect(after[1].items![2].linkId).toBe('cccccccc-1301-4000-8000-000000000131');
     expect(after[3].items![2].linkId).toBe('cccccccc-1301-4000-8000-000000000131');
-    // شکل 0051 دست‌نخورده — text/done عیناً سرِ جایشان
     expect(after[0].items![1].done).toBe(false);
     expect(after[0].items![1].text).toBe(before[0].items![1].text);
-    // JSON همهٔ قالب‌های سیستمی همچنان معتبر
     const rows = A.sql.prepare(`SELECT sessions_json j FROM pathway_templates WHERE key LIKE 'sys-%'`).all() as unknown as { j: string | null }[];
     for (const r of rows) expect(r.j === null ? true : (A.sql.prepare(`SELECT json_valid(?) v`).get(r.j) as { v: number }).v, 'json_valid').toBe(1);
   });
@@ -244,7 +225,6 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
       await ali.get('/api/pathway-templates')
     );
     const sys = list.filter((t) => t.key.startsWith('sys-'));
-    // 0131 — سرویس فقط active=1 را می‌دهد (service.ts:953)؛ شش قالبِ اختلال یادگیری/دیرآموزی باقی می‌ماند
     expect(sys).toHaveLength(6);
     expect(sys.map((t) => t.key).sort()).toEqual([...ACTIVE_TEMPLATE_KEYS].sort());
     for (const t of sys) expect(t.isSystem).toBe(true);
@@ -260,7 +240,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
       steps: { key: string; title: string }[];
       sessions: { title: string; items: { type: string; text: string }[] }[];
     }>(res);
-    expect(path.targetKey).toBe('dyslexia'); // هدف پیش‌فرض قالب
+    expect(path.targetKey).toBe('dyslexia');
     expect(path.templateKey).toBe('sys-sld-reading');
     expect(path.steps.map((s) => s.key)).toEqual(['baseline', 'phonology', 'fluency', 'words', 'monitor']);
     expect(path.sessions.length).toBeGreaterThanOrEqual(5);
@@ -269,7 +249,7 @@ describe('باندل محتوای سیستمی طرح درمان — قالب‌
   });
 
   it('idempotency — اجرای دوبارهٔ فایل‌های 0128/0129/0130/0131 روی همان DB ردیف تازه نمی‌سازد', () => {
-    replaySystemBundle(A.sql); // همین describe هم دو بار اجرا کرده — جمع همچنان دقیق
+    replaySystemBundle(A.sql);
     const tpl = A.sql.prepare(`SELECT COUNT(*) AS n FROM pathway_templates WHERE key LIKE 'sys-%'`).get() as { n: number };
     const cards = A.sql.prepare(`SELECT COUNT(*) AS n FROM exercises WHERE id LIKE 'cccccccc-8200-4000-8000-0000000002%'`).get() as { n: number };
     expect(tpl.n).toBe(11);
@@ -282,7 +262,7 @@ describe('باندل محتوای سیستمی طرح درمان — کارت‌
 
   beforeAll(() => {
     A = createTestApp();
-    replaySystemBundle(A.sql); // آینهٔ پروداکشن — مانند describe قالب‌ها
+    replaySystemBundle(A.sql);
   });
 
   interface CardRow {
@@ -300,13 +280,11 @@ describe('باندل محتوای سیستمی طرح درمان — کارت‌
     expect(rows).toHaveLength(12);
     for (const r of rows) {
       if (r.id === 'cccccccc-8200-4000-8000-000000000212') {
-        // 0131 — کارت اتیسم «بازی نوبت‌گیری خانه» بایگانی نرم شد؛ ردیف و تاکسونومی برای بازگشت محفوظ است
         expect(r.published, `${r.title}: بایگانی اتیسم 0131 — published`).toBe(0);
       } else {
         expect(r.published, `${r.title}: published`).toBe(1);
       }
       expect(EXERCISE_FORMATS, `${r.title}: format`).toContain(r.format);
-      // خودبسندگی: توصیف خانواده‌محور با هدف، وسایل، مراحل و معیار — بدون نیاز به پیوست
       expect((r.description ?? '').length, `${r.title}: توصیف خودبسنده`).toBeGreaterThan(300);
       expect(r.description ?? '', `${r.title}: معیار پیشرفت`).toContain('معیار');
       expect(r.description ?? '', `${r.title}: گام‌ها شماره‌دار`).toMatch(/۱\)|گام ۱|روش/);
@@ -314,7 +292,7 @@ describe('باندل محتوای سیستمی طرح درمان — کارت‌
   });
 
   it('تاکسونومی کامل هر کارت — حداقل یک برگ هدف، یک برچسب اختلال و یک برچسب پایه', () => {
-    const skills = new Set(allSkillKeys()); // فقط برگ‌های مهارت — نه حوزه/ستون
+    const skills = new Set(allSkillKeys());
     for (const id of SYSTEM_CARD_IDS) {
       const meta = A.sql
         .prepare(
@@ -331,7 +309,6 @@ describe('باندل محتوای سیستمی طرح درمان — کارت‌
       expect(meta!.grade_n, `${id}: برچسب پایه`).toBeGreaterThanOrEqual(1);
     }
 
-    // برگ‌های هدف فقط کلیدهای معتبر درخت — و در سطح برگ (مهارت) ثبت شده‌اند
     const leaves = A.sql
       .prepare(`SELECT DISTINCT focus_key FROM exercise_focus_links WHERE exercise_id LIKE 'cccccccc-8200-4000-8000-0000000002%'`)
       .all() as unknown as { focus_key: string }[];

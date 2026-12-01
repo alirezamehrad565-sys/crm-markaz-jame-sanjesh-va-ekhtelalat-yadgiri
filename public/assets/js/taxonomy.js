@@ -1,21 +1,6 @@
-// درخت واحد طبقه‌بندی کارت: چهار ستون، یک کامپوننت (تصمیم)
-// «برچسب‌ها» و «درخت هدف» دو منبعِ یک درخت واحدند — این کامپوننت تنها زبان رابط طبقه‌بندی است
-// و در فرم کارت، منوی کتابخانه و پیکر تمرین به‌کار می‌رود.
-// منبع درخت = meta.taxonomyTree (سرور): ستون‌های info/exec برگ‌شان «کلید هدف» است و
-// ستون‌های disorder/grade برگ‌شان «شناسهٔ برچسب» — ذخیره‌سازی تفکیک‌شده دست‌نخورده می‌ماند:
-// کلید هدف → focus[] (سقف maxFocus) · شناسهٔ برچسب → tag_ids[].
-// انتخاب خانواده/حوزه در ستون‌های برچسبی = انتخاب همهٔ برچسب‌های عضو (دادهٔ ذخیره‌شده همیشه برچسب واقعی است).
-// گزینه‌های اختیاری برای بافت فیلتر (منو/پیکر): onChange (واکنش به هر تغییر)،
-// countOf (شمارندهٔ کارت روی تب/حوزه/چیپ)، summaryHint (متن حالت خالی)، hintOf (خط راهنمای هر ستون).
-// در بافت فیلتر maxFocus = Infinity پاس می‌شود — سقف ۸ پیوند مالِ ذخیرهٔ کارت است نه فیلتر.
-// بافت پروندهٔ دانش‌آموز: subjectFa (موضوع سقف در پیام هشدار) و selectedNote
-// (جملهٔ بعد از شمارش انتخاب‌ها) پارامتری شدند — پیش‌فرض‌ها همان زبان کارت‌اند تا فرم کارت دست‌نخورده بماند.
 import { el, icon, toast } from './ui.js';
 import { fa } from './format.js';
 
-/* ۱.۲۵.۰۲ — واژه‌نامهٔ نیاز ویژه — تک‌منبع مشترک (قبلاً عیناً در student-profile و special-needs
-   کپی شده بود و هر پراکندگی خطر واگرایی واژه‌ها بین پروفایل و صفحهٔ نیازهای ویژه بود).
-   کلیدها با enum سمت سرور (students.special_need_type/severity) هم‌بسته‌اند. */
 export const SPECIAL_NEED_TYPE_LABELS = {
   dyslexia: 'نارساخوانی (دیس‌لکسی)',
   dysgraphia: 'نارسانویسی (دیس‌گرافی)',
@@ -32,28 +17,12 @@ export const SPECIAL_NEED_TYPE_LABELS = {
 export const SPECIAL_NEED_SEVERITY_LABELS = { mild: 'خفیف', moderate: 'متوسط', severe: 'شدید' };
 export const SPECIAL_NEED_SEVERITY_TONES = { mild: 'neutral', moderate: 'warning', severe: 'error' };
 
-/**
- * پیکر درختی واحد — خروجی زنده: focusSel/tagSel همان Setهای caller پر می‌شوند.
- * @param {Object} p
- * @param {Array} p.tree درخت واحد از meta.taxonomyTree
- * @param {Set<string>} p.focusSel کلیدهای هدف (info/exec)
- * @param {Set<string>} p.tagSel شناسهٔ برچسب‌ها (disorder/grade)
- * @param {number} [p.maxFocus=8] سقف پیوند هدف per کارت (قرارداد) — در فیلتر Infinity
- * @param {Function} [p.onChange] بعد از هر تغییر انتخاب (فقط تعامل کاربر) صدا می‌شود
- * @param {Function} [p.countOf] (key) => number|null — شمارندهٔ کارت برای تب/حوزه/چیپ
- * @param {string} [p.summaryHint] متن راهنما وقتی چیزی انتخاب نشده
- * @param {Function} [p.hintOf] (pillarKey) => string|null — خط راهنمای بالای درخت هر ستون
- * @param {string} [p.subjectFa='کارت'] موضوع سقف پیوند در پیام هشدار (کارت/دانش‌آموز)
- * @param {string} [p.selectedNote] جملهٔ ادامهٔ خط خلاصه وقتی چیزی انتخاب شده (پیش‌فرض: زبان کارت)
- * @returns {{ el: HTMLElement, refresh: Function }}
- */
 export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onChange = null, countOf = null, summaryHint = null, hintOf = null, subjectFa = 'کارت', selectedNote = null }) {
   const pillars = Array.isArray(tree) ? tree : [];
   const wrap = el('div', { class: 'exb-focuspick' });
   let pillar = pillars[0]?.key ?? null;
-  const openD = new Set(); // وضعیت باز/بستهٔ حوزه‌ها (فقط UI)
+  const openD = new Set();
 
-  // نمای کلید → برچسب/آیکون — برای چیپ‌های انتخابی خلاصه
   const NODE = new Map();
   for (const px of pillars) {
     NODE.set(px.key, { fa: px.fa, icon: px.icon });
@@ -88,13 +57,11 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
     toast(`حداکثر ${fa(maxFocus)} پیوند هدف برای هر ${subjectFa}`, 'warning');
   }
 
-  /** تغییر انتخاب‌ها → بازرسم + اطلاع به caller (فقط تعامل کاربر — نه رسم اولیه/refresh) */
   function commit() {
     drawAll();
     onChange?.();
   }
 
-  /** انتخاب/حذف برگ — مقصد ذخیره از tagId برگ تعیین می‌شود */
   function toggleLeaf(lf) {
     if (lf.tagId) {
       if (tagSel.has(lf.tagId)) tagSel.delete(lf.tagId);
@@ -105,14 +72,13 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
       const owner = domainOwnerOf(lf.key);
       const sibsOn = owner ? (owner.leaves ?? []).filter((s) => focusSel.has(s.key)).length : 0;
       if (focusSel.size - sibsOn + 1 > maxFocus) { capReached(); return; }
-      if (owner) for (const sib of owner.leaves ?? []) if (sib.key !== lf.key) focusSel.delete(sib.key); // مهارت جایگزین هم‌خانواده‌ها
+      if (owner) for (const sib of owner.leaves ?? []) if (sib.key !== lf.key) focusSel.delete(sib.key);
       focusSel.add(lf.key);
       if (owner) openD.add(owner.key);
     }
     commit();
   }
 
-  /** انتخاب/حذف حوزه — ستون هدف: کلید حوزه جایگزین مهارت‌ها؛ ستون برچسبی: همهٔ اعضا */
   function toggleDomain(px, d) {
     if (px.source === 'focus') {
       if (focusSel.has(d.key)) focusSel.delete(d.key);
@@ -143,7 +109,7 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
         { class: 'exb-selchip', title: 'هدف شناختی' },
         icon(NODE.get(k)?.icon ?? 'target', 12),
         NODE.get(k)?.fa ?? k,
-        el('button', { class: 'exb-selchip__x', type: 'button', title: 'حذف هدف', 'aria-label': `حذف هدف ${NODE.get(k)?.fa ?? k}`, onclick: () => { focusSel.delete(k); commit(); } }, icon('x', 10)) /* S6-23 */
+        el('button', { class: 'exb-selchip__x', type: 'button', title: 'حذف هدف', 'aria-label': `حذف هدف ${NODE.get(k)?.fa ?? k}`, onclick: () => { focusSel.delete(k); commit(); } }, icon('x', 10))
       ));
     }
     for (const id of tagSel) {
@@ -152,7 +118,7 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
         { class: 'exb-selchip', title: 'برچسب' },
         icon(NODE.get(id)?.icon ?? 'tag', 12),
         NODE.get(id)?.fa ?? id,
-        el('button', { class: 'exb-selchip__x', type: 'button', title: 'حذف برچسب', 'aria-label': `حذف برچسب ${NODE.get(id)?.fa ?? id}`, onclick: () => { tagSel.delete(id); commit(); } }, icon('x', 10)) /* S6-23 */
+        el('button', { class: 'exb-selchip__x', type: 'button', title: 'حذف برچسب', 'aria-label': `حذف برچسب ${NODE.get(id)?.fa ?? id}`, onclick: () => { tagSel.delete(id); commit(); } }, icon('x', 10))
       ));
     }
     summary.replaceChildren(
@@ -168,7 +134,6 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
     const open = openD.has(d.key);
     const active = px.source === 'focus' ? focusSel.has(d.key) : domainAllOn(d);
     const cardCount = countOfKey(d.key);
-    // با countOf (بافت منو/پیکر) شمارندهٔ کارت می‌آید؛ بدون آن شمارندهٔ عضو (فرم)
     const countLabel = cardCount != null
       ? `${fa(cardCount)} کارت`
       : (px.source === 'focus' ? `${fa((d.leaves ?? []).length)} مهارت` : `${fa((d.leaves ?? []).length)} برچسب`);
@@ -178,14 +143,14 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
         class: `exb-dom__head${active ? ' is-active' : ''}`,
         role: 'button',
         tabindex: '0',
-        'aria-expanded': String(open), /* S6-22 */
+        'aria-expanded': String(open),
         title: px.source === 'tag' ? 'انتخاب خانواده = همهٔ برچسب‌های عضو' : (d.hint ?? d.fa),
         onclick: () => toggleDomain(px, d),
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDomain(px, d); } }
       },
       el('span', {
         class: 'exb-dom__chev',
-        role: 'button', /* S6-22: بازوبستن زیرشاخه با کیبورد */
+        role: 'button',
         tabindex: '0',
         'aria-expanded': String(open),
         'aria-label': open ? `بستن ${d.fa}` : `بازکردن ${d.fa}`,
@@ -208,7 +173,7 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
     const n = countOfKey(lf.key);
     return el(
       'button',
-      { class: `chip exb-skill${on ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(on), title: lf.hint ?? lf.fa, onclick: () => toggleLeaf(lf) }, /* S6-23 */
+      { class: `chip exb-skill${on ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(on), title: lf.hint ?? lf.fa, onclick: () => toggleLeaf(lf) },
       el('span', { class: 'exb-skill__name' }, lf.fa),
       n != null && n > 0 ? el('span', { class: 'exb-skill__count' }, fa(n)) : null
     );
@@ -231,7 +196,7 @@ export function buildTaxonomyPicker({ tree, focusSel, tagSel, maxFocus = 8, onCh
           return el('button', {
             class: `exb-pillar${x.key === pillar ? ' is-active' : ''}`,
             type: 'button',
-            'aria-pressed': String(x.key === pillar), /* S6-23 */
+            'aria-pressed': String(x.key === pillar),
             title: x.source === 'tag' ? 'برچسب‌های دیتابیس در چارچوب کد' : 'طبقه‌بندی علمی در کد',
             onclick: () => { pillar = x.key; drawTree(); }
           }, icon(x.icon ?? 'target', 15), x.fa, n != null ? el('span', { class: 'exb-pillar__count' }, fa(n)) : null);

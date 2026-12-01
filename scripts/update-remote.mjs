@@ -56,7 +56,6 @@ function rl() {
 
 function fail(msg) {
   console.error(`\n✋ ${msg}`);
-  /* ۱.۲۷.۳۶ — پیام دقیق شکست در حاشیه‌نویسی گیت‌هاب هم بیاید (::error) تا بدون لاگِ لاگین‌محور دیباگ شود */
   const flat = String(msg).split('\n').map((l) => l.trim()).filter(Boolean).join(' | ');
   console.error(`::error::update-remote توقف: ${flat}`);
   process.exit(1);
@@ -75,7 +74,7 @@ let appVersion = pkgVersion;
 try {
   const v = readFileSync(join(root, 'src/core/version.ts'), 'utf8');
   appVersion = v.match(/APP_VERSION = '([^']+)'/)?.[1] ?? pkgVersion;
-} catch { /* فایل نسخه اختیاری است */ }
+} catch {}
 if (appVersion !== pkgVersion) {
   console.log(`⚠ هشدار: نسخهٔ src/core/version.ts (${appVersion}) با package.json (${pkgVersion}) یکی نیست — از version.ts استفاده می‌شود.`);
 }
@@ -87,8 +86,6 @@ if (!DRY && !whoami.includes('You are logged')) {
 }
 console.log('   ورود Cloudflare: ✓');
 
-// گام صفر پضاف — نسخهٔ زندهٔ «پیش از انتشار» برای خط مبنای رولبک خودکار (ف۲):
-// اگر دروازهٔ سلامت ×۳ پس از انتشار قرمز شد، باندل همین نسخه از گیت بازگردانده می‌شود.
 const preflightBaseUrl = tomlText.match(/PUBLIC_BASE_URL\s*=\s*"([^"]+)"/)?.[1] ?? '';
 let liveVersionBefore = null;
 if (!DRY && preflightBaseUrl) {
@@ -99,7 +96,7 @@ if (!DRY && preflightBaseUrl) {
     });
     const body = await res.text();
     liveVersionBefore = body.match(/"version"\s*:\s*"([^"]+)"/)?.[1] ?? null;
-  } catch { /* زنده‌نشدن = مبنایی نیست؛ رولبک خودکار غیرفعال می‌ماند */ }
+  } catch {}
 }
 if (liveVersionBefore) {
   console.log(`   نسخهٔ زندهٔ پیش از انتشار: ${liveVersionBefore} (خط مبنای رولبک خودکار)`);
@@ -107,8 +104,6 @@ if (liveVersionBefore) {
   console.log('   نسخهٔ زندهٔ پیش از انتشار خوانده نشد — رولبک خودکار این دروازه در دسترس نیست.');
 }
 
-// ساخت باندل کلاینت (boot.[hash] + چانک‌های نما): باید پیش از گات بودجه و انتشار تازه باشد
-// بازیابی م۵: تا بازسازی کامل سورس، آرتیفکت مرجع است — FREEZE_ARTIFACTS=1 ساخت را قفل می‌کند
 if (process.env.FREEZE_ARTIFACTS === '1') {
   console.log('   FREEZE_ARTIFACTS=1 — ساخت باندل کلاینت قفل شد (آرتیفکت کامیت‌شده مرجع است).');
 } else if (existsSync(join(root, 'scripts', 'build-client.mjs'))) {
@@ -118,7 +113,6 @@ if (process.env.FREEZE_ARTIFACTS === '1') {
   }
 }
 
-// گیت هم‌گامی آرتیفکت-منجمد — باندل ورکر/چانک‌ها باید همان اثرِ در مخزن باشند
 if (existsSync(join(root, 'scripts', 'gate-artifact-frozen.mjs'))) {
   const gate = run('node', [join(root, 'scripts', 'gate-artifact-frozen.mjs')]);
   if (gate.status !== 0) {
@@ -126,7 +120,6 @@ if (existsSync(join(root, 'scripts', 'gate-artifact-frozen.mjs'))) {
   }
 }
 
-// گات بودجهٔ کارایی: پیل بوت/CSS/فونت باید زیر سقف scripts/perf-budget.json بماند
 if (args.has('--skip-perf')) {
   console.log('   (--skip-perf) گات بودجهٔ کارایی رد شد — ریسک با شماست.');
 } else if (existsSync(join(root, 'scripts', 'perf-budget.mjs'))) {
@@ -271,7 +264,6 @@ if (!baseUrl) {
   } else if (liveVersionBefore === appVersion) {
     console.log('   ⚠ دروازهٔ قرمز شد ولی نسخهٔ زندهٔ پیش از انتشار با نسخهٔ تازه یکی است — رولبک معنا ندارد؛ دستی چک کنید.');
   } else {
-    // ── رولبک خودکار: باندلِ نسخهٔ زندهٔ قبلی از گیت بازگردانده می‌شود ──
     section('گام ۴ب — رولبک خودکار (health ×۳ قرمز ⇒ برگشت نسخهٔ قبلی)');
     console.log(`   نسخهٔ مبنای برگشت: ${liveVersionBefore}`);
     const baseCommit = runCapture('git', [
@@ -325,7 +317,6 @@ if (!baseUrl) {
           }
         }
       }
-      // بازگرداندن درخت کار به نسخهٔ جدید — هرگز حالت مخلوط نماند
       spawnSync('git', ['checkout', 'HEAD', '--', 'worker', 'public'], { stdio: 'inherit', shell: process.platform === 'win32' });
       console.log('   درخت کار: بازگردانده به نسخهٔ جدید (رولبک فقط روی تولید بود).');
     }

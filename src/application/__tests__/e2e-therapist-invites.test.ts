@@ -1,16 +1,13 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api } from '../../test/harness';
 
-// ─── دسترسی درمانگر برای ساخت لینک دعوت خانواده و معلم ───
-// درمانگر می‌تواند کد/لینک اتصال بسازد (خانواده + معلم کلاس) و نام‌کاربری بات را بخواند؛
-// لغو کد و درون‌ریزی همچنان در انحصار دفتر (مدیر/منشی) است.
 
 function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
-const SCHOOL_ID = '10000000-0000-0000-0000-000000000001'; // دبستان شهید مطهری (seed)
-const STUDENT_ID = '20000000-0000-0000-0000-000000000001'; // علی محمدی (seed)
+const SCHOOL_ID = '10000000-0000-0000-0000-000000000001';
+const STUDENT_ID = '20000000-0000-0000-0000-000000000001';
 
 describe('دسترسی درمانگر — لینک دعوت خانواده و معلم', () => {
   let A: ReturnType<typeof createTestApp>;

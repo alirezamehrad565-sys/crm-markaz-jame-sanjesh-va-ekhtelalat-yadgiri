@@ -158,7 +158,7 @@ describe('فاز ۷ — sortAttentionStudents (قطعی)', () => {
       s('id-3', ['awaiting_assessment'], 'کریمی', 'autism'),
       s('id-4', [], 'آزاد', 'other')
     ]);
-    expect(sorted.map((x) => x.id)).toEqual(['id-2', 'id-1', 'id-3', 'id-4']); // adhd < autism در مقایسهٔ id فیلد
+    expect(sorted.map((x) => x.id)).toEqual(['id-2', 'id-1', 'id-3', 'id-4']);
   });
 
   it('ورودی را تغییر نمی‌دهد (immutability)', () => {

@@ -1,5 +1,5 @@
 import type { DbClient } from '@core/db';
-import { inParamChunks, inPlaceholders } from '@core/db/in-chunks'; // ۱.۲۵.۷۲ — دروازهٔ IN-list (بدهی ف۶ ⑧)
+import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { AuthContext } from '@core/shared';
@@ -112,7 +112,6 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     if (studentIds.length === 0) {
       return { text: 'برای دیدن چک‌لیست‌ها، ابتدا با کد اتصال از دفتر مرکز فرزند خود را به بات وصل کنید.', buttons: null };
     }
-    /* ۱.۲۵.۷۲ — تکه‌بندی ۹۰تایی + مرتب‌سازی سراسری پس از ادغام (LIMIT 8 سراسری بین تکه‌ها معنا ندارد) */
     const rows2: { id: string; student_id: string; type_title: string; type_icon: string | null; first_name: string; last_name: string; created_at: string }[] = [];
     for (const chunk of inParamChunks(studentIds)) {
       rows2.push(...await db.query<{ id: string; student_id: string; type_title: string; type_icon: string | null; first_name: string; last_name: string; created_at: string }>(
@@ -128,7 +127,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
       ));
     }
     rows2.sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
-    rows2.length = Math.min(rows2.length, 8); // هم‌قرارداد LIMIT 8 پیشین — سقف سراسری پس از ادغام
+    rows2.length = Math.min(rows2.length, 8);
     const doneRows: { type_title: string; type_icon: string | null; first_name: string; last_name: string; analysis: string | null; occurred_at: string }[] = [];
     for (const chunk of inParamChunks(studentIds)) {
       doneRows.push(...await db.query<{ type_title: string; type_icon: string | null; first_name: string; last_name: string; analysis: string | null; occurred_at: string }>(
@@ -143,7 +142,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
       ));
     }
     doneRows.sort((a, b) => (a.occurred_at < b.occurred_at ? 1 : a.occurred_at > b.occurred_at ? -1 : 0));
-    doneRows.length = Math.min(doneRows.length, 3); // هم‌قرارداد LIMIT 3 پیشین — سقف سراسری پس از ادغام
+    doneRows.length = Math.min(doneRows.length, 3);
     const resultLines: string[] = [];
     for (const d of doneRows) {
       let scoreLine = '';
@@ -152,7 +151,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
         if (a) {
           scoreLine = ` — امتیاز ${fa(a.score ?? 0)} از ${fa(a.maxScore ?? (a.total ?? 0) * 3)}${a.band ? ` (${a.band})` : ''}`;
         }
-      } catch { /* بدون تحلیل */ }
+      } catch {}
       resultLines.push(`• ${d.type_title} — ${d.first_name} ${d.last_name} — ${jalaliFullLabel(tehranYmdOf(d.occurred_at))}${scoreLine}`);
     }
 
@@ -329,8 +328,6 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     });
     log.info('clf.filled', { eventId: event.id, chatId });
 
-    // اعلان نتیجه به درمانگر دیگر اینجا انجام نمی‌شود؛
-    // FillObserver مشترک (api-routing) هم پر کردن وب و هم بات را پوشش می‌دهد و از اعلان دوباره جلوگیری می‌کند.
 
     await clearState(chatId);
     const bandLine = event.analysis?.band ? `\nوضعیت: ${event.analysis.band}` : '';

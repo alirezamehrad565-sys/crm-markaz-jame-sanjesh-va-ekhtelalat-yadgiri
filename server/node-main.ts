@@ -1,12 +1,3 @@
-/**
- * نقطهٔ ورود سلف‌هاست (Node.js) — همان worker با درایور SQLite محلی
- * سامانهٔ مرکز جامع سنجش، آموزش، توان‌بخشی و مداخلات بهنگام · @sdt144
- *
- * معماری (docs/DOCKERIZE.md):
- *   درخواست ← HTTP (@hono/node-server) ← استاتیک (public/_headers) → worker.fetch (src/index.ts)
- *   کرون‌ها  ← startCrons (همان ۴ عبارت پروداکشن) → worker.scheduled
- *   دیتابیس  ← NodeD1 روی node:sqlite (WAL) در DATA_DIR/app.db
- */
 import { serve } from '@hono/node-server';
 import worker from '../src/index';
 import type { Env } from '../src/index';
@@ -21,11 +12,9 @@ import { startCrons, ALL_CRONS } from './crons';
 const log = createLogger('selfhost');
 const cfg = loadSelfhostConfig();
 
-// ——— دیتابیس ———
 const d1 = NodeD1.open(cfg.dbPath);
 const migration = applySelfhostMigrations(d1.rawStore, cfg.migrationsDir, (m) => log.info('migrate', { m }));
 
-// ——— env مشابه Workers ———
 const workerEnv = {
   DB: d1 as unknown as D1Database,
   ENV: 'production',
@@ -44,24 +33,19 @@ const ctx = {
     });
   },
   passThroughOnException(): void {
-    // بدون همتا در Node — Workers API برای parity
   }
 };
 
-// ——— کرون‌ها ———
 const crons = startCrons(
   (event) => worker.scheduled(event as ScheduledEvent, workerEnv as Env, ctx as unknown as ExecutionContext),
   (msg, meta) => log.info(msg, meta)
 );
 
-// ——— استاتیک ———
 const staticServer = createStaticServer(cfg.publicDir);
 
-// ——— HTTP ———
 async function handle(request: Request): Promise<Response> {
   const url = new URL(request.url);
 
-  // تریگر دستی کرون — فقط با CRON_MANUAL=1 (آزمون/نگهداری)
   if (cfg.manualCron && url.pathname === '/__scheduled') {
     const expr = url.searchParams.get('cron') ?? ALL_CRONS[0];
     const ok = await crons.trigger(expr);
@@ -88,7 +72,6 @@ const server = serve({ fetch: handle, port: cfg.port, hostname: cfg.host }, (inf
   console.log(`✓ مرکز جامع ${APP_VERSION} — http://localhost:${info.port}`);
 });
 
-// ——— خاموشی نرم ———
 let shuttingDown = false;
 function shutdown(signal: string): void {
   if (shuttingDown) return;
