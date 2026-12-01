@@ -577,6 +577,7 @@ export function renderExercises(container) {
       }
     });
 
+    // متن‌های مرجع سند §۱ — عنوان جست‌وجو، placeholder و راهنمای کوتاه
     const search = el('input', {
       class: 'input exb-search',
       type: 'search',
