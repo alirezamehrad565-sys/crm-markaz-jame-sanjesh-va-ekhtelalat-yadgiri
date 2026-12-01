@@ -121,15 +121,20 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
       const newId = crypto.randomUUID();
       await tx.execute(
         `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, note, version, batch_id, created_by)
-         VALUES (?, ?, ?, ?, 'scheduled', ?, ?, 1, ?, ?)`,
-        [newId, item.row.staff_id, item.startAt, item.endAt, item.row.session_type, item.row.note, batchId, actor.staffId]
+         SELECT ?, ?, ?, ?, 'scheduled', ?, ?, 1, ?, ?
+          WHERE NOT EXISTS (
+            SELECT 1 FROM appointments
+             WHERE staff_id = ? AND status != 'cancelled' AND start_at < ? AND end_at > ?
+          )`,
+        [newId, item.row.staff_id, item.startAt, item.endAt, item.row.session_type, item.row.note, batchId, actor.staffId,
+         item.row.staff_id, item.endAt, item.startAt]
       );
       for (const s of studentsByAppt.get(item.row.id) ?? []) {
-        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?)`, [
-          newId,
-          s.student_id,
-          s.facet_id
-        ]);
+        await tx.execute(
+          `INSERT INTO appointment_students (appointment_id, student_id, facet_id)
+           SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM appointments WHERE id = ?)`,
+          [newId, s.student_id, s.facet_id, newId]
+        );
       }
     }
     await audit.logInTransaction(tx, {
@@ -146,9 +151,12 @@ export async function copyWeek(ctx: WeekCopyCtx & { input: CopyWeekInput }): Pro
     });
   });
 
-  logger.child('copyWeek').info('appointment.copy_week.done', { copied: toCopy.length, conflicts: conflicts.length });
+  const copiedRow = await db.queryOne<{ n: number }>(`SELECT COUNT(*) AS n FROM appointments WHERE batch_id = ?`, [batchId]);
+  const copied = copiedRow?.n ?? 0;
 
-  return { batchId, copied: toCopy.length, conflicts, dryRun: false };
+  logger.child('copyWeek').info('appointment.copy_week.done', { copied, conflicts: conflicts.length });
+
+  return { batchId, copied, conflicts, dryRun: false };
 }
 
 export async function undoCopyWeek(ctx: WeekCopyCtx & { batchId: string }): Promise<UndoCopyWeekResult> {
@@ -203,8 +211,20 @@ export async function undoCopyWeek(ctx: WeekCopyCtx & { batchId: string }): Prom
 
   await db.transaction(async (tx) => {
     for (const chunk of inParamChunks(removable)) {
-      await tx.execute(`DELETE FROM appointment_students WHERE appointment_id IN (${inPlaceholders(chunk.length)})`, chunk);
-      await tx.execute(`DELETE FROM appointments WHERE id IN (${inPlaceholders(chunk.length)})`, chunk);
+      await tx.execute(
+        `DELETE FROM appointment_students WHERE appointment_id IN (${inPlaceholders(chunk.length)})
+           AND NOT (attendance IN ('present', 'late', 'absent') OR session_note IS NOT NULL OR next_action IS NOT NULL OR note IS NOT NULL)
+           AND appointment_id IN (SELECT id FROM appointments WHERE status = 'scheduled' AND version = 1)`,
+        chunk
+      );
+      await tx.execute(
+        `DELETE FROM appointments WHERE id IN (${inPlaceholders(chunk.length)}) AND status = 'scheduled' AND version = 1
+           AND NOT EXISTS (SELECT 1 FROM case_events ce WHERE ce.appointment_id = appointments.id AND ce.deleted_at IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.scheduled_appointment_id = appointments.id AND w.deleted_at IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM appointment_students asn WHERE asn.appointment_id = appointments.id
+                AND (asn.attendance IN ('present', 'late', 'absent') OR asn.session_note IS NOT NULL OR asn.next_action IS NOT NULL OR asn.note IS NOT NULL))`,
+        chunk
+      );
     }
     await audit.logInTransaction(tx, {
       actorId: actor.staffId,
@@ -219,6 +239,9 @@ export async function undoCopyWeek(ctx: WeekCopyCtx & { batchId: string }): Prom
     });
   });
 
-  logger.child('copyWeek').info('appointment.copy_week.undo.done', { removed: removable.length, blocked: blockedCount });
-  return { removed: removable.length, blocked: blockedCount };
+  const remainingRow = await db.queryOne<{ n: number }>(`SELECT COUNT(*) AS n FROM appointments WHERE batch_id = ?`, [batchId]);
+  const removed = batchRows.length - (remainingRow?.n ?? 0);
+
+  logger.child('copyWeek').info('appointment.copy_week.undo.done', { removed, blocked: blockedCount });
+  return { removed, blocked: blockedCount };
 }

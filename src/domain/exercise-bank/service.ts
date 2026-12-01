@@ -1191,7 +1191,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       );
       const next = remaining.find((a) => a.id !== att.id) ?? null;
 
-      await storage.delete(att.file_key);
+      await storage.delete(att.file_key).catch((err) => log.warn('exercise.attachment.storage.delete.failed', { key: att.file_key, error: String(err) }));
       await db.transaction(async (tx) => {
         await tx.execute(`DELETE FROM exercise_attachments WHERE id = ?`, [att.id]);
         if (row.file_key === att.file_key) {
@@ -1686,7 +1686,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
     },
 
     async listBatches(filters: { studentId: string; limit?: number }): Promise<BatchRecord[]> {
-      const limit = Math.min(Math.max(filters.limit ?? 30, 1), 100);
+      const limit = Math.min(Math.max(typeof filters.limit === 'number' && Number.isFinite(filters.limit) ? filters.limit : 30, 1), 100);
       const batchRows = await db.query<BatchDbRow>(
         `SELECT b.id, b.student_id, b.package_id, b.title, b.note, b.assigned_by, b.assigned_via,
                 b.sent_at, b.sent_count, b.created_at,
@@ -1933,7 +1933,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         conds.push('a.exercise_id = ?');
         params.push(filters.exerciseId);
       }
-      const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
+      const limit = Math.min(Math.max(typeof filters.limit === 'number' && Number.isFinite(filters.limit) ? filters.limit : 50, 1), 200);
       params.push(limit);
       const rows = await db.query<AssignmentRow>(
         `${ASSIGNMENT_SELECT}
@@ -2142,7 +2142,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
         conds.push('sub.assignment_id = ?');
         params.push(filters.assignmentId);
       }
-      const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
+      const limit = Math.min(Math.max(typeof filters.limit === 'number' && Number.isFinite(filters.limit) ? filters.limit : 50, 1), 200);
       params.push(limit);
       const rows = await db.query<SubmissionRow>(
         `SELECT sub.id, sub.assignment_id, sub.student_id, sub.file_name, sub.file_mime, sub.file_size,

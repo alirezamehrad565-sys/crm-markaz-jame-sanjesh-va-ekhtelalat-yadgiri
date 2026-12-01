@@ -1,5 +1,6 @@
 import type { AppHono } from '@core/shared';
-import { CreateExerciseBatchSchema, NewExercisePackageSchema, NewExerciseSchema, ReassignExerciseSchema, ReplaceExerciseFileSchema, ReplaceStudentFocusSchema, UpdateExercisePackageSchema, UpdateExerciseSchema, UuidSchema } from '@core/shared';
+import { CreateExerciseBatchSchema, EXERCISE_FEEDBACK_MAX, NewExercisePackageSchema, NewExerciseSchema, ReassignExerciseSchema, ReplaceExerciseFileSchema, ReplaceStudentFocusSchema, UpdateExercisePackageSchema, UpdateExerciseSchema, UuidSchema } from '@core/shared';
+import { z } from 'zod';
 import { getAuthContext, requireRole } from '@core/auth';
 import { NotFoundError, ValidationError } from '@core/errors';
 import type { ExerciseBankService, ListExercisesFilters } from './types';
@@ -163,9 +164,11 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     });
   });
 
+  const GradeFeedbackSchema = z.object({ feedback: z.string().max(EXERCISE_FEEDBACK_MAX).optional() });
+
   app.post('/api/exercises/assignments/:id/grade', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json<{ feedback?: string }>();
+    const body = GradeFeedbackSchema.parse(await c.req.json<unknown>());
     const record = await service.gradeAssignment(UuidSchema.parse(c.req.param('id')), { feedback: body.feedback ?? '' }, actor);
     return c.json({ data: record }, 200);
   });

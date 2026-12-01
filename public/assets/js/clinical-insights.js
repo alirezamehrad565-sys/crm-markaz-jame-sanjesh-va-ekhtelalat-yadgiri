@@ -1344,7 +1344,7 @@ async function openLinkedExercisePreview(exerciseId) {
     ex = res.data;
   } catch (err) { toastError(err); return; }
   if (!ex) { toast('تمرین یافت نشد — ممکن است حذف شده باشد', 'warning'); return; }
-  const FORMAT_LABELS = { worksheet: 'کاربرگ', game: 'بازی', instruction: 'دستورالعمل خانه', family: 'آموزش خانواده' };
+  const FORMAT_LABELS = { worksheet: 'تمرین', homework: 'تکلیف', game: 'بازی', instruction: 'دستورالعمل خانه', family: 'آموزش خانواده' };
   const files = Array.isArray(ex.files) ? ex.files : [];
   const downloadFile = async (f) => {
     try {

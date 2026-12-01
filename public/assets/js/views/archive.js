@@ -19,20 +19,23 @@ const local = {
 export async function renderArchive(container) {
   container.replaceChildren(loadingState('بارگذاری آرشیو…'));
 
-  if (local.schools.length === 0 && local.tags.length === 0 && local.classes.length === 0) {
+  const needSchools = local.schools.length === 0;
+  const needTags = local.tags.length === 0;
+  const needClasses = local.classes.length === 0;
+  if (needSchools || needTags || needClasses) {
     try {
       const [schoolsRes, tagsRes, classesRes] = await Promise.all([
         api.get('/api/schools').catch(() => ({ data: [] })),
         fetchTags(),
         api.get('/api/classes?active=true').catch(() => ({ data: [] }))
       ]);
-      local.schools = schoolsRes.data;
-      local.tags = tagsRes;
-      local.classes = classesRes.data;
+      if (needSchools) local.schools = schoolsRes.data;
+      if (needTags) local.tags = tagsRes;
+      if (needClasses) local.classes = classesRes.data;
     } catch {
-      local.schools = [];
-      local.tags = [];
-      local.classes = [];
+      if (needSchools) local.schools = [];
+      if (needTags) local.tags = [];
+      if (needClasses) local.classes = [];
     }
   }
 

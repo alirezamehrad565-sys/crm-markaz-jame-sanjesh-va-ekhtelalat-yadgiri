@@ -1,6 +1,6 @@
 {
   "_comment": "مانیفست باندل کلاینت؛ گات بودجه (perf-budget.mjs) از این می‌خواند. فایل ساخته‌شده است — دستی ویرایش نشود.",
-  "boot": "boot.GHGUOACQ.js",
+  "boot": "boot.VD6HAXZ2.js",
   "bootImports": [
     "chunk.KPX3C6MD.js",
     "chunk.UDMLADGL.js",
@@ -10,15 +10,15 @@
   ],
   "outputs": [
     {
-      "name": "appointments.HILOX5XL.js",
-      "raw": 44724,
-      "gz": 14298,
+      "name": "appointments.YA63APOY.js",
+      "raw": 44766,
+      "gz": 14312,
       "role": "lazy"
     },
     {
-      "name": "archive.BLEBXQ64.js",
-      "raw": 11248,
-      "gz": 4310,
+      "name": "archive.5YJDRSOQ.js",
+      "raw": 11295,
+      "gz": 4338,
       "role": "lazy"
     },
     {
@@ -28,16 +28,16 @@
       "role": "lazy"
     },
     {
-      "name": "boot.GHGUOACQ.js",
-      "raw": 83105,
-      "gz": 26000,
-      "role": "boot"
-    },
-    {
       "name": "boot.QW4GA5V3.js",
       "raw": 1121,
       "gz": 613,
       "role": "lazy"
+    },
+    {
+      "name": "boot.VD6HAXZ2.js",
+      "raw": 83105,
+      "gz": 26000,
+      "role": "boot"
     },
     {
       "name": "bug-report.A25EM4AW.js",
@@ -412,9 +412,9 @@
       "role": "lazy"
     },
     {
-      "name": "student-profile.ZIB5WSNL.js",
-      "raw": 179944,
-      "gz": 51994,
+      "name": "student-profile.GQOQOTKT.js",
+      "raw": 179964,
+      "gz": 52006,
       "role": "lazy"
     },
     {
@@ -424,9 +424,9 @@
       "role": "lazy"
     },
     {
-      "name": "treatment-plans.7EC3CZAL.js",
-      "raw": 11862,
-      "gz": 4423,
+      "name": "treatment-plans.HGXK4CXG.js",
+      "raw": 11859,
+      "gz": 4419,
       "role": "lazy"
     },
     {
@@ -462,7 +462,7 @@
   ],
   "totals": {
     "files": 75,
-    "raw": 1427247,
-    "gz": 462145
+    "raw": 1427353,
+    "gz": 462195
   }
 }

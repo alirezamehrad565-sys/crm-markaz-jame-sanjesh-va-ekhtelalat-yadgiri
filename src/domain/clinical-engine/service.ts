@@ -933,6 +933,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     );
     if (input.isUpdate && !existing) throw new NotFoundError('قالب مسیر');
     if (!input.isUpdate && existing) throw new ConflictError('کلید قالب تکراری است');
+    if (input.isUpdate && existing?.is_system === 1 && actor.role !== 'manager') {
+      throw new ForbiddenError('قالب سیستمی فقط توسط مدیر ویرایش یا غیرفعال می‌شود');
+    }
 
     const title = input.title !== undefined
       ? (input.title?.trim() ? input.title.trim().slice(0, PATHWAY_SESSION_TITLE_MAX) : '')

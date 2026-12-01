@@ -234,6 +234,7 @@ export interface StudentProfileService {
   searchStudents(filters: StudentSearchFilters): Promise<{ items: Student[]; total: number }>;
   getStudentById(id: string): Promise<Student | null>;
   getStudentByNationalId(nationalId: string): Promise<Student | null>;
+  assertAccess(studentId: string, actor: AuthContext): Promise<void>;
   updateStudent(id: string, patch: UpdateStudentInput, actor: AuthContext): Promise<Student>;
   deactivateStudent(id: string, actor: AuthContext): Promise<Student>;
   activateStudent(id: string, actor: AuthContext): Promise<Student>;

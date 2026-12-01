@@ -643,6 +643,19 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
       return row ? rowToStudent(row) : null;
     },
 
+    async assertAccess(studentId: string, actor: AuthContext): Promise<void> {
+      if (actor.role !== 'therapist') return;
+      const row = await db.queryOne<{ id: string }>(
+        `SELECT s.id FROM students s
+          WHERE s.id = ? AND (s.owner_staff_id = ? OR EXISTS (
+            SELECT 1 FROM appointments sa
+              JOIN appointment_students sas ON sas.appointment_id = sa.id
+             WHERE sa.staff_id = ? AND sas.student_id = s.id))`,
+        [studentId, actor.staffId, actor.staffId]
+      );
+      if (!row) throw new NotFoundError('دانش‌آموز');
+    },
+
     async getStudentByNationalId(nationalId: string): Promise<Student | null> {
       const row = await db.queryOne<StudentRow>(
         `SELECT s.id, s.national_id, s.first_name, s.last_name, s.birth_date, s.gender, s.grade, s.school_id,

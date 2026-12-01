@@ -44,12 +44,18 @@ function openEditor(tpl, targets, { onSaved }) {
 
     const ttlPreview = el('span', { class: 'tpl-session__ttl' }, titleInput.value.trim() || 'بدون عنوان');
     titleInput.addEventListener('input', () => { ttlPreview.textContent = titleInput.value.trim() || 'بدون عنوان'; });
+
+    const moveUpBtn = el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به بالا', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به بالا`,
+      onclick: () => { const p = block.previousElementSibling; if (p) { sessionBlocks.insertBefore(block, p); renumber(); } } }, icon('chevU', 13));
+    const moveDownBtn = el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به پایین', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به پایین`,
+      onclick: () => { const n = block.nextElementSibling; if (n) { sessionBlocks.insertBefore(n, block); renumber(); } } }, icon('chevD', 13));
+    const delBtn = el('button', { class: 'btn btn--ghost btn--sm tpl-session__del', type: 'button', title: 'حذف این جلسه از طرح', 'aria-label': `حذف جلسه «${titleInput.value.trim() || 'بدون عنوان'}» از طرح`,
+      onclick: () => { block.remove(); renumber(); } }, icon('trash', 13));
     const syncRowLabels = () => {
       const t = titleInput.value.trim() || 'بدون عنوان';
-      const moves = block.querySelectorAll('.tpl-session__move');
-      moves[0]?.setAttribute('aria-label', `انتقال جلسه «${t}» به بالا`);
-      moves[1]?.setAttribute('aria-label', `انتقال جلسه «${t}» به پایین`);
-      block.querySelector('.tpl-session__del')?.setAttribute('aria-label', `حذف جلسه «${t}» از طرح`);
+      moveUpBtn.setAttribute('aria-label', `انتقال جلسه «${t}» به بالا`);
+      moveDownBtn.setAttribute('aria-label', `انتقال جلسه «${t}» به پایین`);
+      delBtn.setAttribute('aria-label', `حذف جلسه «${t}» از طرح`);
     };
     titleInput.addEventListener('input', syncRowLabels);
 
@@ -64,12 +70,9 @@ function openEditor(tpl, targets, { onSaved }) {
           el('span', { class: 'tpl-session__num' }, ''),
           ttlPreview,
           el('span', { class: 'tpl-session__chev', 'aria-hidden': 'true' }, icon('chevL', 14))),
-        el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به بالا', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به بالا`,
-          onclick: () => { const p = block.previousElementSibling; if (p) { sessionBlocks.insertBefore(block, p); renumber(); } } }, icon('chevU', 13)),
-        el('button', { class: 'btn btn--ghost btn--sm tpl-session__move', type: 'button', title: 'انتقال به پایین', 'aria-label': `انتقال جلسه «${titleInput.value.trim() || 'بدون عنوان'}» به پایین`,
-          onclick: () => { const n = block.nextElementSibling; if (n) { sessionBlocks.insertBefore(n, block); renumber(); } } }, icon('chevD', 13)),
-        el('button', { class: 'btn btn--ghost btn--sm tpl-session__del', type: 'button', title: 'حذف این جلسه از طرح', 'aria-label': `حذف جلسه «${titleInput.value.trim() || 'بدون عنوان'}» از طرح`,
-          onclick: () => { block.remove(); renumber(); } }, icon('trash', 13))),
+        moveUpBtn,
+        moveDownBtn,
+        delBtn),
       el('div', { class: 'tpl-session__body' },
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'عنوان جلسه'), titleInput),
         el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هدف جلسه'), planTa),

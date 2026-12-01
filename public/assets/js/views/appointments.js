@@ -847,6 +847,7 @@ async function handleDrop(e, targetYmd, cellMinute, cell) {
       if (!upsertApptCard(res.data, { animate: true })) await VIEW?.refreshGrid?.();
     } catch (err) {
       toastError(err);
+      if (err?.status === 409) await VIEW?.refreshGrid?.();
     }
   } else {
     let a;

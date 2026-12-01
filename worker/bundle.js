@@ -27312,7 +27312,7 @@ function selectAppointments(filters) {
   }
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   return {
-    sql: `SELECT ${APPOINTMENT_COLS} FROM appointments ${where} ORDER BY start_at`,
+    sql: `SELECT ${APPOINTMENT_COLS} FROM appointments ${where} ORDER BY start_at LIMIT 2000`,
     params
   };
 }
@@ -27429,15 +27429,31 @@ async function copyWeek(ctx) {
       const newId2 = crypto.randomUUID();
       await tx.execute(
         `INSERT INTO appointments (id, staff_id, start_at, end_at, status, session_type, note, version, batch_id, created_by)
-         VALUES (?, ?, ?, ?, 'scheduled', ?, ?, 1, ?, ?)`,
-        [newId2, item.row.staff_id, item.startAt, item.endAt, item.row.session_type, item.row.note, batchId, actor.staffId]
+         SELECT ?, ?, ?, ?, 'scheduled', ?, ?, 1, ?, ?
+          WHERE NOT EXISTS (
+            SELECT 1 FROM appointments
+             WHERE staff_id = ? AND status != 'cancelled' AND start_at < ? AND end_at > ?
+          )`,
+        [
+          newId2,
+          item.row.staff_id,
+          item.startAt,
+          item.endAt,
+          item.row.session_type,
+          item.row.note,
+          batchId,
+          actor.staffId,
+          item.row.staff_id,
+          item.endAt,
+          item.startAt
+        ]
       );
       for (const s of studentsByAppt.get(item.row.id) ?? []) {
-        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?)`, [
-          newId2,
-          s.student_id,
-          s.facet_id
-        ]);
+        await tx.execute(
+          `INSERT INTO appointment_students (appointment_id, student_id, facet_id)
+           SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM appointments WHERE id = ?)`,
+          [newId2, s.student_id, s.facet_id, newId2]
+        );
       }
     }
     await audit.logInTransaction(tx, {
@@ -27453,8 +27469,10 @@ async function copyWeek(ctx) {
       }
     });
   });
-  logger.child("copyWeek").info("appointment.copy_week.done", { copied: toCopy.length, conflicts: conflicts.length });
-  return { batchId, copied: toCopy.length, conflicts, dryRun: false };
+  const copiedRow = await db.queryOne(`SELECT COUNT(*) AS n FROM appointments WHERE batch_id = ?`, [batchId]);
+  const copied = copiedRow?.n ?? 0;
+  logger.child("copyWeek").info("appointment.copy_week.done", { copied, conflicts: conflicts.length });
+  return { batchId, copied, conflicts, dryRun: false };
 }
 __name(copyWeek, "copyWeek");
 async function undoCopyWeek(ctx) {
@@ -27511,8 +27529,20 @@ async function undoCopyWeek(ctx) {
   }
   await db.transaction(async (tx) => {
     for (const chunk of inParamChunks(removable)) {
-      await tx.execute(`DELETE FROM appointment_students WHERE appointment_id IN (${inPlaceholders(chunk.length)})`, chunk);
-      await tx.execute(`DELETE FROM appointments WHERE id IN (${inPlaceholders(chunk.length)})`, chunk);
+      await tx.execute(
+        `DELETE FROM appointment_students WHERE appointment_id IN (${inPlaceholders(chunk.length)})
+           AND NOT (attendance IN ('present', 'late', 'absent') OR session_note IS NOT NULL OR next_action IS NOT NULL OR note IS NOT NULL)
+           AND appointment_id IN (SELECT id FROM appointments WHERE status = 'scheduled' AND version = 1)`,
+        chunk
+      );
+      await tx.execute(
+        `DELETE FROM appointments WHERE id IN (${inPlaceholders(chunk.length)}) AND status = 'scheduled' AND version = 1
+           AND NOT EXISTS (SELECT 1 FROM case_events ce WHERE ce.appointment_id = appointments.id AND ce.deleted_at IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.scheduled_appointment_id = appointments.id AND w.deleted_at IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM appointment_students asn WHERE asn.appointment_id = appointments.id
+                AND (asn.attendance IN ('present', 'late', 'absent') OR asn.session_note IS NOT NULL OR asn.next_action IS NOT NULL OR asn.note IS NOT NULL))`,
+        chunk
+      );
     }
     await audit.logInTransaction(tx, {
       actorId: actor.staffId,
@@ -27526,8 +27556,10 @@ async function undoCopyWeek(ctx) {
       }
     });
   });
-  logger.child("copyWeek").info("appointment.copy_week.undo.done", { removed: removable.length, blocked: blockedCount });
-  return { removed: removable.length, blocked: blockedCount };
+  const remainingRow = await db.queryOne(`SELECT COUNT(*) AS n FROM appointments WHERE batch_id = ?`, [batchId]);
+  const removed = batchRows.length - (remainingRow?.n ?? 0);
+  logger.child("copyWeek").info("appointment.copy_week.undo.done", { removed, blocked: blockedCount });
+  return { removed, blocked: blockedCount };
 }
 __name(undoCopyWeek, "undoCopyWeek");
 
@@ -29621,6 +29653,18 @@ function createStudentProfileService(deps) {
       );
       return row ? rowToStudent2(row) : null;
     },
+    async assertAccess(studentId, actor) {
+      if (actor.role !== "therapist") return;
+      const row = await db.queryOne(
+        `SELECT s.id FROM students s
+          WHERE s.id = ? AND (s.owner_staff_id = ? OR EXISTS (
+            SELECT 1 FROM appointments sa
+              JOIN appointment_students sas ON sas.appointment_id = sa.id
+             WHERE sa.staff_id = ? AND sas.student_id = s.id))`,
+        [studentId, actor.staffId, actor.staffId]
+      );
+      if (!row) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+    },
     async getStudentByNationalId(nationalId) {
       const row = await db.queryOne(
         `SELECT s.id, s.national_id, s.first_name, s.last_name, s.birth_date, s.gender, s.grade, s.school_id,
@@ -30372,6 +30416,7 @@ function registerRoutes3(app, service) {
   });
   app.patch("/api/students/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param("id"), actor);
     const body = UpdateStudentSchema.parse(await c.req.json());
     const student = await service.updateStudent(
       c.req.param("id"),
@@ -32107,7 +32152,7 @@ function createWaitlistService(deps) {
       }
       if (filters.q && filters.q.trim()) {
         const pattern = likePattern(sanitizeFaQuery(filters.q));
-        conditions.push("(w.first_name LIKE ? OR w.last_name LIKE ? OR w.phone LIKE ? OR (w.first_name || ' ' || w.last_name) LIKE ?)");
+        conditions.push(`(${faHaystackExpr("w.first_name")} LIKE ? OR ${faHaystackExpr("w.last_name")} LIKE ? OR w.phone LIKE ? OR ${faHaystackExpr("(w.first_name || ' ' || w.last_name)")} LIKE ?)`);
         params.push(pattern, pattern, pattern, pattern);
       }
       const sql = `${SELECT_BASE} WHERE ${conditions.join(" AND ")} LIMIT ${WAITLIST_LIST_LIMIT}`;
@@ -32614,6 +32659,8 @@ function createWaitlistService(deps) {
         if (dup) {
           throw new ConflictError("\u0627\u06CC\u0646 \u06A9\u0648\u062F\u06A9 \u0642\u0628\u0644\u0627\u064B \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0628\u0631\u0627\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u0627\u0637\u0644\u0627\u0639\u0627\u062A \u0628\u0627 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F");
         }
+      }
+      for (const child of input2.children) {
         const id = crypto.randomUUID();
         const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
         await db.transaction(async (tx) => {
@@ -36914,7 +36961,7 @@ function createExerciseBankService(deps) {
         [id]
       );
       const next = remaining.find((a) => a.id !== att.id) ?? null;
-      await storage.delete(att.file_key);
+      await storage.delete(att.file_key).catch((err) => log.warn("exercise.attachment.storage.delete.failed", { key: att.file_key, error: String(err) }));
       await db.transaction(async (tx) => {
         await tx.execute(`DELETE FROM exercise_attachments WHERE id = ?`, [att.id]);
         if (row.file_key === att.file_key) {
@@ -37373,7 +37420,7 @@ function createExerciseBankService(deps) {
       return found;
     },
     async listBatches(filters) {
-      const limit = Math.min(Math.max(filters.limit ?? 30, 1), 100);
+      const limit = Math.min(Math.max(typeof filters.limit === "number" && Number.isFinite(filters.limit) ? filters.limit : 30, 1), 100);
       const batchRows = await db.query(
         `SELECT b.id, b.student_id, b.package_id, b.title, b.note, b.assigned_by, b.assigned_via,
                 b.sent_at, b.sent_count, b.created_at,
@@ -37603,7 +37650,7 @@ function createExerciseBankService(deps) {
         conds.push("a.exercise_id = ?");
         params.push(filters.exerciseId);
       }
-      const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
+      const limit = Math.min(Math.max(typeof filters.limit === "number" && Number.isFinite(filters.limit) ? filters.limit : 50, 1), 200);
       params.push(limit);
       const rows = await db.query(
         `${ASSIGNMENT_SELECT}
@@ -37797,7 +37844,7 @@ function createExerciseBankService(deps) {
         conds.push("sub.assignment_id = ?");
         params.push(filters.assignmentId);
       }
-      const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
+      const limit = Math.min(Math.max(typeof filters.limit === "number" && Number.isFinite(filters.limit) ? filters.limit : 50, 1), 200);
       params.push(limit);
       const rows = await db.query(
         `SELECT sub.id, sub.assignment_id, sub.student_id, sub.file_name, sub.file_mime, sub.file_size,
@@ -38056,9 +38103,10 @@ function registerExerciseBankRoutes(app, service) {
       headers: downloadHeaders(file2.filename, file2.mime, false)
     });
   });
+  const GradeFeedbackSchema = external_exports.object({ feedback: external_exports.string().max(EXERCISE_FEEDBACK_MAX).optional() });
   app.post("/api/exercises/assignments/:id/grade", requireRole("manager", "therapist", "secretary"), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json();
+    const body = GradeFeedbackSchema.parse(await c.req.json());
     const record2 = await service.gradeAssignment(UuidSchema.parse(c.req.param("id")), { feedback: body.feedback ?? "" }, actor);
     return c.json({ data: record2 }, 200);
   });
@@ -43440,7 +43488,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.111";
+var APP_VERSION = "1.27.112";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -59435,6 +59483,9 @@ function createClinicalEngineService(deps) {
     );
     if (input2.isUpdate && !existing) throw new NotFoundError("\u0642\u0627\u0644\u0628 \u0645\u0633\u06CC\u0631");
     if (!input2.isUpdate && existing) throw new ConflictError("\u06A9\u0644\u06CC\u062F \u0642\u0627\u0644\u0628 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A");
+    if (input2.isUpdate && existing?.is_system === 1 && actor.role !== "manager") {
+      throw new ForbiddenError("\u0642\u0627\u0644\u0628 \u0633\u06CC\u0633\u062A\u0645\u06CC \u0641\u0642\u0637 \u062A\u0648\u0633\u0637 \u0645\u062F\u06CC\u0631 \u0648\u06CC\u0631\u0627\u06CC\u0634 \u06CC\u0627 \u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u0645\u06CC\u200C\u0634\u0648\u062F");
+    }
     const title = input2.title !== void 0 ? input2.title?.trim() ? input2.title.trim().slice(0, PATHWAY_SESSION_TITLE_MAX) : "" : existing?.title ?? "";
     if (!title) throw new ValidationError("\u0639\u0646\u0648\u0627\u0646 \u0642\u0627\u0644\u0628 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A");
     const description = input2.description !== void 0 ? parseText(input2.description, PATHWAY_TEMPLATE_DESC_MAX) : existing?.description ?? null;
@@ -68425,6 +68476,16 @@ function createStaffService(deps) {
       return db.transaction(async (tx) => {
         const row = await tx.queryOne(`SELECT ${STAFF_COLS2} FROM staff WHERE id = ?`, [id]);
         if (!row) throw new NotFoundError("\u06A9\u0627\u0631\u0645\u0646\u062F");
+        if (patch.role !== void 0 && patch.role !== row.role && id === actor.staffId) {
+          throw new ConflictError("\u062A\u063A\u06CC\u06CC\u0631 \u0646\u0642\u0634 \u062E\u0648\u062F\u062A\u0627\u0646 \u0627\u0632 \u0627\u06CC\u0646 \u0635\u0641\u062D\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A \u2014 \u0628\u0627 \u062D\u0633\u0627\u0628 \u0645\u062F\u06CC\u0631 \u062F\u06CC\u06AF\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u062F\u0647\u06CC\u062F");
+        }
+        if (patch.role !== void 0 && row.role === "manager" && patch.role !== "manager") {
+          const others = await tx.queryOne(
+            `SELECT COUNT(*) AS n FROM staff WHERE role = 'manager' AND active = 1 AND id != ?`,
+            [id]
+          );
+          if (!others || others.n === 0) throw new ConflictError("\u0622\u062E\u0631\u06CC\u0646 \u0645\u062F\u06CC\u0631 \u0641\u0639\u0627\u0644 \u0645\u0631\u06A9\u0632 \u0631\u0627 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646 \u0627\u0632 \u0645\u062F\u06CC\u0631\u06CC\u062A \u062A\u0646\u0632\u0644 \u062F\u0627\u062F");
+        }
         const changes = {};
         const setMap = [];
         let roleOverride = null;
@@ -75612,7 +75673,7 @@ function createReportService(deps) {
            FROM waitlist w
            JOIN appointments a ON a.id = w.scheduled_appointment_id
           WHERE w.deleted_at IS NULL AND a.created_at >= ? AND a.created_at <= ?`,
-        [range.start, range.end]
+        [range.start.slice(0, 19).replace("T", " "), range.end.slice(0, 19).replace("T", " ")]
       );
       const waitSchedule = {
         scheduled: schedRows.length,
@@ -75624,7 +75685,7 @@ function createReportService(deps) {
            (SELECT COUNT(*) FROM exercise_packages WHERE deleted_at IS NULL AND created_at >= ? AND created_at <= ?) AS packages,
            (SELECT COUNT(*) FROM pathway_templates WHERE active = 1 AND created_at >= ? AND created_at <= ?) AS templates,
            (SELECT COUNT(*) FROM case_event_types WHERE is_system = 0 AND active = 1 AND created_at >= ? AND created_at <= ?) AS forms`,
-        [range.start, range.end, range.start, range.end, range.start, range.end, range.start, range.end]
+        [range.start.slice(0, 19).replace("T", " "), range.end.slice(0, 19).replace("T", " "), range.start.slice(0, 19).replace("T", " "), range.end.slice(0, 19).replace("T", " "), range.start.slice(0, 19).replace("T", " "), range.end.slice(0, 19).replace("T", " "), range.start.slice(0, 19).replace("T", " "), range.end.slice(0, 19).replace("T", " ")]
       );
       const practicalCounts = {
         exercises: practicalRow?.exercises ?? 0,
@@ -75663,7 +75724,7 @@ function createReportService(deps) {
       const newStudentsRow = await db.queryOne(
         `SELECT COUNT(*) AS n FROM students
           WHERE created_at >= ? AND created_at <= ?`,
-        [range.start, range.end]
+        [range.start.slice(0, 19).replace("T", " "), range.end.slice(0, 19).replace("T", " ")]
       );
       const schoolRows = await db.query(
         `SELECT sc.id, sc.name, COUNT(st.id) AS students
@@ -75818,13 +75879,15 @@ function createReportService(deps) {
         coverageRate: safeRateOrNull(noteRow?.with_note ?? 0, noteRow?.total ?? 0)
       };
       const fuRows = await db.query(
-        `SELECT status, due_at, completed_at FROM followups`
+        `SELECT status, due_at, completed_at, updated_at FROM followups`
       );
       const nowIso2 = (/* @__PURE__ */ new Date()).toISOString();
       const openFu = fuRows.filter((f) => f.status === "open" || f.status === "in_progress");
       const overdueFu = openFu.filter((f) => f.due_at !== null && f.due_at < nowIso2);
-      const doneInPeriod = fuRows.filter((f) => f.status === "done" && f.completed_at !== null && f.completed_at >= range.start && f.completed_at <= range.end).length;
-      const cancelledInPeriod = fuRows.filter((f) => f.status === "cancelled").length;
+      const fuWallStart = range.start.slice(0, 19).replace("T", " ");
+      const fuWallEnd = range.end.slice(0, 19).replace("T", " ");
+      const doneInPeriod = fuRows.filter((f) => f.status === "done" && f.completed_at !== null && f.completed_at >= fuWallStart && f.completed_at <= fuWallEnd).length;
+      const cancelledInPeriod = fuRows.filter((f) => f.status === "cancelled" && f.updated_at >= fuWallStart && f.updated_at <= fuWallEnd).length;
       const followups = {
         open: openFu.length,
         overdue: overdueFu.length,

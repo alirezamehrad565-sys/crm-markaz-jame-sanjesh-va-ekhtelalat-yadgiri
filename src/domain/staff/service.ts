@@ -118,6 +118,16 @@ export function createStaffService(deps: StaffDeps): StaffService {
       return db.transaction(async (tx) => {
         const row = await tx.queryOne<StaffRow>(`SELECT ${STAFF_COLS} FROM staff WHERE id = ?`, [id]);
         if (!row) throw new NotFoundError('کارمند');
+        if (patch.role !== undefined && patch.role !== row.role && id === actor.staffId) {
+          throw new ConflictError('تغییر نقش خودتان از این صفحه مجاز نیست — با حساب مدیر دیگری انجام دهید');
+        }
+        if (patch.role !== undefined && row.role === 'manager' && patch.role !== 'manager') {
+          const others = await tx.queryOne<{ n: number }>(
+            `SELECT COUNT(*) AS n FROM staff WHERE role = 'manager' AND active = 1 AND id != ?`,
+            [id]
+          );
+          if (!others || others.n === 0) throw new ConflictError('آخرین مدیر فعال مرکز را نمی‌توان از مدیریت تنزل داد');
+        }
 
         const changes: Record<string, { from: unknown; to: unknown }> = {};
         const setMap: [string, unknown, unknown][] = [];

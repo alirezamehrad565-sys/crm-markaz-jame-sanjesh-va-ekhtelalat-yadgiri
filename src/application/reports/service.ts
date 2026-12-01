@@ -103,7 +103,7 @@ export function createReportService(deps: ReportDeps): ReportService {
            FROM waitlist w
            JOIN appointments a ON a.id = w.scheduled_appointment_id
           WHERE w.deleted_at IS NULL AND a.created_at >= ? AND a.created_at <= ?`,
-        [range.start, range.end]
+        [range.start.slice(0, 19).replace('T', ' '), range.end.slice(0, 19).replace('T', ' ')]
       );
       const waitSchedule = {
         scheduled: schedRows.length,
@@ -121,7 +121,7 @@ export function createReportService(deps: ReportDeps): ReportService {
            (SELECT COUNT(*) FROM exercise_packages WHERE deleted_at IS NULL AND created_at >= ? AND created_at <= ?) AS packages,
            (SELECT COUNT(*) FROM pathway_templates WHERE active = 1 AND created_at >= ? AND created_at <= ?) AS templates,
            (SELECT COUNT(*) FROM case_event_types WHERE is_system = 0 AND active = 1 AND created_at >= ? AND created_at <= ?) AS forms`,
-        [range.start, range.end, range.start, range.end, range.start, range.end, range.start, range.end]
+        [range.start.slice(0, 19).replace('T', ' '), range.end.slice(0, 19).replace('T', ' '), range.start.slice(0, 19).replace('T', ' '), range.end.slice(0, 19).replace('T', ' '), range.start.slice(0, 19).replace('T', ' '), range.end.slice(0, 19).replace('T', ' '), range.start.slice(0, 19).replace('T', ' '), range.end.slice(0, 19).replace('T', ' ')]
       );
       const practicalCounts = {
         exercises: practicalRow?.exercises ?? 0,
@@ -163,7 +163,7 @@ export function createReportService(deps: ReportDeps): ReportService {
       const newStudentsRow = await db.queryOne<{ n: number }>(
         `SELECT COUNT(*) AS n FROM students
           WHERE created_at >= ? AND created_at <= ?`,
-        [range.start, range.end]
+        [range.start.slice(0, 19).replace('T', ' '), range.end.slice(0, 19).replace('T', ' ')]
       );
 
       const schoolRows = await db.query<{ id: string; name: string; students: number }>(
@@ -334,14 +334,16 @@ export function createReportService(deps: ReportDeps): ReportService {
         coverageRate: safeRateOrNull(noteRow?.with_note ?? 0, noteRow?.total ?? 0)
       };
 
-      const fuRows = await db.query<{ status: string; due_at: string | null; completed_at: string | null }>(
-        `SELECT status, due_at, completed_at FROM followups`
+      const fuRows = await db.query<{ status: string; due_at: string | null; completed_at: string | null; updated_at: string }>(
+        `SELECT status, due_at, completed_at, updated_at FROM followups`
       );
       const nowIso = new Date().toISOString();
       const openFu = fuRows.filter((f) => f.status === 'open' || f.status === 'in_progress');
       const overdueFu = openFu.filter((f) => f.due_at !== null && f.due_at < nowIso);
-      const doneInPeriod = fuRows.filter((f) => f.status === 'done' && f.completed_at !== null && f.completed_at >= range.start && f.completed_at <= range.end).length;
-      const cancelledInPeriod = fuRows.filter((f) => f.status === 'cancelled').length;
+      const fuWallStart = range.start.slice(0, 19).replace('T', ' ');
+      const fuWallEnd = range.end.slice(0, 19).replace('T', ' ');
+      const doneInPeriod = fuRows.filter((f) => f.status === 'done' && f.completed_at !== null && f.completed_at >= fuWallStart && f.completed_at <= fuWallEnd).length;
+      const cancelledInPeriod = fuRows.filter((f) => f.status === 'cancelled' && f.updated_at >= fuWallStart && f.updated_at <= fuWallEnd).length;
       const followups = {
         open: openFu.length,
         overdue: overdueFu.length,

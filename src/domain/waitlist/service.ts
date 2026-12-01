@@ -5,6 +5,7 @@ import {
   WAITLIST_LIST_LIMIT,
   WAITLIST_QUEUE_STATUSES,
   currentSchoolYear,
+  faHaystackExpr,
   jalaliToGregorianYmd,
   likePattern,
   sanitizeFaQuery
@@ -269,7 +270,7 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
       }
       if (filters.q && filters.q.trim()) {
         const pattern = likePattern(sanitizeFaQuery(filters.q));
-        conditions.push('(w.first_name LIKE ? OR w.last_name LIKE ? OR w.phone LIKE ? OR (w.first_name || \' \' || w.last_name) LIKE ?)');
+        conditions.push(`(${faHaystackExpr('w.first_name')} LIKE ? OR ${faHaystackExpr('w.last_name')} LIKE ? OR w.phone LIKE ? OR ${faHaystackExpr("(w.first_name || ' ' || w.last_name)")} LIKE ?)`);
         params.push(pattern, pattern, pattern, pattern);
       }
       const sql = `${SELECT_BASE} WHERE ${conditions.join(' AND ')} LIMIT ${WAITLIST_LIST_LIMIT}`;
@@ -799,6 +800,8 @@ export function createWaitlistService(deps: WaitlistDeps): WaitlistService {
         if (dup) {
           throw new ConflictError('این کودک قبلاً ثبت شده است — برای تغییر اطلاعات با مرکز تماس بگیرید');
         }
+      }
+      for (const child of input.children) {
         const id = crypto.randomUUID();
         const nowIso = new Date().toISOString();
         await db.transaction(async (tx) => {

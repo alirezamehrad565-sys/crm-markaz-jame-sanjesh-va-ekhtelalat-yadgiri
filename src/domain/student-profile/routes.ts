@@ -206,6 +206,7 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
 
   app.patch('/api/students/:id', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     const body = UpdateStudentSchema.parse(await c.req.json<unknown>());
     const student = await service.updateStudent(
       c.req.param('id'),
