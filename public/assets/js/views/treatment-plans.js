@@ -43,9 +43,9 @@ function openEditor(tpl, targets, { onSaved }) {
     const cards = cardListEditor({ items: data.items ?? [], showDone: false, canEdit: true });
 
     const ttlPreview = el('span', { class: 'tpl-session__ttl' }, titleInput.value.trim() || 'بدون عنوان');
+    titleInput.addEventListener('input', () => { ttlPreview.textContent = titleInput.value.trim() || 'بدون عنوان'; });
     const syncRowLabels = () => {
       const t = titleInput.value.trim() || 'بدون عنوان';
-      ttlPreview.textContent = t;
       const moves = block.querySelectorAll('.tpl-session__move');
       moves[0]?.setAttribute('aria-label', `انتقال جلسه «${t}» به بالا`);
       moves[1]?.setAttribute('aria-label', `انتقال جلسه «${t}» به پایین`);
