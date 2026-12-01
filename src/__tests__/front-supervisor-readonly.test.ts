@@ -41,7 +41,7 @@ describe('گیت ۱.۲۵.۰۱ — مسیرهای منوی ناظر', () => {
     // فقط وقتی ابر تنظیم نشده باشد)؛ منوی ناظر و readHashes دست‌نخورده ماندند
     expect(app).toMatch(/register\('#\/dashboard', \{ title: 'داشبورد', render: withCloudSetupBanner\(renderDashboard\) \}\)/);
     expect(app).toMatch(/register\('#\/students', \{ title: 'دانش‌آموزان', render: lazyView/);
-    expect(app).toMatch(/register\('#\/exercises', \{ title: 'کارت‌های آماده', render: lazyView/);
+    expect(app).toMatch(/register\('#\/exercises', \{ title: 'بانک تمرین‌ها', render: lazyView/); // ۱.۲۷.۱۰۸ — ریبرند سند جهت‌گیری (مسیر/گیت ناظر دست‌نخورده)
   });
 });
 
@@ -87,7 +87,7 @@ describe('گیت ۱.۲۵.۰۱ — نماها برای ناظر اکشن نوشت
 });
 
 describe('گیت ۱.۲۵.۰۱ — هم‌نسخه‌ای انتشار', () => {
-  const APP_VERSION = '1.27.107';
+  const APP_VERSION = '1.27.108';
 
   test('version.ts = ?v=های index.html = VERSION سوورکر', () => {
     expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toContain(`APP_VERSION = '${APP_VERSION}'`);

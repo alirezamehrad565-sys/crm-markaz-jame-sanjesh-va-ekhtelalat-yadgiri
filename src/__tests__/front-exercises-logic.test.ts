@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 // @ts-ignore — ماژول وانیل فرانت خارج از tsconfig است
-import { LIMITS, EXT_MIME_FALLBACK, PREVIEW_EXTS, previewable, localMime, validateLocalFile, matchesFilterCore } from '../../public/assets/js/views/exercises.js';
+import { LIMITS, EXT_MIME_FALLBACK, PREVIEW_EXTS, previewable, localMime, validateLocalFile, matchesFilterCore, shortDescOf, identitySectionsOf, AUDIENCE_LABELS, SORT_LABELS } from '../../public/assets/js/views/exercises.js';
 
 describe('منطق خالص بانک تمرین (exercises.js — behavioral)', () => {
   it('LIMITS — سقف‌های قراردادی بارگذاری', () => {
@@ -57,5 +57,27 @@ describe('منطق خالص بانک تمرین (exercises.js — behavioral)', 
     expect(PREVIEW_EXTS).toEqual(['png', 'jpg', 'jpeg', 'webp', 'gif', 'pdf']);
     expect(EXT_MIME_FALLBACK.pdf).toBe('application/pdf');
     expect(EXT_MIME_FALLBACK.xlsx).toContain('spreadsheetml');
+  });
+
+  it('shortDescOf — قاعدهٔ متن کوتاه کارت (سند §۳): برش در مرز جمله؛ کوتاه دست‌نخورده؛ تهی خالی', () => {
+    expect(shortDescOf(' بچه با کارت واژه بازی می‌کند. ')).toBe('بچه با کارت واژه بازی می‌کند.');
+    const long = 'مقدمهٔ بلند اینجا نوشته می‌شود و جملهٔ اول همین‌جا تمام می‌شود. ادامهٔ متن بعد از جملهٔ اول می‌آید و طولانی است.';
+    const cut = shortDescOf(long, 60);
+    expect(cut.endsWith('…')).toBe(true);
+    expect(cut.startsWith('مقدمهٔ بلند')).toBe(true);
+    expect(shortDescOf(null)).toBe('');
+  });
+
+  it('identitySectionsOf — بخش بی‌محتوا رندر نمی‌شود؛ ترتیب سند §۴', () => {
+    const rec = { description: 'دربارهٔ تمرین', method: '۱) آماده کن', materials: null, easier: '', harder: 'سخت‌تر با تعداد بیشتر', executionNote: '  ' };
+    expect(identitySectionsOf(rec).map((s: { key: string }) => s.key)).toEqual(['about', 'method', 'harder']);
+    expect(identitySectionsOf({}).length).toBe(0);
+  });
+
+  it('SORT_LABELS/AUDIENCE_LABELS — متن‌های مرجع سند §۱/§۲ (هم‌قرارداد enum سرور)', () => {
+    expect(Object.keys(SORT_LABELS)).toEqual(['newest', 'updated', 'alpha']);
+    expect(SORT_LABELS.newest).toBe('تازه‌ترین');
+    expect(Object.keys(AUDIENCE_LABELS)).toEqual(['child', 'therapist', 'family', 'teacher']);
+    expect(AUDIENCE_LABELS.child).toBe('کودک');
   });
 });

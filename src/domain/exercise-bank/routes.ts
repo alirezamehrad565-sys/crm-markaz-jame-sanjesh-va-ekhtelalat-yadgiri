@@ -75,10 +75,11 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     const focusFacets = await service.focusFacets(); // شمارندهٔ درخت هدف
     const disorderFacets = await service.disorderFacets(); // شمارندهٔ خانواده‌های اختلال
     const gradeFacets = await service.gradeFacets(); // شمارندهٔ دوره‌های پایه تحصیلی
+    const audienceFacets = await service.audienceFacets(); // شمارندهٔ مخاطب (0138) — خالی تا دادهٔ واقعی ثبت شود
     // درخت واحد طبقه‌بندی: چهار ستون در یک payload
     // کلیدهای legacy (focusTree/disorderTree) حذف شدند — از هیچ‌جا خوانده نمی‌شدند
     const taxonomyTree = buildTaxonomyTree({ disorderTags: categories.disorder ?? [], gradeTags: categories.grade ?? [] });
-    return c.json({ data: { storage: service.storageName, limits: service.limits, categories, facets, focusFacets: focusFacets.counts, disorderFacets: disorderFacets.counts, gradeFacets: gradeFacets.counts, taxonomyTree } }, 200);
+    return c.json({ data: { storage: service.storageName, limits: service.limits, categories, facets, focusFacets: focusFacets.counts, disorderFacets: disorderFacets.counts, gradeFacets: gradeFacets.counts, audienceFacets: audienceFacets.counts, taxonomyTree } }, 200);
   });
 
   app.get('/api/exercises', async (c) => {
@@ -99,6 +100,10 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
+    const audienceKeys = (c.req.query('audience') ?? '') // ستون مخاطب (کلید بستهٔ EXERCISE_AUDIENCES)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     const result = await service.list(
       {
         q: c.req.query('q') || undefined,
@@ -107,7 +112,9 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
         focus: focusKeys.length > 0 ? focusKeys : undefined,
         disorder: disorderKeys.length > 0 ? disorderKeys : undefined,
         grade: gradeKeys.length > 0 ? gradeKeys : undefined,
-        format: (c.req.query('format') || undefined) as ListExercisesFilters['format'] | undefined, // 
+        audience: audienceKeys.length > 0 ? audienceKeys : undefined,
+        sort: (c.req.query('sort') || undefined) as ListExercisesFilters['sort'],
+        format: (c.req.query('format') || undefined) as ListExercisesFilters['format'] | undefined, //
         publishedOnly: c.req.query('published') === undefined ? undefined : c.req.query('published') === 'true',
         page: c.req.query('page') ? Number(c.req.query('page')) : undefined,
         pageSize: c.req.query('page_size') ? Number(c.req.query('page_size')) : undefined

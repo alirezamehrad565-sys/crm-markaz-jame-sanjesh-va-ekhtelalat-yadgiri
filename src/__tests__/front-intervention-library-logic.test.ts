@@ -371,8 +371,10 @@ describe('منطق خالص کتابخانهٔ مداخلات (intervention-libr
     expect(typeof renderSkillPage).toBe('function');
   });
 
-  it('گارد حذف قالب خواندنی قدیمی — دو پین منفی ratchet: عبارت پشتوانهٔ علمی و شناسهٔ DOI در سورس نیستند', () => {
-    expect(LIB_SRC.includes('پشتوانهٔ علمی')).toBe(false);
-    expect(LIB_SRC.includes('DOI')).toBe(false);
+  it('قالب پشتوانهٔ علمی — تصمیم دستهٔ ۲۲: ارجاع‌ها در صفحهٔ فعالیت رندر می‌شوند (referencesZoneOf)؛ در بانک تمرین نمایش داده نمی‌شوند', () => {
+    // ratchet کهن (پین منفی) با تصمیم دستهٔ ۲۲ منسوخ شد — حالا رفتار تازه پین می‌شود؛
+    // متن ارجاع‌ها دادهٔ DB است (references_json) و در سورس ویو نیست
+    expect(LIB_SRC.includes('پشتوانهٔ علمی')).toBe(true);
+    expect(LIB_SRC.includes('referencesZoneOf')).toBe(true);
   });
 });

@@ -22,6 +22,8 @@ import {
   CLASS_NAME_MAX,
   DAY_NOTE_BODY_MAX,
   EXERCISE_DESCRIPTION_MAX,
+  EXERCISE_AUDIENCES,
+  EXERCISE_DURATION_MAX_MINUTES,
   EXERCISE_FORMATS,
   EXERCISE_PACKAGE_TITLE_MAX,
   EXERCISE_TITLE_MAX,
@@ -995,6 +997,8 @@ export const ChangeSpecialNeedSchema = z.object({
 
 export const ExerciseFormatSchema = z.enum(EXERCISE_FORMATS);
 
+export const ExerciseAudienceSchema = z.enum(EXERCISE_AUDIENCES);
+
 export const ExerciseFileSchema = z.object({
   filename: z.string().trim().min(1, 'نام فایل الزامی است').max(200, 'نام فایل حداکثر ۲۰۰ نویسه است'),
   mime_type: z.string().trim().min(3, 'نوع فایل الزامی است').max(120),
@@ -1026,6 +1030,20 @@ export const NewExerciseSchema = z.object({
   focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت').optional().default([]),
   co_created_by: UuidSchema.nullable().optional(),
   published: z.boolean().optional().default(true),
+  // شناسنامهٔ تمرین (0138) — مخاطب بستهٔ بسته؛ متن‌های اختیاری؛ تهی یعنی ثبت نشده (حدس ممنوع — سند مهاجرت §۶)
+  audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین').optional().default([]),
+  duration_minutes: z
+    .number()
+    .int('مدت باید عدد صحیحِ دقیقه باشد')
+    .min(1, 'مدت حداقل ۱ دقیقه است')
+    .max(EXERCISE_DURATION_MAX_MINUTES, `مدت حداکثر ${EXERCISE_DURATION_MAX_MINUTES} دقیقه است`)
+    .nullable()
+    .optional(),
+  method: z.string().trim().max(4000, 'روش اجرا بیش از ۴۰۰۰ نویسه است').nullable().optional(),
+  materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
+  easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+  harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+  execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional(),
   file: ExerciseFileSchema.nullable().optional()
 });
 
@@ -1055,11 +1073,25 @@ export const UpdateExerciseSchema = z
     // جایگزینی کامل پیوندهای هدف؛ نبودن فیلد یعنی بدون تغییر
     focus: z.array(z.string().trim().min(1).max(48)).max(8, 'حداکثر ۸ پیوند هدف برای هر کارت').optional(),
     co_created_by: UuidSchema.nullable().optional(),
-    published: z.boolean().optional()
+    published: z.boolean().optional(),
+    // شناسنامهٔ تمرین (0138) — نبودن فیلد یعنی بدون تغییر؛ null یعنی پاک‌کردن
+    audience: z.array(ExerciseAudienceSchema).max(4, 'حداکثر ۴ مخاطب برای هر تمرین').optional(),
+    duration_minutes: z
+      .number()
+      .int('مدت باید عدد صحیحِ دقیقه باشد')
+      .min(1, 'مدت حداقل ۱ دقیقه است')
+      .max(EXERCISE_DURATION_MAX_MINUTES, `مدت حداکثر ${EXERCISE_DURATION_MAX_MINUTES} دقیقه است`)
+      .nullable()
+      .optional(),
+    method: z.string().trim().max(4000, 'روش اجرا بیش از ۴۰۰۰ نویسه است').nullable().optional(),
+    materials: z.string().trim().max(500, 'وسایل بیش از ۵۰۰ نویسه است').nullable().optional(),
+    easier: z.string().trim().max(1000, 'بخش «ساده‌تر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+    harder: z.string().trim().max(1000, 'بخش «دشوارتر کردن» بیش از ۱۰۰۰ نویسه است').nullable().optional(),
+    execution_note: z.string().trim().max(1000, 'نکتهٔ اجرایی بیش از ۱۰۰۰ نویسه است').nullable().optional()
   })
   .strip()
   .refine(
-    (v) => v.title !== undefined || v.description !== undefined || v.format !== undefined || v.external_url !== undefined || v.tag_ids !== undefined || v.focus !== undefined || v.co_created_by !== undefined || v.published !== undefined,
+    (v) => v.title !== undefined || v.description !== undefined || v.format !== undefined || v.external_url !== undefined || v.tag_ids !== undefined || v.focus !== undefined || v.co_created_by !== undefined || v.published !== undefined || v.audience !== undefined || v.duration_minutes !== undefined || v.method !== undefined || v.materials !== undefined || v.easier !== undefined || v.harder !== undefined || v.execution_note !== undefined,
     { message: 'حداقل یک فیلد برای ویرایش لازم است' }
   );
 

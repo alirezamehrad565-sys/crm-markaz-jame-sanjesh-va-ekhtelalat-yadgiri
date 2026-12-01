@@ -22615,6 +22615,8 @@ var ALLOWED_FILE_MIME_TYPES = [
   "text/csv"
 ];
 var EXERCISE_FORMATS = ["worksheet", "homework", "game", "instruction", "family"];
+var EXERCISE_AUDIENCES = ["child", "therapist", "family", "teacher"];
+var EXERCISE_DURATION_MAX_MINUTES = 600;
 var EXERCISE_TITLE_MAX = 150;
 var EXERCISE_DESCRIPTION_MAX = 2e3;
 var MAX_EXERCISE_FILE_BYTES = 512 * 1024;
@@ -23676,6 +23678,7 @@ var ChangeSpecialNeedSchema = external_exports.object({
   { message: "\u0634\u062F\u062A \u0628\u062F\u0648\u0646 \u0646\u0648\u0639 \u0646\u06CC\u0627\u0632 \u0648\u06CC\u0698\u0647 \u0645\u0639\u0646\u0627 \u0646\u062F\u0627\u0631\u062F" }
 );
 var ExerciseFormatSchema = external_exports.enum(EXERCISE_FORMATS);
+var ExerciseAudienceSchema = external_exports.enum(EXERCISE_AUDIENCES);
 var ExerciseFileSchema = external_exports.object({
   filename: external_exports.string().trim().min(1, "\u0646\u0627\u0645 \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(200, "\u0646\u0627\u0645 \u0641\u0627\u06CC\u0644 \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A"),
   mime_type: external_exports.string().trim().min(3, "\u0646\u0648\u0639 \u0641\u0627\u06CC\u0644 \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A").max(120),
@@ -23691,6 +23694,14 @@ var NewExerciseSchema = external_exports.object({
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional().default([]),
   co_created_by: UuidSchema.nullable().optional(),
   published: external_exports.boolean().optional().default(true),
+  // شناسنامهٔ تمرین (0138) — مخاطب بستهٔ بسته؛ متن‌های اختیاری؛ تهی یعنی ثبت نشده (حدس ممنوع — سند مهاجرت §۶)
+  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional().default([]),
+  duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
+  method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
   file: ExerciseFileSchema.nullable().optional()
 });
 var UpdateExerciseSchema = external_exports.object({
@@ -23702,9 +23713,17 @@ var UpdateExerciseSchema = external_exports.object({
   // جایگزینی کامل پیوندهای هدف؛ نبودن فیلد یعنی بدون تغییر
   focus: external_exports.array(external_exports.string().trim().min(1).max(48)).max(8, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F8 \u067E\u06CC\u0648\u0646\u062F \u0647\u062F\u0641 \u0628\u0631\u0627\u06CC \u0647\u0631 \u06A9\u0627\u0631\u062A").optional(),
   co_created_by: UuidSchema.nullable().optional(),
-  published: external_exports.boolean().optional()
+  published: external_exports.boolean().optional(),
+  // شناسنامهٔ تمرین (0138) — نبودن فیلد یعنی بدون تغییر؛ null یعنی پاک‌کردن
+  audience: external_exports.array(ExerciseAudienceSchema).max(4, "\u062D\u062F\u0627\u06A9\u062B\u0631 \u06F4 \u0645\u062E\u0627\u0637\u0628 \u0628\u0631\u0627\u06CC \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646").optional(),
+  duration_minutes: external_exports.number().int("\u0645\u062F\u062A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D\u0650 \u062F\u0642\u06CC\u0642\u0647 \u0628\u0627\u0634\u062F").min(1, "\u0645\u062F\u062A \u062D\u062F\u0627\u0642\u0644 \u06F1 \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A").max(EXERCISE_DURATION_MAX_MINUTES, `\u0645\u062F\u062A \u062D\u062F\u0627\u06A9\u062B\u0631 ${EXERCISE_DURATION_MAX_MINUTES} \u062F\u0642\u06CC\u0642\u0647 \u0627\u0633\u062A`).nullable().optional(),
+  method: external_exports.string().trim().max(4e3, "\u0631\u0648\u0634 \u0627\u062C\u0631\u0627 \u0628\u06CC\u0634 \u0627\u0632 \u06F4\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  materials: external_exports.string().trim().max(500, "\u0648\u0633\u0627\u06CC\u0644 \u0628\u06CC\u0634 \u0627\u0632 \u06F5\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  easier: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u0633\u0627\u062F\u0647\u200C\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  harder: external_exports.string().trim().max(1e3, "\u0628\u062E\u0634 \xAB\u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u06A9\u0631\u062F\u0646\xBB \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional(),
+  execution_note: external_exports.string().trim().max(1e3, "\u0646\u06A9\u062A\u0647\u0654 \u0627\u062C\u0631\u0627\u06CC\u06CC \u0628\u06CC\u0634 \u0627\u0632 \u06F1\u06F0\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A").nullable().optional()
 }).strip().refine(
-  (v) => v.title !== void 0 || v.description !== void 0 || v.format !== void 0 || v.external_url !== void 0 || v.tag_ids !== void 0 || v.focus !== void 0 || v.co_created_by !== void 0 || v.published !== void 0,
+  (v) => v.title !== void 0 || v.description !== void 0 || v.format !== void 0 || v.external_url !== void 0 || v.tag_ids !== void 0 || v.focus !== void 0 || v.co_created_by !== void 0 || v.published !== void 0 || v.audience !== void 0 || v.duration_minutes !== void 0 || v.method !== void 0 || v.materials !== void 0 || v.easier !== void 0 || v.harder !== void 0 || v.execution_note !== void 0,
   { message: "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u0641\u06CC\u0644\u062F \u0628\u0631\u0627\u06CC \u0648\u06CC\u0631\u0627\u06CC\u0634 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A" }
 );
 var ReassignExerciseSchema = external_exports.object({
@@ -36211,6 +36230,13 @@ function createExerciseBankService(deps) {
       format: row.format,
       published: row.published === 1,
       externalUrl: row.external_url ?? null,
+      audience: String(row.audience ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+      durationMinutes: row.duration_minutes ?? null,
+      method: row.method ?? null,
+      materials: row.materials ?? null,
+      easier: row.easier ?? null,
+      harder: row.harder ?? null,
+      executionNote: row.execution_note ?? null,
       tags,
       focus,
       file: primary ? { filename: primary.filename, mime: primary.mime, size: primary.size } : null,
@@ -36268,6 +36294,7 @@ function createExerciseBankService(deps) {
   async function getExerciseRow(id) {
     return db.queryOne(
       `SELECT id, title, description, format, published, external_url,
+              audience, duration_minutes, method, materials, easier, harder, execution_note,
               file_name, file_mime, file_size, file_key, assign_count,
               created_by, co_created_by, created_at, updated_at
          FROM exercises WHERE id = ? AND deleted_at IS NULL`,
@@ -36461,6 +36488,11 @@ function createExerciseBankService(deps) {
           params.push(...expanded);
         }
       }
+      for (const a of filters.audience ?? []) {
+        if (!EXERCISE_AUDIENCES.includes(a)) continue;
+        conds.push(`(',' || COALESCE(e.audience, '') || ',') LIKE ?`);
+        params.push(`%,${a},%`);
+      }
       const where = `WHERE ${conds.join(" AND ")}`;
       const totalRow = await db.queryOne(
         `SELECT COUNT(*) AS total FROM exercises e ${where}`,
@@ -36468,12 +36500,14 @@ function createExerciseBankService(deps) {
       );
       const total = totalRow?.total ?? 0;
       const win = pageWindow(total, page2, pageSize);
+      const orderBy = filters.sort === "updated" ? "ORDER BY e.updated_at DESC, e.id DESC" : filters.sort === "alpha" ? `ORDER BY ${faHaystackExpr("e.title")} ASC, e.id ASC` : "ORDER BY e.created_at DESC, e.id DESC";
       const rows = await db.query(
         `SELECT e.id, e.title, e.description, e.format, e.published, e.external_url,
+                e.audience, e.duration_minutes, e.method, e.materials, e.easier, e.harder, e.execution_note,
                 e.file_name, e.file_mime, e.file_size, e.file_key, e.assign_count,
                 e.created_by, e.co_created_by, e.created_at, e.updated_at
            FROM exercises e ${where}
-          ORDER BY e.created_at DESC, e.id DESC
+          ${orderBy}
           LIMIT ${pageSize} OFFSET ${win.offset}`,
         params
       );
@@ -36555,6 +36589,22 @@ function createExerciseBankService(deps) {
       for (const [k, s] of perBand) counts[k] = s.size;
       return { counts };
     },
+    // شمارندهٔ کارت به ازای هر کلید مخاطب (CSV → تجمیع در کد) — فیلتر مخاطب فقط با دادهٔ واقعی رندر می‌شود
+    async audienceFacets() {
+      const rows = await db.query(
+        `SELECT audience, COUNT(*) AS n FROM exercises
+          WHERE deleted_at IS NULL AND audience IS NOT NULL AND audience != ''
+          GROUP BY audience`
+      );
+      const counts = {};
+      for (const r of rows) {
+        for (const k of String(r.audience).split(",")) {
+          const key = k.trim();
+          if (key) counts[key] = (counts[key] ?? 0) + r.n;
+        }
+      }
+      return { counts };
+    },
     async getById(id) {
       const row = await getExerciseRow(id);
       if (!row) return null;
@@ -36578,8 +36628,8 @@ function createExerciseBankService(deps) {
       const coCreatorId = await resolveCoCreator(input2.coCreatedBy, actor.staffId);
       await db.transaction(async (tx) => {
         await tx.execute(
-          `INSERT INTO exercises (id, title, description, format, published, external_url, file_name, file_mime, file_size, file_key, co_created_by, created_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO exercises (id, title, description, format, published, external_url, audience, duration_minutes, method, materials, easier, harder, execution_note, file_name, file_mime, file_size, file_key, co_created_by, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             id,
             title,
@@ -36587,6 +36637,13 @@ function createExerciseBankService(deps) {
             input2.format,
             input2.published === false ? 0 : 1,
             input2.externalUrl?.trim() ? input2.externalUrl.trim() : null,
+            (input2.audience ?? []).length > 0 ? input2.audience.join(",") : null,
+            input2.durationMinutes ?? null,
+            input2.method?.trim() ? input2.method.trim() : null,
+            input2.materials?.trim() ? input2.materials.trim() : null,
+            input2.easier?.trim() ? input2.easier.trim() : null,
+            input2.harder?.trim() ? input2.harder.trim() : null,
+            input2.executionNote?.trim() ? input2.executionNote.trim() : null,
             fileMeta?.filename ?? null,
             fileMeta?.mime ?? null,
             fileMeta?.size ?? null,
@@ -36636,6 +36693,13 @@ function createExerciseBankService(deps) {
                   format = COALESCE(?, format),
                   published = COALESCE(?, published),
                   external_url = CASE WHEN ? THEN ? ELSE external_url END,
+                  audience = CASE WHEN ? THEN ? ELSE audience END,
+                  duration_minutes = CASE WHEN ? THEN ? ELSE duration_minutes END,
+                  method = CASE WHEN ? THEN ? ELSE method END,
+                  materials = CASE WHEN ? THEN ? ELSE materials END,
+                  easier = CASE WHEN ? THEN ? ELSE easier END,
+                  harder = CASE WHEN ? THEN ? ELSE harder END,
+                  execution_note = CASE WHEN ? THEN ? ELSE execution_note END,
                   co_created_by = CASE WHEN ? THEN ? ELSE co_created_by END,
                   updated_at = datetime('now')
             WHERE id = ?`,
@@ -36647,6 +36711,20 @@ function createExerciseBankService(deps) {
             input2.published === void 0 ? null : input2.published ? 1 : 0,
             input2.externalUrl !== void 0 ? 1 : 0,
             input2.externalUrl !== void 0 ? input2.externalUrl?.trim() ? input2.externalUrl.trim() : null : null,
+            input2.audience !== void 0 ? 1 : 0,
+            input2.audience !== void 0 ? input2.audience.length > 0 ? input2.audience.join(",") : null : null,
+            input2.durationMinutes !== void 0 ? 1 : 0,
+            input2.durationMinutes ?? null,
+            input2.method !== void 0 ? 1 : 0,
+            input2.method !== void 0 ? input2.method?.trim() ? input2.method.trim() : null : null,
+            input2.materials !== void 0 ? 1 : 0,
+            input2.materials !== void 0 ? input2.materials?.trim() ? input2.materials.trim() : null : null,
+            input2.easier !== void 0 ? 1 : 0,
+            input2.easier !== void 0 ? input2.easier?.trim() ? input2.easier.trim() : null : null,
+            input2.harder !== void 0 ? 1 : 0,
+            input2.harder !== void 0 ? input2.harder?.trim() ? input2.harder.trim() : null : null,
+            input2.executionNote !== void 0 ? 1 : 0,
+            input2.executionNote !== void 0 ? input2.executionNote?.trim() ? input2.executionNote.trim() : null : null,
             input2.coCreatedBy !== void 0 ? 1 : 0,
             coCreatorId ?? null,
             id
@@ -37987,8 +38065,9 @@ function registerExerciseBankRoutes(app, service) {
     const focusFacets = await service.focusFacets();
     const disorderFacets = await service.disorderFacets();
     const gradeFacets = await service.gradeFacets();
+    const audienceFacets = await service.audienceFacets();
     const taxonomyTree = buildTaxonomyTree({ disorderTags: categories.disorder ?? [], gradeTags: categories.grade ?? [] });
-    return c.json({ data: { storage: service.storageName, limits: service.limits, categories, facets, focusFacets: focusFacets.counts, disorderFacets: disorderFacets.counts, gradeFacets: gradeFacets.counts, taxonomyTree } }, 200);
+    return c.json({ data: { storage: service.storageName, limits: service.limits, categories, facets, focusFacets: focusFacets.counts, disorderFacets: disorderFacets.counts, gradeFacets: gradeFacets.counts, audienceFacets: audienceFacets.counts, taxonomyTree } }, 200);
   });
   app.get("/api/exercises", async (c) => {
     const actor = getAuthContext(c);
@@ -37996,6 +38075,7 @@ function registerExerciseBankRoutes(app, service) {
     const focusKeys = (c.req.query("focus") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
     const disorderKeys = (c.req.query("disorder") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
     const gradeKeys = (c.req.query("grade") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    const audienceKeys = (c.req.query("audience") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
     const result = await service.list(
       {
         q: c.req.query("q") || void 0,
@@ -38004,8 +38084,10 @@ function registerExerciseBankRoutes(app, service) {
         focus: focusKeys.length > 0 ? focusKeys : void 0,
         disorder: disorderKeys.length > 0 ? disorderKeys : void 0,
         grade: gradeKeys.length > 0 ? gradeKeys : void 0,
+        audience: audienceKeys.length > 0 ? audienceKeys : void 0,
+        sort: c.req.query("sort") || void 0,
         format: c.req.query("format") || void 0,
-        // 
+        //
         publishedOnly: c.req.query("published") === void 0 ? void 0 : c.req.query("published") === "true",
         page: c.req.query("page") ? Number(c.req.query("page")) : void 0,
         pageSize: c.req.query("page_size") ? Number(c.req.query("page_size")) : void 0
@@ -45138,7 +45220,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.107";
+var APP_VERSION = "1.27.108";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts

@@ -5,6 +5,11 @@
       "version": "1.0.0",
       "installedAt": 1794665273966,
       "ownerHandle": "anjasta-tarigan"
+    },
+    "@dietrichgebert/ponytail": {
+      "version": "5.3.3",
+      "installedAt": 1796109075454,
+      "ownerHandle": "dietrichgebert"
     }
   }
 }

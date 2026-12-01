@@ -1,5 +1,5 @@
 import type { AuthContext, TagCategory, TagRef } from '@core/shared';
-import { EXB_DOWNLOAD_TTL_SECONDS, EXERCISE_FEEDBACK_MAX, EXERCISE_FEEDBACK_MIN, faHaystackExpr, likePattern, sanitizeFaQuery, SUBMISSION_ATTACH_WINDOW_HOURS, SUBMISSION_NOTE_MAX } from '@core/shared';
+import { EXB_DOWNLOAD_TTL_SECONDS, EXERCISE_AUDIENCES, EXERCISE_FEEDBACK_MAX, EXERCISE_FEEDBACK_MIN, faHaystackExpr, likePattern, sanitizeFaQuery, SUBMISSION_ATTACH_WINDOW_HOURS, SUBMISSION_NOTE_MAX } from '@core/shared';
 import { EXERCISE_BATCH_NOTE_MAX, MAX_EXB_BATCH_ATTACH, MAX_EXERCISE_ATTACHMENT_COUNT, MAX_EXERCISE_BATCH_LINKS, MAX_EXERCISE_FILES_PER_UPLOAD, MAX_EXERCISE_FILE_BYTES, MAX_EXERCISE_UPLOAD_CHUNK_BYTES } from '@core/shared';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
 import {
@@ -75,6 +75,13 @@ interface ExerciseRow {
   format: string;
   published: number;
   external_url?: string | null;
+  audience?: string | null;
+  duration_minutes?: number | null;
+  method?: string | null;
+  materials?: string | null;
+  easier?: string | null;
+  harder?: string | null;
+  execution_note?: string | null;
   file_name: string | null;
   file_mime: string | null;
   file_size: number | null;
@@ -380,6 +387,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       format: row.format as ExerciseFormat,
       published: row.published === 1,
       externalUrl: row.external_url ?? null,
+      audience: String(row.audience ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+      durationMinutes: row.duration_minutes ?? null,
+      method: row.method ?? null,
+      materials: row.materials ?? null,
+      easier: row.easier ?? null,
+      harder: row.harder ?? null,
+      executionNote: row.execution_note ?? null,
       tags,
       focus,
       file: primary ? { filename: primary.filename, mime: primary.mime, size: primary.size } : null,
@@ -437,6 +451,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
   async function getExerciseRow(id: string): Promise<ExerciseRow | null> {
     return db.queryOne<ExerciseRow>(
       `SELECT id, title, description, format, published, external_url,
+              audience, duration_minutes, method, materials, easier, harder, execution_note,
               file_name, file_mime, file_size, file_key, assign_count,
               created_by, co_created_by, created_at, updated_at
          FROM exercises WHERE id = ? AND deleted_at IS NULL`,
@@ -643,6 +658,12 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
           params.push(...expanded);
         }
       }
+      for (const a of filters.audience ?? []) {
+        // ستون مخاطب (0138): CSV احاطه‌ای با کاما — کلیدهای بسته زیررشتهٔ هم نیستند؛ کلید ناشناخته بی‌اثر
+        if (!(EXERCISE_AUDIENCES as readonly string[]).includes(a)) continue;
+        conds.push(`(',' || COALESCE(e.audience, '') || ',') LIKE ?`);
+        params.push(`%,${a},%`);
+      }
       const where = `WHERE ${conds.join(' AND ')}`;
 
       const totalRow = await db.queryOne<{ total: number }>(
@@ -652,12 +673,19 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       const total = totalRow?.total ?? 0;
       const win = pageWindow(total, page, pageSize);
 
+      // مرتب‌سازی سروری — سند متن‌ها §۱: تازه‌ترین (پیش‌فرض) / آخرین به‌روزرسانی / الفبایی (هم‌نرمال جستجوی فارسی)
+      const orderBy = filters.sort === 'updated'
+        ? 'ORDER BY e.updated_at DESC, e.id DESC'
+        : filters.sort === 'alpha'
+          ? `ORDER BY ${faHaystackExpr('e.title')} ASC, e.id ASC`
+          : 'ORDER BY e.created_at DESC, e.id DESC';
       const rows = await db.query<ExerciseRow>(
         `SELECT e.id, e.title, e.description, e.format, e.published, e.external_url,
+                e.audience, e.duration_minutes, e.method, e.materials, e.easier, e.harder, e.execution_note,
                 e.file_name, e.file_mime, e.file_size, e.file_key, e.assign_count,
                 e.created_by, e.co_created_by, e.created_at, e.updated_at
            FROM exercises e ${where}
-          ORDER BY e.created_at DESC, e.id DESC
+          ${orderBy}
           LIMIT ${pageSize} OFFSET ${win.offset}`,
         params
       );
@@ -745,6 +773,23 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       return { counts };
     },
 
+    // شمارندهٔ کارت به ازای هر کلید مخاطب (CSV → تجمیع در کد) — فیلتر مخاطب فقط با دادهٔ واقعی رندر می‌شود
+    async audienceFacets(): Promise<{ counts: Record<string, number> }> {
+      const rows = await db.query<{ audience: string; n: number }>(
+        `SELECT audience, COUNT(*) AS n FROM exercises
+          WHERE deleted_at IS NULL AND audience IS NOT NULL AND audience != ''
+          GROUP BY audience`
+      );
+      const counts: Record<string, number> = {};
+      for (const r of rows) {
+        for (const k of String(r.audience).split(',')) {
+          const key = k.trim();
+          if (key) counts[key] = (counts[key] ?? 0) + r.n;
+        }
+      }
+      return { counts };
+    },
+
     async getById(id: string): Promise<ExerciseRecord | null> {
       const row = await getExerciseRow(id);
       if (!row) return null;
@@ -773,8 +818,8 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
 
       await db.transaction(async (tx) => {
         await tx.execute(
-          `INSERT INTO exercises (id, title, description, format, published, external_url, file_name, file_mime, file_size, file_key, co_created_by, created_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO exercises (id, title, description, format, published, external_url, audience, duration_minutes, method, materials, easier, harder, execution_note, file_name, file_mime, file_size, file_key, co_created_by, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             id,
             title,
@@ -782,6 +827,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             input.format,
             input.published === false ? 0 : 1,
             input.externalUrl?.trim() ? input.externalUrl.trim() : null,
+            (input.audience ?? []).length > 0 ? input.audience!.join(',') : null,
+            input.durationMinutes ?? null,
+            input.method?.trim() ? input.method.trim() : null,
+            input.materials?.trim() ? input.materials.trim() : null,
+            input.easier?.trim() ? input.easier.trim() : null,
+            input.harder?.trim() ? input.harder.trim() : null,
+            input.executionNote?.trim() ? input.executionNote.trim() : null,
             fileMeta?.filename ?? null,
             fileMeta?.mime ?? null,
             fileMeta?.size ?? null,
@@ -838,6 +890,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
                   format = COALESCE(?, format),
                   published = COALESCE(?, published),
                   external_url = CASE WHEN ? THEN ? ELSE external_url END,
+                  audience = CASE WHEN ? THEN ? ELSE audience END,
+                  duration_minutes = CASE WHEN ? THEN ? ELSE duration_minutes END,
+                  method = CASE WHEN ? THEN ? ELSE method END,
+                  materials = CASE WHEN ? THEN ? ELSE materials END,
+                  easier = CASE WHEN ? THEN ? ELSE easier END,
+                  harder = CASE WHEN ? THEN ? ELSE harder END,
+                  execution_note = CASE WHEN ? THEN ? ELSE execution_note END,
                   co_created_by = CASE WHEN ? THEN ? ELSE co_created_by END,
                   updated_at = datetime('now')
             WHERE id = ?`,
@@ -849,6 +908,20 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             input.published === undefined ? null : input.published ? 1 : 0,
             input.externalUrl !== undefined ? 1 : 0,
             input.externalUrl !== undefined ? (input.externalUrl?.trim() ? input.externalUrl.trim() : null) : null,
+            input.audience !== undefined ? 1 : 0,
+            input.audience !== undefined ? (input.audience.length > 0 ? input.audience.join(',') : null) : null,
+            input.durationMinutes !== undefined ? 1 : 0,
+            input.durationMinutes ?? null,
+            input.method !== undefined ? 1 : 0,
+            input.method !== undefined ? (input.method?.trim() ? input.method.trim() : null) : null,
+            input.materials !== undefined ? 1 : 0,
+            input.materials !== undefined ? (input.materials?.trim() ? input.materials.trim() : null) : null,
+            input.easier !== undefined ? 1 : 0,
+            input.easier !== undefined ? (input.easier?.trim() ? input.easier.trim() : null) : null,
+            input.harder !== undefined ? 1 : 0,
+            input.harder !== undefined ? (input.harder?.trim() ? input.harder.trim() : null) : null,
+            input.executionNote !== undefined ? 1 : 0,
+            input.executionNote !== undefined ? (input.executionNote?.trim() ? input.executionNote.trim() : null) : null,
             input.coCreatedBy !== undefined ? 1 : 0,
             coCreatorId ?? null,
             id

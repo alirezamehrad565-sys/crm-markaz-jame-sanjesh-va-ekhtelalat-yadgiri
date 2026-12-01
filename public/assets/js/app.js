@@ -76,7 +76,7 @@ const NAV = [
   { hash: '#/waitlist', label: 'لیست انتظار', icon: 'waitlist', group: 'برنامه‌ریزی', roles: ['manager', 'secretary', 'therapist'] }, // ۱.۲۷.۳۸ — صندوق ورودی داخل همین نما (تب دوم)؛ آیتم مستقل حذف شد
   { hash: '#/archive', label: 'آرشیو', icon: 'archive', group: 'دانش‌آموزان', roles: ['manager', 'secretary'] },
   { hash: '#/treatment-plans', label: 'طرح درمان', icon: 'clipboard', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // 
-  { hash: '#/exercises', label: 'کارت‌های آماده', icon: 'grid', group: 'ارزیابی و درمان' }, // ریبرند بانک تمرین
+  { hash: '#/exercises', label: 'بانک تمرین‌ها', icon: 'grid', group: 'ارزیابی و درمان' }, // بازطراحی بانک تمرین — کاتالوگ واحد جست‌وجوپذیر
   { hash: '#/library', label: 'کتابخانهٔ مداخلات', icon: 'book', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // گام ۶ رودمپ فاز ۱ — گردش تدوین ← داوری (داور ≠ مؤلف) ← انتشار
   { hash: '#/games', label: 'بازی‌ها', icon: 'gamepad', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] }, // ۱.۲۵.۲۰ — پیش‌نمایش درمانگر
   { hash: '#/outbox', label: 'صندوق اعلان‌ها', icon: 'bell', group: 'مرکز', roles: ['manager', 'secretary'] },
@@ -588,7 +588,8 @@ register('#/students/:id', { title: 'پروندهٔ دانش‌آموز', render
 register('#/students/:id/progress-report', { title: 'گزارش پیشرفت', render: lazyView(() => import('./views/progress-report.js'), 'renderProgressReport', '#/students/') }); // نقش‌ها در سرور کنترل می‌شوند (مثل ot/progress)
 register('#/waitlist', { title: 'لیست انتظار', render: roleOnly(['manager', 'secretary', 'therapist', 'supervisor'], lazyView(() => import('./waitlist.js'), 'renderWaitlistModule', '#/waitlist'), 'این بخش برای دفتر و ثبت متقاضی توسط درمانگر فعال است.') }); /* ۱.۲۵.۰۱ — ناظر: آیتم منو بدون گیت می‌افتاد روی «دسترسی مجاز نیست»؛ ۱.۲۷.۳۸ — صندوق ورودی تبِ دوم همین نما */
 register('#/archive', { title: 'آرشیو', render: roleOnly(['manager', 'secretary', 'supervisor'], lazyView(() => import('./views/archive.js'), 'renderArchive', '#/archive')) }); /* ۱.۲۵.۰۱ — ناظر: فقط مشاهده؛ اکشن‌های ردیف در خود نما پنهان می‌شوند */
-register('#/exercises', { title: 'کارت‌های آماده', render: lazyView(() => import('./views/exercises.js'), 'renderExercises', '#/exercises') }); //
+register('#/exercises', { title: 'بانک تمرین‌ها', render: lazyView(() => import('./views/exercises.js'), 'renderExercises', '#/exercises') }); // بازطراحی بانک تمرین — سند جهت‌گیری §۳
+register('#/exercises/:id', { title: 'شناسنامهٔ تمرین', render: lazyView(() => import('./views/exercises.js'), 'renderExerciseSheet', '#/exercises/') }); // شناسنامه — سند متن‌ها §۴؛ همهٔ فیلترها به همین صفحهٔ جزئیات می‌رسند
 register('#/games', { title: 'بازی‌ها', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/games.js'), 'renderGames', '#/games'), 'بخش بازی‌ها برای مدیر و درمانگر فعال است.') }); // ۱.۲۵.۲۰ — نخستین گرهٔ UI حلقهٔ درمانگر بازی‌ها
 register('#/treatment-plans', { title: 'طرح درمان', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/treatment-plans.js'), 'renderTreatmentPlans', '#/treatment-plans'), 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.') }); //
 register('#/library', { title: 'کتابخانهٔ مداخلات', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/intervention-library.js'), 'renderInterventionLibrary', '#/library'), 'کتابخانهٔ مداخلات برای مدیر و درمانگر فعال است.') }); // گام ۶ رودمپ فاز ۱ — ۱۳ endpoint بک‌اند آماده است؛ این نما فقط فرانت

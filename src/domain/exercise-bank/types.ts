@@ -6,6 +6,10 @@ import type { ObjectStore } from '@core/storage';
 
 export type ExerciseFormat = 'worksheet' | 'homework' | 'game' | 'instruction' | 'family'; // +آموزش خانواده · +تکلیف
 
+export type ExerciseAudience = 'child' | 'therapist' | 'family' | 'teacher'; // مخاطب تمرین — بستهٔ بسته در constants.ts (EXERCISE_AUDIENCES)
+
+export type ExerciseSort = 'newest' | 'updated' | 'alpha'; // تازه‌ترین / آخرین به‌روزرسانی / الفبایی — سند متن‌ها §۱
+
 export type AssignmentVia = 'bot' | 'panel';
 export type AssignmentStatus = 'assigned' | 'done' | 'corrected' | 'cancelled';
 export interface ExerciseFileMeta {
@@ -21,6 +25,13 @@ export interface ExerciseRecord {
   format: ExerciseFormat;
   published: boolean;
   externalUrl: string | null;
+  audience: string[]; // مخاطب تمرین (CSV در DB، آرایه در wire) — سند شناسنامه §۴
+  durationMinutes: number | null; // مدت تقریبی (دقیقه) — تهی یعنی ثبت نشده
+  method: string | null; // روش اجرا مرحله‌بندی‌شده
+  materials: string | null; // وسایل مورد نیاز
+  easier: string | null; // ساده‌تر کردن تمرین
+  harder: string | null; // دشوارتر کردن تمرین
+  executionNote: string | null; // نکتهٔ اجرایی
   tags: TagRef[];
   focus: string[]; // کلیدهای درخت هدف (پردازش اطلاعات/کارکردهای اجرایی) — مرتب به ترتیب درخت
   file: ExerciseFileMeta | null;
@@ -54,6 +65,13 @@ export interface NewExerciseInput {
   description?: string | null;
   format: ExerciseFormat;
   externalUrl?: string | null;
+  audience?: string[]; // مخاطب تمرین — کلیدهای بستهٔ EXERCISE_AUDIENCES
+  durationMinutes?: number | null; // دقیقه — تهی یعنی ثبت نشده
+  method?: string | null;
+  materials?: string | null;
+  easier?: string | null;
+  harder?: string | null;
+  executionNote?: string | null;
   tagIds?: string[];
   focus?: string[]; // اتصال کارت به درخت هدف (ستون/حوزه/مهارت) — اعتبارسنجی کلید در سرویس
   coCreatedBy?: string | null;
@@ -66,6 +84,13 @@ export interface UpdateExerciseInput {
   description?: string | null;
   format?: ExerciseFormat;
   externalUrl?: string | null;
+  audience?: string[]; // نبودن = بدون تغییر؛ آرایهٔ خالی = پاک‌کردن
+  durationMinutes?: number | null;
+  method?: string | null;
+  materials?: string | null;
+  easier?: string | null;
+  harder?: string | null;
+  executionNote?: string | null;
   tagIds?: string[];
   focus?: string[]; // undefined یعنی بدون تغییر؛ آرایه یعنی جایگزینی کامل پیوندها
   coCreatedBy?: string | null;
@@ -90,6 +115,8 @@ export interface ListExercisesFilters {
   focus?: string[]; // فیلتر هدفمند: هر کلید به خودش + زیرشاخه‌ها گسترش می‌یابد (اجتماع)
   disorder?: string[]; // ستون اختلال‌ها: کلید خانواده یا شناسهٔ برچسب (اجتماع)
   grade?: string[]; // ستون پایه تحصیلی: کلید دوره یا شناسهٔ برچسب (اجتماع) — آینهٔ disorder
+  audience?: string[]; // ستون مخاطب: کلیدهای بستهٔ EXERCISE_AUDIENCES (اجتماع)
+  sort?: ExerciseSort; // تازه‌ترین (پیش‌فرض سرور) / آخرین به‌روزرسانی / الفبایی
   publishedOnly?: boolean;
   page?: number;
   pageSize?: number;
@@ -359,6 +386,7 @@ export interface ExerciseBankService {
   focusFacets(): Promise<FocusFacets>; // شمارندهٔ کارت به ازای کلیدهای درخت هدف
   disorderFacets(): Promise<DisorderFacets>; // شمارندهٔ distinct کارت به ازای خانواده‌های اختلال
   gradeFacets(): Promise<GradeFacets>; // شمارندهٔ distinct کارت به ازای دوره‌های پایه تحصیلی
+  audienceFacets(): Promise<{ counts: Record<string, number> }>; // شمارندهٔ کارت به ازای کلید مخاطب (0137) — خالی تا دادهٔ واقعی
   getById(id: string): Promise<ExerciseRecord | null>;
   create(input: NewExerciseInput, actor: AuthContext): Promise<ExerciseRecord>;
   update(id: string, input: UpdateExerciseInput, actor: AuthContext): Promise<ExerciseRecord>;
