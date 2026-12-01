@@ -55,7 +55,9 @@ describe('likePattern / faHaystackExpr', () => {
 
   it('زنجیرهٔ REPLACE همهٔ قواعد را روی ستون اعمال می‌کند و NULL-امن است', () => {
     const expr = faHaystackExpr('s.first_name');
-    expect(expr).toContain("REPLACE(s.first_name, 'ي', 'ی')");
+    expect(expr.slice(0, 2)).toBe('RE');
+    expect(expr).toContain("'\u064B'");
+    expect(expr).toContain("'ي'");
     expect(expr).toContain("'ى'");
     expect(expr).toContain("'ك'");
     expect(expr).toContain("'أ'");
@@ -63,5 +65,9 @@ describe('likePattern / faHaystackExpr', () => {
     expect(expr).toContain("'آ'");
     expect(expr).toContain("'ة'");
     expect(expr).toContain('\u200c');
+    expect(expr).toContain("'۰', '0'");
+    expect(expr).toContain("'۴', '4'");
+    expect(expr).toContain("'٩', '9'");
+    expect(expr).toContain("'٤', '4'");
   });
 });

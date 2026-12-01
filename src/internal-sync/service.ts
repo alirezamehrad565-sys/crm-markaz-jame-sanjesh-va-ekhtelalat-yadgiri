@@ -73,7 +73,7 @@ export async function ingestInboxItem(db: DbClient, item: IngestItem, log?: Logg
   );
   if (!existing) {
     await db.query(
-      'INSERT INTO node_sync_inbox (domain, id, updated_at, payload) VALUES (?, ?, ?, ?)',
+      'INSERT INTO node_sync_inbox (domain, id, updated_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT(domain, id) DO UPDATE SET updated_at = excluded.updated_at, payload = excluded.payload WHERE excluded.updated_at >= node_sync_inbox.updated_at',
       [item.domain, item.id, item.updated_at, payloadJson]
     );
     await projectIfAnnouncement(db, item, log);

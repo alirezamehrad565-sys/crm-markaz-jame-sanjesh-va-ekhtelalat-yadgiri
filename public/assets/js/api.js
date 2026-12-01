@@ -109,7 +109,8 @@ async function request(method, path, body) {
     return mp;
   }
   const key = `GET ${path}`;
-  if (inflight.has(key)) return inflight.get(key);
+  const flying = inflight.get(key);
+  if (flying && flying.signal === viewSignal) return flying.promise;
   const cached = swrCache.get(key);
   if (cached && Date.now() - cached.at < SWR_TTL_MS) return cached.payload;
   const p = doRequest(method, path, body, viewSignal)
@@ -118,7 +119,7 @@ async function request(method, path, body) {
       return payload;
     })
     .finally(() => inflight.delete(key));
-  inflight.set(key, p);
+  inflight.set(key, { promise: p, signal: viewSignal });
   return p;
 }
 

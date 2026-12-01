@@ -260,7 +260,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         [id, input.staffId, input.startAt, input.endAt, input.sessionType ?? null, input.note ?? null, actor.staffId]
       );
       for (const s of input.students) {
-        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?)`, [
+        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?) ON CONFLICT(appointment_id, student_id) DO NOTHING`, [
           id,
           s.studentId,
           s.facetId ?? null
@@ -626,7 +626,7 @@ export function createAppointmentService(deps: AppointmentDeps): AppointmentServ
         );
         if (exists) throw new ConflictError('این دانش‌آموز قبلاً به نوبت اضافه شده است', row.version);
 
-        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?)`, [
+        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?) ON CONFLICT(appointment_id, student_id) DO NOTHING`, [
           appointmentId,
           studentId,
           facetId ?? null

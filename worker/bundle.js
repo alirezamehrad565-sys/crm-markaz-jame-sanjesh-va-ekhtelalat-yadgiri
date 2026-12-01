@@ -23887,6 +23887,7 @@ function likePattern(value) {
 __name(likePattern, "likePattern");
 function faHaystackExpr(sqlColumn) {
   const rules = [
+    ...Array.from("\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0653\u0654\u0655\u0656\u0657\u0658\u0659\u065A\u065B\u065C\u065D\u065E\u065F\u0670", (ch) => [ch, ""]),
     ["\u064A", "\u06CC"],
     ["\u0649", "\u06CC"],
     ["\u0643", "\u06A9"],
@@ -23894,7 +23895,9 @@ function faHaystackExpr(sqlColumn) {
     ["\u0625", "\u0627"],
     ["\u0622", "\u0627"],
     ["\u0629", "\u0647"],
-    ["\u200C", ""]
+    ["\u200C", ""],
+    ...Array.from("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9", (ch, i) => [ch, String(i)]),
+    ...Array.from("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", (ch, i) => [ch, String(i)])
   ];
   return rules.reduce((expr, [from, to]) => `REPLACE(${expr}, '${from}', '${to}')`, sqlColumn);
 }
@@ -27763,7 +27766,7 @@ function createAppointmentService(deps) {
         [id, input2.staffId, input2.startAt, input2.endAt, input2.sessionType ?? null, input2.note ?? null, actor.staffId]
       );
       for (const s of input2.students) {
-        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?)`, [
+        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?) ON CONFLICT(appointment_id, student_id) DO NOTHING`, [
           id,
           s.studentId,
           s.facetId ?? null
@@ -28091,7 +28094,7 @@ function createAppointmentService(deps) {
           [appointmentId, studentId]
         );
         if (exists) throw new ConflictError("\u0627\u06CC\u0646 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0642\u0628\u0644\u0627\u064B \u0628\u0647 \u0646\u0648\u0628\u062A \u0627\u0636\u0627\u0641\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A", row.version);
-        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?)`, [
+        await tx.execute(`INSERT INTO appointment_students (appointment_id, student_id, facet_id) VALUES (?, ?, ?) ON CONFLICT(appointment_id, student_id) DO NOTHING`, [
           appointmentId,
           studentId,
           facetId ?? null
@@ -43488,7 +43491,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.112";
+var APP_VERSION = "1.27.113";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -73756,7 +73759,7 @@ function registerRoutes9(app, service) {
     const data = await service.createLink(body.student_id, actor);
     return c.json({ data }, 201);
   });
-  app.get("/api/notifications/links", async (c) => {
+  app.get("/api/notifications/links", requireRole("manager", "secretary"), async (c) => {
     const studentId = c.req.query("student_id") || void 0;
     if (studentId) UuidSchema.parse(studentId);
     const data = await service.listLinks(studentId);
@@ -73817,6 +73820,8 @@ function registerRoutes9(app, service) {
     );
     return c.json({ data: result }, result.ok ? 200 : 502);
   });
+  const webhookUpdatesLimiter = makeKeyedRateLimiter(6e4);
+  const WEBHOOK_UPDATES_PER_MIN = 20;
   app.post("/webhook/bale/:secret", async (c) => {
     if (!service.isWebhookEnabled()) {
       return c.json({ error: { code: "NOT_FOUND", message: "webhook \u063A\u06CC\u0631\u0641\u0639\u0627\u0644 \u0627\u0633\u062A" } }, 404);
@@ -73830,6 +73835,10 @@ function registerRoutes9(app, service) {
       update = await c.req.json();
     } catch {
       throw new ValidationError("\u0628\u062F\u0646\u0647 \u062F\u0631\u062E\u0648\u0627\u0633\u062A JSON \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A");
+    }
+    const earlyChat = update && typeof update === "object" ? extractChatId(update) : null;
+    if (!webhookUpdatesLimiter.allow(`bh:${earlyChat ?? "anon"}`, WEBHOOK_UPDATES_PER_MIN)) {
+      return c.json({ error: { code: "RATE_LIMITED", message: "\u0645\u062D\u062F\u0648\u062F\u06CC\u062A \u0646\u0631\u062E \u0648\u0628\u0647\u0648\u06A9 \u0628\u0627\u062A" } }, 429);
     }
     const { handled, reply, buttons, keyboard } = await service.handleBotUpdate(update);
     let sent = null;
@@ -79374,7 +79383,7 @@ async function ingestInboxItem(db, item, log) {
   );
   if (!existing) {
     await db.query(
-      "INSERT INTO node_sync_inbox (domain, id, updated_at, payload) VALUES (?, ?, ?, ?)",
+      "INSERT INTO node_sync_inbox (domain, id, updated_at, payload) VALUES (?, ?, ?, ?) ON CONFLICT(domain, id) DO UPDATE SET updated_at = excluded.updated_at, payload = excluded.payload WHERE excluded.updated_at >= node_sync_inbox.updated_at",
       [item.domain, item.id, item.updated_at, payloadJson]
     );
     await projectIfAnnouncement(db, item, log);
@@ -80930,7 +80939,7 @@ __name(discoverCloudDeployment, "discoverCloudDeployment");
 // src/core/logger/logger.ts
 var LEVEL_WEIGHT = { debug: 10, info: 20, warn: 30, error: 40 };
 function minLevel() {
-  const env = globalThis.ENV ?? "development";
+  const env = globalThis.ENV ?? "production";
   return env === "production" ? "info" : "debug";
 }
 __name(minLevel, "minLevel");
@@ -82341,6 +82350,7 @@ function probeBugReportForward(env, ctx) {
 __name(probeBugReportForward, "probeBugReportForward");
 var src_default = {
   async fetch(request, env, ctx) {
+    globalThis.ENV = env.ENV ?? globalThis.ENV;
     probeCpSync(env, ctx);
     probeCpReport(env, ctx);
     probeCpContent(env, ctx);

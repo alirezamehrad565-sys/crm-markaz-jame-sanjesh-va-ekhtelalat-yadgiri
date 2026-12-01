@@ -315,6 +315,7 @@ function probeBugReportForward(env: Env, ctx: ExecutionContext): void {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    (globalThis as { ENV?: string }).ENV = env.ENV ?? (globalThis as { ENV?: string }).ENV;
     probeCpSync(env, ctx);
     probeCpReport(env, ctx);
     probeCpContent(env, ctx);

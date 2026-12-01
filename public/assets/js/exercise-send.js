@@ -121,7 +121,10 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
         'button',
         {
           class: 'btn btn--primary',
-          onclick: async () => {
+          onclick: async (ev) => {
+            const submitBtn = ev.currentTarget;
+            if (submitBtn.disabled) return;
+            submitBtn.disabled = true;
             try {
               if (picked.size === 0) {
                 toast('حداقل یک تمرین انتخاب کنید', 'warning');
@@ -140,6 +143,8 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
               close();
             } catch (err) {
               toastError(err);
+            } finally {
+              submitBtn.disabled = false;
             }
           }
         },

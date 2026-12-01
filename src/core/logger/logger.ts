@@ -11,7 +11,7 @@ export interface Logger {
 const LEVEL_WEIGHT: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
 function minLevel(): LogLevel {
-  const env = (globalThis as { ENV?: string }).ENV ?? 'development';
+  const env = (globalThis as { ENV?: string }).ENV ?? 'production';
   return env === 'production' ? 'info' : 'debug';
 }
 

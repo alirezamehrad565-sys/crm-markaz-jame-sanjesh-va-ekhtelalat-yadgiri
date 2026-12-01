@@ -138,7 +138,7 @@ __name(createAuditWriter, "createAuditWriter");
 // src/core/logger/logger.ts
 var LEVEL_WEIGHT = { debug: 10, info: 20, warn: 30, error: 40 };
 function minLevel() {
-  const env = globalThis.ENV ?? "development";
+  const env = globalThis.ENV ?? "production";
   return env === "production" ? "info" : "debug";
 }
 __name(minLevel, "minLevel");

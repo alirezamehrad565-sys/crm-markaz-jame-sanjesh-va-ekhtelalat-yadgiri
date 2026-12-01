@@ -96,3 +96,4 @@ docs/reports/desktop-drill-*.md
 docs/reports/leak-audit-*.md
 docs/qa/
 scripts/.tidy/
+scripts/.deps/

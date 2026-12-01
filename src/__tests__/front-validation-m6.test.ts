@@ -49,8 +49,9 @@ describe('POLISH-3 M6 — بازنویسی کارت اعتبارسنجی بیر�
     expect(routes).toContain("requireRole('manager', 'secretary', 'therapist')");
     expect(routes).toContain("app.post('/api/case-audits', requireRole('manager', 'secretary')");
     const routing = read('src/application/dashboard/kpi-source.ts');
-    expect(routing).toContain("actor.role === 'therapist'");
-    expect(routing).toContain('kpis: null, audits: a ?? []');
+    expect(routing).toContain("const isTherapist = role === 'therapist'");
+    expect(routing).toContain('isManager\n          ? part(\n              Promise.all([\n                part(deps.clinicalEngine.getValidationKpis(actor))');
+    expect(routing).toContain('isTherapist ? Promise.resolve(null) : part(dashboard.getTodayCards(date))');
     const dash = read('public/assets/js/views/dashboard.js');
     expect(dash).toContain('نمای فقط‌خواندنی — حسابرسی موردیِ پرونده‌های شما');
     expect(dash).toContain('const isTherapistView = !kpis');

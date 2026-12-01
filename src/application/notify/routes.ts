@@ -12,6 +12,7 @@ import {
 } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { ValidationError } from '@core/errors';
+import { makeKeyedRateLimiter } from '../http/rate-limit';
 import type { NotifyAppService } from './service';
 
 export function registerRoutes(app: AppHono, service: NotifyAppService): void {
@@ -99,7 +100,7 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data }, 201);
   });
 
-  app.get('/api/notifications/links', async (c) => {
+  app.get('/api/notifications/links', requireRole('manager', 'secretary'), async (c) => {
     const studentId = c.req.query('student_id') || undefined;
     if (studentId) UuidSchema.parse(studentId);
     const data = await service.listLinks(studentId);
@@ -170,6 +171,9 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data: result }, result.ok ? 200 : 502);
   });
 
+  const webhookUpdatesLimiter = makeKeyedRateLimiter(60_000);
+  const WEBHOOK_UPDATES_PER_MIN = 20;
+
   app.post('/webhook/bale/:secret', async (c) => {
     if (!service.isWebhookEnabled()) {
       return c.json({ error: { code: 'NOT_FOUND', message: 'webhook غیرفعال است' } }, 404);
@@ -184,6 +188,10 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
       update = await c.req.json<unknown>();
     } catch {
       throw new ValidationError('بدنه درخواست JSON معتبر نیست');
+    }
+    const earlyChat = update && typeof update === 'object' ? extractChatId(update) : null;
+    if (!webhookUpdatesLimiter.allow(`bh:${earlyChat ?? 'anon'}`, WEBHOOK_UPDATES_PER_MIN)) {
+      return c.json({ error: { code: 'RATE_LIMITED', message: 'محدودیت نرخ وبهوک بات' } }, 429);
     }
 
     const { handled, reply, buttons, keyboard } = await service.handleBotUpdate(update);
