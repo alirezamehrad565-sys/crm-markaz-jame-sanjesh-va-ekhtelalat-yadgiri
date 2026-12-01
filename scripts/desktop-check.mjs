@@ -132,9 +132,6 @@ try {
   libSrc.includes('EnginePhase::Failed')
     ? ok('وضعیت صریح Failed{message, log_tail} در lib.rs هست')
     : bad('وضعیت صریح بوت (EnginePhase::Failed) در lib.rs نیست');
-  existsSync(path.join(T, 'src', 'cf_deploy.rs'))
-    ? ok('cf_deploy.rs (ماژول کلادفلر) موجود است')
-    : bad('cf_deploy.rs نیست — ماژول کلادفلر v1.26.0 غایب است');
   const engineSrc = readFileSync(path.join(T, 'src', 'engine.rs'), 'utf8');
   for (const t of ['find_node_binary', 'engine-config.json', 'engine.log', '--engine', 'adapter', 'CREATE_NO_WINDOW', 'current_dir', 'Result<PathBuf, String>', 'نصب رانتایم ناقص']) {
     engineSrc.includes(t) ? ok(`engine.rs: ${t.replace('Result<PathBuf, String>', 'find_node_binary → Result')} سیم است`) : bad(`engine.rs: ${t} غایب است`);

@@ -1,3 +1,10 @@
+# v1.۲۷.۱۱۴ — ممیزی پونی‌تیل دور ۳: لاغرسازی کل مخزن (Rust + فرانت + اسکریپت)
+
+- **Rust/دسکتاپ:** حذف کامل `cf_deploy.rs` (۵۷۵ خط مسیر مرده — ویزار ابر توکن را مستقیم با fetch وارسی می‌کند و ثابت‌هایش با wrangler.toml واگرا بود) + حذف وابستگی‌های سنگین `reqwest`/`tokio` که فقط همان فایل مصرف می‌کردند + تقلیل `deploy_plan.rs` به تنها تابع زندهٔ `sha256_hex` (plan_deploy/split_migration_files/AppliedRecord و تست‌هایشان فقط مصرف cf_deploy داشتند) + حذف فرمان مردهٔ `desktop_health` (هیچ invoke در فرانت) + هم‌گام‌سازی پین desktop-check.
+- **فرانت:** حذف بخش مردهٔ «کلیدهای API» در settings.js (پشت `API_KEYS_UI_ENABLED=false` با سه تابع غیرقابل‌دسترس)؛ استخراج `buildGutter` در appointments.js (حلقهٔ برچسب ساعت که دوبار کپی شده بود)؛ سوییچ خط لولهٔ CSV فایننس به `csv-rtl.js` مشترک (reports/screening از قبل همان را مصرف می‌کردند)؛ جایگزینی `withBtnBusy` دستی با `lockBtn` مشترک در excel-import؛ یک‌منبع‌شدن `fa()` با format.js در form-builder/global-search/tagging.
+- **مخزن:** حذف اسکریپت یک‌بارمصرف `set-gh-actions-secrets.py` (تکرار ci-set-secrets.py بدون هیچ مرجع).
+- **گیت‌ها:** tsc صفر؛ vitest ۳۴۴۷/۳۴۴۷؛ build/perf/complexity/ui-voice/contrast/sec/desktop/MIGRATIONS/manifest/route-registry(۴۴۱/۵۶)/d1-compat(۱۳/۱۳) سبز؛ هم‌مهر چهارگیت @1.27.114. باز برای چرخهٔ بعد (با آدرس دقیق در سرآغاز docs/archive/PONYTAIL-AUDIT.md): مرج مودال ساخت/ویرایش بانک تمرین، فکتوری مشترک پیوست‌های چهار سرویس، جدول داده‌محور templates، `.partial()` جفت‌های New/Update در schemas، فکتوری رویدادهای case-events، helperهای card/chipFilter/sparkChart در ui.js و جذب در نماها، شکستن renderClinicalTab و renderStudentProfile، رفع یافته‌های امن دور ۲ (OTP ولیّ، تفکیک راز وبهوک، کرسر دومخیکی سینک).
+
 # v1.۲۷.۱۱۳ — ممیزی پونی‌تیل دور ۲ (سینک میز/بات/هسته/ریشهٔ فرانت) + ادغام شاخهٔ موازی ریموت
 
 - **ادغام:** شاخهٔ موازی ریموت (۱.۲۷.۱۰۸–۱۱۰ + ممیزی §۶ بانک تمرین با دادهٔ واقعی پروداکشن: ۵۳ کارت زنده، ۶۸ حذف نرم، ۲۵ کارت بی‌هدف) در خط محلی ۱.۲۷.۱۱۱–۱۱۲ مرج شد؛ اولویت با تصمیم‌های بعدی مالک (حذف کامل لایبری، قانون کد بدون کامنت، کارت اعتبارسنجی فقط-مدیر) و ورک‌فلوهای CI ریموت پذیرفته شد؛ بلوک‌های تکراری constants/types/routes حاصل مرج حذف شد.

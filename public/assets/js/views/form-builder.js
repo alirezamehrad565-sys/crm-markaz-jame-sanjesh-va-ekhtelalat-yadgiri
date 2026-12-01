@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { el, icon, openModal, formModal, confirmModal, toast, toastError, emptyState, loadingState, flashNode } from '../ui.js';
+import { fa } from '../format.js';
 
 const KINDS = [
   { kind: 'text', label: 'متن کوتاه', icon: 'edit', hue: 1, hint: 'پاسخ کوتاه یک‌خطی' },
@@ -197,11 +198,6 @@ function openPreviewModal(form) {
     body: renderPreviewBody(form),
     actions: [(close) => el('button', { class: 'btn btn--ghost btn--sm', onclick: close }, 'بستن')]
   });
-}
-
-function fa(n) {
-  const d = '۰۱۲۳۴۵۶۷۸۹';
-  return String(n).replace(/\d/g, (x) => d[Number(x)]);
 }
 
 function openResponses(form) {

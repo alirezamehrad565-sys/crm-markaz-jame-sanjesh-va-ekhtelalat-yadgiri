@@ -1,5 +1,4 @@
 
-mod cf_deploy;
 mod deploy_plan;
 mod engine;
 mod engine_watchdog;
@@ -645,19 +644,6 @@ fn cloud_secret_delete(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
-fn desktop_health(app: tauri::AppHandle) -> serde_json::Value {
-    let state = app.state::<AppState>();
-    let phase = state.phase.lock().map(|g| g.clone()).unwrap_or(EnginePhase::Booting);
-    let engine = match phase {
-        EnginePhase::Ready { port, ref base_url } | EnginePhase::Degraded { port, ref base_url } => {
-            Some(serde_json::json!({ "port": port, "baseUrl": base_url }))
-        }
-        _ => None,
-    };
-    serde_json::json!({ "ok": true, "module": "desktop-shell", "phase": 2, "engine": engine })
-}
-
 fn spawn_engine_boot(app: tauri::AppHandle) {
     set_engine_status(&app, |st| {
         *st = EngineStatusSnapshot::booting();
@@ -791,13 +777,11 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            desktop_health,
             desktop_status,
             engine_status,
             engine_retry,
             engine_restart,
             open_data_dir,
-            cf_deploy::cloudflare_deploy,
             secure_store::desktop_secure_store,
             cloud_secret_set,
             cloud_secret_get,

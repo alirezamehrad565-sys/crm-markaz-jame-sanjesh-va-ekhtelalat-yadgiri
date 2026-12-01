@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { el, icon, toast, toastError, openModal } from './ui.js';
+import { el, icon, toast, toastError, openModal, lockBtn } from './ui.js';
 import { fa, enDigits, toJalali } from './format.js';
 
 
@@ -319,14 +319,14 @@ export function openExcelImport({ entity: entityKey, onDone }) {
     return el('div', { class: 'imp-step1' },
       el('p', { class: 'imp-hint' }, e.hint),
       el('div', { class: 'imp-cards' },
-        el('button', { class: 'imp-card', onclick: (ev) => withBtnBusy(ev, (b) => downloadWorkbook(e, false, b)) },
+        el('button', { class: 'imp-card', onclick: (ev) => lockBtn(ev.currentTarget, () => downloadWorkbook(e, false, ev.currentTarget).catch(toastError)) },
           el('span', { class: 'imp-card__icon' }, icon('download', 20)),
           el('span', { class: 'imp-card__txt' },
             el('b', {}, 'قالب خالی'),
             el('small', {}, 'فایل اکسل با سرستون‌ها + شیت راهنما')
           )
         ),
-        el('button', { class: 'imp-card', onclick: (ev) => withBtnBusy(ev, (b) => downloadWorkbook(e, true, b)) },
+        el('button', { class: 'imp-card', onclick: (ev) => lockBtn(ev.currentTarget, () => downloadWorkbook(e, true, ev.currentTarget).catch(toastError)) },
           el('span', { class: 'imp-card__icon' }, icon('clipboard', 20)),
           el('span', { class: 'imp-card__txt' },
             el('b', {}, 'داده‌های فعلی (برای ویرایش)'),
@@ -340,20 +340,6 @@ export function openExcelImport({ entity: entityKey, onDone }) {
         el('li', {}, `بعد از پر کردن، فایل را در گام بعد بارگذاری کنید؛ قبل از ثبت، همهٔ سطرها بازبینی می‌شوند.`)
       )
     );
-  }
-
-  async function withBtnBusy(ev, fn) {
-    const btn = ev.currentTarget;
-    btn.disabled = true;
-    btn.classList.add('is-busy');
-    try {
-      await fn(btn);
-    } catch (err) {
-      toastError(err);
-    } finally {
-      btn.disabled = false;
-      btn.classList.remove('is-busy');
-    }
   }
 
   function step2Body() {

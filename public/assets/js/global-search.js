@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { el, icon, openModal, toast, toastError } from './ui.js';
+import { fa } from './format.js';
 
 const ENTITY_META = {
   student: { label: 'دانش‌آموزان', iconName: 'student', href: (it) => `#/students/${it.id}` },
@@ -239,10 +240,6 @@ export function openPalette() {
       return Number.isFinite(n) && n > 0 ? `${fa(n)} دانش‌آموز` : null;
     }
     return item.subtitle ?? null;
-  }
-
-  function fa(n) {
-    return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
   }
 
   async function run() {

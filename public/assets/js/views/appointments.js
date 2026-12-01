@@ -38,6 +38,23 @@ let WORK_PPM = PPM_WORK_WEEK;
 
 let SCALE = null;
 
+function buildGutter() {
+  const gutter = el('div', { style: { position: 'relative', height: `${SCALE.total}px`, gridRow: '2', gridColumn: '1' } });
+  let lastLabelY = -100;
+  for (let m = SCALE.start; m < SCALE.end; m += CELL_MINUTES) {
+    if (m % 60 === 0) {
+      const y = SCALE.yOf(m);
+      if (y - lastLabelY >= 26) {
+        gutter.appendChild(
+          el('div', { class: 'gutter', style: { position: 'absolute', top: `${y}px`, insetInlineStart: '0', width: '52px' } }, fa(minuteToLabel(m)))
+        );
+        lastLabelY = y;
+      }
+    }
+  }
+  return gutter;
+}
+
 let VIEW = null;
 let gridSeq = 0;
 
@@ -451,20 +468,7 @@ export async function renderAppointments(container, ctx = {}) {
       ? '56px minmax(0, 1fr)'
       : `56px repeat(${cols.length}, minmax(170px, 1fr))`;
 
-    const gutter = el('div', { style: { position: 'relative', height: `${SCALE.total}px`, gridRow: '2', gridColumn: '1' } });
-    let lastLabelY = -100;
-    for (let m = SCALE.start; m < SCALE.end; m += CELL_MINUTES) {
-      if (m % 60 === 0) {
-        const y = SCALE.yOf(m);
-        if (y - lastLabelY >= 26) {
-          gutter.appendChild(
-            el('div', { class: 'gutter', style: { position: 'absolute', top: `${y}px`, insetInlineStart: '0', width: '52px' } }, fa(minuteToLabel(m)))
-          );
-          lastLabelY = y;
-        }
-      }
-    }
-    gridInner.appendChild(gutter);
+    gridInner.appendChild(buildGutter());
 
     for (const s of cols) {
       const isOther = s.id === '_other';
@@ -486,20 +490,7 @@ export async function renderAppointments(container, ctx = {}) {
     gridInner.style.gridTemplateColumns = '';
     const days = Array.from({ length: 7 }, (_, i) => addDaysYmd(state.weekStart, i));
 
-    const gutter = el('div', { style: { position: 'relative', height: `${SCALE.total}px`, gridRow: '2', gridColumn: '1' } });
-    let lastLabelY = -100;
-    for (let m = SCALE.start; m < SCALE.end; m += CELL_MINUTES) {
-      if (m % 60 === 0) {
-        const y = SCALE.yOf(m);
-        if (y - lastLabelY >= 26) {
-          gutter.appendChild(
-            el('div', { class: 'gutter', style: { position: 'absolute', top: `${y}px`, insetInlineStart: '0', width: '52px' } }, fa(minuteToLabel(m)))
-          );
-          lastLabelY = y;
-        }
-      }
-    }
-    gridInner.appendChild(gutter);
+    gridInner.appendChild(buildGutter());
 
     for (const ymd of days) {
       const isToday = ymd === today;

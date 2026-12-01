@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { el, icon, openModal, confirmModal, toast, toastError } from './ui.js';
+import { fa } from './format.js';
 
 export const TAG_CATEGORY_ORDER = ['disorder', 'grade', 'school_type', 'custom'];
 
@@ -9,10 +10,6 @@ export const TAG_CATEGORY_LABELS = {
   school_type: 'نوع مدرسه',
   custom: 'سفارشی'
 };
-
-function fa(n) {
-  return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-}
 
 export async function fetchTags() {
   try {

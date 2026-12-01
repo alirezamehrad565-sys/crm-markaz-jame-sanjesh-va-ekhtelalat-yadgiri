@@ -14,6 +14,7 @@ import {
 } from '../ui.js';
 import { fa, enDigits, formatJalaliNumeric, sizeLabel, tehranTodayYmd } from '../format.js';
 import { jalaliDateInput } from '../jalali-picker.js';
+import { csvRow, downloadCsv } from '../csv-rtl.js';
 import { session } from '../api.js';
 
 
@@ -818,11 +819,6 @@ function printReport() {
 }
 
 
-function csvCell(v) {
-  const s = String(v ?? '');
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
 function exportCsv() {
   const s = state.summary;
   const rows = [];
@@ -845,14 +841,7 @@ function exportCsv() {
   for (const d of state.donations) rows.push([d.donorName, d.amount, d.donationDate, d.studentName ?? '', d.note]);
   rows.push(['جمع کمک‌ها', s.donationsTotal, '', '', '']);
 
-  const csv = '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = el('a', { href: url, download: 'گزارش-مالی.csv' });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadCsv('گزارش-مالی.csv', rows.map((r) => csvRow(r)));
   toast('فایل CSV ساخته شد', 'success', 2200);
 }
 

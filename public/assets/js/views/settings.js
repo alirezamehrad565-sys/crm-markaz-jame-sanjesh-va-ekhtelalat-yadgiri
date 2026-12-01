@@ -9,15 +9,12 @@ import { navigate } from '../router.js';
 
 const local = { tab: 'center' };
 
-const API_KEYS_UI_ENABLED = false;
-
 export async function renderSettings(container, ctx = {}) {
   container.replaceChildren(skeletonState('cards', 4));
 
   const params = new URLSearchParams((location.hash.split('?')[1] ?? ''));
   const requested = params.get('tab');
   if (requested) local.tab = requested;
-  if (local.tab === 'keys' && !API_KEYS_UI_ENABLED) local.tab = 'center';
   if (local.tab === 'announce' && session.user?.role !== 'manager') local.tab = 'center';
   if (local.tab === 'sanj' && session.user?.role !== 'manager') local.tab = 'center';
   if (local.tab === 'scoring' && session.user?.role !== 'manager') local.tab = 'center';
@@ -40,8 +37,7 @@ export async function renderSettings(container, ctx = {}) {
     ...(isManager ? [{ key: 'sanj', label: 'شاخص سنجش', icon: 'dashboard' }] : []),
     ...(isManager ? [{ key: 'scoring', label: 'امتیازبندی همکاران', icon: 'trophy' }] : []),
     ...(isManager ? [{ key: 'announce', label: 'اعلان‌های مدیر', icon: 'zap' }] : []),
-    ...(['manager', 'secretary'].includes(session.user?.role) ? [{ key: 'knowledge', label: 'دانش‌افزایی', icon: 'file' }] : []),
-    ...(API_KEYS_UI_ENABLED ? [{ key: 'keys', label: 'کلیدها و اتصال‌ها', icon: 'link' }] : [])
+    ...(['manager', 'secretary'].includes(session.user?.role) ? [{ key: 'knowledge', label: 'دانش‌افزایی', icon: 'file' }] : [])
   ];
 
   const TAB_DESCS = {
@@ -85,7 +81,6 @@ export async function renderSettings(container, ctx = {}) {
     else if (local.tab === 'scoring' && isManager) drawScoringConfig(body);
     else if (local.tab === 'announce' && isManager) drawAnnouncementsAdmin(body);
     else if (local.tab === 'knowledge' && ['manager', 'secretary'].includes(session.user?.role)) drawKnowledgeAdmin(body);
-    else if (local.tab === 'keys' && API_KEYS_UI_ENABLED) drawKeys(body, settings);
     else drawNotify(body, settings);
   };
 
@@ -640,161 +635,6 @@ function openNotifyForm(settings) {
       toast('تنظیمات اعلان ذخیره شد', 'success');
       navigate(location.hash);
     }
-  });
-}
-
-function drawKeys(body, settings) {
-  const listBox = el('div', {});
-
-  const createBtn = el('button', {
-    class: 'btn btn--primary btn--sm',
-    onclick: () => openKeyForm()
-  }, icon('plus', 16), 'کلید جدید');
-
-  const connectionCard = el('div', { class: 'settings-section', style: { marginBottom: 'var(--sp-4)' } },
-    el('h3', {}, 'اتصال‌های فعال'),
-    el('p', { class: 'hint-text' },
-      'اتصال‌های زیر برای ارسال اعلان و کاربرد برنامه‌ای از API سامانه هستند. کلیدهای API جایگزین امنی برای اشتراک‌گذاری حساب کاربری با سرویس‌های خارجی هستند.'),
-    el('div', { class: 'info-list' },
-      row('بات بله (اعلان معلم و ولیّ)',
-        el('span', { class: `badge ${settings.meta.baleConfigured ? 'badge--success' : 'badge--neutral'}` },
-          settings.meta.baleConfigured ? 'متصل' : 'بدون توکن (کانال داخلی dev)')),
-      row('Webhook بات',
-        el('span', { class: `badge ${settings.meta.webhookEnabled ? 'badge--success' : 'badge--neutral'}` },
-          settings.meta.webhookEnabled ? 'فعال' : 'غیرفعال')),
-      row('احراز هویت برنامه‌ای', 'هدر X-Api-Key با کلیدهای زیر')
-    )
-  );
-
-  const usageCard = el('div', { class: 'settings-section' },
-    el('h3', {}, 'راهنمای استفاده'),
-    el('p', { class: 'hint-text' },
-      'هر سرویس خارجی (بات، ابزار گزارش‌گیری، اسکریپت اتوماسیون) یک کلید مستقل می‌گیرد؛ نقش کلید همان دسترسی RBAC کارکنان است و هر زمان می‌توانید آن را باطل کنید بدون اینکه حساب کسی را غیرفعال کنید.'),
-    el('pre', { class: 'code-block', dir: 'ltr' },
-      `curl -H "X-Api-Key: ck_live_xxxx..." \\\n  "https://<worker>/api/appointments?week=2026-10-03"`)
-  );
-
-  async function refresh() {
-    listBox.replaceChildren(loadingState());
-    try {
-      const res = await api.get('/api/keys');
-      renderTable(res.data);
-    } catch (err) {
-      listBox.replaceChildren(
-        el('div', { class: 'settings-section' },
-          el('p', { class: 'hint-text' }, 'فهرست کلیدها فقط برای مدیر مرکز قابل مشاهده است.'))
-      );
-    }
-  }
-
-  function renderTable(keys) {
-    const table = dataTable({
-      columns: [
-        { key: 'name', label: 'نام' },
-        { key: 'prefix', label: 'پیشوند', render: (k) => el('code', { dir: 'ltr' }, `${k.prefix}…`) },
-        { key: 'role', label: 'نقش', render: (k) => statusBadge(k.role) },
-        {
-          key: 'active', label: 'وضعیت',
-          render: (k) => el('span', { class: `badge ${k.active ? 'badge--success' : 'badge--neutral'}` }, k.active ? 'فعال' : 'باطل‌شده')
-        },
-        { key: 'lastUsedAt', label: 'آخرین استفاده', render: (k) => (k.lastUsedAt ? formatJalaliDateTime(k.lastUsedAt) : '—') },
-        {
-          key: 'actions', label: 'عملیات',
-          render: (k) => (k.active
-            ? el('button', {
-                class: 'btn btn--danger btn--sm', title: 'ابطال کلید',
-                onclick: async () => {
-                  if (!(await confirmModal({
-                    title: 'ابطال کلید',
-                    message: `کلید «${k.name}» برای همیشه باطل می‌شود و سرویس‌هایی که از آن استفاده می‌کنند دیگر به API دسترسی نخواهند داشت. ادامه می‌دهید؟`,
-                    confirmLabel: 'ابطال کن', danger: true
-                  }))) return;
-                  try {
-                    await api.post(`/api/keys/${k.id}/revoke`);
-                    toast('کلید باطل شد', 'success');
-                    refresh();
-                  } catch (err) { toastError(err); }
-                }
-              }, icon('x', 15))
-            : el('span', { style: { color: 'var(--text-3)' } }, '—'))
-        }
-      ],
-      rows: keys,
-      empty: { iconName: 'link', title: 'هنوز کلیدی ساخته نشده', hint: 'برای اتصال سرویس‌های خارجی یک کلید API بسازید.', actionLabel: 'کلید جدید', onAction: () => openKeyForm() }
-    });
-
-    listBox.replaceChildren(
-      el('div', { class: 'settings-section' },
-        el('h3', {}, 'کلیدهای API'),
-        el('div', { class: 'toolbar', style: { marginBottom: 'var(--sp-3)' } },
-          el('span', { class: 'badge badge--neutral' }, `${fa(keys.length)} کلید`),
-          el('div', { class: 'spacer' }),
-          createBtn
-        ),
-        table
-      )
-    );
-  }
-
-  listBox.replaceChildren(loadingState());
-  refresh();
-
-  body.replaceChildren(
-    connectionCard,
-    el('div', { style: { margin: '0 var(--sp-4)' } }, listBox),
-    usageCard
-  );
-}
-
-async function openKeyForm() {
-  const created = await formModal({
-    title: 'کلید API جدید',
-    submitLabel: 'ساخت کلید',
-    fields: [
-      { name: 'name', label: 'نام کلید (مثلاً «بات گزارش ماهانه»)', required: true, minLength: 2, maxLength: 60 },
-      {
-        name: 'role', label: 'سطح دسترسی (نقش)', type: 'select', required: true,
-        options: [
-          { value: 'manager', label: 'مدیر — دسترسی کامل' },
-          { value: 'therapist', label: 'درمانگر — عملیاتی' },
-          { value: 'secretary', label: 'منشی — محدود' }
-        ],
-        value: 'secretary'
-      }
-    ],
-    onSubmit: async (values) => {
-      const res = await api.post('/api/keys', { name: values.name, role: values.role });
-      return res.data;
-    }
-  }).catch(() => null);
-
-  if (!created || !created.token) return;
-  showTokenOnce(created);
-}
-
-function showTokenOnce(created) {
-  const codeEl = el('code', { class: 'token-box', dir: 'ltr' }, created.token);
-  const copyBtn = el('button', {
-    class: 'btn btn--soft btn--sm',
-    onclick: async () => {
-      try {
-        await navigator.clipboard.writeText(created.token);
-        toast('کلید کپی شد', 'success');
-      } catch {
-        toast('کپی خودکار ممکن نشد — دستی انتخاب و کپی کنید', 'error');
-      }
-    }
-  }, icon('copy', 15), 'کپی');
-
-  openModal({
-    title: 'کلید ساخته شد — فقط همین یک‌بار نمایش داده می‌شود',
-    body: [
-      el('p', { class: 'hint-text', style: { marginTop: 0 } },
-        'این مقدار در سرور ذخیره نمی‌شود (فقط هش SHA-256 نگه داشته می‌شود). همین حالا آن را کپی و در سرویس مقصد ثبت کنید؛ بعد از بستن این پنجره هیچ راهی برای دیدن دوباره آن نیست.'),
-      codeEl,
-      el('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--sp-3)' } }, copyBtn)
-    ],
-    actions: [(closeRoot) => el('button', { class: 'btn btn--primary', onclick: () => closeRoot() }, 'ذخیره کردم، ببند')]
   });
 }
 
