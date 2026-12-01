@@ -26,7 +26,7 @@
   # ⚠️ اگر بلاک <script> داخل index.html تغییر کرد، این هش باید دوباره محاسبه شود.
   # پیش‌نمایش درون‌برنامه‌ای بانک تمرین: img و iframe از blob: (objectURL همان صفحه؛
   # بلاک قبلی، <img src=blob:> و <iframe src=blob:> پیش‌نمایش را بی‌صدا می‌بست)
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-8jQ6bw2IYhxGBEH6axb9CBzhm9nx/LFOakL1HuuZWZc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-W+Puoy8L4eULtPUuoNCWd4x+3HCn24wX9R8s+MeRC6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
 # ۲) پوستهٔ اپ — همیشه revalidate (انتشار نسخهٔ جدید فوراً اعمال شود)
 /
