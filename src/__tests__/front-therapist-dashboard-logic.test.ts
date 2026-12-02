@@ -64,4 +64,25 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
       expect(read(f)).not.toContain('const NEXT_ACTION_LABELS');
     }
   });
+
+  it('تقویم مقصد اصلی داک است و از «بیشتر» بیرون کشیده شده (۱.۲۷.۱۱۸)', () => {
+    const dock = read('dock.js');
+    expect(dock).toContain("{ hash: '#/appointments', label: 'تقویم', icon: 'calendar' }");
+    const more = dock.slice(dock.indexOf('const MORE_ITEMS'));
+    expect(more).not.toContain('#/appointments');
+  });
+
+  it('نمای پیش‌فرض تقویم در همهٔ صفحه‌ها و اندازه‌ها هفتگی است', () => {
+    const appt = read('views/appointments.js');
+    expect(appt).toContain("if (!state.viewMode) state.viewMode = 'week';");
+    expect(appt).not.toContain("(coarse || narrow) ? 'day' : 'week'");
+  });
+
+  it('زیر تقویم درمانگر ماژول ارتباط با دانش‌آموز و خانواده می‌نشیند', () => {
+    const appt = read('views/appointments.js');
+    expect(appt).toContain('commZone.replaceChildren(commCard(appts ?? []))');
+    expect(appt).toContain("'ارتباط با دانش‌آموز و خانواده'");
+    expect(appt).toContain('callBadge(info.guardianPhone');
+    expect(appt).toContain('openExerciseSendModal({ student: info })');
+  });
 });

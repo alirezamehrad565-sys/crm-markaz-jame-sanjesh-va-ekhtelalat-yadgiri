@@ -3,13 +3,13 @@ import { el, openModal, icon } from './ui.js';
 
 const DOCK_ITEMS = [
   { hash: '#/dashboard', label: 'امروز', icon: 'dashboard', badge: true },
+  { hash: '#/appointments', label: 'تقویم', icon: 'calendar' },
   { hash: '#/students', label: 'پرونده‌ها', icon: 'student' },
   { hash: '#/exercises', label: 'تمرین‌ها', icon: 'grid' },
   { hash: '#/reports', label: 'آمار من', icon: 'trendingUp' }
 ];
 
 const MORE_ITEMS = [
-  { hash: '#/appointments', label: 'تقویم من', icon: 'calendar' },
   { hash: '#/waitlist', label: 'لیست انتظار', icon: 'waitlist' },
   { hash: '#/treatment-plans', label: 'طرح درمان', icon: 'clipboard' },
   { hash: '#/games', label: 'بازی‌ها', icon: 'gamepad' },

@@ -267,7 +267,7 @@ function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
           'div',
           { class: 'dash-hero__main' },
           el('b', { class: 'dash-hero__time' }, `${fa(tehranTimeOfIso(focus.a.startAt))} تا ${fa(tehranTimeOfIso(focus.a.endAt))}`),
-          el('span', { class: 'dash-hero__names' }, studsOf(focus.a).join('، ') || '—'),
+          el('span', { class: 'dash-hero__names' }, studsOf(focus.a).join('، ') || '—', sessionTypeChip(focus.a.sessionType)),
           current ? sessionProgressBar(focus.a) : null
         ),
         el(
@@ -328,7 +328,7 @@ function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
     hint: el('span', { class: 'cell-sub' }, rows.length ? `${fa(rows.length)} جلسه در برنامهٔ امروز` : 'برنامهٔ امروز و روز کاری شما در همین کاشی جمع است'),
     class: 'dash-hero',
     body: [head, line],
-    bodyStyle: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' }
+    bodyStyle: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' }
   });
 
   if (focus) {

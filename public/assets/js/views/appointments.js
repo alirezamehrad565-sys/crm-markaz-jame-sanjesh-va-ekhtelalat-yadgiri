@@ -20,7 +20,7 @@ import {
   WEEKDAY_NAMES,
   gradeLabel
 } from '../format.js';
-import { el, icon, openModal, confirmModal, formModal, toast, toastError, statusBadge, emptyState, skeletonState, lockBtn, collapseRemove, ddOpen } from '../ui.js';
+import { el, icon, openModal, confirmModal, formModal, toast, toastError, statusBadge, emptyState, skeletonState, lockBtn, collapseRemove, card, callBadge, ddOpen } from '../ui.js';
 import { hueClass, hueDot } from '../staff-hue.js';
 import { sessionTypeOf, sessionTypeChip, sessionTypeOptions } from '../session-type.js';
 import { NEXT_ACTION_LABELS } from '../next-action.js';
@@ -209,11 +209,7 @@ export async function renderAppointments(container, ctx = {}) {
     state.weekStart = weekStartOf(ctx.query.date);
   }
   if (!state.weekStart) state.weekStart = weekStartOf(tehranTodayYmd());
-  if (!state.viewMode) {
-    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches;
-    const narrow = window.matchMedia?.('(max-width: 640px)')?.matches;
-    state.viewMode = (coarse || narrow) ? 'day' : 'week';
-  }
+  if (!state.viewMode) state.viewMode = 'week';
   if (!state.dayYmd) state.dayYmd = tehranTodayYmd();
   const isTherapist = session.user?.role === 'therapist';
   if (isTherapist) state.staffFilter = session.user.staffId;
@@ -390,6 +386,7 @@ export async function renderAppointments(container, ctx = {}) {
 
   const legendEl = el('div', {});
   const gridInner = el('div', { class: 'grid-inner' });
+  const commZone = el('div', {});
 
   VIEW = { container, legendEl, gridInner, countEls: new Map(), isDay, refreshGrid };
 
@@ -402,7 +399,8 @@ export async function renderAppointments(container, ctx = {}) {
       bar,
       legendEl,
       !isDay ? el('div', { class: 'swipe-hint is-week' }, icon('chevL', 14), 'برای دیدن روزهای دیگر بکشید — جابه‌جایی نوبت روی لمس از «ویرایش زمان» داخل جزئیات') : null,
-      el('div', { class: 'grid-wrap' }, el('div', { class: 'grid-scroll' }, gridInner))
+      el('div', { class: 'grid-wrap' }, el('div', { class: 'grid-scroll' }, gridInner)),
+      commZone
     ].filter(Boolean)
   );
 
@@ -444,6 +442,7 @@ export async function renderAppointments(container, ctx = {}) {
     VIEW.countEls = new Map();
     const today = tehranTodayYmd();
     const byDay = groupByDay(appts);
+    if (isTherapist) commZone.replaceChildren(commCard(appts ?? []));
 
     const visibleYmds = isDayNow
       ? [state.dayYmd]
@@ -575,6 +574,65 @@ export async function renderAppointments(container, ctx = {}) {
     }
     rerender(container);
   }
+}
+
+function commCard(weekAppts) {
+  const seen = new Set();
+  const rows = [];
+  for (const a of [...weekAppts].filter((x) => x.status !== 'cancelled').sort((x, y) => (x.startAt < y.startAt ? -1 : 1))) {
+    for (const s of a.students ?? []) {
+      if (s.attendance === 'cancelled' || seen.has(s.studentId)) continue;
+      const info = state.myStudents.find((m) => m.id === s.studentId);
+      if (!info) continue;
+      seen.add(s.studentId);
+      rows.push(info);
+    }
+  }
+  if (rows.length === 0) {
+    return emptyState({ iconName: 'phone', title: 'این هفته جلسه‌ای ندارید', hint: 'با ثبت نوبت، ارتباط سریع با خانوادهٔ همان دانش‌آموز این‌جا می‌آید.' });
+  }
+  return card({
+    title: 'ارتباط با دانش‌آموز و خانواده',
+    icon: 'phone',
+    hint: el('span', { class: 'cell-sub' }, `${fa(rows.length)} دانش‌آموز جلسهٔ این هفته را دارند — تماس با ولیّ، تکلیف و پروندهٔ هر کدام این‌جاست`),
+    body: el(
+      'div',
+      { class: 'comm-list' },
+      ...rows.map((info) => {
+        const name = `${info.firstName} ${info.lastName}`;
+        return el(
+          'div',
+          { class: 'fu-row' },
+          el(
+            'div',
+            { class: 'fu-row__main' },
+            el('div', { class: 'fu-row__title' }, el('a', { class: 'comm-link', href: `#/students/${info.id}?tab=sessions` }, name)),
+            el('div', { class: 'cell-sub' }, [info.grade && gradeLabel(info.grade), info.schoolName, info.className].filter(Boolean).join(' · ') || '—')
+          ),
+          el(
+            'div',
+            { class: 'comm-actions' },
+            info.guardianPhone ? callBadge(info.guardianPhone, `تماس با ولیّ ${name}`) : null,
+            el(
+              'button',
+              {
+                class: 'btn btn--soft btn--sm',
+                type: 'button',
+                title: `ارسال تکلیف به ${name}`,
+                onclick: () => {
+                  import('../exercise-send.js')
+                    .then((m) => m.openExerciseSendModal({ student: info }))
+                    .catch((err) => toastError(err));
+                }
+              },
+              icon('send', 13),
+              'تکلیف'
+            )
+          )
+        );
+      })
+    )
+  });
 }
 
 function buildDayColumn(ymd, items, isToday, opts = {}) {
