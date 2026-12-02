@@ -82,8 +82,9 @@ desktop/src-tauri/engine-runtime-manifest.json
 /core.*
 /*.core
 
-# خروجی بیلد سلف‌هاست (۱.۲۷.۴۵ — به‌اشتباه کامیت شده بود؛ بیلد محلی تولیدش می‌کند)
-dist/
+# خروجی بیلد سلف‌هاست (۱.۲۷.۴۵ — به‌اشتباه کامیت شده بود؛ بیلد محلی تولیدش می‌کند) — لنگر به ریشه تا public/assets/dist (باندل SPA) را نبلعد
+/dist/
+public/assets/dist/
 engine-data/
 
 # محیط سندباکس — محصول نیستند
