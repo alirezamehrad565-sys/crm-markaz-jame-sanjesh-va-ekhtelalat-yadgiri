@@ -455,6 +455,21 @@ export async function renderAppointments(container, ctx = {}) {
 
     gridInner.replaceChildren();
 
+    if (!appts || appts.length === 0) {
+      gridInner.style.display = 'block';
+      gridInner.style.gridTemplateColumns = '';
+      gridInner.append(
+        emptyState({
+          iconName: 'calendar',
+          title: isDayNow ? 'امروز نوبتی ثبت نشده' : 'در این هفته نوبتی ثبت نشده',
+          hint: 'بازه را جابه‌جا کنید یا از دکمهٔ «نوبت جدید» نوار بالا استفاده کنید.',
+          ...(isSupervisor ? {} : { actionLabel: 'نوبت جدید', onAction: () => openCreateModal(container) })
+        })
+      );
+      return;
+    }
+    gridInner.style.display = '';
+
     if (isDayNow) {
     const dayItems = byDay.get(state.dayYmd) ?? [];
     const dayStaff = state.staffFilter

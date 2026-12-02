@@ -16,7 +16,7 @@ describe('گیت فرانت ۱.۲۵.۵۷ — هفت خواستهٔ کارفرم�
   const screening = read('views/screening.js');
 
   test('① سایدبار: عنکبوت + «گزارش به پشتیبانی»؛ نمای ساده با بلوک پاسخ پشتیبانی', () => {
-    expect(app).toMatch(/\{ hash: '#\/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'مرکز' \}/);
+    expect(app).toMatch(/\{ hash: '#\/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'سند و تنظیمات' \}/);
     expect(bug).toMatch(/'گزارش به پشتیبانی'/);
     expect(bug).not.toMatch(/readonly: true/);
     expect(bug).not.toMatch(/گزارش‌دهنده: \$\{/);

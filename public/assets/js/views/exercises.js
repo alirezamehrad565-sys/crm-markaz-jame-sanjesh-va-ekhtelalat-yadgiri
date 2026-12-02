@@ -774,7 +774,7 @@ export function renderExercises(container) {
     const pickFormat = (k) => { state.format = k; syncTypeChips(); refreshZone(); };
 
     const advPanel = el('div', { id: 'exb-adv-panel', hidden: true });
-    advPanel.append(taxPicker.el);
+    advPanel.replaceChildren(...[gradeChips, audienceChips].filter(Boolean), taxPicker.el);
     const advBtn = el(
       'button',
       {
@@ -782,7 +782,7 @@ export function renderExercises(container) {
         type: 'button',
         'aria-expanded': 'false',
         'aria-controls': 'exb-adv-panel',
-        title: 'درخت کامل طبقه‌بندی: پردازش اطلاعات، کارکردهای اجرایی، اختلال‌ها و پایه تحصیلی',
+        title: 'پایه تحصیلی، مخاطب و درخت طبقه‌بندی در یک پنل',
         onclick: () => {
           const willOpen = advPanel.hidden;
           advPanel.hidden = !willOpen;
@@ -790,7 +790,7 @@ export function renderExercises(container) {
         }
       },
       icon('filter', 14),
-      'فیلتر پیشرفته — درخت هدف، اختلال و پایه',
+      'فیلترهای بیشتر — پایه، مخاطب و درخت هدف',
       icon('chevD', 13)
     );
 
@@ -817,13 +817,13 @@ export function renderExercises(container) {
     const clearBtn = el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: clearFilters }, icon('refresh', 14), 'پاک کردن فیلترها');
 
     nav.replaceChildren(
-      goalChips,
-      gradeChips,
-      audienceChips,
-      el('div', { class: 'exb-filters' }, searchWrap, pubSel, sortWrap, clearBtn),
-      typeChips,
-      advBtn,
-      advPanel
+      ...[
+        el('div', { class: 'exb-filters' }, searchWrap, pubSel, sortWrap, clearBtn),
+        goalChips,
+        typeChips,
+        advBtn,
+        advPanel
+      ].filter(Boolean)
     );
   }
 

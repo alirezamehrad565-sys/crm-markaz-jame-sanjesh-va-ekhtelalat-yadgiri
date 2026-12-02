@@ -48,7 +48,7 @@ describe('گیت فرانت ۱.۲۵.۵۶ — خواسته‌های چهارگا�
 
   test('جای «شبکهٔ مراکز» → «گزارش باگ»: لینک #/cp حذف، #/bug-report برای همهٔ همکاران', () => {
     expect(app).not.toMatch(/\{ hash: '#\/cp'/);
-    expect(app).toMatch(/\{ hash: '#\/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'مرکز' \}/);
+    expect(app).toMatch(/\{ hash: '#\/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'سند و تنظیمات' \}/);
     expect(app).toMatch(/register\('#\/bug-report'/);
     expect(existsSync(join(JS, 'views/bug-report.js'))).toBe(true);
   });

@@ -78,7 +78,7 @@ export function renderLoginPage(onSuccess) {
     id: 'login-username',
     type: 'text',
     autocomplete: 'username',
-    placeholder: 'e.g. manager',
+    placeholder: 'مثلاً manager',
     dir: 'ltr',
     style: { textAlign: 'left' }
   });

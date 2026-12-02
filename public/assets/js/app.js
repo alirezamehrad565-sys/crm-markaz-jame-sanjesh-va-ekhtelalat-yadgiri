@@ -69,17 +69,17 @@ const NAV = [
   { hash: '#/games', label: 'بازی‌ها', icon: 'gamepad', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] },
   { hash: '#/outbox', label: 'صندوق اعلان‌ها', icon: 'bell', group: 'مرکز', roles: ['manager', 'secretary'] },
   { hash: '#/clearbook', label: 'کلر بوک مرکز', icon: 'book', group: 'مرکز', roles: ['manager', 'secretary'] },
-  { hash: '#/docs', label: 'نمون‌برگ‌ها و اسناد خام', icon: 'file', group: 'مرکز', roles: ['manager', 'secretary'] },
+  { hash: '#/docs', label: 'نمون‌برگ‌ها و اسناد خام', icon: 'file', group: 'سند و تنظیمات', roles: ['manager', 'secretary'] },
   { hash: '#/finance', label: 'بودجه و مالی', icon: 'calculator', group: 'مرکز', roles: ['manager'] },
   { hash: '#/case-event-types', label: 'فرم‌ها و پرسش‌نامه‌ها', icon: 'timeline', group: 'ارزیابی و درمان', roles: ['manager', 'secretary', 'therapist'] },
   { hash: '#/family-surveys', label: 'نظرسنجی خانواده‌ها', icon: 'heart', group: 'مرکز', roles: ['manager'] },
-  { hash: '#/special-needs', label: 'نیازهای ویژه', icon: 'clip', group: 'مرکز', roles: ['manager', 'secretary'] },
-  { hash: '#/settings', label: 'تنظیمات', icon: 'settings', group: 'مرکز', roles: ['manager', 'secretary'] },
-  { hash: '#/backup', label: 'پشتیبان‌گیری', icon: 'save', group: 'مرکز', roles: ['manager'] },
-  { hash: '#/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'مرکز' }
+  { hash: '#/special-needs', label: 'نیازهای ویژه', icon: 'clip', group: 'سند و تنظیمات', roles: ['manager', 'secretary'] },
+  { hash: '#/settings', label: 'تنظیمات', icon: 'settings', group: 'سند و تنظیمات', roles: ['manager', 'secretary'] },
+  { hash: '#/backup', label: 'پشتیبان‌گیری', icon: 'save', group: 'سند و تنظیمات', roles: ['manager'] },
+  { hash: '#/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug', group: 'سند و تنظیمات' }
 ];
 
-const GROUP_ORDER = ['امروز', 'برنامه‌ریزی', 'دانش‌آموزان', 'ارزیابی و درمان', 'مرکز'];
+const GROUP_ORDER = ['امروز', 'برنامه‌ریزی', 'دانش‌آموزان', 'ارزیابی و درمان', 'مرکز', 'سند و تنظیمات'];
 
 function navGroupsFor(role) {
   if (role === 'supervisor') {
@@ -182,6 +182,7 @@ function closeSidebar() {
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.querySelector('.sidebar-backdrop');
   sidebar.classList.remove('is-open');
+  document.getElementById('menu-btn')?.setAttribute('aria-expanded', 'false');
   backdrop?.remove();
   document.removeEventListener('keydown', sidebarEsc);
   const opener = document.getElementById('menu-btn');
@@ -537,6 +538,7 @@ bindThemeBtn(document.getElementById('theme-btn'));
 document.getElementById('menu-btn').addEventListener('click', () => {
   const sidebar = document.getElementById('sidebar');
   sidebar.classList.add('is-open');
+  document.getElementById('menu-btn')?.setAttribute('aria-expanded', 'true');
   const backdrop = el('button', { class: 'sidebar-backdrop', 'aria-label': 'بستن منو', onclick: closeSidebar });
   document.body.appendChild(backdrop);
   const first = sidebar.querySelector('button, a[href], input');
@@ -576,5 +578,8 @@ loadCurrentUser().then((ok) => {
 });
 
 document.getElementById('user-chip').addEventListener('click', () => {
-  if (session.user) logout();
+  if (!session.user) return;
+  confirmModal({ title: 'خروج از حساب', message: 'از حساب خارج می‌شوید؟ برای ادامه تأیید کنید.', confirmLabel: 'خروج', danger: true }).then((ok) => {
+    if (ok) logout();
+  });
 });

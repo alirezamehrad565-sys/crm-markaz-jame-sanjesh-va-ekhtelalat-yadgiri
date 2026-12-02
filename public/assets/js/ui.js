@@ -959,7 +959,7 @@ export function kpi(label, value, sub, tone = 'primary', fmt, href) {
   } else if (typeof value === 'number') {
     valueEl = el('div', { class: 'kpi__value' }, '۰');
     if (fmt) valueEl.textContent = fmt(value);
-    else countUp(valueEl, value, { formatter: (v) => fa(v) });
+    else valueEl.textContent = fa(value);
   } else {
     valueEl = el('div', { class: 'kpi__value' }, value);
   }
@@ -973,7 +973,9 @@ export function kpi(label, value, sub, tone = 'primary', fmt, href) {
   },
     el('div', { class: 'kpi__label' }, label),
     valueEl,
-    sub ? el('div', { class: 'kpi__sub' }, sub) : null
+    (sub ?? (typeof value === 'number' && value === 0 ? 'هنوز موردی ثبت نشده' : null))
+      ? el('div', { class: 'kpi__sub' }, sub ?? 'هنوز موردی ثبت نشده')
+      : null
   );
 }
 

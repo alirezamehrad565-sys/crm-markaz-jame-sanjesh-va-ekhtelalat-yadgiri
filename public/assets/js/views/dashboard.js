@@ -3,14 +3,15 @@ import {
   addDaysYmd,
   fa,
   formatJalaliDateTime,
+  formatJalaliFull,
+  formatJalaliNumeric,
   iranianWeekdayOfYmd,
   relativeDayLabel,
   tehranDayRange,
   tehranTimeOfIso,
   tehranTodayYmd,
   tehranYmdOfIso,
-  WEEKDAY_NAMES,
-  formatJalaliNumeric
+  WEEKDAY_NAMES
 } from '../format.js';
 import { el, icon, skeletonState, errorState, emptyState, openModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, flashNode, card, chipFilter, sparkChart, linkable } from '../ui.js';
 import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js';
@@ -72,7 +73,7 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     el(
       'div',
       { class: 'page-head' },
-      el('div', { class: 'page-head__title' }, 'کارنامهٔ من'),
+      el('div', { class: 'page-head__title' }, 'داشبورد'),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: () => renderDashboard(container) }, icon('refresh', 16), 'به‌روزرسانی')
     )
   );
@@ -567,7 +568,12 @@ async function officeDashboard(container, { todayData, summaryData, goalData, sc
     el(
       'div',
       { class: 'page-head' },
-      el('div', { class: 'page-head__title' }, formatJalaliNumeric(todayData.date ?? tehranTodayYmd())),
+      el(
+        'div',
+        {},
+        el('div', { class: 'page-head__title' }, 'داشبورد'),
+        el('div', { class: 'cell-sub' }, formatJalaliFull(todayData.date ?? tehranTodayYmd()))
+      ),
       el('button', { class: 'btn btn--ghost btn--sm', onclick: () => renderDashboard(container) }, icon('refresh', 16), 'به‌روزرسانی')
     )
   );
