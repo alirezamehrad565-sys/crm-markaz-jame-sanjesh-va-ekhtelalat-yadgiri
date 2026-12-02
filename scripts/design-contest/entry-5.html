@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد درمانگر — پیش‌نمایش تعاملی (ورودی ۵)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#eef1f5;--card:#fff;--ink:#17232b;--mut:#68757f;--line:#e2e8ee;--ac:#0e7c86;--ac2:#e6f3f5;--ok:#1a8a4a;--ok2:#e4f3ea;--wa:#b26a00;--wa2:#fdf1e0;--er:#c0392b;--er2:#fbe9e7;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--fs-1:11px;--fs-2:12.5px;--fs-3:13.5px;--fs-4:15px;--fs-5:17px;--fs-6:26px;--r1:10px;--r2:16px}
+body{background:#d8dfe6;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:Vazirmatn,VazirmatnFD,Tahoma,'Segoe UI',sans-serif;color:var(--ink);padding:8px}
+.phone{width:375px;height:812px;max-height:calc(100vh - 16px);background:var(--bg);border-radius:32px;border:1px solid #c4cfd9;box-shadow:0 26px 70px rgba(23,35,43,.28);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{padding:var(--sp-4) var(--sp-4) var(--sp-1)}
+.top b{font-size:var(--fs-5)}
+.top p{font-size:var(--fs-1);color:var(--mut);margin-top:2px}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:var(--sp-3)}
+.pad{padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--sp-3);cursor:pointer;transition:border-color .2s,box-shadow .2s;position:relative}
+.tile:hover{border-color:#b9c6d1}
+.tile.open{grid-column:1/-1;border-color:var(--ac);box-shadow:0 8px 22px rgba(14,124,134,.13);cursor:default}
+.tile--big{grid-column:1/-1;padding:var(--sp-4);cursor:default}
+.tile--big:hover{border-color:var(--line)}
+.tile--big.open{cursor:default}
+.tl1{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+.lbl{font-size:var(--fs-1);color:var(--mut);font-weight:600}
+.num{font-size:var(--fs-6);font-weight:800;line-height:1.15}
+.num-ac{color:var(--ac)}.num-er{color:var(--er)}.num-wa{color:var(--wa)}.num-ok{color:var(--ok)}.num-mut{color:var(--ink)}
+.sub2{display:block;font-size:var(--fs-1);color:var(--mut);margin-top:3px}
+.cv{position:absolute;inset-inline-start:14px;top:14px;font-size:14px;color:#9fb0bd;transition:transform .25s}
+.tile.open .cv{transform:rotate(-90deg);color:var(--ac)}
+.tx{border-top:1px dashed var(--line);margin-top:var(--sp-3);padding-top:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2);cursor:default}
+.heroTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-2)}
+.heroN{font-size:var(--fs-5);font-weight:800}
+.heroS{font-size:var(--fs-2);color:var(--mut);margin-top:3px}
+.pulse{animation:pu 2s infinite}
+@keyframes pu{50%{opacity:.55}}
+.kv{display:flex;justify-content:space-between;font-size:var(--fs-2);padding:3px 0}
+.kv span{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-top:var(--sp-1)}
+.mini{font-size:var(--fs-1);color:var(--mut)}
+.b{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:8px 14px;font-size:var(--fs-2);font-weight:600;cursor:pointer;font-family:inherit;min-height:34px}
+.b-p{background:var(--ac);color:#fff}
+.b-s{background:var(--ac2);color:var(--ac)}
+.b-o{background:#f0f4f7;color:var(--ink)}
+.b-sm{padding:5px 11px;min-height:28px;font-size:var(--fs-1)}
+.b-lg{width:100%;justify-content:center;padding:12px}
+.b.on{outline:2px solid var(--ac);outline-offset:-2px;background:var(--ac2);color:var(--ac)}
+.trow{padding:var(--sp-2) 0;border-bottom:1px solid var(--line);cursor:pointer}
+.trow:last-child{border-bottom:0}
+.trow-m{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-3);flex-wrap:wrap}
+.trow-m b{font-variant-numeric:tabular-nums}
+.trow-m i{flex:0 0 14px;height:1px;background:#c6d1da}
+.tin{padding-top:var(--sp-2)}
+.sub{display:block;font-size:var(--fs-1);color:var(--mut);margin-top:3px;line-height:1.7}
+.cg{display:inline-flex;border-radius:999px;padding:2px 9px;font-size:var(--fs-1);font-weight:700}
+.c-ac{background:var(--ac2);color:var(--ac)}.c-ok{background:var(--ok2);color:var(--ok)}.c-wa{background:var(--wa2);color:var(--wa)}.c-er{background:var(--er2);color:var(--er)}.c-m{background:#eef2f5;color:var(--mut)}
+.emok{background:var(--ok2);color:var(--ok);border-radius:var(--r1);padding:var(--sp-3);font-size:var(--fs-2);font-weight:600}
+.hint{font-size:var(--fs-1);color:var(--mut);line-height:1.8;padding-top:var(--sp-1)}
+.hintline{font-size:var(--fs-1);color:var(--mut);font-weight:600}
+.inp{width:100%;border:1px solid var(--line);border-radius:var(--r1);padding:11px 13px;font-size:var(--fs-3);font-family:inherit;background:#fff;outline-color:var(--ac)}
+.srow,.erow{display:flex;align-items:center;gap:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--sp-3);cursor:pointer;text-align:right;width:100%}
+.srow b,.erow b{font-size:var(--fs-3);display:block}
+.sr-m{flex:1;min-width:0}
+.sr-e{display:flex;align-items:center;gap:var(--sp-2);color:#9fb0bd}
+.chev2{font-size:15px}
+.av{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:var(--ac2);color:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:var(--fs-4)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:var(--sp-1)}
+.chipb{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:var(--fs-1);font-family:inherit;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.chipb.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:700}
+.wk{display:flex;gap:5px}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:#fff;border-radius:var(--r1);padding:8px 2px;font-family:inherit;cursor:pointer;font-size:9.5px;color:var(--mut)}
+.wd b{font-size:var(--fs-3);color:var(--ink)}
+.wd i{font-style:normal;font-size:9px}
+.wd.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.wd.on b{color:#fff}
+.wd.off{opacity:.45}
+.pbw{display:flex;flex-direction:column;gap:5px;padding-bottom:var(--sp-2)}
+.pb{height:6px;background:#e8edf2;border-radius:99px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.legend{display:flex;gap:var(--sp-3);padding:var(--sp-1) 0 var(--sp-3)}
+.lg{font-size:10px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.lg::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.lg-er::before{background:var(--er)}
+.lg-f::before{background:#fff;border:2px dashed #9fb0bd}
+.oldlnk{background:none;border:0;color:var(--ac);font-family:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer;padding:4px 0;display:block;text-align:right}
+.tl{position:relative;padding-inline-start:20px}
+.tl::before{content:'';position:absolute;inset-inline-start:5px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl-i{position:relative;padding:7px 0}
+.tl-i::before{content:'';position:absolute;inset-inline-start:-19px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--ok)}
+.tl-i.fut::before{background:#fff;border:2px dashed #9fb0bd}
+.tl-i.er::before{background:var(--er);border-color:var(--er)}
+.tl-i.now::before{background:#fff;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
+.tl-i.old{opacity:.72}
+.tl-h{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-2);font-weight:700}
+.tl-b{font-size:var(--fs-2);color:#3d4b55;line-height:1.8;margin-top:3px}
+.dim{color:var(--mut)}
+.sh-h{padding:var(--sp-2) var(--sp-4);display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);flex-shrink:0}
+.sh-h b{font-size:var(--fs-4)}
+.sh-b{overflow-y:auto;padding:0 var(--sp-4) var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-2)}
+.sh-f{padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--line);display:flex;gap:var(--sp-2);flex-shrink:0}
+.x{background:#f0f4f7;border:0;width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;color:var(--mut);flex-shrink:0}
+.grab{width:44px;height:4px;background:#d4dce3;border-radius:99px;margin:10px auto 2px;flex-shrink:0;cursor:pointer}
+.form label{font-size:var(--fs-1);color:var(--mut);font-weight:700;margin-top:var(--sp-1)}
+.form textarea,.form input{width:100%;border:1px solid var(--line);border-radius:var(--r1);padding:11px 13px;font-size:var(--fs-3);font-family:inherit;background:#fff;outline-color:var(--ac);resize:vertical}
+.scrim{position:absolute;inset:0;background:rgba(15,25,32,.46);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;max-height:86%;transform:translateY(106%);transition:transform .3s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;z-index:31}
+.sheet.on{transform:none}
+.sheet.full{top:30px;max-height:none;border-radius:26px 26px 0 0}
+.toast{position:absolute;top:14px;inset-inline:14px;background:#17232b;color:#fff;border-radius:var(--r1);padding:11px 14px;font-size:var(--fs-2);z-index:40;opacity:0;transform:translateY(-8px);transition:.3s;pointer-events:none;line-height:1.7}
+.toast.on{opacity:1;transform:none}
+.dock{flex-shrink:0;display:flex;gap:2px;background:#fff;border-top:1px solid var(--line);padding:var(--sp-2) var(--sp-2) 10px}
+.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:8px 2px;border-radius:var(--r1);color:var(--mut);font-size:10.5px;font-family:inherit;cursor:pointer;min-height:54px}
+.dock svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock button.on{background:var(--ac2);color:var(--ac);font-weight:800}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+<header class="top"><b>داشبورد درمانگر</b><p>چهارشنبه ۱۱ آذر ۱۴۰۵ · سمیرا رستگار · کاردرمانگر</p></header>
+<main id="view"></main>
+<nav class="dock">
+<button class="on" data-act="tab" data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>امروز</button>
+<button data-act="tab" data-tab="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.7.3 4.4 1.9 5 4.6"/></svg>پرونده‌ها</button>
+<button data-act="tab" data-tab="ex"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>تمرین‌ها</button>
+<button data-act="tab" data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>تقویم</button>
+<button data-act="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>بیشتر</button>
+</nav>
+<div class="scrim" id="scrim" data-act="close"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const FA='۰۱۲۳۴۵۶۷۸۹';
+const fa=n=>String(n).replace(/[0-9]/g,d=>FA[+d]);
+const STUDENTS=[
+{id:'arash',n:'آرش صابری',age:9,dx:'اختلال پردازش حسی',plan:'تنظیم حسی + یکپارچه‌سازی دوجانبه',pack:12,done:8},
+{id:'hiva',n:'هیوا کریمی‌فر',age:6,dx:'اختلال تنظیم‌گری حسی',plan:'یکپارچه‌سازی دوجانبه',pack:10,done:3},
+{id:'negin',n:'نگین مولایی',age:7,dx:'نارسایی هماهنگی رشدی',plan:'تقویت طرحوارهٔ بدنی',pack:12,done:6},
+{id:'rasta',n:'رستا نیک‌پور',age:8,dx:'ضعف تونوس عضلانی',plan:'تقویت تونوس و تعادل',pack:10,done:2},
+{id:'ava',n:'آوا جلالی',age:5,dx:'تأخیر مهارت‌های حرکتی',plan:'مهارت‌های حرکتی پایه',pack:12,done:1},
+{id:'arman',n:'آرمان طاهری',age:10,dx:'ضعف دقت و تمرکز',plan:'کار گروهی دقت',pack:8,done:2}
+];
+const st=id=>STUDENTS.find(s=>s.id===id);
+const SES=[
+{id:'s1',t:'۰۹:۰۰',t2:'۰۹:۴۵',sid:'arash',att:'present',reported:false,past:true},
+{id:'s2',t:'۱۰:۰۰',t2:'۱۰:۴۵',sid:'negin',att:'present',reported:true,past:true,note:'تعادل ایستا به ۳۰ ثانیه رسید؛ مسیر تعادلی برای خانه تعیین شد.'},
+{id:'s3',t:'۱۱:۰۰',t2:'۱۱:۴۵',sid:'hiva',att:null,reported:false,cur:true,room:'اتاق ۲ · یکپارچه‌سازی دوجانبه',min:21},
+{id:'s4',t:'۱۲:۰۰',t2:'۱۲:۴۵',sid:'rasta',att:null,reported:false},
+{id:'s5',t:'۱۵:۰۰',t2:'۱۵:۴۵',sid:'ava',att:null,reported:false},
+{id:'s6',t:'۱۶:۰۰',t2:'۱۶:۴۵',sid:'arman',att:null,reported:false,group:true}
+];
+const HW={sid:'arash',ex:'توپ درمانی تعادلی',done:false};
+const SURVEYS=[
+{id:'v1',sid:'hiva',form:'پرسشنامهٔ تنظیم‌گری حسی — خانه',sent:'۸ آذر',reminded:false},
+{id:'v2',sid:'ava',form:'مقیاس رفتار غذاخوری',sent:'۱۰ آذر',reminded:false}
+];
+const EXS=[
+{id:'e1',n:'مسیر تعادلی خط‌کشی',cat:'تعادل و تنه',dur:'۱۰ دقیقه',lvl:'سطح ۲'},
+{id:'e2',n:'خرچنگ‌راه رفتن',cat:'تقویت تونوس',dur:'۶ دقیقه',lvl:'سطح ۱'},
+{id:'e3',n:'گیرهٔ لباسی خطی',cat:'حرکات ظریف',dur:'۸ دقیقه',lvl:'سطح ۱'},
+{id:'e4',n:'تشخیص بافت با چشم بسته',cat:'پردازش حسی',dur:'۵ دقیقه',lvl:'سطح ۲'},
+{id:'e5',n:'پشت‌سرهم‌گویی اعداد',cat:'حافظهٔ فعال',dur:'۷ دقیقه',lvl:'سطح ۳'}
+];
+const EXCATS=['همه','تعادل و تنه','تقویت تونوس','حرکات ظریف','پردازش حسی','حافظهٔ فعال'];
+const TLARASH=[
+{d:'سه‌شنبه ۱۳ مهر',k:'old',att:'حاضر',rep:true,note:'ارزیابی اولیهٔ سنسوری کامل شد؛ پروفایل حسی ثبت شد.'},
+{d:'سه‌شنبه ۲۰ مهر',k:'old',att:'حاضر',rep:true,note:'شروع برنامهٔ تنظیم حسی؛ تحمل وست به ۲ دقیقه رسید.'},
+{d:'سه‌شنبه ۲۷ مهر',k:'old',att:'حاضر',rep:true,note:'پاسخ جهت‌یابی شنیداری سریع‌تر شد.'},
+{d:'یکشنبه ۳ آبان',att:'حاضر',rep:true,note:'تحمل بافت خشک تا ۴ دقیقه؛ مقاومت دست در کار گیره بالا رفت.'},
+{d:'یکشنبه ۱۰ آبان',att:'حاضر',rep:true,note:'تعادل ایستا ۲۲ ثانیه؛ تمرین خانه: ایستادن روی یک پا.'},
+{d:'یکشنبه ۱۷ آبان',att:'غایب',rep:false,abs:'غیبت اعلامی خانواده — یک روز قبل اطلاع دادند.'},
+{d:'یکشنبه ۲۴ آبان',att:'حاضر',rep:true,note:'چرخش روی توپ درمانی با کمک کمتر؛ ثبت ۹۰ ثانیه مسیر.'},
+{d:'یکشنبه ۱ آذر',att:'حاضر',rep:true,note:'مسیر تعادلی بدون کمک کامل؛ آمادهٔ سطح ۲.'},
+{d:'امروز · چهارشنبه ۱۱ آذر',k:'now',att:'حاضر',rep:false,tnow:true},
+{d:'پنجشنبه ۱۲ آذر',k:'fut',plan:'تعادل روی ترامپولین + پرش خط'},
+{d:'یکشنبه ۱۵ آذر',k:'fut',plan:'ادامهٔ سطح ۲ + ارزیابی میان‌دوره'},
+{d:'سه‌شنبه ۱۷ آذر',k:'fut',plan:'یکپارچه‌سازی دوجانبه'}
+];
+const WEEK={7:['شنبه',5],8:['یکشنبه',4],9:['دوشنبه',6],10:['سه‌شنبه',6],11:['چهارشنبه',6],12:['پنجشنبه',3],13:['جمعه',0]};
+const WDAY={7:[['۰۹:۰۰','arash'],['۱۰:۰۰','negin'],['۱۱:۰۰','rasta'],['۱۵:۰۰','ava'],['۱۶:۰۰','arman']],8:[['۰۹:۰۰','hiva'],['۱۰:۰۰','arash'],['۱۲:۰۰','negin'],['۱۵:۰۰','rasta']],9:[['۰۹:۰۰','arash'],['۱۰:۰۰','ava'],['۱۱:۰۰','negin'],['۱۲:۰۰','rasta'],['۱۵:۰۰','arman'],['۱۶:۰۰','hiva']],10:[['۰۹:۰۰','arash'],['۱۰:۰۰','negin'],['۱۱:۰۰','ava'],['۱۲:۰۰','arman'],['۱۵:۰۰','rasta'],['۱۶:۰۰','hiva']],11:SES.map(s=>[s.t,s.sid]),12:[['۰۹:۰۰','arash'],['۱۰:۰۰','hiva'],['۱۱:۰۰','rasta']],13:[]};
+const UI={tab:'today',open:null,row:null,day:11,cat:'همه',oldOpen:false,q:''};
+let PEND={kind:'ex',title:''};
+const chip=(t,c)=>`<span class="cg ${c}">${t}</span>`;
+const attTxt=s=>s.cur?'در جریان':s.att==='present'?'حاضر':s.att==='late'?'تأخیر':s.att==='absent'?'غایب':'در انتظار حضور';
+const attCls=s=>s.cur?'c-ac':s.att==='present'?'c-ok':s.att==='late'?'c-wa':s.att==='absent'?'c-er':'c-m';
+const attBtns=s=>['present','late','absent'].map(v=>`<button class="b b-o b-sm ${s.att===v?'on':''}" data-act="att" data-id="${s.id}" data-v="${v}">${{present:'حاضر',late:'تأخیر',absent:'غایب'}[v]}</button>`).join('');
+function counts(){
+const done=SES.filter(s=>s.att==='present'||s.att==='late').length;
+const missing=SES.filter(s=>s.past&&s.att&&s.att!=='absent'&&!s.reported).length;
+return {done,missing,hw:HW.done?0:1,surveys:SURVEYS.filter(v=>!v.reminded).length,total:SES.length};
+}
+function heroBody(h){
+return `<div class="tx"><div class="kv"><span>کودک</span><b>${st(h.sid).n} · ${fa(st(h.sid).age)} سال</b></div><div class="kv"><span>برنامهٔ فعال</span><b>${st(h.sid).plan}</b></div><div class="kv"><span>فضا</span><b>${h.cur?h.room:'اتاق ۲ · کاردرمانی فردی'}</b></div><div class="acts"><span class="mini">ثبت حضور:</span>${attBtns(h)}</div><div class="acts"><button class="b b-p" data-act="rep" data-id="${h.id}">گزارش جلسه</button><button class="b b-s" data-act="tl" data-sid="${h.sid}">خط جلسات</button><button class="b b-o" data-act="hw" data-sid="${h.sid}">ارسال تکلیف</button></div></div>`;
+}
+function rowInner(s){
+const S=st(s.sid);
+let acts='';
+if(s.cur||!s.past){acts+=`<span class="mini">${s.cur?'ثبت حضور:':'ثبت سریع حضور:'}</span>${attBtns(s)}`;}
+if(s.past&&!s.att){acts+=`<span class="mini">حضور ثبت نشده:</span>${attBtns(s)}`;}
+if(!(s.past&&s.reported)){acts+=`<button class="b b-p" data-act="rep" data-id="${s.id}">گزارش جلسه</button>`;}
+acts+=`<button class="b b-s" data-act="tl" data-sid="${s.sid}">خط جلسات</button><button class="b b-o" data-act="hw" data-sid="${s.sid}">ارسال تکلیف</button>`;
+return `<div class="tin"><span class="sub">${fa(S.age)} سال · ${S.dx} · بستهٔ ${fa(S.done)} از ${fa(S.pack)} جلسه</span>${s.note?`<span class="sub">${s.note}</span>`:''}${s.past&&!s.reported&&s.att?'<span class="sub">گزارش این جلسه ثبت نشده — امتیاز ماه شما کامل می‌شود با ثبت آن.</span>':''}<div class="acts">${acts}</div></div>`;
+}
+function todayBody(){
+return SES.map(s=>`<div class="trow" data-act="srow" data-id="${s.id}"><div class="trow-m"><b>${fa(s.t)}</b><i></i><span>${st(s.sid).n}</span>${s.group?chip('گروهی','c-m'):''}${chip(attTxt(s),attCls(s))}</div>${UI.row===s.id?rowInner(s):''}</div>`).join('')+`<div class="hint">برای دیدن جزئیات و کارهای هر جلسه، روی همان سطر بزنید.</div>`;
+}
+function missBody(){
+const rows=SES.filter(s=>s.past&&s.att&&s.att!=='absent'&&!s.reported);
+if(!rows.length)return '<div class="emok">همهٔ گزارش‌های جلسات برگزارشدهٔ امروز ثبت شده است</div>';
+return rows.map(s=>`<div class="trow"><div class="trow-m"><b>${fa(s.t)}</b><i></i><span>${st(s.sid).n}</span>${chip('بدون گزارش','c-er')}</div><div class="acts"><button class="b b-p" data-act="rep" data-id="${s.id}">نوشتن گزارش</button><button class="b b-s" data-act="tl" data-sid="${s.sid}">خط جلسات</button></div></div>`).join('')+`<div class="hint">گزارش نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.</div>`;
+}
+function survBody(){
+return SURVEYS.map(v=>`<div class="trow"><div class="trow-m"><span><b>${v.form}</b></span><span class="sub">${st(v.sid).n} · ارسال ${v.sent}</span>${v.reminded?chip('یادآوری ارسال شد','c-ok'):''}</div>${v.reminded?'':`<div class="acts"><button class="b b-s" data-act="rem" data-id="${v.id}">یادآوری به خانواده</button><button class="b b-o" data-act="tl" data-sid="${v.sid}">پروندهٔ کودک</button></div>`}</div>`).join('');
+}
+function hwBody(){
+if(HW.done)return `<div class="emok">تکلیف «${HW.ex}» برای ${st(HW.sid).n} ارسال شد</div>`;
+return `<div class="trow"><div class="trow-m"><span><b>${HW.ex}</b></span><span class="sub">${st(HW.sid).n} · تکلیف جلسهٔ دیروز (۱۰ آذر) هنوز برای خانواده ارسال نشده</span></div><div class="acts"><button class="b b-p" data-act="hw" data-sid="${HW.sid}">ارسال تکلیف</button><button class="b b-s" data-act="tl" data-sid="${HW.sid}">خط جلسات</button></div></div>`;
+}
+function viewToday(){
+const c=counts();
+const cur=SES.find(s=>s.cur)||null,nxt=SES.find(s=>!s.past&&!s.cur)||null;
+const hero=cur||nxt,H=st(hero.sid);
+const op=UI.open;
+const tile=(id,lbl,num,numCls,sub,body)=>`<div class="tile ${op===id?'open':''}" data-act="tile" data-id="${id}"><span class="cv">‹</span><div class="tl1"><span class="lbl">${lbl}</span><b class="num ${numCls}">${num}</b></div>${sub?`<span class="sub2">${sub}</span>`:''}${op===id?`<div class="tx">${body}</div>`:''}</div>`;
+return `<div class="bento">
+<div class="tile tile--big ${op==='hero'?'open':''}" data-act="tile" data-id="hero"><div class="heroTop"><span class="lbl">${cur?'همین حالا · جلسهٔ در جریان':'جلسهٔ بعدی'}</span>${cur?chip(`${fa(hero.min)} دقیقه مانده`,'c-ac pulse'):chip('شروع '+fa(hero.t),'c-m')}</div><b class="heroN">${H.n}</b><div class="heroS">${fa(hero.t)} تا ${fa(hero.t2)} · ${cur?hero.room:'کاردرمانی فردی'}${hero.group?' · گروهی':''}</div>${op==='hero'?heroBody(hero):''}</div>
+${tile('today','جلسات امروز',fa(c.total),'num-ac',`${fa(c.done)} ثبت‌شده · ${fa(c.total-c.done)} مانده`,todayBody())}
+${tile('miss','گزارش جلسهٔ ناقص',fa(c.missing),c.missing?'num-er':'num-ok',c.missing?'باید همین امروز نوشته شود':'همه ثبت شده',missBody())}
+${tile('surv','پرسشنامهٔ خانواده',fa(c.surveys),c.surveys?'num-wa':'num-ok','در انتظار پاسخ',survBody())}
+${tile('hw','تکلیف ارسال‌نشده',fa(c.hw),c.hw?'num-wa':'num-ok',HW.ex,hwBody())}
+${tile('stu','دانش‌آموزان من',fa(23),'num-mut',`${fa(SES.length)} نفر امروز جلسه دارند`,`<div class="trow"><div class="trow-m"><span class="sub">${fa(23)} پروندهٔ فعال داری؛ ${fa(SES.length)} نفرشان امروز جلسه دارند.</span></div><div class="acts"><button class="b b-s" data-act="tab" data-tab="students">مشاهدهٔ همهٔ پرونده‌ها</button></div></div>`)}
+</div>`;
+}
+function viewStudents(){
+const q=UI.q.trim();
+const list=STUDENTS.filter(s=>!q||s.n.includes(q)||s.dx.includes(q));
+return `<div class="pad"><input class="inp" id="q" placeholder="جست‌وجوی نام یا تشخیص…" value="${UI.q}">${list.map(s=>`<div class="srow" data-act="tl" data-sid="${s.id}"><span class="av">${s.n[0]}</span><div class="sr-m"><b>${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx} · بستهٔ ${fa(s.done)}/${fa(s.pack)}</span></div><span class="chev2">‹</span></div>`).join('')||'<div class="hint">کسی با این عنوان پیدا نشد.</div>'}<div class="hint">و ${fa(17)} پروندهٔ فعال دیگر — با جست‌وجو قابل دسترسی‌اند.</div></div>`;
+}
+function viewEx(){
+const list=EXS.filter(e=>UI.cat==='همه'||e.cat===UI.cat);
+return `<div class="pad"><div class="hintline">بانک تمرین — ارسال برای خانواده از همین‌جا یا از پروندهٔ کودک</div><div class="chips">${EXCATS.map(c=>`<button class="chipb ${UI.cat===c?'on':''}" data-act="excat" data-v="${c}">${c}</button>`).join('')}</div>${list.map(e=>`<div class="erow"><div class="sr-m"><b>${e.n}</b><span class="sub">${e.cat} · ${e.dur} · ${e.lvl}</span></div><button class="b b-p b-sm" data-act="exsend" data-id="${e.id}">ارسال</button></div>`).join('')}</div>`;
+}
+function viewCal(){
+return `<div class="pad"><div class="hintline">هفتهٔ جاری · آذر ۱۴۰۵ — تعداد جلسات هر روز</div><div class="wk">${Object.keys(WEEK).map(d=>`<button class="wd ${UI.day===+d?'on':''} ${+d===13?'off':''}" data-act="day" data-v="${d}"><span>${WEEK[d][0]}</span><b>${fa(d)}</b><i>${WEEK[d][1]?fa(WEEK[d][1]):'—'}</i></button>`).join('')}</div><div class="hintline">${WEEK[UI.day][0]} ${fa(UI.day)} آذر${UI.day===11?' · امروز':''}${UI.day===13?' · مرکز تعطیل است':''}</div>${WDAY[UI.day].map(([t,sid])=>`<div class="erow" data-act="tl" data-sid="${sid}"><div class="sr-m"><b>${fa(t)}</b><span class="sub">${st(sid).n}</span></div><span class="chev2">‹</span></div>`).join('')||'<div class="hint">جلسه‌ای برای این روز ثبت نشده.</div>'}</div>`;
+}
+function tlFor(sid){
+if(sid==='arash')return {items:TLARASH};
+const s=st(sid);
+const PAST=['یکشنبه ۸ آذر','یکشنبه ۱ آذر','یکشنبه ۲۴ آبان','یکشنبه ۱۷ آبان'];
+const items=[];
+const nPast=Math.min(s.done-1,4);
+for(let i=nPast-1;i>=0;i--)items.push({d:PAST[i],att:'حاضر',rep:true,note:'گزارش جلسه در پرونده ثبت شده است.'});
+const tod=SES.find(x=>x.sid===sid&&x.cur);
+if(tod)items.push({d:'امروز · چهارشنبه ۱۱ آذر',k:'now',att:'در جریان',rep:false,tnow:true});
+items.push({d:'پنجشنبه ۱۲ آذر',k:'fut',plan:'جلسهٔ برنامه‌ریزی‌شده'});
+items.push({d:'یکشنبه ۱۵ آذر',k:'fut',plan:'جلسهٔ برنامه‌ریزی‌شده'});
+return {items};
+}
+function node(i,sid){
+const ses=i.tnow?SES.find(x=>x.sid===sid):null;
+const rep=ses?ses.reported:(i.rep===true);
+return `<div class="tl-i ${i.k||''} ${i.att==='غایب'?'er':''}"><div class="tl-h"><b>${i.d}</b>${ses?chip(attTxt(ses),attCls(ses)):i.att?chip(i.att,i.att==='حاضر'?'c-ok':i.att==='غایب'?'c-er':'c-wa'):chip('برنامه‌ریزی‌شده','c-m')}${ses&&!ses.reported?chip('گزارش ناقص','c-er'):''}${ses&&ses.reported?chip('گزارش ثبت شد','c-ok'):''}</div>${rep?`<div class="tl-b">${i.note}</div>`:''}${i.abs?`<div class="tl-b dim">${i.abs}</div>`:''}${i.plan?`<div class="tl-b dim">برنامه: ${i.plan}</div>`:''}${ses&&!ses.reported?`<div class="acts"><button class="b b-p b-sm" data-act="rep" data-id="${ses.id}">نوشتن گزارش همین جلسه</button></div>`:''}</div>`;
+}
+function timelineSheet(sid){
+const s=st(sid),d=tlFor(sid);
+const old=d.items.filter(i=>i.k==='old'),rest=d.items.filter(i=>i.k!=='old');
+const cur=SES.find(x=>x.sid===sid&&x.cur);
+openSheet(`<div class="sh-h"><div><b>خط جلسات · ${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx} · ${s.plan}</span></div><button class="x" data-act="close">×</button></div><div class="sh-b"><div class="pbw"><div class="pb"><i style="width:${Math.round(s.done/s.pack*100)}%"></i></div><span class="sub">بستهٔ درمان: جلسهٔ ${fa(s.done)} از ${fa(s.pack)}</span></div><div class="legend"><span class="lg">برگزارشده با گزارش</span><span class="lg lg-er">ناقص</span><span class="lg lg-f">آینده</span></div>${old.length?(UI.oldOpen?old.map(i=>node(i,sid)).join(''):`<button class="oldlnk" data-act="old" data-sid="${sid}">نمایش ${fa(old.length)} جلسهٔ قدیمی‌تر (مهر)</button>`):''}<div class="tl">${rest.map(i=>node(i,sid)).join('')}</div></div><div class="sh-f"><button class="b b-s" data-act="hw" data-sid="${sid}">ارسال تکلیف به خانواده</button><button class="b b-o" data-act="fsend" data-v="فرم ارزیابی میان‌دوره">ارسال فرم به خانواده</button></div>`,true);
+}
+function reportSheet(id){
+const s=SES.find(x=>x.id===id),S=st(s.sid);
+openSheet(`<div class="sh-h"><div><b>گزارش جلسه · ${S.n}</b><span class="sub">${fa(s.t)} تا ${fa(s.t2)} · کاردرمانی فردی</span></div><button class="x" data-act="close">×</button></div><div class="sh-b form"><label>وضعیت کودک در جلسه</label><div class="chips" id="mood">${['خوب و همکاری','متوسط','خستهٔ روز'].map((m,i)=>`<button class="chipb ${i===0?'on':''}" data-act="mood">${m}</button>`).join('')}</div><label>خلاصهٔ جلسه و مشاهده‌های بالینی</label><textarea id="rsum" rows="3" placeholder="مثال: تعادل ایستا ۳۰ ثانیه؛ تحمل وست به ۵ دقیقه رسید…"></textarea><label>تمرین‌های امروز</label><div class="chips" id="rex">${EXS.slice(0,4).map(e=>`<button class="chipb" data-act="mchip">${e.n}</button>`).join('')}</div><label>تکلیف خانه</label><input id="rhw" placeholder="مثال: مسیر تعادلی با کمک والد، هر شب ۵ دقیقه"><button class="b b-p b-lg" data-act="rsave" data-id="${id}">ثبت گزارش روی خط جلسات</button><div class="hint">گزارش با تاریخ همین جلسه در پروندهٔ ${S.n} می‌نشیند و در امتیاز ماه شما حساب می‌شود.</div></div>`);
+}
+function sendSheet(title,preset,hw){
+PEND={kind:hw?'hw':'ex',title};
+openSheet(`<div class="sh-h"><div><b>${title}</b><span class="sub">انتخاب کودک از دانش‌آموزان شما</span></div><button class="x" data-act="close">×</button></div><div class="sh-b">${STUDENTS.map(s=>`<div class="erow ${preset===s.id?'':''}" data-act="doex" data-id="${s.id}"><div class="sr-m"><b>${s.n}</b><span class="sub">${fa(s.age)} سال · ${s.dx}</span></div><span class="chev2">‹</span></div>`).join('')}</div>`);
+}
+function moreSheet(){
+openSheet(`<div class="sh-h"><b>بیشتر</b><button class="x" data-act="close">×</button></div><div class="sh-b">${[['stats','آمار من','امتیاز، رتبه و گزارش‌های ماه'],['wait','لیست انتظار','۲ کودک منتظر اختصاص جلسه'],['forms','فرم‌ها و پرسش‌نامه‌ها','ارسال فرم برای خانواده‌ها'],['sup','گزارش به پشتیبانی','ثبت مشکل فنی']].map(([a,t,s])=>`<div class="erow" data-act="${a}"><div class="sr-m"><b>${t}</b><span class="sub">${s}</span></div><span class="chev2">‹</span></div>`).join('')}</div>`);
+}
+function statsSheet(){
+openSheet(`<div class="sh-h"><b>آمار من</b><button class="x" data-act="close">×</button></div><div class="sh-b"><div class="pbw"><div class="pb"><i style="width:87%"></i></div><span class="sub">امتیاز ماه: ۸۷ از ۱۰۰ — از ثبت بهنگام گزارش‌ها و حضورها</span></div><div class="kv"><span>رتبه در مرکز</span><b>۲ از ۵ درمانگر</b></div><div class="kv"><span>گزارش‌های ثبت‌شدهٔ این ماه</span><b>${fa(14)} گزارش</b></div><div class="kv"><span>حضور و غیاب امروز</span><b>${fa(2)} از ${fa(2)} ثبت‌شده</b></div><div class="hint">امتیاز رقابتی ماهانه است و از کیفیت ثبت پرونده محاسبه می‌شود.</div></div>`);
+}
+function waitSheet(){
+openSheet(`<div class="sh-h"><b>لیست انتظار</b><button class="x" data-act="close">×</button></div><div class="sh-b">${[['دلارام ممتاز','۷ سال · ارزیابی اولیهٔ سنسوری','۵ روز در انتظار'],['پارسا رهنما','۹ سال · ادامهٔ کار گروهی دقت','۱۲ روز در انتظار']].map(([n,d,w])=>`<div class="erow"><div class="sr-m"><b>${n}</b><span class="sub">${d} · ${w}</span></div><button class="b b-s b-sm" data-act="wprop" data-n="${n}">پیشنهاد ساعت</button></div>`).join('')}<div class="hint">با «پیشنهاد ساعت»، پیشنهاد شما برای منشی ارسال می‌شود و پس از تأیید در برنامه می‌نشیند.</div></div>`);
+}
+function formsSheet(){
+openSheet(`<div class="sh-h"><b>فرم‌ها و پرسش‌نامه‌ها</b><span class="sub">ارسال به خانواده از پروندهٔ کودک</span><button class="x" data-act="close">×</button></div><div class="sh-b">${['فرم ارزیابی اولیهٔ سنسوری','چک‌لیست رفتار در مدرسه','مقیاس رفتار غذاخوری','پرسشنامهٔ تنظیم‌گری حسی — خانه'].map(f=>`<div class="erow" data-act="fsend" data-v="${f}"><div class="sr-m"><b>${f}</b><span class="sub">لینک پاسخ با ارسال بات ساخته می‌شود</span></div><span class="chev2">‹</span></div>`).join('')}</div>`);
+}
+function supSheet(){
+openSheet(`<div class="sh-h"><b>گزارش به پشتیبانی</b><button class="x" data-act="close">×</button></div><div class="sh-b form"><label>مشکل را شرح دهید</label><textarea id="supx" rows="4" placeholder="مثال: دکمهٔ ثبت حضور در صفحهٔ روز کاری پاسخ نمی‌دهد…"></textarea><button class="b b-p b-lg" data-act="ssend">ثبت و ارسال به پشتیبانی</button></div>`);
+}
+function openSheet(html,full){
+$('#scrim').classList.add('on');
+const sh=$('#sheet');
+sh.className='sheet on'+(full?' full':'');
+sh.innerHTML=`<div class="grab" data-act="close"></div>`+html;
+}
+function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').className='sheet';$('#sheet').innerHTML='';}
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800);}
+function render(){
+document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
+$('#view').innerHTML=UI.tab==='today'?viewToday():UI.tab==='students'?viewStudents():UI.tab==='ex'?viewEx():viewCal();
+$('#view').scrollTop=0;
+}
+document.addEventListener('input',e=>{
+if(e.target.id==='q'){UI.q=e.target.value;render();const el=$('#q');el.focus();el.setSelectionRange(el.value.length,el.value.length);}
+});
+document.addEventListener('click',e=>{
+const a=e.target.closest('[data-act]');
+if(!a)return;
+const act=a.dataset.act;
+if(act==='tile'){if(e.target.closest('.tx'))return;UI.open=UI.open===a.dataset.id?null:a.dataset.id;UI.row=null;render();return;}
+switch(act){
+case 'tab':UI.tab=a.dataset.tab;UI.open=null;UI.row=null;render();break;
+case 'srow':UI.row=UI.row===a.dataset.id?null:a.dataset.id;render();break;
+case 'att':{const s=SES.find(x=>x.id===a.dataset.id);s.att=a.dataset.v;toast(`حضور ${st(s.sid).n} برای جلسهٔ ${fa(s.t)}: «${attTxt(s)}» ثبت شد`);render();break;}
+case 'rep':closeSheet();reportSheet(a.dataset.id);break;
+case 'rsave':{const s=SES.find(x=>x.id===a.dataset.id);s.reported=true;closeSheet();toast(`گزارش جلسهٔ ${st(s.sid).n} ثبت شد و روی خط جلسات نشست`);render();break;}
+case 'tl':closeSheet();timelineSheet(a.dataset.sid);break;
+case 'old':UI.oldOpen=!UI.oldOpen;timelineSheet(a.dataset.sid);break;
+case 'hw':closeSheet();sendSheet(`ارسال تکلیف — ${st(a.dataset.sid).n}`,a.dataset.sid,true);break;
+case 'exsend':sendSheet(`ارسال تمرین: ${EXS.find(x=>x.id===a.dataset.id).n}`,null,false);break;
+case 'fsend':sendSheet(`ارسال فرم: ${a.dataset.v}`,null,false);break;
+case 'doex':{const s2=st(a.dataset.id);if(PEND.kind==='hw'&&a.dataset.id===HW.sid&&!HW.done)HW.done=true;toast(PEND.kind==='hw'?`تکلیف «${HW.ex}» برای ${s2.n} ارسال شد`:`«${PEND.title}» برای ${s2.n} ارسال شد`);closeSheet();render();break;}
+case 'rem':{const v=SURVEYS.find(x=>x.id===a.dataset.id);v.reminded=true;toast(`یادآوری «${v.form}» به خانوادهٔ ${st(v.sid).n} ارسال شد`);render();break;}
+case 'mood':{a.parentElement.querySelectorAll('.chipb').forEach(b=>b.classList.remove('on'));a.classList.add('on');break;}
+case 'mchip':a.classList.toggle('on');break;
+case 'more':moreSheet();break;
+case 'stats':statsSheet();break;
+case 'wait':waitSheet();break;
+case 'forms':formsSheet();break;
+case 'sup':supSheet();break;
+case 'wprop':toast(`پیشنهاد ساعت برای ${a.dataset.n} به منشی ارسال شد`);break;
+case 'ssend':closeSheet();toast('گزارش شما برای پشتیبانی ثبت شد');break;
+case 'excat':UI.cat=a.dataset.v;render();break;
+case 'day':UI.day=+a.dataset.v;render();break;
+case 'close':closeSheet();break;
+}
+});
+render();
+</script>
+</body>
+</html>

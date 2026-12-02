@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماکاپ داشبورد درمانگر — طراح ۶ · مهندس وضوح وضعیت سیستم</title>
+<style>
+:root { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --fs-xs: 10px; --fs-sm: 11px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 19px; --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --bg: #eef1f6; --card: #fff; --ink: #1c2333; --sub: #68718a; --line: #e3e8f2; --brand: #3457d5; --brand-soft: #e7ecff; --ok: #188a52; --ok-soft: #e2f6ea; --warn: #b57708; --warn-soft: #fdf3dd; --err: #c53a3a; --err-soft: #fdeaea; --accent: #7a3fd1; --accent-soft: #f1e8fd; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+button { font-family: inherit; }
+body { font-family: Vazirmatn, Vazir, 'Noto Sans Arabic', Tahoma, 'Segoe UI', sans-serif; background: #101522; color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
+.phone { width: 375px; height: 812px; flex: none; background: #0c101c; border-radius: 46px; padding: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.screen { width: 100%; height: 100%; background: var(--bg); border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.statusbar { height: 36px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 12px; font-weight: 700; }
+.statusbar .sb-mid { color: var(--sub); font-weight: 600; font-size: var(--fs-sm); }
+.topbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 16px 10px; }
+.tb-title { font-size: var(--fs-xl); font-weight: 800; }
+.tb-date { font-size: var(--fs-sm); color: var(--sub); margin-top: 2px; }
+.syncpill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 11px; font-size: var(--fs-xs); font-weight: 700; color: var(--sub); cursor: pointer; box-shadow: 0 1px 3px rgba(28,35,51,.06); }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.syncpill.syncing { color: var(--brand); border-color: var(--brand-soft); background: var(--brand-soft); }
+.spin { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 2px solid rgba(52,87,213,.25); border-top-color: var(--brand); animation: rot .7s linear infinite; }
+@keyframes rot { to { transform: rotate(360deg); } }
+.view { flex: 1; overflow-y: auto; padding: 2px 12px 100px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+.view::-webkit-scrollbar { display: none; }
+.tile { background: var(--card); border-radius: var(--radius-lg); flex: none; padding: 13px 14px; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(28,35,51,.05); }
+.tile__head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tile__lbl { font-size: var(--fs-sm); color: var(--sub); font-weight: 700; flex: 1; }
+.tile__sync { font-size: var(--fs-xs); color: var(--sub); border-top: 1px dashed var(--line); padding-top: 7px; margin-top: 9px; display: flex; align-items: center; gap: 5px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi-val { font-size: 26px; font-weight: 800; line-height: 1.15; margin-bottom: 3px; }
+.kpi-val--ok { color: var(--ok); }
+.kpi-val--warn { color: var(--warn); }
+.kpi-val--err { color: var(--err); }
+.kpi-val--accent { color: var(--accent); }
+.sub { font-size: var(--fs-xs); color: var(--sub); line-height: 1.7; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f0f3fa; color: var(--sub); white-space: nowrap; }
+.chip--ok { background: var(--ok-soft); color: var(--ok); }
+.chip--warn { background: var(--warn-soft); color: var(--warn); }
+.chip--err { background: var(--err-soft); color: var(--err); }
+.chip--accent { background: var(--accent-soft); color: var(--accent); }
+.chip--brand { background: var(--brand-soft); color: var(--brand); }
+.chip--live { background: var(--ok-soft); color: var(--ok); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: pulse 1.6s ease infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(24,138,82,.4); }
+50% { box-shadow: 0 0 0 5px rgba(24,138,82,.12); }
+}
+.big { font-size: 22px; font-weight: 800; letter-spacing: .3px; }
+.big-name { font-size: var(--fs-lg); font-weight: 700; margin-top: 2px; }
+.bar { height: 6px; border-radius: 999px; background: #edf0f7; overflow: hidden; margin: 10px 0 4px; }
+.bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), #6d86ea); }
+.att-slot { display: flex; gap: 6px; margin: 10px 0 8px; flex-wrap: wrap; }
+.attbtn { padding: 8px 13px; border-radius: var(--radius-md); border: 1px solid var(--line); background: #fff; font-size: var(--fs-md); color: var(--ink); cursor: pointer; transition: .15s; }
+.attbtn.on { font-weight: 800; }
+.attbtn.on[data-v=present] { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.attbtn.on[data-v=late] { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.attbtn.on[data-v=absent] { background: var(--err-soft); color: var(--err); border-color: var(--err); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: var(--radius-md); padding: 11px 16px; font-size: var(--fs-md); font-weight: 700; cursor: pointer; transition: .15s; background: var(--brand); color: #fff; }
+.btn--sm { padding: 7px 12px; font-size: var(--fs-sm); border-radius: var(--radius-sm); }
+.btn--soft { background: var(--brand-soft); color: var(--brand); }
+.btn--ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+.btn--warn { background: var(--warn); color: #fff; }
+.btn--loading { opacity: .75; pointer-events: none; }
+.btn--loading::after { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: rot .7s linear infinite; }
+.strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.spill { flex: none; min-width: 66px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px; border-radius: var(--radius-md); background: #f4f6fb; border: 1px solid var(--line); cursor: pointer; }
+.spill__dot { width: 8px; height: 8px; border-radius: 50%; margin-bottom: 1px; }
+.spill__t { font-size: var(--fs-sm); font-weight: 800; }
+.spill__n { font-size: var(--fs-xs); color: var(--sub); }
+.d--ok { background: var(--ok); }
+.d--warn { background: var(--warn); }
+.d--err { background: var(--err); }
+.d--now { background: var(--brand); animation: pulse2 1.6s ease infinite; }
+.d--plan { background: #c3cbdf; }
+@keyframes pulse2 { 0%, 100% { box-shadow: 0 0 0 0 rgba(52,87,213,.35); }
+50% { box-shadow: 0 0 0 5px rgba(52,87,213,.12); }
+}
+.lb-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; font-size: var(--fs-md); }
+.lb-row + .lb-row { border-top: 1px solid var(--line); }
+.lb-rank { width: 20px; height: 20px; border-radius: 7px; flex: none; background: #f0f3fa; color: var(--sub); font-size: var(--fs-xs); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.lb-row.me { background: var(--brand-soft); margin: 0 -8px; padding: 7px 8px; border-radius: var(--radius-sm); border-top-color: transparent; }
+.lb-row.me .lb-rank { background: var(--brand); color: #fff; }
+.lb-name { flex: 1; }
+.rowitem { display: flex; align-items: center; gap: 10px; padding: 9px 0; cursor: pointer; }
+.rowitem + .rowitem { border-top: 1px solid var(--line); }
+.ava { width: 38px; height: 38px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: var(--fs-md); }
+.h1 { background: #5b74e8; }
+.h2 { background: #9a5be0; }
+.h3 { background: #3aa17e; }
+.h4 { background: #d97a3a; }
+.rowmain { flex: 1; min-width: 0; }
+.rowname { font-size: var(--fs-md); font-weight: 700; }
+.chev { color: #b7bfd4; flex: none; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; padding: 18px 10px; color: var(--sub); }
+.empty svg { color: #b7bfd4; }
+.empty__t { font-size: var(--fs-md); font-weight: 800; color: var(--ink); }
+.empty__h { font-size: var(--fs-xs); line-height: 1.8; max-width: 230px; }
+.empty--ok svg { color: var(--ok); }
+.errbox { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 10px 6px 4px; color: var(--err); }
+.errbox__t { font-size: var(--fs-md); font-weight: 800; color: var(--ink); }
+.sk { display: block; border-radius: 8px; background: linear-gradient(90deg, #edf0f7 25%, #f8fafd 45%, #edf0f7 60%); background-size: 200% 100%; animation: shim 1.15s infinite; }
+@keyframes shim { to { background-position: -200% 0; } }
+.sk--tile { height: 120px; border-radius: var(--radius-lg); }
+.sk--val { height: 30px; width: 56px; margin-bottom: 8px; }
+.sk--line { height: 12px; margin-bottom: 9px; }
+.w40 { width: 40%; }
+.w60 { width: 60%; }
+.w85 { width: 85%; }
+.w100 { width: 100%; }
+.tl { padding-inline-start: 5px; }
+.tl-sec { font-size: var(--fs-xs); color: var(--sub); font-weight: 800; margin: 10px 0 3px; }
+.tl-node { display: flex; gap: 10px; position: relative; padding: 5px 0; cursor: pointer; }
+.tl-node::before { content: ''; position: absolute; inset-inline-start: 5px; top: 20px; bottom: -8px; width: 2px; background: var(--line); }
+.tl-node:last-child::before { display: none; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex: none; position: relative; z-index: 1; }
+.tl-dot--done { background: var(--ok); }
+.tl-dot--warn { background: var(--warn); }
+.tl-dot--err { background: var(--err); }
+.tl-dot--plan { background: #fff; border: 2px dashed #a9b3cc; }
+.tl-dot--now { background: var(--brand); animation: pulse2 1.6s ease infinite; }
+.tl-main { flex: 1; padding-bottom: 5px; }
+.tl-t { font-size: var(--fs-md); font-weight: 700; }
+.tl-time { color: var(--brand); }
+.tl-cta { margin-top: 6px; }
+.dock { position: absolute; bottom: 10px; inset-inline: 10px; height: 66px; z-index: 40; background: rgba(255,255,255,.93); backdrop-filter: blur(10px); border-radius: 24px; box-shadow: 0 10px 26px rgba(28,35,51,.18); display: flex; padding: 6px; gap: 2px; border: 1px solid var(--line); }
+.dock__item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 18px; font-size: var(--fs-xs); color: var(--sub); position: relative; border: 0; background: transparent; cursor: pointer; }
+.dock__item.on { background: var(--brand-soft); color: var(--brand); font-weight: 800; }
+.dock__badge { position: absolute; top: 3px; inset-inline-start: calc(50% + 9px); min-width: 17px; height: 17px; border-radius: 9px; background: var(--err); color: #fff; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 0 0 2px #fff; }
+.sheet-layer { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+.sheet-layer.on { pointer-events: auto; }
+.backdrop { position: absolute; inset: 0; background: rgba(12,16,28,.45); opacity: 0; transition: .25s; }
+.sheet-layer.on .backdrop { opacity: 1; }
+.sheet { position: absolute; bottom: 0; inset-inline: 0; z-index: 1; background: var(--card); border-radius: 26px 26px 0 0; padding: 6px 16px 18px; max-height: 80%; overflow-y: auto; transform: translateY(105%); transition: .3s cubic-bezier(.3,.8,.3,1); scrollbar-width: none; }
+.sheet::-webkit-scrollbar { display: none; }
+.sheet-layer.on .sheet { transform: none; }
+.sh-grab { width: 42px; height: 4px; border-radius: 99px; background: #d5dbe8; margin: 6px auto 12px; cursor: pointer; }
+.sh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sh-title { font-size: var(--fs-lg); font-weight: 800; }
+.sh-x { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #f0f3fa; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.sv-row { padding: 10px 0; }
+.sv-row + .sv-row { border-top: 1px solid var(--line); }
+.sv-name { display: flex; align-items: center; gap: 7px; font-size: var(--fs-md); font-weight: 700; flex-wrap: wrap; }
+.sv-acts { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+.sv-done { opacity: .85; }
+.rep { background: #f7f9fd; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px; font-size: var(--fs-sm); line-height: 1.9; color: #3d4558; margin: 9px 0; }
+.meta-row { display: flex; align-items: center; gap: 7px; font-size: var(--fs-md); padding: 6px 0; }
+.meta-row + .meta-row { border-top: 1px solid var(--line); }
+.meta-row b { font-weight: 700; }
+textarea { width: 100%; min-height: 110px; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px; font-family: inherit; font-size: var(--fs-md); line-height: 1.9; resize: vertical; background: #fbfcfe; color: var(--ink); }
+textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+.toasts { position: absolute; bottom: 86px; inset-inline: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 60; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 9px; background: #1d2434; color: #fff; border-radius: 15px; padding: 11px 13px; font-size: var(--fs-md); font-weight: 600; box-shadow: 0 10px 26px rgba(0,0,0,.35); transform: translateY(10px); opacity: 0; transition: .22s; }
+.toast.on { transform: none; opacity: 1; }
+.toast__ic { flex: none; display: flex; color: #8fe0b3; }
+.toast--warn .toast__ic { color: #ffd27d; }
+.toast--err .toast__ic { color: #ff9d9d; }
+.toast--info .toast__ic { color: #9db4ff; }
+.toast__act { background: none; border: 0; color: #9db4ff; font-weight: 800; font-size: var(--fs-md); cursor: pointer; margin-inline-start: auto; flex: none; }
+.backbtn { width: 34px; height: 34px; border-radius: 12px; flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(28,35,51,.06); }
+.hint { color: #8fa0c5; font-size: 12px; line-height: 2; max-width: 620px; text-align: center; }
+.hint b { color: #c6d3f2; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div class="statusbar"><span id="sb-clock">۱۴:۲۶</span><span class="sb-mid">مرکز مانا · پرتال درمانگر</span><span class="sub">۹۸٪</span></div>
+    <header class="topbar" id="topbar"></header>
+    <main class="view" id="view"></main>
+    <nav class="dock" id="dock" aria-label="ناوبری اصلی"></nav>
+    <div class="sheet-layer" id="sheet-layer">
+      <div class="backdrop" onclick="closeSheet()"></div>
+      <div class="sheet"><div class="sh-grab" onclick="closeSheet()"></div><div id="sheet-body"></div></div>
+    </div>
+    <div class="toasts" id="toasts"></div>
+  </div>
+</div>
+<p class="hint">
+  <b>راهنمای کاوش:</b> اسکلت لودینگ ابتدای اجرا و داخل هر شیت · خطای شبکه در «تابلوی پیشرفت» با تلاش دوباره · حالت صفر در «تکلیف‌های این هفته» و در خط جلسات نیکان · ثبت حضور، یادآوری و ثبت پاسخ تلفنی با بازخورد خوش‌بینانه و toast · نشان قرمز داک = پاسخ‌های منتظر خانواده‌ها · قرص همگام‌سازی بالای صفحه هرگز ساکت نمی‌ماند. <b>سکوت سیستم = شکست طراحی.</b>
+</p>
+<script>
+const $ = s => document.querySelector(s);
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const fa = n => String(n).replace(/\d/g, d => FA[+d]);
+const pad = n => (n < 10 ? '0' : '') + n;
+const clockStr = () => fa(S.clock.h) + ':' + fa(pad(S.clock.m));
+const ICONS = {
+  home: '<path d="M4 11.5 12 4.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z"/>',
+  student: '<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.9-3.5 3.5-5.2 6.5-5.2s5.6 1.7 6.5 5.2"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+  chart: '<path d="M5 20v-7"/><path d="M12 20V5"/><path d="M19 20v-4"/>',
+  dots: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  check: '<path d="M5 13l4 4 10-10"/>',
+  clockI: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.2l2.6 2.4"/>',
+  send: '<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8Z"/>',
+  doc: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4"/>',
+  refresh: '<path d="M20 11.5A8 8 0 1 0 18.4 17"/><path d="M20 4.5v7h-7"/>',
+  wifi: '<path d="M3 3l18 18"/><path d="M8.8 15.8a5.5 5.5 0 0 1 6.4 0"/><path d="M5.5 12a11 11 0 0 1 3.2-2"/><path d="M18.5 12a11 11 0 0 0-2.6-1.7"/><circle cx="12" cy="19" r="1"/>',
+  chevL: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  chevR: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  bell: '<path d="M6.3 10a5.7 5.7 0 0 1 11.4 0c0 4 1.6 5.2 1.6 5.2H4.7S6.3 14 6.3 10Z"/><path d="M10 19a2.1 2.1 0 0 0 4 0"/>',
+  alert: '<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4"/><path d="M12 16.8h.01"/>',
+  x: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
+  cal: '<rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/>',
+  clip: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5a2.5 2.5 0 0 1 5 0"/>',
+  users: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3.2 3-4.7 5.5-4.7s4.7 1.5 5.5 4.7"/><path d="M15.5 6a3 3 0 0 1 0 5"/><path d="M17.5 14.6c1.7.7 2.7 2.1 3 4.4"/>'
+};
+const icon = (n, s = 16) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const NAVP = {
+  today: { t: 'امروز', i: 'home' },
+  students: { t: 'پرونده‌ها', i: 'student' },
+  exercises: { t: 'تمرین‌ها', i: 'grid' },
+  stats: { t: 'آمار من', i: 'chart' },
+  more: { t: 'بیشتر', i: 'dots' }
+};
+const ATT_L = { present: 'حاضر', late: 'تأخیر', absent: 'غایب' };
+const ST_CHIP = {
+  done: ['گزارش شد ✓', 'chip--ok'],
+  warn: ['گزارش مانده', 'chip--warn'],
+  absent: ['غایب', 'chip--err'],
+  now: ['جاری', 'chip--brand'],
+  plan: ['بعدی', 'chip']
+};
+const TODAY = [
+  { t: '۰۹:۰۰', e: '۰۹:۴۵', who: 'آرین محمدی', sid: 'arin', st: 'done' },
+  { t: '۱۰:۳۰', e: '۱۱:۱۵', who: 'آوا احمدی', sid: 'ava', st: 'warn' },
+  { t: '۱۲:۰۰', e: '۱۲:۴۵', who: 'سامین کریمی', sid: 'sam', st: 'absent' },
+  { t: '۱۴:۰۰', e: '۱۴:۴۵', who: 'آرین محمدی', sid: 'arin', st: 'now' },
+  { t: '۱۶:۳۰', e: '۱۷:۱۵', who: 'آوا احمدی', sid: 'ava', st: 'plan' },
+  { t: '۱۷:۳۰', e: '۱۸:۱۵', who: 'سامین کریمی', sid: 'sam', st: 'plan' }
+];
+const STU = [
+  ['arin', 'آرین محمدی', '۷ سال · کاردرمانی حرکتی', 'chip--warn', '۱ گزارش عقب‌افتاده'],
+  ['ava', 'آوا احمدی', '۵ سال · ارزیابی شناختی', 'chip--accent', 'پرسشنامه در انتظار'],
+  ['sam', 'سامین کریمی', '۹ سال · کاردرمانی حرکتی', 'chip--err', 'امروز غایب'],
+  ['nikan', 'نیکان رحیمی', '۶ سال · در انتظار کمیته', 'chip', 'جدید — بدون جلسه']
+];
+const PROF = {
+  arin: {
+    name: 'آرین محمدی', age: '۷ سال', type: 'کاردرمانی حرکتی',
+    plan: 'SLD نوشتن', week: 'هفتهٔ ۶ از ۱۲', pct: 50,
+    kpis: ['۲۳ جلسهٔ برگزارشده', '۸۵٪ حضور', '۱ گزارش عقب‌افتاده'],
+    hw: 'آخرین تکلیف: تخطی مسیر موجی — ۶ آذر · انجام‌شده توسط خانواده ✓',
+    tl: [
+      { sec: 'past', d: 'آذر ۱۰ · سه‌شنبه', t: '۱۶:۳۰', st: 'done' },
+      { sec: 'past', d: 'آذر ۹ · دوشنبه', t: '۱۶:۳۰', st: 'done' },
+      { sec: 'past', d: 'آذر ۴ · دربعنبه', t: '۱۶:۳۰', st: 'done' },
+      { sec: 'past', d: 'آبان ۲۸ · پنجشنبه', t: '۱۶:۳۰', st: 'warn', n: 'گزارش جلسه ثبت نشده', cta: 'تکمیل گزارش' },
+      { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۰۹:۰۰', st: 'done' },
+      { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۱۴:۰۰', st: 'now', n: 'در حال انجام — ۱۹ دقیقه مانده' },
+      { sec: 'future', d: 'آذر ۱۳ · جمعه', t: '۱۶:۳۰', st: 'plan', n: 'برنامه‌ریزی‌شده' },
+      { sec: 'future', d: 'آذر ۱۵ · یکشنبه', t: '۱۶:۳۰', st: 'plan', n: 'برنامه‌ریزی‌شده' }
+    ]
+  },
+  ava: {
+    name: 'آوا احمدی', age: '۵ سال', type: 'ارزیابی شناختی',
+    plan: 'ارزیابی گسترده', week: 'جلسهٔ ۲ از ۳', pct: 66,
+    kpis: ['۲ ارزیابی', '۱۰۰٪ حضور', '۱ گزارش مانده'],
+    hw: 'پرسشنامهٔ وضعیت خواب — در انتظار پاسخ خانواده · ارسال ۸ آذر', hwCta: 'یادآوری',
+    tl: [
+      { sec: 'past', d: 'آذر ۳ · سه‌شنبه', t: '۱۰:۳۰', st: 'done' },
+      { sec: 'past', d: 'آبان ۲۶ · سه‌شنبه', t: '۱۰:۳۰', st: 'done' },
+      { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۱۰:۳۰', st: 'warn', n: 'گزارش جلسه ثبت نشده', cta: 'نوشتن گزارش' },
+      { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۱۶:۳۰', st: 'plan', n: 'برنامه‌ریزی‌شده' },
+      { sec: 'future', d: 'آذر ۱۸ · دربعنبه', t: '۱۰:۳۰', st: 'plan', n: 'جلسهٔ سوم — جمع‌بندی ارزیابی' }
+    ]
+  },
+  sam: {
+    name: 'سامین کریمی', age: '۹ سال', type: 'کاردرمانی حرکتی',
+    plan: 'توان حرکتی درشت', week: 'هفتهٔ ۹ از ۱۶', pct: 56,
+    kpis: ['۳۱ جلسهٔ برگزارشده', '۷۶٪ حضور', 'گزارش به‌روز'],
+    hw: 'آخرین تکلیف: تمرین تعادل روی خط — ۸ آذر · انجام‌نشده',
+    tl: [
+      { sec: 'past', d: 'آذر ۸ · یکشنبه', t: '۱۲:۰۰', st: 'done' },
+      { sec: 'past', d: 'آذر ۳ · سه‌شنبه', t: '۱۲:۰۰', st: 'done' },
+      { sec: 'today', d: 'امروز · دربعنبه ۱۱ آذر', t: '۱۲:۰۰', st: 'absent', n: 'غایب — بدون اطلاع قبلی', cta: 'تماس با خانواده' },
+      { sec: 'future', d: 'آذر ۱۵ · یکشنبه', t: '۱۲:۰۰', st: 'plan', n: 'برنامه‌ریزی‌شده' }
+    ]
+  },
+  nikan: {
+    name: 'نیکان رحیمی', age: '۶ سال', type: 'ارزیابی اولیه انجام شد',
+    plan: 'در انتظار تأیید کمیته', week: '—', pct: 0,
+    kpis: ['۱ ارزیابی', '۰ جلسهٔ درمان', 'در انتظار طرح'],
+    zero: true, zeroMsg: 'هنوز جلسهٔ درمانی ثبت نشده',
+    zeroHint: 'پس از تأیید طرح توسط کمیته، جلسات در همین خط نشسته می‌شوند.',
+    zeroCta: 'برنامه‌ریزی اولین جلسه',
+    hw: 'تکلیفی ثبت نشده — اولین جلسه هنوز برنامه‌ریزی نشده است',
+    tl: [{ sec: 'past', d: 'آذر ۹ · دوشنبه', t: '۱۰:۳۰', st: 'done', n: 'ارزیابی اولیه — گزارش ثبت شد' }]
+  }
+};
+const EXS = [
+  { n: 'تخطی مسیر موجی', c: 'حرکتی', m: '۴ تا ۸ سال · مهارت حرکتی درشت' },
+  { n: 'ساخت الگو با بلوک', c: 'دقت', m: '۵ تا ۹ سال · دقت بصری–حرکتی' },
+  { n: 'تعادل روی خط‌کشی', c: 'تعادل', m: '۵ تا ۱۰ سال · تعادل ایستا' },
+  { n: 'پرش‌های چمباتمه‌ای', c: 'حرکتی', m: '۶ تا ۱۰ سال · قدرت پا' }
+];
+const S = {
+  tab: 'today', profile: null, booted: false,
+  pending: 2, sent: 0, reportLeft: 1, attCur: null,
+  lb: 'error', clock: { h: 14, m: 26 }, syncing: true,
+  exf: 'همه', _send: null, _pick: null, _rep: null,
+  surveys: [
+    { id: 1, who: 'آوا احمدی', form: 'پرسشنامهٔ وضعیت خواب', sent: '۸ آذر', days: '۳ روز بی‌پاسخ', rem: false, ph: false },
+    { id: 2, who: 'سامین کریمی', form: 'چک‌لیست تمرین خانه', sent: '۹ آذر', days: '۲ روز بی‌پاسخ', rem: false, ph: false }
+  ]
+};
+function toast(msg, o = {}) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (o.kind ? ' toast--' + o.kind : '');
+  t.innerHTML = `<span class="toast__ic">${icon(o.ico || 'check', 16)}</span><span>${msg}</span>${o.action ? `<button class="toast__act">${o.action.label}</button>` : ''}`;
+  document.getElementById('toasts').appendChild(t);
+  requestAnimationFrame(() => t.classList.add('on'));
+  const tm = setTimeout(kill, o.ttl || (o.action ? 4200 : 2700));
+  if (o.action) t.querySelector('.toast__act').onclick = () => { o.action.fn(); kill(); };
+  function kill() { clearTimeout(tm); t.classList.remove('on'); setTimeout(() => t.remove(), 230); }
+}
+function syncPulse() {
+  S.syncing = true;
+  drawSync();
+  clearTimeout(S._st);
+  S._st = setTimeout(() => {
+    S.syncing = false;
+    S.clock.m += 1;
+    if (S.clock.m > 59) { S.clock.m -= 60; S.clock.h = (S.clock.h + 1) % 24; }
+    drawSync();
+    document.getElementById('sb-clock').textContent = clockStr();
+  }, 950);
+}
+function drawSync() {
+  const p = document.getElementById('syncpill');
+  p.classList.toggle('syncing', S.syncing);
+  p.innerHTML = S.syncing
+    ? `<span class="spin"></span><span>در حال همگام‌سازی…</span>`
+    : `<span class="pill-dot"></span><span>همگام شد · ${clockStr()}</span>`;
+}
+const sk = (c, w) => `<span class="sk ${c} ${w || ''}"></span>`;
+function card(title, body, o = {}) {
+  return `<section class="tile ${o.cls || ''}" ${o.tap ? `role="button" onclick="${o.tap}"` : ''}>
+    <div class="tile__head"><span class="tile__lbl">${title}</span>${o.badge || ''}</div>
+    ${body}
+    ${o.foot ? `<div class="tile__sync">${icon('refresh', 11)} ${o.foot}</div>` : ''}
+  </section>`;
+}
+function kpiTile(o) {
+  return `<section class="tile" role="button" onclick="${o.tap}">
+    <div class="tile__head"><span class="tile__lbl">${o.t}</span>${o.badge || ''}</div>
+    <div class="kpi-val ${o.vcls || ''}">${o.v}</div>
+    <div class="sub">${o.s}</div>
+    ${o.btn ? `<button class="btn btn--primary btn--sm" style="margin-top:9px" onclick="event.stopPropagation();${o.btnGo}">${o.btn}</button>` : ''}
+    <div class="tile__sync">${icon('refresh', 11)} ${o.f}</div>
+  </section>`;
+}
+const empty = (ico, t, h, btn = '') => `<div class="empty">${icon(ico, 26)}<div class="empty__t">${t}</div>${h ? `<div class="empty__h">${h}</div>` : ''}${btn}</div>`;
+const attChips = () => ['present', 'late', 'absent'].map(v =>
+  `<button class="attbtn ${S.attCur === v ? 'on' : ''}" data-v="${v}" onclick="attSet('${v}')">${ATT_L[v]}</button>`
+).join('');
+function attSet(v) {
+  S.attCur = v;
+  document.querySelectorAll('.att-slot').forEach(b => b.innerHTML = attChips());
+  toast(`حضور آرین: «${ATT_L[v]}» ثبت شد — همگام‌سازی در پس‌زمینه`);
+  syncPulse();
+}
+function renderDock() {
+  const items = ['today', 'students', 'exercises', 'stats', 'more'];
+  document.getElementById('dock').innerHTML = items.map(k =>
+    `<button class="dock__item ${S.tab === k ? 'on' : ''}" onclick="${k === 'more' ? 'openMore()' : `go('${k}')`}">
+      ${icon(NAVP[k].i, 21)}<span>${NAVP[k].t}</span>
+      ${k === 'today' && S.pending > 0 ? `<span class="dock__badge">${fa(S.pending)}</span>` : ''}
+    </button>`
+  ).join('');
+}
+function renderTop() {
+  const title = S.profile ? 'پروندهٔ دانش‌آموز' : NAVP[S.tab].t;
+  document.getElementById('topbar').innerHTML = `
+    <div style="display:flex;align-items:center;gap:9px">
+      ${S.profile ? `<button class="backbtn" onclick="backStudents()" title="بازگشت به پرونده‌ها">${icon('chevR', 17)}</button>` : ''}
+      <div><div class="tb-title">${title}</div><div class="tb-date">دربعنبه ۱۱ آذر ۱۴۰۵</div></div>
+    </div>
+    <button class="syncpill" id="syncpill" onclick="syncPulse()" title="وضعیت همگام‌سازی داده"></button>`;
+  drawSync();
+}
+function renderView(keep) {
+  const v = document.getElementById('view');
+  const st = keep ? v.scrollTop : 0;
+  v.innerHTML = S.booted ? VIEWS[S.tab]() : `${sk('sk--tile')}${sk('sk--tile')}${sk('sk--tile')}`;
+  v.scrollTop = st;
+}
+function go(k) { S.profile = null; S.tab = k; renderDock(); renderTop(); renderView(); }
+function backStudents() { S.profile = null; renderTop(); renderView(); }
+function openMore() { openSheet(moreSheet, 240); }
+function openSheet(fn, delay = 340) {
+  document.getElementById('sheet-layer').classList.add('on');
+  document.getElementById('sheet-body').innerHTML =
+    `<div style="padding:6px 4px 14px">${sk('sk--line', 'w60')}${sk('sk--line', 'w85')}${sk('sk--line', 'w100')}${sk('sk--line', 'w40')}</div>`;
+  clearTimeout(S._sh);
+  S._sh = setTimeout(() => {
+    if (document.getElementById('sheet-layer').classList.contains('on')) {
+      document.getElementById('sheet-body').innerHTML = fn();
+    }
+  }, delay);
+}
+function refreshSheet(fn) {
+  if (document.getElementById('sheet-layer').classList.contains('on')) {
+    document.getElementById('sheet-body').innerHTML = fn();
+  }
+}
+function closeSheet() { document.getElementById('sheet-layer').classList.remove('on'); }
+function shell(title, body, badge = '') {
+  return `<div class="sh-head"><div class="sh-title">${title} ${badge}</div><button class="sh-x" onclick="closeSheet()">${icon('x', 15)}</button></div>${body}`;
+}
+function stripPill(s, i) {
+  const [lbl, cls] = ST_CHIP[s.st];
+  return `<div class="spill" onclick="openTodaySession(${i})">
+    <span class="spill__dot d--${s.st}"></span>
+    <span class="spill__t">${s.t}</span>
+    <span class="spill__n">${s.who.split(' ')[0]}</span>
+    <span class="chip ${cls}" style="padding:2px 7px">${lbl}</span>
+  </div>`;
+}
+function lbTile() {
+  if (S.lb === 'error') {
+    return card('تابلوی پیشرفت مرکز', '',
+      `<div class="errbox">${icon('wifi', 26)}
+        <div class="errbox__t">دریافت اطلاعات ناموفق بود</div>
+        <div class="sub">اتصال شبکه قطع است — آخرین دادهٔ موفق: دیروز ۱۷:۴۰</div>
+        <button class="btn btn--primary btn--sm" style="margin-top:4px" onclick="retryLb()">${icon('refresh', 14)} تلاش دوباره</button>
+      </div>`,
+      'کد خطا: NET-503 · دادهٔ محلی کهنه است — تا رفع خطا، صفر جعلی نمایش داده نمی‌شود');
+  }
+  if (S.lb === 'loading') {
+    return card('تابلوی پیشرفت مرکز', '',
+      `<div style="padding:6px 0 2px">${sk('sk--line', 'w60')}${sk('sk--line', 'w85')}${sk('sk--line', 'w70')}</div>`,
+      'در حال دریافت از سرور…');
+  }
+  const rows = [[1, 'سمیرا قادری', '۹۶ امتیاز'], [2, 'شما · سمیرا رضایی', '۹۱ امتیاز'], [3, 'هادی نوری', '۸۷ امتیاز']];
+  return card('تابلوی پیشرفت مرکز', `<span class="chip">هفتهٔ ۴۹</span>`,
+    rows.map(r => `<div class="lb-row ${r[1].startsWith('شما') ? 'me' : ''}"><span class="lb-rank">${fa(r[0])}</span><span class="lb-name">${r[1]}</span><b>${r[2]}</b></div>`).join(''),
+    'امتیاز گزارش جلسه + تکلیف خانه · به‌روزرسانی ' + clockStr());
+}
+function sessSheet(o) {
+  const p = PROF[o.sid];
+  const stl = ST_CHIP[o.st];
+  let body = `
+    <div class="meta-row">${icon('clockI', 15)}<span>ساعت <b>${o.t}${o.e ? ' – ' + o.e : ''}</b>${o.d ? ' · ' + o.d : ''}</span></div>
+    <div class="meta-row">${icon('student', 15)}<span>نوع: <b>${p.type}</b> · اتاق ۲</span></div>
+    <div class="meta-row">${icon('clip', 15)}<span>دوره: <b>${p.plan}</b>${p.week !== '—' ? ' · ' + p.week : ''}</span></div>
+    <div style="margin:10px 0 2px"><span class="chip ${stl[1]}">${stl[0]}</span></div>`;
+  if (o.st === 'now') {
+    body += `
+    <div class="bar"><span style="width:58%"></span></div>
+    <div class="sub">۵۸٪ جلسه گذشته · ۱۹ دقیقه مانده</div>
+    <div class="sub" style="margin-top:8px;font-weight:700;color:var(--ink)">ثبت حضور — ذخیرهٔ خوش‌بینانه، بدون انتظار برای سرور:</div>
+    <div class="att-slot">${attChips()}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn--soft btn--sm" onclick="openSend('تخطی مسیر موجی')">${icon('send', 13)} ارسال تکلیف خانه</button>
+      <button class="btn btn--ghost btn--sm" onclick="openReport({who:'${o.who}',t:'${o.t}',d:'امروز'})">${icon('doc', 13)} نوشتن گزارش جلسه</button>
+    </div>`;
+  }
+  if (o.st === 'done') {
+    body += `
+    <div class="sub">حضور: <b style="color:var(--ok)">حاضر ✓</b> · گزارش در پرونده ثبت است</div>
+    <div class="rep">تمرینات ${p.type === 'ارزیابی شناختی' ? 'شناختی' : 'حرکتی'} طبق طرح اجرا شد؛ همکاری کودک خوب بود و توصیهٔ خانه برای خانواده ثبت شد.</div>
+    <button class="btn btn--soft btn--sm" onclick="openSend('تخطی مسیر موجی')">${icon('send', 13)} ارسال تکلیف برای این جلسه</button>`;
+  }
+  if (o.st === 'warn') {
+    body += `
+    <div class="sub">حضور: <b style="color:var(--ok)">حاضر ✓</b> · <b style="color:var(--warn)">گزارش جلسه ثبت نشده</b> — تا ثبت گزارش، امتیاز هفته قفل است.</div>
+    <button class="btn btn--warn btn--sm" style="margin-top:9px" onclick="closeSheet();openReport({who:'${o.who}',t:'${o.t}'${o.d ? `,d:'${o.d}'` : ''}})">${icon('doc', 13)} نوشتن گزارش جلسه</button>`;
+  }
+  if (o.st === 'absent') {
+    body += `
+    <div class="sub">کودک غایب بود — بدون اطلاع قبلی. پس از تماس، وضعیت را در همین جلسه ثبت کنید.</div>
+    <button class="btn btn--soft btn--sm" style="margin-top:9px" onclick="toast('تماس با خانوادهٔ ${o.who} در برنامهٔ امروز ثبت شد',{ico:'bell'})">${icon('bell', 13)} تماس با خانواده</button>`;
+  }
+  if (o.st === 'plan') {
+    body += `
+    <div class="sub">حضور هنوز ثبت نشده — در ساعت جلسه، همین‌جا فعال می‌شود.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn--soft btn--sm" onclick="toast('یادآوری جلسهٔ ${o.t} برای خانوادهٔ ${o.who} ارسال شد',{ico:'send'})">${icon('send', 13)} یادآوری به خانواده</button>
+      <button class="btn btn--ghost btn--sm" onclick="toast('جابجایی و لغو در «تقویم من» انجام می‌شود',{kind:'info',ico:'cal'})">جابجایی جلسه</button>
+    </div>`;
+  }
+  return shell(`جلسهٔ ${o.who}`, body, `<span class="chip ${stl[1]}">${stl[0]}</span>`)
+    + `<div class="tile__sync">${icon('refresh', 11)} همگام‌سازی خودکار هر ۳۰ ثانیه · آخرین: ${clockStr()}</div>`;
+}
+function openNow() { openSheet(() => sessSheet({ t: '۱۴:۰۰', e: '۱۴:۴۵', d: 'امروز', who: 'آرین محمدی', sid: 'arin', st: 'now' }), 300); }
+function openTodaySession(i) {
+  const s = TODAY[i];
+  openSheet(() => sessSheet({ t: s.t, e: s.e, d: 'امروز', who: s.who, sid: s.sid, st: s.st }), 300);
+}
+function openTodayList() {
+  openSheet(() => shell('جلسات امروز',
+    TODAY.map((s, i) => {
+      const [lbl, cls] = ST_CHIP[s.st];
+      return `<div class="rowitem" onclick="openTodaySession(${i})">
+        <span class="spill__dot d--${s.st}"></span>
+        <div class="rowmain"><div class="rowname">${s.t} – ${s.e} · ${s.who}</div><div class="sub">${PROF[s.sid].type}</div></div>
+        <span class="chip ${cls}">${lbl}</span>
+      </div>`;
+    }).join(''),
+    `<span class="chip">${fa(6)} جلسه</span>`));
+}
+function openSurveys() { openSheet(surveysSheet); }
+function surveysSheet() {
+  const rows = S.surveys.map(sv => `
+    <div class="sv-row ${sv.ph ? 'sv-done' : ''}">
+      <div class="sv-name">${sv.who} ${sv.ph ? '<span class="chip chip--ok">پاسخ ثبت شد ✓</span>' : '<span class="chip chip--accent">در انتظار پاسخ</span>'}</div>
+      <div class="sub">${sv.form} · ارسال ${sv.sent} · ${sv.days}</div>
+      <div class="sv-acts">${sv.ph
+        ? '<span class="sub">پاسخ تلفنی ثبت شد — متن پاسخ روی خط جلسات همین پرونده نشسته است.</span>'
+        : `<button class="btn btn--ghost btn--sm" onclick="remind(${sv.id})">${sv.rem ? 'یادآوری شد ✓' : 'یادآوری'}</button>
+           <button class="btn btn--soft btn--sm" onclick="logPhone(${sv.id})">ثبت پاسخ تلفنی</button>`}</div>
+    </div>`).join('');
+  const zero = S.pending === 0
+    ? `<div class="empty empty--ok">${icon('check', 24)}<div class="empty__t">همهٔ پاسخ‌ها رسید</div><div class="empty__h">لیست پاسخ‌های منتظر خالی شد — حالت صفر سالم است.</div></div>`
+    : '';
+  return shell('پاسخ‌های منتظر خانواده‌ها', zero + rows, `<span class="chip chip--accent">${fa(S.pending)}</span>`)
+    + `<div class="tile__sync">${icon('refresh', 11)} این شمارنده همان نشان قرمز داک است · همگام ${clockStr()}</div>`;
+}
+function remind(id) {
+  const sv = S.surveys.find(x => x.id === id);
+  sv.rem = true;
+  toast(`یادآوری برای خانوادهٔ ${sv.who} ارسال شد — پاسخ روی پرونده نشسته می‌شود`, { ico: 'send' });
+  syncPulse();
+  refreshSheet(surveysSheet);
+}
+function logPhone(id) {
+  const sv = S.surveys.find(x => x.id === id);
+  sv.ph = true;
+  S.pending = Math.max(0, S.pending - 1);
+  renderDock();
+  renderView(true);
+  refreshSheet(surveysSheet);
+  syncPulse();
+  toast(`پاسخ ${sv.who} تلفنی ثبت شد — نشان داک به‌روز شد`, {
+    action: {
+      label: 'برگردان',
+      fn: () => {
+        sv.ph = false;
+        S.pending++;
+        renderDock();
+        refreshSheet(surveysSheet);
+        toast('برگردانده شد — پاسخ دوباره «در انتظار» است', { kind: 'warn', ico: 'refresh' });
+        renderView(true);
+      }
+    }
+  });
+}
+function openReport(o) { S._rep = o; openSheet(reportSheet, 300); }
+function reportSheet() {
+  const o = S._rep;
+  return shell('گزارش جلسه', `
+    <div class="sub" style="margin-bottom:8px">${o.who} · جلسهٔ ${o.t}${o.d ? ' · ' + o.d : ''} · ثبت در تایم‌لاین پرونده</div>
+    <textarea id="rep-txt" placeholder="خلاصهٔ عملکرد، تمرین‌های انجام‌شده و توصیهٔ خانه…"></textarea>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="submitReport(this)">${icon('check', 15)} ثبت گزارش در پرونده</button>`);
+}
+function submitReport(btn) {
+  const txt = (document.getElementById('rep-txt').value || '').trim();
+  if (!txt) {
+    toast('متن گزارش خالی است — حداقل یک خط بنویسید', { kind: 'warn', ico: 'alert' });
+    return;
+  }
+  btn.classList.add('btn--loading');
+  setTimeout(() => {
+    closeSheet();
+    S.reportLeft = 0;
+    TODAY[1].st = 'done';
+    PROF.ava.tl[2].st = 'done';
+    PROF.ava.tl[2].n = 'گزارش ثبت شد';
+    delete PROF.ava.tl[2].cta;
+    renderView(true);
+    toast('گزارش جلسهٔ آوا (۱۰:۳۰) در پرونده ثبت شد — امتیاز هفته فعال شد');
+    syncPulse();
+  }, 900);
+}
+function retryLb() {
+  S.lb = 'loading';
+  renderView(true);
+  setTimeout(() => {
+    S.lb = 'ok';
+    renderView(true);
+    toast('دادهٔ تابلوی پیشرفت به‌روز شد', { ico: 'refresh' });
+    syncPulse();
+  }, 1000);
+}
+function openProfile(id) { S.profile = id; renderTop(); renderView(); }
+const SECS = { past: 'گذشته — برگزارشده', today: 'امروز', future: 'آینده — برنامه‌ریزی‌شده' };
+function vProfile() {
+  const id = S.profile, p = PROF[id];
+  const kpiRow = p.kpis.map(k =>
+    `<span class="chip ${k.includes('عقب') || k.startsWith('۰') ? 'chip--warn' : ''}">${k}</span>`
+  ).join('');
+  const tl = p.tl.map((n, i) => {
+    const [lbl, cls] = ST_CHIP[n.st];
+    return `<div class="tl-node" onclick="openNode('${id}', ${i})">
+      <span class="tl-dot tl-dot--${n.st}"></span>
+      <div class="tl-main">
+        <div class="tl-t"><span class="tl-time">${n.t}</span> · ${n.d}</div>
+        <div class="sub">${n.n || lbl}${n.st !== 'plan' && n.st !== 'now' ? ` <span class="chip ${cls}" style="padding:1px 6px;margin-inline-start:4px">${lbl}</span>` : ''}</div>
+        ${n.cta ? `<div class="tl-cta"><button class="btn btn--warn btn--sm" onclick="event.stopPropagation();openReport({who:'${p.name}',t:'${n.t}',d:'${n.d}'})">${icon('doc', 12)} ${n.cta}</button></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  const tlBody = `<div class="tl">${tl}</div>` + (p.zero
+    ? empty('clockI', p.zeroMsg, p.zeroHint, `<button class="btn btn--primary btn--sm" onclick="planFirst('${id}')">${icon('cal', 14)} ${p.zeroCta}</button>`)
+    : '');
+  return `
+  <section class="tile">
+    <div style="display:flex;align-items:center;gap:11px">
+      <span class="ava h1" style="width:46px;height:46px;font-size:17px">${p.name[0]}</span>
+      <div>
+        <div style="font-size:17px;font-weight:800">${p.name}</div>
+        <div class="sub">${p.age} · ${p.type}</div>
+      </div>
+    </div>
+    <div class="sub" style="margin-top:10px">برنامهٔ درمان: <b style="color:var(--ink)">${p.plan}</b> — ${p.week}</div>
+    <div class="bar"><span style="width:${p.pct}%"></span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${kpiRow}</div>
+    <div class="tile__sync">${icon('refresh', 11)} پرونده از سرور · همگام ${clockStr()}</div>
+  </section>
+  ${card('خط جلسات — گذشته، امروز، آینده', `<span class="chip">${fa(p.tl.length)} نقطه</span>`, tlBody,
+    'سبز = برگزارشده · کهربایی = ناقص · نقطهٔ تپنده = جاری · خط‌چین = برنامه‌ریزی‌شده')}
+  ${card('تکلیف و خانواده', '',
+    `<div class="sub">${p.hw}</div>${p.hwCta ? `<button class="btn btn--ghost btn--sm" style="margin-top:8px" onclick="remind(1)">${icon('bell', 13)} ${p.hwCta}</button>` : ''}`,
+    'case-events و نظرسنجی خانواده — هر دو به همین پرونده گره خورده‌اند')}`;
+}
+function openNode(pid, i) {
+  const n = PROF[pid].tl[i], p = PROF[pid];
+  openSheet(() => sessSheet({ t: n.t, e: '', d: n.d, who: p.name, sid: pid, st: n.st }), 300);
+}
+function planFirst(id) {
+  toast('فرم برنامه‌ریزی اولین جلسهٔ نیکان باز شد — پس از ثبت، نقطهٔ «آینده» در همین خط نشسته می‌شود', { ico: 'cal' });
+  syncPulse();
+}
+function vStudents() {
+  const rows = STU.map(([id, n, m, cls, tag], i) =>
+    `<div class="rowitem" onclick="openProfile('${id}')">
+      <span class="ava h${i + 1}">${n[0]}</span>
+      <div class="rowmain"><div class="rowname">${n}</div><div class="sub">${m}</div></div>
+      <span class="chip ${cls}">${tag}</span>
+      <span class="chev">${icon('chevL', 15)}</span>
+    </div>`).join('');
+  return card('دانش‌آموزان من', `<span class="chip">${fa(4)} نفر</span>`, rows,
+    `نقشهٔ دانش‌آموزان درمانگر · همگام ${clockStr()}`) + lbTile();
+}
+function vExercises() {
+  const cats = ['همه', 'حرکتی', 'دقت', 'تعادل'];
+  const chips = cats.map(c =>
+    `<button class="attbtn ${S.exf === c ? 'on' : ''}" data-v="present" style="${S.exf === c ? 'background:var(--brand-soft);color:var(--brand);border-color:var(--brand)' : ''}" onclick="S.exf='${c}';renderView(true)">${c}</button>`
+  ).join('');
+  const list = EXS.filter(e => S.exf === 'همه' || e.c === S.exf).map(e =>
+    `<div class="rowitem">
+      <div class="rowmain"><div class="rowname">${e.n}</div><div class="sub">${e.m}</div></div>
+      <button class="btn btn--soft btn--sm" onclick="openSend('${e.n}')">${icon('send', 13)} ارسال</button>
+    </div>`).join('');
+  const weekly = S.sent
+    ? `<div class="sub">آخرین تکلیف: تخطی مسیر موجی — تحویل در جلسهٔ بعد بررسی می‌شود</div>`
+    : empty('send', 'هنوز تکلیفی برای خانواده‌ها نفرستاده‌اید', 'یک تمرین را برای پروندهٔ یک دانش‌آموز بفرستید — نتیجهٔ انجام روی خط جلسات همان پرونده می‌نشیند.');
+  return `
+  <section class="tile">
+    <div class="tile__head"><span class="tile__lbl">بانک تمرین — کارت‌های آمادهٔ درمانگر</span><span class="chip">${fa(EXS.length)} تمرین فعال</span></div>
+    <div class="att-slot" style="margin:0 0 8px">${chips}</div>
+    ${list}
+    <div class="tile__sync">${icon('refresh', 11)} منبع: بانک تمرین · همگام ${clockStr()}</div>
+  </section>
+  ${card('تکلیف‌های ارسالی این هفته', `<span class="chip ${S.sent ? 'chip--ok' : ''}">${fa(S.sent)}</span>`, weekly,
+    'هر ارسال = رویداد پرونده روی تایم‌لاین دانش‌آموز')}`;
+}
+function openSend(name) { S._send = name; S._pick = null; openSheet(sendSheet, 280); }
+function sendSheet() {
+  const opts = [['arin', 'آرین محمدی'], ['ava', 'آوا احمدی'], ['sam', 'سامین کریمی']].map(([id, n]) =>
+    `<button class="attbtn ${S._pick === id ? 'on' : ''}" data-v="present" style="${S._pick === id ? 'background:var(--brand-soft);color:var(--brand);border-color:var(--brand)' : ''}" onclick="S._pick='${id}';refreshSheet(sendSheet)">${n}</button>`
+  ).join('');
+  return shell('ارسال تکلیف', `
+    <div class="chip chip--brand" style="margin-bottom:10px">${icon('grid', 12)} ${S._send}</div>
+    <div class="sub" style="margin-bottom:8px;font-weight:700;color:var(--ink)">گیرنده (از دانش‌آموزان شما):</div>
+    <div class="att-slot" style="margin:0 0 6px">${opts}</div>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="confirmSend(this)">${icon('send', 15)} ارسال تکلیف به خانواده</button>`);
+}
+function confirmSend(btn) {
+  if (!S._pick) {
+    toast('ابتدا دانش‌آموز گیرنده را انتخاب کنید', { kind: 'warn', ico: 'alert' });
+    return;
+  }
+  const name = PROF[S._pick].name;
+  btn.classList.add('btn--loading');
+  setTimeout(() => {
+    closeSheet();
+    S.sent++;
+    syncPulse();
+    renderView(true);
+    toast(`تکلیف «${S._send}» برای ${name} ارسال شد — روی خط جلسات پرونده نشست`, { ico: 'send' });
+  }, 850);
+}
+function vStats() {
+  return `
+  <div class="grid2">
+    ${kpiTile({ t: 'جلسات این ماه', v: '۴۸', s: 'برگزارشده در پرونده', tap: "toast('روند جلسات در «آمار من» باز می‌شود',{kind:'info',ico:'chart'})", f: 'همگام ' + clockStr() })}
+    ${kpiTile({ t: 'میانگین حضور', v: '۸۵٪', s: 'نسبت به ماه قبل ۳٪ بهتر', tap: "toast('روند حضور در «آمار من» باز می‌شود',{kind:'info',ico:'chart'})", f: 'همگام ' + clockStr() })}
+  </div>
+  <div class="grid2">
+    ${kpiTile({ t: 'گزارش ثبت‌شده', v: S.reportLeft ? '۴۴' : '۴۵', s: S.reportLeft ? 'از ۴۵ جلسهٔ این ماه — ۱ جلسه بدون گزارش' : 'هر ۴۵ جلسهٔ ماه گزارش دارد', vcls: S.reportLeft ? 'kpi-val--warn' : 'kpi-val--ok', tap: S.reportLeft ? "openReport({who:'آوا احمدی',t:'۱۰:۳۰',d:'امروز'})" : "toast('ماه بدون گزارشِ عقب‌افتاده — عالی',{ico:'check'})", f: S.reportLeft ? 'ثبت گزارشِ مانده از همین‌جا' : 'ماه بدون گزارشِ عقب‌افتاده ✓' })}
+    ${kpiTile({ t: 'امتیاز من', v: '۹۱', s: 'رتبهٔ ۲ از ۶ درمانگر مرکز', vcls: 'kpi-val--accent', tap: "toast('جزئیات امتیاز در تابلوی پیشرفت داشبورد است',{kind:'info',ico:'chart'})", f: 'قفل هفتگی: جمعه ۲۳:۰۰' })}
+  </div>
+  ${lbTile()}
+  ${card('شفافیت منبع داده', '',
+    `<div class="meta-row">${icon('refresh', 14)}<span>به‌روزرسانی خودکار: هر ۳۰ ثانیه در داشبورد</span></div>
+     <div class="meta-row">${icon('cal', 14)}<span>مبنای ماه: آذر ۱۴۰۵ · امتیازها هر جمعه قفل می‌شود</span></div>
+     <div class="meta-row">${icon('alert', 14)}<span>اگر داده از سرور نرسد، عدد جعلی نمایش داده نمی‌شود — پیام خطا با دکمهٔ «تلاش دوباره» می‌آید.</span></div>`)}`;
+}
+function moreSheet() {
+  const items = [
+    ['cal', 'تقویم من', 'نوبت‌های هفته'],
+    ['clip', 'طرح درمان', 'برنامه‌های فعال'],
+    ['doc', 'فرم‌ها و پرسش‌نامه‌ها', 'فرم‌های پرونده'],
+    ['clockI', 'لیست انتظار', 'درخواست‌های جدید'],
+    ['bell', 'اعلان‌ها', 'خبرهای مرکز'],
+    ['users', 'همکاران مرکز', 'تیم درمان']
+  ];
+  return shell('همهٔ مقصدها',
+    items.map(([i, t, d]) =>
+      `<div class="rowitem" onclick="toast('«${t}» خارج از دامنهٔ این ماکاپ است — در محصول به مسیر واقعی خود می‌رود',{kind:'info',ico:'x'})">
+        <span class="ava" style="background:#eef1f8;color:var(--brand);border:1px solid var(--line)">${icon(i, 17)}</span>
+        <div class="rowmain"><div class="rowname">${t}</div><div class="sub">${d}</div></div>
+        <span class="chev">${icon('chevL', 15)}</span>
+      </div>`).join(''))
+    + `<div class="tile__sync">${icon('refresh', 11)} جایگزین همبرگر بالای صفحه — در دسترس شست</div>`;
+}
+const VIEWS = {
+  today() {
+    const s = TODAY[3];
+    return `
+    ${card('کانون امروز', `<span class="chip chip--live"><span class="live-dot"></span>در حال انجام</span>`,
+      `<div class="big">${s.t} – ${s.e}</div>
+       <div class="big-name">آرین محمدی · کاردرمانی حرکتی · اتاق ۲</div>
+       <div class="sub">جلسهٔ ۲۳ طرح «SLD نوشتن»</div>
+       <div class="bar"><span style="width:58%"></span></div>
+       <div class="sub">۵۸٪ جلسه گذشته · ۱۹ دقیقه مانده</div>
+       <div class="att-slot" onclick="event.stopPropagation()">${attChips()}</div>
+       <button class="btn btn--soft btn--sm" onclick="openNow()">جزئیات و گزارش جلسه ${icon('chevL', 13)}</button>`,
+      `کانون = جلسهٔ جاری/بعدی · همگام خودکار هر ۳۰ ثانیه · آخرین: ${clockStr()}`)}
+    ${card('خط امروز — حضور و گزارش بدون خروج از داشبورد', `<span class="chip">${fa(6)} جلسه</span>`,
+      `<div class="strip">${TODAY.map((s2, i) => stripPill(s2, i)).join('')}</div>`,
+      `ادغام «روز کاری» در داشبورد · همگام ${clockStr()}`)}
+    <div class="grid2">
+      ${kpiTile({ t: 'جلسات امروز', v: '۶', s: '۱ غایب · ۱ گزارش مانده', tap: 'openTodayList()', f: 'منبع: نوبت‌های امروز · ' + clockStr() })}
+      ${kpiTile({ t: 'پاسخ‌های منتظر', v: fa(S.pending), s: S.pending ? 'پرسشنامه‌های خانواده — بی‌پاسخ' : 'همهٔ پاسخ‌ها رسید ✓', vcls: S.pending ? 'kpi-val--accent' : 'kpi-val--ok', badge: S.pending ? '<span class="chip chip--accent">نشان داک</span>' : '', tap: 'openSurveys()', f: 'همان شمارندهٔ نشان داک · ' + clockStr() })}
+    </div>
+    <div class="grid2">
+      ${kpiTile({ t: 'تکلیف‌های این هفته', v: fa(S.sent), s: S.sent ? 'آخرین: تخطی مسیر موجی — تحویل جلسهٔ بعد' : 'هنوز تکلیفی برای خانواده‌ها نفرستاده‌اید', vcls: S.sent ? 'kpi-val--ok' : '', btn: S.sent ? null : 'از بانک تمرین بفرست', btnGo: "go('exercises')", tap: "go('exercises')", f: 'منبع: رویدادهای تکلیف · ' + clockStr() })}
+      ${kpiTile({ t: 'گزارش جلسهٔ مانده', v: S.reportLeft ? '۱' : '۰', s: S.reportLeft ? 'آوا احمدی · جلسهٔ ۱۰:۳۰ امروز' : 'گزارش امروز کامل شد ✓', vcls: S.reportLeft ? 'kpi-val--warn' : 'kpi-val--ok', tap: S.reportLeft ? "openReport({who:'آوا احمدی',t:'۱۰:۳۰',d:'امروز'})" : 'openTodayList()', f: S.reportLeft ? 'تا ثبت، امتیاز هفته قفل است' : 'قفل امتیاز هفته باز شد ✓' })}
+    </div>
+    ${lbTile()}
+    ${card('پرونده‌های اخیر', '',
+      [['arin', 'آرین محمدی', 'جلسهٔ حرکتی — امروز ۰۹:۰۰'], ['ava', 'آوا احمدی', 'ارزیابی شناختی — امروز ۱۰:۳۰'], ['nikan', 'نیکان رحیمی', 'ارزیابی اولیه — ۹ آذر']]
+        .map(([id, n, m], i) => `<div class="rowitem" onclick="openProfile('${id}')"><span class="ava h${i + 1}">${n[0]}</span><div class="rowmain"><div class="rowname">${n}</div><div class="sub">${m}</div></div><span class="chev">${icon('chevL', 15)}</span></div>`).join(''),
+      `هر ردیف به پرونده و خط جلسات همان کودک می‌رود · ${clockStr()}`)}`;
+  },
+  students: vStudents,
+  exercises: vExercises,
+  stats: vStats
+};
+function boot() {
+  renderDock();
+  renderTop();
+  renderView();
+  syncPulse();
+  setTimeout(() => { S.booted = true; renderView(); }, 950);
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>میز کار درمانگر — نسخهٔ پرونده‌محور</title>
+<style>
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
+  --fs-xs:10px;--fs-s:11px;--fs-m:12.5px;--fs-l:14px;--fs-xl:17px;--fs-2xl:22px;
+  --radius-s:8px;--radius-m:12px;--radius-l:18px;
+  --paper:#f7f2e9;--card:#fffdf8;--ink:#2b241a;--muted:#8d8271;--line:#e7ddc8;
+  --accent:#1a6e66;--accent-ink:#0e4a45;--accent-soft:#e2efec;
+  --warn:#a85b16;--warn-soft:#f6e7d4;--ok:#2f7a4e;--ok-soft:#e3efe4;--bad:#a53f2f;--bad-soft:#f4e1dc;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#e9e1d0;font-family:Vazirmatn,Vazir,"Segoe UI",Tahoma,sans-serif;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 0}
+.stage{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+.phone{width:375px;height:812px;background:var(--paper);border-radius:30px;border:1px solid #d6cab2;box-shadow:0 24px 60px rgba(60,45,20,.28);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:var(--sp-4) var(--sp-4) var(--sp-2);display:flex;align-items:center;justify-content:space-between}
+.top__t{font-size:var(--fs-xl);font-weight:800}
+.top__d{font-size:var(--fs-s);color:var(--muted);margin-top:2px}
+.top__me{display:flex;align-items:center;gap:var(--sp-2);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 10px 6px 6px;font-size:var(--fs-s)}
+.avx{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:700}
+.view{flex:1;overflow-y:auto;padding:0 var(--sp-4) var(--sp-6);scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:var(--sp-4) 0 var(--sp-2);font-size:var(--fs-s);color:var(--muted)}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--sp-3);position:relative;cursor:pointer;text-align:start;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.tile:active{transform:scale(.98)}
+.tile--6{grid-column:span 6}
+.tile--4{grid-column:span 4}
+.tile--3{grid-column:span 3}
+.tile--2{grid-column:span 2}
+.tile--hero{border-color:var(--accent);box-shadow:0 6px 18px rgba(26,110,102,.12)}
+.tile--warn{border-inline-start:4px solid var(--warn);background:#fffaf1}
+.tile__k{font-size:var(--fs-xs);color:var(--muted);display:flex;align-items:center;gap:5px}
+.tile__v{font-size:var(--fs-xl);font-weight:800;margin-top:var(--sp-1)}
+.tile__h{font-size:var(--fs-s);color:var(--muted);margin-top:3px;line-height:1.7}
+.tile__chev{position:absolute;top:var(--sp-3);left:var(--sp-3);color:var(--muted)}
+.mini-row{display:flex;align-items:center;gap:var(--sp-2);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-s);padding:var(--sp-2);margin-top:var(--sp-2);width:100%;cursor:pointer;text-align:start;font-family:inherit;color:var(--ink);font-size:var(--fs-m)}
+.mini-row b{font-weight:700}
+.mini-row i{font-style:normal;color:var(--muted);font-size:var(--fs-s)}
+.mini-row .sp{flex:1}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 8px;font-size:var(--fs-xs);font-weight:700}
+.badge--ok{background:var(--ok-soft);color:var(--ok)}
+.badge--warn{background:var(--warn-soft);color:var(--warn)}
+.badge--bad{background:var(--bad-soft);color:var(--bad)}
+.badge--acc{background:var(--accent-soft);color:var(--accent-ink)}
+.badge--mut{background:#efe9db;color:var(--muted)}
+.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:var(--sp-3)}
+.b3 div{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-s);padding:6px;font-size:var(--fs-xs);color:var(--muted);text-align:center;line-height:1.8}
+.b3 div b{display:block;font-size:var(--fs-s);color:var(--ink)}
+.search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-m);padding:10px var(--sp-3);font-family:inherit;font-size:var(--fs-m);color:var(--ink);margin-bottom:var(--sp-3)}
+.row{display:flex;align-items:center;gap:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--sp-3);margin-bottom:10px;width:100%;cursor:pointer;text-align:start;font-family:inherit;color:var(--ink);position:relative}
+.row:active{transform:scale(.985)}
+.row__spine{position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--ok)}
+.row__spine--warn{background:var(--warn)}
+.row__spine--acc{background:var(--accent)}
+.row__m{flex:1;min-width:0}
+.row__t{font-size:var(--fs-l);font-weight:700}
+.row__s{font-size:var(--fs-s);color:var(--muted);margin-top:3px;line-height:1.8}
+.empty{text-align:center;padding:var(--sp-6) var(--sp-4);color:var(--muted);font-size:var(--fs-m);line-height:2;background:var(--card);border:1px dashed var(--line);border-radius:var(--radius-m)}
+.dock{background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px 14px;position:relative;z-index:30}
+.dk{border:0;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 4px;color:var(--muted);font-size:var(--fs-xs);cursor:pointer;border-radius:var(--radius-m)}
+.dk b{font-weight:600}
+.dk.on{color:var(--accent-ink);background:var(--accent-soft)}
+.dk--files{color:#fff;background:var(--accent);border-radius:14px 14px var(--radius-s) var(--radius-s);transform:translateY(-10px);padding-top:12px;padding-bottom:14px;box-shadow:0 6px 16px rgba(14,74,69,.3);position:relative}
+.dk--files b{font-weight:800}
+.dk--files::after{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:46px;height:9px;background:var(--accent);border-radius:8px 8px 0 0}
+.file-layer{position:absolute;inset:0;bottom:0;background:var(--paper);z-index:20;transform:translateY(102%);transition:transform .28s ease;display:flex;flex-direction:column}
+.file-layer.open{transform:translateY(0)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--muted);padding:var(--sp-3) var(--sp-4) var(--sp-2)}
+.crumb button{border:0;background:none;font-family:inherit;color:var(--accent-ink);font-size:var(--fs-s);cursor:pointer;display:flex;align-items:center;gap:4px}
+.cover{margin:0 var(--sp-4);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-m) var(--radius-m) var(--radius-s) var(--radius-s);position:relative;padding:var(--sp-4)}
+.cover::before{content:"شناسهٔ پرونده";position:absolute;top:-14px;inset-inline-start:14px;background:var(--accent);color:#fff;font-size:var(--fs-xs);padding:3px 12px;border-radius:8px 8px 0 0;font-weight:700}
+.cover__t{font-size:var(--fs-2xl);font-weight:800}
+.cover__chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:var(--fs-xs);color:var(--muted)}
+.chip b{color:var(--ink);font-weight:700}
+.fstats{display:flex;gap:8px;margin:var(--sp-3) var(--sp-4)}
+.fstat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-s);padding:var(--sp-2);text-align:center;font-size:var(--fs-xs);color:var(--muted)}
+.fstat b{display:block;font-size:var(--fs-xl);color:var(--ink)}
+.tl{position:relative;margin:var(--sp-2) var(--sp-4) var(--sp-6);padding-inline-start:16px}
+.tl::before{content:"";position:absolute;inset-inline-start:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.node{display:flex;align-items:center;gap:var(--sp-2);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--sp-3);margin-bottom:10px;width:100%;cursor:pointer;text-align:start;font-family:inherit;color:var(--ink);position:relative}
+.node::before{content:"";position:absolute;inset-inline-start:-14px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2.5px solid var(--muted)}
+.node--done::before{background:var(--ok);border-color:var(--ok)}
+.node--partial::before{background:var(--warn);border-color:var(--warn)}
+.node--today::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.node--doc::before{background:var(--accent-ink);border-color:var(--accent-ink)}
+.node--wait::before{background:var(--card);border-color:var(--warn);border-style:dashed}
+.node__m{flex:1;min-width:0}
+.node__t{font-size:var(--fs-l);font-weight:700}
+.node__s{font-size:var(--fs-s);color:var(--muted);margin-top:2px;line-height:1.8}
+.sheet-pad{padding:0 var(--sp-4) var(--sp-6)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:var(--sp-2)}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-s);padding:9px 0;font-family:inherit;font-size:var(--fs-m);color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+textarea{width:100%;min-height:110px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--sp-3);font-family:inherit;font-size:var(--fs-m);color:var(--ink);line-height:2;margin-top:var(--sp-2);resize:vertical}
+textarea:focus,button:focus-visible,input:focus{outline:2px solid var(--accent)}
+.exbox{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
+.exchip{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;padding:5px 12px;font-size:var(--fs-s);cursor:pointer;font-family:inherit}
+.exchip.on{background:var(--accent);color:#fff;border-style:solid}
+.exchip--add{border-color:var(--line);background:var(--card);color:var(--muted);border-style:dashed}
+.btn{border:0;border-radius:var(--radius-m);padding:13px var(--sp-4);font-family:inherit;font-size:var(--fs-l);font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:var(--sp-3)}
+.btn--p{background:var(--accent);color:#fff}
+.btn--s{background:var(--accent-soft);color:var(--accent-ink)}
+.btn--ghost{background:none;color:var(--muted);width:auto;margin-top:0;padding:6px 10px;font-size:var(--fs-s);font-weight:600}
+.report-view{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-m);padding:var(--sp-3);font-size:var(--fs-m);line-height:2.1;margin-top:var(--sp-3)}
+.fld{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--sp-4);font-weight:700}
+.toast{position:absolute;bottom:96px;inset-inline:24px;background:var(--ink);color:var(--paper);border-radius:var(--radius-m);padding:11px var(--sp-3);font-size:var(--fs-s);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;line-height:1.9}
+.toast.show{opacity:1}
+.ic{flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <header class="top">
+      <div>
+        <div class="top__t">میز کار درمانگر</div>
+        <div class="top__d">چهارشنبه ۱۱ آذر ۱۴۰۵ — مرکز جامع توان‌بخشی کودک</div>
+      </div>
+      <div class="top__me"><span class="avx">س‌ت</span><span>سمیرا تهرانی<br><b style="color:var(--muted);font-weight:600">کاردرمانگر</b></span></div>
+    </header>
+    <main class="view" id="view"></main>
+    <div class="file-layer" id="fileLayer"><div id="fileHead"></div><div class="view" id="fileBody" style="flex:1;padding-top:0"></div></div>
+    <nav class="dock" id="dock"></nav>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script>
+const IC={
+ clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ pen:'<path d="M14 4l6 6L9 21H3v-6z"/>',
+ heart:'<path d="M12 20s-7.5-4.7-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 11c-1.8 4.3-9.3 9-9.3 9z"/>',
+ chev:'<path d="M14 6l-6 6 6 6"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ check:'<path d="M4 12l5 5L20 7"/>',
+ send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+ stamp:'<path d="M5 21h14M7 17h10v-3c0-2-2.2-3-3.2-3h-3.6c-1 0-3.2 1-3.2 3zM10 11V7.5a2 2 0 1 1 4 0V11"/>'
+};
+const icon=(n,s=15)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const badge=(t,c)=>`<span class="badge badge--${c}">${t}</span>`;
+const chev=()=>`<span class="tile__chev">${icon('chev',14)}</span>`;
+const emptyState=(t,h)=>`<div class="empty">${icon('check',20)}<br><b>${t}</b><br>${h||''}</div>`;
+const initials=n=>n.split(' ').map(w=>w[0]).join('‌');
+
+const DB={
+ me:{name:'سمیرا تهرانی',role:'کاردرمانگر'},
+ kids:{
+  armin:{name:'آرمین محمدی',code:'۲۳۱۴',age:'۶ سال',field:'کاردرمانی',goal:'یکپارچگی حسی و تنظیم هیجان',spine:'ok',room:'اتاق حسی ۲',
+   plan:['مسیر وزن عمقی با کولهٔ شن','تختهٔ تعادل با پرتاب توپ','شنا حیوانات روی شن'],
+   sessions:[
+    {j:'۲۵ آبان',t:'۱۵:۳۰',type:'کاردرمانی فردی',st:'done',att:'حاضر',rep:'چرخهٔ حسی کامل شد؛ تحمل وزن عمقی بهتر از جلسهٔ قبل بود. مادر گزارش افزایش تمرکز در ساعت خواب را داد.',ex:['مسیر وزن عمقی با کولهٔ شن']},
+    {j:'۴ آذر',t:'۱۵:۳۰',type:'کاردرمانی فردی',st:'done',att:'حاضر',rep:'تعادل روی تختهٔ متحرک ۲۰ ثانیه پایدار شد؛ تمرین خانهٔ وزن عمقی ارسال شد.',ex:['تختهٔ تعادل با پرتاب توپ']},
+    {j:'امروز — ۱۱ آذر',t:'۱۵:۳۰',type:'کاردرمانی فردی',st:'today',att:null,rep:null,ex:[]},
+    {j:'امروز',t:'—',type:'سند خانواده — پروفایل حسی (SNP)',st:'wait',att:null,rep:null,ex:[]},
+    {j:'۱۸ آذر',t:'۱۵:۳۰',type:'کاردرمانی فردی',st:'planned',att:null,rep:null,ex:[]}]},
+  sara:{name:'سارا احمدی',code:'۲۳۰۹',age:'۸ سال',field:'گفتاردرمانی',goal:'روان‌خوانی و آگاهی واج‌شناختی',spine:'warn',room:'اتاق گفتار ۱',
+   plan:['کارت‌های آوا با تصویر','خواندن شیوتون کلمه‌های دوبخشی','بازی راه‌یاب حروف'],
+   sessions:[
+    {j:'۲۸ آبان',t:'۱۷:۰۰',type:'گفتاردرمانی فردی',st:'partial',att:'حاضر',rep:null,ex:[]},
+    {j:'۴ آذر',t:'۱۷:۰۰',type:'گفتاردرمانی فردی',st:'partial',att:'تأخیر',rep:null,ex:[]},
+    {j:'امروز — ۱۱ آذر',t:'۰۹:۲۰',type:'سند خانواده — پرسشنامهٔ ارتباط',st:'doc',att:null,rep:'پدر فرم ارتباط خانواده را تکمیل کرد؛ دغدغهٔ اصلی خانواده: مکث روی کلمه‌های چندبخشی در بلندخوانی.',ex:[]},
+    {j:'پنجشنبه — ۱۲ آذر',t:'۱۷:۰۰',type:'گفتاردرمانی فردی',st:'planned',att:null,rep:null,ex:[]}]},
+  nima:{name:'نیما رضایی',code:'۲۳۱۷',age:'۵ سال',field:'کاردرمانی',goal:'مهارت‌های حرکتی درشت',spine:'ok',room:'اتاق حسی ۱',
+   plan:['شめرد از روی خط','پرتاب و گرفتن توپ سنگین','استقامت پلانک بازی‌گونه'],
+   sessions:[
+    {j:'امروز — ۱۱ آذر',t:'۱۰:۰۰',type:'کاردرمانی فردی',st:'done',att:'حاضر',rep:'دو ایستگاه کامل شد؛ خستگی زودهنگام داشت، شدت تمرین برای هفتهٔ بعد کم شد.',ex:['پرتاب و گرفتن توپ سنگین']},
+    {j:'امروز — ۱۱ آذر',t:'۱۶:۱۵',type:'کاردرمانی فردی',st:'today',att:null,rep:null,ex:[]},
+    {j:'۱۸ آذر',t:'۱۶:۱۵',type:'کاردرمانی فردی',st:'planned',att:null,rep:null,ex:[]}]},
+  hasti:{name:'هستی کریمی',code:'۲۳۲۱',age:'۷ سال',field:'گفتاردرمانی',goal:'واژگان و جملهبندی',spine:'warn',room:'اتاق گفتار ۲',
+   plan:['قصه‌گویی با کارت تصویر','بازی نوبت‌گیری گفتاری','تمرین صدای «ر»'],
+   sessions:[
+    {j:'۴ آذر',t:'۱۷:۰۰',type:'گفتاردرمانی فردی',st:'done',att:'غایب',rep:'غایب بدون اطلاع؛ پیگیری تلفنی انجام شد و خانواده جلسهٔ جبرانی خواست.',ex:[]},
+    {j:'امروز — ۱۱ آذر',t:'۱۷:۰۰',type:'گفتاردرمانی فردی',st:'today',att:null,rep:null,ex:[]}]},
+  ava:{name:'آوا موسوی',code:'۲۳۳۰',age:'۴ سال',field:'کاردرمانی',goal:'ارزیابی اولیهٔ حسحرکتی',spine:'acc',room:'اتاق حسی ۱',
+   plan:['ارزیابی اولیه با فرم SPM'],
+   sessions:[{j:'پیش از ارزیابی',t:'—',type:'سند خانواده — فرم سابقهٔ SPM',st:'wait',att:null,rep:null,ex:[]},{j:'پنجشنبه — ۱۲ آذر',t:'۱۰:۰۰',type:'ارزیابی اولیه',st:'planned',att:null,rep:null,ex:[]}]}
+ },
+ surveys:[
+  {kid:'armin',form:'پروفایل حسی (SNP)',who:'مادر',sent:'۶ آذر',state:'pending'},
+  {kid:'sara',form:'پرسشنامهٔ ارتباط خانواده',who:'پدر',sent:'۲ آبان',state:'done',doneAt:'امروز ۰۹:۲۰'},
+  {kid:'hasti',form:'فرم هدف‌گذاری فصلی',who:'مادر',sent:null,state:'unsent'},
+  {kid:'ava',form:'فرم سابقهٔ بالینی (SPM)',who:'مادر',sent:null,state:'unsent'}
+ ]
+};
+const S={tab:'today',file:null,sess:null,att:null,ex:new Set(),draft:'',qs:new Set()};
+const $=id=>document.getElementById(id);
+const K=k=>DB.kids[k];
+const todayRows=()=>Object.entries(DB.kids).flatMap(([k,d])=>d.sessions.map((s,i)=>({k,i,s}))).filter(r=>r.s.st==='today'||r.s.st==='done'&&r.s.j.startsWith('امروز'));
+const overdue=()=>Object.entries(DB.kids).flatMap(([k,d])=>d.sessions.map((s,i)=>({k,i,s}))).filter(r=>r.s.st==='partial');
+const ST={done:['برگزارشده','ok'],partial:['بدون گزارش','warn'],today:['جلسهٔ امروز','acc'],planned:['برنامه‌ریزی‌شده','mut'],doc:['سند خانواده','ok'],wait:['در انتظار خانواده','warn']};
+
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function openFile(k,si=null){S.file=k;S.sess=si;S.att=null;S.draft='';S.ex=new Set();renderFile();$('fileLayer').classList.add('open');$('fileBody').scrollTop=0}
+function closeFile(){S.file=null;S.sess=null;$('fileLayer').classList.remove('open');draw()}
+function backTL(){S.sess=null;S.draft='';S.att=null;S.ex=new Set();renderFile()}
+
+function draw(){
+ $('dock').innerHTML=[
+  ['today','امروز','clock'],['files','پرونده‌ها','folder'],['reports','گزارش‌ها','pen'],['family','خانواده','heart']
+ ].map(([k,l,i])=>`<button class="dk ${S.tab===k?'on':''} ${k==='files'?'dk--files':''}" data-act="tab" data-tab="${k}">${icon(i,20)}<b>${l}</b></button>`).join('');
+ $('view').innerHTML={today:vToday,files:vFiles,reports:vReports,family:vFamily}[S.tab]();
+}
+const crumbLab={today:'امروز',files:'پرونده‌ها',reports:'گزارش‌ها',family:'خانواده'};
+
+function vToday(){
+ const od=overdue(),td=todayRows(),pend=DB.surveys.filter(s=>s.state==='pending');
+ const ar=K('armin'),nx=ar.sessions[2];
+ const hero=`<div class="tile tile--6 tile--hero" role="button" tabindex="0" data-act="file" data-kid="armin">
+   ${chev()}<div class="tile__k">${icon('clock',13)} جلسهٔ بعدی — از پروندهٔ آرمین محمدی</div>
+   <div class="tile__v">امروز ${nx.t} — ${nx.type}</div>
+   <div class="tile__h">${ar.room} · هدف طرح: ${ar.goal}</div>
+   <div class="b3"><div><b>حضور</b>در انتظار ثبت</div><div><b>گزارش جلسه</b>پس از برگزاری، همین‌جا</div><div><b>تکلیف خانه</b>از طرح آرمین</div></div>
+ </div>`;
+ const plan=`<div class="tile tile--4">
+   <div class="tile__k">برنامهٔ امروز — ${td.length} جلسه</div>
+   ${td.map(r=>`<button class="mini-row" data-act="file-sess" data-kid="${r.k}" data-i="${r.i}"><span class="dot">${initials(K(r.k).name)}</span><span class="sp"><b>${K(r.k).name.split(' ')[0]} — ${r.s.t}</b><br><i>${r.s.type}</i></span>${r.s.st==='done'?badge('برگزارشده','ok'):badge('در انتظار','mut')}</button>`).join('')}
+ </div>`;
+ const warn=`<div class="tile tile--2 tile--warn" role="button" tabindex="0" data-act="file-sess" data-kid="sara" data-i="0">
+   <div class="tile__k">${icon('pen',13)} گزارش عقب‌افتاده</div>
+   <div class="tile__v" style="color:var(--warn)">${od.length}</div>
+   <div class="tile__h">${od.length?K(od[0].k).name.split(' ')[0]+'<br>':''}${od.length} جلسهٔ برگزارشده بدون گزارش</div>
+ </div>`;
+ const sur=`<div class="tile tile--3" role="button" tabindex="0" data-act="survey" data-i="0">
+   <div class="tile__k">${icon('heart',13)} پرسشنامهٔ در انتظار</div>
+   <div class="tile__v" style="font-size:var(--fs-l)">${pend.length} پرونده</div>
+   <div class="tile__h">مادرِ آرمین — پروفایل حسی (SNP)<br>ارسال‌شده ${pend[0].sent}</div>
+ </div>`;
+ const resp=`<div class="tile tile--3" role="button" tabindex="0" data-act="file" data-kid="sara">
+   ${chev()}<div class="tile__k">${icon('heart',13)} پاسخ تازهٔ خانواده</div>
+   <div class="tile__v" style="font-size:var(--fs-l)">پدرِ سارا</div>
+   <div class="tile__h">پرسشنامهٔ ارتباط خانواده — تکمیل امروز ۰۹:۲۰<br>روی خط جلسات پرونده نشسته</div>
+ </div>`;
+ const next=`<div class="tile tile--6" role="button" tabindex="0" data-act="file" data-kid="ava">
+   ${chev()}<div class="tile__k">پس از امروز — نزدیک‌ترین پرونده‌ها</div>
+   <div class="tile__h" style="margin-top:6px"><b style="color:var(--ink);font-size:var(--fs-m)">آوا موسوی — پنجشنبه ۱۰:۰۰ · ارزیابی اولیه</b><br>فرم سابقهٔ SPM هنوز به خانواده ارسال نشده — پیش از جلسه از همین پرونده ارسال شود.<br><b style="color:var(--ink);font-size:var(--fs-m)">سارا احمدی — پنجشنبه ۱۷:۰۰ · گفتاردرمانی فردی</b></div>
+ </div>`;
+ return `<div class="sec-t"><span>پرونده‌های روی میز — همهٔ کارها از داخل پرونده بسته می‌شود</span></div><div class="bento">${hero}${plan}${warn}${sur}${resp}${next}</div>`;
+}
+
+function vFiles(){
+ const ks=Object.entries(DB.kids);
+ const rows=ks.map(([k,d])=>{
+  const od=d.sessions.filter(s=>s.st==='partial').length,sp=od?'warn':d.spine,nx=d.sessions.find(s=>s.st==='today'||s.st==='planned');
+  const sur=DB.surveys.find(v=>v.kid===k&&v.state==='pending');
+  const chips=[sp==='ok'?badge('روی مسیر','ok'):sp==='acc'?badge('پروندهٔ تازه','acc'):badge('سند ناقص','warn'),
+   nx?`<span class="chip">بعدی: <b>${nx.j.includes('امروز')?'امروز':nx.j} ${nx.t}</b></span>`:'',
+   od?badge(`${od} گزارش عقب‌افتاده`,'bad'):'',sur?badge('پرسشنامهٔ در انتظار','warn'):''].join(' ');
+  return `<button class="row" data-name="${d.name}" data-act="file" data-kid="${k}">
+   <span class="row__spine ${sp==='warn'?'row__spine--warn':sp==='acc'?'row__spine--acc':''}"></span>
+   <span class="dot" style="width:34px;height:34px;font-size:11px">${initials(d.name)}</span>
+   <span class="row__m"><span class="row__t">${d.name}</span><span class="row__s">${d.age} · ${d.field} · شناسهٔ ${d.code}</span><span style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">${chips}</span></span>
+   ${icon('chev',15)}
+  </button>`;}).join('');
+ return `<input class="search" id="fq" placeholder="جست‌وجو در رکیف پرونده‌ها…"><div id="flist">${rows}</div>`;
+}
+
+function vReports(){
+ const od=overdue();
+ if(!od.length)return emptyState('میز شما خالی است','همهٔ جلسات برگزارشده گزارش دارند — هیچ سندی در بایگانی ناقص نمانده.');
+ return `<div class="sec-t"><span>صفٔ گزارش‌های عقب‌افتاده — هر سند به یک جلسهٔ یک پرونده گره دارد</span></div>`+
+  od.map(r=>{const d=K(r.k);return `<button class="row" data-act="file-sess" data-kid="${r.k}" data-i="${r.i}">
+   <span class="row__spine row__spine--warn"></span>
+   <span class="row__m"><span class="row__t">${d.name} — جلسهٔ ${r.s.j}</span>
+   <span class="row__s">${r.s.t} · ${r.s.type} · حضور: ${r.s.att}</span></span>
+   ${badge('ثبت گزارش','warn')}</button>`;}).join('');
+}
+
+function vFamily(){
+ return `<div class="sec-t"><span>فرم‌های خانواده — هر فرم زیرمجموعهٔ یک پرونده است</span></div>`+
+  DB.surveys.map((v,i)=>{const d=K(v.kid);
+   if(v.state==='pending')return `<button class="row" data-act="file" data-kid="${v.kid}"><span class="row__spine row__spine--warn"></span><span class="row__m"><span class="row__t">${v.who}ِ ${d.name.split(' ')[0]}</span><span class="row__s">${v.form} — ارسال‌شده ${v.sent} · در انتظار پاسخ</span></span>${badge('در انتظار','warn')}</button>`;
+   if(v.state==='done')return `<button class="row" data-act="file" data-kid="${v.kid}"><span class="row__spine"></span><span class="row__m"><span class="row__t">${v.who}ِ ${d.name.split(' ')[0]}</span><span class="row__s">${v.form} — تکمیل ${v.doneAt} · پاسخ روی خط جلسات پرونده نشسته</span></span>${badge('پاسخ تازه','ok')}</button>`;
+   return `<button class="row" data-act="send-survey" data-i="${i}"><span class="row__spine row__spine--acc"></span><span class="row__m"><span class="row__t">${v.who}ِ ${d.name.split(' ')[0]}</span><span class="row__s">${v.form} — هنوز برای خانواده ارسال نشده؛ پیش از جلسهٔ پنجشنبه ارسال شود</span></span>${badge(icon('send',11)+' ارسال فرم','acc')}</button>`;}).join('');
+}
+
+function renderFile(){
+ const d=K(S.file),od=d.sessions.filter(s=>s.st==='partial').length,dn=d.sessions.filter(s=>s.st==='done').length,ex=d.sessions.reduce((a,s)=>a+(s.ex?.length||0),0);
+ $('fileHead').innerHTML=`<div class="crumb"><span>${crumbLab[S.tab]} ›</span><span style="color:var(--ink);font-weight:700">${d.name}</span>${S.sess!==null?`<span>› جلسهٔ ${d.sessions[S.sess].t}</span>`:''}
+  <span style="flex:1"></span><button data-act="close-file">${icon('x',13)} بستن پرونده</button><button data-act="back-tl" style="${S.sess!==null?'':'display:none'}">${icon('chev',13)} خط جلسات</button></div>`;
+ if(S.sess!==null){$('fileBody').innerHTML=vSession();return}
+ $('fileBody').innerHTML=`
+ <div class="cover"><div class="cover__t">${d.name}</div>
+  <div class="cover__chips"><span class="chip">سن: <b>${d.age}</b></span><span class="chip">حیطه: <b>${d.field}</b></span><span class="chip">هدف طرح جاری: <b>${d.goal}</b></span><span class="chip">شناسهٔ <b>${d.code}</b></span></div>
+ </div>
+ <div class="fstats"><div class="fstat"><b>${dn}</b>جلسهٔ برگزارشده</div><div class="fstat"><b style="color:${od?'var(--warn)':'var(--ink)'}">${od}</b>بدون گزارش</div><div class="fstat"><b>${ex}</b>تکلیف ارسالی</div></div>
+ <div class="sec-t"><span>خط جلسات — گذشته، امروز، آینده</span></div>
+ ${d.sessions.map((s,i)=>{const[lab,c]=ST[s.st];
+  return `<button class="node node--${s.st}" data-act="sess" data-i="${i}">
+   <span class="node__m"><span class="node__t">${s.t!=='—'?s.j+' — '+s.t:s.j}</span>
+   <span class="node__s">${s.type}${s.att?` · حضور: ${s.att}`:''}${s.rep?`<br>${s.rep.slice(0,64)}…`:''}${s.ex?.length?` · تکلیف: ${s.ex.length} مورد`:''}</span></span>
+   ${badge(lab,c)}${icon('chev',14)}</button>`;}).join('')}`;
+}
+
+function vSession(){
+ const d=K(S.file),s=d.sessions[S.sess],[lab,c]=ST[s.st];
+ if(s.st==='done')return `<div class="sheet-pad">
+   <div class="sec-t"><span>سند ثبت‌شده در پرونده</span></div>
+   <div class="cover" style="padding:var(--sp-3)"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:var(--fs-l)">${s.j} — ${s.t}</b>${badge(lab,c)}${s.att?badge('حضور: '+s.att,s.att==='غایب'?'bad':'ok'):''}</div>
+   <div class="report-view">${s.rep}</div>
+   ${s.ex?.length?`<div class="fld">تکلیف ارسال‌شده به خانواده</div><div class="exbox">${s.ex.map(e=>`<span class="exchip on" style="cursor:default">${e}</span>`).join('')}</div>`:''}</div>
+  </div>`;
+ if(s.st==='planned'||s.st==='wait')return `<div class="sheet-pad">
+   <div class="sec-t"><span>${s.st==='planned'?'جلسهٔ برنامه‌ریزی‌شده — هنوز برگزار نشده':'سند خانواده — در انتظار پاسخ'}</span></div>
+   <div class="cover" style="padding:var(--sp-3)"><b style="font-size:var(--fs-l)">${s.j}${s.t!=='—'?' — '+s.t:''}</b> ${badge(lab,c)}
+   <div class="tile__h" style="margin-top:6px">${s.st==='planned'?`${s.type} · ${d.room||'—'} · هدف طرح: ${d.goal}<br>پس از برگزاری، حضور و گزارش همین جلسه از همین نقطه ثبت می‌شود.`:`${s.type} — برای خانوادهٔ ${d.name.split(' ')[0]} ارسال شده؛ پاسخ همین‌جا روی خط جلسات پرونده می‌نشیند.`}</div>
+   <button class="btn btn--s" data-act="remind">${icon('send',15)} ${s.st==='planned'?'یادآوری جلسه برای خانوادهٔ '+d.name.split(' ')[0]:'یادآوری تکمیل فرم برای '+K(S.file).sessions[S.sess].type.split('—')[0].trim()}</button></div>
+  </div>`;
+ const editing=s.st==='today'||s.st==='partial';
+ const exList=d.plan.map((e,i)=>`<button class="exchip ${S.ex.has(i)?'on':''}" data-act="ex" data-i="${i}">${e}</button>`).join('');
+ return `<div class="sheet-pad">
+  <div class="sec-t"><span>${s.st==='today'?'جلسهٔ امروز — برگزاری و بستن سند':'گزارش عقب‌افتاده — تکمیل سند همین جلسه'}</span></div>
+  <div class="cover" style="padding:var(--sp-3)"><b style="font-size:var(--fs-l)">${s.j} — ${s.t}</b> ${badge(lab,c)}
+   <div class="tile__h" style="margin-top:6px">${s.type} · ${d.room} · هدف طرح: ${d.goal}</div>
+   <div class="fld">حضور</div>
+   <div class="seg">${['حاضر','تأخیر','غایب'].map(a=>`<button class="${S.att===a?'on':''}" data-act="att" data-v="${a}">${a}</button>`).join('')}</div>
+   <div class="fld">گزارش جلسه — در پروندهٔ ${d.name} ثبت می‌شود</div>
+   <textarea id="repBox" placeholder="خلاصهٔ فعالیت، پاسخ کودک به مداخله، نکتهٔ گفتنی با خانواده…">${S.draft}</textarea>
+   <div class="fld">تکلیف خانه — از طرح درمان ${d.name.split(' ')[0]}</div>
+   <div class="exbox">${exList}<button class="exchip exchip--add" data-act="ex-hint">بانک تمرین‌ها</button></div>
+   <button class="btn btn--p" data-act="save">${icon('stamp',17)} ${s.st==='today'?'مهر و بستن جلسه در پرونده':'ثبت گزارش عقب‌افتاده در پرونده'}</button>
+  </div></div>`;
+}
+
+document.addEventListener('input',e=>{
+ if(e.target.id==='fq'){const q=e.target.value.trim();document.querySelectorAll('#flist .row').forEach(r=>{r.style.display=r.dataset.name.includes(q)?'':'none'})}
+ if(e.target.id==='repBox')S.draft=e.target.value;
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act;
+ if(a==='tab'){S.tab=b.dataset.tab;S.sess=null;draw()}
+ if(a==='file')openFile(b.dataset.kid);
+ if(a==='file-sess')openFile(b.dataset.kid,+b.dataset.i);
+ if(a==='sess')openFile(S.file,+b.dataset.i);
+ if(a==='close-file')closeFile();
+ if(a==='back-tl')backTL();
+ if(a==='att')S.att=b.dataset.v,renderFile();
+ if(a==='ex'){const i=+b.dataset.i;S.ex.has(i)?S.ex.delete(i):S.ex.add(i);renderFile()}
+ if(a==='ex-hint')toast(`بانک تمرین‌ها از داخل پروندهٔ ${K(S.file).name.split(' ')[0]} باز می‌شود — فقط تمرین‌های هم‌سو با طرح جاری پیشنهاد می‌شوند`);
+ if(a==='remind'){const s=K(S.file).sessions[S.sess];toast(s.st==='wait'?`یادآوری «${s.type}» برای خانوادهٔ ${K(S.file).name} ارسال شد — پیگیری در همین پرونده`:`یادآوری جلسهٔ ${s.j} برای خانوادهٔ ${K(S.file).name} ارسال شد`)}
+ if(a==='send-survey'){const v=DB.surveys[+b.dataset.i];v.state='pending';v.sent='امروز';draw();toast(`«${v.form}» برای خانوادهٔ ${K(v.kid).name} ارسال شد — پیگیری در پروندهٔ همین کودک`)}
+ if(a==='save'){const d=K(S.file),s=d.sessions[S.sess];
+  s.rep=S.draft.trim()||'فعالیت‌های طرح جاری اجرا شد؛ پاسخ کودک مطلوب بود و تمرین خانه برای خانواده ارسال گردید.';
+  s.att=S.att||'حاضر';s.st='done';s.ex=[...S.ex].map(i=>d.plan[i]);
+  const nm=d.name;S.sess=null;S.draft='';S.att=null;S.ex=new Set();renderFile();draw();
+  toast(`مهر شد — گزارش جلسه در پروندهٔ ${nm} ثبت و روی خط جلسات نشست`)}
+ if(a==='survey')toast('پرسشنامهٔ SNP بخشی از پروندهٔ آرمین است — پاسخ خانواده مستقیم روی خط جلسات همین پرونده می‌نشیند'),openFile('armin');
+});
+draw();
+</script>
+</body>
+</html>

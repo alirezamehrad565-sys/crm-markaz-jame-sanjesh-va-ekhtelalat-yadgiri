@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد درمانگر — کاشی‌چین تو‌در‌تو</title>
+<style>
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--fs-2xs:9.5px;--fs-xs:11px;--fs-sm:12.5px;--fs-md:14px;--fs-lg:17px;--fs-xl:21px;--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:24px;--ink:#0d2227;--sub:#5d747d;--line:#e2eaec;--card:#fff;--bg:#e8edef;--scr:#f0f4f5;--teal:#0f766e;--teal-deep:#0a4f48;--teal-soft:#e3f1ef;--mint:#8ee8d9;--amber:#b45309;--amber-soft:#fcf1e3;--amber-line:#f0dab9;--ok:#1a7f43;--ok-soft:#e5f3ea;--shadow:0 1px 2px rgba(13,34,39,.05),0 10px 24px -14px rgba(13,34,39,.2)}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:right}
+body{font-family:Vazirmatn,Vazirmatn RD,IRANSansX,IRANSans,Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.stage{min-height:100vh;display:grid;place-items:center;padding:var(--sp-5) var(--sp-3)}
+.phone{position:relative;width:min(375px,100vw - 20px);height:min(812px,100vh - 28px);min-height:560px;background:var(--scr);border-radius:38px;box-shadow:0 0 0 9px #0e1f1e,0 0 0 11px #2a3f3d,0 30px 70px -24px rgba(13,34,39,.55);overflow:hidden;display:flex;flex-direction:column}
+.sbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;font-size:var(--fs-sm);font-weight:700}
+.sb-i{display:flex;gap:5px;align-items:center}
+.sb-i i{width:15px;height:9px;border-radius:3px;background:var(--ink);opacity:.85}
+.sb-i i:first-child{width:9px;border-radius:50%}
+.screen{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.hh{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-3) var(--sp-4) var(--sp-2)}
+.hh b{font-size:var(--fs-lg)}
+.hh span{display:block;font-size:var(--fs-xs);color:var(--sub);margin-top:2px}
+.hh-l{display:flex;align-items:center;gap:var(--sp-2)}
+.hh-date{font-size:var(--fs-2xs);color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700}
+.hh-bell{position:relative;width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--teal)}
+.hh-bell i{position:absolute;top:7px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--amber);border:1.5px solid #fff}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-4);align-items:stretch}
+.tile{background:var(--card);border-radius:var(--radius-md);padding:var(--sp-3);box-shadow:var(--shadow);border:1px solid rgba(13,34,39,.05);display:flex;flex-direction:column}
+.tile[data-act]{cursor:pointer;transition:transform .12s}
+.tile[data-act]:active{transform:scale(.985)}
+.t-hero{grid-column:1/4;grid-row:1/4;background:linear-gradient(168deg,#13857b,#0a4f48 80%);color:#fff;border:0}
+.th-top{display:flex;align-items:center;justify-content:space-between}
+.th-top b{font-size:var(--fs-sm)}
+.th-top span{font-size:var(--fs-2xs);color:rgba(255,255,255,.68)}
+.th-n{display:flex;align-items:baseline;gap:6px;margin-top:var(--sp-3)}
+.th-n b{font-size:34px;font-weight:800;letter-spacing:-1px}
+.th-n span{font-size:var(--fs-xs);color:rgba(255,255,255,.8);font-weight:700}
+.th-c{margin-inline-start:auto;font-size:var(--fs-2xs);font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px}
+.tl{position:relative;display:flex;justify-content:space-between;margin:var(--sp-4) 1px var(--sp-1)}
+.tl::before{content:"";position:absolute;top:6px;right:7px;left:7px;height:1.5px;background:rgba(255,255,255,.25)}
+.tl-i{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;color:inherit}
+.tl-d{width:13px;height:13px;display:grid;place-items:center}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);border:1.5px solid rgba(255,255,255,.45)}
+.tl-i.is-done .tl-dot{background:var(--mint);border-color:var(--mint)}
+.tl-i.is-warn .tl-dot{background:#fbbf24;border-color:#fbbf24}
+.tl-i.is-next .tl-dot{width:11px;height:11px;background:#fff;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
+.tl-i.is-plan .tl-dot{background:transparent}
+.tl-t{font-size:8.5px;color:rgba(255,255,255,.7);font-weight:600}
+.tl-i.is-next .tl-t{color:#fff;font-weight:800}
+.ns{margin-top:auto;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius-sm);padding:9px 11px;display:flex;align-items:center;gap:9px;width:100%;color:inherit}
+.ns-time{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.5px}
+.ns-b{flex:1;min-width:0}
+.ns-b b{font-size:var(--fs-sm);display:block}
+.ns-b span{font-size:var(--fs-2xs);color:rgba(255,255,255,.72);display:block;margin-top:1px}
+.ns-go{font-size:var(--fs-2xs);font-weight:800;background:#fff;color:var(--teal-deep);border-radius:999px;padding:4px 9px;flex:0 0 auto}
+.t-rep{grid-column:4/7;grid-row:1/3;background:var(--amber-soft);border-color:var(--amber-line)}
+.tt-l{font-size:var(--fs-2xs);color:var(--sub);font-weight:700;display:flex;align-items:center;gap:5px}
+.t-rep .tt-l{color:var(--amber)}
+.tn{font-size:32px;font-weight:800;line-height:1.1;margin-top:var(--sp-2)}
+.t-rep .tn{color:var(--amber)}
+.ts{font-size:var(--fs-xs);color:var(--sub);margin-top:1px}
+.t-rep ul{list-style:none;margin-top:var(--sp-2);display:flex;flex-direction:column;gap:4px}
+.t-rep li{font-size:var(--fs-2xs);color:var(--ink);background:rgba(255,255,255,.75);border-radius:8px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tf{margin-top:auto;padding-top:var(--sp-2);font-size:var(--fs-2xs);color:var(--amber);font-weight:700;display:flex;align-items:center;gap:3px}
+.t-att{grid-column:4/7;grid-row:3/4;flex-direction:row;align-items:center;gap:9px}
+.t-att .ic-b{background:var(--teal-soft);color:var(--teal)}
+.ic-b{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+.t-att .t-b{flex:1;min-width:0}
+.t-att .t-b b{font-size:var(--fs-sm);display:block}
+.t-att .t-b span{font-size:var(--fs-2xs);color:var(--sub)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:var(--fs-xs);font-weight:700;white-space:nowrap;flex:0 0 auto}
+.chip--ok{background:var(--ok-soft);color:var(--ok)}
+.chip--warn{background:var(--amber-soft);color:var(--amber)}
+.chip--mut{background:#edf1f2;color:var(--sub)}
+.chip--teal{background:var(--teal-soft);color:var(--teal)}
+.chip--plan{background:#fff;border:1.2px dashed #a9bcc2;color:var(--sub)}
+.t-bank{grid-column:1/7;flex-direction:row;align-items:center;gap:10px}
+.t-bank .ic-b{background:var(--teal);color:#fff}
+.t-bank .t-b{flex:1;min-width:0}
+.t-bank .t-b b{font-size:var(--fs-md);display:block}
+.t-bank .t-b span{font-size:var(--fs-xs);color:var(--sub);display:block;margin-top:2px}
+.btn-p{display:inline-flex;align-items:center;gap:5px;background:var(--teal);color:#fff;font-size:var(--fs-xs);font-weight:700;border-radius:999px;padding:7px 13px;flex:0 0 auto}
+.t-case{grid-column:1/7}
+.t-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.t-head b{font-size:var(--fs-md)}
+.case-r{display:flex;align-items:center;gap:9px;width:100%;padding:8px 0;border-top:1px dashed var(--line);text-align:right}
+.case-r:first-of-type{border-top:0}
+.av{width:34px;height:34px;border-radius:12px;background:var(--teal-soft);color:var(--teal-deep);display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.cr-b{flex:1;min-width:0}
+.cr-b b{font-size:var(--fs-sm);display:block}
+.cr-b span{font-size:var(--fs-2xs);color:var(--sub);display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld{width:7px;height:7px;border-radius:50%;display:inline-block;margin-inline-start:3px}
+.ld-ok{background:var(--ok)}
+.ld-warn{background:var(--amber)}
+.ld-plan{background:transparent;border:1.5px dashed #a9bcc2}
+.chev{color:#a9bcc2;flex:0 0 auto}
+.t-fam{grid-column:1/5}
+.t-fam ul{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.t-fam li{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-xs);background:#f5f8f9;border-radius:9px;padding:6px 9px}
+.t-fam li span{color:var(--sub);font-size:var(--fs-2xs)}
+.t-fam .chip{margin-top:auto;align-self:flex-start}
+.t-score{grid-column:5/7;background:var(--teal-soft);border-color:#cfe3df}
+.t-score .tn{font-size:26px;color:var(--teal-deep)}
+.bar{height:6px;border-radius:99px;background:#dde9e7;overflow:hidden;margin-top:var(--sp-2)}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.ph{padding:var(--sp-4) var(--sp-4) var(--sp-1)}
+.ph b{font-size:var(--fs-lg)}
+.ph span{display:block;font-size:var(--fs-xs);color:var(--sub);margin-top:2px}
+.strip{margin:var(--sp-2) var(--sp-4);background:var(--teal-soft);color:var(--teal-deep);border-radius:var(--radius-sm);padding:9px 12px;font-size:var(--fs-xs);font-weight:700}
+.card{background:var(--card);border-radius:var(--radius-md);box-shadow:var(--shadow);margin:var(--sp-2) var(--sp-3);padding:var(--sp-4)}
+.card h3{font-size:var(--fs-md);margin-bottom:var(--sp-3)}
+.st-r{display:flex;align-items:center;gap:9px;padding:7px 0}
+.st-r .lb{width:118px;flex:0 0 auto;font-size:var(--fs-xs);color:var(--sub);font-weight:700}
+.st-r .bar{flex:1;margin:0}
+.st-r .vl{font-size:var(--fs-sm);font-weight:800;flex:0 0 auto;min-width:26px;text-align:left}
+.wb{display:flex;align-items:flex-end;gap:7px;height:56px;margin-top:var(--sp-3)}
+.wb i{flex:1;background:#cfe3df;border-radius:6px 6px 2px 2px}
+.wb i:last-child{background:var(--teal)}
+.wb-l{display:flex;gap:7px;margin-top:5px}
+.wb-l span{flex:1;text-align:center;font-size:8.5px;color:var(--sub)}
+.ex-r{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px dashed var(--line)}
+.ex-r:first-of-type{border-top:0}
+.ex-r .cr-b b{font-size:var(--fs-md)}
+.ex-r .tag{font-size:var(--fs-2xs);color:var(--teal-deep);background:var(--teal-soft);border-radius:999px;padding:2px 8px;margin-top:4px;display:inline-block;font-weight:700}
+.empty{padding:var(--sp-4);text-align:center;color:var(--sub);font-size:var(--fs-sm)}
+.empty b{display:block;color:var(--ink);font-size:var(--fs-sm);margin-bottom:3px}
+.dock{flex:0 0 auto;display:flex;gap:4px;padding:7px 10px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.dock-b{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:var(--fs-2xs);font-weight:700;color:var(--sub);border-radius:13px;padding:7px 0 5px}
+.dock-b.on{color:var(--teal-deep);background:var(--teal-soft)}
+.layer{position:absolute;inset:0;z-index:30}
+.backdrop{position:absolute;inset:0;background:rgba(8,24,27,.5);animation:fade .2s}
+.sheet{position:absolute;right:0;left:0;bottom:0;max-height:78%;background:var(--card);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:10px var(--sp-4) var(--sp-5);overflow-y:auto;animation:up .26s cubic-bezier(.2,.8,.25,1)}
+.sh-g{width:40px;height:4px;border-radius:99px;background:#d5e0e3;margin:2px auto 12px}
+.sh-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:var(--sp-3)}
+.sh-h b{font-size:var(--fs-lg);line-height:1.35}
+.sh-h span{display:block;font-size:var(--fs-xs);color:var(--sub);margin-top:3px;font-weight:400}
+.sh-x{width:30px;height:30px;border-radius:50%;background:#eef2f3;display:grid;place-items:center;color:var(--sub);flex:0 0 auto}
+.sh-row{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px dashed var(--line)}
+.sh-row:first-of-type{border-top:0}
+.sh-row .cr-b b{font-size:var(--fs-sm)}
+.sh-acts{display:flex;gap:8px;margin-top:var(--sp-3);flex-wrap:wrap}
+.btn-s{display:inline-flex;align-items:center;gap:5px;background:#eef2f3;color:var(--ink);font-size:var(--fs-xs);font-weight:700;border-radius:999px;padding:8px 13px}
+.btn-o{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--teal);color:var(--teal);font-size:var(--fs-xs);font-weight:700;border-radius:999px;padding:7px 13px}
+.att-chips{display:flex;gap:7px;margin-top:var(--sp-2);flex-wrap:wrap}
+.att-chips .chip{border:1.5px solid transparent}
+.att-chips .chip.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-deep)}
+.tlv{display:flex;flex-direction:column;position:relative}
+.tlv::before{content:"";position:absolute;top:8px;bottom:8px;right:4.5px;width:2px;background:var(--line)}
+.tlv-h{font-size:var(--fs-2xs);color:var(--sub);font-weight:800;background:var(--card);align-self:flex-start;padding:2px 4px;margin:8px -4px 2px 0;border-radius:6px}
+.nd{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:7px 0;transition:background .15s;border-radius:10px}
+.nd-dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px var(--card)}
+.nd-ok .nd-dot{background:var(--ok)}
+.nd-warn .nd-dot{background:var(--amber)}
+.nd-plan .nd-dot{background:var(--card);border:2px dashed #a9bcc2}
+.nd-now{background:var(--teal-soft);border-radius:12px;padding:9px 11px;margin:3px 0}
+.nd-now .nd-dot{background:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.nd-b{flex:1;min-width:0}
+.nd-b b{font-size:var(--fs-xs);display:block}
+.nd-b span{font-size:var(--fs-2xs);color:var(--sub);display:block;margin-top:1px}
+.nd-x{font-size:var(--fs-2xs);color:var(--sub);background:#f5f8f9;border-radius:10px;padding:9px 11px;margin:0 0 6px 0;display:flex;flex-direction:column;gap:8px}
+.nd-x[hidden]{display:none}
+.rform{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.rform[hidden]{display:none}
+.rform textarea{font:inherit;font-size:var(--fs-sm);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:74px;resize:vertical;background:#fbfdfd}
+.rform .sh-acts{margin:0}
+.prog{display:flex;align-items:center;gap:10px;background:#f5f8f9;border-radius:12px;padding:10px 12px;margin-top:var(--sp-3);font-size:var(--fs-xs)}
+.prog .bar{flex:1;margin:0}
+.toast{position:absolute;right:14px;left:14px;bottom:86px;z-index:40;background:#0e1f1e;color:#fff;border-radius:14px;padding:11px 14px;font-size:var(--fs-xs);font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:none}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(60px);opacity:.4}}
+@media (max-height:700px){.phone{border-radius:26px}}
+</style>
+</head>
+<body>
+<main class="stage">
+<section class="phone" aria-label="نمونهٔ تعاملی داشبورد درمانگر">
+<header class="sbar"><b>۱۴:۱۰</b><span class="sb-i"><i></i><i></i></span></header>
+<div class="screen" id="screen"></div>
+<nav class="dock" id="dock" aria-label="ناوبری اصلی"></nav>
+<div class="layer" id="layer" hidden><div class="backdrop" id="backdrop"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const IC={
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.3h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+grid:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+chart:'<path d="M3.5 21h17"/><path d="M6 21v-6M11 21V8M16 21v-9M21 21V4"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+check:'<path d="M5 13l4 4L19 7"/>',
+pen:'<path d="M4 20l4.5-1.2L20 7.3a1.6 1.6 0 0 0-2.3-2.3L6.2 16.5z"/><path d="M13.5 6.5l3 3"/>',
+send:'<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>',
+bell:'<path d="M6.3 9.3a5.7 5.7 0 0 1 11.4 0c0 4.6 1.9 5.9 1.9 5.9H4.4s1.9-1.3 1.9-5.9"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>',
+chev:'<path d="M14.5 6 8.5 12l6 6"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'};
+const ic=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const DATE='چهارشنبه ۱۱ آذر ۱۴۰۵';
+const SESS=[
+{id:'s1',t:'۰۹:۰۰',stu:'آرتین رضایی',type:'کاردرمانی فردی',dur:45,state:'done',att:'حاضر',report:true},
+{id:'s2',t:'۱۰:۳۰',stu:'نیکا احمدی',type:'گفتاردرمانی',dur:45,state:'done',att:'حاضر',report:false},
+{id:'s3',t:'۱۲:۰۰',stu:'پارسا کریمی',type:'کاردرمانی گروهی',dur:60,state:'done',att:'تأخیر',report:true},
+{id:'s4',t:'۱۵:۰۰',stu:'هستی نوری',type:'گفتاردرمانی',dur:45,state:'next',att:'در انتظار',report:false},
+{id:'s5',t:'۱۶:۳۰',stu:'آوا صادقی',type:'کاردرمانی فردی',dur:45,state:'plan',att:'در انتظار',report:false},
+{id:'s6',t:'۱۸:۰۰',stu:'ماهان شریفی',type:'کاردرمانی فردی',dur:45,state:'plan',att:'در انتظار',report:false}];
+const STU={
+'آرتین رضایی':{age:'۶ ساله',area:'کاردرمانی',tag:'تنظیم حسی',done:11,total:16,past:[{d:'۲۰ آبان',ok:1,att:'حاضر'},{d:'۲۷ آبان',ok:1,att:'حاضر'},{d:'۳ آذر',ok:1,att:'تأخیر'},{d:'۸ آذر',ok:0,att:'حاضر'}],fut:['یکشنبه ۱۵ آذر','سه‌شنبه ۱۷ آذر']},
+'نیکا احمدی':{age:'۸ ساله',area:'گفتاردرمانی',tag:'روان‌خوانی',done:9,total:14,past:[{d:'۲ آبان',ok:1,att:'حاضر'},{d:'۹ آبان',ok:1,att:'حاضر'},{d:'۲ آذر',ok:1,att:'حاضر'}],fut:['یکشنبه ۱۵ آذر','چهارشنبه ۱۸ آذر']},
+'پارسا کریمی':{age:'۵ ساله',area:'کاردرمانی',tag:'تعامل گروهی',done:7,total:12,past:[{d:'۲۵ آبان',ok:1,att:'حاضر'},{d:'۱ آذر',ok:1,att:'حاضر'},{d:'۹ آذر',ok:1,att:'حاضر'}],fut:['دوشنبه ۱۶ آذر','پنجشنبه ۱۹ آذر']},
+'هستی نوری':{age:'۷ ساله',area:'گفتاردرمانی',tag:'تأخیر گفتار',done:10,total:16,past:[{d:'۲۴ آبان',ok:1,att:'حاضر'},{d:'۱ آذر',ok:1,att:'حاضر'},{d:'۸ آذر',ok:1,att:'تأخیر'}],fut:['یکشنبه ۱۵ آذر','یکشنبه ۲۲ آذر']},
+'آوا صادقی':{age:'۴ ساله',area:'کاردرمانی',tag:'دقت دیداری–حرکتی',done:5,total:12,past:[{d:'۲۳ آبان',ok:1,att:'حاضر'},{d:'۳۰ آبان',ok:1,att:'حاضر'}],fut:['سه‌شنبه ۱۷ آذر','سه‌شنبه ۲۴ آذر']},
+'ماهان شریفی':{age:'۹ ساله',area:'کاردرمانی',tag:'نوشتاری',done:12,total:18,past:[{d:'۲۶ آبان',ok:1,att:'حاضر'},{d:'۳ آذر',ok:1,att:'حاضر'},{d:'۷ آذر',ok:0,att:'حاضر'},{d:'۹ آذر',ok:1,att:'حاضر'}],fut:['یکشنبه ۱۵ آذر','یکشنبه ۲۱ آذر']}};
+let MISS=[
+{stu:'نیکا احمدی',d:'امروز',t:'۱۰:۳۰ امروز — نیکا احمدی'},
+{stu:'آرتین رضایی',d:'۸ آذر',t:'یکشنبه ۸ آذر — آرتین رضایی، ۱۶:۰۰'},
+{stu:'ماهان شریفی',d:'۷ آذر',t:'شنبه ۷ آذر — ماهان شریفی، ۱۱:۰۰'}];
+let SURV=[{n:'پارسا کریمی',f:'پرسشنامهٔ پیگیری خانواده',s:'ارسال ۳ آذر',rem:1},{n:'ماهان شریفی',f:'شاخص تأثیر درمان بر خانواده',s:'ارسال ۷ آذر',rem:1}];
+const EXS=[
+{t:'مسیر موزاییکی',d:'تنظیم حسی',meta:'۴–۷ سال · ۱۰ دقیقه'},
+{t:'دستور دو مرحله‌ای',d:'درک شنیداری',meta:'۵–۹ سال · ۸ دقیقه'},
+{t:'کپی الگو با مهر',d:'دقت دیداری',meta:'۴–۸ سال · ۱۲ دقیقه'},
+{t:'بازی کلمه‌سازی',d:'تولید کلام',meta:'۶–۱۰ سال · ۱۵ دقیقه'}];
+let ME_ATT={st:'حاضر',at:'۰۸:۴۵'};
+const SCORE={n:84,rank:'۲',rows:[['مریم کریمی',92],['سمیرا محمدی (من)',84],['رضا قاسمی',79],['نگار تهرانی',75],['سارا موسوی',70]]};
+const STATS={plan:21,held:18,rep:15,attRate:88,weeks:[3,4,5,4,5,4]};
+const DOCK=[
+{k:'home',label:'امروز',icon:'sun'},
+{k:'files',label:'پرونده‌ها',icon:'folder'},
+{k:'ex',label:'تمرین‌ها',icon:'grid'},
+{k:'stats',label:'آمار من',icon:'chart'}];
+let cur='home',sheetView=null,tt=null;
+const sessOf=n=>SESS.find(x=>x.stu===n);
+const av=n=>`<span class="av">${n[0]}</span>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function lineDots(n){const s=STU[n],a=sessOf(n);const t=a?(a.state==='done'?(a.report?'ok':'warn'):'plan'):'plan';return[...s.past.slice(-2).map(p=>p.ok?'ok':'warn'),t].map(d=>`<i class="ld ld-${d}"></i>`).join('')}
+function caseRow(n,extra){const s=STU[n];return`<button class="case-r" data-act="stu-open" data-n="${n}">${av(n)}<span class="cr-b"><b>${n}</b><span>${extra||`${s.age} · ${s.tag} · جلسهٔ ${fa(s.done)} از ${fa(s.total)}`}</span></span><span class="cr-dots">${lineDots(n)}</span><span class="chev">${ic('chev',15)}</span></button>`}
+function renderHome(){
+const done=SESS.filter(s=>s.state==='done').length,left=SESS.length-done,next=SESS.find(s=>s.state==='next');
+const tl=SESS.map(s=>`<button class="tl-i is-${s.state==='next'?'next':s.state==='plan'?'plan':s.report?'done':'warn'}" data-act="sess" data-id="${s.id}" aria-label="جلسهٔ ${s.t} ${s.stu}"><span class="tl-d"><span class="tl-dot"></span></span><span class="tl-t">${s.t}</span></button>`).join('');
+const repTile=MISS.length?`<div class="tile t-rep" data-act="miss-open" role="button" tabindex="0"><span class="tt-l">${ic('pen',13)} گزارش‌های مانده</span><b class="tn">${fa(MISS.length)}</b><span class="ts">جلسهٔ برگزارشده بدون گزارش</span><ul>${MISS.slice(0,2).map(m=>`<li>${m.t}</li>`).join('')}${MISS.length>2?`<li>+ ${fa(MISS.length-2)} مورد دیگر</li>`:''}</ul><span class="tf">ثبت گزارش = امتیاز ${ic('chev',12)}</span></div>`:`<div class="tile t-rep" style="background:var(--ok-soft);border-color:#cfe6d6" data-act="miss-open"><span class="tt-l" style="color:var(--ok)">${ic('check',13)} گزارش‌ها کامل است</span><b class="tn" style="color:var(--ok)">${fa(0)}</b><span class="ts">جلسهٔ برگزارشده بدون گزارش</span><span class="tf" style="color:var(--ok)">عالی بود ${ic('chev',12)}</span></div>`;
+$('#screen').innerHTML=`
+<header class="hh"><div><b>سلام، سمیرا</b><span>کاردرمانگر · مرکز جامع توان‌بخشی کودک</span></div><div class="hh-l"><span class="hh-date">${DATE}</span><button class="hh-bell" data-act="fam-open" aria-label="خانواده‌ها">${ic('bell',16)}<i></i></button></div></header>
+<div class="bento">
+<div class="tile t-hero">
+<div class="th-top"><b>امروزِ درمانگر</b><span>۱۴:۱۰</span></div>
+<div class="th-n"><b>${fa(SESS.length)}</b><span>جلسهٔ امروز</span><span class="th-c">${fa(left)} مانده</span></div>
+<div class="tl">${tl}</div>
+<button class="ns" data-act="sess" data-id="${next.id}"><span class="ns-time">${next.t}</span><span class="ns-b"><b>${next.stu}</b><span>${next.type} · ${fa(next.dur)} دقیقه</span></span><span class="ns-go">ورود</span></button>
+</div>
+${repTile}
+<div class="tile t-att" data-act="att-open" role="button" tabindex="0"><span class="ic-b">${ic('user',17)}</span><span class="t-b"><b>حضور من</b><span>ثبت‌شده ${ME_ATT.at}</span></span><span class="chip ${ME_ATT.st==='حاضر'?'chip--ok':'chip--warn'}">${ME_ATT.st}</span></div>
+<div class="tile t-bank" data-act="bank-go" role="button" tabindex="0"><span class="ic-b">${ic('grid',17)}</span><span class="t-b"><b>کارت‌های آمادهٔ تمرین</b><span>${fa(EXS.length)} کارت برای ارسال تکلیف به خانواده‌ها</span></span><span class="btn-p">باز کردن</span></div>
+<div class="tile t-case"><div class="t-head"><b>پرونده‌های در جریان</b><span class="chip chip--teal">${fa(6)} پروندهٔ فعال</span></div>${Object.keys(STU).map(n=>caseRow(n)).join('')}</div>
+<div class="tile t-fam" data-act="fam-open" role="button" tabindex="0"><span class="tt-l">${ic('bell',13)} خانواده‌ها</span><b class="tn" style="font-size:24px">${fa(SURV.filter(s=>s.rem).length)}</b><span class="ts">پاسخ پرسشنامهٔ منتظر</span><ul>${SURV.map(s=>`<li>${s.n}<span>${s.rem?s.s:'پاسخ رسید'}</span></li>`).join('')}</ul><span class="chip chip--warn">یادآور بفرست</span></div>
+<div class="tile t-score" data-act="score-open" role="button" tabindex="0"><span class="tt-l" style="color:var(--teal-deep)">${ic('chart',13)} امتیاز من</span><b class="tn">${fa(SCORE.n)}</b><span class="ts">رتبهٔ ${SCORE.rank} مرکز · آذر</span><span class="bar"><i style="width:${SCORE.n}%"></i></span><span class="ts" style="margin-top:6px">از ۱۰۰ امتیاز</span></div>
+</div>`;
+$('#screen').scrollTop=0}
+function renderFiles(){
+$('#screen').innerHTML=`<div class="ph"><b>پرونده‌های من</b><span>هر خط، وضعیت جلسات همان کودک است — بزن تا خطِ کامل باز شود</span></div>
+<div class="strip">${fa(6)} پروندهٔ فعال · ${fa(SESS.length)} جلسهٔ امروز · بعدی ۱۵:۰۰ هستی نوری</div>
+<div class="card" style="padding-block:var(--sp-2)">${Object.keys(STU).map(n=>caseRow(n)).join('')}</div>`;
+$('#screen').scrollTop=0}
+function renderEx(){
+$('#screen').innerHTML=`<div class="ph"><b>بانک تمرین‌ها</b><span>کارت‌های آماده — برای هر کودک از همین‌جا تکلیف بفرست</span></div>
+<div class="strip">تمرین ارسال‌شده این ماه: ${fa(9)} · تمرین‌ها با جلسهٔ کودک ثبت می‌شود</div>
+<div class="card" style="padding-block:var(--sp-1)">${EXS.map((e,i)=>`<div class="ex-r">${av(e.t)}<span class="cr-b"><b>${e.t}</b><span>${e.meta}</span><i class="tag">${e.d}</i></span><button class="btn-p" data-act="stu-pick" data-ex="${i}">${ic('send',13)} ارسال</button></div>`).join('')}</div>`;
+$('#screen').scrollTop=0}
+function renderStats(){
+const W=['۵ هفته','۴ هفته','۳ هفته','۲ هفته','هفتهٔ قبل','این هفته'];
+$('#screen').innerHTML=`<div class="ph"><b>آمار من — آذر ۱۴۰۵</b><span>همان اعدادی که در تابلوی پیشرفت مرکز می‌بینی</span></div>
+<div class="card"><h3>عملکرد ماه</h3>
+<div class="st-r"><span class="lb">جلسات برنامه‌ریزی‌شده</span><span class="bar"><i style="width:100%"></i></span><span class="vl">${fa(STATS.plan)}</span></div>
+<div class="st-r"><span class="lb">برگزارشده</span><span class="bar"><i style="width:${Math.round(STATS.held/STATS.plan*100)}%"></i></span><span class="vl">${fa(STATS.held)}</span></div>
+<div class="st-r"><span class="lb">گزارش‌های ثبت‌شده</span><span class="bar"><i style="width:${Math.round(STATS.rep/STATS.plan*100)}%"></i></span><span class="vl">${fa(STATS.rep)}</span></div>
+<button class="st-r" data-act="miss-open" style="width:100%"><span class="lb" style="color:var(--amber)">گزارش مانده</span><span class="bar" style="background:var(--amber-soft)"><i style="width:${Math.round(MISS.length/STATS.plan*100)}%;background:var(--amber)"></i></span><span class="vl" style="color:var(--amber)">${fa(MISS.length)}</span></button>
+<div class="st-r"><span class="lb">حضور خانواده‌ها</span><span class="bar"><i style="width:${STATS.attRate}%"></i></span><span class="vl">${fa(STATS.attRate)}٪</span></div>
+<div class="wb">${STATS.weeks.map(w=>`<i style="height:${Math.round(w/6*100)}%"></i>`).join('')}</div>
+<div class="wb-l">${W.map(w=>`<span>${w}</span>`).join('')}</div></div>
+<div class="card" style="display:flex;align-items:center;gap:12px"><span class="av" style="width:42px;height:42px">${ic('chart',20)}</span><span class="cr-b"><b>امتیاز ${fa(SCORE.n)} — رتبهٔ ${SCORE.rank} از ${fa(5)} همکار</b><span>گزارش جلسه و حضور خانواده‌ها امتیاز می‌گیرد</span></span><button class="btn-s" data-act="score-open">تابلو</button></div>`;
+$('#screen').scrollTop=0}
+function renderDock(){$('#dock').innerHTML=DOCK.map(d=>`<button class="dock-b ${cur===d.k?'on':''}" data-dock="${d.k}" aria-pressed="${cur===d.k}">${ic(d.icon,19)}<span>${d.label}</span></button>`).join('')}
+function go(k){cur=k;renderDock();({home:renderHome,files:renderFiles,ex:renderEx,stats:renderStats})[k]()}
+function openSheet(v){sheetView=v;$('#layer').hidden=false;drawSheet()}
+function closeSheet(){sheetView=null;$('#layer').hidden=true}
+function drawSheet(){const v=sheetView;if(!v)return;const el=$('#sheet');
+if(v.type==='sess'){const s=SESS.find(x=>x.id===v.id);const attChips=['حاضر','تأخیر','غایب'].map(a=>`<button class="chip ${s.att===a?'chip--teal on':'chip--mut'}" data-act="att2" data-id="${s.id}" data-v="${a}">${a}</button>`).join('');
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>جلسهٔ ${s.t} — ${s.stu}<span>${s.type} · ${fa(s.dur)} دقیقه · ${DATE}</span></b><button class="sh-x" data-act="close" aria-label="بستن">${ic('x',15)}</button></div>
+<div class="sh-row">${av(s.stu)}<span class="cr-b"><b>حضور و غیاب</b><span>${s.state==='done'?'ثبت‌شده — قابل اصلاح':'برای جلسهٔ امروز ثبت کن'}</span></span></div><div class="att-chips">${attChips}</div>
+${s.state==='done'?(s.report?'<div class="sh-row" style="color:var(--ok)"><span class="cr-b"><b>گزارش جلسه ثبت شده ✓</b><span>روی خط جلسات کودک نشسته</span></span></div>':`<div class="sh-row"><span class="cr-b"><b>گزارش جلسه ثبت نشده</b><span>۲ دقیقه وقت می‌برد؛ هم امتیاز است هم سند بالینی</span></span></div><div class="rform" hidden><textarea placeholder="خلاصهٔ جلسه: فعالیت، پاسخ کودک، توصیه به خانواده…"></textarea><div class="sh-acts"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===s.stu&&m.d==='امروز')}">ثبت گزارش</button></div></div><div class="sh-acts"><button class="btn-s" data-act="rep-form">${ic('pen',14)} نوشتن گزارش</button>`):''}
+<div class="sh-acts"><button class="btn-o" data-act="ex-pick" data-n="${s.stu}">${ic('send',14)} ارسال تکلیف برای این کودک</button></div>`}
+else if(v.type==='stu'){const n=v.n,s=STU[n],a=sessOf(n);
+const pnode=(p,i)=>`<button class="nd nd-${p.ok?'ok':'warn'}" data-act="node"><span class="nd-dot"></span><span class="nd-b"><b>${p.d}</b><span>${p.ok?'برگزارشده · گزارش ثبت شد':'برگزارشده · گزارش مانده'}</span></span>${ic('chev',13)}</button><div class="nd-x" hidden><span>حضور: ${p.att} · جلسهٔ ${fa(45)} دقیقه‌ای · حوزهٔ ${s.area}</span>${p.ok?'':`<div class="sh-acts" style="margin:0"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===n&&m.d===p.d)}">ثبت گزارش این جلسه</button></div>`}</div>`;
+const tNode=a?`<button class="nd nd-now"><span class="nd-dot"></span><span class="nd-b"><b>امروز — ${a.t}</b><span>${a.state==='done'?(a.report?'برگزارشده · گزارش ثبت شد':'برگزارشده · گزارش مانده'):'برنامه‌ریزی‌شده · در انتظار حضور'}</span></span></button>${a.state==='done'&&!a.report?`<div class="nd-x"><div class="sh-acts" style="margin:0"><button class="btn-p" data-act="rep-save" data-key="${MISS.findIndex(m=>m.stu===n&&m.d==='امروز')}">ثبت گزارش جلسهٔ امروز</button></div></div>`:''}${a.state!=='done'?`<div class="nd-x" style="margin-top:6px"><span>قبل از جلسه می‌توانی تکلیف امروز را برای خانواده بفرستی</span><div class="sh-acts" style="margin:0"><button class="btn-s" data-act="ex-pick" data-n="${n}">${ic('send',13)} ارسال تکلیف</button></div></div>`:''}`:'<div class="empty" style="padding:8px">امروز جلسه‌ای ندارد</div>';
+const fnode=s.fut.map(f=>`<div class="nd nd-plan"><span class="nd-dot"></span><span class="nd-b"><b>${f}</b><span>برنامه‌ریزی‌شده · ${sessOf(n).type}</span></span></div>`).join('');
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>${n}<span>${s.age} · ${s.tag} · مسیر ${s.area} — جلسهٔ ${fa(s.done)} از ${fa(s.total)}</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>
+<div class="prog"><span class="bar"><i style="width:${Math.round(s.done/s.total*100)}%"></i></span><b>${Math.round(s.done/s.total*100)}٪</b></div>
+<div class="tlv"><span class="tlv-h">گذشته</span>${s.past.map(pnode).join('')}<span class="tlv-h">امروز</span>${tNode}<span class="tlv-h">آینده</span>${fnode}</div>
+<div class="sh-acts"><button class="btn-o" data-act="ex-pick" data-n="${n}">${ic('send',14)} ارسال تکلیف</button></div>`}
+else if(v.type==='miss'){el.innerHTML=MISS.length?`<div class="sh-g"></div><div class="sh-h"><b>گزارش‌های مانده<span>جلسه‌های برگزارشده‌ای که سند بالینی ندارند</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${MISS.map((m,i)=>`<div class="sh-row">${av(m.stu)}<span class="cr-b"><b>${m.t}</b><span>${m.d==='امروز'?'جلسهٔ امروز':'جلسهٔ همین هفته'}</span></span></div><div class="rform" hidden><textarea placeholder="خلاصهٔ جلسه: فعالیت، پاسخ کودک، توصیه به خانواده…"></textarea><div class="sh-acts"><button class="btn-p" data-act="rep-save" data-key="${i}">ثبت گزارش</button><button class="btn-s" data-act="noop">بعداً</button></div></div><div class="sh-acts"><button class="btn-s" data-act="rep-form" data-i="${i}">${ic('pen',14)} نوشتن گزارش</button></div>`).join('')}`:`<div class="sh-g"></div><div class="sh-h"><b>گزارش‌های مانده</b><button class="sh-x" data-act="close">${ic('x',15)}</button></div><div class="empty"><b>همه‌چیز ثبت شد ✓</b>گزارش هیچ جلسه‌ای عقب نیفتاده</div>`}
+else if(v.type==='att'){const opts=['حاضر','تأخیر','مرخصی'];
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>حضور من — ${DATE}<span>وضعیت فعلی: ${ME_ATT.st} (${ME_ATT.at})</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div><div class="att-chips">${opts.map(o=>`<button class="chip ${ME_ATT.st===o?'chip--teal on':'chip--mut'}" data-act="att-me" data-v="${o}">${o}</button>`).join('')}</div><div class="sh-acts"><button class="btn-p" data-act="att-save">ثبت</button></div>`}
+else if(v.type==='fam'){el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>پرسشنامه‌های خانواده<span>پاسخ‌ها مستقیم روی خط جلسات کودک می‌نشیند</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${SURV.map((s,i)=>`<div class="sh-row">${av(s.n)}<span class="cr-b"><b>${s.f}</b><span>برای ${s.n} · ${s.s}</span></span><span class="chip ${s.rem?'chip--warn':'chip--ok'}">${s.rem?'در انتظار':'رسید'}</span></div>${s.rem?`<div class="sh-acts"><button class="btn-o" data-act="fam-remind" data-i="${i}">${ic('bell',13)} یادآور به خانواده</button></div>`:''}`).join('')}`}
+else if(v.type==='score'){const max=SCORE.rows[0][1];
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>تابلوی پیشرفت — آذر ۱۴۰۵<span>گزارش‌های ثبت‌شده، حضور خانواده‌ها و تکالیف ارسال‌شده امتیاز می‌گیرد</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${SCORE.rows.map((r,i)=>`<div class="sh-row"><span class="chev" style="font-weight:800;color:${i===1?'var(--teal)':'var(--sub)'}">${fa(i+1)}</span><span class="cr-b"><b>${r[0]}</b></span><span class="bar" style="flex:1;margin:0"><i style="width:${Math.round(r[1]/max*100)}%;${i===1?'background:var(--teal)':''}"></i></span><b class="vl" style="font-size:var(--fs-sm);${i===1?'color:var(--teal)':''}">${fa(r[1])}</b></div>`).join('')}`}
+else if(v.type==='expick'){const n=v.n;
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>ارسال تکلیف — ${n}<span>یک کارت تمرین انتخاب کن</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${EXS.map((e,i)=>`<div class="sh-row">${av(e.t)}<span class="cr-b"><b>${e.t}</b><span>${e.d} · ${e.meta}</span></span><button class="btn-p" data-act="ex-send" data-ex="${i}" data-n="${n}">فرست</button></div>`).join('')}`}
+else if(v.type==='stupick'){const ei=v.ex;
+el.innerHTML=`<div class="sh-g"></div><div class="sh-h"><b>ارسال «${EXS[ei].t}»<span>برای کدام کودک؟</span></b><button class="sh-x" data-act="close">${ic('x',15)}</button></div>${Object.keys(STU).map(n=>`<div class="sh-row">${av(n)}<span class="cr-b"><b>${n}</b><span>${STU[n].tag}</span></span><button class="btn-p" data-act="ex-send" data-ex="${ei}" data-n="${n}">فرست</button></div>`).join('')}`}}
+function afterMutation(){if(cur==='home')renderHome();if(cur==='files')renderFiles();if(cur==='stats')renderStats();drawSheet()}
+const ACT={
+close:()=>closeSheet(),
+noop:()=>{},
+'fam-open':()=>openSheet({type:'fam'}),
+'miss-open':()=>openSheet({type:'miss'}),
+'att-open':()=>openSheet({type:'att'}),
+'score-open':()=>openSheet({type:'score'}),
+sess:b=>openSheet({type:'sess',id:b.dataset.id}),
+'stu-open':b=>openSheet({type:'stu',n:b.dataset.n}),
+node:b=>{const x=b.nextElementSibling;if(x)x.hidden=!x.hidden},
+'rep-form':b=>{const f=b.parentElement.previousElementSibling;if(f){f.hidden=false;f.querySelector('textarea')?.focus()}},
+'rep-save':b=>{const i=+b.dataset.key;if(i<0){toast('این گزارش قبلاً ثبت شده');return}const box=b.closest('.rform'),txt=box?.querySelector('textarea')?.value.trim()||'';if(txt.length<8){toast('چند خط دربارهٔ جلسه بنویس');return}const m=MISS[i];const s=m.d==='امروز'&&sessOf(m.stu);if(s)s.report=true;const p=STU[m.stu]?.past.find(p=>p.d===m.d);if(p)p.ok=1;MISS.splice(i,1);toast(`گزارش جلسهٔ ${m.stu} ثبت شد`);afterMutation()},
+'att2':b=>{const s=SESS.find(x=>x.id===b.dataset.id);s.att=b.dataset.v;toast(`حضور ${s.stu} ثبت شد: ${s.att}`);afterMutation()},
+'att-me':b=>{ME_ATT={st:b.dataset.v,at:'۱۴:۱۰'};drawSheet()},
+'att-save':()=>{closeSheet();toast(`حضور شما ثبت شد: ${ME_ATT.st}`);if(cur==='home')renderHome()},
+'bank-go':()=>go('ex'),
+'ex-pick':b=>openSheet({type:'expick',n:b.dataset.n}),
+'stu-pick':b=>openSheet({type:'stupick',ex:+b.dataset.ex}),
+'ex-send':b=>{const e=EXS[+b.dataset.ex];closeSheet();toast(`«${e.t}» برای خانوادهٔ ${b.dataset.n} ارسال شد`)},
+'fam-remind':b=>{const s=SURV[+b.dataset.i];s.rem=0;toast(`یادآور «${s.f}» برای خانوادهٔ ${s.n} فرستاده شد`);afterMutation()}};
+$('#screen').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b)});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b)});
+$('#backdrop').addEventListener('click',closeSheet);
+$('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-dock]');if(b)go(b.dataset.dock)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+renderDock();renderHome();
+</script>
+</body>
+</html>

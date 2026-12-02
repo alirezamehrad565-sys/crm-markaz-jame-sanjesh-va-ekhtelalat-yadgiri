@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد درمانگر — مینیمالیسم شناختی</title>
+<style>
+:root{
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-7:28px;--sp-8:32px;
+--fs-xs:11px;--fs-sm:12.5px;--fs-md:14px;--fs-lg:16px;--fs-xl:22px;
+--radius-sm:10px;--radius-md:14px;--radius-lg:20px;
+--bg:#F4F6F3;--card:#FFFFFF;--line:#E5E9E3;--ink:#1B211F;--ink-2:#5B6662;--ink-3:#8D968F;
+--accent:#0E7C66;--accent-soft:#E9F2EE;--accent-line:#CDE2D9;
+--ok:#25794B;--ok-soft:#E7F1E9;--warn:#9A5B10;--warn-soft:#F8F0DF;--err:#A33B31;--err-soft:#F7E9E6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#171B19;display:flex;align-items:center;justify-content:center;overflow:hidden;
+font-family:Vazirmatn,'Vazirmatn UI','IRANSansX','IRANSans','Segoe UI',Tahoma,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{transform-origin:center center}
+.phone{width:375px;height:812px;background:#0B0E0D;border-radius:52px;padding:10px;box-shadow:0 34px 90px rgba(0,0,0,.6)}
+.screen{width:100%;height:100%;background:var(--bg);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.statusbar{direction:ltr;height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;color:var(--ink-2);font-size:var(--fs-sm);font-weight:600;flex:none}
+.sb-batt{width:20px;height:10px;border:1px solid var(--ink-3);border-radius:3px;position:relative}
+.sb-batt i{position:absolute;inset:2px;right:auto;width:55%;background:var(--ink-2);border-radius:1.5px}
+.view{flex:1;overflow-y:auto;padding:var(--sp-2) var(--sp-4) 100px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.in{animation:rise .22s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.head{padding:var(--sp-2) var(--sp-1) 0}
+.head h1{font-size:var(--fs-xl);font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.head p{font-size:var(--fs-xs);color:var(--ink-3);margin-top:3px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-top:var(--sp-4)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--sp-4)}
+.tile:active{transform:scale(.985)}
+.tile--focus{grid-column:span 2;background:var(--accent-soft);border-color:var(--accent-line);cursor:pointer;transition:transform .1s}
+.tile--mini{cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:92px;transition:transform .1s}
+.tile--flat{min-height:92px}
+.tile--list{grid-column:span 2;padding:var(--sp-3) var(--sp-4)}
+.eyebrow{font-size:var(--fs-xs);font-weight:700;color:var(--accent)}
+.eyebrow--gray{color:var(--ink-3);font-weight:600}
+.t-name{font-size:var(--fs-lg);font-weight:800;color:var(--ink);margin-top:6px}
+.t-meta{font-size:var(--fs-sm);color:var(--ink-2);margin-top:4px;line-height:1.7}
+.t-foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--sp-3)}
+.t-foot span{font-size:var(--fs-xs);color:var(--ink-3)}
+.t-foot .go{color:var(--accent)}
+.m-num{font-size:27px;font-weight:800;line-height:1;color:var(--ink)}
+.m-num--warn{color:var(--warn)}
+.m-lbl{font-size:var(--fs-sm);color:var(--ink-2);font-weight:600}
+.m-sub{font-size:var(--fs-xs);color:var(--ink-3)}
+.chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;display:inline-block}
+.chip--ok{background:var(--ok-soft);color:var(--ok)}
+.chip--warn{background:var(--warn-soft);color:var(--warn)}
+.chip--err{background:var(--err-soft);color:var(--err)}
+.chip--muted{background:#EDF1EB;color:var(--ink-2)}
+.chip--accent{background:var(--accent-soft);color:var(--accent)}
+.lrow{display:flex;align-items:center;gap:var(--sp-3);padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.lrow:first-child{border-top:0}
+.lrow:active{opacity:.7}
+.l-time{font-size:var(--fs-sm);color:var(--ink-2);font-weight:700;min-width:42px}
+.l-main{flex:1;min-width:0}
+.l-main b{font-size:var(--fs-md);font-weight:700;color:var(--ink);display:block}
+.l-main span{font-size:var(--fs-xs);color:var(--ink-3);display:block;margin-top:2px}
+.l-go{color:var(--ink-3);flex:none}
+.dock{position:absolute;left:0;right:0;bottom:0;height:78px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 16px;z-index:20}
+.dock-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;cursor:pointer;color:var(--ink-3);position:relative;font-family:inherit}
+.dock-item span{font-size:var(--fs-xs);font-weight:600}
+.dock-item.on{color:var(--accent)}
+.dock-item.on::before{content:'';position:absolute;top:-2px;width:4px;height:4px;border-radius:99px;background:var(--accent)}
+.veil{position:absolute;inset:0;background:rgba(14,19,17,.45);opacity:0;pointer-events:none;transition:opacity .22s;z-index:40;display:flex;align-items:flex-end}
+.veil.show{opacity:1;pointer-events:auto}
+.sheet{width:100%;background:var(--card);border-radius:26px 26px 42px 42px;padding:var(--sp-5) var(--sp-5) var(--sp-7);max-height:80%;overflow-y:auto;scrollbar-width:none;transform:translateY(36px);transition:transform .24s ease}
+.veil.show .sheet{transform:none}
+.sheet::-webkit-scrollbar{display:none}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.sh-head h2{font-size:var(--fs-lg);font-weight:800;color:var(--ink)}
+.xbtn{width:34px;height:34px;border-radius:99px;border:0;background:var(--bg);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.sh-meta{font-size:var(--fs-sm);color:var(--ink-2);line-height:1.9}
+.sh-block{margin-top:var(--sp-4)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-top:var(--sp-3)}
+.seg button{padding:11px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--card);font:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg-lbl{font-size:var(--fs-xs);color:var(--ink-3);font-weight:600}
+.rep-box{background:var(--bg);border-radius:var(--radius-md);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);line-height:2;color:var(--ink)}
+.field{width:100%;min-height:92px;border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--sp-3);font:inherit;font-size:var(--fs-sm);line-height:2;color:var(--ink);resize:none;background:var(--card)}
+.field:focus{outline:2px solid var(--accent-line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:var(--radius-md);border:0;cursor:pointer;font:inherit;font-size:var(--fs-sm);font-weight:700;padding:12px 16px;width:100%}
+.btn:active{transform:scale(.98)}
+.btn--primary{background:var(--accent);color:#fff}
+.btn--soft{background:var(--bg);color:var(--ink)}
+.btn+.btn{margin-top:var(--sp-2)}
+.ex-line{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--ink-2);margin-top:var(--sp-3)}
+.ex-line svg{color:var(--accent)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-7) 0;color:var(--ink-3);font-size:var(--fs-sm)}
+.empty svg{color:var(--ok)}
+.layer{position:absolute;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(10px);transition:.2s}
+.layer.show{opacity:1;pointer-events:auto;transform:none}
+.f-head{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);flex:none}
+.f-head .xbtn{background:var(--card);border:1px solid var(--line)}
+.f-head h2{font-size:var(--fs-lg);font-weight:800;color:var(--ink);flex:1}
+.f-body{flex:1;overflow-y:auto;padding:0 var(--sp-4) var(--sp-6);scrollbar-width:none}
+.f-body::-webkit-scrollbar{display:none}
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--sp-4);margin-top:var(--sp-2)}
+.st-card h3{font-size:var(--fs-xl);font-weight:800;color:var(--ink)}
+.st-card p{font-size:var(--fs-sm);color:var(--ink-2);margin-top:5px;line-height:1.8}
+.bar{height:4px;background:var(--line);border-radius:99px;margin-top:var(--sp-3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar-lbl{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--ink-3);margin-top:6px}
+.tl{margin-top:var(--sp-4);padding-right:24px;position:relative}
+.tl::before{content:'';position:absolute;right:7px;top:14px;bottom:14px;width:2px;background:var(--line);border-radius:2px}
+.tl-g{font-size:var(--fs-xs);font-weight:700;color:var(--ink-3);padding:var(--sp-3) 0 var(--sp-1)}
+.tl-n{position:relative;padding:9px 0;cursor:pointer}
+.tl-n:active{opacity:.7}
+.tl-n::before{content:'';position:absolute;right:-22px;top:16px;width:10px;height:10px;border-radius:99px;background:var(--card);border:2px solid var(--ink-3)}
+.tl-n--done::before{background:var(--accent);border-color:var(--accent)}
+.tl-n--partial::before{border-color:var(--warn)}
+.tl-n--miss::before{border-color:var(--err)}
+.tl-n--open::before{border-color:var(--warn)}
+.tl-n--today::before{width:12px;height:12px;right:-23px;box-shadow:0 0 0 3px var(--accent-soft)}
+.tl-n .l-main span{margin-top:3px}
+.tl-n .chip{margin-top:6px;width:max-content}
+.toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%) translateY(10px);background:#22312B;color:#fff;font-size:var(--fs-sm);font-weight:600;padding:11px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:86%;text-align:center;line-height:1.8}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.srow{display:flex;align-items:center;gap:var(--sp-3);padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.srow:first-child{border-top:0}
+.srow:active{opacity:.7}
+.srow .ic{width:38px;height:38px;border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.stat-tile{grid-column:span 2;display:flex;flex-direction:column;gap:0;padding:var(--sp-1) var(--sp-4)}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:var(--fs-md);color:var(--ink);font-weight:600;cursor:pointer}
+.stat-row:first-child{border-top:0}
+.stat-row span{font-size:var(--fs-sm);color:var(--ink-2);font-weight:600}
+.stat-row b{font-weight:800;color:var(--ink)}
+.stat-row b.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<div class="phone">
+<div class="screen">
+<div class="statusbar"><span>۱۲:۱۰</span><span class="sb-batt"><i></i></span></div>
+<div class="view" id="view"></div>
+<div class="dock" id="dock"></div>
+<div class="layer" id="layer">
+<div class="f-head">
+<button class="xbtn" onclick="closeLayer()" aria-label="بازگشت"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 6.2l5.8 5.8-5.8 5.8"/></svg></button>
+<h2>پروندهٔ دانش‌آموز</h2>
+</div>
+<div class="f-body" id="fbody"></div>
+</div>
+<div class="veil" id="veil" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+</div>
+</div>
+<script>
+const ICONS={
+now:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>',
+user:'<circle cx="12" cy="8" r="3.7"/><path d="M5.2 19.6c1.3-3.5 3.8-5.2 6.8-5.2s5.5 1.7 6.8 5.2"/>',
+grid:'<rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.8"/>',
+pulse:'<path d="M3.5 12.5h4L10 6.5l4 11 2.5-5h4"/>',
+clock:'<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+pen:'<path d="M4.5 19.5l.9-3.9L16.6 4.4a2.1 2.1 0 013 3L8.4 18.6l-3.9.9z"/>',
+x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+fwd:'<path d="M14.2 6.2l-5.8 5.8 5.8 5.8"/>',
+send:'<path d="M20 4.5L9.5 14.5"/><path d="M20 4.5l-5.8 15-2.9-6.3-6.8-2.6L20 4.5z"/>',
+bell:'<path d="M6.5 9.5a5.5 5.5 0 0111 0c0 4.6 1.8 5.8 1.8 5.8H4.7s1.8-1.2 1.8-5.8z"/><path d="M10.2 19.5a2.1 2.1 0 003.6 0"/>',
+doc:'<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5V8h4.2"/>'
+};
+const icon=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const stu={s1:{},s2:{},s3:{},s4:{},s5:{}};
+
+const students=[
+{id:'s1',name:'آرمان محمدی',age:'۶ ساله',tag:'کاردرمانی حرکتی',plan:'تقویت هماهنگی چشم و دست',step:'جلسهٔ ۴ از ۱۲',prog:4,total:12,next:'شنبهٔ بعد · ۹:۴۵',
+tl:[
+{g:'گذشته',d:'۲۷ آبان',t:'ارزیابی اولیه',st:'done',note:'نمرهٔ حرکتی ۴۱ از ۱۰۰؛ هدف اولیه: هماهنگی چشم و دست'},
+{g:'گذشته',d:'۱ آذر',t:'کاردرمانی',st:'partial',note:'گزارش این جلسه ناقص ثبت شده است'},
+{g:'گذشته',d:'۸ آذر',t:'کاردرمانی',st:'done',note:'مهره‌بازی ۱۰ دقیقه بدون خطا؛ تمرین خانه: خط‌کشی روی نقطه‌چین'},
+{g:'امروز',d:'امروز · ۹:۴۵',t:'کاردرمانی',st:'done',ses:'t2',note:'انتقال وزن روی دست غالب بهتر شد؛ تمرین خانه: مهره‌بازی دو دستی'},
+{g:'آینده',d:'۱۸ آذر',t:'کاردرمانی',st:'plan',note:'جلسهٔ ۵ از ۱۲ — برنامه‌ریزی‌شده'},
+{g:'آینده',d:'۲۵ آذر',t:'کاردرمانی',st:'plan',note:'جلسهٔ ۶ از ۱۲ — برنامه‌ریزی‌شده'}]},
+{id:'s2',name:'آوا کریمی',age:'۵ ساله',tag:'گفتاردرمانی',plan:'گسترش واژگان و جمله‌بندی',step:'جلسهٔ ۹ از ۱۶',prog:9,total:16,next:'امروز · ۱۴:۳۰',
+tl:[
+{g:'گذشته',d:'۲ آبان',t:'ارزیابی گفتار',st:'done',note:'تأخیر گفتار متوسط؛ دامنهٔ واژگان فعال حدود ۱۸۰ واژه'},
+{g:'گذشته',d:'۱۹ آبان',t:'گفتاردرمانی',st:'done',note:'جمله‌های دوسطری مستقل ساخته شد'},
+{g:'گذشته',d:'۱ آذر',t:'گفتاردرمانی',st:'done',note:'تمرین خانه: فوت شمع و حباب، روزی دو بار'},
+{g:'امروز',d:'امروز · ۹:۰۰',t:'گفتاردرمانی',st:'done',ses:'t1',note:'پیش‌واژه‌های مکانی با بازی انگشتی تثبیت شد'},
+{g:'امروز',d:'امروز · ۱۴:۳۰',t:'گفتاردرمانی · پیگیری',st:'plan',ses:'t6',note:'برنامه‌ریزی‌شده'},
+{g:'آینده',d:'۱۵ آذر',t:'گفتاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]},
+{id:'s3',name:'سینا احمدی',age:'۸ ساله',tag:'کاردرمانی',plan:'تنظیم حسی و تمرکز',step:'جلسهٔ ۷ از ۲۰',prog:7,total:20,next:'سه‌شنبهٔ بعد · ۱۰:۳۰',
+tl:[
+{g:'گذشته',d:'۲۵ آبان',t:'ارزیابی حسی',st:'done',note:'پروفایل جست‌وجوی حسی؛ توصیهٔ تاب تعادلی'},
+{g:'گذشته',d:'۸ آذر',t:'کاردرمانی',st:'done',note:'تحمل فعالیت پرتحریک ۱۵ دقیقه؛ تمرین خانه: چوب‌لباسی تعادلی'},
+{g:'امروز',d:'امروز · ۱۰:۳۰',t:'کاردرمانی',st:'partial',ses:'t3',note:'حضور با تأخیر؛ گزارش جلسه مانده است'},
+{g:'آینده',d:'۱۷ آذر',t:'کاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]},
+{id:'s4',name:'نگین موسوی',age:'۷ ساله',tag:'گفتاردرمانی',plan:'روانی گفتار — لکنت',step:'جلسهٔ ۵ از ۱۴',prog:5,total:14,next:'شنبهٔ بعد · ۱۱:۱۵',
+tl:[
+{g:'گذشته',d:'۱۸ آبان',t:'ارزیابی روانی گفتار',st:'done',note:'شدت لکنت خفیف تا متوسط؛ شروع تکنیک کشش'},
+{g:'گذشته',d:'۴ آذر',t:'گفتاردرمانی',st:'done',note:'کشش آغاز واژه با ۷۰ درصد موفقیت'},
+{g:'امروز',d:'امروز · ۱۱:۱۵',t:'گفتاردرمانی',st:'miss',ses:'t4',note:'غایب؛ گزارش جلسه مانده است'},
+{g:'آینده',d:'۲۱ آذر',t:'گفتاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]},
+{id:'s5',name:'آرمین صادقی',age:'۴ ساله',tag:'کاردرمانی',plan:'مهارت‌های بازی تعاملی',step:'جلسهٔ ۲ از ۱۰',prog:2,total:10,next:'یک‌شنبهٔ بعد · ۱۲:۰۰',
+tl:[
+{g:'گذشته',d:'۱ آذر',t:'ارزیابی بازی',st:'done',note:'بازی موازی؛ هدف: توجه مشترک'},
+{g:'امروز',d:'امروز · ۱۲:۰۰',t:'کاردرمانی',st:'open',ses:'t5',note:'حضور و گزارش این جلسه ثبت‌نشده است'},
+{g:'آینده',d:'۱۹ آذر',t:'کاردرمانی',st:'plan',note:'برنامه‌ریزی‌شده'}]}
+];
+
+const sessions=[
+{id:'t1',sid:'s2',time:'۰۹:۰۰',dur:'۴۵ دقیقه',type:'گفتاردرمانی',room:'اتاق ۳',att:'present',rep:'done',text:'پیش‌واژه‌های مکانی با بازی انگشتی تثبیت شد؛ تمرین خانه: فوت شمع و حباب.'},
+{id:'t2',sid:'s1',time:'۰۹:۴۵',dur:'۴۵ دقیقه',type:'کاردرمانی',room:'اتاق ۱',att:'present',rep:'done',text:'انتقال وزن روی دست غالب بهتر شد؛ تمرین خانه: مهره‌بازی دو دستی.'},
+{id:'t3',sid:'s3',time:'۱۰:۳۰',dur:'۴۵ دقیقه',type:'کاردرمانی',room:'اتاق ۲',att:'late',rep:'missing'},
+{id:'t4',sid:'s4',time:'۱۱:۱۵',dur:'۳۰ دقیقه',type:'گفتاردرمانی',room:'اتاق ۳',att:'absent',rep:'missing'},
+{id:'t5',sid:'s5',time:'۱۲:۰۰',dur:'۴۵ دقیقه',type:'کاردرمانی',room:'اتاق ۱',att:null,rep:null},
+{id:'t6',sid:'s2',time:'۱۴:۳۰',dur:'۴۵ دقیقه',type:'گفتاردرمانی · پیگیری',room:'اتاق ۳',att:null,rep:null,future:true,mins:870,plan:'ادامهٔ تمرین جمله‌سازی سه‌واژه‌ای با کارت تصویر'}
+];
+
+const exercises=[
+{n:'مهره‌بازی دو دستی',d:'مهارت ظریف',age:'۴–۶ سال',why:'هماهنگی چشم و دست'},
+{n:'خط‌کشی روی نقطه‌چین',d:'مهارت ظریف',age:'۵–۸ سال',why:'کنترل مداد و فشار'},
+{n:'فوت شمع و حباب',d:'گفتاری',age:'۴–۷ سال',why:'تنفس و کنترل دهانی'},
+{n:'پازل هشت‌تکه',d:'شناختی',age:'۵–۸ سال',why:'توجه و حل مسئله'},
+{n:'چوب‌لباسی تعادلی',d:'تعادلی',age:'۴–۹ سال',why:'تنظیم حسی'}
+];
+
+const survey={who:'نگین موسوی',what:'نظرسنجی رضایت خانواده — دورهٔ آبان',sent:'۲ آبان'};
+const NOW=730;
+const view=document.getElementById('view'),veil=document.getElementById('veil'),sheet=document.getElementById('sheet'),layer=document.getElementById('layer'),fbody=document.getElementById('fbody'),toastEl=document.getElementById('toast');
+const S=id=>sessions.find(s=>s.id===id);
+const P=id=>students.find(p=>p.id===id);
+const missing=()=>sessions.filter(s=>!s.future&&s.att&&s.rep!=='done');
+const unatt=()=>sessions.find(s=>!s.future&&!s.att);
+
+function focusOf(){
+const act=sessions.find(s=>!s.future&&!s.att);
+if(act)return{kind:'act',s:act};
+const nx=sessions.find(s=>s.future);
+if(nx)return{kind:'next',s:nx};
+return{kind:'free'};
+}
+function chipOf(s){
+if(s.future)return['برنامه‌ریزی‌شده','chip--muted'];
+const a={present:'حاضر',late:'تأخیر',absent:'غایب'}[s.att]||'ثبت‌نشده';
+if(!s.att)return['حضور ثبت‌نشده','chip--warn'];
+return s.rep==='done'?`${a} · گزارش ثبت شد`:`${a} · گزارش مانده`;
+}
+function chipCls(s){
+if(s.future)return'chip--muted';
+if(!s.att)return'chip--warn';
+if(s.att==='absent')return'chip--err';
+return s.rep==='done'?'chip--ok':'chip--warn';
+}
+function countLeft(s){
+const d=s.mins-NOW,h=Math.floor(d/60),m=d%60;
+return h>0?`${fa(h)} ساعت و ${fa(m)} دقیقه مانده`:`${fa(m)} دقیقه مانده`;
+}
+function rowHtml(s){
+const p=P(s.sid);
+return`<div class="lrow" onclick="sessionSheet('${s.id}')">
+<div class="l-time">${s.time}</div>
+<div class="l-main"><b>${p.name}</b><span>${s.type} · ${s.room}</span></div>
+<span class="chip ${chipCls(s)}">${chipOf(s)}</span>
+<span class="l-go">${icon('fwd',15)}</span></div>`;
+}
+function renderToday(){
+const f=focusOf(),rm=missing().length,u=unatt(),am=u?1:0,p=u?P(u.sid):null;
+const focus=f.kind==='act'
+?`<div class="tile tile--focus" onclick="sessionSheet('${f.s.id}')">
+<div class="eyebrow">همین حالا · ${f.s.room}</div>
+<div class="t-name">${P(f.s.sid).name}</div>
+<div class="t-meta">${f.s.type} · ${f.s.time} · ${f.s.dur}<br>حضور و گزارش این جلسه ثبت‌نشده است</div>
+<div class="t-foot"><span class="chip chip--warn">برای ثبت لمس کنید</span><span class="go">${icon('fwd',16)}</span></div></div>`
+:f.kind==='next'
+?`<div class="tile tile--focus" onclick="sessionSheet('${f.s.id}')">
+<div class="eyebrow">جلسهٔ بعدی · ${f.s.room}</div>
+<div class="t-name">${P(f.s.sid).name}</div>
+<div class="t-meta">${f.s.type} · ${f.s.time} · ${f.s.dur}</div>
+<div class="t-foot"><span class="eyebrow">${countLeft(f.s)}</span><span class="go">${icon('fwd',16)}</span></div></div>`
+:`<div class="tile tile--focus"><div class="eyebrow">همین حالا</div><div class="t-name">همهٔ جلسات امروز مختومه شد</div><div class="t-meta">کارت جلسات را می‌توانید در «پرونده‌ها» ببینید.</div></div>`;
+const mini2=am
+?`<div class="tile tile--mini" onclick="sessionSheet('${u.id}')"><div class="m-num m-num--warn">${fa(am)}</div><div class="m-lbl">حضور ثبت‌نشده</div><div class="m-sub">${p.name} · ${u.time}</div></div>`
+:`<div class="tile tile--mini" onclick="surveySheet()"><div class="m-num m-num--warn">${fa(1)}</div><div class="m-lbl">نظرسنجی خانواده</div><div class="m-sub">یادآوری به خانوادهٔ موسوی</div></div>`;
+view.innerHTML=`<div class="head"><h1>چهارشنبه ۱۱ آذر ۱۴۰۵</h1><p>سمیرا رضایی · کاردرمانگر</p></div>
+<div class="bento">
+${focus}
+${rm?`<div class="tile tile--mini" onclick="queueSheet()"><div class="m-num m-num--warn">${fa(rm)}</div><div class="m-lbl">گزارش مانده</div><div class="m-sub">از جلسات امروز</div></div>`:`<div class="tile tile--flat"><div class="m-num">${icon('check',22)}</div><div class="m-lbl">گزارش‌ها کامل است</div><div class="m-sub">همهٔ جلسات امروز ثبت شده</div></div>`}
+${mini2}
+<div class="tile tile--list"><div class="eyebrow--gray eyebrow">همین امروز · ${fa(6)} جلسه</div>${sessions.map(rowHtml).join('')}</div>
+</div>`;
+}
+function renderStudents(){
+view.innerHTML=`<div class="head"><h1>پرونده‌ها</h1><p>${fa(5)} دانش‌آموزِ من — هر ابزار از همین‌جا باز می‌شود</p></div>
+<div class="bento"><div class="tile tile--list">${students.map(p=>`
+<div class="lrow" onclick="openFile('${p.id}')">
+<div class="l-main"><b>${p.name}</b><span>${p.age} · ${p.tag} · جلسهٔ بعدی: ${p.next}</span></div>
+<span class="chip chip--accent">${p.step}</span><span class="l-go">${icon('fwd',15)}</span></div>`).join('')}</div></div>`;
+}
+function renderExercises(){
+view.innerHTML=`<div class="head"><h1>تمرین‌ها</h1><p>بانک تمرین — برای ارسال، روی تمرین لمس کنید</p></div>
+<div class="bento"><div class="tile tile--list">${exercises.map((e,i)=>`
+<div class="lrow" onclick="pickFor('${i}')">
+<div class="l-main"><b>${e.n}</b><span>${e.d} · ${e.age} · برای ${e.why}</span></div>
+<span class="l-go" style="color:var(--accent)">${icon('send',17)}</span></div>`).join('')}</div></div>`;
+}
+function renderMe(){
+const rm=missing().length;
+view.innerHTML=`<div class="head"><h1>کارنامه</h1><p>عملکرد این هفته — سمیرا رضایی</p></div>
+<div class="bento">
+<div class="tile stat-tile">
+<div class="stat-row"><span>جلسات این هفته</span><b>${fa(18)}</b></div>
+<div class="stat-row"><span>گزارش ثبت‌شده</span><b>${fa(18-rm)}</b></div>
+<div class="stat-row" onclick="queueSheet()"><span>گزارش مانده</span><b class="${rm?'warn':''}">${fa(rm)}</b></div>
+<div class="stat-row" onclick="surveySheet()"><span>نظرسنجی در انتظار</span><b class="warn">${fa(1)}</b></div>
+</div>
+${rm?`<div class="tile tile--list"><div class="eyebrow eyebrow--gray">صف گزارش‌های مانده</div>${missing().map(rowHtml).join('')}</div>`
+:`<div class="tile tile--list"><div class="empty">${icon('check',20)}<span>صف گزارش خالی است — همه ثبت شده</span></div></div>`}
+</div>`;
+}
+const TABS=[
+{k:'today',l:'امروز',i:'now',r:renderToday},
+{k:'files',l:'پرونده‌ها',i:'user',r:renderStudents},
+{k:'ex',l:'تمرین‌ها',i:'grid',r:renderExercises},
+{k:'me',l:'کارنامه',i:'pulse',r:renderMe}
+];
+let tab='today';
+function renderDock(){
+document.getElementById('dock').innerHTML=TABS.map(t=>
+`<button class="dock-item ${t.k===tab?'on':''}" onclick="setTab('${t.k}')">${icon(t.i,22)}<span>${t.l}</span></button>`).join('');
+}
+function setTab(k){tab=k;renderDock();renderView();}
+function renderView(){
+TABS.find(t=>t.k===tab).r();
+view.classList.remove('in');void view.offsetWidth;view.classList.add('in');
+}
+function toast(msg){
+toastEl.textContent=msg;toastEl.classList.add('show');
+clearTimeout(toast._t);toast._t=setTimeout(()=>toastEl.classList.remove('show'),2400);
+}
+function openSheet(html){sheet.innerHTML=html;veil.classList.add('show');}
+function closeSheet(){veil.classList.remove('show');}
+function shHead(title){
+return`<div class="sh-head"><h2>${title}</h2><button class="xbtn" onclick="closeSheet()" aria-label="بستن">${icon('x',16)}</button></div>`;
+}
+function sessionSheet(id){
+const s=S(id),p=P(s.sid);
+let body=`<div class="sh-meta">${s.type} · ${s.room} · ${s.time} · ${s.dur}</div>`;
+if(s.future){
+body+=`<div class="sh-block"><span class="chip chip--muted">برنامه‌ریزی‌شده</span><div class="rep-box" style="margin-top:var(--sp-3)">برنامهٔ جلسه: ${s.plan}</div></div>`;
+}else{
+const seg=['present','late','absent'].map(k=>
+`<button class="${s.att===k?'on':''}" onclick="setAtt('${id}','${k}')">${{present:'حاضر',late:'تأخیر',absent:'غایب'}[k]}</button>`).join('');
+body+=`<div class="sh-block"><div class="seg-lbl">حضور و غیاب</div><div class="seg">${seg}</div></div>`;
+if(s.rep==='done'){
+body+=`<div class="sh-block"><div class="seg-lbl">گزارش جلسه</div><div class="rep-box" style="margin-top:6px">${s.text}</div></div>`;
+}else if(s.att){
+body+=`<div class="sh-block"><button class="btn btn--primary" onclick="toggleForm('${id}')">${icon('pen',16)}ثبت گزارش جلسه</button>
+<div id="repform" style="display:none;margin-top:var(--sp-3)">
+<textarea id="reptext" class="field" placeholder="خلاصهٔ جلسه، پیشرفت و تمرین خانه…">${draftFor(s)}</textarea>
+<button class="btn btn--primary" style="margin-top:var(--sp-2)" onclick="saveRep('${id}')">ذخیرهٔ گزارش</button></div></div>`;
+}else{
+body+=`<div class="sh-block"><div class="rep-box">ابتدا حضور را ثبت کنید؛ سپس گزارش جلسه باز می‌شود.</div></div>`;
+}
+}
+if(s.ex)body+=`<div class="ex-line">${icon('check',16)}تمرین خانه: <b>${s.ex}</b></div>`;
+if(!s.future)body+=`<div class="sh-block"><button class="btn btn--soft" onclick="pickExFor('${id}')">${icon('send',16)}ارسال تمرین خانه</button></div>`;
+body+=`<div class="sh-block"><button class="btn btn--soft" onclick="closeSheet();openFile('${p.id}')">${icon('doc',16)}مشاهدهٔ پروندهٔ ${p.name}</button></div>`;
+openSheet(shHead(p.name)+body);
+}
+function draftFor(s){
+const p=P(s.sid);
+return{late:`جلسه با تأخیر آغاز شد؛ پیشرفت در هدف «${p.plan}» دیده می‌شود؛ تمرین خانه: `,absent:'غیبت در این جلسه ثبت شد؛ پیگیری تمرین خانگی برای جبران جلسه در دستور کار قرار گیرد.',present:`پیشرفت در هدف «${p.plan}»؛ تمرین خانه: `}[s.att];
+}
+function toggleForm(id){
+const f=document.getElementById('repform');
+f.style.display=f.style.display==='none'?'block':'none';
+if(f.style.display==='block')document.getElementById('reptext').focus();
+}
+function setAtt(id,k){
+const s=S(id);s.att=k;
+toast(`حضور ${P(s.sid).name} ثبت شد: ${{present:'حاضر',late:'تأخیر',absent:'غایب'}[k]}`);
+renderView();sessionSheet(id);
+}
+function saveRep(id){
+const s=S(id),v=document.getElementById('reptext').value.trim();
+s.rep='done';s.text=v||draftFor(s).trim();
+toast('گزارش جلسه ثبت شد');renderView();sessionSheet(id);
+}
+function queueSheet(){
+openSheet(shHead('گزارش‌های مانده')+(missing().length?missing().map(rowHtml).join(''):`<div class="empty">${icon('check',20)}<span>صف خالی است — همهٔ جلسات گزارش شده</span></div>`));
+}
+function surveySheet(){
+openSheet(shHead('نظرسنجی خانواده')+`
+<div class="sh-meta">${survey.what}</div>
+<div class="sh-block"><div class="rep-box"><b>${P('s4').name}</b> — از تاریخ ${survey.sent} در انتظار پاسخ خانواده است.</div></div>
+<div class="sh-block"><button class="btn btn--primary" onclick="remSur()">${icon('bell',16)}ارسال یادآوری به خانواده</button></div>`);
+}
+function remSur(){toast('یادآوری برای خانوادهٔ موسوی ارسال شد');closeSheet();}
+let pendingEx=null;
+function pickFor(i){pendingEx=exercises[i].n;
+openSheet(shHead('ارسال به کدام پرونده؟')+students.map(p=>
+`<div class="srow" onclick="sendEx('${p.id}')"><div class="ic">${icon('user',18)}</div><div class="l-main"><b>${p.name}</b><span>${p.tag} · ${p.step}</span></div><span class="l-go">${icon('fwd',15)}</span></div>`).join(''));
+}
+function sendEx(pid){
+toast(`تمرین «${pendingEx}» به پروندهٔ ${P(pid).name} پیوست شد`);closeSheet();
+}
+function pickExFor(sid){
+openSheet(shHead('تمرین خانه — انتخاب تمرین')+exercises.map((e,i)=>
+`<div class="srow" onclick="attachEx('${sid}','${i}')"><div class="ic">${icon('grid',18)}</div><div class="l-main"><b>${e.n}</b><span>${e.d} · برای ${e.why}</span></div><span class="l-go">${icon('fwd',15)}</span></div>`).join(''));
+}
+function attachEx(sid,i){
+const s=S(sid);s.ex=exercises[i].n;
+toast(`تمرین «${s.ex}» به جلسهٔ ${P(s.sid).name} پیوست شد`);
+sessionSheet(sid);
+}
+function openFile(pid){
+const p=P(pid);
+fbody.innerHTML=`
+<div class="st-card"><h3>${p.name}</h3><p>${p.age} · ${p.tag}</p>
+<p style="color:var(--ink)"><b>برنامهٔ درمان:</b> ${p.plan}</p>
+<div class="bar"><i style="width:${Math.round(p.prog/p.total*100)}%"></i></div>
+<div class="bar-lbl"><span>${p.step}</span><span>جلسهٔ بعدی: ${p.next}</span></div></div>
+<div class="tl">${p.tl.map(n=>`
+<div class="tl-g">${n.g}</div>
+<div class="tl-n tl-n--${n.st} ${n.g==='امروز'?'tl-n--today':''}" onclick="nodeSheet('${pid}',${p.tl.indexOf(n)})">
+<div class="l-main"><b style="font-size:var(--fs-md)">${n.t}</b>
+<span>${n.d}${n.ses?` · ${S(n.ses).time}`:''}</span>
+<span class="chip ${{done:'chip--ok',partial:'chip--warn',miss:'chip--err',open:'chip--warn',plan:'chip--muted'}[n.st]}">${{done:'گزارش ثبت شد',partial:'گزارش ناقص',miss:'غایب · گزارش مانده',open:'ثبت‌نشده',plan:'برنامه‌ریزی‌شده'}[n.st]}</span>
+</div></div>`).join('')}</div>`;
+layer.classList.add('show');
+}
+function closeLayer(){layer.classList.remove('show');}
+function nodeSheet(pid,i){
+const n=P(pid).tl[i];
+if(n.ses){sessionSheet(n.ses);return;}
+openSheet(shHead(n.t)+`
+<div class="sh-meta">${n.d}</div>
+<div class="sh-block"><div class="rep-box">${n.note}</div></div>`);
+}
+const fit=()=>{
+const s=Math.min(1,(innerHeight-16)/832,(innerWidth-16)/395);
+document.getElementById('stage').style.transform=`scale(${s})`;
+};
+addEventListener('resize',fit);
+fit();renderDock();renderView();
+</script>
+</body>
+</html>
