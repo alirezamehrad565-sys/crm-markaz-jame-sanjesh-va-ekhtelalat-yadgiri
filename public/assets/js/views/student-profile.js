@@ -246,11 +246,12 @@ export async function renderStudentProfile(container, ctx) {
   function buildProfileHeader() {
     const nextActionBlock = auxDone ? buildNextActionBlock(timeline.nextAction) : null;
     const identity = el('div', { class: 'profile-id', id: 'profile-identity', hidden: true });
-    identity.replaceChildren(buildIdentityCard());
+    let identityBuilt = false;
     const idBtn = el('button', {
       class: 'btn btn--soft btn--sm', type: 'button',
       'aria-expanded': 'false', 'aria-controls': 'profile-identity', title: 'مشخصات کامل، هدف‌ها، برچسب‌ها و اقدامات پرونده',
       onclick: (e) => {
+        if (!identityBuilt) { identityBuilt = true; identity.replaceChildren(buildIdentityCard()); }
         const open = identity.hidden;
         identity.hidden = !open;
         e.currentTarget.setAttribute('aria-expanded', String(open));
