@@ -16,7 +16,6 @@ import { openEducationHistory } from '../archive-form.js';
 import { openStudentForm } from '../student-form.js';
 import { openBotLinkModal, resolveBotUsername, buildBotLink } from '../bot-link.js';
 import { renderDocsQuickCard } from '../document-requests.js';
-import { createProfileRegistry } from '../profile/registry.js';
 
 const KIND_META = {
   student_created: { icon: 'user', tone: 'success' },
@@ -138,7 +137,6 @@ export async function renderStudentProfile(container, ctx) {
     ['manager', 'secretary'].includes(session.user.role) ||
     (session.user.role === 'therapist' && Boolean(student.ownerStaffId) && student.ownerStaffId === session.user.staffId)
   );
-  const canSeeGames = session.user && ['manager', 'therapist'].includes(session.user.role);
 
   const eventsOfAppt = (apptId) => caseEvents.filter((e) => e.appointmentId === apptId && e.status !== 'cancelled');
   const noteApptIdSet = () => new Set(noteEvents.map((n) => (n.ref?.id ? String(n.ref.id).split('/')[0] : null)).filter(Boolean));
@@ -249,15 +247,15 @@ export async function renderStudentProfile(container, ctx) {
     let identityBuilt = false;
     const idBtn = el('button', {
       class: 'btn btn--soft btn--sm', type: 'button',
-      'aria-expanded': 'false', 'aria-controls': 'profile-identity', title: 'مشخصات کامل، هدف‌ها، برچسب‌ها و اقدامات پرونده',
+      'aria-expanded': 'false', 'aria-controls': 'profile-identity', title: 'دایره‌های اقدام و ادیتور مسئول پرونده',
       onclick: (e) => {
-        if (!identityBuilt) { identityBuilt = true; identity.replaceChildren(buildIdentityCard()); }
+        if (!identityBuilt) { identityBuilt = true; identity.replaceChildren(buildActionsDrawer()); }
         const open = identity.hidden;
         identity.hidden = !open;
         e.currentTarget.setAttribute('aria-expanded', String(open));
         if (open) identity.scrollIntoView({ block: 'nearest' });
       }
-    }, icon('user', 15), 'مشخصات کامل');
+    }, icon('user', 15), 'اقدامات پرونده');
     return el('div', { class: 'profile-head' },
       el('div', { class: 'profile-head__row' },
         el('div', { class: 'avatar-lg' }, student.firstName.charAt(0)),
@@ -319,7 +317,7 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  function buildIdentityCard() {
+  function buildBasicInfoCard() {
     const focusBadges = studentFocus.length > 0
       ? el('div', { class: 'profile-tags__list' }, studentFocus.map((f) =>
           el('span', { class: 'tag-chip', title: 'هدف شناختی پروفایل' }, icon('target', 12), f.fa)))
@@ -356,8 +354,7 @@ export async function renderStudentProfile(container, ctx) {
 
     return el('div', { class: 'card' },
       el('div', { class: 'card__head' },
-        el('div', { class: 'card__title' }, 'مشخصات کامل پرونده'),
-        buildCardCircles()
+        el('div', { class: 'card__title' }, 'اطلاعات پایه')
       ),
       el('div', { class: 'card__body' },
         el('div', { class: 'info-list' },
@@ -398,8 +395,21 @@ export async function renderStudentProfile(container, ctx) {
             onclick: () => openEducationHistory(student)
           }, icon('eye', 15), 'مشاهده / مدیریت')
         ),
-        renderTeachersCard(student, container, ctx),
-        canManageCase ? el('div', { style: { marginTop: 'var(--sp-4)' } }, buildOwnerEditor(student, onOwnerSaved)) : null
+        renderTeachersCard(student, container, ctx)
+      )
+    );
+  }
+
+  function buildActionsDrawer() {
+    return el('div', { class: 'card' },
+      el('div', { class: 'card__head' },
+        el('div', { class: 'card__title' }, 'اقدامات پرونده'),
+        buildCardCircles()
+      ),
+      el('div', { class: 'card__body' },
+        canManageCase
+          ? buildOwnerEditor(student, onOwnerSaved)
+          : el('span', { class: 'cell-sub' }, 'ویرایش اطلاعات، برچسب‌ها، هدف‌ها و گزارش‌ها با دایره‌های اقدام بالا انجام می‌شود.')
       )
     );
   }
@@ -407,14 +417,12 @@ export async function renderStudentProfile(container, ctx) {
   const content = el('div', {});
   let activeTabKey = 'story';
 
-  const profileTabs = createProfileRegistry([
-    { key: 'games', when: () => canSeeGames, mount: (box) => renderGamesTabContent(box) }
-  ]);
-
-
   function normalizeTab(key) {
-    const map = { info: 'story', clinical: 'story', narrative: 'story', timeline: 'story', games: 'story', sessions: 'sessions', exercises: 'sessions', comms: 'comms' };
-    return map[key ?? 'story'] ?? 'story';
+    const map = { info: 'story', timeline: 'story', followups: 'story', games: 'sessions', exercises: 'sessions', sessions: 'sessions', comms: 'comms', clinical: 'clinical', narrative: 'narrative' };
+    let t = map[key ?? 'story'] ?? 'story';
+    if ((t === 'clinical' || t === 'narrative') && !canSeeClinical) t = 'story';
+    if (t === 'story' && ctx.query?.mode === 'work' && canSeeClinical) t = 'clinical';
+    return t;
   }
 
   function selectTab(key, { silent = false } = {}) {
@@ -422,10 +430,10 @@ export async function renderStudentProfile(container, ctx) {
     tabBar.setActive(activeTabKey);
     if (!silent) content.replaceChildren(skeletonState('list', 4));
     if (!auxDone) { pendingTab = activeTabKey; return; }
-    const desc = profileTabs.resolve(activeTabKey, ctx);
-    if (desc) { desc.mount(content, ctx); return; }
     const renderer = {
       story: buildStoryTab,
+      clinical: renderClinicalTabContent,
+      narrative: renderNarrativeTabContent,
       sessions: renderSessionsSegment,
       comms: renderCommsTab
     }[activeTabKey];
@@ -433,45 +441,6 @@ export async function renderStudentProfile(container, ctx) {
   }
 
   function buildStoryTab(box) {
-    const MODE_KEY = 'cs.profile.storyMode';
-    let mode = 'view';
-    try { if (localStorage.getItem(MODE_KEY) === 'work') mode = 'work'; } catch { /* قفل مرورگر */ }
-    if (ctx.query?.mode === 'work' || ctx.query?.mode === 'view') mode = ctx.query.mode;
-    const storyBox = el('div', {});
-    const workBox = el('div', {});
-    let workMounted = false;
-    let storyMounted = false;
-    const modeRow = el('div', { class: 'story-mode', role: 'group', 'aria-label': 'حالت داستان پرونده' },
-      el('button', {
-        class: `chip${mode === 'view' ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(mode === 'view'),
-        title: 'روایت فقط‌خواندنی پرونده — برای گفت‌وگو با خانواده و مدرسه',
-        onclick: () => setMode('view')
-      }, icon('book', 14), 'نمایش — از فرضیه تا نتیجه'),
-      el('button', {
-        class: `chip${mode === 'work' ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(mode === 'work'),
-        title: 'ابزارهای تفسیر بالینی روی همان ستون فقرات',
-        onclick: () => setMode('work')
-      }, icon('brain', 14), 'کار — ابزار تفسیر بالینی')
-    );
-    const modeBtnView = modeRow.children[0];
-    const modeBtnWork = modeRow.children[1];
-
-    function setMode(next) {
-      mode = next;
-      try { localStorage.setItem(MODE_KEY, next); } catch { /* قفل مرورگر */ }
-      modeBtnView.classList.toggle('is-active', next === 'view');
-      modeBtnView.setAttribute('aria-pressed', String(next === 'view'));
-      modeBtnWork.classList.toggle('is-active', next === 'work');
-      modeBtnWork.setAttribute('aria-pressed', String(next === 'work'));
-      paintMode();
-    }
-    function paintMode() {
-      storyBox.style.display = mode === 'view' ? '' : 'none';
-      workBox.style.display = mode === 'work' ? '' : 'none';
-      if (mode === 'view' && !storyMounted) { storyMounted = true; renderNarrativeTabContent(storyBox); }
-      if (mode === 'work' && !workMounted) { workMounted = true; renderClinicalTabContent(workBox); }
-    }
-
     const chapters = Array.isArray(timeline.meta?.chapters) ? timeline.meta.chapters : [];
     const rail = chapters.length > 0
       ? el('div', { class: 'story-rail', role: 'group', 'aria-label': 'مراحل پرونده' },
@@ -507,44 +476,38 @@ export async function renderStudentProfile(container, ctx) {
     }, icon('clock', 15), 'همهٔ ثبت‌ها و فیلترهای تاریخچه');
     if (env.timelineDeepFilter === 'followups') openRecords();
 
-    let gamesPanel = null;
-    if (canSeeGames) {
-      let gamesMounted = false;
-      gamesPanel = el('details', { class: 'story-games' },
-        el('summary', {}, icon('gamepad', 15), 'بازی‌های درمانی این پرونده'),
-        el('div', { class: 'story-games__body' }));
-      gamesPanel.addEventListener('toggle', () => {
-        if (gamesPanel.open && !gamesMounted) {
-          gamesMounted = true;
-          renderGamesTabContent(gamesPanel.querySelector('.story-games__body'));
-        }
-      });
-    }
-
-    paintMode();
     box.replaceChildren(
       ...(sheet ? [sheet] : []),
-      modeRow,
       ...(rail ? [rail] : []),
-      storyBox,
-      workBox,
       recordsBtn,
       recordsPanel,
-      ...(gamesPanel ? [gamesPanel] : [])
+      buildBasicInfoCard()
     );
   }
 
   function renderSessionsSegment(box) {
     const sessBox = el('div', {});
     const exBox = el('div', {});
-    box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } }, sessBox, exBox));
+    const gamesBox = el('div', {});
+    box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
+      sessBox,
+      el('div', { class: 'card' },
+        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'تمرین‌ها و بازی‌ها')),
+        el('div', { class: 'card__body' },
+          exBox,
+          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'بازی‌های درمانی این پرونده'),
+          gamesBox)
+      )));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
+    renderGamesTabContent(gamesBox);
   }
 
   function segItems() {
     return [
       { key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },
+      ...(canSeeClinical ? [{ key: 'clinical', label: 'تفسیر بالینی', icon: 'brain', onSelect: selectTab }] : []),
+      ...(canSeeClinical ? [{ key: 'narrative', label: 'گزارش در یک نگاه', icon: 'book', onSelect: selectTab }] : []),
       { key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },
       { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }
     ];

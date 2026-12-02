@@ -3,7 +3,6 @@ import { fa } from '../format.js';
 import { el } from '../ui.js';
 
 const SORT_STORE_KEY = 'cs.students.sort';
-const VIEW_STORE_KEY = 'cs.students.view';
 const SORT_KEYS = ['name', 'newest', 'oldest', 'status'];
 
 export function loadStoredSort() {
@@ -14,12 +13,6 @@ export function loadStoredSort() {
 }
 export function storeSort(v) {
   try { localStorage.setItem(SORT_STORE_KEY, v); } catch { /* قفل مرورگر */ }
-}
-export function loadStoredView() {
-  try { return localStorage.getItem(VIEW_STORE_KEY); } catch { return null; }
-}
-export function storeView(v) {
-  try { localStorage.setItem(VIEW_STORE_KEY, v); } catch { /* قفل مرورگر */ }
 }
 
 export function createStudentsSort({ local, hasFilter, countBadge, getResult, onSortChange }) {

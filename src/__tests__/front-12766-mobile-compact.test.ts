@@ -22,10 +22,10 @@ describe('ساختار sdt144 — بررسی منبع', () => {
   const css = read('public/assets/css/views.css');
   const gsearch = read('public/assets/js/global-search.js');
 
-  it('۲) تب‌های کلاسیک به‌ترتیب RTL — برچسب کوتاه (۱.۲۷.۷۱)', () => {
+  it('۲) تب‌های کلاسیک به‌ترتیب RTL — برچسب کوتاه (۱.۲۷.۷۱ / بازگشت ۱.۲۷.۱۲۰)', () => {
     const items = view.slice(view.indexOf('function segItems()'), view.indexOf('let tabBar = tabs('));
     const keys = [...items.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-    expect(keys).toEqual(['story', 'sessions', 'comms']);
+    expect(keys).toEqual(['story', 'clinical', 'narrative', 'sessions', 'comms']);
   });
 
   it('۳) پیگیری‌ها در قرارداد کلاسیک: صف اکشن‌محور تاریخچه + بلوک اقدام بعدی (۱.۲۷.۷۱)', () => {
@@ -34,9 +34,10 @@ describe('ساختار sdt144 — بررسی منبع', () => {
     expect(view).not.toContain('buildFollowupsCard');
   });
 
-  it('۴) ویرایشگر مسئول/وضعیت در قرارداد کلاسیک داخل کارت وضعیت است (۱.۲۷.۷۱)', () => {
+  it('۴) ویرایشگر مسئول/وضعیت در بازشوی «اقدامات پرونده» (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰)', () => {
     expect(view).toContain('function buildOwnerEditor(student, onSaved)');
-    expect(view).toContain("canManageCase ? el('div', { style: { marginTop: 'var(--sp-4)' } }, buildOwnerEditor(student, onOwnerSaved)) : null");
+    expect(view).toContain('canManageCase\n          ? buildOwnerEditor(student, onOwnerSaved)');
+    expect(view).toContain('function buildActionsDrawer()');
     expect(view).not.toContain('idbar__detail-btn');
     expect(view).not.toContain('toggleInfoDetail');
     expect(view).not.toContain('tabowner');

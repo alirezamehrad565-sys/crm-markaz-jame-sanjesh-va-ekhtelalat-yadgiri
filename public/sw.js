@@ -1,4 +1,4 @@
-const VERSION = 'v1.27.119';
+const VERSION = 'v1.27.120';
 const CACHE = `shell-${VERSION}`;
 const IMMUTABLE = ['/assets/img/', '/assets/fonts/'];
 

@@ -28,10 +28,10 @@ describe('POLISH-3 M3 — روایت بالینی', () => {
     expect(types).toContain('export interface NarrativeProbeTrend');
   });
 
-  test('پروفایل: بخش روایت هم‌تراز تفسیر بالینی در مرجع + دیپ‌لینک + chunk تنبل (۱.۲۷.۵۸)', () => {
+  test('پروفایل: روایت در تب «گزارش در یک نگاه» هم‌تراز تفسیر بالینی + دیپ‌لینک + chunk تنبل (۱.۲۷.۵۸ → ۱.۲۷.۱۲۰)', () => {
     const profile = read('public/assets/js/views/student-profile.js');
-    expect(profile).toContain("'نمایش — از فرضیه تا نتیجه'");
-    expect(profile).toContain("{ key: 'games', when: () => canSeeGames");
+    expect(profile).toContain("label: 'گزارش در یک نگاه'");
+    expect(profile).toContain("narrative: renderNarrativeTabContent");
     expect(profile).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
     expect(profile).toContain('story: buildStoryTab');
     expect(profile).toContain("import('../student-narrative.js')");

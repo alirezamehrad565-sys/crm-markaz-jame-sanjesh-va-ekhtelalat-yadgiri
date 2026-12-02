@@ -51,24 +51,22 @@ describe('createProfileRegistry — رفتار رجیستری', () => {
   });
 });
 
-describe('قرارداد اسکلت لولایی در student-profile.js', () => {
+describe('قرارداد اسکلت پرونده در student-profile.js (۱.۲۷.۱۲۰)', () => {
   const view = read('public/assets/js/views/student-profile.js');
   const registry = read('public/assets/js/profile/registry.js');
 
-  it('dispatch رجیستری‌اول و سپس fallback قدیمی', () => {
-    expect(view).toContain("import { createProfileRegistry } from '../profile/registry.js'");
-    expect(view).toContain('const desc = profileTabs.resolve(activeTabKey, ctx);');
+  it('dispatch نقشهٔ رندر مستقیم — رجیستری از پروفایل برداشته شد', () => {
+    expect(view).not.toContain("from '../profile/registry.js'");
     expect(view).toContain('function selectTab(key, { silent = false } = {})');
-    expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
-    for (const k of ['story: buildStoryTab', 'sessions: renderSessionsSegment', 'comms: renderCommsTab']) {
+    for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab']) {
       expect(view).toContain(k);
     }
   });
 
-  it('سه تب کم‌اتصال در رجیستری‌اند با گیت RBAC موجود', () => {
-    expect(view).toContain("{ key: 'games', when: () => canSeeGames");
-    expect(view).toContain("{ key: 'games', when: () => canSeeGames");
-    expect(view).toContain("{ key: 'games', when: () => canSeeGames");
+  it('بازی‌ها دیگر تب مستقل نیست — به تب جلسات و تمرین‌ها نگاشت می‌شود', () => {
+    expect(view).toContain('games: \'sessions\'');
+    expect(view).toContain("renderGamesTabContent(gamesBox)");
+    expect(view).toContain("'تمرین‌ها و بازی‌ها'");
   });
 
   it('chunk داینامیک بازی‌ها و روایت عیناً حفظ شده (خارج از chunk پروفایل)', () => {

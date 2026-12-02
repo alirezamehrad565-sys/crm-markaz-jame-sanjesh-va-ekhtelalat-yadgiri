@@ -9,9 +9,10 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
   const view = read('public/assets/js/views/student-profile.js');
   const viewsCss = read('public/assets/css/views.css');
 
-  it('① اسکلت کلاسیک: page-head + کارت وضعیت + مدارک + تب کلاسیک — بدون نوار هویت', () => {
+  it('① اسکلت کلاسیک: page-head + هدر بیمار + مدارک + کارت اطلاعات پایه — بدون نوار هویت', () => {
     expect(view).toContain('function buildProfileHeader()');
-    expect(view).toContain('function buildIdentityCard(');
+    expect(view).toContain('function buildBasicInfoCard()');
+    expect(view).toContain('function buildActionsDrawer()');
     expect(view).toContain('profileHeader,\n    docsMount,');
     expect(view).not.toContain('function buildIdentityBar()');
     expect(view).not.toContain("class: 'idbar'");
@@ -28,12 +29,11 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
     expect(view).not.toContain('RAIL_SHORT_LABEL');
   });
 
-  it('③ dispatch رجیستری‌اول + fallback کامل قدیمی — بدون ماژول ایستگاه', () => {
-    expect(view).toContain('const desc = profileTabs.resolve(activeTabKey, ctx);');
-    expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
-    for (const k of ['story: buildStoryTab', 'sessions: renderSessionsSegment', 'comms: renderCommsTab'])
+  it('③ dispatch نقشهٔ رندر — بدون رجیستری و بدون ماژول ایستگاه', () => {
+    for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab'])
       expect(view).toContain(k);
     expect(view).toContain('(renderer ?? buildStoryTab)(content);');
+    expect(view).not.toContain('createProfileRegistry');
     for (const sym of ['STATION_ORDER', 'STATION_LABEL', 'buildFlowBar', 'buildHubSticky', 'renderDesk',
       'setStation', 'computeDeskState', 'buildIdentityMenu', 'dispatchTab', 'buildFollowupsCard', 'openRef'])
       expect(view).not.toContain(sym);

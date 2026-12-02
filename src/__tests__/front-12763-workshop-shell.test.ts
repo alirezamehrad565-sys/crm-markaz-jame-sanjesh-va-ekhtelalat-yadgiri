@@ -41,9 +41,9 @@ describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی من
     expect(css).toMatch(/\.tabs \{/);
   });
 
-  it('selectTab مقصد صریح دارد — ظرف مشترک content با fallback کامل (۱.۲۷.۷۱)', () => {
-    expect(view).toContain('const desc = profileTabs.resolve(activeTabKey, ctx);');
-    expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
+  it('selectTab مقصد صریح دارد — ظرف مشترک content با نقشهٔ رندر (۱.۲۷.۷۱ → ۱.۲۷.۱۲۰)', () => {
+    expect(view).toContain('clinical: renderClinicalTabContent');
+    expect(view).toContain('narrative: renderNarrativeTabContent');
     expect(view).toContain('(renderer ?? buildStoryTab)(content);');
     expect(view).not.toContain('const refRoot =');
     expect(view).not.toContain('resolveWorkshopLanding');
