@@ -23,9 +23,9 @@ describe('ساختار sdt144 — بررسی منبع', () => {
   const gsearch = read('public/assets/js/global-search.js');
 
   it('۲) تب‌های کلاسیک به‌ترتیب RTL — برچسب کوتاه (۱.۲۷.۷۱)', () => {
-    const items = view.slice(view.indexOf('function tabItems()'), view.indexOf('let tabBar = tabs('));
+    const items = view.slice(view.indexOf('function segItems()'), view.indexOf('let tabBar = tabs('));
     const keys = [...items.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-    expect(keys).toEqual(['info', 'clinical', 'narrative', 'timeline', 'sessions', 'exercises', 'games', 'comms']);
+    expect(keys).toEqual(['story', 'sessions', 'comms']);
   });
 
   it('۳) پیگیری‌ها در قرارداد کلاسیک: صف اکشن‌محور تاریخچه + بلوک اقدام بعدی (۱.۲۷.۷۱)', () => {
@@ -36,7 +36,7 @@ describe('ساختار sdt144 — بررسی منبع', () => {
 
   it('۴) ویرایشگر مسئول/وضعیت در قرارداد کلاسیک داخل کارت وضعیت است (۱.۲۷.۷۱)', () => {
     expect(view).toContain('function buildOwnerEditor(student, onSaved)');
-    expect(view).toContain('canManageCase ? buildOwnerEditor(student, onOwnerSaved) : null');
+    expect(view).toContain("canManageCase ? el('div', { style: { marginTop: 'var(--sp-4)' } }, buildOwnerEditor(student, onOwnerSaved)) : null");
     expect(view).not.toContain('idbar__detail-btn');
     expect(view).not.toContain('toggleInfoDetail');
     expect(view).not.toContain('tabowner');

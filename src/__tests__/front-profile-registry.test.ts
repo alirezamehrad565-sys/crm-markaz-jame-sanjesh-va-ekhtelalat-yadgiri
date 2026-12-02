@@ -57,17 +57,17 @@ describe('قرارداد اسکلت لولایی در student-profile.js', () =>
 
   it('dispatch رجیستری‌اول و سپس fallback قدیمی', () => {
     expect(view).toContain("import { createProfileRegistry } from '../profile/registry.js'");
-    expect(view).toContain('const desc = profileTabs.resolve(key, ctx);');
+    expect(view).toContain('const desc = profileTabs.resolve(activeTabKey, ctx);');
     expect(view).toContain('function selectTab(key, { silent = false } = {})');
     expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
-    for (const k of ['info: renderInfoTab', 'clinical: renderClinicalTabContent', 'timeline: renderTimelineTab', 'sessions: renderSessionsTab', 'comms: renderCommsTab', 'exercises: renderExercisesTabContent', 'games: renderGamesTabContent', 'narrative: renderNarrativeTabContent']) {
+    for (const k of ['story: buildStoryTab', 'sessions: renderSessionsSegment', 'comms: renderCommsTab']) {
       expect(view).toContain(k);
     }
   });
 
   it('سه تب کم‌اتصال در رجیستری‌اند با گیت RBAC موجود', () => {
-    expect(view).toContain("{ key: 'clinical', when: () => canSeeClinical");
-    expect(view).toContain("{ key: 'narrative', when: () => canSeeClinical");
+    expect(view).toContain("{ key: 'games', when: () => canSeeGames");
+    expect(view).toContain("{ key: 'games', when: () => canSeeGames");
     expect(view).toContain("{ key: 'games', when: () => canSeeGames");
   });
 

@@ -84,14 +84,14 @@ describe('ساختار ۱.۲۷.۶۴/۶۹ — پوستهٔ میز پرونده (�
   });
 
   it('۸) تب کلاسیک: setActive همگام با openRef — بدون فلش/اسکرول اجباری بالینی', () => {
-    expect(view).toContain('tabBar.setActive(key);');
+    expect(view).toContain('tabBar.setActive(activeTabKey);');
     expect(view).not.toContain("key === 'clinical') {");
     expect(css).not.toContain('.hub-flash');
   });
 
   it('۹) دیپ‌لینک کلاسیک فوری باز می‌شود (بدون انتظار دادهٔ موازی — pendingTab پس از رسیدن داده رندر می‌شود)', () => {
     expect(view).toContain("const requestedTab = ctx.query?.tab;");
-    expect(view).toContain('if (!auxDone) { pendingTab = key; return; }');
+    expect(view).toContain('if (!auxDone) { pendingTab = activeTabKey; return; }');
   });
 
   it('۱۰) پالت ⌘K: بخش‌های پروندهٔ باز بالای نتایج سراسری', () => {

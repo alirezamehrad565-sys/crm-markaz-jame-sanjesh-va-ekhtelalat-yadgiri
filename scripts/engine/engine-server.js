@@ -1434,11 +1434,7 @@ async function buildCapnpConfig(opts2) {
     textBinding("CLINIC_NAME", "مرکز جامع"),
     textBinding("PUBLIC_BASE_URL", publicBase),
     textBinding("AUTH_SECRET", authSecret),
-    // rust-f9 — گیت زمان‌اجرای میز: مسیرهای /api/internal/sync/* فقط در موتور محلی زنده‌اند؛
-    // در تولید وب این binding وجود ندارد → ۴۰۴ کم‌دست (باندل یکسان، رفتار تولید دست‌نخورده)
     textBinding("CENTER_DESKTOP_ENGINE", "1"),
-    // ENG-4 (۱.۲۶.۴) — نشانی سلامت ورکر بازی‌ها برای ردیف تازهٔ پنل سلامت؛ فقط-افزودنی:
-    // در تولید وب binding وجود ندارد → پنل سمت اپ games را «نامعلوم/خاموش» گزارش می‌کند
     textBinding("GAMES_HEALTH_URL", `http://127.0.0.1:${gamesPort}/health`)
   ];
   const gamesVars = [
@@ -1448,15 +1444,11 @@ async function buildCapnpConfig(opts2) {
     textBinding("AUTH_SECRET", authSecret)
   ];
   const services = [
-    // ورکر اصلی — باندل کامل اپ
     `(name = "main", worker = (compatibilityDate = "2025-01-01", compatibilityFlags = ["nodejs_compat"], bindings = [${d1Binding("DB", d1Service)}, ${serviceBinding("ASSETS", "assets:main")}, ${mainVars.join(", ")}], modules = [${await moduleEntry("bundle.js", mainBundle)}]))`,
-    // ورکر بازی‌ها — بستهٔ مستقل ۱.۲۵.۷۵ با همان runtime-secret
     `(name = "games", worker = (compatibilityDate = "2025-01-01", compatibilityFlags = ["nodejs_compat"], bindings = [${d1Binding("DB", d1Service)}, ${gamesVars.join(", ")}], modules = [${await moduleEntry("games-bundle.js", gamesBundle)}]))`,
-    // پشتهٔ D1 فایل‌محور — دیسک + DO + ورکر ورودی (چیدمان عین miniflare)
     `(name = "d1:storage", disk = (path = ${capnpText(d1DiskPath2)}, writable = true))`,
     `(name = "d1:db", worker = (compatibilityDate = ${capnpText(DO_COMPAT_DATE)}, compatibilityFlags = ["nodejs_compat", "experimental"], modules = [${await moduleEntry("database.worker.js", databaseWorker)}], durableObjectNamespaces = [(className = ${capnpText(D1_OBJECT_CLASS)}, uniqueKey = ${capnpText(D1_UNIQUE_KEY)})], durableObjectStorage = (localDisk = "d1:storage"), bindings = [${serviceBinding("MINIFLARE_BLOBS", "d1:storage")}]))`,
     `(name = ${capnpText(d1Service)}, worker = (compatibilityDate = ${capnpText(DO_COMPAT_DATE)}, bindings = [(name = "MINIFLARE_NAMESPACE", text = "main"), (name = "MINIFLARE_OBJECT", durableObjectNamespace = (className = ${capnpText(D1_OBJECT_CLASS)}, serviceName = "d1:db"))], modules = [${await moduleEntry("object-entry.worker.js", objectEntryWorker)}]))`,
-    // پشتهٔ assets — کشیدن از دیسک public با مانیفست دودویی هم‌الگوریتم مینیفلر
     `(name = "assets:storage", disk = (path = ${capnpText(publicDir)}, writable = true))`,
     `(name = "assets-kv:main", worker = (compatibilityDate = ${capnpText(DO_COMPAT_DATE)}, compatibilityFlags = ["nodejs_compat"], bindings = [${serviceBinding("MINIFLARE_BLOBS", "assets:storage")}, ${jsonBinding("ASSETS_REVERSE_MAP", assetsReverseMap)}], modules = [${await moduleEntry("assets-kv-worker.mjs", assetsKvWorker)}]))`,
     `(name = "assets:main", worker = (compatibilityDate = "2024-07-31", compatibilityFlags = ["nodejs_compat"], bindings = [(name = "ASSETS_KV_NAMESPACE", kvNamespace = "assets-kv:main"), (name = "ASSETS_MANIFEST", data = ${capnpData(encodedAssetManifest)}), ${jsonBinding("CONFIG", assetConfig)}], modules = [${await moduleEntry("asset-worker.mjs", assetWorker)}]))`,
@@ -1522,7 +1514,6 @@ function makeD1(dbPath, { log } = {}) {
     bind(...args) {
       return new D1PreparedStatement(this.sql, args.map(conv));
     }
-    /** اجرای خام node:sqlite — برای run/batch */
     _raw() {
       return prep(this.sql).run(...this.args);
     }
@@ -1557,7 +1548,6 @@ function makeD1(dbPath, { log } = {}) {
   });
   return {
     prepare: (sql) => new D1PreparedStatement(sql),
-    /** batch در D1 اتمی است — روی تراکنش واقعی SQLite پیاده شد */
     async batch(statements) {
       const t0 = Date.now();
       db.exec("BEGIN IMMEDIATE");
@@ -1574,14 +1564,12 @@ function makeD1(dbPath, { log } = {}) {
         throw err;
       }
     },
-    /** exec چند-دستوری (مسیر مایگریشن‌ها) — شکل D1: { count, duration } */
     async exec(sql) {
       const t0 = Date.now();
       db.exec(sql);
       const count = String(sql).split(";").filter((s) => s.trim().length > 0).length;
       return { count, duration: Date.now() - t0 };
     },
-    /** خاموشی تمیز — engine.mjs هنگام چک‌پوینت/ری‌استارت صدا می‌زند */
     close() {
       try {
         db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
@@ -1696,7 +1684,6 @@ function serveStatic(publicDir, pathname, method) {
   const ext = path2.extname(file).toLowerCase();
   const headers = {
     "content-type": MIME[ext] ?? "application/octet-stream",
-    // دارایی هش‌دار مسیر /assets/ قابل کش دائمی؛ index.html همیشه تازه
     "cache-control": p.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache"
   };
   const body = method === "HEAD" ? void 0 : readFileSync(file);
@@ -1917,8 +1904,6 @@ async function startAdapterEngine(opts2) {
     CENTER_DESKTOP_ENGINE: "1",
     GAMES_HEALTH_URL: bindings.gamesHealthUrl ?? `http://127.0.0.1:${gamesPort}/health`,
     CLOUD_FS: cloudFs,
-    // فاز C — دارایی‌های «ساخت ورکر ابری» (central-worker.js + schema.sql)؛ در workerd غایب است → اپ ۵۰۱ می‌دهد
-    // فاز D1 — خوانندهٔ سوم webAssetsReader (فایل‌های public برای Static Assets) از bindings می‌آید
     CLOUD_PROVISION: makeCloudProvision(bindings.centralWorkerPath, bindings.centralSchemaPath, bindings.webAssetsReader),
     ENGINE_CLOUD_SECRET: typeof bindings.engineCloudSecret === "string" ? bindings.engineCloudSecret : "",
     LAN_INFO: JSON.stringify(lanInfo)
@@ -2693,13 +2678,6 @@ async function runEngine(opts2) {
       mainBundle: opts2.mainBundle ?? path6.join(REPO_ROOT2, "worker/bundle.js"),
       gamesBundle: opts2.gamesBundle ?? path6.join(REPO_ROOT2, "worker/games-bundle.js"),
       publicDir: opts2.publicDir ?? path6.join(REPO_ROOT2, "public"),
-      // فاز B — passthrough راز ابری از env پروسهٔ موتور (ENGINE_CLOUD_SECRET که پوستهٔ Rust
-      // پیش از بوت تزریق می‌کند) + مسیر dataDir برای پل فایل‌های ابری CloudFsIO
-      // (cloud-config.json / sync-state.json / پشتیبان‌های cloud-sync-*) — server.mjs همین‌ها
-      // را در bindingهای CLOUD_FS و ENGINE_CLOUD_SECRET اپ می‌بندد؛ حالت workerd غایب = خاموش.
-      // فاز C — دو مسیر ثابت دارایی‌های ساخت ورکر ابری → binding CLOUD_PROVISION (adapter فقط).
-      // فاز D1 — خوانندهٔ دارایی‌های وب (public نصب/مخزن) برای آپلود Static Assets؛
-      // publicDir حل‌نشده → null → binding بدون readWebAssets → ساخت بدون وب (سازگار عقب).
       bindings: {
         authSecret,
         publicBaseUrl: publicBase,
@@ -2768,31 +2746,14 @@ async function runEngine(opts2) {
     walDb.prepare("DELETE FROM settings WHERE key = ?").run(RESTART_MARKER_KEY);
   } catch {
   }
-  const respawnWorkerd = async (reason) => {
+  const respawnWithRetry = async (reason, label, restartFn) => {
     if (restartingNow || shuttingDown) return;
     restartingNow = true;
     try {
       for (let attempt = 1; attempt <= 3; attempt += 1) {
         try {
-          console.log(`[engine] ری‌استارت تمیز workerd (${reason}) — تلاش ${attempt}/3...`);
-          const old = child;
-          await new Promise((resolve) => {
-            if (old.exitCode !== null || old.signalCode !== null) return resolve();
-            const forceTimer = setTimeout(() => {
-              try {
-                old.kill("SIGKILL");
-              } catch {
-              }
-            }, 5e3);
-            old.once("exit", () => {
-              clearTimeout(forceTimer);
-              resolve();
-            });
-          });
-          checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
-          child = spawnChild();
-          attachChildHandlers();
-          await waitHealth(`${base}/health`, child);
+          console.log(`[engine] ری‌استارت تمیز ${label} (${reason}) — تلاش ${attempt}/3...`);
+          await restartFn();
           try {
             walDb.prepare("DELETE FROM settings WHERE key = ?").run(RESTART_MARKER_KEY);
           } catch {
@@ -2816,44 +2777,36 @@ async function runEngine(opts2) {
       restartingNow = false;
     }
   };
+  const respawnWorkerd = (reason) => respawnWithRetry(reason, "workerd", async () => {
+    const old = child;
+    await new Promise((resolve) => {
+      if (old.exitCode !== null || old.signalCode !== null) return resolve();
+      const forceTimer = setTimeout(() => {
+        try {
+          old.kill("SIGKILL");
+        } catch {
+        }
+      }, 5e3);
+      old.once("exit", () => {
+        clearTimeout(forceTimer);
+        resolve();
+      });
+    });
+    checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
+    child = spawnChild();
+    attachChildHandlers();
+    await waitHealth(`${base}/health`, child);
+  });
   let gamesHistory = [];
   let gamesFails = 0;
   let gamesGiveUp = false;
   let lastSyncKey = null;
-  const respawnAdapter = async (reason) => {
-    if (restartingNow || shuttingDown) return;
-    restartingNow = true;
-    try {
-      for (let attempt = 1; attempt <= 3; attempt += 1) {
-        try {
-          console.log(`[engine] ری‌استارت تمیز موتور درون‌پروسه‌ای (${reason}) — تلاش ${attempt}/3...`);
-          await stopAdapter();
-          checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
-          await startAdapter();
-          await waitHealth(`${base}/health`, null);
-          try {
-            walDb.prepare("DELETE FROM settings WHERE key = ?").run(RESTART_MARKER_KEY);
-          } catch {
-          }
-          pushHumanEventDb(walDb, "راه‌اندازی دوبارهٔ سامانه از پنل", "engine");
-          drainQueueToLog(walDb, eventsLogPath);
-          console.log("[engine] ری‌استارت کامل شد — /health سبز است");
-          return;
-        } catch (err) {
-          console.error(`[engine] تلاش ${attempt}/3 ری‌استارت ناکام ماند: ${err?.message ?? err}`);
-          if (attempt < 3) await new Promise((r) => setTimeout(r, 1500));
-        }
-      }
-      console.error("[engine] هر ۳ تلاش ری‌استارت ناکام بود — برای مداخلهٔ نگهبان بیرونی (Rust) خارج می‌شود");
-      try {
-        writeAuditRow(walDb, "system.respawn_failed", "system", "engine", { reason });
-      } catch {
-      }
-      process.exit(1);
-    } finally {
-      restartingNow = false;
-    }
-  };
+  const respawnAdapter = (reason) => respawnWithRetry(reason, "موتور درون‌پروسه‌ای", async () => {
+    await stopAdapter();
+    checkpointWal(walDb, `پیش از ری‌استارت (${reason})`);
+    await startAdapter();
+    await waitHealth(`${base}/health`, null);
+  });
   const respawnEngine = isAdapter ? respawnAdapter : respawnWorkerd;
   const syncEventMaybe = () => {
     try {

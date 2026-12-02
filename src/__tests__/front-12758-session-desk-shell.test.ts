@@ -10,32 +10,30 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
   const viewsCss = read('public/assets/css/views.css');
 
   it('① اسکلت کلاسیک: page-head + کارت وضعیت + مدارک + تب کلاسیک — بدون نوار هویت', () => {
-    expect(view).toContain('function buildStatusCard()');
-    expect(view).toContain('function renderInfoTab(');
-    expect(view).toContain('statusCard,\n    docsMount,');
+    expect(view).toContain('function buildProfileHeader()');
+    expect(view).toContain('function buildIdentityCard(');
+    expect(view).toContain('profileHeader,\n    docsMount,');
     expect(view).not.toContain('function buildIdentityBar()');
     expect(view).not.toContain("class: 'idbar'");
     expect(view).toContain("'بازگشت به فهرست'");
   });
 
   it('② برچسب تب‌ها کوتاه است — قرارداد مشترک ui.tabs', () => {
-    expect(view).toContain("{ key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab },");
-    expect(view).toContain("{ key: 'clinical', label: 'تفسیر بالینی', icon: 'brain', onSelect: selectTab }");
-    expect(view).toContain("{ key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab },");
-    expect(view).toContain("{ key: 'sessions', label: auxDone ? `جلسات (${fa(appointments.length)})` : 'جلسات', icon: 'calendar', onSelect: selectTab },");
+    expect(view).toContain("{ key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },");
     expect(view).toContain("{ key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }");
-    expect(view).toContain("let tabBar = tabs(tabItems(), 'info');");
+    expect(view).toContain("{ key: 'sessions', label: auxDone ?");
+    expect(view).toContain("{ key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },");
+    expect(view).toContain("{ key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }");
+    expect(view).toContain("let tabBar = tabs(segItems(), 'story');");
     expect(view).not.toContain('RAIL_SHORT_LABEL');
   });
 
   it('③ dispatch رجیستری‌اول + fallback کامل قدیمی — بدون ماژول ایستگاه', () => {
-    expect(view).toContain('const desc = profileTabs.resolve(key, ctx);');
+    expect(view).toContain('const desc = profileTabs.resolve(activeTabKey, ctx);');
     expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
-    for (const k of ['info: renderInfoTab', 'clinical: renderClinicalTabContent', 'timeline: renderTimelineTab',
-      'sessions: renderSessionsTab', 'comms: renderCommsTab', 'exercises: renderExercisesTabContent',
-      'games: renderGamesTabContent', 'narrative: renderNarrativeTabContent'])
+    for (const k of ['story: buildStoryTab', 'sessions: renderSessionsSegment', 'comms: renderCommsTab'])
       expect(view).toContain(k);
-    expect(view).toContain('(renderer ?? renderInfoTab)(content);');
+    expect(view).toContain('(renderer ?? buildStoryTab)(content);');
     for (const sym of ['STATION_ORDER', 'STATION_LABEL', 'buildFlowBar', 'buildHubSticky', 'renderDesk',
       'setStation', 'computeDeskState', 'buildIdentityMenu', 'dispatchTab', 'buildFollowupsCard', 'openRef'])
       expect(view).not.toContain(sym);
@@ -44,15 +42,15 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
   it('④ دیپ‌لینک کلاسیک ?tab=/?filter= — followups فیلتر تاریخچه می‌شود؛ برگهٔ جلسه خانهٔ خودش را دارد', () => {
     expect(view).toContain('const requestedTab = ctx.query?.tab;');
     expect(view).toContain('const timelineDeepFilter = ctx.query?.filter ?? (requestedTab === \'followups\' ? \'followups\' : null);');
-    expect(view).toContain("selectTab(requestedTab === 'followups' ? 'timeline' : (knownTabs.includes(requestedTab) ? requestedTab : 'info'));");
+    expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
     expect(view).toContain('function buildSessionSheet()');
-    expect(view).toContain("el('div', { class: 'card__body' },\n          buildSessionSheet(),");
+    expect(view).toContain("...(sheet ? [sheet] : []),");
   });
 
   it('⑤ CSS: خانوادهٔ کلاسیک هست و خانواده‌های میانی پاک‌اند + پولیش ۱.۲۷.۷۰ حفظ', () => {
     expect(viewsCss).toContain('.tabs {');
     expect(viewsCss).toContain('.next-action {');
-    expect(viewsCss).toContain('.profile-actions {');
+    expect(viewsCss).toContain('.profile-head {');
     expect(viewsCss).toMatch(/\.tab\.is-active \{[^}]*font-weight: 700;/);
     for (const sym of ['.flowbar', '.flowstep', '.stbadge', '.workbar', '.hub__', '.flow-cta', '.ptabs', '.ptab'])
       expect(viewsCss).not.toContain(sym);

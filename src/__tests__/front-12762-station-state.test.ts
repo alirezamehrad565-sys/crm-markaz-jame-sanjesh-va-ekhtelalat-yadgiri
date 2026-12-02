@@ -28,7 +28,7 @@ describe('حذف ماژول فلوی آماده‌سازی/برگزاری — ۱
   it('③ پروفایل هیچ UI ایستگاهی ندارد؛ قابلیت‌های واقعی تب مستقل‌شان می‌ماند', () => {
     for (const sym of ['stationBadge', 'STATION_LABEL', 'STATION_ORDER', 'stbadge'])
       expect(view).not.toContain(sym);
-    expect(view).toContain('sessions: renderSessionsTab');
+    expect(view).toContain('sessions: renderSessionsSegment');
     expect(view).toContain("const queueMode = state.filter === 'followups';");
     expect(view).toContain('function buildNextActionBlock(nextAction)');
     expect(view).not.toContain('buildFollowupsCard');

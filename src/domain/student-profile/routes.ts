@@ -179,6 +179,9 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
       active: c.req.query('active') === undefined ? undefined : c.req.query('active') === 'true',
       ownerId,
       staffScope,
+      sort: ['newest', 'oldest', 'status'].includes(c.req.query('sort') ?? '')
+        ? (c.req.query('sort') as 'newest' | 'oldest' | 'status')
+        : undefined,
       page,
       pageSize
     });

@@ -8,14 +8,14 @@ import { openStudentForm } from '../student-form.js';
 import { openStudentDelete } from '../student-delete.js';
 import { hueClass, hueDot } from '../staff-hue.js';
 import { session } from '../api.js';
-import { createStudentsSort } from './students-sort.js';
+import { createStudentsSort, loadStoredSort, storeSort, loadStoredView, storeView } from './students-sort.js';
 
 const local = {
   query: '',
   schoolId: '',
   tagId: '',
   ownerId: '',
-  sort: 'name',
+  sort: loadStoredSort() ?? (session.user?.role === 'therapist' ? 'newest' : 'name'),
   page: 1,
   pageSize: 20,
   schools: [],
@@ -172,24 +172,28 @@ export async function renderStudents(container, ctx) {
     }
   ];
 
-  if (isOffice()) {
+  const officeActionButtons = (s) => {
     const rowCircle = (iconName, label, onclick, danger = false) =>
       el('button', {
         class: `icon-circle${danger ? ' icon-circle--danger' : ''}`,
         type: 'button', title: label, 'aria-label': label,
         onclick: (e) => lockBtn(e.currentTarget, onclick)
       }, icon(iconName, 14));
+    return [
+      rowCircle('edit', 'ویرایش', () => openStudentForm({ student: s, onSaved: () => ctl.quietSync() })),
+      rowCircle('tag', 'برچسب‌ها', () => openRowTagEditor(s, ctl)),
+      rowCircle('target', 'هدف‌های شناختی', () => openRowFocusEditor(s)),
+      s.active
+        ? rowCircle('archive', 'انتقال به آرشیو — سابقهٔ پرونده حفظ می‌شود', () => archiveStudent(s))
+        : rowCircle('check', 'بازگشت به چرخهٔ فعال', () => activateStudent(s)),
+      rowCircle('trash', 'حذف کامل پرونده', () => openStudentDelete(s, { onDeleted: () => ctl.remove(s.id) }), true)
+    ];
+  };
+
+  if (isOffice()) {
     columns.push({
       key: 'actions', label: 'عملیات', align: 'end',
-      render: (s) => el('div', { class: 'cell-actions row-circles', role: 'group', 'aria-label': `اقدامات ${s.firstName} ${s.lastName}` },
-        rowCircle('edit', 'ویرایش', () => openStudentForm({ student: s, onSaved: () => ctl.quietSync() })),
-        rowCircle('tag', 'برچسب‌ها', () => openRowTagEditor(s, ctl)),
-        rowCircle('target', 'هدف‌های شناختی', () => openRowFocusEditor(s)),
-        s.active
-          ? rowCircle('archive', 'انتقال به آرشیو — سابقهٔ پرونده حفظ می‌شود', () => archiveStudent(s))
-          : rowCircle('check', 'بازگشت به چرخهٔ فعال', () => activateStudent(s)),
-        rowCircle('trash', 'حذف کامل پرونده', () => openStudentDelete(s, { onDeleted: () => ctl.remove(s.id) }), true)
-      )
+      render: (s) => el('div', { class: 'cell-actions row-circles', role: 'group', 'aria-label': `اقدامات ${s.firstName} ${s.lastName}` }, officeActionButtons(s))
     });
   }
 
@@ -210,14 +214,45 @@ export async function renderStudents(container, ctx) {
     } catch (err) { toastError(err); }
   }
 
-  const colCount = columns.length;
-  const thead = el('thead', {}, el('tr', {}, columns.map((c) => el('th', { scope: 'col', style: c.align ? { textAlign: c.align } : null }, c.label))));
+  const NUM_COL = { key: 'rownum', label: 'ردیف', align: 'center' };
+  const colCount = columns.length + 1;
+  const thead = el('thead', {}, el('tr', {}, [NUM_COL, ...columns].map((c) => el('th', { scope: 'col', style: c.align ? { textAlign: c.align } : null, dataset: { label: c.label } }, c.label))));
   const tbody = el('tbody');
   const table = el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, thead, tbody));
+  const cardZone = el('div', { class: 'stu-cards' });
   const legendZone = el('div', {});
   const pagerZone = el('div', {});
-  const tableZone = el('div', {}, legendZone, el('div', { class: 'card card__body--flush card--table cv-block' }, table, pagerZone));
+  const tableZone = el('div', {}, legendZone, el('div', { class: 'card card__body--flush card--table cv-block' }, table, cardZone, pagerZone));
   const countBadge = el('span', { class: 'badge badge--neutral' });
+  let filtersBtn = null;
+  let filtersCount = null;
+  let view = loadStoredView() ?? (window.matchMedia?.('(max-width: 640px)').matches ? 'card' : 'table');
+  const VIEW_META = [
+    { key: 'table', label: 'جدول' },
+    { key: 'card', label: 'کارت' },
+    { key: 'compact', label: 'فشرده' }
+  ];
+  const viewBtns = VIEW_META.map((v) => el('button', {
+    class: `chip chip--view${view === v.key ? ' is-active' : ''}`,
+    type: 'button', 'aria-pressed': String(view === v.key), title: `نمای ${v.label}`,
+    onclick: () => { view = v.key; storeView(view); renderTbody(result); }
+  }, v.label));
+  const viewToggle = el('div', { class: 'view-toggle', role: 'group', 'aria-label': 'نمای نمایش لیست' }, ...viewBtns);
+  function paintViewChrome() {
+    for (let i = 0; i < VIEW_META.length; i += 1) {
+      viewBtns[i].classList.toggle('is-active', view === VIEW_META[i].key);
+      viewBtns[i].setAttribute('aria-pressed', String(view === VIEW_META[i].key));
+    }
+    table.classList.toggle('table--compact', view === 'compact');
+    table.parentElement.classList.toggle('card--as-grid', view === 'card');
+  }
+  function paintFiltersToggle() {
+    if (!filtersBtn || !filtersCount) return;
+    const n = [local.schoolId, local.tagId, local.ownerId].filter(Boolean).length;
+    filtersCount.hidden = n === 0;
+    filtersCount.textContent = n > 0 ? fa(n) : '';
+    filtersBtn.classList.toggle('is-active', n > 0);
+  }
 
   const sortCtl = createStudentsSort({ local, hasFilter, countBadge, getResult: () => result, onSortChange: () => renderTbody(result) });
 
@@ -227,12 +262,15 @@ export async function renderStudents(container, ctx) {
       school_id: local.schoolId || undefined,
       tag_id: local.tagId || undefined,
       owner_id: local.ownerId || undefined,
+      sort: local.sort || undefined,
       page: local.page,
       page_size: local.pageSize
     })}`);
   }
 
-  function rowEl(s) {
+  function rowNumber(idx) { return ((result?.meta?.page ?? 1) - 1) * local.pageSize + idx + 1; }
+
+  function rowEl(s, idx = 0) {
     return el(
       'tr',
       {
@@ -250,26 +288,75 @@ export async function renderStudents(container, ctx) {
           location.hash = `#/students/${s.id}`;
         }
       },
+      el('td', { class: 'cell-rownum', style: { textAlign: 'center' }, 'aria-label': `ردیف ${fa(rowNumber(idx))}` }, fa(rowNumber(idx))),
       columns.map((c) =>
         el('td', { style: c.align ? { textAlign: c.align } : null, dataset: { label: c.label } }, c.render ? c.render(s) : s[c.key] ?? '—')
       )
     );
   }
 
+  function cardEl(s) {
+    return el('div', {
+      class: ['stu-card', 'is-clickable', s.ownerStaffId ? hueClass(s.ownerStaffId) : null].filter(Boolean).join(' ') || null,
+      dataset: { id: String(s.id) },
+      tabindex: '0',
+      onkeydown: (e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        location.hash = `#/students/${s.id}`;
+      },
+      onclick: (e) => {
+        if (e.target.closest('button, a, input, select, textarea, label, [role="button"]')) return;
+        location.hash = `#/students/${s.id}`;
+      }
+    },
+      el('div', { class: 'stu-card__head' },
+        el('div', { style: { minWidth: 0 } },
+          el('div', { class: 'cell-main' }, `${s.firstName} ${s.lastName}`),
+          s.grade ? el('div', { class: 'cell-sub' }, gradeLabel(s.grade)) : null),
+        statusBadge(s.active ? 'active' : 'inactive')
+      ),
+      el('div', { class: 'stu-card__row' },
+        s.caseStatus && CASE_STATUS_LABELS[s.caseStatus]
+          ? el('span', { class: 'badge badge--neutral', title: 'وضعیت پرونده' }, CASE_STATUS_LABELS[s.caseStatus])
+          : null,
+        s.ownerStaffId
+          ? el('span', { class: 'badge badge--accent', title: 'مسئول پرونده' }, hueDot(s.ownerStaffId, 8), ownerBadgeLabel(s.ownerStaffId))
+          : null,
+        (s.assessmentCount ?? 0) > 0
+          ? el('span', { class: 'badge badge--neutral', title: 'تعداد رویداد/گزارش ثبت‌شده' }, `رویداد: ${fa(s.assessmentCount)}`)
+          : null
+      ),
+      el('div', { class: 'cell-sub' }, `${schoolName(s.schoolId)}${classInfo(s) ? ` — ${classInfo(s)}` : ''}`),
+      s.guardianPhone
+        ? el('div', { class: 'stu-card__row' },
+            el('span', { class: 'cell-sub' }, s.guardianName ?? 'ولیّ'),
+            el('span', { dir: 'ltr', class: 'cell-sub' }, fa(s.guardianPhone)),
+            callBadge(s.guardianPhone, `تماس با ولیّ ${s.firstName} ${s.lastName} — ${fa(s.guardianPhone)}`))
+        : null,
+      tagChipsPreview(s.tags, 3),
+      isOffice() ? el('div', { class: 'stu-card__actions row-circles', role: 'group', 'aria-label': `اقدامات ${s.firstName} ${s.lastName}` }, officeActionButtons(s)) : null
+    );
+  }
+
+  function emptyBlock() {
+    return emptyState({
+      illo: hasFilter() ? null : illoStudents,
+      iconName: 'student',
+      title: hasFilter() ? 'نتیجه‌ای پیدا نشد' : (session.user?.role === 'therapist' ? 'هنوز دانش‌آموزی در لیست شما نیست' : 'هنوز دانش‌آموزی ثبت نشده'),
+      hint: hasFilter()
+        ? 'جستجو یا فیلتر را تغییر دهید.'
+        : (session.user?.role === 'therapist'
+          ? 'دانش‌آموزهای سپرده‌شده به شما یا دارای سابقهٔ جلسه این‌جا دیده می‌شوند — با «دانش‌آموز جدید برای من» پروندهٔ فعال بسازید.'
+          : 'اولین دانش‌آموز را با کد ملی معتبر اضافه کنید؛ پشت‌نوبتی‌ها در ماژول «لیست انتظار» ثبت می‌شوند.'),
+      actionLabel: hasFilter() || !canCreateStudent() ? undefined : 'دانش‌آموز جدید',
+      onAction: () => openStudentForm({ onSaved: () => ctl.quietSync() })
+    });
+  }
+
   function emptyRow() {
-    return el('tr', {}, el('td', { colspan: colCount, style: { padding: 'var(--sp-2)' } },
-      emptyState({
-        illo: hasFilter() ? null : illoStudents,
-        iconName: 'student',
-        title: hasFilter() ? 'نتیجه‌ای پیدا نشد' : (session.user?.role === 'therapist' ? 'هنوز دانش‌آموزی در لیست شما نیست' : 'هنوز دانش‌آموزی ثبت نشده'),
-        hint: hasFilter()
-          ? 'جستجو یا فیلتر را تغییر دهید.'
-          : (session.user?.role === 'therapist'
-            ? 'دانش‌آموزهای سپرده‌شده به شما یا دارای سابقهٔ جلسه این‌جا دیده می‌شوند — با «دانش‌آموز جدید برای من» پروندهٔ فعال بسازید.'
-            : 'اولین دانش‌آموز را با کد ملی معتبر اضافه کنید؛ پشت‌نوبتی‌ها در ماژول «لیست انتظار» ثبت می‌شوند.'),
-        actionLabel: hasFilter() || !canCreateStudent() ? undefined : 'دانش‌آموز جدید',
-        onAction: () => openStudentForm({ onSaved: () => ctl.quietSync() })
-      })));
+    return el('tr', {}, el('td', { colspan: colCount, style: { padding: 'var(--sp-2)' } }, emptyBlock()));
   }
 
   function paintLegend(rows) {
@@ -297,8 +384,17 @@ export async function renderStudents(container, ctx) {
     sortCtl.noteServerTotal(meta.total);
     sortCtl.paintCount(meta.total);
     sortCtl.syncTotalAll();
-    tbody.replaceChildren(...(rows.length ? rows.map((s) => rowEl(s)) : [emptyRow()]));
-    paintLegend(rows);
+    paintViewChrome();
+    if (view === 'card') {
+      tbody.replaceChildren();
+      legendZone.replaceChildren();
+      cardZone.replaceChildren(...(rows.length ? rows.map((s) => cardEl(s)) : [el('div', { style: { padding: 'var(--sp-2)' } }, emptyBlock())]));
+    } else {
+      cardZone.replaceChildren();
+      tbody.replaceChildren(...(rows.length ? rows.map((s, i) => rowEl(s, i)) : [emptyRow()]));
+      paintLegend(rows);
+    }
+    paintFiltersToggle();
 
     pagerZone.replaceChildren(
       ...(meta.totalPages > 1
@@ -324,9 +420,11 @@ export async function renderStudents(container, ctx) {
     }
   }
 
+  function viewZone() { return view === 'card' ? cardZone : tbody; }
+
   function ensureNonEmptyPaint() {
     setTimeout(() => {
-      if (!tbody.isConnected || tbody.querySelector('tr[data-id]')) return;
+      if (!tbody.isConnected || viewZone().querySelector('[data-id]')) return;
       if ((result?.meta?.page ?? 1) > 1) {
         local.page -= 1;
         refreshRows();
@@ -343,7 +441,7 @@ export async function renderStudents(container, ctx) {
       const list = result?.data ?? [];
       const idx = list.findIndex((r) => String(r.id) === String(s.id));
       if (idx >= 0) list[idx] = s;
-      const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(s.id))}"]`);
+      const old = viewZone().querySelector(`[data-id="${CSS.escape(String(s.id))}"]`);
       if (!old) { ctl.quietSync(); return; }
       if (!stillMatches) {
         if (result) {
@@ -358,7 +456,8 @@ export async function renderStudents(container, ctx) {
         ctl.quietSyncCount();
         return;
       }
-      const fresh = rowEl(s);
+      const rowIdx = (result.data ?? []).findIndex((r) => String(r.id) === String(s.id));
+      const fresh = view === 'card' ? cardEl(s) : rowEl(s, Math.max(0, rowIdx));
       old.replaceWith(fresh);
       flashNode(fresh);
     },
@@ -370,7 +469,7 @@ export async function renderStudents(container, ctx) {
           meta: { ...(result.meta ?? {}), total: Math.max(0, (result.meta?.total ?? 1) - 1) }
         };
       }
-      const old = tbody.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
+      const old = viewZone().querySelector(`[data-id="${CSS.escape(String(id))}"]`);
       if (old) { collapseRemove(old); ensureNonEmptyPaint(); }
       ctl.quietSyncCount();
     },
@@ -443,12 +542,23 @@ export async function renderStudents(container, ctx) {
   const activeTag = local.tagId ? local.tags.find((t) => t.id === local.tagId) : null;
   const tagFilter = local.tags.length > 0 ? buildTagDropdown() : null;
 
-  const toolbar = el('div', { class: 'toolbar' },
+  filtersCount = el('span', { class: 'badge badge--neutral stu-filter-count', hidden: true });
+  filtersBtn = el('button', {
+    class: 'btn btn--soft btn--sm toolbar__filters-toggle', type: 'button',
+    'aria-expanded': 'false', 'aria-controls': 'students-filters', title: 'فیلترهای مدرسه، مسئول و برچسب',
+    onclick: (e) => {
+      const open = filtersWrap.classList.toggle('is-open');
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+    }
+  }, icon('filter', 15), el('span', {}, 'فیلترها'), filtersCount);
+  const filtersWrap = el('div', { class: 'toolbar__filters', id: 'students-filters' }, schoolSel, ownerChips, tagFilter);
+
+  const toolbar = el('div', { class: 'toolbar toolbar--students' },
     searchInput,
-    schoolSel,
+    viewToggle,
+    filtersBtn,
+    filtersWrap,
     sortCtl.sortSel,
-    ownerChips,
-    tagFilter,
     el('div', { class: 'spacer' }),
     canCreateStudent()
       ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => openStudentForm({ onSaved: () => ctl.quietSync() }) }, icon('plus', 16), isOffice() ? 'دانش‌آموز جدید' : 'دانش‌آموز جدید برای من')

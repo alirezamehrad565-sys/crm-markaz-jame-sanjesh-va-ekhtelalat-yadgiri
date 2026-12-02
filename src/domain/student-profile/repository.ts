@@ -192,7 +192,16 @@ export function studentSearchQuery(filters: {
   active?: boolean;
   ownerId?: string;
   staffScope?: string;
+  sort?: 'name' | 'newest' | 'oldest' | 'status';
 }): { sql: string; params: unknown[] } {
+  const sort = filters.sort === 'newest' || filters.sort === 'oldest' || filters.sort === 'status' ? filters.sort : 'name';
+  const orderBy = sort === 'newest'
+    ? 'ORDER BY s.created_at DESC, s.last_name, s.first_name'
+    : sort === 'oldest'
+      ? 'ORDER BY s.created_at ASC, s.last_name, s.first_name'
+      : sort === 'status'
+        ? 'ORDER BY s.active DESC, s.last_name, s.first_name'
+        : 'ORDER BY s.last_name, s.first_name';
   const conditions: string[] = [];
   const params: unknown[] = [];
   if (filters.query) {
@@ -239,7 +248,7 @@ export function studentSearchQuery(filters: {
                  ${STUDENT_WAIT_PROJECTION}
                  ${STUDENT_OWNER_PROJECTION}
             FROM students s
-            LEFT JOIN classes c ON c.id = s.class_id ${where} ORDER BY s.last_name, s.first_name LIMIT ? OFFSET ?`,
+            LEFT JOIN classes c ON c.id = s.class_id ${where} ${orderBy} LIMIT ? OFFSET ?`,
     params
   };
 }

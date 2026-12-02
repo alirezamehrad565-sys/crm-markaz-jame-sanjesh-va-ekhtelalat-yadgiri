@@ -29,18 +29,18 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   });
 
   test('لمس: کنترل‌های فونت‌ریز scoped (sess-note/ot-skill) هم 16px روی لمس', () => {
-    const tail = views.slice(-14000);
+    const tail = views.slice(-18000);
     expect(tail).toMatch(/\.sess-note__actions \.select[^}]*font-size:\s*16px/);
     expect(tail).toMatch(/\.ot-skill__prompt \.select[^}]*font-size:\s*16px/);
   });
 
   test('لمس: wgrid__cell ≥24px (WCAG 2.5.8 AA — موبایل قبلاً 14px بود)', () => {
-    const tail = views.slice(-14000);
+    const tail = views.slice(-18000);
     expect(tail).toMatch(/\.wgrid__cell\s*\{\s*height:\s*2[4-9]px/);
   });
 
   test('لمس: exb-dom__chev ≥24px (موبایل قبلاً 18px بود)', () => {
-    const tail = views.slice(-14000);
+    const tail = views.slice(-18000);
     expect(tail).toMatch(/\.exb-dom__chev\s*\{\s*width:\s*(2[4-9]|3\d)px[^}]*height:\s*(2[4-9]|3\d)px/);
   });
 
@@ -52,7 +52,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   });
 
   test('نسخه: سو 1.19.0 — قفل هم‌نسخه‌ای bump با انتشار (برچسب نسخهٔ سایدبار)', () => {
-    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.27.118'/);
+    expect(readFileSync(join(__dirname, '../core/version.ts'), 'utf8')).toMatch(/APP_VERSION = '1.27.119'/);
   });
 
   test('۱.۱۹.۰ — روز کاری: جریان پیوسته (هیچ اکشنی کل نما را re-render نمی‌کند)', () => {
@@ -147,7 +147,7 @@ describe('گیت ممیزی UI/UX Pro Max (uupm.cc) — 1.09.0', () => {
   test('۱.۲۷.۷۱ — پروفایل کلاسیک: اقدام کلیدی برچسب روشن دارد و حذف/معلم‌ها سیم‌کشی مستقیم‌اند', () => {
     const profile = readFileSync(join(__dirname, '../../public/assets/js/views/student-profile.js'), 'utf8');
     expect(profile).toMatch(/'اقدامات پرونده/);
-    expect(profile).toMatch(/profile-actions__row/);
+    expect(profile).toMatch(/profile-head__actions/);
     expect(profile).toMatch(/lockBtn\(e\.currentTarget, onclick\)/);
     expect(profile).toMatch(/openStudentDelete\(student/);
     expect(profile).toMatch(/openTeacherManager\(student/);

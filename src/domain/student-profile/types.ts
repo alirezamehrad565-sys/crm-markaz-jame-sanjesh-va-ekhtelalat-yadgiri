@@ -149,6 +149,7 @@ export interface StudentSearchFilters {
   active?: boolean;
   ownerId?: string;
   staffScope?: string;
+  sort?: 'name' | 'newest' | 'oldest' | 'status';
   page: number;
   pageSize: number;
 }

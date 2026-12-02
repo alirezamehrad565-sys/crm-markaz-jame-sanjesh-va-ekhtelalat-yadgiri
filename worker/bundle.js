@@ -28869,6 +28869,8 @@ function studentTextCondition(query, p) {
 }
 __name(studentTextCondition, "studentTextCondition");
 function studentSearchQuery(filters) {
+  const sort = filters.sort === "newest" || filters.sort === "oldest" || filters.sort === "status" ? filters.sort : "name";
+  const orderBy = sort === "newest" ? "ORDER BY s.created_at DESC, s.last_name, s.first_name" : sort === "oldest" ? "ORDER BY s.created_at ASC, s.last_name, s.first_name" : sort === "status" ? "ORDER BY s.active DESC, s.last_name, s.first_name" : "ORDER BY s.last_name, s.first_name";
   const conditions = [];
   const params = [];
   if (filters.query) {
@@ -28915,7 +28917,7 @@ function studentSearchQuery(filters) {
                  ${STUDENT_WAIT_PROJECTION}
                  ${STUDENT_OWNER_PROJECTION}
             FROM students s
-            LEFT JOIN classes c ON c.id = s.class_id ${where} ORDER BY s.last_name, s.first_name LIMIT ? OFFSET ?`,
+            LEFT JOIN classes c ON c.id = s.class_id ${where} ${orderBy} LIMIT ? OFFSET ?`,
     params
   };
 }
@@ -29433,7 +29435,8 @@ function createStudentProfileService(deps) {
         tagId: filters.tagId,
         active: filters.active,
         ownerId: filters.ownerId,
-        staffScope: filters.staffScope
+        staffScope: filters.staffScope,
+        sort: filters.sort
       });
       const limit = filters.pageSize;
       const offset = (filters.page - 1) * filters.pageSize;
@@ -30250,6 +30253,7 @@ function registerRoutes3(app, service) {
       active: c.req.query("active") === void 0 ? void 0 : c.req.query("active") === "true",
       ownerId,
       staffScope,
+      sort: ["newest", "oldest", "status"].includes(c.req.query("sort") ?? "") ? c.req.query("sort") : void 0,
       page: page2,
       pageSize
     });
@@ -43402,7 +43406,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.118";
+var APP_VERSION = "1.27.119";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts

@@ -2,6 +2,26 @@ import { api, qs } from '../api.js';
 import { fa } from '../format.js';
 import { el } from '../ui.js';
 
+const SORT_STORE_KEY = 'cs.students.sort';
+const VIEW_STORE_KEY = 'cs.students.view';
+const SORT_KEYS = ['name', 'newest', 'oldest', 'status'];
+
+export function loadStoredSort() {
+  try {
+    const v = localStorage.getItem(SORT_STORE_KEY);
+    return SORT_KEYS.includes(v) ? v : null;
+  } catch { return null; }
+}
+export function storeSort(v) {
+  try { localStorage.setItem(SORT_STORE_KEY, v); } catch { /* قفل مرورگر */ }
+}
+export function loadStoredView() {
+  try { return localStorage.getItem(VIEW_STORE_KEY); } catch { return null; }
+}
+export function storeView(v) {
+  try { localStorage.setItem(VIEW_STORE_KEY, v); } catch { /* قفل مرورگر */ }
+}
+
 export function createStudentsSort({ local, hasFilter, countBadge, getResult, onSortChange }) {
   let totalAll = null;
 
@@ -42,7 +62,7 @@ export function createStudentsSort({ local, hasFilter, countBadge, getResult, on
       .catch(() => {});
   }
 
-  const sortSel = el('select', { class: 'select', 'aria-label': 'مرتب‌سازی', onchange: (e) => { local.sort = e.target.value; onSortChange(); } },
+  const sortSel = el('select', { class: 'select', 'aria-label': 'مرتب‌سازی کل رکوردها', onchange: (e) => { local.sort = e.target.value; storeSort(local.sort); onSortChange(); } },
     el('option', { value: 'name', selected: local.sort === 'name' }, 'نام'),
     el('option', { value: 'newest', selected: local.sort === 'newest' }, 'جدیدترین'),
     el('option', { value: 'oldest', selected: local.sort === 'oldest' }, 'قدیمی‌ترین'),

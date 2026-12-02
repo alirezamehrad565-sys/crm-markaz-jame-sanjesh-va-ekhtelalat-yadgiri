@@ -11,11 +11,11 @@ describe('رفع باگ دکمهٔ خروجی — حالت خالی اکشن‌�
   it('بن‌بست toast حذف شد؛ مودال پیش‌نیاز با مسیر اقدام جایگزین است', () => {
     expect(view).not.toContain('مسیر مداخله‌ای ثبت نشده');
     expect(view).toContain('پیش‌نیاز گزارش: مسیر مداخله');
-    expect(view).toContain("'رفتن به تفسیر بالینی'");
+    expect(view).toContain("'رفتن به حالت کار داستان'");
   });
 
   it('اقدام = دیپ‌لینک تب تفسیر بالینی، نه دستور بی‌مقصد', () => {
-    expect(view).toContain("location.hash = `#/students/${id}?tab=clinical`");
+    expect(view).toContain("location.hash = `#/students/${id}?tab=story&mode=work`");
   });
 
   it('شکل پاسخ فهرست مسیرها گارد شده است (data ?? [] و Array.isArray)', () => {

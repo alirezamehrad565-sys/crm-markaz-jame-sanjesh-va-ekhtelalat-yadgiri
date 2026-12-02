@@ -45,13 +45,13 @@ describe('موج ۲ — کلاینت', () => {
     expect(view).toContain('if (!upcoming && missingReports.length === 0 && !openFollowup) return null;');
     expect(view).toContain("'معلقی نیست — گزارش جلسات و پیگیری‌های این پرونده به‌روز است.'");
     expect(view).toContain('ادامه از جلسهٔ قبل — ');
-    expect(view).toContain('el(\'div\', { class: \'card__body\' },\n          buildSessionSheet(),');
+    expect(view).toContain('...(sheet ? [sheet] : []),');
   });
 
   it('لندینگ نقش‌محور کلاسیک — دیپ‌لینک ?tab=/?filter= محترم؛ followups به فیلتر تاریخچه می‌رود (۱.۲۷.۷۱ — بازگشت به قرارداد ۱.۲۷.۵۷)', () => {
     expect(view).toContain('const isProfileOwner = () =>');
     expect(view).toContain("const requestedTab = ctx.query?.tab;");
-    expect(view).toContain("selectTab(requestedTab === 'followups' ? 'timeline' : (knownTabs.includes(requestedTab) ? requestedTab : 'info'));");
+    expect(view).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
     expect(view).not.toContain('computeDeskState');
     expect(view).not.toContain('STATION_ORDER');
     expect(view).not.toContain('landing.drawer');

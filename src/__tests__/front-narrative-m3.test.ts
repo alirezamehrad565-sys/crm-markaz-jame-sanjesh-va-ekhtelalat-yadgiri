@@ -30,10 +30,10 @@ describe('POLISH-3 M3 — روایت بالینی', () => {
 
   test('پروفایل: بخش روایت هم‌تراز تفسیر بالینی در مرجع + دیپ‌لینک + chunk تنبل (۱.۲۷.۵۸)', () => {
     const profile = read('public/assets/js/views/student-profile.js');
-    expect(profile).toContain("{ key: 'narrative', label: 'روایت بالینی', icon: 'book', onSelect: selectTab }");
-    expect(profile).toContain("{ key: 'narrative', when: () => canSeeClinical");
-    expect(profile).toContain("selectTab(requestedTab === 'followups' ? 'timeline' : (knownTabs.includes(requestedTab) ? requestedTab : 'info'));");
-    expect(profile).toContain('narrative: renderNarrativeTabContent');
+    expect(profile).toContain("'نمایش — از فرضیه تا نتیجه'");
+    expect(profile).toContain("{ key: 'games', when: () => canSeeGames");
+    expect(profile).toContain("selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');");
+    expect(profile).toContain('story: buildStoryTab');
     expect(profile).toContain("import('../student-narrative.js')");
   });
 

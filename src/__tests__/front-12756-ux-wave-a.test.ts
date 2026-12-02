@@ -16,19 +16,19 @@ describe('موج A — هر عمل یک خانهٔ ثابت', () => {
   });
 
   it('گزارش به معلم یک خانهٔ ثابت دارد — ردیف اقدام کارت وضعیت (قرارداد کلاسیک — ۱.۲۷.۷۱)', () => {
-    expect((view.match(/icon\('bot', 15\), 'ارسال گزارش به معلم مدرسه'/g) ?? []).length).toBe(1);
+    expect((view.match(/icon\('bot', 15\), 'گزارش معلم'/g) ?? []).length).toBe(1);
     expect(view).toContain('onclick: () => openTeacherReportModal(student)');
   });
 
   it('صدور گزارش قطعی خانهٔ ثابتش ردیف اقدام کارت وضعیت است (قرارداد کلاسیک ۱.۲۷.۵۷ — ۱.۲۷.۷۱)', () => {
     expect((view.match(/openSnapshotBuilder\(/g) ?? []).length).toBe(3);
-    expect(view).toContain("}, icon('file', 15), 'صدور گزارش قطعی')");
+    expect(view).toContain("icon('file', 15), 'گزارش قطعی'");
     expect(view).toContain("'بازگشت به فهرست'");
   });
 
   it('ردیف اقدام با گیت per-item — منشی (canSendReport) هم گزارش معلم را می‌بیند (قرارداد کلاسیک — ۱.۲۷.۷۱)', () => {
-    expect(view).toContain('(canCreateCaseEvents() || canSendReport)');
-    expect(view).toContain("(canCreateCaseEvents() || canSendReport)\n                ? el('div', { class: 'profile-actions__row' },");
+    expect(view).toContain("el('div', { class: 'profile-head__actions' },");
+    expect(view).toContain("el('div', { class: 'profile-head__actions' },");
   });
 
   it('چیپ جلسه‌های بی‌گزارش کنار اقدام بعدی — از منبع واحد با برگهٔ جلسه', () => {

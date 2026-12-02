@@ -12,17 +12,17 @@ describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی من
   it('پوستهٔ کلاسیک — هیچ فلگ برگشت و ابزارک کارگاهی باقی نیست (۱.۲۷.۷۱)', () => {
     expect(view).not.toContain("localStorage.getItem('cs.profile.shell')");
     expect(view).not.toContain("const isWorkshop = shellMode === 'workshop';");
-    expect(view).toContain('function buildStatusCard()');
+    expect(view).toContain('function buildProfileHeader()');
     for (const sym of ['buildHubSticky', 'hubStickyEl', 'hub__sticky', 'hub-today', 'hub-flash', 'workbar'])
       expect(view).not.toContain(sym);
   });
 
   it('تب کلاسیک ui.tabs: بالینی هم تب است — setActive در selectTab صریح است (۱.۲۷.۷۱)', () => {
-    expect(view).toContain("let tabBar = tabs(tabItems(), 'info');");
-    expect(view).toContain("{ key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab },");
+    expect(view).toContain("let tabBar = tabs(segItems(), 'story');");
+    expect(view).toContain("{ key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },");
     expect(view).not.toContain("key === 'clinical') {");
     expect(view).not.toContain('hub-flash');
-    expect(view).toMatch(/selectTab\(key[^)]*\)\s*\{[\s\S]*?tabBar\.setActive\(key\);/);
+    expect(view).toMatch(/selectTab\(key[^)]*\)\s*\{[\s\S]*?tabBar\.setActive\(activeTabKey\);/);
   });
 
   it('برگهٔ جلسه در قرارداد کلاسیک داخل کارت اطلاعات پایه است (بدون تب «امروز»)', () => {
@@ -42,9 +42,9 @@ describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی من
   });
 
   it('selectTab مقصد صریح دارد — ظرف مشترک content با fallback کامل (۱.۲۷.۷۱)', () => {
-    expect(view).toContain('const desc = profileTabs.resolve(key, ctx);');
+    expect(view).toContain('const desc = profileTabs.resolve(activeTabKey, ctx);');
     expect(view).toContain('if (desc) { desc.mount(content, ctx); return; }');
-    expect(view).toContain('(renderer ?? renderInfoTab)(content);');
+    expect(view).toContain('(renderer ?? buildStoryTab)(content);');
     expect(view).not.toContain('const refRoot =');
     expect(view).not.toContain('resolveWorkshopLanding');
   });

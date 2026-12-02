@@ -558,7 +558,8 @@ export function createStudentProfileService(deps: StudentProfileDeps): StudentPr
         tagId: filters.tagId,
         active: filters.active,
         ownerId: filters.ownerId,
-        staffScope: filters.staffScope
+        staffScope: filters.staffScope,
+        sort: filters.sort
       });
       const limit = filters.pageSize;
       const offset = (filters.page - 1) * filters.pageSize;

@@ -243,114 +243,310 @@ export async function renderStudentProfile(container, ctx) {
     );
   }
 
-  function buildStatusCard() {
+  function buildProfileHeader() {
     const nextActionBlock = auxDone ? buildNextActionBlock(timeline.nextAction) : null;
+    const identity = el('div', { class: 'profile-id', id: 'profile-identity', hidden: true });
+    identity.replaceChildren(buildIdentityCard());
+    const idBtn = el('button', {
+      class: 'btn btn--soft btn--sm', type: 'button',
+      'aria-expanded': 'false', 'aria-controls': 'profile-identity', title: 'مشخصات کامل، هدف‌ها، برچسب‌ها و اقدامات پرونده',
+      onclick: (e) => {
+        const open = identity.hidden;
+        identity.hidden = !open;
+        e.currentTarget.setAttribute('aria-expanded', String(open));
+        if (open) identity.scrollIntoView({ block: 'nearest' });
+      }
+    }, icon('user', 15), 'مشخصات کامل');
+    return el('div', { class: 'profile-head' },
+      el('div', { class: 'profile-head__row' },
+        el('div', { class: 'avatar-lg' }, student.firstName.charAt(0)),
+        el('div', { class: 'profile-head__main' },
+          el('h2', { class: 'profile-head__name' }, `${student.firstName} ${student.lastName}`),
+          el('div', { class: 'profile-head__badges' },
+            statusBadge(student.active ? 'active' : 'inactive'),
+            student.gender ? statusBadge(student.gender) : null,
+            student.grade ? el('span', { class: 'badge badge--neutral' }, gradeLabel(student.grade)) : null,
+            pathwayChip(student.pathway),
+            canEditPathway(student)
+              ? el('button', {
+                  class: 'btn btn--ghost btn--sm',
+                  style: { padding: 'var(--sp-1) var(--sp-2)' },
+                  title: 'تغییر مسیر پرونده — حالت «کار» داستان بر همین اساس شاخه می‌خورد',
+                  onclick: () => openPathwayModal(student, onPathwaySaved)
+                }, icon('edit', 13), 'مسیر')
+              : null,
+            auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0
+              ? el('span', { class: 'badge badge--primary', title: 'مرحلهٔ جاری پرونده — از فصل‌بندی تاریخچه' },
+                  `مرحلهٔ جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}`)
+              : null,
+            student.ownerName
+              ? el('span', { class: 'badge badge--accent', title: 'مسئول پرونده — سپردن رسمی پرونده به درمانگر' }, `مسئول: ${student.ownerName}`)
+              : null,
+            student.specialNeedType
+              ? el('span', { class: `badge badge--${student.specialNeedSeverity === 'severe' ? 'error' : 'warning'}`, title: 'نیاز ویژهٔ شناسایی‌شده' },
+                  SPECIAL_NEED_TYPE_LABELS[student.specialNeedType] ?? student.specialNeedType)
+              : null,
+            el('span', { class: 'cell-sub' }, `مدرسه: ${schoolName(student.schoolId) ?? '—'}${student.className ? ` — ${student.className}` : ''}`)
+          )
+        )
+      ),
+      el('div', { class: 'profile-head__actions' },
+        canCreateCaseEvents()
+          ? el('button', { class: 'btn btn--primary btn--sm', onclick: () => openCaseEventForm({ student, onSaved: onCaseEventSaved }) }, icon('plus', 15), 'ثبت رویداد پرونده')
+          : null,
+        canCreateCaseEvents() ? baleSendMenu() : null,
+        canSendReport
+          ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openTeacherReportModal(student) }, icon('bot', 15), 'گزارش معلم')
+          : null,
+        canSendReport
+          ? el('button', { class: 'btn btn--soft btn--sm', onclick: () => openSnapshotBuilder() }, icon('file', 15), 'گزارش قطعی')
+          : null,
+        idBtn
+      ),
+      auxDone && (nextActionBlock || missingReportAppts().length > 0)
+        ? el('div', { class: 'profile-head__next' },
+            nextActionBlock,
+            missingReportAppts().length > 0
+              ? el('button', {
+                  class: 'chip', type: 'button',
+                  title: 'ثبت گزارش برای قدیمی‌ترین جلسهٔ بی‌گزارش',
+                  onclick: () => { const m = missingReportAppts()[0]; openCaseEventForm({ student, appointmentId: m.appointmentId, previousEventRef: previousSessionEvent(m.appointmentId), onSaved: onCaseEventSaved }); }
+                }, icon('file', 13), `${fa(missingReportAppts().length)} جلسهٔ بی‌گزارش`)
+              : null)
+        : null,
+      identity
+    );
+  }
+
+  function buildIdentityCard() {
+    const focusBadges = studentFocus.length > 0
+      ? el('div', { class: 'profile-tags__list' }, studentFocus.map((f) =>
+          el('span', { class: 'tag-chip', title: 'هدف شناختی پروفایل' }, icon('target', 12), f.fa)))
+      : el('span', { class: 'cell-sub' }, 'بدون هدف شناختی — برای پیشنهاد هدفمند کارت در «ارسال تمرین»، هدف‌ها را انتخاب کنید.');
+    const focusRow = el('div', { class: 'profile-tags' },
+      focusBadges,
+      canManageTags
+        ? el('button', {
+            class: 'btn btn--soft btn--sm',
+            onclick: () => openFocusEditor({ student, onSaved: onFocusSaved })
+          }, icon('target', 15), studentFocus.length === 0 ? 'افزودن هدف' : 'ویرایش هدف‌ها')
+        : null
+    );
+
+    const tagsRow = el('div', { class: 'profile-tags' },
+      el('div', { class: 'profile-tags__list' },
+        studentTags.length === 0
+          ? el('span', { class: 'cell-sub' }, 'بدون برچسب — برای دسته‌بندی بر اساس نوع اختلال، پایه و نوع مدرسه برچسب اضافه کنید.')
+          : studentTags.map((t) => tagChip(t))
+      ),
+      canManageTags
+        ? el('button', {
+            class: 'btn btn--soft btn--sm',
+            onclick: () => openTagEditor({
+              student,
+              tags: allTags,
+              current: studentTags,
+              canCreateTag: session.user?.role === 'manager',
+              onSaved: onTagsSaved
+            })
+          }, icon('tag', 15), studentTags.length === 0 ? 'افزودن برچسب' : 'ویرایش برچسب‌ها')
+        : null
+    );
+
     return el('div', { class: 'card' },
+      el('div', { class: 'card__head' },
+        el('div', { class: 'card__title' }, 'مشخصات کامل پرونده'),
+        buildCardCircles()
+      ),
       el('div', { class: 'card__body' },
-        el('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--sp-4)', flexWrap: 'wrap' } },
-          el('div', { class: 'avatar-lg' }, student.firstName.charAt(0)),
-          el('div', { style: { flex: 1, minWidth: 0 } },
-            el('h2', { style: { marginBottom: 'var(--sp-2)' } }, `${student.firstName} ${student.lastName}`),
-            el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' } },
-              statusBadge(student.active ? 'active' : 'inactive'),
-              student.gender ? statusBadge(student.gender) : null,
-              student.grade ? el('span', { class: 'badge badge--neutral' }, gradeLabel(student.grade)) : null,
-              pathwayChip(student.pathway),
-              canEditPathway(student)
-                ? el('button', {
-                    class: 'btn btn--ghost btn--sm',
-                    style: { padding: 'var(--sp-1) var(--sp-2)' },
-                    title: 'تغییر مسیر پرونده — تب تفسیر بالینی بر همین اساس شاخه می‌خورد',
-                    onclick: () => openPathwayModal(student, onPathwaySaved)
-                  }, icon('edit', 13), 'مسیر')
-                : null,
-              auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0
-                ? el('span', { class: 'badge badge--primary', title: 'فصل جاری پرونده — از فصل‌بندی تاریخچه' },
-                    `فصل جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}`)
-                : null,
-              student.ownerName
-                ? el('span', { class: 'badge badge--accent', title: 'مسئول پرونده — سپردن رسمی پرونده به درمانگر' }, `مسئول پرونده: ${student.ownerName}`)
-                : null,
-              student.specialNeedType
-                ? el('span', { class: `badge badge--${student.specialNeedSeverity === 'severe' ? 'error' : 'warning'}`, title: 'نیاز ویژهٔ شناسایی‌شده' },
-                    SPECIAL_NEED_TYPE_LABELS[student.specialNeedType] ?? student.specialNeedType)
-                : null,
-              el('span', { class: 'cell-sub' }, `مدرسه: ${schoolName(student.schoolId) ?? '—'}${student.className ? ` — ${student.className}` : ''}`)
-            )
-          ),
-          buildCardCircles()
+        el('div', { class: 'info-list' },
+          row('کد ملی', el('span', { dir: 'ltr' }, isPlaceholderNid(student.nationalId) ? '— (ثبت نشده)' : fa(student.nationalId))),
+          row('تاریخ تولد', student.birthDate ? formatStoredJalaliNumeric(student.birthDate) : '—'),
+          row('مدرسه', schoolName(student.schoolId) ?? '—'),
+          row('کلاس', student.className
+            ? el('span', { class: 'cell-phone' },
+                el('span', {}, student.teacherName
+                  ? `${student.className} — معلم: ${student.teacherName}`
+                  : student.className),
+                student.teacherPhone
+                  ? callBadge(student.teacherPhone, `تماس با معلم ${student.teacherName} — ${fa(student.teacherPhone)}`)
+                  : null)
+            : '—'),
+          row('نام ولی', student.guardianName ?? '—'),
+          row('نسبت ولی', relationLabel(student.guardianRelation)),
+          row('تلفن ولی', student.guardianPhone
+            ? el('span', { class: 'cell-phone' },
+                el('span', { dir: 'ltr' }, fa(student.guardianPhone)),
+                callBadge(student.guardianPhone, `تماس با ولیّ ${student.firstName} ${student.lastName} — ${fa(student.guardianPhone)}`))
+            : '—'),
+          row('تاریخ ثبت', formatJalaliNumeric((student.createdAt || '').slice(0, 10)))
         ),
-          auxDone
-          ? el('div', { class: 'profile-actions' },
-              nextActionBlock,
-              missingReportAppts().length > 0
-                ? el('button', {
-                    class: 'chip', type: 'button',
-                    title: 'ثبت گزارش برای قدیمی‌ترین جلسهٔ بی‌گزارش',
-                    onclick: () => { const m = missingReportAppts()[0]; openCaseEventForm({ student, appointmentId: m.appointmentId, previousEventRef: previousSessionEvent(m.appointmentId), onSaved: onCaseEventSaved }); }
-                  }, icon('file', 13), `${fa(missingReportAppts().length)} جلسهٔ بی‌گزارش`)
-                : null,
-              (canCreateCaseEvents() || canSendReport)
-                ? el('div', { class: 'profile-actions__row' },
-                    canCreateCaseEvents()
-                      ? el('button', {
-                          class: 'btn btn--primary btn--sm',
-                          onclick: () => openCaseEventForm({ student, onSaved: onCaseEventSaved })
-                        }, icon('plus', 15), 'ثبت رویداد پرونده')
-                      : null,
-                    canCreateCaseEvents()
-                      ?
-                        baleSendMenu()
-                      : null,
-                    canSendReport
-                      ? el('button', {
-                          class: 'btn btn--soft btn--sm',
-                          onclick: () => openTeacherReportModal(student)
-                        }, icon('bot', 15), 'ارسال گزارش به معلم مدرسه')
-                      : null,
-                    canSendReport
-                      ? el('button', {
-                          class: 'btn btn--soft btn--sm',
-                          onclick: () => openSnapshotBuilder()
-                        }, icon('file', 15), 'صدور گزارش قطعی')
-                      : null
-                  )
-                : null,
-              canManageCase ? buildOwnerEditor(student, onOwnerSaved) : null
-            )
-          : null
+        el('div', { style: { marginTop: 'var(--sp-4)' } }, focusRow),
+        el('div', { style: { marginTop: 'var(--sp-4)' } }, tagsRow),
+        buildSpecialNeedBlock(student, canManageCase, container, ctx),
+        el('div', {
+          class: 'card',
+          style: { marginTop: 'var(--sp-4)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', flexWrap: 'wrap' }
+        },
+          el('div', {},
+            el('div', { class: 'card__title', style: { fontSize: '14px', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' } }, icon('school', 16), 'تاریخچهٔ تحصیلی'),
+            el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'سابقهٔ سال‌به‌سال: کجا درس خوانده، سطح هر سال و توضیحات')
+          ),
+          el('button', {
+            class: 'btn btn--soft btn--sm',
+            onclick: () => openEducationHistory(student)
+          }, icon('eye', 15), 'مشاهده / مدیریت')
+        ),
+        renderTeachersCard(student, container, ctx),
+        canManageCase ? el('div', { style: { marginTop: 'var(--sp-4)' } }, buildOwnerEditor(student, onOwnerSaved)) : null
       )
     );
   }
 
   const content = el('div', {});
-  let activeTabKey = 'info';
+  let activeTabKey = 'story';
 
   const profileTabs = createProfileRegistry([
-    { key: 'clinical', when: () => canSeeClinical, mount: (box) => renderClinicalTabContent(box) },
-    { key: 'narrative', when: () => canSeeClinical, mount: (box) => renderNarrativeTabContent(box) },
     { key: 'games', when: () => canSeeGames, mount: (box) => renderGamesTabContent(box) }
   ]);
 
 
+  function normalizeTab(key) {
+    const map = { info: 'story', clinical: 'story', narrative: 'story', timeline: 'story', games: 'story', sessions: 'sessions', exercises: 'sessions', comms: 'comms' };
+    return map[key ?? 'story'] ?? 'story';
+  }
+
   function selectTab(key, { silent = false } = {}) {
-    activeTabKey = key;
-    tabBar.setActive(key);
+    activeTabKey = normalizeTab(key);
+    tabBar.setActive(activeTabKey);
     if (!silent) content.replaceChildren(skeletonState('list', 4));
-    if (!auxDone) { pendingTab = key; return; }
-    const desc = profileTabs.resolve(key, ctx);
+    if (!auxDone) { pendingTab = activeTabKey; return; }
+    const desc = profileTabs.resolve(activeTabKey, ctx);
     if (desc) { desc.mount(content, ctx); return; }
     const renderer = {
-      info: renderInfoTab,
-      clinical: renderClinicalTabContent,
-      timeline: renderTimelineTab,
-      sessions: renderSessionsTab,
-      comms: renderCommsTab,
-      exercises: renderExercisesTabContent,
-      games: renderGamesTabContent,
-      narrative: renderNarrativeTabContent
-    }[key];
-    (renderer ?? renderInfoTab)(content);
+      story: buildStoryTab,
+      sessions: renderSessionsSegment,
+      comms: renderCommsTab
+    }[activeTabKey];
+    (renderer ?? buildStoryTab)(content);
+  }
+
+  function buildStoryTab(box) {
+    const MODE_KEY = 'cs.profile.storyMode';
+    let mode = 'view';
+    try { if (localStorage.getItem(MODE_KEY) === 'work') mode = 'work'; } catch { /* قفل مرورگر */ }
+    if (ctx.query?.mode === 'work' || ctx.query?.mode === 'view') mode = ctx.query.mode;
+    const storyBox = el('div', {});
+    const workBox = el('div', {});
+    let workMounted = false;
+    let storyMounted = false;
+    const modeRow = el('div', { class: 'story-mode', role: 'group', 'aria-label': 'حالت داستان پرونده' },
+      el('button', {
+        class: `chip${mode === 'view' ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(mode === 'view'),
+        title: 'روایت فقط‌خواندنی پرونده — برای گفت‌وگو با خانواده و مدرسه',
+        onclick: () => setMode('view')
+      }, icon('book', 14), 'نمایش — از فرضیه تا نتیجه'),
+      el('button', {
+        class: `chip${mode === 'work' ? ' is-active' : ''}`, type: 'button', 'aria-pressed': String(mode === 'work'),
+        title: 'ابزارهای تفسیر بالینی روی همان ستون فقرات',
+        onclick: () => setMode('work')
+      }, icon('brain', 14), 'کار — ابزار تفسیر بالینی')
+    );
+    const modeBtnView = modeRow.children[0];
+    const modeBtnWork = modeRow.children[1];
+
+    function setMode(next) {
+      mode = next;
+      try { localStorage.setItem(MODE_KEY, next); } catch { /* قفل مرورگر */ }
+      modeBtnView.classList.toggle('is-active', next === 'view');
+      modeBtnView.setAttribute('aria-pressed', String(next === 'view'));
+      modeBtnWork.classList.toggle('is-active', next === 'work');
+      modeBtnWork.setAttribute('aria-pressed', String(next === 'work'));
+      paintMode();
+    }
+    function paintMode() {
+      storyBox.style.display = mode === 'view' ? '' : 'none';
+      workBox.style.display = mode === 'work' ? '' : 'none';
+      if (mode === 'view' && !storyMounted) { storyMounted = true; renderNarrativeTabContent(storyBox); }
+      if (mode === 'work' && !workMounted) { workMounted = true; renderClinicalTabContent(workBox); }
+    }
+
+    const chapters = Array.isArray(timeline.meta?.chapters) ? timeline.meta.chapters : [];
+    const rail = chapters.length > 0
+      ? el('div', { class: 'story-rail', role: 'group', 'aria-label': 'مراحل پرونده' },
+          ...chapters.map((ch, i) => {
+            const isCurrent = i === chapters.length - 1;
+            return el('button', {
+              class: `chip story-rail__step${isCurrent ? ' is-active' : ''}`,
+              type: 'button',
+              ...(isCurrent ? { 'aria-current': 'step' } : {}),
+              title: `${chapterLabelOf(ch)} — نمایش ثبت‌های تاریخچه`,
+              onclick: () => openRecords()
+            }, icon(TIMELINE_PHASE_META[ch.phase]?.icon ?? 'clock', 13), chapterLabelOf(ch));
+          }))
+      : null;
+
+    const sheet = buildSessionSheet();
+
+    const recordsPanel = el('div', { class: 'story-records', id: 'story-records', hidden: true });
+    let recordsMounted = false;
+    function openRecords() {
+      if (!recordsMounted) { recordsMounted = true; renderTimelineTab(env, recordsPanel); }
+      recordsPanel.hidden = false;
+      recordsBtn.setAttribute('aria-expanded', 'true');
+    }
+    const recordsBtn = el('button', {
+      class: 'btn btn--soft btn--sm story-records-toggle', type: 'button',
+      'aria-expanded': 'false', 'aria-controls': 'story-records',
+      title: 'تاریخچهٔ کامل با همهٔ فیلترها — پیش‌فرض فقط روایت و نقاط مهم نشان داده می‌شود',
+      onclick: (e) => {
+        if (recordsPanel.hidden) { openRecords(); }
+        else { recordsPanel.hidden = true; e.currentTarget.setAttribute('aria-expanded', 'false'); }
+      }
+    }, icon('clock', 15), 'همهٔ ثبت‌ها و فیلترهای تاریخچه');
+    if (env.timelineDeepFilter === 'followups') openRecords();
+
+    let gamesPanel = null;
+    if (canSeeGames) {
+      let gamesMounted = false;
+      gamesPanel = el('details', { class: 'story-games' },
+        el('summary', {}, icon('gamepad', 15), 'بازی‌های درمانی این پرونده'),
+        el('div', { class: 'story-games__body' }));
+      gamesPanel.addEventListener('toggle', () => {
+        if (gamesPanel.open && !gamesMounted) {
+          gamesMounted = true;
+          renderGamesTabContent(gamesPanel.querySelector('.story-games__body'));
+        }
+      });
+    }
+
+    paintMode();
+    box.replaceChildren(
+      ...(sheet ? [sheet] : []),
+      modeRow,
+      ...(rail ? [rail] : []),
+      storyBox,
+      workBox,
+      recordsBtn,
+      recordsPanel,
+      ...(gamesPanel ? [gamesPanel] : [])
+    );
+  }
+
+  function renderSessionsSegment(box) {
+    const sessBox = el('div', {});
+    const exBox = el('div', {});
+    box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } }, sessBox, exBox));
+    renderSessionsTab(sessBox);
+    renderExercisesTabContent(exBox);
+  }
+
+  function segItems() {
+    return [
+      { key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },
+      { key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },
+      { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }
+    ];
   }
 
   function baleSendMenu() {
@@ -380,33 +576,21 @@ export async function renderStudentProfile(container, ctx) {
     return root;
   }
 
-  function tabItems() {
-    return [
-      { key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab },
-      ...(canSeeClinical ? [{ key: 'clinical', label: 'تفسیر بالینی', icon: 'brain', onSelect: selectTab }] : []),
-      ...(canSeeClinical ? [{ key: 'narrative', label: 'روایت بالینی', icon: 'book', onSelect: selectTab }] : []),
-      { key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab },
-      { key: 'sessions', label: auxDone ? `جلسات (${fa(appointments.length)})` : 'جلسات', icon: 'calendar', onSelect: selectTab },
-      { key: 'exercises', label: 'تمرین‌ها', icon: 'file', onSelect: selectTab },
-      ...(canSeeGames ? [{ key: 'games', label: 'بازی‌ها', icon: 'gamepad', onSelect: selectTab }] : []),
-      { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }
-    ];
-  }
-  let tabBar = tabs(tabItems(), 'info');
+  let tabBar = tabs(segItems(), 'story');
 
   const docsMount = el('div', { style: { marginTop: 'var(--sp-4)' } });
   renderDocsQuickCard(docsMount, student);
 
-  let statusCard = buildStatusCard();
+  let profileHeader = buildProfileHeader();
 
-    container.replaceChildren(
-      el('div', { class: 'page-head' },
-        el('div', { class: 'page-head__title' }, 'پروفایل دانش‌آموز'),
-        el('div', { style: { display: 'flex', gap: 'var(--sp-2)' } },
-          el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { location.hash = '#/students'; } }, icon('chevR', 16), 'بازگشت به فهرست')
-        )
-      ),
-    statusCard,
+  container.replaceChildren(
+    el('div', { class: 'page-head' },
+      el('div', { class: 'page-head__title' }, 'پروفایل دانش‌آموز'),
+      el('div', { style: { display: 'flex', gap: 'var(--sp-2)' } },
+        el('button', { class: 'btn btn--ghost btn--sm', onclick: () => { location.hash = '#/students'; } }, icon('chevR', 16), 'بازگشت به فهرست')
+      )
+    ),
+    profileHeader,
     docsMount,
     el('div', { style: { marginTop: 'var(--sp-4)' } }, tabBar.root),
     el('div', { style: { marginTop: 'var(--sp-4)' } }, content)
@@ -415,9 +599,7 @@ export async function renderStudentProfile(container, ctx) {
   const requestedTab = ctx.query?.tab;
   const timelineDeepFilter = ctx.query?.filter ?? (requestedTab === 'followups' ? 'followups' : null);
   env.timelineDeepFilter = timelineDeepFilter;
-  const knownTabs = ['info', 'timeline', 'sessions', 'comms', 'exercises'];
-  if (canSeeClinical) knownTabs.splice(1, 0, 'clinical', 'narrative');
-  selectTab(requestedTab === 'followups' ? 'timeline' : (knownTabs.includes(requestedTab) ? requestedTab : 'info'));
+  selectTab(requestedTab ? normalizeTab(requestedTab) : 'story');
 
   const deepAction = ctx.query?.action;
   if (deepAction === 'event' && canManageCase) openCaseEventForm({ student, onSaved: onCaseEventSaved });
@@ -442,16 +624,17 @@ export async function renderStudentProfile(container, ctx) {
   const seqGuard = () => { const s = ++refreshSeq; return () => s === refreshSeq; };
 
   function repaintChrome() {
-    const freshCard = buildStatusCard();
-    statusCard.replaceWith(freshCard);
-    statusCard = freshCard;
-    const freshBar = tabs(tabItems(), activeTabKey);
+    const freshHead = buildProfileHeader();
+    profileHeader.replaceWith(freshHead);
+    profileHeader = freshHead;
+    const freshBar = tabs(segItems(), activeTabKey);
     tabBar.root.replaceWith(freshBar.root);
     tabBar = freshBar;
   }
 
   function rerenderTabIf(keys) {
-    if (keys.includes(activeTabKey)) selectTab(activeTabKey, { silent: true });
+    const wanted = [...new Set((keys ?? []).map(normalizeTab))];
+    if (wanted.includes(activeTabKey)) selectTab(activeTabKey, { silent: true });
   }
 
   async function refreshCore() {
@@ -530,89 +713,6 @@ export async function renderStudentProfile(container, ctx) {
 
   function renderClinicalTabContent(box) {
     renderClinicalTab(box, { student });
-  }
-
-  function renderInfoTab(box) {
-    const focusBadges = studentFocus.length > 0
-      ? el('div', { class: 'profile-tags__list' }, studentFocus.map((f) =>
-          el('span', { class: 'tag-chip', title: 'هدف شناختی پروفایل' }, icon('target', 12), f.fa)))
-      : el('span', { class: 'cell-sub' }, 'بدون هدف شناختی — برای پیشنهاد هدفمند کارت در «ارسال تمرین»، هدف‌ها را انتخاب کنید.');
-    const focusRow = el('div', { class: 'profile-tags' },
-      focusBadges,
-      canManageTags
-        ? el('button', {
-            class: 'btn btn--soft btn--sm',
-            onclick: () => openFocusEditor({ student, onSaved: onFocusSaved })
-          }, icon('target', 15), studentFocus.length === 0 ? 'افزودن هدف' : 'ویرایش هدف‌ها')
-        : null
-    );
-
-    const tagsRow = el('div', { class: 'profile-tags' },
-      el('div', { class: 'profile-tags__list' },
-        studentTags.length === 0
-          ? el('span', { class: 'cell-sub' }, 'بدون برچسب — برای دسته‌بندی بر اساس نوع اختلال، پایه و نوع مدرسه برچسب اضافه کنید.')
-          : studentTags.map((t) => tagChip(t))
-      ),
-      canManageTags
-        ? el('button', {
-            class: 'btn btn--soft btn--sm',
-            onclick: () => openTagEditor({
-              student,
-              tags: allTags,
-              current: studentTags,
-              canCreateTag: session.user?.role === 'manager',
-              onSaved: onTagsSaved
-            })
-          }, icon('tag', 15), studentTags.length === 0 ? 'افزودن برچسب' : 'ویرایش برچسب‌ها')
-        : null
-    );
-
-    box.replaceChildren(
-      el('div', { class: 'card' },
-        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'اطلاعات پایه')),
-        el('div', { class: 'card__body' },
-          el('div', { class: 'info-list' },
-            row('کد ملی', el('span', { dir: 'ltr' }, isPlaceholderNid(student.nationalId) ? '— (ثبت نشده)' : fa(student.nationalId))),
-            row('تاریخ تولد', student.birthDate ? formatStoredJalaliNumeric(student.birthDate) : '—'),
-            row('مدرسه', schoolName(student.schoolId) ?? '—'),
-            row('کلاس', student.className
-              ? el('span', { class: 'cell-phone' },
-                  el('span', {}, student.teacherName
-                    ? `${student.className} — معلم: ${student.teacherName}`
-                    : student.className),
-                  student.teacherPhone
-                    ? callBadge(student.teacherPhone, `تماس با معلم ${student.teacherName} — ${fa(student.teacherPhone)}`)
-                    : null)
-              : '—'),
-            row('نام ولی', student.guardianName ?? '—'),
-            row('نسبت ولی', relationLabel(student.guardianRelation)),
-            row('تلفن ولی', student.guardianPhone
-              ? el('span', { class: 'cell-phone' },
-                  el('span', { dir: 'ltr' }, fa(student.guardianPhone)),
-                  callBadge(student.guardianPhone, `تماس با ولیّ ${student.firstName} ${student.lastName} — ${fa(student.guardianPhone)}`))
-              : '—'),
-            row('تاریخ ثبت', formatJalaliNumeric((student.createdAt || '').slice(0, 10)))
-          ),
-          el('div', { style: { marginTop: 'var(--sp-4)' } }, focusRow),
-          el('div', { style: { marginTop: 'var(--sp-4)' } }, tagsRow),
-          buildSpecialNeedBlock(student, canManageCase, container, ctx),
-          el('div', {
-            class: 'card',
-            style: { marginTop: 'var(--sp-4)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', flexWrap: 'wrap' }
-          },
-            el('div', {},
-              el('div', { class: 'card__title', style: { fontSize: '14px', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' } }, icon('school', 16), 'تاریخچهٔ تحصیلی'),
-              el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'سابقهٔ سال‌به‌سال: کجا درس خوانده، سطح هر سال و توضیحات')
-            ),
-            el('button', {
-              class: 'btn btn--soft btn--sm',
-              onclick: () => openEducationHistory(student)
-            }, icon('eye', 15), 'مشاهده / مدیریت')
-          ),
-          renderTeachersCard(student, container, ctx)
-        )
-      )
-    );
   }
 
   const KIND_LINKS = {
@@ -744,9 +844,9 @@ export async function renderStudentProfile(container, ctx) {
         title: 'پیش‌نیاز گزارش: مسیر مداخله',
         body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
           el('p', { style: { margin: 0, lineHeight: '1.9' } },
-            'گزارش قطعی، «گزارش دورهٔ مداخله»ی این پرونده است: جمع‌بندی جلسات، کارت‌ها و سنجش‌های یک مسیر. این پرونده هنوز مسیری ندارد — اول در تب «تفسیر بالینی» مسیر را بسازید و تأیید کنید؛ بعد همین دکمه گزارش را با شماره و تاریخ قطعی صادر می‌کند.'),
+            'گزارش قطعی، «گزارش دورهٔ مداخله»ی این پرونده است: جمع‌بندی جلسات، کارت‌ها و سنجش‌های یک مسیر. این پرونده هنوز مسیری ندارد — اول در حالت «کار» داستان پرونده مسیر را بسازید و تأیید کنید؛ بعد همین دکمه گزارش را با شماره و تاریخ قطعی صادر می‌کند.'),
           el('div', { style: { display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' } },
-            el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => { close(); location.hash = `#/students/${id}?tab=clinical`; } }, icon('brain', 14), 'رفتن به تفسیر بالینی'),
+            el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: () => { close(); location.hash = `#/students/${id}?tab=story&mode=work`; } }, icon('brain', 14), 'رفتن به حالت کار داستان'),
             el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => close() }, 'بعداً')
           )
         )
@@ -879,7 +979,6 @@ export async function renderStudentProfile(container, ctx) {
           el('div', { class: 'card__title' }, 'نوبت‌ها و حضور')
         ),
         el('div', { class: 'card__body' },
-          buildSessionSheet(),
           sessionLine(),
           statsBar,
           appointments.length === 0
@@ -922,7 +1021,7 @@ export async function renderStudentProfile(container, ctx) {
       el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'گزارش‌های ارسالی')),
       el('div', { class: 'card__body' },
         el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-3)' } },
-          'گزارش‌های ثبت‌شده برای خانواده و معلم مدرسه در تب «تاریخچه» (رویدادهای پیام) قابل مشاهده است. دکمهٔ ارسال تازه در ردیف اقدام کارت وضعیت بالای پرونده است.')
+          'گزارش‌های ثبت‌شده برای خانواده و معلم مدرسه در «همهٔ ثبت‌های تاریخچه» (رویدادهای پیام) قابل مشاهده است. دکمهٔ ارسال تازه در هدر پرونده است.')
       )
     );
 

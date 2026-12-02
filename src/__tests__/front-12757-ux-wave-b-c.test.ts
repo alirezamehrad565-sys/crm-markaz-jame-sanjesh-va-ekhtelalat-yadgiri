@@ -32,7 +32,7 @@ describe('موج B — فلوی جلسه', () => {
   });
 
   it('فصل جاری در کارت وضعیت — یک منبع با فصل‌بندی تاریخچه، بعد از رسیدن داده', () => {
-    expect(view).toContain('فصل جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}');
+    expect(view).toContain('مرحلهٔ جاری: ${chapterLabelOf(timeline.meta.chapters.at(-1))}');
     expect(view).toContain('const chapterLabelOf = (ch) => {');
     expect(view).toContain('auxDone && Array.isArray(timeline?.meta?.chapters) && timeline.meta.chapters.length > 0');
   });

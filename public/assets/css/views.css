@@ -4502,3 +4502,61 @@ body.cb-printing #cb-print-root { display: block; }
 .exb-sheet__section { padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); }
 .exb-sheet__title { font-size: var(--fs-md); font-weight: 700; margin: 0; }
 .exb-sheet__body { margin: 0; line-height: 1.9; white-space: pre-line; }
+
+.profile-head {
+  position: sticky;
+  top: 8px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3) var(--sp-4);
+}
+.profile-head__row { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.profile-head__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.profile-head__name { margin: 0; font-size: var(--fs-lg); font-weight: 800; }
+.profile-head__badges { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; min-width: 0; }
+.profile-head__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.profile-head__actions .btn--sm { min-height: 44px; }
+.profile-head__next { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.profile-id { margin-top: var(--sp-2); }
+.story-mode { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.story-rail { display: flex; gap: var(--sp-2); flex-wrap: wrap; padding-bottom: var(--sp-2); border-bottom: 1px dashed var(--border); }
+.story-rail__step.is-active { box-shadow: inset 0 0 0 1.5px var(--primary); }
+.story-records { margin-top: var(--sp-3); }
+.story-records-toggle { margin-top: var(--sp-3); }
+.story-games { border: 1px solid var(--border); border-radius: var(--radius-md); margin-top: var(--sp-3); }
+.story-games > summary { padding: var(--sp-3); cursor: pointer; display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; min-height: 44px; }
+.story-games__body { padding: 0 var(--sp-3) var(--sp-3); }
+
+.stu-cards { display: none; }
+.card--as-grid > .table-wrap { display: none; }
+.card--as-grid .stu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--sp-2); padding: var(--sp-3); }
+.stu-card { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); cursor: pointer; min-width: 0; }
+.stu-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.stu-card__head { display: flex; justify-content: space-between; gap: var(--sp-2); align-items: flex-start; }
+.stu-card__row { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; min-width: 0; }
+.stu-card__actions { border-top: 1px dashed var(--border); padding-top: var(--sp-2); }
+.stu-card__actions .icon-circle { width: 38px; height: 38px; }
+.cell-rownum { color: var(--text-3); font-size: var(--fs-xs); width: 44px; white-space: nowrap; }
+.view-toggle { display: inline-flex; gap: 4px; }
+.chip--view { min-height: 44px; }
+.table--compact th, .table--compact td { padding-block: 6px; }
+.table--compact th[data-label='کد ملی'], .table--compact td[data-label='کد ملی'],
+.table--compact th[data-label='مدرسه / کلاس'], .table--compact td[data-label='مدرسه / کلاس'],
+.table--compact th[data-label='برچسب‌ها'], .table--compact td[data-label='برچسب‌ها'],
+.table--compact th[data-label='ولیّ'], .table--compact td[data-label='ولیّ'] { display: none; }
+.toolbar__filters { display: contents; }
+.toolbar__filters-toggle { display: none; }
+@media (max-width: 640px) {
+  .profile-head { top: 0; border-radius: var(--radius-md); }
+  .profile-head__actions .btn--sm, .profile-head__actions .btn { flex: 1 1 auto; }
+  .toolbar__filters-toggle { display: inline-flex; min-height: 44px; }
+  .toolbar__filters { display: none; flex-direction: column; gap: var(--sp-2); width: 100%; }
+  .toolbar__filters.is-open { display: flex; }
+  .toolbar__filters .select, .toolbar__filters .dd { width: 100%; }
+}
