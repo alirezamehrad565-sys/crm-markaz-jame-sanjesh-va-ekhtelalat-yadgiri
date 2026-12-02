@@ -119,10 +119,10 @@ describe('تابلوی رقابتی و کارنامهٔ من', () => {
   });
 
   it('فعالیت‌های علی (۲ جلسهٔ حاضر، ۱ تمرین، ۱ رویداد، ۱ پیگیری) امتیاز ۱۱ و رتبهٔ ۱ می‌گیرد', async () => {
-    const appt1 = await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(20), 45, [studentId]));
+    const appt1 = await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(65), 45, [studentId]));
     expect(appt1.status).toBe(201);
     const a1 = (appt1.body as { data: { id: string } }).data.id;
-    const appt2 = await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(35), 45, [studentId]));
+    const appt2 = await mgr.post('/api/appointments', apptBody(ALI_ID, pastOnGridIso(80), 45, [studentId]));
     const a2 = (appt2.body as { data: { id: string } }).data.id;
 
     const m1 = await mgr.patch(`/api/attendance/${a1}/${studentId}`, { status: 'present' });

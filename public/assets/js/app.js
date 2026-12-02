@@ -6,6 +6,7 @@ import { renderLoginPage, showApp } from './login.js';
 import { renderDashboard } from './views/dashboard.js';
 import { initAnnouncementBanners } from './announcements.js';
 import { fa } from './format.js';
+import { installDock } from './dock.js';
 
 (() => {
   const href = document.querySelector('link[rel="stylesheet"][href*="base.css"]')?.href ?? '';
@@ -55,7 +56,7 @@ const NAV = [
   { hash: '#/dashboard', label: 'داشبورد', icon: 'dashboard', group: 'امروز' },
   { hash: '#/appointments', label: 'تقویم نوبت‌ها', icon: 'calendar', group: 'برنامه‌ریزی', roles: ['manager', 'secretary'] },
   { hash: '#/appointments', label: 'تقویم من', icon: 'calendar', group: 'برنامه‌ریزی', roles: ['therapist'] },
-  { hash: '#/working-day', label: 'روز کاری', icon: 'board', group: 'امروز', roles: ['manager', 'secretary', 'therapist'] },
+  { hash: '#/working-day', label: 'روز کاری', icon: 'board', group: 'امروز', roles: ['manager', 'secretary'] },
   { hash: '#/screening', label: 'سنجش روزانه', icon: 'checklist', group: 'امروز', roles: ['manager', 'secretary'] },
   { hash: '#/reports', label: 'آمار دوره', icon: 'trendingUp', group: 'ارزیابی و درمان', roles: ['manager', 'secretary'] },
   { hash: '#/reports', label: 'آمار من', icon: 'trendingUp', group: 'ارزیابی و درمان', roles: ['therapist'] },
@@ -156,24 +157,24 @@ async function updateWaitlistBadge() {
 window.addEventListener('waitlist:changed', updateWaitlistBadge);
 
 async function updateTodosBadge() {
-  const badge = document.querySelector('.nav__badge--todos');
-  if (!badge || !session.user) return;
-  const role = session.user.role;
+  const badges = [...document.querySelectorAll('.nav__badge--todos, .dock__badge')];
+  const role = session.user?.role;
   const isOffice = role === 'manager' || role === 'secretary';
-  if (!isOffice && role !== 'therapist') return;
+  if (!badges.length || (!isOffice && role !== 'therapist')) return;
+  let attention = 0;
   try {
     const res = isOffice
       ? await api.getDetached('/api/todos?box=inbox')
-      : await api.getDetached('/api/dashboard/me');
-    const attention = isOffice ? (res.badge?.attention ?? 0) : (res.data?.missingNotes ?? 0) + (res.data?.pendingSurveys?.count ?? 0);
+      : await api.getDetached('/api/dashboard/attention');
+    attention = isOffice ? (res.badge?.attention ?? 0) : (res.data?.missingNotes ?? 0) + (res.data?.pendingSurveys ?? 0);
+  } catch {}
+  for (const badge of badges) {
     if (attention > 0) {
       badge.textContent = fa(attention);
       badge.hidden = false;
     } else {
       badge.hidden = true;
     }
-  } catch {
-    badge.hidden = true;
   }
 }
 window.addEventListener('todos:changed', updateTodosBadge);
@@ -561,6 +562,7 @@ loadCurrentUser().then((ok) => {
   if (!ok) return;
   initAnnouncementBanners();
   start(outlet);
+  installDock();
   updateWaitlistBadge();
   updateTodosBadge();
   armFirstRunCloudSetup();

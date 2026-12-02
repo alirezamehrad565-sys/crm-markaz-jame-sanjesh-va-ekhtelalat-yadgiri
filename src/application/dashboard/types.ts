@@ -27,3 +27,18 @@ export type MyDashboardStats = import('@core/shared').MyPerformanceStats & {
   recentCases?: MyRecentCase[];
   pendingSurveys?: MyPendingSurveys;
 };
+
+export interface MyMissingNoteItem {
+  appointmentId: string;
+  studentId: string;
+  displayName: string;
+  startAt: string;
+  endAt: string;
+  sessionType: import('@core/shared').Appointment['sessionType'];
+}
+
+export interface MyAttention {
+  missingNotes: number;
+  missingNoteItems: MyMissingNoteItem[];
+  pendingSurveys: number;
+}

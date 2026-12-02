@@ -1,6 +1,6 @@
 import type { DbClient } from '@core/db';
 import { tehranDayRange, tehranTodayYmd } from '@core/shared';
-import type { MyPendingSurveyItem, MyPendingSurveys, MyRecentCase, MyRecentCaseKind } from './types';
+import type { MyAttention, MyMissingNoteItem, MyPendingSurveyItem, MyPendingSurveys, MyRecentCase, MyRecentCaseKind } from './types';
 
 const PER_ARM_LIMIT = 50;
 const RECENT_CASES_MAX = 6;
@@ -102,6 +102,77 @@ const PENDING_SURVEYS_COUNT_SQL = `
    WHERE e.deleted_at IS NULL AND t.category = 'checklist'
      AND e.status = 'pending_family'
      AND ${SURVEY_SCOPE_SQL}`;
+
+const MISSING_NOTE_ITEMS_MAX = 60;
+const MISSING_NOTE_WHERE_SQL = `a.staff_id = ?
+     AND a.status != 'cancelled'
+     AND s.attendance IN ('present', 'late')
+     AND (s.session_note IS NULL OR s.session_note = '')
+     AND datetime(a.end_at) <= datetime(?)
+     AND substr(a.start_at, 1, 10) BETWEEN ? AND ?`;
+
+interface MissingNoteRow {
+  appointment_id: string;
+  student_id: string;
+  display_name: string;
+  start_at: string;
+  end_at: string;
+  session_type: string | null;
+}
+
+const missingNoteParams = (actorStaffId: string, fromYmd: string, toYmd: string): string[] => [
+  actorStaffId,
+  new Date().toISOString(),
+  fromYmd,
+  toYmd
+];
+
+export async function countMissingNotes(db: DbClient, actorStaffId: string, fromYmd: string, toYmd: string): Promise<number> {
+  const row = await db.queryOne<{ cnt: number }>(
+    `SELECT COUNT(*) AS cnt
+       FROM appointment_students s
+       JOIN appointments a ON a.id = s.appointment_id
+      WHERE ${MISSING_NOTE_WHERE_SQL}`,
+    missingNoteParams(actorStaffId, fromYmd, toYmd)
+  );
+  return row?.cnt ?? 0;
+}
+
+export async function loadMyAttention(
+  db: DbClient,
+  actorStaffId: string,
+  fromYmd: string,
+  toYmd: string
+): Promise<MyAttention> {
+  const [missingNotes, itemRows, surveyCount] = await Promise.all([
+    countMissingNotes(db, actorStaffId, fromYmd, toYmd),
+    db.query<MissingNoteRow>(
+      `SELECT a.id AS appointment_id, s.student_id,
+              trim(st.first_name || ' ' || st.last_name) AS display_name,
+              a.start_at, a.end_at, a.session_type
+         FROM appointment_students s
+         JOIN appointments a ON a.id = s.appointment_id
+         JOIN students st ON st.id = s.student_id
+        WHERE ${MISSING_NOTE_WHERE_SQL}
+        ORDER BY a.start_at
+        LIMIT ${MISSING_NOTE_ITEMS_MAX}`,
+      missingNoteParams(actorStaffId, fromYmd, toYmd)
+    ),
+    db.query<{ cnt: number }>(PENDING_SURVEYS_COUNT_SQL, [actorStaffId, actorStaffId, actorStaffId])
+  ]);
+  return {
+    missingNotes,
+    missingNoteItems: itemRows.map((r) => ({
+      appointmentId: r.appointment_id,
+      studentId: r.student_id,
+      displayName: r.display_name,
+      startAt: isoOf(r.start_at),
+      endAt: isoOf(r.end_at),
+      sessionType: r.session_type as MyMissingNoteItem['sessionType']
+    })),
+    pendingSurveys: surveyCount[0]?.cnt ?? 0
+  };
+}
 
 const PENDING_SURVEYS_ITEMS_SQL = `
   SELECT e.id, e.student_id,

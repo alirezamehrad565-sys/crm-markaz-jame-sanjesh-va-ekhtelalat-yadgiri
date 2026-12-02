@@ -1,5 +1,5 @@
 import { api, qs } from '../api.js';
-import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatStoredJalaliNumeric, STUDENT_GRADES, gradeLabel, isPlaceholderNid } from '../format.js';
+import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatStoredJalaliNumeric, STUDENT_GRADES, gradeLabel, isPlaceholderNid, tehranYmdOfIso } from '../format.js';
 import { el, icon, formModal, openModal, confirmModal, toast, toastError, statusBadge, dataTable, skeletonState, emptyState, errorState, tabs, callBadge, lockBtn, ddOpen } from '../ui.js';
 import { openStudentDelete } from '../student-delete.js';
 import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js';
@@ -801,6 +801,52 @@ export async function renderStudentProfile(container, ctx) {
     const canReport = canCreateCaseEvents();
     const noteApptIds = noteApptIdSet();
 
+    const sessionLine = () => {
+      if (appointments.length === 0) return null;
+      const now = Date.now();
+      const ordered = [...appointments].sort((a, b) => (a.startAt < b.startAt ? -1 : 1));
+      const LABELS = { cancelled: 'لغوشده', upcoming: 'برنامه‌ریزی‌شده', absent: 'غایب', noted: 'برگزارشده', noref: 'برگزارشده بدون گزارش', pending: 'در انتظار حضور' };
+      const stateOf = (a) => {
+        if (a.status === 'cancelled') return 'cancelled';
+        if (Date.parse(a.startAt) > now) return 'upcoming';
+        if (a.myAttendance === 'absent') return 'absent';
+        if (noteApptIds.has(a.appointmentId)) return 'noted';
+        if (a.myAttendance === 'present' || a.myAttendance === 'late') return 'noref';
+        return 'pending';
+      };
+      const reported = ordered.filter((a) => noteApptIds.has(a.appointmentId)).length;
+      return el(
+        'div',
+        { class: 'sline-wrap', style: { marginBottom: 'var(--sp-4)' } },
+        el(
+          'div',
+          { class: 'sline', role: 'group', 'aria-label': 'خط جلسات دورهٔ درمان' },
+          ...ordered.map((a) => {
+            const st = stateOf(a);
+            const evs = eventsOfAppt(a.appointmentId);
+            const label = `${formatJalaliDateTime(a.startAt)} — ${LABELS[st]}`;
+            return el(
+              'button',
+              {
+                class: `sline__node sline__node--${st}`,
+                type: 'button',
+                title: label,
+                'aria-label': `${label} — بازکردن گزارش یا حضور همین جلسه`,
+                onclick: () => {
+                  if (st === 'upcoming' || st === 'cancelled') return;
+                  if (evs.length > 0) openCaseEventDetail(evs[0], { onChanged: onCaseEventSaved });
+                  else if (canReport && a.status === 'scheduled') openAttendanceModal(a);
+                }
+              },
+              el('span', { class: 'sline__dot', 'aria-hidden': 'true' }),
+              el('span', { class: 'sline__label' }, formatJalaliNumeric(tehranYmdOfIso(a.startAt)))
+            );
+          })
+        ),
+        el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-2)' } }, `${fa(reported)} از ${fa(appointments.length)} جلسهٔ این دوره گزارش دارد — هر گره را لمس کنید تا گزارش یا حضور همان جلسه باز شود`)
+      );
+    };
+
     const reportCell = (a) => {
       const evs = eventsOfAppt(a.appointmentId);
       const hasNote = noteApptIds.has(a.appointmentId);
@@ -834,6 +880,7 @@ export async function renderStudentProfile(container, ctx) {
         ),
         el('div', { class: 'card__body' },
           buildSessionSheet(),
+          sessionLine(),
           statsBar,
           appointments.length === 0
             ? emptyState({ iconName: 'calendar', title: 'هنوز نوبتی ثبت نشده', hint: 'دفتر از «تقویم نوبت‌ها» و درمانگر از «تقویم من» می‌تواند نوبت ثبت کند.' })

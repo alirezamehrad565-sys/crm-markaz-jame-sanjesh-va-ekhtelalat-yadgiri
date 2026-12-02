@@ -31,4 +31,10 @@ export function registerRoutes(app: AppHono, service: DashboardService): void {
     const data = await service.getMyStats(actor.staffId);
     return c.json({ data }, 200);
   });
+
+  app.get('/api/dashboard/attention', async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.getMyAttention(actor.staffId);
+    return c.json({ data }, 200);
+  });
 }

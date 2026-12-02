@@ -43402,7 +43402,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.116";
+var APP_VERSION = "1.27.117";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -68585,6 +68585,61 @@ var PENDING_SURVEYS_COUNT_SQL = `
    WHERE e.deleted_at IS NULL AND t.category = 'checklist'
      AND e.status = 'pending_family'
      AND ${SURVEY_SCOPE_SQL}`;
+var MISSING_NOTE_ITEMS_MAX = 60;
+var MISSING_NOTE_WHERE_SQL = `a.staff_id = ?
+     AND a.status != 'cancelled'
+     AND s.attendance IN ('present', 'late')
+     AND (s.session_note IS NULL OR s.session_note = '')
+     AND datetime(a.end_at) <= datetime(?)
+     AND substr(a.start_at, 1, 10) BETWEEN ? AND ?`;
+var missingNoteParams = /* @__PURE__ */ __name((actorStaffId, fromYmd, toYmd) => [
+  actorStaffId,
+  (/* @__PURE__ */ new Date()).toISOString(),
+  fromYmd,
+  toYmd
+], "missingNoteParams");
+async function countMissingNotes(db, actorStaffId, fromYmd, toYmd) {
+  const row = await db.queryOne(
+    `SELECT COUNT(*) AS cnt
+       FROM appointment_students s
+       JOIN appointments a ON a.id = s.appointment_id
+      WHERE ${MISSING_NOTE_WHERE_SQL}`,
+    missingNoteParams(actorStaffId, fromYmd, toYmd)
+  );
+  return row?.cnt ?? 0;
+}
+__name(countMissingNotes, "countMissingNotes");
+async function loadMyAttention(db, actorStaffId, fromYmd, toYmd) {
+  const [missingNotes, itemRows, surveyCount] = await Promise.all([
+    countMissingNotes(db, actorStaffId, fromYmd, toYmd),
+    db.query(
+      `SELECT a.id AS appointment_id, s.student_id,
+              trim(st.first_name || ' ' || st.last_name) AS display_name,
+              a.start_at, a.end_at, a.session_type
+         FROM appointment_students s
+         JOIN appointments a ON a.id = s.appointment_id
+         JOIN students st ON st.id = s.student_id
+        WHERE ${MISSING_NOTE_WHERE_SQL}
+        ORDER BY a.start_at
+        LIMIT ${MISSING_NOTE_ITEMS_MAX}`,
+      missingNoteParams(actorStaffId, fromYmd, toYmd)
+    ),
+    db.query(PENDING_SURVEYS_COUNT_SQL, [actorStaffId, actorStaffId, actorStaffId])
+  ]);
+  return {
+    missingNotes,
+    missingNoteItems: itemRows.map((r) => ({
+      appointmentId: r.appointment_id,
+      studentId: r.student_id,
+      displayName: r.display_name,
+      startAt: isoOf3(r.start_at),
+      endAt: isoOf3(r.end_at),
+      sessionType: r.session_type
+    })),
+    pendingSurveys: surveyCount[0]?.cnt ?? 0
+  };
+}
+__name(loadMyAttention, "loadMyAttention");
 var PENDING_SURVEYS_ITEMS_SQL = `
   SELECT e.id, e.student_id,
          trim(st.first_name || ' ' || st.last_name) AS display_name,
@@ -68803,6 +68858,12 @@ __name(countSessionsPerStaff, "countSessionsPerStaff");
 // src/application/dashboard/service.ts
 function createDashboardService(deps) {
   const { db, appointments, conflicts, students } = deps;
+  const monthToDate = /* @__PURE__ */ __name(() => {
+    const todayYmd = tehranTodayYmd();
+    const [gy, gm, gd] = todayYmd.split("-").map(Number);
+    const j = toJalaliParts(gy, gm, gd);
+    return { todayYmd, j, monthStart: jalaliToGregorianYmd(j.jy, j.jm, 1) };
+  }, "monthToDate");
   async function staffInfoMap() {
     const rows = await listStaff(db, true);
     const map2 = /* @__PURE__ */ new Map();
@@ -68980,11 +69041,12 @@ function createDashboardService(deps) {
         me
       };
     },
+    async getMyAttention(actorStaffId) {
+      const { todayYmd, monthStart } = monthToDate();
+      return loadMyAttention(db, actorStaffId, monthStart, todayYmd);
+    },
     async getMyStats(actorStaffId) {
-      const todayYmd = tehranTodayYmd();
-      const [gy, gm, gd] = todayYmd.split("-").map(Number);
-      const j = toJalaliParts(gy, gm, gd);
-      const monthStart = jalaliToGregorianYmd(j.jy, j.jm, 1);
+      const { todayYmd, j, monthStart } = monthToDate();
       const prevJm = j.jm === 1 ? 12 : j.jm - 1;
       const prevJy = j.jm === 1 ? j.jy - 1 : j.jy;
       const prevStart = jalaliToGregorianYmd(prevJy, prevJm, 1);
@@ -68993,17 +69055,7 @@ function createDashboardService(deps) {
         activityCounts(monthStart, todayYmd),
         activityCounts(prevStart, prevEnd),
         listStaff(db, true),
-        db.queryOne(
-          `SELECT COUNT(*) AS cnt
-             FROM appointment_students s
-             JOIN appointments a ON a.id = s.appointment_id
-            WHERE a.staff_id = ?
-              AND a.status != 'cancelled'
-              AND s.attendance = 'present'
-              AND (s.session_note IS NULL OR s.session_note = '')
-              AND substr(a.start_at, 1, 10) BETWEEN ? AND ?`,
-          [actorStaffId, monthStart, todayYmd]
-        ),
+        countMissingNotes(db, actorStaffId, monthStart, todayYmd),
         db.queryOne(
           `SELECT a.id, a.start_at, a.end_at,
                   GROUP_CONCAT(st.first_name || ' ' || st.last_name, '\u060C ') AS names
@@ -69062,7 +69114,7 @@ function createDashboardService(deps) {
         followupsPrev: prev.followups,
         score: scoreOf(cur),
         scorePrev: scoreOf(prev),
-        missingNotes: missing?.cnt ?? 0,
+        missingNotes: missing,
         rank: mine ? { position: mine.rank, of: entries.length } : null,
         nextAppointment: nextRow ? { id: nextRow.id, startAt: nextRow.start_at, endAt: nextRow.end_at, studentNames: (nextRow.names ?? "").split("\u060C ").filter(Boolean) } : null,
         history: [...prevHistory, { label: `${JALALI_MONTHS_FA[j.jm - 1]} ${j.jy}`, score: scoreOf(cur) }],
@@ -69098,6 +69150,11 @@ function registerRoutes8(app, service) {
   app.get("/api/dashboard/me", async (c) => {
     const actor = getAuthContext(c);
     const data = await service.getMyStats(actor.staffId);
+    return c.json({ data }, 200);
+  });
+  app.get("/api/dashboard/attention", async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.getMyAttention(actor.staffId);
     return c.json({ data }, 200);
   });
 }

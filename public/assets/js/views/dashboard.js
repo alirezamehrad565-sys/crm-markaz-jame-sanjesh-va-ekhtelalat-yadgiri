@@ -5,17 +5,21 @@ import {
   formatJalaliDateTime,
   formatJalaliFull,
   formatJalaliNumeric,
+  formatJalaliShort,
   iranianWeekdayOfYmd,
   relativeDayLabel,
   tehranDayRange,
   tehranTimeOfIso,
   tehranTodayYmd,
   tehranYmdOfIso,
+  toJalali,
+  WEEKDAY_ABBRS,
   WEEKDAY_NAMES
 } from '../format.js';
-import { el, icon, skeletonState, errorState, emptyState, openModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, flashNode, card, chipFilter, sparkChart, linkable } from '../ui.js';
+import { el, icon, skeletonState, errorState, errorStateMessage, emptyState, openModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, card, chipFilter, sparkChart, linkable } from '../ui.js';
 import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js';
 import { sessionTypeChip } from '../session-type.js';
+import { NEXT_ACTION_LABELS } from '../next-action.js';
 import { session } from '../api.js';
 
 const KNOWLEDGE_CATEGORY_LABELS = { tip: 'نکتهٔ آموزشی', protocol: 'پروتکل درمانی', article: 'مقاله', news: 'خبر مرکز' };
@@ -73,211 +77,530 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     el(
       'div',
       { class: 'page-head' },
-      el('div', { class: 'page-head__title' }, 'داشبورد'),
-      el('button', { class: 'btn btn--ghost btn--sm', onclick: () => renderDashboard(container) }, icon('refresh', 16), 'به‌روزرسانی')
+      el(
+        'div',
+        {},
+        el('div', { class: 'page-head__title' }, 'داشبورد'),
+        el('div', { class: 'cell-sub' }, formatJalaliFull(tehranTodayYmd()))
+      ),
+      el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => renderDashboard(container) }, icon('refresh', 16), 'به‌روزرسانی')
     )
   );
 
-  const unreserve = (zone) => zone.classList.remove('dz-reserve');
-  const dayRange = tehranDayRange(tehranTodayYmd());
-  const dayApptsP = api
-    .get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
-    .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
-    .catch(() => null);
+  const grid = el('div', { class: 'tdash' });
+  parts.push(grid);
+  const push = (node, span = 'w6') => {
+    if (node) grid.appendChild(el('div', { class: `tdash__cell tdash__cell--${span}` }, node));
+  };
+
   const templatesP = api
     .get('/api/pathway-templates')
     .then((r) => (Array.isArray(r?.data) ? r.data : []))
     .catch(() => null);
-  const quickZone = el('div', { class: 'dz-reserve' });
-  parts.push(quickZone);
-  const pendingSurveysCount = typeof myStats?.pendingSurveys?.count === 'number' ? myStats.pendingSurveys.count : null;
-  loadQuickStrip(quickZone, pendingSurveysCount, () => unreserve(quickZone), { dayApptsP, templatesP });
 
-  const planZone = el('div', { class: 'dz-reserve', dataset: { dashPanel: 'today' } });
-  parts.push(planZone);
-  loadTodayPlan(planZone, () => unreserve(planZone), dayApptsP);
+  const onNoteSaved = () => {
+    window.dispatchEvent(new Event('todos:changed'));
+    if (container.isConnected) renderDashboard(container);
+  };
+  const heroZone = el('div', { class: 'dz-reserve' });
+  const weekZone = el('div', { class: 'dz-reserve' });
+  const actions = {
+    refresh: () => paintAgenda(heroZone, weekZone, fetchWeekAppts(), myStats, actions),
+    onNoteSaved
+  };
+  paintAgenda(heroZone, weekZone, fetchWeekAppts(), myStats, actions);
+
+  push(heroZone, 'hero');
+  const attention = [
+    (myStats?.missingNotes ?? 0) > 0 ? missingNotesCard(myStats, container) : null,
+    (myStats?.pendingSurveys?.count ?? 0) > 0 ? pendingSurveysCard(myStats) : null
+  ].filter(Boolean);
+  for (const node of attention) push(node, attention.length === 2 ? 'w3' : 'w6');
+  push(weekZone);
+  push(recentCasesCard(myStats), 'w6');
+
+  push(
+    el(
+      'div',
+      { class: 'tdash-quick' },
+      quickTile('#/students', 'student', 'دانش‌آموزان من', 'پرونده‌ها'),
+      quickTile('#/exercises', 'grid', 'کارت‌های آماده', 'بانک تمرین'),
+      quickTile('#/treatment-plans', 'clipboard', 'برنامهٔ درمان', 'طرح‌ها')
+    ),
+    'w6'
+  );
 
   const sldZone = el('div', { class: 'dz-reserve' });
-  parts.push(sldZone);
-  loadSldQuickStart(sldZone, () => unreserve(sldZone), templatesP);
-
-  parts.push(recentCasesCard(myStats));
-  parts.push(pendingSurveysCard(myStats));
+  push(sldZone, 'w6');
+  loadSldQuickStart(sldZone, () => sldZone.classList.remove('dz-reserve'), templatesP);
 
   const info = infoGrid(knowledge, announcements);
-  if (info) parts.push(info);
+  if (info) push(info, 'w6');
+
+  if (myStats) push(scoreTiles(myStats), 'w6');
 
   const scoreRows = scoring?.rows ?? [];
   const scoreRow = scoreRows.find((r) => r.staffId === session.user?.staffId) ?? null;
-  if (scoreRow) parts.push(heroScore(scoreRow, scoreRows, scoring?.since));
-
-  if (myStats) {
-    if (myStats.missingNotes > 0) {
-      parts.push(
-        el(
-          'div',
-          { class: 'alert alert--warning', style: { marginBottom: 'var(--sp-4)' } },
-          icon('edit', 18),
-          el(
-            'div',
-            { class: 'alert__body' },
-            el('span', {}, `${fa(myStats.missingNotes)} جلسهٔ برگزارشدهٔ این ماه هنوز گزارش جلسه ندارند — گزارشِ نوشته‌شده هم امتیاز رقابت است، هم سند بالینی.`),
-            el(
-              'div',
-              { class: 'alert__actions' },
-              el(
-                'button',
-                { class: 'btn btn--soft btn--sm', onclick: () => { location.hash = '#/working-day'; } },
-                icon('edit', 14),
-                'ثبت گزارش جلسه‌ها'
-              )
-            )
-          )
-        )
-      );
-    }
-
-    if (myStats.nextAppointment) {
-      const nx = myStats.nextAppointment;
-      parts.push(
-        el(
-          'div',
-          { class: 'alert alert--info', style: { marginBottom: 'var(--sp-4)', cursor: 'pointer' }, title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; } },
-          icon('clock', 18),
-          el(
-            'span',
-            {},
-            `نوبت بعدی: امروز ساعت ${fa(tehranTimeOfIso(nx.startAt))}${nx.studentNames.length ? ` — ${nx.studentNames.join('، ')}` : ''}`
-          )
-        )
-      );
-    }
-
-    parts.push(scoreTiles(myStats));
+  if (scoreRow) push(heroScore(scoreRow, scoreRows, scoring?.since), 'w3');
+  if (scoreRows.length) {
+    push(leaderboardCard(scoreRows, 'تابلوی پیشرفت', session.user?.staffId, scoring?.since));
   }
-
-  if (scoreRows.length) parts.push(leaderboardCard(scoreRows, 'تابلوی پیشرفت', session.user?.staffId, scoring?.since));
 
   return parts;
 }
 
-function focusDashPanel(key) {
-  const target = document.querySelector(`[data-dash-panel="${CSS.escape(key)}"]`);
-  if (!target) return;
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  flashNode(target);
-}
+const DAY_STATE_LABELS = { now: 'در جریان', upcoming: 'بعدی', attended: 'برگزارشده', absent: 'غایب', pending: 'در انتظار حضور' };
 
-function panelKpi(tile, key, hint) {
-  tile.classList.add('kpi--link');
-  tile.title = hint;
-  return linkable(tile, () => focusDashPanel(key));
-}
-
-function loadQuickStrip(zone, pendingSurveysCount = null, onDone = null, shared = {}) {
-  const dayRange = tehranDayRange(tehranTodayYmd());
-  const countOf = (p) => p.then((r) => {
-    const rows = r?.data;
-    return Array.isArray(rows) ? rows.length : (r?.meta?.total ?? null);
-  }).catch(() => null);
-  const dayApptsP = shared.dayApptsP ?? api
-    .get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
-    .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
-    .catch(() => null);
-  const templatesP = shared.templatesP ?? api
-    .get('/api/pathway-templates')
-    .then((r) => (Array.isArray(r?.data) ? r.data : []))
-    .catch(() => null);
-  Promise.all([
-    countOf(api.get(`/api/students${qs({ page: 1, page_size: 1 })}`)),
-    dayApptsP.then((rows) => (rows === null ? null : rows.length)),
-    templatesP.then((t) => (t === null ? null : t.length))
-  ]).then(([students, todayAppts, plans]) => {
-    if (!zone.isConnected) return;
-    onDone?.();
-    zone.replaceChildren(
-      el('div', { class: 'kpi-grid', style: { marginBottom: 'var(--sp-4)' } },
-        kpi('دانش‌آموزان من', students, null, 'primary', null, '#/students'),
-        panelKpi(kpi('جلسات امروز', todayAppts, null, 'accent'), 'today', 'پرش به «برنامهٔ امروز» همین داشبورد'),
-        kpi('برنامه‌های درمان فعال', plans, null, 'primary', null, '#/treatment-plans'),
-        panelKpi(kpi('پاسخ‌های منتظر', pendingSurveysCount, 'پرسشنامه‌های خانواده', pendingSurveysCount ? 'accent' : 'neutral'), 'surveys', 'پرش به «پرسشنامه‌های خانواده» همین داشبورد'),
-        el('button', { class: 'btn btn--primary', type: 'button', onclick: () => { location.hash = '#/exercises'; } },
-          icon('grid', 16), 'کارت‌های آماده')
-      )
-    );
-  });
-}
-
-function loadTodayPlan(zone, onDone = null, dayApptsP = null) {
-  const dayRange = tehranDayRange(tehranTodayYmd());
-  const nameMap = api.get('/api/appointments/my-students').then((r) => {
-    const map = new Map();
-    for (const s of (Array.isArray(r?.data) ? r.data : [])) map.set(s.id, s);
-    return map;
-  }).catch(() => new Map());
-  const rows = dayApptsP ?? api
-    .get(`/api/appointments${qs({ from: dayRange.start, to: dayRange.end })}`)
-    .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
-    .catch(() => null);
-  Promise.all([rows, nameMap]).then(([list, names]) => {
-    if (!zone.isConnected) return;
-    onDone?.();
-    zone.replaceChildren(
-      list === null
-        ? errorState(new Error('بارگذاری داشبورد ناموفق بود'), () => loadTodayPlan(zone))
-        : todayPlanCard(list, names)
-    );
-  });
-}
-
-function todayPlanCard(rows, nameMap) {
-  return card({
-    title: 'برنامهٔ امروز',
-    icon: 'calendar',
-    badge: rows.length ? el('span', { class: 'badge badge--accent' }, `${fa(rows.length)} نوبت`) : null,
-    body: rows.length === 0
-      ? emptyState({ iconName: 'clock', title: 'امروز نوبتی ندارید' })
-      : rows.map((a) => todayPlanRow(a, nameMap)),
-    bodyStyle: { paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' },
-    style: { marginBottom: 'var(--sp-4)' }
-  });
-}
-
-function todayPlanRow(a, nameMap) {
+function sessionStateOf(a, now = Date.now()) {
+  const st = Date.parse(a.startAt);
+  const en = Date.parse(a.endAt);
+  if (Number.isFinite(st) && st > now) return 'upcoming';
+  if (Number.isFinite(st) && Number.isFinite(en) && en >= now) return 'now';
   const studs = (a.students ?? []).filter((s) => s.attendance !== 'cancelled');
+  if (studs.length && studs.every((s) => s.attendance === 'present' || s.attendance === 'late')) return 'attended';
+  if (studs.some((s) => s.attendance === 'absent')) return 'absent';
+  return 'pending';
+}
+
+export function weekDaysOf(ymd) {
+  const weekday = iranianWeekdayOfYmd(ymd);
+  return Array.from({ length: 7 }, (_, i) => addDaysYmd(ymd, i - weekday));
+}
+
+function fetchWeekAppts() {
+  const days = weekDaysOf(tehranTodayYmd());
+  return api
+    .get(`/api/appointments${qs({ from: tehranDayRange(days[0]).start, to: tehranDayRange(days[6]).end })}`)
+    .then((r) => (Array.isArray(r?.data) ? r.data : []).filter((a) => a?.status !== 'cancelled'))
+    .catch(() => null);
+}
+
+function paintAgenda(heroZone, weekZone, listP, myStats, actions) {
+  const nameMapP = api
+    .get('/api/appointments/my-students')
+    .then((r) => {
+      const map = new Map();
+      for (const s of (Array.isArray(r?.data) ? r.data : [])) map.set(s.id, s);
+      return map;
+    })
+    .catch(() => new Map());
+  Promise.all([listP, nameMapP]).then(([list, names]) => {
+    if (heroZone.isConnected) {
+      heroZone.classList.remove('dz-reserve');
+      heroZone.replaceChildren(
+        list === null
+          ? errorState(new Error('بارگذاری داشبورد ناموفق بود'), actions.refresh)
+          : todayHeroCard(list.filter((a) => tehranYmdOfIso(a.startAt) === tehranTodayYmd()), names, myStats, actions)
+      );
+    }
+    if (weekZone.isConnected) {
+      weekZone.classList.remove('dz-reserve');
+      weekZone.hidden = list === null;
+      weekZone.replaceChildren(...(list === null ? [] : [weekStripCard(list)]));
+    }
+  });
+}
+
+function weekStripCard(rows) {
+  const today = tehranTodayYmd();
+  const days = weekDaysOf(today);
+  return card({
+    title: 'هفتهٔ من',
+    icon: 'calendar',
+    hint: el('span', { class: 'cell-sub' }, `${fa(rows.length)} جلسه از ${formatJalaliShort(days[0])} تا ${formatJalaliShort(days[6])} — هر روز، تقویم همان روز را باز می‌کند`),
+    body: el(
+      'div',
+      { class: 'week-strip', role: 'group', 'aria-label': 'جلسه‌های این هفته، روز به روز' },
+      ...days.map((ymd) => {
+        const list = rows.filter((a) => tehranYmdOfIso(a.startAt) === ymd);
+        const waiting = list.filter((a) => sessionStateOf(a) === 'pending').length;
+        const label = `${formatJalaliFull(ymd)}: ${fa(list.length)} جلسه` + (waiting ? `، ${fa(waiting)} جلسه در انتظار ثبت حضور` : '');
+        return el(
+          'button',
+          {
+            class: `week-strip__day${ymd === today ? ' is-today' : ''}`,
+            type: 'button',
+            title: label,
+            'aria-label': `${label} — بازکردن تقویم این روز`,
+            onclick: () => {
+              location.hash = `#/appointments?date=${ymd}`;
+            }
+          },
+          el('span', { class: 'week-strip__wd', 'aria-hidden': 'true' }, WEEKDAY_ABBRS[iranianWeekdayOfYmd(ymd)]),
+          el('b', { class: 'week-strip__num', 'aria-hidden': 'true' }, fa(toJalali(...ymd.split('-').map(Number)).jd)),
+          el(
+            'span',
+            { class: `week-strip__count${waiting ? ' is-waiting' : ''}`, 'aria-hidden': 'true' },
+            list.length ? fa(list.length) : '·'
+          )
+        );
+      })
+    )
+  });
+}
+
+function todayHeroCard(rows, nameMap, myStats, { refresh, onNoteSaved }) {
+  const now = Date.now();
+  const states = rows.map((a) => ({ a, state: sessionStateOf(a, now) }));
+  const current = states.find((x) => x.state === 'now') ?? null;
+  const next = states.find((x) => x.state === 'upcoming') ?? null;
+  const focus = current ?? next ?? null;
+  const later = focus ? null : (myStats?.nextAppointment ?? null);
   const nameOf = (s) => `${nameMap.get(s.studentId)?.firstName ?? ''} ${nameMap.get(s.studentId)?.lastName ?? ''}`.trim() || 'دانش‌آموز';
-  const attChip = (s) => {
-    const map = { present: ['حاضر', 'badge--success'], late: ['تأخیر', 'badge--warning'], absent: ['غایب', 'badge--error'], pending: ['در انتظار', 'badge--neutral'] };
-    const [label, cls] = map[s.attendance] ?? ['در انتظار', 'badge--neutral'];
-    return el('span', { class: `badge ${cls}`, title: studs.length > 1 ? nameOf(s) : null }, label);
+  const studsOf = (a) => (a.students ?? []).filter((s) => s.attendance !== 'cancelled').map(nameOf);
+  const openSheet = (a) => openSessionSheet(a, nameMap, refresh, onNoteSaved);
+  const openLater = async () => {
+    try {
+      openSheet((await api.get(`/api/appointments${qs({ id: later.id })}`)).data);
+    } catch (err) {
+      toastError(err);
+    }
   };
-  const sendExercise = (s) => {
-    import('../exercise-send.js')
-      .then((m) => m.openExerciseSendModal({ student: { id: s.studentId, firstName: nameMap.get(s.studentId)?.firstName ?? '', lastName: nameMap.get(s.studentId)?.lastName ?? '' } }))
-      .catch((err) => toastError(err));
-  };
+  const laterYmd = later ? tehranYmdOfIso(later.startAt) : '';
+
+  const head = focus
+    ? el(
+        'div',
+        { class: 'dash-hero__focus' },
+        el('div', { class: 'dash-hero__status' }, el('span', { class: `badge ${current ? 'badge--accent' : 'badge--neutral'}` }, current ? 'همین حالا — جلسهٔ در جریان' : 'جلسهٔ بعدی امروز')),
+        el(
+          'div',
+          { class: 'dash-hero__main' },
+          el('b', { class: 'dash-hero__time' }, `${fa(tehranTimeOfIso(focus.a.startAt))} تا ${fa(tehranTimeOfIso(focus.a.endAt))}`),
+          el('span', { class: 'dash-hero__names' }, studsOf(focus.a).join('، ') || '—'),
+          current ? sessionProgressBar(focus.a) : null
+        ),
+        el(
+          'div',
+          { class: 'dash-hero__actions' },
+          el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => openSheet(focus.a) }, icon('check', 14), 'حضور و جزئیات'),
+          el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: 'مشاهده در تقویم نوبت‌ها', onclick: () => { location.hash = '#/appointments'; } }, icon('calendar', 14), 'تقویم')
+        )
+      )
+    : el(
+        'div',
+        { class: 'dash-hero__focus' },
+        el('div', { class: 'dash-hero__status' }, el('span', { class: 'badge badge--neutral' }, later ? 'جلسهٔ بعدی' : 'امروز')),
+        el(
+          'div',
+          { class: 'dash-hero__main' },
+          later
+            ? el('b', { class: 'dash-hero__time' }, `${relativeDayLabel(laterYmd) ?? formatJalaliNumeric(laterYmd)} — ${fa(tehranTimeOfIso(later.startAt))} تا ${fa(tehranTimeOfIso(later.endAt))}`)
+            : el('b', {}, rows.length ? 'همهٔ جلسه‌های امروز تمام شده است' : 'امروز جلسه‌ای ندارید'),
+          el(
+            'span',
+            { class: 'cell-sub' },
+            later
+              ? later.studentNames?.length
+                ? later.studentNames.join('، ')
+                : 'حضور و گزارش همین جلسه را می‌توانید از همین‌جا ثبت کنید.'
+              : rows.length
+                ? 'جزئیات هر جلسه روی خط جلسات همین کاشی در دسترس است.'
+                : 'از «تقویم من» می‌توانید نوبت ثبت کنید.'
+          )
+        ),
+        later
+          ? el('div', { class: 'dash-hero__actions' }, el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: openLater }, icon('check', 14), 'جزئیات و حضور'))
+          : rows.length
+            ? null
+            : el('div', { class: 'dash-hero__actions' }, el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => { location.hash = '#/appointments'; } }, icon('calendar', 14), 'تقویم من'))
+      );
+
+  const line = rows.length
+    ? el(
+        'div',
+        { class: 'day-line', role: 'group', 'aria-label': 'خط جلسات امروز' },
+        ...states.map(({ a, state }) => {
+          const label = `${fa(tehranTimeOfIso(a.startAt))}، ${studsOf(a).join('، ') || 'بدون دانش‌آموز'} — ${DAY_STATE_LABELS[state]}`;
+          return el(
+            'button',
+            { class: `day-node day-node--${state}`, type: 'button', title: label, 'aria-label': `${label} — بازکردن جزئیات`, onclick: () => openSheet(a) },
+            el('span', { class: 'day-node__dot', 'aria-hidden': 'true' }),
+            el('span', { class: 'day-node__time', 'aria-hidden': 'true' }, fa(tehranTimeOfIso(a.startAt)))
+          );
+        })
+      )
+    : null;
+
+  const node = card({
+    title: 'همین حالا',
+    icon: 'clock',
+    hint: el('span', { class: 'cell-sub' }, rows.length ? `${fa(rows.length)} جلسه در برنامهٔ امروز` : 'برنامهٔ امروز و روز کاری شما در همین کاشی جمع است'),
+    class: 'dash-hero',
+    body: [head, line],
+    bodyStyle: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', paddingTop: 'var(--sp-2)', paddingBottom: 'var(--sp-2)' }
+  });
+
+  if (focus) {
+    const tick = setInterval(() => {
+      if (!node.isConnected) {
+        clearInterval(tick);
+        return;
+      }
+      const at = Date.now();
+      if (rows.some((a, i) => sessionStateOf(a, at) !== states[i].state)) {
+        clearInterval(tick);
+        refresh();
+        return;
+      }
+      const bar = node.querySelector('.dash-hero__bar');
+      if (current && bar) bar.replaceWith(sessionProgressBar(current.a));
+    }, 30_000);
+  }
+
+  return node;
+}
+
+function sessionProgressBar(a) {
+  const st = Date.parse(a.startAt);
+  const en = Date.parse(a.endAt);
+  if (!Number.isFinite(st) || !Number.isFinite(en) || en <= st) return null;
+  const pct = Math.max(0, Math.min(100, Math.round(((Date.now() - st) / (en - st)) * 100)));
   return el(
     'div',
-    { class: 'fu-row' },
-    el(
+    { class: 'dash-hero__bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': 'پیشرفت زمان جلسهٔ در جریان' },
+    el('span', { style: { width: `${pct}%` } })
+  );
+}
+
+function quickTile(hash, iconName, title, sub) {
+  return el(
+    'button',
+    { class: 'tdash-quick__tile', type: 'button', onclick: () => { location.hash = hash; } },
+    el('span', { class: 'tdash-quick__ico', 'aria-hidden': 'true' }, icon(iconName, 20)),
+    el('span', { class: 'tdash-quick__text' }, el('b', {}, title), el('span', { class: 'cell-sub' }, sub))
+  );
+}
+
+function missingNotesCard(myStats, container) {
+  return card({
+    title: 'گزارش جلسهٔ مانده',
+    icon: 'edit',
+    badge: el('span', { class: 'badge badge--warning' }, fa(myStats.missingNotes)),
+    body: el(
       'div',
-      { class: 'fu-row__main' },
-      el('div', { class: 'fu-row__title' }, `${fa(tehranTimeOfIso(a.startAt))} – ${fa(tehranTimeOfIso(a.endAt))}`, sessionTypeChip(a.sessionType)),
-      el(
-        'div',
-        { class: 'cell-sub' },
-        studs.length ? studs.map(nameOf).join('، ') : '—',
-        studs.length ? ' — ' : null,
-        ...studs.map(attChip)
-      )
+      { class: 'tdash-stack' },
+      el('span', { class: 'cell-sub' }, 'جلسه‌های برگزارشدهٔ این ماه که یادداشت جلسه ندارند — همین‌جا بنویسید؛ یادداشت روی خط زمانی پرونده هم ثبت می‌شود.'),
+      el('button', { class: 'btn btn--soft btn--sm', type: 'button', style: { alignSelf: 'flex-start' }, onclick: () => openMissingNotes(container) }, icon('edit', 14), 'نوشتن گزارش‌ها')
     ),
+    class: 'tdash-card--warning'
+  });
+}
+
+function openMissingNotes(container) {
+  const list = el('div', { class: 'tdash-stack' });
+  let dirty = false;
+  const paint = (items) => {
+    list.replaceChildren(
+      ...(items.length
+        ? items.map((item) => {
+            const editorHost = el('div');
+            const ymd = tehranYmdOfIso(item.startAt);
+            return el(
+              'div',
+              { class: 'sess-item' },
+              el(
+                'div',
+                { class: 'fu-row' },
+                el(
+                  'div',
+                  { class: 'fu-row__main' },
+                  el('div', { class: 'fu-row__title' }, item.displayName),
+                  el('div', { class: 'cell-sub' }, `${relativeDayLabel(ymd) ?? formatJalaliNumeric(ymd)}، ${fa(tehranTimeOfIso(item.startAt))}`)
+                ),
+                el(
+                  'button',
+                  {
+                    class: 'btn btn--soft btn--sm',
+                    type: 'button',
+                    onclick: () =>
+                      noteEditor(editorHost, item, () => {
+                        dirty = true;
+                        window.dispatchEvent(new Event('todos:changed'));
+                        paint(items.filter((i) => i !== item));
+                      })
+                  },
+                  icon('edit', 13),
+                  'نوشتن گزارش'
+                )
+              ),
+              editorHost
+            );
+          })
+        : [emptyState({ iconName: 'check', title: 'گزارشِ مانده‌ای نمانده است', hint: 'همهٔ جلسه‌های برگزارشدهٔ این ماه یادداشت دارند.' })])
+    );
+  };
+  const modal = openModal({
+    title: 'گزارش جلسه‌های مانده',
+    body: el(
+      'div',
+      { class: 'tdash-stack' },
+      el('span', { class: 'cell-sub' }, 'هر جلسه را باز کنید، یادداشت را بنویسید و ذخیره کنید؛ مورد از صف کنار می‌رود.'),
+      list
+    ),
+    onClose: () => {
+      if (dirty && container.isConnected) renderDashboard(container);
+    }
+  });
+  list.replaceChildren(skeletonState('table', 3));
+  api
+    .get('/api/dashboard/attention')
+    .then((r) => paint(r.data?.missingNoteItems ?? []))
+    .catch((err) => {
+      modal.close();
+      toastError(err);
+    });
+}
+
+function noteEditor(host, target, onSaved) {
+  if (host.childElementCount) {
+    host.replaceChildren();
+    return;
+  }
+  const ta = el('textarea', {
+    class: 'textarea',
+    rows: 3,
+    maxlength: 2000,
+    placeholder: 'نتیجه و مشاهده‌های این جلسه برای همین دانش‌آموز…',
+    'aria-label': `یادداشت جلسهٔ ${target.displayName}`,
+    style: { width: '100%', resize: 'vertical', minHeight: '56px', fontSize: 'var(--fs-sm)' }
+  });
+  const sel = el('select', { class: 'select', 'aria-label': 'اقدام بعدی', style: { width: 'auto', padding: 'var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-xs)' } },
+    ...Object.entries(NEXT_ACTION_LABELS).map(([v, label]) => el('option', { value: v }, label))
+  );
+  const status = el('span', { class: 'cell-sub', 'aria-live': 'polite' });
+  const save = el(
+    'button',
+    {
+      class: 'btn btn--primary btn--sm',
+      type: 'button',
+      disabled: true,
+      onclick: async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          await api.put(`/api/appointments/${target.appointmentId}/students/${target.studentId}/note`, { session_note: ta.value, next_action: sel.value });
+          toast('گزارش جلسه ذخیره شد', 'success');
+          host.replaceChildren();
+          onSaved?.();
+        } catch (err) {
+          toastError(err);
+          btn.disabled = false;
+        }
+      }
+    },
+    icon('check', 14),
+    'ذخیره گزارش'
+  );
+  host.replaceChildren(
     el(
       'div',
-      { style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-      el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: () => { location.hash = '#/working-day'; } }, icon('edit', 14), 'گزارش جلسه'),
-      ...studs.map((s) => el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title: nameOf(s), onclick: () => sendExercise(s) }, icon('send', 14), 'ارسال تکلیف'))
+      { class: 'sess-note' },
+      el('div', { class: 'sess-note__head' }, icon('file', 13), 'یادداشت جلسه'),
+      ta,
+      el('div', { class: 'sess-note__actions' }, el('span', { class: 'cell-sub' }, 'اقدام بعدی:'), sel, el('span', { style: { flex: 1 } }), status, save)
     )
   );
+  api
+    .get(`/api/appointments/${target.appointmentId}/students/${target.studentId}/note`)
+    .then((r) => {
+      ta.value = r.data?.sessionNote ?? '';
+      sel.value = r.data?.nextAction ?? 'none';
+      save.disabled = false;
+      ta.focus();
+    })
+    .catch((err) => {
+      status.textContent = errorStateMessage(err, 'یادداشت پیشین بارگذاری نشد؛ برای جلوگیری از جایگزینی، ذخیره قفل است.');
+    });
+}
+
+function openSessionSheet(appt, nameMap, onDone, onNoteSaved = onDone) {
+  const nameOf = (s) => `${nameMap.get(s.studentId)?.firstName ?? ''} ${nameMap.get(s.studentId)?.lastName ?? ''}`.trim() || 'دانش‌آموز';
+  const studs = (appt.students ?? []).filter((s) => s.attendance !== 'cancelled');
+  const ATT = { present: 'حاضر', late: 'تأخیر', absent: 'غایب' };
+  const STATUS = { ...ATT, pending: 'در انتظار ثبت' };
+  const TONE = { present: 'ok', late: 'late', absent: 'err' };
+  let closeSheet = () => {};
+  const tool = (label, iconName, title, onclick) =>
+    el('button', { class: 'btn btn--ghost btn--sm', type: 'button', title, onclick }, icon(iconName, 13), label);
+
+  const rows = studs.map((s) => {
+    const seg = el('div', { class: 'att-seg', role: 'group', 'aria-label': `ثبت حضور ${nameOf(s)}` });
+    const status = el('div', { class: 'cell-sub' });
+    const editorHost = el('div');
+    const paint = () => {
+      status.textContent = `وضعیت: ${STATUS[s.attendance] ?? STATUS.pending}`;
+      seg.replaceChildren(
+        ...['present', 'late', 'absent'].map((st) =>
+          el(
+            'button',
+            {
+              class: `att-seg__btn att-seg__btn--${TONE[st]}${s.attendance === st ? ' is-active' : ''}`,
+              type: 'button',
+              'aria-pressed': s.attendance === st ? 'true' : 'false',
+              onclick: async (e) => {
+                const btn = e.currentTarget;
+                btn.disabled = true;
+                try {
+                  await api.patch(`/api/attendance/${appt.id}/${s.studentId}`, { status: st });
+                  s.attendance = st;
+                  paint();
+                  toast(`حضور ${nameOf(s)} ثبت شد`, 'success');
+                  onDone?.();
+                } catch (err) {
+                  toastError(err);
+                } finally {
+                  btn.disabled = false;
+                }
+              }
+            },
+            ATT[st]
+          )
+        )
+      );
+    };
+    paint();
+    return el(
+      'div',
+      { class: 'sess-item' },
+      el('div', { class: 'fu-row' }, el('div', { class: 'fu-row__main' }, el('div', { class: 'fu-row__title' }, nameOf(s)), status), seg),
+      el(
+        'div',
+        { class: 'sess-tools', role: 'group', 'aria-label': `ابزارهای جلسه برای ${nameOf(s)}` },
+        tool('گزارش', 'edit', `نوشتن یادداشت جلسهٔ ${nameOf(s)}`, () => noteEditor(editorHost, { appointmentId: appt.id, studentId: s.studentId, displayName: nameOf(s) }, onNoteSaved)),
+        tool('تکلیف', 'send', `ارسال تکلیف به ${nameOf(s)}`, () => {
+          import('../exercise-send.js')
+            .then((m) => m.openExerciseSendModal({ student: { id: s.studentId, firstName: nameMap.get(s.studentId)?.firstName ?? '', lastName: nameMap.get(s.studentId)?.lastName ?? '' } }))
+            .catch((err) => toastError(err));
+        }),
+        tool('فرم', 'file', `فرم رسمی گزارش جلسهٔ ${nameOf(s)} — روی خط زمانی پرونده می‌نشیند`, async () => {
+          try {
+            const prof = await api.get(`/api/students/${s.studentId}`);
+            const m = await import('../case-events.js');
+            m.openCaseEventForm({ student: prof.data, appointmentId: appt.id, occurredYmd: tehranYmdOfIso(appt.startAt), onSaved: onDone });
+          } catch (err) {
+            toastError(err);
+          }
+        }),
+        tool('پرونده', 'student', `پروندهٔ ${nameOf(s)}`, () => {
+          closeSheet();
+          location.hash = `#/students/${s.studentId}?tab=sessions`;
+        })
+      ),
+      editorHost
+    );
+  });
+
+  const sheet = openModal({
+    title: `جلسهٔ ${fa(tehranTimeOfIso(appt.startAt))} — ${studs.map(nameOf).join('، ') || 'بدون دانش‌آموز'}`,
+    body: el(
+      'div',
+      { class: 'tdash-stack' },
+      el('div', { class: 'cell-sub', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' } }, `${fa(tehranTimeOfIso(appt.startAt))} تا ${fa(tehranTimeOfIso(appt.endAt))}`, sessionTypeChip(appt.sessionType)),
+      studs.length ? rows : emptyState({ iconName: 'student', title: 'دانش‌آموزی برای این جلسه ثبت نشده' })
+    )
+  });
+  closeSheet = sheet.close;
 }
 
 const CASE_KIND_CHIPS = { session: 'جلسه', event: 'رویداد', survey: 'پرسشنامه', plan: 'طرح', exercise: 'تمرین' };
@@ -316,13 +639,15 @@ function recentCasesCard(stats) {
       (!filter.kind || c.kind === filter.kind) &&
       (!filter.todayOnly || tehranYmdOfIso(c.lastAt) === todayYmd));
     listBox.replaceChildren(
-      visible.length === 0
-        ? emptyState({
-            iconName: 'student',
-            title: rows.length === 0 ? 'هنوز پرونده‌ای باز نکرده‌اید' : 'با این فیلتر موردی نیست',
-            hint: rows.length === 0 ? null : 'فیلتر نوع یا «فقط امروز» را بردارید.'
-          })
-        : visible.map(recentCaseRow)
+      ...(visible.length === 0
+        ? [
+            emptyState({
+              iconName: 'student',
+              title: rows.length === 0 ? 'هنوز پرونده‌ای باز نکرده‌اید' : 'با این فیلتر موردی نیست',
+              hint: rows.length === 0 ? null : 'فیلتر نوع یا «فقط امروز» را بردارید.'
+            })
+          ]
+        : visible.map(recentCaseRow))
     );
   }
   draw();
@@ -513,7 +838,7 @@ function heroScore(scoreRow, rows, since = null) {
 
   return el(
     'div',
-    { class: 'hero-score', style: { cursor: 'pointer' }, title: 'جزئیات در گزارش دوره', onclick: () => { location.hash = '#/working-day'; } },
+    { class: 'hero-score', style: { cursor: 'pointer' }, title: 'جزئیات در گزارش دوره', onclick: () => { location.hash = '#/reports'; } },
     el(
       'div',
       { class: 'hero-score__ring' },
@@ -554,9 +879,9 @@ function scoreTiles(myStats) {
   return el(
     'div',
     { class: 'score-tiles', style: { marginBottom: 'var(--sp-4)' } },
-    tile('جلسات برگزارشده', myStats.sessions, myStats.sessionsPrev, '#/working-day'),
+    tile('جلسات برگزارشده', myStats.sessions, myStats.sessionsPrev, '#/reports'),
     tile('تمرین افزوده به بانک', myStats.exercises, myStats.exercisesPrev, '#/exercises'),
-    tile('رویداد پروندهٔ ثبت‌شده', myStats.events, myStats.eventsPrev, '#/working-day'),
+    tile('رویداد پروندهٔ ثبت‌شده', myStats.events, myStats.eventsPrev, '#/reports'),
     tile('پیگیری انجام‌شده', myStats.followups, myStats.followupsPrev, null)
   );
 }

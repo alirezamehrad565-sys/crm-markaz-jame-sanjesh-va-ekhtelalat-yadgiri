@@ -23,6 +23,7 @@ import {
 import { el, icon, openModal, confirmModal, formModal, toast, toastError, statusBadge, emptyState, skeletonState, lockBtn, collapseRemove, ddOpen } from '../ui.js';
 import { hueClass, hueDot } from '../staff-hue.js';
 import { sessionTypeOf, sessionTypeChip, sessionTypeOptions } from '../session-type.js';
+import { NEXT_ACTION_LABELS } from '../next-action.js';
 import { openCaseEventForm, openCaseEventDetail, canCreateCaseEvents } from '../case-events.js';
 import { session } from '../api.js';
 import { fetchAllStudents } from '../student-fetch.js';
@@ -96,8 +97,6 @@ function buildScale(visibleYmds, items) {
   return buildScaleCore(visibleYmds, items, state.centerHours, WORK_PPM);
 }
 const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
-
-const NEXT_ACTION_LABELS = { none: 'هیچ', follow_up: 'پیگیری', next_appointment: 'نوبت بعدی', contact: 'تماس با خانواده', referral: 'ارجاع' };
 
 function canWriteSession(appt) {
   if (!session.user) return false;
@@ -205,6 +204,10 @@ export async function renderAppointments(container, ctx = {}) {
     return;
   }
 
+  if (ctx.query?.date && YMD_RE.test(ctx.query.date)) {
+    state.dayYmd = ctx.query.date;
+    state.weekStart = weekStartOf(ctx.query.date);
+  }
   if (!state.weekStart) state.weekStart = weekStartOf(tehranTodayYmd());
   if (!state.viewMode) {
     const coarse = window.matchMedia?.('(pointer: coarse)')?.matches;

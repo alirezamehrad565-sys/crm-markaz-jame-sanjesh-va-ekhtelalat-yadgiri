@@ -23,8 +23,8 @@ import type { StudentProfileService } from '@domain/student-profile';
 import type { ScreeningService } from '@domain/screening';
 import type { SettingsService } from '@app/settings';
 import { goalsQueryWindow, summarizeScreeningGoals } from './screening-goal';
-import { loadMyActivity } from './recent';
-import type { MyDashboardStats } from './types';
+import { countMissingNotes, loadMyActivity, loadMyAttention } from './recent';
+import type { MyAttention, MyDashboardStats } from './types';
 import {
   computeAttendanceStats,
   computeStaffCards,
@@ -53,10 +53,18 @@ export interface DashboardService {
   getScreeningGoal(): Promise<DashboardScreeningGoal>;
   getScoreboard(actorStaffId: string | null): Promise<TherapistScoreboard>;
   getMyStats(actorStaffId: string): Promise<MyDashboardStats>;
+  getMyAttention(actorStaffId: string): Promise<MyAttention>;
 }
 
 export function createDashboardService(deps: DashboardDeps): DashboardService {
   const { db, appointments, conflicts, students } = deps;
+
+  const monthToDate = () => {
+    const todayYmd = tehranTodayYmd();
+    const [gy, gm, gd] = todayYmd.split('-').map(Number);
+    const j = toJalaliParts(gy, gm, gd);
+    return { todayYmd, j, monthStart: jalaliToGregorianYmd(j.jy, j.jm, 1) };
+  };
 
   async function staffInfoMap(): Promise<Map<string, StaffInfo>> {
     const rows = await listStaff(db, true);
@@ -258,11 +266,13 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
       };
     },
 
+    async getMyAttention(actorStaffId: string): Promise<MyAttention> {
+      const { todayYmd, monthStart } = monthToDate();
+      return loadMyAttention(db, actorStaffId, monthStart, todayYmd);
+    },
+
     async getMyStats(actorStaffId: string): Promise<MyDashboardStats> {
-      const todayYmd = tehranTodayYmd();
-      const [gy, gm, gd] = todayYmd.split('-').map(Number);
-      const j = toJalaliParts(gy, gm, gd);
-      const monthStart = jalaliToGregorianYmd(j.jy, j.jm, 1);
+      const { todayYmd, j, monthStart } = monthToDate();
       const prevJm = j.jm === 1 ? 12 : j.jm - 1;
       const prevJy = j.jm === 1 ? j.jy - 1 : j.jy;
       const prevStart = jalaliToGregorianYmd(prevJy, prevJm, 1);
@@ -272,17 +282,7 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
         activityCounts(monthStart, todayYmd),
         activityCounts(prevStart, prevEnd),
         listStaff(db, true),
-        db.queryOne<{ cnt: number }>(
-          `SELECT COUNT(*) AS cnt
-             FROM appointment_students s
-             JOIN appointments a ON a.id = s.appointment_id
-            WHERE a.staff_id = ?
-              AND a.status != 'cancelled'
-              AND s.attendance = 'present'
-              AND (s.session_note IS NULL OR s.session_note = '')
-              AND substr(a.start_at, 1, 10) BETWEEN ? AND ?`,
-          [actorStaffId, monthStart, todayYmd]
-        ),
+        countMissingNotes(db, actorStaffId, monthStart, todayYmd),
         db.queryOne<{ id: string; start_at: string; end_at: string; names: string | null }>(
           `SELECT a.id, a.start_at, a.end_at,
                   GROUP_CONCAT(st.first_name || ' ' || st.last_name, '، ') AS names
@@ -342,7 +342,7 @@ export function createDashboardService(deps: DashboardDeps): DashboardService {
         followupsPrev: prev.followups,
         score: scoreOf(cur),
         scorePrev: scoreOf(prev),
-        missingNotes: missing?.cnt ?? 0,
+        missingNotes: missing,
         rank: mine ? { position: mine.rank, of: entries.length } : null,
         nextAppointment: nextRow
           ? { id: nextRow.id, startAt: nextRow.start_at, endAt: nextRow.end_at, studentNames: (nextRow.names ?? '').split('، ').filter(Boolean) }
