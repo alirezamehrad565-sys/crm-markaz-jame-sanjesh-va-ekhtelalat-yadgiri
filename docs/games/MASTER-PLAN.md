@@ -127,8 +127,11 @@ git add -A && git commit && git push origin game/<kind>
 
 | بازی | شاخه | فاز (T/C/I/منتشر) | آخرین گیت سبز | نسخهٔ روی سایت | لینک تست کارفرما |
 |---|---|---|---|---|---|
+| **موج ۰ — retire (0145)** | chore/retire-old-packages | **منتشر** ( stroop1@1.0.0 قطع؛ ۸ نسخهٔ منتشر فعلی سالم) | vitest ۳۵۰۱/۳۵۰۱ · qa صفر · d1-compat ۱۳ سبز | 1.27.125 | جدول کامل: `docs/games/retire-0145.md` |
 | schulte | game/schulte | T (e2e بازنویسی) | vitest 3458/3460 (2 flake quota) | — | — |
-| gonogo … numline | game/<kind> | T (پس از موج ۰) | — | 1.27.121 | کارت بازی در سایت |
+| gonogo … numline | game/<kind> | T (پس از موج ۰ — همینجا شروع کن) | — | 1.27.125 | کارت بازی در سایت |
+
+نقطهٔ شروع بعدی: **موج ۱** — schulte (بازنویسی e2e + چرخهٔ T→C→I) روی شاخهٔ `game/schulte`.
 
 ---
 
