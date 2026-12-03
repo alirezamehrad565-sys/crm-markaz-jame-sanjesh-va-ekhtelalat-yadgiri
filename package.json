@@ -28,6 +28,7 @@
     "smoke:games": "node scripts/games-bundle-smoke.mjs",
     "qa:games": "node scripts/qa-games-pipeline.mjs",
     "check:csp-hash": "node scripts/check-csp-hash.mjs",
+    "check:migrations-doc": "node scripts/check-migrations-doc.mjs",
     "fix:csp-hash": "node scripts/fix-csp-hash.mjs",
     "desktop:check": "node scripts/desktop-check.mjs",
     "ui-voice-check": "node scripts/ui-voice-check.mjs",
