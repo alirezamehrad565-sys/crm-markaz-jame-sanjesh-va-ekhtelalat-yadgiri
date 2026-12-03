@@ -55,6 +55,7 @@ function safeProtocol(snap) {
       stimulus_scale_vmin: n(p.stimulus_scale_vmin, 33),
       feedback_ms: n(p.feedback_ms, 1400),
       preview_step_ms: n(p.preview_step_ms, 2000),
+      fixation_ms: n(p.fixation_ms, 250),
       stimulus_duration_ms: typeof p.stimulus_duration_ms === 'number' && Number.isFinite(p.stimulus_duration_ms)
         ? p.stimulus_duration_ms : null,
       response_window_extended_ms: n(p.response_window_extended_ms, 30000)
@@ -1247,7 +1248,13 @@ export async function runSession(ctx) {
       const stopTouchT = attachTouchEvidence(stage, ledgerT, () => machine.state, () => answeredT);
       stage.classList.remove('play-stage--quiet');
       stage.classList.add('play-stage--' + item.type);
-      await sleeper.sleep(250);
+      const nbackTc = item.type === 'nback';
+      const fixationTc = nbackTc ? Math.min(1500, Math.max(120, Math.round(P.fixation_ms))) : 250;
+      const isiMinTc = Math.min(6000, Math.max(200, Math.round(P.isi_min_ms)));
+      const isiMaxTc = Math.min(6000, Math.max(isiMinTc, Math.round(P.isi_max_ms)));
+      const isiJitterTc = nbackTc ? rand(isiMinTc, isiMaxTc) : 0;
+      const isiMsTc = nbackTc ? isiJitterTc + fixationTc : 0;
+      await sleeper.sleep(fixationTc);
       stage.innerHTML = typeof kind.markupFor?.[item.type] === 'function'
         ? kind.markupFor[item.type](item)
         : (item.prompt ? '<p class="play-line">' + esc(item.prompt) + '</p>' : '') +
@@ -1327,7 +1334,7 @@ export async function runSession(ctx) {
         frame_drops: framesTc.drops,
         max_frame_delta: framesTc.maxDelta,
         window_ms: winMs,
-        isi_ms: 0,
+        isi_ms: isiMsTc,
         events: ledgerT.events(),
         choice_response: { option: pickTc.option, timed_out: timedOutTc }
       };
@@ -1374,6 +1381,7 @@ export async function runSession(ctx) {
       }
       stage.classList.remove('play-stage--' + item.type);
       stage.innerHTML = '';
+      if (nbackTc && isiJitterTc > 0) await sleeper.sleep(isiJitterTc);
       if (!isAssessment && B.star_basket && fbT && fbT.phase === 'train' && okT) {
         starCount += 1;
         if (countEl) countEl.textContent = faNum(starCount);
@@ -1625,11 +1633,7 @@ function bigButtonContinue(stage) {
   });
 }
 
-function streakLine(n) {
-  if (n === 3) return faNum(3) + ' تا پشت سر هم!';
-  if (n === 5) return faNum(5) + ' تا پشت سر هم! چه تمرکزی!';
-  if (n === 10) return faNum(10) + ' تا پشت سر هم! فوق‌العاده‌ای!';
-  if (n > 10 && n % 10 === 0) return faNum(n) + ' تا پشت سر هم! می‌درخشی!';
+function streakLine() {
   return null;
 }
 

@@ -10,15 +10,15 @@ const FORMAT_LABELS: Record<string, string> = {
 };
 
 const FORMAT_ICONS: Record<string, string> = {
-  worksheet: '📝',
-  game: '🎲',
-  instruction: '🧭'
+  worksheet: 'برگه',
+  game: 'بازی',
+  instruction: 'راهنما'
 };
 
 export function renderActivitiesPage(input: ActivitiesViewInput): string {
   const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const cards = input.items.map((it) =>
-    `<div class="card"><div class="card-h"><span>${FORMAT_ICONS[it.format] ?? '📝'}</span><b>${esc(it.title)}</b>` +
+    `<div class="card"><div class="card-h"><span>${FORMAT_ICONS[it.format] ?? ''}</span><b>${esc(it.title)}</b>` +
     `<span class="fmt">${FORMAT_LABELS[it.format] ?? 'تمرین'}</span></div>` +
     (it.description ? `<p>${esc(it.description)}</p>` : '') +
     (it.tags.length ? `<div class="tags">${it.tags.slice(0, 4).map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : '') +
@@ -66,7 +66,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
 <body>
 <div class="wrap">
   <header>
-    <h1>🎲 تمرین‌ها و کارت‌های آمادهٔ مرکز</h1>
+    <h1>تمرین‌ها و کارت‌های آمادهٔ مرکز</h1>
     <p class="lead">محتوای آمادهٔ تیم مرکز برای تمرین در خانه و کلاس — همه ساخته‌شده و بازبینی‌شده؛ ${count ? `${input.items.length.toLocaleString('fa-IR')} مورد در این فهرست` : 'در حال آماده‌سازی'}. فایل هر تمرین پس از طرح درمان یا اتصال بات، مستقیم برایتان ارسال می‌شود.</p>
   </header>
   <main>
@@ -80,7 +80,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
         <li><b>بازی‌های شناختی:</b> نسخهٔ بازی‌محور هر تمرین با لینک اختصاصی برای هر کودک ساخته می‌شود و در همان گفت‌وگوی بات می‌آید.</li>
       </ul>
     </div>
-    <a class="cta" href="/public/referral">🧩 معرفی دانش‌آموز به مرکز — فرم کوتاه چند دقیقه‌ای</a>
+    <a class="cta" href="/public/referral">معرفی دانش‌آموز به مرکز — فرم کوتاه چند دقیقه‌ای</a>
   </main>
   <footer>${esc(input.clinicName)} · همهٔ خدمات مرکز رایگان است · این فهرست برای چاپ و اشتراک با اولیا مناسب است</footer>
 </div>

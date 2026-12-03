@@ -1641,7 +1641,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       if (items.length === 0) throw new ConflictError('این بستهٔ تکلیف تمرین فعالی ندارد');
 
       const base = deps.publicBaseUrl ?? null;
-      const lines: string[] = [`📚 «${batch.title}»`];
+      const lines: string[] = [`«${batch.title}»`];
       if (input.note?.trim()) lines.push(`یادداشت: ${input.note.trim()}`);
       else if (batch.note) lines.push(`یادداشت: ${batch.note}`);
       let linkBudget = MAX_EXERCISE_BATCH_LINKS;
@@ -1649,13 +1649,13 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       for (const item of items) {
         lines.push('', `• ${item.title}`);
         const ex = await this.getById(item.exercise_id);
-        if (ex?.externalUrl) lines.push(`🎮 باز کردن بازی/تمرین آنلاین: ${ex.externalUrl}`);
+        if (ex?.externalUrl) lines.push(`باز کردن بازی/تمرین آنلاین: ${ex.externalUrl}`);
         if (base && linkBudget > 0) {
           const files = ex?.files ?? [];
           for (const f of files) {
             if (linkBudget <= 0) break;
             const token = await this.mintDownloadToken(item.exercise_id, f.id || null);
-            lines.push(`📎 ${f.filename}: ${base.replace(/\/+$/, '')}/public/exercise-files/${item.exercise_id}?token=${token}`);
+            lines.push(`${f.filename}: ${base.replace(/\/+$/, '')}/public/exercise-files/${item.exercise_id}?token=${token}`);
             linkBudget -= 1;
           }
         }
@@ -1709,7 +1709,7 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
             log.warn('exercise.batch.file.missing', { batchId, exerciseId: q.exerciseId, fileId: q.fileId });
             continue;
           }
-          const caption = `📚 «${q.title}» — ${studentName}`;
+          const caption = `«${q.title}» — ${studentName}`;
           for (const chat of chats) {
             try {
               const ok = await fileSender(chat, {

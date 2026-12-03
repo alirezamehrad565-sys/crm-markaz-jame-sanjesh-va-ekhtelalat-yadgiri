@@ -64,12 +64,6 @@
 .play-skin--nback .play-nback__pair-item:first-child .play-nback__pair-label { transform: rotate(2deg); }
 .play-skin--nback .play-nback__pair-item:last-child .play-nback__pair-label { transform: rotate(-2deg); }
 
-.play-skin--nback .play-nback__timer {
-  height: 12px; background: rgba(7,30,38,.55);
-  box-shadow: inset 0 1px 3px rgba(4,24,30,.6), 0 0 0 2px rgba(228,170,70,.3);
-}
-.play-skin--nback .play-nback__timer > span { background: linear-gradient(90deg, var(--nb-gold), var(--nb-gold-2)); }
-
 .play-skin--nback .play-progress__bar { background: linear-gradient(to left, var(--nb-gold), #C98F2E); }
 .play-skin--nback .play-bubble--ok, .play-skin--nback .play-bubble--calm { background: var(--nb-paper); }
 .play-skin--nback .play-basket { background: var(--nb-paper); box-shadow: 0 1px 4px rgba(21,62,80,.18), 0 0 0 1.5px rgba(228,170,70,.4); }
@@ -92,7 +86,6 @@
 @media (prefers-reduced-motion: reduce) {
   .play-skin--nback .play-option.play-nback__opt,
   .play-skin--nback .play-nback__card,
-  .play-skin--nback .play-progress__bar,
-  .play-skin--nback .play-nback__timer > span { transition: none; }
+  .play-skin--nback .play-progress__bar { transition: none; }
   .play-skin--nback .play-option.play-nback__opt:active { transform: none; }
 }

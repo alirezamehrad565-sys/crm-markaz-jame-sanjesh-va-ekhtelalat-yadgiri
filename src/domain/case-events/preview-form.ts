@@ -131,7 +131,7 @@ export function renderPreviewPage(def: CaseEventTypeInput, token: string): strin
 </head>
 <body>
 <div class="wrap">
-  <div class="banner">⚠ این فقط پیش‌نمایش آزمایشی است — هیچ پاسخی جایی ذخیره نمی‌شود
+  <div class="banner">این فقط پیش‌نمایش آزمایشی است — هیچ پاسخی جایی ذخیره نمی‌شود
     <span>پر کردن این صفحه «پاسخ واقعی» تولید نمی‌کند و در پروندهٔ هیچ دانش‌آموزی ثبت نمی‌شود. برای پاسخ واقعی، خانواده پیام‌کوتاه رسمی را پر می‌کند.</span>
   </div>
   <div class="head">

@@ -19,6 +19,11 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+function faNum(n) {
+  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+}
+
 function arrowsOf(item) {
   const s = item && item.stim && typeof item.stim === 'object' ? item.stim : {};
   const raw = Array.isArray(s.arrows) ? s.arrows : [];
@@ -98,7 +103,7 @@ export function flankerMarkup(item) {
       '<div class="play-flanker__ground" aria-hidden="true"></div>' +
     '</div>' +
     '<div class="play-flanker__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
-    '<div class="play-options play-flanker__answers">' +
+    '<div class="play-options play-flanker__answers" aria-label="' + faNum(2) + ' گزینه">' +
       '<button type="button" class="play-option play-flanker__btn" data-option="0">' + ARROW_L + '<span>چپ</span></button>' +
       '<button type="button" class="play-option play-flanker__btn" data-option="1">' + ARROW_R + '<span>راست</span></button>' +
     '</div>' +

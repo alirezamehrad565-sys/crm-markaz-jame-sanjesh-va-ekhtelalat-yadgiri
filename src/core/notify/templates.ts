@@ -27,42 +27,42 @@ function scheduleEntryLines(entries: ScheduleEntry[]): string[] {
   });
 }
 
-const DOC_FAILED_TEXT = '⚠️ دریافت فایل ناموفق بود — لطفاً دوباره بفرستید.\n\nاگر چند بار تکرار شد، با دفتر مرکز تماس بگیرید.';
+const DOC_FAILED_TEXT = 'دریافت فایل ناموفق بود — لطفاً دوباره بفرستید.\n\nاگر چند بار تکرار شد، با دفتر مرکز تماس بگیرید.';
 
 const STATIC_TEMPLATES = {
-  bot_help: '📋 راهنمای بات:\n\n🔑 ورود: کد ملی ۱۰ رقمی یا شماره همراه ۰۹… را بفرستید\n🗓 «نوبت‌های من» — نوبت‌های پیش‌روی شما\n/today — برنامه امروز شما\n/week — برنامه این هفته شما\n✅ «پیگیری‌های من» — پیگیری‌های روی میز شما با دکمهٔ انجام (همکاران)\n📊 «حضور فرزند» — آمار حضور ۳۰ روز اخیر (والدین)\n🏥 «وضعیت مرکز» — خلاصهٔ امروز مرکز (مدیر/منشی)\n/link CODE — اتصال با کد دریافتی از منشی (روش قبلی)\n/myid — نمایش شناسه این گفتگو (برای ثبت دستی)\n/help — همین راهنما',
+  bot_help: 'راهنمای بات:\n\nورود: کد ملی ۱۰ رقمی یا شماره همراه ۰۹… را بفرستید\n«نوبت‌های من» — نوبت‌های پیش‌روی شما\n/today — برنامه امروز شما\n/week — برنامه این هفته شما\n«پیگیری‌های من» — پیگیری‌های روی میز شما با دکمهٔ انجام (همکاران)\n«حضور فرزند» — آمار حضور ۳۰ روز اخیر (والدین)\n«وضعیت مرکز» — خلاصهٔ امروز مرکز (مدیر/منشی)\n/link CODE — اتصال با کد دریافتی از منشی (روش قبلی)\n/myid — نمایش شناسه این گفتگو (برای ثبت دستی)\n/help — همین راهنما',
 
-  bot_link_invalid: '⚠️ کد اتصال معتبر نیست.\n\nکد رو از منشی مرکز دریافت کنید و دوباره تلاش کنید:\n/link CODE',
+  bot_link_invalid: 'کد اتصال معتبر نیست.\n\nکد رو از منشی مرکز دریافت کنید و دوباره تلاش کنید:\n/link CODE',
 
   bot_link_already: 'ℹ️ این کد قبلاً با همین گفتگو متصل شده است.\n\nهمین حالا منوی پایین چت در دسترس شماست.\nبرای قطع اتصال: دکمهٔ «قطع اتصال» یا دستور /exit',
 
-  bot_identify_notfound: '⚠️ پرونده‌ای با این کد ملی/شماره پیدا نشد.\n\nکد ملی ۱۰ رقمی یا شماره همراه ۰۹… رو بفرستید،\nیا کد اتصال رو از منشی مرکز بگیرید:\n/link CODE',
+  bot_identify_notfound: 'پرونده‌ای با این کد ملی/شماره پیدا نشد.\n\nکد ملی ۱۰ رقمی یا شماره همراه ۰۹… رو بفرستید،\nیا کد اتصال رو از منشی مرکز بگیرید:\n/link CODE',
 
-  bot_identify_invalid: '⚠️ قالب شناسه درست نیست.\n\nکد ملی ۱۰ رقمی یا شماره همراه ۰۹… رو بفرستید.\nمثال: ۰۰۱۲۳۴۵۶۷۹ یا ۰۹۱۲۱۲۳۴۵۶۷',
+  bot_identify_invalid: 'قالب شناسه درست نیست.\n\nکد ملی ۱۰ رقمی یا شماره همراه ۰۹… رو بفرستید.\nمثال: ۰۰۱۲۳۴۵۶۷۹ یا ۰۹۱۲۱۲۳۴۵۶۷',
 
-  bot_identify_ambiguous: '⚠️ این شناسه بین چند کارمند مشترک است.\n\nلطفاً کد ملی خود را بفرستید.',
+  bot_identify_ambiguous: 'این شناسه بین چند کارمند مشترک است.\n\nلطفاً کد ملی خود را بفرستید.',
 
-  bot_cancel_conflict: '⚠️ این نوبت همین الان در پنل تغییر کرده است.\n\n«نوبت‌های من» را دوباره بفرستید و از نو تلاش کنید.',
+  bot_cancel_conflict: 'این نوبت همین الان در پنل تغییر کرده است.\n\n«نوبت‌های من» را دوباره بفرستید و از نو تلاش کنید.',
 
-  bot_cancel_rejected: '⚠️ این نوبت به شما تعلق ندارد یا دیگر موجود نیست.\n\n«نوبت‌های من» را بفرستید تا فهرست به‌روز را ببینید.',
+  bot_cancel_rejected: 'این نوبت به شما تعلق ندارد یا دیگر موجود نیست.\n\n«نوبت‌های من» را بفرستید تا فهرست به‌روز را ببینید.',
 
-  bot_followup_rejected: '⚠️ این پیگیری به شما تعلق ندارد یا بسته شده است.\n\n«پیگیری‌های من» را بفرستید تا فهرست به‌روز را ببینید.',
+  bot_followup_rejected: 'این پیگیری به شما تعلق ندارد یا بسته شده است.\n\n«پیگیری‌های من» را بفرستید تا فهرست به‌روز را ببینید.',
 
-  bot_followups_denied: '⚠️ این بخش برای همکاران مرکز است.\n\nاگر همکار مرکز هستید، کد ملی یا شمارهٔ خود را بفرستید تا گفتگوی شما متصل شود.',
+  bot_followups_denied: 'این بخش برای همکاران مرکز است.\n\nاگر همکار مرکز هستید، کد ملی یا شمارهٔ خود را بفرستید تا گفتگوی شما متصل شود.',
 
-  bot_attendance_denied: '⚠️ این دستور برای والدین است.\n\nکد ملی فرزند یا شمارهٔ همراه ثبت‌شده را بفرستید تا گفتگو متصل شود.',
+  bot_attendance_denied: 'این دستور برای والدین است.\n\nکد ملی فرزند یا شمارهٔ همراه ثبت‌شده را بفرستید تا گفتگو متصل شود.',
 
   bot_help_guest: roleHelp(
-    '📋 راهنمای بات:',
+    'راهنمای بات:',
     [
-      '🏥 «معرفی مرکز» — مرکز و مدل همکاری سه‌ضلعی',
-      '🌟 «خدمات مرکز» — چهار خدمت اصلی',
-      '☎ «راه‌های ارتباطی» — تلفن دفتر و ساعات پاسخگویی',
-      '📁 «فایل‌های آموزشی» — فایل‌های عمومی مرکز',
-      '🔑 «احراز هویت» — مسیرهای اتصال گفتگو',
-      '🔑 یا: کد ملی ۱۰ رقمی / شمارهٔ همراه ۰۹… را بفرستید',
+      '«معرفی مرکز» — مرکز و مدل همکاری سه‌ضلعی',
+      '«خدمات مرکز» — چهار خدمت اصلی',
+      '«راه‌های ارتباطی» — تلفن دفتر و ساعات پاسخگویی',
+      '«فایل‌های آموزشی» — فایل‌های عمومی مرکز',
+      '«احراز هویت» — مسیرهای اتصال گفتگو',
+      'یا: کد ملی ۱۰ رقمی / شمارهٔ همراه ۰۹… را بفرستید',
       '/link CODE — اتصال با کد دریافتی از منشی',
-      '📖 «آگاهی‌های اختلالات» — راهنمای اختلال‌ها (دستور /awareness)',
+      '«آگاهی‌های اختلالات» — راهنمای اختلال‌ها (دستور /awareness)',
       '/myid — نمایش شناسه این گفتگو',
       '/help — همین راهنما'
     ],
@@ -70,15 +70,15 @@ const STATIC_TEMPLATES = {
   ),
 
   bot_help_office: roleHelp(
-    '📋 راهنمای بات — مدیر/منشی:',
+    'راهنمای بات — مدیر/منشی:',
     [
-      '🗓 «نوبت‌های من» — نوبت‌های پیش‌روی شما (/today · /week)',
-      '✅ «پیگیری‌های من» — پیگیری‌های روی میز شما + دکمهٔ انجام شد',
-      '📚 «کارت‌های آماده» — مرور کارت‌ها و فایل‌ها',
-      '📁 «فایل‌های آموزشی» — فایل‌های عمومی مرکز',
-      '🗓 لغو نوبت خودتان — دکمهٔ لغو زیر هر نوبت آینده',
-      '🏥 «درباره مرکز» — معرفی مرکز',
-      '🔌 «قطع اتصال» — خروج از نقش و قطع این گفتگو'
+      '«نوبت‌های من» — نوبت‌های پیش‌روی شما (/today · /week)',
+      '«پیگیری‌های من» — پیگیری‌های روی میز شما + دکمهٔ انجام شد',
+      '«کارت‌های آماده» — مرور کارت‌ها و فایل‌ها',
+      '«فایل‌های آموزشی» — فایل‌های عمومی مرکز',
+      'لغو نوبت خودتان — دکمهٔ لغو زیر هر نوبت آینده',
+      '«درباره مرکز» — معرفی مرکز',
+      '«قطع اتصال» — خروج از نقش و قطع این گفتگو'
     ],
     [
       'مدیریت مرکز و گزارش‌ها در پنل وب انجام می‌شود؛',
@@ -87,28 +87,28 @@ const STATIC_TEMPLATES = {
   ),
 
   bot_help_therapist: roleHelp(
-    '📋 راهنمای بات — همکار (متخصص):',
+    'راهنمای بات — همکار (متخصص):',
     [
-      '🗓 «نوبت‌های من» — نوبت‌های پیش‌روی شما (/today · /week)',
-      '✅ «پیگیری‌های من» — پیگیری‌های روی میز شما + دکمهٔ انجام شد',
-      '📚 «کارت‌های آماده» — مرور کارت‌ها و فایل‌ها',
-      '📁 «فایل‌های آموزشی» — فایل‌های عمومی مرکز',
-      '🗓 لغو نوبت خودتان — دکمهٔ لغو زیر هر نوبت آینده',
-      '🏥 «درباره مرکز» — معرفی مرکز',
-      '🔌 «قطع اتصال» — خروج از نقش و قطع این گفتگو'
+      '«نوبت‌های من» — نوبت‌های پیش‌روی شما (/today · /week)',
+      '«پیگیری‌های من» — پیگیری‌های روی میز شما + دکمهٔ انجام شد',
+      '«کارت‌های آماده» — مرور کارت‌ها و فایل‌ها',
+      '«فایل‌های آموزشی» — فایل‌های عمومی مرکز',
+      'لغو نوبت خودتان — دکمهٔ لغو زیر هر نوبت آینده',
+      '«درباره مرکز» — معرفی مرکز',
+      '«قطع اتصال» — خروج از نقش و قطع این گفتگو'
     ],
     ['پروندهٔ دانش‌آموزان، ثبت گزارش و ارسال تکلیف از پنل وب انجام می‌شود.']
   ),
 
   bot_help_class: roleHelp(
-    '📋 راهنمای بات — معلم مدرسه:',
+    'راهنمای بات — معلم مدرسه:',
     [
-      '🗓 «نوبت‌های کلاس من» — مراجعه‌های دانش‌آموزان کلاس شما (/today · /week)',
-      '📌 «فعالیت کلاس» — تکلیف‌های باز و تازهٔ کلاس',
-      '📚 «کارت‌های آماده» — مرور کارت‌ها و فایل‌های آموزشی',
-      '📖 «آگاهی‌های اختلالات» — راهنمای اختلال‌ها (دستور /awareness)',
-      '🏥 «درباره مرکز» — معرفی مرکز',
-      '🔌 «قطع اتصال» — خروج از نقش و قطع این گفتگو'
+      '«نوبت‌های کلاس من» — مراجعه‌های دانش‌آموزان کلاس شما (/today · /week)',
+      '«فعالیت کلاس» — تکلیف‌های باز و تازهٔ کلاس',
+      '«کارت‌های آماده» — مرور کارت‌ها و فایل‌های آموزشی',
+      '«آگاهی‌های اختلالات» — راهنمای اختلال‌ها (دستور /awareness)',
+      '«درباره مرکز» — معرفی مرکز',
+      '«قطع اتصال» — خروج از نقش و قطع این گفتگو'
     ],
     [
       'معرفی متقاضی جدید و مدیریت کلاس از پنل وب انجام می‌شه؛',
@@ -117,72 +117,72 @@ const STATIC_TEMPLATES = {
   ),
 
   bot_help_parent: roleHelp(
-    '📋 راهنمای بات — والدین:',
+    'راهنمای بات — والدین:',
     [
-      '🗓 «نوبت‌های دانش‌آموز من» — نوبت‌های پیش‌روی فرزندان (/today · /week)',
-      '📚 «تمرین‌های انجام‌نشده» — تکلیف‌های باز فرزندان',
-      '📝 «چک‌لیست‌های من» — چک‌لیست‌های منتظر پاسخ شما + نتایج قبلی',
-      '📊 «حضور فرزند» — آمار ۳۰ روز اخیر',
-      '📁 «فایل‌های آموزشی» — فایل‌های عمومی مرکز',
-      '📤 ارسال نتیجهٔ تکلیف — عکس یا فایل نتیجه رو همین‌جا بفرستید',
-      '🏥 «درباره مرکز» — معرفی مرکز',
-      '🔌 «قطع اتصال» — خروج از نقش و قطع این گفتگو'
+      '«نوبت‌های دانش‌آموز من» — نوبت‌های پیش‌روی فرزندان (/today · /week)',
+      '«تمرین‌های انجام‌نشده» — تکلیف‌های باز فرزندان',
+      '«چک‌لیست‌های من» — چک‌لیست‌های منتظر پاسخ شما + نتایج قبلی',
+      '«حضور فرزند» — آمار ۳۰ روز اخیر',
+      '«فایل‌های آموزشی» — فایل‌های عمومی مرکز',
+      'ارسال نتیجهٔ تکلیف — عکس یا فایل نتیجه رو همین‌جا بفرستید',
+      '«درباره مرکز» — معرفی مرکز',
+      '«قطع اتصال» — خروج از نقش و قطع این گفتگو'
     ],
     ['برای تغییر یا لغو نوبت با دفتر مرکز تماس بگیرید.']
   ),
 
-  bot_unlink_confirm: '🔌 قطع اتصال این گفتگو؟\n\nبا قطع اتصال:\n• اعلان‌ها و یادآوری‌ها دیگر به این گفتگو نمیاد\n• دستورهای نقش شما (نوبت‌ها، پیگیری‌ها، چک‌لیست‌ها و…) غیرفعال می‌شه\n\nبرای اتصال دوباره کافی است کد ملی/شمارهٔ همراه خود رو بفرستید یا /link CODE بزنید.',
+  bot_unlink_confirm: 'قطع اتصال این گفتگو؟\n\nبا قطع اتصال:\n• اعلان‌ها و یادآوری‌ها دیگر به این گفتگو نمیاد\n• دستورهای نقش شما (نوبت‌ها، پیگیری‌ها، چک‌لیست‌ها و…) غیرفعال می‌شه\n\nبرای اتصال دوباره کافی است کد ملی/شمارهٔ همراه خود رو بفرستید یا /link CODE بزنید.',
 
-  bot_unlink_done: '✅ اتصال این گفتگو قطع شد.\n\nاز این به بعد اعلانی دریافت نمی‌کنید.\nبرای شروع دوباره: کد ملی یا شمارهٔ همراه ثبت‌شده رو بفرستید، یا کد اتصال از دفتر مرکز بگیرید و /link CODE بزنید.',
+  bot_unlink_done: 'اتصال این گفتگو قطع شد.\n\nاز این به بعد اعلانی دریافت نمی‌کنید.\nبرای شروع دوباره: کد ملی یا شمارهٔ همراه ثبت‌شده رو بفرستید، یا کد اتصال از دفتر مرکز بگیرید و /link CODE بزنید.',
 
   bot_unlink_not_connected: 'ℹ️ این گفتگو از قبل متصل نیست.\n\nبرای اتصال، کد ملی یا شمارهٔ همراه خود را بفرستید یا /link CODE بزنید.',
 
-  bot_unlink_cancelled: '✖️ انصراف دادید — اتصال سر جای خودش ماند.',
+  bot_unlink_cancelled: 'انصراف دادید — اتصال سر جای خودش ماند.',
 
-  bot_class_activity_denied: '⚠️ «فعالیت کلاس» فقط برای معلمانِ متصل به کلاس فعال است.\n\nاگر معلم هستید، کد اتصال کلاس را از دفتر مرکز بگیرید و /link CODE بفرستید.',
+  bot_class_activity_denied: '«فعالیت کلاس» فقط برای معلمانِ متصل به کلاس فعال است.\n\nاگر معلم هستید، کد اتصال کلاس را از دفتر مرکز بگیرید و /link CODE بفرستید.',
 
-  bot_exercise_denied: '⚠️ «کارت‌های آماده» فقط برای همکاران مرکز و معلمان متصل است.\n\nهمکاران: کد ملی یا شمارهٔ خودتان را بفرستید تا گفتگو متصل شود.\nمعلمان: کد اتصال کلاس را از دفتر مرکز بگیرید و با /link CODE متصل شوید.',
+  bot_exercise_denied: '«کارت‌های آماده» فقط برای همکاران مرکز و معلمان متصل است.\n\nهمکاران: کد ملی یا شمارهٔ خودتان را بفرستید تا گفتگو متصل شود.\nمعلمان: کد اتصال کلاس را از دفتر مرکز بگیرید و با /link CODE متصل شوید.',
 
-  bot_exercise_disabled: '⚙️ کارت‌های آماده موقتاً غیرفعال است.\n\nبرای اطلاعات بیشتر با مدیر مرکز تماس بگیرید.',
+  bot_exercise_disabled: 'کارت‌های آماده موقتاً غیرفعال است.\n\nبرای اطلاعات بیشتر با مدیر مرکز تماس بگیرید.',
 
-  bot_exercise_empty: '📚 هنوز کارت آماده‌ای ثبت نشده است.\n\nکارت‌ها از پنل مدیریت (کارت‌های آماده) ساخته می‌شوند — فایل پیوست اختیاری است.',
+  bot_exercise_empty: 'هنوز کارت آماده‌ای ثبت نشده است.\n\nکارت‌ها از پنل مدیریت (کارت‌های آماده) ساخته می‌شوند — فایل پیوست اختیاری است.',
 
-  bot_case_events_disabled: '⚙️ سرویس رویدادها و گزارش‌های پرونده موقتاً در دسترس نیست.\n\nاز پنل مدیریت استفاده کنید یا با مدیر مرکز تماس بگیرید.',
+  bot_case_events_disabled: 'سرویس رویدادها و گزارش‌های پرونده موقتاً در دسترس نیست.\n\nاز پنل مدیریت استفاده کنید یا با مدیر مرکز تماس بگیرید.',
 
-  bot_doc_bad_type: '⚠️ این نوع فایل مجاز نیست — فقط عکس، PDF، Word، Excel و متن.\n\nلطفاً مدرک رو به‌صورت عکس یا PDF بفرستید.',
+  bot_doc_bad_type: 'این نوع فایل مجاز نیست — فقط عکس، PDF، Word، Excel و متن.\n\nلطفاً مدرک رو به‌صورت عکس یا PDF بفرستید.',
 
-  bot_doc_too_large: '⚠️ حجم فایل بیش از ۵۱۲ کیلوبایت‌ه.\n\nلطفاً عکس رو با کیفیت کمتر بفرستید یا فقط صفحه‌های اصلی رو عکس بگیرید.',
+  bot_doc_too_large: 'حجم فایل بیش از ۵۱۲ کیلوبایت‌ه.\n\nلطفاً عکس رو با کیفیت کمتر بفرستید یا فقط صفحه‌های اصلی رو عکس بگیرید.',
 
   bot_doc_failed: DOC_FAILED_TEXT,
 
-  bot_submission_no_pending: '📭 فعلاً تکلیف بازی برای شما ثبت نشده است.\n\nوقتی همکار مرکز یا معلم، تکلیفی از «بانک تمرین» برای فرزند شما بفرستد،\nمی‌توانید عکس یا فایل نتیجه را همین‌جا بفرستید.',
+  bot_submission_no_pending: 'فعلاً تکلیف بازی برای شما ثبت نشده است.\n\nوقتی همکار مرکز یا معلم، تکلیفی از «بانک تمرین» برای فرزند شما بفرستد،\nمی‌توانید عکس یا فایل نتیجه را همین‌جا بفرستید.',
 
-  bot_submission_unavailable: '⚙️ دریافت فایل در بات فعلاً فعال نیست.\n\nلطفاً نتیجهٔ تمرین را در جلسهٔ بعد همراه بیاورید یا با دفتر مرکز هماهنگ کنید.',
+  bot_submission_unavailable: 'دریافت فایل در بات فعلاً فعال نیست.\n\nلطفاً نتیجهٔ تمرین را در جلسهٔ بعد همراه بیاورید یا با دفتر مرکز هماهنگ کنید.',
 
   bot_submission_failed: DOC_FAILED_TEXT,
 
-  bot_submission_too_large: '⚠️ حجم فایل بیش از ۵۱۲ کیلوبایت است.\n\nلطفاً عکس را با کیفیت کمتر بفرستید یا فقط صفحهٔ پاسخ‌ها را عکس بگیرید.',
+  bot_submission_too_large: 'حجم فایل بیش از ۵۱۲ کیلوبایت است.\n\nلطفاً عکس را با کیفیت کمتر بفرستید یا فقط صفحهٔ پاسخ‌ها را عکس بگیرید.',
 
-  bot_submission_bad_type: '⚠️ این نوع فایل مجاز نیست — فقط عکس، PDF، Word، Excel و متن.\n\nلطفاً نتیجهٔ تمرین را به‌صورت عکس یا PDF بفرستید.',
+  bot_submission_bad_type: 'این نوع فایل مجاز نیست — فقط عکس، PDF، Word، Excel و متن.\n\nلطفاً نتیجهٔ تمرین را به‌صورت عکس یا PDF بفرستید.',
 
-  bot_submission_denied: '⚠️ گفتگوی شما به پروندهٔ دانش‌آموزی متصل نیست.\n\nکد اتصال خانواده را از دفتر مرکز بگیرید و همین‌جا بفرستید تا چت شما متصل شود.',
+  bot_submission_denied: 'گفتگوی شما به پروندهٔ دانش‌آموزی متصل نیست.\n\nکد اتصال خانواده را از دفتر مرکز بگیرید و همین‌جا بفرستید تا چت شما متصل شود.',
 
-  bot_public_files_stale: '🕒 این فهرست قدیمی شده است.\n\nیک بار دیگر «فایل‌های آموزشی» را بزنید تا فهرست تازه بیاید.',
+  bot_public_files_stale: 'این فهرست قدیمی شده است.\n\nیک بار دیگر «فایل‌های آموزشی» را بزنید تا فهرست تازه بیاید.',
 
-  bot_file_unavailable: '⚠️ این فایل دیگر در دسترس نیست.\n\nممکن است تمرین ویرایش یا حذف شده باشد — با دفتر مرکز هماهنگ کنید.',
+  bot_file_unavailable: 'این فایل دیگر در دسترس نیست.\n\nممکن است تمرین ویرایش یا حذف شده باشد — با دفتر مرکز هماهنگ کنید.',
 
-  bot_file_failed: '⚠️ ارسال فایل ناموفق بود.\n\nلطفاً چند لحظه بعد دوباره تلاش کنید؛ اگر نشد با دفتر مرکز تماس بگیرید.',
+  bot_file_failed: 'ارسال فایل ناموفق بود.\n\nلطفاً چند لحظه بعد دوباره تلاش کنید؛ اگر نشد با دفتر مرکز تماس بگیرید.',
 
   bot_help_supervisor: roleHelp(
-    '📋 راهنمای بات — ناظر اداره:',
+    'راهنمای بات — ناظر اداره:',
     [
-      '🏥 «درباره مرکز» — معرفی مرکز',
-      '🔌 «قطع اتصال» — خروج از نقش و قطع این گفتگو'
+      '«درباره مرکز» — معرفی مرکز',
+      '«قطع اتصال» — خروج از نقش و قطع این گفتگو'
     ],
     ['گزارش‌های تجمیعی و شاخص‌های مرکز در پنل وب دیده می‌شود.']
   ),
 
-  bot_auth_guide: '🔑 احراز هویت و اتصال گفتگو\n\nمسیر ۱ (پیشنهادی): کد ملی ۱۰ رقمی یا شمارهٔ همراه ۰۹… رو همین‌جا بفرستید.\n   • والدین: کد ملی فرزند یا شمارهٔ ثبت‌شدهٔ ولیّ\n   • همکاران مدارس: اگر دانش‌آموزی رو به مرکز ارجاع بدید لینک اتصال برای شما پیامک می‌شه\n\nمسیر ۲: کد اتصال ۶ حرفی از دفتر مرکز بگیرید و بفرستید:\n/link CODE\n\nبعد از اتصال، منوی مخصوص نقش شما نصب می‌شه:\n• خانواده: نوبت‌ها، حضور، تکلیف‌ها\n• معلم مدرسه: برنامهٔ کلاس، بانک تمرین، ثبت متقاضی\n\n🔒 هر پروندهٔ خانواده فقط به یک گفتگو متصل می‌شه؛ برای انتقال به شمارهٔ جدید با دفتر مرکز تماس بگیرید.'
+  bot_auth_guide: 'احراز هویت و اتصال گفتگو\n\nمسیر ۱ (پیشنهادی): کد ملی ۱۰ رقمی یا شمارهٔ همراه ۰۹… رو همین‌جا بفرستید.\n   • والدین: کد ملی فرزند یا شمارهٔ ثبت‌شدهٔ ولیّ\n   • همکاران مدارس: اگر دانش‌آموزی رو به مرکز ارجاع بدید لینک اتصال برای شما پیامک می‌شه\n\nمسیر ۲: کد اتصال ۶ حرفی از دفتر مرکز بگیرید و بفرستید:\n/link CODE\n\nبعد از اتصال، منوی مخصوص نقش شما نصب می‌شه:\n• خانواده: نوبت‌ها، حضور، تکلیف‌ها\n• معلم مدرسه: برنامهٔ کلاس، بانک تمرین، ثبت متقاضی\n\nهر پروندهٔ خانواده فقط به یک گفتگو متصل می‌شه؛ برای انتقال به شمارهٔ جدید با دفتر مرکز تماس بگیرید.'
 } satisfies Record<string, string>;
 
 type StaticTemplateId = keyof typeof STATIC_TEMPLATES;
@@ -198,7 +198,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
   switch (id) {
     case 'appointment_reminder':
       return [
-        '🔔 یادآوری نوبت',
+        'یادآوری نوبت',
         '',
         line([vars.studentName, 'عزیز،']),
         `نوبت شما در ${clinic} برای تاریخ ${vars.dateYmd ?? '—'} ساعت ${vars.timeLabel ?? '—'} ثبت شده‌ه.`,
@@ -209,7 +209,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'appointment_created':
       return [
-        '✅ نوبت جدید ثبت شد',
+        'نوبت جدید ثبت شد',
         '',
         line([vars.studentName, 'عزیز،']),
         `نوبت شما در ${clinic} برای ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')} ثبت شد.`,
@@ -220,7 +220,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'appointment_cancelled':
       return [
-        '❌ لغو نوبت',
+        'لغو نوبت',
         '',
         line([vars.studentName, 'عزیز،']),
         `نوبت شما در ${clinic} برای ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')} لغو شد.`,
@@ -230,7 +230,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'appointment_changed':
       return [
-        '✏️ تغییر زمان نوبت',
+        'تغییر زمان نوبت',
         '',
         line([vars.studentName, 'عزیز،']),
         `نوبت شما در ${clinic} از ${vars.oldDateYmd ? jalaliFullLabel(vars.oldDateYmd) : '—'} ساعت ${faDigits(vars.oldTimeLabel ?? '—')}`,
@@ -240,7 +240,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'staff_appointment_created':
       return [
-        '📅 نوبت جدید برای شما ثبت شد',
+        'نوبت جدید برای شما ثبت شد',
         '',
         `زمان: ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')}`,
         vars.studentsLine ? `دانش‌آموزان: ${vars.studentsLine}` : undefined,
@@ -249,7 +249,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'staff_appointment_changed':
       return [
-        '✏️ زمان یکی از نوبت‌های شما تغییر کرد',
+        'زمان یکی از نوبت‌های شما تغییر کرد',
         '',
         `زمان قبلی: ${vars.oldDateYmd ? jalaliFullLabel(vars.oldDateYmd) : '—'} ساعت ${faDigits(vars.oldTimeLabel ?? '—')}`,
         `زمان جدید: ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')}`,
@@ -258,7 +258,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'staff_appointment_cancelled':
       return [
-        '❌ یکی از نوبت‌های شما لغو شد',
+        'یکی از نوبت‌های شما لغو شد',
         '',
         `زمان: ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')}`,
         vars.studentsLine ? `دانش‌آموزان: ${vars.studentsLine}` : undefined
@@ -266,10 +266,10 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_welcome':
       return [
-        `سلام! به سامانه ${clinic} خوش اومدید. 👋`,
+        `سلام! به سامانه ${clinic} خوش اومدید. `,
         '',
         'برای دیدن نوبت‌ها و دریافت یادآوری، گفتگوی خودتون رو متصل کنید:',
-        '🔑 اگه والد دانش‌آموز ما یا درمانگر مرکز هستید کد ملی ۱۰ رقمی یا شماره همراه ۰۹… خود رو همین‌جا بفرستید.',
+        'اگه والد دانش‌آموز ما یا درمانگر مرکز هستید کد ملی ۱۰ رقمی یا شماره همراه ۰۹… خود رو همین‌جا بفرستید.',
         'اگر همکارِ معلم ما در مدارس هستید لطفاً لینک ورود رو از مرکز بگیرید.',
         '',
         'راهنما: /help'
@@ -277,7 +277,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_link_success':
       return [
-        '✅ اتصال با موفقیت انجام شد.',
+        'اتصال با موفقیت انجام شد.',
         '',
         line(['پرونده:', vars.studentName]),
         'از این به بعد یادآوری نوبت‌ها برای این گفتگو ارسال می‌شه.',
@@ -294,7 +294,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'announcement':
       return [
-        `📢 ${vars.announcementTitle ?? 'اعلان'}`,
+        `${vars.announcementTitle ?? 'اعلان'}`,
         '',
         vars.extra?.trim() || '',
         '',
@@ -303,7 +303,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'attendance_absent':
       return [
-        '🔔 اطلاع‌رسانی غیبت',
+        'اطلاع‌رسانی غیبت',
         '',
         line([vars.studentName, 'در جلسه', vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—', `ساعت ${faDigits(vars.timeLabel ?? '—')}`]),
         `حضور نداشت.`,
@@ -313,7 +313,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'staff_attendance_nudge':
       return [
-        '🔔 یادآور حضور و غیاب',
+        'یادآور حضور و غیاب',
         '',
         vars.extra ?? '',
         '',
@@ -322,7 +322,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'teacher_appointment_created':
       return [
-        '🎓 اطلاع‌رسانی مراجعه دانش‌آموز',
+        'اطلاع‌رسانی مراجعه دانش‌آموز',
         '',
         line([vars.studentName, 'از کلاس', vars.className, 'در تاریخ', vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—', `ساعت ${faDigits(vars.timeLabel ?? '—')}`]),
         line(['به', clinic, 'مراجعه دارد.']),
@@ -333,7 +333,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'teacher_appointment_changed':
       return [
-        '✏️ تغییر زمان مراجعه دانش‌آموز',
+        'تغییر زمان مراجعه دانش‌آموز',
         '',
         line([vars.studentName, 'از کلاس', vars.className]),
         `زمان قبلی: ${vars.oldDateYmd ? jalaliFullLabel(vars.oldDateYmd) : '—'} ساعت ${faDigits(vars.oldTimeLabel ?? '—')}`,
@@ -343,7 +343,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'teacher_appointment_cancelled':
       return [
-        '❌ لغو مراجعه دانش‌آموز',
+        'لغو مراجعه دانش‌آموز',
         '',
         line([vars.studentName, 'از کلاس', vars.className, 'در تاریخ', vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—', `ساعت ${faDigits(vars.timeLabel ?? '—')}`]),
         'لغو شد.',
@@ -353,7 +353,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'teacher_report':
       return [
-        '📩 گزارش مرکز',
+        'گزارش مرکز',
         '',
         line([vars.studentName ? `درباره ${vars.studentName}` : undefined, vars.className ? `(کلاس ${vars.className})` : undefined]),
         '',
@@ -364,7 +364,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'family_report':
       return [
-        '📩 پیام مرکز',
+        'پیام مرکز',
         '',
         vars.studentName ? `درباره ${vars.studentName}` : undefined,
         '',
@@ -375,29 +375,29 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_identify_staff':
       return [
-        '✅ اتصال انجام شد.',
+        'اتصال انجام شد.',
         '',
         line(['همکار مرکز:', vars.name]),
         vars.roleLine,
         '',
-        '🗓 «نوبت‌های من» را بفرستید تا نوبت‌های پیش‌روی شما را با امکان لغو ببینید.',
+        '«نوبت‌های من» را بفرستید تا نوبت‌های پیش‌روی شما را با امکان لغو ببینید.',
         'برنامه کامل: /today و /week'
       ].filter((l): l is string => l !== undefined && l !== '').join('\n');
 
     case 'bot_identify_students':
       return [
-        '✅ اتصال انجام شد.',
+        'اتصال انجام شد.',
         '',
         vars.extra ?? '',
         '',
-        '🗓 «نوبت‌های من» را بفرستید تا آخرین زمان نوبت‌های تنظیم‌شده را ببینید.',
+        '«نوبت‌های من» را بفرستید تا آخرین زمان نوبت‌های تنظیم‌شده را ببینید.',
         'یادآوری نوبت‌ها هم برای همین گفتگو ارسال می‌شود.',
         'برنامه کامل: /today و /week'
       ].join('\n');
 
     case 'bot_cancel_ask':
       return [
-        '⚠️ لغو این نوبت؟',
+        'لغو این نوبت؟',
         '',
         line(['زمان:', vars.dateYmd, `ساعت ${faDigits(vars.timeLabel ?? '—')}`]),
         vars.studentNames ? line(['دانش‌آموزان:', vars.studentNames]) : undefined,
@@ -407,7 +407,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_cancel_success':
       return [
-        '✅ نوبت لغو شد.',
+        'نوبت لغو شد.',
         '',
         line(['زمان:', vars.dateYmd, `ساعت ${faDigits(vars.timeLabel ?? '—')}`]),
         vars.studentNames ? line(['دانش‌آموزان:', vars.studentNames]) : undefined,
@@ -417,7 +417,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'todo_assigned':
       return [
-        '📋 کار جدید برای شما',
+        'کار جدید برای شما',
         '',
         `«${vars.taskTitle ?? '—'}»`,
         vars.extra ? vars.extra : undefined,
@@ -430,7 +430,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'digest_staff':
       return [
-        `🗓 برنامهٔ امروز شما — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'}`,
+        `برنامهٔ امروز شما — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'}`,
         '',
         vars.extra?.trim() || '',
         '',
@@ -439,7 +439,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'digest_family':
       return [
-        `🗓 نوبت‌های امروز شما — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'}`,
+        `نوبت‌های امروز شما — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'}`,
         '',
         vars.extra?.trim() || '',
         '',
@@ -448,7 +448,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'digest_class':
       return [
-        `🎓 مراجعه‌های امروز کلاس شما — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'}`,
+        `مراجعه‌های امروز کلاس شما — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'}`,
         '',
         vars.extra?.trim() || '',
         '',
@@ -457,7 +457,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'followup_nudge':
       return [
-        '🔔 یادآور پیگیری',
+        'یادآور پیگیری',
         '',
         vars.extra?.trim() || '',
         '',
@@ -476,7 +476,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_followup_done':
       return [
-        '✅ پیگیری انجام شد.',
+        'پیگیری انجام شد.',
         '',
         `«${vars.taskTitle ?? '—'}»`
       ].join('\n');
@@ -484,10 +484,10 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
     case 'bot_about': {
       const about = vars.aboutText?.trim();
       if (about) {
-        return [`🏥 ${clinic}`, 'دربارهٔ مرکز', '', about].join('\n');
+        return [`${clinic}`, 'دربارهٔ مرکز', '', about].join('\n');
       }
       return [
-        `🏥 ${clinic}`,
+        `${clinic}`,
         'دربارهٔ مرکز',
         '',
         'این مرکز با هدف پایش و پشتیبانی کودکان دبستانی و پیش‌دبستانی چهار خدمت اصلی رو کنار هم ارائه می‌کنه:',
@@ -498,16 +498,16 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         '',
         'آدرس: سروستان، خیابان جمهوری، کوچه ۳.',
         '',
-        '📅 نوبت و پیگیری: با دفتر مرکز تماس بگیرید، یا از منوی معرفی دانش‌آموز همین ربات استفاده کنید و درخواست نوبت بدید.',
+        'نوبت و پیگیری: با دفتر مرکز تماس بگیرید، یا از منوی معرفی دانش‌آموز همین ربات استفاده کنید و درخواست نوبت بدید.',
         '/help — دیدن امکانات این بات بر اساس نقش شما'
       ].join('\n');
     }
 
     case 'waitlist_slot_freed':
       return [
-        '🪑 یک نوبت خالی شد:',
+        'یک نوبت خالی شد:',
         '',
-        `👤 ${vars.staffName ?? '—'} — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')}`,
+        `${vars.staffName ?? '—'} — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')}`,
         vars.extra?.trim() || '',
         '',
         'لیست انتظار را از پنل وب دنب کنید.'
@@ -515,7 +515,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'homework_assigned':
       return [
-        `📚 تکلیف جدید — ${vars.studentName ?? 'دانش‌آموز'} عزیز،`,
+        `تکلیف جدید — ${vars.studentName ?? 'دانش‌آموز'} عزیز،`,
         '',
         vars.extra?.trim() || '',
         '',
@@ -525,14 +525,14 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_exercise_sent':
       return [
-        `✅ تکلیف برای «${vars.studentName ?? 'دانش‌آموز'}» ثبت شد.`,
+        `تکلیف برای «${vars.studentName ?? 'دانش‌آموز'}» ثبت شد.`,
         '',
         vars.extra?.trim() || ''
       ].filter((l) => l !== '').join('\n');
 
     case 'bot_checklist_link':
       return [
-        '📝 چک‌لیست سنجش',
+        'چک‌لیست سنجش',
         '',
         vars.studentName ? `دربارهٔ: ${vars.studentName}` : undefined,
         vars.extra?.trim() || undefined,
@@ -542,22 +542,22 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_teacher_checklist_link':
       return [
-        '📝 فرم مشاهدهٔ کلاس — فرم معلم',
+        'فرم مشاهدهٔ کلاس — فرم معلم',
         '',
-        vars.teacherName ? `${vars.teacherName} سلام 👋` : 'سلام 👋',
+        vars.teacherName ? `${vars.teacherName} سلام ` : 'سلام ',
         vars.studentName ? `دربارهٔ دانش‌آموز: ${vars.studentName}` : undefined,
         vars.extra?.trim() || undefined,
         '',
         'پاسخ‌ها با نام شما روی پروندهٔ دانش‌آموز ثبت می‌شه و مستقیم برای درمانگر مرکز میاد.',
-        'پیشاپیش از وقتی که می‌گذارید ممنونیم 🙏'
+        'پیشاپیش از وقتی که می‌گذارید ممنونیم '
       ].filter((l): l is string => l !== undefined && l !== '').join('\n');
 
     case 'homework_returned':
       return [
-        '📤 نتیجهٔ تکلیف بازگشت',
+        'نتیجهٔ تکلیف بازگشت',
         '',
-        `👤 دانش‌آموز: ${vars.studentName ?? '—'}`,
-        `📚 تمرین: ${vars.exerciseTitle ?? '—'}`,
+        `دانش‌آموز: ${vars.studentName ?? '—'}`,
+        `تمرین: ${vars.exerciseTitle ?? '—'}`,
         vars.extra?.trim() || '',
         '',
         'فایل نتیجه توی پروندهٔ دانش‌آموز (تایم‌لاین) ثبت شد.'
@@ -565,9 +565,9 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'doc_request_sent':
       return [
-        '📝 درخواست مدارک',
+        'درخواست مدارک',
         '',
-        vars.studentName ? `${vars.studentName} عزیز، سلام 👋` : 'سلام 👋',
+        vars.studentName ? `${vars.studentName} عزیز، سلام ` : 'سلام ',
         vars.extra?.trim() || '',
         '',
         'کافی است عکس یا فایل رو همین‌جا توی همین گفتگو بفرستید؛',
@@ -576,34 +576,34 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_doc_received':
       return [
-        `✅ ${vars.title ?? 'فایل'} شما به دستمون رسید و به پروندهٔ ${vars.studentName ?? 'دانش‌آموز'} ضمیمه شد.`,
+        `${vars.title ?? 'فایل'} شما به دستمون رسید و به پروندهٔ ${vars.studentName ?? 'دانش‌آموز'} ضمیمه شد.`,
         '',
-        'ممنون از همراهی شما 🙏'
+        'ممنون از همراهی شما '
       ].join('\n');
 
     case 'bot_submission_received':
       return [
-        `✅ نتیجهٔ تمرین «${vars.exerciseTitle ?? '—'}» دریافت شد.`,
+        `نتیجهٔ تمرین «${vars.exerciseTitle ?? '—'}» دریافت شد.`,
         '',
-        'به دفتر مرکز خبر داده شد — ممنون از پیگیری شما 🙏'
+        'به دفتر مرکز خبر داده شد — ممنون از پیگیری شما '
       ].join('\n');
 
     case 'bot_contact': {
       const phone = (vars.phone ?? '').trim();
       const head = phone
-        ? `☎ شمارهٔ تماس ${clinic}:\n📞 ${phone}`
-        : `☎ شمارهٔ تماس ${clinic} هنوز در سامانه ثبت نشده است.`;
+        ? `شمارهٔ تماس ${clinic}:\n${phone}`
+        : `شمارهٔ تماس ${clinic} هنوز در سامانه ثبت نشده است.`;
       return [
         head,
         '',
-        '🕒 پاسخگویی: شنبه تا چهارشنبه در ساعات اداری'
+        'پاسخگویی: شنبه تا چهارشنبه در ساعات اداری'
       ].join('\n');
     }
 
     case 'bot_activities': {
       const actLink = (vars.actLink ?? '').trim();
       const refLink = (vars.refLink ?? '').trim();
-      const head = `🎲 تمرین‌ها و کارت‌های آمادهٔ ${clinic}`;
+      const head = `تمرین‌ها و کارت‌های آمادهٔ ${clinic}`;
       const lines = [
         head,
         '',
@@ -620,7 +620,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
     case 'bot_public_files': {
       const list = (vars.list ?? '').trim();
       const mode = vars.mode ?? 'guest';
-      const head = `📁 فایل‌های آموزشی ${clinic}`;
+      const head = `فایل‌های آموزشی ${clinic}`;
       if (mode === 'staff' || mode === 'class') {
         return [head, '', 'برای مرور کارت‌ها، «کارت‌های آماده» رو باز کنید؛', 'با انتخاب هر کارت، همهٔ فایل‌هایش یکجا برایتان فرستاده می‌شه.'].join('\n');
       }
@@ -634,11 +634,11 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
     }
 
     case 'bot_file_sent':
-      return `✅ فایل «${vars.filename ?? 'تمرین'}» برایتان فرستاده شد.`;
+      return `فایل «${vars.filename ?? 'تمرین'}» برایتان فرستاده شد.`;
 
     case 'bot_family_link_denied':
       return [
-        '🔒 این پرونده از قبل به یک گفتگوی دیگر وصله.',
+        'این پرونده از قبل به یک گفتگوی دیگر وصله.',
         '',
         'برای اتصال با شمارهٔ جدید، با دفتر مرکز تماس بگیرید؛ همکاران ما بعد از تأیید، کد اتصال تازه برایتان می‌سازند.',
         `(${clinic})`
@@ -646,19 +646,19 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_services':
       return [
-        `🌟 خدمات ${clinic}`,
+        `خدمات ${clinic}`,
         '',
         '۱) سنجش و غربالگری — ارزیابی‌های رشدی، گفتار، حرکتی و یادگیری برای شناخت به‌موقع نیاز هر دانش‌آموز',
         '۲) آموزش — توانمندسازی خانواده، معلمان مدارس و همکاران با کارگاه‌ها و دفاتر آموزشی',
         '۳) توان‌بخشی — جلسات درمانگران (گفتاردرمانی، کاردرمانی، روان‌شناسی و…) بر پایهٔ پروندهٔ الکترونیک و برنامهٔ فردی',
         '۴) مداخلهٔ بهنگام رشدی — پیگیری و مداخلهٔ زودهنگام، پیش از آنکه مشکل رشد کند',
         '',
-        '📞 ثبت‌نام و نوبت‌دهی: با دفتر مرکز تماس بگیرید (دکمهٔ «راه‌های ارتباطی»).'
+        'ثبت‌نام و نوبت‌دهی: با دفتر مرکز تماس بگیرید (دکمهٔ «راه‌های ارتباطی»).'
       ].join('\n');
 
     case 'bot_pending_homework':
       return [
-        `📚 تکلیف‌های باز شما (${clinic})`,
+        `تکلیف‌های باز شما (${clinic})`,
         '',
         vars.list ?? '—',
         '',
@@ -667,7 +667,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_class_activity':
       return [
-        `📌 فعالیت کلاس — ${vars.className ?? ''} (${clinic})`,
+        `فعالیت کلاس — ${vars.className ?? ''} (${clinic})`,
         '',
         vars.list ?? '—',
         '',
@@ -676,7 +676,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_checklist_result':
       return [
-        '✅ نتیجهٔ چک‌لیست ثبت شد',
+        'نتیجهٔ چک‌لیست ثبت شد',
         '',
         `چک‌لیست: ${vars.formTitle ?? '—'}`,
         vars.studentName ? `دانش‌آموز: ${vars.studentName}` : undefined,
@@ -687,7 +687,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'homework_graded':
       return [
-        '✅ تکلیف شما تصحیح شد',
+        'تکلیف شما تصحیح شد',
         '',
         vars.exerciseTitle ? `تمرین: ${vars.exerciseTitle}` : undefined,
         '',
@@ -712,14 +712,14 @@ export function renderScheduleMessage(opts: {
   const head = [opts.title, `(${clinic})`, ''].join(' ');
 
   if (opts.entries.length === 0) {
-    return `${head.trim()}\n\n🕐 موردی برای این بازه ثبت نشده است.`;
+    return `${head.trim()}\n\nموردی برای این بازه ثبت نشده است.`;
   }
 
   return [head.trim(), '', ...scheduleEntryLines(opts.entries)].join('\n');
 }
 
 export function renderDigestBody(entries: ScheduleEntry[]): string {
-  if (entries.length === 0) return '🕐 موردی برای امروز ثبت نشده است.';
+  if (entries.length === 0) return 'موردی برای امروز ثبت نشده است.';
   return scheduleEntryLines(entries).join('\n');
 }
 
@@ -748,27 +748,27 @@ export function renderFollowupsMessage(opts: {
   const total = overdue.length + today.length + week.length + future.length + open.length;
 
   if (total === 0) {
-    return `${head}\n\n✅ پیگیری بازی روی میز شما نیست.`;
+    return `${head}\n\nپیگیری بازی روی میز شما نیست.`;
   }
 
   const sections: string[] = [head, ''];
   const emit = (mark: string, label: string, items: FollowupListItem[]): void => {
     if (items.length === 0) return;
-    sections.push(`${mark} ${label} (${faDigits(String(items.length))}):`);
+    sections.push(`${mark ? mark + ' ' : ''}${label} (${faDigits(String(items.length))}):`);
     for (const it of items) {
       sections.push(`• ${it.title}${it.dueLabel ? ` — مهلت: ${it.dueLabel}` : ''}`);
     }
     sections.push('');
   };
 
-  emit('⚠️', 'عقب‌افتاده', overdue);
-  emit('🕐', 'امروز', today);
-  emit('🗓', 'این هفته', week);
+  emit('', 'عقب‌افتاده', overdue);
+  emit('', 'امروز', today);
+  emit('', 'این هفته', week);
   if (future.length > 0) {
     sections.push(`▫️ ${faDigits(String(future.length))} پیگیری برای بعد از این هفته.`);
     sections.push('');
   }
-  emit('📌', 'بدون مهلت', open);
+  emit('', 'بدون مهلت', open);
 
   if (sections[sections.length - 1] === '') sections.pop();
   return sections.join('\n');

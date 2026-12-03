@@ -35,7 +35,7 @@ padding:14px 18px;margin-bottom:12px;cursor:pointer;transition:border-color .15s
 font-family:inherit;font-size:15px;text-align:start;width:100%;position:relative}
 .choice:hover{border-color:var(--brand)}
 .choice.sel{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 2px 10px rgba(37,99,235,.12)}
-.choice.sel::after{content:'✓';position:absolute;top:10px;left:14px;color:var(--brand);font-weight:800;font-size:15px}
+.choice.sel::after{content:'•';position:absolute;top:10px;left:14px;color:var(--brand);font-weight:800;font-size:15px}
 label.f{display:block;font-weight:700;margin:0 0 6px}
 input.i,select.i,textarea.i{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;
 font-family:inherit;font-size:15.5px;background:#fff;color:var(--ink)}
@@ -266,7 +266,7 @@ function submit(btnEl){
 }
 function renderDone(){
   bar.style.width='100%';
-  app.innerHTML='<div class="card done"><div class="big">✅</div>'+
+  app.innerHTML='<div class="card done"><div class="big">تمام شد</div>'+
     '<h2>پاسخ‌ها ثبت شد</h2><p class="lead">ممنون از وقتی که گذاشتید. اگر لازم باشد با شما تماس می‌گیریم.</p>'+
     '<p class="hint">مرکز جامع سنجش و اختلالات یادگیری — همه‌ی خدمات رایگان</p></div>';
 }
@@ -325,7 +325,7 @@ export function renderFormNotFoundPage(): string {
 <title>فرم یافت نشد</title><meta name="robots" content="noindex, nofollow">
 <!-- ۱.۲۷.۴۲ — وزیرمتن فقط خودی: @font-face در CSS همین صفحه از /assets/fonts می‌خواند -->
 <style>${PAGE_STYLES}</style></head>
-<body><div class="app"><div class="card done"><div class="big">🔍</div>
+<body><div class="app"><div class="card done"><div class="big">یافت نشد</div>
 <h1>این فرم پیدا نشد یا هنوز منتشر نشده</h1>
 <p class="lead">لینک را دوباره چک کنید یا با مرکز تماس بگیرید — همه‌ی خدمات رایگان است.</p>
 </div></div></body></html>`;

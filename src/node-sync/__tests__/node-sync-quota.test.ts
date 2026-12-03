@@ -95,6 +95,7 @@ async function insertAnnouncement(id: string, updatedAt: string): Promise<void> 
 }
 
 async function seedReconcileFixtures(): Promise<void> {
+  await A.db.execute('DELETE FROM game_packages');
   await insertAnnouncement('q-ann-1', '2026-11-01T10:00:00.000Z');
   await insertAnnouncement('q-ann-2', '2026-11-02T09:00:00.000Z');
   await A.db.execute(
@@ -438,6 +439,7 @@ describe('GET /node/reconcile — قرارداد rust-f15 (احراز نود + �
 
   it('جدول خالی → count صفر و max_updated_at null (صفر نرم، نه خطا)', async () => {
     const reg = await registerNode();
+    await A.db.execute('DELETE FROM game_packages');
     const res = await nodeReq('GET', '/node/reconcile?domains=packages', nodeHeaders(reg.code, reg.key));
     expect(res.status).toBe(200);
     expect((res.body as { domains: Array<{ domain: string; count: number; max_updated_at: string | null }> }).domains).toEqual([

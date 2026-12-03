@@ -60,7 +60,7 @@ export function applySelfhostMigrations(
         .prepare(`INSERT INTO ${TRACKING_TABLE} (name, applied_at) VALUES (?, ?)`)
         .run(f, new Date().toISOString());
       newlyApplied.push(f);
-      log(`✓ مهاجرت اعمال شد: ${f}`);
+      log(`مهاجرت اعمال شد: ${f}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(`مهاجرت ${f} شکست خورد: ${msg}`);

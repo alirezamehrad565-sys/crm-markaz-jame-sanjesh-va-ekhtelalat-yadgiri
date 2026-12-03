@@ -123,7 +123,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
 
   const STALE: BotReply = {
     text: '⏳ این منو قدیمی است — دکمهٔ «کارت‌های آماده» را دوباره بزنید.',
-    buttons: [[{ text: '📚 کارت‌های آماده', callbackData: 'exb:root' }]]
+    buttons: [[{ text: 'کارت‌های آماده', callbackData: 'exb:root' }]]
   };
 
   interface StudentLite {
@@ -163,19 +163,19 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
 
   async function renderRoot(): Promise<BotReply> {
     const text = [
-      '📚 کارت‌های آمادهٔ مرکز',
+      'کارت‌های آمادهٔ مرکز',
       '',
       'کارت‌های آموزشی مرکز برای طرح درمان را مرور کنید؛ با انتخاب هر کارت، همهٔ فایل‌هایش یکجا برایتان ارسال می‌شود.'
     ].join('\n');
     return {
       text,
       buttons: [
-        [{ text: '📚 همهٔ کارت‌ها', callbackData: 'exb:lst:a:0:1' }],
+        [{ text: 'همهٔ کارت‌ها', callbackData: 'exb:lst:a:0:1' }],
         [
-          { text: '🧩 اختلال‌ها', callbackData: 'exb:cats:d:1' },
-          { text: '🎓 پایه‌ها', callbackData: 'exb:cats:g:1' }
+          { text: 'اختلال‌ها', callbackData: 'exb:cats:d:1' },
+          { text: 'پایه‌ها', callbackData: 'exb:cats:g:1' }
         ],
-        [{ text: '🏷 سایر برچسب‌ها', callbackData: 'exb:cats:o:1' }]
+        [{ text: 'سایر برچسب‌ها', callbackData: 'exb:cats:o:1' }]
       ]
     };
   }
@@ -185,7 +185,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     const list = cat === 'd' ? groups.disorder : cat === 'g' ? groups.grade : groups.other;
     if (list.length === 0) {
       return {
-        text: '🏷 هنوز برچسبی در این دسته ثبت نشده است — برچسب‌ها از پنل مدیریت ساخته می‌شوند.',
+        text: 'هنوز برچسبی در این دسته ثبت نشده است — برچسب‌ها از پنل مدیریت ساخته می‌شوند.',
         buttons: [[{ text: '↩ بازگشت', callbackData: 'exb:root' }]]
       };
     }
@@ -201,7 +201,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     delete state.sent;
     await writeState(chatId, state);
 
-    const title = cat === 'd' ? '🧩 برچسب اختلال' : cat === 'g' ? '🎓 برچسب پایه' : '🏷 سایر برچسب‌ها';
+    const title = cat === 'd' ? 'برچسب اختلال' : cat === 'g' ? 'برچسب پایه' : 'سایر برچسب‌ها';
     const rows: InlineButton[][] = slice.map((t, i) => [
       { text: truncateLabel(t.name), callbackData: `exb:lst:${cat}:${(safePage - 1) * EXB_PAGE_SIZE + i}:1` }
     ]);
@@ -253,7 +253,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     rows.push(nav);
 
     return {
-      text: `📚 کارت‌های آماده — صفحهٔ ${result.page} از ${totalPages} (مجموع ${result.total}):\n\nروی هر کارت بزنید تا همهٔ فایل‌هایش یکجا برایتان ارسال شود.`,
+      text: `کارت‌های آماده — صفحهٔ ${result.page} از ${totalPages} (مجموع ${result.total}):\n\nروی هر کارت بزنید تا همهٔ فایل‌هایش یکجا برایتان ارسال شود.`,
       buttons: rows
     };
   }
@@ -265,30 +265,30 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     const exercise = await exerciseBank.getById(lite.id);
     if (!exercise || !exercise.published) {
       return {
-        text: '⚠️ این کارت دیگر منتشر نمی‌شود.',
+        text: 'این کارت دیگر منتشر نمی‌شود.',
         buttons: [[{ text: '↩ بازگشت', callbackData: state.back ?? 'exb:root' }]]
       };
     }
 
-    const lines = [`📚 ${exercise.title}`];
+    const lines = [`${exercise.title}`];
     lines.push(`قالب: ${FORMAT_LABELS[exercise.format] ?? exercise.format}`);
     if (exercise.description) lines.push('', exercise.description);
-    if (exercise.tags.length > 0) lines.push('', `🏷 ${exercise.tags.map((t) => t.name).join('، ')}`);
+    if (exercise.tags.length > 0) lines.push('', `${exercise.tags.map((t) => t.name).join('، ')}`);
     const fileRows: InlineButton[][] = [];
     if (exercise.files.length > 0) {
-      lines.push('', `📎 فایل‌های پیوست (${faDigits(exercise.files.length)}):`);
+      lines.push('', `فایل‌های پیوست (${faDigits(exercise.files.length)}):`);
       for (const f of exercise.files.slice(0, 6)) {
         lines.push(`• ${f.filename} (${formatSize(f.size)})`);
       }
       if (exercise.files.length > 6) lines.push(`• و ${faDigits(exercise.files.length - 6)} فایل دیگر`);
       for (let i = 0; i < Math.min(exercise.files.length, 4); i += 1) {
-        fileRows.push([{ text: `📎 ${truncateLabel(exercise.files[i].filename, 26)}`, callbackData: `exb:file:${idx}:${i}` }]);
+        fileRows.push([{ text: `${truncateLabel(exercise.files[i].filename, 26)}`, callbackData: `exb:file:${idx}:${i}` }]);
       }
     } else if (exercise.file) {
-      lines.push('', `📎 فایل: ${exercise.file.filename} (${formatSize(exercise.file.size)})`);
-      fileRows.push([{ text: '📎 دریافت فایل', callbackData: `exb:lfile:${idx}` }]);
+      lines.push('', `فایل: ${exercise.file.filename} (${formatSize(exercise.file.size)})`);
+      fileRows.push([{ text: 'دریافت فایل', callbackData: `exb:lfile:${idx}` }]);
     } else {
-      lines.push('', '📎 فایل پیوست ندارد.');
+      lines.push('', 'فایل پیوست ندارد.');
     }
     fileRows.push([{ text: '↩ بازگشت', callbackData: state.back ?? 'exb:root' }]);
     return {
@@ -304,7 +304,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     const exercise = await exerciseBank.getById(lite.id);
     if (!exercise || !exercise.published) {
       return {
-        text: '⚠️ این کارت دیگر منتشر نمی‌شود.',
+        text: 'این کارت دیگر منتشر نمی‌شود.',
         buttons: [[{ text: '↩ بازگشت', callbackData: state.back ?? 'exb:root' }]]
       };
     }
@@ -330,7 +330,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
         filename: file.filename,
         bytes: file.bytes,
         mime: file.mime,
-        caption: `📚 «${exercise.title}»`
+        caption: `«${exercise.title}»`
       });
     } catch (err) {
       log.warn('exb-bot.file_send_error', { chatId, exerciseId: exercise.id, error: err instanceof Error ? err.message : 'unknown' });
@@ -347,7 +347,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     const exercise = await exerciseBank.getById(lite.id);
     if (!exercise || !exercise.published) {
       return {
-        text: '⚠️ این کارت دیگر منتشر نمی‌شود.',
+        text: 'این کارت دیگر منتشر نمی‌شود.',
         buttons: [[{ text: '↩ بازگشت', callbackData: state.back ?? 'exb:root' }]]
       };
     }
@@ -379,7 +379,7 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
           filename: file.filename,
           bytes: file.bytes,
           mime: file.mime,
-          caption: `📚 «${exercise.title}»`
+          caption: `«${exercise.title}»`
         });
         if (!ok) continue;
         okCount += 1;
@@ -393,15 +393,15 @@ export function createExerciseBankBot(deps: ExbBotDeps) {
     if (okCount === 0) return { text: renderTemplate('bot_file_failed'), buttons: nav };
     if (okCount < total) {
       return {
-        text: `⚠️ «${exercise.title}»\n${faDigits(okCount)} از ${faDigits(total)} فایل ارسال شد؛ ${faDigits(total - okCount)} فایل ناموفق بود. از «جزئیات کارت» می‌توانید فایل‌های باقی‌مانده را جداگانه دریافت کنید.`,
+        text: `«${exercise.title}»\n${faDigits(okCount)} از ${faDigits(total)} فایل ارسال شد؛ ${faDigits(total - okCount)} فایل ناموفق بود. از «جزئیات کارت» می‌توانید فایل‌های باقی‌مانده را جداگانه دریافت کنید.`,
         buttons: nav
       };
     }
     return {
       text:
         total === 1
-          ? `✅ «${exercise.title}»\nفایل تمرین برایتان ارسال شد.`
-          : `✅ «${exercise.title}»\nهر ${faDigits(total)} فایل تمرین یکجا برایتان ارسال شد.`,
+          ? `«${exercise.title}»\nفایل تمرین برایتان ارسال شد.`
+          : `«${exercise.title}»\nهر ${faDigits(total)} فایل تمرین یکجا برایتان ارسال شد.`,
       buttons: nav
     };
   }

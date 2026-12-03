@@ -1,4 +1,5 @@
 import { GAME_KINDS, type AccuracyStageRule, type GameKind } from './registry';
+import { nbackMasteryGateOf } from './scoring';
 import type { AgeBandId } from './protocol';
 
 export { GAME_KIND_IDS, gameKindOf } from './registry';
@@ -112,12 +113,25 @@ export function stageOutcomeNumline(accuracy: number | null | undefined): StageO
 
 export function stageOutcomeFor(
   kind: GameKind,
-  summary: { pct: { correct_go: number | null; correct_nogo: number | null; accuracy: number | null } }
+  summary: {
+    pct: { correct_go: number | null; correct_nogo: number | null; accuracy: number | null };
+    nback?: { match_pct: number | null } | null;
+  }
 ): StageOutcome {
   const rule = GAME_KINDS[kind].stage_rule;
-  return rule.shape === 'go_nogo'
-    ? stageOutcomeOf(summary.pct.correct_go, summary.pct.correct_nogo)
-    : accuracyOutcomeOf(rule, summary.pct.accuracy);
+  if (rule.shape === 'go_nogo') {
+    return stageOutcomeOf(summary.pct.correct_go, summary.pct.correct_nogo);
+  }
+  if (kind === 'nback') {
+    const hit = summary.nback && typeof summary.nback.match_pct === 'number' ? summary.nback.match_pct : null;
+    if (!nbackMasteryGateOf(summary.pct.accuracy, rule.pass.value, hit)) {
+      return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+    }
+    const acc = summary.pct.accuracy;
+    const stars: 1 | 2 | 3 = pctOk(acc, rule.star3.value) ? 3 : pctOk(acc, rule.star2.value) ? 2 : 1;
+    return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+  }
+  return accuracyOutcomeOf(rule, summary.pct.accuracy);
 }
 
 export const NUMLINE_STAGE_MAX: Record<string, number | null> = GAME_KINDS.numline.levers.bank_caps!;
@@ -196,6 +210,7 @@ export interface StageHistoryRow {
   correct_nogo_pct: number | null;
   accuracy?: number | null;
   numline_error_pct?: number | null;
+  nback_match_pct?: number | null;
 }
 
 export interface StageProgress {
@@ -216,7 +231,8 @@ export function stageProgressOfKind(kind: GameKind, history: StageHistoryRow[]):
         correct_go: row.correct_go_pct,
         correct_nogo: row.correct_nogo_pct,
         accuracy: row.accuracy ?? null
-      }
+      },
+      nback: { match_pct: row.nback_match_pct ?? null }
     });
     if (outcome.stars === 0) continue;
     const prev = best[stage.id];

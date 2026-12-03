@@ -44,8 +44,8 @@ export function followupsNudgeBody(list: FollowUp[], now: Date): {
   const overdue = groups.overdue.length;
   const today = groups.today.length;
   const lines: string[] = [];
-  if (overdue > 0) lines.push(`⚠️ عقب‌افتاده: ${faDigits(String(overdue))}`);
-  if (today > 0) lines.push(`🕐 امروز: ${faDigits(String(today))}`);
+  if (overdue > 0) lines.push(`عقب‌افتاده: ${faDigits(String(overdue))}`);
+  if (today > 0) lines.push(`امروز: ${faDigits(String(today))}`);
 
   const items = [...groups.overdue, ...groups.today].slice(0, 8);
   for (const it of items) {

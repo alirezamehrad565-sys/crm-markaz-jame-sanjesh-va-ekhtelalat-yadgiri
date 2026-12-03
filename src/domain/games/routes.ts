@@ -95,7 +95,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
     const stageCell = st && typeof st.stars === 'number'
-      ? esc(st.title_fa ?? '') + (st.passed ? ' · ' + '★'.repeat(st.stars) : ' · ناتمام')
+      ? esc(st.title_fa ?? '') + (st.passed ? ' · ستاره‌ها: ' + st.stars : ' · ناتمام')
       : '—';
     return `<tr><td>${esc(s.session_id.slice(0, 8))}</td><td>${esc(s.purpose)}</td><td>${esc(s.computed?.validity)}</td>` +
       `<td>${esc(s.computed?.quality_verdict)}</td><td>${esc(sum.totals?.total ?? '—')}</td>` +

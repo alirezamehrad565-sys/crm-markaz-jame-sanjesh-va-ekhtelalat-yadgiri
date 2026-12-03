@@ -134,12 +134,15 @@ describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => 
     expect(gameKindOf('maghrur')).toBe('gonogo');
   });
 
-  it('ملاک گذار نوع‌ها بر دقت — ۶۵/۷۸/۸۸', () => {
+  it('ملاک گذار نوع‌ها بر دقت — ۶۵/۷۸/۸۸؛ گذار ن‌پشت دومرحله‌ای است (دقت «و» نرخ hit همسان‌ها ≥۵۰٪)', () => {
     const pct = (a: number | null) => ({ correct_go: null, correct_nogo: null, accuracy: a });
+    const nb = (acc: number | null, hit: number | null) => ({ pct: pct(acc), nback: { match_pct: hit } });
     expect(stageOutcomeFor('stroop', { pct: pct(64) }).passed).toBe(false);
     expect(stageOutcomeFor('flanker', { pct: pct(65) }).passed).toBe(true);
-    expect(stageOutcomeFor('nback', { pct: pct(78) }).stars).toBe(2);
-    expect(stageOutcomeFor('nback', { pct: pct(88) }).stars).toBe(3);
+    expect(stageOutcomeFor('nback', nb(78, 60)).stars).toBe(2);
+    expect(stageOutcomeFor('nback', nb(88, 100)).stars).toBe(3);
+    expect(stageOutcomeFor('nback', nb(78, 40)).passed).toBe(false);
+    expect(stageOutcomeFor('nback', { pct: pct(78) }).passed).toBe(false);
   });
 
   it('فیلتر بانک استروپ بر گروه stim.band', () => {

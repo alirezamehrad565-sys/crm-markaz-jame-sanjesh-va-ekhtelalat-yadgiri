@@ -216,7 +216,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
   <main>
     ${body}
     <section><h2>پرسش‌های پرتکرار</h2>${faq}</section>
-    <a class="cta" href="/public/referral">🧩 معرفی این دانش‌آموز به مرکز — فرم کوتاه چند دقیقه‌ای</a>
+    <a class="cta" href="/public/referral">معرفی این دانش‌آموز به مرکز — فرم کوتاه چند دقیقه‌ای</a>
   </main>
   <footer>${esc(opts?.clinicName ?? GUIDE_CLINIC_FALLBACK)} · همهٔ خدمات مرکز رایگانه · این راهنما برای چاپ و اشتراک‌گذاری در جلسهٔ اولیا مناسب است</footer>
 </div>

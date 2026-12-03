@@ -67,7 +67,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
 
   const STALE: TlBotReply = {
     text: '⏳ این منو قدیمی است — دکمهٔ «چک‌لیست‌های من» را دوباره بزنید.',
-    buttons: [[{ text: '📝 چک‌لیست‌های من', callbackData: 'clf_list' }]]
+    buttons: [[{ text: 'چک‌لیست‌های من', callbackData: 'clf_list' }]]
   };
 
   async function readState<T extends BotState>(chatId: string, flow: T['flow']): Promise<T | null> {
@@ -157,16 +157,16 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
 
     if (rows2.length === 0) {
       const text = resultLines.length === 0
-        ? '✅ چک‌لیست در انتظاری برای فرزندان شما نداریم.'
-        : `✅ چک‌لیست در انتظاری نداریم.\n\nآخرین نتایج شما:\n${resultLines.join('\n')}`;
+        ? 'چک‌لیست در انتظاری برای فرزندان شما نداریم.'
+        : `چک‌لیست در انتظاری نداریم.\n\nآخرین نتایج شما:\n${resultLines.join('\n')}`;
       return { text, buttons: null };
     }
     const buttons: InlineButton[][] = rows2.map((r) => [
-      { text: truncateLabel(`${r.type_icon ?? '📝'} ${r.type_title} — ${r.first_name} ${r.last_name}`, 44), callbackData: `clf:fill:${r.id}` }
+      { text: truncateLabel(`${r.type_icon ?? ''} ${r.type_title} — ${r.first_name} ${r.last_name}`, 44), callbackData: `clf:fill:${r.id}` }
     ]);
     const text = resultLines.length === 0
-      ? `📝 چک‌لیست‌های در انتظار پاسخ (${fa(rows2.length)}):\n\nروی هر مورد بزنید و به آیتم‌ها پاسخ دهید:`
-      : `📝 چک‌لیست‌های در انتظار پاسخ (${fa(rows2.length)}):\n\nروی هر مورد بزنید و به آیتم‌ها پاسخ دهید:\n\n――\nآخرین نتایج:\n${resultLines.join('\n')}`;
+      ? `چک‌لیست‌های در انتظار پاسخ (${fa(rows2.length)}):\n\nروی هر مورد بزنید و به آیتم‌ها پاسخ دهید:`
+      : `چک‌لیست‌های در انتظار پاسخ (${fa(rows2.length)}):\n\nروی هر مورد بزنید و به آیتم‌ها پاسخ دهید:\n\n――\nآخرین نتایج:\n${resultLines.join('\n')}`;
     return { text, buttons };
   }
 
@@ -175,24 +175,24 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     const event = await caseEvents.getEventById(eventId);
     const type = event ? await caseEvents.getTypeById(event.eventTypeId) : null;
     if (!event || event.typeCategory !== 'checklist') {
-      return { text: '⚠️ این چک‌لیست پیدا نشد.', buttons: null };
+      return { text: 'این چک‌لیست پیدا نشد.', buttons: null };
     }
     if (event.status !== 'pending_family') {
       return { text: 'این چک‌لیست قبلاً پاسخ گرفته یا فعال نیست. با تشکر از همراهی شما.', buttons: null };
     }
     const allowed = await caseEvents.assertFamilyChat(event.studentId, chatId);
     if (!allowed) {
-      return { text: '⚠️ این چک‌لیست برای فرزندان متصل به این چت نیست.', buttons: null };
+      return { text: 'این چک‌لیست برای فرزندان متصل به این چت نیست.', buttons: null };
     }
     const fields = type?.fields ?? [];
-    if (fields.length === 0) return { text: '⚠️ این چک‌لیست فاقد آیتم است.', buttons: null };
+    if (fields.length === 0) return { text: 'این چک‌لیست فاقد آیتم است.', buttons: null };
 
     if (fields.length > CHECKLIST_BOT_MAX_ITEMS) {
       const link = deps.publicBaseUrlEnv ? await caseEvents.mintFillLink(event.id, deps.publicBaseUrlEnv) : null;
       if (link) {
         return {
           text: [
-            `📝 ${event.typeTitle}`,
+            `${event.typeTitle}`,
             '',
             `این چک‌لیست ${fa(fields.length)} آیتم دارد و در بات طولانی می‌شود.`,
             'با لینک امن زیر در مرورگر پر کنید (۷ روز اعتبار):',
@@ -234,12 +234,12 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
       }
       return {
         text: [
-          `📝 ${st.typeTitle}${st.studentName ? ` — ${st.studentName}` : ''}`,
+          `${st.typeTitle}${st.studentName ? ` — ${st.studentName}` : ''}`,
           `آیتم ${fa(st.step + 1)} از ${fa(st.fields.length)}`,
           '',
           f.label
         ].join('\n'),
-        buttons: [...rows, [{ text: '✖ انصراف', callbackData: 'clf:no' }]]
+        buttons: [...rows, [{ text: 'انصراف', callbackData: 'clf:no' }]]
       };
     }
     const max = f.scaleMax ?? 3;
@@ -247,14 +247,14 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     for (let v = 0; v <= max; v++) row.push({ text: faNumStr(String(v)), callbackData: `clf:a:${v}` });
     return {
       text: [
-        `📝 ${st.typeTitle}${st.studentName ? ` — ${st.studentName}` : ''}`,
+        `${st.typeTitle}${st.studentName ? ` — ${st.studentName}` : ''}`,
         `آیتم ${fa(st.step + 1)} از ${fa(st.fields.length)}`,
         '',
         f.label,
         '',
         `(${SCALE_HINTS[max] ?? `۰ تا ${fa(max)}`})`
       ].join('\n'),
-      buttons: [row, [{ text: '✖ انصراف', callbackData: 'clf:no' }]]
+      buttons: [row, [{ text: 'انصراف', callbackData: 'clf:no' }]]
     };
   }
 
@@ -281,13 +281,13 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
   async function buildClfConfirm(chatId: string): Promise<TlBotReply> {
     const st = await readState<ClfFormState>(chatId, 'clf_form');
     if (!st) return STALE;
-    const lines = ['📋 جمع‌بندی پاسخ‌ها', st.studentName ? `دانش‌آموز: ${st.studentName}` : undefined, '', `${fa(Object.keys(st.answers).length)} پاسخ از ${fa(st.fields.length)} آیتم ثبت شد.`, '', 'ارسال کنیم؟'].filter((l): l is string => l !== undefined);
+    const lines = ['جمع‌بندی پاسخ‌ها', st.studentName ? `دانش‌آموز: ${st.studentName}` : undefined, '', `${fa(Object.keys(st.answers).length)} پاسخ از ${fa(st.fields.length)} آیتم ثبت شد.`, '', 'ارسال کنیم؟'].filter((l): l is string => l !== undefined);
     return {
       text: lines.join('\n'),
       buttons: [
         [
-          { text: '✅ ارسال پاسخ‌ها', callbackData: 'clf:do' },
-          { text: '✖ انصراف', callbackData: 'clf:no' }
+          { text: 'ارسال پاسخ‌ها', callbackData: 'clf:do' },
+          { text: 'انصراف', callbackData: 'clf:no' }
         ]
       ]
     };
@@ -300,7 +300,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     const allowed = await caseEvents.assertFamilyChat(st.studentId, chatId);
     if (!allowed) {
       await clearState(chatId);
-      return { text: '⚠️ اتصال این چت به پروندهٔ دانش‌آموز از بین رفته است.', buttons: null };
+      return { text: 'اتصال این چت به پروندهٔ دانش‌آموز از بین رفته است.', buttons: null };
     }
 
     let event: CaseEventRecord;
@@ -313,7 +313,7 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'ثبت انجام نشد';
       await clearState(chatId);
-      return { text: `⚠️ ${msg}`, buttons: null };
+      return { text: `${msg}`, buttons: null };
     }
 
     await audit.log({
@@ -332,14 +332,14 @@ export function createCaseEventsBot(deps: CaseEventsBotDeps) {
     await clearState(chatId);
     const bandLine = event.analysis?.band ? `\nوضعیت: ${event.analysis.band}` : '';
     return {
-      text: `✅ پاسخ‌های شما ثبت شد. با تشکر از همراهی شما.${bandLine}`,
+      text: `پاسخ‌های شما ثبت شد. با تشکر از همراهی شما.${bandLine}`,
       buttons: null
     };
   }
 
   async function abortFill(chatId: string): Promise<TlBotReply> {
     await clearState(chatId);
-    return { text: '✖️ پر کردن چک‌لیست لغو شد — هر وقت آماده بودید از «چک‌لیست‌های من» دوباره شروع کنید.', buttons: null };
+    return { text: 'پر کردن چک‌لیست لغو شد — هر وقت آماده بودید از «چک‌لیست‌های من» دوباره شروع کنید.', buttons: null };
   }
 
   return {

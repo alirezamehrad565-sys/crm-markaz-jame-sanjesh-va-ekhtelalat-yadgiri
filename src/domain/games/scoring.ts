@@ -81,6 +81,18 @@ export interface SessionSummary {
 
 const CV_MIN_RT_COUNT = 5;
 
+export const NBACK_HIT_GATE_MIN_PCT = 50;
+
+export function nbackMasteryGateOf(
+  accuracy: number | null | undefined,
+  passThreshold: number,
+  matchHitPct: number | null | undefined
+): boolean {
+  const accOk = typeof accuracy === 'number' && Number.isFinite(accuracy) && accuracy >= passThreshold;
+  const hitOk = typeof matchHitPct === 'number' && Number.isFinite(matchHitPct) && matchHitPct >= NBACK_HIT_GATE_MIN_PCT;
+  return accOk && hitOk;
+}
+
 export function summarizeAttempts(
   scored: ScoredAttempt[],
   evidence: AttemptEvidence[] = [],

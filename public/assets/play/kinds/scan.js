@@ -249,6 +249,6 @@ export async function practiceInteractive(ctx) {
 }
 
 function faSig(n) {
-  const FA = '۰۱۲۳۴۵۶۷۸۹';
-  return String(n).replace(/[0-9]/g, (d) => FA[Number(d)]);
+  const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 }

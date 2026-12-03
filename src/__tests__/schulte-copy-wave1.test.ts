@@ -16,7 +16,7 @@ const unescape = (s: string) => s.replace(/''/g, "'");
 function pkgRows(sql: string): Map<string, { dose: unknown; body: unknown }> {
   const out = new Map<string, { dose: unknown; body: unknown }>();
   for (const m of sql.matchAll(ROW_RE)) {
-    out.set(m[1], { dose: JSON.parse(unescape(m[2])), body: JSON.parse(unescape(m[3])) });
+    out.set(m[1], { dose: JSON.parse(unescape(m[3])), body: JSON.parse(unescape(m[4])) });
   }
   return out;
 }

@@ -1075,14 +1075,15 @@ export function createGamesService(deps: GamesDeps): GamesService {
         [prescriptionId]
       );
       return rows.map((r) => {
-        const sum = parseJson<{ pct?: { correct_go?: number | null; correct_nogo?: number | null; accuracy?: number | null }; numline?: { mean_error_pct?: number | null } } | null>(r.summary_json, null);
+        const sum = parseJson<{ pct?: { correct_go?: number | null; correct_nogo?: number | null; accuracy?: number | null }; numline?: { mean_error_pct?: number | null }; nback?: { match_pct?: number | null } | null } | null>(r.summary_json, null);
         return {
           stage_id: r.stage_id,
           validity: r.validity,
           correct_go_pct: sum?.pct?.correct_go ?? null,
           correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
           accuracy: sum?.pct?.accuracy ?? null,
-          numline_error_pct: sum?.numline?.mean_error_pct ?? null
+          numline_error_pct: sum?.numline?.mean_error_pct ?? null,
+          nback_match_pct: sum?.nback?.match_pct ?? null
         };
       });
     } catch {
