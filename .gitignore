@@ -98,3 +98,7 @@ docs/reports/leak-audit-*.md
 docs/qa/
 scripts/.tidy/
 scripts/.deps/
+
+# Playwright artifacts
+test-results/
+playwright-report/
