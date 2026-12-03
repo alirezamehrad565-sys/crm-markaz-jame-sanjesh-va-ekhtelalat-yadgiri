@@ -585,7 +585,7 @@ function renderSlots(container) {
     estEl.textContent = estimateLabel();
     countEl.textContent = `${fa(n)} فعالیت`;
     startBtn.disabled = !v.ok || !state.childId;
-    slotsRow.replaceChildren(SLOT_ORDER.map((key) => slotBlock(key, rebuild)));
+    slotsRow.replaceChildren(...SLOT_ORDER.map((key) => slotBlock(key, rebuild)));
   };
 
   const suggestBtn = el('button', {
