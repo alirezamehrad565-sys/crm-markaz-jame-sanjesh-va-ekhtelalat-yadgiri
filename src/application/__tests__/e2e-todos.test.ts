@@ -31,8 +31,8 @@ function listBody(res: { body: unknown }): { data: TodoBody[]; badge: BadgeBody 
   return res.body as { data: TodoBody[]; badge: BadgeBody };
 }
 
-const PAST_DUE = '2026-01-01T00:00:00.000Z';
-const FUTURE_DUE = new Date(Date.now() + 30 * 86400000).toISOString();
+const PAST_DUE = new Date(Date.now() - 30 * 86400000).toISOString();
+const FUTURE_DUE = new Date(Date.now() + 7 * 86400000).toISOString();
 
 let manager: Api;
 let secretary: Api;
@@ -140,7 +140,7 @@ describe('فاز ۴ — صندوق‌ها و badge', () => {
     await createTodo(m, { title: 'فوریِ عقب‌افتاده', priority: 'urgent', due_at: PAST_DUE });
     await createTodo(m, { title: 'عادی آینده', due_at: FUTURE_DUE });
     const done = await createTodo(m, { title: 'انجام‌شدهٔ فوری', priority: 'urgent' });
-    expect((await s.post(`/api/todos/${done.id}/complete`)).status).toBe(200);
+    expect((await s.post(`/api/todos/${done.id}/complete`)).status).toBe(200); // انجام‌شده از badge خارج
 
     const inbox = listBody(await s.get('/api/todos?box=inbox'));
     expect(inbox.badge).toEqual({ urgent: 2, overdue: 2, attention: 3 });
