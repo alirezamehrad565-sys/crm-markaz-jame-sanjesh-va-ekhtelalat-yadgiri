@@ -44,6 +44,7 @@ export interface KindLevers {
   bank_caps?: Record<string, number | null>;
   bank_bands?: Record<string, string[] | null>;
   display?: Record<string, number | null>;
+  band_caps?: Record<AgeBandId, number | null>;
 }
 
 export interface GameKindSpecBase {
@@ -247,7 +248,7 @@ const FLANKER_STAGES: StageDef[] = [
 const NBACK_STAGES_4_6: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'یک قدم عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
-    overrides: { isi_min_ms: 2600, isi_max_ms: 3200, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2600, isi_max_ms: 3200, fixation_ms: 400, response_window_ms: 4000 }
   },
   {
     id: 's2', index: 2, title_fa: 'آلبوم تمرین', goal_fa: 'همان‌طور که یاد گرفتی ادامه بده.', difficulty: 2,
@@ -255,22 +256,22 @@ const NBACK_STAGES_4_6: StageDef[] = [
   },
   {
     id: 's3', index: 3, title_fa: 'دو قدم عقب‌تر', goal_fa: 'حالا دوتا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
-    overrides: { isi_min_ms: 2400, isi_max_ms: 3000, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2400, isi_max_ms: 3000, fixation_ms: 400, response_window_ms: 3600 }
   },
   {
     id: 's4', index: 4, title_fa: 'آلبوم بزرگ', goal_fa: 'چشم‌هایت تیز است؛ دوتا عقب را گم نکن.', difficulty: 4,
-    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400, response_window_ms: 3400 }
   },
   {
     id: 's5', index: 5, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ تو قهرمان آلبومی!', difficulty: 5,
-    overrides: { isi_min_ms: 2000, isi_max_ms: 2600, fixation_ms: 350 }
+    overrides: { isi_min_ms: 2000, isi_max_ms: 2600, fixation_ms: 350, response_window_ms: 3200 }
   }
 ];
 
 const NBACK_STAGES_7_12: StageDef[] = [
   {
     id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'یک قدم عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
-    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400, response_window_ms: 3600 }
   },
   {
     id: 's2', index: 2, title_fa: 'آلبوم تمرین', goal_fa: 'همان‌طور که یاد گرفتی ادامه بده.', difficulty: 2,
@@ -278,15 +279,15 @@ const NBACK_STAGES_7_12: StageDef[] = [
   },
   {
     id: 's3', index: 3, title_fa: 'دو قدم عقب‌تر', goal_fa: 'حالا دوتا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
-    overrides: { isi_min_ms: 2000, isi_max_ms: 2600, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2000, isi_max_ms: 2600, fixation_ms: 400, response_window_ms: 3200 }
   },
   {
     id: 's4', index: 4, title_fa: 'آلبوم بزرگ', goal_fa: 'چشم‌هایت تیز است؛ دوتا عقب را گم نکن.', difficulty: 4,
-    overrides: { isi_min_ms: 1800, isi_max_ms: 2400, fixation_ms: 400 }
+    overrides: { isi_min_ms: 1800, isi_max_ms: 2400, fixation_ms: 400, response_window_ms: 3000 }
   },
   {
     id: 's5', index: 5, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ تو قهرمان آلبومی!', difficulty: 5,
-    overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350 }
+    overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350, response_window_ms: 2800 }
   }
 ];
 
@@ -516,6 +517,18 @@ const SCHULTE_STAGE_GROUPS_BANK2: Record<string, string[] | null> = {
   s5: ['g5', 'g6']
 };
 
+const BAND_CAP_FULL: Record<AgeBandId, number | null> = { '4-6': 5, '7-12': null };
+const GONOGO_BAND_CAPS: Record<AgeBandId, number | null> = BAND_CAP_FULL;
+const NUMLINE_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 3, '7-12': null };
+const SCAN_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
+const STROOP_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
+const FLANKER_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
+const NBACK_BAND_CAPS: Record<AgeBandId, number | null> = BAND_CAP_FULL;
+const CORSI_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
+const SPAN_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 3, '7-12': null };
+const SIMON_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
+const SCHULTE_BAND_CAPS: Record<AgeBandId, number | null> = BAND_CAP_FULL;
+
 function schulteSideOf(item: StageItemLike): number {
   const s = (item.stim ?? {}) as Record<string, unknown>;
   const cols = typeof s.cols === 'number' && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
@@ -586,7 +599,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: GONOGO_STAGE_RULE,
     stageList: (band) => GONOGO_STAGES[band] ?? GONOGO_STAGES['7-12'],
-    levers: {},
+    levers: { band_caps: GONOGO_BAND_CAPS },
     itemInStage: () => true,
     engine_metrics: [
       { id: 'correct_go_pct_gonogo', title_fa: 'درصد گوهای درست', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'correct_go_pct' },
@@ -600,7 +613,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: () => NUMLINE_STAGES,
-    levers: { bank_caps: NUMLINE_STAGE_MAX },
+    levers: { bank_caps: NUMLINE_STAGE_MAX, band_caps: NUMLINE_BAND_CAPS },
     itemInStage: (item, stageId) => {
       const max = typeof stageId === 'string' && stageId in NUMLINE_STAGE_MAX ? NUMLINE_STAGE_MAX[stageId] : null;
       if (max === null) return true;
@@ -613,7 +626,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: () => SWARM_STAGES,
-    levers: { bank_caps: SCAN_STAGE_MAX_TILES, display: SCAN_STAGE_WAVE_MS },
+    levers: { bank_caps: SCAN_STAGE_MAX_TILES, display: SCAN_STAGE_WAVE_MS, band_caps: SCAN_BAND_CAPS },
     itemInStage: (item, stageId) => {
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in SCAN_STAGE_MAX_TILES ? SCAN_STAGE_MAX_TILES[stageId] : null;
@@ -634,7 +647,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: () => STROOP_STAGES,
-    levers: { bank_bands: STROOP_STAGE_BANDS },
+    levers: { bank_bands: STROOP_STAGE_BANDS, band_caps: STROOP_BAND_CAPS },
     itemInStage: (item, stageId) => {
       const allowed = typeof stageId === 'string' && stageId in STROOP_STAGE_BANDS ? STROOP_STAGE_BANDS[stageId] : null;
       if (allowed === null) return true;
@@ -654,7 +667,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: () => FLANKER_STAGES,
-    levers: { bank_caps: FLANKER_STAGE_MAX_DECOYS, bank_bands: FLANKER_STAGE_BANDS },
+    levers: { bank_caps: FLANKER_STAGE_MAX_DECOYS, bank_bands: FLANKER_STAGE_BANDS, band_caps: FLANKER_BAND_CAPS },
     itemInStage: (item, stageId) => {
       const allowed = typeof stageId === 'string' && stageId in FLANKER_STAGE_BANDS ? FLANKER_STAGE_BANDS[stageId] : null;
       if (allowed === null) return true;
@@ -677,7 +690,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: true,
     stage_rule: NBACK_THRESHOLDS,
     stageList: (band) => NBACK_STAGES[band] ?? NBACK_STAGES['7-12'],
-    levers: {},
+    levers: { band_caps: NBACK_BAND_CAPS },
     itemInStage: nbackItemInStage,
     engine_metrics: [
       { id: 'nback_match_pct', title_fa: 'درصد پاسخ درست به همسان‌ها', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'nback_match' },
@@ -691,7 +704,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: () => CORSI_STAGES,
-    levers: { bank_caps: CORSI_STAGE_MAX_SPAN },
+    levers: { bank_caps: CORSI_STAGE_MAX_SPAN, band_caps: CORSI_BAND_CAPS },
     itemInStage: (item, stageId) => {
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in CORSI_STAGE_MAX_SPAN ? CORSI_STAGE_MAX_SPAN[stageId] : null;
@@ -709,7 +722,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: () => SPAN_STAGES,
-    levers: { bank_caps: SPAN_STAGE_MAX_DIGITS },
+    levers: { bank_caps: SPAN_STAGE_MAX_DIGITS, band_caps: SPAN_BAND_CAPS },
     itemInStage: (item, stageId) => {
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in SPAN_STAGE_MAX_DIGITS ? SPAN_STAGE_MAX_DIGITS[stageId] : null;
@@ -727,7 +740,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: () => SIMON_STAGES,
-    levers: { bank_caps: SIMON_STAGE_MAX_SPAN },
+    levers: { bank_caps: SIMON_STAGE_MAX_SPAN, band_caps: SIMON_BAND_CAPS },
     itemInStage: (item, stageId) => {
       if (item.phase === 'probe') return true;
       const max = typeof stageId === 'string' && stageId in SIMON_STAGE_MAX_SPAN ? SIMON_STAGE_MAX_SPAN[stageId] : null;
@@ -745,7 +758,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: (band) => SCHULTE_STAGES[band] ?? SCHULTE_STAGES['7-12'],
-    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE },
+    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE, band_caps: SCHULTE_BAND_CAPS },
     itemInStage: (item, stageId) => {
       if (item.phase === 'probe') return true;
       const bank = schulteBankOf(item);

@@ -1,16 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import {
   applyStageOverrides,
+  bandCapOf,
+  cappedStageIndexOf,
   currentStageOf,
   stageById,
   stageByIndex,
   stageOutcomeOf,
   stageProgressOf,
+  stageProgressOfKind,
   STAGE_OVERRIDE_KEYS,
   STAGE_RULES_VERSION,
   STAGE_THRESHOLDS,
   STAGE_TOTAL
 } from '../stages';
+import { GAME_KINDS } from '../registry';
+import type { StageHistoryRow } from '../stages';
 
 describe('نسخهٔ قواعد و ثابت‌ها', () => {
   it('نسخهٔ قواعد سمانتیک است و پنج مرحله تعریف شده', () => {
@@ -18,10 +23,10 @@ describe('نسخهٔ قواعد و ثابت‌ها', () => {
     expect(STAGE_TOTAL).toBe(5);
   });
 
-  it('کلیدهای بازنویسی فقط پنج پارامتر زمان‌بندی‌اند — نسبت گو/شکل محرک هرگز دست نمی‌خورد', () => {
+  it('کلیدهای بازنویسی فقط پنج پارامتر زمان‌بندی + پنجرهٔ مرجع ن‌پشت‌اند — نسبت گو/شکل محرک هرگز دست نمی‌خورد', () => {
     expect([...STAGE_OVERRIDE_KEYS].sort()).toEqual([
       'fixation_ms', 'isi_max_ms', 'isi_min_ms',
-      'response_window_go_ms', 'response_window_nogo_ms'
+      'response_window_go_ms', 'response_window_ms', 'response_window_nogo_ms'
     ].sort());
   });
 
@@ -176,5 +181,42 @@ describe('باند سنی و مرحلهٔ فعال', () => {
     expect(st.id).toBe('s3');
     expect(st.title_fa).toBe('تندتر');
     expect(st.difficulty).toBe(3);
+  });
+});
+
+describe('سقف باند — سقفِ باند نه سقف مرحله (۱.۹.۰)', () => {
+  it('نردبان سقف هر باند برای همهٔ نوع‌بازی‌ها طبق جدول طراحی', () => {
+    expect(GAME_KINDS.gonogo.levers.band_caps).toEqual({ '4-6': 5, '7-12': null });
+    expect(GAME_KINDS.numline.levers.band_caps).toEqual({ '4-6': 3, '7-12': null });
+    expect(GAME_KINDS.scan.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
+    expect(GAME_KINDS.stroop.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
+    expect(GAME_KINDS.flanker.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
+    expect(GAME_KINDS.nback.levers.band_caps).toEqual({ '4-6': 5, '7-12': null });
+    expect(GAME_KINDS.corsi.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
+    expect(GAME_KINDS.span.levers.band_caps).toEqual({ '4-6': 3, '7-12': null });
+    expect(GAME_KINDS.simon.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
+    expect(GAME_KINDS.schulte.levers.band_caps).toEqual({ '4-6': 5, '7-12': null });
+  });
+
+  it('دسترسی‌دهندهٔ سقف باند — غیبت/نامعتبر = بدون سقف؛ سقف درون کران ۱ تا ۵', () => {
+    expect(bandCapOf('numline', '4-6')).toBe(3);
+    expect(bandCapOf('numline', '7-12')).toBeNull();
+    expect(bandCapOf('gonogo', '4-6')).toBe(5);
+    expect(cappedStageIndexOf('numline', '4-6', 9)).toBe(3);
+    expect(cappedStageIndexOf('numline', '4-6', 0)).toBe(1);
+    expect(cappedStageIndexOf('numline', '4-6', 2)).toBe(2);
+    expect(cappedStageIndexOf('numline', '7-12', 9)).toBe(9);
+  });
+
+  it('کودک ۴–۶ خط عددی از سقف باند بالاتر نمی‌رود؛ باند ۷–۱۲ باز می‌ماند', () => {
+    const rows: StageHistoryRow[] = [
+      { stage_id: 's1', validity: 'valid', correct_go_pct: null, correct_nogo_pct: null, accuracy: 90 },
+      { stage_id: 's2', validity: 'valid', correct_go_pct: null, correct_nogo_pct: null, accuracy: 90 },
+      { stage_id: 's3', validity: 'valid', correct_go_pct: null, correct_nogo_pct: null, accuracy: 90 }
+    ];
+    const p = stageProgressOfKind('numline', rows);
+    expect(p.unlocked_index).toBe(4);
+    expect(currentStageOf(p, '4-6', 'numline')!.id).toBe('s3');
+    expect(currentStageOf(p, '7-12', 'numline')!.id).toBe('s4');
   });
 });

@@ -5,13 +5,14 @@ import type { AgeBandId } from './protocol';
 export { GAME_KIND_IDS, gameKindOf } from './registry';
 export type { GameKind } from './registry';
 
-export const STAGE_RULES_VERSION = '1.8.0';
+export const STAGE_RULES_VERSION = '1.9.0';
 
 export const STAGE_TOTAL = 5;
 
 export const STAGE_OVERRIDE_KEYS = [
   'response_window_go_ms',
   'response_window_nogo_ms',
+  'response_window_ms',
   'isi_min_ms',
   'isi_max_ms',
   'fixation_ms'
@@ -254,7 +255,19 @@ export function stageProgressOf(history: StageHistoryRow[]): StageProgress {
 }
 
 export function currentStageOf(progress: StageProgress, band: AgeBandId, kind: GameKind = 'gonogo'): StageDef | null {
-  return stageByIndex(band, progress.unlocked_index, kind);
+  return stageByIndex(band, cappedStageIndexOf(kind, band, progress.unlocked_index), kind);
+}
+
+export function bandCapOf(kind: GameKind, band: AgeBandId): number | null {
+  const caps = GAME_KINDS[kind].levers.band_caps;
+  const cap = caps ? caps[band] : null;
+  return typeof cap === 'number' && Number.isInteger(cap) && cap >= 1 && cap <= STAGE_TOTAL ? cap : null;
+}
+
+export function cappedStageIndexOf(kind: GameKind, band: AgeBandId, unlockedIndex: number): number {
+  const cap = bandCapOf(kind, band);
+  if (cap === null || !Number.isFinite(unlockedIndex)) return unlockedIndex;
+  return Math.min(Math.max(Math.round(unlockedIndex), 1), cap);
 }
 
 
