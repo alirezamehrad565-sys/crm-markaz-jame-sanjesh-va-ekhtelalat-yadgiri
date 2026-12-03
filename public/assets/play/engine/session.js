@@ -724,6 +724,165 @@ export async function runSession(ctx) {
       continue;
     }
 
+    if (item.type === 'schulte' && item.stim && Array.isArray(item.stim.grid) && Array.isArray(item.correct) &&
+        item.correct.length > 0 && typeof kind.schulteMarkup === 'function') {
+      machine.to(STATES.FIXATION, { item: item.id, schulte: true });
+      const ledgerZ = createTouchLedger();
+      ledgerZ.start();
+      let schulteAnswered = false;
+      const stopTouchZ = attachTouchEvidence(stage, ledgerZ, () => machine.state, () => schulteAnswered);
+      stage.classList.remove('play-stage--quiet');
+      stage.classList.add('play-stage--schulte');
+      await sleeper.sleep(250);
+      stage.innerHTML = kind.schulteMarkup(item);
+      machine.to(STATES.STIMULUS, { item: item.id, schulte: true });
+      const shownAtZ = performance.now();
+      const clockZ = createPausableClock();
+      clockZ.start();
+      const stopFramesZ = observeDisplayFrames();
+      const correctZ = item.correct.map((v) => Number(v)).filter((v) => Number.isInteger(v) && v >= 0);
+      const winZ = typeof item.stim.window_ms === 'number' && Number.isFinite(item.stim.window_ms)
+        ? Math.min(120000, Math.max(20000, Math.round(item.stim.window_ms))) : 90000;
+      const resultZ = await new Promise((resolve) => {
+        const cells = stage.querySelectorAll('.play-schulte__cell');
+        const orderZ = [];
+        let lockedCount = 0;
+        let firstAt = null;
+        let tapCount = 0;
+        let errorCount = 0;
+        let settled = false;
+        let errTimer = 0;
+        trialHooks.pause = () => clockZ.pause();
+        trialHooks.resume = () => { if (!clockZ.running) clockZ.resume(); };
+        const finishHunt = (timedOut) => {
+          if (settled) return;
+          settled = true;
+          schulteAnswered = true;
+          sleeper.cancel();
+          trialHooks.pause = null;
+          trialHooks.resume = null;
+          cells.forEach((b) => b.removeEventListener('pointerdown', onCell));
+          if (errTimer) { window.clearTimeout(errTimer); errTimer = 0; }
+          resolve({
+            order: orderZ.slice(),
+            firstRt: firstAt !== null ? firstAt : null,
+            tapCount,
+            errorCount,
+            timedOut,
+            usedMs: clockZ.peek()
+          });
+        };
+        const onCell = (ev) => {
+          const btn = ev.target.closest('.play-schulte__cell');
+          if (!btn || btn.classList.contains('play-schulte__cell--hit')) return;
+          ev.preventDefault();
+          tapCount += 1;
+          if (firstAt === null) firstAt = clockZ.peek();
+          const idx = Number(btn.dataset.idx);
+          if (correctZ[lockedCount] === idx) {
+            lockedCount += 1;
+            btn.classList.add('play-schulte__cell--hit');
+            orderZ.push(idx);
+            if (lockedCount >= correctZ.length) finishHunt(false);
+          } else {
+            errorCount += 1;
+            btn.classList.remove('play-schulte__cell--err');
+            void btn.offsetWidth;
+            btn.classList.add('play-schulte__cell--err');
+            if (errTimer) window.clearTimeout(errTimer);
+            errTimer = window.setTimeout(() => {
+              errTimer = 0;
+              btn.classList.remove('play-schulte__cell--err');
+            }, 320);
+          }
+        };
+        cells.forEach((b) => b.addEventListener('pointerdown', onCell));
+        sleeper.sleep(winZ).then(() => finishHunt(true));
+      });
+      machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, schulte: true });
+      stopTouchZ();
+      const framesZ = stopFramesZ();
+      const recordZ = {
+        item_id: item.id,
+        go: null,
+        touched: resultZ.tapCount > 0,
+        rt_ms: resultZ.firstRt !== null && resultZ.firstRt >= 0 ? resultZ.firstRt : null,
+        touch_count: resultZ.tapCount,
+        ...ledgerZ.evidenceCounts(),
+        presented_at: shownAtZ,
+        frame_drops: framesZ.drops,
+        max_frame_delta: framesZ.maxDelta,
+        window_ms: winZ,
+        isi_ms: 0,
+        events: ledgerZ.events(),
+        schulte_order: resultZ.order.slice(),
+        schulte_errors: resultZ.errorCount
+      };
+      trials.push(recordZ);
+      doneCount += 1;
+      let fbZ = null;
+      try {
+        fbZ = await api.submit({
+          item_id: item.id,
+          response: {
+            order: resultZ.order,
+            error_count: resultZ.errorCount,
+            used_ms: resultZ.usedMs,
+            timed_out: resultZ.timedOut,
+            presented_at: Math.round(shownAtZ),
+            frame_drops: framesZ.drops,
+            max_frame_delta: framesZ.maxDelta,
+            touch_count: resultZ.tapCount,
+            ...ledgerZ.evidenceCounts(),
+            window_ms: winZ
+          },
+          rt_ms: recordZ.rt_ms,
+          idem_key: crypto.randomUUID()
+        });
+      } catch (err) {
+        machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
+        onNetworkFail();
+        return;
+      }
+      const okZ = fbZ !== null && typeof fbZ === 'object' && fbZ.correct === true;
+      if (okZ && correctZ.length > spanBest) spanBest = correctZ.length;
+      const canFeedbackZ = !isAssessment && fbZ && fbZ.phase === 'train' && fbZ.message && B.feedback_in_main;
+      if (canFeedbackZ) {
+        fx.popBubble(bubble, fbZ.message, okZ ? 'ok' : 'calm', P.feedback_ms);
+        if (!okZ && fbZ.answer_display != null && typeof kind.schulteRevealTruth === 'function') {
+          kind.schulteRevealTruth(item, stage, String(fbZ.answer_display));
+          await sleeper.sleep(P.feedback_ms + 800);
+        } else {
+          if (okZ && typeof kind.schulteResponsePoint === 'function') {
+            const ptZ = kind.schulteResponsePoint(stage);
+            if (ptZ) fx.burstAt(ptZ.x, ptZ.y);
+          }
+          await sleeper.sleep(P.feedback_ms);
+        }
+      } else {
+        await sleeper.sleep(Math.max(400, 600));
+      }
+      stage.classList.remove('play-stage--schulte');
+      stage.innerHTML = '';
+      if (!isAssessment && B.star_basket && fbZ && fbZ.phase === 'train' && okZ) {
+        starCount += 1;
+        if (countEl) countEl.textContent = faNum(starCount);
+        fx.flyStar(stage, basketEl);
+        window.setTimeout(() => fx.popCount(countEl), 560);
+        if (starCount % 5 === 0) {
+          fx.popBubble(bubble, faNum(starCount) + ' ستاره جمع شد!', 'ok', P.feedback_ms);
+          await sleeper.sleep(P.feedback_ms);
+        }
+      }
+      if (okZ) streak += 1; else if (fbZ && fbZ.correct === false) streak = 0;
+      const streakMsgZ = streakLine(streak);
+      if (canFeedbackZ && streakMsgZ) fx.pillShow(streakMsgZ);
+      if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
+        machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
+      }
+      continue;
+    }
+
     if (item.type === 'simon' && item.stim && Array.isArray(item.stim.seq) && typeof kind.simonMarkup === 'function') {
       machine.to(STATES.FIXATION, { item: item.id, simon: true });
       const ledgerM = createTouchLedger();

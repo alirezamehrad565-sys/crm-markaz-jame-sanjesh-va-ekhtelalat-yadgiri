@@ -107,7 +107,7 @@ const body = {
   parent_copy: { before: 'این بازی تمرین توجه و دقت است، نه درمان.', after: 'فردا ۱۰ دقیقه کافی است.' }
 };
 const dose = { days_per_week: 3, minutes: 10, max_missions_per_day: 2, min_weeks: 4 };
-const now = new Date().toISOString();
+const now = '2026-01-01T00:00:00.000Z';
 
 const esc = (s) => s.replace(/'/g, "''");
 const sql = `-- seed stroop1 ۱.۱.۰ «توجه و تمرکز — حقه‌باز رنگ‌ها» (idempotent) — ۱.۲۵.۵۱ سخت‌سازی میدانی

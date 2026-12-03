@@ -52,7 +52,7 @@ export interface MissionItem {
   id: string;
   phase: 'train' | 'probe';
   type: 'choice' | 'numline' | 'touch_report' | 'scan' | 'stroop' | 'flanker' | 'nback'
-    | 'corsi' | 'span' | 'simon';
+    | 'corsi' | 'span' | 'simon' | 'schulte';
   prompt?: string;
   options?: { label: string }[];
   correct?: number | number[];
@@ -244,6 +244,7 @@ export interface PlayHint {
   corsi?: { label: string; stim: Record<string, unknown> } | null;
   span?: { label: string; stim: Record<string, unknown> } | null;
   simon?: { label: string; stim: Record<string, unknown> } | null;
+  schulte?: { label: string; stim: Record<string, unknown> } | null;
 }
 
 export interface PublicStageMeta {

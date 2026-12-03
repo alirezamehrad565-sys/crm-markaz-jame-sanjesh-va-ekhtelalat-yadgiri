@@ -41,7 +41,7 @@ describe('آستانه‌های گذار خط عددی — وضعیت proposed �
   });
 
   it('بامپ نسخهٔ قواعد — قواعد اسکن با نسخهٔ ۱.۲.۰ ثبت می‌شوند؛ خط عددی از ۱.۱.۰ عیناً مانده', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.7.0');
+    expect(STAGE_RULES_VERSION).toBe('1.8.0');
     expect(NUMLINE_STAGE_THRESHOLDS).toEqual({ pass: 65, star2: 78, star3: 88 });
   });
 });

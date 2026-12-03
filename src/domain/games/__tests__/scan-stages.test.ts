@@ -39,7 +39,7 @@ describe('آستانه‌های گذار اسکن — وضعیت proposed تا �
   });
 
   it('بامپ نسخهٔ قواعد — قواعد اسکن با نسخهٔ ۱.۲.۰ ثبت می‌شوند', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.7.0');
+    expect(STAGE_RULES_VERSION).toBe('1.8.0');
   });
 
   it('آستانه‌ها همان ۶۵/۷۸/۸۸ خط عددی‌اند — proposed', () => {

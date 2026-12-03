@@ -1,3 +1,10 @@
+# v1.۲۷.۱۲۲ — بازی «جدول اعداد/آسمان پرستاره» (schulte) + برنامهٔ QA بازی‌ها + قطعیت مولدها (بازیابی از رول‌بک سندباکس)
+
+- پس از رول‌بک سندباکس به 1.25.70، خط اصلی ریموت (1.27.121) مبنا شد؛ فیکس زمانه‌سوز todos و تایپ fc.asyncProperty روی آن اعمال و پوش شد.
+- **بازی دهم schulte با ۵ ساب‌ایجنت موازی**: کلاینت (kinds/schulte.js + skin 5.3KB + شاخهٔ engine با پنجرهٔ ۹۰ث و لرزش بی‌کیفار)، سرور (registry/stages 1.8.0 دو-باندی + pure دقت پیشوندی + playHint)، بانک مایگریشن **0144** (۶۲ آیتم؛ schulte1 ۲۴ و schulte2 ۳۸؛ گوربوف warm/cool) با مولد قطعی mulberry32 بی‌نقطهٔ ثابت + گیت طلایی ۲۰ تأییدی، بامپ 1.27.122.
+- **برنامهٔ QA (خواست کارفرما)**: RULES.md (۱۲ قاعده + بلاک ماشینی) + scripts/qa-games-pipeline.mjs + npm run qa:games — بوت/هُوک هر kind، قطعیت دواجرایی مولدها با هش پایه، وارسی‌های invariant بانک، ویت‌تست کامل، screenshot=recorded، گزارش JSON + تاریخچهٔ ۱۰ ران در docs/qa/. کشف و رفع: هر سه مولد scan/stroop/flanker به‌خاطر timestamp لحظه‌ای نادقطعی بودند → ثابت شدند (هش دواجرا برابر).
+- ناتمام صادقانه: e2e-games-schulte (۸ آزمون) با فیکسچر ناسازگار (mode/classic، unlock s2، دو assert کلید) به‌عنوان پیش‌نویس بیرون رفت؛ دو آزمون node-sync-quota روی این پایه ترتیب-وابسته قرمز می‌شوند؛ CI اضافه شد ولی سِکرت‌های CF باید در GitHub ست شوند؛ دیپلوی عمداً متوقف ماند (پروداکشن زنده از این خط جلوتر نیست که عقب برود).
+
 # v1.۲۷.۱۱۵ — ممیزی پونی‌تیل دور ۴: بستن کامل فهرست معوق دور ۳ + پوشش گوشه‌های آخر (۵ مجری + کاوشگر موازی)
 
 - **بک‌اند — فکتوری پیوست‌ها:** `createAttachmentSuite` در `core/db` (شش متد addFiles/beginChunkedUpload/putUploadChunk/completeChunkedUpload/deleteAttachment/getAttachmentFile + assertAttachmentCount مشترک) یک‌منبع برای چهار سرویس exercise-bank/docs/clearbook/knowledge با پارامترهای prefix/ownerTable و هوک‌های اختصاصی؛ ویژگی‌های واقعاً سرویس‌محور (primary تمرین و بازمحاسبهٔ آن، لمس updated_at اسناد، ستون kind صندوق) محلی ماند — ‎−۲۱۱ خط. دم‌های واقعی exercise-bank: `requireExerciseRow`/`fileFromStorage`/`assignmentRowToRecord`/`assertExercisePublished`/`pageSizeOf` + اتصال resolveSubmissionTarget به ASSIGNMENT_SELECT (شرط deleted_at/status به WHERE منتقل — هم‌ارز inner-join).

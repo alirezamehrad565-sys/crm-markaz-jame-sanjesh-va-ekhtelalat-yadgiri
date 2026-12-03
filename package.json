@@ -1,6 +1,6 @@
 {
   "name": "center-system",
-  "version": "1.27.121",
+  "version": "1.27.122",
   "private": true,
   "type": "module",
   "author": {
@@ -50,7 +50,8 @@
     "audit:sec": "node scripts/sec-audit.mjs",
     "bench:complexity": "node scripts/complexity-bench.mjs",
     "bench:gate": "node scripts/complexity-bench.mjs --gate",
-    "e2e:browser": "playwright test"
+    "e2e:browser": "playwright test",
+    "qa:games": "node scripts/qa-games-pipeline.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.5",

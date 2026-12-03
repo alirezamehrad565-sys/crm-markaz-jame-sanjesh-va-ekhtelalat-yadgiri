@@ -184,7 +184,7 @@ describe('ملاک گذار و هویت نوع‌ها (G8)', () => {
     expect(gameKindOf('unknown-kind')).toBe('gonogo');
   });
 
-  it('نسخهٔ قواعد مرحله‌ها ۱.۵.۰ شد — افزودن دو قاعدهٔ تازه بامپ گرفت', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.7.0');
+  it('نسخهٔ قواعد مرحله‌ها ۱.۸.۰ شد — افزودن قواعد شولت بامپ گرفت', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.8.0');
   });
 });

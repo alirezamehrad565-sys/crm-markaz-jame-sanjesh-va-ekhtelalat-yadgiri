@@ -72,7 +72,8 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(gameKindOf('simon')).toBe('simon');
     expect(gameKindOf('simon')).toBe('simon');
     expect(gameKindOf('trail')).toBe('gonogo');
-    expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('simon');
+    expect((GAME_KIND_IDS as readonly string[]).includes('simon')).toBe(true);
+    expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('schulte');
   });
 
   it('نردبان سقف طول — ۲/۳/۴/۵/null (مرحلهٔ پایانی همهٔ دنباله‌ها تا ۶)', () => {
@@ -109,8 +110,8 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(ENGINE_ONLY_FORMULAS.filter((f) => f === 'span_max').length).toBe(1);
   });
 
-  it('قفل نسخهٔ قواعد — ۱.۷.۰ (افزودن قواعد هم‌صداها)', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.7.0');
+  it('قفل نسخهٔ قواعد — ۱.۸.۰ (افزودن قواعد شولت)', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.8.0');
   });
 });
 
