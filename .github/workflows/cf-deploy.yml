@@ -82,6 +82,18 @@ jobs:
           if [ "${SKIP_BACKUP}" = "true" ]; then ARGS="--yes --skip-backup"; fi
           node scripts/update-remote.mjs $ARGS
 
+      - name: انتشار گیت‌ورکر بازی‌ها (پس از اصلی — یک مسیر واحد)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "${CLOUDFLARE_API_TOKEN}" ]; then
+            npx wrangler deploy -c wrangler.games.toml
+          else
+            echo "::error::سِکرت CLOUDFLARE_API_TOKEN خالی است — انتشار گیت‌ورکر بازی‌ها رد شد."
+            exit 1
+          fi
+
       - name: آپلود پشتیبان D1 به آرتیفکت اجرا
         if: hashFiles('backups/*.sql') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -1,5 +1,6 @@
 name: ci
 on:
+  workflow_call:
   push:
     branches: [main]
   pull_request:
@@ -26,26 +27,3 @@ jobs:
       - run: npm run desktop:check
       - run: npm run check:migrations-doc
       - run: npm run check:csp-hash
-  deploy:
-    needs: gates
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build:client
-      - name: deploy workers
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
-            npx wrangler deploy
-            npx wrangler deploy -c wrangler.games.toml
-          else
-            echo "سِکرت‌های Cloudflare ست نشده‌اند — دیپلوی رد شد"
-          fi
