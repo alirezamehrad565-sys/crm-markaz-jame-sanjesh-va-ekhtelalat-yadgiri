@@ -5,7 +5,7 @@ import type { AgeBandId } from './protocol';
 export { GAME_KIND_IDS, gameKindOf } from './registry';
 export type { GameKind } from './registry';
 
-export const STAGE_RULES_VERSION = '1.9.0';
+export const STAGE_RULES_VERSION = '1.9.1';
 
 export const STAGE_TOTAL = 5;
 

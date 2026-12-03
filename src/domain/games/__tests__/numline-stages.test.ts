@@ -42,8 +42,8 @@ describe('آستانه‌های گذار خط عددی — وضعیت proposed �
     expect(stageOutcomeFor('numline', summaryGo).stars).toBe(3);
   });
 
-  it('بامپ نسخهٔ قواعد — ۱.۹.۰ با افزودن پنجرهٔ مرجع ن‌پشت به کلیدهای بازنویسی؛ آستانه‌های خط عددی عیناً مانده', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.9.0');
+  it('بامپ نسخهٔ قواعد — ۱.۹.۱ با نردبان باندی ان‌بک (سقف n=2 برای ۴ تا ۶)؛ آستانه‌های خط عددی عیناً مانده', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.9.1');
     expect(NUMLINE_STAGE_THRESHOLDS).toEqual({ pass: 65, star2: 78, star3: 88 });
   });
 });
