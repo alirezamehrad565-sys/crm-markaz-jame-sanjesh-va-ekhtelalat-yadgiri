@@ -81,9 +81,9 @@ describe('گیت ۱.۲۵.۰۸ — قواعد حسی §۹', () => {
 });
 
 describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده', () => {
-  it('دارایی‌های بازی فقط در شاخهٔ child_active و شاخهٔ پیش‌نمایش فقط-پرسنلی سرو می‌شوند (css + js با نسخه)', () => {
+  it('دارایی‌های بازی در شاخه‌های child_active و child_done و شاخهٔ پیش‌نمایش فقط-پرسنلی سرو می‌شوند (css + js با نسخه)', () => {
     const occurrences = pageSrc.match(/assets\/play\//g) ?? [];
-    expect(occurrences.length).toBe(6);
+    expect(occurrences.length).toBe(7);
     const childBranch = pageSrc.slice(
       pageSrc.indexOf("state === 'child_active'"),
       pageSrc.indexOf("state === 'child_done'")
@@ -101,6 +101,62 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
     expect(previewBranch).toContain('skinLink(state.game)');
     expect(pageSrc).toContain('/assets/play/skins/');
     expect(previewBranch).not.toContain('play.js?');
+  });
+
+  it('بازطراحی بصری کودک — نقطه‌های پیشرفت سروررندر، قهرمان پنهان و نقشهٔ مراحل روی کارت پایان (بخش ج سند UI)', () => {
+    const childBranch = pageSrc.slice(
+      pageSrc.indexOf("state === 'child_active'"),
+      pageSrc.indexOf("state === 'child_done'")
+    );
+    expect(childBranch).toContain('stageDotsHtml(model.playStage.index');
+    expect(childBranch).toContain('heroFig(model.playGame)');
+    expect(pageSrc).toContain('id="play-hero"');
+    expect(pageSrc).toContain('play-hero__halo');
+    expect(childBranch).not.toContain('play-progress');
+    expect(childBranch).not.toContain('id="play-bar"');
+    expect(pageSrc).toContain('stageDotsHtml');
+    expect(pageSrc).toContain('stageMapHtml');
+    const doneBranch = pageSrc.slice(
+      pageSrc.indexOf("state === 'child_done'"),
+      pageSrc.indexOf("state === 'parent_gate'")
+    );
+    expect(doneBranch).toContain('play-endcard');
+    expect(doneBranch).toContain('play-endcard__total');
+    expect(doneBranch).toContain('stageMapHtml(r.index, r.passed)');
+    expect(pageSrc).toContain('مسیر مراحل امروز');
+    expect(doneBranch).toContain('assets/play/play.css?v=${APP_VERSION}');
+    expect(pageSrc).toContain("import { STAGE_TOTAL } from './stages'");
+    expect(playJs).toContain('function placeDots');
+    expect(playJs).toContain('placeDots(target, false)');
+    expect(playJs).not.toMatch(/insertAdjacentHTML\('beforebegin', dotsHtml/);
+    expect(playCss).toMatch(/\.play-intro__row\s*\{/);
+    expect(playCss).toMatch(/\.play-intro__row > \.play-intro__kicker/);
+  });
+
+  it('توکن‌های رنگ جدول ۴-۵ و اجزای تازهٔ پوستهٔ کودک در play.css حاضرند', () => {
+    expect(playCss).toContain('--p-ok: #2F9E6E');
+    expect(playCss).toContain('--p-ok-deep: #1E6B44');
+    expect(playCss).toContain('--p-lock: #A9B4AC');
+    expect(playCss).toContain('--p-glow: #FFE2A8');
+    expect(playCss).toMatch(/\.play-dots__dot--cur\s*\{/);
+    expect(playCss).toMatch(/\.play-map__node--done\s*\{/);
+    expect(playCss).toMatch(/\.play-map__node--cur\s*\{/);
+    expect(playCss).toMatch(/\.play-map__node--lock\s*\{/);
+    expect(playCss).toMatch(/\.play-map__trail\s*\{/);
+    expect(playCss).toMatch(/\.play-hero__halo\s*\{/);
+    expect(playCss).toMatch(/\.play-intro__kicker\s*\{/);
+    expect(playCss).toMatch(/\.play-cheer\s*\{/);
+    expect(playCss).toMatch(/\.play-sr\s*\{/);
+    expect(playCss).not.toMatch(/\.play-progress/);
+    expect(playCss).not.toMatch(/\.play-intro__remain/);
+  });
+
+  it('جنبش تازه فقط در گارد no-preference است و حالت ساکن معادل دارد (پرش ستاره در page.ts، تپش گره و حلقه)', () => {
+    expect(pageSrc).toContain('@media (prefers-reduced-motion: no-preference)');
+    expect(pageSrc).toMatch(/\.play-map__node--cur\s*\{ animation: map-pulse/);
+    expect(pageSrc).toMatch(/\.play-cheer\s*\{ animation: cheer-pop/);
+    expect(playCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.play-map__node--cur\s*\{ animation: none/);
+    expect(playCss).toMatch(/\.play-map__node--cur\s*\{[^}]*box-shadow: 0 0 0 5px rgba\(67, 140, 137, \.25\)/);
   });
 
   it('CSP صفحهٔ کودک/پیش‌نمایش بدون unsafe-inline اسکریپت است و از ثابت مشترک می‌آید (ADR-004 — ۱.۲۷.۸۲)', () => {
@@ -254,7 +310,7 @@ describe('گیت فاز ۲ بازطراحی — پالت/فونت/پنج‌شِ�
   });
 
   it('ارزیابی بی‌نوار پیشرفت و بی‌سبد ستاره — تمایز دو حالت در CSS', () => {
-    expect(playCss).toMatch(/data-mode='assessment'\] \.play-progress/);
+    expect(playCss).toMatch(/data-mode='assessment'\] \.play-dots/);
     expect(playCss).toMatch(/data-basket='on'\] \.play-basket/);
     expect(pageSrc).toContain('data-protocol=');
     expect(pageSrc).toContain('id="play-basket"');

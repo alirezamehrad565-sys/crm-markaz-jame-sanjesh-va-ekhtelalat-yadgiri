@@ -1,14 +1,172 @@
 const root = document.getElementById('play-root');
 const stage = document.getElementById('play-stage');
 const bubble = document.getElementById('play-bubble');
-const bar = document.getElementById('play-bar');
 const basketEl = document.getElementById('play-basket');
 const countEl = document.getElementById('play-basket-count');
+const heroEl = document.getElementById('play-hero');
 
 const TOKEN = root ? root.dataset.token : '';
 const KIND = root ? (root.dataset.kind || '') : '';
 const API = '/api/m/' + encodeURIComponent(TOKEN);
 
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+function faNum(n) {
+  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+}
+
+function faToInt(s) {
+  return Number(String(s || '').replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d))).replace(/[^0-9]/g, '')) || 0;
+}
+
+function stageMetaOf() {
+  try { return JSON.parse(root && root.dataset.stage ? root.dataset.stage : 'null'); }
+  catch (err) { return null; }
+}
+
+function seqKicker() {
+  const seq = root && typeof root.dataset.seq === 'string' ? root.dataset.seq.trim() : '';
+  const m = seq.match(/^([0-9]+)\/([0-9]+)$/);
+  if (m && Number(m[2]) > 0) return 'فعالیت ' + faNum(Number(m[1])) + ' از ' + faNum(Number(m[2]));
+  return 'مرحلهٔ امروز';
+}
+
+function dotsHtml(meta) {
+  if (!meta || !Number.isFinite(meta.index) || !Number.isFinite(meta.total) || meta.total < 1) return '';
+  const total = Math.trunc(meta.total);
+  const cur = Math.min(Math.max(Math.trunc(meta.index), 1), total);
+  let dots = '';
+  for (let n = 1; n <= total; n++) {
+    const cls = n < cur ? 'play-dots__dot play-dots__dot--done'
+      : n === cur ? 'play-dots__dot play-dots__dot--cur'
+        : 'play-dots__dot play-dots__dot--todo';
+    dots += '<span class="' + cls + '"></span>';
+  }
+  return '<div class="play-dots" aria-hidden="true">' + dots + '</div>' +
+    '<span class="play-sr play-dots__sr">مرحلهٔ ' + faNum(cur) + ' از ' + faNum(total) + '</span>';
+}
+
+const MAP_STAR_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
+
+function mapHtml(meta) {
+  if (!meta || !Number.isFinite(meta.index) || !Number.isFinite(meta.total) || meta.total < 1) return '';
+  const total = Math.trunc(meta.total);
+  const cur = Math.min(Math.max(Math.trunc(meta.index), 1), total);
+  const doneUpto = cur - 1;
+  let nodes = '';
+  for (let n = 1; n <= total; n++) {
+    if (n <= doneUpto) {
+      nodes += '<span class="play-map__node play-map__node--done"><svg class="play-map__glyph play-map__glyph--full" viewBox="0 0 120 124" aria-hidden="true"><path d="' + MAP_STAR_D + '"/></svg></span>';
+    } else if (n === cur) {
+      nodes += '<span class="play-map__node play-map__node--cur"><svg class="play-map__glyph play-map__glyph--hollow" viewBox="0 0 120 124" aria-hidden="true"><path d="' + MAP_STAR_D + '"/></svg></span>';
+    } else {
+      nodes += '<span class="play-map__node play-map__node--lock"><span class="play-map__glyph play-map__glyph--dot"></span></span>';
+    }
+    if (n < total) nodes += '<span class="play-map__trail"></span>';
+  }
+  return '<div class="play-map"><div class="play-map__cap">مسیر مراحل امروز</div>' +
+    '<div class="play-map__row" aria-hidden="true">' + nodes + '</div></div>';
+}
+
+function dotsNodes(meta) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = dotsHtml(meta);
+  return Array.prototype.slice.call(tpl.content.children);
+}
+
+function rootDotsNodes() {
+  if (!root) return [];
+  return Array.prototype.slice.call(root.querySelectorAll(':scope > .play-dots, :scope > .play-dots__sr'));
+}
+
+function placeDots(target, intoCard) {
+  const meta = stageMetaOf();
+  if (!root || !meta || root.dataset.mode === 'assessment') return;
+  let nodes = rootDotsNodes();
+  if (nodes.length === 0) nodes = dotsNodes(meta);
+  const stageEl = document.getElementById('play-stage');
+  if (intoCard) {
+    const btn = target.querySelector('.play-btn--intro');
+    const parent = btn && btn.parentElement ? btn.parentElement : target;
+    for (const el of nodes) parent.insertBefore(el, btn);
+  } else if (stageEl) {
+    for (const el of nodes) root.insertBefore(el, stageEl);
+  }
+}
+
+function playCheer() {
+  if (!basketEl || basketEl.querySelector('.play-cheer')) return;
+  if (!root || root.dataset.mode === 'assessment') return;
+  if (faToInt(countEl ? countEl.textContent : '') < 1) return;
+  const ring = document.createElement('span');
+  ring.className = 'play-cheer';
+  basketEl.appendChild(ring);
+  window.setTimeout(() => { ring.remove(); }, 950);
+}
+
+function augmentIntro(target) {
+  const nameEl = target.querySelector('.play-intro__name');
+  if (!nameEl || target.querySelector('.play-intro__row')) return;
+  const badge = target.querySelector('.play-step-badge');
+  const kicker = document.createElement('span');
+  kicker.className = 'play-intro__kicker';
+  kicker.textContent = seqKicker();
+  if (badge) badge.replaceWith(kicker);
+  else target.prepend(kicker);
+  const heroLocal = heroEl || target.querySelector('.play-hero');
+  if (heroLocal) {
+    heroLocal.hidden = false;
+    if (heroLocal.parentElement !== target) target.prepend(heroLocal);
+  }
+  const remain = target.querySelector('.play-intro__remain');
+  if (remain) remain.remove();
+  const row = document.createElement('div');
+  row.className = 'play-intro__row';
+  target.prepend(row);
+  if (heroLocal) row.appendChild(heroLocal);
+  row.appendChild(kicker);
+  row.appendChild(nameEl);
+  const meta = stageMetaOf();
+  if (!meta) return;
+  placeDots(target, true);
+  const btn = target.querySelector('.play-btn--intro');
+  if (btn) btn.insertAdjacentHTML('afterend', mapHtml(meta));
+  else target.insertAdjacentHTML('beforeend', mapHtml(meta));
+}
+
+function augmentEnd(target) {
+  if (!root || root.dataset.mode === 'assessment') return;
+  if (!stageMetaOf()) return;
+  if (target.querySelector('.play-map')) return;
+  target.insertAdjacentHTML('beforeend', mapHtml(stageMetaOf()));
+  playCheer();
+}
+
+function augment(target) {
+  try {
+    if (target.querySelector('.play-intro__name')) {
+      augmentIntro(target);
+      return;
+    }
+    placeDots(target, false);
+    if (target.classList.contains('play-stage--end')) augmentEnd(target);
+  } catch (err) { void err; }
+}
+
+function withStageAugment(el) {
+  if (!el) return el;
+  return new Proxy(el, {
+    get(target, prop) {
+      const v = Reflect.get(target, prop);
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+    set(target, prop, value) {
+      Reflect.set(target, prop, value);
+      if (prop === 'innerHTML') augment(target);
+      return true;
+    }
+  });
+}
 
 async function requestJson(path, options) {
   const attempt = () => fetch(API + path, {
@@ -45,6 +203,7 @@ function calmPanel() {
     location.reload();
   });
   stage.appendChild(btn);
+  augment(stage);
 }
 
 
@@ -126,7 +285,7 @@ async function loadKind() {
   const { runSession } = await import('./engine/session.js');
 
   await runSession({
-    root, stage, bubble, bar, basketEl, countEl,
+    root, stage: withStageAugment(stage), bubble, basketEl, countEl,
     protocol,
     kind,
     hint,

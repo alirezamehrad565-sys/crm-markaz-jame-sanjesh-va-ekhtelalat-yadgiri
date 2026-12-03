@@ -84,7 +84,8 @@ describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) �
     const css = read(join(PLAY, 'play.css'));
     expect(css).toContain('.play-btn--intro');
     expect(css).toMatch(/\.play-intro__name\s*\{/);
-    expect(css).toMatch(/\.play-intro__remain\s*\{/);
+    expect(css).toMatch(/\.play-intro__kicker\s*\{/);
+    expect(css).not.toMatch(/\.play-intro__remain/);
   });
 });
 
