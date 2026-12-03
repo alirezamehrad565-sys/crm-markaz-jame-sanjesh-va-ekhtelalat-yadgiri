@@ -1,88 +1,137 @@
 "use strict";
 
-/*
- * چراغ واکنش (alertness-fa) — بازی سطح صفر خط تولید «کپی-اول»
- * پورت مفهومی پارادایم «واکنش ساده» از پروژهٔ متن‌باز jsPsych (لایسنس MIT)
- *   — مبنای منطق: @jspsych/plugin-html-keyboard-response (اندازه‌گیری RT از لحظهٔ
- *     روی‌دادن محرک، ثبت فقط نخستین پاسخ، پایان آزمون با پاسخ) و
- *     @jspsych/plugin-serial-reaction-time-mouse (مکث پیش از محرک = ISI).
- * معادل مرجع: ماژول ALTA — Alertness، دستهٔ توجه RehaCom.
- * نگاشت و مبدأ: docs/provenance/alertness-fa-source.md
- * اجرا: وانیلا JS بدون وابستگی، آفلاین کامل، بدون fetch، بدون صدا، بدون تایمر مرئی.
- */
-
 (function () {
-  // ---------- تنظیمات تمرین ----------
-  var ROUNDS = 2;            // ۲ دور × ۱۲ آزمون = ۲۴ آزمون
-  var TRIALS_PER_ROUND = 12;
-  // بازهٔ ISI هر دور (میلی‌ثانیه): دور اول ۱۵۰۰ تا ۴۰۰۰؛ دور دوم کمی سخت‌تر با سقف ۳۰۰۰
-  var ISI_RANGES = [
-    { min: 1500, max: 4000 },
-    { min: 1200, max: 3000 }
+  var LEVELS = [
+    { title: "چراغ اول", window: 2400, isiMin: 1800, isiMax: 4500, trials: 12, rounds: 2, warn: false, minAge: 4 },
+    { title: "چراغ‌های شب", window: 2100, isiMin: 1500, isiMax: 4000, trials: 12, rounds: 2, warn: true, minAge: 4 },
+    { title: "روشنای پارک", window: 1800, isiMin: 1500, isiMax: 4000, trials: 12, rounds: 2, warn: false, minAge: 4 },
+    { title: "شهاب‌ها", window: 1500, isiMin: 1200, isiMax: 3200, trials: 12, rounds: 2, warn: true, minAge: 7 },
+    { title: "ستاره‌باران", window: 1350, isiMin: 1200, isiMax: 3000, trials: 14, rounds: 2, warn: false, minAge: 7 },
+    { title: "قهرمان چراغ‌ها", window: 1200, isiMin: 1000, isiMax: 2600, trials: 14, rounds: 2, warn: true, minAge: 7 }
   ];
-  var RETRY_NOTE_MS = 1400;  // مدت نمایش یادداشت خنثی پس از لمسِ پیش از روشن‌شدن
-  var INTER_TRIAL_MS = 700;  // مکث کوتاه خاموشی بین آزمون‌ها (بدون شمارش مرئی)
-  var RESUME_TRIAL_MS = 400; // مکث کوتاه پیش از تکرار آزمون پس از برگشتن به صفحه
 
-  // تنها کلید localStorage — فضانام‌گذاری‌شده برای این بازی
+  var RETRY_NOTE_MS = 1400;
+  var INTER_TRIAL_MS = 700;
+  var RESUME_TRIAL_MS = 400;
+  var WARN_AHEAD_MS = 700;
+  var SEED_BASE = 20260;
+
+  var LEVEL_KEY = "alertness-fa-level";
   var BEST_KEY = "alertness-fa-best-rt";
 
-  // ---------- ابزار ----------
   var FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
-  /** تبدیل ارقام لاتین به فارسی برای همهٔ نمایش‌ها */
   function faNum(value) {
     return String(value).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; });
   }
 
-  /** فاصلهٔ زمانی تصادفی یکنواخت در بازهٔ داده‌شده */
-  function randomIsi(range) {
-    return Math.floor(range.min + Math.random() * (range.max - range.min + 1));
+  function makeRandom(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      return s / 0x7fffffff;
+    };
+  }
+
+  function isiPlan(level, levelIndex) {
+    var random = makeRandom(SEED_BASE + (levelIndex + 1) * 977);
+    var plan = [];
+    var total = level.trials * level.rounds;
+    for (var i = 0; i < total; i++) {
+      plan.push(Math.floor(level.isiMin + random() * (level.isiMax - level.isiMin + 1)));
+    }
+    return plan;
+  }
+
+  function median(values) {
+    if (!values.length) { return null; }
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 1) { return sorted[mid]; }
+    return (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
   function $(id) { return document.getElementById(id); }
 
-  // ---------- وضعیت نشست ----------
-  var state = {
-    phase: "start",   // start | waiting | lit | pause | retry | break | summary
-    round: 0,         // شمارهٔ دور جاری (از صفر)
-    trial: 0,         // آزمون‌های کامل‌شدهٔ دور جاری (از صفر)
-    rts: [],          // زمان‌های واکنش معتبر نشست (میلی‌ثانیه)
-    isiTimer: null,
-    nextTimer: null,
-    onsetTime: 0,     // لحظهٔ روشن‌شدن چراغ بر پایهٔ ساعت performance
-    responded: false  // فقط نخستین پاسخ ثبت می‌شود (الگوی jsPsych)
-  };
+  function readProgress() {
+    try {
+      var raw = window.localStorage.getItem(LEVEL_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (!data || typeof data !== "object") { return null; }
+      var unlocked = Number(data.unlocked);
+      if (!isFinite(unlocked) || unlocked < 1 || unlocked > LEVELS.length) { return null; }
+      var stars = {};
+      if (data.stars && typeof data.stars === "object") {
+        for (var key in data.stars) {
+          var lv = Number(key);
+          var st = Number(data.stars[key]);
+          if (lv >= 1 && lv <= LEVELS.length && st >= 0 && st <= 3) { stars[lv] = Math.floor(st); }
+        }
+      }
+      return { unlocked: Math.floor(unlocked), stars: stars };
+    } catch (err) {
+      return null;
+    }
+  }
 
-  // ---------- عناصر صفحه ----------
+  function writeProgress(progress) {
+    try {
+      window.localStorage.setItem(LEVEL_KEY, JSON.stringify(progress));
+    } catch (err) {
+      return;
+    }
+  }
+
+  var progress = readProgress() || { unlocked: 1, stars: {} };
+
   var screens = {
-    start: $("screen-start"),
+    open: $("screen-open"),
     play: $("screen-play"),
     break: $("screen-break"),
-    summary: $("screen-summary")
+    finish: $("screen-finish")
   };
   var stage = $("stage");
   var lamp = $("lamp");
   var roundLabel = $("round-label");
-  var trialLabel = $("trial-label");
   var note = $("note");
+  var levelMap = $("level-map");
+  var mapSr = $("map-sr");
+  var openKicker = $("open-kicker");
+  var finishKicker = $("finish-kicker");
+  var finishMsg = $("finish-msg");
+  var finishUnlock = $("finish-unlock");
   var deviceBestLine = $("device-best-line");
+  var starEls = document.querySelectorAll("#screen-finish .play-star");
   var btnStart = $("btn-start");
   var btnContinue = $("btn-continue");
   var btnRestart = $("btn-restart");
-  var sumMean = $("sum-mean");
-  var sumFastest = $("sum-fastest");
-  var sumBest = $("sum-best");
-  var rowBest = $("row-best");
 
-  // ---------- بهترینِ دستگاه (localStorage فضانام‌گذاری‌شده) ----------
+  var state = {
+    phase: "open",
+    levelIndex: 0,
+    plan: [],
+    planIndex: 0,
+    round: 0,
+    trial: 0,
+    roundRts: [],
+    omissions: 0,
+    onsetTime: 0,
+    responded: false,
+    isiTimer: null,
+    warnTimer: null,
+    windowTimer: null,
+    nextTimer: null
+  };
+
+  function level() { return LEVELS[state.levelIndex]; }
+
   function readBest() {
     try {
       var raw = window.localStorage.getItem(BEST_KEY);
       var value = raw === null ? null : parseInt(raw, 10);
       return value !== null && isFinite(value) && value > 0 ? value : null;
     } catch (err) {
-      return null; // بی‌صدا: بدون localStorage هم بازی کامل کار می‌کند
+      return null;
     }
   }
 
@@ -90,7 +139,7 @@
     try {
       window.localStorage.setItem(BEST_KEY, String(rt));
     } catch (err) {
-      /* بی‌اثر */
+      return;
     }
   }
 
@@ -102,7 +151,45 @@
     }
   }
 
-  // ---------- جریان بازی ----------
+  function buildMapRow() {
+    while (levelMap.firstChild) { levelMap.removeChild(levelMap.firstChild); }
+    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    for (var i = 1; i <= LEVELS.length; i++) {
+      if (i > 1) {
+        var trail = document.createElement("span");
+        trail.className = "play-map__trail";
+        levelMap.appendChild(trail);
+      }
+      var node = document.createElement("span");
+      node.className = "play-map__node";
+      var glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      glyph.setAttribute("viewBox", "0 0 24 24");
+      glyph.setAttribute("focusable", "false");
+      glyph.setAttribute("aria-hidden", "true");
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z");
+      glyph.appendChild(path);
+      if (progress.stars[i] > 0) {
+        node.classList.add("play-map__node--done");
+      } else if (i === playLevel) {
+        node.classList.add("play-map__node--cur");
+      } else {
+        node.classList.add("play-map__node--lock");
+      }
+      node.appendChild(glyph);
+      levelMap.appendChild(node);
+    }
+    mapSr.textContent = "مسیر مراحل: مرحلهٔ " + faNum(playLevel) + " از " + faNum(LEVELS.length) + " امروز";
+  }
+
+  function refreshOpen() {
+    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    openKicker.textContent = "مرحلهٔ امروز: " + LEVELS[playLevel - 1].title;
+    buildMapRow();
+    refreshDeviceBestLine();
+    showScreen("open");
+  }
+
   function showScreen(name) {
     Object.keys(screens).forEach(function (key) {
       screens[key].hidden = (key !== name);
@@ -114,20 +201,23 @@
   }
 
   function clearTimers() {
-    if (state.isiTimer !== null) {
-      window.clearTimeout(state.isiTimer);
-      state.isiTimer = null;
-    }
-    if (state.nextTimer !== null) {
-      window.clearTimeout(state.nextTimer);
-      state.nextTimer = null;
-    }
+    if (state.isiTimer !== null) { window.clearTimeout(state.isiTimer); state.isiTimer = null; }
+    if (state.warnTimer !== null) { window.clearTimeout(state.warnTimer); state.warnTimer = null; }
+    if (state.windowTimer !== null) { window.clearTimeout(state.windowTimer); state.windowTimer = null; }
+    if (state.nextTimer !== null) { window.clearTimeout(state.nextTimer); state.nextTimer = null; }
+  }
+
+  function lampWarn(on) {
+    lamp.classList.toggle("is-warn", on);
   }
 
   function startSession() {
     clearTimers();
-    state.round = 0;
-    state.rts = [];
+    state.levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
+    state.plan = isiPlan(level(), state.levelIndex);
+    state.planIndex = 0;
+    state.omissions = 0;
+    stage.className = "stage scene--" + (state.levelIndex + 1);
     startRound(0);
   }
 
@@ -135,62 +225,73 @@
     clearTimers();
     state.round = round;
     state.trial = 0;
-    roundLabel.textContent = "دور " + faNum(round + 1) + " از " + faNum(ROUNDS);
+    state.roundRts[round] = [];
+    roundLabel.textContent = "دور " + faNum(round + 1) + " از " + faNum(level().rounds);
     setNote("");
     showScreen("play");
     startTrial();
   }
 
-  /** آغاز یک آزمون: چراغ خاموش، سپس روشن‌شدن پس از ISI تصادفی */
   function startTrial() {
     state.phase = "waiting";
     state.responded = false;
     lamp.classList.remove("is-on");
-    trialLabel.textContent = "آزمون " + faNum(state.trial + 1) + " از " + faNum(TRIALS_PER_ROUND);
+    lampWarn(false);
     clearTimers();
-    var isi = randomIsi(ISI_RANGES[state.round]);
+    var isi = state.plan[state.planIndex];
+    if (level().warn && isi > WARN_AHEAD_MS + 200) {
+      state.warnTimer = window.setTimeout(function () {
+        if (state.phase === "waiting") { lampWarn(true); }
+      }, isi - WARN_AHEAD_MS);
+    }
     state.isiTimer = window.setTimeout(lightOn, isi);
   }
 
-  /** روی‌دادن محرک: لحظهٔ روشن‌شدن مبنای اندازه‌گیری RT است */
   function lightOn() {
     if (state.phase !== "waiting") { return; }
     state.phase = "lit";
     state.onsetTime = performance.now();
+    lampWarn(false);
     lamp.classList.add("is-on");
+    state.windowTimer = window.setTimeout(closeWindow, level().window);
   }
 
-  /** لمس صحنهٔ بازی: تنها مسیر پاسخ کودک */
+  function closeWindow() {
+    if (state.phase !== "lit") { return; }
+    state.omissions += 1;
+    trialDone();
+  }
+
   function onStageTap() {
     if (state.phase === "waiting") {
-      // لمس پیش از روشن‌شدن: بدون پیام شکست و بدون جریمه؛ همان آزمون تکرار می‌شود
       clearTimers();
       state.phase = "retry";
       setNote("هنوز روشن نشده بود؛ این آزمون تکرار می‌شود");
       state.nextTimer = window.setTimeout(function () {
         setNote("");
-        startTrial(); // شمارندهٔ آزمون جلو نمی‌رود؛ ISI از نو تصادفی می‌شود
+        startTrial();
       }, RETRY_NOTE_MS);
       return;
     }
     if (state.phase === "lit") {
-      if (state.responded) { return; } // فقط نخستین پاسخ ثبت می‌شود
+      if (state.responded) { return; }
       state.responded = true;
       var rt = Math.max(1, Math.round(performance.now() - state.onsetTime));
-      state.rts.push(rt);
+      state.roundRts[state.round].push(rt);
       trialDone();
+      return;
     }
-    // در دیگر فازها لمس بی‌اثر است
   }
 
-  /** پایان یک آزمون معتبر: پیشروی در دور یا گذار به پنل/خلاصه */
   function trialDone() {
+    clearTimers();
     state.phase = "pause";
     lamp.classList.remove("is-on");
+    lampWarn(false);
     state.trial += 1;
-    if (state.trial < TRIALS_PER_ROUND) {
+    if (state.trial < level().trials) {
       state.nextTimer = window.setTimeout(startTrial, INTER_TRIAL_MS);
-    } else if (state.round + 1 < ROUNDS) {
+    } else if (state.round + 1 < level().rounds) {
       state.phase = "break";
       showScreen("break");
     } else {
@@ -198,42 +299,80 @@
     }
   }
 
-  /** خلاصهٔ خنثی پایان: اعداد فارسی، بدون رتبهٔ اجتماعی، بدون ثبت سروری */
   function finishSession() {
-    state.phase = "summary";
-    var total = state.rts.reduce(function (sum, rt) { return sum + rt; }, 0);
-    var mean = Math.round(total / state.rts.length);
-    var fastest = Math.min.apply(null, state.rts);
+    state.phase = "finish";
+    var all = [];
+    var r, i;
+    for (r = 0; r < level().rounds; r++) {
+      for (i = 0; i < state.roundRts[r].length; i++) { all.push(state.roundRts[r][i]); }
+    }
+    var totalTrials = level().trials * level().rounds;
+    var omissionRate = all.length + state.omissions > 0 ? state.omissions / totalTrials : 1;
+    var medianAll = median(all);
+    var pass = all.length > 0 && omissionRate <= 0.2 && medianAll !== null && medianAll <= level().window;
 
-    var best = readBest();
-    if (best === null || fastest < best) {
-      writeBest(fastest);
-      best = fastest;
+    var stars = 0;
+    if (pass) {
+      var lowerThird = level().window / 3;
+      var bothLower = true;
+      var anyRound = false;
+      for (r = 0; r < level().rounds; r++) {
+        var m = median(state.roundRts[r]);
+        if (m !== null) { anyRound = true; }
+        if (m === null || m > lowerThird) { bothLower = false; }
+      }
+      if (anyRound && bothLower) {
+        stars = 3;
+      } else if (medianAll <= lowerThird) {
+        stars = 2;
+      } else {
+        stars = 1;
+      }
     }
 
-    sumMean.textContent = faNum(mean) + " میلی‌ثانیه";
-    sumFastest.textContent = faNum(fastest) + " میلی‌ثانیه";
-    if (best !== null) {
-      rowBest.hidden = false;
-      sumBest.textContent = faNum(best) + " میلی‌ثانیه";
+    var unlockedBefore = progress.unlocked;
+    if (pass) {
+      progress.stars[state.levelIndex + 1] = Math.max(progress.stars[state.levelIndex + 1] || 0, stars);
+      if (state.levelIndex + 1 === progress.unlocked && progress.unlocked < LEVELS.length) {
+        progress.unlocked += 1;
+      }
+      writeProgress(progress);
+    }
+
+    var fastest = all.length > 0 ? Math.min.apply(null, all) : null;
+    if (fastest !== null) {
+      var best = readBest();
+      if (best === null || fastest < best) { writeBest(fastest); }
+    }
+
+    finishKicker.textContent = "مرحلهٔ امروز: " + level().title;
+    if (stars === 3) {
+      finishMsg.textContent = "تمام شد؛ واکنش‌هایت هم تند بودند هم منظم.";
+    } else if (stars === 2) {
+      finishMsg.textContent = "تمام شد؛ واکنش‌هایت تند و خوب بودند.";
+    } else if (stars === 1) {
+      finishMsg.textContent = "تمام شد؛ کاری که کردی خوب بود.";
     } else {
-      rowBest.hidden = true;
+      finishMsg.textContent = "تمرین تمام شد؛ هر چراغ یک فرصت تازه است.";
     }
-    showScreen("summary");
+    finishUnlock.hidden = !(pass && progress.unlocked > unlockedBefore);
+    for (i = 0; i < starEls.length; i++) {
+      starEls[i].classList.toggle("is-filled", i < stars);
+    }
+    showScreen("finish");
   }
 
-  /** اگر تبلت هنگام انتظار از صفحه بیفتد، همان آزمون بدون جریمه از نو اجرا می‌شود */
   function onVisibilityChange() {
     if (!document.hidden) { return; }
     if (state.phase === "waiting" || state.phase === "lit" || state.phase === "retry") {
       clearTimers();
       state.phase = "pause";
+      lamp.classList.remove("is-on");
+      lampWarn(false);
       state.nextTimer = window.setTimeout(startTrial, RESUME_TRIAL_MS);
     }
   }
 
-  // ---------- رویدادها ----------
-  // هدف لمسی بزرگ: کل صحنه پاسخ‌دهنده است؛ pointerdown کوتاه‌ترین مسیر لمس است
   stage.addEventListener("pointerdown", function (event) {
     event.preventDefault();
     onStageTap();
@@ -243,10 +382,8 @@
   btnContinue.addEventListener("click", function () {
     startRound(state.round + 1);
   });
-  btnRestart.addEventListener("click", startSession);
+  btnRestart.addEventListener("click", refreshOpen);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
-  // ---------- آغاز ----------
-  refreshDeviceBestLine();
-  showScreen("start");
+  refreshOpen();
 })();

@@ -1,7 +1,3 @@
-/* نگهبان توجه (vigilance-fa) — لایهٔ نمایش
-   قواعد: تبلت‌محور، کارت‌های لمسی بزرگ (≥۹۶px)، بدون hover، بدون تایمر مرئی،
-   فونت همان‌مبدأ، احترام به prefers-reduced-motion. */
-
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -29,6 +25,10 @@
   --vg-btn: #7fb5a0;
   --vg-btn-ink: #21372e;
   --vg-card-size: clamp(150px, 38vmin, 230px);
+  --pm-amber: #EDB34F;
+  --pm-teal: #2F9E8F;
+  --pm-navy: #1D3557;
+  --pm-lock: #A9B4AC;
 }
 
 * { box-sizing: border-box; }
@@ -63,20 +63,24 @@ body {
   gap: 18px;
 }
 
-/* ── سربرگ ─────────────────────────────────────────────────── */
-.vg-head {
+.vg-panel {
+  width: 100%;
+  background: var(--vg-panel);
+  border: 1px solid var(--vg-line);
+  border-radius: 28px;
+  padding: 26px 22px;
   text-align: center;
-  padding-top: 4px;
+  box-shadow: 0 10px 26px rgba(53, 49, 62, 0.07);
 }
 
-.vg-stars {
-  width: 120px;
-  height: 28px;
+.vg-hero {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
   display: block;
   margin: 0 auto 4px;
 }
 
-.vg-head h1 {
+.vg-panel h1 {
   margin: 0;
   font-size: clamp(30px, 7vw, 42px);
   font-weight: 800;
@@ -89,26 +93,15 @@ body {
   font-size: clamp(15px, 3.4vw, 18px);
 }
 
-/* ── پنل‌ها ─────────────────────────────────────────────────── */
-.vg-panel {
-  width: 100%;
-  background: var(--vg-panel);
-  border: 1px solid var(--vg-line);
-  border-radius: 28px;
-  padding: 26px 22px;
-  text-align: center;
-  box-shadow: 0 10px 26px rgba(53, 49, 62, 0.07);
-}
-
-.vg-guide {
-  margin: 4px 0 18px;
-  font-size: clamp(19px, 4.6vw, 24px);
-  line-height: 1.9;
-}
-
-.vg-guide strong {
-  font-weight: 800;
-  color: var(--vg-btn-ink);
+.vg-kicker {
+  display: inline-block;
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pm-navy);
+  background: #F7E9CC;
+  border-radius: 999px;
+  padding: 6px 18px;
 }
 
 .vg-foot p {
@@ -122,12 +115,11 @@ body {
   color: var(--vg-ink);
 }
 
-/* ── نمونهٔ کارت‌ها در معرفی ───────────────────────────────── */
 .vg-demo {
   display: flex;
   justify-content: center;
   gap: 34px;
-  margin: 0 0 22px;
+  margin: 18px 0 6px;
 }
 
 .vg-demo-item {
@@ -153,12 +145,124 @@ body {
   color: var(--vg-ink-soft);
 }
 
-/* ── دکمه‌ها ───────────────────────────────────────────────── */
+.play-map {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.play-map__cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--vg-ink-soft);
+}
+
+.play-map__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  direction: rtl;
+  gap: 2px;
+}
+
+.play-map__node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-map__node svg {
+  width: 24px;
+  height: 24px;
+}
+
+.play-map__node--done {
+  background: var(--pm-amber);
+  border: 3px solid var(--pm-navy);
+}
+
+.play-map__node--done svg path {
+  fill: #FFFFFF;
+  stroke: var(--pm-navy);
+  stroke-width: 1.4;
+}
+
+.play-map__node--cur {
+  background: var(--pm-teal);
+  border: 3px solid var(--pm-navy);
+  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
+}
+
+.play-map__node--cur svg path {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 1.8;
+}
+
+.play-map__node--lock {
+  background: var(--vg-panel);
+  border: 3px dashed var(--pm-lock);
+}
+
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(29, 53, 87, 0.30);
+}
+
+.play-map__trail {
+  width: 16px;
+  height: 4px;
+  border-top: 4px dotted var(--pm-lock);
+}
+
+.vg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vg-guide {
+  margin: 6px 0 0;
+  font-size: clamp(18px, 4.4vw, 23px);
+  line-height: 1.9;
+}
+
+.vg-guide strong {
+  font-weight: 800;
+  color: var(--vg-btn-ink);
+}
+
+.vg-age {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--vg-ink-soft);
+}
+
 .vg-btn {
   display: inline-block;
   min-height: 84px;
   min-width: 220px;
   padding: 16px 44px;
+  margin-top: 14px;
   border: none;
   border-radius: 999px;
   background: var(--vg-btn);
@@ -167,6 +271,7 @@ body {
   font-size: 24px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 120ms ease;
 }
 
@@ -174,13 +279,6 @@ body {
   transform: scale(0.97);
 }
 
-.vg-last {
-  margin: 16px 0 0;
-  font-size: 15px;
-  color: var(--vg-ink-soft);
-}
-
-/* ── صحنهٔ بازی ─────────────────────────────────────────────── */
 .vg-round {
   margin: 2px 0 0;
   font-size: 15px;
@@ -212,7 +310,6 @@ body {
   transition: opacity 60ms linear, transform 150ms ease, box-shadow 150ms ease;
 }
 
-/* ستارهٔ خواب‌آلود ۳ — رنگ ملایم‌تر برای تمایز */
 .vg-card[data-d="3"] {
   color: #6a6480;
 }
@@ -221,13 +318,11 @@ body {
   opacity: 0;
 }
 
-/* پالس نرم ضربهٔ به‌موقع */
 .vg-card.is-pulse {
   transform: scale(1.06);
   box-shadow: 0 16px 40px rgba(53, 49, 62, 0.20), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
 }
 
-/* رنگ‌های نرم‌رنگ ارقام ۱ تا ۹ */
 .vg-card[data-d="1"], .vg-demo-card[data-d="1"] { background: #ffd8c9; }
 .vg-card[data-d="2"], .vg-demo-card[data-d="2"] { background: #ffe9b0; }
 .vg-card[data-d="3"], .vg-demo-card[data-d="3"] { background: #d7d2e3; }
@@ -244,7 +339,6 @@ body {
   color: var(--vg-ink-soft);
 }
 
-/* ── پنل استراحت ───────────────────────────────────────────── */
 .vg-panel h2 {
   margin: 4px 0 10px;
   font-size: clamp(22px, 5vw, 28px);
@@ -252,35 +346,66 @@ body {
 }
 
 .vg-break-text {
-  margin: 0 0 20px;
+  margin: 0 0 6px;
   font-size: clamp(16px, 3.6vw, 19px);
   line-height: 1.9;
   color: var(--vg-ink-soft);
 }
 
-/* ── خلاصهٔ پایانی ─────────────────────────────────────────── */
-.vg-end-stats {
-  margin: 6px 0 20px;
+.vg-end-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0 6px;
 }
 
-.vg-stat {
-  margin: 10px 0;
-  font-size: clamp(17px, 4vw, 20px);
+.vg-star {
+  width: clamp(44px, 9vmin, 60px);
+  height: clamp(44px, 9vmin, 60px);
+  fill: #f0ece3;
+  stroke: var(--vg-line);
+  stroke-width: 1;
+}
+
+.vg-star.is-filled {
+  fill: var(--pm-amber);
+  stroke: var(--pm-navy);
+}
+
+.vg-end-msg {
+  margin: 4px 0 0;
+  font-size: clamp(16px, 4vw, 20px);
+  line-height: 1.9;
   color: var(--vg-ink);
 }
 
-.vg-stat-main strong {
-  font-size: clamp(21px, 5vw, 26px);
-  font-weight: 800;
+.vg-end-unlock {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pm-teal);
 }
 
-.vg-note {
-  margin: 14px 0 0;
-  font-size: 13px;
-  color: var(--vg-ink-soft);
+@media (min-width: 700px) and (orientation: landscape) {
+  .vg-open {
+    width: min(680px, 100%);
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) 1fr;
+    column-gap: 22px;
+    text-align: center;
+  }
+
+  .vg-open .vg-hero {
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+
+  .vg-open .play-map,
+  .vg-open .vg-btn {
+    grid-column: 1 / -1;
+  }
 }
 
-/* ── حرکت کمتر ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .vg-card,
   .vg-btn {
@@ -294,5 +419,34 @@ body {
 
   .vg-btn:active {
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play-map__node--cur {
+    animation: vg-map-pulse 1800ms ease-in-out infinite;
+  }
+
+  .vg-star.is-filled {
+    animation: vg-star-pop 420ms ease-out backwards;
+  }
+
+  .vg-star.is-filled:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .vg-star.is-filled:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes vg-map-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+  }
+
+  @keyframes vg-star-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
   }
 }

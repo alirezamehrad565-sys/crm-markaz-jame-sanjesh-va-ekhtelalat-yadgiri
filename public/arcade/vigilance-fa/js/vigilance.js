@@ -1,24 +1,24 @@
-/*
-  نگهبان توجه (vigilance-fa) — سطح صفر خط تولید «کپی-اول»
-  پورت مفهومی پارادایم SART (Sustained Attention to Response Task؛ Robertson et al., 1997).
-  معادل کاربردی ماژول‌های SUSA (توجه پایدار) و VIG2 (هوشیاری پایدار) دستهٔ توجه RehaCom.
-  کد اصلی برای این مرکز نوشته شده است؛ هیچ کدی از مخزن یا پکیج بیرونی منتقل نشده.
-  قواعد لحن کودک: بی‌صدا، بدون تایمر مرئی، بدون پیام شکست، بدون ایموجی، اعداد فارسی.
-*/
 (function () {
   'use strict';
 
+  var LEVELS = [
+    { title: 'نگهبان مبتدی', ratio: 0.25, soa: 1400, mainBlocks: 2, minAge: 4 },
+    { title: 'کشیک نیمه‌شب', ratio: 0.22, soa: 1300, mainBlocks: 2, minAge: 4 },
+    { title: 'پوست‌کنی ستاره', ratio: 0.20, soa: 1250, mainBlocks: 2, minAge: 4 },
+    { title: 'شب بلند', ratio: 0.17, soa: 1150, mainBlocks: 3, minAge: 7 },
+    { title: 'سکوت ناوبری', ratio: 0.14, soa: 1100, mainBlocks: 3, minAge: 7 },
+    { title: 'نگهبان قهرمان', ratio: 0.12, soa: 1000, mainBlocks: 3, minAge: 7 }
+  ];
+
   var CFG = {
-    STIM_MS: 250,        // مدت دیدن هر رقم (استاندارد SART)
-    ISI_WARM: 1150,      // فاصلهٔ خالی در گرمایش → SOA = ۱۴۰۰
-    ISI_MAIN: 900,       // فاصلهٔ خالی در دورهای اصلی → SOA = ۱۱۵۰
-    WARM_N: 20,          // آزمون‌های دور گرمایش
-    MAIN_N: 40,          // آزمون‌های هر دور اصلی
-    MAIN_BLOCKS: 2,      // تعداد دورهای اصلی
-    NO_GO: 3,            // رقم بازدارنده (ستارهٔ خواب‌آلود)
-    READY_MS: 700,       // سکوت کوتاه پیش از آزمون نخست هر دور
-    PULSE_MS: 240,       // طول پالس بازخورد ضربهٔ درست
-    LS_KEY: 'vigilance-fa-last-summary'
+    STIM_MS: 250,
+    WARM_N: 20,
+    MAIN_N: 40,
+    NO_GO: 3,
+    READY_MS: 700,
+    PULSE_MS: 240,
+    LEVEL_KEY: 'vigilance-fa-level',
+    SESSION_KEY: 'vigilance-fa-last-session'
   };
 
   var FA = '۰۱۲۳۴۵۶۷۸۹';
@@ -30,8 +30,10 @@
 
   var el = {
     intro: $('vg-intro'),
+    kicker: $('vg-kicker'),
+    map: $('vg-map'),
+    mapSr: $('vg-map-sr'),
     start: $('vg-start'),
-    last: $('vg-last'),
     game: $('vg-game'),
     round: $('vg-round'),
     stage: $('vg-stage'),
@@ -41,33 +43,46 @@
     brkText: $('vg-break-text'),
     resume: $('vg-resume'),
     end: $('vg-end'),
-    endPct: $('vg-end-pct'),
-    endMean: $('vg-end-mean'),
-    endVar: $('vg-end-var'),
+    endStars: $('vg-end-stars'),
+    endMsg: $('vg-end-msg'),
+    endUnlock: $('vg-end-unlock'),
     again: $('vg-again')
   };
 
-  var phase = 'intro';            // intro | play | break | end
-  var blocks = [];                // توالی ارقام سه دور
-  var blockIdx = 0;               // ۰ گرمایش، ۱ و ۲ دورهای اصلی
-  var idx = 0;                    // آزمون جاری در دور
-  var trial = null;               // { digit, responded, stimOnset }
-  var timers = [];
-  var stats = freshStats();
-
-  function freshStats() {
-    return {
-      warm: { hit: 0, commission: 0, omission: 0 },
-      main: { hit: 0, commission: 0, omission: 0 },
-      rts: []                    // فقط دورهای اصلی
-    };
+  function readProgress() {
+    try {
+      var raw = localStorage.getItem(CFG.LEVEL_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (!data || typeof data !== 'object') return null;
+      var unlocked = Number(data.unlocked);
+      if (!isFinite(unlocked) || unlocked < 1 || unlocked > LEVELS.length) return null;
+      var stars = {};
+      if (data.stars && typeof data.stars === 'object') {
+        for (var key in data.stars) {
+          var lv = Number(key);
+          var st = Number(data.stars[key]);
+          if (lv >= 1 && lv <= LEVELS.length && st >= 0 && st <= 3) stars[lv] = Math.floor(st);
+        }
+      }
+      return { unlocked: Math.floor(unlocked), stars: stars };
+    } catch (e) {
+      return null;
+    }
   }
 
-  /* ── ساخت توالی ارقام ───────────────────────────────────────
-     فراوانی متعادل نزدیک به طراحی استاندارد SART: در دور گرمایش هر رقم دو بار
-     و دو رقم پاسخ سه بار؛ در هر دور اصلی رقم ۳ دقیقاً ۴ بار از ۴۰ و چهار رقم
-     پاسخ پنج بار (نسبت هدف ۹۰٪ نزدیک به ۸۹٪ استاندارد). قیدها: بدون تکرار
-     پشت‌سرهم (تا ضربهٔ دوم کودک بی‌اثر نشود) و رقم ۳ در آزمون نخست نیست. */
+  function writeProgress(p) {
+    try { localStorage.setItem(CFG.LEVEL_KEY, JSON.stringify(p)); } catch (e) { return; }
+  }
+
+  var progress = readProgress() || { unlocked: 1, stars: {} };
+
+  function nogoCountForMain(level) {
+    var n = Math.round(CFG.MAIN_N * level.ratio);
+    if (n < 2) n = 2;
+    if (n > CFG.MAIN_N - 2) n = CFG.MAIN_N - 2;
+    return n;
+  }
+
   function shuffleInPlace(a) {
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -91,7 +106,6 @@
     return out;
   }
 
-  /* جایگشت تصادفی بُرخورده؛ پس از ۳۰۰ تلاش، چیدمان حریصانهٔ تضمین‌شده */
   function greedyArrange(counts) {
     var remaining = {};
     var total = 0;
@@ -122,15 +136,16 @@
     return out;
   }
 
-  function buildSequence(n) {
+  function buildSequence(n, nogoCount) {
     var counts = {};
     for (var d = 1; d <= 9; d++) counts[d] = 2;
     var extras = n - 18;
+    var goList = [1, 2, 4, 5, 6, 7, 8, 9];
     if (extras > 0) {
-      var nogoExtras = (n === CFG.MAIN_N) ? 2 : 0;
-      if (nogoExtras > extras) nogoExtras = 0;
+      var nogoExtras = nogoCount - counts[CFG.NO_GO];
+      if (nogoExtras < 0) nogoExtras = 0;
+      if (nogoExtras > extras) nogoExtras = extras;
       counts[CFG.NO_GO] += nogoExtras;
-      var goList = [1, 2, 4, 5, 6, 7, 8, 9];
       var goExtras = extras - nogoExtras;
       for (var k = 0; k < goExtras; k++) {
         counts[goList[k % goList.length]] += 1;
@@ -145,7 +160,32 @@
     return seq || greedyArrange(counts);
   }
 
-  /* ── پنل‌ها ─────────────────────────────────────────────────── */
+  function buildBlockList(level) {
+    var blocks = [buildSequence(CFG.WARM_N, 2)];
+    var nogoMain = nogoCountForMain(level);
+    for (var b = 0; b < level.mainBlocks; b++) {
+      blocks.push(buildSequence(CFG.MAIN_N, nogoMain));
+    }
+    return blocks;
+  }
+
+  var phase = 'intro';
+  var levelIndex = 0;
+  var blocks = [];
+  var blockIdx = 0;
+  var idx = 0;
+  var trial = null;
+  var timers = [];
+  var stats = freshStats();
+
+  function freshStats() {
+    return {
+      warm: { hit: 0, commission: 0, omission: 0 },
+      mains: [],
+      unlockedBefore: progress.unlocked
+    };
+  }
+
   function showPanel(name) {
     el.intro.hidden = name !== 'intro';
     el.game.hidden = name !== 'game';
@@ -153,13 +193,50 @@
     el.end.hidden = name !== 'end';
   }
 
-  function roundLabel(b) {
-    if (b === 0) return 'دور گرمایش';
-    if (b === 1) return 'دور اول';
-    return 'دور دوم';
+  function buildMapRow() {
+    while (el.map.firstChild) { el.map.removeChild(el.map.firstChild); }
+    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    for (var i = 1; i <= LEVELS.length; i++) {
+      if (i > 1) {
+        var trail = document.createElement('span');
+        trail.className = 'play-map__trail';
+        el.map.appendChild(trail);
+      }
+      var node = document.createElement('span');
+      node.className = 'play-map__node';
+      var glyph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      glyph.setAttribute('viewBox', '0 0 24 24');
+      glyph.setAttribute('focusable', 'false');
+      glyph.setAttribute('aria-hidden', 'true');
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z');
+      glyph.appendChild(path);
+      if (progress.stars[i] > 0) {
+        node.classList.add('play-map__node--done');
+      } else if (i === playLevel) {
+        node.classList.add('play-map__node--cur');
+      } else {
+        node.classList.add('play-map__node--lock');
+      }
+      node.appendChild(glyph);
+      el.map.appendChild(node);
+    }
+    el.mapSr.textContent = 'مسیر مراحل: مرحلهٔ ' + faNum(playLevel) + ' از ' + faNum(LEVELS.length) + ' امروز';
   }
 
-  /* ── جریان آزمون ───────────────────────────────────────────── */
+  function refreshIntro() {
+    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    el.kicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
+    buildMapRow();
+    showPanel('intro');
+  }
+
+  function roundLabel(b) {
+    if (b === 0) return 'دور گرمایش';
+    var level = LEVELS[levelIndex];
+    return 'دور ' + faNum(b) + ' از ' + faNum(level.mainBlocks);
+  }
+
   function clearTimers() {
     for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
     timers = [];
@@ -169,22 +246,21 @@
     timers.push(setTimeout(fn, ms));
   }
 
-  function isiFor(b) {
-    return b === 0 ? CFG.STIM_MS + CFG.ISI_WARM : CFG.STIM_MS + CFG.ISI_MAIN;
+  function isiFor() {
+    return LEVELS[levelIndex].soa;
   }
 
   function startSession() {
     clearTimers();
+    levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
     stats = freshStats();
-    blocks = [buildSequence(CFG.WARM_N)];
-    for (var b = 0; b < CFG.MAIN_BLOCKS; b++) blocks.push(buildSequence(CFG.MAIN_N));
+    stats.unlockedBefore = progress.unlocked;
+    blocks = buildBlockList(LEVELS[levelIndex]);
     blockIdx = 0;
     idx = 0;
     beginBlock();
   }
 
-  /* beginBlock پس از پنل استراحت هم صدا می‌شود؛ idx را دست نمی‌زند تا
-     ادامهٔ پس از مکث از همان آزمون رخ دهد و بلوک از صفر تکرار نشود. */
   function beginBlock() {
     showPanel('game');
     el.round.textContent = roundLabel(blockIdx);
@@ -199,7 +275,7 @@
     el.card.dataset.d = String(digit);
     el.card.classList.remove('is-blank');
     later(hideCard, CFG.STIM_MS);
-    later(finishTrial, isiFor(blockIdx));
+    later(finishTrial, isiFor());
   }
 
   function hideCard() {
@@ -208,11 +284,19 @@
 
   function finishTrial() {
     if (!trial) return;
-    if (trial.digit !== CFG.NO_GO && !trial.responded) countOmission();
+    if (trial.digit !== CFG.NO_GO && !trial.responded) bucketFor(blockIdx).omission += 1;
     trial = null;
     idx += 1;
     if (idx >= blocks[blockIdx].length) finishBlock();
     else runTrial();
+  }
+
+  function bucketFor(b) {
+    if (b === 0) return stats.warm;
+    while (stats.mains.length < b) {
+      stats.mains.push({ hit: 0, commission: 0, omission: 0, nogo: nogoCountForMain(LEVELS[levelIndex]) });
+    }
+    return stats.mains[b - 1];
   }
 
   function finishBlock() {
@@ -221,40 +305,19 @@
     hideCard();
     if (blockIdx >= blocks.length - 1) {
       showEnd();
-    } else {
-      blockIdx += 1;
-      idx = 0;
-      phase = 'break';
-      if (blockIdx === 1) {
-        el.brkTitle.textContent = 'گرمایش تمام شد.';
-        el.brkText.textContent = 'دور اول با ریتم اصلی شروع می‌شود؛ هر وقت آماده بودی ادامه بده.';
-      } else {
-        el.brkTitle.textContent = 'یک دور تمام شد.';
-        el.brkText.textContent = 'یک نفس تازه کن؛ بعد دور دوم.';
-      }
-      showPanel('break');
+      return;
     }
-  }
-
-  /* ── پاسخ‌ها ─────────────────────────────────────────────────
-     پنجرهٔ پاسخ هر آزمون کل SOA است (نمایش رقم + فاصلهٔ خالی).
-     ضربهٔ درست: پالس نرم بصری. خطاها بی‌صدا شمرده می‌شوند؛ هیچ پیامی نیست. */
-  function bucket() {
-    return blockIdx === 0 ? stats.warm : stats.main;
-  }
-
-  function countOmission() {
-    bucket().omission += 1;
-  }
-
-  function countCommission() {
-    bucket().commission += 1;
-  }
-
-  function countHit(rt) {
-    var b = bucket();
-    b.hit += 1;
-    if (blockIdx > 0) stats.rts.push(rt);
+    blockIdx += 1;
+    idx = 0;
+    phase = 'break';
+    if (blockIdx === 1) {
+      el.brkTitle.textContent = 'گرمایش تمام شد.';
+      el.brkText.textContent = 'دور اول با ریتم اصلی شروع می‌شود؛ هر وقت آماده بودی ادامه بده.';
+    } else {
+      el.brkTitle.textContent = 'یک دور تمام شد.';
+      el.brkText.textContent = 'یک نفس تازه کن؛ بعد دور بعدی.';
+    }
+    showPanel('break');
   }
 
   function pulse() {
@@ -266,85 +329,117 @@
     ev.preventDefault();
     if (phase !== 'play' || !trial || trial.responded) return;
     trial.responded = true;
+    var bucket = bucketFor(blockIdx);
     if (trial.digit === CFG.NO_GO) {
-      countCommission();            // بی‌صدا
+      bucket.commission += 1;
       return;
     }
-    countHit(performance.now() - trial.stimOnset);
+    bucket.hit += 1;
     pulse();
   }
 
-  /* ── مکث هنگام پنهان شدن برگه (روباه/تبلت) ────────────────── */
   function onVisibilityChange() {
     if (!document.hidden || phase !== 'play') return;
     clearTimers();
     if (trial) {
-      idx += 1;                     // آزمون نیمه‌کاره شمرده نمی‌شود
+      idx += 1;
       trial = null;
-    }                               // در سکوت آمادگی، فقط زمان‌سنج پاک می‌شود
+    }
     hideCard();
     if (idx >= blocks[blockIdx].length) {
       finishBlock();
-    } else {
-      phase = 'break';
-      el.brkTitle.textContent = 'کمی استراحت.';
-      el.brkText.textContent = 'هر وقت آماده بودی ادامه بده.';
-      showPanel('break');
+      return;
     }
+    phase = 'break';
+    el.brkTitle.textContent = 'کمی استراحت.';
+    el.brkText.textContent = 'هر وقت آماده بودی ادامه بده.';
+    showPanel('break');
   }
 
-  /* ── خلاصهٔ پایانی (فقط دورهای اصلی) ───────────────────────── */
-  function mean(a) {
-    var s = 0;
-    for (var i = 0; i < a.length; i++) s += a[i];
-    return s / a.length;
+  function roundPercent(bucket) {
+    var nogo = bucket.nogo;
+    var go = bucket.hit + bucket.omission;
+    var inhib = nogo > 0 ? (nogo - bucket.commission) / nogo : 0;
+    var omission = go > 0 ? bucket.omission / go : 0;
+    return { inhib: inhib, omission: omission };
   }
 
-  function variance(a, m) {
-    var s = 0;
-    for (var i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m);
-    return s / a.length;
+  function saveSessionRecord(level, roundStats, pass) {
+    var total = { hit: 0, commission: 0, omission: 0, nogo: 0, go: 0 };
+    for (var i = 0; i < roundStats.length; i++) {
+      total.hit += roundStats[i].hit;
+      total.commission += roundStats[i].commission;
+      total.omission += roundStats[i].omission;
+      total.nogo += roundStats[i].nogo;
+      total.go += roundStats[i].hit + roundStats[i].omission;
+    }
+    try {
+      localStorage.setItem(CFG.SESSION_KEY, JSON.stringify({
+        level: levelIndex + 1,
+        title: level.title,
+        hit: total.hit,
+        commission: total.commission,
+        omission: total.omission,
+        nogo: total.nogo,
+        go: total.go,
+        pass: pass,
+        when: Date.now()
+      }));
+    } catch (e) {
+      return;
+    }
   }
 
   function showEnd() {
     phase = 'end';
-    var m = stats.main;
-    var go = m.hit + m.omission;
-    var pct = go > 0 ? Math.round((m.hit / go) * 100) : 0;
-    var meanRt = 0;
-    var varRt = 0;
-    if (stats.rts.length > 0) {
-      meanRt = mean(stats.rts);
-      varRt = variance(stats.rts, meanRt);
+    var level = LEVELS[levelIndex];
+    var inhibAll = 0;
+    var omissionAll = 0;
+    var eachHigh = stats.mains.length > 0;
+    for (var i = 0; i < stats.mains.length; i++) {
+      var r = roundPercent(stats.mains[i]);
+      inhibAll += r.inhib;
+      if (r.omission > omissionAll) omissionAll = r.omission;
+      if (r.inhib < 0.90) eachHigh = false;
     }
-    el.endPct.textContent = faNum(pct) + '٪';
-    el.endMean.textContent = faNum(Math.round(meanRt));
-    el.endVar.textContent = faNum(Math.round(varRt));
-    saveSummary({ pct: pct, meanRt: Math.round(meanRt), varRt: Math.round(varRt), when: Date.now() });
+    inhibAll = stats.mains.length > 0 ? inhibAll / stats.mains.length : 0;
+
+    var pass = inhibAll >= 0.75 && omissionAll <= 0.10;
+    var stars = 0;
+    if (pass && eachHigh) {
+      stars = 3;
+    } else if (pass && inhibAll >= 0.85) {
+      stars = 2;
+    } else if (pass) {
+      stars = 1;
+    }
+
+    if (pass) {
+      progress.stars[levelIndex + 1] = Math.max(progress.stars[levelIndex + 1] || 0, stars);
+      if (levelIndex + 1 === progress.unlocked && progress.unlocked < LEVELS.length) {
+        progress.unlocked += 1;
+      }
+      writeProgress(progress);
+    }
+    saveSessionRecord(level, stats.mains, pass);
+
+    if (stars === 3) {
+      el.endMsg.textContent = 'تمام شد؛ نگهبانی امروز در بهترین حالت بود.';
+    } else if (stars === 2) {
+      el.endMsg.textContent = 'تمام شد؛ نگهبانی خوبی بود.';
+    } else if (stars === 1) {
+      el.endMsg.textContent = 'تمام شد؛ ستاره‌ها امن بودند.';
+    } else {
+      el.endMsg.textContent = 'تمرین تمام شد؛ هر وقت خواستی دوباره نگهبانی کن.';
+    }
+    el.endUnlock.hidden = !(pass && progress.unlocked > stats.unlockedBefore);
+    var starEls = el.endStars.querySelectorAll('.vg-star');
+    for (var s = 0; s < starEls.length; s++) {
+      starEls[s].classList.toggle('is-filled', s < stars);
+    }
     showPanel('end');
   }
 
-  /* ── localStorage فقط با پیشوند vigilance-fa- ─────────────── */
-  function saveSummary(s) {
-    try { localStorage.setItem(CFG.LS_KEY, JSON.stringify(s)); } catch (e) { /* حالت خصوصی */ }
-  }
-
-  function loadSummary() {
-    try {
-      var raw = localStorage.getItem(CFG.LS_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
-  }
-
-  function showLastOnIntro() {
-    var s = loadSummary();
-    if (s && typeof s.pct === 'number') {
-      el.last.textContent = 'نگهبانی پیشین: ' + faNum(s.pct) + '٪';
-      el.last.hidden = false;
-    }
-  }
-
-  /* ── راه‌اندازی ────────────────────────────────────────────── */
   function wire() {
     var touchOpts = { passive: false };
     if (window.PointerEvent) {
@@ -357,10 +452,9 @@
     document.addEventListener('visibilitychange', onVisibilityChange);
     el.start.addEventListener('click', function () { startSession(); });
     el.resume.addEventListener('click', function () { beginBlock(); });
-    el.again.addEventListener('click', function () { startSession(); });
+    el.again.addEventListener('click', function () { refreshIntro(); });
   }
 
   wire();
-  showLastOnIntro();
-  showPanel('intro');
+  refreshIntro();
 })();

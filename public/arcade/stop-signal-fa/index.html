@@ -13,48 +13,102 @@
 </head>
 <body>
   <main class="app">
-    <header class="app-header">
-      <h1>ترمز</h1>
-      <p class="app-subtitle">بازی توقف و ادامه</p>
-    </header>
 
-    <p class="status-line" id="statusLine" aria-live="polite"></p>
-
-    <section class="stage" id="stage" aria-label="صحنهٔ بازی ترمز">
-      <div class="road" id="road">
-        <div class="car-wrap car--right" id="carWrap" hidden>
-          <svg class="car-svg" viewBox="0 0 240 130" role="img" aria-label="ماشین بازی" focusable="false">
-            <rect x="18" y="52" width="200" height="52" rx="20" fill="#ee6b56"></rect>
-            <path d="M62 58 L62 34 Q62 20 76 20 L132 20 Q146 20 146 34 L146 58 Z" fill="#ee6b56"></path>
-            <path d="M72 52 L72 36 Q72 28 80 28 L126 28 Q134 28 134 36 L134 52 Z" fill="#c8e7f5"></path>
-            <circle cx="128" cy="36" r="6.5" fill="#ffffff"></circle>
-            <circle cx="131" cy="36" r="3" fill="#2b3440"></circle>
-            <circle cx="214" cy="66" r="6" fill="#ffd166"></circle>
-            <circle cx="64" cy="106" r="17" fill="#2f3640"></circle>
-            <circle cx="64" cy="106" r="7.5" fill="#d7dde6"></circle>
-            <circle cx="176" cy="106" r="17" fill="#2f3640"></circle>
-            <circle cx="176" cy="106" r="7.5" fill="#d7dde6"></circle>
-          </svg>
+    <section id="screen-open" class="screen screen--card">
+      <div class="play-card">
+        <svg class="play-hero" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+          <rect x="30" y="52" width="86" height="26" rx="12" fill="#ee6b56"></rect>
+          <path d="M52 55 L52 40 Q52 30 62 30 L92 30 Q102 30 102 40 L102 55 Z" fill="#ee6b56"></path>
+          <path d="M58 52 L58 42 Q58 37 64 37 L88 37 Q94 37 94 42 L94 52 Z" fill="#c8e7f5"></path>
+          <circle cx="106" cy="60" r="4" fill="#ffd166"></circle>
+          <circle cx="49" cy="82" r="9" fill="#2f3640"></circle>
+          <circle cx="49" cy="82" r="4" fill="#d7dde6"></circle>
+          <circle cx="97" cy="82" r="9" fill="#2f3640"></circle>
+          <circle cx="97" cy="82" r="4" fill="#d7dde6"></circle>
+          <circle cx="118" cy="24" r="15" fill="#2456c8"></circle>
+          <path d="M113 19 L123 29 M123 19 L113 29" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"></path>
+        </svg>
+        <h1 class="play-title">ترمز</h1>
+        <p id="open-kicker" class="play-kicker">مرحلهٔ امروز</p>
+        <p class="play-hint">ماشین به یکی از دو طرف نگاه می‌کند؛ سریع دکمهٔ همان طرف را لمس کن. اگر دایرهٔ آبی روشن شد، همان لحظه دستت را نگه دار و هیچ دکمه‌ای را لمس نکن.</p>
+        <div class="play-map">
+          <p class="play-map__cap">مسیر مراحل</p>
+          <div id="level-map" class="play-map__row" aria-hidden="true"></div>
+          <span id="map-sr" class="play-sr"></span>
         </div>
-        <div class="stop-signal" id="stopSignal" hidden aria-label="نشان ایست">س</div>
+        <p class="play-age">مرحله‌های ۳ تا ۵ برای ۷ سال به بالا چیده شده‌اند.</p>
+        <button id="btn-start" type="button" class="big-button">شروع</button>
       </div>
-
-      <section class="panel" id="panel">
-        <div class="panel-body" id="panelBody"></div>
-        <button class="panel-action" id="panelAction" type="button">شروع</button>
-      </section>
     </section>
 
-    <div class="controls" id="controls">
-      <button class="choice" id="btnLeft" type="button" aria-label="دکمهٔ جهت چپ">چپ</button>
-      <button class="choice" id="btnRight" type="button" aria-label="دکمهٔ جهت راست">راست</button>
-    </div>
+    <section id="screen-play" class="screen" hidden>
+      <p class="status-line" id="statusLine" aria-live="polite"></p>
+      <div class="stage" id="stage" aria-label="صحنهٔ بازی ترمز">
+        <div class="road" id="road">
+          <div class="car-wrap car--right" id="carWrap" hidden>
+            <svg class="car-svg" viewBox="0 0 240 130" role="img" aria-label="ماشین بازی" focusable="false">
+              <rect x="18" y="52" width="200" height="52" rx="20" fill="#ee6b56"></rect>
+              <path d="M62 58 L62 34 Q62 20 76 20 L132 20 Q146 20 146 34 L146 58 Z" fill="#ee6b56"></path>
+              <path d="M72 52 L72 36 Q72 28 80 28 L126 28 Q134 28 134 36 L134 52 Z" fill="#c8e7f5"></path>
+              <circle cx="128" cy="36" r="6.5" fill="#ffffff"></circle>
+              <circle cx="131" cy="36" r="3" fill="#2b3440"></circle>
+              <circle cx="214" cy="66" r="6" fill="#ffd166"></circle>
+              <circle cx="64" cy="106" r="17" fill="#2f3640"></circle>
+              <circle cx="64" cy="106" r="7.5" fill="#d7dde6"></circle>
+              <circle cx="176" cy="106" r="17" fill="#2f3640"></circle>
+              <circle cx="176" cy="106" r="7.5" fill="#d7dde6"></circle>
+            </svg>
+          </div>
+          <div class="stop-signal" id="stopSignal" hidden aria-label="نشان ایست">س</div>
+        </div>
+
+        <section class="panel" id="panel" hidden>
+          <div class="panel-body" id="panelBody"></div>
+          <button class="panel-action" id="panelAction" type="button">ادامه</button>
+        </section>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="choice" id="btnLeft" type="button" aria-label="دکمهٔ جهت چپ">چپ</button>
+        <button class="choice" id="btnRight" type="button" aria-label="دکمهٔ جهت راست">راست</button>
+      </div>
+    </section>
+
+    <section id="screen-finish" class="screen screen--card" hidden>
+      <div class="play-card">
+        <p id="finish-kicker" class="play-kicker"></p>
+        <h2 class="panel-title">تمرین تمام شد</h2>
+        <div class="play-stars" aria-hidden="true">
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        </div>
+        <p id="finish-msg" class="panel-text">توانستی در بعضی لحظه‌ها توقف کنی.</p>
+        <dl class="summary">
+          <div class="summary-row" id="row-median" hidden>
+            <dt>سرعت لمس تو (میانه)</dt>
+            <dd id="sum-median"></dd>
+          </div>
+          <div class="summary-row" id="row-ssd" hidden>
+            <dt>نقطهٔ ایست شخصی تو</dt>
+            <dd id="sum-ssd"></dd>
+          </div>
+          <div class="summary-row" id="row-ssrt" hidden>
+            <dt>برآورد زمان توقف تو</dt>
+            <dd id="sum-ssrt"></dd>
+          </div>
+          <div class="summary-row" id="row-best" hidden>
+            <dt>بهترین برآورد توقف در این دستگاه</dt>
+            <dd id="sum-best"></dd>
+          </div>
+        </dl>
+        <p id="finish-unlock" class="play-unlock" hidden>روی نقشه یک مرحلهٔ تازه باز شد.</p>
+        <button id="btn-again" type="button" class="big-button">دوباره</button>
+      </div>
+    </section>
 
     <footer class="app-footer">
       <hr>
-      <p>
-        <strong>راهنما:</strong> ماشین به یکی از دو طرف نگاه می‌کند؛ سریع دکمهٔ همان طرف را لمس کن. اگر دایرهٔ آبی «س» روشن شد، در آن لحظه دستت را نگه دار و هیچ دکمه‌ای را لمس نکن. در این بازی تایمر مرئی و پیام برد و باخت نداریم؛ همه‌چیز با آرامش پیش می‌رود.
-      </p>
       <p>
         این صفحه، پورتِ فارسی و کودک‌پسندِ پارادایم «ایست‌سیگنال» (Stop-Signal؛ Logan &amp; Cowan، ۱۹۹۴) برای تمرین بازداری پاسخ است. ساختار آزمون (پنجرهٔ پاسخ، تأخیر نشان ایست، ثبت زمان واکنش با performance.now و غیرفعال‌شدن دکمه‌ها پس از پاسخ) بر پایهٔ پلاگین متن‌باز <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-stop-signal" target="_blank" rel="noopener">plugin-stop-signal در مخزن jspsych-contrib</a> نوشته شده است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه). این نسخه برای کاربرد در جلسه‌های درمان مرکز، با سناریوی ماشین و چیدمان راست‌به‌چپ و اعداد فارسی تنظیم شده است.
       </p>

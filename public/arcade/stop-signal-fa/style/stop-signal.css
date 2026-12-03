@@ -1,8 +1,3 @@
-/*
- * بازی «ترمز» (stop-signal-fa) — قواعد بازی‌های درمانی سایت:
- * بی‌صدا، بی‌تایمر مرئی، بی‌پیام شکست، بی‌ایموجی، لمسی‌محور، احترام به prefers-reduced-motion
- */
-
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -16,8 +11,12 @@
   --ink: #2b3440;
   --ink-soft: #66707e;
   --line: #dbe3ee;
-  --accent: #2456c8;   /* نشان ایست آبی */
+  --accent: #2456c8;
   --pulse: #cfe0ff;
+  --pm-amber: #EDB34F;
+  --pm-teal: #2F9E8F;
+  --pm-navy: #1D3557;
+  --pm-lock: #A9B4AC;
 }
 
 * { box-sizing: border-box; }
@@ -34,7 +33,6 @@ body {
   -webkit-touch-callout: none;
 }
 
-/* ویژگی hidden همیشه برنده باشد (بازنویسی display:flex کلاس‌ها) */
 [hidden] { display: none !important; }
 
 .app {
@@ -47,18 +45,239 @@ body {
   flex-direction: column;
 }
 
-.app-header { text-align: center; margin: 2px 0 8px; }
-
-.app-header h1 {
-  font-size: 1.7rem;
-  margin: 0 0 4px;
-  letter-spacing: 0.01em;
+.screen {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
 }
 
-.app-subtitle {
+.play-card {
+  width: min(520px, 100%);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(16px, 4vmin, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.4vmin, 16px);
+  box-shadow: 0 12px 34px rgba(43, 52, 64, 0.10);
+}
+
+.play-hero {
+  width: clamp(120px, 26vmin, 160px);
+  height: auto;
+}
+
+.play-title {
   margin: 0;
+  font-size: clamp(30px, 6vmin, 44px);
+  font-weight: 800;
+}
+
+.play-kicker {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pm-navy);
+  background: #dfe8fb;
+  border-radius: 999px;
+  padding: 6px 18px;
+}
+
+.play-hint {
+  margin: 0;
+  font-size: clamp(15px, 2.4vmin, 18px);
+  line-height: 1.9;
   color: var(--ink-soft);
-  font-size: 0.95rem;
+}
+
+.play-map {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play-map__cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.play-map__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  direction: rtl;
+  gap: 2px;
+}
+
+.play-map__node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-map__node svg {
+  width: 24px;
+  height: 24px;
+}
+
+.play-map__node--done {
+  background: var(--pm-amber);
+  border: 3px solid var(--pm-navy);
+}
+
+.play-map__node--done svg path {
+  fill: #FFFFFF;
+  stroke: var(--pm-navy);
+  stroke-width: 1.4;
+}
+
+.play-map__node--cur {
+  background: var(--pm-teal);
+  border: 3px solid var(--pm-navy);
+  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
+}
+
+.play-map__node--cur svg path {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 1.8;
+}
+
+.play-map__node--lock {
+  background: var(--card);
+  border: 3px dashed var(--pm-lock);
+}
+
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(29, 53, 87, 0.30);
+}
+
+.play-map__trail {
+  width: 16px;
+  height: 4px;
+  border-top: 4px dotted var(--pm-lock);
+}
+
+.play-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.play-age {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.big-button {
+  min-height: 64px;
+  min-width: min(280px, 80vw);
+  padding: 12px 32px;
+  font-family: inherit;
+  font-size: clamp(18px, 2.8vmin, 24px);
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--accent);
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+
+.big-button:active {
+  background: #1d46a4;
+}
+
+.big-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.play-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.play-star {
+  width: clamp(44px, 9vmin, 60px);
+  height: clamp(44px, 9vmin, 60px);
+  fill: var(--pulse);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.play-star.is-filled {
+  fill: var(--pm-amber);
+  stroke: var(--pm-navy);
+}
+
+.play-unlock {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pm-teal);
+}
+
+.summary {
+  margin: 0;
+  width: min(420px, 100%);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-row dt {
+  font-size: clamp(13px, 2vmin, 15px);
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.summary-row dd {
+  margin: 0;
+  font-size: clamp(17px, 3vmin, 21px);
+  font-weight: 800;
+  color: var(--accent);
 }
 
 .status-line {
@@ -69,7 +288,6 @@ body {
   margin: 0 0 8px;
 }
 
-/* ---------- صحنه ---------- */
 .stage {
   position: relative;
   flex: 1;
@@ -90,7 +308,6 @@ body {
   overflow: hidden;
 }
 
-/* خط‌چین میانهٔ جاده */
 .road::before {
   content: "";
   position: absolute;
@@ -114,7 +331,6 @@ body {
   display: block;
 }
 
-/* ماشین به‌طور پایه رو به راست است؛ برای چپ آینه می‌شود */
 .car--left .car-svg { transform: scaleX(-1); }
 
 .stop-signal {
@@ -136,23 +352,6 @@ body {
   justify-content: center;
 }
 
-.stop-signal:not([hidden]) { animation: stop-pop 160ms ease-out; }
-
-@keyframes stop-pop {
-  from { transform: translateX(-50%) scale(0.6); opacity: 0.4; }
-  to   { transform: translateX(-50%) scale(1); opacity: 1; }
-}
-
-/* پالس نرم موفقیت */
-.road--pulse .car-wrap { animation: soft-pulse 420ms ease-in-out; }
-
-@keyframes soft-pulse {
-  0%   { transform: translateX(-50%) scale(1); }
-  45%  { transform: translateX(-50%) scale(1.06); }
-  100% { transform: translateX(-50%) scale(1); }
-}
-
-/* ---------- پنل خنثی (شروع/استراحت/پایان) ---------- */
 .panel {
   position: absolute;
   inset: 0;
@@ -194,18 +393,31 @@ body {
 
 .panel-action:active { background: #1d46a4; }
 
-/* ---------- دکمه‌های بزرگ جهت ---------- */
+.panel-title {
+  margin: 0;
+  font-size: clamp(24px, 4.6vmin, 34px);
+  font-weight: 800;
+}
+
+.panel-text {
+  margin: 0;
+  font-size: clamp(15px, 2.4vmin, 18px);
+  color: var(--ink-soft);
+  line-height: 1.9;
+}
+
 .controls {
   display: flex;
   flex-direction: row;
   gap: 14px;
-  direction: ltr; /* «چپ» همیشه سمت چپ صفحهٔ فیزیکی می‌ماند */
+  direction: ltr;
   padding: 10px 0 2px;
+  width: 100%;
 }
 
 .choice {
   flex: 1;
-  min-height: 112px; /* ≥ ۹۶px قاعدهٔ لمس */
+  min-height: 112px;
   border: 3px solid var(--line);
   border-radius: 22px;
   background: var(--card);
@@ -221,7 +433,6 @@ body {
   border-color: var(--accent);
 }
 
-/* ---------- پانوشت منبع ---------- */
 .app-footer { margin-top: 12px; }
 
 .app-footer hr { border: none; border-top: 1px solid var(--line); }
@@ -236,9 +447,67 @@ body {
 
 .app-footer a { color: var(--accent); }
 
-/* ---------- احترام به کاهش حرکت ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .screen--card .play-card {
+    width: min(700px, 100%);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .screen--card .play-card > * {
+    flex: 1 1 240px;
+    max-width: 330px;
+  }
+
+  .screen--card .play-hero {
+    flex: 0 0 auto;
+  }
+
+  .screen--card .play-map,
+  .screen--card .summary,
+  .screen--card .big-button {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stop-signal:not([hidden]) { animation: none; }
   .road--pulse .car-wrap { animation: none; }
-  .panel-action, .choice { transition: none; }
+  .big-button, .panel-action, .choice { transition: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stop-signal:not([hidden]) { animation: stop-pop 160ms ease-out; }
+  .road--pulse .car-wrap { animation: soft-pulse 420ms ease-in-out; }
+  .play-map__node--cur {
+    animation: ss-map-pulse 1800ms ease-in-out infinite;
+  }
+  .play-star.is-filled {
+    animation: ss-star-pop 420ms ease-out backwards;
+  }
+  .play-star.is-filled:nth-child(2) { animation-delay: 120ms; }
+  .play-star.is-filled:nth-child(3) { animation-delay: 240ms; }
+
+  @keyframes stop-pop {
+    from { transform: translateX(-50%) scale(0.6); opacity: 0.4; }
+    to   { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+
+  @keyframes soft-pulse {
+    0%   { transform: translateX(-50%) scale(1); }
+    45%  { transform: translateX(-50%) scale(1.06); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  @keyframes ss-map-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+  }
+
+  @keyframes ss-star-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
 }

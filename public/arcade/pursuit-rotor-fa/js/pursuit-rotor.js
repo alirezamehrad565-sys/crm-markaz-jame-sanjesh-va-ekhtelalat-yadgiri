@@ -1,25 +1,24 @@
-/*
- * دنبال‌رو (pursuit-rotor-fa) — پورت فارسی مکانیک افزونهٔ «pursuit-rotor» از
- * پروژهٔ jspsych-contrib (نویسندهٔ افزونه: Josh de Leeuw) — لایسنس MIT.
- * مکانیک پورت‌شده: مسیر چرخان نقطهٔ هدف (فرمول زاویهٔ مسیر)، شمارش زمان همراهی
- * با گام نمونه‌برداری، شروع پس از لمس نقطهٔ هدف (الگوی wait_for_start) و
- * بازخورد رنگ/درخشش هنگام همراه بودن. بقیهٔ بخش‌ها (لایهٔ نمایش، زبان فارسی،
- * ستاره‌های دورها، مسیر هشتِ لیساژو، بازخورد پیوستهٔ درخشش) بازنویسی شده‌اند.
- */
 (function () {
   'use strict';
 
-  /* ---------- ثابت‌ها ---------- */
-
-  var ROUND_DURATION = 20000;   // هر دور ۲۰ ثانیهٔ زمان داخلی (بدون نمایش به کودک)
-  var ON_TARGET_RADIUS = 36;    // فاصلهٔ مجاز انگشت تا مرکز نقطه (px)
-  var DOT_RADIUS = 22;          // شعاع نقطهٔ نورانی (px)
-  var DT_CAP = 50;              // سقف گام زمانی هر فریم برای شمارش (ms)
+  var ROUND_DURATION = 20000;
+  var ROUNDS_PER_LEVEL = 2;
+  var ON_TARGET_RADIUS = 36;
+  var DOT_RADIUS = 22;
+  var DT_CAP = 50;
+  var BETWEEN_MS = 900;
   var LS_PREFIX = 'pursuit-rotor-fa-';
+  var LEVEL_KEY = LS_PREFIX + 'level';
+
+  var LEVELS = [
+    { title: 'دایرهٔ آهسته', kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1, pass: 40, star2: 55, star3: 70, minAge: 4 },
+    { title: 'دایرهٔ تندتر', kind: 'circle', speed: 0.38, direction: -1, startAngle: Math.PI / 2, pathScale: 1, pass: 35, star2: 50, star3: 65, minAge: 4 },
+    { title: 'مسیر هشت', kind: 'eight', speed: 0.22, direction: 1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 30, star2: 45, star3: 60, minAge: 7 },
+    { title: 'هشتِ تند', kind: 'eight', speed: 0.34, direction: -1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 25, star2: 40, star3: 55, minAge: 7 },
+    { title: 'مسیر قهرمان', kind: 'eight', speed: 0.42, direction: 1, startAngle: 0, xScale: 1, yScale: 0.62, pass: 20, star2: 35, star3: 50, minAge: 7 }
+  ];
 
   var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-
-  /* ---------- ابزار ---------- */
 
   function faNum(value) {
     return String(value).replace(/[0-9]/g, function (d) {
@@ -31,32 +30,15 @@
     return v < lo ? lo : (v > hi ? hi : v);
   }
 
-  /* ---------- هستهٔ خالص بازی (پورت مکانیک افزونهٔ مبنا) ----------
-   * این بخش بدون DOM است تا در آزمون دودی Node هم قابل استفاده باشد.
-   */
-
-  var ROUNDS = [
-    // دور ۱: دایرهٔ آرام (نزدیک به سرعت پیش‌فرض افزونهٔ مبنا: ۰٫۱۲۵ دور بر ثانیه)
-    { kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1 },
-    // دور ۲: دایرهٔ تندتر، جهت مخالف
-    { kind: 'circle', speed: 0.38, direction: -1, startAngle: Math.PI / 2, pathScale: 1 },
-    // دور ۳: مسیر هشتِ لیساژو
-    { kind: 'eight', speed: 0.22, direction: 1, startAngle: 0, xScale: 1, yScale: 0.52 }
-  ];
-
-  function targetAt(roundIdx, elapsedMs, cx, cy, usableRadius) {
-    var cfg = ROUNDS[roundIdx];
+  function targetAt(cfg, elapsedMs, cx, cy, usableRadius) {
     var seconds = elapsedMs / 1000;
 
     if (cfg.kind === 'circle') {
-      // پورت مستقیم getTargetPosition افزونهٔ مبنا:
-      // angle = startAngle + (direction * elapsed / 1000) * 2π * rotation_speed
       var angle = cfg.startAngle + (cfg.direction * seconds) * 2 * Math.PI * cfg.speed;
       var r = usableRadius * cfg.pathScale;
       return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
     }
 
-    // مسیر هشتِ لیساژو: x = sin(θ)، y = sin(2θ) — هشت افقی گذرنده از مرکز
     var theta = cfg.startAngle + (cfg.direction * seconds) * 2 * Math.PI * cfg.speed;
     return {
       x: cx + usableRadius * cfg.xScale * Math.sin(theta),
@@ -64,7 +46,6 @@
     };
   }
 
-  // پورت مستقیم منطق isOnTarget افزونهٔ مبنا: فاصله تا مرکز هدف
   function isOnTarget(px, py, tx, ty) {
     if (px === null || py === null) { return false; }
     var dx = px - tx;
@@ -72,7 +53,6 @@
     return Math.sqrt(dx * dx + dy * dy) <= ON_TARGET_RADIUS;
   }
 
-  // فاصلهٔ انگشت تا نقطه؛ برای درخشش پیوسته (نرم) استفاده می‌شود
   function distanceTo(px, py, tx, ty) {
     if (px === null || py === null) { return null; }
     var dx = px - tx;
@@ -80,8 +60,6 @@
     return Math.sqrt(dx * dx + dy * dy);
   }
 
-  // شمارش زمان همراهی؛ به‌جای گام نمونه‌برداری ثابت افزونهٔ مبنا (sample_interval
-  // = 16ms)، در اینجا dt هر فریم با سقف DT_CAP انباشته می‌شود — همان نسبت نهایی.
   function createTracker() {
     return {
       timeOnTarget: 0,
@@ -102,7 +80,7 @@
 
   var PRCore = {
     faNum: faNum,
-    ROUNDS: ROUNDS,
+    LEVELS: LEVELS,
     ROUND_DURATION: ROUND_DURATION,
     ON_TARGET_RADIUS: ON_TARGET_RADIUS,
     DOT_RADIUS: DOT_RADIUS,
@@ -112,7 +90,57 @@
     createTracker: createTracker
   };
 
-  /* ---------- لایهٔ نمایش (فقط مرورگر) ---------- */
+  function readProgress() {
+    try {
+      var raw = window.localStorage.getItem(LEVEL_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (!data || typeof data !== 'object') { return null; }
+      var unlocked = Number(data.unlocked);
+      if (!isFinite(unlocked) || unlocked < 1 || unlocked > LEVELS.length) { return null; }
+      var stars = {};
+      if (data.stars && typeof data.stars === 'object') {
+        for (var key in data.stars) {
+          var lv = Number(key);
+          var st = Number(data.stars[key]);
+          if (lv >= 1 && lv <= LEVELS.length && st >= 0 && st <= 3) { stars[lv] = Math.floor(st); }
+        }
+      }
+      return { unlocked: Math.floor(unlocked), stars: stars };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeProgress(progress) {
+    try {
+      window.localStorage.setItem(LEVEL_KEY, JSON.stringify(progress));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function loadBest() {
+    try {
+      var raw = window.localStorage.getItem(LS_PREFIX + 'best');
+      var v = raw ? Number(raw) : NaN;
+      return isFinite(v) ? v : null;
+    } catch (e) { return null; }
+  }
+
+  function saveBest(avg) {
+    try {
+      var prev = loadBest();
+      if (prev === null || avg > prev) {
+        window.localStorage.setItem(LS_PREFIX + 'best', String(avg));
+        return true;
+      }
+    } catch (e) {
+      return false;
+    }
+    return false;
+  }
+
+  var progress = readProgress() || { unlocked: 1, stars: {} };
 
   function initGame() {
     var canvas = document.getElementById('rotor-canvas');
@@ -123,57 +151,92 @@
       if (window.matchMedia) {
         reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       }
-    } catch (e) { /* بدون تاثیر */ }
+    } catch (e) {
+      reduceMotion = false;
+    }
 
     var ctx = canvas.getContext('2d');
     var hintEl = document.getElementById('board-hint');
-    var messageEl = document.getElementById('game-message');
-    var summaryEl = document.getElementById('summary-lines');
+    var screens = {
+      open: document.getElementById('screen-open'),
+      play: document.getElementById('screen-play'),
+      finish: document.getElementById('screen-finish')
+    };
+    var levelMap = document.getElementById('level-map');
+    var mapSr = document.getElementById('map-sr');
+    var openKicker = document.getElementById('open-kicker');
+    var finishKicker = document.getElementById('finish-kicker');
+    var finishMsg = document.getElementById('finish-msg');
     var bestEl = document.getElementById('best-line');
-    var restartEl = document.getElementById('restart-button');
-    var starEls = [];
-    var i;
-    for (i = 0; i < ROUNDS.length; i++) {
-      var el = document.querySelector('.star[data-round="' + i + '"]');
-      if (el) { starEls[i] = el; }
-    }
+    var finishUnlock = document.getElementById('finish-unlock');
+    var starEls = document.querySelectorAll('#screen-finish .play-star');
+    var roundLabel = document.getElementById('round-label');
+    var btnStart = document.getElementById('btn-start');
+    var btnAgain = document.getElementById('btn-again');
 
     var cssSize = 480;
     var centerX = 240;
     var centerY = 240;
     var usableRadius = 170;
 
-    var state = 'ready';        // ready | running | between | done
+    var state = 'open';
+    var levelIndex = 0;
     var roundIdx = 0;
     var tracker = createTracker();
-    var startTime = 0;
-    var lastFrameTime = 0;
     var results = [];
     var trail = [];
     var pointerX = null;
     var pointerY = null;
     var activePointerId = null;
+    var startTime = 0;
+    var lastFrameTime = 0;
 
-    /* --- localStorage فقط با پیشوند اختصاصی --- */
-    function loadBest() {
-      try {
-        var raw = window.localStorage.getItem(LS_PREFIX + 'best');
-        var v = raw ? Number(raw) : NaN;
-        return isFinite(v) ? v : null;
-      } catch (e) { return null; }
+    function level() { return LEVELS[levelIndex]; }
+
+    function showScreen(name) {
+      Object.keys(screens).forEach(function (key) {
+        screens[key].hidden = (key !== name);
+      });
     }
-    function saveBest(avg) {
-      try {
-        var prev = loadBest();
-        if (prev === null || avg > prev) {
-          window.localStorage.setItem(LS_PREFIX + 'best', String(avg));
-          return true;
+
+    function buildMapRow() {
+      while (levelMap.firstChild) { levelMap.removeChild(levelMap.firstChild); }
+      var playLevel = Math.min(progress.unlocked, LEVELS.length);
+      for (var i = 1; i <= LEVELS.length; i++) {
+        if (i > 1) {
+          var trail = document.createElement('span');
+          trail.className = 'play-map__trail';
+          levelMap.appendChild(trail);
         }
-      } catch (e) { /* بی‌اهمیت */ }
-      return false;
+        var node = document.createElement('span');
+        node.className = 'play-map__node';
+        var glyph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        glyph.setAttribute('viewBox', '0 0 24 24');
+        glyph.setAttribute('focusable', 'false');
+        glyph.setAttribute('aria-hidden', 'true');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z');
+        glyph.appendChild(path);
+        if (progress.stars[i] > 0) {
+          node.classList.add('play-map__node--done');
+        } else if (i === playLevel) {
+          node.classList.add('play-map__node--cur');
+        } else {
+          node.classList.add('play-map__node--lock');
+        }
+        node.appendChild(glyph);
+        levelMap.appendChild(node);
+      }
+      mapSr.textContent = 'مسیر مراحل: مرحلهٔ ' + faNum(playLevel) + ' از ' + faNum(LEVELS.length) + ' امروز';
     }
 
-    /* --- اندازهٔ بوم --- */
+    function refreshOpen() {
+      var playLevel = Math.min(progress.unlocked, LEVELS.length);
+      openKicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
+      buildMapRow();
+      showScreen('open');
+    }
+
     function resizeCanvas() {
       var wrap = canvas.parentNode;
       var avail = Math.min(wrap.clientWidth, window.innerHeight * 0.62);
@@ -187,26 +250,28 @@
       usableRadius = cssSize * 0.37;
     }
 
-    /* --- مسیر راهنما --- */
+    function setHint(text) {
+      if (hintEl) { hintEl.textContent = text; }
+    }
+
     function drawPathGuide() {
+      var cfg = level();
       ctx.strokeStyle = 'rgba(226, 232, 248, 0.16)';
       ctx.lineWidth = 2;
-      var cfg = ROUNDS[roundIdx];
-      var k, p, prev;
+      var k, p;
       ctx.beginPath();
       if (cfg.kind === 'circle') {
         ctx.arc(centerX, centerY, usableRadius * cfg.pathScale, 0, Math.PI * 2);
       } else {
         for (k = 0; k <= 128; k++) {
-          p = targetAt(roundIdx, (k / 128) * 1000 / cfg.speed, centerX, centerY, usableRadius);
+          p = targetAt(cfg, (k / 128) * 1000 / cfg.speed, centerX, centerY, usableRadius);
           if (k === 0) { ctx.moveTo(p.x, p.y); } else { ctx.lineTo(p.x, p.y); }
         }
       }
       ctx.stroke();
-      // دنبالهٔ ملایم حرکت (در حالت کاهش حرکت خاموش می‌شود)
       if (!reduceMotion && trail.length > 1) {
         for (k = 1; k < trail.length; k++) {
-          prev = 1 - k / trail.length;
+          var prev = 1 - k / trail.length;
           ctx.beginPath();
           ctx.arc(trail[k][0], trail[k][1], DOT_RADIUS * 0.55 * prev, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(126, 205, 224, ' + (0.10 * prev).toFixed(3) + ')';
@@ -215,20 +280,19 @@
       }
     }
 
-    /* --- رسم هر فریم --- */
     function drawFrame(now) {
       var tx;
       var ty;
       var elapsed;
+      var cfg = level();
 
       if (state === 'running') {
         elapsed = now - startTime;
-        var p = targetAt(roundIdx, elapsed, centerX, centerY, usableRadius);
+        var p = targetAt(cfg, elapsed, centerX, centerY, usableRadius);
         tx = p.x; ty = p.y;
       } else {
-        // ready/between/done: نقطه در نقطهٔ شروع دور (یا دور نخست پس از پایان) می‌نشیند
         elapsed = 0;
-        var ps = targetAt(roundIdx < ROUNDS.length ? roundIdx : 0, 0, centerX, centerY, usableRadius);
+        var ps = targetAt(cfg, 0, centerX, centerY, usableRadius);
         tx = ps.x; ty = ps.y;
       }
 
@@ -237,13 +301,12 @@
 
       var dist = distanceTo(pointerX, pointerY, tx, ty);
       var on = isOnTarget(pointerX, pointerY, tx, ty);
-      // درخشش پیوسته: هرچه نزدیک‌تر، درخشان‌تر — بدون پیام شکست
       var glow = dist === null ? 0 : clamp(1 - dist / (ON_TARGET_RADIUS * 1.8), 0, 1);
       if (on) { glow = 1; }
 
       var pulse = 0;
       if (!reduceMotion && state !== 'running') {
-        pulse = 0.5 + 0.5 * Math.sin(now / 450); // تنفس نرم در انتظار لمس
+        pulse = 0.5 + 0.5 * Math.sin(now / 450);
       }
 
       if (!reduceMotion && state === 'running') {
@@ -268,16 +331,15 @@
       ctx.fill();
     }
 
-    /* --- حلقهٔ اصلی با requestAnimationFrame (بدون کتابخانه) --- */
     function loop(now) {
       if (state === 'running') {
         var dt = lastFrameTime ? (now - lastFrameTime) : 16;
         lastFrameTime = now;
-        var p = targetAt(roundIdx, now - startTime, centerX, centerY, usableRadius);
+        var p = targetAt(level(), now - startTime, centerX, centerY, usableRadius);
         tracker.step(dt, pointerX, pointerY, p.x, p.y);
 
         if (now - startTime >= ROUND_DURATION) {
-          finishRound(now);
+          finishRound();
         }
       }
 
@@ -285,56 +347,91 @@
       window.requestAnimationFrame(loop);
     }
 
-    function finishRound(now) {
+    function finishRound() {
       results[roundIdx] = tracker.percent();
-      if (starEls[roundIdx]) { starEls[roundIdx].classList.add('done'); }
       roundIdx += 1;
       tracker = createTracker();
       lastFrameTime = 0;
+      state = 'between';
 
-      if (roundIdx >= ROUNDS.length) {
-        state = 'done';
-        showSummary();
-      } else {
-        state = 'between';
+      if (roundIdx < ROUNDS_PER_LEVEL) {
         window.setTimeout(function () {
           if (state === 'between') {
             state = 'ready';
+            roundLabel.textContent = 'دور ' + faNum(roundIdx + 1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
             setHint('برای شروع دور ' + faNum(roundIdx + 1) + '، نقطهٔ نورانی را با انگشت بگیر.');
           }
-        }, 900);
+        }, BETWEEN_MS);
+        return;
       }
+      finishLevel();
     }
 
-    /* --- متن راهنمای نرم --- */
-    function setHint(text) {
-      if (hintEl) { hintEl.textContent = text; }
-    }
-
-    /* --- پایان بازی: خنثی و مثبت --- */
-    function showSummary() {
-      if (!messageEl) { return; }
-      var lines = [];
+    function finishLevel() {
+      state = 'done';
+      var mean = 0;
       var i;
-      for (i = 0; i < results.length; i++) {
-        lines.push('در دور ' + faNum(i + 1) + ' انگشتت ' + faNum(results[i]) + '٪ وقت همراه نور بود.');
-      }
-      if (summaryEl) { summaryEl.textContent = lines.join(' '); }
+      for (i = 0; i < results.length; i++) { mean += results[i]; }
+      mean = Math.round(mean / results.length);
 
-      var total = 0;
-      for (i = 0; i < results.length; i++) { total += results[i]; }
-      var avg = Math.round(total / results.length);
+      var lv = level();
+      var stars = 0;
+      if (mean >= lv.pass) {
+        stars = 1;
+        if (mean >= lv.star2) { stars = 2; }
+        if (mean >= lv.star3) { stars = 3; }
+      }
+
+      var unlockedBefore = progress.unlocked;
+      if (stars > 0) {
+        progress.stars[levelIndex + 1] = Math.max(progress.stars[levelIndex + 1] || 0, stars);
+        if (levelIndex + 1 === progress.unlocked && progress.unlocked < LEVELS.length) {
+          progress.unlocked += 1;
+        }
+        writeProgress(progress);
+      }
+
       if (bestEl) {
-        var isNewBest = saveBest(avg);
+        var isNewBest = saveBest(mean);
         bestEl.hidden = false;
         bestEl.textContent = isNewBest
-          ? 'بهترین همراهی تو تا امروز هم تازه شد: ' + faNum(avg) + '٪.'
+          ? 'بهترین همراهی تو تا امروز هم تازه شد: ' + faNum(mean) + '٪.'
           : 'بهترین همراهی تو تا امروز: ' + faNum(loadBest()) + '٪.';
       }
-      messageEl.hidden = false;
+
+      finishKicker.textContent = 'مرحلهٔ امروز: ' + lv.title;
+      if (stars === 3) {
+        finishMsg.textContent = 'تمام شد؛ همراهی‌ات با نور عالی بود.';
+      } else if (stars === 2) {
+        finishMsg.textContent = 'تمام شد؛ همراهی خوبی با نور داشتی.';
+      } else if (stars === 1) {
+        finishMsg.textContent = 'تمام شد؛ کاری که کردی خوب بود.';
+      } else {
+        finishMsg.textContent = 'تمرین تمام شد؛ هر مسیر یک فرصت تازه است.';
+      }
+      finishUnlock.hidden = !(stars > 0 && progress.unlocked > unlockedBefore);
+      for (i = 0; i < starEls.length; i++) {
+        starEls[i].classList.toggle('is-filled', i < stars);
+      }
+      showScreen('finish');
     }
 
-    /* --- رویدادهای اشاره‌گر (Pointer Events؛ بدون hover و کیبورد) --- */
+    function startLevel() {
+      levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
+      results = [];
+      roundIdx = 0;
+      tracker = createTracker();
+      state = 'ready';
+      lastFrameTime = 0;
+      pointerX = null;
+      pointerY = null;
+      activePointerId = null;
+      trail.length = 0;
+      roundLabel.textContent = 'دور ' + faNum(1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
+      setHint('نقطهٔ نورانی را با انگشت بگیر و نگه دار.');
+      showScreen('play');
+    }
+
     function pointerPos(e) {
       var rect = canvas.getBoundingClientRect();
       return {
@@ -351,12 +448,12 @@
       pointerY = pos.y;
       activePointerId = e.pointerId;
 
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* بی‌اهمیت */ }
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {
+      }
 
       if (state === 'ready') {
-        var p = targetAt(roundIdx, 0, centerX, centerY, usableRadius);
+        var p = targetAt(level(), 0, centerX, centerY, usableRadius);
         if (isOnTarget(pos.x, pos.y, p.x, p.y)) {
-          // الگوی wait_for_start افزونهٔ مبنا: شروع با گرفتن نقطهٔ هدف
           state = 'running';
           startTime = performance.now();
           lastFrameTime = 0;
@@ -375,46 +472,28 @@
 
     function onPointerUp(e) {
       if (e.pointerId !== activePointerId) { return; }
-      try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* بی‌اهمیت */ }
-      activePointerId = null;
-      pointerX = null;
-      pointerY = null;
-      // قطع شدن: بدون پیام شکست؛ مسیر به‌کار خودش ادامه می‌دهد.
-    }
-
-    function restart() {
-      results = [];
-      roundIdx = 0;
-      tracker = createTracker();
-      state = 'ready';
-      lastFrameTime = 0;
-      pointerX = null;
-      pointerY = null;
-      activePointerId = null;
-      trail.length = 0;
-      for (var k = 0; k < starEls.length; k++) {
-        if (starEls[k]) { starEls[k].classList.remove('done'); }
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {
       }
-      if (messageEl) { messageEl.hidden = true; }
-      setHint('نقطهٔ نورانی را با انگشت بگیر و نگه دار.');
+      activePointerId = null;
+      pointerX = null;
+      pointerY = null;
     }
 
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerUp);
-    if (restartEl) { restartEl.addEventListener('click', restart); }
+    if (btnStart) { btnStart.addEventListener('click', startLevel); }
+    if (btnAgain) { btnAgain.addEventListener('click', refreshOpen); }
 
     window.addEventListener('resize', function () {
       resizeCanvas();
     });
 
     resizeCanvas();
-    setHint('نقطهٔ نورانی را با انگشت بگیر و نگه دار.');
+    refreshOpen();
     window.requestAnimationFrame(loop);
   }
-
-  /* ---------- راه‌اندازی ---------- */
 
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.PursuitRotor = PRCore;
@@ -425,6 +504,6 @@
     }
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = PRCore; // برای آزمون دودی Node
+    module.exports = PRCore;
   }
 }());
