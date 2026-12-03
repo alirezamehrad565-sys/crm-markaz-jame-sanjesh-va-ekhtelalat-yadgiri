@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>برج برنامه‌ریزی — مرکز جامع سنجش</title>
+
+  <link href="style/tower.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="بازی درمانی برنامه‌ریزی و کارکردهای اجرایی برای کودکان — پورت مفهومی برج لندن (Tower of London)">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <h1 class="title">برج برنامه‌ریزی</h1>
+      <p class="intro">توپ‌ها را جابه‌جا کن تا «برج تو» دقیقاً مثل «حالت هدف» شود.</p>
+    </header>
+
+    <div class="hud">
+      <span class="badge" id="tower-problem">برج ۱ از ۸</span>
+      <span class="badge" id="tower-moves" aria-live="polite">حرکت ۰ از ۲</span>
+      <button class="ghost-btn" id="tower-restart" type="button">از نو</button>
+    </div>
+
+    <section class="zone zone-goal">
+      <h2 class="zone-label">حالت هدف</h2>
+      <div class="board" id="tower-goal" dir="ltr" aria-label="نمایش حالت هدف"></div>
+    </section>
+
+    <section class="zone zone-play">
+      <h2 class="zone-label">برج تو</h2>
+      <div class="board" id="tower-play" dir="ltr" aria-label="برج فعلی تو"></div>
+      <div class="solved-badge" id="tower-solved" hidden>برج ساخته شد</div>
+    </section>
+
+    <p class="hint" id="tower-hint">
+      توپِ بالای یک میله را لمس کن تا انتخاب شود، بعد میلهٔ مقصد را لمس کن. اگر میلهٔ مقصد جا نداشت، توپ جابه‌جا نمی‌شود.
+    </p>
+
+    <section class="end-panel" id="tower-end" hidden>
+      <h2>هر ۸ برج ساخته شد</h2>
+      <p id="tower-end-avg"></p>
+      <p id="tower-end-best"></p>
+      <button class="primary-btn" id="tower-again" type="button">دوباره</button>
+    </section>
+
+    <p class="game-explanation">
+      <strong class="important">راهنما:</strong> هر میله فقط تا ارتفاع خودش توپ می‌گیرد؛ میلهٔ بلند سه توپ، میلهٔ میانه دو توپ و میلهٔ کوتاه یک توپ. همیشه فقط توپِ بالای میله جابه‌جا می‌شود و نمی‌توان توپی را از روی توپ دیگر برداشت. شمارندهٔ حرکت فقط راهنمای دقت است؛ اگر بیش از کمینه حرکت بزنی هم بازی ادامه می‌یابد. روی رایانه می‌توانی با کلیدهای ۱ تا ۳ میله‌ها را انتخاب کنی. در این بازی تایمر نیست؛ با آرامش و دقت برنامه‌ریزی کن.
+    </p>
+    <hr>
+    <p class="source-note">
+      این صفحه، پورت مفهومیِ افزونهٔ متن‌باز
+      <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-tower-of-london" target="_blank" rel="noopener">plugin-tower-of-london از مجموعهٔ jsPsych-contrib</a>
+      (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) است که خود بر پارادایم «برج لندن» (Culbertson و Zillmer، ۱۹۹۵) استوار است؛ برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی، اعداد فارسی و چیدمان راست‌به‌چپ بازنویسی شده است.
+    </p>
+  </main>
+
+  <script src="js/tower.js"></script>
+</body>
+</html>

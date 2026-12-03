@@ -5,6 +5,7 @@ const ROOT = join(__dirname, '../..');
 const gamesView = readFileSync(join(ROOT, 'public/assets/js/views/games.js'), 'utf8');
 const gamesConsole = readFileSync(join(ROOT, 'public/assets/js/games-console.js'), 'utf8');
 const viewsCss = readFileSync(join(ROOT, 'public/assets/css/views.css'), 'utf8');
+const rehacomModule = readFileSync(join(ROOT, 'public/assets/js/rehacom.js'), 'utf8');
 
 describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => {
   test('نمای بازی‌ها هر سه تب را با واژه‌نامهٔ ۱.۲۵.۲۶ می‌سازد', () => {
@@ -97,5 +98,44 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesConsole).toContain('نیازمند پیگیری');
     expect(gamesConsole).toContain("'ارسال به دانش‌آموز'");
     expect(gamesConsole).toContain('این گزارش فقط داده و پرچم کیفیت است');
+  });
+
+  test('دسته‌بندی RehaCom (hasomed): ماژول دسته‌ها + گروه‌بندی بانک بر پایهٔ آن', () => {
+    expect(rehacomModule).toContain('export const REHACOM_GROUPS');
+    expect(rehacomModule).toContain('export const ARCADE_GAMES');
+    expect(rehacomModule).toContain('export function rehacomGroupOfGoal');
+    expect(rehacomModule).toContain("title: 'توجه'");
+    expect(rehacomModule).toContain("title: 'حافظه'");
+    expect(rehacomModule).toContain("title: 'کارکردهای اجرایی'");
+    expect(rehacomModule).toContain("title: 'دیداری‌ساختنی و فضایی'");
+    expect(rehacomModule).toContain("title: 'دیداری‌حرکتی'");
+    expect(rehacomModule).toContain('ALTA');
+    expect(rehacomModule).toContain('SUSA');
+    expect(rehacomModule).toContain('WOME');
+    expect(rehacomModule).toContain('GESI');
+    expect(rehacomModule).toContain('KONS');
+    expect(gamesView).toContain('REHACOM_GROUPS');
+    expect(gamesView).toContain('ARCADE_GAMES');
+    expect(gamesView).toContain('DOMAIN_BY_GOAL = REHACOM_GROUP_BY_GOAL');
+    expect(gamesView).toContain('ماژول‌های مرجع RehaCom');
+    expect(gamesView).toContain('RehaCom (hasomed)');
+  });
+
+  test('فعالیت‌های مستقل سطح صفر: کارت arcade برای هر ۱۰ بازی کپی‌شده', () => {
+    expect(gamesView).toContain('function arcadeCard');
+    expect(gamesView).toContain('gmk-card--arcade');
+    expect(gamesView).toContain('فعالیت مستقل');
+    expect(gamesView).toContain('`/arcade/${game.slug}/`');
+    for (const slug of [
+      'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'memory-match-fa', 'spatial-nback-fa',
+      'tower-fa', 'trail-fa', 'tangram-fa', 'pursuit-rotor-fa', '2048-fa'
+    ]) {
+      expect(rehacomModule).toContain(`slug: '${slug}'`);
+    }
+    expect(viewsCss).toContain('.gmk-chip--d5');
+    expect(viewsCss).toContain('.gmk-chip--d6');
+    expect(viewsCss).toContain('.gmk-group__codes');
+    expect(viewsCss).toContain('.gmk-arcade__desc');
+    expect(viewsCss).toContain('.gmk-rehacom-note');
   });
 });

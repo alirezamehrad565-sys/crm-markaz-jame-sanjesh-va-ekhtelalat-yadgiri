@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>چراغ واکنش — مرکز جامع سنجش</title>
+
+  <link href="style/alertness.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+</head>
+<body>
+  <main class="game-shell">
+
+    <!-- صفحهٔ شروع -->
+    <section id="screen-start" class="screen">
+      <h1 class="game-title">چراغ واکنش</h1>
+      <p class="game-intro">نوری که روشن می‌شود را سریع لمس کن.</p>
+      <p id="device-best-line" class="device-best" hidden></p>
+      <button id="btn-start" type="button" class="big-button">شروع</button>
+    </section>
+
+    <!-- صفحهٔ بازی -->
+    <section id="screen-play" class="screen" hidden>
+      <p id="round-label" class="round-label"></p>
+      <div id="stage" class="stage">
+        <div id="lamp" class="lamp"></div>
+      </div>
+      <p id="trial-label" class="trial-label"></p>
+      <p id="note" class="note" aria-live="polite"></p>
+    </section>
+
+    <!-- پنل خنثی بین دو دور -->
+    <section id="screen-break" class="screen" hidden>
+      <h2 class="panel-title">دور دوم آماده‌ای؟</h2>
+      <p class="panel-text">هر وقت آماده بودی، ادامه را لمس کن.</p>
+      <button id="btn-continue" type="button" class="big-button">ادامه</button>
+    </section>
+
+    <!-- خلاصهٔ پایان -->
+    <section id="screen-summary" class="screen" hidden>
+      <h2 class="panel-title">تمرین تمام شد</h2>
+      <dl class="summary">
+        <div class="summary-row">
+          <dt>میانگین سرعت واکنش</dt>
+          <dd id="sum-mean"></dd>
+        </div>
+        <div class="summary-row">
+          <dt>سریع‌ترین واکنش</dt>
+          <dd id="sum-fastest"></dd>
+        </div>
+        <div class="summary-row" id="row-best" hidden>
+          <dt>بهترین واکنش این دستگاه</dt>
+          <dd id="sum-best"></dd>
+        </div>
+      </dl>
+      <button id="btn-restart" type="button" class="big-button">دوباره</button>
+    </section>
+
+  </main>
+
+  <hr>
+  <p class="source-note">
+    این صفحه، پورتِ مفهومیِ پارادایم «واکنش ساده» از پروژهٔ متن‌باز
+    <a href="https://github.com/jspsych/jspsych" target="_blank" rel="noopener">jsPsych</a>
+    است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) — معادلِ تمرین بیداری و واکنش سادهٔ ماژول
+    <span dir="ltr">ALTA</span> در دستهٔ توجه — که برای کاربرد در جلسه‌های درمان کودکان، با رابط
+    لمسی تبلت، اعداد فارسی و چیدمان راست‌به‌چپ و هم‌رنگ قواعد بازی‌های درمانی مرکز تنظیم شده است.
+  </p>
+
+  <script src="js/alertness.js"></script>
+</body>
+</html>

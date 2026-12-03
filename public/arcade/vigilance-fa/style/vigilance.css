@@ -1,0 +1,298 @@
+/* نگهبان توجه (vigilance-fa) — لایهٔ نمایش
+   قواعد: تبلت‌محور، کارت‌های لمسی بزرگ (≥۹۶px)، بدون hover، بدون تایمر مرئی،
+   فونت همان‌مبدأ، احترام به prefers-reduced-motion. */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn Fallback";
+  src: local("Tahoma");
+  font-weight: 100 900;
+  font-style: normal;
+  size-adjust: 91.15%;
+  ascent-override: 112.49%;
+  descent-override: 58.92%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --vg-bg: #fbf7ef;
+  --vg-ink: #35313e;
+  --vg-ink-soft: #6e6880;
+  --vg-panel: #ffffff;
+  --vg-line: #e8e1d4;
+  --vg-btn: #7fb5a0;
+  --vg-btn-ink: #21372e;
+  --vg-card-size: clamp(150px, 38vmin, 230px);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--vg-bg);
+  color: var(--vg-ink);
+  font-family: "Vazirmatn", "Vazirmatn Fallback", Tahoma, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vg-wrap {
+  min-height: 100svh;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ── سربرگ ─────────────────────────────────────────────────── */
+.vg-head {
+  text-align: center;
+  padding-top: 4px;
+}
+
+.vg-stars {
+  width: 120px;
+  height: 28px;
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.vg-head h1 {
+  margin: 0;
+  font-size: clamp(30px, 7vw, 42px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.vg-sub {
+  margin: 6px 0 0;
+  color: var(--vg-ink-soft);
+  font-size: clamp(15px, 3.4vw, 18px);
+}
+
+/* ── پنل‌ها ─────────────────────────────────────────────────── */
+.vg-panel {
+  width: 100%;
+  background: var(--vg-panel);
+  border: 1px solid var(--vg-line);
+  border-radius: 28px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(53, 49, 62, 0.07);
+}
+
+.vg-guide {
+  margin: 4px 0 18px;
+  font-size: clamp(19px, 4.6vw, 24px);
+  line-height: 1.9;
+}
+
+.vg-guide strong {
+  font-weight: 800;
+  color: var(--vg-btn-ink);
+}
+
+.vg-foot p {
+  font-size: 13.5px;
+  line-height: 2;
+  color: var(--vg-ink-soft);
+  margin: 8px 4px 0;
+}
+
+.vg-foot a {
+  color: var(--vg-ink);
+}
+
+/* ── نمونهٔ کارت‌ها در معرفی ───────────────────────────────── */
+.vg-demo {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin: 0 0 22px;
+}
+
+.vg-demo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vg-demo-card {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 700;
+  color: #4b4560;
+}
+
+.vg-demo-label {
+  font-size: 14px;
+  color: var(--vg-ink-soft);
+}
+
+/* ── دکمه‌ها ───────────────────────────────────────────────── */
+.vg-btn {
+  display: inline-block;
+  min-height: 84px;
+  min-width: 220px;
+  padding: 16px 44px;
+  border: none;
+  border-radius: 999px;
+  background: var(--vg-btn);
+  color: var(--vg-btn-ink);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.vg-btn:active {
+  transform: scale(0.97);
+}
+
+.vg-last {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--vg-ink-soft);
+}
+
+/* ── صحنهٔ بازی ─────────────────────────────────────────────── */
+.vg-round {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--vg-ink-soft);
+}
+
+.vg-stage {
+  width: 100%;
+  min-height: min(56vh, 470px);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  border-radius: 24px;
+}
+
+.vg-card {
+  width: var(--vg-card-size);
+  height: var(--vg-card-size);
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: clamp(64px, 16vmin, 110px);
+  font-weight: 700;
+  color: #4b4560;
+  box-shadow: 0 12px 30px rgba(53, 49, 62, 0.14), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
+  opacity: 1;
+  transition: opacity 60ms linear, transform 150ms ease, box-shadow 150ms ease;
+}
+
+/* ستارهٔ خواب‌آلود ۳ — رنگ ملایم‌تر برای تمایز */
+.vg-card[data-d="3"] {
+  color: #6a6480;
+}
+
+.vg-card.is-blank {
+  opacity: 0;
+}
+
+/* پالس نرم ضربهٔ به‌موقع */
+.vg-card.is-pulse {
+  transform: scale(1.06);
+  box-shadow: 0 16px 40px rgba(53, 49, 62, 0.20), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
+}
+
+/* رنگ‌های نرم‌رنگ ارقام ۱ تا ۹ */
+.vg-card[data-d="1"], .vg-demo-card[data-d="1"] { background: #ffd8c9; }
+.vg-card[data-d="2"], .vg-demo-card[data-d="2"] { background: #ffe9b0; }
+.vg-card[data-d="3"], .vg-demo-card[data-d="3"] { background: #d7d2e3; }
+.vg-card[data-d="4"], .vg-demo-card[data-d="4"] { background: #c9ebd3; }
+.vg-card[data-d="5"], .vg-demo-card[data-d="5"] { background: #c9e3f5; }
+.vg-card[data-d="6"], .vg-demo-card[data-d="6"] { background: #f7d2e3; }
+.vg-card[data-d="7"], .vg-demo-card[data-d="7"] { background: #e4d9f7; }
+.vg-card[data-d="8"], .vg-demo-card[data-d="8"] { background: #cfede8; }
+.vg-card[data-d="9"], .vg-demo-card[data-d="9"] { background: #f5ddc8; }
+
+.vg-hint {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--vg-ink-soft);
+}
+
+/* ── پنل استراحت ───────────────────────────────────────────── */
+.vg-panel h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 800;
+}
+
+.vg-break-text {
+  margin: 0 0 20px;
+  font-size: clamp(16px, 3.6vw, 19px);
+  line-height: 1.9;
+  color: var(--vg-ink-soft);
+}
+
+/* ── خلاصهٔ پایانی ─────────────────────────────────────────── */
+.vg-end-stats {
+  margin: 6px 0 20px;
+}
+
+.vg-stat {
+  margin: 10px 0;
+  font-size: clamp(17px, 4vw, 20px);
+  color: var(--vg-ink);
+}
+
+.vg-stat-main strong {
+  font-size: clamp(21px, 5vw, 26px);
+  font-weight: 800;
+}
+
+.vg-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--vg-ink-soft);
+}
+
+/* ── حرکت کمتر ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .vg-card,
+  .vg-btn {
+    transition: none;
+    animation: none;
+  }
+
+  .vg-card.is-pulse {
+    transform: none;
+  }
+
+  .vg-btn:active {
+    transform: none;
+  }
+}

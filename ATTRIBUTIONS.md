@@ -69,3 +69,63 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+---
+
+# موج RehaCom/Captain's Log — نه بازی سطح صفر (راستی‌آزمایی ۲۰۲۶-۱۲-۰۳)
+
+> همهٔ بازی‌های این بخش در `public/arcade/<slug>/` میزبانی می‌شوند (سطح صفر خط تولید کپی-اول — `docs/games/PIVOT-REHACOM-CAPTAINSLOG.md` بند ۵) و پروندهٔ نگاشت اختصاصی هر کدام در `docs/provenance/<slug>-source.md` است. **متن لایسنس MIT** برای همهٔ ورودی‌های MIT این بخش همان متن استاندارد MIT است که عیناً در `LICENSE.txt` کنار هر بازی نیز موجود است (مخزن‌های jsPsych فایل LICENSE ریشه‌ای ندارند و لایسنس فقط در `package.json` همان پکیج اعلان شده — طبق بند ۳ سند چرخش چکِ لایسنس پکیج‌به‌پکیج انجام شد).
+
+## jspsych/jspsych — پارادایم واکنش ساده (بازی «چراغ واکنش»)
+
+- **مخزن:** https://github.com/jspsych/jspsych — پکیج‌های `@jspsych/plugin-html-keyboard-response` v2.2.0 و `@jspsych/plugin-serial-reaction-time-mouse` v2.2.0، هر دو `"license": "MIT"` (راستی‌آزمایی از `package.json` پکیج؛ SHA سورس مبنا `d6b7bf61…`، سر شاخه هنگام راستی‌آزمایی `9e2b93ba…`)
+- **مصرف در:** `public/arcade/alertness-fa/` (معادل ماژول ALTA RehaCom) — **پورت مفهومی** پارادایم واکنش ساده (اندازه‌گیری RT از لحظهٔ محرک، پایان آزمون با پاسخ، مکث پیش‌محرک ISI) در vanilla JS؛ کد خط‌به‌خط منتقل نشده
+- **پروندهٔ نگاشت:** `docs/provenance/alertness-fa-source.md` · **لایسنس:** MIT — `public/arcade/alertness-fa/LICENSE.txt`
+
+## پارادایم پژوهشی SART — بازی «نگهبان توجه»
+
+- **مرجع:** Robertson, Manly, Andrade, Baddeley & Yiend (1997), *J. Exp. Psychol.: Applied*, 3(1), 3–17 — https://doi.org/10.1037/1076-898X.3.1.3
+- **مصرف در:** `public/arcade/vigilance-fa/` (معادل ماژول‌های SUSA/VIG2 RehaCom) — **پورت مفهومی پارادایم** (SOA=۱۱۵۰ms، محرک ۲۵۰ms، بازداری پاسخ به رقم هدف)؛ جست‌وجوی منبع کدِ لایسنس‌دار بی‌نتیجه بود (فهرست کامل jspsych-contrib ۶۰ پکیج بررسی شد) و **هیچ کدی منتقل نشده** — کد کامل متعلق به همین مخزن است
+- **پروندهٔ نگاشت:** `docs/provenance/vigilance-fa-source.md` · **لایسنس:** بدون کد بیرونی
+
+## @jspsych-contrib/plugin-stop-signal — بازی «ترمز»
+
+- **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-stop-signal` v0.1.0، سازندگان Becca Bogstad و Josh de Leeuw، `"license": "MIT"` (راستی‌آزمایی ۲۰۲۶-۱۲-۰۳؛ SHA سر main `f5f3d155…`)
+- **مصرف در:** `public/arcade/stop-signal-fa/` — **پورت ساختاری** (معماری آزمون گو/ناگو، پنجرهٔ ۱۰۰۰ms، SSD به‌مثابهٔ frame_delay، ثبت RT با performance.now)؛ پله‌بندی SSD و برآورد SSRT تازه نوشته شده (مبنا staircase ندارد)
+- **پروندهٔ نگاشت:** `docs/provenance/stop-signal-fa-source.md` · **لایسنس:** MIT — `public/arcade/stop-signal-fa/LICENSE.txt`
+
+## JitenRajpurohit/Memory-Matching-Game — بازی «جفت‌یاب چهره‌ها»
+
+- **مخزن:** https://github.com/JitenRajpurohit/Memory-Matching-Game — مکانیک از `gameScript.js` سر شاخهٔ `main`؛ لایسنس از `LICENSE` ریشهٔ مخزن: **MIT، «Copyright (c) 2025 Vector Static»**
+- **مصرف در:** `public/arcade/memory-match-fa/` (معادل ماژول GESI — حافظهٔ چهره) — پورت مکانیک برگرداندن کارت (ماشین وضعیت turn، بُر فیسر–یتس، شمارش برگشت) به DOM خالص؛ آرایهٔ ایموجی مبنا → چهره‌های SVG خودِ مرکز؛ تایمر مرئی حذف
+- **پروندهٔ نگاشت:** `docs/provenance/memory-match-fa-source.md` · **لایسنس:** MIT — `public/arcade/memory-match-fa/LICENSE.txt`
+
+## @jspsych-contrib/plugin-spatial-nback — بازی «ن‌پشت فضایی»
+
+- **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-spatial-nback` v1.1.0، نویسنده A. Hunter Farhat، `"license": "MIT"` (راستی‌آزمایی از `package.json` پکیج)
+- **مصرف در:** `public/arcade/spatial-nback-fa/` (معادل ماژول WOME — حافظهٔ فعال، نسخهٔ فضایی) — **پورت ساختار آزمون** (شبکه، جریان stimulus→ISI، نگهبان تک‌پاسخ، درستی بر پایهٔ is_target)؛ تولید دنباله طبق پارادایم Kane et al. 2007 تازه نوشته شده
+- **پروندهٔ نگاشت:** `docs/provenance/spatial-nback-fa-source.md` · **لایسنس:** MIT — `public/arcade/spatial-nback-fa/LICENSE.txt`
+
+## @jspsych-contrib/plugin-tower-of-london — بازی «برج برنامه‌ریزی»
+
+- **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-tower-of-london` v1.0.0، نویسنده Josh de Leeuw، `"license": "MIT"` (راستی‌آزمایی ۲۰۲۶-۱۲-۰۳)
+- **مصرف در:** `public/arcade/tower-fa/` (معادل ماژول Planning / Tower of London) — **پورت مفهومی** قواعد TOL (چیدمان میله‌ها، tryMove، checkGoal، تعامل دو-لمسی)؛ نردبان ۸ مسئله با BFS کامل فضای حالت راستی‌آزمایی شد؛ رندر SVG/SMIL افزونه → DOM+CSS
+- **پروندهٔ نگاشت:** `docs/provenance/tower-fa-source.md` · **لایسنس:** MIT — `public/arcade/tower-fa/LICENSE.txt`
+
+## @jspsych-contrib/plugin-trail-making — بازی «مسیر پیوند»
+
+- **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-trail-making` v0.2.0، نویسنده Josh de Leeuw، `"license": "MIT"` (راستی‌آزمایی ۲۰۲۶-۱۲-۰۳)
+- **مصرف در:** `public/arcade/trail-fa/` (معادل ماژول Trail Making) — **پورت مفهومی**؛ فقط تابع تصادفی قطعی LCG عیناً منتقل شده (با یادداشت ارجاع در `js/trail.js`)؛ الگوریتم پراکندن نقاط (فاصلهٔ کمینهٔ ۸۰px، حاشیهٔ امن) پورت و در ۱۵۰۰ حالت راستی‌آزمایی شد
+- **پروندهٔ نگاشت:** `docs/provenance/trail-fa-source.md` · **لایسنس:** MIT — `public/arcade/trail-fa/LICENSE.txt`
+
+## @jspsych-contrib/plugin-tangram-game — بازی «تنگرام»
+
+- **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-tangram-game`، نویسنده Josh de Leeuw، `"license": "MIT"` (اعلان در `package.json` پکیج)
+- **مصرف در:** `public/arcade/tangram-fa/` (معادل ماژول KONS — دیداری‌ساختنی) — **پورت مفهومی** مکانیک کشیدن/چرخش/قفل قطعه؛ **هیچ کدی عیناً منتقل نشده**؛ هندسهٔ قطعه‌چینی سیلوئت‌ها (مربع و مثلث) با حل‌گر قطعی مالکیت همین مخزن (`scripts/tangram-solver.py`، خارج از باندل) تولید و با آزمون پوشش دقیق (بدون هم‌پوشانی، مساحت کامل) راستی‌آزمایی شد
+- **پروندهٔ نگاشت:** `docs/provenance/tangram-fa-source.md` · **لایسنس:** MIT — `public/arcade/tangram-fa/LICENSE.txt`
+
+## @jspsych-contrib/plugin-pursuit-rotor — بازی «دنبال‌رو»
+
+- **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-pursuit-rotor`، نویسنده Josh de Leeuw، `"license": "MIT"` (اعلان در `package.json` پکیج؛ راستی‌آزمایی ۲۰۲۶-۱۲-۰۳)
+- **مصرف در:** `public/arcade/pursuit-rotor-fa/` (نگاشت Captain's Log: Visual Motor Skills) — فرمول مسیر چرخان `getTargetPosition` و منطق `isOnTarget` عیناً پورت شد؛ دور سوم (هشتِ لیساژو) و بازخورد درخشش پیوسته افزودهٔ پورت است
+- **پروندهٔ نگاشت:** `docs/provenance/pursuit-rotor-fa-source.md` · **لایسنس:** MIT — `public/arcade/pursuit-rotor-fa/LICENSE.txt`

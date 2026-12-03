@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>تنگرام — مرکز جامع سنجش</title>
+
+  <link href="style/tangram.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">تنگرام</h1>
+
+    <p class="game-intro">
+      قطعه‌ها را با انگشت از سینی پایین روی بورد بکش؛ با دکمهٔ «چرخش ۴۵ درجه» جهت قطعهٔ انتخاب‌شده را تنظیم کن. وقتی قطعه در جای درست خود بنشیند، سبز می‌شود و ثابت می‌ماند. این بازی تایمر ندارد؛ با آرامش و دقت کار کن.
+    </p>
+
+    <p class="level-label" id="level-label"></p>
+
+    <div class="board-wrap" id="board-wrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="بورد تنگرام"></svg>
+      <div class="overlay" id="overlay" hidden>
+        <div class="overlay-card">
+          <p class="overlay-title" id="overlay-title"></p>
+          <p class="overlay-text" id="overlay-text"></p>
+          <button type="button" class="btn" id="overlay-btn"></button>
+        </div>
+      </div>
+    </div>
+
+    <p class="progress" id="progress" aria-live="polite"></p>
+
+    <div class="controls">
+      <button type="button" class="btn btn-primary" id="btn-rotate">چرخش ۴۵ درجه</button>
+      <button type="button" class="btn" id="btn-flip">برگشت</button>
+      <button type="button" class="btn" id="btn-reset">از نو</button>
+    </div>
+
+    <hr>
+    <p>
+      این صفحه، پورتی مفهومی از افزونهٔ متن‌باز <a href="https://github.com/jspsych/jspsych-contrib" target="_blank" rel="noopener">«@jspsych-contrib/plugin-tangram-game»</a> (مخزن jspsych/jspsych-contrib، اثر جاش دلیو — Josh de Leeuw) است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی و راست‌به‌چپ و هم‌رنگ قواعد بازی‌های درمانی سایت بازطراحی شده است. مکانیک کلی کشیدن، چرخش و قفل‌شدن قطعه‌ها از آن افزونه الهام گرفته شده، اما هیچ کدی عیناً منتقل نشده و هندسهٔ قطعه‌چینی این نسخه با حل‌گر اختصاصی همین مخزن تولید و راستی‌آزمایی شده است.
+    </p>
+  </div>
+
+  <script src="js/tangram.js"></script>
+</body>
+</html>

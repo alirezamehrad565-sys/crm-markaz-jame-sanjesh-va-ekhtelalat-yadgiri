@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>دنبال‌رو — مرکز جامع سنجش</title>
+
+  <link href="style/pursuit-rotor.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+    <div class="heading">
+      <h1 class="title">دنبال‌رو</h1>
+      <p class="subtitle">انگشتت را روی نور نگه دار و همراهش برو</p>
+    </div>
+
+    <div class="round-stars" aria-hidden="true">
+      <span class="star" data-round="0">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+      </span>
+      <span class="star" data-round="1">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+      </span>
+      <span class="star" data-round="2">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+      </span>
+    </div>
+
+    <div class="game-container">
+      <div class="board-wrap" dir="ltr">
+        <canvas id="rotor-canvas" width="480" height="480"></canvas>
+
+        <div class="game-message" id="game-message" hidden>
+          <div class="message-card">
+            <p class="message-title">هر سه دور تمام شد؛ آفرین.</p>
+            <p class="summary-lines" id="summary-lines"></p>
+            <p class="best-line" id="best-line" hidden></p>
+            <button type="button" class="restart-button" id="restart-button">دوباره</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="board-hint" id="board-hint">نقطهٔ نورانی را با انگشت بگیر و نگه دار.</p>
+    </div>
+
+    <p class="game-explanation">
+      <strong class="important">راهنما:</strong> یک نقطهٔ نورانی روی مسیر آرام می‌چرخد — دور اول دایرهٔ آرام، دور دوم دایرهٔ تندتر و دور سوم مسیر هشت. انگشتت را روی نقطه بگذار و تا جای می‌توانی همراهش نگه دار؛ هر چه همراه‌تر باشی، نور درخشان‌تر می‌شود. اگر دستت جدا شد، مسیر از همان‌جا ادامه می‌دهد؛ با آرامش دوباره برگرد. تایمر و امتیاز شکست وجود ندارد؛ فقط سه ستاره که با هر دور کامل یکی‌شان پر می‌شود.
+    </p>
+
+    <hr>
+    <p class="game-explanation">
+      این صفحه، پورتِ فارسیِ مکانیک بازی متن‌باز <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-pursuit-rotor" target="_blank" rel="noopener">Pursuit Rotor از پروژهٔ jspsych-contrib</a> است (نویسندهٔ افزونه: جاش دی‌لیو؛ لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که معادل ماژول «مهارت‌های دیداری‌حرکتی» در نرم‌افزار درمانی Captain's Log است. مکانیک چرخش نقطه روی مسیر و محاسبهٔ نسبت «زمان همراهی» مطابق افزونهٔ مبنا پیاده شده و برای کاربرد در جلسه‌های درمان مرکز، با نقطهٔ لمسی بزرگ، بازخورد نرمِ درخشش، بدون تایمر مرئی و با متن‌های فارسی و چیدمان راست‌به‌چپ تنظیم شده است.
+    </p>
+  </div>
+
+  <script src="js/pursuit-rotor.js"></script>
+</body>
+</html>

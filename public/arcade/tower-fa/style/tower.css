@@ -1,0 +1,288 @@
+/* برج برنامه‌ریزی (tower-fa) — مرکز جامع سنجش
+ * لایهٔ نمایش پورت مفهومی plugin-tower-of-london (MIT) برای صفحهٔ استاتیک.
+ * قواعد CSP: هیچ فونت/تصویر/اسکریپت بیرونی؛ فونت وزیرمتن از همان مبدا.
+ */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #f3f6fa;
+  color: #2b3a4d;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  touch-action: manipulation;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  color: #233850;
+}
+
+.intro {
+  margin: 0;
+  font-size: 17px;
+  color: #52688a;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+
+.badge {
+  background: #e4edf6;
+  border: 1px solid #cfdded;
+  color: #2f4a66;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ghost-btn {
+  background: #fff;
+  border: 1.5px solid #c3d2e3;
+  color: #3c5878;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.primary-btn {
+  background: #4f7fb8;
+  border: none;
+  color: #fff;
+  border-radius: 14px;
+  padding: 13px 34px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.ghost-btn:focus-visible,
+.primary-btn:focus-visible {
+  outline: 3px solid #6f9fd8;
+  outline-offset: 2px;
+}
+
+.zone {
+  margin: 14px 0 4px;
+}
+
+.zone-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #5b7290;
+  margin: 0 4px 8px;
+}
+
+/* بورد فیزیکی با مختصات ثابت — جهت چپ‌به‌راست مثل الگوی عددخانه */
+.board {
+  position: relative;
+  height: 224px;
+  background: #f8fafc;
+  border: 1.5px solid #d9e1ec;
+  border-radius: 18px;
+  direction: ltr;
+  overflow: hidden;
+}
+
+.board-base {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 14px;
+  background: #a9b6c8;
+  border-radius: 7px 7px 0 0;
+}
+
+.peg {
+  position: absolute;
+  width: 16px;
+  background: #bcc7d7;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.peg-zone {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: transparent;
+  border-radius: 14px;
+}
+
+.peg-zone.zone-selected {
+  background: rgba(110, 155, 210, 0.10);
+}
+
+.peg-zone:focus-visible {
+  outline: 3px solid #6f9fd8;
+  outline-offset: -3px;
+}
+
+.peg-zone.denied {
+  background: rgba(216, 116, 116, 0.10);
+  animation: tower-shake 0.3s ease;
+}
+
+.ball {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: top 0.24s ease, left 0.24s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ball-red {
+  background: #ef8b8b;
+  border: 3px solid #c05f5f;
+}
+
+.ball-blue {
+  background: #8dbcf0;
+  border: 3px solid #5684bb;
+}
+
+.ball-green {
+  background: #8fd0ab;
+  border: 3px solid #559e74;
+}
+
+.ball-yellow {
+  background: #f0d488;
+  border: 3px solid #c3a04b;
+}
+
+.ball.selected {
+  transform: translateY(-7px);
+  box-shadow: 0 0 0 5px rgba(91, 127, 166, 0.30);
+}
+
+@keyframes tower-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.hint {
+  text-align: center;
+  color: #52688a;
+  font-size: 15px;
+  margin: 12px 8px 4px;
+}
+
+.solved-badge {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 0;
+  background: #e2f1e8;
+  border: 1px solid #b9dcc7;
+  color: #35704d;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  animation: solved-in 0.35s ease;
+}
+
+@keyframes solved-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.end-panel {
+  margin: 18px 0 8px;
+  background: #fff;
+  border: 1.5px solid #d9e1ec;
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+}
+
+.end-panel h2 {
+  margin: 4px 0 10px;
+  font-size: 23px;
+  color: #233850;
+}
+
+.end-panel p {
+  margin: 6px 0;
+  font-size: 17px;
+  color: #3c5878;
+}
+
+.end-panel .primary-btn {
+  margin-top: 12px;
+}
+
+.game-explanation {
+  margin: 22px 4px 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #4a6180;
+  text-align: right;
+}
+
+.important {
+  color: #233850;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #dde5ee;
+  margin: 18px 4px;
+}
+
+.source-note {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #64798f;
+  text-align: right;
+}
+
+.source-note a {
+  color: #4f7fb8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball,
+  .peg-zone.denied,
+  .solved-badge {
+    transition: none;
+    animation: none;
+  }
+}

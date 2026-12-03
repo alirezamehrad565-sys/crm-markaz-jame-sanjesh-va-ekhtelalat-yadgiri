@@ -1,0 +1,234 @@
+/* دنبال‌رو (pursuit-rotor-fa) — لایهٔ نمایش فارسی/راست‌به‌چپ
+ * فونت: Vazirmatn از همان ریشهٔ سایت (بدون منبع بیرونی)، الگو: /assets/css/base.css
+ */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn Fallback';
+  src: local('Tahoma');
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 91.15%;
+  ascent-override: 112.49%;
+  descent-override: 58.92%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font: 'Vazirmatn', 'Vazirmatn Fallback', 'Segoe UI', Tahoma, sans-serif;
+  --ink: #2c3040;
+  --ink-2: #6b7280;
+  --page-bg: #f6f4ef;
+  --board-bg: #18223f;
+  --board-edge: rgba(255, 255, 255, 0.08);
+  --star-fill: #f2b23e;
+  --star-idle: rgba(44, 48, 64, 0.18);
+  --card-bg: #ffffff;
+  --accent: #2f9e8f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--page-bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+/* --- سربرگ --- */
+.heading {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 6px 0 2px;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+/* --- ستاره‌های پیشرفت دورها (بدون تایمر مرئی) --- */
+.round-stars {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0 16px;
+}
+
+.star svg {
+  width: 34px;
+  height: 34px;
+  fill: var(--star-idle);
+  stroke: rgba(44, 48, 64, 0.28);
+  stroke-width: 1;
+  transition: fill 0.4s ease, transform 0.4s ease;
+}
+
+.star.done svg {
+  fill: var(--star-fill);
+  stroke: rgba(242, 178, 62, 0.65);
+  transform: scale(1.12);
+}
+
+/* --- بوم بازی --- */
+.game-container {
+  text-align: center;
+}
+
+.board-wrap {
+  direction: ltr; /* مختصات فیزیکی بوم مستقل از جهت متن */
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: var(--board-bg);
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 10px 26px rgba(24, 34, 63, 0.22), inset 0 0 0 1px var(--board-edge);
+}
+
+#rotor-canvas {
+  display: block;
+  border-radius: 16px;
+  touch-action: none; /* دست مخصوص لمس؛ بدون اسکرول و بزرگ‌نمایی صفحه */
+  -ms-touch-action: none;
+}
+
+.board-hint {
+  font-size: 15px;
+  color: var(--ink-2);
+  min-height: 1.6em;
+  margin: 14px auto 0;
+  max-width: 30em;
+}
+
+/* --- پیام پایان: خنثی و مثبت، بدون پیام شکست --- */
+.game-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 34, 63, 0.55);
+  border-radius: 24px;
+  padding: 16px;
+  z-index: 2;
+}
+
+.game-message[hidden] {
+  display: none;
+}
+
+.message-card {
+  background: var(--card-bg);
+  border-radius: 18px;
+  padding: 22px 20px;
+  max-width: 26em;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.message-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.summary-lines,
+.best-line {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.best-line {
+  color: var(--accent);
+}
+
+.restart-button {
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 30px;
+  margin-top: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.restart-button:active {
+  transform: scale(0.97);
+}
+
+/* --- راهنما و معرفی منبع --- */
+.game-explanation {
+  font-size: 14px;
+  line-height: 2;
+  color: var(--ink-2);
+  margin: 18px 4px;
+  text-align: justify;
+}
+
+.game-explanation a {
+  color: var(--accent);
+}
+
+.important {
+  color: var(--ink);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid rgba(44, 48, 64, 0.12);
+  margin: 24px 0;
+}
+
+/* --- چیدمان عمودی تبلت: بوم مربع، همیشه در مرکز --- */
+@media (min-width: 700px) {
+  .container {
+    padding-top: 32px;
+  }
+}
+
+/* --- احترام به prefers-reduced-motion: بدون پالس و پاپ --- */
+@media (prefers-reduced-motion: reduce) {
+  .star svg {
+    transition: none;
+  }
+  .star.done svg {
+    transform: none;
+  }
+  .restart-button {
+    transition: none;
+  }
+}

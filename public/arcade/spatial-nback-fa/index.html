@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>ن‌پشت فضایی — مرکز جامع سنجش</title>
+
+  <link rel="stylesheet" href="style/spatial-nback.css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <h1>ن‌پشت فضایی</h1>
+    </header>
+
+    <section class="panel" id="panel-intro">
+      <h2>چطور بازی کنیم؟</h2>
+      <p>خانه‌های جدول یکی‌یکی روشن می‌شوند. اگر خانه‌ای که روشن شده، همان خانه‌ای بود که چند آزمون پیش‌تر روشن شده بود، دکمهٔ بزرگ «همسان بود» را لمس کن. اگر نبود، فقط نگاه کن و صبر کن.</p>
+      <p>اول با <strong>تمرین یک‌پشتی</strong> شروع می‌کنیم: در تمرین، «چند آزمون پیش‌تر» یعنی همان آزمونِ درست پیش از این. بعد از تمرین، در بازی اصلی «چند آزمون پیش‌تر» یعنی دو آزمون پیش‌تر و اگر خوب بروی، سه آزمون پیش‌تر.</p>
+      <p id="intro-best" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="start-practice-btn">شروع تمرین</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-game" hidden>
+      <div class="status">
+        <span class="chip" id="status-level"></span>
+        <span class="chip" id="status-trial"></span>
+      </div>
+      <div class="nback-board" id="nback-board" aria-hidden="true"></div>
+      <button type="button" class="respond-btn" id="respond-btn">همسان بود</button>
+      <button type="button" class="finish-btn" id="finish-btn">پایان و دیدن خلاصه</button>
+    </section>
+
+    <section class="panel" id="panel-between" hidden>
+      <h2 id="between-title"></h2>
+      <p id="between-text"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="next-btn">ادامه</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-summary" hidden>
+      <h2>خلاصهٔ نشست</h2>
+      <div id="summary-lines"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="again-btn">دوباره</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        این صفحه، معادل ماژول «حافظهٔ فعال» (WOME) در RehaCom است؛ ساختار آزمون (شبکهٔ فضایی، زمان نمایش و فاصلهٔ بین محرکی، پاسخ «همسان/ناهمسان») از پلاگین متن‌باز
+        <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-spatial-nback" target="_blank" rel="noopener">plugin-spatial-nback</a>
+        در مخزن jspsych-contrib (لایسنس MIT؛ نسخهٔ ۱٫۱٫۰) الگو گرفته و دنبالهٔ محرک‌ها بر پایهٔ پارادایم n-back فضایی (Kane و همکاران، ۲۰۰۷) ساخته می‌شود. هیچ اطلاعاتی به بیرون فرستاده نمی‌شود.
+      </p>
+    </footer>
+
+  </div>
+
+  <script src="js/spatial-nback.js"></script>
+</body>
+</html>

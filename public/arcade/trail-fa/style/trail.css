@@ -1,0 +1,225 @@
+/* مسیر پیوند (trail-fa) — مرکز جامع سنجش
+ * لایهٔ نمایش پورت مفهومی plugin-trail-making (MIT) برای صفحهٔ استاتیک.
+ * قواعد CSP: هیچ فونت/تصویر/اسکریپت بیرونی؛ فونت وزیرمتن از همان مبدا.
+ */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #f3f6fa;
+  color: #2b3a4d;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  touch-action: manipulation;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  color: #233850;
+}
+
+.intro {
+  margin: 0;
+  font-size: 17px;
+  color: #52688a;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+.badge {
+  background: #e4edf6;
+  border: 1px solid #cfdded;
+  color: #2f4a66;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.primary-btn {
+  background: #4f7fb8;
+  border: none;
+  color: #fff;
+  border-radius: 14px;
+  padding: 13px 34px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.primary-btn:focus-visible {
+  outline: 3px solid #6f9fd8;
+  outline-offset: 2px;
+}
+
+/* بورد فیزیکی با مختصات مطلق — جهت چپ‌به‌راست مثل الگوی عددخانه */
+.trail-board {
+  position: relative;
+  height: clamp(420px, 60vh, 560px);
+  background: #f8fafc;
+  border: 1.5px solid #d9e1ec;
+  border-radius: 20px;
+  direction: ltr;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.trail-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.trail-line {
+  stroke: #8fb2d0;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.9;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+.dot {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #5b7fa6;
+  color: #26425e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.dot:focus-visible {
+  outline: 3px solid #6f9fd8;
+  outline-offset: 3px;
+}
+
+.dot.visited {
+  background: #dbe7f3;
+  border-color: #a4bdd6;
+  color: #7189a1;
+}
+
+.dot.shake {
+  animation: trail-shake 0.32s ease;
+}
+
+@keyframes trail-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.hint {
+  text-align: center;
+  color: #52688a;
+  font-size: 15px;
+  margin: 12px 8px 4px;
+}
+
+.panel {
+  margin: 16px 0 8px;
+  background: #fff;
+  border: 1.5px solid #d9e1ec;
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+}
+
+.panel h2 {
+  margin: 4px 0 12px;
+  font-size: 22px;
+  color: #233850;
+}
+
+.panel p {
+  margin: 6px 0;
+  font-size: 17px;
+  color: #3c5878;
+}
+
+.panel .primary-btn {
+  margin-top: 10px;
+}
+
+.game-explanation {
+  margin: 22px 4px 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #4a6180;
+  text-align: right;
+}
+
+.important {
+  color: #233850;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #dde5ee;
+  margin: 18px 4px;
+}
+
+.source-note {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #64798f;
+  text-align: right;
+}
+
+.source-note a {
+  color: #4f7fb8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-line,
+  .dot,
+  .dot.shake {
+    transition: none;
+    animation: none;
+  }
+}

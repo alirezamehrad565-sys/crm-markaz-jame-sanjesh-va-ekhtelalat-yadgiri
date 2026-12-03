@@ -1,0 +1,244 @@
+/*
+ * بازی «ترمز» (stop-signal-fa) — قواعد بازی‌های درمانی سایت:
+ * بی‌صدا، بی‌تایمر مرئی، بی‌پیام شکست، بی‌ایموجی، لمسی‌محور، احترام به prefers-reduced-motion
+ */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --ink: #2b3440;
+  --ink-soft: #66707e;
+  --line: #dbe3ee;
+  --accent: #2456c8;   /* نشان ایست آبی */
+  --pulse: #cfe0ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ویژگی hidden همیشه برنده باشد (بازنویسی display:flex کلاس‌ها) */
+[hidden] { display: none !important; }
+
+.app {
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 14px 16px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header { text-align: center; margin: 2px 0 8px; }
+
+.app-header h1 {
+  font-size: 1.7rem;
+  margin: 0 0 4px;
+  letter-spacing: 0.01em;
+}
+
+.app-subtitle {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.status-line {
+  min-height: 1.5em;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+}
+
+/* ---------- صحنه ---------- */
+.stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.road {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 200px;
+  background: #e7edf5;
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* خط‌چین میانهٔ جاده */
+.road::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  border-top: 4px dashed #ffffff;
+}
+
+.car-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(62%, 300px);
+}
+
+.car-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ماشین به‌طور پایه رو به راست است؛ برای چپ آینه می‌شود */
+.car--left .car-svg { transform: scaleX(-1); }
+
+.stop-signal {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 5px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(36, 86, 200, 0.35);
+  color: #ffffff;
+  font-size: 44px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stop-signal:not([hidden]) { animation: stop-pop 160ms ease-out; }
+
+@keyframes stop-pop {
+  from { transform: translateX(-50%) scale(0.6); opacity: 0.4; }
+  to   { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* پالس نرم موفقیت */
+.road--pulse .car-wrap { animation: soft-pulse 420ms ease-in-out; }
+
+@keyframes soft-pulse {
+  0%   { transform: translateX(-50%) scale(1); }
+  45%  { transform: translateX(-50%) scale(1.06); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+/* ---------- پنل خنثی (شروع/استراحت/پایان) ---------- */
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: rgba(247, 250, 254, 0.96);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+}
+
+.panel-body {
+  max-width: 46ch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-body p { margin: 0; line-height: 2; }
+
+.panel-lead { font-weight: 700; }
+
+.panel-action {
+  min-width: 200px;
+  min-height: 72px;
+  border: none;
+  border-radius: 18px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.panel-action:active { background: #1d46a4; }
+
+/* ---------- دکمه‌های بزرگ جهت ---------- */
+.controls {
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  direction: ltr; /* «چپ» همیشه سمت چپ صفحهٔ فیزیکی می‌ماند */
+  padding: 10px 0 2px;
+}
+
+.choice {
+  flex: 1;
+  min-height: 112px; /* ≥ ۹۶px قاعدهٔ لمس */
+  border: 3px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.55rem;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+.choice:active {
+  background: var(--pulse);
+  border-color: var(--accent);
+}
+
+/* ---------- پانوشت منبع ---------- */
+.app-footer { margin-top: 12px; }
+
+.app-footer hr { border: none; border-top: 1px solid var(--line); }
+
+.app-footer p {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 2;
+  text-align: right;
+  margin: 8px 0;
+}
+
+.app-footer a { color: var(--accent); }
+
+/* ---------- احترام به کاهش حرکت ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stop-signal:not([hidden]) { animation: none; }
+  .road--pulse .car-wrap { animation: none; }
+  .panel-action, .choice { transition: none; }
+}

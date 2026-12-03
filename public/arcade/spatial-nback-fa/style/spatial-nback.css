@@ -1,0 +1,230 @@
+/*
+ * ن‌پشت فضایی — لایهٔ نمایش
+ * قواعد: شبکهٔ ۳×۳ با CSS grid (بدون position:absolute)، خانه‌های بزرگ نرم‌رنگ،
+ * بدون hover، بدون کیبورد، بدون تایمر مرئی، احترام به prefers-reduced-motion.
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background: #F7F3EA;
+  color: #171B20;
+  line-height: 1.8;
+  min-height: 100vh;
+  padding: 16px 16px 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ---------- سربرگ ---------- */
+
+h1 {
+  font-size: 1.7rem;
+  margin: 8px 0;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.chip {
+  background: #FFFDF8;
+  border: 1px solid #D0CABB;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 1rem;
+  color: #575F66;
+}
+
+/* ---------- پنل‌ها ---------- */
+
+.panel {
+  background: #FFFDF8;
+  border: 1px solid #D0CABB;
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.panel h2 {
+  font-size: 1.35rem;
+  margin: 4px 0 10px;
+}
+
+.panel p {
+  margin: 8px 0;
+  color: #3C444B;
+}
+
+/* ---------- شبکهٔ بازی ---------- */
+
+.nback-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 430px;
+  margin: 18px auto;
+}
+
+.cell {
+  aspect-ratio: 1 / 1;
+  min-height: 96px;
+  border-radius: 18px;
+  background: #F0ECE3;
+  border: 2px solid #D0CABB;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cell.lit {
+  background: #F2C879;
+  border-color: #D89428;
+}
+
+/* ---------- دکمهٔ پاسخ ---------- */
+
+.respond-btn {
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  min-height: 76px;
+  width: 100%;
+  max-width: 430px;
+  display: block;
+  margin: 6px auto 0;
+  border-radius: 18px;
+  border: 2px solid #0D72A8;
+  background: #E4F1FA;
+  color: #0D5780;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.respond-btn.dim {
+  opacity: 0.45;
+}
+
+.respond-btn.pulse {
+  animation: soft-pulse 0.5s ease;
+}
+
+@keyframes soft-pulse {
+  0% {
+    transform: scale(1);
+    background: #E4F1FA;
+  }
+  40% {
+    transform: scale(1.04);
+    background: #CDE7CF;
+  }
+  100% {
+    transform: scale(1);
+    background: #E4F1FA;
+  }
+}
+
+.finish-btn {
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 52px;
+  width: 100%;
+  max-width: 430px;
+  display: block;
+  margin: 12px auto 0;
+  border-radius: 14px;
+  border: 1px solid #D0CABB;
+  background: #FFFDF8;
+  color: #575F66;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* ---------- دکمه‌های پنل‌ها ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 1.15rem;
+  min-height: 60px;
+  padding: 10px 30px;
+  border-radius: 14px;
+  border: 1px solid #D0CABB;
+  background: #FFFDF8;
+  color: #171B20;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #0D72A8;
+  border-color: #0D72A8;
+  color: #FFFFFF;
+}
+
+.btn:active {
+  filter: brightness(0.96);
+}
+
+/* ---------- خلاصهٔ نشست ---------- */
+
+#summary-lines p {
+  font-size: 1.1rem;
+}
+
+.summary-best {
+  color: #8A5C10;
+}
+
+/* ---------- پانویس ---------- */
+
+footer {
+  margin-top: 22px;
+  border-top: 1px solid #D0CABB;
+  padding-top: 14px;
+  font-size: 0.95rem;
+  color: #575F66;
+}
+
+footer a {
+  color: #0D72A8;
+}
+
+/* ---------- احترام به کاهش حرکت ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
+
+  .respond-btn.pulse {
+    animation: none;
+  }
+}

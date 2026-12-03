@@ -1,0 +1,40 @@
+مسیر پیوند (trail-fa) — مرکز جامع سنجش و اختلالات یادگیری
+==========================================================
+
+این برنامه یک پورت مفهومی از افزونهٔ متن‌باز زیر است:
+
+  @jspsych-contrib/plugin-trail-making
+  https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-trail-making
+  نویسنده: Josh de Leeuw و مشارکت‌کنندگان jsPsych-contrib
+  لایسنس اعلام‌شده در package.json افزونه: MIT
+
+کد افزونهٔ مبنا عیناً کپی نشده است؛ فقط قواعد و منطق آن (پراکندن نقاط
+با نمونه‌گیری ردشوندهٔ قطعی، ضربهٔ درست → خط میان نقاط مرتب، ضربهٔ
+غلط → بازخورد کوتاه و شمارش خطا) به جاوااسکریپت خالص بازنویسی شده
+است؛ تابع تصادفی قطعی (LCG) عیناً از افزونهٔ مبنا پورت شده و در
+js/trail.js با یادداشت ارجاع مشخص است. متن لایسنس MIT افزونهٔ مبنا به
+احترام اطلاع‌رسانی همان لایسنس در ادامه می‌آید.
+
+پارادایم درمانی مبنا: Trail Making Test (Reitan, 1958).
+
+----------------------------------------------------------------------
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -4,6 +4,13 @@ import {
   el, icon, toast, toastError, lockBtn, confirmModal, skeletonState, errorState, tabs, emptyState, openModal, rowMenu
 } from '../ui.js';
 import { renderRxPanel, renderGamesReportPanel, prescribeModal } from '../games-console.js';
+import {
+  REHACOM_GROUPS,
+  REHACOM_GROUP_BY_ID,
+  REHACOM_GROUP_BY_GOAL,
+  rehacomGroupOfGoal,
+  ARCADE_GAMES
+} from '../rehacom.js';
 import { session } from '../api.js';
 
 
@@ -21,41 +28,25 @@ const STATUS_CLASS = {
   retired: 'badge--neutral'
 };
 
-const DOMAIN_BY_GOAL = {
-  inhibition: { title: 'توجه و بازداری پاسخ', cls: 'gmk-chip--d1', icon: 'brain' },
-  scan_attention: { title: 'توجه و تمرکز', cls: 'gmk-chip--d2', icon: 'target' },
-  flanker_attention: { title: 'توجه و تمرکز', cls: 'gmk-chip--d2', icon: 'target' },
-  stroop_attention: { title: 'توجه و تمرکز', cls: 'gmk-chip--d2', icon: 'target' },
-  trail_attention: { title: 'جست‌وجوی دیداری و دنبال‌کردن', cls: 'gmk-chip--d8', icon: 'compass' },
-  numline: { title: 'عدد و حس عددی', cls: 'gmk-chip--d3', icon: 'grid' },
-  numline_road: { title: 'عدد و حس عددی', cls: 'gmk-chip--d3', icon: 'grid' },
-  numcompare: { title: 'عدد و حس عددی', cls: 'gmk-chip--d3', icon: 'grid' },
-  math_facts: { title: 'عدد و حس عددی', cls: 'gmk-chip--d3', icon: 'grid' },
-  pa: { title: 'خواندن و آگاهی واجی', cls: 'gmk-chip--d7', icon: 'book' },
-  letter_sound: { title: 'خواندن و آگاهی واجی', cls: 'gmk-chip--d7', icon: 'book' },
-  adherence: { title: 'خانواده و پایبندی', cls: 'gmk-chip--d4', icon: 'heart' }
-};
-const FALLBACK_DOMAIN = { title: 'عمومی', cls: '', icon: 'gamepad' };
-const DOMAIN_ORDER = [
-  'توجه و بازداری پاسخ',
-  'توجه و تمرکز',
-  'جست‌وجوی دیداری و دنبال‌کردن',
-  'عدد و حس عددی',
-  'خواندن و آگاهی واجی',
-  'خانواده و پایبندی',
-  'عمومی'
-];
+// دسته‌بندی بانک بازی‌ها بر پایهٔ دسته‌ها و ماژول‌های رسمی RehaCom (hasomed)
+// نگاشت کامل و فعالیت‌های مستقل (arcade) در rehacom.js تعریف شده‌اند.
+const DOMAIN_BY_GOAL = REHACOM_GROUP_BY_GOAL;
+const FALLBACK_DOMAIN = REHACOM_GROUP_BY_ID.general;
+const DOMAIN_ORDER = REHACOM_GROUPS.map((g) => g.title);
 
 function domainOf(pkg, goalNames) {
   const goals = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
   for (const g of goals) {
-    if (DOMAIN_BY_GOAL[g]) return DOMAIN_BY_GOAL[g];
-    const title = goalNames?.[g] ?? '';
-    if (title.includes('—')) {
-      return { title: title.split('—')[0].trim(), cls: '', icon: 'gamepad' };
-    }
+    const gid = rehacomGroupOfGoal(g, goalNames?.[g] ?? '');
+    if (gid) return REHACOM_GROUP_BY_ID[gid] ?? FALLBACK_DOMAIN;
   }
   return FALLBACK_DOMAIN;
+}
+
+function domainOfEntry(entry) {
+  return entry.kind === 'arcade'
+    ? (REHACOM_GROUP_BY_ID[entry.game.group] ?? FALLBACK_DOMAIN)
+    : domainOf(entry.pkg, entry.goalNames);
 }
 
 function difficultyOf(pkg) {
@@ -285,6 +276,42 @@ function pkgCard(pkg, goals, goalNames, onDone) {
   );
 }
 
+function arcadeCard(game) {
+  const d = REHACOM_GROUP_BY_ID[game.group] ?? FALLBACK_DOMAIN;
+  return el('div', { class: 'card gmk-card gmk-card--arcade', 'data-arcade': game.slug, 'data-domain': d.title },
+    el('div', { class: 'gmk-card__head' },
+      el('span', { class: `gmk-card__icon ${d.cls}`, 'aria-hidden': 'true' }, icon(d.icon, 20)),
+      el('div', { class: 'gmk-card__titlewrap' },
+        el('div', { class: 'gmk-card__title' }, game.titleFa),
+        el('div', { class: 'gmk-card__badges' },
+          badge('فعالیت مستقل', 'badge--accent'),
+          badge('سطح صفر', 'badge--neutral')
+        )
+      )
+    ),
+    el('div', { class: 'gmk-card__facts' },
+      el('span', { class: `gmk-chip ${d.cls}` },
+        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), d.title),
+      game.reha ? el('span', { class: 'gmk-fact' }, icon('star', 12), game.reha) : null
+    ),
+    el('p', { class: 'gmk-arcade__desc' }, game.desc),
+    el('div', { class: 'gmk-card__meta' },
+      el('span', { class: 'gmk-id' }, game.slug),
+      el('span', {}, game.source)
+    ),
+    el('div', { class: 'gmk-card__actions' },
+      el('button', {
+        class: 'btn btn--primary btn--sm', type: 'button',
+        title: 'اجرای مستقیم روی تبلت در جلسهٔ درمان — بدون ثبت نتیجه',
+        'aria-label': `بازکردن فعالیت ${game.titleFa}`,
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          window.open(`/arcade/${game.slug}/`, '_blank', 'noopener');
+        })
+      }, icon('eye', 14), 'بازکردن فعالیت')
+    )
+  );
+}
+
 function pkgToolbar(state, domains, onFilter) {
   const search = el('input', {
     class: 'input', type: 'search', placeholder: 'جست‌وجوی نام بازی…',
@@ -315,11 +342,15 @@ function pkgToolbar(state, domains, onFilter) {
   };
 }
 
-function matchesFilters(pkg, state, goalNames) {
-  if (state.status && pkg.status !== state.status) return false;
-  if (state.domain && domainOf(pkg, goalNames).title !== state.domain) return false;
+function matchesFilters(entry, state, goalNames) {
+  const domain = domainOfEntry(entry);
+  if (state.status && entry.kind === 'pkg' && entry.pkg.status !== state.status) return false;
+  if (state.status && entry.kind === 'arcade' && state.status !== 'published') return false;
+  if (state.domain && domain.title !== state.domain) return false;
   if (state.q) {
-    const hay = `${pkg.titleFa ?? ''} ${pkg.id} ${(pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')}`;
+    const hay = entry.kind === 'arcade'
+      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''}`
+      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')}`;
     if (!hay.includes(state.q)) return false;
   }
   return true;
@@ -327,12 +358,15 @@ function matchesFilters(pkg, state, goalNames) {
 
 const STATUS_RANK = { published: 0, review: 1, draft: 2, retired: 3 };
 
-function groupedDeck(packages, goals, goalNames, onDone) {
+function groupedDeck(entries, goals, goalNames, onDone) {
   const byDomain = new Map();
-  for (const p of packages) {
-    const d = domainOf(p, goalNames);
-    if (!byDomain.has(d.title)) byDomain.set(d.title, { cls: d.cls, icon: d.icon, pkgs: [] });
-    byDomain.get(d.title).pkgs.push(p);
+  for (const e of entries) {
+    const d = domainOfEntry(e);
+    if (!byDomain.has(d.title)) {
+      byDomain.set(d.title, { cls: d.cls, icon: d.icon, codes: d.codes ?? '', pkgs: [], arcade: [] });
+    }
+    const g = byDomain.get(d.title);
+    (e.kind === 'arcade' ? g.arcade : g.pkgs).push(e);
   }
   const titles = [...byDomain.keys()].sort((a, b) => {
     const ia = DOMAIN_ORDER.indexOf(a), ib = DOMAIN_ORDER.indexOf(b);
@@ -342,16 +376,21 @@ function groupedDeck(packages, goals, goalNames, onDone) {
   for (const t of titles) {
     const g = byDomain.get(t);
     g.pkgs.sort((a, b) =>
-      (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9) ||
-      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      (STATUS_RANK[a.pkg.status] ?? 9) - (STATUS_RANK[b.pkg.status] ?? 9) ||
+      (a.pkg.id < b.pkg.id ? -1 : a.pkg.id > b.pkg.id ? 1 : 0));
+    g.arcade.sort((a, b) => (a.game.slug < b.game.slug ? -1 : a.game.slug > b.game.slug ? 1 : 0));
+    const count = g.pkgs.length + g.arcade.length;
     wrap.appendChild(el('section', { class: 'gmk-group' },
       el('div', { class: 'gmk-group__head' },
         el('span', { class: `gmk-chip ${g.cls}` }, el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), t),
-        el('b', { class: 'gmk-group__title' }, `${fa(g.pkgs.length)} بازی`),
+        el('b', { class: 'gmk-group__title' }, `${fa(count)} بازی`),
+        g.codes ? el('span', { class: 'gmk-group__codes' }, `ماژول‌های مرجع RehaCom: ${g.codes}`) : null,
         el('span', { class: 'gmk-group__line', 'aria-hidden': 'true' })
       ),
       el('div', { class: 'gmk-deck' },
-        g.pkgs.map((p) => pkgCard(p, goals, goalNames, onDone)))
+        g.pkgs.map((e) => pkgCard(e.pkg, goals, goalNames, onDone)),
+        g.arcade.map((e) => arcadeCard(e.game))
+      )
     ));
   }
   return wrap;
@@ -378,12 +417,19 @@ async function renderPackagesTab(container) {
   }
 
   const state = { q: '', domain: '', status: '' };
-  const domains = [...new Set(packages.map((p) => domainOf(p, goalNames).title))]
+  const entries = [
+    ...packages.map((p) => ({ kind: 'pkg', pkg: p, goalNames })),
+    ...ARCADE_GAMES.map((g) => ({ kind: 'arcade', game: g }))
+  ];
+  const domains = [...new Set(entries.map((e) => domainOfEntry(e).title))]
     .sort((a, b) => {
       const ia = DOMAIN_ORDER.indexOf(a), ib = DOMAIN_ORDER.indexOf(b);
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     });
   const toolbar = pkgToolbar(state, domains, apply);
+  const rehacomNote = el('p', { class: 'gmk-rehacom-note' },
+    icon('star', 13),
+    'دسته‌بندی بانک بازی‌ها بر پایهٔ دسته‌ها و ماژول‌های رسمی RehaCom (hasomed) است؛ کارت‌های «فعالیت مستقل» برای اجرای مستقیم روی تبلت در جلسهٔ درمان ساخته شده‌اند و نتیجه‌شان ثبت نمی‌شود.');
   const listWrap = el('div', {});
   const refreshBtn = el('button', {
     class: 'btn btn--ghost btn--icon', type: 'button', title: 'به‌روزرسانی فهرست',
@@ -393,8 +439,9 @@ async function renderPackagesTab(container) {
   toolbar.root.insertBefore(refreshBtn, toolbar.root.firstChild);
 
   function apply() {
-    const filtered = packages.filter((p) => matchesFilters(p, state, goalNames));
-    toolbar.setCount(filtered.length, packages.length);
+    const filtered = entries.filter((e) => matchesFilters(e, state, goalNames));
+    const total = packages.length + ARCADE_GAMES.length;
+    toolbar.setCount(filtered.length, total);
     if (!packages.length) {
       listWrap.replaceChildren(emptyState({
         iconName: 'gamepad',
@@ -414,7 +461,7 @@ async function renderPackagesTab(container) {
     listWrap.replaceChildren(groupedDeck(filtered, goals, goalNames, () => renderPackagesTab(container)));
   }
 
-  container.replaceChildren(toolbar.root, listWrap);
+  container.replaceChildren(rehacomNote, toolbar.root, listWrap);
   apply();
 }
 

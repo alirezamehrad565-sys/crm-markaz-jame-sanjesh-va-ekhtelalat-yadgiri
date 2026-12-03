@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>نگهبان توجه — مرکز جامع سنجش</title>
+
+  <link href="style/vigilance.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="بازی توجه پایدار برای کودک؛ بر پایهٔ پارادایم پژوهشی SART، معادل کاربردی ماژول‌های SUSA و VIG2 از RehaCom.">
+</head>
+<body>
+  <main class="vg-wrap">
+
+    <header class="vg-head">
+      <svg class="vg-stars" viewBox="0 0 120 28" aria-hidden="true" focusable="false">
+        <path d="M20 3l3.2 8.1L32 12l-6.8 5 2.3 8.4L20 20.6 12.5 25.4 14.8 17 8 12l8.8-.9z" fill="#F2C94C"/>
+        <path d="M60 5l2.6 6.6 6.9.7-5.4 4.5 1.8 6.7-5.9-3.9-5.9 3.9 1.8-6.7-5.4-4.5 6.9-.7z" fill="#B9D8F2"/>
+        <path d="M100 3l3.2 8.1L112 12l-6.8 5 2.3 8.4L100 20.6 92.5 25.4 94.8 17 88 12l8.8-.9z" fill="#A9DCC3"/>
+      </svg>
+      <h1>نگهبان توجه</h1>
+      <p class="vg-sub">نگهبانی از ستاره‌های خواب‌آلود</p>
+    </header>
+
+    <section id="vg-intro" class="vg-panel">
+      <p class="vg-guide">به همهٔ ستاره‌ها ضربه بزن؛ فقط ستارهٔ خواب‌آلود <strong>۳</strong> را بگذار بخوابد.</p>
+
+      <div class="vg-demo" aria-hidden="true">
+        <div class="vg-demo-item">
+          <span class="vg-demo-card" data-d="2">۲</span>
+          <span class="vg-demo-label">ستارهٔ بیدار</span>
+        </div>
+        <div class="vg-demo-item">
+          <span class="vg-demo-card" data-d="3">۳</span>
+          <span class="vg-demo-label">ستارهٔ خواب‌آلود</span>
+        </div>
+      </div>
+
+      <button id="vg-start" type="button" class="vg-btn">شروع</button>
+      <p id="vg-last" class="vg-last" hidden></p>
+    </section>
+
+    <section id="vg-game" class="vg-panel" hidden>
+      <p id="vg-round" class="vg-round">دور گرمایش</p>
+      <div id="vg-stage" class="vg-stage">
+        <button id="vg-card" type="button" class="vg-card is-blank" aria-label="کارت ستاره"></button>
+      </div>
+      <p class="vg-hint">هر ستاره را ضربه بزن؛ فقط ۳ را بگذار بخوابد.</p>
+    </section>
+
+    <section id="vg-break" class="vg-panel" hidden>
+      <h2 id="vg-break-title">کمی استراحت.</h2>
+      <p id="vg-break-text" class="vg-break-text">هر وقت آماده بودی ادامه بده.</p>
+      <button id="vg-resume" type="button" class="vg-btn">ادامه</button>
+    </section>
+
+    <section id="vg-end" class="vg-panel" hidden>
+      <h2>تمام شد؛ ستاره‌ها نگهبانی شدند.</h2>
+      <div class="vg-end-stats">
+        <p class="vg-stat vg-stat-main"><strong>ضربه‌های به‌موقع: <span id="vg-end-pct">۰٪</span></strong></p>
+        <p class="vg-stat">سرعت میانگین: <span id="vg-end-mean">۰</span></p>
+        <p class="vg-stat">واریانس سرعت: <span id="vg-end-var">۰</span></p>
+        <p class="vg-note">زمان‌ها بر حسب هزارم ثانیه؛ فقط برای یادداشت درمانگر.</p>
+      </div>
+      <button id="vg-again" type="button" class="vg-btn">دوباره</button>
+    </section>
+
+    <footer class="vg-foot">
+      <p>
+        نگهبان توجه، پورت مفهومی پارادایم پژوهشی SART
+        (Sustained Attention to Response Task؛ معرفی‌شده در پژوهش
+        <a href="https://doi.org/10.1037/1076-898X.3.1.3" target="_blank" rel="noopener">Robertson و همکاران، ۱۹۹۷</a>)
+        است: جریانی از ارقام نمایش داده می‌شود و پاسخ‌دهنده باید به همهٔ ارقام جز یک رقم پاسخ بدهد.
+        این صفحه معادل کاربردی ماژول‌های SUSA (توجه پایدار) و VIG2 (هوشیاری پایدار) از سبد درمانی RehaCom است،
+        برای کودک و تبلت نرم‌سازی شده و هیچ کدی از نرم‌افزار دیگری منتقل نشده است.
+      </p>
+    </footer>
+
+  </main>
+
+  <script src="js/vigilance.js"></script>
+</body>
+</html>

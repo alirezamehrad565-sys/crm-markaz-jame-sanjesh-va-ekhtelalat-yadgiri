@@ -1,0 +1,262 @@
+/*
+ * جفت‌یاب چهره‌ها — لایهٔ نمایش
+ * قواعد: چیدمان کارت‌ها فقط با CSS grid (بدون position:absolute)،
+ * کارت ≥۹۶px، بدون hover، بدون کیبورد، احترام به prefers-reduced-motion.
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background: #F7F3EA;
+  color: #171B20;
+  line-height: 1.8;
+  min-height: 100vh;
+  padding: 16px 16px 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* ---------- سربرگ ---------- */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+}
+
+h1 {
+  font-size: 1.7rem;
+  margin: 8px 0;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  background: #FFFDF8;
+  border: 1px solid #D0CABB;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 1rem;
+  color: #575F66;
+}
+
+/* ---------- پنل‌ها ---------- */
+
+.panel {
+  background: #FFFDF8;
+  border: 1px solid #D0CABB;
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.panel p {
+  margin: 8px 0;
+  color: #3C444B;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.level-btn {
+  font-family: inherit;
+  font-size: 1.15rem;
+  min-height: 88px;
+  border-radius: 16px;
+  border: 1px solid #D0CABB;
+  background: #F7F3EA;
+  color: #171B20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.level-btn strong {
+  font-size: 1.3rem;
+}
+
+.level-btn span {
+  font-size: 0.95rem;
+  color: #575F66;
+}
+
+.level-btn:active {
+  background: #E4F1FA;
+}
+
+/* ---------- تختهٔ بازی ---------- */
+
+.board-wrap {
+  overflow-x: auto;
+}
+
+.board {
+  display: grid;
+  gap: 12px;
+  justify-content: center;
+  margin: 16px auto 0;
+}
+
+.board[data-cols="4"] {
+  grid-template-columns: repeat(4, minmax(96px, 118px));
+}
+
+.board[data-cols="5"] {
+  grid-template-columns: repeat(5, minmax(96px, 118px));
+}
+
+.card {
+  border: none;
+  padding: 0;
+  background: none;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  perspective: 700px;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.card-inner {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+
+.card.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 2px 0 rgba(23, 27, 32, 0.08);
+}
+
+.card-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-hidden {
+  background: #EFE7D8;
+}
+
+.card-shown {
+  transform: rotateY(180deg);
+}
+
+.card.matched .card-shown {
+  box-shadow: inset 0 0 0 4px #A9C7B2;
+}
+
+/* ---------- پنل پایان ---------- */
+
+.end-panel {
+  text-align: center;
+}
+
+.end-panel h2 {
+  font-size: 1.5rem;
+  margin: 6px 0;
+  color: #2E6B4F;
+}
+
+#end-stats {
+  font-size: 1.15rem;
+  color: #3C444B;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 1.1rem;
+  min-height: 56px;
+  padding: 10px 26px;
+  border-radius: 14px;
+  border: 1px solid #D0CABB;
+  background: #FFFDF8;
+  color: #171B20;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #0D72A8;
+  border-color: #0D72A8;
+  color: #FFFFFF;
+}
+
+.btn:active {
+  filter: brightness(0.96);
+}
+
+/* ---------- پانویس ---------- */
+
+footer {
+  margin-top: 22px;
+  border-top: 1px solid #D0CABB;
+  padding-top: 14px;
+  font-size: 0.95rem;
+  color: #575F66;
+}
+
+footer a {
+  color: #0D72A8;
+}
+
+/* ---------- احترام به کاهش حرکت ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: none;
+  }
+}

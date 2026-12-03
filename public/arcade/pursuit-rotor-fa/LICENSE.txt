@@ -1,0 +1,34 @@
+The MIT License (MIT)
+
+Copyright (c) Josh de Leeuw — jspsych-contrib / plugin-pursuit-rotor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------
+
+یادداشت این پرتال (بخش افزوده، خارج از متن اصلی لایسنس):
+
+این بازی «دنبال‌رو» (pursuit-rotor-fa) پورتِ فارسیِ مکانیک افزونهٔ
+«plugin-pursuit-rotor» از پروژهٔ jspsych-contrib است که طبق اعلان لایسنس
+MIT در package.json همان پکیج منتشر شده است:
+https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-pursuit-rotor
+متن بالا مطابق همین اعلانِ MIT بازنویسی/نسخه‌برداری شده تا همراه پورتِ
+مشتق اینجا نگه‌داری شود. افزوده‌های این پرتال (متن‌های فارسی، ستاره‌های
+پیشرفت، مسیر هشتِ لیساژو، بازخورد پیوستهٔ درخشش و لایهٔ نمایش) زیر همان
+لایسنس و متعلق به مرکز جامع سنجش و اختلالات یادگیری است.

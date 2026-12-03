@@ -1,0 +1,280 @@
+/* تنگرام — مرکز جامع سنجش (arcade/tangram-fa) */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #F7F3EA;
+  --surface: #FFFDF8;
+  --surface-2: #F0ECE3;
+  --surface-3: #E8E4DB;
+  --border: #D0CABB;
+  --border-strong: #968B76;
+  --text: #171B20;
+  --text-2: #575F66;
+  --accent: #D89428;
+  --accent-soft: #F7E9CC;
+  --accent-strong: #96660A;
+  --ok: #3F9C5A;
+  --silhouette: #E3DCCB;
+  --guide: #B9AD97;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  line-height: 1.8;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 8px 0 4px;
+}
+
+.game-intro,
+.progress,
+.level-label {
+  color: var(--text-2);
+  font-size: 0.95rem;
+  margin: 8px 0;
+}
+
+.level-label {
+  font-weight: 700;
+  color: var(--text);
+}
+
+a {
+  color: var(--accent-strong);
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0 12px;
+}
+
+/* ناحیهٔ بازی: محورها فیزیکی می‌مانند و لمس اسکرول صفحه را نمی‌گیرد */
+.board-wrap {
+  direction: ltr;
+  touch-action: none;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* قطعه‌ها */
+.piece {
+  stroke: rgba(23, 27, 32, 0.35);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  cursor: grab;
+}
+
+.piece.selected {
+  stroke: var(--accent-strong);
+  stroke-width: 3.5;
+  filter: brightness(1.05);
+}
+
+.piece.locked {
+  stroke: var(--ok);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.piece.pulse {
+  animation: tangram-pulse 0.7s ease-out 1;
+}
+
+@keyframes tangram-pulse {
+  0% {
+    stroke: var(--ok);
+    stroke-width: 7;
+    filter: brightness(1.18);
+  }
+  100% {
+    stroke: var(--ok);
+    stroke-width: 3;
+    filter: brightness(1);
+  }
+}
+
+.silhouette {
+  fill: var(--silhouette);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.guide-line {
+  stroke: var(--guide);
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+  fill: none;
+  pointer-events: none;
+}
+
+.tray-bg {
+  fill: var(--surface-2);
+}
+
+.tray-line {
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.tray-label {
+  fill: var(--text-2);
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+/* پیام پایان سطح / خلاصهٔ نهایی */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: rtl;
+  background: rgba(247, 243, 234, 0.92);
+  padding: 16px;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  text-align: center;
+  max-width: 320px;
+  box-shadow: 0 6px 24px rgba(23, 27, 32, 0.12);
+}
+
+.overlay-title {
+  font-weight: 800;
+  font-size: 1.15rem;
+  margin: 0 0 6px;
+}
+
+.overlay-text {
+  color: var(--text-2);
+  font-size: 0.95rem;
+  margin: 0 0 14px;
+}
+
+/* دکمه‌ها */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.btn {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn:active {
+  background: var(--surface-3);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.btn-primary:active {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece.pulse {
+    animation: none;
+  }
+
+  .btn,
+  .piece {
+    transition: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191C22;
+    --surface: #22262E;
+    --surface-2: #2A2F38;
+    --surface-3: #333943;
+    --border: #737D8B;
+    --border-strong: #8892A0;
+    --text: #EEF1F4;
+    --text-2: #ADB4BE;
+    --accent: #E5A83B;
+    --accent-soft: #463620;
+    --accent-strong: #F0BA58;
+    --silhouette: #3A414C;
+    --guide: #6E7A8A;
+  }
+
+  .overlay {
+    background: rgba(25, 28, 34, 0.92);
+  }
+}

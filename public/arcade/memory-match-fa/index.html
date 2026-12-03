@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>جفت‌یاب چهره‌ها — مرکز جامع سنجش</title>
+
+  <link rel="stylesheet" href="style/memory-match.css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <h1>جفت‌یاب چهره‌ها</h1>
+      <div class="status">
+        <span class="chip" id="flips-chip">تعداد برگشت: <span id="flips-value">۰</span></span>
+        <span class="chip" id="best-chip" hidden></span>
+      </div>
+    </header>
+
+    <section class="panel" id="panel-level">
+      <h2>یک سطح را انتخاب کن</h2>
+      <p>کارت‌ها را برگردان و جفتِ چهره‌های یکسان را پیدا کن. وقتی دو کارت همسان نباشند، دوباره برگردند تا با آرامش نگاهشان کنی و جای چهره‌ها را به یاد بسپاری.</p>
+      <div class="level-grid">
+        <button type="button" class="level-btn" data-level="0"><strong>۶ جفت</strong><span>شبکهٔ ۴×۳</span></button>
+        <button type="button" class="level-btn" data-level="1"><strong>۸ جفت</strong><span>شبکهٔ ۴×۴</span></button>
+        <button type="button" class="level-btn" data-level="2"><strong>۱۰ جفت</strong><span>شبکهٔ ۵×۴</span></button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-board" hidden>
+      <p>هر کارت را یک‌بار لمس کن؛ بعد از کارتِ دوم، جای چهره‌ها را به یاد بسپار.</p>
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+      </div>
+    </section>
+
+    <section class="panel end-panel" id="panel-end" hidden>
+      <h2>همهٔ جفت‌ها پیدا شد!</h2>
+      <p id="end-stats"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="again-btn">دوباره</button>
+        <button type="button" class="btn" id="pick-btn">انتخاب سطح</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        این صفحه، معادل ماژول «حافظهٔ چهره» (GESI) در RehaCom است؛ مکانیک برگرداندن کارت، مقایسه و شمارش جفت از بازی متن‌باز
+        <a href="https://github.com/JitenRajpurohit/Memory-Matching-Game" target="_blank" rel="noopener">Memory Matching Game</a>
+        (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) الگو گرفته و همهٔ چهره‌های روی کارت‌ها وکتورهای سادهٔ خودِ مرکز هستند. هیچ تصویر، فونت یا داده‌ای از بیرون بارگیری نمی‌شود.
+      </p>
+    </footer>
+
+  </div>
+
+  <script src="js/memory-match.js"></script>
+</body>
+</html>

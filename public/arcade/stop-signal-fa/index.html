@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>ترمز — مرکز جامع سنجش</title>
+
+  <link href="style/stop-signal.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>ترمز</h1>
+      <p class="app-subtitle">بازی توقف و ادامه</p>
+    </header>
+
+    <p class="status-line" id="statusLine" aria-live="polite"></p>
+
+    <section class="stage" id="stage" aria-label="صحنهٔ بازی ترمز">
+      <div class="road" id="road">
+        <div class="car-wrap car--right" id="carWrap" hidden>
+          <svg class="car-svg" viewBox="0 0 240 130" role="img" aria-label="ماشین بازی" focusable="false">
+            <rect x="18" y="52" width="200" height="52" rx="20" fill="#ee6b56"></rect>
+            <path d="M62 58 L62 34 Q62 20 76 20 L132 20 Q146 20 146 34 L146 58 Z" fill="#ee6b56"></path>
+            <path d="M72 52 L72 36 Q72 28 80 28 L126 28 Q134 28 134 36 L134 52 Z" fill="#c8e7f5"></path>
+            <circle cx="128" cy="36" r="6.5" fill="#ffffff"></circle>
+            <circle cx="131" cy="36" r="3" fill="#2b3440"></circle>
+            <circle cx="214" cy="66" r="6" fill="#ffd166"></circle>
+            <circle cx="64" cy="106" r="17" fill="#2f3640"></circle>
+            <circle cx="64" cy="106" r="7.5" fill="#d7dde6"></circle>
+            <circle cx="176" cy="106" r="17" fill="#2f3640"></circle>
+            <circle cx="176" cy="106" r="7.5" fill="#d7dde6"></circle>
+          </svg>
+        </div>
+        <div class="stop-signal" id="stopSignal" hidden aria-label="نشان ایست">س</div>
+      </div>
+
+      <section class="panel" id="panel">
+        <div class="panel-body" id="panelBody"></div>
+        <button class="panel-action" id="panelAction" type="button">شروع</button>
+      </section>
+    </section>
+
+    <div class="controls" id="controls">
+      <button class="choice" id="btnLeft" type="button" aria-label="دکمهٔ جهت چپ">چپ</button>
+      <button class="choice" id="btnRight" type="button" aria-label="دکمهٔ جهت راست">راست</button>
+    </div>
+
+    <footer class="app-footer">
+      <hr>
+      <p>
+        <strong>راهنما:</strong> ماشین به یکی از دو طرف نگاه می‌کند؛ سریع دکمهٔ همان طرف را لمس کن. اگر دایرهٔ آبی «س» روشن شد، در آن لحظه دستت را نگه دار و هیچ دکمه‌ای را لمس نکن. در این بازی تایمر مرئی و پیام برد و باخت نداریم؛ همه‌چیز با آرامش پیش می‌رود.
+      </p>
+      <p>
+        این صفحه، پورتِ فارسی و کودک‌پسندِ پارادایم «ایست‌سیگنال» (Stop-Signal؛ Logan &amp; Cowan، ۱۹۹۴) برای تمرین بازداری پاسخ است. ساختار آزمون (پنجرهٔ پاسخ، تأخیر نشان ایست، ثبت زمان واکنش با performance.now و غیرفعال‌شدن دکمه‌ها پس از پاسخ) بر پایهٔ پلاگین متن‌باز <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-stop-signal" target="_blank" rel="noopener">plugin-stop-signal در مخزن jspsych-contrib</a> نوشته شده است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه). این نسخه برای کاربرد در جلسه‌های درمان مرکز، با سناریوی ماشین و چیدمان راست‌به‌چپ و اعداد فارسی تنظیم شده است.
+      </p>
+    </footer>
+  </main>
+
+  <script src="js/stop-signal.js"></script>
+</body>
+</html>

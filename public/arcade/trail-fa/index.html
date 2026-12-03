@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>مسیر پیوند — مرکز جامع سنجش</title>
+
+  <link href="style/trail.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="بازی درمانی جست‌وجوی دیداری دنباله‌دار برای کودکان — پورت مفهومی آزمون مسیرکشی (Trail Making)">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <h1 class="title">مسیر پیوند</h1>
+      <p class="intro">نقطه‌ها را به ترتیب لمس کن تا مسیر میانشان کشیده شود.</p>
+    </header>
+
+    <div class="hud">
+      <span class="badge" id="trail-level">مسیر ۱ از ۳</span>
+      <span class="badge" id="trail-step" aria-live="polite">گام ۱ از ۸</span>
+    </div>
+
+    <div class="trail-board" id="trail-board" dir="ltr" aria-label="صفحهٔ مسیرکشی">
+      <svg class="trail-lines" id="trail-lines" aria-hidden="true" focusable="false"></svg>
+    </div>
+
+    <p class="hint" id="trail-hint">ارقام را به ترتیب از ۱ تا ۸ لمس کن.</p>
+
+    <section class="panel" id="trail-done" hidden>
+      <h2>مسیر کامل شد</h2>
+      <button class="primary-btn" id="trail-next" type="button">مسیر بعدی</button>
+    </section>
+
+    <section class="panel" id="trail-end" hidden>
+      <h2>سه مسیر کامل شد</h2>
+      <p id="trail-end-summary"></p>
+      <p id="trail-end-best"></p>
+      <button class="primary-btn" id="trail-again" type="button">دوباره</button>
+    </section>
+
+    <p class="game-explanation">
+      <strong class="important">راهنما:</strong> در هر مسیر باید نقطه‌ها را به ترتیب مشخص‌شده لمس کنی؛ با هر لمس درست، خطی نرم از نقطهٔ قبلی به نقطهٔ جدید کشیده می‌شود. اگر نقطهٔ نادرستی را لمس کنی، فقط همان نقطه برای لحظه‌ای می‌لرزد و بازی بی‌صدا ادامه می‌یابد؛ خط چیزهایی از دست نمی‌دهد. جای نقطه‌ها در هر دور تازه فرق می‌کند. در این بازی تایمر نیست؛ با آرامش دنباله را دنبال کن.
+    </p>
+    <hr>
+    <p class="source-note">
+      این صفحه، پورت مفهومیِ افزونهٔ متن‌باز
+      <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-trail-making" target="_blank" rel="noopener">plugin-trail-making از مجموعهٔ jsPsych-contrib</a>
+      (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) است که خود بر پارادایم «آزمون مسیرکشی» (Trail Making، Reitan، ۱۹۵۸) استوار است؛ برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی، نقاط بزرگ و چیدمان راست‌به‌چپ بازنویسی شده است.
+    </p>
+  </main>
+
+  <script src="js/trail.js"></script>
+</body>
+</html>
