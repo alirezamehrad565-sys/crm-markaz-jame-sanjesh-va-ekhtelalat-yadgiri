@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطهٔ واحد کشف مسیرها (architecture-004 گزینهٔ الف)",
   "summary": {
-    "totalEndpoints": 442,
+    "totalEndpoints": 446,
     "byMethod": {
-      "get": 184,
-      "post": 172,
+      "get": 185,
+      "post": 175,
       "put": 16,
       "patch": 35,
       "delete": 35
     },
     "byLayer": {
-      "domain": 331,
+      "domain": 335,
       "application": 96,
       "other": 15
     }
@@ -927,8 +927,8 @@
       "layer": "domain",
       "zone": "public+protected",
       "counts": {
-        "get": 13,
-        "post": 17,
+        "get": 14,
+        "post": 20,
         "put": 0,
         "patch": 0,
         "delete": 0
@@ -943,6 +943,7 @@
         "GET /api/games/missions/:id/sessions",
         "GET /api/games/packages",
         "GET /api/games/prescriptions",
+        "GET /api/games/session-links/:sessionId/results",
         "GET /api/m/:token/next-item",
         "GET /api/m/:token/state",
         "GET /api/play/preview/:token/item/:n",
@@ -959,6 +960,9 @@
         "POST /api/games/prescriptions",
         "POST /api/games/prescriptions/:id/status",
         "POST /api/games/preview",
+        "POST /api/games/session-links",
+        "POST /api/games/session-links/:sessionId/revoke",
+        "POST /api/games/sessions/summary",
         "POST /api/m/:token/attempts",
         "POST /api/m/:token/confirm",
         "POST /api/m/:token/finish",
