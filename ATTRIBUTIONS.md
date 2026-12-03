@@ -41,7 +41,7 @@ SOFTWARE.
 ## gabrielecirulli/2048 — عددخانه (اولین بازی کپی‌شدهٔ سطح صفر)
 
 - **مخزن:** https://github.com/gabrielecirulli/2048 — نسخهٔ رسمی بازی ۲۰۴۸ ساختهٔ گابریله چیرولی (JavaScript خالص، بدون وابستگی، بدون گام build)
-- **مبنای کپی:** SHA `478b6ec346e3787f589e4af751378d06ded4cbbc` (سر شاخهٔ main، راستی‌آزمایی ۲۰۲۶-۱۲-۰۴ از طریق GitHub API) — برخلاف schulte، این‌بار **کد عیناً منتقل شده است**: هشت فایل `js/*.js` بدون تغییر + `style/main.css` فقط با حذف `@import` فونت بیرونی
+- **مبنای کپی:** SHA `478b6ec346e3787f589e4af751378d06ded4cbbc` (سر شاخهٔ main، راستی‌آزمایی ۲۰۲۶-۱۲-۰۳ از طریق GitHub API) — برخلاف schulte، این‌بار **کد عیناً منتقل شده است**: هشت فایل `js/*.js` بدون تغییر + `style/main.css` فقط با حذف `@import` فونت بیرونی
 - **مصرف در:** `public/arcade/2048-fa/` («عددخانه») — برگردان فارسی RTL با اعداد فارسی، بن‌بست خنثی به‌جای پیام شکست، کلیدهای فضانام‌گذاری‌شدهٔ localStorage، لایهٔ روی‌نویسی `style/fa.css` (فونت Vazirmatn همان‌مبدا، جابه‌جایی floatها، `direction: ltr` برای بورد فیزیکی، احترام به `prefers-reduced-motion`)
 - **پروندهٔ نگاشت:** `docs/provenance/arcade-2048fa-source.md`
 - **لایسنس (رونوشت از LICENSE.txt ریشهٔ مخزن — عیناً در `public/arcade/2048-fa/LICENSE.txt` نیز موجود):**
