@@ -4409,6 +4409,14 @@ body.cb-printing #cb-print-root { display: block; }
   .fin-report thead { display: table-header-group; }
 }
 
+@media (pointer: coarse) {
+  .wgrid { gap: 6px; }
+  .wgrid__cell { height: 24px; border-radius: 4px; }
+  .exb-dom__chev { width: 28px; height: 28px; padding: var(--sp-1); justify-content: center; flex: none; align-self: center; }
+  .sess-note__actions .select,
+  .ot-skill__prompt .select { font-size: 16px; }
+}
+
 .gmk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-3); margin-bottom: var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .gmk-toolbar__search { flex: 1 1 230px; min-width: 200px; position: relative; }
 .gmk-toolbar__search .input { width: 100%; }
@@ -4585,10 +4593,3 @@ body.cb-printing #cb-print-root { display: block; }
   .gmk-path__item { min-height: 48px; }
 }
 
-@media (pointer: coarse) {
-  .wgrid { gap: 6px; }
-  .wgrid__cell { height: 24px; border-radius: 4px; }
-  .exb-dom__chev { width: 28px; height: 28px; padding: var(--sp-1); justify-content: center; flex: none; align-self: center; }
-  .sess-note__actions .select,
-  .ot-skill__prompt .select { font-size: 16px; }
-}
