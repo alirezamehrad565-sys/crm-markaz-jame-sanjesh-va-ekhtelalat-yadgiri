@@ -1,5 +1,3 @@
-/* تنگرام — مرکز جامع سنجش (arcade/tangram-fa) */
-
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -74,7 +72,6 @@ hr {
   margin: 24px 0 12px;
 }
 
-/* ناحیهٔ بازی: محورها فیزیکی می‌مانند و لمس اسکرول صفحه را نمی‌گیرد */
 .board-wrap {
   direction: ltr;
   touch-action: none;
@@ -93,7 +90,6 @@ hr {
   height: auto;
 }
 
-/* قطعه‌ها */
 .piece {
   stroke: rgba(23, 27, 32, 0.35);
   stroke-width: 1.5;
@@ -161,7 +157,6 @@ hr {
   pointer-events: none;
 }
 
-/* پیام پایان سطح / خلاصهٔ نهایی */
 .overlay {
   position: absolute;
   inset: 0;
@@ -199,7 +194,6 @@ hr {
   margin: 0 0 14px;
 }
 
-/* دکمه‌ها */
 .controls {
   display: flex;
   flex-wrap: wrap;

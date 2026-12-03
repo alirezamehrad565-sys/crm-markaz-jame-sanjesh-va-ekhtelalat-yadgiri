@@ -1,15 +1,8 @@
-/* تنگرام — مرکز جامع سنجش (arcade/tangram-fa)
- * پورت مفهومی مکانیک کشیدن/چرخش/قفل از @jspsych-contrib/plugin-tangram-game
- * (jspsych/jspsych-contrib، Josh de Leeuw — لایسنس MIT). هیچ کدی عیناً منتقل نشده.
- * هندسهٔ قطعه‌چینی: تولیدشده با scripts/tangram-solver.py مخزن
- * (پوشش دقیق بدون هم‌پوشانی) — مختصات عیناً از scripts/tangram-levels.json.
- */
 (function () {
   'use strict';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  /* ---------- اعداد فارسی ---------- */
   var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
   function faNum(v) {
     return String(v).replace(/[0-9]/g, function (d) {
@@ -17,49 +10,64 @@
     });
   }
 
-  /* ---------- دادهٔ هندسی (عیناً از scripts/tangram-levels.json) ---------- */
+  var SILHOUETTE = [
+    [0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]
+  ];
+
   var SHAPES = {
-    square: {
+    square4: {
       fa: 'خانه',
-      silhouette: [
-        [0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]
-      ],
+      silhouette: SILHOUETTE,
+      placements: [
+        { piece: 'large', rot: 0, mirror: false, poly: [[0.0, 0.0], [4.0, 0.0], [2.0, 2.0]] },
+        { piece: 'large', rot: 90, mirror: false, poly: [[4.0, 0.0], [4.0, 4.0], [2.0, 2.0]] },
+        { piece: 'large', rot: 180, mirror: false, poly: [[4.0, 4.0], [0.0, 4.0], [2.0, 2.0]] },
+        { piece: 'large', rot: 270, mirror: false, poly: [[0.0, 4.0], [0.0, 0.0], [2.0, 2.0]] }
+      ]
+    },
+    square8: {
+      fa: 'خانه',
+      silhouette: SILHOUETTE,
       placements: [
         { piece: 'large', rot: 0, mirror: false, poly: [[0.0, 0.0], [4.0, 0.0], [2.0, 2.0]] },
         { piece: 'large', rot: 90, mirror: false, poly: [[4.0, 0.0], [4.0, 4.0], [2.0, 2.0]] },
         { piece: 'medium', rot: 270, mirror: false, poly: [[0.0, 4.0], [0.0, 2.0], [2.0, 4.0]] },
-        { piece: 'square', rot: 315, mirror: false, poly: [[0.0, 2.0], [1.0, 1.0], [2.0, 2.0], [1.0, 3.0]] },
         { piece: 'para', rot: 180, mirror: false, poly: [[4.0, 4.0], [2.0, 4.0], [1.0, 3.0], [3.0, 3.0]] },
         { piece: 'small', rot: 180, mirror: false, poly: [[3.0, 3.0], [1.0, 3.0], [2.0, 2.0]] },
-        { piece: 'small', rot: 270, mirror: false, poly: [[0.0, 2.0], [0.0, 0.0], [1.0, 1.0]] }
+        { piece: 'small', rot: 270, mirror: false, poly: [[0.0, 2.0], [0.0, 0.0], [1.0, 1.0]] },
+        { piece: 'small', rot: 270, mirror: false, poly: [[1.0, 1.0], [2.0, 2.0], [1.0, 3.0]] },
+        { piece: 'small', rot: 90, mirror: false, poly: [[1.0, 1.0], [0.0, 2.0], [1.0, 3.0]] }
       ]
     },
-    triangle: {
-      fa: 'کلاه',
-      silhouette: [
-        [0.0, 0.0], [8.0, 0.0], [4.0, 4.0]
-      ],
+    square12: {
+      fa: 'خانه',
+      silhouette: SILHOUETTE,
       placements: [
-        { piece: 'large', rot: 0, mirror: false, poly: [[0.0, 0.0], [4.0, 0.0], [2.0, 2.0]] },
-        { piece: 'large', rot: 0, mirror: false, poly: [[4.0, 0.0], [8.0, 0.0], [6.0, 2.0]] },
-        { piece: 'medium', rot: 0, mirror: false, poly: [[4.0, 2.0], [6.0, 2.0], [4.0, 4.0]] },
-        { piece: 'square', rot: 315, mirror: false, poly: [[2.0, 2.0], [3.0, 1.0], [4.0, 2.0], [3.0, 3.0]] },
-        { piece: 'para', rot: 180, mirror: false, poly: [[6.0, 2.0], [4.0, 2.0], [3.0, 1.0], [5.0, 1.0]] },
-        { piece: 'small', rot: 90, mirror: false, poly: [[4.0, 2.0], [4.0, 4.0], [3.0, 3.0]] },
-        { piece: 'small', rot: 180, mirror: false, poly: [[5.0, 1.0], [3.0, 1.0], [4.0, 0.0]] }
+        { piece: 'medium', rot: 90, mirror: false, poly: [[0.0, 0.0], [2.0, 0.0], [2.0, 2.0]] },
+        { piece: 'medium', rot: 270, mirror: false, poly: [[0.0, 0.0], [0.0, 2.0], [2.0, 2.0]] },
+        { piece: 'small', rot: 0, mirror: false, poly: [[2.0, 0.0], [4.0, 0.0], [3.0, 1.0]] },
+        { piece: 'small', rot: 90, mirror: false, poly: [[4.0, 0.0], [4.0, 2.0], [3.0, 1.0]] },
+        { piece: 'small', rot: 180, mirror: false, poly: [[4.0, 2.0], [2.0, 2.0], [3.0, 1.0]] },
+        { piece: 'small', rot: 270, mirror: false, poly: [[2.0, 2.0], [2.0, 0.0], [3.0, 1.0]] },
+        { piece: 'small', rot: 0, mirror: false, poly: [[0.0, 2.0], [2.0, 2.0], [1.0, 3.0]] },
+        { piece: 'small', rot: 90, mirror: false, poly: [[2.0, 2.0], [2.0, 4.0], [1.0, 3.0]] },
+        { piece: 'small', rot: 180, mirror: false, poly: [[2.0, 4.0], [0.0, 4.0], [1.0, 3.0]] },
+        { piece: 'small', rot: 270, mirror: false, poly: [[0.0, 4.0], [0.0, 2.0], [1.0, 3.0]] },
+        { piece: 'medium', rot: 90, mirror: false, poly: [[2.0, 2.0], [4.0, 2.0], [4.0, 4.0]] },
+        { piece: 'medium', rot: 270, mirror: false, poly: [[2.0, 2.0], [2.0, 4.0], [4.0, 4.0]] }
       ]
     }
   };
 
-  /* طرح سطوح: با راهنمای داخلی، سپس بدون راهنما */
   var LEVELS = [
-    { shape: 'square', guide: true },
-    { shape: 'triangle', guide: true },
-    { shape: 'square', guide: false },
-    { shape: 'triangle', guide: false }
+    { shape: 'square4', guide: true, rotate: false },
+    { shape: 'square4', guide: false, rotate: false },
+    { shape: 'square8', guide: true, rotate: true },
+    { shape: 'square8', guide: false, rotate: true },
+    { shape: 'square12', guide: true, rotate: true },
+    { shape: 'square12', guide: false, rotate: true }
   ];
 
-  /* ---------- قطعه‌های استاندارد تنگرام (کانونی، واحد = ضلع‌کوچک مثلث کوچک) ---------- */
   var SQRT2 = Math.SQRT2;
   var CANON = {
     large: [[0, 0], [4, 0], [2, 2]],
@@ -68,20 +76,18 @@
     square: [[0, 0], [SQRT2, 0], [SQRT2, SQRT2], [0, SQRT2]],
     para: [[0, 0], [2, 0], [3, 1], [1, 1]]
   };
-  /* تقارن دورانی: مربع ۹۰ درجه، متوازی‌الاضلاع ۱۸۰ درجه، مثلث‌ها ۳۶۰ درجه */
   var SYM = { large: 360, medium: 360, small: 360, square: 90, para: 180 };
   var PIECE_FA = {
     large: 'مثلث بزرگ', medium: 'مثلث میانی', small: 'مثلث کوچک',
     square: 'مربع', para: 'متوازی‌الاضلاع'
   };
 
-  /* رنگ‌های نرم متمایز (به ترتیب جای‌گذاری‌های هر شکل) */
   var PALETTE = [
     '#E0AF6B', '#D68F4C', '#C0705F', '#A693C9',
-    '#86A0C2', '#93B48B', '#7BA3A6'
+    '#86A0C2', '#93B48B', '#7BA3A6', '#C9A0B8',
+    '#B5A26E', '#8FB0A0', '#C28484', '#9BB2C9'
   ];
 
-  /* ---------- ثابت‌های چیدمان (مقیاس یکسان برای همهٔ مختصات JSON) ---------- */
   var SCALE = 48;
   var VBW = 480;
   var BOARD_TOP = 18;
@@ -94,7 +100,6 @@
   var ROT_STEP = 45;
   var LS_KEY = 'tangram-fa-level';
 
-  /* ---------- هندسه ---------- */
   function centroid(pts) {
     var x = 0, y = 0, i;
     for (i = 0; i < pts.length; i++) { x += pts[i][0]; y += pts[i][1]; }
@@ -107,7 +112,6 @@
     for (k in CANON) { if (Object.prototype.hasOwnProperty.call(CANON, k)) CANON_C[k] = centroid(CANON[k]); }
   }());
 
-  /* قطعهٔ کانونی → برگشت (برای متوازی‌الاضلاع) → چرخش حول مرکز → مقیاس → انتقال به (cx, cy) */
   function piecePoints(type, mirrored, angleDeg, cx, cy) {
     var c = CANON_C[type];
     var rad = angleDeg * Math.PI / 180;
@@ -153,7 +157,6 @@
     return Math.abs(a - b) < 1e-6;
   }
 
-  /* آیا پاره‌خط ab درست روی پاره‌خط cd (یا بخشی از آن) است؟ */
   function segOnSeg(a, b, c, d) {
     var vx = d[0] - c[0], vy = d[1] - c[1];
     var len2 = vx * vx + vy * vy;
@@ -168,7 +171,6 @@
            dotB >= -1e-6 * len2 && dotB <= len2 * (1 + 1e-6);
   }
 
-  /* یال مرزی سیلوئت؟ (برای ترسیم فقط مرزهای داخلی به‌صورت خط‌چین) */
   function isBoundaryEdge(a, b, silEdges) {
     for (var i = 0; i < silEdges.length; i++) {
       if (segOnSeg(a, b, silEdges[i][0], silEdges[i][1])) return true;
@@ -176,7 +178,6 @@
     return false;
   }
 
-  /* ---------- SVG ---------- */
   function svgEl(name, attrs) {
     var el = document.createElementNS(SVG_NS, name);
     var k;
@@ -184,11 +185,16 @@
     return el;
   }
 
+  function htmlEl(name, className) {
+    var el = document.createElement(name);
+    if (className) el.className = className;
+    return el;
+  }
+
   function svgLine(x1, y1, x2, y2, cls) {
     return svgEl('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: cls });
   }
 
-  /* ---------- وضعیت بازی ---------- */
   var svg = document.getElementById('board');
   var levelLabel = document.getElementById('level-label');
   var progressEl = document.getElementById('progress');
@@ -196,12 +202,20 @@
   var overlayTitle = document.getElementById('overlay-title');
   var overlayText = document.getElementById('overlay-text');
   var overlayBtn = document.getElementById('overlay-btn');
+  var mapLevel = document.getElementById('tangram-map-level');
   var btnRotate = document.getElementById('btn-rotate');
   var btnFlip = document.getElementById('btn-flip');
   var btnReset = document.getElementById('btn-reset');
+  var openScreen = document.getElementById('tangram-open');
+  var startBtn = document.getElementById('tangram-start');
+  var mapOpen = document.getElementById('tangram-map-open');
+  var finishScreen = document.getElementById('tangram-finish');
+  var mapFinish = document.getElementById('tangram-map-finish');
+  var againBtn = document.getElementById('tangram-finish-again');
 
   var game = {
     levelIndex: 0,
+    rotateOn: false,
     pieces: [],
     lockedCount: 0,
     selectedId: -1,
@@ -227,7 +241,71 @@
   function clampX(v) { return Math.min(Math.max(v, 34), VBW - 34); }
   function clampY(v) { return Math.min(Math.max(v, 34), game.viewBoxH - 34); }
 
-  /* ---------- انتخاب و دکمه‌ها ---------- */
+  function makeStar(filled) {
+    var svgNode = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' });
+    var path = svgEl('path', {
+      d: 'M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z',
+      fill: filled ? '#E4AA46' : 'none',
+      stroke: '#153E50',
+      'stroke-width': '1.6',
+      'stroke-linejoin': 'round'
+    });
+    svgNode.appendChild(path);
+    return svgNode;
+  }
+
+  var pendingAction = null;
+
+  function renderMap(container, doneCount, curIndex) {
+    while (container.firstChild) container.removeChild(container.firstChild);
+    var row = htmlEl('div', 'play-map__row');
+    row.setAttribute('aria-hidden', 'true');
+    var cap = htmlEl('p', 'play-map__cap');
+    cap.textContent = 'مسیر مراحل امروز';
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (i > 0) {
+        var trail = htmlEl('span', 'play-map__trail');
+        row.appendChild(trail);
+      }
+      var node = htmlEl('span');
+      if (i === curIndex) {
+        node.className = 'play-map__node play-map__node--cur';
+        node.appendChild(makeStar(false));
+      } else if (i < doneCount) {
+        node.className = 'play-map__node play-map__node--done';
+        node.appendChild(makeStar(true));
+      } else {
+        node.className = 'play-map__node play-map__node--lock';
+        var dot = htmlEl('span', 'play-map__glyph-dot');
+        node.appendChild(dot);
+      }
+      row.appendChild(node);
+    }
+    var sr = htmlEl('p', 'play-sr');
+    sr.textContent = 'سطح ' + faNum(Math.min(doneCount + 1, LEVELS.length)) + ' از ' + faNum(LEVELS.length);
+    container.appendChild(cap);
+    container.appendChild(row);
+    container.appendChild(sr);
+  }
+
+  function readProgress() {
+    try {
+      var v = parseInt(window.localStorage.getItem(LS_KEY) || '0', 10);
+      if (v >= 0 && v <= LEVELS.length) return v;
+    } catch (err) {
+      return 0;
+    }
+    return 0;
+  }
+
+  function saveProgress(value) {
+    try {
+      window.localStorage.setItem(LS_KEY, String(value));
+    } catch (err) {
+      return;
+    }
+  }
+
   function select(id) {
     var prev = selectedPiece();
     if (prev) prev.el.classList.remove('selected');
@@ -239,8 +317,8 @@
 
   function updateButtons() {
     var p = selectedPiece();
-    btnRotate.disabled = !p || p.locked;
-    btnFlip.disabled = !p || p.locked || p.type !== 'para';
+    btnRotate.disabled = !game.rotateOn || !p || p.locked;
+    btnFlip.disabled = !game.rotateOn || !p || p.locked || p.type !== 'para';
   }
 
   function updateProgress() {
@@ -248,12 +326,11 @@
       ' از ' + faNum(game.pieces.length);
   }
 
-  /* ---------- قفل نرم ---------- */
   function checkSnap(p) {
     if (p.locked || game.drag) return false;
     var rect = svg.getBoundingClientRect();
     if (!rect.width) return false;
-    var k = rect.width / VBW; /* واحد SVG → پیکسل نمایش */
+    var k = rect.width / VBW;
     var distPx = Math.sqrt(
       Math.pow(p.cur.x - p.target.x, 2) + Math.pow(p.cur.y - p.target.y, 2)
     ) * k;
@@ -286,15 +363,14 @@
     }
   }
 
-  /* ---------- کشیدن با Pointer Events ---------- */
   function onPieceDown(e, p) {
     if (p.locked || game.drag) return;
     e.preventDefault();
     select(p.id);
     var pt = toSvg(e);
     game.drag = { piece: p, pointerId: e.pointerId, dx: p.cur.x - pt[0], dy: p.cur.y - pt[1] };
-    try { p.el.setPointerCapture(e.pointerId); } catch (err) { /* بی‌اهمیت */ }
-    svg.appendChild(p.el); /* قطعهٔ در حال کشیدن روی بقیه */
+    try { p.el.setPointerCapture(e.pointerId); } catch (err) { return; }
+    svg.appendChild(p.el);
   }
 
   function onPieceMove(e) {
@@ -311,7 +387,7 @@
     var d = game.drag;
     if (!d || e.pointerId !== d.pointerId) return;
     game.drag = null;
-    try { d.piece.el.releasePointerCapture(e.pointerId); } catch (err) { /* بی‌اهمیت */ }
+    try { d.piece.el.releasePointerCapture(e.pointerId); } catch (err) { return; }
     checkSnap(d.piece);
   }
 
@@ -322,7 +398,6 @@
     p.el.addEventListener('pointercancel', function (e) { onPieceUp(e); });
   }
 
-  /* ---------- چیدمان سینی (بسته‌بندی سطری ساده) ---------- */
   function packTray(items) {
     var avail = VBW - TRAY_PADX * 2;
     var rows = [], row = null, i, it;
@@ -339,26 +414,24 @@
     return rows;
   }
 
-  /* ---------- ساخت سطح ---------- */
   function loadLevel(idx) {
     var lvl = LEVELS[idx];
     var shape = SHAPES[lvl.shape];
     var i, j;
 
     game.levelIndex = idx;
+    game.rotateOn = lvl.rotate;
     game.pieces = [];
     game.lockedCount = 0;
     game.selectedId = -1;
     game.drag = null;
     overlay.hidden = true;
 
-    /* تبدیل مختصات JSON → نمایش (ضریب مقیاس یکسان + مرکزچینی) */
     var sb = bboxOf(shape.silhouette);
     var boardX = (VBW - (sb.maxX - sb.minX) * SCALE) / 2 - sb.minX * SCALE;
     var boardY = BOARD_TOP - sb.minY * SCALE;
     function mapPt(p) { return [boardX + p[0] * SCALE, boardY + p[1] * SCALE]; }
 
-    /* جای‌گاه سینی هر قطعه بر اساس جهت اولیه (rot/mirror همان سطح) */
     var trayItems = [];
     for (i = 0; i < shape.placements.length; i++) {
       var pl = shape.placements[i];
@@ -395,7 +468,6 @@
     svg.setAttribute('viewBox', '0 0 ' + VBW + ' ' + game.viewBoxH);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
-    /* پاک‌سازی و ترسیم */
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     svg.appendChild(svgEl('rect', {
@@ -409,7 +481,6 @@
     trayLabel.textContent = 'سینی قطعه‌ها';
     svg.appendChild(trayLabel);
 
-    /* سیلوئت بیرونی */
     var silPts = [], silEdges = [];
     for (i = 0; i < shape.silhouette.length; i++) {
       silPts.push(mapPt(shape.silhouette[i]));
@@ -419,7 +490,6 @@
     }
     svg.appendChild(svgEl('polygon', { points: polyAttr(silPts), class: 'silhouette' }));
 
-    /* راهنمای داخلی: فقط مرز میان قطعه‌ها (خط‌چین کم‌رنگ) */
     if (lvl.guide) {
       for (i = 0; i < shape.placements.length; i++) {
         var gp = shape.placements[i].poly;
@@ -433,7 +503,6 @@
       }
     }
 
-    /* قطعه‌ها */
     for (i = 0; i < shape.placements.length; i++) {
       pl = shape.placements[i];
       var tc = centroid(pl.poly);
@@ -461,51 +530,54 @@
     }
 
     levelLabel.textContent = 'سطح ' + faNum(idx + 1) + ' از ' + faNum(LEVELS.length) +
-      ' — ' + shape.fa + (lvl.guide ? ' (با خط راهنما)' : ' (بدون خط راهنما)');
+      ' — ' + shape.fa + ' با ' + faNum(shape.placements.length) + ' قطعه' +
+      (lvl.guide ? ' (با خط راهنما)' : ' (بدون خط راهنما)') +
+      (lvl.rotate ? ' — چرخش روشن' : ' — چرخش خاموش');
     updateProgress();
     updateButtons();
   }
 
-  /* ---------- پایان سطح / خلاصهٔ نهایی (خنثی) ---------- */
   function showLevelDone() {
+    var doneCount = readProgress();
+    if (game.levelIndex + 1 > doneCount) {
+      saveProgress(game.levelIndex + 1);
+      doneCount = game.levelIndex + 1;
+    }
     var last = game.levelIndex === LEVELS.length - 1;
+    renderMap(mapLevel, doneCount, last ? -1 : game.levelIndex + 1);
     if (!last) {
       overlayTitle.textContent = 'شکل کامل شد';
       overlayText.textContent = 'همهٔ قطعه‌ها در جای خود نشستند.';
       overlayBtn.textContent = 'سطح بعد';
-      overlayBtn.onclick = function () {
-        saveLevel(game.levelIndex + 1);
+      pendingAction = function () {
         loadLevel(game.levelIndex + 1);
       };
     } else {
-      overlayTitle.textContent = 'همهٔ سطوح کامل شد';
-      overlayText.textContent = 'هر ' + faNum(LEVELS.length) + ' شکل کامل شد. اگر دوست داری، از اول شروع کن.';
-      overlayBtn.textContent = 'دوباره';
-      overlayBtn.onclick = function () {
-        saveLevel(0);
-        loadLevel(0);
-      };
+      overlayTitle.textContent = 'شکل کامل شد';
+      overlayText.textContent = 'این هم آخرین سطح؛ همهٔ ' + faNum(LEVELS.length) + ' سطح کامل شد.';
+      overlayBtn.textContent = 'پایان';
+      pendingAction = showFinish;
     }
     overlay.hidden = false;
   }
 
-  /* ---------- localStorage (فقط با پیشوند tangram-fa-) ---------- */
-  function saveLevel(i) {
-    try { window.localStorage.setItem(LS_KEY, String(i)); } catch (err) { /* بی‌اهمیت */ }
-  }
-  function readLevel() {
-    try {
-      var v = parseInt(window.localStorage.getItem(LS_KEY) || '0', 10);
-      if (v >= 0 && v < LEVELS.length) return v;
-    } catch (err) { /* بی‌اهمیت */ }
-    return 0;
+  function showFinish() {
+    overlay.hidden = true;
+    renderMap(mapFinish, LEVELS.length, -1);
+    finishScreen.hidden = false;
   }
 
-  /* ---------- راه‌اندازی ---------- */
-  if (svg && btnRotate && btnFlip && btnReset && overlayBtn) {
+  function beginRun(startLevel) {
+    openScreen.hidden = true;
+    finishScreen.hidden = true;
+    overlay.hidden = true;
+    loadLevel(startLevel);
+  }
+
+  if (svg && btnRotate && btnFlip && btnReset && overlayBtn && startBtn && againBtn) {
     btnRotate.addEventListener('click', function () {
       var p = selectedPiece();
-      if (!p || p.locked) return;
+      if (!p || p.locked || !game.rotateOn) return;
       p.cur.angle = (p.cur.angle + ROT_STEP) % 360;
       renderPiece(p);
       checkSnap(p);
@@ -513,7 +585,7 @@
 
     btnFlip.addEventListener('click', function () {
       var p = selectedPiece();
-      if (!p || p.locked || p.type !== 'para') return;
+      if (!p || p.locked || !game.rotateOn || p.type !== 'para') return;
       p.cur.mirror = !p.cur.mirror;
       renderPiece(p);
       checkSnap(p);
@@ -523,6 +595,23 @@
       loadLevel(game.levelIndex);
     });
 
-    loadLevel(readLevel());
+    overlayBtn.addEventListener('click', function () {
+      if (pendingAction) {
+        var action = pendingAction;
+        pendingAction = null;
+        action();
+      }
+    });
+
+    startBtn.addEventListener('click', function () {
+      beginRun(Math.min(readProgress(), LEVELS.length - 1));
+    });
+
+    againBtn.addEventListener('click', function () {
+      beginRun(0);
+    });
+
+    loadLevel(Math.min(readProgress(), LEVELS.length - 1));
+    renderMap(mapOpen, readProgress(), Math.min(readProgress(), LEVELS.length - 1));
   }
 }());

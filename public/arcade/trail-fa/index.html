@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>مسیر پیوند — مرکز جامع سنجش</title>
 
+  <link href="/assets/arcade/shell.css" rel="stylesheet" type="text/css">
   <link href="style/trail.css" rel="stylesheet" type="text/css">
   <link rel="shortcut icon" href="/favicon.png">
 
@@ -20,7 +21,7 @@
     </header>
 
     <div class="hud">
-      <span class="badge" id="trail-level">مسیر ۱ از ۳</span>
+      <span class="badge" id="trail-level">مسیر ۱ از ۵</span>
       <span class="badge" id="trail-step" aria-live="polite">گام ۱ از ۸</span>
     </div>
 
@@ -32,18 +33,12 @@
 
     <section class="panel" id="trail-done" hidden>
       <h2>مسیر کامل شد</h2>
+      <div class="star-row" id="trail-level-stars" aria-hidden="true"></div>
       <button class="primary-btn" id="trail-next" type="button">مسیر بعدی</button>
     </section>
 
-    <section class="panel" id="trail-end" hidden>
-      <h2>سه مسیر کامل شد</h2>
-      <p id="trail-end-summary"></p>
-      <p id="trail-end-best"></p>
-      <button class="primary-btn" id="trail-again" type="button">دوباره</button>
-    </section>
-
     <p class="game-explanation">
-      <strong class="important">راهنما:</strong> در هر مسیر باید نقطه‌ها را به ترتیب مشخص‌شده لمس کنی؛ با هر لمس درست، خطی نرم از نقطهٔ قبلی به نقطهٔ جدید کشیده می‌شود. اگر نقطهٔ نادرستی را لمس کنی، فقط همان نقطه برای لحظه‌ای می‌لرزد و بازی بی‌صدا ادامه می‌یابد؛ خط چیزهایی از دست نمی‌دهد. جای نقطه‌ها در هر دور تازه فرق می‌کند. در این بازی تایمر نیست؛ با آرامش دنباله را دنبال کن.
+      <strong class="important">راهنما:</strong> در هر مسیر باید نقطه‌ها را به ترتیب مشخص‌شده لمس کنی؛ با هر لمس درست، خطی نرم از نقطهٔ قبلی به نقطهٔ جدید کشیده می‌شود. اگر نقطهٔ نادرستی را لمس کنی، فقط همان نقطه برای لحظه‌ای می‌لرزد و بازی بی‌صدا ادامه می‌یابد؛ خط چیزهایی از دست نمی‌دهد. در سطح‌های بالاتر، رقم و حرف یک‌درمیان می‌شوند و نقطه‌ها بیشتر و چیده‌تر می‌گردند. جای نقطه‌ها در هر دور تازه فرق می‌کند. در این بازی تایمر نیست؛ با آرامش دنباله را دنبال کن.
     </p>
     <hr>
     <p class="source-note">
@@ -52,6 +47,45 @@
       (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) است که خود بر پارادایم «آزمون مسیرکشی» (Trail Making، Reitan، ۱۹۵۸) استوار است؛ برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی، نقاط بزرگ و چیدمان راست‌به‌چپ بازنویسی شده است.
     </p>
   </main>
+
+  <section class="play-open" id="trail-open">
+    <div class="play-open__card">
+      <div class="play-open__hero">
+        <span class="play-hero__halo" aria-hidden="true"></span>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <path d="M22 92 C 40 60, 62 104, 78 58 S 96 28, 100 24" fill="none" stroke="#438C89" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"></path>
+          <circle cx="22" cy="92" r="17" fill="#FFFDF8" stroke="#438C89" stroke-width="4"></circle>
+          <circle cx="70" cy="72" r="17" fill="#FFFDF8" stroke="#438C89" stroke-width="4"></circle>
+          <circle cx="100" cy="24" r="17" fill="#E4AA46" stroke="#153E50" stroke-width="4"></circle>
+          <text x="22" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#153E50">۱</text>
+          <text x="70" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="#153E50">۲</text>
+          <text x="100" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#153E50">۳</text>
+        </svg>
+      </div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">مسیر پیوند</h2>
+        <p class="play-open__hint">نقطه‌ها را به ترتیب به هم برسان و مسیر را کامل کن؛ در سطح‌های بالاتر رقم و حرف یک‌درمیان می‌شوند.</p>
+        <div class="play-map" id="trail-map-open"></div>
+        <button class="play-open__btn" id="trail-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="trail-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </div>
+        <p class="play-finish__msg">تمام شد؛ همهٔ مسیرها کامل شد و کاری که کردی خوب بود.</p>
+        <div class="play-map" id="trail-map-finish"></div>
+        <button class="play-finish__again" id="trail-finish-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
 
   <script src="js/trail.js"></script>
 </body>

@@ -1,19 +1,5 @@
-/* مسیر پیوند (trail-fa) — مرکز جامع سنجش
- *
- * پورت مفهومی از افزونهٔ متن‌باز @jspsych-contrib/plugin-trail-making
- * (لایسنس MIT، Josh de Leeuw — src/index.ts) به جاوااسکریپت خالص خودکفا:
- *   - پراکندن نقاط با نمونه‌گیری ردشوندهٔ قطعی (seed + فاصلهٔ کمینهٔ مراکز
- *     و حاشیهٔ امن از لبه — پورت generateTargets افزونهٔ مبنا)؛
- *   - ضربهٔ درست → کشیدن خط نرم از نقطهٔ قبلی به نقطهٔ جدید؛
- *   - ضربهٔ غلط → لرزش نرم کوتاه همان نقطه و شمارش بی‌صدا (بدون پیام
- *     شکست و بدون جریمه — بازخورد خطای افزونهٔ مبنا به شکل ملایم برگردانده شد)؛
- *   - سه سطح: ارقام ۱..۸، یک‌درمیان رقم و حرف، ارقام ۱..۱۰.
- * نگاشت کامل در docs/provenance/trail-fa-source.md.
- */
 (function () {
   "use strict";
-
-  /* ---------- اعداد فارسی (همان الگوی arcade/2048-fa) ---------- */
 
   var FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
@@ -28,19 +14,17 @@
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  /* ---------- ثابت‌ها ---------- */
+  var DOT_SIZE = 68;
+  var DOT_SIZE_DENSE = 56;
+  var MIN_SEPARATION = 80;
+  var MIN_SEPARATION_DENSE = 60;
+  var EDGE_PAD_EXTRA = 22;
+  var MAX_ATTEMPTS = 1000;
+  var PAUSE_LONG_MS = 4000;
 
-  var DOT_SIZE = 68;          // قطر نقطه‌ها (حداقل ۶۴ پیکسل برای انگشت کودک)
-  var MIN_SEPARATION = 80;    // فاصلهٔ کمینهٔ مراکز نقاط
-  var EDGE_PAD = 56;          // حاشیهٔ امن از لبهٔ بورد (قطر/۲ + فاصله)
-  var MAX_ATTEMPTS = 1000;    // سقف نمونه‌گیری ردشونده — الگوی افزونهٔ مبنا
-
-  var BEST_KEY = "trail-fa-best"; // پیشوند مجاز localStorage
-
+  var PROGRESS_KEY = "trail-fa-level";
   var SVG_NS = "http://www.w3.org/2000/svg";
 
-  // تابع تصادفی قطعی — پورت عیناً از plugin-trail-making (MIT):
-  // seed = (seed * 1103515245 + 12345) & 0x7fffffff
   function makeRandom(seed) {
     var s = seed >>> 0;
     return function () {
@@ -54,22 +38,29 @@
     var i;
     if (kind === "digits8") {
       for (i = 1; i <= 8; i++) labels.push(faNum(i));
-    } else if (kind === "mixed") {
-      // یک‌درمیان رقم و حرف: ۱، الف، ۲، ب، … (معادل Part B)
-      return ["۱", "الف", "۲", "ب", "۳", "ج", "۴", "د", "۵", "ه"];
     } else if (kind === "digits10") {
       for (i = 1; i <= 10; i++) labels.push(faNum(i));
+    } else if (kind === "mixed8") {
+      labels = ["۱", "الف", "۲", "ب", "۳", "ج", "۴", "د"];
+    } else if (kind === "mixed15") {
+      labels = ["۱", "الف", "۲", "ب", "۳", "ج", "۴", "د", "۵", "ه", "۶", "و", "۷", "ز", "۸"];
+    } else if (kind === "mixed20") {
+      var letters = ["الف", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ی"];
+      for (i = 1; i <= 10; i++) {
+        labels.push(faNum(i));
+        labels.push(letters[i - 1]);
+      }
     }
     return labels;
   }
 
   var LEVELS = [
-    { kind: "digits8", hint: "ارقام را به ترتیب از ۱ تا ۸ لمس کن." },
-    { kind: "mixed", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ه»." },
-    { kind: "digits10", hint: "ارقام را به ترتیب از ۱ تا ۱۰ لمس کن." }
+    { title: "نخستین مسیر", kind: "digits8", hint: "ارقام را به ترتیب از ۱ تا ۸ لمس کن.", dense: false },
+    { title: "مسیر دوصدا", kind: "mixed8", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، ۳، ج، ۴، د.", dense: false },
+    { title: "مسیر بلند", kind: "digits10", hint: "ارقام را به ترتیب از ۱ تا ۱۰ لمس کن.", dense: false },
+    { title: "مسیر پرپیچ", kind: "mixed15", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «۸».", dense: true },
+    { title: "نقشهٔ قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true }
   ];
-
-  /* ---------- عناصر صفحه ---------- */
 
   var els = {
     levelBadge: document.getElementById("trail-level"),
@@ -78,32 +69,106 @@
     lines: document.getElementById("trail-lines"),
     hint: document.getElementById("trail-hint"),
     donePanel: document.getElementById("trail-done"),
+    levelStars: document.getElementById("trail-level-stars"),
     nextBtn: document.getElementById("trail-next"),
-    endPanel: document.getElementById("trail-end"),
-    endSummary: document.getElementById("trail-end-summary"),
-    endBest: document.getElementById("trail-end-best"),
-    againBtn: document.getElementById("trail-again")
+    openScreen: document.getElementById("trail-open"),
+    startBtn: document.getElementById("trail-start"),
+    mapOpen: document.getElementById("trail-map-open"),
+    finishScreen: document.getElementById("trail-finish"),
+    mapFinish: document.getElementById("trail-map-finish"),
+    againBtn: document.getElementById("trail-finish-again")
   };
 
   var session = {
     level: 0,
     labels: [],
-    points: [],      // مختصات نرمال (۰ تا ۱) برای بازچینش در تغییر اندازه
+    dotSize: DOT_SIZE,
+    points: [],
     dotEls: [],
     lineEls: [],
-    segments: [],    // [{a, b}] اندیس نقاطِ وصل‌شده
+    segments: [],
     expected: 0,
     lastPoint: null,
-    wrong: 0,        // مجموع لمس‌های اشتباه دور — شمارش بی‌صدا
+    wrong: 0,
+    longPauses: 0,
+    lastTapAt: 0,
     locked: false
   };
 
-  /* ---------- پراکندن نقاط (پورت generateTargets افزونهٔ مبنا) ---------- */
+  function loadProgress() {
+    try {
+      var v = parseInt(window.localStorage.getItem(PROGRESS_KEY) || "0", 10);
+      if (v >= 0 && v <= LEVELS.length) return v;
+    } catch (e) {
+      return 0;
+    }
+    return 0;
+  }
+
+  function saveProgress(value) {
+    try {
+      window.localStorage.setItem(PROGRESS_KEY, String(value));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function makeStar(filled) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z");
+    path.setAttribute("fill", filled ? "#E4AA46" : "none");
+    path.setAttribute("stroke", "#153E50");
+    path.setAttribute("stroke-width", "1.6");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderMap(container, doneCount, curIndex) {
+    container.innerHTML = "";
+    var row = document.createElement("div");
+    row.className = "play-map__row";
+    row.setAttribute("aria-hidden", "true");
+    var cap = document.createElement("p");
+    cap.className = "play-map__cap";
+    cap.textContent = "مسیر مراحل امروز";
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (i > 0) {
+        var trail = document.createElement("span");
+        trail.className = "play-map__trail";
+        row.appendChild(trail);
+      }
+      var node = document.createElement("span");
+      if (i === curIndex) {
+        node.className = "play-map__node play-map__node--cur";
+        node.appendChild(makeStar(false));
+      } else if (i < doneCount) {
+        node.className = "play-map__node play-map__node--done";
+        node.appendChild(makeStar(true));
+      } else {
+        node.className = "play-map__node play-map__node--lock";
+        var dot = document.createElement("span");
+        dot.className = "play-map__glyph-dot";
+        node.appendChild(dot);
+      }
+      row.appendChild(node);
+    }
+    var sr = document.createElement("p");
+    sr.className = "play-sr";
+    sr.textContent = "مسیر " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
+    container.appendChild(cap);
+    container.appendChild(row);
+    container.appendChild(sr);
+  }
 
   function generatePositions(count, width, height, seed, minSep) {
     var random = makeRandom(seed);
     var points = [];
-    var pad = EDGE_PAD;
+    var pad = session.dotSize / 2 + EDGE_PAD_EXTRA;
 
     for (var n = 0; n < count; n++) {
       var placed = false;
@@ -132,7 +197,6 @@
       }
 
       if (!placed) {
-        // راهکار افزونهٔ مبنا: ادامه با فاصلهٔ کمینهٔ کاهش‌یافته
         var relaxed = minSep * 0.6;
         var fallbackAttempts = 0;
         while (!placed && fallbackAttempts < MAX_ATTEMPTS) {
@@ -160,8 +224,6 @@
     }
     return points;
   }
-
-  /* ---------- ساخت صفحهٔ هر مسیر ---------- */
 
   function clearBoard() {
     els.lines.innerHTML = "";
@@ -192,6 +254,9 @@
       var dot = document.createElement("div");
       dot.className = "dot";
       dot.dataset.index = String(i);
+      dot.style.width = session.dotSize + "px";
+      dot.style.height = session.dotSize + "px";
+      dot.style.fontSize = (session.dotSize >= DOT_SIZE ? 30 : 24) + "px";
       dot.setAttribute("role", "button");
       dot.setAttribute("tabindex", "0");
       dot.setAttribute("aria-label", "نقطهٔ " + session.labels[i]);
@@ -206,8 +271,8 @@
 
   function placeDot(dot, index, width, height) {
     var c = dotCenter(index, width, height);
-    dot.style.left = Math.round(c.x - DOT_SIZE / 2) + "px";
-    dot.style.top = Math.round(c.y - DOT_SIZE / 2) + "px";
+    dot.style.left = Math.round(c.x - session.dotSize / 2) + "px";
+    dot.style.top = Math.round(c.y - session.dotSize / 2) + "px";
   }
 
   function drawSegment(a, b, animate) {
@@ -260,8 +325,6 @@
     }
   }
 
-  /* ---------- تعامل و پیشرفت ---------- */
-
   function onDotEvent(e) {
     onDotTap(Number(e.currentTarget.dataset.index));
   }
@@ -274,9 +337,14 @@
   }
 
   function onDotTap(index) {
-    if (session.locked) return;
+    if (session.locked || !session.labels.length) return;
 
     if (index === session.expected) {
+      var now = Date.now();
+      if (session.lastTapAt && now - session.lastTapAt > PAUSE_LONG_MS) {
+        session.longPauses += 1;
+      }
+      session.lastTapAt = now;
       session.dotEls[index].classList.add("visited");
       if (session.lastPoint !== null) {
         drawSegment(session.lastPoint, index, true);
@@ -288,7 +356,6 @@
         completeLevel();
       }
     } else {
-      // لمس غلط: فقط لرزش نرم کوتاه و شمارش بی‌صدا — بدون پیام، بدون جریمه
       session.wrong += 1;
       shakeDot(index);
     }
@@ -298,7 +365,7 @@
     var dot = session.dotEls[index];
     if (!dot) return;
     dot.classList.remove("shake");
-    void dot.offsetWidth; // شروع دوبارهٔ انیمیشن در لمس‌های پشت‌سرهم
+    void dot.offsetWidth;
     dot.classList.add("shake");
     window.setTimeout(function (el) {
       el.classList.remove("shake");
@@ -318,19 +385,25 @@
     var width = els.board.clientWidth;
     var height = els.board.clientHeight;
     var level = LEVELS[index];
+    var minSep = level.dense ? MIN_SEPARATION_DENSE : MIN_SEPARATION;
+    session.dotSize = level.dense ? DOT_SIZE_DENSE : DOT_SIZE;
     var seed = (Date.now() ^ (index * 2654435761) ^ Math.floor(Math.random() * 4294967295)) >>> 0;
-    var points = generatePositions(levelLabels(level.kind).length, width, height, seed, MIN_SEPARATION);
+    var labels = levelLabels(level.kind);
+    var points = generatePositions(labels.length, width, height, seed, minSep);
 
     session.level = index;
-    session.labels = levelLabels(level.kind);
+    session.labels = labels;
     session.points = points.map(function (p) {
       return { fx: p.x / width, fy: p.y / height };
     });
     session.expected = 0;
     session.lastPoint = null;
+    session.lastTapAt = 0;
+    session.wrong = 0;
+    session.longPauses = 0;
     session.locked = false;
 
-    els.hint.textContent = level.hint;
+    els.hint.textContent = level.title + " — " + level.hint;
     els.donePanel.hidden = true;
     renderLevel();
     updateBadges();
@@ -338,55 +411,56 @@
 
   function completeLevel() {
     session.locked = true;
-    if (session.level + 1 < LEVELS.length) {
-      els.donePanel.hidden = false;
+    var stars = 1;
+    if (session.wrong === 0) stars = 2;
+    if (session.wrong === 0 && session.longPauses === 0) stars = 3;
+    els.levelStars.innerHTML = "";
+    for (var i = 0; i < 3; i++) {
+      els.levelStars.appendChild(makeStar(i < stars));
+    }
+    var doneCount = loadProgress();
+    if (session.level + 1 > doneCount) {
+      saveProgress(session.level + 1);
+    }
+    if (session.level + 1 >= LEVELS.length) {
+      els.nextBtn.textContent = "پایان";
     } else {
-      showEnd();
+      els.nextBtn.textContent = "مسیر بعدی";
     }
+    els.donePanel.hidden = false;
   }
 
-  function loadBest() {
-    try {
-      var v = window.localStorage.getItem(BEST_KEY);
-      return v === null ? null : Number(v);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function saveBest(value) {
-    try {
-      window.localStorage.setItem(BEST_KEY, String(value));
-    } catch (e) {
-      /* حالت مرورگر بدون localStorage — بی‌اثر */
-    }
-  }
-
-  function showEnd() {
-    els.endSummary.textContent =
-      "در مجموع " + faNum(session.wrong) + " لمس اشتباه";
-    var best = loadBest();
-    if (best === null || session.wrong < best) {
-      best = session.wrong;
-      saveBest(best);
-    }
-    els.endBest.textContent = "کمترین خطای این دستگاه: " + faNum(best);
-    els.endPanel.hidden = false;
-  }
-
-  function newSession() {
-    session.wrong = 0;
-    els.endPanel.hidden = true;
-    startLevel(0);
-  }
-
-  /* ---------- رویدادها و شروع ---------- */
-
-  els.nextBtn.addEventListener("click", function () {
+  function gotoNextLevel() {
     els.donePanel.hidden = true;
+    if (session.level + 1 >= LEVELS.length) {
+      showFinish();
+      return;
+    }
     startLevel(session.level + 1);
+  }
+
+  function showFinish() {
+    renderMap(els.mapFinish, LEVELS.length, -1);
+    els.finishScreen.hidden = false;
+  }
+
+  function beginRun(startIndex) {
+    session.wrong = 0;
+    session.longPauses = 0;
+    session.labels = [];
+    els.donePanel.hidden = true;
+    els.finishScreen.hidden = true;
+    els.openScreen.hidden = true;
+    startLevel(startIndex);
+  }
+
+  els.nextBtn.addEventListener("click", gotoNextLevel);
+  els.startBtn.addEventListener("click", function () {
+    beginRun(Math.min(loadProgress(), LEVELS.length - 1));
   });
-  els.againBtn.addEventListener("click", newSession);
+  els.againBtn.addEventListener("click", function () {
+    beginRun(0);
+  });
 
   var resizeTimer = null;
   window.addEventListener("resize", function () {
@@ -394,5 +468,5 @@
     resizeTimer = window.setTimeout(repositionAll, 150);
   });
 
-  newSession();
+  renderMap(els.mapOpen, loadProgress(), Math.min(loadProgress(), LEVELS.length - 1));
 })();

@@ -1,8 +1,3 @@
-/* مسیر پیوند (trail-fa) — مرکز جامع سنجش
- * لایهٔ نمایش پورت مفهومی plugin-trail-making (MIT) برای صفحهٔ استاتیک.
- * قواعد CSP: هیچ فونت/تصویر/اسکریپت بیرونی؛ فونت وزیرمتن از همان مبدا.
- */
-
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -78,6 +73,7 @@ button {
   color: #fff;
   border-radius: 14px;
   padding: 13px 34px;
+  min-height: 52px;
   font-size: 19px;
   font-weight: 800;
 }
@@ -87,7 +83,6 @@ button {
   outline-offset: 2px;
 }
 
-/* بورد فیزیکی با مختصات مطلق — جهت چپ‌به‌راست مثل الگوی عددخانه */
 .trail-board {
   position: relative;
   height: clamp(420px, 60vh, 560px);
@@ -184,6 +179,18 @@ button {
 
 .panel .primary-btn {
   margin-top: 10px;
+}
+
+.star-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.star-row svg {
+  width: 30px;
+  height: 30px;
 }
 
 .game-explanation {

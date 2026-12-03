@@ -1,8 +1,3 @@
-/* برج برنامه‌ریزی (tower-fa) — مرکز جامع سنجش
- * لایهٔ نمایش پورت مفهومی plugin-tower-of-london (MIT) برای صفحهٔ استاتیک.
- * قواعد CSP: هیچ فونت/تصویر/اسکریپت بیرونی؛ فونت وزیرمتن از همان مبدا.
- */
-
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -78,6 +73,7 @@ button {
   color: #3c5878;
   border-radius: 999px;
   padding: 8px 18px;
+  min-height: 48px;
   font-size: 16px;
   font-weight: 700;
 }
@@ -88,6 +84,7 @@ button {
   color: #fff;
   border-radius: 14px;
   padding: 13px 34px;
+  min-height: 52px;
   font-size: 19px;
   font-weight: 800;
 }
@@ -109,7 +106,6 @@ button {
   margin: 0 4px 8px;
 }
 
-/* بورد فیزیکی با مختصات ثابت — جهت چپ‌به‌راست مثل الگوی عددخانه */
 .board {
   position: relative;
   height: 224px;
@@ -222,6 +218,39 @@ button {
 @keyframes solved-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.level-panel {
+  margin: 16px 0 8px;
+  background: #fff;
+  border: 1.5px solid #d9e1ec;
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+}
+
+.level-panel h2 {
+  margin: 4px 0 10px;
+  font-size: 23px;
+  color: #233850;
+}
+
+.level-panel p {
+  margin: 6px 0;
+  font-size: 17px;
+  color: #3c5878;
+}
+
+.star-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.star-row svg {
+  width: 30px;
+  height: 30px;
 }
 
 .end-panel {
