@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>عددخانه — مرکز جامع سنجش</title>
+
+  <link href="style/main.css" rel="stylesheet" type="text/css">
+  <link href="style/fa.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+    <div class="heading">
+      <h1 class="title">عددخانه</h1>
+      <div class="scores-container">
+        <div class="score-container">۰</div>
+        <div class="best-container">۰</div>
+      </div>
+    </div>
+
+    <div class="above-game">
+      <p class="game-intro">کاشی‌های هم‌عدد را به هم برسان و کاشی <strong>۲۰۴۸</strong> را بساز.</p>
+      <a class="restart-button">صفحهٔ تازه</a>
+    </div>
+
+    <div class="game-container">
+      <div class="game-message">
+        <p></p>
+        <div class="lower">
+          <a class="keep-playing-button">ادامه بده</a>
+          <a class="retry-button">از نو</a>
+        </div>
+      </div>
+
+      <div class="grid-container">
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+      </div>
+
+      <div class="tile-container">
+      </div>
+    </div>
+
+    <p class="game-explanation">
+      <strong class="important">راهنما:</strong> با کشیدن انگشت روی صفحه (یا کلیدهای جهت‌دار روی رایانه) کاشی‌ها را حرکت بده. وقتی دو کاشی هم‌عدد کنار هم قرار بگیرند، در هم ادغام می‌شوند و یک کاشی با عدد بزرگ‌تر می‌سازند. در این بازی تایمر نیست؛ با آرامش و دقت کار کن.
+    </p>
+    <hr>
+    <p>
+      این صفحه، برگردان فارسیِ بازی متن‌باز <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noopener">«۲۰۴۸» ساختهٔ گابریله چیرولی</a> است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که برای کاربرد در جلسه‌های درمان مرکز، با اعداد فارسی و چیدمان راست‌به‌چپ و هم‌رنگ قواعد بازی‌های درمانی سایت تنظیم شده است.
+    </p>
+  </div>
+
+  <script src="js/bind_polyfill.js"></script>
+  <script src="js/classlist_polyfill.js"></script>
+  <script src="js/animframe_polyfill.js"></script>
+  <script src="js/keyboard_input_manager.js"></script>
+  <script src="js/html_actuator.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/tile.js"></script>
+  <script src="js/local_storage_manager.js"></script>
+  <script src="js/game_manager.js"></script>
+  <script src="js/application.js"></script>
+</body>
+</html>

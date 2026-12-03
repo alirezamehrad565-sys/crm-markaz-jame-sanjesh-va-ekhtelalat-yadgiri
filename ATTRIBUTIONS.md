@@ -35,3 +35,37 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+---
+
+## gabrielecirulli/2048 — عددخانه (اولین بازی کپی‌شدهٔ سطح صفر)
+
+- **مخزن:** https://github.com/gabrielecirulli/2048 — نسخهٔ رسمی بازی ۲۰۴۸ ساختهٔ گابریله چیرولی (JavaScript خالص، بدون وابستگی، بدون گام build)
+- **مبنای کپی:** SHA `478b6ec346e3787f589e4af751378d06ded4cbbc` (سر شاخهٔ main، راستی‌آزمایی ۲۰۲۶-۱۲-۰۴ از طریق GitHub API) — برخلاف schulte، این‌بار **کد عیناً منتقل شده است**: هشت فایل `js/*.js` بدون تغییر + `style/main.css` فقط با حذف `@import` فونت بیرونی
+- **مصرف در:** `public/arcade/2048-fa/` («عددخانه») — برگردان فارسی RTL با اعداد فارسی، بن‌بست خنثی به‌جای پیام شکست، کلیدهای فضانام‌گذاری‌شدهٔ localStorage، لایهٔ روی‌نویسی `style/fa.css` (فونت Vazirmatn همان‌مبدا، جابه‌جایی floatها، `direction: ltr` برای بورد فیزیکی، احترام به `prefers-reduced-motion`)
+- **پروندهٔ نگاشت:** `docs/provenance/arcade-2048fa-source.md`
+- **لایسنس (رونوشت از LICENSE.txt ریشهٔ مخزن — عیناً در `public/arcade/2048-fa/LICENSE.txt` نیز موجود):**
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2014 Gabriele Cirulli
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
