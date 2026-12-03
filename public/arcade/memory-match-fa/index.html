@@ -36,14 +36,23 @@
       </div>
       <p class="open-kicker">مرحلهٔ امروز</p>
       <h2 class="open-title">جفت‌یاب چهره‌ها</h2>
-      <p class="open-hint">کارت‌ها را برگردان و جفت‌ها را پیدا کن. اول فقط چهره‌ها، بعد چهره و نام، و در مرحله‌های آخر چهره با نام و شغل؛ وقتی دو کارت همسان نباشند، دوباره برگردند تا با آرامش نگاهشان کنی و جای چهره‌ها را به یاد بسپاری.</p>
+      <p class="open-hint">کارت‌ها را برگردان و جفتِ هر چهره را پیدا کن؛ اول فقط چهره‌ها، بعد چهره و نام، و در مرحله‌های آخر چهره با نام و شغل.</p>
       <div class="map-dots" id="mm-dots" aria-hidden="true"></div>
       <span class="dots-sr" id="dots-sr"></span>
-      <button type="button" class="btn primary start-btn" id="start-btn">شروع کن</button>
+      <button type="button" class="btn primary start-btn" id="start-btn">شروع</button>
+    </section>
+
+    <section class="panel" id="panel-learn" hidden>
+      <h2 id="learn-title"></h2>
+      <p class="learn-hint">این چهره‌ها را با نام‌هایشان خوب نگاه کن و به یاد بسپار؛ با زدن دکمهٔ پایین، همهٔ کارت‌ها پوشیده می‌شوند.</p>
+      <div class="learn-grid" id="learn-grid"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="learn-start-btn">بریم سراغ کارت‌ها</button>
+      </div>
     </section>
 
     <section class="panel" id="panel-board" hidden>
-      <p>هر کارت را یک‌بار لمس کن؛ بعد از کارتِ دوم، جفتش را در یادت بیاب.</p>
+      <p id="board-hint"></p>
       <div class="board-wrap">
         <div class="board" id="board"></div>
       </div>
@@ -70,7 +79,7 @@
       <p>
         این صفحه، معادل ماژول «حافظهٔ چهره» (GESI) در RehaCom است؛ مکانیک برگرداندن کارت، مقایسه و شمارش جفت از بازی متن‌باز
         <a href="https://github.com/JitenRajpurohit/Memory-Matching-Game" target="_blank" rel="noopener">Memory Matching Game</a>
-        (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) الگو گرفته و همهٔ چهره‌های روی کارت‌ها وکتورهای سادهٔ خودِ مرکز هستند. نردبان سه‌فازی GESI یعنی فقط چهره، سپس چهره و نام، و سرانجام چهره و نام و شغل، در شش مرحله پیاده شده است. هیچ تصویر، فونت یا داده‌ای از بیرون بارگیری نمی‌شود.
+        (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) الگو گرفته و همهٔ چهره‌های روی کارت‌ها وکتورهای سادهٔ خودِ مرکز هستند. نردبان سه‌فازی GESI یعنی فقط چهره، سپس چهره و نام، و سرانجام چهره و نام و شغل، در شش مرحله پیاده شده است؛ در فازهای دو و سه، پیش از بازی، جفتِ چهره و نام برای یادگیری نشان داده می‌شود. هیچ تصویر، فونت یا داده‌ای از بیرون بارگیری نمی‌شود.
       </p>
     </footer>
 

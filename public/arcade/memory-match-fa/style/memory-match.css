@@ -1,8 +1,3 @@
-/*
- * جفت‌یاب چهره‌ها — لایهٔ نمایش
- * قواعد: چیدمان کارت‌ها فقط با CSS grid (بدون position:absolute)،
- * کارت ≥۹۶px، بدون hover، بدون کیبورد، احترام به prefers-reduced-motion.
- */
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -35,7 +30,10 @@ body {
   margin: 0 auto;
 }
 
-/* ---------- سربرگ ---------- */
+:focus-visible {
+  outline: 3px solid #153E50;
+  outline-offset: 2px;
+}
 
 header {
   display: flex;
@@ -64,8 +62,6 @@ h1 {
   color: #575F66;
 }
 
-/* ---------- پنل‌ها ---------- */
-
 .panel {
   background: #FFFDF8;
   border: 1px solid #D0CABB;
@@ -78,45 +74,6 @@ h1 {
   margin: 8px 0;
   color: #3C444B;
 }
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.level-btn {
-  font-family: inherit;
-  font-size: 1.15rem;
-  min-height: 88px;
-  border-radius: 16px;
-  border: 1px solid #D0CABB;
-  background: #F7F3EA;
-  color: #171B20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-
-.level-btn strong {
-  font-size: 1.3rem;
-}
-
-.level-btn span {
-  font-size: 0.95rem;
-  color: #575F66;
-}
-
-.level-btn:active {
-  background: #E4F1FA;
-}
-
-/* ---------- تختهٔ بازی ---------- */
 
 .board-wrap {
   overflow-x: auto;
@@ -131,10 +88,6 @@ h1 {
 
 .board[data-cols="4"] {
   grid-template-columns: repeat(4, minmax(96px, 118px));
-}
-
-.board[data-cols="5"] {
-  grid-template-columns: repeat(5, minmax(96px, 118px));
 }
 
 .card {
@@ -191,8 +144,6 @@ h1 {
   box-shadow: inset 0 0 0 4px #A9C7B2;
 }
 
-/* ---------- پنل پایان ---------- */
-
 .end-panel {
   text-align: center;
 }
@@ -239,8 +190,6 @@ h1 {
   filter: brightness(0.96);
 }
 
-/* ---------- پانویس ---------- */
-
 footer {
   margin-top: 22px;
   border-top: 1px solid #D0CABB;
@@ -252,8 +201,6 @@ footer {
 footer a {
   color: #0D72A8;
 }
-
-/* ---------- کارت برچسب (فازهای دو و سه) ---------- */
 
 .label-face {
   display: flex;
@@ -283,7 +230,49 @@ footer a {
   padding-top: 6px;
 }
 
-/* ---------- کارت آغاز و نقشهٔ مراحل (پوستهٔ کودک) ---------- */
+.learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 14px 0 4px;
+}
+
+.learn-pair {
+  background: #FDF8EC;
+  border: 1px solid #E3D7C2;
+  border-radius: 16px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.learn-face {
+  display: flex;
+  justify-content: center;
+}
+
+.learn-face svg {
+  width: 84px;
+  height: auto;
+}
+
+.learn-name {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #171B20;
+}
+
+.learn-job {
+  font-size: 0.95rem;
+  color: #575F66;
+}
+
+.learn-hint {
+  color: #575F66;
+}
 
 .open-panel {
   text-align: center;
@@ -405,8 +394,6 @@ footer a {
   color: #171B20;
 }
 
-/* ---------- چیدمان افقی و عمودی ---------- */
-
 @media (orientation: landscape) and (max-height: 560px) {
   .open-hero svg {
     width: 96px;
@@ -434,8 +421,28 @@ footer a {
     min-height: 52px;
   }
 
-  .board[data-cols="4"] {
-    grid-template-columns: repeat(4, minmax(84px, 104px));
+  .board[data-cards="12"] {
+    grid-template-columns: repeat(6, minmax(72px, 92px));
+  }
+
+  .board[data-cards="16"] {
+    grid-template-columns: repeat(8, minmax(64px, 92px));
+  }
+
+  .label-name {
+    font-size: 1.1rem;
+  }
+
+  .label-job {
+    font-size: 0.9rem;
+  }
+
+  .learn-grid {
+    grid-template-columns: repeat(4, minmax(96px, 1fr));
+  }
+
+  .learn-face svg {
+    width: 64px;
   }
 }
 
@@ -454,8 +461,6 @@ footer a {
     font-size: 0.95rem;
   }
 }
-
-/* ---------- احترام به کاهش حرکت ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .card-inner {

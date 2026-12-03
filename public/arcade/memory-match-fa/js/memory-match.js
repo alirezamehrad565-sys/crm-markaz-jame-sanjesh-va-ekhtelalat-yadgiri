@@ -1,25 +1,5 @@
-/*
- * جفت‌یاب چهره‌ها — public/arcade/memory-match-fa
- * خط تولید «کپی-اول» بازی‌های درمانی مرکز جامع سنجش (سطح صفر)
- * معادل بالینی: ماژول GESI — Physiognomic Memory (RehaCom، دستهٔ حافظه)
- *
- * مبنای مکانیک (کپی-اول): JitenRajpurohit/Memory-Matching-Game — لایسنس MIT
- *   فایل gameScript.js از سر شاخهٔ main (راستی‌آزمایی لایسنس: LICENSE ریشهٔ مخزن،
- *   Copyright (c) 2025 Vector Static). پورت‌شده به DOM خالص:
- *   ماشین وضعیت برگشت (turn 0/1/2)، جلوگیری از لمس پیاپی، مقایسهٔ دو کارتِ
- *   برگشته، برگرداندن کارت‌های ناهمسان پس از تأخیر، علامت‌گذاری جفت‌های
- *   همسان، شمارندهٔ برگشت (moves در مبنا) و بُر زدن فیسر–یتس (عیناً از مبنا).
- * نردبان سه‌فازی GESI مطابق سند نردبان سختی: فاز یک فقط چهره (سطح ۱ و ۲)،
- *   فاز دو چهره+نام (سطح ۳ و ۴)، فاز سه چهره+نام+شغل (سطح ۵ و ۶)؛ در فازهای
- *   دو و سه جفت هر چهره با کارت برچسب فارسی آن ساخته می‌شود.
- * تفاوت‌ها: بدون jQuery، بدون تایمر مرئی، بدون ایموجی (چهره‌های SVG محلی)،
- *   اعداد فارسی با faNum، بهترینِ دستگاه با کلید پیشونددار memory-match-fa-*،
- *   پیام پایان خنثی مثبت.
- */
 (function () {
   'use strict';
-
-  /* ---------- ابزارهای پایه ---------- */
 
   function faNum(value) {
     var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
@@ -42,15 +22,13 @@
     try {
       window.localStorage.setItem(NS + key, String(value));
     } catch (e) {
-      /* حافظهٔ محلی همیشه در دسترس نیست؛ بازی بدون آن هم کامل می‌ماند */
+      return;
     }
   }
 
   function byId(id) {
     return document.getElementById(id);
   }
-
-  /* ---------- سازندهٔ چهره‌های وکتور (همهٔ تصاویر همین‌جا تولید می‌شوند) ---------- */
 
   function circ(cx, cy, r, fill, extra) {
     return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + fill + '"' + (extra || '') + '/>';
@@ -82,11 +60,6 @@
       circ(79, 56, 10, hair) + circ(33, 66, 8.5, hair) + circ(87, 66, 8.5, hair);
   }
 
-  /*
-   * دوازده چهرهٔ ساده و متمایز؛ تشخیص هر چهره از دیگری با دو یا بیش از دو
-   * نشانه (رنگ پوست، مدل و رنگ مو، عینک، کلاه، ریش، سبیل، گیس‌بافت، روسری،
-   * کک‌ومک، گوشواره) انجام می‌شود. رنگ‌ها نرم و بدون لبهٔ تند.
-   */
   var FACES = [
     { bg: '#E4F1FA', skin: '#F6D7B8', shade: '#D9A878', hair: '#6B4A2F', style: 'short', blush: true },
     { bg: '#E7F3E7', skin: '#F3CFA6', shade: '#D6A271', hair: '#2E2A28', hairDark: '#4A423E', style: 'long', earrings: true, openMouth: true },
@@ -102,7 +75,6 @@
     { bg: '#EFE9DC', skin: '#D9A066', shade: '#B9834B', hair: '#2E2A28', hairDark: '#4A423E', style: 'short', mustache: true, mustacheColor: '#2E2A28' }
   ];
 
-  /* نام و شغل هر چهره برای فازهای دو و سه نردبان GESI */
   var NAMES = ['پویا', 'شیرین', 'سامان', 'مهتاب', 'کاوه', 'گلنار', 'بهرام', 'پرستو', 'جمشید', 'شیدا', 'بردیا', 'هومن'];
   var JOBS = ['نقاش', 'معلم', 'خلبان', 'پزشک', 'نانوا', 'گل‌فروش', 'نجار', 'خیاط', 'باغبان', 'کتاب‌دار', 'آشپز', 'ماهیگیر'];
 
@@ -110,24 +82,14 @@
     var parts = [];
     parts.push('<svg viewBox="0 0 120 150" aria-hidden="true" focusable="false">');
     parts.push('<rect x="3" y="3" width="114" height="144" rx="20" fill="' + f.bg + '"/>');
-
-    /* لایه‌های پشت صورت */
     if (f.style === 'long') parts.push(pathShape(LONG_BACK, f.hair));
     if (f.style === 'hijab') parts.push(pathShape(HIJAB_BASE, f.hijab));
-
-    /* گوش‌ها فقط برای مدل‌هایی که گوش دیده می‌شود */
     if (f.style !== 'long' && f.style !== 'hijab') {
       parts.push(circ(30, 82, 6.5, f.skin) + circ(90, 82, 6.5, f.skin));
     }
-
-    /* گیس‌بافت‌های دو طرف، پشت صورت */
     if (f.style === 'pigtails') parts.push(circ(24, 68, 12, f.hair) + circ(96, 68, 12, f.hair));
-
-    /* صورت */
     if (f.style === 'hijab') parts.push(ell(60, 82, 26, 29, f.skin));
     else parts.push(ell(60, 80, 30, 33, f.skin));
-
-    /* مدل مو یا روسری */
     if (f.style === 'short') parts.push(pathShape(HAIR_CAP, f.hair));
     if (f.style === 'bun') parts.push(pathShape(HAIR_CAP, f.hair) + circ(60, 36, 11, f.hair));
     if (f.style === 'long') parts.push(pathShape(HAIR_FRONT_LONG, f.hair));
@@ -136,8 +98,6 @@
     if (f.style === 'fringe') parts.push(ell(38, 66, 8, 6.5, f.hair) + ell(82, 66, 8, 6.5, f.hair));
     if (f.style === 'pigtails') parts.push(pathShape(HAIR_CAP, f.hair));
     if (f.style === 'hijab') parts.push(pathShape(HIJAB_BAND, f.hijabDark));
-
-    /* کلاه (کلاه‌کاپ یا کلاه بافت با پم‌پم) */
     if (f.hat) {
       if (f.beanie) {
         parts.push(pathShape(BEANIE_TOP, f.hat));
@@ -148,19 +108,14 @@
         parts.push('<rect x="22" y="55" width="76" height="9" rx="4.5" fill="' + f.hatDark + '"/>');
       }
     }
-
-    /* اجزای چهرهٔ همهٔ کارت‌ها */
     parts.push(strokeShape('M44 68 Q50 64.5 56 68', f.hairDark || '#3A3230', 2.6));
     parts.push(strokeShape('M64 68 Q70 64.5 76 68', f.hairDark || '#3A3230', 2.6));
     parts.push(circ(50, 77, 3.4, '#3A3230') + circ(70, 77, 3.4, '#3A3230'));
     parts.push(strokeShape('M60 79 Q56.5 85 60 86.5', f.shade, 2.4));
-
     if (f.beard) parts.push(pathShape(BEARD, f.hair));
     if (f.mustache) parts.push(pathShape('M50 91 Q60 84.5 70 91 Q60 94.5 50 91 Z', f.mustacheColor || f.hair));
-
     if (f.openMouth) parts.push(pathShape('M52 93 Q60 103 68 93 Z', '#8C4A3C'));
     else parts.push(strokeShape('M52 ' + (f.mustache ? 96 : 94) + ' Q60 ' + (f.mustache ? 102 : 100) + ' 68 ' + (f.mustache ? 96 : 94), '#8C4A3C', 3));
-
     if (f.glasses) {
       parts.push(
         '<circle cx="50" cy="77" r="9" fill="rgba(255,255,255,0.35)" stroke="#47566B" stroke-width="2.5"/>' +
@@ -170,7 +125,6 @@
         strokeShape('M79 77 L89 80', '#47566B', 2.5)
       );
     }
-
     if (f.blush) parts.push(ell(40, 88, 4.5, 3, '#F2A9A0', ' opacity="0.55"') + ell(80, 88, 4.5, 3, '#F2A9A0', ' opacity="0.55"'));
     if (f.freckles) {
       parts.push(
@@ -179,7 +133,6 @@
       );
     }
     if (f.earrings) parts.push(circ(33, 90, 2.6, '#D89428') + circ(87, 90, 2.6, '#D89428'));
-
     parts.push('</svg>');
     return parts.join('');
   }
@@ -194,7 +147,6 @@
       '</svg>';
   }
 
-  /* کارت برچسب (فازهای دو و سه): نام و در فاز سه، شغل هم روی کارت می‌آید */
   function labelCardHTML(faceIndex, withJob) {
     var jobLine = withJob
       ? '<span class="label-job">' + JOBS[faceIndex] + '</span>'
@@ -204,8 +156,6 @@
       jobLine +
       '</span>';
   }
-
-  /* ---------- پیکربندی سطوح (نردبان سه‌فازی GESI) ---------- */
 
   var PHASE_FA = { 1: 'فقط چهره', 2: 'چهره و نام', 3: 'چهره، نام و شغل' };
 
@@ -219,13 +169,20 @@
   ];
 
   var LEVEL_COUNT = LEVELS.length;
-  var PROGRESS_KEY = 'level'; /* با پیشوند NS → memory-match-fa-level */
+  var PROGRESS_KEY = 'level';
 
-  /* ---------- وضعیت بازی (پورت ماشین وضعیت gameScript.js) ---------- */
+  var BOARD_HINT = {
+    1: 'دو کارتِ هم‌چهره جفت‌اند؛ جای چهره‌ها را به یاد بسپار.',
+    2: 'هر چهره با کارتِ نام خودش جفت است؛ نام‌ها را از یادت پیدا کن.',
+    3: 'هر چهره با کارتِ نام و شغل خودش جفت است؛ هر سه را به یاد بسپار.'
+  };
+
+  var LEARN_TITLE = { 2: 'یاد بگیر: چهره و نام', 3: 'یاد بگیر: چهره، نام و شغل' };
 
   var state = {
     level: 0,
-    turn: 0,          /* ۰: بی‌کار، ۱: یک کارت برگشته، ۲: دو کارت در جریان */
+    picked: [],
+    turn: 0,
     firstCard: null,
     firstPair: null,
     pairsLeft: 0,
@@ -237,7 +194,6 @@
     while (state.timers.length) clearTimeout(state.timers.pop());
   }
 
-  /* بُر زدن فیسر–یتس — پورت عیناً از gameScript.js */
   function shuffle(items) {
     var tmp, c, p = items.length;
     if (p) while (--p) {
@@ -249,17 +205,15 @@
     return items;
   }
 
-  /* ---------- نقشهٔ مراحل (نقطه‌های پیشرفت) ---------- */
-
   function renderDots() {
     var rows = [byId('mm-dots'), byId('mm-end-dots')];
+    var done = Number(storeGet(PROGRESS_KEY) || 0);
     for (var r = 0; r < rows.length; r++) {
       if (!rows[r]) continue;
       rows[r].innerHTML = '';
       for (var i = 0; i < LEVEL_COUNT; i++) {
         var dot = document.createElement('span');
         dot.className = 'map-dot';
-        var done = Number(storeGet(PROGRESS_KEY) || 0);
         if (i < done) {
           dot.classList.add('map-dot--done');
         } else if (i === Math.min(done, LEVEL_COUNT - 1)) {
@@ -273,9 +227,8 @@
     }
     var sr = byId('dots-sr');
     if (sr) {
-      var done2 = Number(storeGet(PROGRESS_KEY) || 0);
       sr.textContent = 'مرحلهٔ ' +
-        faNum(Math.min(done2, LEVEL_COUNT - 1) + 1) +
+        faNum(Math.min(done, LEVEL_COUNT - 1) + 1) +
         ' از ' + faNum(LEVEL_COUNT);
     }
   }
@@ -283,8 +236,6 @@
   function progressDone() {
     return Number(storeGet(PROGRESS_KEY) || 0);
   }
-
-  /* ---------- ساخت تخته ---------- */
 
   function makeCard(pairId, kind, innerHTML, ariaLabel) {
     var card = document.createElement('button');
@@ -306,20 +257,17 @@
     var board = byId('board');
     board.innerHTML = '';
     board.setAttribute('data-cols', String(level.cols));
+    board.setAttribute('data-cards', String(level.pairs * 2));
 
-    var picked = shuffle(FACES.map(function (f, i) { return i; })).slice(0, level.pairs);
     var deck = [];
-
     if (level.phase === 1) {
-      /* فاز یک: جفت دو کارتِ چهرهٔ یکسان */
-      picked.forEach(function (faceIndex) {
+      state.picked.forEach(function (faceIndex) {
         var faceHTML = faceSVG(FACES[faceIndex]);
         deck.push(makeCard(faceIndex, 'face', faceHTML, 'کارت چهره'));
         deck.push(makeCard(faceIndex, 'face', faceHTML, 'کارت چهره'));
       });
     } else {
-      /* فازهای دو و سه: جفتِ چهره با کارت نام (و در فاز سه، شغل) */
-      picked.forEach(function (faceIndex) {
+      state.picked.forEach(function (faceIndex) {
         deck.push(makeCard(faceIndex, 'face', faceSVG(FACES[faceIndex]), 'کارت چهره'));
         deck.push(makeCard(faceIndex, 'label', labelCardHTML(faceIndex, level.phase === 3), 'کارت نام'));
       });
@@ -330,13 +278,16 @@
     });
   }
 
-  /* پورت change(x) از gameScript.js با تأخیرهای کودک‌پسند (۷۵۰/۹۰۰ میلی‌ثانیه) */
+  function shownAria(kind) {
+    return kind === 'label' ? 'نام پیدا شد' : 'چهره پیدا شد';
+  }
+
   function onCardTap(card) {
     if (state.turn === 2) return;
     if (card.classList.contains('matched') || card === state.firstCard) return;
 
     card.classList.add('flipped');
-    card.setAttribute('aria-label', card.dataset.kind === 'label' ? 'کارت نام پیدای کارت' : 'چهرهٔ پیدای کارت');
+    card.setAttribute('aria-label', shownAria(card.dataset.kind));
 
     if (state.turn === 0) {
       state.turn = 1;
@@ -345,7 +296,6 @@
       return;
     }
 
-    /* برگشت دوم: مقایسهٔ شناسهٔ جفت */
     state.turn = 2;
     var first = state.firstCard;
 
@@ -359,8 +309,8 @@
       state.timers.push(setTimeout(function () {
         first.classList.remove('flipped');
         card.classList.remove('flipped');
-        first.setAttribute('aria-label', first.dataset.kind === 'label' ? 'کارت نام پوشیده' : 'کارت پوشیده');
-        card.setAttribute('aria-label', card.dataset.kind === 'label' ? 'کارت نام پوشیده' : 'کارت پوشیده');
+        first.setAttribute('aria-label', 'کارت پوشیده');
+        card.setAttribute('aria-label', 'کارت پوشیده');
       }, 750));
     }
 
@@ -402,10 +352,36 @@
       ' — ' + level.title + ' (' + PHASE_FA[level.phase] + ')';
   }
 
+  function renderLearn(level) {
+    byId('learn-title').textContent = LEARN_TITLE[level.phase];
+    var grid = byId('learn-grid');
+    grid.innerHTML = '';
+    state.picked.forEach(function (faceIndex) {
+      var item = document.createElement('div');
+      item.className = 'learn-pair';
+      item.innerHTML =
+        '<span class="learn-face">' + faceSVG(FACES[faceIndex]) + '</span>' +
+        '<span class="learn-name">' + NAMES[faceIndex] + '</span>' +
+        (level.phase === 3 ? '<span class="learn-job">' + JOBS[faceIndex] + '</span>' : '');
+      grid.appendChild(item);
+    });
+  }
+
+  function startBoard() {
+    var level = LEVELS[state.level];
+    buildBoard(level);
+    byId('board-hint').textContent = BOARD_HINT[level.phase];
+    byId('panel-open').hidden = true;
+    byId('panel-learn').hidden = true;
+    byId('panel-end').hidden = true;
+    byId('panel-board').hidden = false;
+  }
+
   function startLevel(levelIndex) {
     clearTimers();
     var level = LEVELS[levelIndex];
     state.level = levelIndex;
+    state.picked = shuffle(FACES.map(function (f, i) { return i; })).slice(0, level.pairs);
     state.turn = 0;
     state.firstCard = null;
     state.firstPair = null;
@@ -415,10 +391,15 @@
     renderFlips();
     updateChips();
     showBest(levelIndex);
-    buildBoard(level);
     byId('panel-open').hidden = true;
     byId('panel-end').hidden = true;
-    byId('panel-board').hidden = false;
+    byId('panel-board').hidden = true;
+    if (level.phase === 1) {
+      startBoard();
+    } else {
+      renderLearn(level);
+      byId('panel-learn').hidden = false;
+    }
   }
 
   function endGame() {
@@ -450,15 +431,15 @@
     renderDots();
     byId('panel-end').hidden = true;
     byId('panel-board').hidden = true;
+    byId('panel-learn').hidden = true;
     byId('panel-open').hidden = false;
   }
-
-  /* ---------- راه‌اندازی ---------- */
 
   function init() {
     byId('start-btn').addEventListener('click', function () {
       startLevel(Math.min(progressDone(), LEVEL_COUNT - 1));
     });
+    byId('learn-start-btn').addEventListener('click', startBoard);
     byId('next-btn').addEventListener('click', function () {
       startLevel(state.level + 1);
     });
