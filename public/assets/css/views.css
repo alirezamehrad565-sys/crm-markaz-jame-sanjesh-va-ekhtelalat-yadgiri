@@ -4523,25 +4523,20 @@ body.cb-printing #cb-print-root { display: block; }
 .profile-id { margin-top: var(--sp-2); }
 .story-rail { display: flex; gap: var(--sp-2); flex-wrap: wrap; padding-bottom: var(--sp-2); border-bottom: 1px dashed var(--border); }
 .story-rail__step.is-active { box-shadow: inset 0 0 0 1.5px var(--primary); }
-.story-records { margin-top: var(--sp-3); }
-.story-records-toggle { margin-top: var(--sp-3); }
 .rx-games-sep {
   display: flex; align-items: center; gap: var(--sp-2); font-weight: 600;
   border-top: 1px dashed var(--border); margin-top: var(--sp-4); padding-top: var(--sp-4);
 }
 
 .cell-rownum { color: var(--text-3); font-size: var(--fs-xs); width: 44px; white-space: nowrap; }
-/* رنگ ردیف = درمانگرِ مسئول پرونده — کلاس hue از hueClass روی tr می‌آید */
-.students-table tbody tr[class*='hue-'] > td { background: var(--appt-soft); }
-.students-table tbody tr[class*='hue-'] > td:hover { background: var(--appt-soft); }
+/* رنگ ردیف = درمانگرِ مسئول پرونده — کلاس hue از hueClass روی tr می‌آید؛ پس‌زمینه روی خود ردیف است تا در کارت‌های موبایل هم کل کارت را بپوشاند */
+.students-table tbody tr[class*='hue-'] { background: var(--appt-soft); }
+.students-table tbody tr[class*='hue-'] > td { background: transparent; }
 .students-table tbody tr[class*='hue-'] .cell-rownum { color: var(--appt-strong); font-weight: 700; }
 .toolbar__filters { display: contents; }
-.toolbar__filters-toggle { display: none; }
 @media (max-width: 640px) {
   .profile-head { border-radius: var(--radius-md); }
   .profile-head__actions .btn--sm, .profile-head__actions .btn { flex: 1 1 auto; }
-  .toolbar__filters-toggle { display: inline-flex; min-height: 44px; }
-  .toolbar__filters { display: none; flex-direction: column; gap: var(--sp-2); width: 100%; }
-  .toolbar__filters.is-open { display: flex; }
-  .toolbar__filters .select, .toolbar__filters .dd { width: 100%; }
+  .toolbar__filters { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; }
+  .toolbar__filters .select, .toolbar__filters .dd, .toolbar__filters .staff-chips { width: 100%; }
 }

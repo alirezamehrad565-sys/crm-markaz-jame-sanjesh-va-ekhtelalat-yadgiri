@@ -54,16 +54,15 @@ export const TIMELINE_PHASE_META = {
   assessment: { label: 'ارزیابی', icon: 'clip' },
   plan: { label: 'طرح درمان', icon: 'target' },
   treatment: { label: 'دورهٔ درمان', icon: 'calendar' },
-  review: { label: 'بازسنجی و تصمیم', icon: 'refresh' },
-  scattered: { label: 'ثبت‌های پراکنده', icon: 'clock' }
+  review: { label: 'بازسنجی و تصمیم', icon: 'refresh' }
 };
 const chapterLabelOf = (ch) => {
-  const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
+  const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.screening;
   return ch.phase === 'treatment' && (ch.run ?? 1) > 1 ? `${meta.label} ${fa(ch.run)}` : meta.label;
 };
 
 function chapterHeader(ch) {
-  const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.scattered;
+  const meta = TIMELINE_PHASE_META[ch.phase] ?? TIMELINE_PHASE_META.screening;
   const s = ch.summary ?? {};
   const bits = [];
   if (s.sessions > 0) bits.push(`${fa(s.sessions)} جلسه`);
@@ -418,11 +417,19 @@ export async function renderStudentProfile(container, ctx) {
   let activeTabKey = 'story';
 
   function normalizeTab(key) {
-    const map = { info: 'story', timeline: 'story', followups: 'story', games: 'sessions', exercises: 'sessions', sessions: 'sessions', comms: 'comms', clinical: 'clinical', narrative: 'narrative' };
+    const map = { story: 'story', path: 'story', info: 'info', timeline: 'timeline', followups: 'timeline', games: 'sessions', exercises: 'sessions', sessions: 'sessions', comms: 'comms', clinical: 'clinical', narrative: 'narrative' };
     let t = map[key ?? 'story'] ?? 'story';
     if ((t === 'clinical' || t === 'narrative') && !canSeeClinical) t = 'story';
     if (t === 'story' && ctx.query?.mode === 'work' && canSeeClinical) t = 'clinical';
     return t;
+  }
+
+  function renderInfoTabContent(box) {
+    box.replaceChildren(buildBasicInfoCard());
+  }
+
+  function renderTimelineTabContent(box) {
+    renderTimelineTab(env, box);
   }
 
   function selectTab(key, { silent = false } = {}) {
@@ -435,7 +442,9 @@ export async function renderStudentProfile(container, ctx) {
       clinical: renderClinicalTabContent,
       narrative: renderNarrativeTabContent,
       sessions: renderSessionsSegment,
-      comms: renderCommsTab
+      comms: renderCommsTab,
+      info: renderInfoTabContent,
+      timeline: renderTimelineTabContent
     }[activeTabKey];
     (renderer ?? buildStoryTab)(content);
   }
@@ -458,30 +467,9 @@ export async function renderStudentProfile(container, ctx) {
 
     const sheet = buildSessionSheet();
 
-    const recordsPanel = el('div', { class: 'story-records', id: 'story-records', hidden: true });
-    let recordsMounted = false;
-    function openRecords() {
-      if (!recordsMounted) { recordsMounted = true; renderTimelineTab(env, recordsPanel); }
-      recordsPanel.hidden = false;
-      recordsBtn.setAttribute('aria-expanded', 'true');
-    }
-    const recordsBtn = el('button', {
-      class: 'btn btn--soft btn--sm story-records-toggle', type: 'button',
-      'aria-expanded': 'false', 'aria-controls': 'story-records',
-      title: 'تاریخچهٔ کامل با همهٔ فیلترها — پیش‌فرض فقط روایت و نقاط مهم نشان داده می‌شود',
-      onclick: (e) => {
-        if (recordsPanel.hidden) { openRecords(); }
-        else { recordsPanel.hidden = true; e.currentTarget.setAttribute('aria-expanded', 'false'); }
-      }
-    }, icon('clock', 15), 'همهٔ ثبت‌ها و فیلترهای تاریخچه');
-    if (env.timelineDeepFilter === 'followups') openRecords();
-
     box.replaceChildren(
       ...(sheet ? [sheet] : []),
-      ...(rail ? [rail] : []),
-      recordsBtn,
-      recordsPanel,
-      buildBasicInfoCard()
+      ...(rail ? [rail] : [])
     );
   }
 
@@ -505,11 +493,13 @@ export async function renderStudentProfile(container, ctx) {
 
   function segItems() {
     return [
-      { key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },
+      { key: 'story', label: 'مسیر بالینی', icon: 'target', onSelect: selectTab },
       ...(canSeeClinical ? [{ key: 'clinical', label: 'تفسیر بالینی', icon: 'brain', onSelect: selectTab }] : []),
       ...(canSeeClinical ? [{ key: 'narrative', label: 'گزارش در یک نگاه', icon: 'book', onSelect: selectTab }] : []),
       { key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },
-      { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }
+      { key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab },
+      { key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab },
+      { key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab }
     ];
   }
 

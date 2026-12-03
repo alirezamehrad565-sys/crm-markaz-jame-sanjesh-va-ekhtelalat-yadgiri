@@ -219,23 +219,30 @@ describe('periodizeTimeline — فصل‌بندی قطعی روایت (موج ۱
     expect(chs.filter((c) => c.phase === 'treatment').map((c) => c.run)).toEqual([1, 2]);
   });
 
-  it('بدون هیچ مرزی → تک‌فصل «ثبت‌های پراکنده» (بدون عنوان بالینی ساختگی)', () => {
+  it('بدون هیچ مرزی → هیچ فصلی (ریل مراحل رندر نمی‌شود — ۱.۲۷.۱۲۱)', () => {
     const events = [
       ev('2025-01-01T00:00:00Z', 'student_created'),
       ev('2025-01-10T00:00:00Z', 'appointment'),
       ev('2025-01-20T00:00:00Z', 'session_note')
     ];
     const chs = periodizeTimeline(events, { nowIso: NOW });
-    expect(chs).toHaveLength(1);
-    expect(chs[0].phase).toBe('scattered');
-    expect(chs[0].from).toBe('2025-01-01T00:00:00Z');
-    expect(chs[0].to).toBe(NOW);
+    expect(chs).toEqual([]);
   });
 
-  it('جلسهٔ تنها با نبود مرز، فصل درمان نمی‌سازد (فقط از plan/assessment/review)', () => {
+  it('جلسهٔ تنها با نبود مرز، فصلی نمی‌سازد (فقط از plan/assessment/review)', () => {
     const chs = periodizeTimeline([ev('2025-01-01T00:00:00Z', 'appointment')], { nowIso: NOW });
+    expect(chs).toEqual([]);
+  });
+
+  it('رخدادهای پیش از نخستین مرز در بازهٔ نخستین فصل پوشش داده می‌شوند', () => {
+    const chs = periodizeTimeline([
+      ev('2025-01-01T00:00:00Z', 'student_created'),
+      ev('2025-01-10T00:00:00Z', 'waitlist', 'وارد لیست انتظار شد', 'w1', { boundary: 'screening' })
+    ], { nowIso: NOW });
     expect(chs).toHaveLength(1);
-    expect(chs[0].phase).toBe('scattered');
+    expect(chs[0].phase).toBe('screening');
+    expect(chs[0].from).toBe('2025-01-01T00:00:00Z');
+    expect(chs[0].to).toBe(NOW);
   });
 
   it('مرز روی فصل هم‌نام فصل تازه نمی‌سازد — فصل ادامه می‌یابد', () => {

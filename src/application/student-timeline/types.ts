@@ -36,7 +36,7 @@ export interface TimelineEvent {
   open?: boolean;
 }
 
-export type TimelinePhase = 'screening' | 'assessment' | 'plan' | 'treatment' | 'review' | 'scattered';
+export type TimelinePhase = 'screening' | 'assessment' | 'plan' | 'treatment' | 'review';
 
 export interface TimelineChapterSummary {
   sessions: number;

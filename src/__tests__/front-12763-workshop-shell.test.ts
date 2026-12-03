@@ -19,7 +19,7 @@ describe('پوستهٔ «میز پرونده» — ۱.۲۷.۶۹ (بررسی من
 
   it('تب کلاسیک ui.tabs: بالینی هم تب است — setActive در selectTab صریح است (۱.۲۷.۷۱)', () => {
     expect(view).toContain("let tabBar = tabs(segItems(), 'story');");
-    expect(view).toContain("{ key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },");
+    expect(view).toContain("{ key: 'story', label: 'مسیر بالینی', icon: 'target', onSelect: selectTab },");
     expect(view).not.toContain("key === 'clinical') {");
     expect(view).not.toContain('hub-flash');
     expect(view).toMatch(/selectTab\(key[^)]*\)\s*\{[\s\S]*?tabBar\.setActive\(activeTabKey\);/);

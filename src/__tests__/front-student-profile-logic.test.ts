@@ -28,9 +28,9 @@ describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.
     expect(relationLabel(undefined)).toBe('—');
   });
 
-  it('TIMELINE_PHASE_META — شش فاز قراردادی خط زمانی با برچسب فارسی', () => {
+  it('TIMELINE_PHASE_META — پنج فاز قراردادی خط زمانی با برچسب فارسی (۱.۲۷.۱۲۱: بدون «پراکنده»)', () => {
     const phases = Object.keys(TIMELINE_PHASE_META);
-    expect(phases).toEqual(['screening', 'assessment', 'plan', 'treatment', 'review', 'scattered']);
+    expect(phases).toEqual(['screening', 'assessment', 'plan', 'treatment', 'review']);
     for (const p of phases) {
       expect(TIMELINE_PHASE_META[p as keyof typeof TIMELINE_PHASE_META].label.length).toBeGreaterThan(0);
       expect(TIMELINE_PHASE_META[p as keyof typeof TIMELINE_PHASE_META].icon.length).toBeGreaterThan(0);

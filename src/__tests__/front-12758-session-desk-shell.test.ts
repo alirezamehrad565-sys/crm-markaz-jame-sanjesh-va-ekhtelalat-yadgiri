@@ -20,17 +20,18 @@ describe('پوستهٔ کلاسیک پروفایل — بازگشت به ۱.۲۷
   });
 
   it('② برچسب تب‌ها کوتاه است — قرارداد مشترک ui.tabs', () => {
-    expect(view).toContain("{ key: 'story', label: 'داستان پرونده', icon: 'book', onSelect: selectTab },");
+    expect(view).toContain("{ key: 'story', label: 'مسیر بالینی', icon: 'target', onSelect: selectTab },");
+    expect(view).toContain("{ key: 'info', label: 'اطلاعات پایه', icon: 'user', onSelect: selectTab }");
+    expect(view).toContain("{ key: 'timeline', label: 'تاریخچه', icon: 'clock', onSelect: selectTab }");
     expect(view).toContain("{ key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }");
     expect(view).toContain("{ key: 'sessions', label: auxDone ?");
     expect(view).toContain("{ key: 'sessions', label: auxDone ? `جلسات و تمرین‌ها (${fa(appointments.length)})` : 'جلسات و تمرین‌ها', icon: 'calendar', onSelect: selectTab },");
-    expect(view).toContain("{ key: 'comms', label: 'ارتباطات', icon: 'bot', onSelect: selectTab }");
     expect(view).toContain("let tabBar = tabs(segItems(), 'story');");
     expect(view).not.toContain('RAIL_SHORT_LABEL');
   });
 
   it('③ dispatch نقشهٔ رندر — بدون رجیستری و بدون ماژول ایستگاه', () => {
-    for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab'])
+    for (const k of ['story: buildStoryTab', 'clinical: renderClinicalTabContent', 'narrative: renderNarrativeTabContent', 'sessions: renderSessionsSegment', 'comms: renderCommsTab', 'info: renderInfoTabContent', 'timeline: renderTimelineTabContent'])
       expect(view).toContain(k);
     expect(view).toContain('(renderer ?? buildStoryTab)(content);');
     expect(view).not.toContain('createProfileRegistry');

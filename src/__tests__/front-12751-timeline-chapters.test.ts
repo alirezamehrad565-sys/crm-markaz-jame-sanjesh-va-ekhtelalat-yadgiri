@@ -11,10 +11,11 @@ describe('قرارداد فصل‌های روایت — سرور', () => {
   const routes = read('src/application/student-timeline/routes.ts');
   const types = read('src/application/student-timeline/types.ts');
 
-  it('periodizeTimeline خالص با قاعدهٔ شکاف ۲۱ روزه و برچسب فارسی فازها', () => {
+  it('periodizeTimeline خالص با قاعدهٔ شکاف ۲۱ روزه و برچسب فارسی فازها — بدون فاز «پراکنده»', () => {
     expect(pure).toContain('export function periodizeTimeline');
     expect(pure).toContain('export const TREATMENT_GAP_DAYS = 21');
-    expect(pure).toContain("scattered: 'ثبت‌های پراکنده'");
+    expect(pure).not.toContain('scattered');
+    expect(types).not.toContain("'scattered'");
   });
 
   it('مرزها از رویدادهای واقعی می‌آیند: پذیرش=assessment، مسیر=plan/review، تصمیم کمیسیون/وضعیت=review', () => {

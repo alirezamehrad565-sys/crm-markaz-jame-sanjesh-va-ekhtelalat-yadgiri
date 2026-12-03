@@ -25,7 +25,7 @@ describe('ساختار sdt144 — بررسی منبع', () => {
   it('۲) تب‌های کلاسیک به‌ترتیب RTL — برچسب کوتاه (۱.۲۷.۷۱ / بازگشت ۱.۲۷.۱۲۰)', () => {
     const items = view.slice(view.indexOf('function segItems()'), view.indexOf('let tabBar = tabs('));
     const keys = [...items.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-    expect(keys).toEqual(['story', 'clinical', 'narrative', 'sessions', 'comms']);
+    expect(keys).toEqual(['story', 'clinical', 'narrative', 'sessions', 'comms', 'info', 'timeline']);
   });
 
   it('۳) پیگیری‌ها در قرارداد کلاسیک: صف اکشن‌محور تاریخچه + بلوک اقدام بعدی (۱.۲۷.۷۱)', () => {

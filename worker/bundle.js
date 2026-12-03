@@ -30603,10 +30603,10 @@ function periodizeTimeline(events, opts = {}) {
     }
     let opened = false;
     if (phase === null) {
-      openSeg(want ?? "scattered", e.at);
+      if (!want) continue;
+      openSeg(want, e.at);
       opened = true;
     } else if (want && want !== phase) {
-      if (phase === "scattered" && segs.length === 1 && segs[0].phase === "scattered") segs.pop();
       openSeg(want, e.at);
       opened = true;
     }
@@ -30616,9 +30616,6 @@ function periodizeTimeline(events, opts = {}) {
     const seg = segs[segs.length - 1];
     seg.count += 1;
     if (e.kind === "appointment") lastApptAt = e.at;
-  }
-  if (segs.length === 1 && segs[0].phase === "scattered") {
-    return [buildChapter("ch-1", segs[0], asc[0].at, nowIso2, asc.length)];
   }
   return segs.map((seg, i) => {
     const from = i === 0 ? asc[0].at : seg.from;
@@ -43406,7 +43403,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.120";
+var APP_VERSION = "1.27.121";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts

@@ -223,15 +223,6 @@ export async function renderStudents(container, ctx) {
   const pagerZone = el('div', {});
   const tableZone = el('div', {}, legendZone, el('div', { class: 'card card__body--flush card--table cv-block students-table' }, table, pagerZone));
   const countBadge = el('span', { class: 'badge badge--neutral' });
-  let filtersBtn = null;
-  let filtersCount = null;
-  function paintFiltersToggle() {
-    if (!filtersBtn || !filtersCount) return;
-    const n = [local.schoolId, local.tagId, local.ownerId].filter(Boolean).length;
-    filtersCount.hidden = n === 0;
-    filtersCount.textContent = n > 0 ? fa(n) : '';
-    filtersBtn.classList.toggle('is-active', n > 0);
-  }
 
   const sortCtl = createStudentsSort({ local, hasFilter, countBadge, getResult: () => result, onSortChange: () => renderTbody(result) });
 
@@ -320,7 +311,6 @@ export async function renderStudents(container, ctx) {
     sortCtl.syncTotalAll();
     tbody.replaceChildren(...(rows.length ? rows.map((s, i) => rowEl(s, i)) : [emptyRow()]));
     paintLegend(rows);
-    paintFiltersToggle();
 
     pagerZone.replaceChildren(
       ...(meta.totalPages > 1
@@ -466,20 +456,10 @@ export async function renderStudents(container, ctx) {
   const activeTag = local.tagId ? local.tags.find((t) => t.id === local.tagId) : null;
   const tagFilter = local.tags.length > 0 ? buildTagDropdown() : null;
 
-  filtersCount = el('span', { class: 'badge badge--neutral stu-filter-count', hidden: true });
-  filtersBtn = el('button', {
-    class: 'btn btn--soft btn--sm toolbar__filters-toggle', type: 'button',
-    'aria-expanded': 'false', 'aria-controls': 'students-filters', title: 'فیلترهای مدرسه، مسئول و برچسب',
-    onclick: (e) => {
-      const open = filtersWrap.classList.toggle('is-open');
-      e.currentTarget.setAttribute('aria-expanded', String(open));
-    }
-  }, icon('filter', 15), el('span', {}, 'فیلترها'), filtersCount);
   const filtersWrap = el('div', { class: 'toolbar__filters', id: 'students-filters' }, schoolSel, ownerChips, tagFilter);
 
   const toolbar = el('div', { class: 'toolbar toolbar--students' },
     searchInput,
-    filtersBtn,
     filtersWrap,
     sortCtl.sortSel,
     el('div', { class: 'spacer' }),

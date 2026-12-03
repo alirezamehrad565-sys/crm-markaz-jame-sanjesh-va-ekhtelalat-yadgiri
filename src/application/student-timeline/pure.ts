@@ -183,8 +183,7 @@ export const TIMELINE_PHASE_LABELS_FA: Record<TimelinePhase, string> = {
   assessment: 'ارزیابی',
   plan: 'طرح درمان',
   treatment: 'دورهٔ درمان',
-  review: 'بازسنجی و تصمیم',
-  scattered: 'ثبت‌های پراکنده'
+  review: 'بازسنجی و تصمیم'
 };
 
 export const TREATMENT_GAP_DAYS = 21;
@@ -225,10 +224,11 @@ export function periodizeTimeline(events: readonly TimelineEvent[], opts: Period
 
     let opened = false;
     if (phase === null) {
-      openSeg(want ?? 'scattered', e.at);
+      // پیش از نخستین مرز فازی فصلی باز نمی‌شود؛ بازه با نخستین فصل واقعی پوشش داده می‌شود
+      if (!want) continue;
+      openSeg(want, e.at);
       opened = true;
     } else if (want && want !== phase) {
-      if (phase === 'scattered' && segs.length === 1 && segs[0].phase === 'scattered') segs.pop();
       openSeg(want, e.at);
       opened = true;
     }
@@ -240,10 +240,6 @@ export function periodizeTimeline(events: readonly TimelineEvent[], opts: Period
     const seg = segs[segs.length - 1];
     seg.count += 1;
     if (e.kind === 'appointment') lastApptAt = e.at;
-  }
-
-  if (segs.length === 1 && segs[0].phase === 'scattered') {
-    return [buildChapter('ch-1', segs[0], asc[0].at, nowIso, asc.length)];
   }
 
   return segs.map((seg, i) => {
