@@ -18,11 +18,109 @@
   var ITI_MIN_MS = 400;
   var ITI_MAX_MS = 900;
   var POST_RESPONSE_MS = 250;
-  var STAR_LEVELS = [0.60, 0.75, 0.85];
+  var PASS_STOP_RATE = 0.6;
+  var SSRT_MIN_COMPLETED_GO = 8;
+  var STAR_LEVELS = [PASS_STOP_RATE, 0.75, 0.85];
 
   var STORAGE_PREFIX = 'stop-signal-fa-';
   var LEVEL_KEY = STORAGE_PREFIX + 'level';
   var AGE_KEY = STORAGE_PREFIX + 'age';
+
+  var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+  function faNum(value) {
+    return String(value).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; });
+  }
+
+  function mean(values) {
+    if (!values.length) { return null; }
+    var sum = 0;
+    for (var i = 0; i < values.length; i += 1) { sum += values[i]; }
+    return sum / values.length;
+  }
+
+  function median(values) {
+    if (!values.length) { return null; }
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 1) { return sorted[mid]; }
+    return (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function stopRateOf(stopSuccess, stopFail) {
+    var total = stopSuccess + stopFail;
+    return total > 0 ? stopSuccess / total : 0;
+  }
+
+  function starsOf(stopRate) {
+    if (stopRate >= STAR_LEVELS[2]) { return 3; }
+    if (stopRate >= STAR_LEVELS[1]) { return 2; }
+    if (stopRate >= STAR_LEVELS[0]) { return 1; }
+    return 0;
+  }
+
+  function ssrtOf(medianGo, meanSsd) {
+    return (medianGo !== null && meanSsd !== null)
+      ? Math.max(0, Math.round(medianGo - meanSsd))
+      : null;
+  }
+
+  function ssrtValidOf(completedGo, meanSsd) {
+    return completedGo >= SSRT_MIN_COMPLETED_GO && meanSsd !== null;
+  }
+
+  function completedGoOf(goRts) {
+    var values = [];
+    for (var i = 0; i < goRts.length; i += 1) {
+      if (typeof goRts[i] === 'number' && isFinite(goRts[i])) { values.push(goRts[i]); }
+    }
+    return values;
+  }
+
+  function criterionOf(summary) {
+    var goValues = completedGoOf(summary.goRts);
+    var medianGo = median(goValues);
+    var meanSsd = mean(summary.ssdUsed);
+    var ssrtValid = ssrtValidOf(goValues.length, meanSsd);
+    var stopRate = stopRateOf(summary.stopSuccess, summary.stopFail);
+    return {
+      stopRate: stopRate,
+      stopSuccess: summary.stopSuccess,
+      stopFail: summary.stopFail,
+      completedGo: goValues.length,
+      expiredGo: summary.expiredGo,
+      wrongGo: summary.wrongGo,
+      medianGo: medianGo,
+      meanSsd: meanSsd,
+      ssrt: ssrtOf(medianGo, meanSsd),
+      ssrtValid: ssrtValid,
+      passed: stopRate >= PASS_STOP_RATE && ssrtValid,
+      stars: starsOf(stopRate)
+    };
+  }
+
+  var SSCore = {
+    faNum: faNum,
+    LEVELS: LEVELS,
+    PASS_STOP_RATE: PASS_STOP_RATE,
+    SSRT_MIN_COMPLETED_GO: SSRT_MIN_COMPLETED_GO,
+    STAR_LEVELS: STAR_LEVELS,
+    mean: mean,
+    median: median,
+    stopRateOf: stopRateOf,
+    starsOf: starsOf,
+    ssrtOf: ssrtOf,
+    ssrtValidOf: ssrtValidOf,
+    criterionOf: criterionOf
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = SSCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
 
   var road = document.getElementById('road');
   var carWrap = document.getElementById('carWrap');
@@ -57,12 +155,6 @@
 
   if (!road || !carWrap || !stopSignalEl || !statusLine || !panel || !panelBody || !panelAction || !btnLeft || !btnRight || !screens.open || !screens.play || !screens.finish) {
     return;
-  }
-
-  var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-
-  function faNum(value) {
-    return String(value).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; });
   }
 
   function readStoredAge() {
@@ -115,21 +207,6 @@
 
   function randomInt(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
-  }
-
-  function mean(values) {
-    if (!values.length) { return null; }
-    var sum = 0;
-    for (var i = 0; i < values.length; i += 1) { sum += values[i]; }
-    return sum / values.length;
-  }
-
-  function median(values) {
-    if (!values.length) { return null; }
-    var sorted = values.slice().sort(function (a, b) { return a - b; });
-    var mid = Math.floor(sorted.length / 2);
-    if (sorted.length % 2 === 1) { return sorted[mid]; }
-    return (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
   function readProgress() {
@@ -219,15 +296,24 @@
     }
   }
 
-  function saveResult(medianGo, meanSsd, ssrt) {
+  function saveResult(criterion) {
     var record = {
-      medianGoRt: medianGo === null ? null : Math.round(medianGo),
-      meanSsd: meanSsd === null ? null : Math.round(meanSsd),
-      ssrt: ssrt
+      medianGoRt: criterion.medianGo === null ? null : Math.round(criterion.medianGo),
+      meanSsd: criterion.meanSsd === null ? null : Math.round(criterion.meanSsd),
+      ssrt: criterion.ssrt,
+      ssrtValid: criterion.ssrtValid,
+      passed: criterion.passed,
+      stars: criterion.stars,
+      stopRate: Math.round(criterion.stopRate * 1000) / 1000,
+      stopSuccess: criterion.stopSuccess,
+      stopFail: criterion.stopFail,
+      completedGo: criterion.completedGo,
+      expiredGo: criterion.expiredGo,
+      wrongGo: criterion.wrongGo
     };
     saveStore('last', record);
     var best = loadStore('best');
-    if (record.ssrt !== null && (best === null || typeof best.ssrt !== 'number' || record.ssrt < best.ssrt)) {
+    if (record.ssrtValid && (best === null || typeof best.ssrt !== 'number' || record.ssrt < best.ssrt)) {
       saveStore('best', record);
     }
   }
@@ -478,24 +564,24 @@
   function finishSession() {
     session.phase = 'end';
 
-    var medianGo = median(session.goRts);
-    var meanSsd = mean(session.ssdUsed);
-    var ssrt = (medianGo !== null && meanSsd !== null)
-      ? Math.max(0, Math.round(medianGo - meanSsd))
-      : null;
+    var criterion = criterionOf({
+      goRts: session.goRts,
+      ssdUsed: session.ssdUsed,
+      stopSuccess: session.stopSuccess,
+      stopFail: session.stopFail,
+      expiredGo: session.noResponseGo,
+      wrongGo: session.wrongGo
+    });
+    var medianGo = criterion.medianGo;
+    var meanSsd = criterion.meanSsd;
+    var ssrt = criterion.ssrt;
+    var stars = criterion.stars;
 
-    saveResult(medianGo, meanSsd, ssrt);
+    saveResult(criterion);
     var best = loadStore('best');
 
-    var stopTrials = session.stopSuccess + session.stopFail;
-    var stopRate = stopTrials > 0 ? session.stopSuccess / stopTrials : 0;
-    var stars = 0;
-    if (stopRate >= STAR_LEVELS[2]) { stars = 3; }
-    else if (stopRate >= STAR_LEVELS[1]) { stars = 2; }
-    else if (stopRate >= STAR_LEVELS[0]) { stars = 1; }
-
     var unlockedBefore = progress.unlocked;
-    if (stars >= 1) {
+    if (criterion.passed) {
       progress.stars[levelIndex + 1] = Math.max(progress.stars[levelIndex + 1] || 0, stars);
       if (levelIndex + 1 === progress.unlocked && progress.unlocked < LEVELS.length) {
         progress.unlocked += 1;
@@ -514,7 +600,7 @@
     if (best !== null && typeof best.ssrt === 'number') {
       sumBest.textContent = faNum(Math.round(best.ssrt)) + ' میلی‌ثانیه';
     }
-    finishUnlock.hidden = !(stars >= 1 && progress.unlocked > unlockedBefore && progress.unlocked <= ageCap());
+    finishUnlock.hidden = !(criterion.passed && progress.unlocked > unlockedBefore && progress.unlocked <= ageCap());
     for (var i = 0; i < starEls.length; i++) {
       starEls[i].classList.toggle('is-filled', i < stars);
     }
@@ -545,4 +631,5 @@
   showStopSignal(false);
   setStatus('');
   refreshOpen();
+  window.StopSignalCore = SSCore;
 }());
