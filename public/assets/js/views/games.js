@@ -19,7 +19,7 @@ import {
   KIND_TIER_ROLE,
   kindTierRoleOfPkg,
   pkgMatchesKind,
-  PATHWAY_SUGGEST,
+  pathwaySuggestOf,
   ageFitsBand
 } from '../rehacom.js';
 import { session } from '../api.js';
@@ -47,9 +47,9 @@ const DOMAIN_ORDER = REHACOM_GROUPS.map((g) => g.title);
 const ROLE_CLASS = { warmup: 'gmk-role--warm', main: 'gmk-role--main', closing: 'gmk-role--close' };
 const SLOT_CLASS = { warmup: 'gmk-path__step--warm', main: 'gmk-path__step--main', closing: 'gmk-path__step--close' };
 const PATH_SLOTS = [
-  { slot: 'warmup', title: ROLE_LABELS.warmup, time: '۲ تا ۴ دقیقه', cap: 1 },
-  { slot: 'main', title: ROLE_LABELS.main, time: '۱۰ تا ۲۰ دقیقه', cap: 2 },
-  { slot: 'closing', title: ROLE_LABELS.closing, time: '۲ تا ۴ دقیقه', cap: 1 }
+  { slot: 'warmup', title: ROLE_LABELS.warmup, cap: 1 },
+  { slot: 'main', title: ROLE_LABELS.main, cap: 2 },
+  { slot: 'closing', title: ROLE_LABELS.closing, cap: 1 }
 ];
 const GROUP_ORDER_NOTE = {
   attention: `ترتیب ارائه در جلسه: ${TIER_LABELS.join(' ← ')}`,
@@ -149,7 +149,20 @@ function tierChip(tier, show) {
 
 function fitBadgeEl(fits, band) {
   if (band?.min == null || fits == null) return null;
-  return el('span', { class: 'gmk-card__fit' }, fits ? `مناسب ${band.label} سال` : 'بیرون از این باند');
+  return el('span', { class: 'gmk-card__fit' }, fits ? `مناسب ${band.label}` : 'بیرون از این باند');
+}
+
+export function slotMinutesFa(minutes) {
+  if (!minutes || minutes.length !== 2 || minutes[0] == null || minutes[1] == null) return '';
+  return `${fa(minutes[0])} تا ${fa(minutes[1])} دقیقه`;
+}
+
+export function pathwaySlotsOf(bandId) {
+  const sug = pathwaySuggestOf(bandId);
+  return PATH_SLOTS.map((s) => {
+    const rows = sug.filter((r) => r.slot === s.slot);
+    return { slot: s.slot, title: s.title, cap: s.cap, minutes: rows[0]?.minutes ?? null, rows };
+  });
 }
 
 function isManager() {
@@ -633,15 +646,14 @@ async function renderPackagesTab(container, goSession) {
 
   function pathPanel() {
     const band = currentBand();
-    const sugKey = PATHWAY_SUGGEST[band.id] ? band.id : '۷تا۹';
-    const sug = PATHWAY_SUGGEST[sugKey];
-    const bandLabel = band.id === 'all' ? 'همهٔ سن‌ها (بر پایهٔ باند ۷ تا ۹ سال)' : `باند ${band.label} سال`;
-    const slotNames = PATH_SLOTS.map((s) => {
-      const rec = (sug[s.slot] ?? []).map(resolveRef).find((r) => r.present);
+    const slots = pathwaySlotsOf(band.id);
+    const bandLabel = band.id === 'all' ? 'همهٔ سن‌ها (بر پایهٔ نردبان ۷ تا ۱۲ سال)' : `باند ${band.label}`;
+    const slotNames = slots.map((s) => {
+      const rec = s.rows.map(resolveRef).find((r) => r.present);
       return rec?.title ?? s.title;
     });
-    const steps = PATH_SLOTS.map((s, i) => {
-      const items = (sug[s.slot] ?? []).slice(0, 3).map((rec) => {
+    const steps = slots.map((s, i) => {
+      const items = s.rows.slice(0, 3).map((rec) => {
         const res = resolveRef(rec);
         return res.present
           ? el('a', {
@@ -654,9 +666,9 @@ async function renderPackagesTab(container, goSession) {
             }, `فعالیت هم‌نقش دیگری از دستهٔ ${res.groupTitle} را انتخاب کنید`);
       });
       return el('div', { class: `gmk-path__step ${SLOT_CLASS[s.slot]}` },
-        el('span', { class: 'gmk-path__kicker' }, `گام ${fa(i + 1)} از ${fa(PATH_SLOTS.length)}`),
+        el('span', { class: 'gmk-path__kicker' }, `گام ${fa(i + 1)} از ${fa(slots.length)}`),
         el('b', {}, s.title),
-        el('span', { class: 'gmk-path__time' }, s.time),
+        el('span', { class: 'gmk-path__time' }, slotMinutesFa(s.minutes)),
         el('div', { class: 'gmk-path__list' }, ...items));
     });
     const flow = [];
@@ -691,13 +703,11 @@ async function renderPackagesTab(container, goSession) {
   }
 
   function placePath() {
-    const caps = Object.fromEntries(PATH_SLOTS.map((s) => [s.slot, s.cap]));
-    const bandId = currentBand().id;
-    const sug = PATHWAY_SUGGEST[PATHWAY_SUGGEST[bandId] ? bandId : '۷تا۹'];
+    const slots = pathwaySlotsOf(currentBand().id);
     const draft = [];
-    for (const s of PATH_SLOTS) {
-      const recs = (sug[s.slot] ?? []).map(resolveRef).filter((r) => r.present);
-      for (const r of recs.slice(0, caps[s.slot])) {
+    for (const s of slots) {
+      const recs = s.rows.map(resolveRef).filter((r) => r.present);
+      for (const r of recs.slice(0, s.cap)) {
         draft.push({ slot: s.slot, type: r.type, ref: r.ref });
       }
     }

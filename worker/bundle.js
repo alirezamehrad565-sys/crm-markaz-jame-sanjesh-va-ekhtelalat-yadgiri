@@ -49979,9 +49979,8 @@ var PROTOCOL_VERSION = "1.0.0";
 var PROTOCOL_ID = "gonogo-standard";
 var PARAM = /* @__PURE__ */ __name((value, rationale, status) => ({ value, rationale, status }), "PARAM");
 function bandForAge2(age) {
-  if (typeof age !== "number" || !Number.isFinite(age)) return { band: "7-12", clamped: false };
-  if (age <= 6) return { band: "4-6", clamped: age < 4 };
-  return { band: "7-12", clamped: age > 12 };
+  if (typeof age === "number" && Number.isFinite(age) && age <= 6) return { band: "4-6", clamped: age < 4 };
+  return { band: "7-12", clamped: false };
 }
 __name(bandForAge2, "bandForAge");
 var TRAINING_PARAMS = {

@@ -274,8 +274,8 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
   });
 });
 
-describe('تحویل ج — سن نامعلوم و کلمپ', () => {
-  it('سن تهی: باند ۷ تا ۱۲ و age_assumed=true؛ سن ۳ و ۱۳: کلمپ؛ سن ۸: عادی', () => {
+describe('تحویل ج — سن نامعلوم، کلمپ زیر ۴ و صداقت باند نوجوان (P2-4)', () => {
+  it('سن تهی: باند ۷ تا ۱۲ و age_assumed=true؛ سن ۳: کلمپ؛ سن ۱۳ نوجوان روی نردبان ۷ تا ۱۲ بی‌کلمپ؛ سن ۸: عادی', () => {
     const agg = handAged('scan', [metricOf('accuracy_scan', 80)], null);
     expect(agg.age_band).toBe('7-12');
     expect(agg.age_assumed).toBe(true);
@@ -284,9 +284,10 @@ describe('تحویل ج — سن نامعلوم و کلمپ', () => {
     expect(young.age_band).toBe('4-6');
     expect(young.age_clamped).toBe(true);
     expect(young.age_assumed).toBe(true);
-    const old = handAged('scan', [metricOf('accuracy_scan', 80)], 13);
-    expect(old.age_band).toBe('7-12');
-    expect(old.age_clamped).toBe(true);
+    const teen = handAged('scan', [metricOf('accuracy_scan', 80)], 13);
+    expect(teen.age_band).toBe('7-12');
+    expect(teen.age_clamped).toBe(false);
+    expect(teen.age_assumed).toBe(false);
     const normal = handAged('scan', [metricOf('accuracy_scan', 80)], 8);
     expect(normal.age_assumed).toBe(false);
     expect(normal.age_clamped).toBe(false);
@@ -299,6 +300,15 @@ describe('تحویل ج — سن نامعلوم و کلمپ', () => {
     expect(line).toContain('باند سنی ثبت‌نشده — مبنای محاسبه: نردبان ۷ تا ۱۲ سال');
     const clampedResult = combineSessionActivities({ activities: [handAged('scan', [metricOf('accuracy_scan', 80)], 3)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 3 });
     expect(sessionLineFa(clampedResult, null)).toContain('کلمپ شد');
+  });
+
+  it('نوجوان ۱۳+ هرگز پیام بیرون بازه نمی‌گیرد — نردبان مؤثر ۷ تا ۱۲ اعلام می‌شود', () => {
+    const teen = handAged('scan', [metricOf('accuracy_scan', 80)], 14);
+    const result = combineSessionActivities({ activities: [teen], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 14 });
+    const line = sessionLineFa(result, null);
+    expect(line).toContain('باند سنی ۷ تا ۱۲ سال');
+    expect(line).not.toContain('بیرون بازه');
+    expect(line).not.toContain('کلمپ');
   });
 });
 

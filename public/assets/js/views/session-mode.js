@@ -4,7 +4,7 @@ import {
   el, icon, toast, lockBtn, confirmModal, openModal,
   emptyState, errorState, skeletonState
 } from '../ui.js';
-import { ARCADE_GAMES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal } from '../rehacom.js';
+import { AGE_BANDS, ARCADE_GAMES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf } from '../rehacom.js';
 import { fetchAllStudents } from '../student-fetch.js';
 
 const DRAFT_KEY = 'gmk_session_draft';
@@ -56,36 +56,6 @@ const ARCADE_FALLBACK = {
   'pursuit-rotor-fa': { roles: ['closing'], tier: null, ages: [5, 12], minutes: [2, 4] },
   '2048-fa': { roles: ['main', 'closing'], tier: null, ages: [8, 15], minutes: [5, 10] },
   'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] }
-};
-
-const WARMUP_SUGGEST = [{ slug: 'alertness-fa' }, { kind: 'gonogo' }];
-const SUGGEST_BY_BAND = {
-  '4-6': {
-    warmup: WARMUP_SUGGEST,
-    main: [{ slug: 'memory-match-fa' }, { kind: 'simon' }, { kind: 'corsi' }],
-    closing: [{ slug: 'pursuit-rotor-fa' }, { slug: 'memory-match-fa' }]
-  },
-  '7-9': {
-    warmup: WARMUP_SUGGEST,
-    main: [{ slug: 'vigilance-fa' }, { slug: 'spatial-nback-fa' }, { slug: 'trail-fa' }, { kind: 'nback' }],
-    closing: [{ slug: 'pursuit-rotor-fa' }, { slug: 'tangram-fa' }]
-  },
-  '10-12': {
-    warmup: WARMUP_SUGGEST,
-    main: [{ slug: 'vigilance-fa' }, { slug: 'tower-fa' }, { slug: 'tangram-fa' }, { kind: 'scan' }],
-    closing: [{ slug: '2048-fa' }, { slug: 'tangram-fa' }]
-  },
-  '13-15': {
-    warmup: WARMUP_SUGGEST,
-    main: [{ slug: 'spatial-nback-fa' }, { slug: 'tower-fa' }, { slug: '2048-fa' }, { kind: 'nback' }],
-    closing: [{ slug: '2048-fa' }, { slug: 'trail-fa' }]
-  }
-};
-const BAND_LABELS = {
-  '4-6': '۴ تا ۶ سال',
-  '7-9': '۷ تا ۹ سال',
-  '10-12': '۱۰ تا ۱۲ سال',
-  '13-15': '۱۳ تا ۱۵ سال'
 };
 
 const SESS_CSS = `
@@ -706,7 +676,8 @@ function openSuggestFlow() {
   const hasItems = allItems().length > 0;
   const askBand = () => {
     const row = el('div', { class: 'gmk-sess__bandrow' });
-    for (const [band, label] of Object.entries(BAND_LABELS)) {
+    for (const band of AGE_BANDS) {
+      if (band.id === 'all') continue;
       row.appendChild(el('button', {
         class: 'gmk-sess__band',
         type: 'button',
@@ -714,7 +685,7 @@ function openSuggestFlow() {
           shell.close();
           applySuggest(band);
         })
-      }, label));
+      }, band.label));
     }
     const shell = openModal({
       title: 'پیشنهاد خودکار جلسه',
@@ -737,35 +708,47 @@ function openSuggestFlow() {
   });
 }
 
-function applySuggest(band) {
-  const table = SUGGEST_BY_BAND[band];
-  if (!table) return;
-  const acts = activitiesOf(state.catalog);
+function resolveSuggestRow(row, acts, taken) {
+  if (row.type === 'arcade') {
+    return acts.find((a) => a.type === 'arcade' && a.ref === row.ref && !taken.has(a)) ?? null;
+  }
+  return acts.find((a) => a.type === 'pkg' && a.status === 'published' && a.kinds.includes(row.ref) && !taken.has(a)) ?? null;
+}
+
+function suggestQueueFor(bandId, activities) {
+  const rows = pathwaySuggestOf(bandId);
+  const acts = Array.isArray(activities) ? activities : [];
   const taken = new Set();
-  const resolveOne = (cand) => {
-    if (cand.slug) {
-      return acts.find((a) => a.type === 'arcade' && a.ref === cand.slug && !taken.has(a)) ?? null;
-    }
-    return acts.find((a) => a.type === 'pkg' && a.status === 'published' && a.kinds.includes(cand.kind) && !taken.has(a)) ?? null;
-  };
+  const queue = [];
   const missing = [];
   for (const key of SLOT_ORDER) {
-    state.slots[key] = [];
     let placed = 0;
-    for (const cand of table[key] ?? []) {
-      if (placed >= SLOT_CAPACITY[key]) break;
-      const act = resolveOne(cand);
+    for (const row of rows) {
+      if (row.slot !== key || placed >= SLOT_CAPACITY[key]) continue;
+      const act = resolveSuggestRow(row, acts, taken);
       if (!act) continue;
-      state.slots[key].push(act);
+      queue.push({ slot: key, type: act.type, ref: act.ref, title: act.title });
       taken.add(act);
       placed += 1;
     }
-    if (placed === 0) missing.push(SLOT_LABELS[key]);
+    if (!placed) missing.push(SLOT_LABELS[key]);
+  }
+  return { queue, missing };
+}
+
+function applySuggest(band) {
+  const acts = activitiesOf(state.catalog);
+  const { queue, missing } = suggestQueueFor(band.id, acts);
+  for (const key of SLOT_ORDER) state.slots[key] = [];
+  const byKey = new Map(acts.map((a) => [`${a.type}:${a.ref}`, a]));
+  for (const it of queue) {
+    const act = byKey.get(`${it.type}:${it.ref}`);
+    if (act) state.slots[it.slot].push(act);
   }
   if (missing.length) {
     toast(`برای ${missing.join(' و ')} توصیه‌ای در بانک نبود — دستی پر کنید.`, 'warning');
   } else {
-    toast(`مسیر ${BAND_LABELS[band]} در اسلات‌ها چیده شد.`, 'success');
+    toast(`مسیر ${band.label} در اسلات‌ها چیده شد.`, 'success');
   }
   renderSlots(host);
 }
@@ -1109,4 +1092,4 @@ export async function renderSessionMode(container, opts = {}) {
   renderStudents(container);
 }
 
-export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType };
+export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor };

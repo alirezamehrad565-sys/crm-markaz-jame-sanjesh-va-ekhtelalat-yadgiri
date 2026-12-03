@@ -39,13 +39,14 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(isProtocolVersionSupported('خراب')).toBe(false);
   });
 
-  it('باند سنی: ۴–۶ و ۷–۱۲ — بیرون از باند با پرچم clamp، بی‌سن پیش‌فرض ۷–۱۲', () => {
+  it('باند سنی: ۴–۶ و ۷–۱۲ — زیر کف با پرچم clamp؛ نوجوان ۱۳+ روی نردبان ۷–۱۲ بی‌کلمپ (P2-4)', () => {
     expect(bandForAge(4).band).toBe('4-6');
     expect(bandForAge(6).band).toBe('4-6');
     expect(bandForAge(7).band).toBe('7-12');
     expect(bandForAge(12).band).toBe('7-12');
     expect(bandForAge(3)).toEqual({ band: '4-6', clamped: true });
-    expect(bandForAge(13)).toEqual({ band: '7-12', clamped: true });
+    expect(bandForAge(13)).toEqual({ band: '7-12', clamped: false });
+    expect(bandForAge(15).clamped).toBe(false);
     expect(bandForAge(null)).toEqual({ band: '7-12', clamped: false });
     expect(bandForAge(undefined).clamped).toBe(false);
   });

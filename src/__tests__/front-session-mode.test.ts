@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
@@ -16,6 +16,8 @@ const validate = validateSlots as (s?: Slots) => ValidateResult;
 const estimate = estimateLabel as (s?: Slots) => string;
 const queueOf = queueItemsOf as (s?: Slots) => Array<{ ref: string; slot: string; order: number; type: string; title?: string }>;
 const frameSrc = frameSrcFor as (seq: unknown, token: string, index: number) => string;
+type SuggestQueue = { queue: Array<{ slot: string; type: string; ref: string; title?: string }>; missing: string[] };
+const suggest = suggestQueueFor as (bandId: string, acts?: any[]) => SuggestQueue;
 
 const arc = (ref: string): SlotItem => ({ ref, type: 'arcade', title: ref });
 const pkg = (ref: string): SlotItem => ({ ref, type: 'pkg', title: ref });
@@ -48,7 +50,7 @@ describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و ا�
 
   test('قرارداد خروجی: renderSessionMode + دستیارهای خالص صادر شده‌اند', () => {
     expect(src).toContain('export async function renderSessionMode(container, opts = {})');
-    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType }');
+    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor }');
     expect(typeof validate).toBe('function');
     expect(typeof frameSrc).toBe('function');
     expect(typeof normalizeSlot).toBe('function');
@@ -147,22 +149,18 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
     expect(src).toContain('ظرفیت این اسلات پر است.');
   });
 
-  test('پیشنهاد خودکار: چهار باند سنی و جدول ۲-۷ با جایگزین‌ها', () => {
+  test('پیشنهاد خودکار: مودال باند سنی از برچسب‌های rehacom.js و پیام نبودِ توصیه — بدون جدول محلی', () => {
     expect(src).toContain('gmk-sess__suggest');
     expect(src).toContain('پیشنهاد خودکار');
-    expect(src).toContain("'4-6'");
-    expect(src).toContain("'7-9'");
-    expect(src).toContain("'10-12'");
-    expect(src).toContain("'13-15'");
-    expect(src).toContain("slug: 'alertness-fa'");
-    expect(src).toContain("slug: 'memory-match-fa'");
-    expect(src).toContain("slug: 'vigilance-fa'");
-    expect(src).toContain("slug: 'pursuit-rotor-fa'");
-    expect(src).toContain("slug: '2048-fa'");
-    expect(src).toContain("{ kind: 'gonogo' }");
-    expect(src).toContain('۴ تا ۶ سال');
-    expect(src).toContain('۱۳ تا ۱۵ سال');
+    expect(src).toContain('باند سنی کودک را انتخاب کنید تا سه اسلات بر پایهٔ جدول توصیهٔ جلسه پر شود.');
     expect(src).toContain('توصیه‌ای در بانک نبود — دستی پر کنید.');
+    expect(src).toContain('AGE_BANDS');
+    expect(src).toContain('pathwaySuggestOf');
+    expect(src).not.toContain('SUGGEST_BY_BAND');
+    expect(src).not.toContain('WARMUP_SUGGEST');
+    expect(src).not.toContain('BAND_LABELS');
+    expect(src).not.toContain("slug: 'memory-match-fa'");
+    expect(src).not.toContain('۱۳ تا ۱۵ سال');
   });
 });
 
@@ -294,6 +292,25 @@ describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای �
     ]);
     expect(rows.every(([, slot]) => typeof slot === 'string')).toBe(true);
     expect(['warmup', 'main', 'closing']).toEqual(expect.arrayContaining(rows.map(([, slot]) => slot)));
+  });
+
+  test('پیشنهاد خودکار از منبع یگانه rehacom.js می‌چیند: صف سه‌اسلاتی با ظرفیت ۱/۲/۱', async () => {
+    const R = await import(['../../public/assets/js/rehacom.js'].join(''));
+    const acts = [
+      ...R.ARCADE_GAMES.map((g: any) => ({ type: 'arcade', ref: g.slug, title: g.titleFa, status: 'published', kinds: [] })),
+      { type: 'pkg', ref: 'pkg-gonogo', title: 'بستهٔ گونوگو', status: 'published', kinds: ['gonogo'] }
+    ];
+    const res = suggest('۷تا۹', acts);
+    expect(res.missing).toEqual([]);
+    expect(res.queue.map((i) => [i.slot, i.type, i.ref])).toEqual([
+      ['warmup', 'arcade', 'alertness-fa'],
+      ['main', 'arcade', 'vigilance-fa'],
+      ['main', 'arcade', 'spatial-nback-fa'],
+      ['closing', 'arcade', 'pursuit-rotor-fa']
+    ]);
+    expect(res.queue.every((i) => typeof i.title === 'string' && i.title.length > 0)).toBe(true);
+    const teen = suggest('۱۳تا۱۵', acts);
+    expect(teen.queue[1]).toMatchObject({ slot: 'main', type: 'arcade', ref: 'spatial-nback-fa' });
   });
 
   test('واژگان اسلات یکدست روی closing و نرمال‌ساز بردبار برای کهنه‌گویی closer', () => {
