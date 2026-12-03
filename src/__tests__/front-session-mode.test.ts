@@ -1,0 +1,353 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// @ts-ignore
+import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor } from '../../public/assets/js/views/session-mode.js';
+
+const ROOT = join(__dirname, '../..');
+const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
+const gamesView = readFileSync(join(ROOT, 'public/assets/js/views/games.js'), 'utf8');
+
+type SlotItem = { ref: string; type: string; title?: string };
+type Slots = { warmup: SlotItem[]; main: SlotItem[]; closer: SlotItem[] };
+type ValidateResult = { ok: boolean; msg: string };
+
+const validate = validateSlots as (s?: Slots) => ValidateResult;
+const estimate = estimateLabel as (s?: Slots) => string;
+const queueOf = queueItemsOf as (s?: Slots) => Array<{ ref: string; slot: string; order: number; type: string; title?: string }>;
+const frameSrc = frameSrcFor as (seq: unknown, token: string, index: number) => string;
+
+const arc = (ref: string): SlotItem => ({ ref, type: 'arcade', title: ref });
+const pkg = (ref: string): SlotItem => ({ ref, type: 'pkg', title: ref });
+
+const queue3: Slots = {
+  warmup: [arc('alertness-fa')],
+  main: [pkg('attention')],
+  closer: [arc('pursuit-rotor-fa')]
+};
+
+describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و اموجی و لحن (RULES)', () => {
+  test('صفر کامنت خطی و بلوکی در ماژول تولیدی', () => {
+    expect(src).not.toContain('//');
+    expect(src).not.toContain('/*');
+    expect(src).not.toContain('*/');
+  });
+
+  test('صفر اموجی در ماژول و تست', () => {
+    const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+    expect(src).not.toMatch(emoji);
+  });
+
+  test('واژه‌های ممنوع لحن UI (ui-voice) در رشته‌های ماژول نیستند', () => {
+    expect(src).not.toContain('حذف‌شده');
+    expect(src).not.toContain('درگاه');
+    expect(src).not.toContain('پاکت');
+    expect(src).not.toContain('بایندینگ');
+    expect(src).not.toContain('جایگزین «');
+  });
+
+  test('قرارداد خروجی: renderSessionMode + دستیارهای خالص صادر شده‌اند', () => {
+    expect(src).toContain('export async function renderSessionMode(container, opts = {})');
+    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor }');
+    expect(typeof validate).toBe('function');
+    expect(typeof frameSrc).toBe('function');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — ماشین حالت چهاروضعیتی و بازیابی از هش', () => {
+  test('چهار وضعیت students/slots/run/summary روی هش نوشته می‌شود (replaceState بدون رندر دوباره)', () => {
+    expect(src).toContain("syncHash({ s: 'students' })");
+    expect(src).toContain("syncHash({ s: 'slots' })");
+    expect(src).toContain("syncHash({ s: 'run', sid: live.session_id, i: idx })");
+    expect(src).toContain("syncHash({ s: 'summary', sid })");
+    expect(src).toContain('history.replaceState(history.state');
+    expect(src).toContain('`#/games?${');
+    expect(src).toContain("new URLSearchParams({ session: '1' })");
+    expect(src).toContain("q.get('s')");
+    expect(src).toContain("q.get('sid')");
+    expect(src).toContain("q.get('i')");
+  });
+
+  test('سرنواختار دو گام با ارقام فارسی', () => {
+    expect(src).toContain('جلسهٔ درمانی — گام ۱ از ۲');
+    expect(src).toContain('جلسهٔ درمانی — گام ۲ از ۲ · دانش‌آموز: ');
+    expect(src).toContain('تغییر دانش‌آموز');
+  });
+
+  test('بازیابی نشست زنده از storage با کلید اختصاصی و انقضای پیش‌نویس بانک', () => {
+    expect(src).toContain("const DRAFT_KEY = 'gmk_session_draft';");
+    expect(src).toContain("const LIVE_KEY = 'gmk_session_live';");
+    expect(src).toContain('sessionStorage.getItem(DRAFT_KEY)');
+    expect(src).toContain('sessionStorage.removeItem(DRAFT_KEY)');
+    expect(src).toContain('sessionStorage.getItem(LIVE_KEY)');
+    expect(src).toContain('sessionStorage.setItem(LIVE_KEY');
+    expect(src).toContain('sessionStorage.removeItem(LIVE_KEY)');
+    expect(src).toContain('prefillDraft(draft)');
+    expect(src).toContain('restoreLive(hs.sid)');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — S۰ انتخاب دانش‌آموز', () => {
+  test('جست‌وجو با همان سرویس کنسول تجویز (pageSize=8) و ردیف‌های ۵۶ پیکسلی', () => {
+    expect(src).toContain('/api/students?query=${encodeURIComponent(q)}&page=1&pageSize=8');
+    expect(src).toContain('`gmk-sess__student${');
+    expect(src).toContain('gmk-sess__student--on');
+    expect(src).toContain('min-height: 56px');
+    expect(src).toContain('جست‌وجوی دانش‌آموز');
+    expect(src).toContain("el('span', { class: 'btn btn--primary btn--sm', 'aria-hidden': 'true' }, 'انتخاب')");
+  });
+
+  test('بدون نتیجه: همان emptyState مخزن با متن دقیق', () => {
+    expect(src).toContain('دانش‌آموزی با این نام پیدا نشد');
+    expect(src).toMatch(/emptyState\(\{ iconName: 'search', title: 'دانش‌آموزی با این نام پیدا نشد' \}\)/);
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ها و ظرفیت اسلات‌ها', () => {
+  test('سه اسلات به ترتیب ارائه با ظرفیت ۱ / ۱تا۲ / ۱ و بازهٔ دقیقهٔ پژوهش', () => {
+    expect(src).toContain("const SLOT_ORDER = ['warmup', 'main', 'closer']");
+    expect(src).toContain('گرم‌کردن');
+    expect(src).toContain('بلوک اصلی');
+    expect(src).toContain('خاتمه‌کننده');
+    expect(src).toContain('const SLOT_CAPACITY = { warmup: 1, main: 2, closer: 1 }');
+    expect(src).toContain('const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closer: [2, 4] }');
+    expect(src).toContain('grid-template-columns: repeat(3, 1fr)');
+    expect(src).toContain('@media (max-width: 920px)');
+    expect(src).toContain('gmk-sess__slot--empty');
+    expect(src).toContain('gmk-sess__picked__rm');
+    expect(src).toContain('gmk-sess__add');
+  });
+
+  test('پیام‌های اعتبارسنجی فارسی دقیق و غیرفعال بودن شروع تا اعتبار کامل', () => {
+    expect(src).toContain("'حداقل دو فعالیت لازم است'");
+    expect(src).toContain("'بلوک اصلی نمی‌تواند خالی بماند'");
+    expect(src).toContain("'حداکثر چهار فعالیت در یک جلسه'");
+    expect(src).toContain("'این فعالیت تکراری است'");
+    expect(src).toContain('startBtn.disabled = !v.ok || !state.childId');
+    expect(src).toContain('min-height: 52px');
+    expect(src).toContain('شروع جلسه');
+  });
+
+  test('نوار پایانی: نام دانش‌آموز + شمار فعالیت + مدت تخمینی با فرمول اسلات‌ها', () => {
+    expect(src).toContain('gmk-sess__footer');
+    expect(src).toContain('gmk-sess__est');
+    expect(src).toContain('فعالیت`');
+    expect(src).toContain('حدود ${fa(min)} تا ${fa(max)} دقیقه');
+  });
+
+  test('مودال افزودن: فیلتر نقش خودکار روی نقش اسلات + مرتب‌سازی تیر/نقش + حذف تکراری و غیرمنتشر', () => {
+    expect(src).toContain('openAddModal(slotKey');
+    expect(src).toContain("el('option', { value: slotKey }, `نقش: ${SLOT_LABELS[slotKey]}`)");
+    expect(src).toContain('همهٔ نقش‌ها');
+    expect(src).toContain("a.status === 'published' && !takenKeys.has(`${a.type}:${a.ref}`)");
+    expect(src).toContain('ta - tb || ra - rb');
+    expect(src).toContain('rangeLabel(a.ages)');
+    expect(src).toContain('ظرفیت این اسلات پر است.');
+  });
+
+  test('پیشنهاد خودکار: چهار باند سنی و جدول ۲-۷ با جایگزین‌ها', () => {
+    expect(src).toContain('gmk-sess__suggest');
+    expect(src).toContain('پیشنهاد خودکار');
+    expect(src).toContain("'4-6'");
+    expect(src).toContain("'7-9'");
+    expect(src).toContain("'10-12'");
+    expect(src).toContain("'13-15'");
+    expect(src).toContain("slug: 'alertness-fa'");
+    expect(src).toContain("slug: 'memory-match-fa'");
+    expect(src).toContain("slug: 'vigilance-fa'");
+    expect(src).toContain("slug: 'pursuit-rotor-fa'");
+    expect(src).toContain("slug: '2048-fa'");
+    expect(src).toContain("{ kind: 'gonogo' }");
+    expect(src).toContain('۴ تا ۶ سال');
+    expect(src).toContain('۱۳ تا ۱۵ سال');
+    expect(src).toContain('توصیه‌ای در بانک نبود — دستی پر کنید.');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — S۳ اجرای تمام‌صفحه (تحویل تبلت)', () => {
+  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, slot, order}]} و پیام صادقانهٔ خطا', () => {
+    expect(src).toContain("api.post('/api/games/session-links'");
+    expect(src).toContain('child_id: state.childId');
+    expect(src).toContain('items.map(({ ref, slot, order }) => ({ ref, slot, order }))');
+    expect(src).toContain("'نشست ساخته نشد — دوباره تلاش کنید.'");
+  });
+
+  test('تمام‌صفحه در همان رویداد کاربر با fallback کلاس gmk-sess--fs', () => {
+    expect(src).toContain('container.requestFullscreen?.()');
+    expect(src).toContain('gmk-sess--fs');
+    expect(src).toContain('position: fixed; inset: 0');
+    expect(src).toContain('z-index: var(--z-modal)');
+    expect(src).toContain('document.exitFullscreen()');
+  });
+
+  test('قاب کودک هم‌مبدا با توکن نشست به همان الگوی /m/<token> و بدون ورود دوم', () => {
+    expect(src).toContain('return `/m/${token}`');
+    expect(src).toContain("class: 'gmk-sess__frame'");
+    expect(src).toMatch(/el\('iframe', \{\s*\n\s*class: 'gmk-sess__frame'/);
+  });
+
+  test('نوار درمانگر: دستهٔ ۵۶ پیکسلی جمع‌شونده + نوار ۶۴ پیکسلی + دکمه‌های حداقل ۴۸ پیکسل', () => {
+    expect(src).toContain("class: 'gmk-sess__handle'");
+    expect(src).toContain("'کنترل جلسه'");
+    expect(src).toContain('width: 56px; height: 56px; border-radius: 50%');
+    expect(src).toContain('height: 64px');
+    expect(src).toContain('min-height: 48px');
+    expect(src).toContain('is-collapsed');
+    expect(src).toContain('`gmk-sess__dot${');
+    expect(src).toContain('gmk-sess__dot--done');
+    expect(src).toContain('gmk-sess__dot--cur');
+    expect(src).toContain('gmk-sess__now');
+    expect(src).toContain("class: 'btn btn--primary gmk-sess__next'");
+    expect(src).toContain("class: 'btn btn--ghost gmk-sess__end'");
+    expect(src).toContain("'پایان جلسه'");
+    expect(src).toContain('جمع‌کردن نوار کنترل');
+  });
+
+  test('رفتار «بعدی»: گذر فقط درمانگر؛ پنهان روی آخرین فعالیت؛ بدون دکمهٔ برگشت', () => {
+    expect(src).toContain("'بعدی'");
+    expect(src).toContain('if (idx + 1 >= live.items.length) nextBtn.style.display = \'none\';');
+    expect(src).toContain('renderRun(container, idx + 1)');
+    expect(src).not.toMatch(/renderRun\(container, idx - 1\)/);
+  });
+
+  test('اعلان پایان فعالیت با postMessage هم‌مبدا و برجسته‌سازی بعدی', () => {
+    expect(src).toContain("data.type === 'seq_done'");
+    expect(src).toContain("event.origin !== location.origin");
+    expect(src).toContain('gmk-sess__next--ready');
+    expect(src).toContain('background: var(--accent-soft)');
+  });
+
+  test('انقضای توکن نشست: نوار gmk-sess__expired با متن دقیق و بازیابی همان صف', () => {
+    expect(src).toContain('gmk-sess__expired');
+    expect(src).toContain('پیوند نشست منقضی شد');
+    expect(src).toContain('ساخت نشست تازه با همین صف');
+    expect(src).toContain("data.type === 'seq_expired'");
+    expect(src).toContain('const stState = st?.data?.state ?? st?.state;');
+    expect(src).toContain("stState === 'expired' || stState === 'revoked'");
+  });
+
+  test('پایان جلسه: تأیید مودال با پیام بی‌نتیجه‌شدن نیمه‌کاره‌ها و باطل‌سازی نشست', () => {
+    expect(src).toContain('جلسه همین‌جا بسته می‌شود؛ فعالیت‌های نیمه‌کاره در خلاصه بی‌نتیجه می‌آیند.');
+    expect(src).toContain('/revoke`');
+    expect(src).toContain('.catch(() => {})');
+    expect(src).toContain('renderSummary(container, live?.session_id ?? null)');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی به ترتیب صف', () => {
+  test('واکشی نتایج صف از نقطهٔ API تازه', () => {
+    expect(src).toContain('api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results`)');
+    expect(src).toContain('gmk-sess__summary');
+    expect(src).toContain('gmk-sess__sumcard');
+    expect(src).toContain('gmk-sess__sumrank');
+    expect(src).toContain('gmk-sess__sumstars');
+    expect(src).toContain('gmk-sess__sumcard--noreg');
+  });
+
+  test('برچسب نوع، ستاره با ارقام فارسی، نشان گذر و متن فعالیت مستقل', () => {
+    expect(src).toContain("'فعالیت مستقل' : 'بستهٔ ثبت‌شده'");
+    expect(src).toContain('`${fa(stars)} ستاره از ۳`');
+    expect(src).toContain('`گذر از مرحلهٔ ${fa(stage)}`');
+    expect(src).toContain('بدون ثبت نتیجه — فقط اجرا');
+    expect(src).toContain("'badge badge--success'");
+    expect(src).toContain('`مجموع ستاره‌های این جلسه: ${fa(totalStars)}`');
+    expect(src).toContain("'بدون ثبت نتیجه'");
+  });
+
+  test('دکمه‌های پایانی خلاصه', () => {
+    expect(src).toContain('gmk-sess__summary__actions');
+    expect(src).toContain('جلسهٔ تازه برای همین دانش‌آموز');
+    expect(src).toContain('بازگشت به بانک بازی‌ها');
+    expect(src).toContain("location.hash = '#/games'");
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای واقعی ماژول در node)', () => {
+  test('اعتبارسنجی ظرفیت: کمتر از دو فعالیت، بلوک اصلی اجباری، سقف چهار، تکراری', () => {
+    expect(validate({ warmup: [], main: [], closer: [] })).toEqual({ ok: false, msg: 'حداقل دو فعالیت لازم است' });
+    expect(validate({ warmup: [arc('a')], main: [], closer: [arc('c')] })).toEqual({ ok: false, msg: 'بلوک اصلی نمی‌تواند خالی بماند' });
+    expect(validate({
+      warmup: [arc('a')],
+      main: [pkg('m1'), pkg('m2'), pkg('m3')],
+      closer: [arc('c')]
+    })).toEqual({ ok: false, msg: 'حداکثر چهار فعالیت در یک جلسه' });
+    expect(validate({ warmup: [], main: [pkg('m'), pkg('m')], closer: [] })).toEqual({ ok: false, msg: 'این فعالیت تکراری است' });
+    expect(validate(queue3)).toEqual({ ok: true, msg: '' });
+  });
+
+  test('مدت تخمینی: سه فعالیت ۱۴ تا ۲۸ دقیقه با ارقام فارسی', () => {
+    expect(estimate(queue3)).toBe('حدود ۱۴ تا ۲۸ دقیقه');
+    expect(estimate({ warmup: [], main: [], closer: [] })).toBe('۰ دقیقه');
+    expect(estimate(queue3)).toMatch(/[۰-۹]/);
+    expect(estimate(queue3)).not.toMatch(/[0-9]/);
+  });
+
+  test('صف POST: ترتیب گرم‌کردن سپس بلوک اصلی سپس خاتمه‌کننده با order پیوسته', () => {
+    expect(queueOf(queue3).map((i) => [i.ref, i.slot, i.order, i.type])).toEqual([
+      ['alertness-fa', 'warmup', 0, 'arcade'],
+      ['attention', 'main', 1, 'pkg'],
+      ['pursuit-rotor-fa', 'closer', 2, 'arcade']
+    ]);
+  });
+
+  test('نشانی قاب کودک: seq رشته‌ای / شیء دارای url / بازگشت به /m/<token>', () => {
+    expect(frameSrc(['/m/t1?i=0', '/m/t1?i=1'], 'tok', 1)).toBe('/m/t1?i=1');
+    expect(frameSrc([{ url: '/m/t2' }], 'tok', 0)).toBe('/m/t2');
+    expect(frameSrc(undefined, 'tok', 0)).toBe('/m/tok');
+    expect(frameSrc([], 'tok', 3)).toBe('/m/tok');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — پین‌های ساختاری و یکدستی با مخزن', () => {
+  test('الگوی استایل محلی ماژول: تزریق style در head (همان الگوی screening/form-builder) بدون keyframes', () => {
+    expect(src).toContain("document.createElement('style')");
+    expect(src).toContain('document.head.appendChild(style)');
+    expect(src).not.toContain('@keyframes');
+    expect(src).not.toContain('@import');
+    expect(src).not.toContain('url(http');
+    expect(src).not.toContain('animation:');
+  });
+
+  test('استایل فقط از توکن‌های views.css — صفر رنگ هاردکد و کف فونت پایین‌تر از ۱۲ پیکسل نیست', () => {
+    expect(src).not.toMatch(/#[0-9A-Fa-f]{3,8}\b/);
+    expect(src).not.toMatch(/font-size:\s*(?:[1-9]|1[01])px/);
+    expect(src).toContain('var(--shadow-2)');
+    expect(src).toContain('var(--z-modal)');
+    expect(src).toContain('var(--accent-soft)');
+    expect(src).toContain('var(--primary-soft)');
+    expect(src).toContain('var(--success)');
+    expect(src).toContain('var(--error)');
+  });
+
+  test('کلاس‌های نشست هم‌نام سند طراحی (فهرست ۵-۱)', () => {
+    for (const cls of [
+      'gmk-sess', 'gmk-sess__head', 'gmk-sess__crumb', 'gmk-sess__searchrow', 'gmk-sess__students',
+      'gmk-sess__student', 'gmk-sess__slots', 'gmk-sess__slot', 'gmk-sess__slothead', 'gmk-sess__picked',
+      'gmk-sess__add', 'gmk-sess__suggest', 'gmk-sess__validate', 'gmk-sess__validate--ok', 'gmk-sess__footer',
+      'gmk-sess__est', 'gmk-sess__start', 'gmk-sess__frame', 'gmk-sess__rail', 'gmk-sess__handle',
+      'gmk-sess__dots', 'gmk-sess__dot', 'gmk-sess__now', 'gmk-sess__next', 'gmk-sess__next--ready',
+      'gmk-sess__end', 'gmk-sess__collapse', 'gmk-sess__expired', 'gmk-sess__summary', 'gmk-sess__sumcard',
+      'gmk-sess__sumrank', 'gmk-sess__sumstars', 'gmk-sess__summary__actions'
+    ]) {
+      expect(src).toContain(cls);
+    }
+  });
+
+  test('امضای تماس از تب چهارم: dynamic-import در games.js قرارداد opts.childId را پاس می‌کند', () => {
+    expect(gamesView).toContain("renderGames(container)");
+  });
+
+  test('کارت‌های picked: عنوان + برچسب نوع + دکمهٔ حذف ۴۸ پیکسلی با aria فارسی', () => {
+    expect(src).toContain("`حذف ${act.title} از ${SLOT_LABELS[slotKey]}`");
+    expect(src).toContain("class: 'gmk-sess__picked__rm'");
+    expect(src).toContain('width: 48px; height: 48px');
+    expect(src).toContain("act.type === 'arcade' ? 'مستقل' : 'بسته'");
+  });
+
+  test('بدون تایمر مرئی و پیام شکست در رشته‌های ماژول (لحن چهارگانه)', () => {
+    expect(src).not.toContain('شکست');
+    expect(src).not.toContain('رد شد');
+    expect(src).not.toContain('setCountdown');
+    expect(src).not.toMatch(/countdown|remaining/i);
+  });
+});

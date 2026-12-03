@@ -1,0 +1,1104 @@
+import { api } from '../api.js';
+import { fa } from '../format.js';
+import {
+  el, icon, toast, lockBtn, confirmModal, openModal,
+  emptyState, errorState, skeletonState
+} from '../ui.js';
+import { ARCADE_GAMES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal } from '../rehacom.js';
+import { fetchAllStudents } from '../student-fetch.js';
+
+const DRAFT_KEY = 'gmk_session_draft';
+const LIVE_KEY = 'gmk_session_live';
+
+const SLOT_ORDER = ['warmup', 'main', 'closer'];
+const SLOT_LABELS = { warmup: 'گرم‌کردن', main: 'بلوک اصلی', closer: 'خاتمه‌کننده' };
+const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closer: [2, 4] };
+const SLOT_CAPACITY = { warmup: 1, main: 2, closer: 1 };
+const SLOT_RANK = { warmup: 0, main: 1, closer: 2 };
+const SLOT_CLS = { warmup: 'gmk-sess__slot--warm', main: 'gmk-sess__slot--main', closer: 'gmk-sess__slot--close' };
+
+const KIND_ROLES = {
+  gonogo: ['warmup', 'main'],
+  scan: ['main'],
+  stroop: ['main'],
+  flanker: ['main'],
+  schulte: ['main'],
+  nback: ['main'],
+  corsi: ['main'],
+  span: ['main'],
+  simon: ['main'],
+  numberline: ['main']
+};
+const KIND_TIER = { gonogo: 2, scan: 2, stroop: 2, flanker: 2, schulte: 2 };
+const GOAL_ROLES = {
+  inhibition: ['warmup', 'main'],
+  scan_attention: ['main'],
+  flanker_attention: ['main'],
+  stroop_attention: ['main'],
+  trail_attention: ['main'],
+  numline: ['main'],
+  numline_road: ['main'],
+  numcompare: ['main'],
+  math_facts: ['main'],
+  pa: ['main'],
+  letter_sound: ['main'],
+  adherence: ['main']
+};
+
+const ARCADE_FALLBACK = {
+  'alertness-fa': { roles: ['warmup'], tier: 0, ages: [4, 15], minutes: [2, 4] },
+  'vigilance-fa': { roles: ['main'], tier: 1, ages: [7, 15], minutes: [6, 10] },
+  'memory-match-fa': { roles: ['main', 'closer'], tier: null, ages: [4, 12], minutes: [4, 8] },
+  'spatial-nback-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] },
+  'tower-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] },
+  'trail-fa': { roles: ['main', 'closer'], tier: null, ages: [7, 15], minutes: [4, 8] },
+  'tangram-fa': { roles: ['main', 'closer'], tier: null, ages: [6, 12], minutes: [4, 8] },
+  'pursuit-rotor-fa': { roles: ['closer'], tier: null, ages: [5, 12], minutes: [2, 4] },
+  '2048-fa': { roles: ['main', 'closer'], tier: null, ages: [8, 15], minutes: [5, 10] },
+  'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] }
+};
+
+const WARMUP_SUGGEST = [{ slug: 'alertness-fa' }, { kind: 'gonogo' }];
+const SUGGEST_BY_BAND = {
+  '4-6': {
+    warmup: WARMUP_SUGGEST,
+    main: [{ slug: 'memory-match-fa' }, { kind: 'simon' }, { kind: 'corsi' }],
+    closer: [{ slug: 'pursuit-rotor-fa' }, { slug: 'memory-match-fa' }]
+  },
+  '7-9': {
+    warmup: WARMUP_SUGGEST,
+    main: [{ slug: 'vigilance-fa' }, { slug: 'spatial-nback-fa' }, { slug: 'trail-fa' }, { kind: 'nback' }],
+    closer: [{ slug: 'pursuit-rotor-fa' }, { slug: 'tangram-fa' }]
+  },
+  '10-12': {
+    warmup: WARMUP_SUGGEST,
+    main: [{ slug: 'vigilance-fa' }, { slug: 'tower-fa' }, { slug: 'tangram-fa' }, { kind: 'scan' }],
+    closer: [{ slug: '2048-fa' }, { slug: 'tangram-fa' }]
+  },
+  '13-15': {
+    warmup: WARMUP_SUGGEST,
+    main: [{ slug: 'spatial-nback-fa' }, { slug: 'tower-fa' }, { slug: '2048-fa' }, { kind: 'nback' }],
+    closer: [{ slug: '2048-fa' }, { slug: 'trail-fa' }]
+  }
+};
+const BAND_LABELS = {
+  '4-6': '۴ تا ۶ سال',
+  '7-9': '۷ تا ۹ سال',
+  '10-12': '۱۰ تا ۱۲ سال',
+  '13-15': '۱۳ تا ۱۵ سال'
+};
+
+const SESS_CSS = `
+.gmk-sess { display: block; }
+.gmk-sess__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+.gmk-sess__crumb { display: inline-flex; align-items: center; gap: var(--sp-2); padding: 6px 12px; background: var(--surface-2); border-radius: var(--radius-full); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.gmk-sess__crumb .ico { color: var(--primary); }
+.gmk-sess__note { margin: 0 0 var(--sp-3); color: var(--text-2); font-size: var(--fs-sm); display: flex; gap: 6px; align-items: center; }
+.gmk-sess__searchrow { display: flex; gap: var(--sp-2); max-width: 480px; }
+.gmk-sess__searchrow .input { flex: 1; min-height: 48px; }
+.gmk-sess__students { display: grid; gap: var(--sp-2); max-width: 560px; margin-top: var(--sp-3); }
+.gmk-sess__student { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 56px; padding: 4px var(--sp-3) 4px var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; text-align: start; font: inherit; color: var(--text); }
+.gmk-sess__student:hover { border-color: var(--primary); }
+.gmk-sess__student--on { border: 2px solid var(--primary); background: var(--primary-soft); }
+.gmk-sess__student__name { font-weight: 700; overflow-wrap: anywhere; }
+.gmk-sess__slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); align-items: stretch; }
+.gmk-sess__slot { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); min-height: 168px; }
+.gmk-sess__slot--warm { border-inline-start: 3px solid var(--accent); }
+.gmk-sess__slot--main { border-inline-start: 3px solid var(--primary); }
+.gmk-sess__slot--close { border-inline-start: 3px solid var(--success); }
+.gmk-sess__slot--empty { border-style: dashed; }
+.gmk-sess__slothead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); }
+.gmk-sess__slothead b { font-size: var(--fs-md); color: var(--text); }
+.gmk-sess__slothead span { color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; }
+.gmk-sess__picked { display: flex; align-items: center; gap: var(--sp-1); padding: 4px 4px 4px var(--sp-2); background: var(--surface-2); border-radius: var(--radius-md); font-size: var(--fs-sm); }
+.gmk-sess__picked b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gmk-sess__picked__rm { flex: none; width: 48px; height: 48px; display: grid; place-items: center; background: transparent; border: none; color: var(--text-3); cursor: pointer; border-radius: var(--radius-md); }
+.gmk-sess__picked__rm:hover { color: var(--error); }
+.gmk-sess__picked__rm .ico { margin: 0; }
+.gmk-sess__add { min-height: 48px; }
+.gmk-sess__slotcap { color: var(--text-3); font-size: var(--fs-xs); }
+.gmk-sess__validate { min-height: 24px; margin-top: var(--sp-3); display: flex; align-items: center; gap: 6px; color: var(--error); font-size: var(--fs-sm); font-weight: 600; }
+.gmk-sess__validate--ok { color: var(--success); }
+.gmk-sess__suggestrow { margin-top: var(--sp-4); }
+.gmk-sess__footer { position: sticky; bottom: 0; margin-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
+.gmk-sess__footer b { overflow-wrap: anywhere; }
+.gmk-sess__est { color: var(--text-2); font-size: var(--fs-sm); }
+.gmk-sess__start { min-height: 52px; margin-inline-start: auto; }
+.gmk-sess--fs { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--bg); display: flex; flex-direction: column; }
+.gmk-sess__frame { flex: 1; width: 100%; border: 0; background: var(--surface); }
+.gmk-sess__handle { position: absolute; bottom: var(--sp-3); inset-inline-start: var(--sp-3); width: 56px; height: 56px; border-radius: 50%; background: var(--surface); color: var(--primary); border: 1px solid var(--border); box-shadow: var(--shadow-2); display: grid; place-items: center; cursor: pointer; }
+.gmk-sess__rail { position: absolute; bottom: 0; inset-inline: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--border); box-shadow: var(--shadow-2); display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); direction: rtl; }
+.gmk-sess.is-collapsed .gmk-sess__rail { display: none; }
+.gmk-sess:not(.is-collapsed) .gmk-sess__handle { display: none; }
+.gmk-sess__dots { display: flex; align-items: center; gap: 8px; flex: none; }
+.gmk-sess__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); border: 1px solid var(--border); }
+.gmk-sess__dot--done { background: var(--accent); border-color: var(--accent); }
+.gmk-sess__dot--cur { width: 14px; height: 14px; background: transparent; border: 2px solid var(--primary); }
+.gmk-sess__now { flex: 1; min-width: 0; font-weight: 700; font-size: var(--fs-sm); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmk-sess__rail .btn { flex: none; min-height: 48px; min-width: 48px; }
+.gmk-sess__rail .gmk-sess__next--ready { background: var(--accent-soft); color: var(--on-accent-soft); border-color: transparent; }
+.gmk-sess__rail .gmk-sess__end { color: var(--error); border-color: var(--error); }
+.gmk-sess__expired { position: absolute; bottom: 0; inset-inline: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--border); box-shadow: var(--shadow-2); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); direction: rtl; }
+.gmk-sess__expired b { color: var(--error); font-size: var(--fs-sm); white-space: nowrap; }
+.gmk-sess__expired span { flex: 1; }
+.gmk-sess__expired .btn { min-height: 48px; }
+.gmk-sess__summary { display: grid; gap: var(--sp-3); max-width: 720px; }
+.gmk-sess__sumhead { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
+.gmk-sess__sumhead b { font-size: var(--fs-lg); color: var(--text); }
+.gmk-sess__sumhead span { color: var(--text-2); font-size: var(--fs-sm); }
+.gmk-sess__sumcard { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.gmk-sess__sumcard--noreg { background: var(--surface-2); border-style: dashed; }
+.gmk-sess__sumrank { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--on-primary-soft); font-weight: 700; }
+.gmk-sess__sumbody { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.gmk-sess__sumbody b { color: var(--text); overflow-wrap: anywhere; }
+.gmk-sess__summeta { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; color: var(--text-2); font-size: var(--fs-xs); }
+.gmk-sess__sumstars { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); }
+.gmk-sess__sumstars .ico svg { fill: currentColor; }
+.gmk-sess__star--off { color: var(--text-3); }
+.gmk-sess__star--off .ico svg { fill: none; }
+.gmk-sess__summary__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
+.gmk-sess__picklist { display: grid; gap: var(--sp-2); max-height: 46vh; overflow: auto; padding: 2px; }
+.gmk-sess__pickrow { display: flex; align-items: center; gap: var(--sp-2); padding: 6px var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.gmk-sess__pickrow b { flex: 1; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.gmk-sess__pickrow .btn { flex: none; min-height: 48px; }
+.gmk-sess__pickfilter { margin-bottom: var(--sp-3); }
+.gmk-sess__bandrow { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-sess__band { min-height: 48px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.gmk-sess__band:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
+@media (max-width: 920px) {
+  .gmk-sess__slots { grid-template-columns: 1fr; }
+}
+`;
+
+let sessCssDone = false;
+function ensureSessCss() {
+  if (sessCssDone) return;
+  sessCssDone = true;
+  const style = document.createElement('style');
+  style.textContent = SESS_CSS;
+  document.head.appendChild(style);
+}
+
+const state = {
+  childId: null,
+  childName: '',
+  slots: { warmup: [], main: [], closer: [] },
+  catalog: null,
+  live: null,
+  ready: new Set(),
+  results: null,
+  resultsSid: null
+};
+
+let runTeardown = null;
+let host = null;
+
+function normalizeSlot(slot) {
+  const map = { warmup: 'warmup', warm: 'warmup', main: 'main', closer: 'closer', close: 'closer' };
+  return map[slot] ?? null;
+}
+
+function normalizeType(type) {
+  if (type === 'arcade') return 'arcade';
+  if (type === 'pkg' || type === 'package') return 'pkg';
+  return null;
+}
+
+function allItems() {
+  return SLOT_ORDER.flatMap((key) => state.slots[key]);
+}
+
+function queueItemsOf(slots = state.slots) {
+  const items = [];
+  for (const key of SLOT_ORDER) {
+    for (const act of slots[key]) {
+      items.push({ ref: act.ref, slot: key, order: items.length, type: act.type, title: act.title });
+    }
+  }
+  return items;
+}
+
+function validateSlots(slots = state.slots) {
+  const items = queueItemsOf(slots);
+  if (items.length < 2) return { ok: false, msg: 'حداقل دو فعالیت لازم است' };
+  if (slots.main.length < 1) return { ok: false, msg: 'بلوک اصلی نمی‌تواند خالی بماند' };
+  if (items.length > 4) return { ok: false, msg: 'حداکثر چهار فعالیت در یک جلسه' };
+  const seen = new Set();
+  for (const it of items) {
+    const key = `${it.type}:${it.ref}`;
+    if (seen.has(key)) return { ok: false, msg: 'این فعالیت تکراری است' };
+    seen.add(key);
+  }
+  return { ok: true, msg: '' };
+}
+
+function estimateMinutes(slots = state.slots) {
+  const sum = (key) => (slots[key].length ? SLOT_RANGE[key] : [0, 0]);
+  const w = sum('warmup');
+  const m = sum('main');
+  const c = sum('closer');
+  return [w[0] + m[0] + c[0], w[1] + m[1] + c[1]];
+}
+
+function estimateLabel(slots = state.slots) {
+  const [min, max] = estimateMinutes(slots);
+  if (min === max) return `${fa(min)} دقیقه`;
+  return `حدود ${fa(min)} تا ${fa(max)} دقیقه`;
+}
+
+function frameSrcFor(seq, token, index) {
+  const entry = Array.isArray(seq) ? seq[index] : null;
+  if (typeof entry === 'string' && entry) return entry;
+  if (entry && typeof entry === 'object' && typeof entry.url === 'string' && entry.url) return entry.url;
+  return `/m/${token}`;
+}
+
+function rangeLabel(range) {
+  if (!range || range.length !== 2 || range[0] == null || range[1] == null) return 'بازهٔ سنی ثبت نشده';
+  return `سن ${fa(range[0])} تا ${fa(range[1])}`;
+}
+
+function minutesLabel(minutes) {
+  if (!minutes || minutes.length !== 2 || minutes[0] == null) return null;
+  return `حدود ${fa(minutes[0])} تا ${fa(minutes[1])} دقیقه`;
+}
+
+function pkgKindsOf(pkg) {
+  const missions = Array.isArray(pkg.body?.missions) ? pkg.body.missions : [];
+  return [...new Set(missions.map((m) => String(m?.game ?? '')).filter(Boolean))];
+}
+
+function pkgRolesOf(pkg) {
+  const roles = new Set();
+  for (const k of pkgKindsOf(pkg)) for (const r of KIND_ROLES[k] ?? []) roles.add(r);
+  const goals = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  for (const g of goals) for (const r of GOAL_ROLES[g] ?? []) roles.add(r);
+  return roles.size ? [...roles] : ['main'];
+}
+
+function pkgTierOf(pkg) {
+  for (const k of pkgKindsOf(pkg)) if (Number.isInteger(KIND_TIER[k])) return KIND_TIER[k];
+  const goals = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  for (const g of goals) if (Number.isInteger(KIND_TIER[g])) return KIND_TIER[g];
+  return null;
+}
+
+function pkgAgeOf(pkg, goals) {
+  const age = pkg.body?.age;
+  if (age?.min != null && age?.max != null) return [age.min, age.max];
+  const goalIds = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  for (const gid of goalIds) {
+    const g = goals.find((x) => x.id === gid);
+    if (g?.age_min != null && g?.age_max != null) return [g.age_min, g.age_max];
+  }
+  return null;
+}
+
+function pkgDomainOf(pkg, goalNames) {
+  const goalIds = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  for (const gid of goalIds) {
+    const gid2 = rehacomGroupOfGoal(gid, goalNames?.[gid] ?? '');
+    if (gid2) return REHACOM_GROUP_BY_ID[gid2] ?? REHACOM_GROUP_BY_ID.general;
+  }
+  return REHACOM_GROUP_BY_ID.general;
+}
+
+function activitiesOf(catalog) {
+  const acts = [];
+  for (const g of ARCADE_GAMES) {
+    const fb = ARCADE_FALLBACK[g.slug] ?? { roles: ['main'], tier: null, ages: null, minutes: null };
+    acts.push({
+      type: 'arcade',
+      ref: g.slug,
+      title: g.titleFa,
+      roles: Array.isArray(g.roles) && g.roles.length ? g.roles : fb.roles,
+      tier: Number.isInteger(g.tier) ? g.tier : fb.tier,
+      ages: Array.isArray(g.ages) && g.ages.length === 2 ? g.ages : fb.ages,
+      minutes: Array.isArray(g.minutes) && g.minutes.length === 2 ? g.minutes : fb.minutes,
+      domain: REHACOM_GROUP_BY_ID[g.group] ?? REHACOM_GROUP_BY_ID.general,
+      status: 'published',
+      kinds: []
+    });
+  }
+  for (const p of catalog.pkgs) {
+    acts.push({
+      type: 'pkg',
+      ref: p.id,
+      title: p.titleFa || p.id,
+      roles: pkgRolesOf(p),
+      tier: pkgTierOf(p),
+      ages: pkgAgeOf(p, catalog.goals),
+      minutes: null,
+      domain: pkgDomainOf(p, catalog.goalNames),
+      status: p.status,
+      kinds: pkgKindsOf(p)
+    });
+  }
+  return acts;
+}
+
+async function loadCatalog() {
+  const [pkgsRes, goalsRes] = await Promise.all([
+    api.get('/api/games/packages'),
+    api.get('/api/games/goals').catch(() => null)
+  ]);
+  const pkgs = pkgsRes.data ?? [];
+  const goals = goalsRes?.data ?? [];
+  return { pkgs, goals, goalNames: Object.fromEntries(goals.map((g) => [g.id, g.title_fa])) };
+}
+
+function takeDraft() {
+  let raw = null;
+  try { raw = sessionStorage.getItem(DRAFT_KEY); } catch { raw = null; }
+  if (!raw) return null;
+  try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
+  let arr = null;
+  try { arr = JSON.parse(raw); } catch { return null; }
+  if (!Array.isArray(arr)) return null;
+  return arr.filter((d) => d && typeof d.ref === 'string' && d.ref && normalizeSlot(d.slot) && normalizeType(d.type));
+}
+
+function prefillDraft(draft) {
+  const acts = activitiesOf(state.catalog);
+  let skipped = 0;
+  for (const d of draft) {
+    const slotKey = normalizeSlot(d.slot);
+    const type = normalizeType(d.type);
+    const act = acts.find((a) => a.type === type && a.ref === d.ref);
+    const duplicate = allItems().some((it) => it.type === type && it.ref === d.ref);
+    if (!act || act.status !== 'published' || duplicate || state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) {
+      skipped += 1;
+      continue;
+    }
+    state.slots[slotKey].push(act);
+  }
+  if (skipped > 0) toast('برخی فعالیت‌های ارسالی از بانک در بانک فعلی نیستند یا ظرفیت اسلات پر بود.', 'warning');
+  else toast('اسلات‌های جلسه از بانک بازی‌ها پیش‌پر شد.', 'info');
+}
+
+function syncHash(params = {}) {
+  const q = new URLSearchParams({ session: '1' });
+  for (const [k, v] of Object.entries(params)) {
+    if (v === null || v === undefined || v === '') continue;
+    q.set(k, String(v));
+  }
+  const next = `#/games?${q.toString()}`;
+  try { history.replaceState(history.state, '', next); } catch {}
+}
+
+function hashState() {
+  const raw = location.hash.split('?')[1] ?? '';
+  const q = new URLSearchParams(raw);
+  return {
+    s: q.get('s') ?? '',
+    sid: q.get('sid') ?? '',
+    i: Number(q.get('i') ?? '0') || 0
+  };
+}
+
+function persistLive() {
+  const live = state.live;
+  if (!live) return;
+  try {
+    sessionStorage.setItem(LIVE_KEY, JSON.stringify({
+      session_id: live.session_id,
+      token: live.token,
+      seq: live.seq,
+      items: live.items,
+      index: live.index,
+      ready: [...state.ready],
+      childId: state.childId,
+      childName: state.childName
+    }));
+  } catch {}
+}
+
+function restoreLive(sid) {
+  if (state.live?.session_id === sid) return true;
+  let raw = null;
+  try { raw = sessionStorage.getItem(LIVE_KEY); } catch { raw = null; }
+  if (!raw) return false;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved?.session_id !== sid) return false;
+    state.live = {
+      session_id: saved.session_id,
+      token: saved.token,
+      seq: Array.isArray(saved.seq) ? saved.seq : [],
+      items: Array.isArray(saved.items) ? saved.items : [],
+      index: Number(saved.index) || 0,
+      childId: saved.childId ?? null,
+      childName: saved.childName ?? ''
+    };
+    state.ready = new Set(Array.isArray(saved.ready) ? saved.ready : []);
+    if (saved.childId) {
+      state.childId = saved.childId;
+      state.childName = saved.childName ?? '';
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearRun() {
+  if (runTeardown) {
+    runTeardown();
+    runTeardown = null;
+  }
+  if (typeof document !== 'undefined' && document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function resultStars(r) {
+  const v = r?.stars ?? r?.result?.stars ?? r?.attempt?.stars;
+  return typeof v === 'number' && v >= 0 && v <= 3 ? v : null;
+}
+
+function resultStage(r) {
+  const v = r?.stage ?? r?.stage_reached ?? r?.result?.stage;
+  return typeof v === 'number' ? v : null;
+}
+
+function resultPassed(r) {
+  const v = r?.passed ?? r?.result?.passed;
+  return typeof v === 'boolean' ? v : null;
+}
+
+function matchResult(item, index, results) {
+  const byOrder = results.find((r) => Number(r?.order ?? r?.index ?? NaN) === index);
+  if (byOrder) return byOrder;
+  return results.find((r) => r?.ref === item.ref) ?? null;
+}
+
+function starsRow(stars) {
+  const out = [];
+  for (let i = 0; i < 3; i += 1) {
+    out.push(i < stars
+      ? el('span', { class: 'gmk-sess__sumstars' }, icon('star', 14))
+      : el('span', { class: 'gmk-sess__sumstars gmk-sess__star--off' }, icon('star', 14)));
+  }
+  return out;
+}
+
+function renderStudents(container) {
+  clearRun();
+  syncHash({ s: 'students' });
+  const hint = 'دو حرف از نام دانش‌آموز را بنویسید و از فهرست انتخاب کنید.';
+  const search = el('input', {
+    class: 'input',
+    type: 'search',
+    placeholder: 'نام دانش‌آموز یا کد ملی…',
+    'aria-label': 'جست‌وجوی دانش‌آموز',
+    autocomplete: 'off'
+  });
+  const list = el('div', { class: 'gmk-sess__students' });
+  list.replaceChildren(el('p', { class: 'cell-sub', style: { margin: '0' } }, hint));
+
+  let timer = null;
+  let seq = 0;
+  async function runSearch(q) {
+    const ticket = seq + 1;
+    seq = ticket;
+    list.replaceChildren(skeletonState('rows', 3));
+    let items = [];
+    try {
+      const res = await api.get(`/api/students?query=${encodeURIComponent(q)}&page=1&pageSize=8`);
+      if (ticket !== seq) return;
+      items = res.data?.items ?? res.data ?? [];
+    } catch (err) {
+      if (ticket !== seq) return;
+      list.replaceChildren(errorState(err, () => runSearch(q)));
+      return;
+    }
+    if (!items.length) {
+      list.replaceChildren(emptyState({ iconName: 'search', title: 'دانش‌آموزی با این نام پیدا نشد' }));
+      return;
+    }
+    list.replaceChildren(...items.map((s) => {
+      const name = [s.firstName, s.lastName].filter(Boolean).join(' ') || '—';
+      return el('button', {
+        class: `gmk-sess__student${state.childId === s.id ? ' gmk-sess__student--on' : ''}`,
+        type: 'button',
+        onclick: () => pickStudent(s)
+      },
+      el('span', { class: 'gmk-sess__student__name' }, name),
+      el('span', { class: 'btn btn--primary btn--sm', 'aria-hidden': 'true' }, 'انتخاب'));
+    }));
+  }
+  search.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = search.value.trim();
+    if (q.length < 2) {
+      seq += 1;
+      list.replaceChildren(el('p', { class: 'cell-sub', style: { margin: '0' } }, hint));
+      return;
+    }
+    timer = setTimeout(() => runSearch(q), 300);
+  });
+
+  container.replaceChildren(el('div', { class: 'gmk-sess' },
+    el('div', { class: 'gmk-sess__head' },
+      el('span', { class: 'gmk-sess__crumb' }, icon('user', 15), 'جلسهٔ درمانی — گام ۱ از ۲')),
+    state.childId && !state.childName
+      ? el('p', { class: 'gmk-sess__note' }, icon('alert', 14), 'نام این دانش‌آموز پیدا نشد — از فهرست انتخاب کنید.')
+      : el('p', { class: 'gmk-sess__note' }, icon('info', 14), 'دانش‌آموز این جلسه را انتخاب کنید؛ سپس دو تا چهار فعالیت در سه اسلات می‌چینید.'),
+    el('div', { class: 'gmk-sess__searchrow' }, search),
+    list
+  ));
+}
+
+function pickStudent(s) {
+  state.childId = s.id;
+  state.childName = [s.firstName, s.lastName].filter(Boolean).join(' ') || '—';
+  renderSlots(host);
+}
+
+function slotBlock(slotKey, onChange) {
+  const items = state.slots[slotKey];
+  const [rmin, rmax] = SLOT_RANGE[slotKey];
+  const full = items.length >= SLOT_CAPACITY[slotKey];
+  const kids = [
+    el('div', { class: 'gmk-sess__slothead' },
+      el('b', {}, SLOT_LABELS[slotKey]),
+      el('span', {}, `${fa(rmin)} تا ${fa(rmax)} دقیقه`))
+  ];
+  for (const act of items) {
+    kids.push(el('div', { class: 'gmk-sess__picked' },
+      el('b', {}, act.title),
+      el('span', { class: 'badge badge--neutral' }, act.type === 'arcade' ? 'مستقل' : 'بسته'),
+      el('button', {
+        class: 'gmk-sess__picked__rm',
+        type: 'button',
+        'aria-label': `حذف ${act.title} از ${SLOT_LABELS[slotKey]}`,
+        onclick: () => {
+          const idx = state.slots[slotKey].indexOf(act);
+          if (idx >= 0) state.slots[slotKey].splice(idx, 1);
+          onChange();
+        }
+      }, icon('x', 16))));
+  }
+  if (full) {
+    kids.push(el('span', { class: 'gmk-sess__slotcap' }, 'ظرفیت این اسلات پر است.'));
+  } else {
+    kids.push(el('button', {
+      class: 'btn btn--soft gmk-sess__add',
+      type: 'button',
+      onclick: (e) => lockBtn(e.currentTarget, () => openAddModal(slotKey, onChange))
+    }, icon('plus', 15), 'افزودن'));
+  }
+  return el('div', { class: `gmk-sess__slot ${SLOT_CLS[slotKey]}${items.length ? '' : ' gmk-sess__slot--empty'}` }, kids);
+}
+
+function renderSlots(container) {
+  clearRun();
+  syncHash({ s: 'slots' });
+  const slotsRow = el('div', { class: 'gmk-sess__slots' });
+  const validateLine = el('p', { class: 'gmk-sess__validate' });
+  const estEl = el('span', { class: 'gmk-sess__est' });
+  const countEl = el('span', { class: 'badge badge--neutral' });
+  const startBtn = el('button', {
+    class: 'btn btn--primary gmk-sess__start',
+    type: 'button',
+    onclick: (e) => lockBtn(e.currentTarget, () => startSession(container))
+  }, icon('zap', 16), 'شروع جلسه');
+
+  const rebuild = () => {
+    const v = validateSlots();
+    const n = allItems().length;
+    validateLine.className = `gmk-sess__validate${v.ok ? ' gmk-sess__validate--ok' : ''}`;
+    validateLine.replaceChildren(
+      v.ok ? icon('check', 15) : icon('alert', 15),
+      v.ok ? `صف معتبر است — ${fa(n)} فعالیت در نشست` : v.msg
+    );
+    estEl.textContent = estimateLabel();
+    countEl.textContent = `${fa(n)} فعالیت`;
+    startBtn.disabled = !v.ok || !state.childId;
+    slotsRow.replaceChildren(SLOT_ORDER.map((key) => slotBlock(key, rebuild)));
+  };
+
+  const suggestBtn = el('button', {
+    class: 'btn btn--soft gmk-sess__suggest',
+    type: 'button',
+    onclick: (e) => lockBtn(e.currentTarget, () => openSuggestFlow())
+  }, icon('sparkles', 15), 'پیشنهاد خودکار');
+
+  container.replaceChildren(el('div', { class: 'gmk-sess' },
+    el('div', { class: 'gmk-sess__head' },
+      el('span', { class: 'gmk-sess__crumb' }, icon('user', 15),
+        `جلسهٔ درمانی — گام ۲ از ۲ · دانش‌آموز: ${state.childName || '—'}`),
+      el('button', {
+        class: 'btn btn--ghost btn--sm',
+        type: 'button',
+        onclick: () => renderStudents(container)
+      }, icon('refresh', 14), 'تغییر دانش‌آموز')),
+    el('div', { class: 'gmk-sess__suggestrow' }, suggestBtn),
+    slotsRow,
+    validateLine,
+    el('div', { class: 'gmk-sess__footer' },
+      el('b', {}, `دانش‌آموز: ${state.childName || '—'}`),
+      countEl,
+      estEl,
+      startBtn)
+  ));
+  rebuild();
+}
+
+function openAddModal(slotKey, onChange) {
+  const acts = activitiesOf(state.catalog);
+  const takenKeys = new Set(allItems().map((it) => `${it.type}:${it.ref}`));
+  let roleFilter = slotKey;
+  const select = el('select', { class: 'select gmk-sess__pickfilter', 'aria-label': 'فیلتر نقش جلسه' },
+    el('option', { value: slotKey }, `نقش: ${SLOT_LABELS[slotKey]}`),
+    el('option', { value: 'all' }, 'همهٔ نقش‌ها'));
+  select.addEventListener('change', () => { roleFilter = select.value; paint(); });
+  const list = el('div', { class: 'gmk-sess__picklist' });
+
+  function paint() {
+    const pool = acts
+      .filter((a) => a.status === 'published' && !takenKeys.has(`${a.type}:${a.ref}`))
+      .filter((a) => roleFilter === 'all' || a.roles.includes(roleFilter))
+      .sort((a, b) => {
+        const ta = a.tier ?? 0;
+        const tb = b.tier ?? 0;
+        const ra = Math.min(...a.roles.map((r) => SLOT_RANK[r] ?? 9));
+        const rb = Math.min(...b.roles.map((r) => SLOT_RANK[r] ?? 9));
+        return ta - tb || ra - rb || (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0);
+      });
+    if (!pool.length) {
+      list.replaceChildren(emptyState({
+        iconName: 'search',
+        title: 'فعالیت هم‌نقشی برای این اسلات نیست',
+        hint: 'فیلتر را روی همهٔ نقش‌ها بگذارید یا از بانک بازی‌ها فعالیت تازه منتشر کنید.'
+      }));
+      return;
+    }
+    list.replaceChildren(...pool.map((a) => el('div', { class: 'gmk-sess__pickrow' },
+      el('b', {}, a.title),
+      el('span', { class: `gmk-chip ${a.domain?.cls ?? ''}` },
+        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), a.domain?.title ?? 'عمومی'),
+      el('span', { class: 'gmk-fact' }, rangeLabel(a.ages)),
+      a.minutes ? el('span', { class: 'gmk-fact' }, minutesLabel(a.minutes)) : null,
+      el('button', {
+        class: 'btn btn--primary btn--sm',
+        type: 'button',
+        'aria-label': `افزودن ${a.title} به ${SLOT_LABELS[slotKey]}`,
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          if (state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) {
+            toast('ظرفیت این اسلات پر است.', 'warning');
+            shell.close();
+            return;
+          }
+          state.slots[slotKey].push(a);
+          takenKeys.add(`${a.type}:${a.ref}`);
+          onChange();
+          if (state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) shell.close();
+          else paint();
+        })
+      }, icon('plus', 14), 'افزودن'))));
+  }
+  paint();
+  const shell = openModal({ title: `افزودن به ${SLOT_LABELS[slotKey]}`, body: el('div', {}, select, list) });
+}
+
+function openSuggestFlow() {
+  const hasItems = allItems().length > 0;
+  const askBand = () => {
+    const row = el('div', { class: 'gmk-sess__bandrow' });
+    for (const [band, label] of Object.entries(BAND_LABELS)) {
+      row.appendChild(el('button', {
+        class: 'gmk-sess__band',
+        type: 'button',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          shell.close();
+          applySuggest(band);
+        })
+      }, label));
+    }
+    const shell = openModal({
+      title: 'پیشنهاد خودکار جلسه',
+      body: el('div', {},
+        el('p', { style: { margin: '0 0 var(--sp-3)', color: 'var(--text-2)' } },
+          'باند سنی کودک را انتخاب کنید تا سه اسلات بر پایهٔ جدول توصیهٔ جلسه پر شود.'),
+        row)
+    });
+  };
+  if (!hasItems) {
+    askBand();
+    return;
+  }
+  confirmModal({
+    title: 'پیشنهاد خودکار جلسه',
+    message: 'اسلات‌های فعلی با پیشنهاد باند سنی انتخابی جایگزین می‌شود.',
+    confirmLabel: 'ادامه'
+  }).then((ok) => {
+    if (ok) askBand();
+  });
+}
+
+function applySuggest(band) {
+  const table = SUGGEST_BY_BAND[band];
+  if (!table) return;
+  const acts = activitiesOf(state.catalog);
+  const taken = new Set();
+  const resolveOne = (cand) => {
+    if (cand.slug) {
+      return acts.find((a) => a.type === 'arcade' && a.ref === cand.slug && !taken.has(a)) ?? null;
+    }
+    return acts.find((a) => a.type === 'pkg' && a.status === 'published' && a.kinds.includes(cand.kind) && !taken.has(a)) ?? null;
+  };
+  const missing = [];
+  for (const key of SLOT_ORDER) {
+    state.slots[key] = [];
+    let placed = 0;
+    for (const cand of table[key] ?? []) {
+      if (placed >= SLOT_CAPACITY[key]) break;
+      const act = resolveOne(cand);
+      if (!act) continue;
+      state.slots[key].push(act);
+      taken.add(act);
+      placed += 1;
+    }
+    if (placed === 0) missing.push(SLOT_LABELS[key]);
+  }
+  if (missing.length) {
+    toast(`برای ${missing.join(' و ')} توصیه‌ای در بانک نبود — دستی پر کنید.`, 'warning');
+  } else {
+    toast(`مسیر ${BAND_LABELS[band]} در اسلات‌ها چیده شد.`, 'success');
+  }
+  renderSlots(host);
+}
+
+async function startSession(container) {
+  const items = queueItemsOf();
+  if (!state.childId) {
+    toast('ابتدا دانش‌آموز جلسه را انتخاب کنید.', 'warning');
+    return;
+  }
+  try { await container.requestFullscreen?.(); } catch {}
+  let res;
+  try {
+    res = await api.post('/api/games/session-links', {
+      child_id: state.childId,
+      items: items.map(({ ref, slot, order }) => ({ ref, slot, order }))
+    });
+  } catch {
+    toast('نشست ساخته نشد — دوباره تلاش کنید.', 'error');
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    return;
+  }
+  state.live = {
+    session_id: res.session_id,
+    token: res.token,
+    seq: Array.isArray(res.seq) ? res.seq : [],
+    items,
+    index: 0,
+    childId: state.childId,
+    childName: state.childName
+  };
+  state.ready = new Set();
+  persistLive();
+  renderRun(container, 0);
+}
+
+function renderRun(container, index) {
+  clearRun();
+  const live = state.live;
+  if (!live || !Array.isArray(live.items) || live.items.length === 0) {
+    renderSlots(container);
+    return;
+  }
+  const idx = Math.max(0, Math.min(index, live.items.length - 1));
+  live.index = idx;
+  persistLive();
+  syncHash({ s: 'run', sid: live.session_id, i: idx });
+
+  const titleOf = (i) => live.items[i]?.title || live.items[i]?.ref || '';
+  const frame = el('iframe', {
+    class: 'gmk-sess__frame',
+    src: frameSrcFor(live.seq, live.token, idx),
+    title: `فعالیت ${fa(idx + 1)} از ${fa(live.items.length)}`,
+    allow: 'fullscreen; autoplay'
+  });
+  const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, frame);
+
+  const dots = el('div', { class: 'gmk-sess__dots', 'aria-hidden': 'true' },
+    live.items.map((it, i) => el('span', {
+      class: `gmk-sess__dot${i < idx ? ' gmk-sess__dot--done' : ''}${i === idx ? ' gmk-sess__dot--cur' : ''}`
+    })));
+  const now = el('span', { class: 'gmk-sess__now' },
+    `فعالیت ${fa(idx + 1)} از ${fa(live.items.length)} — ${titleOf(idx)}`);
+  const nextBtn = el('button', {
+    class: 'btn btn--primary gmk-sess__next',
+    type: 'button',
+    onclick: () => {
+      if (idx + 1 >= live.items.length) return;
+      renderRun(container, idx + 1);
+    }
+  }, 'بعدی');
+  if (idx + 1 >= live.items.length) nextBtn.style.display = 'none';
+  if (state.ready.has(idx)) nextBtn.classList.add('gmk-sess__next--ready');
+  const endBtn = el('button', {
+    class: 'btn btn--ghost gmk-sess__end',
+    type: 'button',
+    onclick: (e) => lockBtn(e.currentTarget, () => endSession(container))
+  }, icon('x', 15), 'پایان جلسه');
+  const collapseBtn = el('button', {
+    class: 'btn btn--ghost gmk-sess__collapse',
+    type: 'button',
+    'aria-label': 'جمع‌کردن نوار کنترل',
+    onclick: () => root.classList.add('is-collapsed')
+  }, icon('x', 15));
+  const handleBtn = el('button', {
+    class: 'gmk-sess__handle',
+    type: 'button',
+    'aria-label': 'کنترل جلسه',
+    title: 'کنترل جلسه',
+    onclick: () => root.classList.remove('is-collapsed')
+  }, icon('grip', 22));
+
+  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, endBtn, collapseBtn);
+  root.appendChild(rail);
+  root.appendChild(handleBtn);
+  container.replaceChildren(root);
+
+  const onMessage = (event) => {
+    if (event.origin !== location.origin) return;
+    const data = event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'seq_done') {
+      const doneIdx = Number.isInteger(data.index) ? data.index : idx;
+      state.ready.add(doneIdx);
+      persistLive();
+      if (doneIdx === idx) nextBtn.classList.add('gmk-sess__next--ready');
+    }
+    if (data.type === 'seq_expired') {
+      showExpired(container, live);
+    }
+  };
+  window.addEventListener('message', onMessage);
+  const poll = setInterval(async () => {
+    try {
+      const st = await api.get(`/api/m/${encodeURIComponent(live.token)}/state`);
+      const stState = st?.data?.state ?? st?.state;
+      if (stState === 'expired' || stState === 'revoked') showExpired(container, live);
+    } catch {}
+  }, 60000);
+  runTeardown = () => {
+    clearInterval(poll);
+    window.removeEventListener('message', onMessage);
+  };
+}
+
+function showExpired(container, live) {
+  clearRun();
+  const rebuildBtn = el('button', {
+    class: 'btn btn--primary',
+    type: 'button',
+    onclick: (e) => lockBtn(e.currentTarget, async () => {
+      let res;
+      try {
+        res = await api.post('/api/games/session-links', {
+          child_id: live.childId ?? state.childId,
+          items: live.items.map(({ ref, slot, order }) => ({ ref, slot, order }))
+        });
+      } catch {
+        toast('نشست ساخته نشد — دوباره تلاش کنید.', 'error');
+        return;
+      }
+      state.live = {
+        session_id: res.session_id,
+        token: res.token,
+        seq: Array.isArray(res.seq) ? res.seq : [],
+        items: live.items,
+        index: 0,
+        childId: live.childId ?? state.childId,
+        childName: live.childName ?? state.childName
+      };
+      state.ready = new Set();
+      persistLive();
+      renderRun(container, 0);
+    })
+  }, icon('refresh', 15), 'ساخت نشست تازه با همین صف');
+  const bar = el('div', { class: 'gmk-sess__expired' },
+    el('b', {}, 'پیوند نشست منقضی شد'),
+    el('span', {}),
+    rebuildBtn);
+  const root = el('div', { class: 'gmk-sess gmk-sess--fs' },
+    el('iframe', {
+      class: 'gmk-sess__frame',
+      src: frameSrcFor(live.seq, live.token, live.index ?? 0),
+      title: 'فعالیت جلسه',
+      allow: 'fullscreen; autoplay'
+    }),
+    bar);
+  container.replaceChildren(root);
+}
+
+async function endSession(container) {
+  const live = state.live;
+  const ok = await confirmModal({
+    title: 'پایان جلسه',
+    message: 'جلسه همین‌جا بسته می‌شود؛ فعالیت‌های نیمه‌کاره در خلاصه بی‌نتیجه می‌آیند.',
+    confirmLabel: 'پایان جلسه',
+    danger: true
+  });
+  if (!ok) return;
+  clearRun();
+  if (live?.session_id) {
+    api.post(`/api/games/session-links/${encodeURIComponent(live.session_id)}/revoke`, {}).catch(() => {});
+  }
+  renderSummary(container, live?.session_id ?? null);
+}
+
+async function renderSummary(container, sid) {
+  clearRun();
+  if (!sid) {
+    renderSlots(container);
+    return;
+  }
+  syncHash({ s: 'summary', sid });
+  container.replaceChildren(skeletonState('cards', 3));
+  let results = [];
+  try {
+    const payload = await api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results`);
+    results = Array.isArray(payload) ? payload : (payload?.data ?? []);
+  } catch (err) {
+    container.replaceChildren(errorState(err, () => renderSummary(container, sid)));
+    return;
+  }
+  if (!Array.isArray(results)) results = [];
+  state.results = results;
+  state.resultsSid = sid;
+
+  const items = state.live?.session_id === sid && Array.isArray(state.live.items) && state.live.items.length
+    ? state.live.items
+    : results.map((r, i) => ({
+      ref: r?.ref ?? '',
+      slot: '',
+      order: Number(r?.order ?? i) || i,
+      type: r?.type === 'arcade' ? 'arcade' : 'pkg',
+      title: r?.title ?? r?.ref ?? ''
+    }));
+
+  let totalStars = 0;
+  const cards = items.map((it, i) => {
+    const r = matchResult(it, i, results);
+    const stars = r ? resultStars(r) : null;
+    const passed = r ? resultPassed(r) : null;
+    const stage = r ? resultStage(r) : null;
+    const title = it.title || (it.type === 'arcade' ? it.ref : it.ref);
+    const isArcade = it.type === 'arcade';
+    if (!isArcade && typeof stars === 'number') totalStars += stars;
+    const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];
+    if (isArcade) {
+      meta.push(el('span', {}, 'بدون ثبت نتیجه — فقط اجرا'));
+    } else if (typeof stars === 'number') {
+      meta.push(el('span', { class: 'gmk-sess__sumstars' },
+        ...starsRow(stars),
+        el('span', {}, `${fa(stars)} ستاره از ۳`)));
+      if (passed && typeof stage === 'number' && stage > 0) {
+        meta.push(el('span', { class: 'badge badge--success' }, `گذر از مرحلهٔ ${fa(stage)}`));
+      }
+    } else {
+      meta.push(el('span', {}, 'بدون ثبت نتیجه'));
+    }
+    return el('div', { class: `gmk-sess__sumcard${isArcade ? ' gmk-sess__sumcard--noreg' : ''}` },
+      el('span', { class: 'gmk-sess__sumrank' }, fa(i + 1)),
+      el('div', { class: 'gmk-sess__sumbody' },
+        el('b', {}, title || '—'),
+        el('div', { class: 'gmk-sess__summeta' }, meta)));
+  });
+
+  container.replaceChildren(el('div', { class: 'gmk-sess' },
+    el('div', { class: 'gmk-sess__sumhead' },
+      el('b', {}, 'خلاصهٔ جلسه'),
+      el('span', {}, `دانش‌آموز: ${state.childName || '—'}`),
+      el('span', {}, `مجموع ستاره‌های این جلسه: ${fa(totalStars)}`)),
+    el('div', { class: 'gmk-sess__summary' }, cards),
+    el('div', { class: 'gmk-sess__summary__actions' },
+      el('button', {
+        class: 'btn btn--soft',
+        type: 'button',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          state.live = null;
+          state.ready = new Set();
+          state.results = null;
+          state.resultsSid = null;
+          try { sessionStorage.removeItem(LIVE_KEY); } catch {}
+          for (const key of SLOT_ORDER) state.slots[key] = [];
+          renderSlots(host);
+        })
+      }, icon('plus', 15), 'جلسهٔ تازه برای همین دانش‌آموز'),
+      el('button', {
+        class: 'btn btn--ghost',
+        type: 'button',
+        onclick: () => { location.hash = '#/games'; }
+      }, icon('gamepad', 15), 'بازگشت به بانک بازی‌ها'))
+  ));
+}
+
+async function resolveChildName() {
+  if (!state.childId || state.childName) return;
+  try {
+    const students = await fetchAllStudents();
+    const found = students.find((s) => s.id === state.childId);
+    if (found) state.childName = [found.firstName, found.lastName].filter(Boolean).join(' ');
+  } catch {}
+}
+
+if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  document.addEventListener('routechange', (e) => {
+    const path = e?.detail?.path ?? '';
+    if (!path.startsWith('games') && runTeardown) clearRun();
+  });
+}
+
+export async function renderSessionMode(container, opts = {}) {
+  ensureSessCss();
+  host = container;
+  const draft = takeDraft();
+  if (opts && typeof opts.childId === 'string' && opts.childId && opts.childId !== state.childId) {
+    state.childId = opts.childId;
+    state.childName = '';
+  }
+  const hs = hashState();
+  if (!state.catalog) {
+    container.replaceChildren(skeletonState('cards', 4));
+    try {
+      state.catalog = await loadCatalog();
+    } catch (err) {
+      container.replaceChildren(errorState(err, () => renderSessionMode(container, opts)));
+      return;
+    }
+  }
+  if (state.childId && !state.childName && hs.s !== 'run' && hs.s !== 'summary') {
+    await resolveChildName();
+  }
+  let s = hs.s;
+  if (draft && draft.length) {
+    prefillDraft(draft);
+    s = state.childId ? 'slots' : 'students';
+  }
+  if (s === 'run' && !restoreLive(hs.sid)) s = 'slots';
+  if (s === 'summary' && !hs.sid) s = 'slots';
+  if (!s) s = state.childId && state.childName ? 'slots' : 'students';
+  if (s === 'run') {
+    renderRun(container, Math.max(0, Math.min(hs.i, state.live.items.length - 1)));
+    return;
+  }
+  if (s === 'summary') {
+    await renderSummary(container, hs.sid);
+    return;
+  }
+  if (s === 'slots') {
+    renderSlots(container);
+    return;
+  }
+  renderStudents(container);
+}
+
+export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor };
