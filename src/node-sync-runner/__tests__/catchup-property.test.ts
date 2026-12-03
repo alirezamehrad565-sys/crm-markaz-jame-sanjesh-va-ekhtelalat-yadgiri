@@ -125,7 +125,7 @@ describe('EXP-3 — خاصیت همگرایی catch-up: هم‌شماری، صف
 
   it('کالکشن: پس از همگرایی، دورهٔ بی‌خبر بعدی هیچ ردیف تازه‌ای نمی‌سازد (پایداری هم‌شمار)', async () => {
     await fc.assert(
-      fc.asyncProperty(pullCountsArb, pushCountsArb, async (pullCounts, pushCounts) => {
+      fc.asyncProperty(pullCountsArb, pushCountsArb, async (pullCounts: Record<string, number>, pushCounts: Record<string, number>) => {
         const world = makeWorld();
         const pullItems: PullRecord[] = [];
         for (const d of PULL_DOMAINS) pullItems.push(...seedPullItems(pullCounts[d], d));
