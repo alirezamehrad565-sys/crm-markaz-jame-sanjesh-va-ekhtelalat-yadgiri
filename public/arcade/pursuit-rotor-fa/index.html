@@ -12,50 +12,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
 </head>
 <body>
-  <div class="container">
-    <div class="heading">
-      <h1 class="title">دنبال‌رو</h1>
-      <p class="subtitle">انگشتت را روی نور نگه دار و همراهش برو</p>
-    </div>
+  <main class="container">
 
-    <div class="round-stars" aria-hidden="true">
-      <span class="star" data-round="0">
-        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
-      </span>
-      <span class="star" data-round="1">
-        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
-      </span>
-      <span class="star" data-round="2">
-        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
-      </span>
-    </div>
+    <section id="screen-open" class="screen screen--card">
+      <div class="play-card">
+        <svg class="play-hero" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <path d="M60 30 C 90 30 90 90 60 90 C 30 90 30 30 60 30" fill="none" stroke="#2f9e8f" stroke-width="5" stroke-linecap="round" opacity="0.55"></path>
+          <circle cx="60" cy="30" r="13" fill="#FFD98A" stroke="#D89428" stroke-width="3"></circle>
+          <circle cx="60" cy="30" r="5" fill="#ffffff" opacity="0.9"></circle>
+        </svg>
+        <h1 class="title">دنبال‌رو</h1>
+        <p id="open-kicker" class="play-kicker">مرحلهٔ امروز</p>
+        <p class="subtitle">انگشتت را روی نور نگه دار و همراهش برو</p>
+        <div class="play-map">
+          <p class="play-map__cap">مسیر مراحل</p>
+          <div id="level-map" class="play-map__row" aria-hidden="true"></div>
+          <span id="map-sr" class="play-sr"></span>
+        </div>
+        <p class="play-age">مرحله‌های ۳ تا ۵ برای ۷ سال به بالا چیده شده‌اند.</p>
+        <button id="btn-start" type="button" class="big-button">شروع</button>
+      </div>
+    </section>
 
-    <div class="game-container">
+    <section id="screen-play" class="screen" hidden>
+      <p id="round-label" class="round-label"></p>
       <div class="board-wrap" dir="ltr">
         <canvas id="rotor-canvas" width="480" height="480"></canvas>
-
-        <div class="game-message" id="game-message" hidden>
-          <div class="message-card">
-            <p class="message-title">هر سه دور تمام شد؛ آفرین.</p>
-            <p class="summary-lines" id="summary-lines"></p>
-            <p class="best-line" id="best-line" hidden></p>
-            <button type="button" class="restart-button" id="restart-button">دوباره</button>
-          </div>
-        </div>
       </div>
-
       <p class="board-hint" id="board-hint">نقطهٔ نورانی را با انگشت بگیر و نگه دار.</p>
-    </div>
+    </section>
+
+    <section id="screen-finish" class="screen screen--card" hidden>
+      <div class="play-card">
+        <p id="finish-kicker" class="play-kicker"></p>
+        <h2 class="panel-title">تمرین تمام شد</h2>
+        <div class="play-stars" aria-hidden="true">
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        </div>
+        <p id="finish-msg" class="panel-text"></p>
+        <p id="best-line" class="best-line" hidden></p>
+        <p id="finish-unlock" class="play-unlock" hidden>روی نقشه یک مرحلهٔ تازه باز شد.</p>
+        <button type="button" class="big-button" id="btn-again">دوباره</button>
+      </div>
+    </section>
 
     <p class="game-explanation">
-      <strong class="important">راهنما:</strong> یک نقطهٔ نورانی روی مسیر آرام می‌چرخد — دور اول دایرهٔ آرام، دور دوم دایرهٔ تندتر و دور سوم مسیر هشت. انگشتت را روی نقطه بگذار و تا جای می‌توانی همراهش نگه دار؛ هر چه همراه‌تر باشی، نور درخشان‌تر می‌شود. اگر دستت جدا شد، مسیر از همان‌جا ادامه می‌دهد؛ با آرامش دوباره برگرد. تایمر و امتیاز شکست وجود ندارد؛ فقط سه ستاره که با هر دور کامل یکی‌شان پر می‌شود.
+      <strong class="important">راهنما:</strong> یک نقطهٔ نورانی روی مسیر آرام می‌چرخد؛ انگشتت را روی نقطه بگذار و تا جای می‌توانی همراهش نگه دار؛ هر چه همراه‌تر باشی، نور درخشان‌تر می‌شود. اگر دستت جدا شد، مسیر از همان‌جا ادامه می‌دهد؛ با آرامش دوباره برگرد. تایمر مرئی و امتیاز شکست وجود ندارد؛ هر مرحله دو دور کوتاه دارد و با هر گذر، مرحلهٔ بعدی روی نقشه باز می‌شود.
     </p>
 
     <hr>
     <p class="game-explanation">
       این صفحه، پورتِ فارسیِ مکانیک بازی متن‌باز <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-pursuit-rotor" target="_blank" rel="noopener">Pursuit Rotor از پروژهٔ jspsych-contrib</a> است (نویسندهٔ افزونه: جاش دی‌لیو؛ لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که معادل ماژول «مهارت‌های دیداری‌حرکتی» در نرم‌افزار درمانی Captain's Log است. مکانیک چرخش نقطه روی مسیر و محاسبهٔ نسبت «زمان همراهی» مطابق افزونهٔ مبنا پیاده شده و برای کاربرد در جلسه‌های درمان مرکز، با نقطهٔ لمسی بزرگ، بازخورد نرمِ درخشش، بدون تایمر مرئی و با متن‌های فارسی و چیدمان راست‌به‌چپ تنظیم شده است.
     </p>
-  </div>
+  </main>
 
   <script src="js/pursuit-rotor.js"></script>
 </body>

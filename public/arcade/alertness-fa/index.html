@@ -14,49 +14,63 @@
 <body>
   <main class="game-shell">
 
-    <!-- صفحهٔ شروع -->
-    <section id="screen-start" class="screen">
-      <h1 class="game-title">چراغ واکنش</h1>
-      <p class="game-intro">نوری که روشن می‌شود را سریع لمس کن.</p>
-      <p id="device-best-line" class="device-best" hidden></p>
-      <button id="btn-start" type="button" class="big-button">شروع</button>
+    <section id="screen-open" class="screen screen--card">
+      <div class="play-card">
+        <svg class="play-hero" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle cx="60" cy="62" r="38" fill="#F7E9CC" stroke="#D89428" stroke-width="4"></circle>
+          <circle cx="60" cy="62" r="22" fill="#FFD98A"></circle>
+          <path d="M60 6 L60 20" stroke="#D89428" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M18 26 L28 36" stroke="#D89428" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M102 26 L92 36" stroke="#D89428" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M12 62 L26 62" stroke="#D89428" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M108 62 L94 62" stroke="#D89428" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M40 104 L44 92" stroke="#D0CABB" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M80 104 L76 92" stroke="#D0CABB" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M56 108 L64 108" stroke="#D0CABB" stroke-width="6" stroke-linecap="round"></path>
+        </svg>
+        <h1 class="game-title">چراغ واکنش</h1>
+        <p id="open-kicker" class="play-kicker">مرحلهٔ امروز</p>
+        <p class="game-intro">نوری که روشن می‌شود را سریع لمس کن.</p>
+        <div class="play-map">
+          <p class="play-map__cap">مسیر مراحل</p>
+          <div id="level-map" class="play-map__row" aria-hidden="true"></div>
+          <span id="map-sr" class="play-sr"></span>
+        </div>
+        <p class="play-age">مرحله‌های ۴ تا ۶ برای ۷ سال به بالا چیده شده‌اند.</p>
+        <p id="device-best-line" class="device-best" hidden></p>
+        <button id="btn-start" type="button" class="big-button">شروع</button>
+      </div>
     </section>
 
-    <!-- صفحهٔ بازی -->
     <section id="screen-play" class="screen" hidden>
       <p id="round-label" class="round-label"></p>
       <div id="stage" class="stage">
         <div id="lamp" class="lamp"></div>
       </div>
-      <p id="trial-label" class="trial-label"></p>
       <p id="note" class="note" aria-live="polite"></p>
     </section>
 
-    <!-- پنل خنثی بین دو دور -->
-    <section id="screen-break" class="screen" hidden>
-      <h2 class="panel-title">دور دوم آماده‌ای؟</h2>
-      <p class="panel-text">هر وقت آماده بودی، ادامه را لمس کن.</p>
-      <button id="btn-continue" type="button" class="big-button">ادامه</button>
+    <section id="screen-break" class="screen screen--card" hidden>
+      <div class="play-card">
+        <h2 class="panel-title">دور دوم آماده‌ای؟</h2>
+        <p class="panel-text">هر وقت آماده بودی، ادامه را لمس کن.</p>
+        <button id="btn-continue" type="button" class="big-button">ادامه</button>
+      </div>
     </section>
 
-    <!-- خلاصهٔ پایان -->
-    <section id="screen-summary" class="screen" hidden>
-      <h2 class="panel-title">تمرین تمام شد</h2>
-      <dl class="summary">
-        <div class="summary-row">
-          <dt>میانگین سرعت واکنش</dt>
-          <dd id="sum-mean"></dd>
+    <section id="screen-finish" class="screen screen--card" hidden>
+      <div class="play-card">
+        <p id="finish-kicker" class="play-kicker"></p>
+        <h2 class="panel-title">تمرین تمام شد</h2>
+        <div class="play-stars" aria-hidden="true">
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
         </div>
-        <div class="summary-row">
-          <dt>سریع‌ترین واکنش</dt>
-          <dd id="sum-fastest"></dd>
-        </div>
-        <div class="summary-row" id="row-best" hidden>
-          <dt>بهترین واکنش این دستگاه</dt>
-          <dd id="sum-best"></dd>
-        </div>
-      </dl>
-      <button id="btn-restart" type="button" class="big-button">دوباره</button>
+        <p id="finish-msg" class="panel-text"></p>
+        <p id="finish-unlock" class="play-unlock" hidden>روی نقشه یک مرحلهٔ تازه باز شد.</p>
+        <button id="btn-restart" type="button" class="big-button">دوباره</button>
+      </div>
     </section>
 
   </main>

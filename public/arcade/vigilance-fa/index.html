@@ -13,18 +13,14 @@
 <body>
   <main class="vg-wrap">
 
-    <header class="vg-head">
-      <svg class="vg-stars" viewBox="0 0 120 28" aria-hidden="true" focusable="false">
-        <path d="M20 3l3.2 8.1L32 12l-6.8 5 2.3 8.4L20 20.6 12.5 25.4 14.8 17 8 12l8.8-.9z" fill="#F2C94C"/>
-        <path d="M60 5l2.6 6.6 6.9.7-5.4 4.5 1.8 6.7-5.9-3.9-5.9 3.9 1.8-6.7-5.4-4.5 6.9-.7z" fill="#B9D8F2"/>
-        <path d="M100 3l3.2 8.1L112 12l-6.8 5 2.3 8.4L100 20.6 92.5 25.4 94.8 17 88 12l8.8-.9z" fill="#A9DCC3"/>
+    <section id="vg-intro" class="vg-panel vg-open">
+      <svg class="vg-hero" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path d="M78 14a44 44 0 1 0 26 58 34 34 0 0 1-26-58z" fill="#F2C94C" stroke="#35313E" stroke-width="3"></path>
+        <path d="M46 30l3.4 8.7 9.2.9-7 6.2 2.4 9-8-5.2-8 5.2 2.4-9-7-6.2 9.2-.9z" fill="#A9DCC3" stroke="#35313E" stroke-width="2"></path>
       </svg>
       <h1>نگهبان توجه</h1>
       <p class="vg-sub">نگهبانی از ستاره‌های خواب‌آلود</p>
-    </header>
-
-    <section id="vg-intro" class="vg-panel">
-      <p class="vg-guide">به همهٔ ستاره‌ها ضربه بزن؛ فقط ستارهٔ خواب‌آلود <strong>۳</strong> را بگذار بخوابد.</p>
+      <p id="vg-kicker" class="vg-kicker">مرحلهٔ امروز</p>
 
       <div class="vg-demo" aria-hidden="true">
         <div class="vg-demo-item">
@@ -37,8 +33,15 @@
         </div>
       </div>
 
+      <div class="play-map">
+        <p class="play-map__cap">مسیر مراحل</p>
+        <div id="vg-map" class="play-map__row" aria-hidden="true"></div>
+        <span id="vg-map-sr" class="vg-sr"></span>
+      </div>
+
+      <p class="vg-guide">به همهٔ ستاره‌ها ضربه بزن؛ فقط ستارهٔ خواب‌آلود <strong>۳</strong> را بگذار بخوابد.</p>
+      <p class="vg-age">مرحله‌های ۴ تا ۶ برای ۷ سال به بالا چیده شده‌اند.</p>
       <button id="vg-start" type="button" class="vg-btn">شروع</button>
-      <p id="vg-last" class="vg-last" hidden></p>
     </section>
 
     <section id="vg-game" class="vg-panel" hidden>
@@ -57,12 +60,13 @@
 
     <section id="vg-end" class="vg-panel" hidden>
       <h2>تمام شد؛ ستاره‌ها نگهبانی شدند.</h2>
-      <div class="vg-end-stats">
-        <p class="vg-stat vg-stat-main"><strong>ضربه‌های به‌موقع: <span id="vg-end-pct">۰٪</span></strong></p>
-        <p class="vg-stat">سرعت میانگین: <span id="vg-end-mean">۰</span></p>
-        <p class="vg-stat">واریانس سرعت: <span id="vg-end-var">۰</span></p>
-        <p class="vg-note">زمان‌ها بر حسب هزارم ثانیه؛ فقط برای یادداشت درمانگر.</p>
+      <div id="vg-end-stars" class="vg-end-stars" aria-hidden="true">
+        <svg class="vg-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        <svg class="vg-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        <svg class="vg-star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
       </div>
+      <p id="vg-end-msg" class="vg-end-msg"></p>
+      <p id="vg-end-unlock" class="vg-end-unlock" hidden>روی نقشه یک مرحلهٔ تازه باز شد.</p>
       <button id="vg-again" type="button" class="vg-btn">دوباره</button>
     </section>
 

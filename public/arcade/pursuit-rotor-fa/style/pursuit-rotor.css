@@ -1,7 +1,3 @@
-/* دنبال‌رو (pursuit-rotor-fa) — لایهٔ نمایش فارسی/راست‌به‌چپ
- * فونت: Vazirmatn از همان ریشهٔ سایت (بدون منبع بیرونی)، الگو: /assets/css/base.css
- */
-
 @font-face {
   font-family: 'Vazirmatn';
   src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
@@ -27,10 +23,12 @@
   --page-bg: #f6f4ef;
   --board-bg: #18223f;
   --board-edge: rgba(255, 255, 255, 0.08);
-  --star-fill: #f2b23e;
-  --star-idle: rgba(44, 48, 64, 0.18);
   --card-bg: #ffffff;
   --accent: #2f9e8f;
+  --amber: #EDB34F;
+  --navy: #1D3557;
+  --lock: #A9B4AC;
+  --line: rgba(44, 48, 64, 0.14);
 }
 
 * {
@@ -49,6 +47,9 @@ body {
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .container {
@@ -57,54 +58,220 @@ body {
   padding: 20px 16px 40px;
 }
 
-/* --- سربرگ --- */
-.heading {
+.screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   text-align: center;
-  margin-bottom: 10px;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.play-card {
+  width: min(480px, 100%);
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(16px, 4vmin, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.4vmin, 18px);
+  box-shadow: 0 10px 26px rgba(24, 34, 63, 0.10);
+}
+
+.play-hero {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
 }
 
 .title {
-  font-size: 34px;
+  font-size: clamp(30px, 6vmin, 42px);
   font-weight: 800;
-  margin: 6px 0 2px;
+  margin: 0;
 }
 
 .subtitle {
-  font-size: 15px;
+  font-size: clamp(14px, 2.4vmin, 17px);
   color: var(--ink-2);
   margin: 0;
 }
 
-/* --- ستاره‌های پیشرفت دورها (بدون تایمر مرئی) --- */
-.round-stars {
+.play-kicker {
+  display: inline-block;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  background: #e9f2ef;
+  border-radius: 999px;
+  padding: 6px 18px;
+}
+
+.play-map {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play-map__cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.play-map__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  direction: rtl;
+  gap: 2px;
+}
+
+.play-map__node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-map__node svg {
+  width: 24px;
+  height: 24px;
+}
+
+.play-map__node--done {
+  background: var(--amber);
+  border: 3px solid var(--navy);
+}
+
+.play-map__node--done svg path {
+  fill: #FFFFFF;
+  stroke: var(--navy);
+  stroke-width: 1.4;
+}
+
+.play-map__node--cur {
+  background: var(--accent);
+  border: 3px solid var(--navy);
+  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
+}
+
+.play-map__node--cur svg path {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 1.8;
+}
+
+.play-map__node--lock {
+  background: var(--card-bg);
+  border: 3px dashed var(--lock);
+}
+
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(29, 53, 87, 0.30);
+}
+
+.play-map__trail {
+  width: 16px;
+  height: 4px;
+  border-top: 4px dotted var(--lock);
+}
+
+.play-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.play-age {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.big-button {
+  min-height: 60px;
+  min-width: min(280px, 78vw);
+  padding: 12px 32px;
+  font-family: var(--font);
+  font-size: clamp(17px, 2.8vmin, 22px);
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s ease;
+}
+
+.big-button:active {
+  transform: scale(0.97);
+}
+
+.big-button:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.play-stars {
   display: flex;
   justify-content: center;
-  gap: 14px;
-  margin: 14px 0 16px;
+  gap: 12px;
 }
 
-.star svg {
-  width: 34px;
-  height: 34px;
-  fill: var(--star-idle);
-  stroke: rgba(44, 48, 64, 0.28);
+.play-star {
+  width: clamp(44px, 9vmin, 60px);
+  height: clamp(44px, 9vmin, 60px);
+  fill: rgba(44, 48, 64, 0.12);
+  stroke: var(--line);
   stroke-width: 1;
-  transition: fill 0.4s ease, transform 0.4s ease;
 }
 
-.star.done svg {
-  fill: var(--star-fill);
-  stroke: rgba(242, 178, 62, 0.65);
-  transform: scale(1.12);
+.play-star.is-filled {
+  fill: var(--amber);
+  stroke: var(--navy);
 }
 
-/* --- بوم بازی --- */
-.game-container {
-  text-align: center;
+.play-unlock {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.round-label {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-2);
 }
 
 .board-wrap {
-  direction: ltr; /* مختصات فیزیکی بوم مستقل از جهت متن */
+  direction: ltr;
   position: relative;
   display: flex;
   justify-content: center;
@@ -117,7 +284,7 @@ body {
 #rotor-canvas {
   display: block;
   border-radius: 16px;
-  touch-action: none; /* دست مخصوص لمس؛ بدون اسکرول و بزرگ‌نمایی صفحه */
+  touch-action: none;
   -ms-touch-action: none;
 }
 
@@ -129,68 +296,26 @@ body {
   max-width: 30em;
 }
 
-/* --- پیام پایان: خنثی و مثبت، بدون پیام شکست --- */
-.game-message {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(24, 34, 63, 0.55);
-  border-radius: 24px;
-  padding: 16px;
-  z-index: 2;
+.panel-title {
+  font-size: clamp(22px, 4.6vmin, 30px);
+  font-weight: 800;
+  margin: 0;
 }
 
-.game-message[hidden] {
-  display: none;
-}
-
-.message-card {
-  background: var(--card-bg);
-  border-radius: 18px;
-  padding: 22px 20px;
-  max-width: 26em;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-}
-
-.message-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 0 10px;
-}
-
-.summary-lines,
-.best-line {
-  font-size: 15px;
+.panel-text {
+  font-size: clamp(15px, 2.4vmin, 18px);
   line-height: 1.9;
   color: var(--ink);
-  margin: 0 0 8px;
+  margin: 0;
 }
 
 .best-line {
+  font-size: clamp(14px, 2.2vmin, 16px);
+  line-height: 1.9;
   color: var(--accent);
+  margin: 0;
 }
 
-.restart-button {
-  font-family: var(--font);
-  font-size: 17px;
-  font-weight: 700;
-  color: #ffffff;
-  background: var(--accent);
-  border: 0;
-  border-radius: 12px;
-  padding: 10px 30px;
-  margin-top: 8px;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.restart-button:active {
-  transform: scale(0.97);
-}
-
-/* --- راهنما و معرفی منبع --- */
 .game-explanation {
   font-size: 14px;
   line-height: 2;
@@ -209,26 +334,65 @@ body {
 
 hr {
   border: 0;
-  border-top: 1px solid rgba(44, 48, 64, 0.12);
+  border-top: 1px solid var(--line);
   margin: 24px 0;
 }
 
-/* --- چیدمان عمودی تبلت: بوم مربع، همیشه در مرکز --- */
-@media (min-width: 700px) {
-  .container {
-    padding-top: 32px;
+@media (min-width: 700px) and (orientation: landscape) {
+  .screen--card .play-card {
+    width: min(680px, 100%);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .screen--card .play-card > * {
+    flex: 1 1 240px;
+    max-width: 320px;
+  }
+
+  .screen--card .play-hero {
+    flex: 0 0 auto;
+  }
+
+  .screen--card .play-map,
+  .screen--card .big-button {
+    flex-basis: 100%;
+    max-width: none;
   }
 }
 
-/* --- احترام به prefers-reduced-motion: بدون پالس و پاپ --- */
 @media (prefers-reduced-motion: reduce) {
-  .star svg {
+  .big-button {
     transition: none;
   }
-  .star.done svg {
-    transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play-map__node--cur {
+    animation: pr-map-pulse 1800ms ease-in-out infinite;
   }
-  .restart-button {
-    transition: none;
+
+  .play-star.is-filled {
+    animation: pr-star-pop 420ms ease-out backwards;
+  }
+
+  .play-star.is-filled:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .play-star.is-filled:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes pr-map-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+  }
+
+  @keyframes pr-star-pop {
+    0% { transform: scale(0.4); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
   }
 }
