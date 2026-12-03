@@ -87,6 +87,23 @@ const PreviewFeedbackSchema = z.object({
   rt_ms: z.number().min(0).max(120000).nullable().optional()
 });
 
+const SessionSummaryRequestSchema = z.object({
+  session_ids: z.array(z.string().trim().min(1).max(64)).min(1).max(4)
+    .refine((ids) => new Set(ids).size === ids.length, 'شناسهٔ جلسه تکراری است'),
+  persist: z.boolean().optional()
+});
+
+const SessionLinkItemSchema = z.object({
+  ref: z.string().trim().min(1).max(64),
+  slot: z.number().int().min(0).max(2),
+  order: z.number().int().min(0).max(3)
+});
+
+const SessionLinkCreateSchema = z.object({
+  child_id: z.string().trim().min(1).max(64),
+  items: z.array(SessionLinkItemSchema).min(2).max(4)
+});
+
 function renderReportHtml(report: import('./report').ChildGameReport, childId: string): string {
   const esc = (s: unknown): string =>
     String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -247,6 +264,31 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data: await service.getSessionDetail(c.req.param('id')) }, 200);
   });
 
+  app.post('/api/games/session-links', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = SessionLinkCreateSchema.parse(await c.req.json<unknown>());
+    const data = await service.createSessionGroup({ childId: body.child_id, items: body.items }, actor);
+    return c.json({ data }, 201, { 'Cache-Control': 'no-store' });
+  });
+
+  app.get('/api/games/session-links/:sessionId/results', requireRole('manager', 'therapist'), async (c) => {
+    const data = await service.sessionGroupResults(c.req.param('sessionId'));
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
+
+  app.post('/api/games/session-links/:sessionId/revoke', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.revokeSessionGroup(c.req.param('sessionId'), actor);
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
+
+  app.post('/api/games/sessions/summary', requireRole('manager', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    const body = SessionSummaryRequestSchema.parse(await c.req.json<unknown>());
+    const data = await service.computeSessionSummary({ sessionIds: body.session_ids, persist: body.persist ?? true }, actor);
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
+
   app.post('/api/games/preview', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = PreviewSchema.parse(await c.req.json<unknown>());
@@ -343,7 +385,11 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
 
   app.post('/api/m/:token/start', async (c) => {
     try {
-      return c.json({ data: await service.start(c.req.param('token')) }, 200, jsonHeaders);
+      const body = await c.req.json<{ session_group_id?: unknown }>().catch(() => ({}) as { session_group_id?: unknown });
+      const group = typeof body?.session_group_id === 'string' && body.session_group_id.trim() !== ''
+        ? body.session_group_id.trim()
+        : undefined;
+      return c.json({ data: await service.start(c.req.param('token'), group) }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);
     }
