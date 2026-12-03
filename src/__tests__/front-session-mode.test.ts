@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
 const gamesView = readFileSync(join(ROOT, 'public/assets/js/views/games.js'), 'utf8');
 
 type SlotItem = { ref: string; type: string; title?: string };
-type Slots = { warmup: SlotItem[]; main: SlotItem[]; closer: SlotItem[] };
+type Slots = { warmup: SlotItem[]; main: SlotItem[]; closing: SlotItem[] };
 type ValidateResult = { ok: boolean; msg: string };
 
 const validate = validateSlots as (s?: Slots) => ValidateResult;
@@ -23,7 +23,7 @@ const pkg = (ref: string): SlotItem => ({ ref, type: 'pkg', title: ref });
 const queue3: Slots = {
   warmup: [arc('alertness-fa')],
   main: [pkg('attention')],
-  closer: [arc('pursuit-rotor-fa')]
+  closing: [arc('pursuit-rotor-fa')]
 };
 
 describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و اموجی و لحن (RULES)', () => {
@@ -48,9 +48,11 @@ describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و ا�
 
   test('قرارداد خروجی: renderSessionMode + دستیارهای خالص صادر شده‌اند', () => {
     expect(src).toContain('export async function renderSessionMode(container, opts = {})');
-    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor }');
+    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType }');
     expect(typeof validate).toBe('function');
     expect(typeof frameSrc).toBe('function');
+    expect(typeof normalizeSlot).toBe('function');
+    expect(typeof normalizeType).toBe('function');
   });
 });
 
@@ -105,12 +107,12 @@ describe('حالت جلسهٔ درمانگر — S۰ انتخاب دانش‌آ�
 
 describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ها و ظرفیت اسلات‌ها', () => {
   test('سه اسلات به ترتیب ارائه با ظرفیت ۱ / ۱تا۲ / ۱ و بازهٔ دقیقهٔ پژوهش', () => {
-    expect(src).toContain("const SLOT_ORDER = ['warmup', 'main', 'closer']");
+    expect(src).toContain("const SLOT_ORDER = ['warmup', 'main', 'closing']");
     expect(src).toContain('گرم‌کردن');
     expect(src).toContain('بلوک اصلی');
     expect(src).toContain('خاتمه‌کننده');
-    expect(src).toContain('const SLOT_CAPACITY = { warmup: 1, main: 2, closer: 1 }');
-    expect(src).toContain('const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closer: [2, 4] }');
+    expect(src).toContain('const SLOT_CAPACITY = { warmup: 1, main: 2, closing: 1 }');
+    expect(src).toContain('const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closing: [2, 4] }');
     expect(src).toContain('grid-template-columns: repeat(3, 1fr)');
     expect(src).toContain('@media (max-width: 920px)');
     expect(src).toContain('gmk-sess__slot--empty');
@@ -235,8 +237,9 @@ describe('حالت جلسهٔ درمانگر — S۳ اجرای تمام‌صف�
 });
 
 describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی به ترتیب صف', () => {
-  test('واکشی نتایج صف از نقطهٔ API تازه', () => {
-    expect(src).toContain('api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results`)');
+  test('واکشی نتایج صف از نقطهٔ API تازه با پارامتر اختیاری صف کلاینت', () => {
+    expect(src).toContain('api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results${queueParam}`)');
+    expect(src).toContain('JSON.stringify(liveItems.map(({ ref, slot, order, type }) => ({ ref, slot, order, type })))');
     expect(src).toContain('gmk-sess__summary');
     expect(src).toContain('gmk-sess__sumcard');
     expect(src).toContain('gmk-sess__sumrank');
@@ -264,30 +267,62 @@ describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی �
 
 describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای واقعی ماژول در node)', () => {
   test('اعتبارسنجی ظرفیت: کمتر از دو فعالیت، بلوک اصلی اجباری، سقف چهار، تکراری', () => {
-    expect(validate({ warmup: [], main: [], closer: [] })).toEqual({ ok: false, msg: 'حداقل دو فعالیت لازم است' });
-    expect(validate({ warmup: [arc('a')], main: [], closer: [arc('c')] })).toEqual({ ok: false, msg: 'بلوک اصلی نمی‌تواند خالی بماند' });
+    expect(validate({ warmup: [], main: [], closing: [] })).toEqual({ ok: false, msg: 'حداقل دو فعالیت لازم است' });
+    expect(validate({ warmup: [arc('a')], main: [], closing: [arc('c')] })).toEqual({ ok: false, msg: 'بلوک اصلی نمی‌تواند خالی بماند' });
     expect(validate({
       warmup: [arc('a')],
       main: [pkg('m1'), pkg('m2'), pkg('m3')],
-      closer: [arc('c')]
+      closing: [arc('c')]
     })).toEqual({ ok: false, msg: 'حداکثر چهار فعالیت در یک جلسه' });
-    expect(validate({ warmup: [], main: [pkg('m'), pkg('m')], closer: [] })).toEqual({ ok: false, msg: 'این فعالیت تکراری است' });
+    expect(validate({ warmup: [], main: [pkg('m'), pkg('m')], closing: [] })).toEqual({ ok: false, msg: 'این فعالیت تکراری است' });
     expect(validate(queue3)).toEqual({ ok: true, msg: '' });
   });
 
   test('مدت تخمینی: سه فعالیت ۱۴ تا ۲۸ دقیقه با ارقام فارسی', () => {
     expect(estimate(queue3)).toBe('حدود ۱۴ تا ۲۸ دقیقه');
-    expect(estimate({ warmup: [], main: [], closer: [] })).toBe('۰ دقیقه');
+    expect(estimate({ warmup: [], main: [], closing: [] })).toBe('۰ دقیقه');
     expect(estimate(queue3)).toMatch(/[۰-۹]/);
     expect(estimate(queue3)).not.toMatch(/[0-9]/);
   });
 
-  test('صف POST: ترتیب گرم‌کردن سپس بلوک اصلی سپس خاتمه‌کننده با order پیوسته', () => {
-    expect(queueOf(queue3).map((i) => [i.ref, i.slot, i.order, i.type])).toEqual([
+  test('صف POST: ترتیب گرم‌کردن سپس بلوک اصلی سپس خاتمه‌کننده با order پیوسته و اسلات رشته‌ای', () => {
+    const rows = queueOf(queue3).map((i) => [i.ref, i.slot, i.order, i.type]);
+    expect(rows).toEqual([
       ['alertness-fa', 'warmup', 0, 'arcade'],
       ['attention', 'main', 1, 'pkg'],
-      ['pursuit-rotor-fa', 'closer', 2, 'arcade']
+      ['pursuit-rotor-fa', 'closing', 2, 'arcade']
     ]);
+    expect(rows.every(([, slot]) => typeof slot === 'string')).toBe(true);
+    expect(['warmup', 'main', 'closing']).toEqual(expect.arrayContaining(rows.map(([, slot]) => slot)));
+  });
+
+  test('واژگان اسلات یکدست روی closing و نرمال‌ساز بردبار برای کهنه‌گویی closer', () => {
+    expect(src).toContain("const SLOT_ORDER = ['warmup', 'main', 'closing']");
+    expect(src).toContain("closer: 'closing'");
+    expect(src).toContain("close: 'closing'");
+    expect(normalizeSlot('warmup')).toBe('warmup');
+    expect(normalizeSlot('warm')).toBe('warmup');
+    expect(normalizeSlot('main')).toBe('main');
+    expect(normalizeSlot('closing')).toBe('closing');
+    expect(normalizeSlot('closer')).toBe('closing');
+    expect(normalizeSlot('close')).toBe('closing');
+    expect(normalizeSlot('other')).toBeNull();
+    expect(normalizeSlot(undefined)).toBeNull();
+    expect(normalizeType('arcade')).toBe('arcade');
+    expect(normalizeType('pkg')).toBe('pkg');
+    expect(normalizeType('package')).toBe('pkg');
+    expect(normalizeType('kind')).toBe('pkg');
+    expect(normalizeType('mission')).toBeNull();
+  });
+
+  test('نشانی قاب برای صف مختلط: صفحهٔ مستقل /arcade/<slug>/ و صفحهٔ بسته /m/<token>', () => {
+    const mixedSeq = [
+      { url: '/arcade/alertness-fa/', type: 'arcade', no_record: true, token: null },
+      { url: '/m/tok1', type: 'pkg', token: 'tok1' }
+    ];
+    expect(frameSrc(mixedSeq, 'tok1', 0)).toBe('/arcade/alertness-fa/');
+    expect(frameSrc(mixedSeq, 'tok1', 1)).toBe('/m/tok1');
+    expect(frameSrc(undefined, 'tok1', 0)).toBe('/m/tok1');
   });
 
   test('نشانی قاب کودک: seq رشته‌ای / شیء دارای url / بازگشت به /m/<token>', () => {

@@ -4,6 +4,7 @@ import {
   el, icon, toast, toastError, lockBtn, confirmModal, skeletonState, errorState, tabs, emptyState, openModal, rowMenu
 } from '../ui.js';
 import { renderRxPanel, renderGamesReportPanel, prescribeModal } from '../games-console.js';
+import { renderSessionMode } from './session-mode.js';
 import {
   REHACOM_GROUPS,
   REHACOM_GROUP_BY_ID,
@@ -56,7 +57,6 @@ const GROUP_ORDER_NOTE = {
 };
 const GROUP_ORDER_DEFAULT = 'این دسته در بلوک اصلی جلسه می‌نشیند';
 const SESSION_DRAFT_KEY = 'gmk_session_draft';
-const SESSION_MODULE_SPEC = ['./session-mode.js'].join('');
 
 function domainOf(pkg, goalNames) {
   const goals = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
@@ -750,15 +750,9 @@ function renderReportTab(container, childId) {
 function renderSessionTab(container, childId) {
   const host = el('div', { 'data-session-host': '' });
   container.replaceChildren(host);
-  import(SESSION_MODULE_SPEC)
-    .then((m) => {
-      const render = m?.renderSessionMode;
-      if (typeof render !== 'function') throw new Error('renderSessionMode');
-      render(host, { childId: childId || null });
-    })
-    .catch(() => {
-      host.replaceChildren(emptyState({ iconName: 'gamepad', title: 'این بخش هنوز فعال نشده است' }));
-    });
+  renderSessionMode(host, { childId: childId || null }).catch(() => {
+    host.replaceChildren(errorState(new Error('حالت جلسه بارگذاری نشد'), () => renderSessionTab(container, childId)));
+  });
 }
 
 export async function renderGames(container) {

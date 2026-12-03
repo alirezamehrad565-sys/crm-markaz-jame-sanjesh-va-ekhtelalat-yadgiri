@@ -5,6 +5,7 @@ import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { SESSION_ARCADE_GAMES } from './types';
 import {
   computeMetricValue,
   decideValidity,
@@ -101,6 +102,7 @@ import type {
   SessionLinkAddress,
   SessionLinkItemInput,
   SessionMetricOutcome,
+  SessionQueueItem,
   SessionSummaryOutcome,
   SessionValidity
 } from './types';
@@ -116,6 +118,7 @@ const STALE_SESSION_MS = 6 * 3600 * 1000;
 const STALL_DAYS = 7;
 const SESSION_LINK_TTL_MINUTES = 120;
 const SESSION_GROUP_MAX_ITEMS = 4;
+const SESSION_ARCADE_URL_PREFIX = '/arcade/';
 const SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 const VALIDITY_RANK: Record<string, number> = { valid: 0, partial: 1, invalid: 2 };
 const QUALITY_RANK: Record<string, number> = { explainable: 0, needs_caution: 1, incomplete_or_invalid: 2 };
@@ -1823,6 +1826,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
     );
   }
 
+  function sessionArcadeOf(ref: string): { slug: string; titleFa: string } | null {
+    return SESSION_ARCADE_GAMES.find((g) => g.slug === ref) ?? null;
+  }
+
   async function createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome> {
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ? AND active = 1`, [input.childId]);
     if (!child) throw new NotFoundError('کودک');
@@ -1845,6 +1852,23 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const addresses: SessionLinkAddress[] = [];
     for (let i = 0; i < ordered.length; i++) {
       const item = ordered[i];
+      const arcade = sessionArcadeOf(item.ref);
+      if (arcade) {
+        addresses.push({
+          index: i,
+          ref: item.ref,
+          slot: item.slot,
+          order: item.order,
+          type: 'arcade',
+          mission_id: null,
+          session_id: null,
+          token: null,
+          url: `${SESSION_ARCADE_URL_PREFIX}${item.ref}/`,
+          expires_at: null,
+          no_record: true
+        });
+        continue;
+      }
       const missionRow = await db.queryOne<MissionRow>(
         `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
          WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
@@ -1870,11 +1894,13 @@ export function createGamesService(deps: GamesDeps): GamesService {
         ref: item.ref,
         slot: item.slot,
         order: item.order,
+        type: 'pkg',
         mission_id: missionRow.id,
         session_id: sessionId,
         token: outcome.token,
         url: outcome.url,
-        expires_at: outcome.expiresAt
+        expires_at: outcome.expiresAt,
+        no_record: false
       });
     }
     await audit.log({
@@ -1884,27 +1910,36 @@ export function createGamesService(deps: GamesDeps): GamesService {
       resourceId: groupId,
       changes: { items: { from: null, to: ordered.length } }
     });
-    return { session_id: groupId, token: addresses[0].token, seq: addresses, expires_at: addresses[0].expires_at };
+    const firstTokened = addresses.find((a) => a.token) ?? null;
+    return {
+      session_id: groupId,
+      token: firstTokened?.token ?? '',
+      seq: addresses,
+      expires_at: firstTokened?.expires_at ?? ''
+    };
   }
 
-  async function sessionGroupResults(sessionId: string): Promise<SessionGroupResults> {
+  async function sessionGroupResults(sessionId: string, queue?: SessionQueueItem[]): Promise<SessionGroupResults> {
     const sessions = await db.query<SessionRow & { mission_ref: string }>(
       `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
        WHERE s.session_group_id = ?
        ORDER BY (s.activity_index IS NULL), s.activity_index, s.created_at`,
       [sessionId]
     );
-    if (sessions.length === 0) throw new NotFoundError('نشست');
+    const queueClean = sanitizeQueue(queue);
+    if (sessions.length === 0 && !queueClean.length) throw new NotFoundError('نشست');
     const pkgCache = new Map<string, PackageRecord>();
     const items: SessionGroupResultItem[] = [];
     let starsTotal = 0;
-    for (const s of sessions) {
+    const pushPkgItem = async (s: SessionRow & { mission_ref: string }, order: number): Promise<void> => {
       const missionRow = await db.queryOne<MissionRow>(`SELECT * FROM game_missions WHERE id = ?`, [s.mission_id]);
       const rx = missionRow ? await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]) : null;
       let attemptsOut: SessionGroupResultAttempt[] = [];
+      let missionTitle: string | null = null;
       if (missionRow && rx) {
         const pkg = await pkgForSession({ prescription_id: rx.id }, pkgCache);
         const mission = pkg.body.missions.find((m) => m.id === s.mission_ref) ?? null;
+        missionTitle = mission?.title ?? null;
         const attemptRows = await db.query<AttemptRow>(`SELECT * FROM game_attempts WHERE session_id = ? ORDER BY created_at`, [s.id]);
         attemptsOut = attemptRows.map((a) => {
           const item = mission
@@ -1926,16 +1961,75 @@ export function createGamesService(deps: GamesDeps): GamesService {
       const stage = groupStageInfoOf(s);
       if (stage) starsTotal += stage.stars;
       items.push({
+        order,
         activity_index: s.activity_index ?? null,
         session_id: s.id,
         mission_ref: s.mission_ref,
+        ref: s.mission_ref,
+        title: missionTitle,
+        type: 'pkg',
+        no_record: false,
         state: s.state,
         attempt_count: attemptsOut.length,
         stage,
         attempts: attemptsOut
       });
+    };
+    if (queueClean.length) {
+      const byRef = new Map(sessions.map((s) => [s.mission_ref, s]));
+      const queuedRefs = new Set<string>();
+      for (const q of queueClean) {
+        const arcade = sessionArcadeOf(q.ref);
+        if (arcade) {
+          items.push({
+            order: items.length,
+            activity_index: items.length,
+            session_id: null,
+            mission_ref: null,
+            ref: q.ref,
+            title: arcade.titleFa,
+            type: 'arcade',
+            no_record: true,
+            state: null,
+            attempt_count: 0,
+            stage: null,
+            attempts: []
+          });
+          continue;
+        }
+        const s = byRef.get(q.ref);
+        if (!s || queuedRefs.has(q.ref)) continue;
+        queuedRefs.add(q.ref);
+        await pushPkgItem(s, items.length);
+      }
+      for (const s of sessions) {
+        if (queuedRefs.has(s.mission_ref)) continue;
+        await pushPkgItem(s, items.length);
+      }
+    } else {
+      for (let i = 0; i < sessions.length; i++) {
+        await pushPkgItem(sessions[i], i);
+      }
     }
     return { session_id: sessionId, items, stars_total: starsTotal };
+  }
+
+  function sanitizeQueue(queue?: SessionQueueItem[]): SessionQueueItem[] {
+    if (!Array.isArray(queue)) return [];
+    const seen = new Set<string>();
+    const out: SessionQueueItem[] = [];
+    for (const q of queue) {
+      const ref = typeof q?.ref === 'string' ? q.ref.trim() : '';
+      if (!ref || ref.length > 64 || seen.has(ref)) continue;
+      seen.add(ref);
+      out.push({
+        ref,
+        slot: Number.isInteger(q?.slot) ? q.slot : 0,
+        order: Number.isInteger(q?.order) ? q.order : out.length,
+        type: q.type
+      });
+    }
+    return out.sort((a, b) => a.order - b.order);
   }
 
   async function revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }> {

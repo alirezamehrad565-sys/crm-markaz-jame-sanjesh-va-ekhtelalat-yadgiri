@@ -335,16 +335,40 @@ export interface SessionLinkItemInput {
   order: number;
 }
 
+export type SessionItemType = 'arcade' | 'pkg';
+
+export interface SessionQueueItem {
+  ref: string;
+  slot: number;
+  order: number;
+  type?: SessionItemType | 'kind';
+}
+
+export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string }> = [
+  { slug: 'alertness-fa', titleFa: 'چراغ واکنش' },
+  { slug: 'vigilance-fa', titleFa: 'نگهبان توجه' },
+  { slug: 'stop-signal-fa', titleFa: 'ترمز' },
+  { slug: 'memory-match-fa', titleFa: 'جفت‌یاب چهره‌ها' },
+  { slug: 'spatial-nback-fa', titleFa: 'ن‌پشت فضایی' },
+  { slug: 'tower-fa', titleFa: 'برج برنامه‌ریزی' },
+  { slug: 'trail-fa', titleFa: 'مسیر پیوند' },
+  { slug: 'tangram-fa', titleFa: 'تنگرام' },
+  { slug: 'pursuit-rotor-fa', titleFa: 'دنبال‌رو' },
+  { slug: '2048-fa', titleFa: 'عددخانه' }
+];
+
 export interface SessionLinkAddress {
   index: number;
   ref: string;
   slot: number;
   order: number;
-  mission_id: string;
-  session_id: string;
-  token: string;
+  type: SessionItemType;
+  mission_id: string | null;
+  session_id: string | null;
+  token: string | null;
   url: string;
-  expires_at: string;
+  expires_at: string | null;
+  no_record: boolean;
 }
 
 export interface SessionGroupIssueOutcome {
@@ -373,9 +397,14 @@ export interface SessionGroupStageInfo {
 }
 
 export interface SessionGroupResultItem {
+  order: number;
   activity_index: number | null;
   session_id: string | null;
   mission_ref: string | null;
+  ref: string | null;
+  title: string | null;
+  type: SessionItemType;
+  no_record: boolean;
   state: string | null;
   attempt_count: number;
   stage: SessionGroupStageInfo | null;
@@ -449,7 +478,7 @@ export interface GamesService {
   confirm(token: string): Promise<PublicStateView>;
 
   createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome>;
-  sessionGroupResults(sessionId: string): Promise<SessionGroupResults>;
+  sessionGroupResults(sessionId: string, queue?: SessionQueueItem[]): Promise<SessionGroupResults>;
   revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
   computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

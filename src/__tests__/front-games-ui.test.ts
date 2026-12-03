@@ -187,14 +187,14 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
 });
 
 describe('بازنویسی بانک بازی‌ها — باند سنی، مسیر جلسه و تب حالت جلسه (بند ۲ و ۳ سند طراحی)', () => {
-  test('تب چهارم «حالت جلسه» با بارگذاری پویا و پیام فارسی در شکست', () => {
-    expect(gamesView).toContain("const SESSION_MODULE_SPEC = ['./session-mode.js'].join('')");
+  test('تب چهارم «حالت جلسه» با ورود استاتیک ماژول به باندل (بدون import پویا) و بازیابی خطا', () => {
+    expect(gamesView).toContain("import { renderSessionMode } from './session-mode.js'");
     expect(gamesView).toContain("key: 'session'");
     expect(gamesView).toContain("label: 'حالت جلسه'");
     expect(gamesView).toContain("params.get('session')");
-    expect(gamesView).toMatch(/render\(host, \{ childId: childId \|\| null \}\)/);
-    expect(gamesView).toContain('این بخش هنوز فعال نشده است');
-    expect(gamesView).not.toMatch(/from\s*'\.\/session-mode\.js'/);
+    expect(gamesView).toMatch(/renderSessionMode\(host, \{ childId: childId \|\| null \}\)/);
+    expect(gamesView).not.toContain('SESSION_MODULE_SPEC');
+    expect(gamesView).not.toMatch(/import\([^)]*session-mode/);
   });
 
   test('قرارداد پیش‌نویس جلسه: کلید gmk_session_draft و آیتم‌های اسلات/نوع/ارجاع', () => {

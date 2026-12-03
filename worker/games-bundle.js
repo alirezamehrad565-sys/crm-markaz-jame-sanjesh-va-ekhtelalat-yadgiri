@@ -22644,6 +22644,10 @@ function tehranDayRange(ymd) {
   };
 }
 __name(tehranDayRange, "tehranDayRange");
+function tehranYmdOf(isoUtc) {
+  return tehranTodayYmd(new Date(isoUtc));
+}
+__name(tehranYmdOf, "tehranYmdOf");
 function isOnGrid(isoUtc, slotMinutes) {
   const ms = Date.parse(isoUtc);
   if (Number.isNaN(ms)) return false;
@@ -22651,11 +22655,108 @@ function isOnGrid(isoUtc, slotMinutes) {
   return seconds % (slotMinutes * 60) === 0;
 }
 __name(isOnGrid, "isOnGrid");
+var div = /* @__PURE__ */ __name((a, b) => Math.trunc(a / b), "div");
+var mod = /* @__PURE__ */ __name((a, b) => a - Math.trunc(a / b) * b, "mod");
+var BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+var JALALI_MONTHS_FA = [
+  "\u0641\u0631\u0648\u0631\u062F\u06CC\u0646",
+  "\u0627\u0631\u062F\u06CC\u0628\u0647\u0634\u062A",
+  "\u062E\u0631\u062F\u0627\u062F",
+  "\u062A\u06CC\u0631",
+  "\u0645\u0631\u062F\u0627\u062F",
+  "\u0634\u0647\u0631\u06CC\u0648\u0631",
+  "\u0645\u0647\u0631",
+  "\u0622\u0628\u0627\u0646",
+  "\u0622\u0630\u0631",
+  "\u062F\u06CC",
+  "\u0628\u0647\u0645\u0646",
+  "\u0627\u0633\u0641\u0646\u062F"
+];
+function jalCal(jy, withoutLeap) {
+  const bl = BREAKS.length;
+  const gy = jy + 621;
+  let leapJ = -14;
+  let jp = BREAKS[0];
+  let jm = 0;
+  let jump = 0;
+  let leap = 0;
+  let n = 0;
+  for (let i = 1; i < bl; i += 1) {
+    jm = BREAKS[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if (!withoutLeap) {
+    if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+    leap = mod(mod(n + 1, 33) - 1, 4);
+    if (leap === -1) leap = 4;
+  }
+  return { leap, gy, march };
+}
+__name(jalCal, "jalCal");
+function g2d(gy, gm, gd) {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+__name(g2d, "g2d");
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1;
+  const gm = mod(div(i, 153), 12) + 1;
+  const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { gy, gm, gd };
+}
+__name(d2g, "d2g");
+function d2j(jdn) {
+  const gy = d2g(jdn).gy;
+  let jy = gy - 621;
+  const r = jalCal(jy, false);
+  const jdn1f = g2d(gy, 3, r.march);
+  let k = jdn - jdn1f;
+  let jm;
+  let jd;
+  if (k >= 0) {
+    if (k <= 185) {
+      jm = 1 + div(k, 31);
+      jd = mod(k, 31) + 1;
+      return { jy, jm, jd };
+    }
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  jm = 7 + div(k, 30);
+  jd = mod(k, 30) + 1;
+  return { jy, jm, jd };
+}
+__name(d2j, "d2j");
+function toJalaliParts(gy, gm, gd) {
+  return d2j(g2d(gy, gm, gd));
+}
+__name(toJalaliParts, "toJalaliParts");
 function faDigits(input2) {
   const fa = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
   return String(input2).replace(/\d/g, (d) => fa[Number(d)]);
 }
 __name(faDigits, "faDigits");
+function jalaliLabel(ymd) {
+  const [gy, gm, gd] = ymd.split("-").map(Number);
+  const j = toJalaliParts(gy, gm, gd);
+  return faDigits(`${j.jd} ${JALALI_MONTHS_FA[j.jm - 1]} ${j.jy}`);
+}
+__name(jalaliLabel, "jalaliLabel");
 
 // src/core/shared/schemas.ts
 var UUID_LOOSE_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -24098,6 +24199,20 @@ function inPlaceholders(count) {
 }
 __name(inPlaceholders, "inPlaceholders");
 
+// src/domain/games/types.ts
+var SESSION_ARCADE_GAMES = [
+  { slug: "alertness-fa", titleFa: "\u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634" },
+  { slug: "vigilance-fa", titleFa: "\u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647" },
+  { slug: "stop-signal-fa", titleFa: "\u062A\u0631\u0645\u0632" },
+  { slug: "memory-match-fa", titleFa: "\u062C\u0641\u062A\u200C\u06CC\u0627\u0628 \u0686\u0647\u0631\u0647\u200C\u0647\u0627" },
+  { slug: "spatial-nback-fa", titleFa: "\u0646\u200C\u067E\u0634\u062A \u0641\u0636\u0627\u06CC\u06CC" },
+  { slug: "tower-fa", titleFa: "\u0628\u0631\u062C \u0628\u0631\u0646\u0627\u0645\u0647\u200C\u0631\u06CC\u0632\u06CC" },
+  { slug: "trail-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F" },
+  { slug: "tangram-fa", titleFa: "\u062A\u0646\u06AF\u0631\u0627\u0645" },
+  { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
+  { slug: "2048-fa", titleFa: "\u0639\u062F\u062F\u062E\u0627\u0646\u0647" }
+];
+
 // src/domain/games/registry.ts
 var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "schulte"];
 function gameKindOf(v) {
@@ -24402,7 +24517,7 @@ var NBACK_STAGES_4_6 = [
     title_fa: "\u0622\u0644\u0628\u0648\u0645 \u06AF\u0631\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F",
     goal_fa: "\u06CC\u06A9 \u0642\u062F\u0645 \u0639\u0642\u0628 \u0631\u0627 \u06CC\u0627\u062F \u0628\u06AF\u06CC\u0631\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
     difficulty: 1,
-    overrides: { isi_min_ms: 2600, isi_max_ms: 3200, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2600, isi_max_ms: 3200, fixation_ms: 400, response_window_ms: 4e3 }
   },
   {
     id: "s2",
@@ -24418,7 +24533,7 @@ var NBACK_STAGES_4_6 = [
     title_fa: "\u062F\u0648 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
     difficulty: 3,
-    overrides: { isi_min_ms: 2400, isi_max_ms: 3e3, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2400, isi_max_ms: 3e3, fixation_ms: 400, response_window_ms: 3600 }
   },
   {
     id: "s4",
@@ -24426,7 +24541,7 @@ var NBACK_STAGES_4_6 = [
     title_fa: "\u0622\u0644\u0628\u0648\u0645 \u0628\u0632\u0631\u06AF",
     goal_fa: "\u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0627\u0633\u062A\u061B \u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0631\u0627 \u06AF\u0645 \u0646\u06A9\u0646.",
     difficulty: 4,
-    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400, response_window_ms: 3400 }
   },
   {
     id: "s5",
@@ -24434,7 +24549,7 @@ var NBACK_STAGES_4_6 = [
     title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
     difficulty: 5,
-    overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 350 }
+    overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 350, response_window_ms: 3200 }
   }
 ];
 var NBACK_STAGES_7_12 = [
@@ -24444,7 +24559,7 @@ var NBACK_STAGES_7_12 = [
     title_fa: "\u0622\u0644\u0628\u0648\u0645 \u06AF\u0631\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F",
     goal_fa: "\u06CC\u06A9 \u0642\u062F\u0645 \u0639\u0642\u0628 \u0631\u0627 \u06CC\u0627\u062F \u0628\u06AF\u06CC\u0631\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
     difficulty: 1,
-    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400, response_window_ms: 3600 }
   },
   {
     id: "s2",
@@ -24460,7 +24575,7 @@ var NBACK_STAGES_7_12 = [
     title_fa: "\u062F\u0648 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
     difficulty: 3,
-    overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 400 }
+    overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 400, response_window_ms: 3200 }
   },
   {
     id: "s4",
@@ -24468,7 +24583,7 @@ var NBACK_STAGES_7_12 = [
     title_fa: "\u0622\u0644\u0628\u0648\u0645 \u0628\u0632\u0631\u06AF",
     goal_fa: "\u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0627\u0633\u062A\u061B \u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0631\u0627 \u06AF\u0645 \u0646\u06A9\u0646.",
     difficulty: 4,
-    overrides: { isi_min_ms: 1800, isi_max_ms: 2400, fixation_ms: 400 }
+    overrides: { isi_min_ms: 1800, isi_max_ms: 2400, fixation_ms: 400, response_window_ms: 3e3 }
   },
   {
     id: "s5",
@@ -24476,7 +24591,7 @@ var NBACK_STAGES_7_12 = [
     title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
     goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
     difficulty: 5,
-    overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350 }
+    overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350, response_window_ms: 2800 }
   }
 ];
 var NBACK_STAGES = { "4-6": NBACK_STAGES_4_6, "7-12": NBACK_STAGES_7_12 };
@@ -24783,6 +24898,17 @@ var SCHULTE_STAGE_GROUPS_BANK2 = {
   s4: ["d"],
   s5: ["g5", "g6"]
 };
+var BAND_CAP_FULL = { "4-6": 5, "7-12": null };
+var GONOGO_BAND_CAPS = BAND_CAP_FULL;
+var NUMLINE_BAND_CAPS = { "4-6": 3, "7-12": null };
+var SCAN_BAND_CAPS = { "4-6": 4, "7-12": null };
+var STROOP_BAND_CAPS = { "4-6": 4, "7-12": null };
+var FLANKER_BAND_CAPS = { "4-6": 4, "7-12": null };
+var NBACK_BAND_CAPS = BAND_CAP_FULL;
+var CORSI_BAND_CAPS = { "4-6": 4, "7-12": null };
+var SPAN_BAND_CAPS = { "4-6": 3, "7-12": null };
+var SIMON_BAND_CAPS = { "4-6": 4, "7-12": null };
+var SCHULTE_BAND_CAPS = BAND_CAP_FULL;
 function schulteSideOf(item) {
   const s = item.stim ?? {};
   const cols = typeof s.cols === "number" && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
@@ -24849,7 +24975,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: GONOGO_STAGE_RULE,
     stageList: /* @__PURE__ */ __name((band) => GONOGO_STAGES[band] ?? GONOGO_STAGES["7-12"], "stageList"),
-    levers: {},
+    levers: { band_caps: GONOGO_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name(() => true, "itemInStage"),
     engine_metrics: [
       { id: "correct_go_pct_gonogo", title_fa: "\u062F\u0631\u0635\u062F \u06AF\u0648\u0647\u0627\u06CC \u062F\u0631\u0633\u062A", unit: "percent", higher_is_better: true, source: "auto", formula: "correct_go_pct" },
@@ -24863,7 +24989,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name(() => NUMLINE_STAGES, "stageList"),
-    levers: { bank_caps: NUMLINE_STAGE_MAX },
+    levers: { bank_caps: NUMLINE_STAGE_MAX, band_caps: NUMLINE_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       const max = typeof stageId === "string" && stageId in NUMLINE_STAGE_MAX ? NUMLINE_STAGE_MAX[stageId] : null;
       if (max === null) return true;
@@ -24876,7 +25002,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name(() => SWARM_STAGES, "stageList"),
-    levers: { bank_caps: SCAN_STAGE_MAX_TILES, display: SCAN_STAGE_WAVE_MS },
+    levers: { bank_caps: SCAN_STAGE_MAX_TILES, display: SCAN_STAGE_WAVE_MS, band_caps: SCAN_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       if (item.phase === "probe") return true;
       const max = typeof stageId === "string" && stageId in SCAN_STAGE_MAX_TILES ? SCAN_STAGE_MAX_TILES[stageId] : null;
@@ -24897,7 +25023,7 @@ var GAME_KINDS = {
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name(() => STROOP_STAGES, "stageList"),
-    levers: { bank_bands: STROOP_STAGE_BANDS },
+    levers: { bank_bands: STROOP_STAGE_BANDS, band_caps: STROOP_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       const allowed = typeof stageId === "string" && stageId in STROOP_STAGE_BANDS ? STROOP_STAGE_BANDS[stageId] : null;
       if (allowed === null) return true;
@@ -24917,7 +25043,7 @@ var GAME_KINDS = {
     timed_choice: true,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name(() => FLANKER_STAGES, "stageList"),
-    levers: { bank_caps: FLANKER_STAGE_MAX_DECOYS, bank_bands: FLANKER_STAGE_BANDS },
+    levers: { bank_caps: FLANKER_STAGE_MAX_DECOYS, bank_bands: FLANKER_STAGE_BANDS, band_caps: FLANKER_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       const allowed = typeof stageId === "string" && stageId in FLANKER_STAGE_BANDS ? FLANKER_STAGE_BANDS[stageId] : null;
       if (allowed === null) return true;
@@ -24940,7 +25066,7 @@ var GAME_KINDS = {
     timed_choice: true,
     stage_rule: NBACK_THRESHOLDS,
     stageList: /* @__PURE__ */ __name((band) => NBACK_STAGES[band] ?? NBACK_STAGES["7-12"], "stageList"),
-    levers: {},
+    levers: { band_caps: NBACK_BAND_CAPS },
     itemInStage: nbackItemInStage,
     engine_metrics: [
       { id: "nback_match_pct", title_fa: "\u062F\u0631\u0635\u062F \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0628\u0647 \u0647\u0645\u0633\u0627\u0646\u200C\u0647\u0627", unit: "percent", higher_is_better: true, source: "auto", formula: "nback_match" },
@@ -24954,7 +25080,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => CORSI_STAGES, "stageList"),
-    levers: { bank_caps: CORSI_STAGE_MAX_SPAN },
+    levers: { bank_caps: CORSI_STAGE_MAX_SPAN, band_caps: CORSI_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       if (item.phase === "probe") return true;
       const max = typeof stageId === "string" && stageId in CORSI_STAGE_MAX_SPAN ? CORSI_STAGE_MAX_SPAN[stageId] : null;
@@ -24972,7 +25098,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => SPAN_STAGES, "stageList"),
-    levers: { bank_caps: SPAN_STAGE_MAX_DIGITS },
+    levers: { bank_caps: SPAN_STAGE_MAX_DIGITS, band_caps: SPAN_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       if (item.phase === "probe") return true;
       const max = typeof stageId === "string" && stageId in SPAN_STAGE_MAX_DIGITS ? SPAN_STAGE_MAX_DIGITS[stageId] : null;
@@ -24990,7 +25116,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: SEQ_MEMORY_THRESHOLDS,
     stageList: /* @__PURE__ */ __name(() => SIMON_STAGES, "stageList"),
-    levers: { bank_caps: SIMON_STAGE_MAX_SPAN },
+    levers: { bank_caps: SIMON_STAGE_MAX_SPAN, band_caps: SIMON_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       if (item.phase === "probe") return true;
       const max = typeof stageId === "string" && stageId in SIMON_STAGE_MAX_SPAN ? SIMON_STAGE_MAX_SPAN[stageId] : null;
@@ -25008,7 +25134,7 @@ var GAME_KINDS = {
     timed_choice: false,
     stage_rule: ACCURACY_STAGE_RULE,
     stageList: /* @__PURE__ */ __name((band) => SCHULTE_STAGES[band] ?? SCHULTE_STAGES["7-12"], "stageList"),
-    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE },
+    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE, band_caps: SCHULTE_BAND_CAPS },
     itemInStage: /* @__PURE__ */ __name((item, stageId) => {
       if (item.phase === "probe") return true;
       const bank = schulteBankOf(item);
@@ -26073,11 +26199,12 @@ function nbackSummaryOf(t, zeroDenominator) {
 __name(nbackSummaryOf, "nbackSummaryOf");
 
 // src/domain/games/stages.ts
-var STAGE_RULES_VERSION = "1.8.0";
+var STAGE_RULES_VERSION = "1.9.0";
 var STAGE_TOTAL = 5;
 var STAGE_OVERRIDE_KEYS = [
   "response_window_go_ms",
   "response_window_nogo_ms",
+  "response_window_ms",
   "isi_min_ms",
   "isi_max_ms",
   "fixation_ms"
@@ -26205,9 +26332,21 @@ function stageProgressOfKind(kind, history) {
 }
 __name(stageProgressOfKind, "stageProgressOfKind");
 function currentStageOf(progress, band, kind = "gonogo") {
-  return stageByIndex(band, progress.unlocked_index, kind);
+  return stageByIndex(band, cappedStageIndexOf(kind, band, progress.unlocked_index), kind);
 }
 __name(currentStageOf, "currentStageOf");
+function bandCapOf(kind, band) {
+  const caps = GAME_KINDS[kind].levers.band_caps;
+  const cap = caps ? caps[band] : null;
+  return typeof cap === "number" && Number.isInteger(cap) && cap >= 1 && cap <= STAGE_TOTAL ? cap : null;
+}
+__name(bandCapOf, "bandCapOf");
+function cappedStageIndexOf(kind, band, unlockedIndex) {
+  const cap = bandCapOf(kind, band);
+  if (cap === null || !Number.isFinite(unlockedIndex)) return unlockedIndex;
+  return Math.min(Math.max(Math.round(unlockedIndex), 1), cap);
+}
+__name(cappedStageIndexOf, "cappedStageIndexOf");
 var STAGE_VISUALS = {
   s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
   s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
@@ -26705,6 +26844,588 @@ function mergeEngineMetrics(dbRows) {
 }
 __name(mergeEngineMetrics, "mergeEngineMetrics");
 
+// src/domain/games/results.ts
+var RESULTS_ENGINE_VERSION = "1.0.0";
+var ATTEMPT_METRIC_UNIT = {
+  accuracy: "ratio",
+  rt_ms: "ms",
+  commission: "ratio",
+  omission: "ratio",
+  is_go: "ratio",
+  timed_out: "ratio",
+  numline_error_pct: "percent",
+  scan_false_count: "count",
+  scan_missed_count: "count",
+  scan_spies_count: "count",
+  scan_distractors_count: "count",
+  congruent: "ratio",
+  match: "ratio",
+  nback_fa: "ratio",
+  nback_missed: "ratio",
+  span_len: "score",
+  schulte_acc: "ratio",
+  schulte_errors: "count",
+  schulte_all_touched: "ratio",
+  used_ms: "ms",
+  presented_at_ms: "ms",
+  premature_count: "count",
+  multiple_count: "count",
+  out_of_surface_count: "count",
+  frame_drops: "count",
+  window_ms: "ms"
+};
+function boolRow(v) {
+  return v === void 0 ? null : v ? 1 : 0;
+}
+__name(boolRow, "boolRow");
+function countRow(v) {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+__name(countRow, "countRow");
+function attemptMetricsOf(scored, evidence) {
+  const ev = evidence ?? {};
+  const isSchulte = scored.schulteAcc !== void 0;
+  const rows = [
+    { key: "accuracy", value: scored.correct ? 1 : 0, unit: ATTEMPT_METRIC_UNIT.accuracy },
+    {
+      key: "rt_ms",
+      value: scored.rtValid && typeof scored.rtMs === "number" ? scored.rtMs : null,
+      unit: ATTEMPT_METRIC_UNIT.rt_ms
+    },
+    { key: "commission", value: boolRow(scored.commission), unit: ATTEMPT_METRIC_UNIT.commission },
+    { key: "omission", value: boolRow(scored.omission), unit: ATTEMPT_METRIC_UNIT.omission },
+    { key: "is_go", value: boolRow(scored.isGo), unit: ATTEMPT_METRIC_UNIT.is_go },
+    { key: "timed_out", value: boolRow(scored.timedOut), unit: ATTEMPT_METRIC_UNIT.timed_out },
+    { key: "numline_error_pct", value: countRow(scored.numlineErrorPct), unit: ATTEMPT_METRIC_UNIT.numline_error_pct },
+    { key: "scan_false_count", value: countRow(scored.scanFalse), unit: ATTEMPT_METRIC_UNIT.scan_false_count },
+    { key: "scan_missed_count", value: countRow(scored.scanMissed), unit: ATTEMPT_METRIC_UNIT.scan_missed_count },
+    { key: "scan_spies_count", value: countRow(scored.scanSpies), unit: ATTEMPT_METRIC_UNIT.scan_spies_count },
+    { key: "scan_distractors_count", value: countRow(scored.scanDistractors), unit: ATTEMPT_METRIC_UNIT.scan_distractors_count },
+    { key: "congruent", value: boolRow(scored.congruent), unit: ATTEMPT_METRIC_UNIT.congruent },
+    { key: "match", value: boolRow(scored.match), unit: ATTEMPT_METRIC_UNIT.match },
+    { key: "nback_fa", value: boolRow(scored.nbackFa), unit: ATTEMPT_METRIC_UNIT.nback_fa },
+    { key: "nback_missed", value: boolRow(scored.nbackMissed), unit: ATTEMPT_METRIC_UNIT.nback_missed },
+    { key: "span_len", value: scored.correct && typeof scored.spanLen === "number" ? scored.spanLen : null, unit: ATTEMPT_METRIC_UNIT.span_len },
+    { key: "schulte_acc", value: countRow(scored.schulteAcc), unit: ATTEMPT_METRIC_UNIT.schulte_acc },
+    { key: "schulte_errors", value: countRow(scored.schulteErrors), unit: ATTEMPT_METRIC_UNIT.schulte_errors },
+    { key: "schulte_all_touched", value: boolRow(scored.schulteAllTouched), unit: ATTEMPT_METRIC_UNIT.schulte_all_touched },
+    { key: "used_ms", value: isSchulte && typeof scored.rtMs === "number" ? scored.rtMs : null, unit: ATTEMPT_METRIC_UNIT.used_ms },
+    { key: "presented_at_ms", value: countRow(ev.presented_at_ms ?? null), unit: ATTEMPT_METRIC_UNIT.presented_at_ms },
+    { key: "premature_count", value: countRow(ev.premature_count ?? null), unit: ATTEMPT_METRIC_UNIT.premature_count },
+    { key: "multiple_count", value: countRow(ev.multiple_count ?? null), unit: ATTEMPT_METRIC_UNIT.multiple_count },
+    { key: "out_of_surface_count", value: countRow(ev.out_of_surface_count ?? null), unit: ATTEMPT_METRIC_UNIT.out_of_surface_count },
+    { key: "frame_drops", value: countRow(ev.frame_drops ?? null), unit: ATTEMPT_METRIC_UNIT.frame_drops },
+    { key: "window_ms", value: countRow(ev.window_ms ?? null), unit: ATTEMPT_METRIC_UNIT.window_ms }
+  ];
+  return rows;
+}
+__name(attemptMetricsOf, "attemptMetricsOf");
+function aggregateActivity(input2) {
+  const scored = Array.isArray(input2.scored) ? input2.scored : [];
+  const evidence = Array.isArray(input2.evidence) ? input2.evidence : [];
+  const probe = scored.filter((s) => s.phase === "probe");
+  const zero = [];
+  const summary = summarizeAttempts(scored, evidence, input2.block_size ?? DEFAULT_BLOCK_SIZE);
+  zero.push(...summary.zero_denominator);
+  const specs = [...GAME_KINDS[input2.kind].engine_metrics, ...SUPPLEMENT_METRICS[input2.kind]];
+  const metrics = specs.map((m) => {
+    const value = computeMetricValue(m.formula, probe);
+    const defined = value !== null && Number.isFinite(value);
+    if (!defined) zero.push(`${m.id}: \u0645\u062E\u0631\u062C \u0635\u0641\u0631 \u2014 \u0633\u0646\u062C\u0647 \u0631\u0648\u06CC \u062A\u0644\u0627\u0634\u200C\u0647\u0627\u06CC \u067E\u0631\u0648\u0628 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
+    return {
+      metric_id: m.id,
+      title_fa: m.title_fa,
+      value: defined ? value : null,
+      unit: m.unit,
+      higher_is_better: m.higher_is_better,
+      probe_count: probe.length,
+      defined
+    };
+  });
+  return {
+    kind: input2.kind,
+    mission_ref: input2.mission_ref,
+    mission_title_fa: input2.mission_title_fa ?? null,
+    activity_index: typeof input2.activity_index === "number" && Number.isFinite(input2.activity_index) ? input2.activity_index : null,
+    attempt_count: scored.length,
+    probe_count: probe.length,
+    metrics,
+    zero_denominator: zero,
+    rt: {
+      median: summary.rt.median,
+      mean: summary.rt.mean,
+      sd: summary.rt.sd,
+      cv: summary.rt.cv,
+      count: summary.rt.count
+    },
+    stage: input2.stage
+  };
+}
+__name(aggregateActivity, "aggregateActivity");
+function scoreActivityForAge(aggregate, age) {
+  const { band, clamped } = bandForAge(age);
+  const assumed = age === null || age === void 0 || clamped;
+  const bandScore = compositeScoreOf(aggregate);
+  return {
+    ...aggregate,
+    band_score: bandScore,
+    band_label_fa: bandScore === null ? null : bandLabelFa(bandScore),
+    age_band: band,
+    age_assumed: assumed,
+    age_clamped: clamped
+  };
+}
+__name(scoreActivityForAge, "scoreActivityForAge");
+function combineSessionActivities(input2) {
+  const sorted = [...input2.activities].sort(
+    (a, b) => (a.activity_index ?? Number.MAX_SAFE_INTEGER) - (b.activity_index ?? Number.MAX_SAFE_INTEGER)
+  );
+  const scores = sorted.map((a) => a.band_score).filter((v) => v !== null && Number.isFinite(v));
+  const composite = scores.length > 0 ? round22(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  const { band, clamped } = bandForAge(input2.age);
+  return {
+    activity_count: sorted.length,
+    attempt_count: sorted.reduce((a, x) => a + x.attempt_count, 0),
+    composite_score: composite,
+    composite_label_fa: composite === null ? null : bandLabelFa(composite),
+    age_band: band,
+    age_assumed: input2.age === null || input2.age === void 0 || clamped,
+    age_clamped: clamped,
+    purpose: input2.purpose,
+    validity: input2.validity,
+    quality_verdict: input2.quality_verdict,
+    activities: sorted
+  };
+}
+__name(combineSessionActivities, "combineSessionActivities");
+var TREND_EPSILON_PERCENT = 0.5;
+var TREND_EPSILON_MS = 25;
+var TREND_EPSILON_SCORE = 0;
+function metricDeltaOf(current, previous, higherIsBetter, epsilon) {
+  const change = round22(current - previous);
+  const flat = Math.abs(change) <= epsilon;
+  const direction = flat ? "stable" : change > 0 === higherIsBetter ? "improved" : "declined";
+  return { change, direction };
+}
+__name(metricDeltaOf, "metricDeltaOf");
+function epsilonForUnit(unit, base) {
+  if (unit === "ms") return TREND_EPSILON_MS;
+  if (unit === "score") return TREND_EPSILON_SCORE;
+  return base;
+}
+__name(epsilonForUnit, "epsilonForUnit");
+function sessionTrendOf(current, previous, epsilon) {
+  if (!previous) return [];
+  const deltas = [];
+  for (const activity of current.activities) {
+    const prev = previous.activities.find(
+      (p) => p.kind === activity.kind && p.mission_ref === activity.mission_ref
+    );
+    if (!prev) continue;
+    for (const m of activity.metrics) {
+      if (!m.defined || m.value === null) continue;
+      const prevMetric = prev.metrics.find((p) => p.metric_id === m.metric_id);
+      if (!prevMetric || !prevMetric.defined || prevMetric.value === null) continue;
+      const { change, direction } = metricDeltaOf(m.value, prevMetric.value, m.higher_is_better, epsilonForUnit(m.unit, epsilon));
+      deltas.push({
+        metric_id: m.metric_id,
+        title_fa: m.title_fa,
+        unit: m.unit,
+        higher_is_better: m.higher_is_better,
+        previous: prevMetric.value,
+        current: m.value,
+        change,
+        direction
+      });
+    }
+  }
+  return deltas;
+}
+__name(sessionTrendOf, "sessionTrendOf");
+var KIND_FA = {
+  gonogo: "\u06AF\u0648/\u0646\u0648\u06AF\u0648",
+  numline: "\u062E\u0637 \u0639\u062F\u062F",
+  scan: "\u062C\u0633\u062A\u200C\u0648\u062C\u0648\u06CC \u0645\u0648\u062C",
+  stroop: "\u0627\u0633\u062A\u0631\u0648\u067E",
+  flanker: "\u0641\u0644\u0627\u0646\u06A9\u0631",
+  nback: "\u0627\u0646\u200C\u0628\u06A9",
+  corsi: "\u06A9\u0648\u0631\u0633\u06CC",
+  span: "\u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC",
+  simon: "\u0633\u06CC\u0645\u0648\u0646",
+  schulte: "\u0634\u0648\u0644\u062A\u0647"
+};
+function activityLineFa(activity) {
+  const v = /* @__PURE__ */ __name((id) => activity.metrics.find((m) => m.metric_id === id)?.value ?? null, "v");
+  const pct = /* @__PURE__ */ __name((x) => x === null ? null : `${faNumOf(x)}\u066A`, "pct");
+  const msFa = /* @__PURE__ */ __name((x) => x === null ? null : `${faCountOf(x)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`, "msFa");
+  const main = [];
+  const quality = [];
+  if (activity.kind === "gonogo") {
+    const go = pct(v("correct_go_pct_gonogo"));
+    const nogo = pct(v("correct_nogo_pct_gonogo"));
+    if (go !== null && nogo !== null) main.push(`\u06AF\u0648\u0647\u0627\u06CC \u062F\u0631\u0633\u062A ${go}\u060C \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0631\u0633\u062A ${nogo}`);
+    else if (go !== null) main.push(`\u06AF\u0648\u0647\u0627\u06CC \u062F\u0631\u0633\u062A ${go}`);
+    else if (nogo !== null) main.push(`\u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0631\u0633\u062A ${nogo}`);
+    if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u06AF\u0648/\u0646\u0648\u06AF\u0648 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
+    const c = pct(v("commission_pct_gonogo"));
+    const o = pct(v("omission_pct_gonogo"));
+    if (c !== null && o !== null) quality.push(`\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646 ${c}\u060C \u0627\u064F\u0645\u06CC\u0634\u0646 ${o}`);
+    else if (c !== null) quality.push(`\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646 ${c}`);
+    else if (o !== null) quality.push(`\u0627\u064F\u0645\u06CC\u0634\u0646 ${o}`);
+  } else if (activity.kind === "numline") {
+    const err = pct(v("pct_error_numline"));
+    const acc = pct(v("accuracy_numline"));
+    if (err !== null) main.push(`\u062E\u0637\u0627\u06CC \u062C\u0627\u06CC \u0639\u062F\u062F ${err}`);
+    if (acc !== null) main.push(`\u062F\u0642\u062A ${acc}`);
+    if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u062E\u0637 \u0639\u062F\u062F \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
+  } else if (activity.kind === "scan") {
+    const acc = pct(v("accuracy_scan"));
+    const fa = pct(v("scan_fa_pct"));
+    const miss = pct(v("scan_miss_pct"));
+    if (acc !== null) main.push(`\u062F\u0642\u062A ${acc}`);
+    if (fa !== null) quality.push(`\u0644\u0645\u0633 \u0647\u0645\u200C\u0646\u0648\u0639 ${fa}`);
+    if (miss !== null) quality.push(`\u062C\u0627\u0633\u0648\u0633\u0650 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647 ${miss}`);
+    if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u062C\u0633\u062A\u200C\u0648\u062C\u0648 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
+  } else if (activity.kind === "stroop" || activity.kind === "flanker") {
+    const acc = pct(v(`accuracy_${activity.kind}`));
+    const cong = pct(v(`${activity.kind}_congruent_acc_pct`));
+    const inc = pct(v(`${activity.kind}_incongruent_acc_pct`));
+    if (acc !== null) main.push(cong !== null && inc !== null ? `\u062F\u0642\u062A ${acc} (\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${cong}\u060C \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${inc})` : `\u062F\u0642\u062A ${acc}`);
+    if (main.length === 0) main.push(`\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC ${KIND_FA[activity.kind]} \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
+    const inter = msFa(v(`${activity.kind}_interference_ms`));
+    if (inter !== null) quality.push(`\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644 ${inter}`);
+  } else if (activity.kind === "nback") {
+    const acc = pct(v("accuracy_nback"));
+    if (acc !== null) main.push(`\u062F\u0642\u062A ${acc}`);
+    if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0627\u0646\u200C\u0628\u06A9 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
+    const fa = pct(v("nback_false_alarm_pct"));
+    const miss = pct(v("nback_miss_pct"));
+    if (fa !== null) quality.push(`\u0647\u0634\u062F\u0627\u0631 \u06A9\u0627\u0630\u0628 ${fa}`);
+    if (miss !== null) quality.push(`\u0647\u0645\u0633\u0627\u0646\u0650 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647 ${miss}`);
+  } else if (activity.kind === "corsi" || activity.kind === "span" || activity.kind === "simon") {
+    const spanId = activity.kind === "corsi" ? "corsi_span_max" : activity.kind === "span" ? "digitspan_span_max" : "simon_span_max";
+    const span = v(spanId);
+    const acc = pct(v(`accuracy_${activity.kind}`));
+    if (span !== null) main.push(`\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 ${faNumOf(span)}`);
+    if (acc !== null) main.push(`\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 ${acc}`);
+    if (main.length === 0) main.push(`\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC ${KIND_FA[activity.kind]} \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
+  } else {
+    const acc = pct(v("accuracy_schulte"));
+    const errors = v("error_count_schulte");
+    const time4 = msFa(v("total_time_ms"));
+    if (acc !== null) main.push(`\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 ${acc}`);
+    if (errors !== null) main.push(`${faCountOf(errors)} \u062C\u062F\u0648\u0644 \u0628\u0627 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633`);
+    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062C\u062F\u0648\u0644 ${time4}`);
+    if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0634\u0648\u0644\u062A\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
+  }
+  const time3 = [];
+  if (activity.kind !== "schulte" && activity.rt.median !== null) {
+    let t = `\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 ${faCountOf(activity.rt.median)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
+    if (activity.rt.cv !== null) t += `\u060C \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0633\u0628\u06CC ${faNumOf(activity.rt.cv)}`;
+    time3.push(t);
+  }
+  const segs = [...main, ...quality, ...time3].join(" \xB7 ");
+  const head = `\u0641\u0639\u0627\u0644\u06CC\u062A \xAB${activity.mission_title_fa ?? activity.mission_ref}\xBB (${KIND_FA[activity.kind]})` + (activity.stage ? ` \u2014 \u0645\u0631\u062D\u0644\u0647\u0654 \xAB${activity.stage.title_fa}\xBB` : "");
+  const tail = activity.stage ? ` \u2014 ${faCountOf(activity.stage.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 \u06F3\u060C ${activity.stage.passed ? "\u06AF\u0630\u0631 \u0627\u0646\u062C\u0627\u0645 \u0634\u062F" : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647"}` : "";
+  return `${head}: ${segs}${tail}.`;
+}
+__name(activityLineFa, "activityLineFa");
+function sessionLineFa(result, dateFa, trendFa) {
+  const validityFa = result.validity === "valid" ? "\u0645\u0639\u062A\u0628\u0631" : result.validity === "partial" ? "\u0646\u0627\u0642\u0635" : "\u0646\u0627\u0645\u0639\u062A\u0628\u0631";
+  const qualityFa = result.quality_verdict === "explainable" ? "\u0642\u0627\u0628\u0644 \u0627\u062A\u06A9\u0627" : result.quality_verdict === "needs_caution" ? "\u0646\u06CC\u0627\u0632\u0645\u0646\u062F \u0627\u062D\u062A\u06CC\u0627\u0637" : "\u0646\u0627\u0642\u0635";
+  const head = dateFa ? `\u062C\u0644\u0633\u0647\u0654 ${dateFa}` : "\u062C\u0644\u0633\u0647\u0654 \u0628\u0627\u0632\u06CC";
+  const scorePart = result.composite_score === null ? "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647 \u062B\u0628\u062A \u0646\u0634\u062F" : `\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647 ${faNumOf(result.composite_score)} \u0627\u0632 \u06F1\u06F0\u06F0 (${result.composite_label_fa ?? ""})`;
+  const bandFa = result.age_band === "4-6" ? "\u06F4 \u062A\u0627 \u06F6" : "\u06F7 \u062A\u0627 \u06F1\u06F2";
+  const agePart = result.age_assumed && !result.age_clamped && result.age_band === "7-12" ? "\u0628\u0627\u0646\u062F \u0633\u0646\u06CC \u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647 \u2014 \u0645\u0628\u0646\u0627\u06CC \u0645\u062D\u0627\u0633\u0628\u0647: \u0646\u0631\u062F\u0628\u0627\u0646 \u06F7 \u062A\u0627 \u06F1\u06F2 \u0633\u0627\u0644" : result.age_clamped ? `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644 \u2014 \u0633\u0646 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u06CC\u0631\u0648\u0646 \u0628\u0627\u0632\u0647 \u0628\u0648\u062F \u0648 \u0628\u0647 \u0647\u0645\u06CC\u0646 \u0628\u0627\u0646\u062F \u06A9\u0644\u0645\u067E \u0634\u062F` : `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644`;
+  const trendPart = trendFa === void 0 ? "" : trendFa === null ? " \u062C\u0644\u0633\u0647\u0654 \u0646\u062E\u0633\u062A\u0650 \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631 \u0627\u06CC\u0646 \u0641\u0639\u0627\u0644\u06CC\u062A\u200C\u0647\u0627 \u2014 \u0631\u0648\u0646\u062F \u0627\u0632 \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F." : ` ${trendFa}`;
+  return `${head} \u2014 ${faCountOf(result.activity_count)} \u0641\u0639\u0627\u0644\u06CC\u062A \xB7 ${faCountOf(result.attempt_count)} \u0622\u0632\u0645\u0648\u0646 \xB7 \u0627\u0639\u062A\u0628\u0627\u0631: ${validityFa} \xB7 \u06A9\u06CC\u0641\u06CC\u062A: ${qualityFa} \u2014 ${scorePart} ${agePart}.${trendPart}`;
+}
+__name(sessionLineFa, "sessionLineFa");
+function trendLineFa(delta) {
+  const isMs = delta.unit === "ms";
+  const prev = isMs ? faCountOf(delta.previous) : unitValueFa(delta.unit, delta.previous);
+  const cur = isMs ? `${faCountOf(delta.current)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647` : unitValueFa(delta.unit, delta.current);
+  const diff = Math.abs(delta.change);
+  if (delta.direction === "stable") {
+    return `${delta.title_fa} \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u062B\u0627\u0628\u062A \u0645\u0627\u0646\u062F (${prev} \u0628\u0647 ${cur}).`;
+  }
+  if (delta.direction === "improved") {
+    if (isMs) return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647 \u0633\u0631\u06CC\u0639\u200C\u062A\u0631).`;
+    if (delta.unit === "score") return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${diff === 1 ? "\u06CC\u06A9" : faCountOf(diff)} \u06AF\u0627\u0645 \u0628\u0627\u0644\u0627\u062A\u0631).`;
+    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0648\u0627\u062D\u062F${delta.unit === "percent" ? " \u062F\u0631\u0635\u062F" : ""} \u0628\u0647\u062A\u0631 \u0634\u062F).`;
+  }
+  if (isMs) return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647 \u06A9\u0646\u062F\u062A\u0631) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
+  if (delta.unit === "score") return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${diff === 1 ? "\u06CC\u06A9" : faCountOf(diff)} \u06AF\u0627\u0645 \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
+  return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0648\u0627\u062D\u062F${delta.unit === "percent" ? " \u062F\u0631\u0635\u062F" : ""} \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
+}
+__name(trendLineFa, "trendLineFa");
+function overallTrendFa(current, previous) {
+  if (!previous || previous.composite_score === null || current.composite_score === null) return null;
+  const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
+  const diff = Math.abs(change);
+  if (direction === "stable") return "\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062A\u063A\u06CC\u06CC\u0631";
+  return direction === "improved" ? `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u0628\u0627\u0644\u0627\u062A\u0631` : `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631`;
+}
+__name(overallTrendFa, "overallTrendFa");
+var RESULTS_DISCLAIMER_FA = "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0648 \u0628\u0631\u0686\u0633\u0628\u060C \u062A\u0648\u0635\u06CC\u0641 \u0627\u062C\u0631\u0627 \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u0631\u062F\u0628\u0627\u0646 \u0647\u0645\u06CC\u0646 \u0641\u0639\u0627\u0644\u06CC\u062A \u0627\u0633\u062A \u0648 \u0627\u0631\u0632\u0634 \u062A\u0634\u062E\u06CC\u0635\u06CC \u0646\u062F\u0627\u0631\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.";
+var RESULTS_W_MAIN = 0.7;
+var RESULTS_W_SECOND = 0.2;
+var RESULTS_W_STABILITY = 0.1;
+var RESULTS_CV_MIN_RT_COUNT = 5;
+var NBACK_MAIN_SCORE_CAP = 55;
+var DEFAULT_BLOCK_SIZE = 24;
+var A_ACCURACY_ANCHORS = [
+  { raw: 0, score: 0, rationale: "\u06A9\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u062F\u0642\u062A \u2014 \u0628\u06CC\u200C\u067E\u0627\u0633\u062E" },
+  { raw: 65, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u06AF\u0630\u0631 ACCURACY_STAGE_RULE" },
+  { raw: 78, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062F\u0648\u0633\u062A\u0627\u0631\u0647\u0654 \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647" },
+  { raw: 88, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647\u0654 \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647" },
+  { raw: 100, score: 100, rationale: "\u0633\u0642\u0641 \u0646\u0631\u062F\u0628\u0627\u0646" }
+];
+var A_GO_ANCHORS = [
+  { raw: 0, score: 0, rationale: "\u06A9\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u06AF\u0648" },
+  { raw: 70, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u06AF\u0630\u0631 \u06AF\u0648 \u062F\u0631 GONOGO_STAGE_RULE" },
+  { raw: 80, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062F\u0648\u0633\u062A\u0627\u0631\u0647\u0654 \u06AF\u0648" },
+  { raw: 90, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647\u0654 \u06AF\u0648" },
+  { raw: 100, score: 100, rationale: "\u0633\u0642\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u06AF\u0648" }
+];
+var A_NOGO_ANCHORS = [
+  { raw: 0, score: 0, rationale: "\u06A9\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
+  { raw: 60, score: 60, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u06AF\u0630\u0631 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC \u062F\u0631 GONOGO_STAGE_RULE" },
+  { raw: 75, score: 75, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062F\u0648\u0633\u062A\u0627\u0631\u0647\u0654 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
+  { raw: 85, score: 90, rationale: "\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u0633\u0647\u200C\u0633\u062A\u0627\u0631\u0647\u0654 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" },
+  { raw: 100, score: 100, rationale: "\u0633\u0642\u0641 \u0646\u0631\u062F\u0628\u0627\u0646 \u0628\u0627\u0632\u062F\u0627\u0631\u06CC" }
+];
+var B_PCT_ANCHORS = [
+  { raw: 0, score: 90, rationale: "\u0628\u06CC\u200C\u062E\u0637\u0627 \u2014 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 HARDER_COMMISSION_PCT \u062F\u0631 adaptive" },
+  { raw: 10, score: 75, rationale: "\u0645\u0631\u0632 \u0633\u062E\u062A\u200C\u062A\u0631\u0634\u062F\u0646 \u062F\u0631 adaptive" },
+  { raw: 25, score: 50, rationale: "\u0645\u0631\u0632 \u0622\u0633\u0627\u0646\u200C\u062A\u0631\u0634\u062F\u0646 EASIER_COMMISSION_PCT \u062F\u0631 adaptive" },
+  { raw: 100, score: 0, rationale: "\u06A9\u0641 \u2014 \u062E\u0637\u0627 \u062F\u0631 \u0647\u0645\u0647\u0654 \u0645\u0648\u0627\u0631\u062F" }
+];
+var B_ERR_PCT_ANCHORS = [
+  { raw: 0, score: 95, rationale: "\u0635\u0641\u0631\u062E\u0637\u0627 \u0627\u0632 \u062F\u0642\u062A \u06A9\u0627\u0645\u0644 \u062C\u062F\u0627 \u0645\u06CC\u200C\u0645\u0627\u0646\u062F" },
+  { raw: 10, score: 75, rationale: "\u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 \u0645\u062C\u0645\u0648\u0639\u0647\u0654 B \u062F\u0631\u0635\u062F\u06CC" },
+  { raw: 25, score: 50, rationale: "\u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 \u0645\u062C\u0645\u0648\u0639\u0647\u0654 B \u062F\u0631\u0635\u062F\u06CC" },
+  { raw: 100, score: 0, rationale: "\u06A9\u0641 \u2014 \u062E\u0637\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0628\u0627\u0632\u0647" }
+];
+var B_MS_ANCHORS = [
+  { raw: 0, score: 90, rationale: "\u0628\u062F\u0648\u0646 \u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644" },
+  { raw: 100, score: 75, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
+  { raw: 300, score: 50, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
+  { raw: 1e3, score: 0, rationale: "\u06A9\u0641 \u2014 \u062A\u062F\u0627\u062E\u0644 \u0633\u0646\u06AF\u06CC\u0646" }
+];
+var B_SCHULTE_ERRORS_ANCHORS = [
+  { raw: 0, score: 90, rationale: "\u062C\u062F\u0648\u0644 \u0628\u06CC\u200C\u062E\u0637\u0627" },
+  { raw: 1, score: 75, rationale: "\u06CC\u06A9 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633 \u2014 \u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u0628\u0627\u0646\u06A9" },
+  { raw: 3, score: 50, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
+  { raw: 10, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC" }
+];
+var B_CV_ANCHORS = [
+  { raw: 0.2, score: 90, rationale: "\u0645\u0631\u0632 CV_OK \u062F\u0631 evidence" },
+  { raw: 0.35, score: 75, rationale: "\u0645\u0631\u0632 \u0647\u0634\u062F\u0627\u0631 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u062F\u0631 evidence" },
+  { raw: 0.5, score: 50, rationale: "\u0645\u0631\u0632 CV_WATCH \u062F\u0631 evidence" },
+  { raw: 1, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0633\u0646\u06AF\u06CC\u0646" }
+];
+var C_SPAN_ANCHORS = [
+  { raw: 0, score: 20, rationale: "\u0628\u062F\u0648\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644" },
+  { raw: 2, score: 40, rationale: "\u06A9\u0641 \u0628\u0627\u0646\u06A9 \u06A9\u0648\u0631\u0633\u06CC/\u0633\u06CC\u0645\u0648\u0646 (\u0645\u0631\u062D\u0644\u0647\u0654 \u06F1)" },
+  { raw: 3, score: 55, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F2 \u0628\u0627\u0646\u06A9" },
+  { raw: 4, score: 70, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F3 \u0628\u0627\u0646\u06A9" },
+  { raw: 5, score: 85, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F4 \u0628\u0627\u0646\u06A9" },
+  { raw: 6, score: 100, rationale: "\u0641\u0631\u0627\u062A\u0631 \u0627\u0632 \u0633\u0642\u0641 \u0645\u0631\u0627\u062D\u0644 \u06F2 \u062A\u0627 \u06F5" }
+];
+var C_DIGITS_ANCHORS = [
+  { raw: 0, score: 20, rationale: "\u0628\u062F\u0648\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644" },
+  { raw: 3, score: 40, rationale: "\u06A9\u0641 \u0628\u0627\u0646\u06A9 \u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC (\u0645\u0631\u062D\u0644\u0647\u0654 \u06F1)" },
+  { raw: 4, score: 55, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F2 \u0628\u0627\u0646\u06A9" },
+  { raw: 5, score: 70, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F3 \u0628\u0627\u0646\u06A9" },
+  { raw: 6, score: 85, rationale: "\u0645\u0631\u062D\u0644\u0647\u0654 \u06F4 \u0628\u0627\u0646\u06A9" },
+  { raw: 7, score: 100, rationale: "\u0641\u0631\u0627\u062A\u0631 \u0627\u0632 \u0633\u0642\u0641 \u0645\u0631\u0627\u062D\u0644 \u06F3 \u062A\u0627 \u06F6" }
+];
+function piecewiseScoreOf(raw2, anchors) {
+  const first = anchors[0];
+  const last = anchors[anchors.length - 1];
+  if (raw2 <= first.raw) return first.score;
+  if (raw2 >= last.raw) return last.score;
+  for (let i = 1; i < anchors.length; i++) {
+    if (raw2 <= anchors[i].raw) {
+      const a = anchors[i - 1];
+      const b = anchors[i];
+      const t = (raw2 - a.raw) / (b.raw - a.raw);
+      return round22(a.score + t * (b.score - a.score));
+    }
+  }
+  return last.score;
+}
+__name(piecewiseScoreOf, "piecewiseScoreOf");
+function bandLabelFa(score) {
+  if (score >= 85) return "\u062A\u0633\u0644\u0637 \u067E\u0627\u06CC\u062F\u0627\u0631";
+  if (score >= 70) return "\u062A\u062B\u0628\u06CC\u062A\u200C\u0634\u062F\u0647";
+  if (score >= 55) return "\u062F\u0631 \u062D\u0627\u0644 \u062A\u062B\u0628\u06CC\u062A";
+  if (score >= 40) return "\u0646\u06CC\u0627\u0632\u0645\u0646\u062F \u062A\u0645\u0631\u06CC\u0646 \u0628\u06CC\u0634\u062A\u0631";
+  return "\u0622\u063A\u0627\u0632 \u0646\u0631\u062F\u0628\u0627\u0646";
+}
+__name(bandLabelFa, "bandLabelFa");
+function round22(v) {
+  return Math.round(v * 100) / 100;
+}
+__name(round22, "round2");
+function faNumOf(v) {
+  const rounded = round22(v);
+  const s = Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  return faDigits(s.replace(".", "\u066B"));
+}
+__name(faNumOf, "faNumOf");
+function faCountOf(v) {
+  return faDigits(String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u066C"));
+}
+__name(faCountOf, "faCountOf");
+function unitValueFa(unit, v) {
+  if (unit === "percent") return `${faNumOf(v)}\u066A`;
+  if (unit === "ms") return `${faCountOf(v)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
+  return faNumOf(v);
+}
+__name(unitValueFa, "unitValueFa");
+function metricValueOf(aggregate, id) {
+  const m = aggregate.metrics.find((x) => x.metric_id === id);
+  return m && m.defined && m.value !== null ? m.value : null;
+}
+__name(metricValueOf, "metricValueOf");
+function meanOf(values) {
+  if (values.length === 0) return null;
+  return round22(values.reduce((a, b) => a + b, 0) / values.length);
+}
+__name(meanOf, "meanOf");
+var SUPPLEMENT_METRICS = {
+  gonogo: [
+    { id: "accuracy_gonogo", title_fa: "\u062F\u0642\u062A \u06A9\u0644\u06CC \u06AF\u0648/\u0646\u0648\u06AF\u0648", unit: "percent", higher_is_better: true, formula: "accuracy" },
+    { id: "median_rt_gonogo", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A", unit: "ms", higher_is_better: false, formula: "median_rt" },
+    { id: "commission_gonogo", title_fa: "\u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641", unit: "count", higher_is_better: false, formula: "commission" },
+    { id: "omission_gonogo", title_fa: "\u0627\u0632 \u062F\u0633\u062A\u200C\u062F\u0627\u062F\u0646 \u0647\u062F\u0641", unit: "count", higher_is_better: false, formula: "omission" }
+  ],
+  numline: [
+    { id: "pct_error_numline", title_fa: "\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062E\u0637\u0627\u06CC \u062C\u0627\u06CC \u0639\u062F\u062F \u0631\u0648\u06CC \u062E\u0637", unit: "percent", higher_is_better: false, formula: "numline_error" },
+    { id: "accuracy_numline", title_fa: "\u062F\u0642\u062A \u062C\u0627\u06CC\u200C\u06AF\u0630\u0627\u0631\u06CC \u0639\u062F\u062F \u0631\u0648\u06CC \u062E\u0637", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  scan: [
+    { id: "accuracy_scan", title_fa: "\u062F\u0642\u062A \u0645\u0648\u062C \u062C\u0633\u062A\u200C\u0648\u062C\u0648", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  stroop: [
+    { id: "accuracy_stroop", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0633\u062A\u0631\u0648\u067E", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  flanker: [
+    { id: "accuracy_flanker", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0641\u0644\u0627\u0646\u06A9\u0631", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  nback: [
+    { id: "accuracy_nback", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0646\u200C\u0628\u06A9", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  corsi: [
+    { id: "accuracy_corsi", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u06A9\u0648\u0631\u0633\u06CC", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  span: [
+    { id: "accuracy_span", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  simon: [
+    { id: "accuracy_simon", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u0633\u06CC\u0645\u0648\u0646", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  schulte: []
+};
+function mainScoreOf(kind, aggregate) {
+  const value = /* @__PURE__ */ __name((id) => metricValueOf(aggregate, id), "value");
+  if (kind === "gonogo") {
+    const go = value("correct_go_pct_gonogo");
+    const nogo = value("correct_nogo_pct_gonogo");
+    const parts = [];
+    if (go !== null) parts.push(piecewiseScoreOf(go, A_GO_ANCHORS));
+    if (nogo !== null) parts.push(piecewiseScoreOf(nogo, A_NOGO_ANCHORS));
+    return meanOf(parts);
+  }
+  if (kind === "numline") {
+    const acc2 = value("accuracy_numline");
+    return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+  }
+  if (kind === "scan") {
+    const acc2 = value("accuracy_scan");
+    return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+  }
+  if (kind === "stroop" || kind === "flanker") {
+    const acc2 = value(`accuracy_${kind}`);
+    return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+  }
+  if (kind === "nback") {
+    const acc2 = value("accuracy_nback");
+    if (acc2 === null) return null;
+    let mapped = piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+    const hit = value("nback_match_pct");
+    const pass = GAME_KINDS.nback.stage_rule.pass.value;
+    if (!nbackMasteryGateOf(acc2, pass, hit)) mapped = Math.min(mapped, NBACK_MAIN_SCORE_CAP);
+    return mapped;
+  }
+  if (kind === "corsi" || kind === "simon") {
+    const span = value(kind === "corsi" ? "corsi_span_max" : "simon_span_max");
+    return span === null ? null : piecewiseScoreOf(span, C_SPAN_ANCHORS);
+  }
+  if (kind === "span") {
+    const span = value("digitspan_span_max");
+    return span === null ? null : piecewiseScoreOf(span, C_DIGITS_ANCHORS);
+  }
+  const acc = value("accuracy_schulte");
+  return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
+}
+__name(mainScoreOf, "mainScoreOf");
+function secondScoreOf(kind, aggregate) {
+  const value = /* @__PURE__ */ __name((id) => metricValueOf(aggregate, id), "value");
+  if (kind === "gonogo") {
+    const c = value("commission_pct_gonogo");
+    return c === null ? null : piecewiseScoreOf(c, B_PCT_ANCHORS);
+  }
+  if (kind === "numline") {
+    const err = value("pct_error_numline");
+    return err === null ? null : piecewiseScoreOf(err, B_ERR_PCT_ANCHORS);
+  }
+  if (kind === "scan") {
+    const fa = value("scan_fa_pct");
+    const miss = value("scan_miss_pct");
+    const worst = [fa, miss].filter((x) => x !== null);
+    if (worst.length === 0) return null;
+    return piecewiseScoreOf(Math.max(...worst), B_PCT_ANCHORS);
+  }
+  if (kind === "stroop" || kind === "flanker") {
+    const inter = value(`${kind}_interference_ms`);
+    return inter === null ? null : piecewiseScoreOf(inter, B_MS_ANCHORS);
+  }
+  if (kind === "nback") {
+    const fa = value("nback_false_alarm_pct");
+    return fa === null ? null : piecewiseScoreOf(fa, B_PCT_ANCHORS);
+  }
+  if (kind === "corsi" || kind === "span" || kind === "simon") {
+    const acc = value(`accuracy_${kind}`);
+    return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
+  }
+  const errors = value("error_count_schulte");
+  return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
+}
+__name(secondScoreOf, "secondScoreOf");
+function stabilityScoreOf(kind, aggregate) {
+  const timed = kind === "gonogo" || kind === "stroop" || kind === "flanker" || kind === "nback";
+  if (!timed) return null;
+  if (aggregate.rt.cv === null || aggregate.rt.count < RESULTS_CV_MIN_RT_COUNT) return null;
+  return piecewiseScoreOf(aggregate.rt.cv, B_CV_ANCHORS);
+}
+__name(stabilityScoreOf, "stabilityScoreOf");
+function compositeScoreOf(aggregate) {
+  const main = mainScoreOf(aggregate.kind, aggregate);
+  const second = secondScoreOf(aggregate.kind, aggregate);
+  const stability = stabilityScoreOf(aggregate.kind, aggregate);
+  const parts = [];
+  if (main !== null) parts.push({ w: RESULTS_W_MAIN, v: main });
+  if (second !== null) parts.push({ w: RESULTS_W_SECOND, v: second });
+  if (stability !== null) parts.push({ w: RESULTS_W_STABILITY, v: stability });
+  if (parts.length === 0) return null;
+  const wSum = parts.reduce((a, p) => a + p.w, 0);
+  return round22(parts.reduce((a, p) => a + p.w * p.v, 0) / wSum);
+}
+__name(compositeScoreOf, "compositeScoreOf");
+
 // src/domain/games/service.ts
 var LINK_URL_PATH = "/m/";
 var PREVIEW_URL_PATH = "/play/preview/";
@@ -26715,6 +27436,12 @@ var FEEDBACK_RETRY = "\u0627\u06CC\u0646 \u06CC\u06A9\u06CC \u0633\u062E\u062A\u
 var MAX_RT_MS = 12e4;
 var STALE_SESSION_MS = 6 * 3600 * 1e3;
 var STALL_DAYS = 7;
+var SESSION_LINK_TTL_MINUTES = 120;
+var SESSION_GROUP_MAX_ITEMS = 4;
+var SESSION_ARCADE_URL_PREFIX = "/arcade/";
+var SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+var VALIDITY_RANK = { valid: 0, partial: 1, invalid: 2 };
+var QUALITY_RANK = { explainable: 0, needs_caution: 1, incomplete_or_invalid: 2 };
 function isoOf(d) {
   return d.toISOString();
 }
@@ -27204,7 +27931,7 @@ function createGamesService(deps) {
     }));
   }
   __name(listMissions, "listMissions");
-  async function issueLink(missionId, actor) {
+  async function issueLinkForMission(missionId, actor, ttlMinutes) {
     const missionRow = await db.queryOne(`SELECT * FROM game_missions WHERE id = ?`, [missionId]);
     if (!missionRow) throw new NotFoundError("\u0645\u0623\u0645\u0648\u0631\u06CC\u062A");
     const rxRow = await db.queryOne(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
@@ -27229,7 +27956,7 @@ function createGamesService(deps) {
     const token = `${jti}.${secret}`;
     const issuedAt = now();
     const endOfDay = tehranDayRange(missionRow.scheduled_for).end;
-    const ttlEnd = new Date(issuedAt.getTime() + linkTtlHours * 3600 * 1e3);
+    const ttlEnd = new Date(issuedAt.getTime() + ttlMinutes * 60 * 1e3);
     const expiresAt = new Date(Math.min(new Date(endOfDay).getTime(), ttlEnd.getTime()));
     await db.execute(
       `INSERT INTO game_links (jti, mission_id, token_hash, issued_by, expires_at) VALUES (?,?,?,?,?)`,
@@ -27238,6 +27965,10 @@ function createGamesService(deps) {
     await audit.log({ actorId: actor.staffId, action: "game_link_issue", resourceType: "game_link", resourceId: jti });
     const base = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
     return { jti, token, url: `${base}${LINK_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
+  }
+  __name(issueLinkForMission, "issueLinkForMission");
+  async function issueLink(missionId, actor) {
+    return issueLinkForMission(missionId, actor, linkTtlHours * 60);
   }
   __name(issueLink, "issueLink");
   async function revokeLink(jti, actor) {
@@ -27634,58 +28365,107 @@ function createGamesService(deps) {
     return { progress, stage };
   }
   __name(stageContextOf, "stageContextOf");
-  async function start(token) {
+  function normalizeGroupId(raw2) {
+    if (raw2 === void 0 || raw2 === null || raw2 === "") return void 0;
+    const v = String(raw2).trim();
+    if (!SESSION_GROUP_ID_PATTERN.test(v)) {
+      throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u06AF\u0631\u0648\u0647 \u062C\u0644\u0633\u0647 \u0628\u0627\u06CC\u062F \u06F8 \u062A\u0627 \u06F6\u06F4 \u0646\u0648\u06CC\u0633\u0647\u0654 \u0644\u0627\u062A\u06CC\u0646\u060C \u0631\u0642\u0645 \u06CC\u0627 \u062E\u0637 \u062A\u06CC\u0631\u0647 \u0628\u0627\u0634\u062F");
+    }
+    return v;
+  }
+  __name(normalizeGroupId, "normalizeGroupId");
+  async function nextGroupIndexOf(groupId) {
+    const row = await db.queryOne(
+      `SELECT COUNT(*) AS n FROM game_sessions WHERE session_group_id = ?`,
+      [groupId]
+    );
+    return row?.n ?? 0;
+  }
+  __name(nextGroupIndexOf, "nextGroupIndexOf");
+  async function stampSessionGroup(sessionId, groupId, current) {
+    if (current?.session_group_id) return;
+    const hasIndex = current?.activity_index !== null && current?.activity_index !== void 0;
+    const idx = hasIndex ? current?.activity_index : await nextGroupIndexOf(groupId);
+    await db.execute(
+      `UPDATE game_sessions SET session_group_id = ?, activity_index = COALESCE(activity_index, ?) WHERE id = ?`,
+      [groupId, idx, sessionId]
+    );
+  }
+  __name(stampSessionGroup, "stampSessionGroup");
+  async function sessionSeedOf(res, sessionId) {
+    const mode = res.pkg.body.mode ?? "training";
+    const mission = missionConfigOf(res);
+    const touchItems = (mission.items ?? []).filter((it) => it.type === "touch_report");
+    const hasProtocol = mode === "assessment" || res.pkg.body.protocol != null;
+    const poolGo = touchItems.filter((it) => it.correct_touch === true).length;
+    const poolRatio = touchItems.length > 0 ? poolGo / touchItems.length : null;
+    let stageId = null;
+    if (mode === "training") {
+      const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
+      stageId = sctx?.stage.id ?? null;
+    }
+    let sequenceJson = null;
+    const missionKind = gameKindOf(mission.game);
+    if (missionKind === "nback") {
+      const flowItems = (mission.items ?? []).filter((it) => itemInStageFor(missionKind, it, stageId));
+      const trainCount = flowItems.filter((it) => it.phase === "train").length;
+      const probeSuffix = flowItems.slice(trainCount);
+      const anchors = probeSuffix.map((it, i) => (it.stim ?? {}).rot_start === true ? i : -1).filter((i) => i >= 0);
+      const offset = nbackRotationOffsetOf(sessionId, anchors);
+      sequenceJson = serializeNbackRotation({
+        kind: "nback",
+        v: 1,
+        seed: sessionId,
+        train_count: trainCount,
+        probe_count: probeSuffix.length,
+        offset
+      });
+    } else if (hasProtocol && touchItems.length >= 4) {
+      const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
+      const seq = generateSequence({
+        seed: sessionId,
+        count: touchItems.length,
+        goRatio: poolRatio ?? prot.params.go_ratio.value,
+        maxConsecutiveSame: prot.params.max_consecutive_same.value,
+        blockSize: prot.params.block_size.value
+      });
+      sequenceJson = serializeSequence(seq);
+    }
+    return { mode, sequenceJson, stageId };
+  }
+  __name(sessionSeedOf, "sessionSeedOf");
+  async function start(token, sessionGroupId) {
+    const groupRef = normalizeGroupId(sessionGroupId);
     const res = await requireActiveToken(token);
     if (res.session) {
-      if (res.session.state === "child_active") return stateViewOf(res);
+      if (res.session.state === "child_active") {
+        if (groupRef) await stampSessionGroup(res.session.id, groupRef, res.session);
+        return stateViewOf(res);
+      }
       if (res.session.state !== "parent_pre") throw new ConflictError("\u06AF\u0630\u0627\u0631 \u0648\u0636\u0639\u06CC\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
     }
     const rxStatusOk = res.rx.status === "active";
     if (!rxStatusOk) throw new ConflictError("\u0627\u0631\u0633\u0627\u0644 \u0641\u0639\u0627\u0644 \u0646\u06CC\u0633\u062A");
+    if (res.session && res.session.state === "parent_pre") {
+      if (groupRef) await stampSessionGroup(res.session.id, groupRef, res.session);
+      const nowIso = isoOf(now());
+      await db.execute(
+        `UPDATE game_sessions SET state = 'child_active', started_at = COALESCE(started_at, ?), last_activity_at = ? WHERE id = ?`,
+        [nowIso, nowIso, res.session.id]
+      );
+      await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
+      const fresh2 = await resolveLink(token);
+      return stateViewOf(fresh2);
+    }
     if (!res.session) {
       const id = crypto.randomUUID();
-      const mode = res.pkg.body.mode ?? "training";
-      const mission = missionConfigOf(res);
-      const touchItems = (mission.items ?? []).filter((it) => it.type === "touch_report");
-      const hasProtocol = mode === "assessment" || res.pkg.body.protocol != null;
-      const poolGo = touchItems.filter((it) => it.correct_touch === true).length;
-      const poolRatio = touchItems.length > 0 ? poolGo / touchItems.length : null;
-      let stageId = null;
-      if (mode === "training") {
-        const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
-        stageId = sctx?.stage.id ?? null;
-      }
-      let sequenceJson = null;
-      const missionKind = gameKindOf(mission.game);
-      if (missionKind === "nback") {
-        const flowItems = (mission.items ?? []).filter((it) => itemInStageFor(missionKind, it, stageId));
-        const trainCount = flowItems.filter((it) => it.phase === "train").length;
-        const probeSuffix = flowItems.slice(trainCount);
-        const anchors = probeSuffix.map((it, i) => (it.stim ?? {}).rot_start === true ? i : -1).filter((i) => i >= 0);
-        const offset = nbackRotationOffsetOf(id, anchors);
-        sequenceJson = serializeNbackRotation({
-          kind: "nback",
-          v: 1,
-          seed: id,
-          train_count: trainCount,
-          probe_count: probeSuffix.length,
-          offset
-        });
-      } else if (hasProtocol && touchItems.length >= 4) {
-        const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
-        const seq = generateSequence({
-          seed: id,
-          count: touchItems.length,
-          goRatio: poolRatio ?? prot.params.go_ratio.value,
-          maxConsecutiveSame: prot.params.max_consecutive_same.value,
-          blockSize: prot.params.block_size.value
-        });
-        sequenceJson = serializeSequence(seq);
-      }
+      const seed = await sessionSeedOf(res, id);
+      const nowIso = isoOf(now());
+      const groupIdx = groupRef ? await nextGroupIndexOf(groupRef) : null;
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at)
-         VALUES (?,?, 'child_active', 'valid', ?, ?, ?, ?, ?)`,
-        [id, res.mission.id, mode, sequenceJson, stageId, isoOf(now()), isoOf(now())]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index)
+         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?)`,
+        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx]
       );
     }
     await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
@@ -27912,9 +28692,17 @@ function createGamesService(deps) {
     const sessionKind = gameKindOf(mission.game);
     const sessionStage = stagesOn && session.stage_id ? stageById(bandForAge(ageFin).band, session.stage_id, sessionKind) : null;
     let summaryBody = summary;
+    let stageInfo = null;
     if (sessionStage && validity === "valid") {
       const outcome = stageOutcomeFor(sessionKind, summary);
       const evidence = buildEvidenceDossier(sessionKind, summary, outcome.passed);
+      stageInfo = {
+        id: sessionStage.id,
+        index: sessionStage.index,
+        title_fa: sessionStage.title_fa,
+        passed: outcome.passed,
+        stars: outcome.stars
+      };
       summaryBody = {
         ...summary,
         evidence,
@@ -27932,6 +28720,42 @@ function createGamesService(deps) {
       `UPDATE game_sessions SET state = 'child_done', validity = ?, ended_at = ?, last_activity_at = ?, metrics_json = ?, summary_json = ?, quality_json = ? WHERE id = ?`,
       [validity, nowIso, nowIso, metrics.length > 0 ? JSON.stringify(metrics) : null, JSON.stringify(summaryBody), serializeQuality(quality), session.id]
     );
+    try {
+      const resultsAge = stagesOn ? ageFin : await childAgeOf(res.rx.child_id);
+      const aggregate = aggregateActivity({
+        kind: sessionKind,
+        mission_ref: mission.id,
+        mission_title_fa: mission.title ?? null,
+        scored: scoredRows.map((r) => r.scored),
+        evidence: scoredRows.map((r) => attemptEvidenceOf(r.a)),
+        stage: stageInfo,
+        activity_index: session.activity_index ?? null,
+        block_size: protocolForAge(sessionMode, null).params.block_size.value
+      });
+      const aged = scoreActivityForAge(aggregate, resultsAge);
+      const result = combineSessionActivities({
+        activities: [aged],
+        purpose: sessionMode === "assessment" ? "assessment" : "training",
+        validity,
+        quality_verdict: quality.verdict,
+        age: resultsAge
+      });
+      const dateFa = session.started_at ? jalaliLabel(tehranYmdOf(session.started_at)) : null;
+      const payload = {
+        engine_version: RESULTS_ENGINE_VERSION,
+        session_result: result,
+        activity_lines_fa: [activityLineFa(aged)],
+        session_line_fa: sessionLineFa(result, dateFa),
+        trend_lines_fa: [],
+        disclaimer_fa: RESULTS_DISCLAIMER_FA
+      };
+      await db.execute(
+        `UPDATE game_sessions SET results_json = ?, results_version = ? WHERE id = ?`,
+        [JSON.stringify(payload), RESULTS_ENGINE_VERSION, session.id]
+      );
+    } catch (err) {
+      logger.warn("games.results.write_failed", { session_id: session.id, error: err instanceof Error ? err.message : String(err) });
+    }
     const adaptiveEnabled = sessionMode === "training" && res.pkg.body.protocol != null && res.pkg.body.adaptive_enabled !== false;
     if (adaptiveEnabled) {
       const prot = protocolForAge("training", ageFin);
@@ -28135,6 +28959,406 @@ function createGamesService(deps) {
     });
   }
   __name(auditReportExport, "auditReportExport");
+  function stageInfoOf(row) {
+    const sum = parseJson(row.summary_json ?? null, null);
+    const st = sum?.stage;
+    if (!st || typeof st.index !== "number" || typeof st.stars !== "number") return null;
+    return {
+      id: st.id ?? row.stage_id ?? "",
+      index: st.index,
+      title_fa: st.title_fa ?? "\u0645\u0631\u062D\u0644\u0647",
+      passed: st.passed === true,
+      stars: st.stars
+    };
+  }
+  __name(stageInfoOf, "stageInfoOf");
+  function groupStageInfoOf(row) {
+    const st = stageInfoOf(row);
+    return st ? { id: st.id, index: st.index, title_fa: st.title_fa, passed: st.passed, stars: st.stars } : null;
+  }
+  __name(groupStageInfoOf, "groupStageInfoOf");
+  function qualityVerdictOf(row) {
+    const q = parseJson(row.quality_json ?? null, null);
+    const v = q?.verdict;
+    return v === "needs_caution" || v === "incomplete_or_invalid" ? v : "explainable";
+  }
+  __name(qualityVerdictOf, "qualityVerdictOf");
+  async function pkgForSession(row, pkgCache) {
+    const rx = await db.queryOne(`SELECT * FROM game_prescriptions WHERE id = ?`, [row.prescription_id]);
+    if (!rx) throw new NotFoundError("\u0627\u0631\u0633\u0627\u0644");
+    const key = `${rx.package_id}@${rx.package_version}`;
+    let pkg = pkgCache.get(key);
+    if (!pkg) {
+      pkg = await loadPackage(rx.package_id, rx.package_version);
+      pkgCache.set(key, pkg);
+    }
+    return pkg;
+  }
+  __name(pkgForSession, "pkgForSession");
+  async function activityOfSession(row, age, pkg) {
+    const mission = pkg.body.missions.find((m) => m.id === row.mission_ref);
+    if (!mission) throw new NotFoundError("\u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u062F\u0631 \u0628\u0633\u062A\u0647");
+    const attempts = await db.query(`SELECT * FROM game_attempts WHERE session_id = ? ORDER BY created_at`, [row.id]);
+    const scored = attempts.map((a) => scoreAttempt(
+      mission.items.find((it) => it.id === a.item_id) ?? { id: a.item_id, phase: "probe", type: "choice" },
+      mission,
+      parseJson(a.response_json, {}),
+      a.rt_ms
+    ));
+    const aggregate = aggregateActivity({
+      kind: gameKindOf(mission.game),
+      mission_ref: row.mission_ref,
+      mission_title_fa: mission.title ?? null,
+      scored,
+      evidence: attempts.map((a) => attemptEvidenceOf(a)),
+      stage: stageInfoOf(row),
+      activity_index: row.activity_index ?? null,
+      block_size: DEFAULT_BLOCK_SIZE
+    });
+    return scoreActivityForAge(aggregate, age);
+  }
+  __name(activityOfSession, "activityOfSession");
+  async function previousSessionRowOf(row) {
+    return db.queryOne(
+      `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
+       WHERE m.prescription_id = ? AND m.mission_ref = ? AND s.id <> ?
+         AND s.state IN ('child_done','closed') AND s.validity <> 'invalid'
+         AND s.rowid < (SELECT rowid FROM game_sessions WHERE id = ?)
+       ORDER BY s.rowid DESC LIMIT 1`,
+      [row.prescription_id, row.mission_ref, row.id, row.id]
+    );
+  }
+  __name(previousSessionRowOf, "previousSessionRowOf");
+  function sessionArcadeOf(ref) {
+    return SESSION_ARCADE_GAMES.find((g) => g.slug === ref) ?? null;
+  }
+  __name(sessionArcadeOf, "sessionArcadeOf");
+  async function createSessionGroup(input2, actor) {
+    const child = await db.queryOne(`SELECT id FROM students WHERE id = ? AND active = 1`, [input2.childId]);
+    if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    const items = Array.isArray(input2.items) ? input2.items : [];
+    if (items.length < 2 || items.length > SESSION_GROUP_MAX_ITEMS) {
+      throw new ValidationError("\u0646\u0634\u0633\u062A \u0686\u0646\u062F\u0641\u0639\u0627\u0644\u06CC\u062A\u06CC \u0628\u0627 \u06F2 \u062A\u0627 \u06F4 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
+    }
+    for (const it of items) {
+      if (!it || typeof it.ref !== "string" || it.ref.trim() === "" || it.ref.length > 64) {
+        throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+      }
+      if (!Number.isInteger(it.slot) || it.slot < 0 || it.slot > 2) throw new ValidationError("\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F");
+      if (!Number.isInteger(it.order) || it.order < 0 || it.order > 3) throw new ValidationError("\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F");
+    }
+    const refs = items.map((it) => it.ref.trim());
+    if (new Set(refs).size !== refs.length) throw new ValidationError("\u0641\u0639\u0627\u0644\u06CC\u062A \u062A\u06A9\u0631\u0627\u0631\u06CC \u062F\u0631 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
+    const ordered = items.map((it, i) => ({ ref: refs[i], slot: it.slot, order: it.order })).sort((a, b) => a.order - b.order);
+    const groupId = crypto.randomUUID();
+    const today = tehranTodayYmd(now());
+    const addresses = [];
+    for (let i = 0; i < ordered.length; i++) {
+      const item = ordered[i];
+      const arcade = sessionArcadeOf(item.ref);
+      if (arcade) {
+        addresses.push({
+          index: i,
+          ref: item.ref,
+          slot: item.slot,
+          order: item.order,
+          type: "arcade",
+          mission_id: null,
+          session_id: null,
+          token: null,
+          url: `${SESSION_ARCADE_URL_PREFIX}${item.ref}/`,
+          expires_at: null,
+          no_record: true
+        });
+        continue;
+      }
+      const missionRow = await db.queryOne(
+        `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+         WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+         ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+        [input2.childId, item.ref, today]
+      );
+      if (!missionRow) throw new ValidationError(`\u0628\u0631\u0627\u06CC \u0641\u0639\u0627\u0644\u06CC\u062A \xAB${item.ref}\xBB \u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u0632\u0645\u0627\u0646\u200C\u0628\u0646\u062F\u06CC\u200C\u0634\u062F\u0647\u200C\u0627\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F`);
+      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES);
+      const sessionId = crypto.randomUUID();
+      const rx = await db.queryOne(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
+      if (!rx) throw new NotFoundError("\u0627\u0631\u0633\u0627\u0644");
+      const pkg = await loadPackage(rx.package_id, rx.package_version);
+      const linkRow = await db.queryOne(`SELECT * FROM game_links WHERE jti = ?`, [outcome.jti]);
+      if (!linkRow) throw new NotFoundError("\u0644\u06CC\u0646\u06A9");
+      const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId);
+      await db.execute(
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index)
+         VALUES (?,?,'parent_pre','valid',?,?,?,?,?)`,
+        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i]
+      );
+      addresses.push({
+        index: i,
+        ref: item.ref,
+        slot: item.slot,
+        order: item.order,
+        type: "pkg",
+        mission_id: missionRow.id,
+        session_id: sessionId,
+        token: outcome.token,
+        url: outcome.url,
+        expires_at: outcome.expiresAt,
+        no_record: false
+      });
+    }
+    await audit.log({
+      actorId: actor.staffId,
+      action: "game_session_group_issue",
+      resourceType: "game_session_group",
+      resourceId: groupId,
+      changes: { items: { from: null, to: ordered.length } }
+    });
+    const firstTokened = addresses.find((a) => a.token) ?? null;
+    return {
+      session_id: groupId,
+      token: firstTokened?.token ?? "",
+      seq: addresses,
+      expires_at: firstTokened?.expires_at ?? ""
+    };
+  }
+  __name(createSessionGroup, "createSessionGroup");
+  async function sessionGroupResults(sessionId, queue) {
+    const sessions = await db.query(
+      `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
+       WHERE s.session_group_id = ?
+       ORDER BY (s.activity_index IS NULL), s.activity_index, s.created_at`,
+      [sessionId]
+    );
+    const queueClean = sanitizeQueue(queue);
+    if (sessions.length === 0 && !queueClean.length) throw new NotFoundError("\u0646\u0634\u0633\u062A");
+    const pkgCache = /* @__PURE__ */ new Map();
+    const items = [];
+    let starsTotal = 0;
+    const pushPkgItem = /* @__PURE__ */ __name(async (s, order2) => {
+      const missionRow = await db.queryOne(`SELECT * FROM game_missions WHERE id = ?`, [s.mission_id]);
+      const rx = missionRow ? await db.queryOne(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]) : null;
+      let attemptsOut = [];
+      let missionTitle = null;
+      if (missionRow && rx) {
+        const pkg = await pkgForSession({ prescription_id: rx.id }, pkgCache);
+        const mission = pkg.body.missions.find((m) => m.id === s.mission_ref) ?? null;
+        missionTitle = mission?.title ?? null;
+        const attemptRows = await db.query(`SELECT * FROM game_attempts WHERE session_id = ? ORDER BY created_at`, [s.id]);
+        attemptsOut = attemptRows.map((a) => {
+          const item = mission ? mission.items.find((it) => it.id === a.item_id) ?? { id: a.item_id, phase: "probe", type: "choice" } : { id: a.item_id, phase: a.phase ?? "probe", type: "choice" };
+          const missionForScore = mission ?? { id: s.mission_ref, game: "gonogo", goal: "g", metric: "m", items: [] };
+          const scored = scoreAttempt(item, missionForScore, parseJson(a.response_json, {}), a.rt_ms);
+          return {
+            item_id: a.item_id,
+            phase: a.phase ?? "probe",
+            correct: a.correct === null ? null : a.correct === 1,
+            rt_ms: a.rt_ms,
+            rt_valid: a.rt_valid === 1,
+            created_at: a.created_at,
+            metrics: attemptMetricsOf(scored, attemptEvidenceOf(a))
+          };
+        });
+      }
+      const stage = groupStageInfoOf(s);
+      if (stage) starsTotal += stage.stars;
+      items.push({
+        order: order2,
+        activity_index: s.activity_index ?? null,
+        session_id: s.id,
+        mission_ref: s.mission_ref,
+        ref: s.mission_ref,
+        title: missionTitle,
+        type: "pkg",
+        no_record: false,
+        state: s.state,
+        attempt_count: attemptsOut.length,
+        stage,
+        attempts: attemptsOut
+      });
+    }, "pushPkgItem");
+    if (queueClean.length) {
+      const byRef = new Map(sessions.map((s) => [s.mission_ref, s]));
+      const queuedRefs = /* @__PURE__ */ new Set();
+      for (const q of queueClean) {
+        const arcade = sessionArcadeOf(q.ref);
+        if (arcade) {
+          items.push({
+            order: items.length,
+            activity_index: items.length,
+            session_id: null,
+            mission_ref: null,
+            ref: q.ref,
+            title: arcade.titleFa,
+            type: "arcade",
+            no_record: true,
+            state: null,
+            attempt_count: 0,
+            stage: null,
+            attempts: []
+          });
+          continue;
+        }
+        const s = byRef.get(q.ref);
+        if (!s || queuedRefs.has(q.ref)) continue;
+        queuedRefs.add(q.ref);
+        await pushPkgItem(s, items.length);
+      }
+      for (const s of sessions) {
+        if (queuedRefs.has(s.mission_ref)) continue;
+        await pushPkgItem(s, items.length);
+      }
+    } else {
+      for (let i = 0; i < sessions.length; i++) {
+        await pushPkgItem(sessions[i], i);
+      }
+    }
+    return { session_id: sessionId, items, stars_total: starsTotal };
+  }
+  __name(sessionGroupResults, "sessionGroupResults");
+  function sanitizeQueue(queue) {
+    if (!Array.isArray(queue)) return [];
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const q of queue) {
+      const ref = typeof q?.ref === "string" ? q.ref.trim() : "";
+      if (!ref || ref.length > 64 || seen.has(ref)) continue;
+      seen.add(ref);
+      out.push({
+        ref,
+        slot: Number.isInteger(q?.slot) ? q.slot : 0,
+        order: Number.isInteger(q?.order) ? q.order : out.length,
+        type: q.type
+      });
+    }
+    return out.sort((a, b) => a.order - b.order);
+  }
+  __name(sanitizeQueue, "sanitizeQueue");
+  async function revokeSessionGroup(sessionId, actor) {
+    const sessions = await db.query(
+      `SELECT mission_id FROM game_sessions WHERE session_group_id = ?`,
+      [sessionId]
+    );
+    if (sessions.length === 0) throw new NotFoundError("\u0646\u0634\u0633\u062A");
+    let revoked = 0;
+    for (const chunk of inParamChunks(sessions.map((s) => s.mission_id))) {
+      const res = await db.execute(
+        `UPDATE game_links SET revoked_at = ? WHERE revoked_at IS NULL AND mission_id IN (${inPlaceholders(chunk.length)})`,
+        [isoOf(now()), ...chunk]
+      );
+      revoked += typeof res?.meta?.changes === "number" ? res.meta.changes : 0;
+    }
+    await audit.log({
+      actorId: actor.staffId,
+      action: "game_session_group_revoke",
+      resourceType: "game_session_group",
+      resourceId: sessionId,
+      changes: { revoked: { from: null, to: revoked } }
+    });
+    return { ok: true, revoked };
+  }
+  __name(revokeSessionGroup, "revokeSessionGroup");
+  async function computeSessionSummary(input2, actor) {
+    const ids = Array.isArray(input2.sessionIds) ? input2.sessionIds.map((x) => String(x).trim()).filter((x) => x !== "") : [];
+    if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F4 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
+    if (new Set(ids).size !== ids.length) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A");
+    const rows = await db.query(
+      `SELECT s.*, m.mission_ref, m.prescription_id, p.child_id
+       FROM game_sessions s
+       JOIN game_missions m ON m.id = s.mission_id
+       JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE s.id IN (${inPlaceholders(ids.length)})`,
+      ids
+    );
+    for (const id of ids) {
+      if (!rows.some((r) => r.id === id)) throw new NotFoundError("\u062C\u0644\u0633\u0647");
+    }
+    const ordered = ids.map((id) => rows.find((r) => r.id === id));
+    if (new Set(ordered.map((r) => r.child_id)).size !== 1) {
+      throw new ValidationError("\u062C\u0644\u0633\u0647\u200C\u0647\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0647 \u06CC\u06A9 \u06A9\u0648\u062F\u06A9 \u062A\u0639\u0644\u0642 \u0646\u062F\u0627\u0631\u0646\u062F");
+    }
+    for (const r of ordered) {
+      if (r.state !== "child_done" && r.state !== "closed") throw new ValidationError("\u0627\u06CC\u0646 \u062C\u0644\u0633\u0647 \u0647\u0646\u0648\u0632 \u067E\u0627\u06CC\u0627\u0646 \u0646\u06CC\u0627\u0641\u062A\u0647 \u0627\u0633\u062A");
+    }
+    const age = await childAgeOf(ordered[0].child_id);
+    const pkgCache = /* @__PURE__ */ new Map();
+    const activities = [];
+    const prevPerSession = [];
+    for (const r of ordered) {
+      const pkg = await pkgForSession(r, pkgCache);
+      activities.push(await activityOfSession(r, age, pkg));
+      const prev = await previousSessionRowOf(r);
+      prevPerSession.push(prev ? { row: prev, activity: await activityOfSession(prev, age, pkg) } : null);
+    }
+    const purpose = ordered[0].purpose === "assessment" ? "assessment" : "training";
+    const validity = ordered.map((r) => VALIDITY_RANK[r.validity] !== void 0 ? r.validity : "valid").reduce((a, b) => (VALIDITY_RANK[b] ?? 0) > (VALIDITY_RANK[a] ?? 0) ? b : a);
+    const qualityVerdict = ordered.map((r) => qualityVerdictOf(r)).reduce((a, b) => QUALITY_RANK[b] > QUALITY_RANK[a] ? b : a);
+    const result = combineSessionActivities({ activities, purpose, validity, quality_verdict: qualityVerdict, age });
+    const prevRows = prevPerSession.filter((p) => p !== null);
+    const prevResult = prevRows.length > 0 ? combineSessionActivities({
+      activities: prevRows.map((p) => p.activity),
+      purpose,
+      validity: prevRows.map((p) => VALIDITY_RANK[p.row.validity] !== void 0 ? p.row.validity : "valid").reduce((a, b) => (VALIDITY_RANK[b] ?? 0) > (VALIDITY_RANK[a] ?? 0) ? b : a),
+      quality_verdict: prevRows.map((p) => qualityVerdictOf(p.row)).reduce((a, b) => QUALITY_RANK[b] > QUALITY_RANK[a] ? b : a),
+      age
+    }) : null;
+    const trendLines = sessionTrendOf(result, prevResult, TREND_EPSILON_PERCENT).map(trendLineFa);
+    const activityLines = result.activities.map(activityLineFa);
+    const dateFa = ordered[0].started_at ? jalaliLabel(tehranYmdOf(ordered[0].started_at)) : null;
+    const trendFa = prevResult ? overallTrendFa(result, prevResult) : null;
+    const sessionLine = sessionLineFa(result, dateFa, prevResult ? trendFa : null);
+    if (input2.persist !== false) {
+      for (let i = 0; i < ordered.length; i++) {
+        try {
+          const r = ordered[i];
+          const single = combineSessionActivities({
+            activities: [activities[i]],
+            purpose: r.purpose === "assessment" ? "assessment" : "training",
+            validity: VALIDITY_RANK[r.validity] !== void 0 ? r.validity : "valid",
+            quality_verdict: qualityVerdictOf(r),
+            age
+          });
+          const prevEntry = prevPerSession[i];
+          const prevSingle = prevEntry ? combineSessionActivities({
+            activities: [prevEntry.activity],
+            purpose: prevEntry.row.purpose === "assessment" ? "assessment" : "training",
+            validity: VALIDITY_RANK[prevEntry.row.validity] !== void 0 ? prevEntry.row.validity : "valid",
+            quality_verdict: qualityVerdictOf(prevEntry.row),
+            age
+          }) : null;
+          const perDate = r.started_at ? jalaliLabel(tehranYmdOf(r.started_at)) : null;
+          const payload = {
+            engine_version: RESULTS_ENGINE_VERSION,
+            session_result: single,
+            activity_lines_fa: [activityLineFa(activities[i])],
+            session_line_fa: sessionLineFa(single, perDate, prevSingle ? overallTrendFa(single, prevSingle) : null),
+            trend_lines_fa: sessionTrendOf(single, prevSingle, TREND_EPSILON_PERCENT).map(trendLineFa),
+            disclaimer_fa: RESULTS_DISCLAIMER_FA
+          };
+          await db.execute(
+            `UPDATE game_sessions SET results_json = ?, results_version = ? WHERE id = ?`,
+            [JSON.stringify(payload), RESULTS_ENGINE_VERSION, r.id]
+          );
+        } catch (err) {
+          logger.warn("games.results.summary_persist_failed", { session_id: ordered[i].id, error: err instanceof Error ? err.message : String(err) });
+        }
+      }
+    }
+    await audit.log({
+      actorId: actor.staffId,
+      action: "games_session_summary_compute",
+      resourceType: "game_session",
+      resourceId: ids.join(","),
+      changes: { persist: { from: null, to: input2.persist === false ? "no" : "yes" }, sessions: { from: null, to: ids.length } }
+    });
+    return {
+      session_result: result,
+      activity_lines_fa: activityLines,
+      session_line_fa: sessionLine,
+      trend_lines_fa: trendLines,
+      disclaimer_fa: RESULTS_DISCLAIMER_FA
+    };
+  }
+  __name(computeSessionSummary, "computeSessionSummary");
   return {
     upsertMetric,
     listMetrics,
@@ -28166,7 +29390,11 @@ function createGamesService(deps) {
     submitAttempt,
     finish,
     parentGate,
-    confirm
+    confirm,
+    createSessionGroup,
+    sessionGroupResults,
+    revokeSessionGroup,
+    computeSessionSummary
   };
 }
 __name(createGamesService, "createGamesService");
@@ -28487,6 +29715,25 @@ var PreviewFeedbackSchema = external_exports.object({
   response: external_exports.unknown().optional(),
   rt_ms: external_exports.number().min(0).max(12e4).nullable().optional()
 });
+var SessionSummaryRequestSchema = external_exports.object({
+  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(4).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
+  persist: external_exports.boolean().optional()
+});
+var SESSION_SLOT_INDEX = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
+var SessionSlotSchema = external_exports.union([external_exports.number().int().min(0).max(2), external_exports.enum(["warmup", "main", "closing", "closer", "close"])]).transform((v) => typeof v === "number" ? v : SESSION_SLOT_INDEX[v]);
+var SessionLinkItemSchema = external_exports.object({
+  ref: external_exports.string().trim().min(1).max(64),
+  slot: SessionSlotSchema,
+  order: external_exports.number().int().min(0).max(3)
+});
+var SessionQueueItemSchema = SessionLinkItemSchema.extend({
+  type: external_exports.enum(["arcade", "pkg", "kind"]).optional()
+});
+var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
+var SessionLinkCreateSchema = external_exports.object({
+  child_id: external_exports.string().trim().min(1).max(64),
+  items: external_exports.array(SessionLinkItemSchema).min(2).max(4)
+});
 function renderReportHtml(report, childId) {
   const esc3 = /* @__PURE__ */ __name((s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
   const sessionRows = report.sessions.map((s) => {
@@ -28641,6 +29888,29 @@ function registerGamesRoutes(app, service) {
   app.get("/api/games/missions/:id/sessions", requireRole("manager", "therapist"), async (c) => {
     return c.json({ data: await service.getSessionDetail(c.req.param("id")) }, 200);
   });
+  app.post("/api/games/session-links", requireRole("manager", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const body = SessionLinkCreateSchema.parse(await c.req.json());
+    const data = await service.createSessionGroup({ childId: body.child_id, items: body.items }, actor);
+    return c.json({ data }, 201, { "Cache-Control": "no-store" });
+  });
+  app.get("/api/games/session-links/:sessionId/results", requireRole("manager", "therapist"), async (c) => {
+    const queueRaw = c.req.query("queue");
+    const queue = queueRaw && queueRaw.trim() !== "" ? SessionQueueSchema.parse(JSON.parse(queueRaw)) : void 0;
+    const data = await service.sessionGroupResults(c.req.param("sessionId"), queue);
+    return c.json({ data }, 200, { "Cache-Control": "no-store" });
+  });
+  app.post("/api/games/session-links/:sessionId/revoke", requireRole("manager", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const data = await service.revokeSessionGroup(c.req.param("sessionId"), actor);
+    return c.json({ data }, 200, { "Cache-Control": "no-store" });
+  });
+  app.post("/api/games/sessions/summary", requireRole("manager", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const body = SessionSummaryRequestSchema.parse(await c.req.json());
+    const data = await service.computeSessionSummary({ sessionIds: body.session_ids, persist: body.persist ?? true }, actor);
+    return c.json({ data }, 200, { "Cache-Control": "no-store" });
+  });
   app.post("/api/games/preview", requireRole("manager", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const body = PreviewSchema.parse(await c.req.json());
@@ -28730,7 +30000,9 @@ function registerGamesPublicRoutes(app, service) {
   });
   app.post("/api/m/:token/start", async (c) => {
     try {
-      return c.json({ data: await service.start(c.req.param("token")) }, 200, jsonHeaders);
+      const body = await c.req.json().catch(() => ({}));
+      const group = typeof body?.session_group_id === "string" && body.session_group_id.trim() !== "" ? body.session_group_id.trim() : void 0;
+      return c.json({ data: await service.start(c.req.param("token"), group) }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);
     }
