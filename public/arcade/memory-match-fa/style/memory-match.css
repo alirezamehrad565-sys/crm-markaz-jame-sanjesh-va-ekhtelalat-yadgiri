@@ -1,8 +1,3 @@
-/*
- * جفت‌یاب چهره‌ها — لایهٔ نمایش
- * قواعد: چیدمان کارت‌ها فقط با CSS grid (بدون position:absolute)،
- * کارت ≥۹۶px، بدون hover، بدون کیبورد، احترام به prefers-reduced-motion.
- */
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -35,7 +30,10 @@ body {
   margin: 0 auto;
 }
 
-/* ---------- سربرگ ---------- */
+:focus-visible {
+  outline: 3px solid #153E50;
+  outline-offset: 2px;
+}
 
 header {
   display: flex;
@@ -64,8 +62,6 @@ h1 {
   color: #575F66;
 }
 
-/* ---------- پنل‌ها ---------- */
-
 .panel {
   background: #FFFDF8;
   border: 1px solid #D0CABB;
@@ -78,45 +74,6 @@ h1 {
   margin: 8px 0;
   color: #3C444B;
 }
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.level-btn {
-  font-family: inherit;
-  font-size: 1.15rem;
-  min-height: 88px;
-  border-radius: 16px;
-  border: 1px solid #D0CABB;
-  background: #F7F3EA;
-  color: #171B20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-
-.level-btn strong {
-  font-size: 1.3rem;
-}
-
-.level-btn span {
-  font-size: 0.95rem;
-  color: #575F66;
-}
-
-.level-btn:active {
-  background: #E4F1FA;
-}
-
-/* ---------- تختهٔ بازی ---------- */
 
 .board-wrap {
   overflow-x: auto;
@@ -131,10 +88,6 @@ h1 {
 
 .board[data-cols="4"] {
   grid-template-columns: repeat(4, minmax(96px, 118px));
-}
-
-.board[data-cols="5"] {
-  grid-template-columns: repeat(5, minmax(96px, 118px));
 }
 
 .card {
@@ -191,8 +144,6 @@ h1 {
   box-shadow: inset 0 0 0 4px #A9C7B2;
 }
 
-/* ---------- پنل پایان ---------- */
-
 .end-panel {
   text-align: center;
 }
@@ -239,8 +190,6 @@ h1 {
   filter: brightness(0.96);
 }
 
-/* ---------- پانویس ---------- */
-
 footer {
   margin-top: 22px;
   border-top: 1px solid #D0CABB;
@@ -253,7 +202,265 @@ footer a {
   color: #0D72A8;
 }
 
-/* ---------- احترام به کاهش حرکت ---------- */
+.label-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  background: #FDF8EC;
+  padding: 10px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.label-name {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #171B20;
+}
+
+.label-job {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #575F66;
+  border-top: 2px solid #E3D7C2;
+  padding-top: 6px;
+}
+
+.learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 14px 0 4px;
+}
+
+.learn-pair {
+  background: #FDF8EC;
+  border: 1px solid #E3D7C2;
+  border-radius: 16px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.learn-face {
+  display: flex;
+  justify-content: center;
+}
+
+.learn-face svg {
+  width: 84px;
+  height: auto;
+}
+
+.learn-name {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #171B20;
+}
+
+.learn-job {
+  font-size: 0.95rem;
+  color: #575F66;
+}
+
+.learn-hint {
+  color: #575F66;
+}
+
+.open-panel {
+  text-align: center;
+}
+
+.open-hero {
+  display: flex;
+  justify-content: center;
+}
+
+.open-hero svg {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
+}
+
+.open-kicker {
+  display: inline-block;
+  margin: 10px 0 2px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: #F7E9CC;
+  border: 1px solid #D89428;
+  color: #96660A;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.open-title {
+  margin: 6px 0 4px;
+}
+
+.open-hint {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.map-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.map-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.map-dot--done {
+  background: #D89428;
+  border: 3px solid #153E50;
+  color: #153E50;
+}
+
+.map-dot--cur {
+  background: #438C89;
+  border: 3px solid #153E50;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(67, 140, 137, 0.25);
+}
+
+.map-dot--lock {
+  background: #F0ECE3;
+  border: 2px dashed #A9B4AC;
+  color: rgba(21, 62, 80, 0.55);
+}
+
+.dots-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.start-btn {
+  min-width: 170px;
+  min-height: 56px;
+}
+
+.finish-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.star {
+  width: 34px;
+  height: 34px;
+}
+
+.star--big {
+  width: 44px;
+  height: 44px;
+}
+
+.star path {
+  fill: #D89428;
+  stroke: #153E50;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.finish-msg {
+  font-weight: 700;
+  color: #171B20;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .open-hero svg {
+    width: 96px;
+  }
+
+  .open-kicker {
+    margin: 6px 0 0;
+  }
+
+  .open-title {
+    font-size: 1.2rem;
+    margin: 4px 0 2px;
+  }
+
+  .open-hint {
+    font-size: 0.95rem;
+    margin: 4px auto;
+  }
+
+  .map-dots {
+    margin: 8px 0 2px;
+  }
+
+  .start-btn {
+    min-height: 52px;
+  }
+
+  .board[data-cards="12"] {
+    grid-template-columns: repeat(6, minmax(72px, 92px));
+  }
+
+  .board[data-cards="16"] {
+    grid-template-columns: repeat(8, minmax(64px, 92px));
+  }
+
+  .label-name {
+    font-size: 1.1rem;
+  }
+
+  .label-job {
+    font-size: 0.9rem;
+  }
+
+  .learn-grid {
+    grid-template-columns: repeat(4, minmax(96px, 1fr));
+  }
+
+  .learn-face svg {
+    width: 64px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-dot {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .label-name {
+    font-size: 1.2rem;
+  }
+
+  .label-job {
+    font-size: 0.95rem;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .card-inner {

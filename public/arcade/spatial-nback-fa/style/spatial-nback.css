@@ -1,8 +1,3 @@
-/*
- * ن‌پشت فضایی — لایهٔ نمایش
- * قواعد: شبکهٔ ۳×۳ با CSS grid (بدون position:absolute)، خانه‌های بزرگ نرم‌رنگ،
- * بدون hover، بدون کیبورد، بدون تایمر مرئی، احترام به prefers-reduced-motion.
- */
 @font-face {
   font-family: "Vazirmatn";
   src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
@@ -35,7 +30,10 @@ body {
   margin: 0 auto;
 }
 
-/* ---------- سربرگ ---------- */
+:focus-visible {
+  outline: 3px solid #153E50;
+  outline-offset: 2px;
+}
 
 h1 {
   font-size: 1.7rem;
@@ -58,8 +56,6 @@ h1 {
   color: #575F66;
 }
 
-/* ---------- پنل‌ها ---------- */
-
 .panel {
   background: #FFFDF8;
   border: 1px solid #D0CABB;
@@ -77,8 +73,6 @@ h1 {
   margin: 8px 0;
   color: #3C444B;
 }
-
-/* ---------- شبکهٔ بازی ---------- */
 
 .nback-board {
   display: grid;
@@ -102,8 +96,6 @@ h1 {
   border-color: #D89428;
 }
 
-/* ---------- دکمهٔ پاسخ ---------- */
-
 .respond-btn {
   font-family: inherit;
   font-size: 1.5rem;
@@ -126,21 +118,27 @@ h1 {
 }
 
 .respond-btn.pulse {
-  animation: soft-pulse 0.5s ease;
+  background: #CDE7CF;
 }
 
-@keyframes soft-pulse {
-  0% {
-    transform: scale(1);
-    background: #E4F1FA;
+@media (prefers-reduced-motion: no-preference) {
+  .respond-btn.pulse {
+    animation: soft-pulse 0.5s ease;
   }
-  40% {
-    transform: scale(1.04);
-    background: #CDE7CF;
-  }
-  100% {
-    transform: scale(1);
-    background: #E4F1FA;
+
+  @keyframes soft-pulse {
+    0% {
+      transform: scale(1);
+      background: #E4F1FA;
+    }
+    40% {
+      transform: scale(1.04);
+      background: #CDE7CF;
+    }
+    100% {
+      transform: scale(1);
+      background: #E4F1FA;
+    }
   }
 }
 
@@ -159,8 +157,6 @@ h1 {
   touch-action: manipulation;
   cursor: pointer;
 }
-
-/* ---------- دکمه‌های پنل‌ها ---------- */
 
 .actions {
   display: flex;
@@ -193,8 +189,6 @@ h1 {
   filter: brightness(0.96);
 }
 
-/* ---------- خلاصهٔ نشست ---------- */
-
 #summary-lines p {
   font-size: 1.1rem;
 }
@@ -202,8 +196,6 @@ h1 {
 .summary-best {
   color: #8A5C10;
 }
-
-/* ---------- پانویس ---------- */
 
 footer {
   margin-top: 22px;
@@ -217,14 +209,185 @@ footer a {
   color: #0D72A8;
 }
 
-/* ---------- احترام به کاهش حرکت ---------- */
-
 @media (prefers-reduced-motion: reduce) {
   .cell {
     transition: none;
   }
+}
 
-  .respond-btn.pulse {
-    animation: none;
+.open-panel {
+  text-align: center;
+}
+
+.open-hero {
+  display: flex;
+  justify-content: center;
+}
+
+.open-hero svg {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
+}
+
+.open-kicker {
+  display: inline-block;
+  margin: 10px 0 2px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: #F7E9CC;
+  border: 1px solid #D89428;
+  color: #96660A;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.open-title {
+  margin: 6px 0 4px;
+}
+
+.open-hint {
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.open-band {
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 0.95rem;
+  color: #575F66;
+  background: #F7F3EA;
+  border: 1px solid #E3D7C2;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+
+.map-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.map-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.map-dot--done {
+  background: #D89428;
+  border: 3px solid #153E50;
+  color: #153E50;
+}
+
+.map-dot--cur {
+  background: #438C89;
+  border: 3px solid #153E50;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(67, 140, 137, 0.25);
+}
+
+.map-dot--lock {
+  background: #F0ECE3;
+  border: 2px dashed #A9B4AC;
+  color: rgba(21, 62, 80, 0.55);
+}
+
+.dots-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.start-btn {
+  min-width: 170px;
+  min-height: 56px;
+}
+
+.finish-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.star {
+  width: 34px;
+  height: 34px;
+}
+
+.star--big {
+  width: 44px;
+  height: 44px;
+}
+
+.star path {
+  fill: #D89428;
+  stroke: #153E50;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.finish-msg {
+  font-weight: 700;
+  color: #171B20;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .open-hero svg {
+    width: 96px;
+  }
+
+  .open-kicker {
+    margin: 6px 0 0;
+  }
+
+  .open-title {
+    font-size: 1.2rem;
+    margin: 4px 0 2px;
+  }
+
+  .open-hint {
+    font-size: 0.9rem;
+    margin: 4px auto;
+  }
+
+  .open-band {
+    font-size: 0.85rem;
+    margin: 4px auto;
+  }
+
+  .map-dots {
+    margin: 8px 0 2px;
+  }
+
+  .start-btn {
+    min-height: 52px;
+  }
+
+  .cell {
+    min-height: 72px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-dot {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
   }
 }
