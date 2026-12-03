@@ -4348,14 +4348,6 @@ body.cb-printing #cb-print-root { display: block; }
 @media (max-width: 980px) {
 }
 
-@media (pointer: coarse) {
-  .wgrid { gap: 6px; }
-  .wgrid__cell { height: 24px; border-radius: 4px; }
-  .exb-dom__chev { width: 28px; height: 28px; padding: var(--sp-1); justify-content: center; flex: none; align-self: center; }
-  .sess-note__actions .select,
-  .ot-skill__prompt .select { font-size: 16px; }
-}
-
 .report-content { transition: opacity var(--fast) ease; }
 .report-content.is-loading { opacity: .55; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -4591,4 +4583,12 @@ body.cb-printing #cb-print-root { display: block; }
   .gmk-card__actions .btn { min-height: 48px; }
   .gmk-agetab { min-height: 48px; }
   .gmk-path__item { min-height: 48px; }
+}
+
+@media (pointer: coarse) {
+  .wgrid { gap: 6px; }
+  .wgrid__cell { height: 24px; border-radius: 4px; }
+  .exb-dom__chev { width: 28px; height: 28px; padding: var(--sp-1); justify-content: center; flex: none; align-self: center; }
+  .sess-note__actions .select,
+  .ot-skill__prompt .select { font-size: 16px; }
 }
