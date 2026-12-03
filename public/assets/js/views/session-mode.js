@@ -10,12 +10,12 @@ import { fetchAllStudents } from '../student-fetch.js';
 const DRAFT_KEY = 'gmk_session_draft';
 const LIVE_KEY = 'gmk_session_live';
 
-const SLOT_ORDER = ['warmup', 'main', 'closer'];
-const SLOT_LABELS = { warmup: 'گرم‌کردن', main: 'بلوک اصلی', closer: 'خاتمه‌کننده' };
-const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closer: [2, 4] };
-const SLOT_CAPACITY = { warmup: 1, main: 2, closer: 1 };
-const SLOT_RANK = { warmup: 0, main: 1, closer: 2 };
-const SLOT_CLS = { warmup: 'gmk-sess__slot--warm', main: 'gmk-sess__slot--main', closer: 'gmk-sess__slot--close' };
+const SLOT_ORDER = ['warmup', 'main', 'closing'];
+const SLOT_LABELS = { warmup: 'گرم‌کردن', main: 'بلوک اصلی', closing: 'خاتمه‌کننده' };
+const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closing: [2, 4] };
+const SLOT_CAPACITY = { warmup: 1, main: 2, closing: 1 };
+const SLOT_RANK = { warmup: 0, main: 1, closing: 2 };
+const SLOT_CLS = { warmup: 'gmk-sess__slot--warm', main: 'gmk-sess__slot--main', closing: 'gmk-sess__slot--close' };
 
 const KIND_ROLES = {
   gonogo: ['warmup', 'main'],
@@ -48,13 +48,13 @@ const GOAL_ROLES = {
 const ARCADE_FALLBACK = {
   'alertness-fa': { roles: ['warmup'], tier: 0, ages: [4, 15], minutes: [2, 4] },
   'vigilance-fa': { roles: ['main'], tier: 1, ages: [7, 15], minutes: [6, 10] },
-  'memory-match-fa': { roles: ['main', 'closer'], tier: null, ages: [4, 12], minutes: [4, 8] },
+  'memory-match-fa': { roles: ['main', 'closing'], tier: null, ages: [4, 12], minutes: [4, 8] },
   'spatial-nback-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] },
   'tower-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] },
-  'trail-fa': { roles: ['main', 'closer'], tier: null, ages: [7, 15], minutes: [4, 8] },
-  'tangram-fa': { roles: ['main', 'closer'], tier: null, ages: [6, 12], minutes: [4, 8] },
-  'pursuit-rotor-fa': { roles: ['closer'], tier: null, ages: [5, 12], minutes: [2, 4] },
-  '2048-fa': { roles: ['main', 'closer'], tier: null, ages: [8, 15], minutes: [5, 10] },
+  'trail-fa': { roles: ['main', 'closing'], tier: null, ages: [7, 15], minutes: [4, 8] },
+  'tangram-fa': { roles: ['main', 'closing'], tier: null, ages: [6, 12], minutes: [4, 8] },
+  'pursuit-rotor-fa': { roles: ['closing'], tier: null, ages: [5, 12], minutes: [2, 4] },
+  '2048-fa': { roles: ['main', 'closing'], tier: null, ages: [8, 15], minutes: [5, 10] },
   'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] }
 };
 
@@ -63,22 +63,22 @@ const SUGGEST_BY_BAND = {
   '4-6': {
     warmup: WARMUP_SUGGEST,
     main: [{ slug: 'memory-match-fa' }, { kind: 'simon' }, { kind: 'corsi' }],
-    closer: [{ slug: 'pursuit-rotor-fa' }, { slug: 'memory-match-fa' }]
+    closing: [{ slug: 'pursuit-rotor-fa' }, { slug: 'memory-match-fa' }]
   },
   '7-9': {
     warmup: WARMUP_SUGGEST,
     main: [{ slug: 'vigilance-fa' }, { slug: 'spatial-nback-fa' }, { slug: 'trail-fa' }, { kind: 'nback' }],
-    closer: [{ slug: 'pursuit-rotor-fa' }, { slug: 'tangram-fa' }]
+    closing: [{ slug: 'pursuit-rotor-fa' }, { slug: 'tangram-fa' }]
   },
   '10-12': {
     warmup: WARMUP_SUGGEST,
     main: [{ slug: 'vigilance-fa' }, { slug: 'tower-fa' }, { slug: 'tangram-fa' }, { kind: 'scan' }],
-    closer: [{ slug: '2048-fa' }, { slug: 'tangram-fa' }]
+    closing: [{ slug: '2048-fa' }, { slug: 'tangram-fa' }]
   },
   '13-15': {
     warmup: WARMUP_SUGGEST,
     main: [{ slug: 'spatial-nback-fa' }, { slug: 'tower-fa' }, { slug: '2048-fa' }, { kind: 'nback' }],
-    closer: [{ slug: '2048-fa' }, { slug: 'trail-fa' }]
+    closing: [{ slug: '2048-fa' }, { slug: 'trail-fa' }]
   }
 };
 const BAND_LABELS = {
@@ -182,7 +182,7 @@ function ensureSessCss() {
 const state = {
   childId: null,
   childName: '',
-  slots: { warmup: [], main: [], closer: [] },
+  slots: { warmup: [], main: [], closing: [] },
   catalog: null,
   live: null,
   ready: new Set(),
@@ -194,13 +194,13 @@ let runTeardown = null;
 let host = null;
 
 function normalizeSlot(slot) {
-  const map = { warmup: 'warmup', warm: 'warmup', main: 'main', closer: 'closer', close: 'closer' };
+  const map = { warmup: 'warmup', warm: 'warmup', main: 'main', closing: 'closing', closer: 'closing', close: 'closing' };
   return map[slot] ?? null;
 }
 
 function normalizeType(type) {
   if (type === 'arcade') return 'arcade';
-  if (type === 'pkg' || type === 'package') return 'pkg';
+  if (type === 'pkg' || type === 'package' || type === 'kind') return 'pkg';
   return null;
 }
 
@@ -236,7 +236,7 @@ function estimateMinutes(slots = state.slots) {
   const sum = (key) => (slots[key].length ? SLOT_RANGE[key] : [0, 0]);
   const w = sum('warmup');
   const m = sum('main');
-  const c = sum('closer');
+  const c = sum('closing');
   return [w[0] + m[0] + c[0], w[1] + m[1] + c[1]];
 }
 
@@ -880,15 +880,19 @@ function renderRun(container, index) {
     }
   };
   window.addEventListener('message', onMessage);
-  const poll = setInterval(async () => {
+  const seqEntry = Array.isArray(live.seq) ? live.seq[idx] : null;
+  const pollToken = seqEntry && typeof seqEntry === 'object' && typeof seqEntry.token === 'string' && seqEntry.token
+    ? seqEntry.token
+    : (typeof live.token === 'string' && live.token ? live.token : null);
+  const poll = pollToken ? setInterval(async () => {
     try {
-      const st = await api.get(`/api/m/${encodeURIComponent(live.token)}/state`);
+      const st = await api.get(`/api/m/${encodeURIComponent(pollToken)}/state`);
       const stState = st?.data?.state ?? st?.state;
       if (stState === 'expired' || stState === 'revoked') showExpired(container, live);
     } catch {}
-  }, 60000);
+  }, 60000) : null;
   runTeardown = () => {
-    clearInterval(poll);
+    if (poll) clearInterval(poll);
     window.removeEventListener('message', onMessage);
   };
 }
@@ -962,9 +966,15 @@ async function renderSummary(container, sid) {
   }
   syncHash({ s: 'summary', sid });
   container.replaceChildren(skeletonState('cards', 3));
+  const liveItems = state.live?.session_id === sid && Array.isArray(state.live.items) && state.live.items.length
+    ? state.live.items
+    : null;
   let results = [];
   try {
-    const payload = await api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results`);
+    const queueParam = liveItems
+      ? `?queue=${encodeURIComponent(JSON.stringify(liveItems.map(({ ref, slot, order, type }) => ({ ref, slot, order, type }))))}`
+      : '';
+    const payload = await api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results${queueParam}`);
     results = Array.isArray(payload) ? payload : (payload?.data ?? []);
   } catch (err) {
     container.replaceChildren(errorState(err, () => renderSummary(container, sid)));
@@ -974,15 +984,13 @@ async function renderSummary(container, sid) {
   state.results = results;
   state.resultsSid = sid;
 
-  const items = state.live?.session_id === sid && Array.isArray(state.live.items) && state.live.items.length
-    ? state.live.items
-    : results.map((r, i) => ({
-      ref: r?.ref ?? '',
-      slot: '',
-      order: Number(r?.order ?? i) || i,
-      type: r?.type === 'arcade' ? 'arcade' : 'pkg',
-      title: r?.title ?? r?.ref ?? ''
-    }));
+  const items = liveItems ?? results.map((r, i) => ({
+    ref: r?.ref ?? r?.mission_ref ?? '',
+    slot: '',
+    order: Number(r?.order ?? r?.activity_index ?? i) || i,
+    type: r?.type === 'arcade' || r?.no_record === true ? 'arcade' : 'pkg',
+    title: r?.title ?? r?.ref ?? r?.mission_ref ?? ''
+  }));
 
   let totalStars = 0;
   const cards = items.map((it, i) => {
@@ -1101,4 +1109,4 @@ export async function renderSessionMode(container, opts = {}) {
   renderStudents(container);
 }
 
-export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor };
+export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType };

@@ -93,11 +93,23 @@ const SessionSummaryRequestSchema = z.object({
   persist: z.boolean().optional()
 });
 
-const SessionLinkItemSchema = z.object({
+export const SESSION_SLOT_INDEX: Record<string, number> = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
+
+export const SessionSlotSchema = z
+  .union([z.number().int().min(0).max(2), z.enum(['warmup', 'main', 'closing', 'closer', 'close'])])
+  .transform((v) => (typeof v === 'number' ? v : SESSION_SLOT_INDEX[v]));
+
+export const SessionLinkItemSchema = z.object({
   ref: z.string().trim().min(1).max(64),
-  slot: z.number().int().min(0).max(2),
+  slot: SessionSlotSchema,
   order: z.number().int().min(0).max(3)
 });
+
+export const SessionQueueItemSchema = SessionLinkItemSchema.extend({
+  type: z.enum(['arcade', 'pkg', 'kind']).optional()
+});
+
+export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(4);
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
@@ -272,7 +284,9 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
   });
 
   app.get('/api/games/session-links/:sessionId/results', requireRole('manager', 'therapist'), async (c) => {
-    const data = await service.sessionGroupResults(c.req.param('sessionId'));
+    const queueRaw = c.req.query('queue');
+    const queue = queueRaw && queueRaw.trim() !== '' ? SessionQueueSchema.parse(JSON.parse(queueRaw)) : undefined;
+    const data = await service.sessionGroupResults(c.req.param('sessionId'), queue);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 
