@@ -128,10 +128,10 @@ export const ROLE_RANK = { warmup: 0, main: 1, closing: 2 };
 
 export const AGE_BANDS = [
   { id: 'all', label: 'همهٔ سن‌ها', min: null, max: null },
-  { id: '۴تا۶', label: `${faNum(4)} تا ${faNum(6)}`, min: 4, max: 6 },
-  { id: '۷تا۹', label: `${faNum(7)} تا ${faNum(9)}`, min: 7, max: 9 },
-  { id: '۱۰تا۱۲', label: `${faNum(10)} تا ${faNum(12)}`, min: 10, max: 12 },
-  { id: '۱۳تا۱۵', label: `${faNum(13)} تا ${faNum(15)}`, min: 13, max: 15 }
+  { id: '۴تا۶', label: `${faNum(4)} تا ${faNum(6)} سال`, min: 4, max: 6 },
+  { id: '۷تا۹', label: `${faNum(7)} تا ${faNum(9)} سال`, min: 7, max: 9 },
+  { id: '۱۰تا۱۲', label: `${faNum(10)} تا ${faNum(12)} سال`, min: 10, max: 12 },
+  { id: '۱۳تا۱۵', label: `${faNum(13)}+ — روی نردبان ${faNum(7)} تا ${faNum(12)}`, min: 13, max: 15 }
 ];
 
 export const KIND_TIER_ROLE = {
@@ -302,28 +302,60 @@ export const ARCADE_GAMES = [
   }
 ];
 
+const SCHOOL_PATH_ROWS = [
+  { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
+  { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
+  { slot: 'main', type: 'arcade', ref: 'vigilance-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'arcade', ref: 'spatial-nback-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'arcade', ref: 'tower-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'arcade', ref: 'trail-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'arcade', ref: 'tangram-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'kind', ref: 'nback', minutes: [10, 20] },
+  { slot: 'main', type: 'kind', ref: 'scan', minutes: [10, 20] },
+  { slot: 'closing', type: 'arcade', ref: 'pursuit-rotor-fa', minutes: [2, 4] },
+  { slot: 'closing', type: 'arcade', ref: '2048-fa', minutes: [2, 4] },
+  { slot: 'closing', type: 'arcade', ref: 'tangram-fa', minutes: [2, 4] }
+];
+
 export const PATHWAY_SUGGEST = {
-  '۴تا۶': {
-    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
-    main: [{ type: 'arcade', ref: 'memory-match-fa' }, { type: 'kind', ref: 'simon' }, { type: 'kind', ref: 'corsi' }],
-    closing: [{ type: 'arcade', ref: 'pursuit-rotor-fa' }, { type: 'arcade', ref: 'memory-match-fa' }]
-  },
-  '۷تا۹': {
-    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
-    main: [{ type: 'arcade', ref: 'vigilance-fa' }, { type: 'arcade', ref: 'spatial-nback-fa' }, { type: 'arcade', ref: 'trail-fa' }],
-    closing: [{ type: 'arcade', ref: 'pursuit-rotor-fa' }, { type: 'arcade', ref: 'tangram-fa' }]
-  },
-  '۱۰تا۱۲': {
-    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
-    main: [{ type: 'arcade', ref: 'vigilance-fa' }, { type: 'arcade', ref: 'tower-fa' }, { type: 'arcade', ref: 'tangram-fa' }],
-    closing: [{ type: 'arcade', ref: '2048-fa' }, { type: 'arcade', ref: 'tangram-fa' }]
-  },
-  '۱۳تا۱۵': {
-    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
-    main: [{ type: 'arcade', ref: 'spatial-nback-fa' }, { type: 'arcade', ref: 'tower-fa' }, { type: 'arcade', ref: '2048-fa' }],
-    closing: [{ type: 'arcade', ref: '2048-fa' }, { type: 'arcade', ref: 'trail-fa' }]
-  }
+  band4_6: [
+    { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
+    { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
+    { slot: 'main', type: 'arcade', ref: 'memory-match-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'kind', ref: 'simon', minutes: [10, 20] },
+    { slot: 'main', type: 'kind', ref: 'corsi', minutes: [10, 20] },
+    { slot: 'closing', type: 'arcade', ref: 'pursuit-rotor-fa', minutes: [2, 4] },
+    { slot: 'closing', type: 'arcade', ref: 'memory-match-fa', minutes: [2, 4] }
+  ],
+  band7_12: SCHOOL_PATH_ROWS,
+  band13_15: [
+    { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
+    { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
+    { slot: 'main', type: 'arcade', ref: 'spatial-nback-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'arcade', ref: 'tower-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'arcade', ref: '2048-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'kind', ref: 'nback', minutes: [10, 20] },
+    { slot: 'closing', type: 'arcade', ref: '2048-fa', minutes: [2, 4] },
+    { slot: 'closing', type: 'arcade', ref: 'trail-fa', minutes: [2, 4] }
+  ],
+  all: SCHOOL_PATH_ROWS
 };
+
+const PATHWAY_BAND_KEY_BY_ID = {
+  all: 'all',
+  band4_6: 'band4_6',
+  band7_12: 'band7_12',
+  band13_15: 'band13_15',
+  '۴تا۶': 'band4_6',
+  '۷تا۹': 'band7_12',
+  '۱۰تا۱۲': 'band7_12',
+  '۱۳تا۱۵': 'band13_15'
+};
+
+export function pathwaySuggestOf(bandId) {
+  const rows = PATHWAY_SUGGEST[PATHWAY_BAND_KEY_BY_ID[bandId] ?? 'all'];
+  return Array.isArray(rows) ? rows : PATHWAY_SUGGEST.all;
+}
 
 export function ageFitsBand(age, band) {
   if (!band || band.min == null || band.max == null) return true;

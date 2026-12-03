@@ -46,9 +46,8 @@ export interface ProtocolSpec {
 const PARAM = (value: number, rationale: string, status: ParamStatus): ProtocolParam => ({ value, rationale, status });
 
 export function bandForAge(age: number | null | undefined): { band: AgeBandId; clamped: boolean } {
-  if (typeof age !== 'number' || !Number.isFinite(age)) return { band: '7-12', clamped: false };
-  if (age <= 6) return { band: '4-6', clamped: age < 4 };
-  return { band: '7-12', clamped: age > 12 };
+  if (typeof age === 'number' && Number.isFinite(age) && age <= 6) return { band: '4-6', clamped: age < 4 };
+  return { band: '7-12', clamped: false };
 }
 
 const TRAINING_PARAMS: Record<AgeBandId, ProtocolSpec['params']> = {

@@ -158,28 +158,32 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
     expect(R.pkgMatchesKind({ body: { goals: ['sustained_attention'] } }, 'gonogo')).toBe(false);
   });
 
-  test('مسیر جلسهٔ هر باند سنی: سه اسلات کامل با ارجاع‌های قابل‌حل و گرم‌کردن ثابت', () => {
-    expect(Object.keys(R.PATHWAY_SUGGEST)).toHaveLength(4);
+  test('مسیر جلسهٔ هر باند سنی: کلیدهای لاتین باند و سه اسلات با ارجاع‌های قابل‌حل و گرم‌کردن ثابت', () => {
+    expect(Object.keys(R.PATHWAY_SUGGEST)).toEqual(['band4_6', 'band7_12', 'band13_15', 'all']);
     const slugs = new Set(R.ARCADE_GAMES.map((g: any) => g.slug));
-    for (const bandId of ['۴تا۶', '۷تا۹', '۱۰تا۱۲', '۱۳تا۱۵']) {
-      const path = R.PATHWAY_SUGGEST[bandId];
-      expect(Object.keys(path).sort()).toEqual(['closing', 'main', 'warmup']);
-      expect(path.warmup[0]).toEqual({ type: 'arcade', ref: 'alertness-fa' });
-      expect(path.main.length).toBeGreaterThanOrEqual(2);
-      expect(path.closing.length).toBeGreaterThanOrEqual(2);
-      for (const rec of [...path.warmup, ...path.main, ...path.closing]) {
+    for (const bandKey of ['band4_6', 'band7_12', 'band13_15', 'all']) {
+      const rows = R.PATHWAY_SUGGEST[bandKey];
+      expect(rows.length).toBeGreaterThanOrEqual(6);
+      for (const rec of rows) {
+        expect(['warmup', 'main', 'closing']).toContain(rec.slot);
+        expect(['arcade', 'kind']).toContain(rec.type);
+        expect(Array.isArray(rec.minutes) && rec.minutes.length === 2).toBe(true);
         if (rec.type === 'arcade') expect(slugs.has(rec.ref)).toBe(true);
         else expect(rec.ref in R.KIND_TIER_ROLE).toBe(true);
       }
+      expect(rows.find((rec: any) => rec.slot === 'warmup').ref).toBe('alertness-fa');
     }
-    expect(R.PATHWAY_SUGGEST['۱۳تا۱۵'].main[0]).toEqual({ type: 'arcade', ref: 'spatial-nback-fa' });
+    expect(R.PATHWAY_SUGGEST.band13_15.find((rec: any) => rec.slot === 'main').ref).toBe('spatial-nback-fa');
+    expect(R.pathwaySuggestOf('۱۰تا۱۲')).toBe(R.PATHWAY_SUGGEST.band7_12);
+    expect(R.pathwaySuggestOf('۷تا۹')).toBe(R.PATHWAY_SUGGEST.band7_12);
   });
 
-  test('باندهای سنی با کران عددی و تناسب اشتراک بازه‌ها — هیچ کارتی حذف نمی‌شود', () => {
+  test('باندهای سنی با کران عددی و تناسب اشتراک بازه‌ها — هیچ کارتی حذف نمی‌شود؛ برچسب نوجوان صادق است', () => {
     expect(R.AGE_BANDS.map((b: any) => b.id)).toEqual(['all', '۴تا۶', '۷تا۹', '۱۰تا۱۲', '۱۳تا۱۵']);
     expect(R.AGE_BANDS[1]).toMatchObject({ min: 4, max: 6 });
     expect(R.AGE_BANDS[4]).toMatchObject({ min: 13, max: 15 });
-    expect(R.AGE_BANDS[2].label).toBe('۷ تا ۹');
+    expect(R.AGE_BANDS[4].label).toBe('۱۳+ — روی نردبان ۷ تا ۱۲');
+    expect(R.AGE_BANDS[2].label).toBe('۷ تا ۹ سال');
     expect(R.ageFitsBand({ min: 4, max: 15 }, R.AGE_BANDS[2])).toBe(true);
     expect(R.ageFitsBand({ min: 4, max: 6 }, R.AGE_BANDS[3])).toBe(false);
     expect(R.ageFitsBand(null, R.AGE_BANDS[1])).toBe(true);
@@ -214,14 +218,13 @@ describe('بازنویسی بانک بازی‌ها — باند سنی، مسی
     expect(gamesView).toContain("'سن کودک'");
     expect(gamesView).toContain("'gmk-card--agefit'");
     expect(gamesView).toContain("'gmk-card--dim'");
-    expect(gamesView).toMatch(/مناسب \$\{band\.label\} سال/);
+    expect(gamesView).toMatch(/مناسب \$\{band\.label\}/);
     expect(gamesView).toContain('بیرون از این باند');
   });
 
-  test('پنل مسیر جلسه: سه اسلات با بازهٔ پژوهش، پرش به دسته و دکمهٔ چیدن مسیر', () => {
-    expect(gamesView).toContain('PATHWAY_SUGGEST');
-    expect(gamesView).toContain('۲ تا ۴ دقیقه');
-    expect(gamesView).toContain('۱۰ تا ۲۰ دقیقه');
+  test('پنل مسیر جلسه: سه اسلات با مدت از ردیف‌های مسیر، پرش به دسته و دکمهٔ چیدن مسیر', () => {
+    expect(gamesView).toContain('pathwaySlotsOf');
+    expect(gamesView).toContain('slotMinutesFa');
     expect(gamesView).toContain("class: 'gmk-path'");
     expect(gamesView).toContain('مسیر جلسهٔ پیشنهادی');
     expect(gamesView).toMatch(/href: `#gmk-cat-\$\{res\.groupId\}`/);
