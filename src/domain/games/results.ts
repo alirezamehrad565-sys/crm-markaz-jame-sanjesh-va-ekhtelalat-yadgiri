@@ -193,7 +193,7 @@ export interface AgeScoredActivity extends ActivityAggregate {
 export function scoreActivityForAge(aggregate: ActivityAggregate, age: number | null): AgeScoredActivity {
   const { band, clamped } = bandForAge(age);
   const assumed = age === null || age === undefined || clamped;
-  const bandScore = compositeScoreOf(aggregate);
+  const bandScore = compositeScoreOf(aggregate, band);
   return {
     ...aggregate,
     band_score: bandScore,
@@ -250,6 +250,8 @@ export function combineSessionActivities(input: SessionAggregateInput): SessionR
 
 export type MetricDirection = 'improved' | 'declined' | 'stable';
 
+export type StageDifficultyShift = 'rose' | 'same' | 'fell' | 'unknown';
+
 export interface MetricDelta {
   metric_id: string;
   title_fa: string;
@@ -259,6 +261,7 @@ export interface MetricDelta {
   current: number;
   change: number;
   direction: MetricDirection;
+  difficulty_shift?: StageDifficultyShift;
 }
 
 export const TREND_EPSILON_PERCENT = 0.5;
@@ -281,6 +284,13 @@ function epsilonForUnit(unit: MetricUnit, base: number): number {
   return base;
 }
 
+export function stageShiftOf(current: ActivityStageInfo | null, previous: ActivityStageInfo | null): StageDifficultyShift {
+  if (!current || !previous) return 'unknown';
+  if (current.id === previous.id) return 'same';
+  if (current.index > previous.index) return 'rose';
+  return 'fell';
+}
+
 export function sessionTrendOf(current: SessionResult, previous: SessionResult | null, epsilon: number): MetricDelta[] {
   if (!previous) return [];
   const deltas: MetricDelta[] = [];
@@ -289,6 +299,7 @@ export function sessionTrendOf(current: SessionResult, previous: SessionResult |
       (p) => p.kind === activity.kind && p.mission_ref === activity.mission_ref
     );
     if (!prev) continue;
+    const difficultyShift = stageShiftOf(activity.stage, prev.stage);
     for (const m of activity.metrics) {
       if (!m.defined || m.value === null) continue;
       const prevMetric = prev.metrics.find((p) => p.metric_id === m.metric_id);
@@ -302,7 +313,8 @@ export function sessionTrendOf(current: SessionResult, previous: SessionResult |
         previous: prevMetric.value,
         current: m.value,
         change,
-        direction
+        direction,
+        difficulty_shift: difficultyShift
       });
     }
   }
@@ -425,6 +437,9 @@ export function trendLineFa(delta: MetricDelta): string {
   const prev = isMs ? faCountOf(delta.previous) : unitValueFa(delta.unit, delta.previous);
   const cur = isMs ? `${faCountOf(delta.current)} میلی‌ثانیه` : unitValueFa(delta.unit, delta.current);
   const diff = Math.abs(delta.change);
+  if (delta.direction === 'declined' && delta.difficulty_shift === 'rose') {
+    return `${delta.title_fa} از ${prev} به ${cur} رسید — اما تکلیف نسبت به جلسهٔ قبل در مرحلهٔ دشوارتری اجرا شد؛ مقایسهٔ روند فقط بین دو جلسهٔ هم‌مرحله معنا دارد.`;
+  }
   if (delta.direction === 'stable') {
     return `${delta.title_fa} تقریباً ثابت ماند (${prev} به ${cur}).`;
   }
@@ -443,6 +458,13 @@ export function overallTrendFa(current: SessionResult, previous: SessionResult |
   const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
   const diff = Math.abs(change);
   if (direction === 'stable') return 'نسبت به جلسهٔ قبل تقریباً بی‌تغییر';
+  const difficultyRose = current.activities.some((a) => {
+    const prev = previous.activities.find((p) => p.kind === a.kind && p.mission_ref === a.mission_ref);
+    return prev ? stageShiftOf(a.stage, prev.stage) === 'rose' : false;
+  });
+  if (direction === 'declined' && difficultyRose) {
+    return 'مرحلهٔ تکلیف نسبت به جلسهٔ قبل دشوارتر شد — مقایسهٔ عددی روند بی‌معناست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.';
+  }
   return direction === 'improved'
     ? `نسبت به جلسهٔ قبل ${faCountOf(diff)} واحد بالاتر`
     : `نسبت به جلسهٔ قبل ${faCountOf(diff)} واحد پایین‌تر`;
@@ -516,9 +538,14 @@ const B_SCHULTE_ERRORS_ANCHORS: ResultsAnchor[] = [
 ];
 
 const B_CV_ANCHORS: ResultsAnchor[] = [
-  { raw: 0.2, score: 90, rationale: 'مرز CV_OK در evidence' },
-  { raw: 0.35, score: 75, rationale: 'مرز هشدار پراکندگی در evidence' },
-  { raw: 0.5, score: 50, rationale: 'مرز CV_WATCH در evidence' },
+  { raw: 0.35, score: 90, rationale: 'مرز CV_OK در evidence — هم‌تراز با گیت کیفیت شواهد' },
+  { raw: 0.5, score: 50, rationale: 'مرز CV_WATCH در evidence — مرز هشدار پراکندگی' },
+  { raw: 1, score: 0, rationale: 'کف — پراکندگی سنگین' }
+];
+
+const B_CV_ANCHORS_YOUNG: ResultsAnchor[] = [
+  { raw: 0.45, score: 90, rationale: 'مرز CV_OK باندی ۴ تا ۶ — RTV متعارف کودک ۴ تا ۹ سال (Kofler و همکاران، ۲۰۱۳)' },
+  { raw: 0.6, score: 50, rationale: 'مرز هشدار باندی ۴ تا ۶ — هم‌مقیاس با CV_WATCH در evidence' },
   { raw: 1, score: 0, rationale: 'کف — پراکندگی سنگین' }
 ];
 
@@ -707,17 +734,17 @@ function secondScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | n
   return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
 }
 
-function stabilityScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | null {
+function stabilityScoreOf(kind: GameKind, aggregate: ActivityAggregate, band: AgeBandId): number | null {
   const timed = kind === 'gonogo' || kind === 'stroop' || kind === 'flanker' || kind === 'nback';
   if (!timed) return null;
   if (aggregate.rt.cv === null || aggregate.rt.count < RESULTS_CV_MIN_RT_COUNT) return null;
-  return piecewiseScoreOf(aggregate.rt.cv, B_CV_ANCHORS);
+  return piecewiseScoreOf(aggregate.rt.cv, band === '4-6' ? B_CV_ANCHORS_YOUNG : B_CV_ANCHORS);
 }
 
-function compositeScoreOf(aggregate: ActivityAggregate): number | null {
+function compositeScoreOf(aggregate: ActivityAggregate, band: AgeBandId): number | null {
   const main = mainScoreOf(aggregate.kind, aggregate);
   const second = secondScoreOf(aggregate.kind, aggregate);
-  const stability = stabilityScoreOf(aggregate.kind, aggregate);
+  const stability = stabilityScoreOf(aggregate.kind, aggregate, band);
   const parts: Array<{ w: number; v: number }> = [];
   if (main !== null) parts.push({ w: RESULTS_W_MAIN, v: main });
   if (second !== null) parts.push({ w: RESULTS_W_SECOND, v: second });

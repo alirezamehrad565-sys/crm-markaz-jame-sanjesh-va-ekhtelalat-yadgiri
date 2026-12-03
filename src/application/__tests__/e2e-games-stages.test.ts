@@ -141,7 +141,9 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     expect(st.playStageResult!.stars_total).toBe(3);
     const raw = await A.app.request(`/m/${trainLink.token}`, {}, A.env as never);
     const html = await raw.text();
-    expect(html).toContain('<div class="stage-done">');
+    expect(html).toContain('<div class="stage-done play-endcard">');
+    expect(html).toContain('play-endcard__title');
+    expect(html).toContain('play-endcard__total');
     expect(html).toContain('star--lit');
     expect(html).toContain('این مرحله را کامل کردی!');
     expect(html).toContain('مرحلهٔ بعدی: تمرین');
@@ -174,7 +176,8 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     expect(st.playStageResult).toBeUndefined();
     const raw = await A.app.request(`/m/${link3.token}`, {}, A.env as never);
     const html = await raw.text();
-    expect(html).not.toContain('<div class="stage-done">');
+    expect(html).not.toContain('<div class="stage-done "');
+    expect(html).not.toContain('play-endcard__title');
     const m4 = await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'gonogo_stage', scheduled_for: todayYmd() });
     const link4 = dataOf<LinkBody>(await mgr.post(`/api/games/missions/${dataOf<{ id: string }>(m4).id}/link`, {}));
     await anon.post(`/api/m/${link4.token}/start`, {});
@@ -195,6 +198,8 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     const st2 = dataOf<StateBody>(await anon.get(`/api/m/${assessLink.token}/state`));
     expect(st2.playStageResult).toBeUndefined();
     const raw2 = await A.app.request(`/m/${assessLink.token}`, {}, A.env as never);
-    expect(await raw2.text()).not.toContain('<div class="stage-done">');
+    const html2 = await raw2.text();
+    expect(html2).not.toContain('<div class="stage-done "');
+    expect(html2).not.toContain('play-endcard__title');
   });
 });

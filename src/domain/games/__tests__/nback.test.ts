@@ -245,21 +245,25 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(stageOutcomeFor('nback', nbSummary(88, 100)).stars).toBe(3);
   });
 
-  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2 و s5 پلهٔ سه-عقب؛ overrides فقط ISI/تثبیت/پنجرهٔ مرجع؛ فیلتر بانک بر stim.n', () => {
-    for (const band of ['4-6', '7-12'] as const) {
-      const list = GAME_KINDS.nback.stageList(band);
-      expect(list.map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
+  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2؛ باند ۴–۶ s5w همان n=2 با ISI پهن؛ باند ۷–۱۲ s5 پلهٔ سه-عقب (P2-2)', () => {
+    const young = GAME_KINDS.nback.stageList('4-6');
+    const old = GAME_KINDS.nback.stageList('7-12');
+    expect(young.map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5w']);
+    expect(old.map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5', 's5w']);
+    for (const list of [young, old]) {
       for (const st of list) {
         for (const key of Object.keys(st.overrides)) {
           expect(['isi_min_ms', 'isi_max_ms', 'fixation_ms', 'response_window_ms']).toContain(key);
         }
       }
     }
-    expect(NBACK_STAGE_LEVELS).toEqual({ s1: 1, s2: 1, s3: 2, s4: 2, s5: 3 });
+    expect(NBACK_STAGE_LEVELS).toEqual({ s1: 1, s2: 1, s3: 2, s4: 2, s5: 3, s5w: 2 });
     expect(nbackItemInStage({ stim: { n: 1 } }, 's1')).toBe(true);
     expect(nbackItemInStage({ stim: { n: 2 } }, 's1')).toBe(false);
     expect(nbackItemInStage({ stim: { n: 2 } }, 's3')).toBe(true);
-    expect(nbackItemInStage({ stim: { n: 1 } }, 's5')).toBe(false);
+    expect(nbackItemInStage({ stim: { n: 1 } }, 's5w')).toBe(false);
+    expect(nbackItemInStage({ stim: { n: 2 } }, 's5w')).toBe(true);
+    expect(nbackItemInStage({ stim: { n: 3 } }, 's5w')).toBe(false);
     expect(nbackItemInStage({ stim: { n: 2 } }, 's5')).toBe(false);
     expect(nbackItemInStage({ stim: { n: 3 } }, 's5')).toBe(true);
     expect(nbackItemInStage({ stim: { n: 3 } }, 's3')).toBe(false);
@@ -268,6 +272,8 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(itemInStageFor('nback', { stim: { n: 2 } }, 's2')).toBe(false);
     expect(itemInStageFor('nback', { stim: { n: 1 } }, 's2')).toBe(true);
     expect(itemInStageFor('nback', { stim: { n: 3 } }, 's5')).toBe(true);
+    expect(itemInStageFor('nback', { stim: { n: 3 } }, 's5w')).toBe(false);
+    expect(itemInStageFor('nback', { stim: { n: 2 } }, 's5w')).toBe(true);
   });
 
   it('پنجرهٔ مرجع مرحله‌ای — s2 پایهٔ پروتکل و پلهٔ منفی ۲۰۰ در هر دو باند؛ باند ۴–۶ همیشه پنجرهٔ پهن‌تر', () => {
@@ -279,8 +285,8 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
         table[st.id] = st.overrides.response_window_ms;
       }
     }
-    expect(win46).toEqual({ s1: 4000, s2: undefined, s3: 3600, s4: 3400, s5: 3200 });
-    expect(win712).toEqual({ s1: 3600, s2: undefined, s3: 3200, s4: 3000, s5: 2800 });
+    expect(win46).toEqual({ s1: 4000, s2: undefined, s3: 3600, s4: 3400, s5w: 3200 });
+    expect(win712).toEqual({ s1: 3600, s2: undefined, s3: 3200, s4: 3000, s5: 2800, s5w: 3200 });
     for (let i = 1; i <= 5; i++) {
       const young = GAME_KINDS.nback.stageList('4-6').find((s) => s.index === i)!;
       const old = GAME_KINDS.nback.stageList('7-12').find((s) => s.index === i)!;
@@ -290,19 +296,23 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(NBACK_STAGE_LEVELS.s2).toBe(1);
   });
 
-  it('پلهٔ سه-عقب در هر دو باند واقعی است — سقف نردبان دیگر n=2 نیست (C1)', () => {
-    for (const band of ['4-6', '7-12'] as const) {
-      const s5 = GAME_KINDS.nback.stageList(band).find((s) => s.id === 's5');
-      expect(s5).toBeDefined();
-      expect(NBACK_STAGE_LEVELS.s5).toBe(3);
-      expect(s5!.difficulty).toBe(5);
+  it('پلهٔ سه-عقب فقط در باند ۷–۱۲ واقعی است — باند ۴–۶ هرگز به n=3 نمی‌رسد و سقفش ISI پهن است (P2-2، هم‌سقف با آرکید)', () => {
+    const s5712 = GAME_KINDS.nback.stageList('7-12').find((s) => s.id === 's5');
+    expect(s5712).toBeDefined();
+    expect(NBACK_STAGE_LEVELS.s5).toBe(3);
+    expect(s5712!.difficulty).toBe(5);
+    expect(s5712!.overrides.isi_min_ms).toBe(1600);
+    expect(s5712!.overrides.isi_max_ms).toBe(2200);
+    const s5w46 = GAME_KINDS.nback.stageList('4-6').find((s) => s.id === 's5w');
+    expect(s5w46).toBeDefined();
+    expect(NBACK_STAGE_LEVELS.s5w).toBe(2);
+    expect(s5w46!.difficulty).toBe(5);
+    expect(s5w46!.overrides.isi_min_ms).toBe(2000);
+    expect(s5w46!.overrides.isi_max_ms).toBe(2600);
+    for (const st of GAME_KINDS.nback.stageList('4-6')) {
+      expect(NBACK_STAGE_LEVELS[st.id] ?? 1).toBeLessThanOrEqual(2);
     }
-    const s5712 = GAME_KINDS.nback.stageList('7-12').find((s) => s.id === 's5')!;
-    expect(s5712.overrides.isi_min_ms).toBe(1600);
-    expect(s5712.overrides.isi_max_ms).toBe(2200);
-    const s546 = GAME_KINDS.nback.stageList('4-6').find((s) => s.id === 's5')!;
-    expect(s546.overrides.isi_min_ms).toBe(2000);
-    expect(s546.overrides.isi_max_ms).toBe(2600);
+    expect(NBACK_STAGE_LEVELS.s5w).toBeLessThan(NBACK_STAGE_LEVELS.s5);
   });
 
   it('هم‌ترازی متن مراحل با سطح فیلتر — عدد متن هر مرحله با n همان مرحله یکی است (C2)', () => {
@@ -319,12 +329,16 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     }
     const s3 = GAME_KINDS.nback.stageList('4-6').find((s) => s.id === 's3')!;
     const s5 = GAME_KINDS.nback.stageList('7-12').find((s) => s.id === 's5')!;
+    const s5w = GAME_KINDS.nback.stageList('4-6').find((s) => s.id === 's5w')!;
     expect(s3.title_fa).toContain('دو قدم');
     expect(s3.goal_fa).toContain('دوتا عقب');
     expect(s5.title_fa).toContain('سه قدم');
     expect(s5.goal_fa).toContain('سه‌تا عقب');
     expect(s5.title_fa).not.toContain('دو قدم');
     expect(s3.title_fa).not.toContain('سه قدم');
+    expect(s5w.title_fa).not.toContain('سه قدم');
+    expect(s5w.goal_fa).toContain('دوتا عقب');
+    expect(s5w.goal_fa).not.toContain('سه‌تا عقب');
   });
 });
 

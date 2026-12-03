@@ -10,10 +10,12 @@ import {
   scoreActivityForAge,
   sessionLineFa,
   sessionTrendOf,
+  stageShiftOf,
   trendLineFa,
   RESULTS_DISCLAIMER_FA,
   type ActivityAggregate,
   type ActivityMetricValue,
+  type ActivityStageInfo,
   type AgeScoredActivity,
   type MetricDelta
 } from '../results';
@@ -216,6 +218,26 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
     expect(open.band_score).toBe(91.67);
   });
 
+  it('لنگر CV هم‌تراز با گیت کیفیت (P1-4) — مرز CV_OK=۰٫۳۵ به ۹۰ و CV_WATCH=۰٫۵ به مرز هشدار ۵۰', () => {
+    const stabOf = (age: number | null, cv: number): number | null =>
+      handAged('stroop', [metricOf('accuracy_stroop', 80)], age, 8, cv).band_score;
+    expect(stabOf(8, 0.35)).toBe(79.5);
+    expect(stabOf(8, 0.5)).toBe(74.5);
+    expect(stabOf(8, 0.7)).toBe(72);
+    expect(stabOf(5, 0.35)).toBe(79.5);
+    expect(stabOf(5, 0.45)).toBe(79.5);
+    expect(stabOf(5, 0.6)).toBe(74.5);
+    expect(stabOf(8, 0.4)).toBe(77.83);
+    expect(stabOf(5, 0.4)).toBe(79.5);
+    expect(stabOf(8, 0.2)).toBe(79.5);
+    expect(stabOf(5, 0.7)).toBeLessThanOrEqual(stabOf(8, 0.5)!);
+  });
+
+  it('کف شمار RT برای مؤلفهٔ پایداری: کمتر از ۵ زمان واکنش معتبر → مؤلفه تهی و وزن بازتوزیع', () => {
+    const thin = handAged('stroop', [metricOf('accuracy_stroop', 80)], 8, 4, 0.2);
+    expect(thin.band_score).toBe(78);
+  });
+
   it('بازتوزیع وزن: خط عدد با دقت ۸۰ و خطای میانگین ۲ → (۰٫۷×۷۸ + ۰٫۲×۹۱) ÷ ۰٫۹ = ۸۰٫۸۹؛ همهٔ مؤلفه‌ها تهی → تهی', () => {
     const items: MissionItem[] = [];
     for (let i = 0; i < 8; i++) items.push({ id: 'p' + i, phase: 'probe', type: 'numline', correct: 50, range: [0, 100] });
@@ -336,6 +358,83 @@ describe('تحویل د — روند (metricDeltaOf و sessionTrendOf)', () => {
     const previous = combineSessionActivities({ activities: [agedOf(68, null)], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
     expect(overallTrendFa(current, previous)).toBe('نسبت به جلسهٔ قبل ۶ واحد بالاتر');
     expect(overallTrendFa(current, null)).toBeNull();
+  });
+});
+
+describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
+  const stageOf = (id: string, index: number, title: string): ActivityStageInfo => ({ id, index, title_fa: title, passed: true, stars: 2 });
+  const build = (acts: AgeScoredActivity[]) =>
+    combineSessionActivities({ activities: acts, purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 8 });
+
+  it('تشخیص جابه‌جایی مرحله — هم‌شناسه=same، بالاتر=rose، پایین‌تر=fell، غایب=unknown', () => {
+    const s1 = stageOf('s1', 1, 'گرم‌کردن');
+    const s2 = stageOf('s2', 2, 'تمرین');
+    expect(stageShiftOf(s2, s1)).toBe('rose');
+    expect(stageShiftOf(s1, s2)).toBe('fell');
+    expect(stageShiftOf(s2, stageOf('s2', 2, 'تمرین'))).toBe('same');
+    expect(stageShiftOf(null, s1)).toBe('unknown');
+    expect(stageShiftOf(s2, null)).toBe('unknown');
+    expect(stageShiftOf(null, null)).toBe('unknown');
+  });
+
+  it('روند درون‌kind با گذر به مرحلهٔ دشوارتر: دلتا ثبت می‌شود ولی ادعای «کمتر از جلسهٔ قبل» نمی‌سازد', () => {
+    const cur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
+    cur.stage = stageOf('s2', 2, 'تمرین');
+    const prev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
+    prev.stage = stageOf('s1', 1, 'گرم‌کردن');
+    const deltas = sessionTrendOf(build([cur]), build([prev]), 0.5);
+    expect(deltas.length).toBe(1);
+    expect(deltas[0].difficulty_shift).toBe('rose');
+    expect(deltas[0].direction).toBe('declined');
+    expect(deltas[0].change).toBe(-5);
+    const line = trendLineFa(deltas[0]);
+    expect(line).toContain('مرحلهٔ دشوارتری');
+    expect(line).not.toContain('کمتر از جلسهٔ قبل');
+    expect(line).not.toContain('پرچم کیفیت');
+    expect(/[0-9]/.test(line)).toBe(false);
+  });
+
+  it('هم‌مرحله یا بی‌مرحله: رفتار قدیمی حفظ می‌شود — same با ادعای افت، unknown بدون برچسب مرحله', () => {
+    const cur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
+    cur.stage = stageOf('s2', 2, 'تمرین');
+    const prev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
+    prev.stage = stageOf('s2', 2, 'تمرین');
+    const sameDeltas = sessionTrendOf(build([cur]), build([prev]), 0.5);
+    expect(sameDeltas[0].difficulty_shift).toBe('same');
+    expect(trendLineFa(sameDeltas[0])).toContain('کمتر از جلسهٔ قبل');
+    const bareCur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
+    const barePrev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
+    const bareDeltas = sessionTrendOf(build([bareCur]), build([barePrev]), 0.5);
+    expect(bareDeltas[0].difficulty_shift).toBe('unknown');
+    expect(trendLineFa(bareDeltas[0])).toContain('کمتر از جلسهٔ قبل');
+  });
+
+  it('روند کلی: افت امتیاز با دشوارترشدن مرحله ادعای «پایین‌تر» نمی‌شود؛ بهبود روی مرحلهٔ دشوارتر واقعی می‌ماند', () => {
+    const cur = agedOf(64, 0);
+    cur.stage = stageOf('s2', 2, 'تمرین');
+    const prev = agedOf(70, 0);
+    prev.stage = stageOf('s1', 1, 'گرم‌کردن');
+    expect(overallTrendFa(build([cur]), build([prev])))
+      .toBe('مرحلهٔ تکلیف نسبت به جلسهٔ قبل دشوارتر شد — مقایسهٔ عددی روند بی‌معناست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.');
+    const curSame = agedOf(64, 0);
+    curSame.stage = stageOf('s2', 2, 'تمرین');
+    const prevSame = agedOf(70, 0);
+    prevSame.stage = stageOf('s2', 2, 'تمرین');
+    expect(overallTrendFa(build([curSame]), build([prevSame]))).toBe('نسبت به جلسهٔ قبل ۶ واحد پایین‌تر');
+    const curUp = agedOf(74, 0);
+    curUp.stage = stageOf('s2', 2, 'تمرین');
+    const prevUp = agedOf(68, 0);
+    prevUp.stage = stageOf('s1', 1, 'گرم‌کردن');
+    expect(overallTrendFa(build([curUp]), build([prevUp]))).toBe('نسبت به جلسهٔ قبل ۶ واحد بالاتر');
+    expect(overallTrendFa(build([agedOf(64, 0)]), build([agedOf(70, 0)]))).toBe('نسبت به جلسهٔ قبل ۶ واحد پایین‌تر');
+  });
+
+  it('خط روند با پرچم مرحلهٔ دشوارتر — قالب دقیق و بدون رقم لاتین', () => {
+    const roseDrop: MetricDelta = { metric_id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, previous: 81, current: 76, change: -5, direction: 'declined', difficulty_shift: 'rose' };
+    expect(trendLineFa(roseDrop)).toBe('دقت کل ان‌بک از ۸۱٪ به ۷۶٪ رسید — اما تکلیف نسبت به جلسهٔ قبل در مرحلهٔ دشوارتری اجرا شد؛ مقایسهٔ روند فقط بین دو جلسهٔ هم‌مرحله معنا دارد.');
+    const roseFast: MetricDelta = { metric_id: 'median_rt_nback', title_fa: 'میانهٔ زمان واکنش', unit: 'ms', higher_is_better: false, previous: 700, current: 810, change: 110, direction: 'declined', difficulty_shift: 'rose' };
+    expect(trendLineFa(roseFast)).not.toContain('کندتر');
+    expect(/[0-9]/.test(trendLineFa(roseFast))).toBe(false);
   });
 });
 

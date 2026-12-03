@@ -38,8 +38,8 @@ describe('آستانه‌های گذار اسکن — وضعیت proposed تا �
     expect(stageOutcomeFor('numline', summaryScan).stars).toBe(3);
   });
 
-  it('بامپ نسخهٔ قواعد — ۱.۹.۰ با افزودن پنجرهٔ مرجع ن‌پشت به کلیدهای بازنویسی', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.9.0');
+  it('بامپ نسخهٔ قواعد — ۱.۹.۱ با نردبان باندی ان‌بک (سقف n=2 برای باند ۴ تا ۶)', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.9.1');
   });
 
   it('آستانه‌ها همان ۶۵/۷۸/۸۸ خط عددی‌اند — proposed', () => {
