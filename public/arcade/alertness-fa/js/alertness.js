@@ -18,11 +18,60 @@
 
   var LEVEL_KEY = "alertness-fa-level";
   var BEST_KEY = "alertness-fa-best-rt";
+  var AGE_KEY = "alertness-fa-age";
 
   var FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
   function faNum(value) {
     return String(value).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; });
+  }
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (err) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get("age");
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
+  }
+
+  function ageCap() {
+    if (CHILD_AGE === null) { return LEVELS.length; }
+    var cap = 1;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return cap;
+  }
+
+  function playLevelNum() {
+    return Math.min(progress.unlocked, ageCap());
   }
 
   function makeRandom(seed) {
@@ -153,7 +202,7 @@
 
   function buildMapRow() {
     while (levelMap.firstChild) { levelMap.removeChild(levelMap.firstChild); }
-    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    var playLevel = playLevelNum();
     for (var i = 1; i <= LEVELS.length; i++) {
       if (i > 1) {
         var trail = document.createElement("span");
@@ -183,7 +232,7 @@
   }
 
   function refreshOpen() {
-    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    var playLevel = playLevelNum();
     openKicker.textContent = "مرحلهٔ امروز: " + LEVELS[playLevel - 1].title;
     buildMapRow();
     refreshDeviceBestLine();
@@ -213,7 +262,7 @@
 
   function startSession() {
     clearTimers();
-    state.levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
+    state.levelIndex = playLevelNum() - 1;
     state.plan = isiPlan(level(), state.levelIndex);
     state.planIndex = 0;
     state.omissions = 0;
@@ -355,7 +404,7 @@
     } else {
       finishMsg.textContent = "تمرین تمام شد؛ هر چراغ یک فرصت تازه است.";
     }
-    finishUnlock.hidden = !(pass && progress.unlocked > unlockedBefore);
+    finishUnlock.hidden = !(pass && progress.unlocked > unlockedBefore && progress.unlocked <= ageCap());
     for (i = 0; i < starEls.length; i++) {
       starEls[i].classList.toggle("is-filled", i < stars);
     }

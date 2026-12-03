@@ -18,7 +18,8 @@
     READY_MS: 700,
     PULSE_MS: 240,
     LEVEL_KEY: 'vigilance-fa-level',
-    SESSION_KEY: 'vigilance-fa-last-session'
+    SESSION_KEY: 'vigilance-fa-last-session',
+    AGE_KEY: 'vigilance-fa-age'
   };
 
   var FA = '۰۱۲۳۴۵۶۷۸۹';
@@ -27,6 +28,50 @@
   }
 
   function $(id) { return document.getElementById(id); }
+
+  function readStoredAge() {
+    try {
+      var raw = localStorage.getItem(CFG.AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try { localStorage.setItem(CFG.AGE_KEY, String(age)); } catch (e) { return; }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
+  }
+
+  function ageCap() {
+    if (CHILD_AGE === null) return LEVELS.length;
+    var cap = 1;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) cap = i + 1;
+    }
+    return cap;
+  }
+
+  function playLevelNum() {
+    return Math.min(progress.unlocked, ageCap());
+  }
 
   var el = {
     intro: $('vg-intro'),
@@ -195,7 +240,7 @@
 
   function buildMapRow() {
     while (el.map.firstChild) { el.map.removeChild(el.map.firstChild); }
-    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    var playLevel = playLevelNum();
     for (var i = 1; i <= LEVELS.length; i++) {
       if (i > 1) {
         var trail = document.createElement('span');
@@ -225,7 +270,7 @@
   }
 
   function refreshIntro() {
-    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    var playLevel = playLevelNum();
     el.kicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
     buildMapRow();
     showPanel('intro');
@@ -252,7 +297,7 @@
 
   function startSession() {
     clearTimers();
-    levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
+    levelIndex = playLevelNum() - 1;
     stats = freshStats();
     stats.unlockedBefore = progress.unlocked;
     blocks = buildBlockList(LEVELS[levelIndex]);
@@ -432,7 +477,7 @@
     } else {
       el.endMsg.textContent = 'تمرین تمام شد؛ هر وقت خواستی دوباره نگهبانی کن.';
     }
-    el.endUnlock.hidden = !(pass && progress.unlocked > stats.unlockedBefore);
+    el.endUnlock.hidden = !(pass && progress.unlocked > stats.unlockedBefore && progress.unlocked <= ageCap());
     var starEls = el.endStars.querySelectorAll('.vg-star');
     for (var s = 0; s < starEls.length; s++) {
       starEls[s].classList.toggle('is-filled', s < stars);

@@ -251,6 +251,13 @@ body {
   color: var(--vg-btn-ink);
 }
 
+.vg-dose {
+  margin: 10px 0 0;
+  font-size: clamp(15px, 3.6vw, 18px);
+  line-height: 1.9;
+  color: var(--vg-ink-soft);
+}
+
 .vg-age {
   margin: 8px 0 0;
   font-size: 13px;

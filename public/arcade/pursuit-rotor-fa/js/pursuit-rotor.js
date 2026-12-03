@@ -9,6 +9,7 @@
   var BETWEEN_MS = 900;
   var LS_PREFIX = 'pursuit-rotor-fa-';
   var LEVEL_KEY = LS_PREFIX + 'level';
+  var AGE_KEY = LS_PREFIX + 'age';
 
   var LEVELS = [
     { title: 'دایرهٔ آهسته', kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1, pass: 40, star2: 55, star3: 70, minAge: 4 },
@@ -28,6 +29,54 @@
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
+  }
+
+  function ageCap() {
+    if (CHILD_AGE === null) { return LEVELS.length; }
+    var cap = 1;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return cap;
+  }
+
+  function playLevelNum() {
+    return Math.min(progress.unlocked, ageCap());
   }
 
   function targetAt(cfg, elapsedMs, cx, cy, usableRadius) {
@@ -201,7 +250,7 @@
 
     function buildMapRow() {
       while (levelMap.firstChild) { levelMap.removeChild(levelMap.firstChild); }
-      var playLevel = Math.min(progress.unlocked, LEVELS.length);
+      var playLevel = playLevelNum();
       for (var i = 1; i <= LEVELS.length; i++) {
         if (i > 1) {
           var trail = document.createElement('span');
@@ -231,7 +280,7 @@
     }
 
     function refreshOpen() {
-      var playLevel = Math.min(progress.unlocked, LEVELS.length);
+      var playLevel = playLevelNum();
       openKicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
       buildMapRow();
       showScreen('open');
@@ -409,7 +458,7 @@
       } else {
         finishMsg.textContent = 'تمرین تمام شد؛ هر مسیر یک فرصت تازه است.';
       }
-      finishUnlock.hidden = !(stars > 0 && progress.unlocked > unlockedBefore);
+      finishUnlock.hidden = !(stars > 0 && progress.unlocked > unlockedBefore && progress.unlocked <= ageCap());
       for (i = 0; i < starEls.length; i++) {
         starEls[i].classList.toggle('is-filled', i < stars);
       }
@@ -417,7 +466,7 @@
     }
 
     function startLevel() {
-      levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
+      levelIndex = playLevelNum() - 1;
       results = [];
       roundIdx = 0;
       tracker = createTracker();
