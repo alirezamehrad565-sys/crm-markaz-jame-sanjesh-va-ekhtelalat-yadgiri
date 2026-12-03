@@ -140,5 +140,6 @@
   "0136_library_charge_batch21.sql": "ea494f2d08b0ca5325eb5efdb6f10159e760e6531029cc5593a69f3372e2e399",
   "0137_library_charge_batch22.sql": "0269ac1e9c8e6dcd9c503ab75e48d047d37b401842adb22f9770cf351a190c56",
   "0138_exercise_bank_audience.sql": "10840256bdfce2a9e48bb4b7d1e5d995222dbfd51b91f6fdb49a209cb3ae3c59",
-  "0144_schulte_bank.sql": "e1265d53861921f7b37978c366fe525f7759c4df23d1e60081fcbd5ced94ae03"
+  "0144_schulte_bank.sql": "e1265d53861921f7b37978c366fe525f7759c4df23d1e60081fcbd5ced94ae03",
+  "0145_retire_old_packages.sql": "5ca85334ca9df4ddfc876426a6c77e14f11932452e27bdf7105c0d67fca71871"
 }
