@@ -1,8 +1,3 @@
-// دسته‌بندی ماژول گیم بر پایهٔ دسته‌ها و ماژول‌های رسمی RehaCom (hasomed GmbH)
-// منبع نگاشت: docs/games/PIVOT-REHACOM-CAPTAINSLOG.md — راستی‌آزمایی rehacom.com (۲۰۲۶-۱۲-۰۳)
-// کدهای ماژول (ALTA، WOME و…) همان کدهای رسمی کاتالوگ RehaCom هستند؛ فعالیت‌های
-// «مستقل» (سطح صفر خط تولید کپی-اول) در public/arcade/<slug>/ میزبانی می‌شوند.
-
 export const REHACOM_GROUPS = [
   {
     id: 'attention',
@@ -80,7 +75,6 @@ export const REHACOM_GROUPS = [
 
 export const REHACOM_GROUP_BY_ID = Object.fromEntries(REHACOM_GROUPS.map((g) => [g.id, g]));
 
-// نگاشت شناسهٔ هدف‌های درمانی بانک بازی‌ها به دستهٔ RehaCom
 export const REHACOM_GROUP_BY_GOAL = {
   inhibition: 'attention',
   scan_attention: 'attention',
@@ -96,7 +90,6 @@ export const REHACOM_GROUP_BY_GOAL = {
   adherence: 'family'
 };
 
-// واژگان عنوان هدف → دسته (برای هدف‌هایی که شناسهٔ صریح در نگاشت بالا ندارند)
 const GOAL_TITLE_HINTS = [
   ['حافظه', 'memory'],
   ['توجه', 'attention'],
@@ -110,7 +103,6 @@ const GOAL_TITLE_HINTS = [
   ['دیداری', 'spatial']
 ];
 
-/** شناسهٔ دستهٔ RehaCom برای یک هدف درمانی؛ ناشناخته → null */
 export function rehacomGroupOfGoal(goalId, goalTitle) {
   if (REHACOM_GROUP_BY_GOAL[goalId]) return REHACOM_GROUP_BY_GOAL[goalId];
   const t = goalTitle ?? '';
@@ -120,8 +112,73 @@ export function rehacomGroupOfGoal(goalId, goalTitle) {
   return null;
 }
 
-// فعالیت‌های مستقل (سطح صفر خط تولید کپی-اول — docs/games/PIVOT-REHACOM-CAPTAINSLOG.md بند ۵)
-// سطح صفر: صفحهٔ خودکفا، فارسی/RTL، بدون ثبت نتیجه؛ آمادهٔ اجرای مستقیم روی تبلت درمانگر.
+const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+export function faNum(input) {
+  return String(input).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+}
+
+export const TIER_LABELS = ['بیداری', 'پایدار', 'انتخابی', 'دوگانه'];
+
+export const TIER_STEP_LABELS = TIER_LABELS.map((t, i) => `${t} — گام ${faNum(i + 1)} از ${faNum(TIER_LABELS.length)}`);
+
+export const ROLE_LABELS = { warmup: 'گرم‌کردن', main: 'بلوک اصلی', closing: 'خاتمه‌کننده' };
+
+export const ROLE_RANK = { warmup: 0, main: 1, closing: 2 };
+
+export const AGE_BANDS = [
+  { id: 'all', label: 'همهٔ سن‌ها', min: null, max: null },
+  { id: '۴تا۶', label: `${faNum(4)} تا ${faNum(6)}`, min: 4, max: 6 },
+  { id: '۷تا۹', label: `${faNum(7)} تا ${faNum(9)}`, min: 7, max: 9 },
+  { id: '۱۰تا۱۲', label: `${faNum(10)} تا ${faNum(12)}`, min: 10, max: 12 },
+  { id: '۱۳تا۱۵', label: `${faNum(13)} تا ${faNum(15)}`, min: 13, max: 15 }
+];
+
+export const KIND_TIER_ROLE = {
+  gonogo: { tier: 2, roles: ['warmup', 'main'], group: 'attention' },
+  scan: { tier: 2, roles: ['main'], group: 'attention' },
+  stroop: { tier: 2, roles: ['main'], group: 'attention' },
+  flanker: { tier: 2, roles: ['main'], group: 'attention' },
+  schulte: { tier: 2, roles: ['main'], group: 'attention' },
+  nback: { tier: null, roles: ['main'], group: 'memory' },
+  corsi: { tier: null, roles: ['main'], group: 'memory' },
+  span: { tier: null, roles: ['main'], group: 'memory' },
+  simon: { tier: null, roles: ['main'], group: 'memory' },
+  numline: { tier: null, roles: ['main'], group: 'numeric' },
+  numcompare: { tier: null, roles: ['main'], group: 'numeric' },
+  math_facts: { tier: null, roles: ['main'], group: 'numeric' },
+  pa: { tier: null, roles: ['main'], group: 'reading' },
+  letter_sound: { tier: null, roles: ['main'], group: 'reading' },
+  adherence: { tier: null, roles: ['main'], group: 'family' }
+};
+
+export const KIND_TIER_ROLE_DEFAULT = { tier: null, roles: ['main'], group: null };
+
+export function kindTierRoleOfPkg(pkg) {
+  const missions = Array.isArray(pkg.body?.missions) ? pkg.body.missions : [];
+  const keys = [];
+  for (const m of missions) {
+    if (m?.game) keys.push(m.game);
+    if (Array.isArray(m?.items)) for (const it of m.items) if (it?.type) keys.push(it.type);
+  }
+  const goals = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  keys.push(...goals);
+  for (const k of keys) {
+    if (KIND_TIER_ROLE[k]) return KIND_TIER_ROLE[k];
+  }
+  return KIND_TIER_ROLE_DEFAULT;
+}
+
+export function pkgMatchesKind(pkg, kindRef) {
+  const missions = Array.isArray(pkg.body?.missions) ? pkg.body.missions : [];
+  for (const m of missions) {
+    if (m?.game === kindRef) return true;
+    if (Array.isArray(m?.items)) for (const it of m.items) if (it?.type === kindRef) return true;
+  }
+  const goals = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  return goals.includes(kindRef);
+}
+
 export const ARCADE_GAMES = [
   {
     slug: 'alertness-fa',
@@ -129,7 +186,11 @@ export const ARCADE_GAMES = [
     group: 'attention',
     reha: 'ALTA — بیداری',
     desc: 'نور که روشن شد، در اسرع وقت لمس کن؛ تمرین واکنش ساده با دو دور فاصله‌های متفاوت.',
-    source: 'jspsych (MIT) — پورت پارادایم'
+    source: 'jspsych (MIT) — پورت پارادایم',
+    tier: 0,
+    roles: ['warmup'],
+    ages: { min: 4, max: 15 },
+    minutes: { min: 2, max: 4 }
   },
   {
     slug: 'vigilance-fa',
@@ -137,7 +198,11 @@ export const ARCADE_GAMES = [
     group: 'attention',
     reha: 'SUSA / VIG2 — توجه پایدار',
     desc: 'به همهٔ ستاره‌ها ضربه بزن؛ فقط ستارهٔ خواب‌آلود ۳ را بگذار بخوابد (پارادایم SART).',
-    source: 'پارادایم SART (Robertson 1997) — پورت مفهومی'
+    source: 'پارادایم SART (Robertson 1997) — پورت مفهومی',
+    tier: 1,
+    roles: ['main'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 6, max: 10 }
   },
   {
     slug: 'stop-signal-fa',
@@ -145,7 +210,11 @@ export const ARCADE_GAMES = [
     group: 'executive',
     reha: 'Inhibition — بازداری پاسخ',
     desc: 'جهت حرکت را لمس کن؛ نگاهِ نشان «ایست» باش و لمس را نگه دار؛ نقطهٔ ایست شخصی‌ات بالا می‌رود.',
-    source: 'jspsych-contrib/plugin-stop-signal (MIT)'
+    source: 'jspsych-contrib/plugin-stop-signal (MIT)',
+    tier: null,
+    roles: ['main'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 5, max: 10 }
   },
   {
     slug: 'memory-match-fa',
@@ -153,7 +222,11 @@ export const ARCADE_GAMES = [
     group: 'memory',
     reha: 'GESI — حافظهٔ چهره',
     desc: 'کارت‌ها را برگردان و جفت‌های چهرهٔ همسان را پیدا کن؛ سه سطح با جفت‌های بیشتر.',
-    source: 'JitenRajpurohit/Memory-Matching-Game (MIT)'
+    source: 'JitenRajpurohit/Memory-Matching-Game (MIT)',
+    tier: null,
+    roles: ['main', 'closing'],
+    ages: { min: 4, max: 12 },
+    minutes: { min: 4, max: 8 }
   },
   {
     slug: 'spatial-nback-fa',
@@ -161,7 +234,11 @@ export const ARCADE_GAMES = [
     group: 'memory',
     reha: 'WOME — حافظهٔ فعال',
     desc: 'خانهٔ درخشانِ «ن خانهٔ قبل» را به خاطر بسپار و در لحظهٔ تکرار اعلام کن؛ سطح‌ها با موفقیت بالا می‌روند.',
-    source: 'jspsych-contrib/plugin-spatial-nback (MIT)'
+    source: 'jspsych-contrib/plugin-spatial-nback (MIT)',
+    tier: null,
+    roles: ['main'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 5, max: 10 }
   },
   {
     slug: 'tower-fa',
@@ -169,7 +246,11 @@ export const ARCADE_GAMES = [
     group: 'executive',
     reha: 'Planning — برج لندن',
     desc: 'برج هدف را با کمترین حرکت ممکن بساز؛ هشت مسئله از دو تا پنج حرکت.',
-    source: 'jspsych-contrib/plugin-tower-of-london (MIT)'
+    source: 'jspsych-contrib/plugin-tower-of-london (MIT)',
+    tier: null,
+    roles: ['main'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 5, max: 10 }
   },
   {
     slug: 'trail-fa',
@@ -177,7 +258,11 @@ export const ARCADE_GAMES = [
     group: 'executive',
     reha: 'Trail Making — دنباله‌یابی',
     desc: 'نقاط را به ترتیب به هم برسان و مسیر را کامل کن؛ با ترکیب رقم و حرف سخت‌تر می‌شود.',
-    source: 'jspsych-contrib/plugin-trail-making (MIT)'
+    source: 'jspsych-contrib/plugin-trail-making (MIT)',
+    tier: null,
+    roles: ['main', 'closing'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 4, max: 8 }
   },
   {
     slug: 'tangram-fa',
@@ -185,7 +270,11 @@ export const ARCADE_GAMES = [
     group: 'spatial',
     reha: 'KONS — دیداری‌ساختنی',
     desc: 'هفت قطعهٔ تنگرام را بچرخان و در جای درستشان بنشان تا سیلوئت کامل شود.',
-    source: 'jspsych-contrib/plugin-tangram-game (MIT) — پورت مفهومی'
+    source: 'jspsych-contrib/plugin-tangram-game (MIT) — پورت مفهومی',
+    tier: null,
+    roles: ['main', 'closing'],
+    ages: { min: 6, max: 12 },
+    minutes: { min: 4, max: 8 }
   },
   {
     slug: 'pursuit-rotor-fa',
@@ -193,7 +282,11 @@ export const ARCADE_GAMES = [
     group: 'visualmotor',
     reha: 'Pursuit Rotor — دیداری‌حرکتی',
     desc: 'انگشتت را همراه نورِ در حال چرخش نگه دار؛ مسیر دورها سخت‌تر می‌شود.',
-    source: 'jspsych-contrib/plugin-pursuit-rotor (MIT)'
+    source: 'jspsych-contrib/plugin-pursuit-rotor (MIT)',
+    tier: null,
+    roles: ['closing'],
+    ages: { min: 5, max: 12 },
+    minutes: { min: 2, max: 4 }
   },
   {
     slug: '2048-fa',
@@ -201,6 +294,39 @@ export const ARCADE_GAMES = [
     group: 'numeric',
     reha: 'Logical Reasoning — استدلال',
     desc: 'کاشی‌های هم‌عدد را به هم برسان و کاشی ۲۰۴۸ را بساز؛ با کشیدن انگشت روی صفحه.',
-    source: 'gabrielecirulli/2048 (MIT) — کپی عیناً'
+    source: 'gabrielecirulli/2048 (MIT) — کپی عیناً',
+    tier: null,
+    roles: ['main', 'closing'],
+    ages: { min: 8, max: 15 },
+    minutes: { min: 5, max: 10 }
   }
 ];
+
+export const PATHWAY_SUGGEST = {
+  '۴تا۶': {
+    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
+    main: [{ type: 'arcade', ref: 'memory-match-fa' }, { type: 'kind', ref: 'simon' }, { type: 'kind', ref: 'corsi' }],
+    closing: [{ type: 'arcade', ref: 'pursuit-rotor-fa' }, { type: 'arcade', ref: 'memory-match-fa' }]
+  },
+  '۷تا۹': {
+    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
+    main: [{ type: 'arcade', ref: 'vigilance-fa' }, { type: 'arcade', ref: 'spatial-nback-fa' }, { type: 'arcade', ref: 'trail-fa' }],
+    closing: [{ type: 'arcade', ref: 'pursuit-rotor-fa' }, { type: 'arcade', ref: 'tangram-fa' }]
+  },
+  '۱۰تا۱۲': {
+    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
+    main: [{ type: 'arcade', ref: 'vigilance-fa' }, { type: 'arcade', ref: 'tower-fa' }, { type: 'arcade', ref: 'tangram-fa' }],
+    closing: [{ type: 'arcade', ref: '2048-fa' }, { type: 'arcade', ref: 'tangram-fa' }]
+  },
+  '۱۳تا۱۵': {
+    warmup: [{ type: 'arcade', ref: 'alertness-fa' }, { type: 'kind', ref: 'gonogo' }],
+    main: [{ type: 'arcade', ref: 'spatial-nback-fa' }, { type: 'arcade', ref: 'tower-fa' }, { type: 'arcade', ref: '2048-fa' }],
+    closing: [{ type: 'arcade', ref: '2048-fa' }, { type: 'arcade', ref: 'trail-fa' }]
+  }
+};
+
+export function ageFitsBand(age, band) {
+  if (!band || band.min == null || band.max == null) return true;
+  if (!age || age.min == null || age.max == null) return true;
+  return age.min <= band.max && band.min <= age.max;
+}
