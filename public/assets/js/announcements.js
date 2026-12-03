@@ -33,15 +33,18 @@ export async function initAnnouncementBanners() {
   } catch {
   }
   const syncedIds = new Set();
-  try {
-    const synced = await api.getDetached('/api/internal/sync/announcements');
-    for (const a of synced.data ?? []) {
-      if (Number(a.active) === 1) {
-        items.set(a.id, a);
-        syncedIds.add(a.id);
+  if (globalThis.__TAURI__ === true) {
+    // منبع سوم فقط میز (موتور دسکتاپ) — در وب مسیر داخلی sync فراخوانی نمی‌شود
+    try {
+      const synced = await api.getDetached('/api/internal/sync/announcements');
+      for (const a of synced.data ?? []) {
+        if (Number(a.active) === 1) {
+          items.set(a.id, a);
+          syncedIds.add(a.id);
+        }
       }
+    } catch {
     }
-  } catch {
   }
 
   if (items.size === 0) {

@@ -11,12 +11,10 @@ describe('گیت فرانت rust-f15 — بنر اطلاعیه‌های سینک
   const routes = read('src/internal-sync/routes.ts');
   const service = read('src/internal-sync/service.ts');
 
-  it('منبع سوم در بنرها — فقط میز، نرم در وب، فقط ردیف فعال', () => {
+  it('منبع سوم در بنرها — فقط میز (گیت __TAURI__)، نرم در وب، فقط ردیف فعال', () => {
     expect(banners).toContain("/api/internal/sync/announcements");
     expect(banners).toContain('از مرکز — سینک میز');
-    expect(banners).toContain('Number(a.active) === 1');
-    expect(banners).toContain('const syncedIds = new Set()');
-    expect(banners).toMatch(/const syncedIds = new Set\(\);\s*try \{\s*const synced = await api\.getDetached\('\/api\/internal\/sync\/announcements'\);[\s\S]*?\} catch \{\s*\}/);
+    expect(banners).toMatch(/const syncedIds = new Set\(\);\s*if \(globalThis\.__TAURI__ === true\) \{\s*\/\/[^\n]*\n\s*try \{\s*const synced = await api\.getDetached\('\/api\/internal\/sync\/announcements'\);\s*for \(const a of synced\.data \?\? \[\]\) \{\s*if \(Number\(a\.active\) === 1\) \{[\s\S]*?\} catch \{\s*\}\s*\}/);
   });
 
   it('مسیر سرور پشت گیت میز + سشن کارمند؛ فهرست جدیدترین‌اول با سقف ۵۰', () => {

@@ -49,6 +49,18 @@ function swrAllowed(path) {
   return SWR_BASES.some((b) => p === b || p.startsWith(`${b}/`));
 }
 
+/* سشن مرده (پس از استقرار تازه یا انقضا) → بازگشت یک‌باره به لاگین، نه طوفان ۴۰۱ روی صفحهٔ شکسته */
+let authLostGate = 0;
+function authLostRedirect(path) {
+  if (globalThis.__TAURI__) return;
+  if (path.startsWith('/api/auth/') || path.startsWith('/public/')) return;
+  if (location.hash.startsWith('#/login')) return;
+  if (authLostGate) return;
+  authLostGate = setTimeout(() => { authLostGate = 0; }, 2000);
+  try { sessionStorage.removeItem('cs.loginOk'); } catch {}
+  location.hash = '#/login';
+}
+
 function abortError() {
   const err = new Error('درخواست نما لغو شد');
   err.code = 'ABORTED';
@@ -84,6 +96,7 @@ async function doRequest(method, path, body, signal) {
   }
 
   if (!res.ok) {
+    if (res.status === 401) authLostRedirect(path);
     const err = new Error(payload?.message || ERROR_TEXT[payload?.error] || `خطا (${res.status})`);
     err.status = res.status;
     err.code = payload?.error;
