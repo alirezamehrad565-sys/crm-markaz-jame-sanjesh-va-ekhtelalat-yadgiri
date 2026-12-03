@@ -24510,6 +24510,14 @@ var FLANKER_STAGES = [
     overrides: {}
   }
 ];
+var NBACK_S5_WIDE_46 = {
+  id: "s5w",
+  index: 5,
+  title_fa: "\u0622\u0644\u0628\u0648\u0645 \u0642\u0647\u0631\u0645\u0627\u0646\u06CC",
+  goal_fa: "\u0647\u0645\u0627\u0646 \u062F\u0648\u062A\u0627 \u0639\u0642\u0628\u060C \u0627\u06CC\u0646 \u0628\u0627\u0631 \u0622\u0631\u0627\u0645\u200C\u062A\u0631\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
+  difficulty: 5,
+  overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 350, response_window_ms: 3200 }
+};
 var NBACK_STAGES_4_6 = [
   {
     id: "s1",
@@ -24543,14 +24551,7 @@ var NBACK_STAGES_4_6 = [
     difficulty: 4,
     overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400, response_window_ms: 3400 }
   },
-  {
-    id: "s5",
-    index: 5,
-    title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
-    goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
-    difficulty: 5,
-    overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 350, response_window_ms: 3200 }
-  }
+  NBACK_S5_WIDE_46
 ];
 var NBACK_STAGES_7_12 = [
   {
@@ -24592,10 +24593,11 @@ var NBACK_STAGES_7_12 = [
     goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
     difficulty: 5,
     overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350, response_window_ms: 2800 }
-  }
+  },
+  NBACK_S5_WIDE_46
 ];
 var NBACK_STAGES = { "4-6": NBACK_STAGES_4_6, "7-12": NBACK_STAGES_7_12 };
-var NBACK_STAGE_LEVELS = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 3 };
+var NBACK_STAGE_LEVELS = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 3, s5w: 2 };
 function nbackItemInStage(item, stageId) {
   const level = typeof stageId === "string" ? NBACK_STAGE_LEVELS[stageId] : void 0;
   if (!level) return true;
@@ -26199,7 +26201,7 @@ function nbackSummaryOf(t, zeroDenominator) {
 __name(nbackSummaryOf, "nbackSummaryOf");
 
 // src/domain/games/stages.ts
-var STAGE_RULES_VERSION = "1.9.0";
+var STAGE_RULES_VERSION = "1.9.1";
 var STAGE_TOTAL = 5;
 var STAGE_OVERRIDE_KEYS = [
   "response_window_go_ms",
@@ -26965,7 +26967,7 @@ __name(aggregateActivity, "aggregateActivity");
 function scoreActivityForAge(aggregate, age) {
   const { band, clamped } = bandForAge(age);
   const assumed = age === null || age === void 0 || clamped;
-  const bandScore = compositeScoreOf(aggregate);
+  const bandScore = compositeScoreOf(aggregate, band);
   return {
     ...aggregate,
     band_score: bandScore,
@@ -27014,6 +27016,13 @@ function epsilonForUnit(unit, base) {
   return base;
 }
 __name(epsilonForUnit, "epsilonForUnit");
+function stageShiftOf(current, previous) {
+  if (!current || !previous) return "unknown";
+  if (current.id === previous.id) return "same";
+  if (current.index > previous.index) return "rose";
+  return "fell";
+}
+__name(stageShiftOf, "stageShiftOf");
 function sessionTrendOf(current, previous, epsilon) {
   if (!previous) return [];
   const deltas = [];
@@ -27022,6 +27031,7 @@ function sessionTrendOf(current, previous, epsilon) {
       (p) => p.kind === activity.kind && p.mission_ref === activity.mission_ref
     );
     if (!prev) continue;
+    const difficultyShift = stageShiftOf(activity.stage, prev.stage);
     for (const m of activity.metrics) {
       if (!m.defined || m.value === null) continue;
       const prevMetric = prev.metrics.find((p) => p.metric_id === m.metric_id);
@@ -27035,7 +27045,8 @@ function sessionTrendOf(current, previous, epsilon) {
         previous: prevMetric.value,
         current: m.value,
         change,
-        direction
+        direction,
+        difficulty_shift: difficultyShift
       });
     }
   }
@@ -27146,6 +27157,9 @@ function trendLineFa(delta) {
   const prev = isMs ? faCountOf(delta.previous) : unitValueFa(delta.unit, delta.previous);
   const cur = isMs ? `${faCountOf(delta.current)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647` : unitValueFa(delta.unit, delta.current);
   const diff = Math.abs(delta.change);
+  if (delta.direction === "declined" && delta.difficulty_shift === "rose") {
+    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0634\u0648\u0627\u0631\u062A\u0631\u06CC \u0627\u062C\u0631\u0627 \u0634\u062F\u061B \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.`;
+  }
   if (delta.direction === "stable") {
     return `${delta.title_fa} \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u062B\u0627\u0628\u062A \u0645\u0627\u0646\u062F (${prev} \u0628\u0647 ${cur}).`;
   }
@@ -27164,6 +27178,13 @@ function overallTrendFa(current, previous) {
   const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
   const diff = Math.abs(change);
   if (direction === "stable") return "\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062A\u063A\u06CC\u06CC\u0631";
+  const difficultyRose = current.activities.some((a) => {
+    const prev = previous.activities.find((p) => p.kind === a.kind && p.mission_ref === a.mission_ref);
+    return prev ? stageShiftOf(a.stage, prev.stage) === "rose" : false;
+  });
+  if (direction === "declined" && difficultyRose) {
+    return "\u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u0634\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0628\u06CC\u200C\u0645\u0639\u0646\u0627\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
+  }
   return direction === "improved" ? `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u0628\u0627\u0644\u0627\u062A\u0631` : `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631`;
 }
 __name(overallTrendFa, "overallTrendFa");
@@ -27220,9 +27241,13 @@ var B_SCHULTE_ERRORS_ANCHORS = [
   { raw: 10, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC" }
 ];
 var B_CV_ANCHORS = [
-  { raw: 0.2, score: 90, rationale: "\u0645\u0631\u0632 CV_OK \u062F\u0631 evidence" },
-  { raw: 0.35, score: 75, rationale: "\u0645\u0631\u0632 \u0647\u0634\u062F\u0627\u0631 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u062F\u0631 evidence" },
-  { raw: 0.5, score: 50, rationale: "\u0645\u0631\u0632 CV_WATCH \u062F\u0631 evidence" },
+  { raw: 0.35, score: 90, rationale: "\u0645\u0631\u0632 CV_OK \u062F\u0631 evidence \u2014 \u0647\u0645\u200C\u062A\u0631\u0627\u0632 \u0628\u0627 \u06AF\u06CC\u062A \u06A9\u06CC\u0641\u06CC\u062A \u0634\u0648\u0627\u0647\u062F" },
+  { raw: 0.5, score: 50, rationale: "\u0645\u0631\u0632 CV_WATCH \u062F\u0631 evidence \u2014 \u0645\u0631\u0632 \u0647\u0634\u062F\u0627\u0631 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC" },
+  { raw: 1, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0633\u0646\u06AF\u06CC\u0646" }
+];
+var B_CV_ANCHORS_YOUNG = [
+  { raw: 0.45, score: 90, rationale: "\u0645\u0631\u0632 CV_OK \u0628\u0627\u0646\u062F\u06CC \u06F4 \u062A\u0627 \u06F6 \u2014 RTV \u0645\u062A\u0639\u0627\u0631\u0641 \u06A9\u0648\u062F\u06A9 \u06F4 \u062A\u0627 \u06F9 \u0633\u0627\u0644 (Kofler \u0648 \u0647\u0645\u06A9\u0627\u0631\u0627\u0646\u060C \u06F2\u06F0\u06F1\u06F3)" },
+  { raw: 0.6, score: 50, rationale: "\u0645\u0631\u0632 \u0647\u0634\u062F\u0627\u0631 \u0628\u0627\u0646\u062F\u06CC \u06F4 \u062A\u0627 \u06F6 \u2014 \u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u0628\u0627 CV_WATCH \u062F\u0631 evidence" },
   { raw: 1, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0633\u0646\u06AF\u06CC\u0646" }
 ];
 var C_SPAN_ANCHORS = [
@@ -27405,17 +27430,17 @@ function secondScoreOf(kind, aggregate) {
   return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
 }
 __name(secondScoreOf, "secondScoreOf");
-function stabilityScoreOf(kind, aggregate) {
+function stabilityScoreOf(kind, aggregate, band) {
   const timed = kind === "gonogo" || kind === "stroop" || kind === "flanker" || kind === "nback";
   if (!timed) return null;
   if (aggregate.rt.cv === null || aggregate.rt.count < RESULTS_CV_MIN_RT_COUNT) return null;
-  return piecewiseScoreOf(aggregate.rt.cv, B_CV_ANCHORS);
+  return piecewiseScoreOf(aggregate.rt.cv, band === "4-6" ? B_CV_ANCHORS_YOUNG : B_CV_ANCHORS);
 }
 __name(stabilityScoreOf, "stabilityScoreOf");
-function compositeScoreOf(aggregate) {
+function compositeScoreOf(aggregate, band) {
   const main = mainScoreOf(aggregate.kind, aggregate);
   const second = secondScoreOf(aggregate.kind, aggregate);
-  const stability = stabilityScoreOf(aggregate.kind, aggregate);
+  const stability = stabilityScoreOf(aggregate.kind, aggregate, band);
   const parts = [];
   if (main !== null) parts.push({ w: RESULTS_W_MAIN, v: main });
   if (second !== null) parts.push({ w: RESULTS_W_SECOND, v: second });
