@@ -9,9 +9,12 @@
  *   ماشین وضعیت برگشت (turn 0/1/2)، جلوگیری از لمس پیاپی، مقایسهٔ دو کارتِ
  *   برگشته، برگرداندن کارت‌های ناهمسان پس از تأخیر، علامت‌گذاری جفت‌های
  *   همسان، شمارندهٔ برگشت (moves در مبنا) و بُر زدن فیسر–یتس (عیناً از مبنا).
+ * نردبان سه‌فازی GESI مطابق سند نردبان سختی: فاز یک فقط چهره (سطح ۱ و ۲)،
+ *   فاز دو چهره+نام (سطح ۳ و ۴)، فاز سه چهره+نام+شغل (سطح ۵ و ۶)؛ در فازهای
+ *   دو و سه جفت هر چهره با کارت برچسب فارسی آن ساخته می‌شود.
  * تفاوت‌ها: بدون jQuery، بدون تایمر مرئی، بدون ایموجی (چهره‌های SVG محلی)،
  *   اعداد فارسی با faNum، بهترینِ دستگاه با کلید پیشونددار memory-match-fa-*،
- *   پیام پایان خنثی مثبت، سه سطح ۶/۸/۱۰ جفت.
+ *   پیام پایان خنثی مثبت.
  */
 (function () {
   'use strict';
@@ -98,6 +101,10 @@
     { bg: '#E7F3E7', skin: '#F6D7B8', shade: '#D9A878', hair: '#5A4632', style: 'fringe', hat: '#E09A54', hatDark: '#C4823F', beanie: true, freckles: true },
     { bg: '#EFE9DC', skin: '#D9A066', shade: '#B9834B', hair: '#2E2A28', hairDark: '#4A423E', style: 'short', mustache: true, mustacheColor: '#2E2A28' }
   ];
+
+  /* نام و شغل هر چهره برای فازهای دو و سه نردبان GESI */
+  var NAMES = ['پویا', 'شیرین', 'سامان', 'مهتاب', 'کاوه', 'گلنار', 'بهرام', 'پرستو', 'جمشید', 'شیدا', 'بردیا', 'هومن'];
+  var JOBS = ['نقاش', 'معلم', 'خلبان', 'پزشک', 'نانوا', 'گل‌فروش', 'نجار', 'خیاط', 'باغبان', 'کتاب‌دار', 'آشپز', 'ماهیگیر'];
 
   function faceSVG(f) {
     var parts = [];
@@ -187,13 +194,32 @@
       '</svg>';
   }
 
-  /* ---------- پیکربندی سطوح ---------- */
+  /* کارت برچسب (فازهای دو و سه): نام و در فاز سه، شغل هم روی کارت می‌آید */
+  function labelCardHTML(faceIndex, withJob) {
+    var jobLine = withJob
+      ? '<span class="label-job">' + JOBS[faceIndex] + '</span>'
+      : '';
+    return '<span class="label-face">' +
+      '<span class="label-name">' + NAMES[faceIndex] + '</span>' +
+      jobLine +
+      '</span>';
+  }
+
+  /* ---------- پیکربندی سطوح (نردبان سه‌فازی GESI) ---------- */
+
+  var PHASE_FA = { 1: 'فقط چهره', 2: 'چهره و نام', 3: 'چهره، نام و شغل' };
 
   var LEVELS = [
-    { pairs: 6, cols: 4 },
-    { pairs: 8, cols: 4 },
-    { pairs: 10, cols: 5 }
+    { phase: 1, pairs: 6, cols: 4, title: 'چهره‌های اول' },
+    { phase: 1, pairs: 8, cols: 4, title: 'چهره‌های بیشتر' },
+    { phase: 2, pairs: 6, cols: 4, title: 'چهره و نام' },
+    { phase: 2, pairs: 8, cols: 4, title: 'نام‌های بیشتر' },
+    { phase: 3, pairs: 6, cols: 4, title: 'چهره، نام و شغل' },
+    { phase: 3, pairs: 8, cols: 4, title: 'شغل‌ها و نام‌ها' }
   ];
+
+  var LEVEL_COUNT = LEVELS.length;
+  var PROGRESS_KEY = 'level'; /* با پیشوند NS → memory-match-fa-level */
 
   /* ---------- وضعیت بازی (پورت ماشین وضعیت gameScript.js) ---------- */
 
@@ -201,7 +227,7 @@
     level: 0,
     turn: 0,          /* ۰: بی‌کار، ۱: یک کارت برگشته، ۲: دو کارت در جریان */
     firstCard: null,
-    firstFace: null,
+    firstPair: null,
     pairsLeft: 0,
     flips: 0,
     timers: []
@@ -223,26 +249,83 @@
     return items;
   }
 
+  /* ---------- نقشهٔ مراحل (نقطه‌های پیشرفت) ---------- */
+
+  function renderDots() {
+    var rows = [byId('mm-dots'), byId('mm-end-dots')];
+    for (var r = 0; r < rows.length; r++) {
+      if (!rows[r]) continue;
+      rows[r].innerHTML = '';
+      for (var i = 0; i < LEVEL_COUNT; i++) {
+        var dot = document.createElement('span');
+        dot.className = 'map-dot';
+        var done = Number(storeGet(PROGRESS_KEY) || 0);
+        if (i < done) {
+          dot.classList.add('map-dot--done');
+        } else if (i === Math.min(done, LEVEL_COUNT - 1)) {
+          dot.classList.add('map-dot--cur');
+        } else {
+          dot.classList.add('map-dot--lock');
+        }
+        dot.textContent = faNum(i + 1);
+        rows[r].appendChild(dot);
+      }
+    }
+    var sr = byId('dots-sr');
+    if (sr) {
+      var done2 = Number(storeGet(PROGRESS_KEY) || 0);
+      sr.textContent = 'مرحلهٔ ' +
+        faNum(Math.min(done2, LEVEL_COUNT - 1) + 1) +
+        ' از ' + faNum(LEVEL_COUNT);
+    }
+  }
+
+  function progressDone() {
+    return Number(storeGet(PROGRESS_KEY) || 0);
+  }
+
+  /* ---------- ساخت تخته ---------- */
+
+  function makeCard(pairId, kind, innerHTML, ariaLabel) {
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.dataset.pair = String(pairId);
+    card.dataset.kind = kind;
+    card.setAttribute('aria-label', ariaLabel);
+    card.innerHTML =
+      '<span class="card-inner">' +
+      '<span class="card-face card-hidden">' + cardBackSVG() + '</span>' +
+      '<span class="card-face card-shown">' + innerHTML + '</span>' +
+      '</span>';
+    card.addEventListener('click', function () { onCardTap(card); });
+    return card;
+  }
+
   function buildBoard(level) {
     var board = byId('board');
     board.innerHTML = '';
     board.setAttribute('data-cols', String(level.cols));
 
     var picked = shuffle(FACES.map(function (f, i) { return i; })).slice(0, level.pairs);
-    var deck = shuffle(picked.concat(picked));
+    var deck = [];
 
-    deck.forEach(function (faceIndex) {
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'card';
-      card.dataset.face = String(faceIndex);
-      card.setAttribute('aria-label', 'کارت پوشیده');
-      card.innerHTML =
-        '<span class="card-inner">' +
-        '<span class="card-face card-hidden">' + cardBackSVG() + '</span>' +
-        '<span class="card-face card-shown">' + faceSVG(FACES[faceIndex]) + '</span>' +
-        '</span>';
-      card.addEventListener('click', function () { onCardTap(card); });
+    if (level.phase === 1) {
+      /* فاز یک: جفت دو کارتِ چهرهٔ یکسان */
+      picked.forEach(function (faceIndex) {
+        var faceHTML = faceSVG(FACES[faceIndex]);
+        deck.push(makeCard(faceIndex, 'face', faceHTML, 'کارت چهره'));
+        deck.push(makeCard(faceIndex, 'face', faceHTML, 'کارت چهره'));
+      });
+    } else {
+      /* فازهای دو و سه: جفتِ چهره با کارت نام (و در فاز سه، شغل) */
+      picked.forEach(function (faceIndex) {
+        deck.push(makeCard(faceIndex, 'face', faceSVG(FACES[faceIndex]), 'کارت چهره'));
+        deck.push(makeCard(faceIndex, 'label', labelCardHTML(faceIndex, level.phase === 3), 'کارت نام'));
+      });
+    }
+
+    shuffle(deck).forEach(function (card) {
       board.appendChild(card);
     });
   }
@@ -253,20 +336,20 @@
     if (card.classList.contains('matched') || card === state.firstCard) return;
 
     card.classList.add('flipped');
-    card.setAttribute('aria-label', 'چهرهٔ پیدای کارت');
+    card.setAttribute('aria-label', card.dataset.kind === 'label' ? 'کارت نام پیدای کارت' : 'چهرهٔ پیدای کارت');
 
     if (state.turn === 0) {
       state.turn = 1;
       state.firstCard = card;
-      state.firstFace = card.dataset.face;
+      state.firstPair = card.dataset.pair;
       return;
     }
 
-    /* برگشت دوم: مقایسه */
+    /* برگشت دوم: مقایسهٔ شناسهٔ جفت */
     state.turn = 2;
     var first = state.firstCard;
 
-    if (state.firstFace === card.dataset.face) {
+    if (state.firstPair === card.dataset.pair) {
       state.pairsLeft--;
       first.classList.add('matched');
       card.classList.add('matched');
@@ -276,15 +359,15 @@
       state.timers.push(setTimeout(function () {
         first.classList.remove('flipped');
         card.classList.remove('flipped');
-        first.setAttribute('aria-label', 'کارت پوشیده');
-        card.setAttribute('aria-label', 'کارت پوشیده');
+        first.setAttribute('aria-label', first.dataset.kind === 'label' ? 'کارت نام پوشیده' : 'کارت پوشیده');
+        card.setAttribute('aria-label', card.dataset.kind === 'label' ? 'کارت نام پوشیده' : 'کارت پوشیده');
       }, 750));
     }
 
     state.timers.push(setTimeout(function () {
       state.turn = 0;
       state.firstCard = null;
-      state.firstFace = null;
+      state.firstPair = null;
       state.flips++;
       renderFlips();
       if (state.pairsLeft === 0) endGame();
@@ -296,7 +379,7 @@
   }
 
   function bestKey(levelIndex) {
-    return 'best-flips-' + LEVELS[levelIndex].pairs;
+    return 'best-flips-' + levelIndex;
   }
 
   function showBest(levelIndex) {
@@ -310,20 +393,30 @@
     chip.textContent = 'بهترین این دستگاه: ' + faNum(raw) + ' برگشت';
   }
 
+  function updateChips() {
+    var level = LEVELS[state.level];
+    byId('level-chip').hidden = false;
+    byId('flips-chip').hidden = false;
+    byId('level-chip').textContent =
+      'مرحلهٔ ' + faNum(state.level + 1) + ' از ' + faNum(LEVEL_COUNT) +
+      ' — ' + level.title + ' (' + PHASE_FA[level.phase] + ')';
+  }
+
   function startLevel(levelIndex) {
     clearTimers();
     var level = LEVELS[levelIndex];
     state.level = levelIndex;
     state.turn = 0;
     state.firstCard = null;
-    state.firstFace = null;
+    state.firstPair = null;
     state.pairsLeft = level.pairs;
     state.flips = 0;
     state.timers = [];
     renderFlips();
+    updateChips();
     showBest(levelIndex);
     buildBoard(level);
-    byId('panel-level').hidden = true;
+    byId('panel-open').hidden = true;
     byId('panel-end').hidden = true;
     byId('panel-board').hidden = false;
   }
@@ -335,32 +428,45 @@
     var isNewBest = previous === null || state.flips < previous;
     if (isNewBest) storeSet(key, state.flips);
 
+    var done = progressDone();
+    if (state.level + 1 > done) {
+      storeSet(PROGRESS_KEY, String(state.level + 1));
+    }
+    renderDots();
+
     var currentBest = storeGet(key);
     var text = 'تعداد برگشت: ' + faNum(state.flips) +
       ' — بهترین این دستگاه: ' + faNum(currentBest) + ' برگشت';
-    if (isNewBest && previous !== null) text += ' — رکورد تازه';
     byId('end-stats').textContent = text;
 
+    var isLast = state.level + 1 >= LEVEL_COUNT;
+    byId('next-btn').hidden = isLast;
+    byId('end-title').textContent = isLast ? 'هر ' + faNum(LEVEL_COUNT) + ' مرحله کامل شد!' : 'همهٔ جفت‌ها پیدا شد!';
     byId('panel-board').hidden = true;
     byId('panel-end').hidden = false;
+  }
+
+  function openGame() {
+    renderDots();
+    byId('panel-end').hidden = true;
+    byId('panel-board').hidden = true;
+    byId('panel-open').hidden = false;
   }
 
   /* ---------- راه‌اندازی ---------- */
 
   function init() {
-    Array.prototype.forEach.call(document.querySelectorAll('.level-btn'), function (btn) {
-      btn.addEventListener('click', function () {
-        startLevel(Number(btn.dataset.level));
-      });
+    byId('start-btn').addEventListener('click', function () {
+      startLevel(Math.min(progressDone(), LEVEL_COUNT - 1));
+    });
+    byId('next-btn').addEventListener('click', function () {
+      startLevel(state.level + 1);
     });
     byId('again-btn').addEventListener('click', function () {
       startLevel(state.level);
     });
-    byId('pick-btn').addEventListener('click', function () {
-      byId('panel-board').hidden = true;
-      byId('panel-end').hidden = true;
-      byId('panel-level').hidden = false;
-    });
+    byId('map-btn').addEventListener('click', openGame);
+    renderDots();
   }
 
   if (document.readyState === 'loading') {

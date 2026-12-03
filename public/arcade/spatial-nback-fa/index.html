@@ -12,17 +12,30 @@
 <body>
   <div class="container">
 
-    <header>
-      <h1>ن‌پشت فضایی</h1>
-    </header>
-
-    <section class="panel" id="panel-intro">
-      <h2>چطور بازی کنیم؟</h2>
-      <p>خانه‌های جدول یکی‌یکی روشن می‌شوند. اگر خانه‌ای که روشن شده، همان خانه‌ای بود که چند آزمون پیش‌تر روشن شده بود، دکمهٔ بزرگ «همسان بود» را لمس کن. اگر نبود، فقط نگاه کن و صبر کن.</p>
-      <p>اول با <strong>تمرین یک‌پشتی</strong> شروع می‌کنیم: در تمرین، «چند آزمون پیش‌تر» یعنی همان آزمونِ درست پیش از این. بعد از تمرین، در بازی اصلی «چند آزمون پیش‌تر» یعنی دو آزمون پیش‌تر و اگر خوب بروی، سه آزمون پیش‌تر.</p>
-      <p id="intro-best" hidden></p>
+    <section class="panel open-panel" id="panel-intro">
+      <div class="open-hero" aria-hidden="true">
+        <svg viewBox="0 0 120 120" focusable="false">
+          <rect x="8" y="8" width="104" height="104" rx="14" fill="#F0ECE3"></rect>
+          <rect x="16" y="16" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="47" y="16" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="78" y="16" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="16" y="47" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="47" y="47" width="26" height="26" rx="7" fill="#F2C879" stroke="#D89428" stroke-width="2"></rect>
+          <rect x="78" y="47" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="16" y="78" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="47" y="78" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+          <rect x="78" y="78" width="26" height="26" rx="7" fill="#F7F3EA"></rect>
+        </svg>
+      </div>
+      <p class="open-kicker">مرحلهٔ امروز</p>
+      <h2 class="open-title">ن‌پشت فضایی</h2>
+      <p class="open-hint">خانه‌های جدول یکی‌یکی روشن می‌شوند. اگر خانه‌ای که روشن شده، همان خانه‌ای بود که چند آزمون پیش‌تر روشن شده بود، دکمهٔ بزرگ «همسان بود» را لمس کن. اگر نبود، فقط نگاه کن و صبر کن.</p>
+      <p class="open-hint">اول با یک‌پشتی شروع می‌کنیم؛ در سطح‌های بالاتر، «چند آزمون پیش‌تر» دو و بعد سه می‌شود و دنباله‌ها کمی بلندتر و تندتر می‌شوند. دو مرحلهٔ آخر بعد از تسلط بر مرحلهٔ چهارم باز می‌شود.</p>
+      <p id="intro-best" class="summary-best" hidden></p>
+      <div class="map-dots" id="nback-dots" aria-hidden="true"></div>
+      <span class="dots-sr" id="dots-sr"></span>
       <div class="actions">
-        <button type="button" class="btn primary" id="start-practice-btn">شروع تمرین</button>
+        <button type="button" class="btn primary start-btn" id="start-btn">شروع کن</button>
       </div>
     </section>
 
@@ -46,7 +59,14 @@
 
     <section class="panel" id="panel-summary" hidden>
       <h2>خلاصهٔ نشست</h2>
+      <div class="finish-stars" id="summary-stars" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="star"><path d="M12 2 L14.5 8.6 L21.5 8.9 L16 13.3 L17.9 20.1 L12 16.2 L6.1 20.1 L8 13.3 L2.5 8.9 L9.5 8.6 Z"></path></svg>
+        <svg viewBox="0 0 24 24" class="star star--big"><path d="M12 2 L14.5 8.6 L21.5 8.9 L16 13.3 L17.9 20.1 L12 16.2 L6.1 20.1 L8 13.3 L2.5 8.9 L9.5 8.6 Z"></path></svg>
+        <svg viewBox="0 0 24 24" class="star"><path d="M12 2 L14.5 8.6 L21.5 8.9 L16 13.3 L17.9 20.1 L12 16.2 L6.1 20.1 L8 13.3 L2.5 8.9 L9.5 8.6 Z"></path></svg>
+      </div>
+      <p class="finish-msg" id="summary-msg" hidden>تمام شد؛ کاری که کردی خوب بود.</p>
       <div id="summary-lines"></div>
+      <div class="map-dots" id="nback-end-dots" aria-hidden="true"></div>
       <div class="actions">
         <button type="button" class="btn primary" id="again-btn">دوباره</button>
       </div>
@@ -56,7 +76,7 @@
       <p>
         این صفحه، معادل ماژول «حافظهٔ فعال» (WOME) در RehaCom است؛ ساختار آزمون (شبکهٔ فضایی، زمان نمایش و فاصلهٔ بین محرکی، پاسخ «همسان/ناهمسان») از پلاگین متن‌باز
         <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-spatial-nback" target="_blank" rel="noopener">plugin-spatial-nback</a>
-        در مخزن jspsych-contrib (لایسنس MIT؛ نسخهٔ ۱٫۱٫۰) الگو گرفته و دنبالهٔ محرک‌ها بر پایهٔ پارادایم n-back فضایی (Kane و همکاران، ۲۰۰۷) ساخته می‌شود. هیچ اطلاعاتی به بیرون فرستاده نمی‌شود.
+        در مخزن jspsych-contrib (لایسنس MIT؛ نسخهٔ ۱٫۱٫۰) الگو گرفته و دنبالهٔ محرک‌ها بر پایهٔ پارادایم n-back فضایی (Kane و همکاران، ۲۰۰۷) ساخته می‌شود. نردبان شش‌سطحی با بار حافظهٔ یک تا سه مطابق سند نردبان سختی است و سقف بار دو برای باند سنی ۴ تا ۶ سال با گذر تدریجی سطوح رعایت می‌شود. هیچ اطلاعاتی به بیرون فرستاده نمی‌شود.
       </p>
     </footer>
 

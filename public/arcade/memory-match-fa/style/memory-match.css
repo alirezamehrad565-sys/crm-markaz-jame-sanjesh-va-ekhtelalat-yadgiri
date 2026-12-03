@@ -253,6 +253,208 @@ footer a {
   color: #0D72A8;
 }
 
+/* ---------- کارت برچسب (فازهای دو و سه) ---------- */
+
+.label-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  background: #FDF8EC;
+  padding: 10px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.label-name {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #171B20;
+}
+
+.label-job {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #575F66;
+  border-top: 2px solid #E3D7C2;
+  padding-top: 6px;
+}
+
+/* ---------- کارت آغاز و نقشهٔ مراحل (پوستهٔ کودک) ---------- */
+
+.open-panel {
+  text-align: center;
+}
+
+.open-hero {
+  display: flex;
+  justify-content: center;
+}
+
+.open-hero svg {
+  width: clamp(110px, 24vmin, 150px);
+  height: auto;
+}
+
+.open-kicker {
+  display: inline-block;
+  margin: 10px 0 2px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: #F7E9CC;
+  border: 1px solid #D89428;
+  color: #96660A;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.open-title {
+  margin: 6px 0 4px;
+}
+
+.open-hint {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.map-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.map-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.map-dot--done {
+  background: #D89428;
+  border: 3px solid #153E50;
+  color: #153E50;
+}
+
+.map-dot--cur {
+  background: #438C89;
+  border: 3px solid #153E50;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(67, 140, 137, 0.25);
+}
+
+.map-dot--lock {
+  background: #F0ECE3;
+  border: 2px dashed #A9B4AC;
+  color: rgba(21, 62, 80, 0.55);
+}
+
+.dots-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.start-btn {
+  min-width: 170px;
+  min-height: 56px;
+}
+
+.finish-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.star {
+  width: 34px;
+  height: 34px;
+}
+
+.star--big {
+  width: 44px;
+  height: 44px;
+}
+
+.star path {
+  fill: #D89428;
+  stroke: #153E50;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.finish-msg {
+  font-weight: 700;
+  color: #171B20;
+}
+
+/* ---------- چیدمان افقی و عمودی ---------- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .open-hero svg {
+    width: 96px;
+  }
+
+  .open-kicker {
+    margin: 6px 0 0;
+  }
+
+  .open-title {
+    font-size: 1.2rem;
+    margin: 4px 0 2px;
+  }
+
+  .open-hint {
+    font-size: 0.95rem;
+    margin: 4px auto;
+  }
+
+  .map-dots {
+    margin: 8px 0 2px;
+  }
+
+  .start-btn {
+    min-height: 52px;
+  }
+
+  .board[data-cols="4"] {
+    grid-template-columns: repeat(4, minmax(84px, 104px));
+  }
+}
+
+@media (max-width: 480px) {
+  .map-dot {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .label-name {
+    font-size: 1.2rem;
+  }
+
+  .label-job {
+    font-size: 0.95rem;
+  }
+}
+
 /* ---------- احترام به کاهش حرکت ---------- */
 
 @media (prefers-reduced-motion: reduce) {
