@@ -1,6 +1,7 @@
 import { APP_VERSION } from '@core/version';
 import { safeJsonEmbed } from '@core/shared/csp';
 import { GAME_KIND_IDS } from './registry';
+import { STAGE_TOTAL } from './stages';
 import type { PublicStateView, PreviewStateView } from './types';
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
@@ -39,6 +40,42 @@ function kindFig(kind: unknown): string {
   return '<svg class="play-kindfig" viewBox="0 0 120 124" aria-hidden="true">' + body + '</svg>';
 }
 
+function heroFig(kind: unknown): string {
+  return `<div class="play-hero" id="play-hero" hidden aria-hidden="true"><div class="play-hero__halo"></div>${kindFig(kind)}</div>`;
+}
+
+function stageDotsHtml(index: number, total: number): string {
+  if (!Number.isFinite(index) || !Number.isFinite(total) || total < 1) return '';
+  const cur = Math.min(Math.max(Math.trunc(index), 1), Math.trunc(total));
+  const dots = Array.from({ length: Math.trunc(total) }, (_, i) => {
+    const n = i + 1;
+    const cls = n < cur ? 'play-dots__dot play-dots__dot--done'
+      : n === cur ? 'play-dots__dot play-dots__dot--cur'
+        : 'play-dots__dot play-dots__dot--todo';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">مرحلهٔ ${faNum(cur)} از ${faNum(Math.trunc(total))}</span>`;
+}
+
+const MAP_STAR_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
+
+function stageMapHtml(index: number, passed: boolean): string {
+  const total = STAGE_TOTAL;
+  const cur = Math.min(Math.max(Math.trunc(index), 1), total);
+  const doneUpto = passed ? cur : cur - 1;
+  const nodes: string[] = [];
+  for (let n = 1; n <= total; n++) {
+    if (n <= doneUpto) {
+      nodes.push(`<span class="play-map__node play-map__node--done"><svg class="play-map__glyph play-map__glyph--full" viewBox="0 0 120 124" aria-hidden="true"><path d="${MAP_STAR_D}"/></svg></span>`);
+    } else if (n === cur && !passed) {
+      nodes.push(`<span class="play-map__node play-map__node--cur"><svg class="play-map__glyph play-map__glyph--hollow" viewBox="0 0 120 124" aria-hidden="true"><path d="${MAP_STAR_D}"/></svg></span>`);
+    } else {
+      nodes.push('<span class="play-map__node play-map__node--lock"><span class="play-map__glyph play-map__glyph--dot"></span></span>');
+    }
+  }
+  return `<div class="play-map"><div class="play-map__cap">مسیر مراحل امروز</div><div class="play-map__row" aria-hidden="true">${nodes.join('<span class="play-map__trail"></span>')}</div></div>`;
+}
+
 function page(model: PublicStateView, token: string, body: string): string {
   return `<!doctype html>
 <html lang="fa" dir="rtl">
@@ -74,8 +111,12 @@ function page(model: PublicStateView, token: string, body: string): string {
     .stage-done__stars svg.star--lit { animation: star-pop .5s cubic-bezier(.34,1.56,.64,1) backwards; }
     .stage-done__stars svg.star--lit:nth-child(2) { animation-delay: .14s; }
     .stage-done__stars svg.star--lit:nth-child(3) { animation-delay: .28s; }
+    .play-map__node--cur { animation: map-pulse 1.8s ease-in-out infinite; }
+    .play-cheer { animation: cheer-pop .6s ease-out forwards; }
   }
   @keyframes star-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes map-pulse { 0%, 100% { box-shadow: 0 0 0 5px rgba(67, 140, 137, .25); } 50% { box-shadow: 0 0 0 10px var(--p-glow, #FFE2A8); } }
+  @keyframes cheer-pop { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.55); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -119,7 +160,8 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
       data-title="${esc(model.missionTitle || '')}"
       data-hint="${esc(hint)}" data-resume="${esc(resume)}"${stageAttr}
       data-protocol="${esc(protocol)}">
-      <div class="play-progress" aria-hidden="true"><div class="play-progress__bar" id="play-bar"></div></div>
+      ${model.playStage ? stageDotsHtml(model.playStage.index, model.playStage.total) : ''}
+      ${heroFig(model.playGame)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
       <div class="play-basket" id="play-basket" aria-hidden="true">
@@ -135,18 +177,20 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   if (model.state === 'child_done') {
     const r = model.playStageResult;
     const STAR_PATH_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
-    const stageCard = r ? `<div class="stage-done">
-      <div class="stage-done__badge">مرحلهٔ ${faNum(r.index)} — ${esc(r.title_fa)}</div>
+    const stageCard = r ? `<div class="stage-done play-endcard">
+      <div class="stage-done__badge play-endcard__title">مرحلهٔ ${faNum(r.index)} — ${esc(r.title_fa)}</div>
       <div class="stage-done__stars" role="img" aria-label="${faNum(r.stars)} ستاره از ${faNum(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? ' star--lit' : ''}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join('')}
       </div>
-      <p class="muted">${r.passed ? 'این مرحله را کامل کردی!' : 'تمرین خوبی بود؛ دوباره بهش می‌رسیم.'}</p>
+      <p class="muted${r.passed ? ' play-endcard__note--ok' : ''}">${r.passed ? 'این مرحله را کامل کردی!' : 'تمرین خوبی بود؛ دوباره بهش می‌رسیم.'}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">مرحلهٔ بعدی: ${esc(r.next_title_fa)} — فردا منتظرت است.</p>` : ''}
-      ${r.stars_total > 0 ? `<p class="muted">مجموع ستاره‌های تو: ${faNum(r.stars_total)}</p>` : ''}
+      ${r.stars_total > 0 ? `<p class="play-endcard__total">مجموع ستاره‌های تو: ${faNum(r.stars_total)}</p>` : ''}
+      ${stageMapHtml(r.index, r.passed)}
     </div>` : '';
     return page(model, token, `<div class="card"><h1>امروز تمام شد!</h1>${stageCard}
       <p class="muted">گوشی را به مامان بده.</p>
-      <button id="btn-gate-open" type="button">من مامان هستم</button></div>`);
+      <button id="btn-gate-open" type="button">من مامان هستم</button></div>`
+      + `<link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />`);
   }
 
   if (model.state === 'parent_gate') {
@@ -193,7 +237,7 @@ export function renderPreviewPage(state: PreviewStateView | null, token: string)
       data-title="${esc(state.missionTitle)}"
       data-hint="${esc(hint)}"
       data-protocol="${esc(protocol)}">
-      <div class="play-progress" aria-hidden="true"><div class="play-progress__bar" id="play-bar"></div></div>
+      ${heroFig(state.game)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
       <div class="play-basket" id="play-basket" aria-hidden="true">

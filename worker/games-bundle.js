@@ -28210,6 +28210,39 @@ function kindFig(kind) {
   return '<svg class="play-kindfig" viewBox="0 0 120 124" aria-hidden="true">' + body + "</svg>";
 }
 __name(kindFig, "kindFig");
+function heroFig(kind) {
+  return `<div class="play-hero" id="play-hero" hidden aria-hidden="true"><div class="play-hero__halo"></div>${kindFig(kind)}</div>`;
+}
+__name(heroFig, "heroFig");
+function stageDotsHtml(index, total) {
+  if (!Number.isFinite(index) || !Number.isFinite(total) || total < 1) return "";
+  const cur = Math.min(Math.max(Math.trunc(index), 1), Math.trunc(total));
+  const dots = Array.from({ length: Math.trunc(total) }, (_, i) => {
+    const n = i + 1;
+    const cls = n < cur ? "play-dots__dot play-dots__dot--done" : n === cur ? "play-dots__dot play-dots__dot--cur" : "play-dots__dot play-dots__dot--todo";
+    return `<span class="${cls}"></span>`;
+  }).join("");
+  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum(cur)} \u0627\u0632 ${faNum(Math.trunc(total))}</span>`;
+}
+__name(stageDotsHtml, "stageDotsHtml");
+var MAP_STAR_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
+function stageMapHtml(index, passed) {
+  const total = STAGE_TOTAL;
+  const cur = Math.min(Math.max(Math.trunc(index), 1), total);
+  const doneUpto = passed ? cur : cur - 1;
+  const nodes = [];
+  for (let n = 1; n <= total; n++) {
+    if (n <= doneUpto) {
+      nodes.push(`<span class="play-map__node play-map__node--done"><svg class="play-map__glyph play-map__glyph--full" viewBox="0 0 120 124" aria-hidden="true"><path d="${MAP_STAR_D}"/></svg></span>`);
+    } else if (n === cur && !passed) {
+      nodes.push(`<span class="play-map__node play-map__node--cur"><svg class="play-map__glyph play-map__glyph--hollow" viewBox="0 0 120 124" aria-hidden="true"><path d="${MAP_STAR_D}"/></svg></span>`);
+    } else {
+      nodes.push('<span class="play-map__node play-map__node--lock"><span class="play-map__glyph play-map__glyph--dot"></span></span>');
+    }
+  }
+  return `<div class="play-map"><div class="play-map__cap">\u0645\u0633\u06CC\u0631 \u0645\u0631\u0627\u062D\u0644 \u0627\u0645\u0631\u0648\u0632</div><div class="play-map__row" aria-hidden="true">${nodes.join('<span class="play-map__trail"></span>')}</div></div>`;
+}
+__name(stageMapHtml, "stageMapHtml");
 function page(model, token, body) {
   return `<!doctype html>
 <html lang="fa" dir="rtl">
@@ -28245,8 +28278,12 @@ function page(model, token, body) {
     .stage-done__stars svg.star--lit { animation: star-pop .5s cubic-bezier(.34,1.56,.64,1) backwards; }
     .stage-done__stars svg.star--lit:nth-child(2) { animation-delay: .14s; }
     .stage-done__stars svg.star--lit:nth-child(3) { animation-delay: .28s; }
+    .play-map__node--cur { animation: map-pulse 1.8s ease-in-out infinite; }
+    .play-cheer { animation: cheer-pop .6s ease-out forwards; }
   }
   @keyframes star-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes map-pulse { 0%, 100% { box-shadow: 0 0 0 5px rgba(67, 140, 137, .25); } 50% { box-shadow: 0 0 0 10px var(--p-glow, #FFE2A8); } }
+  @keyframes cheer-pop { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.55); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -28283,7 +28320,8 @@ function renderGamesPage(model, token) {
       data-title="${esc2(model.missionTitle || "")}"
       data-hint="${esc2(hint)}" data-resume="${esc2(resume)}"${stageAttr}
       data-protocol="${esc2(protocol)}">
-      <div class="play-progress" aria-hidden="true"><div class="play-progress__bar" id="play-bar"></div></div>
+      ${model.playStage ? stageDotsHtml(model.playStage.index, model.playStage.total) : ""}
+      ${heroFig(model.playGame)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
       <div class="play-basket" id="play-basket" aria-hidden="true">
@@ -28298,18 +28336,19 @@ function renderGamesPage(model, token) {
   if (model.state === "child_done") {
     const r = model.playStageResult;
     const STAR_PATH_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
-    const stageCard = r ? `<div class="stage-done">
-      <div class="stage-done__badge">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum(r.index)} \u2014 ${esc2(r.title_fa)}</div>
+    const stageCard = r ? `<div class="stage-done play-endcard">
+      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum(r.index)} \u2014 ${esc2(r.title_fa)}</div>
       <div class="stage-done__stars" role="img" aria-label="${faNum(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? " star--lit" : ""}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join("")}
       </div>
-      <p class="muted">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
+      <p class="muted${r.passed ? " play-endcard__note--ok" : ""}">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">\u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0639\u062F\u06CC: ${esc2(r.next_title_fa)} \u2014 \u0641\u0631\u062F\u0627 \u0645\u0646\u062A\u0638\u0631\u062A \u0627\u0633\u062A.</p>` : ""}
-      ${r.stars_total > 0 ? `<p class="muted">\u0645\u062C\u0645\u0648\u0639 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627\u06CC \u062A\u0648: ${faNum(r.stars_total)}</p>` : ""}
+      ${r.stars_total > 0 ? `<p class="play-endcard__total">\u0645\u062C\u0645\u0648\u0639 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627\u06CC \u062A\u0648: ${faNum(r.stars_total)}</p>` : ""}
+      ${stageMapHtml(r.index, r.passed)}
     </div>` : "";
     return page(model, token, `<div class="card"><h1>\u0627\u0645\u0631\u0648\u0632 \u062A\u0645\u0627\u0645 \u0634\u062F!</h1>${stageCard}
       <p class="muted">\u06AF\u0648\u0634\u06CC \u0631\u0627 \u0628\u0647 \u0645\u0627\u0645\u0627\u0646 \u0628\u062F\u0647.</p>
-      <button id="btn-gate-open" type="button">\u0645\u0646 \u0645\u0627\u0645\u0627\u0646 \u0647\u0633\u062A\u0645</button></div>`);
+      <button id="btn-gate-open" type="button">\u0645\u0646 \u0645\u0627\u0645\u0627\u0646 \u0647\u0633\u062A\u0645</button></div><link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />`);
   }
   if (model.state === "parent_gate") {
     return page(model, token, `<div class="card"><h1>\u062A\u0623\u06CC\u06CC\u062F \u0648\u0627\u0644\u062F</h1>
@@ -28351,7 +28390,7 @@ function renderPreviewPage(state, token) {
       data-title="${esc2(state.missionTitle)}"
       data-hint="${esc2(hint)}"
       data-protocol="${esc2(protocol)}">
-      <div class="play-progress" aria-hidden="true"><div class="play-progress__bar" id="play-bar"></div></div>
+      ${heroFig(state.game)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
       <div class="play-basket" id="play-basket" aria-hidden="true">
