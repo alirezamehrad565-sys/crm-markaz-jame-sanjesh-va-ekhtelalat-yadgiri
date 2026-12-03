@@ -4,6 +4,7 @@ import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { ProtocolSnapshot } from './protocol';
 import type { ChildGameReport } from './report';
+import type { AttemptMetricRow, SessionResult } from './results';
 
 export type MetricFormula =
   | 'accuracy'
@@ -328,6 +329,73 @@ export interface PathProbeInjector {
   ): Promise<unknown>;
 }
 
+export interface SessionLinkItemInput {
+  ref: string;
+  slot: number;
+  order: number;
+}
+
+export interface SessionLinkAddress {
+  index: number;
+  ref: string;
+  slot: number;
+  order: number;
+  mission_id: string;
+  session_id: string;
+  token: string;
+  url: string;
+  expires_at: string;
+}
+
+export interface SessionGroupIssueOutcome {
+  session_id: string;
+  token: string;
+  seq: SessionLinkAddress[];
+  expires_at: string;
+}
+
+export interface SessionGroupResultAttempt {
+  item_id: string;
+  phase: 'train' | 'probe';
+  correct: boolean | null;
+  rt_ms: number | null;
+  rt_valid: boolean;
+  created_at: string;
+  metrics: AttemptMetricRow[];
+}
+
+export interface SessionGroupStageInfo {
+  id: string;
+  index: number;
+  title_fa: string;
+  passed: boolean;
+  stars: number;
+}
+
+export interface SessionGroupResultItem {
+  activity_index: number | null;
+  session_id: string | null;
+  mission_ref: string | null;
+  state: string | null;
+  attempt_count: number;
+  stage: SessionGroupStageInfo | null;
+  attempts: SessionGroupResultAttempt[];
+}
+
+export interface SessionGroupResults {
+  session_id: string;
+  items: SessionGroupResultItem[];
+  stars_total: number;
+}
+
+export interface SessionSummaryOutcome {
+  session_result: SessionResult;
+  activity_lines_fa: string[];
+  session_line_fa: string;
+  trend_lines_fa: string[];
+  disclaimer_fa: string;
+}
+
 export interface GamesDeps {
   db: DbClient;
   audit: AuditWriter;
@@ -373,10 +441,15 @@ export interface GamesService {
   getChildReport(childId: string): Promise<ChildGameReport>;
 
   getState(token: string): Promise<PublicStateView>;
-  start(token: string): Promise<PublicStateView>;
+  start(token: string, sessionGroupId?: string): Promise<PublicStateView>;
   nextItem(token: string): Promise<{ item: ItemView | null; progress: { done: number; total: number } }>;
   submitAttempt(token: string, draft: AttemptDraftInput): Promise<AttemptFeedback>;
   finish(token: string, sessionEvidence?: SessionEvidenceFromClient): Promise<{ state: PublicStateView; metrics: SessionMetricOutcome[] }>;
   parentGate(token: string, solve: boolean): Promise<PublicStateView>;
   confirm(token: string): Promise<PublicStateView>;
+
+  createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome>;
+  sessionGroupResults(sessionId: string): Promise<SessionGroupResults>;
+  revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
+  computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

@@ -42,12 +42,31 @@ import {
 } from './stages';
 import { buildEvidenceDossier } from './evidence';
 import { summarizeAttempts } from './scoring';
-import { assessQuality, serializeQuality, type QualityInput } from './quality';
+import { assessQuality, serializeQuality, type QualityInput, type QualityVerdict } from './quality';
 import { buildComparison, type ChildGameReport, type ReportRawAttempt, type ReportSession } from './report';
 import { decideAdaptive, applyAdaptiveLevel, serializeDecision, type AdaptiveSessionInput, type AdaptiveDecision } from './adaptive';
 import { generateSequence, serializeSequence, parseSequenceRecord, nbackRotationOffsetOf, nbackOrderedItems, serializeNbackRotation, parseNbackRotation } from './stimulus';
 import { ENGINE_METRICS, ENGINE_ONLY_FORMULAS, mergeEngineMetrics } from './registry-extra';
 import { gameKindOf } from './registry';
+import {
+  RESULTS_ENGINE_VERSION,
+  RESULTS_DISCLAIMER_FA,
+  TREND_EPSILON_PERCENT,
+  DEFAULT_BLOCK_SIZE,
+  aggregateActivity,
+  attemptMetricsOf,
+  activityLineFa,
+  combineSessionActivities,
+  overallTrendFa,
+  scoreActivityForAge,
+  sessionLineFa,
+  sessionTrendOf,
+  trendLineFa,
+  type ActivityStageInfo,
+  type AgeScoredActivity,
+  type SessionResult
+} from './results';
+import { jalaliLabel, tehranYmdOf } from '@core/shared';
 import type {
   AttemptDraftInput,
   SessionEvidenceFromClient,
@@ -74,7 +93,15 @@ import type {
   PreviewStateView,
   RegistryGoal,
   RegistryMetric,
+  SessionGroupIssueOutcome,
+  SessionGroupResultAttempt,
+  SessionGroupResultItem,
+  SessionGroupResults,
+  SessionGroupStageInfo,
+  SessionLinkAddress,
+  SessionLinkItemInput,
   SessionMetricOutcome,
+  SessionSummaryOutcome,
   SessionValidity
 } from './types';
 
@@ -87,6 +114,11 @@ const FEEDBACK_RETRY = 'این یکی سخته؛ بیا با هم دوباره �
 const MAX_RT_MS = 120000;
 const STALE_SESSION_MS = 6 * 3600 * 1000;
 const STALL_DAYS = 7;
+const SESSION_LINK_TTL_MINUTES = 120;
+const SESSION_GROUP_MAX_ITEMS = 4;
+const SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+const VALIDITY_RANK: Record<string, number> = { valid: 0, partial: 1, invalid: 2 };
+const QUALITY_RANK: Record<string, number> = { explainable: 0, needs_caution: 1, incomplete_or_invalid: 2 };
 
 interface LinkRow {
   jti: string;
@@ -143,6 +175,10 @@ interface SessionRow {
   adaptive_json?: string | null;
   quality_json?: string | null;
   stage_id?: string | null;
+  session_group_id?: string | null;
+  activity_index?: number | null;
+  results_json?: string | null;
+  results_version?: string | null;
 }
 
 interface AttemptRow {
@@ -653,7 +689,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
 
-  async function issueLink(missionId: string, actor: AuthContext): Promise<LinkIssueOutcome> {
+  async function issueLinkForMission(missionId: string, actor: AuthContext, ttlMinutes: number): Promise<LinkIssueOutcome> {
     const missionRow = await db.queryOne<MissionRow>(`SELECT * FROM game_missions WHERE id = ?`, [missionId]);
     if (!missionRow) throw new NotFoundError('مأموریت');
     const rxRow = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
@@ -678,7 +714,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const token = `${jti}.${secret}`;
     const issuedAt = now();
     const endOfDay = tehranDayRange(missionRow.scheduled_for).end;
-    const ttlEnd = new Date(issuedAt.getTime() + linkTtlHours * 3600 * 1000);
+    const ttlEnd = new Date(issuedAt.getTime() + ttlMinutes * 60 * 1000);
     const expiresAt = new Date(Math.min(new Date(endOfDay).getTime(), ttlEnd.getTime()));
     await db.execute(
       `INSERT INTO game_links (jti, mission_id, token_hash, issued_by, expires_at) VALUES (?,?,?,?,?)`,
@@ -687,6 +723,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
     await audit.log({ actorId: actor.staffId, action: 'game_link_issue', resourceType: 'game_link', resourceId: jti });
     const base = deps.publicBaseUrl?.replace(/\/+$/, '') ?? '';
     return { jti, token, url: `${base}${LINK_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
+  }
+
+  async function issueLink(missionId: string, actor: AuthContext): Promise<LinkIssueOutcome> {
+    return issueLinkForMission(missionId, actor, linkTtlHours * 60);
   }
 
   async function revokeLink(jti: string, actor: AuthContext): Promise<{ ok: true }> {
@@ -1105,56 +1145,104 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { progress, stage };
   }
 
-  async function start(token: string): Promise<PublicStateView> {
+  function normalizeGroupId(raw: string | undefined | null): string | undefined {
+    if (raw === undefined || raw === null || raw === '') return undefined;
+    const v = String(raw).trim();
+    if (!SESSION_GROUP_ID_PATTERN.test(v)) {
+      throw new ValidationError('شناسهٔ گروه جلسه باید ۸ تا ۶۴ نویسهٔ لاتین، رقم یا خط تیره باشد');
+    }
+    return v;
+  }
+
+  async function nextGroupIndexOf(groupId: string): Promise<number> {
+    const row = await db.queryOne<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM game_sessions WHERE session_group_id = ?`, [groupId]
+    );
+    return row?.n ?? 0;
+  }
+
+  async function stampSessionGroup(sessionId: string, groupId: string, current: SessionRow | null): Promise<void> {
+    if (current?.session_group_id) return;
+    const hasIndex = current?.activity_index !== null && current?.activity_index !== undefined;
+    const idx = hasIndex ? (current?.activity_index as number) : await nextGroupIndexOf(groupId);
+    await db.execute(
+      `UPDATE game_sessions SET session_group_id = ?, activity_index = COALESCE(activity_index, ?) WHERE id = ?`,
+      [groupId, idx, sessionId]
+    );
+  }
+
+  async function sessionSeedOf(res: ResolvedLink, sessionId: string): Promise<{ mode: ProtocolMode; sequenceJson: string | null; stageId: string | null }> {
+    const mode: ProtocolMode = res.pkg.body.mode ?? 'training';
+    const mission = missionConfigOf(res);
+    const touchItems = (mission.items ?? []).filter((it) => it.type === 'touch_report');
+    const hasProtocol = mode === 'assessment' || res.pkg.body.protocol != null;
+    const poolGo = touchItems.filter((it) => it.correct_touch === true).length;
+    const poolRatio = touchItems.length > 0 ? poolGo / touchItems.length : null;
+    let stageId: string | null = null;
+    if (mode === 'training') {
+      const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
+      stageId = sctx?.stage.id ?? null;
+    }
+    let sequenceJson: string | null = null;
+    const missionKind = gameKindOf(mission.game);
+    if (missionKind === 'nback') {
+      const flowItems = (mission.items ?? []).filter((it) => itemInStageFor(missionKind, it, stageId));
+      const trainCount = flowItems.filter((it) => it.phase === 'train').length;
+      const probeSuffix = flowItems.slice(trainCount);
+      const anchors = probeSuffix
+        .map((it, i) => ((it.stim ?? {}) as Record<string, unknown>).rot_start === true ? i : -1)
+        .filter((i) => i >= 0);
+      const offset = nbackRotationOffsetOf(sessionId, anchors);
+      sequenceJson = serializeNbackRotation({
+        kind: 'nback', v: 1, seed: sessionId,
+        train_count: trainCount, probe_count: probeSuffix.length, offset
+      });
+    } else if (hasProtocol && touchItems.length >= 4) {
+      const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
+      const seq = generateSequence({
+        seed: sessionId,
+        count: touchItems.length,
+        goRatio: poolRatio ?? prot.params.go_ratio.value,
+        maxConsecutiveSame: prot.params.max_consecutive_same.value,
+        blockSize: prot.params.block_size.value
+      });
+      sequenceJson = serializeSequence(seq);
+    }
+    return { mode, sequenceJson, stageId };
+  }
+
+  async function start(token: string, sessionGroupId?: string): Promise<PublicStateView> {
+    const groupRef = normalizeGroupId(sessionGroupId);
     const res = await requireActiveToken(token);
     if (res.session) {
-      if (res.session.state === 'child_active') return stateViewOf(res);
+      if (res.session.state === 'child_active') {
+        if (groupRef) await stampSessionGroup(res.session.id, groupRef, res.session);
+        return stateViewOf(res);
+      }
       if (res.session.state !== 'parent_pre') throw new ConflictError('گذار وضعیت مجاز نیست');
     }
     const rxStatusOk = res.rx.status === 'active';
     if (!rxStatusOk) throw new ConflictError('ارسال فعال نیست');
+    if (res.session && res.session.state === 'parent_pre') {
+      if (groupRef) await stampSessionGroup(res.session.id, groupRef, res.session);
+      const nowIso = isoOf(now());
+      await db.execute(
+        `UPDATE game_sessions SET state = 'child_active', started_at = COALESCE(started_at, ?), last_activity_at = ? WHERE id = ?`,
+        [nowIso, nowIso, res.session.id]
+      );
+      await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
+      const fresh = await resolveLink(token);
+      return stateViewOf(fresh!);
+    }
     if (!res.session) {
       const id = crypto.randomUUID();
-      const mode: ProtocolMode = res.pkg.body.mode ?? 'training';
-      const mission = missionConfigOf(res);
-      const touchItems = (mission.items ?? []).filter((it) => it.type === 'touch_report');
-      const hasProtocol = mode === 'assessment' || res.pkg.body.protocol != null;
-      const poolGo = touchItems.filter((it) => it.correct_touch === true).length;
-      const poolRatio = touchItems.length > 0 ? poolGo / touchItems.length : null;
-      let stageId: string | null = null;
-      if (mode === 'training') {
-        const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
-        stageId = sctx?.stage.id ?? null;
-      }
-      let sequenceJson: string | null = null;
-      const missionKind = gameKindOf(mission.game);
-      if (missionKind === 'nback') {
-        const flowItems = (mission.items ?? []).filter((it) => itemInStageFor(missionKind, it, stageId));
-        const trainCount = flowItems.filter((it) => it.phase === 'train').length;
-        const probeSuffix = flowItems.slice(trainCount);
-        const anchors = probeSuffix
-          .map((it, i) => ((it.stim ?? {}) as Record<string, unknown>).rot_start === true ? i : -1)
-          .filter((i) => i >= 0);
-        const offset = nbackRotationOffsetOf(id, anchors);
-        sequenceJson = serializeNbackRotation({
-          kind: 'nback', v: 1, seed: id,
-          train_count: trainCount, probe_count: probeSuffix.length, offset
-        });
-      } else if (hasProtocol && touchItems.length >= 4) {
-        const prot = protocolForAge(mode, await childAgeOf(res.rx.child_id));
-        const seq = generateSequence({
-          seed: id,
-          count: touchItems.length,
-          goRatio: poolRatio ?? prot.params.go_ratio.value,
-          maxConsecutiveSame: prot.params.max_consecutive_same.value,
-          blockSize: prot.params.block_size.value
-        });
-        sequenceJson = serializeSequence(seq);
-      }
+      const seed = await sessionSeedOf(res, id);
+      const nowIso = isoOf(now());
+      const groupIdx = groupRef ? await nextGroupIndexOf(groupRef) : null;
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at)
-         VALUES (?,?, 'child_active', 'valid', ?, ?, ?, ?, ?)`,
-        [id, res.mission.id, mode, sequenceJson, stageId, isoOf(now()), isoOf(now())]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index)
+         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?)`,
+        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx]
       );
     }
     await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
@@ -1407,9 +1495,17 @@ export function createGamesService(deps: GamesDeps): GamesService {
       ? stageById(bandForAge(ageFin).band, session.stage_id, sessionKind)
       : null;
     let summaryBody: unknown = summary;
+    let stageInfo: ActivityStageInfo | null = null;
     if (sessionStage && validity === 'valid') {
       const outcome = stageOutcomeFor(sessionKind, summary);
       const evidence = buildEvidenceDossier(sessionKind, summary, outcome.passed);
+      stageInfo = {
+        id: sessionStage.id,
+        index: sessionStage.index,
+        title_fa: sessionStage.title_fa,
+        passed: outcome.passed,
+        stars: outcome.stars
+      };
       summaryBody = {
         ...summary,
         evidence,
@@ -1427,6 +1523,42 @@ export function createGamesService(deps: GamesDeps): GamesService {
       `UPDATE game_sessions SET state = 'child_done', validity = ?, ended_at = ?, last_activity_at = ?, metrics_json = ?, summary_json = ?, quality_json = ? WHERE id = ?`,
       [validity, nowIso, nowIso, metrics.length > 0 ? JSON.stringify(metrics) : null, JSON.stringify(summaryBody), serializeQuality(quality), session.id]
     );
+    try {
+      const resultsAge = stagesOn ? ageFin : await childAgeOf(res.rx.child_id);
+      const aggregate = aggregateActivity({
+        kind: sessionKind,
+        mission_ref: mission.id,
+        mission_title_fa: mission.title ?? null,
+        scored: scoredRows.map((r) => r.scored),
+        evidence: scoredRows.map((r) => attemptEvidenceOf(r.a)),
+        stage: stageInfo,
+        activity_index: session.activity_index ?? null,
+        block_size: protocolForAge(sessionMode, null).params.block_size.value
+      });
+      const aged = scoreActivityForAge(aggregate, resultsAge);
+      const result = combineSessionActivities({
+        activities: [aged],
+        purpose: sessionMode === 'assessment' ? 'assessment' : 'training',
+        validity,
+        quality_verdict: quality.verdict,
+        age: resultsAge
+      });
+      const dateFa = session.started_at ? jalaliLabel(tehranYmdOf(session.started_at)) : null;
+      const payload = {
+        engine_version: RESULTS_ENGINE_VERSION,
+        session_result: result,
+        activity_lines_fa: [activityLineFa(aged)],
+        session_line_fa: sessionLineFa(result, dateFa),
+        trend_lines_fa: [] as string[],
+        disclaimer_fa: RESULTS_DISCLAIMER_FA
+      };
+      await db.execute(
+        `UPDATE game_sessions SET results_json = ?, results_version = ? WHERE id = ?`,
+        [JSON.stringify(payload), RESULTS_ENGINE_VERSION, session.id]
+      );
+    } catch (err) {
+      logger.warn('games.results.write_failed', { session_id: session.id, error: err instanceof Error ? err.message : String(err) });
+    }
     const adaptiveEnabled = sessionMode === 'training' && res.pkg.body.protocol != null && res.pkg.body.adaptive_enabled !== false;
     if (adaptiveEnabled) {
       const prot = protocolForAge('training', ageFin);
@@ -1617,12 +1749,337 @@ export function createGamesService(deps: GamesDeps): GamesService {
     });
   }
 
+  function stageInfoOf(row: SessionRow): ActivityStageInfo | null {
+    const sum = parseJson<{ stage?: { id?: string; index?: number; title_fa?: string; passed?: boolean; stars?: number } } | null>(row.summary_json ?? null, null);
+    const st = sum?.stage;
+    if (!st || typeof st.index !== 'number' || typeof st.stars !== 'number') return null;
+    return {
+      id: st.id ?? row.stage_id ?? '',
+      index: st.index,
+      title_fa: st.title_fa ?? 'مرحله',
+      passed: st.passed === true,
+      stars: st.stars
+    };
+  }
+
+  function groupStageInfoOf(row: SessionRow): SessionGroupStageInfo | null {
+    const st = stageInfoOf(row);
+    return st ? { id: st.id, index: st.index, title_fa: st.title_fa, passed: st.passed, stars: st.stars } : null;
+  }
+
+  function qualityVerdictOf(row: SessionRow): QualityVerdict {
+    const q = parseJson<{ verdict?: string } | null>(row.quality_json ?? null, null);
+    const v = q?.verdict;
+    return v === 'needs_caution' || v === 'incomplete_or_invalid' ? v : 'explainable';
+  }
+
+  async function pkgForSession(row: { prescription_id: string }, pkgCache: Map<string, PackageRecord>): Promise<PackageRecord> {
+    const rx = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [row.prescription_id]);
+    if (!rx) throw new NotFoundError('ارسال');
+    const key = `${rx.package_id}@${rx.package_version}`;
+    let pkg = pkgCache.get(key);
+    if (!pkg) {
+      pkg = await loadPackage(rx.package_id, rx.package_version);
+      pkgCache.set(key, pkg);
+    }
+    return pkg;
+  }
+
+  async function activityOfSession(
+    row: SessionRow & { mission_ref: string },
+    age: number | null,
+    pkg: PackageRecord
+  ): Promise<AgeScoredActivity> {
+    const mission = pkg.body.missions.find((m) => m.id === row.mission_ref);
+    if (!mission) throw new NotFoundError('مأموریت در بسته');
+    const attempts = await db.query<AttemptRow>(`SELECT * FROM game_attempts WHERE session_id = ? ORDER BY created_at`, [row.id]);
+    const scored = attempts.map((a) => scoreAttempt(
+      mission.items.find((it) => it.id === a.item_id) ?? ({ id: a.item_id, phase: 'probe', type: 'choice' } as MissionItem),
+      mission,
+      parseJson(a.response_json, {}),
+      a.rt_ms
+    ));
+    const aggregate = aggregateActivity({
+      kind: gameKindOf(mission.game),
+      mission_ref: row.mission_ref,
+      mission_title_fa: mission.title ?? null,
+      scored,
+      evidence: attempts.map((a) => attemptEvidenceOf(a)),
+      stage: stageInfoOf(row),
+      activity_index: row.activity_index ?? null,
+      block_size: DEFAULT_BLOCK_SIZE
+    });
+    return scoreActivityForAge(aggregate, age);
+  }
+
+  async function previousSessionRowOf(row: { prescription_id: string; mission_ref: string; id: string }): Promise<(SessionRow & { mission_ref: string }) | null> {
+    return db.queryOne<SessionRow & { mission_ref: string }>(
+      `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
+       WHERE m.prescription_id = ? AND m.mission_ref = ? AND s.id <> ?
+         AND s.state IN ('child_done','closed') AND s.validity <> 'invalid'
+         AND s.rowid < (SELECT rowid FROM game_sessions WHERE id = ?)
+       ORDER BY s.rowid DESC LIMIT 1`,
+      [row.prescription_id, row.mission_ref, row.id, row.id]
+    );
+  }
+
+  async function createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome> {
+    const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ? AND active = 1`, [input.childId]);
+    if (!child) throw new NotFoundError('کودک');
+    const items = Array.isArray(input.items) ? input.items : [];
+    if (items.length < 2 || items.length > SESSION_GROUP_MAX_ITEMS) {
+      throw new ValidationError('نشست چندفعالیتی با ۲ تا ۴ فعالیت ساخته می‌شود');
+    }
+    for (const it of items) {
+      if (!it || typeof it.ref !== 'string' || it.ref.trim() === '' || it.ref.length > 64) {
+        throw new ValidationError('شناسهٔ فعالیت نامعتبر است');
+      }
+      if (!Number.isInteger(it.slot) || it.slot < 0 || it.slot > 2) throw new ValidationError('اسلات فعالیت باید ۰ تا ۲ باشد');
+      if (!Number.isInteger(it.order) || it.order < 0 || it.order > 3) throw new ValidationError('ترتیب فعالیت باید ۰ تا ۳ باشد');
+    }
+    const refs = items.map((it) => it.ref.trim());
+    if (new Set(refs).size !== refs.length) throw new ValidationError('فعالیت تکراری در نشست مجاز نیست');
+    const ordered = items.map((it, i) => ({ ref: refs[i], slot: it.slot, order: it.order })).sort((a, b) => a.order - b.order);
+    const groupId = crypto.randomUUID();
+    const today = tehranTodayYmd(now());
+    const addresses: SessionLinkAddress[] = [];
+    for (let i = 0; i < ordered.length; i++) {
+      const item = ordered[i];
+      const missionRow = await db.queryOne<MissionRow>(
+        `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+         WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+         ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+        [input.childId, item.ref, today]
+      );
+      if (!missionRow) throw new ValidationError(`برای فعالیت «${item.ref}» مأموریت زمان‌بندی‌شده‌ای یافت نشد`);
+      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES);
+      const sessionId = crypto.randomUUID();
+      const rx = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
+      if (!rx) throw new NotFoundError('ارسال');
+      const pkg = await loadPackage(rx.package_id, rx.package_version);
+      const linkRow = await db.queryOne<LinkRow>(`SELECT * FROM game_links WHERE jti = ?`, [outcome.jti]);
+      if (!linkRow) throw new NotFoundError('لینک');
+      const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId);
+      await db.execute(
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index)
+         VALUES (?,?,'parent_pre','valid',?,?,?,?,?)`,
+        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i]
+      );
+      addresses.push({
+        index: i,
+        ref: item.ref,
+        slot: item.slot,
+        order: item.order,
+        mission_id: missionRow.id,
+        session_id: sessionId,
+        token: outcome.token,
+        url: outcome.url,
+        expires_at: outcome.expiresAt
+      });
+    }
+    await audit.log({
+      actorId: actor.staffId,
+      action: 'game_session_group_issue',
+      resourceType: 'game_session_group',
+      resourceId: groupId,
+      changes: { items: { from: null, to: ordered.length } }
+    });
+    return { session_id: groupId, token: addresses[0].token, seq: addresses, expires_at: addresses[0].expires_at };
+  }
+
+  async function sessionGroupResults(sessionId: string): Promise<SessionGroupResults> {
+    const sessions = await db.query<SessionRow & { mission_ref: string }>(
+      `SELECT s.*, m.mission_ref FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
+       WHERE s.session_group_id = ?
+       ORDER BY (s.activity_index IS NULL), s.activity_index, s.created_at`,
+      [sessionId]
+    );
+    if (sessions.length === 0) throw new NotFoundError('نشست');
+    const pkgCache = new Map<string, PackageRecord>();
+    const items: SessionGroupResultItem[] = [];
+    let starsTotal = 0;
+    for (const s of sessions) {
+      const missionRow = await db.queryOne<MissionRow>(`SELECT * FROM game_missions WHERE id = ?`, [s.mission_id]);
+      const rx = missionRow ? await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]) : null;
+      let attemptsOut: SessionGroupResultAttempt[] = [];
+      if (missionRow && rx) {
+        const pkg = await pkgForSession({ prescription_id: rx.id }, pkgCache);
+        const mission = pkg.body.missions.find((m) => m.id === s.mission_ref) ?? null;
+        const attemptRows = await db.query<AttemptRow>(`SELECT * FROM game_attempts WHERE session_id = ? ORDER BY created_at`, [s.id]);
+        attemptsOut = attemptRows.map((a) => {
+          const item = mission
+            ? (mission.items.find((it) => it.id === a.item_id) ?? ({ id: a.item_id, phase: 'probe', type: 'choice' } as MissionItem))
+            : ({ id: a.item_id, phase: (a.phase as 'train' | 'probe') ?? 'probe', type: 'choice' } as MissionItem);
+          const missionForScore = mission ?? ({ id: s.mission_ref, game: 'gonogo', goal: 'g', metric: 'm', items: [] } as MissionConfig);
+          const scored = scoreAttempt(item, missionForScore, parseJson(a.response_json, {}), a.rt_ms);
+          return {
+            item_id: a.item_id,
+            phase: (a.phase as 'train' | 'probe') ?? 'probe',
+            correct: a.correct === null ? null : a.correct === 1,
+            rt_ms: a.rt_ms,
+            rt_valid: a.rt_valid === 1,
+            created_at: a.created_at,
+            metrics: attemptMetricsOf(scored, attemptEvidenceOf(a))
+          };
+        });
+      }
+      const stage = groupStageInfoOf(s);
+      if (stage) starsTotal += stage.stars;
+      items.push({
+        activity_index: s.activity_index ?? null,
+        session_id: s.id,
+        mission_ref: s.mission_ref,
+        state: s.state,
+        attempt_count: attemptsOut.length,
+        stage,
+        attempts: attemptsOut
+      });
+    }
+    return { session_id: sessionId, items, stars_total: starsTotal };
+  }
+
+  async function revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }> {
+    const sessions = await db.query<{ mission_id: string }>(
+      `SELECT mission_id FROM game_sessions WHERE session_group_id = ?`, [sessionId]
+    );
+    if (sessions.length === 0) throw new NotFoundError('نشست');
+    let revoked = 0;
+    for (const chunk of inParamChunks(sessions.map((s) => s.mission_id))) {
+      const res = await db.execute(
+        `UPDATE game_links SET revoked_at = ? WHERE revoked_at IS NULL AND mission_id IN (${inPlaceholders(chunk.length)})`,
+        [isoOf(now()), ...chunk]
+      );
+      revoked += typeof res?.meta?.changes === 'number' ? res.meta.changes : 0;
+    }
+    await audit.log({
+      actorId: actor.staffId,
+      action: 'game_session_group_revoke',
+      resourceType: 'game_session_group',
+      resourceId: sessionId,
+      changes: { revoked: { from: null, to: revoked } }
+    });
+    return { ok: true, revoked };
+  }
+
+  async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
+    const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
+    if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۴ جلسه در یک خلاصه مجاز نیست');
+    if (new Set(ids).size !== ids.length) throw new ValidationError('شناسهٔ جلسه تکراری است');
+    const rows = await db.query<SessionRow & { mission_ref: string; prescription_id: string; child_id: string }>(
+      `SELECT s.*, m.mission_ref, m.prescription_id, p.child_id
+       FROM game_sessions s
+       JOIN game_missions m ON m.id = s.mission_id
+       JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE s.id IN (${inPlaceholders(ids.length)})`,
+      ids
+    );
+    for (const id of ids) {
+      if (!rows.some((r) => r.id === id)) throw new NotFoundError('جلسه');
+    }
+    const ordered = ids.map((id) => rows.find((r) => r.id === id)!);
+    if (new Set(ordered.map((r) => r.child_id)).size !== 1) {
+      throw new ValidationError('جلسه‌های انتخابی به یک کودک تعلق ندارند');
+    }
+    for (const r of ordered) {
+      if (r.state !== 'child_done' && r.state !== 'closed') throw new ValidationError('این جلسه هنوز پایان نیافته است');
+    }
+    const age = await childAgeOf(ordered[0].child_id);
+    const pkgCache = new Map<string, PackageRecord>();
+    const activities: AgeScoredActivity[] = [];
+    const prevPerSession: Array<{ row: SessionRow & { mission_ref: string }; activity: AgeScoredActivity } | null> = [];
+    for (const r of ordered) {
+      const pkg = await pkgForSession(r, pkgCache);
+      activities.push(await activityOfSession(r, age, pkg));
+      const prev = await previousSessionRowOf(r);
+      prevPerSession.push(prev ? { row: prev, activity: await activityOfSession(prev, age, pkg) } : null);
+    }
+    const purpose = ordered[0].purpose === 'assessment' ? 'assessment' as const : 'training' as const;
+    const validity = ordered
+      .map((r) => (VALIDITY_RANK[r.validity] !== undefined ? r.validity : 'valid'))
+      .reduce((a, b) => ((VALIDITY_RANK[b] ?? 0) > (VALIDITY_RANK[a] ?? 0) ? b : a)) as SessionValidity;
+    const qualityVerdict = ordered
+      .map((r) => qualityVerdictOf(r))
+      .reduce((a, b) => (QUALITY_RANK[b] > QUALITY_RANK[a] ? b : a));
+    const result = combineSessionActivities({ activities, purpose, validity, quality_verdict: qualityVerdict, age });
+    const prevRows = prevPerSession.filter((p): p is { row: SessionRow & { mission_ref: string }; activity: AgeScoredActivity } => p !== null);
+    const prevResult = prevRows.length > 0
+      ? combineSessionActivities({
+          activities: prevRows.map((p) => p.activity),
+          purpose,
+          validity: prevRows
+            .map((p) => (VALIDITY_RANK[p.row.validity] !== undefined ? p.row.validity : 'valid'))
+            .reduce((a, b) => ((VALIDITY_RANK[b] ?? 0) > (VALIDITY_RANK[a] ?? 0) ? b : a)) as SessionValidity,
+          quality_verdict: prevRows.map((p) => qualityVerdictOf(p.row)).reduce((a, b) => (QUALITY_RANK[b] > QUALITY_RANK[a] ? b : a)),
+          age
+        })
+      : null;
+    const trendLines = sessionTrendOf(result, prevResult, TREND_EPSILON_PERCENT).map(trendLineFa);
+    const activityLines = result.activities.map(activityLineFa);
+    const dateFa = ordered[0].started_at ? jalaliLabel(tehranYmdOf(ordered[0].started_at)) : null;
+    const trendFa = prevResult ? overallTrendFa(result, prevResult) : null;
+    const sessionLine = sessionLineFa(result, dateFa, prevResult ? trendFa : null);
+    if (input.persist !== false) {
+      for (let i = 0; i < ordered.length; i++) {
+        try {
+          const r = ordered[i];
+          const single = combineSessionActivities({
+            activities: [activities[i]],
+            purpose: r.purpose === 'assessment' ? 'assessment' as const : 'training' as const,
+            validity: (VALIDITY_RANK[r.validity] !== undefined ? r.validity : 'valid') as SessionValidity,
+            quality_verdict: qualityVerdictOf(r),
+            age
+          });
+          const prevEntry = prevPerSession[i];
+          const prevSingle = prevEntry
+            ? combineSessionActivities({
+                activities: [prevEntry.activity],
+                purpose: prevEntry.row.purpose === 'assessment' ? 'assessment' as const : 'training' as const,
+                validity: (VALIDITY_RANK[prevEntry.row.validity] !== undefined ? prevEntry.row.validity : 'valid') as SessionValidity,
+                quality_verdict: qualityVerdictOf(prevEntry.row),
+                age
+              })
+            : null;
+          const perDate = r.started_at ? jalaliLabel(tehranYmdOf(r.started_at)) : null;
+          const payload = {
+            engine_version: RESULTS_ENGINE_VERSION,
+            session_result: single,
+            activity_lines_fa: [activityLineFa(activities[i])],
+            session_line_fa: sessionLineFa(single, perDate, prevSingle ? overallTrendFa(single, prevSingle) : null),
+            trend_lines_fa: sessionTrendOf(single, prevSingle, TREND_EPSILON_PERCENT).map(trendLineFa),
+            disclaimer_fa: RESULTS_DISCLAIMER_FA
+          };
+          await db.execute(
+            `UPDATE game_sessions SET results_json = ?, results_version = ? WHERE id = ?`,
+            [JSON.stringify(payload), RESULTS_ENGINE_VERSION, r.id]
+          );
+        } catch (err) {
+          logger.warn('games.results.summary_persist_failed', { session_id: ordered[i].id, error: err instanceof Error ? err.message : String(err) });
+        }
+      }
+    }
+    await audit.log({
+      actorId: actor.staffId,
+      action: 'games_session_summary_compute',
+      resourceType: 'game_session',
+      resourceId: ids.join(','),
+      changes: { persist: { from: null, to: input.persist === false ? 'no' : 'yes' }, sessions: { from: null, to: ids.length } }
+    });
+    return {
+      session_result: result,
+      activity_lines_fa: activityLines,
+      session_line_fa: sessionLine,
+      trend_lines_fa: trendLines,
+      disclaimer_fa: RESULTS_DISCLAIMER_FA
+    };
+  }
+
   return {
     upsertMetric, listMetrics, upsertGoal, listGoals, upsertPackage, listPackages, publishPackage,
     createPrescription, listPrescriptions, listFollowups, setPrescriptionStatus, scheduleMission, listMissions,
     retirePackage, auditReportExport, maintenance,
     issueLink, revokeLink, getSessionDetail, getChildReport,
     issuePreview, previewState, previewItem, previewFeedback,
-    getState, start, nextItem, submitAttempt, finish, parentGate, confirm
+    getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
+    createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary
   };
 }
