@@ -110,8 +110,8 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(ENGINE_ONLY_FORMULAS.filter((f) => f === 'span_max').length).toBe(1);
   });
 
-  it('قفل نسخهٔ قواعد — ۱.۸.۰ (افزودن قواعد شولت)', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.8.0');
+  it('قفل نسخهٔ قواعد — ۱.۹.۰ (افزودن پنجرهٔ مرجع ن‌پشت به کلیدهای بازنویسی)', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.9.0');
   });
 });
 

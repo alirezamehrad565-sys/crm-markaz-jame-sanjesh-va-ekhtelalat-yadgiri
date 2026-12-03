@@ -3,6 +3,7 @@ import {
   NUMLINE_STAGE_THRESHOLDS,
   NUMLINE_STAGE_MAX,
   STAGE_RULES_VERSION,
+  bandCapOf,
   gameKindOf,
   numlineItemInStage,
   stageOutcomeFor,
@@ -13,6 +14,7 @@ import {
   currentStageOf,
   stageProgressOf
 } from '../stages';
+import { GAME_KINDS } from '../registry';
 import type { StageHistoryRow } from '../stages';
 
 const row = (over: Partial<StageHistoryRow>): StageHistoryRow =>
@@ -40,8 +42,8 @@ describe('آستانه‌های گذار خط عددی — وضعیت proposed �
     expect(stageOutcomeFor('numline', summaryGo).stars).toBe(3);
   });
 
-  it('بامپ نسخهٔ قواعد — قواعد اسکن با نسخهٔ ۱.۲.۰ ثبت می‌شوند؛ خط عددی از ۱.۱.۰ عیناً مانده', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.8.0');
+  it('بامپ نسخهٔ قواعد — ۱.۹.۰ با افزودن پنجرهٔ مرجع ن‌پشت به کلیدهای بازنویسی؛ آستانه‌های خط عددی عیناً مانده', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.9.0');
     expect(NUMLINE_STAGE_THRESHOLDS).toEqual({ pass: 65, star2: 78, star3: 88 });
   });
 });
@@ -120,5 +122,11 @@ describe('عنوان‌های جاده‌ها — مرحله‌های نوع‌�
 
   it('آستانه‌های خط عددی پیشنهاد کارشناس‌اند — honest proposed', () => {
     expect(NUMLINE_STAGE_THRESHOLDS).toEqual({ pass: 65, star2: 78, star3: 88 });
+  });
+
+  it('سقف باند خط عددی — کودک ۴–۶ تا جادهٔ بلند (سقف ۵۰)؛ باند ۷–۱۲ تا سقف بانک', () => {
+    expect(GAME_KINDS.numline.levers.band_caps).toEqual({ '4-6': 3, '7-12': null });
+    expect(bandCapOf('numline', '4-6')).toBe(3);
+    expect(bandCapOf('numline', '7-12')).toBeNull();
   });
 });

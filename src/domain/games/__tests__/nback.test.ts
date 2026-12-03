@@ -245,13 +245,13 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(stageOutcomeFor('nback', nbSummary(88, 100)).stars).toBe(3);
   });
 
-  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2 و s5 پلهٔ سه-عقب؛ overrides فقط ISI/تثبیت؛ فیلتر بانک بر stim.n', () => {
+  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2 و s5 پلهٔ سه-عقب؛ overrides فقط ISI/تثبیت/پنجرهٔ مرجع؛ فیلتر بانک بر stim.n', () => {
     for (const band of ['4-6', '7-12'] as const) {
       const list = GAME_KINDS.nback.stageList(band);
       expect(list.map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
       for (const st of list) {
         for (const key of Object.keys(st.overrides)) {
-          expect(['isi_min_ms', 'isi_max_ms', 'fixation_ms']).toContain(key);
+          expect(['isi_min_ms', 'isi_max_ms', 'fixation_ms', 'response_window_ms']).toContain(key);
         }
       }
     }
@@ -268,6 +268,26 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(itemInStageFor('nback', { stim: { n: 2 } }, 's2')).toBe(false);
     expect(itemInStageFor('nback', { stim: { n: 1 } }, 's2')).toBe(true);
     expect(itemInStageFor('nback', { stim: { n: 3 } }, 's5')).toBe(true);
+  });
+
+  it('پنجرهٔ مرجع مرحله‌ای — s2 پایهٔ پروتکل و پلهٔ منفی ۲۰۰ در هر دو باند؛ باند ۴–۶ همیشه پنجرهٔ پهن‌تر', () => {
+    const win46: Record<string, number | undefined> = {};
+    const win712: Record<string, number | undefined> = {};
+    for (const band of ['4-6', '7-12'] as const) {
+      for (const st of GAME_KINDS.nback.stageList(band)) {
+        const table = band === '4-6' ? win46 : win712;
+        table[st.id] = st.overrides.response_window_ms;
+      }
+    }
+    expect(win46).toEqual({ s1: 4000, s2: undefined, s3: 3600, s4: 3400, s5: 3200 });
+    expect(win712).toEqual({ s1: 3600, s2: undefined, s3: 3200, s4: 3000, s5: 2800 });
+    for (let i = 1; i <= 5; i++) {
+      const young = GAME_KINDS.nback.stageList('4-6').find((s) => s.index === i)!;
+      const old = GAME_KINDS.nback.stageList('7-12').find((s) => s.index === i)!;
+      expect(young.overrides.response_window_ms ?? 3800)
+        .toBeGreaterThanOrEqual(old.overrides.response_window_ms ?? 3400);
+    }
+    expect(NBACK_STAGE_LEVELS.s2).toBe(1);
   });
 
   it('پلهٔ سه-عقب در هر دو باند واقعی است — سقف نردبان دیگر n=2 نیست (C1)', () => {
