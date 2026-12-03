@@ -22,6 +22,7 @@
 
   var STORAGE_PREFIX = 'stop-signal-fa-';
   var LEVEL_KEY = STORAGE_PREFIX + 'level';
+  var AGE_KEY = STORAGE_PREFIX + 'age';
 
   var road = document.getElementById('road');
   var carWrap = document.getElementById('carWrap');
@@ -62,6 +63,54 @@
 
   function faNum(value) {
     return String(value).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; });
+  }
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (err) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
+  }
+
+  function ageCap() {
+    if (CHILD_AGE === null) { return LEVELS.length; }
+    var cap = 1;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return cap;
+  }
+
+  function playLevelNum() {
+    return Math.min(progress.unlocked, ageCap());
   }
 
   function randomInt(min, max) {
@@ -208,7 +257,7 @@
 
   function buildMapRow() {
     while (levelMap.firstChild) { levelMap.removeChild(levelMap.firstChild); }
-    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    var playLevel = playLevelNum();
     for (var i = 1; i <= LEVELS.length; i++) {
       if (i > 1) {
         var trail = document.createElement('span');
@@ -238,7 +287,7 @@
   }
 
   function refreshOpen() {
-    var playLevel = Math.min(progress.unlocked, LEVELS.length);
+    var playLevel = playLevelNum();
     openKicker.textContent = 'مرحلهٔ امروز: ' + LEVELS[playLevel - 1].title;
     buildMapRow();
     showScreen('open');
@@ -300,7 +349,7 @@
 
   function startSession() {
     clearLater();
-    levelIndex = Math.min(progress.unlocked, LEVELS.length) - 1;
+    levelIndex = playLevelNum() - 1;
     session = newSession();
     runPractice();
   }
@@ -465,7 +514,7 @@
     if (best !== null && typeof best.ssrt === 'number') {
       sumBest.textContent = faNum(Math.round(best.ssrt)) + ' میلی‌ثانیه';
     }
-    finishUnlock.hidden = !(stars >= 1 && progress.unlocked > unlockedBefore);
+    finishUnlock.hidden = !(stars >= 1 && progress.unlocked > unlockedBefore && progress.unlocked <= ageCap());
     for (var i = 0; i < starEls.length; i++) {
       starEls[i].classList.toggle('is-filled', i < stars);
     }

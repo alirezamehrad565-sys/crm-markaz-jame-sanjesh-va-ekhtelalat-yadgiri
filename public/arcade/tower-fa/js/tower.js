@@ -206,6 +206,16 @@
     el.style.top = Math.round(baseTop(boardEl) - (slot + 1) * d - slot * METRICS.gap) + "px";
   }
 
+  function zoneSpan(boardEl, i) {
+    var colW = boardEl.clientWidth / 3;
+    var left = Math.round(colW * i);
+    var width = Math.max(Math.round(colW), 48);
+    if (left + width > boardEl.clientWidth) {
+      left = Math.max(0, Math.round(boardEl.clientWidth - width));
+    }
+    return { left: left, width: width };
+  }
+
   function layoutStatic(boardEl, withInteraction) {
     boardEl.innerHTML = "";
     var base = document.createElement("div");
@@ -221,13 +231,17 @@
       peg.style.height = Math.round(pegH) + "px";
       boardEl.appendChild(peg);
       if (withInteraction) {
+        var span = zoneSpan(boardEl, i);
         var zone = document.createElement("div");
         zone.className = "peg-zone";
         zone.dataset.peg = String(i);
         zone.setAttribute("role", "button");
         zone.setAttribute("tabindex", "0");
+        zone.setAttribute("aria-pressed", "false");
         zone.setAttribute("aria-label",
           "میلهٔ " + faNum(i + 1) + " با ظرفیت " + faNum(cap) + " توپ");
+        zone.style.left = span.left + "px";
+        zone.style.width = span.width + "px";
         zone.addEventListener("click", onZoneEvent);
         zone.addEventListener("keydown", onZoneKey);
         boardEl.appendChild(zone);
@@ -274,10 +288,10 @@
   function markSelection() {
     var zones = els.playBoard.querySelectorAll(".peg-zone");
     for (var k = 0; k < zones.length; k++) {
-      zones[k].classList.toggle(
-        "zone-selected",
-        session.selected !== null && Number(zones[k].dataset.peg) === session.selected
-      );
+      var isSelected = session.selected !== null &&
+        Number(zones[k].dataset.peg) === session.selected;
+      zones[k].classList.toggle("zone-selected", isSelected);
+      zones[k].setAttribute("aria-pressed", isSelected ? "true" : "false");
     }
     var topColor = null;
     if (session.selected !== null) {
