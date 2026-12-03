@@ -1,19 +1,5 @@
-/* برج برنامه‌ریزی (tower-fa) — مرکز جامع سنجش
- *
- * پورت مفهومی از افزونهٔ متن‌باز @jspsych-contrib/plugin-tower-of-london
- * (لایسنس MIT، Josh de Leeuw — src/index.ts) به جاوااسکریپت خالص خودکفا:
- *   - سه میله با ظرفیت کلاسیک TOL یعنی ۳/۲/۱ توپ؛
- *   - هر حرکت فقط توپِ بالای یک میله (pop/push) با بررسی ظرفیت مقصد؛
- *   - تعامل دو-لمسی (انتخاب میلهٔ مبدأ، سپس میلهٔ مقصد؛ لمس دوباره = لغو)؛
- *   - مقایسهٔ حالت جاری با حالت هدف (طول هر میله + ترتیب توپ‌ها)؛
- *   - شمارش حرکت در برابر کمینهٔ از پیش معلوم.
- * هیچ فایلی از افزونهٔ مبنا عیناً کپی نشده است؛ نگاشت کامل در
- * docs/provenance/tower-fa-source.md.
- */
 (function () {
   "use strict";
-
-  /* ---------- اعداد فارسی (همان الگوی arcade/2048-fa) ---------- */
 
   var FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
@@ -23,18 +9,11 @@
     });
   }
 
-  function faDec(value, places) {
-    return faNum(value.toFixed(places)).replace(".", "٫");
-  }
-
   function prefersReducedMotion() {
     return window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  /* ---------- ثابت‌های بازی ---------- */
-
-  // ظرفیت کلاسیک برج لندن: میلهٔ بلند ۳، میانه ۲، کوتاه ۱
   var PEG_CAPACITIES = [3, 2, 1];
 
   var BALL_COLORS = {
@@ -44,62 +23,173 @@
     Y: "ball-yellow"
   };
 
-  // هشت مسئلهٔ نردبان؛ شروع کلاسیک TOL-C (هر سه توپ روی میلهٔ بلند).
-  // توپ‌ها در هر آرایه از پایین به بالا؛ «min» کمینهٔ حرکت است که با
-  // پیمایش BFS کامل فضای حالت راستی‌آزمایی شده است.
-  var PROBLEMS = [
-    { start: [["R", "B", "G"], [], []], goal: [["R"], ["B"], ["G"]], min: 2 },
-    { start: [["B", "G", "Y"], [], []], goal: [["B"], ["Y", "G"], []], min: 2 },
-    { start: [["G", "R", "Y"], [], []], goal: [["G", "Y"], ["R"], []], min: 3 },
-    { start: [["Y", "B", "G"], [], []], goal: [[], ["G", "B"], ["Y"]], min: 3 },
-    { start: [["R", "Y", "B"], [], []], goal: [["Y"], ["B"], ["R"]], min: 4 },
-    { start: [["G", "B", "R"], [], []], goal: [["B"], ["R"], ["G"]], min: 4 },
-    { start: [["B", "R", "Y"], [], []], goal: [["Y"], ["R"], ["B"]], min: 5 },
-    { start: [["Y", "G", "B"], [], []], goal: [["G", "B"], [], ["Y"]], min: 5 }
+  var LEVELS = [
+    {
+      title: "برج دوتایی",
+      cap: 4,
+      problems: [
+        { start: [["R", "B"], [], []], goal: [[], ["R"], ["B"]], min: 2 },
+        { start: [["R", "B"], [], []], goal: [[], ["B"], ["R"]], min: 2 }
+      ]
+    },
+    {
+      title: "برج سه‌توپ",
+      cap: 5,
+      problems: [
+        { start: [["R", "B"], [], []], goal: [["B"], ["R"], []], min: 3 },
+        { start: [["R", "B"], [], []], goal: [["B"], [], ["R"]], min: 3 }
+      ]
+    },
+    {
+      title: "نخستین جابه‌جایی",
+      cap: 6,
+      problems: [
+        { start: [["G", "R", "Y"], [], []], goal: [["R"], ["Y"], ["G"]], min: 4 },
+        { start: [["G", "R", "Y"], [], []], goal: [["Y"], ["R", "G"], []], min: 4 }
+      ]
+    },
+    {
+      title: "برج رنگین‌کمان",
+      cap: 8,
+      problems: [
+        { start: [["G", "R", "Y"], [], []], goal: [["Y"], ["R"], ["G"]], min: 5 },
+        { start: [["G", "R", "Y"], [], []], goal: [["R", "G"], ["Y"], []], min: 5 }
+      ]
+    },
+    {
+      title: "برج معما",
+      cap: 9,
+      problems: [
+        { start: [["G", "R", "Y"], [], []], goal: [["R", "Y", "G"], [], []], min: 6 },
+        { start: [["G", "R", "Y"], [], []], goal: [["Y", "G"], [], ["R"]], min: 6 }
+      ]
+    },
+    {
+      title: "مهندس برج",
+      cap: 10,
+      problems: [
+        { start: [["G", "R", "Y"], [], []], goal: [["R"], ["G"], ["Y"]], min: 7 },
+        { start: [["G", "R", "Y"], [], []], goal: [["Y", "R", "G"], [], []], min: 7 }
+      ]
+    }
   ];
 
-  var TOTAL_MIN = PROBLEMS.reduce(function (sum, p) { return sum + p.min; }, 0);
-
-  // هندسهٔ بورد — هماهنگ با style/tower.css (ارتفاع بورد ۲۲۴، میلهٔ پایه ۱۴)
   var METRICS = {
-    ball: 52,      // قطر توپ
-    gap: 8,        // فاصلهٔ عمودی میان توپ‌ها
-    pegW: 16,      // پهنای میله
-    baseH: 14,     // ارتفاع میلهٔ پایه
-    slotH: 60      // ball + gap
+    ball: 52,
+    gap: 8,
+    pegW: 16,
+    baseH: 14,
+    slotH: 60
   };
 
-  var BEST_KEY = "tower-fa-best"; // پیشوند مجاز localStorage
+  var PROGRESS_KEY = "tower-fa-level";
 
-  /* ---------- عناصر صفحه ---------- */
+  var SVG_NS = "http://www.w3.org/2000/svg";
 
   var els = {
+    levelBadge: document.getElementById("tower-level"),
     problemBadge: document.getElementById("tower-problem"),
     movesBadge: document.getElementById("tower-moves"),
     restartBtn: document.getElementById("tower-restart"),
     goalBoard: document.getElementById("tower-goal"),
     playBoard: document.getElementById("tower-play"),
     solvedBadge: document.getElementById("tower-solved"),
-    endPanel: document.getElementById("tower-end"),
-    endAvg: document.getElementById("tower-end-avg"),
-    endBest: document.getElementById("tower-end-best"),
-    againBtn: document.getElementById("tower-again")
+    hint: document.getElementById("tower-hint"),
+    levelDonePanel: document.getElementById("tower-level-done"),
+    levelStars: document.getElementById("tower-level-stars"),
+    levelNote: document.getElementById("tower-level-note"),
+    nextBtn: document.getElementById("tower-next"),
+    openScreen: document.getElementById("tower-open"),
+    startBtn: document.getElementById("tower-start"),
+    mapOpen: document.getElementById("tower-map-open"),
+    finishScreen: document.getElementById("tower-finish"),
+    finishNote: document.getElementById("tower-finish-note"),
+    mapFinish: document.getElementById("tower-map-finish"),
+    againBtn: document.getElementById("tower-finish-again")
   };
 
   var session = {
-    index: 0,
-    state: null,      // وضعیت جاری: سه آرایه از پایین به بالا
-    selected: null,   // میلهٔ انتخاب‌شده یا null
-    moves: 0,         // حرکت‌های مسئلهٔ جاری
-    totalMoves: 0,    // مجموع حرکت‌های دور (هشت مسئله)
-    locked: false,    // پس از رسیدن به هدف تا جابه‌جایی بعدی
-    over: false,      // پایان دور
-    ballEls: {}       // رنگ توپ → عنصر DOM (برای انیمیشن نرم)
+    level: 0,
+    prob: 0,
+    state: null,
+    selected: null,
+    moves: 0,
+    levelMoves: [],
+    runMoves: [],
+    locked: false,
+    ballEls: {}
   };
 
-  /* ---------- ابزارهای نگاشت هندسی ---------- */
+  function loadProgress() {
+    try {
+      var v = parseInt(window.localStorage.getItem(PROGRESS_KEY) || "0", 10);
+      if (v >= 0 && v <= LEVELS.length) return v;
+    } catch (e) {
+      return 0;
+    }
+    return 0;
+  }
 
-  // موقعیت افقی میله‌ها: پهنای بورد تقسیم بر ۴ — الگوی افزونهٔ مبنا
+  function saveProgress(value) {
+    try {
+      window.localStorage.setItem(PROGRESS_KEY, String(value));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function makeStar(filled) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z");
+    path.setAttribute("fill", filled ? "#E4AA46" : "none");
+    path.setAttribute("stroke", "#153E50");
+    path.setAttribute("stroke-width", "1.6");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderMap(container, doneCount, curIndex) {
+    container.innerHTML = "";
+    var row = document.createElement("div");
+    row.className = "play-map__row";
+    row.setAttribute("aria-hidden", "true");
+    var cap = document.createElement("p");
+    cap.className = "play-map__cap";
+    cap.textContent = "مسیر مراحل امروز";
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (i > 0) {
+        var trail = document.createElement("span");
+        trail.className = "play-map__trail";
+        row.appendChild(trail);
+      }
+      var node = document.createElement("span");
+      if (i === curIndex) {
+        node.className = "play-map__node play-map__node--cur";
+        node.appendChild(makeStar(false));
+      } else if (i < doneCount) {
+        node.className = "play-map__node play-map__node--done";
+        node.appendChild(makeStar(true));
+      } else {
+        node.className = "play-map__node play-map__node--lock";
+        var dot = document.createElement("span");
+        dot.className = "play-map__glyph-dot";
+        node.appendChild(dot);
+      }
+      row.appendChild(node);
+    }
+    var sr = document.createElement("p");
+    sr.className = "play-sr";
+    sr.textContent = "سطح " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
+    container.appendChild(cap);
+    container.appendChild(row);
+    container.appendChild(sr);
+  }
+
   function pegX(boardEl, i) {
     return boardEl.clientWidth / 4 * (i + 1);
   }
@@ -118,22 +208,18 @@
 
   function layoutStatic(boardEl, withInteraction) {
     boardEl.innerHTML = "";
-
     var base = document.createElement("div");
     base.className = "board-base";
     boardEl.appendChild(base);
-
     for (var i = 0; i < 3; i++) {
       var cap = PEG_CAPACITIES[i];
       var pegH = cap * METRICS.slotH + METRICS.gap;
-
       var peg = document.createElement("div");
       peg.className = "peg";
       peg.style.left = Math.round(pegX(boardEl, i) - METRICS.pegW / 2) + "px";
       peg.style.top = Math.round(baseTop(boardEl) - pegH) + "px";
       peg.style.height = Math.round(pegH) + "px";
       boardEl.appendChild(peg);
-
       if (withInteraction) {
         var zone = document.createElement("div");
         zone.className = "peg-zone";
@@ -177,7 +263,6 @@
     markSelection();
   }
 
-  // بازچینش همهٔ توپ‌ها پس از حرکت — transition در CSS نرم حرکت می‌دهد
   function positionAll() {
     for (var i = 0; i < 3; i++) {
       for (var j = 0; j < session.state[i].length; j++) {
@@ -209,7 +294,6 @@
     for (var k = 0; k < zones.length; k++) {
       if (Number(zones[k].dataset.peg) === peg) {
         zones[k].classList.remove("denied");
-        // شروع دوبارهٔ انیمیشن در لمس‌های پشت‌سرهم
         void zones[k].offsetWidth;
         zones[k].classList.add("denied");
         window.setTimeout(function (el) {
@@ -220,28 +304,20 @@
     }
   }
 
-  /* ---------- منطق بازی (پورت قواعد افزونهٔ مبنا) ---------- */
-
-  // پورت tryMove: برداشتن توپِ بالای میلهٔ مبدأ و گذاشتن روی میلهٔ مقصد
-  // در صورت وجود جا؛ در غیر این صورت بدون تغییر.
   function tryMove(from, to) {
     var fromPeg = session.state[from];
     var toPeg = session.state[to];
     var capacity = PEG_CAPACITIES[to];
-
     if (fromPeg.length === 0) return false;
     if (toPeg.length >= capacity) return false;
-
     var ball = fromPeg.pop();
     toPeg.push(ball);
     session.moves += 1;
-    session.totalMoves += 1;
     return true;
   }
 
-  // پورت checkGoal: مقایسهٔ طول هر میله و ترتیب توپ‌ها با حالت هدف
   function checkGoal() {
-    var goal = PROBLEMS[session.index].goal;
+    var goal = LEVELS[session.level].problems[session.prob].goal;
     for (var i = 0; i < 3; i++) {
       if (session.state[i].length !== goal[i].length) return false;
       for (var j = 0; j < session.state[i].length; j++) {
@@ -251,10 +327,8 @@
     return true;
   }
 
-  // پورت handleInteraction: انتخاب/لغو/حرکت با دو لمس
   function onPegTap(i) {
-    if (session.over || session.locked) return;
-
+    if (!session.state || session.locked) return;
     if (session.selected === null) {
       if (session.state[i].length > 0) {
         session.selected = i;
@@ -262,20 +336,17 @@
       }
       return;
     }
-
     if (session.selected === i) {
       session.selected = null;
       markSelection();
       return;
     }
-
     if (tryMove(session.selected, i)) {
       session.selected = null;
       positionAll();
       markSelection();
       afterMove();
     } else {
-      // مقصد پر است یا مبدأ خالی: لرزش نرم، بدون پیام، بدون شمارش
       session.selected = null;
       markSelection();
       denyPeg(i);
@@ -298,69 +369,97 @@
     if (checkGoal()) {
       session.locked = true;
       els.solvedBadge.hidden = false;
-      window.setTimeout(nextProblem, prefersReducedMotion() ? 350 : 950);
+      window.setTimeout(problemSolved, prefersReducedMotion() ? 350 : 950);
     }
   }
 
-  function nextProblem() {
+  function problemSolved() {
+    session.levelMoves.push(session.moves);
+    session.runMoves.push(session.moves);
     els.solvedBadge.hidden = true;
-    session.locked = false;
-    if (session.index + 1 >= PROBLEMS.length) {
-      showEnd();
+    if (session.prob + 1 < LEVELS[session.level].problems.length) {
+      session.prob += 1;
+      session.locked = false;
+      loadProblem(session.level, session.prob);
     } else {
-      loadProblem(session.index + 1);
+      showLevelDone();
     }
   }
 
-  /* ---------- نشان‌ها و پایان دور ---------- */
+  function problemStars(moves, min, cap) {
+    if (moves <= min) return 3;
+    if (moves <= min + 1) return 2;
+    if (moves <= cap) return 1;
+    return 0;
+  }
+
+  function showLevelDone() {
+    var level = LEVELS[session.level];
+    var stars = 3;
+    for (var i = 0; i < session.levelMoves.length; i++) {
+      var s = problemStars(session.levelMoves[i], level.problems[i].min, level.cap);
+      if (s < stars) stars = s;
+    }
+    els.levelStars.innerHTML = "";
+    for (var st = 0; st < 3; st++) {
+      els.levelStars.appendChild(makeStar(st < stars));
+    }
+    var total = session.levelMoves.reduce(function (a, b) { return a + b; }, 0);
+    els.levelNote.textContent =
+      "حرکت‌های تو در این سطح: " + faNum(total) +
+      " — کمینهٔ ممکن: " + faNum(level.problems[0].min + level.problems[1].min);
+    var doneCount = loadProgress();
+    if (session.level + 1 > doneCount) {
+      saveProgress(session.level + 1);
+    }
+    if (session.level + 1 >= LEVELS.length) {
+      els.nextBtn.textContent = "پایان";
+    } else {
+      els.nextBtn.textContent = "سطح بعد";
+    }
+    els.levelDonePanel.hidden = false;
+    session.locked = true;
+  }
+
+  function gotoNextLevel() {
+    els.levelDonePanel.hidden = true;
+    if (session.level + 1 >= LEVELS.length) {
+      showFinish();
+      return;
+    }
+    session.locked = false;
+    loadProblem(session.level + 1, 0);
+  }
+
+  function showFinish() {
+    var total = 0;
+    for (var i = 0; i < session.runMoves.length; i++) {
+      total += session.runMoves[i];
+    }
+    els.finishNote.textContent =
+      "حرکت‌های تو در این دور: " + faNum(total) + " در " + faNum(session.runMoves.length) + " مسأله";
+    renderMap(els.mapFinish, LEVELS.length, -1);
+    els.finishScreen.hidden = false;
+  }
 
   function updateBadges() {
+    els.levelBadge.textContent =
+      "سطح " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
     els.problemBadge.textContent =
-      "برج " + faNum(session.index + 1) + " از " + faNum(PROBLEMS.length);
-    var min = PROBLEMS[session.index].min;
-    // شمارش دقیق می‌ماند؛ عبور از کمینه بدون هیچ پیام شکست
-    els.movesBadge.textContent = session.moves <= min
-      ? "حرکت " + faNum(session.moves) + " از " + faNum(min)
-      : "حرکت " + faNum(session.moves) + " (کمینهٔ " + faNum(min) + ")";
+      "مسألهٔ " + faNum(session.prob + 1) + " از " +
+      faNum(LEVELS[session.level].problems.length);
+    els.movesBadge.textContent = "حرکت‌های تو: " + faNum(session.moves);
+    els.hint.textContent =
+      "سطح «" + LEVELS[session.level].title + "» — توپِ بالای یک میله را لمس کن و بعد میلهٔ مقصد را.";
   }
 
-  function loadBest() {
-    try {
-      var v = window.localStorage.getItem(BEST_KEY);
-      return v === null ? null : Number(v);
-    } catch (e) {
-      return null;
+  function loadProblem(levelIndex, probIndex) {
+    var problem = LEVELS[levelIndex].problems[probIndex];
+    session.level = levelIndex;
+    session.prob = probIndex;
+    if (probIndex === 0) {
+      session.levelMoves = [];
     }
-  }
-
-  function saveBest(value) {
-    try {
-      window.localStorage.setItem(BEST_KEY, String(value));
-    } catch (e) {
-      /* حالت مرورگر بدون localStorage — بی‌اثر */
-    }
-  }
-
-  function showEnd() {
-    session.over = true;
-    var avg = session.totalMoves / PROBLEMS.length;
-    var avgMin = TOTAL_MIN / PROBLEMS.length;
-    els.endAvg.textContent =
-      "میانگین حرکت‌ها برای هر برج: " + faDec(avg, 1) +
-      " — کمینهٔ ممکن: " + faDec(avgMin, 1);
-
-    var best = loadBest();
-    if (best === null || avg < best) {
-      best = avg;
-      saveBest(best);
-    }
-    els.endBest.textContent = "بهترین میانگین این دستگاه: " + faDec(best, 1);
-    els.endPanel.hidden = false;
-  }
-
-  function loadProblem(index) {
-    var problem = PROBLEMS[index];
-    session.index = index;
     session.state = JSON.parse(JSON.stringify(problem.start));
     session.selected = null;
     session.moves = 0;
@@ -369,16 +468,17 @@
     updateBadges();
   }
 
-  function newSession() {
-    session.totalMoves = 0;
+  function beginRun(startLevel) {
+    session.levelMoves = [];
+    session.runMoves = [];
     session.over = false;
     session.locked = false;
-    els.endPanel.hidden = true;
+    els.levelDonePanel.hidden = true;
     els.solvedBadge.hidden = true;
-    loadProblem(0);
+    els.finishScreen.hidden = true;
+    els.openScreen.hidden = true;
+    loadProblem(startLevel, 0);
   }
-
-  /* ---------- افزودهٔ اختیاری کیبورد (کلیدهای ۱ تا ۳) ---------- */
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "1" || e.key === "2" || e.key === "3") {
@@ -389,20 +489,28 @@
     }
   });
 
-  /* ---------- رویدادها و شروع ---------- */
+  els.restartBtn.addEventListener("click", function () {
+    if (!session.state || session.locked) return;
+    loadProblem(session.level, session.prob);
+  });
 
-  els.restartBtn.addEventListener("click", newSession);
-  els.againBtn.addEventListener("click", newSession);
+  els.nextBtn.addEventListener("click", gotoNextLevel);
+  els.startBtn.addEventListener("click", function () {
+    beginRun(Math.min(loadProgress(), LEVELS.length - 1));
+  });
+  els.againBtn.addEventListener("click", function () {
+    beginRun(0);
+  });
 
   var resizeTimer = null;
   window.addEventListener("resize", function () {
     if (resizeTimer) window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(function () {
-      if (session.over) return;
-      renderGoal(PROBLEMS[session.index].goal);
+      if (!session.state) return;
+      renderGoal(LEVELS[session.level].problems[session.prob].goal);
       renderPlay();
     }, 150);
   });
 
-  newSession();
+  renderMap(els.mapOpen, loadProgress(), Math.min(loadProgress(), LEVELS.length - 1));
 })();

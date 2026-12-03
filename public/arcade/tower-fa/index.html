@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>برج برنامه‌ریزی — مرکز جامع سنجش</title>
 
+  <link href="/assets/arcade/shell.css" rel="stylesheet" type="text/css">
   <link href="style/tower.css" rel="stylesheet" type="text/css">
   <link rel="shortcut icon" href="/favicon.png">
 
@@ -20,8 +21,9 @@
     </header>
 
     <div class="hud">
-      <span class="badge" id="tower-problem">برج ۱ از ۸</span>
-      <span class="badge" id="tower-moves" aria-live="polite">حرکت ۰ از ۲</span>
+      <span class="badge" id="tower-level">سطح ۱ از ۶</span>
+      <span class="badge" id="tower-problem">مسألهٔ ۱ از ۲</span>
+      <span class="badge" id="tower-moves" aria-live="polite">حرکت‌های تو: ۰</span>
       <button class="ghost-btn" id="tower-restart" type="button">از نو</button>
     </div>
 
@@ -40,15 +42,15 @@
       توپِ بالای یک میله را لمس کن تا انتخاب شود، بعد میلهٔ مقصد را لمس کن. اگر میلهٔ مقصد جا نداشت، توپ جابه‌جا نمی‌شود.
     </p>
 
-    <section class="end-panel" id="tower-end" hidden>
-      <h2>هر ۸ برج ساخته شد</h2>
-      <p id="tower-end-avg"></p>
-      <p id="tower-end-best"></p>
-      <button class="primary-btn" id="tower-again" type="button">دوباره</button>
+    <section class="level-panel" id="tower-level-done" hidden>
+      <h2>برج ساخته شد</h2>
+      <div class="star-row" id="tower-level-stars" aria-hidden="true"></div>
+      <p id="tower-level-note"></p>
+      <button class="primary-btn" id="tower-next" type="button">سطح بعد</button>
     </section>
 
     <p class="game-explanation">
-      <strong class="important">راهنما:</strong> هر میله فقط تا ارتفاع خودش توپ می‌گیرد؛ میلهٔ بلند سه توپ، میلهٔ میانه دو توپ و میلهٔ کوتاه یک توپ. همیشه فقط توپِ بالای میله جابه‌جا می‌شود و نمی‌توان توپی را از روی توپ دیگر برداشت. شمارندهٔ حرکت فقط راهنمای دقت است؛ اگر بیش از کمینه حرکت بزنی هم بازی ادامه می‌یابد. روی رایانه می‌توانی با کلیدهای ۱ تا ۳ میله‌ها را انتخاب کنی. در این بازی تایمر نیست؛ با آرامش و دقت برنامه‌ریزی کن.
+      <strong class="important">راهنما:</strong> هر میله فقط تا ارتفاع خودش توپ می‌گیرد؛ میلهٔ بلند سه توپ، میلهٔ میانه دو توپ و میلهٔ کوتاه یک توپ. همیشه فقط توپِ بالای میله جابه‌جا می‌شود و نمی‌توان توپی را از روی توپ دیگر برداشت. شمارندهٔ «حرکت‌های تو» فقط راهنمای دقت است؛ نه هشدار می‌دهد و نه چیزی کم می‌کند. روی رایانه می‌توانی با کلیدهای ۱ تا ۳ میله‌ها را انتخاب کنی. در این بازی تایمر نیست؛ با آرامش و دقت برنامه‌ریزی کن.
     </p>
     <hr>
     <p class="source-note">
@@ -57,6 +59,48 @@
       (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) است که خود بر پارادایم «برج لندن» (Culbertson و Zillmer، ۱۹۹۵) استوار است؛ برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی، اعداد فارسی و چیدمان راست‌به‌چپ بازنویسی شده است.
     </p>
   </main>
+
+  <section class="play-open" id="tower-open">
+    <div class="play-open__card">
+      <div class="play-open__hero">
+        <span class="play-hero__halo" aria-hidden="true"></span>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <rect x="14" y="100" width="92" height="8" rx="4" fill="#A9B4AC"></rect>
+          <rect x="26" y="52" width="10" height="52" rx="5" fill="#C9D2DC"></rect>
+          <rect x="55" y="68" width="10" height="36" rx="5" fill="#C9D2DC"></rect>
+          <rect x="84" y="84" width="10" height="20" rx="5" fill="#C9D2DC"></rect>
+          <circle cx="31" cy="90" r="13" fill="#E4AA46" stroke="#153E50" stroke-width="3"></circle>
+          <circle cx="31" cy="66" r="13" fill="#E47C6B" stroke="#153E50" stroke-width="3"></circle>
+          <circle cx="31" cy="42" r="13" fill="#5FB08C" stroke="#153E50" stroke-width="3"></circle>
+          <circle cx="60" cy="90" r="13" fill="#E47C6B" stroke="#153E50" stroke-width="3"></circle>
+          <circle cx="89" cy="90" r="13" fill="#F2C14E" stroke="#153E50" stroke-width="3"></circle>
+        </svg>
+      </div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">برج برنامه‌ریزی</h2>
+        <p class="play-open__hint">برج هدف را با حرکت‌های دقیق بساز؛ در هر سطح دو مسأله داری و توپ‌ها فقط از بالای میله جابه‌جا می‌شوند.</p>
+        <div class="play-map" id="tower-map-open"></div>
+        <button class="play-open__btn" id="tower-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="tower-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </div>
+        <p class="play-finish__msg">تمام شد؛ کاری که کردی خوب بود.</p>
+        <p class="play-finish__msg" id="tower-finish-note"></p>
+        <div class="play-map" id="tower-map-finish"></div>
+        <button class="play-finish__again" id="tower-finish-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
 
   <script src="js/tower.js"></script>
 </body>
