@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.122";
+var APP_VERSION = "1.27.124";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -22651,6 +22651,11 @@ function isOnGrid(isoUtc, slotMinutes) {
   return seconds % (slotMinutes * 60) === 0;
 }
 __name(isOnGrid, "isOnGrid");
+function faDigits(input2) {
+  const fa = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
+  return String(input2).replace(/\d/g, (d) => fa[Number(d)]);
+}
+__name(faDigits, "faDigits");
 
 // src/core/shared/schemas.ts
 var UUID_LOOSE_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -24094,7 +24099,7 @@ function inPlaceholders(count) {
 __name(inPlaceholders, "inPlaceholders");
 
 // src/domain/games/registry.ts
-var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon"];
+var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "schulte"];
 function gameKindOf(v) {
   return GAME_KIND_IDS.includes(v) ? v : "gonogo";
 }
@@ -24395,7 +24400,7 @@ var NBACK_STAGES_4_6 = [
     id: "s1",
     index: 1,
     title_fa: "\u0622\u0644\u0628\u0648\u0645 \u06AF\u0631\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F",
-    goal_fa: "\u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0631\u0627 \u06CC\u0627\u062F \u0628\u06AF\u06CC\u0631\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
+    goal_fa: "\u06CC\u06A9 \u0642\u062F\u0645 \u0639\u0642\u0628 \u0631\u0627 \u06CC\u0627\u062F \u0628\u06AF\u06CC\u0631\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
     difficulty: 1,
     overrides: { isi_min_ms: 2600, isi_max_ms: 3200, fixation_ms: 400 }
   },
@@ -24410,8 +24415,8 @@ var NBACK_STAGES_4_6 = [
   {
     id: "s3",
     index: 3,
-    title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
-    goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
+    title_fa: "\u062F\u0648 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
+    goal_fa: "\u062D\u0627\u0644\u0627 \u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
     difficulty: 3,
     overrides: { isi_min_ms: 2400, isi_max_ms: 3e3, fixation_ms: 400 }
   },
@@ -24426,8 +24431,8 @@ var NBACK_STAGES_4_6 = [
   {
     id: "s5",
     index: 5,
-    title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u0622\u0644\u0628\u0648\u0645\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
+    title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
+    goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
     difficulty: 5,
     overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 350 }
   }
@@ -24437,7 +24442,7 @@ var NBACK_STAGES_7_12 = [
     id: "s1",
     index: 1,
     title_fa: "\u0622\u0644\u0628\u0648\u0645 \u06AF\u0631\u0645 \u0645\u06CC\u200C\u0634\u0648\u062F",
-    goal_fa: "\u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0631\u0627 \u06CC\u0627\u062F \u0628\u06AF\u06CC\u0631\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
+    goal_fa: "\u06CC\u06A9 \u0642\u062F\u0645 \u0639\u0642\u0628 \u0631\u0627 \u06CC\u0627\u062F \u0628\u06AF\u06CC\u0631\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.",
     difficulty: 1,
     overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
   },
@@ -24452,8 +24457,8 @@ var NBACK_STAGES_7_12 = [
   {
     id: "s3",
     index: 3,
-    title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
-    goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
+    title_fa: "\u062F\u0648 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
+    goal_fa: "\u062D\u0627\u0644\u0627 \u062F\u0648\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u0648\u0642\u062A \u06A9\u0645 \u0646\u06CC\u0633\u062A\u060C \u0622\u0631\u0627\u0645 \u0628\u0627\u0634.",
     difficulty: 3,
     overrides: { isi_min_ms: 2e3, isi_max_ms: 2600, fixation_ms: 400 }
   },
@@ -24468,14 +24473,14 @@ var NBACK_STAGES_7_12 = [
   {
     id: "s5",
     index: 5,
-    title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u0622\u0644\u0628\u0648\u0645\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
+    title_fa: "\u0633\u0647 \u0642\u062F\u0645 \u0639\u0642\u0628\u200C\u062A\u0631",
+    goal_fa: "\u062D\u0627\u0644\u0627 \u0633\u0647\u200C\u062A\u0627 \u0639\u0642\u0628 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062A\u0648 \u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0644\u0628\u0648\u0645\u06CC!",
     difficulty: 5,
     overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350 }
   }
 ];
 var NBACK_STAGES = { "4-6": NBACK_STAGES_4_6, "7-12": NBACK_STAGES_7_12 };
-var NBACK_STAGE_LEVELS = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 2 };
+var NBACK_STAGE_LEVELS = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 3 };
 function nbackItemInStage(item, stageId) {
   const level = typeof stageId === "string" ? NBACK_STAGE_LEVELS[stageId] : void 0;
   if (!level) return true;
@@ -24672,6 +24677,147 @@ var SIMON_STAGE_MAX_SPAN = {
   s4: 5,
   s5: null
 };
+var SCHULTE_STAGES_4_6 = [
+  {
+    id: "s1",
+    index: 1,
+    title_fa: "\u0634\u0628\u200C\u062A\u0627\u0628\u200C\u0647\u0627\u06CC \u0628\u06CC\u062F\u0627\u0631",
+    goal_fa: "\u062C\u062F\u0648\u0644 \u06A9\u0648\u0686\u06A9 \u06F3\xD7\u06F3\u061B \u0639\u062F\u062F\u0647\u0627 \u0631\u0627 \u0628\u0647 \u062A\u0631\u062A\u06CC\u0628 \u067E\u06CC\u062F\u0627 \u06A9\u0646 \u0648 \u0644\u0645\u0633 \u06A9\u0646.",
+    difficulty: 1,
+    overrides: {}
+  },
+  {
+    id: "s2",
+    index: 2,
+    title_fa: "\u0634\u0628\u200C\u062A\u0627\u0628\u200C\u0647\u0627\u06CC \u0686\u0645\u0646\u0632\u0627\u0631",
+    goal_fa: "\u062C\u062F\u0648\u0644 \u06F4\xD7\u06F4 \u0634\u062F\u061B \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644 \u0631\u0627 \u0628\u06AF\u0631\u062F\u062F.",
+    difficulty: 2,
+    overrides: {}
+  },
+  {
+    id: "s3",
+    index: 3,
+    title_fa: "\u062A\u0627\u0644\u0627\u0628 \u0634\u0628\u200C\u062A\u0627\u0628",
+    goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062A\u0627\u0632\u0647 \u0622\u0645\u062F\u0647\u200C\u0627\u0646\u062F\u061B \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647\u060C \u062D\u0648\u0627\u0633\u062A \u06A9\u0646\u0627\u0631 \u0646\u0631\u0647.",
+    difficulty: 3,
+    overrides: {}
+  },
+  {
+    id: "s4",
+    index: 4,
+    title_fa: "\u062F\u0634\u062A \u0634\u0628\u200C\u062A\u0627\u0628",
+    goal_fa: "\u062D\u0627\u0644\u0627 \u062C\u062F\u0648\u0644 \u062F\u0648\u0631\u0646\u06AF \u0627\u0633\u062A\u061B \u0631\u0646\u06AF \u06AF\u0631\u0645 \u0627\u0632 \u0627\u0648\u0644 \u0648 \u0631\u0646\u06AF \u0633\u0631\u062F \u0627\u0632 \u0622\u062E\u0631\u060C \u06CC\u06A9\u06CC\u200C\u062F\u0631\u0645\u06CC\u0627\u0646.",
+    difficulty: 4,
+    overrides: {}
+  },
+  {
+    id: "s5",
+    index: 5,
+    title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0634\u0628\u200C\u062A\u0627\u0628",
+    goal_fa: "\u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u06A9\u0627\u0648\u0634\u06AF\u0631 \u0634\u0628\u200C\u062A\u0627\u0628\u06CC!",
+    difficulty: 5,
+    overrides: {}
+  }
+];
+var SCHULTE_STAGES_7_12 = [
+  {
+    id: "s1",
+    index: 1,
+    title_fa: "\u0622\u0633\u0645\u0627\u0646 \u0634\u0647\u0631",
+    goal_fa: "\u062C\u062F\u0648\u0644 \u06F4\xD7\u06F4\u061B \u0639\u062F\u062F\u0647\u0627 \u0631\u0627 \u0628\u0647 \u062A\u0631\u062A\u06CC\u0628 \u0648 \u0628\u062F\u0648\u0646 \u0648\u0642\u0641\u0647 \u0644\u0645\u0633 \u06A9\u0646.",
+    difficulty: 1,
+    overrides: {}
+  },
+  {
+    id: "s2",
+    index: 2,
+    title_fa: "\u06A9\u0648\u06A9\u0628\u200C\u0647\u0627\u06CC \u0622\u0633\u0645\u0627\u0646",
+    goal_fa: "\u062C\u062F\u0648\u0644 \u06F5\xD7\u06F5\u061B \u0646\u06AF\u0627\u0647\u062A \u0631\u0627 \u0631\u0648\u06CC \u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644 \u0628\u0686\u0631\u062E\u0627\u0646.",
+    difficulty: 2,
+    overrides: {}
+  },
+  {
+    id: "s3",
+    index: 3,
+    title_fa: "\u0641\u0631\u0627\u0632 \u0627\u0628\u0631\u0647\u0627",
+    goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062A\u0627\u0632\u0647 \u06F5\xD7\u06F5\u061B \u062A\u0631\u062A\u06CC\u0628 \u0639\u062F\u062F\u0647\u0627 \u0631\u0627 \u0646\u06AF\u0647 \u062F\u0627\u0631.",
+    difficulty: 3,
+    overrides: {}
+  },
+  {
+    id: "s4",
+    index: 4,
+    title_fa: "\u06A9\u0627\u0648\u0634\u06AF\u0631 \u0622\u0633\u0645\u0627\u0646",
+    goal_fa: "\u062C\u062F\u0648\u0644 \u06F6\xD7\u06F6\u061B \u0639\u062F\u062F\u0647\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u0647\u200C\u062A\u0631 \u0634\u062F\u0647\u200C\u0627\u0646\u062F\u061B \u0645\u062A\u0645\u0631\u06A9\u0632 \u0628\u0645\u0627\u0646.",
+    difficulty: 4,
+    overrides: {}
+  },
+  {
+    id: "s5",
+    index: 5,
+    title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0633\u0645\u0627\u0646",
+    goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0632\u0631\u06AF \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u06A9\u0627\u0648\u0634\u06AF\u0631 \u0622\u0633\u0645\u0627\u0646!",
+    difficulty: 5,
+    overrides: {}
+  }
+];
+var SCHULTE_STAGES = { "4-6": SCHULTE_STAGES_4_6, "7-12": SCHULTE_STAGES_7_12 };
+var SCHULTE_STAGE_MAX_SIZE = {
+  s1: 3,
+  s2: 4,
+  s3: 5,
+  s4: 6,
+  s5: null
+};
+var SCHULTE_STAGE_GROUPS_BANK1 = {
+  s1: ["a"],
+  s2: ["b"],
+  s3: ["b"],
+  s4: ["g"],
+  s5: ["g"]
+};
+var SCHULTE_STAGE_GROUPS_BANK2 = {
+  s1: ["b2"],
+  s2: ["c"],
+  s3: ["c"],
+  s4: ["d"],
+  s5: ["g5", "g6"]
+};
+function schulteSideOf(item) {
+  const s = item.stim ?? {};
+  const cols = typeof s.cols === "number" && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
+  const rows = typeof s.rows === "number" && Number.isInteger(s.rows) && s.rows > 0 ? s.rows : 0;
+  if (cols > 0 && cols === rows) return cols;
+  if (Array.isArray(s.grid)) {
+    const side = Math.round(Math.sqrt(s.grid.length));
+    return side > 0 && side * side === s.grid.length ? side : 0;
+  }
+  return typeof s.size === "number" && Number.isInteger(s.size) && s.size > 0 ? s.size : 0;
+}
+__name(schulteSideOf, "schulteSideOf");
+function schulteBankOf(item) {
+  const s = item.stim ?? {};
+  if (s.bank === "schulte1" || s.bank === "schulte2") return s.bank;
+  const id = typeof item.id === "string" ? item.id : "";
+  if (id.startsWith("s1-")) return "schulte1";
+  if (id.startsWith("s2-")) return "schulte2";
+  return null;
+}
+__name(schulteBankOf, "schulteBankOf");
+function schulteGroupOf(item, bank) {
+  const s = item.stim ?? {};
+  const band = typeof s.band === "string" && s.band.trim() !== "" ? s.band.trim() : "";
+  if (band !== "") return band;
+  const mode = typeof s.mode === "string" && s.mode.trim() !== "" ? s.mode.trim() : "";
+  const side = schulteSideOf(item);
+  if (mode === "gorbov") {
+    if (bank === "schulte2") return side === 5 ? "g5" : side === 6 ? "g6" : "g";
+    return "g";
+  }
+  if (bank === "schulte2") return side === 4 ? "b2" : side === 5 ? "c" : side === 6 ? "d" : "";
+  return side === 3 ? "a" : side === 4 ? "b" : "";
+}
+__name(schulteGroupOf, "schulteGroupOf");
 function flankerIncongruentCountOf(item) {
   const s = item.stim ?? {};
   const arrows = Array.isArray(s.arrows) ? s.arrows.filter((v) => v === "L" || v === "R") : [];
@@ -24856,6 +25002,29 @@ var GAME_KINDS = {
     engine_metrics: [
       { id: "simon_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0622\u0648\u0627\u0632 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062A\u0642\u0644\u06CC\u062F \u0645\u062A\u0648\u0627\u0644\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
     ]
+  },
+  schulte: {
+    rt_floor_ms: 150,
+    timed_choice: false,
+    stage_rule: ACCURACY_STAGE_RULE,
+    stageList: /* @__PURE__ */ __name((band) => SCHULTE_STAGES[band] ?? SCHULTE_STAGES["7-12"], "stageList"),
+    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE },
+    itemInStage: /* @__PURE__ */ __name((item, stageId) => {
+      if (item.phase === "probe") return true;
+      const bank = schulteBankOf(item);
+      if (bank === null) return true;
+      const table = bank === "schulte1" ? SCHULTE_STAGE_GROUPS_BANK1 : SCHULTE_STAGE_GROUPS_BANK2;
+      const allowed = typeof stageId === "string" && stageId in table ? table[stageId] : null;
+      if (allowed === null) return true;
+      const group = schulteGroupOf(item, bank);
+      if (group === "") return true;
+      return allowed.includes(group);
+    }, "itemInStage"),
+    engine_metrics: [
+      { id: "accuracy_schulte", title_fa: "\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 \u06A9\u0627\u0645\u0644 \u062C\u062F\u0648\u0644 (\u062A\u0631\u062A\u06CC\u0628 \u0635\u0639\u0648\u062F\u06CC \u0639\u062F\u062F\u0647\u0627)", unit: "percent", higher_is_better: true, source: "auto", formula: "accuracy" },
+      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0645\u0635\u0631\u0641\u200C\u0634\u062F\u0647\u0654 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
+      { id: "error_count_schulte", title_fa: "\u0634\u0645\u0627\u0631 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0627\u0631\u0627\u06CC \u062E\u0637\u0627\u06CC \u0644\u0645\u0633", unit: "count", higher_is_better: false, source: "auto", formula: "commission" }
+    ]
   }
 };
 
@@ -25016,7 +25185,8 @@ var DEFAULT_RT_FLOOR_MS = {
   nback: GAME_KINDS.nback.rt_floor_ms,
   corsi: GAME_KINDS.corsi.rt_floor_ms,
   span: GAME_KINDS.span.rt_floor_ms,
-  simon: GAME_KINDS.simon.rt_floor_ms
+  simon: GAME_KINDS.simon.rt_floor_ms,
+  schulte: GAME_KINDS.schulte.rt_floor_ms
 };
 var IDLE_PARTIAL_MS = 5 * 60 * 1e3;
 var MIN_COMPLETION_RATIO = 0.6;
@@ -25061,8 +25231,7 @@ function numlineErrorPct(chosen, target, range) {
 __name(numlineErrorPct, "numlineErrorPct");
 function scoreAttempt(item, mission, response, rtMs) {
   const floor = rtFloorFor(item, mission);
-  const rt = typeof rtMs === "number" && Number.isFinite(rtMs) && rtMs >= 0 ? Math.round(rtMs) : null;
-  const rtValid = rt === null ? true : rt >= floor;
+  let rt = typeof rtMs === "number" && Number.isFinite(rtMs) && rtMs >= 0 ? Math.round(rtMs) : null;
   const res = response ?? {};
   let correct = false;
   let errorPct;
@@ -25079,6 +25248,9 @@ function scoreAttempt(item, mission, response, rtMs) {
   let nbackFa;
   let nbackMissed;
   let spanLenValue;
+  let schulteAccValue;
+  let schulteErrorsValue;
+  let schulteAllTouchedValue;
   if (item.type === "choice") {
     correct = typeof res.option === "number" && res.option === item.correct;
   } else if (item.type === "numline") {
@@ -25143,7 +25315,23 @@ function scoreAttempt(item, mission, response, rtMs) {
     scanMissed = missed;
     scanDistractors = Math.max(0, tiles - key.length);
     scanSpies = key.length;
+  } else if (item.type === "schulte") {
+    const usedMs = typeof res.used_ms === "number" && Number.isFinite(res.used_ms) && res.used_ms >= 0 ? Math.round(res.used_ms) : null;
+    if (usedMs !== null) rt = usedMs;
+    const key = Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0) : [];
+    const rawSeq = Array.isArray(res.order) ? res.order.filter((n) => Number.isInteger(n) && n >= 0) : [];
+    const timedOutV = res.timed_out === true;
+    const matched = key.reduce((a, k, i) => a + (rawSeq[i] === k ? 1 : 0), 0);
+    schulteAccValue = key.length > 0 ? matched / key.length : 0;
+    const errRaw = typeof res.error_count === "number" && Number.isFinite(res.error_count) && res.error_count >= 0 ? Math.round(res.error_count) : 0;
+    schulteErrorsValue = errRaw;
+    commission = errRaw > 0;
+    schulteAllTouchedValue = rawSeq.length === key.length && !timedOutV;
+    correct = key.length > 0 && schulteAllTouchedValue && matched === key.length;
+    omission = rawSeq.length === 0;
+    timedOut = timedOutV;
   }
+  const rtValid = rt === null ? true : rt >= floor;
   return {
     itemId: item.id,
     phase: item.phase,
@@ -25158,7 +25346,8 @@ function scoreAttempt(item, mission, response, rtMs) {
     ...timedOut !== void 0 ? { timedOut } : {},
     ...congruent !== void 0 ? { congruent } : {},
     ...nbackMatch !== void 0 ? { match: nbackMatch, nbackFa: nbackFa === true, nbackMissed: nbackMissed === true } : {},
-    ...spanLenValue !== void 0 ? { spanLen: spanLenValue } : {}
+    ...spanLenValue !== void 0 ? { spanLen: spanLenValue } : {},
+    ...schulteAccValue !== void 0 ? { schulteAcc: schulteAccValue, schulteErrors: schulteErrorsValue, schulteAllTouched: schulteAllTouchedValue } : {}
   };
 }
 __name(scoreAttempt, "scoreAttempt");
@@ -25236,6 +25425,17 @@ function answerDisplayOf(item) {
   }
   if (item.type === "corsi" || item.type === "span" || item.type === "simon") {
     return Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0).join(",") : null;
+  }
+  if (item.type === "schulte") {
+    if (!Array.isArray(item.correct)) return null;
+    const idxs = item.correct.filter((n) => Number.isInteger(n) && n >= 0);
+    const stimGrid = item.stim?.grid;
+    const grid = Array.isArray(stimGrid) ? stimGrid : [];
+    return idxs.map((i) => {
+      const cell = grid[i];
+      const num = cell !== null && typeof cell === "object" && typeof cell.n === "number" ? cell.n : typeof cell === "number" && Number.isInteger(cell) ? cell : i;
+      return faDigits(num);
+    }).join("\u060C");
   }
   return null;
 }
@@ -25576,7 +25776,7 @@ function containsHomophonePair(letters) {
   });
 }
 __name(containsHomophonePair, "containsHomophonePair");
-var ANSWER_KEYS = /* @__PURE__ */ new Set(["correct", "correct_touch", "answer", "answer_display", "match"]);
+var ANSWER_KEYS = /* @__PURE__ */ new Set(["correct", "correct_touch", "answer", "answer_display", "match", "rot_start"]);
 function stripAnswerKeys(value) {
   if (Array.isArray(value)) return value.map((v) => stripAnswerKeys(v));
   if (value && typeof value === "object") {
@@ -25728,262 +25928,15 @@ function applyAdaptiveLevel(current, decision) {
 }
 __name(applyAdaptiveLevel, "applyAdaptiveLevel");
 
-// src/domain/games/stages.ts
-var STAGE_RULES_VERSION = "1.7.0";
-var STAGE_TOTAL = 5;
-var STAGE_OVERRIDE_KEYS = [
-  "response_window_go_ms",
-  "response_window_nogo_ms",
-  "isi_min_ms",
-  "isi_max_ms",
-  "fixation_ms"
-];
-var GONOGO_RULE = GAME_KINDS.gonogo.stage_rule;
-var STAGE_THRESHOLDS = {
-  pass: { go_pct: GONOGO_RULE.pass.go_pct.value, nogo_pct: GONOGO_RULE.pass.nogo_pct.value },
-  star2: { go_pct: GONOGO_RULE.star2.go_pct.value, nogo_pct: GONOGO_RULE.star2.nogo_pct.value },
-  star3: { go_pct: GONOGO_RULE.star3.go_pct.value, nogo_pct: GONOGO_RULE.star3.nogo_pct.value }
-};
-function stageListOf(kind, band) {
-  return GAME_KINDS[kind].stageList(band);
-}
-__name(stageListOf, "stageListOf");
-function stageByIndex(band, index, kind = "gonogo") {
-  const list = stageListOf(kind, band);
-  return list.find((s) => s.index === index) ?? null;
-}
-__name(stageByIndex, "stageByIndex");
-function stageById(band, id, kind = "gonogo") {
-  if (!id || typeof id !== "string") return null;
-  const list = stageListOf(kind, band);
-  return list.find((s) => s.id === id) ?? null;
-}
-__name(stageById, "stageById");
-function applyStageOverrides(params, stage) {
-  const out = { ...params };
-  if (!stage) return out;
-  for (const key of STAGE_OVERRIDE_KEYS) {
-    const v = stage.overrides[key];
-    if (typeof v === "number" && Number.isFinite(v) && v > 0) out[key] = v;
-  }
-  return out;
-}
-__name(applyStageOverrides, "applyStageOverrides");
-function pctOk2(v, min) {
-  return typeof v === "number" && Number.isFinite(v) && v >= min;
-}
-__name(pctOk2, "pctOk");
-function stageOutcomeOf(correctGoPct, correctNogoPct) {
-  const t = STAGE_THRESHOLDS;
-  if (!pctOk2(correctGoPct, t.pass.go_pct) || !pctOk2(correctNogoPct, t.pass.nogo_pct)) {
-    return { passed: false, stars: 0, thresholds: t };
-  }
-  const three = pctOk2(correctGoPct, t.star3.go_pct) && pctOk2(correctNogoPct, t.star3.nogo_pct);
-  const two = pctOk2(correctGoPct, t.star2.go_pct) && pctOk2(correctNogoPct, t.star2.nogo_pct);
-  return { passed: true, stars: three ? 3 : two ? 2 : 1, thresholds: t };
-}
-__name(stageOutcomeOf, "stageOutcomeOf");
-function accuracyThresholdsOf(rule) {
-  return { pass: rule.pass.value, star2: rule.star2.value, star3: rule.star3.value };
-}
-__name(accuracyThresholdsOf, "accuracyThresholdsOf");
-var NUMLINE_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.numline.stage_rule);
-function accuracyOutcomeOf(rule, accuracy) {
-  if (!pctOk2(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
-  const stars = pctOk2(accuracy, rule.star3.value) ? 3 : pctOk2(accuracy, rule.star2.value) ? 2 : 1;
-  return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
-}
-__name(accuracyOutcomeOf, "accuracyOutcomeOf");
-function stageOutcomeFor(kind, summary) {
-  const rule = GAME_KINDS[kind].stage_rule;
-  return rule.shape === "go_nogo" ? stageOutcomeOf(summary.pct.correct_go, summary.pct.correct_nogo) : accuracyOutcomeOf(rule, summary.pct.accuracy);
-}
-__name(stageOutcomeFor, "stageOutcomeFor");
-var NUMLINE_STAGE_MAX2 = GAME_KINDS.numline.levers.bank_caps;
-var SCAN_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.scan.stage_rule);
-var SCAN_STAGE_MAX_TILES2 = GAME_KINDS.scan.levers.bank_caps;
-var STROOP_STAGE_BANDS2 = GAME_KINDS.stroop.levers.bank_bands;
-var FLANKER_STAGE_MAX_DECOYS2 = GAME_KINDS.flanker.levers.bank_caps;
-var FLANKER_STAGE_BANDS2 = GAME_KINDS.flanker.levers.bank_bands;
-function itemInStageFor(kind, item, stageId) {
-  return GAME_KINDS[kind].itemInStage(item, stageId);
-}
-__name(itemInStageFor, "itemInStageFor");
-var SCAN_STAGE_WAVE_MS2 = GAME_KINDS.scan.levers.display;
-function scanStageWaveMs(itemWaveMs, stageId) {
-  if (typeof stageId !== "string" || !(stageId in SCAN_STAGE_WAVE_MS2)) return null;
-  const cap = SCAN_STAGE_WAVE_MS2[stageId];
-  if (typeof cap !== "number" || cap <= 0) return null;
-  if (typeof itemWaveMs !== "number" || !Number.isFinite(itemWaveMs) || itemWaveMs <= 0) return cap;
-  return Math.min(itemWaveMs, cap);
-}
-__name(scanStageWaveMs, "scanStageWaveMs");
-function stageProgressOfKind(kind, history) {
-  const best = {};
-  let unlocked = 1;
-  for (const row of history) {
-    if (!row || row.validity !== "valid" || !row.stage_id) continue;
-    const stage = stageById("7-12", row.stage_id) ?? stageById("4-6", row.stage_id);
-    if (!stage) continue;
-    const outcome = stageOutcomeFor(kind, {
-      pct: {
-        correct_go: row.correct_go_pct,
-        correct_nogo: row.correct_nogo_pct,
-        accuracy: row.accuracy ?? null
-      }
-    });
-    if (outcome.stars === 0) continue;
-    const prev = best[stage.id];
-    if (!prev || outcome.stars > prev.stars) {
-      best[stage.id] = { stars: outcome.stars, passed: prev?.passed || outcome.passed };
-    } else if (outcome.passed) {
-      best[stage.id] = { ...prev, passed: true };
-    }
-    if (outcome.passed && stage.index + 1 > unlocked && stage.index + 1 <= STAGE_TOTAL) {
-      unlocked = stage.index + 1;
-    }
-  }
-  const starsTotal = Object.values(best).reduce((sum, b) => sum + b.stars, 0);
-  return { unlocked_index: unlocked, best, stars_total: starsTotal };
-}
-__name(stageProgressOfKind, "stageProgressOfKind");
-function currentStageOf(progress, band, kind = "gonogo") {
-  return stageByIndex(band, progress.unlocked_index, kind);
-}
-__name(currentStageOf, "currentStageOf");
-var STAGE_VISUALS = {
-  s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
-  s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
-  s3: { go: { shape: "balloon", color: "yellow" }, nogo: { shape: "cloud", color: "blue" } },
-  s4: { go: { shape: "rocket", color: "orange" }, nogo: { shape: "ufo", color: "purple" } },
-  s5: { go: { shape: "star", color: "yellow" }, nogo: { shape: "square", color: "blue" } }
-};
-function stageVisualFor(stageId) {
-  if (typeof stageId !== "string" || stageId === "") return null;
-  return STAGE_VISUALS[stageId] ?? null;
-}
-__name(stageVisualFor, "stageVisualFor");
-function stageStimViewOf(stim, correctTouch, stageId) {
-  const v = stageVisualFor(stageId);
-  const base = stim ?? {};
-  if (!v) return { ...base };
-  return { ...base, ...correctTouch ? v.go : v.nogo };
-}
-__name(stageStimViewOf, "stageStimViewOf");
-var CORSI_STAGE_MAX_SPAN2 = GAME_KINDS.corsi.levers.bank_caps;
-var SPAN_STAGE_MAX_DIGITS2 = GAME_KINDS.span.levers.bank_caps;
-var SIMON_STAGE_MAX_SPAN2 = GAME_KINDS.simon.levers.bank_caps;
-
-// src/domain/games/evidence.ts
-var EVIDENCE_RULES_VERSION = "1.0.0";
-var CV_OK = 0.35;
-var CV_WATCH = 0.5;
-var DRIFT_OK_PP = 5;
-var DRIFT_WATCH_PP = 20;
-var PREMATURE_OK_PCT = 10;
-var PREMATURE_WATCH_PCT = 25;
-var TIMEOUT_OK_PCT = 10;
-var TIMEOUT_WATCH_PCT = 25;
-var COVERAGE_OK = 0.9;
-var COVERAGE_WATCH = 0.7;
-var MIN_BLOCKS_FOR_DRIFT = 3;
-function flagOf(value, okMax, watchMax, lowerIsBetter = true) {
-  if (value === null || !Number.isFinite(value)) return null;
-  if (lowerIsBetter) return value <= okMax ? "ok" : value <= watchMax ? "watch" : "poor";
-  return value >= okMax ? "ok" : value >= watchMax ? "watch" : "poor";
-}
-__name(flagOf, "flagOf");
-function accuracyDriftPpOf(summary) {
-  const blocks = (summary.blocks ?? []).filter((b) => b.total > 0);
-  if (blocks.length < MIN_BLOCKS_FOR_DRIFT) return null;
-  const first = blocks[0];
-  const last = blocks[blocks.length - 1];
-  return Math.round((last.correct_pct - first.correct_pct) * 100) / 100;
-}
-__name(accuracyDriftPpOf, "accuracyDriftPpOf");
-function windowMissPctOf(summary, kind) {
-  if (!GAME_KINDS[kind].timed_choice) return null;
-  const total = summary.totals?.total ?? 0;
-  const omission = summary.totals?.omission ?? 0;
-  if (total <= 0) return null;
-  return Math.round(omission / total * 1e4) / 100;
-}
-__name(windowMissPctOf, "windowMissPctOf");
-function buildEvidenceDossier(kind, summary, passed) {
-  const signals = [];
-  const cv = summary.rt?.cv ?? null;
-  signals.push({
-    id: "rt_cv",
-    title_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0633\u0628\u06CC \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634",
-    value: cv,
-    unit: "ratio",
-    flag: flagOf(cv, CV_OK, CV_WATCH),
-    note_fa: cv === null ? "\u062F\u0627\u062F\u0647\u0654 \u06A9\u0627\u0641\u06CC \u0628\u0631\u0627\u06CC \u0633\u0646\u062C\u0634 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0628\u0648\u062F (\u062D\u062F\u0627\u0642\u0644 \u06F5 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A)." : null
-  });
-  const drift = accuracyDriftPpOf(summary);
-  signals.push({
-    id: "accuracy_drift_pp",
-    title_fa: "\u0627\u0641\u062A \u062F\u0642\u062A \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u0646\u0633\u0628\u062A \u0628\u0647 \u0622\u063A\u0627\u0632",
-    value: drift,
-    unit: "pp",
-    flag: flagOf(drift, DRIFT_OK_PP, DRIFT_WATCH_PP),
-    note_fa: drift === null ? `\u0633\u0646\u062C\u0634 \u0627\u0641\u062A \u0641\u0642\u0637 \u0628\u0627 ${MIN_BLOCKS_FOR_DRIFT} \u0628\u0644\u0648\u06A9 \u06CC\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.` : null
-  });
-  const totalAll = summary.totals?.total ?? 0;
-  const prematurePct = totalAll > 0 && (summary.behavior?.premature_total ?? 0) >= 0 ? Math.round((summary.behavior?.premature_total ?? 0) / totalAll * 1e4) / 100 : null;
-  signals.push({
-    id: "premature_pct",
-    title_fa: "\u0646\u0633\u0628\u062A \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0636\u0631\u0628\u0647",
-    value: prematurePct,
-    unit: "percent",
-    flag: flagOf(prematurePct, PREMATURE_OK_PCT, PREMATURE_WATCH_PCT),
-    note_fa: prematurePct === null ? "\u0628\u062F\u0648\u0646 \u0622\u06CC\u062A\u0645 \u0644\u0645\u0633\u06CC/\u0634\u0648\u0627\u0647\u062F \u067E\u06CC\u0634\u200C\u0636\u0631\u0628\u0647\u060C \u0627\u06CC\u0646 \u0646\u0634\u0627\u0646\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647 \u0627\u0633\u062A." : null
-  });
-  const windowMiss = windowMissPctOf(summary, kind);
-  signals.push({
-    id: "window_miss_pct",
-    title_fa: "\u0646\u0633\u0628\u062A \u067E\u0646\u062C\u0631\u0647\u200C\u0647\u0627\u06CC \u0628\u062F\u0648\u0646 \u067E\u0627\u0633\u062E",
-    value: windowMiss,
-    unit: "percent",
-    flag: flagOf(windowMiss, TIMEOUT_OK_PCT, TIMEOUT_WATCH_PCT),
-    note_fa: windowMiss === null ? "\u0627\u06CC\u0646 \u0646\u0634\u0627\u0646\u0647 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628 \u0632\u0645\u0627\u0646\u200C\u062F\u0627\u0631 (\u0627\u0633\u062A\u0631\u0648\u067E/\u0641\u0644\u0627\u0646\u06A9\u0631/\u0646\u200C\u067E\u0634\u062A) \u062A\u0639\u0631\u06CC\u0641 \u0645\u06CC\u200C\u0634\u0648\u062F." : null
-  });
-  const coverage = summary.behavior?.evidence_coverage ?? null;
-  const coveragePct = coverage === null ? null : Math.round(coverage * 100);
-  signals.push({
-    id: "evidence_coverage_pct",
-    title_fa: "\u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 \u0622\u0632\u0645\u0648\u0646\u200C\u0647\u0627",
-    value: coveragePct,
-    unit: "percent",
-    flag: flagOf(coveragePct, COVERAGE_OK * 100, COVERAGE_WATCH * 100, false),
-    note_fa: coveragePct === null ? "\u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0628\u0648\u062F." : null
-  });
-  const flags = {
-    fatigue: drift !== null && drift <= -DRIFT_WATCH_PP,
-    instability: cv !== null && cv > CV_WATCH,
-    impulsivity: (summary.pct?.commission ?? null) !== null && summary.pct?.commission >= 30 || prematurePct !== null && prematurePct > PREMATURE_WATCH_PCT,
-    disengagement: coverage !== null && coverage < COVERAGE_WATCH || windowMiss !== null && windowMiss > TIMEOUT_WATCH_PCT
-  };
-  let action = passed ? "promote" : "review";
-  let reasonFa = passed ? "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0634\u062F\u061B \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0622\u0631\u0627\u0645\u060C \u067E\u0644\u0647\u0654 \u0628\u0639\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F." : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647\u061B \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645 \u0622\u0631\u0627\u0645 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.";
-  if (passed && (flags.fatigue || flags.instability)) {
-    action = "hold";
-    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0627\u063A\u0630 \u06A9\u0627\u0645\u0644 \u0634\u062F \u0627\u0645\u0627 \u0646\u0634\u0627\u0646\u0647\u200C\u0647\u0627\u06CC \u0627\u0641\u062A \u062F\u0642\u062A \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u06CC\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0648\u0627\u06A9\u0646\u0634 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u06A9\u0631\u0627\u0631 \u0622\u0631\u0627\u0645 \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0647\u062A\u0631 \u0627\u0633\u062A.";
-  } else if (!passed && flags.disengagement) {
-    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647 \u0648 \u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0627\u0633\u062A\u061B \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u062F\u0631 \u062D\u0627\u0644\u062A \u0622\u0631\u0627\u0645\u200C\u062A\u0631 \u0648 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F.";
-  }
-  return {
-    rules_version: EVIDENCE_RULES_VERSION,
-    kind,
-    signals,
-    flags,
-    recommendation: { action, reason_fa: reasonFa }
-  };
-}
-__name(buildEvidenceDossier, "buildEvidenceDossier");
-
 // src/domain/games/scoring.ts
 var CV_MIN_RT_COUNT = 5;
+var NBACK_HIT_GATE_MIN_PCT = 50;
+function nbackMasteryGateOf(accuracy, passThreshold, matchHitPct) {
+  const accOk = typeof accuracy === "number" && Number.isFinite(accuracy) && accuracy >= passThreshold;
+  const hitOk = typeof matchHitPct === "number" && Number.isFinite(matchHitPct) && matchHitPct >= NBACK_HIT_GATE_MIN_PCT;
+  return accOk && hitOk;
+}
+__name(nbackMasteryGateOf, "nbackMasteryGateOf");
 function summarizeAttempts(scored, evidence = [], blockSize = 24) {
   const t = Array.isArray(scored) ? scored : [];
   const ev = Array.isArray(evidence) ? evidence : [];
@@ -26118,6 +26071,274 @@ function nbackSummaryOf(t, zeroDenominator) {
   };
 }
 __name(nbackSummaryOf, "nbackSummaryOf");
+
+// src/domain/games/stages.ts
+var STAGE_RULES_VERSION = "1.8.0";
+var STAGE_TOTAL = 5;
+var STAGE_OVERRIDE_KEYS = [
+  "response_window_go_ms",
+  "response_window_nogo_ms",
+  "isi_min_ms",
+  "isi_max_ms",
+  "fixation_ms"
+];
+var GONOGO_RULE = GAME_KINDS.gonogo.stage_rule;
+var STAGE_THRESHOLDS = {
+  pass: { go_pct: GONOGO_RULE.pass.go_pct.value, nogo_pct: GONOGO_RULE.pass.nogo_pct.value },
+  star2: { go_pct: GONOGO_RULE.star2.go_pct.value, nogo_pct: GONOGO_RULE.star2.nogo_pct.value },
+  star3: { go_pct: GONOGO_RULE.star3.go_pct.value, nogo_pct: GONOGO_RULE.star3.nogo_pct.value }
+};
+function stageListOf(kind, band) {
+  return GAME_KINDS[kind].stageList(band);
+}
+__name(stageListOf, "stageListOf");
+function stageByIndex(band, index, kind = "gonogo") {
+  const list = stageListOf(kind, band);
+  return list.find((s) => s.index === index) ?? null;
+}
+__name(stageByIndex, "stageByIndex");
+function stageById(band, id, kind = "gonogo") {
+  if (!id || typeof id !== "string") return null;
+  const list = stageListOf(kind, band);
+  return list.find((s) => s.id === id) ?? null;
+}
+__name(stageById, "stageById");
+function applyStageOverrides(params, stage) {
+  const out = { ...params };
+  if (!stage) return out;
+  for (const key of STAGE_OVERRIDE_KEYS) {
+    const v = stage.overrides[key];
+    if (typeof v === "number" && Number.isFinite(v) && v > 0) out[key] = v;
+  }
+  return out;
+}
+__name(applyStageOverrides, "applyStageOverrides");
+function pctOk2(v, min) {
+  return typeof v === "number" && Number.isFinite(v) && v >= min;
+}
+__name(pctOk2, "pctOk");
+function stageOutcomeOf(correctGoPct, correctNogoPct) {
+  const t = STAGE_THRESHOLDS;
+  if (!pctOk2(correctGoPct, t.pass.go_pct) || !pctOk2(correctNogoPct, t.pass.nogo_pct)) {
+    return { passed: false, stars: 0, thresholds: t };
+  }
+  const three = pctOk2(correctGoPct, t.star3.go_pct) && pctOk2(correctNogoPct, t.star3.nogo_pct);
+  const two = pctOk2(correctGoPct, t.star2.go_pct) && pctOk2(correctNogoPct, t.star2.nogo_pct);
+  return { passed: true, stars: three ? 3 : two ? 2 : 1, thresholds: t };
+}
+__name(stageOutcomeOf, "stageOutcomeOf");
+function accuracyThresholdsOf(rule) {
+  return { pass: rule.pass.value, star2: rule.star2.value, star3: rule.star3.value };
+}
+__name(accuracyThresholdsOf, "accuracyThresholdsOf");
+var NUMLINE_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.numline.stage_rule);
+function accuracyOutcomeOf(rule, accuracy) {
+  if (!pctOk2(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+  const stars = pctOk2(accuracy, rule.star3.value) ? 3 : pctOk2(accuracy, rule.star2.value) ? 2 : 1;
+  return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+}
+__name(accuracyOutcomeOf, "accuracyOutcomeOf");
+function stageOutcomeFor(kind, summary) {
+  const rule = GAME_KINDS[kind].stage_rule;
+  if (rule.shape === "go_nogo") {
+    return stageOutcomeOf(summary.pct.correct_go, summary.pct.correct_nogo);
+  }
+  if (kind === "nback") {
+    const hit = summary.nback && typeof summary.nback.match_pct === "number" ? summary.nback.match_pct : null;
+    if (!nbackMasteryGateOf(summary.pct.accuracy, rule.pass.value, hit)) {
+      return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+    }
+    const acc = summary.pct.accuracy;
+    const stars = pctOk2(acc, rule.star3.value) ? 3 : pctOk2(acc, rule.star2.value) ? 2 : 1;
+    return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+  }
+  return accuracyOutcomeOf(rule, summary.pct.accuracy);
+}
+__name(stageOutcomeFor, "stageOutcomeFor");
+var NUMLINE_STAGE_MAX2 = GAME_KINDS.numline.levers.bank_caps;
+var SCAN_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.scan.stage_rule);
+var SCAN_STAGE_MAX_TILES2 = GAME_KINDS.scan.levers.bank_caps;
+var STROOP_STAGE_BANDS2 = GAME_KINDS.stroop.levers.bank_bands;
+var FLANKER_STAGE_MAX_DECOYS2 = GAME_KINDS.flanker.levers.bank_caps;
+var FLANKER_STAGE_BANDS2 = GAME_KINDS.flanker.levers.bank_bands;
+function itemInStageFor(kind, item, stageId) {
+  return GAME_KINDS[kind].itemInStage(item, stageId);
+}
+__name(itemInStageFor, "itemInStageFor");
+var SCAN_STAGE_WAVE_MS2 = GAME_KINDS.scan.levers.display;
+function scanStageWaveMs(itemWaveMs, stageId) {
+  if (typeof stageId !== "string" || !(stageId in SCAN_STAGE_WAVE_MS2)) return null;
+  const cap = SCAN_STAGE_WAVE_MS2[stageId];
+  if (typeof cap !== "number" || cap <= 0) return null;
+  if (typeof itemWaveMs !== "number" || !Number.isFinite(itemWaveMs) || itemWaveMs <= 0) return cap;
+  return Math.min(itemWaveMs, cap);
+}
+__name(scanStageWaveMs, "scanStageWaveMs");
+function stageProgressOfKind(kind, history) {
+  const best = {};
+  let unlocked = 1;
+  for (const row of history) {
+    if (!row || row.validity !== "valid" || !row.stage_id) continue;
+    const stage = stageById("7-12", row.stage_id) ?? stageById("4-6", row.stage_id);
+    if (!stage) continue;
+    const outcome = stageOutcomeFor(kind, {
+      pct: {
+        correct_go: row.correct_go_pct,
+        correct_nogo: row.correct_nogo_pct,
+        accuracy: row.accuracy ?? null
+      },
+      nback: { match_pct: row.nback_match_pct ?? null }
+    });
+    if (outcome.stars === 0) continue;
+    const prev = best[stage.id];
+    if (!prev || outcome.stars > prev.stars) {
+      best[stage.id] = { stars: outcome.stars, passed: prev?.passed || outcome.passed };
+    } else if (outcome.passed) {
+      best[stage.id] = { ...prev, passed: true };
+    }
+    if (outcome.passed && stage.index + 1 > unlocked && stage.index + 1 <= STAGE_TOTAL) {
+      unlocked = stage.index + 1;
+    }
+  }
+  const starsTotal = Object.values(best).reduce((sum, b) => sum + b.stars, 0);
+  return { unlocked_index: unlocked, best, stars_total: starsTotal };
+}
+__name(stageProgressOfKind, "stageProgressOfKind");
+function currentStageOf(progress, band, kind = "gonogo") {
+  return stageByIndex(band, progress.unlocked_index, kind);
+}
+__name(currentStageOf, "currentStageOf");
+var STAGE_VISUALS = {
+  s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
+  s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
+  s3: { go: { shape: "balloon", color: "yellow" }, nogo: { shape: "cloud", color: "blue" } },
+  s4: { go: { shape: "rocket", color: "orange" }, nogo: { shape: "ufo", color: "purple" } },
+  s5: { go: { shape: "star", color: "yellow" }, nogo: { shape: "square", color: "blue" } }
+};
+function stageVisualFor(stageId) {
+  if (typeof stageId !== "string" || stageId === "") return null;
+  return STAGE_VISUALS[stageId] ?? null;
+}
+__name(stageVisualFor, "stageVisualFor");
+function stageStimViewOf(stim, correctTouch, stageId) {
+  const v = stageVisualFor(stageId);
+  const base = stim ?? {};
+  if (!v) return { ...base };
+  return { ...base, ...correctTouch ? v.go : v.nogo };
+}
+__name(stageStimViewOf, "stageStimViewOf");
+var CORSI_STAGE_MAX_SPAN2 = GAME_KINDS.corsi.levers.bank_caps;
+var SPAN_STAGE_MAX_DIGITS2 = GAME_KINDS.span.levers.bank_caps;
+var SIMON_STAGE_MAX_SPAN2 = GAME_KINDS.simon.levers.bank_caps;
+var SCHULTE_STAGE_MAX_SIZE2 = GAME_KINDS.schulte.levers.bank_caps;
+
+// src/domain/games/evidence.ts
+var EVIDENCE_RULES_VERSION = "1.0.0";
+var CV_OK = 0.35;
+var CV_WATCH = 0.5;
+var DRIFT_OK_PP = 5;
+var DRIFT_WATCH_PP = 20;
+var PREMATURE_OK_PCT = 10;
+var PREMATURE_WATCH_PCT = 25;
+var TIMEOUT_OK_PCT = 10;
+var TIMEOUT_WATCH_PCT = 25;
+var COVERAGE_OK = 0.9;
+var COVERAGE_WATCH = 0.7;
+var MIN_BLOCKS_FOR_DRIFT = 3;
+function flagOf(value, okMax, watchMax, lowerIsBetter = true) {
+  if (value === null || !Number.isFinite(value)) return null;
+  if (lowerIsBetter) return value <= okMax ? "ok" : value <= watchMax ? "watch" : "poor";
+  return value >= okMax ? "ok" : value >= watchMax ? "watch" : "poor";
+}
+__name(flagOf, "flagOf");
+function accuracyDriftPpOf(summary) {
+  const blocks = (summary.blocks ?? []).filter((b) => b.total > 0);
+  if (blocks.length < MIN_BLOCKS_FOR_DRIFT) return null;
+  const first = blocks[0];
+  const last = blocks[blocks.length - 1];
+  return Math.round((last.correct_pct - first.correct_pct) * 100) / 100;
+}
+__name(accuracyDriftPpOf, "accuracyDriftPpOf");
+function windowMissPctOf(summary, kind) {
+  if (!GAME_KINDS[kind].timed_choice) return null;
+  const total = summary.totals?.total ?? 0;
+  const omission = summary.totals?.omission ?? 0;
+  if (total <= 0) return null;
+  return Math.round(omission / total * 1e4) / 100;
+}
+__name(windowMissPctOf, "windowMissPctOf");
+function buildEvidenceDossier(kind, summary, passed) {
+  const signals = [];
+  const cv = summary.rt?.cv ?? null;
+  signals.push({
+    id: "rt_cv",
+    title_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0633\u0628\u06CC \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634",
+    value: cv,
+    unit: "ratio",
+    flag: flagOf(cv, CV_OK, CV_WATCH),
+    note_fa: cv === null ? "\u062F\u0627\u062F\u0647\u0654 \u06A9\u0627\u0641\u06CC \u0628\u0631\u0627\u06CC \u0633\u0646\u062C\u0634 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0628\u0648\u062F (\u062D\u062F\u0627\u0642\u0644 \u06F5 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u0631\u0633\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A)." : null
+  });
+  const drift = accuracyDriftPpOf(summary);
+  signals.push({
+    id: "accuracy_drift_pp",
+    title_fa: "\u0627\u0641\u062A \u062F\u0642\u062A \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u0646\u0633\u0628\u062A \u0628\u0647 \u0622\u063A\u0627\u0632",
+    value: drift,
+    unit: "pp",
+    flag: flagOf(drift, DRIFT_OK_PP, DRIFT_WATCH_PP),
+    note_fa: drift === null ? `\u0633\u0646\u062C\u0634 \u0627\u0641\u062A \u0641\u0642\u0637 \u0628\u0627 ${MIN_BLOCKS_FOR_DRIFT} \u0628\u0644\u0648\u06A9 \u06CC\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.` : null
+  });
+  const totalAll = summary.totals?.total ?? 0;
+  const prematurePct = totalAll > 0 && (summary.behavior?.premature_total ?? 0) >= 0 ? Math.round((summary.behavior?.premature_total ?? 0) / totalAll * 1e4) / 100 : null;
+  signals.push({
+    id: "premature_pct",
+    title_fa: "\u0646\u0633\u0628\u062A \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0636\u0631\u0628\u0647",
+    value: prematurePct,
+    unit: "percent",
+    flag: flagOf(prematurePct, PREMATURE_OK_PCT, PREMATURE_WATCH_PCT),
+    note_fa: prematurePct === null ? "\u0628\u062F\u0648\u0646 \u0622\u06CC\u062A\u0645 \u0644\u0645\u0633\u06CC/\u0634\u0648\u0627\u0647\u062F \u067E\u06CC\u0634\u200C\u0636\u0631\u0628\u0647\u060C \u0627\u06CC\u0646 \u0646\u0634\u0627\u0646\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647 \u0627\u0633\u062A." : null
+  });
+  const windowMiss = windowMissPctOf(summary, kind);
+  signals.push({
+    id: "window_miss_pct",
+    title_fa: "\u0646\u0633\u0628\u062A \u067E\u0646\u062C\u0631\u0647\u200C\u0647\u0627\u06CC \u0628\u062F\u0648\u0646 \u067E\u0627\u0633\u062E",
+    value: windowMiss,
+    unit: "percent",
+    flag: flagOf(windowMiss, TIMEOUT_OK_PCT, TIMEOUT_WATCH_PCT),
+    note_fa: windowMiss === null ? "\u0627\u06CC\u0646 \u0646\u0634\u0627\u0646\u0647 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0627\u0646\u062A\u062E\u0627\u0628 \u0632\u0645\u0627\u0646\u200C\u062F\u0627\u0631 (\u0627\u0633\u062A\u0631\u0648\u067E/\u0641\u0644\u0627\u0646\u06A9\u0631/\u0646\u200C\u067E\u0634\u062A) \u062A\u0639\u0631\u06CC\u0641 \u0645\u06CC\u200C\u0634\u0648\u062F." : null
+  });
+  const coverage = summary.behavior?.evidence_coverage ?? null;
+  const coveragePct = coverage === null ? null : Math.round(coverage * 100);
+  signals.push({
+    id: "evidence_coverage_pct",
+    title_fa: "\u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 \u0622\u0632\u0645\u0648\u0646\u200C\u0647\u0627",
+    value: coveragePct,
+    unit: "percent",
+    flag: flagOf(coveragePct, COVERAGE_OK * 100, COVERAGE_WATCH * 100, false),
+    note_fa: coveragePct === null ? "\u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0628\u0648\u062F." : null
+  });
+  const flags = {
+    fatigue: drift !== null && drift <= -DRIFT_WATCH_PP,
+    instability: cv !== null && cv > CV_WATCH,
+    impulsivity: (summary.pct?.commission ?? null) !== null && summary.pct?.commission >= 30 || prematurePct !== null && prematurePct > PREMATURE_WATCH_PCT,
+    disengagement: coverage !== null && coverage < COVERAGE_WATCH || windowMiss !== null && windowMiss > TIMEOUT_WATCH_PCT
+  };
+  let action = passed ? "promote" : "review";
+  let reasonFa = passed ? "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0634\u062F\u061B \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0622\u0631\u0627\u0645\u060C \u067E\u0644\u0647\u0654 \u0628\u0639\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F." : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647\u061B \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645 \u0622\u0631\u0627\u0645 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.";
+  if (passed && (flags.fatigue || flags.instability)) {
+    action = "hold";
+    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0627\u063A\u0630 \u06A9\u0627\u0645\u0644 \u0634\u062F \u0627\u0645\u0627 \u0646\u0634\u0627\u0646\u0647\u200C\u0647\u0627\u06CC \u0627\u0641\u062A \u062F\u0642\u062A \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u06CC\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0648\u0627\u06A9\u0646\u0634 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u06A9\u0631\u0627\u0631 \u0622\u0631\u0627\u0645 \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0647\u062A\u0631 \u0627\u0633\u062A.";
+  } else if (!passed && flags.disengagement) {
+    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647 \u0648 \u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0627\u0633\u062A\u061B \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u062F\u0631 \u062D\u0627\u0644\u062A \u0622\u0631\u0627\u0645\u200C\u062A\u0631 \u0648 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F.";
+  }
+  return {
+    rules_version: EVIDENCE_RULES_VERSION,
+    kind,
+    signals,
+    flags,
+    recommendation: { action, reason_fa: reasonFa }
+  };
+}
+__name(buildEvidenceDossier, "buildEvidenceDossier");
 
 // src/domain/games/quality.ts
 var QUALITY_RULES_VERSION = "1.0.0";
@@ -27168,7 +27389,7 @@ function createGamesService(deps) {
         scan: { label, stim: stripAnswerKeys({ signature: sig }) }
       };
     }
-    const newTrain = (mission.items ?? []).find((it) => it.phase === "train" && (it.type === "stroop" || it.type === "flanker" || it.type === "nback" || it.type === "corsi" || it.type === "span" || it.type === "simon"));
+    const newTrain = (mission.items ?? []).find((it) => it.phase === "train" && (it.type === "stroop" || it.type === "flanker" || it.type === "nback" || it.type === "corsi" || it.type === "span" || it.type === "simon" || it.type === "schulte"));
     if (newTrain && !go && !nogo) {
       const kindKey = newTrain.type;
       const stim = stripAnswerKeys(newTrain.stim ?? {});
@@ -27395,7 +27616,8 @@ function createGamesService(deps) {
           correct_go_pct: sum?.pct?.correct_go ?? null,
           correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
           accuracy: sum?.pct?.accuracy ?? null,
-          numline_error_pct: sum?.numline?.mean_error_pct ?? null
+          numline_error_pct: sum?.numline?.mean_error_pct ?? null,
+          nback_match_pct: sum?.nback?.match_pct ?? null
         };
       });
     } catch {
@@ -27980,7 +28202,8 @@ var KIND_FIGS = {
   nback: '<path d="M34 58 a28 22 0 1 0 56 0 a28 22 0 1 0 -56 0" fill="#438C89" stroke="#153E50" stroke-width="3" stroke-linejoin="round"/><path d="M50 46 Q54 42 58 46 M66 46 Q70 42 74 46 M52 40 L50 32 M72 40 L74 32 M56 56 Q62 64 68 56" fill="none" stroke="#153E50" stroke-width="3" stroke-linecap="round"/><rect x="12" y="12" width="38" height="26" rx="4" fill="#E4AA46" stroke="#153E50" stroke-width="3"/><circle cx="31" cy="25" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/>',
   corsi: '<path d="M50 88 C28 88 12 72 12 52 C12 34 24 20 42 14 L46 12 C48 11 52 11 54 12 L58 14 C76 20 88 34 88 52 C88 72 72 88 50 88 Z" fill="#2F9E6E" stroke="#153E50" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#153E50" stroke-width="2.6" stroke-linecap="round"><path d="M50 84 L50 18"/><path d="M38 82 C34 62 32 42 38 20"/><path d="M62 82 C66 62 68 42 62 20"/></g><circle cx="50" cy="66" r="7" fill="#FFFFFF" stroke="#153E50" stroke-width="2.5"/>',
   span: '<circle cx="60" cy="56" r="34" fill="#F9B8CE" stroke="#153E50" stroke-width="3"/><circle cx="60" cy="56" r="34" fill="none" stroke="#E86F9E" stroke-width="2" stroke-dasharray="4 6"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="bold" fill="#153E50">\u06F7</text><path d="M22 30 Q30 20 40 26" fill="none" stroke="#153E50" stroke-width="3" stroke-linecap="round"/>',
-  simon: '<rect x="14" y="18" width="42" height="42" rx="10" fill="#E0605E" stroke="#153E50" stroke-width="3"/><rect x="64" y="18" width="42" height="42" rx="10" fill="#3E9C93" stroke="#153E50" stroke-width="3"/><rect x="14" y="66" width="42" height="42" rx="10" fill="#8A6FD1" stroke="#153E50" stroke-width="3"/><rect x="64" y="66" width="42" height="42" rx="10" fill="#E9A13B" stroke="#153E50" stroke-width="3"/><path d="M35 39 C40 32 52 30 58 36 L64 33 L62 40 L64 47 L58 44 C52 50 40 48 35 39 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round"/><circle cx="85" cy="39" r="4" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4"/><path d="M30 92 L35 80 L40 92 L52 92 L42 100 L46 112 L35 105 L24 112 L28 100 L18 92 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round" transform="scale(.52) translate(30 80)"/>'
+  simon: '<rect x="14" y="18" width="42" height="42" rx="10" fill="#E0605E" stroke="#153E50" stroke-width="3"/><rect x="64" y="18" width="42" height="42" rx="10" fill="#3E9C93" stroke="#153E50" stroke-width="3"/><rect x="14" y="66" width="42" height="42" rx="10" fill="#8A6FD1" stroke="#153E50" stroke-width="3"/><rect x="64" y="66" width="42" height="42" rx="10" fill="#E9A13B" stroke="#153E50" stroke-width="3"/><path d="M35 39 C40 32 52 30 58 36 L64 33 L62 40 L64 47 L58 44 C52 50 40 48 35 39 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round"/><circle cx="85" cy="39" r="4" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4"/><path d="M30 92 L35 80 L40 92 L52 92 L42 100 L46 112 L35 105 L24 112 L28 100 L18 92 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round" transform="scale(.52) translate(30 80)"/>',
+  schulte: '<path d="M54 28 C50 20 42 16 34 18 M66 28 C70 20 78 16 86 18" fill="none" stroke="#153E50" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="32" cy="60" rx="11" ry="21" transform="rotate(26 32 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="88" cy="60" rx="11" ry="21" transform="rotate(-26 88 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="60" cy="72" rx="19" ry="28" fill="#E4AA46" stroke="#153E50" stroke-width="2.5"/><path d="M60 48 L60 96 M47 62 L73 62 M45 78 L75 78" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="36" r="11" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="56" cy="34" r="2.2" fill="#153E50"/><circle cx="64" cy="34" r="2.2" fill="#153E50"/><path d="M55 41 Q60 45 65 41" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="104" r="8" fill="#FFE9A8" stroke="#153E50" stroke-width="2.4"/>'
 };
 function kindFig(kind) {
   const body = KIND_FIGS[String(kind ?? "")] ?? KIND_FIGS.gonogo;
@@ -28231,7 +28454,7 @@ function renderReportHtml(report, childId) {
     const sum = s.computed?.summary ?? {};
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
-    const stageCell = st && typeof st.stars === "number" ? esc3(st.title_fa ?? "") + (st.passed ? " \xB7 " + "\u2605".repeat(st.stars) : " \xB7 \u0646\u0627\u062A\u0645\u0627\u0645") : "\u2014";
+    const stageCell = st && typeof st.stars === "number" ? esc3(st.title_fa ?? "") + (st.passed ? " \xB7 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627: " + st.stars : " \xB7 \u0646\u0627\u062A\u0645\u0627\u0645") : "\u2014";
     return `<tr><td>${esc3(s.session_id.slice(0, 8))}</td><td>${esc3(s.purpose)}</td><td>${esc3(s.computed?.validity)}</td><td>${esc3(s.computed?.quality_verdict)}</td><td>${esc3(sum.totals?.total ?? "\u2014")}</td><td>${esc3(sum.pct?.correct_go ?? "\u2014")}</td><td>${esc3(sum.pct?.correct_nogo ?? "\u2014")}</td><td>${esc3(sum.pct?.commission ?? "\u2014")}</td><td>${esc3(sum.pct?.omission ?? "\u2014")}</td><td>${stageCell}</td><td>${esc3(attemptCount)}</td></tr>`;
   }).join("");
   const compareRows = report.comparison.by_metric.map(
