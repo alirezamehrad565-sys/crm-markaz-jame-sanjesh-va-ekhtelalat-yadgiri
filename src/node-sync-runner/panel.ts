@@ -23,17 +23,17 @@ export interface SyncSectionDeps {
 function outcomeFa(out: SyncNowOutcome): string {
   switch (out.status) {
     case 'ok':
-      return `✓ همگام‌سازی شد — ${out.items} آیتم در ${out.pages} صفحه`;
+      return `همگام‌سازی شد — ${out.items} آیتم در ${out.pages} صفحه`;
     case 'unconfigured':
-      return '✕ اتصال ابر کامل نیست — ابتدا «ویرایش اتصال» را کامل کنید.';
+      return 'اتصال ابر کامل نیست — ابتدا «ویرایش اتصال» را کامل کنید.';
     case 'auth_error':
-      return '✕ اعتبار نود رد شد (۴۰۱) — کلید نود را از «ویرایش اتصال» به‌روز کنید.';
+      return 'اعتبار نود رد شد (۴۰۱) — کلید نود را از «ویرایش اتصال» به‌روز کنید.';
     case 'http_error':
-      return `✕ خطای ابر: HTTP ${out.http}`;
+      return `خطای ابر: HTTP ${out.http}`;
     case 'network_error':
-      return `✕ قطعی شبکه: ${out.message}`;
+      return `قطعی شبکه: ${out.message}`;
     case 'ingest_error':
-      return `✕ استقرار در موتور ناموفق بود (HTTP ${out.http})${out.message ? ` — ${out.message}` : ''}`;
+      return `استقرار در موتور ناموفق بود (HTTP ${out.http})${out.message ? ` — ${out.message}` : ''}`;
   }
 }
 

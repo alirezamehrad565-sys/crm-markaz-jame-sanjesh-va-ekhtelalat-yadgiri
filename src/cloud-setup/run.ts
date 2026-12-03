@@ -134,7 +134,7 @@ export function cloudSetupSection(user: SetupUser | null, deps?: Partial<RunDeps
         const key = await readSecret(secureRes.store, SECRET_NODE_KEY);
         const fresh = loadCloudRecord(store);
         if (!fresh.worker_url || !fresh.node_code || !key) {
-          showStatus('✕ اتصال کامل ذخیره نشده — با «ویرایش اتصال» کاملش کنید.');
+          showStatus('اتصال کامل ذخیره نشده — با «ویرایش اتصال» کاملش کنید.');
           return;
         }
         const r = await verifyCloudNode(merged.fetchImpl ?? globalFetch, {
@@ -143,7 +143,7 @@ export function cloudSetupSection(user: SetupUser | null, deps?: Partial<RunDeps
           nodeKey: key
         });
         saveCloudRecord(stampVerify(fresh, 'last_node_verify', r.outcome), store);
-        showStatus((r.ok ? '✓ ' : '✕ ') + r.message);
+        showStatus((r.ok ? 'موفق: ' : 'ناموفق: ') + r.message);
       })();
     })
   );
@@ -167,7 +167,7 @@ export function cloudSetupSection(user: SetupUser | null, deps?: Partial<RunDeps
         } catch {
         }
         resetCloudRecord(store);
-        showStatus('✓ اتصال ابر پاک شد. برای اتصال دوباره از «ویرایش اتصال» استفاده کنید.');
+        showStatus('اتصال ابر پاک شد. برای اتصال دوباره از «ویرایش اتصال» استفاده کنید.');
       })();
     })
   );

@@ -133,10 +133,10 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     const r = await handle.deployCentral(deployTokenInput.value, refs.inputs.cf_account.value);
     if (r.ok) {
       hideDeployRetry();
-      showStatus('✓ ' + r.message + ' — حالا مدیر مرکز را بسازید (گام ۲).');
+      showStatus('موفق: ' + r.message + ' — حالا مدیر مرکز را بسازید (گام ۲).');
     } else {
       const guide = mapCloudflareTokenError({ message: r.message });
-      showStatus('✕ ' + (guide ? guide.text : r.message));
+      showStatus('ناموفق: ' + (guide ? guide.text : r.message));
       showDeployRetry();
     }
     return r;
@@ -145,7 +145,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
   async function testNode(url: string, code: string, key: string): Promise<{ ok: boolean; message: string }> {
     const r = await verifyCloudNode(deps.fetchImpl, { workerUrl: url, nodeCode: code, nodeKey: key });
     nodeResult = r;
-    showStatus((r.ok ? '✓ ' : '✕ ') + r.message);
+    showStatus((r.ok ? 'موفق: ' : 'ناموفق: ') + r.message);
     return { ok: r.ok, message: r.message };
   }
 
@@ -153,10 +153,10 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     const r = await verifyCloudToken(deps.fetchImpl, { token });
     tokenResult = r;
     if (r.ok) {
-      showStatus('✓ ' + r.message);
+      showStatus('موفق: ' + r.message);
     } else {
       const guide = mapCloudflareTokenError({ message: r.message, outcome: r.outcome });
-      showStatus('✕ ' + (guide ? `${r.message} — ${guide.text}` : r.message));
+      showStatus('ناموفق: ' + (guide ? `${r.message} — ${guide.text}` : r.message));
     }
     return { ok: r.ok, message: r.message };
   }
@@ -366,8 +366,8 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
       void (async () => {
         hideStatus();
         const r = await handle.adminSetup(deployUserInput.value, deployPassInput.value, deployNameInput.value);
-        showStatus((r.ok ? '✓ ' : '✕ ') + r.message);
-        if (r.ok) showStatus('✓ اتصال کامل شد — «بعدی» برای تعریف کارکنان.');
+        showStatus((r.ok ? 'موفق: ' : 'ناموفق: ') + r.message);
+        if (r.ok) showStatus('اتصال کامل شد — «بعدی» برای تعریف کارکنان.');
       })();
     })
   );
@@ -392,7 +392,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     csButton(deps.doc, 'به‌روزرسانی فهرست', 'cloud-btn cloud-btn-secondary', () => {
       void (async () => {
         const r = await refreshStaffList();
-        showStatus((r.ok ? '✓ ' : '✕ ') + r.message);
+        showStatus((r.ok ? 'موفق: ' : 'ناموفق: ') + r.message);
       })();
     })
   );
@@ -408,7 +408,7 @@ export function openSetupWizard(deps: SetupWizardDeps): SetupWizardHandle {
     csButton(deps.doc, 'افزودن کارمند', 'cloud-btn cloud-btn-primary', () => {
       void (async () => {
         const r = await handle.addStaff(staffName.value, staffUser.value, staffRole.value, staffPass.value);
-        showStatus((r.ok ? '✓ ' : '✕ ') + r.message);
+        showStatus((r.ok ? 'موفق: ' : 'ناموفق: ') + r.message);
         if (r.ok) {
           staffName.value = '';
           staffUser.value = '';

@@ -658,7 +658,7 @@ export function containsHomophonePair(letters: string[]): boolean {
 }
 
 
-const ANSWER_KEYS = new Set(['correct', 'correct_touch', 'answer', 'answer_display', 'match']);
+const ANSWER_KEYS = new Set(['correct', 'correct_touch', 'answer', 'answer_display', 'match', 'rot_start']);
 
 export function stripAnswerKeys<T>(value: T): T {
   if (Array.isArray(value)) return value.map((v) => stripAnswerKeys(v)) as unknown as T;

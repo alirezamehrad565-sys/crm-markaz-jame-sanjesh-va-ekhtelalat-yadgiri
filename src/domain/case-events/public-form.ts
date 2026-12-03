@@ -211,7 +211,7 @@ export function renderFillFormPage(model: FillFormModel, token: string): string 
     <div class="progress__bar"><div class="progress__fill" id="progFill"></div></div>
   </div>
   <div class="notice">این فرم تشخیص نیست؛ فقط به تصمیم‌گیری درمانگر کمک می‌کند.</div>
-  ${model.focusNote ? `<div class="focus">🎯 کانون‌های این دوره از آخرین جمع‌بندی پرونده: <b>${esc(model.focusNote)}</b> — همین بخش‌ها در ابتدای فرم آمده‌اند.</div>` : ''}
+  ${model.focusNote ? `<div class="focus">کانون‌های این دوره از آخرین جمع‌بندی پرونده: <b>${esc(model.focusNote)}</b> — همین بخش‌ها در ابتدای فرم آمده‌اند.</div>` : ''}
   <form id="f" novalidate>
     ${sections}
     <button class="btn" type="submit">ارسال پاسخ‌ها</button>

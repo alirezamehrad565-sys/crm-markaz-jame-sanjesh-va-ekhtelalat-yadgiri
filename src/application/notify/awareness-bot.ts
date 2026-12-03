@@ -70,14 +70,14 @@ export function createAwarenessBot(deps: AwBotDeps) {
     async root(): Promise<AwBotReply> {
       return {
         text: [
-          '📖 آگاهی‌های اختلالات',
+          'آگاهی‌های اختلالات',
           '',
           'راهنماهای تخصصی و دفاتر آموزشی مرکز برای خانواده‌ها و معلمان — لینک هر مورد در پیام بعدی باز می‌شود.',
-          hasLinks ? '' : '⚙️ لینک‌های آنلاین فعلاً فعال نیست — نسخهٔ چاپی را از دفتر مرکز بخواهید.'
+          hasLinks ? '' : 'لینک‌های آنلاین فعلاً فعال نیست — نسخهٔ چاپی را از دفتر مرکز بخواهید.'
         ].join('\n'),
         buttons: [
-          [{ text: '🧩 راهنمای اختلال‌ها (۹)', callbackData: 'dis:t' }],
-          [{ text: '📄 دفاتر آموزشی A4 (۱۸)', callbackData: 'dis:d' }]
+          [{ text: 'راهنمای اختلال‌ها (۹)', callbackData: 'dis:t' }],
+          [{ text: 'دفاتر آموزشی A4 (۱۸)', callbackData: 'dis:d' }]
         ]
       };
     },
@@ -97,7 +97,7 @@ export function createAwarenessBot(deps: AwBotDeps) {
       nav.push({ text: '↩ بازگشت', callbackData: 'dis:root' });
       rows.push(nav);
 
-      const title = section === 't' ? '🧩 راهنمای اختلال‌ها' : '📄 دفاتر آموزشی A4';
+      const title = section === 't' ? 'راهنمای اختلال‌ها' : 'دفاتر آموزشی A4';
       return {
         text: `${title} — صفحهٔ ${faDigits(String(safePage))} از ${faDigits(String(totalPages))} (مجموع ${faDigits(String(items.length))}):\n\nروی هر عنوان بزنید تا توضیح و لینک بیاید.`,
         buttons: rows
@@ -110,11 +110,11 @@ export function createAwarenessBot(deps: AwBotDeps) {
       if (!it) {
         return {
           text: '⏳ این مورد قدیمی است — دکمهٔ «آگاهی‌های اختلالات» را دوباره بزنید.',
-          buttons: [[{ text: '📖 آگاهی‌ها', callbackData: 'dis:root' }]]
+          buttons: [[{ text: 'آگاهی‌ها', callbackData: 'dis:root' }]]
         };
       }
-      const lines = [`📖 ${it.title}`, '', it.hint];
-      if (hasLinks) lines.push('', `🔗 ${itemUrl(section, it)}`);
+      const lines = [`${it.title}`, '', it.hint];
+      if (hasLinks) lines.push('', `${itemUrl(section, it)}`);
       else lines.push('', 'نسخهٔ چاپی این راهنما را از دفتر مرکز بخواهید.');
       return {
         text: lines.join('\n'),

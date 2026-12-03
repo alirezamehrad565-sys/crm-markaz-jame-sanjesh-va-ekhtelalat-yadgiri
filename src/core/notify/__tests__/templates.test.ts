@@ -47,7 +47,7 @@ describe('notification templates (pure)', () => {
 
   it('T5: bot_link_success با نام دانش‌آموز / bot_link_invalid / bot_myid', () => {
     const ok = renderTemplate('bot_link_success', { studentName: 'حسین رضایی' });
-    expect(ok).toContain('✅');
+    expect(ok).toContain('اتصال با موفقیت انجام شد');
     expect(ok).toContain('حسین رضایی');
 
     expect(renderTemplate('bot_link_invalid')).toContain('معتبر نیست');

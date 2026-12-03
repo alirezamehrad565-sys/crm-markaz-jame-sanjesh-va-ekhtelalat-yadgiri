@@ -129,7 +129,7 @@ describe('بات نقش‌محور نسخهٔ ۲', () => {
     expect(sec.reply).toContain('راهنمای اختلال‌ها');
     const item = await bot(A, cb(sec.buttons![0][0].callbackData, CHAT_TEACHER, 41));
     expect(item.reply).toContain('نارساخوانی');
-    expect(item.reply?.includes('🔗') || item.reply?.includes('نسخهٔ چاپی')).toBe(true);
+    expect(item.reply?.includes('/downloads/') || item.reply?.includes('نسخهٔ چاپی')).toBe(true);
   });
 
   it('آگاهی‌ها برای مهمان هم باز است (محتوای عمومی)', async () => {

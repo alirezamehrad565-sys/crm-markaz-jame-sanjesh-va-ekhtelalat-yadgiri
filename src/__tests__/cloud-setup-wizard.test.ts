@@ -206,7 +206,7 @@ describe('ویزار راه‌اندازی نخست', () => {
     handle.refs.inputs.worker_url.value = 'https://w.example/';
     const r = await handle.testNode('https://w.example/', 'DESKTOP:a', 'nk_live_x');
     expect(r.ok).toBe(true);
-    expect(handle.refs.statusArea.textContent.startsWith('✓')).toBe(true);
+    expect(handle.refs.statusArea.textContent.startsWith('موفق')).toBe(true);
     expect(store.map.has(CLOUD_CONN_KEY)).toBe(false);
   });
 
@@ -354,7 +354,7 @@ describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقر�
     }
   });
 
-  it('تلاش دوباره با موفقیت: بلوک پنهان، پیام ✓، آدرس ورکر پر می‌شود', async () => {
+  it('تلاش دوباره با موفقیت: بلوک پنهان، پیام موفق، آدرس ورکر پر می‌شود', async () => {
     const { doc } = fakeDoc();
     const stub = stubTauriDeploy([
       { ok: false, message: 'اعمال «0030_quota.sql» در قطعهٔ ۵/۱۲ شکست خورد: قطع شبکه' },
@@ -375,7 +375,7 @@ describe('موج ۲ (۲-۳) — دکمهٔ «تلاش دوباره» استقر�
       const second = await handle.retryDeploy('tok');
       expect(second.ok).toBe(true);
       expect(handle.deployRetryVisible()).toBe(false);
-      expect(handle.refs.statusArea.textContent.startsWith('✓')).toBe(true);
+      expect(handle.refs.statusArea.textContent.startsWith('موفق')).toBe(true);
       expect(handle.refs.inputs.worker_url.value).toBe('https://center.example.workers.dev');
     } finally {
       stub.restore();

@@ -49,7 +49,7 @@ function fishKeyOf(stim) {
 
 function nLabelOf(stim) {
   const n = typeof stim.n === 'number' && Number.isInteger(stim.n) && stim.n > 0 ? stim.n : 0;
-  return n === 1 ? 'یک قدم به عقب' : n === 2 ? 'دو قدم به عقب' : null;
+  return n === 1 ? 'یک قدم به عقب' : n === 2 ? 'دو قدم به عقب' : n === 3 ? 'سه قدم به عقب' : null;
 }
 
 export function fishCardSvg(key) {
@@ -91,7 +91,6 @@ export function nbackMarkup(item) {
     '<div class="play-nback__options" aria-label="' + faNum(OPTIONS.length) + ' گزینه">' +
       OPTIONS.map((_, i) => optionBtn(i)).join('') +
     '</div>' +
-    '<div class="play-nback__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
     '</div>';
 }
 

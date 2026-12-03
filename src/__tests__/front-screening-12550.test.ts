@@ -73,8 +73,8 @@ describe('گیت ۱.۲۵.۵۰ — CSV گزارش مدیر: هر برچسب یک 
     expect(screening).toMatch(/\.\.\.tagColumns/);
   });
 
-  it('خانهٔ ستون هر برچسب: ✓ برای حضور، خالی برای نبود — ستون «برچسب‌ها»ی چسبان حذف شده', () => {
-    expect(screening).toMatch(/tagColumns\.map\(\(t\) => \(e\.tags\.includes\(t\) \? '✓' : ''\)\)/);
+  it('خانهٔ ستون هر برچسب: «دارد» برای حضور، خالی برای نبود — ستون «برچسب‌ها»ی چسبان حذف شده', () => {
+    expect(screening).toMatch(/tagColumns\.map\(\(t\) => \(e\.tags\.includes\(t\) \? 'دارد' : ''\)\)/);
     expect(screening).not.toMatch(/e\.tags\.join\(' \| '\)/);
   });
 });

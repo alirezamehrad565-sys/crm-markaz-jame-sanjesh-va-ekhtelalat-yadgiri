@@ -61,7 +61,7 @@ text-align:start;width:100%;font-family:inherit;position:relative}
 .choice.sel{border-color:var(--brand);background:linear-gradient(135deg,#E7F1F8,#F2F8FC);
 box-shadow:0 8px 22px -10px rgba(13,114,168,.3)}
 .choice.sel .no{background:linear-gradient(135deg,#0D72A8,#0A5D8A);color:#fff}
-.choice.sel::after{content:'✓';position:absolute;top:10px;left:14px;color:var(--brand);
+.choice.sel::after{content:'•';position:absolute;top:10px;left:14px;color:var(--brand);
 font-weight:800;font-size:16px}
 .choice b{display:block;font-size:16px;margin-bottom:2px}
 .choice span.d{color:var(--muted);font-size:13.5px}
@@ -514,7 +514,7 @@ function renderAware(){
     '<div class="badge-free">صفحه آگاهی '+ (state.awareIdx+1) +' از '+AWARE.length+'</div>'+
     '<h2>'+a.t+'</h2><p class="aware">'+a.b+'</p>'+
     /* ۱.۲۷.۳۸ — جای تذکر تکراری «تشخیص»، لینک فایل راهنمای عمومی برای توضیحات بیشتر */
-    '<a class="guide-link" href="/public/guide/'+a.g+'" target="_blank" rel="noopener">📄 فایل راهنمای کامل‌تر این دسته</a>'+
+    '<a class="guide-link" href="/public/guide/'+a.g+'" target="_blank" rel="noopener">فایل راهنمای کامل‌تر این دسته</a>'+
     btnRow(state.awareIdx===AWARE.length-1?'رفتن به ثبت ارجاع‌ها':'ادامه','',null,state.awareIdx===0?3:state.awareIdx+3)+
     '</div>';
   document.querySelector('[data-act="back"]').addEventListener('click',function(){
@@ -658,7 +658,7 @@ function fa(n){var d='۰۱۲۳۴۵۶۷۸۹';return String(n).replace(/\\d/g,func
 function renderDone(){
   bar.style.width='100%';
   var fam=state.role!=='teacher';
-  app.innerHTML='<div class="card done"><div class="big">'+(fam?'🎉':'🙏')+'</div>'+
+  app.innerHTML='<div class="card done"><div class="big">'+(fam?'خوشحالیم':'سپاس')+'</div>'+
     '<h2>'+(fam?'خوش‌آمد! اسمتون توی لیست انتظار ثبت شد':'ممنون از معرفی‌تون!')+'</h2>'+
     '<p class="lead">'+(fam?'همکاران ما برای وقت‌گیری تماس می‌گیرن. یادتون باشه همه‌ی خدمات مرکز رایگانه.':'اسم دانش‌آموزها به لیست انتظار اضافه شد. تیم ما برای تماس با خانواده‌ها اقدام می‌کنه.')+'</p>'+
     '<p class="hint">مرکز جامع سنجش و اختلالات یادگیری — همه‌ی خدمات رایگانه</p></div>';

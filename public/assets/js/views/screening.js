@@ -119,7 +119,7 @@ function tagBadge(label, onRemove) {
 }
 
 function normalBadge() {
-  return el('span', { class: 'badge badge--success' }, '✓ عادی');
+  return el('span', { class: 'badge badge--success' }, 'عادی');
 }
 
 async function renderDailyTab(box, container, myGen) {
@@ -1112,7 +1112,7 @@ function exportCsv(entries, range) {
     e.creatorName ?? '',
     e.birthDate ? formatJalaliNumeric(e.birthDate) : '',
     e.readinessScore === null || e.readinessScore === undefined ? '' : e.readinessScore,
-    ...tagColumns.map((t) => (e.tags.includes(t) ? '✓' : '')),
+    ...tagColumns.map((t) => (e.tags.includes(t) ? 'دارد' : '')),
     e.note ?? ''
   ]);
   downloadCsv(`sanjesh-${range.from || 'all'}-${range.to || tehranTodayYmd()}`, csvTable([

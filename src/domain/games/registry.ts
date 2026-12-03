@@ -246,7 +246,7 @@ const FLANKER_STAGES: StageDef[] = [
 
 const NBACK_STAGES_4_6: StageDef[] = [
   {
-    id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'دوتا عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
+    id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'یک قدم عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
     overrides: { isi_min_ms: 2600, isi_max_ms: 3200, fixation_ms: 400 }
   },
   {
@@ -254,7 +254,7 @@ const NBACK_STAGES_4_6: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's3', index: 3, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
+    id: 's3', index: 3, title_fa: 'دو قدم عقب‌تر', goal_fa: 'حالا دوتا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
     overrides: { isi_min_ms: 2400, isi_max_ms: 3000, fixation_ms: 400 }
   },
   {
@@ -262,14 +262,14 @@ const NBACK_STAGES_4_6: StageDef[] = [
     overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان آلبوم', goal_fa: 'همهٔ آلبوم‌ها با هم — تو آماده‌ای!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ تو قهرمان آلبومی!', difficulty: 5,
     overrides: { isi_min_ms: 2000, isi_max_ms: 2600, fixation_ms: 350 }
   }
 ];
 
 const NBACK_STAGES_7_12: StageDef[] = [
   {
-    id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'دوتا عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
+    id: 's1', index: 1, title_fa: 'آلبوم گرم می‌شود', goal_fa: 'یک قدم عقب را یاد بگیر؛ آهسته و خوش‌حال.', difficulty: 1,
     overrides: { isi_min_ms: 2200, isi_max_ms: 2800, fixation_ms: 400 }
   },
   {
@@ -277,7 +277,7 @@ const NBACK_STAGES_7_12: StageDef[] = [
     overrides: {}
   },
   {
-    id: 's3', index: 3, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
+    id: 's3', index: 3, title_fa: 'دو قدم عقب‌تر', goal_fa: 'حالا دوتا عقب نگاه کن؛ وقت کم نیست، آرام باش.', difficulty: 3,
     overrides: { isi_min_ms: 2000, isi_max_ms: 2600, fixation_ms: 400 }
   },
   {
@@ -285,14 +285,14 @@ const NBACK_STAGES_7_12: StageDef[] = [
     overrides: { isi_min_ms: 1800, isi_max_ms: 2400, fixation_ms: 400 }
   },
   {
-    id: 's5', index: 5, title_fa: 'قهرمان آلبوم', goal_fa: 'همهٔ آلبوم‌ها با هم — تو آماده‌ای!', difficulty: 5,
+    id: 's5', index: 5, title_fa: 'سه قدم عقب‌تر', goal_fa: 'حالا سه‌تا عقب نگاه کن؛ تو قهرمان آلبومی!', difficulty: 5,
     overrides: { isi_min_ms: 1600, isi_max_ms: 2200, fixation_ms: 350 }
   }
 ];
 
 const NBACK_STAGES: Record<AgeBandId, StageDef[]> = { '4-6': NBACK_STAGES_4_6, '7-12': NBACK_STAGES_7_12 };
 
-export const NBACK_STAGE_LEVELS: Record<string, 1 | 2> = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 2 };
+export const NBACK_STAGE_LEVELS: Record<string, 1 | 2 | 3> = { s1: 1, s2: 1, s3: 2, s4: 2, s5: 3 };
 
 export function nbackItemInStage(item: StageItemLike, stageId: string | null | undefined): boolean {
   const level = typeof stageId === 'string' ? NBACK_STAGE_LEVELS[stageId] : undefined;

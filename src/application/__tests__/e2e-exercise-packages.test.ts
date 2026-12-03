@@ -149,7 +149,7 @@ describe('پیشنهاد برچسب‌محور + بستهٔ تکلیف + ارس�
     ).id;
   });
 
-  it('پیشنهاد: تمرین/بستهٔ برچسب‌دار ★ سر فهرست با matched؛ شامل آمار مصرف', async () => {
+  it('پیشنهاد: تمرین/بستهٔ برچسب‌دار سر فهرست با matched؛ شامل آمار مصرف', async () => {
     const sug = dataOf<{ exercises: { exercise: ExerciseRec; matched: { id: string }[]; score: number }[]; packages: { pkg: PackageRec; score: number }[] }>(
       await therapist.get(`/api/students/${studentId}/exercises/suggest`)
     );

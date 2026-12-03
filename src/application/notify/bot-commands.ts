@@ -82,11 +82,11 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
   const refWebLink = (deps.publicBaseUrl ?? '').replace(/\/+$/, '') + '/public/referral';
   const actWebLink = (deps.publicBaseUrl ?? '').replace(/\/+$/, '') + '/public/activities';
   const REFERRAL_LINK_MESSAGE =
-    '🧩 معرفی دانش‌آموز به مرکز\n\n' +
+    'معرفی دانش‌آموز به مرکز\n\n' +
     'اگر درباره یادگیری، گفتار، توجه یا رفتار یک کودک نگرانی دارید، با فرم کوتاهی که پایین گذاشتیم، ' +
     'توی چند دقیقه معرفیش کنید — آموزگاران ما بررسی می‌کنن و با شما تماس می‌گیرن. ' +
     'از همکاری و صبوری شما متشکریم؛ همهٔ خدمات مرکز رایگان و زیر نظر اداره آموزش و پرورش استثنایی است.\n\n' +
-    '🌐 فرم معرفی دانش‌آموز:\n' + refWebLink;
+    'فرم معرفی دانش‌آموز:\n' + refWebLink;
 
   return {
     async handleBotUpdate(update: unknown): Promise<{ handled: boolean; reply: string | null; buttons?: InlineButton[][] | null; keyboard?: string[][] | null }> {
@@ -117,7 +117,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
           }
           return {
             handled: true,
-            reply: '📝 پاسخ هر آیتم فقط با دکمه‌های نمره (۰ تا سقف آیتم) ثبت می‌شود — لطفاً از دکمه‌های زیر پیام قبلی استفاده کنید. برای خروج: /cancel',
+            reply: 'پاسخ هر آیتم فقط با دکمه‌های نمره (۰ تا سقف آیتم) ثبت می‌شود — لطفاً از دکمه‌های زیر پیام قبلی استفاده کنید. برای خروج: /cancel',
             buttons: null
           };
         }
@@ -463,12 +463,12 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       if (scope === 'today') {
         fromYmd = todayYmd;
         toYmd = todayYmd;
-        title = `🗓 برنامه امروز شما — ${jalaliFullLabel(todayYmd)}`;
+        title = `برنامه امروز شما — ${jalaliFullLabel(todayYmd)}`;
       } else {
         const weekday = iranianWeekdayOfYmd(todayYmd);
         fromYmd = addDaysYmd(todayYmd, -weekday);
         toYmd = addDaysYmd(fromYmd, 6);
-        title = `🗓 برنامه این هفته شما — ${jalaliFullLabel(fromYmd)} تا ${jalaliFullLabel(toYmd)}`;
+        title = `برنامه این هفته شما — ${jalaliFullLabel(fromYmd)} تا ${jalaliFullLabel(toYmd)}`;
       }
 
       const { start, end } = tehranRange(fromYmd, toYmd);
@@ -679,7 +679,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
         const studentIds = [...new Set(list.flatMap((a) => a.students.map((s) => s.studentId)))];
         const names = await studentNamesMap(studentIds);
         const entries = buildScheduleEntries(list, { kind: 'staff', names });
-        const title = `🗓 نوبت‌های پیش‌روی شما — از ${jalaliFullLabel(tehranYmdOf(nowIso))}`;
+        const title = `نوبت‌های پیش‌روی شما — از ${jalaliFullLabel(tehranYmdOf(nowIso))}`;
         const text = renderScheduleMessage({ title, entries, clinicName });
 
         const sorted = [...list].sort((a, b) => a.startAt.localeCompare(b.startAt));
@@ -723,7 +723,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       }));
 
       let text = renderScheduleMessage({
-        title: '🗓 نوبت‌های پیش‌روی شما',
+        title: 'نوبت‌های پیش‌روی شما',
         entries,
         clinicName
       });
@@ -798,7 +798,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       ]);
       const groups = groupFollowUpsForBot(list, now());
       const text = renderFollowupsMessage({
-        title: `✅ پیگیری‌های روی میز شما — ${jalaliFullLabel(tehranTodayYmd(now()))}`,
+        title: `پیگیری‌های روی میز شما — ${jalaliFullLabel(tehranTodayYmd(now()))}`,
         groups,
         clinicName
       });
@@ -883,7 +883,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
 
       const clinicName = await deps.settings.getClinicName();
       const text = renderAttendanceSummary({
-        title: `📊 حضور فرزند — ۳۰ روز اخیر (از ${jalaliFullLabel(fromYmd)})`,
+        title: `حضور فرزند — ۳۰ روز اخیر (از ${jalaliFullLabel(fromYmd)})`,
         children,
         clinicName
       });
@@ -897,8 +897,8 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
           return { text: renderTemplate('bot_unlink_not_connected'), buttons: null };
         }
         return { text: renderTemplate('bot_unlink_confirm'), buttons: [[
-          { text: '✅ بله، قطع شود', callbackData: 'unlink:do' },
-          { text: '✖️ انصراف', callbackData: 'unlink:no' }
+          { text: 'بله، قطع شود', callbackData: 'unlink:do' },
+          { text: 'انصراف', callbackData: 'unlink:no' }
         ]] };
       }
       if (phase === 'no') {
@@ -1060,7 +1060,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
           clinicName: await deps.settings.getClinicName(),
           list: openTotal > 0
             ? lines.join('\n')
-            : '✅ تکلیف بازی برای فرزندان شما باز نیست — عالیت!',
+            : 'تکلیف بازی برای فرزندان شما باز نیست — عالیت!',
           count: faDigits(String(openTotal))
         }),
         buttons: null
@@ -1075,7 +1075,7 @@ export function createBotCommandsSection(ctx: NotifyCtx): Pick<NotifyAppService,
       }
       if (!owner) {
         return {
-          text: renderTemplate('bot_public_files', { clinicName, mode: 'guest' }) + `\n\n🔗 مرور تمرین‌ها و کارت‌های آمادهٔ مرکز:\n${actWebLink}`,
+          text: renderTemplate('bot_public_files', { clinicName, mode: 'guest' }) + `\n\nمرور تمرین‌ها و کارت‌های آمادهٔ مرکز:\n${actWebLink}`,
           buttons: null
         };
       }

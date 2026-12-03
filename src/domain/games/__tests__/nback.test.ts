@@ -19,7 +19,7 @@ import {
   nbackItemInStage
 } from '../registry';
 import { ENGINE_METRICS } from '../registry-extra';
-import { itemInStageFor, gameKindOf, stageOutcomeFor } from '../stages';
+import { itemInStageFor, gameKindOf, stageOutcomeFor, stageProgressOfKind, type StageHistoryRow } from '../stages';
 import {
   NBACK_PARAMS,
   NBACK_PROTOCOL_ID,
@@ -38,7 +38,7 @@ import {
   serializeSequence,
   generateSequence
 } from '../stimulus';
-import { summarizeAttempts } from '../scoring';
+import { NBACK_HIT_GATE_MIN_PCT, nbackMasteryGateOf, summarizeAttempts } from '../scoring';
 import { buildEvidenceDossier } from '../evidence';
 import type { MissionConfig, MissionItem } from '../types';
 
@@ -134,6 +134,22 @@ describe('سد نشتی کلید همسانی (۱.۲۵.۴۰)', () => {
     expect('match' in (deep.c as Record<string, unknown>)).toBe(false);
     expect('match' in ((deep.c as Record<string, unknown>).d as Record<string, unknown>[])[0]).toBe(false);
   });
+
+  it('stripAnswerKeys کلید rot_start (لنگر چرخش) را هم در هر عمق حذف می‌کند — نشت S3', () => {
+    const out = stripAnswerKeys({
+      stim: { fish: 'red', n: 1, rot_start: true, window_ms: 3800 },
+      a: { rot_start: false, keep: 1 }
+    }) as Record<string, unknown>;
+    const stim = out.stim as Record<string, unknown>;
+    expect('rot_start' in stim).toBe(false);
+    expect(stim.fish).toBe('red');
+    expect(stim.window_ms).toBe(3800);
+    expect('rot_start' in (out.a as Record<string, unknown>)).toBe(false);
+    expect((out.a as Record<string, unknown>).keep).toBe(1);
+    const view = toItemView({ ...matchItem, stim: { ...matchItem.stim, rot_start: true } });
+    expect('rot_start' in (view.stim as Record<string, unknown>)).toBe(false);
+    expect((view.stim as Record<string, unknown>)['n']).toBe(2);
+  });
 });
 
 
@@ -221,13 +237,15 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
       expect(t.rationale.length).toBeGreaterThan(0);
     }
     const pct = (a: number | null) => ({ correct_go: null, correct_nogo: null, accuracy: a });
-    expect(stageOutcomeFor('nback', { pct: pct(64) }).passed).toBe(false);
-    expect(stageOutcomeFor('nback', { pct: pct(65) }).passed).toBe(true);
-    expect(stageOutcomeFor('nback', { pct: pct(78) }).stars).toBe(2);
-    expect(stageOutcomeFor('nback', { pct: pct(88) }).stars).toBe(3);
+    const nbSummary = (acc: number | null, hit: number | null) => ({ pct: pct(acc), nback: { match_pct: hit } });
+    expect(stageOutcomeFor('nback', nbSummary(64, 80)).passed).toBe(false);
+    expect(stageOutcomeFor('nback', nbSummary(65, 60)).passed).toBe(true);
+    expect(stageOutcomeFor('nback', nbSummary(65, 60)).stars).toBe(1);
+    expect(stageOutcomeFor('nback', nbSummary(78, 50)).stars).toBe(2);
+    expect(stageOutcomeFor('nback', nbSummary(88, 100)).stars).toBe(3);
   });
 
-  it('نردبان دو باند — s1/s2 با n=1 و s3..s5 با n=2؛ overrides فقط ISI/تثبیت؛ فیلتر بانک بر stim.n', () => {
+  it('نردبان دو باند — s1/s2 با n=1 و s3/s4 با n=2 و s5 پلهٔ سه-عقب؛ overrides فقط ISI/تثبیت؛ فیلتر بانک بر stim.n', () => {
     for (const band of ['4-6', '7-12'] as const) {
       const list = GAME_KINDS.nback.stageList(band);
       expect(list.map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
@@ -237,16 +255,56 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
         }
       }
     }
-    expect(NBACK_STAGE_LEVELS).toEqual({ s1: 1, s2: 1, s3: 2, s4: 2, s5: 2 });
+    expect(NBACK_STAGE_LEVELS).toEqual({ s1: 1, s2: 1, s3: 2, s4: 2, s5: 3 });
     expect(nbackItemInStage({ stim: { n: 1 } }, 's1')).toBe(true);
     expect(nbackItemInStage({ stim: { n: 2 } }, 's1')).toBe(false);
     expect(nbackItemInStage({ stim: { n: 2 } }, 's3')).toBe(true);
     expect(nbackItemInStage({ stim: { n: 1 } }, 's5')).toBe(false);
-    expect(nbackItemInStage({ stim: { n: 2 } }, 's5')).toBe(true);
+    expect(nbackItemInStage({ stim: { n: 2 } }, 's5')).toBe(false);
+    expect(nbackItemInStage({ stim: { n: 3 } }, 's5')).toBe(true);
+    expect(nbackItemInStage({ stim: { n: 3 } }, 's3')).toBe(false);
     expect(nbackItemInStage({ stim: { n: 1 } }, null)).toBe(true);
     expect(nbackItemInStage({ stim: { n: 1 } }, 's9')).toBe(true);
     expect(itemInStageFor('nback', { stim: { n: 2 } }, 's2')).toBe(false);
     expect(itemInStageFor('nback', { stim: { n: 1 } }, 's2')).toBe(true);
+    expect(itemInStageFor('nback', { stim: { n: 3 } }, 's5')).toBe(true);
+  });
+
+  it('پلهٔ سه-عقب در هر دو باند واقعی است — سقف نردبان دیگر n=2 نیست (C1)', () => {
+    for (const band of ['4-6', '7-12'] as const) {
+      const s5 = GAME_KINDS.nback.stageList(band).find((s) => s.id === 's5');
+      expect(s5).toBeDefined();
+      expect(NBACK_STAGE_LEVELS.s5).toBe(3);
+      expect(s5!.difficulty).toBe(5);
+    }
+    const s5712 = GAME_KINDS.nback.stageList('7-12').find((s) => s.id === 's5')!;
+    expect(s5712.overrides.isi_min_ms).toBe(1600);
+    expect(s5712.overrides.isi_max_ms).toBe(2200);
+    const s546 = GAME_KINDS.nback.stageList('4-6').find((s) => s.id === 's5')!;
+    expect(s546.overrides.isi_min_ms).toBe(2000);
+    expect(s546.overrides.isi_max_ms).toBe(2600);
+  });
+
+  it('هم‌ترازی متن مراحل با سطح فیلتر — عدد متن هر مرحله با n همان مرحله یکی است (C2)', () => {
+    const countWords = ['یک قدم', 'دو قدم', 'سه قدم', 'دوتا عقب', 'سه‌تا عقب'];
+    const levelOfWord = (w: string): 1 | 2 | 3 => (w.startsWith('یک') ? 1 : w.startsWith('سه') ? 3 : 2);
+    for (const band of ['4-6', '7-12'] as const) {
+      for (const st of GAME_KINDS.nback.stageList(band)) {
+        const lvl = NBACK_STAGE_LEVELS[st.id];
+        const text = st.title_fa + ' ' + st.goal_fa;
+        for (const w of countWords) {
+          if (text.includes(w)) expect(levelOfWord(w)).toBe(lvl);
+        }
+      }
+    }
+    const s3 = GAME_KINDS.nback.stageList('4-6').find((s) => s.id === 's3')!;
+    const s5 = GAME_KINDS.nback.stageList('7-12').find((s) => s.id === 's5')!;
+    expect(s3.title_fa).toContain('دو قدم');
+    expect(s3.goal_fa).toContain('دوتا عقب');
+    expect(s5.title_fa).toContain('سه قدم');
+    expect(s5.goal_fa).toContain('سه‌تا عقب');
+    expect(s5.title_fa).not.toContain('دو قدم');
+    expect(s3.title_fa).not.toContain('سه قدم');
   });
 });
 
@@ -374,5 +432,91 @@ describe('خلاصهٔ جلسهٔ ن‌پشت و شواهد (۱.۲۵.۴۰)', () 
     expect(d.flags.disengagement).toBe(true);
     const dGo = buildEvidenceDossier('gonogo', summarizeAttempts(rows, [], 24), false);
     expect(dGo.signals.find((x) => x.id === 'window_miss_pct')?.value).toBeNull();
+  });
+});
+
+
+describe('گیت تسلط دومرحله‌ای ن‌پشت — دقت «و» نرخ hit همسان‌ها (C4)', () => {
+  const pctOf = (a: number | null) => ({ correct_go: null, correct_nogo: null, accuracy: a });
+
+  it('سوگیری «همیشه فرق دارد» با نسبت همسان ۳۰٪ گذار نمی‌گیرد — دقت ۷۰٪ با hit صفر کافی نیست', () => {
+    const rows: ScoredAttempt[] = [
+      ...[0, 1, 2].map(() => scoreAttempt(matchItem, MISSION, { option: 1 }, 900)),
+      ...[0, 1, 2, 3, 4, 5, 6].map(() => scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 900))
+    ];
+    const s = summarizeAttempts(rows, [], 24);
+    expect(s.pct.accuracy).toBe(70);
+    expect(s.nback!.match_pct).toBe(0);
+    expect(stageOutcomeFor('nback', { pct: s.pct, nback: { match_pct: s.nback!.match_pct } }).passed).toBe(false);
+    expect(stageOutcomeFor('nback', { pct: s.pct, nback: { match_pct: s.nback!.match_pct } }).stars).toBe(0);
+  });
+
+  it('کودک سالم با hit کامل گذار می‌گیرد — حتی با یک هشدار کاذب', () => {
+    const rows: ScoredAttempt[] = [
+      ...[0, 1, 2].map(() => scoreAttempt(matchItem, MISSION, { option: 0 }, 900)),
+      ...[0, 1, 2, 3, 4, 5].map(() => scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 900)),
+      scoreAttempt(nonmatchItem, MISSION, { option: 0 }, 900)
+    ];
+    const s = summarizeAttempts(rows, [], 24);
+    expect(s.pct.accuracy).toBe(90);
+    expect(s.nback!.match_pct).toBe(100);
+    const out = stageOutcomeFor('nback', { pct: s.pct, nback: { match_pct: s.nback!.match_pct } });
+    expect(out.passed).toBe(true);
+    expect(out.stars).toBe(3);
+  });
+
+  it('hit روی مرز ۵۰٪ گذار می‌گیرد؛ زیر مرز (۳۳٪) با دقت ۸۰٪ رد می‌شود', () => {
+    const atGate: ScoredAttempt[] = [
+      scoreAttempt(matchItem, MISSION, { option: 0 }, 900),
+      scoreAttempt(matchItem, MISSION, { option: 1 }, 900),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(() => scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 900))
+    ];
+    const sGate = summarizeAttempts(atGate, [], 24);
+    expect(sGate.nback!.match_pct).toBe(50);
+    expect(stageOutcomeFor('nback', { pct: sGate.pct, nback: { match_pct: sGate.nback!.match_pct } }).passed).toBe(true);
+
+    const belowGate: ScoredAttempt[] = [
+      scoreAttempt(matchItem, MISSION, { option: 0 }, 900),
+      ...[0, 1].map(() => scoreAttempt(matchItem, MISSION, { option: 1 }, 900)),
+      ...[0, 1, 2, 3, 4, 5, 6].map(() => scoreAttempt(nonmatchItem, MISSION, { option: 1 }, 900))
+    ];
+    const sBelow = summarizeAttempts(belowGate, [], 24);
+    expect(sBelow.pct.accuracy).toBe(80);
+    expect(sBelow.nback!.match_pct).toBe(33.33);
+    expect(stageOutcomeFor('nback', { pct: sBelow.pct, nback: { match_pct: sBelow.nback!.match_pct } }).passed).toBe(false);
+  });
+
+  it('جلسهٔ بدون بخش nback (کلید غایب) امن رد می‌شود — گیت به سمت شکست محافظه‌کار است', () => {
+    expect(stageOutcomeFor('nback', { pct: pctOf(90) }).passed).toBe(false);
+    expect(stageOutcomeFor('nback', { pct: pctOf(90), nback: null }).passed).toBe(false);
+    expect(stageOutcomeFor('nback', { pct: pctOf(90), nback: { match_pct: null } }).passed).toBe(false);
+    expect(stageOutcomeFor('nback', { pct: pctOf(90), nback: { match_pct: 60 } }).passed).toBe(true);
+  });
+
+  it('ثابت گیت hit — ۵۰٪؛ تابع گیت مستقیم هم دقت و hit را هم‌زمان می‌خواهد', () => {
+    expect(NBACK_HIT_GATE_MIN_PCT).toBe(50);
+    expect(nbackMasteryGateOf(70, 65, 0)).toBe(false);
+    expect(nbackMasteryGateOf(70, 65, 50)).toBe(true);
+    expect(nbackMasteryGateOf(64, 65, 100)).toBe(false);
+    expect(nbackMasteryGateOf(65, 65, 50)).toBe(true);
+    expect(nbackMasteryGateOf(null, 65, 100)).toBe(false);
+  });
+
+  it('پیشرفت مرحله از تاریخچه هم از گیت دومرحله‌ای می‌گذرد — unlock بدون hit کافی قفل می‌ماند', () => {
+    const rowLow: StageHistoryRow = {
+      stage_id: 's1', validity: 'valid', correct_go_pct: null, correct_nogo_pct: null,
+      accuracy: 80, nback_match_pct: 33
+    };
+    const progLow = stageProgressOfKind('nback', [rowLow]);
+    expect(progLow.unlocked_index).toBe(1);
+    expect(progLow.best.s1).toBeUndefined();
+    const rowOk: StageHistoryRow = { ...rowLow, nback_match_pct: 60 };
+    const progOk = stageProgressOfKind('nback', [rowOk]);
+    expect(progOk.unlocked_index).toBe(2);
+    expect(progOk.best.s1?.passed).toBe(true);
+    const rowNoKey: StageHistoryRow = {
+      stage_id: 's1', validity: 'valid', correct_go_pct: null, correct_nogo_pct: null, accuracy: 80
+    };
+    expect(stageProgressOfKind('nback', [rowNoKey]).unlocked_index).toBe(1);
   });
 });

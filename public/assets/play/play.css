@@ -1405,21 +1405,6 @@
   font-weight: 700;
 }
 
-.play-nback__timer {
-  width: min(72%, 320px);
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(245, 240, 229, 0.22);
-  overflow: hidden;
-}
-
-.play-nback__timer > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--p-amber) 0%, #D96C6C 100%);
-}
-
 @media (min-width: 700px) and (orientation: landscape) {
   .play-nback { gap: 18px; }
   .play-nback__fish { width: min(40vmin, 300px); }

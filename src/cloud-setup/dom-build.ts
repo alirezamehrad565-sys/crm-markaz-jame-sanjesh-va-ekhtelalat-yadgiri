@@ -188,7 +188,7 @@ export function buildReportBlock(doc: CsDocument, reportLines: readonly string[]
   box.appendChild(pre);
 
   const reportText = reportLines.join('\n');
-  const copiedNote = csEl(doc, 'div', 'cloud-report-copied', '✓ گزارش کپی شد');
+  const copiedNote = csEl(doc, 'div', 'cloud-report-copied', 'گزارش کپی شد');
   copiedNote.style.display = 'none';
 
   box.appendChild(
