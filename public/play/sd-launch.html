@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پل Synapse-Dojo — صفحهٔ تست (بدون توکن)</title>
+<style>
+  body { font-family: Vazirmatn, Tahoma, sans-serif; background: #f4f5fb; color: #153E50; margin: 0; padding: 1.2rem; }
+  h1 { font-size: 1.15rem; margin: 0 0 .6rem; }
+  p { font-size: .85rem; color: #4b5563; margin: .3rem 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: .9rem; flex: 1 1 300px; max-width: 26rem; }
+  label { display: block; font-size: .8rem; margin: .45rem 0 .15rem; }
+  input, select { width: 100%; box-sizing: border-box; padding: .45rem; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
+  button { margin-top: .5rem; padding: .5rem .9rem; border: 0; border-radius: 8px; background: #153E50; color: #fff; font: inherit; cursor: pointer; }
+  button.ghost { background: #6b7280; }
+  #frame { width: 100%; height: 26rem; border: 1px solid #d1d5db; border-radius: 12px; background: #f4f5fb; }
+  pre { background: #0f172a; color: #a7f3d0; padding: .6rem; border-radius: 8px; font-size: .72rem; direction: ltr; text-align: left; max-height: 12rem; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>پل Synapse-Dojo — صفحهٔ تست مستقل (حالت demo؛ هیچ API صدا نمی‌زند)</h1>
+<p>پروتکل: sd:ready → sd:present → sd:response (پایان با تکمیل طول دنباله؛ ثبت خودکار). سناریوی fallback: iframe را با پارامتر اشتباه باز کنید تا sd:ready نرسد.</p>
+<div class="grid">
+  <div class="card">
+    <label>دنبالهٔ ارقام (با کاما)</label>
+    <input id="seq" value="4,8,1,9" inputmode="numeric">
+    <label>سرعت ارائهٔ هر رقم (ms، ۴۵۰ تا ۱۴۰۰)</label>
+    <input id="pace" value="650" inputmode="numeric">
+    <label>جهت فراخوانی</label>
+    <select id="mode"><option value="forward">رو به جلو</option><option value="reverse">از آخر به اول (فقط نمایش وضعیت)</option></select>
+    <button id="btn-reload">بارگذاری iframe</button>
+    <button id="btn-present">sd:present</button>
+    <button id="btn-cancel" class="ghost">sd:cancel</button>
+    <hr>
+    <label>توکن جلسه (برای ساخت لینک واقعی — فقط لینک می‌سازد)</label>
+    <input id="token" placeholder="توکن /m/&lt;token&gt;">
+    <button id="btn-link" class="ghost">ساخت لینک /m/&lt;token&gt;?pres=sd</button>
+    <p id="linkbox" style="direction:ltr;text-align:left;font-size:.75rem"></p>
+  </div>
+  <div class="card">
+    <iframe id="frame" src="/play/sd/game.html?ex=span&locale=fa&profile=clinic" title="SD bridge"></iframe>
+  </div>
+  <div class="card">
+    <label>پیام‌ها</label>
+    <pre id="log">—</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var log = function (msg) {
+    var el = document.getElementById('log');
+    el.textContent = '[' + new Date().toISOString().slice(11, 23) + '] ' + msg + '\n' + el.textContent;
+  };
+  var frame = document.getElementById('frame');
+  var reload = function () {
+    frame.src = '/play/sd/game.html?ex=span&locale=fa&profile=clinic&r=' + Date.now();
+    log('iframe reloaded');
+  };
+  document.getElementById('btn-reload').addEventListener('click', reload);
+  document.getElementById('btn-cancel').addEventListener('click', function () {
+    frame.contentWindow.postMessage(JSON.stringify({ type: 'sd:cancel', v: 1 }), location.origin);
+    log('→ sd:cancel');
+  });
+  document.getElementById('btn-present').addEventListener('click', function () {
+    var seq = document.getElementById('seq').value.split(',').map(function (v) { return parseInt(v, 10); })
+      .filter(function (d) { return Number.isInteger(d) && d >= 0 && d <= 9; }).slice(0, 9);
+    var paceMs = Math.min(1400, Math.max(450, parseInt(document.getElementById('pace').value, 10) || 650));
+    var mode = document.getElementById('mode').value;
+    frame.contentWindow.postMessage(JSON.stringify({ type: 'sd:present', seq: seq, paceMs: paceMs, mode: mode, v: 1 }), location.origin);
+    log('→ sd:present ' + JSON.stringify(seq) + ' paceMs=' + paceMs + ' mode=' + mode);
+  });
+  document.getElementById('btn-link').addEventListener('click', function () {
+    var t = document.getElementById('token').value.trim();
+    document.getElementById('linkbox').textContent = t ? location.origin + '/m/' + encodeURIComponent(t) + '?pres=sd' : 'توکن خالی است';
+  });
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== location.origin) return;
+    log('← ' + ev.data);
+  });
+  window.addEventListener('load', function () { log('espera: sd:ready از iframe باید بیاید'); });
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,16 @@ const INK = '#153E50';
 
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
+import * as sd from './sdspan.js';
+
+// پوستهٔ Synapse-Dojo فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
+const USE_SD = (() => {
+  try {
+    return new URLSearchParams(location.search).get('pres') === 'sd';
+  } catch (_) {
+    return false;
+  }
+})();
 
 const DEFAULT_PROMPT = 'عددها یکی‌یکی می‌آیند؛ همان‌ها را به ترتیب وارد کن.';
 
@@ -37,7 +47,7 @@ function lanternSvg() {
 export function spanMarkup(item) {
   const stim = stimOf(item);
   const prompt = item.prompt && String(item.prompt).trim() !== '' ? esc(item.prompt) : DEFAULT_PROMPT;
-  return '<div class="play-span">' +
+  const native = '<div class="play-span">' +
     '<p class="play-span__prompt">' + prompt + '</p>' +
     '<div class="play-span__stage" aria-hidden="true">' +
       '<span class="play-span__lantern">' + lanternSvg() + '</span>' +
@@ -47,6 +57,7 @@ export function spanMarkup(item) {
     '<p class="play-span__status" aria-live="polite">با دقت نگاه کن...</p>' +
     keypadHtml() +
     '</div>';
+  return USE_SD ? sd.spanMarkup(item, native) : native;
 }
 
 function keypadHtml() {
@@ -63,6 +74,7 @@ function keypadHtml() {
 }
 
 export function spanBeginInput(stage, spanLen) {
+  if (USE_SD && sd.spanBeginInput(stage, spanLen) === true) return;
   if (!stage) return;
   const pad = stage.querySelector('.play-span__pad');
   if (pad) pad.classList.remove('play-span__pad--hidden');
@@ -86,6 +98,7 @@ export function spanRevealTruth(item, stage, answerDisplay) {
   entryEl.innerHTML = html;
   const pad = stage.querySelector('.play-span__pad');
   if (pad) pad.classList.add('play-span__pad--hidden');
+  if (USE_SD) sd.spanRevealTruth(stage);
   return entryEl;
 }
 

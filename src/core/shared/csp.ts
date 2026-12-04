@@ -7,8 +7,10 @@ export const PUBLIC_PAGE_CSP = `${PUBLIC_PAGE_CSP_RULES}; frame-ancestors 'none'
  * صفحات فعالیت کودک (مأموریت /m/:token و صفحات فعالیت /arcade/*) که در حالت جلسهٔ
  * درمانگر داخل iframe هم‌مبدا جاسازی می‌شوند. تنها تفاوت با PUBLIC_PAGE_CSP اجازهٔ
  * فریم همان‌مبداست؛ فریم از هر مبدا دیگر همچنان با frame-ancestors بسته می‌ماند.
+ * frame-src 'self' (موج R1): پوستهٔ Synapse-Dojo (/play/sd/game.html — هم‌مبدأ) داخل
+ * صحنهٔ تمرین جاسازی می‌شود؛ frame از هر مبدأ دیگر بسته است. — docs/games/sd-map/
  */
-export const EMBEDDABLE_ACTIVITY_PAGE_CSP = `${PUBLIC_PAGE_CSP_RULES}; frame-ancestors 'self'`;
+export const EMBEDDABLE_ACTIVITY_PAGE_CSP = `${PUBLIC_PAGE_CSP_RULES}; frame-src 'self'; frame-ancestors 'self'`;
 
 export const JSON_API_CSP = "default-src 'none'; frame-ancestors 'none'";
 
