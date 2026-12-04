@@ -9,9 +9,9 @@ Quick check for Cumulative Layout Shift, a Core Web Vital that measures visual s
 
 | Rating | Score | Meaning |
 |--------|-------|---------|
-| 🟢 Good | ≤ 0.1 | Stable, minimal shifting |
-| 🟡 Needs Improvement | ≤ 0.25 | Noticeable shifting |
-| 🔴 Poor | > 0.25 | Significant layout instability |
+| Good | ≤ 0.1 | Stable, minimal shifting |
+| Needs Improvement | ≤ 0.25 | Noticeable shifting |
+| Poor | > 0.25 | Significant layout instability |
 ---
 ## Interaction to Next Paint (INP)
 
@@ -23,9 +23,9 @@ Tracks Interaction to Next Paint, a Core Web Vital that measures responsiveness.
 
 | Rating | Time | Meaning |
 |--------|------|---------|
-| 🟢 Good | ≤ 200ms | Responsive, feels instant |
-| 🟡 Needs Improvement | ≤ 500ms | Noticeable delay |
-| 🔴 Poor | > 500ms | Slow, frustrating experience |
+| Good | ≤ 200ms | Responsive, feels instant |
+| Needs Improvement | ≤ 500ms | Noticeable delay |
+| Poor | > 500ms | Slow, frustrating experience |
 ---
 ## LCP Image Entropy
 
@@ -37,8 +37,8 @@ Checks if images qualify as LCP candidates based on their entropy (bits per pixe
 
 | BPP | Entropy | LCP Eligible | Example |
 |-----|---------|--------------|---------|
-| < 0.05 | 🔴 Low | ❌ No | Solid colors, simple gradients, placeholders |
-| ≥ 0.05 | 🟢 Normal | ✅ Yes | Photos, complex graphics |
+| < 0.05 | Low | ✗ No | Solid colors, simple gradients, placeholders |
+| ≥ 0.05 | Normal | ✓ Yes | Photos, complex graphics |
 ---
 ## LCP Sub-Parts
 
@@ -68,6 +68,6 @@ Quick check for Largest Contentful Paint, a Core Web Vital that measures loading
 
 | Rating | Time | Meaning |
 |--------|------|---------|
-| 🟢 Good | ≤ 2.5s | Fast, content appears quickly |
-| 🟡 Needs Improvement | ≤ 4s | Moderate delay |
-| 🔴 Poor | > 4s | Slow, users may abandon |
+| Good | ≤ 2.5s | Fast, content appears quickly |
+| Needs Improvement | ≤ 4s | Moderate delay |
+| Poor | > 4s | Slow, users may abandon |

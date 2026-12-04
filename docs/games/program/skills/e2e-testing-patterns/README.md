@@ -37,37 +37,23 @@ npx clawhub@latest install e2e-testing-patterns
 
 ### Manual Installation
 
-#### Cursor (per-project)
+#### Per-project
 
 From your project root:
 
 ```bash
-mkdir -p .cursor/skills
-cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns .cursor/skills/e2e-testing-patterns
+mkdir -p .agent/skills
+cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns .agent/skills/e2e-testing-patterns
 ```
 
-#### Cursor (global)
+#### Global
 
 ```bash
-mkdir -p ~/.cursor/skills
-cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns ~/.cursor/skills/e2e-testing-patterns
+mkdir -p ~/.agent/skills
+cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns ~/.agent/skills/e2e-testing-patterns
 ```
 
-#### Claude Code (per-project)
-
-From your project root:
-
-```bash
-mkdir -p .claude/skills
-cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns .claude/skills/e2e-testing-patterns
-```
-
-#### Claude Code (global)
-
-```bash
-mkdir -p ~/.claude/skills
-cp -r ~/.ai-skills/skills/testing/e2e-testing-patterns ~/.claude/skills/e2e-testing-patterns
-```
+> در این مخزن، نسخهٔ مرجع همین مهارت در `docs/games/program/skills/` نگه‌داری می‌شود و عامل‌ها مستقیماً از همان می‌خوانند.
 
 ## Related Skills
 
