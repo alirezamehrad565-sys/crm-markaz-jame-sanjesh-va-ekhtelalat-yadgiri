@@ -13,6 +13,15 @@ const USE_SD = (() => {
   }
 })();
 
+// واریانت صوتی echo فقط با &variant=echo — همان بانک/کلید سرور؛ فقط ارائهٔ شنیداری در child.
+const SD_VARIANT = (() => {
+  try {
+    return new URLSearchParams(location.search).get('variant') === 'echo' ? 'echo' : '';
+  } catch (_) {
+    return '';
+  }
+})();
+
 const DEFAULT_PROMPT = 'عددها یکی‌یکی می‌آیند؛ همان‌ها را به ترتیب وارد کن.';
 
 function esc(s) {
@@ -57,7 +66,7 @@ export function spanMarkup(item) {
     '<p class="play-span__status" aria-live="polite">با دقت نگاه کن...</p>' +
     keypadHtml() +
     '</div>';
-  return USE_SD ? sd.spanMarkup(item, native) : native;
+  return USE_SD ? sd.spanMarkup(item, native, SD_VARIANT) : native;
 }
 
 function keypadHtml() {

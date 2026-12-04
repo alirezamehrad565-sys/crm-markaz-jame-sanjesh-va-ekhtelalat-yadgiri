@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پل Synapse-Dojo — صفحهٔ تست (بدون توکن)</title>
+<title>پل Synapse-Dojo — صفحهٔ تست R2 (بدون توکن)</title>
 <style>
   body { font-family: Vazirmatn, Tahoma, sans-serif; background: #f4f5fb; color: #153E50; margin: 0; padding: 1.2rem; }
   h1 { font-size: 1.15rem; margin: 0 0 .6rem; }
@@ -16,30 +16,55 @@
   button.ghost { background: #6b7280; }
   #frame { width: 100%; height: 26rem; border: 1px solid #d1d5db; border-radius: 12px; background: #f4f5fb; }
   pre { background: #0f172a; color: #a7f3d0; padding: .6rem; border-radius: 8px; font-size: .72rem; direction: ltr; text-align: left; max-height: 12rem; overflow: auto; }
+  .row { display: flex; gap: .5rem; } .row > * { flex: 1; }
 </style>
 </head>
 <body>
-<h1>پل Synapse-Dojo — صفحهٔ تست مستقل (حالت demo؛ هیچ API صدا نمی‌زند)</h1>
-<p>پروتکل: sd:ready → sd:present → sd:response (پایان با تکمیل طول دنباله؛ ثبت خودکار). سناریوی fallback: iframe را با پارامتر اشتباه باز کنید تا sd:ready نرسد.</p>
+<h1>پل Synapse-Dojo — صفحهٔ تست مستقل R2 (حالت demo؛ هیچ API صدا نمی‌زند)</h1>
+<p>پروتکل v2: sd:ready → sd:present (شامل labels از والد) → sd:response. سناریوی fallback: پارامتر اشتباه بدهید تا sd:ready نیاید؛ بدون voice فارسی، span صوتی خودش دیداری می‌شود (audioUsed=false در evidence).</p>
 <div class="grid">
   <div class="card">
-    <label>دنبالهٔ ارقام (با کاما)</label>
-    <input id="seq" value="4,8,1,9" inputmode="numeric">
-    <label>سرعت ارائهٔ هر رقم (ms، ۴۵۰ تا ۱۴۰۰)</label>
-    <input id="pace" value="650" inputmode="numeric">
-    <label>جهت فراخوانی</label>
-    <select id="mode"><option value="forward">رو به جلو</option><option value="reverse">از آخر به اول (فقط نمایش وضعیت)</option></select>
+    <label>تمرین</label>
+    <select id="ex">
+      <option value="span">span (دیداری)</option>
+      <option value="span-echo">span صوتی (variant=echo)</option>
+      <option value="flanker">flanker</option>
+      <option value="corsi">corsi</option>
+    </select>
+    <div id="f-span">
+      <label>دنبالهٔ ارقام (با کاما)</label>
+      <input id="seq" value="4,8,1,9" inputmode="numeric">
+      <div class="row">
+        <div><label>سرعت رقم (ms)</label><input id="pace" value="650" inputmode="numeric"></div>
+        <div><label>digitMs (صوت)</label><input id="digitMs" value="200" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div id="f-flanker" hidden>
+      <label>دنبالهٔ فلش‌ها (L/R با کاما — طول فرد ۳..۷)</label>
+      <input id="arrows" value="L,R,L,R,L">
+      <label>پنجرهٔ پاسخ (ms، ۸۰۰..۸۰۰۰)</label>
+      <input id="fwin" value="3000" inputmode="numeric">
+    </div>
+    <div id="f-corsi" hidden>
+      <label>دنبالهٔ خانه‌ها (اندیس ۰..۸، یکتا، با کاما)</label>
+      <input id="cseq" value="1,5,2" inputmode="numeric">
+      <div class="row">
+        <div><label>flashMs</label><input id="flash" value="620" inputmode="numeric"></div>
+        <div><label>gapMs</label><input id="gap" value="240" inputmode="numeric"></div>
+        <div><label>windowMs</label><input id="cwin" value="16000" inputmode="numeric"></div>
+      </div>
+    </div>
     <button id="btn-reload">بارگذاری iframe</button>
     <button id="btn-present">sd:present</button>
     <button id="btn-cancel" class="ghost">sd:cancel</button>
     <hr>
     <label>توکن جلسه (برای ساخت لینک واقعی — فقط لینک می‌سازد)</label>
     <input id="token" placeholder="توکن /m/&lt;token&gt;">
-    <button id="btn-link" class="ghost">ساخت لینک /m/&lt;token&gt;?pres=sd</button>
+    <button id="btn-link" class="ghost">ساخت لینک جلسه</button>
     <p id="linkbox" style="direction:ltr;text-align:left;font-size:.75rem"></p>
   </div>
   <div class="card">
-    <iframe id="frame" src="/play/sd/game.html?ex=span&locale=fa&profile=clinic" title="SD bridge"></iframe>
+    <iframe id="frame" title="SD bridge"></iframe>
   </div>
   <div class="card">
     <label>پیام‌ها</label>
@@ -53,32 +78,79 @@
     el.textContent = '[' + new Date().toISOString().slice(11, 23) + '] ' + msg + '\n' + el.textContent;
   };
   var frame = document.getElementById('frame');
-  var reload = function () {
-    frame.src = '/play/sd/game.html?ex=span&locale=fa&profile=clinic&r=' + Date.now();
-    log('iframe reloaded');
+  var exOf = function () {
+    var v = document.getElementById('ex').value;
+    if (v === 'span-echo') return { ex: 'span', variant: 'echo' };
+    return { ex: v, variant: '' };
   };
+  var num = function (id, def) { return parseInt(document.getElementById(id).value, 10) || def; };
+  var reload = function () {
+    var e = exOf();
+    frame.src = '/play/sd/game.html?ex=' + e.ex + (e.variant ? '&variant=' + e.variant : '') +
+      '&locale=fa&profile=clinic&r=' + Date.now();
+    log('iframe reloaded: ex=' + e.ex + (e.variant ? ' variant=' + e.variant : ''));
+  };
+  document.getElementById('ex').addEventListener('change', function () {
+    var v = document.getElementById('ex').value;
+    document.getElementById('f-span').hidden = v.indexOf('span') !== 0;
+    document.getElementById('f-flanker').hidden = v !== 'flanker';
+    document.getElementById('f-corsi').hidden = v !== 'corsi';
+    reload();
+  });
   document.getElementById('btn-reload').addEventListener('click', reload);
   document.getElementById('btn-cancel').addEventListener('click', function () {
     frame.contentWindow.postMessage(JSON.stringify({ type: 'sd:cancel', v: 1 }), location.origin);
     log('→ sd:cancel');
   });
   document.getElementById('btn-present').addEventListener('click', function () {
-    var seq = document.getElementById('seq').value.split(',').map(function (v) { return parseInt(v, 10); })
-      .filter(function (d) { return Number.isInteger(d) && d >= 0 && d <= 9; }).slice(0, 9);
-    var paceMs = Math.min(1400, Math.max(450, parseInt(document.getElementById('pace').value, 10) || 650));
-    var mode = document.getElementById('mode').value;
-    frame.contentWindow.postMessage(JSON.stringify({ type: 'sd:present', seq: seq, paceMs: paceMs, mode: mode, v: 1 }), location.origin);
-    log('→ sd:present ' + JSON.stringify(seq) + ' paceMs=' + paceMs + ' mode=' + mode);
+    var e = exOf();
+    var ints = function (s) {
+      return s.split(',').map(function (x) { return parseInt(x, 10); })
+        .filter(function (d) { return Number.isInteger(d); });
+    };
+    var m = null;
+    if (e.ex === 'span') {
+      var seq = ints(document.getElementById('seq').value)
+        .filter(function (d) { return d >= 0 && d <= 9; }).slice(0, 9);
+      var listen = e.variant === 'echo';
+      m = {
+        type: 'sd:present', seq: seq, paceMs: Math.min(1400, Math.max(450, num('pace', 650))),
+        mode: 'forward', audio: listen, digitMs: Math.max(80, Math.min(600, num('digitMs', 200))),
+        labels: listen
+          ? { watch: 'به دقت گوش کن؛ ارقام را به خاطر بسپار', forward: 'رو به جلو', backward: 'برعکس', recallFor: 'حالا همان ارقام را به همان ترتیب وارد کن', recallBack: 'حالا ارقام را از آخر به اول وارد کن' }
+          : { watch: 'به دقت نگاه کن؛ ' + seq.length + ' رقم می‌آید', forward: 'رو به جلو', backward: 'برعکس', recallFor: 'حالا همان ارقام را به همان ترتیب وارد کن', recallBack: 'حالا ارقام را از آخر به اول وارد کن' }
+      };
+    } else if (e.ex === 'flanker') {
+      var arr = document.getElementById('arrows').value.split(',').map(function (x) { return x.trim(); })
+        .filter(function (d) { return d === 'L' || d === 'R'; });
+      m = {
+        type: 'sd:present', arrows: arr, windowMs: Math.min(8000, Math.max(800, num('fwin', 3000))),
+        labels: { prompt: 'فقط نگاهِ گرگِ وسط را دنبال کن.', left: 'چپ', right: 'راست' }
+      };
+    } else {
+      var cs = ints(document.getElementById('cseq').value).filter(function (d) { return d >= 0 && d <= 8; });
+      m = {
+        type: 'sd:present', seq: cs, flashMs: Math.min(1200, Math.max(350, num('flash', 620))),
+        gapMs: Math.min(600, Math.max(120, num('gap', 240))), windowMs: Math.min(60000, Math.max(6000, num('cwin', 16000))),
+        cols: 3, labels: { watch: 'با دقت نگاه کن...', recall: 'نوبت توست! ' + cs.length + ' صدف را به همان ترتیب لمس کن.' }
+      };
+    }
+    if (m) {
+      frame.contentWindow.postMessage(JSON.stringify(Object.assign({}, m, { v: 1 })), location.origin);
+      log('→ ' + JSON.stringify(m));
+    }
   });
   document.getElementById('btn-link').addEventListener('click', function () {
     var t = document.getElementById('token').value.trim();
-    document.getElementById('linkbox').textContent = t ? location.origin + '/m/' + encodeURIComponent(t) + '?pres=sd' : 'توکن خالی است';
+    var e = exOf();
+    var q = '?pres=sd' + (e.variant ? '&variant=echo' : '');
+    document.getElementById('linkbox').textContent = t ? location.origin + '/m/' + encodeURIComponent(t) + q : 'توکن خالی است';
   });
   window.addEventListener('message', function (ev) {
     if (ev.origin !== location.origin) return;
     log('← ' + ev.data);
   });
-  window.addEventListener('load', function () { log('espera: sd:ready از iframe باید بیاید'); });
+  reload();
 })();
 </script>
 </body>

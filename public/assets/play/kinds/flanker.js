@@ -14,6 +14,16 @@ const ARROW_R = '<svg class="play-flanker__arrow" viewBox="0 0 48 48" aria-hidde
 
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
+import * as sdf from './sdflanker.js';
+
+// پوستهٔ SD فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
+const USE_SD = (() => {
+  try {
+    return new URLSearchParams(location.search).get('pres') === 'sd';
+  } catch (_) {
+    return false;
+  }
+})();
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -85,7 +95,7 @@ function packSample(arrows) {
 }
 
 
-export function flankerMarkup(item) {
+function nativeMarkup(item) {
   const arrows = arrowsOf(item);
   const mid = midOf(arrows.length);
   const prompt = item.prompt && String(item.prompt).trim() !== '' ? esc(item.prompt) : DEFAULT_PROMPT;
@@ -109,8 +119,14 @@ export function flankerMarkup(item) {
     '</div>';
 }
 
+export function flankerMarkup(item) {
+  const native = nativeMarkup(item);
+  return USE_SD ? sdf.flankerMarkup(item, native) : native;
+}
+
 
 export function flankerRevealTruth(item, stage, answerDisplay) {
+  if (USE_SD) sdf.flankerRevealTruth(stage);
   const arrows = arrowsOf(item);
   let dir = arrows[midOf(arrows.length)];
   const said = typeof answerDisplay === 'string' ? answerDisplay : '';
@@ -125,6 +141,7 @@ export function flankerRevealTruth(item, stage, answerDisplay) {
 }
 
 export function flankerResponsePoint(stage) {
+  if (USE_SD) sdf.flankerArm(stage);
   const slot = stage ? stage.querySelector('.play-flanker__slot--real') : null;
   const r = slot ? slot.getBoundingClientRect() : null;
   if (r && r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -226,7 +243,7 @@ function tapAnswerWithin(stage, ms, sleeper) {
 
 function practiceCardHtml(badge, fakeItem, line) {
   return (badge ? '<span class="play-step-badge">' + esc(badge) + '</span>' : '') +
-    flankerMarkup(fakeItem) +
+    nativeMarkup(fakeItem) +
     '<p class="play-line">' + esc(line) + '</p>';
 }
 

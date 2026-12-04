@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./bridge-BpWLqSFn.js","./nav-DeJtIhLc.js","./nav-DZSIXE12.css","./span-CnkrS-Qb.js"])))=>i.map(i=>d[i]);
-import{C as e,k as t,t as n}from"./nav-DeJtIhLc.js";if(new URLSearchParams(location.search).get(`profile`)===`clinic`&&e(()=>import(`./bridge-BpWLqSFn.js`),__vite__mapDeps([0,1,2,3]),import.meta.url),document.documentElement.classList.toggle(`big-text`,t.data.settings.bigText),n())for(let e of document.querySelectorAll(`[data-store-link]`))e.hidden=!0;

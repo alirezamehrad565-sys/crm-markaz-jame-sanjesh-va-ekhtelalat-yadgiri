@@ -2,6 +2,16 @@ const INK = '#153E50';
 
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
+import * as sdc from './sdcorsi.js';
+
+// پوستهٔ SD فقط با ?pres=sd فعال می‌شود؛ بدون آن رفتار دقیقاً native است.
+const USE_SD = (() => {
+  try {
+    return new URLSearchParams(location.search).get('pres') === 'sd';
+  } catch (_) {
+    return false;
+  }
+})();
 
 const DEFAULT_PROMPT = 'صدف‌ها یکی‌یکی روشن می‌شوند؛ همان ترتیب را لمس کن.';
 
@@ -47,7 +57,7 @@ function gridHtml() {
   return html + '</div>';
 }
 
-export function corsiMarkup(item) {
+function nativeMarkup(item) {
   const stim = stimOf(item);
   const prompt = item.prompt && String(item.prompt).trim() !== '' ? esc(item.prompt) : DEFAULT_PROMPT;
   const spanLen = Array.isArray(stim.seq) ? stim.seq.length : 0;
@@ -58,7 +68,13 @@ export function corsiMarkup(item) {
     '</div>';
 }
 
+export function corsiMarkup(item) {
+  const native = nativeMarkup(item);
+  return USE_SD ? sdc.corsiMarkup(item, native) : native;
+}
+
 export function corsiBeginRecall(stage, spanLen) {
+  if (USE_SD && sdc.corsiBeginRecall(stage, spanLen) === true) return;
   if (!stage) return;
   const status = stage.querySelector('.play-corsi__status');
   if (status) status.textContent = 'نوبت توست! ' + faNum(spanLen) + ' صدف را به همان ترتیب لمس کن.';
@@ -67,6 +83,7 @@ export function corsiBeginRecall(stage, spanLen) {
 }
 
 export function corsiRevealTruth(item, stage, answerDisplay) {
+  if (USE_SD) sdc.corsiClear(stage);
   if (typeof answerDisplay !== 'string' || answerDisplay.trim() === '') return null;
   const idxs = answerDisplay.split(',').map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v >= 0);
   const status = stage && stage.querySelector ? stage.querySelector('.play-corsi__status') : null;
