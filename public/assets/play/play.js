@@ -188,6 +188,62 @@ async function requestJson(path, options) {
 }
 
 
+const PENDING_KEY = 'play-pending-attempt:v1:' + (TOKEN || 'anon');
+
+function readPendingAttempt() {
+  try {
+    const raw = window.localStorage.getItem(PENDING_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v && typeof v === 'object' && v.body && typeof v.body.idem_key === 'string' && v.body.idem_key ? v : null;
+  } catch (err) { void err; return null; }
+}
+
+function savePendingAttempt(body) {
+  try { window.localStorage.setItem(PENDING_KEY, JSON.stringify({ saved_at: Date.now(), body })); }
+  catch (err) { void err; }
+}
+
+function clearPendingAttempt() {
+  try { window.localStorage.removeItem(PENDING_KEY); } catch (err) { void err; }
+}
+
+const TRANSPORT_ERR = 'network';
+const isTransportErr = (err) => !!(err && typeof err.message === 'string' && err.message === TRANSPORT_ERR);
+const RETRY_DELAYS_MS = [1200, 2400];
+
+async function submitWithBuffer(body) {
+  try {
+    const out = await requestJson('/attempts', { method: 'POST', body });
+    clearPendingAttempt();
+    return out;
+  } catch (err) {
+    if (!isTransportErr(err)) throw err;
+  }
+  savePendingAttempt(body);
+  for (const waitMs of RETRY_DELAYS_MS) {
+    await new Promise((r) => window.setTimeout(r, waitMs));
+    try {
+      const out = await requestJson('/attempts', { method: 'POST', body });
+      clearPendingAttempt();
+      return out;
+    } catch (err) {
+      if (!isTransportErr(err)) throw err;
+    }
+  }
+  throw new Error(TRANSPORT_ERR);
+}
+
+async function flushPendingAttempt() {
+  const entry = readPendingAttempt();
+  if (!entry) return;
+  try {
+    await requestJson('/attempts', { method: 'POST', body: entry.body });
+    clearPendingAttempt();
+  } catch (err) { void err; }
+}
+
+
 function calmPanel() {
   stage.className = 'play-stage play-stage--teach';
   stage.innerHTML =
@@ -269,6 +325,8 @@ async function loadKind() {
 (async function run() {
   if (!root) return;
 
+  await flushPendingAttempt();
+
   let protocol = null;
   try { protocol = JSON.parse(root.dataset.protocol || 'null'); } catch (err) { protocol = null; }
 
@@ -293,8 +351,12 @@ async function loadKind() {
     resume,
     api: {
       nextItem: () => requestJson('/next-item'),
-      submit: (body) => requestJson('/attempts', { method: 'POST', body }),
-      finish: (body) => requestJson('/finish', { method: 'POST', body: body ?? {} })
+      submit: (body) => submitWithBuffer(body),
+      finish: async (body) => {
+        const out = await requestJson('/finish', { method: 'POST', body: body ?? {} });
+        clearPendingAttempt();
+        return out;
+      }
     },
     onNetworkFail: calmPanel
   });

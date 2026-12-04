@@ -262,6 +262,22 @@ export async function renderCaseEventTypes(container) {
   }
 
   let libraryFiltersPaint = null;
+  // جست‌وجوی کتابخانهٔ فرم‌ها — همان الگوی نماهای سالم (family-surveys/docs): نودی که پیش از ساخت فیلترها ساخته می‌شود
+  const searchInput = el('input', {
+    class: 'input',
+    type: 'search',
+    placeholder: 'جستجو در عنوان فرم…',
+    'aria-label': 'جستجو در کتابخانهٔ فرم‌ها',
+    style: { maxWidth: '260px' }
+  });
+  let searchDebounce = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => {
+      state.q2 = searchInput.value.trim();
+      paintTypeZone();
+    }, 250);
+  });
   const libraryFilters = buildLibraryFilters();
   const batteryZone = el('div', {});
   paintBatteryZone();

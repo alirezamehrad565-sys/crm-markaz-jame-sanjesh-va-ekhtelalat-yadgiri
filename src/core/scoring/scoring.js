@@ -336,10 +336,35 @@ async function resolveSessionSecret(env) {
 
 async function requireAuth(request, env) {
   const header = request.headers.get('Authorization') ?? '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const bearerToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const fromCookie = !bearerToken;
+  // همان قرارداد میدل‌ور auth بقیهٔ API: Bearer یا کوکی سشن (cs_session)
+  const token = fromCookie ? readSessionCookie(request.headers.get('Cookie')) : bearerToken;
   if (!token) return null;
   const secret = await resolveSessionSecret(env);
-  return verifySessionJwt(token, secret);
+  const payload = await verifySessionJwt(token, secret);
+  if (!payload) return null;
+  if (fromCookie) {
+    // نشست کوکی‌محور مثل بقیهٔ endpointها: کنترل ابطال/انقضا و تعلق نشست در auth_sessions
+    if (!payload.sid) return null;
+    const nowIso = new Date().toISOString();
+    const row = await env.DB
+      .prepare(`SELECT revoked_at, expires_at, staff_id FROM auth_sessions WHERE sid = ?`)
+      .bind(payload.sid)
+      .first();
+    if (!row || row.revoked_at !== null || row.expires_at <= nowIso || row.staff_id !== payload.sub) return null;
+  }
+  return payload;
+}
+
+function readSessionCookie(cookieHeader) {
+  if (!cookieHeader) return undefined;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === 'cs_session') return part.slice(idx + 1).trim();
+  }
+  return undefined;
 }
 
 function scoringDb(env) {

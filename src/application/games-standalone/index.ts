@@ -47,7 +47,8 @@ export function createGamesApp(deps: GamesAppDeps): AppHono {
     await next();
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
-    c.header('X-Frame-Options', 'DENY');
+    const embeddableMissionPage = /^\/m\/[^/]+$/.test(c.req.path);
+    c.header('X-Frame-Options', embeddableMissionPage ? 'SAMEORIGIN' : 'DENY');
     c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     c.header('Cross-Origin-Opener-Policy', 'same-origin');
     c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

@@ -58,6 +58,7 @@ function authLostRedirect(path) {
   if (authLostGate) return;
   authLostGate = setTimeout(() => { authLostGate = 0; }, 2000);
   try { sessionStorage.removeItem('cs.loginOk'); } catch {}
+  session.user = null; // کاربر حافظه باطل شود تا مسیر ثبت‌شدهٔ #/login فرم ورود واقعی را نشان دهد، نه پرش به داشبورد
   location.hash = '#/login';
 }
 

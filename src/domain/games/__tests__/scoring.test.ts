@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { summarizeAttempts } from '../scoring';
+import type { AttemptEvidence } from '../scoring';
 import { scoreAttempt } from '../pure';
 import type { MissionConfig, MissionItem } from '../types';
 
@@ -131,5 +132,31 @@ describe('قاعدهٔ دامنهٔ صفر — صادقانه null، نه صفر
     expect(s.rt.median).toBeNull();
     expect(s.blocks).toEqual([]);
     expect(s.dprime).toBeNull();
+  });
+});
+
+describe('گارد عنصر تهی در آرایهٔ شواهد (P3-1 موج ۲)', () => {
+  it('null/undefined/غیرشیء در شواهد: بدون TypeError — سالم‌ها جمع می‌شوند و پرچم ثبت می‌شود', () => {
+    const items = referenceItems();
+    const mm = missionOf(items);
+    const scored = [
+      scoreAttempt(mm.items[0], mm, { touched: true }, 500),
+      scoreAttempt(mm.items[1], mm, { touched: true }, 520)
+    ];
+    const dirty = [null, undefined, { frame_drops: 2, presented_at_ms: 10 }, 'garbage', 42] as unknown as AttemptEvidence[];
+    const s = summarizeAttempts(scored, dirty, 24);
+    expect(s.behavior.frame_drops_total).toBe(2);
+    expect(s.behavior.max_frame_delta_ms).toBeNull();
+    expect(s.behavior.evidence_coverage).toBe(1);
+    expect(s.zero_denominator.some((x) => x.includes('شواهد'))).toBe(true);
+    expect(s.zero_denominator.some((x) => x.includes('4 عنصر تهی'))).toBe(true);
+  });
+
+  it('نمونهٔ حداقلی بازتولید موج ۲ ([null]): بدون کرش و با جمع صفر — نه NaN', () => {
+    expect(() => summarizeAttempts([], [null as unknown as AttemptEvidence], 24)).not.toThrow();
+    const s = summarizeAttempts([], [null as unknown as AttemptEvidence], 24);
+    expect(s.totals.total).toBe(0);
+    expect(s.behavior.frame_drops_total).toBe(0);
+    expect(s.zero_denominator.some((x) => x.includes('1 عنصر تهی'))).toBe(true);
   });
 });

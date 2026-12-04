@@ -46,7 +46,6 @@ export function spanMarkup(item) {
     '<div class="play-span__entry" aria-label="عددهای واردشده"></div>' +
     '<p class="play-span__status" aria-live="polite">با دقت نگاه کن...</p>' +
     keypadHtml() +
-    '<div class="play-span__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
     '</div>';
 }
 
@@ -157,6 +156,7 @@ function tapKeyWithin(stage, wantKey, ms, sleeper) {
       if (done) return;
       done = true;
       if (pad) pad.removeEventListener('pointerdown', onTap);
+      if (pad) pad.removeEventListener('keydown', onKey);
       sleeper.cancel();
       resolve(ok === true);
     };
@@ -166,7 +166,12 @@ function tapKeyWithin(stage, wantKey, ms, sleeper) {
       ev.preventDefault();
       finish(key.getAttribute('data-key') === String(wantKey));
     };
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(ev);
+    };
     if (pad) pad.addEventListener('pointerdown', onTap);
+    if (pad) pad.addEventListener('keydown', onKey);
     sleeper.sleep(ms).then(() => finish(false));
   });
 }
@@ -267,7 +272,7 @@ export async function practiceInteractive(ctx) {
           const k = key.getAttribute('data-key');
           if (k === 'back') { picked.pop(); if (entryEl) entryEl.innerHTML = '<span class="play-span__slot"></span><span class="play-span__slot"></span>'; return; }
           if (k === 'go') {
-            if (!done) { done = true; if (pad) pad.removeEventListener('pointerdown', onTap); sleeper.cancel(); resolve(picked.slice()); }
+            if (!done) { done = true; if (pad) pad.removeEventListener('pointerdown', onTap); if (pad) pad.removeEventListener('keydown', onKey); sleeper.cancel(); resolve(picked.slice()); }
             return;
           }
           if (picked.length < 2) {
@@ -276,8 +281,13 @@ export async function practiceInteractive(ctx) {
               (picked.length < 2 ? '<span class="play-span__slot"></span>' : '');
           }
         };
+        const onKey = (ev) => {
+          if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+          onTap(ev);
+        };
         if (pad) pad.addEventListener('pointerdown', onTap);
-        sleeper.sleep(PRACTICE_WINDOW_MS).then(() => { if (!done) { done = true; if (pad) pad.removeEventListener('pointerdown', onTap); resolve(picked.slice()); } });
+        if (pad) pad.addEventListener('keydown', onKey);
+        sleeper.sleep(PRACTICE_WINDOW_MS).then(() => { if (!done) { done = true; if (pad) pad.removeEventListener('pointerdown', onTap); if (pad) pad.removeEventListener('keydown', onKey); resolve(picked.slice()); } });
       });
       const entered = await collect;
       const ok = entered.length === 2 && entered[0] === d1 && entered[1] === d2;

@@ -16,63 +16,6 @@ const ARCADE_PAGES = [
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 type QueueItem = { ref: string; slot: string; order: number };
-type SessionStub = { sessionId: string; resultsSid: () => string | null };
-
-async function stubSessionLinkEndpointsForClientContract(page: import('@playwright/test').Page): Promise<SessionStub> {
-  const sessionId = 'stub0000session0000group';
-  const slotIndex: Record<string, number> = { warmup: 0, main: 1, closing: 2 };
-  let resultsSid: string | null = null;
-  await page.route(/\/api\/games\/session-links(\?.*)?$/, async (route) => {
-    const request = route.request();
-    if (request.method() !== 'POST') return route.fallback();
-    const body = JSON.parse(request.postData() ?? '{}') as { items?: QueueItem[] };
-    const items = [...(body.items ?? [])].sort((a, b) => a.order - b.order);
-    const seq = items.map((it, index) => ({
-      index,
-      ref: it.ref,
-      slot: slotIndex[it.slot] ?? 0,
-      order: it.order,
-      type: 'arcade',
-      mission_id: null,
-      session_id: null,
-      token: null,
-      url: `/arcade/${it.ref}/`,
-      expires_at: null,
-      no_record: true
-    }));
-    await route.fulfill({
-      status: 201,
-      contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify({ session_id: sessionId, token: '', seq, expires_at: '' })
-    });
-  });
-  await page.route(/\/api\/games\/session-links\/[^/]+\/results/, async (route) => {
-    const url = new URL(route.request().url());
-    resultsSid = url.pathname.split('/')[4] ?? null;
-    let queue: Array<{ ref: string }> = [];
-    try { queue = JSON.parse(url.searchParams.get('queue') ?? '[]'); } catch { queue = []; }
-    const items = queue.map((it, index) => ({
-      order: index,
-      activity_index: index,
-      session_id: null,
-      mission_ref: null,
-      ref: it.ref,
-      title: null,
-      type: 'arcade',
-      no_record: true,
-      state: null,
-      attempt_count: 0,
-      stage: null,
-      attempts: []
-    }));
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify({ data: { session_id: resultsSid, items, stars_total: 0 } })
-    });
-  });
-  return { sessionId, resultsSid: () => resultsSid };
-}
 
 test.use({ viewport: { width: 834, height: 1112 } });
 
@@ -126,9 +69,8 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     }
   });
 
-  test('جریان حالت جلسه: دانش‌آموز، پیشنهاد خودکار، صف سه‌فعالیتی و خلاصهٔ پایانی با بدون ثبت نتیجه', async ({ page }) => {
-    test.setTimeout(90_000);
-    const { sessionId, resultsSid } = await stubSessionLinkEndpointsForClientContract(page);
+  test('جریان واقعی حالت جلسه: نشست سرور واقعی، iframe رندر واقعی، پایان و خلاصهٔ پایانی', async ({ page }) => {
+    test.setTimeout(120_000);
 
     await page.goto('/');
     await expect(page.locator('#login-username')).toBeVisible({ timeout: 15_000 });
@@ -163,11 +105,25 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     await expect(page.locator('.gmk-sess__footer')).toContainText('حدود ۱۴ تا ۲۸ دقیقه');
     await expect(startBtn).toBeEnabled();
 
-    await startBtn.click();
+    const [postRes] = await Promise.all([
+      page.waitForResponse((res) => res.url().includes('/api/games/session-links') && res.request().method() === 'POST'),
+      startBtn.click()
+    ]);
+    expect(postRes.status()).toBe(201);
+    const postJson = await postRes.json() as { data?: { session_id?: string } };
+    expect(postJson?.data?.session_id, 'پاسخ سرور در پوش data است — قرارداد واقعی').toMatch(/^[0-9a-f-]{36}$/);
+    const postBody = JSON.parse(postRes.request().postData() ?? '{}') as { items?: QueueItem[] };
+    expect(postBody?.items?.map((it) => it.ref)).toEqual(['alertness-fa', 'memory-match-fa', 'pursuit-rotor-fa']);
+    expect(postBody?.items?.every((it) => typeof it.slot === 'string' && typeof it.order === 'number')).toBe(true);
 
     const frame = page.locator('iframe.gmk-sess__frame');
     await expect(frame).toHaveAttribute('src', '/arcade/alertness-fa/', { timeout: 15_000 });
-    expect(page.url()).toContain(`s=run&sid=${sessionId}&i=0`);
+    await expect(page.frameLocator('iframe.gmk-sess__frame').locator('#screen-open')).toBeVisible({ timeout: 15_000 });
+    await expect(page.url()).toMatch(/s=run&sid=[0-9a-f-]{36}&i=0/);
+    const live = await page.evaluate(() => JSON.parse(sessionStorage.getItem('gmk_session_live') ?? 'null') as { session_id?: string; seq?: unknown[] } | null);
+    expect(live?.session_id, 'شناسهٔ نشست واقعی در گنجینهٔ زنده ذخیره شد').toMatch(/^[0-9a-f-]{36}$/);
+    expect(Array.isArray(live?.seq) && (live?.seq?.length ?? 0) === 3).toBe(true);
+
     await page.locator('.gmk-sess__handle').click();
     await expect(page.locator('.gmk-sess__now')).toContainText('فعالیت ۱ از ۳');
     await expect(page.locator('.gmk-sess__dot')).toHaveCount(3);
@@ -196,7 +152,7 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
       await expect(cards.nth(i)).toContainText('فعالیت مستقل');
       await expect(cards.nth(i)).toContainText('بدون ثبت نتیجه — فقط اجرا');
     }
-    expect(resultsSid(), `نتایج برای نشست ${sessionId} واکشی شد`).toBe(sessionId);
+    await expect(page.url()).toMatch(/s=summary&sid=[0-9a-f-]{36}/);
   });
 
   test.describe('برج با لمس', () => {

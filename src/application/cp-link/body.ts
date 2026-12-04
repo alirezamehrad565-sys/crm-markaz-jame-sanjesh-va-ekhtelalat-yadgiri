@@ -1,3 +1,5 @@
+import { AppError } from '@core/errors';
+
 export const CP_RESPONSE_BODY_MAX_BYTES = 2_000_000;
 export const CP_FILE_MAX_BYTES = 41 * 1024 * 1024;
 
@@ -10,6 +12,19 @@ export class CpBodyTooLargeError extends Error {
     this.name = 'CpBodyTooLargeError';
     this.limitBytes = limitBytes;
     this.receivedBytes = receivedBytes;
+  }
+}
+
+/**
+ * گارد P2 (موج ۲): JSON.parse بدون try/catch روی بدنهٔ ناسازگار SyntaxError خام می‌سازد
+ * که در مصرف‌کننده‌ها به ۵۰۰ یا کرش کار cron می‌رسد. خطا به AppError قراردادی API
+ * (کد VALIDATION_ERROR، وضعیت ۴۰۰، پیام فارسی) نگاشت می‌شود تا هر error-handler موجود
+ * آن را هم‌قرارداد با بقیهٔ API پاسخ دهد و مصرف‌کننده‌ها بتوانند با instanceof تفکیک کنند.
+ */
+export class CpJsonParseError extends AppError {
+  constructor(message = 'بدنهٔ JSON معتبر نیست — تجزیهٔ پاسخ ناموفق بود') {
+    super('VALIDATION_ERROR', 400, message);
+    this.name = 'CpJsonParseError';
   }
 }
 
@@ -58,7 +73,11 @@ export async function readJsonCapped(
 ): Promise<unknown> {
   const bytes = await readBodyCapped(res, maxBytes);
   const text = new TextDecoder('utf-8').decode(bytes);
-  return JSON.parse(text) as unknown;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new CpJsonParseError();
+  }
 }
 
 export async function readTextCapped(

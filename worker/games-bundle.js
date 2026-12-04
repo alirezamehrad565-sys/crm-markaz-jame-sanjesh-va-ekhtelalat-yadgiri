@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.128";
+var APP_VERSION = "1.27.129";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -25161,8 +25161,9 @@ var PROTOCOL_VERSION = "1.0.0";
 var PROTOCOL_ID = "gonogo-standard";
 var PARAM = /* @__PURE__ */ __name((value, rationale, status) => ({ value, rationale, status }), "PARAM");
 function bandForAge(age) {
-  if (typeof age === "number" && Number.isFinite(age) && age <= 6) return { band: "4-6", clamped: age < 4 };
-  return { band: "7-12", clamped: false };
+  if (typeof age === "number" && Number.isFinite(age) && age <= 6) return { band: "4-6", clamped: age < 4, age_out_of_band: false };
+  if (typeof age === "number" && Number.isFinite(age) && age >= 13) return { band: "7-12", clamped: false, age_out_of_band: true };
+  return { band: "7-12", clamped: false, age_out_of_band: false };
 }
 __name(bandForAge, "bandForAge");
 var TRAINING_PARAMS = {
@@ -25236,8 +25237,8 @@ function protocolFor(mode, band) {
 }
 __name(protocolFor, "protocolFor");
 function protocolForAge(mode, age) {
-  const { band, clamped } = bandForAge(age);
-  return { ...protocolFor(mode, band), age_clamped: clamped };
+  const { band, clamped, age_out_of_band } = bandForAge(age);
+  return { ...protocolFor(mode, band), age_clamped: clamped, age_out_of_band };
 }
 __name(protocolForAge, "protocolForAge");
 function isProtocolVersionSupported(v) {
@@ -26066,8 +26067,12 @@ function nbackMasteryGateOf(accuracy, passThreshold, matchHitPct) {
 __name(nbackMasteryGateOf, "nbackMasteryGateOf");
 function summarizeAttempts(scored, evidence = [], blockSize = 24) {
   const t = Array.isArray(scored) ? scored : [];
-  const ev = Array.isArray(evidence) ? evidence : [];
   const zeroDenominator = [];
+  const evRaw = Array.isArray(evidence) ? evidence : [];
+  const ev = evRaw.filter((e) => e !== null && e !== void 0 && typeof e === "object");
+  if (ev.length !== evRaw.length) {
+    zeroDenominator.push(`evidence: ${evRaw.length - ev.length} \u0639\u0646\u0635\u0631 \u062A\u0647\u06CC/\u0646\u0627\u0633\u0627\u0632\u06AF\u0627\u0631 \u062F\u0631 \u0622\u0631\u0627\u06CC\u0647\u0654 \u0634\u0648\u0627\u0647\u062F \u0646\u0627\u062F\u06CC\u062F\u0647 \u06AF\u0631\u0641\u062A\u0647 \u0634\u062F`);
+  }
   const go = t.filter((s) => s.isGo === true);
   const nogo = t.filter((s) => s.isGo === false);
   const correctGo = go.filter((s) => s.correct);
@@ -26964,7 +26969,7 @@ function aggregateActivity(input2) {
 }
 __name(aggregateActivity, "aggregateActivity");
 function scoreActivityForAge(aggregate, age) {
-  const { band, clamped } = bandForAge(age);
+  const { band, clamped, age_out_of_band } = bandForAge(age);
   const assumed = age === null || age === void 0 || clamped;
   const bandScore = compositeScoreOf(aggregate, band);
   return {
@@ -26973,7 +26978,8 @@ function scoreActivityForAge(aggregate, age) {
     band_label_fa: bandScore === null ? null : bandLabelFa(bandScore),
     age_band: band,
     age_assumed: assumed,
-    age_clamped: clamped
+    age_clamped: clamped,
+    age_out_of_band
   };
 }
 __name(scoreActivityForAge, "scoreActivityForAge");
@@ -26983,7 +26989,7 @@ function combineSessionActivities(input2) {
   );
   const scores = sorted.map((a) => a.band_score).filter((v) => v !== null && Number.isFinite(v));
   const composite = scores.length > 0 ? round22(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-  const { band, clamped } = bandForAge(input2.age);
+  const { band, clamped, age_out_of_band } = bandForAge(input2.age);
   return {
     activity_count: sorted.length,
     attempt_count: sorted.reduce((a, x) => a + x.attempt_count, 0),
@@ -26992,6 +26998,7 @@ function combineSessionActivities(input2) {
     age_band: band,
     age_assumed: input2.age === null || input2.age === void 0 || clamped,
     age_clamped: clamped,
+    age_out_of_band,
     purpose: input2.purpose,
     validity: input2.validity,
     quality_verdict: input2.quality_verdict,
@@ -27146,7 +27153,7 @@ function sessionLineFa(result, dateFa, trendFa) {
   const head = dateFa ? `\u062C\u0644\u0633\u0647\u0654 ${dateFa}` : "\u062C\u0644\u0633\u0647\u0654 \u0628\u0627\u0632\u06CC";
   const scorePart = result.composite_score === null ? "\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647 \u062B\u0628\u062A \u0646\u0634\u062F" : `\u0627\u0645\u062A\u06CC\u0627\u0632 \u0645\u0642\u06CC\u0627\u0633\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647 ${faNumOf(result.composite_score)} \u0627\u0632 \u06F1\u06F0\u06F0 (${result.composite_label_fa ?? ""})`;
   const bandFa = result.age_band === "4-6" ? "\u06F4 \u062A\u0627 \u06F6" : "\u06F7 \u062A\u0627 \u06F1\u06F2";
-  const agePart = result.age_assumed && !result.age_clamped && result.age_band === "7-12" ? "\u0628\u0627\u0646\u062F \u0633\u0646\u06CC \u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647 \u2014 \u0645\u0628\u0646\u0627\u06CC \u0645\u062D\u0627\u0633\u0628\u0647: \u0646\u0631\u062F\u0628\u0627\u0646 \u06F7 \u062A\u0627 \u06F1\u06F2 \u0633\u0627\u0644" : result.age_clamped ? `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644 \u2014 \u0633\u0646 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u06CC\u0631\u0648\u0646 \u0628\u0627\u0632\u0647 \u0628\u0648\u062F \u0648 \u0628\u0647 \u0647\u0645\u06CC\u0646 \u0628\u0627\u0646\u062F \u06A9\u0644\u0645\u067E \u0634\u062F` : `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644`;
+  const agePart = result.age_out_of_band ? `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644 \u2014 \u0633\u0646 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u062E\u0627\u0631\u062C \u0627\u0632 \u0628\u0627\u0646\u062F \u0645\u0631\u062C\u0639 \u06F4 \u062A\u0627 \u06F1\u06F2 \u0627\u0633\u062A\u061B \u0646\u0631\u062F\u0628\u0627\u0646 \u06F7 \u062A\u0627 \u06F1\u06F2 \u0628\u0647\u200C\u0639\u0646\u0648\u0627\u0646 \u0646\u0632\u062F\u06CC\u06A9\u200C\u062A\u0631\u06CC\u0646 \u0628\u0627\u0646\u062F \u0645\u0631\u062C\u0639 \u0628\u0647\u200C\u06A9\u0627\u0631 \u0631\u0641\u062A` : result.age_assumed && !result.age_clamped && result.age_band === "7-12" ? "\u0628\u0627\u0646\u062F \u0633\u0646\u06CC \u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647 \u2014 \u0645\u0628\u0646\u0627\u06CC \u0645\u062D\u0627\u0633\u0628\u0647: \u0646\u0631\u062F\u0628\u0627\u0646 \u06F7 \u062A\u0627 \u06F1\u06F2 \u0633\u0627\u0644" : result.age_clamped ? `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644 \u2014 \u0633\u0646 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u06CC\u0631\u0648\u0646 \u0628\u0627\u0632\u0647 \u0628\u0648\u062F \u0648 \u0628\u0647 \u0647\u0645\u06CC\u0646 \u0628\u0627\u0646\u062F \u06A9\u0644\u0645\u067E \u0634\u062F` : `\u0628\u0627\u0646\u062F \u0633\u0646\u06CC ${bandFa} \u0633\u0627\u0644`;
   const trendPart = trendFa === void 0 ? "" : trendFa === null ? " \u062C\u0644\u0633\u0647\u0654 \u0646\u062E\u0633\u062A\u0650 \u0645\u0642\u0627\u06CC\u0633\u0647\u200C\u067E\u0630\u06CC\u0631 \u0627\u06CC\u0646 \u0641\u0639\u0627\u0644\u06CC\u062A\u200C\u0647\u0627 \u2014 \u0631\u0648\u0646\u062F \u0627\u0632 \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F." : ` ${trendFa}`;
   return `${head} \u2014 ${faCountOf(result.activity_count)} \u0641\u0639\u0627\u0644\u06CC\u062A \xB7 ${faCountOf(result.attempt_count)} \u0622\u0632\u0645\u0648\u0646 \xB7 \u0627\u0639\u062A\u0628\u0627\u0631: ${validityFa} \xB7 \u06A9\u06CC\u0641\u06CC\u062A: ${qualityFa} \u2014 ${scorePart} ${agePart}.${trendPart}`;
 }
@@ -27158,6 +27165,9 @@ function trendLineFa(delta) {
   const diff = Math.abs(delta.change);
   if (delta.direction === "declined" && delta.difficulty_shift === "rose") {
     return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0634\u0648\u0627\u0631\u062A\u0631\u06CC \u0627\u062C\u0631\u0627 \u0634\u062F\u061B \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.`;
+  }
+  if (delta.direction === "declined" && delta.difficulty_shift === "unknown") {
+    return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F \u2014 \u0627\u0645\u0627 \u0627\u062C\u0631\u0627 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u062A\u0641\u0627\u0648\u062A \u06CC\u0627 \u0628\u062F\u0648\u0646 \u0645\u0631\u062D\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0628\u0648\u062F\u0647 \u0627\u0633\u062A\u061B \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0631\u0648\u0646\u062F \u0645\u0639\u0646\u0627\u062F\u0627\u0631 \u0646\u06CC\u0633\u062A.`;
   }
   if (delta.direction === "stable") {
     return `${delta.title_fa} \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u062B\u0627\u0628\u062A \u0645\u0627\u0646\u062F (${prev} \u0628\u0647 ${cur}).`;
@@ -27172,17 +27182,24 @@ function trendLineFa(delta) {
   return `${delta.title_fa} \u0627\u0632 ${prev} \u0628\u0647 ${cur} \u0631\u0633\u06CC\u062F (${faCountOf(diff)} \u0648\u0627\u062D\u062F${delta.unit === "percent" ? " \u062F\u0631\u0635\u062F" : ""} \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644) \u2014 \u0628\u0627 \u067E\u0631\u0686\u0645 \u06A9\u06CC\u0641\u06CC\u062A \u062C\u0644\u0633\u0647 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F.`;
 }
 __name(trendLineFa, "trendLineFa");
+function stageShiftForActivity(current, previous, activity) {
+  const prev = previous.activities.find((p) => p.kind === activity.kind && p.mission_ref === activity.mission_ref);
+  return prev ? stageShiftOf(activity.stage, prev.stage) : null;
+}
+__name(stageShiftForActivity, "stageShiftForActivity");
 function overallTrendFa(current, previous) {
   if (!previous || previous.composite_score === null || current.composite_score === null) return null;
   const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
   const diff = Math.abs(change);
   if (direction === "stable") return "\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u0628\u06CC\u200C\u062A\u063A\u06CC\u06CC\u0631";
-  const difficultyRose = current.activities.some((a) => {
-    const prev = previous.activities.find((p) => p.kind === a.kind && p.mission_ref === a.mission_ref);
-    return prev ? stageShiftOf(a.stage, prev.stage) === "rose" : false;
-  });
+  const shifts = current.activities.map((a) => stageShiftForActivity(current, previous, a)).filter((s) => s !== null);
+  const difficultyRose = shifts.some((s) => s === "rose");
   if (direction === "declined" && difficultyRose) {
     return "\u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u06A9\u0644\u06CC\u0641 \u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 \u062F\u0634\u0648\u0627\u0631\u062A\u0631 \u0634\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0628\u06CC\u200C\u0645\u0639\u0646\u0627\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
+  }
+  const difficultyUnknown = shifts.some((s) => s === "unknown");
+  if (direction === "declined" && difficultyUnknown) {
+    return "\u062C\u0644\u0633\u0647\u200C\u0647\u0627 \u062F\u0631 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u062A\u0641\u0627\u0648\u062A \u06CC\u0627 \u0628\u062F\u0648\u0646 \u0645\u0631\u062D\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 \u0627\u062C\u0631\u0627 \u0634\u062F\u0647\u200C\u0627\u0646\u062F \u2014 \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u0639\u062F\u062F\u06CC \u0631\u0648\u0646\u062F \u0645\u0639\u0646\u0627\u062F\u0627\u0631 \u0646\u06CC\u0633\u062A\u061B \u0631\u0648\u0646\u062F \u0641\u0642\u0637 \u0628\u06CC\u0646 \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u0647\u0645\u200C\u0645\u0631\u062D\u0644\u0647 \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F.";
   }
   return direction === "improved" ? `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u0628\u0627\u0644\u0627\u062A\u0631` : `\u0646\u0633\u0628\u062A \u0628\u0647 \u062C\u0644\u0633\u0647\u0654 \u0642\u0628\u0644 ${faCountOf(diff)} \u0648\u0627\u062D\u062F \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631`;
 }
@@ -29096,12 +29113,20 @@ function createGamesService(deps) {
         });
         continue;
       }
-      const missionRow = await db.queryOne(
+      let missionRow = await db.queryOne(
         `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
          WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
          ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
         [input2.childId, item.ref, today]
       );
+      if (!missionRow) {
+        missionRow = await db.queryOne(
+          `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+           WHERE p.child_id = ? AND p.package_id = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+           ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+          [input2.childId, item.ref, today]
+        );
+      }
       if (!missionRow) throw new ValidationError(`\u0628\u0631\u0627\u06CC \u0641\u0639\u0627\u0644\u06CC\u062A \xAB${item.ref}\xBB \u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u0632\u0645\u0627\u0646\u200C\u0628\u0646\u062F\u06CC\u200C\u0634\u062F\u0647\u200C\u0627\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F`);
       const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES);
       const sessionId = crypto.randomUUID();
@@ -29424,7 +29449,9 @@ function createGamesService(deps) {
 __name(createGamesService, "createGamesService");
 
 // src/core/shared/csp.ts
-var PUBLIC_PAGE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+var PUBLIC_PAGE_CSP_RULES = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'";
+var PUBLIC_PAGE_CSP = `${PUBLIC_PAGE_CSP_RULES}; frame-ancestors 'none'`;
+var EMBEDDABLE_ACTIVITY_PAGE_CSP = `${PUBLIC_PAGE_CSP_RULES}; frame-ancestors 'self'`;
 function safeJsonEmbed(v) {
   return JSON.stringify(v ?? null).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 }
@@ -29745,19 +29772,62 @@ var SessionSummaryRequestSchema = external_exports.object({
 });
 var SESSION_SLOT_INDEX = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
 var SessionSlotSchema = external_exports.union([external_exports.number().int().min(0).max(2), external_exports.enum(["warmup", "main", "closing", "closer", "close"])]).transform((v) => typeof v === "number" ? v : SESSION_SLOT_INDEX[v]);
+var SessionRefSchema = external_exports.string().trim().min(1).max(64);
 var SessionLinkItemSchema = external_exports.object({
-  ref: external_exports.string().trim().min(1).max(64),
+  // nullish: UI می‌تواند mission_ref را صریح null بفرستد (فعالیت بدون مأموریت تکی) — هم‌تراز با نرمال‌ساز دو-سر
+  ref: SessionRefSchema.nullish(),
+  mission_ref: SessionRefSchema.nullish(),
   slot: SessionSlotSchema,
   order: external_exports.number().int().min(0).max(3)
 });
-var SessionQueueItemSchema = SessionLinkItemSchema.extend({
-  type: external_exports.enum(["arcade", "pkg", "kind"]).optional()
-});
+function sessionItemRefOf(v) {
+  return (v.ref ?? v.mission_ref ?? "").trim();
+}
+__name(sessionItemRefOf, "sessionItemRefOf");
+var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
 var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
 var SessionLinkCreateSchema = external_exports.object({
   child_id: external_exports.string().trim().min(1).max(64),
-  items: external_exports.array(SessionLinkItemSchema).min(2).max(4)
+  items: external_exports.array(SessionLinkItemSchema).min(2).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
 });
+function faZodIssueMessage(issue2) {
+  const leaf = issue2.path.length ? String(issue2.path[issue2.path.length - 1]) : "";
+  if (issue2.code === "custom") return issue2.message;
+  if (issue2.code === "too_big" || issue2.code === "too_small") {
+    if (issue2.origin === "array") {
+      if (leaf === "items") {
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u0641\u0639\u0627\u0644\u06CC\u062A \u062F\u0631 \u06CC\u06A9 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0646\u0634\u0633\u062A \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
+      }
+      if (leaf === "session_ids") {
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A";
+      }
+      if (leaf === "queue") {
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u0622\u06CC\u062A\u0645 \u062F\u0631 \u0635\u0641 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0635\u0641 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u062E\u0627\u0644\u06CC \u0628\u0627\u0634\u062F";
+      }
+      return issue2.code === "too_big" ? "\u062A\u0639\u062F\u0627\u062F \u0645\u0648\u0627\u0631\u062F \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u062A\u0639\u062F\u0627\u062F \u0645\u0648\u0627\u0631\u062F \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A";
+    }
+    if (leaf === "slot") return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
+    if (leaf === "order") return "\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F";
+    return issue2.message;
+  }
+  if ((issue2.code === "invalid_union" || issue2.code === "invalid_value") && leaf === "slot") {
+    return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
+  }
+  if (issue2.code === "invalid_type") return "\u0646\u0648\u0639 \u0645\u0642\u062F\u0627\u0631 \u0646\u0627\u062F\u0631\u0633\u062A \u0627\u0633\u062A";
+  return issue2.message;
+}
+__name(faZodIssueMessage, "faZodIssueMessage");
+function sessionValidationError(c, err) {
+  if (!(err instanceof ZodError)) throw err;
+  const requestId = c.get("requestId");
+  const body = {
+    error: "VALIDATION_ERROR",
+    message: "\u0648\u0631\u0648\u062F\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A",
+    details: err.issues.map((i) => ({ path: i.path.join("."), message: faZodIssueMessage(i) }))
+  };
+  return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { "Cache-Control": "no-store" });
+}
+__name(sessionValidationError, "sessionValidationError");
 function renderReportHtml(report, childId) {
   const esc3 = /* @__PURE__ */ __name((s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
   const sessionRows = report.sessions.map((s) => {
@@ -29914,13 +29984,23 @@ function registerGamesRoutes(app, service) {
   });
   app.post("/api/games/session-links", requireRole("manager", "therapist"), async (c) => {
     const actor = getAuthContext(c);
-    const body = SessionLinkCreateSchema.parse(await c.req.json());
+    let body;
+    try {
+      body = SessionLinkCreateSchema.parse(await c.req.json());
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
     const data = await service.createSessionGroup({ childId: body.child_id, items: body.items }, actor);
     return c.json({ data }, 201, { "Cache-Control": "no-store" });
   });
   app.get("/api/games/session-links/:sessionId/results", requireRole("manager", "therapist"), async (c) => {
     const queueRaw = c.req.query("queue");
-    const queue = queueRaw && queueRaw.trim() !== "" ? SessionQueueSchema.parse(JSON.parse(queueRaw)) : void 0;
+    let queue;
+    try {
+      queue = queueRaw && queueRaw.trim() !== "" ? SessionQueueSchema.parse(JSON.parse(queueRaw)) : void 0;
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
     const data = await service.sessionGroupResults(c.req.param("sessionId"), queue);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
@@ -29931,7 +30011,12 @@ function registerGamesRoutes(app, service) {
   });
   app.post("/api/games/sessions/summary", requireRole("manager", "therapist"), async (c) => {
     const actor = getAuthContext(c);
-    const body = SessionSummaryRequestSchema.parse(await c.req.json());
+    let body;
+    try {
+      body = SessionSummaryRequestSchema.parse(await c.req.json());
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
     const data = await service.computeSessionSummary({ sessionIds: body.session_ids, persist: body.persist ?? true }, actor);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
@@ -29980,7 +30065,7 @@ function registerGamesPublicRoutes(app, service) {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": PUBLIC_PAGE_CSP
+        "Content-Security-Policy": EMBEDDABLE_ACTIVITY_PAGE_CSP
       }
     });
   });
@@ -30077,7 +30162,7 @@ function publicError(c, err) {
   }
   if (err instanceof ZodError) {
     return c.json(
-      { error: "VALIDATION_ERROR", message: "\u0648\u0631\u0648\u062F\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A", details: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })) },
+      { error: "VALIDATION_ERROR", message: "\u0648\u0631\u0648\u062F\u06CC \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A", details: err.issues.map((i) => ({ path: i.path.join("."), message: faZodIssueMessage(i) })) },
       400,
       { "Cache-Control": "no-store" }
     );
@@ -30561,7 +30646,8 @@ function createGamesApp(deps) {
     await next();
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "strict-origin-when-cross-origin");
-    c.header("X-Frame-Options", "DENY");
+    const embeddableMissionPage = /^\/m\/[^/]+$/.test(c.req.path);
+    c.header("X-Frame-Options", embeddableMissionPage ? "SAMEORIGIN" : "DENY");
     c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     c.header("Cross-Origin-Opener-Policy", "same-origin");
     c.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");

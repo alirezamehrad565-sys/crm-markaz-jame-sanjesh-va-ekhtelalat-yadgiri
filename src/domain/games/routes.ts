@@ -2,7 +2,7 @@ import { z, ZodError } from 'zod';
 import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
-import { PUBLIC_PAGE_CSP } from '@core/shared/csp';
+import { PUBLIC_PAGE_CSP, EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
 import type { GamesService } from './types';
 import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv } from './report';
@@ -99,22 +99,74 @@ export const SessionSlotSchema = z
   .union([z.number().int().min(0).max(2), z.enum(['warmup', 'main', 'closing', 'closer', 'close'])])
   .transform((v) => (typeof v === 'number' ? v : SESSION_SLOT_INDEX[v]));
 
+export const SessionRefSchema = z.string().trim().min(1).max(64);
+
 export const SessionLinkItemSchema = z.object({
-  ref: z.string().trim().min(1).max(64),
+  // nullish: UI می‌تواند mission_ref را صریح null بفرستد (فعالیت بدون مأموریت تکی) — هم‌تراز با نرمال‌ساز دو-سر
+  ref: SessionRefSchema.nullish(),
+  mission_ref: SessionRefSchema.nullish(),
   slot: SessionSlotSchema,
   order: z.number().int().min(0).max(3)
 });
 
-export const SessionQueueItemSchema = SessionLinkItemSchema.extend({
-  type: z.enum(['arcade', 'pkg', 'kind']).optional()
-});
+export function sessionItemRefOf(v: { ref?: string | null; mission_ref?: string | null }): string {
+  return (v.ref ?? v.mission_ref ?? '').trim();
+}
+
+export const SessionQueueItemSchema = SessionLinkItemSchema
+  .extend({ type: z.enum(['arcade', 'pkg', 'kind']).optional() })
+  .transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
 
 export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(4);
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
   items: z.array(SessionLinkItemSchema).min(2).max(4)
+    .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
 });
+
+type ZodIssueLike = { code: string; path: PropertyKey[]; message: string; origin?: string };
+
+export function faZodIssueMessage(issue: ZodIssueLike): string {
+  const leaf = issue.path.length ? String(issue.path[issue.path.length - 1]) : '';
+  if (issue.code === 'custom') return issue.message;
+  if (issue.code === 'too_big' || issue.code === 'too_small') {
+    if (issue.origin === 'array') {
+      if (leaf === 'items') {
+        return issue.code === 'too_big' ? 'حداکثر چهار فعالیت در یک نشست مجاز است' : 'نشست با دست‌کم دو فعالیت ساخته می‌شود';
+      }
+      if (leaf === 'session_ids') {
+        return issue.code === 'too_big' ? 'حداکثر چهار جلسه برای خلاصه مجاز است' : 'حداقل یک جلسه برای خلاصه لازم است';
+      }
+      if (leaf === 'queue') {
+        return issue.code === 'too_big' ? 'حداکثر چهار آیتم در صف مجاز است' : 'صف نمی‌تواند خالی باشد';
+      }
+      return issue.code === 'too_big' ? 'تعداد موارد بیش از حد مجاز است' : 'تعداد موارد کمتر از حد مجاز است';
+    }
+    if (leaf === 'slot') return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
+    if (leaf === 'order') return 'ترتیب فعالیت باید ۰ تا ۳ باشد';
+    return issue.message;
+  }
+  if ((issue.code === 'invalid_union' || issue.code === 'invalid_value') && leaf === 'slot') {
+    return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
+  }
+  if (issue.code === 'invalid_type') return 'نوع مقدار نادرست است';
+  return issue.message;
+}
+
+function sessionValidationError(
+  c: { get: (key: string) => unknown; json: (body: unknown, status: number, headers?: Record<string, string>) => Response },
+  err: unknown
+): Response {
+  if (!(err instanceof ZodError)) throw err;
+  const requestId = c.get('requestId') as string | undefined;
+  const body: Record<string, unknown> = {
+    error: 'VALIDATION_ERROR',
+    message: 'ورودی نامعتبر است',
+    details: err.issues.map((i) => ({ path: i.path.join('.'), message: faZodIssueMessage(i) }))
+  };
+  return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { 'Cache-Control': 'no-store' });
+}
 
 function renderReportHtml(report: import('./report').ChildGameReport, childId: string): string {
   const esc = (s: unknown): string =>
@@ -278,14 +330,24 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
 
   app.post('/api/games/session-links', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
-    const body = SessionLinkCreateSchema.parse(await c.req.json<unknown>());
+    let body;
+    try {
+      body = SessionLinkCreateSchema.parse(await c.req.json<unknown>());
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
     const data = await service.createSessionGroup({ childId: body.child_id, items: body.items }, actor);
     return c.json({ data }, 201, { 'Cache-Control': 'no-store' });
   });
 
   app.get('/api/games/session-links/:sessionId/results', requireRole('manager', 'therapist'), async (c) => {
     const queueRaw = c.req.query('queue');
-    const queue = queueRaw && queueRaw.trim() !== '' ? SessionQueueSchema.parse(JSON.parse(queueRaw)) : undefined;
+    let queue;
+    try {
+      queue = queueRaw && queueRaw.trim() !== '' ? SessionQueueSchema.parse(JSON.parse(queueRaw)) : undefined;
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
     const data = await service.sessionGroupResults(c.req.param('sessionId'), queue);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -298,7 +360,12 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
 
   app.post('/api/games/sessions/summary', requireRole('manager', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
-    const body = SessionSummaryRequestSchema.parse(await c.req.json<unknown>());
+    let body;
+    try {
+      body = SessionSummaryRequestSchema.parse(await c.req.json<unknown>());
+    } catch (err) {
+      return sessionValidationError(c, err);
+    }
     const data = await service.computeSessionSummary({ sessionIds: body.session_ids, persist: body.persist ?? true }, actor);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -349,7 +416,7 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
         'X-Robots-Tag': 'noindex, nofollow',
-        'Content-Security-Policy': PUBLIC_PAGE_CSP
+        'Content-Security-Policy': EMBEDDABLE_ACTIVITY_PAGE_CSP
       }
     });
   });
@@ -459,7 +526,7 @@ function publicError(c: { json: (body: unknown, status: number, headers?: Record
   }
   if (err instanceof ZodError) {
     return c.json(
-      { error: 'VALIDATION_ERROR', message: 'ورودی نامعتبر است', details: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) },
+      { error: 'VALIDATION_ERROR', message: 'ورودی نامعتبر است', details: err.issues.map((i) => ({ path: i.path.join('.'), message: faZodIssueMessage(i) })) },
       400,
       { 'Cache-Control': 'no-store' }
     );

@@ -170,7 +170,7 @@ function tapSequenceWithin(stage, wantIdxs, ms, sleeper) {
     const finish = (ok) => {
       if (done) return;
       done = true;
-      cells.forEach((b) => b.removeEventListener('pointerdown', onTap));
+      cells.forEach((b) => { b.removeEventListener('pointerdown', onTap); b.removeEventListener('keydown', onKey); });
       sleeper.cancel();
       resolve(ok === true);
     };
@@ -184,7 +184,11 @@ function tapSequenceWithin(stage, wantIdxs, ms, sleeper) {
         finish(wantIdxs.every((w, i) => picked[i] === w));
       }
     };
-    cells.forEach((b) => b.addEventListener('pointerdown', onTap));
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(ev);
+    };
+    cells.forEach((b) => { b.addEventListener('pointerdown', onTap); b.addEventListener('keydown', onKey); });
     sleeper.sleep(ms).then(() => finish(false));
   });
 }

@@ -333,7 +333,13 @@ function desktopOnly(render) {
   return (container, ctx) => {
     if (isDesktopShell()) return render(container, ctx);
     container.replaceChildren(
-      emptyState({ iconName: 'settings', title: 'این بخش در نسخهٔ میز مرکز است', hint: 'پنل سلامت و ویزارد پیکربندی ابری روی نسخهٔ وب/کلادفلر از رابط قطع شده‌اند؛ برای این بخش، نسخهٔ میز (دسکتاپ) مرکز را باز کنید.' })
+      emptyState({
+        iconName: 'settings',
+        title: 'این بخش در نسخهٔ میز مرکز است',
+        hint: 'پنل سلامت و ویزارد پیکربندی ابری روی نسخهٔ وب/کلادفلر از رابط قطع شده‌اند؛ برای این بخش، نسخهٔ میز (دسکتاپ) مرکز را باز کنید. تنظیمات عمومی مرکز در همین نسخهٔ وب از «تنظیمات» در دسترس است.',
+        actionLabel: 'رفتن به تنظیمات',
+        onAction: () => { location.hash = '#/settings'; }
+      })
     );
   };
 }
@@ -365,7 +371,17 @@ function withCloudSetupBanner(dashboardRender) {
         el('div', { class: 'alert__body' },
           el('span', {}, 'این نصب هنوز به ابر وصل نیست — هم‌گامی دوسویه و پشتیبان ابری فعال نیست. پیکربندی یک‌بار با ویزارد انجام می‌شود.'),
           el('div', { class: 'alert__actions' },
-            el('button', { class: 'btn btn--soft btn--sm', onclick: () => { location.hash = '#/health-panel'; } }, icon('settings', 14), 'شروع پیکربندی ابری'),
+            el('button', {
+              class: 'btn btn--soft btn--sm',
+              onclick: () => {
+                if (!isDesktopShell()) {
+                  location.hash = '#/settings';
+                  toast('پیکربندی ابری فقط در نسخهٔ میز مرکز فعال است — تنظیمات همین نسخهٔ وب همین‌جا در دسترس است', 'warning');
+                  return;
+                }
+                location.hash = '#/health-panel';
+              }
+            }, icon('settings', 14), 'شروع پیکربندی ابری'),
             el('button', {
               class: 'btn btn--ghost btn--sm',
               onclick: (e) => {
@@ -448,6 +464,20 @@ function roleOnly(roles, render, hint = 'این بخش فقط برای منشی 
 }
 
 register('#/dashboard', { title: 'داشبورد', render: withCloudSetupBanner(renderDashboard) });
+// مقصد واقعی گیت «از دست رفتن احراز» (api.js → '#/login') — فرم ورود اصلی، نه صفحهٔ ۴۰۴
+register('#/login', { title: 'ورود به سامانه', render: (container) => {
+  container.replaceChildren();
+  if (session.user) { location.hash = '#/dashboard'; return; }
+  renderLoginPage((staff) => {
+    session.user = { staffId: staff.id, displayName: staff.fullName, role: staff.role, email: staff.email };
+    renderUserChip();
+    rebuildNavForRole();
+    toast(`خوش آمدید، ${staff.fullName}`, 'success');
+  });
+  window.addEventListener('hashchange', () => {
+    if (!location.hash.startsWith('#/login')) showApp();
+  }, { once: true });
+} });
 register('#/appointments', {
   title: 'تقویم نوبت‌ها',
   render: roleOnly(
@@ -581,7 +611,6 @@ loadCurrentUser().then((ok) => {
 
 document.getElementById('user-chip').addEventListener('click', () => {
   if (!session.user) return;
-  confirmModal({ title: 'خروج از حساب', message: 'از حساب خارج می‌شوید؟ برای ادامه تأیید کنید.', confirmLabel: 'خروج', danger: true }).then((ok) => {
-    if (ok) logout();
-  });
+  // تأیید یک‌باره داخل logout() است — پنجرهٔ دوم حذف شد (۱۲۷.۱۲۸: دو تأیید پشت‌سرهم)
+  logout();
 });

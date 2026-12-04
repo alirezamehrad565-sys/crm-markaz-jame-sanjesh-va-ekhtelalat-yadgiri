@@ -1869,12 +1869,20 @@ export function createGamesService(deps: GamesDeps): GamesService {
         });
         continue;
       }
-      const missionRow = await db.queryOne<MissionRow>(
+      let missionRow = await db.queryOne<MissionRow>(
         `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
          WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
          ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
         [input.childId, item.ref, today]
       );
+      if (!missionRow) {
+        missionRow = await db.queryOne<MissionRow>(
+          `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+           WHERE p.child_id = ? AND p.package_id = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+           ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+          [input.childId, item.ref, today]
+        );
+      }
       if (!missionRow) throw new ValidationError(`برای فعالیت «${item.ref}» مأموریت زمان‌بندی‌شده‌ای یافت نشد`);
       const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES);
       const sessionId = crypto.randomUUID();

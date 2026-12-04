@@ -184,7 +184,7 @@ function tapOptionWithin(stage, ms, sleeper) {
     const finish = (idx) => {
       if (done) return;
       done = true;
-      buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
+      buttons.forEach((b) => { b.removeEventListener('pointerdown', onTap); b.removeEventListener('keydown', onKey); });
       sleeper.cancel();
       resolve(idx === null || idx === undefined ? null : idx);
     };
@@ -194,7 +194,11 @@ function tapOptionWithin(stage, ms, sleeper) {
       ev.preventDefault();
       finish(Number(btn.dataset.option));
     };
-    buttons.forEach((b) => b.addEventListener('pointerdown', onTap));
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(ev);
+    };
+    buttons.forEach((b) => { b.addEventListener('pointerdown', onTap); b.addEventListener('keydown', onKey); });
     sleeper.sleep(ms).then(() => finish(null));
   });
 }

@@ -13,6 +13,9 @@ const numlineKindJs = read(join(PLAY, 'kinds/numline.js'));
 const stroopKindJs = read(join(PLAY, 'kinds/stroop.js'));
 const flankerKindJs = read(join(PLAY, 'kinds/flanker.js'));
 const nbackKindJs = read(join(PLAY, 'kinds/nback.js'));
+const corsiKindJs = read(join(PLAY, 'kinds/corsi.js'));
+const simonKindJs = read(join(PLAY, 'kinds/simon.js'));
+const spanKindJs = read(join(PLAY, 'kinds/span.js'));
 const sceneJs = read(join(PLAY, 'scene.js'));
 const playCss = read(join(PLAY, 'play.css'));
 const fxJs = read(join(PLAY, 'fx.js'));
@@ -170,6 +173,52 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
     expect(routesSrc).not.toContain("'unsafe-inline'");
     expect(pageSrc).toContain('application/json" id="page-boot"');
     expect(pageSrc).toContain('/assets/play/page-boot.js');
+  });
+});
+
+describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناسه، بی‌شمارش‌معکوس، اهرم ن‌پشت، باف پاسخ، ISI و کیبورد', () => {
+  const sessionJs = read(join(PLAY, 'engine/session.js'));
+
+  it('شناسهٔ idempotency از هلپر مشترک با فالبک امن می‌آید — روی زمینهٔ غیرامن (HTTP لوکال) کرش نمی‌کند', () => {
+    expect(sessionJs).toContain('function sessionIdemKey');
+    expect(sessionJs).toContain('getRandomValues');
+    expect(sessionJs.match(/idem_key:\s*sessionIdemKey\(\)/g)?.length).toBe(9);
+    expect(sessionJs).not.toMatch(/idem_key:\s*crypto\.randomUUID\(\)/);
+  });
+
+  it('شمارش معکوس مرئی حذف شده — هیچ نوار __timer در markup kinds و هیچ انیمیشن width→صفر در موتور نیست', () => {
+    for (const [name, src] of [['stroop', stroopKindJs], ['flanker', flankerKindJs], ['corsi', corsiKindJs], ['simon', simonKindJs], ['span', spanKindJs], ['scan', scanKindJs]] as const) {
+      expect(src, name + ' نباید نوار زمان داشته باشد').not.toContain('__timer');
+    }
+    expect(sessionJs).not.toContain('__timer');
+    expect(sessionJs).not.toMatch(/style\.width\s*=\s*['"]0%['"]/);
+  });
+
+  it('اهرم L۴ ن‌پشت وصل است — پنجرهٔ مرحله‌ای سرور (۱۲۰۰..۸۰۰۰ms) اگر در snapshot باشد بر پنجرهٔ بانک مقدم است', () => {
+    expect(sessionJs).toContain('response_window_ms:');
+    expect(sessionJs).toMatch(/P\.response_window_ms !== null && P\.response_window_ms !== undefined/);
+  });
+
+  it('پاسخ آخرین آیتم باف محلی دارد — localStorage فضانام‌دار + تلاش دوبارهٔ خودکار محدود، فقط از راه requestJson', () => {
+    expect(playJs).toContain("'play-pending-attempt:v1:'");
+    expect(playJs).toContain('function submitWithBuffer');
+    expect(playJs).toContain('function flushPendingAttempt');
+    expect(playJs).toContain("window.localStorage");
+    expect(allJsFetches(playJs).length).toBe(1);
+  });
+
+  it('ISI واقعی ثبت می‌شود — فاصلهٔ پایان محرک تا شروع محرک بعدی بدون زمان مکث، در همهٔ شاخه‌های آزمون', () => {
+    expect(sessionJs).toContain('const measureIsi');
+    expect(sessionJs).toContain('const markStimEnd');
+    expect(sessionJs.match(/isi_ms: isiMeasured/g)?.length).toBe(8);
+  });
+
+  it('پاسخ‌ها با Enter/Space هم پذیرفته می‌شوند — keydown موازی pointerdown در موتور و تمرین kinds؛ جادهٔ خط عددی role=button دارد', () => {
+    expect(sessionJs.match(/addEventListener\('keydown'/g)?.length).toBeGreaterThanOrEqual(8);
+    for (const src of [stroopKindJs, flankerKindJs, corsiKindJs, simonKindJs, spanKindJs, scanKindJs, numlineKindJs, gonogoJs, nbackKindJs]) {
+      expect(src).toContain("addEventListener('keydown'");
+    }
+    expect(numlineKindJs).toContain('role="button"');
   });
 });
 

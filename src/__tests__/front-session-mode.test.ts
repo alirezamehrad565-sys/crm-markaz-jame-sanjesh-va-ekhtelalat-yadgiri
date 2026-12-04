@@ -165,10 +165,10 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
 });
 
 describe('حالت جلسهٔ درمانگر — S۳ اجرای تمام‌صفحه (تحویل تبلت)', () => {
-  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, slot, order}]} و پیام صادقانهٔ خطا', () => {
+  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, mission_ref, slot, order}]} و پیام صادقانهٔ خطا', () => {
     expect(src).toContain("api.post('/api/games/session-links'");
     expect(src).toContain('child_id: state.childId');
-    expect(src).toContain('items.map(({ ref, slot, order }) => ({ ref, slot, order }))');
+    expect(src).toContain('items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))');
     expect(src).toContain("'نشست ساخته نشد — دوباره تلاش کنید.'");
   });
 

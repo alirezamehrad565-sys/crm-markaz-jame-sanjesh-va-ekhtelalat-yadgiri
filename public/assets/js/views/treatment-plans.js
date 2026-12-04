@@ -7,6 +7,26 @@ import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS } from '../clinical-content.js'
 
 const PROTOCOL_LABELS = { rehab: 'توانبخشی', learning: 'اختلال یادگیری', slow_learner: 'دیرآموز', mental_ot: 'کاردرمانی ذهنی' };
 
+// برچسب فارسی نوع آیتم‌هایی که کلید رویداد/فرم‌اند (نمایش‌محور — قرارداد سرور تغییر نمی‌کند)
+const EVENT_KEY_ITEM_LABELS = {
+  'ce-sld-read-v1': 'چک‌لیست مهارت خواندن',
+  'ce-sld-wri-v1': 'چک‌لیست نوشتن و املا',
+  'ce-sld-calc-v1': 'چک‌لیست ریاضی',
+  'ce-probe-read-v1': 'آزمون کوتاه روان‌خوانی',
+  'ce-probe-write-v1': 'آزمون کوتاه نوشتن',
+  'ce-probe-calc-v1': 'آزمون کوتاه حساب'
+};
+export function sessionItemLabel(it) {
+  return SESSION_ITEM_TYPES.find((x) => x.key === it?.type)?.label
+    ?? EVENT_KEY_ITEM_LABELS[String(it?.type ?? '')]
+    ?? (it?.type ? 'رویداد (فرم/پرسش‌نامه)' : '');
+}
+// نمایش‌محور: کلید فنی ابزار داخل متنِ آیتم‌های نشستهٔ سیستمی با عنوان فارسی نشان داده شود
+export function sessionItemText(it) {
+  const raw = String(it?.text ?? '');
+  return raw.replace(/ce-[a-z0-9]+(?:-[a-z0-9]+)*-v[0-9]+/g, (k) => EVENT_KEY_ITEM_LABELS[k] ?? k);
+}
+
 const KEY_RE = /^[a-z0-9][a-z0-9-]{3,59}$/;
 function autoTemplateKey() {
   const now = new Date();
@@ -275,7 +295,7 @@ function buildList(templates, targets, refresh) {
           ...t.sessions.map((s, i) => el('div', { class: 'tpl-card__session' },
             el('b', {}, `جلسهٔ ${fa(i + 1)} — ${s.title}`),
             ...(s.items ?? []).map((it) => el('span', { class: `path-session__item path-session__item--${it.type}` },
-              SESSION_ITEM_TYPES.find((x) => x.key === it.type)?.label ?? it.type, it.text))))
+              sessionItemLabel(it), sessionItemText(it)))))
         ) : null),
       el('div', { class: 'tpl-card__actions' },
         el('button', { class: 'btn btn--soft btn--sm', onclick: () => openEditor(t, targets, { onSaved: refresh }) },

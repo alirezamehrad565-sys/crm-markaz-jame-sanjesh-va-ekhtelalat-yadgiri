@@ -37,6 +37,30 @@ function card(line, muted) {
   return '<p class="play-line">' + esc(line) + '</p>' + (muted ? '<p class="play-muted">' + esc(muted) + '</p>' : '');
 }
 
+function sessionIdemKey() {
+  try {
+    if (typeof crypto !== 'undefined' && crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    if (typeof crypto !== 'undefined' && crypto && typeof crypto.getRandomValues === 'function') {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.prototype.map.call(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    }
+  } catch (err) { void err; }
+  return 'idem-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}
+
+function isActivateKey(ev) {
+  return (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') && ev.repeat !== true;
+}
+
+function fakeTapAtCenter(el) {
+  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  if (!r || !r.width) return { clientX: 0, clientY: 0, preventDefault() {} };
+  return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, preventDefault() {} };
+}
+
 function safeProtocol(snap) {
   const p = snap && snap.params ? snap.params : {};
   const n = (v, d) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : d);
@@ -58,7 +82,9 @@ function safeProtocol(snap) {
       fixation_ms: n(p.fixation_ms, 250),
       stimulus_duration_ms: typeof p.stimulus_duration_ms === 'number' && Number.isFinite(p.stimulus_duration_ms)
         ? p.stimulus_duration_ms : null,
-      response_window_extended_ms: n(p.response_window_extended_ms, 30000)
+      response_window_extended_ms: n(p.response_window_extended_ms, 30000),
+      response_window_ms: typeof p.response_window_ms === 'number' && Number.isFinite(p.response_window_ms) &&
+        p.response_window_ms >= 1200 && p.response_window_ms <= 8000 ? Math.round(p.response_window_ms) : null
     },
     behavior: {
       feedback_in_main: false,
@@ -85,9 +111,16 @@ export async function runSession(ctx) {
 
   const KIND_NAME = root.dataset.kind || '';
   if (KIND_NAME && /^[a-z][a-z0-9]*$/.test(KIND_NAME)) root.classList.add('play-skin--' + KIND_NAME);
+  if (bubble && typeof bubble.setAttribute === 'function') bubble.setAttribute('aria-live', 'polite');
 
   const trialHooks = { pause: null, resume: null };
   const pauseTracker = { count: 0, total_ms: 0, since: null };
+  let lastStimEnd = null;
+  const pausedMsTotal = () => pauseTracker.total_ms +
+    (pauseTracker.since !== null ? performance.now() - pauseTracker.since : 0);
+  const measureIsi = (shownAt) => lastStimEnd === null ? 0
+    : Math.max(0, Math.round((shownAt - lastStimEnd.at) - (pausedMsTotal() - lastStimEnd.pausedMs)));
+  const markStimEnd = () => { lastStimEnd = { at: performance.now(), pausedMs: pausedMsTotal() }; };
   const machine = createMachine((state, from) => {
     const inMain = state === STATES.FIXATION || state === STATES.STIMULUS ||
       state === STATES.RESPONSE_WINDOW || state === STATES.INTER_TRIAL_INTERVAL;
@@ -296,15 +329,23 @@ export async function runSession(ctx) {
         const onTap = (ev) => {
           ev.preventDefault();
           road.removeEventListener('pointerdown', onTap);
+          road.removeEventListener('keydown', onRoadKey);
           answeredN = true;
           const rt = clockN.peek();
           clockN.pause();
           resolve({ value: kind.numlineValueFromTap(item, stage, ev), at: performance.now(), rt, timedOut: false });
         };
+        const onRoadKey = (ev) => {
+          if (!isActivateKey(ev)) return;
+          onTap(fakeTapAtCenter(road));
+        };
         road.addEventListener('pointerdown', onTap);
+        road.addEventListener('keydown', onRoadKey);
         sleeper.sleep(winN).then(() => resolve({ value: null, at: null, rt: null, timedOut: true }));
       });
       const timedOutN = pick.timedOut === true;
+      const isiMeasuredN = measureIsi(shownAt);
+      markStimEnd();
       sleeper.cancel();
       trialHooks.pause = null;
       trialHooks.resume = null;
@@ -326,7 +367,7 @@ export async function runSession(ctx) {
         frame_drops: framesN.drops,
         max_frame_delta: framesN.maxDelta,
         window_ms: winN,
-        isi_ms: 0,
+        isi_ms: isiMeasuredN,
         events: ledgerN.events()
       };
       trials.push(recordNum);
@@ -346,7 +387,7 @@ export async function runSession(ctx) {
             window_ms: winN
           },
           rt_ms: recordNum.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -369,7 +410,7 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       } else {
-        await sleeper.sleep(Math.max(400, recordNum.isi_ms || 600));
+        await sleeper.sleep(Math.max(400, 600));
       }
       if (!isAssessment && B.star_basket && fbN && fbN.phase === 'train' && okN) {
         starCount += 1;
@@ -412,39 +453,12 @@ export async function runSession(ctx) {
       const result = await new Promise((resolve) => {
         const tiles = stage.querySelectorAll('.play-scan__tile');
         const confirmBtn = stage.querySelector('.play-scan__confirm');
-        const timerBar = stage.querySelector('.play-scan__timer > span');
         const hits = new Set();
         let firstAt = null;
         let tapCount = 0;
         let settled = false;
-        let waveRemain = waveMs;
-        let wavePausedAt = null;
-        const freezeBar = () => {
-          if (!timerBar) return;
-          const w = window.getComputedStyle(timerBar).width;
-          timerBar.style.transition = 'none';
-          timerBar.style.width = w;
-        };
-        const unfreezeBar = (ms) => {
-          if (!timerBar) return;
-          window.requestAnimationFrame(() => {
-            timerBar.style.transition = 'width ' + Math.max(0, ms) + 'ms linear';
-            timerBar.style.width = '0%';
-          });
-        };
-        trialHooks.pause = () => {
-          wavePausedAt = performance.now();
-          clockS.pause();
-          freezeBar();
-        };
-        trialHooks.resume = () => {
-          if (!clockS.running) clockS.resume();
-          if (wavePausedAt !== null) {
-            waveRemain = Math.max(0, waveRemain - (performance.now() - wavePausedAt));
-            wavePausedAt = null;
-            unfreezeBar(waveRemain);
-          }
-        };
+        trialHooks.pause = () => clockS.pause();
+        trialHooks.resume = () => { if (!clockS.running) clockS.resume(); };
         const finishWave = () => {
           if (settled) return;
           settled = true;
@@ -454,6 +468,8 @@ export async function runSession(ctx) {
           trialHooks.resume = null;
           tiles.forEach((b) => b.removeEventListener('pointerdown', onTile));
           if (confirmBtn) confirmBtn.removeEventListener('pointerdown', onConfirm);
+          if (confirmBtn) confirmBtn.removeEventListener('keydown', onConfirmKey);
+          stage.removeEventListener('keydown', onTile);
           resolve({ hits: [...hits], firstRt: firstAt !== null ? clockS.peek() : null, tapCount, usedMs: clockS.peek() });
         };
         const onTile = (ev) => {
@@ -470,11 +486,18 @@ export async function runSession(ctx) {
           ev.preventDefault();
           finishWave();
         };
+        const onConfirmKey = (ev) => {
+          if (!isActivateKey(ev)) return;
+          onConfirm(ev);
+        };
         tiles.forEach((b) => b.addEventListener('pointerdown', onTile));
         if (confirmBtn) confirmBtn.addEventListener('pointerdown', onConfirm);
-        unfreezeBar(waveMs);
+        if (confirmBtn) confirmBtn.addEventListener('keydown', onConfirmKey);
+        stage.addEventListener('keydown', onTile);
         sleeper.sleep(waveMs).then(finishWave);
       });
+      const isiMeasuredS = measureIsi(shownAt);
+      markStimEnd();
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, scan: true });
       stopTouchS();
       const framesS = stopFramesS();
@@ -491,7 +514,7 @@ export async function runSession(ctx) {
         frame_drops: framesS.drops,
         max_frame_delta: framesS.maxDelta,
         window_ms: null,
-        isi_ms: 0,
+        isi_ms: isiMeasuredS,
         events: ledgerS.events(),
         scan_hits: sortedHits
       };
@@ -512,7 +535,7 @@ export async function runSession(ctx) {
             window_ms: waveMs
           },
           rt_ms: recordScan.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -590,35 +613,12 @@ export async function runSession(ctx) {
         ? Math.min(60000, Math.max(6000, Math.round(stimK.window_ms))) : 16000;
       const resultK = await new Promise((resolve) => {
         const tiles = stage.querySelectorAll('.play-corsi__tile');
-        const timerBar = stage.querySelector('[class*="__timer"] > span');
         const order = [];
         let firstAt = null;
         let tapCount = 0;
         let settled = false;
-        let winRemain = winK;
-        let winPausedAt = null;
-        const freezeBar = () => {
-          if (!timerBar) return;
-          const w = window.getComputedStyle(timerBar).width;
-          timerBar.style.transition = 'none';
-          timerBar.style.width = w;
-        };
-        const unfreezeBar = (ms) => {
-          if (!timerBar) return;
-          window.requestAnimationFrame(() => {
-            timerBar.style.transition = 'width ' + Math.max(0, ms) + 'ms linear';
-            timerBar.style.width = '0%';
-          });
-        };
-        trialHooks.pause = () => { winPausedAt = performance.now(); clockK.pause(); freezeBar(); };
-        trialHooks.resume = () => {
-          if (!clockK.running) clockK.resume();
-          if (winPausedAt !== null) {
-            winRemain = Math.max(0, winRemain - (performance.now() - winPausedAt));
-            winPausedAt = null;
-            unfreezeBar(winRemain);
-          }
-        };
+        trialHooks.pause = () => clockK.pause();
+        trialHooks.resume = () => { if (!clockK.running) clockK.resume(); };
         const finishRecall = (timedOut) => {
           if (settled) return;
           settled = true;
@@ -627,6 +627,7 @@ export async function runSession(ctx) {
           trialHooks.pause = null;
           trialHooks.resume = null;
           tiles.forEach((b) => b.removeEventListener('pointerdown', onTile));
+          stage.removeEventListener('keydown', onTile);
           resolve({ order: order.slice(), firstRt: firstAt !== null ? clockK.peek() : null, tapCount, timedOut, usedMs: clockK.peek() });
         };
         const onTile = (ev) => {
@@ -640,9 +641,11 @@ export async function runSession(ctx) {
           if (seqK.length > 0 && order.length >= seqK.length) finishRecall(false);
         };
         tiles.forEach((b) => b.addEventListener('pointerdown', onTile));
-        unfreezeBar(winK);
+        stage.addEventListener('keydown', onTile);
         sleeper.sleep(winK).then(() => finishRecall(true));
       });
+      const isiMeasuredK = measureIsi(shownAtK);
+      markStimEnd();
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, corsi: true });
       stopTouchK();
       const framesK = stopFramesK();
@@ -657,7 +660,7 @@ export async function runSession(ctx) {
         frame_drops: framesK.drops,
         max_frame_delta: framesK.maxDelta,
         window_ms: winK,
-        isi_ms: 0,
+        isi_ms: isiMeasuredK,
         events: ledgerK.events(),
         corsi_order: resultK.order.slice()
       };
@@ -679,7 +682,7 @@ export async function runSession(ctx) {
             window_ms: winK
           },
           rt_ms: recordK.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -763,6 +766,7 @@ export async function runSession(ctx) {
           trialHooks.pause = null;
           trialHooks.resume = null;
           cells.forEach((b) => b.removeEventListener('pointerdown', onCell));
+          stage.removeEventListener('keydown', onCell);
           if (errTimer) { window.clearTimeout(errTimer); errTimer = 0; }
           resolve({
             order: orderZ.slice(),
@@ -798,8 +802,11 @@ export async function runSession(ctx) {
           }
         };
         cells.forEach((b) => b.addEventListener('pointerdown', onCell));
+        stage.addEventListener('keydown', onCell);
         sleeper.sleep(winZ).then(() => finishHunt(true));
       });
+      const isiMeasuredZ = measureIsi(shownAtZ);
+      markStimEnd();
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, schulte: true });
       stopTouchZ();
       const framesZ = stopFramesZ();
@@ -814,7 +821,7 @@ export async function runSession(ctx) {
         frame_drops: framesZ.drops,
         max_frame_delta: framesZ.maxDelta,
         window_ms: winZ,
-        isi_ms: 0,
+        isi_ms: isiMeasuredZ,
         events: ledgerZ.events(),
         schulte_order: resultZ.order.slice(),
         schulte_errors: resultZ.errorCount
@@ -838,7 +845,7 @@ export async function runSession(ctx) {
             window_ms: winZ
           },
           rt_ms: recordZ.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -917,35 +924,12 @@ export async function runSession(ctx) {
         ? Math.min(60000, Math.max(6000, Math.round(stimM.window_ms))) : 16000;
       const resultM = await new Promise((resolve) => {
         const pads = stage.querySelectorAll('.play-simon__pad');
-        const timerBar = stage.querySelector('[class*="__timer"] > span');
         const order = [];
         let firstAt = null;
         let tapCount = 0;
         let settled = false;
-        let winRemain = winM;
-        let winPausedAt = null;
-        const freezeBar = () => {
-          if (!timerBar) return;
-          const w = window.getComputedStyle(timerBar).width;
-          timerBar.style.transition = 'none';
-          timerBar.style.width = w;
-        };
-        const unfreezeBar = (ms) => {
-          if (!timerBar) return;
-          window.requestAnimationFrame(() => {
-            timerBar.style.transition = 'width ' + Math.max(0, ms) + 'ms linear';
-            timerBar.style.width = '0%';
-          });
-        };
-        trialHooks.pause = () => { winPausedAt = performance.now(); clockM.pause(); freezeBar(); };
-        trialHooks.resume = () => {
-          if (!clockM.running) clockM.resume();
-          if (winPausedAt !== null) {
-            winRemain = Math.max(0, winRemain - (performance.now() - winPausedAt));
-            winPausedAt = null;
-            unfreezeBar(winRemain);
-          }
-        };
+        trialHooks.pause = () => clockM.pause();
+        trialHooks.resume = () => { if (!clockM.running) clockM.resume(); };
         const finishRecall = (timedOut) => {
           if (settled) return;
           settled = true;
@@ -954,6 +938,7 @@ export async function runSession(ctx) {
           trialHooks.pause = null;
           trialHooks.resume = null;
           pads.forEach((b) => b.removeEventListener('pointerdown', onPad));
+          stage.removeEventListener('keydown', onPad);
           resolve({ order: order.slice(), firstRt: firstAt !== null ? clockM.peek() : null, tapCount, timedOut, usedMs: clockM.peek() });
         };
         const onPad = (ev) => {
@@ -967,9 +952,11 @@ export async function runSession(ctx) {
           if (seqM.length > 0 && order.length >= seqM.length) finishRecall(false);
         };
         pads.forEach((b) => b.addEventListener('pointerdown', onPad));
-        unfreezeBar(winM);
+        stage.addEventListener('keydown', onPad);
         sleeper.sleep(winM).then(() => finishRecall(true));
       });
+      const isiMeasuredM = measureIsi(shownAtM);
+      markStimEnd();
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, simon: true });
       stopTouchM();
       const framesM = stopFramesM();
@@ -984,7 +971,7 @@ export async function runSession(ctx) {
         frame_drops: framesM.drops,
         max_frame_delta: framesM.maxDelta,
         window_ms: winM,
-        isi_ms: 0,
+        isi_ms: isiMeasuredM,
         events: ledgerM.events(),
         simon_order: resultM.order.slice()
       };
@@ -1006,7 +993,7 @@ export async function runSession(ctx) {
             window_ms: winM
           },
           rt_ms: recordM.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -1088,27 +1075,11 @@ export async function runSession(ctx) {
         ? Math.min(60000, Math.max(8000, Math.round(stimD.window_ms))) : 24000;
       const resultD = await new Promise((resolve) => {
         const pad = stage.querySelector('.play-span__pad');
-        const timerBar = stage.querySelector('[class*="__timer"] > span');
         const entryEl = stage.querySelector('.play-span__entry');
         const digits = [];
         let firstAt = null;
         let tapCount = 0;
         let settled = false;
-        let winRemain = winD;
-        let winPausedAt = null;
-        const freezeBar = () => {
-          if (!timerBar) return;
-          const w = window.getComputedStyle(timerBar).width;
-          timerBar.style.transition = 'none';
-          timerBar.style.width = w;
-        };
-        const unfreezeBar = (ms) => {
-          if (!timerBar) return;
-          window.requestAnimationFrame(() => {
-            timerBar.style.transition = 'width ' + Math.max(0, ms) + 'ms linear';
-            timerBar.style.width = '0%';
-          });
-        };
         const renderEntry = () => {
           if (!entryEl) return;
           const slots = Math.max(seqD.length, digits.length);
@@ -1119,15 +1090,8 @@ export async function runSession(ctx) {
           }
           entryEl.innerHTML = html;
         };
-        trialHooks.pause = () => { winPausedAt = performance.now(); clockD.pause(); freezeBar(); };
-        trialHooks.resume = () => {
-          if (!clockD.running) clockD.resume();
-          if (winPausedAt !== null) {
-            winRemain = Math.max(0, winRemain - (performance.now() - winPausedAt));
-            winPausedAt = null;
-            unfreezeBar(winRemain);
-          }
-        };
+        trialHooks.pause = () => clockD.pause();
+        trialHooks.resume = () => { if (!clockD.running) clockD.resume(); };
         const finishInput = (timedOut) => {
           if (settled) return;
           settled = true;
@@ -1136,6 +1100,7 @@ export async function runSession(ctx) {
           trialHooks.pause = null;
           trialHooks.resume = null;
           if (pad) pad.removeEventListener('pointerdown', onPad);
+          stage.removeEventListener('keydown', onPad);
           resolve({ digits: digits.slice(), firstRt: firstAt !== null ? clockD.peek() : null, tapCount, timedOut, usedMs: clockD.peek() });
         };
         const onPad = (ev) => {
@@ -1153,10 +1118,12 @@ export async function runSession(ctx) {
           renderEntry();
         };
         if (pad) pad.addEventListener('pointerdown', onPad);
+        stage.addEventListener('keydown', onPad);
         renderEntry();
-        unfreezeBar(winD);
         sleeper.sleep(winD).then(() => finishInput(true));
       });
+      const isiMeasuredD = measureIsi(shownAtD);
+      markStimEnd();
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, span: true });
       stopTouchD();
       const framesD = stopFramesD();
@@ -1171,7 +1138,7 @@ export async function runSession(ctx) {
         frame_drops: framesD.drops,
         max_frame_delta: framesD.maxDelta,
         window_ms: winD,
-        isi_ms: 0,
+        isi_ms: isiMeasuredD,
         events: ledgerD.events(),
         span_digits: resultD.digits.slice()
       };
@@ -1193,7 +1160,7 @@ export async function runSession(ctx) {
             window_ms: winD
           },
           rt_ms: recordD.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -1253,7 +1220,6 @@ export async function runSession(ctx) {
       const isiMinTc = Math.min(6000, Math.max(200, Math.round(P.isi_min_ms)));
       const isiMaxTc = Math.min(6000, Math.max(isiMinTc, Math.round(P.isi_max_ms)));
       const isiJitterTc = nbackTc ? rand(isiMinTc, isiMaxTc) : 0;
-      const isiMsTc = nbackTc ? isiJitterTc + fixationTc : 0;
       await sleeper.sleep(fixationTc);
       stage.innerHTML = typeof kind.markupFor?.[item.type] === 'function'
         ? kind.markupFor[item.type](item)
@@ -1267,37 +1233,12 @@ export async function runSession(ctx) {
       clockT.start();
       const stopFramesT = observeDisplayFrames();
       const stimTc = item.stim && typeof item.stim === 'object' ? item.stim : {};
-      const winMs = typeof stimTc.window_ms === 'number' && Number.isFinite(stimTc.window_ms)
-        ? Math.min(8000, Math.max(800, Math.round(stimTc.window_ms)))
-        : 3000;
+      const winMs = P.response_window_ms !== null && P.response_window_ms !== undefined ? Math.min(8000, Math.max(800, Math.round(P.response_window_ms))) : (typeof stimTc.window_ms === 'number' && Number.isFinite(stimTc.window_ms) ? Math.min(8000, Math.max(800, Math.round(stimTc.window_ms))) : 3000); // اهرم L۴ ن‌پشت: پنجرهٔ مرحله‌ای سرور (۱۲۰۰..۸۰۰۰) اگر در snapshot باشد بر پنجرهٔ بانک مقدم است.
       const pickTc = await new Promise((resolve) => {
         const buttons = stage.querySelectorAll('.play-option');
-        const timerBar = stage.querySelector('[class*="__timer"] > span');
         let settled = false;
-        let winRemain = winMs;
-        let winPausedAt = null;
-        const freezeBar = () => {
-          if (!timerBar) return;
-          const w = window.getComputedStyle(timerBar).width;
-          timerBar.style.transition = 'none';
-          timerBar.style.width = w;
-        };
-        const unfreezeBar = (ms) => {
-          if (!timerBar) return;
-          window.requestAnimationFrame(() => {
-            timerBar.style.transition = 'width ' + Math.max(0, ms) + 'ms linear';
-            timerBar.style.width = '0%';
-          });
-        };
-        trialHooks.pause = () => { winPausedAt = performance.now(); clockT.pause(); freezeBar(); };
-        trialHooks.resume = () => {
-          if (!clockT.running) clockT.resume();
-          if (winPausedAt !== null) {
-            winRemain = Math.max(0, winRemain - (performance.now() - winPausedAt));
-            winPausedAt = null;
-            unfreezeBar(winRemain);
-          }
-        };
+        trialHooks.pause = () => clockT.pause();
+        trialHooks.resume = () => { if (!clockT.running) clockT.resume(); };
         const finishWindow = (val) => {
           if (settled) return;
           settled = true;
@@ -1306,6 +1247,7 @@ export async function runSession(ctx) {
           trialHooks.pause = null;
           trialHooks.resume = null;
           buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
+          stage.removeEventListener('keydown', onTap);
           resolve(val);
         };
         const onTap = (ev) => {
@@ -1316,10 +1258,12 @@ export async function runSession(ctx) {
           finishWindow({ option: Number(btn.dataset.option), at: performance.now(), rt });
         };
         buttons.forEach((b) => b.addEventListener('pointerdown', onTap));
-        unfreezeBar(winMs);
+        stage.addEventListener('keydown', onTap);
         sleeper.sleep(winMs).then(() => finishWindow({ option: null, at: null, rt: null }));
       });
       const timedOutTc = pickTc.option === null;
+      const isiMeasuredTc = measureIsi(shownAtTc);
+      markStimEnd();
       machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, timedchoice: true });
       stopTouchT();
       const framesTc = stopFramesT();
@@ -1334,7 +1278,7 @@ export async function runSession(ctx) {
         frame_drops: framesTc.drops,
         max_frame_delta: framesTc.maxDelta,
         window_ms: winMs,
-        isi_ms: isiMsTc,
+        isi_ms: isiMeasuredTc,
         events: ledgerT.events(),
         choice_response: { option: pickTc.option, timed_out: timedOutTc }
       };
@@ -1355,7 +1299,7 @@ export async function runSession(ctx) {
             window_ms: winMs
           },
           rt_ms: recordTc.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -1427,15 +1371,19 @@ export async function runSession(ctx) {
           const btn = ev.target.closest('.play-option');
           if (!btn) return;
           buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
+          stage.removeEventListener('keydown', onTap);
           answeredC = true;
           const rt = clockC.peek();
           clockC.pause();
           resolve({ option: Number(btn.dataset.option), at: performance.now(), rt, timedOut: false });
         };
         buttons.forEach((b) => b.addEventListener('pointerdown', onTap));
+        stage.addEventListener('keydown', onTap);
         sleeper.sleep(winC).then(() => resolve({ option: null, at: null, rt: null, timedOut: true }));
       });
       const timedOutC = pickAt.timedOut === true;
+      const isiMeasuredC = measureIsi(pickStart);
+      markStimEnd();
       sleeper.cancel();
       trialHooks.pause = null;
       trialHooks.resume = null;
@@ -1454,7 +1402,7 @@ export async function runSession(ctx) {
         frame_drops: framesC.drops,
         max_frame_delta: framesC.maxDelta,
         window_ms: winC,
-        isi_ms: 0,
+        isi_ms: isiMeasuredC,
         events: ledgerC.events(),
         choice_response: { option: pickAt.option, timed_out: timedOutC }
       };
@@ -1475,7 +1423,7 @@ export async function runSession(ctx) {
             window_ms: winC
           },
           rt_ms: recordChoice.rt_ms,
-          idem_key: crypto.randomUUID()
+          idem_key: sessionIdemKey()
         });
       } catch (err) {
         machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -1487,7 +1435,7 @@ export async function runSession(ctx) {
         fx.popBubble(bubble, fbC.message, fbC.correct === true ? 'ok' : 'calm', P.feedback_ms);
         await sleeper.sleep(P.feedback_ms);
       } else {
-        await sleeper.sleep(Math.max(400, recordChoice.isi_ms || 600));
+        await sleeper.sleep(Math.max(400, 600));
       }
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
@@ -1506,6 +1454,7 @@ export async function runSession(ctx) {
     });
     trials.push(record);
     doneCount += 1;
+    markStimEnd();
 
     let fb = null;
     try {
@@ -1522,7 +1471,7 @@ export async function runSession(ctx) {
           window_ms: record.window_ms
         },
         rt_ms: record.rt_ms,
-        idem_key: crypto.randomUUID()
+        idem_key: sessionIdemKey()
       });
     } catch (err) {
       machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
@@ -1613,11 +1562,19 @@ export async function runSession(ctx) {
 
 function tapToContinue(stage) {
   return new Promise((resolve) => {
-    const onTap = () => {
+    const done = () => {
       stage.removeEventListener('pointerdown', onTap);
+      stage.removeEventListener('keydown', onKey);
       resolve();
     };
+    const onTap = () => done();
+    const onKey = (ev) => {
+      if (!isActivateKey(ev)) return;
+      ev.preventDefault();
+      done();
+    };
     stage.addEventListener('pointerdown', onTap);
+    stage.addEventListener('keydown', onKey);
   });
 }
 

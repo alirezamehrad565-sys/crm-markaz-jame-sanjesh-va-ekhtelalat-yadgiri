@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createTestApp, Api } from '../../test/harness';
 
 async function rawRequest(A: ReturnType<typeof createTestApp>, url: string): Promise<Response> {
@@ -54,6 +56,51 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
     expect(res.status).toBe(404);
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+  });
+
+  it('صفحهٔ مأموریت کودک /m/:token — فریم فقط هم‌مبدا (SAMEORIGIN + frame-ancestors self — حالت جلسه)', async () => {
+    const res = await rawRequest(A, '/m/probe-token');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type') ?? '').toContain('text/html');
+    expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    const csp = res.headers.get('Content-Security-Policy') ?? '';
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toContain("frame-ancestors 'none'");
+    expect(csp).toContain("default-src 'none'");
+  });
+
+  it('صفحهٔ پیش‌نمایش /play/preview/:token — همان DENY می‌ماند (خارج از iframe جلسه باز می‌شود)', async () => {
+    const res = await rawRequest(A, '/play/preview/probe-token');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(res.headers.get('Content-Security-Policy') ?? '').toContain("frame-ancestors 'none'");
+  });
+
+  it('API JSON — CSP حداقلی با frame-ancestors none (بدون بازشدن فریم روی API)', async () => {
+    const res = await rawRequest(A, '/api/me');
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(res.headers.get('Content-Security-Policy') ?? '').toContain("frame-ancestors 'none'");
+  });
+});
+
+describe('هدرهای فریمینگ صفحات فعالیت در لایهٔ دارایی استاتیک (public/_headers)', () => {
+  const headersSrc = readFileSync(join(__dirname, '../../../public/_headers'), 'utf8');
+
+  it('قاعدهٔ /arcade/*: هدرهای سراسری حذف (unset) و SAMEORIGIN + frame-ancestors self ست می‌شود', () => {
+    const arcadeBlock = headersSrc.slice(headersSrc.indexOf('/arcade/*'));
+    expect(arcadeBlock).toContain('!X-Frame-Options');
+    expect(arcadeBlock).toContain('!Content-Security-Policy');
+    expect(arcadeBlock).toMatch(/X-Frame-Options: SAMEORIGIN/);
+    expect(arcadeBlock).toContain("frame-ancestors 'self'");
+    expect(arcadeBlock).not.toContain("frame-ancestors 'none'");
+    const globalDenyAt = headersSrc.indexOf('X-Frame-Options: DENY');
+    expect(globalDenyAt).toBeGreaterThan(-1);
+    expect(headersSrc.indexOf('/arcade/*')).toBeGreaterThan(globalDenyAt);
+  });
+
+  it('پوستهٔ اپ و بقیهٔ دارایی‌ها همچنان frame-ancestors none و DENY (بدون بازشدن فریم)', () => {
+    expect(headersSrc).toContain("frame-ancestors 'none'");
+    expect(headersSrc).not.toMatch(/frame-ancestors \*|frame-ancestors(?! 'self'| 'none')/);
   });
 });
 

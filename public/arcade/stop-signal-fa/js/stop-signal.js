@@ -613,6 +613,12 @@
       if (!session || !session.active) { return; }
       endTrialAfterResponse(choice);
     });
+    button.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') { return; }
+      event.preventDefault();
+      if (!session || !session.active) { return; }
+      endTrialAfterResponse(choice);
+    });
   }
 
   bindChoice(btnLeft, 'left');

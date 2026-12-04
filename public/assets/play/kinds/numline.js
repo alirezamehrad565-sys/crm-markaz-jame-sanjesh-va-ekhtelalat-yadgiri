@@ -40,7 +40,7 @@ export function numlineMarkup(item) {
   return '<div class="play-numline">' +
     (item.prompt ? '<p class="play-numline__prompt">' + esc(item.prompt) + '</p>' : '') +
     (num !== null ? '<div class="play-numline__chip">' + faNum(num) + '</div>' : '') +
-    '<div class="play-numline__road" dir="ltr">' +
+    '<div class="play-numline__road" dir="ltr" role="button" tabindex="0" aria-label="جادهٔ عددها">' +
       '<div class="play-numline__rail"></div>' + ticks + labels +
       '<span class="play-numline__mark play-numline__mark--truth" hidden></span>' +
       '<span class="play-numline__mark play-numline__mark--guess" hidden></span>' +
@@ -156,13 +156,25 @@ function tapRoadWithin(stage, fakeItem, ms, sleeper) {
       if (done) return;
       done = true;
       if (road) road.removeEventListener('pointerdown', onTap);
+      if (road) road.removeEventListener('keydown', onKey);
       sleeper.cancel();
       resolve(ev && road ? numlineValueFromTap(fakeItem, stage, ev) : null);
     };
     const onTap = (ev) => { ev.preventDefault(); finish(ev); };
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(roadTapAtCenter(road));
+    };
     if (road) road.addEventListener('pointerdown', onTap);
+    if (road) road.addEventListener('keydown', onKey);
     sleeper.sleep(ms).then(() => finish(null));
   });
+}
+
+function roadTapAtCenter(el) {
+  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  if (!r || !r.width) return { clientX: 0, clientY: 0, preventDefault() {} };
+  return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, preventDefault() {} };
 }
 
 function practiceCardHtml(badge, fakeItem, line) {

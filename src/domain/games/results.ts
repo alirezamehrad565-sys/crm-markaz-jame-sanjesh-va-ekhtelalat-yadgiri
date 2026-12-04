@@ -188,10 +188,12 @@ export interface AgeScoredActivity extends ActivityAggregate {
   age_band: AgeBandId | null;
   age_assumed: boolean;
   age_clamped: boolean;
+  /** P2-3 (موج ۲): سنِ ثبت‌شدهٔ واقعی بیرون باند مرجع ۴-۱۲ (≥۱۳) — باند ۷-۱۲ به‌عنوان نزدیک‌ترین مرجع به‌کار رفت */
+  age_out_of_band: boolean;
 }
 
 export function scoreActivityForAge(aggregate: ActivityAggregate, age: number | null): AgeScoredActivity {
-  const { band, clamped } = bandForAge(age);
+  const { band, clamped, age_out_of_band } = bandForAge(age);
   const assumed = age === null || age === undefined || clamped;
   const bandScore = compositeScoreOf(aggregate, band);
   return {
@@ -200,7 +202,8 @@ export function scoreActivityForAge(aggregate: ActivityAggregate, age: number | 
     band_label_fa: bandScore === null ? null : bandLabelFa(bandScore),
     age_band: band,
     age_assumed: assumed,
-    age_clamped: clamped
+    age_clamped: clamped,
+    age_out_of_band
   };
 }
 
@@ -220,6 +223,8 @@ export interface SessionResult {
   age_band: AgeBandId | null;
   age_assumed: boolean;
   age_clamped: boolean;
+  /** P2-3 (موج ۲): هم‌تراز با AgeScoredActivity — پرچم سنِ ثبت‌شدهٔ بیرون باند مرجع ۴-۱۲ */
+  age_out_of_band: boolean;
   purpose: 'training' | 'assessment';
   validity: SessionValidity;
   quality_verdict: QualityVerdict;
@@ -232,7 +237,7 @@ export function combineSessionActivities(input: SessionAggregateInput): SessionR
   );
   const scores = sorted.map((a) => a.band_score).filter((v): v is number => v !== null && Number.isFinite(v));
   const composite = scores.length > 0 ? round2(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-  const { band, clamped } = bandForAge(input.age);
+  const { band, clamped, age_out_of_band } = bandForAge(input.age);
   return {
     activity_count: sorted.length,
     attempt_count: sorted.reduce((a, x) => a + x.attempt_count, 0),
@@ -241,6 +246,7 @@ export function combineSessionActivities(input: SessionAggregateInput): SessionR
     age_band: band,
     age_assumed: input.age === null || input.age === undefined || clamped,
     age_clamped: clamped,
+    age_out_of_band,
     purpose: input.purpose,
     validity: input.validity,
     quality_verdict: input.quality_verdict,
@@ -423,11 +429,14 @@ export function sessionLineFa(result: SessionResult, dateFa: string | null, tren
     ? 'امتیاز مقیاس‌شدهٔ جلسه ثبت نشد'
     : `امتیاز مقیاس‌شدهٔ جلسه ${faNumOf(result.composite_score)} از ۱۰۰ (${result.composite_label_fa ?? ''})`;
   const bandFa = result.age_band === '4-6' ? '۴ تا ۶' : '۷ تا ۱۲';
-  const agePart = result.age_assumed && !result.age_clamped && result.age_band === '7-12'
-    ? 'باند سنی ثبت‌نشده — مبنای محاسبه: نردبان ۷ تا ۱۲ سال'
-    : result.age_clamped
-      ? `باند سنی ${bandFa} سال — سن ثبت‌شده بیرون بازه بود و به همین باند کلمپ شد`
-      : `باند سنی ${bandFa} سال`;
+  // P2-3 (موج ۲): سنِ ثبت‌شدهٔ بیرون باند مرجع ۴-۱۲ دیگر خاموش از نردبان ۷-۱۲ نمی‌گذرد — خط صادق فارسی
+  const agePart = result.age_out_of_band
+    ? `باند سنی ${bandFa} سال — سن ثبت‌شده خارج از باند مرجع ۴ تا ۱۲ است؛ نردبان ۷ تا ۱۲ به‌عنوان نزدیک‌ترین باند مرجع به‌کار رفت`
+    : result.age_assumed && !result.age_clamped && result.age_band === '7-12'
+      ? 'باند سنی ثبت‌نشده — مبنای محاسبه: نردبان ۷ تا ۱۲ سال'
+      : result.age_clamped
+        ? `باند سنی ${bandFa} سال — سن ثبت‌شده بیرون بازه بود و به همین باند کلمپ شد`
+        : `باند سنی ${bandFa} سال`;
   const trendPart = trendFa === undefined ? '' : trendFa === null ? ' جلسهٔ نخستِ مقایسه‌پذیر این فعالیت‌ها — روند از جلسهٔ بعد ساخته می‌شود.' : ` ${trendFa}`;
   return `${head} — ${faCountOf(result.activity_count)} فعالیت · ${faCountOf(result.attempt_count)} آزمون · اعتبار: ${validityFa} · کیفیت: ${qualityFa} — ${scorePart} ${agePart}.${trendPart}`;
 }
@@ -439,6 +448,11 @@ export function trendLineFa(delta: MetricDelta): string {
   const diff = Math.abs(delta.change);
   if (delta.direction === 'declined' && delta.difficulty_shift === 'rose') {
     return `${delta.title_fa} از ${prev} به ${cur} رسید — اما تکلیف نسبت به جلسهٔ قبل در مرحلهٔ دشوارتری اجرا شد؛ مقایسهٔ روند فقط بین دو جلسهٔ هم‌مرحله معنا دارد.`;
+  }
+  // گارد P2-2 (موج ۲): مقایسهٔ بین‌مود/بی‌مرحله (shift=unknown) حق ادعای «افت» ندارد —
+  // کاهش عدد می‌تواند صرفاً تغییر مود (تمرین مرحله‌دار → ارزیابی بی‌مرحله) باشد؛ خط خنثی صادق:
+  if (delta.direction === 'declined' && delta.difficulty_shift === 'unknown') {
+    return `${delta.title_fa} از ${prev} به ${cur} رسید — اما اجرا در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده بوده است؛ مقایسهٔ روند معنادار نیست.`;
   }
   if (delta.direction === 'stable') {
     return `${delta.title_fa} تقریباً ثابت ماند (${prev} به ${cur}).`;
@@ -453,17 +467,27 @@ export function trendLineFa(delta: MetricDelta): string {
   return `${delta.title_fa} از ${prev} به ${cur} رسید (${faCountOf(diff)} واحد${delta.unit === 'percent' ? ' درصد' : ''} کمتر از جلسهٔ قبل) — با پرچم کیفیت جلسه بخوانید.`;
 }
 
+function stageShiftForActivity(current: SessionResult, previous: SessionResult, activity: AgeScoredActivity): StageDifficultyShift | null {
+  const prev = previous.activities.find((p) => p.kind === activity.kind && p.mission_ref === activity.mission_ref);
+  return prev ? stageShiftOf(activity.stage, prev.stage) : null;
+}
+
 export function overallTrendFa(current: SessionResult, previous: SessionResult | null): string | null {
   if (!previous || previous.composite_score === null || current.composite_score === null) return null;
   const { change, direction } = metricDeltaOf(current.composite_score, previous.composite_score, true, TREND_EPSILON_PERCENT);
   const diff = Math.abs(change);
   if (direction === 'stable') return 'نسبت به جلسهٔ قبل تقریباً بی‌تغییر';
-  const difficultyRose = current.activities.some((a) => {
-    const prev = previous.activities.find((p) => p.kind === a.kind && p.mission_ref === a.mission_ref);
-    return prev ? stageShiftOf(a.stage, prev.stage) === 'rose' : false;
-  });
+  const shifts = current.activities
+    .map((a) => stageShiftForActivity(current, previous, a))
+    .filter((s): s is StageDifficultyShift => s !== null);
+  const difficultyRose = shifts.some((s) => s === 'rose');
   if (direction === 'declined' && difficultyRose) {
     return 'مرحلهٔ تکلیف نسبت به جلسهٔ قبل دشوارتر شد — مقایسهٔ عددی روند بی‌معناست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.';
+  }
+  // گارد P2-2 (موج ۲): افت ترکیبی با جلسهٔ بی‌مرحله/بین‌مود ادعای «پایین‌تر» ندارد — خط خنثی صادق
+  const difficultyUnknown = shifts.some((s) => s === 'unknown');
+  if (direction === 'declined' && difficultyUnknown) {
+    return 'جلسه‌ها در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده اجرا شده‌اند — مقایسهٔ عددی روند معنادار نیست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.';
   }
   return direction === 'improved'
     ? `نسبت به جلسهٔ قبل ${faCountOf(diff)} واحد بالاتر`

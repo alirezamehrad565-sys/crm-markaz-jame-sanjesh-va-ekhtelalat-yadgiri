@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import { AppError } from '@core/errors';
 import {
   CP_RESPONSE_BODY_MAX_BYTES,
   CP_FILE_MAX_BYTES,
   CpBodyTooLargeError,
+  CpJsonParseError,
   readJsonCapped,
   readTextCapped,
   readBytesCapped
@@ -86,5 +88,33 @@ describe('CP-5 — خواندن‌های دیگر', () => {
       headers: { 'content-length': String(CP_FILE_MAX_BYTES + 1) }
     });
     await expect(readBytesCapped(res)).rejects.toThrow(CpBodyTooLargeError);
+  });
+});
+
+describe('CP-5 — readJsonCapped: بدنهٔ JSON خراب (گارد P2 موج ۲)', () => {
+  it('JSON ناسازگار: CpJsonParseError با وضعیت ۴۰۰ و پیام فارسی — نه SyntaxError خام', async () => {
+    const res = new Response('{"broken":', { status: 200 });
+    const err = await readJsonCapped(res).catch((e) => e);
+    expect(err).toBeInstanceOf(CpJsonParseError);
+    expect(err).toBeInstanceOf(AppError);
+    expect((err as CpJsonParseError).status).toBe(400);
+    expect((err as CpJsonParseError).code).toBe('VALIDATION_ERROR');
+    expect((err as Error).name).toBe('CpJsonParseError');
+    expect((err as Error).message).toContain('JSON معتبر نیست');
+  });
+
+  it('بدنهٔ تهی و بدنهٔ غیر JSON هم همان قرارداد ۴۰۰ فارسی را می‌گیرد', async () => {
+    const empty = await readJsonCapped(new Response('', { status: 200 })).catch((e) => e);
+    expect(empty).toBeInstanceOf(CpJsonParseError);
+    expect((empty as CpJsonParseError).status).toBe(400);
+    const nonJson = await readJsonCapped(new Response('سلام — این JSON نیست', { status: 200 })).catch((e) => e);
+    expect(nonJson).toBeInstanceOf(CpJsonParseError);
+    expect((nonJson as Error).message).toContain('تجزیهٔ پاسخ ناموفق بود');
+  });
+
+  it('JSON سالم همچنان عادی parse می‌شود — رفتار موجود دست‌نخورده', async () => {
+    const parsed = (await readJsonCapped(new Response('{"ok":true,"fa":"سلام"}', { status: 200 }))) as { ok: boolean; fa: string };
+    expect(parsed.ok).toBe(true);
+    expect(parsed.fa).toBe('سلام');
   });
 });

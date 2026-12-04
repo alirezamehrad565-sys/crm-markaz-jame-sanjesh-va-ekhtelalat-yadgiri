@@ -82,7 +82,6 @@ export function scanMarkup(item, promptOverride) {
   return '<div class="play-scan">' +
     '<p class="play-scan__prompt">' + prompt + '</p>' +
     '<div class="play-scan__grid" data-cols="' + cols + '" style="--scan-cols:' + cols + '">' + cells + '</div>' +
-    '<div class="play-scan__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
     '<button type="button" class="play-btn play-scan__confirm">گزارش بده!</button>' +
     '</div>';
 }
@@ -167,8 +166,8 @@ function tapWaveWithin(stage, spyIdxs, ms, sleeper) {
     const finish = () => {
       if (settled) return;
       settled = true;
-      tiles.forEach((b) => b.removeEventListener('pointerdown', onTile));
-      if (confirmBtn) confirmBtn.removeEventListener('pointerdown', onConfirm);
+      tiles.forEach((b) => { b.removeEventListener('pointerdown', onTile); b.removeEventListener('keydown', onKey); });
+      if (confirmBtn) { confirmBtn.removeEventListener('pointerdown', onConfirm); confirmBtn.removeEventListener('keydown', onConfirmKey); }
       sleeper.cancel();
       resolve(spyIdxs.every((i) => hits.has(i)) && hits.size === spyIdxs.length);
     };
@@ -181,8 +180,16 @@ function tapWaveWithin(stage, spyIdxs, ms, sleeper) {
       else { hits.add(idx); btn.classList.add('play-scan__tile--catch'); }
     };
     const onConfirm = (ev) => { ev.preventDefault(); finish(); };
-    tiles.forEach((b) => b.addEventListener('pointerdown', onTile));
-    if (confirmBtn) confirmBtn.addEventListener('pointerdown', onConfirm);
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTile(ev);
+    };
+    const onConfirmKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onConfirm(ev);
+    };
+    tiles.forEach((b) => { b.addEventListener('pointerdown', onTile); b.addEventListener('keydown', onKey); });
+    if (confirmBtn) { confirmBtn.addEventListener('pointerdown', onConfirm); confirmBtn.addEventListener('keydown', onConfirmKey); }
     sleeper.sleep(ms).then(finish);
   });
 }

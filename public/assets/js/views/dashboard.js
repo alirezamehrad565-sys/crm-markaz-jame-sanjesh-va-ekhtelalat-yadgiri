@@ -1397,7 +1397,7 @@ function validationCard(kpis, audits) {
             el('div', { class: 'ob-row__main' },
               el('div', { class: 'cell-main' }, 'شاهد پیامد واقعی — فرم پیگیری ۳–۶ماهه (خانواده)'),
               el('div', { class: 'cell-sub' },
-                `${fa(kpis.followups.sent)} فرم ارسال‌شده · ${fa(kpis.followups.filled)} پرشدهٔ خانواده — وعدهٔ مایگریشن 0082: پس از هر مسیر، پیامد واقعی از زبان خانواده شنیده می‌شود.`)),
+                `${fa(kpis.followups.sent)} فرم ارسال‌شده · ${fa(kpis.followups.filled)} پرشدهٔ خانواده — وعدهٔ مایگریشن ${fa('0082')}: پس از هر مسیر، پیامد واقعی از زبان خانواده شنیده می‌شود.`)),
             el('div', { class: 'ob-row__side' },
               el('button', { class: 'btn btn--ghost btn--sm', onclick: () => openFollowupSendModal() },
                 icon('send', 14), 'ارسال به خانواده')))

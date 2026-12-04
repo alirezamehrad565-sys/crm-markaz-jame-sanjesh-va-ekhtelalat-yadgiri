@@ -55,7 +55,6 @@ export function corsiMarkup(item) {
     '<p class="play-corsi__prompt">' + prompt + '</p>' +
     '<p class="play-corsi__status" aria-live="polite">با دقت نگاه کن...</p>' +
     gridHtml() +
-    '<div class="play-corsi__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
     '</div>';
 }
 
@@ -158,7 +157,7 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
     const finish = (ok) => {
       if (done) return;
       done = true;
-      tiles.forEach((b) => b.removeEventListener('pointerdown', onTap));
+      tiles.forEach((b) => { b.removeEventListener('pointerdown', onTap); b.removeEventListener('keydown', onKey); });
       sleeper.cancel();
       resolve(ok === true);
     };
@@ -172,7 +171,11 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
         finish(picked[0] === wantA && picked[1] === wantB);
       }
     };
-    tiles.forEach((b) => b.addEventListener('pointerdown', onTap));
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(ev);
+    };
+    tiles.forEach((b) => { b.addEventListener('pointerdown', onTap); b.addEventListener('keydown', onKey); });
     sleeper.sleep(ms).then(() => finish(false));
   });
 }

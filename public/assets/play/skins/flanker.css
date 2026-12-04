@@ -26,9 +26,6 @@
 
 .play-flanker__prompt{font-size:18px;text-shadow:0 1px 2px rgba(10,15,26,.65)}
 
-.play-flanker__timer{height:12px;background:rgba(10,15,26,.55);box-shadow:inset 0 1px 3px rgba(10,15,26,.6)}
-.play-flanker__timer>span{background:linear-gradient(90deg,#C9D4E8,var(--p-amber))}
-
 .play-skin--flanker .play-progress{background:rgba(20,27,41,.3);box-shadow:inset 0 1px 3px rgba(10,15,26,.45),0 0 0 1px rgba(201,212,232,.22)}
 .play-skin--flanker .play-progress__bar{background:linear-gradient(to left,#6FA3AE,#C9D4E8)}
 .play-skin--flanker .play-bubble,.play-skin--flanker .play-basket{background:#232C3D;color:var(--f-moon);border:2px solid rgba(201,212,232,.4);box-shadow:0 10px 26px rgba(10,15,26,.45)}
@@ -37,6 +34,6 @@
 
 @media (orientation:landscape){.play-flanker__answers{max-width:540px}.play-flanker__btn{min-height:96px}.play-flanker__prompt{font-size:19px}}
 
-@media (orientation:landscape) and (max-height:480px){.play-flanker{gap:8px}.play-flanker__row{padding-top:4px}.play-flanker__btn{min-height:76px;font-size:20px}.play-flanker__prompt{font-size:16px}.play-flanker__timer{height:9px}.play-flanker__moon{width:clamp(48px,11vmin,84px);top:-8px}}
+@media (orientation:landscape) and (max-height:480px){.play-flanker{gap:8px}.play-flanker__row{padding-top:4px}.play-flanker__btn{min-height:76px;font-size:20px}.play-flanker__prompt{font-size:16px}.play-flanker__moon{width:clamp(48px,11vmin,84px);top:-8px}}
 
 @media (prefers-reduced-motion:reduce){.play-flanker__btn,.play-flanker__slot,.play-flanker__moon,.play-skin--flanker .play-progress__bar{transition:none}.play-flanker__btn:active{transform:none}}

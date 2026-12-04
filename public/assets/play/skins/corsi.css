@@ -32,13 +32,19 @@
 .play-skin--corsi .play-corsi__tile--picked .play-corsi__shell-body { fill: var(--corsi-picked); }
 .play-skin--corsi .play-corsi__tile--truth .play-corsi__shell-body { fill: var(--corsi-truth); }
 
-.play-skin--corsi .play-corsi__timer { background: rgba(32, 116, 90, .22); }
-.play-skin--corsi .play-corsi__timer > span { background: linear-gradient(to left, var(--corsi-water), var(--corsi-water-deep)); }
-
 .play-skin--corsi .play-debrief { color: var(--p-navy); }
 
 .play-skin--corsi .play-bubble { background: rgba(255, 251, 240, .96); }
 
 @media (orientation: landscape) and (max-height: 500px) {
   .play-skin--corsi .play-corsi__grid { max-width: 230px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-skin--corsi .play-corsi__tile,
+  .play-skin--corsi .play-corsi__shell-body,
+  .play-skin--corsi .play-corsi__pearl,
+  .play-skin--corsi .play-bubble,
+  .play-skin--corsi .play-progress__bar { transition: none; }
+  .play-skin--corsi .play-corsi__tile:active { transform: none; }
 }

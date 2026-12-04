@@ -145,11 +145,18 @@ function tapWithin(stage, ms, sleeper) {
       if (done) return;
       done = true;
       stage.removeEventListener('pointerdown', onTap);
+      stage.removeEventListener('keydown', onKey);
       sleeper.cancel();
       resolve(touched);
     };
     const onTap = () => finish(true);
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      ev.preventDefault();
+      finish(true);
+    };
     stage.addEventListener('pointerdown', onTap);
+    stage.addEventListener('keydown', onKey);
     sleeper.sleep(ms).then(() => finish(false));
   });
 }

@@ -314,12 +314,13 @@
       }, 750));
     }
 
+    state.flips++;
+    renderFlips();
+
     state.timers.push(setTimeout(function () {
       state.turn = 0;
       state.firstCard = null;
       state.firstPair = null;
-      state.flips++;
-      renderFlips();
       if (state.pairsLeft === 0) endGame();
     }, 900));
   }

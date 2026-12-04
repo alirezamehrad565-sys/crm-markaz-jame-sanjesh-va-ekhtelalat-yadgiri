@@ -28,6 +28,17 @@
   # بلاک قبلی، <img src=blob:> و <iframe src=blob:> پیش‌نمایش را بی‌صدا می‌بست)
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-W+Puoy8L4eULtPUuoNCWd4x+3HCn24wX9R8s+MeRC6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
+# ۱ب) صفحات فعالیت کودک (/arcade/*) — تحویل در حالت جلسهٔ درمانگر داخل iframe هم‌مبدا.
+#     قواعد _headers مقدار همنام را جایگزین نمی‌کنند بلکه اضافه می‌کنند؛ پس هدرهای
+#     قاعدهٔ سراسری اول حذف (unset) و سپس مقدار همان‌مبدا ست می‌شود. فریم از هر مبدا
+#     دیگر همچنان بسته می‌ماند (هم‌تراز با EMBEDDABLE_ACTIVITY_PAGE_CSP در csp.ts).
+/arcade/*
+  !X-Frame-Options
+  !Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
+
 # ۲) پوستهٔ اپ — همیشه revalidate (انتشار نسخهٔ جدید فوراً اعمال شود)
 /
   Cache-Control: no-cache

@@ -102,7 +102,6 @@ export function flankerMarkup(item) {
       '<div class="play-flanker__row">' + slots + '</div>' +
       '<div class="play-flanker__ground" aria-hidden="true"></div>' +
     '</div>' +
-    '<div class="play-flanker__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
     '<div class="play-options play-flanker__answers" aria-label="' + faNum(2) + ' گزینه">' +
       '<button type="button" class="play-option play-flanker__btn" data-option="0">' + ARROW_L + '<span>چپ</span></button>' +
       '<button type="button" class="play-option play-flanker__btn" data-option="1">' + ARROW_R + '<span>راست</span></button>' +
@@ -206,7 +205,7 @@ function tapAnswerWithin(stage, ms, sleeper) {
     const finish = (idx) => {
       if (done) return;
       done = true;
-      buttons.forEach((b) => b.removeEventListener('pointerdown', onTap));
+      buttons.forEach((b) => { b.removeEventListener('pointerdown', onTap); b.removeEventListener('keydown', onKey); });
       sleeper.cancel();
       resolve(idx === null || idx === undefined ? null : idx);
     };
@@ -216,7 +215,11 @@ function tapAnswerWithin(stage, ms, sleeper) {
       ev.preventDefault();
       finish(Number(btn.dataset.option));
     };
-    buttons.forEach((b) => b.addEventListener('pointerdown', onTap));
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(ev);
+    };
+    buttons.forEach((b) => { b.addEventListener('pointerdown', onTap); b.addEventListener('keydown', onKey); });
     sleeper.sleep(ms).then(() => finish(null));
   });
 }

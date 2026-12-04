@@ -45,9 +45,18 @@ export interface ProtocolSpec {
 
 const PARAM = (value: number, rationale: string, status: ParamStatus): ProtocolParam => ({ value, rationale, status });
 
-export function bandForAge(age: number | null | undefined): { band: AgeBandId; clamped: boolean } {
-  if (typeof age === 'number' && Number.isFinite(age) && age <= 6) return { band: '4-6', clamped: age < 4 };
-  return { band: '7-12', clamped: false };
+/**
+ * باند مرجع سنی ۴-۱۲ است (سند نردبان §۳).
+ * وصلهٔ P2-3 (موج ۲): سقف بالایی — هر سن ثبت‌شدهٔ ≥۱۳ همچنان روی نردبان ۷-۱۲ می‌رود
+ * (نزدیک‌ترین نردبان مرجع، بدون کلمپ) اما با پرچم صریح age_out_of_band تا دادهٔ خطای تولد
+ * یا نوجوان بی‌هشدار روی نردبان کودک ننشیند؛ کف پایین (کلمپ <۴) دست‌نخورده ماند.
+ * NaN/سن ثبت‌نشده: همان رفتار پیشین (باند ۷-۱۲ با age_assumed) و پرچم false — چون
+ * «خارج از باند» فقط برای سنِ واقعیِ ثبت‌شده معنا دارد، نه سنِ ناشناخته.
+ */
+export function bandForAge(age: number | null | undefined): { band: AgeBandId; clamped: boolean; age_out_of_band: boolean } {
+  if (typeof age === 'number' && Number.isFinite(age) && age <= 6) return { band: '4-6', clamped: age < 4, age_out_of_band: false };
+  if (typeof age === 'number' && Number.isFinite(age) && age >= 13) return { band: '7-12', clamped: false, age_out_of_band: true };
+  return { band: '7-12', clamped: false, age_out_of_band: false };
 }
 
 const TRAINING_PARAMS: Record<AgeBandId, ProtocolSpec['params']> = {
@@ -124,9 +133,9 @@ export function protocolFor(mode: ProtocolMode, band: AgeBandId): ProtocolSpec {
   };
 }
 
-export function protocolForAge(mode: ProtocolMode, age: number | null | undefined): ProtocolSpec & { age_clamped: boolean } {
-  const { band, clamped } = bandForAge(age);
-  return { ...protocolFor(mode, band), age_clamped: clamped };
+export function protocolForAge(mode: ProtocolMode, age: number | null | undefined): ProtocolSpec & { age_clamped: boolean; age_out_of_band: boolean } {
+  const { band, clamped, age_out_of_band } = bandForAge(age);
+  return { ...protocolFor(mode, band), age_clamped: clamped, age_out_of_band };
 }
 
 export function isProtocolVersionSupported(v: string | undefined | null): boolean {

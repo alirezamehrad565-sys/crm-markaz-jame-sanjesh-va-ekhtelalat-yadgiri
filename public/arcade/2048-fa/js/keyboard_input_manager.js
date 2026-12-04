@@ -125,6 +125,52 @@ KeyboardInputManager.prototype.listen = function () {
       self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
     }
   });
+
+  // Respond to pointer drags from mouse and pen with the same swipe threshold
+  // as touch. Pointer events of a finger keep going to the touch listeners
+  // above, so touch behaviour stays exactly the same.
+  if (typeof window.PointerEvent === "function" && !window.navigator.msPointerEnabled) {
+    var pointerStartClientX, pointerStartClientY;
+    var pointerDragActive = false;
+
+    gameContainer.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "touch") {
+        return; // finger input is handled by the touch listeners above
+      }
+      if (event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents) {
+        return; // this pointer also fires touch events; avoid a double move
+      }
+      if (event.target.closest && event.target.closest("a, button")) {
+        return; // let the message buttons keep their own click behaviour
+      }
+      pointerDragActive = true;
+      pointerStartClientX = event.clientX;
+      pointerStartClientY = event.clientY;
+      event.preventDefault();
+    });
+
+    window.addEventListener("pointerup", function (event) {
+      if (!pointerDragActive || event.pointerType === "touch") {
+        return;
+      }
+      pointerDragActive = false;
+
+      var dx = event.clientX - pointerStartClientX;
+      var absDx = Math.abs(dx);
+
+      var dy = event.clientY - pointerStartClientY;
+      var absDy = Math.abs(dy);
+
+      if (Math.max(absDx, absDy) > 10) {
+        // (right : left) : (down : up)
+        self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+      }
+    });
+
+    window.addEventListener("pointercancel", function () {
+      pointerDragActive = false;
+    });
+  }
 };
 
 KeyboardInputManager.prototype.restart = function (event) {

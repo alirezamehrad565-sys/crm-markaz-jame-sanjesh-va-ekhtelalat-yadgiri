@@ -174,6 +174,12 @@ function normalizeType(type) {
   return null;
 }
 
+function dataOf(res) {
+  const d = res?.data;
+  if (d && typeof d === 'object' && !Array.isArray(d)) return d;
+  return res ?? {};
+}
+
 function allItems() {
   return SLOT_ORDER.flatMap((key) => state.slots[key]);
 }
@@ -182,7 +188,14 @@ function queueItemsOf(slots = state.slots) {
   const items = [];
   for (const key of SLOT_ORDER) {
     for (const act of slots[key]) {
-      items.push({ ref: act.ref, slot: key, order: items.length, type: act.type, title: act.title });
+      items.push({
+        ref: act.ref,
+        mission_ref: act.mission_ref ?? undefined,
+        slot: key,
+        order: items.length,
+        type: act.type,
+        title: act.title
+      });
     }
   }
   return items;
@@ -216,10 +229,24 @@ function estimateLabel(slots = state.slots) {
   return `حدود ${fa(min)} تا ${fa(max)} دقیقه`;
 }
 
+function sameOriginPathOf(rawUrl) {
+  const origin = typeof location !== 'undefined' && location?.origin ? location.origin : '';
+  if (origin) {
+    try {
+      const u = new URL(rawUrl, origin);
+      return `${u.pathname}${u.search}`;
+    } catch {
+      return rawUrl;
+    }
+  }
+  const m = /^[a-z][a-z0-9+.\-]*:[\/][\/][^/?#]*([^?#]*)/i.exec(rawUrl);
+  return m ? (m[1] || '/') : rawUrl;
+}
+
 function frameSrcFor(seq, token, index) {
   const entry = Array.isArray(seq) ? seq[index] : null;
-  if (typeof entry === 'string' && entry) return entry;
-  if (entry && typeof entry === 'object' && typeof entry.url === 'string' && entry.url) return entry.url;
+  if (typeof entry === 'string' && entry) return sameOriginPathOf(entry);
+  if (entry && typeof entry === 'object' && typeof entry.url === 'string' && entry.url) return sameOriginPathOf(entry.url);
   return `/m/${token}`;
 }
 
@@ -291,9 +318,12 @@ function activitiesOf(catalog) {
     });
   }
   for (const p of catalog.pkgs) {
+    const missions = Array.isArray(p.body?.missions) ? p.body.missions : [];
+    const soloMission = missions.length === 1 && typeof missions[0]?.id === 'string' && missions[0].id ? missions[0].id : null;
     acts.push({
       type: 'pkg',
       ref: p.id,
+      mission_ref: soloMission,
       title: p.titleFa || p.id,
       roles: pkgRolesOf(p),
       tier: pkgTierOf(p),
@@ -764,7 +794,7 @@ async function startSession(container) {
   try {
     res = await api.post('/api/games/session-links', {
       child_id: state.childId,
-      items: items.map(({ ref, slot, order }) => ({ ref, slot, order }))
+      items: items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))
     });
   } catch {
     toast('نشست ساخته نشد — دوباره تلاش کنید.', 'error');
@@ -773,10 +803,18 @@ async function startSession(container) {
     }
     return;
   }
+  const live = dataOf(res);
+  if (!live?.session_id || !Array.isArray(live.seq) || live.seq.length === 0) {
+    toast('نشست ساخته نشد — پاسخ سرور ناقص بود.', 'error');
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    return;
+  }
   state.live = {
-    session_id: res.session_id,
-    token: res.token,
-    seq: Array.isArray(res.seq) ? res.seq : [],
+    session_id: live.session_id,
+    token: live.token,
+    seq: live.seq,
     items,
     index: 0,
     childId: state.childId,
@@ -848,8 +886,14 @@ function renderRun(container, index) {
   root.appendChild(handleBtn);
   container.replaceChildren(root);
 
+  const allowedOrigins = new Set([location.origin]);
+  const rawEntry = Array.isArray(live.seq) ? live.seq[idx] : null;
+  const rawUrl = typeof rawEntry === 'string' ? rawEntry : (rawEntry && typeof rawEntry === 'object' ? rawEntry.url : null);
+  if (typeof rawUrl === 'string' && /^[a-z][a-z0-9+.\-]*:/i.test(rawUrl)) {
+    try { allowedOrigins.add(new URL(rawUrl).origin); } catch {}
+  }
   const onMessage = (event) => {
-    if (event.origin !== location.origin) return;
+    if (event.origin !== location.origin && !allowedOrigins.has(event.origin)) return;
     const data = event.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'seq_done') {
@@ -890,16 +934,21 @@ function showExpired(container, live) {
       try {
         res = await api.post('/api/games/session-links', {
           child_id: live.childId ?? state.childId,
-          items: live.items.map(({ ref, slot, order }) => ({ ref, slot, order }))
+          items: live.items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))
         });
       } catch {
         toast('نشست ساخته نشد — دوباره تلاش کنید.', 'error');
         return;
       }
+      const rebuilt = dataOf(res);
+      if (!rebuilt?.session_id || !Array.isArray(rebuilt.seq) || rebuilt.seq.length === 0) {
+        toast('نشست ساخته نشد — پاسخ سرور ناقص بود.', 'error');
+        return;
+      }
       state.live = {
-        session_id: res.session_id,
-        token: res.token,
-        seq: Array.isArray(res.seq) ? res.seq : [],
+        session_id: rebuilt.session_id,
+        token: rebuilt.token,
+        seq: rebuilt.seq,
         items: live.items,
         index: 0,
         childId: live.childId ?? state.childId,
@@ -958,7 +1007,8 @@ async function renderSummary(container, sid) {
       ? `?queue=${encodeURIComponent(JSON.stringify(liveItems.map(({ ref, slot, order, type }) => ({ ref, slot, order, type }))))}`
       : '';
     const payload = await api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results${queueParam}`);
-    results = Array.isArray(payload) ? payload : (payload?.data ?? []);
+    const body = payload && typeof payload === 'object' && !Array.isArray(payload) && payload.data !== undefined ? payload.data : payload;
+    results = Array.isArray(body) ? body : (Array.isArray(body?.items) ? body.items : []);
   } catch (err) {
     container.replaceChildren(errorState(err, () => renderSummary(container, sid)));
     return;

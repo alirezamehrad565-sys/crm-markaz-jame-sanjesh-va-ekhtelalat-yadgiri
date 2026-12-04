@@ -97,7 +97,6 @@ export function simonMarkup(item) {
     '<p class="play-simon__status" aria-live="polite">با دقت نگاه کن...</p>' +
     gridHtml() +
     '<p class="play-simon__count" aria-hidden="true">' + faNum(seqLen) + ' دوست در این آواز</p>' +
-    '<div class="play-simon__timer" aria-hidden="true"><span style="width:100%"></span></div>' +
     '</div>';
 }
 
@@ -199,7 +198,7 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
     const finish = (ok) => {
       if (done) return;
       done = true;
-      pads.forEach((b) => b.removeEventListener('pointerdown', onTap));
+      pads.forEach((b) => { b.removeEventListener('pointerdown', onTap); b.removeEventListener('keydown', onKey); });
       sleeper.cancel();
       resolve(ok === true);
     };
@@ -213,7 +212,11 @@ function tapTwoWithin(stage, wantA, wantB, ms, sleeper) {
         finish(picked[0] === wantA && picked[1] === wantB);
       }
     };
-    pads.forEach((b) => b.addEventListener('pointerdown', onTap));
+    const onKey = (ev) => {
+      if ((ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') || ev.repeat) return;
+      onTap(ev);
+    };
+    pads.forEach((b) => { b.addEventListener('pointerdown', onTap); b.addEventListener('keydown', onKey); });
     sleeper.sleep(ms).then(() => finish(false));
   });
 }

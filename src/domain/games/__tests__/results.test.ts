@@ -55,7 +55,8 @@ function agedOf(bandScore: number | null, index: number | null = null, kind: Gam
     band_label_fa: null,
     age_band: '7-12',
     age_assumed: false,
-    age_clamped: false
+    age_clamped: false,
+    age_out_of_band: false
   };
 }
 
@@ -275,22 +276,33 @@ describe('تحویل ج — لنگرهای دقیق نمرهٔ سنی', () => {
 });
 
 describe('تحویل ج — سن نامعلوم، کلمپ زیر ۴ و صداقت باند نوجوان (P2-4)', () => {
-  it('سن تهی: باند ۷ تا ۱۲ و age_assumed=true؛ سن ۳: کلمپ؛ سن ۱۳ نوجوان روی نردبان ۷ تا ۱۲ بی‌کلمپ؛ سن ۸: عادی', () => {
+  it('سن تهی: باند ۷ تا ۱۲ و age_assumed=true؛ سن ۳: کلمپ؛ سن ۱۳ و ۲۵: پرچم خارج از باند روی نردبان ۷ تا ۱۲؛ سن ۸ و NaN: عادی', () => {
     const agg = handAged('scan', [metricOf('accuracy_scan', 80)], null);
     expect(agg.age_band).toBe('7-12');
     expect(agg.age_assumed).toBe(true);
     expect(agg.age_clamped).toBe(false);
+    expect(agg.age_out_of_band).toBe(false);
     const young = handAged('scan', [metricOf('accuracy_scan', 80)], 3);
     expect(young.age_band).toBe('4-6');
     expect(young.age_clamped).toBe(true);
     expect(young.age_assumed).toBe(true);
+    expect(young.age_out_of_band).toBe(false);
     const teen = handAged('scan', [metricOf('accuracy_scan', 80)], 13);
     expect(teen.age_band).toBe('7-12');
     expect(teen.age_clamped).toBe(false);
     expect(teen.age_assumed).toBe(false);
+    expect(teen.age_out_of_band).toBe(true);
+    const adult = handAged('scan', [metricOf('accuracy_scan', 80)], 25);
+    expect(adult.age_band).toBe('7-12');
+    expect(adult.age_out_of_band).toBe(true);
+    const nanAge = handAged('scan', [metricOf('accuracy_scan', 80)], NaN);
+    expect(nanAge.age_band).toBe('7-12');
+    expect(nanAge.age_clamped).toBe(false);
+    expect(nanAge.age_out_of_band).toBe(false);
     const normal = handAged('scan', [metricOf('accuracy_scan', 80)], 8);
     expect(normal.age_assumed).toBe(false);
     expect(normal.age_clamped).toBe(false);
+    expect(normal.age_out_of_band).toBe(false);
   });
 
   it('خط جلسه با سن تهی: «باند سنی ثبت‌نشده — مبنای محاسبه: نردبان ۷ تا ۱۲ سال»', () => {
@@ -302,13 +314,16 @@ describe('تحویل ج — سن نامعلوم، کلمپ زیر ۴ و صداق
     expect(sessionLineFa(clampedResult, null)).toContain('کلمپ شد');
   });
 
-  it('نوجوان ۱۳+ هرگز پیام بیرون بازه نمی‌گیرد — نردبان مؤثر ۷ تا ۱۲ اعلام می‌شود', () => {
+  it('نوجوان ۱۳+ روی نردبان ۷ تا ۱۲ می‌ماند اما با خط صادق «خارج از باند مرجع» — بدون ادعای کلمپ و بدون پیام ثبت‌نشده (P2-3)', () => {
     const teen = handAged('scan', [metricOf('accuracy_scan', 80)], 14);
     const result = combineSessionActivities({ activities: [teen], purpose: 'training', validity: 'valid', quality_verdict: 'explainable', age: 14 });
+    expect(result.age_out_of_band).toBe(true);
     const line = sessionLineFa(result, null);
     expect(line).toContain('باند سنی ۷ تا ۱۲ سال');
-    expect(line).not.toContain('بیرون بازه');
+    expect(line).toContain('خارج از باند مرجع ۴ تا ۱۲');
     expect(line).not.toContain('کلمپ');
+    expect(line).not.toContain('ثبت‌نشده');
+    expect(/[0-9]/.test(line)).toBe(false);
   });
 });
 
@@ -404,19 +419,40 @@ describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
     expect(/[0-9]/.test(line)).toBe(false);
   });
 
-  it('هم‌مرحله یا بی‌مرحله: رفتار قدیمی حفظ می‌شود — same با ادعای افت، unknown بدون برچسب مرحله', () => {
+  it('هم‌مرحله ادعای افت می‌ماند؛ بی‌مرحله (unknown) دیگر ادعای «کمتر از جلسهٔ قبل» نمی‌سازد — خط خنثی صادق (P2-2)', () => {
     const cur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
     cur.stage = stageOf('s2', 2, 'تمرین');
     const prev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
     prev.stage = stageOf('s2', 2, 'تمرین');
     const sameDeltas = sessionTrendOf(build([cur]), build([prev]), 0.5);
     expect(sameDeltas[0].difficulty_shift).toBe('same');
-    expect(trendLineFa(sameDeltas[0])).toContain('کمتر از جلسهٔ قبل');
+    const sameLine = trendLineFa(sameDeltas[0]);
+    expect(sameLine).toContain('کمتر از جلسهٔ قبل');
     const bareCur = handAged('nback', [metricOf('accuracy_nback', 76)], 8);
     const barePrev = handAged('nback', [metricOf('accuracy_nback', 81)], 8);
     const bareDeltas = sessionTrendOf(build([bareCur]), build([barePrev]), 0.5);
     expect(bareDeltas[0].difficulty_shift).toBe('unknown');
-    expect(trendLineFa(bareDeltas[0])).toContain('کمتر از جلسهٔ قبل');
+    const bareLine = trendLineFa(bareDeltas[0]);
+    expect(bareLine).toContain('بدون مرحلهٔ ثبت‌شده');
+    expect(bareLine).toContain('مقایسهٔ روند معنادار نیست');
+    expect(bareLine).not.toContain('کمتر از جلسهٔ قبل');
+    expect(bareLine).not.toContain('پرچم کیفیت');
+    expect(/[0-9]/.test(bareLine)).toBe(false);
+  });
+
+  it('بازتولید موج ۲ — مقایسهٔ بین‌مود ۷۰ به ۵۵ بدون stage: خط روند و روند کلی هر دو خنثی‌اند، نه «افت»', () => {
+    const cur = handAged('nback', [metricOf('accuracy_nback', 55)], 8);
+    const prev = handAged('nback', [metricOf('accuracy_nback', 70)], 8);
+    prev.stage = stageOf('s3', 3, 'ارزیابی بی‌مرحله — قبلی مرحله‌دار');
+    const deltas = sessionTrendOf(build([cur]), build([prev]), 0.5);
+    expect(deltas[0].direction).toBe('declined');
+    expect(deltas[0].difficulty_shift).toBe('unknown');
+    const line = trendLineFa(deltas[0]);
+    expect(line).toContain('مقایسهٔ روند معنادار نیست');
+    expect(line).not.toContain('کمتر از جلسهٔ قبل');
+    expect(line).not.toContain('پایین‌تر');
+    const overall = overallTrendFa(build([cur]), build([prev]));
+    expect(overall).toBe('جلسه‌ها در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده اجرا شده‌اند — مقایسهٔ عددی روند معنادار نیست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.');
   });
 
   it('روند کلی: افت امتیاز با دشوارترشدن مرحله ادعای «پایین‌تر» نمی‌شود؛ بهبود روی مرحلهٔ دشوارتر واقعی می‌ماند', () => {
@@ -436,7 +472,8 @@ describe('تحویل د — روند مرحله-آگاه (P1-5)', () => {
     const prevUp = agedOf(68, 0);
     prevUp.stage = stageOf('s1', 1, 'گرم‌کردن');
     expect(overallTrendFa(build([curUp]), build([prevUp]))).toBe('نسبت به جلسهٔ قبل ۶ واحد بالاتر');
-    expect(overallTrendFa(build([agedOf(64, 0)]), build([agedOf(70, 0)]))).toBe('نسبت به جلسهٔ قبل ۶ واحد پایین‌تر');
+    expect(overallTrendFa(build([agedOf(64, 0)]), build([agedOf(70, 0)])))
+      .toBe('جلسه‌ها در مرحلهٔ متفاوت یا بدون مرحلهٔ ثبت‌شده اجرا شده‌اند — مقایسهٔ عددی روند معنادار نیست؛ روند فقط بین دو جلسهٔ هم‌مرحله خوانده می‌شود.');
   });
 
   it('خط روند با پرچم مرحلهٔ دشوارتر — قالب دقیق و بدون رقم لاتین', () => {

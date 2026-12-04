@@ -51,9 +51,6 @@
 .play-skin--span .play-span__key--go { background: var(--span-glow); color: var(--span-night); border-color: var(--span-glow); }
 .play-skin--span .play-span__key--back { background: rgba(232, 111, 158, .32); border-color: var(--span-rose); }
 
-.play-skin--span .play-span__timer { background: rgba(245, 217, 168, .2); }
-.play-skin--span .play-span__timer > span { background: linear-gradient(to left, var(--span-rose), var(--span-rose-deep)); }
-
 .play-skin--span .play-span__lantern { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45)); }
 
 .play-skin--span .play-bubble { background: rgba(29, 20, 48, .94); color: #F5F0E5; }
@@ -63,4 +60,13 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .play-skin--span .play-span__stage { min-height: 88px; }
   .play-skin--span .play-span__bubble { width: 72px; height: 72px; font-size: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-skin--span .play-span__key,
+  .play-skin--span .play-span__bubble,
+  .play-skin--span .play-span__slot,
+  .play-skin--span .play-bubble,
+  .play-skin--span .play-progress__bar { transition: none; }
+  .play-skin--span .play-span__key:active { transform: none; }
 }

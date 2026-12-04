@@ -39,16 +39,23 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(isProtocolVersionSupported('خراب')).toBe(false);
   });
 
-  it('باند سنی: ۴–۶ و ۷–۱۲ — زیر کف با پرچم clamp؛ نوجوان ۱۳+ روی نردبان ۷–۱۲ بی‌کلمپ (P2-4)', () => {
+  it('باند سنی: ۴–۶ و ۷–۱۲ — زیر کف با پرچم clamp؛ نوجوان ۱۳+ روی نردبان ۷–۱۲ با پرچم خارج از باند (P2-3)؛ NaN/بی‌سن رفتار پیشین', () => {
     expect(bandForAge(4).band).toBe('4-6');
     expect(bandForAge(6).band).toBe('4-6');
     expect(bandForAge(7).band).toBe('7-12');
     expect(bandForAge(12).band).toBe('7-12');
-    expect(bandForAge(3)).toEqual({ band: '4-6', clamped: true });
-    expect(bandForAge(13)).toEqual({ band: '7-12', clamped: false });
+    expect(bandForAge(3)).toEqual({ band: '4-6', clamped: true, age_out_of_band: false });
+    expect(bandForAge(13)).toEqual({ band: '7-12', clamped: false, age_out_of_band: true });
+    expect(bandForAge(25)).toEqual({ band: '7-12', clamped: false, age_out_of_band: true });
     expect(bandForAge(15).clamped).toBe(false);
-    expect(bandForAge(null)).toEqual({ band: '7-12', clamped: false });
+    expect(bandForAge(12).age_out_of_band).toBe(false);
+    expect(bandForAge(NaN)).toEqual({ band: '7-12', clamped: false, age_out_of_band: false });
+    expect(bandForAge(null)).toEqual({ band: '7-12', clamped: false, age_out_of_band: false });
     expect(bandForAge(undefined).clamped).toBe(false);
+    const teen = protocolForAge('training', 14);
+    expect(teen.age_band).toBe('7-12');
+    expect(teen.age_clamped).toBe(false);
+    expect(teen.age_out_of_band).toBe(true);
   });
 
   it('هر پارامتر در هر (حالت×باند) مقدار + مبنا + وضعیت تأیید دارد — هیچ خانهٔ تهی', () => {
@@ -96,10 +103,11 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(a.behavior.adaptive).toBe(false);
   });
 
-  it('protocolForAge باند + پرچم clamp می‌دهد؛ snapshot فقط اعداد عملیاتی', () => {
+  it('protocolForAge باند + پرچم clamp و خارج‌از-باند می‌دهد؛ snapshot فقط اعداد عملیاتی', () => {
     const p = protocolForAge('training', 5);
     expect(p.age_band).toBe('4-6');
     expect(p.age_clamped).toBe(false);
+    expect(p.age_out_of_band).toBe(false);
     const snap = protocolSnapshotOf(p);
     expect(snap.params.response_window_go_ms).toBe(2000);
     expect(snap.behavior.star_basket).toBe(true);

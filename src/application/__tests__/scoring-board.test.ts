@@ -420,6 +420,26 @@ async function scoringToken(sub: string, secret = 'test-secret-1234567890'): Pro
   return `${data}.${sig}`;
 }
 
+// توکن نشست با sid — شبیه خروجی signSessionJwt در auth (برای مسیر کوکی cs_session)
+async function scoringSessionToken(
+  sub: string,
+  secret = 'test-secret-1234567890'
+): Promise<{ token: string; sid: string }> {
+  const enc = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const sid = `sid-${sub}-${Math.random().toString(36).slice(2, 10)}`;
+  const payload = { sub, sid, exp: Math.floor(Date.now() / 1000) + 3600 };
+  const data = `x.${enc(payload)}`;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = Buffer.from(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data))).toString('base64url');
+  return { token: `${data}.${sig}`, sid };
+}
+
 describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات + شکل تابلو', () => {
   let db: MockD1;
   let raw: InstanceType<typeof DatabaseSync>;
@@ -445,6 +465,9 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
       CREATE TABLE exercise_assignments (id TEXT PRIMARY KEY, exercise_id TEXT, assigned_by TEXT, status TEXT, created_at TEXT);
       CREATE TABLE intervention_paths (id TEXT PRIMARY KEY, student_id TEXT, target_key TEXT, template_key TEXT, created_by TEXT, deleted_at TEXT, created_at TEXT);
       CREATE TABLE case_events (id TEXT PRIMARY KEY, event_type_id TEXT, staff_id TEXT, status TEXT, created_at TEXT);
+      CREATE TABLE auth_sessions (
+        sid TEXT PRIMARY KEY, staff_id TEXT NOT NULL, issued_at TEXT NOT NULL, expires_at TEXT NOT NULL, revoked_at TEXT
+      );
     `);
     raw.prepare(`INSERT INTO staff (id, full_name, role, role_ext, active) VALUES (?,?,?,?,1)`).run('th1', 'سارا درمانگر', 'therapist', null);
     raw.prepare(`INSERT INTO staff (id, full_name, role, role_ext, active) VALUES (?,?,?,?,1)`).run('mg1', 'مدیر مرکز', 'manager', null);
@@ -585,5 +608,56 @@ describe('handleScoring (v2): explain فقط-مدیر + ضد-اسنپ‌شات +
       );
     }
     expect(JSON.stringify(body)).not.toContain('weight');
+  });
+
+  it('احراز کوکی‌محور (۱.۲۷.۱۲۸): board با کوکی سشن cs_session → ۲۰۰ — همان شکل پاسخ', async () => {
+    const { token, sid } = await scoringSessionToken('mg1');
+    raw.prepare(`INSERT INTO auth_sessions (sid, staff_id, issued_at, expires_at, revoked_at) VALUES (?,?,?,?,NULL)`)
+      .run(sid, 'mg1', new Date().toISOString(), new Date(Date.now() + 3600_000).toISOString());
+    const res = await handleScoring(
+      new Request(`http://center.test/api/scoring/board?period=all`, { headers: { cookie: `cs_session=${token}` } }),
+      { DB: db, AUTH_SECRET: SECRET }
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { data: { rows: unknown[] } };
+    expect(body.data.rows.length).toBe(2);
+  });
+
+  it('احراز کوکی‌محور: نشست باطل‌شده یا منقضی یا بی‌sid → ۴۰۱', async () => {
+    const revoked = await scoringSessionToken('mg1');
+    raw.prepare(`INSERT INTO auth_sessions (sid, staff_id, issued_at, expires_at, revoked_at) VALUES (?,?,?,?,?)`)
+      .run(revoked.sid, 'mg1', new Date().toISOString(), new Date(Date.now() + 3600_000).toISOString(), new Date().toISOString());
+    const revokedRes = await handleScoring(
+      new Request(`http://center.test/api/scoring/board`, { headers: { cookie: `cs_session=${revoked.token}` } }),
+      { DB: db, AUTH_SECRET: SECRET }
+    );
+    expect(revokedRes.status).toBe(401);
+
+    const expired = await scoringSessionToken('mg1');
+    raw.prepare(`INSERT INTO auth_sessions (sid, staff_id, issued_at, expires_at, revoked_at) VALUES (?,?,?,?,NULL)`)
+      .run(expired.sid, 'mg1', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z');
+    const expiredRes = await handleScoring(
+      new Request(`http://center.test/api/scoring/board`, { headers: { cookie: `cs_session=${expired.token}` } }),
+      { DB: db, AUTH_SECRET: SECRET }
+    );
+    expect(expiredRes.status).toBe(401);
+
+    const noSidToken = await scoringToken('mg1');
+    const noSidRes = await handleScoring(
+      new Request(`http://center.test/api/scoring/board`, { headers: { cookie: `cs_session=${noSidToken}` } }),
+      { DB: db, AUTH_SECRET: SECRET }
+    );
+    expect(noSidRes.status).toBe(401);
+  });
+
+  it('احراز کوکی‌محور: کوکی متعلق به کاربر دیگر (ناسازگاری sub) → ۴۰۱', async () => {
+    const alien = await scoringSessionToken('th1');
+    raw.prepare(`INSERT INTO auth_sessions (sid, staff_id, issued_at, expires_at, revoked_at) VALUES (?,?,?,?,NULL)`)
+      .run(alien.sid, 'mg1', new Date().toISOString(), new Date(Date.now() + 3600_000).toISOString());
+    const res = await handleScoring(
+      new Request(`http://center.test/api/scoring/board`, { headers: { cookie: `cs_session=${alien.token}` } }),
+      { DB: db, AUTH_SECRET: SECRET }
+    );
+    expect(res.status).toBe(401);
   });
 });
