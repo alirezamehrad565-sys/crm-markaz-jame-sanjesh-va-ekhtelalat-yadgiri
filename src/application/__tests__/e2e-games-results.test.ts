@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { tehranDayRange } from '@core/shared';
 import { createTestApp, Api, asRole, createStudent } from '../../test/harness';
 
 interface LinkBody { jti: string; token: string; url: string; expiresAt: string }
@@ -128,7 +129,9 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(row.purpose).toBe('training');
     expect(row.started_at).toBeNull();
     const ttlMs = new Date(group1.expires_at).getTime() - group1IssuedAt;
-    expect(Math.abs(ttlMs - 120 * 60 * 1000)).toBeLessThan(60 * 1000);
+    const endOfDayMs = Date.parse(tehranDayRange(todayYmd()).end);
+    const expectedTtlMs = Math.min(120 * 60 * 1000, endOfDayMs - group1IssuedAt);
+    expect(Math.abs(ttlMs - expectedTtlMs)).toBeLessThan(60 * 1000);
     const preResults = dataOf<ResultsBody>(await mgr.get(`/api/games/session-links/${group1.session_id}/results`));
     expect(preResults.items.length).toBe(2);
     expect(preResults.items.every((i) => i.attempt_count === 0 && i.stage === null)).toBe(true);
