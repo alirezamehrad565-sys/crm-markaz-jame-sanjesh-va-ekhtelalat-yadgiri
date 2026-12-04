@@ -127,13 +127,14 @@ git add -A && git commit && git push origin game/<kind>
 
 | بازی | شاخه | فاز (T/C/I/منتشر) | آخرین گیت سبز | نسخهٔ روی سایت | لینک تست کارفرما |
 |---|---|---|---|---|---|
+| **موج ۵ — پل نتیجهٔ arcade: «ترمز» سطح یک (پل نتیجه + نردبان سنی سه‌باندی + پوستهٔ کودک) با سه چرخهٔ کامل طراحی→توسعه→تست (۱.۲۷.۱۳۰)** | coordinator — main (گزارش: `docs/games/program/SESSION-LOG.fa.md` + `docs/games/arcade/stop-signal-fa/`) | **منتشر** | vitest ۳۷۲۹/۳۷۲۹ · e2e مرورگر ۸/۸ · qa صفر · smoke/csp/migrations-doc(۰۱۴۷)/route-registry ۴۴۸ سبز | 1.27.130 | `/arcade/stop-signal-fa/` + نتیجه در حالت جلسه و پروفایل |
 | **موج ۱ بازنویسی ماژول گیم — ترتیب RehaCom + حالت جلسهٔ تبلت + موتور نتایج + نردبان سنی (۱.۲۷.۱۲۸)** | coordinator — main (گزارش: `docs/games/reports/WAVE1-REPORT.md`) | **منتشر** | vitest ۳۶۳۸/۳۶۳۸ · e2e مرورگر ۸/۸ · qa صفر · کنتراست/ui-voice صفر · d1/route-registry سبز | 1.27.128 | بانک بازنویسی‌شده + تب «حالت جلسه» + هر ۱۰ بازی arcade با نردبان سنی |
 | **موج RehaCom/Captain's Log — دسته‌بندی + ۹ بازی arcade سطح صفر (۱.۲۷.۱۲۷)** | coordinator — main (گزارش: PIVOT §۸) | **منتشر** (سطح صفر؛ بدون بانک/تجویز) | vitest ۳۵۰۳/۳۵۰۳ · qa صفر · csp/smoke سبز · Playwright ۱۰/۱۰ | 1.27.127 | کارت‌های «فعالیت مستقل» زیر دسته‌های RehaCom در بانک بازی‌ها |
 | **موج ۰ — retire (0145)** | chore/retire-old-packages | **منتشر** ( stroop1@1.0.0 قطع؛ ۸ نسخهٔ منتشر فعلی سالم) | vitest ۳۵۰۱/۳۵۰۱ · qa صفر · d1-compat ۱۳ سبز | 1.27.125 | جدول کامل: `docs/games/retire-0145.md` |
 | schulte | game/schulte | T (e2e بازنویسی) | vitest 3458/3460 (2 flake quota) | — | — |
 | gonogo … numline | game/<kind> | T (پس از موج ۰ — همینجا شروع کن) | — | 1.27.125 | کارت بازی در سایت |
 
-نقطهٔ شروع بعدی: موج ۲ سند چرخش با موج ۱ اجرا شد (حالت جلسهٔ درمانگر روی 1.27.128)؛ گام بعدی موج ۵ (`arcade-bridge` پل نتیجه) و چرخهٔ T→C→I بازی‌های سطح دو (schulte و بقیهٔ §۵).
+نقطهٔ شروع بعدی: موج ۵ با بازی «ترمز» اجرا شد و الگوی پل نتیجه قطعی است (`design/ARCADE-BRIDGE-DESIGN.md`)؛ گام بعدی تعمیم پل به بقیهٔ arcadeها (عددخانه اول) و چرخهٔ T→C→I بازی‌های سطح دو (schulte و بقیهٔ §۵).
 
 ---
 

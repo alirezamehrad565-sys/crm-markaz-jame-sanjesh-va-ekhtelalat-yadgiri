@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.129";
+var APP_VERSION = "1.27.130";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -29098,6 +29098,15 @@ function createGamesService(deps) {
       const item = ordered[i];
       const arcade = sessionArcadeOf(item.ref);
       if (arcade) {
+        const bridgeToken = randomSecret();
+        const bridgeHash = await sha256Hex(bridgeToken);
+        const bridgeExpiresAt = isoOf(new Date(now().getTime() + SESSION_LINK_TTL_MINUTES * 6e4));
+        await db.execute(
+          `INSERT INTO arcade_bridge_tokens (token_hash, group_id, child_id, game_slug, activity_index, issued_by, expires_at)
+           VALUES (?,?,?,?,?,?,?)`,
+          [bridgeHash, groupId, input2.childId, item.ref, i, actor.staffId, bridgeExpiresAt]
+        );
+        const arcadeBase = `${SESSION_ARCADE_URL_PREFIX}${item.ref}/`;
         addresses.push({
           index: i,
           ref: item.ref,
@@ -29107,7 +29116,7 @@ function createGamesService(deps) {
           mission_id: null,
           session_id: null,
           token: null,
-          url: `${SESSION_ARCADE_URL_PREFIX}${item.ref}/`,
+          url: `${arcadeBase}${arcadeBase.includes("?") ? "&" : "?"}bridge=${bridgeToken}&ai=${i}`,
           expires_at: null,
           no_record: true
         });
@@ -29231,6 +29240,10 @@ function createGamesService(deps) {
       for (const q of queueClean) {
         const arcade = sessionArcadeOf(q.ref);
         if (arcade) {
+          const arcadeResultRow = await db.queryOne(
+            `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`,
+            [sessionId, q.ref]
+          );
           items.push({
             order: items.length,
             activity_index: items.length,
@@ -29239,11 +29252,12 @@ function createGamesService(deps) {
             ref: q.ref,
             title: arcade.titleFa,
             type: "arcade",
-            no_record: true,
+            no_record: !arcadeResultRow,
             state: null,
             attempt_count: 0,
             stage: null,
-            attempts: []
+            attempts: [],
+            result: arcadeResultRow ?? null
           });
           continue;
         }
@@ -29287,7 +29301,11 @@ function createGamesService(deps) {
       `SELECT mission_id FROM game_sessions WHERE session_group_id = ?`,
       [sessionId]
     );
-    if (sessions.length === 0) throw new NotFoundError("\u0646\u0634\u0633\u062A");
+    const bridgeTokens = await db.query(
+      `SELECT token_hash FROM arcade_bridge_tokens WHERE group_id = ? AND revoked_at IS NULL`,
+      [sessionId]
+    );
+    if (sessions.length === 0 && bridgeTokens.length === 0) throw new NotFoundError("\u0646\u0634\u0633\u062A");
     let revoked = 0;
     for (const chunk of inParamChunks(sessions.map((s) => s.mission_id))) {
       const res = await db.execute(
@@ -29295,6 +29313,13 @@ function createGamesService(deps) {
         [isoOf(now()), ...chunk]
       );
       revoked += typeof res?.meta?.changes === "number" ? res.meta.changes : 0;
+    }
+    if (bridgeTokens.length > 0) {
+      const bridgeRes = await db.execute(
+        `UPDATE arcade_bridge_tokens SET revoked_at = ? WHERE group_id = ? AND revoked_at IS NULL`,
+        [isoOf(now()), sessionId]
+      );
+      revoked += typeof bridgeRes?.meta?.changes === "number" ? bridgeRes.meta.changes : 0;
     }
     await audit.log({
       actorId: actor.staffId,
@@ -29306,6 +29331,76 @@ function createGamesService(deps) {
     return { ok: true, revoked };
   }
   __name(revokeSessionGroup, "revokeSessionGroup");
+  async function arcadeResultReport(token, payload) {
+    const clean = typeof token === "string" ? token.trim() : "";
+    if (clean === "" || clean.length > 256) throw new ValidationError("\u062A\u0648\u06A9\u0646 \u067E\u0644 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    const hash2 = await sha256Hex(clean);
+    const bridge = await db.queryOne(
+      `SELECT * FROM arcade_bridge_tokens WHERE token_hash = ?`,
+      [hash2]
+    );
+    if (!bridge) throw new NotFoundError("\u062A\u0648\u06A9\u0646 \u067E\u0644");
+    if (bridge.revoked_at) throw new ConflictError("\u062A\u0648\u06A9\u0646 \u067E\u0644 \u0628\u0627\u0637\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A");
+    const expiresMs = new Date(bridge.expires_at).getTime();
+    if (!Number.isFinite(expiresMs) || expiresMs <= now().getTime()) throw new ConflictError("\u062A\u0648\u06A9\u0646 \u067E\u0644 \u0645\u0646\u0642\u0636\u06CC \u0634\u062F\u0647 \u0627\u0633\u062A");
+    if (payload.game_slug !== bridge.game_slug) {
+      throw new ValidationError("\u0627\u0633\u0644\u0627\u06AF \u0628\u0627\u0632\u06CC \u0628\u0627\u0631\u0646\u0627\u0645\u0647 \u0628\u0627 \u0627\u0633\u0644\u0627\u06AF \u062A\u0648\u06A9\u0646 \u067E\u0644 \u0647\u0645\u200C\u062E\u0648\u0627\u0646 \u0646\u06CC\u0633\u062A");
+    }
+    const id = crypto.randomUUID();
+    const updatedAt = isoOf(now());
+    await db.execute(
+      `INSERT INTO arcade_results (id, group_id, child_id, game_slug, activity_index, end_state, duration_ms, score_raw, age_years, metrics_json, metrics_version, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(group_id, game_slug) DO UPDATE SET
+         end_state=excluded.end_state, duration_ms=excluded.duration_ms, score_raw=excluded.score_raw,
+         age_years=excluded.age_years, metrics_json=excluded.metrics_json, metrics_version=excluded.metrics_version,
+         activity_index=excluded.activity_index, updated_at=excluded.updated_at`,
+      [
+        id,
+        bridge.group_id,
+        bridge.child_id,
+        bridge.game_slug,
+        bridge.activity_index,
+        payload.end_state,
+        payload.duration_ms,
+        payload.score_raw,
+        payload.age_years,
+        JSON.stringify(payload.metrics),
+        "1",
+        updatedAt
+      ]
+    );
+    const saved = await db.queryOne(
+      `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`,
+      [bridge.group_id, bridge.game_slug]
+    );
+    if (!saved) throw new NotFoundError("\u0646\u062A\u06CC\u062C\u0647\u0654 arcade");
+    await audit.log({
+      actorId: bridge.issued_by,
+      action: "game_arcade_result_report",
+      resourceType: "game_arcade_result",
+      resourceId: saved.id,
+      changes: {
+        group_id: { from: null, to: bridge.group_id },
+        game_slug: { from: null, to: saved.game_slug },
+        end_state: { from: null, to: saved.end_state },
+        duration_ms: { from: null, to: saved.duration_ms }
+      }
+    });
+    return saved;
+  }
+  __name(arcadeResultReport, "arcadeResultReport");
+  async function arcadeResultsOfChild(childId) {
+    const clean = typeof childId === "string" ? childId.trim() : "";
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    return db.query(
+      `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 50`,
+      [clean]
+    );
+  }
+  __name(arcadeResultsOfChild, "arcadeResultsOfChild");
   async function computeSessionSummary(input2, actor) {
     const ids = Array.isArray(input2.sessionIds) ? input2.sessionIds.map((x) => String(x).trim()).filter((x) => x !== "") : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F4 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
@@ -29443,7 +29538,9 @@ function createGamesService(deps) {
     createSessionGroup,
     sessionGroupResults,
     revokeSessionGroup,
-    computeSessionSummary
+    computeSessionSummary,
+    arcadeResultReport,
+    arcadeResultsOfChild
   };
 }
 __name(createGamesService, "createGamesService");
@@ -29786,6 +29883,48 @@ function sessionItemRefOf(v) {
 __name(sessionItemRefOf, "sessionItemRefOf");
 var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
 var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
+var ArcadeResultMetricsSchema = external_exports.object({
+  ssrt_ms: external_exports.number().int().nullable(),
+  ssrt_valid: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
+  stop_rate: external_exports.number().min(0).max(1),
+  go_count: external_exports.number().int().min(0),
+  stop_count: external_exports.number().int().min(0),
+  final_ssd_ms: external_exports.number().int().min(50).max(1e3),
+  median_go_rt_ms: external_exports.number().int().nullable(),
+  stars: external_exports.number().int().min(0).max(3),
+  passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)])
+});
+var ArcadeCompletedMetricKeys = [
+  "ssrt_ms",
+  "ssrt_valid",
+  "stop_rate",
+  "go_count",
+  "stop_count",
+  "final_ssd_ms",
+  "median_go_rt_ms",
+  "stars",
+  "passed"
+];
+var ArcadeResultReportSchema = external_exports.object({
+  schema_version: external_exports.literal(1),
+  game_slug: external_exports.string().trim().min(1).max(64),
+  level_index: external_exports.number().int().min(1).max(16).nullable(),
+  end_state: external_exports.enum(["completed", "abandoned"]),
+  score_raw: external_exports.number().int().min(0).max(3).nullable(),
+  age_years: external_exports.number().int().min(3).max(15).nullable(),
+  duration_ms: external_exports.number().int().min(0).max(36e5),
+  metrics: ArcadeResultMetricsSchema.partial()
+}).superRefine((v, ctx) => {
+  if (v.end_state !== "completed") return;
+  if (v.level_index === null) {
+    ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+  }
+  for (const key of ArcadeCompletedMetricKeys) {
+    if (v.metrics[key] === void 0) {
+      ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+    }
+  }
+});
 var SessionLinkCreateSchema = external_exports.object({
   child_id: external_exports.string().trim().min(1).max(64),
   items: external_exports.array(SessionLinkItemSchema).min(2).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
@@ -30049,6 +30188,10 @@ function registerGamesRoutes(app, service) {
     }
     return c.json({ data: report }, 200);
   });
+  app.get("/api/games/children/:childId/arcade-results", requireRole("manager", "therapist", "secretary"), async (c) => {
+    const rows = await service.arcadeResultsOfChild(c.req.param("childId"));
+    return c.json({ data: rows }, 200, { "Cache-Control": "no-store" });
+  });
 }
 __name(registerGamesRoutes, "registerGamesRoutes");
 function registerGamesPublicRoutes(app, service) {
@@ -30150,6 +30293,14 @@ function registerGamesPublicRoutes(app, service) {
   app.post("/api/m/:token/confirm", async (c) => {
     try {
       return c.json({ data: await service.confirm(c.req.param("token")) }, 200, jsonHeaders);
+    } catch (err) {
+      return publicError(c, err);
+    }
+  });
+  app.post("/api/arcade/:token/results", async (c) => {
+    try {
+      const body = ArcadeResultReportSchema.parse(await c.req.json());
+      return c.json({ data: await service.arcadeResultReport(c.req.param("token"), body) }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);
     }

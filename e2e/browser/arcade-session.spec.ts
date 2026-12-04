@@ -86,15 +86,32 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
 
     const search = page.locator('input[aria-label="جست‌وجوی دانش‌آموز"]');
     await expect(search).toBeVisible({ timeout: 15_000 });
+
+    // قرارداد تازهٔ دکمهٔ شروع (public/assets/js/views/session-mode.js:726 — startBtn.disabled = !state.childId،
+    // پین‌شده در src/__tests__/front-session-mode.test.ts:135-140): نمای اسلات‌ها با ورود عمیق و
+    // بدون انتخاب دانش‌آموز، دکمهٔ شروع باید غیرفعال باشد.
+    await page.goto('/#/games?session=1&s=slots');
+    const startBtn = page.locator('.gmk-sess__start');
+    await expect(startBtn).toBeVisible({ timeout: 15_000 });
+    await expect(startBtn).toBeDisabled();
+    await expect(page.locator('.gmk-sess__footer')).toContainText('دانش‌آموز: —');
+
+    await page.locator('.gmk-sess__head').getByRole('button', { name: 'تغییر دانش‌آموز' }).click();
+    await expect(search).toBeVisible({ timeout: 15_000 });
     await search.fill('امیر');
     const studentRow = page.locator('.gmk-sess__student').first();
     await expect(studentRow).toBeVisible({ timeout: 15_000 });
     await expect(studentRow).toContainText('امیر رضایی');
     await studentRow.click();
 
-    const startBtn = page.locator('.gmk-sess__start');
-    await expect(startBtn).toBeVisible({ timeout: 15_000 });
-    await expect(startBtn).toBeDisabled();
+    // پس از انتخاب دانش‌آموز، childId ست شده و دکمهٔ شروع حتی با صف خالی فعالی است؛
+    // پیش از نخستین تلاشِ شروع فقط پیام راهنما می‌آید.
+    await expect(startBtn).toBeEnabled();
+    await expect(page.locator('.gmk-sess__validate')).toContainText('برای شروع، دست‌کم دو فعالیت به خط جلسه اضافه کنید.');
+    await expect(page.locator('.gmk-sess__footer')).toContainText('امیر رضایی');
+
+    // تلاش شروع با صف خالی تنها پیام خطای قرمز خام را آشکار می‌کند (startAttempted) — هیچ POST رخ نمی‌دهد.
+    await startBtn.click();
     await expect(page.locator('.gmk-sess__validate')).toContainText('حداقل دو فعالیت لازم است');
 
     await page.locator('.gmk-sess__suggest').click();
@@ -117,7 +134,8 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     expect(postBody?.items?.every((it) => typeof it.slot === 'string' && typeof it.order === 'number')).toBe(true);
 
     const frame = page.locator('iframe.gmk-sess__frame');
-    await expect(frame).toHaveAttribute('src', '/arcade/alertness-fa/', { timeout: 15_000 });
+    // قرارداد تازهٔ seq (service.ts:1889): هر فعالیت url مستقل با توکن پل اختصاصی — /arcade/<slug>/?bridge=<64hex>&ai=<i>
+    await expect(frame).toHaveAttribute('src', /^\/arcade\/alertness-fa\/\?bridge=[0-9a-f]{64}&ai=0$/, { timeout: 15_000 });
     await expect(page.frameLocator('iframe.gmk-sess__frame').locator('#screen-open')).toBeVisible({ timeout: 15_000 });
     await expect(page.url()).toMatch(/s=run&sid=[0-9a-f-]{36}&i=0/);
     const live = await page.evaluate(() => JSON.parse(sessionStorage.getItem('gmk_session_live') ?? 'null') as { session_id?: string; seq?: unknown[] } | null);
@@ -129,12 +147,12 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     await expect(page.locator('.gmk-sess__dot')).toHaveCount(3);
 
     await page.locator('.gmk-sess__next').click();
-    await expect(frame).toHaveAttribute('src', '/arcade/memory-match-fa/', { timeout: 15_000 });
+    await expect(frame).toHaveAttribute('src', /^\/arcade\/memory-match-fa\/\?bridge=[0-9a-f]{64}&ai=1$/, { timeout: 15_000 });
     await page.locator('.gmk-sess__handle').click();
     await expect(page.locator('.gmk-sess__now')).toContainText('فعالیت ۲ از ۳');
 
     await page.locator('.gmk-sess__next').click();
-    await expect(frame).toHaveAttribute('src', '/arcade/pursuit-rotor-fa/', { timeout: 15_000 });
+    await expect(frame).toHaveAttribute('src', /^\/arcade\/pursuit-rotor-fa\/\?bridge=[0-9a-f]{64}&ai=2$/, { timeout: 15_000 });
     await page.locator('.gmk-sess__handle').click();
     await expect(page.locator('.gmk-sess__now')).toContainText('فعالیت ۳ از ۳');
     await expect(page.locator('.gmk-sess__next')).toBeHidden();
@@ -148,10 +166,15 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     const cards = page.locator('.gmk-sess__sumcard');
     await expect(cards).toHaveCount(3);
     await expect(page.locator('.gmk-sess__sumcard--noreg')).toHaveCount(3);
+    // قرارداد نتیجهٔ arcade (arcadeResultLineOf(title, r) ?? «بدون ثبت نتیجه — فقط اجرا»):
+    // در این جریان هیچ بازی تا انتها اجرا نشده و سرور ردیف نتیجه نمی‌دهد → شاخهٔ «بدون نتیجه» پین می‌شود.
+    const cardTitles = ['چراغ واکنش', 'جفت‌یاب چهره‌ها', 'دنبال‌رو'];
     for (let i = 0; i < 3; i += 1) {
+      await expect(cards.nth(i)).toContainText(cardTitles[i]);
       await expect(cards.nth(i)).toContainText('فعالیت مستقل');
       await expect(cards.nth(i)).toContainText('بدون ثبت نتیجه — فقط اجرا');
     }
+    await expect(page.locator('.gmk-sess__sumhead')).toContainText('مجموع ستاره‌های این جلسه: ۰');
     await expect(page.url()).toMatch(/s=summary&sid=[0-9a-f-]{36}/);
   });
 

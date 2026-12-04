@@ -3,7 +3,7 @@ import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
 import { PUBLIC_PAGE_CSP, EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
-import type { GamesService } from './types';
+import type { ArcadeResultReportPayload, GamesService } from './types';
 import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv } from './report';
 
@@ -118,6 +118,44 @@ export const SessionQueueItemSchema = SessionLinkItemSchema
   .transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
 
 export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(4);
+
+const ArcadeResultMetricsSchema = z.object({
+  ssrt_ms: z.number().int().nullable(),
+  ssrt_valid: z.union([z.literal(0), z.literal(1)]),
+  stop_rate: z.number().min(0).max(1),
+  go_count: z.number().int().min(0),
+  stop_count: z.number().int().min(0),
+  final_ssd_ms: z.number().int().min(50).max(1000),
+  median_go_rt_ms: z.number().int().nullable(),
+  stars: z.number().int().min(0).max(3),
+  passed: z.union([z.literal(0), z.literal(1)])
+});
+
+const ArcadeCompletedMetricKeys = [
+  'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count',
+  'final_ssd_ms', 'median_go_rt_ms', 'stars', 'passed'
+] as const;
+
+export const ArcadeResultReportSchema = z.object({
+  schema_version: z.literal(1),
+  game_slug: z.string().trim().min(1).max(64),
+  level_index: z.number().int().min(1).max(16).nullable(),
+  end_state: z.enum(['completed', 'abandoned']),
+  score_raw: z.number().int().min(0).max(3).nullable(),
+  age_years: z.number().int().min(3).max(15).nullable(),
+  duration_ms: z.number().int().min(0).max(3_600_000),
+  metrics: ArcadeResultMetricsSchema.partial()
+}).superRefine((v, ctx) => {
+  if (v.end_state !== 'completed') return;
+  if (v.level_index === null) {
+    ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+  }
+  for (const key of ArcadeCompletedMetricKeys) {
+    if (v.metrics[key] === undefined) {
+      ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+    }
+  }
+});
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
@@ -400,6 +438,11 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     }
     return c.json({ data: report }, 200);
   });
+
+  app.get('/api/games/children/:childId/arcade-results', requireRole('manager', 'therapist', 'secretary'), async (c) => {
+    const rows = await service.arcadeResultsOfChild(c.req.param('childId'));
+    return c.json({ data: rows }, 200, { 'Cache-Control': 'no-store' });
+  });
 }
 
 export function registerGamesPublicRoutes(app: AppHono, service: GamesService): void {
@@ -514,6 +557,16 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
   app.post('/api/m/:token/confirm', async (c) => {
     try {
       return c.json({ data: await service.confirm(c.req.param('token')) }, 200, jsonHeaders);
+    } catch (err) {
+      return publicError(c, err);
+    }
+  });
+
+  app.post('/api/arcade/:token/results', async (c) => {
+    try {
+      const body = ArcadeResultReportSchema.parse(await c.req.json<unknown>());
+      // شاخهٔ abandoned حداقلی است؛ سرویس metrics را فقط serialize می‌کند و ستون‌های جدول nullable هستند
+      return c.json({ data: await service.arcadeResultReport(c.req.param('token'), body as ArcadeResultReportPayload) }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);
     }

@@ -543,6 +543,31 @@ function matchResult(item, index, results) {
   return results.find((r) => r?.ref === item.ref) ?? null;
 }
 
+function arcadeMetricsOf(r) {
+  const raw = r?.result?.metrics_json ?? r?.metrics_json ?? null;
+  if (raw && typeof raw === 'object') return raw;
+  if (typeof raw !== 'string' || raw === '') return null;
+  try {
+    const m = JSON.parse(raw);
+    return m && typeof m === 'object' && !Array.isArray(m) ? m : null;
+  } catch {
+    return null;
+  }
+}
+
+function arcadeResultLineOf(title, r) {
+  const end = r?.result?.end_state;
+  if (end === 'abandoned') return `${title} — ناتمام؛ در این جلسه فقط اجرا شد`;
+  if (end !== 'completed') return null;
+  const m = arcadeMetricsOf(r);
+  if (!m) return null;
+  const parts = [];
+  if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
+  if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
+  if (Number.isInteger(m.stars)) parts.push(`ستاره‌ها ${fa(m.stars)} از ۳`);
+  return `${title} — ${parts.join(' · ')}`;
+}
+
 function starsRow(stars) {
   const out = [];
   for (let i = 0; i < 3; i += 1) {
@@ -1163,7 +1188,7 @@ async function renderSummary(container, sid) {
     if (!isArcade && typeof stars === 'number') totalStars += stars;
     const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];
     if (isArcade) {
-      meta.push(el('span', {}, 'بدون ثبت نتیجه — فقط اجرا'));
+      meta.push(el('span', {}, arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'));
     } else if (typeof stars === 'number') {
       meta.push(el('span', { class: 'gmk-sess__sumstars' },
         ...starsRow(stars),
@@ -1274,5 +1299,5 @@ export async function renderSessionMode(container, opts = {}) {
   renderStudents(container);
 }
 
-export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor };
+export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf };
 export { ageYearsOf, bandOfAge };

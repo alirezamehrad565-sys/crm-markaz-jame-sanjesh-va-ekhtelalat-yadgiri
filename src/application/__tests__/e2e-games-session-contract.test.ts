@@ -108,7 +108,10 @@ describe('قرارداد دو سرِ نشست چندفعالیتی: اسلات �
     const group = dataOf<GroupBody>(res);
     expect(group.seq.map((a) => a.ref)).toEqual(['alertness-fa', 'ses_gng1']);
     const arcadeAddr = group.seq[0];
-    expect(arcadeAddr).toMatchObject({ type: 'arcade', no_record: true, url: '/arcade/alertness-fa/', token: null, session_id: null, mission_id: null, slot: 0, order: 0 });
+    expect(arcadeAddr).toMatchObject({ type: 'arcade', no_record: true, token: null, session_id: null, mission_id: null, slot: 0, order: 0 });
+    expect(arcadeAddr.url.startsWith('/arcade/alertness-fa/')).toBe(true);
+    expect(arcadeAddr.url).toContain('?bridge=');
+    expect(arcadeAddr.url).toMatch(/&ai=0$/);
     const pkgAddr = group.seq[1];
     expect(pkgAddr.type).toBe('pkg');
     expect(pkgAddr.no_record).toBe(false);

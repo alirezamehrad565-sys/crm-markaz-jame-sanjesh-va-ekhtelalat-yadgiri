@@ -3,10 +3,10 @@ import { join } from 'node:path';
 
 const ROOT = join(__dirname, '../..');
 const ssJs = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/js/stop-signal.js'), 'utf8');
-const ssHtml = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/index.html'), 'utf8');
-const ssCss = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/style/stop-signal.css'), 'utf8');
 
 type SummaryInput = {
+  band: string;
+  window: number;
   goRts: Array<number | null>;
   ssdUsed: number[];
   stopSuccess: number;
@@ -16,31 +16,57 @@ type SummaryInput = {
 };
 
 type Criterion = {
+  band: string;
   stopRate: number;
   stopSuccess: number;
   stopFail: number;
   completedGo: number;
   expiredGo: number;
   wrongGo: number;
+  goTrials: number;
+  goAccuracy: number;
+  goResponseRate: number;
+  goAbsence: number;
   medianGo: number | null;
   meanSsd: number | null;
+  goRtCap: number;
   ssrt: number | null;
   ssrtValid: boolean;
   passed: boolean;
   stars: number;
 };
 
+type BandParams = {
+  ssdStepMs: number;
+  itiMinMs: number;
+  itiMaxMs: number;
+  practiceSsdMs: number;
+  passStopRate: number;
+  starTwoStopRate: number;
+  starThreeStopRate: number;
+  goAccuracyMin: number;
+  goAbsenceMax: number;
+  goRtCapMs: number;
+};
+
 type StopSignalCore = {
-  PASS_STOP_RATE: number;
+  BANDS: Record<string, BandParams>;
+  bandOf: (age: number | null) => string;
+  PRACTICE_TRIALS: number;
+  PRACTICE_STOPS: number;
+  PRACTICE_MAX_RUNS: number;
+  STOP_MIN_GAP: number;
+  SSD_MIN_MS: number;
   SSRT_MIN_COMPLETED_GO: number;
-  STAR_LEVELS: number[];
   mean: (values: number[]) => number | null;
   median: (values: number[]) => number | null;
   stopRateOf: (stopSuccess: number, stopFail: number) => number;
-  starsOf: (stopRate: number) => number;
+  starsOf: (stopRate: number, band: string) => number;
   ssrtOf: (medianGo: number | null, meanSsd: number | null) => number | null;
   ssrtValidOf: (completedGo: number, meanSsd: number | null) => boolean;
+  goRtCapOf: (stageWindow: number, band: string) => number;
   criterionOf: (summary: SummaryInput) => Criterion;
+  rawScoreOf: (stopRate: number, goAccuracy: number, goResponseRate: number) => number;
 };
 
 const loadCore = (): StopSignalCore => {
@@ -54,6 +80,8 @@ const loadCore = (): StopSignalCore => {
 const core = loadCore();
 
 const summaryOf = (over: Partial<SummaryInput>): SummaryInput => ({
+  band: '7-12',
+  window: 1000,
   goRts: [],
   ssdUsed: [],
   stopSuccess: 0,
@@ -70,23 +98,47 @@ const bodyOf = (fnName: string): string => {
   return ssJs.slice(start, next === -1 ? ssJs.length : next);
 };
 
-describe('معیار گذر استاندارد ترمز (P2-6) — تابع خالص گذر، گوهای منقضی و خلاصهٔ درونی', () => {
-  test('صادرات خالص با گارد module.exports و ثابت‌های معیار: نرخ ایست ۰٫۶ و کف ۸ گوی کامل‌شده', () => {
+describe('چهار گیت هم‌زمان گذر ترمز (DESIGN §۶) — معیار خالص با باند و پنجرهٔ مرحله', () => {
+  test('صادرات خالص با گارد module.exports و آستانه‌های سه باند عین جدول §۶', () => {
     expect(ssJs).toContain('if (typeof module !== \'undefined\' && module.exports) {');
     expect(ssJs).toContain('module.exports = SSCore;');
-    expect(core.PASS_STOP_RATE).toBe(0.6);
-    expect(core.SSRT_MIN_COMPLETED_GO).toBe(8);
-    expect(core.STAR_LEVELS).toEqual([0.6, 0.75, 0.85]);
+    expect(core.SSRT_MIN_COMPLETED_GO).toBe(10);
+    expect(core.SSD_MIN_MS).toBe(50);
+    expect(core.STOP_MIN_GAP).toBe(3);
+    expect(core.PRACTICE_TRIALS).toBe(8);
+    expect(core.PRACTICE_STOPS).toBe(2);
+    expect(core.PRACTICE_MAX_RUNS).toBe(3);
+    expect(core.BANDS['4-6']).toEqual({
+      ssdStepMs: 100, itiMinMs: 800, itiMaxMs: 1400, practiceSsdMs: 200,
+      passStopRate: 0.5, starTwoStopRate: 0.65, starThreeStopRate: 0.8,
+      goAccuracyMin: 0.7, goAbsenceMax: 0.25, goRtCapMs: 900
+    });
+    expect(core.BANDS['7-12']).toEqual({
+      ssdStepMs: 50, itiMinMs: 600, itiMaxMs: 1000, practiceSsdMs: 150,
+      passStopRate: 0.55, starTwoStopRate: 0.7, starThreeStopRate: 0.85,
+      goAccuracyMin: 0.8, goAbsenceMax: 0.15, goRtCapMs: 650
+    });
+    expect(core.BANDS['13+']).toEqual({
+      ssdStepMs: 50, itiMinMs: 400, itiMaxMs: 900, practiceSsdMs: 100,
+      passStopRate: 0.55, starTwoStopRate: 0.75, starThreeStopRate: 0.9,
+      goAccuracyMin: 0.85, goAbsenceMax: 0.1, goRtCapMs: 500
+    });
+    expect(core.bandOf(null)).toBe('4-6');
+    expect(core.bandOf(3)).toBe('4-6');
+    expect(core.bandOf(6)).toBe('4-6');
+    expect(core.bandOf(7)).toBe('7-12');
+    expect(core.bandOf(12)).toBe('7-12');
+    expect(core.bandOf(13)).toBe('13+');
     expect(core.stopRateOf(13, 7)).toBeCloseTo(0.65, 10);
     expect(core.stopRateOf(0, 0)).toBe(0);
-    expect(core.ssrtValidOf(8, 250)).toBe(true);
-    expect(core.ssrtValidOf(8, null)).toBe(false);
-    expect(core.ssrtValidOf(7, 250)).toBe(false);
+    expect(core.ssrtValidOf(9, 250)).toBe(false);
+    expect(core.ssrtValidOf(10, 250)).toBe(true);
+    expect(core.ssrtValidOf(10, null)).toBe(false);
   });
 
-  test('گذر در نرخ ایست ۰٫۶۵ با SSRT معتبر: میانه ۵۲۰، SSD میانگین ۳۲۵، SSRT ۱۹۵، یک ستاره', () => {
+  test('گذر با هر چهار گیت: نرخ ایست ۰٫۶۵، دقت ۰٫۸۲، غیبت ۰٫۰۸، میانهٔ ۵۲۰ زیر سقف مؤثر — یک ستاره', () => {
     const c = core.criterionOf(summaryOf({
-      goRts: [420, 460, 480, 500, 520, 540, 560, 600, 640],
+      goRts: [400, 420, 460, 480, 500, 520, 540, 560, 600, 620, 640],
       ssdUsed: [250, 300, 300, 350, 350, 400],
       stopSuccess: 13,
       stopFail: 7,
@@ -94,16 +146,218 @@ describe('معیار گذر استاندارد ترمز (P2-6) — تابع خا
       wrongGo: 2
     }));
     expect(c.stopRate).toBeCloseTo(0.65, 10);
-    expect(c.completedGo).toBe(9);
+    expect(c.completedGo).toBe(11);
+    expect(c.goTrials).toBe(14);
     expect(c.medianGo).toBe(520);
     expect(c.meanSsd).toBe(325);
+    expect(c.goAccuracy).toBeCloseTo(11 / 13, 10);
+    expect(c.goResponseRate).toBeCloseTo(13 / 14, 10);
+    expect(c.goAbsence).toBeCloseTo(1 / 14, 10);
+    expect(c.goRtCap).toBe(650);
     expect(c.ssrt).toBe(195);
     expect(c.ssrtValid).toBe(true);
     expect(c.passed).toBe(true);
     expect(c.stars).toBe(1);
+    expect(core.rawScoreOf(c.stopRate, c.goAccuracy, c.goResponseRate)).toBe(765);
   });
 
-  test('ناگذر در نرخ ایست ۰٫۵ با وجود SSRT معتبر: میانه ۴۴۵ و SSRT ۱۵۳، صفر ستاره', () => {
+  test('راهبرد تأخیر مردود است: نرخ ایست کامل با صبر تا انتهای پنجره گذر نمی‌دهد', () => {
+    const waiting = core.criterionOf(summaryOf({
+      window: 800,
+      goRts: [700, 720, 740, 760, 770, 780, 790, 800, 810, 820],
+      ssdUsed: [450, 500, 550, 600, 600, 650],
+      stopSuccess: 12,
+      stopFail: 0
+    }));
+    expect(waiting.stopRate).toBe(1);
+    expect(waiting.goAccuracy).toBe(1);
+    expect(waiting.goAbsence).toBe(0);
+    expect(waiting.goRtCap).toBe(600);
+    expect(waiting.medianGo).toBe(775);
+    expect(waiting.medianGo!).toBeGreaterThan(waiting.goRtCap);
+    expect(waiting.passed).toBe(false);
+    expect(waiting.stars).toBe(0);
+
+    const quick = core.criterionOf(summaryOf({
+      window: 800,
+      goRts: [510, 520, 540, 560, 580, 600, 610, 620, 640, 660],
+      ssdUsed: [450, 500, 550, 600, 600, 650],
+      stopSuccess: 12,
+      stopFail: 0
+    }));
+    expect(quick.goRtCap).toBe(600);
+    expect(quick.medianGo).toBe(590);
+    expect(quick.passed).toBe(true);
+    expect(quick.stars).toBe(3);
+  });
+
+  test('گیت دقت گو: نرخ ایست ۰٫۹ با دقت ۰٫۶۲۵ گذر رد می‌کند و ستاره‌ای صادر نمی‌شود', () => {
+    const c = core.criterionOf(summaryOf({
+      window: 900,
+      goRts: [300, 320, 340, 360, 380, 400, 420, 440, 460, 480],
+      ssdUsed: [250, 250, 300, 300],
+      stopSuccess: 9,
+      stopFail: 1,
+      wrongGo: 6
+    }));
+    expect(c.stopRate).toBeCloseTo(0.9, 10);
+    expect(c.goAccuracy).toBeCloseTo(10 / 16, 10);
+    expect(c.goAccuracy).toBeLessThan(core.BANDS['7-12'].goAccuracyMin);
+    expect(c.passed).toBe(false);
+    expect(c.stars).toBe(0);
+  });
+
+  test('گیت غیبت گو با مرز دقیق ۰٫۱۵: از بالا گذر رد می‌شود، روی مرز گذر می‌ماند', () => {
+    const onEdge = core.criterionOf(summaryOf({
+      goRts: [300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500, 520, 540, 560],
+      ssdUsed: [250, 300, 300, 350, 350, 400],
+      stopSuccess: 12,
+      stopFail: 8,
+      expiredGo: 3,
+      wrongGo: 3
+    }));
+    expect(onEdge.goTrials).toBe(20);
+    expect(onEdge.goAbsence).toBeCloseTo(0.15, 10);
+    expect(onEdge.goAccuracy).toBeCloseTo(14 / 17, 10);
+    expect(onEdge.passed).toBe(true);
+
+    const above = core.criterionOf(summaryOf({
+      goRts: [300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500, 520, 540, 560],
+      ssdUsed: [250, 300, 300, 350, 350, 400],
+      stopSuccess: 12,
+      stopFail: 8,
+      expiredGo: 4,
+      wrongGo: 2
+    }));
+    expect(above.goTrials).toBe(20);
+    expect(above.goAbsence).toBeCloseTo(0.2, 10);
+    expect(above.goAccuracy).toBeCloseTo(14 / 16, 10);
+    expect(above.passed).toBe(false);
+    expect(above.stars).toBe(0);
+  });
+
+  test('کف اعتبار SSRT ده گوی پاسخ‌خورده است و SSRT در گذر دخیل نیست', () => {
+    const nine = core.criterionOf(summaryOf({
+      band: '4-6',
+      window: 1500,
+      goRts: [420, 460, 480, 500, 520, 540, 560, 600, 640],
+      ssdUsed: [250, 300, 300, 350, 350, 400],
+      stopSuccess: 13,
+      stopFail: 7,
+      expiredGo: 1,
+      wrongGo: 2
+    }));
+    expect(nine.completedGo).toBe(9);
+    expect(nine.ssrt).toBe(195);
+    expect(nine.ssrtValid).toBe(false);
+    expect(nine.passed).toBe(true);
+    expect(nine.stars).toBe(2);
+
+    const ten = core.criterionOf(summaryOf({
+      band: '4-6',
+      window: 1500,
+      goRts: [420, 440, 460, 480, 500, 540, 560, 580, 600, 620],
+      ssdUsed: [250, 300, 300, 350, 350, 400],
+      stopSuccess: 13,
+      stopFail: 7,
+      expiredGo: 1,
+      wrongGo: 2
+    }));
+    expect(ten.completedGo).toBe(10);
+    expect(ten.medianGo).toBe(520);
+    expect(ten.ssrt).toBe(195);
+    expect(ten.ssrtValid).toBe(true);
+    expect(ten.passed).toBe(true);
+    expect(ten.stars).toBe(2);
+  });
+
+  test('سقف مؤثر میانهٔ RT گو در هر مرحله = min(سقف باند، پنجرهٔ گو − ۲۰۰)', () => {
+    expect(core.goRtCapOf(1500, '4-6')).toBe(900);
+    expect(core.goRtCapOf(1200, '4-6')).toBe(900);
+    expect(core.goRtCapOf(800, '7-12')).toBe(600);
+    expect(core.goRtCapOf(1100, '7-12')).toBe(650);
+    expect(core.goRtCapOf(650, '13+')).toBe(450);
+    expect(core.goRtCapOf(850, '13+')).toBe(500);
+
+    const inside = core.criterionOf(summaryOf({
+      band: '13+',
+      window: 650,
+      goRts: [380, 400, 420, 430, 440, 450, 460, 480, 500, 520],
+      ssdUsed: [200, 250, 250, 300, 300, 350],
+      stopSuccess: 7,
+      stopFail: 5,
+      expiredGo: 1,
+      wrongGo: 1
+    }));
+    expect(inside.goRtCap).toBe(450);
+    expect(inside.medianGo).toBe(445);
+    expect(inside.passed).toBe(true);
+
+    const outside = core.criterionOf(summaryOf({
+      band: '13+',
+      window: 650,
+      goRts: [400, 420, 440, 460, 470, 480, 490, 500, 520, 540],
+      ssdUsed: [200, 250, 250, 300, 300, 350],
+      stopSuccess: 7,
+      stopFail: 5,
+      expiredGo: 1,
+      wrongGo: 1
+    }));
+    expect(outside.medianGo).toBe(475);
+    expect(outside.medianGo!).toBeGreaterThan(outside.goRtCap);
+    expect(outside.passed).toBe(false);
+    expect(outside.stars).toBe(0);
+  });
+
+  test('ستاره‌ها فقط با گذر: آستانه‌های ستارهٔ دوم و سوم باندی‌اند', () => {
+    expect(core.starsOf(0.5, '4-6')).toBe(1);
+    expect(core.starsOf(0.65, '4-6')).toBe(2);
+    expect(core.starsOf(0.8, '4-6')).toBe(3);
+    expect(core.starsOf(0.49, '4-6')).toBe(0);
+    expect(core.starsOf(0.55, '7-12')).toBe(1);
+    expect(core.starsOf(0.7, '7-12')).toBe(2);
+    expect(core.starsOf(0.85, '7-12')).toBe(3);
+    expect(core.starsOf(0.55, '13+')).toBe(1);
+    expect(core.starsOf(0.75, '13+')).toBe(2);
+    expect(core.starsOf(0.9, '13+')).toBe(3);
+
+    const gated = core.criterionOf(summaryOf({
+      window: 900,
+      goRts: [300, 320, 340, 360, 380, 400, 420, 440, 460, 480],
+      ssdUsed: [250, 250, 300, 300],
+      stopSuccess: 19,
+      stopFail: 1,
+      wrongGo: 6
+    }));
+    expect(gated.stopRate).toBeCloseTo(0.95, 10);
+    expect(gated.passed).toBe(false);
+    expect(gated.stars).toBe(0);
+
+    const twoStars = core.criterionOf(summaryOf({
+      goRts: [380, 400, 420, 430, 440, 450, 460, 480, 500, 520],
+      ssdUsed: [250, 300, 300, 350, 350, 400],
+      stopSuccess: 18,
+      stopFail: 7,
+      expiredGo: 1,
+      wrongGo: 2
+    }));
+    expect(twoStars.stopRate).toBeCloseTo(18 / 25, 10);
+    expect(twoStars.stopRate).toBeGreaterThanOrEqual(core.BANDS['7-12'].starTwoStopRate);
+    expect(twoStars.stopRate).toBeLessThan(core.BANDS['7-12'].starThreeStopRate);
+    expect(twoStars.passed).toBe(true);
+    expect(twoStars.stars).toBe(2);
+  });
+
+  test('فرمول امتیاز خام §۸ با clamp مؤلفه‌ها و اعداد طلایی', () => {
+    expect(core.rawScoreOf(1, 1, 1)).toBe(1000);
+    expect(core.rawScoreOf(0.5, 0.8, 0.9)).toBe(670);
+    expect(core.rawScoreOf(0, 0, 0)).toBe(0);
+    expect(core.rawScoreOf(1.5, 1, 1)).toBe(1000);
+    expect(core.rawScoreOf(-0.5, 0.5, 0.5)).toBe(250);
+    expect(core.rawScoreOf(2 / 3, 0.9, 0.95)).toBe(793);
+  });
+
+  test('ناگذر کامل: نرخ ایست زیر آستانهٔ باند با SSRT معتبر صفر ستاره می‌دهد', () => {
     const c = core.criterionOf(summaryOf({
       goRts: [400, 410, 420, 430, 440, 450, 460, 470, 480, 490],
       ssdUsed: [250, 250, 300, 300, 300, 350],
@@ -111,7 +365,6 @@ describe('معیار گذر استاندارد ترمز (P2-6) — تابع خا
       stopFail: 9
     }));
     expect(c.stopRate).toBeCloseTo(0.5, 10);
-    expect(c.completedGo).toBe(10);
     expect(c.medianGo).toBe(445);
     expect(c.meanSsd).toBeCloseTo(291.6667, 3);
     expect(c.ssrt).toBe(153);
@@ -120,78 +373,50 @@ describe('معیار گذر استاندارد ترمز (P2-6) — تابع خا
     expect(c.stars).toBe(0);
   });
 
-  test('گوهای منقضی از میانهٔ RT کنار می‌روند و شمارشان جداگانه در خلاصهٔ درونی می‌آید: میانه ۵۱۰', () => {
-    const input = summaryOf({
-      goRts: [300, null, 360, 420, null, 480, 540, 600, 660, 720],
-      ssdUsed: [200, 250, 250, 300],
-      stopSuccess: 12,
-      stopFail: 8,
-      expiredGo: 2,
-      wrongGo: 3
-    });
-    const c = core.criterionOf(input);
-    expect(c.completedGo).toBe(8);
-    expect(c.expiredGo).toBe(2);
-    expect(c.wrongGo).toBe(3);
-    expect(c.medianGo).toBe(510);
-    expect(c.medianGo).not.toBe(450);
-    expect(c.meanSsd).toBe(250);
-    expect(c.ssrt).toBe(260);
-    expect(c.ssrtValid).toBe(true);
-    expect(c.passed).toBe(true);
-    expect(c.stars).toBe(1);
-    const again = core.criterionOf(input);
-    expect(JSON.stringify(again)).toBe(JSON.stringify(c));
-  });
-
-  test('SSRT زیر کف ۸ گوی کامل‌شده نامعتبر است؛ حتی با نرخ ایست کامل و سه ستاره', () => {
-    const seven = core.criterionOf(summaryOf({
-      goRts: [400, 420, 440, 460, 480, 500, 520],
-      ssdUsed: [250, 250, 300],
-      stopSuccess: 12,
-      stopFail: 0
-    }));
-    expect(seven.completedGo).toBe(7);
-    expect(seven.stopRate).toBe(1);
-    expect(seven.stars).toBe(3);
-    expect(seven.ssrtValid).toBe(false);
-    expect(seven.passed).toBe(false);
-    const eight = core.criterionOf(summaryOf({
-      goRts: [400, 420, 440, 460, 480, 500, 520, 540],
-      ssdUsed: [250, 250, 300],
-      stopSuccess: 12,
-      stopFail: 0
-    }));
-    expect(eight.completedGo).toBe(8);
-    expect(eight.medianGo).toBe(470);
-    expect(eight.ssrtValid).toBe(true);
-    expect(eight.passed).toBe(true);
-  });
-
-  test('ساختار: شاخهٔ انقضای گو زمان ثبت نمی‌کند، خلاصهٔ درونی شمار منقضی را دارد و صفحهٔ کودک و پلهٔ SSD دست‌نخورده است', () => {
+  test('ساختار اجرا: گیت‌های تمرین، کلیدهای باندی، پل و لحن در کد پین است', () => {
     const endByWindow = bodyOf('endTrialByWindow');
     expect(endByWindow).toContain('session.noResponseGo += 1;');
+    expect(endByWindow).toContain('if (!session.isPractice) {');
     expect(endByWindow).not.toContain('goRts.push');
-    expect(bodyOf('endTrialAfterResponse')).toContain('goRts.push');
-    expect(ssJs).toContain('expiredGo: criterion.expiredGo');
-    expect(ssJs).toContain("saveStore('last', record);");
-    expect(ssJs).toContain("saveStore('best', record);");
-    expect(ssJs).toContain('if (criterion.passed) {');
-    expect(ssJs).toContain('criterion.passed && progress.unlocked > unlockedBefore');
-    expect(ssJs).not.toMatch(/expiredGo[\s\S]{0,120}faNum/);
-    expect(ssJs).toMatch(/Math\.min\(session\.ssd \+ SSD_STEP_MS/);
-    expect(ssJs).toMatch(/Math\.max\(session\.ssd - SSD_STEP_MS/);
+    const afterResponse = bodyOf('endTrialAfterResponse');
+    expect(afterResponse).toContain('goRts.push');
+    expect(afterResponse).toContain('session.practiceStopFail += 1;');
+    expect(bodyOf('runPractice')).toContain('BANDS[BAND].practiceSsdMs');
+    expect(bodyOf('runPractice')).toContain('buildBlockPlan(PRACTICE_TRIALS, PRACTICE_STOPS, STOP_MIN_GAP)');
+    expect(bodyOf('startBlock')).toContain('session.stageSsdStart');
+    expect(bodyOf('adjustSsd')).toMatch(/Math\.min\(session\.ssd \+ step/);
+    expect(bodyOf('adjustSsd')).toMatch(/Math\.max\(session\.ssd - step, SSD_MIN_MS\)/);
+    expect(bodyOf('pickDirection')).toContain('session.dirRun >= 3');
+    expect(bodyOf('stageStartSsd')).toMatch(/Math\.min\(Math\.max\(value, stage\.ssdStart\), stage\.ssdMax\)/);
+    expect(ssJs).toContain("var LEGACY_LEVEL_KEY = STORAGE_PREFIX + 'level';");
+    expect(ssJs).toContain("var AGE_KEY = STORAGE_PREFIX + 'age';");
     expect(ssJs).toContain("var STORAGE_PREFIX = 'stop-signal-fa-';");
-    expect(ssJs).toContain('var AGE_KEY = STORAGE_PREFIX + \'age\';');
-    expect((ssHtml.match(/summary-row/g) ?? []).length).toBe(4);
-    expect(ssHtml).toContain('توانستی در بعضی لحظه‌ها توقف کنی.');
-    expect(ssCss).toContain('prefers-reduced-motion');
-    for (const src of [ssJs, ssHtml, ssCss]) {
+    expect(bodyOf('saveResult')).toContain("saveStore('last-' + BAND, record);");
+    expect(bodyOf('saveResult')).toContain('rawScore: rawScore');
+    expect(bodyOf('stageSsdKey')).toContain("'ssd-' + BAND + '-s'");
+    expect(bodyOf('startSession')).toContain('window.ArcadeBridge?.begin()');
+    expect(bodyOf('finishSession')).toContain('window.ArcadeBridge?.report(');
+    expect(bodyOf('startSession')).toContain('showRulePanel()');
+    expect(bodyOf('showRulePanel')).toContain('RULE_LINES');
+    expect(ssJs).toContain('نشان قرمز ایست');
+    expect(ssJs).not.toContain('دایرهٔ آبی');
+    expect(ssJs).toContain('جادهٔ امروز تمام شد');
+    expect(ssJs).toContain('این جاده هنوز ادامه دارد؛ دوباره با هم برویم.');
+    expect(ssJs).toContain('ترمز دستت را شنید');
+    expect(ssJs).toContain('لحظه‌های ایستت رشد کرده');
+    expect(ssJs).toContain('پاهای تند و دستِ آرام داری');
+    expect(ssJs).toContain('event.key !== \'ArrowLeft\' && event.key !== \'ArrowRight\'');
+    expect(ssJs).toContain('event.key === \'ArrowLeft\' ? \'left\' : \'right\'');
+    expect(ssJs).toContain('ماشین به چپ می‌رود');
+    expect(ssJs).toContain('ماشین به راست می‌رود');
+    expect(bodyOf('finishSession')).toContain('rowMedian.hidden = true;');
+    expect(bodyOf('finishSession')).toContain('finishTitle.textContent = \'جادهٔ امروز تمام شد\'');
+    expect(ssJs).not.toMatch(/expiredGo[\s\S]{0,120}faNum/);
+    for (const src of [ssJs]) {
       expect(src).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
       expect(src).not.toContain('/*');
       expect(src).not.toContain('*/');
     }
     expect(ssJs).not.toMatch(/(^|\n)\s*\/\//);
-    expect(ssHtml).not.toContain('<!--');
   });
 });

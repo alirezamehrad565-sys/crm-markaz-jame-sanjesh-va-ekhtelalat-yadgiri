@@ -409,6 +409,44 @@ export interface SessionGroupResultItem {
   attempt_count: number;
   stage: SessionGroupStageInfo | null;
   attempts: SessionGroupResultAttempt[];
+  result?: ArcadeResultRow | null;
+}
+
+export interface ArcadeResultReportPayload {
+  schema_version: 1;
+  game_slug: string;
+  level_index: number;
+  end_state: 'completed' | 'abandoned';
+  score_raw: number | null;
+  age_years: number | null;
+  duration_ms: number;
+  metrics: {
+    ssrt_ms: number | null;
+    ssrt_valid: 0 | 1;
+    stop_rate: number;
+    go_count: number;
+    stop_count: number;
+    final_ssd_ms: number;
+    median_go_rt_ms: number | null;
+    stars: number;
+    passed: 0 | 1;
+  };
+}
+
+export interface ArcadeResultRow {
+  id: string;
+  group_id: string;
+  child_id: string;
+  game_slug: string;
+  activity_index: number | null;
+  end_state: 'completed' | 'abandoned';
+  duration_ms: number | null;
+  score_raw: number | null;
+  age_years: number | null;
+  metrics_json: string;
+  metrics_version: string;
+  updated_at: string;
+  created_at: string;
 }
 
 export interface SessionGroupResults {
@@ -479,6 +517,8 @@ export interface GamesService {
 
   createSessionGroup(input: { childId: string; items: SessionLinkItemInput[] }, actor: AuthContext): Promise<SessionGroupIssueOutcome>;
   sessionGroupResults(sessionId: string, queue?: SessionQueueItem[]): Promise<SessionGroupResults>;
+  arcadeResultReport(token: string, payload: ArcadeResultReportPayload): Promise<ArcadeResultRow>;
+  arcadeResultsOfChild(childId: string): Promise<ArcadeResultRow[]>;
   revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
   computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

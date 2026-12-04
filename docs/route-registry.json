@@ -2,16 +2,16 @@
   "version": 1,
   "generator": "scripts/check-route-registry.mjs — ۱.۲۷.۸۱ (sdt158) — نقطهٔ واحد کشف مسیرها (architecture-004 گزینهٔ الف)",
   "summary": {
-    "totalEndpoints": 446,
+    "totalEndpoints": 448,
     "byMethod": {
-      "get": 185,
-      "post": 175,
+      "get": 186,
+      "post": 176,
       "put": 16,
       "patch": 35,
       "delete": 35
     },
     "byLayer": {
-      "domain": 335,
+      "domain": 337,
       "application": 96,
       "other": 15
     }
@@ -927,14 +927,15 @@
       "layer": "domain",
       "zone": "public+protected",
       "counts": {
-        "get": 14,
-        "post": 20,
+        "get": 15,
+        "post": 21,
         "put": 0,
         "patch": 0,
         "delete": 0
       },
       "mounts": [],
       "endpoints": [
+        "GET /api/games/children/:childId/arcade-results",
         "GET /api/games/children/:childId/report",
         "GET /api/games/followups",
         "GET /api/games/goals",
@@ -949,6 +950,7 @@
         "GET /api/play/preview/:token/item/:n",
         "GET /m/:token",
         "GET /play/preview/:token",
+        "POST /api/arcade/:token/results",
         "POST /api/games/goals",
         "POST /api/games/links/:jti/revoke",
         "POST /api/games/metrics",

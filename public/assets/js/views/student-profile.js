@@ -92,6 +92,54 @@ function chapterHeader(ch) {
   );
 }
 
+function arcadeGameTitleOf(slug) {
+  const clean = typeof slug === 'string' ? slug.trim() : '';
+  if (clean === '') return '—';
+  if (clean === 'stop-signal-fa') return 'ترمز';
+  return import('../rehacom.js')
+    .then((R) => (R.ARCADE_GAMES ?? []).find((g) => g.slug === clean)?.titleFa ?? clean)
+    .catch(() => clean);
+}
+
+function arcadeMetricsOfRow(row) {
+  const raw = row?.metrics_json;
+  if (typeof raw !== 'string' || raw === '') return null;
+  try {
+    const m = JSON.parse(raw);
+    return m && typeof m === 'object' && !Array.isArray(m) ? m : null;
+  } catch {
+    return null;
+  }
+}
+
+function arcadeDateFa(row) {
+  const raw = typeof row?.created_at === 'string' ? row.created_at.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}/.test(raw)) return '—';
+  return formatJalaliNumeric(tehranYmdOfIso(raw));
+}
+
+function arcadeRowLineFa(row, gameTitle) {
+  const date = arcadeDateFa(row);
+  if (row?.end_state === 'abandoned') return `${date} · ${gameTitle} — ناتمام`;
+  const m = arcadeMetricsOfRow(row);
+  const parts = [date, gameTitle];
+  if (m && m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
+  if (m && typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
+  return parts.join(' · ');
+}
+
+async function arcadeSectionOf(res) {
+  const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+  if (!rows.length) {
+    return emptyState({ iconName: 'gamepad', title: 'نتیجه‌ای از فعالیت‌های مستقل ثبت نشده', hint: 'اجرای بازی‌های مستقل در حالت جلسه، نتیجه‌شان اینجا می‌نشیند.' });
+  }
+  const lines = [];
+  for (const row of rows) {
+    lines.push(el('p', { class: 'cell-sub' }, arcadeRowLineFa(row, await arcadeGameTitleOf(row?.game_slug))));
+  }
+  return el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' } }, ...lines);
+}
+
 export async function renderStudentProfile(container, ctx) {
   container.replaceChildren(skeletonState('list', 6));
   const id = ctx.params.id;
@@ -476,6 +524,7 @@ export async function renderStudentProfile(container, ctx) {
   function renderSessionsSegment(box) {
     const sessBox = el('div', {});
     const exBox = el('div', {});
+    const arcadeBox = el('div', {});
     const gamesBox = el('div', {});
     box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
       sessBox,
@@ -483,11 +532,14 @@ export async function renderStudentProfile(container, ctx) {
         el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'تمرین‌ها و بازی‌ها')),
         el('div', { class: 'card__body' },
           exBox,
+          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'فعالیت‌های مستقل'),
+          arcadeBox,
           el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'بازی‌های درمانی این پرونده'),
           gamesBox)
       )));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
+    renderArcadeTabContent(arcadeBox);
     renderGamesTabContent(gamesBox);
   }
 
@@ -645,6 +697,13 @@ export async function renderStudentProfile(container, ctx) {
 
   function renderExercisesTabContent(box) {
     renderExercisesTab(box, { student, onChanged: async () => { if (await refreshEventsData()) rerenderTabIf(['timeline', 'sessions']); } });
+  }
+
+  function renderArcadeTabContent(box) {
+    box.replaceChildren(skeletonState('list', 2));
+    api.get(`/api/games/children/${encodeURIComponent(student.id)}/arcade-results`)
+      .then((res) => box.replaceChildren(arcadeSectionOf(res)))
+      .catch((err) => box.replaceChildren(errorState(err, () => renderArcadeTabContent(box))));
   }
 
   function renderGamesTabContent(box) {

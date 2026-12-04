@@ -69,6 +69,8 @@ import {
 } from './results';
 import { jalaliLabel, tehranYmdOf } from '@core/shared';
 import type {
+  ArcadeResultReportPayload,
+  ArcadeResultRow,
   AttemptDraftInput,
   SessionEvidenceFromClient,
   AttemptFeedback,
@@ -129,6 +131,18 @@ interface LinkRow {
   token_hash: string;
   expires_at: string;
   revoked_at: string | null;
+}
+
+interface ArcadeBridgeTokenRow {
+  token_hash: string;
+  group_id: string;
+  child_id: string;
+  game_slug: string;
+  activity_index: number;
+  issued_by: string;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
 }
 
 interface MissionRow {
@@ -1854,6 +1868,15 @@ export function createGamesService(deps: GamesDeps): GamesService {
       const item = ordered[i];
       const arcade = sessionArcadeOf(item.ref);
       if (arcade) {
+        const bridgeToken = randomSecret();
+        const bridgeHash = await sha256Hex(bridgeToken);
+        const bridgeExpiresAt = isoOf(new Date(now().getTime() + SESSION_LINK_TTL_MINUTES * 60000));
+        await db.execute(
+          `INSERT INTO arcade_bridge_tokens (token_hash, group_id, child_id, game_slug, activity_index, issued_by, expires_at)
+           VALUES (?,?,?,?,?,?,?)`,
+          [bridgeHash, groupId, input.childId, item.ref, i, actor.staffId, bridgeExpiresAt]
+        );
+        const arcadeBase = `${SESSION_ARCADE_URL_PREFIX}${item.ref}/`;
         addresses.push({
           index: i,
           ref: item.ref,
@@ -1863,7 +1886,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
           mission_id: null,
           session_id: null,
           token: null,
-          url: `${SESSION_ARCADE_URL_PREFIX}${item.ref}/`,
+          url: `${arcadeBase}${arcadeBase.includes('?') ? '&' : '?'}bridge=${bridgeToken}&ai=${i}`,
           expires_at: null,
           no_record: true
         });
@@ -1989,6 +2012,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
       for (const q of queueClean) {
         const arcade = sessionArcadeOf(q.ref);
         if (arcade) {
+          const arcadeResultRow = await db.queryOne<ArcadeResultRow>(
+            `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`,
+            [sessionId, q.ref]
+          );
           items.push({
             order: items.length,
             activity_index: items.length,
@@ -1997,11 +2024,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
             ref: q.ref,
             title: arcade.titleFa,
             type: 'arcade',
-            no_record: true,
+            no_record: !arcadeResultRow,
             state: null,
             attempt_count: 0,
             stage: null,
-            attempts: []
+            attempts: [],
+            result: arcadeResultRow ?? null
           });
           continue;
         }
@@ -2044,7 +2072,10 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const sessions = await db.query<{ mission_id: string }>(
       `SELECT mission_id FROM game_sessions WHERE session_group_id = ?`, [sessionId]
     );
-    if (sessions.length === 0) throw new NotFoundError('نشست');
+    const bridgeTokens = await db.query<{ token_hash: string }>(
+      `SELECT token_hash FROM arcade_bridge_tokens WHERE group_id = ? AND revoked_at IS NULL`, [sessionId]
+    );
+    if (sessions.length === 0 && bridgeTokens.length === 0) throw new NotFoundError('نشست');
     let revoked = 0;
     for (const chunk of inParamChunks(sessions.map((s) => s.mission_id))) {
       const res = await db.execute(
@@ -2052,6 +2083,13 @@ export function createGamesService(deps: GamesDeps): GamesService {
         [isoOf(now()), ...chunk]
       );
       revoked += typeof res?.meta?.changes === 'number' ? res.meta.changes : 0;
+    }
+    if (bridgeTokens.length > 0) {
+      const bridgeRes = await db.execute(
+        `UPDATE arcade_bridge_tokens SET revoked_at = ? WHERE group_id = ? AND revoked_at IS NULL`,
+        [isoOf(now()), sessionId]
+      );
+      revoked += typeof bridgeRes?.meta?.changes === 'number' ? bridgeRes.meta.changes : 0;
     }
     await audit.log({
       actorId: actor.staffId,
@@ -2061,6 +2099,62 @@ export function createGamesService(deps: GamesDeps): GamesService {
       changes: { revoked: { from: null, to: revoked } }
     });
     return { ok: true, revoked };
+  }
+
+  async function arcadeResultReport(token: string, payload: ArcadeResultReportPayload): Promise<ArcadeResultRow> {
+    const clean = typeof token === 'string' ? token.trim() : '';
+    if (clean === '' || clean.length > 256) throw new ValidationError('توکن پل نامعتبر است');
+    const hash = await sha256Hex(clean);
+    const bridge = await db.queryOne<ArcadeBridgeTokenRow>(
+      `SELECT * FROM arcade_bridge_tokens WHERE token_hash = ?`, [hash]
+    );
+    if (!bridge) throw new NotFoundError('توکن پل');
+    if (bridge.revoked_at) throw new ConflictError('توکن پل باطل شده است');
+    const expiresMs = new Date(bridge.expires_at).getTime();
+    if (!Number.isFinite(expiresMs) || expiresMs <= now().getTime()) throw new ConflictError('توکن پل منقضی شده است');
+    if (payload.game_slug !== bridge.game_slug) {
+      throw new ValidationError('اسلاگ بازی بارنامه با اسلاگ توکن پل هم‌خوان نیست');
+    }
+    const id = crypto.randomUUID();
+    const updatedAt = isoOf(now());
+    await db.execute(
+      `INSERT INTO arcade_results (id, group_id, child_id, game_slug, activity_index, end_state, duration_ms, score_raw, age_years, metrics_json, metrics_version, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(group_id, game_slug) DO UPDATE SET
+         end_state=excluded.end_state, duration_ms=excluded.duration_ms, score_raw=excluded.score_raw,
+         age_years=excluded.age_years, metrics_json=excluded.metrics_json, metrics_version=excluded.metrics_version,
+         activity_index=excluded.activity_index, updated_at=excluded.updated_at`,
+      [id, bridge.group_id, bridge.child_id, bridge.game_slug, bridge.activity_index, payload.end_state,
+        payload.duration_ms, payload.score_raw, payload.age_years, JSON.stringify(payload.metrics), '1', updatedAt]
+    );
+    const saved = await db.queryOne<ArcadeResultRow>(
+      `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`, [bridge.group_id, bridge.game_slug]
+    );
+    if (!saved) throw new NotFoundError('نتیجهٔ arcade');
+    await audit.log({
+      actorId: bridge.issued_by,
+      action: 'game_arcade_result_report',
+      resourceType: 'game_arcade_result',
+      resourceId: saved.id,
+      changes: {
+        group_id: { from: null, to: bridge.group_id },
+        game_slug: { from: null, to: saved.game_slug },
+        end_state: { from: null, to: saved.end_state },
+        duration_ms: { from: null, to: saved.duration_ms }
+      }
+    });
+    return saved;
+  }
+
+  async function arcadeResultsOfChild(childId: string): Promise<ArcadeResultRow[]> {
+    const clean = typeof childId === 'string' ? childId.trim() : '';
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError('کودک');
+    return db.query<ArcadeResultRow>(
+      `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT 50`,
+      [clean]
+    );
   }
 
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
@@ -2182,6 +2276,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     issueLink, revokeLink, getSessionDetail, getChildReport,
     issuePreview, previewState, previewItem, previewFeedback,
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
-    createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary
+    createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport, arcadeResultsOfChild
   };
 }

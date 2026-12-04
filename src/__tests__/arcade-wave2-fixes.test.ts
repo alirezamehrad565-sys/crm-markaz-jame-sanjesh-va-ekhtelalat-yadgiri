@@ -64,14 +64,14 @@ describe('گیت اصلاحات موج ۲ آرکید (لمس برج، اهرم �
     expect(towerHtml).not.toMatch(/<script(?![^>]*src=)/);
   });
 
-  test('اهرم سنی: چهار بازی چراغ، نگهبان، ترمز، دنبال‌رو کلید سنی فضانام‌شده و ورودی از پارامتر سن دارند', () => {
+  test('اهرم سنی: سه بازی چراغ، نگهبان، دنبال‌رو کلید سنی فضانام‌شده و ورودی از پارامتر سن دارند؛ ترمز به نردبان باندی §۱۰ مهاجرت کرده است', () => {
     expect(alJs).toContain('var AGE_KEY = "alertness-fa-age";');
     expect(vgJs).toContain("AGE_KEY: 'vigilance-fa-age'");
     expect(ssJs).toContain("var AGE_KEY = STORAGE_PREFIX + 'age';");
     expect(ssJs).toContain("var STORAGE_PREFIX = 'stop-signal-fa-';");
-    expect(prJs).toContain("var AGE_KEY = LS_PREFIX + 'age';");
-    expect(prJs).toContain("var LS_PREFIX = 'pursuit-rotor-fa-';");
-    for (const src of [alJs, vgJs, ssJs, prJs]) {
+    expect(ssJs).toContain('function bandOf(age)');
+    expect(ssJs).toContain('BAND = bandOf(CHILD_AGE);');
+    for (const src of [alJs, vgJs, prJs]) {
       expect(src).toContain('function readAgeFromUrl()');
       expect(src).toMatch(/URLSearchParams\((window\.)?location\.search\)\.get\((['"])age\2\)/);
       expect(src).toContain('function ageCap()');
@@ -82,17 +82,15 @@ describe('گیت اصلاحات موج ۲ آرکید (لمس برج، اهرم �
     }
   });
 
-  test('اهرم سنی: سقف نردبان هر بازی از جدول minAge می‌آید و کودک کوچک‌تر به مراحل ۷+ نمی‌رسد', () => {
+  test('اهرم سنی: سقف نردبان سه بازی از جدول minAge می‌آید و کودک کوچک‌تر به مراحل ۷+ نمی‌رسد؛ ترمز نردبان باندی §۳ تا §۵ دارد', () => {
     const ladders = [
       { name: 'alertness-fa', ages: minAgesOf(alJs) },
       { name: 'vigilance-fa', ages: minAgesOf(vgJs) },
-      { name: 'stop-signal-fa', ages: minAgesOf(ssJs) },
       { name: 'pursuit-rotor-fa', ages: minAgesOf(prJs) }
     ];
     expect(ladders[0].ages).toEqual([4, 4, 4, 7, 7, 7]);
     expect(ladders[1].ages).toEqual([4, 4, 4, 7, 7, 7]);
     expect(ladders[2].ages).toEqual([4, 4, 7, 7, 7]);
-    expect(ladders[3].ages).toEqual([4, 4, 7, 7, 7]);
     for (const ladder of ladders) {
       expect(capFor(ladder.ages, 5)).toBeLessThan(ladder.ages.length);
       expect(capFor(ladder.ages, 7)).toBe(ladder.ages.length);
@@ -101,7 +99,8 @@ describe('گیت اصلاحات موج ۲ آرکید (لمس برج، اهرم �
     expect(capFor(ladders[0].ages, 5)).toBe(3);
     expect(capFor(ladders[1].ages, 5)).toBe(3);
     expect(capFor(ladders[2].ages, 5)).toBe(2);
-    expect(capFor(ladders[3].ages, 5)).toBe(2);
+    expect(ssJs).toContain('var LEVELS_BY_BAND = {');
+    expect(ssJs).not.toMatch(/minAge: \d+/);
   });
 
   test('نگهبان توجه: پوش آغاز و پایان دوز واقعی حدود ۳ دقیقه با رقم فارسی را اعلام می‌کند', () => {

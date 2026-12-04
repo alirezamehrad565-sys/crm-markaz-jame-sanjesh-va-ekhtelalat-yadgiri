@@ -5,18 +5,40 @@
   font-display: swap;
 }
 
+/* توکن‌های محلی — هم‌گام با base.css و پالت ART-SPEC «ماشین‌بازیِ شهرِ کوچک» */
 :root {
-  --bg: #f3f6fb;
-  --card: #ffffff;
-  --ink: #2b3440;
-  --ink-soft: #66707e;
-  --line: #dbe3ee;
-  --accent: #2456c8;
-  --pulse: #cfe0ff;
-  --pm-amber: #EDB34F;
+  --bg: #F7F3EA;             /* base.css --bg */
+  --card: #FFFDF8;           /* base.css --surface */
+  --ink: #171B20;            /* base.css --text-1 */
+  --ink-soft: #575F66;       /* base.css --text-2 */
+  --line: #D0CABB;           /* base.css --border */
+  --accent: #0D72A8;         /* گو — base.css --primary */
+  --accent-active: #0B6798;  /* base.css --primary-hover */
+  --pulse: #E4F1FA;          /* base.css --primary-soft */
+  --ss-stop: #D89428;        /* استاپ — base.css --accent */
+  --ss-on-stop: #231703;     /* base.css --on-accent */
+  --ss-ok: #267A54;          /* base.css --success */
+  --ss-ok-soft: #E2F0E8;     /* base.css --success-soft */
+  --hold-soft: #F0ECE3;      /* base.css --surface-2 */
+  --kicker-bg: #F7E9CC;      /* base.css --accent-soft */
+  --kicker-ink: #8A5C10;     /* base.css --on-accent-soft */
+  --panel-veil: rgba(255, 253, 248, 0.96);
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 22px;
+  --radius-2xl: 34px;
+  --shadow-2: 0 2px 5px rgba(32, 42, 58, 0.06), 0 8px 22px rgba(32, 42, 58, 0.08);
+  --shadow-3: 0 4px 12px rgba(32, 42, 58, 0.07), 0 16px 36px rgba(32, 42, 58, 0.11);
+  /* مهرهای نقشهٔ مسیر — مهر، نه امتیاز */
+  --pm-amber: #D89428;
   --pm-teal: #2F9E8F;
-  --pm-navy: #1D3557;
-  --pm-lock: #A9B4AC;
+  --pm-ink: #171B20;
+  --pm-lock: #D0CABB;
 }
 
 * { box-sizing: border-box; }
@@ -40,7 +62,7 @@ body {
   min-height: 100svh;
   max-width: 760px;
   margin-inline: auto;
-  padding: 14px 16px 10px;
+  padding: var(--sp-3) var(--sp-4) 10px;
   display: flex;
   flex-direction: column;
 }
@@ -52,7 +74,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--sp-3);
   text-align: center;
 }
 
@@ -60,13 +82,13 @@ body {
   width: min(520px, 100%);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: var(--radius-2xl);
   padding: clamp(16px, 4vmin, 30px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(10px, 2.4vmin, 16px);
-  box-shadow: 0 12px 34px rgba(43, 52, 64, 0.10);
+  box-shadow: var(--shadow-3);
 }
 
 .play-hero {
@@ -84,8 +106,8 @@ body {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--pm-navy);
-  background: #dfe8fb;
+  color: var(--kicker-ink);
+  background: var(--kicker-bg);
   border-radius: 999px;
   padding: 6px 18px;
 }
@@ -101,7 +123,7 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .play-map__cap {
@@ -120,8 +142,8 @@ body {
 }
 
 .play-map__node {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -135,24 +157,23 @@ body {
 
 .play-map__node--done {
   background: var(--pm-amber);
-  border: 3px solid var(--pm-navy);
+  border: 3px solid var(--pm-ink);
 }
 
 .play-map__node--done svg path {
   fill: #FFFFFF;
-  stroke: var(--pm-navy);
-  stroke-width: 1.4;
+  stroke: none;
 }
 
 .play-map__node--cur {
-  background: var(--pm-teal);
-  border: 3px solid var(--pm-navy);
+  background: var(--card);
+  border: 4px solid var(--pm-teal);
   box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
 }
 
 .play-map__node--cur svg path {
   fill: none;
-  stroke: #FFFFFF;
+  stroke: var(--pm-teal);
   stroke-width: 1.8;
 }
 
@@ -170,7 +191,7 @@ body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(29, 53, 87, 0.30);
+  background: rgba(23, 27, 32, 0.30);
 }
 
 .play-map__trail {
@@ -214,10 +235,12 @@ body {
 }
 
 .big-button:active {
-  background: #1d46a4;
+  background: var(--accent-active);
 }
 
-.big-button:focus-visible {
+.big-button:focus-visible,
+.panel-action:focus-visible,
+.choice:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -225,7 +248,7 @@ body {
 .play-stars {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 .play-star {
@@ -238,7 +261,7 @@ body {
 
 .play-star.is-filled {
   fill: var(--pm-amber);
-  stroke: var(--pm-navy);
+  stroke: var(--ss-on-stop);
 }
 
 .play-unlock {
@@ -254,17 +277,17 @@ body {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 12px 16px;
+  padding: var(--sp-3) var(--sp-4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .summary-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 .summary-row dt {
@@ -284,8 +307,8 @@ body {
   min-height: 1.5em;
   text-align: center;
   color: var(--ink-soft);
-  font-size: 0.95rem;
-  margin: 0 0 8px;
+  font-size: var(--fs-md);
+  margin: 0 0 var(--sp-2);
 }
 
 .stage {
@@ -295,18 +318,27 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 300px;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  padding: var(--sp-2);
+  /* آسمان بالای جاده — ته‌رنگ هر خانوادهٔ مرحله */
+  background: linear-gradient(180deg, var(--sky-a, #E4F1FA) 0%, var(--sky-c, var(--bg)) 62%, var(--bg) 100%);
 }
 
 .road {
   position: relative;
   width: 100%;
   max-width: 560px;
-  height: 200px;
-  background: #e7edf5;
-  border: 2px solid var(--line);
-  border-radius: 24px;
+  height: clamp(200px, 26vmin, 260px);
+  background: #E8E4DB;
+  border: 2px solid var(--frame, var(--line));
+  border-radius: var(--radius-xl);
   overflow: hidden;
+  transition: border-color 120ms ease;
 }
+
+/* لبهٔ جاده هنگام استاپ (قلاب هم‌کار: کلاس با js) */
+.road--brake { border-color: var(--ss-stop); }
 
 .road::before {
   content: "";
@@ -314,15 +346,40 @@ body {
   left: 0;
   right: 0;
   bottom: 30px;
-  border-top: 4px dashed #ffffff;
+  z-index: 1;
+  border-top: 4px dashed #FFFDF8;
+}
+
+/* سیلوئت شهری تزئینی — فقط گرادیان، واریاسیون هر مرحله */
+.road::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 44%;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--city, rgba(23, 27, 32, 0.10)), var(--city, rgba(23, 27, 32, 0.10))),
+    repeating-linear-gradient(90deg, var(--city, rgba(23, 27, 32, 0.10)) 0 var(--bar1-w, 26px), transparent var(--bar1-w, 26px) var(--bar1-gap, 40px)),
+    repeating-linear-gradient(90deg, var(--city, rgba(23, 27, 32, 0.10)) 0 var(--bar2-w, 14px), transparent var(--bar2-w, 14px) var(--bar2-gap, 30px));
+  background-size: 100% 18%, 100% var(--bar1-h, 62%), 100% var(--bar2-h, 88%);
+  background-position: 0 100%, var(--bar1-x, 6px) 100%, var(--bar2-x, 21px) 100%;
+  background-repeat: no-repeat;
 }
 
 .car-wrap {
   position: absolute;
   left: 50%;
   bottom: 14px;
+  z-index: 2;
   transform: translateX(-50%);
-  width: min(62%, 300px);
+  transform-origin: 50% 100%;
+  width: min(60%, 320px);
+}
+
+.car-flip {
+  width: 100%;
 }
 
 .car-svg {
@@ -331,33 +388,58 @@ body {
   display: block;
 }
 
-.car--left .car-svg { transform: scaleX(-1); }
+.car--left .car-flip { transform: scaleX(-1); }
+
+/* ترمز گرفتن ماشین — فشرده‌سازی با بازگشت (قلاب هم‌کار) */
+.car-wrap.is-braking { animation: ss-brake 240ms ease-out; }
 
 .stop-signal {
   position: absolute;
   left: 50%;
   top: 14px;
+  z-index: 3;
   transform: translateX(-50%);
-  width: 92px;
-  height: 92px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
-  background: var(--accent);
-  border: 5px solid #ffffff;
-  box-shadow: 0 4px 14px rgba(36, 86, 200, 0.35);
-  color: #ffffff;
-  font-size: 44px;
+  background: var(--ss-stop);
+  border: 5px solid #FFFDF8;
+  box-shadow: 0 4px 14px rgba(216, 148, 40, 0.35);
+  color: var(--ss-on-stop);
+  font-size: 52px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 120ms ease;
+}
+
+/* مهر موفق — حلقهٔ سبز و تیک (قلاب هم‌کار) */
+.stop-signal.is-caught {
+  border-color: var(--ss-ok);
+  color: transparent;
+  animation: ss-ring 200ms ease-out;
+}
+
+.stop-signal.is-caught::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 16px;
+  border-left: 6px solid var(--ss-ok);
+  border-bottom: 6px solid var(--ss-ok);
+  border-radius: 2px;
+  transform: translate(-50%, -60%) rotate(-45deg);
 }
 
 .panel {
   position: absolute;
   inset: 0;
   z-index: 6;
-  background: rgba(247, 250, 254, 0.96);
-  border-radius: 24px;
+  background: var(--panel-veil);
+  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -371,7 +453,7 @@ body {
   max-width: 46ch;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .panel-body p { margin: 0; line-height: 2; }
@@ -384,14 +466,15 @@ body {
   border: none;
   border-radius: 18px;
   background: var(--accent);
-  color: #ffffff;
+  color: #FFFFFF;
   font-family: inherit;
   font-size: 1.25rem;
   font-weight: 700;
   touch-action: manipulation;
+  transition: background 120ms ease;
 }
 
-.panel-action:active { background: #1d46a4; }
+.panel-action:active { background: var(--accent-active); }
 
 .panel-title {
   margin: 0;
@@ -409,7 +492,7 @@ body {
 .controls {
   display: flex;
   flex-direction: row;
-  gap: 14px;
+  gap: var(--sp-3);
   direction: ltr;
   padding: 10px 0 2px;
   width: 100%;
@@ -426,6 +509,29 @@ body {
   font-size: 1.55rem;
   font-weight: 800;
   touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.choice__chev {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.choice__chev svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* نگه‌داشتن دست هنگام استاپ (قلاب هم‌کار) */
+.choice.is-hold {
+  background: var(--hold-soft);
+  color: var(--ink-soft);
 }
 
 .choice:active {
@@ -433,7 +539,7 @@ body {
   border-color: var(--accent);
 }
 
-.app-footer { margin-top: 12px; }
+.app-footer { margin-top: var(--sp-3); }
 
 .app-footer hr { border: none; border-top: 1px solid var(--line); }
 
@@ -445,7 +551,55 @@ body {
   margin: 8px 0;
 }
 
-.app-footer a { color: var(--accent); }
+/* واریاسیون مراحل — پنج خانوادهٔ ته‌رنگ آسمان، قاب جاده و سیلوئت، چرخه‌ای روی ۸ مرحله */
+#stage[data-level="1"],
+#stage[data-level="6"] {
+  --sky-a: #E4F1FA;
+  --frame: #B9CFE0;
+  --city: rgba(13, 114, 168, 0.10);
+  --bar1-w: 26px; --bar1-gap: 40px; --bar1-h: 62%; --bar1-x: 6px;
+  --bar2-w: 14px; --bar2-gap: 30px; --bar2-h: 88%; --bar2-x: 21px;
+}
+
+#stage[data-level="2"],
+#stage[data-level="7"] {
+  --sky-a: #E2F0E8;
+  --frame: #BFD8CB;
+  --city: rgba(38, 122, 84, 0.10);
+  --bar1-w: 34px; --bar1-gap: 48px; --bar1-h: 70%; --bar1-x: 12px;
+  --bar2-w: 18px; --bar2-gap: 34px; --bar2-h: 84%; --bar2-x: 0px;
+}
+
+#stage[data-level="3"],
+#stage[data-level="8"] {
+  --sky-a: #F7E9CC;
+  --frame: #E0C48E;
+  --city: rgba(216, 148, 40, 0.12);
+  --bar1-w: 22px; --bar1-gap: 36px; --bar1-h: 58%; --bar1-x: 0px;
+  --bar2-w: 12px; --bar2-gap: 28px; --bar2-h: 92%; --bar2-x: 14px;
+}
+
+#stage[data-level="4"] {
+  --sky-a: #EDE3FB;
+  --frame: #D5BFF0;
+  --city: rgba(128, 57, 223, 0.08);
+  --bar1-w: 40px; --bar1-gap: 56px; --bar1-h: 76%; --bar1-x: 10px;
+  --bar2-w: 16px; --bar2-gap: 36px; --bar2-h: 90%; --bar2-x: 26px;
+}
+
+#stage[data-level="5"] {
+  --sky-a: #F7E9CC;
+  --sky-c: #E4F1FA;
+  --frame: #D2C7A4;
+  --city: rgba(150, 102, 10, 0.10);
+  --bar1-w: 30px; --bar1-gap: 42px; --bar1-h: 64%; --bar1-x: 18px;
+  --bar2-w: 20px; --bar2-gap: 38px; --bar2-h: 86%; --bar2-x: 7px;
+}
+
+@media (min-width: 768px) and (orientation: portrait) {
+  .controls { gap: var(--sp-4); }
+  .status-line { font-size: var(--fs-lg); }
+}
 
 @media (min-width: 700px) and (orientation: landscape) {
   .screen--card .play-card {
@@ -472,13 +626,34 @@ body {
   }
 }
 
+/* جایگزین کم‌حرکت — همهٔ keyframeها خاموش؛ حالت‌ها با تغییر رنگ بی‌درنگ */
 @media (prefers-reduced-motion: reduce) {
-  .road--pulse .car-wrap { animation: none; }
-  .big-button, .panel-action, .choice { transition: none; }
+  .stop-signal:not([hidden]),
+  .stop-signal.is-caught,
+  .car-wrap,
+  .car-wrap.is-braking,
+  .road--pulse .car-wrap,
+  .car-svg,
+  .panel,
+  .play-map__node--cur,
+  .play-star.is-filled,
+  .big-button:active,
+  .panel-action:active {
+    animation: none;
+  }
+
+  .road,
+  .stop-signal,
+  .choice,
+  .big-button,
+  .panel-action {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .stop-signal:not([hidden]) { animation: stop-pop 160ms ease-out; }
+  .car-svg { animation: ss-car-bob 1600ms ease-in-out infinite; }
   .road--pulse .car-wrap { animation: soft-pulse 420ms ease-in-out; }
   .play-map__node--cur {
     animation: ss-map-pulse 1800ms ease-in-out infinite;
@@ -488,6 +663,9 @@ body {
   }
   .play-star.is-filled:nth-child(2) { animation-delay: 120ms; }
   .play-star.is-filled:nth-child(3) { animation-delay: 240ms; }
+  .panel { animation: ss-panel-in 200ms ease-out; }
+  .big-button:active,
+  .panel-action:active { animation: ss-btn-pop 180ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 
   @keyframes stop-pop {
     from { transform: translateX(-50%) scale(0.6); opacity: 0.4; }
@@ -498,6 +676,33 @@ body {
     0%   { transform: translateX(-50%) scale(1); }
     45%  { transform: translateX(-50%) scale(1.06); }
     100% { transform: translateX(-50%) scale(1); }
+  }
+
+  @keyframes ss-car-bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-3px); }
+  }
+
+  @keyframes ss-brake {
+    0%   { transform: translateX(-50%) scale(1, 1); }
+    35%  { transform: translateX(-50%) scale(1.04, 0.94); }
+    100% { transform: translateX(-50%) scale(1, 1); }
+  }
+
+  @keyframes ss-ring {
+    0%   { transform: translateX(-50%) scale(0.72); box-shadow: 0 0 0 0 rgba(38, 122, 84, 0.45); }
+    100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 14px rgba(38, 122, 84, 0); }
+  }
+
+  @keyframes ss-btn-pop {
+    0%   { transform: scale(1); }
+    55%  { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes ss-panel-in {
+    from { transform: translateY(8px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
   }
 
   @keyframes ss-map-pulse {

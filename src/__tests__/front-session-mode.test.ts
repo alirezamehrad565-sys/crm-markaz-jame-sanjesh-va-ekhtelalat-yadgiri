@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
@@ -21,6 +21,8 @@ const suggest = suggestQueueFor as (bandId: string, acts?: any[]) => SuggestQueu
 const ageOf = ageYearsOf as (birthDate: unknown) => number | null;
 type AgeBand = { id: string; label: string; min: number | null; max: number | null };
 const bandForAge = bandOfAge as (age: unknown) => AgeBand | null;
+type ArcadeRow = { result: { end_state: string; metrics_json: string } | null };
+const lineOf = arcadeResultLineOf as (title: unknown, r: ArcadeRow | null | undefined) => string | null;
 
 const arc = (ref: string): SlotItem => ({ ref, type: 'arcade', title: ref });
 const pkg = (ref: string): SlotItem => ({ ref, type: 'pkg', title: ref });
@@ -53,7 +55,7 @@ describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و ا�
 
   test('قرارداد خروجی: renderSessionMode + دستیارهای خالص صادر شده‌اند', () => {
     expect(src).toContain('export async function renderSessionMode(container, opts = {})');
-    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor }');
+    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf }');
     expect(typeof validate).toBe('function');
     expect(typeof frameSrc).toBe('function');
     expect(typeof normalizeSlot).toBe('function');
@@ -267,7 +269,7 @@ describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی �
     expect(src).toContain("'فعالیت مستقل' : 'بستهٔ ثبت‌شده'");
     expect(src).toContain('`${fa(stars)} ستاره از ۳`');
     expect(src).toContain('`گذر از مرحلهٔ ${fa(stage)}`');
-    expect(src).toContain('بدون ثبت نتیجه — فقط اجرا');
+    expect(src).toContain("arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'");
     expect(src).toContain("'badge badge--success'");
     expect(src).toContain('`مجموع ستاره‌های این جلسه: ${fa(totalStars)}`');
     expect(src).toContain("'بدون ثبت نتیجه'");
@@ -278,6 +280,55 @@ describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی �
     expect(src).toContain('جلسهٔ تازه برای همین دانش‌آموز');
     expect(src).toContain('بازگشت به بانک بازی‌ها');
     expect(src).toContain("location.hash = '#/games'");
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — خط نتیجهٔ arcade در خلاصهٔ جلسه (ARCADE-BRIDGE-DESIGN بند ۴)', () => {
+  const completedRow = (metricsOverrides: Record<string, unknown> = {}): ArcadeRow => ({
+    result: {
+      end_state: 'completed',
+      metrics_json: JSON.stringify({
+        ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
+        final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1,
+        ...metricsOverrides
+      })
+    }
+  });
+
+  test('پایان موفق با ssrt معتبر: عنوان کارت + زمان ایست + نرخ ایست + ستاره‌ها، همگی با ارقام فارسی', () => {
+    expect(typeof arcadeResultLineOf).toBe('function');
+    const line = lineOf('ترمز', completedRow());
+    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toMatch(/[۰-۹]/);
+    expect(line).not.toMatch(/[0-9]/);
+    expect(src).toContain('function arcadeResultLineOf(title, r)');
+    expect(src).toContain('`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`');
+    expect(src).toContain('`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`');
+    expect(src).toContain('`ستاره‌ها ${fa(m.stars)} از ۳`');
+  });
+
+  test('پایان موفق با ssrt نامعتبر (ssrt_valid=۰): قطعهٔ زمان ایست حذف می‌شود', () => {
+    const line = lineOf('ترمز', completedRow({ ssrt_valid: 0, ssrt_ms: null }));
+    expect(line).toBe('ترمز — نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).not.toContain('زمان ایست');
+    expect(src).toContain('m.ssrt_valid === 1');
+  });
+
+  test('ناتمام: پیام «ناتمام؛ در این جلسه فقط اجرا شد» با ارقام فارسی و بدون ایموجی', () => {
+    const line = lineOf('ترمز', {
+      result: { end_state: 'abandoned', metrics_json: JSON.stringify({ ssrt_ms: null, ssrt_valid: 0, stop_rate: 0.4, stars: 0 }) }
+    });
+    expect(line).toBe('ترمز — ناتمام؛ در این جلسه فقط اجرا شد');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    expect(lineOf('ترمز', { result: { end_state: 'abandoned', metrics_json: 'not-json' } })).toBe('ترمز — ناتمام؛ در این جلسه فقط اجرا شد');
+  });
+
+  test('بدون result یا metrics ناخوانا: همان برچسب فعلی «بدون ثبت نتیجه — فقط اجرا»', () => {
+    expect(lineOf('ترمز', { result: null })).toBeNull();
+    expect(lineOf('ترمز', null)).toBeNull();
+    expect(lineOf('ترمز', { result: { end_state: 'completed', metrics_json: 'not-json' } })).toBeNull();
+    expect(src).toContain("'بدون ثبت نتیجه — فقط اجرا'");
   });
 });
 
