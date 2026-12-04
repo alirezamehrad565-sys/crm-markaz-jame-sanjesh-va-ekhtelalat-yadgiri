@@ -86,21 +86,33 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
 describe('هدرهای فریمینگ صفحات فعالیت در لایهٔ دارایی استاتیک (public/_headers)', () => {
   const headersSrc = readFileSync(join(__dirname, '../../../public/_headers'), 'utf8');
 
-  it('قاعدهٔ /arcade/*: هدرهای سراسری حذف (unset) و SAMEORIGIN + frame-ancestors self ست می‌شود', () => {
-    const arcadeBlock = headersSrc.slice(headersSrc.indexOf('/arcade/*'));
-    expect(arcadeBlock).toContain('!X-Frame-Options');
-    expect(arcadeBlock).toContain('!Content-Security-Policy');
+  it('قاعدهٔ /arcade/*: SAMEORIGIN + frame-ancestors self ست می‌شود — بدون سینتکس unset (جمع‌پذیری قواعد)', () => {
+    // لنگر دقیق سطر قاعده (نه متن کامنت‌ها): قاعده به‌صورت سطر مستقل
+    const arcadeAt = headersSrc.search(/^\/arcade\/\*$/m);
+    expect(arcadeAt).toBeGreaterThan(-1);
+    const arcadeBlock = headersSrc.slice(arcadeAt, headersSrc.indexOf('# ۲)', arcadeAt));
     expect(arcadeBlock).toMatch(/X-Frame-Options: SAMEORIGIN/);
     expect(arcadeBlock).toContain("frame-ancestors 'self'");
     expect(arcadeBlock).not.toContain("frame-ancestors 'none'");
-    const globalDenyAt = headersSrc.indexOf('X-Frame-Options: DENY');
-    expect(globalDenyAt).toBeGreaterThan(-1);
-    expect(headersSrc.indexOf('/arcade/*')).toBeGreaterThan(globalDenyAt);
+    // درس موج ۲: قواعد _headers جمعی‌اند — پس سینتکس unset ممنوع و CSP/XFO فقط
+    // در قواعد بدون هم‌پوشانی مسیر سندی؛ دقیقاً یک CSP/XFO برای هر مسیر.
+    expect(arcadeBlock).not.toMatch(/!X-Frame-Options|!Content-Security-Policy/);
+    const globalAt = headersSrc.search(/^\/\*$/m);
+    expect(globalAt).toBeGreaterThan(-1);
+    const globalRule = headersSrc.slice(globalAt, headersSrc.search(/^\/index\.html$/m));
+    expect(globalRule).not.toContain('X-Frame-Options');
+    expect(globalRule).not.toContain('Content-Security-Policy:');
   });
 
-  it('پوستهٔ اپ و بقیهٔ دارایی‌ها همچنان frame-ancestors none و DENY (بدون بازشدن فریم)', () => {
+  it('پوستهٔ اپ (index.html) frame-ancestors none و DENY — بقیهٔ دارایی‌ها بدون CSP/XFO متضاد', () => {
     expect(headersSrc).toContain("frame-ancestors 'none'");
     expect(headersSrc).not.toMatch(/frame-ancestors \*|frame-ancestors(?! 'self'| 'none')/);
+    const shellAt = headersSrc.search(/^\/index\.html$/m);
+    expect(shellAt).toBeGreaterThan(-1);
+    const shellBlock = headersSrc.slice(shellAt, headersSrc.search(/^\/arcade\/\*$/m));
+    expect(shellBlock).toMatch(/X-Frame-Options: DENY/);
+    // هیچ قاعدهٔ دیگری جز /arcade/* و پوسته و worker، CSP با 'self' نمی‌دهد:
+    expect(headersSrc.match(/frame-ancestors 'self'/g)?.length).toBe(1);
   });
 });
 
