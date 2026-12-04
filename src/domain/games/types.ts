@@ -432,6 +432,9 @@ export interface ArcadeResultReportPayload {
     passed: 0 | 1;
     best_tile: number;
     moves_count: number;
+    moves_total: number;
+    perfect_problems: number;
+    levels_done: number;
   }>;
 }
 

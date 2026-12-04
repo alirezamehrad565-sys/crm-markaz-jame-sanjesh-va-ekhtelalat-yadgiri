@@ -133,7 +133,11 @@ const ArcadeResultMetricsSchema = z.object({
   passed: z.union([z.literal(0), z.literal(1)]),
   // عددخانه (2048-fa) — فقط کلیدهای افزودهٔ تازه
   best_tile: z.number().int().min(4).max(2048),
-  moves_count: z.number().int().min(1).max(100_000)
+  moves_count: z.number().int().min(1).max(100_000),
+  // برج (tower-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  moves_total: z.number().int().min(1).max(10_000),
+  perfect_problems: z.number().int().min(0).max(12),
+  levels_done: z.number().int().min(1).max(6)
 });
 
 const ArcadeCompletedMetricKeys = [
@@ -142,6 +146,8 @@ const ArcadeCompletedMetricKeys = [
 ] as const;
 
 const AdadkhanehCompletedMetricKeys = ['best_tile', 'moves_count', 'stars', 'passed'] as const;
+
+const TowerCompletedMetricKeys = ['moves_total', 'perfect_problems', 'levels_done', 'stars', 'passed'] as const;
 
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
@@ -184,17 +190,39 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug === 'tower-fa') {
+    if (v.score_raw !== null && v.score_raw > 18) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام برج باید ۰ تا ۱۸ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ برج باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of TowerCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
   // اسلاگ ناشناخته: قواعد مرحله‌محور اعمال نمی‌شود؛ مرجع درستیِ اسلاگ سرویس است
 }).transform((v) => {
-  // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر دو دسته را می‌شناسد)؛
+  // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر سه دسته را می‌شناسد)؛
   // حذف بازی‌محور پیش از stringify سرویس — قرارداد §2 رأی ۳ و §5-۱۲
   if (v.game_slug === '2048-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, ...adadkhanehMetrics } = v.metrics;
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, moves_total, perfect_problems, levels_done, ...adadkhanehMetrics } = v.metrics;
     return { ...v, metrics: adadkhanehMetrics };
   }
   if (v.game_slug === 'stop-signal-fa') {
-    const { best_tile, moves_count, ...stopSignalMetrics } = v.metrics;
+    const { best_tile, moves_count, moves_total, perfect_problems, levels_done, ...stopSignalMetrics } = v.metrics;
     return { ...v, metrics: stopSignalMetrics };
+  }
+  if (v.game_slug === 'tower-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, ...towerMetrics } = v.metrics;
+    return { ...v, metrics: towerMetrics };
   }
   return v;
 });

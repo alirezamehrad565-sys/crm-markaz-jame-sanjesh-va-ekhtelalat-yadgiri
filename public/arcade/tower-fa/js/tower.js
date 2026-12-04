@@ -83,8 +83,56 @@
   };
 
   var PROGRESS_KEY = "tower-fa-level";
+  var AGE_KEY = "tower-fa-age";
 
   var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function bandSizeOf(ageYears) {
+    return ageYears === null || ageYears < 7 ? 3 : 6;
+  }
+
+  function problemStars(moves, min, cap) {
+    if (moves <= min) return 3;
+    if (moves <= min + 1) return 2;
+    if (moves <= cap) return 1;
+    return 0;
+  }
+
+  function starsOfRun(levelStars) {
+    var stars = 3;
+    for (var i = 0; i < levelStars.length; i++) { if (levelStars[i] < stars) stars = levelStars[i]; }
+    return levelStars.length ? stars : 0;
+  }
+
+  function buildPayload(input) {
+    var data = input || {};
+    var runMoves = data.runMoves || [], levelStars = data.levelStars || [];
+    var total = 0, score = 0, perfect = 0;
+    for (var i = 0; i < runMoves.length; i++) { total += runMoves[i]; }
+    for (var j = 0; j < levelStars.length; j++) { score += levelStars[j]; }
+    for (var k = 0; k < runMoves.length && k < data.bandSize * 2; k++) {
+      if (runMoves[k] === LEVELS[Math.floor(k / 2)].problems[k % 2].min) { perfect += 1; }
+    }
+    return {
+      schema_version: 1, game_slug: "tower-fa",
+      level_index: data.bandSize, end_state: "completed",
+      score_raw: score, age_years: data.ageYears,
+      metrics: { moves_total: total, perfect_problems: perfect, levels_done: data.bandSize, stars: starsOfRun(levelStars), passed: 1 }
+    };
+  }
+
+  var TowerCore = {
+    LEVELS: LEVELS, bandSizeOf: bandSizeOf, buildPayload: buildPayload,
+    problemStars: problemStars, starsOfRun: starsOfRun
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = TowerCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
 
   var els = {
     levelBadge: document.getElementById("tower-level"),
@@ -116,6 +164,7 @@
     moves: 0,
     levelMoves: [],
     runMoves: [],
+    levelStars: [],
     locked: false,
     ballEls: {}
   };
@@ -138,6 +187,33 @@
     }
   }
 
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 7 && value <= 15 ? value : null;
+    } catch (e) { return null; }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (e) { return; }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get("age");
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 7 && value <= 15 ? value : null;
+    } catch (e) { return null; }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) { storeAge(CHILD_AGE); } else { CHILD_AGE = readStoredAge(); }
+
+  var bandSize = bandSizeOf(CHILD_AGE);
+
   function makeStar(filled) {
     var svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -153,7 +229,7 @@
     return svg;
   }
 
-  function renderMap(container, doneCount, curIndex) {
+  function renderMap(container, doneCount, curIndex, nodeCount) {
     container.innerHTML = "";
     var row = document.createElement("div");
     row.className = "play-map__row";
@@ -161,14 +237,14 @@
     var cap = document.createElement("p");
     cap.className = "play-map__cap";
     cap.textContent = "مسیر مراحل امروز";
-    for (var i = 0; i < LEVELS.length; i++) {
+    for (var i = 0; i < nodeCount; i++) {
       if (i > 0) {
         var trail = document.createElement("span");
         trail.className = "play-map__trail";
         row.appendChild(trail);
       }
       var node = document.createElement("span");
-      if (i === curIndex) {
+      if (i === curIndex && doneCount < nodeCount) {
         node.className = "play-map__node play-map__node--cur";
         node.appendChild(makeStar(false));
       } else if (i < doneCount) {
@@ -184,7 +260,7 @@
     }
     var sr = document.createElement("p");
     sr.className = "play-sr";
-    sr.textContent = "سطح " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
+    sr.textContent = "سطح " + faNum(Math.min(doneCount + 1, nodeCount)) + " از " + faNum(nodeCount);
     container.appendChild(cap);
     container.appendChild(row);
     container.appendChild(sr);
@@ -400,13 +476,6 @@
     }
   }
 
-  function problemStars(moves, min, cap) {
-    if (moves <= min) return 3;
-    if (moves <= min + 1) return 2;
-    if (moves <= cap) return 1;
-    return 0;
-  }
-
   function showLevelDone() {
     var level = LEVELS[session.level];
     var stars = 3;
@@ -414,6 +483,7 @@
       var s = problemStars(session.levelMoves[i], level.problems[i].min, level.cap);
       if (s < stars) stars = s;
     }
+    session.levelStars.push(stars);
     els.levelStars.innerHTML = "";
     for (var st = 0; st < 3; st++) {
       els.levelStars.appendChild(makeStar(st < stars));
@@ -426,18 +496,21 @@
     if (session.level + 1 > doneCount) {
       saveProgress(session.level + 1);
     }
-    if (session.level + 1 >= LEVELS.length) {
-      els.nextBtn.textContent = "پایان";
-    } else {
-      els.nextBtn.textContent = "سطح بعد";
-    }
+    var bandOver = session.level + 1 >= bandSize;
+    els.nextBtn.textContent = bandOver ? "پایان" : "سطح بعد";
     els.levelDonePanel.hidden = false;
+    if (bandOver) {
+      window.ArcadeBridge && window.ArcadeBridge.report(TowerCore.buildPayload({
+        bandSize: bandSize, levelStars: session.levelStars,
+        runMoves: session.runMoves, ageYears: CHILD_AGE
+      }));
+    }
     session.locked = true;
   }
 
   function gotoNextLevel() {
     els.levelDonePanel.hidden = true;
-    if (session.level + 1 >= LEVELS.length) {
+    if (session.level + 1 >= bandSize) {
       showFinish();
       return;
     }
@@ -452,13 +525,13 @@
     }
     els.finishNote.textContent =
       "حرکت‌های تو در این دور: " + faNum(total) + " در " + faNum(session.runMoves.length) + " مسأله";
-    renderMap(els.mapFinish, LEVELS.length, -1);
+    renderMap(els.mapFinish, Math.min(loadProgress(), bandSize), -1, bandSize);
     els.finishScreen.hidden = false;
   }
 
   function updateBadges() {
     els.levelBadge.textContent =
-      "سطح " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
+      "سطح " + faNum(session.level + 1) + " از " + faNum(bandSize);
     els.problemBadge.textContent =
       "مسألهٔ " + faNum(session.prob + 1) + " از " +
       faNum(LEVELS[session.level].problems.length);
@@ -485,6 +558,7 @@
   function beginRun(startLevel) {
     session.levelMoves = [];
     session.runMoves = [];
+    session.levelStars = [];
     session.over = false;
     session.locked = false;
     els.levelDonePanel.hidden = true;
@@ -510,9 +584,11 @@
 
   els.nextBtn.addEventListener("click", gotoNextLevel);
   els.startBtn.addEventListener("click", function () {
-    beginRun(Math.min(loadProgress(), LEVELS.length - 1));
+    window.ArcadeBridge && window.ArcadeBridge.begin();
+    beginRun(0);
   });
   els.againBtn.addEventListener("click", function () {
+    window.ArcadeBridge && window.ArcadeBridge.begin();
     beginRun(0);
   });
 
@@ -526,5 +602,6 @@
     }, 150);
   });
 
-  renderMap(els.mapOpen, loadProgress(), Math.min(loadProgress(), LEVELS.length - 1));
+  var openDone = Math.min(loadProgress(), bandSize);
+  renderMap(els.mapOpen, openDone, openDone, bandSize);
 })();

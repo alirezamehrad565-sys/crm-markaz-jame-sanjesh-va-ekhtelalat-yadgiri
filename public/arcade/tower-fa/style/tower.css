@@ -223,6 +223,10 @@ button {
   to { opacity: 1; transform: translateY(0); }
 }
 
+.solved-badge[hidden] {
+  display: none;
+}
+
 .level-panel {
   margin: 16px 0 8px;
   background: #fff;
@@ -310,6 +314,29 @@ hr {
   color: #4f7fb8;
 }
 
+.play-map__row {
+  flex-wrap: nowrap;
+}
+
+.play-map__node {
+  width: 38px;
+  height: 38px;
+}
+
+.play-map__node svg {
+  width: 20px;
+  height: 20px;
+}
+
+.play-map__glyph-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.play-map__trail {
+  width: 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ball,
   .peg-zone.denied,
@@ -317,4 +344,10 @@ hr {
     transition: none;
     animation: none;
   }
+}
+
+.play-open__age {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5A6B74;
 }

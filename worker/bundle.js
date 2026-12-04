@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.131";
+var APP_VERSION = "1.27.132";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -50121,23 +50121,7 @@ function protocolSnapshotOf(p) {
 }
 __name(protocolSnapshotOf, "protocolSnapshotOf");
 
-// src/domain/games/pure.ts
-var TONE_RULES_BASE = ["no_timer", "no_rank", "no_streak", "no_fail_message"];
-var DEFAULT_RT_FLOOR_MS = {
-  touch_report: GAME_KINDS.gonogo.rt_floor_ms,
-  numline: GAME_KINDS.numline.rt_floor_ms,
-  choice: 200,
-  scan: GAME_KINDS.scan.rt_floor_ms,
-  stroop: GAME_KINDS.stroop.rt_floor_ms,
-  flanker: GAME_KINDS.flanker.rt_floor_ms,
-  nback: GAME_KINDS.nback.rt_floor_ms,
-  corsi: GAME_KINDS.corsi.rt_floor_ms,
-  span: GAME_KINDS.span.rt_floor_ms,
-  simon: GAME_KINDS.simon.rt_floor_ms,
-  schulte: GAME_KINDS.schulte.rt_floor_ms
-};
-var IDLE_PARTIAL_MS = 5 * 60 * 1e3;
-var MIN_COMPLETION_RATIO = 0.6;
+// src/domain/games/stimuli.ts
 var FORBIDDEN_TEXT_PATTERNS = [
   "\u062F\u0631\u0645\u0627\u0646 \u0634\u062F",
   "\u062F\u0631\u0645\u0627\u0646 \u0645\u06CC\u200C\u0634\u0648\u062F",
@@ -50167,6 +50151,227 @@ var HOMOPHONE_SETS = [
   ["\u0632", "\u0630", "\u0636", "\u0638"],
   ["\u063A", "\u0642"]
 ];
+var FA_COLOR_KEYS = {
+  yellow: "\u0632\u0631\u062F",
+  blue: "\u0622\u0628\u06CC",
+  red: "\u0642\u0631\u0645\u0632",
+  green: "\u0633\u0628\u0632",
+  orange: "\u0646\u0627\u0631\u0646\u062C\u06CC",
+  purple: "\u0628\u0646\u0641\u0634",
+  \u0632\u0631\u062F: "\u0632\u0631\u062F",
+  \u0622\u0628\u06CC: "\u0622\u0628\u06CC",
+  \u0642\u0631\u0645\u0632: "\u0642\u0631\u0645\u0632",
+  \u0633\u0628\u0632: "\u0633\u0628\u0632",
+  \u0646\u0627\u0631\u0646\u062C\u06CC: "\u0646\u0627\u0631\u0646\u062C\u06CC",
+  \u0628\u0646\u0641\u0634: "\u0628\u0646\u0641\u0634"
+};
+var FA_SHAPE_KEYS = {
+  star: "\u0633\u062A\u0627\u0631\u0647",
+  circle: "\u062F\u0627\u06CC\u0631\u0647",
+  square: "\u0645\u0631\u0628\u0639",
+  fish: "\u0645\u0627\u0647\u06CC",
+  crab: "\u062E\u0631\u0686\u0646\u06AF",
+  boat: "\u0642\u0627\u06CC\u0642",
+  balloon: "\u0628\u0627\u062F\u06A9\u0646\u06A9",
+  heart: "\u0642\u0644\u0628",
+  flower: "\u06AF\u0644",
+  cat: "\u06AF\u0631\u0628\u0647",
+  butterfly: "\u067E\u0631\u0648\u0627\u0646\u0647",
+  cloud: "\u0627\u0628\u0631",
+  rocket: "\u0645\u0648\u0634\u06A9",
+  ufo: "\u0628\u0634\u0642\u0627\u0628\u200C\u067E\u0631\u0646\u062F\u0647",
+  \u0633\u062A\u0627\u0631\u0647: "\u0633\u062A\u0627\u0631\u0647",
+  \u062F\u0627\u06CC\u0631\u0647: "\u062F\u0627\u06CC\u0631\u0647",
+  \u0645\u0631\u0628\u0639: "\u0645\u0631\u0628\u0639",
+  \u0645\u0627\u0647\u06CC: "\u0645\u0627\u0647\u06CC"
+};
+function faKeyOf(map2, raw2) {
+  if (typeof raw2 !== "string" || raw2.trim() === "") return "";
+  const v = raw2.trim();
+  if (map2[v]) return map2[v];
+  return /[\u0600-\u06FF]/.test(v) ? v : "";
+}
+__name(faKeyOf, "faKeyOf");
+function stimLabelOf(stim) {
+  if (!stim) return "\u0647\u062F\u0641";
+  const shape2 = faKeyOf(FA_SHAPE_KEYS, stim.shape);
+  const color = faKeyOf(FA_COLOR_KEYS, stim.color);
+  const label = [shape2, color].filter(Boolean).join(" ").trim();
+  return label || "\u0647\u062F\u0641";
+}
+__name(stimLabelOf, "stimLabelOf");
+function answerDisplayOf(item) {
+  if (item.type === "choice") {
+    return typeof item.correct === "number" ? optionLabelAt(item.options, item.correct) ?? null : null;
+  }
+  if (item.type === "numline") return typeof item.correct === "number" ? String(item.correct) : null;
+  if (item.type === "stroop") {
+    if (typeof item.correct !== "number") return null;
+    const key = optionLabelAt(item.options, item.correct);
+    return key ? faKeyOf(FA_COLOR_KEYS, key) || String(key) : null;
+  }
+  if (item.type === "flanker") {
+    return item.correct === 0 ? "\u0686\u067E" : item.correct === 1 ? "\u0631\u0627\u0633\u062A" : null;
+  }
+  if (item.type === "nback") {
+    return item.correct === 0 ? "\u0647\u0645\u0627\u0646 \u0627\u0633\u062A" : item.correct === 1 ? "\u0641\u0631\u0642 \u062F\u0627\u0631\u062F" : null;
+  }
+  if (item.type === "corsi" || item.type === "span" || item.type === "simon") {
+    return Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0).join(",") : null;
+  }
+  if (item.type === "schulte") {
+    if (!Array.isArray(item.correct)) return null;
+    const idxs = item.correct.filter((n) => Number.isInteger(n) && n >= 0);
+    const stimGrid = item.stim?.grid;
+    const grid = Array.isArray(stimGrid) ? stimGrid : [];
+    return idxs.map((i) => {
+      const cell = grid[i];
+      const num4 = cell !== null && typeof cell === "object" && typeof cell.n === "number" ? cell.n : typeof cell === "number" && Number.isInteger(cell) ? cell : i;
+      return faDigits(num4);
+    }).join("\u060C");
+  }
+  return null;
+}
+__name(answerDisplayOf, "answerDisplayOf");
+function optionLabelAt(options, i) {
+  if (!Array.isArray(options) || i < 0 || i >= options.length) return null;
+  const o = options[i];
+  if (typeof o === "string") return o;
+  if (o && typeof o === "object" && typeof o.label === "string") {
+    return o.label;
+  }
+  return null;
+}
+__name(optionLabelAt, "optionLabelAt");
+var NUMLINE_FB_EXACT = "\u062F\u0642\u06CC\u0642\u0627\u064B \u0647\u0645\u0627\u0646\u200C\u062C\u0627! \u0622\u0641\u0631\u06CC\u0646.";
+var NUMLINE_FB_NEAR = "\u062E\u06CC\u0644\u06CC \u0646\u0632\u062F\u06CC\u06A9 \u0628\u0648\u062F! \u06AF\u0631\u0641\u062A\u06CC.";
+function numlineFeedbackOf(item, correct, response) {
+  if (item.type !== "numline" || !correct) return null;
+  const chosen = (response ?? {}) === Object(response) ? response.chosen : null;
+  if (typeof chosen === "number" && typeof item.correct === "number" && chosen === item.correct) {
+    return NUMLINE_FB_EXACT;
+  }
+  return NUMLINE_FB_NEAR;
+}
+__name(numlineFeedbackOf, "numlineFeedbackOf");
+var SCAN_FB_ALL = "\u0647\u0645\u0647\u0654 \u062C\u0627\u0633\u0648\u0633\u200C\u0647\u0627 \u0631\u0627 \u06AF\u0631\u0641\u062A\u06CC! \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0628\u0648\u062F.";
+function scanMissedCsv(item, response) {
+  if (item.type !== "scan" || !Array.isArray(item.correct)) return null;
+  const rawHits = (response ?? {}) === Object(response) ? response.hits : null;
+  const hits = new Set(Array.isArray(rawHits) ? rawHits.filter((n) => Number.isInteger(n) && n >= 0) : []);
+  const missed = item.correct.filter((k) => !hits.has(k));
+  return missed.length > 0 ? missed.join(",") : null;
+}
+__name(scanMissedCsv, "scanMissedCsv");
+function lintTexts(obj, path = "parent_copy") {
+  const violations = [];
+  const walk = /* @__PURE__ */ __name((v, p) => {
+    if (typeof v === "string") {
+      for (const w of FORBIDDEN_TEXT_PATTERNS) {
+        if (v.includes(w)) violations.push(`${p}: \u0648\u0627\u0698\u0647\u0654 \u0645\u0645\u0646\u0648\u0639 \xAB${w}\xBB`);
+      }
+    } else if (Array.isArray(v)) {
+      v.forEach((x, i) => walk(x, `${p}[${i}]`));
+    } else if (v && typeof v === "object") {
+      for (const [k, x] of Object.entries(v)) walk(x, `${p}.${k}`);
+    }
+  }, "walk");
+  walk(obj, path);
+  return violations;
+}
+__name(lintTexts, "lintTexts");
+function collectLetters(item) {
+  const out = [];
+  const push2 = /* @__PURE__ */ __name((v) => {
+    if (typeof v === "string") out.push(...Array.from(v));
+    else if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const x of Object.values(v)) push2(x);
+    } else if (Array.isArray(v)) for (const x of v) push2(x);
+  }, "push");
+  push2(item.prompt);
+  push2(item.stim);
+  for (const o of item.options ?? []) push2(o.label);
+  return out.filter((ch) => /[\u0600-\u06FF]/.test(ch));
+}
+__name(collectLetters, "collectLetters");
+function containsHomophonePair(letters) {
+  const set2 = new Set(letters);
+  return HOMOPHONE_SETS.some((pair) => {
+    const present = pair.filter((ch) => set2.has(ch));
+    return present.length >= 2;
+  });
+}
+__name(containsHomophonePair, "containsHomophonePair");
+var ANSWER_KEYS = /* @__PURE__ */ new Set(["correct", "correct_touch", "answer", "answer_display", "match", "rot_start"]);
+function stripAnswerKeys(value) {
+  if (Array.isArray(value)) return value.map((v) => stripAnswerKeys(v));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (ANSWER_KEYS.has(k) || k.toLowerCase().includes("correct")) continue;
+      out[k] = stripAnswerKeys(v);
+    }
+    return out;
+  }
+  return value;
+}
+__name(stripAnswerKeys, "stripAnswerKeys");
+function toItemView(item) {
+  const stripped = stripAnswerKeys(item);
+  return {
+    id: item.id,
+    phase: item.phase,
+    type: item.type,
+    ...typeof stripped.prompt === "string" ? { prompt: stripped.prompt } : {},
+    ...Array.isArray(stripped.options) ? { options: stripped.options } : {},
+    ...Array.isArray(item.range) ? { range: item.range } : {},
+    ...stripped.stim !== void 0 ? { stim: stripped.stim } : {},
+    ...item.media ? { media: item.media } : {}
+  };
+}
+__name(toItemView, "toItemView");
+function previewMissionOf(body) {
+  const ms = Array.isArray(body.missions) ? body.missions : [];
+  return ms.find((m) => (m.items ?? []).some((it) => it.type === "touch_report")) ?? ms[0] ?? null;
+}
+__name(previewMissionOf, "previewMissionOf");
+function previewItemAt(mission, seq, position) {
+  const items = mission.items ?? [];
+  const total = items.length;
+  if (!Number.isInteger(position) || position < 0 || position >= total) {
+    return { item: null, progress: { done: Math.max(0, position), total } };
+  }
+  if (seq && seq.trials.length > 0) {
+    const idx = Math.min(position, seq.trials.length - 1);
+    const kind = seq.trials[idx].kind;
+    const touch = items.filter((it) => it.type === "touch_report");
+    let k = 0;
+    for (let j = 0; j < idx; j++) if (seq.trials[j].kind === kind) k++;
+    const candidates = touch.filter((it) => it.correct_touch === true === (kind === "go"));
+    const item = candidates[k] ?? touch[k] ?? items[position];
+    return { item: item ?? null, progress: { done: position, total } };
+  }
+  return { item: items[position] ?? null, progress: { done: position, total } };
+}
+__name(previewItemAt, "previewItemAt");
+
+// src/domain/games/pure.ts
+var TONE_RULES_BASE = ["no_timer", "no_rank", "no_streak", "no_fail_message"];
+var DEFAULT_RT_FLOOR_MS = {
+  touch_report: GAME_KINDS.gonogo.rt_floor_ms,
+  numline: GAME_KINDS.numline.rt_floor_ms,
+  choice: 200,
+  scan: GAME_KINDS.scan.rt_floor_ms,
+  stroop: GAME_KINDS.stroop.rt_floor_ms,
+  flanker: GAME_KINDS.flanker.rt_floor_ms,
+  nback: GAME_KINDS.nback.rt_floor_ms,
+  corsi: GAME_KINDS.corsi.rt_floor_ms,
+  span: GAME_KINDS.span.rt_floor_ms,
+  simon: GAME_KINDS.simon.rt_floor_ms,
+  schulte: GAME_KINDS.schulte.rt_floor_ms
+};
+var IDLE_PARTIAL_MS = 5 * 60 * 1e3;
+var MIN_COMPLETION_RATIO = 0.6;
 function rtFloorFor(item, mission) {
   return typeof mission.rt_floor_ms === "number" ? mission.rt_floor_ms : DEFAULT_RT_FLOOR_MS[item.type] ?? 0;
 }
@@ -50306,118 +50511,6 @@ function tilesCountOf(item) {
   return cols * rows;
 }
 __name(tilesCountOf, "tilesCountOf");
-var FA_COLOR_KEYS = {
-  yellow: "\u0632\u0631\u062F",
-  blue: "\u0622\u0628\u06CC",
-  red: "\u0642\u0631\u0645\u0632",
-  green: "\u0633\u0628\u0632",
-  orange: "\u0646\u0627\u0631\u0646\u062C\u06CC",
-  purple: "\u0628\u0646\u0641\u0634",
-  \u0632\u0631\u062F: "\u0632\u0631\u062F",
-  \u0622\u0628\u06CC: "\u0622\u0628\u06CC",
-  \u0642\u0631\u0645\u0632: "\u0642\u0631\u0645\u0632",
-  \u0633\u0628\u0632: "\u0633\u0628\u0632",
-  \u0646\u0627\u0631\u0646\u062C\u06CC: "\u0646\u0627\u0631\u0646\u062C\u06CC",
-  \u0628\u0646\u0641\u0634: "\u0628\u0646\u0641\u0634"
-};
-var FA_SHAPE_KEYS = {
-  star: "\u0633\u062A\u0627\u0631\u0647",
-  circle: "\u062F\u0627\u06CC\u0631\u0647",
-  square: "\u0645\u0631\u0628\u0639",
-  fish: "\u0645\u0627\u0647\u06CC",
-  crab: "\u062E\u0631\u0686\u0646\u06AF",
-  boat: "\u0642\u0627\u06CC\u0642",
-  balloon: "\u0628\u0627\u062F\u06A9\u0646\u06A9",
-  heart: "\u0642\u0644\u0628",
-  flower: "\u06AF\u0644",
-  cat: "\u06AF\u0631\u0628\u0647",
-  butterfly: "\u067E\u0631\u0648\u0627\u0646\u0647",
-  cloud: "\u0627\u0628\u0631",
-  rocket: "\u0645\u0648\u0634\u06A9",
-  ufo: "\u0628\u0634\u0642\u0627\u0628\u200C\u067E\u0631\u0646\u062F\u0647",
-  \u0633\u062A\u0627\u0631\u0647: "\u0633\u062A\u0627\u0631\u0647",
-  \u062F\u0627\u06CC\u0631\u0647: "\u062F\u0627\u06CC\u0631\u0647",
-  \u0645\u0631\u0628\u0639: "\u0645\u0631\u0628\u0639",
-  \u0645\u0627\u0647\u06CC: "\u0645\u0627\u0647\u06CC"
-};
-function faKeyOf(map2, raw2) {
-  if (typeof raw2 !== "string" || raw2.trim() === "") return "";
-  const v = raw2.trim();
-  if (map2[v]) return map2[v];
-  return /[\u0600-\u06FF]/.test(v) ? v : "";
-}
-__name(faKeyOf, "faKeyOf");
-function stimLabelOf(stim) {
-  if (!stim) return "\u0647\u062F\u0641";
-  const shape2 = faKeyOf(FA_SHAPE_KEYS, stim.shape);
-  const color = faKeyOf(FA_COLOR_KEYS, stim.color);
-  const label = [shape2, color].filter(Boolean).join(" ").trim();
-  return label || "\u0647\u062F\u0641";
-}
-__name(stimLabelOf, "stimLabelOf");
-function answerDisplayOf(item) {
-  if (item.type === "choice") {
-    return typeof item.correct === "number" ? optionLabelAt(item.options, item.correct) ?? null : null;
-  }
-  if (item.type === "numline") return typeof item.correct === "number" ? String(item.correct) : null;
-  if (item.type === "stroop") {
-    if (typeof item.correct !== "number") return null;
-    const key = optionLabelAt(item.options, item.correct);
-    return key ? faKeyOf(FA_COLOR_KEYS, key) || String(key) : null;
-  }
-  if (item.type === "flanker") {
-    return item.correct === 0 ? "\u0686\u067E" : item.correct === 1 ? "\u0631\u0627\u0633\u062A" : null;
-  }
-  if (item.type === "nback") {
-    return item.correct === 0 ? "\u0647\u0645\u0627\u0646 \u0627\u0633\u062A" : item.correct === 1 ? "\u0641\u0631\u0642 \u062F\u0627\u0631\u062F" : null;
-  }
-  if (item.type === "corsi" || item.type === "span" || item.type === "simon") {
-    return Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0).join(",") : null;
-  }
-  if (item.type === "schulte") {
-    if (!Array.isArray(item.correct)) return null;
-    const idxs = item.correct.filter((n) => Number.isInteger(n) && n >= 0);
-    const stimGrid = item.stim?.grid;
-    const grid = Array.isArray(stimGrid) ? stimGrid : [];
-    return idxs.map((i) => {
-      const cell = grid[i];
-      const num4 = cell !== null && typeof cell === "object" && typeof cell.n === "number" ? cell.n : typeof cell === "number" && Number.isInteger(cell) ? cell : i;
-      return faDigits(num4);
-    }).join("\u060C");
-  }
-  return null;
-}
-__name(answerDisplayOf, "answerDisplayOf");
-function optionLabelAt(options, i) {
-  if (!Array.isArray(options) || i < 0 || i >= options.length) return null;
-  const o = options[i];
-  if (typeof o === "string") return o;
-  if (o && typeof o === "object" && typeof o.label === "string") {
-    return o.label;
-  }
-  return null;
-}
-__name(optionLabelAt, "optionLabelAt");
-var NUMLINE_FB_EXACT = "\u062F\u0642\u06CC\u0642\u0627\u064B \u0647\u0645\u0627\u0646\u200C\u062C\u0627! \u0622\u0641\u0631\u06CC\u0646.";
-var NUMLINE_FB_NEAR = "\u062E\u06CC\u0644\u06CC \u0646\u0632\u062F\u06CC\u06A9 \u0628\u0648\u062F! \u06AF\u0631\u0641\u062A\u06CC.";
-function numlineFeedbackOf(item, correct, response) {
-  if (item.type !== "numline" || !correct) return null;
-  const chosen = (response ?? {}) === Object(response) ? response.chosen : null;
-  if (typeof chosen === "number" && typeof item.correct === "number" && chosen === item.correct) {
-    return NUMLINE_FB_EXACT;
-  }
-  return NUMLINE_FB_NEAR;
-}
-__name(numlineFeedbackOf, "numlineFeedbackOf");
-var SCAN_FB_ALL = "\u0647\u0645\u0647\u0654 \u062C\u0627\u0633\u0648\u0633\u200C\u0647\u0627 \u0631\u0627 \u06AF\u0631\u0641\u062A\u06CC! \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0628\u0648\u062F.";
-function scanMissedCsv(item, response) {
-  if (item.type !== "scan" || !Array.isArray(item.correct)) return null;
-  const rawHits = (response ?? {}) === Object(response) ? response.hits : null;
-  const hits = new Set(Array.isArray(rawHits) ? rawHits.filter((n) => Number.isInteger(n) && n >= 0) : []);
-  const missed = item.correct.filter((k) => !hits.has(k));
-  return missed.length > 0 ? missed.join(",") : null;
-}
-__name(scanMissedCsv, "scanMissedCsv");
 function accuracyOf(scored) {
   if (scored.length === 0) return null;
   return round22(scored.filter((s) => s.correct).length / scored.length * 100);
@@ -50685,97 +50778,6 @@ function runPublishGates(body, dose, evidenceLevel, ctx) {
   return errors;
 }
 __name(runPublishGates, "runPublishGates");
-function lintTexts(obj, path = "parent_copy") {
-  const violations = [];
-  const walk = /* @__PURE__ */ __name((v, p) => {
-    if (typeof v === "string") {
-      for (const w of FORBIDDEN_TEXT_PATTERNS) {
-        if (v.includes(w)) violations.push(`${p}: \u0648\u0627\u0698\u0647\u0654 \u0645\u0645\u0646\u0648\u0639 \xAB${w}\xBB`);
-      }
-    } else if (Array.isArray(v)) {
-      v.forEach((x, i) => walk(x, `${p}[${i}]`));
-    } else if (v && typeof v === "object") {
-      for (const [k, x] of Object.entries(v)) walk(x, `${p}.${k}`);
-    }
-  }, "walk");
-  walk(obj, path);
-  return violations;
-}
-__name(lintTexts, "lintTexts");
-function collectLetters(item) {
-  const out = [];
-  const push2 = /* @__PURE__ */ __name((v) => {
-    if (typeof v === "string") out.push(...Array.from(v));
-    else if (v && typeof v === "object" && !Array.isArray(v)) {
-      for (const x of Object.values(v)) push2(x);
-    } else if (Array.isArray(v)) for (const x of v) push2(x);
-  }, "push");
-  push2(item.prompt);
-  push2(item.stim);
-  for (const o of item.options ?? []) push2(o.label);
-  return out.filter((ch) => /[\u0600-\u06FF]/.test(ch));
-}
-__name(collectLetters, "collectLetters");
-function containsHomophonePair(letters) {
-  const set2 = new Set(letters);
-  return HOMOPHONE_SETS.some((pair) => {
-    const present = pair.filter((ch) => set2.has(ch));
-    return present.length >= 2;
-  });
-}
-__name(containsHomophonePair, "containsHomophonePair");
-var ANSWER_KEYS = /* @__PURE__ */ new Set(["correct", "correct_touch", "answer", "answer_display", "match", "rot_start"]);
-function stripAnswerKeys(value) {
-  if (Array.isArray(value)) return value.map((v) => stripAnswerKeys(v));
-  if (value && typeof value === "object") {
-    const out = {};
-    for (const [k, v] of Object.entries(value)) {
-      if (ANSWER_KEYS.has(k) || k.toLowerCase().includes("correct")) continue;
-      out[k] = stripAnswerKeys(v);
-    }
-    return out;
-  }
-  return value;
-}
-__name(stripAnswerKeys, "stripAnswerKeys");
-function toItemView(item) {
-  const stripped = stripAnswerKeys(item);
-  return {
-    id: item.id,
-    phase: item.phase,
-    type: item.type,
-    ...typeof stripped.prompt === "string" ? { prompt: stripped.prompt } : {},
-    ...Array.isArray(stripped.options) ? { options: stripped.options } : {},
-    ...Array.isArray(item.range) ? { range: item.range } : {},
-    ...stripped.stim !== void 0 ? { stim: stripped.stim } : {},
-    ...item.media ? { media: item.media } : {}
-  };
-}
-__name(toItemView, "toItemView");
-function previewMissionOf(body) {
-  const ms = Array.isArray(body.missions) ? body.missions : [];
-  return ms.find((m) => (m.items ?? []).some((it) => it.type === "touch_report")) ?? ms[0] ?? null;
-}
-__name(previewMissionOf, "previewMissionOf");
-function previewItemAt(mission, seq, position) {
-  const items = mission.items ?? [];
-  const total = items.length;
-  if (!Number.isInteger(position) || position < 0 || position >= total) {
-    return { item: null, progress: { done: Math.max(0, position), total } };
-  }
-  if (seq && seq.trials.length > 0) {
-    const idx = Math.min(position, seq.trials.length - 1);
-    const kind = seq.trials[idx].kind;
-    const touch = items.filter((it) => it.type === "touch_report");
-    let k = 0;
-    for (let j = 0; j < idx; j++) if (seq.trials[j].kind === kind) k++;
-    const candidates = touch.filter((it) => it.correct_touch === true === (kind === "go"));
-    const item = candidates[k] ?? touch[k] ?? items[position];
-    return { item: item ?? null, progress: { done: position, total } };
-  }
-  return { item: items[position] ?? null, progress: { done: position, total } };
-}
-__name(previewItemAt, "previewItemAt");
 
 // src/domain/games/adaptive.ts
 var ADAPTIVE_MIN_SESSIONS = 2;
@@ -54708,7 +54710,11 @@ var ArcadeResultMetricsSchema = external_exports.object({
   passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
   // عددخانه (2048-fa) — فقط کلیدهای افزودهٔ تازه
   best_tile: external_exports.number().int().min(4).max(2048),
-  moves_count: external_exports.number().int().min(1).max(1e5)
+  moves_count: external_exports.number().int().min(1).max(1e5),
+  // برج (tower-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  moves_total: external_exports.number().int().min(1).max(1e4),
+  perfect_problems: external_exports.number().int().min(0).max(12),
+  levels_done: external_exports.number().int().min(1).max(6)
 });
 var ArcadeCompletedMetricKeys = [
   "ssrt_ms",
@@ -54722,6 +54728,7 @@ var ArcadeCompletedMetricKeys = [
   "passed"
 ];
 var AdadkhanehCompletedMetricKeys = ["best_tile", "moves_count", "stars", "passed"];
+var TowerCompletedMetricKeys = ["moves_total", "perfect_problems", "levels_done", "stars", "passed"];
 var ArcadeResultReportSchema = external_exports.object({
   schema_version: external_exports.literal(1),
   game_slug: external_exports.string().trim().min(1).max(64),
@@ -54763,14 +54770,36 @@ var ArcadeResultReportSchema = external_exports.object({
     }
     return;
   }
+  if (v.game_slug === "tower-fa") {
+    if (v.score_raw !== null && v.score_raw > 18) {
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u062C \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F8 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0631\u062C \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
+    }
+    if (v.end_state !== "completed") return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    for (const key of TowerCompletedMetricKeys) {
+      if (v.metrics[key] === void 0) {
+        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      }
+    }
+    return;
+  }
 }).transform((v) => {
   if (v.game_slug === "2048-fa") {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, ...adadkhanehMetrics } = v.metrics;
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, moves_total, perfect_problems, levels_done, ...adadkhanehMetrics } = v.metrics;
     return { ...v, metrics: adadkhanehMetrics };
   }
   if (v.game_slug === "stop-signal-fa") {
-    const { best_tile, moves_count, ...stopSignalMetrics } = v.metrics;
+    const { best_tile, moves_count, moves_total, perfect_problems, levels_done, ...stopSignalMetrics } = v.metrics;
     return { ...v, metrics: stopSignalMetrics };
+  }
+  if (v.game_slug === "tower-fa") {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, ...towerMetrics } = v.metrics;
+    return { ...v, metrics: towerMetrics };
   }
   return v;
 });

@@ -67,4 +67,24 @@ describe('خط نتیجهٔ arcade در پروفایل دانش‌آموز (arca
     expect(line).toBe('۱۴۰۵/۰۹/۱۴ · ترمز · زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد');
     expect(line).not.toContain('ستاره');
   });
+
+  it('پایان موفق برج: تاریخ · عنوان · سطح · حرکت — بدون ستاره و بدون رقم لاتین (TOWER-SERVER-CONTRACT مورد ۱۰)', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ moves_total: 14, perfect_problems: 2, levels_done: 3, stars: 2, passed: 1 })), 'برج برنامه‌ریزی');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی · ۳ سطح · ۱۴ حرکت');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  it('ناتمام برج: همان خط بازی‌ناخنژاد «تاریخ · عنوان — ناتمام»', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ moves_total: 9, levels_done: 2, stars: 2 }), 'abandoned'), 'برج برنامه‌ریزی');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی — ناتمام');
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  it('برج تخریب‌شدهٔ پروفایل: بدون levels_done و moves_total خط کوتاه تاریخ · عنوان می‌ماند', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ stars: 2, passed: 1 })), 'برج برنامه‌ریزی');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · برج برنامه‌ریزی');
+    expect(line).not.toContain('ستاره');
+  });
 });

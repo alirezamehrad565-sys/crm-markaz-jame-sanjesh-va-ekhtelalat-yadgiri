@@ -562,7 +562,10 @@ function arcadeResultLineOf(title, r) {
   const m = arcadeMetricsOf(r);
   if (!m) return null;
   const parts = [];
-  if (Number.isInteger(m.best_tile)) {
+  if (Number.isInteger(m.levels_done) || Number.isInteger(m.moves_total)) {
+    if (Number.isInteger(m.levels_done)) parts.push(`${fa(m.levels_done)} سطح`);
+    if (Number.isInteger(m.moves_total)) parts.push(`${fa(m.moves_total)} حرکت`);
+  } else if (Number.isInteger(m.best_tile)) {
     parts.push(`کاشی ${fa(m.best_tile)}`);
     if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
   } else {

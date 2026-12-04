@@ -245,7 +245,7 @@ export const ARCADE_GAMES = [
     titleFa: 'برج برنامه‌ریزی',
     group: 'executive',
     reha: 'Planning — برج لندن',
-    desc: 'برج هدف را با کمترین حرکت ممکن بساز؛ هشت مسئله از دو تا پنج حرکت.',
+    desc: 'برج هدف را با کمترین حرکت ممکن بساز؛ دوازده مسأله از دو تا هفت حرکت.',
     source: 'jspsych-contrib/plugin-tower-of-london (MIT)',
     tier: null,
     roles: ['main'],

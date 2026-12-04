@@ -373,6 +373,62 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ عددخان�
   });
 });
 
+describe('حالت جلسهٔ درمانگر — خط نتیجهٔ برج در خلاصهٔ جلسه (TOWER-SERVER-CONTRACT بند ۴)', () => {
+  const towerRow = (metrics: Record<string, unknown>): ArcadeRow => ({
+    result: { end_state: 'completed', metrics_json: JSON.stringify(metrics) }
+  });
+
+  test('پایان موفق برج: سطح + حرکت + ستاره‌ها با ارقام فارسی و بدون رقم لاتین', () => {
+    const line = lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 14, perfect_problems: 2, levels_done: 3, stars: 2, passed: 1 }));
+    expect(line).toBe('برج برنامه‌ریزی — ۳ سطح · ۱۴ حرکت · ستاره‌ها ۲ از ۳');
+    expect(line).toMatch(/[۰-۹]/);
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  test('برج با ستارهٔ صفر: قطعهٔ «ستاره‌ها ۰ از ۳» همیشه برای completed نشان داده می‌شود', () => {
+    const line = lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 0, passed: 1 }));
+    expect(line).toBe('برج برنامه‌ریزی — ۶ سطح · ۵۴ حرکت · ستاره‌ها ۰ از ۳');
+    expect(line).toContain('ستاره‌ها ۰ از ۳');
+  });
+
+  test('برج بدون levels_done: تخریب نرم — فقط قطعهٔ حرکت و ستاره‌ها', () => {
+    const line = lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 14, stars: 2, passed: 1 }));
+    expect(line).toBe('برج برنامه‌ریزی — ۱۴ حرکت · ستاره‌ها ۲ از ۳');
+    expect(line).not.toContain(' سطح');
+  });
+
+  test('ناتمام برج: همان خط بازی‌ناخنژاد «ناتمام؛ در این جلسه فقط اجرا شد»', () => {
+    const line = lineOf('برج برنامه‌ریزی', { result: { end_state: 'abandoned', metrics_json: JSON.stringify({ moves_total: 5, stars: 1 }) } });
+    expect(line).toBe('برج برنامه‌ریزی — ناتمام؛ در این جلسه فقط اجرا شد');
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  test('شاخه‌های برج بدون levels_done و moves_total: فقط ستاره‌ها می‌ماند و رقم لاتین در هیچ شاخه‌ای نیست', () => {
+    const starsOnly = lineOf('برج برنامه‌ریزی', towerRow({ stars: 2, passed: 1 }));
+    expect(starsOnly).toBe('برج برنامه‌ریزی — ستاره‌ها ۲ از ۳');
+    const lines = [
+      lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 3, passed: 1 })),
+      lineOf('برج برنامه‌ریزی', towerRow({ moves_total: 14, stars: 2, passed: 1 })),
+      starsOnly
+    ];
+    for (const line of lines) {
+      expect(line).not.toBeNull();
+      expect(line!).not.toMatch(/[0-9]/);
+      expect(line!).toMatch(/[۰-۹]/);
+    }
+  });
+
+  test('ترمز پس از شاخهٔ برج دست‌نخورده: خط امروز عیناً پایدار می‌ماند', () => {
+    const line = lineOf('ترمز', towerRow({
+      ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
+      final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
+    }));
+    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).not.toContain('سطح');
+    expect(line).not.toContain('کاشی');
+  });
+});
+
 describe('حالت جلسهٔ درمانگر — باند سنی خودکار پیشنهاد از پروندهٔ کودک', () => {
   test('نگاشت سن به باند: مرزهای چهار باند دقیق و بیرون بازه بی‌باند', () => {
     expect(bandForAge(4)?.id).toBe('۴تا۶');

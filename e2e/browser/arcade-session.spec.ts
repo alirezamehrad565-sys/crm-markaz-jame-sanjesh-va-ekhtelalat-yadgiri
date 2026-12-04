@@ -205,7 +205,7 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
         expect(sorted[i].x + sorted[i].width, `هم‌پوشانی میله‌های ${i + 1} و ${i + 2}`).toBeLessThanOrEqual(sorted[i + 1].x + 1);
       }
 
-      await expect(page.locator('#tower-level')).toHaveText('سطح ۱ از ۶');
+      await expect(page.locator('#tower-level')).toHaveText('سطح ۱ از ۳');
       await expect(page.locator('#tower-problem')).toHaveText('مسألهٔ ۱ از ۲');
       await expect(page.locator('#tower-moves')).toHaveText('حرکت‌های تو: ۰');
 

@@ -123,6 +123,11 @@ export function arcadeRowLineFa(row, gameTitle) {
   if (row?.end_state === 'abandoned') return `${date} · ${gameTitle} — ناتمام`;
   const m = arcadeMetricsOfRow(row);
   const parts = [date, gameTitle];
+  if (m && (Number.isInteger(m.levels_done) || Number.isInteger(m.moves_total))) {
+    if (Number.isInteger(m.levels_done)) parts.push(`${fa(m.levels_done)} سطح`);
+    if (Number.isInteger(m.moves_total)) parts.push(`${fa(m.moves_total)} حرکت`);
+    return parts.join(' · ');
+  }
   if (m && Number.isInteger(m.best_tile)) {
     parts.push(`کاشی ${fa(m.best_tile)}`);
     if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
