@@ -85,6 +85,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
   let kid: string;
   let rxId: string;
   let group1: GroupBody;
+  let group1IssuedAt = 0;
   let sessionIds1: string[];
 
   beforeAll(async () => {
@@ -105,6 +106,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     for (const ref of ['res_gng1', 'res_gng2']) {
       await mgr.post('/api/games/missions', { prescription_id: rxId, mission_ref: ref, scheduled_for: todayYmd() });
     }
+    group1IssuedAt = Date.now();
     group1 = dataOf<GroupBody>(await mgr.post('/api/games/session-links', {
       child_id: kid,
       items: [
@@ -125,7 +127,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(row.state).toBe('parent_pre');
     expect(row.purpose).toBe('training');
     expect(row.started_at).toBeNull();
-    const ttlMs = new Date(group1.expires_at).getTime() - Date.now();
+    const ttlMs = new Date(group1.expires_at).getTime() - group1IssuedAt;
     expect(Math.abs(ttlMs - 120 * 60 * 1000)).toBeLessThan(60 * 1000);
     const preResults = dataOf<ResultsBody>(await mgr.get(`/api/games/session-links/${group1.session_id}/results`));
     expect(preResults.items.length).toBe(2);
