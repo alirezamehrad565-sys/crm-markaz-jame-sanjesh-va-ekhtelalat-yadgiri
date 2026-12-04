@@ -11,7 +11,6 @@ import {
   REHACOM_GROUP_BY_GOAL,
   rehacomGroupOfGoal,
   ARCADE_GAMES,
-  TIER_LABELS,
   TIER_STEP_LABELS,
   ROLE_LABELS,
   ROLE_RANK,
@@ -51,11 +50,6 @@ const PATH_SLOTS = [
   { slot: 'main', title: ROLE_LABELS.main, cap: 2 },
   { slot: 'closing', title: ROLE_LABELS.closing, cap: 1 }
 ];
-const GROUP_ORDER_NOTE = {
-  attention: `ترتیب ارائه در جلسه: ${TIER_LABELS.join(' ← ')}`,
-  visualmotor: 'کاندید خاتمه‌کنندهٔ جلسه'
-};
-const GROUP_ORDER_DEFAULT = 'این دسته در بلوک اصلی جلسه می‌نشیند';
 const SESSION_DRAFT_KEY = 'gmk_session_draft';
 
 function domainOf(pkg, goalNames) {
@@ -138,8 +132,8 @@ function badge(label, cls) {
 }
 
 function roleChips(roles) {
-  return roles.slice(0, 2).map((r) =>
-    el('span', { class: `gmk-role ${ROLE_CLASS[r] ?? 'gmk-role--main'}` }, ROLE_LABELS[r] ?? r));
+  const r = roles[0] ?? 'main';
+  return [el('span', { class: `gmk-role ${ROLE_CLASS[r] ?? 'gmk-role--main'}` }, ROLE_LABELS[r] ?? r)];
 }
 
 function tierChip(tier, show) {
@@ -232,7 +226,6 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
   const age = ageOf(pkg, goals ?? []);
   const goalIds = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
   const published = pkg.status === 'published';
-  const canPublish = pkg.status === 'draft' || pkg.status === 'review';
   const tr = kindTierRoleOfPkg(pkg);
 
   const detail = (label, value) => [
@@ -242,7 +235,7 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
 
   const body = el('div', {},
     el('div', { class: 'gmk-detail__grid' },
-      ...detail('شناسه', el('span', { class: 'gmk-ltr' }, pkg.id)),
+      ...detail('شناسهٔ بسته', el('span', { class: 'gmk-ltr' }, pkg.id)),
       ...detail('نسخه', fa(pkg.version)),
       ...detail('وضعیت', badge(STATUS_LABEL[pkg.status] ?? pkg.status, STATUS_CLASS[pkg.status])),
       ...detail('حالت', MODE_LABEL[pkg.body?.mode] ?? 'تمرین'),
@@ -295,19 +288,8 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
       })
     }, icon('send', 15), 'ارسال به دانش‌آموز'));
   }
-  if (canPublish) {
-    actions.push((close) => el('button', {
-      class: 'btn btn--soft', type: 'button',
-      onclick: (e) => lockBtn(e.currentTarget, () => { close(); publishPkg(pkg, onDone); })
-    }, icon('check', 15), 'انتشار'));
-  }
-  if (published && isManager()) {
-    actions.push((close) => el('button', {
-      class: 'btn btn--ghost', type: 'button', style: { color: 'var(--error)' },
-      onclick: () => { close(); retirePkg(pkg, onDone); }
-    }, icon('x', 15), 'بازنشستگی'));
-  }
   actions.push((close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن'));
+  // انتشار/بازنشستگی فقط از منوی «مدیریت بازی» روی کارت در دسترس است — کنار اکشن جلسه نمی‌نشیند.
 
   openModal({
     title: `${pkg.titleFa || pkg.id} — جزئیات بازی`,
@@ -316,14 +298,19 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
   });
 }
 
+function pkgDesc(pkg, goalNames, domain) {
+  const goalIds = Array.isArray(pkg.body?.goals) ? pkg.body.goals : [];
+  const goalTitle = goalIds.length ? goalNames?.[goalIds[0]] : null;
+  return `تمرینِ ${goalTitle || domain.title}`;
+}
+
 function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
   const pkg = entry.pkg;
   const published = pkg.status === 'published';
-  const retired = pkg.status === 'retired';
   const domain = domainOf(pkg, goalNames);
   const meta = metaOf(entry, goals);
   const age = meta.ages;
-  const missionsCount = Array.isArray(pkg.body?.missions) ? pkg.body.missions.length : 0;
+  const tr = kindTierRoleOfPkg(pkg);
   const ageKnown = hasAgeRange(age);
   const fits = ageFitsBand(age, band);
   const fitState = band?.min != null && ageKnown ? (fits ? 'fit' : 'out') : null;
@@ -349,17 +336,18 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
     published
       ? el('button', {
           class: 'btn btn--primary btn--sm', type: 'button',
-          title: 'اجرای آزمایشی بازی در تب جدید — بدون ثبت داده (۳۰ دقیقه اعتبار)',
-          'aria-label': `پیش‌نمایش ${pkg.titleFa || pkg.id}`,
-          onclick: (e) => lockBtn(e.currentTarget, () => openPreview(pkg))
-        }, icon('eye', 14), 'پیش‌نمایش')
+          title: 'یک‌کلیکه به جلسه اضافه می‌شود — اسلاتِ نقش اصلی این بازی پیش‌فرض می‌شود',
+          'aria-label': `افزودن ${pkg.titleFa || pkg.id} به جلسه`,
+          onclick: (e) => lockBtn(e.currentTarget, () => {
+            addToSession([{ slot: primaryRole(tr.roles), type: 'kind', ref: kindRefOfPkg(pkg) }], goSession);
+          })
+        }, icon('plus', 14), 'افزودن به جلسه')
       : null,
     el('button', {
       class: 'btn btn--soft btn--sm', type: 'button',
-      'aria-label': `جزئیات و افزودن ${pkg.titleFa || pkg.id} به جلسه`,
+      'aria-label': `نمایش جزئیات ${pkg.titleFa || pkg.id}`,
       onclick: (e) => lockBtn(e.currentTarget, () => openPkgDetails(pkg, goals, goalNames, onDone, goSession))
-    }, icon('plus', 14), 'افزودن به جلسه'),
-    retired ? el('span', { class: 'gmk-fact' }, 'ارسال تازه بسته است') : null,
+    }, icon('info', 14), 'جزئیات'),
     manageItems.length ? el('span', { style: { flex: '1' } }) : null,
     manageItems.length ? rowMenu({ label: 'مدیریت بازی', items: manageItems }) : null
   );
@@ -369,28 +357,19 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
       el('span', { class: `gmk-card__icon ${domain.cls}`, 'aria-hidden': 'true' }, icon(domain.icon, 20)),
       el('div', { class: 'gmk-card__titlewrap' },
         el('div', { class: 'gmk-card__title' }, pkg.titleFa || pkg.id),
-        el('div', { class: 'gmk-card__badges' },
-          badge(STATUS_LABEL[pkg.status] ?? fa(pkg.status), STATUS_CLASS[pkg.status] ?? 'badge--neutral'),
-          pkg.body?.mode ? badge(`حالت ${MODE_LABEL[pkg.body.mode] ?? fa(pkg.body.mode)}`, 'badge--accent') : null
-        )
+        published ? null : el('div', { class: 'gmk-card__badges' },
+          badge(STATUS_LABEL[pkg.status] ?? fa(pkg.status), STATUS_CLASS[pkg.status] ?? 'badge--neutral'))
       )
     ),
+    el('p', { class: 'gmk-card__desc' }, pkgDesc(pkg, goalNames, domain)),
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${domain.cls}` },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), domain.title),
       ...roleChips(meta.roles),
       tierChip(meta.tier, domain.id === 'attention'),
-      age ? el('span', { class: 'gmk-fact' }, icon('student', 12), `سن ${fa(age.min)} تا ${fa(age.max)}`) : null,
-      el('span', { class: 'gmk-fact' }, icon('layers', 12), difficultyOf(pkg)),
+      ageKnown ? el('span', { class: 'gmk-fact' }, icon('student', 12), `سن ${fa(age.min)} تا ${fa(age.max)}`) : null,
       fitBadgeEl(fitState === 'fit' ? true : fitState === 'out' ? false : null, band)
     ),
-    el('div', { class: 'gmk-card__meta' },
-      el('span', { class: 'gmk-id' }, pkg.id),
-      el('span', {}, `نسخهٔ ${fa(pkg.version)}`),
-      el('span', {}, `شواهد ${fa(pkg.evidenceLevel ?? '—')}`),
-      el('span', {}, `${fa(missionsCount)} مأموریت`)
-    ),
-    doseText(pkg.dose) ? el('div', { class: 'gmk-card__dose' }, icon('clock', 12), doseText(pkg.dose)) : null,
     actions
   );
 }
@@ -410,26 +389,16 @@ function arcadeCard(entry, band, goSession) {
     el('div', { class: 'gmk-card__head' },
       el('span', { class: `gmk-card__icon ${d.cls}`, 'aria-hidden': 'true' }, icon(d.icon, 20)),
       el('div', { class: 'gmk-card__titlewrap' },
-        el('div', { class: 'gmk-card__title' }, game.titleFa),
-        el('div', { class: 'gmk-card__badges' },
-          badge('فعالیت مستقل', 'badge--accent'),
-          badge('سطح صفر', 'badge--neutral')
-        )
+        el('div', { class: 'gmk-card__title' }, game.titleFa)
       )
     ),
+    el('p', { class: 'gmk-arcade__desc' }, game.desc),
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${d.cls}` },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), d.title),
       ...roleChips(meta.roles),
-      tierChip(meta.tier, d.id === 'attention'),
-      game.reha ? el('span', { class: 'gmk-fact' }, icon('star', 12), game.reha) : null,
+      mins ? el('span', { class: 'gmk-fact' }, icon('clock', 12), mins) : null,
       fitBadgeEl(fitState === 'fit' ? true : fitState === 'out' ? false : null, band)
-    ),
-    el('p', { class: 'gmk-arcade__desc' }, game.desc),
-    el('div', { class: 'gmk-card__meta' },
-      el('span', { class: 'gmk-id' }, game.slug),
-      el('span', {}, game.source),
-      mins ? el('span', {}, icon('clock', 12), mins) : null
     ),
     el('div', { class: 'gmk-card__actions' },
       el('button', {
@@ -451,7 +420,7 @@ function arcadeCard(entry, band, goSession) {
   );
 }
 
-function pkgToolbar(state, domains, onFilter) {
+function pkgToolbar(state, domains, ageBarEl, onFilter) {
   const search = el('input', {
     class: 'input', type: 'search', placeholder: 'جست‌وجوی نام بازی…',
     'aria-label': 'جست‌وجوی بازی', autocomplete: 'off'
@@ -463,17 +432,14 @@ function pkgToolbar(state, domains, onFilter) {
     ...domains.map((d) => el('option', { value: d }, d)));
   domainSel.addEventListener('change', () => { state.domain = domainSel.value; onFilter(); });
 
-  const statusSel = el('select', { class: 'select', 'aria-label': 'فیلتر وضعیت انتشار' },
-    el('option', { value: '' }, 'همهٔ وضعیت‌ها'),
-    ...Object.entries(STATUS_LABEL).map(([k, v]) => el('option', { value: k }, v)));
-  statusSel.addEventListener('change', () => { state.status = statusSel.value; onFilter(); });
-
   const count = el('span', { class: 'gmk-toolbar__count', 'data-count': '' }, '');
 
   return {
     root: el('div', { class: 'gmk-toolbar' },
       el('div', { class: 'gmk-toolbar__search' }, search),
-      el('div', { class: 'gmk-toolbar__filters' }, domainSel, statusSel, count)
+      el('div', { class: 'gmk-toolbar__filters' }, domainSel),
+      ageBarEl,
+      count
     ),
     setCount: (shown, total) => {
       count.textContent = shown === total ? `${fa(total)} بازی` : `${fa(shown)} از ${fa(total)} بازی`;
@@ -495,14 +461,15 @@ function ageBandBar(state, onBand) {
   }
   sync();
   return el('div', { class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی' },
-    el('span', { class: 'gmk-agetabs__label' }, 'سن کودک'),
     ...buttons);
 }
 
-function matchesFilters(entry, state, goalNames) {
+function bandOfState(state) {
+  return AGE_BANDS.find((b) => b.id === state.band) ?? AGE_BANDS[0];
+}
+
+function matchesBase(entry, state, goalNames) {
   const domain = domainOfEntry(entry);
-  if (state.status && entry.kind === 'pkg' && entry.pkg.status !== state.status) return false;
-  if (state.status && entry.kind === 'arcade' && state.status !== 'published') return false;
   if (state.domain && domain.title !== state.domain) return false;
   if (state.q) {
     const hay = entry.kind === 'arcade'
@@ -510,6 +477,17 @@ function matchesFilters(entry, state, goalNames) {
       : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')}`;
     if (!hay.includes(state.q)) return false;
   }
+  return true;
+}
+
+function bandHides(entry, band, goals) {
+  const ages = metaOf(entry, goals).ages;
+  return hasAgeRange(ages) && !ageFitsBand(ages, band);
+}
+
+function matchesFilters(entry, state, goalNames, goals) {
+  if (!matchesBase(entry, state, goalNames)) return false;
+  if (!state.showOut && bandHides(entry, bandOfState(state), goals)) return false;
   return true;
 }
 
@@ -529,20 +507,12 @@ function compareEntries(a, b, band) {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-function tierLegend(groupEntries) {
-  const present = new Set(groupEntries.map((e) => e.meta.tier).filter((t) => t != null));
-  return el('div', { class: 'gmk-tierrow', 'aria-label': 'گام‌های سلسله‌مراتب توجه' },
-    ...TIER_STEP_LABELS.map((label, i) => present.has(i)
-      ? el('span', { class: 'gmk-tier' }, label)
-      : el('span', { class: 'gmk-tier gmk-tier--empty' }, `${TIER_LABELS[i]} — در صف موج بعد`)));
-}
-
 function groupedDeck(entries, goals, goalNames, band, onDone, goSession) {
   const byDomain = new Map();
   for (const e of entries) {
     const d = domainOfEntry(e);
     if (!byDomain.has(d.title)) {
-      byDomain.set(d.title, { gid: d.id, cls: d.cls, icon: d.icon, codes: d.codes ?? '', rows: [] });
+      byDomain.set(d.title, { gid: d.id, cls: d.cls, rows: [] });
     }
     byDomain.get(d.title).rows.push(e);
   }
@@ -569,12 +539,8 @@ function groupedDeck(entries, goals, goalNames, band, onDone, goSession) {
     wrap.appendChild(el('section', { class: 'gmk-group', id: `gmk-cat-${g.gid}` },
       el('div', { class: 'gmk-group__head' },
         el('span', { class: `gmk-chip ${g.cls}` }, el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), t),
-        el('b', { class: 'gmk-group__title' }, `${fa(rows.length)} بازی`),
-        g.codes ? el('span', { class: 'gmk-group__codes' }, `ماژول‌های مرجع RehaCom: ${g.codes}`) : null,
-        el('span', { class: 'gmk-group__line', 'aria-hidden': 'true' }),
-        el('span', { class: 'gmk-group__order' }, GROUP_ORDER_NOTE[g.gid] ?? GROUP_ORDER_DEFAULT)
+        el('span', { class: 'gmk-group__line', 'aria-hidden': 'true' })
       ),
-      g.gid === 'attention' ? tierLegend(rows) : null,
       el('div', { class: 'gmk-deck' }, cards)
     ));
   }
@@ -601,9 +567,12 @@ async function renderPackagesTab(container, goSession) {
     return;
   }
 
-  const state = { q: '', domain: '', status: '', band: 'all' };
+  const state = { q: '', domain: '', band: 'all', showOut: false };
+  const pkgEntries = packages.map((p) => ({ kind: 'pkg', pkg: p, goalNames }));
+  const publishedPkgs = pkgEntries.filter((e) => e.pkg.status === 'published');
+  const draftPkgs = pkgEntries.filter((e) => e.pkg.status === 'draft' || e.pkg.status === 'review');
   const entries = [
-    ...packages.map((p) => ({ kind: 'pkg', pkg: p, goalNames })),
+    ...publishedPkgs,
     ...ARCADE_GAMES.map((g) => ({ kind: 'arcade', game: g }))
   ];
   const domains = [...new Set(entries.map((e) => domainOfEntry(e).title))]
@@ -611,21 +580,13 @@ async function renderPackagesTab(container, goSession) {
       const ia = DOMAIN_ORDER.indexOf(a), ib = DOMAIN_ORDER.indexOf(b);
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     });
-  const toolbar = pkgToolbar(state, domains, apply);
-  const rehacomNote = el('p', { class: 'gmk-rehacom-note' },
-    icon('star', 13),
-    'دسته‌بندی و ترتیب این بانک از کاتالوگ رسمی RehaCom و سلسله‌مراتب توجه Sohlberg و Mateer پیروی می‌کند؛ فعالیت‌های مستقل برای اجرای حضوری روی تبلت ساخته شده‌اند و نتیجه‌شان ثبت نمی‌شود.');
   const ageBar = ageBandBar(state, apply);
+  const toolbar = pkgToolbar(state, domains, ageBar, apply);
+  const bandToggleWrap = el('div', { class: 'gmk-outband__wrap' });
   const pathWrap = el('div', {});
   const listWrap = el('div', {});
-  const refreshBtn = el('button', {
-    class: 'btn btn--ghost btn--icon', type: 'button', title: 'به‌روزرسانی فهرست',
-    'aria-label': 'به‌روزرسانی فهرست بازی‌ها',
-    onclick: (e) => lockBtn(e.currentTarget, () => renderPackagesTab(container, goSession))
-  }, icon('refresh', 16));
-  toolbar.root.insertBefore(refreshBtn, toolbar.root.firstChild);
 
-  const currentBand = () => AGE_BANDS.find((b) => b.id === state.band) ?? AGE_BANDS[0];
+  const currentBand = () => bandOfState(state);
 
   function resolveRef(rec) {
     if (rec.type === 'arcade') {
@@ -715,31 +676,62 @@ async function renderPackagesTab(container, goSession) {
     goSession?.();
   }
 
+  function draftGroup() {
+    if (!isManager() || !draftPkgs.length) return null;
+    const cards = draftPkgs.map((e) => pkgCard(e, goals, goalNames, currentBand(), () => renderPackagesTab(container, goSession), goSession));
+    return el('details', { class: 'gmk-drafts' },
+      el('summary', { class: 'gmk-drafts__summary' },
+        icon('edit', 15),
+        el('b', {}, `پیش‌نویس‌ها و در بازبینی (${fa(draftPkgs.length)})`)
+      ),
+      el('div', { class: 'gmk-drafts__deck gmk-deck' }, cards)
+    );
+  }
+
+  function renderBandToggle(hiddenCount) {
+    if (hiddenCount < 1) {
+      bandToggleWrap.replaceChildren();
+      return;
+    }
+    bandToggleWrap.replaceChildren(el('button', {
+      class: 'btn btn--ghost btn--sm gmk-outband', type: 'button',
+      'aria-pressed': String(state.showOut === true),
+      onclick: () => { state.showOut = !state.showOut; apply(); }
+    },
+    icon(state.showOut ? 'x' : 'eye', 14),
+    state.showOut
+      ? 'پنهان‌کردن بازی‌های خارج از باند'
+      : `نمایشِ ${fa(hiddenCount)} بازیِ خارج از این باند سنی`));
+  }
+
   function apply() {
-    const filtered = entries.filter((e) => matchesFilters(e, state, goalNames));
-    const total = packages.length + ARCADE_GAMES.length;
-    toolbar.setCount(filtered.length, total);
+    const band = currentBand();
+    const shown = entries.filter((e) => matchesFilters(e, state, goalNames, goals));
+    toolbar.setCount(shown.length, entries.length);
+    renderBandToggle(entries.filter((e) => matchesBase(e, state, goalNames) && bandHides(e, band, goals)).length);
     pathWrap.replaceChildren(pathPanel());
-    if (!packages.length) {
-      listWrap.replaceChildren(emptyState({
+    const draftsWrap = draftGroup();
+    if (!packages.length || !publishedPkgs.length) {
+      listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'gamepad',
         title: 'هنوز بسته‌ای در بانک بازی‌ها ثبت نشده است',
         hint: 'بسته‌های بازی با نصب یا به‌روزرسانی سامانه در این بانک ثبت می‌شوند — پس از انتشارِ نسخه، برای ارسال به دانش‌آموز آماده می‌شوند.'
-      }));
+      })].filter(Boolean));
       return;
     }
-    if (!filtered.length) {
-      listWrap.replaceChildren(emptyState({
+    if (!shown.length) {
+      listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'search',
         title: 'با این فیلترها بازی‌ای پیدا نشد',
         hint: 'باند سنی را روی همهٔ سن‌ها برگردانید یا فیلترها را ساده‌تر کنید.'
-      }));
+      })].filter(Boolean));
       return;
     }
-    listWrap.replaceChildren(groupedDeck(filtered, goals, goalNames, currentBand(), () => renderPackagesTab(container, goSession), goSession));
+    const deck = groupedDeck(shown, goals, goalNames, band, () => renderPackagesTab(container, goSession), goSession);
+    listWrap.replaceChildren(...(draftsWrap ? [deck, draftsWrap] : [deck]));
   }
 
-  container.replaceChildren(rehacomNote, ageBar, pathWrap, toolbar.root, listWrap);
+  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, listWrap);
   apply();
 }
 
@@ -781,15 +773,15 @@ export async function renderGames(container) {
   ], initialTab);
 
   const wrap = el('div', {},
-    el('div', { class: 'page-head' },
+    el('div', { class: 'page-head gmk-pagehead' },
       el('div', {},
         el('div', { class: 'page-head__title' }, 'بازی‌ها — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
-          'بانک بازی‌ها، ارسال به دانش‌آموز و گزارش اجرا — پیش‌نمایش هر بازی بدون ثبت داده باز می‌شود.')
+          'بانک بازی‌ها بر پایهٔ کاتالوگ RehaCom و سلسله‌مراتب توجه — ارسال، گزارش و حالت جلسه در تب‌های بعدی.')
       )
     ),
     tabBar.root,
-    el('div', { style: { marginTop: 'var(--sp-4)' } }, body)
+    el('div', { style: { marginTop: 'var(--sp-2)' } }, body)
   );
   container.replaceChildren(wrap);
 

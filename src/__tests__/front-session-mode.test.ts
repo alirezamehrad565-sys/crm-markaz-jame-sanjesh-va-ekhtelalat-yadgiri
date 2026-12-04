@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
@@ -18,6 +18,9 @@ const queueOf = queueItemsOf as (s?: Slots) => Array<{ ref: string; slot: string
 const frameSrc = frameSrcFor as (seq: unknown, token: string, index: number) => string;
 type SuggestQueue = { queue: Array<{ slot: string; type: string; ref: string; title?: string }>; missing: string[] };
 const suggest = suggestQueueFor as (bandId: string, acts?: any[]) => SuggestQueue;
+const ageOf = ageYearsOf as (birthDate: unknown) => number | null;
+type AgeBand = { id: string; label: string; min: number | null; max: number | null };
+const bandForAge = bandOfAge as (age: unknown) => AgeBand | null;
 
 const arc = (ref: string): SlotItem => ({ ref, type: 'arcade', title: ref });
 const pkg = (ref: string): SlotItem => ({ ref, type: 'pkg', title: ref });
@@ -122,12 +125,17 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
     expect(src).toContain('gmk-sess__add');
   });
 
-  test('پیام‌های اعتبارسنجی فارسی دقیق و غیرفعال بودن شروع تا اعتبار کامل', () => {
+  test('پیام‌های اعتبارسنجی فارسی دقیق و خطای قرمز فقط پس از نخستین تلاش شروع', () => {
     expect(src).toContain("'حداقل دو فعالیت لازم است'");
     expect(src).toContain("'بلوک اصلی نمی‌تواند خالی بماند'");
     expect(src).toContain("'حداکثر چهار فعالیت در یک جلسه'");
     expect(src).toContain("'این فعالیت تکراری است'");
-    expect(src).toContain('startBtn.disabled = !v.ok || !state.childId');
+    expect(src).toContain('startBtn.disabled = !state.childId');
+    expect(src).not.toContain('startBtn.disabled = !v.ok');
+    expect(src).toContain('function attemptStart(container)');
+    expect(src).toContain('startAttempted = true');
+    expect(src).toContain("'برای شروع، دست‌کم دو فعالیت به خط جلسه اضافه کنید.'");
+    expect(src).toContain('gmk-sess__validate--hint');
     expect(src).toContain('min-height: 52px');
     expect(src).toContain('شروع جلسه');
   });
@@ -149,13 +157,23 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
     expect(src).toContain('ظرفیت این اسلات پر است.');
   });
 
-  test('پیشنهاد خودکار: مودال باند سنی از برچسب‌های rehacom.js و پیام نبودِ توصیه — بدون جدول محلی', () => {
+  test('پیشنهاد خودکار: باند سنی خودکار از پرونده یا کش با چیپ قابل‌ویرایش و انتخابگر خطی — بدون مودال باند', () => {
     expect(src).toContain('gmk-sess__suggest');
     expect(src).toContain('پیشنهاد خودکار');
     expect(src).toContain('باند سنی کودک را انتخاب کنید تا سه اسلات بر پایهٔ جدول توصیهٔ جلسه پر شود.');
     expect(src).toContain('توصیه‌ای در بانک نبود — دستی پر کنید.');
     expect(src).toContain('AGE_BANDS');
     expect(src).toContain('pathwaySuggestOf');
+    expect(src).toContain('function resolveSuggestBand()');
+    expect(src).toContain('`gmk_band_${childId}`');
+    expect(src).toContain('localStorage.getItem(bandCacheKeyOf(childId))');
+    expect(src).toContain('localStorage.setItem(bandCacheKeyOf(childId)');
+    expect(src).toContain('function ageYearsOf(birthDate)');
+    expect(src).toContain('function bandOfAge(age)');
+    expect(src).toContain('gmk-sess__bandchip');
+    expect(src).toContain('باند سنی پیشنهاد: ${resolved.band.label} — برای تغییر لمس کنید');
+    expect(src).toContain('function openBandChooser()');
+    expect(src).not.toContain('askBand');
     expect(src).not.toContain('SUGGEST_BY_BAND');
     expect(src).not.toContain('WARMUP_SUGGEST');
     expect(src).not.toContain('BAND_LABELS');
@@ -260,6 +278,37 @@ describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی �
     expect(src).toContain('جلسهٔ تازه برای همین دانش‌آموز');
     expect(src).toContain('بازگشت به بانک بازی‌ها');
     expect(src).toContain("location.hash = '#/games'");
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — باند سنی خودکار پیشنهاد از پروندهٔ کودک', () => {
+  test('نگاشت سن به باند: مرزهای چهار باند دقیق و بیرون بازه بی‌باند', () => {
+    expect(bandForAge(4)?.id).toBe('۴تا۶');
+    expect(bandForAge(6)?.id).toBe('۴تا۶');
+    expect(bandForAge(7)?.id).toBe('۷تا۹');
+    expect(bandForAge(9)?.id).toBe('۷تا۹');
+    expect(bandForAge(10)?.id).toBe('۱۰تا۱۲');
+    expect(bandForAge(12)?.id).toBe('۱۰تا۱۲');
+    expect(bandForAge(13)?.id).toBe('۱۳تا۱۵');
+    expect(bandForAge(15)?.id).toBe('۱۳تا۱۵');
+    expect(bandForAge(3)).toBeNull();
+    expect(bandForAge(16)).toBeNull();
+    expect(bandForAge(8.5)).toBeNull();
+    expect(bandForAge(null)).toBeNull();
+    expect(bandForAge(undefined)).toBeNull();
+  });
+
+  test('سن از تاریخ تولد: میلادی و جلالی هم‌ارز، ارقام فارسی، ورودی نامعتبر بی‌سن', () => {
+    const g = ageOf('2017-05-12');
+    expect(Number.isInteger(g)).toBe(true);
+    expect(g).toBeGreaterThan(5);
+    expect(ageOf('1396/02/22')).toBe(g);
+    expect(ageOf('۱۳۹۶/۰۲/۲۲')).toBe(g);
+    expect(ageOf('2017/5/12')).toBe(g);
+    expect(ageOf(null)).toBeNull();
+    expect(ageOf('')).toBeNull();
+    expect(ageOf('۱۲/۳۴')).toBeNull();
+    expect(ageOf('2099-01-01')).toBeNull();
   });
 });
 
@@ -375,7 +424,8 @@ describe('حالت جلسهٔ درمانگر — پین‌های ساختاری 
     for (const cls of [
       'gmk-sess', 'gmk-sess__head', 'gmk-sess__crumb', 'gmk-sess__searchrow', 'gmk-sess__students',
       'gmk-sess__student', 'gmk-sess__slots', 'gmk-sess__slot', 'gmk-sess__slothead', 'gmk-sess__picked',
-      'gmk-sess__add', 'gmk-sess__suggest', 'gmk-sess__validate', 'gmk-sess__validate--ok', 'gmk-sess__footer',
+      'gmk-sess__add', 'gmk-sess__suggest', 'gmk-sess__validate', 'gmk-sess__validate--ok', 'gmk-sess__validate--hint',
+      'gmk-sess__bandchip', 'gmk-sess__bandcap', 'gmk-sess__footer',
       'gmk-sess__est', 'gmk-sess__start', 'gmk-sess__frame', 'gmk-sess__rail', 'gmk-sess__handle',
       'gmk-sess__dots', 'gmk-sess__dot', 'gmk-sess__now', 'gmk-sess__next', 'gmk-sess__next--ready',
       'gmk-sess__end', 'gmk-sess__collapse', 'gmk-sess__expired', 'gmk-sess__summary', 'gmk-sess__sumcard',

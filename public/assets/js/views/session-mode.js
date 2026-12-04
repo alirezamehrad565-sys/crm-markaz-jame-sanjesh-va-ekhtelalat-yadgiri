@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { fa } from '../format.js';
+import { fa, enDigits, tehranTodayYmd, toGregorian } from '../format.js';
 import {
   el, icon, toast, lockBtn, confirmModal, openModal,
   emptyState, errorState, skeletonState
@@ -89,7 +89,12 @@ const SESS_CSS = `
 .gmk-sess__slotcap { color: var(--text-3); font-size: var(--fs-xs); }
 .gmk-sess__validate { min-height: 24px; margin-top: var(--sp-3); display: flex; align-items: center; gap: 6px; color: var(--error); font-size: var(--fs-sm); font-weight: 600; }
 .gmk-sess__validate--ok { color: var(--success); }
-.gmk-sess__suggestrow { margin-top: var(--sp-4); }
+.gmk-sess__validate--hint { color: var(--text-2); font-weight: 400; }
+.gmk-sess__suggestrow { margin-top: var(--sp-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+.gmk-sess__bandcap { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }
+.gmk-sess__bandchip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.gmk-sess__bandchip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
+.gmk-sess__bandchip .ico { color: var(--text-3); }
 .gmk-sess__footer { position: sticky; bottom: 0; margin-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
 .gmk-sess__footer b { overflow-wrap: anywhere; }
 .gmk-sess__est { color: var(--text-2); font-size: var(--fs-sm); }
@@ -152,6 +157,8 @@ function ensureSessCss() {
 const state = {
   childId: null,
   childName: '',
+  childBirthDate: null,
+  suggestBand: null,
   slots: { warmup: [], main: [], closing: [] },
   catalog: null,
   live: null,
@@ -162,6 +169,9 @@ const state = {
 
 let runTeardown = null;
 let host = null;
+let startAttempted = false;
+let repaintSlots = null;
+let suggestRowEl = null;
 
 function normalizeSlot(slot) {
   const map = { warmup: 'warmup', warm: 'warmup', main: 'main', closing: 'closing', closer: 'closing', close: 'closing' };
@@ -258,6 +268,65 @@ function rangeLabel(range) {
 function minutesLabel(minutes) {
   if (!minutes || minutes.length !== 2 || minutes[0] == null) return null;
   return `حدود ${fa(minutes[0])} تا ${fa(minutes[1])} دقیقه`;
+}
+
+function ageYearsOf(birthDate) {
+  if (!birthDate) return null;
+  const s = enDigits(String(birthDate)).trim();
+  const m = s.match(/(\d{3,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if (!m) return null;
+  let gy; let gm; let gd;
+  const y1 = Number(m[1]);
+  if (y1 >= 1200 && y1 <= 1500) {
+    const g = toGregorian(y1, Number(m[2]), Number(m[3]));
+    gy = g?.gy; gm = g?.gm; gd = g?.gd;
+  } else if (y1 > 1700) {
+    gy = y1;
+    gm = Number(m[2]);
+    gd = Number(m[3]);
+  } else {
+    return null;
+  }
+  if (!gy || !gm || !gd) return null;
+  const t = tehranTodayYmd().split('-').map(Number);
+  let years = t[0] - gy;
+  if (t[1] < gm || (t[1] === gm && t[2] < gd)) years -= 1;
+  return years >= 0 && years <= 120 ? years : null;
+}
+
+function bandOfAge(age) {
+  if (!Number.isInteger(age)) return null;
+  for (const band of AGE_BANDS) {
+    if (band.id === 'all') continue;
+    if (band.min != null && band.max != null && age >= band.min && age <= band.max) return band;
+  }
+  return null;
+}
+
+function bandCacheKeyOf(childId) {
+  return `gmk_band_${childId}`;
+}
+
+function cachedBandOf(childId) {
+  if (!childId) return null;
+  let raw = null;
+  try { raw = localStorage.getItem(bandCacheKeyOf(childId)); } catch { raw = null; }
+  if (!raw) return null;
+  return AGE_BANDS.find((b) => b.id === raw && b.id !== 'all') ?? null;
+}
+
+function rememberBandOf(childId, bandId) {
+  if (!childId || !bandId) return;
+  try { localStorage.setItem(bandCacheKeyOf(childId), bandId); } catch {}
+}
+
+function resolveSuggestBand() {
+  if (state.suggestBand) return { band: state.suggestBand, source: 'picked' };
+  const fromAge = bandOfAge(ageYearsOf(state.childBirthDate));
+  if (fromAge) return { band: fromAge, source: 'age' };
+  const fromCache = cachedBandOf(state.childId);
+  if (fromCache) return { band: fromCache, source: 'cache' };
+  return null;
 }
 
 function pkgKindsOf(pkg) {
@@ -408,7 +477,8 @@ function persistLive() {
       index: live.index,
       ready: [...state.ready],
       childId: state.childId,
-      childName: state.childName
+      childName: state.childName,
+      childBirthDate: state.childBirthDate
     }));
   } catch {}
 }
@@ -434,6 +504,7 @@ function restoreLive(sid) {
     if (saved.childId) {
       state.childId = saved.childId;
       state.childName = saved.childName ?? '';
+      state.childBirthDate = saved.childBirthDate ?? null;
     }
     return true;
   } catch {
@@ -552,6 +623,8 @@ function renderStudents(container) {
 function pickStudent(s) {
   state.childId = s.id;
   state.childName = [s.firstName, s.lastName].filter(Boolean).join(' ') || '—';
+  state.childBirthDate = s.birthDate ?? null;
+  state.suggestBand = null;
   renderSlots(host);
 }
 
@@ -594,6 +667,7 @@ function slotBlock(slotKey, onChange) {
 function renderSlots(container) {
   clearRun();
   syncHash({ s: 'slots' });
+  if (!allItems().length) startAttempted = false;
   const slotsRow = el('div', { class: 'gmk-sess__slots' });
   const validateLine = el('p', { class: 'gmk-sess__validate' });
   const estEl = el('span', { class: 'gmk-sess__est' });
@@ -601,28 +675,37 @@ function renderSlots(container) {
   const startBtn = el('button', {
     class: 'btn btn--primary gmk-sess__start',
     type: 'button',
-    onclick: (e) => lockBtn(e.currentTarget, () => startSession(container))
+    onclick: (e) => lockBtn(e.currentTarget, () => attemptStart(container))
   }, icon('zap', 16), 'شروع جلسه');
 
   const rebuild = () => {
     const v = validateSlots();
     const n = allItems().length;
-    validateLine.className = `gmk-sess__validate${v.ok ? ' gmk-sess__validate--ok' : ''}`;
-    validateLine.replaceChildren(
-      v.ok ? icon('check', 15) : icon('alert', 15),
-      v.ok ? `صف معتبر است — ${fa(n)} فعالیت در نشست` : v.msg
-    );
+    if (v.ok) {
+      validateLine.className = 'gmk-sess__validate gmk-sess__validate--ok';
+      validateLine.replaceChildren(icon('check', 15), `صف معتبر است — ${fa(n)} فعالیت در نشست`);
+    } else if (startAttempted) {
+      validateLine.className = 'gmk-sess__validate';
+      validateLine.replaceChildren(icon('alert', 15), v.msg);
+    } else {
+      validateLine.className = 'gmk-sess__validate gmk-sess__validate--hint';
+      validateLine.replaceChildren(
+        icon('info', 15),
+        v.msg === 'حداقل دو فعالیت لازم است'
+          ? 'برای شروع، دست‌کم دو فعالیت به خط جلسه اضافه کنید.'
+          : v.msg
+      );
+    }
     estEl.textContent = estimateLabel();
     countEl.textContent = `${fa(n)} فعالیت`;
-    startBtn.disabled = !v.ok || !state.childId;
+    startBtn.disabled = !state.childId;
     slotsRow.replaceChildren(...SLOT_ORDER.map((key) => slotBlock(key, rebuild)));
   };
+  repaintSlots = rebuild;
 
-  const suggestBtn = el('button', {
-    class: 'btn btn--soft gmk-sess__suggest',
-    type: 'button',
-    onclick: (e) => lockBtn(e.currentTarget, () => openSuggestFlow())
-  }, icon('sparkles', 15), 'پیشنهاد خودکار');
+  const suggestRow = el('div', { class: 'gmk-sess__suggestrow' });
+  suggestRowEl = suggestRow;
+  paintSuggestRow();
 
   container.replaceChildren(el('div', { class: 'gmk-sess' },
     el('div', { class: 'gmk-sess__head' },
@@ -633,7 +716,7 @@ function renderSlots(container) {
         type: 'button',
         onclick: () => renderStudents(container)
       }, icon('refresh', 14), 'تغییر دانش‌آموز')),
-    el('div', { class: 'gmk-sess__suggestrow' }, suggestBtn),
+    suggestRow,
     slotsRow,
     validateLine,
     el('div', { class: 'gmk-sess__footer' },
@@ -643,6 +726,16 @@ function renderSlots(container) {
       startBtn)
   ));
   rebuild();
+}
+
+function attemptStart(container) {
+  const v = validateSlots();
+  if (!v.ok) {
+    startAttempted = true;
+    if (typeof repaintSlots === 'function') repaintSlots();
+    return;
+  }
+  startSession(container);
 }
 
 function openAddModal(slotKey, onChange) {
@@ -702,40 +795,74 @@ function openAddModal(slotKey, onChange) {
   const shell = openModal({ title: `افزودن به ${SLOT_LABELS[slotKey]}`, body: el('div', {}, select, list) });
 }
 
+function paintSuggestRow() {
+  if (!suggestRowEl) return;
+  const controls = el('div', { class: 'gmk-sess__bandrow' },
+    el('button', {
+      class: 'btn btn--soft gmk-sess__suggest',
+      type: 'button',
+      onclick: (e) => lockBtn(e.currentTarget, () => openSuggestFlow())
+    }, icon('sparkles', 15), 'پیشنهاد خودکار'));
+  const resolved = resolveSuggestBand();
+  if (resolved) {
+    controls.appendChild(el('button', {
+      class: 'gmk-sess__bandchip',
+      type: 'button',
+      'aria-label': `باند سنی پیشنهاد: ${resolved.band.label} — برای تغییر لمس کنید`,
+      onclick: (e) => lockBtn(e.currentTarget, () => openBandChooser())
+    }, icon('user', 14), resolved.band.label));
+  }
+  suggestRowEl.replaceChildren(controls);
+}
+
+function openBandChooser() {
+  if (!suggestRowEl) return;
+  const row = el('div', { class: 'gmk-sess__bandrow' });
+  for (const band of AGE_BANDS) {
+    if (band.id === 'all') continue;
+    row.appendChild(el('button', {
+      class: 'gmk-sess__band',
+      type: 'button',
+      onclick: (e) => lockBtn(e.currentTarget, () => {
+        state.suggestBand = band;
+        rememberBandOf(state.childId, band.id);
+        paintSuggestRow();
+        runSuggestWith(band);
+      })
+    }, band.label));
+  }
+  row.appendChild(el('button', {
+    class: 'btn btn--ghost gmk-sess__band',
+    type: 'button',
+    onclick: () => paintSuggestRow()
+  }, icon('x', 14), 'انصراف'));
+  suggestRowEl.replaceChildren(
+    el('p', { class: 'gmk-sess__bandcap' }, 'باند سنی کودک را انتخاب کنید تا سه اسلات بر پایهٔ جدول توصیهٔ جلسه پر شود.'),
+    row
+  );
+}
+
 function openSuggestFlow() {
-  const hasItems = allItems().length > 0;
-  const askBand = () => {
-    const row = el('div', { class: 'gmk-sess__bandrow' });
-    for (const band of AGE_BANDS) {
-      if (band.id === 'all') continue;
-      row.appendChild(el('button', {
-        class: 'gmk-sess__band',
-        type: 'button',
-        onclick: (e) => lockBtn(e.currentTarget, () => {
-          shell.close();
-          applySuggest(band);
-        })
-      }, band.label));
-    }
-    const shell = openModal({
-      title: 'پیشنهاد خودکار جلسه',
-      body: el('div', {},
-        el('p', { style: { margin: '0 0 var(--sp-3)', color: 'var(--text-2)' } },
-          'باند سنی کودک را انتخاب کنید تا سه اسلات بر پایهٔ جدول توصیهٔ جلسه پر شود.'),
-        row)
-    });
-  };
-  if (!hasItems) {
-    askBand();
+  const resolved = resolveSuggestBand();
+  if (!resolved) {
+    openBandChooser();
     return;
   }
-  confirmModal({
-    title: 'پیشنهاد خودکار جلسه',
-    message: 'اسلات‌های فعلی با پیشنهاد باند سنی انتخابی جایگزین می‌شود.',
-    confirmLabel: 'ادامه'
-  }).then((ok) => {
-    if (ok) askBand();
-  });
+  runSuggestWith(resolved.band);
+}
+
+function runSuggestWith(band) {
+  if (allItems().length > 0) {
+    confirmModal({
+      title: 'پیشنهاد خودکار جلسه',
+      message: 'اسلات‌های فعلی با پیشنهاد باند سنی انتخابی جایگزین می‌شود.',
+      confirmLabel: 'ادامه'
+    }).then((ok) => {
+      if (ok) applySuggest(band);
+    });
+    return;
+  }
+  applySuggest(band);
 }
 
 function resolveSuggestRow(row, acts, taken) {
@@ -1087,7 +1214,10 @@ async function resolveChildName() {
   try {
     const students = await fetchAllStudents();
     const found = students.find((s) => s.id === state.childId);
-    if (found) state.childName = [found.firstName, found.lastName].filter(Boolean).join(' ');
+    if (found) {
+      state.childName = [found.firstName, found.lastName].filter(Boolean).join(' ');
+      state.childBirthDate = state.childBirthDate ?? found.birthDate ?? null;
+    }
   } catch {}
 }
 
@@ -1105,6 +1235,8 @@ export async function renderSessionMode(container, opts = {}) {
   if (opts && typeof opts.childId === 'string' && opts.childId && opts.childId !== state.childId) {
     state.childId = opts.childId;
     state.childName = '';
+    state.childBirthDate = null;
+    state.suggestBand = null;
   }
   const hs = hashState();
   if (!state.catalog) {
@@ -1143,3 +1275,4 @@ export async function renderSessionMode(container, opts = {}) {
 }
 
 export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor };
+export { ageYearsOf, bandOfAge };
