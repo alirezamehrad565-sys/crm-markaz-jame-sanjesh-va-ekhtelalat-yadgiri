@@ -420,7 +420,7 @@ export interface ArcadeResultReportPayload {
   score_raw: number | null;
   age_years: number | null;
   duration_ms: number;
-  metrics: {
+  metrics: Partial<{
     ssrt_ms: number | null;
     ssrt_valid: 0 | 1;
     stop_rate: number;
@@ -430,7 +430,9 @@ export interface ArcadeResultReportPayload {
     median_go_rt_ms: number | null;
     stars: number;
     passed: 0 | 1;
-  };
+    best_tile: number;
+    moves_count: number;
+  }>;
 }
 
 export interface ArcadeResultRow {

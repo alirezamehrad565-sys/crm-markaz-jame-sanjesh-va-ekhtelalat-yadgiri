@@ -118,11 +118,16 @@ function arcadeDateFa(row) {
   return formatJalaliNumeric(tehranYmdOfIso(raw));
 }
 
-function arcadeRowLineFa(row, gameTitle) {
+export function arcadeRowLineFa(row, gameTitle) {
   const date = arcadeDateFa(row);
   if (row?.end_state === 'abandoned') return `${date} · ${gameTitle} — ناتمام`;
   const m = arcadeMetricsOfRow(row);
   const parts = [date, gameTitle];
+  if (m && Number.isInteger(m.best_tile)) {
+    parts.push(`کاشی ${fa(m.best_tile)}`);
+    if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
+    return parts.join(' · ');
+  }
   if (m && m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
   if (m && typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
   return parts.join(' · ');

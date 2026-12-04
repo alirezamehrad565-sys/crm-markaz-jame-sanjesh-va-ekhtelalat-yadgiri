@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.130";
+var APP_VERSION = "1.27.131";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -29884,6 +29884,7 @@ __name(sessionItemRefOf, "sessionItemRefOf");
 var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
 var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
 var ArcadeResultMetricsSchema = external_exports.object({
+  // ترمز (stop-signal-fa) — معنا و دامنهٔ هیچ کلید موجودی عوض نمی‌شود
   ssrt_ms: external_exports.number().int().nullable(),
   ssrt_valid: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
   stop_rate: external_exports.number().min(0).max(1),
@@ -29891,8 +29892,12 @@ var ArcadeResultMetricsSchema = external_exports.object({
   stop_count: external_exports.number().int().min(0),
   final_ssd_ms: external_exports.number().int().min(50).max(1e3),
   median_go_rt_ms: external_exports.number().int().nullable(),
+  // مشترک با همان معنای موجود
   stars: external_exports.number().int().min(0).max(3),
-  passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)])
+  passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
+  // عددخانه (2048-fa) — فقط کلیدهای افزودهٔ تازه
+  best_tile: external_exports.number().int().min(4).max(2048),
+  moves_count: external_exports.number().int().min(1).max(1e5)
 });
 var ArcadeCompletedMetricKeys = [
   "ssrt_ms",
@@ -29905,25 +29910,58 @@ var ArcadeCompletedMetricKeys = [
   "stars",
   "passed"
 ];
+var AdadkhanehCompletedMetricKeys = ["best_tile", "moves_count", "stars", "passed"];
 var ArcadeResultReportSchema = external_exports.object({
   schema_version: external_exports.literal(1),
   game_slug: external_exports.string().trim().min(1).max(64),
   level_index: external_exports.number().int().min(1).max(16).nullable(),
   end_state: external_exports.enum(["completed", "abandoned"]),
-  score_raw: external_exports.number().int().min(0).max(3).nullable(),
+  score_raw: external_exports.number().int().min(0).max(3e6).nullable(),
   age_years: external_exports.number().int().min(3).max(15).nullable(),
   duration_ms: external_exports.number().int().min(0).max(36e5),
+  // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانهٔ هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
   metrics: ArcadeResultMetricsSchema.partial()
 }).superRefine((v, ctx) => {
-  if (v.end_state !== "completed") return;
-  if (v.level_index === null) {
-    ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-  }
-  for (const key of ArcadeCompletedMetricKeys) {
-    if (v.metrics[key] === void 0) {
-      ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+  if (v.game_slug === "stop-signal-fa") {
+    if (v.score_raw !== null && v.score_raw > 3) {
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u0627\u06CC \u062A\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
     }
+    if (v.end_state !== "completed") return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    for (const key of ArcadeCompletedMetricKeys) {
+      if (v.metrics[key] === void 0) {
+        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      }
+    }
+    return;
   }
+  if (v.game_slug === "2048-fa") {
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0639\u062F\u062F\u062E\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
+    }
+    if (v.end_state !== "completed") return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    for (const key of AdadkhanehCompletedMetricKeys) {
+      if (v.metrics[key] === void 0) {
+        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      }
+    }
+    return;
+  }
+}).transform((v) => {
+  if (v.game_slug === "2048-fa") {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, ...adadkhanehMetrics } = v.metrics;
+    return { ...v, metrics: adadkhanehMetrics };
+  }
+  if (v.game_slug === "stop-signal-fa") {
+    const { best_tile, moves_count, ...stopSignalMetrics } = v.metrics;
+    return { ...v, metrics: stopSignalMetrics };
+  }
+  return v;
 });
 var SessionLinkCreateSchema = external_exports.object({
   child_id: external_exports.string().trim().min(1).max(64),

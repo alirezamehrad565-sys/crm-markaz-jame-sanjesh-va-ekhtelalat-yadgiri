@@ -3,11 +3,73 @@
 
   var LEVEL_GOALS = [64, 128, 256, 512, 1024, 2048];
   var LEVEL_KEY = 'adadkhaneh-level';
+  var AGE_KEY = '2048-fa-age';
+
+  var STAR_MOVES = { 64: [60, 110], 128: [115, 210], 256: [225, 400], 512: [435, 760], 1024: [845, 1400], 2048: [1640, 2700] };
 
   var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
   function faNum(value) {
     return String(value).replace(/[0-9]/g, function (d) { return FA_DIGITS[Number(d)]; });
+  }
+
+  function starsOf(goal, moves) {
+    var t = STAR_MOVES[goal] || [999999, 999999];
+    if (moves <= t[0]) { return 3; }
+    if (moves <= t[1]) { return 2; }
+    return 1;
+  }
+
+  function bestTileOf(container) {
+    var best = 0;
+    if (!container || typeof container.querySelectorAll !== 'function') { return best; }
+    var nodes = container.querySelectorAll('.tile');
+    for (var i = 0; i < nodes.length; i++) {
+      var match = String(nodes[i].className || '').match(/tile-(\d+)/);
+      if (match) {
+        var value = parseInt(match[1], 10);
+        if (value > best) { best = value; }
+      }
+    }
+    return best;
+  }
+
+  function goalForLevel(level) {
+    return LEVEL_GOALS[level - 1];
+  }
+
+  function buildPayload(input) {
+    var data = input || {};
+    return {
+      schema_version: 1,
+      game_slug: '2048-fa',
+      level_index: data.level,
+      end_state: 'completed',
+      score_raw: data.score,
+      age_years: data.ageYears,
+      metrics: {
+        best_tile: data.bestTile,
+        moves_count: data.moves,
+        stars: starsOf(goalForLevel(data.level), data.moves),
+        passed: 1
+      }
+    };
+  }
+
+  var ADCore = {
+    LEVEL_GOALS: LEVEL_GOALS,
+    STAR_MOVES: STAR_MOVES,
+    starsOf: starsOf,
+    bestTileOf: bestTileOf,
+    buildPayload: buildPayload
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ADCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -27,6 +89,41 @@
 
   if (!openCurtain || !finishCurtain || !openBtn || !againBtn || !kickerEl || !goalLine || !mapRow || !mapSr || !finishKicker || !finishUnlock || !tileContainer || starEls.length !== 3) {
     return;
+  }
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 8 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (err) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 8 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
   }
 
   function readProgress() {
@@ -63,6 +160,13 @@
   var watching = false;
   var goalReached = false;
   var observer = null;
+  var lastState = null;
+
+  document.addEventListener('adadkhaneh:state', function (event) {
+    var detail = event && event.detail ? event.detail : null;
+    if (!detail) { return; }
+    lastState = { score: detail.score, moves: detail.moves };
+  });
 
   function buildMapRow() {
     while (mapRow.firstChild) { mapRow.removeChild(mapRow.firstChild); }
@@ -118,7 +222,6 @@
     }
     observer.observe(tileContainer, { childList: true, subtree: true, attributes: true });
     watching = true;
-    checkGoal();
   }
 
   function stopWatching() {
@@ -135,9 +238,13 @@
     goalReached = true;
     stopWatching();
 
+    var lastMoves = (lastState && lastState.moves) || 0;
+    var stars = ADCore.starsOf(goal, lastMoves);
+
+    var levelPassed = playLevelIndex() + 1;
     var unlockedBefore = progress.unlocked;
-    progress.stars[playLevelIndex() + 1] = Math.max(progress.stars[playLevelIndex() + 1] || 0, 3);
-    if (playLevelIndex() + 1 === progress.unlocked && progress.unlocked < LEVEL_GOALS.length) {
+    progress.stars[levelPassed] = Math.max(progress.stars[levelPassed] || 0, stars);
+    if (levelPassed === progress.unlocked && progress.unlocked < LEVEL_GOALS.length) {
       progress.unlocked += 1;
     }
     writeProgress(progress);
@@ -145,13 +252,20 @@
     finishKicker.textContent = 'مرحلهٔ امروز: کاشی ' + faNum(goal);
     finishUnlock.hidden = !(progress.unlocked > unlockedBefore);
     for (var i = 0; i < starEls.length; i++) {
-      starEls[i].classList.add('is-filled');
+      if (i < stars) {
+        starEls[i].classList.add('is-filled');
+      } else {
+        starEls[i].classList.remove('is-filled');
+      }
     }
     finishCurtain.hidden = false;
+
+    window.ArcadeBridge && window.ArcadeBridge.report(ADCore.buildPayload({ level: levelPassed, score: (lastState && lastState.score) || 0, bestTile: ADCore.bestTileOf(tileContainer), moves: lastMoves, ageYears: CHILD_AGE }));
   }
 
   openBtn.addEventListener('click', function () {
     openCurtain.hidden = true;
+    window.ArcadeBridge && window.ArcadeBridge.begin();
     startWatching();
     var restartButton = document.querySelector('.restart-button');
     if (restartButton) { restartButton.click(); }

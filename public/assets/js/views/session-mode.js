@@ -562,8 +562,13 @@ function arcadeResultLineOf(title, r) {
   const m = arcadeMetricsOf(r);
   if (!m) return null;
   const parts = [];
-  if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
-  if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
+  if (Number.isInteger(m.best_tile)) {
+    parts.push(`کاشی ${fa(m.best_tile)}`);
+    if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
+  } else {
+    if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
+    if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
+  }
   if (Number.isInteger(m.stars)) parts.push(`ستاره‌ها ${fa(m.stars)} از ۳`);
   return `${title} — ${parts.join(' · ')}`;
 }

@@ -120,6 +120,7 @@ export const SessionQueueItemSchema = SessionLinkItemSchema
 export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(4);
 
 const ArcadeResultMetricsSchema = z.object({
+  // ترمز (stop-signal-fa) — معنا و دامنهٔ هیچ کلید موجودی عوض نمی‌شود
   ssrt_ms: z.number().int().nullable(),
   ssrt_valid: z.union([z.literal(0), z.literal(1)]),
   stop_rate: z.number().min(0).max(1),
@@ -127,8 +128,12 @@ const ArcadeResultMetricsSchema = z.object({
   stop_count: z.number().int().min(0),
   final_ssd_ms: z.number().int().min(50).max(1000),
   median_go_rt_ms: z.number().int().nullable(),
+  // مشترک با همان معنای موجود
   stars: z.number().int().min(0).max(3),
-  passed: z.union([z.literal(0), z.literal(1)])
+  passed: z.union([z.literal(0), z.literal(1)]),
+  // عددخانه (2048-fa) — فقط کلیدهای افزودهٔ تازه
+  best_tile: z.number().int().min(4).max(2048),
+  moves_count: z.number().int().min(1).max(100_000)
 });
 
 const ArcadeCompletedMetricKeys = [
@@ -136,25 +141,62 @@ const ArcadeCompletedMetricKeys = [
   'final_ssd_ms', 'median_go_rt_ms', 'stars', 'passed'
 ] as const;
 
+const AdadkhanehCompletedMetricKeys = ['best_tile', 'moves_count', 'stars', 'passed'] as const;
+
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
   game_slug: z.string().trim().min(1).max(64),
   level_index: z.number().int().min(1).max(16).nullable(),
   end_state: z.enum(['completed', 'abandoned']),
-  score_raw: z.number().int().min(0).max(3).nullable(),
+  score_raw: z.number().int().min(0).max(3_000_000).nullable(),
   age_years: z.number().int().min(3).max(15).nullable(),
   duration_ms: z.number().int().min(0).max(3_600_000),
+  // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانهٔ هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
   metrics: ArcadeResultMetricsSchema.partial()
 }).superRefine((v, ctx) => {
-  if (v.end_state !== 'completed') return;
-  if (v.level_index === null) {
-    ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-  }
-  for (const key of ArcadeCompletedMetricKeys) {
-    if (v.metrics[key] === undefined) {
-      ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+  if (v.game_slug === 'stop-signal-fa') {
+    if (v.score_raw !== null && v.score_raw > 3) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام برای ترمز باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
     }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of ArcadeCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
   }
+  if (v.game_slug === '2048-fa') {
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ عددخانه باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of AdadkhanehCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  // اسلاگ ناشناخته: قواعد مرحله‌محور اعمال نمی‌شود؛ مرجع درستیِ اسلاگ سرویس است
+}).transform((v) => {
+  // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر دو دسته را می‌شناسد)؛
+  // حذف بازی‌محور پیش از stringify سرویس — قرارداد §2 رأی ۳ و §5-۱۲
+  if (v.game_slug === '2048-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, ...adadkhanehMetrics } = v.metrics;
+    return { ...v, metrics: adadkhanehMetrics };
+  }
+  if (v.game_slug === 'stop-signal-fa') {
+    const { best_tile, moves_count, ...stopSignalMetrics } = v.metrics;
+    return { ...v, metrics: stopSignalMetrics };
+  }
+  return v;
 });
 
 const SessionLinkCreateSchema = z.object({

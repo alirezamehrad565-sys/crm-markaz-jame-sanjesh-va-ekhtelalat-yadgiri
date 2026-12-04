@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-ignore
-import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META } from '../../public/assets/js/views/student-profile.js';
+import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa } from '../../public/assets/js/views/student-profile.js';
 
 describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.js — behavioral)', () => {
   it('normalizePhoneValue — ارقام فارسی/عربی به لاتین، حذف هر جداکننده، حفظ + بین‌المللی', () => {
@@ -36,5 +36,35 @@ describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.
       expect(TIMELINE_PHASE_META[p as keyof typeof TIMELINE_PHASE_META].icon.length).toBeGreaterThan(0);
     }
     expect(TIMELINE_PHASE_META.treatment.label).toBe('دورهٔ درمان');
+  });
+});
+
+describe('خط نتیجهٔ arcade در پروفایل دانش‌آموز (arcadeRowLineFa — ADADKHANEH-SERVER-CONTRACT بند ۴)', () => {
+  const rowOf = (metricsJson: string, endState = 'completed') => ({
+    created_at: '2026-12-05T08:30:00Z',
+    end_state: endState,
+    metrics_json: metricsJson
+  });
+
+  it('پایان موفق عددخانه: تاریخ · عنوان · کاشی · حرکت — بدون ستاره و بدون رقم لاتین', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ best_tile: 64, moves_count: 312, stars: 2, passed: 1 })), 'عددخانه');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · عددخانه · کاشی ۶۴ · ۳۱۲ حرکت');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  it('ناتمام عددخانه: همان خط بازی‌ناخنژاد «عنوان — ناتمام»', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ best_tile: 8, moves_count: 3 }), 'abandoned'), 'عددخانه');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · عددخانه — ناتمام');
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  it('ترمز دست‌نخورده: تاریخ · عنوان · زمان ایست · نرخ ایست — ستاره همچنان نمی‌آید', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({
+      ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
+      final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
+    })), 'ترمز');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · ترمز · زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد');
+    expect(line).not.toContain('ستاره');
   });
 });

@@ -43,12 +43,14 @@ GameManager.prototype.setup = function () {
     this.over        = previousState.over;
     this.won         = previousState.won;
     this.keepPlaying = previousState.keepPlaying;
+    this.moves       = 0;
   } else {
     this.grid        = new Grid(this.size);
     this.score       = 0;
     this.over        = false;
     this.won         = false;
     this.keepPlaying = false;
+    this.moves       = 0;
 
     // Add the initial tiles
     this.addStartTiles();
@@ -95,6 +97,12 @@ GameManager.prototype.actuate = function () {
     bestScore:  this.storageManager.getBestScore(),
     terminated: this.isGameTerminated()
   });
+
+  try {
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('adadkhaneh:state', { detail: { score: this.score, moves: this.moves, over: this.over, won: this.won } }));
+    }
+  } catch (err) {}
 
 };
 
@@ -180,6 +188,7 @@ GameManager.prototype.move = function (direction) {
   });
 
   if (moved) {
+    this.moves += 1;
     this.addRandomTile();
 
     if (!this.movesAvailable()) {

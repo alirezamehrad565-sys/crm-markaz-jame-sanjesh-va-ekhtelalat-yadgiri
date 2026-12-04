@@ -21,7 +21,7 @@ const suggest = suggestQueueFor as (bandId: string, acts?: any[]) => SuggestQueu
 const ageOf = ageYearsOf as (birthDate: unknown) => number | null;
 type AgeBand = { id: string; label: string; min: number | null; max: number | null };
 const bandForAge = bandOfAge as (age: unknown) => AgeBand | null;
-type ArcadeRow = { result: { end_state: string; metrics_json: string } | null };
+type ArcadeRow = { result: { end_state: string; game_slug?: string; metrics_json: string } | null };
 const lineOf = arcadeResultLineOf as (title: unknown, r: ArcadeRow | null | undefined) => string | null;
 
 const arc = (ref: string): SlotItem => ({ ref, type: 'arcade', title: ref });
@@ -329,6 +329,47 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ arcade در �
     expect(lineOf('ترمز', null)).toBeNull();
     expect(lineOf('ترمز', { result: { end_state: 'completed', metrics_json: 'not-json' } })).toBeNull();
     expect(src).toContain("'بدون ثبت نتیجه — فقط اجرا'");
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — خط نتیجهٔ عددخانه در خلاصهٔ جلسه (ADADKHANEH-SERVER-CONTRACT بند ۴)', () => {
+  const adadRow = (metrics: Record<string, unknown>): ArcadeRow => ({
+    result: { end_state: 'completed', metrics_json: JSON.stringify(metrics) }
+  });
+
+  test('پایان موفق عددخانه: کاشی + حرکت + ستاره‌ها با ارقام فارسی و بدون رقم لاتین', () => {
+    const line = lineOf('عددخانه', adadRow({ best_tile: 64, moves_count: 312, stars: 2, passed: 1 }));
+    expect(line).toBe('عددخانه — کاشی ۶۴ · ۳۱۲ حرکت · ستاره‌ها ۲ از ۳');
+    expect(line).toMatch(/[۰-۹]/);
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  test('عددخانه بدون moves_count: قطعهٔ حرکت حذف می‌شود و ستاره‌ها حتی صفر نشان داده می‌شود', () => {
+    const line = lineOf('عددخانه', adadRow({ best_tile: 64, stars: 0, passed: 1 }));
+    expect(line).toBe('عددخانه — کاشی ۶۴ · ستاره‌ها ۰ از ۳');
+    expect(line).not.toContain('حرکت');
+  });
+
+  test('عددخانه بدون best_tile: قطعهٔ کاشی حذف می‌شود و خط فقط ستاره‌ها می‌ماند (تخریب نرم قرارداد §4)', () => {
+    const line = lineOf('عددخانه', { result: { end_state: 'completed', game_slug: '2048-fa', metrics_json: JSON.stringify({ stars: 2, passed: 1 }) } });
+    expect(line).toBe('عددخانه — ستاره‌ها ۲ از ۳');
+    expect(line).not.toContain('کاشی');
+    expect(line).not.toContain('حرکت');
+  });
+
+  test('ناتمام عددخانه: همان خط بازی‌ناخنژاد «ناتمام؛ در این جلسه فقط اجرا شد»', () => {
+    const line = lineOf('عددخانه', { result: { end_state: 'abandoned', metrics_json: JSON.stringify({ best_tile: 8, moves_count: 3 }) } });
+    expect(line).toBe('عددخانه — ناتمام؛ در این جلسه فقط اجرا شد');
+    expect(line).not.toMatch(/[0-9]/);
+  });
+
+  test('ترمز پس از شاخهٔ عددخانه دست‌نخورده: خط امروز عیناً پایدار می‌ماند', () => {
+    const line = lineOf('ترمز', adadRow({
+      ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
+      final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
+    }));
+    expect(line).toBe('ترمز — زمان ایست ۱۸۷ میلی‌ثانیه · نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).not.toContain('کاشی');
   });
 });
 
