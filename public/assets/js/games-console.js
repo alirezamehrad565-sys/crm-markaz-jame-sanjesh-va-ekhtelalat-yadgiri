@@ -472,7 +472,7 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
             refresh();
           }
         }, icon('x', 13));
-        return el('div', { class: 'gmk-toolbar__search', style: { display: 'flex', gap: '6px', alignItems: 'center' } }, picker.root, clearBtn);
+        return el('div', { class: 'gmk-toolbar__search', style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' } }, picker.root, clearBtn);
       })();
 
   const kpiActive = kpi('ارسال فعال', null, 'در جریان تمرین', 'success');
@@ -583,7 +583,7 @@ function renderRxTable(rows, { onOpenMissions, onChanged }) {
       { label: 'دوز', render: (r) => el('span', { class: 'cell-sub' }, doseSummary(r.doseOverride)) },
       { label: 'مأموریت‌ها', render: (r) => el('span', { style: { whiteSpace: 'nowrap' } },
           el('b', {}, `${fa(r.missionDone)}/${fa(r.missionTotal)}`),
-          r.missionLive > 0 ? el('span', { class: 'badge badge--accent', style: { marginInlineStart: '6px' } }, `${fa(r.missionLive)} در جریان`) : null) },
+          r.missionLive > 0 ? el('span', { class: 'badge badge--accent', style: { marginInlineStart: 'var(--sp-1)' } }, `${fa(r.missionLive)} در جریان`) : null) },
       { label: 'وضعیت', render: (r) => {
           const st = RX_STATUS[r.status] ?? { label: r.status, cls: 'badge--neutral' };
           return badge(st.label, st.cls);
@@ -833,7 +833,12 @@ function buildReportBody(report, childId, childName) {
       { label: 'مرحله', render: (s) => {
           const st = s.computed?.summary?.stage;
           if (!st || typeof st.stars !== 'number') return '—';
-          return `${st.title_fa ?? ''} ${st.passed ? '★'.repeat(st.stars) : '—'}`;
+          /* ستارهٔ برداری از اطلس آیکون — نویسهٔ متنی ★ جایگزین شد */
+          return el('span', {}, `${st.title_fa ?? ''} `,
+            st.passed
+              ? el('span', { role: 'img', 'aria-label': `${fa(st.stars)} ستاره` },
+                ...Array.from({ length: st.stars }, () => icon('star', 13)))
+              : el('span', { class: 'cell-sub' }, '—'));
         } }
     ],
     rows: sessions,
@@ -841,7 +846,7 @@ function buildReportBody(report, childId, childName) {
   });
 
   return el('div', {},
-    el('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '6px' } },
+    el('div', { class: 'gmk-report__head' },
       el('h3', { style: { margin: '0' } }, icon('gamepad', 18), ` گزارش بازی — ${childName || 'کودک'}`),
       el('span', { style: { flex: '1' } }),
       el('button', {

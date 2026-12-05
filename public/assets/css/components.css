@@ -15,7 +15,7 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  padding: 9px var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
   border-radius: var(--radius-full);
   border: 1px solid transparent;
   font-size: var(--fs-md);
@@ -89,7 +89,7 @@ html[dir='ltr'] .ico--flip svg { transform: none; }
 }
 .btn--danger:hover:not(:disabled) { background: var(--error-soft); }
 
-.btn--sm { padding: 5px var(--sp-3); font-size: var(--fs-sm); }
+.btn--sm { padding: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); }
 .select--sm { padding-block: 5px; font-size: var(--fs-sm); border-radius: var(--radius-sm); }
 
 button.search-row {
@@ -366,7 +366,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--sp-2);
   padding: 2px 10px;
   border-radius: var(--radius-full);
   font-size: var(--fs-xs);
@@ -399,7 +399,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: 5px var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border-radius: var(--radius-full);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -1594,7 +1594,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   z-index: var(--z-row-menu);
   min-width: 172px;
   max-width: calc(100vw - 16px);
-  padding: 6px;
+  padding: var(--sp-1);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -1613,7 +1613,7 @@ html[dir='ltr'] .switch input:checked + .switch__track::after { transform: trans
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 10px;
+  padding: var(--sp-2) var(--sp-3);
   border: 0;
   background: none;
   cursor: pointer;

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createTestApp, Api } from '../../test/harness';
+import { createTestApp, createTestGamesApp, Api } from '../../test/harness';
 
 async function rawRequest(A: ReturnType<typeof createTestApp>, url: string): Promise<Response> {
   const fakeCtx = {
@@ -69,17 +69,55 @@ describe('هدرهای امنیتی سراسری (Worker)', () => {
     expect(csp).toContain("default-src 'none'");
   });
 
-  it('صفحهٔ پیش‌نمایش /play/preview/:token — همان DENY می‌ماند (خارج از iframe جلسه باز می‌شود)', async () => {
+  it('صفحهٔ پیش‌نمایش /play/preview/:token — فریم فقط هم‌مبدا (SAMEORIGIN + frame-ancestors self — iframe پخش‌کنندهٔ درون‌اپی درمانگر — ۱.۲۷.۱۴۰)', async () => {
     const res = await rawRequest(A, '/play/preview/probe-token');
     expect(res.status).toBe(200);
+    expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    const csp = res.headers.get('Content-Security-Policy') ?? '';
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toContain("frame-ancestors 'none'");
+    expect(csp).toContain("default-src 'none'");
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('مسیر عمیق‌تر از صفحهٔ پیش‌نمایش (/play/preview/:token/extra) — همچنان DENY (فقط خود صفحه فریم‌شدنی است)', async () => {
+    const res = await rawRequest(A, '/play/preview/probe-token/extra');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
-    expect(res.headers.get('Content-Security-Policy') ?? '').toContain("frame-ancestors 'none'");
   });
 
   it('API JSON — CSP حداقلی با frame-ancestors none (بدون بازشدن فریم روی API)', async () => {
     const res = await rawRequest(A, '/api/me');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
     expect(res.headers.get('Content-Security-Policy') ?? '').toContain("frame-ancestors 'none'");
+  });
+});
+
+describe('هدرهای امنیتی ورکر مستقل بازی‌ها (createGamesApp — همان معافیت XFO)', () => {
+  let G: ReturnType<typeof createTestGamesApp>;
+
+  beforeAll(() => {
+    G = createTestGamesApp();
+  });
+
+  it('/play/preview/:token — SAMEORIGIN + frame-ancestors self (آینهٔ اپ اصلی)', async () => {
+    const res = await rawRequest(G, '/play/preview/probe-token');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    const csp = res.headers.get('Content-Security-Policy') ?? '';
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toContain("frame-ancestors 'none'");
+  });
+
+  it('/m/:token — SAMEORIGIN مثل قبل', async () => {
+    const res = await rawRequest(G, '/m/probe-token');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+  });
+
+  it('مسیرهای دیگر (API و مسیر عمیق‌تر پیش‌نمایش) — DENY می‌مانند', async () => {
+    expect((await rawRequest(G, '/api/me')).headers.get('X-Frame-Options')).toBe('DENY');
+    expect((await rawRequest(G, '/play/preview/probe-token/extra')).headers.get('X-Frame-Options')).toBe('DENY');
+    expect((await rawRequest(G, '/no-such-page')).headers.get('X-Frame-Options')).toBe('DENY');
   });
 });
 

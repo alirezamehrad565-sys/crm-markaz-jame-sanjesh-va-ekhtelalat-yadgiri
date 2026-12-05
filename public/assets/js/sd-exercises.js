@@ -14,7 +14,8 @@ export const SD_DOMAINS = [
   { id: 'spatial', title: 'فضایی', hue: 'd6' },
   { id: 'reasoning', title: 'استدلال', hue: 'd7' },
   { id: 'language', title: 'حساب و خواندن', hue: 'd8' },
-  { id: 'coordination', title: 'هماهنگی', hue: 'd1' }
+  // هماهنگی — رنگ یکتا: d1 پیش‌تر با «سرعت» تصادم داشت؛ در این نقشه d1 تا d8 گرفته شده‌اند، پس hue تازهٔ d9
+  { id: 'coordination', title: 'هماهنگی', hue: 'd9' }
 ];
 
 export const SD_EXERCISES = [

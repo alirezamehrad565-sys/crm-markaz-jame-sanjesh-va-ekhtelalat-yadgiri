@@ -1,5 +1,5 @@
 /*
-  sd-redirect.js — پرش از مسیر یکنواخت /arcade/sd-<id>-fa/ به دیپ‌لینک SPA وندور (موج ۱.۲۷.۱۳۷؛ بازنشانه‌گذاری موج ۱.۲۷.۱۳۹)
+  sd-redirect.js — پرش از مسیر یکنواخت /arcade/sd-<id>-fa/ به دیپ‌لینک SPA وندور (موج ۱.۲۷.۱۳۷؛ بازنشانه‌گذاری موج ۱.۲۷.۱۳۹؛ دفاع embed سشن درمانگر، موج تکمیل embed)
   سشن درمانگر لینک «/arcade/sd-<id>-fa/?bridge=<token>&ai=<i>» می‌سازد؛ این اسکریپت هم‌مبدأ
   همان پرس‌وجو را حفظ می‌کند و به SPA با ex=<id> و slug=sd-<id>-fa می‌رود — بدون اسکریپت inline (CSP 'self').
   چرا SPA و نه game.html: قالب game.html وندور در این مخزن بدنه ندارد (<!--seo-body--> جایگزین pipeline وندور نشده
@@ -27,6 +27,14 @@
   }
   if (/(?:^|&)theme=dark(?:&|$)/.test(plainSearch) && !/(?:\?|&)theme=dark(?:&|$)/.test(target)) {
     target += '&theme=dark';
+  }
+  /* موج تکمیل embed — دفاع دوم (سشن درمانگر): هر پرس‌وجوی دارای bridge= نشانهٔ سشن درمانگر است؛
+     در این حالت هدف پرش همیشه embed=1 و theme=dark را هم می‌گیرد — حتی اگر پرس‌وجوی اصلی آن‌ها
+     را نداشته باشد (گارد idempotent: اگر نشانه از قبل در هدف هست، چیزی اضافه نمی‌شود). بدون
+     bridge رفتار قبلی عیناً برقرار است: فقط passthrough و دو دفاعی بالا. */
+  if (/(?:^|&)bridge=/.test(plainSearch)) {
+    if (!/(?:\?|&)embed=1(?:&|$)/.test(target)) target += '&embed=1';
+    if (!/(?:\?|&)theme=dark(?:&|$)/.test(target)) target += '&theme=dark';
   }
   try { window.location.replace(target); } catch (e) { window.location.href = target; }
 })();

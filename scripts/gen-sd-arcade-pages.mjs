@@ -24,14 +24,24 @@ let written = 0;
 for (const id of EX) {
   const dir = join(OUT, `sd-${id}-fa`);
   mkdirSync(dir, { recursive: true });
+  /* موج تکمیل embed — پس‌زمینهٔ تیرهٔ ضد فلش: پنجرهٔ ~۲۵-۹۰ms پیش از پرش دیگر سفید نمی‌زند
+     (هم‌رنگ کروم تیرهٔ پخش‌کنندهٔ درون‌اپ: --bg وندور #11121a). CSP قاعدهٔ /arcade/* در
+     public/_headers اجازهٔ style-src 'self' 'unsafe-inline' را می‌دهد؛ صفحات فعالیت آرکید
+     شیوه‌نامهٔ بیرونی دارند اما این صفحهٔ ریدایرکت تک‌فایلی است و در پنجرهٔ چندده‌میلی‌ثانیه‌ای
+     هیچ درخواست اضافی نمی‌خواهد — پس style داخل همان فایل. متن مرکزچین؛ بدون اسپینر و ایموجی. */
   const html = `<!doctype html>
 <!-- موج ۱.۲۷.۱۳۷ — صفحهٔ ریدایرکت یکنواخت مسیر arcade برای تمرین «${id}» سیناپس‌دوجو؛ مولد: scripts/gen-sd-arcade-pages.mjs -->
+<!-- موج تکمیل embed — پس‌زمینهٔ تیرهٔ ضد فلش + متن مرکزچین (مولد: scripts/gen-sd-arcade-pages.mjs) -->
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>تمرین سیناپس‌دوجو — ${id}</title>
+    <style>
+      html, body { margin: 0; min-height: 100vh; background: #11121a; color: #e7e5e4; font-family: Vazirmatn, system-ui, sans-serif; }
+      body { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; box-sizing: border-box; }
+    </style>
     <script src="/play/sd/assets/sd-redirect.js" data-ex="${id}"></script>
   </head>
   <body>در حال باز شدن تمرین سیناپس‌دوجو…</body>

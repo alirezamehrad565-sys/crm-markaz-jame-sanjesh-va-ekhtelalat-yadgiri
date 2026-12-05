@@ -2,7 +2,7 @@ import { z, ZodError } from 'zod';
 import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
-import { PUBLIC_PAGE_CSP, EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
+import { EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
 import type { ArcadeResultReportPayload, GamesService } from './types';
 import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv } from './report';
@@ -440,7 +440,7 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
         'X-Robots-Tag': 'noindex, nofollow',
-        'Content-Security-Policy': PUBLIC_PAGE_CSP
+        'Content-Security-Policy': EMBEDDABLE_ACTIVITY_PAGE_CSP
       }
     });
   });

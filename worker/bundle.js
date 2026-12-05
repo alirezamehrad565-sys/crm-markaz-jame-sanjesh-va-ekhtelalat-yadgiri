@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.139";
+var APP_VERSION = "1.27.140";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -55920,7 +55920,7 @@ function registerGamesPublicRoutes(app, service) {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": PUBLIC_PAGE_CSP
+        "Content-Security-Policy": EMBEDDABLE_ACTIVITY_PAGE_CSP
       }
     });
   });
@@ -78710,8 +78710,8 @@ function installSecurityAndCacheHeaders(app) {
     await next();
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "strict-origin-when-cross-origin");
-    const embeddableMissionPage = /^\/m\/[^/]+$/.test(c.req.path);
-    c.header("X-Frame-Options", embeddableMissionPage ? "SAMEORIGIN" : "DENY");
+    const sameOriginFrameable = /^\/(m|play\/preview)\/[^/]+$/.test(c.req.path);
+    c.header("X-Frame-Options", sameOriginFrameable ? "SAMEORIGIN" : "DENY");
     c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     c.header("Cross-Origin-Opener-Policy", "same-origin");
     c.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");

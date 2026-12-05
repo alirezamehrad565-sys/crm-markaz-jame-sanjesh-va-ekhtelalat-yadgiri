@@ -1,0 +1,80 @@
+/*
+  arcade-lines.js — خطِ نتیجهٔ فارسیِ فعالیت‌های مستقل (آرکید و باشگاه سیناپس‌دوجو)
+  یک تابع خالص مشترک برای دو مصرف‌کننده: خلاصهٔ جلسهٔ درمانگر (views/session-mode.js)
+  و پروفایل دانش‌آموز (views/student-profile.js). پیش‌تر همان زنجیرهٔ متن‌سازی در هر دو نما
+  با جزئیات واگرا تکرار شده بود؛ اکنون تک‌منبع است و فقط تفاوت‌های چیدمان در فراخواننده می‌ماند:
+  پروفایل تاریخ ردیف را پیشوند می‌کند (p.cell-sub) و خلاصهٔ جلسه عنوان کارت را با «—» می‌چسباند.
+  قرارداد کلاس نتیجه (انتخاب سبک‌ترین گزینهٔ هم‌ساز در موج جاری): هر دو نما متن را با کلاس
+  cell-sub از components.css می‌نشانند — رنگ text-3 و اندازهٔ xs یکسان؛ در خلاصهٔ جلسه این
+  کلاس روی span داخل .gmk-sess__summeta می‌نشیند و CSS تازه‌ای لازم ندارد.
+  قطعهٔ «ستاره‌ها» تنها در خلاصهٔ جلسه نمایش داده می‌شود (قرارداد آزمون‌شدهٔ پروفایل: بدون ستاره) —
+  برای همین در خروجی این تابع نیست و در session-mode.js افزوده می‌شود.
+*/
+
+import { fa } from './format.js';
+
+function metricsOf(raw) {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
+  if (typeof raw !== 'string' || raw === '') return null;
+  try {
+    const m = JSON.parse(raw);
+    return m && typeof m === 'object' && !Array.isArray(m) ? m : null;
+  } catch {
+    return null;
+  }
+}
+
+/* زنجیرهٔ متن‌سازی معیارها — ترتیب شاخه‌ها قرارداد آزمون‌های رفتاری است، جابه‌جا نکنید */
+function metricPartsFa(m) {
+  const parts = [];
+  if (Number.isInteger(m.levels_done) || Number.isInteger(m.moves_total)) {
+    if (Number.isInteger(m.levels_done)) parts.push(`${fa(m.levels_done)} سطح`);
+    if (Number.isInteger(m.moves_total)) parts.push(`${fa(m.moves_total)} حرکت`);
+  } else if (Number.isInteger(m.best_tile)) {
+    parts.push(`کاشی ${fa(m.best_tile)}`);
+    if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
+  } else if (m.srt_median_ms !== undefined) {
+    if (typeof m.srt_median_ms === 'number' && Number.isFinite(m.srt_median_ms)) parts.push(`میانگین واکنش ${fa(m.srt_median_ms)} میلی‌ثانیه`);
+    if (typeof m.srt_omission_rate === 'number' && Number.isFinite(m.srt_omission_rate)) parts.push(`حذف ${fa(Math.round(m.srt_omission_rate * 100))} درصد`);
+  } else if (m.mm_flips !== undefined) {
+    if (Number.isInteger(m.mm_pairs)) parts.push(`${fa(m.mm_pairs)} جفت`);
+    if (Number.isInteger(m.mm_flips)) parts.push(`${fa(m.mm_flips)} برگشت کارت`);
+  } else if (m.pr_on_target_mean !== undefined) {
+    if (typeof m.pr_on_target_mean === 'number' && Number.isFinite(m.pr_on_target_mean)) parts.push(`همراهی هدف ${fa(m.pr_on_target_mean)} درصد`);
+  } else if (m.nb_n_level !== undefined) {
+    if (m.nb_n_level === 1) parts.push('یک‌پشتی');
+    else if (m.nb_n_level === 2) parts.push('دوپشتی');
+    else if (Number.isInteger(m.nb_n_level)) parts.push(`${fa(m.nb_n_level)}پشتی`);
+    if (typeof m.nb_accuracy === 'number' && Number.isFinite(m.nb_accuracy)) parts.push(`دقت ${fa(Math.round(m.nb_accuracy * 100))} درصد`);
+  } else if (m.tg_levels_done !== undefined) {
+    if (Number.isInteger(m.tg_levels_done)) parts.push(`${fa(m.tg_levels_done)} سطح`);
+    if (Number.isInteger(m.tg_pieces_total) && Number.isInteger(m.tg_pieces_placed)) parts.push(`${fa(m.tg_pieces_placed)} قطعهٔ جاافتاده`);
+  } else if (m.tr_wrong_taps !== undefined) {
+    if (Number.isInteger(m.tr_steps_total)) parts.push(`${fa(m.tr_steps_total)} گام`);
+    if (Number.isInteger(m.tr_wrong_taps)) parts.push(`${fa(m.tr_wrong_taps)} لمس نادرست`);
+  } else if (m.vg_inhib_rate !== undefined) {
+    if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
+    if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
+  } else if (m.sd_detail !== undefined) {
+    parts.push(String(m.sd_detail));
+    if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
+  } else {
+    if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
+    if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
+  }
+  return parts;
+}
+
+/* ردهٔ خط نتیجه از وضعیت پایان و معیارها — metricsRaw رشتهٔ JSON یا شیء آماده می‌پذیرد.
+   kind: 'abandoned' ناتمام · 'idle' بی‌نتیجه (completed بی‌معیار یا وضعیت دیگر) · 'done' پایان موفق */
+export function arcadeLineOf(endState, metricsRaw) {
+  if (endState === 'abandoned') return { kind: 'abandoned', parts: [] };
+  if (endState !== 'completed') return { kind: 'idle', parts: [] };
+  const m = metricsOf(metricsRaw);
+  if (!m) return { kind: 'idle', parts: [] };
+  return { kind: 'done', parts: metricPartsFa(m) };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { arcadeLineOf };
+}

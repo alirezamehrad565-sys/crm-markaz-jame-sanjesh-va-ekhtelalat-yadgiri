@@ -169,7 +169,8 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
     expect(cspSrc).toContain("style-src 'self' 'unsafe-inline'");
     expect(cspSrc).toContain("default-src 'none'");
     expect(cspSrc).toContain("frame-ancestors 'none'");
-    expect(routesSrc).toContain('PUBLIC_PAGE_CSP');
+    expect(routesSrc).toContain('EMBEDDABLE_ACTIVITY_PAGE_CSP');
+    expect(routesSrc).not.toContain("'Content-Security-Policy': PUBLIC_PAGE_CSP");
     expect(routesSrc).not.toContain("'unsafe-inline'");
     expect(pageSrc).toContain('application/json" id="page-boot"');
     expect(pageSrc).toContain('/assets/play/page-boot.js');

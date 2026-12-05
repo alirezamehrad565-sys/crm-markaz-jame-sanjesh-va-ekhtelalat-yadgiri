@@ -5,6 +5,7 @@ import {
 } from '../ui.js';
 import { renderRxPanel, renderGamesReportPanel, prescribeModal } from '../games-console.js';
 import { renderSessionMode } from './session-mode.js';
+import { sameOriginPathOf } from './session-mode.js';
 import {
   REHACOM_GROUPS,
   REHACOM_GROUP_BY_ID,
@@ -170,8 +171,9 @@ function isManager() {
   return session.user?.role === 'manager';
 }
 
-/* پیش‌نمایش بستهٔ منتشرشده در پخش‌کنندهٔ درون‌اپ — URL توکن‌دار /m/:token هم‌مبدأ است و فریم‌شدنش مجاز است؛
-   هیچ داده‌ای ثبت نمی‌شود و توکن ۳۰ دقیقه اعتبار دارد. */
+/* پیش‌نمایش بستهٔ منتشرشده در پخش‌کنندهٔ درون‌اپ — سرور نشانی را با publicBaseUrl مطلق هم می‌سازد؛
+   با sameOriginPathOf به مسیر نسبی هم‌مبدأ تبدیل می‌شود تا فریم‌شدن درون‌اپی همیشه مجاز بماند
+   (مسیر کودک /m/:token و /play/preview/:token دست‌نخورده می‌ماند)؛ هیچ داده‌ای ثبت نمی‌شود و توکن ۳۰ دقیقه اعتبار دارد. */
 async function previewInPlayer(pkg, domain) {
   let data;
   try {
@@ -184,7 +186,7 @@ async function previewInPlayer(pkg, domain) {
     title: pkg.titleFa || pkg.id,
     chip: domain?.title ?? null,
     chipCls: domain?.cls ?? null,
-    src: data.url
+    src: sameOriginPathOf(data.url)
   });
 }
 
@@ -477,6 +479,7 @@ function sdCard(ex, goSession) {
     el('div', { class: 'gmk-card__actions' },
       el('button', {
         class: 'btn btn--primary btn--sm', type: 'button',
+        title: 'اجرای تمرین درون اپ — بدون ثبت نتیجه (ثبت فقط در حالت جلسه)',
         'aria-label': `شروع تمرین ${ex.name}`,
         onclick: (e) => lockBtn(e.currentTarget, () => {
           openGamePlayer({ title: ex.name, chip: dom.title, chipCls: dom.cls, src: sdPlayerSrc(ex.id) });

@@ -4417,15 +4417,17 @@ body.cb-printing #cb-print-root { display: block; }
   .ot-skill__prompt .select { font-size: 16px; }
 }
 
-.gmk-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.gmk-toolbar .input, .gmk-toolbar .select { min-height: 48px; }
+.gmk-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+.gmk-toolbar .input, .gmk-toolbar .select { min-height: 48px; border-radius: var(--radius-md); border-color: var(--border); }
 .gmk-toolbar__search { flex: 1 1 220px; min-width: 170px; position: relative; }
 .gmk-toolbar__search .input { width: 100%; }
+/* سرصفحهٔ «گزارش بازی» در کنسول بازی‌ها — استایل inline با گپ بیرون‌مقیاس به کلاس منتقل شد */
+.gmk-report__head { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--sp-1); }
 .gmk-toolbar__filters { display: flex; gap: var(--sp-2); flex-wrap: nowrap; align-items: center; }
 .gmk-toolbar__filters .select { max-width: 190px; }
 .gmk-toolbar__count { flex: none; color: var(--text-3); font-size: var(--fs-sm); white-space: nowrap; padding-inline: var(--sp-1); }
 .gmk-toolbar__actions { margin-inline-start: auto; display: flex; gap: var(--sp-2); align-items: center; }
-.gmk-pagehead { margin-bottom: var(--sp-3); }
+/* ریتم سربرگ به قاعدهٔ پایهٔ .page-head (var(--sp-5)) برگشت — override محلی حذف شد */
 .gmk-pagehead .page-head__title { margin-inline-end: 0; }
 .gmk-pagehead .page-head__desc { width: auto; flex: 1 1 200px; margin-inline-start: var(--sp-2); margin-top: 0; align-self: center; }
 .gmk-chip, .gmk-fact { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); line-height: var(--lh-ui); white-space: nowrap; }
@@ -4439,6 +4441,8 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-chip--d6 { --chip-bg: var(--hue-6-soft); --chip-fg: var(--hue-6-on); --chip-dot: var(--hue-6-strong); }
 .gmk-chip--d7 { --chip-bg: var(--hue-7-soft); --chip-fg: var(--hue-7-on); --chip-dot: var(--hue-7-strong); }
 .gmk-chip--d8 { --chip-bg: var(--hue-8-soft); --chip-fg: var(--hue-8-on); --chip-dot: var(--hue-8-strong); }
+/* د9 — رنگ تازهٔ سرخابی برای گروهی که همهٔ هشت hue قبلی گرفته شده‌اند (حافظه در rehacom؛ هماهنگی در سیناپس‌دوجو) */
+.gmk-chip--d9 { --chip-bg: var(--hue-9-soft); --chip-fg: var(--hue-9-on); --chip-dot: var(--hue-9-strong); }
 .gmk-fact { background: var(--surface-2); color: var(--text-2); }
 .gmk-group { margin-bottom: var(--sp-5); }
 .gmk-group:last-child { margin-bottom: 0; }
@@ -4447,14 +4451,14 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-arcade__desc { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-ui); }
 .gmk-card__desc { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-ui); }
 .gmk-deck { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
-.gmk-card { display: flex; flex-direction: column; gap: 10px; padding: var(--sp-4); }
-.gmk-card__head { display: flex; gap: 10px; align-items: flex-start; }
+.gmk-card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); }
+.gmk-card__head { display: flex; gap: var(--sp-2); align-items: flex-start; }
 .gmk-card__icon { flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--chip-bg, var(--surface-2)); color: var(--chip-fg, var(--text-2)); }
 .gmk-card__titlewrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .gmk-card__title { font-weight: 700; font-size: var(--fs-lg); line-height: var(--lh-snug); color: var(--text); overflow-wrap: anywhere; }
 .gmk-card__badges, .gmk-card__facts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .gmk-ltr { direction: ltr; unicode-bidi: isolate; }
-.gmk-card__actions { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.gmk-card__actions { margin-top: auto; padding-top: var(--sp-2); border-top: 1px dashed var(--border); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
 .gmk-card__actions .btn { min-height: 44px; }
 .gmk-detail__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) 18px; margin: var(--sp-1) 0 var(--sp-3); }
 .gmk-detail__dt { color: var(--text-3); font-size: var(--fs-xs); }
@@ -4553,7 +4557,7 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-agetab { min-height: 48px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
 .gmk-agetab:hover { border-color: var(--border-strong); color: var(--text); }
 .gmk-agetab--on { background: var(--primary-soft); color: var(--on-primary-soft); border-color: var(--primary); }
-.gmk-path { margin: 0 0 var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.gmk-path { margin: 0 0 var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
 .gmk-path__summary { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; padding: var(--sp-2) var(--sp-3); cursor: pointer; list-style: none; font-size: var(--fs-sm); color: var(--text-2); }
 .gmk-path__summary::-webkit-details-marker { display: none; }
 .gmk-path__summary > b { color: var(--text); font-size: var(--fs-md); }
@@ -4579,12 +4583,13 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-role--warm { background: var(--accent-soft); color: var(--on-accent-soft); }
 .gmk-role--close { background: var(--success-soft); color: var(--on-success-soft); }
 .gmk-tier { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui); white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
-.gmk-card--agefit { border: 2px solid var(--primary); }
-.gmk-card--dim { opacity: .45; }
+/* مناسب باند سنی — حاشیهٔ ۱px پایه + حلقهٔ درونی ۱px: برجسته‌گی ۲px آبی بدون جابه‌جایی چیدمان (shift صفر) */
+.gmk-card--agefit { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary), var(--shadow-1); }
+.gmk-card--dim { opacity: .5; }
 .gmk-card--dim .gmk-card__fit { background: var(--surface-2); color: var(--text-3); }
 .gmk-outband__wrap { margin: 0 0 var(--sp-2); }
 .gmk-outband { border-style: dashed; }
-.gmk-drafts { margin: var(--sp-3) 0 0; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+.gmk-drafts { margin: var(--sp-3) 0 0; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-panel); }
 .gmk-drafts__summary { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); cursor: pointer; list-style: none; font-size: var(--fs-sm); color: var(--text-2); }
 .gmk-drafts__summary::-webkit-details-marker { display: none; }
 .gmk-drafts__summary > b { color: var(--text); font-size: var(--fs-md); }
@@ -4604,18 +4609,18 @@ body.cb-printing #cb-print-root { display: block; }
 /* ---- باشگاه سیناپس‌دوجو در بانک بازی‌ها (gmk-sd*) ---- */
 .gmk-sd { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .gmk-sd__intro { border: 1px solid var(--accent-soft); }
-.gmk-sd__brand { flex: none; width: 46px; height: 46px; border-radius: var(--radius-sm);
+.gmk-sd__brand { flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm);
   display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); }
 .sd-fig { display: grid; place-items: center; width: 100%; height: 100%; }
-.sd-fig svg { width: 26px; height: 26px; }
-.sd-fig--brand svg { width: 30px; height: 30px; }
+.sd-fig svg { width: 20px; height: 20px; }
+.sd-fig--brand svg { width: 24px; height: 24px; }
 .gmk-sd-card__fig { flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm);
   display: grid; place-items: center; background: var(--surface-2); color: var(--text-1); }
 .gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 0; } /* موج هم‌سازی: فاصلهٔ هم‌ریتم با گپ titlewrap — آناتومی یکسان با gmk-card */
 .gmk-sd__bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .gmk-sd__chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
 .gmk-sd-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-  border-radius: var(--radius-full); padding: 5px 14px; font-size: var(--fs-xs); font-weight: 600;
+  border-radius: var(--radius-full); padding: var(--sp-2) var(--sp-4); min-height: 44px; font-size: var(--fs-sm); font-weight: 600;
   cursor: pointer; font-family: inherit; line-height: var(--lh-ui); transition: background .15s, color .15s, border-color .15s; }
 .gmk-sd-chip:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
 .gmk-sd-chip--on { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
@@ -4625,22 +4630,22 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-sd-tier--A { border-color: var(--success); color: var(--success); background: var(--success-soft); }
 .gmk-sd-tier--B { border-color: var(--warn); color: var(--warn); background: var(--warning-soft); }
 .gmk-sd-tier--C { border-color: var(--border-strong); color: var(--text-2); background: var(--surface); }
-.gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.gmk-sd-card { gap: 10px; } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (۱۰px) */
+.gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } /* هم‌عرض gmk-deck — شکاف ۲۵۰px حذف شد */
+.gmk-sd-card { gap: var(--sp-2); } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (var(--sp-2)) */
 .gmk-sd-card .gmk-card__actions { margin-top: auto; }
 
 /* ---- یکدست‌سازی کارت‌های قابل‌اجرا در بانک بازی‌ها (موج هم‌سازی UI — قرارداد game-player) ---- */
 /* نوار کنش‌ها: کف ارتفاع یکسان در همهٔ کارت‌ها؛ دکمه‌ها اندازهٔ لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */
 .gmk-card__actions { min-height: 36px; }
-/* هاور یکدست کارت — سایهٔ بالابری وندور sd-shell (توکن --shadow-lift، مقدار روشن)؛ فقط روی نشانگر واقعی */
+/* منوی «مدیریت بازی» در نوار کنش کارت — دایرهٔ ۴۴px هم‌قد دکمه‌های لمسی همان ردیف؛ نسخهٔ جدولی ۲۶px دست‌نخورده */
+.gmk-card__actions .row-menu__btn { width: 44px; height: 44px; border-radius: var(--radius-full); }
+/* هاور یکدست کارت — توکن سایهٔ بالابری اپ (--shadow-2) به‌جای هگز خام؛ فقط روی نشانگر واقعی */
 .gmk-card { transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background var(--normal), border-color var(--normal); }
 @media (hover: hover) {
-  .gmk-card:hover { transform: translateY(-1px); box-shadow: 0 12px 32px #1b1d2a1f; }
+  .gmk-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 }
-/* حلقهٔ فوکوس طلایی — accent-strong از همان خانوادهٔ طلایی است ولی روی کارت روشن ≥۳:۱ می‌گیرد (--accent تنها ۲٫۵۲:۱) */
-.gmk-card:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-/* کارت بازنشسته — دفاعی؛ هنوز در هیچ نما استفاده نشده */
-.gmk-card--retired { opacity: 0.55; }
+/* حلقهٔ فوکوس یکدست با کنوانسیون اپ (side-search/nav__item) — توکن --focus-ring؛ این قاعده با specificity بالاتر از قاعدهٔ سراسری :focus-visible حکم آن را قطعی می‌کند */
+.gmk-card:focus-visible { box-shadow: var(--focus-ring); }
 
 /* ---- پخش‌کنندهٔ تمام‌صفحهٔ تمرین (gplayer) — سطح تم‌سیاه با توکن‌های تیرهٔ وندور سیناپس‌دوجو ---- */
 .gplayer {

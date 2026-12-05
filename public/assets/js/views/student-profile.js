@@ -16,6 +16,7 @@ import { openEducationHistory } from '../archive-form.js';
 import { openStudentForm } from '../student-form.js';
 import { openBotLinkModal, resolveBotUsername, buildBotLink } from '../bot-link.js';
 import { renderDocsQuickCard } from '../document-requests.js';
+import { arcadeLineOf } from '../arcade-lines.js';
 
 const KIND_META = {
   student_created: { icon: 'user', tone: 'success' },
@@ -101,83 +102,19 @@ function arcadeGameTitleOf(slug) {
     .catch(() => clean);
 }
 
-function arcadeMetricsOfRow(row) {
-  const raw = row?.metrics_json;
-  if (typeof raw !== 'string' || raw === '') return null;
-  try {
-    const m = JSON.parse(raw);
-    return m && typeof m === 'object' && !Array.isArray(m) ? m : null;
-  } catch {
-    return null;
-  }
-}
-
 function arcadeDateFa(row) {
   const raw = typeof row?.created_at === 'string' ? row.created_at.trim() : '';
   if (!/^\d{4}-\d{2}-\d{2}/.test(raw)) return '—';
   return formatJalaliNumeric(tehranYmdOfIso(raw));
 }
 
+/* خط نتیجه از تابع خالص مشترک arcade-lines.js می‌آید — این نما فقط تاریخ را پیشوند می‌کند
+   و «ناتمام» را با همان واژهٔ مشترک می‌چسباند؛ خلاصهٔ جلسه همان قطعه‌ها را با عنوان کارت می‌چیند. */
 export function arcadeRowLineFa(row, gameTitle) {
   const date = arcadeDateFa(row);
-  if (row?.end_state === 'abandoned') return `${date} · ${gameTitle} — ناتمام`;
-  const m = arcadeMetricsOfRow(row);
-  const parts = [date, gameTitle];
-  if (m && (Number.isInteger(m.levels_done) || Number.isInteger(m.moves_total))) {
-    if (Number.isInteger(m.levels_done)) parts.push(`${fa(m.levels_done)} سطح`);
-    if (Number.isInteger(m.moves_total)) parts.push(`${fa(m.moves_total)} حرکت`);
-    return parts.join(' · ');
-  }
-  if (m && Number.isInteger(m.best_tile)) {
-    parts.push(`کاشی ${fa(m.best_tile)}`);
-    if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
-    return parts.join(' · ');
-  }
-  if (m && m.srt_median_ms !== undefined) {
-    if (typeof m.srt_median_ms === 'number' && Number.isFinite(m.srt_median_ms)) parts.push(`میانگین واکنش ${fa(m.srt_median_ms)} میلی‌ثانیه`);
-    if (typeof m.srt_omission_rate === 'number' && Number.isFinite(m.srt_omission_rate)) parts.push(`حذف ${fa(Math.round(m.srt_omission_rate * 100))} درصد`);
-    return parts.join(' · ');
-  }
-  if (m && m.mm_flips !== undefined) {
-    if (Number.isInteger(m.mm_pairs)) parts.push(`${fa(m.mm_pairs)} جفت`);
-    if (Number.isInteger(m.mm_flips)) parts.push(`${fa(m.mm_flips)} برگشت کارت`);
-    return parts.join(' · ');
-  }
-  if (m && m.pr_on_target_mean !== undefined) {
-    if (typeof m.pr_on_target_mean === 'number' && Number.isFinite(m.pr_on_target_mean)) parts.push(`همراهی هدف ${fa(m.pr_on_target_mean)} درصد`);
-    return parts.join(' · ');
-  }
-  if (m && m.nb_n_level !== undefined) {
-    if (m.nb_n_level === 1) parts.push('یک‌پشتی');
-    else if (m.nb_n_level === 2) parts.push('دوپشتی');
-    else if (Number.isInteger(m.nb_n_level)) parts.push(`${fa(m.nb_n_level)}پشتی`);
-    if (typeof m.nb_accuracy === 'number' && Number.isFinite(m.nb_accuracy)) parts.push(`دقت ${fa(Math.round(m.nb_accuracy * 100))} درصد`);
-    return parts.join(' · ');
-  }
-  if (m && m.tg_levels_done !== undefined) {
-    if (Number.isInteger(m.tg_levels_done)) parts.push(`${fa(m.tg_levels_done)} سطح`);
-    if (Number.isInteger(m.tg_pieces_total) && Number.isInteger(m.tg_pieces_placed)) parts.push(`${fa(m.tg_pieces_placed)} قطعهٔ جاافتاده`);
-    return parts.join(' · ');
-  }
-  if (m && m.tr_wrong_taps !== undefined) {
-    if (Number.isInteger(m.tr_steps_total)) parts.push(`${fa(m.tr_steps_total)} گام`);
-    if (Number.isInteger(m.tr_wrong_taps)) parts.push(`${fa(m.tr_wrong_taps)} لمس نادرست`);
-    return parts.join(' · ');
-  }
-  if (m && m.vg_inhib_rate !== undefined) {
-    if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
-    if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
-    return parts.join(' · ');
-  }
-  if (m && m.sd_detail !== undefined) {
-    // سیناپس‌دوجو (موج ۱.۲۷.۱۳۷) — خلاصهٔ فارسی خود وندور + سطح
-    parts.push(String(m.sd_detail));
-    if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
-    return parts.join(' · ');
-  }
-  if (m && m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
-  if (m && typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
-  return parts.join(' · ');
+  const line = arcadeLineOf(row?.end_state, row?.metrics_json);
+  if (line.kind === 'abandoned') return `${date} · ${gameTitle} — ناتمام`;
+  return [date, gameTitle, ...line.parts].join(' · ');
 }
 
 async function arcadeSectionOf(res) {

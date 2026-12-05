@@ -18,9 +18,13 @@
 }
 
 html {
+  /* قاعدهٔ یکتای html — دو بلوک تکراری (اینجا و کنار body) در یک ادغام شد؛ رفتار عیناً همان است */
   scroll-padding-top: calc(var(--topbar-h, 60px) + 12px);
   scroll-padding-bottom: 12px;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 :root {
@@ -94,6 +98,7 @@ html {
   --radius-2: 14px;
   --radius: 14px;
   --radius-lg: 20px;
+  --radius-panel: 18px;
   --radius-xl: 22px;
   --radius-2xl: 34px;
   --radius-full: 999px;
@@ -207,6 +212,9 @@ html {
 
   --sidebar-w: 260px;
   --topbar-h: 60px;
+
+  /* گپ پوسته (شِل/سایدبار/تاپ‌بار) — عدد جادویی ۱۴px خارج از گام توکن‌ها بود؛ ۱۶px = --sp-4 */
+  --shell-gap: 16px;
 }
 
 :root,
@@ -225,6 +233,7 @@ html {
   --hue-6-soft:#F8E0E7; --hue-6-strong:#B86178; --hue-6-on:#7C3450;
   --hue-7-soft:#EAE3F8; --hue-7-strong:#8A70BB; --hue-7-on:#533B85;
   --hue-8-soft:#E2E8EE; --hue-8-strong:#4C85B9; --hue-8-on:#37506A;
+  --hue-9-soft:#F7E4F3; --hue-9-strong:#AB4DA0; --hue-9-on:#6E2A64;
 
   --medal-gold: #D89428;
   --medal-silver: #9BA6AF;
@@ -246,6 +255,7 @@ html {
   --hue-6-soft:#4B2937; --hue-6-strong:#E78BA2; --hue-6-on:#F0B5C7;
   --hue-7-soft:#393052; --hue-7-strong:#B59AE9; --hue-7-on:#CDBAEA;
   --hue-8-soft:#2F3A46; --hue-8-strong:#6DB1F0; --hue-8-on:#BCCBD9;
+  --hue-9-soft:#472743; --hue-9-strong:#DA8FCB; --hue-9-on:#F0C0E3;
 
   --medal-gold: #E5A83B;
   --medal-silver: #C4CDD6;
@@ -302,12 +312,6 @@ html {
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
 }
 
 body { overflow-x: clip; }
@@ -380,23 +384,23 @@ textarea {
 .shell {
   display: flex;
   min-height: 100vh;
-  gap: 14px;
-  padding: 14px;
+  gap: var(--shell-gap);
+  padding: var(--shell-gap);
 }
 
 .sidebar {
   position: sticky;
-  top: 14px;
+  top: var(--shell-gap);
   flex: 0 0 var(--sidebar-w);
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: 18px 14px 14px;
+  padding: var(--sp-4) var(--sp-3) var(--sp-3);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-sidebar);
-  height: calc(100vh - 28px);
+  height: calc(100vh - 2 * var(--shell-gap));
   z-index: var(--z-sidebar);
   transition: background var(--normal);
 }
@@ -412,16 +416,14 @@ textarea {
   height: 46px;
   border-radius: 50%;
   flex-shrink: 0;
-  box-shadow: var(--shadow-1), 0 0 0 1px var(--border);
+  /* سایهٔ این بلوک از ابتدا مرده بود — بلوک بعدی عیناً box-shadow: none را تحمیل می‌کرد */
+  box-shadow: none;
 }
 .brand__logo img,
 .brand__logo svg {
   width: 100%;
   height: 100%;
   display: block;
-}
-.brand__logo {
-  box-shadow: none;
 }
 .brand__name {
   font-weight: 700;
@@ -440,7 +442,7 @@ textarea {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 9px 14px;
+  padding: var(--sp-2) var(--sp-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
   background: var(--surface-2);
@@ -480,17 +482,11 @@ textarea {
   overflow-y: auto;
   flex: 1;
 }
-.nav__label {
-  font-size: var(--fs-xs);
-  color: var(--text-3);
-  padding: var(--sp-3) var(--sp-3) var(--sp-1);
-  font-weight: 500;
-}
 .nav__item {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 9px 14px;
+  padding: var(--sp-2) var(--sp-4);
   border-radius: var(--radius-full);
   color: var(--text-2);
   font-weight: 500;
@@ -528,7 +524,7 @@ textarea {
 .sidebar__foot .ver-chip {
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
-  padding: 3px 10px;
+  padding: var(--sp-1) var(--sp-2);
   background: var(--surface-2);
   white-space: nowrap;
 }
@@ -542,7 +538,7 @@ textarea {
 
 .topbar {
   position: sticky;
-  top: 14px;
+  top: var(--shell-gap);
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
@@ -554,9 +550,10 @@ textarea {
   content: '';
   position: absolute;
   z-index: -2;
-  top: -15px;
+  /* یک پیکسل بیشتر از گپ پوسته — همان درزِ پوشش قبلی با عدد ۱۵px جادویی */
+  top: calc(-1 * (var(--shell-gap) + 1px));
   inset-inline: 0;
-  height: calc(100% + 15px);
+  height: calc(100% + var(--shell-gap) + 1px);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   background: var(--bg);
   pointer-events: none;
@@ -583,7 +580,9 @@ textarea {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
+  /* یک قاعدهٔ واحد — تضاد دو پدینگ (قاعدهٔ پایین فایل padding-inline: 8px 14px) حل شد؛ ارتفاع هم‌تای .btn--icon */
+  padding: var(--sp-1) var(--sp-2);
+  min-height: 40px;
   border-radius: var(--radius-full);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -734,7 +733,6 @@ textarea {
 
 @media (max-width: 640px) {
   .topbar__user b { display: none; }
-  .topbar__user { padding: var(--sp-1) var(--sp-2); }
   .topbar { gap: var(--sp-2); }
 }
 
@@ -789,7 +787,7 @@ html[lang='fa'] .nav__label { letter-spacing: 0; }
   min-width: 0; margin-inline-end: auto;
 }
 .topbar__crumb {
-  display: flex; gap: 7px; align-items: baseline;
+  display: flex; gap: var(--sp-1); align-items: baseline;
   min-width: 0;
   font-size: var(--fs-sm); font-weight: 400; line-height: var(--lh-ui, 1.5);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -804,7 +802,6 @@ html[lang='fa'] .nav__label { letter-spacing: 0; }
   display: grid; place-items: center;
   font-size: var(--fs-2xs); font-weight: 700; line-height: 1;
 }
-.topbar__user { padding-inline: 8px 14px; }
 .topbar__user .badge { font-size: var(--fs-2xs); padding: 1px 8px; }
 
 @media (max-width: 520px) {
@@ -866,7 +863,7 @@ body.dock-mode .content { padding-bottom: calc(76px + env(safe-area-inset-bottom
 .dock__badge {
   position: absolute; top: 3px; inset-inline-end: calc(50% - 20px);
   min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full);
-  background: var(--danger); color: #fff; font-size: var(--fs-2xs); font-weight: 700;
+  background: var(--danger); color: var(--on-danger); font-size: var(--fs-2xs); font-weight: 700;
   display: grid; place-items: center; line-height: 1;
 }
 @media (min-width: 900px) {

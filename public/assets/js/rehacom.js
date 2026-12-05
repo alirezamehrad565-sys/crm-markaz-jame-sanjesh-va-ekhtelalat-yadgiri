@@ -19,7 +19,8 @@ export const REHACOM_GROUPS = [
     id: 'memory',
     title: 'حافظه',
     icon: 'brain',
-    cls: 'gmk-chip--d1',
+    // رنگ یکتا — d1 پیش‌تر با «سرعت پردازش» تصادم داشت؛ در این نقشه d1 تا d8 همه گرفته شده‌اند، پس hue تازهٔ d9
+    cls: 'gmk-chip--d9',
     codes: 'WOME · VERB · WORT · GESI · BILD · MEMO',
     desc: 'حافظهٔ فعال، کلامی، تجسمی، توپولوژیک و چهره'
   },

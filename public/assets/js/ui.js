@@ -1242,7 +1242,7 @@ export function paintThemeBtn(btn) {
   const dark = currentTheme() === 'dark';
   const label = dark ? 'حالت روشن' : 'حالت تاریک';
   if (!btn) return;
-  btn.replaceChildren(icon(dark ? 'sun' : 'moon', 18));
+  btn.replaceChildren(icon(dark ? 'sun' : 'moon', 20));
   btn.title = label;
   btn.setAttribute('aria-label', label);
 }

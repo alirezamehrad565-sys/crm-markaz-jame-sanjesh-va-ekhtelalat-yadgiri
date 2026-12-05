@@ -51,6 +51,9 @@ if (typeof document === 'undefined') {
   let onCloseCb = null;
   let onKeydown = null;
   let onFsChange = null;
+  /* شنوندهٔ ESC روی سند فریم (هم‌مبدأ) — مرجع سند و تابع برای برداشتن در بستن */
+  let frameDoc = null;
+  let frameKeydown = null;
 
   function setFsIcon(on) {
     if (!fsBtn || !fsBtn.isConnected) return;
@@ -70,6 +73,9 @@ if (typeof document === 'undefined') {
     if (timerId) { clearInterval(timerId); timerId = null; }
     if (onKeydown) document.removeEventListener('keydown', onKeydown);
     if (onFsChange) document.removeEventListener('fullscreenchange', onFsChange);
+    if (frameDoc && frameKeydown) {
+      try { frameDoc.removeEventListener('keydown', frameKeydown); } catch (e) { /* سند فریم از دسترس خارج شده */ }
+    }
     if (document.fullscreenElement === root && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
@@ -86,6 +92,8 @@ if (typeof document === 'undefined') {
     onCloseCb = null;
     onKeydown = null;
     onFsChange = null;
+    frameDoc = null;
+    frameKeydown = null;
     cb?.();
   }
 
@@ -126,7 +134,23 @@ if (typeof document === 'undefined') {
     const loading = el('div', { class: 'gplayer__loading' },
       el('span', { class: 'gplayer__spin', 'aria-hidden': 'true' }),
       'در حال بارگذاری تمرین…');
-    frame.addEventListener('load', () => { loading.remove(); });
+    frame.addEventListener('load', () => {
+      loading.remove();
+      /* ESC داخل فریم هم‌مبدأ: تمرین‌ها فوکوس کیبورد را به داخل iframe می‌برند و Escape
+         به سند والد نمی‌رسد — پس بعد از بارگذاری روی سند خودِ فریم هم گوش می‌دهیم.
+         دسترسی به contentDocument فقط در فریم هم‌مبدأ ممکن است؛ با گارد null و try
+         (صفحهٔ خطای هم‌مبدأ هم سند دارد و بی‌خطر است). شنونده در closePlayer برداشته
+         می‌شود؛ بارگذاری مجدد فریم، شنوندهٔ سند قبلی را پیش از اتصال تازه برمی‌دارد. */
+      try {
+        if (frameDoc && frameKeydown) frameDoc.removeEventListener('keydown', frameKeydown);
+        const fdoc = frame.contentDocument;
+        if (fdoc && typeof fdoc.addEventListener === 'function') {
+          frameKeydown = (e) => { if (e.key === 'Escape') closePlayer(); };
+          fdoc.addEventListener('keydown', frameKeydown);
+          frameDoc = fdoc;
+        }
+      } catch (e) { /* سند فریم در دسترس نیست؛ ESC سند والد همچنان کار می‌کند */ }
+    });
 
     root = el('div', {
       class: 'gplayer', role: 'dialog', 'aria-modal': 'true',

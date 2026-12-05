@@ -295,17 +295,28 @@
     } catch (e) { return; }
     if (!want || !EX_NAMES[want]) return;
 
+    /* نیت ?ex= تا رسیدن به تمرین (یا پایان عمر صفحه) زنده می‌ماند — موج «بازی مستقیم»:
+       کاربرِ اول‌بازدید باید از فرود/آنبوردینگ وندور عبور کند که بیش از ۲۰ ثانیه
+       طول می‌کشد؛ تسلیمِ قدیمیِ ۴۰ دور نیت را دور می‌ریخت و «شروع تمرین» برایش
+       بی‌اثر می‌شد. ریتم: ۴۰ دورِ نیم‌ثانیه‌ای، سپس آرام‌شدن به هر ۲ ثانیه. */
     var tries = 0;
-    var timer = setInterval(function () {
+    var delay = 500;
+    var timer = null;
+    var stopped = false;
+    function stop() {
+      stopped = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+    function tick() {
+      if (stopped) return;
       tries += 1;
-      if (tries > 80) { clearInterval(timer); return; }
       var done = false;
       try {
         // اگر صفحهٔ معرفی همان تمرین باز است → تمام
         var h = document.querySelector('.page h2, .page h1');
         if (h && h.textContent.trim() === EX_NAMES[want]) {
           sessionStorage.removeItem('sd-ex-intent');
-          clearInterval(timer);
+          stop();
           return;
         }
         // اگر کارت تمرین دیده می‌شود → کلیک
@@ -317,7 +328,7 @@
         if (card) {
           card.click();
           sessionStorage.removeItem('sd-ex-intent');
-          clearInterval(timer);
+          stop();
           return;
         }
         // اگر در خانه هستیم → ورود به باشگاه
@@ -338,12 +349,11 @@
         }
         // صفحهٔ فرود (نام مهمان) → این دور کاری نمی‌کنیم؛ بعد از ورود کاربر ادامه می‌یابد
       } catch (e) { /* نمایشی است */ }
-      if (done === false && tries > 40) {
-        // نیت پس از ۲۰ ثانیه بی‌نتیجه پاک می‌شود تا ناوبری ناخواسته تکرار نشود
-        try { sessionStorage.removeItem('sd-ex-intent'); } catch (e) {}
-        clearInterval(timer);
-      }
-    }, 500);
+      if (stopped) return;
+      if (tries >= 40) delay = 2000;
+      timer = setTimeout(tick, delay);
+    }
+    timer = setTimeout(tick, delay);
   }
 
   if (document.readyState === 'loading') {

@@ -7,6 +7,7 @@ import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot,
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
 const gamesView = readFileSync(join(ROOT, 'public/assets/js/views/games.js'), 'utf8');
+const arcadeLinesSrc = readFileSync(join(ROOT, 'public/assets/js/arcade-lines.js'), 'utf8');
 
 type SlotItem = { ref: string; type: string; title?: string };
 type Slots = { warmup: SlotItem[]; main: SlotItem[]; closing: SlotItem[] };
@@ -93,6 +94,10 @@ describe('حالت جلسهٔ درمانگر — ماشین حالت چهارو�
     expect(src).toContain('sessionStorage.removeItem(LIVE_KEY)');
     expect(src).toContain('prefillDraft(draft)');
     expect(src).toContain('restoreLive(hs.sid)');
+    /* فیکس «افزودن به جلسهٔ» کارت بسته: پس از شکست تطابق دقیق kind، بازگشت به
+       نخستین فعالیت pkg منتشرشده‌ای که kinds شامل ref است — وگرنه اسلات خالی می‌ماند */
+    expect(src).toContain("if (!act && d.type === 'kind')");
+    expect(src).toContain("a.type === 'pkg' && a.status === 'published' && Array.isArray(a.kinds) && a.kinds.includes(d.ref)");
   });
 });
 
@@ -302,8 +307,8 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ arcade در �
     expect(line).toMatch(/[۰-۹]/);
     expect(line).not.toMatch(/[0-9]/);
     expect(src).toContain('function arcadeResultLineOf(title, r)');
-    expect(src).toContain('`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`');
-    expect(src).toContain('`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`');
+    expect(arcadeLinesSrc).toContain('`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`');
+    expect(arcadeLinesSrc).toContain('`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`');
     expect(src).toContain('`ستاره‌ها ${fa(m.stars)} از ۳`');
   });
 
@@ -311,7 +316,7 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ arcade در �
     const line = lineOf('ترمز', completedRow({ ssrt_valid: 0, ssrt_ms: null }));
     expect(line).toBe('ترمز — نرخ ایست ۷۳ درصد · ستاره‌ها ۲ از ۳');
     expect(line).not.toContain('زمان ایست');
-    expect(src).toContain('m.ssrt_valid === 1');
+    expect(arcadeLinesSrc).toContain('m.ssrt_valid === 1');
   });
 
   test('ناتمام: پیام «ناتمام؛ در این جلسه فقط اجرا شد» با ارقام فارسی و بدون ایموجی', () => {
@@ -610,6 +615,14 @@ describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای �
     expect(frameSrc([{ url: '/m/t2' }], 'tok', 0)).toBe('/m/t2');
     expect(frameSrc(undefined, 'tok', 0)).toBe('/m/tok');
     expect(frameSrc([], 'tok', 3)).toBe('/m/tok');
+  });
+
+  test('نشانی قاب تمرین سیناپس‌دوجو: نشانه‌های embed=1 و theme=dark فقط به پل /arcade/sd- اضافه می‌شود', () => {
+    expect(frameSrc([{ url: '/arcade/sd-glance-fa/?bridge=tok&ai=0' }], 'tok', 0)).toBe('/arcade/sd-glance-fa/?bridge=tok&ai=0&embed=1&theme=dark');
+    expect(frameSrc(['/arcade/sd-radar-fa/'], 'tok', 0)).toBe('/arcade/sd-radar-fa/?embed=1&theme=dark');
+    expect(frameSrc([{ url: '/arcade/sd-glance-fa/?bridge=tok&ai=0&embed=1&theme=dark' }], 'tok', 0)).toBe('/arcade/sd-glance-fa/?bridge=tok&ai=0&embed=1&theme=dark');
+    expect(frameSrc([{ url: '/arcade/alertness-fa/?bridge=tok&ai=0' }], 'tok', 0)).toBe('/arcade/alertness-fa/?bridge=tok&ai=0');
+    expect(frameSrc([{ url: '/m/tok3' }], 'tok3', 0)).toBe('/m/tok3');
   });
 });
 

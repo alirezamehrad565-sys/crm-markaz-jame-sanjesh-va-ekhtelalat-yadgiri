@@ -6,6 +6,7 @@ import {
 } from '../ui.js';
 import { AGE_BANDS, ARCADE_GAMES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf } from '../rehacom.js';
 import { fetchAllStudents } from '../student-fetch.js';
+import { arcadeLineOf } from '../arcade-lines.js';
 
 const DRAFT_KEY = 'gmk_session_draft';
 const LIVE_KEY = 'gmk_session_live';
@@ -67,7 +68,7 @@ const SESS_CSS = `
 .gmk-sess__students { display: grid; gap: var(--sp-2); max-width: 560px; margin-top: var(--sp-3); }
 .gmk-sess__student { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 56px; padding: 4px var(--sp-3) 4px var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; text-align: start; font: inherit; color: var(--text); }
 .gmk-sess__student:hover { border-color: var(--primary); }
-.gmk-sess__student--on { border: 2px solid var(--primary); background: var(--primary-soft); }
+.gmk-sess__student--on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
 .gmk-sess__student__name { font-weight: 700; overflow-wrap: anywhere; }
 .gmk-sess__slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); align-items: stretch; }
 .gmk-sess__slot { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); min-height: 168px; }
@@ -253,9 +254,12 @@ function sameOriginPathOf(rawUrl) {
 
 function frameSrcFor(seq, token, index) {
   const entry = Array.isArray(seq) ? seq[index] : null;
-  if (typeof entry === 'string' && entry) return sameOriginPathOf(entry);
-  if (entry && typeof entry === 'object' && typeof entry.url === 'string' && entry.url) return sameOriginPathOf(entry.url);
-  return `/m/${token}`;
+  let src = '';
+  if (typeof entry === 'string' && entry) src = sameOriginPathOf(entry);
+  else if (entry && typeof entry === 'object' && typeof entry.url === 'string' && entry.url) src = sameOriginPathOf(entry.url);
+  else return `/m/${token}`;
+  if (src.includes('/arcade/sd-') && !src.includes('embed=')) src += `${src.includes('?') ? '&' : '?'}embed=1&theme=dark`;
+  return src;
 }
 
 function rangeLabel(range) {
@@ -386,7 +390,7 @@ function activitiesOf(catalog) {
       ages: agesArr,
       minutes: minsArr,
       domain: REHACOM_GROUP_BY_ID[g.group] ?? REHACOM_GROUP_BY_ID.general,
-      status: 'published',
+      status: g.retired ? 'retired' : 'published',
       kinds: []
     });
   }
@@ -437,8 +441,11 @@ function prefillDraft(draft) {
   for (const d of draft) {
     const slotKey = normalizeSlot(d.slot);
     const type = normalizeType(d.type);
-    const act = acts.find((a) => a.type === type && a.ref === d.ref);
-    const duplicate = allItems().some((it) => it.type === type && it.ref === d.ref);
+    let act = acts.find((a) => a.type === type && a.ref === d.ref) ?? null;
+    if (!act && d.type === 'kind') {
+      act = acts.find((a) => a.type === 'pkg' && a.status === 'published' && Array.isArray(a.kinds) && a.kinds.includes(d.ref)) ?? null;
+    }
+    const duplicate = act ? allItems().some((it) => it.type === act.type && it.ref === act.ref) : false;
     if (!act || act.status !== 'published' || duplicate || state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) {
       skipped += 1;
       continue;
@@ -560,48 +567,13 @@ function arcadeMetricsOf(r) {
 }
 
 function arcadeResultLineOf(title, r) {
-  const end = r?.result?.end_state;
-  if (end === 'abandoned') return `${title} — ناتمام؛ در این جلسه فقط اجرا شد`;
-  if (end !== 'completed') return null;
   const m = arcadeMetricsOf(r);
-  if (!m) return null;
-  const parts = [];
-  if (Number.isInteger(m.levels_done) || Number.isInteger(m.moves_total)) {
-    if (Number.isInteger(m.levels_done)) parts.push(`${fa(m.levels_done)} سطح`);
-    if (Number.isInteger(m.moves_total)) parts.push(`${fa(m.moves_total)} حرکت`);
-  } else if (Number.isInteger(m.best_tile)) {
-    parts.push(`کاشی ${fa(m.best_tile)}`);
-    if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
-  } else if (m.srt_median_ms !== undefined) {
-    if (typeof m.srt_median_ms === 'number' && Number.isFinite(m.srt_median_ms)) parts.push(`میانگین واکنش ${fa(m.srt_median_ms)} میلی‌ثانیه`);
-    if (typeof m.srt_omission_rate === 'number' && Number.isFinite(m.srt_omission_rate)) parts.push(`حذف ${fa(Math.round(m.srt_omission_rate * 100))} درصد`);
-  } else if (m.mm_flips !== undefined) {
-    if (Number.isInteger(m.mm_pairs)) parts.push(`${fa(m.mm_pairs)} جفت`);
-    if (Number.isInteger(m.mm_flips)) parts.push(`${fa(m.mm_flips)} برگشت کارت`);
-  } else if (m.pr_on_target_mean !== undefined) {
-    if (typeof m.pr_on_target_mean === 'number' && Number.isFinite(m.pr_on_target_mean)) parts.push(`همراهی هدف ${fa(m.pr_on_target_mean)} درصد`);
-  } else if (m.nb_n_level !== undefined) {
-    if (m.nb_n_level === 1) parts.push('یک‌پشتی');
-    else if (m.nb_n_level === 2) parts.push('دوپشتی');
-    else if (Number.isInteger(m.nb_n_level)) parts.push(`${fa(m.nb_n_level)}پشتی`);
-    if (typeof m.nb_accuracy === 'number' && Number.isFinite(m.nb_accuracy)) parts.push(`دقت ${fa(Math.round(m.nb_accuracy * 100))} درصد`);
-  } else if (m.tg_levels_done !== undefined) {
-    if (Number.isInteger(m.tg_levels_done)) parts.push(`${fa(m.tg_levels_done)} سطح`);
-    if (Number.isInteger(m.tg_pieces_total) && Number.isInteger(m.tg_pieces_placed)) parts.push(`${fa(m.tg_pieces_placed)} قطعهٔ جاافتاده`);
-  } else if (m.tr_wrong_taps !== undefined) {
-    if (Number.isInteger(m.tr_steps_total)) parts.push(`${fa(m.tr_steps_total)} گام`);
-    if (Number.isInteger(m.tr_wrong_taps)) parts.push(`${fa(m.tr_wrong_taps)} لمس نادرست`);
-  } else if (m.vg_inhib_rate !== undefined) {
-    if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
-    if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
-  } else if (m.sd_detail !== undefined) {
-    parts.push(String(m.sd_detail));
-    if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
-  } else {
-    if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
-    if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
-  }
-  if (Number.isInteger(m.stars)) parts.push(`ستاره‌ها ${fa(m.stars)} از ۳`);
+  const line = arcadeLineOf(r?.result?.end_state, m);
+  if (line.kind === 'abandoned') return `${title} — ناتمام؛ در این جلسه فقط اجرا شد`;
+  if (line.kind !== 'done') return null;
+  const parts = [...line.parts];
+  if (m && Number.isInteger(m.stars)) parts.push(`ستاره‌ها ${fa(m.stars)} از ۳`);
+  if (!parts.length) return null;
   return `${title} — ${parts.join(' · ')}`;
 }
 
@@ -1179,7 +1151,7 @@ async function endSession(container) {
   renderSummary(container, live?.session_id ?? null);
 }
 
-async function renderSummary(container, sid) {
+async function renderSummary(container, sid, opts = {}) {
   clearRun();
   if (!sid) {
     renderSlots(container);
@@ -1225,7 +1197,7 @@ async function renderSummary(container, sid) {
     if (!isArcade && typeof stars === 'number') totalStars += stars;
     const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];
     if (isArcade) {
-      meta.push(el('span', {}, arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'));
+      meta.push(el('span', { class: 'cell-sub' }, arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'));
     } else if (typeof stars === 'number') {
       meta.push(el('span', { class: 'gmk-sess__sumstars' },
         ...starsRow(stars),
@@ -1269,6 +1241,15 @@ async function renderSummary(container, sid) {
         onclick: () => { location.hash = '#/games'; }
       }, icon('gamepad', 15), 'بازگشت به بانک بازی‌ها'))
   ));
+
+  const pendingBridge = !opts.retried && results.some((r) => r?.no_record === true);
+  if (pendingBridge) {
+    setTimeout(() => {
+      const stillSame = state.resultsSid === sid && (!state.live || state.live.session_id === sid);
+      if (!stillSame || !container.isConnected) return;
+      renderSummary(container, sid, { retried: true });
+    }, 1500);
+  }
 }
 
 async function resolveChildName() {
@@ -1338,3 +1319,4 @@ export async function renderSessionMode(container, opts = {}) {
 
 export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf };
 export { ageYearsOf, bandOfAge };
+export { sameOriginPathOf };
