@@ -80,3 +80,6 @@ h1.title {
     -webkit-transition: none;
   }
 }
+
+/* هم‌ریتم بالای صفحه در embed — حاشیهٔ بالای عنوان روی نردبان توکن پوسته */
+html[data-sd-embed="1"] h1.title { margin-top: var(--sp-4); }

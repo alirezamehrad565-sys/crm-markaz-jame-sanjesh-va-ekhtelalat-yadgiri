@@ -211,3 +211,6 @@ hr {
     animation: none;
   }
 }
+
+/* هم‌ریتم بالای صفحه در embed — پدینگ سربرگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .wrap { padding-top: var(--sp-4); }

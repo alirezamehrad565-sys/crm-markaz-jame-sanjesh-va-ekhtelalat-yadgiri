@@ -11,7 +11,7 @@ import { el, icon } from './ui.js';
 
 /* ---------- توابع خالص (در مرورگر و Node یکی) ---------- */
 
-/** ساعت mm:ss با ارقام فارسی — مثلا ۶۵ ثانیه → «۰۱:۰۵» */
+/** ساعت mm:ss با ارقام فارسی — مثلا ۶۵ ثانیه → «۰۱:۰۵» (دیگر در کروم پخش‌کننده استفاده نمی‌شود؛ صادره می‌ماند تا ایمپورت‌های موجود نشکنند) */
 export function formatClock(totalSeconds) {
   const t = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
   const mm = String(Math.floor(t / 60)).padStart(2, '0');
@@ -43,36 +43,47 @@ if (typeof document === 'undefined') {
   /* تست Node — فقط توابع خالص بالا ایمپورت می‌شوند؛ کد DOM اجرا نمی‌شود */
 } else {
   let root = null;
-  let timerId = null;
-  let elapsed = 0;
-  let timeEl = null;
-  let fsBtn = null;
+  let backBtn = null;
+  let hintEl = null;
+  let armTimerId = null;
+  let armedAt = 0;
   let prevFocus = null;
   let onCloseCb = null;
   let onKeydown = null;
-  let onFsChange = null;
   /* شنوندهٔ ESC روی سند فریم (هم‌مبدأ) — مرجع سند و تابع برای برداشتن در بستن */
   let frameDoc = null;
   let frameKeydown = null;
 
-  function setFsIcon(on) {
-    if (!fsBtn || !fsBtn.isConnected) return;
-    fsBtn.replaceChildren(icon(on ? 'minimize' : 'maximize', 15));
+  /* کروم آرام: خروج دومرتازه — یک مهلت تأیید ۲٫۵ ثانیه‌ای با یک مهلت زمانی واحد برای بازگشت به حالت آیکونی */
+  const ARM_MS = 2500;
+  const HINT_TEXT = 'دوباره لمس کنید تا خارج شوید';
+
+  function disarmExit() {
+    if (armTimerId) { clearTimeout(armTimerId); armTimerId = null; }
+    armedAt = 0;
+    if (root) root.removeAttribute('data-arm');
+    if (hintEl) hintEl.textContent = '';
   }
 
-  function toggleFs() {
-    if (document.fullscreenElement === root) {
-      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    } else if (root && root.requestFullscreen) {
-      root.requestFullscreen().catch(() => {});
+  function onBackTap() {
+    if (!root) return;
+    /* لمس دوم در مهلت تأیید (۲٫۵ ثانیه) — خروج */
+    if (armedAt && Date.now() - armedAt <= ARM_MS) {
+      closePlayer();
+      return;
     }
+    /* لمس نخست: دکمه به pill راهنما باز می‌شود و ناحیهٔ زنده همین حالا اعلام می‌کند */
+    armedAt = Date.now();
+    root.setAttribute('data-arm', '1');
+    if (hintEl) hintEl.textContent = HINT_TEXT;
+    if (armTimerId) clearTimeout(armTimerId); /* هر لمس مهلت تازه می‌سازد — فقط یک مهلت زمانی در هر لحظه */
+    armTimerId = setTimeout(disarmExit, ARM_MS);
   }
 
   function closePlayer() {
     if (!root) return; /* ای‌دیم‌پوتنت — وقتی پخش‌کننده‌ای باز نیست بی‌اثر است */
-    if (timerId) { clearInterval(timerId); timerId = null; }
+    disarmExit(); /* مهلت تأیید خروج همیشه با بسته‌شدن لغو می‌شود */
     if (onKeydown) document.removeEventListener('keydown', onKeydown);
-    if (onFsChange) document.removeEventListener('fullscreenchange', onFsChange);
     if (frameDoc && frameKeydown) {
       try { frameDoc.removeEventListener('keydown', frameKeydown); } catch (e) { /* سند فریم از دسترس خارج شده */ }
     }
@@ -84,48 +95,35 @@ if (typeof document === 'undefined') {
     if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') prevFocus.focus();
     const cb = onCloseCb;
     root = null;
-    timerId = null;
-    elapsed = 0;
-    timeEl = null;
-    fsBtn = null;
+    backBtn = null;
+    hintEl = null;
     prevFocus = null;
     onCloseCb = null;
     onKeydown = null;
-    onFsChange = null;
     frameDoc = null;
     frameKeydown = null;
     cb?.();
   }
 
   function openPlayer(opts = {}) {
-    const { title, chip = null, chipCls = null, src, onOpen, onClose } = opts;
+    /* opts: { title, chip, chipCls, src, onOpen, onClose } — chip/chipCls برای سازگاری فراخوانی‌ها پذیرفته
+       می‌شوند اما دیگر در کروم نمایش داده نمی‌شوند (کروم آرام: فقط دکمهٔ بازگشت؛ بدون عنوان، چیپ و تایمر) */
+    const { title, src, onOpen, onClose } = opts;
     if (!title) throw new Error('عنوان تمرین لازم است');
     if (!src) throw new Error('آدرس تمرین لازم است');
     closePlayer(); /* هر لحظه فقط یک پخش‌کننده — بازکردن دوباره اول قبلی را می‌بندد */
 
-    elapsed = 0;
     onCloseCb = typeof onClose === 'function' ? onClose : null;
     prevFocus = document.activeElement;
 
-    const time = el('b', { class: 'gplayer__time' }, formatClock(0));
-    timeEl = time;
+    backBtn = el('button', {
+      class: 'gplayer__back', type: 'button',
+      'aria-label': 'بازگشت',
+      onclick: onBackTap
+    }, icon('chevR', 16));
 
-    const backBtn = el('button', {
-      class: 'gplayer__back btn btn--ghost btn--sm', type: 'button',
-      'aria-label': 'بازگشت به بانک بازی‌ها',
-      onclick: () => closePlayer()
-    }, icon('chevR', 15), 'بازگشت');
-
-    const meta = el('div', { class: 'gplayer__meta' },
-      el('span', { class: 'gplayer__title' }, title),
-      chip ? el('span', { class: 'gmk-chip' + (chipCls ? ' ' + chipCls : '') },
-        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), chip) : null
-    );
-
-    fsBtn = el('button', {
-      class: 'gplayer__fs btn btn--ghost btn--sm', type: 'button',
-      'aria-label': 'تمام‌صفحه', onclick: toggleFs
-    }, icon('maximize', 15));
+    /* ناحیهٔ زندهٔ اعلام خروج دومرتازه — متن فقط هنگام مسلح‌شدن ست می‌شود تا صفحه‌خوان همان لحظه اعلام کند */
+    hintEl = el('span', { class: 'gplayer__backhint', role: 'status', 'aria-live': 'polite' });
 
     const frame = el('iframe', {
       class: 'gplayer__frame', src, title,
@@ -156,26 +154,21 @@ if (typeof document === 'undefined') {
       class: 'gplayer', role: 'dialog', 'aria-modal': 'true',
       'aria-label': `تمرین — ${title}`, 'data-open': '1'
     },
-      el('div', { class: 'gplayer__bar' }, backBtn, meta,
-        el('span', { class: 'gplayer__timer', role: 'timer', 'aria-label': 'زمان سپری‌شده' }, icon('clock', 14), time),
-        fsBtn),
+      el('div', { class: 'gplayer__chrome' }, backBtn, hintEl),
       el('div', { class: 'gplayer__stage' }, frame, loading)
     );
 
     document.body.appendChild(root);
     document.documentElement.classList.add('gplayer-host'); /* قلاب قفل اسکرول در استایل */
 
-    /* تایمر فقط تا وقتی پخش‌کننده باز است تیک می‌خورد */
-    timerId = setInterval(() => {
-      elapsed += 1;
-      if (timeEl && timeEl.isConnected) timeEl.textContent = formatClock(elapsed);
-    }, 1000);
+    /* تمام‌صفحهٔ خودکار — در جریان کلیک واقعی کاربر مجاز است؛ خطا بی‌صدا نادیده گرفته می‌شود
+       (مرورگر اجازه نداد پخش‌کننده داخل صفحهٔ عادی می‌ماند؛ ESC و دکمهٔ بازگشت مسیر خروج‌اند) */
+    try {
+      if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+    } catch (e) { /* پشتیبانی تمام‌صفحه در دسترس نیست — بی‌اهمیت */ }
 
     onKeydown = (e) => { if (e.key === 'Escape') closePlayer(); };
     document.addEventListener('keydown', onKeydown);
-
-    onFsChange = () => setFsIcon(document.fullscreenElement === root);
-    document.addEventListener('fullscreenchange', onFsChange);
 
     backBtn.focus();
     onOpen?.();

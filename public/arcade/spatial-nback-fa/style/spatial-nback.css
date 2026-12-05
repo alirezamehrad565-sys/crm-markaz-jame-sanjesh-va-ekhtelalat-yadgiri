@@ -277,3 +277,5 @@ footer a {
     font-size: 14px;
   }
 }
+
+html[data-sd-embed="1"] #panel-intro { margin-top: 0; }

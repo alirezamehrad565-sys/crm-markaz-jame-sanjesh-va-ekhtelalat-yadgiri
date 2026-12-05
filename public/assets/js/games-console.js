@@ -4,6 +4,10 @@ import {
   el, icon, toast, toastError, lockBtn, openModal, confirmModal, formModal,
   dataTable, skeletonState, errorState, kpi, rowMenu
 } from './ui.js';
+/* آمار توصیفی تمرین‌های مستقل — ماژول خالص هم‌الگو با arcade-lines.js (قابل آزمون در Node) */
+import {
+  arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf, arcadeTrendFa, arcadeTrendDirOf
+} from './arcade-report.js';
 import qrcode from 'qrcode-generator';
 
 const RX_STATUS = {
@@ -763,10 +767,62 @@ async function loadReportInto(panel, childId, childName) {
     panel.replaceChildren(errorState(err, () => loadReportInto(panel, childId, childName)));
     return;
   }
-  panel.replaceChildren(buildReportBody(report, childId, childName));
+  /* تمرین‌های مستقل از نقطهٔ خواندن موجود arcade-results می‌آیند — شکست یا خالی بودن این فراخوانی
+     فقط بخش خودش را خالی می‌کند و هرگز گزارش نشست‌ها را نمی‌شکند */
+  let arcadeRows = [];
+  try {
+    arcadeRows = (await api.get(`/api/games/children/${encodeURIComponent(childId)}/arcade-results`)).data ?? [];
+  } catch {
+    arcadeRows = [];
+  }
+  panel.replaceChildren(buildReportBody(report, childId, childName, arcadeRows));
 }
 
-function buildReportBody(report, childId, childName) {
+/* بخش «تمرین‌های باشگاه و آرکید» — فقط داده و آمار توصیفی؛ بدون رنگ خوب/بد و بدون آستانه.
+   جهت فلش روند فقط جهت تغییر عدد است (trendingDown در اطلس نیست؛ همان گلیف با بازتاب عمودی). */
+function arcadeTrendCell(trend) {
+  if (!trend) return '—';
+  const dir = arcadeTrendDirOf(trend);
+  const arrow = dir === 'flat' ? null : el('span', {
+    'aria-hidden': 'true',
+    style: { display: 'inline-flex', transform: dir === 'down' ? 'scaleY(-1)' : 'none' }
+  }, icon('trendingUp', 14));
+  return el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' } },
+    arrow,
+    el('span', { class: 'cell-sub' }, arcadeTrendFa(trend)));
+}
+
+function renderArcadeSection(arcadeRows) {
+  const rows = Array.isArray(arcadeRows) ? arcadeRows : [];
+  const summaries = arcadePerSlugSummary(rows);
+  const trendBySlug = new Map(arcadeTrendOf(rows).map((t) => [t.slug, t]));
+  const table = dataTable({
+    columns: [
+      { label: 'تمرین', render: (s) => el('b', {}, s.humanName || arcadeSlugNameFa(s.slug)) },
+      { label: 'جلسات', render: (s) => fa(s.sessions) },
+      { label: 'کامل/ناتمام', render: (s) => `${fa(s.done)} / ${fa(s.abandoned + s.idle)}` },
+      { label: 'آخرین اجرا', render: (s) => el('span', { class: 'cell-sub' }, s.lastPlayedIso ? formatJalaliDateTime(s.lastPlayedIso) : '—') },
+      { label: 'آخرین سنجه', render: (s) => s.lastMetricFa
+        ? el('span', { class: 'cell-sub' }, s.lastMetricFa)
+        : '—' },
+      { label: 'روند', render: (s) => arcadeTrendCell(trendBySlug.get(s.slug)) }
+    ],
+    rows: summaries,
+    empty: {
+      iconName: 'gamepad',
+      title: 'اجرای مستقلی ثبت نشده',
+      hint: 'پس از اجرای تمرین‌های باشگاه و آرکید، خلاصهٔ هر تمرین همین‌جا می‌آید.'
+    }
+  });
+  return el('div', { class: 'card', style: { marginBottom: '14px' } },
+    el('div', { class: 'card-body' },
+      el('b', {}, icon('gamepad', 16), ' تمرین‌های باشگاه و آرکید'),
+      el('p', { class: 'hint-text' },
+        'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل ساخته می‌شود.'),
+      table));
+}
+
+function buildReportBody(report, childId, childName, arcadeRows = []) {
   const sessions = report.sessions ?? [];
   const validCount = sessions.filter((s) => s.computed?.validity === 'valid').length;
   const last = sessions[sessions.length - 1];
@@ -876,6 +932,7 @@ function buildReportBody(report, childId, childName) {
     kpis,
     chartCard('روند سنجه‌های درصدی (قدیمی → جدید)', pctSeries.length ? lineChart(pctSeries, { yMax: 100, unit: '٪' }) : null),
     chartCard('روند میانهٔ زمان واکنش (ms)', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'RT پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
+    renderArcadeSection(arcadeRows),
     el('div', { class: 'card' }, el('div', { class: 'card-body' }, table)),
     el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسهٔ کودک ${fa(childId.slice(0, 8))}`)
   );

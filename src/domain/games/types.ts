@@ -596,6 +596,8 @@ export interface GamesService {
   sessionGroupResults(sessionId: string, queue?: SessionQueueItem[]): Promise<SessionGroupResults>;
   arcadeResultReport(token: string, payload: ArcadeResultReportPayload): Promise<ArcadeResultRow>;
   arcadeResultsOfChild(childId: string): Promise<ArcadeResultRow[]>;
+  /* خواندن فقط‌خواندنی برای گزارش درمانگر — افزودنی؛ برخلاف arcadeResultsOfChild، نبودِ ردیف خطا نیست */
+  arcadeResultsOfChildReport(childId: string, limit?: number): Promise<ArcadeResultRow[]>;
   revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
   computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

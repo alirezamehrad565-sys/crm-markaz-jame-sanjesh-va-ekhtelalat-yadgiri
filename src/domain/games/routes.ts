@@ -3,9 +3,9 @@ import type { AppHono } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
 import { EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
-import type { ArcadeResultReportPayload, GamesService } from './types';
+import type { ArcadeResultReportPayload, ArcadeResultRow, GamesService } from './types';
 import { renderGamesPage, renderPreviewPage } from './page';
-import { reportToCsv } from './report';
+import { reportToCsv, arcadeHtmlSection } from './report';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -171,7 +171,7 @@ function sessionValidationError(
   return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { 'Cache-Control': 'no-store' });
 }
 
-function renderReportHtml(report: import('./report').ChildGameReport, childId: string): string {
+function renderReportHtml(report: import('./report').ChildGameReport, childId: string, arcadeRows: ArcadeResultRow[] = []): string {
   const esc = (s: unknown): string =>
     String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const sessionRows = report.sessions.map((s) => {
@@ -209,6 +209,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
 <h2>مقایسهٔ جلسه‌ها (قدیمی → جدید)</h2>
 <table><thead><tr><th>سنجه</th><th>واحد</th><th>سری زمانی</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">سنجه‌ای ثبت نشده</td></tr>'}</tbody></table>
+${arcadeHtmlSection(arcadeRows)}
 <h2>لایهٔ خام</h2>
 <p class="muted">${esc(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} پاسخ خام با شواهد نمایش (مُهر زمان/افت فریم/لمس‌ها) در خروجی JSON همین مسیر در دسترس است — تفکیک خام/محاسبه‌شده حفظ شده.</p>
 </body></html>`;
@@ -384,14 +385,19 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     const format = c.req.query('format') ?? 'json';
     await service.auditReportExport(c.req.param('childId'), format, actor);
     const report = await service.getChildReport(c.req.param('childId'));
+    /* تمرین‌های مستقل تنها به خروجی html و csv می‌آیند؛ قالب JSON دست‌نخورده می‌ماند.
+       شکست خواندن arcade بخش را خالی می‌کند و گزارش نشست‌ها را نمی‌شکند. */
+    const arcadeRows = format === 'html' || format === 'csv'
+      ? await service.arcadeResultsOfChildReport(c.req.param('childId')).catch(() => [] as ArcadeResultRow[])
+      : [];
     if (c.req.query('format') === 'html') {
-      return new Response(renderReportHtml(report, c.req.param('childId')), {
+      return new Response(renderReportHtml(report, c.req.param('childId'), arcadeRows), {
         status: 200,
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
       });
     }
     if (c.req.query('format') === 'csv') {
-      return new Response(reportToCsv(report), {
+      return new Response(reportToCsv(report, arcadeRows), {
         status: 200,
         headers: {
           'Content-Type': 'text/csv; charset=utf-8',

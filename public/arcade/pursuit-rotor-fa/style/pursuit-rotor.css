@@ -5,7 +5,11 @@
   --page-bg: var(--bg);
   --board-bg: #18223f;
   --board-edge: rgba(255, 255, 255, 0.08);
-  --card-bg: #ffffff;
+  /* کارت روی توکن سطح پوسته — ممیزی زندهٔ تیره (موج دوم): مقدار خام #ffffff در تم
+     تیرهٔ تحمیلی پخش‌کننده پنل روشنِ خیره‌کننده می‌ساخت (کشف VLM+DOM: .play-card و
+     .play-map__node--lock از همین متغیر می‌خوانند)؛ var(--surface) در روشن همان
+     #fff پوسته را می‌دهد و در تیره #1b1d29 — صفر تغییر رفتار روشن. */
+  --card-bg: var(--surface);
 }
 
 * {
@@ -352,3 +356,6 @@ hr {
     100% { transform: scale(1); }
   }
 }
+
+/* هم‌ریتم بالای صفحه در embed — پدینگ کادر روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .container { padding-top: var(--sp-4); }

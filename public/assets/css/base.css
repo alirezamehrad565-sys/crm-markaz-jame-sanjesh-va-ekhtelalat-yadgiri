@@ -365,6 +365,28 @@ textarea {
   color: inherit;
 }
 
+/* ضد فلش سفید لمس — گزارش کارفرما: «نوار جابه‌جایی بین تب‌ها یه سایهٔ سفید میافته روش».
+   های‌لایت سفید نیمه‌شفافِ لمس (اندروید کروم/WebView) باید روی هر سطح تعاملی صریحاً خاموش شود؛
+   قاعدهٔ تکی html برای WebViewهایی که ارث‌بری این ویژگی غیراستاندارد را کامل پیاده نمی‌کنند کافی نیست.
+   touch-action: manipulation هم تأخیر دابل‌تپ‌زوم لمس را حذف می‌کند — فقط روی سطوح تعاملی؛
+   هرگز روی اسکرول‌کانتینرهای داخلی (.tabs، .nav و مانند آن) نه — پن‌ینگ آن‌ها را نمی‌بندیم */
+html,
+body,
+a,
+button,
+.btn,
+.tab,
+.chip,
+input,
+select,
+textarea,
+label,
+[role='tab'],
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--primary) 24%, transparent);
 }

@@ -16,8 +16,23 @@
   نشانهٔ data-sd-theme="dark" پیش از رنگ‌شدن وندور روی <html> ست می‌شود و
   بلوک افزودهٔ ما در sd-fa-font.css همان توکن‌های تیرهٔ خود وندور را با همان
   مقادیر بازنویسی می‌کند (خاص‌تر از :root وندور، همیشه برنده).
-  با embed=1 نشانهٔ data-sd-embed="1" هم بلافاصله ست می‌شود تا CSS پنهان‌سازی
+  با embed=1 نشانهٔ data-sd-embed="1" هم بلافاصله ست می‌شد تا CSS پنهان‌سازی
   پوستهٔ ناوبری وندور (در همان sd-fa-font.css) پیش از اولین رنگ‌شدن فعال باشد.
+
+  موج always-embed (موج «بازی مستقیم»): این اپ فقط از مبدأ خودِ سایت سرو می‌شود
+  (index/game/guide + صفحه‌های تولیدی games worker) و هیچ استقرار دیگری ندارد؛
+  پس نشانه‌های data-sd-theme="dark" و data-sd-embed="1" از این موج بی‌قیدوشرط
+  روی <html> ست می‌شوند — پنهان‌سازی پوستهٔ وندور و تم تیره روی همهٔ صفحه‌های
+  همین اپ فعال است، حتی وقتی کارت «باشگاه» در بانک بازی‌ها بدون پارامتر باز
+  می‌شود یا صفحهٔ بازی مستقل games worker آن‌ها را با query دیگری می‌خواند.
+  پارامترهای ?embed=1 و ?theme=dark همچنان معتبرند (رفتار قبلی وقتی حاضرند
+  عیناً همین است؛ دیگر شرط فعال‌سازی نیستند، فقط سازگاری با لینک‌های قدیمی).
+  استثنای خوانایی (تنها صفحهٔ غیربازی): guide.html — راهنمای والدین — با
+  نشانهٔ data-sd-page="guide" متمایز می‌شود تا sd-fa-font.css فقط همان‌جا
+  padding/max-width متن بلند را بازگرداند؛ تم تیره و پنهان‌سازی پوستهٔ وندور
+  (topbar/سوشال/…) روی راهنما هم برقرار می‌ماند (دستور «حس بازی مستقیم سایت
+  خودمان» به راهنما هم می‌رسد؛ قفل fa بازی‌ها با راهنما کاری ندارد و boot هر
+  بار بازکردن بازی دوباره fa را می‌نویسد).
 */
 (function () {
   'use strict';
@@ -46,11 +61,15 @@
     /* حافظه در دسترس نیست؛ اپ به تشخیص زبان مرورگر یا ?lang= برمی‌گردد */
   }
   try {
-    var query = new URLSearchParams(window.location.search);
-    var embed = query.get('embed') === '1';
-    var forceDark = embed || query.get('theme') === 'dark';
-    if (forceDark) document.documentElement.setAttribute('data-sd-theme', 'dark');
-    if (embed) document.documentElement.setAttribute('data-sd-embed', '1');
+    var root = document.documentElement;
+    /* always-embed: بی‌قیدوشرط (توضیح بالای فایل). پارامترها دیگر شرط نیستند —
+       هنگام حضورشان رفتار عیناً همان است؛ خواندن‌شان حذف شد تا کلید مرده نسازد. */
+    root.setAttribute('data-sd-theme', 'dark');
+    root.setAttribute('data-sd-embed', '1');
+    /* نشانهٔ صفحهٔ راهنمای والدین — تنها استثنای خوانایی در CSS (بازگردانی padding/#app) */
+    if (/\/(guide|guide\.html)$/.test(window.location.pathname)) {
+      root.setAttribute('data-sd-page', 'guide');
+    }
   } catch (e) {
     /* نشانه‌گذاری ناموفق؛ صفحه با تم پیش‌فرض وندور (پیروی از سیستم) می‌ماند */
   }

@@ -2157,6 +2157,19 @@ export function createGamesService(deps: GamesDeps): GamesService {
     );
   }
 
+  /* خواندن فقط‌خواندنی برای گزارش درمانگر (report.ts) — همان SELECT مسیر پروفایل با سقف تنظیم‌پذیر.
+     عمداً بدون گارد وجود دانش‌آموز: مسیر گزارش برای شناسهٔ بی‌ردیف هم پاسخ ۲۰۰ با گزارش خالی می‌سازد
+     و قرارداد آن با این تابع نباید تغییر کند. */
+  async function arcadeResultsOfChildReport(childId: string, limit = 50): Promise<ArcadeResultRow[]> {
+    const clean = typeof childId === 'string' ? childId.trim() : '';
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    const lim = Number.isInteger(limit) && limit >= 1 ? Math.min(limit, 200) : 50;
+    return db.query<ArcadeResultRow>(
+      `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT ${lim}`,
+      [clean]
+    );
+  }
+
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
     const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۴ جلسه در یک خلاصه مجاز نیست');
@@ -2276,6 +2289,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     issueLink, revokeLink, getSessionDetail, getChildReport,
     issuePreview, previewState, previewItem, previewFeedback,
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
-    createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport, arcadeResultsOfChild
+    createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
+    arcadeResultsOfChild, arcadeResultsOfChildReport
   };
 }

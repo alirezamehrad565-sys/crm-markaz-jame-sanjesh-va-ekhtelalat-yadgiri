@@ -7,11 +7,129 @@
   ایموجی نیستند و عوض نمی‌شوند.
   بخش دوم: پارامتر ?ex=<id> → ناوبری نمایشی تا صفحهٔ معرفی همان تمرین
   (کلیک مصنوعی روی کارت باشگاه؛ بدون نوشتن در پروفایل کاربر).
+  بخش سوم (موج «بازی مستقیم»): پردهٔ قفل مستقیم — با وجود نیت تمرین، در ارزیابی
+  هم‌زمان IIFE یک لایهٔ مات تمام‌صفحه پیش از رنگ‌شدن ماژول وندور ساخته می‌شود تا
+  کودک آنبورد/خانه/باشگاه وندور را در پیاده‌روی دیپ‌لینک نبیند؛ و خط آرام کارت
+  نتیجه — پایان بازی بدون عدد/رکورد/سرعت (آن اعداد مال درمانگرند).
 */
 (function () {
   'use strict';
   if (window.__sdFaUI) return;
   window.__sdFaUI = true;
+
+  /* ---------- ۰) پردهٔ قفل مستقیم — موج «بازی مستقیم»، تغییر ۲ دستور ----------
+     وقتی نیت تمرین وجود دارد (?ex=<id> معتبر یا sd-ex-intent در sessionStorage)،
+     همین‌جا — در ارزیابی هم‌زمان IIFE، که پیش از ارزیابی ماژول اصلی وندور است —
+     یک لایهٔ مات تمام‌صفحه ساخته می‌شود تا کودک هرگز آنبورد/خانه/باشگاه وندور
+     را در پیاده‌روی دیپ‌لینک نبیند. حذف پرده:
+       (الف) رسیدن به صفحهٔ تمرین — همان کشف deepLink (متن h1/h2 برابر نام تمرین) —
+             با محو ~۱۸۰ms؛ کلیک کارت تمرین هم در همان فریم صفحهٔ تمرین را رندر
+             می‌کند (replaceChildren هم‌زمان در سازندهٔ صفحهٔ ui-DI1-f8y7.js) پس
+             محوِ هم‌زمان با همان رندر بلامانع است؛
+       (ب) اتمام امن ۹ ثانیه‌ای — پرده هرگز کودک را نمی‌گیرد؛ پیاده‌رو ادامه می‌یابد؛
+       (ج) با unload صفحه هیچ چیز ماندگار نیست (نیت sessionStorage دست‌نخورده؛
+             بازگشت از bfcache هم پردهٔ احتمالی منجمد را فوری برمی‌دارد).
+     overflow نشسته در صفحه قفل می‌شود تا زیر پرده اسکرول نبیند و برمی‌گردد.
+     همه‌چیز در try/catch — این لایه هرگز جریان اپ را نمی‌شکند.
+     یادداشت مولد: gen-sd-exercises.mjs بلوک «var ICONS = {» را از همین فایل
+     می‌خواند — این بخش عمداً پیش از آن است و هیچ «var ICONS» دیگری نمی‌سازد. */
+  var EX_NAMES = {
+    glance: 'یک نگاه', reflex: 'واکنش انتخابی', path: 'مسیر اعداد', reaction: 'واکنش ساده',
+    pilot: 'خلبان', radar: 'رادار', flanker: 'آزمون فلنکر', gonogo: 'برو / نرو',
+    msit: 'رقم فریبکار', binding: 'رنگ و شکل', clash: 'تداخل رنگ‌ها', switch: 'تغییر قانون',
+    sorting: 'دسته‌بندی کارت‌ها', echo: 'پژواک (شنیداری)', grid: 'شبکهٔ نور', digits: 'رقم‌های آخر',
+    span: 'فراخنای ارقام', vault: 'گنجینهٔ واژه‌ها', pairs: 'جفت‌ها', stories: 'حافظهٔ داستان',
+    memoria: 'کارت‌های حافظه', rotate: 'چرخش‌ها', matrix: 'ماتریس فضایی', nonogram: 'نونوگرام',
+    tangram: 'تانگرام', towers: 'برج‌ها', odd: 'مورد متفاوت', resources: 'بساط بازار',
+    game2048: '2048', crackTheCode: 'رمزگشایی', math: 'حساب سریع', reading: 'تندخوانی',
+    dots: 'تخمین نقطه‌ها', anagrams: 'حروف درهم', fluency: 'شکار واژه',
+    tapSeq: 'ضربهٔ دوطرفه', swipePattern: 'کشیدن دوطرفه', rhythm: 'ریتم دوطرفه',
+    crossMove: 'حرکات ضربدری', dualTask: 'تکلیف دوگانهٔ دوطرفه'
+  };
+
+  var SPLASH_STYLE_ID = 'sd-lock-style';
+  var SPLASH_EL_ID = 'sd-lock-splash';
+  var SPLASH_MAX_MS = 9000;   /* اتمام امن — پرده هرگز کودک را نمی‌گیرد */
+  var SPLASH_FADE_MS = 180;   /* محو کوتاه، هم‌زمان با رندر صفحهٔ تمرین */
+  var splash = { el: null, guard: null, fade: null, htmlOverflow: null, bodyOverflow: null, closed: false };
+
+  function hasExerciseIntent() {
+    try {
+      var sp = new URLSearchParams(location.search);
+      var want = sp.get('ex');
+      if (!want || !EX_NAMES[want]) want = sessionStorage.getItem('sd-ex-intent');
+      return !!(want && EX_NAMES[want]);
+    } catch (e) { return false; }
+  }
+
+  function splashStyle() {
+    try {
+      if (document.getElementById(SPLASH_STYLE_ID)) return;
+      var st = document.createElement('style');
+      st.id = SPLASH_STYLE_ID;
+      /* رنگ‌ها = توکن‌های تیرهٔ خود وندور (#11121a/#2e3144/#8b8bff/#9599b3) — هم‌پالتی با sd-fa-font.css */
+      st.textContent =
+        '#' + SPLASH_EL_ID + '{position:fixed;inset:0;z-index:9999;background:#11121a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:\'Vazirmatn\',Nunito,system-ui,-apple-system,\'Segoe UI\',sans-serif;color:#eceef8;transition:opacity ' + SPLASH_FADE_MS + 'ms ease}' +
+        '#' + SPLASH_EL_ID + ' .sd-lock-spinner{width:28px;height:28px;border-radius:50%;border:3px solid #2e3144;border-top-color:#8b8bff;animation:sd-lock-spin .9s linear infinite}' +
+        '#' + SPLASH_EL_ID + ' .sd-lock-text{font-size:.9rem;color:#9599b3}' +
+        '@keyframes sd-lock-spin{to{transform:rotate(360deg)}}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) { /* نمایشی است */ }
+  }
+
+  var splashHostTries = 0;
+  function openSplash() {
+    if (splash.el || splash.closed) return;
+    try {
+      splashStyle();
+      var host = document.body || document.documentElement;
+      if (!host) {
+        /* اسکریپت defer است و بدنه عملاً هست؛ با این وجود چند میلی‌ثانیه محافظت
+           می‌کنیم تا هیچ فلشی از محتوای اپ ممکن نشود (حداکثر ~۱۰ms). */
+        if (++splashHostTries <= 5) setTimeout(openSplash, 2);
+        return;
+      }
+      var el = document.createElement('div');
+      el.id = SPLASH_EL_ID;
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.innerHTML = '<div class="sd-lock-spinner" aria-hidden="true"></div><div class="sd-lock-text">در حال باز کردن تمرین…</div>';
+      splash.htmlOverflow = document.documentElement.style.overflow;
+      splash.bodyOverflow = document.body ? document.body.style.overflow : null;
+      document.documentElement.style.overflow = 'hidden';
+      if (document.body) document.body.style.overflow = 'hidden';
+      host.appendChild(el);
+      splash.el = el;
+      splash.guard = setTimeout(closeSplash, SPLASH_MAX_MS);
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
+  function closeSplash() {
+    if (!splash.el || splash.closed) return;
+    splash.closed = true;
+    var el = splash.el;
+    splash.el = null;
+    try {
+      if (splash.guard) { clearTimeout(splash.guard); splash.guard = null; }
+      document.documentElement.style.overflow = splash.htmlOverflow || '';
+      if (document.body) document.body.style.overflow = splash.bodyOverflow || '';
+      try { el.style.opacity = '0'; } catch (e2) { /* transition از استایل تزریقی */ }
+      splash.fade = setTimeout(function () {
+        try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e3) { /* نمایشی است */ }
+      }, SPLASH_FADE_MS + 40);
+    } catch (e) {
+      try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e2) { /* نمایشی است */ }
+    }
+  }
+
+  /* بازگشت از bfcache (دکمهٔ بازگشت مرورگر): پردهٔ منجمد هیچ‌وقت نباید بماند */
+  try {
+    window.addEventListener('pageshow', function (ev) {
+      try { if (ev && ev.persisted) closeSplash(); } catch (e) { /* نمایشی است */ }
+    }, true);
+  } catch (e) { /* نمایشی است */ }
+
+  if (hasExerciseIntent()) openSplash();
 
   /* ---------- ۱) اطلس آیکون‌ها — کلید: ایموجی بدون U+FE0F ---------- */
   var A = '#E4AA46'; // accent هم‌سو با پالت اپ
@@ -143,7 +261,30 @@
     '\u{1F321}': '<path d="M9.4 14.6V5.4a2.6 2.6 0 0 1 5.2 0v9.2a3.9 3.9 0 1 1-5.2 0Z" fill="' + R + '" fill-opacity=".3"/><circle cx="12" cy="17.8" r="1.7" fill="' + R + '" stroke="none"/>',
     '\u{1F324}': '<path d="M8.4 13.4a4 4 0 0 1 .8-8 5.6 5.6 0 0 1 10.6 2 3.4 3.4 0 0 1-.5 6z" opacity=".8" fill="' + A + '" fill-opacity=".25"/>',
     '\u{1F325}': '<path d="M8.4 15.4a4 4 0 0 1 .8-8 5.6 5.6 0 0 1 10.6 2 3.4 3.4 0 0 1-.5 6z" opacity=".85"/><path d="M6.6 19h4M13 19h4" stroke="' + T + '"/>',
-    '\u{1F326}': '<path d="M8.4 13.4a4 4 0 0 1 .8-8 5.6 5.6 0 0 1 10.6 2 3.4 3.4 0 0 1-.5 6z" opacity=".8"/><path d="M9.4 16.4 7.8 19.6M13.4 16.4l-1.6 3.2" stroke="' + A + '"/>'
+    '\u{1F326}': '<path d="M8.4 13.4a4 4 0 0 1 .8-8 5.6 5.6 0 0 1 10.6 2 3.4 3.4 0 0 1-.5 6z" opacity=".8"/><path d="M9.4 16.4 7.8 19.6M13.4 16.4l-1.6 3.2" stroke="' + A + '"/>',
+    /* ---------- موج دوم ممیزی زنده (موبایل ۳۹۰×۸۴۴ تیره، تمارین/نتیجه/راهنما) ----------
+       همهٔ کلیدهای زیر فقط روی «رابط» ظاهر می‌شوند (مبدأشان در باندل‌ها جداگانه تأیید شد) و
+       در هیچ استخر محتوایی بازی (سیاههٔ واژه‌ها، جفت‌ها، داستان‌ها، شکار واژه، نونوگرام)
+       هم‌ظاهر نیستند — پس جایگزینی SVG هیچ محرک درون‌بازی را عوض نمی‌کند. */
+    /* دکمهٔ «تمرین راهنمایی‌شده» کارت معرفی + tag HUD پخش راهنمایی + آیکون کارت پایان راهنمایی
+       + توست «راهنما تمام شد» (exercises: intro.practice / practice.tag / practice.done؛
+       fa-D51iDAK0: guide.allExplored) — کشف زنده روی ۶ کارت معرفی تمرین */
+    '\u{1F393}': '<path d="M3.4 9.4 12 5l8.6 4.4L12 13.8Z" fill="' + A + '" fill-opacity=".55" stroke="none"/><path d="M3.4 9.4 12 5l8.6 4.4L12 13.8Z"/><path d="M6.8 11.6v4.2c0 1.6 2.3 2.8 5.2 2.8s5.2-1.2 5.2-2.8v-4.2"/><path d="M20.6 9.8v5.4"/>',
+    /* نشان checks7 و تب «نمای کلی» پیشرفت (exercises: badge.checks7.icon / progress.tab.overview) */
+    '\u{1F4CA}': '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2.2"/><path d="M7.6 16.4v-4.2M12 16.4V7.4M16.4 16.4v-6" stroke="' + A + '"/>',
+    /* نشانهٔ «سری شنیداری» پژواک دوگانه در HUD تمرین (exercises: سرِ سری با practiced echo-dual) */
+    '\u{1F50A}': '<path d="M4 9.6h3.4L12 5.8v12.4l-4.6-3.8H4Z" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M4 9.6h3.4L12 5.8v12.4l-4.6-3.8H4Z"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6M18.2 6.6a8.2 8.2 0 0 1 0 10.8"/>',
+    /* قرص‌های «بُعد حذف‌شده» HUD دسته‌بندی کارت‌ها (exercises: sorting-dim-pill) */
+    '\u{1F53A}': '<path d="M12 4.6 20.4 18.6H3.6Z" fill="' + R + '" fill-opacity=".4" stroke="none"/><path d="M12 4.6 20.4 18.6H3.6Z"/>',
+    /* شمارندهٔ پرسش در برچسب سطح «حافظهٔ داستان» (exercises: levelLabel stories) */
+    '\u2753': '<path d="M9.2 9a2.8 2.8 0 1 1 4 2.7c-.9.4-1.3 1-1.3 2v.5"/><circle cx="11.9" cy="17.6" r="1.2" fill="' + A + '" stroke="none"/>',
+    /* نشانهٔ فهرست «واقعیت‌ها» راهنما (exercises: guide.reality3 با span aria-hidden) */
+    '\u2754': '<rect x="4.6" y="3.6" width="14.8" height="16.8" rx="2.4"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.3c-.8.4-1.1 1-1.1 1.8v.4"/><circle cx="11.9" cy="16.4" r="1.1" fill="' + A + '" stroke="none"/>',
+    /* نشانگر «سطح بی‌صدا» دسته‌بندی کارت‌ها (exercises: levelLabel sorting پس از آستانه) */
+    '\u{1F92B}': '<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="9.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r="1.1" fill="currentColor" stroke="none"/><path d="M8.4 14.6h4.8" stroke="' + A + '"/><path d="M13.2 14.6v2.6a1.8 1.8 0 0 0 3.6 0" stroke="' + A + '"/>',
+    /* آیکون نشان bilateralAll + خانهٔ «هماهنگی» در هایلایت حوزهٔ پیشرفت
+       (exercises: badge.bilateralAll.icon / La.coordination در domain-highlight) */
+    '\u{1F450}': '<path d="M7.2 10.8 6 7.6a1.5 1.5 0 0 1 2.8-1l1.4 3.8" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M16.8 10.8 18 7.6a1.5 1.5 0 0 0-2.8-1l-1.4 3.8" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M7.2 10.8 6 7.6a1.5 1.5 0 0 1 2.8-1l1.4 3.8M16.8 10.8 18 7.6a1.5 1.5 0 0 0-2.8-1l-1.4 3.8"/><path d="M6.6 10.4c.6 5 2.8 8.4 5.4 8.4s4.8-3.4 5.4-8.4" fill="' + A + '" fill-opacity=".22" stroke="none"/><path d="M6.6 10.4c.6 5 2.8 8.4 5.4 8.4s4.8-3.4 5.4-8.4"/>'
   };
 
   /* نمادهای محتوایی بازی‌ها — هرگز sweeping نمی‌شوند */
@@ -253,37 +394,69 @@
     });
   }
 
+  /* ---------- ۲) خط آرام کارت نتیجه — حالت embed (تغییر ۳ دستور) ----------
+     پایان بازی نباید کودک را با عدد/رکورد/سرعت تحت فشار بگذارد؛ آن اعداد مال
+     درمانگرند (ناظرشان sd-fa-results.js مستقل از DOM می‌بیند). وقتی .card.result
+     در embed ظاهر شد، یک خط آرام فارسی به‌عنوان نخستین فرزندش تزریق می‌شود.
+     استایل در sd-fa-font.css (.sd-calm-line)؛ نشانهٔ data-sd-calm تضمین
+     یک‌بارِ تزریق به‌ازای هر کارت است — رندر دوبارهٔ کارت (دوباره/بعدی) کارت
+     تازه‌ای بدون نشانه می‌سازد و همان یک خط را می‌گیرد. */
+  var CALM_TEXT = 'آفرین! تمرین امروز تموم شد.';
+  var calmScheduled = false;
+
+  function injectCalmLine() {
+    if (document.documentElement.getAttribute('data-sd-embed') !== '1') return;
+    try {
+      var cards = document.querySelectorAll('.card.result');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        if (card.getAttribute('data-sd-calm') === '1') continue;
+        card.setAttribute('data-sd-calm', '1');
+        var line = document.createElement('p');
+        line.className = 'sd-calm-line';
+        line.textContent = CALM_TEXT;
+        card.insertBefore(line, card.firstChild);
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
+  function scheduleCalm() {
+    if (calmScheduled) return;
+    calmScheduled = true;
+    (window.requestAnimationFrame || setTimeout)(function () {
+      calmScheduled = false;
+      injectCalmLine();
+    });
+  }
+
   var mo = new MutationObserver(function (records) {
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       if (r.target && r.target.closest && r.target.closest('[data-sd-ico]')) continue;
-      if (r.addedNodes && r.addedNodes.length) { sweep(document.body); return; }
+      if (r.addedNodes && r.addedNodes.length) { sweep(document.body); scheduleCalm(); return; }
       if (r.type === 'characterData' && r.target && r.target.data && mappedIn(r.target.data)) { sweep(document.body); return; }
     }
   });
 
   function boot() {
     try { sweep(document.body); } catch (e) {}
+    injectCalmLine();
     try {
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     } catch (e) {}
     deepLink();
   }
 
-  /* ---------- ۲) لینک عمیق ?ex=<id> — فقط کلیک نمایشی ---------- */
-  var EX_NAMES = {
-    glance: 'یک نگاه', reflex: 'واکنش انتخابی', path: 'مسیر اعداد', reaction: 'واکنش ساده',
-    pilot: 'خلبان', radar: 'رادار', flanker: 'آزمون فلنکر', gonogo: 'برو / نرو',
-    msit: 'رقم فریبکار', binding: 'رنگ و شکل', clash: 'تداخل رنگ‌ها', switch: 'تغییر قانون',
-    sorting: 'دسته‌بندی کارت‌ها', echo: 'پژواک (شنیداری)', grid: 'شبکهٔ نور', digits: 'رقم‌های آخر',
-    span: 'فراخنای ارقام', vault: 'گنجینهٔ واژه‌ها', pairs: 'جفت‌ها', stories: 'حافظهٔ داستان',
-    memoria: 'کارت‌های حافظه', rotate: 'چرخش‌ها', matrix: 'ماتریس فضایی', nonogram: 'نونوگرام',
-    tangram: 'تانگرام', towers: 'برج‌ها', odd: 'مورد متفاوت', resources: 'بساط بازار',
-    game2048: '2048', crackTheCode: 'رمزگشایی', math: 'حساب سریع', reading: 'تندخوانی',
-    dots: 'تخمین نقطه‌ها', anagrams: 'حروف درهم', fluency: 'شکار واژه',
-    tapSeq: 'ضربهٔ دوطرفه', swipePattern: 'کشیدن دوطرفه', rhythm: 'ریتم دوطرفه',
-    crossMove: 'حرکات ضربدری', dualTask: 'تکلیف دوگانهٔ دوطرفه'
-  };
+  /* ---------- ۳) لینک عمیق ?ex=<id> — فقط کلیک نمایشی ----------
+     (فهرست EX_NAMES به بخش ۰ منتقل شد تا پردهٔ قفل در ارزیابی IIFE بتواند نیت را
+     بدون تکرار فهرست اعتبارسنجی کند.) */
+
+  function reachedExercise(want) {
+    try {
+      var h = document.querySelector('.page h2, .page h1');
+      return !!(h && h.textContent.trim() === EX_NAMES[want]);
+    } catch (e) { return false; }
+  }
 
   function deepLink() {
     var want = null;
@@ -312,11 +485,11 @@
       tries += 1;
       var done = false;
       try {
-        // اگر صفحهٔ معرفی همان تمرین باز است → تمام
-        var h = document.querySelector('.page h2, .page h1');
-        if (h && h.textContent.trim() === EX_NAMES[want]) {
+        // اگر صفحهٔ معرفی همان تمرین باز است → تمام (+ برداشتن پردهٔ قفل)
+        if (reachedExercise(want)) {
           sessionStorage.removeItem('sd-ex-intent');
           stop();
+          closeSplash(); /* (الف) صفحهٔ تمرین رسید — محو ~۱۸۰ms */
           return;
         }
         // اگر کارت تمرین دیده می‌شود → کلیک
@@ -329,6 +502,11 @@
           card.click();
           sessionStorage.removeItem('sd-ex-intent');
           stop();
+          /* کلیک کارت در همان فریم صفحهٔ معرفی تمرین را رندر می‌کند
+             (replaceChildren هم‌زمان در سازندهٔ صفحهٔ ui-DI1-f8y7.js)؛ پرده با محوِ
+             کوتاه هم‌زمان با همان رندر برداشته می‌شود. اگر به هر دلیل رندر نکرد،
+             «هرگز گرفتنی نیست»: پرده به‌هرحال برمی‌دارد و باشگاه آرامِ embed دیده می‌شود. */
+          setTimeout(closeSplash, 150);
           return;
         }
         // اگر در خانه هستیم → ورود به باشگاه

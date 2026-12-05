@@ -1,0 +1,360 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  reportToCsv, arcadePerSlugSummary, arcadeTrendOf, arcadeHtmlSection, arcadeSlugNameFa,
+  arcadeTrendFa, arcadeTrendValueFa, ARCADE_CSV_HEADER, type ChildGameReport, type ArcadeTrend
+} from '../domain/games/report';
+import { SESSION_ARCADE_GAMES } from '../domain/games/types';
+import { createTestApp, Api, asRole, createStudent } from '../test/harness';
+
+// @ts-ignore — ماژول مرورگری بدون تعریف تایپ، الگوی front-arcade-lines.test.ts
+import { arcadeSlugNameFa as feNameOf, arcadePerSlugSummary as feSummary, arcadeTrendOf as feTrend, arcadeTrendFa as feTrendFa, arcadeTrendValueFa as feTrendValueFa, arcadeTrendDirOf as feTrendDirOf } from '../../public/assets/js/arcade-report.js';
+
+const ROOT = join(import.meta.dirname, '../..');
+
+/* ---------- ابزار فیکسچر ---------- */
+
+type ArcadeRow = import('../domain/games/types').ArcadeResultRow;
+
+function row(
+  slug: string,
+  createdAt: string,
+  endState: 'completed' | 'abandoned',
+  metrics: unknown,
+  overrides: Partial<ArcadeRow> = {}
+): ArcadeRow {
+  return {
+    id: `r-${slug}-${createdAt}`,
+    group_id: 'g',
+    child_id: 'c',
+    game_slug: slug,
+    activity_index: 0,
+    end_state: endState,
+    duration_ms: 120000,
+    score_raw: null,
+    age_years: 8,
+    /* ردیف abandoned پل حداقلی metrics خالی می‌فرستد؛ ردیف idle با metrics_json خالی ساخته می‌شود */
+    metrics_json: endState === 'completed' ? JSON.stringify(metrics) : '',
+    metrics_version: '1',
+    updated_at: createdAt,
+    created_at: createdAt,
+    ...overrides
+  };
+}
+
+function mixedRows(): ArcadeRow[] {
+  return [
+    /* ترتیب ورودی عین پاسخ endpoint است: created_at نزولی — تابع خالص باید خودش مرتب کند */
+    row('alertness-fa', '2020-01-05 10:00:00', 'completed', { srt_median_ms: 800, srt_trials: 30 }),
+    row('alertness-fa', '2020-01-04 10:00:00', 'abandoned', {}),
+    row('spatial-nback-fa', '2020-02-02 10:00:00', 'completed', { nb_n_level: 2, nb_accuracy: 0.81 }),
+    row('spatial-nback-fa', '2020-02-01 10:00:00', 'completed', { nb_n_level: 1, nb_accuracy: 0.64 }),
+    row('alertness-fa', '2020-01-03 10:00:00', 'completed', ''),
+    row('alertness-fa', '2020-01-02 10:00:00', 'completed', { srt_median_ms: 850, srt_omission_rate: 0.1 }),
+    row('alertness-fa', '2020-01-01 10:00:00', 'completed', { srt_median_ms: 900, srt_trials: 30 }),
+    row('trail-fa', '2020-01-06 10:00:00', 'completed', { levels_done: 3, moves_total: 14 })
+  ];
+}
+
+function baseReport(): ChildGameReport {
+  return {
+    child_id: 'child-1',
+    generated_at: '2026-01-01T00:00:00Z',
+    session_count: 1,
+    sessions: [{
+      session_id: 'sess-1',
+      mission_ref: 'm1',
+      mission_title: 'مأموریت نمونه',
+      purpose: 'training',
+      started_at: '2026-01-01T08:00:00Z',
+      computed: {
+        session_id: 'sess-1',
+        purpose: 'training',
+        validity: 'valid',
+        quality_verdict: 'explainable',
+        started_at: '2026-01-01T08:00:00Z',
+        ended_at: '2026-01-01T08:12:00Z',
+        summary: {
+          totals: { total: 20 },
+          pct: { correct_go: 90, correct_nogo: 80, commission: 10, omission: 5 },
+          rt: { median: 520 },
+          stage: { title_fa: 'مرحلهٔ دوم', stars: 2 }
+        },
+        metrics: null
+      },
+      raw: { attempt_count: 20, attempts: [], sequence: null },
+      adaptive: null
+    }],
+    comparison: { by_metric: [] },
+    disclaimer: 'no_clinical_conclusion'
+  };
+}
+
+/* سرستون ثابت جدول نشست‌ها — قرارداد پین‌شده؛ هر جابه‌جایی رگرسیون است */
+const LEGACY_CSV_HEADER =
+  'session_id,mission_ref,mission_title,purpose,validity,quality_verdict,started_at,ended_at,total,' +
+  'correct_go_pct,correct_nogo_pct,commission_pct,omission_pct,median_rt_ms,stage_title,stage_stars,' +
+  'attempt_count,nback_match_pct,nback_false_alarm_pct,nback_miss_pct';
+
+/* ---------- توابع خالص سرور (report.ts) ---------- */
+
+describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریاضی شمارش‌ها', () => {
+  it('شمارش کامل/ناتمام/بی‌نتیجه از قرارداد سه‌ردهٔ arcade-lines پیروی می‌کند', () => {
+    const s = arcadePerSlugSummary(mixedRows());
+    const alertness = s.find((g) => g.slug === 'alertness-fa');
+    expect(alertness).toBeDefined();
+    expect(alertness!.sessions).toBe(5);
+    expect(alertness!.done).toBe(3);
+    expect(alertness!.abandoned).toBe(1);
+    expect(alertness!.idle).toBe(1);
+    expect(alertness!.last_played_iso).toBe('2020-01-05 10:00:00');
+    /* آخرین سنجه از تازه‌ترین اجرای کامل می‌آید — نه از ردیف ناتمام یا بی‌نتیجه */
+    expect(alertness!.last_metric_fa).toBe('میانگین واکنش 800 میلی‌ثانیه');
+    expect(alertness!.name_fa).toBe('چراغ واکنش');
+  });
+
+  it('ترتیب خروجی تازه‌ترین فعالیت اول است — مستقل از ترتیب ورودی نزولی endpoint', () => {
+    const s = arcadePerSlugSummary(mixedRows());
+    expect(s.map((g) => g.slug)).toEqual(['spatial-nback-fa', 'trail-fa', 'alertness-fa']);
+  });
+
+  it('نام فارسی از تک‌منبع سرور (SESSION_ARCADE_GAMES) می‌آید و اسلاگ ناشناخته خودش برمی‌گردد', () => {
+    expect(arcadeSlugNameFa('vigilance-fa')).toBe('نگهبان توجه');
+    expect(arcadeSlugNameFa('sd-glance-fa')).toBe('یک نگاه');
+    expect(arcadeSlugNameFa('unknown-slug')).toBe('unknown-slug');
+    for (const g of SESSION_ARCADE_GAMES) {
+      expect(arcadeSlugNameFa(g.slug)).toBe(g.titleFa);
+    }
+  });
+});
+
+describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با دو اجرای کامل', () => {
+  it('با دست‌کم دو اجرای کامل، کهنه‌ترین و تازه‌ترین مقدار را می‌دهد؛ اجرای کاملِ تکی روند ندارد', () => {
+    const trends = arcadeTrendOf(mixedRows());
+    const alertness = trends.find((t) => t.slug === 'alertness-fa');
+    expect(alertness).toMatchObject({ metric: 'srt_median_ms', first: 900, last: 800, sessions: 3 });
+    const nback = trends.find((t) => t.slug === 'spatial-nback-fa');
+    expect(nback).toMatchObject({ metric: 'nb_accuracy', first: 0.64, last: 0.81, sessions: 2 });
+    /* trail-fa فقط یک اجرای کامل دارد — روند ندارد */
+    expect(trends.find((t) => t.slug === 'trail-fa')).toBeUndefined();
+  });
+
+  it('ردیف‌های ناتمام و بی‌نتیجه در روند بی‌اثرند و سنجهٔ هر تمرین با اولویت ثابت انتخاب می‌شود', () => {
+    const rows: ArcadeRow[] = [
+      row('sd-glance-fa', '2020-03-01 10:00:00', 'completed', { sd_detail: 'یک نگاه انجام شد', sd_level: 2 }),
+      row('sd-glance-fa', '2020-03-02 10:00:00', 'completed', { sd_detail: 'یک نگاه انجام شد', sd_level: 3 }),
+      row('sd-glance-fa', '2020-03-03 10:00:00', 'abandoned', {}),
+      row('vigilance-fa', '2020-04-01 10:00:00', 'completed', { vg_inhib_rate: 0.7, vg_omission_rate: 0.2 }),
+      row('vigilance-fa', '2020-04-02 10:00:00', 'completed', { vg_inhib_rate: 0.9, vg_omission_rate: 0.1 })
+    ];
+    const trends = arcadeTrendOf(rows);
+    expect(trends.find((t) => t.slug === 'sd-glance-fa')).toMatchObject({ metric: 'sd_level', first: 2, last: 3, sessions: 2 });
+    expect(trends.find((t) => t.slug === 'vigilance-fa')).toMatchObject({ metric: 'vg_inhib_rate', first: 0.7, last: 0.9, sessions: 2 });
+    expect(arcadeTrendOf([])).toEqual([]);
+  });
+
+  it('جملهٔ روند خنثاست و واحد از خود سنجه می‌آید (اعداد سرور لاتین می‌ماند)', () => {
+    const t: ArcadeTrend = { slug: 'alertness-fa', name_fa: 'چراغ واکنش', metric: 'srt_median_ms', first: 900, last: 800, sessions: 3 };
+    expect(arcadeTrendFa(t)).toBe('از 900 میلی‌ثانیه به 800 میلی‌ثانیه در 3 جلسه');
+    expect(arcadeTrendValueFa('nb_accuracy', 0.8123)).toBe('81 درصد');
+    expect(arcadeTrendValueFa('vg_inhib_rate', 0.7)).toBe('70 درصد');
+    expect(arcadeTrendValueFa('sd_level', 3)).toBe('سطح 3');
+  });
+});
+
+describe('CSV گزارش بازی — ستون‌های تازه فقط پس از جدول نشست‌ها', () => {
+  it('بدون ردیف arcade: خروجی با قبلی بیت‌به‌بیت برابر است (سرستون ثابت)', () => {
+    const csv = reportToCsv(baseReport());
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    const lines = csv.replace(/^\uFEFF/, '').replace(/\r\n$/, '').split('\r\n');
+    expect(lines[0]).toBe(LEGACY_CSV_HEADER);
+    expect(lines).toHaveLength(2);
+    expect(reportToCsv(baseReport(), [])).toBe(csv);
+  });
+
+  it('با ردیف arcade: جدول نشست‌ها دست‌نخورده می‌ماند و بخش تازه پس از خط خالی می‌نشیند', () => {
+    const withArcade = reportToCsv(baseReport(), mixedRows());
+    const withoutArcade = reportToCsv(baseReport());
+    expect(withArcade.startsWith(withoutArcade)).toBe(true);
+    const lines = withArcade.replace(/^\uFEFF/, '').replace(/\r\n$/, '').split('\r\n');
+    expect(lines[0]).toBe(LEGACY_CSV_HEADER);
+    expect(lines[1]).toBe(withoutArcade.replace(/^\uFEFF/, '').replace(/\r\n$/, '').split('\r\n')[1]);
+    expect(lines[2]).toBe('');
+    expect(lines[3]).toBe(ARCADE_CSV_HEADER.join(','));
+    /* ترتیب ردیف‌های بخش arcade = ترتیب خلاصه: تازه‌ترین فعالیت اول */
+    expect(lines[4]).toBe('spatial-nback-fa,ن‌پشت فضایی,2,2,0,0,2020-02-02 10:00:00,دوپشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+    expect(lines[5]).toBe('trail-fa,مسیر پیوند,1,1,0,0,2020-01-06 10:00:00,3 سطح · 14 حرکت,,,,');
+    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانگین واکنش 800 میلی‌ثانیه,srt_median_ms,900,800,3');
+  });
+
+  it('هر دوازده ستون تازه در سرستون بخش تمرین‌های مستقل هست', () => {
+    expect(ARCADE_CSV_HEADER).toEqual([
+      'arcade_slug', 'arcade_name_fa', 'arcade_sessions', 'arcade_done', 'arcade_abandoned', 'arcade_idle',
+      'arcade_last_played_at', 'arcade_last_metric_fa',
+      'arcade_trend_metric', 'arcade_trend_from', 'arcade_trend_to', 'arcade_trend_sessions'
+    ]);
+  });
+});
+
+describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
+  it('بدون ردیف: رشتهٔ خالی — جدول نشست‌ها همان ساختار قبلی می‌ماند', () => {
+    expect(arcadeHtmlSection([])).toBe('');
+  });
+
+  it('با ردیف: عنوان بخش، جملهٔ روند و مرز «تفسیر با درمانگر» رندر می‌شود', () => {
+    const html = arcadeHtmlSection(mixedRows());
+    expect(html).toContain('<h2>تمرین‌های باشگاه و آرکید</h2>');
+    expect(html).toContain('از 900 میلی‌ثانیه به 800 میلی‌ثانیه در 3 جلسه');
+    expect(html).toContain('از 64 درصد به 81 درصد در 2 جلسه');
+    expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
+    expect(html).toContain('<td>ن‌پشت فضایی</td>');
+  });
+});
+
+/* ---------- توابع خالص ماژول فرانت (arcade-report.js) در Node ---------- */
+
+describe('ماژول خالص arcade-report.js — گروه‌بندی و روند با ارقام فارسی', () => {
+  it('گروه‌بندی و خط آخرین سنجه با ارقام فارسی', () => {
+    const s = feSummary(mixedRows()) as Array<Record<string, unknown>>;
+    const alertness = s.find((g) => g.slug === 'alertness-fa') as Record<string, unknown>;
+    expect(alertness.sessions).toBe(5);
+    expect(alertness.done).toBe(3);
+    expect(alertness.abandoned).toBe(1);
+    expect(alertness.idle).toBe(1);
+    expect(alertness.humanName).toBe('چراغ واکنش');
+    expect(alertness.lastMetricFa).toBe('میانگین واکنش ۸۰۰ میلی‌ثانیه');
+    expect(alertness.lastPlayedIso).toBe('2020-01-05 10:00:00');
+  });
+
+  it('روند: دو اجرای کامل لازم است؛ یک اجرا روند ندارد؛ جمله با ارقام فارسی', () => {
+    const trends = feTrend(mixedRows()) as Array<Record<string, unknown>>;
+    const alertness = trends.find((t) => t.slug === 'alertness-fa') as Record<string, unknown>;
+    expect(alertness.metric).toBe('srt_median_ms');
+    expect(alertness.first).toBe(900);
+    expect(alertness.last).toBe(800);
+    expect(alertness.sessions).toBe(3);
+    expect(feTrendFa(alertness)).toBe('از ۹۰۰ میلی‌ثانیه به ۸۰۰ میلی‌ثانیه در ۳ جلسه');
+    expect(feTrendFa(null)).toBe('');
+    const oneDone = feTrend([row('trail-fa', '2020-01-01 10:00:00', 'completed', { levels_done: 2 })]) as unknown[];
+    expect(oneDone).toEqual([]);
+    expect(feTrendValueFa('nb_accuracy', 0.8123)).toBe('۸۱ درصد');
+    expect(feTrendValueFa('sd_level', 3)).toBe('سطح ۳');
+  });
+
+  it('جهت عددی روند: صعودی/نزولی/بی‌تغییر — بدون رنگ خوب/بد', () => {
+    expect(feTrendDirOf({ metric: 'srt_median_ms', first: 900, last: 800, sessions: 2 })).toBe('down');
+    expect(feTrendDirOf({ metric: 'nb_accuracy', first: 0.6, last: 0.8, sessions: 2 })).toBe('up');
+    expect(feTrendDirOf({ metric: 'sd_level', first: 3, last: 3, sessions: 2 })).toBe('flat');
+    expect(feTrendDirOf(null)).toBe('flat');
+  });
+
+  it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — ۱۰ آرکید و ۴۰ تمرین باشگاه', () => {
+    expect(SESSION_ARCADE_GAMES.length).toBe(50);
+    for (const g of SESSION_ARCADE_GAMES) {
+      expect(feNameOf(g.slug)).toBe(g.titleFa);
+    }
+    expect(feNameOf('not-in-map')).toBe('not-in-map');
+  });
+});
+
+/* ---------- سیم‌کشی endpoint گزارش (html / csv / json) ---------- */
+
+describe('endpoint گزارش با بخش تمرین‌های مستقل', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let mgr: Api;
+  let kid: string;
+
+  const insertRow = (i: number, slug: string, createdAt: string, endState: string, metrics: unknown): void => {
+    A.sql
+      .prepare(
+        `INSERT INTO arcade_results (id, group_id, child_id, game_slug, activity_index, end_state, duration_ms, score_raw, age_years, metrics_json, metrics_version, updated_at, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+      )
+      .run(
+        `rep-row-${i}`, `rep-grp-${i}`, kid, slug, 0, endState, 200000, null, 8,
+        endState === 'completed' ? JSON.stringify(metrics) : '', '1', createdAt, createdAt
+      );
+  };
+
+  beforeAll(async () => {
+    A = createTestApp();
+    mgr = await asRole(A, 'manager');
+    kid = (await createStudent(mgr)).id;
+    insertRow(1, 'alertness-fa', '2020-01-01 10:00:00', 'completed', { srt_median_ms: 900, srt_trials: 30 });
+    insertRow(2, 'alertness-fa', '2020-01-02 10:00:00', 'completed', { srt_median_ms: 850, srt_trials: 30 });
+    insertRow(3, 'alertness-fa', '2020-01-03 10:00:00', 'abandoned', {});
+    insertRow(4, 'spatial-nback-fa', '2020-02-01 10:00:00', 'completed', { nb_n_level: 1, nb_accuracy: 0.64 });
+    insertRow(5, 'spatial-nback-fa', '2020-02-02 10:00:00', 'completed', { nb_n_level: 1, nb_accuracy: 0.81 });
+    insertRow(6, 'sd-glance-fa', '2020-03-01 10:00:00', 'completed', { sd_detail: 'یک نگاه — خلاصهٔ وندور', sd_level: 2 });
+    insertRow(7, 'sd-glance-fa', '2020-03-02 10:00:00', 'completed', { sd_detail: 'یک نگاه — خلاصهٔ وندور', sd_level: 3 });
+  });
+
+  it('CSV: جدول نشست‌ها با سرستون ثابت می‌ماند و بخش arcade پس از خط خالی می‌آید', async () => {
+    const res = await mgr.get(`/api/games/children/${kid}/report?format=csv`);
+    expect(res.status).toBe(200);
+    /* بایت‌های BOM در سطح ترابرد در e2e-games-console.test.ts پین شده‌اند؛
+       متد text() ابزار آزمون BOM ابتدای متن را حذف می‌کند — اینجا ساختار منطقی بررسی می‌شود */
+    const csv = String(res.body).replace(/^\uFEFF/, '');
+    const lines = csv.replace(/\r\n$/, '').split('\r\n');
+    expect(lines[0]).toBe(LEGACY_CSV_HEADER);
+    expect(lines).toContain('');
+    expect(lines).toContain(ARCADE_CSV_HEADER.join(','));
+    /* آخرین اجرا شامل اجرای ناتمام هم می‌شود — ناتمامِ ۰۱-۰۳ تازه‌ترین اجرای این تمرین است */
+    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانگین واکنش 850 میلی‌ثانیه,srt_median_ms,900,850,2');
+    expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصهٔ وندور · سطح 3,sd_level,2,3,2');
+    expect(csv).toContain('spatial-nback-fa,ن‌پشت فضایی,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+  });
+
+  it('HTML: بخش تمرین‌های مستقل با مرز گزارش در نمای چاپی هست', async () => {
+    const res = await mgr.get(`/api/games/children/${kid}/report?format=html`);
+    expect(res.status).toBe(200);
+    const html = String(res.body);
+    expect(html).toContain('<h2>تمرین‌های باشگاه و آرکید</h2>');
+    expect(html).toContain('از 900 میلی‌ثانیه به 850 میلی‌ثانیه در 2 جلسه');
+    expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
+  });
+
+  it('JSON: قرارداد پاسخ دست‌نخورده است — هیچ کلید تازه‌ای اضافه نمی‌شود', async () => {
+    const res = await mgr.get(`/api/games/children/${kid}/report`);
+    expect(res.status).toBe(200);
+    const data = (res.body as { data: Record<string, unknown> }).data;
+    expect(data.child_id).toBe(kid);
+    expect(Array.isArray(data.sessions)).toBe(true);
+    expect('arcade' in data).toBe(false);
+    expect('arcade_rows' in data).toBe(false);
+  });
+
+  it('کودک بی‌ردیف: CSV همچنان ۲۰۰ با جدول نشست‌هاست و بخش arcade ساخته نمی‌شود', async () => {
+    const res = await mgr.get('/api/games/children/ffffffff-ffff-4fff-8fff-ffffffffffff/report?format=csv');
+    expect(res.status).toBe(200);
+    const csv = String(res.body);
+    expect(csv).toContain(LEGACY_CSV_HEADER);
+    expect(csv).not.toContain('arcade_slug');
+  });
+});
+
+/* ---------- پین‌های پنل گزارش (games-console.js) ---------- */
+
+describe('پنل گزارش درمانگر — بخش تمرین‌های باشگاه و آرکید', () => {
+  const src = readFileSync(join(ROOT, 'public/assets/js/games-console.js'), 'utf8');
+
+  it('بخش با عنوان ثابت و از نقطهٔ خواندن موجود arcade-results تغذیه می‌شود', () => {
+    expect(src).toContain("from './arcade-report.js'");
+    expect(src).toContain('تمرین‌های باشگاه و آرکید');
+    expect(src).toContain('/arcade-results`');
+  });
+
+  it('شکست یا خالی بودن arcade-results گزارش را نمی‌شکند — گارد catch و حالت خالی', () => {
+    expect(src).toMatch(/catch \{\s*arcadeRows = \[\];/);
+    expect(src).toContain('اجرای مستقلی ثبت نشده');
+  });
+
+  it('ستون‌ها و مرز گزارش: روند خنثا، بدون تفسیر خودکار', () => {
+    for (const label of ["'تمرین'", "'جلسات'", "'کامل/ناتمام'", "'آخرین اجرا'", "'آخرین سنجه'", "'روند'"]) {
+      expect(src).toContain(label);
+    }
+    expect(src).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
+    expect(src).toContain('arcadeTrendFa(trend)');
+  });
+});

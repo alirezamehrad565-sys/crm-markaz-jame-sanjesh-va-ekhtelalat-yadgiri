@@ -287,3 +287,5 @@ hr {
   font-size: 13px;
   color: var(--muted);
 }
+
+html[data-sd-embed="1"] .wrap { padding-top: var(--sp-4); }

@@ -398,3 +398,5 @@ footer a {
 }
 html[data-sd-theme="dark"] .label-name { color: #1b1d2a; }
 html[data-sd-theme="dark"] .label-job { color: #6b6f85; }
+
+html[data-sd-embed="1"] .board[data-cols="4"] { grid-template-columns: repeat(4, 1fr); gap: 10px; }

@@ -365,11 +365,12 @@
 }
 
 .tabs {
+  /* بازطراحی کدر و تخت (گزارش کارفرما: فلش سفید هنگام جابه‌جایی تب‌ها) — مرز حذف شد:
+     خط var(--border) در تم تیره (#737D8B) همان «خط سفید» ادراکی بود؛ سگمنتِ پس‌زمینه‌تنها در هر دو تم یکدست است */
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
+  gap: var(--sp-1); /* 4px عیناً sp-1 بود — توکنیزه، دلتای صفر */
+  padding: var(--sp-1);
   background: var(--surface-2);
-  border: 1px solid var(--border);
   border-radius: var(--radius-full);
   margin-bottom: var(--sp-5);
   max-width: 100%;
@@ -386,7 +387,7 @@
 .tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--sp-2); /* گپ ۷px آیکون/برچسب بیرون‌مقیاس بود → sp-2؛ هم‌ریتم گپ آیکون با بقیهٔ کنترل‌ها */
   border: none;
   background: transparent;
   padding: var(--sp-2) var(--sp-4);
@@ -403,10 +404,10 @@
 .tab:active { transform: scale(0.985); }
 .tab:focus-visible { box-shadow: var(--focus-ring); }
 .tab.is-active {
+  /* سایه حذف شد — منبع «سایهٔ سفید» لحظهٔ تعویض تب همان var(--shadow-1) بود؛ پرِ نرم primary-soft به‌تنهایی فعال بودن را نشان می‌دهد */
   background: var(--primary-soft);
   color: var(--on-primary-soft);
   font-weight: 700;
-  box-shadow: var(--shadow-1);
 }
 .tab.is-active .ico { color: var(--on-primary-soft); }
 
@@ -4460,7 +4461,8 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-ltr { direction: ltr; unicode-bidi: isolate; }
 .gmk-card__actions { margin-top: auto; padding-top: var(--sp-2); border-top: 1px dashed var(--border); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
 .gmk-card__actions .btn { min-height: 44px; }
-.gmk-detail__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) 18px; margin: var(--sp-1) 0 var(--sp-3); }
+/* گپ ستونی ۱۸px بیرون‌مقیاس بود → var(--sp-4)؛ گپ ردیف همان sp-2 می‌ماند — هم‌ریتم با کارت‌های هم‌سایه */
+.gmk-detail__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-4); margin: var(--sp-1) 0 var(--sp-3); }
 .gmk-detail__dt { color: var(--text-3); font-size: var(--fs-xs); }
 .gmk-detail__dd { color: var(--text); font-size: var(--fs-md); font-weight: 600; }
 .gmk-detail__sec { margin-top: var(--sp-3); }
@@ -4475,7 +4477,8 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-followup__name { font-weight: 700; }
 .gmk-followup__spacer { flex: 1; }
 .gmk-guides { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: var(--sp-4); }
-.gmk-guide { display: flex; gap: 10px; align-items: flex-start; padding: var(--sp-4); }
+/* گپ ۱۰px ایزودهٔ بیرون‌مقیاس → var(--sp-2)؛ هم‌ریتم با .gmk-card__head در همین ماژول */
+.gmk-guide { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-4); }
 .gmk-guide__icon { flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--primary-soft); color: var(--on-primary-soft); }
 .gmk-guide__title { font-weight: 700; font-size: var(--fs-md); margin: 0 0 2px; }
 .gmk-guide__text { color: var(--text-2); font-size: var(--fs-sm); margin: 0; line-height: var(--lh-ui); }
@@ -4573,7 +4576,8 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-path__kicker { color: var(--text-3); font-size: var(--fs-2xs); font-weight: 700; }
 .gmk-path__time { color: var(--text-2); font-size: var(--fs-xs); }
 .gmk-path__list { display: flex; flex-direction: column; gap: var(--sp-1); margin-top: var(--sp-2); }
-.gmk-path__item { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; cursor: pointer; }
+/* پدینگ ۸/۱۲px عیناً var(--sp-2) var(--sp-3) بود — توکنیزه، دلتای صفر */
+.gmk-path__item { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; cursor: pointer; }
 .gmk-path__item:hover { border-color: var(--primary); color: var(--primary); }
 .gmk-path__item--norec { border-style: dashed; background: var(--surface-2); color: var(--text-3); font-weight: 500; }
 .gmk-path__arrow { align-self: center; flex: none; color: var(--text-3); }
@@ -4656,9 +4660,10 @@ body.cb-printing #cb-print-root { display: block; }
   --gp-text: #eceef8;                 /* --text تیرهٔ وندور */
   --gp-muted: #9599b3;                /* --muted تیرهٔ وندور */
   --gp-border: #2e3144;               /* --border تیرهٔ وندور */
-  --gp-gold: #E4AA46;                 /* --sd-ico-a وندور — خانوادهٔ طلایی تایمر */
+  --gp-gold: #E4AA46;                 /* --sd-ico-a وندور — طلایی اسپین بارگذاری و حلقهٔ فوکوس */
   --gp-radius: 18px;                  /* --radius وندور */
   --gp-shadow: 0 12px 32px #00000073; /* --shadow-lift تیرهٔ وندور */
+  --gp-chrome-scrim: #1b1d29b3;       /* پردهٔ نیمه‌شفاف کروم شناور — ۷۰٪ از --gp-surface؛ خوانا روی هر پس‌زمینهٔ بازی */
   position: fixed;
   inset: 0;
   /* بالای داک/تاپ‌بار (۳۰)، سایدبار (۴۰)، دراپ‌داون (۶۰)، پاپ‌آور (۸۰)، منوی ردیف (۹۰) و مودال (۱۰۰)؛
@@ -4678,62 +4683,82 @@ body.cb-printing #cb-print-root { display: block; }
 html.gplayer-host,
 html.gplayer-host body { overflow: hidden; }
 
-/* ---- نوار بالای پخش‌کننده ---- */
-.gplayer__bar {
-  flex: none;
-  min-height: 52px;
+/* ---- کروم آرام: فقط دکمهٔ شناور بازگشت + راهنمای خروج دومرتازه (نوار opaque حذف شد — صحنهٔ بازی لبه‌به‌لبه است) ---- */
+/* لنگر در گوشهٔ بالایی inline-start (در RTL: راست)؛ ظرف کلیک‌ناپذیر است تا بقیهٔ سطح برای بازی آزاد بماند */
+.gplayer__chrome {
+  position: absolute;
+  top: var(--sp-3);
+  inset-inline-start: var(--sp-3);
+  z-index: 2; /* بالای iframe صحنه؛ زیر توست اپ */
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
-  position: relative;
-  background: var(--gp-surface); /* کمی روشن‌تر از صحنهٔ #11121a */
-  border-bottom: 1px solid var(--gp-border);
-}
-/* خط اکسنت ۲px بالای نوار — گرادیان امضای وندور (sd-shell خط ۱۴۳؛ resolve‌شده روی توکن تیره) */
-.gplayer__bar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: 2px;
-  background: linear-gradient(135deg, #8b8bff, #7c5cf0);
+  pointer-events: none;
 }
 
-.gplayer__meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); overflow: hidden; }
-.gplayer__title { font-size: var(--fs-md); /* ۱۵px */ font-weight: 700; color: var(--gp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* چیپ دامنه داخل نوار تیره — بازتولید تیره از رنگ خودِ هر واریانت (d1..d8 و خاکستری پیش‌فرض)؛ نقطهٔ هر واریانت خوانا می‌ماند */
-.gplayer__bar .gmk-chip {
-  --gp-chip-hue: var(--chip-dot); /* رنگ واریانت — d1..d8 از کلاس چیپ می‌آید */
-  background: color-mix(in srgb, var(--gp-chip-hue) 16%, var(--gp-surface));
-  color: color-mix(in srgb, var(--gp-chip-hue) 30%, var(--gp-text));
-  border: 1px solid color-mix(in srgb, var(--gp-chip-hue) 45%, transparent);
-}
-.gplayer__bar .gmk-chip__dot { background: color-mix(in srgb, var(--gp-chip-hue) 25%, var(--gp-text)); }
-
-/* ---- تایمر طلایی نوار ---- */
-.gplayer__timer {
+/* دکمهٔ دایره‌ای شبح‌وار با پردهٔ نیمه‌شفاف — هدف لمسی ۴۴px+؛ روی حالت مسلح حلقهٔ طلایی می‌گیرد */
+.gplayer__back {
+  box-sizing: border-box;
   flex: none;
+  pointer-events: auto;
+  width: 46px;
+  height: 46px;
+  min-width: 44px; /* کف هدف لمسی اپ */
+  min-height: 44px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  justify-content: center;
   border-radius: var(--radius-full);
-  border: 1px solid color-mix(in srgb, var(--gp-gold) 40%, transparent);
-  background: color-mix(in srgb, var(--gp-gold) 12%, transparent);
-  color: var(--gp-gold); /* ۸٫۰۸:۱ روی سطح نوار */
+  border: 1px solid color-mix(in srgb, var(--gp-border) 70%, transparent);
+  background: var(--gp-chrome-scrim);
+  color: var(--gp-text); /* کنتراست بالا روی صحنهٔ تیره */
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-ui);
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.gplayer__back:hover:not(:disabled) {
+  background: var(--gp-surface-2); /* هاور به‌سبک ghost-btn وندور — سطح بالاتر روی تیره */
+  border-color: color-mix(in srgb, var(--gp-text) 38%, transparent);
+}
+.gplayer__back:focus-visible { outline: 2px solid var(--gp-gold); outline-offset: 2px; }
+.gplayer__back .ico { flex: none; display: block; }
+/* لمس نخست: حلقهٔ طلایی — وضعیت «مسلح» خروج دومرتازه */
+.gplayer[data-arm='1'] .gplayer__back {
+  border-color: color-mix(in srgb, var(--gp-gold) 45%, transparent);
+}
+
+/* pill راهنمای خروج کنار دکمه — همان ناحیهٔ زندهٔ aria-live؛ با opacity رندر می‌شود تا از درخت
+   دسترس‌پذیری حذف نشود و ست‌شدن متنش همان لحظه توسط صفحه‌خوان اعلام شود */
+.gplayer__backhint {
+  flex: none;
+  pointer-events: none;
+  max-width: min(72vw, 420px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--gp-border) 70%, transparent);
+  background: var(--gp-chrome-scrim);
+  color: var(--gp-text);
   font-size: var(--fs-sm);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-  animation: gplayer-timer-pulse 2.8s ease-in-out infinite alternate; /* درخشش ظریف — با حرکت کاهش‌یافته خاموش می‌شود */
+  line-height: var(--lh-ui);
+  opacity: 0;
+  transform: translateY(-4px);
+  backdrop-filter: blur(4px);
+  transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-.gplayer__time { font-weight: 700; }
-.gplayer__timer .ico, .gplayer__timer svg { flex: none; }
-@keyframes gplayer-timer-pulse {
-  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gp-gold) 0%, transparent); }
-  to { box-shadow: 0 0 10px 0 color-mix(in srgb, var(--gp-gold) 26%, transparent); }
+.gplayer[data-arm='1'] .gplayer__backhint {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
 }
 
 /* ---- صحنه و قاب بازی ---- */
@@ -4774,15 +4799,6 @@ html.gplayer-host body { overflow: hidden; }
   animation: gplayer-spin 900ms linear infinite;
 }
 @keyframes gplayer-spin { to { transform: rotate(360deg); } }
-
-/* ---- دکمه‌های شبح‌وار روی سطح تیره ---- */
-.gplayer .btn--ghost { color: var(--gp-text); border-color: color-mix(in srgb, var(--gp-text) 24%, transparent); background: transparent; }
-.gplayer .btn--ghost:hover:not(:disabled) {
-  color: var(--gp-text);
-  background: var(--gp-surface-2); /* هاور به‌سبک ghost-btn وندور — سطح بالاتر روی تیره */
-  border-color: color-mix(in srgb, var(--gp-text) 38%, transparent);
-}
-.gplayer .btn--ghost:focus-visible { outline: 2px solid var(--gp-gold); outline-offset: 2px; }
 
 /* ---- حرکت کاهش‌یافته — خاموشی کامل انیمیشن/ترنزیشن داخل پخش‌کننده ---- */
 @media (prefers-reduced-motion: reduce) {

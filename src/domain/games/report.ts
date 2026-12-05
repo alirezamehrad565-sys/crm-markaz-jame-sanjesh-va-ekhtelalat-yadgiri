@@ -1,4 +1,5 @@
-import type { SessionMetricOutcome, SessionValidity } from './types';
+import type { SessionMetricOutcome, SessionValidity, ArcadeResultRow } from './types';
+import { SESSION_ARCADE_GAMES } from './types';
 
 export interface ReportRawAttempt {
   item_id: string;
@@ -67,7 +68,7 @@ export function buildComparison(
   };
 }
 
-export function reportToCsv(report: ChildGameReport): string {
+export function reportToCsv(report: ChildGameReport, arcadeRows: ArcadeResultRow[] = []): string {
   const esc = (v: unknown): string => {
     const s = String(v ?? '');
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -112,5 +113,245 @@ export function reportToCsv(report: ChildGameReport): string {
       num(sum?.nback?.miss_pct)
     ].map(esc).join(','));
   }
+  /* بخش تمرین‌های مستقل: جدول دوم پس از جدول نشست‌ها (خط خالی + سرستون تازه) —
+     سرستون و ردیف‌های جدول نشست‌ها بیت‌به‌بیت دست‌نخورده می‌مانند (مستند سرستون ثابت
+     در docs/games/design/GAMES-MODULE-FLOW.fa.md) و ستون‌های تازه فقط پس از آن می‌نشینند. */
+  if (arcadeRows.length > 0) {
+    lines.push('');
+    lines.push(ARCADE_CSV_HEADER.join(','));
+    const trendBySlug = new Map(arcadeTrendOf(arcadeRows).map((t) => [t.slug, t]));
+    for (const g of arcadePerSlugSummary(arcadeRows)) {
+      const t = trendBySlug.get(g.slug);
+      lines.push([
+        g.slug,
+        g.name_fa,
+        g.sessions,
+        g.done,
+        g.abandoned,
+        g.idle,
+        g.last_played_iso ?? '',
+        g.last_metric_fa,
+        t?.metric ?? '',
+        t ? String(t.first) : '',
+        t ? String(t.last) : '',
+        t ? t.sessions : ''
+      ].map(esc).join(','));
+    }
+  }
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+/* ---------- تمرین‌های مستقل (آرکید و باشگاه سیناپس‌دوجو) ----------
+   مرز گزارش — قرارداد ثابت: فقط داده و آمار توصیفی و پرچم کیفیت؛ هیچ تفسیر بالینی خودکاری
+   انجام نمی‌شود؛ تفسیر با درمانگر است. روند صرفاً جهتِ تغییر عدد را نشان می‌دهد: بدون آستانه،
+   بدون رنگ خوب/بد، و فقط با دست‌کم دو اجرای کاملِ حامل همان سنجه.
+   منبع نام فارسی: SESSION_ARCADE_GAMES در types.ts — تک‌منبع سرور (۱۰ آرکید + ۴۰ باشگاه). */
+
+const ARCADE_NAME_FA = new Map(SESSION_ARCADE_GAMES.map((g) => [g.slug, g.titleFa]));
+
+export function arcadeSlugNameFa(slug: string): string {
+  return ARCADE_NAME_FA.get(slug) ?? slug;
+}
+
+/* ترتیب اولویت سنجهٔ روند — برای هر تمرین نخستین سنجه‌ای که در دو اجرای کامل مقدار عددی معتبر دارد:
+   srt_median_ms (میلی‌ثانیه، سرعت — کوچک‌تر یعنی نمایش روان‌تر؛ توصیف بدون آستانه)،
+   vg_inhib_rate و nb_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)، sd_level (سطح باشگاه). */
+export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level';
+export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level'];
+
+export interface ArcadePerSlugSummary {
+  slug: string;
+  name_fa: string;
+  sessions: number;
+  done: number;
+  abandoned: number;
+  idle: number;
+  last_played_iso: string | null;
+  last_metric_fa: string;
+}
+
+export interface ArcadeTrend {
+  slug: string;
+  name_fa: string;
+  metric: ArcadeTrendMetric;
+  first: number;
+  last: number;
+  sessions: number;
+}
+
+/* سرستون بخش تمرین‌های مستقل در CSV — ستون‌های تازه، همیشه پس از جدول نشست‌ها */
+export const ARCADE_CSV_HEADER = [
+  'arcade_slug', 'arcade_name_fa', 'arcade_sessions', 'arcade_done', 'arcade_abandoned', 'arcade_idle',
+  'arcade_last_played_at', 'arcade_last_metric_fa',
+  'arcade_trend_metric', 'arcade_trend_from', 'arcade_trend_to', 'arcade_trend_sessions'
+] as const;
+
+function arcadeMetricsOf(row: ArcadeResultRow): Record<string, unknown> | null {
+  if (typeof row.metrics_json !== 'string' || row.metrics_json === '') return null;
+  try {
+    const m = JSON.parse(row.metrics_json) as unknown;
+    return m && typeof m === 'object' && !Array.isArray(m) ? (m as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function finiteNum(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+function intVal(v: unknown): v is number {
+  return Number.isInteger(v);
+}
+
+/* ردهٔ ردیف با همان قرارداد arcade-lines.js (نمای فرانت): done پایان موفق با معیار،
+   abandoned رهاشده، idle پایان بدون معیار ثبت‌شده */
+function arcadeRowKind(row: ArcadeResultRow): 'done' | 'abandoned' | 'idle' {
+  if (row.end_state === 'abandoned') return 'abandoned';
+  if (row.end_state === 'completed' && arcadeMetricsOf(row) !== null) return 'done';
+  return 'idle';
+}
+
+/* خط توصیفی فشردهٔ «آخرین سنجه» — آینهٔ ترتیب شاخه‌های metricPartsFa در arcade-lines.js
+   (نسخهٔ تک‌خطیِ سرور؛ آن ماژول صرفاً در مرورگر در دسترس است و از اینجا ایمپورت نمی‌شود). */
+export function arcadeLastMetricFa(row: ArcadeResultRow): string {
+  const m = arcadeMetricsOf(row);
+  if (!m) return '';
+  const parts: string[] = [];
+  if (intVal(m.levels_done) || intVal(m.moves_total)) {
+    if (intVal(m.levels_done)) parts.push(`${m.levels_done} سطح`);
+    if (intVal(m.moves_total)) parts.push(`${m.moves_total} حرکت`);
+  } else if (intVal(m.best_tile)) {
+    parts.push(`کاشی ${m.best_tile}`);
+    if (intVal(m.moves_count)) parts.push(`${m.moves_count} حرکت`);
+  } else if (finiteNum(m.srt_median_ms)) {
+    parts.push(`میانگین واکنش ${m.srt_median_ms} میلی‌ثانیه`);
+    if (finiteNum(m.srt_omission_rate)) parts.push(`حذف ${Math.round(m.srt_omission_rate * 100)} درصد`);
+  } else if (intVal(m.mm_flips) || intVal(m.mm_pairs)) {
+    if (intVal(m.mm_pairs)) parts.push(`${m.mm_pairs} جفت`);
+    if (intVal(m.mm_flips)) parts.push(`${m.mm_flips} برگشت کارت`);
+  } else if (finiteNum(m.pr_on_target_mean)) {
+    parts.push(`همراهی هدف ${m.pr_on_target_mean} درصد`);
+  } else if (m.nb_n_level !== undefined) {
+    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? 'یک‌پشتی' : m.nb_n_level === 2 ? 'دوپشتی' : `${m.nb_n_level}پشتی`);
+    if (finiteNum(m.nb_accuracy)) parts.push(`دقت ${Math.round(m.nb_accuracy * 100)} درصد`);
+  } else if (intVal(m.tg_levels_done)) {
+    parts.push(`${m.tg_levels_done} سطح`);
+    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${m.tg_pieces_placed} قطعهٔ جاافتاده`);
+  } else if (intVal(m.tr_wrong_taps)) {
+    if (intVal(m.tr_steps_total)) parts.push(`${m.tr_steps_total} گام`);
+    if (intVal(m.tr_wrong_taps)) parts.push(`${m.tr_wrong_taps} لمس نادرست`);
+  } else if (finiteNum(m.vg_inhib_rate)) {
+    parts.push(`مهار ${Math.round(m.vg_inhib_rate * 100)} درصد`);
+    if (finiteNum(m.vg_omission_rate)) parts.push(`حذف ${Math.round(m.vg_omission_rate * 100)} درصد`);
+  } else if (typeof m.sd_detail === 'string' && m.sd_detail !== '') {
+    parts.push(m.sd_detail);
+    if (intVal(m.sd_level)) parts.push(`سطح ${m.sd_level}`);
+  } else {
+    if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`زمان ایست ${m.ssrt_ms} میلی‌ثانیه`);
+    if (finiteNum(m.stop_rate)) parts.push(`نرخ ایست ${Math.round(m.stop_rate * 100)} درصد`);
+  }
+  return parts.join(' · ');
+}
+
+/** گروه‌بندی هر اسلاگ: شمارش‌ها، آخرین اجرا و خط آخرین سنجه؛ خروجی: تازه‌ترین فعالیت اول */
+export function arcadePerSlugSummary(rows: ArcadeResultRow[]): ArcadePerSlugSummary[] {
+  const asc = rows.slice().sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')));
+  const groups = new Map<string, ArcadePerSlugSummary>();
+  for (const row of asc) {
+    if (!row || typeof row.game_slug !== 'string' || row.game_slug === '') continue;
+    const g = groups.get(row.game_slug) ?? {
+      slug: row.game_slug,
+      name_fa: arcadeSlugNameFa(row.game_slug),
+      sessions: 0,
+      done: 0,
+      abandoned: 0,
+      idle: 0,
+      last_played_iso: null,
+      last_metric_fa: ''
+    };
+    g.sessions += 1;
+    const kind = arcadeRowKind(row);
+    if (kind === 'abandoned') g.abandoned += 1;
+    else if (kind === 'done') {
+      g.done += 1;
+      const line = arcadeLastMetricFa(row);
+      if (line !== '') g.last_metric_fa = line;
+    } else {
+      g.idle += 1;
+    }
+    if (typeof row.created_at === 'string' && row.created_at !== '') g.last_played_iso = row.created_at;
+    groups.set(row.game_slug, g);
+  }
+  return Array.from(groups.values())
+    .sort((a, b) => String(b.last_played_iso ?? '').localeCompare(String(a.last_played_iso ?? '')) || a.slug.localeCompare(b.slug));
+}
+
+/** روند توصیفی هر تمرین — فقط با دست‌کم دو اجرای کاملِ حامل همان سنجه؛ first کهنه‌ترین، last تازه‌ترین */
+export function arcadeTrendOf(rows: ArcadeResultRow[]): ArcadeTrend[] {
+  const asc = rows.slice().sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')));
+  const perSlug = new Map<string, { lastAt: string; values: Array<Record<string, unknown>> }>();
+  for (const row of asc) {
+    if (!row || typeof row.game_slug !== 'string' || row.game_slug === '') continue;
+    if (arcadeRowKind(row) !== 'done') continue;
+    const m = arcadeMetricsOf(row);
+    if (!m) continue;
+    const rec = perSlug.get(row.game_slug) ?? { lastAt: '', values: [] };
+    rec.lastAt = typeof row.created_at === 'string' ? row.created_at : '';
+    rec.values.push(m);
+    perSlug.set(row.game_slug, rec);
+  }
+  const out: ArcadeTrend[] = [];
+  for (const [slug, rec] of perSlug) {
+    for (const metric of ARCADE_TREND_METRICS) {
+      const vals = rec.values.map((m) => m[metric]).filter(finiteNum);
+      if (vals.length < 2) continue;
+      out.push({
+        slug,
+        name_fa: arcadeSlugNameFa(slug),
+        metric,
+        first: vals[0],
+        last: vals[vals.length - 1],
+        sessions: vals.length
+      });
+      break;
+    }
+  }
+  return out.sort((a, b) => {
+    const aa = perSlug.get(a.slug)?.lastAt ?? '';
+    const bb = perSlug.get(b.slug)?.lastAt ?? '';
+    return bb.localeCompare(aa) || a.slug.localeCompare(b.slug);
+  });
+}
+
+/** مقدار سنجه در جملهٔ روند — واحد از خود سنجه می‌آید؛ بدون قضاوت */
+export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string {
+  const n = finiteNum(v) ? v : 0;
+  if (metric === 'srt_median_ms') return `${Math.round(n)} میلی‌ثانیه`;
+  if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy') return `${Math.round(n * 100)} درصد`;
+  if (metric === 'sd_level') return `سطح ${Math.round(n)}`;
+  return String(Math.round(n));
+}
+
+/** جملهٔ خنثای روند: «از X به Y در n جلسه» */
+export function arcadeTrendFa(t: ArcadeTrend): string {
+  return `از ${arcadeTrendValueFa(t.metric, t.first)} به ${arcadeTrendValueFa(t.metric, t.last)} در ${t.sessions} جلسه`;
+}
+
+/** بخش تمرین‌های مستقل در نمای چاپی HTML — با همان استایل جدول‌های موجود؛ خالی → رشتهٔ خالی */
+export function arcadeHtmlSection(rows: ArcadeResultRow[]): string {
+  if (!Array.isArray(rows) || rows.length === 0) return '';
+  const esc = (v: unknown): string =>
+    String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const summaries = arcadePerSlugSummary(rows);
+  const trendBySlug = new Map(arcadeTrendOf(rows).map((t) => [t.slug, t]));
+  const body = summaries.map((g) => {
+    const t = trendBySlug.get(g.slug);
+    return `<tr><td>${esc(g.name_fa)}</td><td>${esc(g.sessions)}</td><td>${esc(g.done)}</td><td>${esc(g.abandoned + g.idle)}</td>` +
+      `<td>${esc(g.last_played_iso ?? '—')}</td><td>${esc(g.last_metric_fa || '—')}</td><td>${esc(t ? arcadeTrendFa(t) : '—')}</td></tr>`;
+  }).join('');
+  return `<h2>تمرین‌های باشگاه و آرکید</h2>
+<table><thead><tr><th>تمرین</th><th>جلسات</th><th>کامل</th><th>ناتمام</th><th>آخرین اجرا</th><th>آخرین سنجه</th><th>روند</th></tr></thead>
+<tbody>${body}</tbody></table>
+<p class="muted">فقط داده و آمار توصیفی؛ روند با دست‌کم دو اجرای کامل محاسبه می‌شود — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.</p>`;
 }

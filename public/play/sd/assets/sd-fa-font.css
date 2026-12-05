@@ -154,7 +154,10 @@ html[data-sd-embed="1"] .hero .xp {
   display: none;
 }
 /* تیزیر «+۱۵ XP» امروز — فقط وقتی امروز هنوز تمرین نشده رندر می‌شود (باندل: today-hook با
-   reward.welcome)؛ انگیزش XP خود وندور در embed نمایش داده نمی‌شود */
+   reward.welcome)؛ انگیزش XP خود وندور در embed نمایش داده نمی‌شود. همین عنصر تیزیر
+   home.keepStreak را هم در بر دارد («اگر امروز تمرین کنید، روزهای پیاپی شما به {n} روز
+   می‌رسد 🔥» — سازندهٔ home در exercises-C_E8AF3k.js، دو span داخل div.today-hook؛
+   رندرش فقط روی خانهٔ وندور است، نه نتیجه/بازی؛ با همین قاعده پنهان می‌ماند.) */
 html[data-sd-embed="1"] .today-hook {
   display: none;
 }
@@ -202,23 +205,137 @@ html[data-sd-embed="1"] .guide-cta-card {
   display: none;
 }
 
-/* ---------- درون‌مایهٔ کارت نتیجهٔ وندور (اطمینان متوسط — کشف از گریپ باندل، نه بازرسی زنده) ----------
-   سازندهٔ کارت نتیجه در exercises-C_E8AF3k.js: section.card.result با امتیاز بزرگ شمارشی،
-   جعبهٔ سطح (level-box)، نشان‌های بهترین/سرعت/نزدیک‌به‌بهترین، XP به‌دست‌آمده، نشان‌های تازه
-   و ذرات کانفتی. این ردیف‌ها با گریپ باندل حول رشته‌های result.* پیدا و مبدأشان تأیید شد
-   (اطمینان متوسط)؛ فقط درون‌مایهٔ کارت پنهان می‌شود تا پوستهٔ کارت و دکمه‌های ادامه/دوباره
-   برای خروج عادی از تمرین سالم بمانند. نکتهٔ گریپ: سازندهٔ کانفتی (_s) آن را روی stage خودِ
-   بازی‌ها هم می‌پاشد (رمزگشایی، تانگرام، جفت‌ها و...)؛ به همین دلیل .confetti-particle به
-   .card.result مقید شد تا جلوهٔ کانفتی داخل خودِ بازی دست‌نخورده بماند (سطح بازی هرگز پنهان
-   نمی‌شود). بقیهٔ کلاس‌های این بلوک هم فقط داخل .card.result ساخته می‌شوند (بازرسی مبدأ در
-   باندل)، پس مقیدسازی اثر اضافه‌ای ندارد و فقط مقاوم به تغییرات آینده است. */
+/* ---------- درون‌مایهٔ کارت نتیجهٔ وندور — موج «نتیجهٔ آرام» (دستور ۳ و ۴ کارفرما) ----------
+   دستور: پایان بازی نباید کودک را با عدد/رکورد/سرعت/زنجیره تحت فشار بگذارد — آن
+   اعداد مال درمانگرند؛ پیام‌های سطحِ تطبیقی (result.msgUp/msgDown/msgSame) و
+   دکمه‌های ادامه/دوباره باید بمانند. کشف انتخابگرها: گریپ باندل exercises-C_E8AF3k.js
+   حول رشته‌های fa نتیجه (result.combo/nearBest/history/sinceFirst/newBadge و
+   «card result») + باندل ui-DI1-f8y7.js؛ فقط کارت‌های «section/div.card.result»
+   دست می‌خورند — سطح بازی (.stage، .sd-bridge) و کارت‌های معرفی (.card.intro)
+   هرگز. کانفتی به .card.result مقید ماند چون سازندهٔ کانفتی (_s) آن را روی stage
+   خودِ بازی‌ها هم می‌پاشد. هر انتخابگر: کلاس + سازنده‌اش در کدام تابع باندل + اطمینان.
+
+   کارت نتیجهٔ تمرین (سازندهٔ promise-محور «ws»، offset ~۱۶۵٬۶۰۰ باندل؛ اطمینان بالا —
+   کل درخت فرزندان از همان تابع خوانده شد):
+     · .big-score — امتیاز شمارشی «/ ۱۰۰» (زمینهٔ «/ 100» در همان تابع).
+     · > div.muted (فرزند مستقیم) — سه ردیف بی‌کلاسِ عددی که فقط همین div.muted
+       هستند: «/ 100 · جزئیات تمرین · ⚡ +X امتیاز زمان» (result.timeBonus)،
+       «🔥 بهترین رشته: ×{n}» (result.combo) و شاخهٔ elseِ «بهترین: {n}»
+       (common.best) — نتیجهٔ accuracy خودِ اپ داخل «جزئیات» هر تمرین (ex.<id>.detail)
+       در همین ردیف می‌آید (نتیجهٔ result.accuracy در fa-D51iDAK0.js کلید مصرف‌نشده است).
+       مقیدسازی «>» ضروری است: p.muted.small پیام تطبیقی داخل .level-box نباید بخورد.
+     · .badge-speed — «جایزهٔ سرعت (+10 XP)» (result.speedBonus).
+     · .badge-best — «🏆 رکورد تازه!» (common.newBest).
+     · .near-best — «🎯 فقط {n} امتیاز تا رکوردتان!» (result.nearBest).
+     · .level-change — عدد سطح (common.level / common.levelChange «سطح: X ← Y») داخل
+       .level-box؛ خود جعبهٔ .level-box از این موج دیگر پنهان نمی‌شود تا پیام تطبیقی
+       p.muted.small (msgUp/msgDown/msgSame) نمایان بماند — فقط عدد و تغییرش پنهان می‌شود.
+     · .history — «سطح شما در طول زمان» (result.history) + اسپارک‌لاین سطوح (spark از
+       ui-DI1-f8y7.js) + «{pct} نسبت به بار اول» (result.sinceFirst).
+     · .surprise-card — «سیناپس طلایی! +{xp} XP» (سازندهٔ Cs در همان باندل؛
+       reward.surprise/reward.surpriseSub) — شاخهٔ جایزهٔ XP که جدا از .xp-gain رندر می‌شود.
+     · .share-celebration — بلوک 🎉🥳 «به اشتراک بگذارید» + آیتم‌های واتساپ
+       (سازندهٔ mi؛ شاخهٔ جایگزین xs() برای نشان‌های تازه — وقتی settings.shareOffer روشن
+       است به‌جای .new-badges در همان کارت رندر می‌شود؛ اطمینان بالا).
+     · .xp-gain / .new-badges / .confetti-particle — از موج قبل (XP، نشان تازه، کانفتی).
+
+   کارت سنجش عصبی «Neuro Score» (سازندهٔ «ks»، offset ~۱۶۸٬۹۰۰؛ اطمینان بالا):
+     · .ring — حلقهٔ گرادیانی که فقط .big-score.neuro (آمتیاز ۰–۱۰۰۰) و
+       .ring-max «/ 1000» را در بر دارد؛ با پنهان شدن هر دو، حلقهٔ خالی می‌ماند —
+       کل عنصر پنهان می‌شود تا کارت واقعاً آرام بماند.
+     · .rank — لقب امتیاز (rank.0 تا rank.4 از ui/nav؛ تحسین مبتنی بر عدد).
+     · .rank ~ p.muted — پیام وضعیت سنجش؛ در شاخهٔ مقایسه‌ای «{±n} نسبت به دفعهٔ قبل»
+       (check.delta) عدد است و عناصرش قابل تفکیک نیستند (یک p با متن انتخابی در بوت)؛
+       در embed کل خط پنهان می‌شود و خط آرام تزریقی جایش را می‌گیرد.
+     · .parts — نوارهای امتیاز هر حوزه (div.part با b عددی ۰–۱۰۰) — دادهٔ درمانگر.
+
+   کارت چالش روزانه (سازندهٔ «Na»، offset ~۱۰۸٬۵۰۰؛ اطمینان بالا):
+     · .daily-line — «{used}/{max} · ⏱️ {mm:ss}» (تعداد تلاش/زمان).
+     · .daily-squares — الگوی 🟩/🟥/⬜ تلاش‌ها (سازندهٔ Ta در همان باندل) — نمایش عملکرد؛
+       نمونهٔ aria-hidden همین الگو در کارت معرفیِ چالش (card.intro.daily-intro) دست‌نخورده می‌ماند.
+     · > p بی‌کلاس — پیام «در {time} باز شد!» / «امروز قفل باز نشد. رمز …» (daily.solved/
+       daily.failed — عدد/رمز)؛ با :not() از p های کلاس‌دار هم‌کارت (پیام وضعیت مخفی و
+       hint «چالش بعدی فردا») جدا می‌شود.
+     · > .btn.primary.big — دکمهٔ «📤 اشتراک‌گذاری» (متن اشتراک = جدول 🟩/🟥 + زمان +
+       نام وندور؛ سازندهٔ Oa) — نه «ادامه» است نه «دوباره»؛ دکمهٔ «منو» (button.btn) می‌ماند.
+
+   کارت «برنامهٔ امروز تمام شد» (سازندهٔ «Ds»، offset ~۱۶۷٬۷۰۰؛ اطمینان بالا):
+     · .tomorrow-hook — تیزیر زنجیرهٔ فردا با ایموجی 🔥 داخل رشتهٔ منجمد
+       (plan.tomorrow «اگر فردا برگردید، روزهای پیاپی شما به {n} روز می‌رسد 🔥») —
+       چون ایموجی در رشتهٔ منجمد است، پنهان‌کردن عنصر تنها راه‌حل مجاز است
+       (دستور ۴). plan.doneSub «آفرین! …» (p.muted) عدد ندارد و می‌ماند. */
 html[data-sd-embed="1"] .card.result .big-score,
-html[data-sd-embed="1"] .card.result .level-box,
-html[data-sd-embed="1"] .card.result .badge-best,
+html[data-sd-embed="1"] .card.result > div.muted,
 html[data-sd-embed="1"] .card.result .badge-speed,
+html[data-sd-embed="1"] .card.result .badge-best,
 html[data-sd-embed="1"] .card.result .near-best,
-html[data-sd-embed="1"] .card.result .new-badges,
+html[data-sd-embed="1"] .card.result .level-change,
+html[data-sd-embed="1"] .card.result .history,
+html[data-sd-embed="1"] .card.result .surprise-card,
+html[data-sd-embed="1"] .card.result .share-celebration,
 html[data-sd-embed="1"] .card.result .xp-gain,
-html[data-sd-embed="1"] .card.result .confetti-particle {
+html[data-sd-embed="1"] .card.result .new-badges,
+html[data-sd-embed="1"] .card.result .confetti-particle,
+html[data-sd-embed="1"] .card.result .ring,
+html[data-sd-embed="1"] .card.result .rank,
+html[data-sd-embed="1"] .card.result .rank ~ p.muted,
+html[data-sd-embed="1"] .card.result .parts,
+html[data-sd-embed="1"] .card.result .daily-line,
+html[data-sd-embed="1"] .card.result .daily-squares,
+html[data-sd-embed="1"] .card.result.daily-result > p:not(.daily-squares):not(.daily-line):not(.muted),
+html[data-sd-embed="1"] .card.result.daily-result > .btn.primary.big,
+html[data-sd-embed="1"] .card.result .tomorrow-hook {
+  display: none;
+}
+
+/* خط آرام تزریقی sd-fa-ui.js — نخستین فرزند هر .card.result در embed؛
+   توکن muted خود وندور (معادل --text-2 درخواستی؛ توکن --text-2 در باندل‌های
+   وندور وجود ندارد، --muted همان نقش را دارد) */
+html[data-sd-embed="1"] .card.result .sd-calm-line {
+  margin: 2px 0 6px;
+  font-size: .85rem;
+  color: var(--muted, #9599b3);
+}
+
+/* ---------- استثنای خوانایی صفحهٔ راهنمای والدین (guide.html) — always-embed ----------
+   با always-embed (sd-fa-boot.js) نشانه‌های embed/تیره روی راهنما هم ست می‌شوند و
+   دو قاعدهٔ بالا (padding صفر، #app بی‌سقف) متن بلند راهنما را لبه‌به‌لبه و تمام‌عرض
+   می‌کرد. راهنما متن پیوسته برای والدین است، نه پردهٔ بازی؛ sd-fa-boot.js آن را با
+   data-sd-page="guide" متمایز می‌کند و این دو قاعده فقط همان‌جا خوانایی وندور را
+   برمی‌گردانند (padding 12px 16px 32px و ستون 560px — عیناً مقادیر وندور در
+   nav-BMBFF7NN.css). specificity هر قاعده (0,2,1) از قواعد embed (0,1,1) بیشتر
+   است، پس بدون تکیه بر ترتیب می‌برند. پوستهٔ وندور (topbar/سوشال/…) و تم تیره
+   روی راهنما همچنان پنهان/فعال می‌مانند؛ سوییچر زبان راهنما (label.lang-picker
+   داخل .guide-lang — کشف guide-CBn7OXwc.js: o = سازندهٔ h در ui-DI1-f8y7.js که
+   label.lang-picker می‌سازد) با قاعدهٔ عمومی .lang-picker پنهان می‌شود — عمداً:
+   راهنما هم فارسی می‌ماند (هم‌سو با قفل fa؛ وندور با ?lang= راهنما زبان پروفایل
+   را می‌نویسد، ولی sd-fa-boot.js هنگام هر بازکردن بازی دوباره fa را می‌نویسد). */
+html[data-sd-embed="1"][data-sd-page="guide"] .page {
+  padding: 12px 16px 32px;
+}
+html[data-sd-embed="1"][data-sd-page="guide"] #app {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ---------- نوار تایمرِ بالای بازی — دستور صریح کارفرما (موج دوم ممیزی زنده) ----------
+   ممیزی زندهٔ موبایل ۳۹۰×۸۴۴ تیره + گریپ باندل: سازندهٔ HUD بازی در exercises-C_E8AF3k.js
+   (تابع ys) header.play-bar را با این فرزندان می‌سازد: دکمهٔ خروج ✕ (quit-btn)،
+   div.progress (نوار پرشونده)، span.combo و span.progress-label. برچسب در تمرین‌های
+   زمان‌دار ثانیهٔ شمارش معکوس می‌دهد (فراخوانی progress(0, `${n}s`) در تمرین «گنجینهٔ
+   واژه‌ها» — نمای زنده: «۱۵s» بالای صحنه) و در تمرین‌های بی‌زمان شمارندهٔ آزمون
+   («1/24» در «یک نگاه» — کشف زنده). در embed هیچ‌کدام معنا ندارند: زمان/پیشرفت جلسه در
+   اپ مرکز ثبت می‌شود و این نوار محرکی بالای صحنهٔ بازی است. دست‌نخورده‌ها: quit-btn
+   (تنها راه پایان زودهنگام تمرین)، practice-tag (راهنمایی با گلیف SVG اطلس)، toasts و
+   خود .stage. Specificity: قاعدهٔ .play .play-bar .progress (0,3,0) از هر قاعدهٔ وندور
+   روی این کلاس‌ها بالاتر است. */
+html[data-sd-embed="1"] .play .play-bar .progress,
+html[data-sd-embed="1"] .play .play-bar .progress-label {
+  display: none;
+}
+/* چیپ زنجیرهٔ درون‌بازی «×N» با گلیف شعلهٔ اطلس (span.combo در play-bar؛ از سه پاسخ درست
+   پیاپی روشن می‌شود) — همان سیاست پنهان‌سازی سطوح زنجیرهٔ hero، این‌بار داخل صحنهٔ بازی؛
+   کشف زنده در نمای بازی «ریتم دوطرفه» و سازندهٔ combo در همان تابع ys باندل. */
+html[data-sd-embed="1"] .play .play-bar .combo {
   display: none;
 }
