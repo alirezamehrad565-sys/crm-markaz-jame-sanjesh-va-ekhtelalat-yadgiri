@@ -1,12 +1,15 @@
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-display: swap;
+/* fa.css — لایهٔ فارسی/RTL عددخانه
+   پوستهٔ مشترک sd-shell.css آخرِ زنجیره لینک می‌شود و چیدمان پرده‌ها، نقشهٔ مراحل،
+   ستاره‌ها و دکمه‌ها را مرکزاً می‌دهد؛ این فایل فقط قواعد بومی همین تمرین را نگه می‌دارد. */
+
+/* پایهٔ باکس‌سایز — شکاف پوسته: sd-shell نرمال‌سازی box-sizing ندارد؛
+   رفتار فعلی چیدمان (پیش‌تر در shell.css محلی) بدون تغییر نگه داشته می‌شود. */
+* {
+  box-sizing: border-box;
 }
 
 html, body {
-  font-family: "Vazirmatn", "Clear Sans", Tahoma, sans-serif;
+  font-family: "Vazirmatn", Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 h1.title {
@@ -23,7 +26,7 @@ h1.title {
 }
 
 .best-container:after {
-  content: "بهترین";
+  content: "بهترینِ تو";
 }
 
 .game-container, .grid-container, .tile-container {
@@ -49,6 +52,21 @@ h1.title {
 
 .above-game {
   text-align: right;
+}
+
+/* شکاف پوسته: گرهٔ قفلِ نقشهٔ مراحل — JS ستاره را در همهٔ گره‌ها می‌گذارد و
+   sd-shell پنهان‌سازی گلِیف قفل و نقطهٔ جایگزین را فراهم نمی‌کند
+   (بدون این دو قاعده، ستارهٔ سیاهِ پیش‌فرض SVG در گرهٔ قفل رندر می‌شود). */
+.play-map__node--lock svg {
+  display: none;
+}
+
+.play-map__node--lock::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

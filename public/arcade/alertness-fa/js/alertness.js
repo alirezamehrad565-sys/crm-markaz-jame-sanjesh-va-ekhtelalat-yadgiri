@@ -227,7 +227,7 @@
     var best = readBest();
     if (best !== null) {
       deviceBestLine.hidden = false;
-      deviceBestLine.textContent = "بهترین واکنش این دستگاه: " + faNum(best) + " میلی‌ثانیه";
+      deviceBestLine.textContent = "بهترینِ تو در این دستگاه: " + faNum(best) + " میلی‌ثانیه";
     }
   }
 
@@ -346,7 +346,7 @@
     if (state.phase === "waiting") {
       clearTimers();
       state.phase = "retry";
-      setNote("هنوز روشن نشده بود؛ این آزمون تکرار می‌شود");
+      setNote("هنوز روشن نشده بود؛ این دور دوباره می‌شود");
       state.nextTimer = window.setTimeout(function () {
         setNote("");
         startTrial();

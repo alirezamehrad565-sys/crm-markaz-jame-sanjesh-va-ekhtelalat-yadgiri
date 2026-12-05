@@ -304,7 +304,7 @@
 
     byId('between-title').textContent = 'پایان این بخش.';
     byId('between-text').textContent = blockLine(record) +
-      ' باز هم در همین سطح تمرین می‌کنیم.';
+      ' باز هم در همین مرحله تمرین می‌کنیم.';
     byId('next-btn').dataset.action = String(block.level);
     byId('panel-between').hidden = false;
   }
@@ -336,7 +336,7 @@
     if (session.best !== null) {
       var bestLine = document.createElement('p');
       bestLine.className = 'summary-best';
-      bestLine.textContent = 'بالاترین سطح این نشست: ' + LEVEL_NAME[session.best] + '.';
+      bestLine.textContent = 'بالاترین بار این نشست: ' + LEVEL_NAME[session.best] + '.';
       box.appendChild(bestLine);
     }
     byId('summary-stars').hidden = !session.lastPassed;

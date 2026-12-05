@@ -4,20 +4,22 @@
   <meta charset="utf-8">
   <title>تنگرام — مرکز جامع سنجش</title>
 
-  <link href="/assets/arcade/shell.css" rel="stylesheet" type="text/css">
   <link href="style/tangram.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
   <link rel="shortcut icon" href="/favicon.png">
 
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
 </head>
 <body>
   <div class="container">
     <h1 class="title">تنگرام</h1>
 
     <p class="game-intro">
-      قطعه‌ها را با انگشت از سینی پایین روی بورد بکش؛ در سطح‌های ۱ و ۲ چرخش لازم نیست و از سطح ۳ با دکمهٔ «چرخش ۴۵ درجه» جهت قطعهٔ انتخاب‌شده را تنظیم کن. وقتی قطعه در جای درست خود بنشیند، سبز می‌شود و ثابت می‌ماند. این بازی تایمر ندارد؛ با آرامش و دقت کار کن.
+      قطعه‌ها را با انگشت از سینی پایین روی بورد بکش؛ در مرحله‌های ۱ و ۲ چرخش لازم نیست و از مرحلهٔ ۳ با دکمهٔ «چرخش ۴۵ درجه» جهت قطعهٔ انتخاب‌شده را تنظیم کن. وقتی قطعه در جای درست خود بنشیند، سبز می‌شود و ثابت می‌ماند. این تمرین تایمر ندارد؛ با آرامش و دقت کار کن.
     </p>
 
     <p class="level-label" id="level-label"></p>
@@ -39,12 +41,12 @@
     <div class="controls">
       <button type="button" class="btn btn-primary" id="btn-rotate">چرخش ۴۵ درجه</button>
       <button type="button" class="btn" id="btn-flip">برگشت</button>
-      <button type="button" class="btn" id="btn-reset">از نو</button>
+      <button type="button" class="btn" id="btn-reset">دوباره</button>
     </div>
 
     <hr>
     <p>
-      این صفحه، پورتی مفهومی از افزونهٔ متن‌باز <a href="https://github.com/jspsych/jspsych-contrib" target="_blank" rel="noopener">«@jspsych-contrib/plugin-tangram-game»</a> (مخزن jspsych/jspsych-contrib، اثر جاش دلیو — Josh de Leeuw) است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی و راست‌به‌چپ و هم‌رنگ قواعد بازی‌های درمانی سایت بازطراحی شده است. مکانیک کلی کشیدن، چرخش و قفل‌شدن قطعه‌ها از آن افزونه الهام گرفته شده، اما هیچ کدی عیناً منتقل نشده و هندسهٔ قطعه‌چینی این نسخه با حل‌گر اختصاصی همین مخزن تولید و راستی‌آزمایی شده است.
+      این صفحه، پورتی مفهومی از افزونهٔ متن‌باز <a href="https://github.com/jspsych/jspsych-contrib" target="_blank" rel="noopener">«@jspsych-contrib/plugin-tangram-game»</a> (مخزن jspsych/jspsych-contrib، اثر جاش دلیو — Josh de Leeuw) است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی و راست‌به‌چپ و هم‌رنگ قواعد تمرین‌های درمانی سایت بازطراحی شده است. مکانیک کلی کشیدن، چرخش و قفل‌شدن قطعه‌ها از آن افزونه الهام گرفته شده، اما هیچ کدی عیناً منتقل نشده و هندسهٔ قطعه‌چینی این نسخه با حل‌گر اختصاصی همین مخزن تولید و راستی‌آزمایی شده است.
     </p>
   </div>
 
@@ -53,13 +55,13 @@
       <div class="play-open__hero">
         <span class="play-hero__halo" aria-hidden="true"></span>
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <polygon points="0,0 48,0 24,24" fill="#E0AF6B" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
-          <polygon points="48,0 48,48 24,24" fill="#D68F4C" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
-          <polygon points="0,48 0,24 24,48" fill="#C0705F" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
-          <polygon points="0,24 12,12 24,24 12,36" fill="#A693C9" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
-          <polygon points="48,48 24,48 12,36 36,36" fill="#86A0C2" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
-          <polygon points="36,36 12,36 24,24" fill="#93B48B" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
-          <polygon points="0,24 0,0 12,12" fill="#7BA3A6" stroke="#171B20" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="0,0 48,0 24,24" fill="#E0AF6B" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="48,0 48,48 24,24" fill="#D68F4C" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="0,48 0,24 24,48" fill="#C0705F" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="0,24 12,12 24,24 12,36" fill="#A693C9" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="48,48 24,48 12,36 36,36" fill="#86A0C2" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="36,36 12,36 24,24" fill="#93B48B" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
+          <polygon points="0,24 0,0 12,12" fill="#7BA3A6" stroke="#1b1d2a" stroke-width="0.8" stroke-linejoin="round"></polygon>
         </svg>
       </div>
       <div class="play-open__body">
@@ -76,9 +78,9 @@
     <div class="play-finish__card">
       <div class="play-finish__body">
         <div class="play-finish__stars" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
         </div>
         <p class="play-finish__msg">تمام شد؛ همهٔ شکل‌ها کامل شد و کاری که کردی خوب بود.</p>
         <div class="play-map" id="tangram-map-finish"></div>

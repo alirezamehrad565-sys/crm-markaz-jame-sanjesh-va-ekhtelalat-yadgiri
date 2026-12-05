@@ -341,7 +341,7 @@
       return;
     }
     chip.hidden = false;
-    chip.textContent = 'بهترین این دستگاه: ' + faNum(raw) + ' برگشت';
+    chip.textContent = 'بهترینِ تو در این دستگاه: ' + faNum(raw) + ' برگشت';
   }
 
   function updateChips() {
@@ -418,7 +418,7 @@
 
     var currentBest = storeGet(key);
     var text = 'تعداد برگشت: ' + faNum(state.flips) +
-      ' — بهترین این دستگاه: ' + faNum(currentBest) + ' برگشت';
+      ' — بهترینِ تو در این دستگاه: ' + faNum(currentBest) + ' برگشت';
     byId('end-stats').textContent = text;
 
     var isLast = state.level + 1 >= LEVEL_COUNT;

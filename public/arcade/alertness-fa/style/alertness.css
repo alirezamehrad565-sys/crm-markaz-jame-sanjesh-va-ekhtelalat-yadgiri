@@ -1,26 +1,6 @@
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* توکن‌های وندور (--bg/--surface/--text/--accent/...) از sd-shell.css (لینک آخر) می‌آیند؛
+   اینجا فقط متغیرهای چیدمانی بومی همین تمرین نگه داشته می‌شوند. */
 :root {
-  --bg: #F7F3EA;
-  --surface: #FFFDF8;
-  --surface-2: #F0ECE3;
-  --border: #D0CABB;
-  --text: #171B20;
-  --text-2: #575F66;
-  --primary: #0D72A8;
-  --primary-hover: #0B6798;
-  --accent: #D89428;
-  --accent-soft: #F7E9CC;
-  --map-amber: #EDB34F;
-  --map-teal: #2F9E8F;
-  --map-navy: #1D3557;
-  --map-lock: #A9B4AC;
   --lamp-size: clamp(180px, 36vmin, 340px);
   --shell-max: 620px;
   --pad: clamp(12px, 4vmin, 32px);
@@ -82,7 +62,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: clamp(10px, 2.4vmin, 18px);
-  box-shadow: 0 12px 34px rgba(23, 27, 32, 0.10);
+  box-shadow: var(--shadow);
 }
 
 .play-hero {
@@ -96,21 +76,16 @@ body {
   font-weight: 800;
 }
 
+/* پوستِ چیپ در sd-shell (بخش ۶) هست؛ فقط حاشیهٔ بومی می‌ماند */
 .play-kicker {
   margin: 0;
-  font-size: clamp(14px, 2.2vmin, 17px);
-  font-weight: 700;
-  color: var(--map-navy);
-  background: var(--accent-soft);
-  border-radius: 999px;
-  padding: 6px 18px;
 }
 
 .game-intro {
   margin: 0;
   font-size: clamp(17px, 2.6vmin, 22px);
   line-height: 1.8;
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .play-map {
@@ -123,60 +98,18 @@ body {
 .play-map__cap {
   margin: 0;
   font-size: 13px;
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .play-map__row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
   direction: rtl;
   gap: 2px;
 }
 
-.play-map__node {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.play-map__node svg {
-  width: 24px;
-  height: 24px;
-}
-
-.play-map__node--done {
-  background: var(--map-amber);
-  border: 3px solid var(--map-navy);
-}
-
-.play-map__node--done svg path {
-  fill: #FFFFFF;
-  stroke: var(--map-navy);
-  stroke-width: 1.4;
-}
-
-.play-map__node--cur {
-  background: var(--map-teal);
-  border: 3px solid var(--map-navy);
-  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
-}
-
-.play-map__node--cur svg path {
-  fill: none;
-  stroke: #FFFFFF;
-  stroke-width: 1.8;
-}
-
-.play-map__node--lock {
-  background: var(--surface);
-  border: 3px dashed var(--map-lock);
-}
-
+/* پوستهٔ گره‌های نقشه (پایه، done/cur/lock و مسیر بین گره‌ها) و الگوی sr-only در sd-shell
+   (بخش‌های ۹، ۱۱ و ۱۴) هست. فقط دو قاعدهٔ بومیِ گرهٔ قفل اینجا می‌ماند:
+   JS ستاره را در همهٔ گره‌ها می‌گذارد و sd-shell پنهان‌سازی گلِیف قفل و
+   نقطهٔ جایگزین را فراهم نمی‌کند (بدون این دو، ستارهٔ سیاهِ پیش‌فرض SVG رندر می‌شود). */
 .play-map__node--lock svg {
   display: none;
 }
@@ -186,72 +119,34 @@ body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(29, 53, 87, 0.30);
-}
-
-.play-map__trail {
-  width: 16px;
-  height: 4px;
-  border-top: 4px dotted var(--map-lock);
-}
-
-.play-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 .play-age {
   margin: 0;
   font-size: clamp(13px, 1.8vmin, 15px);
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .device-best {
   margin: 0;
   font-size: clamp(14px, 2vmin, 17px);
-  color: var(--text-2);
+  color: var(--muted);
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px 16px;
 }
 
+/* پوستِ کامل دکمهٔ اصلی (گرادیان اکسنت، شعاع، فونت‌وزن، hover/active/focus) در sd-shell (بخش ۵) است */
 .big-button {
-  min-height: 64px;
   min-width: min(300px, 78vw);
-  padding: 12px 32px;
-  font-family: inherit;
-  font-size: clamp(18px, 2.8vmin, 24px);
-  font-weight: 700;
-  color: #FFFFFF;
-  background: var(--primary);
-  border: none;
-  border-radius: 18px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background 120ms ease;
-}
-
-.big-button:active {
-  background: var(--primary-hover);
-}
-
-.big-button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
 }
 
 .round-label {
   margin: 0;
   font-size: clamp(15px, 2.2vmin, 19px);
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .stage {
@@ -290,17 +185,11 @@ body {
   background: radial-gradient(circle at 50% 100%, #FDEBCB 0%, #F8DFB0 52%, #F2D293 100%);
 }
 
-.trial-label {
-  margin: 0;
-  font-size: clamp(14px, 2vmin, 17px);
-  color: var(--text-2);
-}
-
 .note {
   margin: 0;
   min-height: 1.7em;
   font-size: clamp(14px, 2vmin, 17px);
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .lamp {
@@ -318,9 +207,10 @@ body {
   box-shadow: 0 0 0 10px rgba(216, 148, 40, 0.10);
 }
 
+/* جداسازی هنر چراغ از توکن اکسنت وندور — رنگ روشنِ چراغ، هنرِ محتوایی خودِ تمرین است */
 .lamp.is-on {
-  border-color: var(--accent);
-  background: radial-gradient(circle at 50% 40%, #FFD98A, var(--accent) 78%);
+  border-color: #D89428;
+  background: radial-gradient(circle at 50% 40%, #FFD98A, #D89428 78%);
   box-shadow:
     0 0 0 14px rgba(216, 148, 40, 0.14),
     0 12px 34px rgba(216, 148, 40, 0.28);
@@ -335,7 +225,7 @@ body {
 .panel-text {
   margin: 0;
   font-size: clamp(16px, 2.4vmin, 20px);
-  color: var(--text-2);
+  color: var(--muted);
   line-height: 1.9;
 }
 
@@ -345,24 +235,17 @@ body {
   gap: 12px;
 }
 
+/* وضعیت‌های خالی/پر ستاره (fill/stroke) در sd-shell (بخش ۸) هست؛ فقط اندازهٔ بومی می‌ماند */
 .play-star {
   width: clamp(44px, 9vmin, 60px);
   height: clamp(44px, 9vmin, 60px);
-  fill: var(--surface-2);
-  stroke: var(--border);
-  stroke-width: 1;
-}
-
-.play-star.is-filled {
-  fill: var(--map-amber);
-  stroke: var(--map-navy);
 }
 
 .play-unlock {
   margin: 0;
   font-size: clamp(14px, 2.2vmin, 17px);
   font-weight: 700;
-  color: var(--map-teal);
+  color: var(--good);
 }
 
 hr {
@@ -378,12 +261,8 @@ hr {
   padding: 0 var(--pad);
   font-size: clamp(13px, 1.8vmin, 15px);
   line-height: 1.9;
-  color: var(--text-2);
+  color: var(--muted);
   text-align: center;
-}
-
-.source-note a {
-  color: var(--primary);
 }
 
 @media (min-width: 700px) and (orientation: landscape) {
@@ -435,8 +314,8 @@ hr {
   }
 
   @keyframes map-cur-pulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
-    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
   }
 
   @keyframes star-pop {

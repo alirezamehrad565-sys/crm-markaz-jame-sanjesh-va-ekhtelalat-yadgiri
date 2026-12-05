@@ -136,7 +136,7 @@ HTMLActuator.prototype.message = function (won) {
   var type    = won ? "game-won" : "game-over";
   var message = won
     ? "به کاشی ۲۰۴۸ رسیدی؛ اگر دوست داری ادامه بده."
-    : "هیچ حرکتی نماند؛ صفحهٔ تازه بساز.";
+    : "هیچ حرکتی نماند؛ دوباره تلاش کن.";
 
   this.messageContainer.classList.add(type);
   this.messageContainer.getElementsByTagName("p")[0].textContent = message;

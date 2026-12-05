@@ -352,7 +352,7 @@
       row.appendChild(node);
     }
     var sr = htmlEl('p', 'play-sr');
-    sr.textContent = 'سطح ' + faNum(Math.min(doneCount + 1, LEVELS.length)) + ' از ' + faNum(LEVELS.length);
+    sr.textContent = 'مرحلهٔ ' + faNum(Math.min(doneCount + 1, LEVELS.length)) + ' از ' + faNum(LEVELS.length);
     container.appendChild(cap);
     container.appendChild(row);
     container.appendChild(sr);
@@ -599,7 +599,7 @@
       game.pieces.push(p);
     }
 
-    levelLabel.textContent = 'سطح ' + faNum(idx + 1) + ' از ' + faNum(LEVELS.length) +
+    levelLabel.textContent = 'مرحلهٔ ' + faNum(idx + 1) + ' از ' + faNum(LEVELS.length) +
       ' — ' + shape.fa + ' با ' + faNum(shape.placements.length) + ' قطعه' +
       (lvl.guide ? ' (با خط راهنما)' : ' (بدون خط راهنما)') +
       (lvl.rotate ? ' — چرخش روشن' : ' — چرخش خاموش');
@@ -618,13 +618,13 @@
     if (!last) {
       overlayTitle.textContent = 'شکل کامل شد';
       overlayText.textContent = 'همهٔ قطعه‌ها در جای خود نشستند.';
-      overlayBtn.textContent = 'سطح بعد';
+      overlayBtn.textContent = 'ادامه';
       pendingAction = function () {
         loadLevel(game.levelIndex + 1);
       };
     } else {
       overlayTitle.textContent = 'شکل کامل شد';
-      overlayText.textContent = 'این هم آخرین سطح؛ همهٔ ' + faNum(LEVELS.length) + ' سطح کامل شد.';
+      overlayText.textContent = 'این هم آخرین مرحله؛ همهٔ ' + faNum(LEVELS.length) + ' مرحله کامل شد.';
       overlayBtn.textContent = 'پایان';
       pendingAction = showFinish;
     }

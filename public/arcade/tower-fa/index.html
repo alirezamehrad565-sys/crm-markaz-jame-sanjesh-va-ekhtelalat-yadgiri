@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <title>برج برنامه‌ریزی — مرکز جامع سنجش</title>
 
-  <link href="/assets/arcade/shell.css" rel="stylesheet" type="text/css">
   <link href="style/tower.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
   <link rel="shortcut icon" href="/favicon.png">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
-  <meta name="description" content="بازی درمانی برنامه‌ریزی و کارکردهای اجرایی برای کودکان — پورت مفهومی برج لندن (Tower of London)">
+  <meta name="description" content="تمرین درمانی برنامه‌ریزی و کارکردهای اجرایی برای کودکان — پورت مفهومی برج لندن (Tower of London)">
 </head>
 <body>
   <main class="wrap">
@@ -21,10 +23,10 @@
     </header>
 
     <div class="hud">
-      <span class="badge" id="tower-level">سطح ۱ از ۶</span>
+      <span class="badge" id="tower-level">مرحلهٔ ۱ از ۶</span>
       <span class="badge" id="tower-problem">مسألهٔ ۱ از ۲</span>
       <span class="badge" id="tower-moves" aria-live="polite">حرکت‌های تو: ۰</span>
-      <button class="ghost-btn" id="tower-restart" type="button">از نو</button>
+      <button class="ghost-btn" id="tower-restart" type="button">دوباره</button>
     </div>
 
     <section class="zone zone-goal">
@@ -46,11 +48,11 @@
       <h2>برج ساخته شد</h2>
       <div class="star-row" id="tower-level-stars" aria-hidden="true"></div>
       <p id="tower-level-note"></p>
-      <button class="primary-btn" id="tower-next" type="button">سطح بعد</button>
+      <button class="primary-btn" id="tower-next" type="button">ادامه</button>
     </section>
 
     <p class="game-explanation">
-      <strong class="important">راهنما:</strong> هر میله فقط تا ارتفاع خودش توپ می‌گیرد؛ میلهٔ بلند سه توپ، میلهٔ میانه دو توپ و میلهٔ کوتاه یک توپ. همیشه فقط توپِ بالای میله جابه‌جا می‌شود و نمی‌توان توپی را از روی توپ دیگر برداشت. شمارندهٔ «حرکت‌های تو» فقط راهنمای دقت است؛ نه هشدار می‌دهد و نه چیزی کم می‌کند. روی رایانه می‌توانی با کلیدهای ۱ تا ۳ میله‌ها را انتخاب کنی. در این بازی تایمر نیست؛ با آرامش و دقت برنامه‌ریزی کن.
+      <strong class="important">راهنما:</strong> هر میله فقط تا ارتفاع خودش توپ می‌گیرد؛ میلهٔ بلند سه توپ، میلهٔ میانه دو توپ و میلهٔ کوتاه یک توپ. همیشه فقط توپِ بالای میله جابه‌جا می‌شود و نمی‌توان توپی را از روی توپ دیگر برداشت. شمارندهٔ «حرکت‌های تو» فقط راهنمای دقت است؛ نه هشدار می‌دهد و نه چیزی کم می‌کند. روی رایانه می‌توانی با کلیدهای ۱ تا ۳ میله‌ها را انتخاب کنی. در این تمرین تایمر نیست؛ با آرامش و دقت برنامه‌ریزی کن.
     </p>
     <hr>
     <p class="source-note">
@@ -69,17 +71,17 @@
           <rect x="26" y="52" width="10" height="52" rx="5" fill="#C9D2DC"></rect>
           <rect x="55" y="68" width="10" height="36" rx="5" fill="#C9D2DC"></rect>
           <rect x="84" y="84" width="10" height="20" rx="5" fill="#C9D2DC"></rect>
-          <circle cx="31" cy="90" r="13" fill="#E4AA46" stroke="#153E50" stroke-width="3"></circle>
-          <circle cx="31" cy="66" r="13" fill="#E47C6B" stroke="#153E50" stroke-width="3"></circle>
-          <circle cx="31" cy="42" r="13" fill="#5FB08C" stroke="#153E50" stroke-width="3"></circle>
-          <circle cx="60" cy="90" r="13" fill="#E47C6B" stroke="#153E50" stroke-width="3"></circle>
-          <circle cx="89" cy="90" r="13" fill="#F2C14E" stroke="#153E50" stroke-width="3"></circle>
+          <circle cx="31" cy="90" r="13" fill="#E4AA46" stroke="#1b1d2a" stroke-width="3"></circle>
+          <circle cx="31" cy="66" r="13" fill="#E47C6B" stroke="#1b1d2a" stroke-width="3"></circle>
+          <circle cx="31" cy="42" r="13" fill="#5FB08C" stroke="#1b1d2a" stroke-width="3"></circle>
+          <circle cx="60" cy="90" r="13" fill="#E47C6B" stroke="#1b1d2a" stroke-width="3"></circle>
+          <circle cx="89" cy="90" r="13" fill="#F2C14E" stroke="#1b1d2a" stroke-width="3"></circle>
         </svg>
       </div>
       <div class="play-open__body">
         <p class="play-open__kicker">فعالیت امروز</p>
         <h2 class="play-open__title">برج برنامه‌ریزی</h2>
-        <p class="play-open__hint">برج هدف را با حرکت‌های دقیق بساز؛ در هر سطح دو مسأله داری و توپ‌ها فقط از بالای میله جابه‌جا می‌شوند.</p>
+        <p class="play-open__hint">برج هدف را با حرکت‌های دقیق بساز؛ در هر مرحله دو مسأله داری و توپ‌ها فقط از بالای میله جابه‌جا می‌شوند.</p>
         <div class="play-map" id="tower-map-open"></div>
         <p class="play-open__age">این فعالیت برای ۷ سال به بالا چیده شده است.</p>
         <button class="play-open__btn" id="tower-start" type="button">شروع</button>
@@ -91,9 +93,9 @@
     <div class="play-finish__card">
       <div class="play-finish__body">
         <div class="play-finish__stars" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke="#153E50" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
         </div>
         <p class="play-finish__msg">تمام شد؛ کاری که کردی خوب بود.</p>
         <p class="play-finish__msg" id="tower-finish-note"></p>

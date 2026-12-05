@@ -5,11 +5,14 @@
   <title>ترمز — مرکز جامع سنجش</title>
 
   <link href="style/stop-signal.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
   <link rel="shortcut icon" href="/favicon.png">
 
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
 </head>
 <body>
   <main class="app">
@@ -17,22 +20,22 @@
     <section id="screen-open" class="screen screen--card">
       <div class="play-card">
         <svg class="play-hero" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
-          <rect x="30" y="52" width="86" height="26" rx="12" fill="#0D72A8"></rect>
-          <path d="M52 55 L52 40 Q52 30 62 30 L92 30 Q102 30 102 40 L102 55 Z" fill="#0D72A8"></path>
-          <path d="M58 52 L58 42 Q58 37 64 37 L88 37 Q94 37 94 42 L94 52 Z" fill="#E4F1FA"></path>
-          <circle cx="128" cy="36" r="6.5" fill="#FFFDF8"></circle>
-          <circle cx="131" cy="36" r="3" fill="#231703"></circle>
-          <circle cx="106" cy="60" r="4" fill="#D89428"></circle>
-          <circle cx="49" cy="82" r="9" fill="#171B20"></circle>
-          <circle cx="49" cy="82" r="4" fill="#FFFDF8"></circle>
-          <circle cx="97" cy="82" r="9" fill="#171B20"></circle>
-          <circle cx="97" cy="82" r="4" fill="#FFFDF8"></circle>
-          <circle cx="118" cy="24" r="15" fill="#D89428" stroke="#FFFDF8" stroke-width="4"></circle>
-          <text x="118" y="30" text-anchor="middle" font-size="17" font-weight="800" fill="#231703">س</text>
+          <rect x="30" y="52" width="86" height="26" rx="12" fill="#438C89"></rect>
+          <path d="M52 55 L52 40 Q52 30 62 30 L92 30 Q102 30 102 40 L102 55 Z" fill="#438C89"></path>
+          <path d="M58 52 L58 42 Q58 37 64 37 L88 37 Q94 37 94 42 L94 52 Z" fill="#eef0f8"></path>
+          <circle cx="128" cy="36" r="6.5" fill="#fff"></circle>
+          <circle cx="131" cy="36" r="3" fill="#1b1d2a"></circle>
+          <circle cx="106" cy="60" r="4" fill="#E4AA46"></circle>
+          <circle cx="49" cy="82" r="9" fill="#1b1d2a"></circle>
+          <circle cx="49" cy="82" r="4" fill="#fff"></circle>
+          <circle cx="97" cy="82" r="9" fill="#1b1d2a"></circle>
+          <circle cx="97" cy="82" r="4" fill="#fff"></circle>
+          <circle cx="118" cy="24" r="15" fill="#E4AA46" stroke="#fff" stroke-width="4"></circle>
+          <text x="118" y="30" text-anchor="middle" font-size="17" font-weight="800" fill="#1b1d2a">س</text>
         </svg>
         <h1 class="play-title">ترمز</h1>
         <p id="open-kicker" class="play-kicker">مرحلهٔ امروز</p>
-        <p class="play-hint">ماشین به یکی از دو طرف می‌رود؛ سریع دکمهٔ همان طرف را لمس کن. گاهی کمی بعد از ماشین، نشان قرمز ایست روشن می‌شود؛ آن لحظه دستت را نگه دار و هیچ دکمه‌ای را لمس نکن.</p>
+        <p class="play-hint">ماشین را همراهی کن؛ فقط وقتی نشانِ قرمزِ ایست بالا آمد، لمس را نگه دار.</p>
         <div class="play-map">
           <p class="play-map__cap">مسیر مراحل</p>
           <div id="level-map" class="play-map__row" aria-hidden="true"></div>
@@ -45,21 +48,21 @@
 
     <section id="screen-play" class="screen" hidden>
       <p class="status-line" id="statusLine" aria-live="polite"></p>
-      <div class="stage" id="stage" data-level="1" aria-label="صحنهٔ بازی ترمز">
+      <div class="stage" id="stage" data-level="1" aria-label="صحنهٔ تمرین ترمز">
         <div class="road" id="road">
           <div class="car-wrap car--right" id="carWrap" hidden>
             <div class="car-flip">
-              <svg class="car-svg" viewBox="0 0 240 130" role="img" aria-label="ماشین بازی" focusable="false">
-                <rect x="18" y="52" width="200" height="52" rx="20" fill="#0D72A8"></rect>
-                <path d="M62 58 L62 34 Q62 20 76 20 L132 20 Q146 20 146 34 L146 58 Z" fill="#0D72A8"></path>
-                <path d="M72 52 L72 36 Q72 28 80 28 L126 28 Q134 28 134 36 L134 52 Z" fill="#E4F1FA"></path>
-                <circle cx="128" cy="36" r="6.5" fill="#FFFDF8"></circle>
-                <circle cx="131" cy="36" r="3" fill="#231703"></circle>
-                <circle cx="214" cy="66" r="6" fill="#D89428"></circle>
-                <circle cx="64" cy="106" r="17" fill="#171B20"></circle>
-                <circle cx="64" cy="106" r="7.5" fill="#FFFDF8"></circle>
-                <circle cx="176" cy="106" r="17" fill="#171B20"></circle>
-                <circle cx="176" cy="106" r="7.5" fill="#FFFDF8"></circle>
+              <svg class="car-svg" viewBox="0 0 240 130" role="img" aria-label="ماشینِ تمرین" focusable="false">
+                <rect x="18" y="52" width="200" height="52" rx="20" fill="#438C89"></rect>
+                <path d="M62 58 L62 34 Q62 20 76 20 L132 20 Q146 20 146 34 L146 58 Z" fill="#438C89"></path>
+                <path d="M72 52 L72 36 Q72 28 80 28 L126 28 Q134 28 134 36 L134 52 Z" fill="#eef0f8"></path>
+                <circle cx="128" cy="36" r="6.5" fill="#fff"></circle>
+                <circle cx="131" cy="36" r="3" fill="#1b1d2a"></circle>
+                <circle cx="214" cy="66" r="6" fill="#E4AA46"></circle>
+                <circle cx="64" cy="106" r="17" fill="#1b1d2a"></circle>
+                <circle cx="64" cy="106" r="7.5" fill="#fff"></circle>
+                <circle cx="176" cy="106" r="17" fill="#1b1d2a"></circle>
+                <circle cx="176" cy="106" r="7.5" fill="#fff"></circle>
               </svg>
             </div>
           </div>

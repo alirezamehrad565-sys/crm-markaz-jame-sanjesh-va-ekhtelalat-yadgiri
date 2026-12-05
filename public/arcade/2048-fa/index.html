@@ -6,48 +6,54 @@
 
   <link href="style/main.css" rel="stylesheet" type="text/css">
   <link href="style/fa.css" rel="stylesheet" type="text/css">
-  <link href="style/shell.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet" type="text/css">
   <link rel="shortcut icon" href="/favicon.png">
 
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
 </head>
 <body>
   <section id="dk-open" class="play-open">
     <div class="play-open__card">
       <svg class="play-open__hero" viewBox="0 0 140 120" aria-hidden="true" focusable="false">
-        <rect x="16" y="42" width="52" height="52" rx="12" fill="#FFD98A" stroke="#D89428" stroke-width="4"></rect>
-        <text x="42" y="78" text-anchor="middle" font-size="30" font-weight="700" fill="#1D3557">۸</text>
-        <rect x="74" y="26" width="52" height="52" rx="12" fill="#BFE3D2" stroke="#2F9E8F" stroke-width="4"></rect>
-        <text x="100" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#1D3557">۱۶</text>
-        <path d="M68 88 L78 100 L58 100 Z" fill="#2F9E8F"></path>
+        <rect x="16" y="42" width="52" height="52" rx="12" fill="#E4AA46" stroke="#E4AA46" stroke-width="4"></rect>
+        <text x="42" y="78" text-anchor="middle" font-size="30" font-weight="700" fill="#1b1d2a">۸</text>
+        <rect x="74" y="26" width="52" height="52" rx="12" fill="#63B37F" stroke="#438C89" stroke-width="4"></rect>
+        <text x="100" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#1b1d2a">۱۶</text>
+        <path d="M68 88 L78 100 L58 100 Z" fill="#438C89"></path>
       </svg>
-      <h1 class="play-open__title">عددخانه</h1>
-      <p id="dk-kicker" class="play-open__kicker">مرحلهٔ امروز: کاشی ۶۴</p>
-      <p class="play-open__hint">کاشی‌های هم‌عدد را به هم برسان و به کاشی هدف برس.</p>
-      <div class="play-map">
-        <p class="play-map__cap">مسیر مراحل</p>
-        <div id="dk-map" class="play-map__row" aria-hidden="true"></div>
-        <span id="dk-map-sr" class="play-sr"></span>
+      <div class="play-open__body">
+        <h1 class="play-open__title">عددخانه</h1>
+        <p id="dk-kicker" class="play-open__kicker">مرحلهٔ امروز: کاشی ۶۴</p>
+        <p class="play-open__hint">کاشی‌های هم‌عدد را به هم برسان و به کاشی هدف برس.</p>
+        <div class="play-map">
+          <p class="play-map__cap">مسیر مراحل</p>
+          <div id="dk-map" class="play-map__row" aria-hidden="true"></div>
+          <span id="dk-map-sr" class="play-sr"></span>
+        </div>
+        <p class="play-open__age">مرحله‌های ۴ تا ۶ برای ۸ سال به بالا چیده شده‌اند.</p>
+        <button id="dk-start" type="button" class="play-open__btn">شروع</button>
       </div>
-      <p class="play-open__age">مرحله‌های ۴ تا ۶ برای ۸ سال به بالا چیده شده‌اند.</p>
-      <button id="dk-start" type="button" class="play-open__btn">شروع</button>
     </div>
   </section>
 
   <section id="dk-finish" class="play-finish" hidden>
     <div class="play-finish__card">
-      <p id="dk-finish-kicker" class="play-open__kicker"></p>
-      <h2 class="play-finish__title">مرحلهٔ کامل شد</h2>
-      <div class="play-finish__stars" aria-hidden="true">
-        <svg class="play-finish__star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
-        <svg class="play-finish__star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
-        <svg class="play-finish__star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+      <div class="play-finish__body">
+        <p id="dk-finish-kicker" class="play-open__kicker"></p>
+        <h2 class="play-finish__title">مرحلهٔ کامل شد</h2>
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg class="play-finish__star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-finish__star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+          <svg class="play-finish__star" viewBox="0 0 24 24" focusable="false"><path d="M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z"/></svg>
+        </div>
+        <p class="play-finish__msg">کاشی هدف ساخته شد؛ کاری که کردی خوب بود.</p>
+        <p id="dk-finish-unlock" class="play-finish__unlock" hidden>روی نقشه یک مرحلهٔ تازه باز شد.</p>
+        <button id="dk-again" type="button" class="play-finish__again">دوباره</button>
       </div>
-      <p class="play-finish__msg">کاشی هدف ساخته شد؛ کاری که کردی خوب بود.</p>
-      <p id="dk-finish-unlock" class="play-finish__unlock" hidden>روی نقشه یک مرحلهٔ تازه باز شد.</p>
-      <button id="dk-again" type="button" class="play-finish__again">دوباره</button>
     </div>
   </section>
 
@@ -62,15 +68,15 @@
 
     <div class="above-game">
       <p class="game-intro" id="dk-goal-line">کاشی‌های هم‌عدد را به هم برسان و کاشی <strong>۶۴</strong> را بساز.</p>
-      <a class="restart-button">صفحهٔ تازه</a>
+      <a class="restart-button">دوباره</a>
     </div>
 
     <div class="game-container">
       <div class="game-message">
         <p></p>
         <div class="lower">
-          <a class="keep-playing-button">ادامه بده</a>
-          <a class="retry-button">از نو</a>
+          <a class="keep-playing-button">ادامه</a>
+          <a class="retry-button">دوباره</a>
         </div>
       </div>
 
@@ -106,11 +112,11 @@
     </div>
 
     <p class="game-explanation">
-      <strong class="important">راهنما:</strong> با کشیدن انگشت روی صفحه (یا کلیدهای جهت‌دار روی رایانه) کاشی‌ها را حرکت بده. وقتی دو کاشی هم‌عدد کنار هم قرار بگیرند، در هم ادغام می‌شوند و یک کاشی با عدد بزرگ‌تر می‌سازند. در این بازی تایمر نیست؛ با آرامش و دقت کار کن.
+      <strong class="important">راهنما:</strong> با کشیدن انگشت روی صفحه (یا کلیدهای جهت‌دار روی رایانه) کاشی‌ها را حرکت بده. وقتی دو کاشی هم‌عدد کنار هم قرار بگیرند، در هم ادغام می‌شوند و یک کاشی با عدد بزرگ‌تر می‌سازند. در این تمرین تایمر نیست؛ با آرامش و دقت کار کن.
     </p>
     <hr>
     <p>
-      این صفحه، برگردان فارسیِ بازی متن‌باز <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noopener">«۲۰۴۸» ساختهٔ گابریله چیرولی</a> است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که برای کاربرد در جلسه‌های درمان مرکز، با اعداد فارسی و چیدمان راست‌به‌چپ و هم‌رنگ قواعد بازی‌های درمانی سایت تنظیم شده است.
+      این صفحه، برگردان فارسیِ تمرینِ متن‌باز <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noopener">«۲۰۴۸» ساختهٔ گابریله چیرولی</a> است (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) که برای کاربرد در جلسه‌های درمان مرکز، با اعداد فارسی و چیدمان راست‌به‌چپ و هم‌رنگ قواعد تمرین‌های درمانی سایت تنظیم شده است.
     </p>
   </div>
 

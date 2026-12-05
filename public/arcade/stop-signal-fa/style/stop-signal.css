@@ -1,44 +1,34 @@
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-display: swap;
-}
+/* فونت از پوستهٔ sd-shell.css می‌آید (آخرین لینک) */
 
-/* توکن‌های محلی — هم‌گام با base.css و پالت ART-SPEC «ماشین‌بازیِ شهرِ کوچک» */
+/* توکن‌های محلی — نام‌ها ثابت می‌مانند، مقدارها به توکن‌های وندورِ پوسته گره خورده‌اند */
 :root {
-  --bg: #F7F3EA;             /* base.css --bg */
-  --card: #FFFDF8;           /* base.css --surface */
-  --ink: #171B20;            /* base.css --text-1 */
-  --ink-soft: #575F66;       /* base.css --text-2 */
-  --line: #D0CABB;           /* base.css --border */
-  --accent: #0D72A8;         /* گو — base.css --primary */
-  --accent-active: #0B6798;  /* base.css --primary-hover */
-  --pulse: #E4F1FA;          /* base.css --primary-soft */
-  --ss-stop: #D89428;        /* استاپ — base.css --accent */
-  --ss-on-stop: #231703;     /* base.css --on-accent */
-  --ss-ok: #267A54;          /* base.css --success */
-  --ss-ok-soft: #E2F0E8;     /* base.css --success-soft */
-  --hold-soft: #F0ECE3;      /* base.css --surface-2 */
-  --kicker-bg: #F7E9CC;      /* base.css --accent-soft */
-  --kicker-ink: #8A5C10;     /* base.css --on-accent-soft */
-  --panel-veil: rgba(255, 253, 248, 0.96);
+  /* --bg و --accent اینجا تعریف نمی‌شوند؛ پوستهٔ مشترک نسخهٔ وندور را می‌دهد */
+  --card: var(--surface);
+  --ink: var(--text);
+  --ink-soft: var(--muted);
+  --line: var(--border);
+  --accent-active: color-mix(in srgb, var(--accent) 85%, #000);
+  --pulse: var(--accent-soft);
+  --ss-stop: var(--c-yellow);
+  --ss-on-stop: var(--text);
+  --ss-ok: var(--good);
+  --ss-ok-soft: color-mix(in srgb, var(--good) 12%, transparent);
+  --hold-soft: var(--surface-2);
+  --kicker-bg: var(--accent-soft);
+  --kicker-ink: var(--accent);
+  --panel-veil: color-mix(in srgb, var(--surface) 92%, transparent);
   --fs-md: 15px;
   --fs-lg: 18px;
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
-  --radius-lg: 20px;
   --radius-xl: 22px;
-  --radius-2xl: 34px;
-  --shadow-2: 0 2px 5px rgba(32, 42, 58, 0.06), 0 8px 22px rgba(32, 42, 58, 0.08);
-  --shadow-3: 0 4px 12px rgba(32, 42, 58, 0.07), 0 16px 36px rgba(32, 42, 58, 0.11);
   /* مهرهای نقشهٔ مسیر — مهر، نه امتیاز */
-  --pm-amber: #D89428;
-  --pm-teal: #2F9E8F;
-  --pm-ink: #171B20;
-  --pm-lock: #D0CABB;
+  --pm-amber: var(--sd-ico-a);
+  --pm-teal: var(--accent);
+  --pm-ink: var(--text);
+  --pm-lock: var(--border);
 }
 
 * { box-sizing: border-box; }
@@ -78,17 +68,14 @@ body {
   text-align: center;
 }
 
+/* پوست کارت را پوستهٔ مشترک می‌پوشاند؛ فقط چیدمان محلی */
 .play-card {
   width: min(520px, 100%);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-2xl);
   padding: clamp(16px, 4vmin, 30px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(10px, 2.4vmin, 16px);
-  box-shadow: var(--shadow-3);
 }
 
 .play-hero {
@@ -116,7 +103,6 @@ body {
   margin: 0;
   font-size: clamp(15px, 2.4vmin, 18px);
   line-height: 1.9;
-  color: var(--ink-soft);
 }
 
 .play-map {
@@ -124,12 +110,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-}
-
-.play-map__cap {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink-soft);
 }
 
 .play-map__row {
@@ -141,47 +121,12 @@ body {
   gap: 2px;
 }
 
-.play-map__node {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* پوسته ردیف نقشه را row-reverse می‌کند؛ ترتیب راست‌به‌چپ این تمرین حفظ می‌شود */
+.screen--card .play-map__row {
+  flex-direction: row;
 }
 
-.play-map__node svg {
-  width: 24px;
-  height: 24px;
-}
-
-.play-map__node--done {
-  background: var(--pm-amber);
-  border: 3px solid var(--pm-ink);
-}
-
-.play-map__node--done svg path {
-  fill: #FFFFFF;
-  stroke: none;
-}
-
-.play-map__node--cur {
-  background: var(--card);
-  border: 4px solid var(--pm-teal);
-  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
-}
-
-.play-map__node--cur svg path {
-  fill: none;
-  stroke: var(--pm-teal);
-  stroke-width: 1.8;
-}
-
-.play-map__node--lock {
-  background: var(--card);
-  border: 3px dashed var(--pm-lock);
-}
-
+/* رنگ‌گذاری وضعیت گره‌ها و پرکنندهٔ گلیف‌ها را پوستهٔ مشترک می‌پوشاند؛ فقط استثناهای محلی */
 .play-map__node--lock svg {
   display: none;
 }
@@ -191,57 +136,26 @@ body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(23, 27, 32, 0.30);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
-.play-map__trail {
-  width: 16px;
-  height: 4px;
-  border-top: 4px dotted var(--pm-lock);
-}
-
-.play-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
+/* الگوی sr-only را پوستهٔ مشترک می‌پوشاند */
 .play-age {
   margin: 0;
   font-size: 13px;
-  color: var(--ink-soft);
 }
 
+/* رنگ/گرادیان/اندازهٔ دکمه‌های اصلی را پوستهٔ وندور می‌پوشاند */
 .big-button {
-  min-height: 64px;
   min-width: min(280px, 80vw);
-  padding: 12px 32px;
-  font-family: inherit;
-  font-size: clamp(18px, 2.8vmin, 24px);
-  font-weight: 700;
-  color: #FFFFFF;
-  background: var(--accent);
-  border: none;
-  border-radius: 18px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background 120ms ease;
 }
 
 .big-button:active {
   background: var(--accent-active);
 }
 
-.big-button:focus-visible,
-.panel-action:focus-visible,
 .choice:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -251,30 +165,23 @@ body {
   gap: var(--sp-3);
 }
 
+/* رنگ ستاره‌ها (خالی/پر) را پوستهٔ مشترک می‌پوشاند */
 .play-star {
   width: clamp(44px, 9vmin, 60px);
   height: clamp(44px, 9vmin, 60px);
-  fill: var(--pulse);
-  stroke: var(--line);
-  stroke-width: 1;
 }
 
-.play-star.is-filled {
-  fill: var(--pm-amber);
-  stroke: var(--ss-on-stop);
-}
-
+/* پیام گشایش را پوستهٔ مشترک سبز می‌کند */
 .play-unlock {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--pm-teal);
 }
 
 .summary {
   margin: 0;
   width: min(420px, 100%);
-  background: var(--bg);
+  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: var(--sp-3) var(--sp-4);
@@ -306,7 +213,6 @@ body {
 .status-line {
   min-height: 1.5em;
   text-align: center;
-  color: var(--ink-soft);
   font-size: var(--fs-md);
   margin: 0 0 var(--sp-2);
 }
@@ -322,7 +228,7 @@ body {
   border-radius: var(--radius-xl);
   padding: var(--sp-2);
   /* آسمان بالای جاده — ته‌رنگ هر خانوادهٔ مرحله */
-  background: linear-gradient(180deg, var(--sky-a, #E4F1FA) 0%, var(--sky-c, var(--bg)) 62%, var(--bg) 100%);
+  background: linear-gradient(180deg, var(--sky-a, var(--pulse)) 0%, var(--sky-c, var(--bg)) 62%, var(--bg) 100%);
 }
 
 .road {
@@ -330,7 +236,7 @@ body {
   width: 100%;
   max-width: 560px;
   height: clamp(200px, 26vmin, 260px);
-  background: #E8E4DB;
+  background: var(--surface-2);
   border: 2px solid var(--frame, var(--line));
   border-radius: var(--radius-xl);
   overflow: hidden;
@@ -347,7 +253,7 @@ body {
   right: 0;
   bottom: 30px;
   z-index: 1;
-  border-top: 4px dashed #FFFDF8;
+  border-top: 4px dashed var(--surface);
 }
 
 /* سیلوئت شهری تزئینی — فقط گرادیان، واریاسیون هر مرحله */
@@ -403,8 +309,8 @@ body {
   height: 104px;
   border-radius: 50%;
   background: var(--ss-stop);
-  border: 5px solid #FFFDF8;
-  box-shadow: 0 4px 14px rgba(216, 148, 40, 0.35);
+  border: 5px solid var(--surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ss-stop) 35%, transparent);
   color: var(--ss-on-stop);
   font-size: 52px;
   font-weight: 800;
@@ -434,12 +340,15 @@ body {
   transform: translate(-50%, -60%) rotate(-45deg);
 }
 
-.panel {
+/* پردهٔ نیم‌شفاف درون صحنه — خاصیت بالاتر تا پوسته، کارت مات نسازد */
+.stage .panel {
   position: absolute;
   inset: 0;
   z-index: 6;
   background: var(--panel-veil);
+  border: 0;
   border-radius: var(--radius-xl);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -462,16 +371,6 @@ body {
 
 .panel-action {
   min-width: 200px;
-  min-height: 72px;
-  border: none;
-  border-radius: 18px;
-  background: var(--accent);
-  color: #FFFFFF;
-  font-family: inherit;
-  font-size: 1.25rem;
-  font-weight: 700;
-  touch-action: manipulation;
-  transition: background 120ms ease;
 }
 
 .panel-action:active { background: var(--accent-active); }
@@ -479,13 +378,11 @@ body {
 .panel-title {
   margin: 0;
   font-size: clamp(24px, 4.6vmin, 34px);
-  font-weight: 800;
 }
 
 .panel-text {
   margin: 0;
   font-size: clamp(15px, 2.4vmin, 18px);
-  color: var(--ink-soft);
   line-height: 1.9;
 }
 
@@ -554,7 +451,7 @@ body {
 /* واریاسیون مراحل — پنج خانوادهٔ ته‌رنگ آسمان، قاب جاده و سیلوئت، چرخه‌ای روی ۸ مرحله */
 #stage[data-level="1"],
 #stage[data-level="6"] {
-  --sky-a: #E4F1FA;
+  --sky-a: var(--pulse);
   --frame: #B9CFE0;
   --city: rgba(13, 114, 168, 0.10);
   --bar1-w: 26px; --bar1-gap: 40px; --bar1-h: 62%; --bar1-x: 6px;
@@ -563,7 +460,7 @@ body {
 
 #stage[data-level="2"],
 #stage[data-level="7"] {
-  --sky-a: #E2F0E8;
+  --sky-a: var(--ss-ok-soft);
   --frame: #BFD8CB;
   --city: rgba(38, 122, 84, 0.10);
   --bar1-w: 34px; --bar1-gap: 48px; --bar1-h: 70%; --bar1-x: 12px;
@@ -572,7 +469,7 @@ body {
 
 #stage[data-level="3"],
 #stage[data-level="8"] {
-  --sky-a: #F7E9CC;
+  --sky-a: color-mix(in srgb, var(--c-yellow) 16%, transparent);
   --frame: #E0C48E;
   --city: rgba(216, 148, 40, 0.12);
   --bar1-w: 22px; --bar1-gap: 36px; --bar1-h: 58%; --bar1-x: 0px;
@@ -588,8 +485,8 @@ body {
 }
 
 #stage[data-level="5"] {
-  --sky-a: #F7E9CC;
-  --sky-c: #E4F1FA;
+  --sky-a: color-mix(in srgb, var(--c-yellow) 16%, transparent);
+  --sky-c: var(--pulse);
   --frame: #D2C7A4;
   --city: rgba(150, 102, 10, 0.10);
   --bar1-w: 30px; --bar1-gap: 42px; --bar1-h: 64%; --bar1-x: 18px;
@@ -690,8 +587,8 @@ body {
   }
 
   @keyframes ss-ring {
-    0%   { transform: translateX(-50%) scale(0.72); box-shadow: 0 0 0 0 rgba(38, 122, 84, 0.45); }
-    100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 14px rgba(38, 122, 84, 0); }
+    0%   { transform: translateX(-50%) scale(0.72); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ss-ok) 45%, transparent); }
+    100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 14px transparent; }
   }
 
   @keyframes ss-btn-pop {
@@ -706,8 +603,8 @@ body {
   }
 
   @keyframes ss-map-pulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
-    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
   }
 
   @keyframes ss-star-pop {

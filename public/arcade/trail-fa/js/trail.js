@@ -230,7 +230,7 @@
     }
     var sr = document.createElement("p");
     sr.className = "play-sr";
-    sr.textContent = "مسیر " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
+    sr.textContent = "مرحلهٔ " + faNum(Math.min(doneCount + 1, LEVELS.length)) + " از " + faNum(LEVELS.length);
     container.appendChild(cap);
     container.appendChild(row);
     container.appendChild(sr);
@@ -450,7 +450,7 @@
     var total = session.labels.length;
     var step = Math.min(session.expected + 1, total);
     els.levelBadge.textContent =
-      "مسیر " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
+      "مرحلهٔ " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
     els.stepBadge.textContent =
       "گام " + faNum(step) + " از " + faNum(total);
   }
@@ -500,7 +500,7 @@
     if (session.level + 1 >= LEVELS.length) {
       els.nextBtn.textContent = "پایان";
     } else {
-      els.nextBtn.textContent = "مسیر بعدی";
+      els.nextBtn.textContent = "مرحلهٔ بعد";
     }
     els.donePanel.hidden = false;
   }

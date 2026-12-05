@@ -1,10 +1,3 @@
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -12,9 +5,6 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: #f3f6fa;
-  color: #2b3a4d;
-  font-family: "Vazirmatn", Tahoma, sans-serif;
   touch-action: manipulation;
 }
 
@@ -33,13 +23,12 @@ html, body {
   font-size: 30px;
   font-weight: 800;
   margin: 8px 0 6px;
-  color: #233850;
 }
 
 .intro {
   margin: 0;
   font-size: 17px;
-  color: #52688a;
+  color: var(--muted);
 }
 
 .hud {
@@ -51,37 +40,13 @@ html, body {
   margin: 16px 0 8px;
 }
 
-.badge {
-  background: #e4edf6;
-  border: 1px solid #cfdded;
-  color: #2f4a66;
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 17px;
-  font-weight: 700;
-}
-
 button {
   font-family: inherit;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.ghost-btn {
-  background: #fff;
-  border: 1.5px solid #c3d2e3;
-  color: #3c5878;
-  border-radius: 999px;
-  padding: 8px 18px;
-  min-height: 48px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
 .primary-btn {
-  background: #4f7fb8;
-  border: none;
-  color: #fff;
   border-radius: 14px;
   padding: 13px 34px;
   min-height: 52px;
@@ -91,7 +56,7 @@ button {
 
 .ghost-btn:focus-visible,
 .primary-btn:focus-visible {
-  outline: 3px solid #6f9fd8;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -102,15 +67,15 @@ button {
 .zone-label {
   font-size: 15px;
   font-weight: 700;
-  color: #5b7290;
+  color: var(--muted);
   margin: 0 4px 8px;
 }
 
 .board {
   position: relative;
   height: 224px;
-  background: #f8fafc;
-  border: 1.5px solid #d9e1ec;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
   border-radius: 18px;
   direction: ltr;
   overflow: hidden;
@@ -122,14 +87,14 @@ button {
   right: 12px;
   bottom: 0;
   height: 14px;
-  background: #a9b6c8;
+  background: var(--border);
   border-radius: 7px 7px 0 0;
 }
 
 .peg {
   position: absolute;
   width: 16px;
-  background: #bcc7d7;
+  background: var(--border);
   border-radius: 8px;
   pointer-events: none;
 }
@@ -145,17 +110,17 @@ button {
 }
 
 .peg-zone.zone-selected {
-  background: rgba(110, 155, 210, 0.14);
-  box-shadow: inset 0 0 0 3px #6f9fd8;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 3px var(--accent);
 }
 
 .peg-zone:focus-visible {
-  outline: 3px solid #6f9fd8;
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
 
 .peg-zone.denied {
-  background: rgba(216, 116, 116, 0.10);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
   animation: tower-shake 0.3s ease;
 }
 
@@ -188,7 +153,7 @@ button {
 
 .ball.selected {
   transform: translateY(-7px);
-  box-shadow: 0 0 0 5px rgba(91, 127, 166, 0.30);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 @keyframes tower-shake {
@@ -199,7 +164,7 @@ button {
 
 .hint {
   text-align: center;
-  color: #52688a;
+  color: var(--muted);
   font-size: 15px;
   margin: 12px 8px 4px;
 }
@@ -208,9 +173,9 @@ button {
   display: block;
   width: fit-content;
   margin: 10px auto 0;
-  background: #e2f1e8;
-  border: 1px solid #b9dcc7;
-  color: #35704d;
+  background: color-mix(in srgb, var(--good) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--good) 30%, transparent);
+  color: var(--good);
   border-radius: 999px;
   padding: 8px 20px;
   font-size: 16px;
@@ -229,8 +194,8 @@ button {
 
 .level-panel {
   margin: 16px 0 8px;
-  background: #fff;
-  border: 1.5px solid #d9e1ec;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
   border-radius: 18px;
   padding: 20px;
   text-align: center;
@@ -239,13 +204,13 @@ button {
 .level-panel h2 {
   margin: 4px 0 10px;
   font-size: 23px;
-  color: #233850;
+  color: var(--text);
 }
 
 .level-panel p {
   margin: 6px 0;
   font-size: 17px;
-  color: #3c5878;
+  color: var(--muted);
 }
 
 .star-row {
@@ -260,80 +225,51 @@ button {
   height: 30px;
 }
 
-.end-panel {
-  margin: 18px 0 8px;
-  background: #fff;
-  border: 1.5px solid #d9e1ec;
-  border-radius: 18px;
-  padding: 20px;
-  text-align: center;
-}
-
-.end-panel h2 {
-  margin: 4px 0 10px;
-  font-size: 23px;
-  color: #233850;
-}
-
-.end-panel p {
-  margin: 6px 0;
-  font-size: 17px;
-  color: #3c5878;
-}
-
-.end-panel .primary-btn {
-  margin-top: 12px;
-}
-
 .game-explanation {
   margin: 22px 4px 0;
   font-size: 15px;
   line-height: 1.9;
-  color: #4a6180;
+  color: var(--muted);
   text-align: right;
 }
 
 .important {
-  color: #233850;
+  color: var(--text);
 }
 
 hr {
   border: none;
-  border-top: 1px solid #dde5ee;
+  border-top: 1px solid var(--border);
   margin: 18px 4px;
 }
 
 .source-note {
   font-size: 13px;
   line-height: 1.9;
-  color: #64798f;
+  color: var(--muted);
   text-align: right;
 }
 
-.source-note a {
-  color: #4f7fb8;
-}
-
-.play-map__row {
+.play-map .play-map__row {
   flex-wrap: nowrap;
 }
 
-.play-map__node {
+.play-map .play-map__node {
   width: 38px;
   height: 38px;
 }
 
-.play-map__node svg {
+.play-map .play-map__node svg {
   width: 20px;
   height: 20px;
 }
 
-.play-map__glyph-dot {
+.play-map .play-map__glyph-dot {
   width: 8px;
   height: 8px;
 }
 
-.play-map__trail {
+.play-map .play-map__trail {
   width: 16px;
 }
 
@@ -349,5 +285,5 @@ hr {
 .play-open__age {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #5A6B74;
+  color: var(--muted);
 }

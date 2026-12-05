@@ -1,40 +1,17 @@
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
+/* توکن‌های تکراری حذف شده‌اند؛ پوستهٔ sd-shell.css (لینک آخر) توکن‌های وندور را می‌دهد
+   و اینجا فقط نام‌های اضافیِ محلی به همان توکن‌ها ارجاع می‌شوند. */
 :root {
-  --bg: #F7F3EA;
-  --surface: #FFFDF8;
-  --surface-2: #F0ECE3;
-  --surface-3: #E8E4DB;
-  --border: #D0CABB;
-  --border-strong: #968B76;
-  --text: #171B20;
-  --text-2: #575F66;
-  --accent: #D89428;
-  --accent-soft: #F7E9CC;
-  --accent-strong: #96660A;
-  --ok: #3F9C5A;
-  --silhouette: #E3DCCB;
-  --guide: #B9AD97;
+  --surface-3: var(--surface-2);
+  --border-strong: var(--border);
+  --text-2: var(--muted);
+  --accent-strong: var(--accent);
+  --ok: var(--good);
+  --silhouette: color-mix(in srgb, var(--text) 12%, var(--surface));
+  --guide: var(--border);
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Vazirmatn", Tahoma, sans-serif;
-  line-height: 1.8;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .container {
@@ -91,7 +68,7 @@ hr {
 }
 
 .piece {
-  stroke: rgba(23, 27, 32, 0.35);
+  stroke: color-mix(in srgb, var(--text) 35%, transparent);
   stroke-width: 1.5;
   stroke-linejoin: round;
   cursor: grab;
@@ -157,14 +134,15 @@ hr {
   pointer-events: none;
 }
 
-.overlay {
+/* پردهٔ نیمه‌شفافِ روی بورد — با دو کلاس از پس‌زمینهٔ ماتِ پوسته (.overlay) خاص‌تر است */
+.board-wrap .overlay {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   direction: rtl;
-  background: rgba(247, 243, 234, 0.92);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   padding: 16px;
 }
 
@@ -179,7 +157,7 @@ hr {
   padding: 18px 22px;
   text-align: center;
   max-width: 320px;
-  box-shadow: 0 6px 24px rgba(23, 27, 32, 0.12);
+  box-shadow: var(--shadow);
 }
 
 .overlay-title {
@@ -201,6 +179,8 @@ hr {
   margin: 16px 0 8px;
 }
 
+/* رنگ/زمینه/حاشیهٔ .btn و .btn-primary را پوسته می‌دهد (اصلی: گرادیان وندور)؛
+   فقط اضافه‌های چیدمانی محلی اینجا می‌ماند. */
 .btn {
   min-height: 48px;
   min-width: 48px;
@@ -208,36 +188,8 @@ hr {
   font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
   border-radius: 10px;
   cursor: pointer;
-}
-
-.btn:active {
-  background: var(--surface-3);
-}
-
-.btn:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.btn-primary {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
-
-.btn-primary:active {
-  background: var(--accent);
-  color: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -248,27 +200,5 @@ hr {
   .btn,
   .piece {
     transition: none;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #191C22;
-    --surface: #22262E;
-    --surface-2: #2A2F38;
-    --surface-3: #333943;
-    --border: #737D8B;
-    --border-strong: #8892A0;
-    --text: #EEF1F4;
-    --text-2: #ADB4BE;
-    --accent: #E5A83B;
-    --accent-soft: #463620;
-    --accent-strong: #F0BA58;
-    --silhouette: #3A414C;
-    --guide: #6E7A8A;
-  }
-
-  .overlay {
-    background: rgba(25, 28, 34, 0.92);
   }
 }

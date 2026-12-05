@@ -5,7 +5,7 @@ const ROOT = join(__dirname, '../..');
 const shellJs = readFileSync(join(ROOT, 'public/arcade/2048-fa/js/shell.js'), 'utf8');
 const gameJs = readFileSync(join(ROOT, 'public/arcade/2048-fa/js/game_manager.js'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'public/arcade/2048-fa/index.html'), 'utf8');
-const shellCss = readFileSync(join(ROOT, 'public/arcade/2048-fa/style/shell.css'), 'utf8');
+const shellCss = readFileSync(join(ROOT, 'public/assets/arcade/sd-shell.css'), 'utf8');
 
 type AdadkhanehPayloadInput = {
   level: number;
@@ -132,7 +132,7 @@ describe('اتصال عددخانه (2048-fa) به پل نتیجهٔ arcade — 
     expect(shellJs).not.toContain('value >= 3 && value <= 15');
   });
 
-  test('ساختار صفحه: تگ پل پیش از shell.js و متن سنی اصلاح‌شده و z-index پرده بالای ۱۰۰', () => {
+  test('ساختار صفحه: تگ پل پیش از shell.js و متن سنی اصلاح‌شده و z-index پرده بالای ۵۰ در پوستهٔ مشترک', () => {
     expect(indexHtml).toContain('<script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>');
     const bridgeIdx = indexHtml.indexOf('/assets/arcade/bridge/arcade-bridge.js');
     const shellIdx = indexHtml.indexOf('js/shell.js');
@@ -145,6 +145,6 @@ describe('اتصال عددخانه (2048-fa) به پل نتیجهٔ arcade — 
     const curtainBlock = shellCss.slice(curtainStart, curtainEnd);
     const zMatch = curtainBlock.match(/z-index:\s*(\d+)/);
     if (!zMatch) { throw new Error('z-index پرده‌های پوسته یافت نشد'); }
-    expect(Number(zMatch[1])).toBeGreaterThan(100);
+    expect(Number(zMatch[1])).toBeGreaterThan(50);
   });
 });

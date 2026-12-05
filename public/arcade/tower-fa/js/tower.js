@@ -260,7 +260,7 @@
     }
     var sr = document.createElement("p");
     sr.className = "play-sr";
-    sr.textContent = "سطح " + faNum(Math.min(doneCount + 1, nodeCount)) + " از " + faNum(nodeCount);
+    sr.textContent = "مرحلهٔ " + faNum(Math.min(doneCount + 1, nodeCount)) + " از " + faNum(nodeCount);
     container.appendChild(cap);
     container.appendChild(row);
     container.appendChild(sr);
@@ -490,14 +490,14 @@
     }
     var total = session.levelMoves.reduce(function (a, b) { return a + b; }, 0);
     els.levelNote.textContent =
-      "حرکت‌های تو در این سطح: " + faNum(total) +
+      "حرکت‌های تو در این مرحله: " + faNum(total) +
       " — کمینهٔ ممکن: " + faNum(level.problems[0].min + level.problems[1].min);
     var doneCount = loadProgress();
     if (session.level + 1 > doneCount) {
       saveProgress(session.level + 1);
     }
     var bandOver = session.level + 1 >= bandSize;
-    els.nextBtn.textContent = bandOver ? "پایان" : "سطح بعد";
+    els.nextBtn.textContent = bandOver ? "پایان" : "ادامه";
     els.levelDonePanel.hidden = false;
     if (bandOver) {
       window.ArcadeBridge && window.ArcadeBridge.report(TowerCore.buildPayload({
@@ -531,13 +531,13 @@
 
   function updateBadges() {
     els.levelBadge.textContent =
-      "سطح " + faNum(session.level + 1) + " از " + faNum(bandSize);
+      "مرحلهٔ " + faNum(session.level + 1) + " از " + faNum(bandSize);
     els.problemBadge.textContent =
       "مسألهٔ " + faNum(session.prob + 1) + " از " +
       faNum(LEVELS[session.level].problems.length);
     els.movesBadge.textContent = "حرکت‌های تو: " + faNum(session.moves);
     els.hint.textContent =
-      "سطح «" + LEVELS[session.level].title + "» — توپِ بالای یک میله را لمس کن و بعد میلهٔ مقصد را.";
+      "مرحلهٔ «" + LEVELS[session.level].title + "» — توپِ بالای یک میله را لمس کن و بعد میلهٔ مقصد را.";
   }
 
   function loadProblem(levelIndex, probIndex) {

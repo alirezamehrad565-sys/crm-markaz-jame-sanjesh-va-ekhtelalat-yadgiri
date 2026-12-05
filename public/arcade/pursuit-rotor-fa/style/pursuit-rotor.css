@@ -1,34 +1,11 @@
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Vazirmatn Fallback';
-  src: local('Tahoma');
-  font-style: normal;
-  font-weight: 100 900;
-  size-adjust: 91.15%;
-  ascent-override: 112.49%;
-  descent-override: 58.92%;
-  line-gap-override: 0%;
-}
-
 :root {
   --font: 'Vazirmatn', 'Vazirmatn Fallback', 'Segoe UI', Tahoma, sans-serif;
-  --ink: #2c3040;
-  --ink-2: #6b7280;
-  --page-bg: #f6f4ef;
+  --ink: var(--text);
+  --ink-2: var(--muted);
+  --page-bg: var(--bg);
   --board-bg: #18223f;
   --board-edge: rgba(255, 255, 255, 0.08);
   --card-bg: #ffffff;
-  --accent: #2f9e8f;
-  --amber: #EDB34F;
-  --navy: #1D3557;
-  --lock: #A9B4AC;
-  --line: rgba(44, 48, 64, 0.14);
 }
 
 * {
@@ -75,14 +52,14 @@ body {
 .play-card {
   width: min(480px, 100%);
   background: var(--card-bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 24px;
   padding: clamp(16px, 4vmin, 30px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(10px, 2.4vmin, 18px);
-  box-shadow: 0 10px 26px rgba(24, 34, 63, 0.10);
+  box-shadow: var(--shadow);
 }
 
 .play-hero {
@@ -100,17 +77,6 @@ body {
   font-size: clamp(14px, 2.4vmin, 17px);
   color: var(--ink-2);
   margin: 0;
-}
-
-.play-kicker {
-  display: inline-block;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--navy);
-  background: #e9f2ef;
-  border-radius: 999px;
-  padding: 6px 18px;
 }
 
 .play-map {
@@ -150,20 +116,19 @@ body {
 }
 
 .play-map__node--done {
-  background: var(--amber);
-  border: 3px solid var(--navy);
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
 }
 
 .play-map__node--done svg path {
   fill: #FFFFFF;
-  stroke: var(--navy);
   stroke-width: 1.4;
 }
 
 .play-map__node--cur {
   background: var(--accent);
-  border: 3px solid var(--navy);
-  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .play-map__node--cur svg path {
@@ -174,7 +139,7 @@ body {
 
 .play-map__node--lock {
   background: var(--card-bg);
-  border: 3px dashed var(--lock);
+  border: 3px dashed var(--border);
 }
 
 .play-map__node--lock svg {
@@ -186,13 +151,13 @@ body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(29, 53, 87, 0.30);
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
 }
 
 .play-map__trail {
   width: 16px;
   height: 4px;
-  border-top: 4px dotted var(--lock);
+  border-top: 4px dotted var(--border);
 }
 
 .play-sr {
@@ -234,7 +199,7 @@ body {
 }
 
 .big-button:focus-visible {
-  outline: 3px solid var(--navy);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -247,21 +212,12 @@ body {
 .play-star {
   width: clamp(44px, 9vmin, 60px);
   height: clamp(44px, 9vmin, 60px);
-  fill: rgba(44, 48, 64, 0.12);
-  stroke: var(--line);
-  stroke-width: 1;
-}
-
-.play-star.is-filled {
-  fill: var(--amber);
-  stroke: var(--navy);
 }
 
 .play-unlock {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: var(--accent);
 }
 
 .round-label {
@@ -278,7 +234,7 @@ body {
   background: var(--board-bg);
   border-radius: 24px;
   padding: 12px;
-  box-shadow: 0 10px 26px rgba(24, 34, 63, 0.22), inset 0 0 0 1px var(--board-edge);
+  box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--board-edge);
 }
 
 #rotor-canvas {
@@ -334,7 +290,7 @@ body {
 
 hr {
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   margin: 24px 0;
 }
 
@@ -386,8 +342,8 @@ hr {
   }
 
   @keyframes pr-map-pulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
-    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
   }
 
   @keyframes pr-star-pop {

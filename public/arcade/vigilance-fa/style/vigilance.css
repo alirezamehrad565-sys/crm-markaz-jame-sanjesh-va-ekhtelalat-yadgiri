@@ -1,34 +1,5 @@
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Vazirmatn Fallback";
-  src: local("Tahoma");
-  font-weight: 100 900;
-  font-style: normal;
-  size-adjust: 91.15%;
-  ascent-override: 112.49%;
-  descent-override: 58.92%;
-  line-gap-override: 0%;
-}
-
 :root {
-  --vg-bg: #fbf7ef;
-  --vg-ink: #35313e;
-  --vg-ink-soft: #6e6880;
-  --vg-panel: #ffffff;
-  --vg-line: #e8e1d4;
-  --vg-btn: #7fb5a0;
-  --vg-btn-ink: #21372e;
   --vg-card-size: clamp(150px, 38vmin, 230px);
-  --pm-amber: #EDB34F;
-  --pm-teal: #2F9E8F;
-  --pm-navy: #1D3557;
-  --pm-lock: #A9B4AC;
 }
 
 * { box-sizing: border-box; }
@@ -38,9 +9,8 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--vg-bg);
-  color: var(--vg-ink);
-  font-family: "Vazirmatn", "Vazirmatn Fallback", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -65,12 +35,12 @@ body {
 
 .vg-panel {
   width: 100%;
-  background: var(--vg-panel);
-  border: 1px solid var(--vg-line);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 28px;
   padding: 26px 22px;
   text-align: center;
-  box-shadow: 0 10px 26px rgba(53, 49, 62, 0.07);
+  box-shadow: var(--shadow);
 }
 
 .vg-hero {
@@ -84,35 +54,28 @@ body {
   margin: 0;
   font-size: clamp(30px, 7vw, 42px);
   font-weight: 800;
-  letter-spacing: 0.01em;
 }
 
 .vg-sub {
   margin: 6px 0 0;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
   font-size: clamp(15px, 3.4vw, 18px);
 }
 
 .vg-kicker {
   display: inline-block;
   margin: 12px 0 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--pm-navy);
-  background: #F7E9CC;
-  border-radius: 999px;
-  padding: 6px 18px;
 }
 
 .vg-foot p {
   font-size: 13.5px;
   line-height: 2;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
   margin: 8px 4px 0;
 }
 
 .vg-foot a {
-  color: var(--vg-ink);
+  color: var(--text);
 }
 
 .vg-demo {
@@ -137,12 +100,12 @@ body {
   place-items: center;
   font-size: 44px;
   font-weight: 700;
-  color: #4b4560;
+  color: var(--text);
 }
 
 .vg-demo-label {
   font-size: 14px;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .play-map {
@@ -156,7 +119,7 @@ body {
 .play-map__cap {
   margin: 0;
   font-size: 13px;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .play-map__row {
@@ -182,34 +145,6 @@ body {
   height: 24px;
 }
 
-.play-map__node--done {
-  background: var(--pm-amber);
-  border: 3px solid var(--pm-navy);
-}
-
-.play-map__node--done svg path {
-  fill: #FFFFFF;
-  stroke: var(--pm-navy);
-  stroke-width: 1.4;
-}
-
-.play-map__node--cur {
-  background: var(--pm-teal);
-  border: 3px solid var(--pm-navy);
-  box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25);
-}
-
-.play-map__node--cur svg path {
-  fill: none;
-  stroke: #FFFFFF;
-  stroke-width: 1.8;
-}
-
-.play-map__node--lock {
-  background: var(--vg-panel);
-  border: 3px dashed var(--pm-lock);
-}
-
 .play-map__node--lock svg {
   display: none;
 }
@@ -219,13 +154,7 @@ body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(29, 53, 87, 0.30);
-}
-
-.play-map__trail {
-  width: 16px;
-  height: 4px;
-  border-top: 4px dotted var(--pm-lock);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 .vg-sr {
@@ -248,38 +177,31 @@ body {
 
 .vg-guide strong {
   font-weight: 800;
-  color: var(--vg-btn-ink);
+  color: var(--text);
 }
 
 .vg-dose {
   margin: 10px 0 0;
   font-size: clamp(15px, 3.6vw, 18px);
   line-height: 1.9;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .vg-age {
   margin: 8px 0 0;
   font-size: 13px;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .vg-btn {
-  display: inline-block;
+  margin-top: 14px;
+}
+
+/* ظاهر پوسته حفظ می‌شود؛ هدف‌گیر بزرگ کودک بازگردانده می‌شود */
+.vg-panel .vg-btn {
   min-height: 84px;
   min-width: 220px;
-  padding: 16px 44px;
-  margin-top: 14px;
-  border: none;
-  border-radius: 999px;
-  background: var(--vg-btn);
-  color: var(--vg-btn-ink);
-  font-family: inherit;
-  font-size: 24px;
-  font-weight: 700;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 120ms ease;
+  font-size: 1.5rem;
 }
 
 .vg-btn:active {
@@ -289,7 +211,7 @@ body {
 .vg-round {
   margin: 2px 0 0;
   font-size: 15px;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .vg-stage {
@@ -311,10 +233,17 @@ body {
   font-family: inherit;
   font-size: clamp(64px, 16vmin, 110px);
   font-weight: 700;
-  color: #4b4560;
-  box-shadow: 0 12px 30px rgba(53, 49, 62, 0.14), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
+  color: var(--text);
+  box-shadow: var(--shadow-lift), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
   opacity: 1;
   transition: opacity 60ms linear, transform 150ms ease, box-shadow 150ms ease;
+}
+
+/* کارت محرّک دایره‌ای می‌ماند — بازپس‌گیری از پوستهٔ کارت مربعی */
+.vg-stage .vg-card {
+  border-radius: 50%;
+  border: none;
+  box-shadow: var(--shadow-lift);
 }
 
 .vg-card[data-d="3"] {
@@ -327,7 +256,7 @@ body {
 
 .vg-card.is-pulse {
   transform: scale(1.06);
-  box-shadow: 0 16px 40px rgba(53, 49, 62, 0.20), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
+  box-shadow: var(--shadow-lift), inset 0 -8px 0 rgba(53, 49, 62, 0.06);
 }
 
 .vg-card[data-d="1"], .vg-demo-card[data-d="1"] { background: #ffd8c9; }
@@ -343,7 +272,7 @@ body {
 .vg-hint {
   margin: 6px 0 0;
   font-size: 15px;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .vg-panel h2 {
@@ -356,7 +285,7 @@ body {
   margin: 0 0 6px;
   font-size: clamp(16px, 3.6vw, 19px);
   line-height: 1.9;
-  color: var(--vg-ink-soft);
+  color: var(--muted);
 }
 
 .vg-end-stars {
@@ -369,28 +298,19 @@ body {
 .vg-star {
   width: clamp(44px, 9vmin, 60px);
   height: clamp(44px, 9vmin, 60px);
-  fill: #f0ece3;
-  stroke: var(--vg-line);
-  stroke-width: 1;
-}
-
-.vg-star.is-filled {
-  fill: var(--pm-amber);
-  stroke: var(--pm-navy);
 }
 
 .vg-end-msg {
   margin: 4px 0 0;
   font-size: clamp(16px, 4vw, 20px);
   line-height: 1.9;
-  color: var(--vg-ink);
+  color: var(--text);
 }
 
 .vg-end-unlock {
   margin: 8px 0 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--pm-teal);
 }
 
 @media (min-width: 700px) and (orientation: landscape) {
@@ -447,13 +367,22 @@ body {
   }
 
   @keyframes vg-map-pulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(47, 158, 143, 0.25); }
-    50% { box-shadow: 0 0 0 8px rgba(47, 158, 143, 0.12); }
+    0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); }
   }
 
   @keyframes vg-star-pop {
     0% { transform: scale(0.4); }
     70% { transform: scale(1.15); }
     100% { transform: scale(1); }
+  }
+}
+
+/* متنِ روی کارت‌های پاستلی در حالت تیره — پس‌زمینهٔ پاستلی محتواست و ثابت می‌ماند،
+   پس جوهرش باید تیره بماند وگرنه var(--text) روشن و ناخوانا می‌شود */
+@media (prefers-color-scheme: dark) {
+  .vg-card,
+  .vg-demo-card {
+    color: #1b1d2a;
   }
 }

@@ -1,0 +1,483 @@
+/*
+  sd-shell.css — پوستهٔ مشترک تمرین‌های آرکید با زبان طراحی اپ وندور سیناپس‌دوجو
+  ==========================================================================
+  مرز تغییر (موج هم‌سازی UI — سند: docs/games/design/SD-UI-HARMONIZATION.fa.md):
+    · فقط لایهٔ نمایش؛ هیچ منطق بازی، پل arcade یا داده‌ای دست نمی‌خورد.
+    · نام کلاس‌ها ثابت می‌ماند؛ فقط سبکِ همان کلاس‌ها با توکن‌های وندور بازنویسی می‌شود.
+    · ترتیب لینک: CSS خودِ بازی اول، این پوسته آخر — تا در تساوی خاصیت، زبان وندور برنده شود.
+    · توکن‌ها کپی عینی از nav-BMBFF7NN.css اپ وندور (روشن + تیره).
+    · مالک موج: این فایل در دور اجرا برای عامل‌ها منجمد است؛ فقط ناظر ادغام ویرایشش می‌کند.
+*/
+
+/* ---------- ۱) فونت وزیرمتن — همان الگوی sd-fa-font.css، هم‌مبدأ ---------- */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/vazirmatn-fa-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/vazirmatn-fa-bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2-variations');
+}
+
+/* ---------- ۲) توکن‌های وندور ---------- */
+:root {
+  /* روشن */
+  --bg: #f4f5fb;
+  --surface: #fff;
+  --surface-2: #eef0f8;
+  --text: #1b1d2a;
+  --muted: #6b6f85;
+  --border: #e1e3ef;
+  --accent: #5b5bf0;
+  --accent-2: #14b8a6;
+  --accent-soft: #e7e7fd;
+  --good: #16a34a;
+  --bad: #e5484d;
+  --c-red: #e5484d;
+  --c-blue: #3b82f6;
+  --c-green: #16a34a;
+  --c-yellow: #d4a106;
+  --shadow: 0 6px 24px #1b1d2a14;
+  --shadow-lift: 0 12px 32px #1b1d2a1f;
+  --radius: 18px;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --focus-ring: color-mix(in srgb, var(--accent) 70%, transparent);
+  /* پالت اطلس آیکون‌ها (sd-fa-ui.js) — تنها رنگ‌های تزئینی مجاز */
+  --sd-ico-a: #E4AA46;
+  --sd-ico-b: #63B37F;
+  --sd-ico-r: #D96C6C;
+  --sd-ico-p: #9B7EDE;
+  --sd-ico-t: #438C89;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11121a;
+    --surface: #1b1d29;
+    --surface-2: #252838;
+    --text: #eceef8;
+    --muted: #9599b3;
+    --border: #2e3144;
+    --accent: #8b8bff;
+    --accent-2: #2dd4bf;
+    --accent-soft: #2a2b4d;
+    --c-yellow: #facc15;
+    --shadow: 0 6px 24px #00000059;
+    --shadow-lift: 0 12px 32px #00000073;
+  }
+}
+
+/* ---------- ۳) قواعد پایه ---------- */
+html, html body,
+html button, html input, html select, html textarea {
+  font-family: 'Vazirmatn', Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+html button { cursor: pointer; }
+
+/* ---------- ۴) صفحه‌ها و کارت‌ها ---------- */
+.play-open, .play-finish,
+.screen, .screen--card,
+.overlay,
+.vg-panel.vg-open {
+  background: var(--bg);
+}
+.overlay[hidden] {
+  display: none;
+}
+.play-open__card, .play-finish__card,
+.play-card,
+.panel, .overlay-card,
+.vg-card, .vg-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- ۵) دکمه‌ها ---------- */
+.big-button,
+.btn, .btn-primary, .primary-btn,
+.play-open__btn, .play-finish__again,
+.vg-btn, .panel-action,
+.respond-btn, .start-btn, .finish-btn {
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 26px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: transform 80ms var(--ease-out), filter .15s var(--ease-out), box-shadow .15s var(--ease-out);
+  touch-action: manipulation;
+  text-decoration: none;
+}
+.big-button, .btn.primary, .btn-primary, .primary-btn,
+.play-open__btn, .play-finish__again,
+.vg-btn, .panel-action,
+.respond-btn, .start-btn, .finish-btn {
+  background: linear-gradient(135deg, var(--accent), #7c5cf0);
+  color: #fff;
+  border-color: transparent;
+  font-weight: 800;
+}
+.ghost-btn {
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: transform 80ms var(--ease-out), filter .15s var(--ease-out);
+  touch-action: manipulation;
+  text-decoration: none;
+}
+.big-button:not(:disabled):hover,
+.btn.primary:not(:disabled):hover, .btn-primary:not(:disabled):hover,
+.primary-btn:not(:disabled):hover,
+.play-open__btn:not(:disabled):hover, .play-finish__again:not(:disabled):hover,
+.vg-btn:not(:disabled):hover, .panel-action:not(:disabled):hover,
+.respond-btn:not(:disabled):hover, .start-btn:not(:disabled):hover, .finish-btn:not(:disabled):hover {
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+  transform: translateY(-1px);
+}
+.big-button:active, .btn:active, .btn-primary:active, .primary-btn:active,
+.play-open__btn:active, .play-finish__again:active,
+.vg-btn:active, .panel-action:active,
+.respond-btn:active, .start-btn:active, .finish-btn:active,
+.ghost-btn:active {
+  transform: scale(.97);
+}
+.big-button:disabled, .btn:disabled, .btn-primary:disabled, .primary-btn:disabled,
+.play-open__btn:disabled, .play-finish__again:disabled,
+.vg-btn:disabled, .panel-action:disabled,
+.respond-btn:disabled, .start-btn:disabled, .finish-btn:disabled,
+.ghost-btn:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.big-button:focus-visible, .btn:focus-visible, .btn-primary:focus-visible,
+.primary-btn:focus-visible, .ghost-btn:focus-visible,
+.play-open__btn:focus-visible, .play-finish__again:focus-visible,
+.vg-btn:focus-visible, .panel-action:focus-visible,
+.respond-btn:focus-visible, .start-btn:focus-visible, .finish-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- ۶) چیپ / نشانگر / kicker ---------- */
+.play-kicker, .open-kicker, .chip, .vg-kicker, .badge, .play-open__kicker {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: .75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* چیپ‌های «عددخوانِ» HUD/وضعیت — خوانایی کودک: کمی بزرگ‌تر از چیپ تزئینی */
+.status .chip, .hud .badge {
+  font-size: .875rem;
+  padding: 4px 14px;
+}
+
+/* ---------- ۷) عنوان‌ها و متن‌ها ---------- */
+.game-title, .open-title, .play-open__title, .play-finish__title, .play-title,
+.panel-title, .overlay-title,
+.title, .vg-title {
+  color: var(--text);
+  font-weight: 800;
+}
+.subtitle { color: var(--muted); font-weight: 700; }
+.game-intro, .panel-text, .open-hint, .play-open__hint, .play-hint,
+.hint, .note, .status, .learn-hint, .board-hint, .overlay-text,
+.vg-hint, .vg-sub, .open-band, .vg-break-text {
+  color: var(--muted);
+  line-height: 1.9;
+}
+.play-age, .vg-age, .play-open__age {
+  color: var(--muted);
+}
+.panel-lead, .status-line, .device-best, .best-line, .summary-best {
+  color: var(--muted);
+}
+.game-explanation { color: var(--muted); }
+.important { color: var(--accent); font-weight: 800; }
+
+/* ---------- ۸) ستاره‌ها ---------- */
+/* سه‌تایی‌های خالی/پر — وضعیت خالی پیش‌فرض است؛ JS کلاس is-filled می‌گذارد */
+.play-stars .play-star,
+.play-finish__stars .play-finish__star,
+.vg-end-stars .vg-star {
+  fill: var(--surface-2);
+  stroke: var(--border);
+}
+.play-stars .play-star.is-filled,
+.play-finish__stars .play-finish__star.is-filled,
+.vg-end-stars .vg-star.is-filled {
+  fill: var(--sd-ico-a);
+  stroke: none;
+}
+/* ستاره‌های همیشه‌طلایی (بدون وضعیت خالی) */
+.finish-stars .star path,
+.play-finish__stars > svg path,
+.star-row svg path {
+  fill: var(--sd-ico-a);
+  stroke: none;
+}
+
+/* ---------- ۹) نقشهٔ مراحل — رنگ‌گذاری وضعیت‌ها ---------- */
+.play-map__node--done {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+}
+.play-map__node--cur {
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.play-map__node--lock {
+  background: var(--surface);
+  border: 2px dashed var(--border);
+}
+.play-map__node--lock svg { display: none; }
+.play-map__node svg path { stroke: none; }
+.play-map__node--done svg path { fill: var(--accent); }
+.play-map__node--cur svg path { fill: #fff; }
+.play-map__cap { color: var(--muted); }
+
+/* وضعیت‌های نقطهٔ نقشهٔ خانوادهٔ map-dot (حافظه/ن‌پشت) */
+.map-dot--done {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.map-dot--cur {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.map-dot--lock {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+/* ---------- ۱۰) پایان و بازگشایی — پیام‌ها ---------- */
+.play-unlock, .play-finish__unlock, .vg-end-unlock {
+  color: var(--good);
+  font-weight: 700;
+}
+
+/* ---------- ۱۱) متن فقط-صفحه‌خوان ---------- */
+.play-sr, .dots-sr, .vg-sr, .map-sr, .play-map__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- ۱۲) یادداشت منبع و لینک‌ها ---------- */
+.source-note { color: var(--muted); }
+.source-note a { color: var(--accent); }
+
+/* ---------- ۱۳) آیکون برداری هم‌مقیاس با متن (اطلس وندور) ---------- */
+.sd-ico {
+  display: inline-flex;
+  width: 1.12em;
+  height: 1.12em;
+  vertical-align: -0.2em;
+  pointer-events: none;
+  flex: none;
+}
+.sd-ico svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- ۱۴) چیده‌ماندن پرده‌ها (بازپس‌گیری چیدمان از پوستهٔ قدیمی) ---------- */
+.play-open, .play-finish {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  direction: rtl;
+  overflow-y: auto;
+}
+.play-open[hidden],
+.play-finish[hidden] {
+  display: none;
+}
+.play-open__card, .play-finish__card {
+  max-width: 420px;
+  width: 100%;
+  padding: 26px 22px 24px;
+  text-align: center;
+  color: var(--text);
+  margin: auto;
+}
+.play-open__hero, .play-finish__hero {
+  position: relative;
+  width: clamp(110px, 24vmin, 150px);
+  margin: 0 auto 6px;
+}
+.play-open__hero svg, .play-finish__hero svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  z-index: 1;
+}
+.play-hero__halo {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  opacity: .45;
+  z-index: 0;
+}
+.play-open__kicker {
+  display: inline-block;
+  padding: 6px 18px;
+  font-size: .875rem;
+  font-weight: 700;
+  margin: 6px 0 4px;
+}
+.play-open__title {
+  font-size: 1.625rem;
+  margin: 6px 0 2px;
+}
+.play-open__hint {
+  font-size: .9375rem;
+  margin: 6px 4px 14px;
+}
+.play-open__btn, .play-finish__again {
+  min-width: 120px;
+  margin-top: 10px;
+}
+.play-finish__stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+.play-finish__stars svg {
+  width: 44px;
+  height: 44px;
+}
+.play-finish__msg {
+  font-size: 1.0625rem;
+  line-height: 1.9;
+  margin: 8px 4px 6px;
+}
+.play-map { margin: 14px 0 4px; }
+.play-map__cap {
+  font-size: .8125rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.play-map__row {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.play-map__trail {
+  width: 22px;
+  height: 4px;
+  background-image: repeating-linear-gradient(to left, var(--border) 0 6px, transparent 6px 12px);
+  border-radius: 2px;
+  flex: none;
+}
+.play-map__node {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+}
+.play-map__node svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.play-map__glyph-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .play-open__card, .play-finish__card {
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    text-align: right;
+    padding: 26px 30px;
+  }
+  .play-open__body, .play-finish__body {
+    flex: 1;
+    min-width: 0;
+  }
+  .play-open__hero, .play-finish__hero {
+    flex: none;
+    margin: 0;
+  }
+}
+
+/* ---------- ۱۵) حرکت کاهش‌یافته ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .big-button, .btn, .btn-primary, .primary-btn, .ghost-btn,
+  .play-open__btn, .play-finish__again, .vg-btn, .panel-action,
+  .respond-btn, .start-btn, .finish-btn,
+  .play-open, .play-finish, .play-map__node, .map-dot,
+  .screen, .overlay, .vg-panel, .vg-card, .play-card, .panel, .overlay-card {
+    transition: none;
+    animation: none;
+  }
+}
