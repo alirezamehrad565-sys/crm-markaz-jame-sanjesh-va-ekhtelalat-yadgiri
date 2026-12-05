@@ -29787,104 +29787,7 @@ function renderPreviewPage(state, token) {
 }
 __name(renderPreviewPage, "renderPreviewPage");
 
-// src/domain/games/routes.ts
-var MetricSchema = external_exports.object({
-  id: external_exports.string().trim().min(3).max(64),
-  title_fa: external_exports.string().trim().min(1).max(120),
-  unit: external_exports.enum(["percent", "count", "ms", "score"]),
-  higher_is_better: external_exports.boolean(),
-  source: external_exports.enum(["auto", "human"]),
-  formula: external_exports.enum([
-    "accuracy",
-    "numline_error",
-    "median_rt",
-    "commission",
-    "omission",
-    "correct_go_pct",
-    "correct_nogo_pct",
-    "commission_pct",
-    "omission_pct",
-    "none"
-  ])
-});
-var GoalSchema = external_exports.object({
-  id: external_exports.string().trim().min(3).max(64),
-  title_fa: external_exports.string().trim().min(1).max(120),
-  package_id: external_exports.string().trim().min(2).max(64),
-  metric_id: external_exports.string().trim().min(3).max(64),
-  age_min: external_exports.number().int().min(2).max(25).nullable().optional(),
-  age_max: external_exports.number().int().min(2).max(25).nullable().optional()
-});
-var PackageSchema = external_exports.object({
-  package_id: external_exports.string().trim().min(2).max(64),
-  version: external_exports.string().trim().regex(/^\d+\.\d+\.\d+$/, "\u0646\u0633\u062E\u0647 semver"),
-  title_fa: external_exports.string().trim().min(1).max(160),
-  evidence_level: external_exports.enum(["A", "B", "C"]),
-  dose: external_exports.object({
-    days_per_week: external_exports.number().int().min(1).max(7),
-    minutes: external_exports.number().int().min(1).max(120),
-    max_missions_per_day: external_exports.number().int().min(1).max(10),
-    min_weeks: external_exports.number().int().min(1).max(52)
-  }),
-  body: external_exports.record(external_exports.string(), external_exports.unknown())
-});
-var PrescriptionSchema = external_exports.object({
-  child_id: external_exports.string().min(1),
-  package_id: external_exports.string().trim().min(2).max(64),
-  package_version: external_exports.string().trim().regex(/^\d+\.\d+\.\d+$/),
-  goal_id: external_exports.string().trim().min(3).max(64),
-  pathway_id: external_exports.string().nullable().optional(),
-  dose_override: external_exports.record(external_exports.string(), external_exports.unknown()).nullable().optional(),
-  suggested_by: external_exports.enum(["recommender", "therapist"]).optional()
-});
-var PrescriptionStatusSchema = external_exports.object({ action: external_exports.enum(["pause", "resume", "stop", "complete"]) });
-var MissionSchema = external_exports.object({
-  prescription_id: external_exports.string().min(1),
-  mission_ref: external_exports.string().trim().min(1).max(64),
-  scheduled_for: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E YYYY-MM-DD")
-});
-var PublishSchema = external_exports.object({ reviewed_by: external_exports.string().nullable().optional() });
-var FinishSchema = external_exports.object({
-  session_evidence: external_exports.object({
-    pause_count: external_exports.number().min(0).max(1e3).nullable().optional(),
-    pause_total_ms: external_exports.number().min(0).max(36e5).nullable().optional()
-  }).nullable().optional()
-});
-var AttemptSchema = external_exports.object({
-  item_id: external_exports.string().trim().min(1).max(64),
-  response: external_exports.unknown().optional(),
-  rt_ms: external_exports.number().min(0).max(12e4).nullable().optional(),
-  idem_key: external_exports.string().trim().min(8).max(100)
-});
-var PreviewSchema = external_exports.object({
-  package_id: external_exports.string().trim().min(2).max(64),
-  version: external_exports.string().trim().min(1).max(40)
-});
-var PreviewFeedbackSchema = external_exports.object({
-  item_id: external_exports.string().trim().min(1).max(64),
-  response: external_exports.unknown().optional(),
-  rt_ms: external_exports.number().min(0).max(12e4).nullable().optional()
-});
-var SessionSummaryRequestSchema = external_exports.object({
-  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(4).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
-  persist: external_exports.boolean().optional()
-});
-var SESSION_SLOT_INDEX = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
-var SessionSlotSchema = external_exports.union([external_exports.number().int().min(0).max(2), external_exports.enum(["warmup", "main", "closing", "closer", "close"])]).transform((v) => typeof v === "number" ? v : SESSION_SLOT_INDEX[v]);
-var SessionRefSchema = external_exports.string().trim().min(1).max(64);
-var SessionLinkItemSchema = external_exports.object({
-  // nullish: UI می‌تواند mission_ref را صریح null بفرستد (فعالیت بدون مأموریت تکی) — هم‌تراز با نرمال‌ساز دو-سر
-  ref: SessionRefSchema.nullish(),
-  mission_ref: SessionRefSchema.nullish(),
-  slot: SessionSlotSchema,
-  order: external_exports.number().int().min(0).max(3)
-});
-function sessionItemRefOf(v) {
-  return (v.ref ?? v.mission_ref ?? "").trim();
-}
-__name(sessionItemRefOf, "sessionItemRefOf");
-var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
-var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
+// src/domain/games/arcade-schema.ts
 var ArcadeResultMetricsSchema = external_exports.object({
   // ترمز (stop-signal-fa) — معنا و دامنهٔ هیچ کلید موجودی عوض نمی‌شود
   ssrt_ms: external_exports.number().int().nullable(),
@@ -30623,6 +30526,105 @@ var ArcadeResultReportSchema = external_exports.object({
   }
   return v;
 });
+
+// src/domain/games/routes.ts
+var MetricSchema = external_exports.object({
+  id: external_exports.string().trim().min(3).max(64),
+  title_fa: external_exports.string().trim().min(1).max(120),
+  unit: external_exports.enum(["percent", "count", "ms", "score"]),
+  higher_is_better: external_exports.boolean(),
+  source: external_exports.enum(["auto", "human"]),
+  formula: external_exports.enum([
+    "accuracy",
+    "numline_error",
+    "median_rt",
+    "commission",
+    "omission",
+    "correct_go_pct",
+    "correct_nogo_pct",
+    "commission_pct",
+    "omission_pct",
+    "none"
+  ])
+});
+var GoalSchema = external_exports.object({
+  id: external_exports.string().trim().min(3).max(64),
+  title_fa: external_exports.string().trim().min(1).max(120),
+  package_id: external_exports.string().trim().min(2).max(64),
+  metric_id: external_exports.string().trim().min(3).max(64),
+  age_min: external_exports.number().int().min(2).max(25).nullable().optional(),
+  age_max: external_exports.number().int().min(2).max(25).nullable().optional()
+});
+var PackageSchema = external_exports.object({
+  package_id: external_exports.string().trim().min(2).max(64),
+  version: external_exports.string().trim().regex(/^\d+\.\d+\.\d+$/, "\u0646\u0633\u062E\u0647 semver"),
+  title_fa: external_exports.string().trim().min(1).max(160),
+  evidence_level: external_exports.enum(["A", "B", "C"]),
+  dose: external_exports.object({
+    days_per_week: external_exports.number().int().min(1).max(7),
+    minutes: external_exports.number().int().min(1).max(120),
+    max_missions_per_day: external_exports.number().int().min(1).max(10),
+    min_weeks: external_exports.number().int().min(1).max(52)
+  }),
+  body: external_exports.record(external_exports.string(), external_exports.unknown())
+});
+var PrescriptionSchema = external_exports.object({
+  child_id: external_exports.string().min(1),
+  package_id: external_exports.string().trim().min(2).max(64),
+  package_version: external_exports.string().trim().regex(/^\d+\.\d+\.\d+$/),
+  goal_id: external_exports.string().trim().min(3).max(64),
+  pathway_id: external_exports.string().nullable().optional(),
+  dose_override: external_exports.record(external_exports.string(), external_exports.unknown()).nullable().optional(),
+  suggested_by: external_exports.enum(["recommender", "therapist"]).optional()
+});
+var PrescriptionStatusSchema = external_exports.object({ action: external_exports.enum(["pause", "resume", "stop", "complete"]) });
+var MissionSchema = external_exports.object({
+  prescription_id: external_exports.string().min(1),
+  mission_ref: external_exports.string().trim().min(1).max(64),
+  scheduled_for: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E YYYY-MM-DD")
+});
+var PublishSchema = external_exports.object({ reviewed_by: external_exports.string().nullable().optional() });
+var FinishSchema = external_exports.object({
+  session_evidence: external_exports.object({
+    pause_count: external_exports.number().min(0).max(1e3).nullable().optional(),
+    pause_total_ms: external_exports.number().min(0).max(36e5).nullable().optional()
+  }).nullable().optional()
+});
+var AttemptSchema = external_exports.object({
+  item_id: external_exports.string().trim().min(1).max(64),
+  response: external_exports.unknown().optional(),
+  rt_ms: external_exports.number().min(0).max(12e4).nullable().optional(),
+  idem_key: external_exports.string().trim().min(8).max(100)
+});
+var PreviewSchema = external_exports.object({
+  package_id: external_exports.string().trim().min(2).max(64),
+  version: external_exports.string().trim().min(1).max(40)
+});
+var PreviewFeedbackSchema = external_exports.object({
+  item_id: external_exports.string().trim().min(1).max(64),
+  response: external_exports.unknown().optional(),
+  rt_ms: external_exports.number().min(0).max(12e4).nullable().optional()
+});
+var SessionSummaryRequestSchema = external_exports.object({
+  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(4).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
+  persist: external_exports.boolean().optional()
+});
+var SESSION_SLOT_INDEX = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
+var SessionSlotSchema = external_exports.union([external_exports.number().int().min(0).max(2), external_exports.enum(["warmup", "main", "closing", "closer", "close"])]).transform((v) => typeof v === "number" ? v : SESSION_SLOT_INDEX[v]);
+var SessionRefSchema = external_exports.string().trim().min(1).max(64);
+var SessionLinkItemSchema = external_exports.object({
+  // nullish: UI می‌تواند mission_ref را صریح null بفرستد (فعالیت بدون مأموریت تکی) — هم‌تراز با نرمال‌ساز دو-سر
+  ref: SessionRefSchema.nullish(),
+  mission_ref: SessionRefSchema.nullish(),
+  slot: SessionSlotSchema,
+  order: external_exports.number().int().min(0).max(3)
+});
+function sessionItemRefOf(v) {
+  return (v.ref ?? v.mission_ref ?? "").trim();
+}
+__name(sessionItemRefOf, "sessionItemRefOf");
+var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
+var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
 var SessionLinkCreateSchema = external_exports.object({
   child_id: external_exports.string().trim().min(1).max(64),
   items: external_exports.array(SessionLinkItemSchema).min(2).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
