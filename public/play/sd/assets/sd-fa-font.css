@@ -17,6 +17,16 @@
   font-display: swap;
   src: url('/assets/fonts/vazirmatn-fa-bold.woff2') format('woff2');
 }
+/* نسخهٔ متغیر: همهٔ وزن‌های ۱۰۰ تا ۹۰۰ واقعی (تیترهای ۸۰۰/۹۰۰ اپ بدون faux-bold).
+   مرورگرهای جدید آخرین face منطبق را برمی‌گزینند؛ مرورگرهای قدیمی که
+   «font-weight: 100 900» را نمی‌شناسند روی دو face ثابت بالا می‌مانند. */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2-variations');
+}
 /* اولویتِ انتخابگرها بالاتر از قواعد خودِ اپ است (body و button در nav-BMBFF7NN.css)
   تا ترتیبِ بارگذاری شیوه‌نامه‌ها نتیجه را عوض نکند؛ fallbackهای اصلی اپ حفظ شده‌اند. */
 html,
@@ -26,4 +36,20 @@ html input,
 html select,
 html textarea {
   font-family: 'Vazirmatn', Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* آیکون برداری جایگزین ایموجی (sd-fa-ui.js) — هم‌مقیاس با متنِ هر عنصر */
+.sd-ico {
+  display: inline-flex;
+  width: 1.12em;
+  height: 1.12em;
+  vertical-align: -0.2em;
+  pointer-events: none;
+  flex: none;
+}
+.sd-ico svg { width: 100%; height: 100%; display: block; }
+.ex-icon .sd-ico, .intro-icon .sd-ico, .menu-icon .sd-ico, .goal-icon .sd-ico,
+.badge-icon .sd-ico, .near-goal-icon .sd-ico, .share-reminder-icon .sd-ico,
+.guide-game-icon .sd-ico, .guide-sci-icon .sd-ico, .guide-tab-icon .sd-ico {
+  width: 1.5em; height: 1.5em; vertical-align: -0.34em;
 }

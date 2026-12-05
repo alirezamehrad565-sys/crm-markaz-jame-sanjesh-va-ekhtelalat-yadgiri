@@ -22,6 +22,7 @@ import {
   ageFitsBand
 } from '../rehacom.js';
 import { session } from '../api.js';
+import { SD_EXERCISES, SD_DOMAINS, sdExerciseUrl } from '../sd-exercises.js';
 
 
 const MODE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
@@ -423,27 +424,117 @@ function arcadeCard(entry, band, goSession) {
   );
 }
 
-function sdDojoCard() {
-  return el('div', { class: 'card gmk-card', style: { marginBottom: 'var(--sp-3)' } },
+const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain';
+
+function sdSvgNode(svgHtml, extraCls) {
+  const span = document.createElement('span');
+  span.className = 'sd-fig' + (extraCls ? ` ${extraCls}` : '');
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = svgHtml;
+  return span;
+}
+
+function sdMinutesText(minutes) {
+  const [a, b] = minutes ?? [2, 3];
+  return a === b ? `حدود ${fa(a)} دقیقه` : `${fa(a)} تا ${fa(b)} دقیقه`;
+}
+
+function sdCard(ex) {
+  const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
+  return el('div', { class: 'card gmk-card gmk-sd-card', 'data-sd-ex': ex.id },
     el('div', { class: 'gmk-card__head' },
-      el('span', { class: 'gmk-card__icon', 'aria-hidden': 'true' }, icon('sparkles', 20)),
+      el('span', { class: 'gmk-sd-card__fig', 'aria-hidden': 'true' }, sdSvgNode(ex.svg)),
       el('div', { class: 'gmk-card__titlewrap' },
-        el('div', { class: 'gmk-card__title' }, 'تمرین‌های Synapse-Dojo')
+        el('div', { class: 'gmk-card__title' }, ex.name),
+        el('div', { class: 'gmk-sd-card__sub' }, dom.title)
       )
     ),
-    el('p', { class: 'gmk-card__desc' }, 'نسخهٔ کامل وندورشده با ۴۰ تمرین — مستقیم و فارسی'),
-    el('p', { class: 'gmk-card__desc' }, 'فقط متن و فونت فارسی شده؛ بدون تغییر در خود بازی‌ها'),
+    el('div', { class: 'gmk-card__facts' },
+      el('span', { class: `gmk-chip ${dom.hue}` },
+        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), dom.title),
+      el('span', { class: 'gmk-fact' }, icon('clock', 12), sdMinutesText(ex.minutes))
+    ),
     el('div', { class: 'gmk-card__actions' },
       el('a', {
         class: 'btn btn--primary btn--sm',
-        href: '/play/sd/',
+        href: sdExerciseUrl(ex.id),
         target: '_blank',
         rel: 'noopener',
-        'aria-label': 'بازکردن اپ تمرین‌های Synapse-Dojo در تب تازه'
-      }, icon('eye', 14), 'بازکردن اپ')
+        'aria-label': `اجرای ${ex.name} در اپ سیناپس‌دوجو (تب تازه)`
+      }, icon('eye', 14), 'شروع تمرین')
     )
   );
 }
+
+function sdClubSection(state, onFilter) {
+  const q = (state.q || '').trim();
+  const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
+  const filtered = SD_EXERCISES.filter((e) => {
+    if (sdState.domain && e.domain !== sdState.domain) return false;
+    if (!q) return true;
+    const hay = `${e.name} ${e.id} ${domTitle(e.domain)}`;
+    return hay.includes(q);
+  });
+
+  const chips = [
+    el('button', {
+      class: 'gmk-sd-chip' + (sdState.domain === '' ? ' gmk-sd-chip--on' : ''), type: 'button',
+      'aria-pressed': String(sdState.domain === ''),
+      onclick: () => { sdState.domain = ''; sdPersist(); onFilter(); }
+    }, 'همهٔ حوزه‌ها'),
+    ...SD_DOMAINS.map((d) => el('button', {
+      class: 'gmk-sd-chip' + (sdState.domain === d.id ? ' gmk-sd-chip--on' : ''), type: 'button',
+      'aria-pressed': String(sdState.domain === d.id),
+      onclick: () => { sdState.domain = d.id; sdPersist(); onFilter(); }
+    }, d.title))
+  ];
+
+  const count = filtered.length === SD_EXERCISES.length
+    ? `${fa(SD_EXERCISES.length)} تمرین`
+    : `${fa(filtered.length)} از ${fa(SD_EXERCISES.length)} تمرین`;
+
+  const deck = filtered.length
+    ? el('div', { class: 'gmk-deck gmk-sd__deck' }, ...filtered.map(sdCard))
+    : emptyState({
+      iconName: 'search',
+      title: 'با این فیلتر تمرینی پیدا نشد',
+      hint: 'حوزه را روی «همهٔ حوزه‌ها» برگردانید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
+    });
+
+  return [
+    el('div', { class: 'card gmk-card gmk-sd__intro' },
+      el('div', { class: 'gmk-card__head' },
+        el('span', { class: 'gmk-sd__brand', 'aria-hidden': 'true' },
+          sdSvgNode(SD_EXERCISES.find((x) => x.id === 'memoria').svg, 'sd-fig--brand')),
+        el('div', { class: 'gmk-card__titlewrap' },
+          el('div', { class: 'gmk-card__title' }, 'باشگاه سیناپس‌دوجو'),
+          el('div', { class: 'gmk-sd-card__sub' }, 'کاتالوگ کامل تمرین‌های شناختی و دوسویه — متن و فونت فارسی، بدون تغییر در خود بازی‌ها')
+        )
+      ),
+      el('p', { class: 'gmk-card__desc' },
+        '۴۰ تمرین روی ۹ حوزهٔ شناختی؛ هر تمرین در تب تازه باز می‌شود و معرفی، دستورالعمل و اجرای آن با فونت وزیرمتن و آیکون‌های برداری ارائه می‌شود.'),
+      el('div', { class: 'gmk-card__actions' },
+        el('a', { class: 'btn btn--primary btn--sm', href: '/play/sd/', target: '_blank', rel: 'noopener',
+          'aria-label': 'بازکردن اپ تمرین‌های سیناپس‌دوجو در تب تازه' }, icon('gamepad', 14), 'بازکردن اپ'),
+        el('a', { class: 'btn btn--soft btn--sm', href: '/play/sd/guide.html', target: '_blank', rel: 'noopener',
+          'aria-label': 'راهنمای تمرین‌های سیناپس‌دوجو در تب تازه' }, icon('book', 14), 'راهنمای کامل')
+      )
+    ),
+    el('div', { class: 'gmk-sd__bar' },
+      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر حوزهٔ شناختی سیناپس‌دوجو' }, ...chips),
+      el('span', { class: 'gmk-toolbar__count' }, count)
+    ),
+    deck
+  ];
+}
+
+function sdPersist() {
+  try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, sdState.domain); } catch (e) { /* بی‌اهمیت */ }
+}
+
+const sdState = { domain: (function () {
+  try { return localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; } catch (e) { return ''; }
+})() };
 
 function pkgToolbar(state, domains, ageBarEl, onFilter) {
   const search = el('input', {
@@ -731,6 +822,7 @@ async function renderPackagesTab(container, goSession) {
 
   function apply() {
     const band = currentBand();
+    sdWrap.replaceChildren(...sdClubSection(state, apply));
     const shown = entries.filter((e) => matchesFilters(e, state, goalNames, goals));
     toolbar.setCount(shown.length, entries.length);
     renderBandToggle(entries.filter((e) => matchesBase(e, state, goalNames) && bandHides(e, band, goals)).length);
@@ -756,7 +848,8 @@ async function renderPackagesTab(container, goSession) {
     listWrap.replaceChildren(...(draftsWrap ? [deck, draftsWrap] : [deck]));
   }
 
-  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, sdDojoCard(), listWrap);
+  const sdWrap = el('div', { class: 'gmk-sd' });
+  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, sdWrap, listWrap);
   apply();
 }
 

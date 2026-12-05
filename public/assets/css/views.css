@@ -4600,3 +4600,25 @@ body.cb-printing #cb-print-root { display: block; }
   .gmk-path__item { min-height: 48px; }
 }
 
+
+/* ---- باشگاه سیناپس‌دوجو در بانک بازی‌ها (gmk-sd*) ---- */
+.gmk-sd { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.gmk-sd__intro { border: 1px solid var(--accent-soft); }
+.gmk-sd__brand { flex: none; width: 46px; height: 46px; border-radius: var(--radius-sm);
+  display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); }
+.sd-fig { display: grid; place-items: center; width: 100%; height: 100%; }
+.sd-fig svg { width: 26px; height: 26px; }
+.sd-fig--brand svg { width: 30px; height: 30px; }
+.gmk-sd-card__fig { flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm);
+  display: grid; place-items: center; background: var(--surface-2); color: var(--text-1); }
+.gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 2px; }
+.gmk-sd__bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.gmk-sd__chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+.gmk-sd-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  border-radius: var(--radius-full); padding: 5px 14px; font-size: var(--fs-xs); font-weight: 600;
+  cursor: pointer; font-family: inherit; line-height: var(--lh-ui); transition: background .15s, color .15s, border-color .15s; }
+.gmk-sd-chip:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.gmk-sd-chip--on { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
+.gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.gmk-sd-card { gap: 8px; }
+.gmk-sd-card .gmk-card__actions { margin-top: auto; }
