@@ -46,6 +46,17 @@
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
 
+# ۱پ) پخش‌کنندهٔ وندور سیناپس‌دوجو (/play/sd/*) — هدف iframe پخش‌کنندهٔ fullscreen درون‌اپ مرکز
+#     (صفحهٔ بازی وندور و SPA آن). CSP عیناً از _headers خود وندور (public/play/sd/_headers)
+#     کپی شده و تنها هدر فریمینگ از 'none' به 'self' باز شده است؛ XFO هم SAMEORIGIN —
+#     فریم از هر مبدأ دیگر همچنان بسته است. مطابق درس موج ۲ در همین فایل («دقیقاً یک CSP/XFO
+#     برای هر مسیر»): بررسی شد که هیچ قاعدهٔ دیگر این فایل روی /play/sd/* منطبق نمی‌شود
+#     (قواعد /index.html و / فقط ریشه را می‌گیرند و قواعد /assets/* زیرمسیر ریشه‌اند)، پس
+#     CSP/XFO فقط از همین قاعده می‌آید و خطر «دو CSP متضاد → ERR_BLOCKED_BY_RESPONSE» نیست.
+/play/sd/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
 
 # ۲) پوستهٔ اپ — همیشه revalidate (انتشار نسخهٔ جدید فوراً اعمال شود)
 /

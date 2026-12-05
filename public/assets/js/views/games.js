@@ -22,7 +22,8 @@ import {
   ageFitsBand
 } from '../rehacom.js';
 import { session } from '../api.js';
-import { SD_EXERCISES, SD_DOMAINS, sdExerciseUrl } from '../sd-exercises.js';
+import { SD_EXERCISES, SD_DOMAINS } from '../sd-exercises.js';
+import { openGamePlayer, arcadePlayerSrc, sdPlayerSrc } from '../game-player.js';
 
 /* درجهٔ شواهد علمی تمرین‌های سیناپس‌دوجو (موج ۱.۲۷.۱۳۷ — سند کامل: docs/games/SCIENTIFIC-TAXONOMY.fa.md) */
 const SD_TIER_LABEL = { A: 'پایهٔ آزمون استاندارد', B: 'پارادایم شناخته‌شده', C: 'بازی الهام‌گرفته' };
@@ -169,7 +170,9 @@ function isManager() {
   return session.user?.role === 'manager';
 }
 
-async function openPreview(pkg) {
+/* پیش‌نمایش بستهٔ منتشرشده در پخش‌کنندهٔ درون‌اپ — URL توکن‌دار /m/:token هم‌مبدأ است و فریم‌شدنش مجاز است؛
+   هیچ داده‌ای ثبت نمی‌شود و توکن ۳۰ دقیقه اعتبار دارد. */
+async function previewInPlayer(pkg, domain) {
   let data;
   try {
     data = (await api.post('/api/games/preview', { package_id: pkg.id, version: pkg.version })).data;
@@ -177,8 +180,12 @@ async function openPreview(pkg) {
     toastError(err);
     return;
   }
-  window.open(data.url, '_blank', 'noopener');
-  toast('پیش‌نمایش در تب تازه باز شد — هیچ داده‌ای ثبت نمی‌شود و ۳۰ دقیقه اعتبار دارد.', 'success');
+  openGamePlayer({
+    title: pkg.titleFa || pkg.id,
+    chip: domain?.title ?? null,
+    chipCls: domain?.cls ?? null,
+    src: data.url
+  });
 }
 
 async function publishPkg(pkg, onDone) {
@@ -277,7 +284,7 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
   if (published) {
     actions.push((close) => el('button', {
       class: 'btn btn--primary', type: 'button',
-      onclick: (e) => lockBtn(e.currentTarget, async () => { close(); await openPreview(pkg); })
+      onclick: (e) => lockBtn(e.currentTarget, async () => { close(); await previewInPlayer(pkg, domain); })
     }, icon('eye', 15), 'پیش‌نمایش'));
     actions.push((close) => el('button', {
       class: 'btn btn--soft', type: 'button',
@@ -324,7 +331,13 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
   if (fitState === 'fit') cardCls.push('gmk-card--agefit');
   if (fitState === 'out') cardCls.push('gmk-card--dim');
 
-  const manageItems = [];
+  const manageItems = [
+    /* جزئیات از ردیف اکشن‌ها به منوی مدیریت منتقل شد — منو حالا همیشه روی کارت بسته هست */
+    {
+      label: 'جزئیات', icon: 'info',
+      onclick: () => openPkgDetails(pkg, goals, goalNames, onDone, goSession)
+    }
+  ];
   if (pkg.status === 'draft' || pkg.status === 'review') {
     manageItems.push({
       label: 'انتشار', icon: 'check',
@@ -342,6 +355,13 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
     published
       ? el('button', {
           class: 'btn btn--primary btn--sm', type: 'button',
+          'aria-label': `شروع تمرین ${pkg.titleFa || pkg.id}`,
+          onclick: (e) => lockBtn(e.currentTarget, () => previewInPlayer(pkg, domain))
+        }, icon('play', 14), 'شروع تمرین')
+      : null,
+    published
+      ? el('button', {
+          class: 'btn btn--soft btn--sm', type: 'button',
           title: 'یک‌کلیکه به جلسه اضافه می‌شود — اسلاتِ نقش اصلی این بازی پیش‌فرض می‌شود',
           'aria-label': `افزودن ${pkg.titleFa || pkg.id} به جلسه`,
           onclick: (e) => lockBtn(e.currentTarget, () => {
@@ -349,13 +369,8 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
           })
         }, icon('plus', 14), 'افزودن به جلسه')
       : null,
-    el('button', {
-      class: 'btn btn--soft btn--sm', type: 'button',
-      'aria-label': `نمایش جزئیات ${pkg.titleFa || pkg.id}`,
-      onclick: (e) => lockBtn(e.currentTarget, () => openPkgDetails(pkg, goals, goalNames, onDone, goSession))
-    }, icon('info', 14), 'جزئیات'),
-    manageItems.length ? el('span', { style: { flex: '1' } }) : null,
-    manageItems.length ? rowMenu({ label: 'مدیریت بازی', items: manageItems }) : null
+    el('span', { style: { flex: '1' } }),
+    rowMenu({ label: 'مدیریت بازی', items: manageItems })
   );
 
   return el('div', { class: cardCls.join(' '), 'data-pkg': pkg.id, 'data-domain': domain.title },
@@ -409,12 +424,12 @@ function arcadeCard(entry, band, goSession) {
     el('div', { class: 'gmk-card__actions' },
       el('button', {
         class: 'btn btn--primary btn--sm', type: 'button',
-        title: 'اجرای مستقیم روی تبلت در جلسهٔ درمان — بدون ثبت نتیجه',
-        'aria-label': `بازکردن فعالیت ${game.titleFa}`,
+        title: 'اجرای تمرین درون اپ — بدون ثبت نتیجه (ثبت فقط در حالت جلسه)',
+        'aria-label': `شروع تمرین ${game.titleFa}`,
         onclick: (e) => lockBtn(e.currentTarget, () => {
-          window.open(`/arcade/${game.slug}/`, '_blank', 'noopener');
+          openGamePlayer({ title: game.titleFa, chip: d.title, chipCls: d.cls, src: arcadePlayerSrc(game.slug) });
         })
-      }, icon('eye', 14), 'بازکردن فعالیت'),
+      }, icon('play', 14), 'شروع تمرین'),
       el('button', {
         class: 'btn btn--soft btn--sm', type: 'button',
         'aria-label': `افزودن ${game.titleFa} به جلسه`,
@@ -441,7 +456,7 @@ function sdMinutesText(minutes) {
   return a === b ? `حدود ${fa(a)} دقیقه` : `${fa(a)} تا ${fa(b)} دقیقه`;
 }
 
-function sdCard(ex) {
+function sdCard(ex, goSession) {
   const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
   const group = REHACOM_GROUP_BY_ID[ex.group] ?? REHACOM_GROUP_BY_ID.general;
   const tierLabel = SD_TIER_LABEL[ex.tier] ?? '';
@@ -460,18 +475,25 @@ function sdCard(ex) {
       el('span', { class: 'gmk-fact' }, icon('clock', 12), sdMinutesText(ex.minutes))
     ),
     el('div', { class: 'gmk-card__actions' },
-      el('a', {
-        class: 'btn btn--primary btn--sm',
-        href: sdExerciseUrl(ex.id),
-        target: '_blank',
-        rel: 'noopener',
-        'aria-label': `اجرای ${ex.name} در اپ سیناپس‌دوجو (تب تازه)`
-      }, icon('eye', 14), 'شروع تمرین')
+      el('button', {
+        class: 'btn btn--primary btn--sm', type: 'button',
+        'aria-label': `شروع تمرین ${ex.name}`,
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          openGamePlayer({ title: ex.name, chip: dom.title, chipCls: dom.cls, src: sdPlayerSrc(ex.id) });
+        })
+      }, icon('play', 14), 'شروع تمرین'),
+      el('button', {
+        class: 'btn btn--soft btn--sm', type: 'button',
+        'aria-label': `افزودن ${ex.name} به جلسه`,
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          addToSession([{ slot: 'main', type: 'arcade', ref: 'sd-' + ex.id + '-fa' }], goSession);
+        })
+      }, icon('plus', 14), 'افزودن به جلسه')
     )
   );
 }
 
-function sdClubSection(state, onFilter) {
+function sdClubSection(state, onFilter, goSession) {
   const q = (state.q || '').trim();
   const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
   const groupTitle = (id) => (REHACOM_GROUP_BY_ID[id] ?? {}).title ?? '';
@@ -504,7 +526,7 @@ function sdClubSection(state, onFilter) {
     : `${fa(filtered.length)} از ${fa(SD_EXERCISES.length)} تمرین`;
 
   const deck = filtered.length
-    ? el('div', { class: 'gmk-deck gmk-sd__deck' }, ...filtered.map(sdCard))
+    ? el('div', { class: 'gmk-deck gmk-sd__deck' }, ...filtered.map((e) => sdCard(e, goSession)))
     : emptyState({
       iconName: 'search',
       title: 'با این فیلتر تمرینی پیدا نشد',
@@ -524,8 +546,13 @@ function sdClubSection(state, onFilter) {
       el('p', { class: 'gmk-card__desc' },
         '۴۰ تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی، ن‌پشت، برج لندن و…)، دسته‌بندی‌شده در گروه‌های علمی مرکز با درجه‌بندی شواهد (A آزمون استاندارد / B پارادایم شناخته‌شده / C بازی الهام‌گرفته). از طریق جلسهٔ درمانگر برای دانش‌آموز صادر می‌شود و نتیجه‌اش در موتور ثبت نتایج و پروفایل دانش‌آموز می‌نشیند.'),
       el('div', { class: 'gmk-card__actions' },
-        el('a', { class: 'btn btn--primary btn--sm', href: '/play/sd/', target: '_blank', rel: 'noopener',
-          'aria-label': 'بازکردن اپ تمرین‌های سیناپس‌دوجو در تب تازه' }, icon('gamepad', 14), 'بازکردن اپ'),
+        el('button', { class: 'btn btn--primary btn--sm', type: 'button',
+          'aria-label': 'اجرای باشگاه سیناپس‌دوجو درون اپ',
+          onclick: (e) => lockBtn(e.currentTarget, () => {
+            /* اپ وندور سیناپس‌دوجو هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
+            openGamePlayer({ title: 'باشگاه سیناپس‌دوجو', src: '/play/sd/?embed=1&theme=dark' });
+          })
+        }, icon('play', 14), 'شروع باشگاه'),
         el('a', { class: 'btn btn--soft btn--sm', href: '/play/sd/guide.html', target: '_blank', rel: 'noopener',
           'aria-label': 'راهنمای تمرین‌های سیناپس‌دوجو در تب تازه' }, icon('book', 14), 'راهنمای کامل')
       )
@@ -700,7 +727,8 @@ async function renderPackagesTab(container, goSession) {
   const entries = [
     ...publishedPkgs,
     /* موج ۱.۲۷.۱۳۷ — تمرین‌های sd-* در بخش «باشگاه سیناپس‌دوجو» رندر می‌شوند، نه در دستهٔ اصلی */
-    ...ARCADE_GAMES.filter((g) => !g.slug.startsWith('sd-')).map((g) => ({ kind: 'arcade', game: g }))
+    /* بازی‌های بازنشسته از دستهٔ اصلی پنهان می‌شوند؛ صفحه‌ها و نتایج قدیمی دست‌نخورده می‌مانند */
+    ...ARCADE_GAMES.filter((g) => !g.slug.startsWith('sd-') && !g.retired).map((g) => ({ kind: 'arcade', game: g }))
   ];
   const domains = [...new Set(entries.map((e) => domainOfEntry(e).title))]
     .sort((a, b) => {
@@ -833,7 +861,7 @@ async function renderPackagesTab(container, goSession) {
 
   function apply() {
     const band = currentBand();
-    sdWrap.replaceChildren(...sdClubSection(state, apply));
+    sdWrap.replaceChildren(...sdClubSection(state, apply, goSession));
     const shown = entries.filter((e) => matchesFilters(e, state, goalNames, goals));
     toolbar.setCount(shown.length, entries.length);
     renderBandToggle(entries.filter((e) => matchesBase(e, state, goalNames) && bandHides(e, band, goals)).length);

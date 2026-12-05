@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.138";
+var APP_VERSION = "1.27.139";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49031,7 +49031,7 @@ var SESSION_ARCADE_GAMES = [
   { slug: "tangram-fa", titleFa: "\u062A\u0646\u06AF\u0631\u0627\u0645" },
   { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
   { slug: "2048-fa", titleFa: "\u0639\u062F\u062F\u062E\u0627\u0646\u0647" },
-  /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به /play/sd/game.html)
+  /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: "sd-glance-fa", titleFa: "\u06CC\u06A9 \u0646\u06AF\u0627\u0647" },
   { slug: "sd-path-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u0627\u0639\u062F\u0627\u062F" },

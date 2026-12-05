@@ -147,6 +147,15 @@
   }
 
   var params = parseSearch(win.location && win.location.search);
+
+  try {
+    var embedDocEl = win.document && win.document.documentElement;
+    if (embedDocEl) {
+      if (params.theme === 'dark') { embedDocEl.setAttribute('data-sd-theme', 'dark'); }
+      if (params.embed === '1') { embedDocEl.setAttribute('data-sd-embed', '1'); }
+    }
+  } catch (embedAttrErr) {}
+
   var token = params.bridge ? String(params.bridge) : null;
   var activityIndex = parseIndex(params.ai);
   var slugOverride = params.slug ? String(params.slug) : null;

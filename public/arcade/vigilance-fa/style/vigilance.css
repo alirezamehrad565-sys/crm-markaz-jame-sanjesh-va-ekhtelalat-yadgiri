@@ -386,3 +386,12 @@ body {
     color: #1b1d2a;
   }
 }
+
+/* تم تیرهٔ تحمیلی پخش‌کنندهٔ درون‌اپ — همان قاعدهٔ بلوک بالا عیناً با همان مقدار
+   (توکن --text روشنِ sd-shell)؛ چون بلوک media روی سیستم روشن فعال نمی‌شود،
+   در تحمیل تیره با ?theme=dark جوهر روشن روی زمینهٔ پاستلی ناخوانا می‌شد.
+   انتخابگر ویژگی html[data-sd-theme] با var(--text) روشنِ پوسته برنده می‌ماند. */
+html[data-sd-theme="dark"] .vg-card,
+html[data-sd-theme="dark"] .vg-demo-card {
+  color: #1b1d2a;
+}

@@ -4611,7 +4611,7 @@ body.cb-printing #cb-print-root { display: block; }
 .sd-fig--brand svg { width: 30px; height: 30px; }
 .gmk-sd-card__fig { flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm);
   display: grid; place-items: center; background: var(--surface-2); color: var(--text-1); }
-.gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 2px; }
+.gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 0; } /* موج هم‌سازی: فاصلهٔ هم‌ریتم با گپ titlewrap — آناتومی یکسان با gmk-card */
 .gmk-sd__bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .gmk-sd__chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
 .gmk-sd-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
@@ -4626,5 +4626,166 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-sd-tier--B { border-color: var(--warn); color: var(--warn); background: var(--warning-soft); }
 .gmk-sd-tier--C { border-color: var(--border-strong); color: var(--text-2); background: var(--surface); }
 .gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.gmk-sd-card { gap: 8px; }
+.gmk-sd-card { gap: 10px; } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (۱۰px) */
 .gmk-sd-card .gmk-card__actions { margin-top: auto; }
+
+/* ---- یکدست‌سازی کارت‌های قابل‌اجرا در بانک بازی‌ها (موج هم‌سازی UI — قرارداد game-player) ---- */
+/* نوار کنش‌ها: کف ارتفاع یکسان در همهٔ کارت‌ها؛ دکمه‌ها اندازهٔ لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */
+.gmk-card__actions { min-height: 36px; }
+/* هاور یکدست کارت — سایهٔ بالابری وندور sd-shell (توکن --shadow-lift، مقدار روشن)؛ فقط روی نشانگر واقعی */
+.gmk-card { transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background var(--normal), border-color var(--normal); }
+@media (hover: hover) {
+  .gmk-card:hover { transform: translateY(-1px); box-shadow: 0 12px 32px #1b1d2a1f; }
+}
+/* حلقهٔ فوکوس طلایی — accent-strong از همان خانوادهٔ طلایی است ولی روی کارت روشن ≥۳:۱ می‌گیرد (--accent تنها ۲٫۵۲:۱) */
+.gmk-card:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+/* کارت بازنشسته — دفاعی؛ هنوز در هیچ نما استفاده نشده */
+.gmk-card--retired { opacity: 0.55; }
+
+/* ---- پخش‌کنندهٔ تمام‌صفحهٔ تمرین (gplayer) — سطح تم‌سیاه با توکن‌های تیرهٔ وندور سیناپس‌دوجو ---- */
+.gplayer {
+  /* کپی عینی از بلوک تیرهٔ sd-shell.css (خطوط ۶۶–۸۱) + طلایی تزئینی وندور (--sd-ico-a) — همیشه تیره، مستقل از تم اپ */
+  --gp-bg: #11121a;                   /* --bg تیرهٔ وندور */
+  --gp-surface: #1b1d29;              /* --surface تیرهٔ وندور */
+  --gp-surface-2: #252838;            /* --surface-2 تیرهٔ وندور */
+  --gp-text: #eceef8;                 /* --text تیرهٔ وندور */
+  --gp-muted: #9599b3;                /* --muted تیرهٔ وندور */
+  --gp-border: #2e3144;               /* --border تیرهٔ وندور */
+  --gp-gold: #E4AA46;                 /* --sd-ico-a وندور — خانوادهٔ طلایی تایمر */
+  --gp-radius: 18px;                  /* --radius وندور */
+  --gp-shadow: 0 12px 32px #00000073; /* --shadow-lift تیرهٔ وندور */
+  position: fixed;
+  inset: 0;
+  /* بالای داک/تاپ‌بار (۳۰)، سایدبار (۴۰)، دراپ‌داون (۶۰)، پاپ‌آور (۸۰)، منوی ردیف (۹۰) و مودال (۱۰۰)؛
+     زیر توست (۲۰۰) می‌ماند تا اعلان‌های اپ («به جلسه اضافه شد») هنگام تمرین دیده شوند؛ لایهٔ درگ (۳۰۰) دست‌نخورده */
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  background: var(--gp-bg);
+  color: var(--gp-text);
+  animation: gplayer-in 180ms var(--ease-out); /* ورود: محو + مقیاس جزئی (۱۸۰ms) */
+}
+@keyframes gplayer-in {
+  from { opacity: 0; transform: scale(0.985); }
+}
+
+/* قفل اسکرول صفحهٔ میزبان تا وقتی پخش‌کننده باز است (قلاب از game-player.js) */
+html.gplayer-host,
+html.gplayer-host body { overflow: hidden; }
+
+/* ---- نوار بالای پخش‌کننده ---- */
+.gplayer__bar {
+  flex: none;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  position: relative;
+  background: var(--gp-surface); /* کمی روشن‌تر از صحنهٔ #11121a */
+  border-bottom: 1px solid var(--gp-border);
+}
+/* خط اکسنت ۲px بالای نوار — گرادیان امضای وندور (sd-shell خط ۱۴۳؛ resolve‌شده روی توکن تیره) */
+.gplayer__bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: linear-gradient(135deg, #8b8bff, #7c5cf0);
+}
+
+.gplayer__meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); overflow: hidden; }
+.gplayer__title { font-size: var(--fs-md); /* ۱۵px */ font-weight: 700; color: var(--gp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* چیپ دامنه داخل نوار تیره — بازتولید تیره از رنگ خودِ هر واریانت (d1..d8 و خاکستری پیش‌فرض)؛ نقطهٔ هر واریانت خوانا می‌ماند */
+.gplayer__bar .gmk-chip {
+  --gp-chip-hue: var(--chip-dot); /* رنگ واریانت — d1..d8 از کلاس چیپ می‌آید */
+  background: color-mix(in srgb, var(--gp-chip-hue) 16%, var(--gp-surface));
+  color: color-mix(in srgb, var(--gp-chip-hue) 30%, var(--gp-text));
+  border: 1px solid color-mix(in srgb, var(--gp-chip-hue) 45%, transparent);
+}
+.gplayer__bar .gmk-chip__dot { background: color-mix(in srgb, var(--gp-chip-hue) 25%, var(--gp-text)); }
+
+/* ---- تایمر طلایی نوار ---- */
+.gplayer__timer {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--gp-gold) 40%, transparent);
+  background: color-mix(in srgb, var(--gp-gold) 12%, transparent);
+  color: var(--gp-gold); /* ۸٫۰۸:۱ روی سطح نوار */
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  animation: gplayer-timer-pulse 2.8s ease-in-out infinite alternate; /* درخشش ظریف — با حرکت کاهش‌یافته خاموش می‌شود */
+}
+.gplayer__time { font-weight: 700; }
+.gplayer__timer .ico, .gplayer__timer svg { flex: none; }
+@keyframes gplayer-timer-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gp-gold) 0%, transparent); }
+  to { box-shadow: 0 0 10px 0 color-mix(in srgb, var(--gp-gold) 26%, transparent); }
+}
+
+/* ---- صحنه و قاب بازی ---- */
+.gplayer__stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; background: var(--gp-bg); }
+.gplayer__frame { width: 100%; height: 100%; border: 0; display: block; }
+
+/* ---- حالت بارگذاری ---- */
+/* کارت مرکزی با آناتومی پنل وندور (سطح + مرز + شعاع ۱۸ + سایه)؛ سایهٔ گستردهٔ دوم پردهٔ تیرهٔ همه‌جاگیر می‌سازد
+   و کلوژ overflow روی صحنه آن را داخل صحنه نگه می‌دارد */
+.gplayer__loading {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--gp-surface);
+  border: 1px solid var(--gp-border);
+  border-radius: var(--gp-radius);
+  box-shadow: var(--gp-shadow), 0 0 0 200vmax var(--gp-bg);
+  color: var(--gp-muted); /* ۶٫۶۵:۱ روی صحنه */
+  font-size: var(--fs-xs); /* ۱۳px */
+  font-weight: 600;
+}
+.gplayer__loading[hidden],
+.gplayer__loading[data-done='1'] { display: none; }
+.gplayer__spin {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--gp-gold) 25%, transparent);
+  border-top-color: var(--gp-gold);
+  animation: gplayer-spin 900ms linear infinite;
+}
+@keyframes gplayer-spin { to { transform: rotate(360deg); } }
+
+/* ---- دکمه‌های شبح‌وار روی سطح تیره ---- */
+.gplayer .btn--ghost { color: var(--gp-text); border-color: color-mix(in srgb, var(--gp-text) 24%, transparent); background: transparent; }
+.gplayer .btn--ghost:hover:not(:disabled) {
+  color: var(--gp-text);
+  background: var(--gp-surface-2); /* هاور به‌سبک ghost-btn وندور — سطح بالاتر روی تیره */
+  border-color: color-mix(in srgb, var(--gp-text) 38%, transparent);
+}
+.gplayer .btn--ghost:focus-visible { outline: 2px solid var(--gp-gold); outline-offset: 2px; }
+
+/* ---- حرکت کاهش‌یافته — خاموشی کامل انیمیشن/ترنزیشن داخل پخش‌کننده ---- */
+@media (prefers-reduced-motion: reduce) {
+  .gplayer,
+  .gplayer *,
+  .gplayer *::before,
+  .gplayer *::after {
+    animation: none;
+    transition: none;
+  }
+}

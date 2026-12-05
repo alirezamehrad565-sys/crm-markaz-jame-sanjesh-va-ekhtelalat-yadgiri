@@ -225,6 +225,8 @@ export const ARCADE_GAMES = [
   },
   {
     slug: 'memory-match-fa',
+    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-memoria-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
+    retired: true,
     titleFa: 'جفت‌یاب چهره‌ها',
     group: 'memory',
     reha: 'GESI — حافظهٔ چهره',
@@ -249,6 +251,8 @@ export const ARCADE_GAMES = [
   },
   {
     slug: 'tower-fa',
+    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-towers-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
+    retired: true,
     titleFa: 'برج برنامه‌ریزی',
     group: 'executive',
     reha: 'Planning — برج لندن',
@@ -273,6 +277,8 @@ export const ARCADE_GAMES = [
   },
   {
     slug: 'tangram-fa',
+    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-tangram-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
+    retired: true,
     titleFa: 'تنگرام',
     group: 'spatial',
     reha: 'KONS — دیداری‌ساختنی',
@@ -297,6 +303,8 @@ export const ARCADE_GAMES = [
   },
   {
     slug: '2048-fa',
+    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-game2048-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
+    retired: true,
     titleFa: 'عددخانه',
     group: 'numeric',
     reha: 'Logical Reasoning — استدلال',
@@ -358,35 +366,42 @@ const SCHOOL_PATH_ROWS = [
   { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
   { slot: 'main', type: 'arcade', ref: 'vigilance-fa', minutes: [10, 20] },
   { slot: 'main', type: 'arcade', ref: 'spatial-nback-fa', minutes: [10, 20] },
-  { slot: 'main', type: 'arcade', ref: 'tower-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'arcade', ref: 'sd-towers-fa', minutes: [10, 20] },
   { slot: 'main', type: 'arcade', ref: 'trail-fa', minutes: [10, 20] },
-  { slot: 'main', type: 'arcade', ref: 'tangram-fa', minutes: [10, 20] },
+  { slot: 'main', type: 'arcade', ref: 'sd-tangram-fa', minutes: [10, 20] },
   { slot: 'main', type: 'kind', ref: 'nback', minutes: [10, 20] },
   { slot: 'main', type: 'kind', ref: 'scan', minutes: [10, 20] },
   { slot: 'closing', type: 'arcade', ref: 'pursuit-rotor-fa', minutes: [2, 4] },
-  { slot: 'closing', type: 'arcade', ref: '2048-fa', minutes: [2, 4] },
-  { slot: 'closing', type: 'arcade', ref: 'tangram-fa', minutes: [2, 4] }
+  { slot: 'closing', type: 'arcade', ref: 'sd-game2048-fa', minutes: [2, 4] },
+  { slot: 'closing', type: 'arcade', ref: 'sd-tangram-fa', minutes: [2, 4] }
 ];
 
+/* موج بازنشستگی منطقی: چهار فعالیت بازنشستهٔ کاتالوگ (2048-fa، tangram-fa، tower-fa،
+   memory-match-fa) از پیشنهاد مسیر سشن حذف و به هم‌پارادایمِ باشگاه سیناپس‌دوجو
+   بازنگاشت شدند: tower-fa → sd-towers-fa، tangram-fa → sd-tangram-fa،
+   2048-fa → sd-game2048-fa، memory-match-fa → sd-memoria-fa — شامل SCHOOL_PATH_ROWS
+   (باند ۷ تا ۱۲ و all)، band4_6 و band13_15. سطرهای vigilance-fa، spatial-nback-fa،
+   trail-fa، alertness-fa و pursuit-rotor-fa دست‌نخورده‌اند و ARCADE_GAMES (whitelist
+   تک‌منبع با سرور) هیچ اسلاگی از دست نداده — صفحه‌ها و نتایج قدیمی زنده می‌مانند. */
 export const PATHWAY_SUGGEST = {
   band4_6: [
     { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
     { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
-    { slot: 'main', type: 'arcade', ref: 'memory-match-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'arcade', ref: 'sd-memoria-fa', minutes: [10, 20] },
     { slot: 'main', type: 'kind', ref: 'nback', minutes: [10, 20] },
     { slot: 'main', type: 'kind', ref: 'corsi', minutes: [10, 20] },
     { slot: 'closing', type: 'arcade', ref: 'pursuit-rotor-fa', minutes: [2, 4] },
-    { slot: 'closing', type: 'arcade', ref: 'memory-match-fa', minutes: [2, 4] }
+    { slot: 'closing', type: 'arcade', ref: 'sd-memoria-fa', minutes: [2, 4] }
   ],
   band7_12: SCHOOL_PATH_ROWS,
   band13_15: [
     { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
     { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
     { slot: 'main', type: 'arcade', ref: 'spatial-nback-fa', minutes: [10, 20] },
-    { slot: 'main', type: 'arcade', ref: 'tower-fa', minutes: [10, 20] },
-    { slot: 'main', type: 'arcade', ref: '2048-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'arcade', ref: 'sd-towers-fa', minutes: [10, 20] },
+    { slot: 'main', type: 'arcade', ref: 'sd-game2048-fa', minutes: [10, 20] },
     { slot: 'main', type: 'kind', ref: 'nback', minutes: [10, 20] },
-    { slot: 'closing', type: 'arcade', ref: '2048-fa', minutes: [2, 4] },
+    { slot: 'closing', type: 'arcade', ref: 'sd-game2048-fa', minutes: [2, 4] },
     { slot: 'closing', type: 'arcade', ref: 'trail-fa', minutes: [2, 4] }
   ],
   all: SCHOOL_PATH_ROWS

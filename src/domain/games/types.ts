@@ -355,7 +355,7 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'tangram-fa', titleFa: 'تنگرام' },
   { slug: 'pursuit-rotor-fa', titleFa: 'دنبال‌رو' },
   { slug: '2048-fa', titleFa: 'عددخانه' },
-  /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به /play/sd/game.html)
+  /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: 'sd-glance-fa', titleFa: 'یک نگاه' },
   { slug: 'sd-path-fa', titleFa: 'مسیر اعداد' },

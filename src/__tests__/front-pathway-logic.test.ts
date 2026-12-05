@@ -57,8 +57,9 @@ describe('تک‌منبع‌سازی توصیهٔ مسیر جلسه (P2-3) — �
       expect(rows.find((r: any) => r.slot === 'warmup').ref).toBe('alertness-fa');
     }
     expect(R.PATHWAY_SUGGEST.band13_15.find((r: any) => r.slot === 'main').ref).toBe('spatial-nback-fa');
+    /* موج بازنشستگی منطقی: ردیف اصلی ۴تا۶ از memory-match-fa به هم‌پارادایم sd-memoria-fa بازنگاشت شد */
     expect(R.PATHWAY_SUGGEST.band4_6.filter((r: any) => r.slot === 'main').map((r: any) => r.ref))
-      .toEqual(['memory-match-fa', 'nback', 'corsi']);
+      .toEqual(['sd-memoria-fa', 'nback', 'corsi']);
   });
 
   it('تغییر یک ردیف در rehacom.js هر دو نما را همزمان عوض می‌کند (نمای جلسه + پنل مسیر بانک)', () => {
@@ -99,7 +100,8 @@ describe('پیشنهاد خودکار حالت جلسه — چینش با ظرف
     expect(res.missing).toEqual([]);
     expect(res.queue.map((i: any) => [i.slot, i.type, i.ref])).toEqual([
       ['warmup', 'arcade', 'alertness-fa'],
-      ['main', 'arcade', 'memory-match-fa'],
+      /* بازنگاشت موج بازنشستگی: جای جفت‌یابِ بازنشسته، کارت‌های حافظهٔ باشگاه سیناپس‌دوجو */
+      ['main', 'arcade', 'sd-memoria-fa'],
       ['main', 'pkg', 'pkg-corsi'],
       ['closing', 'arcade', 'pursuit-rotor-fa']
     ]);
@@ -112,15 +114,19 @@ describe('پیشنهاد خودکار حالت جلسه — چینش با ظرف
     expect(res.missing).toEqual(['گرم‌کردن', 'بلوک اصلی', 'خاتمه‌کننده']);
   });
 
-  it('تکرار فعالیت در دو اسلات ممنوع: جفت‌یاب در بلوک اصلی، خاتمه‌کنندهٔ جایگزین می‌نشیند', () => {
+  it('تکرار فعالیت در دو اسلات ممنوع: کارت‌های حافظه در بلوک اصلی، خاتمه‌کنندهٔ جایگزین می‌نشیند', () => {
+    /* قصد کهن گیت حفظ شده: مسیر ۴تا۶ sd-memoria-fa را هم در بلوک اصلی و هم در خاتمه
+       پیشنهاد می‌کند، اما جفت‌یابِ اسلات فعالیتِ دواسلاتی را فقط یک‌بار می‌چیند
+       و اسلات خاتمه به خاتمه‌کنندهٔ جایگزین (دنبال‌رو) می‌رسد */
     const acts = [
-      { type: 'arcade', ref: 'memory-match-fa', title: 'جفت‌یاب', status: 'published', kinds: [] },
+      { type: 'arcade', ref: 'sd-memoria-fa', title: 'کارت‌های حافظه', status: 'published', kinds: [] },
       { type: 'arcade', ref: 'pursuit-rotor-fa', title: 'دنبال‌رو', status: 'published', kinds: [] }
     ];
     const res = S.suggestQueueFor('۴تا۶', acts);
     const refs = res.queue.map((i: any) => i.ref);
     expect(new Set(refs).size).toBe(refs.length);
-    expect(refs.filter((r: string) => r === 'memory-match-fa')).toHaveLength(1);
+    expect(refs.filter((r: string) => r === 'sd-memoria-fa')).toHaveLength(1);
+    expect(res.queue.find((i: any) => i.slot === 'closing').ref).toBe('pursuit-rotor-fa');
   });
 });
 

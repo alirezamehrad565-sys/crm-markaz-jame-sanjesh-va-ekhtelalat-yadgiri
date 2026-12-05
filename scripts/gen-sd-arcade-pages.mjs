@@ -3,7 +3,7 @@
   gen-sd-arcade-pages.mjs — مولد ۴۰ صفحهٔ ریدایرکت /arcade/sd-<id>-fa/ (موج ۱.۲۷.۱۳۷)
   سشن درمانگر URL فعالیت arcade را به شکل «/arcade/<slug>/?bridge=...» می‌سازد (SESSION_ARCADE_URL_PREFIX
   ثابت سرور است و دست نمی‌خورد)؛ برای تمرین‌های سیناپس‌دوجو همین مسیرها به یک صفحهٔ استاتیک
-  هم‌مبدأ می‌رسند که با حفظ bridge/ai به /play/sd/game.html پرش می‌کند.
+  هم‌مبدأ می‌رسند که با حفظ bridge/ai به دیپ‌لینک SPA (/play/sd/?ex=<id>&locale=fa&…&slug=sd-<id>-fa) پرش می‌کند.
   خروجی ثابت و کامیت‌شده؛ هر بار تغییر فهرست تمرین‌ها دوباره بسازید: node scripts/gen-sd-arcade-pages.mjs
 */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

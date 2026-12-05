@@ -481,3 +481,24 @@ html button { cursor: pointer; }
     animation: none;
   }
 }
+
+/* ---------- ۱۶) تم تیرهٔ تحمیلی پخش‌کنندهٔ درون‌اپ — هم‌مقدار با prefers-color-scheme ----------
+   پل arcade با پارامتر ?theme=dark (یا ?embed=1) نشانهٔ data-sd-theme="dark" را روی <html>
+   می‌گذارد و این بلوک همان مقادیر بلاک تیرهٔ بالا (بخش ۲) را عیناً بازنویسی می‌کند —
+   بدون مقدار ساخته‌شده. انتخابگر html[data-sd-theme] از :root خاص‌تر است و برنده می‌ماند؛
+   صفر تغییر در بقیهٔ فایل. */
+html[data-sd-theme="dark"] {
+  --bg: #11121a;
+  --surface: #1b1d29;
+  --surface-2: #252838;
+  --text: #eceef8;
+  --muted: #9599b3;
+  --border: #2e3144;
+  --accent: #8b8bff;
+  --accent-2: #2dd4bf;
+  --accent-soft: #2a2b4d;
+  --c-yellow: #facc15;
+  --shadow: 0 6px 24px #00000059;
+  --shadow-lift: 0 12px 32px #00000073;
+  color-scheme: dark;
+}

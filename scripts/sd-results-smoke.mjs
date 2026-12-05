@@ -3,7 +3,7 @@
   sd-results-smoke.mjs — تست دود موج ۱.۲۷.۱۳۷ (طبقه‌بندی علمی + موتور نتایج)
   سرور استاتیک روی 8899؛ کروم بی‌سر:
   ۱) /games → باشگاه ۴۰ کارت، چیپ گروه‌های مرکز (۸ گروه + همه)، نشان شواهد A/B/C، فیلتر «حافظه» ← ۸ کارت
-  ۲) /arcade/sd-span-fa/?bridge=X&ai=1 → ریدایرکت به game.html با ex=span و slug حفظ‌شده
+  ۲) /arcade/sd-span-fa/?bridge=X&ai=1 → ریدایرکت به دیپ‌لینک SPA (/play/sd/) با ex=span و slug حفظ‌شده (بازنشانه‌گذاری موج ۱.۲۷.۱۳۹)
   ۳) بازی آزمایشی توکن‌دار → مشاهدهٔ buildPayload ناظر روی پروفایل مصنوعی (تزریق run تازه) و ارسال POST به endpoint آزمایشی
   اجرا: node scripts/sd-results-smoke.mjs
 */
@@ -75,7 +75,7 @@ try {
   await page.goto(`${BASE}/arcade/sd-span-fa/index.html?bridge=SMOKE_TOKEN&ai=2`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
   const url = page.url();
-  mark(url.includes('/play/sd/game.html') && url.includes('ex=span') && url.includes('bridge=SMOKE_TOKEN') && url.includes('slug=sd-span-fa'), 'ریدایرکت arcade با حفظ توکن و اسلاگ', url.replace(BASE, ''));
+  mark(url.includes('/play/sd/?ex=span') && url.includes('bridge=SMOKE_TOKEN') && url.includes('slug=sd-span-fa'), 'ریدایرکت arcade با حفظ توکن و اسلاگ', url.replace(BASE, ''));
 
   /* ── ۳) ناظر نتایج: تزریق run تازه پس از بوت → POST به /api/arcade/... ── */
   let seenPost = null;

@@ -111,8 +111,10 @@ describe('هدرهای فریمینگ صفحات فعالیت در لایهٔ د
     expect(shellAt).toBeGreaterThan(-1);
     const shellBlock = headersSrc.slice(shellAt, headersSrc.search(/^\/arcade\/\*$/m));
     expect(shellBlock).toMatch(/X-Frame-Options: DENY/);
-    // هیچ قاعدهٔ دیگری جز /arcade/* و پوسته و worker، CSP با 'self' نمی‌دهد:
-    expect(headersSrc.match(/frame-ancestors 'self'/g)?.length).toBe(1);
+    // هیچ قاعدهٔ دیگری جز /arcade/* و /play/sd/* و پوسته و worker، CSP با 'self' نمی‌دهد.
+    // موج یکدست‌سازی کارت‌ها: /play/sd/* هم برای iframe پخش‌کنندهٔ درون‌اپی باید هم‌مبدأ
+    // فریم‌شدنی باشد — فریم‌پذیری همچنان 'self'-only است، پس شمارش دقیق از ۱ به ۲ می‌رسد.
+    expect(headersSrc.match(/frame-ancestors 'self'/g)?.length).toBe(2);
   });
 });
 

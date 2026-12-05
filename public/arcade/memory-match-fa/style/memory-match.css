@@ -391,3 +391,10 @@ footer a {
     transition: none;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .label-name { color: #1b1d2a; }
+  .label-job { color: #6b6f85; }
+}
+html[data-sd-theme="dark"] .label-name { color: #1b1d2a; }
+html[data-sd-theme="dark"] .label-job { color: #6b6f85; }

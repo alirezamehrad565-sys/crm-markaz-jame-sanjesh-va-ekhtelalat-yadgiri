@@ -96,8 +96,15 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toMatch(/REHACOM_GROUPS[\s\S]*ARCADE_GAMES[\s\S]*DOMAIN_BY_GOAL = REHACOM_GROUP_BY_GOAL[\s\S]*کاتالوگ RehaCom/);
   });
 
-  test('فعالیت‌های مستقل سطح صفر: کارت arcade برای هر ۱۰ بازی کپی‌شده — بدون بادج ثابت و فرادادهٔ خام', () => {
-    expect(gamesView).toMatch(/function arcadeCard[\s\S]*gmk-card--arcade[\s\S]*`\/arcade\/\$\{game\.slug\}\/`/);
+  test('فعالیت‌های مستقل سطح صفر: کارت arcade برای هر ۱۰ بازی کپی‌شده — لانچ یکدست درون‌اپی، بدون window.open و بادج ثابت', () => {
+    /* موج یکدست‌سازی کارت‌ها: الگوی لانچ قدیمی `window.open(/arcade/<slug>/)` به
+       پخش‌کنندهٔ درون‌اپی رفت — «شروع تمرین» با arcadePlayerSrc(game.slug) باز می‌شود
+       و هیچ window.openی در نمای بانک باقی نمانده است */
+    expect(gamesView).toMatch(/function arcadeCard[\s\S]*gmk-card--arcade[\s\S]*openGamePlayer\(\{ title: game\.titleFa, chip: d\.title, chipCls: d\.cls, src: arcadePlayerSrc\(game\.slug\) \}\)/);
+    expect(gamesView).toMatch(/'aria-label': `شروع تمرین \$\{game\.titleFa\}`[\s\S]*icon\('play', 14\), 'شروع تمرین'/);
+    expect(gamesView).not.toMatch(/window\.open/);
+    /* تنها استثنای تب تازه در نمای بانک: لینک مستندات راهنما */
+    expect(gamesView).toMatch(/target: '_blank', rel: 'noopener'/);
     expect(gamesView).not.toMatch(/'فعالیت مستقل'|'سطح صفر'/);
     for (const slug of [
       'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'memory-match-fa', 'spatial-nback-fa',
@@ -175,6 +182,22 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
     expect(R.PATHWAY_SUGGEST.band13_15.find((rec: any) => rec.slot === 'main').ref).toBe('spatial-nback-fa');
     expect(R.pathwaySuggestOf('۱۰تا۱۲')).toBe(R.PATHWAY_SUGGEST.band7_12);
     expect(R.pathwaySuggestOf('۷تا۹')).toBe(R.PATHWAY_SUGGEST.band7_12);
+  });
+
+  test('قرارداد بازنشستگی منطقی: دقیقاً چهار فعالیت بازنشسته — از پیشنهاد مسیر حذف، اما در کاتالوگ زنده', () => {
+    const RETIRED = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
+    const SD_REPLACEMENTS = ['sd-towers-fa', 'sd-tangram-fa', 'sd-game2048-fa', 'sd-memoria-fa'];
+    /* دقیقاً همین چهار اسلاگ پرچم retired=true دارند و هیچ دیگری ندارد */
+    expect(R.ARCADE_GAMES.filter((g: any) => g.retired === true).map((g: any) => g.slug).sort())
+      .toEqual([...RETIRED].sort());
+    /* اسلاگ بازنشسته از کاتالوگ حذف نشده است — لینک‌ها و نتایج قدیمی همچنان می‌شکنند */
+    for (const slug of RETIRED) {
+      expect(R.ARCADE_GAMES.some((g: any) => g.slug === slug)).toBe(true);
+    }
+    /* هیچ ردیف پیشنهاد مسیر به فعالیت بازنشسته ارجاع نمی‌دهد؛ هم‌پارادایم sd جای آن را گرفته */
+    const refs = Object.values(R.PATHWAY_SUGGEST).flat().map((r: any) => r.ref);
+    for (const slug of RETIRED) expect(refs).not.toContain(slug);
+    for (const ref of SD_REPLACEMENTS) expect(refs).toContain(ref);
   });
 
   test('باندهای سنی با کران عددی و تناسب اشتراک بازه‌ها — هیچ کارتی حذف نمی‌شود؛ برچسب نوجوان صادق است', () => {
