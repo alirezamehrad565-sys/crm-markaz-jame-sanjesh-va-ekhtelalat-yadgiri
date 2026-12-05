@@ -26,7 +26,7 @@
 - **`src/exercises/span.ts`**: export جدید `presentExternal(seq, paceMs, mode, onDone)` — یک trial با دنبالهٔ داده‌شده، بدون `ctx.stair` (خط 24) و بدون مقایسه/track (خطوط 91-92). reuse: ساخت UI نمایش/اسلات/کیپد (خطوط 25-31)، `flash` از dom.ts، `keypad` و `keypadKeyboard` (widgets.ts:5، 27)، ریتم نمایش 650/250 (خطوط 61-67 با paceMs بیرونی)، گارد رقم و done خودکار در تکمیل طول (خطوط 80، 82). خروجی: `{digits, firstInputMs, typedMs, evidence…}`.
 - **`src/style.css:1594-1600`**: افزودن `direction:ltr` به `.digits-slots` (و `.digits-display` برای یکنواختی) — فیکس RTL ورودی ارقام.
 - **`src/locales/fa.ts`**: رشته‌های بخش ۶.
-- **بیلد (فقط اسکریپت، نه runtime)**: entry جدید Vite (`game.html`) که فقط style.css + bridge.ts را بوت می‌کند؛ خروجی در `crm/public/play/sd/` کپی می‌شود. صفحهٔ نتیجهٔ SD (play.ts:99-222، 300-320: XP/🔥/کانفتی) در این مسیر هرگز اجرا نمی‌شود؛ اگر کسی `profile=clinic` را مستقیم باز کند، حالت demo بدون پاداش اجرا شود.
+- **بیلد (فقط اسکریپت، نه runtime)**: entry جدید Vite (`game.html`) که فقط style.css + bridge.ts را بوت می‌کند؛ خروجی در `crm/public/play/sd/` کپی می‌شود. صفحهٔ نتیجهٔ SD (play.ts:99-222، 300-320: XP و جلوهٔ آتش و کانفتی) در این مسیر هرگز اجرا نمی‌شود؛ اگر کسی `profile=clinic` را مستقیم باز کند، حالت demo بدون پاداش اجرا شود.
 
 ## ۴) قرارداد `crm/public/assets/play/kinds/sdspan.js` (الگوی هوک‌ها از kinds/span.js)
 

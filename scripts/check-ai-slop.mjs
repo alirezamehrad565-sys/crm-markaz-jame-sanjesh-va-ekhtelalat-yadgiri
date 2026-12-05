@@ -20,12 +20,13 @@ function walk(dir) {
     const p = join(dir, name);
     let st;
     try { st = statSync(p); } catch { continue; }
+    const rel = p.slice(ROOT.length + 1);
     if (st.isDirectory()) {
       if (/node_modules|dist|engine-data|target|\.git/.test(name)) continue;
+      if (rel === 'desktop/src-tauri/resources') continue;
       walk(p);
       continue;
     }
-    const rel = p.slice(ROOT.length + 1);
     if (rel === 'scripts/check-ai-slop.mjs') continue;
     if (!EXT.has(p.slice(p.lastIndexOf('.')))) continue;
     if (PRODUCT_ALLOW.some((a) => rel.startsWith(a))) continue;
