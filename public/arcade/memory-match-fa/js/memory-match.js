@@ -424,6 +424,16 @@
     var isLast = state.level + 1 >= LEVEL_COUNT;
     byId('next-btn').hidden = isLast;
     byId('end-title').textContent = isLast ? 'هر ' + faNum(LEVEL_COUNT) + ' مرحله کامل شد!' : 'همهٔ جفت‌ها پیدا شد!';
+    if (isLast) {
+      var lastLevel = LEVELS[state.level];
+      window.ArcadeBridge && window.ArcadeBridge.report(MemoryMatchCore.buildPayload({
+        flips: state.flips,
+        pairs: lastLevel.pairs,
+        phase: lastLevel.phase,
+        levelIndex: state.level + 1,
+        ageYears: CHILD_AGE
+      }));
+    }
     byId('panel-board').hidden = true;
     byId('panel-end').hidden = false;
   }
@@ -438,6 +448,7 @@
 
   function init() {
     byId('start-btn').addEventListener('click', function () {
+      window.ArcadeBridge && window.ArcadeBridge.begin();
       startLevel(Math.min(progressDone(), LEVEL_COUNT - 1));
     });
     byId('learn-start-btn').addEventListener('click', startBoard);
@@ -445,10 +456,79 @@
       startLevel(state.level + 1);
     });
     byId('again-btn').addEventListener('click', function () {
+      window.ArcadeBridge && window.ArcadeBridge.begin();
       startLevel(state.level);
     });
     byId('map-btn').addEventListener('click', openGame);
     renderDots();
+  }
+
+  function buildPayload(input) {
+    var data = input || {};
+    return {
+      schema_version: 1,
+      game_slug: 'memory-match-fa',
+      level_index: data.levelIndex,
+      end_state: 'completed',
+      score_raw: data.pairs,
+      age_years: data.ageYears === null || data.ageYears === undefined ? null : data.ageYears,
+      metrics: {
+        mm_flips: data.flips,
+        mm_pairs: data.pairs,
+        mm_phase: data.phase,
+        passed: 1
+      }
+    };
+  }
+
+  var MemoryMatchCore = {
+    LEVELS: LEVELS,
+    buildPayload: buildPayload
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = MemoryMatchCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
+  var AGE_KEY = 'memory-match-fa-age';
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
   }
 
   if (document.readyState === 'loading') {

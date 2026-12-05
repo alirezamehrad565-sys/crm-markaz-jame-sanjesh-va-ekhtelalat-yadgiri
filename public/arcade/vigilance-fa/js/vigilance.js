@@ -53,6 +53,49 @@
     }
   }
 
+  function buildPayload(input) {
+    var data = input || {};
+    var mains = data.mains || [];
+    var hits = 0;
+    var commissions = 0;
+    var omissions = 0;
+    var nogo = 0;
+    for (var i = 0; i < mains.length; i++) {
+      hits += mains[i].hit;
+      commissions += mains[i].commission;
+      omissions += mains[i].omission;
+      nogo += mains[i].nogo;
+    }
+    return {
+      schema_version: 1,
+      game_slug: 'vigilance-fa',
+      level_index: data.levelIndex,
+      end_state: 'completed',
+      score_raw: data.stars,
+      age_years: data.ageYears,
+      metrics: {
+        vg_hits: hits,
+        vg_commissions: commissions,
+        vg_omissions: omissions,
+        vg_nogo: nogo,
+        vg_inhib_rate: data.inhibRate,
+        vg_omission_rate: data.omissionRate,
+        stars: data.stars,
+        passed: data.passed
+      }
+    };
+  }
+
+  var VigilanceCore = { buildPayload: buildPayload };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = VigilanceCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
   var CHILD_AGE = readAgeFromUrl();
   if (CHILD_AGE !== null) {
     storeAge(CHILD_AGE);
@@ -482,6 +525,15 @@
     for (var s = 0; s < starEls.length; s++) {
       starEls[s].classList.toggle('is-filled', s < stars);
     }
+    window.ArcadeBridge && window.ArcadeBridge.report(VigilanceCore.buildPayload({
+      mains: stats.mains,
+      inhibRate: inhibAll,
+      omissionRate: omissionAll,
+      stars: stars,
+      passed: pass ? 1 : 0,
+      levelIndex: levelIndex + 1,
+      ageYears: CHILD_AGE
+    }));
     showPanel('end');
   }
 
@@ -495,9 +547,9 @@
     }
     el.stage.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
     document.addEventListener('visibilitychange', onVisibilityChange);
-    el.start.addEventListener('click', function () { startSession(); });
+    el.start.addEventListener('click', function () { window.ArcadeBridge && window.ArcadeBridge.begin(); startSession(); });
     el.resume.addEventListener('click', function () { beginBlock(); });
-    el.again.addEventListener('click', function () { refreshIntro(); });
+    el.again.addEventListener('click', function () { window.ArcadeBridge && window.ArcadeBridge.begin(); refreshIntro(); });
   }
 
   wire();

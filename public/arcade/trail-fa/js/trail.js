@@ -62,6 +62,76 @@
     { title: "نقشهٔ قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true }
   ];
 
+  function buildPayload(input) {
+    var data = input || {};
+    var stars = data.stars;
+    return {
+      schema_version: 1,
+      game_slug: "trail-fa",
+      level_index: data.levelIndex,
+      end_state: "completed",
+      score_raw: stars,
+      age_years: data.ageYears === null || data.ageYears === undefined ? null : data.ageYears,
+      metrics: {
+        tr_wrong_taps: data.wrong,
+        tr_long_pauses: data.longPauses,
+        tr_steps_total: data.steps,
+        stars: stars,
+        passed: 1
+      }
+    };
+  }
+
+  var TrailCore = {
+    LEVELS: LEVELS,
+    buildPayload: buildPayload
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = TrailCore;
+  }
+
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return;
+  }
+
+  var AGE_KEY = "trail-fa-age";
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get("age");
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
+  }
+
   var els = {
     levelBadge: document.getElementById("trail-level"),
     stepBadge: document.getElementById("trail-step"),
@@ -91,6 +161,7 @@
     lastPoint: null,
     wrong: 0,
     longPauses: 0,
+    lastStars: 0,
     lastTapAt: 0,
     locked: false
   };
@@ -340,6 +411,9 @@
     if (session.locked || !session.labels.length) return;
 
     if (index === session.expected) {
+      if (session.expected === 0) {
+        window.ArcadeBridge && window.ArcadeBridge.begin();
+      }
       var now = Date.now();
       if (session.lastTapAt && now - session.lastTapAt > PAUSE_LONG_MS) {
         session.longPauses += 1;
@@ -414,6 +488,7 @@
     var stars = 1;
     if (session.wrong === 0) stars = 2;
     if (session.wrong === 0 && session.longPauses === 0) stars = 3;
+    session.lastStars = stars;
     els.levelStars.innerHTML = "";
     for (var i = 0; i < 3; i++) {
       els.levelStars.appendChild(makeStar(i < stars));
@@ -440,6 +515,14 @@
   }
 
   function showFinish() {
+    window.ArcadeBridge && window.ArcadeBridge.report(TrailCore.buildPayload({
+      wrong: session.wrong,
+      longPauses: session.longPauses,
+      steps: session.labels.length,
+      stars: session.lastStars,
+      levelIndex: session.level + 1,
+      ageYears: CHILD_AGE
+    }));
     renderMap(els.mapFinish, LEVELS.length, -1);
     els.finishScreen.hidden = false;
   }

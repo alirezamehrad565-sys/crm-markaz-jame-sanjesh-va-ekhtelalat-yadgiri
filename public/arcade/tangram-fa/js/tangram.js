@@ -195,6 +195,76 @@
     return svgEl('line', { x1: x1, y1: y1, x2: x2, y2: y2, class: cls });
   }
 
+  function buildPayload(input) {
+    var data = input || {};
+    var levelsDone = data.levelsDone;
+    return {
+      schema_version: 1,
+      game_slug: 'tangram-fa',
+      level_index: levelsDone,
+      end_state: 'completed',
+      score_raw: levelsDone,
+      age_years: data.ageYears === null || data.ageYears === undefined ? null : data.ageYears,
+      metrics: {
+        tg_levels_done: levelsDone,
+        tg_pieces_total: data.piecesTotal,
+        tg_pieces_placed: data.piecesPlaced,
+        passed: 1
+      }
+    };
+  }
+
+  var TangramCore = {
+    LEVELS: LEVELS,
+    SHAPES: SHAPES,
+    buildPayload: buildPayload
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = TangramCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
+  var AGE_KEY = 'tangram-fa-age';
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (err) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
+  }
+
   var svg = document.getElementById('board');
   var levelLabel = document.getElementById('level-label');
   var progressEl = document.getElementById('progress');
@@ -562,6 +632,12 @@
   }
 
   function showFinish() {
+    window.ArcadeBridge && window.ArcadeBridge.report(TangramCore.buildPayload({
+      levelsDone: game.levelIndex + 1,
+      piecesTotal: game.pieces.length,
+      piecesPlaced: game.lockedCount,
+      ageYears: CHILD_AGE
+    }));
     overlay.hidden = true;
     renderMap(mapFinish, LEVELS.length, -1);
     finishScreen.hidden = false;
@@ -604,10 +680,12 @@
     });
 
     startBtn.addEventListener('click', function () {
+      window.ArcadeBridge && window.ArcadeBridge.begin();
       beginRun(Math.min(readProgress(), LEVELS.length - 1));
     });
 
     againBtn.addEventListener('click', function () {
+      window.ArcadeBridge && window.ArcadeBridge.begin();
       beginRun(0);
     });
 

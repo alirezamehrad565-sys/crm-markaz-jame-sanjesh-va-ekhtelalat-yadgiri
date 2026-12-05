@@ -267,6 +267,10 @@
       n: block.n,
       scored: block.scored,
       correct: block.correct,
+      hits: block.hits,
+      misses: block.misses,
+      falseAlarms: block.falseAlarms,
+      acc: acc,
       passed: acc >= PASS_ACC && block.hits >= 1
     };
     session.blocks.push(record);
@@ -306,6 +310,22 @@
   }
 
   function showSummary() {
+    var lastBlock = session.blocks.length ?
+      session.blocks[session.blocks.length - 1] : null;
+    if (lastBlock) {
+      window.ArcadeBridge && window.ArcadeBridge.report(SpatialNbackCore.buildPayload({
+        levelIndex: lastBlock.level + 1,
+        n: lastBlock.n,
+        scored: lastBlock.scored,
+        correct: lastBlock.correct,
+        hits: lastBlock.hits,
+        misses: lastBlock.misses,
+        falseAlarms: lastBlock.falseAlarms,
+        acc: lastBlock.acc,
+        passed: session.lastPassed,
+        ageYears: CHILD_AGE
+      }));
+    }
     var box = byId('summary-lines');
     box.innerHTML = '';
     session.blocks.forEach(function (record) {
@@ -341,11 +361,13 @@
     buildGrid();
 
     byId('start-btn').addEventListener('click', function () {
+      window.ArcadeBridge && window.ArcadeBridge.begin();
       var done = Number(storeGet(PROGRESS_KEY) || 0);
       startLevel(Math.min(done, LEVEL_COUNT - 1));
     });
 
     byId('next-btn').addEventListener('click', function () {
+      window.ArcadeBridge && window.ArcadeBridge.begin();
       startLevel(Number(byId('next-btn').dataset.action));
     });
 
@@ -366,6 +388,78 @@
       renderDots();
       byId('panel-intro').hidden = false;
     });
+  }
+
+  function buildPayload(input) {
+    var data = input || {};
+    return {
+      schema_version: 1,
+      game_slug: 'spatial-nback-fa',
+      level_index: data.levelIndex,
+      end_state: 'completed',
+      score_raw: data.correct,
+      age_years: data.ageYears === null || data.ageYears === undefined ? null : data.ageYears,
+      metrics: {
+        nb_n_level: data.n,
+        nb_scored: data.scored,
+        nb_correct: data.correct,
+        nb_hits: data.hits,
+        nb_misses: data.misses,
+        nb_false_alarms: data.falseAlarms,
+        nb_accuracy: data.acc,
+        passed: data.passed ? 1 : 0
+      }
+    };
+  }
+
+  var SpatialNbackCore = {
+    LEVELS: LEVELS,
+    buildPayload: buildPayload
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = SpatialNbackCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
+  var AGE_KEY = 'spatial-nback-fa-age';
+
+  function readStoredAge() {
+    try {
+      var raw = window.localStorage.getItem(AGE_KEY);
+      var value = raw === null ? NaN : parseInt(raw, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeAge(age) {
+    try {
+      window.localStorage.setItem(AGE_KEY, String(age));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function readAgeFromUrl() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('age');
+      var value = q === null ? NaN : parseInt(q, 10);
+      return value >= 3 && value <= 15 ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var CHILD_AGE = readAgeFromUrl();
+  if (CHILD_AGE !== null) {
+    storeAge(CHILD_AGE);
+  } else {
+    CHILD_AGE = readStoredAge();
   }
 
   if (document.readyState === 'loading') {

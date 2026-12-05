@@ -100,6 +100,37 @@
     return (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
+  function buildPayload(input) {
+    var data = input || {};
+    return {
+      schema_version: 1,
+      game_slug: "alertness-fa",
+      level_index: data.levelIndex,
+      end_state: "completed",
+      score_raw: data.stars,
+      age_years: data.ageYears,
+      metrics: {
+        srt_median_ms: data.medianMs,
+        srt_fastest_ms: data.fastestMs,
+        srt_omissions: data.omissions,
+        srt_trials: data.trials,
+        srt_omission_rate: data.omissionRate,
+        stars: data.stars,
+        passed: data.passed
+      }
+    };
+  }
+
+  var AlertnessCore = { buildPayload: buildPayload };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = AlertnessCore;
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
   function $(id) { return document.getElementById(id); }
 
   function readProgress() {
@@ -408,6 +439,17 @@
     for (i = 0; i < starEls.length; i++) {
       starEls[i].classList.toggle("is-filled", i < stars);
     }
+    window.ArcadeBridge && window.ArcadeBridge.report(AlertnessCore.buildPayload({
+      medianMs: medianAll === null ? null : Math.round(medianAll),
+      fastestMs: Number.isFinite(fastest) ? Math.round(fastest) : null,
+      omissions: state.omissions,
+      trials: totalTrials,
+      omissionRate: omissionRate,
+      stars: stars,
+      passed: pass ? 1 : 0,
+      levelIndex: state.levelIndex + 1,
+      ageYears: CHILD_AGE
+    }));
     showScreen("finish");
   }
 
@@ -427,11 +469,17 @@
     onStageTap();
   });
 
-  btnStart.addEventListener("click", startSession);
+  btnStart.addEventListener("click", function () {
+    window.ArcadeBridge && window.ArcadeBridge.begin();
+    startSession();
+  });
   btnContinue.addEventListener("click", function () {
     startRound(state.round + 1);
   });
-  btnRestart.addEventListener("click", refreshOpen);
+  btnRestart.addEventListener("click", function () {
+    window.ArcadeBridge && window.ArcadeBridge.begin();
+    refreshOpen();
+  });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   refreshOpen();

@@ -127,6 +127,26 @@
     };
   }
 
+  function buildPayload(input) {
+    var data = input || {};
+    var results = data.results || [];
+    return {
+      schema_version: 1,
+      game_slug: 'pursuit-rotor-fa',
+      level_index: data.levelIndex,
+      end_state: 'completed',
+      score_raw: data.mean,
+      age_years: data.ageYears,
+      metrics: {
+        pr_on_target_mean: data.mean,
+        pr_on_target_round1: results.length > 0 ? results[0] : null,
+        pr_on_target_round2: results.length > 1 ? results[1] : null,
+        stars: data.stars,
+        passed: data.passed
+      }
+    };
+  }
+
   var PRCore = {
     faNum: faNum,
     LEVELS: LEVELS,
@@ -136,7 +156,8 @@
     targetAt: targetAt,
     isOnTarget: isOnTarget,
     distanceTo: distanceTo,
-    createTracker: createTracker
+    createTracker: createTracker,
+    buildPayload: buildPayload
   };
 
   function readProgress() {
@@ -462,6 +483,14 @@
       for (i = 0; i < starEls.length; i++) {
         starEls[i].classList.toggle('is-filled', i < stars);
       }
+      window.ArcadeBridge && window.ArcadeBridge.report(PRCore.buildPayload({
+        mean: mean,
+        results: results,
+        stars: stars,
+        passed: stars > 0 ? 1 : 0,
+        levelIndex: levelIndex + 1,
+        ageYears: CHILD_AGE
+      }));
       showScreen('finish');
     }
 
@@ -503,6 +532,7 @@
       if (state === 'ready') {
         var p = targetAt(level(), 0, centerX, centerY, usableRadius);
         if (isOnTarget(pos.x, pos.y, p.x, p.y)) {
+          window.ArcadeBridge && window.ArcadeBridge.begin();
           state = 'running';
           startTime = performance.now();
           lastFrameTime = 0;
@@ -533,7 +563,7 @@
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerUp);
     if (btnStart) { btnStart.addEventListener('click', startLevel); }
-    if (btnAgain) { btnAgain.addEventListener('click', refreshOpen); }
+    if (btnAgain) { btnAgain.addEventListener('click', function () { window.ArcadeBridge && window.ArcadeBridge.begin(); refreshOpen(); }); }
 
     window.addEventListener('resize', function () {
       resizeCanvas();

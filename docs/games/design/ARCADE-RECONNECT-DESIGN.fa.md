@@ -14,7 +14,7 @@
 
 | بازی | کلیدهای metrics تازه (دامنه) | score_raw | level_index | سن |
 |---|---|---|---|---|
-| alertness-fa «چراغ واکنش» | `srt_median_ms` (150..3000) · `srt_fastest_ms` (50..3000) · `srt_omissions` (0..500) · `srt_trials` (1..500) · `srt_omission_rate` (0..1) | ستاره‌ها 0..3 | 1..6 | دارد (3..15) |
+| alertness-fa «چراغ واکنش» | `srt_median_ms` (80..3000، در نبودِ هیچ پاسخ null) · `srt_fastest_ms` (20..3000، در نبودِ هیچ پاسخ null) · `srt_omissions` (0..500) · `srt_trials` (1..500) · `srt_omission_rate` (0..1) | ستاره‌ها 0..3 | 1..6 | دارد (3..15) |
 | memory-match-fa «جفت‌یاب» | `mm_flips` (4..400) · `mm_pairs` (6..8) · `mm_phase` (1..3) | `mm_pairs` | 1..6 | خوانندهٔ سن افزوده می‌شود |
 | pursuit-rotor-fa «دنبال‌رو» | `pr_on_target_mean` (0..100) · `pr_on_target_round1` (0..100) · `pr_on_target_round2` (0..100) | `pr_on_target_mean` | 1..5 | دارد (3..15) |
 | spatial-nback-fa «ن‌پشت فضایی» | `nb_n_level` (1..2) · `nb_scored` (1..200) · `nb_correct` (0..200) · `nb_hits` (0..200) · `nb_misses` (0..200) · `nb_false_alarms` (0..200) · `nb_accuracy` (0..1) | `nb_correct` | 1..6 | خوانندهٔ سن افزوده می‌شود |
@@ -85,8 +85,8 @@
 | عامل | مالکیت | خروجی |
 |---|---|---|
 | ۲-ا سرور | routes.ts + types.ts + آزمون سرور | اسکیمای هفت‌بازی سبز |
-| ۲-ب کلاینت گروه A | alertness + pursuit-rotor + vigilance | سه بازی متصل + کورهای صادره |
-| ۲-پ کلاینت گروه B | memory-match + spatial-nback + tangram + trail (+ خوانندهٔ سن + LICENSE vigilance) | چهار بازی متصل |
+| ۲-ب کلاینت گروه A | alertness + pursuit-rotor + vigilance (+ LICENSE.txt vigilance) | سه بازی متصل + کورهای صادره |
+| ۲-پ کلاینت گروه B | memory-match + spatial-nback + tangram + trail (+ خوانندهٔ سن چهارگانه) | چهار بازی متصل |
 | ۲-ت نمایش | session-mode.js + student-profile.js + آزمون فرانت | هفت شاخهٔ نمایش |
 | ۲-ث آزمون واحد | هفت فایل criterion | گیت واحد سبز |
 | ۲-ج e2e | هفت spec مرورگر | گیت e2e سبز |

@@ -1,0 +1,212 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test, expect } from 'vitest';
+
+const ROOT = join(__dirname, '../..');
+const pursuitRotorJs = readFileSync(join(ROOT, 'public/arcade/pursuit-rotor-fa/js/pursuit-rotor.js'), 'utf8');
+
+type PursuitRotorPayloadInput = {
+  mean: number;
+  results: number[];
+  stars: number;
+  passed: number;
+  levelIndex: number;
+  ageYears: number | null;
+};
+
+type PursuitRotorPayload = {
+  schema_version: number;
+  game_slug: string;
+  level_index: number;
+  end_state: string;
+  score_raw: number;
+  age_years: number | null;
+  metrics: {
+    pr_on_target_mean: number;
+    pr_on_target_round1: number | null;
+    pr_on_target_round2: number | null;
+    stars: number;
+    passed: number;
+  };
+};
+
+type PursuitRotorLevel = {
+  title: string;
+  kind: string;
+  speed: number;
+  direction: number;
+  startAngle: number;
+  pass: number;
+  star2: number;
+  star3: number;
+  minAge: number;
+};
+
+type Tracker = {
+  timeOnTarget: number;
+  elapsed: number;
+  step: (dtMs: number, px: number | null, py: number | null, tx: number, ty: number) => void;
+  percent: () => number;
+};
+
+type PursuitRotorCoreApi = {
+  LEVELS: PursuitRotorLevel[];
+  ROUND_DURATION: number;
+  ON_TARGET_RADIUS: number;
+  isOnTarget: (px: number | null, py: number | null, tx: number, ty: number) => boolean;
+  createTracker: () => Tracker;
+  buildPayload: (input: PursuitRotorPayloadInput) => PursuitRotorPayload;
+};
+
+const loadCore = (): PursuitRotorCoreApi => {
+  const box: { module: { exports: unknown } } = { module: { exports: {} } };
+  new Function('module', 'window', 'document', pursuitRotorJs)(box.module, undefined, undefined);
+  const core = box.module.exports as PursuitRotorCoreApi;
+  if (typeof core.buildPayload !== 'function') { throw new Error('PRCore صادر نشد'); }
+  return core;
+};
+
+const core = loadCore();
+
+const meanOf = (results: number[]): number => Math.round(results.reduce((a, b) => a + b, 0) / results.length);
+
+const starsFor = (mean: number, level: PursuitRotorLevel): number => {
+  if (mean < level.pass) { return 0; }
+  let stars = 1;
+  if (mean >= level.star2) { stars = 2; }
+  if (mean >= level.star3) { stars = 3; }
+  return stars;
+};
+
+describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ arcade — هستهٔ خالص PRCore (قرارداد §۲/§۳)', () => {
+  test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
+    const payload = core.buildPayload({ mean: 74, results: [72, 76], stars: 3, passed: 1, levelIndex: 1, ageYears: null });
+    expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
+    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2', 'stars']);
+    expect(JSON.stringify(payload)).not.toContain('duration_ms');
+    expect(JSON.stringify(payload)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
+    expect(payload.schema_version).toBe(1);
+    expect(payload.game_slug).toBe('pursuit-rotor-fa');
+    expect(payload.end_state).toBe('completed');
+    expect(payload.metrics.passed).toBe(1);
+  });
+
+  test('طلایی دور کامل سه‌ستارهٔ مرحلهٔ ۱: میانگین ۷۴ بالای آستانهٔ star3 ۷۰ — score_raw ۷۴', () => {
+    expect(core.LEVELS[0].pass).toBe(40);
+    expect(core.LEVELS[0].star2).toBe(55);
+    expect(core.LEVELS[0].star3).toBe(70);
+    const results = [72, 76];
+    const mean = meanOf(results);
+    const stars = starsFor(mean, core.LEVELS[0]);
+    expect(stars).toBe(3);
+    const payload = core.buildPayload({
+      mean,
+      results,
+      stars,
+      passed: stars > 0 ? 1 : 0,
+      levelIndex: 1,
+      ageYears: 8
+    });
+    expect(payload).toEqual({
+      schema_version: 1,
+      game_slug: 'pursuit-rotor-fa',
+      level_index: 1,
+      end_state: 'completed',
+      score_raw: 74,
+      age_years: 8,
+      metrics: {
+        pr_on_target_mean: 74,
+        pr_on_target_round1: 72,
+        pr_on_target_round2: 76,
+        stars: 3,
+        passed: 1
+      }
+    });
+  });
+
+  test('نردبان آستانه‌های مرحلهٔ ۱: میانگین ۶۰ دو ستاره و ۴۵ یک ستاره و ۲۰ ناگذر با passed صفر', () => {
+    const two = core.buildPayload({ mean: 60, results: [58, 62], stars: starsFor(60, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
+    expect(two.score_raw).toBe(60);
+    expect(two.metrics.stars).toBe(2);
+    expect(two.metrics.passed).toBe(1);
+    const one = core.buildPayload({ mean: 45, results: [44, 46], stars: starsFor(45, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
+    expect(one.score_raw).toBe(45);
+    expect(one.metrics.stars).toBe(1);
+    expect(one.metrics.passed).toBe(1);
+    const fail = core.buildPayload({ mean: 20, results: [18, 22], stars: starsFor(20, core.LEVELS[0]), passed: 0, levelIndex: 1, ageYears: null });
+    expect(fail.score_raw).toBe(20);
+    expect(fail.metrics.stars).toBe(0);
+    expect(fail.metrics.passed).toBe(0);
+  });
+
+  test('جدول آستانه‌های پنج مرحله صعودی و درون ۰ تا ۱۰۰ است', () => {
+    expect(core.LEVELS.length).toBe(5);
+    expect(core.LEVELS.map((l) => [l.pass, l.star2, l.star3])).toEqual([
+      [40, 55, 70],
+      [35, 50, 65],
+      [30, 45, 60],
+      [25, 40, 55],
+      [20, 35, 50]
+    ]);
+    for (const level of core.LEVELS) {
+      expect(level.pass).toBeGreaterThan(0);
+      expect(level.pass).toBeLessThan(level.star2);
+      expect(level.star2).toBeLessThan(level.star3);
+      expect(level.star3).toBeLessThanOrEqual(100);
+    }
+  });
+
+  test('دورهای ناقص: results خالی هر دو دور null می‌دهد و تک‌دور round2 را null می‌گذارد', () => {
+    const empty = core.buildPayload({ mean: 40, results: [], stars: 1, passed: 1, levelIndex: 1, ageYears: null });
+    expect(empty.metrics.pr_on_target_round1).toBeNull();
+    expect(empty.metrics.pr_on_target_round2).toBeNull();
+    const single = core.buildPayload({ mean: 65, results: [65], stars: 2, passed: 1, levelIndex: 1, ageYears: null });
+    expect(single.metrics.pr_on_target_round1).toBe(65);
+    expect(single.metrics.pr_on_target_round2).toBeNull();
+    const roundTrip = JSON.parse(JSON.stringify(empty)) as PursuitRotorPayload;
+    expect(roundTrip).toEqual(empty);
+    expect(JSON.stringify(empty)).not.toContain('NaN');
+    expect(JSON.stringify(empty)).not.toContain('undefined');
+  });
+
+  test('ردیاب دور خالص است: فقط گام‌های روی هدف با سقف گام ۵۰ میلی‌ثانیه شمرده می‌شود', () => {
+    expect(core.ROUND_DURATION).toBe(20000);
+    expect(core.ON_TARGET_RADIUS).toBe(36);
+    expect(core.isOnTarget(core.ON_TARGET_RADIUS, 0, 0, 0)).toBe(true);
+    expect(core.isOnTarget(core.ON_TARGET_RADIUS + 1, 0, 0, 0)).toBe(false);
+    expect(core.isOnTarget(null, null, 0, 0)).toBe(false);
+    const tracker = core.createTracker();
+    for (let i = 0; i < 200; i++) { tracker.step(50, 0, 0, 0, 0); }
+    for (let i = 0; i < 200; i++) { tracker.step(50, 500, 500, 0, 0); }
+    expect(tracker.percent()).toBe(50);
+    const clamped = core.createTracker();
+    clamped.step(120, 0, 0, 0, 0);
+    expect(clamped.elapsed).toBe(50);
+    expect(clamped.percent()).toBe(0);
+  });
+
+  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی سه‌ستاره برقرار است', () => {
+    const golden = core.buildPayload({ mean: 74, results: [72, 76], stars: 3, passed: 1, levelIndex: 1, ageYears: 8 });
+    expect(golden.metrics.pr_on_target_mean).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.pr_on_target_mean).toBeLessThanOrEqual(100);
+    expect(golden.metrics.pr_on_target_round1 as number).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.pr_on_target_round1 as number).toBeLessThanOrEqual(100);
+    expect(golden.metrics.pr_on_target_round2 as number).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.pr_on_target_round2 as number).toBeLessThanOrEqual(100);
+    expect(golden.metrics.stars).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.stars).toBeLessThanOrEqual(3);
+    expect(golden.score_raw).toBeGreaterThanOrEqual(0);
+    expect(golden.score_raw).toBeLessThanOrEqual(100);
+    expect(golden.level_index).toBeGreaterThanOrEqual(1);
+    expect(golden.level_index).toBeLessThanOrEqual(5);
+    expect(golden.age_years).not.toBeNull();
+    expect(golden.age_years as number).toBeGreaterThanOrEqual(3);
+    expect(golden.age_years as number).toBeLessThanOrEqual(15);
+  });
+
+  test('تشخیص‌پذیری: دو فراخوانی buildPayload با ورودی یکسان خروجی عمیقاً برابر می‌دهد', () => {
+    const input: PursuitRotorPayloadInput = { mean: 58, results: [57, 59], stars: 2, passed: 1, levelIndex: 3, ageYears: 10 };
+    expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
+    expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
+  });
+});

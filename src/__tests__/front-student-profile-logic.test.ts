@@ -88,3 +88,69 @@ describe('خط نتیجهٔ arcade در پروفایل دانش‌آموز (arca
     expect(line).not.toContain('ستاره');
   });
 });
+
+describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپیوسته — ARCADE-RECONNECT-DESIGN بند ۵)', () => {
+  const rowOf = (metricsJson: string, endState = 'completed') => ({
+    created_at: '2026-12-05T08:30:00Z',
+    end_state: endState,
+    metrics_json: metricsJson
+  });
+
+  it('چراغ واکنش: میانگین واکنش · حذف — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1 })), 'چراغ واکنش');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش · میانگین واکنش ۸۷۶ میلی‌ثانیه · حذف ۴ درصد');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }), 'abandoned'), 'چراغ واکنش')).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش — ناتمام');
+  });
+
+  it('جفت‌یاب چهره‌ها: جفت · برگشت کارت — بدون ستاره و بدون رقم لاتین', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ mm_flips: 23, mm_pairs: 8, mm_phase: 3, passed: 1 })), 'جفت‌یاب چهره‌ها');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · جفت‌یاب چهره‌ها · ۸ جفت · ۲۳ برگشت کارت');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  it('دنبال‌رو: همراهی هدف — بدون ستاره و بدون رقم لاتین', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ pr_on_target_mean: 63, pr_on_target_round1: 58, pr_on_target_round2: 68, stars: 3, passed: 1 })), 'دنبال‌رو');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · دنبال‌رو · همراهی هدف ۶۳ درصد');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  it('ن‌پشت فضایی: دوپشتی و یک‌پشتی · دقت — بدون ستاره و بدون رقم لاتین', () => {
+    const two = arcadeRowLineFa(rowOf(JSON.stringify({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 })), 'ن‌پشت فضایی');
+    expect(two).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · دوپشتی · دقت ۸۵ درصد');
+    const one = arcadeRowLineFa(rowOf(JSON.stringify({ nb_n_level: 1, nb_accuracy: 0.85, passed: 1 })), 'ن‌پشت فضایی');
+    expect(one).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · یک‌پشتی · دقت ۸۵ درصد');
+    expect(two).not.toContain('ستاره');
+    expect(two).not.toMatch(/[0-9]/);
+    expect(two).toMatch(/[۰-۹]/);
+  });
+
+  it('تنگرام: سطح · قطعهٔ جاافتاده — بدون ستاره و بدون رقم لاتین', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12, passed: 1 })), 'تنگرام');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · تنگرام · ۴ سطح · ۱۲ قطعهٔ جاافتاده');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  it('مسیر پیوند: گام · لمس نادرست — بدون ستاره و بدون رقم لاتین', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ tr_wrong_taps: 2, tr_long_pauses: 0, tr_steps_total: 20, stars: 2, passed: 1 })), 'مسیر پیوند');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · مسیر پیوند · ۲۰ گام · ۲ لمس نادرست');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  it('نگهبان توجه: مهار · حذف — بدون ستاره و بدون رقم لاتین', () => {
+    const line = arcadeRowLineFa(rowOf(JSON.stringify({ vg_hits: 45, vg_commissions: 3, vg_omissions: 2, vg_nogo: 50, vg_inhib_rate: 0.78, vg_omission_rate: 0.06, stars: 2, passed: 1 })), 'نگهبان توجه');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · نگهبان توجه · مهار ۷۸ درصد · حذف ۶ درصد');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+});

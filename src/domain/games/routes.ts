@@ -137,7 +137,44 @@ const ArcadeResultMetricsSchema = z.object({
   // برج (tower-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   moves_total: z.number().int().min(1).max(10_000),
   perfect_problems: z.number().int().min(0).max(12),
-  levels_done: z.number().int().min(1).max(6)
+  levels_done: z.number().int().min(1).max(6),
+  // چراغ واکنش (alertness-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  srt_median_ms: z.number().int().min(80).max(3000).nullable(),
+  srt_fastest_ms: z.number().int().min(20).max(3000).nullable(),
+  srt_omissions: z.number().int().min(0).max(500),
+  srt_trials: z.number().int().min(1).max(500),
+  srt_omission_rate: z.number().min(0).max(1),
+  // جفت‌یاب (memory-match-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  mm_flips: z.number().int().min(4).max(400),
+  mm_pairs: z.number().int().min(6).max(8),
+  mm_phase: z.number().int().min(1).max(3),
+  // دنبال‌رو (pursuit-rotor-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  pr_on_target_mean: z.number().min(0).max(100),
+  pr_on_target_round1: z.number().min(0).max(100),
+  pr_on_target_round2: z.number().min(0).max(100),
+  // ن‌پشت فضایی (spatial-nback-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  nb_n_level: z.number().int().min(1).max(2),
+  nb_scored: z.number().int().min(1).max(200),
+  nb_correct: z.number().int().min(0).max(200),
+  nb_hits: z.number().int().min(0).max(200),
+  nb_misses: z.number().int().min(0).max(200),
+  nb_false_alarms: z.number().int().min(0).max(200),
+  nb_accuracy: z.number().min(0).max(1),
+  // تنگرام (tangram-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  tg_levels_done: z.number().int().min(1).max(6),
+  tg_pieces_total: z.number().int().min(4).max(12),
+  tg_pieces_placed: z.number().int().min(1).max(12),
+  // مسیر پیوند (trail-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  tr_wrong_taps: z.number().int().min(0).max(200),
+  tr_long_pauses: z.number().int().min(0).max(200),
+  tr_steps_total: z.number().int().min(8).max(20),
+  // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  vg_hits: z.number().int().min(0).max(300),
+  vg_commissions: z.number().int().min(0).max(300),
+  vg_omissions: z.number().int().min(0).max(300),
+  vg_nogo: z.number().int().min(0).max(200),
+  vg_inhib_rate: z.number().min(0).max(1),
+  vg_omission_rate: z.number().min(0).max(1)
 });
 
 const ArcadeCompletedMetricKeys = [
@@ -148,6 +185,28 @@ const ArcadeCompletedMetricKeys = [
 const AdadkhanehCompletedMetricKeys = ['best_tile', 'moves_count', 'stars', 'passed'] as const;
 
 const TowerCompletedMetricKeys = ['moves_total', 'perfect_problems', 'levels_done', 'stars', 'passed'] as const;
+
+const AlertnessCompletedMetricKeys = [
+  'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'stars', 'passed'
+] as const;
+
+const MemoryMatchCompletedMetricKeys = ['mm_flips', 'mm_pairs', 'mm_phase', 'passed'] as const;
+
+const PursuitRotorCompletedMetricKeys = [
+  'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2', 'stars', 'passed'
+] as const;
+
+const SpatialNbackCompletedMetricKeys = [
+  'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy', 'passed'
+] as const;
+
+const TangramCompletedMetricKeys = ['tg_levels_done', 'tg_pieces_total', 'tg_pieces_placed', 'passed'] as const;
+
+const TrailCompletedMetricKeys = ['tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'stars', 'passed'] as const;
+
+const VigilanceCompletedMetricKeys = [
+  'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'passed'
+] as const;
 
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
@@ -208,21 +267,241 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug === 'alertness-fa') {
+    if (v.score_raw !== null && v.score_raw > 3) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام چراغ واکنش باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ چراغ واکنش باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of AlertnessCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'memory-match-fa') {
+    if (v.score_raw !== null && v.score_raw > 8) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام جفت‌یاب باید ۰ تا ۸ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ جفت‌یاب باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of MemoryMatchCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'pursuit-rotor-fa') {
+    if (v.score_raw !== null && v.score_raw > 100) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 5) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ دنبال‌رو باید ۱ تا ۵ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of PursuitRotorCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'spatial-nback-fa') {
+    if (v.score_raw !== null && v.score_raw > 200) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام ن‌پشت فضایی باید ۰ تا ۲۰۰ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ ن‌پشت فضایی باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of SpatialNbackCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'tangram-fa') {
+    if (v.score_raw !== null && v.score_raw > 6) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام تنگرام باید ۰ تا ۶ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ تنگرام باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of TangramCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'trail-fa') {
+    if (v.score_raw !== null && v.score_raw > 3) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام مسیر پیوند باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 5) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ مسیر پیوند باید ۱ تا ۵ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of TrailCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'vigilance-fa') {
+    if (v.score_raw !== null && v.score_raw > 3) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام نگهبان توجه باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ نگهبان توجه باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of VigilanceCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
   // اسلاگ ناشناخته: قواعد مرحله‌محور اعمال نمی‌شود؛ مرجع درستیِ اسلاگ سرویس است
 }).transform((v) => {
   // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر سه دسته را می‌شناسد)؛
   // حذف بازی‌محور پیش از stringify سرویس — قرارداد §2 رأی ۳ و §5-۱۲
   if (v.game_slug === '2048-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, moves_total, perfect_problems, levels_done, ...adadkhanehMetrics } = v.metrics;
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...adadkhanehMetrics } = v.metrics;
     return { ...v, metrics: adadkhanehMetrics };
   }
   if (v.game_slug === 'stop-signal-fa') {
-    const { best_tile, moves_count, moves_total, perfect_problems, levels_done, ...stopSignalMetrics } = v.metrics;
+    const { best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...stopSignalMetrics } = v.metrics;
     return { ...v, metrics: stopSignalMetrics };
   }
   if (v.game_slug === 'tower-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, ...towerMetrics } = v.metrics;
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...towerMetrics } = v.metrics;
     return { ...v, metrics: towerMetrics };
+  }
+  if (v.game_slug === 'alertness-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...alertnessMetrics } = v.metrics;
+    return { ...v, metrics: alertnessMetrics };
+  }
+  if (v.game_slug === 'memory-match-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      stars, ...memoryMatchMetrics } = v.metrics;
+    return { ...v, metrics: memoryMatchMetrics };
+  }
+  if (v.game_slug === 'pursuit-rotor-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...pursuitRotorMetrics } = v.metrics;
+    return { ...v, metrics: pursuitRotorMetrics };
+  }
+  if (v.game_slug === 'spatial-nback-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      stars, ...spatialNbackMetrics } = v.metrics;
+    return { ...v, metrics: spatialNbackMetrics };
+  }
+  if (v.game_slug === 'tangram-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      stars, ...tangramMetrics } = v.metrics;
+    return { ...v, metrics: tangramMetrics };
+  }
+  if (v.game_slug === 'trail-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...trailMetrics } = v.metrics;
+    return { ...v, metrics: trailMetrics };
+  }
+  if (v.game_slug === 'vigilance-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, best_tile, moves_count, moves_total, perfect_problems, levels_done,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      mm_flips, mm_pairs, mm_phase,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tg_levels_done, tg_pieces_total, tg_pieces_placed,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total, ...vigilanceMetrics } = v.metrics;
+    return { ...v, metrics: vigilanceMetrics };
   }
   return v;
 });

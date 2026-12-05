@@ -435,6 +435,36 @@ export interface ArcadeResultReportPayload {
     moves_total: number;
     perfect_problems: number;
     levels_done: number;
+    srt_median_ms: number;
+    srt_fastest_ms: number;
+    srt_omissions: number;
+    srt_trials: number;
+    srt_omission_rate: number;
+    mm_flips: number;
+    mm_pairs: number;
+    mm_phase: number;
+    pr_on_target_mean: number;
+    pr_on_target_round1: number;
+    pr_on_target_round2: number;
+    nb_n_level: number;
+    nb_scored: number;
+    nb_correct: number;
+    nb_hits: number;
+    nb_misses: number;
+    nb_false_alarms: number;
+    nb_accuracy: number;
+    tg_levels_done: number;
+    tg_pieces_total: number;
+    tg_pieces_placed: number;
+    tr_wrong_taps: number;
+    tr_long_pauses: number;
+    tr_steps_total: number;
+    vg_hits: number;
+    vg_commissions: number;
+    vg_omissions: number;
+    vg_nogo: number;
+    vg_inhib_rate: number;
+    vg_omission_rate: number;
   }>;
 }
 

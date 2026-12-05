@@ -1,0 +1,272 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test, expect } from 'vitest';
+
+const ROOT = join(__dirname, '../..');
+const alertnessJs = readFileSync(join(ROOT, 'public/arcade/alertness-fa/js/alertness.js'), 'utf8');
+
+type AlertnessPayloadInput = {
+  medianMs: number | null;
+  fastestMs: number | null;
+  omissions: number;
+  trials: number;
+  omissionRate: number;
+  stars: number;
+  passed: number;
+  levelIndex: number;
+  ageYears: number | null;
+};
+
+type AlertnessPayload = {
+  schema_version: number;
+  game_slug: string;
+  level_index: number;
+  end_state: string;
+  score_raw: number;
+  age_years: number | null;
+  metrics: {
+    srt_median_ms: number | null;
+    srt_fastest_ms: number | null;
+    srt_omissions: number;
+    srt_trials: number;
+    srt_omission_rate: number;
+    stars: number;
+    passed: number;
+  };
+};
+
+type AlertnessCoreApi = {
+  buildPayload: (input: AlertnessPayloadInput) => AlertnessPayload;
+};
+
+const loadCore = (): AlertnessCoreApi => {
+  const box: { module: { exports: unknown } } = { module: { exports: {} } };
+  new Function('module', 'window', 'document', alertnessJs)(box.module, undefined, undefined);
+  const core = box.module.exports as AlertnessCoreApi;
+  if (typeof core.buildPayload !== 'function') { throw new Error('AlertnessCore صادر نشد'); }
+  return core;
+};
+
+const core = loadCore();
+
+const medianOf = (values: number[]): number | null => {
+  if (!values.length) { return null; }
+  const sorted = values.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+const LEVEL_ONE_WINDOW_MS = 2400;
+
+type AlertnessRule = {
+  medianMs: number | null;
+  fastestMs: number | null;
+  omissionRate: number;
+  stars: number;
+  passed: number;
+};
+
+const alertnessRuleOf = (roundRts: number[][], omissions: number, totalTrials: number, windowMs: number): AlertnessRule => {
+  const all = roundRts.flat();
+  const omissionRate = all.length + omissions > 0 ? omissions / totalTrials : 1;
+  const medianAll = medianOf(all);
+  const passed = all.length > 0 && omissionRate <= 0.2 && medianAll !== null && medianAll <= windowMs ? 1 : 0;
+  const roundMedians = roundRts.map((rts) => medianOf(rts));
+  const anyRound = roundMedians.some((m) => m !== null);
+  const lowerThird = windowMs / 3;
+  const bothLower = roundMedians.every((m) => m !== null && m <= lowerThird);
+  let stars = 0;
+  if (passed === 1) {
+    if (anyRound && bothLower) {
+      stars = 3;
+    } else if (medianAll !== null && medianAll <= lowerThird) {
+      stars = 2;
+    } else {
+      stars = 1;
+    }
+  }
+  return {
+    medianMs: medianAll,
+    fastestMs: all.length > 0 ? Math.min(...all) : null,
+    omissionRate,
+    stars,
+    passed
+  };
+};
+
+describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ arcade — هستهٔ خالص AlertnessCore (قرارداد §۲/§۳)', () => {
+  test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
+    const payload = core.buildPayload({ medianMs: 600, fastestMs: 500, omissions: 0, trials: 24, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: null });
+    expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
+    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'srt_fastest_ms', 'srt_median_ms', 'srt_omission_rate', 'srt_omissions', 'srt_trials', 'stars']);
+    expect(JSON.stringify(payload)).not.toContain('duration_ms');
+    expect(JSON.stringify(payload)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
+    expect(payload.schema_version).toBe(1);
+    expect(payload.game_slug).toBe('alertness-fa');
+    expect(payload.end_state).toBe('completed');
+    expect(payload.metrics.passed).toBe(1);
+  });
+
+  test('طلایی دور کامل سه‌ستارهٔ مرحلهٔ ۱: میانهٔ ۶۰۰ و تندترین ۵۰۰ و حذف صفر — score_raw ۳', () => {
+    const rule = alertnessRuleOf([
+      [500, 500, 500, 500, 600, 600, 600, 600, 700, 700, 700, 700],
+      [500, 500, 500, 500, 600, 600, 600, 600, 700, 700, 700, 700]
+    ], 0, 24, LEVEL_ONE_WINDOW_MS);
+    expect(rule.stars).toBe(3);
+    expect(rule.passed).toBe(1);
+    const payload = core.buildPayload({
+      medianMs: rule.medianMs,
+      fastestMs: rule.fastestMs,
+      omissions: 0,
+      trials: 24,
+      omissionRate: rule.omissionRate,
+      stars: rule.stars,
+      passed: rule.passed,
+      levelIndex: 1,
+      ageYears: 8
+    });
+    expect(payload).toEqual({
+      schema_version: 1,
+      game_slug: 'alertness-fa',
+      level_index: 1,
+      end_state: 'completed',
+      score_raw: 3,
+      age_years: 8,
+      metrics: {
+        srt_median_ms: 600,
+        srt_fastest_ms: 500,
+        srt_omissions: 0,
+        srt_trials: 24,
+        srt_omission_rate: 0,
+        stars: 3,
+        passed: 1
+      }
+    });
+  });
+
+  test('قاعدهٔ پنجره/۳: دور دوم کند ولی میانهٔ کل روی مرز یک‌سوم — دو ستاره و score_raw ۲', () => {
+    const rule = alertnessRuleOf([
+      [600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600],
+      [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+    ], 0, 24, LEVEL_ONE_WINDOW_MS);
+    expect(rule.stars).toBe(2);
+    expect(rule.passed).toBe(1);
+    const payload = core.buildPayload({
+      medianMs: rule.medianMs,
+      fastestMs: rule.fastestMs,
+      omissions: 0,
+      trials: 24,
+      omissionRate: rule.omissionRate,
+      stars: rule.stars,
+      passed: rule.passed,
+      levelIndex: 1,
+      ageYears: null
+    });
+    expect(payload.score_raw).toBe(2);
+    expect(payload.age_years).toBeNull();
+    expect(payload.metrics).toEqual({
+      srt_median_ms: 800,
+      srt_fastest_ms: 600,
+      srt_omissions: 0,
+      srt_trials: 24,
+      srt_omission_rate: 0,
+      stars: 2,
+      passed: 1
+    });
+  });
+
+  test('میانهٔ بالای یک‌سوم پنجره با نرخ حذف مجاز زیر ۰٫۲ — یک ستاره و گذر برقرار', () => {
+    const rule = alertnessRuleOf([
+      [900, 900, 900, 900, 900, 900, 900, 900, 900, 900, 900, 900],
+      [900, 900, 900, 900, 900, 900, 900, 900]
+    ], 4, 24, LEVEL_ONE_WINDOW_MS);
+    expect(rule.stars).toBe(1);
+    expect(rule.passed).toBe(1);
+    const payload = core.buildPayload({
+      medianMs: rule.medianMs,
+      fastestMs: rule.fastestMs,
+      omissions: 4,
+      trials: 24,
+      omissionRate: rule.omissionRate,
+      stars: rule.stars,
+      passed: rule.passed,
+      levelIndex: 1,
+      ageYears: 10
+    });
+    expect(payload.score_raw).toBe(1);
+    expect(payload.metrics).toEqual({
+      srt_median_ms: 900,
+      srt_fastest_ms: 900,
+      srt_omissions: 4,
+      srt_trials: 24,
+      srt_omission_rate: 4 / 24,
+      stars: 1,
+      passed: 1
+    });
+  });
+
+  test('دور بدون هیچ پاسخ: میانه و تندترین null و نرخ حذف ۱ — صفر ستاره و ناگذر و JSON بدون NaN و undefined', () => {
+    const rule = alertnessRuleOf([[], []], 24, 24, LEVEL_ONE_WINDOW_MS);
+    expect(rule.stars).toBe(0);
+    expect(rule.passed).toBe(0);
+    expect(rule.medianMs).toBeNull();
+    expect(rule.fastestMs).toBeNull();
+    expect(rule.omissionRate).toBe(1);
+    const payload = core.buildPayload({
+      medianMs: rule.medianMs,
+      fastestMs: rule.fastestMs,
+      omissions: 24,
+      trials: 24,
+      omissionRate: rule.omissionRate,
+      stars: rule.stars,
+      passed: rule.passed,
+      levelIndex: 2,
+      ageYears: null
+    });
+    expect(payload.score_raw).toBe(0);
+    expect(payload.level_index).toBe(2);
+    expect(payload.metrics.srt_median_ms).toBeNull();
+    expect(payload.metrics.srt_fastest_ms).toBeNull();
+    expect(payload.metrics.stars).toBe(0);
+    expect(payload.metrics.passed).toBe(0);
+    const roundTrip = JSON.parse(JSON.stringify(payload)) as AlertnessPayload;
+    expect(roundTrip).toEqual(payload);
+    expect(JSON.stringify(payload)).not.toContain('NaN');
+    expect(JSON.stringify(payload)).not.toContain('undefined');
+    expect(JSON.stringify(roundTrip)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
+  });
+
+  test('مرزهای دامنهٔ اسکیمای routes.ts روی طلایی سه‌ستاره و مورد بی‌پاسخ برقرار است', () => {
+    const golden = core.buildPayload({ medianMs: 600, fastestMs: 500, omissions: 0, trials: 24, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: 8 });
+    expect(golden.metrics.srt_median_ms).not.toBeNull();
+    expect(golden.metrics.srt_median_ms as number).toBeGreaterThanOrEqual(80);
+    expect(golden.metrics.srt_median_ms as number).toBeLessThanOrEqual(3000);
+    expect(golden.metrics.srt_fastest_ms as number).toBeGreaterThanOrEqual(20);
+    expect(golden.metrics.srt_fastest_ms as number).toBeLessThanOrEqual(3000);
+    expect(golden.metrics.srt_omissions).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.srt_omissions).toBeLessThanOrEqual(500);
+    expect(golden.metrics.srt_trials).toBeGreaterThanOrEqual(1);
+    expect(golden.metrics.srt_trials).toBeLessThanOrEqual(500);
+    expect(golden.metrics.srt_omission_rate).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.srt_omission_rate).toBeLessThanOrEqual(1);
+    expect(golden.metrics.stars).toBeGreaterThanOrEqual(0);
+    expect(golden.metrics.stars).toBeLessThanOrEqual(3);
+    expect(golden.score_raw).toBeGreaterThanOrEqual(0);
+    expect(golden.score_raw).toBeLessThanOrEqual(3);
+    expect(golden.level_index).toBeGreaterThanOrEqual(1);
+    expect(golden.level_index).toBeLessThanOrEqual(6);
+    expect(golden.age_years).not.toBeNull();
+    expect(golden.age_years as number).toBeGreaterThanOrEqual(3);
+    expect(golden.age_years as number).toBeLessThanOrEqual(15);
+    const empty = core.buildPayload({ medianMs: null, fastestMs: null, omissions: 24, trials: 24, omissionRate: 1, stars: 0, passed: 0, levelIndex: 2, ageYears: null });
+    expect(empty.metrics.srt_median_ms).toBeNull();
+    expect(empty.metrics.srt_fastest_ms).toBeNull();
+    expect(empty.metrics.srt_median_ms).not.toBeNaN();
+  });
+
+  test('تشخیص‌پذیری: دو فراخوانی buildPayload با ورودی یکسان خروجی عمیقاً برابر می‌دهد', () => {
+    const input: AlertnessPayloadInput = { medianMs: 640, fastestMs: 480, omissions: 2, trials: 24, omissionRate: 2 / 24, stars: 2, passed: 1, levelIndex: 3, ageYears: 10 };
+    expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
+    expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
+  });
+});

@@ -133,6 +133,42 @@ export function arcadeRowLineFa(row, gameTitle) {
     if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
     return parts.join(' · ');
   }
+  if (m && m.srt_median_ms !== undefined) {
+    if (typeof m.srt_median_ms === 'number' && Number.isFinite(m.srt_median_ms)) parts.push(`میانگین واکنش ${fa(m.srt_median_ms)} میلی‌ثانیه`);
+    if (typeof m.srt_omission_rate === 'number' && Number.isFinite(m.srt_omission_rate)) parts.push(`حذف ${fa(Math.round(m.srt_omission_rate * 100))} درصد`);
+    return parts.join(' · ');
+  }
+  if (m && m.mm_flips !== undefined) {
+    if (Number.isInteger(m.mm_pairs)) parts.push(`${fa(m.mm_pairs)} جفت`);
+    if (Number.isInteger(m.mm_flips)) parts.push(`${fa(m.mm_flips)} برگشت کارت`);
+    return parts.join(' · ');
+  }
+  if (m && m.pr_on_target_mean !== undefined) {
+    if (typeof m.pr_on_target_mean === 'number' && Number.isFinite(m.pr_on_target_mean)) parts.push(`همراهی هدف ${fa(m.pr_on_target_mean)} درصد`);
+    return parts.join(' · ');
+  }
+  if (m && m.nb_n_level !== undefined) {
+    if (m.nb_n_level === 1) parts.push('یک‌پشتی');
+    else if (m.nb_n_level === 2) parts.push('دوپشتی');
+    else if (Number.isInteger(m.nb_n_level)) parts.push(`${fa(m.nb_n_level)}پشتی`);
+    if (typeof m.nb_accuracy === 'number' && Number.isFinite(m.nb_accuracy)) parts.push(`دقت ${fa(Math.round(m.nb_accuracy * 100))} درصد`);
+    return parts.join(' · ');
+  }
+  if (m && m.tg_levels_done !== undefined) {
+    if (Number.isInteger(m.tg_levels_done)) parts.push(`${fa(m.tg_levels_done)} سطح`);
+    if (Number.isInteger(m.tg_pieces_total) && Number.isInteger(m.tg_pieces_placed)) parts.push(`${fa(m.tg_pieces_placed)} قطعهٔ جاافتاده`);
+    return parts.join(' · ');
+  }
+  if (m && m.tr_wrong_taps !== undefined) {
+    if (Number.isInteger(m.tr_steps_total)) parts.push(`${fa(m.tr_steps_total)} گام`);
+    if (Number.isInteger(m.tr_wrong_taps)) parts.push(`${fa(m.tr_wrong_taps)} لمس نادرست`);
+    return parts.join(' · ');
+  }
+  if (m && m.vg_inhib_rate !== undefined) {
+    if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
+    if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
+    return parts.join(' · ');
+  }
   if (m && m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
   if (m && typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
   return parts.join(' · ');

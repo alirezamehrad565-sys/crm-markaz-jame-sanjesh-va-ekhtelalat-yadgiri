@@ -429,6 +429,72 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ برج در �
   });
 });
 
+describe('حالت جلسهٔ درمانگر — خط نتیجهٔ هفت بازی بازپیوسته در خلاصهٔ جلسه (ARCADE-RECONNECT-DESIGN بند ۵)', () => {
+  const gameRow = (metrics: Record<string, unknown>): ArcadeRow => ({
+    result: { end_state: 'completed', metrics_json: JSON.stringify(metrics) }
+  });
+  const abandonedGameRow = (metrics: Record<string, unknown>): ArcadeRow => ({
+    result: { end_state: 'abandoned', metrics_json: JSON.stringify(metrics) }
+  });
+
+  test('چراغ واکنش: میانگین واکنش + حذف + ستاره‌ها با ارقام فارسی و ناتمامِ همان مسیر قدیمی', () => {
+    const line = lineOf('چراغ واکنش', gameRow({
+      srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1
+    }));
+    expect(line).toBe('چراغ واکنش — میانگین واکنش ۸۷۶ میلی‌ثانیه · حذف ۴ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toMatch(/[۰-۹]/);
+    expect(line).not.toMatch(/[0-9]/);
+    expect(lineOf('چراغ واکنش', abandonedGameRow({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }))).toBe('چراغ واکنش — ناتمام؛ در این جلسه فقط اجرا شد');
+  });
+
+  test('جفت‌یاب چهره‌ها: جفت + برگشت کارت با ارقام فارسی و بدون قطعهٔ ستاره', () => {
+    const line = lineOf('جفت‌یاب چهره‌ها', gameRow({ mm_flips: 23, mm_pairs: 8, mm_phase: 3, passed: 1 }));
+    expect(line).toBe('جفت‌یاب چهره‌ها — ۸ جفت · ۲۳ برگشت کارت');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  test('دنبال‌رو: همراهی هدف + ستاره‌ها با ارقام فارسی', () => {
+    const line = lineOf('دنبال‌رو', gameRow({ pr_on_target_mean: 63, pr_on_target_round1: 58, pr_on_target_round2: 68, stars: 3, passed: 1 }));
+    expect(line).toBe('دنبال‌رو — همراهی هدف ۶۳ درصد · ستاره‌ها ۳ از ۳');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  test('ن‌پشت فضایی: دوپشتی و یک‌پشتی + دقت با ارقام فارسی و بدون قطعهٔ ستاره', () => {
+    const two = lineOf('ن‌پشت فضایی', gameRow({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
+    expect(two).toBe('ن‌پشت فضایی — دوپشتی · دقت ۸۵ درصد');
+    const one = lineOf('ن‌پشت فضایی', gameRow({ nb_n_level: 1, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
+    expect(one).toBe('ن‌پشت فضایی — یک‌پشتی · دقت ۸۵ درصد');
+    expect(two).not.toContain('ستاره');
+    expect(two).not.toMatch(/[0-9]/);
+    expect(two).toMatch(/[۰-۹]/);
+  });
+
+  test('تنگرام: سطح + قطعهٔ جاافتاده با ارقام فارسی و بدون قطعهٔ ستاره', () => {
+    const line = lineOf('تنگرام', gameRow({ tg_levels_done: 4, tg_pieces_total: 12, tg_pieces_placed: 12, passed: 1 }));
+    expect(line).toBe('تنگرام — ۴ سطح · ۱۲ قطعهٔ جاافتاده');
+    expect(line).not.toContain('ستاره');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  test('مسیر پیوند: گام + لمس نادرست + ستاره‌ها با ارقام فارسی', () => {
+    const line = lineOf('مسیر پیوند', gameRow({ tr_wrong_taps: 2, tr_long_pauses: 0, tr_steps_total: 20, stars: 2, passed: 1 }));
+    expect(line).toBe('مسیر پیوند — ۲۰ گام · ۲ لمس نادرست · ستاره‌ها ۲ از ۳');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+
+  test('نگهبان توجه: مهار + حذف + ستاره‌ها با ارقام فارسی', () => {
+    const line = lineOf('نگهبان توجه', gameRow({ vg_hits: 45, vg_commissions: 3, vg_omissions: 2, vg_nogo: 50, vg_inhib_rate: 0.78, vg_omission_rate: 0.06, stars: 2, passed: 1 }));
+    expect(line).toBe('نگهبان توجه — مهار ۷۸ درصد · حذف ۶ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).not.toMatch(/[0-9]/);
+    expect(line).toMatch(/[۰-۹]/);
+  });
+});
+
 describe('حالت جلسهٔ درمانگر — باند سنی خودکار پیشنهاد از پروندهٔ کودک', () => {
   test('نگاشت سن به باند: مرزهای چهار باند دقیق و بیرون بازه بی‌باند', () => {
     expect(bandForAge(4)?.id).toBe('۴تا۶');
