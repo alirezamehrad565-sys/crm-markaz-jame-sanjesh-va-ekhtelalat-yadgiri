@@ -67,7 +67,7 @@ function domainOfEntry(entry) {
     : domainOf(entry.pkg, entry.goalNames);
 }
 
-const KIND_STAGE_COUNT = { gonogo: 6, numline: 6, schulte: 6 };
+const KIND_STAGE_COUNT = { gonogo: 6, numline: 6 };
 
 function difficultyOf(pkg) {
   if ((pkg.body?.mode ?? 'training') === 'assessment') return 'پروتکل ثابت';
@@ -423,6 +423,28 @@ function arcadeCard(entry, band, goSession) {
   );
 }
 
+function sdDojoCard() {
+  return el('div', { class: 'card gmk-card', style: { marginBottom: 'var(--sp-3)' } },
+    el('div', { class: 'gmk-card__head' },
+      el('span', { class: 'gmk-card__icon', 'aria-hidden': 'true' }, icon('sparkles', 20)),
+      el('div', { class: 'gmk-card__titlewrap' },
+        el('div', { class: 'gmk-card__title' }, 'تمرین‌های Synapse-Dojo')
+      )
+    ),
+    el('p', { class: 'gmk-card__desc' }, 'نسخهٔ کامل وندورشده با ۴۰ تمرین — مستقیم و فارسی'),
+    el('p', { class: 'gmk-card__desc' }, 'فقط متن و فونت فارسی شده؛ بدون تغییر در خود بازی‌ها'),
+    el('div', { class: 'gmk-card__actions' },
+      el('a', {
+        class: 'btn btn--primary btn--sm',
+        href: '/play/sd/',
+        target: '_blank',
+        rel: 'noopener',
+        'aria-label': 'بازکردن اپ تمرین‌های Synapse-Dojo در تب تازه'
+      }, icon('eye', 14), 'بازکردن اپ')
+    )
+  );
+}
+
 function pkgToolbar(state, domains, ageBarEl, onFilter) {
   const search = el('input', {
     class: 'input', type: 'search', placeholder: 'جست‌وجوی نام بازی…',
@@ -734,7 +756,7 @@ async function renderPackagesTab(container, goSession) {
     listWrap.replaceChildren(...(draftsWrap ? [deck, draftsWrap] : [deck]));
   }
 
-  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, listWrap);
+  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, sdDojoCard(), listWrap);
   apply();
 }
 

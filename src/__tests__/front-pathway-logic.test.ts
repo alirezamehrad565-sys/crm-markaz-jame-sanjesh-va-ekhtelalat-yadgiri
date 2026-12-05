@@ -58,7 +58,7 @@ describe('تک‌منبع‌سازی توصیهٔ مسیر جلسه (P2-3) — �
     }
     expect(R.PATHWAY_SUGGEST.band13_15.find((r: any) => r.slot === 'main').ref).toBe('spatial-nback-fa');
     expect(R.PATHWAY_SUGGEST.band4_6.filter((r: any) => r.slot === 'main').map((r: any) => r.ref))
-      .toEqual(['memory-match-fa', 'simon', 'corsi']);
+      .toEqual(['memory-match-fa', 'nback', 'corsi']);
   });
 
   it('تغییر یک ردیف در rehacom.js هر دو نما را همزمان عوض می‌کند (نمای جلسه + پنل مسیر بانک)', () => {
@@ -100,7 +100,7 @@ describe('پیشنهاد خودکار حالت جلسه — چینش با ظرف
     expect(res.queue.map((i: any) => [i.slot, i.type, i.ref])).toEqual([
       ['warmup', 'arcade', 'alertness-fa'],
       ['main', 'arcade', 'memory-match-fa'],
-      ['main', 'pkg', 'pkg-simon'],
+      ['main', 'pkg', 'pkg-corsi'],
       ['closing', 'arcade', 'pursuit-rotor-fa']
     ]);
     expect(res.queue.every((i: any) => i.ref !== 'pkg-draft')).toBe(true);

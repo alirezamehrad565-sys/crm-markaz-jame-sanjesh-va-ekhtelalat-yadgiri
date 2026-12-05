@@ -145,10 +145,10 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
     }
   });
 
-  test('نگاشت kind ها: گونوگو گام انتخابی با نقش گرم‌کردن و بستهٔ شولته در بلوک اصلی', () => {
+  test('نگاشت kind ها: گونوگو گام انتخابی با نقش گرم‌کردن؛ شولته و هم‌صداها بازنشسته و از نگاشت حذف‌شده', () => {
     expect(R.KIND_TIER_ROLE.gonogo).toEqual({ tier: 2, roles: ['warmup', 'main'], group: 'attention' });
-    expect(R.KIND_TIER_ROLE.schulte).toEqual({ tier: 2, roles: ['main'], group: 'attention' });
-    expect(R.KIND_TIER_ROLE.simon).toEqual({ tier: null, roles: ['main'], group: 'memory' });
+    expect(R.KIND_TIER_ROLE.schulte).toBeUndefined();
+    expect(R.KIND_TIER_ROLE.simon).toBeUndefined();
     expect(R.KIND_TIER_ROLE.adherence).toEqual({ tier: null, roles: ['main'], group: 'family' });
     const pkg = { body: { missions: [{ game: 'gonogo', items: [{ type: 'gonogo' }] }] } };
     expect(R.kindTierRoleOfPkg(pkg)).toMatchObject({ tier: 2 });

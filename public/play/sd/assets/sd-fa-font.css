@@ -1,0 +1,29 @@
+/*
+  sd-fa-font.css — فونت وزیرمتن برای نسخهٔ وندورشدهٔ Synapse-Dojo
+  فونت‌ها هم‌مبدأ روی /assets/fonts/ میزبانی می‌شوند؛ فقط رندر متن عوض می‌شود.
+  ارقام لاتین (سیاست nu-latn محرک‌ها) در خود وزیرمتن موجود است و سالم رندر می‌شود.
+*/
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/vazirmatn-fa-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/vazirmatn-fa-bold.woff2') format('woff2');
+}
+/* اولویتِ انتخابگرها بالاتر از قواعد خودِ اپ است (body و button در nav-BMBFF7NN.css)
+  تا ترتیبِ بارگذاری شیوه‌نامه‌ها نتیجه را عوض نکند؛ fallbackهای اصلی اپ حفظ شده‌اند. */
+html,
+html body,
+html button,
+html input,
+html select,
+html textarea {
+  font-family: 'Vazirmatn', Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

@@ -22,14 +22,12 @@ const KIND_ROLES = {
   scan: ['main'],
   stroop: ['main'],
   flanker: ['main'],
-  schulte: ['main'],
   nback: ['main'],
   corsi: ['main'],
   span: ['main'],
-  simon: ['main'],
   numberline: ['main']
 };
-const KIND_TIER = { gonogo: 2, scan: 2, stroop: 2, flanker: 2, schulte: 2 };
+const KIND_TIER = { gonogo: 2, scan: 2, stroop: 2, flanker: 2 };
 const GOAL_ROLES = {
   inhibition: ['warmup', 'main'],
   scan_attention: ['main'],

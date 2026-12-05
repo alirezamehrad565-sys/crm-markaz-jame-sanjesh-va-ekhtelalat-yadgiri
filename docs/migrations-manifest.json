@@ -141,5 +141,12 @@
   "0137_library_charge_batch22.sql": "0269ac1e9c8e6dcd9c503ab75e48d047d37b401842adb22f9770cf351a190c56",
   "0138_exercise_bank_audience.sql": "10840256bdfce2a9e48bb4b7d1e5d995222dbfd51b91f6fdb49a209cb3ae3c59",
   "0144_schulte_bank.sql": "e1265d53861921f7b37978c366fe525f7759c4df23d1e60081fcbd5ced94ae03",
-  "0145_retire_old_packages.sql": "5ca85334ca9df4ddfc876426a6c77e14f11932452e27bdf7105c0d67fca71871"
+  "0145_retire_old_packages.sql": "5ca85334ca9df4ddfc876426a6c77e14f11932452e27bdf7105c0d67fca71871",
+  "0146_results_columns.sql": "57c60087a182a8c4a047fdc1933ad60b70a21e82744097ba22207d46745c5455",
+  "0147_arcade_results.sql": "4fba0a847d7f65d835e4f3da24ab1c204870673c05a1ec3f1cef99bd679891e7",
+  "0148_numline_bank_s6.sql": "ef9edcc088840dcb926489ba14f27bf13a8629d582a20a4de7ae022d5a7ceb33",
+  "0149_schulte_bank_s6.sql": "ed146f3f2640ee18c646a75a7801407c8a852c12228fed2af2a3500b0b2f90ce",
+  "0150_numcompare_bank.sql": "fadfa1cdee278b8b8a917bd13b8fa055a227379cd40bbab53ccd96d6c01aa78f",
+  "0151_mathfacts_bank.sql": "038139eac9b3986aa3a1a35004406ced11af69a0b76e6f592437c12b4780e29e",
+  "0152_retire_schulte_simon.sql": "20063bf9e5de2554e1c33c0724c459f2149cc7286c7864a110e541509d83b34b"
 }
