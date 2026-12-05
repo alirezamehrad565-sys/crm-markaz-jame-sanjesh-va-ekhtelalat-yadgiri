@@ -18,9 +18,9 @@ import { GAME_KINDS } from '../registry';
 import type { StageHistoryRow } from '../stages';
 
 describe('نسخهٔ قواعد و ثابت‌ها', () => {
-  it('نسخهٔ قواعد سمانتیک است و پنج مرحله تعریف شده', () => {
+  it('نسخهٔ قواعد سمانتیک است و شش مرحله تعریف شده', () => {
     expect(STAGE_RULES_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(STAGE_TOTAL).toBe(5);
+    expect(STAGE_TOTAL).toBe(6);
   });
 
   it('کلیدهای بازنویسی فقط پنج پارامتر زمان‌بندی + پنجرهٔ مرجع ن‌پشت‌اند — نسبت گو/شکل محرک هرگز دست نمی‌خورد', () => {
@@ -45,8 +45,8 @@ describe('بازنویسی پارامترها بر پایهٔ مرحله و با
     expect(applyStageOverrides(base, s2)).toEqual(base);
   });
 
-  it('باند ۴–۶ همیشه پنجرهٔ پهن‌تر یا هم‌ارز باند ۷–۱۲ دارد', () => {
-    for (let i = 1; i <= STAGE_TOTAL; i++) {
+  it('باند ۴–۶ همیشه پنجرهٔ پهن‌تر یا هم‌ارز باند ۷–۱۲ دارد — روی طول نردبان ۴–۶ (پنج مرحله)', () => {
+    for (let i = 1; i <= 5; i++) {
       const young = stageByIndex('4-6', i)!;
       const old = stageByIndex('7-12', i)!;
       expect(young.overrides.response_window_go_ms ?? 2000)
@@ -66,8 +66,12 @@ describe('بازنویسی پارامترها بر پایهٔ مرحله و با
     expect(stageById('7-12', 's99')).toBeNull();
     expect(stageById('7-12', null)).toBeNull();
     expect(stageById('7-12', '')).toBeNull();
-    expect(stageByIndex('7-12', 6)).toBeNull();
     expect(stageByIndex('7-12', 0)).toBeNull();
+  });
+
+  it('مرحلهٔ ششم فقط در نردبان ۷–۱۲ گونوگو هست — باند ۴–۶ پنج‌تایی می‌ماند', () => {
+    expect(stageByIndex('7-12', 6, 'gonogo')?.title_fa).toBe('هم‌رنگ‌ها');
+    expect(stageByIndex('4-6', 6, 'gonogo')).toBeNull();
   });
 });
 
@@ -138,13 +142,13 @@ describe('پیشرفت مسیر از تاریخچه', () => {
     expect(p.unlocked_index).toBe(2);
   });
 
-  it('زنجیرهٔ کامل گذار تا مرحلهٔ ۵ — و بیشتر از ۵ نمی‌رود', () => {
+  it('زنجیرهٔ کامل گذار تا مرحلهٔ ۶ — و بیشتر از ۶ نمی‌رود', () => {
     const rows = [1, 2, 3, 4, 5].map((i) => ({
       stage_id: 's' + i, validity: 'valid', correct_go_pct: 90, correct_nogo_pct: 88
     }));
     const p = stageProgressOf(rows);
-    expect(p.unlocked_index).toBe(5);
-    expect(currentStageOf(p, '7-12')!.id).toBe('s5');
+    expect(p.unlocked_index).toBe(6);
+    expect(currentStageOf(p, '7-12')!.id).toBe('s6');
   });
 
   it('گذار نامرتب (گذار s3 بدون s2) مرحله‌های میانی را نمی‌پرد — فقط +۱', () => {

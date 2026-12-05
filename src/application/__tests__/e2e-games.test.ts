@@ -139,6 +139,13 @@ describe('بستر بک‌اند بازی — زنجیرهٔ کامل', () => {
     expect(ok.status).toBe(200);
     expect(dataOf<{ status: string }>(ok).status).toBe('published');
     expect(dataOf<{ reviewedBy: string }>(ok).reviewedBy).toBeTruthy();
+
+    // بازخوانی اهداف فیکسچر به بسته‌های خود همین آزمون: مایگریشن 0148 ردیف‌های 0087 را به
+    // بسته‌های واقعی بانک (numline1/attention2) بازخوانده است؛ فیکسچر این آزمون بسته‌های
+    // هم‌نام-نشدنی خودش را می‌سازد و باید اهداف را از مسیر رجیستری به خودش وصل کند —
+    // همان کاری که پروداکشن با upsertGoal برای بسته‌های واقعی کرده است.
+    await mgr.post('/api/games/goals', { id: 'numline', title_fa: 'جای عدد روی خط', package_id: 'numsense', metric_id: 'pct_error_numline', age_min: 6, age_max: 8 });
+    await mgr.post('/api/games/goals', { id: 'inhibition', title_fa: 'بازداری پاسخ', package_id: 'attention', metric_id: 'accuracy_gonogo', age_min: 6, age_max: 10 });
   });
 
   it('نسخهٔ منتشرشده تغییرناپذیر است (۴۰۹)', async () => {

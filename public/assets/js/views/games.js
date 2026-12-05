@@ -67,10 +67,13 @@ function domainOfEntry(entry) {
     : domainOf(entry.pkg, entry.goalNames);
 }
 
+const KIND_STAGE_COUNT = { gonogo: 6, numline: 6, schulte: 6 };
+
 function difficultyOf(pkg) {
   if ((pkg.body?.mode ?? 'training') === 'assessment') return 'پروتکل ثابت';
   if (pkg.body?.stages_enabled === false) return 'تک‌مرحله‌ای';
-  return `${fa(5)} مرحلهٔ پیشرفتی`;
+  const game = pkg.body?.missions?.[0]?.game;
+  return `${fa(KIND_STAGE_COUNT[game] ?? 5)} مرحلهٔ پیشرفتی`;
 }
 
 function ageOf(pkg, goals) {

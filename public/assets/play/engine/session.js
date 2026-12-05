@@ -37,6 +37,35 @@ function card(line, muted) {
   return '<p class="play-line">' + esc(line) + '</p>' + (muted ? '<p class="play-muted">' + esc(muted) + '</p>' : '');
 }
 
+const HERD_LABELS = ['گلهٔ اول', 'گلهٔ دوم'];
+
+function herdDotsSvg(herd) {
+  const pts = Array.isArray(herd && herd.pts) ? herd.pts : [];
+  const r = typeof herd.dot_mm === 'number' && herd.dot_mm > 0 ? herd.dot_mm / 2 : 5;
+  let dots = '';
+  for (const p of pts) {
+    if (!Array.isArray(p) || typeof p[0] !== 'number' || typeof p[1] !== 'number') continue;
+    dots += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="#438C89"/>';
+  }
+  return '<svg viewBox="0 0 100 70" aria-hidden="true">' + dots + '</svg>';
+}
+
+function herdMarkup(item) {
+  const promptHtml = item.prompt ? '<p class="play-line">' + esc(item.prompt) + '</p>' : '';
+  const herds = Array.isArray(item.stim && item.stim.herd) ? item.stim.herd : [];
+  if (herds.length < 2 || !herds[0] || typeof herds[0] !== 'object' || !herds[1] || typeof herds[1] !== 'object') {
+    return promptHtml +
+      '<div class="play-options">' +
+      (Array.isArray(item.options) ? item.options : []).map((o, i) =>
+        '<button type="button" class="play-option" data-option="' + i + '">' + esc(o.label ?? o) + '</button>').join('') +
+      '</div>';
+  }
+  const cards = [0, 1].map((i) =>
+    '<button type="button" class="play-option play-herd__card" data-option="' + i + '" aria-label="' + HERD_LABELS[i] + '">' +
+      herdDotsSvg(herds[i]) + '</button>').join('');
+  return promptHtml + '<div class="play-herd" dir="ltr">' + cards + '</div>';
+}
+
 function sessionIdemKey() {
   try {
     if (typeof crypto !== 'undefined' && crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -238,7 +267,7 @@ export async function runSession(ctx) {
     stage.className = 'play-stage';
     stage.classList.add('play-stage--teach');
     stage.innerHTML =
-      '<span class="play-step-badge">مرحلهٔ ' + faNum(stageMeta.index) + ' از ' + faNum(stageMeta.total || 5) + '</span>' +
+      '<span class="play-step-badge">مرحلهٔ ' + faNum(stageMeta.index) + ' از ' + faNum(stageMeta.total || 6) + '</span>' +
       '<p class="play-line">' + esc(stageMeta.title_fa) + '</p>' +
       (stageMeta.goal_fa ? '<p class="play-muted">' + esc(stageMeta.goal_fa) + '</p>' : '') +
       fx.starRow(stageMeta.best_stars);
@@ -1345,6 +1374,126 @@ export async function runSession(ctx) {
       continue;
     }
 
+
+    if (item.type === 'choice' && item.stim && Array.isArray(item.stim.herd)) {
+      machine.to(STATES.FIXATION, { item: item.id, herd: true });
+      const ledgerH = createTouchLedger();
+      ledgerH.start();
+      let answeredH = false;
+      const stopTouchH = attachTouchEvidence(stage, ledgerH, () => machine.state, () => answeredH);
+      stage.classList.remove('play-stage--quiet');
+      stage.innerHTML = typeof kind.markupFor?.numcompare === 'function'
+        ? kind.markupFor.numcompare(item)
+        : herdMarkup(item);
+      const stopFramesH = observeDisplayFrames();
+      machine.to(STATES.STIMULUS, { item: item.id, herd: true });
+      const shownAtH = performance.now();
+      const clockH = createPausableClock();
+      clockH.start();
+      trialHooks.pause = () => clockH.pause();
+      trialHooks.resume = () => { if (!clockH.running) clockH.resume(); };
+      const winH = Math.min(60000, Math.max(5000, P.response_window_extended_ms));
+      const pickH = await new Promise((resolve) => {
+        const buttons = stage.querySelectorAll('.play-option');
+        const onTapH = (ev) => {
+          const btn = ev.target.closest('.play-option');
+          if (!btn) return;
+          buttons.forEach((b) => b.removeEventListener('pointerdown', onTapH));
+          stage.removeEventListener('keydown', onTapH);
+          answeredH = true;
+          const rt = clockH.peek();
+          clockH.pause();
+          resolve({ option: Number(btn.dataset.option), at: performance.now(), rt, timedOut: false });
+        };
+        buttons.forEach((b) => b.addEventListener('pointerdown', onTapH));
+        stage.addEventListener('keydown', onTapH);
+        sleeper.sleep(winH).then(() => resolve({ option: null, at: null, rt: null, timedOut: true }));
+      });
+      const timedOutH = pickH.timedOut === true;
+      const isiMeasuredH = measureIsi(shownAtH);
+      markStimEnd();
+      sleeper.cancel();
+      trialHooks.pause = null;
+      trialHooks.resume = null;
+      machine.to(STATES.INTER_TRIAL_INTERVAL, { item: item.id, herd: true });
+      stopTouchH();
+      const framesH = stopFramesH();
+      stage.innerHTML = '';
+      const recordHerd = {
+        item_id: item.id,
+        go: null,
+        touched: !timedOutH,
+        rt_ms: timedOutH ? null : (pickH.rt !== null && pickH.rt >= 0 ? pickH.rt : null),
+        touch_count: timedOutH ? 0 : 1,
+        ...ledgerH.evidenceCounts(),
+        presented_at: shownAtH,
+        frame_drops: framesH.drops,
+        max_frame_delta: framesH.maxDelta,
+        window_ms: winH,
+        isi_ms: isiMeasuredH,
+        events: ledgerH.events(),
+        choice_response: { option: pickH.option, timed_out: timedOutH }
+      };
+      trials.push(recordHerd);
+      doneCount += 1;
+      let fbH = null;
+      try {
+        fbH = await api.submit({
+          item_id: item.id,
+          response: {
+            option: pickH.option,
+            timed_out: timedOutH,
+            presented_at: Math.round(shownAtH),
+            frame_drops: framesH.drops,
+            max_frame_delta: framesH.maxDelta,
+            touch_count: recordHerd.touch_count,
+            ...ledgerH.evidenceCounts(),
+            window_ms: winH
+          },
+          rt_ms: recordHerd.rt_ms,
+          idem_key: sessionIdemKey()
+        });
+      } catch (err) {
+        machine.to(STATES.INTERRUPTED, { reason: 'network', item: item.id });
+        onNetworkFail();
+        return;
+      }
+      const okH = fbH !== null && typeof fbH === 'object' && fbH.correct === true;
+      const canFeedbackH = !isAssessment && fbH && fbH.phase === 'train' && fbH.message && B.feedback_in_main;
+      if (canFeedbackH) {
+        fx.popBubble(bubble, fbH.message, okH ? 'ok' : 'calm', P.feedback_ms);
+        if (!okH && fbH.answer_display != null && typeof kind.revealFor?.numcompare === 'function') {
+          kind.revealFor.numcompare(item, stage, fbH.answer_display);
+          await sleeper.sleep(P.feedback_ms + 600);
+        } else {
+          if (okH && typeof kind.pointFor?.numcompare === 'function') {
+            const ptH = kind.pointFor.numcompare(stage);
+            if (ptH) fx.burstAt(ptH.x, ptH.y);
+          }
+          await sleeper.sleep(P.feedback_ms);
+        }
+      } else {
+        await sleeper.sleep(Math.max(400, 600));
+      }
+      stage.innerHTML = '';
+      if (!isAssessment && B.star_basket && fbH && fbH.phase === 'train' && okH) {
+        starCount += 1;
+        if (countEl) countEl.textContent = faNum(starCount);
+        fx.flyStar(stage, basketEl);
+        window.setTimeout(() => fx.popCount(countEl), 560);
+        if (starCount % 5 === 0) {
+          fx.popBubble(bubble, faNum(starCount) + ' ستاره جمع شد!', 'ok', P.feedback_ms);
+          await sleeper.sleep(P.feedback_ms);
+        }
+      }
+      if (okH) streak += 1; else if (fbH && fbH.correct === false) streak = 0;
+      const streakMsgH = streakLine(streak);
+      if (canFeedbackH && streakMsgH) fx.pillShow(streakMsgH);
+      if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
+        machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
+      }
+      continue;
+    }
 
     if (item.type === 'choice' && Array.isArray(item.options) && item.options.length > 0) {
       machine.to(STATES.FIXATION, { item: item.id, choice: true });

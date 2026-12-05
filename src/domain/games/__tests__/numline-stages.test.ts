@@ -42,8 +42,8 @@ describe('آستانه‌های گذار خط عددی — وضعیت proposed �
     expect(stageOutcomeFor('numline', summaryGo).stars).toBe(3);
   });
 
-  it('بامپ نسخهٔ قواعد — ۱.۹.۱ با نردبان باندی ان‌بک (سقف n=2 برای ۴ تا ۶)؛ آستانه‌های خط عددی عیناً مانده', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.9.1');
+  it('بامپ نسخهٔ قواعد — ۱.۹.۲ با نردبان شش‌مرحله‌ای (s6 سه‌گانه: گونوگو/خط عددی/شولته، باند ۷–۱۲)؛ آستانه‌های خط عددی عیناً مانده', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.9.2');
     expect(NUMLINE_STAGE_THRESHOLDS).toEqual({ pass: 65, star2: 78, star3: 88 });
   });
 });
@@ -51,8 +51,8 @@ describe('آستانه‌های گذار خط عددی — وضعیت proposed �
 describe('پیش‌ماندهٔ آیتم در جادهٔ مرحله', () => {
   const ranged = (max: number) => ({ range: [0, max] } as { range: [number, number] });
 
-  it('سقف جادهٔ هر مرحله — s1..s5', () => {
-    expect(NUMLINE_STAGE_MAX).toEqual({ s1: 10, s2: 20, s3: 50, s4: 100, s5: null });
+  it('سقف جادهٔ هر مرحله — s1..s6؛ s5 هم‌سقف s4 می‌ماند تا استخر «قهرمان‌ها» عیناً امروز بماند', () => {
+    expect(NUMLINE_STAGE_MAX).toEqual({ s1: 10, s2: 20, s3: 50, s4: 100, s5: 100, s6: 1000 });
   });
 
   it('آیتم‌ها با گسترهٔ خود در مرحله می‌مانند — سقف شامل، بیش‌سقف حذف', () => {
@@ -62,6 +62,9 @@ describe('پیش‌ماندهٔ آیتم در جادهٔ مرحله', () => {
     expect(numlineItemInStage(ranged(100), 's4')).toBe(true);
     expect(numlineItemInStage(ranged(100), 's5')).toBe(true);
     expect(numlineItemInStage(ranged(10), 's5')).toBe(true);
+    expect(numlineItemInStage(ranged(100), 's6')).toBe(true);
+    expect(numlineItemInStage(ranged(1000), 's5')).toBe(false);
+    expect(numlineItemInStage(ranged(1000), 's6')).toBe(true);
   });
 
   it('بی‌مرحله/مرحلهٔ ناشناخته = همهٔ آیتم‌ها (سازگاری جلسه‌های قدیمی)', () => {
@@ -103,6 +106,7 @@ describe('عنوان‌های جاده‌ها — مرحله‌های نوع‌�
   it('خط عددی: جادهٔ کوچک تا جادهٔ قهرمان‌ها؛ گونوگو: گرم‌کردن تا قهرمان', () => {
     expect(stageByIndex('7-12', 1, 'numline')?.title_fa).toBe('جادهٔ کوچک');
     expect(stageByIndex('7-12', 5, 'numline')?.title_fa).toBe('جادهٔ قهرمان‌ها');
+    expect(stageByIndex('7-12', 6, 'numline')?.title_fa).toBe('جادهٔ هزارها');
     expect(stageByIndex('7-12', 1)?.title_fa).toBe('گرم‌کردن');
     expect(stageById('7-12', 's3', 'numline')?.title_fa).toBe('جادهٔ بلند');
     expect(stageById('7-12', 's3')?.title_fa).toBe('تندتر');

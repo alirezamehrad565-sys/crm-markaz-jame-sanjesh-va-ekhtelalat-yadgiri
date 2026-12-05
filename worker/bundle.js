@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.133";
+var APP_VERSION = "1.27.134";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49034,7 +49034,7 @@ var SESSION_ARCADE_GAMES = [
 ];
 
 // src/domain/games/registry.ts
-var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "schulte"];
+var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "numcompare", "mathfacts", "schulte"];
 function gameKindOf(v) {
   return GAME_KIND_IDS.includes(v) ? v : "gonogo";
 }
@@ -49159,6 +49159,14 @@ var GONOGO_STAGES_7_12 = [
     goal_fa: "\u0633\u0631\u06CC\u0639\u200C\u062A\u0631\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647! \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC.",
     difficulty: 5,
     overrides: { response_window_go_ms: 1e3, response_window_nogo_ms: 1e3, isi_min_ms: 600, isi_max_ms: 900, fixation_ms: 350 }
+  },
+  {
+    id: "s6",
+    index: 6,
+    title_fa: "\u0647\u0645\u200C\u0631\u0646\u06AF\u200C\u0647\u0627",
+    goal_fa: "\u062F\u0648 \u062F\u0648\u0633\u062A \u062A\u0627\u0632\u0647 \u0647\u0645\u200C\u0631\u0646\u06AF\u200C\u0627\u0646\u062F\u061B \u062D\u0627\u0644\u0627 \u0641\u0642\u0637 \u0634\u06A9\u0644 \u0631\u0627 \u0646\u06AF\u0627\u0647 \u06A9\u0646.",
+    difficulty: 6,
+    overrides: { response_window_go_ms: 1e3, response_window_nogo_ms: 1e3, isi_min_ms: 600, isi_max_ms: 900, fixation_ms: 350 }
   }
 ];
 var GONOGO_STAGES = { "4-6": GONOGO_STAGES_4_6, "7-12": GONOGO_STAGES_7_12 };
@@ -49201,6 +49209,14 @@ var NUMLINE_STAGES = [
     title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0642\u0647\u0631\u0645\u0627\u0646\u200C\u0647\u0627",
     goal_fa: "\u0647\u0645\u0647\u0654 \u062C\u0627\u062F\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!",
     difficulty: 5,
+    overrides: {}
+  },
+  {
+    id: "s6",
+    index: 6,
+    title_fa: "\u062C\u0627\u062F\u0647\u0654 \u0647\u0632\u0627\u0631\u0647\u0627",
+    goal_fa: "\u062C\u0627\u062F\u0647 \u062A\u0627 \u06F1\u06F0\u06F0\u06F0 \u0645\u06CC\u200C\u0631\u0633\u062F\u061B \u0639\u062F\u062F\u0647\u0627\u06CC \u0628\u0632\u0631\u06AF \u0647\u0645 \u062F\u0648\u0633\u062A \u062A\u0648 \u0647\u0633\u062A\u0646\u062F.",
+    difficulty: 6,
     overrides: {}
   }
 ];
@@ -49430,7 +49446,8 @@ var NUMLINE_STAGE_MAX = {
   s2: 20,
   s3: 50,
   s4: 100,
-  s5: null
+  s5: 100,
+  s6: 1e3
 };
 var SCAN_STAGE_MAX_TILES = {
   s1: 6,
@@ -49696,6 +49713,14 @@ var SCHULTE_STAGES_7_12 = [
     goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0632\u0631\u06AF \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u06A9\u0627\u0648\u0634\u06AF\u0631 \u0622\u0633\u0645\u0627\u0646!",
     difficulty: 5,
     overrides: {}
+  },
+  {
+    id: "s6",
+    index: 6,
+    title_fa: "\u06F7\xD7\u06F7 \u0648 \u06AF\u0648\u0631\u0628\u0648\u0641 \u0628\u0632\u0631\u06AF\u200C\u062A\u0631",
+    goal_fa: "\u062C\u062F\u0648\u0644 \u0628\u0632\u0631\u06AF \u06F7\xD7\u06F7 \u0648 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0632\u0631\u06AF\u200C\u062A\u0631\u061B \u0646\u06AF\u0627\u0647\u062A \u0631\u0627 \u0631\u0648\u06CC \u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644 \u0628\u0686\u0631\u062E\u0627\u0646.",
+    difficulty: 6,
+    overrides: {}
   }
 ];
 var SCHULTE_STAGES = { "4-6": SCHULTE_STAGES_4_6, "7-12": SCHULTE_STAGES_7_12 };
@@ -49704,21 +49729,24 @@ var SCHULTE_STAGE_MAX_SIZE = {
   s2: 4,
   s3: 5,
   s4: 6,
-  s5: null
+  s5: null,
+  s6: 7
 };
 var SCHULTE_STAGE_GROUPS_BANK1 = {
   s1: ["a"],
   s2: ["b"],
   s3: ["b"],
   s4: ["g"],
-  s5: ["g"]
+  s5: ["g"],
+  s6: []
 };
 var SCHULTE_STAGE_GROUPS_BANK2 = {
   s1: ["b2"],
   s2: ["c"],
   s3: ["c"],
   s4: ["d"],
-  s5: ["g5", "g6"]
+  s5: ["g5", "g6"],
+  s6: ["e7", "g7"]
 };
 var BAND_CAP_FULL = { "4-6": 5, "7-12": null };
 var GONOGO_BAND_CAPS = BAND_CAP_FULL;
@@ -49731,6 +49759,35 @@ var CORSI_BAND_CAPS = { "4-6": 4, "7-12": null };
 var SPAN_BAND_CAPS = { "4-6": 3, "7-12": null };
 var SIMON_BAND_CAPS = { "4-6": 4, "7-12": null };
 var SCHULTE_BAND_CAPS = BAND_CAP_FULL;
+var NUMSENSE_BAND_CAPS = { "4-6": 3, "7-12": null };
+var NUMCOMPARE_STAGE_BANDS = {
+  s1: ["a"],
+  s2: ["a", "b"],
+  s3: ["a", "b", "c"],
+  s4: ["a", "b", "c", "d"],
+  s5: null
+};
+var MATHFACTS_STAGE_BANDS = {
+  s1: ["a"],
+  s2: ["a", "b"],
+  s3: ["a", "b", "c"],
+  s4: ["a", "b", "c", "d"],
+  s5: null
+};
+var NUMCOMPARE_STAGES = [
+  { id: "s1", index: 1, title_fa: "\u0686\u0645\u0646\u0632\u0627\u0631 \u0622\u0634\u0646\u0627", goal_fa: "\u06AF\u0644\u0647\u200C\u0647\u0627 \u062E\u06CC\u0644\u06CC \u0641\u0631\u0642 \u062F\u0627\u0631\u0646\u062F\u061B \u0628\u0632\u0631\u06AF\u200C\u062A\u0631 \u0631\u0627 \u0644\u0645\u0633 \u06A9\u0646.", difficulty: 1, overrides: {} },
+  { id: "s2", index: 2, title_fa: "\u0686\u0645\u0646\u0632\u0627\u0631 \u0633\u0628\u0632", goal_fa: "\u06AF\u0644\u0647\u200C\u0647\u0627 \u06A9\u0645\u06CC \u0646\u0632\u062F\u06CC\u06A9\u200C\u062A\u0631 \u0634\u062F\u0646\u062F\u061B \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647\u060C \u0622\u0631\u0627\u0645 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.", difficulty: 2, overrides: {} },
+  { id: "s3", index: 3, title_fa: "\u062A\u067E\u0647\u200C\u0647\u0627\u06CC \u062F\u0648\u0631", goal_fa: "\u062D\u0627\u0644\u0627 \u06AF\u0644\u0647\u200C\u0647\u0627 \u0634\u0628\u06CC\u0647\u200C\u062A\u0631 \u0634\u062F\u0647\u200C\u0627\u0646\u062F\u061B \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u062A\u06CC\u0632 \u0627\u0633\u062A.", difficulty: 3, overrides: {} },
+  { id: "s4", index: 4, title_fa: "\u062F\u0634\u062A \u0628\u0632\u0631\u06AF", goal_fa: "\u0634\u0645\u0627\u0631\u0634 \u0646\u06A9\u0646\u060C \u0641\u0642\u0637 \u0646\u06AF\u0627\u0647 \u06A9\u0646\u061B \u062D\u0633 \u062A\u0648 \u062F\u0642\u06CC\u0642\u200C\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F.", difficulty: 4, overrides: {} },
+  { id: "s5", index: 5, title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u06AF\u0644\u0647\u200C\u0647\u0627", goal_fa: "\u0646\u0632\u062F\u06CC\u06A9\u200C\u062A\u0631\u06CC\u0646 \u06AF\u0644\u0647\u200C\u0647\u0627 \u0647\u0645 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u06CC!", difficulty: 5, overrides: {} }
+];
+var MATHFACTS_STAGES = [
+  { id: "s1", index: 1, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u06A9\u0648\u0686\u06A9", goal_fa: "\u062C\u0645\u0639 \u0648 \u062A\u0641\u0631\u06CC\u0642 \u062A\u0627 \u06F1\u06F0\u061B \u0622\u0647\u0633\u062A\u0647 \u0648 \u062E\u0648\u0634\u200C\u062D\u0627\u0644.", difficulty: 1, overrides: {} },
+  { id: "s2", index: 2, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u062F\u0648\u0645", goal_fa: "\u0639\u062F\u062F\u0647\u0627 \u06A9\u0645\u06CC \u0628\u0632\u0631\u06AF\u200C\u062A\u0631 \u0634\u062F\u0646\u062F\u061B \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647.", difficulty: 2, overrides: {} },
+  { id: "s3", index: 3, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u062F\u0648\u0631", goal_fa: "\u062A\u0627 \u06F2\u06F0 \u0645\u06CC\u200C\u0631\u0648\u06CC\u0645\u061B \u062F\u0631 \u0630\u0647\u0646\u062A \u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646.", difficulty: 3, overrides: {} },
+  { id: "s4", index: 4, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u0636\u0631\u0628", goal_fa: "\u062C\u062F\u0648\u0644 \u062F\u0648\u0633\u062A\u200C\u062F\u0627\u0634\u062A\u0646\u06CC \u06F2 \u062A\u0627 \u06F5 \u0647\u0645 \u0627\u0636\u0627\u0641\u0647 \u0634\u062F.", difficulty: 4, overrides: {} },
+  { id: "s5", index: 5, title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0642\u0637\u0627\u0631", goal_fa: "\u0647\u0645\u0647\u0654 \u0627\u06CC\u0633\u062A\u06AF\u0627\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0645\u0627\u0634\u06CC\u0646\u06CC \u0642\u0647\u0631\u0645\u0627\u0646!", difficulty: 5, overrides: {} }
+];
 function schulteSideOf(item) {
   const s = item.stim ?? {};
   const cols = typeof s.cols === "number" && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
@@ -49973,6 +50030,40 @@ var GAME_KINDS = {
       { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0645\u0635\u0631\u0641\u200C\u0634\u062F\u0647\u0654 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
       { id: "error_count_schulte", title_fa: "\u0634\u0645\u0627\u0631 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0627\u0631\u0627\u06CC \u062E\u0637\u0627\u06CC \u0644\u0645\u0633", unit: "count", higher_is_better: false, source: "auto", formula: "commission" }
     ]
+  },
+  numcompare: {
+    rt_floor_ms: 200,
+    timed_choice: true,
+    stage_rule: ACCURACY_STAGE_RULE,
+    stageList: /* @__PURE__ */ __name(() => NUMCOMPARE_STAGES, "stageList"),
+    levers: { bank_bands: NUMCOMPARE_STAGE_BANDS, band_caps: NUMSENSE_BAND_CAPS },
+    itemInStage: /* @__PURE__ */ __name((item, stageId) => {
+      if (item.phase === "probe") return true;
+      const allowed = typeof stageId === "string" && stageId in NUMCOMPARE_STAGE_BANDS ? NUMCOMPARE_STAGE_BANDS[stageId] : null;
+      if (allowed === null) return true;
+      const s = item.stim ?? {};
+      const band = typeof s.band === "string" ? s.band : "";
+      if (band === "") return true;
+      return allowed.includes(band);
+    }, "itemInStage"),
+    engine_metrics: []
+  },
+  mathfacts: {
+    rt_floor_ms: 200,
+    timed_choice: true,
+    stage_rule: ACCURACY_STAGE_RULE,
+    stageList: /* @__PURE__ */ __name(() => MATHFACTS_STAGES, "stageList"),
+    levers: { bank_bands: MATHFACTS_STAGE_BANDS, band_caps: NUMSENSE_BAND_CAPS },
+    itemInStage: /* @__PURE__ */ __name((item, stageId) => {
+      if (item.phase === "probe") return true;
+      const allowed = typeof stageId === "string" && stageId in MATHFACTS_STAGE_BANDS ? MATHFACTS_STAGE_BANDS[stageId] : null;
+      if (allowed === null) return true;
+      const s = item.stim ?? {};
+      const band = typeof s.band === "string" ? s.band : "";
+      if (band === "") return true;
+      return allowed.includes(band);
+    }, "itemInStage"),
+    engine_metrics: []
   }
 };
 
@@ -51027,8 +51118,8 @@ function nbackSummaryOf(t, zeroDenominator) {
 __name(nbackSummaryOf, "nbackSummaryOf");
 
 // src/domain/games/stages.ts
-var STAGE_RULES_VERSION = "1.9.1";
-var STAGE_TOTAL = 5;
+var STAGE_RULES_VERSION = "1.9.2";
+var STAGE_TOTAL = 6;
 var STAGE_OVERRIDE_KEYS = [
   "response_window_go_ms",
   "response_window_nogo_ms",
@@ -51151,8 +51242,9 @@ function stageProgressOfKind(kind, history) {
     } else if (outcome.passed) {
       best[stage.id] = { ...prev, passed: true };
     }
-    if (outcome.passed && stage.index + 1 > unlocked && stage.index + 1 <= STAGE_TOTAL) {
-      unlocked = stage.index + 1;
+    if (outcome.passed) {
+      const next = stageByIndex("7-12", stage.index + 1, kind) ?? stageByIndex("4-6", stage.index + 1, kind);
+      if (next && next.index > unlocked) unlocked = next.index;
     }
   }
   const starsTotal = Object.values(best).reduce((sum, b) => sum + b.stars, 0);
@@ -51180,7 +51272,8 @@ var STAGE_VISUALS = {
   s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
   s3: { go: { shape: "balloon", color: "yellow" }, nogo: { shape: "cloud", color: "blue" } },
   s4: { go: { shape: "rocket", color: "orange" }, nogo: { shape: "ufo", color: "purple" } },
-  s5: { go: { shape: "star", color: "yellow" }, nogo: { shape: "square", color: "blue" } }
+  s5: { go: { shape: "star", color: "yellow" }, nogo: { shape: "square", color: "blue" } },
+  s6: { go: { shape: "heart", color: "green" }, nogo: { shape: "boat", color: "green" } }
 };
 function stageVisualFor(stageId) {
   if (typeof stageId !== "string" || stageId === "") return null;
@@ -51891,6 +51984,8 @@ var KIND_FA = {
   corsi: "\u06A9\u0648\u0631\u0633\u06CC",
   span: "\u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC",
   simon: "\u0633\u06CC\u0645\u0648\u0646",
+  numcompare: "\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u06AF\u0644\u0647\u200C\u0647\u0627",
+  mathfacts: "\u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628",
   schulte: "\u0634\u0648\u0644\u062A\u0647"
 };
 function activityLineFa(activity) {
@@ -51925,8 +52020,9 @@ function activityLineFa(activity) {
     if (fa2 !== null) quality.push(`\u0644\u0645\u0633 \u0647\u0645\u200C\u0646\u0648\u0639 ${fa2}`);
     if (miss !== null) quality.push(`\u062C\u0627\u0633\u0648\u0633\u0650 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647 ${miss}`);
     if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u062C\u0633\u062A\u200C\u0648\u062C\u0648 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
-  } else if (activity.kind === "stroop" || activity.kind === "flanker") {
-    const acc = pct(v(`accuracy_${activity.kind}`));
+  } else if (activity.kind === "stroop" || activity.kind === "flanker" || activity.kind === "numcompare" || activity.kind === "mathfacts") {
+    const accId = activity.kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${activity.kind}`;
+    const acc = pct(v(accId));
     const cong = pct(v(`${activity.kind}_congruent_acc_pct`));
     const inc = pct(v(`${activity.kind}_incongruent_acc_pct`));
     if (acc !== null) main.push(cong !== null && inc !== null ? `\u062F\u0642\u062A ${acc} (\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${cong}\u060C \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${inc})` : `\u062F\u0642\u062A ${acc}`);
@@ -52190,6 +52286,12 @@ var SUPPLEMENT_METRICS = {
   simon: [
     { id: "accuracy_simon", title_fa: "\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 \u0633\u06CC\u0645\u0648\u0646", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
+  numcompare: [
+    { id: "accuracy_numcompare", title_fa: "\u062F\u0642\u062A \u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u06AF\u0644\u0647\u200C\u0647\u0627", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
+  mathfacts: [
+    { id: "accuracy_facts_math", title_fa: "\u062F\u0642\u062A \u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628", unit: "percent", higher_is_better: true, formula: "accuracy" }
+  ],
   schulte: []
 };
 function mainScoreOf(kind, aggregate) {
@@ -52210,8 +52312,8 @@ function mainScoreOf(kind, aggregate) {
     const acc2 = value("accuracy_scan");
     return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
   }
-  if (kind === "stroop" || kind === "flanker") {
-    const acc2 = value(`accuracy_${kind}`);
+  if (kind === "stroop" || kind === "flanker" || kind === "numcompare" || kind === "mathfacts") {
+    const acc2 = value(kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${kind}`);
     return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
   }
   if (kind === "nback") {
@@ -52264,6 +52366,7 @@ function secondScoreOf(kind, aggregate) {
     const acc = value(`accuracy_${kind}`);
     return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
+  if (kind === "numcompare" || kind === "mathfacts") return null;
   const errors = value("error_count_schulte");
   return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
 }
@@ -54392,7 +54495,9 @@ var KIND_FIGS = {
   corsi: '<path d="M50 88 C28 88 12 72 12 52 C12 34 24 20 42 14 L46 12 C48 11 52 11 54 12 L58 14 C76 20 88 34 88 52 C88 72 72 88 50 88 Z" fill="#2F9E6E" stroke="#153E50" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#153E50" stroke-width="2.6" stroke-linecap="round"><path d="M50 84 L50 18"/><path d="M38 82 C34 62 32 42 38 20"/><path d="M62 82 C66 62 68 42 62 20"/></g><circle cx="50" cy="66" r="7" fill="#FFFFFF" stroke="#153E50" stroke-width="2.5"/>',
   span: '<circle cx="60" cy="56" r="34" fill="#F9B8CE" stroke="#153E50" stroke-width="3"/><circle cx="60" cy="56" r="34" fill="none" stroke="#E86F9E" stroke-width="2" stroke-dasharray="4 6"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="bold" fill="#153E50">\u06F7</text><path d="M22 30 Q30 20 40 26" fill="none" stroke="#153E50" stroke-width="3" stroke-linecap="round"/>',
   simon: '<rect x="14" y="18" width="42" height="42" rx="10" fill="#E0605E" stroke="#153E50" stroke-width="3"/><rect x="64" y="18" width="42" height="42" rx="10" fill="#3E9C93" stroke="#153E50" stroke-width="3"/><rect x="14" y="66" width="42" height="42" rx="10" fill="#8A6FD1" stroke="#153E50" stroke-width="3"/><rect x="64" y="66" width="42" height="42" rx="10" fill="#E9A13B" stroke="#153E50" stroke-width="3"/><path d="M35 39 C40 32 52 30 58 36 L64 33 L62 40 L64 47 L58 44 C52 50 40 48 35 39 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round"/><circle cx="85" cy="39" r="4" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4"/><path d="M30 92 L35 80 L40 92 L52 92 L42 100 L46 112 L35 105 L24 112 L28 100 L18 92 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round" transform="scale(.52) translate(30 80)"/>',
-  schulte: '<path d="M54 28 C50 20 42 16 34 18 M66 28 C70 20 78 16 86 18" fill="none" stroke="#153E50" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="32" cy="60" rx="11" ry="21" transform="rotate(26 32 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="88" cy="60" rx="11" ry="21" transform="rotate(-26 88 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="60" cy="72" rx="19" ry="28" fill="#E4AA46" stroke="#153E50" stroke-width="2.5"/><path d="M60 48 L60 96 M47 62 L73 62 M45 78 L75 78" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="36" r="11" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="56" cy="34" r="2.2" fill="#153E50"/><circle cx="64" cy="34" r="2.2" fill="#153E50"/><path d="M55 41 Q60 45 65 41" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="104" r="8" fill="#FFE9A8" stroke="#153E50" stroke-width="2.4"/>'
+  schulte: '<path d="M54 28 C50 20 42 16 34 18 M66 28 C70 20 78 16 86 18" fill="none" stroke="#153E50" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="32" cy="60" rx="11" ry="21" transform="rotate(26 32 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="88" cy="60" rx="11" ry="21" transform="rotate(-26 88 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="60" cy="72" rx="19" ry="28" fill="#E4AA46" stroke="#153E50" stroke-width="2.5"/><path d="M60 48 L60 96 M47 62 L73 62 M45 78 L75 78" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="36" r="11" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="56" cy="34" r="2.2" fill="#153E50"/><circle cx="64" cy="34" r="2.2" fill="#153E50"/><path d="M55 41 Q60 45 65 41" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="104" r="8" fill="#FFE9A8" stroke="#153E50" stroke-width="2.4"/>',
+  numcompare: '<rect x="8" y="26" width="48" height="58" rx="10" fill="#F5F0E5" stroke="#153E50" stroke-width="3"/><rect x="64" y="26" width="48" height="58" rx="10" fill="#F5F0E5" stroke="#153E50" stroke-width="3"/><circle cx="24" cy="46" r="6.5" fill="#438C89" stroke="#153E50" stroke-width="2.2"/><circle cx="40" cy="58" r="6.5" fill="#438C89" stroke="#153E50" stroke-width="2.2"/><circle cx="30" cy="72" r="6.5" fill="#438C89" stroke="#153E50" stroke-width="2.2"/><circle cx="78" cy="42" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="94" cy="42" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="78" cy="56" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="94" cy="56" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="78" cy="70" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="94" cy="70" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/>',
+  mathfacts: '<rect x="8" y="34" width="30" height="32" rx="6" fill="#E4AA46" stroke="#153E50" stroke-width="3"/><rect x="14" y="20" width="14" height="18" rx="4" fill="#438C89" stroke="#153E50" stroke-width="3"/><circle cx="17" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="30" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><rect x="46" y="40" width="28" height="26" rx="6" fill="#438C89" stroke="#153E50" stroke-width="3"/><circle cx="54" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="66" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><rect x="82" y="30" width="32" height="36" rx="6" fill="#F5F0E5" stroke="#153E50" stroke-width="3"/><text x="98" y="54" text-anchor="middle" font-size="15" font-weight="bold" fill="#153E50">\u06F2+\u06F3</text>'
 };
 function kindFig(kind) {
   const body = KIND_FIGS[String(kind ?? "")] ?? KIND_FIGS.gonogo;

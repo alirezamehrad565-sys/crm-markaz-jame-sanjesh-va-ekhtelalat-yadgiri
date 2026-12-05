@@ -15,6 +15,7 @@ export interface SchulteItem {
     grid: SchulteCell[];
     mode: 'ascending' | 'gorbov';
     window_ms: number;
+    band?: 'e7' | 'g7';
   };
 }
 
@@ -52,7 +53,7 @@ export interface SchultePackageBody {
 
 export interface SchulteBank {
   package_id: 'schulte1' | 'schulte2';
-  version: '1.0.0';
+  version: '1.0.0' | '1.1.0';
   title_fa: string;
   evidence_level: 'B';
   status: 'published';
@@ -61,5 +62,6 @@ export interface SchulteBank {
 }
 
 export declare const SCHULTE_BANKS: readonly SchulteBank[];
+export declare const SCHULTE2_BANK_V110: SchulteBank;
 
-export declare function buildSchulteSeedSql(): string;
+export declare function buildSchulteSeedSql(version?: '1.0.0' | '1.1.0'): string;

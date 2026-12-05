@@ -116,7 +116,7 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     expect(st.playStage).toBeDefined();
     expect(st.playStage!.id).toBe('s1');
     expect(st.playStage!.index).toBe(1);
-    expect(st.playStage!.total).toBe(5);
+    expect(st.playStage!.total).toBe(6);
     expect(st.playStage!.title_fa).toBe('گرم‌کردن');
     expect(st.playStage!.best_stars).toBe(0);
     const raw = await A.app.request(`/m/${trainLink.token}`, {}, A.env as never);

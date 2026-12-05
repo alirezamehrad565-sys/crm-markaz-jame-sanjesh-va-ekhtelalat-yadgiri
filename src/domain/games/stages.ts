@@ -5,9 +5,9 @@ import type { AgeBandId } from './protocol';
 export { GAME_KIND_IDS, gameKindOf } from './registry';
 export type { GameKind } from './registry';
 
-export const STAGE_RULES_VERSION = '1.9.1';
+export const STAGE_RULES_VERSION = '1.9.2';
 
-export const STAGE_TOTAL = 5;
+export const STAGE_TOTAL = 6;
 
 export const STAGE_OVERRIDE_KEYS = [
   'response_window_go_ms',
@@ -242,8 +242,9 @@ export function stageProgressOfKind(kind: GameKind, history: StageHistoryRow[]):
     } else if (outcome.passed) {
       best[stage.id] = { ...prev, passed: true };
     }
-    if (outcome.passed && stage.index + 1 > unlocked && stage.index + 1 <= STAGE_TOTAL) {
-      unlocked = stage.index + 1;
+    if (outcome.passed) {
+      const next = stageByIndex('7-12', stage.index + 1, kind) ?? stageByIndex('4-6', stage.index + 1, kind);
+      if (next && next.index > unlocked) unlocked = next.index;
     }
   }
   const starsTotal = Object.values(best).reduce((sum, b) => sum + b.stars, 0);
@@ -287,7 +288,8 @@ export const STAGE_VISUALS: Record<string, StageVisual> = {
   s2: { go: { shape: 'flower', color: 'red' }, nogo: { shape: 'butterfly', color: 'purple' } },
   s3: { go: { shape: 'balloon', color: 'yellow' }, nogo: { shape: 'cloud', color: 'blue' } },
   s4: { go: { shape: 'rocket', color: 'orange' }, nogo: { shape: 'ufo', color: 'purple' } },
-  s5: { go: { shape: 'star', color: 'yellow' }, nogo: { shape: 'square', color: 'blue' } }
+  s5: { go: { shape: 'star', color: 'yellow' }, nogo: { shape: 'square', color: 'blue' } },
+  s6: { go: { shape: 'heart', color: 'green' }, nogo: { shape: 'boat', color: 'green' } }
 };
 
 export function stageVisualFor(stageId: string | null | undefined): StageVisual | null {

@@ -110,8 +110,8 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(ENGINE_ONLY_FORMULAS.filter((f) => f === 'span_max').length).toBe(1);
   });
 
-  it('قفل نسخهٔ قواعد — ۱.۹.۱ (نردبان باندی ان‌بک: سقف n=2 برای باند ۴ تا ۶)', () => {
-    expect(STAGE_RULES_VERSION).toBe('1.9.1');
+  it('قفل نسخهٔ قواعد — ۱.۹.۲ (نردبان شش‌مرحله‌ای؛ simon پنج‌مرحله‌ای می‌ماند)', () => {
+    expect(STAGE_RULES_VERSION).toBe('1.9.2');
   });
 });
 

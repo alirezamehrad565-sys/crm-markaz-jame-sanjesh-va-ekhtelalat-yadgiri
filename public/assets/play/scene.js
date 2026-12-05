@@ -134,7 +134,9 @@ const KIND_HEROES = {
   corsi: () => fishPuppet('happy', '#2F9E6E'),
   span: () => fishPuppet('idle', '#E86F9E'),
   simon: () => crabPuppet('idle', '#E08A4E'),
-  schulte: () => fireflySvg()
+  schulte: () => fireflySvg(),
+  numcompare: () => crabPuppet('happy', '#E4AA46'),
+  mathfacts: () => fishPuppet('happy', '#438C89')
 };
 
 export function kindHero(kind) {

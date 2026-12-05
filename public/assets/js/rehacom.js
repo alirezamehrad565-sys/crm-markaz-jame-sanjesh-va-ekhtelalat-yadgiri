@@ -146,6 +146,7 @@ export const KIND_TIER_ROLE = {
   simon: { tier: null, roles: ['main'], group: 'memory' },
   numline: { tier: null, roles: ['main'], group: 'numeric' },
   numcompare: { tier: null, roles: ['main'], group: 'numeric' },
+  mathfacts: { tier: null, roles: ['main'], group: 'numeric' },
   math_facts: { tier: null, roles: ['main'], group: 'numeric' },
   pa: { tier: null, roles: ['main'], group: 'reading' },
   letter_sound: { tier: null, roles: ['main'], group: 'reading' },

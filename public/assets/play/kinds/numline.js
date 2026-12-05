@@ -18,7 +18,8 @@ function stepsOf(span) {
   if (span <= 10) return { tick: 1, label: 1 };
   if (span <= 20) return { tick: 2, label: 5 };
   if (span <= 50) return { tick: 5, label: 10 };
-  return { tick: 10, label: 20 };
+  if (span <= 100) return { tick: 10, label: 20 };
+  return { tick: 100, label: 200 };
 }
 
 export function numlineMarkup(item) {

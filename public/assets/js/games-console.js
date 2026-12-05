@@ -745,7 +745,7 @@ export function renderGamesReportPanel(container, { childId = null, childName = 
         guideCard('trendingUp', 'چه چیزی گزارش می‌شود',
           'جلسه‌های بازی کودک با اعتبار، حکم کیفیت، سنجه‌های گو/نوگو و روند زمان واکنش — فقط داده و پرچم، بدون هیچ تفسیر بالینی خودکار.'),
         guideCard('shield', 'سه سنجهٔ کیفیت جلسه',
-          'اعتبار جلسه (معتبر/ناقص/نامعتبر)، حکم کیفیت (قابل اتکا/نیازمند احتیاط/ناقص) و ستاره‌های مسیر پنج‌مرحله‌ای تمرین.'),
+          'اعتبار جلسه (معتبر/ناقص/نامعتبر)، حکم کیفیت (قابل اتکا/نیازمند احتیاط/ناقص) و ستاره‌های مسیر مرحله‌به‌مرحلهٔ تمرین.'),
         guideCard('printer', 'خروجی برای پرونده',
           'نمای چاپی مرتب برای پیوست پرونده و CSV برای بررسی دقیق‌تر — هر دو از همین صفحه در دسترس است.'))
     );
@@ -776,7 +776,7 @@ function buildReportBody(report, childId, childName) {
   const kpis = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', margin: '10px 0 16px' } },
     kpi('جلسه‌ها', sessions.length),
     kpi('جلسات معتبر', validCount, 'برای گذار مرحله و ارزیابی'),
-    kpi('مجموع ستاره‌ها', starsTotal, 'مسیر پنج‌مرحله‌ای تمرین'),
+    kpi('مجموع ستاره‌ها', starsTotal, 'مسیر مرحله‌به‌مرحلهٔ تمرین'),
     kpi('کیفیت آخرین جلسه', lastQ ? badge(lastQ.label, lastQ.cls) : '—')
   );
 

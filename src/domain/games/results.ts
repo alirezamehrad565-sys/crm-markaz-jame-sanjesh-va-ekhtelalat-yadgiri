@@ -337,6 +337,8 @@ const KIND_FA: Record<GameKind, string> = {
   corsi: 'کورسی',
   span: 'بازهٔ عددی',
   simon: 'سیمون',
+  numcompare: 'مقایسهٔ گله‌ها',
+  mathfacts: 'قطار حساب',
   schulte: 'شولته'
 };
 
@@ -372,8 +374,9 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     if (fa !== null) quality.push(`لمس هم‌نوع ${fa}`);
     if (miss !== null) quality.push(`جاسوسِ جاافتاده ${miss}`);
     if (main.length === 0) main.push('سنجه‌های جست‌وجو تعریف‌نشده');
-  } else if (activity.kind === 'stroop' || activity.kind === 'flanker') {
-    const acc = pct(v(`accuracy_${activity.kind}`));
+  } else if (activity.kind === 'stroop' || activity.kind === 'flanker' || activity.kind === 'numcompare' || activity.kind === 'mathfacts') {
+    const accId = activity.kind === 'mathfacts' ? 'accuracy_facts_math' : `accuracy_${activity.kind}`;
+    const acc = pct(v(accId));
     const cong = pct(v(`${activity.kind}_congruent_acc_pct`));
     const inc = pct(v(`${activity.kind}_incongruent_acc_pct`));
     if (acc !== null) main.push(cong !== null && inc !== null ? `دقت ${acc} (هم‌خوان ${cong}، ناهم‌خوان ${inc})` : `دقت ${acc}`);
@@ -679,6 +682,12 @@ const SUPPLEMENT_METRICS: Record<GameKind, readonly { id: string; title_fa: stri
   simon: [
     { id: 'accuracy_simon', title_fa: 'دقت دنبالهٔ کامل سیمون', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
+  numcompare: [
+    { id: 'accuracy_numcompare', title_fa: 'دقت مقایسهٔ گله‌ها', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+  ],
+  mathfacts: [
+    { id: 'accuracy_facts_math', title_fa: 'دقت قطار حساب', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+  ],
   schulte: []
 };
 
@@ -700,8 +709,8 @@ function mainScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | nul
     const acc = value('accuracy_scan');
     return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
-  if (kind === 'stroop' || kind === 'flanker') {
-    const acc = value(`accuracy_${kind}`);
+  if (kind === 'stroop' || kind === 'flanker' || kind === 'numcompare' || kind === 'mathfacts') {
+    const acc = value(kind === 'mathfacts' ? 'accuracy_facts_math' : `accuracy_${kind}`);
     return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
   if (kind === 'nback') {
@@ -754,6 +763,7 @@ function secondScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | n
     const acc = value(`accuracy_${kind}`);
     return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
+  if (kind === 'numcompare' || kind === 'mathfacts') return null;
   const errors = value('error_count_schulte');
   return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
 }

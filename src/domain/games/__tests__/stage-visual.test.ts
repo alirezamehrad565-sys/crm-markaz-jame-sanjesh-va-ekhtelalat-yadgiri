@@ -6,14 +6,21 @@ const WARM = ['yellow', 'red', 'orange'];
 const COOL = ['blue', 'purple', 'green'];
 
 describe('امضای دیداری مرحله‌ها', () => {
-  it('پنج مرحله هم‌خوان با شناسه‌های StageDef (s1..s5) امضا دارند', () => {
-    expect(Object.keys(STAGE_VISUALS).sort()).toEqual(['s1', 's2', 's3', 's4', 's5']);
-    for (const v of Object.values(STAGE_VISUALS)) {
+  it('شش مرحله هم‌خوان با شناسه‌های StageDef (s1..s6) امضا دارند — قرارداد گرم/سرد فقط تا s5', () => {
+    expect(Object.keys(STAGE_VISUALS).sort()).toEqual(['s1', 's2', 's3', 's4', 's5', 's6']);
+    for (const id of ['s1', 's2', 's3', 's4', 's5']) {
+      const v = STAGE_VISUALS[id];
       expect(v.go.shape).toBeTruthy();
       expect(v.nogo.shape).not.toBe(v.go.shape);
       expect(WARM).toContain(v.go.color);
       expect(COOL).toContain(v.nogo.color);
     }
+  });
+
+  it('مرحلهٔ ۶ (هم‌رنگ‌ها) — ناگو هم‌رنگ گوست؛ تمایز فقط با شکل', () => {
+    expect(STAGE_VISUALS.s6).toEqual({ go: { shape: 'heart', color: 'green' }, nogo: { shape: 'boat', color: 'green' } });
+    expect(STAGE_VISUALS.s6.go.color).toBe(STAGE_VISUALS.s6.nogo.color);
+    expect(STAGE_VISUALS.s6.nogo.shape).not.toBe(STAGE_VISUALS.s6.go.shape);
   });
 
   it('مرحلهٔ ۵ (قهرمان) جفت کلاسیک آموزش است — ستارهٔ زرد/مربع آبی', () => {
@@ -56,5 +63,10 @@ describe('امضای دیداری مرحله‌ها', () => {
     expect(stimLabelOf(STAGE_VISUALS.s4.nogo)).toBe('بشقاب‌پرنده بنفش');
     expect(stimLabelOf(STAGE_VISUALS.s5.go)).toBe('ستاره زرد');
     expect(stimLabelOf(STAGE_VISUALS.s5.nogo)).toBe('مربع آبی');
+  });
+
+  it('برچسب فارسی امضای مرحلهٔ ۶', () => {
+    expect(stimLabelOf(STAGE_VISUALS.s6.go)).toBe('قلب سبز');
+    expect(stimLabelOf(STAGE_VISUALS.s6.nogo)).toBe('قایق سبز');
   });
 });

@@ -182,7 +182,7 @@ describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناس�
   it('شناسهٔ idempotency از هلپر مشترک با فالبک امن می‌آید — روی زمینهٔ غیرامن (HTTP لوکال) کرش نمی‌کند', () => {
     expect(sessionJs).toContain('function sessionIdemKey');
     expect(sessionJs).toContain('getRandomValues');
-    expect(sessionJs.match(/idem_key:\s*sessionIdemKey\(\)/g)?.length).toBe(9);
+    expect(sessionJs.match(/idem_key:\s*sessionIdemKey\(\)/g)?.length).toBe(10);
     expect(sessionJs).not.toMatch(/idem_key:\s*crypto\.randomUUID\(\)/);
   });
 
@@ -210,7 +210,7 @@ describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناس�
   it('ISI واقعی ثبت می‌شود — فاصلهٔ پایان محرک تا شروع محرک بعدی بدون زمان مکث، در همهٔ شاخه‌های آزمون', () => {
     expect(sessionJs).toContain('const measureIsi');
     expect(sessionJs).toContain('const markStimEnd');
-    expect(sessionJs.match(/isi_ms: isiMeasured/g)?.length).toBe(8);
+    expect(sessionJs.match(/isi_ms: isiMeasured/g)?.length).toBe(9);
   });
 
   it('پاسخ‌ها با Enter/Space هم پذیرفته می‌شوند — keydown موازی pointerdown در موتور و تمرین kinds؛ جادهٔ خط عددی role=button دارد', () => {
@@ -251,16 +251,18 @@ describe('گیت G1 تثبیت موتور و صحت داده (۱.۲۵.۳۵) — 
     expect(sessionJs.match(/trialHooks\.resume = null/g)?.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('پنجرهٔ پاسخ پروتکل‌محور برای خط عددی و choice (P2-1) — بی‌پاسخ = اُمیشن نه گیر بی‌نهایت', () => {
+  it('پنجرهٔ پاسخ پروتکل‌محور برای خط عددی، choice و گله (P2-1) — بی‌پاسخ = اُمیشن نه گیر بی‌نهایت', () => {
     expect(sessionJs).toContain('response_window_extended_ms');
     const numlineBranch = sessionJs.split("item.type === 'numline'")[1]?.split('continue;')[0] ?? '';
-    const choiceBranch = sessionJs.split("item.type === 'choice'")[1]?.split('continue;')[0] ?? '';
-    for (const [name, body] of [['numline', numlineBranch], ['choice', choiceBranch]] as const) {
+    const herdBranch = sessionJs.split("item.type === 'choice' && item.stim && Array.isArray(item.stim.herd)")[1]?.split('continue;')[0] ?? '';
+    const choiceBranch = sessionJs.split("item.type === 'choice' && Array.isArray(item.options)")[1]?.split('continue;')[0] ?? '';
+    for (const [name, body] of [['numline', numlineBranch], ['herd', herdBranch], ['choice', choiceBranch]] as const) {
       expect(body, name).toContain('sleeper.sleep(');
       expect(body, name).toContain('sleeper.cancel');
       expect(body, name).toContain('timedOut');
     }
     expect(numlineBranch).toContain('window_ms: winN');
+    expect(herdBranch).toContain('window_ms: winH');
     expect(choiceBranch).toContain('window_ms: winC');
   });
 

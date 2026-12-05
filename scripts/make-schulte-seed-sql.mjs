@@ -13,8 +13,11 @@ function mulberry32(seedNum) {
 
 const SCHULTE_SEED = 0x53C417;
 const WINDOW_MS = 90000;
+const S6_WINDOW_MS = 120000;
 const STAMP = '2026-12-03T00:00:00.000Z';
+const STAMP_S6 = '2026-12-05T00:00:00.000Z';
 const RELEASE = '۱.۲۷.۱۲۱';
+const RELEASE_S6 = '۱.۲۷.۱۳۳';
 
 const PROMPT_ASC = 'اعداد جدول را از کوچک به بزرگ، یکی‌یکی لمس کن.';
 const PROMPT_GORBOV = 'دو رنگ، دو مسیر؛ رنگ گرم را از ۱ به جلو و رنگ سرد را از آخر به عقب، یکی‌درمیان لمس کن.';
@@ -30,6 +33,15 @@ const GROUPS = [
   { bank: 'schulte2', group: 'g5', phase: 'train', cols: 5, rows: 5, mode: 'gorbov', count: 4 },
   { bank: 'schulte2', group: 'g6', phase: 'train', cols: 6, rows: 6, mode: 'gorbov', count: 4 },
   { bank: 'schulte2', group: 'p', phase: 'probe', cols: 5, rows: 5, mode: 'ascending', count: 6 }
+];
+
+// گروه‌های مرحلهٔ ششم — فقط در build نسخهٔ ۱.۱٫۰ و همیشه در انتهای فهرست تا salt آیتم‌های موجود
+// و خروجی پیش‌فرضِ هم‌بایت با migrations/0144_schulte_bank.sql دست‌نخورده بماند.
+// هر آیتم این گروه‌ها stim.band صریح دارد ('e7'/'g7') تا در هیچ مرحلهٔ s1 تا s5 نشت نکند
+// (قاعدهٔ گروه-تهی-مجاز registry — s6 ریسک ۳ سند طراحی) و پنجره‌اش سقف موتور است (120000).
+const GROUPS_S6 = [
+  { bank: 'schulte2', group: 'e7', band: 'e7', phase: 'train', cols: 7, rows: 7, mode: 'ascending', count: 4, window_ms: S6_WINDOW_MS },
+  { bank: 'schulte2', group: 'g7', band: 'g7', phase: 'train', cols: 7, rows: 7, mode: 'gorbov', count: 4, window_ms: S6_WINDOW_MS }
 ];
 
 function shuffle(cells, rand) {
@@ -122,7 +134,8 @@ function pack(spec) {
         rows: spec.rows,
         grid: cells.map((c) => (c.c ? { n: c.n, c: c.c } : { n: c.n })),
         mode: spec.mode,
-        window_ms: WINDOW_MS
+        window_ms: spec.window_ms ?? WINDOW_MS,
+        ...(spec.band ? { band: spec.band } : {})
       }
     });
   }
@@ -132,10 +145,16 @@ function pack(spec) {
 function assertItem(it) {
   const s = it.stim;
   const N = s.cols * s.rows;
+  if (s.band) {
+    if (s.band !== 'e7' && s.band !== 'g7') throw new Error('باند ناشناخته: ' + it.id);
+    if (s.cols !== 7 || s.rows !== 7) throw new Error('آیتم بانددار غیر ۷×۷: ' + it.id);
+    if (it.phase !== 'train') throw new Error('آیتم بانددار غیر آموزشی: ' + it.id);
+    if (s.window_ms !== S6_WINDOW_MS) throw new Error('پنجرهٔ مرحلهٔ ششم نادرست: ' + it.id);
+  }
   const shapeOk = Number.isInteger(s.cols) && Number.isInteger(s.rows) &&
     s.cols >= 3 && s.rows >= 3 && s.grid.length === N &&
     (s.mode === 'ascending' || s.mode === 'gorbov') &&
-    s.window_ms === WINDOW_MS &&
+    s.window_ms === (s.band ? S6_WINDOW_MS : WINDOW_MS) &&
     Array.isArray(it.correct) && it.correct.length === N &&
     it.correct.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < N) &&
     new Set(it.correct).size === N;
@@ -169,13 +188,21 @@ function assertItem(it) {
   return true;
 }
 
-const packed = GROUPS.map(pack);
-const allItems = packed.flatMap((p) => p.items);
-allItems.forEach(assertItem);
+function packAll(groups) {
+  salt = 0;
+  const packed = groups.map(pack);
+  const items = packed.flatMap((p) => p.items);
+  items.forEach(assertItem);
+  return { packed, items };
+}
 
-function missionFor(bankId) {
+const DEFAULT_BUILD = packAll(GROUPS);
+const packed = DEFAULT_BUILD.packed;
+const allItems = DEFAULT_BUILD.items;
+
+function missionFor(bankId, packedSrc) {
   const isOne = bankId === 'schulte1';
-  const missionItems = packed.filter((p) => p.spec.bank === bankId).flatMap((p) => p.items);
+  const missionItems = packedSrc.filter((p) => p.spec.bank === bankId).flatMap((p) => p.items);
   return {
     id: 'schulte_m1',
     game: 'schulte',
@@ -189,11 +216,11 @@ function missionFor(bankId) {
   };
 }
 
-function bankFor(bankId) {
+function bankFor(bankId, version, packedSrc) {
   const isOne = bankId === 'schulte1';
   return {
     package_id: bankId,
-    version: '1.0.0',
+    version,
     title_fa: isOne ? 'توجه پایدار — جدول اعداد شولته' : 'توجه پایدار و سرعت پردازش — جدول اعداد شولته ۲',
     evidence_level: 'B',
     status: 'published',
@@ -207,7 +234,7 @@ function bankFor(bankId) {
       adaptive_enabled: true,
       mastery: { threshold: 78, sessions: 2 },
       tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
-      missions: [missionFor(bankId)],
+      missions: [missionFor(bankId, packedSrc)],
       parent_copy: {
         before: 'این بازی تمرین توجه و تمرکز است، نه درمان.',
         after: 'فردا ۱۰ دقیقه کافی است.'
@@ -216,9 +243,17 @@ function bankFor(bankId) {
   };
 }
 
-export const SCHULTE_BANKS = [bankFor('schulte1'), bankFor('schulte2')];
+export const SCHULTE_BANKS = [
+  bankFor('schulte1', '1.0.0', packed),
+  bankFor('schulte2', '1.0.0', packed)
+];
 
-export function buildSchulteSeedSql() {
+const S6_BUILD = packAll(GROUPS.concat(GROUPS_S6));
+
+export const SCHULTE2_BANK_V110 = bankFor('schulte2', '1.1.0', S6_BUILD.packed);
+
+export function buildSchulteSeedSql(version = '1.0.0') {
+  if (version === '1.1.0') return buildSchulte2SeedSql110();
   const esc = (s) => s.replace(/'/g, "''");
   const pkgRow = (b) => "  ('" + b.package_id + "', '" + b.version + "', '" + b.title_fa + "', '" + b.evidence_level +
     "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
@@ -242,6 +277,29 @@ export function buildSchulteSeedSql() {
   ].join('\n');
 }
 
+function buildSchulte2SeedSql110() {
+  const esc = (s) => s.replace(/'/g, "''");
+  const pkgRow = (b) => "  ('" + b.package_id + "', '" + b.version + "', '" + b.title_fa + "', '" + b.evidence_level +
+    "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
+    "', NULL, '" + STAMP_S6 + "', '" + STAMP_S6 + "')";
+  return [
+    '-- 0149 — ' + RELEASE_S6 + ' — seed نسخهٔ ۱٫۱٫۰ بانک schulte2 (مرحلهٔ ششم نردبان ۷–۱۲) — idempotent',
+    '-- تولید قطعی: scripts/make-schulte-seed-sql.mjs --bank2-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item؛ گروه‌های e7/g7 همیشه در انتهای GROUPS تا salt آیتم‌های موجود و خروجی پیش‌فرضِ هم‌بایت با 0144 دست‌نخورده بماند)؛ گیت طلایی هم‌بایتی: src/__tests__/schulte-bank-wave2.test.ts ↔ migrations/0149_schulte_bank_s6.sql',
+    '-- سه‌گانهٔ رجیستری موج ۱ عیناً بازتابیده می‌شود؛ تنها یک ردیف بستهٔ تازه: schulte2@1.1.0 با همان title_fa و dose و evidence_level و status و mastery و tone_rules و parent_copy موج ۱ — ردیف schulte1 تکرار نمی‌شود (بانک ۴–۶ آیتم تازه ندارد)؛ کلید (id,version) — نسخهٔ 1.0.0 و تجویزهای قفل‌برنسخه دست‌نخورده می‌مانند.',
+    '-- بانک ۲ از ۳۸ به ۴۶ آیتم: گروه‌های تازهٔ آموزشی ۷×۷ با پنجرهٔ ۱۲۰۰۰۰ (سقف موتور) — e7 چهار جدول صعودی و g7 چهار جدول گوربوو (warm ۲۵ / cool ۲۴، ترتیب warm1، cool24، warm2، cool23…)؛ هر آیتم تازه stim.band صریح دارد تا در هیچ مرحلهٔ s1 تا s5 نشت نکند (قاعدهٔ گروه-تهی-مجاز registry)؛ بدون پروب تازه — پروب در همهٔ مراحل مجاز است (registry).',
+    'INSERT OR IGNORE INTO game_metrics (id, title_fa, unit, higher_is_better, source, formula) VALUES',
+    "  ('accuracy_schulte', 'دقت لمس اعداد به ترتیب', 'percent', 1, 'auto', 'accuracy'),",
+    "  ('total_time_ms', 'کل زمان مأموریت جدول شولته', 'ms', 0, 'auto', 'none'),",
+    "  ('error_count_schulte', 'شمار لمس اشتباه جدول شولته', 'count', 0, 'auto', 'commission');",
+    'INSERT OR REPLACE INTO game_goals (id, title_fa, package_id, metric_id, age_min, age_max) VALUES',
+    "  ('sustained_attention', 'توجه پایدار — جدول اعداد شولته', 'schulte1', 'accuracy_schulte', 4, 12),",
+    "  ('processing_speed', 'سرعت پردازش — جدول اعداد شولته ۲', 'schulte2', 'accuracy_schulte', 7, 12);",
+    'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
+    pkgRow(SCHULTE2_BANK_V110) + ';',
+    ''
+  ].join('\n');
+}
+
 function isMain() {
   try {
     return process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -250,15 +308,27 @@ function isMain() {
   }
 }
 
-if (isMain()) {
-  const sql = buildSchulteSeedSql();
-  const groupSummary = packed.map((p) => p.spec.bank + ':' + p.spec.group + '=' + p.items.length +
+// خروجی استاندارد هر دو build رشتهٔ SQL است (redirect مستقیم به فایل مایگریشن ممکن است):
+// بدون پارامتر → SQL هم‌بایت با migrations/0144_schulte_bank.sql؛ --bank2-v110 → SQL 0149.
+// خلاصهٔ آماری روی stderr می‌رود تا stdout تمیز بماند.
+function statsTo(stderrOut, sql, items) {
+  const groupSummary = items.map((p) => p.spec.bank + ':' + p.spec.group + '=' + p.items.length +
     ' (' + p.spec.cols + '×' + p.spec.rows + ' ' + p.spec.mode + ')').join('  ');
-  console.log('SQL ready — bytes:', sql.length, 'items:', allItems.length,
-    '(train', allItems.filter((i) => i.phase === 'train').length,
-    '/ probe', allItems.filter((i) => i.phase === 'probe').length + ')');
-  console.log('groups:', groupSummary);
-  console.log('window_ms:', [...new Set(allItems.map((i) => i.stim.window_ms))].join(','),
-    '| fixed-points:', allItems.filter((it) => it.stim.grid.some((c, i) => c.n === i + 1)).length,
-    '| gorbov items:', allItems.filter((i) => i.stim.mode === 'gorbov').length);
+  stderrOut('SQL ready — bytes:', sql.length, 'items:', items.flatMap((p) => p.items).length,
+    '(train', items.flatMap((p) => p.items).filter((i) => i.phase === 'train').length,
+    '/ probe', items.flatMap((p) => p.items).filter((i) => i.phase === 'probe').length + ')');
+  stderrOut('groups:', groupSummary);
+  stderrOut('window_ms:', [...new Set(items.flatMap((p) => p.items).map((i) => i.stim.window_ms))].join(','),
+    '| fixed-points:', items.flatMap((p) => p.items).filter((it) => it.stim.grid.some((c, i) => c.n === i + 1)).length,
+    '| gorbov items:', items.flatMap((p) => p.items).filter((i) => i.stim.mode === 'gorbov').length);
+}
+
+if (isMain() && process.argv.includes('--bank2-v110')) {
+  const sql = buildSchulteSeedSql('1.1.0');
+  process.stdout.write(sql);
+  statsTo(console.error, sql, S6_BUILD.packed);
+} else if (isMain()) {
+  const sql = buildSchulteSeedSql();
+  process.stdout.write(sql);
+  statsTo(console.error, sql, packed);
 }
