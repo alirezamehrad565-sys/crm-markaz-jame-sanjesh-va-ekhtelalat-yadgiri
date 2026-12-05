@@ -119,7 +119,7 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
 
   test('ترتیب دسته‌ها عین سلسله‌مراتب RehaCom است و عمومی آخر می‌نشیند', () => {
     expect(R.REHACOM_GROUPS.map((g: any) => g.title)).toEqual([
-      'توجه', 'حافظه', 'کارکردهای اجرایی', 'دیداری‌ساختنی و فضایی', 'دیداری‌حرکتی',
+      'توجه', 'سرعت پردازش', 'حافظه', 'کارکردهای اجرایی', 'دیداری‌ساختنی و فضایی', 'دیداری‌حرکتی',
       'عدد و استدلال', 'خواندن و آگاهی واجی', 'خانواده و پایبندی', 'عمومی'
     ]);
     expect(R.TIER_LABELS).toEqual(['بیداری', 'پایدار', 'انتخابی', 'دوگانه']);
@@ -140,7 +140,8 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
       expect(g.tier === null || [0, 1, 2, 3].includes(g.tier as number)).toBe(true);
       expect(g.roles.length).toBeGreaterThan(0);
       for (const r of g.roles) expect(r in R.ROLE_LABELS).toBe(true);
-      expect(g.ages.min).toBeLessThan(g.ages.max);
+      if (g.ages) expect(g.ages.min).toBeLessThan(g.ages.max);
+      else expect(g.slug.startsWith('sd-')).toBe(true);
       expect(g.minutes.min).toBeLessThan(g.minutes.max);
     }
   });

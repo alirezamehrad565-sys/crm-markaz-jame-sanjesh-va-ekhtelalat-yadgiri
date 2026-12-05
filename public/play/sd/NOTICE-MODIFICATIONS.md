@@ -39,3 +39,16 @@
 | `assets/sd-fa-font.css` | افزودن | face متغیر وزیرمتن (`Vazirmatn-Variable.woff2`، وزن ۱۰۰–۹۰۰) برای تیترهای ۸۰۰/۹۰۰ بدون faux-bold + قواعد اندازهٔ `.sd-ico` |
 | `guide.html` | افزودن ۳ تگ | فونت + boot + ui — صفحهٔ راهنما پیش از این بدون وزیرمتن و قفل زبان بود |
 | `index.html` / `game.html` | افزودن ۱ تگ | `<script src="/play/sd/assets/sd-fa-ui.js" defer>` |
+
+## 2026-12-05 — موج اتصال به موتور نتایج arcade (صفر تغییر منطق، ناظر بیرونی روی پروفایل)
+
+تمرین‌های سیناپس‌دوجو حالا از جلسهٔ درمانگر صادر می‌شوند و نتیجه‌شان به موتور ثبت نتایج arcade (`POST /api/arcade/:token/results` → جدول `arcade_results` → خلاصهٔ سشن و پروفایل دانش‌آموز) می‌نشیند. قرارداد کامل: `docs/games/SD-RESULTS-BRIDGE.fa.md`.
+
+| فایل | نوع تغییر | شرح |
+| --- | --- | --- |
+| `assets/sd-fa-results.js` | جدید | ناظر بیرونی: با `?bridge=<token>` (توکن جلسه) فعال می‌شود، نوشتنِ run تازهٔ وندور در پروفایل `synapse-dojo/v1` را می‌بیند و با `ArcadeBridge.report` بارنامهٔ `sd-<ex>-fa` می‌فرستد؛ بدون توکن کاملاً منفعل — اجرای مستقل صفر تماس arcade |
+| `game.html` | افزودن ۲ تگ | `<script src="/assets/arcade/bridge/arcade-bridge.js">` + `<script src="/play/sd/assets/sd-fa-results.js">` پیش از تگ ماژول بازی |
+| `assets/sd-redirect.js` | جدید | پرش هم‌مبدأ از مسیر یکنواخت `/arcade/sd-<id>-fa/` به `game.html` با حفظ `bridge/ai` + افزودن `ex` و `slug` |
+| `public/arcade/sd-*-fa/index.html` | جدید (۴۰ صفحه) | صفحهٔ ریدایرکت یکنواخت مسیر arcade (مولد: `scripts/gen-sd-arcade-pages.mjs`) — سرویس سشن لینک فعالیت را همان `/arcade/<slug>/` می‌سازد |
+
+هیچ باندل، اسکورینگ یا فایل بازی تغییر نکرد؛ `duration_ms` را پل استاندارد arcade می‌سنجد و «ناتمام» را خودش در pagehide می‌فرستد. سنجه‌های نتیجه: `sd_detail` (خلاصهٔ فارسی خود وندور) و اختیاری `sd_level` — اسکیمای سروری فقط دو کلید افزودنی (شاخهٔ `sd-*` در `arcade-schema.ts`).

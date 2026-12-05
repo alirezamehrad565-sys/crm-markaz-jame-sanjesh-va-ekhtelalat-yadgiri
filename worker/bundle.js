@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.136";
+var APP_VERSION = "1.27.137";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49030,7 +49030,49 @@ var SESSION_ARCADE_GAMES = [
   { slug: "trail-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F" },
   { slug: "tangram-fa", titleFa: "\u062A\u0646\u06AF\u0631\u0627\u0645" },
   { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
-  { slug: "2048-fa", titleFa: "\u0639\u062F\u062F\u062E\u0627\u0646\u0647" }
+  { slug: "2048-fa", titleFa: "\u0639\u062F\u062F\u062E\u0627\u0646\u0647" },
+  /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به /play/sd/game.html)
+     و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
+  { slug: "sd-glance-fa", titleFa: "\u06CC\u06A9 \u0646\u06AF\u0627\u0647" },
+  { slug: "sd-path-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u0627\u0639\u062F\u0627\u062F" },
+  { slug: "sd-reaction-fa", titleFa: "\u0648\u0627\u06A9\u0646\u0634 \u0633\u0627\u062F\u0647" },
+  { slug: "sd-reflex-fa", titleFa: "\u0648\u0627\u06A9\u0646\u0634 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC" },
+  { slug: "sd-binding-fa", titleFa: "\u0631\u0646\u06AF \u0648 \u0634\u06A9\u0644" },
+  { slug: "sd-flanker-fa", titleFa: "\u0622\u0632\u0645\u0648\u0646 \u0641\u0644\u0646\u06A9\u0631" },
+  { slug: "sd-gonogo-fa", titleFa: "\u0628\u0631\u0648 / \u0646\u0631\u0648" },
+  { slug: "sd-msit-fa", titleFa: "\u0631\u0642\u0645 \u0641\u0631\u06CC\u0628\u06A9\u0627\u0631" },
+  { slug: "sd-pilot-fa", titleFa: "\u062E\u0644\u0628\u0627\u0646" },
+  { slug: "sd-radar-fa", titleFa: "\u0631\u0627\u062F\u0627\u0631" },
+  { slug: "sd-digits-fa", titleFa: "\u0631\u0642\u0645\u200C\u0647\u0627\u06CC \u0622\u062E\u0631" },
+  { slug: "sd-echo-fa", titleFa: "\u067E\u0698\u0648\u0627\u06A9 (\u0634\u0646\u06CC\u062F\u0627\u0631\u06CC)" },
+  { slug: "sd-grid-fa", titleFa: "\u0634\u0628\u06A9\u0647\u0654 \u0646\u0648\u0631" },
+  { slug: "sd-span-fa", titleFa: "\u0641\u0631\u0627\u062E\u0646\u0627\u06CC \u0627\u0631\u0642\u0627\u0645" },
+  { slug: "sd-memoria-fa", titleFa: "\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u062D\u0627\u0641\u0638\u0647" },
+  { slug: "sd-pairs-fa", titleFa: "\u062C\u0641\u062A\u200C\u0647\u0627" },
+  { slug: "sd-stories-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647\u0654 \u062F\u0627\u0633\u062A\u0627\u0646" },
+  { slug: "sd-vault-fa", titleFa: "\u06AF\u0646\u062C\u06CC\u0646\u0647\u0654 \u0648\u0627\u0698\u0647\u200C\u0647\u0627" },
+  { slug: "sd-clash-fa", titleFa: "\u062A\u062F\u0627\u062E\u0644 \u0631\u0646\u06AF\u200C\u0647\u0627" },
+  { slug: "sd-sorting-fa", titleFa: "\u062F\u0633\u062A\u0647\u200C\u0628\u0646\u062F\u06CC \u06A9\u0627\u0631\u062A\u200C\u0647\u0627" },
+  { slug: "sd-switch-fa", titleFa: "\u062A\u063A\u06CC\u06CC\u0631 \u0642\u0627\u0646\u0648\u0646" },
+  { slug: "sd-matrix-fa", titleFa: "\u0645\u0627\u062A\u0631\u06CC\u0633 \u0641\u0636\u0627\u06CC\u06CC" },
+  { slug: "sd-nonogram-fa", titleFa: "\u0646\u0648\u0646\u0648\u06AF\u0631\u0627\u0645" },
+  { slug: "sd-rotate-fa", titleFa: "\u0686\u0631\u062E\u0634\u200C\u0647\u0627" },
+  { slug: "sd-tangram-fa", titleFa: "\u062A\u0627\u0646\u06AF\u0631\u0627\u0645" },
+  { slug: "sd-crackTheCode-fa", titleFa: "\u0631\u0645\u0632\u06AF\u0634\u0627\u06CC\u06CC" },
+  { slug: "sd-game2048-fa", titleFa: "2048" },
+  { slug: "sd-odd-fa", titleFa: "\u0645\u0648\u0631\u062F \u0645\u062A\u0641\u0627\u0648\u062A" },
+  { slug: "sd-resources-fa", titleFa: "\u0628\u0633\u0627\u0637 \u0628\u0627\u0632\u0627\u0631" },
+  { slug: "sd-towers-fa", titleFa: "\u0628\u0631\u062C\u200C\u0647\u0627" },
+  { slug: "sd-anagrams-fa", titleFa: "\u062D\u0631\u0648\u0641 \u062F\u0631\u0647\u0645" },
+  { slug: "sd-dots-fa", titleFa: "\u062A\u062E\u0645\u06CC\u0646 \u0646\u0642\u0637\u0647\u200C\u0647\u0627" },
+  { slug: "sd-fluency-fa", titleFa: "\u0634\u06A9\u0627\u0631 \u0648\u0627\u0698\u0647" },
+  { slug: "sd-math-fa", titleFa: "\u062D\u0633\u0627\u0628 \u0633\u0631\u06CC\u0639" },
+  { slug: "sd-reading-fa", titleFa: "\u062A\u0646\u062F\u062E\u0648\u0627\u0646\u06CC" },
+  { slug: "sd-crossMove-fa", titleFa: "\u062D\u0631\u06A9\u0627\u062A \u0636\u0631\u0628\u062F\u0631\u06CC" },
+  { slug: "sd-dualTask-fa", titleFa: "\u062A\u06A9\u0644\u06CC\u0641 \u062F\u0648\u06AF\u0627\u0646\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" },
+  { slug: "sd-rhythm-fa", titleFa: "\u0631\u06CC\u062A\u0645 \u062F\u0648\u0637\u0631\u0641\u0647" },
+  { slug: "sd-swipePattern-fa", titleFa: "\u06A9\u0634\u06CC\u062F\u0646 \u062F\u0648\u0637\u0631\u0641\u0647" },
+  { slug: "sd-tapSeq-fa", titleFa: "\u0636\u0631\u0628\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" }
 ];
 
 // src/domain/games/registry.ts
@@ -54759,7 +54801,10 @@ var ArcadeResultMetricsSchema = external_exports.object({
   vg_omissions: external_exports.number().int().min(0).max(300),
   vg_nogo: external_exports.number().int().min(0).max(200),
   vg_inhib_rate: external_exports.number().min(0).max(1),
-  vg_omission_rate: external_exports.number().min(0).max(1)
+  vg_omission_rate: external_exports.number().min(0).max(1),
+  // سیناپس‌دوجو (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی خود وندور + سطح
+  sd_detail: external_exports.string().min(1).max(160),
+  sd_level: external_exports.number().int().min(1).max(16)
 });
 var ArcadeCompletedMetricKeys = [
   "ssrt_ms",
@@ -54998,7 +55043,24 @@ var ArcadeResultReportSchema = external_exports.object({
     }
     return;
   }
+  if (v.game_slug.startsWith("sd-")) {
+    if (v.end_state !== "completed") return;
+    if (v.score_raw === null) {
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0633\u06CC\u0646\u0627\u067E\u0633\u200C\u062F\u0648\u062C\u0648 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["score_raw"] });
+    }
+    if (v.metrics.sd_detail === void 0) {
+      ctx.addIssue({ code: "custom", message: "\u0633\u0646\u062C\u0647\u0654 sd_detail \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["metrics", "sd_detail"] });
+    }
+    return;
+  }
 }).transform((v) => {
+  if (v.game_slug.startsWith("sd-")) {
+    const out = {};
+    for (const [key, val] of Object.entries(v.metrics)) {
+      if (key === "sd_detail" || key.startsWith("sd_")) out[key] = val;
+    }
+    return { ...v, metrics: out };
+  }
   if (v.game_slug === "2048-fa") {
     const {
       ssrt_ms,
@@ -55041,6 +55103,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_nogo,
       vg_inhib_rate,
       vg_omission_rate,
+      sd_detail,
+      sd_level,
       ...adadkhanehMetrics
     } = v.metrics;
     return { ...v, metrics: adadkhanehMetrics };
@@ -55082,6 +55146,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_nogo,
       vg_inhib_rate,
       vg_omission_rate,
+      sd_detail,
+      sd_level,
       ...stopSignalMetrics
     } = v.metrics;
     return { ...v, metrics: stopSignalMetrics };
@@ -55127,6 +55193,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_nogo,
       vg_inhib_rate,
       vg_omission_rate,
+      sd_detail,
+      sd_level,
       ...towerMetrics
     } = v.metrics;
     return { ...v, metrics: towerMetrics };
@@ -55170,6 +55238,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_nogo,
       vg_inhib_rate,
       vg_omission_rate,
+      sd_detail,
+      sd_level,
       ...alertnessMetrics
     } = v.metrics;
     return { ...v, metrics: alertnessMetrics };
@@ -55216,6 +55286,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_inhib_rate,
       vg_omission_rate,
       stars,
+      sd_detail,
+      sd_level,
       ...memoryMatchMetrics
     } = v.metrics;
     return { ...v, metrics: memoryMatchMetrics };
@@ -55261,6 +55333,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_nogo,
       vg_inhib_rate,
       vg_omission_rate,
+      sd_detail,
+      sd_level,
       ...pursuitRotorMetrics
     } = v.metrics;
     return { ...v, metrics: pursuitRotorMetrics };
@@ -55303,6 +55377,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_inhib_rate,
       vg_omission_rate,
       stars,
+      sd_detail,
+      sd_level,
       ...spatialNbackMetrics
     } = v.metrics;
     return { ...v, metrics: spatialNbackMetrics };
@@ -55349,6 +55425,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_inhib_rate,
       vg_omission_rate,
       stars,
+      sd_detail,
+      sd_level,
       ...tangramMetrics
     } = v.metrics;
     return { ...v, metrics: tangramMetrics };
@@ -55394,6 +55472,8 @@ var ArcadeResultReportSchema = external_exports.object({
       vg_nogo,
       vg_inhib_rate,
       vg_omission_rate,
+      sd_detail,
+      sd_level,
       ...trailMetrics
     } = v.metrics;
     return { ...v, metrics: trailMetrics };
@@ -55436,6 +55516,8 @@ var ArcadeResultReportSchema = external_exports.object({
       tr_wrong_taps,
       tr_long_pauses,
       tr_steps_total,
+      sd_detail,
+      sd_level,
       ...vigilanceMetrics
     } = v.metrics;
     return { ...v, metrics: vigilanceMetrics };

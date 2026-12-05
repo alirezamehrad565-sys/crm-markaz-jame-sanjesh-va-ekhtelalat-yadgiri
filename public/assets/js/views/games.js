@@ -24,6 +24,8 @@ import {
 import { session } from '../api.js';
 import { SD_EXERCISES, SD_DOMAINS, sdExerciseUrl } from '../sd-exercises.js';
 
+/* درجهٔ شواهد علمی تمرین‌های سیناپس‌دوجو (موج ۱.۲۷.۱۳۷ — سند کامل: docs/games/SCIENTIFIC-TAXONOMY.fa.md) */
+const SD_TIER_LABEL = { A: 'پایهٔ آزمون استاندارد', B: 'پارادایم شناخته‌شده', C: 'بازی الهام‌گرفته' };
 
 const MODE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
 const STATUS_LABEL = {
@@ -441,7 +443,9 @@ function sdMinutesText(minutes) {
 
 function sdCard(ex) {
   const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
-  return el('div', { class: 'card gmk-card gmk-sd-card', 'data-sd-ex': ex.id },
+  const group = REHACOM_GROUP_BY_ID[ex.group] ?? REHACOM_GROUP_BY_ID.general;
+  const tierLabel = SD_TIER_LABEL[ex.tier] ?? '';
+  return el('div', { class: 'card gmk-card gmk-sd-card', 'data-sd-ex': ex.id, 'data-sd-group': ex.group },
     el('div', { class: 'gmk-card__head' },
       el('span', { class: 'gmk-sd-card__fig', 'aria-hidden': 'true' }, sdSvgNode(ex.svg)),
       el('div', { class: 'gmk-card__titlewrap' },
@@ -450,8 +454,9 @@ function sdCard(ex) {
       )
     ),
     el('div', { class: 'gmk-card__facts' },
-      el('span', { class: `gmk-chip ${dom.hue}` },
-        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), dom.title),
+      el('span', { class: `gmk-chip ${group.cls || 'gmk-chip--d1'}`, title: group.desc },
+        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), group.title),
+      el('span', { class: `gmk-sd-tier gmk-sd-tier--${ex.tier}`, title: `${tierLabel} — مبنای علمی: ${ex.ref}` }, `شواهد ${ex.tier}`),
       el('span', { class: 'gmk-fact' }, icon('clock', 12), sdMinutesText(ex.minutes))
     ),
     el('div', { class: 'gmk-card__actions' },
@@ -469,24 +474,29 @@ function sdCard(ex) {
 function sdClubSection(state, onFilter) {
   const q = (state.q || '').trim();
   const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
+  const groupTitle = (id) => (REHACOM_GROUP_BY_ID[id] ?? {}).title ?? '';
+  /* گروه‌های مرکز حاضر در کاتالوگ، به ترتیب رسمی REHACOM_GROUPS */
+  const presentGroups = REHACOM_GROUPS.filter((g) => SD_EXERCISES.some((e) => e.group === g.id));
+  if (sdState.group && !presentGroups.some((g) => g.id === sdState.group)) sdState.group = '';
   const filtered = SD_EXERCISES.filter((e) => {
-    if (sdState.domain && e.domain !== sdState.domain) return false;
+    if (sdState.group && e.group !== sdState.group) return false;
     if (!q) return true;
-    const hay = `${e.name} ${e.id} ${domTitle(e.domain)}`;
+    const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${e.ref ?? ''}`;
     return hay.includes(q);
   });
 
   const chips = [
     el('button', {
-      class: 'gmk-sd-chip' + (sdState.domain === '' ? ' gmk-sd-chip--on' : ''), type: 'button',
-      'aria-pressed': String(sdState.domain === ''),
-      onclick: () => { sdState.domain = ''; sdPersist(); onFilter(); }
-    }, 'همهٔ حوزه‌ها'),
-    ...SD_DOMAINS.map((d) => el('button', {
-      class: 'gmk-sd-chip' + (sdState.domain === d.id ? ' gmk-sd-chip--on' : ''), type: 'button',
-      'aria-pressed': String(sdState.domain === d.id),
-      onclick: () => { sdState.domain = d.id; sdPersist(); onFilter(); }
-    }, d.title))
+      class: 'gmk-sd-chip' + (sdState.group === '' ? ' gmk-sd-chip--on' : ''), type: 'button',
+      'aria-pressed': String(sdState.group === ''),
+      onclick: () => { sdState.group = ''; sdPersist(); onFilter(); }
+    }, 'همهٔ گروه‌های مرکز'),
+    ...presentGroups.map((g) => el('button', {
+      class: 'gmk-sd-chip' + (sdState.group === g.id ? ' gmk-sd-chip--on' : ''), type: 'button',
+      'aria-pressed': String(sdState.group === g.id),
+      title: g.desc,
+      onclick: () => { sdState.group = g.id; sdPersist(); onFilter(); }
+    }, g.title))
   ];
 
   const count = filtered.length === SD_EXERCISES.length
@@ -498,7 +508,7 @@ function sdClubSection(state, onFilter) {
     : emptyState({
       iconName: 'search',
       title: 'با این فیلتر تمرینی پیدا نشد',
-      hint: 'حوزه را روی «همهٔ حوزه‌ها» برگردانید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
+      hint: 'گروه را روی «همهٔ گروه‌های مرکز» برگردانید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
     });
 
   return [
@@ -512,7 +522,7 @@ function sdClubSection(state, onFilter) {
         )
       ),
       el('p', { class: 'gmk-card__desc' },
-        '۴۰ تمرین روی ۹ حوزهٔ شناختی؛ هر تمرین در تب تازه باز می‌شود و معرفی، دستورالعمل و اجرای آن با فونت وزیرمتن و آیکون‌های برداری ارائه می‌شود.'),
+        '۴۰ تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی، ن‌پشت، برج لندن و…)، دسته‌بندی‌شده در گروه‌های علمی مرکز با درجه‌بندی شواهد (A آزمون استاندارد / B پارادایم شناخته‌شده / C بازی الهام‌گرفته). از طریق جلسهٔ درمانگر برای دانش‌آموز صادر می‌شود و نتیجه‌اش در موتور ثبت نتایج و پروفایل دانش‌آموز می‌نشیند.'),
       el('div', { class: 'gmk-card__actions' },
         el('a', { class: 'btn btn--primary btn--sm', href: '/play/sd/', target: '_blank', rel: 'noopener',
           'aria-label': 'بازکردن اپ تمرین‌های سیناپس‌دوجو در تب تازه' }, icon('gamepad', 14), 'بازکردن اپ'),
@@ -521,7 +531,7 @@ function sdClubSection(state, onFilter) {
       )
     ),
     el('div', { class: 'gmk-sd__bar' },
-      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر حوزهٔ شناختی سیناپس‌دوجو' }, ...chips),
+      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر گروه علمی مرکز برای تمرین‌های سیناپس‌دوجو' }, ...chips),
       el('span', { class: 'gmk-toolbar__count' }, count)
     ),
     deck
@@ -529,10 +539,10 @@ function sdClubSection(state, onFilter) {
 }
 
 function sdPersist() {
-  try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, sdState.domain); } catch (e) { /* بی‌اهمیت */ }
+  try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, sdState.group); } catch (e) { /* بی‌اهمیت */ }
 }
 
-const sdState = { domain: (function () {
+const sdState = { group: (function () {
   try { return localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; } catch (e) { return ''; }
 })() };
 
@@ -689,7 +699,8 @@ async function renderPackagesTab(container, goSession) {
   const draftPkgs = pkgEntries.filter((e) => e.pkg.status === 'draft' || e.pkg.status === 'review');
   const entries = [
     ...publishedPkgs,
-    ...ARCADE_GAMES.map((g) => ({ kind: 'arcade', game: g }))
+    /* موج ۱.۲۷.۱۳۷ — تمرین‌های sd-* در بخش «باشگاه سیناپس‌دوجو» رندر می‌شوند، نه در دستهٔ اصلی */
+    ...ARCADE_GAMES.filter((g) => !g.slug.startsWith('sd-')).map((g) => ({ kind: 'arcade', game: g }))
   ];
   const domains = [...new Set(entries.map((e) => domainOfEntry(e).title))]
     .sort((a, b) => {

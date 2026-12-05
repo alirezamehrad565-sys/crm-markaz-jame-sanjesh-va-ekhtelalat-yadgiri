@@ -273,6 +273,6 @@ describe('قرارداد دو سرِ نشست چندفعالیتی: اسلات �
     const clientGames = R.ARCADE_GAMES;
     expect(SESSION_ARCADE_GAMES.map((g) => g.slug)).toEqual(clientGames.map((g: { slug: string }) => g.slug));
     expect(SESSION_ARCADE_GAMES.map((g) => g.titleFa)).toEqual(clientGames.map((g: { titleFa: string }) => g.titleFa));
-    expect(SESSION_ARCADE_GAMES.length).toBe(10);
+    expect(SESSION_ARCADE_GAMES.length).toBe(50); // ده بازی موج ۱.۲۷.۱۳۳ + ۴۰ تمرین سیناپس‌دوجو موج ۱.۲۷.۱۳۷
   });
 });

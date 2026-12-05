@@ -371,14 +371,20 @@ function activitiesOf(catalog) {
   const acts = [];
   for (const g of ARCADE_GAMES) {
     const fb = ARCADE_FALLBACK[g.slug] ?? { roles: ['main'], tier: null, ages: null, minutes: null };
+    const agesArr = Array.isArray(g.ages) && g.ages.length === 2
+      ? g.ages
+      : (g.ages && typeof g.ages === 'object' && Number.isInteger(g.ages.min) && Number.isInteger(g.ages.max) ? [g.ages.min, g.ages.max] : fb.ages);
+    const minsArr = Array.isArray(g.minutes) && g.minutes.length === 2
+      ? g.minutes
+      : (g.minutes && typeof g.minutes === 'object' && Number.isInteger(g.minutes.min) && Number.isInteger(g.minutes.max) ? [g.minutes.min, g.minutes.max] : fb.minutes);
     acts.push({
       type: 'arcade',
       ref: g.slug,
       title: g.titleFa,
       roles: Array.isArray(g.roles) && g.roles.length ? g.roles : fb.roles,
       tier: Number.isInteger(g.tier) ? g.tier : fb.tier,
-      ages: Array.isArray(g.ages) && g.ages.length === 2 ? g.ages : fb.ages,
-      minutes: Array.isArray(g.minutes) && g.minutes.length === 2 ? g.minutes : fb.minutes,
+      ages: agesArr,
+      minutes: minsArr,
       domain: REHACOM_GROUP_BY_ID[g.group] ?? REHACOM_GROUP_BY_ID.general,
       status: 'published',
       kinds: []
@@ -588,6 +594,9 @@ function arcadeResultLineOf(title, r) {
   } else if (m.vg_inhib_rate !== undefined) {
     if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
     if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
+  } else if (m.sd_detail !== undefined) {
+    parts.push(String(m.sd_detail));
+    if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
   } else {
     if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
     if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);

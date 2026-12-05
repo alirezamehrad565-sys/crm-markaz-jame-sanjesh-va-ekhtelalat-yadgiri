@@ -70,6 +70,10 @@
     return null;
   }
 
+  function currentSlug() {
+    return slugOverride || slugFromPath(currentPath());
+  }
+
   function nowMs() {
     try {
       var perf = win.performance;
@@ -145,6 +149,7 @@
   var params = parseSearch(win.location && win.location.search);
   var token = params.bridge ? String(params.bridge) : null;
   var activityIndex = parseIndex(params.ai);
+  var slugOverride = params.slug ? String(params.slug) : null;
   var startedAt = null;
   var delivered = false;
   var latched = false;
@@ -328,7 +333,7 @@
     if (body === null) {
       body = {
         schema_version: 1,
-        game_slug: slugFromPath(currentPath()),
+        game_slug: currentSlug(),
         level_index: null,
         end_state: 'abandoned',
         score_raw: null,
@@ -396,7 +401,7 @@
     try {
       return {
         in_session: token !== null,
-        game_slug: slugFromPath(currentPath()),
+        game_slug: currentSlug(),
         activity_index: activityIndex
       };
     } catch (err) {

@@ -58,7 +58,10 @@ export const ArcadeResultMetricsSchema = z.object({
   vg_omissions: z.number().int().min(0).max(300),
   vg_nogo: z.number().int().min(0).max(200),
   vg_inhib_rate: z.number().min(0).max(1),
-  vg_omission_rate: z.number().min(0).max(1)
+  vg_omission_rate: z.number().min(0).max(1),
+  // سیناپس‌دوجو (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی خود وندور + سطح
+  sd_detail: z.string().min(1).max(160),
+  sd_level: z.number().int().min(1).max(16)
 });
 
 export const ArcadeCompletedMetricKeys = [
@@ -277,10 +280,30 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug.startsWith('sd-')) {
+    // سیناپس‌دوجو (موج ۱.۲۷.۱۳۷): run وندور همیشه score و detail دارد؛ سطح اختیاری است —
+    // قواعد مرحله‌محور ده بازی موجود اعمال نمی‌شود؛ درستیِ اسلاگ با توکن پل کنترل می‌شود (service)
+    if (v.end_state !== 'completed') return;
+    if (v.score_raw === null) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام سیناپس‌دوجو برای پایان موفق اجباری است', path: ['score_raw'] });
+    }
+    if (v.metrics.sd_detail === undefined) {
+      ctx.addIssue({ code: 'custom', message: 'سنجهٔ sd_detail برای پایان موفق اجباری است', path: ['metrics', 'sd_detail'] });
+    }
+    return;
+  }
   // اسلاگ ناشناخته: قواعد مرحله‌محور اعمال نمی‌شود؛ مرجع درستیِ اسلاگ سرویس است
 }).transform((v) => {
   // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر سه دسته را می‌شناسد)؛
   // حذف بازی‌محور پیش از stringify سرویس — قرارداد §2 رأی ۳ و §5-۱۲
+  if (v.game_slug.startsWith('sd-')) {
+    // سیناپس‌دوجو: فقط کلیدهای sd_* می‌مانند (sd_detail اجباری است و حذف نمی‌شود)
+    const out: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(v.metrics)) {
+      if (key === 'sd_detail' || key.startsWith('sd_')) out[key] = val;
+    }
+    return { ...v, metrics: out as typeof v.metrics };
+  }
   if (v.game_slug === '2048-fa') {
     const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms, moves_total, perfect_problems, levels_done,
       srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
@@ -289,7 +312,7 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...adadkhanehMetrics } = v.metrics;
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...adadkhanehMetrics } = v.metrics;
     return { ...v, metrics: adadkhanehMetrics };
   }
   if (v.game_slug === 'stop-signal-fa') {
@@ -300,7 +323,7 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...stopSignalMetrics } = v.metrics;
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...stopSignalMetrics } = v.metrics;
     return { ...v, metrics: stopSignalMetrics };
   }
   if (v.game_slug === 'tower-fa') {
@@ -311,7 +334,7 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...towerMetrics } = v.metrics;
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...towerMetrics } = v.metrics;
     return { ...v, metrics: towerMetrics };
   }
   if (v.game_slug === 'alertness-fa') {
@@ -321,7 +344,7 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...alertnessMetrics } = v.metrics;
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...alertnessMetrics } = v.metrics;
     return { ...v, metrics: alertnessMetrics };
   }
   if (v.game_slug === 'memory-match-fa') {
@@ -332,7 +355,7 @@ export const ArcadeResultReportSchema = z.object({
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
       vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      stars, ...memoryMatchMetrics } = v.metrics;
+      stars, sd_detail, sd_level, ...memoryMatchMetrics } = v.metrics;
     return { ...v, metrics: memoryMatchMetrics };
   }
   if (v.game_slug === 'pursuit-rotor-fa') {
@@ -342,7 +365,7 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...pursuitRotorMetrics } = v.metrics;
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...pursuitRotorMetrics } = v.metrics;
     return { ...v, metrics: pursuitRotorMetrics };
   }
   if (v.game_slug === 'spatial-nback-fa') {
@@ -353,7 +376,7 @@ export const ArcadeResultReportSchema = z.object({
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
       vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      stars, ...spatialNbackMetrics } = v.metrics;
+      stars, sd_detail, sd_level, ...spatialNbackMetrics } = v.metrics;
     return { ...v, metrics: spatialNbackMetrics };
   }
   if (v.game_slug === 'tangram-fa') {
@@ -364,7 +387,7 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tr_wrong_taps, tr_long_pauses, tr_steps_total,
       vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      stars, ...tangramMetrics } = v.metrics;
+      stars, sd_detail, sd_level, ...tangramMetrics } = v.metrics;
     return { ...v, metrics: tangramMetrics };
   }
   if (v.game_slug === 'trail-fa') {
@@ -374,7 +397,7 @@ export const ArcadeResultReportSchema = z.object({
       pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, ...trailMetrics } = v.metrics;
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...trailMetrics } = v.metrics;
     return { ...v, metrics: trailMetrics };
   }
   if (v.game_slug === 'vigilance-fa') {
@@ -384,7 +407,7 @@ export const ArcadeResultReportSchema = z.object({
       pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tg_levels_done, tg_pieces_total, tg_pieces_placed,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total, ...vigilanceMetrics } = v.metrics;
+      tr_wrong_taps, tr_long_pauses, tr_steps_total, sd_detail, sd_level, ...vigilanceMetrics } = v.metrics;
     return { ...v, metrics: vigilanceMetrics };
   }
   return v;

@@ -5,7 +5,15 @@ export const REHACOM_GROUPS = [
     icon: 'target',
     cls: 'gmk-chip--d2',
     codes: 'ALTA · VIG2 · AUFM · GEA2 · SUSA · REVE',
-    desc: 'هوشیاری، توجه پایدار و انتخابی، بازداری پاسخ'
+    desc: 'هوشیاری، توجه پایدار و انتخابی، بازداری پاسخ، تعقیب چندشیء'
+  },
+  {
+    id: 'speed',
+    title: 'سرعت پردازش',
+    icon: 'zap',
+    cls: 'gmk-chip--d1',
+    codes: 'Reaction Time · UFOV (موج ۱.۲۷.۱۳۷ — سیناپس‌دوجو)',
+    desc: 'سرعت پردازش پایه و زمان واکنش ساده و انتخابی'
   },
   {
     id: 'memory',
@@ -53,7 +61,7 @@ export const REHACOM_GROUPS = [
     icon: 'book',
     cls: 'gmk-chip--d7',
     codes: '',
-    desc: 'دستهٔ تکمیلی مداخله‌های خواندن (خارج از کاتالوگ RehaCom)'
+    desc: 'مداخله‌های خواندن و آگاهی واجی + روانی کلامی و واژگان (تکمیلی؛ خارج از کاتالوگ RehaCom)'
   },
   {
     id: 'family',
@@ -298,7 +306,51 @@ export const ARCADE_GAMES = [
     roles: ['main', 'closing'],
     ages: { min: 8, max: 15 },
     minutes: { min: 5, max: 10 }
-  }
+  },
+/* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
+   tier = درجهٔ شواهد علمی (A=1 پایهٔ آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
+   سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی در games.js این اسلاگ‌ها را به باشگاه واگذار می‌کند؛
+   ages نال است چون وندور مرز سنی تعریف نمی‌کند — فیلتر باند سنی این فعالیت‌ها را پنهان نمی‌کند */
+  { slug: 'sd-glance-fa', titleFa: 'یک نگاه', group: 'speed', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-path-fa', titleFa: 'مسیر اعداد', group: 'executive', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-reaction-fa', titleFa: 'واکنش ساده', group: 'speed', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-reflex-fa', titleFa: 'واکنش انتخابی', group: 'speed', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-binding-fa', titleFa: 'رنگ و شکل', group: 'attention', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-flanker-fa', titleFa: 'آزمون فلنکر', group: 'attention', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-gonogo-fa', titleFa: 'برو / نرو', group: 'attention', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-msit-fa', titleFa: 'رقم فریبکار', group: 'attention', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-pilot-fa', titleFa: 'خلبان', group: 'attention', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-radar-fa', titleFa: 'رادار', group: 'attention', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-echo-fa', titleFa: 'پژواک (شنیداری)', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-pairs-fa', titleFa: 'جفت‌ها', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-stories-fa', titleFa: 'حافظهٔ داستان', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 5 } },
+  { slug: 'sd-vault-fa', titleFa: 'گنجینهٔ واژه‌ها', group: 'memory', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-clash-fa', titleFa: 'تداخل رنگ‌ها', group: 'executive', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-sorting-fa', titleFa: 'دسته‌بندی کارت‌ها', group: 'executive', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-switch-fa', titleFa: 'تغییر قانون', group: 'executive', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-matrix-fa', titleFa: 'ماتریس فضایی', group: 'spatial', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-nonogram-fa', titleFa: 'نونوگرام', group: 'spatial', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-rotate-fa', titleFa: 'چرخش‌ها', group: 'spatial', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-tangram-fa', titleFa: 'تانگرام', group: 'spatial', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی', group: 'numeric', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-game2048-fa', titleFa: '2048', group: 'numeric', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت', group: 'numeric', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-resources-fa', titleFa: 'بساط بازار', group: 'executive', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-towers-fa', titleFa: 'برج‌ها', group: 'executive', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 5 } },
+  { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم', group: 'reading', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها', group: 'numeric', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-fluency-fa', titleFa: 'شکار واژه', group: 'reading', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-math-fa', titleFa: 'حساب سریع', group: 'numeric', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-reading-fa', titleFa: 'تندخوانی', group: 'reading', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-crossMove-fa', titleFa: 'حرکات ضربدری', group: 'visualmotor', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانهٔ دوطرفه', group: 'visualmotor', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه', group: 'visualmotor', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه', group: 'visualmotor', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه', group: 'visualmotor', reha: 'سیناپس‌دوجو (کپی وفادار)', desc: 'تمرین وندور سیناپس‌دوجو — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
 ];
 
 const SCHOOL_PATH_ROWS = [

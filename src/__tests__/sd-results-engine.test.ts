@@ -1,0 +1,178 @@
+/*
+  آزمون موج ۱.۲۷.۱۳۷ — اتصال ۴۰ تمرین سیناپس‌دوجو به موتور ثبت نتایج arcade
+  سه لایه: کور buildPayload ناظر وندور، شاخهٔ sd در ArcadeResultReportSchema (افزودنی خالص)،
+  و درستیِ جای‌دهی علمی (گروه‌های مرکز + درجهٔ شواهد + صفحات ریدایرکت).
+*/
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test, expect, beforeAll } from 'vitest';
+import { ArcadeResultReportSchema } from '../domain/games/arcade-schema';
+import { SESSION_ARCADE_GAMES } from '../domain/games/types';
+
+const ROOT = join(__dirname, '../..');
+const REHACOM_SPEC = ['../../public/assets/js/rehacom.js'].join('');
+const resultsJs = readFileSync(join(ROOT, 'public/play/sd/assets/sd-fa-results.js'), 'utf8');
+const sdExercisesSrc = readFileSync(join(ROOT, 'public/assets/js/sd-exercises.js'), 'utf8');
+
+type SdResultsModule = { buildPayload: (input: unknown) => Record<string, unknown> | null };
+/* خواندن کور buildPayload از فایل ناظر (الگوی criterion هفت‌بازی: تزریق exports به IIFE) */
+const moduleShim = { exports: {} as SdResultsModule };
+new Function('module', 'exports', resultsJs)(moduleShim, moduleShim.exports);
+const { buildPayload } = moduleShim.exports;
+
+let R_GROUPS: { REHACOM_GROUP_BY_ID: Record<string, { title: string }> } | null = null;
+beforeAll(async () => {
+  R_GROUPS = await import(REHACOM_SPEC);
+});
+
+const BASE = {
+  schema_version: 1,
+  end_state: 'completed',
+  age_years: null
+};
+
+describe('sd-fa-results.buildPayload', () => {
+  test('run کامل وندور → بارنامهٔ استاندارد arcade با اسلاگ sd-<ex>-fa', () => {
+    const p = buildPayload({ ex: 'span', score: 7, detail: '۸ از ۱۰ درست · فراخنای ۷', level: 7 });
+    expect(p).not.toBeNull();
+    expect(p!.game_slug).toBe('sd-span-fa');
+    expect(p!.schema_version).toBe(1);
+    expect(p!.end_state).toBe('completed');
+    expect(p!.score_raw).toBe(7);
+    expect(p!.level_index).toBe(7);
+    expect((p!.metrics as Record<string, unknown>).sd_detail).toBe('۸ از ۱۰ درست · فراخنای ۷');
+    expect((p!.metrics as Record<string, unknown>).sd_level).toBe(7);
+  });
+
+  test('بدون سطح → level_index نال و بدون sd_level', () => {
+    const p = buildPayload({ ex: 'glance', score: 12, detail: '۱٫۲ ثانیه' });
+    expect(p).not.toBeNull();
+    expect(p!.level_index).toBeNull();
+    expect((p!.metrics as Record<string, unknown>).sd_level).toBeUndefined();
+  });
+
+  test('بدون detail یا score نامعتبر → null (گزارش نمی‌کند)', () => {
+    expect(buildPayload({ ex: 'span', score: 5 })).toBeNull();
+    expect(buildPayload({ ex: 'span', detail: 'x' })).toBeNull();
+    expect(buildPayload({ ex: 'span', score: -3, detail: 'x' })).toBeNull();
+    expect(buildPayload({ ex: 'x!', score: 1, detail: 'x' })).toBeNull();
+    expect(buildPayload({})).toBeNull();
+  });
+
+  test('کلمپ سطح و جزئیات', () => {
+    const p = buildPayload({ ex: 'math', score: 3.6, detail: 'a'.repeat(300), level: 99 });
+    expect(p).not.toBeNull();
+    expect(p!.score_raw).toBe(4);
+    expect((p!.metrics as Record<string, unknown>).sd_detail).toHaveLength(160);
+    expect(p!.level_index).toBeNull(); // 99 بیرون سقف 16 → نال، نه کلمپ
+  });
+});
+
+describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
+  function parse(p: Record<string, unknown>) {
+    return ArcadeResultReportSchema.safeParse(p);
+  }
+
+  test('بارنامهٔ معتبر sd — کلیدهای بیگانه در transform حذف می‌شوند', () => {
+    const res = parse({
+      ...BASE,
+      game_slug: 'sd-clash-fa',
+      level_index: 4,
+      score_raw: 120,
+      duration_ms: 65_000,
+      metrics: { sd_detail: 'آبی برای همه؛ ۹۵٪ درست', sd_level: 4, stars: 2, best_tile: 512 }
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.metrics).toEqual({ sd_detail: 'آبی برای همه؛ ۹۵٪ درست', sd_level: 4 });
+    }
+  });
+
+  test('پایان موفق بدون sd_detail رد می‌شود', () => {
+    const res = parse({
+      ...BASE, game_slug: 'sd-span-fa', level_index: null, score_raw: 3,
+      duration_ms: 40_000, metrics: {}
+    });
+    expect(res.success).toBe(false);
+  });
+
+  test('پایان موفق بدون score_raw رد می‌شود', () => {
+    const res = parse({
+      ...BASE, game_slug: 'sd-span-fa', level_index: null, score_raw: null,
+      duration_ms: 40_000, metrics: { sd_detail: 'پایان' }
+    });
+    expect(res.success).toBe(false);
+  });
+
+  test('ناتمام sd بدون سنجه می‌پذیرد (پل در pagehandle می‌فرستد)', () => {
+    const res = parse({
+      ...BASE, end_state: 'abandoned', game_slug: 'sd-radar-fa', level_index: null,
+      score_raw: null, duration_ms: 12_000, metrics: {}
+    });
+    expect(res.success).toBe(true);
+  });
+
+  test('بازی‌های قدیمی: کلیدهای sd_* حذف می‌شوند — رفتار ده بازی دست‌نخورده', () => {
+    const res = parse({
+      ...BASE, game_slug: 'tangram-fa', level_index: 2, score_raw: 2,
+      duration_ms: 90_000,
+      metrics: { tg_levels_done: 2, tg_pieces_total: 5, tg_pieces_placed: 5, passed: 1, sd_detail: 'نشنیده' }
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.metrics).toEqual({ tg_levels_done: 2, tg_pieces_total: 5, tg_pieces_placed: 5, passed: 1 });
+    }
+  });
+
+  test('سقف سطح ۱۶ و طول detail ۱۶۰ در اسکیما نگه داشته می‌شود', () => {
+    const res = parse({
+      ...BASE, game_slug: 'sd-dots-fa', level_index: 17, score_raw: 1,
+      duration_ms: 10_000, metrics: { sd_detail: 'x'.repeat(161) }
+    });
+    expect(res.success).toBe(false);
+  });
+});
+
+describe('whitelist سشن و صفحات ریدایرکت', () => {
+  test('۴۰ اسلاگ sd در SESSION_ARCADE_GAMES با عنوان فارسی', () => {
+    const sd = SESSION_ARCADE_GAMES.filter((g) => g.slug.startsWith('sd-'));
+    expect(sd.length).toBe(40);
+    expect(sd.every((g) => /^sd-[a-zA-Z0-9]+-fa$/.test(g.slug) && g.titleFa.length > 0)).toBe(true);
+    expect(sd.find((g) => g.slug === 'sd-span-fa')?.titleFa).toBe('فراخنای ارقام');
+  });
+});
+
+describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', () => {
+  const rows = [...sdExercisesSrc.matchAll(/\{ id: '([a-zA-Z0-9]+)', name: '([^']+)', domain: '([a-z]+)', minutes: \[(\d+), (\d+)\], group: '([a-z]+)', tier: '([ABC])',/g)];
+  function groupIds(): Set<string> {
+    return new Set(Object.keys(R_GROUPS?.REHACOM_GROUP_BY_ID ?? {}));
+  }
+
+  test('هر ۴۰ تمرین گروه مرکز معتبر + درجهٔ شواهد A/B/C دارند', () => {
+    expect(rows.length).toBe(40);
+    const ids = groupIds();
+    for (const [, , , , , , group, tier] of rows) {
+      expect(ids.has(group)).toBe(true);
+      expect(['A', 'B', 'C']).toContain(tier);
+    }
+  });
+
+  test('هشت گروه علمی مرکز پوشش داده شده‌اند — سرعت پردازش تازهٔ موج هم هست', () => {
+    const groups = new Set(rows.map((r) => r[6]));
+    for (const g of ['attention', 'speed', 'memory', 'executive', 'spatial', 'numeric', 'reading', 'visualmotor']) {
+      expect(groups.has(g)).toBe(true);
+    }
+    expect(R_GROUPS?.REHACOM_GROUP_BY_ID?.speed?.title).toBe('سرعت پردازش');
+  });
+
+  test('۴۰ صفحهٔ ریدایرکت /arcade/sd-<id>-fa/ با data-ex درست موجودند', () => {
+    const ids = rows.map((r) => r[1]);
+    for (const id of ids) {
+      const file = join(ROOT, 'public/arcade', `sd-${id}-fa`, 'index.html');
+      expect(existsSync(file), file).toBe(true);
+      if (existsSync(file)) {
+        expect(readFileSync(file, 'utf8')).toContain(`data-ex="${id}"`);
+      }
+    }
+  });
+});

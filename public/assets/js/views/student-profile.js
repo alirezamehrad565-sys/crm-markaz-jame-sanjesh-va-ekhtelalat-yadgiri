@@ -169,6 +169,12 @@ export function arcadeRowLineFa(row, gameTitle) {
     if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
     return parts.join(' · ');
   }
+  if (m && m.sd_detail !== undefined) {
+    // سیناپس‌دوجو (موج ۱.۲۷.۱۳۷) — خلاصهٔ فارسی خود وندور + سطح
+    parts.push(String(m.sd_detail));
+    if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
+    return parts.join(' · ');
+  }
   if (m && m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
   if (m && typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);
   return parts.join(' · ');
