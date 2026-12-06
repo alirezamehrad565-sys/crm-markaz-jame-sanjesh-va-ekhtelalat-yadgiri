@@ -174,6 +174,7 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'spatial-nback-fa', group: 'memory', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: 'trail-fa', group: 'executive', tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: 'pursuit-rotor-fa', group: 'visualmotor', tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
+  { ref: 'pinball-recall-fa', group: 'memory', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: 'sd-glance-fa', group: 'speed', tier: 1, ages: null, minutes: 3 },
   { ref: 'sd-path-fa', group: 'executive', tier: 1, ages: null, minutes: 2 },
   { ref: 'sd-reaction-fa', group: 'speed', tier: 1, ages: null, minutes: 2 },
@@ -224,6 +225,7 @@ const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower'
   vg_inhib_rate: { min: 0, max: 1, direction: 'higher' },
   ssrt_ms: { min: 50, max: 1000, direction: 'lower' },
   nb_accuracy: { min: 0, max: 1, direction: 'higher' },
+  pb_accuracy: { min: 0, max: 1, direction: 'higher' },
   tr_wrong_taps: { min: 0, max: 30, direction: 'lower' },
   pr_on_target_mean: { min: 0, max: 100, direction: 'higher' },
   score_raw: { min: 0, max: 1000, direction: 'higher' }

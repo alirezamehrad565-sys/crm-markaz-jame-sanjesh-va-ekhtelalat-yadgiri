@@ -172,7 +172,7 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
   test('قرارداد حذف واقعی: چهار بازی تکراری از کاتالوگ خارج‌اند و فقط با نقشهٔ میراث نام می‌گیرند', () => {
     const RETIRED = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
     const SD_REPLACEMENTS = ['sd-towers-fa', 'sd-tangram-fa', 'sd-game2048-fa', 'sd-memoria-fa'];
-    expect(R.ARCADE_GAMES.length).toBe(46);
+    expect(R.ARCADE_GAMES.length).toBe(47);
     for (const slug of RETIRED) {
       expect(R.ARCADE_GAMES.some((g: any) => g.slug === slug)).toBe(false);   // حذف واقعی، نه پرچم
       expect(Object.keys(R.LEGACY_ARCADE_TITLES)).toContain(slug);
@@ -203,10 +203,10 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     R = await import(REHACOM_SPEC);
   });
 
-  test('T1 — کاتالوگ ۴۶تایی هم‌ترتیب با types.ts، صفر retired و نقشهٔ میراث دقیقاً چهارکلیدی', async () => {
-    const EXPECTED_46 = [
+  test('T1 — کاتالوگ ۴۷تایی هم‌ترتیب با types.ts، صفر retired و نقشهٔ میراث دقیقاً چهارکلیدی', async () => {
+    const EXPECTED_47 = [
       /* ۶ بازی زندهٔ قدیمی */
-      'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa',
+      'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa',
       /* ۴۰ تمرین باشگاه ذهن */
       'sd-glance-fa', 'sd-path-fa', 'sd-reaction-fa', 'sd-reflex-fa', 'sd-binding-fa', 'sd-flanker-fa', 'sd-gonogo-fa', 'sd-msit-fa',
       'sd-pilot-fa', 'sd-radar-fa', 'sd-digits-fa', 'sd-echo-fa', 'sd-grid-fa', 'sd-span-fa', 'sd-memoria-fa', 'sd-pairs-fa', 'sd-stories-fa', 'sd-vault-fa',
@@ -214,7 +214,7 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
       'sd-odd-fa', 'sd-resources-fa', 'sd-towers-fa', 'sd-anagrams-fa', 'sd-dots-fa', 'sd-fluency-fa', 'sd-math-fa', 'sd-reading-fa', 'sd-crossMove-fa',
       'sd-dualTask-fa', 'sd-rhythm-fa', 'sd-swipePattern-fa', 'sd-tapSeq-fa'
     ];
-    expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_46);
+    expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_47);
     /* قرارداد تک‌منبع با سرور — هم‌ترتیبی بایت‌به‌بایت با SESSION_ARCADE_GAMES (types.ts) */
     const { SESSION_ARCADE_GAMES } = await import('../domain/games/types');
     expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(SESSION_ARCADE_GAMES.map((g: { slug: string }) => g.slug));

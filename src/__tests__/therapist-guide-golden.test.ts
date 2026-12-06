@@ -1,7 +1,7 @@
 /*
   آزمون طلایی کاتالوگ «راهنمای درمانگر» (A5 — موج ۱.۲۷.۱۴۱)
   قرارداد: docs/games/design/RECOMMENDER-AND-THERAPIST-GUIDE.fa.md بند ب-۵
-  می‌بندد: تعین خروجی (دو اجرا بایت‌به‌بایت) == فایل کامیت‌شده · ۴۶ عنوان · شش بخش ·
+  می‌بندد: تعین خروجی (دو اجرا بایت‌به‌بایت) == فایل کامیت‌شده · ۴۷ عنوان · شش بخش ·
   هشت گروه · چهار جدول باندی ۱۲/۷/۱۲/۸ · جدول سنجهٔ ۷ ردیف · سه پرچم · جملهٔ پین‌شده ·
   صفر <script> · صفر اموجی · سه @font-face · RTL · چاپ · خط نسخه از package.json.
 */
@@ -110,8 +110,8 @@ describe('گیت طلایی راهنمای درمانگر — تعین و اسک
     }
   });
 
-  test('هر ۴۶ عنوان در خروجی حاضر است (حلقهٔ روی ARCADE_GAMES) + لنگر تمرین‌ها', () => {
-    expect(R!.ARCADE_GAMES).toHaveLength(46);
+  test('هر ۴۷ عنوان در خروجی حاضر است (حلقهٔ روی ARCADE_GAMES) + لنگر تمرین‌ها', () => {
+    expect(R!.ARCADE_GAMES).toHaveLength(47);
     for (const g of R!.ARCADE_GAMES) {
       expect(freshHtml).toContain('id="ex-' + g.slug + '"');
       expect(freshHtml).toContain('<h3 class="ex__name">' + g.titleFa + '</h3>');
@@ -142,7 +142,7 @@ describe('گیت طلایی راهنمای درمانگر — تعین و اسک
 
   test('جدول معنای اسلات‌ها و جدول سنجهٔ اصلی (۷ ردیف) + سه پرچم و جملهٔ پین‌شده', () => {
     expect(freshHtml).toContain('<table class="slot-table" data-rows="3">');
-    expect(freshHtml).toContain('<table class="metric-table" data-rows="7">');
+    expect(freshHtml).toContain('<table class="metric-table" data-rows="8">');
     expect(freshHtml).toContain('تمام تمرین‌های باشگاه ذهن (' + fa(40) + ' تمرین)');
     for (const msg of [
       '۲ هفته از آخرین تمرین گذشته است',
@@ -191,8 +191,8 @@ describe('گیت طلایی راهنمای درمانگر — ضد-slop و CSP',
 });
 
 describe('گیت طلایی راهنمای درمانگر — دادهٔ تمرین‌ها', () => {
-  test('۴۶ خط مأخذ پارادایم؛ ۴۰ مقدار باشگاه عین جدول §۴ سند طبقه‌بندی علمی', () => {
-    expect((freshHtml.match(/مأخذ پارادایم:/g) ?? []).length).toBe(46);
+  test('۴۷ خط مأخذ پارادایم؛ ۴۰ مقدار باشگاه عین جدول §۴ سند طبقه‌بندی علمی', () => {
+    expect((freshHtml.match(/مأخذ پارادایم:/g) ?? []).length).toBe(47);
     const refs = paradigmRefsFromTaxonomy();
     expect(refs).toHaveLength(40);
     const normalized = freshHtml.replace(/&amp;/g, '&');
@@ -212,15 +212,15 @@ describe('گیت طلایی راهنمای درمانگر — دادهٔ تمر�
     /* شش بازی قدیمی بج درجه نمی‌گیرند — خط سنی/نقشی دارند */
     expect(freshHtml).toContain('باند سنی: ' + fa(4) + ' تا ' + fa(15) + ' سال · نقش در جلسه: گرم‌کردن');
     expect((freshHtml.match(/مناسب همهٔ سنین/g) ?? []).length).toBe(40);
-    expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(6);
+    expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(7);
   });
 
-  test('خط «سنجهٔ کلیدی و جهت بهبود» برای همهٔ ۴۶ کارت با جهت درست', () => {
+  test('خط «سنجهٔ کلیدی و جهت بهبود» برای همهٔ ۴۷ کارت با جهت درست', () => {
     const lower = ['چراغ واکنش', 'ترمز', 'مسیر پیوند'];
-    const higher = ['نگهبان توجه', 'حافظهٔ مکان', 'دنبال‌رو'];
+    const higher = ['نگهبان توجه', 'حافظهٔ مکان', 'دنبال‌رو', 'آینه‌های پنهان'];
     for (const t of lower) expect(freshHtml).toContain('>' + t + '</h3>');
     expect((freshHtml.match(/بهبود یعنی کاهش این عدد/g) ?? []).length).toBe(3);
-    expect((freshHtml.match(/بهبود یعنی افزایش این عدد/g) ?? []).length).toBe(43);
-    expect(higher.length + lower.length).toBe(6);
+    expect((freshHtml.match(/بهبود یعنی افزایش این عدد/g) ?? []).length).toBe(44);
+    expect(higher.length + lower.length).toBe(7);
   });
 });

@@ -129,3 +129,10 @@ SOFTWARE.
 - **مخزن:** https://github.com/jspsych/jspsych-contrib — پکیج `packages/plugin-pursuit-rotor`، نویسنده Josh de Leeuw، `"license": "MIT"` (اعلان در `package.json` پکیج؛ راستی‌آزمایی ۲۰۲۶-۱۲-۰۳)
 - **مصرف در:** `public/arcade/pursuit-rotor-fa/` (نگاشت Captain's Log: Visual Motor Skills) — فرمول مسیر چرخان `getTargetPosition` و منطق `isOnTarget` عیناً پورت شد؛ دور سوم (هشتِ لیساژو) و بازخورد درخشش پیوسته افزودهٔ پورت است
 - **پروندهٔ نگاشت:** `docs/provenance/pursuit-rotor-fa-source.md` · **لایسنس:** MIT — `public/arcade/pursuit-rotor-fa/LICENSE.txt`
+
+## mathieucaroff/open-pinball-recall — بازی «آینه‌های پنهان»
+
+- **مخزن:** https://github.com/mathieucaroff/open-pinball-recall — نویسنده Mathieu CAROFF، `"license": "ISC"` (راستی‌آزمایی ۲۰۲۶-۱۲-۰۶ از `package.json`؛ سر main `67ce554`)
+- **مصرف در:** `public/arcade/pinball-recall-fa/` (معادل ماژول WOME — حافظهٔ فعال، کلون FOSS پین‌بال بازیابی لومی‌زیتِی) — **پورت وفادار منطق**: معناشناسی چرخش آینه‌ها (`bumperTurn`)، ساخت مسیر با تضمین دو آینه (`createTrail`/`createGame`)، شروع لبهٔ تصادفی (`createStart`)، چیدمان آینه‌های بی‌هم‌پوشان (`createBumperArray`) و نردبان سازگارشوی دشواری (`resolveRound`) مطابق منبع؛ زمان نمایش آینه‌ها (پایهٔ ۲۰۰۰ + ۲۰۰ به‌ازای هر آینه) و امتیازدهی `size×bumperCount×10` عین منبع — رندر pixi.js/React → SVG خالص و DOM؛ صفر وابستگی بیرونی؛ RNG seedrandom → mulberry32 قطعی داخلی
+- **تفاوت‌های آگاهانه از منبع:** حذف حالت تمرین ثابت و تنظیم‌های نشانی (بدون فعالیت اضافه طبق دستور کارفرما)، پیشروی خودپایه با دکمهٔ «دور بعد» در هر دو سرنوشت (به‌جای خودکارِ یک‌ثانیه‌ای)، حذف صداهای کمکی، متن آرام کودک‌محور فارسی
+- **لایسنس:** ISC — `public/arcade/pinball-recall-fa/LICENSE.txt`

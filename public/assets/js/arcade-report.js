@@ -27,6 +27,7 @@ const ARCADE_NAME_FA = {
   'trail-fa': 'مسیر پیوند',
   'tangram-fa': 'تنگرام',
   'pursuit-rotor-fa': 'دنبال‌رو',
+  'pinball-recall-fa': 'آینه‌های پنهان',
   '2048-fa': 'عددخانه',
   'sd-glance-fa': 'یک نگاه',
   'sd-path-fa': 'مسیر اعداد',

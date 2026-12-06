@@ -270,6 +270,18 @@ export const ARCADE_GAMES = [
     ages: { min: 5, max: 12 },
     minutes: { min: 2, max: 4 }
   },
+  {
+    slug: 'pinball-recall-fa',
+    titleFa: 'آینه‌های پنهان',
+    group: 'memory',
+    reha: 'WOME — حافظهٔ فعال',
+    desc: 'آینه‌ها را یک‌بار ببین و در ذهنت نگه دار؛ بعد مسیر توپ را دنبال کن و جای خروجش را پیش‌گویی کن.',
+    source: 'open-pinball-recall (ISC) — پورت پارادایم',
+    tier: null,
+    roles: ['main'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 5, max: 8 }
+  },
 /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین باشگاه ذهن؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
    tier = درجهٔ شواهد علمی (A=1 پایهٔ آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
    سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی این اسلاگ‌ها را به باشگاه ذهن واگذار می‌کند؛
@@ -482,7 +494,8 @@ const MIND_BY_ARCADE = {
   'stop-signal-fa': ['inh-response'],
   'spatial-nback-fa': ['wm-update', 'wm-visual'],
   'trail-fa': ['att-visual', 'exec-shift'],
-  'pursuit-rotor-fa': ['motor-coord']
+  'pursuit-rotor-fa': ['motor-coord'],
+  'pinball-recall-fa': ['wm-visual', 'spatial-vis']
 };
 
 /** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */

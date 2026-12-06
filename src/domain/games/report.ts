@@ -244,6 +244,10 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
   } else if (finiteNum(m.vg_inhib_rate)) {
     parts.push(`مهار ${Math.round(m.vg_inhib_rate * 100)} درصد`);
     if (finiteNum(m.vg_omission_rate)) parts.push(`حذف ${Math.round(m.vg_omission_rate * 100)} درصد`);
+  } else if (intVal(m.pb_rounds)) {
+    if (finiteNum(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${Math.round(m.pb_accuracy * 100)} درصد`);
+    if (intVal(m.pb_rounds)) parts.push(`${m.pb_rounds} دور`);
+    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`تختهٔ ${m.pb_best_size}×${m.pb_best_size}`);
   } else if (typeof m.sd_detail === 'string' && m.sd_detail !== '') {
     parts.push(m.sd_detail);
     if (intVal(m.sd_level)) parts.push(`سطح ${m.sd_level}`);

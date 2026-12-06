@@ -55,6 +55,10 @@ function metricPartsFa(m) {
   } else if (m.vg_inhib_rate !== undefined) {
     if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
     if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
+  } else if (m.pb_rounds !== undefined) {
+    if (typeof m.pb_accuracy === 'number' && Number.isFinite(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${fa(Math.round(m.pb_accuracy * 100))} درصد`);
+    if (Number.isInteger(m.pb_rounds)) parts.push(`${fa(m.pb_rounds)} دور`);
+    if (Number.isInteger(m.pb_best_size) && Number.isInteger(m.pb_best_bumpers)) parts.push(`تختهٔ ${fa(m.pb_best_size)}×${fa(m.pb_best_size)}`);
   } else if (m.sd_detail !== undefined) {
     parts.push(String(m.sd_detail));
     if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);

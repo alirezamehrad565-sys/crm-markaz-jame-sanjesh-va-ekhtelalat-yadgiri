@@ -31,7 +31,8 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'stop-signal-fa': { key: 'ssrt_ms', direction: 'lower' },
   'spatial-nback-fa': { key: 'nb_accuracy', direction: 'higher' },
   'trail-fa': { key: 'tr_wrong_taps', direction: 'lower' },
-  'pursuit-rotor-fa': { key: 'pr_on_target_mean', direction: 'higher' }
+  'pursuit-rotor-fa': { key: 'pr_on_target_mean', direction: 'higher' },
+  'pinball-recall-fa': { key: 'pb_accuracy', direction: 'higher' }
 };
 
 /** پیش‌فرض اسلاگ ناشناخته (ردیف‌های میراث بازی‌های حذف‌شده هم گزارش می‌دهند). */
@@ -48,6 +49,7 @@ export const SLUG_GROUP: Record<string, string> = {
   'spatial-nback-fa': 'memory',
   'trail-fa': 'executive',
   'pursuit-rotor-fa': 'visualmotor',
+  'pinball-recall-fa': 'memory',
   'sd-glance-fa': 'speed',
   'sd-path-fa': 'executive',
   'sd-reaction-fa': 'speed',

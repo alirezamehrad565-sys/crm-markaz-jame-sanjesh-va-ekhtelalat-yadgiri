@@ -1,0 +1,259 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, test, expect } from 'vitest';
+import { ArcadeResultReportSchema, PinballRecallCompletedMetricKeys } from '../domain/games/arcade-schema';
+import { SESSION_ARCADE_GAMES } from '../domain/games/types';
+
+const ROOT = join(__dirname, '../..');
+const coreJs = readFileSync(join(ROOT, 'public/arcade/pinball-recall-fa/js/pinball-core.js'), 'utf8');
+const appJs = readFileSync(join(ROOT, 'public/arcade/pinball-recall-fa/js/pinball-app.js'), 'utf8');
+const pageHtml = readFileSync(join(ROOT, 'public/arcade/pinball-recall-fa/index.html'), 'utf8');
+
+type Direction = 'up' | 'down' | 'left' | 'right';
+
+type PinballGame = {
+  size: number;
+  bumperCount: number;
+  start: { x: number; y: number; direction: Direction };
+  grid: string[][];
+  bumperArray: Array<{ x: number; y: number; direction: string }>;
+  trail: Array<{ x: number; y: number; in: Direction; out: Direction; revealed: boolean }>;
+};
+
+type PinballPayloadInput = {
+  rounds: number;
+  hits: number;
+  misses: number;
+  score: number;
+  bestSize: number;
+  bestBumpers: number;
+  levelIndex: number;
+  ageYears: number | null;
+};
+
+type PinballCoreApi = {
+  bumperTurn: (bumper: string, enter: Direction) => Direction;
+  createTrail: (
+    size: number,
+    start: { x: number; y: number; direction: Direction },
+    grid: string[][],
+    counter: { count: number }
+  ) => Array<{ x: number; y: number; in: Direction; out: Direction }>;
+  createGame: (size: number, bumperCount: number, random: () => number) => PinballGame;
+  resolveRound: (
+    state: { size: number; bumperCount: number; remaining: number; score: number },
+    victory: boolean
+  ) => { size: number; bumperCount: number; remaining: number; score: number; isGameOver: boolean };
+  buildPayload: (input: PinballPayloadInput) => {
+    schema_version: number;
+    game_slug: string;
+    level_index: number;
+    end_state: string;
+    score_raw: number;
+    age_years: number | null;
+    metrics: Record<string, number>;
+  };
+  bumperViewTimeMs: (bumperCount: number) => number;
+  makeRandom: (seed: string) => () => number;
+  DEFAULT_ROUND_COUNT: number;
+};
+
+const loadCore = (): PinballCoreApi => {
+  const box: { module: { exports: unknown } } = { module: { exports: {} } };
+  new Function('module', 'window', coreJs)(box.module, undefined);
+  const core = box.module.exports as PinballCoreApi;
+  if (typeof core.createGame !== 'function') {
+    throw new Error('PinballCore صادر نشد');
+  }
+  return core;
+};
+
+const core = loadCore();
+
+describe('آینه‌های پنهان — هستهٔ خالص (پورت open-pinball-recall)', () => {
+  test('معناشناسی چرخش آینه‌ها عین منبع است (کلید = جهت ورود)', () => {
+    /* آینهٔ "\" (diagonalDown) — جدول diagonalDownTurns منبع */
+    expect(core.bumperTurn('diagonalDown', 'up')).toBe('right');
+    expect(core.bumperTurn('diagonalDown', 'down')).toBe('left');
+    expect(core.bumperTurn('diagonalDown', 'left')).toBe('down');
+    expect(core.bumperTurn('diagonalDown', 'right')).toBe('up');
+    /* آینهٔ "/" (diagonalUp) — جدول diagonalUpTurns منبع */
+    expect(core.bumperTurn('diagonalUp', 'up')).toBe('left');
+    expect(core.bumperTurn('diagonalUp', 'down')).toBe('right');
+    expect(core.bumperTurn('diagonalUp', 'left')).toBe('up');
+    expect(core.bumperTurn('diagonalUp', 'right')).toBe('down');
+    /* خانهٔ خالی: عبور مستقیم */
+    expect(core.bumperTurn('empty', 'up')).toBe('down');
+    expect(core.bumperTurn('empty', 'left')).toBe('right');
+  });
+
+  test('آزمون بازتاب منبع: توپ از چپ به خانهٔ "/" می‌رسد و به بالا خارج می‌شود', () => {
+    const grid = [['diagonalUp', 'empty'], ['empty', 'empty']];
+    const counter = { count: 0 };
+    const trail = core.createTrail(2, { x: 0, y: 1, direction: 'right' }, grid, counter);
+    expect(trail).toEqual([
+      { x: 1, y: 1, in: 'left', out: 'up' },
+      { x: 1, y: 0, in: 'down', out: 'up' }
+    ]);
+    expect(counter.count).toBe(1);
+  });
+
+  test('هر دور تولیدی: بذر قطعی، آینه‌های بی‌هم‌پوشان، خروج روی حلقه، دست‌کم دو آینه در مسیر', () => {
+    for (let s = 0; s < 300; s++) {
+      const seed = 'SEED-' + s;
+      const a = core.createGame(4, 5, core.makeRandom(seed));
+      const b = core.createGame(4, 5, core.makeRandom(seed));
+      expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+
+      expect(a.bumperArray).toHaveLength(5);
+      const cells = new Set(a.bumperArray.map((bumper) => bumper.x + ',' + bumper.y));
+      expect(cells.size).toBe(5);
+      for (const bumper of a.bumperArray) {
+        expect(bumper.x).toBeGreaterThanOrEqual(0);
+        expect(bumper.x).toBeLessThan(4);
+        expect(['diagonalUp', 'diagonalDown']).toContain(bumper.direction);
+      }
+
+      const last = a.trail[a.trail.length - 1];
+      const onRing = last.x === 0 || last.x === a.size + 1 || last.y === 0 || last.y === a.size + 1;
+      expect(onRing).toBe(true);
+      expect(a.trail.length).toBeGreaterThanOrEqual(3);
+
+      /* تضمین منبع: مسیر دست‌کم از دو آینه می‌گذرد */
+      const counter = { count: 0 };
+      core.createTrail(a.size, a.start, a.grid, counter);
+      expect(counter.count).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  test('نردبان سازگارشوی دشواری عین resolveRound منبع — سه آزمون مرجع', () => {
+    /* برد: شمارش آینه +۱ و امتیاز size×bumperCount×10 */
+    const win = core.resolveRound({ size: 4, bumperCount: 5, remaining: 1, score: 0 }, true);
+    expect(win).toEqual({ size: 4, bumperCount: 6, remaining: 0, score: 240, isGameOver: true });
+    /* باخت: آینه‌ها −۳ و کف ۲، کوچک‌شدن تخته از ۴ به ۳ */
+    const lose = core.resolveRound({ size: 4, bumperCount: 2, remaining: 0, score: 100 }, false);
+    expect(lose).toEqual({ size: 3, bumperCount: 2, remaining: -1, score: 100, isGameOver: true });
+    /* توازن: تختهٔ ۵ با آینهٔ زیاد بزرگ و کم می‌شود */
+    const rebalanced = core.resolveRound({ size: 5, bumperCount: 12, remaining: 4, score: 0 }, false);
+    expect(rebalanced.size).toBe(5);
+    expect(rebalanced.bumperCount).toBe(9);
+  });
+
+  test('دست ۷ دور پیروزمند به تختهٔ بزرگ‌تر و امتیاز معنادار می‌رسد', () => {
+    let state = { size: 4, bumperCount: 5, remaining: 7, score: 0 };
+    for (let i = 0; i < 7; i++) {
+      state = core.resolveRound(state, true);
+    }
+    expect(state.score).toBeGreaterThan(1500);
+    expect(state.size).toBeGreaterThanOrEqual(4);
+    expect(state.bumperCount).toBeGreaterThanOrEqual(5);
+  });
+
+  test('زمان نمایش آینه‌ها عین منبع: پایهٔ ۲۰۰۰ + ۲۰۰ به‌ازای هر آینه', () => {
+    expect(core.bumperViewTimeMs(5)).toBe(3000);
+    expect(core.bumperViewTimeMs(2)).toBe(2400);
+    expect(core.bumperViewTimeMs(9)).toBe(3800);
+    expect(core.DEFAULT_ROUND_COUNT).toBe(7);
+  });
+});
+
+describe('بارنامهٔ نتیجه و اسکما', () => {
+  const baseInput: PinballPayloadInput = {
+    rounds: 7,
+    hits: 5,
+    misses: 2,
+    score: 2750,
+    bestSize: 6,
+    bestBumpers: 9,
+    levelIndex: 7,
+    ageYears: 8
+  };
+
+  test('بارنامهٔ کامل با اسکما می‌پذیرده و کلیدهای بیگانه حذف می‌شوند', () => {
+    const payload = { ...core.buildPayload(baseInput), duration_ms: 300000 };
+    expect(payload.game_slug).toBe('pinball-recall-fa');
+    expect(payload.end_state).toBe('completed');
+    expect(payload.schema_version).toBe(1);
+    const parsed = ArcadeResultReportSchema.parse(payload);
+    expect(Object.keys(parsed.metrics).sort()).toEqual(
+      [...PinballRecallCompletedMetricKeys].sort()
+    );
+    expect(parsed.metrics.pb_rounds).toBe(7);
+    expect(Math.abs((parsed.metrics.pb_accuracy as number) - 5 / 7)).toBeLessThan(1e-9);
+  });
+
+  test('مقادیر بیرون دامنه clamp می‌شوند (صفر دور، ضربهٔ بیشتر از دور، امتیاز غول)', () => {
+    const payload = core.buildPayload({
+      rounds: 0,
+      hits: 99,
+      misses: 99,
+      score: 99999999,
+      bestSize: 0,
+      bestBumpers: 0,
+      levelIndex: 0,
+      ageYears: 99
+    });
+    expect(payload.metrics.pb_rounds).toBe(1);
+    expect(payload.metrics.pb_hits).toBe(1);
+    expect(payload.metrics.pb_score).toBe(100000);
+    expect(payload.metrics.pb_best_size).toBe(3);
+    expect(payload.metrics.pb_best_bumpers).toBe(2);
+    expect(payload.level_index).toBe(1);
+    expect(payload.age_years).toBe(15);
+    expect(() => ArcadeResultReportSchema.parse({ ...payload, duration_ms: 1000 })).not.toThrow();
+  });
+
+  test('پایان موفق بدون سنجهٔ اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
+    const payload = core.buildPayload(baseInput);
+    const incomplete = { ...payload, metrics: { pb_rounds: 7 } };
+    expect(() => ArcadeResultReportSchema.parse(incomplete)).toThrow();
+    const abandoned = {
+      ...payload,
+      duration_ms: 1000,
+      end_state: 'abandoned' as const,
+      level_index: null,
+      score_raw: null,
+      metrics: {}
+    };
+    expect(() => ArcadeResultReportSchema.parse(abandoned)).not.toThrow();
+  });
+
+  test('امتیاز خام بالای سقف ۱۰۰٬۰۰۰ رد می‌شود', () => {
+    /* سقف بازی با clamp به ۱۰۰٬۰۰۰ می‌نشیند؛ گارد اسکما برای بارنامهٔ دست‌ساز/سرویس کهنه است */
+    expect(core.buildPayload({ ...baseInput, score: 100001 }).score_raw).toBe(100000);
+    const raw = { ...core.buildPayload(baseInput), duration_ms: 300000, score_raw: 100001 };
+    expect(() => ArcadeResultReportSchema.parse(raw)).toThrow();
+  });
+});
+
+describe('سیم‌کشی ثبت‌نام و صفحه', () => {
+  test('اسلاگ در whitelist جلسه دقیقاً یک‌بار است و عنوان فارسی دارد', () => {
+    const rows = SESSION_ARCADE_GAMES.filter((g) => g.slug === 'pinball-recall-fa');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].titleFa).toBe('آینه‌های پنهان');
+  });
+
+  test('صفحهٔ استاتیک بازی حاضر است و پل/پوسته/تمام‌صفحه سیم است', () => {
+    expect(existsSync(join(ROOT, 'public/arcade/pinball-recall-fa/index.html'))).toBe(true);
+    expect(pageHtml).toContain('/assets/arcade/bridge/arcade-bridge.js');
+    expect(pageHtml).toContain('/assets/arcade/sd-shell.css');
+    expect(pageHtml).toContain('fullscreen-start.js');
+    expect(pageHtml).toContain('lang="fa" dir="rtl"');
+    expect(existsSync(join(ROOT, 'public/arcade/pinball-recall-fa/LICENSE.txt'))).toBe(true);
+  });
+
+  test('لایهٔ نمایش: begin و report از پل زده می‌شود و اموجی در متن کودک نیست', () => {
+    expect(appJs).toContain('ArcadeBridge.begin()');
+    expect(appJs).toContain('ArcadeBridge.report(report)');
+    expect(appJs).toContain('C.buildPayload(');
+    expect(coreJs).toContain("game_slug: 'pinball-recall-fa'");
+    expect(appJs).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    expect(pageHtml).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+  });
+
+  test('هسته رابط ماژول دارد و در نبود window امن است', () => {
+    const box: { module: { exports: unknown } } = { module: { exports: {} } };
+    expect(() => new Function('module', 'window', coreJs)(box.module, undefined)).not.toThrow();
+    expect(Object.keys(box.module.exports as object).length).toBeGreaterThan(10);
+  });
+});

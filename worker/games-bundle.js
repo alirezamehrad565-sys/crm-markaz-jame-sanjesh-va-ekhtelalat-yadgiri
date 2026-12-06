@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.144";
+var APP_VERSION = "1.27.145";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -24207,6 +24207,9 @@ var SESSION_ARCADE_GAMES = [
   { slug: "spatial-nback-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646" },
   { slug: "trail-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F" },
   { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
+  /* موج ۱.۲۷.۱۴۵ — «آینه‌های پنهان»؛ پورت وفادار open-pinball-recall (ISC) با منطق خالص
+     pinball-core.js؛ حافظهٔ کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: "pinball-recall-fa", titleFa: "\u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646" },
   /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: "sd-glance-fa", titleFa: "\u06CC\u06A9 \u0646\u06AF\u0627\u0647" },
@@ -24262,7 +24265,8 @@ var PRIMARY_METRIC = {
   "stop-signal-fa": { key: "ssrt_ms", direction: "lower" },
   "spatial-nback-fa": { key: "nb_accuracy", direction: "higher" },
   "trail-fa": { key: "tr_wrong_taps", direction: "lower" },
-  "pursuit-rotor-fa": { key: "pr_on_target_mean", direction: "higher" }
+  "pursuit-rotor-fa": { key: "pr_on_target_mean", direction: "higher" },
+  "pinball-recall-fa": { key: "pb_accuracy", direction: "higher" }
 };
 function primaryMetricOf(slug) {
   return PRIMARY_METRIC[slug] ?? { key: "score_raw", direction: "higher" };
@@ -24275,6 +24279,7 @@ var SLUG_GROUP = {
   "spatial-nback-fa": "memory",
   "trail-fa": "executive",
   "pursuit-rotor-fa": "visualmotor",
+  "pinball-recall-fa": "memory",
   "sd-glance-fa": "speed",
   "sd-path-fa": "executive",
   "sd-reaction-fa": "speed",
@@ -24612,6 +24617,7 @@ var RECO_CATALOG = [
   { ref: "spatial-nback-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: "trail-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: "pursuit-rotor-fa", group: "visualmotor", tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
+  { ref: "pinball-recall-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: "sd-glance-fa", group: "speed", tier: 1, ages: null, minutes: 3 },
   { ref: "sd-path-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
   { ref: "sd-reaction-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
@@ -24658,6 +24664,7 @@ var METRIC_NORM = {
   vg_inhib_rate: { min: 0, max: 1, direction: "higher" },
   ssrt_ms: { min: 50, max: 1e3, direction: "lower" },
   nb_accuracy: { min: 0, max: 1, direction: "higher" },
+  pb_accuracy: { min: 0, max: 1, direction: "higher" },
   tr_wrong_taps: { min: 0, max: 30, direction: "lower" },
   pr_on_target_mean: { min: 0, max: 100, direction: "higher" },
   score_raw: { min: 0, max: 1e3, direction: "higher" }
@@ -27576,6 +27583,10 @@ function arcadeLastMetricFa(row) {
   } else if (finiteNum(m.vg_inhib_rate)) {
     parts.push(`\u0645\u0647\u0627\u0631 ${Math.round(m.vg_inhib_rate * 100)} \u062F\u0631\u0635\u062F`);
     if (finiteNum(m.vg_omission_rate)) parts.push(`\u062D\u0630\u0641 ${Math.round(m.vg_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
+  } else if (intVal(m.pb_rounds)) {
+    if (finiteNum(m.pb_accuracy)) parts.push(`\u067E\u06CC\u0634\u200C\u06AF\u0648\u06CC\u06CC \u062F\u0631\u0633\u062A ${Math.round(m.pb_accuracy * 100)} \u062F\u0631\u0635\u062F`);
+    if (intVal(m.pb_rounds)) parts.push(`${m.pb_rounds} \u062F\u0648\u0631`);
+    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`\u062A\u062E\u062A\u0647\u0654 ${m.pb_best_size}\xD7${m.pb_best_size}`);
   } else if (typeof m.sd_detail === "string" && m.sd_detail !== "") {
     parts.push(m.sd_detail);
     if (intVal(m.sd_level)) parts.push(`\u0633\u0637\u062D ${m.sd_level}`);
@@ -30913,6 +30924,14 @@ var ArcadeResultMetricsSchema = external_exports.object({
   tr_wrong_taps: external_exports.number().int().min(0).max(200),
   tr_long_pauses: external_exports.number().int().min(0).max(200),
   tr_steps_total: external_exports.number().int().min(8).max(20),
+  // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  pb_rounds: external_exports.number().int().min(1).max(30),
+  pb_hits: external_exports.number().int().min(0).max(30),
+  pb_misses: external_exports.number().int().min(0).max(30),
+  pb_accuracy: external_exports.number().min(0).max(1),
+  pb_score: external_exports.number().int().min(0).max(1e5),
+  pb_best_size: external_exports.number().int().min(3).max(12),
+  pb_best_bumpers: external_exports.number().int().min(2).max(60),
   // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   vg_hits: external_exports.number().int().min(0).max(300),
   vg_commissions: external_exports.number().int().min(0).max(300),
@@ -30962,6 +30981,15 @@ var SpatialNbackCompletedMetricKeys = [
   "passed"
 ];
 var TrailCompletedMetricKeys = ["tr_wrong_taps", "tr_long_pauses", "tr_steps_total", "stars", "passed"];
+var PinballRecallCompletedMetricKeys = [
+  "pb_rounds",
+  "pb_hits",
+  "pb_misses",
+  "pb_accuracy",
+  "pb_score",
+  "pb_best_size",
+  "pb_best_bumpers"
+];
 var VigilanceCompletedMetricKeys = [
   "vg_hits",
   "vg_commissions",
@@ -31064,6 +31092,24 @@ var ArcadeResultReportSchema = external_exports.object({
       ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
     }
     for (const key of TrailCompletedMetricKeys) {
+      if (v.metrics[key] === void 0) {
+        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === "pinball-recall-fa") {
+    if (v.score_raw !== null && v.score_raw > 1e5) {
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
+    }
+    if (v.level_index !== null && v.level_index > 16) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
+    }
+    if (v.end_state !== "completed") return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    for (const key of PinballRecallCompletedMetricKeys) {
       if (v.metrics[key] === void 0) {
         ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
       }
@@ -31276,6 +31322,46 @@ var ArcadeResultReportSchema = external_exports.object({
       ...trailMetrics
     } = v.metrics;
     return { ...v, metrics: trailMetrics };
+  }
+  if (v.game_slug === "pinball-recall-fa") {
+    const {
+      ssrt_ms,
+      ssrt_valid,
+      stop_rate,
+      go_count,
+      stop_count,
+      final_ssd_ms,
+      median_go_rt_ms,
+      srt_median_ms,
+      srt_fastest_ms,
+      srt_omissions,
+      srt_trials,
+      srt_omission_rate,
+      pr_on_target_mean,
+      pr_on_target_round1,
+      pr_on_target_round2,
+      nb_n_level,
+      nb_scored,
+      nb_correct,
+      nb_hits,
+      nb_misses,
+      nb_false_alarms,
+      nb_accuracy,
+      tr_wrong_taps,
+      tr_long_pauses,
+      tr_steps_total,
+      vg_hits,
+      vg_commissions,
+      vg_omissions,
+      vg_nogo,
+      vg_inhib_rate,
+      vg_omission_rate,
+      stars,
+      sd_detail,
+      sd_level,
+      ...pinballRecallMetrics
+    } = v.metrics;
+    return { ...v, metrics: pinballRecallMetrics };
   }
   if (v.game_slug === "vigilance-fa") {
     const {

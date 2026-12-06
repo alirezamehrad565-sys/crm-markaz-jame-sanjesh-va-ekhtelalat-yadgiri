@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>آینه‌های پنهان — مرکز جامع سنجش</title>
+
+  <link rel="stylesheet" href="style/pinball.css">
+  <link rel="stylesheet" href="/assets/arcade/sd-shell.css">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
+</head>
+<body>
+  <div class="container">
+
+    <section class="panel open-panel" id="panel-intro">
+      <div class="open-hero" aria-hidden="true">
+        <svg viewBox="0 0 120 120" focusable="false">
+          <rect x="8" y="8" width="104" height="104" rx="14" fill="#eef0f8"></rect>
+          <rect x="20" y="20" width="80" height="80" rx="10" fill="#ffffff"></rect>
+          <rect x="44" y="28" width="6" height="30" rx="3" fill="#E4AA46" transform="rotate(45 47 43)"></rect>
+          <rect x="70" y="62" width="6" height="30" rx="3" fill="#E4AA46" transform="rotate(-45 73 77)"></rect>
+          <circle cx="34" cy="86" r="7" fill="#5b5bf0"></circle>
+          <path d="M34 74 L31 80 L37 80 Z" fill="#5b5bf0"></path>
+        </svg>
+      </div>
+      <p class="open-kicker">مرحلهٔ امروز</p>
+      <h2 class="open-title">آینه‌های پنهان</h2>
+      <p class="open-hint">آینه‌ها را در ذهنت نگه دار؛ بعد توپ را رها می‌کنیم و تو مسیرش را دنبال می‌کنی تا بگویی از کدام خانهٔ لبه بیرون می‌آید. مسیر درست، تخته را بزرگ‌تر می‌کند.</p>
+      <p id="intro-best" class="summary-best" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn primary start-btn" id="start-btn">شروع</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-game" hidden>
+      <div class="pb-status">
+        <span class="chip" id="status-round"></span>
+        <span class="chip" id="status-score"></span>
+        <span class="chip pb-memo" id="status-memo"></span>
+        <button type="button" class="pb-finish" id="early-finish-btn">پایان و دیدن خلاصه</button>
+      </div>
+      <div class="pb-board-wrap" id="pb-root">
+        <svg id="pb-board" role="img" aria-label="تختهٔ بازی"></svg>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="next-btn" hidden>دور بعد</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-summary" hidden>
+      <h2>خلاصهٔ نشست</h2>
+      <p class="finish-msg" id="summary-msg">تمام شد؛ کاری که کردی خوب بود.</p>
+      <div id="summary-lines"></div>
+      <p id="summary-best" class="summary-best"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="again-btn">دوباره</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/pinball-core.js"></script>
+  <script src="js/pinball-app.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

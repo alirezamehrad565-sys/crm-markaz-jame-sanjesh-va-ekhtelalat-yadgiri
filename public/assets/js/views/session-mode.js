@@ -53,6 +53,7 @@ const ARCADE_FALLBACK = {
   'trail-fa': { roles: ['main', 'closing'], tier: null, ages: [7, 15], minutes: [4, 8] },
   'tangram-fa': { roles: ['main', 'closing'], tier: null, ages: [6, 12], minutes: [4, 8] },
   'pursuit-rotor-fa': { roles: ['closing'], tier: null, ages: [5, 12], minutes: [2, 4] },
+  'pinball-recall-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 8] },
   '2048-fa': { roles: ['main', 'closing'], tier: null, ages: [8, 15], minutes: [5, 10] },
   'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] }
 };

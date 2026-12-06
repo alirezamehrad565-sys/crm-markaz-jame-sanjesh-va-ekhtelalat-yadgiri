@@ -39,6 +39,14 @@ export const ArcadeResultMetricsSchema = z.object({
   tr_wrong_taps: z.number().int().min(0).max(200),
   tr_long_pauses: z.number().int().min(0).max(200),
   tr_steps_total: z.number().int().min(8).max(20),
+  // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  pb_rounds: z.number().int().min(1).max(30),
+  pb_hits: z.number().int().min(0).max(30),
+  pb_misses: z.number().int().min(0).max(30),
+  pb_accuracy: z.number().min(0).max(1),
+  pb_score: z.number().int().min(0).max(100000),
+  pb_best_size: z.number().int().min(3).max(12),
+  pb_best_bumpers: z.number().int().min(2).max(60),
   // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   vg_hits: z.number().int().min(0).max(300),
   vg_commissions: z.number().int().min(0).max(300),
@@ -69,6 +77,10 @@ export const SpatialNbackCompletedMetricKeys = [
 ] as const;
 
 export const TrailCompletedMetricKeys = ['tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'stars', 'passed'] as const;
+
+export const PinballRecallCompletedMetricKeys = [
+  'pb_rounds', 'pb_hits', 'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers'
+] as const;
 
 export const VigilanceCompletedMetricKeys = [
   'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'passed'
@@ -172,6 +184,24 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug === 'pinball-recall-fa') {
+    if (v.score_raw !== null && v.score_raw > 100000) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام آینه‌های پنهان باید ۰ تا ۱۰۰٬۰۰۰ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 16) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ دور آینه‌های پنهان باید ۱ تا ۱۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ دور برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of PinballRecallCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
   if (v.game_slug === 'vigilance-fa') {
     if (v.score_raw !== null && v.score_raw > 3) {
       ctx.addIssue({ code: 'custom', message: 'امتیاز خام نگهبان توجه باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
@@ -254,6 +284,16 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...trailMetrics } = v.metrics;
     return { ...v, metrics: trailMetrics };
+  }
+  if (v.game_slug === 'pinball-recall-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      stars, sd_detail, sd_level, ...pinballRecallMetrics } = v.metrics;
+    return { ...v, metrics: pinballRecallMetrics };
   }
   if (v.game_slug === 'vigilance-fa') {
     const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,

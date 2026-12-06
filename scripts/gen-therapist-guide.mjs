@@ -4,7 +4,7 @@
   خروجی: public/arcade/therapist-guide/index.html (کامیت می‌شود؛ صفحهٔ بدون JS با CSS درون‌خطی)
   قرارداد: docs/games/design/RECOMMENDER-AND-THERAPIST-GUIDE.fa.md بخش ب (ب-۱ تا ب-۶)
            + §۱.۹ و §۷ قرارداد موج (agent-ctx/wave-19-spec.md)
-  ورودی‌های زنده: rehacom.js (REHACOM_GROUPS / ARCADE_GAMES ۴۶ / ROLE_LABELS / PATHWAY_SUGGEST)
+  ورودی‌های زنده: rehacom.js (REHACOM_GROUPS / ARCADE_GAMES ۴۷ / ROLE_LABELS / PATHWAY_SUGGEST)
                  + sd-exercises.js (SD_EXERCISES برای پاریتی tier/گروه/مدت)
                  + package.json (نسخهٔ مبدأ؛ بدون زمانِ اجرا تا خروجی متعین بماند)
   اجرا: node scripts/gen-therapist-guide.mjs — اجرای دوباره = بایت‌به‌بایت یکسان.
@@ -44,7 +44,8 @@ const METRIC_MAP = {
   'stop-signal-fa': { key: 'ssrt_ms', label: 'سرعت توقف پاسخ', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
   'spatial-nback-fa': { key: 'nb_accuracy', label: 'دقت حافظهٔ مکان', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
   'trail-fa': { key: 'tr_wrong_taps', label: 'شمار ضربهٔ اشتباه', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
-  'pursuit-rotor-fa': { key: 'pr_on_target_mean', label: 'نرخ ماندن روی هدف', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
+  'pursuit-rotor-fa': { key: 'pr_on_target_mean', label: 'نرخ ماندن روی هدف', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  'pinball-recall-fa': { key: 'pb_accuracy', label: 'نرخ پیش‌گویی درست مسیر', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
 };
 const SD_METRIC = { key: 'score_raw', label: 'امتیاز تمرین', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' };
 
@@ -168,7 +169,7 @@ function metricOf(slug) {
 }
 
 /* ---------- گیت‌های ساخت (fail-hard) ---------- */
-if (ARCADE_GAMES.length !== 46) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۴۶ است');
+if (ARCADE_GAMES.length !== 47) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۴۷ است');
 if (SD_EXERCISES.length !== 40) fail('طول SD_EXERCISES = ' + SD_EXERCISES.length + ' — انتظار ۴۰ تمرین باشگاه');
 
 const seenSlugs = new Set();
@@ -333,7 +334,7 @@ function layoutSection() {
 
 /* ---------- بخش ۵: خواندن گزارش پیشرفت ---------- */
 function readingSection() {
-  const oldSlugs = ['alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa'];
+  const oldSlugs = ['alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa'];
   const metricRows = oldSlugs.map((slug) => {
     const g = ARCADE_BY_SLUG.get(slug);
     const m = metricOf(slug);
@@ -352,7 +353,7 @@ function readingSection() {
 
   return [
     '<p>سنجهٔ اصلی هر فعالیت و جهت بهبودش در جدول زیر آمده است. در سنجه‌های زمانی و خطا، بهبود یعنی کوچک‌شدن عدد؛ در دقت و امتیاز، بزرگ‌شدن.</p>',
-    '<table class="metric-table" data-rows="7">',
+    '<table class="metric-table" data-rows="8">',
     '  <thead><tr><th>بازی</th><th>سنجهٔ کلیدی</th><th>جهت بهبود</th></tr></thead>',
     '  <tbody>',
     metricRows.join('\n'),
@@ -469,7 +470,7 @@ ${inlineCss()}
 ${toc()}
     <section id="sec-audience">
       <h2>این کاتالوگ برای چه کسی است</h2>
-      <p>این کاتالوگ برای درمانگرِ مرکز نوشته شده است؛ فهرست کامل ۴۶ فعالیت زندهٔ بانک بازی‌ها و باشگاه ذهن با گروه علمی، درجهٔ شواهد، مدت و سنجهٔ اصلی هر تمرین. گردش کار درمانگر سه گام است: انتخاب تمرین از همین کاتالوگ بر پایهٔ هدف پرونده؛ صدور آن برای کودک از «حالت جلسه» در صفحهٔ بازی‌ها؛ و پیگیری روند در کارت «گزارش پیشرفت» پروندهٔ دانش‌آموز. این صفحه بدون اسکریپت است و برای همراه‌بردن به جلسه چاپ می‌شود.</p>
+      <p>این کاتالوگ برای درمانگرِ مرکز نوشته شده است؛ فهرست کامل ${fa(ARCADE_GAMES.length)} فعالیت زندهٔ بانک بازی‌ها و باشگاه ذهن با گروه علمی، درجهٔ شواهد، مدت و سنجهٔ اصلی هر تمرین. گردش کار درمانگر سه گام است: انتخاب تمرین از همین کاتالوگ بر پایهٔ هدف پرونده؛ صدور آن برای کودک از «حالت جلسه» در صفحهٔ بازی‌ها؛ و پیگیری روند در کارت «گزارش پیشرفت» پروندهٔ دانش‌آموز. این صفحه بدون اسکریپت است و برای همراه‌بردن به جلسه چاپ می‌شود.</p>
     </section>
     <section id="sec-record">
       <h2>نتیجه چگونه ثبت می‌شود</h2>
@@ -488,7 +489,7 @@ ${layoutSection()}
     </section>
     <section id="sec-exercises">
       <h2>تمرین‌های کاتالوگ بر پایهٔ گروه</h2>
-      <p>۴۶ فعالیت زنده در هشت گروه علمی مرکز؛ ترتیب تمرین‌ها در هر گروه همان ترتیب بانک بازی‌هاست.</p>
+      <p>${fa(ARCADE_GAMES.length)} فعالیت زنده در هشت گروه علمی مرکز؛ ترتیب تمرین‌ها در هر گروه همان ترتیب بانک بازی‌هاست.</p>
 ${groupSections()}
     </section>
     <section id="sec-reading">

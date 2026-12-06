@@ -354,6 +354,9 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'spatial-nback-fa', titleFa: 'حافظهٔ مکان' },
   { slug: 'trail-fa', titleFa: 'مسیر پیوند' },
   { slug: 'pursuit-rotor-fa', titleFa: 'دنبال‌رو' },
+  /* موج ۱.۲۷.۱۴۵ — «آینه‌های پنهان»؛ پورت وفادار open-pinball-recall (ISC) با منطق خالص
+     pinball-core.js؛ حافظهٔ کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: 'pinball-recall-fa', titleFa: 'آینه‌های پنهان' },
   /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: 'sd-glance-fa', titleFa: 'یک نگاه' },

@@ -13,7 +13,7 @@ import { SLUG_GROUP } from '../progress';
 import { SESSION_ARCADE_GAMES } from '../types';
 import { isValidFocusKey } from '../../exercise-bank/focus';
 
-const OLD_GAME_SLUGS = ['alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa'];
+const OLD_GAME_SLUGS = ['alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa'];
 
 function row(slug: string, at: string, opts: Partial<Parameters<typeof recommendGames>[0]['arcadeRows'][number]> = {}) {
   return {
@@ -168,8 +168,8 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
       arcadeRows: rows,
       prescriptions: [{ ref: 'pkg-math', status: 'active' }]
     });
-    expect(set.inputs.runs_count).toBe(46);
-    expect(set.inputs.distinct_games).toBe(46);
+    expect(set.inputs.runs_count).toBe(47);
+    expect(set.inputs.distinct_games).toBe(47);
     expect(set.practice_items.length).toBeLessThanOrEqual(6);
     expect(set.practice_items.every((p) => p.type === 'arcade' && GROUP_TITLES_FA[p.group] !== undefined)).toBe(true);
     expect(new Set(set.practice_items.map((p) => p.ref)).size).toBe(set.practice_items.length);
@@ -177,17 +177,17 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
 });
 
 describe('توصیه‌گر — پاریتی کاتالوگ با rehacom.js (منبع یگانه)', () => {
-  it('طول ۴۶ و تطبیق یک‌به‌یک با SESSION_ARCADE_GAMES', () => {
-    expect(RECO_CATALOG).toHaveLength(46);
-    expect(new Set(RECO_CATALOG.map((e) => e.ref)).size).toBe(46);
+  it('طول ۴۷ و تطبیق یک‌به‌یک با SESSION_ARCADE_GAMES', () => {
+    expect(RECO_CATALOG).toHaveLength(47);
+    expect(new Set(RECO_CATALOG.map((e) => e.ref)).size).toBe(47);
     expect(new Set(RECO_CATALOG.map((e) => e.ref))).toEqual(new Set(SESSION_ARCADE_GAMES.map((g) => g.slug)));
   });
 
-  it('SLUG_GROUP برای هر ۴۶ اسلاگ با ستون group در rehacom.js برابر است', async () => {
+  it('SLUG_GROUP برای هر ۴۷ اسلاگ با ستون group در rehacom.js برابر است', async () => {
     const R = await import(['../../../../public/assets/js/rehacom.js'].join('')) as {
       ARCADE_GAMES: Array<{ slug: string; group: string }>;
     };
-    expect(R.ARCADE_GAMES).toHaveLength(46);
+    expect(R.ARCADE_GAMES).toHaveLength(47);
     for (const g of R.ARCADE_GAMES) {
       expect(SLUG_GROUP[g.slug]).toBe(g.group);
     }
