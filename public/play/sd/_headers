@@ -12,7 +12,7 @@
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000
 
-# The *.pages.dev addresses (production and preview deployments) duplicate synapsedojo.com: keep them out of search.
+# نشانی‌های *.pages.dev (دیپلوی تولید و پیش‌نمایش) تکرار نشانی اصلی‌اند: از فهرست موتور جست‌وجو بیرون می‌مانند.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 https://:version.:project.pages.dev/*
@@ -51,17 +51,6 @@ https://:version.:project.pages.dev/*
 /daily
   Cache-Control: no-cache
 /:lang/daily
-  Cache-Control: no-cache
-/press
-  Cache-Control: no-cache
-/:lang/press
-  Cache-Control: no-cache
-
-# The press kit ZIP has no .zip ending, which the Cloudflare firewall blocks (scripts/build-seo-pages.mjs): these give
-# it back its type and file name.
-/press-kit/download
-  Content-Type: application/zip
-  Content-Disposition: attachment; filename="synapse-dojo-press-kit.zip"
   Cache-Control: no-cache
 /404.html
   Cache-Control: no-cache

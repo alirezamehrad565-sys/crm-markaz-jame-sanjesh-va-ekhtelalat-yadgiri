@@ -1,12 +1,12 @@
 (function () {
   'use strict';
 
-  /* لایهٔ نمایش «قطار افکار» — SVG و DOM خالص، بدون وابستگی
-     منطق بازی از TrainCore (پورت وفادار Train of Thoughts) می‌آید؛ اینجا فقط صحنه،
-     زنجیرهٔ تولید قطار و جابه‌جایی نشانگرهاست. ریتم خودپایه: پس از هر دور، دیدن خلاصهٔ
-     دور و زدن «دور بعد» با کودک است — هیچ شمارندهٔ فشار، هیچ تایمر شمارش معکوس و
-     هیچ نمرهٔ درصدی روی چهرهٔ کودک نیست. متن‌ها آرام و کوتاه‌اند و «دور بعد» فارغ از
-     نتیجه دیده می‌شود. */
+  /* لایهٔ نمایش «قطار افکار: مسیرگردان» — SVG و DOM خالص، بدون وابستگی
+     جریان بازی عین منبع است: منو (دشواری و طرح قطار) → جریان پیوستهٔ ۵۰ قطار →
+     پایان طبیعی و ثبت نتیجه از پل استاندارد. هیچ شمارندهٔ فشار و هیچ تایمر شمارش
+     معکوس نیست؛ کلیدها همیشه در دست کودک‌اند (جز وقتی قطار روی کلید است — عین منبع).
+     صدا عین منبع با سنتز WebAudio (بوق قطار در آغاز، صد سکه برای رسیدن درست،
+     بوق خطا) — صفر بایت از سرور؛ کلید قطع صدا روی نوار وضعیت. */
 
   var C = window.TrainCore;
 
@@ -52,24 +52,81 @@
     return el;
   }
 
+  /* ---------- صدا — سنتز WebAudio عین حال‌وهوای منبع، بدون فایل ---------- */
+
+  var audioCtx = null;
+
+  function soundEnabled() {
+    return state.soundOn;
+  }
+
+  function ensureAudio() {
+    if (!soundEnabled() || audioCtx) {
+      return;
+    }
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) {
+      try {
+        audioCtx = new Ctx();
+      } catch (e) {
+        audioCtx = null;
+      }
+    }
+  }
+
+  function tone(freq, at, dur, type, gain) {
+    if (!audioCtx) {
+      return;
+    }
+    try {
+      var osc = audioCtx.createOscillator();
+      var vol = audioCtx.createGain();
+      osc.type = type || 'square';
+      osc.frequency.value = freq;
+      vol.gain.setValueAtTime(0.0001, audioCtx.currentTime + at);
+      vol.gain.exponentialRampToValueAtTime(gain || 0.14, audioCtx.currentTime + at + 0.02);
+      vol.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + at + dur);
+      osc.connect(vol);
+      vol.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + at);
+      osc.stop(audioCtx.currentTime + at + dur + 0.05);
+    } catch (e) {
+      /* صدا هرگز بازی را نمی‌شکند */
+    }
+  }
+
+  function soundHorn() {
+    /* عین trainHorn آغاز بازی در منبع */
+    tone(196, 0, 0.42, 'sawtooth', 0.1);
+    tone(147, 0.16, 0.5, 'sawtooth', 0.1);
+  }
+
+  function soundCoin() {
+    /* عین scoreSound رسیدن درست */
+    tone(988, 0, 0.09, 'square', 0.12);
+    tone(1319, 0.09, 0.22, 'square', 0.12);
+  }
+
+  function soundBuzzer() {
+    /* عین buzzerSound رسیدن نادرست */
+    tone(110, 0, 0.34, 'square', 0.12);
+  }
+
   var state = {
     phase: 'intro',
     session: null,
-    round: null,
     tickTimer: null,
-    spawnTimer: null,
     pulseTimers: [],
-    trainEls: {}
+    trainEls: {},
+    difficulty: 1,
+    character: 1,
+    soundOn: true
   };
 
   function clearTimers() {
     if (state.tickTimer !== null) {
       clearInterval(state.tickTimer);
       state.tickTimer = null;
-    }
-    if (state.spawnTimer !== null) {
-      clearTimeout(state.spawnTimer);
-      state.spawnTimer = null;
     }
     while (state.pulseTimers.length > 0) {
       clearTimeout(state.pulseTimers.pop());
@@ -140,7 +197,7 @@
       'class': 'tr-depot-gate'
     }));
 
-    /* ایستگاه‌ها — تنها kindهای قابل‌تحویل؛ هر کدام هم‌رنگ قطار خودش */
+    /* ایستگاه‌ها — هر هفت ایستگاه عین منبع؛ هر کدام هم‌رنگ قطار خودش */
     var st;
     for (i = 0; i < L.stations.length; i++) {
       st = L.stations[i];
@@ -172,7 +229,7 @@
       var wg = svgEl('g', {
         'class': 'tr-switch-g',
         'data-index': i,
-        'data-state': String(state.round.switches[i].state),
+        'data-state': String(state.session.switches[i].state),
         transform: 'translate(' + sw.x + ' ' + sw.y + ')',
         role: 'button',
         'aria-label': 'کلید راه‌آهن شمارهٔ ' + faNum(i + 1)
@@ -190,9 +247,9 @@
 
   function addTrainEl(train) {
     var layer = byId('tr-train-layer');
-    var g = svgEl('g', { 'class': 'tr-train tk-' + train.kind });
-    var rect = svgEl('rect', { x: -6, y: -11, width: 12, height: 22, rx: 5 });
-    g.appendChild(rect);
+    var g = svgEl('g', { 'class': 'tr-train ch-' + state.character + ' tk-' + train.kind });
+    g.appendChild(svgEl('rect', { x: -6, y: -11, width: 12, height: 22, rx: 5, 'class': 'tr-body' }));
+    g.appendChild(svgEl('rect', { x: -6, y: -2, width: 12, height: 4, rx: 2, 'class': 'tr-band' }));
     layer.appendChild(g);
     state.trainEls[train.id] = g;
     placeTrain(train, g);
@@ -201,17 +258,26 @@
   function placeTrain(train, g) {
     var pos = C.trainPosition(train);
     g.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ')');
-    var rect = g.firstChild;
+    var body = g.firstChild;
+    var band = body.nextSibling;
     if (pos.dir === 0) {
-      rect.setAttribute('x', -11);
-      rect.setAttribute('y', -6);
-      rect.setAttribute('width', 22);
-      rect.setAttribute('height', 12);
+      body.setAttribute('x', -11);
+      body.setAttribute('y', -6);
+      body.setAttribute('width', 22);
+      body.setAttribute('height', 12);
+      band.setAttribute('x', -11);
+      band.setAttribute('y', -2);
+      band.setAttribute('width', 22);
+      band.setAttribute('height', 4);
     } else {
-      rect.setAttribute('x', -6);
-      rect.setAttribute('y', -11);
-      rect.setAttribute('width', 12);
-      rect.setAttribute('height', 22);
+      body.setAttribute('x', -6);
+      body.setAttribute('y', -11);
+      body.setAttribute('width', 12);
+      body.setAttribute('height', 22);
+      band.setAttribute('x', -6);
+      band.setAttribute('y', -2);
+      band.setAttribute('width', 12);
+      band.setAttribute('height', 4);
     }
   }
 
@@ -234,14 +300,20 @@
   }
 
   function renderFrame() {
-    var round = state.round;
-    if (!round) {
+    var session = state.session;
+    if (!session) {
       return;
     }
     var i;
     var train;
-    for (i = 0; i < round.trains.length; i++) {
-      train = round.trains[i];
+    /* قطارهای تازه‌زادهٔ جریان — نشانگرشان همین‌جا ساخته می‌شود */
+    for (i = 0; i < session.trains.length; i++) {
+      if (!state.trainEls[session.trains[i].id]) {
+        addTrainEl(session.trains[i]);
+      }
+    }
+    for (i = 0; i < session.trains.length; i++) {
+      train = session.trains[i];
       var el = state.trainEls[train.id];
       if (!el) {
         continue;
@@ -252,6 +324,11 @@
           var legs = train.legs;
           var end = legs[legs.length - 1];
           pulseAt(end.x1, end.y1, train.correct === true);
+          if (train.correct === true) {
+            soundCoin();
+          } else {
+            soundBuzzer();
+          }
           if (el.parentNode) {
             el.parentNode.removeChild(el);
           }
@@ -261,18 +338,17 @@
       placeTrain(train, el);
     }
     syncSwitches();
-    byId('status-score').textContent = 'امتیاز ' + faNum(C.sessionTotals(state.session).score);
-    byId('early-finish-btn').hidden =
-      !(state.session.rounds.length > 0 || round.resolved > 0);
-    if (C.isRoundOver(round)) {
-      finishRound();
+    byId('status-score').textContent = 'امتیاز ' + faNum(C.sessionTotals(session).score);
+    byId('early-finish-btn').hidden = session.resolved === 0;
+    if (C.isSessionOver(session)) {
+      finishGame();
     }
   }
 
   function syncSwitches() {
     var groups = byId('tr-board').querySelectorAll('.tr-switch-g');
     for (var i = 0; i < groups.length; i++) {
-      var sw = state.round.switches[i];
+      var sw = state.session.switches[i];
       groups[i].setAttribute('data-state', String(sw.state));
       if (sw.locked) {
         groups[i].classList.add('is-locked');
@@ -282,83 +358,37 @@
     }
   }
 
-  /* ---------- زنجیرهٔ تولید و تیک ---------- */
-
-  function spawnNext() {
-    var round = state.round;
-    if (!round || round.spawned >= round.trainsTotal) {
-      return;
-    }
-    var kind = round.kindQueue.shift();
-    var train = C.spawnTrain(round, kind);
-    addTrainEl(train);
-    if (round.spawned < round.trainsTotal) {
-      state.spawnTimer = setTimeout(spawnNext, round.spawnIntervalMs);
-    }
-  }
+  /* ---------- تیک بازی — جریان پیوستهٔ عین منبع ---------- */
 
   function startTick() {
     state.tickTimer = setInterval(function () {
-      if (!state.round) {
+      if (!state.session) {
         return;
       }
-      C.tick(state.round);
+      C.tick(state.session);
       renderFrame();
-    }, C.CLINICAL_CONFIG.TICK_MS);
+    }, state.session.tickMs);
   }
 
-  function roundOverMessage(round) {
-    if (round.wrong === 0) {
-      return 'همهٔ قطارهای این دور به ایستگاه خودشان رسیدند؛ آفرین.';
-    }
-    return 'در این دور ' + faNum(round.correct) + ' قطار درست رسید و ' +
-      faNum(round.wrong) + ' قطار به ایستگاه دیگری رفت؛ اشکالی ندارد.';
-  }
-
-  function finishRound() {
+  function startGame() {
     clearTimers();
-    setPhase('round-end');
-    byId('status-memo').textContent = roundOverMessage(state.round);
-    byId('next-btn').hidden = false;
-    byId('next-btn').textContent = 'دور بعد';
-    byId('early-finish-btn').hidden = false;
-  }
-
-  function startRound(round) {
-    clearTimers();
-    state.round = round;
+    ensureAudio();
+    soundHorn();
+    state.session = C.createSession({
+      seed: C.newSeed(),
+      difficulty: state.difficulty
+    });
     setPhase('play');
     buildScene();
     showPanel('game');
-    byId('next-btn').hidden = true;
     byId('early-finish-btn').hidden = true;
-    byId('status-round').textContent =
-      'دور ' + faNum(round.index) + ' از ' + faNum(C.CLINICAL_CONFIG.SESSION_ROUNDS);
-    byId('status-score').textContent = 'امتیاز ' + faNum(C.sessionTotals(state.session).score);
-    byId('status-memo').textContent = 'روی کلیدهای راه‌آهن بزن تا مسیر قطار عوض شود.';
-
-    spawnNext();
+    byId('status-score').textContent = 'امتیاز ' + faNum(0);
+    byId('status-memo').textContent =
+      'روی کلیدهای راه‌آهن بزن تا مسیر قطار عوض شود و هر قطار به ایستگاه هم‌رنگ خودش برسد.';
     startTick();
   }
 
-  /* ---------- گذار دورها و خلاصهٔ نشست ---------- */
-
-  function advance() {
-    if (state.phase !== 'round-end') {
-      return;
-    }
-    var next = C.advanceRound(state.session);
-    if (next) {
-      startRound(next);
-    } else {
-      showSummary();
-    }
-  }
-
-  function playedRounds() {
-    var extra = state.session.currentRound !== null && state.session.currentRound.resolved > 0 ? 1 : 0;
-    return state.session.rounds.length + extra;
-  }
+  /* ---------- پایان طبیعی و خلاصهٔ نشست ---------- */
 
   function showSummary() {
     clearTimers();
@@ -370,7 +400,7 @@
       correct: totals.correct,
       wrong: totals.wrong,
       score: totals.score,
-      levelIndex: Math.max(1, playedRounds()),
+      levelIndex: state.session.difficulty,
       ageYears: CHILD_AGE
     });
     window.ArcadeBridge && window.ArcadeBridge.report(report);
@@ -386,7 +416,11 @@
     var box = byId('summary-lines');
     box.innerHTML = '';
     var lines = [
-      'در ' + faNum(Math.max(1, playedRounds())) + ' دور، ' + faNum(totals.correct) + ' قطار درست به ایستگاه رسید.',
+      state.session.done
+        ? 'هر ' + faNum(totals.trains) + ' قطارِ جریان امروز به مقصد رسید.'
+        : faNum(totals.trains) + ' قطار تا این‌جا به مقصد رسید.',
+      faNum(totals.correct) + ' قطار درست به ایستگاه خودش رسید و ' +
+        faNum(totals.wrong) + ' قطار به ایستگاه دیگری رفت؛ اشکالی ندارد.',
       'امتیاز این دست: ' + faNum(totals.score) + '.'
     ];
     lines.forEach(function (line) {
@@ -394,13 +428,20 @@
       p.textContent = line;
       box.appendChild(p);
     });
-    byId('summary-msg').textContent = 'تمام شد؛ کاری که کردی خوب بود.';
+    byId('summary-msg').textContent = state.session.done
+      ? 'تمام شد؛ کاری که کردی خوب بود.'
+      : 'این دست نیمه‌کاره بسته شد؛ هر وقت خواستی دوباره شروع کن.';
+  }
+
+  function finishGame() {
+    clearTimers();
+    setPhase('summary');
+    showSummary();
   }
 
   function backToIntro() {
     clearTimers();
     state.session = null;
-    state.round = null;
     setPhase('intro');
     showPanel('intro');
     renderBest();
@@ -415,6 +456,78 @@
     } else {
       el.hidden = true;
     }
+  }
+
+  /* ---------- منو: دشواری و طرح قطار — عین منوهای منبع ---------- */
+
+  var DIFF_LABELS = { 1: 'آسان', 2: 'متوسط', 3: 'سخت' };
+  var CHAR_LABELS = { 1: 'قطار زغالی', 2: 'قطار مسافری' };
+
+  function refreshMenu() {
+    var diffBox = byId('tr-diff-group');
+    var i;
+    for (i = 0; i < diffBox.children.length; i++) {
+      var btn = diffBox.children[i];
+      var value = Number(btn.getAttribute('data-value'));
+      if (value === state.difficulty) {
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-pressed', 'true');
+      } else {
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    }
+    var charBox = byId('tr-char-group');
+    for (i = 0; i < charBox.children.length; i++) {
+      var cbtn = charBox.children[i];
+      var cvalue = Number(cbtn.getAttribute('data-value'));
+      if (cvalue === state.character) {
+        cbtn.classList.add('is-active');
+        cbtn.setAttribute('aria-pressed', 'true');
+      } else {
+        cbtn.classList.remove('is-active');
+        cbtn.setAttribute('aria-pressed', 'false');
+      }
+    }
+  }
+
+  function renderMenu() {
+    var diffBox = byId('tr-diff-group');
+    diffBox.innerHTML = '';
+    [1, 2, 3].forEach(function (d) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tr-menu-btn';
+      btn.setAttribute('data-value', String(d));
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = DIFF_LABELS[d];
+      btn.addEventListener('click', function () {
+        state.difficulty = d;
+        refreshMenu();
+      });
+      diffBox.appendChild(btn);
+    });
+    var charBox = byId('tr-char-group');
+    charBox.innerHTML = '';
+    [1, 2].forEach(function (ch) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tr-menu-btn';
+      btn.setAttribute('data-value', String(ch));
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = CHAR_LABELS[ch];
+      btn.addEventListener('click', function () {
+        state.character = ch;
+        storeSet('character', String(ch));
+        refreshMenu();
+      });
+      charBox.appendChild(btn);
+    });
+    var storedChar = Number(storeGet('character') || 1);
+    if (storedChar === 1 || storedChar === 2) {
+      state.character = storedChar;
+    }
+    refreshMenu();
   }
 
   /* ---------- سن کودک — همان الگوی pinball-app ---------- */
@@ -460,34 +573,36 @@
 
   function init() {
     renderBest();
+    renderMenu();
 
     byId('start-btn').addEventListener('click', function () {
       window.ArcadeBridge && window.ArcadeBridge.begin();
-      state.session = C.createSession({ seed: C.newSeed() });
-      startRound(C.beginRound(state.session));
+      startGame();
     });
-
-    byId('next-btn').addEventListener('click', advance);
 
     byId('again-btn').addEventListener('click', backToIntro);
 
+    byId('sound-btn').addEventListener('click', function () {
+      state.soundOn = !state.soundOn;
+      byId('sound-btn').textContent = state.soundOn ? 'صدا: روشن' : 'صدا: خاموش';
+      byId('sound-btn').setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+    });
+
     byId('early-finish-btn').addEventListener('click', function () {
-      var allowed = state.session && (state.session.rounds.length > 0 ||
-        (state.round && state.round.resolved > 0));
-      if (allowed) {
+      if (state.session && state.session.resolved > 0) {
         showSummary();
       }
     });
 
     byId('tr-board').addEventListener('pointerdown', function (event) {
-      if (state.phase !== 'play' || !state.round) {
+      if (state.phase !== 'play' || !state.session) {
         return;
       }
       var target = event.target.closest('.tr-switch-g');
       if (!target) {
         return;
       }
-      C.toggleSwitch(state.round, Number(target.getAttribute('data-index')));
+      C.toggleSwitch(state.session, Number(target.getAttribute('data-index')));
       syncSwitches();
     });
   }

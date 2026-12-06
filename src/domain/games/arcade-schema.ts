@@ -47,10 +47,10 @@ export const ArcadeResultMetricsSchema = z.object({
   pb_score: z.number().int().min(0).max(100000),
   pb_best_size: z.number().int().min(3).max(12),
   pb_best_bumpers: z.number().int().min(2).max(60),
-  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۷) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
-  tt_correct: z.number().int().min(0).max(40),
-  tt_wrong: z.number().int().min(0).max(40),
-  tt_trains: z.number().int().min(1).max(40),
+  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۸ — جریان ۵۰ قطارهٔ منبع) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  tt_correct: z.number().int().min(0).max(50),
+  tt_wrong: z.number().int().min(0).max(50),
+  tt_trains: z.number().int().min(1).max(50),
   tt_accuracy: z.number().min(0).max(1),
   tt_score: z.number().int().min(0).max(100000),
   // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه

@@ -1,44 +1,25 @@
 (function () {
   'use strict';
 
-  /* هستهٔ خالص «قطار افکار» — پورت بالینی از بازی متن‌باز Train of Thoughts
-     (https://github.com/MNaguib2611/Train-of-thoughts- ، بازسازی آزادِ مفهوم Lumosity
-     Train of Thought؛ سازندگان: علی اسماعیل، اسلام حنفی، منی عماد، محمد نجیب، محمد طارق).
-     پروندهٔ منبع پروانه ندارد؛ «نمودار ریل، کلیدها و قاعدهٔ ایستگاه» عیناً از
-     GameInitializer.js و moveTrains.js و switchFunction.js کپی شده و «نما» از صفر
-     با SVG بازترسیم شده است (شرح کامل در LICENSE.txt کنار همین پوشه).
+  /* هستهٔ خالص «قطار افکار: مسیرگردان» — پورت وفادار به مکانیک بازی Train of Thoughts
+     (https://github.com/MNaguib2611/Train-of-thoughts- ؛ سازندگان: علی اسماعیل، اسلام حنفی،
+     منی عماد، محمد نجیب، محمد طارق — شرح در LICENSE.txt کنار همین پوشه).
 
-     معناشناسی عین منبع:
-       - قطار در هر تیک ۱ پیکسل جلو می‌رود؛ تیک پایه ۳۰ میلی‌ثانیه (speed پیش‌فرض منبع).
-       - جهت ۱ پایین، ۰ افقی (راست)، ۲ بالا.
-       - پایان قطعه: اگر قطار روی ریل یا پیچ باشد next از rails[id].nextId/nextType؛
-         اگر روی کلید باشد نخست کلید «قفل‌گشایی» می‌شود و سپس next از
-         switchs[id].nextId/nextType خوانده می‌شود.
-       - ورود به ریل: جهت و طول از ریل مقصد؛ ورود به پیچ: ۴۵ تیک با جهتِ ریلِ پیچ؛
-         ورود به کلید: کلید «قفل» می‌شود (لمس تا خروج قطار نادیده گرفته می‌شود).
-       - قاعدهٔ کلید (switchFunction.js): جابه‌جایی nextId با firstNextId و nextType با
-         firstNextType و برعکس‌شدن state؛ فقط هنگام آزاد بودن کلید.
-       - طول قطعهٔ کلید (moveTrains.js): ورود از جهت ۱ (پایین) مورب است اگر state خالی
-         باشد (۴۵ تیک) وگرنه مستقیم (۵۰ تیک)؛ ورود از جهت ۰ یا ۲ برعکسِ همین. جهتِ
-         حرکت روی قطعهٔ کلید، جهتِ خودِ کلید است.
-       - ایستگاه (nextType ۳): درست است اگر kind قطار برابر railId ایستگاه + ۱ باشد؛
-         درست ۱۰۰ امتیاز، وگرنه خطا؛ در هر دو حال قطار همان‌جا حل می‌شود
-         (clearInterval منبع) و دیگر حرکت نمی‌کند.
-
-     تصمیم‌های بالینی عمدی (همگی متمرکز در همین فایل):
-       - تنها kindهای قابل‌تحویل [۱، ۴، ۵، ۶، ۷] ساخته می‌شوند. در منبع kindهای ۲ و ۳
-         فقط از کلید s3 (که خودش دسترس‌ناپذیر است) به ایستگاه‌های r9 و r10 می‌رسند؛
-         یعنی قطاری با آن دو رنگ هرگز به ایستگاه هم‌رنگ خود نمی‌رسد و شکستش حتمی است.
-         تولد قطاری با شکست حتمی برای کودک با اختلال یادگیری آزاردهنده است، پس این دو
-         kind حذف شدند و ایستگاه‌هایشان ترسیم نمی‌شود (خودِ ریل‌ها و کلید s3 عین منبع
-         در نمودار می‌مانند و مسیر خطا همچنان امکان‌پذیر است).
-       - منوی سختی حذف شد و به نردبان خودپایهٔ چهار دوره‌ای تبدیل شد: دور r تعداد
-         4+r قطار و فاصلهٔ تولید max(4500, 9000-700*(r-1)) میلی‌ثانیه.
-       - صدا، انتخاب شخصیت، ورودِ نام بازیکن و منوهای تبلیغاتی منبع حذف شدند.
-       - هسته صددرصد قطعی است: توالی kindها از بذر با mulberry32 (همان الگوی
-         pinball-core) می‌آید؛ tick گام‌به‌گام خالص است؛ toggleSwitch یک گذار خالص.
-       - حالت کلیدها در آغاز هر دور به مقدار اولیهٔ منبع بازمی‌گردد (منبع ساختار «دور»
-         ندارد؛ آغاز یکسانِ دوره‌ها برای کودک منصفانه‌تر و پیش‌بینی‌پذیرتر است).
+     درس موج ۱۴۸: «همسان‌سازی بالینی» به هستهٔ قابل‌بازی آسیب زده بود؛ این نسخه مکانیک را
+     عین منبع بازمی‌گرداند و فقط متن/نما/ثبت نتیجه بومی است:
+       - جریان پیوستهٔ ۵۰ قطار عین GameInitializer.js — نه نردبان چهار دوره‌ای.
+       - هر ۵۰ قطار با «Math.floor(Math.random() * 7) + 1» kind می‌گیرند — همهٔ هفت رنگ،
+         از جمله kindهای ۲ و ۳ که در گراف منبع به ایستگاه هم‌رنگ خود نمی‌رسند؛ این
+         «شورِ» منبع عیناً حفظ شده است. تنها تفاوت: توالی kindها به‌جای Math.random از
+         mulberry32 با بذر نشست می‌آید تا صددرصد قطعی و بازتولیدپذیر باشد.
+       - فاصلهٔ تولید عین منبع: تأخیر قطار j برابر «(۱۰۰۰۰ ÷ دشواری) × j» میلی‌ثانیه —
+         آسان یک قطار در هر ۱۰ ثانیه، متوسط ۵ ثانیه، سخت ۳٫۳ ثانیه.
+       - منوی دشواری عین setDifficulty.js: سرعت تیک = ۳۰ ÷ دشواری (۳۰/۱۵/۱۰ میلی‌ثانیه).
+       - پایان طبیعی: منبع «باخت/برد» ندارد؛ هر قطار در نخستین ایستگاهی که می‌رسد حل
+         می‌شود (درست +۱۰۰ و صد سکه، نادرست و بوق) و پس از حل‌شدن هر ۵۰ قطار بازی
+         تمام می‌شود — همین‌جا نتیجه از پل استاندارد ArcadeBridge ثبت می‌گردد.
+       - قفل کلید، قاعدهٔ ایستگاه (kind == railId + ۱)، طول قطعه‌ها و تیک ۱ پیکسلی
+         همه عین moveTrains.js و switchFunction.js.
 
      تفاوت مستندشده با منبع در «زمانِ مورب»: در منبع، موربِ ۴۵ پیکسلیِ کلید و پیچ دو
      پا دارد و پای دوم آن روی قطعهٔ بعد می‌نشیند (شیء limit یک نقطهٔ مشترک در سراسر سفر
@@ -47,22 +28,18 @@
      خودش را می‌گیرد تا زمان‌بندی ساده، شفاف و قابل‌آزمون بماند. تمام تصمیم‌های
      مسیریابی (nextId، nextType، قفل، جابه‌جایی کلید، قاعدهٔ ایستگاه) بدون تغییرند. */
 
-  var CLINICAL_CONFIG = {
-    SESSION_ROUNDS: 4,          /* نشست = ۴ دور */
-    BASE_TRAINS: 4,             /* دور r دارای 4+r قطار */
-    TICK_MS: 30,                /* عین speed منبع: ۱ پیکسل در هر ۳۰ میلی‌ثانیه */
-    SPAWN_BASE_MS: 9000,        /* فاصلهٔ تولید دور اول */
-    SPAWN_STEP_MS: 700,         /* هر دور ۷۰۰ میلی‌ثانیه تنگ‌تر */
-    SPAWN_MIN_MS: 4500,         /* کف خودپایه؛ هیچ‌گاه تنگ‌تر از این نمی‌شود */
-    SCORE_PER_CORRECT: 100,     /* عین منبع: ۱۰۰ امتیاز برای هر رسیدن درست */
-    TURN_TICKS: 45,             /* طول پیچ در منبع: limit ۴۵ به ۴۵ */
-    SWITCH_DIAGONAL_TICKS: 45,  /* کلیدِ مورب */
-    SWITCH_STRAIGHT_TICKS: 50,  /* کلیدِ مستقیم؛ اندازهٔ تصویر کلید در منبع ۵۰ پیکسل */
-    METRICS_MAX: 40             /* سقف سنجه‌ها در بارنامه */
+  var UPSTREAM_CONFIG = {
+    TICK_BASE_MS: 30,          /* عین golbal.js: speed پیش‌فرض ۳۰؛ تیک دشواری d برابر ۳۰÷d */
+    TOTAL_TRAINS: 50,          /* عین GameInitializer.js: پنجاه قطار برای همهٔ نشست */
+    SPAWN_BASE_MS: 10000,      /* عین ضریب ۱۰۰۰۰ در زمان‌بندی تولید منبع */
+    SCORE_PER_CORRECT: 100,    /* عین moveTrains.js: ۱۰۰ امتیاز برای هر رسیدن درست */
+    TURN_TICKS: 45,            /* طول پیچ در منبع: limit ۴۵ به ۴۵ */
+    SWITCH_DIAGONAL_TICKS: 45, /* کلیدِ مورب */
+    SWITCH_STRAIGHT_TICKS: 50, /* کلیدِ مستقیم؛ اندازهٔ تصویر کلید در منبع ۵۰ پیکسل */
+    KIND_COUNT: 7,             /* عین Math.floor(Math.random() * 7) + 1 */
+    METRICS_MAX: 50,           /* سقف سنجه‌ها در بارنامه = سقف قطارهای منبع */
+    SCORE_CAP: 100000
   };
-
-  /* تنها kindهایی که به ایستگاه هم‌رنگ خود می‌رسند — اصلاح بالینیِ مستندشده بالا */
-  var DELIVERABLE_KINDS = [1, 4, 5, 6, 7];
 
   /* نمودار ریل — کپی عینی از GameInitializer.js منبع.
      nextType: ۰ ریل، ۱ کلید، ۲ پیچ، ۳ ایستگاه. direction: ۱ پایین، ۰ افقی، ۲ بالا.
@@ -78,8 +55,8 @@
     /* r6 به کلید s2 */ { nextId: 2, nextType: 1, direction: 0, length: 180, turn: false },
     /* r7 به کلید s3 */ { nextId: 3, nextType: 1, direction: 0, length: 260, turn: false },
     /* r8 به ایستگاه kind 1 */ { nextId: 0, nextType: 3, direction: 1, length: 115, turn: false },
-    /* r9 به ایستگاه kind 2 (مرده در منبع) */ { nextId: 1, nextType: 3, direction: 1, length: 115, turn: false },
-    /* r10 به ایستگاه kind 3 (مرده در منبع) */ { nextId: 2, nextType: 3, direction: 0, length: 360, turn: false },
+    /* r9 به ایستگاه kind 2 (در منبع از کلید s3 می‌آید و s3 رس‌ناپذیر است) */ { nextId: 1, nextType: 3, direction: 1, length: 115, turn: false },
+    /* r10 به ایستگاه kind 3 (مانند r9) */ { nextId: 2, nextType: 3, direction: 0, length: 360, turn: false },
     /* r11 به کلید s4 */ { nextId: 4, nextType: 1, direction: 0, length: 170, turn: false },
     /* r12 به کلید s5 */ { nextId: 5, nextType: 1, direction: 0, length: 240, turn: false },
     /* r13 به ایستگاه kind 6 */ { nextId: 5, nextType: 3, direction: 0, length: 320, turn: false },
@@ -110,7 +87,7 @@
        جهت ۱: خروج (x, y+len) ؛ جهت ۰: خروج (x+len, y) ؛ جهت ۲: خروج (x, y-len).
      ورود هر قطعه دقیقاً روی خروج قطعهٔ پیشین می‌نشیند، پس زنجیرهٔ نقاط هر مسیر پیوسته است.
      ایستگاه‌ها بر انتهای ریلِ تغذیه‌کننده‌شان نشسته‌اند؛ kind هر ایستگاه railId+1 است.
-     ایستگاه‌های kind ۲ و ۳ (مرده در منبع) drawn:false دارند و ترسیم نمی‌شوند. */
+     هر هفت ایستگاه ترسیم می‌شوند — عین index.html منبع که station1 تا station7 دارد. */
   var LAYOUT = {
     width: 1160,
     height: 640,
@@ -147,8 +124,8 @@
     ],
     stations: [
       { kind: 1, x: 445, y: 210, drawn: true },
-      { kind: 2, x: 705, y: 210, drawn: false },
-      { kind: 3, x: 1065, y: 95, drawn: false },
+      { kind: 2, x: 705, y: 210, drawn: true },
+      { kind: 3, x: 1065, y: 95, drawn: true },
       { kind: 4, x: 340, y: 395, drawn: true },
       { kind: 5, x: 580, y: 465, drawn: true },
       { kind: 6, x: 900, y: 275, drawn: true },
@@ -157,7 +134,7 @@
   };
 
   /* RNG قطعی — عین همان تابع makeRandom در pinball-core (هش xmur3-مانند روی رشتهٔ بذر
-     و سپس mulberry32). با گنج صفر-وابستگی؛ توزیع یکنواخت کافی است. */
+     و سپس mulberry32). با گنج صفر-وابستگی؛ جایگزین قطعیِ Math.random منبع. */
   function mulberry32(seed) {
     var h = 1779033703 ^ String(seed).length;
     var i;
@@ -179,58 +156,66 @@
     return Math.random().toString(36).slice(2, 10).toUpperCase();
   }
 
-  function trainsForRound(roundIndex) {
-    return CLINICAL_CONFIG.BASE_TRAINS + roundIndex;
+  /* عین setDifficulty.js: speed = 30 ÷ دشواری؛ تیک یک پیکسل در هر speed میلی‌ثانیه */
+  function tickMsFor(difficulty) {
+    return UPSTREAM_CONFIG.TICK_BASE_MS / clampDifficulty(difficulty);
   }
 
-  function spawnIntervalForRound(roundIndex) {
-    var value = CLINICAL_CONFIG.SPAWN_BASE_MS - CLINICAL_CONFIG.SPAWN_STEP_MS * (roundIndex - 1);
-    return Math.max(CLINICAL_CONFIG.SPAWN_MIN_MS, value);
-  }
-
-  /* توالی kindهای هر چهار دور، یک‌بار از بذر ساخته می‌شود — قطعی و بازتولیدپذیر */
-  function buildKindPlan(seed) {
-    var rng = mulberry32(seed);
-    var plan = [];
-    var r;
-    var i;
-    for (r = 1; r <= CLINICAL_CONFIG.SESSION_ROUNDS; r++) {
-      var kinds = [];
-      for (i = 0; i < trainsForRound(r); i++) {
-        kinds.push(DELIVERABLE_KINDS[Math.floor(rng() * DELIVERABLE_KINDS.length) % DELIVERABLE_KINDS.length]);
-      }
-      plan.push(kinds);
+  function clampDifficulty(value) {
+    var d = Number(value);
+    if (!Number.isFinite(d)) {
+      return 1;
     }
-    return plan;
+    d = Math.round(d);
+    if (d < 1) {
+      return 1;
+    }
+    if (d > 3) {
+      return 3;
+    }
+    return d;
+  }
+
+  /* عین زمان‌بندی GameInitializer.js: «(۱۰۰۰۰ ÷ (۳۰ ÷ speed)) × j» میلی‌ثانیه که
+     با speed = ۳۰ ÷ دشواری ساده می‌شود به «(۱۰۰۰۰ ÷ دشواری) × j» */
+  function spawnDelayMs(difficulty, index) {
+    return (UPSTREAM_CONFIG.SPAWN_BASE_MS / clampDifficulty(difficulty)) * index;
+  }
+
+  /* همان زمان‌بندی بر حسب تیک — از تقسیم تأخیر بر مدت تیک، دشواری حذف می‌شود:
+     (۱۰۰۰۰ × j ÷ دشواری) ÷ (۳۰ ÷ دشواری) = ۳۳۳٫۳۳ × j؛ پس زمان‌بندی تیک مستقل از دشواری است */
+  function spawnTickOf(index) {
+    return Math.round((UPSTREAM_CONFIG.SPAWN_BASE_MS / UPSTREAM_CONFIG.TICK_BASE_MS) * index);
+  }
+
+  /* توالی kind هر ۵۰ قطار — عین فرمول منبع با RNG قطعی */
+  function buildKindQueue(seed) {
+    var rng = mulberry32(seed);
+    var queue = [];
+    var i;
+    for (i = 0; i < UPSTREAM_CONFIG.TOTAL_TRAINS; i++) {
+      queue.push(Math.floor(rng() * UPSTREAM_CONFIG.KIND_COUNT) + 1);
+    }
+    return queue;
   }
 
   function createSession(options) {
     var opts = options || {};
     var seed = opts.seed === undefined || opts.seed === null ? newSeed() : opts.seed;
+    var difficulty = clampDifficulty(opts.difficulty);
     return {
       seed: seed,
-      kindPlan: buildKindPlan(seed),
-      roundIndex: 1,
-      rounds: [],          /* خلاصهٔ دوره‌های بسته‌شده */
-      currentRound: null,  /* دورِ باز */
-      done: false
-    };
-  }
-
-  function makeRound(index, kinds) {
-    return {
-      index: index,
-      trainsTotal: trainsForRound(index),
-      spawnIntervalMs: spawnIntervalForRound(index),
-      kindQueue: kinds.slice(),
+      difficulty: difficulty,
+      tickMs: tickMsFor(difficulty),
+      kindQueue: buildKindQueue(seed),
       trains: [],
       spawned: 0,
       resolved: 0,
       correct: 0,
       wrong: 0,
       score: 0,
-      over: false,
-      /* نسخهٔ زندهٔ کلیدها برای این دور — از مقدار اولیهٔ منبع آغاز می‌شود */
+      tickCount: 0,
+      done: false,
       switches: SWITCHES.map(function (sw) {
         return {
           nextId: sw.nextId,
@@ -245,25 +230,25 @@
     };
   }
 
-  function beginRound(session) {
-    var round = makeRound(session.roundIndex, session.kindPlan[session.roundIndex - 1]);
-    session.currentRound = round;
-    return round;
-  }
-
-  function spawnTrain(round, kind) {
-    if (!round) {
-      throw new Error('دور نامعتبر است');
+  function spawnTrain(session, kind) {
+    if (!session) {
+      throw new Error('نشست نامعتبر است');
     }
-    if (round.spawned >= round.trainsTotal) {
-      throw new Error('همهٔ قطارهای این دور پیش‌تر ساخته شده‌اند');
+    if (session.spawned >= UPSTREAM_CONFIG.TOTAL_TRAINS) {
+      throw new Error('همهٔ قطارهای منبع پیش‌تر ساخته شده‌اند');
     }
-    if (DELIVERABLE_KINDS.indexOf(kind) === -1) {
-      throw new Error('kind بیرون از فهرست قابل‌تحویل است: ' + kind);
+    var chosen;
+    if (kind === undefined || kind === null) {
+      chosen = session.kindQueue.shift();
+    } else {
+      chosen = kind;
+    }
+    if (!Number.isInteger(chosen) || chosen < 1 || chosen > UPSTREAM_CONFIG.KIND_COUNT) {
+      throw new Error('kind بیرون از بازهٔ ۱ تا ۷ است: ' + chosen);
     }
     var train = {
-      id: round.spawned,
-      kind: kind,
+      id: session.spawned,
+      kind: chosen,
       railId: 0,
       railType: 0,
       direction: 1,
@@ -274,8 +259,8 @@
       /* مسیر پیموده‌شده برای نمایش؛ هر قطعه یک پاره با طول تیک خودش */
       legs: [legOfRail(0)]
     };
-    round.trains.push(train);
-    round.spawned += 1;
+    session.trains.push(train);
+    session.spawned += 1;
     return train;
   }
 
@@ -300,32 +285,32 @@
   }
 
   /* ورود به قطعهٔ بعد — عین switch(railType) دوم در moveTrains.js */
-  function enterSegment(round, train, nextType, nextId) {
+  function enterSegment(session, train, nextType, nextId) {
     if (nextType === 3) {
       /* ایستگاه: قاعدهٔ عین منبع — درست اگر kind == railId + 1 */
       train.correct = train.kind === nextId + 1;
       if (train.correct) {
-        round.correct += 1;
-        round.score += CLINICAL_CONFIG.SCORE_PER_CORRECT;
+        session.correct += 1;
+        session.score += UPSTREAM_CONFIG.SCORE_PER_CORRECT;
       } else {
-        round.wrong += 1;
+        session.wrong += 1;
       }
       train.state = 'done';
-      round.resolved += 1;
+      session.resolved += 1;
       return;
     }
     var entryDir = train.direction;
     train.railId = nextId;
     train.railType = nextType;
     if (nextType === 1) {
-      var sw = round.switches[nextId];
+      var sw = session.switches[nextId];
       /* ورود به کلید: قفل (لمس نادیده می‌شود تا خروج قطار) */
       sw.locked = true;
       /* مورب یا مستقیم — همان نامتقارنِ عین منبع: ورود از پایین با !state و
          ورود افقی/بالا با state سنجیده می‌شود */
       var diagonal = entryDir === 1 ? sw.state === 0 : sw.state === 1;
       train.direction = sw.direction;
-      train.remaining = diagonal ? CLINICAL_CONFIG.SWITCH_DIAGONAL_TICKS : CLINICAL_CONFIG.SWITCH_STRAIGHT_TICKS;
+      train.remaining = diagonal ? UPSTREAM_CONFIG.SWITCH_DIAGONAL_TICKS : UPSTREAM_CONFIG.SWITCH_STRAIGHT_TICKS;
       train.legs.push(legOfSwitch(nextId));
       return;
     }
@@ -336,7 +321,7 @@
   }
 
   /* یک گام قطار — عین trainMove منبع؛ هر تیک ۱ پیکسل */
-  function stepTrain(round, train) {
+  function stepTrain(session, train) {
     if (train.state !== 'run') {
       return;
     }
@@ -351,35 +336,40 @@
     var nextType;
     if (train.railType === 1) {
       /* خروج از کلید: نخست قفل‌گشایی، سپس خواندن next از نسخهٔ زندهٔ کلید */
-      round.switches[train.railId].locked = false;
-      nextId = round.switches[train.railId].nextId;
-      nextType = round.switches[train.railId].nextType;
+      session.switches[train.railId].locked = false;
+      nextId = session.switches[train.railId].nextId;
+      nextType = session.switches[train.railId].nextType;
     } else {
       /* روی ریل یا پیچ */
       nextId = RAILS[train.railId].nextId;
       nextType = RAILS[train.railId].nextType;
     }
-    enterSegment(round, train, nextType, nextId);
+    enterSegment(session, train, nextType, nextId);
   }
 
-  /* تیک دور — پیش‌بردن همهٔ قطارهای فعال، یک گام؛ خالص و گام‌به‌گام */
-  function tick(round) {
-    if (!round || round.over) {
+  /* تیک بازی — عین ضرب‌الاجل‌های setTimeout منبع: هر قطار در تیکِ خودش بیرون می‌آید
+     و همهٔ قطارهای فعال هم‌زمان یک پیکسل جلو می‌روند */
+  function tick(session) {
+    if (!session || session.done) {
       return;
     }
-    var i;
-    for (i = 0; i < round.trains.length; i++) {
-      stepTrain(round, round.trains[i]);
+    session.tickCount += 1;
+    while (session.spawned < UPSTREAM_CONFIG.TOTAL_TRAINS && spawnTickOf(session.spawned) <= session.tickCount) {
+      spawnTrain(session);
     }
-    if (round.spawned === round.trainsTotal && round.resolved === round.spawned) {
-      round.over = true;
+    var i;
+    for (i = 0; i < session.trains.length; i++) {
+      stepTrain(session, session.trains[i]);
+    }
+    if (session.spawned === UPSTREAM_CONFIG.TOTAL_TRAINS && session.resolved === session.spawned) {
+      session.done = true;
     }
   }
 
   /* لمس کلید — عین switchFunc منبع: جابه‌جایی جفت‌ها و برعکس‌شدن state؛
      هنگام قفل (قطار روی کلید است) بی‌اثر است */
-  function toggleSwitch(round, index) {
-    var sw = round ? round.switches[index] : null;
+  function toggleSwitch(session, index) {
+    var sw = session ? session.switches[index] : null;
     if (!sw || sw.locked) {
       return false;
     }
@@ -393,50 +383,17 @@
     return true;
   }
 
-  function isRoundOver(round) {
-    if (!round) {
-      return false;
-    }
-    return round.spawned === round.trainsTotal && round.resolved === round.spawned;
+  function isSessionOver(session) {
+    return !!(session && session.done);
   }
 
-  /* بستن دورِ باز و رفتن به دور بعد؛ پس از دور چهارم نشست تمام است و null برمی‌گردد */
-  function advanceRound(session) {
-    if (session.currentRound !== null) {
-      session.rounds.push({
-        index: session.currentRound.index,
-        correct: session.currentRound.correct,
-        wrong: session.currentRound.wrong,
-        score: session.currentRound.score,
-        trains: session.currentRound.resolved
-      });
-      session.currentRound = null;
-    }
-    if (session.rounds.length >= CLINICAL_CONFIG.SESSION_ROUNDS) {
-      session.done = true;
-      return null;
-    }
-    session.roundIndex = session.rounds.length + 1;
-    return beginRound(session);
-  }
-
-  /* جمع کل نشست — دوره‌های بسته‌شده به‌علاوهٔ پیشرفت زندهٔ دورِ باز */
   function sessionTotals(session) {
-    var correct = 0;
-    var wrong = 0;
-    var score = 0;
-    var i;
-    for (i = 0; i < session.rounds.length; i++) {
-      correct += session.rounds[i].correct;
-      wrong += session.rounds[i].wrong;
-      score += session.rounds[i].score;
-    }
-    if (session.currentRound !== null) {
-      correct += session.currentRound.correct;
-      wrong += session.currentRound.wrong;
-      score += session.currentRound.score;
-    }
-    return { correct: correct, wrong: wrong, score: score, trains: correct + wrong };
+    return {
+      correct: session ? session.correct : 0,
+      wrong: session ? session.wrong : 0,
+      score: session ? session.score : 0,
+      trains: session ? session.resolved : 0
+    };
   }
 
   /* جای فعلی قطار روی صحنه — پیمایش پاره‌ها با شمار تیک؛ برای لایهٔ نمایش */
@@ -479,9 +436,9 @@
   /* بارنامهٔ نتیجه — دقیقاً هم‌شکل pinball-core با سنجه‌های tt_* این بازی */
   function buildPayload(input) {
     var data = input || {};
-    var correct = clampInt(data.correct, 0, CLINICAL_CONFIG.METRICS_MAX);
-    var wrong = clampInt(data.wrong, 0, CLINICAL_CONFIG.METRICS_MAX);
-    var trains = clampInt(correct + wrong, 1, CLINICAL_CONFIG.METRICS_MAX);
+    var correct = clampInt(data.correct, 0, UPSTREAM_CONFIG.METRICS_MAX);
+    var wrong = clampInt(data.wrong, 0, UPSTREAM_CONFIG.METRICS_MAX);
+    var trains = clampInt(correct + wrong, 1, UPSTREAM_CONFIG.METRICS_MAX);
     var accuracy = trains > 0 ? correct / trains : 0;
     accuracy = Math.round(accuracy * 10000) / 10000;
     if (accuracy < 0) {
@@ -490,7 +447,7 @@
     if (accuracy > 1) {
       accuracy = 1;
     }
-    var score = clampInt(data.score, 0, 100000);
+    var score = clampInt(data.score, 0, UPSTREAM_CONFIG.SCORE_CAP);
     return {
       schema_version: 1,
       game_slug: 'train-of-thoughts-fa',
@@ -509,22 +466,22 @@
   }
 
   var TrainCore = {
-    CLINICAL_CONFIG: CLINICAL_CONFIG,
-    DELIVERABLE_KINDS: DELIVERABLE_KINDS,
+    UPSTREAM_CONFIG: UPSTREAM_CONFIG,
     RAILS: RAILS,
     SWITCHES: SWITCHES,
     LAYOUT: LAYOUT,
     mulberry32: mulberry32,
     newSeed: newSeed,
-    trainsForRound: trainsForRound,
-    spawnIntervalForRound: spawnIntervalForRound,
+    clampDifficulty: clampDifficulty,
+    tickMsFor: tickMsFor,
+    spawnDelayMs: spawnDelayMs,
+    spawnTickOf: spawnTickOf,
+    buildKindQueue: buildKindQueue,
     createSession: createSession,
-    beginRound: beginRound,
     spawnTrain: spawnTrain,
     tick: tick,
     toggleSwitch: toggleSwitch,
-    isRoundOver: isRoundOver,
-    advanceRound: advanceRound,
+    isSessionOver: isSessionOver,
     sessionTotals: sessionTotals,
     trainPosition: trainPosition,
     clampInt: clampInt,

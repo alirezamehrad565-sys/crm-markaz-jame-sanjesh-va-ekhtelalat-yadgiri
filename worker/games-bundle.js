@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.147";
+var APP_VERSION = "1.27.148";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -24213,7 +24213,7 @@ var SESSION_ARCADE_GAMES = [
   /* موج ۱.۲۷.۱۴۷ — «قطار افکار»؛ پورت وفادار Train of Thoughts (MNaguib2611) با منطق خالص
      train-core.js؛ توجه تقسیم‌شده با هدایت هم‌زمان چند قطار به ایستگاه هم‌رنگ؛
      نتیجه از پل استاندارد arcade به arcade_results. */
-  { slug: "train-of-thoughts-fa", titleFa: "\u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631" },
+  { slug: "train-of-thoughts-fa", titleFa: "\u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631: \u0645\u0633\u06CC\u0631\u06AF\u0631\u062F\u0627\u0646" },
   /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: "sd-glance-fa", titleFa: "\u06CC\u06A9 \u0646\u06AF\u0627\u0647" },
@@ -30942,10 +30942,10 @@ var ArcadeResultMetricsSchema = external_exports.object({
   pb_score: external_exports.number().int().min(0).max(1e5),
   pb_best_size: external_exports.number().int().min(3).max(12),
   pb_best_bumpers: external_exports.number().int().min(2).max(60),
-  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۷) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
-  tt_correct: external_exports.number().int().min(0).max(40),
-  tt_wrong: external_exports.number().int().min(0).max(40),
-  tt_trains: external_exports.number().int().min(1).max(40),
+  // قطار افکار (train-of-thoughts-fa، موج ۱.۲۷.۱۴۸ — جریان ۵۰ قطارهٔ منبع) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  tt_correct: external_exports.number().int().min(0).max(50),
+  tt_wrong: external_exports.number().int().min(0).max(50),
+  tt_trains: external_exports.number().int().min(1).max(50),
   tt_accuracy: external_exports.number().min(0).max(1),
   tt_score: external_exports.number().int().min(0).max(1e5),
   // نگهبان توجه (vigilance-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه

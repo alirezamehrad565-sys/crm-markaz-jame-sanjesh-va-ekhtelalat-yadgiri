@@ -4,10 +4,11 @@ import { describe, test, expect } from 'vitest';
 import { ArcadeResultReportSchema, TrainOfThoughtsCompletedMetricKeys } from '../domain/games/arcade-schema';
 import { SESSION_ARCADE_GAMES } from '../domain/games/types';
 
-/* آزمون معیار «قطار افکار» — پورت بالینی Train of Thoughts
+/* آزمون معیار «قطار افکار: مسیرگردان» — پورت وفادار به مکانیک Train of Thoughts (موج ۱۴۸)
    الگو همان arcade-pinball-criterion.test.ts است: هسته با مسیر نسبی خوانده و در
-   محیط Node اجرا می‌شود. بلوک «بارنامه و اسکما — سیم‌کشی فاز B» همان سیم‌کشی
-   اسکما/whitelist جلسه است که در فاز B افزوده شد. */
+   محیط Node اجرا می‌شود. این نسخه پین‌های عین منبع را بازمی‌گرداند: جریان ۵۰ قطاره،
+   هر هفت kind (شامل دوتای «بی‌ایستگاه» منبع)، زمان‌بندی تولید ۱۰۰۰۰÷دشواری،
+   منوی دشواری ۳۰÷دشواری و پایان طبیعی بدون «دور بعد». */
 
 const ROOT = join(__dirname, '../..');
 const coreJs = readFileSync(join(ROOT, 'public/arcade/train-of-thoughts-fa/js/train-core.js'), 'utf8');
@@ -36,10 +37,10 @@ type CoreTrain = {
   correct: boolean | null;
   legs: Array<{ x0: number; y0: number; x1: number; y1: number; ticks: number }>;
 };
-type CoreRound = {
-  index: number;
-  trainsTotal: number;
-  spawnIntervalMs: number;
+type CoreSession = {
+  seed: string | number;
+  difficulty: number;
+  tickMs: number;
   kindQueue: number[];
   trains: CoreTrain[];
   spawned: number;
@@ -47,16 +48,9 @@ type CoreRound = {
   correct: number;
   wrong: number;
   score: number;
-  over: boolean;
-  switches: CoreSwitch[];
-};
-type CoreSession = {
-  seed: string | number;
-  kindPlan: number[][];
-  roundIndex: number;
-  rounds: Array<{ index: number; correct: number; wrong: number; score: number; trains: number }>;
-  currentRound: CoreRound | null;
+  tickCount: number;
   done: boolean;
+  switches: CoreSwitch[];
 };
 type Payload = {
   schema_version: number;
@@ -69,16 +63,18 @@ type Payload = {
 };
 
 type TrainCoreApi = {
-  CLINICAL_CONFIG: {
-    SESSION_ROUNDS: number;
-    BASE_TRAINS: number;
-    TICK_MS: number;
+  UPSTREAM_CONFIG: {
+    TICK_BASE_MS: number;
+    TOTAL_TRAINS: number;
     SPAWN_BASE_MS: number;
-    SPAWN_STEP_MS: number;
-    SPAWN_MIN_MS: number;
     SCORE_PER_CORRECT: number;
+    TURN_TICKS: number;
+    SWITCH_DIAGONAL_TICKS: number;
+    SWITCH_STRAIGHT_TICKS: number;
+    KIND_COUNT: number;
+    METRICS_MAX: number;
+    SCORE_CAP: number;
   };
-  DELIVERABLE_KINDS: number[];
   RAILS: RailRow[];
   SWITCHES: SwitchRow[];
   LAYOUT: {
@@ -91,15 +87,16 @@ type TrainCoreApi = {
   };
   mulberry32: (seed: string | number) => () => number;
   newSeed: () => string;
-  trainsForRound: (roundIndex: number) => number;
-  spawnIntervalForRound: (roundIndex: number) => number;
-  createSession: (options: { seed?: string | number } | undefined) => CoreSession;
-  beginRound: (session: CoreSession) => CoreRound;
-  spawnTrain: (round: CoreRound, kind: number) => CoreTrain;
-  tick: (round: CoreRound) => void;
-  toggleSwitch: (round: CoreRound, index: number) => boolean;
-  isRoundOver: (round: CoreRound) => boolean;
-  advanceRound: (session: CoreSession) => CoreRound | null;
+  clampDifficulty: (value: number) => number;
+  tickMsFor: (difficulty: number) => number;
+  spawnDelayMs: (difficulty: number, index: number) => number;
+  spawnTickOf: (index: number) => number;
+  buildKindQueue: (seed: string | number) => number[];
+  createSession: (options: { seed?: string | number; difficulty?: number } | undefined) => CoreSession;
+  spawnTrain: (session: CoreSession, kind?: number) => CoreTrain;
+  tick: (session: CoreSession) => void;
+  toggleSwitch: (session: CoreSession, index: number) => boolean;
+  isSessionOver: (session: CoreSession) => boolean;
   sessionTotals: (session: CoreSession) => { correct: number; wrong: number; score: number; trains: number };
   trainPosition: (train: CoreTrain) => { x: number; y: number; dir: number };
   clampInt: (value: number, min: number, max: number) => number;
@@ -124,28 +121,26 @@ const loadCore = (): TrainCoreApi => {
 
 const core = loadCore();
 
-/* اجرای یک برنامهٔ مسیریابی: همهٔ تعویض کلیدها پیش از حرکت قطارها (t=0) زده می‌شود؛
-   در آن لحظه هیچ قطاری روی کلید نیست و همهٔ کلیدها آزادند. با شمار قطار دلخواه —
-   همهٔ قطارهای هم‌زمان همان مسیر مشترک را می‌روند. */
-function runDeliveryProgram(kind: number, toggles: number[], seed: string | number, count = 1) {
+/* اجرای یک برنامهٔ مسیریابی عین منبع: هر ۵۰ قطارِ نشست هم‌kind ساخته می‌شوند (همان
+   سبک GameInitializer که همهٔ قطارها را از پیش می‌سازد)، کلیدها پیش از حرکت (t=0
+   که هیچ قطاری روی کلید نیست) زده می‌شوند و تیک تا حل‌شدن همه ادامه می‌یابد. */
+function runDeliveryProgram(kind: number, toggles: number[], seed: string | number) {
   const session = core.createSession({ seed });
-  const round = core.beginRound(session);
-  for (const index of toggles) {
-    expect(core.toggleSwitch(round, index)).toBe(true);
+  for (let i = 0; i < core.UPSTREAM_CONFIG.TOTAL_TRAINS; i++) {
+    core.spawnTrain(session, kind);
   }
-  const trains: CoreTrain[] = [];
-  for (let i = 0; i < count; i++) {
-    trains.push(core.spawnTrain(round, kind));
+  for (const index of toggles) {
+    expect(core.toggleSwitch(session, index)).toBe(true);
   }
   let guard = 0;
-  while (trains.some((t) => t.state !== 'done') && guard < 4000) {
-    core.tick(round);
+  while (!core.isSessionOver(session) && guard < 4000) {
+    core.tick(session);
     guard += 1;
   }
-  return { session, round, trains, guard };
+  return { session, guard };
 }
 
-describe('قطار افکار — هستهٔ خالص (پورت Train of Thoughts)', () => {
+describe('قطار افکار: مسیرگردان — هستهٔ خالص (پورت وفادار Train of Thoughts)', () => {
   test('بازتاب عینی نمودار ریل‌ها از GameInitializer.js منبع (nextId، nextType، direction)', () => {
     /* [nextId, nextType, direction] — کپی عدد‌به‌عدد از منبع؛ چهار ریل آخر پیچ‌اند */
     const expected: Array<[number, number, number]> = [
@@ -189,41 +184,53 @@ describe('قطار افکار — هستهٔ خالص (پورت Train of Thought
     }
   });
 
-  test('اصلاح بالینی: تنها kindهای قابل‌تحویل ساخته می‌شوند و ایستگاه‌های kind ۲ و ۳ ترسیم نمی‌شوند', () => {
-    expect(core.DELIVERABLE_KINDS).toEqual([1, 4, 5, 6, 7]);
-    /* هر kind دقیقاً یک ایستگاه هم‌رنگ دارد؛ kind ایستگاه = railId + 1 */
-    for (const kind of core.DELIVERABLE_KINDS) {
-      const station = core.LAYOUT.stations.find((st) => st.kind === kind);
-      expect(station).toBeDefined();
-      expect(station && station.drawn).toBe(true);
-    }
+  test('وفاداری به منبع: جریان ۵۰ قطاره و هر هفت ایستگاه ترسیم می‌شوند — بدون پالایش بالینی kindها', () => {
+    expect(core.UPSTREAM_CONFIG.TOTAL_TRAINS).toBe(50);
+    expect(core.UPSTREAM_CONFIG.KIND_COUNT).toBe(7);
+    expect(core.UPSTREAM_CONFIG.SCORE_PER_CORRECT).toBe(100);
+    expect(core.UPSTREAM_CONFIG.TICK_BASE_MS).toBe(30);
+    expect(core.UPSTREAM_CONFIG.SPAWN_BASE_MS).toBe(10000);
+    /* هر هفت kind ایستگاه هم‌رنگ ترسیم‌شده دارند — عین index.html منبع (station1 تا station7) */
+    expect(core.LAYOUT.stations).toHaveLength(7);
     for (const st of core.LAYOUT.stations) {
-      if (st.kind === 2 || st.kind === 3) {
-        expect(st.drawn).toBe(false);
-      } else {
-        expect(st.drawn).toBe(true);
-      }
+      expect(st.drawn).toBe(true);
     }
   });
 
-  test('قطعیت RNG: بذر یکسان توالی kind هر چهار دور را یکسان می‌دهد و بذر دیگر تفاوت می‌کند', () => {
-    const a = core.createSession({ seed: 42 });
-    const b = core.createSession({ seed: 42 });
-    expect(JSON.stringify(a.kindPlan)).toBe(JSON.stringify(b.kindPlan));
+  test('قطعیت RNG: بذر یکسان توالی kind هر ۵۰ قطار را یکسان می‌دهد و بذر دیگر تفاوت می‌کند', () => {
+    const a = core.buildKindQueue(42);
+    const b = core.buildKindQueue(42);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(core.buildKindQueue(43)).not.toEqual(a);
 
-    const other = core.createSession({ seed: 43 });
-    expect(JSON.stringify(other.kindPlan)).not.toBe(JSON.stringify(a.kindPlan));
-
-    /* شکل نردبان: طول هر دور ۵، ۶، ۷، ۸ و همهٔ kindها از فهرست قابل‌تحویل */
-    expect(a.kindPlan.map((kinds) => kinds.length)).toEqual([5, 6, 7, 8]);
-    for (const kinds of a.kindPlan) {
-      for (const kind of kinds) {
-        expect(core.DELIVERABLE_KINDS).toContain(kind);
-      }
+    expect(a).toHaveLength(50);
+    for (const kind of a) {
+      expect(kind).toBeGreaterThanOrEqual(1);
+      expect(kind).toBeLessThanOrEqual(7);
     }
+    /* پین طلایی — عین فرمول منبع Math.floor(rng * 7) + 1 روی بذر ۴۲ */
+    expect(a.slice(0, 8)).toEqual([2, 7, 4, 5, 2, 1, 2, 6]);
+    expect(core.buildKindQueue('GOLD').slice(0, 12)).toEqual([1, 7, 2, 4, 1, 2, 1, 4, 7, 5, 4, 3]);
   });
 
-  test('مسیرآزمایی هر kind به ایستگاه هم‌رنگ خودش — درست، ۱۰۰ امتیاز، حل‌شدن تنها یک‌بار', () => {
+  test('زمان‌بندی عین منبع: تیک ۳۰÷دشواری، تأخیر تولید ۱۰۰۰۰÷دشواری و تقویم تیک مستقل از دشواری', () => {
+    /* عین setDifficulty.js: speed = ۳۰ ÷ دشواری */
+    expect(core.tickMsFor(1)).toBe(30);
+    expect(core.tickMsFor(2)).toBe(15);
+    expect(core.tickMsFor(3)).toBe(10);
+    expect(core.clampDifficulty(0)).toBe(1);
+    expect(core.clampDifficulty(9)).toBe(3);
+    /* عین GameInitializer.js: «(۱۰۰۰۰ ÷ (۳۰ ÷ speed)) × j» = (۱۰۰۰۰ ÷ دشواری) × j میلی‌ثانیه */
+    expect(core.spawnDelayMs(1, 0)).toBe(0);
+    expect(core.spawnDelayMs(1, 1)).toBe(10000);
+    expect(core.spawnDelayMs(1, 2)).toBe(20000);
+    expect(core.spawnDelayMs(2, 1)).toBe(5000);
+    expect(core.spawnDelayMs(3, 1)).toBeCloseTo(3333.333, 2);
+    /* بر حسب تیک دشواری حذف می‌شود: ۳۳۳٫۳۳ × j — همهٔ سرعت‌ها یک تقویم دارند */
+    expect([0, 1, 2, 3, 4].map(core.spawnTickOf)).toEqual([0, 333, 667, 1000, 1333]);
+  });
+
+  test('مسیرآزمایی هر kind رس‌ناپذیر به ایستگاه‌های دیگر kindها — درست، ۱۰۰ امتیاز برای هر قطار', () => {
     /* برنامهٔ تعویض کلیدها (اندیس کلیدها) از حالت آغازین منبع، با شرح مسیر هر kind:
 
        kind 1 (بدون هیچ تعویضی): r0 پایین، s0 با state ۰ مورب، r2 راست، پیچ r17 راست،
@@ -246,24 +253,22 @@ describe('قطار افکار — هستهٔ خالص (پورت Train of Thought
       { kind: 7, toggles: [0] }
     ];
     for (const program of programs) {
-      /* دور کامل با همهٔ قطارهای هم‌kind؛ همه یک مسیر را می‌روند و دور تمام می‌شود */
-      const result = runDeliveryProgram(program.kind, program.toggles, 'ROUTE-' + program.kind, 5);
-      for (const train of result.trains) {
+      const result = runDeliveryProgram(program.kind, program.toggles, 'ROUTE-' + program.kind);
+      expect(result.session.done).toBe(true);
+      expect(result.session.correct).toBe(50);
+      expect(result.session.wrong).toBe(0);
+      expect(result.session.score).toBe(5000);
+      expect(result.session.resolved).toBe(50);
+      for (const train of result.session.trains) {
         expect(train.state).toBe('done');
         expect(train.correct).toBe(true);
       }
-      expect(result.round.correct).toBe(5);
-      expect(result.round.wrong).toBe(0);
-      expect(result.round.score).toBe(500);
-      expect(result.round.resolved).toBe(5);
-      expect(result.round.over).toBe(true);
-      expect(core.isRoundOver(result.round)).toBe(true);
       /* پس از حل‌شدن، تیک‌های اضافه هیچ چیز را دوبرابر نمی‌کنند */
       for (let i = 0; i < 60; i++) {
-        core.tick(result.round);
+        core.tick(result.session);
       }
-      expect(result.round.resolved).toBe(5);
-      expect(result.round.score).toBe(500);
+      expect(result.session.resolved).toBe(50);
+      expect(result.session.score).toBe(5000);
     }
   });
 
@@ -271,78 +276,106 @@ describe('قطار افکار — هستهٔ خالص (پورت Train of Thought
     /* s2 تعویض می‌شود تا به r7 و سپس s3 برود؛ s3 با state ۱ پیش‌فرض به r9 و ایستگاه
        railId 1 یعنی kind 2 می‌رود. قطار kind 1 هم‌خوان نیست: خطا، بدون امتیاز. */
     const result = runDeliveryProgram(1, [2], 'WRONG-ROUTE');
-    expect(result.trains[0].state).toBe('done');
-    expect(result.trains[0].correct).toBe(false);
-    expect(result.round.wrong).toBe(1);
-    expect(result.round.correct).toBe(0);
-    expect(result.round.score).toBe(0);
-    expect(result.round.resolved).toBe(1);
-    /* دور با تنها یکی از پنج قطار حل‌شده هنوز تمام نشده است */
-    expect(result.round.over).toBe(false);
-    expect(core.isRoundOver(result.round)).toBe(false);
+    expect(result.session.done).toBe(true);
+    expect(result.session.wrong).toBe(50);
+    expect(result.session.correct).toBe(0);
+    expect(result.session.score).toBe(0);
+    expect(result.session.resolved).toBe(50);
+    expect(result.session.trains[0].correct).toBe(false);
+  });
+
+  test('kindهای ۲ و ۳ عین منبع «شورِ بی‌ایستگاه»ند: حل می‌شوند اما هرگز درست نمره نمی‌گیرند', () => {
+    /* در گراف منبع ایستگاه kind ۲ و ۳ تنها از کلید s3 می‌آیند و s3 از هیچ رال
+       رسیدنی نیست؛ پس قطار این دو رنگ در بهترین حالت به ایستگاهی ناهم‌رنگ می‌رسد.
+       مسیر پیش‌فرض همه را به ایستگاه kind 1 می‌برد: خطا، بدون امتیاز، اما حل‌شده. */
+    for (const deadKind of [2, 3]) {
+      const result = runDeliveryProgram(deadKind, [], 'DEAD-' + deadKind);
+      expect(result.session.done).toBe(true);
+      expect(result.session.resolved).toBe(50);
+      expect(result.session.correct).toBe(0);
+      expect(result.session.score).toBe(0);
+      for (const train of result.session.trains) {
+        expect(train.correct).toBe(false);
+      }
+    }
   });
 
   test('قفل کلید: هنگام حضور قطار لمس بی‌اثر است و پس از خروج قطار دوباره کار می‌کند', () => {
     const session = core.createSession({ seed: 'LOCK' });
-    const round = core.beginRound(session);
-    core.spawnTrain(round, 1);
+    core.spawnTrain(session, 1);
     /* ۱۵۰ تیک روی r0 و تیک ۱۵۱م ورود به کلید ۰ است */
     for (let i = 0; i < 151; i++) {
-      core.tick(round);
+      core.tick(session);
     }
-    expect(round.trains[0].railType).toBe(1);
-    expect(round.switches[0].locked).toBe(true);
-    expect(core.toggleSwitch(round, 0)).toBe(false);
-    expect(round.switches[0].nextId).toBe(2);
-    expect(round.switches[0].firstNextId).toBe(16);
-    expect(round.switches[0].state).toBe(0);
+    expect(session.trains[0].railType).toBe(1);
+    expect(session.switches[0].locked).toBe(true);
+    expect(core.toggleSwitch(session, 0)).toBe(false);
+    expect(session.switches[0].nextId).toBe(2);
+    expect(session.switches[0].firstNextId).toBe(16);
+    expect(session.switches[0].state).toBe(0);
     /* ورود به کلید در تیک ۱۵۱م و خروج در تیک ۱۹۷م: ۱۵۰ تیک r0، سپس تیک گذار،
        سپس ۴۵ تیک مورب، سپس تیک گذارِ خروج */
     for (let i = 0; i < 46; i++) {
-      core.tick(round);
+      core.tick(session);
     }
-    expect(round.trains[0].railType).toBe(0);
-    expect(round.trains[0].railId).toBe(2);
-    expect(round.switches[0].locked).toBe(false);
-    expect(core.toggleSwitch(round, 0)).toBe(true);
-    expect(round.switches[0].nextId).toBe(16);
-    expect(round.switches[0].firstNextId).toBe(2);
-    expect(round.switches[0].state).toBe(1);
+    expect(session.trains[0].railType).toBe(0);
+    expect(session.trains[0].railId).toBe(2);
+    expect(session.switches[0].locked).toBe(false);
+    expect(core.toggleSwitch(session, 0)).toBe(true);
+    expect(session.switches[0].nextId).toBe(16);
+    expect(session.switches[0].firstNextId).toBe(2);
+    expect(session.switches[0].state).toBe(1);
   });
 
-  test('نردبان خودپایه: ۵ تا ۸ قطار، فاصلهٔ تولید ۹۰۰۰ تا ۶۹۰۰ و پایان نشست فقط پس از دور ۴', () => {
-    expect(core.CLINICAL_CONFIG.SESSION_ROUNDS).toBe(4);
-    expect(core.CLINICAL_CONFIG.TICK_MS).toBe(30);
-    expect(core.trainsForRound(1)).toBe(5);
-    expect(core.trainsForRound(2)).toBe(6);
-    expect(core.trainsForRound(3)).toBe(7);
-    expect(core.trainsForRound(4)).toBe(8);
-    expect(core.spawnIntervalForRound(1)).toBe(9000);
-    expect(core.spawnIntervalForRound(2)).toBe(8300);
-    expect(core.spawnIntervalForRound(3)).toBe(7600);
-    expect(core.spawnIntervalForRound(4)).toBe(6900);
-    /* کف خودپایه: هیچ دورِ فرضی تنگ‌تر از ۴۵۰۰ نمی‌شود */
-    expect(core.spawnIntervalForRound(9)).toBe(4500);
-
-    const session = core.createSession({ seed: 'LADDER' });
-    let round: CoreRound | null = core.beginRound(session);
-    expect(round && round.index).toBe(1);
-    expect(session.done).toBe(false);
-    for (let r = 2; r <= 4; r++) {
-      round = core.advanceRound(session);
-      expect(round).not.toBeNull();
-      expect(round && round.index).toBe(r);
-      expect(session.done).toBe(false);
+  test('تولید زمان‌بندی‌شده: قطارها در تیک‌های ۳۳۳٫۳۳×j بیرون می‌آیند و توالی kind از بذر است', () => {
+    const session = core.createSession({ seed: 'SCHED', difficulty: 3 });
+    expect(session.tickMs).toBe(10);
+    expect(session.spawned).toBe(0);
+    /* تا پیش از تیک ۳۳۳ هیچ قطار دومي نیست */
+    for (let i = 0; i < 332; i++) {
+      core.tick(session);
     }
-    expect(core.advanceRound(session)).toBeNull();
-    expect(session.done).toBe(true);
-    expect(session.rounds).toHaveLength(4);
+    expect(session.spawned).toBe(1);
+    core.tick(session);
+    expect(session.spawned).toBe(2);
+    /* ادامهٔ بازی تا پایان طبیعی — عین منبع بدون «دور بعد» */
+    let guard = 0;
+    while (!core.isSessionOver(session) && guard < 18000) {
+      core.tick(session);
+      guard += 1;
+    }
+    expect(core.isSessionOver(session)).toBe(true);
+    expect(session.spawned).toBe(50);
+    expect(session.resolved).toBe(50);
+    const queue = core.buildKindQueue('SCHED');
+    expect(session.trains.map((t) => t.kind)).toEqual(queue);
+    expect(session.score).toBe(session.correct * core.UPSTREAM_CONFIG.SCORE_PER_CORRECT);
+    expect(session.correct + session.wrong).toBe(50);
+    expect(guard).toBeLessThan(18000);
+  });
+
+  test('پایان طبیعی نشست کامل در دشواری‌های سه‌گانه — هر سه یک جمع‌بندی معتبر می‌دهند', () => {
+    for (const difficulty of [1, 2, 3]) {
+      const session = core.createSession({ seed: 'FULL-' + difficulty, difficulty });
+      let guard = 0;
+      while (!core.isSessionOver(session) && guard < 17500) {
+        core.tick(session);
+        guard += 1;
+      }
+      expect(core.isSessionOver(session)).toBe(true);
+      expect(session.resolved).toBe(50);
+      expect(session.correct + session.wrong).toBe(50);
+      expect(session.score).toBe(session.correct * 100);
+      /* کل بازی آسان حدود ۱۶٬۷۰۰ تیک ۳۰ms و سخت همان تعداد تیک ۱۰ms است */
+      expect(session.tickCount).toBeGreaterThan(16000);
+      expect(session.tickCount).toBeLessThan(17500);
+    }
   });
 });
 
 describe('بارنامهٔ نتیجه', () => {
   test('شکل و کلیدهای بارنامه دقیقاً هم‌الگوی pinball با سنجه‌های tt_* است', () => {
-    const payload = core.buildPayload({ correct: 18, wrong: 8, score: 1800, levelIndex: 4, ageYears: 8 });
+    const payload = core.buildPayload({ correct: 30, wrong: 20, score: 3000, levelIndex: 3, ageYears: 8 });
     expect(Object.keys(payload).sort()).toEqual(
       ['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']
     );
@@ -352,14 +385,14 @@ describe('بارنامهٔ نتیجه', () => {
     expect(payload.schema_version).toBe(1);
     expect(payload.game_slug).toBe('train-of-thoughts-fa');
     expect(payload.end_state).toBe('completed');
-    expect(payload.level_index).toBe(4);
-    expect(payload.score_raw).toBe(1800);
+    expect(payload.level_index).toBe(3);
+    expect(payload.score_raw).toBe(3000);
     expect(payload.age_years).toBe(8);
-    expect(payload.metrics.tt_correct).toBe(18);
-    expect(payload.metrics.tt_wrong).toBe(8);
-    expect(payload.metrics.tt_trains).toBe(26);
-    expect(payload.metrics.tt_accuracy).toBe(0.6923); /* گردشده تا ۴ رقم اعشار */
-    expect(payload.metrics.tt_score).toBe(1800);
+    expect(payload.metrics.tt_correct).toBe(30);
+    expect(payload.metrics.tt_wrong).toBe(20);
+    expect(payload.metrics.tt_trains).toBe(50);
+    expect(payload.metrics.tt_accuracy).toBe(0.6); /* گردشده تا ۴ رقم اعشار */
+    expect(payload.metrics.tt_score).toBe(3000);
   });
 
   test('دقت تا چهار رقم اعشار گرد می‌شود و همهٔ مقادیر بیرون دامنه clamp می‌شوند', () => {
@@ -372,9 +405,9 @@ describe('بارنامهٔ نتیجه', () => {
     expect(payload.age_years).toBe(15);
 
     const big = core.buildPayload({ correct: 99, wrong: 99, score: 100000, levelIndex: 5, ageYears: 7 });
-    expect(big.metrics.tt_correct).toBe(40);
-    expect(big.metrics.tt_wrong).toBe(40);
-    expect(big.metrics.tt_trains).toBe(40);
+    expect(big.metrics.tt_correct).toBe(50);
+    expect(big.metrics.tt_wrong).toBe(50);
+    expect(big.metrics.tt_trains).toBe(50);
     expect(big.metrics.tt_accuracy).toBe(1);
 
     const empty = core.buildPayload({});
@@ -387,8 +420,8 @@ describe('بارنامهٔ نتیجه', () => {
   });
 });
 
-describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی فاز B', () => {
-  const baseInput = { correct: 18, wrong: 8, score: 1800, levelIndex: 4, ageYears: 8 };
+describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی جلسه', () => {
+  const baseInput = { correct: 30, wrong: 20, score: 3000, levelIndex: 3, ageYears: 8 };
 
   test('بارنامهٔ کامل با اسکما می‌پذیرد و کلیدهای بیگانه حذف می‌شوند — فقط tt_* می‌ماند', () => {
     const payload = { ...core.buildPayload(baseInput), duration_ms: 300000 };
@@ -399,9 +432,24 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی فاز B
     expect(Object.keys(parsed.metrics).sort()).toEqual(
       [...TrainOfThoughtsCompletedMetricKeys].sort()
     );
-    expect(parsed.metrics.tt_correct).toBe(18);
-    expect(parsed.metrics.tt_trains).toBe(26);
-    expect(parsed.metrics.tt_score).toBe(1800);
+    expect(parsed.metrics.tt_correct).toBe(30);
+    expect(parsed.metrics.tt_trains).toBe(50);
+    expect(parsed.metrics.tt_score).toBe(3000);
+  });
+
+  test('سقف سنجه‌های اسکما با جریان ۵۰ قطارهٔ منبع هم‌پوشان است', () => {
+    const full = {
+      ...core.buildPayload({ correct: 50, wrong: 0, score: 5000, levelIndex: 1, ageYears: 7 }),
+      duration_ms: 300000
+    };
+    expect(() => ArcadeResultReportSchema.parse(full)).not.toThrow();
+    const half = {
+      ...core.buildPayload({ correct: 25, wrong: 25, score: 2500, levelIndex: 2, ageYears: 9 }),
+      duration_ms: 300000
+    };
+    const parsed = ArcadeResultReportSchema.parse(half);
+    expect(parsed.metrics.tt_correct).toBe(25);
+    expect(parsed.metrics.tt_trains).toBe(50);
   });
 
   test('امتیاز خام بالای سقف ۱۰۰٬۰۰۰ و دور بیرون ۱ تا ۱۶ رد می‌شود', () => {
@@ -416,7 +464,7 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی فاز B
 
   test('پایان موفق بدون سنجهٔ اجباری رد می‌شود؛ ناتمام بدون سنجه می‌پذیرد', () => {
     const payload = core.buildPayload(baseInput);
-    const incomplete = { ...payload, duration_ms: 300000, metrics: { tt_correct: 18 } };
+    const incomplete = { ...payload, duration_ms: 300000, metrics: { tt_correct: 30 } };
     expect(() => ArcadeResultReportSchema.parse(incomplete)).toThrow();
     const abandoned = {
       ...payload,
@@ -430,32 +478,48 @@ describe('بارنامهٔ نتیجه و اسکما — سیم‌کشی فاز B
   });
 });
 
-describe('جاروب بذرها — تحویل همیشه ممکن و حل‌شدن تنها یک‌بار', () => {
-  test('۳۰۰ بذر: نخستین قطار هر بذر با برنامهٔ خود به ایستگاه هم‌رنگ می‌رسد و بدون خطا حل می‌شود', () => {
-    /* همان برنامهٔ مسیریابی آزمون kindها؛ هر بذر توالی kind تازه‌ای می‌دهد اما
-       نخستین kind هر دور اول همیشه از فهرست قابل‌تحویل است و برنامه‌اش هست */
+describe('جاروب بذرها — معناشناسی عین منبع برای هر هفت kind', () => {
+  test('۳۰۰ بذر: kindهای رس‌نا درست می‌رسند و kindهای بی‌ایستگاه منبع همیشه خطا می‌گیرند', () => {
+    /* برنامهٔ مسیریابی هر kind رس‌نا؛ kindهای ۲ و ۳ در منبع ایستگاه هم‌رنگ ندارند
+       و مسیر پیش‌فرض آن‌ها را به ایستگاه kind 1 می‌برد — حل‌شده اما نادرست. */
     const programs: Record<number, number[]> = {
       1: [],
+      2: [],
+      3: [],
       4: [0, 1],
       5: [0, 1, 4],
       6: [0, 1, 4, 5],
       7: [0]
     };
+    const deliverable = new Set([1, 4, 5, 6, 7]);
     for (let s = 0; s < 300; s++) {
-      const session = core.createSession({ seed: 'SWEEP-' + s });
-      const round = core.beginRound(session);
-      const kind = round.kindQueue[0];
-      expect(core.DELIVERABLE_KINDS).toContain(kind);
-      const result = runDeliveryProgram(kind, programs[kind], 'SWEEP-' + s);
-      expect(result.trains[0].state).toBe('done');
-      expect(result.trains[0].correct).toBe(true);
-      expect(result.round.resolved).toBe(1);
-      expect(result.round.correct).toBe(1);
-      expect(result.round.wrong).toBe(0);
-      expect(result.round.score).toBe(100);
-      expect(result.guard).toBeLessThan(4000);
+      const seed = 'SWEEP-' + s;
+      const queue = core.buildKindQueue(seed);
+      const kind = queue[0];
+      const session = core.createSession({ seed });
+      for (let i = 0; i < core.UPSTREAM_CONFIG.TOTAL_TRAINS; i++) {
+        core.spawnTrain(session, kind);
+      }
+      for (const index of programs[kind]) {
+        core.toggleSwitch(session, index);
+      }
+      let guard = 0;
+      while (!core.isSessionOver(session) && guard < 4000) {
+        core.tick(session);
+        guard += 1;
+      }
+      expect(session.done).toBe(true);
+      expect(session.resolved).toBe(50);
+      if (deliverable.has(kind)) {
+        expect(session.correct).toBe(50);
+        expect(session.score).toBe(5000);
+      } else {
+        expect(session.correct).toBe(0);
+        expect(session.score).toBe(0);
+      }
+      expect(guard).toBeLessThan(4000);
       /* جای قطار روی صحنه همیشه داخل قاب می‌ماند */
-      const pos = core.trainPosition(result.trains[0]);
+      const pos = core.trainPosition(session.trains[0]);
       expect(pos.x).toBeGreaterThanOrEqual(0);
       expect(pos.x).toBeLessThanOrEqual(core.LAYOUT.width);
       expect(pos.y).toBeGreaterThanOrEqual(0);
@@ -465,10 +529,10 @@ describe('جاروب بذرها — تحویل همیشه ممکن و حل‌ش�
 });
 
 describe('سیم‌کشی صفحه و پل', () => {
-  test('اسلاگ در whitelist جلسه دقیقاً یک‌بار است و عنوان فارسی دارد', () => {
+  test('اسلاگ در whitelist جلسه دقیقاً یک‌بار است و عنوان فارسی تعاملی دارد', () => {
     const rows = SESSION_ARCADE_GAMES.filter((g) => g.slug === 'train-of-thoughts-fa');
     expect(rows).toHaveLength(1);
-    expect(rows[0].titleFa).toBe('قطار افکار');
+    expect(rows[0].titleFa).toBe('قطار افکار: مسیرگردان');
   });
 
   test('صفحهٔ استاتیک بازی حاضر است و پل، پوسته و تمام‌صفحه سیم است', () => {
@@ -478,9 +542,13 @@ describe('سیم‌کشی صفحه و پل', () => {
     expect(pageHtml).toContain('/assets/arcade/sd-shell.css');
     expect(pageHtml).toContain('fullscreen-start.js');
     expect(pageHtml).toContain('lang="fa" dir="rtl"');
-    expect(pageHtml).toContain('قطار افکار — مرکز جامع سنجش');
-    expect(pageHtml).toContain('دور بعد');
+    expect(pageHtml).toContain('قطار افکار: مسیرگردان — مرکز جامع سنجش');
+    /* منوهای عین منبع: سه سرعت، دو طرح قطار، شروع و دوباره — و هیچ «دور بعد» نیست */
+    expect(pageHtml).toContain('tr-diff-group');
+    expect(pageHtml).toContain('tr-char-group');
     expect(pageHtml).toContain('دوباره');
+    expect(pageHtml).not.toContain('دور بعد');
+    expect(pageHtml).not.toContain('status-round');
   });
 
   test('لایهٔ نمایش: begin و report از پل زده می‌شود و اموجی در متن کودک نیست', () => {
@@ -496,10 +564,10 @@ describe('سیم‌کشی صفحه و پل', () => {
   test('هسته رابط ماژول دارد و در نبود window امن است', () => {
     const box: { module: { exports: unknown } } = { module: { exports: {} } };
     expect(() => new Function('module', 'window', coreJs)(box.module, undefined)).not.toThrow();
-    expect(Object.keys(box.module.exports as object).length).toBeGreaterThan(10);
+    expect(Object.keys(box.module.exports as object).length).toBeGreaterThan(15);
   });
 
-  test('گیت صفت hidden برنده — شیوه‌نامهٔ بازی محافظ [hidden] دارد (درس «دور بعد» رؤیت‌پذیر)', () => {
+  test('گیت صفت hidden برنده — شیوه‌نامهٔ بازی محافظ [hidden] دارد', () => {
     const css = readFileSync(join(ROOT, 'public/arcade/train-of-thoughts-fa/style/train.css'), 'utf8');
     expect(css).toMatch(/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
   });

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <title>قطار افکار — مرکز جامع سنجش</title>
+  <title>قطار افکار: مسیرگردان — مرکز جامع سنجش</title>
 
   <link rel="stylesheet" href="style/train.css">
   <link rel="stylesheet" href="/assets/arcade/sd-shell.css">
@@ -30,9 +30,15 @@
         </svg>
       </div>
       <p class="open-kicker">مرحلهٔ امروز</p>
-      <h2 class="open-title">قطار افکار</h2>
-      <p class="open-hint">هر قطار از انبار بیرون می‌آید و دنبال ایستگاهِ هم‌رنگِ خودش است. روی کلیدهای راه‌آهن بزن تا مسیر قطار عوض شود و قطارها به ایستگاه خودشان برسند. کسی عجله ندارد؛ هر وقت آماده بودی شروع کن.</p>
+      <h2 class="open-title">قطار افکار: مسیرگردان</h2>
+      <p class="open-hint">قطارها یکی‌یکی از انبار بیرون می‌آیند و هر بار بیشتر می‌شوند؛ مأموریت تو این است که همه را هم‌زمان راهنمایی کنی. روی کلیدهای راه‌آهن بزن تا مسیر عوض شود و هر قطار به ایستگاهِ هم‌رنگِ خودش برسد. حواست هم‌زمان به چند قطار باشد؛ برنامه‌ریزی از عجله کردن بهتر است.</p>
       <p id="intro-best" class="summary-best" hidden></p>
+      <div class="tr-menu">
+        <p class="tr-menu__label">سرعت بازی</p>
+        <div class="tr-menu__row" id="tr-diff-group" role="group" aria-label="انتخاب سرعت بازی"></div>
+        <p class="tr-menu__label">قطار تو</p>
+        <div class="tr-menu__row" id="tr-char-group" role="group" aria-label="انتخاب طرح قطار"></div>
+      </div>
       <div class="actions">
         <button type="button" class="btn primary start-btn" id="start-btn">شروع</button>
       </div>
@@ -40,16 +46,13 @@
 
     <section class="panel" id="panel-game" hidden>
       <div class="tr-status">
-        <span class="chip" id="status-round"></span>
         <span class="chip" id="status-score"></span>
         <span class="chip tr-memo" id="status-memo"></span>
+        <button type="button" class="tr-finish" id="sound-btn" aria-pressed="true">صدا: روشن</button>
         <button type="button" class="tr-finish" id="early-finish-btn">پایان و دیدن خلاصه</button>
       </div>
       <div class="tr-board-wrap" id="tr-root">
-        <svg id="tr-board" role="img" aria-label="نقشهٔ راه‌آهن قطار افکار"></svg>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn primary" id="next-btn" hidden>دور بعد</button>
+        <svg id="tr-board" role="img" aria-label="نقشهٔ راه‌آهن قطار افکار: مسیرگردان"></svg>
       </div>
     </section>
 
