@@ -255,16 +255,6 @@ hr {
   margin: 8px auto 16px;
 }
 
-.source-note {
-  max-width: 620px;
-  margin: 0 auto 32px;
-  padding: 0 var(--pad);
-  font-size: clamp(13px, 1.8vmin, 15px);
-  line-height: 1.9;
-  color: var(--muted);
-  text-align: center;
-}
-
 @media (min-width: 700px) and (orientation: landscape) {
   .screen--card .play-card {
     width: min(680px, 100%);

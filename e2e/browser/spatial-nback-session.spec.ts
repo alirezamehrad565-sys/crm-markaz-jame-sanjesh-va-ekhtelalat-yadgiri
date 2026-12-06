@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// آزمون مرورگری «ن‌پشت فضایی» (spatial-nback-fa) — آینهٔ ساختاری tower-session.spec.ts بر مبنای
+// آزمون مرورگری «حافظهٔ مکان» (spatial-nback-fa) — آینهٔ ساختاری tower-session.spec.ts بر مبنای
 // docs/games/design/ARCADE-RECONNECT-DESIGN.fa.md (§۲ کلیدهای metrics، §۳ نقطهٔ گزارش showSummary،
 // §۵ خط نمایش، §۶-۴ دور مستقل و دور درون‌جلسه). نقطهٔ گزارش: showSummary (js/spatial-nback.js:312-328).
 // حل واقعی بلاک یک‌پشتی: خواندن خانهٔ روشن شبکهٔ ۳×۳ از DOM پس از تغییر چیپ «آزمون n از ۱۲» و
@@ -217,7 +217,7 @@ async function expectNbackSummaryPanel(frame: import('@playwright/test').Frame):
   expect(frame.locator('#summary-msg'), 'پیام گذر پس از بلاک موفق نمایان است').toBeVisible();
 }
 
-test.describe('ن‌پشت فضایی (spatial-nback-fa): دور مستقل، دور درون‌جلسه با پل نتیجه', () => {
+test.describe('حافظهٔ مکان (spatial-nback-fa): دور مستقل، دور درون‌جلسه با پل نتیجه', () => {
 
   // دور مستقل: بدون پارامتر bridge پل کاملاً خاموش است — صفر فراخوان /api/arcade و صف معلق خالی
   // و context().in_session برابر false (قرارداد §۶-۴ طراحی اتصال دوباره).
@@ -227,7 +227,7 @@ test.describe('ن‌پشت فضایی (spatial-nback-fa): دور مستقل، د
     await clearNbackStorage(page);
 
     const res = await page.goto(NB_PAGE, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ ن‌پشت فضایی').toBe(200);
+    expect(res?.status(), 'بارگذاری صفحهٔ حافظهٔ مکان').toBe(200);
     const frame = await gameFrameOf(page, 'spatial-nback-fa');
 
     await playNbackToSummary(frame);
@@ -240,11 +240,11 @@ test.describe('ن‌پشت فضایی (spatial-nback-fa): دور مستقل، د
     const bridgeContext = await frame.evaluate(() => window.ArcadeBridge ? window.ArcadeBridge.context() : null) as { in_session?: boolean } | null;
     expect(bridgeContext?.in_session, 'context().in_session در دور مستقل false است').toBe(false);
 
-    expectCleanDiagnostics(diag, 'دور مستقل ن‌پشت فضایی');
+    expectCleanDiagnostics(diag, 'دور مستقل حافظهٔ مکان');
     diag.detach();
   });
 
-  // دور درون‌جلسه با سرور واقعی — آیتم اول ن‌پشت فضایی، آیتم دوم دنبال‌رو (الگوی tower-session.spec.ts:316-475):
+  // دور درون‌جلسه با سرور واقعی — آیتم اول حافظهٔ مکان، آیتم دوم دنبال‌رو (الگوی tower-session.spec.ts:316-475):
   // دقیقاً یک POST completed در showSummary با سنجه‌های §۲ طراحی و خط خلاصهٔ §۵.
   test('دور درون‌جلسهٔ ن‌پشت — پل نتیجه: iframe با bridge و ai، حل بلاک یک‌پشتی، یک POST قراردادی و خط کامل خلاصه', async ({ page }) => {
     test.setTimeout(240_000);
@@ -280,9 +280,9 @@ test.describe('ن‌پشت فضایی (spatial-nback-fa): دور مستقل، د
     // صف دو آیتمی با دست: ن‌پشت در بلوک اصلی و دنبال‌رو در خاتمه‌کننده — نقش‌ها از ARCADE_FALLBACK
     await page.locator('.gmk-sess__slot--main .gmk-sess__add').click();
     const mainDialog = page.getByRole('dialog', { name: 'افزودن به بلوک اصلی' });
-    const mainRow = mainDialog.locator('.gmk-sess__pickrow', { hasText: 'ن‌پشت فضایی' });
+    const mainRow = mainDialog.locator('.gmk-sess__pickrow', { hasText: 'حافظهٔ مکان' });
     await expect(mainRow).toBeVisible({ timeout: 10_000 });
-    await mainRow.getByRole('button', { name: 'افزودن ن‌پشت فضایی به بلوک اصلی' }).click();
+    await mainRow.getByRole('button', { name: 'افزودن حافظهٔ مکان به بلوک اصلی' }).click();
     await mainDialog.getByRole('button', { name: 'بستن' }).click();
 
     await page.locator('.gmk-sess__slot--close .gmk-sess__add').click();
@@ -343,7 +343,7 @@ test.describe('ن‌پشت فضایی (spatial-nback-fa): دور مستقل، د
     const token = (firstSeqUrl.match(/bridge=([0-9a-f]{64})/) ?? [])[1] ?? '';
     expect(completedPost.url, `POST به مسیر توکن پل می‌رود — ${completedPost.url}`).toContain(`/api/arcade/${token}/results`);
     const payload = completedPost.requestPayload ?? {};
-    expect(payload.game_slug, 'اسلاگ بارنامه ن‌پشت فضایی است').toBe('spatial-nback-fa');
+    expect(payload.game_slug, 'اسلاگ بارنامه حافظهٔ مکان است').toBe('spatial-nback-fa');
     expect(payload.end_state, 'بارنامه completed است').toBe('completed');
     expect(payload.schema_version, 'نسخهٔ اسکیما همان ۱ است').toBe(1);
     expect(payload.level_index, 'level_index آخرین بلاک کامل‌شده = ۱').toBe(1);
@@ -379,15 +379,15 @@ test.describe('ن‌پشت فضایی (spatial-nback-fa): دور مستقل، د
     const cards = page.locator('.gmk-sess__sumcard');
     await expect(cards).toHaveCount(2);
     await expect(cards.nth(1)).toContainText('دنبال‌رو');
-    const nbCard = page.locator('.gmk-sess__sumcard', { hasText: 'ن‌پشت فضایی' }).first();
-    await expect(nbCard).toContainText('ن‌پشت فضایی — یک‌پشتی · دقت ۱۰۰ درصد');
+    const nbCard = page.locator('.gmk-sess__sumcard', { hasText: 'حافظهٔ مکان' }).first();
+    await expect(nbCard).toContainText('حافظهٔ مکان — یک‌پشتی · دقت ۱۰۰ درصد');
     const nbText = (await nbCard.innerText()).trim();
     expect(nbText, 'خط ن‌پشت با ارقام فارسی است').toMatch(/[۰-۹]/);
     expect(nbText, 'خط ن‌پشت هیچ رقم لاتین ندارد').not.toMatch(/[0-9]/);
     expect(nbText, 'خط ن‌پشت بدون بخش ستاره است (بازی بدون ستاره)').not.toContain('ستاره‌ها');
 
     expect(diag.arcadePosts, 'دقیقاً یک POST arcade در کل دور').toHaveLength(1);
-    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ ن‌پشت فضایی');
+    expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ حافظهٔ مکان');
     diag.detach();
   });
 });

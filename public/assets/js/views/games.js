@@ -12,6 +12,7 @@ import {
   REHACOM_GROUP_BY_GOAL,
   rehacomGroupOfGoal,
   ARCADE_GAMES,
+  LEGACY_ARCADE_TITLES,
   TIER_STEP_LABELS,
   ROLE_LABELS,
   ROLE_RANK,
@@ -26,7 +27,7 @@ import { session } from '../api.js';
 import { SD_EXERCISES, SD_DOMAINS } from '../sd-exercises.js';
 import { openGamePlayer, arcadePlayerSrc, sdPlayerSrc } from '../game-player.js';
 
-/* درجهٔ شواهد علمی تمرین‌های سیناپس‌دوجو (موج ۱.۲۷.۱۳۷ — سند کامل: docs/games/SCIENTIFIC-TAXONOMY.fa.md) */
+/* درجهٔ شواهد علمی تمرین‌های باشگاه ذهن (موج ۱.۲۷.۱۳۷ — سند کامل: docs/games/SCIENTIFIC-TAXONOMY.fa.md) */
 const SD_TIER_LABEL = { A: 'پایهٔ آزمون استاندارد', B: 'پارادایم شناخته‌شده', C: 'بازی الهام‌گرفته' };
 
 const MODE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
@@ -443,7 +444,28 @@ function arcadeCard(entry, band, goSession) {
   );
 }
 
+/* موج ۱.۲۷.۱۴۱ — نوار واحد فیلتر: گروه REHACOM مشترک بانک+باشگاه زیر همان کلید قدیمی gmk_sd_domain
+   (بدون مایگریشن؛ مقادیر قبلی id همان فضای جدید است — D4/D8) و درجهٔ شواهد زیر کلید تازهٔ gmk_sd_tier؛
+   مقدار نامعتبر هر دو → '' و localStorage معلول → پیش‌فرض‌ها (§۷-۸). */
 const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain';
+const SD_CLUB_TIER_KEY = 'gmk_sd_tier';
+const SD_TIER_FILTERS = ['', 'A', 'AB'];
+const SD_TIER_RANK = { A: 0, B: 1, C: 2 };
+
+function sdLoadGroup() {
+  try { const v = localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; return v && REHACOM_GROUP_BY_ID[v] ? v : ''; } catch (e) { return ''; }
+}
+function sdLoadTier() {
+  try { const v = localStorage.getItem(SD_CLUB_TIER_KEY) ?? ''; return SD_TIER_FILTERS.includes(v) ? v : ''; } catch (e) { return ''; }
+}
+const sdState = { tier: sdLoadTier() };
+
+function sdPersist(state) {
+  try {
+    localStorage.setItem(SD_CLUB_DOMAIN_KEY, state.group);
+    localStorage.setItem(SD_CLUB_TIER_KEY, sdState.tier);
+  } catch (e) { /* بی‌اهمیت */ }
+}
 
 function sdSvgNode(svgHtml, extraCls) {
   const span = document.createElement('span');
@@ -473,7 +495,11 @@ function sdCard(ex, goSession) {
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${group.cls || 'gmk-chip--d1'}`, title: group.desc },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), group.title),
-      el('span', { class: `gmk-sd-tier gmk-sd-tier--${ex.tier}`, title: `${tierLabel} — مبنای علمی: ${ex.ref}` }, `شواهد ${ex.tier}`),
+      /* موج ۱.۲۷.۱۴۱ (D10) — تول‌تیپ فقط برچسب کامل درجه؛ نشتی قدیمی «مبنای علمی: undefined» بسته شد */
+      el('span', { class: `gmk-sd-tier gmk-sd-tier--${ex.tier}`, title: tierLabel }, `شواهد ${ex.tier}`),
+      /* ages:null — مرز سنی تمرین‌های باشگاه باز است؛ باند سنی بانک روی باشگاه اثری ندارد (spec §۱-بند ۸، §۲.۴)
+         و همین چیپِ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ آن رفتار است */
+      el('span', { class: 'gmk-fact' }, icon('student', 12), 'همهٔ سنین'),
       el('span', { class: 'gmk-fact' }, icon('clock', 12), sdMinutesText(ex.minutes))
     ),
     el('div', { class: 'gmk-card__actions' },
@@ -496,44 +522,70 @@ function sdCard(ex, goSession) {
   );
 }
 
+function sdGroupedDeck(filtered, goSession) {
+  /* دکٔ باشگاه با سربرگ گروه مرکز — الگوی بانک با شناسهٔ جداشدهٔ gmk-cat-sd-<gid> (D6) تا هرگز دو عنصر
+     با id یکسان در صفحه نباشد؛ ترتیب گروه‌ها عین REHACOM_GROUPS و فقط گروه‌های غیرخالی رندر می‌شوند (§۳.۱) */
+  const byGroup = new Map();
+  for (const e of filtered) {
+    const g = REHACOM_GROUP_BY_ID[e.group] ?? REHACOM_GROUP_BY_ID.general;
+    if (!byGroup.has(g.id)) byGroup.set(g.id, { g, rows: [] });
+    byGroup.get(g.id).rows.push(e);
+  }
+  const wrap = el('div', {});
+  for (const g of REHACOM_GROUPS) {
+    const bucket = byGroup.get(g.id);
+    if (!bucket) continue;
+    /* مرتب‌سازی درون‌گروه باشگاه: درجهٔ شواهد (A→B→C) سپس نام فارسی (D7) */
+    const rows = [...bucket.rows].sort((a, b) =>
+      (SD_TIER_RANK[a.tier] - SD_TIER_RANK[b.tier]) || a.name.localeCompare(b.name, 'fa'));
+    wrap.appendChild(el('section', { class: 'gmk-group', id: `gmk-cat-sd-${g.id}` },
+      el('div', { class: 'gmk-group__head' },
+        el('span', { class: `gmk-chip ${g.cls || 'gmk-chip--d1'}` },
+          el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), g.title),
+        el('span', { class: 'gmk-group__line', 'aria-hidden': 'true' })),
+      el('div', { class: 'gmk-deck gmk-sd__deck' },
+        rows.map((e) => sdCard(e, goSession)))));
+  }
+  return wrap;
+}
+
 function sdClubSection(state, onFilter, goSession) {
   const q = (state.q || '').trim();
   const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
   const groupTitle = (id) => (REHACOM_GROUP_BY_ID[id] ?? {}).title ?? '';
-  /* گروه‌های مرکز حاضر در کاتالوگ، به ترتیب رسمی REHACOM_GROUPS */
-  const presentGroups = REHACOM_GROUPS.filter((g) => SD_EXERCISES.some((e) => e.group === g.id));
-  if (sdState.group && !presentGroups.some((g) => g.id === sdState.group)) sdState.group = '';
+  /* پالایش سه‌تایی باشگاه (§۲.۴): گروهِ مشترک بانک+باشگاه ∧ درجهٔ شواهد ∧ جست‌وجو.
+     باند سنی عمداً در این منطق حضور ندارد: ages:null همیشه سازگار می‌گذرد (spec §۱-بند ۸، §۲.۴)
+     و چیپ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ همین رفتار است. */
   const filtered = SD_EXERCISES.filter((e) => {
-    if (sdState.group && e.group !== sdState.group) return false;
+    if (state.group && e.group !== state.group) return false;
+    if (sdState.tier === 'A' && e.tier !== 'A') return false;
+    if (sdState.tier === 'AB' && e.tier === 'C') return false;
     if (!q) return true;
     const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${e.ref ?? ''}`;
     return hay.includes(q);
   });
 
-  const chips = [
-    el('button', {
-      class: 'gmk-sd-chip' + (sdState.group === '' ? ' gmk-sd-chip--on' : ''), type: 'button',
-      'aria-pressed': String(sdState.group === ''),
-      onclick: () => { sdState.group = ''; sdPersist(); onFilter(); }
-    }, 'همهٔ گروه‌های مرکز'),
-    ...presentGroups.map((g) => el('button', {
-      class: 'gmk-sd-chip' + (sdState.group === g.id ? ' gmk-sd-chip--on' : ''), type: 'button',
-      'aria-pressed': String(sdState.group === g.id),
-      title: g.desc,
-      onclick: () => { sdState.group = g.id; sdPersist(); onFilter(); }
-    }, g.title))
-  ];
+  /* چیپ‌های درجهٔ شواهد — دقیقاً جای چیپ‌های گروه قدیمی؛ دقیقاً یک چیپ فعال در هر لحظه (D5، §۲.۲) */
+  const tierChips = [
+    { v: '', label: 'همهٔ درجه‌ها' },
+    { v: 'A', label: 'فقط A' },
+    { v: 'AB', label: 'A و B' }
+  ].map((t) => el('button', {
+    class: 'gmk-sd-chip' + (sdState.tier === t.v ? ' gmk-sd-chip--on' : ''), type: 'button',
+    dataset: { tier: t.v }, 'aria-pressed': String(sdState.tier === t.v),
+    onclick: () => { sdState.tier = t.v; sdPersist(state); onFilter(); }
+  }, t.label));
 
   const count = filtered.length === SD_EXERCISES.length
     ? `${fa(SD_EXERCISES.length)} تمرین`
     : `${fa(filtered.length)} از ${fa(SD_EXERCISES.length)} تمرین`;
 
   const deck = filtered.length
-    ? el('div', { class: 'gmk-deck gmk-sd__deck' }, ...filtered.map((e) => sdCard(e, goSession)))
+    ? sdGroupedDeck(filtered, goSession)
     : emptyState({
       iconName: 'search',
-      title: 'با این فیلتر تمرینی پیدا نشد',
-      hint: 'گروه را روی «همهٔ گروه‌های مرکز» برگردانید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
+      title: 'تمرینی با این فیلتر پیدا نشد',
+      hint: 'گروه یا درجهٔ شواهد را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
     });
 
   return [
@@ -543,57 +595,55 @@ function sdClubSection(state, onFilter, goSession) {
           sdSvgNode(SD_EXERCISES.find((x) => x.id === 'memoria').svg, 'sd-fig--brand')),
         el('div', { class: 'gmk-card__titlewrap' },
           el('div', { class: 'gmk-card__title' }, 'باشگاه ذهن'),
-          el('div', { class: 'gmk-sd-card__sub' }, 'کاتالوگ کامل تمرین‌های شناختی و دوسویه — متن و فونت فارسی، بدون تغییر در خود بازی‌ها')
+          el('div', { class: 'gmk-sd-card__sub' }, 'تمرین‌های شناختی فارسی‌سازی‌شده برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.')
         )
       ),
       el('p', { class: 'gmk-card__desc' },
-        '۴۰ تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی، ن‌پشت، برج لندن و…)، دسته‌بندی‌شده در گروه‌های علمی مرکز با درجه‌بندی شواهد (A آزمون استاندارد / B پارادایم شناخته‌شده / C بازی الهام‌گرفته). از طریق جلسهٔ درمانگر برای دانش‌آموز صادر می‌شود و نتیجه‌اش در موتور ثبت نتایج و پروفایل دانش‌آموز می‌نشیند.'),
+        '۴۰ تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه علمی مرکز. هر تمرین از طریق جلسه برای کودک صادر می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» پرونده دیده می‌شود. درجهٔ شواهد: A آزمون استاندارد · B پارادایم شناخته‌شده · C بازی الهام‌گرفته.'),
       el('div', { class: 'gmk-card__actions' },
         el('button', { class: 'btn btn--primary btn--sm', type: 'button',
           'aria-label': 'اجرای باشگاه ذهن درون اپ',
           onclick: (e) => lockBtn(e.currentTarget, () => {
-            /* اپ وندور سیناپس‌دوجو هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
+            /* اپ باشگاه ذهن هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
             openGamePlayer({ title: 'باشگاه ذهن', src: '/play/sd/?embed=1&theme=dark' });
           })
         }, icon('play', 14), 'شروع باشگاه'),
-        el('a', { class: 'btn btn--soft btn--sm', href: '/play/sd/guide.html', target: '_blank', rel: 'noopener',
-          'aria-label': 'راهنمای تمرین‌های باشگاه ذهن در تب تازه' }, icon('book', 14), 'راهنمای کامل')
+        el('a', { class: 'btn btn--soft btn--sm', href: '/arcade/therapist-guide/', target: '_blank', rel: 'noopener',
+          'aria-label': 'راهنمای درمانگر در تب تازه' }, icon('book', 14), 'راهنمای درمانگر')
       )
     ),
     el('div', { class: 'gmk-sd__bar' },
-      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر گروه علمی مرکز برای تمرین‌های باشگاه ذهن' }, ...chips),
-      el('span', { class: 'gmk-toolbar__count' }, count)
+      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر درجهٔ شواهد تمرین‌های باشگاه ذهن' }, ...tierChips),
+      el('span', { class: 'gmk-sd__legend' }, 'A آزمون استاندارد · B پارادایم شناخته‌شده · C بازی الهام‌گرفته'),
+      el('span', { class: 'gmk-toolbar__count', 'data-sd-count': '', 'aria-live': 'polite' }, count)
     ),
     deck
   ];
 }
 
-function sdPersist() {
-  try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, sdState.group); } catch (e) { /* بی‌اهمیت */ }
-}
-
-const sdState = { group: (function () {
-  try { return localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; } catch (e) { return ''; }
-})() };
-
-function pkgToolbar(state, domains, ageBarEl, onFilter) {
+function pkgToolbar(state, ageBarEl, onFilter) {
   const search = el('input', {
-    class: 'input', type: 'search', placeholder: 'جست‌وجوی نام بازی…',
-    'aria-label': 'جست‌وجوی بازی', autocomplete: 'off'
+    class: 'input', type: 'search', placeholder: 'جست‌وجوی بازی یا تمرین…',
+    'aria-label': 'جست‌وجوی بازی و تمرین', autocomplete: 'off'
   });
   search.addEventListener('input', () => { state.q = search.value.trim(); onFilter(); });
 
-  const domainSel = el('select', { class: 'select', 'aria-label': 'فیلتر حوزهٔ شناختی' },
-    el('option', { value: '' }, 'همهٔ حوزه‌ها'),
-    ...domains.map((d) => el('option', { value: d }, d)));
-  domainSel.addEventListener('change', () => { state.domain = domainSel.value; onFilter(); });
+  /* سلکت گروه REHACOM — اهرم مشترک بانک + باشگاه در نوار واحد (spec §۱-بند ۸، D2/D3):
+     فهرست گزینه‌ها ثابت و کامل ۱۰ گروه است (نه دینامیک از ردیف‌های موجود) تا واژگان پایدار بماند. */
+  const groupSel = el('select', {
+    class: 'select', 'aria-label': 'فیلتر گروه علمی مرکز',
+    title: 'بانک بازی‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند'
+  },
+    el('option', { value: '' }, 'همهٔ گروه‌ها'),
+    ...REHACOM_GROUPS.map((g) => el('option', { value: g.id }, g.title)));
+  groupSel.addEventListener('change', () => { state.group = groupSel.value; sdPersist(state); onFilter(); });
 
-  const count = el('span', { class: 'gmk-toolbar__count', 'data-count': '' }, '');
+  const count = el('span', { class: 'gmk-toolbar__count', 'data-count': '', 'aria-live': 'polite' }, '');
 
   return {
     root: el('div', { class: 'gmk-toolbar' },
       el('div', { class: 'gmk-toolbar__search' }, search),
-      el('div', { class: 'gmk-toolbar__filters' }, domainSel),
+      el('div', { class: 'gmk-toolbar__filters' }, groupSel),
       ageBarEl,
       count
     ),
@@ -616,7 +666,9 @@ function ageBandBar(state, onBand) {
     }
   }
   sync();
-  return el('div', { class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی' },
+  /* چیپ‌های باند سنی فقط بانک را فیلتر می‌کنند (spec §۱-بند ۸، §۱.۱): تمرین‌های باشگاه ages:null دارند،
+     همیشه از این فیلتر می‌گذرند و در منطق پالایش باشگاه (sdClubSection) اصلاً حضور ندارند. */
+  return el('div', { class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی برای بانک بازی‌ها' },
     ...buttons);
 }
 
@@ -626,11 +678,13 @@ function bandOfState(state) {
 
 function matchesBase(entry, state, goalNames) {
   const domain = domainOfEntry(entry);
-  if (state.domain && domain.title !== state.domain) return false;
+  /* موج ۱.۲۷.۱۴۱ (D4/D9) — فیلتر گروه با شناسهٔ گروه؛ بافتار جست‌وجو با عنوان گروه هم گسترش یافته
+     تا جست‌وجوی واژگانِ گروه («حافظه»، «توجه»، …) در بانک و باشگاه رفتار یکسان داشته باشد */
+  if (state.group && domain.id !== state.group) return false;
   if (state.q) {
     const hay = entry.kind === 'arcade'
-      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''}`
-      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')}`;
+      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''} ${domain.title}`
+      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')} ${domain.title}`;
     if (!hay.includes(state.q)) return false;
   }
   return true;
@@ -723,23 +777,18 @@ async function renderPackagesTab(container, goSession) {
     return;
   }
 
-  const state = { q: '', domain: '', band: 'all', showOut: false };
+  const state = { q: '', group: sdLoadGroup(), band: 'all', showOut: false };
   const pkgEntries = packages.map((p) => ({ kind: 'pkg', pkg: p, goalNames }));
   const publishedPkgs = pkgEntries.filter((e) => e.pkg.status === 'published');
   const draftPkgs = pkgEntries.filter((e) => e.pkg.status === 'draft' || e.pkg.status === 'review');
   const entries = [
     ...publishedPkgs,
-    /* موج ۱.۲۷.۱۳۷ — تمرین‌های sd-* در بخش «باشگاه سیناپس‌دوجو» رندر می‌شوند، نه در دستهٔ اصلی */
-    /* بازی‌های بازنشسته از دستهٔ اصلی پنهان می‌شوند؛ صفحه‌ها و نتایج قدیمی دست‌نخورده می‌مانند */
+    /* موج ۱.۲۷.۱۳۷ — تمرین‌های sd-* در بخش «باشگاه ذهن» رندر می‌شوند، نه در دستهٔ اصلی */
+    /* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی از کاتالوگ حذف شدند؛ نتایج/پیش‌نویس‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند */
     ...ARCADE_GAMES.filter((g) => !g.slug.startsWith('sd-') && !g.retired).map((g) => ({ kind: 'arcade', game: g }))
   ];
-  const domains = [...new Set(entries.map((e) => domainOfEntry(e).title))]
-    .sort((a, b) => {
-      const ia = DOMAIN_ORDER.indexOf(a), ib = DOMAIN_ORDER.indexOf(b);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
   const ageBar = ageBandBar(state, apply);
-  const toolbar = pkgToolbar(state, domains, ageBar, apply);
+  const toolbar = pkgToolbar(state, ageBar, apply);
   const bandToggleWrap = el('div', { class: 'gmk-outband__wrap' });
   const pathWrap = el('div', {});
   const listWrap = el('div', {});
@@ -749,9 +798,12 @@ async function renderPackagesTab(container, goSession) {
   function resolveRef(rec) {
     if (rec.type === 'arcade') {
       const game = ARCADE_GAMES.find((x) => x.slug === rec.ref);
-      if (!game) return { present: false, groupId: null, groupTitle: '', type: rec.type, ref: rec.ref };
+      if (!game) {
+        /* موج ۱.۲۷.۱۴۱ — عنوان میراث نتایج/پیش‌نویس‌های قدیمی؛ اول نقشهٔ میراث، بعد کاتالوگ زنده */
+        return { present: false, legacyTitle: LEGACY_ARCADE_TITLES[rec.ref] ?? null, groupId: null, groupTitle: '', type: rec.type, ref: rec.ref };
+      }
       const d = REHACOM_GROUP_BY_ID[game.group] ?? FALLBACK_DOMAIN;
-      return { present: true, title: game.titleFa, groupId: d.id, groupTitle: d.title, type: rec.type, ref: rec.ref };
+      return { present: true, title: game.titleFa, sd: game.slug.startsWith('sd-'), groupId: d.id, groupTitle: d.title, type: rec.type, ref: rec.ref };
     }
     const matched = packages.filter((p) => p.status !== 'retired' && pkgMatchesKind(p, rec.ref));
     const pkg = matched.find((p) => p.status === 'published') ?? matched[0];
@@ -776,12 +828,12 @@ async function renderPackagesTab(container, goSession) {
         const res = resolveRef(rec);
         return res.present
           ? el('a', {
-              class: 'gmk-path__item', href: `#gmk-cat-${res.groupId}`,
-              onclick: (e) => { e.preventDefault(); jumpToGroup(res.groupId); }
+              class: 'gmk-path__item', href: `#gmk-cat-${res.sd ? 'sd-' : ''}${res.groupId}`,
+              onclick: (e) => { e.preventDefault(); jumpToGroup(res.groupId, res.sd); }
             }, res.title)
           : el('a', {
-              class: 'gmk-path__item gmk-path__item--norec', href: `#gmk-cat-${res.groupId}`,
-              onclick: (e) => { e.preventDefault(); jumpToGroup(res.groupId); }
+              class: 'gmk-path__item gmk-path__item--norec', href: `#gmk-cat-${res.sd ? 'sd-' : ''}${res.groupId}`,
+              onclick: (e) => { e.preventDefault(); jumpToGroup(res.groupId, res.sd); }
             }, `فعالیت هم‌نقش دیگری از دستهٔ ${res.groupTitle} را انتخاب کنید`);
       });
       return el('div', { class: `gmk-path__step ${SLOT_CLASS[s.slot]}` },
@@ -816,9 +868,14 @@ async function renderPackagesTab(container, goSession) {
     );
   }
 
-  function jumpToGroup(gid) {
+  /* پرش دوسنگره (D6/§۳.۵): اولویت با لنگرِ بخشِ مبدأ (sd → باشگاه)؛ اگر فیلتر جاری آن لنگر را حذف
+     کرده باشد، لنگرِ همان گروه در بخش دیگر هدف می‌شود */
+  function jumpToGroup(gid, preferClub) {
     if (!gid) return;
-    document.getElementById(`gmk-cat-${gid}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const bank = document.getElementById(`gmk-cat-${gid}`);
+    const club = document.getElementById(`gmk-cat-sd-${gid}`);
+    (preferClub ? (club ?? bank) : (bank ?? club))
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function placePath() {
@@ -882,7 +939,7 @@ async function renderPackagesTab(container, goSession) {
       listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'search',
         title: 'با این فیلترها بازی‌ای پیدا نشد',
-        hint: 'باند سنی را روی همهٔ سن‌ها برگردانید یا فیلترها را ساده‌تر کنید.'
+        hint: 'گروه یا باند سنی را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
       })].filter(Boolean));
       return;
     }
@@ -937,7 +994,7 @@ export async function renderGames(container) {
       el('div', {},
         el('div', { class: 'page-head__title' }, 'بازی‌ها — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
-          'بانک بازی‌ها بر پایهٔ کاتالوگ RehaCom و سلسله‌مراتب توجه — ارسال، گزارش و حالت جلسه در تب‌های بعدی.')
+          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز و درجهٔ شواهد.')
       )
     ),
     tabBar.root,

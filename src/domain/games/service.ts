@@ -6,6 +6,8 @@ import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { SESSION_ARCADE_GAMES } from './types';
+import { buildProgressReport, type ChildProgressReportPayload, type ProgressRow } from './progress';
+import { recommendGames, type ChildRecommendationPayload } from './recommender';
 import {
   computeMetricValue,
   decideValidity,
@@ -246,6 +248,16 @@ function parseJson<T>(raw: string | null | undefined, fallback: T): T {
 function mergedDose(base: { days_per_week: number; minutes: number; max_missions_per_day: number; min_weeks: number }, override: Partial<typeof base> | null): typeof base {
   const ov = override ?? {};
   return { ...base, ...Object.fromEntries(Object.entries(ov).filter(([, v]) => v !== null && v !== undefined)) } as typeof base;
+}
+
+/* موج ۱۹ — دو متد فقط-خواندنی گزارش پیشرفت و توصیه‌گر؛ امضای رسمی در GamesService (types.ts). */
+
+/** باند سنی توصیه‌گر (کلیدهای PATHWAY_SUGGEST) از سن تقریبی؛ سن نامعلوم → null. */
+function recBandOfAge(age: number | null): 'band4_6' | 'band7_12' | 'band13_15' | null {
+  if (age === null) return null;
+  if (age <= 6) return 'band4_6';
+  if (age <= 12) return 'band7_12';
+  return 'band13_15';
 }
 
 export function createGamesService(deps: GamesDeps): GamesService {
@@ -2170,6 +2182,50 @@ export function createGamesService(deps: GamesDeps): GamesService {
     );
   }
 
+
+  /* موج ۱۹ — موتور گزارش پیشرفت و توصیه‌گر: دو متد نازک فقط‌خواندنی؛ منطق در progress.ts/recommender.ts خالص است. */
+  async function arcadeRowsOfChild(childId: string): Promise<ProgressRow[]> {
+    return db.query<ProgressRow>(
+      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      [childId]
+    );
+  }
+
+  async function childProgressReport(childId: string, weeks = 12): Promise<ChildProgressReportPayload> {
+    const clean = typeof childId === 'string' ? childId.trim() : '';
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError('کودک');
+    const rows = await arcadeRowsOfChild(clean);
+    const report = buildProgressReport(rows, { weeks, now: isoOf(now()) });
+    return { child_id: clean, generated_at: isoOf(now()), ...report };
+  }
+
+  async function childRecommendations(childId: string): Promise<ChildRecommendationPayload> {
+    const clean = typeof childId === 'string' ? childId.trim() : '';
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError('کودک');
+    const age = await childAgeOf(clean);
+    const focusRows = await db.query<{ focus_key: string }>(
+      `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
+      [clean]
+    );
+    const rows = await arcadeRowsOfChild(clean);
+    const rxRows = await db.query<{ package_id: string; status: string }>(
+      `SELECT package_id, status FROM game_prescriptions WHERE child_id = ?`,
+      [clean]
+    );
+    const set = recommendGames({
+      ageYears: age,
+      band: recBandOfAge(age),
+      focusKeys: focusRows.map((r) => r.focus_key),
+      arcadeRows: rows,
+      prescriptions: rxRows.map((r) => ({ ref: r.package_id, status: r.status }))
+    });
+    return { child_id: clean, generated_at: isoOf(now()), ...set };
+  }
+
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
     const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۴ جلسه در یک خلاصه مجاز نیست');
@@ -2290,6 +2346,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     issuePreview, previewState, previewItem, previewFeedback,
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
     createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
-    arcadeResultsOfChild, arcadeResultsOfChildReport
+    arcadeResultsOfChild, arcadeResultsOfChildReport,
+    childProgressReport, childRecommendations
   };
 }

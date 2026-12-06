@@ -12,7 +12,7 @@ export const REHACOM_GROUPS = [
     title: 'سرعت پردازش',
     icon: 'zap',
     cls: 'gmk-chip--d1',
-    codes: 'Reaction Time · UFOV (موج ۱.۲۷.۱۳۷ — باشگاه ذهن)',
+    codes: 'Reaction Time · UFOV (موج ۱.۲۷.۱۳۷ — سیناپس‌دوجو)',
     desc: 'سرعت پردازش پایه و زمان واکنش ساده و انتخابی'
   },
   {
@@ -187,6 +187,16 @@ export function pkgMatchesKind(pkg, kindRef) {
   return goals.includes(kindRef);
 }
 
+/* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی حذف شدند (نسخهٔ زندهٔ پارادایم در باشگاه ذهن:
+   sd-memoria/sd-towers/sd-tangram/sd-game2048). عناوین نتایجِ قدیمیِ ثبت‌شده با همین نقشه خوانده
+   می‌شود تا خط نتایج پرونده گراسیا از بین نرود — داده‌های D1 هرگز پاک نمی‌شوند. */
+export const LEGACY_ARCADE_TITLES = {
+  '2048-fa': 'عددخانه (بازنشسته)',
+  'tangram-fa': 'تنگرام (بازنشسته)',
+  'tower-fa': 'برج برنامه‌ریزی (بازنشسته)',
+  'memory-match-fa': 'جفت‌یاب چهره‌ها (بازنشسته)'
+};
+
 export const ARCADE_GAMES = [
   {
     slug: 'alertness-fa',
@@ -225,40 +235,12 @@ export const ARCADE_GAMES = [
     minutes: { min: 5, max: 10 }
   },
   {
-    slug: 'memory-match-fa',
-    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-memoria-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
-    retired: true,
-    titleFa: 'جفت‌یاب چهره‌ها',
-    group: 'memory',
-    reha: 'GESI — حافظهٔ چهره',
-    desc: 'کارت‌ها را برگردان و جفت‌های چهرهٔ همسان را پیدا کن؛ سه سطح با جفت‌های بیشتر.',
-    source: 'JitenRajpurohit/Memory-Matching-Game (MIT)',
-    tier: null,
-    roles: ['main', 'closing'],
-    ages: { min: 4, max: 12 },
-    minutes: { min: 4, max: 8 }
-  },
-  {
     slug: 'spatial-nback-fa',
-    titleFa: 'ن‌پشت فضایی',
+    titleFa: 'حافظهٔ مکان',
     group: 'memory',
     reha: 'WOME — حافظهٔ فعال',
-    desc: 'خانهٔ درخشانِ «ن خانهٔ قبل» را به خاطر بسپار و در لحظهٔ تکرار اعلام کن؛ سطح‌ها با موفقیت بالا می‌روند.',
+    desc: 'مکانِ محرکِ چند گامِ عقب را به خاطر بسپار و هنگام تکرار اعلام کن؛ سطح‌ها با موفقیت بالا می‌روند.',
     source: 'jspsych-contrib/plugin-spatial-nback (MIT)',
-    tier: null,
-    roles: ['main'],
-    ages: { min: 7, max: 15 },
-    minutes: { min: 5, max: 10 }
-  },
-  {
-    slug: 'tower-fa',
-    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-towers-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
-    retired: true,
-    titleFa: 'برج برنامه‌ریزی',
-    group: 'executive',
-    reha: 'Planning — برج لندن',
-    desc: 'برج هدف را با کمترین حرکت ممکن بساز؛ دوازده مسأله از دو تا هفت حرکت.',
-    source: 'jspsych-contrib/plugin-tower-of-london (MIT)',
     tier: null,
     roles: ['main'],
     ages: { min: 7, max: 15 },
@@ -277,20 +259,6 @@ export const ARCADE_GAMES = [
     minutes: { min: 4, max: 8 }
   },
   {
-    slug: 'tangram-fa',
-    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-tangram-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
-    retired: true,
-    titleFa: 'تنگرام',
-    group: 'spatial',
-    reha: 'KONS — دیداری‌ساختنی',
-    desc: 'هفت قطعهٔ تنگرام را بچرخان و در جای درستشان بنشان تا سیلوئت کامل شود.',
-    source: 'jspsych-contrib/plugin-tangram-game (MIT) — پورت مفهومی',
-    tier: null,
-    roles: ['main', 'closing'],
-    ages: { min: 6, max: 12 },
-    minutes: { min: 4, max: 8 }
-  },
-  {
     slug: 'pursuit-rotor-fa',
     titleFa: 'دنبال‌رو',
     group: 'visualmotor',
@@ -302,64 +270,50 @@ export const ARCADE_GAMES = [
     ages: { min: 5, max: 12 },
     minutes: { min: 2, max: 4 }
   },
-  {
-    slug: '2048-fa',
-    /* بازنشستگی منطقی — هم‌پوشانی پارادایم با باشگاه سیناپس‌دوجو (sd-game2048-fa)؛ صفحه و نتایج قدیمی زنده می‌مانند */
-    retired: true,
-    titleFa: 'عددخانه',
-    group: 'numeric',
-    reha: 'Logical Reasoning — استدلال',
-    desc: 'کاشی‌های هم‌عدد را به هم برسان و کاشی ۲۰۴۸ را بساز؛ با کشیدن انگشت روی صفحه.',
-    source: 'gabrielecirulli/2048 (MIT) — کپی عیناً',
-    tier: null,
-    roles: ['main', 'closing'],
-    ages: { min: 8, max: 15 },
-    minutes: { min: 5, max: 10 }
-  },
-/* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
+/* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین باشگاه ذهن؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
    tier = درجهٔ شواهد علمی (A=1 پایهٔ آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
-   سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی در games.js این اسلاگ‌ها را به باشگاه واگذار می‌کند؛
-   ages نال است چون وندور مرز سنی تعریف نمی‌کند — فیلتر باند سنی این فعالیت‌ها را پنهان نمی‌کند */
-  { slug: 'sd-glance-fa', titleFa: 'یک نگاه', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-path-fa', titleFa: 'مسیر اعداد', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-reaction-fa', titleFa: 'واکنش ساده', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-reflex-fa', titleFa: 'واکنش انتخابی', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-binding-fa', titleFa: 'رنگ و شکل', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-flanker-fa', titleFa: 'آزمون فلنکر', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-gonogo-fa', titleFa: 'برو / نرو', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-msit-fa', titleFa: 'رقم فریبکار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-pilot-fa', titleFa: 'خلبان', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-radar-fa', titleFa: 'رادار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-echo-fa', titleFa: 'پژواک (شنیداری)', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-pairs-fa', titleFa: 'جفت‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-stories-fa', titleFa: 'حافظهٔ داستان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 5 } },
-  { slug: 'sd-vault-fa', titleFa: 'گنجینهٔ واژه‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-clash-fa', titleFa: 'تداخل رنگ‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-sorting-fa', titleFa: 'دسته‌بندی کارت‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-switch-fa', titleFa: 'تغییر قانون', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-matrix-fa', titleFa: 'ماتریس فضایی', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-nonogram-fa', titleFa: 'نونوگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-rotate-fa', titleFa: 'چرخش‌ها', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-tangram-fa', titleFa: 'تانگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-game2048-fa', titleFa: '2048', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-resources-fa', titleFa: 'بساط بازار', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
-  { slug: 'sd-towers-fa', titleFa: 'برج‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 5 } },
-  { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
-  { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-fluency-fa', titleFa: 'شکار واژه', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-math-fa', titleFa: 'حساب سریع', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-reading-fa', titleFa: 'تندخوانی', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-crossMove-fa', titleFa: 'حرکات ضربدری', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
-  { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین وندور — اجرا از مسیر یکنواخت arcade با پل نتیجه.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+   سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی این اسلاگ‌ها را به باشگاه ذهن واگذار می‌کند؛
+   ages نال است چون مرز سنی تمرین‌ها باز است — فیلتر باند سنی این فعالیت‌ها را پنهان نمی‌کند */
+  { slug: 'sd-glance-fa', titleFa: 'یک نگاه', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-path-fa', titleFa: 'مسیر اعداد', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-reaction-fa', titleFa: 'واکنش ساده', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-reflex-fa', titleFa: 'واکنش انتخابی', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-binding-fa', titleFa: 'رنگ و شکل', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-flanker-fa', titleFa: 'آزمون فلنکر', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-gonogo-fa', titleFa: 'برو / نرو', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-msit-fa', titleFa: 'رقم فریبکار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-pilot-fa', titleFa: 'خلبان', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-radar-fa', titleFa: 'رادار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-echo-fa', titleFa: 'پژواک (شنیداری)', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-pairs-fa', titleFa: 'جفت‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-stories-fa', titleFa: 'حافظهٔ داستان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 5 } },
+  { slug: 'sd-vault-fa', titleFa: 'گنجینهٔ واژه‌ها', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-clash-fa', titleFa: 'تداخل رنگ‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-sorting-fa', titleFa: 'دسته‌بندی کارت‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-switch-fa', titleFa: 'تغییر قانون', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-matrix-fa', titleFa: 'ماتریس فضایی', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-nonogram-fa', titleFa: 'نونوگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-rotate-fa', titleFa: 'چرخش‌ها', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-tangram-fa', titleFa: 'تانگرام', group: 'spatial', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-game2048-fa', titleFa: '2048', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-resources-fa', titleFa: 'بساط بازار', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
+  { slug: 'sd-towers-fa', titleFa: 'برج‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 5 } },
+  { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 3 } },
+  { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-fluency-fa', titleFa: 'شکار واژه', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-math-fa', titleFa: 'حساب سریع', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 1, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-reading-fa', titleFa: 'تندخوانی', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-crossMove-fa', titleFa: 'حرکات ضربدری', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-dualTask-fa', titleFa: 'تکلیف دوگانهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 2, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
+  { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'Synapse-Dojo v0.29.2 @ e1f1a4b (PolyForm NC)', tier: 3, roles: ['main'], ages: null, minutes: { min: 1, max: 2 } },
 ];
 
 const SCHOOL_PATH_ROWS = [

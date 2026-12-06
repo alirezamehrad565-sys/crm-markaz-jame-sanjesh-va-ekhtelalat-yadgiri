@@ -344,17 +344,16 @@ export interface SessionQueueItem {
   type?: SessionItemType | 'kind';
 }
 
+/* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی (عددخانه/تنگرام/برج/جفت‌یاب چهره‌ها) حذف شدند؛ نسخهٔ زندهٔ
+   همان پارادایم در باشگاه ذهن هست (sd-game2048/sd-tangram/sd-towers/sd-memoria). عناوین نتایج
+   قدیمی با LEGACY_ARCADE_TITLES در rehacom.js خوانده می‌شود — صفر مایگریشن، داده‌ها دست‌نخورده. */
 export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string }> = [
   { slug: 'alertness-fa', titleFa: 'چراغ واکنش' },
   { slug: 'vigilance-fa', titleFa: 'نگهبان توجه' },
   { slug: 'stop-signal-fa', titleFa: 'ترمز' },
-  { slug: 'memory-match-fa', titleFa: 'جفت‌یاب چهره‌ها' },
-  { slug: 'spatial-nback-fa', titleFa: 'ن‌پشت فضایی' },
-  { slug: 'tower-fa', titleFa: 'برج برنامه‌ریزی' },
+  { slug: 'spatial-nback-fa', titleFa: 'حافظهٔ مکان' },
   { slug: 'trail-fa', titleFa: 'مسیر پیوند' },
-  { slug: 'tangram-fa', titleFa: 'تنگرام' },
   { slug: 'pursuit-rotor-fa', titleFa: 'دنبال‌رو' },
-  { slug: '2048-fa', titleFa: 'عددخانه' },
   /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: 'sd-glance-fa', titleFa: 'یک نگاه' },
@@ -598,6 +597,10 @@ export interface GamesService {
   arcadeResultsOfChild(childId: string): Promise<ArcadeResultRow[]>;
   /* خواندن فقط‌خواندنی برای گزارش درمانگر — افزودنی؛ برخلاف arcadeResultsOfChild، نبودِ ردیف خطا نیست */
   arcadeResultsOfChildReport(childId: string, limit?: number): Promise<ArcadeResultRow[]>;
+
+  /* موج ۱۹ — گزارش پیشرفت جلسه‌به‌جلسه و توصیه‌گر بر پایهٔ پرونده (فقط-خواندنی) */
+  childProgressReport(childId: string, weeks?: number): Promise<import('./progress').ChildProgressReportPayload>;
+  childRecommendations(childId: string): Promise<import('./recommender').ChildRecommendationPayload>;
   revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
   computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

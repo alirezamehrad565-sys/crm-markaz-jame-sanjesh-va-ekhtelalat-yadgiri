@@ -11,6 +11,8 @@
   هم‌زمان IIFE یک لایهٔ مات تمام‌صفحه پیش از رنگ‌شدن ماژول وندور ساخته می‌شود تا
   کودک آنبورد/خانه/باشگاه وندور را در پیاده‌روی دیپ‌لینک نبیند؛ و خط آرام کارت
   نتیجه — پایان بازی بدون عدد/رکورد/سرعت (آن اعداد مال درمانگرند).
+  موج ۱۹ §۸ — جاروی برند: «باشگاه سیناپس‌دوجو»/«سیناپس‌دوجو»/«Synapse Dojo»
+  در متن‌های نمایان، aria-label و عنوان سند → «باشگاه ذهن» (بخش ۱.۵؛ صفر تغییر باندل).
 */
 (function () {
   'use strict';
@@ -384,12 +386,82 @@
     return changed;
   }
 
+  /* ---------- ۱.۵) جاروی برند — موج ۱۹ §۸: برند روبه‌کاربر «باشگاه ذهن» ----------
+     نگاشت (اولویت: بلندترین اول):
+       «باشگاه سیناپس‌دوجو» → «باشگاه ذهن»
+       «سیناپس‌دوجو» → «باشگاه ذهن»
+       «Synapse Dojo» → «باشگاه ذهن» (لاتین: بی‌حساس به بزرگی/کوچکی حروف)
+     فقط محتوای TEXT_NODE (شامل متن SVG <text>) + aria-label (تک‌استثنای attribute)
+     + document.title (SPA پویا می‌نویسد)؛ هرگز attribute دیگری، <code>/<pre>،
+     وضعیت localStorage یا هر متغیر وندور. جایگزینی زیررشته‌ای؛ بقیهٔ نود حفظ می‌شود. */
+  var BRAND_TARGET = 'باشگاه ذهن';
+  var BRAND_SRC =
+    'باشگاه[\\s\\u200C]?سیناپس[\\s\\u200C]?دوجو' + // باشگاه سیناپس‌دوجو (بلندترین)
+    '|سیناپس[\\s\\u200C]?دوجو' + // سیناپس‌دوجو — ZWNJ یا فاصله
+    '|synapse[\\s\\u00A0\\u200C\\-]?dojo'; // Synapse Dojo — بی‌حساس به بزرگی حروف
+  var BRAND_RE = new RegExp(BRAND_SRC, 'gi'); // جایگزینی
+  var BRAND_HIT = new RegExp(BRAND_SRC, 'i'); // آزمون بدون حالت (stateless)
+  var BRAND_SKIP_SEL = 'code,pre';
+  var inBrandSweep = false; // گارد حلقهٔ ناظر هنگام جهش هم‌زمان
+
+  function brandIn(s) { return BRAND_HIT.test(s || ''); }
+  function brandText(s) { BRAND_RE.lastIndex = 0; return (s || '').replace(BRAND_RE, BRAND_TARGET); }
+
+  function brandPass(root) {
+    if (inBrandSweep) return;
+    inBrandSweep = true;
+    try {
+      if (!root) root = document.body;
+      if (root) {
+        /* متن نودها — متن SVG <text> هم TEXT_NODE است و همین‌جا گرفته می‌شود */
+        var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            var p = n.parentNode;
+            if (!p || p.nodeType !== 1) return NodeFilter.FILTER_REJECT;
+            var tag = (p.nodeName || '').toUpperCase();
+            if (SKIP_TAGS[tag]) return NodeFilter.FILTER_REJECT;
+            if (p.closest && p.closest(BRAND_SKIP_SEL)) return NodeFilter.FILTER_REJECT;
+            return brandIn(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+        var nodes = [];
+        while (tw.nextNode()) nodes.push(tw.currentNode);
+        for (var i = 0; i < nodes.length; i++) {
+          var d = nodes[i].data;
+          var nd = brandText(d);
+          if (nd !== d) nodes[i].data = nd; // زیررشته‌ای؛ متن اطراف دست‌نخورده
+        }
+        /* aria-label — تنها attribute مجاز */
+        var ew = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, {
+          acceptNode: function (el) {
+            if (!el.getAttribute) return NodeFilter.FILTER_REJECT;
+            if (el.closest && el.closest(BRAND_SKIP_SEL)) return NodeFilter.FILTER_REJECT;
+            return brandIn(el.getAttribute('aria-label')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+        var els = [];
+        while (ew.nextNode()) els.push(ew.currentNode);
+        for (var j = 0; j < els.length; j++) {
+          var v = els[j].getAttribute('aria-label');
+          var nv = brandText(v);
+          if (nv !== v) els[j].setAttribute('aria-label', nv);
+        }
+      }
+      /* عنوان سند — بیرون body است؛ در همان چرخهٔ sweep جارو می‌شود */
+      var t = document.title;
+      if (t && brandIn(t)) document.title = brandText(t);
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ } finally {
+      inBrandSweep = false;
+    }
+  }
+
   var scheduled = false;
   function sweep(root) {
     if (scheduled) return;
     scheduled = true;
     (window.requestAnimationFrame || setTimeout)(function () {
       scheduled = false;
+      try { brandPass(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
       try { processElement(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
     });
   }
@@ -434,7 +506,7 @@
       var r = records[i];
       if (r.target && r.target.closest && r.target.closest('[data-sd-ico]')) continue;
       if (r.addedNodes && r.addedNodes.length) { sweep(document.body); scheduleCalm(); return; }
-      if (r.type === 'characterData' && r.target && r.target.data && mappedIn(r.target.data)) { sweep(document.body); return; }
+      if (r.type === 'characterData' && r.target && r.target.data && (mappedIn(r.target.data) || brandIn(r.target.data))) { sweep(document.body); return; }
     }
   });
 
@@ -445,6 +517,14 @@
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     } catch (e) {}
     startMenuProbe(); /* گارد لنگرها — یک روال زمان‌دار یک‌بار، پس از آن صفر هزینه */
+    /* عنوان سند (بیرون body): SPA آن را پویا می‌نویسد — ناظر جدا روی head؛
+       پس از جایگزینیِ ما عنوان دیگر برند ندارد ⇒ بدون حلقه */
+    try {
+      var moHead = new MutationObserver(function () {
+        if (brandIn(document.title || '')) sweep(document.body);
+      });
+      moHead.observe(document.head, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
     deepLink();
   }
 

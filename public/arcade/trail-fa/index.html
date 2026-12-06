@@ -13,7 +13,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121a">
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
-  <meta name="description" content="تمرین درمانی جست‌وجوی دیداری دنباله‌دار برای کودکان — پورت مفهومی آزمون مسیرکشی (Trail Making)">
+  <meta name="description" content="تمرین درمانی جست‌وجوی دیداری دنباله‌دار برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
 </head>
 <body>
   <main class="wrap">
@@ -38,16 +38,6 @@
       <div class="star-row" id="trail-level-stars" aria-hidden="true"></div>
       <button class="primary-btn" id="trail-next" type="button">مرحلهٔ بعد</button>
     </section>
-
-    <p class="game-explanation">
-      <strong class="important">راهنما:</strong> در هر مسیر باید نقطه‌ها را به ترتیب مشخص‌شده لمس کنی؛ با هر لمس درست، خطی نرم از نقطهٔ قبلی به نقطهٔ جدید کشیده می‌شود. اگر نقطهٔ نادرستی را لمس کنی، فقط همان نقطه برای لحظه‌ای می‌لرزد و تمرین بی‌صدا ادامه می‌یابد؛ خط چیزهایی از دست نمی‌دهد. در مرحله‌های بالاتر، رقم و حرف یک‌درمیان می‌شوند و نقطه‌ها بیشتر و چیده‌تر می‌گردند. جای نقطه‌ها در هر دور تازه فرق می‌کند. در این تمرین تایمر نیست؛ با آرامش دنباله را دنبال کن.
-    </p>
-    <hr>
-    <p class="source-note">
-      این صفحه، پورت مفهومیِ افزونهٔ متن‌باز
-      <a href="https://github.com/jspsych/jspsych-contrib/tree/main/packages/plugin-trail-making" target="_blank" rel="noopener">plugin-trail-making از مجموعهٔ jsPsych-contrib</a>
-      (لایسنس MIT؛ متن لایسنس در کنار همین صفحه) است که خود بر پارادایم «آزمون مسیرکشی» (Trail Making، Reitan، ۱۹۵۸) استوار است؛ برای کاربرد در جلسه‌های درمان مرکز، با رابط لمسی فارسی، نقاط بزرگ و چیدمان راست‌به‌چپ بازنویسی شده است.
-    </p>
   </main>
 
   <section class="play-open" id="trail-open">
@@ -67,7 +57,7 @@
       <div class="play-open__body">
         <p class="play-open__kicker">فعالیت امروز</p>
         <h2 class="play-open__title">مسیر پیوند</h2>
-        <p class="play-open__hint">نقطه‌ها را به ترتیب به هم برسان و مسیر را کامل کن؛ در مرحله‌های بالاتر رقم و حرف یک‌درمیان می‌شوند.</p>
+        <p class="play-open__hint">نقطه‌ها را به ترتیب به هم برسان و مسیر را کامل کن.</p>
         <div class="play-map" id="trail-map-open"></div>
         <button class="play-open__btn" id="trail-start" type="button">شروع</button>
       </div>
@@ -91,5 +81,6 @@
 
   <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
   <script src="js/trail.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
 </body>
 </html>

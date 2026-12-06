@@ -93,12 +93,16 @@ function chapterHeader(ch) {
   );
 }
 
-function arcadeGameTitleOf(slug) {
+/* عنوان بازی نتایج قدیمی — قرارداد §۶ موج: اول نقشهٔ میراث، سپس ARCADE_GAMES، وگرنه خود اسلاگ.
+   export برای آزمون رفتاری (الگوی گیت بهداشت: «توابع را export و رفتاری بیازمایید»). */
+export function arcadeGameTitleOf(slug) {
   const clean = typeof slug === 'string' ? slug.trim() : '';
   if (clean === '') return '—';
   if (clean === 'stop-signal-fa') return 'ترمز';
   return import('../rehacom.js')
-    .then((R) => (R.ARCADE_GAMES ?? []).find((g) => g.slug === clean)?.titleFa ?? clean)
+    .then((R) => R?.LEGACY_ARCADE_TITLES?.[clean]
+      ?? (R?.ARCADE_GAMES ?? []).find((g) => g.slug === clean)?.titleFa
+      ?? clean)
     .catch(() => clean);
 }
 
@@ -514,6 +518,8 @@ export async function renderStudentProfile(container, ctx) {
     const sessBox = el('div', {});
     const exBox = el('div', {});
     const arcadeBox = el('div', {});
+    const recBox = el('div', {});
+    const progressBox = el('div', {});
     const gamesBox = el('div', {});
     box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
       sessBox,
@@ -523,13 +529,32 @@ export async function renderStudentProfile(container, ctx) {
           exBox,
           el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'فعالیت‌های مستقل'),
           arcadeBox,
+          recBox,
+          progressBox,
           el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'بازی‌های درمانی این پرونده'),
           gamesBox)
       )));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
     renderArcadeTabContent(arcadeBox);
+    renderProgressCards(recBox, progressBox);
     renderGamesTabContent(gamesBox);
+  }
+
+  /* دو کارت تحلیلی تازهٔ موج ۱۹ — واکشی با ایمپورت پویا تا باندل پروفایل سنگین نشود
+     (بند الف-۱ سند توصیه‌گر). خطای ایمپورت/اجرای هر دو در هر دو کارت مستقل رندر می‌شود. */
+  function renderProgressCards(recBox, progressBox) {
+    recBox.replaceChildren(skeletonState('list', 2));
+    progressBox.replaceChildren(skeletonState('list', 3));
+    import('../progress-panel.js')
+      .then((m) => {
+        m.renderRecommendationCard(recBox, student.id);
+        m.renderProgressPanel(progressBox, student.id, { childName: `${student.firstName} ${student.lastName}`.trim() });
+      })
+      .catch((err) => {
+        recBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox)));
+        progressBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox)));
+      });
   }
 
   function segItems() {

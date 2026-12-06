@@ -1,19 +1,19 @@
 {
-  "files": 470,
-  "totalLoc": 114439,
-  "fnCount": 3057,
+  "files": 475,
+  "totalLoc": 117018,
+  "fnCount": 3238,
   "fnLen": {
     "p50": 7,
-    "p90": 49,
-    "p99": 341,
-    "max": 1848
+    "p90": 47,
+    "p99": 298,
+    "max": 2075
   },
-  "fnsOver80": 176,
-  "fnsOver150": 91,
+  "fnsOver80": 172,
+  "fnsOver150": 86,
   "filesOver600": 51,
-  "maxFileLoc": 2423,
-  "topFilesSum": 21081,
-  "dupRatio": 0.0283,
-  "elFiles": 74,
-  "htmlFiles": 10
+  "maxFileLoc": 2452,
+  "topFilesSum": 22086,
+  "dupRatio": 0.0276,
+  "elFiles": 75,
+  "htmlFiles": 12
 }

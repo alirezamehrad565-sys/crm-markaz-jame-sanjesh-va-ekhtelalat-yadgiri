@@ -174,33 +174,10 @@ button {
   height: 30px;
 }
 
-.game-explanation {
-  margin: 22px 4px 0;
-  font-size: 15px;
-  line-height: 1.9;
-  color: var(--muted);
-  text-align: right;
-}
-
-.important {
-  color: var(--text);
-}
-
 hr {
   border: none;
   border-top: 1px solid var(--border);
   margin: 18px 4px;
-}
-
-.source-note {
-  font-size: 13px;
-  line-height: 1.9;
-  color: var(--muted);
-  text-align: right;
-}
-
-.source-note a {
-  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

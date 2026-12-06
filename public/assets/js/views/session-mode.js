@@ -4,7 +4,7 @@ import {
   el, icon, toast, lockBtn, confirmModal, openModal,
   emptyState, errorState, skeletonState
 } from '../ui.js';
-import { AGE_BANDS, ARCADE_GAMES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf } from '../rehacom.js';
+import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf } from '../rehacom.js';
 import { fetchAllStudents } from '../student-fetch.js';
 import { arcadeLineOf } from '../arcade-lines.js';
 
@@ -552,6 +552,10 @@ function matchResult(item, index, results) {
   const byOrder = results.find((r) => Number(r?.order ?? r?.index ?? NaN) === index);
   if (byOrder) return byOrder;
   return results.find((r) => r?.ref === item.ref) ?? null;
+}
+
+function legacyArcadeTitleOf(ref) {
+  return (typeof ref === 'string' && LEGACY_ARCADE_TITLES[ref]) || ref || '';
 }
 
 function arcadeMetricsOf(r) {
@@ -1192,7 +1196,7 @@ async function renderSummary(container, sid, opts = {}) {
     const stars = r ? resultStars(r) : null;
     const passed = r ? resultPassed(r) : null;
     const stage = r ? resultStage(r) : null;
-    const title = it.title || (it.type === 'arcade' ? it.ref : it.ref);
+    const title = it.title || legacyArcadeTitleOf(it.ref);
     const isArcade = it.type === 'arcade';
     if (!isArcade && typeof stars === 'number') totalStars += stars;
     const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];

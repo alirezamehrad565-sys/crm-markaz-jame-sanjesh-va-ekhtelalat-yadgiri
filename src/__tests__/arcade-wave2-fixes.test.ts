@@ -2,17 +2,28 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(__dirname, '../..');
-const towerJs = readFileSync(join(ROOT, 'public/arcade/tower-fa/js/tower.js'), 'utf8');
-const towerCss = readFileSync(join(ROOT, 'public/arcade/tower-fa/style/tower.css'), 'utf8');
-const towerHtml = readFileSync(join(ROOT, 'public/arcade/tower-fa/index.html'), 'utf8');
 const alJs = readFileSync(join(ROOT, 'public/arcade/alertness-fa/js/alertness.js'), 'utf8');
+const alHtml = readFileSync(join(ROOT, 'public/arcade/alertness-fa/index.html'), 'utf8');
 const vgJs = readFileSync(join(ROOT, 'public/arcade/vigilance-fa/js/vigilance.js'), 'utf8');
 const vgHtml = readFileSync(join(ROOT, 'public/arcade/vigilance-fa/index.html'), 'utf8');
 const vgCss = readFileSync(join(ROOT, 'public/arcade/vigilance-fa/style/vigilance.css'), 'utf8');
 const ssJs = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/js/stop-signal.js'), 'utf8');
+const ssHtml = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/index.html'), 'utf8');
+const nbHtml = readFileSync(join(ROOT, 'public/arcade/spatial-nback-fa/index.html'), 'utf8');
 const prJs = readFileSync(join(ROOT, 'public/arcade/pursuit-rotor-fa/js/pursuit-rotor.js'), 'utf8');
+const prHtml = readFileSync(join(ROOT, 'public/arcade/pursuit-rotor-fa/index.html'), 'utf8');
+const trHtml = readFileSync(join(ROOT, 'public/arcade/trail-fa/index.html'), 'utf8');
 
-const changedSources = [towerJs, towerCss, alJs, vgJs, ssJs, prJs];
+const changedSources = [alJs, vgJs, ssJs, prJs];
+
+const SIX_LIVE_HTML: Array<[string, string]> = [
+  ['alertness-fa', alHtml],
+  ['vigilance-fa', vgHtml],
+  ['stop-signal-fa', ssHtml],
+  ['spatial-nback-fa', nbHtml],
+  ['trail-fa', trHtml],
+  ['pursuit-rotor-fa', prHtml]
+];
 
 const minAgesOf = (src: string) => (src.match(/minAge: (\d+)/g) ?? []).map((m) => Number(m.match(/minAge: (\d+)/)![1]));
 const capFor = (ages: number[], age: number) => {
@@ -23,45 +34,17 @@ const capFor = (ages: number[], age: number) => {
   return cap;
 };
 
-describe('گیت اصلاحات موج ۲ آرکید (لمس برج، اهرم سنی زنده، دوز صادقانهٔ نگهبان)', () => {
-  test('صفر کامنت و صفر اموجی در منابع تغییر یافته', () => {
+describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده، دوز صادقانهٔ نگهبان، شروع تمام‌صفحه شش بازی زنده)', () => {
+  test('صفر کامنت و صفر اموجی در منابع تغییر یافته و صفر کامنت در HTML بازی‌های زنده', () => {
     for (const src of changedSources) {
       expect(src).not.toMatch(/(^|\n)\s*\/\//);
       expect(src).not.toContain('/*');
       expect(src).not.toContain('*/');
       expect(src).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
     }
-    expect(towerHtml).not.toContain('<!--');
-  });
-
-  test('برج: نوار ستونِ هر میله عرض واقعی با کف ۴۸ پیکسل و پوشش کامل تخته دارد', () => {
-    expect(towerJs).toContain('function zoneSpan(boardEl, i)');
-    expect(towerJs).toContain('var colW = boardEl.clientWidth / 3;');
-    expect(towerJs).toContain('Math.max(Math.round(colW), 48)');
-    expect(towerJs).toContain('zone.style.left = span.left + "px";');
-    expect(towerJs).toContain('zone.style.width = span.width + "px";');
-    expect(towerCss).toContain('min-width: 48px');
-    expect(towerCss).toMatch(/\.peg-zone\s*{[^}]*min-width: 48px/);
-  });
-
-  test('برج: انتخاب لمسی با وضعیت مرئی بی‌حرکت و مسیر صفحه‌کلید ۱ تا ۳ دست‌نخورده', () => {
-    expect(towerJs).toContain('zones[k].classList.toggle("zone-selected", isSelected);');
-    expect(towerJs).toContain('zones[k].setAttribute("aria-pressed", isSelected ? "true" : "false");');
-    expect(towerJs).toContain('zone.setAttribute("aria-pressed", "false");');
-    expect(towerCss).toMatch(/\.peg-zone\.zone-selected\s*{[^}]*box-shadow: inset/);
-    expect(towerCss).toMatch(/\.zone-selected\s*{[^}]*}/);
-    expect(towerCss).not.toMatch(/\.zone-selected\s*{[^}]*animation/);
-    const reduceBlock = towerCss.slice(towerCss.indexOf('@media (prefers-reduced-motion: reduce)'));
-    const deniedPos = reduceBlock.indexOf('.peg-zone.denied');
-    expect(deniedPos).toBeGreaterThan(-1);
-    expect(reduceBlock.indexOf('animation: none')).toBeGreaterThan(deniedPos);
-    expect(towerJs).toContain('if (e.key === "1" || e.key === "2" || e.key === "3")');
-    expect(towerJs).toContain('function onPegTap(i)');
-  });
-
-  test('برج: صفحه خودبسنده با اسکریپت بیرونی و بدون اسکریپت درون‌خطی (CSP)', () => {
-    expect(towerHtml).toContain('<script src="js/tower.js"></script>');
-    expect(towerHtml).not.toMatch(/<script(?![^>]*src=)/);
+    for (const [, html] of SIX_LIVE_HTML) {
+      expect(html).not.toContain('<!--');
+    }
   });
 
   test('اهرم سنی: سه بازی چراغ، نگهبان، دنبال‌رو کلید سنی فضانام‌شده و ورودی از پارامتر سن دارند؛ ترمز به نردبان باندی §۱۰ مهاجرت کرده است', () => {
@@ -103,10 +86,23 @@ describe('گیت اصلاحات موج ۲ آرکید (لمس برج، اهرم �
     expect(ssJs).not.toMatch(/minAge: \d+/);
   });
 
-  test('نگهبان توجه: پوش آغاز و پایان دوز واقعی حدود ۳ دقیقه با رقم فارسی را اعلام می‌کند', () => {
-    expect(vgHtml).toContain('این نگهبانی کوتاه است و حدود ۳ دقیقه طول می‌کشد');
+  test('نگهبان توجه: پردهٔ آغاز فقط یک خط آموزش دارد و دوز پایان با رقم فارسی اعلام می‌شود؛ نوت منبع/یادداشت سنی حذف شده‌اند', () => {
+    expect(vgHtml).toContain('به همهٔ ستاره‌ها ضربه بزن؛ فقط ستارهٔ خواب‌آلود');
+    expect(vgHtml).not.toContain('این نگهبانی کوتاه است و حدود ۳ دقیقه طول می‌کشد');
+    expect(vgHtml).not.toContain('یادداشت سنی');
+    expect(vgHtml).not.toContain('SART');
+    expect(vgHtml).not.toContain('RehaCom');
     expect(vgHtml).toContain('نگهبانی امروز حدود ۳ دقیقه طول کشید');
-    expect((vgHtml.match(/vg-dose/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect((vgHtml.match(/vg-dose/g) ?? []).length).toBe(1);
     expect(vgCss).toContain('.vg-dose');
+  });
+
+  test('شش بازی زنده: اسکریپت مشترک تمام‌صفحه آخرین اسکریپت هر صفحه است (لینک مستقیم کودک با bridge/fs=1)', () => {
+    for (const [slug, html] of SIX_LIVE_HTML) {
+      expect(html, slug).toContain('<script src="../../assets/arcade/fullscreen-start.js"></script>');
+      const scripts = html.match(/<script[^>]*src="[^"]*"[^>]*><\/script>/g) ?? [];
+      expect(scripts.length, slug).toBeGreaterThanOrEqual(3);
+      expect(scripts[scripts.length - 1], slug).toContain('fullscreen-start.js');
+    }
   });
 });

@@ -4,13 +4,9 @@ const ARCADE_PAGES = [
   { slug: 'alertness-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' },
   { slug: 'vigilance-fa', intro: 'vg-intro', start: 'vg-start', map: 'vg-map', stage: 'vg-game' },
   { slug: 'stop-signal-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' },
-  { slug: 'memory-match-fa', intro: 'panel-open', start: 'start-btn', map: 'mm-dots', stage: 'panel-board' },
   { slug: 'spatial-nback-fa', intro: 'panel-intro', start: 'start-btn', map: 'nback-dots', stage: 'panel-game' },
-  { slug: 'tower-fa', intro: 'tower-open', start: 'tower-start', map: 'tower-map-open', stage: 'tower-play' },
   { slug: 'trail-fa', intro: 'trail-open', start: 'trail-start', map: 'trail-map-open', stage: 'trail-board' },
-  { slug: 'tangram-fa', intro: 'tangram-open', start: 'tangram-start', map: 'tangram-map-open', stage: null },
-  { slug: 'pursuit-rotor-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' },
-  { slug: '2048-fa', intro: 'dk-open', start: 'dk-start', map: 'dk-map', stage: null }
+  { slug: 'pursuit-rotor-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' }
 ];
 
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
@@ -21,7 +17,7 @@ test.use({ viewport: { width: 834, height: 1112 } });
 
 test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه', () => {
 
-  test('۱۰ صفحهٔ آرکید روی تبلت: بارگذاری پاک، پردهٔ آغاز، نقشهٔ مراحل، بدون ایموجی', async ({ page }) => {
+  test('۶ صفحهٔ آرکید روی تبلت: بارگذاری پاک، پردهٔ آغاز، نقشهٔ مراحل، بدون ایموجی', async ({ page }) => {
     test.setTimeout(120_000);
     for (const entry of ARCADE_PAGES) {
       const consoleErrors: string[] = [];
@@ -130,7 +126,7 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     const postJson = await postRes.json() as { data?: { session_id?: string } };
     expect(postJson?.data?.session_id, 'پاسخ سرور در پوش data است — قرارداد واقعی').toMatch(/^[0-9a-f-]{36}$/);
     const postBody = JSON.parse(postRes.request().postData() ?? '{}') as { items?: QueueItem[] };
-    expect(postBody?.items?.map((it) => it.ref)).toEqual(['alertness-fa', 'memory-match-fa', 'pursuit-rotor-fa']);
+    expect(postBody?.items?.map((it) => it.ref)).toEqual(['alertness-fa', 'sd-memoria-fa', 'pursuit-rotor-fa']);
     expect(postBody?.items?.every((it) => typeof it.slot === 'string' && typeof it.order === 'number')).toBe(true);
 
     const frame = page.locator('iframe.gmk-sess__frame');
@@ -147,7 +143,7 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     await expect(page.locator('.gmk-sess__dot')).toHaveCount(3);
 
     await page.locator('.gmk-sess__next').click();
-    await expect(frame).toHaveAttribute('src', /^\/arcade\/memory-match-fa\/\?bridge=[0-9a-f]{64}&ai=1$/, { timeout: 15_000 });
+    await expect(frame).toHaveAttribute('src', /^\/arcade\/sd-memoria-fa\/\?bridge=[0-9a-f]{64}&ai=1$/, { timeout: 15_000 });
     await page.locator('.gmk-sess__handle').click();
     await expect(page.locator('.gmk-sess__now')).toContainText('فعالیت ۲ از ۳');
 
@@ -168,7 +164,7 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     await expect(page.locator('.gmk-sess__sumcard--noreg')).toHaveCount(3);
     // قرارداد نتیجهٔ arcade (arcadeResultLineOf(title, r) ?? «بدون ثبت نتیجه — فقط اجرا»):
     // در این جریان هیچ بازی تا انتها اجرا نشده و سرور ردیف نتیجه نمی‌دهد → شاخهٔ «بدون نتیجه» پین می‌شود.
-    const cardTitles = ['چراغ واکنش', 'جفت‌یاب چهره‌ها', 'دنبال‌رو'];
+    const cardTitles = ['چراغ واکنش', 'کارت‌های حافظه', 'دنبال‌رو'];
     for (let i = 0; i < 3; i += 1) {
       await expect(cards.nth(i)).toContainText(cardTitles[i]);
       await expect(cards.nth(i)).toContainText('فعالیت مستقل');
@@ -178,64 +174,13 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     await expect(page.url()).toMatch(/s=summary&sid=[0-9a-f-]{36}/);
   });
 
-  test.describe('برج با لمس', () => {
-    test.use({ hasTouch: true });
-
-    test('برج برنامه‌ریزی: نوارهای ستونی ≥۴۸ پیکسل بدون هم‌پوشانی و حل سطح ۱ با ضربهٔ انتخاب-رهاکردن', async ({ page }) => {
-      await page.goto('/arcade/tower-fa/', { waitUntil: 'load' });
-      const intro = page.locator('#tower-open');
-      await expect(intro).toBeVisible();
-      await expect(page.locator('#tower-start')).toBeVisible();
-      await expect(page.locator('#tower-map-open > *').first()).toBeVisible();
-
-      await page.locator('#tower-start').tap();
-      await expect(intro).toBeHidden();
-
-      const zones = page.locator('#tower-play .peg-zone');
-      await expect(zones).toHaveCount(3);
-      const boxes: Array<{ x: number; width: number }> = [];
-      for (let i = 0; i < 3; i += 1) {
-        const box = await zones.nth(i).boundingBox();
-        expect(box, `کادر میلهٔ ${i + 1}`).not.toBeNull();
-        boxes.push({ x: box!.x, width: box!.width });
-        expect(box!.width, `عرض میلهٔ ${i + 1}`).toBeGreaterThanOrEqual(48);
-      }
-      const sorted = [...boxes].sort((a, b) => a.x - b.x);
-      for (let i = 0; i < 2; i += 1) {
-        expect(sorted[i].x + sorted[i].width, `هم‌پوشانی میله‌های ${i + 1} و ${i + 2}`).toBeLessThanOrEqual(sorted[i + 1].x + 1);
-      }
-
-      await expect(page.locator('#tower-level')).toHaveText('سطح ۱ از ۳');
-      await expect(page.locator('#tower-problem')).toHaveText('مسألهٔ ۱ از ۲');
-      await expect(page.locator('#tower-moves')).toHaveText('حرکت‌های تو: ۰');
-
-      const peg0 = zones.nth(0);
-      const peg1 = zones.nth(1);
-      const peg2 = zones.nth(2);
-
-      await peg0.tap();
-      await expect(peg0).toHaveAttribute('aria-pressed', 'true');
-      await peg2.tap();
-      await expect(peg0).toHaveAttribute('aria-pressed', 'false');
-      await expect(page.locator('#tower-moves')).toHaveText('حرکت‌های تو: ۱');
-
-      await peg0.tap();
-      await peg1.tap();
-      await expect(page.locator('#tower-moves')).toHaveText('حرکت‌های تو: ۲');
-      await expect(page.locator('#tower-problem')).toHaveText('مسألهٔ ۲ از ۲', { timeout: 5_000 });
-
-      await peg0.tap();
-      await peg1.tap();
-      await expect(page.locator('#tower-moves')).toHaveText('حرکت‌های تو: ۱');
-
-      await peg0.tap();
-      await peg2.tap();
-      await expect(page.locator('#tower-moves')).toHaveText('حرکت‌های تو: ۲');
-
-      await expect(page.locator('#tower-level-done')).toBeVisible({ timeout: 5_000 });
-      await expect(page.locator('#tower-next')).toBeVisible();
-      await expect(page.locator('#tower-next')).toHaveText('سطح بعد');
-      await expect(page.locator('#tower-level-note')).toContainText('کمینهٔ ممکن: ۴');
-    });
+  test('پردازهٔ تمام‌صفحهٔ لینک مستقیم با fs=1 — اسکریپت مشترک حاضر و بدون خطای کنسول', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto('/arcade/vigilance-fa/?fs=1', { waitUntil: 'load' });
+    await expect(page.locator('#vg-intro')).toBeVisible();
+    // اسکریپت تمام‌صفحه فقط شنونده می‌گذارد؛ بدون لمس/کلید هیچ درخواست تمام‌صفحه رخ نمی‌دهد و خطایی هم نیست
+    expect(page.url()).toContain('fs=1');
+    const srcs = await page.evaluate(() => Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src')));
+    expect(srcs[srcs.length - 1]).toBe('../../assets/arcade/fullscreen-start.js');
   });
 });

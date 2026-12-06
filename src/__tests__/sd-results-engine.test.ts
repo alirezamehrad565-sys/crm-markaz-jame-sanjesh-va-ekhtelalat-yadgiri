@@ -112,16 +112,24 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
     expect(res.success).toBe(true);
   });
 
-  test('بازی‌های قدیمی: کلیدهای sd_* حذف می‌شوند — رفتار ده بازی دست‌نخورده', () => {
+  test('بازی‌های زندهٔ پارادایم قدیمی: کلیدهای sd_* حذف می‌شوند — رفتار شش بازی دست‌نخورده', () => {
     const res = parse({
-      ...BASE, game_slug: 'tangram-fa', level_index: 2, score_raw: 2,
+      ...BASE, game_slug: 'trail-fa', level_index: 2, score_raw: 2,
       duration_ms: 90_000,
-      metrics: { tg_levels_done: 2, tg_pieces_total: 5, tg_pieces_placed: 5, passed: 1, sd_detail: 'نشنیده' }
+      metrics: { tr_wrong_taps: 2, tr_long_pauses: 1, tr_steps_total: 8, stars: 2, passed: 1, sd_detail: 'نشنیده', sd_level: 3 }
     });
     expect(res.success).toBe(true);
     if (res.success) {
-      expect(res.data.metrics).toEqual({ tg_levels_done: 2, tg_pieces_total: 5, tg_pieces_placed: 5, passed: 1 });
+      expect(res.data.metrics).toEqual({ tr_wrong_taps: 2, tr_long_pauses: 1, tr_steps_total: 8, stars: 2, passed: 1 });
     }
+  });
+
+  test('چهار تکراری بازنشسته شاخهٔ اختصاصی ندارند — اسلاگ ناشناخته قواعد مرحله‌محور نمی‌گیرد و درستی اسلاگ با توکن پل کنترل می‌شود', () => {
+    const legacy = parse({
+      ...BASE, game_slug: 'tangram-fa', level_index: 2, score_raw: 2,
+      duration_ms: 90_000, metrics: {}
+    });
+    expect(legacy.success).toBe(true);
   });
 
   test('سقف سطح ۱۶ و طول detail ۱۶۰ در اسکیما نگه داشته می‌شود', () => {
@@ -134,6 +142,14 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
 });
 
 describe('whitelist سشن و صفحات ریدایرکت', () => {
+  test('فهرست زنده دقیقاً ۴۶ اسلاگ است و چهار تکراری بازنشسته در آن نیست', () => {
+    expect(SESSION_ARCADE_GAMES.length).toBe(46);
+    const retired = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
+    for (const slug of retired) {
+      expect(SESSION_ARCADE_GAMES.some((g) => g.slug === slug)).toBe(false);
+    }
+  });
+
   test('۴۰ اسلاگ sd در SESSION_ARCADE_GAMES با عنوان فارسی', () => {
     const sd = SESSION_ARCADE_GAMES.filter((g) => g.slug.startsWith('sd-'));
     expect(sd.length).toBe(40);

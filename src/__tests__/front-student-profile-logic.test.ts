@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-ignore
-import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa } from '../../public/assets/js/views/student-profile.js';
+import { normalizePhoneValue, pickActiveLinkCode, relationLabel, TIMELINE_PHASE_META, arcadeRowLineFa, arcadeGameTitleOf } from '../../public/assets/js/views/student-profile.js';
 
 describe('منطق خالص پروندهٔ دانش‌آموز (student-profile.js — behavioral)', () => {
   it('normalizePhoneValue — ارقام فارسی/عربی به لاتین، حذف هر جداکننده، حفظ + بین‌المللی', () => {
@@ -152,5 +152,28 @@ describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپ
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
+  });
+});
+
+describe('حل عنوان بازی در پروفایل — نقشهٔ میراث (موج ۱۹، قرارداد §۶)', () => {
+  const titleOf = arcadeGameTitleOf as (slug: unknown) => Promise<string>;
+
+  it('چهار اسلاگ بازنشسته با نقشهٔ LEGACY_ARCADE_TITLES خوانده می‌شوند', async () => {
+    expect(await titleOf('2048-fa')).toBe('عددخانه (بازنشسته)');
+    expect(await titleOf('tangram-fa')).toBe('تنگرام (بازنشسته)');
+    expect(await titleOf('tower-fa')).toBe('برج برنامه‌ریزی (بازنشسته)');
+    expect(await titleOf('memory-match-fa')).toBe('جفت‌یاب چهره‌ها (بازنشسته)');
+  });
+
+  it('بازی‌های زنده از ARCADE_GAMES و کوتاه‌بُرد دستی دست‌نخورده می‌مانند', async () => {
+    expect(await titleOf('alertness-fa')).toBe('چراغ واکنش');
+    expect(await titleOf('spatial-nback-fa')).toBe('حافظهٔ مکان');
+    expect(await titleOf('stop-signal-fa')).toBe('ترمز');
+  });
+
+  it('اسلاگ ناشناخته و ورودی نامعتبر: خود اسلاگ / «—»', async () => {
+    expect(await titleOf('unknown-slug')).toBe('unknown-slug');
+    expect(await titleOf('  ')).toBe('—');
+    expect(await titleOf(null)).toBe('—');
   });
 });

@@ -74,40 +74,6 @@ function abandonedMinimalPayload(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function adadkhanehPayload(overrides: Record<string, unknown> = {}, metricsOverrides: Record<string, unknown> = {}) {
-  return {
-    schema_version: 1,
-    game_slug: '2048-fa',
-    level_index: 3,
-    end_state: 'completed',
-    score_raw: 1240,
-    age_years: 8,
-    duration_ms: 183000,
-    metrics: {
-      best_tile: 128, moves_count: 234, stars: 2, passed: 1,
-      ...metricsOverrides
-    },
-    ...overrides
-  };
-}
-
-function towerPayload(overrides: Record<string, unknown> = {}, metricsOverrides: Record<string, unknown> = {}) {
-  return {
-    schema_version: 1,
-    game_slug: 'tower-fa',
-    level_index: 6,
-    end_state: 'completed',
-    score_raw: 18,
-    age_years: 8,
-    duration_ms: 240000,
-    metrics: {
-      moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 3, passed: 1,
-      ...metricsOverrides
-    },
-    ...overrides
-  };
-}
-
 function alertnessPayload(overrides: Record<string, unknown> = {}, metricsOverrides: Record<string, unknown> = {}) {
   return {
     schema_version: 1,
@@ -119,23 +85,6 @@ function alertnessPayload(overrides: Record<string, unknown> = {}, metricsOverri
     duration_ms: 195000,
     metrics: {
       srt_median_ms: 876, srt_fastest_ms: 512, srt_omissions: 3, srt_trials: 40, srt_omission_rate: 0.075, stars: 2, passed: 1,
-      ...metricsOverrides
-    },
-    ...overrides
-  };
-}
-
-function memoryMatchPayload(overrides: Record<string, unknown> = {}, metricsOverrides: Record<string, unknown> = {}) {
-  return {
-    schema_version: 1,
-    game_slug: 'memory-match-fa',
-    level_index: 6,
-    end_state: 'completed',
-    score_raw: 8,
-    age_years: 8,
-    duration_ms: 168000,
-    metrics: {
-      mm_flips: 23, mm_pairs: 8, mm_phase: 3, passed: 1,
       ...metricsOverrides
     },
     ...overrides
@@ -170,23 +119,6 @@ function spatialNbackPayload(overrides: Record<string, unknown> = {}, metricsOve
     duration_ms: 225000,
     metrics: {
       nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 32, nb_misses: 4, nb_false_alarms: 4, nb_accuracy: 0.85, passed: 1,
-      ...metricsOverrides
-    },
-    ...overrides
-  };
-}
-
-function tangramPayload(overrides: Record<string, unknown> = {}, metricsOverrides: Record<string, unknown> = {}) {
-  return {
-    schema_version: 1,
-    game_slug: 'tangram-fa',
-    level_index: 6,
-    end_state: 'completed',
-    score_raw: 6,
-    age_years: 8,
-    duration_ms: 260000,
-    metrics: {
-      tg_levels_done: 6, tg_pieces_total: 7, tg_pieces_placed: 7, passed: 1,
       ...metricsOverrides
     },
     ...overrides
@@ -243,7 +175,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
       child_id: kid,
       items: [
         { ref, slot: 'warmup', order: 0 },
-        { ref: 'tower-fa', slot: 'closing', order: 1 }
+        { ref: 'pursuit-rotor-fa', slot: 'closing', order: 1 }
       ]
     });
     expect(res.status).toBe(201);
@@ -331,8 +263,8 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     const res = await mgr.post('/api/games/session-links', {
       child_id: kid,
       items: [
-        { ref: 'memory-match-fa', slot: 'warmup', order: 0 },
-        { ref: 'tower-fa', slot: 'closing', order: 1 }
+        { ref: 'alertness-fa', slot: 'warmup', order: 0 },
+        { ref: 'pursuit-rotor-fa', slot: 'closing', order: 1 }
       ]
     });
     expect(res.status).toBe(201);
@@ -340,7 +272,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     const token = bridgeTokenOf(group2.seq[0]);
     const past = new Date(Date.now() - 60000).toISOString();
     A.sql.prepare(`UPDATE arcade_bridge_tokens SET expires_at = ? WHERE group_id = ?`).run(past, group2.session_id);
-    const post = await anon.post(`/api/arcade/${token}/results`, memoryMatchPayload());
+    const post = await anon.post(`/api/arcade/${token}/results`, alertnessPayload());
     expect(post.status).toBe(409);
     const body = post.body as { error: string; message: string };
     expect(body.error).toBe('CONFLICT');
@@ -349,7 +281,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
 
   it('POST با game_slug ناهم‌خوان با توکن، خطای اعتبارسنجی فارسی می‌دهد و ردیف نتیجه نمی‌نویسد', async () => {
     const before = A.sql.prepare(`SELECT COUNT(*) AS n FROM arcade_results`).get() as { n: number };
-    const post = await anon.post(`/api/arcade/${token0}/results`, towerPayload());
+    const post = await anon.post(`/api/arcade/${token0}/results`, alertnessPayload());
     expect(post.status).toBe(400);
     const body = post.body as { error: string; message: string };
     expect(body.error).toBe('VALIDATION_ERROR');
@@ -474,70 +406,6 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(row.n).toBe(0);
   });
 
-  it('POST طلایی عددخانهٔ completed: هر چهار کلید سنجهٔ عددخانه در metrics_json حفظ می‌شود', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const res = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload());
-    expect(res.status).toBe(200);
-    const saved = dataOf<ArcadeResultData>(res);
-    expect(saved.game_slug).toBe('2048-fa');
-    expect(saved.group_id).toBe(session_id);
-    expect(saved.child_id).toBe(kid);
-    expect(saved.end_state).toBe('completed');
-    expect(saved.score_raw).toBe(1240);
-    expect(saved.metrics_version).toBe('1');
-    expect(JSON.parse(saved.metrics_json)).toEqual({ best_tile: 128, moves_count: 234, stars: 2, passed: 1 });
-    expect(saved.activity_index).toBe(0);
-    const auditRow = A.sql
-      .prepare(`SELECT action, actor_id FROM audit_log WHERE action = 'game_arcade_result_report' AND resource_id = ?`)
-      .get(saved.id) as { action: string; actor_id: string } | undefined;
-    expect(auditRow?.action).toBe('game_arcade_result_report');
-    expect(auditRow?.actor_id).toBe(MANAGER_ID);
-  });
-
-  it('POST عددخانهٔ completed ناقص یا بیرون از دامنه رد می‌شود: ۴۰۰ با مسیر درست و هیچ ردیفی نوشته نمی‌شود', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const cases = [
-      adadkhanehPayload({ metrics: { moves_count: 234, stars: 2, passed: 1 } }),
-      adadkhanehPayload({ level_index: 7 }),
-      adadkhanehPayload({ score_raw: 3_000_001 }),
-      adadkhanehPayload({}, { moves_count: 0 }),
-      adadkhanehPayload({}, { best_tile: 2 })
-    ];
-    const responses = [];
-    for (const payload of cases) {
-      responses.push(await anon.post(`/api/arcade/${token}/results`, payload));
-    }
-    expect(responses.every((r) => r.status === 400)).toBe(true);
-    const bodies = responses.map((r) => r.body as { error: string; details: Array<{ path: string; message: string }> });
-    expect(bodies.every((b) => b.error === 'VALIDATION_ERROR')).toBe(true);
-    expect(bodies.map((b) => b.details.map((d) => d.path))).toEqual([
-      ['metrics.best_tile'],
-      ['level_index'],
-      ['score_raw'],
-      ['metrics.moves_count'],
-      ['metrics.best_tile']
-    ]);
-    // پیام superRefine فارسی است؛ دامنه‌های پایهٔ کلیدهای تازه متن پیش‌فرض zod را می‌دهند
-    expect(bodies[0].details.find((d) => d.path === 'metrics.best_tile')!.message).toContain('اجباری');
-    expect(bodies[1].details.find((d) => d.path === 'level_index')!.message).toContain('۱ تا ۶');
-    const row = A.sql
-      .prepare(`SELECT COUNT(*) AS n FROM arcade_results WHERE group_id = ?`)
-      .get(session_id) as { n: number };
-    expect(row.n).toBe(0);
-  });
-
-  it('POST abandoned حداقلی عددخانه (nullها و metrics {}) ثبت می‌شود', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ game_slug: '2048-fa' }));
-    expect(res.status).toBe(200);
-    const saved = dataOf<ArcadeResultData>(res);
-    expect(saved.game_slug).toBe('2048-fa');
-    expect(saved.group_id).toBe(session_id);
-    expect(saved.end_state).toBe('abandoned');
-    expect(saved.score_raw).toBeNull();
-    expect(JSON.parse(saved.metrics_json)).toEqual({});
-  });
-
   it('بارنامهٔ طلایی ترمز عیناً مانند قبل پارس می‌شود و قواعد سخت ترمز پابرجاست', async () => {
     const { token } = await issueBridgeToken();
     const res = await anon.post(`/api/arcade/${token}/results`, stopSignalPayload());
@@ -557,66 +425,6 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(body.details.some((d) => d.path === 'score_raw' && /[\u0600-\u06FF]/.test(d.message))).toBe(true);
   });
 
-  it('زنجیرهٔ کامل عددخانه: نتیجه در خلاصهٔ نشست و پروفایل کودک می‌آید و پس از ابطال POST رد می‌شود', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const posted = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload());
-    expect(posted.status).toBe(200);
-    const withQueue = await mgr.get(`/api/games/session-links/${session_id}/results${queueParam([
-      { ref: '2048-fa', slot: 'warmup', order: 0, type: 'arcade' },
-      { ref: 'tower-fa', slot: 'closing', order: 1, type: 'arcade' }
-    ])}`);
-    expect(withQueue.status).toBe(200);
-    const body = dataOf<ResultsBody>(withQueue);
-    expect(body.items.map((i) => [i.ref, i.type, i.no_record])).toEqual([
-      ['2048-fa', 'arcade', false],
-      ['tower-fa', 'arcade', true]
-    ]);
-    expect(body.items[0].result?.game_slug).toBe('2048-fa');
-    expect(JSON.parse(body.items[0].result!.metrics_json)).toMatchObject({ best_tile: 128, moves_count: 234, stars: 2, passed: 1 });
-    const profile = await mgr.get(`/api/games/children/${kid}/arcade-results`);
-    const rows = dataOf<ArcadeResultData[]>(profile);
-    const adadRow = rows.find((r) => r.game_slug === '2048-fa' && r.group_id === session_id);
-    expect(adadRow).toBeDefined();
-    expect(JSON.parse(adadRow!.metrics_json)).toMatchObject({ best_tile: 128, moves_count: 234, stars: 2, passed: 1 });
-    const rev = await mgr.post(`/api/games/session-links/${session_id}/revoke`);
-    expect(rev.status).toBe(200);
-    const after = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload());
-    expect(after.status).toBe(409);
-    expect((after.body as { message: string }).message).toContain('باطل');
-  });
-
-  it('مرز بالای مرحلهٔ عددخانه پذیرفته است: level_index = 6 ثبت می‌شود (قرارداد §5-۵)', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const res = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload({ level_index: 6 }));
-    expect(res.status).toBe(200);
-    const row = A.sql
-      .prepare(`SELECT id FROM arcade_results WHERE group_id = ? AND game_slug = '2048-fa'`)
-      .get(session_id) as { id: string } | undefined;
-    expect(row?.id).toBe(dataOf<ArcadeResultData>(res).id);
-  });
-
-  it('upsert عددخانه آخرین‌نویس‌برنده (قرارداد §5-۷): id ثابت، metrics_json نسخهٔ دوم و updated_at نزول‌ناپذیر', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const firstRes = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload());
-    expect(firstRes.status).toBe(200);
-    const firstRow = A.sql
-      .prepare(`SELECT id, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = '2048-fa'`)
-      .get(session_id) as { id: string; updated_at: string };
-    const secondRes = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload(
-      { duration_ms: 201000, score_raw: 2222 },
-      { best_tile: 256, moves_count: 312 }
-    ));
-    expect(secondRes.status).toBe(200);
-    expect(dataOf<ArcadeResultData>(secondRes).id).toBe(dataOf<ArcadeResultData>(firstRes).id);
-    expect(JSON.parse(dataOf<ArcadeResultData>(secondRes).metrics_json)).toEqual({ best_tile: 256, moves_count: 312, stars: 2, passed: 1 });
-    const secondRow = A.sql
-      .prepare(`SELECT id, metrics_json, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = '2048-fa'`)
-      .get(session_id) as { id: string; metrics_json: string; updated_at: string };
-    expect(secondRow.id).toBe(firstRow.id);
-    expect(JSON.parse(secondRow.metrics_json)).toEqual({ best_tile: 256, moves_count: 312, stars: 2, passed: 1 });
-    expect(secondRow.updated_at >= firstRow.updated_at).toBe(true);
-  });
-
   it('عدم‌پذیرش score_raw ترمز در abandoned هم (قرارداد §5-۴): ۴۰۰ با path score_raw و پیام فارسی', async () => {
     const { token } = await issueBridgeToken();
     const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ score_raw: 4 }));
@@ -624,250 +432,6 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     const body = res.body as { error: string; details: Array<{ path: string; message: string }> };
     expect(body.error).toBe('VALIDATION_ERROR');
     expect(body.details.some((d) => d.path === 'score_raw' && /[\u0600-\u06FF]/.test(d.message))).toBe(true);
-  });
-
-  it('عددخانه abandoned با best_tile بیرون از دامنه رد می‌شود: دامنهٔ پایه روی abandoned هم (قرارداد §5-۸)', async () => {
-    const { token } = await issueBridgeToken('2048-fa');
-    const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ game_slug: '2048-fa', metrics: { best_tile: 8192 } }));
-    expect(res.status).toBe(400);
-    expect((res.body as { error: string }).error).toBe('VALIDATION_ERROR');
-  });
-
-  it('نشت سنجه بین بازی‌ها (قرارداد §5-۱۲): ssrt_ms در بارنامهٔ عددخانه ۲۰۰ می‌گیرد اما پیش از ذخیره حذف می‌شود — پین رگرسیون فیکس P1', async () => {
-    const { token, session_id } = await issueBridgeToken('2048-fa');
-    const res = await anon.post(`/api/arcade/${token}/results`, adadkhanehPayload({}, { ssrt_ms: 100 }));
-    expect(res.status).toBe(200);
-    const savedMetrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json);
-    expect(savedMetrics).not.toHaveProperty('ssrt_ms');
-    expect(savedMetrics).toEqual({ best_tile: 128, moves_count: 234, stars: 2, passed: 1 });
-    const row = A.sql
-      .prepare(`SELECT metrics_json FROM arcade_results WHERE group_id = ? AND game_slug = '2048-fa'`)
-      .get(session_id) as { metrics_json: string };
-    expect(JSON.parse(row.metrics_json)).toEqual({ best_tile: 128, moves_count: 234, stars: 2, passed: 1 });
-  });
-});
-
-describe('پل نتیجهٔ arcade سمت سرور برای برج (tower-fa): کلیدهای افزوده، superRefine برج و transform سه‌شاخه‌ای — سرویس صفر تغییر (TOWER-SERVER-CONTRACT بند ۵)', () => {
-  let A: ReturnType<typeof createTestApp>;
-  let mgr: Api;
-  let anon: Api;
-  let kid: string;
-
-  async function issueTowerToken(ref = 'tower-fa'): Promise<{ token: string; session_id: string }> {
-    const res = await mgr.post('/api/games/session-links', {
-      child_id: kid,
-      items: [
-        { ref, slot: 'warmup', order: 0 },
-        { ref: 'pursuit-rotor-fa', slot: 'closing', order: 1 }
-      ]
-    });
-    expect(res.status).toBe(201);
-    const group = dataOf<GroupBody>(res);
-    return { token: bridgeTokenOf(group.seq[0]), session_id: group.session_id };
-  }
-
-  beforeAll(async () => {
-    A = createTestApp();
-    mgr = await asRole(A, 'manager');
-    anon = new Api(A);
-    kid = (await createStudent(mgr)).id;
-  });
-
-  it('POST طلایی برج completed: هر پنج کلید سنجهٔ برج در metrics_json حفظ می‌شود، audit با صادرکننده و metrics_version ۱ (قرارداد §5-۲)', async () => {
-    const { token, session_id } = await issueTowerToken();
-    const res = await anon.post(`/api/arcade/${token}/results`, towerPayload());
-    expect(res.status).toBe(200);
-    expect(res.cacheControl).toBe('no-store');
-    const saved = dataOf<ArcadeResultData>(res);
-    expect(saved.game_slug).toBe('tower-fa');
-    expect(saved.group_id).toBe(session_id);
-    expect(saved.child_id).toBe(kid);
-    expect(saved.activity_index).toBe(0);
-    expect(saved.end_state).toBe('completed');
-    expect(saved.duration_ms).toBe(240000);
-    expect(saved.score_raw).toBe(18);
-    expect(saved.age_years).toBe(8);
-    expect(saved.metrics_version).toBe('1');
-    expect(JSON.parse(saved.metrics_json)).toEqual({ moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 3, passed: 1 });
-    const auditRow = A.sql
-      .prepare(`SELECT action, actor_id FROM audit_log WHERE action = 'game_arcade_result_report' AND resource_id = ?`)
-      .get(saved.id) as { action: string; actor_id: string } | undefined;
-    expect(auditRow?.action).toBe('game_arcade_result_report');
-    expect(auditRow?.actor_id).toBe(MANAGER_ID);
-  });
-
-  it('POST برج completed با غیبت تک‌تک کلیدهای برج رد می‌شود: ۴۰۰ با مسیر درست، پیام فارسی «اجباری» و هیچ ردیفی نوشته نمی‌شود (قرارداد §5-۳ و §5-۱۱)', async () => {
-    const { token, session_id } = await issueTowerToken();
-    const cases = [
-      towerPayload({ metrics: { perfect_problems: 12, levels_done: 6, stars: 3, passed: 1 } }),
-      towerPayload({ metrics: { moves_total: 54, levels_done: 6, stars: 3, passed: 1 } }),
-      towerPayload({ metrics: { moves_total: 54, perfect_problems: 12, stars: 3, passed: 1 } })
-    ];
-    const responses = [];
-    for (const payload of cases) {
-      responses.push(await anon.post(`/api/arcade/${token}/results`, payload));
-    }
-    expect(responses.every((r) => r.status === 400)).toBe(true);
-    const bodies = responses.map((r) => r.body as { error: string; details: Array<{ path: string; message: string }> });
-    expect(bodies.every((b) => b.error === 'VALIDATION_ERROR')).toBe(true);
-    expect(bodies.map((b) => b.details.map((d) => d.path))).toEqual([
-      ['metrics.moves_total'],
-      ['metrics.perfect_problems'],
-      ['metrics.levels_done']
-    ]);
-    // پیام superRefine برج فارسی است (قرارداد §5-۱۱)
-    expect(bodies.every((b) => b.details.every((d) => /[\u0600-\u06FF]/.test(d.message)))).toBe(true);
-    for (const b of bodies) {
-      expect(b.details[0].message).toContain('اجباری');
-    }
-    const row = A.sql
-      .prepare(`SELECT COUNT(*) AS n FROM arcade_results WHERE group_id = ?`)
-      .get(session_id) as { n: number };
-    expect(row.n).toBe(0);
-  });
-
-  it('مرز امتیاز خام برج: score_raw ۱۹ در هر دو end_state رد می‌شود با پیام «۰ تا ۱۸»، score_raw ۱۸ پذیرفته است و پین score_raw ۴ ترمز پابرجا (قرارداد §5-۴ و §5-۱۱)', async () => {
-    const { token } = await issueTowerToken();
-    const overCompleted = await anon.post(`/api/arcade/${token}/results`, towerPayload({ score_raw: 19 }));
-    expect(overCompleted.status).toBe(400);
-    const overBody = overCompleted.body as { error: string; details: Array<{ path: string; message: string }> };
-    expect(overBody.error).toBe('VALIDATION_ERROR');
-    expect(overBody.details.some((d) => d.path === 'score_raw' && d.message.includes('۰ تا ۱۸'))).toBe(true);
-    expect(overBody.details.every((d) => /[\u0600-\u06FF]/.test(d.message))).toBe(true);
-    const overAbandoned = await anon.post(`/api/arcade/${token}/results`, towerPayload({ end_state: 'abandoned', level_index: null, score_raw: 19, metrics: {} }));
-    expect(overAbandoned.status).toBe(400);
-    const overAbandonedBody = overAbandoned.body as { error: string; details: Array<{ path: string; message: string }> };
-    expect(overAbandonedBody.error).toBe('VALIDATION_ERROR');
-    expect(overAbandonedBody.details.some((d) => d.path === 'score_raw' && d.message.includes('۰ تا ۱۸'))).toBe(true);
-    const accepted = await anon.post(`/api/arcade/${token}/results`, towerPayload());
-    expect(accepted.status).toBe(200);
-    expect(dataOf<ArcadeResultData>(accepted).score_raw).toBe(18);
-    const stopPin = await issueTowerToken('stop-signal-fa');
-    const stopOver = await anon.post(`/api/arcade/${stopPin.token}/results`, abandonedMinimalPayload({ score_raw: 4 }));
-    expect(stopOver.status).toBe(400);
-    const stopOverBody = stopOver.body as { error: string; details: Array<{ path: string; message: string }> };
-    expect(stopOverBody.error).toBe('VALIDATION_ERROR');
-    expect(stopOverBody.details.some((d) => d.path === 'score_raw' && /[\u0600-\u06FF]/.test(d.message))).toBe(true);
-  });
-
-  it('مرز مرحلهٔ برج: level_index ۷ رد می‌شود با پیام «۱ تا ۶»؛ level_index ۶ و ۳ پذیرفته‌اند (قرارداد §5-۵ و §5-۱۱)', async () => {
-    const { token, session_id } = await issueTowerToken();
-    const over = await anon.post(`/api/arcade/${token}/results`, towerPayload({ level_index: 7 }));
-    expect(over.status).toBe(400);
-    const body = over.body as { error: string; details: Array<{ path: string; message: string }> };
-    expect(body.error).toBe('VALIDATION_ERROR');
-    expect(body.details.some((d) => d.path === 'level_index' && d.message.includes('۱ تا ۶'))).toBe(true);
-    expect(body.details.every((d) => /[\u0600-\u06FF]/.test(d.message))).toBe(true);
-    const row = A.sql
-      .prepare(`SELECT COUNT(*) AS n FROM arcade_results WHERE group_id = ?`)
-      .get(session_id) as { n: number };
-    expect(row.n).toBe(0);
-    const six = await anon.post(`/api/arcade/${token}/results`, towerPayload({ level_index: 6 }));
-    expect(six.status).toBe(200);
-    const three = await anon.post(`/api/arcade/${token}/results`, towerPayload(
-      { level_index: 3, score_raw: 9 },
-      { moves_total: 12, perfect_problems: 6, levels_done: 3, stars: 3, passed: 1 }
-    ));
-    expect(three.status).toBe(200);
-    expect(JSON.parse(dataOf<ArcadeResultData>(three).metrics_json)).toEqual({ moves_total: 12, perfect_problems: 6, levels_done: 3, stars: 3, passed: 1 });
-  });
-
-  it('ناهم‌خوانی اسلاگ/توکن سه‌ضلعی (قرارداد §5-۶): توکن برج با اسلاگ ترمز و عددخانه و توکن عددخانه با اسلاگ برج — ۴۰۰ پیام «هم‌خوان» و شمارش arcade_results ثابت', async () => {
-    const towerTok = await issueTowerToken('tower-fa');
-    const adadTok = await issueTowerToken('2048-fa');
-    const before = A.sql.prepare(`SELECT COUNT(*) AS n FROM arcade_results`).get() as { n: number };
-    const toStop = await anon.post(`/api/arcade/${towerTok.token}/results`, stopSignalPayload());
-    expect(toStop.status).toBe(400);
-    expect((toStop.body as { error: string; message: string }).error).toBe('VALIDATION_ERROR');
-    expect((toStop.body as { message: string }).message).toContain('هم‌خوان');
-    const toAdad = await anon.post(`/api/arcade/${towerTok.token}/results`, adadkhanehPayload());
-    expect(toAdad.status).toBe(400);
-    expect((toAdad.body as { message: string }).message).toContain('هم‌خوان');
-    const toTower = await anon.post(`/api/arcade/${adadTok.token}/results`, towerPayload());
-    expect(toTower.status).toBe(400);
-    expect((toTower.body as { message: string }).message).toContain('هم‌خوان');
-    const after = A.sql.prepare(`SELECT COUNT(*) AS n FROM arcade_results`).get() as { n: number };
-    expect(after.n).toBe(before.n);
-  });
-
-  it('upsert برج آخرین‌نویس‌برنده (قرارداد §5-۷): id ثابت، metrics_json نسخهٔ دوم و updated_at نزول‌ناپذیر', async () => {
-    const { token, session_id } = await issueTowerToken();
-    const firstRes = await anon.post(`/api/arcade/${token}/results`, towerPayload());
-    expect(firstRes.status).toBe(200);
-    const firstRow = A.sql
-      .prepare(`SELECT id, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = 'tower-fa'`)
-      .get(session_id) as { id: string; updated_at: string };
-    const secondRes = await anon.post(`/api/arcade/${token}/results`, towerPayload(
-      { duration_ms: 261000, score_raw: 17 },
-      { moves_total: 61, perfect_problems: 11, levels_done: 6, stars: 3, passed: 1 }
-    ));
-    expect(secondRes.status).toBe(200);
-    expect(dataOf<ArcadeResultData>(secondRes).id).toBe(dataOf<ArcadeResultData>(firstRes).id);
-    expect(JSON.parse(dataOf<ArcadeResultData>(secondRes).metrics_json)).toEqual({ moves_total: 61, perfect_problems: 11, levels_done: 6, stars: 3, passed: 1 });
-    const secondRow = A.sql
-      .prepare(`SELECT id, metrics_json, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = 'tower-fa'`)
-      .get(session_id) as { id: string; metrics_json: string; updated_at: string };
-    expect(secondRow.id).toBe(firstRow.id);
-    expect(JSON.parse(secondRow.metrics_json)).toEqual({ moves_total: 61, perfect_problems: 11, levels_done: 6, stars: 3, passed: 1 });
-    expect(secondRow.updated_at >= firstRow.updated_at).toBe(true);
-  });
-
-  it('برج abandoned حداقلی پل ثبت می‌شود؛ کلید بیرون از دامنه در abandoned هم رد می‌شود و ستارهٔ جزئی پذیرفته است (قرارداد §5-۸)', async () => {
-    const { token, session_id } = await issueTowerToken();
-    const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ game_slug: 'tower-fa' }));
-    expect(res.status).toBe(200);
-    const saved = dataOf<ArcadeResultData>(res);
-    expect(saved.game_slug).toBe('tower-fa');
-    expect(saved.group_id).toBe(session_id);
-    expect(saved.end_state).toBe('abandoned');
-    expect(saved.score_raw).toBeNull();
-    expect(JSON.parse(saved.metrics_json)).toEqual({});
-    const partial = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ game_slug: 'tower-fa', metrics: { stars: 2, passed: 1 } }));
-    expect(partial.status).toBe(200);
-    const partialSaved = dataOf<ArcadeResultData>(partial);
-    expect(partialSaved.id).toBe(saved.id);
-    expect(JSON.parse(partialSaved.metrics_json)).toEqual({ stars: 2, passed: 1 });
-    const badMetrics = [
-      { moves_total: 0 },
-      { moves_total: 10001 },
-      { perfect_problems: 13 },
-      { perfect_problems: -1 },
-      { levels_done: 0 },
-      { levels_done: 7 }
-    ];
-    const responses = [];
-    for (const metrics of badMetrics) {
-      responses.push(await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ game_slug: 'tower-fa', metrics })));
-    }
-    expect(responses.every((r) => r.status === 400)).toBe(true);
-    expect(responses.every((r) => (r.body as { error: string }).error === 'VALIDATION_ERROR')).toBe(true);
-    const row = A.sql
-      .prepare(`SELECT COUNT(*) AS n FROM arcade_results WHERE group_id = ?`)
-      .get(session_id) as { n: number };
-    expect(row.n).toBe(1);
-  });
-
-  it('نشت سنجه بین سه بازی (قرارداد §5-۱۲): کلید بیگانهٔ هر بازی پیش از stringify سرویس حذف می‌شود', async () => {
-    const { token, session_id } = await issueTowerToken('tower-fa');
-    const res = await anon.post(`/api/arcade/${token}/results`, towerPayload({}, { ssrt_ms: 100, best_tile: 64, moves_count: 10 }));
-    expect(res.status).toBe(200);
-    const savedMetrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json);
-    expect(savedMetrics).toEqual({ moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 3, passed: 1 });
-    const row = A.sql
-      .prepare(`SELECT metrics_json FROM arcade_results WHERE group_id = ? AND game_slug = 'tower-fa'`)
-      .get(session_id) as { metrics_json: string };
-    expect(JSON.parse(row.metrics_json)).toEqual({ moves_total: 54, perfect_problems: 12, levels_done: 6, stars: 3, passed: 1 });
-    const adad = await issueTowerToken('2048-fa');
-    const adadRes = await anon.post(`/api/arcade/${adad.token}/results`, adadkhanehPayload({}, { moves_total: 999, perfect_problems: 5, levels_done: 4 }));
-    expect(adadRes.status).toBe(200);
-    expect(JSON.parse(dataOf<ArcadeResultData>(adadRes).metrics_json)).toEqual({ best_tile: 128, moves_count: 234, stars: 2, passed: 1 });
-    const stop = await issueTowerToken('stop-signal-fa');
-    const stopRes = await anon.post(`/api/arcade/${stop.token}/results`, stopSignalPayload({}, { moves_total: 999, best_tile: 256, moves_count: 50 }));
-    expect(stopRes.status).toBe(200);
-    expect(JSON.parse(dataOf<ArcadeResultData>(stopRes).metrics_json)).toEqual({
-      ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.727, go_count: 41, stop_count: 12,
-      final_ssd_ms: 300, median_go_rt_ms: 487, stars: 2, passed: 1
-    });
   });
 });
 
@@ -955,7 +519,7 @@ describe('مسیر خواندن نتیجه‌های arcade کودک برای پ�
       child_id: kid,
       items: [
         { ref: 'stop-signal-fa', slot: 'warmup', order: 0 },
-        { ref: 'tower-fa', slot: 'closing', order: 1 }
+        { ref: 'pursuit-rotor-fa', slot: 'closing', order: 1 }
       ]
     });
     expect(issue.status).toBe(201);
@@ -973,21 +537,17 @@ describe('مسیر خواندن نتیجه‌های arcade کودک برای پ�
   });
 });
 
-const SEVEN_GAME_FOREIGN_VALUE_OF: Record<string, number> = {
+const FIVE_GAME_FOREIGN_VALUE_OF: Record<string, number> = {
   ssrt_ms: 187, ssrt_valid: 1, stop_rate: 0.5, go_count: 20, stop_count: 8, final_ssd_ms: 300, median_go_rt_ms: 450,
-  best_tile: 64, moves_count: 120,
-  moves_total: 30, perfect_problems: 5, levels_done: 3,
   srt_median_ms: 800, srt_fastest_ms: 400, srt_omissions: 2, srt_trials: 30, srt_omission_rate: 0.1,
-  mm_flips: 20, mm_pairs: 6, mm_phase: 2,
   pr_on_target_mean: 50, pr_on_target_round1: 45, pr_on_target_round2: 55,
   nb_n_level: 1, nb_scored: 20, nb_correct: 15, nb_hits: 12, nb_misses: 3, nb_false_alarms: 5, nb_accuracy: 0.75,
-  tg_levels_done: 3, tg_pieces_total: 7, tg_pieces_placed: 6,
   tr_wrong_taps: 3, tr_long_pauses: 2, tr_steps_total: 12,
   vg_hits: 30, vg_commissions: 4, vg_omissions: 3, vg_nogo: 15, vg_inhib_rate: 0.8, vg_omission_rate: 0.1,
   stars: 2, passed: 1
 };
 
-const SEVEN_GAME_SUITES: Array<{
+const FIVE_GAME_SUITES: Array<{
   slug: string;
   payload: (overrides?: Record<string, unknown>, metricsOverrides?: Record<string, unknown>) => Record<string, unknown>;
   ownKeys: string[];
@@ -1006,14 +566,6 @@ const SEVEN_GAME_SUITES: Array<{
     chain: true
   },
   {
-    slug: 'memory-match-fa',
-    payload: memoryMatchPayload,
-    ownKeys: ['mm_flips', 'mm_pairs', 'mm_phase'],
-    completedKeys: ['mm_flips', 'mm_pairs', 'mm_phase', 'passed'],
-    scoreCap: 8,
-    levelCap: 6
-  },
-  {
     slug: 'pursuit-rotor-fa',
     payload: pursuitPayload,
     ownKeys: ['pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2'],
@@ -1027,14 +579,6 @@ const SEVEN_GAME_SUITES: Array<{
     ownKeys: ['nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy'],
     completedKeys: ['nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy', 'passed'],
     scoreCap: 200,
-    levelCap: 6
-  },
-  {
-    slug: 'tangram-fa',
-    payload: tangramPayload,
-    ownKeys: ['tg_levels_done', 'tg_pieces_total', 'tg_pieces_placed'],
-    completedKeys: ['tg_levels_done', 'tg_pieces_total', 'tg_pieces_placed', 'passed'],
-    scoreCap: 6,
     levelCap: 6
   },
   {
@@ -1055,12 +599,12 @@ const SEVEN_GAME_SUITES: Array<{
   }
 ];
 
-const SEVEN_GAME_ALL_METRIC_KEYS = Object.keys(SEVEN_GAME_FOREIGN_VALUE_OF);
+const FIVE_GAME_ALL_METRIC_KEYS = Object.keys(FIVE_GAME_FOREIGN_VALUE_OF);
 
-for (const suite of SEVEN_GAME_SUITES) {
-  const foreignKeys = SEVEN_GAME_ALL_METRIC_KEYS.filter((k) => !suite.completedKeys.includes(k));
+for (const suite of FIVE_GAME_SUITES) {
+  const foreignKeys = FIVE_GAME_ALL_METRIC_KEYS.filter((k) => !suite.completedKeys.includes(k));
 
-  describe(`اسکیمای هفت‌بازی سمت سرور برای ${suite.slug}: کلیدهای افزوده، سقف‌های superRefine، اجباری‌شدن completed و حذف کلید بیگانه (ARCADE-RECONNECT-DESIGN بند ۲ و ۴)`, () => {
+  describe(`اسکیمای پنج‌بازی پارادایم قدیمی سمت سرور برای ${suite.slug}: سقف‌های superRefine، اجباری‌شدن completed و حذف کلید بیگانه (ARCADE-RECONNECT-DESIGN بند ۲ و ۴)`, () => {
     let A: ReturnType<typeof createTestApp>;
     let mgr: Api;
     let anon: Api;
@@ -1071,7 +615,7 @@ for (const suite of SEVEN_GAME_SUITES) {
         child_id: kid,
         items: [
           { ref, slot: 'warmup', order: 0 },
-          { ref: ref === 'tower-fa' ? 'stop-signal-fa' : 'tower-fa', slot: 'closing', order: 1 }
+          { ref: ref === 'vigilance-fa' ? 'trail-fa' : 'vigilance-fa', slot: 'closing', order: 1 }
         ]
       });
       expect(res.status).toBe(201);
@@ -1162,14 +706,14 @@ for (const suite of SEVEN_GAME_SUITES) {
 
     it('ناهم‌خوانی اسلاگ/توکن سه‌ضلعی: بارنامهٔ بازی روی توکن بازی دیگر ۴۰۰ با پیام «هم‌خوان» می‌دهد و ردیفی نمی‌نویسد', async () => {
       const own = await issueGameToken();
-      const other = await issueGameToken('tower-fa');
+      const other = await issueGameToken('stop-signal-fa');
       const before = A.sql.prepare(`SELECT COUNT(*) AS n FROM arcade_results`).get() as { n: number };
       const mismatched = await anon.post(`/api/arcade/${other.token}/results`, suite.payload());
       expect(mismatched.status).toBe(400);
       const body = mismatched.body as { error: string; message: string };
       expect(body.error).toBe('VALIDATION_ERROR');
       expect(body.message).toContain('هم‌خوان');
-      const reverse = await anon.post(`/api/arcade/${own.token}/results`, towerPayload());
+      const reverse = await anon.post(`/api/arcade/${own.token}/results`, stopSignalPayload());
       expect(reverse.status).toBe(400);
       expect((reverse.body as { message: string }).message).toContain('هم‌خوان');
       const after = A.sql.prepare(`SELECT COUNT(*) AS n FROM arcade_results`).get() as { n: number };
@@ -1220,7 +764,7 @@ for (const suite of SEVEN_GAME_SUITES) {
     it('حذف کلید بیگانه (قرارداد §5-۱۲): هر کلید سنجهٔ بازی دیگر پیش از ذخیره حذف می‌شود و فقط کلیدهای خود بازی می‌مانند', async () => {
       const { token, session_id } = await issueGameToken();
       const foreignMetrics: Record<string, unknown> = {};
-      for (const key of foreignKeys) foreignMetrics[key] = SEVEN_GAME_FOREIGN_VALUE_OF[key];
+      for (const key of foreignKeys) foreignMetrics[key] = FIVE_GAME_FOREIGN_VALUE_OF[key];
       const res = await anon.post(`/api/arcade/${token}/results`, suite.payload({}, foreignMetrics));
       expect(res.status).toBe(200);
       const savedMetrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json);
@@ -1241,13 +785,13 @@ for (const suite of SEVEN_GAME_SUITES) {
         expect(posted.status).toBe(200);
         const withQueue = await mgr.get(`/api/games/session-links/${session_id}/results${queueParam([
           { ref: suite.slug, slot: 'warmup', order: 0, type: 'arcade' },
-          { ref: 'tower-fa', slot: 'closing', order: 1, type: 'arcade' }
+          { ref: 'pursuit-rotor-fa', slot: 'closing', order: 1, type: 'arcade' }
         ])}`);
         expect(withQueue.status).toBe(200);
         const body = dataOf<ResultsBody>(withQueue);
         expect(body.items.map((i) => [i.ref, i.type, i.no_record])).toEqual([
           [suite.slug, 'arcade', false],
-          ['tower-fa', 'arcade', true]
+          ['pursuit-rotor-fa', 'arcade', true]
         ]);
         expect(body.items[0].result?.game_slug).toBe(suite.slug);
         expect(JSON.parse(body.items[0].result!.metrics_json)).toEqual(suite.payload().metrics);

@@ -4637,6 +4637,10 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } /* هم‌عرض gmk-deck — شکاف ۲۵۰px حذف شد */
 .gmk-sd-card { gap: var(--sp-2); } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (var(--sp-2)) */
 .gmk-sd-card .gmk-card__actions { margin-top: auto; }
+/* موج ۱.۲۷.۱۴۱ — راهنمای درجه‌های شواهد کنار چیپ‌های باشگاه ذهن */
+.gmk-sd__legend { color: var(--text-3); font-size: var(--fs-xs); line-height: var(--lh-ui); }
+/* حلقهٔ فوکوس هم‌تراز کنوانسیون اپ روی چیپ‌های تعاملی باشگاه */
+.gmk-sd-chip:focus-visible { box-shadow: var(--focus-ring); }
 
 /* ---- یکدست‌سازی کارت‌های قابل‌اجرا در بانک بازی‌ها (موج هم‌سازی UI — قرارداد game-player) ---- */
 /* نوار کنش‌ها: کف ارتفاع یکسان در همهٔ کارت‌ها؛ دکمه‌ها اندازهٔ لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */
@@ -4809,4 +4813,86 @@ html.gplayer-host body { overflow: hidden; }
     animation: none;
     transition: none;
   }
+}
+
+/* ---- گزارش پیشرفت + کارت توصیه‌گر پرونده (gmk-pr*) — موج ۱.۲۷.۱۴۱ ---- */
+/* کارت درون‌کارت: از کلاس سراسری card استفاده نمی‌شود تا تو در توی دو حاشیه پیش نیاید
+   (هم‌قاعدهٔ gmk-sess__slot)؛ سربرگ با flex-wrap زیر 640px می‌شکند */
+.gmk-pr-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-card__head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-pr-card__title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: var(--fs-md); }
+.gmk-pr-card__agechip { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui); white-space: nowrap; }
+.gmk-pr-card__head .btn { margin-inline-start: auto; }
+.gmk-pr-recipe { display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-recipe__cap, .gmk-pr-practice__cap { margin: 0; font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
+.gmk-pr-recipe__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-item { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-pr-item__slot { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; border-inline-start: 3px solid var(--border); background: var(--surface-2); color: var(--text-2); }
+/* رنگ چیپ اسلات عین اسلات‌های حالت جلسه — warmup=accent / main=primary / closing=success با پس‌زمینهٔ نرم همان توکن */
+.gmk-pr-slot--warm { border-inline-start-color: var(--accent); background: var(--accent-soft); color: var(--on-accent-soft); }
+.gmk-pr-slot--main { border-inline-start-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
+.gmk-pr-slot--close { border-inline-start-color: var(--success); background: var(--success-soft); color: var(--on-success-soft); }
+.gmk-pr-item__title { font-size: var(--fs-sm); }
+.gmk-pr-item__reason { flex: 1 1 auto; min-width: 0; color: var(--text-2); font-size: var(--fs-xs); }
+.gmk-pr-note { border: 1px dashed var(--border); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-3); color: var(--text-2); font-size: var(--fs-xs); }
+.gmk-pr-practice { display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-practice__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-practice__item { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-pr-practice__title { font-size: var(--fs-sm); }
+.gmk-pr-disclaimer { display: flex; align-items: center; gap: 6px; margin: 0; padding-top: var(--sp-2); border-top: 1px dashed var(--border); color: var(--text-3); font-size: var(--fs-xs); }
+
+/* پنل گزارش پیشرفت — پنج بلوک به ترتیب سند طراحی: روند → دوز → پرچم‌ها → کارت هر بازی → پیشنهاد جلسهٔ بعد */
+.gmk-pr__body { display: flex; flex-direction: column; gap: var(--sp-3); }
+.gmk-pr__meta { margin: 0; }
+.gmk-pr__trend { display: flex; flex-direction: column; gap: var(--sp-1); }
+.gmk-pr__trend-line { margin: 0; font-size: var(--fs-sm); }
+.gmk-pr__dose { margin: 0; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); font-size: var(--fs-sm); }
+.gmk-pr__flags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.gmk-pr-flag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui); }
+.gmk-pr-flag--warning { background: var(--warning-soft); color: var(--warn); }
+.gmk-pr-flag--error { background: var(--error-soft); color: var(--error); }
+.gmk-pr-flag--neutral { background: var(--surface-2); color: var(--text-2); }
+.gmk-pr__games { display: flex; flex-direction: column; gap: var(--sp-3); }
+.gmk-pr-game { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-game__head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-pr-game__title { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+.gmk-pr-game__count { color: var(--text-2); font-size: var(--fs-xs); }
+.gmk-pr-game__dir { color: var(--text-3); font-size: var(--fs-xs); }
+/* چیپ روند انتهای خط (چپ در RTL)؛ زیر 640px به خط بعد می‌رود */
+.gmk-pr-game__head .gmk-pr-delta { margin-inline-start: auto; }
+.gmk-pr-delta { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; }
+.gmk-pr-delta--up { background: var(--success-soft); color: var(--success); }
+.gmk-pr-delta--down { background: var(--error-soft); color: var(--error); }
+.gmk-pr-delta--flat { background: var(--surface-2); color: var(--text-2); }
+/* اسپارک‌لاین: direction ltr تنها برای مصون‌ماندن مختصات‌های صریح از اثر جهت؛ متن RTL دست‌نخورده */
+.gmk-pr-game__spark { width: 100%; height: 28px; display: block; direction: ltr; }
+.gmk-pr-game__table { width: 100%; font-size: var(--fs-xs); border-collapse: collapse; }
+.gmk-pr-game__table th, .gmk-pr-game__table td { padding: var(--sp-1) var(--sp-2); text-align: start; border-top: 1px solid var(--border); }
+.gmk-pr__rec { border-top: 1px dashed var(--border); padding-top: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-pr-rec__head { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.gmk-pr-rec__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.gmk-pr-rec__item { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: var(--fs-sm); }
+.gmk-pr-rec__slot { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--radius-full); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.gmk-pr-rec__add { align-self: flex-start; }
+.gmk-pr-rec__disclaimer { margin: 0; }
+@media (max-width: 640px) {
+  .gmk-pr-card__head .btn { margin-inline-start: 0; flex: 1 1 100%; }
+  .gmk-pr-game__head .gmk-pr-delta { margin-inline-start: 0; }
+  .gmk-pr-game__spark { height: 22px; }
+}
+
+/* ---- چاپ گزارش پیشرفت (موج ۱۹) — محتوا در #print-root ساخته می‌شود (الگوی printSnapshot)؛
+   قاعدهٔ سراسری «body > *:not(#print-root)» ناوبری/داک/سایدبار را می‌پوشاند ---- */
+@media print {
+  .gmk-pr__print, .gmk-pr-rec__add { display: none !important; }
+  .gmk-pr-print .dock, .gmk-pr-print .sidebar, .gmk-pr-print .sidebar-backdrop,
+  .gmk-pr-print .topbar, .gmk-pr-print #menu-btn { display: none !important; }
+  #print-root .gmk-pr-game { break-inside: avoid; border: 1px solid #D0CABB; background: none; }
+  #print-root .gmk-pr-game__spark { width: 55%; height: 22px; }
+  #print-root .gmk-pr__trend-line { font-size: 11pt; color: #171B20; }
+  #print-root .gmk-pr__dose { background: none; border: 1px solid #D0CABB; color: #171B20; }
+  #print-root .gmk-pr-flag, #print-root .gmk-pr-delta,
+  #print-root .badge { background: none !important; color: #171B20 !important; border: 1px solid #968B76; }
+  #print-root .gmk-pr-game__table { width: 100%; font-size: 10.5pt; border-collapse: collapse; }
+  #print-root .gmk-pr-game__table th, #print-root .gmk-pr-game__table td { border: 1px solid #D0CABB; padding: 4px 6px; text-align: start; color: #171B20; }
 }

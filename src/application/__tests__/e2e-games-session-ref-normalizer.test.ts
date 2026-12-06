@@ -119,8 +119,8 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
           { ref: 'alertness-fa', slot: 'warmup', order: 0 },
           { ref: 'vigilance-fa', slot: 'main', order: 1 },
           { ref: 'stop-signal-fa', slot: 'main', order: 2 },
-          { ref: 'memory-match-fa', slot: 'closing', order: 3 },
-          { ref: 'tangram-fa', slot: 'closing', order: 4 }
+          { ref: 'trail-fa', slot: 'closing', order: 3 },
+          { ref: 'pursuit-rotor-fa', slot: 'closing', order: 4 }
         ]
       });
       expect(tooMany.status).toBe(400);

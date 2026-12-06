@@ -276,22 +276,6 @@ body {
   margin: 0;
 }
 
-.game-explanation {
-  font-size: 14px;
-  line-height: 2;
-  color: var(--ink-2);
-  margin: 18px 4px;
-  text-align: justify;
-}
-
-.game-explanation a {
-  color: var(--accent);
-}
-
-.important {
-  color: var(--ink);
-}
-
 hr {
   border: 0;
   border-top: 1px solid var(--border);

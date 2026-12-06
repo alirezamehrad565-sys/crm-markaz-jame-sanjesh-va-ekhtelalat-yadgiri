@@ -414,6 +414,27 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     const rows = await service.arcadeResultsOfChild(c.req.param('childId'));
     return c.json({ data: rows }, 200, { 'Cache-Control': 'no-store' });
   });
+
+  /* موج ۱۹ — گزارش پیشرفت و توصیه‌گر (§۴؛ نقش therapist/manager مثل مسیرهای همسایه).
+   * ناظر: پس از افزودن دو امضا به GamesService در types.ts، cast زیر حذف شود. */
+  const insights = service as GamesService;
+
+  app.get('/api/games/children/:childId/progress', requireRole('manager', 'therapist'), async (c) => {
+    const rawWeeks = c.req.query('weeks');
+    let weeks = 12;
+    if (rawWeeks !== undefined && rawWeeks !== '') {
+      const parsed = Number.parseInt(rawWeeks, 10);
+      if (Number.isFinite(parsed)) weeks = parsed;
+    }
+    weeks = Math.min(26, Math.max(1, weeks));
+    const data = await insights.childProgressReport(c.req.param('childId'), weeks);
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
+
+  app.get('/api/games/children/:childId/recommendations', requireRole('manager', 'therapist'), async (c) => {
+    const data = await insights.childRecommendations(c.req.param('childId'));
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
 }
 
 export function registerGamesPublicRoutes(app: AppHono, service: GamesService): void {

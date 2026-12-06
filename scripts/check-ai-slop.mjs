@@ -49,7 +49,7 @@ function walk(dir) {
     if (META.test(src.replace(FILENAME_TOKENS, ''))) offenders.push(`${rel} meta-ai-reference`);
   }
 }
-for (const d of ['src', 'scripts', 'docs', 'repodocs', 'desktop', 'public/assets/js', 'e2e']) walk(join(ROOT, d));
+for (const d of ['src', 'scripts', 'docs', 'repodocs', 'desktop', 'public/assets/js', 'public/arcade', 'e2e']) walk(join(ROOT, d));
 
 if (offenders.length) {
   console.error(`✋ گیت ضد-slop قرمز — ${offenders.length} مورد:`);

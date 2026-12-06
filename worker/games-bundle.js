@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.142";
+var APP_VERSION = "1.27.141";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -24204,13 +24204,9 @@ var SESSION_ARCADE_GAMES = [
   { slug: "alertness-fa", titleFa: "\u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634" },
   { slug: "vigilance-fa", titleFa: "\u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647" },
   { slug: "stop-signal-fa", titleFa: "\u062A\u0631\u0645\u0632" },
-  { slug: "memory-match-fa", titleFa: "\u062C\u0641\u062A\u200C\u06CC\u0627\u0628 \u0686\u0647\u0631\u0647\u200C\u0647\u0627" },
-  { slug: "spatial-nback-fa", titleFa: "\u0646\u200C\u067E\u0634\u062A \u0641\u0636\u0627\u06CC\u06CC" },
-  { slug: "tower-fa", titleFa: "\u0628\u0631\u062C \u0628\u0631\u0646\u0627\u0645\u0647\u200C\u0631\u06CC\u0632\u06CC" },
+  { slug: "spatial-nback-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646" },
   { slug: "trail-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F" },
-  { slug: "tangram-fa", titleFa: "\u062A\u0646\u06AF\u0631\u0627\u0645" },
   { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
-  { slug: "2048-fa", titleFa: "\u0639\u062F\u062F\u062E\u0627\u0646\u0647" },
   /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: "sd-glance-fa", titleFa: "\u06CC\u06A9 \u0646\u06AF\u0627\u0647" },
@@ -24254,6 +24250,693 @@ var SESSION_ARCADE_GAMES = [
   { slug: "sd-swipePattern-fa", titleFa: "\u06A9\u0634\u06CC\u062F\u0646 \u062F\u0648\u0637\u0631\u0641\u0647" },
   { slug: "sd-tapSeq-fa", titleFa: "\u0636\u0631\u0628\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" }
 ];
+
+// src/domain/games/progress.ts
+var PROGRESS_VERSION = "19.0.0";
+var DEFAULT_PROGRESS_WEEKS = 12;
+var MAX_PROGRESS_WEEKS = 26;
+var DAY_MS = 864e5;
+var PRIMARY_METRIC = {
+  "alertness-fa": { key: "srt_median_ms", direction: "lower" },
+  "vigilance-fa": { key: "vg_inhib_rate", direction: "higher" },
+  "stop-signal-fa": { key: "ssrt_ms", direction: "lower" },
+  "spatial-nback-fa": { key: "nb_accuracy", direction: "higher" },
+  "trail-fa": { key: "tr_wrong_taps", direction: "lower" },
+  "pursuit-rotor-fa": { key: "pr_on_target_mean", direction: "higher" }
+};
+function primaryMetricOf(slug) {
+  return PRIMARY_METRIC[slug] ?? { key: "score_raw", direction: "higher" };
+}
+__name(primaryMetricOf, "primaryMetricOf");
+var SLUG_GROUP = {
+  "alertness-fa": "attention",
+  "vigilance-fa": "attention",
+  "stop-signal-fa": "executive",
+  "spatial-nback-fa": "memory",
+  "trail-fa": "executive",
+  "pursuit-rotor-fa": "visualmotor",
+  "sd-glance-fa": "speed",
+  "sd-path-fa": "executive",
+  "sd-reaction-fa": "speed",
+  "sd-reflex-fa": "speed",
+  "sd-binding-fa": "attention",
+  "sd-flanker-fa": "attention",
+  "sd-gonogo-fa": "attention",
+  "sd-msit-fa": "attention",
+  "sd-pilot-fa": "attention",
+  "sd-radar-fa": "attention",
+  "sd-digits-fa": "memory",
+  "sd-echo-fa": "memory",
+  "sd-grid-fa": "memory",
+  "sd-span-fa": "memory",
+  "sd-memoria-fa": "memory",
+  "sd-pairs-fa": "memory",
+  "sd-stories-fa": "memory",
+  "sd-vault-fa": "memory",
+  "sd-clash-fa": "executive",
+  "sd-sorting-fa": "executive",
+  "sd-switch-fa": "executive",
+  "sd-matrix-fa": "spatial",
+  "sd-nonogram-fa": "spatial",
+  "sd-rotate-fa": "spatial",
+  "sd-tangram-fa": "spatial",
+  "sd-crackTheCode-fa": "numeric",
+  "sd-game2048-fa": "numeric",
+  "sd-odd-fa": "numeric",
+  "sd-resources-fa": "executive",
+  "sd-towers-fa": "executive",
+  "sd-anagrams-fa": "reading",
+  "sd-dots-fa": "numeric",
+  "sd-fluency-fa": "reading",
+  "sd-math-fa": "numeric",
+  "sd-reading-fa": "reading",
+  "sd-crossMove-fa": "visualmotor",
+  "sd-dualTask-fa": "visualmotor",
+  "sd-rhythm-fa": "visualmotor",
+  "sd-swipePattern-fa": "visualmotor",
+  "sd-tapSeq-fa": "visualmotor"
+};
+var LIVE_GROUP_ORDER = [
+  "attention",
+  "speed",
+  "memory",
+  "executive",
+  "spatial",
+  "visualmotor",
+  "numeric",
+  "reading"
+];
+var LEGACY_GROUP = "legacy";
+var PROGRESS_FLAG_MESSAGES_FA = {
+  long_gap: "\u06F2 \u0647\u0641\u062A\u0647 \u0627\u0632 \u0622\u062E\u0631\u06CC\u0646 \u062A\u0645\u0631\u06CC\u0646 \u06AF\u0630\u0634\u062A\u0647 \u0627\u0633\u062A",
+  abandoned_streak: "\u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u0622\u062E\u0631 \u0646\u0627\u062A\u0645\u0627\u0645 \u0645\u0627\u0646\u062F\u0647\u200C\u0627\u0646\u062F",
+  no_history: "\u0647\u0646\u0648\u0632 \u0646\u062A\u06CC\u062C\u0647\u200C\u0627\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u067E\u0631\u0648\u0646\u062F\u0647 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A"
+};
+function tsOf(iso) {
+  if (typeof iso !== "string" || iso === "") return null;
+  if (/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/.test(iso)) {
+    const t2 = Date.parse(`${iso.replace(" ", "T")}Z`);
+    return Number.isFinite(t2) ? t2 : null;
+  }
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : null;
+}
+__name(tsOf, "tsOf");
+function metricsObjectOf(row) {
+  const raw2 = row.metrics_json;
+  if (raw2 && typeof raw2 === "object") return raw2;
+  if (typeof raw2 === "string" && raw2.trim() !== "") {
+    try {
+      const parsed = JSON.parse(raw2);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+    }
+  }
+  return {};
+}
+__name(metricsObjectOf, "metricsObjectOf");
+function finiteOrNull(v) {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+__name(finiteOrNull, "finiteOrNull");
+function levelIndexOf(metrics) {
+  for (const key of ["level_index", "sd_level", "nb_n_level"]) {
+    const v = finiteOrNull(metrics[key]);
+    if (v !== null) return v;
+  }
+  return null;
+}
+__name(levelIndexOf, "levelIndexOf");
+function primaryValueOf(row, key, metrics) {
+  if (key === "score_raw") return finiteOrNull(row.score_raw);
+  return finiteOrNull(metrics[key]);
+}
+__name(primaryValueOf, "primaryValueOf");
+function clampWeeks(weeks) {
+  const n = typeof weeks === "number" && Number.isFinite(weeks) ? Math.floor(weeks) : DEFAULT_PROGRESS_WEEKS;
+  return Math.min(MAX_PROGRESS_WEEKS, Math.max(1, n));
+}
+__name(clampWeeks, "clampWeeks");
+function buildProgressReport(rows, opts = {}) {
+  const weeks = clampWeeks(opts.weeks);
+  const nowMs = tsOf(opts.now) ?? Date.now();
+  const ordered = (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.game_slug === "string").map((r, i) => ({ r, i, ts: tsOf(r.created_at) ?? 0 })).sort((a, b) => a.ts - b.ts || a.i - b.i).map((x) => x.r);
+  const totalAll = ordered.length;
+  const lastRow = totalAll > 0 ? ordered[totalAll - 1] : null;
+  const lastRunTs = lastRow ? tsOf(lastRow.created_at) : null;
+  const gapDaysSinceLast = lastRunTs !== null ? Math.max(0, Math.floor((nowMs - lastRunTs) / DAY_MS)) : null;
+  const windowStartMs = nowMs - weeks * 7 * DAY_MS;
+  const inWindow = ordered.filter((r) => (tsOf(r.created_at) ?? 0) >= windowStartMs);
+  const windowRuns = inWindow.length;
+  const windowCompleted = inWindow.filter((r) => r.end_state === "completed").length;
+  const windowAbandoned = windowRuns - windowCompleted;
+  const windowMinutes = Math.round(inWindow.reduce((sum, r) => sum + (finiteOrNull(r.duration_ms) ?? 0), 0) / 6e4);
+  const totals = {
+    runs: windowRuns,
+    completed: windowCompleted,
+    abandoned: windowAbandoned,
+    abandoned_rate_pct: windowRuns > 0 ? Math.round(windowAbandoned * 100 / windowRuns) : 0,
+    minutes_total: windowMinutes,
+    first_run_at: inWindow.length > 0 ? inWindow[0].created_at : null,
+    last_run_at: lastRow ? lastRow.created_at : null,
+    gap_days_since_last: gapDaysSinceLast,
+    runs_per_week_avg: windowRuns > 0 ? Math.round(windowRuns / weeks * 10) / 10 : 0
+  };
+  const domainAgg = /* @__PURE__ */ new Map();
+  for (const r of inWindow) {
+    const g = SLUG_GROUP[r.game_slug] ?? LEGACY_GROUP;
+    const cur = domainAgg.get(g) ?? { runs: 0, ms: 0, last_at: null, last_ts: Number.NEGATIVE_INFINITY };
+    cur.runs += 1;
+    cur.ms += finiteOrNull(r.duration_ms) ?? 0;
+    const ts = tsOf(r.created_at) ?? 0;
+    if (ts >= cur.last_ts) {
+      cur.last_ts = ts;
+      cur.last_at = r.created_at;
+    }
+    domainAgg.set(g, cur);
+  }
+  const domainKeys = [...LIVE_GROUP_ORDER, ...domainAgg.has(LEGACY_GROUP) ? [LEGACY_GROUP] : []];
+  const by_domain = domainKeys.map((group) => {
+    const agg = domainAgg.get(group);
+    return {
+      group,
+      runs: agg?.runs ?? 0,
+      minutes_total: agg ? Math.round(agg.ms / 6e4) : 0,
+      last_run_at: agg?.last_at ?? null
+    };
+  });
+  const bySlug = /* @__PURE__ */ new Map();
+  for (const r of ordered) {
+    const list = bySlug.get(r.game_slug) ?? [];
+    list.push(r);
+    bySlug.set(r.game_slug, list);
+  }
+  const games = [];
+  for (const [slug, list] of bySlug) {
+    const completed = list.filter((r) => r.end_state === "completed").length;
+    const last = list[list.length - 1];
+    const lastTs = tsOf(last.created_at);
+    const primary = primaryMetricOf(slug);
+    const series = [];
+    const primaryValues = [];
+    for (const r of list) {
+      const metrics = metricsObjectOf(r);
+      series.push({
+        at: r.created_at,
+        duration_ms: finiteOrNull(r.duration_ms) ?? 0,
+        end_state: r.end_state,
+        score_raw: finiteOrNull(r.score_raw),
+        level_index: levelIndexOf(metrics),
+        metrics
+      });
+      const v = primaryValueOf(r, primary.key, metrics);
+      if (v !== null) primaryValues.push(v);
+    }
+    const valueLast = primaryValues.length > 0 ? primaryValues[primaryValues.length - 1] : null;
+    const valueBest = primaryValues.length > 0 ? primary.direction === "lower" ? Math.min(...primaryValues) : Math.max(...primaryValues) : null;
+    games.push({
+      slug,
+      runs: list.length,
+      completed,
+      abandoned: list.length - completed,
+      last_played_at: last.created_at,
+      gap_days: lastTs !== null ? Math.max(0, Math.floor((nowMs - lastTs) / DAY_MS)) : null,
+      series,
+      primary: { key: primary.key, value_last: valueLast, value_best: valueBest, direction: primary.direction }
+    });
+  }
+  games.sort((a, b) => (tsOf(b.last_played_at) ?? 0) - (tsOf(a.last_played_at) ?? 0));
+  const flags = [];
+  if (gapDaysSinceLast !== null && gapDaysSinceLast >= 14 && totalAll >= 3) {
+    flags.push({ kind: "long_gap", message_fa: PROGRESS_FLAG_MESSAGES_FA.long_gap });
+  }
+  if (totalAll >= 2 && ordered[totalAll - 1].end_state === "abandoned" && ordered[totalAll - 2].end_state === "abandoned") {
+    flags.push({ kind: "abandoned_streak", message_fa: PROGRESS_FLAG_MESSAGES_FA.abandoned_streak });
+  }
+  if (totalAll === 0) {
+    flags.push({ kind: "no_history", message_fa: PROGRESS_FLAG_MESSAGES_FA.no_history });
+  }
+  return { weeks, totals, by_domain, games, flags, version: PROGRESS_VERSION };
+}
+__name(buildProgressReport, "buildProgressReport");
+
+// src/domain/games/recommender.ts
+var RECOMMENDER_VERSION = "19.0.0";
+var RECOMMENDER_DISCLAIMER_FA = "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0633\u0627\u0645\u0627\u0646\u0647 \u0627\u0633\u062A\u061B \u0627\u0646\u062A\u062E\u0627\u0628 \u0646\u0647\u0627\u06CC\u06CC \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631.";
+var GROUP_TITLES_FA = {
+  attention: "\u062A\u0648\u062C\u0647",
+  speed: "\u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634",
+  memory: "\u062D\u0627\u0641\u0638\u0647",
+  executive: "\u06A9\u0627\u0631\u06A9\u0631\u062F\u0647\u0627\u06CC \u0627\u062C\u0631\u0627\u06CC\u06CC",
+  spatial: "\u062F\u06CC\u062F\u0627\u0631\u06CC\u200C\u0633\u0627\u062E\u062A\u0646\u06CC \u0648 \u0641\u0636\u0627\u06CC\u06CC",
+  visualmotor: "\u062F\u06CC\u062F\u0627\u0631\u06CC\u200C\u062D\u0631\u06A9\u062A\u06CC",
+  numeric: "\u0639\u062F\u062F \u0648 \u0627\u0633\u062A\u062F\u0644\u0627\u0644",
+  reading: "\u062E\u0648\u0627\u0646\u062F\u0646 \u0648 \u0622\u06AF\u0627\u0647\u06CC \u0648\u0627\u062C\u06CC",
+  family: "\u062E\u0627\u0646\u0648\u0627\u062F\u0647 \u0648 \u067E\u0627\u06CC\u0628\u0646\u062F\u06CC",
+  general: "\u0639\u0645\u0648\u0645\u06CC"
+};
+var FOCUS_GROUP_MAP = {
+  attention: "attention",
+  attention_sustained: "attention",
+  attention_selective: "attention",
+  attention_divided: "attention",
+  ef_inhibition: "attention",
+  control: "attention",
+  ef_flexibility: "executive",
+  ef_planning: "executive",
+  ef_org_materials: "executive",
+  ef_org_thoughts: "executive",
+  ef_time: "executive",
+  ef_initiation: "executive",
+  ef_monitoring: "executive",
+  ef_persistence: "executive",
+  reasoning: "executive",
+  reason_verbal: "executive",
+  reason_problem: "executive",
+  memory: "memory",
+  memory_working: "memory",
+  memory_shortterm: "memory",
+  memory_visual: "memory",
+  memory_auditory: "memory",
+  memory_sequence: "memory",
+  memory_longterm: "memory",
+  proc_successive: "memory",
+  spatial: "spatial",
+  spatial_relations: "spatial",
+  spatial_rotation: "spatial",
+  spatial_maze: "spatial",
+  perception_visual: "spatial",
+  proc_simultaneous: "spatial",
+  reason_nonverbal: "spatial",
+  perception_visomotor: "visualmotor",
+  handwriting_tidy: "visualmotor",
+  perception_auditory: "reading",
+  language: "reading",
+  lang_phonology: "reading",
+  lang_comprehension: "reading",
+  lang_expression: "reading",
+  reading: "reading",
+  reading_decode: "reading",
+  reading_multisyllable: "reading",
+  writing: "reading",
+  spelling: "reading",
+  written_expr: "reading",
+  fluency_auto: "reading",
+  math: "numeric",
+  number_sense: "numeric",
+  calc_facts: "numeric",
+  word_problems: "numeric",
+  fluency: "speed",
+  speed_processing: "speed",
+  lang_ran: "speed"
+};
+var FOCUS_TITLES_FA = {
+  attention: "\u062A\u0648\u062C\u0647",
+  attention_sustained: "\u062A\u0648\u062C\u0647 \u067E\u0627\u06CC\u062F\u0627\u0631",
+  attention_selective: "\u062A\u0648\u062C\u0647 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC",
+  attention_divided: "\u062A\u0648\u062C\u0647 \u062F\u0648\u06AF\u0627\u0646\u0647",
+  ef_inhibition: "\u0645\u0647\u0627\u0631 \u062A\u06A9\u0627\u0646\u0647",
+  control: "\u0645\u0647\u0627\u0631 \u0648 \u062E\u0648\u062F\u062A\u0646\u0638\u06CC\u0645\u06CC",
+  ef_flexibility: "\u0627\u0646\u0639\u0637\u0627\u0641 \u0641\u06A9\u0631\u06CC",
+  ef_planning: "\u0628\u0631\u0646\u0627\u0645\u0647\u200C\u0631\u06CC\u0632\u06CC",
+  ef_org_materials: "\u0645\u0631\u062A\u0628\u200C\u06A9\u0631\u062F\u0646 \u0648\u0633\u0627\u06CC\u0644 \u0648 \u062A\u06A9\u0644\u06CC\u0641",
+  ef_org_thoughts: "\u0645\u0631\u062A\u0628\u200C\u06A9\u0631\u062F\u0646 \u0641\u06A9\u0631 \u0648 \u0645\u0637\u0644\u0628",
+  ef_time: "\u0645\u062F\u06CC\u0631\u06CC\u062A \u0632\u0645\u0627\u0646",
+  ef_initiation: "\u0622\u063A\u0627\u0632\u06AF\u0631\u06CC",
+  ef_monitoring: "\u062E\u0648\u062F\u067E\u0627\u06CC\u0634\u06CC",
+  ef_persistence: "\u067E\u06CC\u06AF\u06CC\u0631\u06CC \u062A\u0627 \u0633\u0631\u0627\u0646\u062C\u0627\u0645",
+  reasoning: "\u062A\u0641\u06A9\u0631 \u0648 \u0627\u0633\u062A\u062F\u0644\u0627\u0644",
+  reason_verbal: "\u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u06A9\u0644\u0627\u0645\u06CC",
+  reason_problem: "\u062D\u0644 \u0645\u0633\u0626\u0644\u0647",
+  memory: "\u062D\u0627\u0641\u0638\u0647",
+  memory_working: "\u062D\u0627\u0641\u0638\u0647\u0654 \u06A9\u0627\u0631\u06CC",
+  memory_shortterm: "\u0646\u06AF\u0647\u062F\u0627\u0631\u06CC \u06A9\u0648\u062A\u0627\u0647",
+  memory_visual: "\u062D\u0627\u0641\u0638\u0647\u0654 \u062F\u06CC\u062F\u0627\u0631\u06CC",
+  memory_auditory: "\u062D\u0627\u0641\u0638\u0647\u0654 \u0634\u0646\u06CC\u062F\u0627\u0631\u06CC",
+  memory_sequence: "\u062D\u0627\u0641\u0638\u0647\u0654 \u062A\u0631\u062A\u06CC\u0628\u06CC",
+  memory_longterm: "\u062A\u062B\u0628\u06CC\u062A \u0648 \u06CC\u0627\u062F\u0645\u0627\u0646\u062F\u0646",
+  proc_successive: "\u06A9\u0627\u0631 \u062A\u0631\u062A\u06CC\u0628\u06CC",
+  spatial: "\u062F\u06CC\u062F\u0627\u0631\u06CC-\u0641\u0636\u0627\u06CC\u06CC",
+  spatial_relations: "\u0631\u0648\u0627\u0628\u0637 \u0641\u0636\u0627\u06CC\u06CC",
+  spatial_rotation: "\u0686\u0631\u062E\u0634 \u0630\u0647\u0646\u06CC",
+  spatial_maze: "\u0645\u0633\u06CC\u0631\u06CC\u0627\u0628\u06CC \u0641\u0636\u0627\u06CC\u06CC",
+  perception_visual: "\u0627\u062F\u0631\u0627\u06A9 \u062F\u06CC\u062F\u0627\u0631\u06CC",
+  proc_simultaneous: "\u06A9\u0627\u0631 \u0647\u0645\u200C\u0632\u0645\u0627\u0646",
+  reason_nonverbal: "\u0627\u0633\u062A\u062F\u0644\u0627\u0644 \u063A\u06CC\u0631\u06A9\u0644\u0627\u0645\u06CC",
+  perception_visomotor: "\u0647\u0645\u0627\u0647\u0646\u06AF\u06CC \u0686\u0634\u0645 \u0648 \u062F\u0633\u062A",
+  handwriting_tidy: "\u062A\u0645\u06CC\u0632\u06CC \u0648 \u062E\u0648\u0627\u0646\u0627\u06CC\u06CC \u062E\u0637",
+  perception_auditory: "\u0627\u062F\u0631\u0627\u06A9 \u0634\u0646\u06CC\u062F\u0627\u0631\u06CC",
+  language: "\u0632\u0628\u0627\u0646",
+  lang_phonology: "\u0628\u0627\u0632\u06CC \u0628\u0627 \u0635\u062F\u0627\u0647\u0627\u06CC \u0648\u0627\u0698\u0647",
+  lang_comprehension: "\u062F\u0631\u06A9 \u0645\u0637\u0644\u0628",
+  lang_expression: "\u0633\u0627\u062E\u062A\u0646 \u062C\u0645\u0644\u0647 \u0648 \u0628\u06CC\u0627\u0646",
+  reading: "\u062E\u0648\u0627\u0646\u062F\u0646",
+  reading_decode: "\u0648\u0627\u0698\u0647\u200C\u062E\u0648\u0627\u0646\u06CC \u062F\u0642\u06CC\u0642",
+  reading_multisyllable: "\u0648\u0627\u0698\u0647\u200C\u0647\u0627\u06CC \u0686\u0646\u062F\u0628\u062E\u0634\u06CC",
+  writing: "\u0646\u0648\u0634\u062A\u0646",
+  spelling: "\u0627\u0645\u0644\u0627\u06CC \u0648\u0627\u0698\u0647",
+  written_expr: "\u0646\u0648\u0634\u062A\u0646 \u062C\u0645\u0644\u0647 \u0648 \u0645\u062A\u0646",
+  fluency_auto: "\u0631\u0648\u0627\u0646 \u0634\u062F\u0646",
+  math: "\u062D\u0633\u0627\u0628",
+  number_sense: "\u062D\u0633 \u0639\u062F\u062F",
+  calc_facts: "\u062D\u0642\u0627\u06CC\u0642 \u067E\u0627\u06CC\u0647\u0654 \u062D\u0633\u0627\u0628",
+  word_problems: "\u0645\u0633\u0626\u0644\u0647\u0654 \u06A9\u0644\u0627\u0645\u06CC",
+  fluency: "\u0633\u0631\u0639\u062A \u0648 \u0631\u0648\u0627\u0646\u06CC",
+  speed_processing: "\u0633\u0631\u0639\u062A \u067E\u0631\u062F\u0627\u0632\u0634",
+  lang_ran: "\u0646\u0627\u0645\u200C\u0628\u0631\u062F\u0646 \u0633\u0631\u06CC\u0639"
+};
+var RECO_CATALOG = [
+  { ref: "alertness-fa", group: "attention", tier: null, ages: { min: 4, max: 15 }, minutes: 2 },
+  { ref: "vigilance-fa", group: "attention", tier: null, ages: { min: 7, max: 15 }, minutes: 6 },
+  { ref: "stop-signal-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  { ref: "spatial-nback-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  { ref: "trail-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
+  { ref: "pursuit-rotor-fa", group: "visualmotor", tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
+  { ref: "sd-glance-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-path-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-reaction-fa", group: "speed", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-reflex-fa", group: "speed", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-binding-fa", group: "attention", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-flanker-fa", group: "attention", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-gonogo-fa", group: "attention", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-msit-fa", group: "attention", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-pilot-fa", group: "attention", tier: 3, ages: null, minutes: 1 },
+  { ref: "sd-radar-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-digits-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-echo-fa", group: "memory", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-grid-fa", group: "memory", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-span-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-memoria-fa", group: "memory", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-pairs-fa", group: "memory", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-stories-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-vault-fa", group: "memory", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-clash-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-sorting-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-switch-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-matrix-fa", group: "spatial", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-nonogram-fa", group: "spatial", tier: 3, ages: null, minutes: 1 },
+  { ref: "sd-rotate-fa", group: "spatial", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-tangram-fa", group: "spatial", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-crackTheCode-fa", group: "numeric", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-game2048-fa", group: "numeric", tier: 3, ages: null, minutes: 1 },
+  { ref: "sd-odd-fa", group: "numeric", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-resources-fa", group: "executive", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-towers-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-anagrams-fa", group: "reading", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-dots-fa", group: "numeric", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-fluency-fa", group: "reading", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-math-fa", group: "numeric", tier: 1, ages: null, minutes: 1 },
+  { ref: "sd-reading-fa", group: "reading", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-crossMove-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 },
+  { ref: "sd-dualTask-fa", group: "visualmotor", tier: 2, ages: null, minutes: 1 },
+  { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 },
+  { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 },
+  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 }
+];
+var METRIC_NORM = {
+  srt_median_ms: { min: 200, max: 2e3, direction: "lower" },
+  vg_inhib_rate: { min: 0, max: 1, direction: "higher" },
+  ssrt_ms: { min: 50, max: 1e3, direction: "lower" },
+  nb_accuracy: { min: 0, max: 1, direction: "higher" },
+  tr_wrong_taps: { min: 0, max: 30, direction: "lower" },
+  pr_on_target_mean: { min: 0, max: 100, direction: "higher" },
+  score_raw: { min: 0, max: 1e3, direction: "higher" }
+};
+var WEAKNESS_THRESHOLD_01 = 0.5;
+var BAND_RECIPE = {
+  band4_6: [
+    { slot: "warmup", ref: "alertness-fa", type: "arcade" },
+    { slot: "main", ref: "sd-memoria-fa", type: "arcade" },
+    { slot: "main", ref: "nback", type: "kind" },
+    { slot: "closing", ref: "pursuit-rotor-fa", type: "arcade" }
+  ],
+  band7_12: [
+    { slot: "warmup", ref: "alertness-fa", type: "arcade" },
+    { slot: "main", ref: "vigilance-fa", type: "arcade" },
+    { slot: "main", ref: "spatial-nback-fa", type: "arcade" },
+    { slot: "closing", ref: "pursuit-rotor-fa", type: "arcade" }
+  ],
+  band13_15: [
+    { slot: "warmup", ref: "alertness-fa", type: "arcade" },
+    { slot: "main", ref: "spatial-nback-fa", type: "arcade" },
+    { slot: "main", ref: "sd-towers-fa", type: "arcade" },
+    { slot: "closing", ref: "sd-game2048-fa", type: "arcade" }
+  ],
+  all: [
+    { slot: "warmup", ref: "alertness-fa", type: "arcade" },
+    { slot: "main", ref: "vigilance-fa", type: "arcade" },
+    { slot: "main", ref: "spatial-nback-fa", type: "arcade" },
+    { slot: "closing", ref: "pursuit-rotor-fa", type: "arcade" }
+  ]
+};
+var BAND_RECIPE_REASON_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
+var BAND_FALLBACK_REASON_FA = "\u0647\u0645\u200C\u0628\u0627\u0646\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC";
+var RECENCY_REASON_FA = "\u062F\u06CC\u0631\u0647\u0646\u06AF\u0627\u0645\u200C\u062A\u0631\u06CC\u0646 \u062D\u0648\u0632\u0647";
+var FA_DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
+function faNum(input2) {
+  return String(input2).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+}
+__name(faNum, "faNum");
+function metricsOf(row) {
+  const raw2 = row.metrics_json;
+  if (raw2 && typeof raw2 === "object") return raw2;
+  if (typeof raw2 === "string" && raw2.trim() !== "") {
+    try {
+      const parsed = JSON.parse(raw2);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+__name(metricsOf, "metricsOf");
+function tsOf2(iso) {
+  if (typeof iso !== "string" || iso === "") return 0;
+  if (/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/.test(iso)) {
+    const t2 = Date.parse(`${iso.replace(" ", "T")}Z`);
+    return Number.isFinite(t2) ? t2 : 0;
+  }
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+}
+__name(tsOf2, "tsOf");
+function norm01(key, value) {
+  if (value === null || !Number.isFinite(value)) return null;
+  const band = METRIC_NORM[key];
+  if (!band || band.max <= band.min) return null;
+  const raw01 = (value - band.min) / (band.max - band.min);
+  const clamped = Math.min(1, Math.max(0, raw01));
+  return band.direction === "lower" ? 1 - clamped : clamped;
+}
+__name(norm01, "norm01");
+function ageFits(ages, ageYears) {
+  if (!ages || ageYears === null || !Number.isFinite(ageYears)) return true;
+  return ageYears >= ages.min && ageYears <= ages.max;
+}
+__name(ageFits, "ageFits");
+function reasonOf(item) {
+  if (item.focusTitle) return `\u0647\u062F\u0641 \u067E\u0631\u0648\u0646\u062F\u0647: ${item.focusTitle}`;
+  if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
+    const title = GROUP_TITLES_FA[item.group] ?? item.group;
+    return `\u0636\u0639\u0641 \u0646\u0633\u0628\u06CC \u062F\u0631 ${title} \u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
+  }
+  if (item.recency) return RECENCY_REASON_FA;
+  return BAND_FALLBACK_REASON_FA;
+}
+__name(reasonOf, "reasonOf");
+function factsOf(rows) {
+  return rows.map((r) => {
+    const pk = primaryMetricOf(r.game_slug);
+    const metrics = metricsOf(r);
+    const value = pk.key === "score_raw" ? typeof r.score_raw === "number" && Number.isFinite(r.score_raw) ? r.score_raw : null : (() => {
+      const v = metrics[pk.key];
+      return typeof v === "number" && Number.isFinite(v) ? v : null;
+    })();
+    return {
+      slug: r.game_slug,
+      group: SLUG_GROUP[r.game_slug] ?? "general",
+      ts: tsOf2(r.created_at),
+      norm: norm01(pk.key, value)
+    };
+  });
+}
+__name(factsOf, "factsOf");
+function focusTitlesOf(focusKeys) {
+  const map2 = /* @__PURE__ */ new Map();
+  for (const key of focusKeys) {
+    const g = FOCUS_GROUP_MAP[key];
+    if (g && !map2.has(g)) map2.set(g, FOCUS_TITLES_FA[key] ?? key);
+  }
+  return map2;
+}
+__name(focusTitlesOf, "focusTitlesOf");
+function runContextOf(sortedFacts, focusTitlesByGroup) {
+  const groupStats = /* @__PURE__ */ new Map();
+  const slugRuns = /* @__PURE__ */ new Map();
+  const slugLastTs = /* @__PURE__ */ new Map();
+  for (const f of sortedFacts) {
+    const g = groupStats.get(f.group) ?? { runs: 0, normSum: 0, normCount: 0, lastTs: null };
+    g.runs += 1;
+    if (f.norm !== null) {
+      g.normSum += f.norm;
+      g.normCount += 1;
+    }
+    g.lastTs = f.ts;
+    groupStats.set(f.group, g);
+    slugRuns.set(f.slug, (slugRuns.get(f.slug) ?? 0) + 1);
+    slugLastTs.set(f.slug, f.ts);
+  }
+  const weakGroups = /* @__PURE__ */ new Map();
+  for (const [g, st] of groupStats) {
+    if (st.normCount > 0 && st.normSum / st.normCount < WEAKNESS_THRESHOLD_01) weakGroups.set(g, st.runs);
+  }
+  const neverTrainedGroups = /* @__PURE__ */ new Set();
+  if (sortedFacts.length > 0) {
+    for (const entry of RECO_CATALOG) {
+      if (!groupStats.has(entry.group)) neverTrainedGroups.add(entry.group);
+    }
+  }
+  let recencyGroup = null;
+  let oldestTs = Number.POSITIVE_INFINITY;
+  for (const [g, st] of groupStats) {
+    if (st.lastTs !== null && st.lastTs < oldestTs) {
+      oldestTs = st.lastTs;
+      recencyGroup = g;
+    }
+  }
+  return {
+    focusTitlesByGroup,
+    slugRuns,
+    slugLastTs,
+    weakGroups,
+    neverTrainedGroups,
+    recencyGroup,
+    freshExcluded: new Set(sortedFacts.slice(-2).map((f) => f.slug)),
+    activeRx: /* @__PURE__ */ new Set()
+  };
+}
+__name(runContextOf, "runContextOf");
+function scoreCatalog(ctx, ageYears) {
+  const scored = [];
+  for (let i = 0; i < RECO_CATALOG.length; i++) {
+    const entry = RECO_CATALOG[i];
+    if (ctx.freshExcluded.has(entry.ref)) continue;
+    if (!ageFits(entry.ages, ageYears)) continue;
+    let score = 0;
+    const focusTitle = ctx.focusTitlesByGroup.get(entry.group) ?? null;
+    if (focusTitle) score += 2;
+    const weaknessRuns = ctx.weakGroups.get(entry.group) ?? null;
+    if (weaknessRuns !== null) score += 3;
+    if (ctx.neverTrainedGroups.has(entry.group)) score += 2;
+    if (!(ctx.slugRuns.get(entry.ref) ?? 0)) score += 1;
+    if (ctx.activeRx.has(entry.ref)) score += 2;
+    if (entry.tier === 1) score += 1;
+    scored.push({
+      ref: entry.ref,
+      group: entry.group,
+      score,
+      lastTs: ctx.slugLastTs.get(entry.ref) ?? null,
+      order: i,
+      focusTitle,
+      weaknessRuns,
+      recency: ctx.recencyGroup !== null && entry.group === ctx.recencyGroup && focusTitle === null && weaknessRuns === null,
+      prescription: ctx.activeRx.has(entry.ref)
+    });
+  }
+  return scored;
+}
+__name(scoreCatalog, "scoreCatalog");
+function rankScored(scored) {
+  return [...scored].sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const aTs = a.lastTs ?? Number.NEGATIVE_INFINITY;
+    const bTs = b.lastTs ?? Number.NEGATIVE_INFINITY;
+    if (aTs !== bTs) return aTs - bTs;
+    return a.order - b.order;
+  });
+}
+__name(rankScored, "rankScored");
+function recipeItemOf(slot, ref, reason) {
+  return { slot, ref, type: "arcade", reason_fa: reason };
+}
+__name(recipeItemOf, "recipeItemOf");
+function fixedReasonOf(ctx, group) {
+  const title = ctx.focusTitlesByGroup.get(group);
+  return title ? `\u0647\u062F\u0641 \u067E\u0631\u0648\u0646\u062F\u0647: ${title}` : BAND_FALLBACK_REASON_FA;
+}
+__name(fixedReasonOf, "fixedReasonOf");
+function buildRecipe(ranked, ctx, ageYears) {
+  const usedRefs = /* @__PURE__ */ new Set();
+  const recipe = [];
+  const warmupRef = ageFits(RECO_CATALOG[0].ages, ageYears) ? "alertness-fa" : "sd-reaction-fa";
+  const warmupGroup = SLUG_GROUP[warmupRef] ?? "general";
+  recipe.push(recipeItemOf("warmup", warmupRef, fixedReasonOf(ctx, warmupGroup)));
+  usedRefs.add(warmupRef);
+  const pickedGroups = /* @__PURE__ */ new Set();
+  for (const item of ranked) {
+    if (recipe.filter((r) => r.slot === "main").length >= 2) break;
+    if (usedRefs.has(item.ref) || pickedGroups.has(item.group)) continue;
+    pickedGroups.add(item.group);
+    usedRefs.add(item.ref);
+    recipe.push(recipeItemOf("main", item.ref, reasonOf(item)));
+  }
+  const closingCandidates = [];
+  if (ageFits({ min: 5, max: 12 }, ageYears)) closingCandidates.push({ ref: "pursuit-rotor-fa", group: "visualmotor" });
+  closingCandidates.push({ ref: "sd-path-fa", group: "executive" }, { ref: "sd-tapSeq-fa", group: "visualmotor" });
+  const closing = closingCandidates.find((c) => !usedRefs.has(c.ref));
+  if (closing) {
+    usedRefs.add(closing.ref);
+    recipe.push(recipeItemOf("closing", closing.ref, fixedReasonOf(ctx, closing.group)));
+  }
+  return recipe;
+}
+__name(buildRecipe, "buildRecipe");
+function buildPractice(ranked, usedRefs) {
+  const practice = [];
+  for (const item of ranked) {
+    if (practice.length >= 6) break;
+    if (usedRefs.has(item.ref)) continue;
+    usedRefs.add(item.ref);
+    practice.push({ ref: item.ref, type: "arcade", group: item.group, reason_fa: reasonOf(item) });
+  }
+  return practice;
+}
+__name(buildPractice, "buildPractice");
+function recommendGames(input2) {
+  const focusKeys = (Array.isArray(input2.focusKeys) ? input2.focusKeys : []).filter((k) => typeof k === "string" && k !== "");
+  const rows = (Array.isArray(input2.arcadeRows) ? input2.arcadeRows : []).filter((r) => r && typeof r.game_slug === "string");
+  const ageYears = typeof input2.ageYears === "number" && Number.isFinite(input2.ageYears) ? input2.ageYears : null;
+  const band = typeof input2.band === "string" && input2.band !== "" ? input2.band : null;
+  const inputs = {
+    focus_keys: focusKeys,
+    runs_count: rows.length,
+    distinct_games: new Set(rows.map((r) => r.game_slug)).size
+  };
+  const set2 = /* @__PURE__ */ __name((session_recipe, practice_items) => ({
+    age_years: ageYears,
+    band,
+    inputs,
+    session_recipe,
+    practice_items,
+    disclaimer_fa: RECOMMENDER_DISCLAIMER_FA,
+    version: RECOMMENDER_VERSION
+  }), "set");
+  if (rows.length === 0 && focusKeys.length === 0) {
+    const recipe2 = (BAND_RECIPE[band ?? "all"] ?? BAND_RECIPE.all).map((r) => ({ ...r, reason_fa: BAND_RECIPE_REASON_FA }));
+    return set2(recipe2, []);
+  }
+  const sortedFacts = [...factsOf(rows)].sort((a, b) => a.ts - b.ts);
+  const ctx = runContextOf(sortedFacts, focusTitlesOf(focusKeys));
+  ctx.activeRx = new Set(
+    (Array.isArray(input2.prescriptions) ? input2.prescriptions : []).filter((p) => p && typeof p.ref === "string" && p.status === "active").map((p) => p.ref)
+  );
+  const ranked = rankScored(scoreCatalog(ctx, ageYears));
+  const recipe = buildRecipe(ranked, ctx, ageYears);
+  const usedRefs = new Set(recipe.map((r) => r.ref));
+  return set2(recipe, buildPractice(ranked, usedRefs));
+}
+__name(recommendGames, "recommendGames");
 
 // src/domain/games/registry.ts
 var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "numcompare", "mathfacts", "schulte"];
@@ -25249,7 +25932,7 @@ var GAME_KINDS = {
     }, "itemInStage"),
     engine_metrics: [
       { id: "accuracy_schulte", title_fa: "\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 \u06A9\u0627\u0645\u0644 \u062C\u062F\u0648\u0644 (\u062A\u0631\u062A\u06CC\u0628 \u0635\u0639\u0648\u062F\u06CC \u0639\u062F\u062F\u0647\u0627)", unit: "percent", higher_is_better: true, source: "auto", formula: "accuracy" },
-      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 \u062F\u0631 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
+      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0645\u0635\u0631\u0641\u200C\u0634\u062F\u0647\u0654 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
       { id: "error_count_schulte", title_fa: "\u0634\u0645\u0627\u0631 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0627\u0631\u0627\u06CC \u062E\u0637\u0627\u06CC \u0644\u0645\u0633", unit: "count", higher_is_better: false, source: "auto", formula: "commission" }
     ]
   },
@@ -26740,7 +27423,7 @@ function buildComparison(sessions) {
   };
 }
 __name(buildComparison, "buildComparison");
-function reportToCsv(report, arcadeRows = []) {
+function reportToCsv(report) {
   const esc3 = /* @__PURE__ */ __name((v) => {
     const s = String(v ?? "");
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -26794,209 +27477,9 @@ function reportToCsv(report, arcadeRows = []) {
       num(sum?.nback?.miss_pct)
     ].map(esc3).join(","));
   }
-  if (arcadeRows.length > 0) {
-    lines.push("");
-    lines.push(ARCADE_CSV_HEADER.join(","));
-    const trendBySlug = new Map(arcadeTrendOf(arcadeRows).map((t) => [t.slug, t]));
-    for (const g of arcadePerSlugSummary(arcadeRows)) {
-      const t = trendBySlug.get(g.slug);
-      lines.push([
-        g.slug,
-        g.name_fa,
-        g.sessions,
-        g.done,
-        g.abandoned,
-        g.idle,
-        g.last_played_iso ?? "",
-        g.last_metric_fa,
-        t?.metric ?? "",
-        t ? String(t.first) : "",
-        t ? String(t.last) : "",
-        t ? t.sessions : ""
-      ].map(esc3).join(","));
-    }
-  }
   return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 __name(reportToCsv, "reportToCsv");
-var ARCADE_NAME_FA = new Map(SESSION_ARCADE_GAMES.map((g) => [g.slug, g.titleFa]));
-function arcadeSlugNameFa(slug) {
-  return ARCADE_NAME_FA.get(slug) ?? slug;
-}
-__name(arcadeSlugNameFa, "arcadeSlugNameFa");
-var ARCADE_TREND_METRICS = ["srt_median_ms", "vg_inhib_rate", "nb_accuracy", "sd_level"];
-var ARCADE_CSV_HEADER = [
-  "arcade_slug",
-  "arcade_name_fa",
-  "arcade_sessions",
-  "arcade_done",
-  "arcade_abandoned",
-  "arcade_idle",
-  "arcade_last_played_at",
-  "arcade_last_metric_fa",
-  "arcade_trend_metric",
-  "arcade_trend_from",
-  "arcade_trend_to",
-  "arcade_trend_sessions"
-];
-function arcadeMetricsOf(row) {
-  if (typeof row.metrics_json !== "string" || row.metrics_json === "") return null;
-  try {
-    const m = JSON.parse(row.metrics_json);
-    return m && typeof m === "object" && !Array.isArray(m) ? m : null;
-  } catch {
-    return null;
-  }
-}
-__name(arcadeMetricsOf, "arcadeMetricsOf");
-function finiteNum(v) {
-  return typeof v === "number" && Number.isFinite(v);
-}
-__name(finiteNum, "finiteNum");
-function intVal(v) {
-  return Number.isInteger(v);
-}
-__name(intVal, "intVal");
-function arcadeRowKind(row) {
-  if (row.end_state === "abandoned") return "abandoned";
-  if (row.end_state === "completed" && arcadeMetricsOf(row) !== null) return "done";
-  return "idle";
-}
-__name(arcadeRowKind, "arcadeRowKind");
-function arcadeLastMetricFa(row) {
-  const m = arcadeMetricsOf(row);
-  if (!m) return "";
-  const parts = [];
-  if (intVal(m.levels_done) || intVal(m.moves_total)) {
-    if (intVal(m.levels_done)) parts.push(`${m.levels_done} \u0633\u0637\u062D`);
-    if (intVal(m.moves_total)) parts.push(`${m.moves_total} \u062D\u0631\u06A9\u062A`);
-  } else if (intVal(m.best_tile)) {
-    parts.push(`\u06A9\u0627\u0634\u06CC ${m.best_tile}`);
-    if (intVal(m.moves_count)) parts.push(`${m.moves_count} \u062D\u0631\u06A9\u062A`);
-  } else if (finiteNum(m.srt_median_ms)) {
-    parts.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0648\u0627\u06A9\u0646\u0634 ${m.srt_median_ms} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`);
-    if (finiteNum(m.srt_omission_rate)) parts.push(`\u062D\u0630\u0641 ${Math.round(m.srt_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
-  } else if (intVal(m.mm_flips) || intVal(m.mm_pairs)) {
-    if (intVal(m.mm_pairs)) parts.push(`${m.mm_pairs} \u062C\u0641\u062A`);
-    if (intVal(m.mm_flips)) parts.push(`${m.mm_flips} \u0628\u0631\u06AF\u0634\u062A \u06A9\u0627\u0631\u062A`);
-  } else if (finiteNum(m.pr_on_target_mean)) {
-    parts.push(`\u0647\u0645\u0631\u0627\u0647\u06CC \u0647\u062F\u0641 ${m.pr_on_target_mean} \u062F\u0631\u0635\u062F`);
-  } else if (m.nb_n_level !== void 0) {
-    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? "\u06CC\u06A9\u200C\u067E\u0634\u062A\u06CC" : m.nb_n_level === 2 ? "\u062F\u0648\u067E\u0634\u062A\u06CC" : `${m.nb_n_level}\u067E\u0634\u062A\u06CC`);
-    if (finiteNum(m.nb_accuracy)) parts.push(`\u062F\u0642\u062A ${Math.round(m.nb_accuracy * 100)} \u062F\u0631\u0635\u062F`);
-  } else if (intVal(m.tg_levels_done)) {
-    parts.push(`${m.tg_levels_done} \u0633\u0637\u062D`);
-    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${m.tg_pieces_placed} \u0642\u0637\u0639\u0647\u0654 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
-  } else if (intVal(m.tr_wrong_taps)) {
-    if (intVal(m.tr_steps_total)) parts.push(`${m.tr_steps_total} \u06AF\u0627\u0645`);
-    if (intVal(m.tr_wrong_taps)) parts.push(`${m.tr_wrong_taps} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
-  } else if (finiteNum(m.vg_inhib_rate)) {
-    parts.push(`\u0645\u0647\u0627\u0631 ${Math.round(m.vg_inhib_rate * 100)} \u062F\u0631\u0635\u062F`);
-    if (finiteNum(m.vg_omission_rate)) parts.push(`\u062D\u0630\u0641 ${Math.round(m.vg_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
-  } else if (typeof m.sd_detail === "string" && m.sd_detail !== "") {
-    parts.push(m.sd_detail);
-    if (intVal(m.sd_level)) parts.push(`\u0633\u0637\u062D ${m.sd_level}`);
-  } else {
-    if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`\u0632\u0645\u0627\u0646 \u0627\u06CC\u0633\u062A ${m.ssrt_ms} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`);
-    if (finiteNum(m.stop_rate)) parts.push(`\u0646\u0631\u062E \u0627\u06CC\u0633\u062A ${Math.round(m.stop_rate * 100)} \u062F\u0631\u0635\u062F`);
-  }
-  return parts.join(" \xB7 ");
-}
-__name(arcadeLastMetricFa, "arcadeLastMetricFa");
-function arcadePerSlugSummary(rows) {
-  const asc = rows.slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
-  const groups = /* @__PURE__ */ new Map();
-  for (const row of asc) {
-    if (!row || typeof row.game_slug !== "string" || row.game_slug === "") continue;
-    const g = groups.get(row.game_slug) ?? {
-      slug: row.game_slug,
-      name_fa: arcadeSlugNameFa(row.game_slug),
-      sessions: 0,
-      done: 0,
-      abandoned: 0,
-      idle: 0,
-      last_played_iso: null,
-      last_metric_fa: ""
-    };
-    g.sessions += 1;
-    const kind = arcadeRowKind(row);
-    if (kind === "abandoned") g.abandoned += 1;
-    else if (kind === "done") {
-      g.done += 1;
-      const line = arcadeLastMetricFa(row);
-      if (line !== "") g.last_metric_fa = line;
-    } else {
-      g.idle += 1;
-    }
-    if (typeof row.created_at === "string" && row.created_at !== "") g.last_played_iso = row.created_at;
-    groups.set(row.game_slug, g);
-  }
-  return Array.from(groups.values()).sort((a, b) => String(b.last_played_iso ?? "").localeCompare(String(a.last_played_iso ?? "")) || a.slug.localeCompare(b.slug));
-}
-__name(arcadePerSlugSummary, "arcadePerSlugSummary");
-function arcadeTrendOf(rows) {
-  const asc = rows.slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
-  const perSlug = /* @__PURE__ */ new Map();
-  for (const row of asc) {
-    if (!row || typeof row.game_slug !== "string" || row.game_slug === "") continue;
-    if (arcadeRowKind(row) !== "done") continue;
-    const m = arcadeMetricsOf(row);
-    if (!m) continue;
-    const rec = perSlug.get(row.game_slug) ?? { lastAt: "", values: [] };
-    rec.lastAt = typeof row.created_at === "string" ? row.created_at : "";
-    rec.values.push(m);
-    perSlug.set(row.game_slug, rec);
-  }
-  const out = [];
-  for (const [slug, rec] of perSlug) {
-    for (const metric of ARCADE_TREND_METRICS) {
-      const vals = rec.values.map((m) => m[metric]).filter(finiteNum);
-      if (vals.length < 2) continue;
-      out.push({
-        slug,
-        name_fa: arcadeSlugNameFa(slug),
-        metric,
-        first: vals[0],
-        last: vals[vals.length - 1],
-        sessions: vals.length
-      });
-      break;
-    }
-  }
-  return out.sort((a, b) => {
-    const aa = perSlug.get(a.slug)?.lastAt ?? "";
-    const bb = perSlug.get(b.slug)?.lastAt ?? "";
-    return bb.localeCompare(aa) || a.slug.localeCompare(b.slug);
-  });
-}
-__name(arcadeTrendOf, "arcadeTrendOf");
-function arcadeTrendValueFa(metric, v) {
-  const n = finiteNum(v) ? v : 0;
-  if (metric === "srt_median_ms") return `${Math.round(n)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
-  if (metric === "vg_inhib_rate" || metric === "nb_accuracy") return `${Math.round(n * 100)} \u062F\u0631\u0635\u062F`;
-  if (metric === "sd_level") return `\u0633\u0637\u062D ${Math.round(n)}`;
-  return String(Math.round(n));
-}
-__name(arcadeTrendValueFa, "arcadeTrendValueFa");
-function arcadeTrendFa(t) {
-  return `\u0627\u0632 ${arcadeTrendValueFa(t.metric, t.first)} \u0628\u0647 ${arcadeTrendValueFa(t.metric, t.last)} \u062F\u0631 ${t.sessions} \u062C\u0644\u0633\u0647`;
-}
-__name(arcadeTrendFa, "arcadeTrendFa");
-function arcadeHtmlSection(rows) {
-  if (!Array.isArray(rows) || rows.length === 0) return "";
-  const esc3 = /* @__PURE__ */ __name((v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
-  const summaries = arcadePerSlugSummary(rows);
-  const trendBySlug = new Map(arcadeTrendOf(rows).map((t) => [t.slug, t]));
-  const body = summaries.map((g) => {
-    const t = trendBySlug.get(g.slug);
-    return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(g.sessions)}</td><td>${esc3(g.done)}</td><td>${esc3(g.abandoned + g.idle)}</td><td>${esc3(g.last_played_iso ?? "\u2014")}</td><td>${esc3(g.last_metric_fa || "\u2014")}</td><td>${esc3(t ? arcadeTrendFa(t) : "\u2014")}</td></tr>`;
-  }).join("");
-  return `<h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0628\u0627\u0634\u06AF\u0627\u0647 \u0648 \u0622\u0631\u06A9\u06CC\u062F</h2>
-<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u0631\u0648\u0646\u062F</th></tr></thead>
-<tbody>${body}</tbody></table>
-<p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0645\u062D\u0627\u0633\u0628\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
-}
-__name(arcadeHtmlSection, "arcadeHtmlSection");
 
 // src/domain/games/stimulus.ts
 function mulberry32(seedNum) {
@@ -27472,7 +27955,7 @@ function activityLineFa(activity) {
     const time4 = msFa(v("total_time_ms"));
     if (acc !== null) main.push(`\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 ${acc}`);
     if (errors !== null) main.push(`${faCountOf(errors)} \u062C\u062F\u0648\u0644 \u0628\u0627 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633`);
-    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 ${time4}`);
+    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062C\u062F\u0648\u0644 ${time4}`);
     if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0634\u0648\u0644\u062A\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
   }
   const time3 = [];
@@ -27859,6 +28342,13 @@ function mergedDose(base, override) {
   return { ...base, ...Object.fromEntries(Object.entries(ov).filter(([, v]) => v !== null && v !== void 0)) };
 }
 __name(mergedDose, "mergedDose");
+function recBandOfAge(age) {
+  if (age === null) return null;
+  if (age <= 6) return "band4_6";
+  if (age <= 12) return "band7_12";
+  return "band13_15";
+}
+__name(recBandOfAge, "recBandOfAge");
 function createGamesService(deps) {
   const { db, audit, logger } = deps;
   const now = deps.now ?? (() => /* @__PURE__ */ new Date());
@@ -29748,16 +30238,48 @@ function createGamesService(deps) {
     );
   }
   __name(arcadeResultsOfChild, "arcadeResultsOfChild");
-  async function arcadeResultsOfChildReport(childId, limit = 50) {
-    const clean = typeof childId === "string" ? childId.trim() : "";
-    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
-    const lim = Number.isInteger(limit) && limit >= 1 ? Math.min(limit, 200) : 50;
+  async function arcadeRowsOfChild(childId) {
     return db.query(
-      `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT ${lim}`,
-      [clean]
+      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      [childId]
     );
   }
-  __name(arcadeResultsOfChildReport, "arcadeResultsOfChildReport");
+  __name(arcadeRowsOfChild, "arcadeRowsOfChild");
+  async function childProgressReport(childId, weeks = 12) {
+    const clean = typeof childId === "string" ? childId.trim() : "";
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    const rows = await arcadeRowsOfChild(clean);
+    const report = buildProgressReport(rows, { weeks, now: isoOf(now()) });
+    return { child_id: clean, generated_at: isoOf(now()), ...report };
+  }
+  __name(childProgressReport, "childProgressReport");
+  async function childRecommendations(childId) {
+    const clean = typeof childId === "string" ? childId.trim() : "";
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    const age = await childAgeOf(clean);
+    const focusRows = await db.query(
+      `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
+      [clean]
+    );
+    const rows = await arcadeRowsOfChild(clean);
+    const rxRows = await db.query(
+      `SELECT package_id, status FROM game_prescriptions WHERE child_id = ?`,
+      [clean]
+    );
+    const set2 = recommendGames({
+      ageYears: age,
+      band: recBandOfAge(age),
+      focusKeys: focusRows.map((r) => r.focus_key),
+      arcadeRows: rows,
+      prescriptions: rxRows.map((r) => ({ ref: r.package_id, status: r.status }))
+    });
+    return { child_id: clean, generated_at: isoOf(now()), ...set2 };
+  }
+  __name(childRecommendations, "childRecommendations");
   async function computeSessionSummary(input2, actor) {
     const ids = Array.isArray(input2.sessionIds) ? input2.sessionIds.map((x) => String(x).trim()).filter((x) => x !== "") : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F4 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
@@ -29898,7 +30420,8 @@ function createGamesService(deps) {
     computeSessionSummary,
     arcadeResultReport,
     arcadeResultsOfChild,
-    arcadeResultsOfChildReport
+    childProgressReport,
+    childRecommendations
   };
 }
 __name(createGamesService, "createGamesService");
@@ -29913,11 +30436,11 @@ function safeJsonEmbed(v) {
 __name(safeJsonEmbed, "safeJsonEmbed");
 
 // src/domain/games/page.ts
-var FA_DIGITS = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
-function faNum(n) {
-  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+var FA_DIGITS2 = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
+function faNum2(n) {
+  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS2[Number(d)]);
 }
-__name(faNum, "faNum");
+__name(faNum2, "faNum");
 function esc2(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -29958,7 +30481,7 @@ function stageDotsHtml(index, total) {
     const cls = n < cur ? "play-dots__dot play-dots__dot--done" : n === cur ? "play-dots__dot play-dots__dot--cur" : "play-dots__dot play-dots__dot--todo";
     return `<span class="${cls}"></span>`;
   }).join("");
-  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum(cur)} \u0627\u0632 ${faNum(Math.trunc(total))}</span>`;
+  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum2(cur)} \u0627\u0632 ${faNum2(Math.trunc(total))}</span>`;
 }
 __name(stageDotsHtml, "stageDotsHtml");
 var MAP_STAR_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
@@ -30073,12 +30596,13 @@ function renderGamesPage(model, token) {
     const r = model.playStageResult;
     const STAR_PATH_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
     const stageCard = r ? `<div class="stage-done play-endcard">
-      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum(r.index)} \u2014 ${esc2(r.title_fa)}</div>
-      <div class="stage-done__stars" role="img" aria-label="${faNum(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum(3)}">
+      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum2(r.index)} \u2014 ${esc2(r.title_fa)}</div>
+      <div class="stage-done__stars" role="img" aria-label="${faNum2(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum2(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? " star--lit" : ""}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join("")}
       </div>
       <p class="muted${r.passed ? " play-endcard__note--ok" : ""}">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">\u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0639\u062F\u06CC: ${esc2(r.next_title_fa)} \u2014 \u0641\u0631\u062F\u0627 \u0645\u0646\u062A\u0638\u0631\u062A \u0627\u0633\u062A.</p>` : ""}
+      ${r.stars_total > 0 ? `<p class="play-endcard__total">\u0645\u062C\u0645\u0648\u0639 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627\u06CC \u062A\u0648: ${faNum2(r.stars_total)}</p>` : ""}
       ${stageMapHtml(r.index, r.passed)}
     </div>` : "";
     return page(model, token, `<div class="card"><h1>\u0627\u0645\u0631\u0648\u0632 \u062A\u0645\u0627\u0645 \u0634\u062F!</h1>${stageCard}
@@ -30091,10 +30615,10 @@ function renderGamesPage(model, token) {
       <button id="btn-gate-solve" type="button">\u062A\u0623\u06CC\u06CC\u062F</button></div>`);
   }
   if (model.state === "parent_post") {
-    const conf = model.adherenceConfirmed ? faNum(2) : faNum(1);
+    const conf = model.adherenceConfirmed ? faNum2(2) : faNum2(1);
     const pp = model.parentPost;
-    const postHtml = pp ? `<p class="muted">\u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 ${faNum(pp.sessions_week)} \u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC \u0622\u063A\u0627\u0632 \u0634\u062F\u0647 \u0627\u0633\u062A.</p>
-         <p class="muted">\u0627\u0645\u0631\u0648\u0632 ${faNum(pp.attempts_today)} \u067E\u0627\u0633\u062E \u062B\u0628\u062A \u0634\u062F\u061B \u0647\u0645\u0647\u0654 \u0642\u062F\u0645\u200C\u0647\u0627\u06CC \u06A9\u0648\u062F\u06A9 \u0628\u0627 \u0647\u0645\u06CC\u0646 \u0644\u06CC\u0646\u06A9 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F.</p>
+    const postHtml = pp ? `<p class="muted">\u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 ${faNum2(pp.sessions_week)} \u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC \u0622\u063A\u0627\u0632 \u0634\u062F\u0647 \u0627\u0633\u062A.</p>
+         <p class="muted">\u0627\u0645\u0631\u0648\u0632 ${faNum2(pp.attempts_today)} \u067E\u0627\u0633\u062E \u062B\u0628\u062A \u0634\u062F\u061B \u0647\u0645\u0647\u0654 \u0642\u062F\u0645\u200C\u0647\u0627\u06CC \u06A9\u0648\u062F\u06A9 \u0628\u0627 \u0647\u0645\u06CC\u0646 \u0644\u06CC\u0646\u06A9 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F.</p>
          <p class="muted">${esc2(pp.tomorrow_fa)}</p>` : `<p class="muted">\u062C\u0644\u0633\u0647\u0654 \u0627\u0645\u0631\u0648\u0632 \u062B\u0628\u062A \u0634\u062F\u061B \u0633\u067E\u0627\u0633 \u0627\u0632 \u0647\u0645\u0631\u0627\u0647\u06CC \u0634\u0645\u0627.</p>`;
     return page(model, token, `<div class="card">${head}
       ${postHtml}
@@ -30157,28 +30681,17 @@ var ArcadeResultMetricsSchema = external_exports.object({
   // مشترک با همان معنای موجود
   stars: external_exports.number().int().min(0).max(3),
   passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
-  // عددخانه (2048-fa) — فقط کلیدهای افزودهٔ تازه
-  best_tile: external_exports.number().int().min(4).max(2048),
-  moves_count: external_exports.number().int().min(1).max(1e5),
-  // برج (tower-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
-  moves_total: external_exports.number().int().min(1).max(1e4),
-  perfect_problems: external_exports.number().int().min(0).max(12),
-  levels_done: external_exports.number().int().min(1).max(6),
   // چراغ واکنش (alertness-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   srt_median_ms: external_exports.number().int().min(80).max(3e3).nullable(),
   srt_fastest_ms: external_exports.number().int().min(20).max(3e3).nullable(),
   srt_omissions: external_exports.number().int().min(0).max(500),
   srt_trials: external_exports.number().int().min(1).max(500),
   srt_omission_rate: external_exports.number().min(0).max(1),
-  // جفت‌یاب (memory-match-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
-  mm_flips: external_exports.number().int().min(4).max(400),
-  mm_pairs: external_exports.number().int().min(6).max(8),
-  mm_phase: external_exports.number().int().min(1).max(3),
   // دنبال‌رو (pursuit-rotor-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   pr_on_target_mean: external_exports.number().min(0).max(100),
   pr_on_target_round1: external_exports.number().min(0).max(100),
   pr_on_target_round2: external_exports.number().min(0).max(100),
-  // ن‌پشت فضایی (spatial-nback-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
+  // حافظهٔ مکان (spatial-nback-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   nb_n_level: external_exports.number().int().min(1).max(2),
   nb_scored: external_exports.number().int().min(1).max(200),
   nb_correct: external_exports.number().int().min(0).max(200),
@@ -30186,10 +30699,6 @@ var ArcadeResultMetricsSchema = external_exports.object({
   nb_misses: external_exports.number().int().min(0).max(200),
   nb_false_alarms: external_exports.number().int().min(0).max(200),
   nb_accuracy: external_exports.number().min(0).max(1),
-  // تنگرام (tangram-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
-  tg_levels_done: external_exports.number().int().min(1).max(6),
-  tg_pieces_total: external_exports.number().int().min(4).max(12),
-  tg_pieces_placed: external_exports.number().int().min(1).max(12),
   // مسیر پیوند (trail-fa) — فقط کلیدهای افزودهٔ تازهٔ این چرخه
   tr_wrong_taps: external_exports.number().int().min(0).max(200),
   tr_long_pauses: external_exports.number().int().min(0).max(200),
@@ -30201,7 +30710,7 @@ var ArcadeResultMetricsSchema = external_exports.object({
   vg_nogo: external_exports.number().int().min(0).max(200),
   vg_inhib_rate: external_exports.number().min(0).max(1),
   vg_omission_rate: external_exports.number().min(0).max(1),
-  // سیناپس‌دوجو (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی خود وندور + سطح
+  // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
   sd_detail: external_exports.string().min(1).max(160),
   sd_level: external_exports.number().int().min(1).max(16)
 });
@@ -30216,8 +30725,6 @@ var ArcadeCompletedMetricKeys = [
   "stars",
   "passed"
 ];
-var AdadkhanehCompletedMetricKeys = ["best_tile", "moves_count", "stars", "passed"];
-var TowerCompletedMetricKeys = ["moves_total", "perfect_problems", "levels_done", "stars", "passed"];
 var AlertnessCompletedMetricKeys = [
   "srt_median_ms",
   "srt_fastest_ms",
@@ -30227,7 +30734,6 @@ var AlertnessCompletedMetricKeys = [
   "stars",
   "passed"
 ];
-var MemoryMatchCompletedMetricKeys = ["mm_flips", "mm_pairs", "mm_phase", "passed"];
 var PursuitRotorCompletedMetricKeys = [
   "pr_on_target_mean",
   "pr_on_target_round1",
@@ -30245,7 +30751,6 @@ var SpatialNbackCompletedMetricKeys = [
   "nb_accuracy",
   "passed"
 ];
-var TangramCompletedMetricKeys = ["tg_levels_done", "tg_pieces_total", "tg_pieces_placed", "passed"];
 var TrailCompletedMetricKeys = ["tr_wrong_taps", "tr_long_pauses", "tr_steps_total", "stars", "passed"];
 var VigilanceCompletedMetricKeys = [
   "vg_hits",
@@ -30283,39 +30788,6 @@ var ArcadeResultReportSchema = external_exports.object({
     }
     return;
   }
-  if (v.game_slug === "2048-fa") {
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0639\u062F\u062F\u062E\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of AdadkhanehCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "tower-fa") {
-    if (v.score_raw !== null && v.score_raw > 18) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u062C \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F8 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0631\u062C \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of TowerCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
   if (v.game_slug === "alertness-fa") {
     if (v.score_raw !== null && v.score_raw > 3) {
       ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
@@ -30328,24 +30800,6 @@ var ArcadeResultReportSchema = external_exports.object({
       ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
     }
     for (const key of AlertnessCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "memory-match-fa") {
-    if (v.score_raw !== null && v.score_raw > 8) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F8 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of MemoryMatchCompletedMetricKeys) {
       if (v.metrics[key] === void 0) {
         ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
       }
@@ -30372,34 +30826,16 @@ var ArcadeResultReportSchema = external_exports.object({
   }
   if (v.game_slug === "spatial-nback-fa") {
     if (v.score_raw !== null && v.score_raw > 200) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0646\u200C\u067E\u0634\u062A \u0641\u0636\u0627\u06CC\u06CC \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
     }
     if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0646\u200C\u067E\u0634\u062A \u0641\u0636\u0627\u06CC\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
     }
     if (v.end_state !== "completed") return;
     if (v.level_index === null) {
       ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
     }
     for (const key of SpatialNbackCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "tangram-fa") {
-    if (v.score_raw !== null && v.score_raw > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0646\u06AF\u0631\u0627\u0645 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0646\u06AF\u0631\u0627\u0645 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of TangramCompletedMetricKeys) {
       if (v.metrics[key] === void 0) {
         ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
       }
@@ -30460,69 +30896,13 @@ var ArcadeResultReportSchema = external_exports.object({
     }
     return { ...v, metrics: out };
   }
-  if (v.game_slug === "2048-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      moves_total,
-      perfect_problems,
-      levels_done,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      sd_detail,
-      sd_level,
-      ...adadkhanehMetrics
-    } = v.metrics;
-    return { ...v, metrics: adadkhanehMetrics };
-  }
   if (v.game_slug === "stop-signal-fa") {
     const {
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
       srt_median_ms,
       srt_fastest_ms,
       srt_omissions,
       srt_trials,
       srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
       pr_on_target_mean,
       pr_on_target_round1,
       pr_on_target_round2,
@@ -30533,9 +30913,6 @@ var ArcadeResultReportSchema = external_exports.object({
       nb_misses,
       nb_false_alarms,
       nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
       tr_wrong_taps,
       tr_long_pauses,
       tr_steps_total,
@@ -30551,53 +30928,6 @@ var ArcadeResultReportSchema = external_exports.object({
     } = v.metrics;
     return { ...v, metrics: stopSignalMetrics };
   }
-  if (v.game_slug === "tower-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      best_tile,
-      moves_count,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      sd_detail,
-      sd_level,
-      ...towerMetrics
-    } = v.metrics;
-    return { ...v, metrics: towerMetrics };
-  }
   if (v.game_slug === "alertness-fa") {
     const {
       ssrt_ms,
@@ -30607,14 +30937,6 @@ var ArcadeResultReportSchema = external_exports.object({
       stop_count,
       final_ssd_ms,
       median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
       pr_on_target_mean,
       pr_on_target_round1,
       pr_on_target_round2,
@@ -30625,9 +30947,6 @@ var ArcadeResultReportSchema = external_exports.object({
       nb_misses,
       nb_false_alarms,
       nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
       tr_wrong_taps,
       tr_long_pauses,
       tr_steps_total,
@@ -30643,54 +30962,6 @@ var ArcadeResultReportSchema = external_exports.object({
     } = v.metrics;
     return { ...v, metrics: alertnessMetrics };
   }
-  if (v.game_slug === "memory-match-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      stars,
-      sd_detail,
-      sd_level,
-      ...memoryMatchMetrics
-    } = v.metrics;
-    return { ...v, metrics: memoryMatchMetrics };
-  }
   if (v.game_slug === "pursuit-rotor-fa") {
     const {
       ssrt_ms,
@@ -30700,19 +30971,11 @@ var ArcadeResultReportSchema = external_exports.object({
       stop_count,
       final_ssd_ms,
       median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
       srt_median_ms,
       srt_fastest_ms,
       srt_omissions,
       srt_trials,
       srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
       nb_n_level,
       nb_scored,
       nb_correct,
@@ -30720,9 +30983,6 @@ var ArcadeResultReportSchema = external_exports.object({
       nb_misses,
       nb_false_alarms,
       nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
       tr_wrong_taps,
       tr_long_pauses,
       tr_steps_total,
@@ -30747,25 +31007,14 @@ var ArcadeResultReportSchema = external_exports.object({
       stop_count,
       final_ssd_ms,
       median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
       srt_median_ms,
       srt_fastest_ms,
       srt_omissions,
       srt_trials,
       srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
       pr_on_target_mean,
       pr_on_target_round1,
       pr_on_target_round2,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
       tr_wrong_taps,
       tr_long_pauses,
       tr_steps_total,
@@ -30782,54 +31031,6 @@ var ArcadeResultReportSchema = external_exports.object({
     } = v.metrics;
     return { ...v, metrics: spatialNbackMetrics };
   }
-  if (v.game_slug === "tangram-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      stars,
-      sd_detail,
-      sd_level,
-      ...tangramMetrics
-    } = v.metrics;
-    return { ...v, metrics: tangramMetrics };
-  }
   if (v.game_slug === "trail-fa") {
     const {
       ssrt_ms,
@@ -30839,19 +31040,11 @@ var ArcadeResultReportSchema = external_exports.object({
       stop_count,
       final_ssd_ms,
       median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
       srt_median_ms,
       srt_fastest_ms,
       srt_omissions,
       srt_trials,
       srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
       pr_on_target_mean,
       pr_on_target_round1,
       pr_on_target_round2,
@@ -30862,9 +31055,6 @@ var ArcadeResultReportSchema = external_exports.object({
       nb_misses,
       nb_false_alarms,
       nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
       vg_hits,
       vg_commissions,
       vg_omissions,
@@ -30886,19 +31076,11 @@ var ArcadeResultReportSchema = external_exports.object({
       stop_count,
       final_ssd_ms,
       median_go_rt_ms,
-      best_tile,
-      moves_count,
-      moves_total,
-      perfect_problems,
-      levels_done,
       srt_median_ms,
       srt_fastest_ms,
       srt_omissions,
       srt_trials,
       srt_omission_rate,
-      mm_flips,
-      mm_pairs,
-      mm_phase,
       pr_on_target_mean,
       pr_on_target_round1,
       pr_on_target_round2,
@@ -30909,9 +31091,6 @@ var ArcadeResultReportSchema = external_exports.object({
       nb_misses,
       nb_false_alarms,
       nb_accuracy,
-      tg_levels_done,
-      tg_pieces_total,
-      tg_pieces_placed,
       tr_wrong_taps,
       tr_long_pauses,
       tr_steps_total,
@@ -31064,7 +31243,7 @@ function sessionValidationError(c, err) {
   return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { "Cache-Control": "no-store" });
 }
 __name(sessionValidationError, "sessionValidationError");
-function renderReportHtml(report, childId, arcadeRows = []) {
+function renderReportHtml(report, childId) {
   const esc3 = /* @__PURE__ */ __name((s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
   const sessionRows = report.sessions.map((s) => {
     const sum = s.computed?.summary ?? {};
@@ -31095,7 +31274,6 @@ function renderReportHtml(report, childId, arcadeRows = []) {
 <h2>\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
 <table><thead><tr><th>\u0633\u0646\u062C\u0647</th><th>\u0648\u0627\u062D\u062F</th><th>\u0633\u0631\u06CC \u0632\u0645\u0627\u0646\u06CC</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">\u0633\u0646\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
-${arcadeHtmlSection(arcadeRows)}
 <h2>\u0644\u0627\u06CC\u0647\u0654 \u062E\u0627\u0645</h2>
 <p class="muted">${esc3(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} \u067E\u0627\u0633\u062E \u062E\u0627\u0645 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 (\u0645\u064F\u0647\u0631 \u0632\u0645\u0627\u0646/\u0627\u0641\u062A \u0641\u0631\u06CC\u0645/\u0644\u0645\u0633\u200C\u0647\u0627) \u062F\u0631 \u062E\u0631\u0648\u062C\u06CC JSON \u0647\u0645\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u2014 \u062A\u0641\u06A9\u06CC\u06A9 \u062E\u0627\u0645/\u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062D\u0641\u0638 \u0634\u062F\u0647.</p>
 </body></html>`;
@@ -31267,15 +31445,14 @@ function registerGamesRoutes(app, service) {
     const format = c.req.query("format") ?? "json";
     await service.auditReportExport(c.req.param("childId"), format, actor);
     const report = await service.getChildReport(c.req.param("childId"));
-    const arcadeRows = format === "html" || format === "csv" ? await service.arcadeResultsOfChildReport(c.req.param("childId")).catch(() => []) : [];
     if (c.req.query("format") === "html") {
-      return new Response(renderReportHtml(report, c.req.param("childId"), arcadeRows), {
+      return new Response(renderReportHtml(report, c.req.param("childId")), {
         status: 200,
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }
       });
     }
     if (c.req.query("format") === "csv") {
-      return new Response(reportToCsv(report, arcadeRows), {
+      return new Response(reportToCsv(report), {
         status: 200,
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
@@ -31290,6 +31467,22 @@ function registerGamesRoutes(app, service) {
   app.get("/api/games/children/:childId/arcade-results", requireRole("manager", "therapist", "secretary"), async (c) => {
     const rows = await service.arcadeResultsOfChild(c.req.param("childId"));
     return c.json({ data: rows }, 200, { "Cache-Control": "no-store" });
+  });
+  const insights = service;
+  app.get("/api/games/children/:childId/progress", requireRole("manager", "therapist"), async (c) => {
+    const rawWeeks = c.req.query("weeks");
+    let weeks = 12;
+    if (rawWeeks !== void 0 && rawWeeks !== "") {
+      const parsed = Number.parseInt(rawWeeks, 10);
+      if (Number.isFinite(parsed)) weeks = parsed;
+    }
+    weeks = Math.min(26, Math.max(1, weeks));
+    const data = await insights.childProgressReport(c.req.param("childId"), weeks);
+    return c.json({ data }, 200, { "Cache-Control": "no-store" });
+  });
+  app.get("/api/games/children/:childId/recommendations", requireRole("manager", "therapist"), async (c) => {
+    const data = await insights.childRecommendations(c.req.param("childId"));
+    return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
 }
 __name(registerGamesRoutes, "registerGamesRoutes");

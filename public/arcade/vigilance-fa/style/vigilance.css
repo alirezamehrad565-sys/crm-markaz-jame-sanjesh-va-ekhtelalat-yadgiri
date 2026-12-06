@@ -67,17 +67,6 @@ body {
   margin: 12px 0 0;
 }
 
-.vg-foot p {
-  font-size: 13.5px;
-  line-height: 2;
-  color: var(--muted);
-  margin: 8px 4px 0;
-}
-
-.vg-foot a {
-  color: var(--text);
-}
-
 .vg-demo {
   display: flex;
   justify-content: center;
@@ -184,12 +173,6 @@ body {
   margin: 10px 0 0;
   font-size: clamp(15px, 3.6vw, 18px);
   line-height: 1.9;
-  color: var(--muted);
-}
-
-.vg-age {
-  margin: 8px 0 0;
-  font-size: 13px;
   color: var(--muted);
 }
 

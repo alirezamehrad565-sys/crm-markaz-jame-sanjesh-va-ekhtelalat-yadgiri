@@ -61,7 +61,7 @@ const nbackRuleOf = (scored: number, correct: number, hits: number): boolean => 
   return acc >= PASS_ACC && hits >= 1;
 };
 
-describe('اتصال ن‌پشت فضایی (spatial-nback-fa) به پل نتیجهٔ arcade — هستهٔ خالص SpatialNbackCore (قرارداد §۲/§۳)', () => {
+describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیجهٔ arcade — هستهٔ خالص SpatialNbackCore (قرارداد §۲/§۳)', () => {
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون stars و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ levelIndex: 6, n: 2, scored: 20, correct: 18, hits: 4, misses: 1, falseAlarms: 1, acc: 18 / 20, passed: true, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);

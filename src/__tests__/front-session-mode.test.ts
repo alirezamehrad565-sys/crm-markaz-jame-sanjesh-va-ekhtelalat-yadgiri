@@ -467,11 +467,11 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ هفت باز
     expect(line).toMatch(/[۰-۹]/);
   });
 
-  test('ن‌پشت فضایی: دوپشتی و یک‌پشتی + دقت با ارقام فارسی و بدون قطعهٔ ستاره', () => {
-    const two = lineOf('ن‌پشت فضایی', gameRow({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
-    expect(two).toBe('ن‌پشت فضایی — دوپشتی · دقت ۸۵ درصد');
-    const one = lineOf('ن‌پشت فضایی', gameRow({ nb_n_level: 1, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
-    expect(one).toBe('ن‌پشت فضایی — یک‌پشتی · دقت ۸۵ درصد');
+  test('حافظهٔ مکان (ن‌پشت فضایی سابق): دوپشتی و یک‌پشتی + دقت با ارقام فارسی و بدون قطعهٔ ستاره', () => {
+    const two = lineOf('حافظهٔ مکان', gameRow({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
+    expect(two).toBe('حافظهٔ مکان — دوپشتی · دقت ۸۵ درصد');
+    const one = lineOf('حافظهٔ مکان', gameRow({ nb_n_level: 1, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
+    expect(one).toBe('حافظهٔ مکان — یک‌پشتی · دقت ۸۵ درصد');
     expect(two).not.toContain('ستاره');
     expect(two).not.toMatch(/[0-9]/);
     expect(two).toMatch(/[۰-۹]/);

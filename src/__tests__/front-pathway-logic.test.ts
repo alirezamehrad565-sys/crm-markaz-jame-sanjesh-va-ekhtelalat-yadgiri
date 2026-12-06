@@ -66,12 +66,13 @@ describe('تک‌منبع‌سازی توصیهٔ مسیر جلسه (P2-3) — �
     const acts = catalogActivities(R);
     const rows = R.PATHWAY_SUGGEST.band7_12;
     const original = rows[0].ref;
-    rows[0].ref = 'tower-fa';
+    /* هم‌گام موج ۱.۲۷.۱۴۱: «tower-fa» از کاتالوگ حذف شد؛ جهش ردیف به اسلاگ زندهٔ هم‌گروه (نگهبان توجه) می‌رود */
+    rows[0].ref = 'vigilance-fa';
     try {
-      expect(S.suggestQueueFor('۷تا۹', acts).queue[0]).toMatchObject({ slot: 'warmup', type: 'arcade', ref: 'tower-fa' });
-      expect(G.pathwaySlotsOf('۱۰تا۱۲')[0].rows[0]).toMatchObject({ slot: 'warmup', type: 'arcade', ref: 'tower-fa' });
-      expect(G.pathwaySlotsOf('all')[0].rows[0].ref).toBe('tower-fa');
-      expect(R.pathwaySuggestOf('band7_12')[0].ref).toBe('tower-fa');
+      expect(S.suggestQueueFor('۷تا۹', acts).queue[0]).toMatchObject({ slot: 'warmup', type: 'arcade', ref: 'vigilance-fa' });
+      expect(G.pathwaySlotsOf('۱۰تا۱۲')[0].rows[0]).toMatchObject({ slot: 'warmup', type: 'arcade', ref: 'vigilance-fa' });
+      expect(G.pathwaySlotsOf('all')[0].rows[0].ref).toBe('vigilance-fa');
+      expect(R.pathwaySuggestOf('band7_12')[0].ref).toBe('vigilance-fa');
     } finally {
       rows[0].ref = original;
     }
