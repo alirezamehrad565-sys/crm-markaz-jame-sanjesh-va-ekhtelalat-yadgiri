@@ -108,7 +108,7 @@ export async function renderRecommendationCard(box, childId) {
     'aria-labelledby': 'gmk-pr-rec-title'
   },
     el('div', { class: 'gmk-pr-card__head' },
-      el('div', { class: 'gmk-pr-card__title', id: 'gmk-pr-rec-title' }, icon('sparkles', 16), 'پیشنهاد بازی بر پایهٔ پرونده'),
+      el('div', { class: 'gmk-pr-card__title', id: 'gmk-pr-rec-title' }, icon('sparkles', 16), 'پیشنهاد تمرین بر پایهٔ پرونده'),
       agechip,
       bulkMount),
     bodyEl);
@@ -147,7 +147,7 @@ export async function renderRecommendationCard(box, childId) {
       emptyState({
         iconName: 'sparkles',
         title: 'پیشنهادی برای این پرونده ساخته نشده است',
-        hint: 'پس از نخستین جلسهٔ بازی، دستور جلسهٔ پیشنهادی همین‌جا ظاهر می‌شود.'
+        hint: 'پس از نخستین جلسهٔ تمرین، دستور جلسهٔ پیشنهادی همین‌جا ظاهر می‌شود.'
       }),
       disclaimerEl(rec));
     return;
@@ -270,7 +270,7 @@ export async function renderProgressPanel(box, childId, opts = {}) {
   const gameCount = (Array.isArray(report?.games) ? report.games : []).filter((g) => (g?.runs ?? 0) > 0).length;
   const metaText = [
     meta.generatedAt ? `تا ${formatJalaliNumeric(tehranYmdOfIso(meta.generatedAt))}` : null,
-    `${fa(runs)} اجرا در ${fa(gameCount)} بازی`
+    `${fa(runs)} اجرا در ${fa(gameCount)} تمرین`
   ].filter(Boolean).join(' · ');
 
   const flags = Array.isArray(report?.flags) ? report.flags : [];

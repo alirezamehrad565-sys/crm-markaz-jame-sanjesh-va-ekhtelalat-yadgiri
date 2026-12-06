@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.145";
+var APP_VERSION = "1.27.146";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -27685,7 +27685,7 @@ function arcadeHtmlSection(rows) {
     const t = trendBySlug.get(g.slug);
     return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(g.sessions)}</td><td>${esc3(g.done)}</td><td>${esc3(g.abandoned + g.idle)}</td><td>${esc3(g.last_played_iso ?? "\u2014")}</td><td>${esc3(g.last_metric_fa || "\u2014")}</td><td>${esc3(t ? arcadeTrendFa(t) : "\u2014")}</td></tr>`;
   }).join("");
-  return `<h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0628\u0627\u0634\u06AF\u0627\u0647 \u0648 \u0622\u0631\u06A9\u06CC\u062F</h2>
+  return `<h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0645\u0633\u062A\u0642\u0644</h2>
 <table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u0631\u0648\u0646\u062F</th></tr></thead>
 <tbody>${body}</tbody></table>
 <p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0645\u062D\u0627\u0633\u0628\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
@@ -31553,7 +31553,7 @@ function renderReportHtml(report, childId, arcadeRows = []) {
   ).join("");
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
-<title>\u06AF\u0632\u0627\u0631\u0634 \u0628\u0627\u0632\u06CC \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</title>
+<title>\u06AF\u0632\u0627\u0631\u0634 \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</title>
 <style>
   body { font-family: Tahoma, sans-serif; background: #F5F0E5; color: #153E50; margin: 0; padding: 24px; }
   h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
@@ -31562,7 +31562,7 @@ function renderReportHtml(report, childId, arcadeRows = []) {
   th { background: #153E50; color: #fff; }
   .muted { color: #6E7B76; font-size: 12px; }
 </style></head><body>
-<h1>\u06AF\u0632\u0627\u0631\u0634 \u062C\u0644\u0633\u0647\u200C\u0647\u0627\u06CC \u0628\u0627\u0632\u06CC \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</h1>
+<h1>\u06AF\u0632\u0627\u0631\u0634 \u062C\u0644\u0633\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</h1>
 <p class="muted">${esc3(report.session_count)} \u062C\u0644\u0633\u0647 \xB7 \u062A\u0648\u0644\u06CC\u062F ${esc3(report.generated_at)} \xB7 \u0627\u06CC\u0646 \u06AF\u0632\u0627\u0631\u0634 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062A\u0648\u0644\u06CC\u062F \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F \u2014 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>
 <h2>\u062E\u0644\u0627\u0635\u0647\u0654 \u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627</h2>
 <table><thead><tr><th>\u062C\u0644\u0633\u0647</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646\u066A</th><th>\u0627\u064F\u0645\u06CC\u0634\u0646\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>

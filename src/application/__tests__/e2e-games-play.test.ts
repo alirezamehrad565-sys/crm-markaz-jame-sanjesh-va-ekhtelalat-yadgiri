@@ -332,7 +332,7 @@ describe('فاز ۸ بازطراحی — گزارش درمانگر (کودک)', 
     const raw = await mgr3.req('GET', `/api/games/children/${student3}/report?format=html`);
     expect(raw.status).toBe(200);
     const html = String(raw.body);
-    expect(html).toContain('گزارش جلسه‌های بازی');
+    expect(html).toContain('گزارش جلسه‌های تمرین');
     expect(html).toContain('تفسیر با درمانگر');
     expect(html).toContain('مقایسهٔ جلسه‌ها');
   });

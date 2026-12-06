@@ -354,7 +354,7 @@ export function arcadeHtmlSection(rows: ArcadeResultRow[]): string {
     return `<tr><td>${esc(g.name_fa)}</td><td>${esc(g.sessions)}</td><td>${esc(g.done)}</td><td>${esc(g.abandoned + g.idle)}</td>` +
       `<td>${esc(g.last_played_iso ?? '—')}</td><td>${esc(g.last_metric_fa || '—')}</td><td>${esc(t ? arcadeTrendFa(t) : '—')}</td></tr>`;
   }).join('');
-  return `<h2>تمرین‌های باشگاه و آرکید</h2>
+  return `<h2>تمرین‌های مستقل</h2>
 <table><thead><tr><th>تمرین</th><th>جلسات</th><th>کامل</th><th>ناتمام</th><th>آخرین اجرا</th><th>آخرین سنجه</th><th>روند</th></tr></thead>
 <tbody>${body}</tbody></table>
 <p class="muted">فقط داده و آمار توصیفی؛ روند با دست‌کم دو اجرای کامل محاسبه می‌شود — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.</p>`;

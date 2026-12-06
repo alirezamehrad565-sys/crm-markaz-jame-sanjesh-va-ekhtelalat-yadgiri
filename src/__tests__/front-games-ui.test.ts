@@ -9,7 +9,7 @@ const rehacomModule = readFileSync(join(ROOT, 'public/assets/js/rehacom.js'), 'u
 
 describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => {
   test('نمای بازی‌ها هر چهار تب را به ترتیب بانک/ارسال/گزارش/جلسه می‌سازد', () => {
-    expect(gamesView).toMatch(/label: 'بانک بازی‌ها'[\s\S]*label: 'ارسال به دانش‌آموز'[\s\S]*label: 'گزارش'[\s\S]*label: 'حالت جلسه'/);
+    expect(gamesView).toMatch(/label: 'کاتالوگ تمرین‌ها'[\s\S]*label: 'ارسال به دانش‌آموز'[\s\S]*label: 'گزارش'[\s\S]*label: 'حالت جلسه'/);
     expect(gamesView).not.toMatch(/تجویز تازه|'تجویز'/);
     expect(gamesConsole).not.toMatch(/label: 'تجویز تازه'/);
   });
@@ -26,7 +26,7 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
   });
 
   test('نوار واحد فیلتر (موج ۱.۲۷.۱۴۱): یک ردیف — جست‌وجوی مشترک + سلکت گروه REHACOM + باند سنی + شمارندهٔ بانک؛ بدون به‌روزرسانی و فیلتر وضعیت', () => {
-    expect(gamesView).toMatch(/'جست‌وجوی بازی و تمرین'[\s\S]*'فیلتر گروه علمی مرکز'[\s\S]*'همهٔ گروه‌ها'[\s\S]*'data-count': ''[\s\S]*class: 'gmk-toolbar'[\s\S]*gmk-toolbar__filters' \}, groupSel\),\s*ageBarEl,\s*count/);
+    expect(gamesView).toMatch(/'جست‌وجوی تمرین‌ها'[\s\S]*'فیلتر گروه علمی مرکز'[\s\S]*'همهٔ گروه‌ها'[\s\S]*'data-count': ''[\s\S]*class: 'gmk-toolbar'[\s\S]*gmk-toolbar__filters' \}, groupSel\),\s*ageBarEl,\s*count/);
     expect(gamesView).not.toMatch(/'فیلتر وضعیت انتشار'|'به‌روزرسانی فهرست'|statusSel|'فیلتر حوزهٔ شناختی'|'همهٔ حوزه‌ها'|state\.domain/);
   });
 
@@ -34,12 +34,12 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toMatch(/DOMAIN_BY_GOAL[\s\S]*DOMAIN_ORDER[\s\S]*function domainOf[\s\S]*function difficultyOf[\s\S]*مرحلهٔ پیشرفتی[\s\S]*function groupedDeck/);
   });
 
-  test('مودال جزئیات بازی: مشخصات نسخه + هدف‌ها + مأموریت‌ها + ارسال به دانش‌آموز', () => {
-    expect(gamesView).toMatch(/function openPkgDetails[\s\S]*'سطح دشواری'[\s\S]*'گروه سنی'[\s\S]*'هدف‌های درمانی'[\s\S]*prescribeModal\(\{ childId: null, childName: '', onCreated: onDone \}\)[\s\S]*جزئیات بازی/);
+  test('مودال جزئیات تمرین: مشخصات نسخه + هدف‌ها + مأموریت‌ها + ارسال به دانش‌آموز', () => {
+    expect(gamesView).toMatch(/function openPkgDetails[\s\S]*'سطح دشواری'[\s\S]*'گروه سنی'[\s\S]*'هدف‌های درمانی'[\s\S]*prescribeModal\(\{ childId: null, childName: '', onCreated: onDone \}\)[\s\S]*جزئیات تمرین/);
   });
 
   test('قابلیت‌های پیشین حذف نشده‌اند: پیش‌نمایش/انتشار/بازنشستگی/مدیریت/دیپ‌لینک', () => {
-    expect(gamesView).toMatch(/function isManager[\s\S]*api\.post\('\/api\/games\/preview'[\s\S]*\/publish`[\s\S]*\/retire`[\s\S]*rowMenu\(\{ label: 'مدیریت بازی'[\s\S]*params\.get\('child'\)/);
+    expect(gamesView).toMatch(/function isManager[\s\S]*api\.post\('\/api\/games\/preview'[\s\S]*\/publish`[\s\S]*\/retire`[\s\S]*rowMenu\(\{ label: 'مدیریت تمرین'[\s\S]*params\.get\('child'\)/);
   });
 
   test('میز ارسال: خلاصهٔ سه‌سنجه‌ای + تول‌بار یکدست + پیگیری منظم', () => {
@@ -236,7 +236,7 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
 
   test('T3 — نوار واحد مشترک: کلیدهای پایداری، سلکت گروه idمحور، جست‌وجوی مشترک و شمارندهٔ زندهٔ بانک', () => {
     expect(gamesView).toMatch(/^(?=.*const state = \{ q: '', group: sdLoadGroup\(\), band: 'all', showOut: false \})(?=.*const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain')(?=.*const SD_CLUB_TIER_KEY = 'gmk_sd_tier')/s);
-    expect(gamesView).toMatch(/^(?=.*'aria-label': 'فیلتر گروه علمی مرکز')(?=.*title: 'بانک بازی‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند')(?=.*placeholder: 'جست‌وجوی بازی یا تمرین…')(?=.*'aria-label': 'جست‌وجوی بازی و تمرین')(?=.*'data-count': '', 'aria-live': 'polite')(?=.*if \(state\.group && domain\.id !== state\.group\) return false;)(?=.*domain\.title\}`)/s);
+    expect(gamesView).toMatch(/^(?=.*'aria-label': 'فیلتر گروه علمی مرکز')(?=.*title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند')(?=.*placeholder: 'جست‌وجوی تمرین…')(?=.*'aria-label': 'جست‌وجوی تمرین‌ها')(?=.*'data-count': '', 'aria-live': 'polite')(?=.*if \(state\.group && domain\.id !== state\.group\) return false;)(?=.*domain\.title\}`)/s);
   });
 
   test('T4 — چیپ‌های درجهٔ شواهد فقط باشگاه، با legend همیشه‌دیدنی کنارشان', () => {
@@ -259,7 +259,7 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
   });
 });
 
-describe('بازنویسی بانک بازی‌ها — باند سنی، مسیر جلسه و تب حالت جلسه (بند ۲ و ۳ سند طراحی)', () => {
+describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی، مسیر جلسه و تب حالت جلسه (بند ۲ و ۳ سند طراحی)', () => {
   test('تب چهارم «حالت جلسه» با ورود استاتیک ماژول به باندل (بدون import پویا) و بازیابی خطا', () => {
     expect(gamesView).toMatch(/^(?=.*import \{ renderSessionMode \} from '\.\/session-mode\.js')(?=.*key: 'session')(?=.*label: 'حالت جلسه')(?=.*params\.get\('session'\))/s);
     expect(gamesView).toMatch(/renderSessionMode\(host, \{ childId: childId \|\| null \}\)/);
@@ -272,7 +272,7 @@ describe('بازنویسی بانک بازی‌ها — باند سنی، مسی
   });
 
   test('نوار باند سنی: فیلترِ واقعی فقط بانک + لینک نمایشِ بیرون از باند، نشان تناسب و کم‌رنگی', () => {
-    expect(gamesView).toMatch(/^(?=.*ageFitsBand)(?=.*class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی برای بانک بازی‌ها')(?=.*'gmk-card--agefit')(?=.*'gmk-card--dim')(?=.*مناسب \$\{band\.label\})(?=.*'بیرون از این باند')(?=.*const state = \{ q: '', group: sdLoadGroup\(\), band: 'all', showOut: false \})(?=.*function matchesFilters\(entry, state, goalNames, goals\) \{\s*if \(!matchesBase\(entry, state, goalNames\)\) return false;\s*if \(!state\.showOut && bandHides\(entry, bandOfState\(state\), goals\)\) return false;)(?=.*'aria-pressed': String\(state\.showOut === true\))(?=.*'پنهان‌کردن بازی‌های خارج از باند')(?=.*`نمایشِ \$\{fa\(hiddenCount\)\} بازیِ خارج از این باند سنی`)/s);
+    expect(gamesView).toMatch(/^(?=.*ageFitsBand)(?=.*class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی برای کاتالوگ تمرین‌ها')(?=.*'gmk-card--agefit')(?=.*'gmk-card--dim')(?=.*مناسب \$\{band\.label\})(?=.*'بیرون از این باند')(?=.*const state = \{ q: '', group: sdLoadGroup\(\), band: 'all', showOut: false \})(?=.*function matchesFilters\(entry, state, goalNames, goals\) \{\s*if \(!matchesBase\(entry, state, goalNames\)\) return false;\s*if \(!state\.showOut && bandHides\(entry, bandOfState\(state\), goals\)\) return false;)(?=.*'aria-pressed': String\(state\.showOut === true\))(?=.*'پنهان‌کردن تمرین‌های خارج از باند')(?=.*`نمایشِ \$\{fa\(hiddenCount\)\} تمرینِ خارج از این باند سنی`)/s);
     expect(gamesView).not.toContain("'سن کودک'");
   });
 
@@ -306,7 +306,7 @@ describe('بازنویسی بانک بازی‌ها — باند سنی، مسی
   });
 
   test('شمارندهٔ نتیجه فیلتر، شمار دیده‌شده را با ارقام فارسی می‌گوید', () => {
-    expect(gamesView).toMatch(/\$\{fa\(shown\)\} از \$\{fa\(total\)\} بازی[\s\S]*toolbar\.setCount\(shown\.length, entries\.length\)/);
+    expect(gamesView).toMatch(/\$\{fa\(shown\)\} از \$\{fa\(total\)\} تمرین[\s\S]*toolbar\.setCount\(shown\.length, entries\.length\)/);
   });
 
   test('حالت خالی فیلترها: راهنمای گروه+باند سنی جای متن‌های قدیمی بانک و باشگاه', () => {

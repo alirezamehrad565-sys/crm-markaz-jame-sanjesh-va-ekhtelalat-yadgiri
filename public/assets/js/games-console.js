@@ -177,7 +177,7 @@ export function prescribeModal({ childId, childName, onCreated }) {
       fields: [
         { type: 'heading', label: `دانش‌آموز: ${resolved.childName ?? resolved.childId}` },
         {
-          name: 'package', label: 'بستهٔ بازی (فقط منتشرشده)', type: 'select', required: true,
+          name: 'package', label: 'بستهٔ تمرین (فقط منتشرشده)', type: 'select', required: true,
           options: pkgOptions, value: pkgOptions[0]?.value,
           hint: 'هر نسخهٔ بسته یک مدخل جداگانه است — ارسال به همان نسخه قفل می‌شود.',
           onChange: (val, inputs) => {
@@ -296,7 +296,7 @@ function renderMissionsBody(rx, missions, { childName, onChanged }) {
               onclick: (e) => lockBtn(e.currentTarget, async () => {
                 const ok = await confirmModal({
                   title: 'ابطال لینک',
-                  message: 'لینک زندهٔ این مأموریت بی‌اثر می‌شود؛ اگر والد هنوز بازی را باز نکرده، باید لینک تازه صادر کنید.',
+                  message: 'لینک زندهٔ این مأموریت بی‌اثر می‌شود؛ اگر والد هنوز تمرین را باز نکرده، باید لینک تازه صادر کنید.',
                   confirmLabel: 'ابطال', danger: true
                 });
                 if (!ok) return;
@@ -739,7 +739,7 @@ export function renderGamesReportPanel(container, { childId = null, childName = 
     panel.replaceChildren(
       el('div', { class: 'card' },
         el('div', { class: 'card-body' },
-          el('p', { class: 'hint-text', style: { marginBottom: '8px' } }, 'دانش‌آموز را انتخاب کنید تا گزارش جلسه‌های بازی او نمایش داده شود.'),
+          el('p', { class: 'hint-text', style: { marginBottom: '8px' } }, 'دانش‌آموز را انتخاب کنید تا گزارش جلسه‌های تمرین او نمایش داده شود.'),
           (picker = childSearchField({ onPick: (s) => {
             const name = [s.firstName, s.lastName].filter(Boolean).join(' ');
             renderGamesReportPanel(container, { childId: s.id, childName: name });
@@ -748,7 +748,7 @@ export function renderGamesReportPanel(container, { childId = null, childName = 
       ),
       el('div', { class: 'gmk-guides' },
         guideCard('trendingUp', 'چه چیزی گزارش می‌شود',
-          'جلسه‌های بازی کودک با اعتبار، حکم کیفیت، سنجه‌های گو/نوگو و روند زمان واکنش — فقط داده و پرچم، بدون هیچ تفسیر بالینی خودکار.'),
+          'جلسه‌های تمرین کودک با اعتبار، حکم کیفیت، سنجه‌های گو/نوگو و روند زمان واکنش — فقط داده و پرچم، بدون هیچ تفسیر بالینی خودکار.'),
         guideCard('shield', 'سه سنجهٔ کیفیت جلسه',
           'اعتبار جلسه (معتبر/ناقص/نامعتبر)، حکم کیفیت (قابل اتکا/نیازمند احتیاط/ناقص) و ستاره‌های مسیر مرحله‌به‌مرحلهٔ تمرین.'),
         guideCard('printer', 'خروجی برای پرونده',
@@ -779,7 +779,7 @@ async function loadReportInto(panel, childId, childName) {
   panel.replaceChildren(buildReportBody(report, childId, childName, arcadeRows));
 }
 
-/* بخش «تمرین‌های باشگاه و آرکید» — فقط داده و آمار توصیفی؛ بدون رنگ خوب/بد و بدون آستانه.
+/* بخش «تمرین‌های مستقل» — فقط داده و آمار توصیفی؛ بدون رنگ خوب/بد و بدون آستانه.
    جهت فلش روند فقط جهت تغییر عدد است (trendingDown در اطلس نیست؛ همان گلیف با بازتاب عمودی). */
 function arcadeTrendCell(trend) {
   if (!trend) return '—';
@@ -812,12 +812,12 @@ function renderArcadeSection(arcadeRows) {
     empty: {
       iconName: 'gamepad',
       title: 'اجرای مستقلی ثبت نشده',
-      hint: 'پس از اجرای تمرین‌های باشگاه و آرکید، خلاصهٔ هر تمرین همین‌جا می‌آید.'
+      hint: 'پس از اجرای تمرین‌های مستقل، خلاصهٔ هر تمرین همین‌جا می‌آید.'
     }
   });
   return el('div', { class: 'card', style: { marginBottom: '14px' } },
     el('div', { class: 'card-body' },
-      el('b', {}, icon('gamepad', 16), ' تمرین‌های باشگاه و آرکید'),
+      el('b', {}, icon('gamepad', 16), ' تمرین‌های مستقل'),
       el('p', { class: 'hint-text' },
         'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل ساخته می‌شود.'),
       table));
@@ -904,7 +904,7 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
 
   return el('div', {},
     el('div', { class: 'gmk-report__head' },
-      el('h3', { style: { margin: '0' } }, icon('gamepad', 18), ` گزارش بازی — ${childName || 'کودک'}`),
+      el('h3', { style: { margin: '0' } }, icon('gamepad', 18), ` گزارش تمرین — ${childName || 'کودک'}`),
       el('span', { style: { flex: '1' } }),
       el('button', {
         class: 'btn btn--soft btn--sm', type: 'button',

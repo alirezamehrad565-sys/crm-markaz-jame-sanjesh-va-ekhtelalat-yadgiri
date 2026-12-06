@@ -88,8 +88,8 @@ describe('گیت طلایی راهنمای درمانگر — تعین و اسک
   test('اسکلت صفحه: RTL، عنوان، خط نسخه از package.json، فهرست و لنگرها', () => {
     const html = freshHtml;
     expect(html).toContain('<!doctype html>\n<html lang="fa" dir="rtl">');
-    expect(html).toContain('<title>راهنمای درمانگر — باشگاه ذهن</title>');
-    expect(html).toContain('<h1>راهنمای درمانگر — باشگاه ذهن و فعالیت‌های مرکز</h1>');
+    expect(html).toContain('<title>راهنمای درمانگر — کاتالوگ تمرین‌های مرکز</title>');
+    expect(html).toContain('<h1>راهنمای درمانگر — کاتالوگ تمرین‌های مرکز</h1>');
     expect(html).toContain('<meta name="robots" content="noindex">');
     const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version as string;
     expect(html).toContain('نسخهٔ مبدأ: ' + fa(version));

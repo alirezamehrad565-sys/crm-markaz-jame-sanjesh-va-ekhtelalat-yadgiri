@@ -124,7 +124,7 @@ export function arcadeRowLineFa(row, gameTitle) {
 async function arcadeSectionOf(res) {
   const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
   if (!rows.length) {
-    return emptyState({ iconName: 'gamepad', title: 'نتیجه‌ای از فعالیت‌های مستقل ثبت نشده', hint: 'اجرای بازی‌های مستقل در حالت جلسه، نتیجه‌شان اینجا می‌نشیند.' });
+    return emptyState({ iconName: 'gamepad', title: 'نتیجه‌ای از فعالیت‌های مستقل ثبت نشده', hint: 'اجرای تمرین‌های مستقل در حالت جلسه، نتیجه‌شان اینجا می‌نشیند.' });
   }
   const lines = [];
   for (const row of rows) {
@@ -524,14 +524,14 @@ export async function renderStudentProfile(container, ctx) {
     box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
       sessBox,
       el('div', { class: 'card' },
-        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'تمرین‌ها و بازی‌ها')),
+        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'تمرین‌ها')),
         el('div', { class: 'card__body' },
           exBox,
           el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'فعالیت‌های مستقل'),
           arcadeBox,
           recBox,
           progressBox,
-          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'بازی‌های درمانی این پرونده'),
+          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی این پرونده'),
           gamesBox)
       )));
     renderSessionsTab(sessBox);

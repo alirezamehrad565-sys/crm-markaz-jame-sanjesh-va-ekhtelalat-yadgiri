@@ -272,7 +272,7 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     expect(card.getAttribute('role')).toBe('region');
     expect(card.getAttribute('aria-labelledby')).toBe('gmk-pr-rec-title');
     const title = one(box, 'gmk-pr-card__title') as FakeNode;
-    expect(textOf(title)).toBe('پیشنهاد بازی بر پایهٔ پرونده');
+    expect(textOf(title)).toBe('پیشنهاد تمرین بر پایهٔ پرونده');
     const chip = one(box, 'gmk-pr-card__agechip') as FakeNode;
     expect(textOf(chip)).toBe('۸ ساله — باند ۷ تا ۱۲');
     expect(textOf(chip)).not.toMatch(/[0-9]/);
@@ -396,7 +396,7 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     const box = boxOf();
     await renderRecommendationCard(box, 'rc9');
     expect(textAll(box)).toContain('پیشنهادی برای این پرونده ساخته نشده است');
-    expect(textAll(box)).toContain('پس از نخستین جلسهٔ بازی، دستور جلسهٔ پیشنهادی همین‌جا ظاهر می‌شود.');
+    expect(textAll(box)).toContain('پس از نخستین جلسهٔ تمرین، دستور جلسهٔ پیشنهادی همین‌جا ظاهر می‌شود.');
     expect(all(box, 'gmk-pr-item').length).toBe(0);
   });
 
@@ -655,8 +655,8 @@ const ROOT = join(__dirname, '../..');
 const profileSrc = readFileSync(join(ROOT, 'public/assets/js/views/student-profile.js'), 'utf8');
 
 describe('جایگیری دو کارت تحلیلی در renderSessionsSegment (سند الف-۱ و §۱.۱)', () => {
-  it('ترتیب فرزندان: arcadeBox → recBox → progressBox → جداکنندهٔ «بازی‌های درمانی»', () => {
-    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'بازی‌های درمانی این پرونده'\)/);
+  it('ترتیب فرزندان: arcadeBox → recBox → progressBox → جداکنندهٔ «تمرین‌های درمانی»', () => {
+    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی این پرونده'\)/);
   });
 
   it('مونتاژ با ایمپورت پویا: renderRecommendationCard + renderProgressPanel با childName', () => {

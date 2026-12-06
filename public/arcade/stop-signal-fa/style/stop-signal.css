@@ -395,6 +395,9 @@ body {
   width: 100%;
 }
 
+/* برچسب فارسی دکمه‌های انتخاب — پایهٔ جهت درست، با ترتیب chevron دست‌نخورده */
+.choice__label { direction: rtl; unicode-bidi: isolate; }
+
 .choice {
   flex: 1;
   min-height: 112px;

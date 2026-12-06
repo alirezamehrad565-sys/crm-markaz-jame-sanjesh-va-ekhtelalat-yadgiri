@@ -103,8 +103,8 @@ export async function renderCenterKpi(container, opts = {}) {
         kpi('جلسات انجام‌شدهٔ طرح درمان', num(iv.pathway_sessions_done), `رهاشده ${num(iv.pathway_sessions_skipped)}`, 'primary'),
         rateKpi('نرخ تکمیل جلسات', iv.session_completion_rate, 'انجام‌شده از انجام‌شده + رهاشده'),
         kpi('وفاداری اجرا', num(iv.fidelity_full) + '/' + num(iv.fidelity_checked), 'چک‌لیست سه‌گانهٔ کامل از پرشده‌ها', (iv.fidelity_checked ?? 0) > 0 && (iv.fidelity_full ?? 0) / (iv.fidelity_checked ?? 1) >= 0.5 ? 'success' : 'accent'),
-        rateKpi('اعتبار جلسات بازی', iv.game_valid_rate, `معتبر ${num(iv.game_valid)} · نیمه‌معتبر ${num(iv.game_partial)} · نامعتبر ${num(iv.game_invalid)}`),
-        rateKpi('پاسخ درست بازی', iv.game_correct_rate, `${num(iv.game_correct)} پاسخ درست از ${num(iv.game_attempts_scored)} نمره‌دار`),
+        rateKpi('اعتبار جلسات تمرین', iv.game_valid_rate, `معتبر ${num(iv.game_valid)} · نیمه‌معتبر ${num(iv.game_partial)} · نامعتبر ${num(iv.game_invalid)}`),
+        rateKpi('پاسخ درست تمرین', iv.game_correct_rate, `${num(iv.game_correct)} پاسخ درست از ${num(iv.game_attempts_scored)} نمره‌دار`),
         rateKpi('انجام تکالیف ارجاعی', iv.assignment_done_rate, `انجام‌شده ${num(iv.assignments_done)} · رهاشده ${num(iv.assignments_cancelled)}`)
       ),
 

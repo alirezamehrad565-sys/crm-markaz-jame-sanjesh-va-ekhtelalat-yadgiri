@@ -192,7 +192,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
   ).join('');
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
-<title>گزارش بازی — کودک ${esc(childId.slice(0, 8))}</title>
+<title>گزارش تمرین — کودک ${esc(childId.slice(0, 8))}</title>
 <style>
   body { font-family: Tahoma, sans-serif; background: #F5F0E5; color: #153E50; margin: 0; padding: 24px; }
   h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
@@ -201,7 +201,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
   th { background: #153E50; color: #fff; }
   .muted { color: #6E7B76; font-size: 12px; }
 </style></head><body>
-<h1>گزارش جلسه‌های بازی — کودک ${esc(childId.slice(0, 8))}</h1>
+<h1>گزارش جلسه‌های تمرین — کودک ${esc(childId.slice(0, 8))}</h1>
 <p class="muted">${esc(report.session_count)} جلسه · تولید ${esc(report.generated_at)} · این گزارش هیچ تفسیر بالینی تولید نمی‌کند — تفسیر با درمانگر است.</p>
 <h2>خلاصهٔ محاسبه‌شدهٔ جلسه‌ها</h2>
 <table><thead><tr><th>جلسه</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>کمیسیون٪</th><th>اُمیشن٪</th><th>مرحله</th><th>پاسخ خام</th></tr></thead>

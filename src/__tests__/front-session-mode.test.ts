@@ -283,7 +283,7 @@ describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی �
   test('دکمه‌های پایانی خلاصه', () => {
     expect(src).toContain('gmk-sess__summary__actions');
     expect(src).toContain('جلسهٔ تازه برای همین دانش‌آموز');
-    expect(src).toContain('بازگشت به بانک بازی‌ها');
+    expect(src).toContain('بازگشت به کاتالوگ تمرین‌ها');
     expect(src).toContain("location.hash = '#/games'");
   });
 });

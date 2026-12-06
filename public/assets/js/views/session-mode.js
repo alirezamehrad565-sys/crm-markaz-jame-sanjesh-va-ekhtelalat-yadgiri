@@ -454,7 +454,7 @@ function prefillDraft(draft) {
     state.slots[slotKey].push(act);
   }
   if (skipped > 0) toast('برخی فعالیت‌های ارسالی از بانک در بانک فعلی نیستند یا ظرفیت اسلات پر بود.', 'warning');
-  else toast('اسلات‌های جلسه از بانک بازی‌ها پیش‌پر شد.', 'info');
+  else toast('اسلات‌های جلسه از کاتالوگ تمرین‌ها پیش‌پر شد.', 'info');
 }
 
 function syncHash(params = {}) {
@@ -802,7 +802,7 @@ function openAddModal(slotKey, onChange) {
       list.replaceChildren(emptyState({
         iconName: 'search',
         title: 'فعالیت هم‌نقشی برای این اسلات نیست',
-        hint: 'فیلتر را روی همهٔ نقش‌ها بگذارید یا از بانک بازی‌ها فعالیت تازه منتشر کنید.'
+        hint: 'فیلتر را روی همهٔ نقش‌ها بگذارید یا از کاتالوگ تمرین‌ها فعالیت تازه منتشر کنید.'
       }));
       return;
     }
@@ -1244,7 +1244,7 @@ async function renderSummary(container, sid, opts = {}) {
         class: 'btn btn--ghost',
         type: 'button',
         onclick: () => { location.hash = '#/games'; }
-      }, icon('gamepad', 15), 'بازگشت به بانک بازی‌ها'))
+      }, icon('gamepad', 15), 'بازگشت به کاتالوگ تمرین‌ها'))
   ));
 
   const pendingBridge = !opts.retried && results.some((r) => r?.no_record === true);

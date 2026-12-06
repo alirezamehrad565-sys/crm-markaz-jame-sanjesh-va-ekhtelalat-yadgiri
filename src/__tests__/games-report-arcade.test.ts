@@ -163,7 +163,7 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
   });
 });
 
-describe('CSV گزارش بازی — ستون‌های تازه فقط پس از جدول نشست‌ها', () => {
+describe('CSV گزارش تمرین — ستون‌های تازه فقط پس از جدول نشست‌ها', () => {
   it('بدون ردیف arcade: خروجی با قبلی بیت‌به‌بیت برابر است (سرستون ثابت)', () => {
     const csv = reportToCsv(baseReport());
     expect(csv.startsWith('\uFEFF')).toBe(true);
@@ -204,7 +204,7 @@ describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
 
   it('با ردیف: عنوان بخش، جملهٔ روند و مرز «تفسیر با درمانگر» رندر می‌شود', () => {
     const html = arcadeHtmlSection(mixedRows());
-    expect(html).toContain('<h2>تمرین‌های باشگاه و آرکید</h2>');
+    expect(html).toContain('<h2>تمرین‌های مستقل</h2>');
     expect(html).toContain('از 900 میلی‌ثانیه به 800 میلی‌ثانیه در 3 جلسه');
     expect(html).toContain('از 64 درصد به 81 درصد در 2 جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
@@ -310,7 +310,7 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     const res = await mgr.get(`/api/games/children/${kid}/report?format=html`);
     expect(res.status).toBe(200);
     const html = String(res.body);
-    expect(html).toContain('<h2>تمرین‌های باشگاه و آرکید</h2>');
+    expect(html).toContain('<h2>تمرین‌های مستقل</h2>');
     expect(html).toContain('از 900 میلی‌ثانیه به 850 میلی‌ثانیه در 2 جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
   });
@@ -336,12 +336,12 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
 
 /* ---------- پین‌های پنل گزارش (games-console.js) ---------- */
 
-describe('پنل گزارش درمانگر — بخش تمرین‌های باشگاه و آرکید', () => {
+describe('پنل گزارش درمانگر — بخش تمرین‌های مستقل', () => {
   const src = readFileSync(join(ROOT, 'public/assets/js/games-console.js'), 'utf8');
 
   it('بخش با عنوان ثابت و از نقطهٔ خواندن موجود arcade-results تغذیه می‌شود', () => {
     expect(src).toContain("from './arcade-report.js'");
-    expect(src).toContain('تمرین‌های باشگاه و آرکید');
+    expect(src).toContain('تمرین‌های مستقل');
     expect(src).toContain('/arcade-results`');
   });
 

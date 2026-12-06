@@ -11,7 +11,7 @@ const AREAS = [
   { id: 'students', label: 'دانش‌آموزان و پرونده' },
   { id: 'treatment-plans', label: 'طرح درمان' },
   { id: 'exercises', label: 'کارت‌های آماده' },
-  { id: 'games', label: 'بازی‌ها' },
+  { id: 'games', label: 'تمرین‌های درمانی' },
   { id: 'reports', label: 'گزارش‌ها و شاخص‌ها' },
   { id: 'announcements', label: 'اعلان‌ها' },
   { id: 'finance', label: 'بودجه و مالی' },

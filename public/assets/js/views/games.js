@@ -324,10 +324,10 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
     }, icon('send', 15), 'ارسال به دانش‌آموز'));
   }
   actions.push((close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن'));
-  // انتشار/بازنشستگی فقط از منوی «مدیریت بازی» روی کارت در دسترس است — کنار اکشن جلسه نمی‌نشیند.
+  // انتشار/بازنشستگی فقط از منوی «مدیریت تمرین» روی کارت در دسترس است — کنار اکشن جلسه نمی‌نشیند.
 
   openModal({
-    title: `${pkg.titleFa || pkg.id} — جزئیات بازی`,
+    title: `${pkg.titleFa || pkg.id} — جزئیات تمرین`,
     body,
     actions
   });
@@ -384,7 +384,7 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
     published
       ? el('button', {
           class: 'btn btn--soft btn--sm', type: 'button',
-          title: 'یک‌کلیکه به جلسه اضافه می‌شود — اسلاتِ نقش اصلی این بازی پیش‌فرض می‌شود',
+          title: 'یک‌کلیکه به جلسه اضافه می‌شود — اسلاتِ نقش اصلی این تمرین پیش‌فرض می‌شود',
           'aria-label': `افزودن ${pkg.titleFa || pkg.id} به جلسه`,
           onclick: (e) => lockBtn(e.currentTarget, () => {
             addToSession([{ slot: primaryRole(tr.roles), type: 'kind', ref: kindRefOfPkg(pkg) }], goSession);
@@ -392,7 +392,7 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
         }, icon('plus', 14), 'افزودن به جلسه')
       : null,
     el('span', { style: { flex: '1' } }),
-    rowMenu({ label: 'مدیریت بازی', items: manageItems })
+    rowMenu({ label: 'مدیریت تمرین', items: manageItems })
   );
 
   return el('div', { class: cardCls.join(' '), 'data-pkg': pkg.id, 'data-domain': domain.title },
@@ -503,13 +503,13 @@ function mindChipsOf(ids, cls) {
 function mindBarEl(onFilter) {
   const sel = el('select', {
     class: 'select', 'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی',
-    title: 'بانک بازی‌ها و باشگاه ذهن هم‌زمان بر پایهٔ هدف شناختی فیلتر می‌شوند'
+    title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان بر پایهٔ هدف شناختی فیلتر می‌شوند'
   },
     el('option', { value: '' }, 'همهٔ هدف‌ها'),
     ...MIND_TARGETS.map((t) => el('option', { value: t.id }, t.title)));
   sel.addEventListener('change', () => { mindState.target = sel.value; mindPersist(); onFilter(); });
   if (mindState.target) sel.value = mindState.target;
-  return el('div', { class: 'gmk-mindbar', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی بازی‌ها)' },
+  return el('div', { class: 'gmk-mindbar', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی تمرین‌ها)' },
     el('span', { class: 'gmk-mindbar__label' }, icon('brain', 15), 'هدف تمرین'),
     sel);
 }
@@ -691,8 +691,8 @@ function sdClubSection(state, onFilter, goSession) {
 
 function pkgToolbar(state, ageBarEl, onFilter) {
   const search = el('input', {
-    class: 'input', type: 'search', placeholder: 'جست‌وجوی بازی یا تمرین…',
-    'aria-label': 'جست‌وجوی بازی و تمرین', autocomplete: 'off'
+    class: 'input', type: 'search', placeholder: 'جست‌وجوی تمرین…',
+    'aria-label': 'جست‌وجوی تمرین‌ها', autocomplete: 'off'
   });
   search.addEventListener('input', () => { state.q = search.value.trim(); onFilter(); });
 
@@ -700,7 +700,7 @@ function pkgToolbar(state, ageBarEl, onFilter) {
      فهرست گزینه‌ها ثابت و کامل ۱۰ گروه است (نه دینامیک از ردیف‌های موجود) تا واژگان پایدار بماند. */
   const groupSel = el('select', {
     class: 'select', 'aria-label': 'فیلتر گروه علمی مرکز',
-    title: 'بانک بازی‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند'
+    title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند'
   },
     el('option', { value: '' }, 'همهٔ گروه‌ها'),
     ...REHACOM_GROUPS.map((g) => el('option', { value: g.id }, g.title)));
@@ -716,7 +716,7 @@ function pkgToolbar(state, ageBarEl, onFilter) {
       count
     ),
     setCount: (shown, total) => {
-      count.textContent = shown === total ? `${fa(total)} بازی` : `${fa(shown)} از ${fa(total)} بازی`;
+      count.textContent = shown === total ? `${fa(total)} تمرین` : `${fa(shown)} از ${fa(total)} تمرین`;
     }
   };
 }
@@ -736,7 +736,7 @@ function ageBandBar(state, onBand) {
   sync();
   /* چیپ‌های باند سنی فقط بانک را فیلتر می‌کنند (spec §۱-بند ۸، §۱.۱): تمرین‌های باشگاه ages:null دارند،
      همیشه از این فیلتر می‌گذرند و در منطق پالایش باشگاه (sdClubSection) اصلاً حضور ندارند. */
-  return el('div', { class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی برای بانک بازی‌ها' },
+  return el('div', { class: 'gmk-agetabs', role: 'group', 'aria-label': 'انتخاب باند سنی برای کاتالوگ تمرین‌ها' },
     ...buttons);
 }
 
@@ -989,8 +989,8 @@ async function renderPackagesTab(container, goSession) {
     },
     icon(state.showOut ? 'x' : 'eye', 14),
     state.showOut
-      ? 'پنهان‌کردن بازی‌های خارج از باند'
-      : `نمایشِ ${fa(hiddenCount)} بازیِ خارج از این باند سنی`));
+      ? 'پنهان‌کردن تمرین‌های خارج از باند'
+      : `نمایشِ ${fa(hiddenCount)} تمرینِ خارج از این باند سنی`));
   }
 
   function apply() {
@@ -1004,15 +1004,15 @@ async function renderPackagesTab(container, goSession) {
     if (!packages.length || !publishedPkgs.length) {
       listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'gamepad',
-        title: 'هنوز بسته‌ای در بانک بازی‌ها ثبت نشده است',
-        hint: 'بسته‌های بازی با نصب یا به‌روزرسانی سامانه در این بانک ثبت می‌شوند — پس از انتشارِ نسخه، برای ارسال به دانش‌آموز آماده می‌شوند.'
+        title: 'هنوز تمرینی در بانک ثبت نشده است',
+        hint: 'بسته‌های تمرین با نصب یا به‌روزرسانی سامانه در این بانک ثبت می‌شوند — پس از انتشارِ نسخه، برای ارسال به دانش‌آموز آماده می‌شوند.'
       })].filter(Boolean));
       return;
     }
     if (!shown.length) {
       listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'search',
-        title: 'با این فیلترها بازی‌ای پیدا نشد',
+        title: 'با این فیلترها تمرینی پیدا نشد',
         hint: 'گروه یا باند سنی را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
       })].filter(Boolean));
       return;
@@ -1058,7 +1058,7 @@ export async function renderGames(container) {
 
   const body = el('div', {});
   const tabBar = tabs([
-    { key: 'packages', label: 'بانک بازی‌ها', icon: 'gamepad', onSelect: (k) => select(k) },
+    { key: 'packages', label: 'کاتالوگ تمرین‌ها', icon: 'gamepad', onSelect: (k) => select(k) },
     { key: 'rx', label: 'ارسال به دانش‌آموز', icon: 'clipboard', onSelect: (k) => select(k) },
     { key: 'report', label: 'گزارش', icon: 'trendingUp', onSelect: (k) => select(k) },
     { key: 'session', label: 'حالت جلسه', icon: 'zap', onSelect: (k) => select(k) }
@@ -1067,7 +1067,7 @@ export async function renderGames(container) {
   const wrap = el('div', {},
     el('div', { class: 'page-head gmk-pagehead' },
       el('div', {},
-        el('div', { class: 'page-head__title' }, 'بازی‌ها — میز درمانگر'),
+        el('div', { class: 'page-head__title' }, 'تمرین‌های درمانی — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
           'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز و درجهٔ شواهد.')
       )

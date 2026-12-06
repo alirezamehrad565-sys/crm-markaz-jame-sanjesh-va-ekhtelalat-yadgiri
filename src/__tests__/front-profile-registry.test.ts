@@ -66,7 +66,7 @@ describe('قرارداد اسکلت پرونده در student-profile.js (۱.۲�
   it('بازی‌ها دیگر تب مستقل نیست — به تب جلسات و تمرین‌ها نگاشت می‌شود', () => {
     expect(view).toContain('games: \'sessions\'');
     expect(view).toContain("renderGamesTabContent(gamesBox)");
-    expect(view).toContain("'تمرین‌ها و بازی‌ها'");
+    expect(view).toContain("'تمرین‌ها'");
   });
 
   it('chunk داینامیک بازی‌ها و روایت عیناً حفظ شده (خارج از chunk پروفایل)', () => {

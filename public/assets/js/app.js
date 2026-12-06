@@ -67,7 +67,7 @@ const NAV = [
   { hash: '#/archive', label: 'آرشیو', icon: 'archive', group: 'دانش‌آموزان', roles: ['manager', 'secretary'] },
   { hash: '#/treatment-plans', label: 'طرح درمان', icon: 'clipboard', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] },
   { hash: '#/exercises', label: 'بانک تمرین‌ها', icon: 'grid', group: 'ارزیابی و درمان' },
-  { hash: '#/games', label: 'بازی‌ها', icon: 'gamepad', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] },
+  { hash: '#/games', label: 'تمرین‌های درمانی', icon: 'gamepad', group: 'ارزیابی و درمان', roles: ['manager', 'therapist'] },
   { hash: '#/outbox', label: 'صندوق اعلان‌ها', icon: 'bell', group: 'مرکز', roles: ['manager', 'secretary'] },
   { hash: '#/clearbook', label: 'کلر بوک مرکز', icon: 'book', group: 'مرکز', roles: ['manager', 'secretary'] },
   { hash: '#/docs', label: 'نمون‌برگ‌ها و اسناد خام', icon: 'file', group: 'سند و تنظیمات', roles: ['manager', 'secretary'] },
@@ -522,7 +522,7 @@ register('#/waitlist', { title: 'لیست انتظار', render: roleOnly(['mana
 register('#/archive', { title: 'آرشیو', render: roleOnly(['manager', 'secretary', 'supervisor'], lazyView(() => import('./views/archive.js'), 'renderArchive', '#/archive')) });
 register('#/exercises', { title: 'بانک تمرین‌ها', render: lazyView(() => import('./views/exercises.js'), 'renderExercises', '#/exercises') });
 register('#/exercises/:id', { title: 'شناسنامهٔ تمرین', render: lazyView(() => import('./views/exercises.js'), 'renderExerciseSheet', '#/exercises/') });
-register('#/games', { title: 'بازی‌ها', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/games.js'), 'renderGames', '#/games'), 'بخش بازی‌ها برای مدیر و درمانگر فعال است.') });
+register('#/games', { title: 'تمرین‌های درمانی', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/games.js'), 'renderGames', '#/games'), 'بخش تمرین‌های درمانی برای مدیر و درمانگر فعال است.') });
 register('#/treatment-plans', { title: 'طرح درمان', render: roleOnly(['manager', 'therapist'], lazyView(() => import('./views/treatment-plans.js'), 'renderTreatmentPlans', '#/treatment-plans'), 'این بخش برای مدیر و درمانگر (معلم LD) فعال است.') });
 register('#/outbox', { title: 'صندوق اعلان‌ها', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/outbox.js'), 'renderOutbox', '#/outbox')) });
 register('#/clearbook', { title: 'کلر بوک مرکز', render: roleOnly(['manager', 'secretary'], lazyView(() => import('./views/clearbook.js'), 'renderClearbook', '#/clearbook'), 'کلر بوک فقط برای دفتر مرکز (مدیر و منشی) فعال است.') });
