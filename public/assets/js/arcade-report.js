@@ -22,7 +22,7 @@ const ARCADE_NAME_FA = {
   'vigilance-fa': 'نگهبان توجه',
   'stop-signal-fa': 'ترمز',
   'memory-match-fa': 'جفت‌یاب چهره‌ها',
-  'spatial-nback-fa': 'ن‌پشت فضایی',
+  'spatial-nback-fa': 'حافظهٔ مکان',
   'tower-fa': 'برج برنامه‌ریزی',
   'trail-fa': 'مسیر پیوند',
   'tangram-fa': 'تنگرام',

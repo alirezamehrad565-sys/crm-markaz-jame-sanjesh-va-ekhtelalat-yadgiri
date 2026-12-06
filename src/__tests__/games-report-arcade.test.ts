@@ -183,7 +183,7 @@ describe('CSV گزارش بازی — ستون‌های تازه فقط پس ا�
     expect(lines[2]).toBe('');
     expect(lines[3]).toBe(ARCADE_CSV_HEADER.join(','));
     /* ترتیب ردیف‌های بخش arcade = ترتیب خلاصه: تازه‌ترین فعالیت اول */
-    expect(lines[4]).toBe('spatial-nback-fa,ن‌پشت فضایی,2,2,0,0,2020-02-02 10:00:00,دوپشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+    expect(lines[4]).toBe('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
     expect(lines[5]).toBe('trail-fa,مسیر پیوند,1,1,0,0,2020-01-06 10:00:00,3 سطح · 14 حرکت,,,,');
     expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانگین واکنش 800 میلی‌ثانیه,srt_median_ms,900,800,3');
   });
@@ -208,7 +208,7 @@ describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
     expect(html).toContain('از 900 میلی‌ثانیه به 800 میلی‌ثانیه در 3 جلسه');
     expect(html).toContain('از 64 درصد به 81 درصد در 2 جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
-    expect(html).toContain('<td>ن‌پشت فضایی</td>');
+    expect(html).toContain('<td>حافظهٔ مکان</td>');
   });
 });
 
@@ -250,7 +250,7 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
   });
 
   it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — ۱۰ آرکید و ۴۰ تمرین باشگاه', () => {
-    expect(SESSION_ARCADE_GAMES.length).toBe(50);
+    expect(SESSION_ARCADE_GAMES.length).toBe(46);
     for (const g of SESSION_ARCADE_GAMES) {
       expect(feNameOf(g.slug)).toBe(g.titleFa);
     }
@@ -303,7 +303,7 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     /* آخرین اجرا شامل اجرای ناتمام هم می‌شود — ناتمامِ ۰۱-۰۳ تازه‌ترین اجرای این تمرین است */
     expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانگین واکنش 850 میلی‌ثانیه,srt_median_ms,900,850,2');
     expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصهٔ وندور · سطح 3,sd_level,2,3,2');
-    expect(csv).toContain('spatial-nback-fa,ن‌پشت فضایی,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+    expect(csv).toContain('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
   });
 
   it('HTML: بخش تمرین‌های مستقل با مرز گزارش در نمای چاپی هست', async () => {

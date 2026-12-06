@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.141";
+var APP_VERSION = "1.27.143";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -24612,46 +24612,46 @@ var RECO_CATALOG = [
   { ref: "spatial-nback-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: "trail-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: "pursuit-rotor-fa", group: "visualmotor", tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
-  { ref: "sd-glance-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-path-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-reaction-fa", group: "speed", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-reflex-fa", group: "speed", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-binding-fa", group: "attention", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-flanker-fa", group: "attention", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-gonogo-fa", group: "attention", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-msit-fa", group: "attention", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-pilot-fa", group: "attention", tier: 3, ages: null, minutes: 1 },
-  { ref: "sd-radar-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-digits-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-echo-fa", group: "memory", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-grid-fa", group: "memory", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-span-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-memoria-fa", group: "memory", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-pairs-fa", group: "memory", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-stories-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-vault-fa", group: "memory", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-clash-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-sorting-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-switch-fa", group: "executive", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-matrix-fa", group: "spatial", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-nonogram-fa", group: "spatial", tier: 3, ages: null, minutes: 1 },
-  { ref: "sd-rotate-fa", group: "spatial", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-tangram-fa", group: "spatial", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-crackTheCode-fa", group: "numeric", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-game2048-fa", group: "numeric", tier: 3, ages: null, minutes: 1 },
-  { ref: "sd-odd-fa", group: "numeric", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-resources-fa", group: "executive", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-towers-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
-  { ref: "sd-anagrams-fa", group: "reading", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-dots-fa", group: "numeric", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-fluency-fa", group: "reading", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-math-fa", group: "numeric", tier: 1, ages: null, minutes: 1 },
-  { ref: "sd-reading-fa", group: "reading", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-crossMove-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 },
-  { ref: "sd-dualTask-fa", group: "visualmotor", tier: 2, ages: null, minutes: 1 },
-  { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 },
-  { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 },
-  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 1 }
+  { ref: "sd-glance-fa", group: "speed", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-path-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-reaction-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-reflex-fa", group: "speed", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-binding-fa", group: "attention", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-flanker-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-gonogo-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-msit-fa", group: "attention", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-pilot-fa", group: "attention", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-radar-fa", group: "attention", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-digits-fa", group: "memory", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-echo-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-grid-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-span-fa", group: "memory", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-memoria-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-pairs-fa", group: "memory", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-stories-fa", group: "memory", tier: 2, ages: null, minutes: 3 },
+  { ref: "sd-vault-fa", group: "memory", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-clash-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-sorting-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-switch-fa", group: "executive", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-matrix-fa", group: "spatial", tier: 2, ages: null, minutes: 3 },
+  { ref: "sd-nonogram-fa", group: "spatial", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-rotate-fa", group: "spatial", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-tangram-fa", group: "spatial", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-crackTheCode-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-game2048-fa", group: "numeric", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-odd-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-resources-fa", group: "executive", tier: 2, ages: null, minutes: 3 },
+  { ref: "sd-towers-fa", group: "executive", tier: 1, ages: null, minutes: 3 },
+  { ref: "sd-anagrams-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-dots-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-fluency-fa", group: "reading", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-math-fa", group: "numeric", tier: 1, ages: null, minutes: 2 },
+  { ref: "sd-reading-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-crossMove-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-dualTask-fa", group: "visualmotor", tier: 2, ages: null, minutes: 2 },
+  { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 }
 ];
 var METRIC_NORM = {
   srt_median_ms: { min: 200, max: 2e3, direction: "lower" },
@@ -25932,7 +25932,7 @@ var GAME_KINDS = {
     }, "itemInStage"),
     engine_metrics: [
       { id: "accuracy_schulte", title_fa: "\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 \u06A9\u0627\u0645\u0644 \u062C\u062F\u0648\u0644 (\u062A\u0631\u062A\u06CC\u0628 \u0635\u0639\u0648\u062F\u06CC \u0639\u062F\u062F\u0647\u0627)", unit: "percent", higher_is_better: true, source: "auto", formula: "accuracy" },
-      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0645\u0635\u0631\u0641\u200C\u0634\u062F\u0647\u0654 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
+      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 \u062F\u0631 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
       { id: "error_count_schulte", title_fa: "\u0634\u0645\u0627\u0631 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0627\u0631\u0627\u06CC \u062E\u0637\u0627\u06CC \u0644\u0645\u0633", unit: "count", higher_is_better: false, source: "auto", formula: "commission" }
     ]
   },
@@ -27423,7 +27423,7 @@ function buildComparison(sessions) {
   };
 }
 __name(buildComparison, "buildComparison");
-function reportToCsv(report) {
+function reportToCsv(report, arcadeRows = []) {
   const esc3 = /* @__PURE__ */ __name((v) => {
     const s = String(v ?? "");
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -27477,9 +27477,209 @@ function reportToCsv(report) {
       num(sum?.nback?.miss_pct)
     ].map(esc3).join(","));
   }
+  if (arcadeRows.length > 0) {
+    lines.push("");
+    lines.push(ARCADE_CSV_HEADER.join(","));
+    const trendBySlug = new Map(arcadeTrendOf(arcadeRows).map((t) => [t.slug, t]));
+    for (const g of arcadePerSlugSummary(arcadeRows)) {
+      const t = trendBySlug.get(g.slug);
+      lines.push([
+        g.slug,
+        g.name_fa,
+        g.sessions,
+        g.done,
+        g.abandoned,
+        g.idle,
+        g.last_played_iso ?? "",
+        g.last_metric_fa,
+        t?.metric ?? "",
+        t ? String(t.first) : "",
+        t ? String(t.last) : "",
+        t ? t.sessions : ""
+      ].map(esc3).join(","));
+    }
+  }
   return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 __name(reportToCsv, "reportToCsv");
+var ARCADE_NAME_FA = new Map(SESSION_ARCADE_GAMES.map((g) => [g.slug, g.titleFa]));
+function arcadeSlugNameFa(slug) {
+  return ARCADE_NAME_FA.get(slug) ?? slug;
+}
+__name(arcadeSlugNameFa, "arcadeSlugNameFa");
+var ARCADE_TREND_METRICS = ["srt_median_ms", "vg_inhib_rate", "nb_accuracy", "sd_level"];
+var ARCADE_CSV_HEADER = [
+  "arcade_slug",
+  "arcade_name_fa",
+  "arcade_sessions",
+  "arcade_done",
+  "arcade_abandoned",
+  "arcade_idle",
+  "arcade_last_played_at",
+  "arcade_last_metric_fa",
+  "arcade_trend_metric",
+  "arcade_trend_from",
+  "arcade_trend_to",
+  "arcade_trend_sessions"
+];
+function arcadeMetricsOf(row) {
+  if (typeof row.metrics_json !== "string" || row.metrics_json === "") return null;
+  try {
+    const m = JSON.parse(row.metrics_json);
+    return m && typeof m === "object" && !Array.isArray(m) ? m : null;
+  } catch {
+    return null;
+  }
+}
+__name(arcadeMetricsOf, "arcadeMetricsOf");
+function finiteNum(v) {
+  return typeof v === "number" && Number.isFinite(v);
+}
+__name(finiteNum, "finiteNum");
+function intVal(v) {
+  return Number.isInteger(v);
+}
+__name(intVal, "intVal");
+function arcadeRowKind(row) {
+  if (row.end_state === "abandoned") return "abandoned";
+  if (row.end_state === "completed" && arcadeMetricsOf(row) !== null) return "done";
+  return "idle";
+}
+__name(arcadeRowKind, "arcadeRowKind");
+function arcadeLastMetricFa(row) {
+  const m = arcadeMetricsOf(row);
+  if (!m) return "";
+  const parts = [];
+  if (intVal(m.levels_done) || intVal(m.moves_total)) {
+    if (intVal(m.levels_done)) parts.push(`${m.levels_done} \u0633\u0637\u062D`);
+    if (intVal(m.moves_total)) parts.push(`${m.moves_total} \u062D\u0631\u06A9\u062A`);
+  } else if (intVal(m.best_tile)) {
+    parts.push(`\u06A9\u0627\u0634\u06CC ${m.best_tile}`);
+    if (intVal(m.moves_count)) parts.push(`${m.moves_count} \u062D\u0631\u06A9\u062A`);
+  } else if (finiteNum(m.srt_median_ms)) {
+    parts.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0648\u0627\u06A9\u0646\u0634 ${m.srt_median_ms} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`);
+    if (finiteNum(m.srt_omission_rate)) parts.push(`\u062D\u0630\u0641 ${Math.round(m.srt_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
+  } else if (intVal(m.mm_flips) || intVal(m.mm_pairs)) {
+    if (intVal(m.mm_pairs)) parts.push(`${m.mm_pairs} \u062C\u0641\u062A`);
+    if (intVal(m.mm_flips)) parts.push(`${m.mm_flips} \u0628\u0631\u06AF\u0634\u062A \u06A9\u0627\u0631\u062A`);
+  } else if (finiteNum(m.pr_on_target_mean)) {
+    parts.push(`\u0647\u0645\u0631\u0627\u0647\u06CC \u0647\u062F\u0641 ${m.pr_on_target_mean} \u062F\u0631\u0635\u062F`);
+  } else if (m.nb_n_level !== void 0) {
+    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? "\u06CC\u06A9\u200C\u067E\u0634\u062A\u06CC" : m.nb_n_level === 2 ? "\u062F\u0648\u067E\u0634\u062A\u06CC" : `${m.nb_n_level}\u067E\u0634\u062A\u06CC`);
+    if (finiteNum(m.nb_accuracy)) parts.push(`\u062F\u0642\u062A ${Math.round(m.nb_accuracy * 100)} \u062F\u0631\u0635\u062F`);
+  } else if (intVal(m.tg_levels_done)) {
+    parts.push(`${m.tg_levels_done} \u0633\u0637\u062D`);
+    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${m.tg_pieces_placed} \u0642\u0637\u0639\u0647\u0654 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
+  } else if (intVal(m.tr_wrong_taps)) {
+    if (intVal(m.tr_steps_total)) parts.push(`${m.tr_steps_total} \u06AF\u0627\u0645`);
+    if (intVal(m.tr_wrong_taps)) parts.push(`${m.tr_wrong_taps} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
+  } else if (finiteNum(m.vg_inhib_rate)) {
+    parts.push(`\u0645\u0647\u0627\u0631 ${Math.round(m.vg_inhib_rate * 100)} \u062F\u0631\u0635\u062F`);
+    if (finiteNum(m.vg_omission_rate)) parts.push(`\u062D\u0630\u0641 ${Math.round(m.vg_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
+  } else if (typeof m.sd_detail === "string" && m.sd_detail !== "") {
+    parts.push(m.sd_detail);
+    if (intVal(m.sd_level)) parts.push(`\u0633\u0637\u062D ${m.sd_level}`);
+  } else {
+    if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`\u0632\u0645\u0627\u0646 \u0627\u06CC\u0633\u062A ${m.ssrt_ms} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`);
+    if (finiteNum(m.stop_rate)) parts.push(`\u0646\u0631\u062E \u0627\u06CC\u0633\u062A ${Math.round(m.stop_rate * 100)} \u062F\u0631\u0635\u062F`);
+  }
+  return parts.join(" \xB7 ");
+}
+__name(arcadeLastMetricFa, "arcadeLastMetricFa");
+function arcadePerSlugSummary(rows) {
+  const asc = rows.slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
+  const groups = /* @__PURE__ */ new Map();
+  for (const row of asc) {
+    if (!row || typeof row.game_slug !== "string" || row.game_slug === "") continue;
+    const g = groups.get(row.game_slug) ?? {
+      slug: row.game_slug,
+      name_fa: arcadeSlugNameFa(row.game_slug),
+      sessions: 0,
+      done: 0,
+      abandoned: 0,
+      idle: 0,
+      last_played_iso: null,
+      last_metric_fa: ""
+    };
+    g.sessions += 1;
+    const kind = arcadeRowKind(row);
+    if (kind === "abandoned") g.abandoned += 1;
+    else if (kind === "done") {
+      g.done += 1;
+      const line = arcadeLastMetricFa(row);
+      if (line !== "") g.last_metric_fa = line;
+    } else {
+      g.idle += 1;
+    }
+    if (typeof row.created_at === "string" && row.created_at !== "") g.last_played_iso = row.created_at;
+    groups.set(row.game_slug, g);
+  }
+  return Array.from(groups.values()).sort((a, b) => String(b.last_played_iso ?? "").localeCompare(String(a.last_played_iso ?? "")) || a.slug.localeCompare(b.slug));
+}
+__name(arcadePerSlugSummary, "arcadePerSlugSummary");
+function arcadeTrendOf(rows) {
+  const asc = rows.slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
+  const perSlug = /* @__PURE__ */ new Map();
+  for (const row of asc) {
+    if (!row || typeof row.game_slug !== "string" || row.game_slug === "") continue;
+    if (arcadeRowKind(row) !== "done") continue;
+    const m = arcadeMetricsOf(row);
+    if (!m) continue;
+    const rec = perSlug.get(row.game_slug) ?? { lastAt: "", values: [] };
+    rec.lastAt = typeof row.created_at === "string" ? row.created_at : "";
+    rec.values.push(m);
+    perSlug.set(row.game_slug, rec);
+  }
+  const out = [];
+  for (const [slug, rec] of perSlug) {
+    for (const metric of ARCADE_TREND_METRICS) {
+      const vals = rec.values.map((m) => m[metric]).filter(finiteNum);
+      if (vals.length < 2) continue;
+      out.push({
+        slug,
+        name_fa: arcadeSlugNameFa(slug),
+        metric,
+        first: vals[0],
+        last: vals[vals.length - 1],
+        sessions: vals.length
+      });
+      break;
+    }
+  }
+  return out.sort((a, b) => {
+    const aa = perSlug.get(a.slug)?.lastAt ?? "";
+    const bb = perSlug.get(b.slug)?.lastAt ?? "";
+    return bb.localeCompare(aa) || a.slug.localeCompare(b.slug);
+  });
+}
+__name(arcadeTrendOf, "arcadeTrendOf");
+function arcadeTrendValueFa(metric, v) {
+  const n = finiteNum(v) ? v : 0;
+  if (metric === "srt_median_ms") return `${Math.round(n)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
+  if (metric === "vg_inhib_rate" || metric === "nb_accuracy") return `${Math.round(n * 100)} \u062F\u0631\u0635\u062F`;
+  if (metric === "sd_level") return `\u0633\u0637\u062D ${Math.round(n)}`;
+  return String(Math.round(n));
+}
+__name(arcadeTrendValueFa, "arcadeTrendValueFa");
+function arcadeTrendFa(t) {
+  return `\u0627\u0632 ${arcadeTrendValueFa(t.metric, t.first)} \u0628\u0647 ${arcadeTrendValueFa(t.metric, t.last)} \u062F\u0631 ${t.sessions} \u062C\u0644\u0633\u0647`;
+}
+__name(arcadeTrendFa, "arcadeTrendFa");
+function arcadeHtmlSection(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return "";
+  const esc3 = /* @__PURE__ */ __name((v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
+  const summaries = arcadePerSlugSummary(rows);
+  const trendBySlug = new Map(arcadeTrendOf(rows).map((t) => [t.slug, t]));
+  const body = summaries.map((g) => {
+    const t = trendBySlug.get(g.slug);
+    return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(g.sessions)}</td><td>${esc3(g.done)}</td><td>${esc3(g.abandoned + g.idle)}</td><td>${esc3(g.last_played_iso ?? "\u2014")}</td><td>${esc3(g.last_metric_fa || "\u2014")}</td><td>${esc3(t ? arcadeTrendFa(t) : "\u2014")}</td></tr>`;
+  }).join("");
+  return `<h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0628\u0627\u0634\u06AF\u0627\u0647 \u0648 \u0622\u0631\u06A9\u06CC\u062F</h2>
+<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u0631\u0648\u0646\u062F</th></tr></thead>
+<tbody>${body}</tbody></table>
+<p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0645\u062D\u0627\u0633\u0628\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
+}
+__name(arcadeHtmlSection, "arcadeHtmlSection");
 
 // src/domain/games/stimulus.ts
 function mulberry32(seedNum) {
@@ -27955,7 +28155,7 @@ function activityLineFa(activity) {
     const time4 = msFa(v("total_time_ms"));
     if (acc !== null) main.push(`\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 ${acc}`);
     if (errors !== null) main.push(`${faCountOf(errors)} \u062C\u062F\u0648\u0644 \u0628\u0627 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633`);
-    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062C\u062F\u0648\u0644 ${time4}`);
+    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 ${time4}`);
     if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0634\u0648\u0644\u062A\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
   }
   const time3 = [];
@@ -30238,6 +30438,16 @@ function createGamesService(deps) {
     );
   }
   __name(arcadeResultsOfChild, "arcadeResultsOfChild");
+  async function arcadeResultsOfChildReport(childId, limit = 50) {
+    const clean = typeof childId === "string" ? childId.trim() : "";
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    const lim = Number.isInteger(limit) && limit >= 1 ? Math.min(limit, 200) : 50;
+    return db.query(
+      `SELECT * FROM arcade_results WHERE child_id = ? ORDER BY created_at DESC, id DESC LIMIT ${lim}`,
+      [clean]
+    );
+  }
+  __name(arcadeResultsOfChildReport, "arcadeResultsOfChildReport");
   async function arcadeRowsOfChild(childId) {
     return db.query(
       `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
@@ -30420,6 +30630,7 @@ function createGamesService(deps) {
     computeSessionSummary,
     arcadeResultReport,
     arcadeResultsOfChild,
+    arcadeResultsOfChildReport,
     childProgressReport,
     childRecommendations
   };
@@ -30602,7 +30813,6 @@ function renderGamesPage(model, token) {
       </div>
       <p class="muted${r.passed ? " play-endcard__note--ok" : ""}">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">\u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0639\u062F\u06CC: ${esc2(r.next_title_fa)} \u2014 \u0641\u0631\u062F\u0627 \u0645\u0646\u062A\u0638\u0631\u062A \u0627\u0633\u062A.</p>` : ""}
-      ${r.stars_total > 0 ? `<p class="play-endcard__total">\u0645\u062C\u0645\u0648\u0639 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627\u06CC \u062A\u0648: ${faNum2(r.stars_total)}</p>` : ""}
       ${stageMapHtml(r.index, r.passed)}
     </div>` : "";
     return page(model, token, `<div class="card"><h1>\u0627\u0645\u0631\u0648\u0632 \u062A\u0645\u0627\u0645 \u0634\u062F!</h1>${stageCard}
@@ -31243,7 +31453,7 @@ function sessionValidationError(c, err) {
   return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { "Cache-Control": "no-store" });
 }
 __name(sessionValidationError, "sessionValidationError");
-function renderReportHtml(report, childId) {
+function renderReportHtml(report, childId, arcadeRows = []) {
   const esc3 = /* @__PURE__ */ __name((s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
   const sessionRows = report.sessions.map((s) => {
     const sum = s.computed?.summary ?? {};
@@ -31274,6 +31484,7 @@ function renderReportHtml(report, childId) {
 <h2>\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
 <table><thead><tr><th>\u0633\u0646\u062C\u0647</th><th>\u0648\u0627\u062D\u062F</th><th>\u0633\u0631\u06CC \u0632\u0645\u0627\u0646\u06CC</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">\u0633\u0646\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
+${arcadeHtmlSection(arcadeRows)}
 <h2>\u0644\u0627\u06CC\u0647\u0654 \u062E\u0627\u0645</h2>
 <p class="muted">${esc3(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} \u067E\u0627\u0633\u062E \u062E\u0627\u0645 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 (\u0645\u064F\u0647\u0631 \u0632\u0645\u0627\u0646/\u0627\u0641\u062A \u0641\u0631\u06CC\u0645/\u0644\u0645\u0633\u200C\u0647\u0627) \u062F\u0631 \u062E\u0631\u0648\u062C\u06CC JSON \u0647\u0645\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u2014 \u062A\u0641\u06A9\u06CC\u06A9 \u062E\u0627\u0645/\u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062D\u0641\u0638 \u0634\u062F\u0647.</p>
 </body></html>`;
@@ -31445,14 +31656,15 @@ function registerGamesRoutes(app, service) {
     const format = c.req.query("format") ?? "json";
     await service.auditReportExport(c.req.param("childId"), format, actor);
     const report = await service.getChildReport(c.req.param("childId"));
+    const arcadeRows = format === "html" || format === "csv" ? await service.arcadeResultsOfChildReport(c.req.param("childId")).catch(() => []) : [];
     if (c.req.query("format") === "html") {
-      return new Response(renderReportHtml(report, c.req.param("childId")), {
+      return new Response(renderReportHtml(report, c.req.param("childId"), arcadeRows), {
         status: 200,
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }
       });
     }
     if (c.req.query("format") === "csv") {
-      return new Response(reportToCsv(report), {
+      return new Response(reportToCsv(report, arcadeRows), {
         status: 200,
         headers: {
           "Content-Type": "text/csv; charset=utf-8",

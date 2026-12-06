@@ -1,4 +1,4 @@
-# سند اصلی موج ۱۹ — «میز درمانگر: گزارش پیشرفت، توصیه‌گر، باشگاه ذهن» (نسخهٔ ۱.۲۷.۱۴۱)
+# سند اصلی موج ۱۹ — «میز درمانگر: گزارش پیشرفت، توصیه‌گر، باشگاه ذهن» (نسخهٔ ۱.۲۷.۱۴۳)
 
 موج ۱۹ · تاریخ: ۲۰۲۶-۱۲-۰۶ · پایه: ۱.۲۷.۱۴۰ (کامیت 41223570) · مخزن: `/home/z/my-project/repo` · شاخه: main
 قرارداد موج: `agent-ctx/wave-19-spec.md` · اسناد طراحی سه‌گانه: `CLUB-FILTERS-REDESIGN.fa.md` · `PROGRESS-REPORT-PANEL.fa.md` · `RECOMMENDER-AND-THERAPIST-GUIDE.fa.md`
@@ -85,7 +85,7 @@
 
 | سنجه | مقدار | یادداشت |
 |---|---|---|
-| نسخه | ۱.۲۷.۱۴۰ → ۱.۲۷.۱۴۱ | بامپ رسمی با `scripts/bump-version.mjs` + بازسازی client dist و هر دو باندل ورکر؛ `check-versions` سبز |
+| نسخه | ۱.۲۷.۱۴۰ → ۱.۲۷.۱۴۳ | بامپ رسمی با `scripts/bump-version.mjs` + بازسازی client dist و هر دو باندل ورکر؛ `check-versions` سبز |
 | دامنهٔ diff | ۹۹ فایل · +۶٬۹۵۴ / −۹٬۷۶۴ (خالص −۲٬۸۱۰) | عمدهٔ حذف، سی فایل چهار بازی بازنشسته و اسکیما/آزمون‌های آن‌هاست |
 | re-baseline کمپلکسیتی | totalLoc: ۱۱۴٬۴۳۹ → ۱۱۷٬۰۱۸ (+۲٬۵۷۹) | رشد justified: هم‌زمان چهار سنجهٔ کیفیت بهبود یافت — طول تابع p۹۰ (۴۹→۴۷)، p۹۹ (۳۴۱→۲۹۸)، شمار توابع >۸۰ خط (۱۷۶→۱۷۲)، شمار توابع >۱۵۰ خط (۹۱→۸۶)؛ ضریب تکرار هم ۰٫۰۲۸۳→۰٫۰۲۷۶ شد. کد تازه در ماژول‌های خالص کوچک (`progress.ts`، `recommender.ts`، `progress-lines.js`) نشست و فایل‌های سنگین قدیمی را بزرگ نکرد |
 | آزمون‌ها | vitest کامل **۴۰۹۶/۴۰۹۶** سبز | آزمون‌های تازه: `progress.test.ts`، `recommender.test.ts`، `front-progress-lines.test.ts`، `front-progress-panel.test.ts`، تست طلایی راهنما؛ چهار آزمون بازنشسته با بازی‌های حذفی رفتند |
@@ -110,4 +110,4 @@
 
 - موتور سشن (`service.ts`) فقط دو متد نازک خواندن گرفت؛ صفر مایگریشن؛ باندل منطقی وندور بی‌تغییر (فقط لایهٔ پایش متن `sd-fa-ui.js` گسترش یافت)؛ اسناد تاریخی موج‌های قبلی دست‌نخورده.
 - اسناد طراحی این موج: `docs/games/design/CLUB-FILTERS-REDESIGN.fa.md` (فیلترها و کپی)، `docs/games/design/PROGRESS-REPORT-PANEL.fa.md` (پنل گزارش)، `docs/games/design/RECOMMENDER-AND-THERAPIST-GUIDE.fa.md` (توصیه‌گر و کاتالوگ).
-- ثبت رویداد: `docs/games/program/STATUS.fa.md` (موج 1.27.141) · `docs/games/program/SESSION-LOG.fa.md` (سشن ۱.۲۷.۱۴۱) · `CHANGELOG.md` (v1.۲۷.۱۴۱).
+- ثبت رویداد: `docs/games/program/STATUS.fa.md` (موج 1.27.143) · `docs/games/program/SESSION-LOG.fa.md` (سشن ۱.۲۷.۱۴۳) · `CHANGELOG.md` (v1.۲۷.۱۴۱).
