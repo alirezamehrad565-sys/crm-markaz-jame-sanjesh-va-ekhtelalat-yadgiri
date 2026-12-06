@@ -11,6 +11,9 @@
   هم‌زمان IIFE یک لایهٔ مات تمام‌صفحه پیش از رنگ‌شدن ماژول وندور ساخته می‌شود تا
   کودک آنبورد/خانه/باشگاه وندور را در پیاده‌روی دیپ‌لینک نبیند؛ و خط آرام کارت
   نتیجه — پایان بازی بدون عدد/رکورد/سرعت (آن اعداد مال درمانگرند).
+  بخش چهارم (موج ۱.۲۷.۱۴۴ — بخش‌های مرده و مرکزچینی کارت اتمام): کارت «پیشرفت شما»
+  تنظیمات (کدهای انتقال/خروجی/ورودی JSON) پنهان می‌شود، کارت اتمام وندور
+  (card.result در صفحهٔ خودش) وسط صفحه رندر می‌شود نه لبهٔ بالا.
   موج ۱۹ §۸ — جاروی برند: «باشگاه سیناپس‌دوجو»/«سیناپس‌دوجو»/«Synapse Dojo»
   در متن‌های نمایان، aria-label و عنوان سند → «باشگاه ذهن» (بخش ۱.۵؛ صفر تغییر باندل).
 */
@@ -455,6 +458,48 @@
     }
   }
 
+  /* ---------- ۴) بخش‌های مردهٔ وندور — دستور کارفرما (موج ۱.۲۷.۱۴۴) ----------
+     سه بخش مردهٔ اپ وندور از دید کاربر حذف می‌شوند (مکمل بوت: seed نام + حذف ?transfer=):
+       (الف) کارت «💾 پیشرفت شما» در تنظیمات — چهار دکمهٔ ذخیرهٔ آنلاین/وارد کردن با کد
+             آنلاین/گرفتن خروجی پیشرفت/وارد کردن پیشرفت — در درمان‌گاه کاربر ندارد؛
+             پیشرفت را درمانگر در اپ مرکز می‌بیند. لنگر متن «پیشرفت شما» + گلیف 💾؛
+             کلاس‌ها ساختارمند نیستند (section.card.form عمومی است)، پس متن‌محور است و
+             idempotent (data-sd-dead مانع کارِ دوباره). اگر روزی متن وندور عوض شود،
+             قاعده بی‌اثر می‌ماند — رابط کامل خود وندور دیده می‌شود (افت امن، نه نیمه‌پنهان).
+       (ب) کارت‌های جدول رده‌بندی آنلاین (board-prompt / boardInvite) — در این استقرار
+             هیچ جدول رده‌بندی‌ای نیست و فشار رقابت هم بر کودک ممنوع (اصول آرام)؛ کلاس‌محور
+             و امن (این کلاس‌ها فقط همین سازنده‌ها می‌سازند) — قاعده در sd-fa-font.css.
+       (پ) کارت پیشنهاد زبان (lang-offer) — زبان قفل fa است؛ کلاس‌محور در همان CSS.
+     اتصال اتمام (گ) در CSS نیست: کارت اتمام (card.result فرزند مستقیم main.content) با
+     کلاس sd-done-center روی .page وسط صفحه می‌نشیند — جای بالای صفحه (عکس کارفرما). */
+  var DEAD_CARD_ANCHOR = 'پیشرفت شما';
+
+  function hideDeadCards() {
+    try {
+      var forms = document.querySelectorAll('section.card.form');
+      for (var i = 0; i < forms.length; i++) {
+        if (forms[i].getAttribute('data-sd-dead') === '1') continue;
+        var h3 = forms[i].querySelector('h3');
+        if (h3 && h3.textContent.indexOf(DEAD_CARD_ANCHOR) !== -1) {
+          forms[i].setAttribute('data-sd-dead', '1');
+          forms[i].style.display = 'none';
+        }
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
+  function centerDonePages() {
+    try {
+      var cards = document.querySelectorAll('.card.result');
+      for (var i = 0; i < cards.length; i++) {
+        var parent = cards[i].parentElement;
+        if (!parent || parent.tagName !== 'MAIN' || !parent.classList.contains('content')) continue;
+        var page = cards[i].closest('.page');
+        if (page && !page.classList.contains('sd-done-center')) page.classList.add('sd-done-center');
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
   var scheduled = false;
   function sweep(root) {
     if (scheduled) return;
@@ -463,6 +508,8 @@
       scheduled = false;
       try { brandPass(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
       try { processElement(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+      try { hideDeadCards(); } catch (e) { /* نمایشی است */ }
+      try { centerDonePages(); } catch (e) { /* نمایشی است */ }
     });
   }
 

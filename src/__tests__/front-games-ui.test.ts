@@ -314,3 +314,90 @@ describe('بازنویسی بانک بازی‌ها — باند سنی، مسی
     expect(gamesView).not.toMatch(/جست‌وجو یا فیلترها را ساده‌تر کنید\.|گروه را روی «همهٔ گروه‌های مرکز» برگردانید|باند سنی را روی همهٔ سن‌ها برگردانید/);
   });
 });
+
+describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای — موج ۱.۲۷.۱۴۴', () => {
+  const REHACOM_SPEC = ['../../public/assets/js/rehacom.js'].join('');
+  const sessionMode = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
+  let R: any;
+  beforeAll(async () => {
+    R = await import(REHACOM_SPEC);
+  });
+
+  test('M1 — واژگان هدف: تک‌منبع MIND_TARGETS با هدف‌های یکتا و پوشش سه خانوادهٔ کاتالوگ', () => {
+    const ids = R.MIND_TARGETS.map((t: { id: string }) => t.id);
+    expect(ids.length).toBe(22);
+    expect(new Set(ids).size).toBe(22);
+    expect(R.MIND_TARGETS.every((t: { title: string; desc: string }) => t.title.length >= 4 && t.desc.length >= 10)).toBe(true);
+    for (const id of R.mindOfSd('flanker')) expect(ids).toContain(id);
+    for (const id of R.mindOfKind('numline')) expect(ids).toContain(id);
+    for (const id of R.mindOfArcade('stop-signal-fa')) expect(ids).toContain(id);
+    expect(R.mindOfSd('flanker')).toContain('att-selective');
+    expect(R.mindOfSd('towers')).toContain('exec-plan');
+    expect(R.mindOfSd('grid')).toContain('wm-visual');
+    expect(R.mindOfKind('numline')).toContain('num-sense');
+    expect(R.mindOfKind('scan')).toContain('att-selective');
+    expect(R.mindOfArcade('spatial-nback-fa')).toContain('wm-update');
+    expect(R.mindOfSd('unknown-ex')).toEqual([]);
+    /* پوشش کامل: هر ۴۰ تمرین باشگاه شناسنامه دارد و شش بازی قدیمی زنده هم */
+    for (const g of R.ARCADE_GAMES.filter((g: any) => g.slug.startsWith('sd-'))) {
+      expect(R.mindOfSd(g.slug.slice(3, -3)).length).toBeGreaterThan(0);
+    }
+    for (const g of R.ARCADE_GAMES.filter((g: any) => !g.slug.startsWith('sd-'))) {
+      expect(R.mindOfArcade(g.slug).length).toBeGreaterThan(0);
+    }
+  });
+
+  test('M2 — بانک تک‌نسخه‌ای: latestPackageOf یک نمایندهٔ درست به‌ازای هر بسته برمی‌گرداند', () => {
+    const rows = [
+      { id: 'numline1', version: '1.2.0', status: 'published' },
+      { id: 'numline1', version: '1.0.0', status: 'published' },
+      { id: 'numline1', version: '1.1.0', status: 'published' },
+      { id: 'stroop1', version: '1.0.0', status: 'retired' },
+      { id: 'stroop1', version: '1.2.0', status: 'published' },
+      { id: 'stroop1', version: '1.1.0', status: 'published' },
+      { id: 'mixed', version: '1.0.0', status: 'published' },
+      { id: 'mixed', version: '1.1.0', status: 'draft' }
+    ];
+    const rep = R.latestPackageOf(rows);
+    expect(rep.length).toBe(3);
+    const byId = Object.fromEntries(rep.map((p: any) => [p.id, p]));
+    expect(byId['numline1'].version).toBe('1.2.0');
+    expect(byId['stroop1'].version).toBe('1.2.0');
+    expect(byId['mixed'].version).toBe('1.0.0');
+    expect(R.latestPackageOf(null)).toEqual([]);
+    expect(R.latestPackageOf([])).toEqual([]);
+  });
+
+  test('M3 — نمای بازی‌ها: dedupe تب بانک + نوار هدف تمرین + چیپ شناسنامه روی هر سه کارت + بخش شناسنامه در جزئیات', () => {
+    expect(gamesView).toMatch(/packages = latestPackageOf\(pkgsRes\.data \?\? \[\]\);/);
+    expect(gamesView).toMatch(/const mindBar = mindBarEl\(apply\);[\s\S]*container\.replaceChildren\(pathWrap, toolbar\.root, mindBar, bandToggleWrap, sdWrap, listWrap\);/);
+    expect(gamesView).toMatch(/'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی'/);
+    expect(gamesView).toMatch(/el\('option', \{ value: '' \}, 'همهٔ هدف‌ها'\)/);
+    expect(gamesView).toMatch(/const SD_CLUB_MIND_KEY = 'gmk_sd_mind'/);
+    expect(gamesView).toMatch(/mindChipsOf\(mindOfKind\(kindRefOfPkg\(pkg\)\)\)/);
+    expect(gamesView).toMatch(/mindChipsOf\(mindOfArcade\(game\.slug\)\)/);
+    expect(gamesView).toMatch(/mindChipsOf\(mindOfSd\(ex\.id\), 'gmk-card__mind--sd'\)/);
+    expect(gamesView).toMatch(/'شناسنامهٔ شناختی'/);
+    expect(gamesView).toMatch(/if \(!mindPasses\(mindOfSd\(e\.id\)\)\) return false;/);
+    expect(gamesView).toMatch(/if \(entry\.kind === 'pkg' && !mindPasses\(mindOfKind\(kindRefOfPkg\(entry\.pkg\)\)\)\) return false;/);
+    expect(gamesView).toMatch(/if \(entry\.kind === 'arcade' && !mindPasses\(mindOfArcade\(entry\.game\.slug\)\)\) return false;/);
+    /* مرز نام‌گذاری قدیمی (گیت موج ۱.۲۷.۱۴۱) همچنان برقرار — برچسب تازه «هدف تمرین» است */
+    expect(gamesView).not.toMatch(/'فیلتر حوزهٔ شناختی'|'همهٔ حوزه‌ها'/);
+  });
+
+  test('M4 — حالت جلسه و میز ارسال: نمایندهٔ تازه‌ترین نسخه در هر دو', () => {
+    expect(sessionMode).toMatch(/for \(const p of latestPackageOf\(catalog\.pkgs\)\) \{/);
+    expect(gamesConsole).toMatch(/const published = latestPackageOf\(catalog\.pkgs\)\.filter\(\(p\) => p\.status === 'published'\);/);
+    /* جست‌وجوی نسخهٔ دقیق تجویز در کنسول مدیریت با فهرست کامل سرور می‌ماند */
+    expect(gamesConsole).toMatch(/pkgs\.find\(\(p\) => p\.id === rx\.packageId && p\.version === rx\.packageVersion\)/);
+  });
+
+  test('M5 — CSS شناسنامه: نوار و چیپ توکن‌محور، بدون هگز و پیکسل فونت', () => {
+    const gmkBlock = viewsCss.slice(viewsCss.indexOf('.gmk-mindbar'));
+    expect(gmkBlock).toContain('.gmk-mindbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;');
+    for (const cls of ['.gmk-mindbar__label', '.gmk-card__mind', '.gmk-mind-chip', '.gmk-mindlist', '.gmk-mindlist__row']) {
+      expect(gmkBlock).toContain(cls);
+    }
+    expect(gmkBlock).not.toMatch(/var\(--[\w-]+,\s*#|font-size:\s*\d+px/);
+  });
+});

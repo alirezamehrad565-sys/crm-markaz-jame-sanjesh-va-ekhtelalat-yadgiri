@@ -143,7 +143,9 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
     await expect(page.locator('.gmk-sess__dot')).toHaveCount(3);
 
     await page.locator('.gmk-sess__next').click();
-    await expect(frame).toHaveAttribute('src', /^\/arcade\/sd-memoria-fa\/\?bridge=[0-9a-f]{64}&ai=1$/, { timeout: 15_000 });
+    /* موج ۱.۲۷.۱۴۱/۱۴۲ — frameSrcFor برای قاب کودک sd-* پسوند embed=1&theme=dark می‌افزاید؛
+       پین به همان رفتار ارسالی هم‌تراز شد (پسوند اختیاری) */
+    await expect(frame).toHaveAttribute('src', /^\/arcade\/sd-memoria-fa\/\?bridge=[0-9a-f]{64}&ai=1(&embed=1&theme=dark)?$/, { timeout: 15_000 });
     await page.locator('.gmk-sess__handle').click();
     await expect(page.locator('.gmk-sess__now')).toContainText('فعالیت ۲ از ۳');
 

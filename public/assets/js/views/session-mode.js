@@ -4,7 +4,7 @@ import {
   el, icon, toast, lockBtn, confirmModal, openModal,
   emptyState, errorState, skeletonState
 } from '../ui.js';
-import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf } from '../rehacom.js';
+import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf, latestPackageOf } from '../rehacom.js';
 import { fetchAllStudents } from '../student-fetch.js';
 import { arcadeLineOf } from '../arcade-lines.js';
 
@@ -394,7 +394,7 @@ function activitiesOf(catalog) {
       kinds: []
     });
   }
-  for (const p of catalog.pkgs) {
+  for (const p of latestPackageOf(catalog.pkgs)) {
     const missions = Array.isArray(p.body?.missions) ? p.body.missions : [];
     const soloMission = missions.length === 1 && typeof missions[0]?.id === 'string' && missions[0].id ? missions[0].id : null;
     acts.push({

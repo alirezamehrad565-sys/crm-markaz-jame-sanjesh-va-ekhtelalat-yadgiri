@@ -4642,6 +4642,26 @@ body.cb-printing #cb-print-root { display: block; }
 /* حلقهٔ فوکوس هم‌تراز کنوانسیون اپ روی چیپ‌های تعاملی باشگاه */
 .gmk-sd-chip:focus-visible { box-shadow: var(--focus-ring); }
 
+/* ---- شناسنامهٔ شناختی (موج ۱.۲۷.۱۴۴): نوار فیلتر هدف تمرین + چیپ‌های هدف روی کارت‌ها ---- */
+.gmk-mindbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+.gmk-mindbar__label { display: inline-flex; align-items: center; gap: 6px;
+  color: var(--text-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; }
+.gmk-mindbar__label svg { color: var(--accent-strong); }
+.gmk-mindbar .select { min-width: 260px; }
+.gmk-card__mind { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gmk-card__mind--sd { margin-top: calc(var(--sp-1) * -1); }
+.gmk-mind-chip { border: 1px solid var(--border); border-radius: var(--radius-full);
+  padding: 1px 9px; font-size: var(--fs-xs); font-weight: 600; line-height: var(--lh-ui);
+  color: var(--text-2); background: var(--surface-2); white-space: nowrap; }
+.gmk-mindlist { display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-mindlist__row { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-mindlist__row .gmk-mind-chip { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
+@media (max-width: 920px) {
+  .gmk-mindbar .select { min-width: 0; flex: 1; }
+}
+
 /* ---- یکدست‌سازی کارت‌های قابل‌اجرا در بانک بازی‌ها (موج هم‌سازی UI — قرارداد game-player) ---- */
 /* نوار کنش‌ها: کف ارتفاع یکسان در همهٔ کارت‌ها؛ دکمه‌ها اندازهٔ لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */
 .gmk-card__actions { min-height: 36px; }

@@ -383,3 +383,154 @@ export function ageFitsBand(age, band) {
   if (!age || age.min == null || age.max == null) return true;
   return age.min <= band.max && band.min <= age.max;
 }
+
+/* موج ۱.۲۷.۱۴۴ — شناسنامهٔ شناختی هر بازی (دستور کارفرما: «برای هر بازی یه شناسنامه درست کن
+   که داره چه چیزی از مغز رو هدف میگیره — توجه، حافظه، کدوم کارکرد اجرایی و …»).
+   واژگان واحد هدف‌های شناختی برای سه خانوادهٔ کاتالوگ: تمرین‌های باشگاه ذهن (شناسهٔ وندور)，
+   بانک بازی‌ها (نوع/kind) و شش بازی زندهٔ قدیمی (اسلاگ). شناسنامه روی کارت‌ها چیپ می‌شود و
+   هم‌زمان در فیلتر «هدف تمرین» بانک+باشگاه به کار می‌رود. برچسب‌ها کودک‌درمان‌محور و بدون
+   اصطلاح تشخیصی‌اند — شناسنامه ابزار انتخاب درمانگر است، نه برچسب کودک. */
+export const MIND_TARGETS = [
+  { id: 'att-selective', title: 'توجه انتخابی', desc: 'دامن‌زدن روی هدف و گذشتن از مزاحم‌های کناری.' },
+  { id: 'att-sustained', title: 'توجه پایدار', desc: 'نگه‌داشتن تمرکز در کشِ زمان، بدون جاانداختن.' },
+  { id: 'att-divided', title: 'توجه تقسیم‌شده', desc: 'پیگیری دو جریان هم‌زمان و جابه‌جایی به‌موقع.' },
+  { id: 'att-visual', title: 'جست‌وجوی دیداری', desc: 'یافتن سریع هدف در شلوغی میدان بینایی.' },
+  { id: 'inh-response', title: 'بازداری پاسخ', desc: 'جلوگیری از لمس شتاب‌زده؛ «نگرد» را رعایت کردن.' },
+  { id: 'inh-interference', title: 'مهار تداخل', desc: 'مقاومت در برابر محرک متعارض (حقهٔ رنگ یا همسایه‌ها).' },
+  { id: 'wm-visual', title: 'حافظهٔ کاری دیداری–فضایی', desc: 'نگه‌داشتن و کارکردن با تصویر و مکان در ذهن.' },
+  { id: 'wm-verbal', title: 'حافظهٔ کاری شنیداری', desc: 'نگه‌داشتن رقم و واژهٔ شنیده‌شده برای پردازش.' },
+  { id: 'wm-update', title: 'به‌روزرسانی حافظهٔ کاری', desc: 'تازه‌سازی پیوستهٔ محتوای ذهن با هر محرک تازه.' },
+  { id: 'mem-sequence', title: 'حافظهٔ توالی', desc: 'به‌خاطر سپردن ترتیب درست اجزا.' },
+  { id: 'mem-paired', title: 'یادگیری جفتی', desc: 'بستن و بازیابی جفت‌های نماد–واژه.' },
+  { id: 'mem-episodic', title: 'حافظهٔ رویدادی', desc: 'به‌خاطر سپردن آنچه کجا و در چه زمینه‌ای دید.' },
+  { id: 'exec-plan', title: 'برنامه‌ریزی و حل مسئله', desc: 'چیدن گام‌ها پیش از حرکت برای رسیدن به هدف.' },
+  { id: 'exec-shift', title: 'انعطاف شناختی', desc: 'تغییر روان قاعده و مسیر وقتی قانون عوض می‌شود.' },
+  { id: 'exec-rule', title: 'کشف قاعده و دسته‌بندی', desc: 'استنتاج قاعدهٔ پنهان از بازخورد و رده‌بندی درست.' },
+  { id: 'speed-processing', title: 'سرعت پردازش', desc: 'پردازش سریع و مطمئن اطلاعات دیداری.' },
+  { id: 'speed-reaction', title: 'زمان واکنش', desc: 'پاسخ تند و دقیق به نشانه.' },
+  { id: 'motor-coord', title: 'هماهنگی دیداری–حرکتی', desc: 'هم‌گامی چشم و دست؛ کنترل دقیق حرکت.' },
+  { id: 'spatial-vis', title: 'تجسم فضایی و چرخش ذهنی', desc: 'چرخاندن و سرهم‌کردن شکل‌ها در ذهن.' },
+  { id: 'num-sense', title: 'حس عدد و خط عددی', desc: 'جایگاه عدد، مقایسهٔ اندازه و چگالی خط عددی.' },
+  { id: 'num-calc', title: 'محاسبهٔ ذهنی', desc: 'بازیابی واقعیت‌های حساب و حساب ذهنِ روان.' },
+  { id: 'lang-lit', title: 'روانی خواندن و واژگان', desc: 'دسترسی سریع به واژه و بازآرایی حروف.' }
+];
+
+const MIND_BY_SD = {
+  glance: ['att-visual', 'speed-processing'],
+  reaction: ['speed-reaction'],
+  reflex: ['speed-reaction', 'inh-response'],
+  path: ['att-visual', 'exec-shift', 'speed-processing'],
+  binding: ['att-selective', 'wm-visual'],
+  flanker: ['att-selective', 'inh-interference'],
+  gonogo: ['inh-response', 'att-sustained'],
+  msit: ['inh-interference', 'att-selective'],
+  pilot: ['att-divided', 'speed-processing'],
+  radar: ['att-divided', 'wm-visual'],
+  digits: ['wm-update', 'wm-verbal'],
+  echo: ['wm-update', 'wm-verbal'],
+  grid: ['wm-visual', 'mem-sequence'],
+  span: ['wm-verbal', 'mem-sequence'],
+  vault: ['mem-episodic'],
+  pairs: ['mem-paired'],
+  stories: ['mem-episodic'],
+  memoria: ['mem-episodic', 'wm-visual'],
+  clash: ['inh-interference', 'att-selective'],
+  switch: ['exec-shift'],
+  sorting: ['exec-rule', 'exec-shift'],
+  rotate: ['spatial-vis'],
+  matrix: ['wm-visual', 'spatial-vis'],
+  nonogram: ['exec-rule', 'spatial-vis'],
+  tangram: ['spatial-vis', 'exec-plan'],
+  towers: ['exec-plan'],
+  odd: ['exec-rule'],
+  resources: ['exec-plan', 'num-calc'],
+  game2048: ['exec-plan', 'spatial-vis'],
+  crackTheCode: ['exec-rule'],
+  math: ['num-calc'],
+  reading: ['lang-lit'],
+  dots: ['num-sense'],
+  anagrams: ['lang-lit', 'wm-verbal'],
+  fluency: ['att-visual', 'lang-lit'],
+  tapSeq: ['motor-coord', 'mem-sequence'],
+  swipePattern: ['motor-coord'],
+  rhythm: ['motor-coord', 'att-sustained'],
+  crossMove: ['motor-coord', 'inh-response'],
+  dualTask: ['att-divided', 'motor-coord']
+};
+
+const MIND_BY_KIND = {
+  gonogo: ['inh-response', 'att-sustained'],
+  scan: ['att-selective', 'inh-response'],
+  stroop: ['inh-interference', 'att-selective'],
+  flanker: ['att-selective', 'inh-interference'],
+  nback: ['wm-update', 'wm-visual'],
+  corsi: ['wm-visual', 'mem-sequence'],
+  span: ['wm-verbal', 'mem-sequence'],
+  simon: ['mem-sequence', 'motor-coord'],
+  numline: ['num-sense'],
+  numcompare: ['num-sense'],
+  mathfacts: ['num-calc'],
+  math_facts: ['num-calc'],
+  schulte: ['att-visual'],
+  pa: ['mem-paired'],
+  letter_sound: ['lang-lit']
+};
+
+const MIND_BY_ARCADE = {
+  'alertness-fa': ['speed-reaction', 'att-sustained'],
+  'vigilance-fa': ['att-sustained'],
+  'stop-signal-fa': ['inh-response'],
+  'spatial-nback-fa': ['wm-update', 'wm-visual'],
+  'trail-fa': ['att-visual', 'exec-shift'],
+  'pursuit-rotor-fa': ['motor-coord']
+};
+
+/** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */
+export function mindOfSd(exId) {
+  return MIND_BY_SD[exId] ?? [];
+}
+
+/** شناسنامهٔ شناختی بستهٔ بانک بر اساس نوع/هدف آن (مثل 'numline') */
+export function mindOfKind(kindRef) {
+  return MIND_BY_KIND[kindRef] ?? [];
+}
+
+/** شناسنامهٔ شناختی بازی قدیمی زنده بر اساس اسلاگ (مثل 'alertness-fa') */
+export function mindOfArcade(slug) {
+  return MIND_BY_ARCADE[slug] ?? [];
+}
+
+/* موج ۱.۲۷.۱۴۴ — بانک تک‌نسخه‌ای (دستور کارفرما: «از این‌ها فقط یک نسخه نگه دار»).
+   بانک‌های نسخه‌دار (موج زمان کودک 0153..0159) نسخه‌های 1.0.0/1.1.0 را برای باز ماندن
+   تجویزهای قفل‌برنسخه نگه داشتند و صفحه هر نسخه را یک کارت جدا می‌ساخت؛ از این پس در
+   همهٔ نمای درمانگر فقط «نمایندهٔ» هر بسته می‌آید: نسخهٔ منتشرِ تازه‌تر، وگرنه تازه‌ترین
+   نسخهٔ غیربازنشسته، وگرنه تازه‌ترین نسخهٔ موجود. پایگاه دست‌نخورده می‌ماند (صفر
+   مایگریشن)؛ ارسال‌های قفل‌برنسخه و کنسول مدیریت به فهرست کامل سرور دست دارند. */
+const PACKAGE_STATUS_RANK = { published: 0, review: 1, draft: 2, retired: 3 };
+
+function versionParts(v) {
+  return String(v ?? '0.0.0').split('.').map((p) => parseInt(p, 10) || 0);
+}
+
+function isNewerRepresentative(cand, cur) {
+  const cr = PACKAGE_STATUS_RANK[cand.status] ?? 9;
+  const cu = PACKAGE_STATUS_RANK[cur.status] ?? 9;
+  if (cr !== cu) return cr < cu;
+  const cv = versionParts(cand.version);
+  const pv = versionParts(cur.version);
+  for (let i = 0; i < 3; i++) {
+    if (cv[i] !== pv[i]) return cv[i] > pv[i];
+  }
+  return false;
+}
+
+/** فهرست همهٔ نسخه‌های سرور → یک نماینده به‌ازای هر شناسهٔ بسته */
+export function latestPackageOf(packages) {
+  const byId = new Map();
+  for (const p of Array.isArray(packages) ? packages : []) {
+    if (!p?.id) continue;
+    const cur = byId.get(p.id);
+    if (!cur || isNewerRepresentative(p, cur)) byId.set(p.id, p);
+  }
+  return [...byId.values()];
+}

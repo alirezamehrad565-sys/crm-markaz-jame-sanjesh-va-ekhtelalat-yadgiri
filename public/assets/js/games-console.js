@@ -4,6 +4,7 @@ import {
   el, icon, toast, toastError, lockBtn, openModal, confirmModal, formModal,
   dataTable, skeletonState, errorState, kpi, rowMenu
 } from './ui.js';
+import { latestPackageOf } from './rehacom.js';
 /* آمار توصیفی تمرین‌های مستقل — ماژول خالص هم‌الگو با arcade-lines.js (قابل آزمون در Node) */
 import {
   arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf, arcadeTrendFa, arcadeTrendDirOf
@@ -155,7 +156,7 @@ export function prescribeModal({ childId, childName, onCreated }) {
       toastError(err);
       return;
     }
-    const published = catalog.pkgs.filter((p) => p.status === 'published');
+    const published = latestPackageOf(catalog.pkgs).filter((p) => p.status === 'published');
     if (!published.length) {
       toast('هنوز بستهٔ منتشرشده‌ای وجود ندارد — ابتدا بسته را منتشر کنید.', 'warning');
       return;

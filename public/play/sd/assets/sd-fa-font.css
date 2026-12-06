@@ -460,3 +460,46 @@ html[data-sd-embed="1"] .play .play-bar .progress-label {
 html[data-sd-embed="1"] .play .play-bar .combo {
   display: none;
 }
+
+/* ---------- بخش‌های مردهٔ وندور — کلاس‌محور (موج ۱.۲۷.۱۴۴؛ هم‌بستهٔ sd-fa-ui.js بخش ۴) ----------
+   این دو کلاس فقط توسط سازنده‌های خودشان ساخته می‌شوند (گریپ باندل exercises-C_E8AF3k.js):
+     · board-prompt — دو سازندهٔ «پیوستن به جدول رده‌بندی» (ss با دکمه‌های پیوستن/بعداً/هرگز
+       و ls دعوت‌نامهٔ میز) — در این استقرار جدول رده‌بندی آنلاین وجود ندارد و فشار رقابت
+       بر کودک با اصول آرامِ اپ ناسازگار است؛ هم‌چنین ناظر «پیشرفت» منو با گارد probe پنهان است.
+     · lang-offer — سازندهٔ پیشنهاد زبان cs؛ زبان با sd-fa-boot.js قفل fa شده و پیشنهاد
+       زبان دوم هیچ‌گاه معنا ندارد.
+   متن‌محورها (کارت «💾 پیشرفت شما» تنظیمات) در sd-fa-ui.js پنهان می‌شوند چون کلاس
+   اختصاصی ندارند؛ اگر بازسازی وندور کلاس‌ها را عوض کند این قاعده‌ها خودبه‌خود بی‌اثر
+   می‌شوند (افت امن — رابط کامل وندور دیده می‌شود، چیزی نیمه‌پنهان نمی‌ماند). */
+html[data-sd-embed="1"] .board-prompt,
+html[data-sd-embed="1"] .lang-offer {
+  display: none;
+}
+
+/* ---------- کارت اتمام وسط صفحه — دستور کارفرما (موج ۱.۲۷.۱۴۴) ----------
+   «کارت‌های اتمام که اپ وندور میده بالای صفحه جای مرکز صفحه رندر میشه». سازوکار وندور:
+   سازندهٔ H در ui-DI1-f8y7.js صفحهٔ div.page را با header.topbar + main.content می‌سازد و
+   کارت اتمام (card.result — تمرین آزمایشی bs / نتیجهٔ ws / پایان برنامه plan.done /
+   ارزیابی check) فرزند مستقیم همان main.content است؛ با #app تا 560px و .page بدون
+   min-height، کارت دردهانهٔ بالای صفحه می‌چسبد. دو قاعدهٔ هم‌پوشان:
+     ۱) JS: sd-fa-ui.js (centerDonePages در sweep) کلاس sd-done-center را روی .page می‌گذارد؛
+     ۲) CSS :has() — همان قاعده بدون وابستگی به JS برای مرورگرهای تازه (کروم ۱۰۵+).
+   هر دو قاعده فقط وقتی فعال‌اند که card.result فرزند مستقیم main.content باشد — کارت
+   نتیجهٔ درون‌صحنه (.stage) و کارت‌های معرفی (.card.intro) هرگز دست نمی‌خورند.
+   topbar (عنوان + دکمهٔ بازگشت) سرجایش می‌ماند و فقط ستون محتوا وسط ارتفاع می‌نشیند. */
+html[data-sd-embed="1"] .page.sd-done-center,
+html[data-sd-embed="1"] .page:has(> main.content > div.card.result) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html[data-sd-embed="1"] .page.sd-done-center > main.content,
+html[data-sd-embed="1"] .page:has(> main.content > div.card.result) > main.content {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+}
+/* کارت اتمام در عرضِ کامل ستون بماند؛ فقط ارتفاع وسط می‌شود */
+html[data-sd-embed="1"] .page.sd-done-center > main.content > div.card.result {
+  width: 100%;
+}

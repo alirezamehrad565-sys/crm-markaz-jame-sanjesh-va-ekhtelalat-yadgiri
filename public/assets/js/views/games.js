@@ -21,7 +21,12 @@ import {
   kindTierRoleOfPkg,
   pkgMatchesKind,
   pathwaySuggestOf,
-  ageFitsBand
+  ageFitsBand,
+  MIND_TARGETS,
+  mindOfSd,
+  mindOfKind,
+  mindOfArcade,
+  latestPackageOf
 } from '../rehacom.js';
 import { session } from '../api.js';
 import { SD_EXERCISES, SD_DOMAINS } from '../sd-exercises.js';
@@ -236,6 +241,19 @@ function addToSession(items, goSession) {
   goSession?.();
 }
 
+/* بخش «شناسنامهٔ شناختی» مودال جزئیات — جداشده تا openPkgDetails در سقف طول بماند */
+function mindDetailsSection(pkg) {
+  const rows = mindTitlesOf(mindOfKind(kindRefOfPkg(pkg)));
+  return el('div', { class: 'gmk-detail__sec' },
+    el('b', {}, 'شناسنامهٔ شناختی'),
+    rows.length
+      ? el('div', { class: 'gmk-mindlist' },
+          rows.map((t) => el('div', { class: 'gmk-mindlist__row' },
+            el('span', { class: 'gmk-mind-chip' }, t.title),
+            el('span', { class: 'cell-sub' }, t.desc))))
+      : el('span', { class: 'gmk-fact' }, 'هدف شناختی مستقلی ثبت نشده'));
+}
+
 function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
   const domain = domainOf(pkg, goalNames);
   const missions = Array.isArray(pkg.body?.missions) ? pkg.body.missions : [];
@@ -267,6 +285,7 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
             goalIds.map((g) => el('span', { class: 'badge badge--neutral' }, goalNames?.[g] ?? g)))
         : el('span', { class: 'gmk-fact' }, 'هدف مستقلی ثبت نشده')
     ),
+    (() => mindDetailsSection(pkg))(),
     el('div', { class: 'gmk-detail__sec' },
       el('b', {}, `مأموریت‌ها (${fa(missions.length)})`),
       missions.length
@@ -386,6 +405,7 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
       )
     ),
     el('p', { class: 'gmk-card__desc' }, pkgDesc(pkg, goalNames, domain)),
+    mindChipsOf(mindOfKind(kindRefOfPkg(pkg))),
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${domain.cls}` },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), domain.title),
@@ -417,6 +437,7 @@ function arcadeCard(entry, band, goSession) {
       )
     ),
     el('p', { class: 'gmk-arcade__desc' }, game.desc),
+    mindChipsOf(mindOfArcade(game.slug)),
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${d.cls}` },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), d.title),
@@ -449,8 +470,53 @@ function arcadeCard(entry, band, goSession) {
    مقدار نامعتبر هر دو → '' و localStorage معلول → پیش‌فرض‌ها (§۷-۸). */
 const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain';
 const SD_CLUB_TIER_KEY = 'gmk_sd_tier';
+const SD_CLUB_MIND_KEY = 'gmk_sd_mind';
 const SD_TIER_FILTERS = ['', 'A', 'AB'];
 const SD_TIER_RANK = { A: 0, B: 1, C: 2 };
+
+/* موج ۱.۲۷.۱۴۴ — فیلتر «هدف تمرین» از شناسنامهٔ شناختی (تک‌منبع MIND_TARGETS در rehacom.js):
+   انتخاب یک هدف، هم‌زمان بانک و باشگاه را پالایش می‌کند (هم‌الگو با سلکت گروه). */
+function mindLoad() {
+  try {
+    const v = localStorage.getItem(SD_CLUB_MIND_KEY) ?? '';
+    return !v || MIND_TARGETS.some((t) => t.id === v) ? v : '';
+  } catch (e) { return ''; }
+}
+const mindState = { target: mindLoad() };
+
+function mindPersist() {
+  try { localStorage.setItem(SD_CLUB_MIND_KEY, mindState.target); } catch (e) { /* بی‌اهمیت */ }
+}
+
+function mindTitlesOf(ids) {
+  const byId = new Map(MIND_TARGETS.map((t) => [t.id, t]));
+  return (ids ?? []).map((id) => byId.get(id)).filter(Boolean);
+}
+
+function mindChipsOf(ids, cls) {
+  const rows = mindTitlesOf(ids).slice(0, 3);
+  if (!rows.length) return null;
+  return el('div', { class: 'gmk-card__mind' + (cls ? ` ${cls}` : '') },
+    rows.map((t) => el('span', { class: 'gmk-mind-chip', title: t.desc }, t.title)));
+}
+
+function mindBarEl(onFilter) {
+  const sel = el('select', {
+    class: 'select', 'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی',
+    title: 'بانک بازی‌ها و باشگاه ذهن هم‌زمان بر پایهٔ هدف شناختی فیلتر می‌شوند'
+  },
+    el('option', { value: '' }, 'همهٔ هدف‌ها'),
+    ...MIND_TARGETS.map((t) => el('option', { value: t.id }, t.title)));
+  sel.addEventListener('change', () => { mindState.target = sel.value; mindPersist(); onFilter(); });
+  if (mindState.target) sel.value = mindState.target;
+  return el('div', { class: 'gmk-mindbar', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی بازی‌ها)' },
+    el('span', { class: 'gmk-mindbar__label' }, icon('brain', 15), 'هدف تمرین'),
+    sel);
+}
+
+function mindPasses(ids) {
+  return !mindState.target || (ids ?? []).includes(mindState.target);
+}
 
 function sdLoadGroup() {
   try { const v = localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; return v && REHACOM_GROUP_BY_ID[v] ? v : ''; } catch (e) { return ''; }
@@ -492,6 +558,7 @@ function sdCard(ex, goSession) {
         el('div', { class: 'gmk-sd-card__sub' }, dom.title)
       )
     ),
+    mindChipsOf(mindOfSd(ex.id), 'gmk-card__mind--sd'),
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${group.cls || 'gmk-chip--d1'}`, title: group.desc },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), group.title),
@@ -560,8 +627,9 @@ function sdClubSection(state, onFilter, goSession) {
     if (state.group && e.group !== state.group) return false;
     if (sdState.tier === 'A' && e.tier !== 'A') return false;
     if (sdState.tier === 'AB' && e.tier === 'C') return false;
+    if (!mindPasses(mindOfSd(e.id))) return false;
     if (!q) return true;
-    const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${e.ref ?? ''}`;
+    const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${e.ref ?? ''} ${mindTitlesOf(mindOfSd(e.id)).map((t) => t.title).join(' ')}`;
     return hay.includes(q);
   });
 
@@ -682,9 +750,12 @@ function matchesBase(entry, state, goalNames) {
      تا جست‌وجوی واژگانِ گروه («حافظه»، «توجه»، …) در بانک و باشگاه رفتار یکسان داشته باشد */
   if (state.group && domain.id !== state.group) return false;
   if (state.q) {
+    const mindHay = entry.kind === 'arcade'
+      ? mindTitlesOf(mindOfArcade(entry.game.slug)).map((t) => t.title).join(' ')
+      : mindTitlesOf(mindOfKind(kindRefOfPkg(entry.pkg))).map((t) => t.title).join(' ');
     const hay = entry.kind === 'arcade'
-      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''} ${domain.title}`
-      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')} ${domain.title}`;
+      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''} ${domain.title} ${mindHay}`
+      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')} ${domain.title} ${mindHay}`;
     if (!hay.includes(state.q)) return false;
   }
   return true;
@@ -698,6 +769,9 @@ function bandHides(entry, band, goals) {
 function matchesFilters(entry, state, goalNames, goals) {
   if (!matchesBase(entry, state, goalNames)) return false;
   if (!state.showOut && bandHides(entry, bandOfState(state), goals)) return false;
+  /* موج ۱.۲۷.۱۴۴ — فیلتر هدف تمرین: بانک با شناسهٔ نوع خود، بازی قدیمی با اسلاگ */
+  if (entry.kind === 'pkg' && !mindPasses(mindOfKind(kindRefOfPkg(entry.pkg)))) return false;
+  if (entry.kind === 'arcade' && !mindPasses(mindOfArcade(entry.game.slug))) return false;
   return true;
 }
 
@@ -767,7 +841,7 @@ async function renderPackagesTab(container, goSession) {
       api.get('/api/games/packages'),
       api.get('/api/games/goals').catch(() => null)
     ]);
-    packages = pkgsRes.data ?? [];
+    packages = latestPackageOf(pkgsRes.data ?? []);
     if (goalsRes?.data) {
       goals = goalsRes.data;
       goalNames = Object.fromEntries(goals.map((g) => [g.id, g.title_fa]));
@@ -948,7 +1022,8 @@ async function renderPackagesTab(container, goSession) {
   }
 
   const sdWrap = el('div', { class: 'gmk-sd' });
-  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, sdWrap, listWrap);
+  const mindBar = mindBarEl(apply);
+  container.replaceChildren(pathWrap, toolbar.root, mindBar, bandToggleWrap, sdWrap, listWrap);
   apply();
 }
 
