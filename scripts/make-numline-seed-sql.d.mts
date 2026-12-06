@@ -45,6 +45,18 @@ export interface NumlineBank {
   body: NumlinePackageBody;
 }
 
+export interface NumlineDurationBank {
+  package_id: 'numline1';
+  version: '1.2.0';
+  title_fa: string;
+  evidence_level: 'B';
+  status: 'published';
+  dose: NumlineDose;
+  body: NumlinePackageBody;
+}
+
 export declare const NUMLINE_BANK: NumlineBank;
+export declare const NUMLINE_DURATION_BANK: NumlineDurationBank;
 
 export declare function buildNumlineSeedSql(): string;
+export declare function buildNumlineDurationSeedSql(): string;

@@ -143,7 +143,8 @@ describe('نظام مرحله‌ها و ستاره‌ها (۱.۲۵.۲۲) — م�
     const html = await raw.text();
     expect(html).toContain('<div class="stage-done play-endcard">');
     expect(html).toContain('play-endcard__title');
-    expect(html).toContain('play-endcard__total');
+    expect(html).not.toContain('play-endcard__total');
+    expect(html).not.toContain('مجموع ستاره‌های تو');
     expect(html).toContain('star--lit');
     expect(html).toContain('این مرحله را کامل کردی!');
     expect(html).toContain('مرحلهٔ بعدی: تمرین');

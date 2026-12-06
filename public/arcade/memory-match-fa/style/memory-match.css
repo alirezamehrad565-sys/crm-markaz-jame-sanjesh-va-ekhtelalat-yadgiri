@@ -400,3 +400,14 @@ html[data-sd-theme="dark"] .label-name { color: #1b1d2a; }
 html[data-sd-theme="dark"] .label-job { color: #6b6f85; }
 
 html[data-sd-embed="1"] .board[data-cols="4"] { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+html[data-sd-theme="dark"] .label-face { background: var(--surface); }
+html[data-sd-theme="dark"] .label-job { border-top-color: var(--border); }
+html[data-sd-theme="dark"] .label-name { color: var(--text); }
+html[data-sd-theme="dark"] .label-job { color: var(--muted); }
+@media (min-width: 700px) and (max-height: 920px) {
+  html[data-sd-embed="1"] .board[data-cols="4"] {
+    width: min(100%, 56vh);
+    margin-inline: auto;
+  }
+}

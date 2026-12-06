@@ -147,10 +147,13 @@ const SCHULTE_PRACTICE = {
   retry: 'دوباره نگاه کن؛ اول خانهٔ ۱، بعد خانهٔ ۲.',
   retry3: 'اول ۱، بعد ۲، بعد ۳ — خانه‌ها جایشان نمی‌روند.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ عجله‌ای نیست.',
+  forward: 'اشکالی نداره، بریم ادامه بدیم.',
   practiceDone: 'تمرین تمام شد! حالا آسمان واقعی پرستاره باز می‌شود.'
 };
 
 const PRACTICE_WINDOW_MS = 20000;
+
+const PRACTICE_MAX_TRIES = 3;
 
 function practiceGridHtml() {
   return gridHtml({ cols: 3, rows: 2, grid: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }, { n: 5 }, { n: 6 }] });
@@ -223,7 +226,7 @@ export async function practiceInteractive(ctx) {
 
   {
     let misses = 0;
-    for (;;) {
+    while (misses < PRACTICE_MAX_TRIES) {
       stage.className = 'play-stage';
       stage.classList.add('play-stage--teach');
       stage.innerHTML = practiceCardHtml('قدم ۱ از ۲', SCHULTE_PRACTICE.step1);
@@ -253,7 +256,8 @@ export async function practiceInteractive(ctx) {
       misses += 1;
       resetPicks(stage);
       const status = stage.querySelector('.play-schulte__status');
-      if (status) status.textContent = misses >= 2 ? SCHULTE_PRACTICE.retryWait : SCHULTE_PRACTICE.retry;
+      if (status) status.textContent = misses >= PRACTICE_MAX_TRIES ? SCHULTE_PRACTICE.forward
+        : (misses >= 2 ? SCHULTE_PRACTICE.retryWait : SCHULTE_PRACTICE.retry);
       if (misses >= 2) markTruth(stage, [0, 1]);
       await sleeper.sleep(1600);
     }
@@ -261,7 +265,7 @@ export async function practiceInteractive(ctx) {
 
   {
     let misses = 0;
-    for (;;) {
+    while (misses < PRACTICE_MAX_TRIES) {
       stage.className = 'play-stage';
       stage.classList.add('play-stage--teach');
       stage.innerHTML = practiceCardHtml('قدم ۲ از ۲', SCHULTE_PRACTICE.step2);
@@ -283,7 +287,8 @@ export async function practiceInteractive(ctx) {
       misses += 1;
       resetPicks(stage);
       const again = stage.querySelector('.play-schulte__status');
-      if (again) again.textContent = misses >= 2 ? SCHULTE_PRACTICE.retryWait : SCHULTE_PRACTICE.retry3;
+      if (again) again.textContent = misses >= PRACTICE_MAX_TRIES ? SCHULTE_PRACTICE.forward
+        : (misses >= 2 ? SCHULTE_PRACTICE.retryWait : SCHULTE_PRACTICE.retry3);
       if (misses >= 2) markTruth(stage, [0, 1, 2]);
       await sleeper.sleep(1600);
     }
@@ -298,28 +303,4 @@ export async function practiceInteractive(ctx) {
   stage.className = 'play-stage';
   stage.innerHTML = '';
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
-}
-
-export function debriefMarkup(summary, extra) {
-  const s = summary && typeof summary === 'object' ? summary : {};
-  const total = s.scored_total ?? 0;
-  const correct = s.scored_correct ?? 0;
-  if (!Number.isFinite(total) || total <= 0) return '';
-  const pct = Math.round((correct / total) * 100);
-  let html = '<div class="play-debrief">' +
-    '<p class="play-debrief__line">دقت امروزت در آسمان پرستاره: ٪' + esc(faNum(pct)) + '</p>';
-  if (Number.isFinite(s.span_best) && s.span_best > 0) {
-    html += '<p class="play-debrief__line">بزرگ‌ترین آسمانی که کامل کردی: ' + esc(faNum(s.span_best)) + ' خانه</p>';
-  }
-  if (Number.isFinite(s.median_rt) && s.median_rt > 0) {
-    html += '<p class="play-debrief__muted">میانهٔ زمان نخستین لمس‌هایت: ' +
-      esc(faNum(Math.round(s.median_rt / 100) / 10)) + ' ثانیه</p>';
-  }
-  const retries = extra && Number.isFinite(extra.retries) ? extra.retries
-    : (extra && Number.isFinite(extra.go_retries) && Number.isFinite(extra.nogo_retries)
-      ? extra.go_retries + extra.nogo_retries : 0);
-  if (retries > 0) {
-    html += '<p class="play-debrief__muted">' + esc(faNum(retries)) + ' بار در تمرین از نو شروع کردی — و حالا آماده‌ای.</p>';
-  }
-  return html + '</div>';
 }

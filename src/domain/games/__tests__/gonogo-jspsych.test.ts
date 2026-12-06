@@ -4,9 +4,9 @@ import {
   PRACTICE_LIMITS,
   practiceLimitOf,
   practiceOutcome,
-  debriefMarkup,
   stimSvg
 } from '../../../../public/assets/play/kinds/gonogo.js';
+import { calmDebriefMarkup } from '../../../../public/assets/play/engine/session.js';
 import { stimulusHideMsFor, windowMsFor } from '../../../../public/assets/play/engine/machine.js';
 import { STAGE_VISUALS } from '../stages';
 import { FORBIDDEN_TEXT_PATTERNS } from '../pure';
@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const gonogoSrc = readFileSync(join(__dirname, '../../../../public/assets/play/kinds/gonogo.js'), 'utf8');
+const sessionSrc = readFileSync(join(__dirname, '../../../../public/assets/play/engine/session.js'), 'utf8');
 
 function allTextOutputs(): string[] {
   const out: string[] = [];
@@ -63,32 +64,36 @@ describe('متن‌های فارسی — الگوی text_object بستهٔ jsPsy
   });
 });
 
-describe('خلاصهٔ پایان (debrief) — نگاشت createDebrief با قاعدهٔ دامنهٔ صفر', () => {
-  it('جلسهٔ خالی یا بی‌آزمون نمره‌خورده = هیچ کارتی — عدد ساختگی ممنوع', () => {
-    expect(debriefMarkup(null, null)).toBe('');
-    expect(debriefMarkup({}, null)).toBe('');
-    expect(debriefMarkup({ scored_total: 0, scored_correct: 0 }, null)).toBe('');
-  });
-
-  it('دقت = نمرهٔ سرور (فقط train) بر کل نمره‌خورده — اعداد فارسی', () => {
-    const html = debriefMarkup({ scored_total: 10, scored_correct: 8, median_rt: 654 }, null);
+describe('پس‌گفت پایان سشن — سازندهٔ مشترک آرام موتور؛ صفر عدد روبه‌کودک', () => {
+  it('پس‌گفت مشترک فقط دو خط کیفی دارد — بدون درصد، ثانیه، رقم، ستاره', () => {
+    const html = calmDebriefMarkup();
     expect(html).toContain('play-debrief');
-    expect(html).toContain('٪');
-    expect(html).toContain('۸۰');
-    expect(html).toContain('۰٫۷ ثانیه');
+    expect(html).toContain('آفرین');
+    expect(html).toContain('خوب جلو رفتی');
     expect(html).not.toMatch(/[0-9]/);
-  });
-
-  it('بدون median_rt معتبر فقط خط دقت می‌آید — بی‌خط ثانیه', () => {
-    const html = debriefMarkup({ scored_total: 6, scored_correct: 5 }, null);
-    expect(html).toContain('دقت');
+    expect(html).not.toContain('٪');
     expect(html).not.toContain('ثانیه');
+    expect(html).not.toContain('ستاره');
+    for (const w of FORBIDDEN_TEXT_PATTERNS) {
+      expect(html.includes(w), `واژهٔ ممنوع «${w}» در پس‌گفت`).toBe(false);
+    }
   });
 
-  it('تعداد تلاش‌های تمرین فقط اگر بزرگ‌تر از صفر باشد می‌آید', () => {
-    const s = { scored_total: 6, scored_correct: 6 };
-    expect(debriefMarkup(s, { go_retries: 0, nogo_retries: 0 })).not.toContain('تمرین');
-    expect(debriefMarkup(s, { go_retries: 2, nogo_retries: 1 })).toContain('۳ بار');
+  it('موتور دیگر پس‌گفت عددی kind را نمی‌خواند — نه دقت، نه میانه، نه فراخنا', () => {
+    expect(sessionSrc).not.toContain('kind.debriefMarkup');
+    expect(sessionSrc).toContain('calmDebriefMarkup()');
+    expect(sessionSrc).not.toContain('دقت امروزت');
+    expect(sessionSrc).not.toContain('میانهٔ زمان');
+    expect(sessionSrc).not.toContain('span_best');
+  });
+
+  it('هیچ kind دیگر تابع پس‌گفت عددی صادر نمی‌کند', () => {
+    for (const k of ['gonogo', 'nback', 'schulte', 'corsi', 'span', 'simon', 'mathfacts', 'numcompare']) {
+      const src = readFileSync(join(__dirname, `../../../../public/assets/play/kinds/${k}.js`), 'utf8');
+      expect(src, `${k}: بدون debriefMarkup عددی`).not.toContain('debriefMarkup');
+      expect(src, `${k}: بدون خط دقت روبه‌کودک`).not.toContain('دقت امروزت');
+      expect(src, `${k}: بدون خط میانهٔ زمان روبه‌کودک`).not.toContain('میانهٔ زمان');
+    }
   });
 });
 

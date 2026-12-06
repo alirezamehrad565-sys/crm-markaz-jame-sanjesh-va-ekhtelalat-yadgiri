@@ -122,6 +122,80 @@ const built = buildItems();
 const ALL_ITEMS = built.items;
 const PER_BAND_NUMBERS = built.perBandNumbers;
 
+// ---------------------------------------------------------------------------
+// بانک «آهستهٔ کودک» نسخهٔ ۱٫۲٫۰ (موج افزایش زمان تمرین‌ها — 0153):
+// بار هر مرحله تقریباً دوبرابر می‌شود تا جلسهٔ تمرین برای کودک اختلال یادگیری
+// به زمان تثبیت برسد — بدون تغییر گستره/tolerance و بدون بازنشستگی نسخه‌های قدیمی.
+// باند a تا d: آموزش ۶→۱۲ و پروب ۲→۳؛ باند e: آموزش ۸→۱۲ و پروب ۲→۳.
+// تمام ۴۲ آیتم نسخهٔ 1.1.0 عیناً در بانک تازه می‌مانند (هم‌شناسه و هم‌عدد — الگوی
+// 0149 schulte) و ۳۳ آیتم تازه از salt ۴۳ ادامه می‌یابند؛ قاعدهٔ بی‌تکراری درون
+// باند برای باندهای b تا e حفظ می‌شود (ادامهٔ مجموعهٔ اعداد مصرف‌شدهٔ 1.1.0).
+// باند a فقط ۹ عدد مجاز دارد و برای رسیدن به ۱۲+۳ آیتم، تکرار عدد با فاصلهٔ
+// دست‌کم سه موقعیت مجاز می‌شود (تثبیت با تکرار — ارقام authored قطعی).
+// ---------------------------------------------------------------------------
+const DUR_EXTRA_TRAIN = { a: 6, b: 6, c: 6, d: 6, e: 4 };
+const DUR_EXTRA_PROBE = { a: 1, b: 1, c: 1, d: 1, e: 1 };
+
+const DUR_TRAIN_THIRDS_EXTRA = {
+  a: [1, 2, 0, 2, 0, 1],
+  b: [0, 2, 1, 1, 0, 2],
+  c: [2, 0, 1, 0, 2, 1],
+  d: [1, 0, 2, 2, 1, 0],
+  e: [1, 2, 0, 1]
+};
+const DUR_PROBE_THIRDS_EXTRA = { a: [1], b: [0], c: [2], d: [1], e: [1] };
+
+// ارقام authored باند a (تنها باندی که تکرار دارد): ta7..ta12 تازه — هیچ عددی در
+// پنجرهٔ سه موقعیتی همسایهٔ دنبالهٔ ta1..ta12 تکرار نمی‌شود (پایه: 2,4,8,1,5,9).
+const DUR_BAND_A_TRAIN_EXTRA = [3, 7, 2, 6, 4, 8];
+const DUR_BAND_A_PROBE_EXTRA = [6];
+
+function buildDurationItems() {
+  let localSalt = ALL_ITEMS.length;
+  const extras = [];
+  const seenAByPhase = {
+    train: ALL_ITEMS.filter((it) => it.id[1] === 'a' && it.phase === 'train').map((it) => it.correct),
+    probe: ALL_ITEMS.filter((it) => it.id[1] === 'a' && it.phase === 'probe').map((it) => it.correct)
+  };
+  for (const phase of ['train', 'probe']) {
+    for (const band of BANDS) {
+      const count = phase === 'train' ? DUR_EXTRA_TRAIN[band.key] : DUR_EXTRA_PROBE[band.key];
+      const thirds = phase === 'train' ? DUR_TRAIN_THIRDS_EXTRA[band.key] : DUR_PROBE_THIRDS_EXTRA[band.key];
+      const used = PER_BAND_NUMBERS.get(band.key) ?? new Set();
+      const probeAnchor = phase === 'probe' ? [band.probeAnchorStep, band.anchorStep] : [band.anchorStep];
+      const generated = [];
+      for (let k = 0; k < count; k++) {
+        if (band.key === 'a') {
+          const number = phase === 'train' ? DUR_BAND_A_TRAIN_EXTRA[k] : DUR_BAND_A_PROBE_EXTRA[k];
+          if (!number || number < 1 || number > 9) throw new Error('عدد authored باند a ناسالم');
+          const seenA = seenAByPhase[phase];
+          if (seenA.slice(-3).includes(number)) {
+            throw new Error('تکرار زودهنگام باند a: ' + number);
+          }
+          seenA.push(number);
+          used.add(number);
+          generated.push({ band, phase, index: k, number });
+          continue;
+        }
+        localSalt += 1;
+        const rand = mulberry32(NUMLINE_SEED ^ (localSalt * 2654435761));
+        const [lo, hi] = thirdBounds(band.max, thirds[k]);
+        const number = drawNumber(rand, lo, hi, probeAnchor, used);
+        generated.push({ band, phase, index: k, number });
+      }
+      const baseCount = ALL_ITEMS.filter((it) => it.id[1] === band.key && it.phase === phase).length;
+      for (const g of generated) {
+        extras.push(itemOf(band, phase, baseCount + g.index, g.number));
+      }
+    }
+  }
+  const train = ALL_ITEMS.filter((it) => it.phase === 'train')
+    .concat(extras.filter((it) => it.phase === 'train'));
+  const probe = ALL_ITEMS.filter((it) => it.phase === 'probe')
+    .concat(extras.filter((it) => it.phase === 'probe'));
+  return { items: [...train, ...probe], extras };
+}
+
 for (const it of ALL_ITEMS) {
   const band = BANDS.find((b) => it.id.startsWith((it.phase === 'train' ? 't' : 'p') + b.key));
   assertItem(it, band, PER_BAND_NUMBERS.get(band.key));
@@ -152,6 +226,41 @@ const MISSION = {
   items: ALL_ITEMS
 };
 
+const DUR_BUILT = buildDurationItems();
+const DUR_ITEMS = DUR_BUILT.items;
+
+for (const it of DUR_ITEMS) {
+  const band = BANDS.find((b) => it.id.startsWith((it.phase === 'train' ? 't' : 'p') + b.key));
+  assertItem(it, band, PER_BAND_NUMBERS.get(band.key));
+}
+for (const band of BANDS) {
+  const nums = DUR_ITEMS.filter((it) => it.phase === 'train' && it.id[1] === band.key).map((it) => it.correct);
+  for (let t = 0; t < 3; t++) {
+    const [lo, hi] = thirdBounds(band.max, t);
+    if (!nums.some((n) => n >= lo && n <= hi)) {
+      throw new Error('یک‌سوم ' + t + ' باند ' + band.key + ' در بانک آهسته بی‌پوشش ماند');
+    }
+  }
+  const bandNums = DUR_ITEMS.filter((it) => it.id[1] === band.key).map((it) => it.correct);
+  if (band.key !== 'a' && new Set(bandNums).size !== bandNums.length) {
+    throw new Error('عدد تکراری درون باند ' + band.key + ' بانک آهسته');
+  }
+}
+if (new Set(DUR_ITEMS.map((it) => it.id)).size !== DUR_ITEMS.length) {
+  throw new Error('شناسهٔ تکراری آیتم بانک آهسته');
+}
+// تمام آیتم‌های 1.1.0 عیناً در بانک آهسته‌اند (هم‌شناسه، هم‌عدد، هم‌گستره)
+for (const base of ALL_ITEMS) {
+  const keep = DUR_ITEMS.find((it) => it.id === base.id);
+  if (!keep || keep.correct !== base.correct || keep.tolerance !== base.tolerance) {
+    throw new Error('آیتم پایهٔ 1.1.0 در بانک آهسته تغییر کرده: ' + base.id);
+  }
+}
+// پروب‌ها در انتهای مأموریت (قرارداد numline)
+if (!DUR_ITEMS.slice(-15).every((it) => it.phase === 'probe')) {
+  throw new Error('پروب‌های بانک آهسته در انتهای مأموریت نیستند');
+}
+
 export const NUMLINE_BANK = {
   package_id: 'numline1',
   version: '1.1.0',
@@ -171,6 +280,57 @@ export const NUMLINE_BANK = {
     }
   }
 };
+
+const DUR_MISSION = {
+  id: 'numline_v1',
+  game: 'numline',
+  goal: 'numline',
+  metric: 'pct_error_numline',
+  metrics: ['pct_error_numline', 'accuracy_numline'],
+  title: 'جادهٔ عددها',
+  items: DUR_ITEMS
+};
+
+export const NUMLINE_DURATION_BANK = {
+  package_id: 'numline1',
+  version: '1.2.0',
+  title_fa: 'حس عدد — جادهٔ عددها',
+  evidence_level: 'B',
+  status: 'published',
+  dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
+  body: {
+    package_id: 'numline1',
+    goals: ['numline'],
+    mastery: { threshold: 30, sessions: 2 },
+    tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
+    missions: [DUR_MISSION],
+    parent_copy: {
+      before: 'این بازی تمرین مهارت است، نه درمان.',
+      after: 'فردا ۱۵ دقیقه کافی است.'
+    }
+  }
+};
+
+export function buildNumlineDurationSeedSql() {
+  const esc = (s) => s.replace(/'/g, "''");
+  const b = NUMLINE_DURATION_BANK;
+  const pkgRow = "  ('" + b.package_id + "', '" + b.version + "', '" + b.title_fa + "', '" + b.evidence_level +
+    "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
+    "', NULL, '" + STAMP + "', '" + STAMP + "')";
+  return [
+    '-- 0153 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۲٫۰ بانک numline1 «آهستهٔ کودک» — idempotent',
+    '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — مخاطب کودک اختلال یادگیری (ضعف حافظه، نقص توجه)؛ بار هر مرحلهٔ numline تقریباً دوبرابر می‌شود تا جلسه به زمان تثبیت برسد؛ نوار تایمر مرئی برنمی‌گردد (chrome آرام کودک دست‌نخورده) و هیچ countdownی اضافه نمی‌شود.',
+    '-- بانک ۷۵ آیتمی: ۴۲ آیتم نسخهٔ 1.1.0 (0148) عیناً با همان شناسه/عدد/tolerance می‌مانند + ۲۸ آموزش و ۵ پروب تازه (ta7..ta12، tb7..tb12، tc7..tc12، td7..td12، te9..te12 و pa3 تا pe3) — بار هر مرحله: s1 هشت→پانزده، s2 شانزده→سی، s3 بیست‌وچهار→چهل‌وپنج، s4/s5 سی‌ودو→شصت، s6 چهل‌ودو→هفتادوپنج.',
+    '-- قاعدهٔ بی‌تکراری عدد درون باند برای باندهای b تا e حفظ شد؛ باند a (جادهٔ ۰تا۱۰) فقط ۹ عدد مجاز دارد و ارقام authored با فاصلهٔ دست‌کم سه موقعیت تکرار می‌شوند (تثبیت با تکرار برای ضعف حافظه)؛ پوشش هر یک‌سوم جاده و قواعد لنگر/عدد رُند پروب همان 0148.',
+    '-- تولید قطعی: scripts/make-numline-seed-sql.mjs --duration-v120 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، آیتم‌های تازه از salt ۴۳)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0153_numline_bank_duration.sql',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخه‌های 1.0.0 و 1.1.0 سرجایشان می‌مانند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
+    pkgRow + ';',
+    '-- پیوند هدف با بسته (همان UPDATE گارددار 0148 — روی نصب تازه و موجود no-op می‌ماند):',
+    'UPDATE game_goals SET package_id = \'numline1\' WHERE id = \'numline\' AND package_id <> \'numline1\';',
+    ''
+  ].join('\n');
+}
 
 export function buildNumlineSeedSql() {
   const esc = (s) => s.replace(/'/g, "''");
@@ -203,7 +363,20 @@ function isMain() {
   }
 }
 
-if (isMain()) {
+if (isMain() && process.argv.includes('--duration-v120')) {
+  const sql = buildNumlineDurationSeedSql();
+  process.stdout.write(sql);
+  const bandSummary = BANDS.map((b) =>
+    b.key + '=' + DUR_ITEMS.filter((it) => it.id[1] === b.key).length +
+    ' (train ' + DUR_ITEMS.filter((it) => it.phase === 'train' && it.id[1] === b.key).length +
+    '/probe ' + DUR_ITEMS.filter((it) => it.phase === 'probe' && it.id[1] === b.key).length +
+    ' [0,' + b.max + '] tol ' + b.tolerance + ')').join('  ');
+  console.error('SQL ready — bytes:', sql.length, 'items:', DUR_ITEMS.length,
+    '(train', DUR_ITEMS.filter((i) => i.phase === 'train').length,
+    '/ probe', DUR_ITEMS.filter((i) => i.phase === 'probe').length + ')');
+  console.error('bands:', bandSummary);
+  console.error('extras band-a:', DUR_ITEMS.filter((it) => it.id[1] === 'a').map((it) => it.id + ':' + it.correct).join(', '));
+} else if (isMain()) {
   process.stdout.write(buildNumlineSeedSql());
   const bandSummary = BANDS.map((b) =>
     b.key + '=' + ALL_ITEMS.filter((it) => it.id[1] === b.key).length +

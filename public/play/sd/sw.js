@@ -2,7 +2,8 @@
 // Only this site's own files are cached; requests to other origins (e.g. analytics) pass through untouched.
 // Leaderboard API calls (api/…) are never cached: they must always be live.
 // v2: drops copies of the home page that older versions could store under the name of a missing file.
-const CACHE = 'synapse-dojo-v2';
+// v3: زبان‌های غیرفارسی حذف شدند؛ نام کش یک پله می‌رود تا نسخه‌های کش‌شدهٔ chunkهای حذف‌شده در activate پاک شوند.
+const CACHE = 'synapse-dojo-v3';
 const API = new URL('api/', self.registration.scope).href;
 
 self.addEventListener('install', () => self.skipWaiting());

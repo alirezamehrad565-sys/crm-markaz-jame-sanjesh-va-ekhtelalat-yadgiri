@@ -2,7 +2,7 @@ import { STATES, createMachine } from './machine.js';
 import { createSleeper, createPausableClock } from './timing.js';
 import { runTrial } from './trials.js';
 import { createTouchLedger, attachTouchEvidence, observeDisplayFrames } from './observe.js';
-import { summarizeSession, medianOf } from './scoring.js';
+import { summarizeSession } from './scoring.js';
 import * as fx from '../fx.js';
 import { sceneMarkup, kindHero } from '../scene.js';
 
@@ -282,7 +282,6 @@ export async function runSession(ctx) {
   machine.to(isAssessment ? STATES.READY : STATES.PRACTICE);
   const trials = [];
   let starCount = 0;
-  let streak = 0;
   let doneCount = 0;
   let stepsLeftShown = false;
   let scoredTotal = 0;
@@ -451,9 +450,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okN) streak += 1; else if (fbN && fbN.correct === false) streak = 0;
-      const streakMsgN = streakLine(streak);
-      if (canFeedbackN && streakMsgN) fx.pillShow(streakMsgN);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -600,9 +596,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okS) streak += 1; else if (fbS && fbS.correct === false) streak = 0;
-      const streakMsgS = streakLine(streak);
-      if (canFeedbackS && streakMsgS) fx.pillShow(streakMsgS);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -748,9 +741,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okK) streak += 1; else if (fbK && fbK.correct === false) streak = 0;
-      const streakMsgK = streakLine(streak);
-      if (canFeedbackK && streakMsgK) fx.pillShow(streakMsgK);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -911,9 +901,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okZ) streak += 1; else if (fbZ && fbZ.correct === false) streak = 0;
-      const streakMsgZ = streakLine(streak);
-      if (canFeedbackZ && streakMsgZ) fx.pillShow(streakMsgZ);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -1059,9 +1046,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okM) streak += 1; else if (fbM && fbM.correct === false) streak = 0;
-      const streakMsgM = streakLine(streak);
-      if (canFeedbackM && streakMsgM) fx.pillShow(streakMsgM);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -1226,9 +1210,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okD) streak += 1; else if (fbD && fbD.correct === false) streak = 0;
-      const streakMsgD = streakLine(streak);
-      if (canFeedbackD && streakMsgD) fx.pillShow(streakMsgD);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -1365,9 +1346,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okT) streak += 1; else if (fbT && fbT.correct === false) streak = 0;
-      const streakMsgT = streakLine(streak);
-      if (canFeedbackT && streakMsgT) fx.pillShow(streakMsgT);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -1486,9 +1464,6 @@ export async function runSession(ctx) {
           await sleeper.sleep(P.feedback_ms);
         }
       }
-      if (okH) streak += 1; else if (fbH && fbH.correct === false) streak = 0;
-      const streakMsgH = streakLine(streak);
-      if (canFeedbackH && streakMsgH) fx.pillShow(streakMsgH);
       if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
         machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
       }
@@ -1653,10 +1628,6 @@ export async function runSession(ctx) {
       }
     }
 
-    if (trialOk) streak += 1; else if (fb && fb.correct === false) streak = 0;
-    const streakMsg = streakLine(streak);
-    if (canFeedback && streakMsg) fx.pillShow(streakMsg);
-
     if (machine.state === STATES.INTER_TRIAL_INTERVAL) {
       machine.to(practiceMode ? STATES.PRACTICE : STATES.READY, { after_items: doneCount });
     }
@@ -1675,19 +1646,10 @@ export async function runSession(ctx) {
       (B.star_basket && starCount > 0
         ? '<p class="play-muted">' + faNum(starCount) + ' ستاره در سبد تو جمع شد.</p>' : '');
   if (!isAssessment) decorateScene(stage, 'end', { svg: kindHero(kindOf(root)) });
-  if (!isAssessment && typeof kind.debriefMarkup === 'function') {
-    const touchedRts = trials.filter((x) => x.touched === true && Number.isFinite(x.rt_ms)).map((x) => x.rt_ms);
-    const debriefHtml = kind.debriefMarkup({
-      scored_total: scoredTotal,
-      scored_correct: scoredCorrect,
-      median_rt: medianOf(touchedRts),
-      span_best: spanBest
-    }, practiceRetries);
-    if (debriefHtml) {
-      const debriefEl = document.createElement('div');
-      debriefEl.innerHTML = debriefHtml;
-      stage.appendChild(debriefEl.firstElementChild);
-    }
+  if (!isAssessment) {
+    const debriefEl = document.createElement('div');
+    debriefEl.innerHTML = calmDebriefMarkup();
+    stage.appendChild(debriefEl.firstElementChild);
   }
   fx.revealStage(stage);
   if (!isAssessment && starCount > 0) fx.burstCenter(stage, 10);
@@ -1739,8 +1701,11 @@ function bigButtonContinue(stage) {
   });
 }
 
-function streakLine() {
-  return null;
+export function calmDebriefMarkup() {
+  return '<div class="play-debrief">' +
+    '<p class="play-debrief__line">تمرین امروز تموم شد. آفرین!</p>' +
+    '<p class="play-debrief__muted">خوب جلو رفتی.</p>' +
+    '</div>';
 }
 
 function setProgress(bar, done, total) {

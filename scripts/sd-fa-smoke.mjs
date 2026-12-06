@@ -66,9 +66,25 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
 
-  const ev = await page.evaluate(() => {
+  const ev = await page.evaluate(async () => {
     const cs = (el) => (el ? getComputedStyle(el).fontFamily : '(none)');
     const btn = document.querySelector('button');
+    /* راستی‌آزمایی FD: در واریانت FD، رشتهٔ رقم لاتین باید با همان گلیف ارقام فارسی
+       رندر شود — یعنی پهنای اندازه‌گیری‌شدهٔ '1234567890' با '۱۲۳۴۵۶۷۸۹۰' برابر است.
+       سه وزن: 400/700 (faceهای ثابت FD) و 900 (face متغیر با بازنویسی cmap). */
+    const fdWidth = async (weight) => {
+      const sample = '۱۲۳۴۵۶۷۸۹۰';
+      try { await document.fonts.load(`${weight} 60px Vazirmatn`, `1234567890${sample}`); } catch (e) { /* جبران با fonts.ready بالاتر */ }
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      ctx.font = `${weight} 60px Vazirmatn`;
+      return {
+        latin: ctx.measureText('1234567890').width,
+        farsi: ctx.measureText(sample).width,
+        loaded: document.fonts.check(`${weight} 60px Vazirmatn`),
+      };
+    };
+    const [w400, w700, w900] = [400, 700, 900].map(fdWidth);
     return {
       lang: document.documentElement.lang,
       dir: document.documentElement.dir,
@@ -77,6 +93,8 @@ try {
       buttonFont: cs(btn),
       fontLoaded: document.fonts.check('16px Vazirmatn'),
       buttons: document.querySelectorAll('button').length,
+      rootFontSize: getComputedStyle(document.documentElement).fontSize,
+      fd: { w400: await w400, w700: await w700, w900: await w900 },
     };
   });
 
@@ -98,6 +116,13 @@ try {
   mark(/Vazirmatn/i.test(ev.bodyFont), 'index: body font-family has Vazirmatn', `bodyFont=${trunc(ev.bodyFont)}`);
   mark(/Vazirmatn/i.test(ev.buttonFont), 'index: button font-family has Vazirmatn', `buttonFont=${trunc(ev.buttonFont)}`);
   mark(ev.fontLoaded === true, 'index: Vazirmatn face actually loaded', `fonts.check=${ev.fontLoaded} buttons=${ev.buttons}`);
+  /* موج «ارقام فارسی» (FD) — گارد دود سبک: پهنای برابر یعنی گلیف ارقام فارسی روی 0-9 */
+  for (const [w, r] of [[400, ev.fd.w400], [700, ev.fd.w700], [900, ev.fd.w900]]) {
+    const equal = r.loaded && r.latin > 0 && Math.abs(r.latin - r.farsi) < 1;
+    mark(equal, `index: FD digits at weight ${w} — Latin digit string renders with Persian glyphs`, `latin=${r.latin.toFixed(1)} farsi=${r.farsi.toFixed(1)} loaded=${r.loaded}`);
+  }
+  const rootPx = parseFloat(ev.rootFontSize);
+  mark(rootPx >= 13 && rootPx <= 15, 'index: base font scaled to ~0.9 (14.4px at 16px base)', `rootFontSize=${ev.rootFontSize}`);
 
   // --- game.html (console errors only) ---
   const page2 = await context.newPage();

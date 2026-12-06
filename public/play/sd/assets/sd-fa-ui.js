@@ -444,7 +444,107 @@
     try {
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     } catch (e) {}
+    startMenuProbe(); /* گارد لنگرها — یک روال زمان‌دار یک‌بار، پس از آن صفر هزینه */
     deepLink();
+  }
+
+  /* ---------- ۳ب) گارد لنگرهای شکننده — PROBE-GUARD (موج ۲۰۲۶-۱۲-۰۶) ----------
+     ممیزی یکپارچه‌سازی نشان داد لنگر شکنندهٔ تنها، «شمارهٔ فرزند» است: قاعدهٔ
+     «.content.menu > button.menu-card:nth-child(6)» در sd-fa-font.css کارت راه‌انداز
+     «پیشرفت» را از راه جایگاه ششم می‌پوشاند؛ اگر بازسازی آیندهٔ وندور تعداد/ترتیب
+     کارت‌های منو را عوض کند، همان قاعده کارت اشتباهی (مثلاً راه‌انداز باشگاه) را
+     می‌پوشاند و کودک راه ورود به تمرین‌ها را گم می‌کند. بقیهٔ پنهان‌سازی‌ها
+     کلاس‌محورند و اگر کلاس‌ها در بازسازی جابه‌جا شوند خودبه‌خود بی‌اثر می‌شوند و
+     کلیک‌های باتِ دیپ‌لینک متنی‌اند — برچسب تازه یعنی فقط «کاری نمی‌کنند».
+     سازوکار این گارد (کوچک، idempotent، بدون شنوندهٔ ماندگار):
+       ۱) قاعدهٔ nth-child پیش‌فرض خاموش است و فقط با نشانهٔ data-sd-menu-probe="ok"
+          روی <html> فعال می‌شود (قاعدهٔ هم‌تا در sd-fa-font.css همین شرط را دارد)؛
+       ۲) یک روالِ زمان‌دارِ یک‌بار: تیک اول بی‌درنگ و سپس هر ۵۰۰ms تا سقف ۹۰ تیک
+          (۴۵ ثانیه از بوت) فقط یک querySelectorAll سبک؛ با نخستین رندر
+          main.content.menu ساختار راستی‌آزمایی می‌شود — فرزند پنجم باید کارت
+          «باشگاه» و فرزند ششم کارت «پیشرفت» باشد (همان لنگرهای متن‌محور بات و
+          جایگاهی که قاعدهٔ nth-child فرض می‌کند؛ ترتیب سازندهٔ منو در باندل:
+          board-prompt، برنامهٔ امروز، چالش روزانه، سنجش عصبی، باشگاه، پیشرفت)؛
+       ۳) تأیید → نشانهٔ ok (پنهان‌سازی از آن پس فعال)؛ ناسازگاری یا نبودن منو تا
+          پایان پنجره → console.warn ساختارمند (بدون alert؛ تک‌بار) و نشانهٔ
+          fail — قاعدهٔ تهاجمی هرگز روشن نمی‌شود و رابط کامل خود وندور نمایش داده
+          می‌شود: افت امنِ «نمایش جایگزین»، نه نیمه‌پنهان؛
+       ۴) پس از نخستین تصمیم، گارد برای همیشه می‌ایستد — هزینهٔ جاری صفر.
+       صفحات بدون منو (game.html/guide.html) از همان ابتدا رد می‌شوند تا هشدار بی‌مورد
+       تولید نکنند. */
+  var MENU_PROBE_ATTR = 'data-sd-menu-probe';
+  var MENU_PROBE_TICKS = 90;      /* ۹۰ × ۵۰۰ms = ۴۵ ثانیه از بوت */
+  var MENU_PROBE_INTERVAL = 500;
+  var MENU_GYM_LABEL = 'باشگاه';
+  var MENU_PROGRESS_LABEL = 'پیشرفت';
+  var menuProbeFinished = false;
+
+  function menuCardLabel(card) {
+    try {
+      var b = card.querySelector('b');
+      return b ? b.textContent.trim() : '';
+    } catch (e) { return ''; }
+  }
+
+  function menuProbeSkipPage() {
+    /* صفحات وندور بدون نمای منو — قاعدهٔ nth-child آنجا ذاتاً بی‌اثر است */
+    try { return /(?:game|guide)\.html$/.test(location.pathname); } catch (e) { return false; }
+  }
+
+  function menuProbeVerdict(menu) {
+    try {
+      var cards = menu.querySelectorAll('button.menu-card');
+      if (!cards.length) return { ok: false, why: 'no button.menu-card children' };
+      var gymIdx = -1, progIdx = -1;
+      for (var i = 0; i < cards.length; i++) {
+        var t = menuCardLabel(cards[i]);
+        if (t === MENU_GYM_LABEL && gymIdx < 0) gymIdx = i;
+        else if (t === MENU_PROGRESS_LABEL && progIdx < 0) progIdx = i;
+      }
+      var fifth = menu.children[4] || null;
+      var sixth = menu.children[5] || null;
+      var fifthOk = !!(fifth && fifth.classList.contains('menu-card') && gymIdx >= 0 && cards[gymIdx] === fifth);
+      var sixthOk = !!(sixth && sixth.classList.contains('menu-card') && progIdx >= 0 && cards[progIdx] === sixth);
+      if (fifthOk && sixthOk) return { ok: true, why: 'gym=child5 progress=child6 verified' };
+      return { ok: false, why: 'menu shape mismatch: gymIdx=' + gymIdx + ' progIdx=' + progIdx +
+        ' fifthIsGym=' + fifthOk + ' sixthIsProgress=' + sixthOk + ' menuCards=' + cards.length +
+        ' children=' + menu.children.length };
+    } catch (e) { return { ok: false, why: 'verdict error: ' + (e && e.message) }; }
+  }
+
+  function menuProbeWarn(kind, why) {
+    /* تک‌بار و ساختارمند — جایگزین alert؛ برای واگردِ سریعِ ممیزی پس از بازسازی وندور */
+    try {
+      console.warn('[sd-fa-guard] menu-probe ' + kind + ' — nth-child(6) hiding stays off; vendor UI shown intact (safe fallback)',
+        JSON.stringify({ kind: kind, why: why, page: location.pathname + location.search,
+          htmlProbe: document.documentElement.getAttribute(MENU_PROBE_ATTR) }));
+    } catch (e) { /* نمایشی است */ }
+  }
+
+  function menuProbeTick(tries) {
+    if (menuProbeFinished) return;
+    var menu = null;
+    try { menu = document.querySelector('main.content.menu'); } catch (e) { /* نمایشی است */ }
+    if (!menu) {
+      if (tries < MENU_PROBE_TICKS) {
+        setTimeout(function () { menuProbeTick(tries + 1); }, MENU_PROBE_INTERVAL);
+        return;
+      }
+      menuProbeFinished = true;
+      try { document.documentElement.setAttribute(MENU_PROBE_ATTR, 'timeout'); } catch (e2) { /* نمایشی است */ }
+      menuProbeWarn('timeout', 'main.content.menu not rendered within ' + (MENU_PROBE_TICKS * MENU_PROBE_INTERVAL) + 'ms of boot');
+      return;
+    }
+    menuProbeFinished = true;
+    var v = menuProbeVerdict(menu);
+    try { document.documentElement.setAttribute(MENU_PROBE_ATTR, v.ok ? 'ok' : 'fail'); } catch (e2) { /* نمایشی است */ }
+    if (!v.ok) menuProbeWarn('mismatch', v.why);
+  }
+
+  function startMenuProbe() {
+    if (menuProbeFinished || menuProbeSkipPage()) return;
+    try { if (document.documentElement.getAttribute(MENU_PROBE_ATTR)) { menuProbeFinished = true; return; } } catch (e) { /* نمایشی است */ }
+    menuProbeTick(0); /* تیک اول بی‌درنگ — منو ممکن است پیش از بوتِ ما رندر شده باشد */
   }
 
   /* ---------- ۳) لینک عمیق ?ex=<id> — فقط کلیک نمایشی ----------

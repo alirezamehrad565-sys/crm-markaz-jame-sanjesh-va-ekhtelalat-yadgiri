@@ -1,7 +1,12 @@
 /*
   sd-fa-font.css — فونت وزیرمتن برای نسخهٔ وندورشدهٔ Synapse-Dojo
   فونت‌ها هم‌مبدأ روی /assets/fonts/ میزبانی می‌شوند؛ فقط رندر متن عوض می‌شود.
-  ارقام لاتین (سیاست nu-latn محرک‌ها) در خود وزیرمتن موجود است و سالم رندر می‌شود.
+  ارقام: هر سه فایل واریانت «FD» (Farsi Digits) وزیرمتن v33.003 هستند — ارقام لاتین
+  (0-9) با همان کدپوینت به گلیف ارقام فارسی (۰-۹) نگاشت می‌شوند؛ استاتیک regular/bold
+  بیلدهای رسمی FD بدون تغییرند و فایل متغیر با بازنویسی جدول cmap ساخته شده است
+  (تغییر فونت مستند در NOTICE-MODIFICATIONS.md؛ لایسنس همان OFL.txt است).
+  ویژگی tnum/tabular-nums در واریانت FD نگاشت را به «ارقام فارسی هم‌عرض» می‌برد،
+  پس برچسب‌های عددی `font-variant-numeric:tabular-nums` وندور هم فارسی می‌مانند.
 */
 @font-face {
   font-family: 'Vazirmatn';
@@ -36,6 +41,115 @@ html input,
 html select,
 html textarea {
   font-family: 'Vazirmatn', Nunito, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---------- موج «فونت کمی کوچک‌تر» (دستور کارفرما) ----------
+   متن پایهٔ اپ ~۱۰٪ کوچک می‌شود: 16px → 14.4px. همهٔ اندازه‌های اپ rem-محورند، پس
+   یک قاعده روی ریشه کافی است. کلاس دسترسی‌پذیری big-text خود وندور (html.big-text
+   با 118%) حفظ می‌شود: 90% × 118% ≈ 106% — نسبت بزرگ‌شدن عیناً همان باقی می‌ماند.
+   [dir] در انتخابگر دوم فقط برای بردن خاصیت از قاعدهٔ وندور بدون تکیه بر ترتیب شیوه‌نامه‌هاست
+   (dir همیشه توسط اپ روی html ست می‌شود). قواعد جبرانی بعدی اندازهٔ محرک‌های درون‌بازی را
+   برمی‌گردانند تا هیچ کارتِ محرک کوچک نشود (محرک = دادهٔ تکلیف، نه کروم). */
+html {
+  font-size: 90%;
+}
+html.big-text[dir] {
+  font-size: 106%;
+}
+
+/* محرک‌های درون‌بازی — جبران دقیق /0.9 تا اندازهٔ فیزیکی قبلی بماند (فقط متنِ تکلیف).
+   پیشوند html برای بردن خاصیت از قاعدهٔ وندور بدون تکیه بر ترتیب شیوه‌نامه‌ها
+   (وندور با تزریق زمان‌اجرای vite ممکن است آخر بیاید). دو قاعدهٔ media پایین
+   کوچک‌شدن عرضی خودِ وندور را هم با همان نسبت بازتولید می‌کند. */
+html .countdown { font-size: 6.667rem; }
+html .math-q { font-size: 3.111rem; }
+html .math-a { font-size: 2.667rem; }
+html .key { font-size: 1.778rem; }
+html .key-fn { font-size: 1.444rem; }
+html .clash-word { font-size: 3.778rem; }
+html .glance-center { font-size: 3.111rem; }
+html .glance-slot { font-size: 1.889rem; }
+html .glance-choice { font-size: 2.444rem; }
+html .echo-cell { font-size: 2.222rem; }
+html .switch-num { font-size: 5rem; }
+html .digits-display { font-size: 5.556rem; }
+html .digits-slots { font-size: 2.222rem; }
+html .pair-sym { font-size: 2rem; }
+html .vault-timer { font-size: 2.222rem; }
+html .vault-probe { font-size: 2.667rem; }
+html .vault-probe.pair-sym { font-size: 4.444rem; }
+html .stage-pairs .pair { font-size: 1.278rem; }
+html .stage-pairs .pair-sym { font-size: 2.444rem; }
+html .flanker-display { font-size: 3.111rem; }
+html .sd-flanker__arrows { font-size: 5rem; }
+html .gonogo-target { font-size: 3.333rem; }
+html .msit-display { font-size: 3.556rem; }
+html .matrix-cell { font-size: 2.444rem; }
+html .matrix-grid.size-4 .matrix-cell { font-size: 1.778rem; }
+html .binding-tile { font-size: 2.444rem; }
+html .sorting-card.ref-card { font-size: 1.667rem; }
+html .sorting-card.test-card { font-size: 3.111rem; }
+html .sorting-ref-num { font-size: .756rem; }
+html .dots-side { font-size: 2.444rem; }
+html .dot-mask { font-size: 2.778rem; }
+html .fluency-letter { font-size: 2.444rem; }
+html .fluency-card { font-size: 2.667rem; }
+html .memoria-card-seal { font-size: 1.667rem; }
+html .memoria-grid.cols-3 .memoria-card-sym { font-size: 2.667rem; }
+html .memoria-grid.cols-4 .memoria-card-sym { font-size: 2.333rem; }
+html .memoria-grid.cols-5 .memoria-card-sym { font-size: 1.944rem; }
+html .memoria-grid.cols-6 .memoria-card-sym { font-size: 1.611rem; }
+html .memoria-grid.cols-7 .memoria-card-sym { font-size: 1.389rem; }
+html .swipe-arrow { font-size: 3.111rem; }
+html .cross-orb { font-size: 2.778rem; }
+html .rhythm-beat-indicator { font-size: 2.444rem; }
+html .dualtask-card { font-size: 3.333rem; }
+html .seq-node { font-size: 1.222rem; }
+html .reaction-text { font-size: 2.222rem; }
+html .tile.answer { font-size: 1.333rem; }
+html .nonogram-col-clue, html .nonogram-row-clue { font-size: .867rem; }
+html .ex-nono-wrap, html .ex-nono-row .clue { font-size: .722rem; }
+html .ctc-dial-val { font-size: 2.056rem; }
+html .ctc-clue-digit { font-size: 1.056rem; }
+html .ctc-clue-badge { font-size: .889rem; }
+html .game2048-tile { font-size: clamp(1.556rem, 5.2vw, 2.167rem); }
+html .game2048-tile.small-text { font-size: clamp(1.278rem, 4.2vw, 1.722rem); }
+html .game2048-tile.xsmall-text { font-size: clamp(1.022rem, 3.4vw, 1.389rem); }
+html .game2048-tile.val-obstacle { font-size: 1.556rem; }
+/* بازتولید کوچک‌سازی عرضی خودِ وندور با نسبت ثابت ۰٫۹ */
+@media (width <= 400px) {
+  html .memoria-grid.cols-6 .memoria-card-sym { font-size: 1.389rem; }
+  html .memoria-grid.cols-7 .memoria-card-sym { font-size: 1.222rem; }
+}
+@media (width <= 480px) {
+  html .ctc-dial-val { font-size: 1.778rem; }
+  html .ctc-clue-badge { font-size: .822rem; }
+}
+
+/* ---------- موج «هم‌چینش» (دستور کارفرما) — راست‌چین‌سازی زیر RTL ----------
+   قواعد وندور برای ۱۵ کلاسِ متن‌دار text-align:left ثابت دارند (LTR-first طراحی شده
+   و فقط ۴ قاعدهٔ [dir=rtl] دارد)؛ زیر dir="rtl" متن فارسی این سطوح چپ‌چین می‌ماند.
+   text-align:start منطقی است: زیر RTL راست‌چین، اگر روزی LTR شد چپ‌چین. پیشوند
+   html[dir=rtl] خاصیت (0,2,1) می‌دهد تا از قاعدهٔ وندور (0,1,0) بدون تکیه بر ترتیب ببرد.
+   شمارش یافت‌ها از گریپ nav-BMBFF7NN.css: menu-card، intro/form label، part، why،
+   next-goal، pillar-card، story-opt، resource-card، share-reminder-banner/badge،
+   progress-banner-text، near-goal-info، domain-highlight-box، ex-progress-main. */
+html[dir="rtl"] .menu-card,
+html[dir="rtl"] .intro label,
+html[dir="rtl"] .form label,
+html[dir="rtl"] .part,
+html[dir="rtl"] .why,
+html[dir="rtl"] .next-goal,
+html[dir="rtl"] .pillar-card,
+html[dir="rtl"] .story-opt,
+html[dir="rtl"] .resource-card,
+html[dir="rtl"] .share-reminder-banner,
+html[dir="rtl"] .share-reminder-badge,
+html[dir="rtl"] .progress-banner-text,
+html[dir="rtl"] .near-goal-info,
+html[dir="rtl"] .domain-highlight-box,
+html[dir="rtl"] .ex-progress-main {
+  text-align: start;
 }
 
 /* آیکون برداری جایگزین ایموجی (sd-fa-ui.js) — هم‌مقیاس با متنِ هر عنصر */
@@ -182,8 +296,15 @@ html[data-sd-embed="1"] .next-goal {
    می‌ماند و شمارهٔ nth نمی‌لغزد). انتخابگر به button.menu-card مقید است تا فقط همین کارت ششم
    پنهان شود؛ راه‌اندازهای تمرین (فرزندان ۲ تا ۵) دست‌نخورده می‌مانند. (اگر روزی board-prompt اصلاً
    رندر نشود — مثلاً عضو تابلو باشد — فرزند ششم جابه‌جا می‌شود؛ در حالت بازرسی‌شدهٔ embed، کاربران
-   تازه‌واردند و board-prompt رندر می‌شود.) */
-html[data-sd-embed="1"] .content.menu > button.menu-card:nth-child(6) {
+   تازه‌واردند و board-prompt رندر می‌شود.)
+
+   PROBE-GUARD (موج ۲۰۲۶-۱۲-۰۶): این تنها قاعدهٔ «جایگاه‌محور» است و اگر بازسازی آیندهٔ وندور
+   ترتیب/تعداد کارت‌های منو را عوض کند، کارت اشتباهی را می‌پوشاند. به همین دلیل فعال‌شدنش به
+   نشانهٔ data-sd-menu-probe="ok" روی <html> مقید شد — نشانه را sd-fa-ui.js (بخش ۳ب) فقط پس از
+   راستی‌آزمایی یک‌بارِ زمان‌دار ست می‌کند: فرزند پنجم کارت «باشگاه» و فرزند ششم کارت «پیشرفت»
+   باشد. ناسازگاری/نبودن منو → هشدار ساختارمند console (بدون alert) و قاعده خاموش می‌ماند:
+   رابط کامل خود وندور نمایش داده می‌شود (افت امنِ نمایش جایگزین، نه نیمه‌پنهان). */
+html[data-sd-embed="1"][data-sd-menu-probe="ok"] .content.menu > button.menu-card:nth-child(6) {
   display: none;
 }
 

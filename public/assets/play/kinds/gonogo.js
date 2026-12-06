@@ -102,7 +102,6 @@ function decoratePractice(stage) {
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const faNum = (n) => String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
-const faDec = (x) => String(x).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]).replace('.', '٫');
 
 function esc(s) {
   return s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -120,12 +119,12 @@ export const GO_NOGO_TEXT = {
   nogoRetry: 'خرچنگ را نباید لمس کرد؛ یک‌بار دیگر تمرین می‌کنیم.',
   nogoRetryCalm: 'دستت را روی زانو بگذار؛ خرچنگ دوباره می‌آید.',
   practiceDone: 'تمرین تمام شد! حالا مأموریت واقعی شروع می‌شود.',
-  debriefAccuracy: (pct) => 'دقت امروز تو: ' + faNum(pct) + '٪',
-  debriefMedianRt: (sec) => 'میانهٔ زمان لمس‌های درست: ' + faDec(sec) + ' ثانیه',
-  debriefPractice: (n) => 'در تمرین شروع، ' + faNum(n) + ' بار دیگر تلاش کردی و موفق شدی.'
+  practiceForward: 'اشکالی نداره، بریم ادامه بدیم.'
 };
 
 export const PRACTICE_LIMITS = { go_ms: 10000, nogo_ms: 3000, min_ms: 800, max_ms: 30000 };
+
+const PRACTICE_MAX_TRIES = 3;
 
 export function practiceLimitOf(type, rawMs) {
   const d = type === 'nogo' ? PRACTICE_LIMITS.nogo_ms : PRACTICE_LIMITS.go_ms;
@@ -178,7 +177,8 @@ export async function practiceInteractive(ctx) {
   let goRetries = 0;
   let nogoRetries = 0;
 
-  for (;;) {
+  let goMisses = 0;
+  while (goMisses < PRACTICE_MAX_TRIES) {
     stage.className = 'play-stage';
     stage.classList.add('play-stage--teach');
     stage.innerHTML = stepCard('قدم ۱ از ۲', stimSvg(hint.go.stim),
@@ -195,14 +195,17 @@ export async function practiceInteractive(ctx) {
       break;
     }
     goRetries += 1;
+    goMisses += 1;
     stage.innerHTML = stepCard('قدم ۱ از ۲', stimSvg(hint.go.stim),
-      goRetries >= 2 ? GO_NOGO_TEXT.goRetryCalm : GO_NOGO_TEXT.goRetry);
+      goMisses >= PRACTICE_MAX_TRIES ? GO_NOGO_TEXT.practiceForward
+        : (goRetries >= 2 ? GO_NOGO_TEXT.goRetryCalm : GO_NOGO_TEXT.goRetry));
     decoratePractice(stage);
     fx.revealStage(stage);
     await sleeper.sleep(1600);
   }
 
-  for (;;) {
+  let nogoMisses = 0;
+  while (nogoMisses < PRACTICE_MAX_TRIES) {
     stage.className = 'play-stage';
     stage.classList.add('play-stage--teach');
     stage.innerHTML = stepCard('قدم ۲ از ۲', stimSvg(hint.nogo.stim),
@@ -219,8 +222,10 @@ export async function practiceInteractive(ctx) {
       break;
     }
     nogoRetries += 1;
+    nogoMisses += 1;
     stage.innerHTML = stepCard('قدم ۲ از ۲', stimSvg(hint.nogo.stim),
-      nogoRetries >= 2 ? GO_NOGO_TEXT.nogoRetryCalm : GO_NOGO_TEXT.nogoRetry);
+      nogoMisses >= PRACTICE_MAX_TRIES ? GO_NOGO_TEXT.practiceForward
+        : (nogoRetries >= 2 ? GO_NOGO_TEXT.nogoRetryCalm : GO_NOGO_TEXT.nogoRetry));
     decoratePractice(stage);
     fx.revealStage(stage);
     await sleeper.sleep(1600);
@@ -235,24 +240,4 @@ export async function practiceInteractive(ctx) {
   stage.className = 'play-stage';
   stage.innerHTML = '';
   return { applied: true, go_retries: goRetries, nogo_retries: nogoRetries };
-}
-
-export function debriefMarkup(summary, extra) {
-  const s = summary && typeof summary === 'object' ? summary : {};
-  const total = s.scored_total ?? 0;
-  const correct = s.scored_correct ?? 0;
-  if (!Number.isFinite(total) || total <= 0) return '';
-  const pct = Math.round((correct / total) * 100);
-  let html = '<div class="play-debrief">' +
-    '<p class="play-debrief__line">' + esc(GO_NOGO_TEXT.debriefAccuracy(pct)) + '</p>';
-  if (Number.isFinite(s.median_rt) && s.median_rt > 0) {
-    html += '<p class="play-debrief__muted">' +
-      esc(GO_NOGO_TEXT.debriefMedianRt(Math.round(s.median_rt / 100) / 10)) + '</p>';
-  }
-  const retries = extra && Number.isFinite(extra.go_retries) && Number.isFinite(extra.nogo_retries)
-    ? extra.go_retries + extra.nogo_retries : 0;
-  if (retries > 0) {
-    html += '<p class="play-debrief__muted">' + esc(GO_NOGO_TEXT.debriefPractice(retries)) + '</p>';
-  }
-  return html + '</div>';
 }

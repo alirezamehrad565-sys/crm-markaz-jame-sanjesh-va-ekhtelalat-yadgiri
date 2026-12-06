@@ -53,6 +53,20 @@ const PROBE_SPECS = [
   { m: 3, M: 9, equal: false }
 ];
 
+// ---------------------------------------------------------------------------
+// بانک «آهستهٔ کودک» نسخهٔ ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0154):
+// آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله ۱٫۴ تا ۱٫۵ برابر تا
+// جلسهٔ کودک اختلال یادگیری به زمان تثبیت برسد؛ نسبت و باند و قواعد هم‌وسعت‌سازی
+// همان 1.0.0 است (0150) و هیچ آیتم پایه‌ای بازتولید یا ویرایش نمی‌شود — آیتم‌های
+// تازه با ادامهٔ salt ماژول (بعد از ۳۴) ساخته می‌شوند. پنجرهٔ پاسخ این بازی در
+// موتور از response_window_extended_ms (۳۰ثانیه) می‌آید و مستقل از بانک است.
+// ---------------------------------------------------------------------------
+const DUR_TRAIN_TOTAL = { a: 10, b: 10, c: 10, d: 10 };
+const DUR_PROBE_SPECS_EXTRA = [
+  { m: 6, M: 15, equal: false },
+  { m: 8, M: 12, equal: true }
+];
+
 const BIG_DOTS = [15, 16, 17];
 const SMALL_DOTS = [9, 10, 11, 12];
 
@@ -269,7 +283,8 @@ function assertItem(it) {
   }
   const aBig = areaOf(big);
   const aSmall = areaOf(small);
-  const equalized = band.equal === true || (it.phase === 'probe' && PROBE_SPECS[Number(it.id.slice(-2)) - 1].equal === true);
+  const probeSpec = (PROBE_SPECS.concat(DUR_PROBE_SPECS_EXTRA))[Number(it.id.slice(-2)) - 1] ?? null;
+  const equalized = band.equal === true || (it.phase === 'probe' && probeSpec?.equal === true);
   if (equalized) {
     if (Math.abs(aBig / aSmall - 1) > AREA_TOL + 1e-9) throw new Error('هم‌وسعت ±۱۲٪ رعایت نشد: ' + it.id);
   } else if (aBig < CORRELATION_FLOOR * aSmall - 1e-9) {
@@ -279,6 +294,63 @@ function assertItem(it) {
 }
 
 allItems.forEach(assertItem);
+
+// ---------------------------------------------------------------------------
+// ساخت بانک آهستهٔ کودک — آیتم‌های تازه با ادامهٔ salt ماژول (۳۵ به بعد)؛
+// آیتم‌های پایه (salt ۱..۳۴) دست‌نخورده می‌مانند (الگوی 0149 schulte).
+// ---------------------------------------------------------------------------
+const durTrainRandCorrect = shuffle([0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1], nextRand());
+const durProbeRandCorrect = shuffle([0, 1], nextRand());
+
+const durTrainExtras = [];
+for (const band of ['a', 'b', 'c', 'd']) {
+  for (let k = BAND_TRAIN_COUNT[band]; k < DUR_TRAIN_TOTAL[band]; k++) {
+    const pairIdx = Math.floor((k * BAND_PAIRS[band].length) / DUR_TRAIN_TOTAL[band]);
+    const pair = BAND_PAIRS[band][pairIdx];
+    const equal = band === 'c' || band === 'd';
+    durTrainExtras.push(buildItem(
+      'nc1-train-' + band + String(k + 1).padStart(2, '0'), 'train', band, pair,
+      durTrainRandCorrect[durTrainExtras.length], equal, nextRand()
+    ));
+  }
+}
+
+const durProbeExtras = [];
+DUR_PROBE_SPECS_EXTRA.forEach((spec, j) => {
+  const k = PROBE_SPECS.length + j;
+  const ratio = round1(spec.M / spec.m);
+  if (ratio < PROBE_RATIO_LO - 1e-9 || ratio > PROBE_RATIO_HI + 1e-9) {
+    throw new Error('نسبت پروب تازه بیرون پراکندگی: ' + spec.m + '/' + spec.M);
+  }
+  durProbeExtras.push(buildItem(
+    'nc1-probe-p' + String(k + 1).padStart(2, '0'), 'probe', bandByRatio(ratio),
+    [spec.m, spec.M], durProbeRandCorrect[j], spec.equal, nextRand()
+  ));
+});
+
+const durItems = [
+  ...['a', 'b', 'c', 'd'].flatMap((band) => [
+    ...trainItems.filter((it) => it.stim.band === band),
+    ...durTrainExtras.filter((it) => it.stim.band === band)
+  ]),
+  ...probeItems,
+  ...durProbeExtras
+];
+
+durItems.forEach(assertItem);
+
+if (new Set(durItems.map((it) => it.id)).size !== durItems.length) {
+  throw new Error('شناسهٔ تکراری آیتم بانک آهسته');
+}
+if (!durItems.slice(-8).every((it) => it.phase === 'probe')) {
+  throw new Error('پروب‌های بانک آهسته در انتهای مأموریت نیستند');
+}
+for (const base of allItems) {
+  const keep = durItems.find((it) => it.id === base.id);
+  if (!keep || keep.correct !== base.correct || JSON.stringify(keep.stim) !== JSON.stringify(base.stim)) {
+    throw new Error('آیتم پایهٔ 1.0.0 در بانک آهسته تغییر کرده: ' + base.id);
+  }
+}
 
 function missionFor() {
   return {
@@ -322,6 +394,65 @@ function bankFor() {
 
 export const NUMCOMPARE_BANKS = [bankFor()];
 
+function durMissionFor() {
+  return {
+    id: 'numcompare_m1',
+    game: 'numcompare',
+    goal: 'numcompare',
+    metric: 'accuracy_numcompare',
+    metrics: ['accuracy_numcompare'],
+    title: 'مقایسهٔ گله‌ها',
+    probe: { items: 8, feedback: false, position: 'end' },
+    mastery: { threshold: 78, sessions: 2 },
+    items: durItems
+  };
+}
+
+export const NUMCOMPARE_DURATION_BANK = {
+  package_id: 'numcompare1',
+  version: '1.1.0',
+  title_fa: 'حس عدد — مقایسهٔ گله‌ها',
+  evidence_level: 'B',
+  status: 'published',
+  dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
+  body: {
+    package_id: 'numcompare1',
+    goals: ['numcompare'],
+    mode: 'training',
+    age: { min: 6, max: 8 },
+    stages_enabled: true,
+    adaptive_enabled: true,
+    mastery: { threshold: 78, sessions: 2 },
+    tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
+    missions: [durMissionFor()],
+    parent_copy: {
+      before: 'این بازی تمرین حس عدد تقریبی است؛ کودک بدون شمردن، گلهٔ بزرگ‌تر را می‌بیند. تمرین مهارت است، نه درمان.',
+      after: 'فردا ۱۵ دقیقه کافی است؛ از او بپرسید کدام گله بیشتر بوده و چه چیزی به چشمش آمده.'
+    }
+  }
+};
+
+export function buildNumcompareDurationSeedSql() {
+  const esc = (s) => s.replace(/'/g, "''");
+  const b = NUMCOMPARE_DURATION_BANK;
+  const pkgRow = "  ('" + b.package_id + "', '" + b.version + "', '" + b.title_fa + "', '" + b.evidence_level +
+    "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
+    "', NULL, '" + STAMP + "', '" + STAMP + "')";
+  return [
+    '-- 0154 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۱٫۰ بانک numcompare1 «آهستهٔ کودک» — idempotent',
+    '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — مخاطب کودک اختلال یادگیری؛ آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله: s1 سیزده→هجده، s2 بیست→بیست‌وهشت، s3 بیست‌وشش→سی‌وهشت، s4/s5 سی‌ودو→چهل‌وهشت.',
+    '-- بانک ۴۸ آیتمی: ۳۲ آیتم نسخهٔ 1.0.0 (0150) عیناً با همان شناسه/نسبت/چیدمان گله می‌مانند + ۱۴ آموزش و ۲ پروب تازه (nc1-train-a08..a10، b08..b10، c07..c10، d07..d10 و nc1-probe-p07 و p08)؛ آیتم p07 نسبت ۶/۱۵ (باند b) و p08 نسبت ۸/۱۲ هم‌وسعت (باند d)؛ پنجرهٔ پاسخ این بازی در موتور از response_window_extended_ms (۳۰ثانیه کش‌دار) می‌آید و مستقل از بانک است.',
+    '-- تولید قطعی: scripts/make-numcompare-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، آیتم‌های تازه ادامهٔ salt)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0154_numcompare_bank_duration.sql',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخهٔ 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
+    pkgRow + ';',
+    '-- پیوند هدف با بسته (همان UPDATE گارددار 0150 — no-op روی نصب موجود):',
+    'UPDATE game_goals SET package_id = \'numcompare1\'',
+    '  WHERE id = \'numcompare\' AND package_id <> \'numcompare1\';',
+    ''
+  ].join('\n');
+}
+
 export function buildNumcompareSeedSql() {
   const esc = (s) => s.replace(/'/g, "''");
   const b = NUMCOMPARE_BANKS[0];
@@ -349,7 +480,18 @@ function isMain() {
   }
 }
 
-if (isMain()) {
+if (isMain() && process.argv.includes('--duration-v110')) {
+  const sql = buildNumcompareDurationSeedSql();
+  process.stdout.write(sql);
+  const bandSummary = ['a', 'b', 'c', 'd'].map((band) => {
+    const items = durItems.filter((it) => it.stim.band === band);
+    return band + '=' + items.length;
+  }).join('  ');
+  console.error('SQL ready — bytes:', sql.length, 'items:', durItems.length,
+    '(train', durItems.filter((i) => i.phase === 'train').length,
+    '/ probe', durItems.filter((i) => i.phase === 'probe').length + ')');
+  console.error('bands:', bandSummary);
+} else if (isMain()) {
   const sql = buildNumcompareSeedSql();
   const bandSummary = Object.keys(BAND_TRAIN_COUNT).map((band) => {
     const items = trainItems.filter((it) => it.stim.band === band);

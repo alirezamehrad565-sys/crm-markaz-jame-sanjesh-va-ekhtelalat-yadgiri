@@ -21,10 +21,19 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
     }
   });
 
-  it('تمرین تعاملی هر نوع «تا موفقیت» می‌چرخد و خواب یدکی را cancel می‌کند — قاعدهٔ پنجرهٔ گو/نوگو', () => {
-    for (const k of KINDS) {
+  it('تمرین تعاملی: چهار نوع تا موفقیت می‌چرخند و سه نوع سقف ۳ تلاش دارند — خواب یدکی در همه cancel می‌شود', () => {
+    for (const k of ['numline', 'scan', 'stroop', 'flanker'] as const) {
       const src = kindSrc(k);
       expect(src, `${k}: حلقهٔ تکرار تا موفقیت`).toMatch(/for\s*\(\s*;\s*;\s*\)/);
+      expect(src, `${k}: خواب مکث‌پذیر در تمرین`).toContain('sleeper.sleep(');
+      expect(src, `${k}: cancel خواب یدکی`).toContain('sleeper.cancel()');
+      expect(src, `${k}: بازخورد آرام تکرار`).toMatch(/retry|Retry/);
+    }
+    for (const k of ['gonogo', 'nback', 'schulte'] as const) {
+      const src = kindSrc(k);
+      expect(src, `${k}: سقف تلاش تمرین`).toMatch(/while \(\w*[mM]isses < PRACTICE_MAX_TRIES\)/);
+      expect(src, `${k}: بدون حلقهٔ بی‌پایان`).not.toMatch(/for\s*\(\s*;\s*;\s*\)/);
+      expect(src, `${k}: گذر محترمانه پس از سقف — بدون پیام شکست`).toContain('اشکالی نداره، بریم ادامه بدیم');
       expect(src, `${k}: خواب مکث‌پذیر در تمرین`).toContain('sleeper.sleep(');
       expect(src, `${k}: cancel خواب یدکی`).toContain('sleeper.cancel()');
       expect(src, `${k}: بازخورد آرام تکرار`).toMatch(/retry|Retry/);

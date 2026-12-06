@@ -542,7 +542,7 @@ function sdClubSection(state, onFilter, goSession) {
         el('span', { class: 'gmk-sd__brand', 'aria-hidden': 'true' },
           sdSvgNode(SD_EXERCISES.find((x) => x.id === 'memoria').svg, 'sd-fig--brand')),
         el('div', { class: 'gmk-card__titlewrap' },
-          el('div', { class: 'gmk-card__title' }, 'باشگاه سیناپس‌دوجو'),
+          el('div', { class: 'gmk-card__title' }, 'باشگاه ذهن'),
           el('div', { class: 'gmk-sd-card__sub' }, 'کاتالوگ کامل تمرین‌های شناختی و دوسویه — متن و فونت فارسی، بدون تغییر در خود بازی‌ها')
         )
       ),
@@ -550,18 +550,18 @@ function sdClubSection(state, onFilter, goSession) {
         '۴۰ تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی، ن‌پشت، برج لندن و…)، دسته‌بندی‌شده در گروه‌های علمی مرکز با درجه‌بندی شواهد (A آزمون استاندارد / B پارادایم شناخته‌شده / C بازی الهام‌گرفته). از طریق جلسهٔ درمانگر برای دانش‌آموز صادر می‌شود و نتیجه‌اش در موتور ثبت نتایج و پروفایل دانش‌آموز می‌نشیند.'),
       el('div', { class: 'gmk-card__actions' },
         el('button', { class: 'btn btn--primary btn--sm', type: 'button',
-          'aria-label': 'اجرای باشگاه سیناپس‌دوجو درون اپ',
+          'aria-label': 'اجرای باشگاه ذهن درون اپ',
           onclick: (e) => lockBtn(e.currentTarget, () => {
             /* اپ وندور سیناپس‌دوجو هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
-            openGamePlayer({ title: 'باشگاه سیناپس‌دوجو', src: '/play/sd/?embed=1&theme=dark' });
+            openGamePlayer({ title: 'باشگاه ذهن', src: '/play/sd/?embed=1&theme=dark' });
           })
         }, icon('play', 14), 'شروع باشگاه'),
         el('a', { class: 'btn btn--soft btn--sm', href: '/play/sd/guide.html', target: '_blank', rel: 'noopener',
-          'aria-label': 'راهنمای تمرین‌های سیناپس‌دوجو در تب تازه' }, icon('book', 14), 'راهنمای کامل')
+          'aria-label': 'راهنمای تمرین‌های باشگاه ذهن در تب تازه' }, icon('book', 14), 'راهنمای کامل')
       )
     ),
     el('div', { class: 'gmk-sd__bar' },
-      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر گروه علمی مرکز برای تمرین‌های سیناپس‌دوجو' }, ...chips),
+      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر گروه علمی مرکز برای تمرین‌های باشگاه ذهن' }, ...chips),
       el('span', { class: 'gmk-toolbar__count' }, count)
     ),
     deck

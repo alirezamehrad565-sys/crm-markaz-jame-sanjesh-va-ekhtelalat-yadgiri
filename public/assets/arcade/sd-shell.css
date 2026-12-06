@@ -9,7 +9,10 @@
     · مالک موج: این فایل در دور اجرا برای عامل‌ها منجمد است؛ فقط ناظر ادغام ویرایشش می‌کند.
 */
 
-/* ---------- ۱) فونت وزیرمتن — همان الگوی sd-fa-font.css، هم‌مبدأ ---------- */
+/* ---------- ۱) فونت وزیرمتن — همان الگوی sd-fa-font.css، هم‌مبدأ ----------
+   واریانت FD: ارقام لاتین با گلیف ارقام فارسی رندر می‌شوند (توضیح کامل در sd-fa-font.css).
+   موج «فونت کمی کوچک‌تر»: اندازه‌های rem این پوسته فقط کروم‌اند (پرده‌ها/HUD) و ~۱۰٪
+   کم شدند؛ اندازهٔ محرک‌ها در CSS خودِ بازی‌ها و با px تعریف شده و دست‌نخورده ماند. */
 @font-face {
   font-family: 'Vazirmatn';
   font-style: normal;
@@ -125,7 +128,7 @@ html button { cursor: pointer; }
   justify-content: center;
   min-height: 52px;
   padding: 12px 26px;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.4;
   border-radius: 14px;
@@ -152,7 +155,7 @@ html button { cursor: pointer; }
   justify-content: center;
   min-height: 52px;
   padding: 12px 22px;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.4;
   border-radius: 14px;
@@ -202,7 +205,7 @@ html button { cursor: pointer; }
   color: var(--accent);
   border-radius: 999px;
   padding: 3px 12px;
-  font-size: .75rem;
+  font-size: .6875rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -210,7 +213,7 @@ html button { cursor: pointer; }
 }
 /* چیپ‌های «عددخوانِ» HUD/وضعیت — خوانایی کودک: کمی بزرگ‌تر از چیپ تزئینی */
 .status .chip, .hud .badge {
-  font-size: .875rem;
+  font-size: .8125rem;
   padding: 4px 14px;
 }
 
@@ -378,16 +381,16 @@ html button { cursor: pointer; }
 .play-open__kicker {
   display: inline-block;
   padding: 6px 18px;
-  font-size: .875rem;
+  font-size: .8125rem;
   font-weight: 700;
   margin: 6px 0 4px;
 }
 .play-open__title {
-  font-size: 1.625rem;
+  font-size: 1.5rem;
   margin: 6px 0 2px;
 }
 .play-open__hint {
-  font-size: .9375rem;
+  font-size: .875rem;
   margin: 6px 4px 14px;
 }
 .play-open__btn, .play-finish__again {
@@ -405,13 +408,13 @@ html button { cursor: pointer; }
   height: 44px;
 }
 .play-finish__msg {
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   line-height: 1.9;
   margin: 8px 4px 6px;
 }
 .play-map { margin: 14px 0 4px; }
 .play-map__cap {
-  font-size: .8125rem;
+  font-size: .75rem;
   font-weight: 700;
   margin: 0 0 8px;
 }

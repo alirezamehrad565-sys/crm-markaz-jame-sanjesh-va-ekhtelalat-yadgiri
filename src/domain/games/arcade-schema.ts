@@ -285,7 +285,7 @@ export const ArcadeResultReportSchema = z.object({
     // قواعد مرحله‌محور ده بازی موجود اعمال نمی‌شود؛ درستیِ اسلاگ با توکن پل کنترل می‌شود (service)
     if (v.end_state !== 'completed') return;
     if (v.score_raw === null) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام سیناپس‌دوجو برای پایان موفق اجباری است', path: ['score_raw'] });
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام باشگاه ذهن برای پایان موفق اجباری است', path: ['score_raw'] });
     }
     if (v.metrics.sd_detail === undefined) {
       ctx.addIssue({ code: 'custom', message: 'سنجهٔ sd_detail برای پایان موفق اجباری است', path: ['metrics', 'sd_detail'] });

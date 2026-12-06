@@ -166,10 +166,13 @@ const NBACK_PRACTICE = {
   success: 'آفرین! حافظهٔ دریایی داری.',
   retry: 'عکسِ قبل را دوباره در ذهنت نگاه کن؛ بعد انتخاب کن.',
   retryWait: 'هر وقت آماده بودی لمس کن؛ عجله‌ای نیست.',
+  forward: 'اشکالی نداره، بریم ادامه بدیم.',
   practiceDone: 'تمرین تمام شد! حالا آلبوم واقعی خرچنگ باز می‌شود.'
 };
 
 const PRACTICE_WINDOW_MS = 15000;
+
+const PRACTICE_MAX_TRIES = 3;
 
 function decoratePractice(stage) {
   if (!stage) return;
@@ -230,7 +233,7 @@ export async function practiceInteractive(ctx) {
 
   for (const step of steps) {
     let misses = 0;
-    for (;;) {
+    while (misses < PRACTICE_MAX_TRIES) {
       stage.className = 'play-stage';
       stage.classList.add('play-stage--teach');
       stage.innerHTML = practicePairHtml(step.badge, step.first, step.second, step.line);
@@ -252,7 +255,8 @@ export async function practiceInteractive(ctx) {
       }
       retries += 1;
       misses += 1;
-      const line = picked === null ? NBACK_PRACTICE.retryWait : NBACK_PRACTICE.retry;
+      const line = misses >= PRACTICE_MAX_TRIES ? NBACK_PRACTICE.forward
+        : (picked === null ? NBACK_PRACTICE.retryWait : NBACK_PRACTICE.retry);
       stage.innerHTML = practicePairHtml(step.badge, step.first, step.second, line);
       decoratePractice(stage);
       fx.revealStage(stage);
@@ -273,25 +277,4 @@ export async function practiceInteractive(ctx) {
   stage.className = 'play-stage';
   stage.innerHTML = '';
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
-}
-
-export function debriefMarkup(summary, extra) {
-  const s = summary && typeof summary === 'object' ? summary : {};
-  const total = s.scored_total ?? 0;
-  const correct = s.scored_correct ?? 0;
-  if (!Number.isFinite(total) || total <= 0) return '';
-  const pct = Math.round((correct / total) * 100);
-  let html = '<div class="play-debrief">' +
-    '<p class="play-debrief__line">دقت امروزت در آلبوم خرچنگ: ٪' + esc(faNum(pct)) + '</p>';
-  if (Number.isFinite(s.median_rt) && s.median_rt > 0) {
-    html += '<p class="play-debrief__muted">میانهٔ زمان پاسخ‌هایت: ' +
-      esc(faNum(Math.round(s.median_rt / 100) / 10)) + ' ثانیه</p>';
-  }
-  const retries = extra && Number.isFinite(extra.retries) ? extra.retries
-    : (extra && Number.isFinite(extra.go_retries) && Number.isFinite(extra.nogo_retries)
-      ? extra.go_retries + extra.nogo_retries : 0);
-  if (retries > 0) {
-    html += '<p class="play-debrief__muted">' + esc(faNum(retries)) + ' بار در تمرین از نو شروع کردی — و حالا آماده‌ای.</p>';
-  }
-  return html + '</div>';
 }

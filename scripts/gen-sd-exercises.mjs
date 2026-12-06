@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  gen-sd-exercises.mjs — مولد یک‌بارِ «باشگاه سیناپس‌دوجو» برای مسیر /games سامانه
+  gen-sd-exercises.mjs — مولد یک‌بارِ «باشگاه ذهن» برای مسیر /games سامانه
   منبع فقط یک جاست: فایل‌های وندور در public/play/sd/assets/ و اطلس آیکون در sd-fa-ui.js.
   خروجی: public/assets/js/sd-exercises.js (ثابت؛ کامیت می‌شود؛ هر بار تغییر وندور دوباره بسازید)
 */
@@ -39,10 +39,12 @@ while ((nm = nameRe.exec(fa))) names.set(nm[1], nm[2]);
 
 /* ---------- ۳) اطلس SVG از sd-fa-ui.js (بدون اجرای DOM) ---------- */
 const uiSrc = readFileSync(join(SD, 'sd-fa-ui.js'), 'utf8');
-const start = uiSrc.indexOf('var ICONS = {');
+/* لنگر دوخط‌پیشین: کامنت «یادداشت مولد» خودش متن var ICONS = { را نقل می‌کند — با تورفتگی واقعی (دو فاصله پس از خط جدید) می‌جوییم */
+const ICONS_ANCHOR = '\n  var ICONS = {';
+const start = uiSrc.indexOf(ICONS_ANCHOR);
 const end = uiSrc.indexOf('\n  };', start);
 if (start < 0 || end < 0) throw new Error('ICONS block not found in sd-fa-ui.js');
-const block = uiSrc.slice(start + 'var ICONS = '.length, end + 4);
+const block = uiSrc.slice(start + ICONS_ANCHOR.length - 1, end + 4);
 const ctx = { A: '#E4AA46', B: '#63B37F', R: '#D96C6C', P: '#9B7EDE', T: '#438C89' };
 vm.createContext(ctx);
 const ICONS = vm.runInContext('(' + block + ')', ctx);
@@ -62,7 +64,11 @@ const DOMAIN_FA = {
 };
 const DOMAIN_HUE = {
   speed: 'd1', attention: 'd2', executive: 'd3', wm: 'd4',
-  memory: 'd5', spatial: 'd6', reasoning: 'd7', language: 'd8', coordination: 'd1'
+  memory: 'd5', spatial: 'd6', reasoning: 'd7', language: 'd8', coordination: 'd9'
+};
+/* یادداشت hue همان‌طور که در خروجی تولیدشده می‌نشیند (تک‌منبعی با rehacom: حافظه d9، هماهنگی d9) */
+const DOMAIN_HUE_NOTE = {
+  coordination: 'هماهنگی — رنگ یکتا: d1 پیش‌تر با «سرعت» تصادم داشت؛ در این نقشه d1 تا d8 گرفته شده‌اند، پس hue تازهٔ d9'
 };
 const DOMAIN_ORDER = ['speed', 'attention', 'wm', 'memory', 'executive', 'spatial', 'reasoning', 'language', 'coordination'];
 
@@ -141,14 +147,14 @@ if (missing.length) {
 }
 
 let out = `/*
-  sd-exercises.js — داده و بردارِ «باشگاه سیناپس‌دوجو» برای بانک بازی‌ها (/games)
+  sd-exercises.js — داده و بردارِ «باشگاه ذهن» برای بانک بازی‌ها (/games)
   تولیدشدهٔ scripts/gen-sd-exercises.mjs از منبع وندور (40 تمرین + اطلس sd-fa-ui.js).
   صفر تغییر در خود بازی‌ها؛ این فایل فقط لانچرِ درون‌سایتی است.
   نمادهای محتوایی بازی‌ها (استخر جفت‌ها/حافظه) داخل اپ ایموجی وندور می‌مانند — تصمیم مستند.
 */
 
 export const SD_DOMAINS = [
-${DOMAIN_ORDER.map((d) => `  { id: '${d}', title: '${DOMAIN_FA[d]}', hue: '${DOMAIN_HUE[d]}' }`).join(',\n')}
+${DOMAIN_ORDER.map((d) => `${DOMAIN_HUE_NOTE[d] ? `  // ${DOMAIN_HUE_NOTE[d]}\n` : ''}  { id: '${d}', title: '${DOMAIN_FA[d]}', hue: '${DOMAIN_HUE[d]}' }`).join(',\n')}
 ];
 
 export const SD_EXERCISES = [

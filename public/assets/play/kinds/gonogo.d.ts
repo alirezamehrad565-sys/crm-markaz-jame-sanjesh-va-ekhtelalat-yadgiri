@@ -12,10 +12,3 @@ export function practiceInteractive(ctx: {
   sleeper: { sleep(ms: number): Promise<void>; cancel(): void; pause(): void; resume(): void };
   hint: { go?: { stim?: Record<string, unknown>; label?: string; window_ms?: number } | null; nogo?: { stim?: Record<string, unknown>; label?: string; window_ms?: number } | null } | null;
 }): Promise<{ applied: boolean; go_retries: number; nogo_retries: number }>;
-
-export function debriefMarkup(
-  summary: {
-    scored_total?: number; scored_correct?: number; median_rt?: number | null;
-  } | null | undefined,
-  extra?: { go_retries?: number; nogo_retries?: number } | null
-): string;

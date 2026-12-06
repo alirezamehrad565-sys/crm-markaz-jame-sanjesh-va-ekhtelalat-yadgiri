@@ -58,6 +58,18 @@ export interface MathFactsBank {
   body: MathFactsPackageBody;
 }
 
+export interface MathFactsDurationBank {
+  package_id: 'mathfacts1';
+  version: '1.1.0';
+  title_fa: string;
+  evidence_level: 'B';
+  status: 'published';
+  dose: MathFactsDose;
+  body: MathFactsPackageBody;
+}
+
 export declare const MATHFACTS_BANKS: readonly MathFactsBank[];
+export declare const MATHFACTS_DURATION_BANK: MathFactsDurationBank;
 
 export declare function buildMathfactsSeedSql(): string;
+export declare function buildMathfactsDurationSeedSql(): string;

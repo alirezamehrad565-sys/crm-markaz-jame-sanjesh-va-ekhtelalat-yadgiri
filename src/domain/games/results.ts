@@ -404,7 +404,7 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     const time = msFa(v('total_time_ms'));
     if (acc !== null) main.push(`دقت چیدمان ${acc}`);
     if (errors !== null) main.push(`${faCountOf(errors)} جدول با خطای لمس`);
-    if (time !== null) main.push(`میانهٔ زمان جدول ${time}`);
+    if (time !== null) main.push(`میانهٔ زمان تا نخستین انتخاب ${time}`);
     if (main.length === 0) main.push('سنجه‌های شولته تعریف‌نشده');
   }
   const time: string[] = [];

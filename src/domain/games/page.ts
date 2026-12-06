@@ -186,7 +186,6 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
       </div>
       <p class="muted${r.passed ? ' play-endcard__note--ok' : ''}">${r.passed ? 'این مرحله را کامل کردی!' : 'تمرین خوبی بود؛ دوباره بهش می‌رسیم.'}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">مرحلهٔ بعدی: ${esc(r.next_title_fa)} — فردا منتظرت است.</p>` : ''}
-      ${r.stars_total > 0 ? `<p class="play-endcard__total">مجموع ستاره‌های تو: ${faNum(r.stars_total)}</p>` : ''}
       ${stageMapHtml(r.index, r.passed)}
     </div>` : '';
     return page(model, token, `<div class="card"><h1>امروز تمام شد!</h1>${stageCard}

@@ -148,5 +148,12 @@
   "0149_schulte_bank_s6.sql": "ed146f3f2640ee18c646a75a7801407c8a852c12228fed2af2a3500b0b2f90ce",
   "0150_numcompare_bank.sql": "fadfa1cdee278b8b8a917bd13b8fa055a227379cd40bbab53ccd96d6c01aa78f",
   "0151_mathfacts_bank.sql": "038139eac9b3986aa3a1a35004406ced11af69a0b76e6f592437c12b4780e29e",
-  "0152_retire_schulte_simon.sql": "20063bf9e5de2554e1c33c0724c459f2149cc7286c7864a110e541509d83b34b"
+  "0152_retire_schulte_simon.sql": "20063bf9e5de2554e1c33c0724c459f2149cc7286c7864a110e541509d83b34b",
+  "0153_numline_bank_duration.sql": "621bf916b7f63083aaf17c75f4cf78d07cbe2027e6a33ae3cd4deb557b4ee917",
+  "0154_numcompare_bank_duration.sql": "f6a79ef70955e01b0fecc13720214bc0fff649bc94e9e8fc0e25197742377cd6",
+  "0155_mathfacts_bank_duration.sql": "661b5ec2f2cf1215adcb8dd5df7717ac2998c1ee63bdfe9f67eb1a37b768d012",
+  "0156_flanker_bank_duration.sql": "51d03dceb0cf0794418ba9f2714c7c1f2c222ee79fd3f26c253177efa185e19f",
+  "0157_stroop_bank_duration.sql": "e76965313a24c3f89a4c7b333addeba3d01d902bbc9f183e8cadcbbc78db238f",
+  "0158_swarm_bank_duration.sql": "67976d6ac7fb0ec2edfe07128ae3b21096290e6254bc02670e8d328c87580e4b",
+  "0159_attention_bank_duration.sql": "3c4bd5530d8a038b2ba5c4b74137446cd5ab9370956c512c407df0b2ec5d3e44"
 }

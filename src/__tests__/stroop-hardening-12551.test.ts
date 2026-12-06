@@ -54,8 +54,8 @@ describe('گیت سخت‌سازی استروپ (۱.۲۵.۵۱) — حیله از
   });
 
   it('نسخهٔ بسته ۱.۱.۰ — تغییرناپذیری نسخهٔ منتشرشده؛ ۱.۰.۰ برای تجویزهای قدیمی می‌ماند', () => {
-    expect(src).toContain("('stroop1', '1.1.0'");
-    expect(src).not.toContain("('stroop1', '1.0.0'");
+    expect(src).toContain("version: '1.1.0'");
+    expect(src).not.toContain("version: '1.0.0'");
     expect(src).toContain('۱.۲۵.۵۱');
   });
 });

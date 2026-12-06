@@ -65,8 +65,12 @@
   Cache-Control: no-cache
 
 # ۳) فونت و تصاویر — محتوای تقریباً ثابت → کش یک‌سالهٔ immutable
+#    استثنای موج «ارقام فارسی» (۱۵ آذر ۱۴۰۵): سه فایل وزیرمتن در /assets/fonts/* بدون تغییر
+#    نام به واریانت FD تعویض شدند (رندر ارقام فارسی؛ سند: public/play/sd/NOTICE-MODIFICATIONS.md)؛
+#    با نام ثابت و کش یک‌ساله، بازدیدکنندهٔ قدیمی تا یک سال ارقام لاتین می‌دید — کش فونت یک‌روزه شد
+#    تا تعویض درون‌محتوایی حداکثر یک روز پس از deploy بنشیند؛ تصاویر/کمک‌ها بی‌تغییر immutable ماندند.
 /assets/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 /assets/img/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/help/*

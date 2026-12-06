@@ -124,7 +124,8 @@ describe('گیت ۱.۲۵.۰۸ — اتصال صفحه به پخش‌کننده',
       pageSrc.indexOf("state === 'parent_gate'")
     );
     expect(doneBranch).toContain('play-endcard');
-    expect(doneBranch).toContain('play-endcard__total');
+    expect(doneBranch).not.toContain('play-endcard__total');
+    expect(doneBranch).not.toContain('مجموع ستاره‌های تو');
     expect(doneBranch).toContain('stageMapHtml(r.index, r.passed)');
     expect(pageSrc).toContain('مسیر مراحل امروز');
     expect(doneBranch).toContain('assets/play/play.css?v=${APP_VERSION}');

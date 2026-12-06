@@ -74,6 +74,33 @@ const EQUATIONS = [
   { band: 'd', phase: 'probe', op: '×', a: 5, b: 4 }
 ];
 
+// ---------------------------------------------------------------------------
+// بانک «آهستهٔ کودک» نسخهٔ ۱٫۱٫۰ (موج افزایش زمان تمرین‌ها — 0155):
+// آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله ۱٫۴ تا ۱٫۵ برابر؛
+// پنجرهٔ پاسخ این بازی در موتور از response_window_extended_ms (۳۰ثانیه) می‌آید
+// و مستقل از stim.window_ms بانک است؛ پس زمانِ جلسه با شمار تمرین‌ها بالا می‌رود.
+// آیتم‌های پایهٔ 1.0.0 (0151) عیناً می‌مانند و آیتم‌های تازه با ادامهٔ salt ماژول
+// ساخته می‌شوند (الگوی 0149 schulte).
+// ---------------------------------------------------------------------------
+const DUR_EQUATIONS_EXTRA = [
+  { band: 'a', phase: 'train', op: '+', a: 2, b: 4 },
+  { band: 'a', phase: 'train', op: '+', a: 3, b: 5 },
+  { band: 'a', phase: 'train', op: '+', a: 6, b: 4 },
+  { band: 'b', phase: 'train', op: '+', a: 14, b: 5 },
+  { band: 'b', phase: 'train', op: '+', a: 16, b: 3 },
+  { band: 'b', phase: 'train', op: '+', a: 9, b: 8 },
+  { band: 'c', phase: 'train', op: '-', a: 11, b: 3 },
+  { band: 'c', phase: 'train', op: '-', a: 17, b: 9 },
+  { band: 'c', phase: 'train', op: '-', a: 15, b: 6 },
+  { band: 'c', phase: 'train', op: '-', a: 13, b: 7 },
+  { band: 'd', phase: 'train', op: '×', a: 5, b: 2 },
+  { band: 'd', phase: 'train', op: '×', a: 4, b: 3 },
+  { band: 'd', phase: 'train', op: '×', a: 2, b: 5 },
+  { band: 'd', phase: 'train', op: '×', a: 3, b: 2 },
+  { band: 'a', phase: 'probe', op: '+', a: 7, b: 2 },
+  { band: 'd', phase: 'probe', op: '×', a: 4, b: 4 }
+];
+
 function answerOf(op, a, b) {
   return op === '+' ? a + b : op === '-' ? a - b : a * b;
 }
@@ -95,7 +122,7 @@ function candidatesOf(family, eq, ans, used) {
 
 let salt = 0;
 
-function packGroup(group) {
+function packGroup(group, startIndex = 0) {
   const groupRand = mulberry32(MATHFACTS_SEED ^ (++salt * 2654435761));
   const offset = Math.floor(groupRand() * 3);
   const items = [];
@@ -127,7 +154,7 @@ function packGroup(group) {
     for (let i = 0; i < 3; i++) {
       options.push({ label: faNum(i === correct ? ans : distractors[d++]) });
     }
-    const num = String(k + 1).padStart(2, '0');
+    const num = String(k + 1 + startIndex).padStart(2, '0');
     items.push({
       id: 'mf1-' + eq.phase + '-' + eq.band + num,
       phase: eq.phase,
@@ -173,6 +200,7 @@ function assertItem(it) {
     if (!Number.isInteger(v) || v < 0 || v === ans) throw new Error('پریشان‌ساز ناسالم در ' + it.id);
   }
   if (distractors[0] === distractors[1]) throw new Error('پریشان‌ساز تکراری در ' + it.id);
+  if (it._families === undefined) return true;
   for (let i = 0; i < 2; i++) {
     const fam = it._families[i];
     const v = distractors[i];
@@ -187,6 +215,41 @@ function assertItem(it) {
 allItems.forEach(assertItem);
 
 const cleanItems = allItems.map(({ _families, ...rest }) => rest);
+
+// ---------------------------------------------------------------------------
+// ساخت بانک آهستهٔ کودک — گروه‌های تازه با ادامهٔ salt ماژول؛ آیتم‌های پایه
+// (salt ۱ تا پایان گروه‌های پایه) دست‌نخورده می‌مانند.
+// ---------------------------------------------------------------------------
+const DUR_BASE_TRAIN_COUNT = { a: 7, b: 7, c: 6, d: 6 };
+const durTrainGroups = ['a', 'b', 'c', 'd'].map((band) =>
+  packGroup(DUR_EQUATIONS_EXTRA.filter((e) => e.band === band && e.phase === 'train'), DUR_BASE_TRAIN_COUNT[band])
+);
+const durProbeGroup = packGroup(DUR_EQUATIONS_EXTRA.filter((e) => e.phase === 'probe'), 6);
+
+const durItemsRaw = [
+  ...['a', 'b', 'c', 'd'].flatMap((band) => [
+    ...cleanItems.filter((it) => it.stim.band === band && it.phase === 'train'),
+    ...durTrainGroups.find((g) => g.band === band).items.map(({ _families, ...rest }) => rest)
+  ]),
+  ...cleanItems.filter((it) => it.phase === 'probe'),
+  ...durProbeGroup.items.map(({ _families, ...rest }) => rest)
+];
+
+durItemsRaw.forEach(assertItem);
+
+if (new Set(durItemsRaw.map((it) => it.id)).size !== durItemsRaw.length) {
+  throw new Error('شناسهٔ تکراری آیتم بانک آهسته');
+}
+if (!durItemsRaw.slice(-8).every((it) => it.phase === 'probe')) {
+  throw new Error('پروب‌های بانک آهسته در انتهای مأموریت نیستند');
+}
+for (const base of cleanItems) {
+  const keep = durItemsRaw.find((it) => it.id === base.id);
+  if (!keep || keep.correct !== base.correct || JSON.stringify(keep.stim) !== JSON.stringify(base.stim)) {
+    throw new Error('آیتم پایهٔ 1.0.0 در بانک آهسته تغییر کرده: ' + base.id);
+  }
+}
+const durItems = durItemsRaw;
 
 function missionFor() {
   return {
@@ -230,6 +293,65 @@ function bankFor() {
 
 export const MATHFACTS_BANKS = [bankFor()];
 
+function durMissionFor() {
+  return {
+    id: 'mathfacts_m1',
+    game: 'mathfacts',
+    goal: 'math_facts',
+    metric: 'accuracy_facts_math',
+    metrics: ['accuracy_facts_math'],
+    title: 'قطار حساب',
+    probe: { items: 8, feedback: false, position: 'end' },
+    mastery: { threshold: 65, sessions: 2 },
+    items: durItems
+  };
+}
+
+export const MATHFACTS_DURATION_BANK = {
+  package_id: 'mathfacts1',
+  version: '1.1.0',
+  title_fa: 'حس عدد — قطار حساب',
+  evidence_level: 'B',
+  status: 'published',
+  dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
+  body: {
+    package_id: 'mathfacts1',
+    goals: ['math_facts'],
+    mode: 'training',
+    age: { min: 6, max: 8 },
+    stages_enabled: true,
+    adaptive_enabled: true,
+    mastery: { threshold: 65, sessions: 2 },
+    tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
+    missions: [durMissionFor()],
+    parent_copy: {
+      before: 'این بازی تمرین حساب ذهنی آرام است، نه درمان.',
+      after: 'فردا ۱۵ دقیقه قطار حساب کافی است.'
+    }
+  }
+};
+
+export function buildMathfactsDurationSeedSql() {
+  const esc = (s) => s.replace(/'/g, "''");
+  const b = MATHFACTS_DURATION_BANK;
+  const pkgRow = "  ('" + b.package_id + "', '" + b.version + "', '" + b.title_fa + "', '" + b.evidence_level +
+    "', '" + esc(JSON.stringify(b.dose)) + "', '" + b.status + "', '" + esc(JSON.stringify(b.body)) +
+    "', NULL, '" + STAMP + "', '" + STAMP + "')";
+  return [
+    '-- 0155 — موج افزایش زمان تمرین‌ها — seed نسخهٔ ۱٫۱٫۰ بانک mathfacts1 «آهستهٔ کودک» — idempotent',
+    '-- دستور کارفرما: «زمان تمرین‌ها کمه، مناسب بچه‌ها مخاطب ما نیست؛ زمان میتونه بیشتر بشه» — آموزش هر باند ۷/۷/۶/۶ → ۱۰ و پروب ۶ → ۸ — بار هر مرحله: s1 سیزده→هجده، s2 بیست→بیست‌وهشت، s3 بیست‌وشش→سی‌وهشت، s4/s5 سی‌ودو→چهل‌وهشت؛ پنجرهٔ پاسخ موتور برای choice عمومی ۳۰ثانیه است و مستقل از بانک.',
+    '-- بانک ۴۸ آیتمی: ۳۲ آیتم نسخهٔ 1.0.0 (0151) عیناً با همان شناسه/معادله/گزینه‌ها می‌مانند + ۱۴ آموزش و ۲ پروب تازه (mf1-train-a08..a10، b08..b10، c07..c10، d07..d10 و mf1-probe-a07 و d08) با همان پریشان‌سازهای قاعده‌دار و چرخش متوازن جایگاه پاسخ.',
+    '-- تولید قطعی: scripts/make-mathfacts-seed-sql.mjs --duration-v110 (mulberry32 تک‌منبع، seed ثابت + salt per item — salt آیتم‌های پایه دست‌نخورده، گروه‌های تازه ادامهٔ salt)؛ گیت طلایی: src/__tests__/duration-banks-golden.test.ts ↔ migrations/0155_mathfacts_bank_duration.sql',
+    '-- کلید یکتای game_packages زوج (id,version) است — نسخهٔ 1.0.0 سرجایش می‌ماند و تجویزهای قفل‌برنسخه باز می‌مانند؛ بدون حذف و بدون بازنشستگی (الگوی D7).',
+    'INSERT OR REPLACE INTO game_packages (id, version, title_fa, evidence_level, dose_json, status, body_json, reviewed_by, reviewed_at, created_at) VALUES',
+    pkgRow + ';',
+    '-- پیوند هدف با بسته (همان UPDATE گارددار 0151 — no-op روی نصب موجود):',
+    "UPDATE game_goals SET package_id = 'mathfacts1'",
+    "  WHERE id = 'math_facts' AND package_id <> 'mathfacts1';",
+    ''
+  ].join('\n');
+}
+
 export function buildMathfactsSeedSql() {
   const esc = (s) => s.replace(/'/g, "''");
   const b = MATHFACTS_BANKS[0];
@@ -258,7 +380,16 @@ function isMain() {
   }
 }
 
-if (isMain()) {
+if (isMain() && process.argv.includes('--duration-v110')) {
+  const sql = buildMathfactsDurationSeedSql();
+  process.stdout.write(sql);
+  const counts = {};
+  for (const it of durItems) counts[it.stim.band] = (counts[it.stim.band] ?? 0) + 1;
+  process.stderr.write('SQL ready — bytes: ' + Buffer.byteLength(sql) + ' items: ' + durItems.length +
+    ' (train ' + durItems.filter((i) => i.phase === 'train').length +
+    ' / probe ' + durItems.filter((i) => i.phase === 'probe').length + ')\n');
+  process.stderr.write('per-band: ' + JSON.stringify(counts) + '\n');
+} else if (isMain()) {
   const sql = buildMathfactsSeedSql();
   const bandSummary = packed.map((p) => p.band + '=' + p.items.length + '(pos' + p.offset + ')').join('  ');
   const counts = {};

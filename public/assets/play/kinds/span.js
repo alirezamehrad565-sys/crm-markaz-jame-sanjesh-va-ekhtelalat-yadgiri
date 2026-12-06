@@ -347,23 +347,3 @@ export async function practiceInteractive(ctx) {
   stage.innerHTML = '';
   return { applied: true, retries, go_retries: 0, nogo_retries: 0 };
 }
-
-export function debriefMarkup(summary, extra) {
-  const s = summary && typeof summary === 'object' ? summary : {};
-  const total = s.scored_total ?? 0;
-  const correct = s.scored_correct ?? 0;
-  if (!Number.isFinite(total) || total <= 0) return '';
-  const pct = Math.round((correct / total) * 100);
-  let html = '<div class="play-debrief">' +
-    '<p class="play-debrief__line">دقت امروزت در شب فانوس: ٪' + esc(faNum(pct)) + '</p>';
-  if (Number.isFinite(s.span_best) && s.span_best > 0) {
-    html += '<p class="play-debrief__line">بلندترین دنبالهٔ کامل امروزت: ' + esc(faNum(s.span_best)) + ' عدد</p>';
-  }
-  const retries = extra && Number.isFinite(extra.retries) ? extra.retries
-    : (extra && Number.isFinite(extra.go_retries) && Number.isFinite(extra.nogo_retries)
-      ? extra.go_retries + extra.nogo_retries : 0);
-  if (retries > 0) {
-    html += '<p class="play-debrief__muted">' + esc(faNum(retries)) + ' بار در تمرین از نو شروع کردی — و حالا آماده‌ای.</p>';
-  }
-  return html + '</div>';
-}

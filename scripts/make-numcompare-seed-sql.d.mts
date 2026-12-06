@@ -60,6 +60,18 @@ export interface NumcompareBank {
   body: NumcomparePackageBody;
 }
 
+export interface NumcompareDurationBank {
+  package_id: 'numcompare1';
+  version: '1.1.0';
+  title_fa: string;
+  evidence_level: 'B';
+  status: 'published';
+  dose: NumcompareDose;
+  body: NumcomparePackageBody;
+}
+
 export declare const NUMCOMPARE_BANKS: readonly NumcompareBank[];
+export declare const NUMCOMPARE_DURATION_BANK: NumcompareDurationBank;
 
 export declare function buildNumcompareSeedSql(): string;
+export declare function buildNumcompareDurationSeedSql(): string;

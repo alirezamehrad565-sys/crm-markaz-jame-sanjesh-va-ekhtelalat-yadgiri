@@ -58,7 +58,51 @@
     target.settings.lang = 'fa';
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch (e) {
-    /* حافظه در دسترس نیست؛ اپ به تشخیص زبان مرورگر یا ?lang= برمی‌گردد */
+    /* حافظه در دسترس نیست؛ دو گارد زیر همان حالت را هم می‌بندند */
+  }
+  /* موج LANG-PURGE (حذف ۲۳ chunk زبان غیرفارسی) — دو گارد کمربند-بند روی لایهٔ خود ما:
+     سازوکار زبان وندور (گریپ nav-U_AgdbEb.js و main-BnTAkUv1.js): بوت main
+     «i.fresh && F(?lang) ? ?lang : Me()» را بارگذاری می‌کند که Me() = «پروفایل
+     تازه؟ تشخیص از navigator.languages : settings.lang». یعنی تنها دو مسیر
+     درخواست chunk زبانِ حذف‌شده، حالت «پروفایل تازه» است — یعنی دقیقاً وقتی
+     localStorage نوشتنی نیست (گارد پروفایل بالا بی‌اثر شده). این دو مسیر را
+     همین‌جا می‌بندیم:
+     ۱) پارامتر ?lang= پیش از بوت وندور از نشانی حذف می‌شود تا هرگز به بارگذار
+        وندور نرسد (خود وندور هم در بوت همین پارامتر را از نشانی پاک می‌کند؛
+        حالت پایانی نشانی یکسان است و هیچ رفتار دیگری عوض نمی‌شود)؛
+     ۲) navigator.languages/language روی فارسی بازنویسی می‌شود تا تشخیص زبانِ
+        وندور در حالت پروفایل تازه هم به «fa» برسد و فقط fa-D51iDAK0.js
+        درخواست شود (تعریف ویژگی روی نمونهٔ navigator، بدون دست‌کاری باندل).
+     رفتار بارگذار وندور در نبود chunk (شواهد باندل، Ne و Fe): import ناموفق
+     گیر می‌افتد و به رشته‌های انگلیسی درون‌خطی (ماژول A) برمی‌گردد و یک بار
+     reload محافظت‌شده می‌زند؛ با گاردهای بالا این مسیر در عمل برانگیخته
+     نمی‌شود. سوییچر زبان درون‌برنامه‌ای وندور هم در embed با قاعدهٔ
+     .lang-picker در sd-fa-font.css پنهان است و روی بازدید بعدی بوت دوباره fa
+     را می‌نویسد. */
+  try {
+    var u = new URL(window.location.href);
+    if (u.searchParams.has('lang')) {
+      u.searchParams.delete('lang');
+      window.history.replaceState(window.history.state, '', u.toString());
+    }
+  } catch (e) {
+    /* نشانی دست‌نیافتنی؛ گارد بعدی و قفل پروفایل پوشش می‌دهند */
+  }
+  try {
+    Object.defineProperty(window.navigator, 'languages', {
+      configurable: true,
+      get: function () { return ['fa', 'fa-IR']; },
+    });
+  } catch (e) {
+    /* در برخی موتورها ممکن نیست؛ قفل پروفایل مسیر عادی را می‌بندد */
+  }
+  try {
+    Object.defineProperty(window.navigator, 'language', {
+      configurable: true,
+      get: function () { return 'fa-IR'; },
+    });
+  } catch (e) {
+    /* همان توضیح بالا */
   }
   try {
     var root = document.documentElement;

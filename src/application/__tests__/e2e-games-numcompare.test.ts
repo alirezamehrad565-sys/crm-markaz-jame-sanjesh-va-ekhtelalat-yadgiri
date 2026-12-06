@@ -48,9 +48,9 @@ describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل 
     expect([200, 201, 409]).toContain(up.status);
     const pub = await mgr.post('/api/games/packages/numcompare1/1.0.0/publish', {});
     expect(pub.status).toBe(200);
-    interface PkgRow { id: string; status: string; body: { missions: { items: unknown[] }[] } }
+    interface PkgRow { id: string; version: string; status: string; body: { missions: { items: unknown[] }[] } }
     const pkgs = dataOf<PkgRow[]>(await mgr.get('/api/games/packages'));
-    const seeded = pkgs.find((p) => p.id === 'numcompare1');
+    const seeded = pkgs.find((p) => p.id === 'numcompare1' && p.version === '1.0.0');
     expect(seeded?.status).toBe('published');
     expect(seeded?.body.missions[0]?.items).toHaveLength(32);
 
