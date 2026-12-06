@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.148";
+var APP_VERSION = "1.27.149";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -54956,8 +54956,8 @@ function createGamesService(deps) {
     const child = await db.queryOne(`SELECT id FROM students WHERE id = ? AND active = 1`, [input2.childId]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
     const items = Array.isArray(input2.items) ? input2.items : [];
-    if (items.length < 2 || items.length > SESSION_GROUP_MAX_ITEMS) {
-      throw new ValidationError("\u0646\u0634\u0633\u062A \u0686\u0646\u062F\u0641\u0639\u0627\u0644\u06CC\u062A\u06CC \u0628\u0627 \u06F2 \u062A\u0627 \u06F4 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
+    if (items.length < 1 || items.length > SESSION_GROUP_MAX_ITEMS) {
+      throw new ValidationError("\u0646\u0634\u0633\u062A \u0628\u0627 \u06F1 \u062A\u0627 \u06F4 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
     }
     for (const it of items) {
       if (!it || typeof it.ref !== "string" || it.ref.trim() === "" || it.ref.length > 64) {
@@ -56398,7 +56398,8 @@ var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_expor
 var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
 var SessionLinkCreateSchema = external_exports.object({
   child_id: external_exports.string().trim().min(1).max(64),
-  items: external_exports.array(SessionLinkItemSchema).min(2).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
+  // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)؛ جلسهٔ درمانی درون‌اپ همچنان ۲ تا ۴
+  items: external_exports.array(SessionLinkItemSchema).min(1).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
 });
 function faZodIssueMessage(issue2) {
   const leaf = issue2.path.length ? String(issue2.path[issue2.path.length - 1]) : "";
@@ -56406,7 +56407,7 @@ function faZodIssueMessage(issue2) {
   if (issue2.code === "too_big" || issue2.code === "too_small") {
     if (issue2.origin === "array") {
       if (leaf === "items") {
-        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u0641\u0639\u0627\u0644\u06CC\u062A \u062F\u0631 \u06CC\u06A9 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0646\u0634\u0633\u062A \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u0641\u0639\u0627\u0644\u06CC\u062A \u062F\u0631 \u06CC\u06A9 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0646\u0634\u0633\u062A \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u06CC\u06A9 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
       }
       if (leaf === "session_ids") {
         return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A";

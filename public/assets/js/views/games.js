@@ -460,7 +460,15 @@ function arcadeCard(entry, band, goSession) {
         onclick: (e) => lockBtn(e.currentTarget, () => {
           addToSession([{ slot: primaryRole(meta.roles), type: 'arcade', ref: game.slug }], goSession);
         })
-      }, icon('plus', 14), 'افزودن به جلسه')
+      }, icon('plus', 14), 'افزودن به جلسه'),
+    el('button', {
+        class: 'btn btn--ghost btn--sm', type: 'button',
+        title: 'لینک خانهٔ این تمرین برای خانوادهٔ دانش‌آموز ساخته می‌شود',
+        'aria-label': `ارسال ${game.titleFa} برای دانش‌آموز`,
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          prescribeModal({ childId: null, childName: '', track: 'arcade', presetArcade: game.slug });
+        })
+      }, icon('send', 14), 'ارسال به دانش‌آموز')
     )
   );
 }

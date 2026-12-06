@@ -401,3 +401,17 @@ describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای —
     expect(gmkBlock).not.toMatch(/var\(--[\w-]+,\s*#|font-size:\s*\d+px/);
   });
 });
+
+describe('گیت UI ارسال تمرین مستقل (موج ۱.۲۷.۱۴۹)', () => {
+  test('ارسال به دانش‌آموز دو مسیر دارد: بستهٔ درمانی و تمرین مستقل باشگاه ذهن (زنجیرهٔ واحد — ۲ پین)', () => {
+    /* زنجیرهٔ کامل کنسول: ایمپورت کاتالوگ → سقف ۴ → دومسیرهٔ prescribeModal → انتخابگر نوع
+       → فرم بسته → فرم مستقل → session-links (لینک خانه) → مودال QR لینک */
+    expect(gamesConsole).toMatch(
+      /import \{ latestPackageOf, ARCADE_GAMES, REHACOM_GROUP_BY_ID \} from '\.\/rehacom\.js';[\s\S]*const ARCADE_SEND_MAX = 4;[\s\S]*export function prescribeModal\(\{ childId, childName, onCreated, track = 'auto', presetArcade = null \} = \{\}\)[\s\S]*'بستهٔ تمرین درمانی'[\s\S]*'تمرین مستقل'[\s\S]*async function packageSendForm\(resolved, onCreated\)[\s\S]*async function arcadeSendForm\(resolved, \{ onCreated, presetArcade = null \} = \{\}\)[\s\S]*api\.post\('\/api\/games\/session-links', \{ child_id: resolved\.childId, items \}\)[\s\S]*function arcadeLinkModal\(out, resolved\)/
+    );
+    /* زنجیرهٔ نمای بازی‌ها: جزئیات بسته (مسیر قدیم انتخابگر خودکار) → دکمهٔ ارسال کارت مستقل با پیش‌فرض همان بازی */
+    expect(gamesView).toMatch(
+      /prescribeModal\(\{ childId: null, childName: '', onCreated: onDone \}\)[\s\S]*'ارسال به دانش‌آموز'[\s\S]*prescribeModal\(\{ childId: null, childName: '', track: 'arcade', presetArcade: game\.slug \}\)/
+    );
+  });
+});

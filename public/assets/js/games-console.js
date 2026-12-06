@@ -4,7 +4,7 @@ import {
   el, icon, toast, toastError, lockBtn, openModal, confirmModal, formModal,
   dataTable, skeletonState, errorState, kpi, rowMenu
 } from './ui.js';
-import { latestPackageOf } from './rehacom.js';
+import { latestPackageOf, ARCADE_GAMES, REHACOM_GROUP_BY_ID } from './rehacom.js';
 /* آمار توصیفی تمرین‌های مستقل — ماژول خالص هم‌الگو با arcade-lines.js (قابل آزمون در Node) */
 import {
   arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf, arcadeTrendFa, arcadeTrendDirOf
@@ -147,83 +147,285 @@ function openChildPickModal({ onPicked }) {
   });
 }
 
-export function prescribeModal({ childId, childName, onCreated }) {
-  openChildPickGate(childId, async (resolved) => {
-    let catalog;
-    try {
-      catalog = await loadCatalog();
-    } catch (err) {
-      toastError(err);
-      return;
-    }
-    const published = latestPackageOf(catalog.pkgs).filter((p) => p.status === 'published');
-    if (!published.length) {
-      toast('هنوز بستهٔ منتشرشده‌ای وجود ندارد — ابتدا بسته را منتشر کنید.', 'warning');
-      return;
-    }
-    published.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.version < b.version ? 1 : -1));
-    const pkgOptions = published.map((p) => ({
-      value: `${p.id}@${p.version}`,
-      label: `${p.titleFa || p.id} — نسخهٔ ${fa(p.version)}`
-    }));
-    const goalsOf = (pkgId) => catalog.goals.filter((g) => g.package_id === pkgId);
-    const defaultPkg = published[0];
-    const goalOptionsOf = (pkgId) => goalsOf(pkgId).map((g) => ({ value: g.id, label: g.title_fa || g.id }));
+/* موج ۱.۲۷.۱۴۹ — «ارسال به دانش‌آموز» دو مسیر دارد:
+   ① بستهٔ تمرین درمانی (مسیر قدیم مأموریت‌محور) ② تمرین مستقل باشگاه ذهن با لینک خانه (۱ تا ۴ بازی).
+   جلسهٔ درون‌اپ همچنان ۲ تا ۴ فعالیت است — سقف ۴ و کف ۱ فقط برای لینک خانهٔ خانواده است. */
+const ARCADE_SEND_MAX = 4;
 
-    formModal({
+export function prescribeModal({ childId, childName, onCreated, track = 'auto', presetArcade = null } = {}) {
+  openChildPickGate(childId, async (resolved) => {
+    if (track === 'arcade') {
+      await arcadeSendForm(resolved, { onCreated, presetArcade });
+      return;
+    }
+    if (track === 'pkg') {
+      await packageSendForm(resolved, onCreated);
+      return;
+    }
+    const picked = await sendTrackChooser(resolved);
+    if (picked === 'pkg') await packageSendForm(resolved, onCreated);
+    else if (picked === 'arcade') await arcadeSendForm(resolved, { onCreated, presetArcade });
+  });
+}
+
+function sendTrackChooser(resolved) {
+  return new Promise((resolve) => {
+    const pick = (val, close) => { close(); resolve(val); };
+    const opt = (ic, title, desc, val) => (close) => el('button', {
+      class: 'btn btn--soft', type: 'button',
+      style: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '4px', padding: 'var(--sp-3)', textAlign: 'start' },
+      onclick: () => pick(val, close)
+    },
+      el('b', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, icon(ic, 16), title),
+      el('span', { class: 'cell-sub' }, desc));
+    openModal({
       title: `ارسال به دانش‌آموز — ${resolved.childName ?? ''}`,
-      wide: true,
-      submitLabel: 'ثبت ارسال',
-      fields: [
-        { type: 'heading', label: `دانش‌آموز: ${resolved.childName ?? resolved.childId}` },
-        {
-          name: 'package', label: 'بستهٔ تمرین (فقط منتشرشده)', type: 'select', required: true,
-          options: pkgOptions, value: pkgOptions[0]?.value,
-          hint: 'هر نسخهٔ بسته یک مدخل جداگانه است — ارسال به همان نسخه قفل می‌شود.',
-          onChange: (val, inputs) => {
-            const pkgId = String(val).split('@')[0];
-            const goalSel = inputs?.goal;
-            if (!goalSel) return;
-            const opts = goalOptionsOf(pkgId);
-            goalSel.replaceChildren(
-              el('option', { value: '' }, 'انتخاب کنید'),
-              ...opts.map((o) => el('option', { value: o.value }, o.label))
-            );
-            goalSel.value = '';
-          }
-        },
-        { name: 'goal', label: 'هدف درمانی', type: 'select', required: true, options: goalOptionsOf(defaultPkg.id), placeholder: 'انتخاب کنید' },
-        { type: 'heading', label: 'دوز — اختیاری (خالی = پیش‌فرض بسته)' },
-        ...DOSE_KEYS.map((d) => ({
-          name: d.key, label: d.label, type: 'number', min: d.min, max: d.max,
-          placeholder: String(defaultPkg.dose?.[d.key] ?? ''),
-          hint: d.key === 'max_missions_per_day' ? 'سقف روزانه سمت سرور هم اعمال می‌شود.' : null
-        }))
-      ],
-      onSubmit: async (values) => {
-        const [packageId, packageVersion] = String(values.package).split('@');
-        const override = {};
-        for (const d of DOSE_KEYS) {
-          const raw = values[d.key];
-          if (raw === '' || raw == null) continue;
-          const n = Number(raw);
-          if (!Number.isFinite(n) || n < d.min || n > d.max) throw new Error(`«${d.label}» باید بین ${fa(d.min)} و ${fa(d.max)} باشد.`);
-          override[d.key] = n;
+      onClose: () => resolve(null),
+      body: el('div', { style: { display: 'grid', gap: 'var(--sp-2)' } },
+        el('p', { class: 'hint-text' }, 'کدام نوع تمرین را می‌فرستید؟'),
+        el('div', { style: { display: 'grid', gap: 'var(--sp-2)' } },
+          opt('clipboard', 'بستهٔ تمرین درمانی', 'تمرین‌های بانکی با سنجهٔ رسمی — مأموریت روزانه و لینک کودک', 'pkg'),
+          opt('gamepad', 'تمرین مستقل', 'باشگاه ذهن — انتخاب ۱ تا ۴ بازی و ساخت لینک خانه', 'arcade'))),
+      actions: []
+    });
+  });
+}
+
+async function packageSendForm(resolved, onCreated) {
+  let catalog;
+  try {
+    catalog = await loadCatalog();
+  } catch (err) {
+    toastError(err);
+    return;
+  }
+  const published = latestPackageOf(catalog.pkgs).filter((p) => p.status === 'published');
+  if (!published.length) {
+    toast('هنوز بستهٔ منتشرشده‌ای وجود ندارد — ابتدا بسته را منتشر کنید.', 'warning');
+    return;
+  }
+  published.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.version < b.version ? 1 : -1));
+  const pkgOptions = published.map((p) => ({
+    value: `${p.id}@${p.version}`,
+    label: `${p.titleFa || p.id} — نسخهٔ ${fa(p.version)}`
+  }));
+  const goalsOf = (pkgId) => catalog.goals.filter((g) => g.package_id === pkgId);
+  const defaultPkg = published[0];
+  const goalOptionsOf = (pkgId) => goalsOf(pkgId).map((g) => ({ value: g.id, label: g.title_fa || g.id }));
+
+  formModal({
+    title: `ارسال به دانش‌آموز — ${resolved.childName ?? ''}`,
+    wide: true,
+    submitLabel: 'ثبت ارسال',
+    fields: [
+      { type: 'heading', label: `دانش‌آموز: ${resolved.childName ?? resolved.childId}` },
+      {
+        name: 'package', label: 'بستهٔ تمرین (فقط منتشرشده)', type: 'select', required: true,
+        options: pkgOptions, value: pkgOptions[0]?.value,
+        hint: 'هر نسخهٔ بسته یک مدخل جداگانه است — ارسال به همان نسخه قفل می‌شود.',
+        onChange: (val, inputs) => {
+          const pkgId = String(val).split('@')[0];
+          const goalSel = inputs?.goal;
+          if (!goalSel) return;
+          const opts = goalOptionsOf(pkgId);
+          goalSel.replaceChildren(
+            el('option', { value: '' }, 'انتخاب کنید'),
+            ...opts.map((o) => el('option', { value: o.value }, o.label))
+          );
+          goalSel.value = '';
         }
-        const res = await api.post('/api/games/prescriptions', {
-          child_id: resolved.childId,
-          package_id: packageId,
-          package_version: packageVersion,
-          goal_id: values.goal,
-          dose_override: Object.keys(override).length ? override : null,
-          suggested_by: 'therapist'
-        });
-        toast('ارسال ثبت شد — اکنون مأموریت اول را زمان‌بندی کنید.', 'success');
-        const rx = res.data;
-        if (onCreated) onCreated(rx);
-        missionsModal(rx, { childName: resolved.childName ?? '', onChanged: onCreated ? () => onCreated(rx) : undefined });
+      },
+      { name: 'goal', label: 'هدف درمانی', type: 'select', required: true, options: goalOptionsOf(defaultPkg.id), placeholder: 'انتخاب کنید' },
+      { type: 'heading', label: 'دوز — اختیاری (خالی = پیش‌فرض بسته)' },
+      ...DOSE_KEYS.map((d) => ({
+        name: d.key, label: d.label, type: 'number', min: d.min, max: d.max,
+        placeholder: String(defaultPkg.dose?.[d.key] ?? ''),
+        hint: d.key === 'max_missions_per_day' ? 'سقف روزانه سمت سرور هم اعمال می‌شود.' : null
+      }))
+    ],
+    onSubmit: async (values) => {
+      const [packageId, packageVersion] = String(values.package).split('@');
+      const override = {};
+      for (const d of DOSE_KEYS) {
+        const raw = values[d.key];
+        if (raw === '' || raw == null) continue;
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n < d.min || n > d.max) throw new Error(`«${d.label}» باید بین ${fa(d.min)} و ${fa(d.max)} باشد.`);
+        override[d.key] = n;
+      }
+      const res = await api.post('/api/games/prescriptions', {
+        child_id: resolved.childId,
+        package_id: packageId,
+        package_version: packageVersion,
+        goal_id: values.goal,
+        dose_override: Object.keys(override).length ? override : null,
+        suggested_by: 'therapist'
+      });
+      toast('ارسال ثبت شد — اکنون مأموریت اول را زمان‌بندی کنید.', 'success');
+      const rx = res.data;
+      if (onCreated) onCreated(rx);
+      missionsModal(rx, { childName: resolved.childName ?? '', onChanged: onCreated ? () => onCreated(rx) : undefined });
+    }
+  });
+}
+
+async function arcadeSendForm(resolved, { onCreated, presetArcade = null } = {}) {
+  const games = ARCADE_GAMES.filter((g) => !g.retired)
+    .slice()
+    .sort((a, b) => String(a.titleFa).localeCompare(String(b.titleFa), 'fa'));
+  if (!games.length) {
+    toast('تمرین مستقلی برای ارسال ثبت نشده است', 'warning');
+    return;
+  }
+  const picked = new Set(games.some((g) => g.slug === presetArcade) ? [String(presetArcade)] : []);
+  const search = el('input', { class: 'input exb-search', type: 'search', placeholder: 'جستجوی تمرین…', 'aria-label': 'جستجوی تمرین', style: { marginBottom: 'var(--sp-2)' } });
+  const listBox = el('div', { style: { maxHeight: '300px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: 'var(--sp-2)' } });
+  const hint = el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } });
+
+  function matchQ(g) {
+    const q = search.value.trim();
+    if (!q) return true;
+    const d = REHACOM_GROUP_BY_ID[g.group];
+    return String(g.titleFa).includes(q) || String(g.reha ?? '').includes(q) || String(d?.title ?? '').includes(q);
+  }
+
+  function updateCount() {
+    hint.textContent = picked.size > 0
+      ? `${fa(picked.size)} تمرین انتخاب شد — برای هر تمرین یک لینک مستقل صادر می‌شود.`
+      : 'دست‌کم یک تمرین انتخاب کنید (سقف ۴ تمرین در هر لینک).';
+  }
+
+  function drawList() {
+    const rows = games.filter(matchQ).map((g) => {
+      const box = el('input', { type: 'checkbox', value: g.slug });
+      box.checked = picked.has(g.slug);
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          if (picked.size >= ARCADE_SEND_MAX) {
+            box.checked = false;
+            toast(`بیش از ${fa(ARCADE_SEND_MAX)} تمرین در یک لینک نمی‌گنجد`, 'warning');
+            return;
+          }
+          picked.add(g.slug);
+        } else {
+          picked.delete(g.slug);
+        }
+        updateCount();
+      });
+      const d = REHACOM_GROUP_BY_ID[g.group];
+      const ages = g.ages && g.ages.min != null && g.ages.max != null ? ` — ${fa(g.ages.min)} تا ${fa(g.ages.max)} سال` : '';
+      return el(
+        'label',
+        { class: 'exb-pick-row', style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 4px', cursor: 'pointer' } },
+        box,
+        el('span', { style: { flex: 1 } },
+          el('b', {}, g.titleFa),
+          el('span', { class: 'cell-sub' }, ` — ${d?.title ?? g.group}${ages}`))
+      );
+    });
+    listBox.replaceChildren(...(rows.length ? rows : [el('div', { class: 'cell-sub', style: { padding: '8px' } }, 'تمرینی با این جستجو پیدا نشد')]));
+    updateCount();
+  }
+
+  search.addEventListener('input', drawList);
+  drawList();
+
+  openModal({
+    title: `ارسال تمرین مستقل — ${resolved.childName ?? ''}`,
+    wide: true,
+    body: el('div', {},
+      el('p', { class: 'hint-text', style: { marginBottom: 'var(--sp-2)' } }, '۱ تا ۴ تمرین از باشگاه ذهن انتخاب کنید؛ برای هر تمرین لینک خانه (QR + نشانی) می‌گیرید و برای خانواده می‌فرستید.'),
+      search,
+      listBox,
+      hint),
+    actions: [
+      (close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'انصراف'),
+      (close) =>
+        el(
+          'button',
+          {
+            class: 'btn btn--primary',
+            type: 'button',
+            onclick: async (ev) => {
+              const submitBtn = ev.currentTarget;
+              if (submitBtn.disabled) return;
+              if (picked.size === 0) {
+                toast('دست‌کم یک تمرین انتخاب کنید', 'warning');
+                return;
+              }
+              submitBtn.disabled = true;
+              try {
+                const items = [...picked].map((ref, i) => ({ ref, slot: 'main', order: i }));
+                const out = (await api.post('/api/games/session-links', { child_id: resolved.childId, items })).data;
+                close();
+                arcadeLinkModal(out, resolved);
+                toast('لینک خانه ساخته شد — نشانی هر تمرین را برای خانواده بفرستید.', 'success');
+                onCreated?.();
+              } catch (err) {
+                toastError(err);
+                submitBtn.disabled = false;
+              }
+            }
+          },
+          icon('link', 16),
+          'ساخت لینک خانه'
+        )
+    ]
+  });
+}
+
+function arcadeLinkModal(out, resolved) {
+  const seq = Array.isArray(out?.seq) ? out.seq : [];
+  const rows = seq.map((addr, i) => {
+    const game = ARCADE_GAMES.find((g) => g.slug === addr.ref);
+    const title = game?.titleFa ?? addr.ref;
+    const urlInput = el('input', {
+      class: 'input', type: 'text', value: addr.url, readonly: true, dir: 'ltr',
+      style: { fontFamily: 'monospace', fontSize: '12px', width: '100%' },
+      'aria-label': `نشانی لینک خانه — ${title}`,
+      onclick: (e) => e.currentTarget.select()
+    });
+    const qrBox = el('div', {
+      style: { display: 'flex', justifyContent: 'center', padding: '10px', background: '#fff', borderRadius: '10px', border: '1px solid var(--surface-3)' },
+      'aria-hidden': 'true'
+    });
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(addr.url);
+      qr.make();
+      const svgText = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+      const svgEl = doc.documentElement;
+      svgEl.setAttribute('width', '168');
+      svgEl.setAttribute('height', '168');
+      qrBox.replaceChildren(svgEl);
+    } catch {}
+    const copyBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button' }, icon('copy', 14), 'کپی نشانی');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(addr.url);
+        toast('نشانی کپی شد.', 'success');
+      } catch {
+        urlInput.select();
+        document.execCommand('copy');
+        toast('نشانی کپی شد.', 'success');
       }
     });
+    return el('div', { style: { display: 'grid', gap: '8px', padding: '10px 0', borderTop: i ? '1px solid var(--border)' : 'none' } },
+      el('b', {}, title),
+      qrBox,
+      urlInput,
+      el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } }, copyBtn));
+  });
+  openModal({
+    title: `لینک خانه — ${resolved.childName ?? ''}`,
+    wide: true,
+    body: el('div', { style: { display: 'grid', gap: '6px' } },
+      el('p', { class: 'hint-text' }, 'این نشانی‌ها را فقط با خانوادهٔ همین دانش‌آموز در میان بگذارید؛ اعتبار هر لینک حدود ۲ ساعت است و پس از انقضا از همین مسیر لینک تازه بسازید.'),
+      ...(rows.length ? rows : [el('p', { class: 'cell-sub' }, 'لینکی صادر نشد — دوباره تلاش کنید.')])),
+    actions: [
+      (close) => el('button', { class: 'btn btn--primary', type: 'button', onclick: close }, 'پایان')
+    ]
   });
 }
 

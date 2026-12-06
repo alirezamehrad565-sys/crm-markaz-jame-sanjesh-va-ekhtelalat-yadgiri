@@ -124,7 +124,8 @@ export { ArcadeResultReportSchema } from './arcade-schema';
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
-  items: z.array(SessionLinkItemSchema).min(2).max(4)
+  // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)؛ جلسهٔ درمانی درون‌اپ همچنان ۲ تا ۴
+  items: z.array(SessionLinkItemSchema).min(1).max(4)
     .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
 });
 
@@ -136,7 +137,7 @@ export function faZodIssueMessage(issue: ZodIssueLike): string {
   if (issue.code === 'too_big' || issue.code === 'too_small') {
     if (issue.origin === 'array') {
       if (leaf === 'items') {
-        return issue.code === 'too_big' ? 'حداکثر چهار فعالیت در یک نشست مجاز است' : 'نشست با دست‌کم دو فعالیت ساخته می‌شود';
+        return issue.code === 'too_big' ? 'حداکثر چهار فعالیت در یک نشست مجاز است' : 'نشست با دست‌کم یک فعالیت ساخته می‌شود';
       }
       if (leaf === 'session_ids') {
         return issue.code === 'too_big' ? 'حداکثر چهار جلسه برای خلاصه مجاز است' : 'حداقل یک جلسه برای خلاصه لازم است';

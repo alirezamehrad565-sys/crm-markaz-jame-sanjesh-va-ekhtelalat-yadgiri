@@ -1860,8 +1860,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ? AND active = 1`, [input.childId]);
     if (!child) throw new NotFoundError('کودک');
     const items = Array.isArray(input.items) ? input.items : [];
-    if (items.length < 2 || items.length > SESSION_GROUP_MAX_ITEMS) {
-      throw new ValidationError('نشست چندفعالیتی با ۲ تا ۴ فعالیت ساخته می‌شود');
+    if (items.length < 1 || items.length > SESSION_GROUP_MAX_ITEMS) {
+      throw new ValidationError('نشست با ۱ تا ۴ فعالیت ساخته می‌شود');
     }
     for (const it of items) {
       if (!it || typeof it.ref !== 'string' || it.ref.trim() === '' || it.ref.length > 64) {

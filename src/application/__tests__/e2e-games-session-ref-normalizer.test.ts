@@ -111,6 +111,19 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       expect(dataOf<GroupBody>(res).seq.map((a) => a.type)).toEqual(['arcade', 'pkg']);
     });
 
+    it('موج ۱.۲۷.۱۴۹: ارسال تک‌تمرین مستقل برای خانواده با یک فعالیت هم ۲۰۱ می‌گیرد', async () => {
+      const res = await mgr.post('/api/games/session-links', {
+        child_id: kid,
+        items: [{ ref: 'alertness-fa', slot: 'warmup', order: 0 }]
+      });
+      expect(res.status).toBe(201);
+      const group = dataOf<GroupBody>(res);
+      expect(group.seq).toHaveLength(1);
+      expect(group.seq[0]).toMatchObject({ type: 'arcade', ref: 'alertness-fa', slot: 0, order: 0 });
+      expect(group.seq[0].url).toContain('/arcade/alertness-fa/');
+      expect(group.seq[0].url).toContain('bridge=');
+    });
+
     it('پیام‌های خطای رایج zod این نقطهٔ API فارسی بایت‌به‌بایت و بدون ایموجی هستند', async () => {
       const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
       const tooMany = await mgr.post('/api/games/session-links', {
@@ -126,13 +139,10 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       expect(tooMany.status).toBe(400);
       const tooManyBody = tooMany.body as { details: Array<{ path: string; message: string }> };
       expect(tooManyBody.details[0]).toEqual({ path: 'items', message: 'حداکثر چهار فعالیت در یک نشست مجاز است' });
-      const tooFew = await mgr.post('/api/games/session-links', {
-        child_id: kid,
-        items: [{ ref: 'alertness-fa', slot: 'warmup', order: 0 }]
-      });
-      expect(tooFew.status).toBe(400);
-      const tooFewBody = tooFew.body as { details: Array<{ path: string; message: string }> };
-      expect(tooFewBody.details[0]).toEqual({ path: 'items', message: 'نشست با دست‌کم دو فعالیت ساخته می‌شود' });
+      const empty = await mgr.post('/api/games/session-links', { child_id: kid, items: [] });
+      expect(empty.status).toBe(400);
+      const emptyBody = empty.body as { details: Array<{ path: string; message: string }> };
+      expect(emptyBody.details[0]).toEqual({ path: 'items', message: 'نشست با دست‌کم یک فعالیت ساخته می‌شود' });
       const badSlot = await mgr.post('/api/games/session-links', {
         child_id: kid,
         items: [
@@ -162,7 +172,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       });
       expect(noRef.status).toBe(400);
       expect((noRef.body as { message?: string }).message).toBe('شناسهٔ فعالیت نامعتبر است');
-      for (const body of [tooManyBody, tooFewBody, badSlotBody, badTypeBody]) {
+      for (const body of [tooManyBody, emptyBody, badSlotBody, badTypeBody]) {
         for (const d of body.details) {
           expect(d.message, 'پیام بدون ایموجی').not.toMatch(emoji);
           expect(d.message).not.toMatch(/Too (big|small)|Invalid|Expected/);

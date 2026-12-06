@@ -137,11 +137,12 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect(preResults.items.every((i) => i.attempt_count === 0 && i.stage === null)).toBe(true);
   });
 
-  it('دسترسی نقش و اعتبارسنجی: منشی ممنوع؛ کمتر از دو و بیش از چهار فعالیت رد می‌شود', async () => {
+  it('دسترسی نقش و اعتبارسنجی: منشی ممنوع؛ بیش از چهار فعالیت رد می‌شود؛ تک‌تمرین مستقل مجاز است (موج ۱.۲۷.۱۴۹)', async () => {
     const forbidden = await secretary.post('/api/games/session-links', { child_id: kid, items: [{ ref: 'res_gng1', slot: 0, order: 0 }, { ref: 'res_gng2', slot: 1, order: 1 }] });
     expect(forbidden.status).toBe(403);
-    const one = await mgr.post('/api/games/session-links', { child_id: kid, items: [{ ref: 'res_gng1', slot: 0, order: 0 }] });
-    expect(one.status).toBe(400);
+    const one = await mgr.post('/api/games/session-links', { child_id: kid, items: [{ ref: 'alertness-fa', slot: 0, order: 0 }] });
+    expect(one.status).toBe(201);
+    expect(dataOf<{ seq: Array<{ type: string }> }>(one).seq.map((a) => a.type)).toEqual(['arcade']);
     const five = await mgr.post('/api/games/session-links', {
       child_id: kid,
       items: [
