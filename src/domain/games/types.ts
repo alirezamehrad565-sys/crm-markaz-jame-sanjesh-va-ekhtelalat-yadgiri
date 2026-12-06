@@ -357,6 +357,10 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   /* موج ۱.۲۷.۱۴۵ — «آینه‌های پنهان»؛ پورت وفادار open-pinball-recall (ISC) با منطق خالص
      pinball-core.js؛ حافظهٔ کاری دیداری–فضایی؛ نتیجه از پل استاندارد arcade به arcade_results. */
   { slug: 'pinball-recall-fa', titleFa: 'آینه‌های پنهان' },
+  /* موج ۱.۲۷.۱۴۷ — «قطار افکار»؛ پورت وفادار Train of Thoughts (MNaguib2611) با منطق خالص
+     train-core.js؛ توجه تقسیم‌شده با هدایت هم‌زمان چند قطار به ایستگاه هم‌رنگ؛
+     نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: 'train-of-thoughts-fa', titleFa: 'قطار افکار' },
   /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین سیناپس‌دوجو؛ اجرا از مسیر یکنواخت /arcade/sd-<id>-fa/ (ریدایرکت به دیپ‌لینک SPA با intent ?ex= در /play/sd/ — موج ۱.۲۷.۱۳۹؛ قالب game.html وندور در این مخزن بدنه ندارد)
      و نتیجه از پل استاندارد arcade به arcade_results — قرارداد: docs/games/SD-RESULTS-BRIDGE.fa.md */
   { slug: 'sd-glance-fa', titleFa: 'یک نگاه' },

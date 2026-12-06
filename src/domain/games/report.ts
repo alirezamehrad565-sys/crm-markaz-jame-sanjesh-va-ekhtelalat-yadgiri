@@ -248,6 +248,9 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
     if (finiteNum(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${Math.round(m.pb_accuracy * 100)} درصد`);
     if (intVal(m.pb_rounds)) parts.push(`${m.pb_rounds} دور`);
     if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`تختهٔ ${m.pb_best_size}×${m.pb_best_size}`);
+  } else if (intVal(m.tt_trains)) {
+    if (intVal(m.tt_correct)) parts.push(`رساندن درست ${m.tt_correct} از ${m.tt_trains} قطار`);
+    if (finiteNum(m.tt_accuracy)) parts.push(`دقت ${Math.round(m.tt_accuracy * 100)} درصد`);
   } else if (typeof m.sd_detail === 'string' && m.sd_detail !== '') {
     parts.push(m.sd_detail);
     if (intVal(m.sd_level)) parts.push(`سطح ${m.sd_level}`);

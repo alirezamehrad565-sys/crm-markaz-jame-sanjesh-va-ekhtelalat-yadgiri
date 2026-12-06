@@ -32,7 +32,8 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'spatial-nback-fa': { key: 'nb_accuracy', direction: 'higher' },
   'trail-fa': { key: 'tr_wrong_taps', direction: 'lower' },
   'pursuit-rotor-fa': { key: 'pr_on_target_mean', direction: 'higher' },
-  'pinball-recall-fa': { key: 'pb_accuracy', direction: 'higher' }
+  'pinball-recall-fa': { key: 'pb_accuracy', direction: 'higher' },
+  'train-of-thoughts-fa': { key: 'tt_accuracy', direction: 'higher' }
 };
 
 /** پیش‌فرض اسلاگ ناشناخته (ردیف‌های میراث بازی‌های حذف‌شده هم گزارش می‌دهند). */
@@ -40,7 +41,7 @@ export function primaryMetricOf(slug: string): { key: string; direction: 'lower'
   return PRIMARY_METRIC[slug] ?? { key: 'score_raw', direction: 'higher' };
 }
 
-/* نقشهٔ گروه REHACOM برای ۴۶ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
+/* نقشهٔ گروه REHACOM برای ۴۸ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
  * آزمون پاریتی با خواندن rehacom.js این جدول را به منبع یگانه می‌بندد (الگوی front-games-ui). */
 export const SLUG_GROUP: Record<string, string> = {
   'alertness-fa': 'attention',
@@ -50,6 +51,7 @@ export const SLUG_GROUP: Record<string, string> = {
   'trail-fa': 'executive',
   'pursuit-rotor-fa': 'visualmotor',
   'pinball-recall-fa': 'memory',
+  'train-of-thoughts-fa': 'attention',
   'sd-glance-fa': 'speed',
   'sd-path-fa': 'executive',
   'sd-reaction-fa': 'speed',

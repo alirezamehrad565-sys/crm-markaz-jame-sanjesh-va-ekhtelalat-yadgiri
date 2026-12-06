@@ -164,7 +164,7 @@ export interface RecoCatalogEntry {
   minutes: number;
 }
 
-/* کاتالوگ امتیازدهی = ۴۶ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
+/* کاتالوگ امتیازدهی = ۴۸ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
  * tier: شش بازی قدیمی null؛ sd از ستون tier همان ردیف. ages/minutes هم‌بایت با rehacom.js.
  * آزمون پاریتی هر چهار ستون را ردیف‌به‌ردیف با rehacom.js می‌بندد. */
 export const RECO_CATALOG: RecoCatalogEntry[] = [
@@ -175,6 +175,7 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'trail-fa', group: 'executive', tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: 'pursuit-rotor-fa', group: 'visualmotor', tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
   { ref: 'pinball-recall-fa', group: 'memory', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  { ref: 'train-of-thoughts-fa', group: 'attention', tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: 'sd-glance-fa', group: 'speed', tier: 1, ages: null, minutes: 3 },
   { ref: 'sd-path-fa', group: 'executive', tier: 1, ages: null, minutes: 2 },
   { ref: 'sd-reaction-fa', group: 'speed', tier: 1, ages: null, minutes: 2 },

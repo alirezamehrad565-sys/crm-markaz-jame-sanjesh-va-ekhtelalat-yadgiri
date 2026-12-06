@@ -1,0 +1,294 @@
+/* قطار افکار — لایهٔ نمایش نقشه؛ همهٔ رنگ‌ها از توکن‌های پوستهٔ مشترک (sd-shell.css) می‌آیند
+   و سبک‌های پایهٔ panel/btn/chip/open از پوسته تأمین می‌شوند؛ اینجا فقط هندسهٔ نقشهٔ
+   راه‌آهن، رنگ ایستگاه‌ها، چرخش پیکان کلیدها و دیده‌شدن لایه‌ها است.
+   ترتیب بارگذاری: این فایل اول، پوستهٔ مشترک آخر. */
+
+* {
+  box-sizing: border-box;
+}
+
+/* صفت hidden همیشه برنده است — قاعدهٔ UA برای [hidden] زیر قواعد مؤلفِ display دار
+   (مثل .btn در پوستهٔ مشترک با display:inline-flex) می‌شکند و دکمهٔ «دور بعد» در
+   میان بازی رؤیت‌پذیر می‌ماند؛ این قاعده معنای پنهانی را روی همهٔ لایه‌ها تضمین می‌کند. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  min-height: 100vh;
+  padding: 16px 16px 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.panel {
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.panel h2 {
+  font-size: 1.35rem;
+  margin: 4px 0 10px;
+}
+
+.panel p {
+  margin: 8px 0;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+#panel-game {
+  text-align: center;
+}
+
+.tr-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tr-memo {
+  flex: 1 1 200px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.tr-finish {
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.tr-finish:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.tr-board-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 10px auto 4px;
+}
+
+#tr-board {
+  width: min(92vmin, 560px);
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tr-frame {
+  fill: var(--surface-2);
+}
+
+/* ریل: بستر پهن روشن + خط‌چین تیره روی آن — حس باند راه‌آهن */
+.tr-bed {
+  stroke: var(--surface);
+  stroke-width: 11;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.tr-line {
+  stroke: var(--muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 9 9;
+  fill: none;
+  opacity: 0.9;
+}
+
+.tr-depot {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.tr-depot-gate {
+  fill: var(--accent);
+}
+
+/* ایستگاه‌ها — هر kind یک رنگ ثابت از پالت اطلس پوسته؛ قطار هم‌رنگِ ایستگاه می‌آید.
+   ایستگاه‌های kind ۲ و ۳ عمداً ترسیم نمی‌شوند (بهبود بالینی؛ شرح در train-core.js). */
+.tr-station-box {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.tr-station-roof {
+  opacity: 0.82;
+}
+
+.tr-station-num {
+  font-weight: 800;
+  fill: #ffffff;
+}
+
+.tr-st-k1 .tr-station-box { fill: var(--sd-ico-a); }
+.tr-st-k1 .tr-station-roof { fill: #b07f22; }
+.tr-st-k1 .tr-station-num { fill: #ffffff; }
+
+.tr-st-k4 .tr-station-box { fill: var(--sd-ico-b); }
+.tr-st-k4 .tr-station-roof { fill: #3f8a5c; }
+
+.tr-st-k5 .tr-station-box { fill: var(--sd-ico-r); }
+.tr-st-k5 .tr-station-roof { fill: #a44e4e; }
+
+.tr-st-k6 .tr-station-box { fill: var(--sd-ico-p); }
+.tr-st-k6 .tr-station-roof { fill: #7658b4; }
+
+.tr-st-k7 .tr-station-box { fill: var(--sd-ico-t); }
+.tr-st-k7 .tr-station-roof { fill: #2f6b68; }
+
+/* کلیدها: گرهٔ لمس‌پذیر با پیکانِ چرخان.
+   دایرهٔ لمس شعاع ۵۶ واحد دارد؛ روی تختهٔ کامل (۵۶۰ پیکسل) قطر لمس حدود ۵۴ پیکسل است
+   و از آستانهٔ ۴۴ پیکسل بزرگ‌تر است؛ در نمایشگرهای بسیار باریک با کوچک‌شدن تخته کاهش
+   می‌یابد اما گره‌ها همچنان هم‌پوشانی لمسی دارند و خطای لمس ندارند. */
+.tr-switch-g {
+  cursor: pointer;
+}
+
+.tr-sw-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.tr-switch-g.is-locked {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.tr-sw-base {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tr-switch-g.is-locked .tr-sw-base {
+  stroke: var(--border);
+}
+
+.tr-arrow {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.28s var(--ease-out);
+}
+
+.tr-switch-g.is-locked .tr-arrow {
+  fill: var(--muted);
+}
+
+/* وضعیت‌های چرخش پیکان: state ۰ مسیر افقی (راست) و state ۱ مسیر پایین را نشان می‌دهد؛
+   این نگاشت از دادهٔ نمودار درمی‌آید و برای هر شش کلید یکسان است. */
+.tr-switch-g[data-state="0"] .tr-arrow {
+  transform: rotate(0deg);
+}
+
+.tr-switch-g[data-state="1"] .tr-arrow {
+  transform: rotate(90deg);
+}
+
+/* قطارها — مستطیل گرد هم‌رنگ ایستگاهِ مقصدشان */
+.tr-train rect {
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+
+.tk-1 rect { fill: var(--sd-ico-a); }
+.tk-4 rect { fill: var(--sd-ico-b); }
+.tk-5 rect { fill: var(--sd-ico-r); }
+.tk-6 rect { fill: var(--sd-ico-p); }
+.tk-7 rect { fill: var(--sd-ico-t); }
+
+/* حلقهٔ آرام نتیجه بر ایستگاه — بدون صدای بوق و بدون چشمک تند */
+.tr-pulse {
+  fill: none;
+  stroke-width: 5;
+  animation: tr-pulse-fade 0.9s ease-out forwards;
+}
+
+.tr-pulse.is-good {
+  stroke: var(--good);
+}
+
+.tr-pulse.is-bad {
+  stroke: var(--muted);
+}
+
+@keyframes tr-pulse-fade {
+  from {
+    opacity: 0.85;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.tr-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-arrow,
+  .tr-pulse {
+    transition: none;
+    animation: none;
+  }
+
+  .tr-pulse {
+    opacity: 0;
+  }
+}
+
+#summary-lines p {
+  text-align: right;
+}
+
+@media (max-width: 420px) {
+  .panel {
+    padding: 14px;
+  }
+
+  .tr-finish {
+    font-size: 0.8rem;
+  }
+}

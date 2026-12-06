@@ -28,6 +28,7 @@ const ARCADE_NAME_FA = {
   'tangram-fa': 'تنگرام',
   'pursuit-rotor-fa': 'دنبال‌رو',
   'pinball-recall-fa': 'آینه‌های پنهان',
+  'train-of-thoughts-fa': 'قطار افکار',
   '2048-fa': 'عددخانه',
   'sd-glance-fa': 'یک نگاه',
   'sd-path-fa': 'مسیر اعداد',

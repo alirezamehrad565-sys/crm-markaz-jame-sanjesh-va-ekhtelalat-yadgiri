@@ -4,7 +4,7 @@
   خروجی: public/arcade/therapist-guide/index.html (کامیت می‌شود؛ صفحهٔ بدون JS با CSS درون‌خطی)
   قرارداد: docs/games/design/RECOMMENDER-AND-THERAPIST-GUIDE.fa.md بخش ب (ب-۱ تا ب-۶)
            + §۱.۹ و §۷ قرارداد موج (agent-ctx/wave-19-spec.md)
-  ورودی‌های زنده: rehacom.js (REHACOM_GROUPS / ARCADE_GAMES ۴۷ / ROLE_LABELS / PATHWAY_SUGGEST)
+  ورودی‌های زنده: rehacom.js (REHACOM_GROUPS / ARCADE_GAMES ۴۸ / ROLE_LABELS / PATHWAY_SUGGEST)
                  + sd-exercises.js (SD_EXERCISES برای پاریتی tier/گروه/مدت)
                  + package.json (نسخهٔ مبدأ؛ بدون زمانِ اجرا تا خروجی متعین بماند)
   اجرا: node scripts/gen-therapist-guide.mjs — اجرای دوباره = بایت‌به‌بایت یکسان.
@@ -45,7 +45,8 @@ const METRIC_MAP = {
   'spatial-nback-fa': { key: 'nb_accuracy', label: 'دقت حافظهٔ مکان', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
   'trail-fa': { key: 'tr_wrong_taps', label: 'شمار ضربهٔ اشتباه', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
   'pursuit-rotor-fa': { key: 'pr_on_target_mean', label: 'نرخ ماندن روی هدف', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
-  'pinball-recall-fa': { key: 'pb_accuracy', label: 'نرخ پیش‌گویی درست مسیر', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
+  'pinball-recall-fa': { key: 'pb_accuracy', label: 'نرخ پیش‌گویی درست مسیر', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  'train-of-thoughts-fa': { key: 'tt_accuracy', label: 'دقت رساندن قطار', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
 };
 const SD_METRIC = { key: 'score_raw', label: 'امتیاز تمرین', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' };
 
@@ -169,7 +170,7 @@ function metricOf(slug) {
 }
 
 /* ---------- گیت‌های ساخت (fail-hard) ---------- */
-if (ARCADE_GAMES.length !== 47) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۴۷ است');
+if (ARCADE_GAMES.length !== 48) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۴۸ است');
 if (SD_EXERCISES.length !== 40) fail('طول SD_EXERCISES = ' + SD_EXERCISES.length + ' — انتظار ۴۰ تمرین باشگاه');
 
 const seenSlugs = new Set();
@@ -334,7 +335,7 @@ function layoutSection() {
 
 /* ---------- بخش ۵: خواندن گزارش پیشرفت ---------- */
 function readingSection() {
-  const oldSlugs = ['alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa'];
+  const oldSlugs = ['alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa', 'train-of-thoughts-fa'];
   const metricRows = oldSlugs.map((slug) => {
     const g = ARCADE_BY_SLUG.get(slug);
     const m = metricOf(slug);
@@ -353,7 +354,7 @@ function readingSection() {
 
   return [
     '<p>سنجهٔ اصلی هر فعالیت و جهت بهبودش در جدول زیر آمده است. در سنجه‌های زمانی و خطا، بهبود یعنی کوچک‌شدن عدد؛ در دقت و امتیاز، بزرگ‌شدن.</p>',
-    '<table class="metric-table" data-rows="8">',
+    '<table class="metric-table" data-rows="9">',
     '  <thead><tr><th>تمرین</th><th>سنجهٔ کلیدی</th><th>جهت بهبود</th></tr></thead>',
     '  <tbody>',
     metricRows.join('\n'),

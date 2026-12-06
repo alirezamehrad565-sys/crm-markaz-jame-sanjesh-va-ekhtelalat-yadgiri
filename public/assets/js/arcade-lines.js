@@ -59,6 +59,9 @@ function metricPartsFa(m) {
     if (typeof m.pb_accuracy === 'number' && Number.isFinite(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${fa(Math.round(m.pb_accuracy * 100))} درصد`);
     if (Number.isInteger(m.pb_rounds)) parts.push(`${fa(m.pb_rounds)} دور`);
     if (Number.isInteger(m.pb_best_size) && Number.isInteger(m.pb_best_bumpers)) parts.push(`تختهٔ ${fa(m.pb_best_size)}×${fa(m.pb_best_size)}`);
+  } else if (m.tt_trains !== undefined) {
+    if (Number.isInteger(m.tt_correct) && Number.isInteger(m.tt_trains)) parts.push(`رساندن درست ${fa(m.tt_correct)} از ${fa(m.tt_trains)} قطار`);
+    if (typeof m.tt_accuracy === 'number' && Number.isFinite(m.tt_accuracy)) parts.push(`دقت ${fa(Math.round(m.tt_accuracy * 100))} درصد`);
   } else if (m.sd_detail !== undefined) {
     parts.push(String(m.sd_detail));
     if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);

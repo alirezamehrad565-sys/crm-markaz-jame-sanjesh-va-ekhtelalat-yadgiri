@@ -282,6 +282,18 @@ export const ARCADE_GAMES = [
     ages: { min: 7, max: 15 },
     minutes: { min: 5, max: 8 }
   },
+  {
+    slug: 'train-of-thoughts-fa',
+    titleFa: 'قطار افکار',
+    group: 'attention',
+    reha: 'توجه تقسیم‌شده — قطارها',
+    desc: 'هدایت قطارهای هم‌زمان به ایستگاه هم‌رنگ با لمس دنده‌ها؛ هر قطار دنبال ایستگاهِ رنگِ خودش است.',
+    source: 'Train of Thoughts (MNaguib2611) — پورت پارادایم',
+    tier: null,
+    roles: ['main'],
+    ages: { min: 7, max: 15 },
+    minutes: { min: 4, max: 8 }
+  },
 /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین باشگاه ذهن؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
    tier = درجهٔ شواهد علمی (A=1 پایهٔ آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
    سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی این اسلاگ‌ها را به باشگاه ذهن واگذار می‌کند؛
@@ -495,7 +507,8 @@ const MIND_BY_ARCADE = {
   'spatial-nback-fa': ['wm-update', 'wm-visual'],
   'trail-fa': ['att-visual', 'exec-shift'],
   'pursuit-rotor-fa': ['motor-coord'],
-  'pinball-recall-fa': ['wm-visual', 'spatial-vis']
+  'pinball-recall-fa': ['wm-visual', 'spatial-vis'],
+  'train-of-thoughts-fa': ['att-divided', 'att-sustained']
 };
 
 /** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */
