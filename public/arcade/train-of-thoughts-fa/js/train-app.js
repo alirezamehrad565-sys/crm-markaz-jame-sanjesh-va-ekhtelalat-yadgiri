@@ -163,41 +163,41 @@
     board.innerHTML = '';
     state.trainEls = {};
 
-    board.appendChild(svgEl('rect', {
-      x: 24, y: 24, width: L.width - 48, height: L.height - 48, rx: 16,
-      'class': 'tr-frame'
-    }));
-
-    /* بستر و خط ریل — از هندسهٔ ثابت هسته */
+    /* ---------- ظاهر منبع — موج ۱.۲۷.۱۵۵ ----------
+       اسپرایت‌های بازسازی MNaguib2611 (Train of Thoughts؛ بازسازی Lumosity)
+       روی همان هندسهٔ قطعی هسته می‌نشینند: پس‌زمینهٔ عکاسی، بافت ریل واقعی،
+       خانه‌های ایستگاه و اسپرایت کلید — مکانیک (ریل، کلید، امتیاز) دست‌نخورده.
+       تصاویر درون SVG با <image> — همان مختصات LAYOUT، بدون تغییر هندسه. */
     var i;
     var g;
     var exit;
+
+    /* انبار تولد — اسپرایت شروع منبع */
+    board.appendChild(svgEl('image', {
+      x: L.depot.x - 30, y: L.depot.y - 26, width: 60, height: 52,
+      href: 'img/start.png', 'class': 'tr-depot-img'
+    }));
+
+    /* بستر ریل — بافت ریل منبع؛ عمودی به‌طول واقعی، افقی با چرخش ۹۰ درجه */
     for (i = 0; i < L.rails.length; i++) {
       g = L.rails[i];
       exit = railExit(g);
-      board.appendChild(svgEl('line', {
-        x1: g.x, y1: g.y, x2: exit.x, y2: exit.y, 'class': 'tr-bed'
-      }));
-    }
-    for (i = 0; i < L.rails.length; i++) {
-      g = L.rails[i];
-      exit = railExit(g);
-      board.appendChild(svgEl('line', {
-        x1: g.x, y1: g.y, x2: exit.x, y2: exit.y, 'class': 'tr-line'
-      }));
+      if (g.dir === 0) {
+        var cx = g.x + g.len / 2;
+        board.appendChild(svgEl('image', {
+          x: cx - g.len / 2, y: g.y - 15, width: g.len, height: 30,
+          transform: 'rotate(90 ' + cx + ' ' + g.y + ')',
+          href: 'img/rail.png', 'class': 'tr-rail-img'
+        }));
+      } else {
+        board.appendChild(svgEl('image', {
+          x: g.x - 15, y: Math.min(g.y, exit.y), width: 30, height: g.len,
+          href: 'img/rail.png', 'class': 'tr-rail-img'
+        }));
+      }
     }
 
-    /* انبار تولد قطارها */
-    board.appendChild(svgEl('rect', {
-      x: L.depot.x - 17, y: L.depot.y - 17, width: 34, height: 34, rx: 9,
-      'class': 'tr-depot'
-    }));
-    board.appendChild(svgEl('rect', {
-      x: L.depot.x - 7, y: L.depot.y - 25, width: 14, height: 9, rx: 3,
-      'class': 'tr-depot-gate'
-    }));
-
-    /* ایستگاه‌ها — هر هفت ایستگاه عین منبع؛ هر کدام هم‌رنگ قطار خودش */
+    /* ایستگاه‌ها — خانه‌های منبع؛ برچسب ارقام فارسی رویشان برای تطبیق بیابه‌بیاب */
     var st;
     for (i = 0; i < L.stations.length; i++) {
       st = L.stations[i];
@@ -205,24 +205,20 @@
         continue;
       }
       var sg = svgEl('g', { 'class': 'tr-station tr-st-k' + st.kind });
-      sg.appendChild(svgEl('rect', {
-        x: st.x + 12, y: st.y - 24, width: 64, height: 48, rx: 10,
-        'class': 'tr-station-box'
-      }));
-      sg.appendChild(svgEl('rect', {
-        x: st.x + 12, y: st.y - 24, width: 64, height: 14, rx: 7,
-        'class': 'tr-station-roof'
+      sg.appendChild(svgEl('image', {
+        x: st.x - 8, y: st.y - 50, width: 100, height: 100,
+        href: 'img/Stations/station' + st.kind + '.png', 'class': 'tr-station-img'
       }));
       var label = svgEl('text', {
-        x: st.x + 44, y: st.y + 9, 'text-anchor': 'middle',
-        'font-size': 22, 'class': 'tr-station-num'
+        x: st.x + 42, y: st.y + 8, 'text-anchor': 'middle',
+        'font-size': 20, 'class': 'tr-station-num'
       });
       label.textContent = faNum(st.kind);
       sg.appendChild(label);
       board.appendChild(sg);
     }
 
-    /* کلیدها — گرهٔ لمس بزرگ، پیکان چرخان بر اساس state، کم‌رنگ هنگام قفل */
+    /* کلیدها — اسپرایت منبع (۴ خاموش/۵ روشن) + لمسِ بزرگ + پیکان وضعیت */
     var sw;
     for (i = 0; i < L.switches.length; i++) {
       sw = L.switches[i];
@@ -235,7 +231,11 @@
         'aria-label': 'کلید راه‌آهن شمارهٔ ' + faNum(i + 1)
       });
       wg.appendChild(svgEl('circle', { r: 56, 'class': 'tr-sw-hit' }));
-      wg.appendChild(svgEl('circle', { r: 16, 'class': 'tr-sw-base' }));
+      wg.appendChild(svgEl('image', {
+        x: -27, y: -27, width: 54, height: 54,
+        href: state.session.switches[i].state ? 'img/switch5.png' : 'img/switch4.png',
+        'class': 'tr-sw-img'
+      }));
       wg.appendChild(svgEl('polygon', { points: '13,0 -8,9 -8,-9', 'class': 'tr-arrow' }));
       board.appendChild(wg);
     }
@@ -248,36 +248,41 @@
   function addTrainEl(train) {
     var layer = byId('tr-train-layer');
     var g = svgEl('g', { 'class': 'tr-train ch-' + state.character + ' tk-' + train.kind });
-    g.appendChild(svgEl('rect', { x: -6, y: -11, width: 12, height: 22, rx: 5, 'class': 'tr-body' }));
-    g.appendChild(svgEl('rect', { x: -6, y: -2, width: 12, height: 4, rx: 2, 'class': 'tr-band' }));
+    g.appendChild(svgEl('image', { 'class': 'tr-sprite', preserveAspectRatio: 'xMidYMid meet' }));
     layer.appendChild(g);
     state.trainEls[train.id] = g;
     placeTrain(train, g);
   }
 
+  /* اسپرایت هر جهت از بازسازی منبع: پایین = train_، افقی = trainSide_،
+     بالا = trainUp_ (کاراکتر ۱) یا چرخش ۱۸۰ درجهٔ همان اسپرایت پایین (کاراکتر ۲).
+     انتساب: kind قطار (۱..۷) همان ایستگاه هم‌شماره است — عین منبع. */
+  function trainSpriteHref(dir, kind) {
+    var ch = state.character === 2 ? 2 : 1;
+    if (dir === 0) return 'img/trainSide_' + ch + '_' + kind + '.png';
+    if (dir === 2) return ch === 1 ? 'img/trainUp_1_' + kind + '.png' : 'img/train_' + ch + '_' + kind + '.png';
+    return 'img/train_' + ch + '_' + kind + '.png';
+  }
+
   function placeTrain(train, g) {
     var pos = C.trainPosition(train);
-    g.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ')');
-    var body = g.firstChild;
-    var band = body.nextSibling;
+    var flipUp = pos.dir === 2 && state.character === 2;
+    g.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ')' + (flipUp ? ' rotate(180)' : ''));
+    var sprite = g.firstChild;
+    var href = trainSpriteHref(pos.dir, train.kind);
+    if (sprite.getAttribute('href') !== href) {
+      sprite.setAttribute('href', href);
+    }
     if (pos.dir === 0) {
-      body.setAttribute('x', -11);
-      body.setAttribute('y', -6);
-      body.setAttribute('width', 22);
-      body.setAttribute('height', 12);
-      band.setAttribute('x', -11);
-      band.setAttribute('y', -2);
-      band.setAttribute('width', 22);
-      band.setAttribute('height', 4);
+      sprite.setAttribute('x', -20);
+      sprite.setAttribute('y', -18);
+      sprite.setAttribute('width', 40);
+      sprite.setAttribute('height', 36);
     } else {
-      body.setAttribute('x', -6);
-      body.setAttribute('y', -11);
-      body.setAttribute('width', 12);
-      body.setAttribute('height', 22);
-      band.setAttribute('x', -6);
-      band.setAttribute('y', -2);
-      band.setAttribute('width', 12);
-      band.setAttribute('height', 4);
+      sprite.setAttribute('x', -13);
+      sprite.setAttribute('y', -26);
+      sprite.setAttribute('width', 26);
+      sprite.setAttribute('height', 52);
     }
   }
 
@@ -350,6 +355,11 @@
     for (var i = 0; i < groups.length; i++) {
       var sw = state.session.switches[i];
       groups[i].setAttribute('data-state', String(sw.state));
+      var img = groups[i].querySelector('.tr-sw-img');
+      if (img) {
+        var href = sw.state ? 'img/switch5.png' : 'img/switch4.png';
+        if (img.getAttribute('href') !== href) img.setAttribute('href', href);
+      }
       if (sw.locked) {
         groups[i].classList.add('is-locked');
       } else {

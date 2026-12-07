@@ -380,8 +380,16 @@
 .tabs::-webkit-scrollbar { display: none; }
 @media (max-width: 640px) {
   .tabs {
-    mask-image: linear-gradient(to left, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
-    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    /* موج ۱.۲۷.۱۵۵ — تب‌های ماژول در موبایل دیگر از لبهٔ صفحه بیرون نمی‌زنند:
+       ابتدا جمع‌وجور می‌شوند (فونت و پدینگ کوچک‌تر) و اگر جا نشد، به‌جای اسکرول
+       افقی پنهان، به ردیف بعد می‌پیچند — «حالت جلسه» همیشه در دسترس است. */
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+  }
+  .tabs .tab {
+    padding: var(--sp-2) var(--sp-3);
+    font-size: var(--fs-sm);
+    gap: var(--sp-1);
   }
 }
 .tab {

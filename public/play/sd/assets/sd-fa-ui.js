@@ -500,6 +500,61 @@
     } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
   }
 
+  /* ---------- ۴-پ) حذف مکانیک «تمرین راهنماییشده» — دستور کارفرما (موج ۱.۲۷.۱۵۵) ----------
+     کودک ۶ تا ۱۰ سال دیگر با «🎓 تمرین راهنماییشده» و مودال «تمرین آزمایشی تمام شد!»
+     روبه‌رو نمی‌شود؛ شروع، مستقیم روی دور اصلی است (اصل «شروع مستقیم»):
+       (الف) در کارت آغاز (.card.intro) دکمهٔ تمرینِ راهنماییشده و پاراگراف
+             «بار اول است؟…» پنهان می‌شوند و دکمهٔ «شروع» به‌جای آن برجسته می‌شود؛
+       (ب) دفاع: اگر با هر مسیری کارت «تمرین آزمایشی تمام شد!» باز شد (کلیکِ
+             پیش از لود تزریق)، یک‌بار دکمهٔ اصلی‌اش فشار داده می‌شود تا کودک
+             در مودال گیر نکند و مستقیم به دور اصلی برسد.
+     فقط لایهٔ نمایش با نشانهٔ idempotent — هیچ باندل وندور دست نمی‌خورد. */
+  var PRACTICE_LABEL = 'تمرین راهنمایی';
+  var PRACTICE_HINT = 'بار اول است؟';
+  var PRACTICE_DONE_ANCHOR = 'تمرین آزمایشی تمام شد';
+
+  function hidePracticeFlow() {
+    try {
+      var btns = document.querySelectorAll('.card.intro button');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (b.getAttribute('data-sd-practice-dead') === '1') continue;
+        if (b.textContent && b.textContent.indexOf(PRACTICE_LABEL) !== -1) {
+          b.setAttribute('data-sd-practice-dead', '1');
+          b.style.display = 'none';
+          var row = b.closest('.row') || b.parentElement;
+          if (row) {
+            var rest = row.querySelectorAll('button.btn');
+            for (var j = 0; j < rest.length; j++) {
+              if (rest[j] !== b && rest[j].classList.contains('ghost')) {
+                rest[j].classList.remove('ghost');
+                rest[j].classList.add('primary');
+              }
+            }
+          }
+        }
+      }
+      var hints = document.querySelectorAll('.card.intro p.muted.small');
+      for (var k = 0; k < hints.length; k++) {
+        if (hints[k].getAttribute('data-sd-practice-dead') === '1') continue;
+        if (hints[k].textContent && hints[k].textContent.indexOf(PRACTICE_HINT) !== -1) {
+          hints[k].setAttribute('data-sd-practice-dead', '1');
+          hints[k].style.display = 'none';
+        }
+      }
+      var done = document.querySelectorAll('.card.result');
+      for (var d = 0; d < done.length; d++) {
+        var card = done[d];
+        if (card.getAttribute('data-sd-practice-pass') === '1') continue;
+        if (card.textContent && card.textContent.indexOf(PRACTICE_DONE_ANCHOR) !== -1) {
+          card.setAttribute('data-sd-practice-pass', '1');
+          var primary = card.querySelector('button.btn.primary, button.primary, button.btn');
+          if (primary) primary.click();
+        }
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
   var scheduled = false;
   function sweep(root) {
     if (scheduled) return;
@@ -510,6 +565,7 @@
       try { processElement(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
       try { hideDeadCards(); } catch (e) { /* نمایشی است */ }
       try { centerDonePages(); } catch (e) { /* نمایشی است */ }
+      try { hidePracticeFlow(); } catch (e) { /* نمایشی است */ }
     });
   }
 

@@ -20,15 +20,22 @@ const ENTRY_SIZE = PATH_HASH_SIZE + CONTENT_HASH_SIZE + TAIL_SIZE;
 const IGNORED_ASSET_FILES = new Set(['.assetsignore', '_redirects', '_headers']);
 
 function capnpText(value) {
+  /* موج ۱.۲۷.۱۵۵ — گریز از موجی‌بیک: بایت‌گردیِ UTF-8 هر کاراکتر چندبایتی (تمام متن‌های
+     فارسی و کلاس‌های regex نرمال‌سازی) را به کاراکتر Latin-1 دوباره-کدگذاری می‌کرد و در
+     موتور محلی regexهای /[أإآ]/ و /[۰-۹]/ و رشته‌های خام فارسیِ باندل می‌شکستند
+     (جست‌وجوی «آرمین» صفر می‌داد). حالا روی نقطه‌های کد می‌گردیم؛ نقطه‌های ≥۰x۸۰ عیناً
+     می‌مانند و fs هنگام نوشتن capnp آن‌ها را UTF-8 درست می‌نویسد — کاراکتر همان کاراکتر.
+     گریزهای کنترلی فقط برای بایت‌های ASCII معنا دارند و همان‌جا باقی‌اند. */
   let out = '"';
-  for (const byte of Buffer.from(value, 'utf8')) {
-    if (byte === 0x22) out += '\\"';
-    else if (byte === 0x5c) out += '\\\\';
-    else if (byte === 0x0a) out += '\\n';
-    else if (byte === 0x0d) out += '\\r';
-    else if (byte === 0x09) out += '\\t';
-    else if (byte < 0x20 || byte === 0x7f) out += `\\x${byte.toString(16).padStart(2, '0')}`;
-    else out += String.fromCharCode(byte);
+  for (const ch of String(value ?? '')) {
+    const cp = ch.codePointAt(0);
+    if (cp === 0x22) out += '\\"';
+    else if (cp === 0x5c) out += '\\\\';
+    else if (cp === 0x0a) out += '\\n';
+    else if (cp === 0x0d) out += '\\r';
+    else if (cp === 0x09) out += '\\t';
+    else if (cp < 0x20 || cp === 0x7f) out += `\\x${cp.toString(16).padStart(2, '0')}`;
+    else out += ch;
   }
   return `${out}"`;
 }
