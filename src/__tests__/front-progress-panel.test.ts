@@ -655,8 +655,8 @@ const ROOT = join(__dirname, '../..');
 const profileSrc = readFileSync(join(ROOT, 'public/assets/js/views/student-profile.js'), 'utf8');
 
 describe('جایگیری دو کارت تحلیلی در renderSessionsSegment (سند الف-۱ و §۱.۱)', () => {
-  it('ترتیب فرزندان: arcadeBox → recBox → progressBox → جداکنندهٔ «تمرین‌های درمانی»', () => {
-    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی این پرونده'\)/);
+  it('ترتیب فرزندان کارت «بازی‌های تعاملی»: arcadeBox → recBox → progressBox → جداکنندهٔ «تمرین‌های درمانی سابقه» (تفکیک دو فلو — موج ۱.۲۷.۱۵۱)', () => {
+    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی سابقهٔ این پرونده'\)/);
   });
 
   it('مونتاژ با ایمپورت پویا: renderRecommendationCard + renderProgressPanel با childName', () => {

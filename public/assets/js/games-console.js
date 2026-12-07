@@ -417,6 +417,16 @@ function arcadeLinkModal(out, resolved) {
       urlInput,
       el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } }, copyBtn));
   });
+  /* متن پیام بات برای خانواده — سه‌بخشی: آماده بودن لینک، نشانی هر فعالیت، مهلت اعتبار */
+  function collectLinkText() {
+    const lines = [
+      `لینک تمرین مستقل ${resolved.childName || 'دانش‌آموز'} آماده است.`,
+      'لینک هر فعالیت:',
+      ...seq.map((addr, i) => `تمرین ${fa(i + 1)} — ${addr.url}`)
+    ];
+    if (out?.expires_at) lines.push(`لینک‌ها تا ${formatJalaliDateTime(out.expires_at)} اعتبار دارند.`);
+    return lines.join('\n');
+  }
   openModal({
     title: `لینک خانه — ${resolved.childName ?? ''}`,
     wide: true,
@@ -424,6 +434,27 @@ function arcadeLinkModal(out, resolved) {
       el('p', { class: 'hint-text' }, 'این نشانی‌ها را فقط با خانوادهٔ همین دانش‌آموز در میان بگذارید؛ اعتبار هر لینک حدود ۲ ساعت است و پس از انقضا از همین مسیر لینک تازه بسازید.'),
       ...(rows.length ? rows : [el('p', { class: 'cell-sub' }, 'لینکی صادر نشد — دوباره تلاش کنید.')])),
     actions: [
+      (close) =>
+        el(
+          'button',
+          {
+            class: 'btn btn--primary',
+            type: 'button',
+            disabled: !resolved.childId,
+            title: resolved.childId ? null : 'ابتدا دانش‌آموز را انتخاب کنید',
+            onclick: (e) => lockBtn(e.currentTarget, async () => {
+              try {
+                await api.post('/api/notifications/family-report', { student_id: resolved.childId, text: collectLinkText() });
+                toast('پیام برای خانواده ارسال شد', 'success');
+                close();
+              } catch (err) {
+                toastError(err);
+              }
+            })
+          },
+          icon('send', 15),
+          'ارسال به والد از طریق بات'
+        ),
       (close) => el('button', { class: 'btn btn--primary', type: 'button', onclick: close }, 'پایان')
     ]
   });

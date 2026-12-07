@@ -524,16 +524,19 @@ export async function renderStudentProfile(container, ctx) {
     box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
       sessBox,
       el('div', { class: 'card' },
-        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'تمرین‌ها')),
+        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'تکلیف تمرین')),
         el('div', { class: 'card__body' },
-          exBox,
-          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'فعالیت‌های مستقل'),
+          exBox)),
+      el('div', { class: 'card' },
+        el('div', { class: 'card__head' }, el('div', { class: 'card__title' }, 'بازی‌های تعاملی')),
+        el('div', { class: 'card__body' },
+          el('p', { class: 'cell-sub', style: { margin: '0 0 var(--sp-3)' } },
+            'لینک‌های خانه، نشست‌ها و نتایج بازی‌ها — ارسال بازی از حالت جلسهٔ ماژول بازی‌های تعاملی انجام می‌شود.'),
           arcadeBox,
           recBox,
           progressBox,
-          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی این پرونده'),
-          gamesBox)
-      )));
+          el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی سابقهٔ این پرونده'),
+          gamesBox))));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
     renderArcadeTabContent(arcadeBox);

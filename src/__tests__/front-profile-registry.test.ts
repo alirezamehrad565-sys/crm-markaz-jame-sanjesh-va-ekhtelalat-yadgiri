@@ -63,10 +63,12 @@ describe('قرارداد اسکلت پرونده در student-profile.js (۱.۲�
     }
   });
 
-  it('بازی‌ها دیگر تب مستقل نیست — به تب جلسات و تمرین‌ها نگاشت می‌شود', () => {
+  it('بازی‌ها دیگر تب مستقل نیست — به تب جلسات و تمرین‌ها نگاشت می‌شود؛ دو فلو تفکیک‌شده (موج ۱.۲۷.۱۵۱)', () => {
     expect(view).toContain('games: \'sessions\'');
     expect(view).toContain("renderGamesTabContent(gamesBox)");
-    expect(view).toContain("'تمرین‌ها'");
+    expect(view).toContain("'تکلیف تمرین'");
+    expect(view).toContain("'بازی‌های تعاملی'");
+    expect(view).not.toContain("card__title' }, 'تمرین‌ها'");
   });
 
   it('chunk داینامیک بازی‌ها و روایت عیناً حفظ شده (خارج از chunk پروفایل)', () => {
