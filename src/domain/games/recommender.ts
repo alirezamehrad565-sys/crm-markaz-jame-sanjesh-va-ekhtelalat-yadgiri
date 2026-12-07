@@ -14,7 +14,7 @@
 
 import { primaryMetricOf, SLUG_GROUP, type ProgressRow } from './progress';
 
-export const RECOMMENDER_VERSION = '19.0.0';
+export const RECOMMENDER_VERSION = '19.1.0';
 
 export const RECOMMENDER_DISCLAIMER_FA = 'پیشنهاد سامانه است؛ انتخاب نهایی با درمانگر.';
 
@@ -218,6 +218,19 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'sd-swipePattern-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
   { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 }
 ];
+
+/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند
+ * (§۴-۹ بساط بازار فقط حذف؛ §۵-۲ تکلیف دوگانه → ضربهٔ دوطرفه؛ §۵-۶ تندخوانی → شکار واژه).
+ * جانشین‌ها جایگزین کدشده نیستند — هم‌گروهِ همان قاعدهٔ امتیازدهی طبیعتاً جای آن‌ها می‌نشینند
+ * (tapSeq/fluency خودشان در همین کاتالوگ رتبه می‌گیرند). برای ۸+ هیچ چیز عوض نمی‌شود.
+ * این فهرست با UNSUITABLE_UNDER8 در rehacom.js هم‌ارز است — آزمون پاریتی می‌بندد. */
+export const CHILD_LAYOUT_MAX_AGE = 7;
+
+export const CHILD_LAYOUT_UNDER8_EXCLUDES: ReadonlySet<string> = new Set(['sd-resources-fa', 'sd-dualTask-fa', 'sd-reading-fa']);
+
+export function isChildLayoutAge(ageYears: number | null): boolean {
+  return Number.isInteger(ageYears) && (ageYears as number) <= CHILD_LAYOUT_MAX_AGE;
+}
 
 /* باند مرجع نرمال‌سازی سنجهٔ اصلی به ۰-۱ — فقط برای سنجه‌های با کمتر از دو اجرای ثبت‌شده
  * (بدون روند خودِ کودک) مبنای «ضعف نسبی» می‌ماند.
@@ -545,9 +558,11 @@ function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, s
 
 function scoreCatalog(ctx: RunContext, ageYears: number | null): Scored[] {
   const scored: Scored[] = [];
+  const childLayout = isChildLayoutAge(ageYears);
   for (let i = 0; i < RECO_CATALOG.length; i++) {
     const entry = RECO_CATALOG[i];
     if (ctx.freshExcluded.has(entry.ref)) continue;
+    if (childLayout && CHILD_LAYOUT_UNDER8_EXCLUDES.has(entry.ref)) continue;
     if (!ageFits(entry.ages, ageYears)) continue;
     let score = 0;
     const focusTitle = ctx.focusTitlesByGroup.get(entry.group) ?? null;

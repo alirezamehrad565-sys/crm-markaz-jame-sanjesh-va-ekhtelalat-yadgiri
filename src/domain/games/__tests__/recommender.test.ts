@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   BAND_RECIPE,
+  CHILD_LAYOUT_UNDER8_EXCLUDES,
   FOCUS_GROUP_MAP,
   FOCUS_TITLES_FA,
   GROUP_TITLES_FA,
@@ -280,6 +281,63 @@ describe('توصیه‌گر — نگاشت هدف پرونده', () => {
     const groupIds = Object.keys(GROUP_TITLES_FA);
     for (const g of Object.values(FOCUS_GROUP_MAP)) {
       expect(groupIds).toContain(g);
+    }
+  });
+});
+
+describe('توصیه‌گر — موج ۱.۲۷.۱۵۸ CL-6: چیدمان کودک ≤۷ بدون سه تمرین نامناسب (§۴-۹/§۵-۲/§۵-۶ سند نقد)', () => {
+  const attentionRows = () => [
+    row('alertness-fa', '2026-01-01T08:00:00.000Z'),
+    row('alertness-fa', '2026-01-02T08:00:00.000Z')
+  ];
+
+  it('کودک ۶ ساله با هدف دیداری‌حرکتی: تکلیف دوگانه نمی‌آید و ضربهٔ دوطرفهٔ هم‌گروه جای آن می‌نشیند؛ برای ۸ ساله تکلیف دوگانه می‌ماند', () => {
+    const input = { ageYears: 6, band: 'band7_12', focusKeys: ['perception_visomotor'], arcadeRows: attentionRows(), prescriptions: [] };
+    const child = recommendGames(input);
+    expect(refsOf(child)).not.toContain('sd-dualTask-fa');
+    expect(refsOf(child)).toContain('sd-tapSeq-fa');
+    const grown = recommendGames({ ...input, ageYears: 8 });
+    expect(refsOf(grown)).toContain('sd-dualTask-fa');
+  });
+
+  it('کودک ۶ ساله با هدف خواندن: تندخوانی نمی‌آید و شکار واژه جای آن می‌نشیند؛ برای ۸ ساله تندخوانی می‌ماند', () => {
+    const input = { ageYears: 6, band: 'band7_12', focusKeys: ['reading'], arcadeRows: attentionRows(), prescriptions: [] };
+    const child = recommendGames(input);
+    expect(refsOf(child)).not.toContain('sd-reading-fa');
+    expect(refsOf(child)).toContain('sd-fluency-fa');
+    const grown = recommendGames({ ...input, ageYears: 8 });
+    expect(refsOf(grown)).toContain('sd-reading-fa');
+  });
+
+  it('کودک ۶ ساله با ضعف روندی کارکردهای اجرایی: بساط بازار فقط حذف می‌شود و هیچ جانشین ساختگی نمی‌آید؛ برای ۸ ساله در فهرست تمرین می‌آید', () => {
+    const input = {
+      ageYears: 8,
+      band: 'band7_12',
+      focusKeys: ['ef_planning'],
+      arcadeRows: [
+        row('sd-path-fa', '2026-01-01T08:00:00.000Z', { score_raw: 900 }),
+        row('sd-path-fa', '2026-01-02T08:00:00.000Z', { score_raw: 300 })
+      ],
+      prescriptions: []
+    };
+    const grown = recommendGames(input);
+    expect(refsOf(grown)).toContain('sd-resources-fa');
+    const child = recommendGames({ ...input, ageYears: 6 });
+    expect(refsOf(child)).not.toContain('sd-resources-fa');
+    expect(refsOf(child)).not.toContain('sd-dualTask-fa');
+    expect(refsOf(child)).not.toContain('sd-reading-fa');
+    expect(child.session_recipe.every((i) => !CHILD_LAYOUT_UNDER8_EXCLUDES.has(i.ref))).toBe(true);
+    expect(child.practice_items.every((i) => !CHILD_LAYOUT_UNDER8_EXCLUDES.has(i.ref))).toBe(true);
+  });
+
+  it('دستور جلسهٔ بی‌دادهٔ باندی (BAND_RECIPE) با گیت چیدمان کودک بی‌برخورد است — هیچ ردیف نامناسبی ندارد', () => {
+    for (const band of ['band4_6', 'band7_12', 'band13_15', 'all']) {
+      for (const ageYears of [6, 7, 8, null]) {
+        const set = recommendGames({ ageYears, band, focusKeys: [], arcadeRows: [], prescriptions: [] });
+        for (const item of set.session_recipe) {
+          expect(CHILD_LAYOUT_UNDER8_EXCLUDES.has(item.ref)).toBe(false);
+        }
+      }
     }
   });
 });

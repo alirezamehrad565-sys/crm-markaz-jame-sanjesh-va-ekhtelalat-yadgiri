@@ -346,7 +346,7 @@
     if (state.phase === "waiting") {
       clearTimers();
       state.phase = "retry";
-      setNote("هنوز روشن نشده بود؛ این دور دوباره می‌شود");
+      setNote("هنوز روشن نشده بود؛ این چراغ دوباره روشن می‌شود");
       state.nextTimer = window.setTimeout(function () {
         setNote("");
         startTrial();

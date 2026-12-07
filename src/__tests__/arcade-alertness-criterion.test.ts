@@ -269,4 +269,17 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
   });
+
+  test('موج ۱.۲۷.۱۵۸ CL-7 (§۲-۱ سند نقد پلهٔ کودک): لمس پیش‌سیگنال بازخورد آرام «هنوز روشن نشده بود» است، نه حذف — شمارندهٔ آزمون و حذف جلو نمی‌رود و همان آزمون از نو اجرا می‌شود', () => {
+    const retryBranch = alertnessJs.slice(alertnessJs.indexOf('function onStageTap'), alertnessJs.indexOf('function trialDone'));
+    expect(retryBranch).toContain('setNote("هنوز روشن نشده بود؛ این چراغ دوباره روشن می‌شود")');
+    expect(retryBranch).toContain('startTrial()');
+    expect(retryBranch).not.toContain('omissions');
+    expect(retryBranch).not.toContain('state.trial += 1');
+    expect(retryBranch).not.toMatch(/خطا|اشتباه|مردود|ناگذر/);
+    expect(alertnessJs).not.toContain('این دور دوباره می‌شود');
+    /* قرارداد نتیجه در همین موج دست‌نخورده مانده: هیچ سنجهٔ زودزنی تازه‌ای به پل نتایج اضافه نشد */
+    expect(alertnessJs).not.toContain('srt_early');
+    expect(alertnessJs).not.toContain('early_press');
+  });
 });

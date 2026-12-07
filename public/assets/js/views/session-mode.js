@@ -4,9 +4,10 @@ import {
   el, icon, toast, toastError, lockBtn, confirmModal, openModal,
   emptyState, errorState, skeletonState
 } from '../ui.js';
-import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf, latestPackageOf } from '../rehacom.js';
+import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf, ageLayoutOf, childLayoutAgeOf, unsuitableUnder8EntryOf, latestPackageOf } from '../rehacom.js';
 import { fetchAllStudents } from '../student-fetch.js';
 import { arcadeLineOf } from '../arcade-lines.js';
+import { capMinutesOf, childAgeUrlOf } from '../session-child-plan.js';
 
 const DRAFT_KEY = 'gmk_session_draft';
 const LIVE_KEY = 'gmk_session_live';
@@ -335,7 +336,7 @@ function sameOriginPathOf(rawUrl) {
   return m ? (m[1] || '/') : rawUrl;
 }
 
-function frameSrcFor(seq, token, index) {
+function frameSrcFor(seq, token, index, age = null) {
   const entry = Array.isArray(seq) ? seq[index] : null;
   let src = '';
   if (typeof entry === 'string' && entry) src = sameOriginPathOf(entry);
@@ -343,7 +344,17 @@ function frameSrcFor(seq, token, index) {
   else if (token) return `/m/${token}`;
   else return '';
   if (src.includes('/arcade/') && !src.includes('embed=')) src += `${src.includes('?') ? '&' : '?'}embed=1&theme=dark`;
-  return src;
+  return childAgeUrlOf(src, age);
+}
+
+function activityMinutesOf(item) {
+  if (!item || typeof item !== 'object' || normalizeType(item.type) !== 'arcade') return null;
+  const ref = typeof item.ref === 'string' ? item.ref : '';
+  const g = ARCADE_GAMES.find((x) => x && x.slug === ref);
+  const raw = g && g.minutes ? g.minutes : ARCADE_FALLBACK[ref]?.minutes;
+  const arr = Array.isArray(raw) ? raw : (raw && Number.isInteger(raw.min) && Number.isInteger(raw.max) ? [raw.min, raw.max] : null);
+  if (!arr || arr.length !== 2 || !Number.isFinite(arr[0]) || !Number.isFinite(arr[1])) return null;
+  return [arr[0], arr[1]];
 }
 
 function rangeLabel(range) {
@@ -894,10 +905,13 @@ function openAddModal(slotKey, onChange) {
       }));
       return;
     }
-    list.replaceChildren(...pool.map((a) => el('div', { class: 'gmk-sess__pickrow' },
+    list.replaceChildren(...pool.map((a) => {
+      const ageFact = unsuitableUnder8EntryOf(a.ref);
+      return el('div', { class: 'gmk-sess__pickrow' },
       el('b', {}, a.title),
       el('span', { class: `gmk-chip ${a.domain?.cls ?? ''}` },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), a.domain?.title ?? 'عمومی'),
+      ageFact ? el('span', { class: 'gmk-fact gmk-fact--age8', title: ageFact.title }, ageFact.chip) : null,
       el('span', { class: 'gmk-fact' }, rangeLabel(a.ages)),
       a.minutes ? el('span', { class: 'gmk-fact' }, minutesLabel(a.minutes)) : null,
       el('button', {
@@ -916,7 +930,8 @@ function openAddModal(slotKey, onChange) {
           if (state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) shell.close();
           else paint();
         })
-      }, icon('plus', 14), 'افزودن'))));
+      }, icon('plus', 14), 'افزودن'));
+    }));
   }
   paint();
   const shell = openModal({ title: `افزودن به ${SLOT_LABELS[slotKey]}`, body: el('div', {}, select, list) });
@@ -999,8 +1014,8 @@ function resolveSuggestRow(row, acts, taken) {
   return acts.find((a) => a.type === 'pkg' && a.status === 'published' && a.kinds.includes(row.ref) && !taken.has(a)) ?? null;
 }
 
-function suggestQueueFor(bandId, activities) {
-  const rows = pathwaySuggestOf(bandId);
+function suggestQueueFor(bandId, activities, childAge) {
+  const rows = ageLayoutOf(pathwaySuggestOf(bandId), childLayoutAgeOf(childAge, bandId));
   const acts = Array.isArray(activities) ? activities : [];
   const taken = new Set();
   const queue = [];
@@ -1022,7 +1037,7 @@ function suggestQueueFor(bandId, activities) {
 
 function applySuggest(band) {
   const acts = activitiesOf(state.catalog);
-  const { queue, missing } = suggestQueueFor(band.id, acts);
+  const { queue, missing } = suggestQueueFor(band.id, acts, childAgeOf());
   for (const key of SLOT_ORDER) state.slots[key] = [];
   const byKey = new Map(acts.map((a) => [`${a.type}:${a.ref}`, a]));
   for (const it of queue) {
@@ -1072,9 +1087,10 @@ function familyItemTitleOf(entry) {
 }
 
 function familySeqPayloadOf(live) {
+  const age = childAgeOf();
   const items = (Array.isArray(live.seq) ? live.seq : []).map((entry) => ({
     n: familyItemTitleOf(entry),
-    u: sameOriginPathOf(typeof entry === 'string' ? entry : String(entry?.url || ''))
+    u: childAgeUrlOf(sameOriginPathOf(typeof entry === 'string' ? entry : String(entry?.url || '')), age)
   }));
   return JSON.stringify({ v: 1, items });
 }
@@ -1357,10 +1373,20 @@ function frameLoadWatchOf(stage, frame, src) {
   };
 }
 
+function attachCapAdvance(container, live, idx, minutes) {
+  if (!Number.isInteger(minutes) || minutes <= 0) return () => {};
+  if (idx + 1 >= live.items.length) return () => {};
+  const timer = setTimeout(() => {
+    if (state.live !== live || live.index !== idx || !container.isConnected) return;
+    renderRun(container, idx + 1);
+  }, minutes * 60000);
+  return () => clearTimeout(timer);
+}
+
 function renderGameStep(container, live, idx) {
   const total = live.items.length;
   const titleOf = (i) => live.items[i]?.title || live.items[i]?.ref || '';
-  const src = frameSrcFor(live.seq, live.token, idx);
+  const src = frameSrcFor(live.seq, live.token, idx, childAgeOf());
   const frame = el('iframe', {
     class: 'gmk-sess__frame',
     src,
@@ -1381,10 +1407,12 @@ function renderGameStep(container, live, idx) {
   const stopLoad = frameLoadWatchOf(stage, frame, src);
   const stopMessages = attachSeqMessages(container, live, idx, nextBtn);
   const stopExpiry = attachExpiryWatch(container, live, idx);
+  const stopCap = attachCapAdvance(container, live, idx, capMinutesOf(childAgeOf(), activityMinutesOf(live.items[idx]), normalizeSlot(live.items[idx]?.slot)));
   runTeardown = () => {
     stopLoad();
     stopMessages();
     stopExpiry();
+    stopCap();
   };
 }
 
@@ -1472,7 +1500,7 @@ function showExpired(container, live) {
   const root = el('div', { class: 'gmk-sess gmk-sess--fs' },
     el('iframe', {
       class: 'gmk-sess__frame',
-      src: frameSrcFor(live.seq, live.token, live.index ?? 0),
+      src: frameSrcFor(live.seq, live.token, live.index ?? 0, childAgeOf()),
       title: 'فعالیت جلسه',
       allow: 'fullscreen; autoplay'
     }),
@@ -1676,5 +1704,6 @@ export async function renderSessionMode(container, opts = {}) {
 
 export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT };
 export { ageYearsOf, bandOfAge };
+export { capMinutesOf, childAgeUrlOf, activityMinutesOf };
 export { sameOriginPathOf };
 export { runPlanOf };

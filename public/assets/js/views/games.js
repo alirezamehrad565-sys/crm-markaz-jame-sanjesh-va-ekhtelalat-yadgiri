@@ -22,6 +22,7 @@ import {
   pkgMatchesKind,
   pathwaySuggestOf,
   ageFitsBand,
+  unsuitableUnder8EntryOf,
   MIND_TARGETS,
   mindOfSd,
   mindOfKind,
@@ -527,7 +528,9 @@ function mindChipsOf(ids, cls) {
     rows.map((t) => el('span', { class: 'gmk-mind-chip', title: t.desc }, t.title)));
 }
 
-function mindBarEl(onFilter) {
+/* موج ۱.۲۷.۱۵۸ — سلکت «هدف تمرین» از نوار جداگانهٔ gmk-mindbar به کارت فیلتر واحد منتقل شد؛
+   aria-label، title، گزینه‌ها و رفتار پایداری بایت‌به‌بیت همان است — فقط ظرف میزبان و برچسب دیدنی تازه شده. */
+function mindSelectEl(onFilter) {
   const sel = el('select', {
     class: 'select', 'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی',
     title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان بر پایهٔ هدف شناختی فیلتر می‌شوند'
@@ -536,9 +539,7 @@ function mindBarEl(onFilter) {
     ...MIND_TARGETS.map((t) => el('option', { value: t.id }, t.title)));
   sel.addEventListener('change', () => { mindState.target = sel.value; mindPersist(); onFilter(); });
   if (mindState.target) sel.value = mindState.target;
-  return el('div', { class: 'gmk-mindbar', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی تمرین‌ها)' },
-    el('span', { class: 'gmk-mindbar__label' }, icon('brain', 15), 'هدف تمرین'),
-    sel);
+  return sel;
 }
 
 function mindPasses(ids) {
@@ -568,6 +569,7 @@ function sdMinutesText(minutes) {
 function sdCard(ex, goSession) {
   const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
   const group = REHACOM_GROUP_BY_ID[ex.group] ?? REHACOM_GROUP_BY_ID.general;
+  const ageFact = unsuitableUnder8EntryOf(ex.id);
   return el('div', { class: 'card gmk-card gmk-sd-card', 'data-sd-ex': ex.id, 'data-sd-group': ex.group },
     el('div', { class: 'gmk-card__head' },
       el('span', { class: 'gmk-sd-card__fig', 'aria-hidden': 'true' }, sdSvgNode(ex.svg)),
@@ -581,8 +583,11 @@ function sdCard(ex, goSession) {
       el('span', { class: `gmk-chip ${group.cls || 'gmk-chip--d1'}`, title: group.desc },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), group.title),
       /* ages:null — مرز سنی تمرین‌های باشگاه باز است؛ باند سنی بانک روی باشگاه اثری ندارد (spec §۱-بند ۸، §۲.۴)
-         و همین چیپِ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ آن رفتار است */
-      el('span', { class: 'gmk-fact' }, icon('student', 12), 'همهٔ سنین'),
+         و همین چیپِ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ آن رفتار است؛
+         موج ۱.۲۷.۱۵۸ CL-6: سه تمرین نامناسب ۶-۷ سال به‌جایش نشان صادقانهٔ «از ۸ سالگی» می‌گیرند */
+      ageFact
+        ? el('span', { class: 'gmk-fact gmk-fact--age8', title: ageFact.title }, icon('student', 12), ageFact.chip)
+        : el('span', { class: 'gmk-fact' }, icon('student', 12), 'همهٔ سنین'),
       el('span', { class: 'gmk-fact' }, icon('clock', 12), sdMinutesText(ex.minutes))
     ),
     el('div', { class: 'gmk-card__actions' },
@@ -610,16 +615,17 @@ function sdCard(ex, goSession) {
   );
 }
 
-/* مودال جزئیات تمرین باشگاه ذهن — مرز سنی باز است و تمرین برای همهٔ سن‌ها عرضه می‌شود */
+/* مودال جزئیات تمرین باشگاه ذهن — مرز سنی باز است؛ سه تمرین نامناسب ۶-۷ سال با نشان صادقانه عرضه می‌شوند (موج ۱.۲۷.۱۵۸ CL-6) */
 function openSdDetails(ex, goSession) {
   const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
   const group = REHACOM_GROUP_BY_ID[ex.group] ?? REHACOM_GROUP_BY_ID.general;
+  const ageFact = unsuitableUnder8EntryOf(ex.id);
   const body = el('div', {},
     el('div', { class: 'gmk-detail__grid' },
       ...detailRow('گروه علمی', group.title),
       ...detailRow('حوزهٔ تمرین', dom.title),
       ...detailRow('توضیح', group.desc),
-      ...detailRow('گروه سنی', 'همهٔ سنین')
+      ...detailRow('گروه سنی', ageFact ? `${ageFact.chip} — ${ageFact.title}` : 'همهٔ سنین')
     ),
     mindDetailsSection(mindOfSd(ex.id))
   );
@@ -731,14 +737,19 @@ function sdClubSection(state, onFilter, goSession) {
   ];
 }
 
-function pkgToolbar(state, ageBarEl, onFilter) {
+/* موج ۱.۲۷.۱۵۸ — ری‌ورک فیلتر کاتالوگ به فرمان کارفرما («اون فیلتر تمرین بالای صفحه رو ریورک کن»):
+   دو نوار جدا و ناهماهنگ قدیمی (pkgToolbar + نوار gmk-mindbar) در یک کارت واحد gmk-filterbar سه‌ردیفی ادغام شدند —
+   ردیف ۱ جست‌وجو + شمارش بانک، ردیف ۲ دو سلکت برچسب‌دار «گروه علمی» و «هدف تمرین»، ردیف ۳ چیپ‌های باند سنی.
+   منطق پالایش، کلیدهای localStorage و aria-labelهای دقیق بایت‌به‌بیت همان است — فقط ساختار DOM و برچسب‌ها تازه شده.
+   هوک‌های آزمون حفظ‌شده: class 'gmk-toolbar' روی ردیف جست‌وجو، 'data-count' روی شمارش، 'data-sd-count' در باشگاه. */
+function pkgFilterbar(state, ageBarEl, onFilter) {
   const search = el('input', {
     class: 'input', type: 'search', placeholder: 'جست‌وجوی تمرین…',
     'aria-label': 'جست‌وجوی تمرین‌ها', autocomplete: 'off'
   });
   search.addEventListener('input', () => { state.q = search.value.trim(); onFilter(); });
 
-  /* سلکت گروه REHACOM — اهرم مشترک بانک + باشگاه در نوار واحد (spec §۱-بند ۸، D2/D3):
+  /* سلکت گروه REHACOM — اهرم مشترک بانک + باشگاه (spec §۱-بند ۸، D2/D3):
      فهرست گزینه‌ها ثابت و کامل ۱۰ گروه است (نه دینامیک از ردیف‌های موجود) تا واژگان پایدار بماند. */
   const groupSel = el('select', {
     class: 'select', 'aria-label': 'فیلتر گروه علمی مرکز',
@@ -751,12 +762,21 @@ function pkgToolbar(state, ageBarEl, onFilter) {
   const count = el('span', { class: 'gmk-toolbar__count', 'data-count': '', 'aria-live': 'polite' }, '');
 
   return {
-    root: el('div', { class: 'gmk-toolbar' },
-      el('div', { class: 'gmk-toolbar__search' }, search),
-      el('div', { class: 'gmk-toolbar__filters' }, groupSel),
-      ageBarEl,
-      count
-    ),
+    root: el('section', { class: 'card gmk-filterbar', role: 'group', 'aria-label': 'فیلتر کاتالوگ تمرین‌ها و باشگاه ذهن' },
+      /* ردیف ۱ — جست‌وجو + شمارش بانک؛ ظرف gmk-toolbar هوک آزمون است و با پوستهٔ کارت هم‌ریخته می‌شود */
+      el('div', { class: 'gmk-toolbar' },
+        el('div', { class: 'gmk-filterbar__search' }, search),
+        count),
+      /* ردیف ۲ — دو سلکت برچسب‌دار؛ امروز سلکت‌ها بی‌برچسب فقط aria-label داشتند */
+      el('div', { class: 'gmk-filterbar__fields' },
+        el('div', { class: 'gmk-filterbar__field' },
+          el('span', { class: 'gmk-filterbar__label' }, icon('layers', 15), 'گروه علمی'),
+          groupSel),
+        el('div', { class: 'gmk-filterbar__field', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی تمرین‌ها)' },
+          el('span', { class: 'gmk-filterbar__label' }, icon('brain', 15), 'هدف تمرین'),
+          mindSelectEl(onFilter))),
+      /* ردیف ۳ — چیپ‌های باند سنی (همان ageBandBar؛ فقط بانک را فیلتر می‌کند) */
+      ageBarEl),
     setCount: (shown, total) => {
       count.textContent = shown === total ? `${fa(total)} تمرین بانک` : `${fa(shown)} از ${fa(total)} تمرین بانک`;
     }
@@ -904,7 +924,7 @@ async function renderPackagesTab(container, goSession) {
     ...ARCADE_GAMES.filter((g) => !g.slug.startsWith('sd-') && !g.retired).map((g) => ({ kind: 'arcade', game: g }))
   ];
   const ageBar = ageBandBar(state, apply);
-  const toolbar = pkgToolbar(state, ageBar, apply);
+  const toolbar = pkgFilterbar(state, ageBar, apply);
   const bandToggleWrap = el('div', { class: 'gmk-outband__wrap' });
   const pathWrap = el('div', {});
   const listWrap = el('div', {});
@@ -1064,8 +1084,8 @@ async function renderPackagesTab(container, goSession) {
   }
 
   const sdWrap = el('div', { class: 'gmk-sd' });
-  const mindBar = mindBarEl(apply);
-  container.replaceChildren(pathWrap, toolbar.root, mindBar, bandToggleWrap, sdWrap, listWrap);
+  /* موج ۱.۲۷.۱۵۸ — نوار mindBar جدا حذف شد؛ کارت فیلتر واحد (toolbar.root) هر سه ردیف را در خود دارد */
+  container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, sdWrap, listWrap);
   apply();
 }
 

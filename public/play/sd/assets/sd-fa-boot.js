@@ -84,6 +84,25 @@
   } catch (e) {
     /* نشانی دست‌نیافتنی؛ پنهان‌سازی نمایشی مسیر را می‌بندد */
   }
+  /* موج ۱.۲۷.۱۵۸ — بافت سنِ پل برای «پین سطح شروع» و لایهٔ کودک (CL-1/CL-2 سند نقد پلهٔ کودک):
+     نشست درمانگر و پاکت خانواده در session-mode.js پارامتر age=<سال کودک> را به نشانی
+     فعالیت‌های بازی می‌افزایند و sd-redirect.js همان را به این SPA عبور می‌دهد. اینجا
+     (پیش از بوت وندور) مقدار فقط-صحیح خوانده و در کلید فضای‌نام خودمان با مُهر زمانی
+     نوشته می‌شود — هرگز در پروفایل وندور (data وندور دست‌نخورده می‌ماند؛ sd-fa-ui.js
+     بخش ۵ همین کلید را برای پین سطح شروع می‌خواند). نبودِ age یا مقدار نامعتبر،
+     نشانهٔ کهنه را پاک می‌کند تا پین به بازدید بی‌سنِ بعدی نچسبد. */
+  try {
+    var AGE_KEY = 'sd-fa-child-age';
+    var ageRaw = new URL(window.location.href).searchParams.get('age');
+    var ageNum = ageRaw === null ? NaN : Number(ageRaw);
+    if (Number.isInteger(ageNum) && ageNum >= 1 && ageNum <= 120) {
+      localStorage.setItem(AGE_KEY, JSON.stringify({ age: ageNum, at: Date.now() }));
+    } else {
+      localStorage.removeItem(AGE_KEY);
+    }
+  } catch (e) {
+    /* حافظه در دسترس نیست؛ این بازدید بی‌سن می‌ماند و پین اعمال نمی‌شود */
+  }
   /* موج LANG-PURGE (حذف ۲۳ chunk زبان غیرفارسی) — دو گارد کمربند-بند روی لایهٔ خود ما:
      سازوکار زبان وندور (گریپ nav-U_AgdbEb.js و main-BnTAkUv1.js): بوت main
      «i.fresh && F(?lang) ? ?lang : Me()» را بارگذاری می‌کند که Me() = «پروفایل

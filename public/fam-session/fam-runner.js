@@ -1,3 +1,5 @@
+import { capMinutesOf, childAgeOfUrl } from '../assets/js/session-child-plan.js';
+
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const MAX_ITEMS = 4;
 const LOAD_TIMEOUT_MS = 10000;
@@ -14,6 +16,9 @@ export const END_LABEL = 'پایان';
 export const RESTART_LABEL = 'بازگشت به آغاز';
 export const RETRY_LABEL = 'تلاش دوباره';
 export const SKIP_LABEL = 'فعالیت بعدی';
+export const CAP_PAUSE_TITLE = 'مکث آرام';
+export const CAP_PAUSE_MESSAGE = 'این بازی همین‌جا آرام تمام می‌شود؛ بازی بعدی خودش باز می‌شود.';
+export const CAP_PAUSE_MS = 30000;
 
 export function faDigits(value) {
   return String(value ?? '').replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
@@ -124,7 +129,7 @@ export function frameSrcForItem(u) {
   return withEmbedParams(src);
 }
 
-const state = { seq: null, index: 0, view: 'idle', ready: false, loadDone: false, loadTimer: 0, root: null, railBtn: null };
+const state = { seq: null, index: 0, view: 'idle', ready: false, loadDone: false, loadTimer: 0, capTimer: 0, root: null, railBtn: null };
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -145,6 +150,10 @@ function clearWatchdog() {
   if (state.loadTimer) {
     clearTimeout(state.loadTimer);
     state.loadTimer = 0;
+  }
+  if (state.capTimer) {
+    clearTimeout(state.capTimer);
+    state.capTimer = 0;
   }
 }
 
@@ -191,6 +200,31 @@ function showFinish() {
     el('h1', { class: 'frs__title', text: FINISH_TITLE }),
     el('div', { class: 'frs__actions' },
       el('button', { class: 'frs__btn frs__btn--primary', type: 'button', text: RESTART_LABEL, onclick: restart })));
+}
+
+function showCapPause() {
+  state.view = 'cap';
+  clearWatchdog();
+  showCard(null,
+    el('h1', { class: 'frs__title', text: CAP_PAUSE_TITLE }),
+    el('p', { class: 'frs__msg', text: CAP_PAUSE_MESSAGE }),
+    el('div', { class: 'frs__actions' },
+      el('button', { class: 'frs__btn frs__btn--primary', type: 'button', text: NEXT_LABEL, onclick: goNext })));
+  state.capTimer = setTimeout(() => {
+    state.capTimer = 0;
+    if (state.view === 'cap') goNext();
+  }, CAP_PAUSE_MS);
+}
+
+function scheduleCapPause(index, item) {
+  const age = childAgeOfUrl(item && typeof item === 'object' ? item.u : null);
+  const minutes = capMinutesOf(age, null, 'main');
+  if (!Number.isInteger(minutes) || minutes <= 0) return;
+  if (index + 1 >= state.seq.items.length) return;
+  state.capTimer = setTimeout(() => {
+    state.capTimer = 0;
+    if (state.view === 'run' && state.index === index) showCapPause();
+  }, minutes * 60000);
 }
 
 function showExpired() {
@@ -241,6 +275,7 @@ function goStep(index) {
         el('span', { class: 'frs__topbar-label', text: `${stepCounterOf(idx, items.length)} — ${itemTitleOf(item)}` })),
       el('div', { class: 'frs__rail' }, railBtn)));
   scheduleWatchdog(idx);
+  scheduleCapPause(idx, item);
 }
 
 function startRun() {

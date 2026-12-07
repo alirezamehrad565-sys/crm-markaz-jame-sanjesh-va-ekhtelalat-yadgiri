@@ -36,5 +36,15 @@
     if (!/(?:\?|&)embed=1(?:&|$)/.test(target)) target += '&embed=1';
     if (!/(?:\?|&)theme=dark(?:&|$)/.test(target)) target += '&theme=dark';
   }
+  /* موج ۱.۲۷.۱۵۸ — بافت سنِ پل (بند ۱ سند نقد پلهٔ کودک): پارامتر age=<سال کودک> که
+     نشست درمانگر/پاکت خانواده به لینک می‌افزاید به مقصد SPA عبور می‌کند؛ passthrough
+     کل search همان را حفظ می‌کند و این گارد فقط دفاعی است (همان الگوی embed/theme) —
+     sd-fa-boot.js این مقدار را پیش از بوت وندور در کلید فضای‌نام sd-fa-child-age با
+     مُهر زمانی می‌نویسد و لایهٔ تزریق «پین سطح شروع» را از آن می‌خواند. باندل وندور
+     یک بایت تغییر نمی‌کند. */
+  var ageMatch = /(?:^|&)age=(\d+)(?:&|$)/.exec(plainSearch);
+  if (ageMatch && !/(?:\?|&)age=\d+(?:&|$)/.test(target)) {
+    target += '&age=' + ageMatch[1];
+  }
   try { window.location.replace(target); } catch (e) { window.location.href = target; }
 })();

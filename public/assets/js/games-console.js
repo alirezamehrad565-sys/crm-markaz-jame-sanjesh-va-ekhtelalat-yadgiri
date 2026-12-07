@@ -336,7 +336,8 @@ export function renderRxPanel(container, { childId = null, childName = '', embed
             refresh();
           }
         }, icon('x', 13));
-        return el('div', { class: 'gmk-toolbar__search', style: { display: 'flex', gap: 'var(--sp-1)', alignItems: 'center' } }, picker.root, clearBtn);
+        /* موج ۱.۲۷.۱۵۸ — استایل inline سه‌خاصیتی این ردیف به کلاس gmk-toolbar__search--rx منتقل شد (views.css) */
+        return el('div', { class: 'gmk-toolbar__search gmk-toolbar__search--rx' }, picker.root, clearBtn);
       })();
 
   const kpiActive = kpi('ارسال فعال', null, 'در جریان تمرین', 'success');
@@ -425,7 +426,7 @@ function renderFollowupsCard(rows) {
     );
   });
   return el('div', { class: 'card', style: { borderInlineStart: '3px solid var(--warning)' } },
-    el('div', { class: 'card-body' },
+    el('div', { class: 'card__body' },
       el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '4px' } },
         icon('bell', 15),
         el('b', {}, 'نیازمند پیگیری'),
@@ -594,10 +595,13 @@ export function renderGamesReportPanel(container, { childId = null, childName = 
         el('p', { class: 'gmk-guide__title' }, title),
         el('p', { class: 'gmk-guide__text' }, text)));
     let picker;
+    /* موج ۱.۲۷.۱۵۸ — «جای سرچ دانش‌آموز به لبهٔ کارت چسبیده»: ریشه کلاس غلط card-body (بدون پدینگ) بود؛
+       به card__body استاندارد اپ (پدینگ sp-5 در components.css) در تمام کنسول اصلاح شد —
+       فاصلهٔ hint تا فیلد با توکن sp-2 و عرض فیلد همان سقف ۳۴۰px الگوی docs-search می‌ماند. */
     panel.replaceChildren(
       el('div', { class: 'card' },
-        el('div', { class: 'card-body' },
-          el('p', { class: 'hint-text', style: { marginBottom: '8px' } }, 'دانش‌آموز را انتخاب کنید تا گزارش جلسه‌های تمرین او نمایش داده شود.'),
+        el('div', { class: 'card__body' },
+          el('p', { class: 'hint-text', style: { marginBottom: 'var(--sp-2)' } }, 'دانش‌آموز را انتخاب کنید تا گزارش جلسه‌های تمرین او نمایش داده شود.'),
           (picker = childSearchField({ onPick: (s) => {
             const name = [s.firstName, s.lastName].filter(Boolean).join(' ');
             renderGamesReportPanel(container, { childId: s.id, childName: name });
@@ -674,7 +678,7 @@ function renderArcadeSection(arcadeRows) {
     }
   });
   return el('div', { class: 'card', style: { marginBottom: '14px' } },
-    el('div', { class: 'card-body' },
+    el('div', { class: 'card__body' },
       el('b', {}, icon('gamepad', 16), ' تمرین‌های مستقل'),
       el('p', { class: 'hint-text' },
         'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل ساخته می‌شود.'),
@@ -688,7 +692,7 @@ function reviewSectionOf(report) {
   if (review.length === 0) return null;
   const disclaimer = typeof report?.review_rules?.disclaimer_fa === 'string' ? report.review_rules.disclaimer_fa : '';
   return el('div', { class: 'card', style: { marginBottom: '14px' } },
-    el('div', { class: 'card-body' },
+    el('div', { class: 'card__body' },
       el('b', {}, icon('alert', 16), ' پیشنهاد بازنگری تجویز'),
       disclaimer ? el('p', { class: 'hint-text' }, disclaimer) : null,
       ...review.map((r) => el('p', { style: { margin: '6px 0 0' } },
@@ -732,7 +736,7 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
 
   const chartCard = (title, node, hint) => node
     ? el('div', { class: 'card', style: { marginBottom: '14px' } },
-        el('div', { class: 'card-body' },
+        el('div', { class: 'card__body' },
           el('b', {}, title),
           hint ? el('p', { class: 'hint-text' }, hint) : null,
           node))
@@ -811,7 +815,7 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
     chartCard('روند میانهٔ زمان واکنش (RT) بر حسب میلی‌ثانیه', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'زمان واکنش پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
     renderArcadeSection(arcadeRows),
     reviewSectionOf(report),
-    el('div', { class: 'card' }, el('div', { class: 'card-body' }, table)),
+    el('div', { class: 'card' }, el('div', { class: 'card__body' }, table)),
     el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسهٔ کودک ${fa(childId.slice(0, 8))}`)
   );
 }

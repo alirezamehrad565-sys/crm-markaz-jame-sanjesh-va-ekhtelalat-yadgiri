@@ -19,6 +19,9 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
   test('کارت بازی سلسله‌مراتب تازه را دارد — نه چیدمان flex درون‌خطی قدیمی', () => {
     expect(gamesView).toMatch(/'card', 'gmk-card'[\s\S]*gmk-card__title[\s\S]*gmk-card__desc[\s\S]*gmk-card__facts[\s\S]*gmk-card__actions/);
     expect(gamesView).not.toMatch(/class: 'card-body', style: 'display:flex|'gmk-card__meta'/);
+    /* موج ۱.۲۷.۱۵۸ — ممنوعیت card-body به کنسول بازی‌ها هم کشیده شد: ریشهٔ چسبیدن سرچ دانش‌آموز
+       به لبهٔ کارت گزارش همین کلاسِ بی‌پدینگ بود (الگوی استاندارد اپ card__body است) */
+    expect(gamesConsole).not.toContain("class: 'card-body'");
   });
 
   test('شناسهٔ بسته هرگز فارسی‌نما نمی‌شود و ایزولهٔ لترال است (رفع سرریز موبایل)', () => {
@@ -27,9 +30,11 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesConsole).not.toMatch(/fa\(rx\.packageId\)/);
   });
 
-  test('نوار واحد فیلتر (موج ۱.۲۷.۱۴۱): یک ردیف — جست‌وجوی مشترک + سلکت گروه REHACOM + باند سنی + شمارندهٔ بانک؛ بدون به‌روزرسانی و فیلتر وضعیت', () => {
-    expect(gamesView).toMatch(/'جست‌وجوی تمرین‌ها'[\s\S]*'فیلتر گروه علمی مرکز'[\s\S]*'همهٔ گروه‌ها'[\s\S]*'data-count': ''[\s\S]*class: 'gmk-toolbar'[\s\S]*gmk-toolbar__filters' \}, groupSel\),\s*ageBarEl,\s*count/);
-    expect(gamesView).not.toMatch(/'فیلتر وضعیت انتشار'|'به‌روزرسانی فهرست'|statusSel|'فیلتر حوزهٔ شناختی'|'همهٔ حوزه‌ها'|state\.domain/);
+  test('کارت فیلتر واحد (موج ۱.۲۷.۱۵۸): gmk-filterbar سه‌ردیفی — جست‌وجو+شمارش، دو سلکت برچسب‌دار «گروه علمی» و «هدف تمرین»، چیپ باند سنی؛ بدون به‌روزرسانی و فیلتر وضعیت', () => {
+    /* ساختار تازهٔ موج ۱۵۸: دو نوار قدیمی (gmk-toolbar کاتالوگ + gmk-mindbar) در یک کارت ادغام شدند؛
+       هوک‌های آزمون حفظ شده: class 'gmk-toolbar' روی ردیف جست‌وجو و 'data-count' روی شمارش بانک */
+    expect(gamesView).toMatch(/'فیلتر هدف تمرین از شناسنامهٔ شناختی'[\s\S]*'جست‌وجوی تمرین‌ها'[\s\S]*'فیلتر گروه علمی مرکز'[\s\S]*'همهٔ گروه‌ها'[\s\S]*'data-count': ''[\s\S]*class: 'card gmk-filterbar'[\s\S]*class: 'gmk-toolbar'[\s\S]*'گروه علمی'[\s\S]*'هدف تمرین'[\s\S]*ageBarEl\)/);
+    expect(gamesView).not.toMatch(/mindBarEl|'gmk-mindbar|'فیلتر وضعیت انتشار'|'به‌روزرسانی فهرست'|statusSel|'فیلتر حوزهٔ شناختی'|'همهٔ حوزه‌ها'|state\.domain/);
   });
 
   test('دسته‌بندی حوزهٔ شناختی: نقشهٔ هدف‌ها، ترتیب پایدار، گروه‌بندی واقعی', () => {
@@ -54,12 +59,19 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesConsole).toMatch(/^(?=.*class: 'gmk-guides')(?=.*چه چیزی گزارش می‌شود)(?=.*سه سنجهٔ کیفیت جلسه)(?=.*renderGamesReportPanel\(container, \{ childId: s\.id)/s);
   });
 
-  test('CSS فضانام gmk با رسپانسیو موبایل مستقل، اکشن ۴۴px و بدون fallback hex', () => {
-    expect(viewsCss).toMatch(/\.gmk-deck \{ display: grid; gap: var\(--sp-3\); grid-template-columns: repeat\(auto-fill, minmax\(330px, 1fr\)\); \}[\s\S]*\.gmk-deck \{ grid-template-columns: 1fr; \}[\s\S]*\.gmk-toolbar__actions \.btn \{ flex: 1; justify-content: center; \}/);
-    const gmkBlock = viewsCss.slice(viewsCss.indexOf('.gmk-toolbar {'));
+  test('CSS فضانام gmk با رسپانسیو موبایل مستقل، اکشن ۴۴px و بدون fallback hex (کارت فیلتر موج ۱.۲۷.۱۵۸)', () => {
+    /* موج ۱.۲۷.۱۵۸ — پین CSS نوار به ساختار تازه بازنویسی شد: کارت gmk-filterbar ستونی + ردیف‌های
+       تمام‌عرض ≤۶۴۰px + قواعد دکٔ گمک‌دک که سر جایشان مانده‌اند؛ قواعد مردهٔ toolbar__actions حذف شدند */
+    expect(viewsCss).toMatch(/\.gmk-filterbar \{ display: flex; flex-direction: column;[\s\S]*\.gmk-filterbar__field \{ flex-basis: 100%; \}[\s\S]*\.gmk-deck \{ display: grid; gap: var\(--sp-3\); grid-template-columns: repeat\(auto-fill, minmax\(330px, 1fr\)\); \}[\s\S]*\.gmk-deck \{ grid-template-columns: 1fr; \}/);
+    const gmkBlock = viewsCss.slice(viewsCss.indexOf('.gmk-filterbar {'));
     expect(gmkBlock).not.toMatch(/var\(--[\w-]+,\s*#|font-size:\s*\d+px/);
-    expect(gmkBlock).toContain('.gmk-toolbar { display: flex; flex-wrap: nowrap;');
-    expect(gmkBlock).toContain('.gmk-card__actions .btn { min-height: 44px; }');
+    expect(gmkBlock).toContain('.gmk-filterbar { display: flex; flex-direction: column;');
+    expect(gmkBlock).toContain('.gmk-filterbar .gmk-toolbar { padding: 0;');
+    /* موج ۱۵۸ (تیم ۱-ا) — «دکمه ها زیادی بزرگه دکمه جزئیات روی کار ها از لبه کارت تو موبایل بیرون میزنه»:
+       پایهٔ دسکتاپ ۴۴px می‌ماند؛ در ≤۶۴۰px nowrap حذف (wrap طبیعی) و ردیف کنش هر سه کارت + معرفی باشگاه جمع‌وجور می‌شود —
+       مین‌ارتفاع ۴۰px، پدینگ افقی sp-2، قلم fs-xs، گپ sp-1/6px و سه دکمهٔ flex 1 1 auto با متن nowrap در دو ردیف مرتب؛
+       استدلال عددی ۳۶۰px کنار قاعده در views.css — پین بازنویسی شد اما شمارش خالص پین تازه نساخت */
+    expect(gmkBlock).toMatch(/^(?![\s\S]*\.gmk-card__actions \{ flex-wrap: nowrap; \})[\s\S]*\.gmk-card__actions \.btn \{ min-height: 44px; \}[\s\S]*?\.gmk-card__actions \.btn \{\s*min-height: 40px;\s*padding: 6px var\(--sp-2\);\s*font-size: var\(--fs-xs\);\s*flex: 1 1 auto;\s*\}/);
     for (const cls of [
       '.gmk-agetab', '.gmk-agetab--on',
       '.gmk-path__summary', '.gmk-path__body', '.gmk-path__steps', '.gmk-path__step--warm', '.gmk-path__step--main', '.gmk-path__step--close',
@@ -382,10 +394,10 @@ describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای —
 
   test('M3 — نمای بازی‌ها: dedupe تب بانک + نوار هدف تمرین + چیپ شناسنامه روی هر سه کارت + بخش شناسنامه در جزئیات', () => {
     expect(gamesView).toMatch(/packages = latestPackageOf\(pkgsRes\.data \?\? \[\]\);/);
-    expect(gamesView).toMatch(/const mindBar = mindBarEl\(apply\);[\s\S]*container\.replaceChildren\(pathWrap, toolbar\.root, mindBar, bandToggleWrap, sdWrap, listWrap\);/);
-    expect(gamesView).toMatch(/'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی'/);
-    expect(gamesView).toMatch(/el\('option', \{ value: '' \}, 'همهٔ هدف‌ها'\)/);
-    expect(gamesView).toMatch(/const SD_CLUB_MIND_KEY = 'gmk_sd_mind'/);
+    /* موج ۱.۲۷.۱۵۸ — کارت فیلتر واحد جای دو نوار: mindBar جدا از زنجیرهٔ رندر حذف شد */
+    expect(gamesView).toMatch(/const toolbar = pkgFilterbar\(state, ageBar, apply\);[\s\S]*container\.replaceChildren\(pathWrap, toolbar\.root, bandToggleWrap, sdWrap, listWrap\);/);
+    /* موج ۱.۲۷.۱۵۸ — سه پین پراکندهٔ نوار هدف در یک قطعه: کلید پایداری + سلکت برچسب‌دار درون کارت فیلتر */
+    expect(gamesView).toMatch(/const SD_CLUB_MIND_KEY = 'gmk_sd_mind'[\s\S]*'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی'[\s\S]*el\('option', \{ value: '' \}, 'همهٔ هدف‌ها'\)/);
     expect(gamesView).toMatch(/mindChipsOf\(mindOfKind\(kindRefOfPkg\(pkg\)\)\)/);
     expect(gamesView).toMatch(/mindChipsOf\(mindOfArcade\(game\.slug\)\)/);
     expect(gamesView).toMatch(/mindChipsOf\(mindOfSd\(ex\.id\), 'gmk-card__mind--sd'\)/);
@@ -403,13 +415,15 @@ describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای —
     expect(gamesConsole).toMatch(/pkgs\.find\(\(p\) => p\.id === rx\.packageId && p\.version === rx\.packageVersion\)/);
   });
 
-  test('M5 — CSS شناسنامه: نوار و چیپ توکن‌محور، بدون هگز و پیکسل فونت', () => {
-    const gmkBlock = viewsCss.slice(viewsCss.indexOf('.gmk-mindbar'));
-    expect(gmkBlock).toContain('.gmk-mindbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;');
-    for (const cls of ['.gmk-mindbar__label', '.gmk-card__mind', '.gmk-mind-chip', '.gmk-mindlist', '.gmk-mindlist__row']) {
+  test('M5 — CSS شناسنامه و کارت فیلتر واحد (موج ۱.۲۷.۱۵۸): نوار هدف در کارت فیلتر ادغام شد؛ چیپ‌ها توکن‌محور مانده‌اند', () => {
+    const gmkBlock = viewsCss.slice(viewsCss.indexOf('.gmk-filterbar'));
+    expect(gmkBlock).toContain('.gmk-filterbar { display: flex; flex-direction: column;');
+    for (const cls of ['.gmk-filterbar__label', '.gmk-card__mind', '.gmk-mind-chip', '.gmk-mindlist', '.gmk-mindlist__row']) {
       expect(gmkBlock).toContain(cls);
     }
     expect(gmkBlock).not.toMatch(/var\(--[\w-]+,\s*#|font-size:\s*\d+px/);
+    /* قواعد مردهٔ دو نوار قدیمی حذف شده‌اند — سلکتورها نبوده‌اند، نه فقط بی‌استفاده (موج ۱.۲۷.۱۵۸) */
+    expect(viewsCss).not.toMatch(/\.gmk-mindbar|\.gmk-toolbar__actions/);
   });
 });
 

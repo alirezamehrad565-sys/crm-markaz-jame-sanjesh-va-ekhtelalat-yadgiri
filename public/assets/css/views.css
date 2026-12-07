@@ -4426,16 +4426,45 @@ body.cb-printing #cb-print-root { display: block; }
   .ot-skill__prompt .select { font-size: 16px; }
 }
 
+/* موج ۱.۲۷.۱۵۸ — ظرف پایهٔ نوار فیلتر: در کاتالوگ تمرین‌ها به‌عنوان ردیف جست‌وجو درون کارت gmk-filterbar می‌نشیند
+   و در میز ارسال کنسول بازی‌ها (gmk-toolbar مستقل) همان نوار همیشگی می‌ماند */
 .gmk-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
 .gmk-toolbar .input, .gmk-toolbar .select { min-height: 48px; border-radius: var(--radius-md); border-color: var(--border); }
 .gmk-toolbar__search { flex: 1 1 220px; min-width: 170px; position: relative; }
 .gmk-toolbar__search .input { width: 100%; }
+/* موج ۱.۲۷.۱۵۸ — ردیف فیلتر دانش‌آموز میز ارسال: سه خاصیت inline به کلاس منتقل شد (رفتار همان) */
+.gmk-toolbar__search--rx { display: flex; gap: var(--sp-1); align-items: center; }
 /* سرصفحهٔ «گزارش بازی» در کنسول بازی‌ها — استایل inline با گپ بیرون‌مقیاس به کلاس منتقل شد */
 .gmk-report__head { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--sp-1); }
 .gmk-toolbar__filters { display: flex; gap: var(--sp-2); flex-wrap: nowrap; align-items: center; }
 .gmk-toolbar__filters .select { max-width: 190px; }
 .gmk-toolbar__count { flex: none; color: var(--text-3); font-size: var(--fs-sm); white-space: nowrap; padding-inline: var(--sp-1); }
-.gmk-toolbar__actions { margin-inline-start: auto; display: flex; gap: var(--sp-2); align-items: center; }
+
+/* ---- موج ۱.۲۷.۱۵۸ — کارت فیلتر واحد کاتالوگ تمرین‌ها (gmk-filterbar) ----
+   دو نوار جدا و ناهماهنگ قدیمی (نوار جست‌وجو/گروه/باند + نوار gmk-mindbar هدف تمرین) در یک کارت سه‌ردیفی ادغام شد:
+   ردیف ۱ جست‌وجو + شمارش بانک، ردیف ۲ دو سلکت برچسب‌دار «گروه علمی» و «هدف تمرین»، ردیف ۳ چیپ‌های باند سنی.
+   منطق پالایش و کلیدهای localStorage دست‌نخورده — فقط ساختار DOM و CSS.
+   تداخل‌ناپذیر با موج دکمه‌ها (تیم ۱-ا روی gmk-card__actions کار می‌کند): این بلوک فقط نوار فیلتر است. */
+.gmk-filterbar { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); margin-bottom: var(--sp-3); }
+/* همان ظرف gmk-toolbar درون کارت فیلتر به ردیف بی‌قاب تبدیل می‌شود — نسخهٔ مستقل همان کلاس در میز ارسال سرِ کار خودش است */
+.gmk-filterbar .gmk-toolbar { padding: 0; margin: 0; background: transparent; border: 0; border-radius: 0; }
+.gmk-filterbar .input, .gmk-filterbar .select { min-height: 48px; border-radius: var(--radius-md); border-color: var(--border); }
+.gmk-filterbar__search { flex: 1 1 220px; min-width: 170px; }
+.gmk-filterbar__search .input { width: 100%; }
+.gmk-filterbar__fields { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-filterbar__field { display: flex; align-items: center; gap: var(--sp-2); flex: 1 1 240px; min-width: 0; }
+.gmk-filterbar__field .select { flex: 1 1 160px; min-width: 0; }
+/* برچسب دیدنی سلکت‌ها — همان سبک برچسب نوار هدف تمرین قدیم (gmk-mindbar__label حذف‌شده) */
+.gmk-filterbar__label { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--text-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; }
+.gmk-filterbar__label svg { color: var(--accent-strong); }
+/* چیپ‌های باند سنی درون کارت: به‌جای اسکرول افقی، شکستن مرتب */
+.gmk-filterbar .gmk-agetabs { flex-wrap: wrap; overflow-x: visible; }
+@media (max-width: 640px) {
+  .gmk-filterbar { padding: var(--sp-2); }
+  .gmk-filterbar__search { flex-basis: 100%; min-width: 0; }
+  .gmk-filterbar__field { flex-basis: 100%; }
+  .gmk-filterbar__field .select { flex: 1; }
+}
 /* ریتم سربرگ به قاعدهٔ پایهٔ .page-head (var(--sp-5)) برگشت — override محلی حذف شد */
 .gmk-pagehead .page-head__title { margin-inline-end: 0; }
 .gmk-pagehead .page-head__desc { width: auto; flex: 1 1 200px; margin-inline-start: var(--sp-2); margin-top: 0; align-self: center; }
@@ -4453,6 +4482,8 @@ body.cb-printing #cb-print-root { display: block; }
 /* د9 — رنگ تازهٔ سرخابی برای گروهی که همهٔ هشت hue قبلی گرفته شده‌اند (حافظه در rehacom؛ هماهنگی در سیناپس‌دوجو) */
 .gmk-chip--d9 { --chip-bg: var(--hue-9-soft); --chip-fg: var(--hue-9-on); --chip-dot: var(--hue-9-strong); }
 .gmk-fact { background: var(--surface-2); color: var(--text-2); }
+/* موج ۱.۲۷.۱۵۸ CL-6 — نشان صادقانهٔ «از ۸ سالگی» برای سه تمرین نامناسب ۶-۷ سال (بساط بازار، تکلیف دوگانه، تندخوانی) */
+.gmk-fact--age8 { background: var(--warning-soft); color: var(--on-warning-soft); font-weight: 600; }
 .gmk-group { margin-bottom: var(--sp-5); }
 .gmk-group:last-child { margin-bottom: 0; }
 .gmk-group__head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-2); }
@@ -4468,6 +4499,8 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-card__badges, .gmk-card__facts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .gmk-ltr { direction: ltr; unicode-bidi: isolate; }
 .gmk-card__actions { margin-top: auto; padding-top: var(--sp-2); border-top: 1px dashed var(--border); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+/* موج ۱۵۸ — پایهٔ دسکتاپ ۴۴px می‌ماند؛ در ≤۶۴۰px ردیف کنش جمع‌وجور می‌شود (بلاک موبایل همین فایل):
+   «دکمه‌ها زیادی بزرگه؛ جزئیات روی کارت‌ها از لبهٔ کارت تو موبایل بیرون میزنه» */
 .gmk-card__actions .btn { min-height: 44px; }
 /* گپ ستونی ۱۸px بیرون‌مقیاس بود → var(--sp-4)؛ گپ ردیف همان sp-2 می‌ماند — هم‌ریتم با کارت‌های هم‌سایه */
 .gmk-detail__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-4); margin: var(--sp-1) 0 var(--sp-3); }
@@ -4494,16 +4527,26 @@ body.cb-printing #cb-print-root { display: block; }
   .gmk-deck { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
   .gmk-toolbar { flex-wrap: wrap; }
   .gmk-toolbar__search { flex-basis: 100%; }
-  .gmk-agetabs { flex-wrap: wrap; flex-basis: 100%; overflow-x: visible; }
 }
 @media (max-width: 640px) {
   .gmk-deck { grid-template-columns: 1fr; }
   .gmk-toolbar__filters .select { max-width: none; flex: 1 1 40%; }
-  .gmk-toolbar__actions { margin-inline-start: 0; flex-basis: 100%; }
-  .gmk-toolbar__actions .btn { flex: 1; justify-content: center; }
   .gmk-card { padding: var(--sp-3); gap: var(--sp-2); }
   .gmk-card__icon { width: 36px; height: 36px; }
-  .gmk-card__actions { flex-wrap: nowrap; }
+  /* موج ۱۵۸ — ریشهٔ بیرون‌زدگی «جزئیات»: nowrap سه دکمهٔ فارسی را در یک ردیف می‌فشرد.
+     استدلال عددی ۳۶۰px — عرض درونی ردیف کنش = ۳۶۰ − پدینگ صفحهٔ ۲×۱۲ (.content sp-3 در ≤۴۸۰) − پدینگ کارت ۲×۱۲ (sp-3 همین بلوک) − خط کارت ۲×۱ = ۳۱۰px
+     (اندازه‌گیری مرورگری با اسکرول‌بار کلاسیک: ردیف ۳۰۰px). حالت پیشین: سه دکمهٔ طبیعی ۱۱۵ + ۱۳۶ + ۸۶ = ۳۳۷ + دو گپ ۸ = ۳۵۳px
+     ← کسری ~۵۰px و دکمهٔ «جزئیات» (انتهای ردیف در RTL) از لبهٔ کارت بیرون می‌زد؛ ارتفاع هر سه ۴۴px با fs-sm بود (اندازه‌گیری qa-wave158).
+     ← nowrap حذف شد (wrap طبیعیِ پایه) و دکمه‌ها جمع‌وجور شدند: مین‌ارتفاع ۴۴→۴۰، پدینگ افقی ۱۲→۸ (sp-2)، قلم fs-sm→fs-xs، گپ ۸→۴/۶؛
+     سه دکمه با flex 1 1 auto و متن nowrap: ردیف ۱ «شروع تمرین + افزودن به جلسه» و ردیف ۲ «جزئیات» — هر دو ردیف پر و هم‌تراز، بیشینهٔ بیرون‌زدگی −۱۳px (داخل کارت)؛
+     نوار معرفی باشگاه («شروع باشگاه» ۱۴۰ + «راهنمای درمانگر» ۱۵۳ + گپ) با همین قاعده در یک ردیف جا می‌شود (qa-browser-wave158-cards.mjs). */
+  .gmk-card__actions { gap: var(--sp-1) 6px; }
+  .gmk-card__actions .btn {
+    min-height: 40px;
+    padding: 6px var(--sp-2);
+    font-size: var(--fs-xs);
+    flex: 1 1 auto;
+  }
   .gmk-detail__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) { .gmk-card__title { font-size: var(--fs-md); } .gmk-fact, .gmk-chip { max-width: 100%; } }
@@ -4634,14 +4677,9 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-sd-card { gap: var(--sp-2); } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (var(--sp-2)) */
 .gmk-sd-card .gmk-card__actions { margin-top: auto; }
 
-/* ---- شناسنامهٔ شناختی (موج ۱.۲۷.۱۴۴): نوار فیلتر هدف تمرین + چیپ‌های هدف روی کارت‌ها ---- */
-.gmk-mindbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
-  padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
-.gmk-mindbar__label { display: inline-flex; align-items: center; gap: 6px;
-  color: var(--text-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; }
-.gmk-mindbar__label svg { color: var(--accent-strong); }
-.gmk-mindbar .select { min-width: 260px; }
+/* ---- شناسنامهٔ شناختی (موج ۱.۲۷.۱۴۴) — موج ۱.۲۷.۱۵۸: نوار جداگانهٔ gmk-mindbar در کارت gmk-filterbar ادغام شد
+   (برچسب «هدف تمرین» و سلکتش به ردیف ۲ کارت فیلتر رفت؛ قواعد مردهٔ نوار حذف شد) —
+   چیپ‌های هدف روی کارت‌ها و فهرست شناسنامه در جزئیات سرِ کار خودشان‌اند ---- */
 .gmk-card__mind { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gmk-card__mind--sd { margin-top: calc(var(--sp-1) * -1); }
 .gmk-mind-chip { border: 1px solid var(--border); border-radius: var(--radius-full);
@@ -4650,9 +4688,6 @@ body.cb-printing #cb-print-root { display: block; }
 .gmk-mindlist { display: flex; flex-direction: column; gap: var(--sp-2); }
 .gmk-mindlist__row { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
 .gmk-mindlist__row .gmk-mind-chip { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
-@media (max-width: 920px) {
-  .gmk-mindbar .select { min-width: 0; flex: 1; }
-}
 
 /* ---- یکدست‌سازی کارت‌های قابل‌اجرا در بانک بازی‌ها (موج هم‌سازی UI — قرارداد game-player) ---- */
 /* نوار کنش‌ها: کف ارتفاع یکسان در همهٔ کارت‌ها؛ دکمه‌ها اندازهٔ لمسی ۴۴px (و ۴۸px لمس‌درشت) خود را نگه می‌دارند */

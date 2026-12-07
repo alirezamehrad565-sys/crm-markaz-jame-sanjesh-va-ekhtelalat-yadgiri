@@ -19,8 +19,14 @@
 */
 (function () {
   'use strict';
-  if (window.__sdFaUI) return;
-  window.__sdFaUI = true;
+  /* محیط بدون DOM (تست Node — الگوی شیم module.exports مثل sd-fa-results.js):
+     در نبودِ window/document/localStorage فقط تعریف‌ها و صادرهٔ خالص اجرا می‌شود
+     و همهٔ کارهای نمایشی/حافظه‌ای از همین نقطه بی‌اثر می‌مانند. */
+  var IS_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined' && typeof localStorage !== 'undefined';
+  if (IS_BROWSER) {
+    if (window.__sdFaUI) return;
+    window.__sdFaUI = true;
+  }
 
   /* ---------- ۰) پردهٔ قفل مستقیم — موج «بازی مستقیم»، تغییر ۲ دستور ----------
      وقتی نیت تمرین وجود دارد (?ex=<id> معتبر یا sd-ex-intent در sessionStorage)،
@@ -555,6 +561,89 @@
     } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
   }
 
+  /* ---------- ۵) پین سطح شروع کودک — CL-1 سند نقد پلهٔ کودک (موج ۱.۲۷.۱۵۸) ----------
+     برای کودکِ نشست‌دارِ ≤۷ سال («باند ≤۷» سند)، هنگام باز شدن صفحهٔ تمرینِ دیپ‌لینک‌شده،
+     سطح شروع همان تمرین در «وضعیت سطح خودش» وندور (levels در پروفایل synapse-dojo/v1)
+     به min(مقدار فعلی، پین) کشیده می‌شود — فقط پایین‌کشیدن، هرگز بالا؛ پیشرفتِ درون‌بازیِ
+     وندور دست نمی‌خورد و باندل وندور یک بایت تغییر نمی‌کند (اهرم الف سند، از لایهٔ تزریق).
+     سن از بافت پل می‌آید: sd-fa-boot.js پارامتر age= نشست/پاکت خانواده را پیش از بوت در
+     کلید فضای‌نام خودمان (sd-fa-child-age) با مُهر زمانی نوشته است — اینجا فقط خوانده
+     می‌شود و نبودِ سن یا کهنگیِ مُهر یعنی «بدون پین» (افت امن، نه نیمه‌پنهان).
+     نقشهٔ پین عین ردیف‌های «پین سطح X» سند است (§۳/§۴/§۵ — ۱۳ تمرین؛ ردیف‌های
+     «تثبیت» و «سقف مؤثر» و «پینِ ماندن» سطح نمی‌گیرند):
+       digits→۲ · grid→۲ · span→۱ · memoria→۱ · nonogram→۱ · tangram→۱ ·
+       crackTheCode→۱ · game2048→۱ · towers→۱ · anagrams→۱ · rhythm→۱ ·
+       swipePattern→۱ · tapSeq→۱
+     برای تمرین‌های نقشه، شروعِ پیش‌فرض وندور در سند بالاتر یا مساوی پین است
+     (digits/grid شروع ۳، span شروع ۴، بقیه شروع ۱) — پس در نبودِ سطح، نشاندن پین
+     هم «پایین‌کشیدنِ» شروع است نه بالا. اعمال یک‌بار در هر بارگذاری و هم‌زمان با
+     ارزیابی همین IIFE (پیش از ارزیابی ماژول اصلی وندور) تا نخستین رندر پین‌خوان باشد. */
+  var CHILD_AGE_KEY = 'sd-fa-child-age';
+  var CHILD_AGE_TTL_MS = 24 * 60 * 60 * 1000;
+  var CHILD_PIN_MAX_AGE = 7;
+  var SD_PROFILE_KEY = 'synapse-dojo/v1';
+  var PIN_START_LEVELS = {
+    digits: 2, grid: 2, span: 1, memoria: 1, nonogram: 1, tangram: 1,
+    crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
+    swipePattern: 1, tapSeq: 1
+  };
+  var startPinDone = false;
+
+  function childAgeContextOf() {
+    try {
+      var raw = localStorage.getItem(CHILD_AGE_KEY);
+      if (!raw) return null;
+      var rec = JSON.parse(raw);
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return null;
+      if (!Number.isInteger(rec.age) || rec.age < 1) return null;
+      if (typeof rec.at !== 'number' || !isFinite(rec.at) || (Date.now() - rec.at) > CHILD_AGE_TTL_MS) return null;
+      return rec.age;
+    } catch (e) { return null; }
+  }
+
+  /** خالص: سطح شروعِ پین‌شدهٔ تمرین برای سن داده‌شده؛ null یعنی «بدون پین» */
+  function pinStartLevelOf(exId, age) {
+    if (!Number.isInteger(age) || age < 1 || age > CHILD_PIN_MAX_AGE) return null;
+    var pin = PIN_START_LEVELS[typeof exId === 'string' ? exId : ''];
+    return Number.isInteger(pin) ? pin : null;
+  }
+
+  /** خالص: فقط پایین‌کشیدن — سطح فعلی پایین‌تر از پین دست‌نخورده می‌ماند */
+  function pinnedStartLevelOf(current, pin) {
+    if (!Number.isInteger(current) || current < 1) return pin;
+    return Math.min(current, pin);
+  }
+
+  function applyStartPin() {
+    if (startPinDone) return;
+    startPinDone = true;
+    try {
+      var sp = new URLSearchParams(location.search);
+      var ex = sp.get('ex');
+      if (!ex || !EX_NAMES[ex]) ex = sessionStorage.getItem('sd-ex-intent');
+      if (!ex || !EX_NAMES[ex]) return;
+      var pin = pinStartLevelOf(ex, childAgeContextOf());
+      if (pin === null) return;
+      var raw = localStorage.getItem(SD_PROFILE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      var target = (data.app === 'synapse-dojo' && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) ? data.data : data;
+      if (!target.levels || typeof target.levels !== 'object' || Array.isArray(target.levels)) target.levels = {};
+      var next = pinnedStartLevelOf(target.levels[ex], pin);
+      if (next === target.levels[ex]) return;
+      target.levels[ex] = next;
+      localStorage.setItem(SD_PROFILE_KEY, JSON.stringify(data));
+      document.documentElement.setAttribute('data-sd-start-pin', String(next));
+    } catch (e) { /* پین هرگز جریان اپ را نمی‌شکند؛ رابط کامل خود وندور می‌ماند */ }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { pinStartLevelOf: pinStartLevelOf, pinnedStartLevelOf: pinnedStartLevelOf, childAgeContextOf: childAgeContextOf, PIN_START_LEVELS: PIN_START_LEVELS };
+  }
+
+  if (IS_BROWSER) applyStartPin();
+
   var scheduled = false;
   function sweep(root) {
     if (scheduled) return;
@@ -604,14 +693,17 @@
     });
   }
 
-  var mo = new MutationObserver(function (records) {
-    for (var i = 0; i < records.length; i++) {
-      var r = records[i];
-      if (r.target && r.target.closest && r.target.closest('[data-sd-ico]')) continue;
-      if (r.addedNodes && r.addedNodes.length) { sweep(document.body); scheduleCalm(); return; }
-      if (r.type === 'characterData' && r.target && r.target.data && (mappedIn(r.target.data) || brandIn(r.target.data))) { sweep(document.body); return; }
-    }
-  });
+  var mo = null;
+  if (IS_BROWSER) {
+    mo = new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        if (r.target && r.target.closest && r.target.closest('[data-sd-ico]')) continue;
+        if (r.addedNodes && r.addedNodes.length) { sweep(document.body); scheduleCalm(); return; }
+        if (r.type === 'characterData' && r.target && r.target.data && (mappedIn(r.target.data) || brandIn(r.target.data))) { sweep(document.body); return; }
+      }
+    });
+  }
 
   function boot() {
     try { sweep(document.body); } catch (e) {}
@@ -817,9 +909,11 @@
     timer = setTimeout(tick, delay);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
+  if (IS_BROWSER) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
   }
 })();

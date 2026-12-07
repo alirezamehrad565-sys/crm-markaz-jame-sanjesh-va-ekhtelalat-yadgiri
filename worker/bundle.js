@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.157";
+var APP_VERSION = "1.27.158";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49312,7 +49312,7 @@ function buildProgressReport(rows, opts = {}) {
 __name(buildProgressReport, "buildProgressReport");
 
 // src/domain/games/recommender.ts
-var RECOMMENDER_VERSION = "19.0.0";
+var RECOMMENDER_VERSION = "19.1.0";
 var RECOMMENDER_DISCLAIMER_FA = "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0633\u0627\u0645\u0627\u0646\u0647 \u0627\u0633\u062A\u061B \u0627\u0646\u062A\u062E\u0627\u0628 \u0646\u0647\u0627\u06CC\u06CC \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631.";
 var GROUP_TITLES_FA = {
   attention: "\u062A\u0648\u062C\u0647",
@@ -49486,6 +49486,12 @@ var RECO_CATALOG = [
   { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
   { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 }
 ];
+var CHILD_LAYOUT_MAX_AGE = 7;
+var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-resources-fa", "sd-dualTask-fa", "sd-reading-fa"]);
+function isChildLayoutAge(ageYears2) {
+  return Number.isInteger(ageYears2) && ageYears2 <= CHILD_LAYOUT_MAX_AGE;
+}
+__name(isChildLayoutAge, "isChildLayoutAge");
 var METRIC_NORM = {
   srt_median_ms: { min: 200, max: 2e3, direction: "lower" },
   vg_inhib_rate: { min: 0, max: 1, direction: "higher" },
@@ -49705,9 +49711,11 @@ function runContextOf(sortedFacts, focusTitlesByGroup) {
 __name(runContextOf, "runContextOf");
 function scoreCatalog(ctx, ageYears2) {
   const scored = [];
+  const childLayout = isChildLayoutAge(ageYears2);
   for (let i = 0; i < RECO_CATALOG.length; i++) {
     const entry = RECO_CATALOG[i];
     if (ctx.freshExcluded.has(entry.ref)) continue;
+    if (childLayout && CHILD_LAYOUT_UNDER8_EXCLUDES.has(entry.ref)) continue;
     if (!ageFits(entry.ages, ageYears2)) continue;
     let score = 0;
     const focusTitle = ctx.focusTitlesByGroup.get(entry.group) ?? null;

@@ -830,7 +830,9 @@ describe('حالت جلسهٔ درمانگر — تک‌لینک خانواده 
     expect(src).toContain("replace(/=+$/, '')");
     expect(src).toContain('JSON.stringify({ v: 1, items })');
     expect(src).toContain('n: familyItemTitleOf(entry)');
-    expect(src).toContain("u: sameOriginPathOf(typeof entry === 'string' ? entry : String(entry?.url || ''))");
+    /* موج ۱.۲۷.۱۵۸ (CL-2 بافت سن پل) — مقدار u پاکت با سن کودک نشست پرچم‌دار می‌شود؛
+       قرارداد {n,u} همان است و تابع خالص افزودن age در session-child-plan.js رفتاری آزموده می‌شود */
+    expect(src).toContain("u: childAgeUrlOf(sameOriginPathOf(typeof entry === 'string' ? entry : String(entry?.url || '')), age)");
     expect(src).toContain('function familyShareUrlOf(live)');
     expect(src).toContain('function familySeqPayloadOf(live)');
   });

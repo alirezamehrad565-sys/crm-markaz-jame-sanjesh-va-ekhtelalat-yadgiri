@@ -402,6 +402,52 @@ export function pathwaySuggestOf(bandId) {
   return Array.isArray(rows) ? rows : PATHWAY_SUGGEST.all;
 }
 
+/* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک (§۴-۹، §۵-۲، §۵-۶): سه تمرین باشگاه برای کودک ۶ تا ۷ سال
+   نامناسب است و در چیدمان پیش‌فرض کودک کنار می‌رود؛ نشان صادقانهٔ «از ۸ سالگی» روی کارت و انتخابگر
+   جلسه می‌نشیند. جانشین‌ها فقط همان‌هایی که سند گفته: تکلیف دوگانه → ضربهٔ دوطرفهٔ بدون قفل (tapSeq)،
+   تندخوانی → شکار واژه (fluency)؛ بساط بازار فقط حذف می‌شود و جایگزین ساختگی ممنوع است. برای ۸+
+   هیچ چیز عوض نمی‌شود؛ هیچ عدد سختی تازه‌ای نیست — فقط برچسب و چیدمان. */
+const UNSUITABLE_UNDER8 = {
+  'sd-resources-fa': { chip: 'از ۸ سالگی', title: 'نامناسب ۶ تا ۷ سال', insteadOf: null },
+  'sd-dualTask-fa': { chip: 'از ۸ سالگی', title: 'نامناسب ۶ تا ۷ سال', insteadOf: 'sd-tapSeq-fa' },
+  'sd-reading-fa': { chip: 'از ۸ سالگی', title: 'نامناسب ۶ تا ۷ سال', insteadOf: 'sd-fluency-fa' }
+};
+
+function unsuitableUnder8SlugOf(exId) {
+  const key = String(exId ?? '').trim().replace(/^sd-/, '').replace(/-fa$/, '');
+  return key ? 'sd-' + key + '-fa' : '';
+}
+
+/* CL-6: هم شناسهٔ لخت کارت باشگاه ('dualTask') و هم اسلاگ کامل ردیف جلسه ('sd-dualTask-fa') می‌پذیرد */
+export function unsuitableUnder8EntryOf(exId) {
+  const slug = unsuitableUnder8SlugOf(exId);
+  return Object.prototype.hasOwnProperty.call(UNSUITABLE_UNDER8, slug) ? UNSUITABLE_UNDER8[slug] : null;
+}
+
+export function isUnsuitableUnder8(exId) {
+  return unsuitableUnder8EntryOf(exId) !== null;
+}
+
+/* CL-6: گیت سن چیدمان کودک — سن دقیق ≤۷ حاکم است؛ بی‌تاریخچه، فقط باندی که سراسر زیرِ ۸ است (۴تا۶) با سقف ۶ می‌گذرد */
+export function childLayoutAgeOf(ageYears, bandId) {
+  if (Number.isInteger(ageYears)) return ageYears;
+  return (bandId === '۴تا۶' || bandId === 'band4_6') ? 6 : null;
+}
+
+/* CL-6: چیدمان سن‌گوش ردیف‌های مسیر — برای کودک ≤۷ سه اسلاگ کنار می‌روند و جانشین‌های سند می‌نشینند؛
+   ورودی جهش نمی‌کند و برای سن بزرگ‌تر/null خروجی همان ورودی است */
+export function ageLayoutOf(rows, ageYears) {
+  if (!Array.isArray(rows) || !Number.isInteger(ageYears) || ageYears > 7) return rows;
+  const out = [];
+  for (const row of rows) {
+    const entry = unsuitableUnder8EntryOf(row && row.ref);
+    if (!entry) { out.push(row); continue; }
+    if (!entry.insteadOf) continue;
+    out.push(Object.assign({}, row, { ref: entry.insteadOf }));
+  }
+  return out;
+}
+
 export function ageFitsBand(age, band) {
   if (!band || band.min == null || band.max == null) return true;
   if (!age || age.min == null || age.max == null) return true;
