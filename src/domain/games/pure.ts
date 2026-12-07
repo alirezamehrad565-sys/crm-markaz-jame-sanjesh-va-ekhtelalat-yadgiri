@@ -276,6 +276,25 @@ export function interferenceMsOf(scored: ScoredAttempt[]): number | null {
   return round2(incMed - congMed);
 }
 
+/* شمار پاسخ درستِ دارای RT معتبر در هر سمت — پایهٔ گیت پذیرش سنجهٔ تداخل (G5، سند متخصص D3.1):
+ *  بانک فعلی حداکثر ۳ هم‌خوانِ پروب می‌دهد؛ میانهٔ ۳ نقطه برای گزارش درمانگر بی‌اعتبار است.
+ *  تا وقتی بانک به حداقل ۱۲ هم‌خوان گسترش نیابد، سنجه فقط با شمار هم‌خوان ≥ INTERFERENCE_MIN_CONGRUENT_RT
+ *  به گزارش و نمرهٔ مرکب می‌رود؛ کمتر از آن برچسب «نامعتبر — نمونهٔ کم» می‌گیرد. */
+export const INTERFERENCE_MIN_CONGRUENT_RT = 8;
+
+function interferenceRtCountOf(scored: ScoredAttempt[], congruent: boolean): number {
+  return congruentSubset(scored, congruent).filter((s) => s.correct && s.rtValid && typeof s.rtMs === 'number' && (s.rtMs as number) >= 0).length;
+}
+
+export function interferenceCongruentCountOf(scored: ScoredAttempt[]): number {
+  return interferenceRtCountOf(scored, true);
+}
+
+export function interferenceAccepted(scored: ScoredAttempt[]): boolean {
+  return interferenceRtCountOf(scored, true) >= INTERFERENCE_MIN_CONGRUENT_RT
+    && interferenceRtCountOf(scored, false) >= 2;
+}
+
 
 function nbackMatchSubset(scored: ScoredAttempt[], match: boolean): ScoredAttempt[] {
   return scored.filter((s) => s.match === match);
@@ -388,6 +407,7 @@ export function computeMetricValue(formula: string, scored: ScoredAttempt[]): nu
     case 'congruent_acc': return congruentAccPctOf(scored);
     case 'incongruent_acc': return incongruentAccPctOf(scored);
     case 'interference_ms': return interferenceMsOf(scored);
+    case 'interference_congruent_n': return interferenceCongruentCountOf(scored);
     case 'nback_match': return nbackMatchPctOf(scored);
     case 'nback_nonmatch': return nbackNonmatchPctOf(scored);
     case 'nback_fa': return nbackFaPctOf(scored);

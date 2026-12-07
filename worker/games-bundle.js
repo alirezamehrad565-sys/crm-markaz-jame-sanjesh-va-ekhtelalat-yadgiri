@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.153";
+var APP_VERSION = "1.27.154";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -25946,7 +25946,7 @@ var GAME_KINDS = {
     }, "itemInStage"),
     engine_metrics: [
       { id: "accuracy_schulte", title_fa: "\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 \u06A9\u0627\u0645\u0644 \u062C\u062F\u0648\u0644 (\u062A\u0631\u062A\u06CC\u0628 \u0635\u0639\u0648\u062F\u06CC \u0639\u062F\u062F\u0647\u0627)", unit: "percent", higher_is_better: true, source: "auto", formula: "accuracy" },
-      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 \u062F\u0631 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
+      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u06A9\u0644 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
       { id: "error_count_schulte", title_fa: "\u0634\u0645\u0627\u0631 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0627\u0631\u0627\u06CC \u062E\u0637\u0627\u06CC \u0644\u0645\u0633", unit: "count", higher_is_better: false, source: "auto", formula: "commission" }
     ]
   },
@@ -26573,6 +26573,15 @@ function interferenceMsOf(scored) {
   return round2(incMed - congMed);
 }
 __name(interferenceMsOf, "interferenceMsOf");
+var INTERFERENCE_MIN_CONGRUENT_RT = 8;
+function interferenceRtCountOf(scored, congruent) {
+  return congruentSubset(scored, congruent).filter((s) => s.correct && s.rtValid && typeof s.rtMs === "number" && s.rtMs >= 0).length;
+}
+__name(interferenceRtCountOf, "interferenceRtCountOf");
+function interferenceCongruentCountOf(scored) {
+  return interferenceRtCountOf(scored, true);
+}
+__name(interferenceCongruentCountOf, "interferenceCongruentCountOf");
 function nbackMatchSubset(scored, match2) {
   return scored.filter((s) => s.match === match2);
 }
@@ -26692,6 +26701,8 @@ function computeMetricValue(formula, scored) {
       return incongruentAccPctOf(scored);
     case "interference_ms":
       return interferenceMsOf(scored);
+    case "interference_congruent_n":
+      return interferenceCongruentCountOf(scored);
     case "nback_match":
       return nbackMatchPctOf(scored);
     case "nback_nonmatch":
@@ -27212,7 +27223,7 @@ var SIMON_STAGE_MAX_SPAN2 = GAME_KINDS.simon.levers.bank_caps;
 var SCHULTE_STAGE_MAX_SIZE2 = GAME_KINDS.schulte.levers.bank_caps;
 
 // src/domain/games/evidence.ts
-var EVIDENCE_RULES_VERSION = "1.0.0";
+var EVIDENCE_RULES_VERSION = "1.1.0";
 var CV_OK = 0.35;
 var CV_WATCH = 0.5;
 var DRIFT_OK_PP = 5;
@@ -27224,6 +27235,9 @@ var TIMEOUT_WATCH_PCT = 25;
 var COVERAGE_OK = 0.9;
 var COVERAGE_WATCH = 0.7;
 var MIN_BLOCKS_FOR_DRIFT = 3;
+var MIN_BLOCKS_FOR_RT_DRIFT = 2;
+var RT_DRIFT_OK_PP = 10;
+var RT_DRIFT_POOR_PP = 25;
 function flagOf(value, okMax, watchMax, lowerIsBetter = true) {
   if (value === null || !Number.isFinite(value)) return null;
   if (lowerIsBetter) return value <= okMax ? "ok" : value <= watchMax ? "watch" : "poor";
@@ -27238,6 +27252,15 @@ function accuracyDriftPpOf(summary) {
   return Math.round((last.correct_pct - first.correct_pct) * 100) / 100;
 }
 __name(accuracyDriftPpOf, "accuracyDriftPpOf");
+function rtDriftPpOf(summary) {
+  const blocks = (summary.blocks ?? []).filter((b) => b.total > 0 && b.median_rt !== null);
+  if (blocks.length < MIN_BLOCKS_FOR_RT_DRIFT) return null;
+  const first = blocks[0].median_rt;
+  const last = blocks[blocks.length - 1].median_rt;
+  if (first <= 0) return null;
+  return Math.round((last - first) / first * 1e4) / 100;
+}
+__name(rtDriftPpOf, "rtDriftPpOf");
 function windowMissPctOf(summary, kind) {
   if (!GAME_KINDS[kind].timed_choice) return null;
   const total = summary.totals?.total ?? 0;
@@ -27268,6 +27291,15 @@ function buildEvidenceDossier(kind, summary, passed) {
   });
   const totalAll = summary.totals?.total ?? 0;
   const prematurePct = totalAll > 0 && (summary.behavior?.premature_total ?? 0) >= 0 ? Math.round((summary.behavior?.premature_total ?? 0) / totalAll * 1e4) / 100 : null;
+  const rtDrift = rtDriftPpOf(summary);
+  signals.push({
+    id: "rt_drift_pp",
+    title_fa: "\u06A9\u0634\u06CC\u062F\u06AF\u06CC \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u0646\u0633\u0628\u062A \u0628\u0647 \u0622\u063A\u0627\u0632",
+    value: rtDrift,
+    unit: "percent",
+    flag: flagOf(rtDrift, RT_DRIFT_OK_PP, RT_DRIFT_POOR_PP),
+    note_fa: rtDrift === null ? `\u0633\u0646\u062C\u0634 \u06A9\u0634\u06CC\u062F\u06AF\u06CC RT \u0628\u0627 ${MIN_BLOCKS_FOR_RT_DRIFT} \u0628\u0644\u0648\u06A9\u0650 \u062F\u0627\u0631\u0627\u06CC \u0645\u06CC\u0627\u0646\u0647 \u06CC\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F.` : null
+  });
   signals.push({
     id: "premature_pct",
     title_fa: "\u0646\u0633\u0628\u062A \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0636\u0631\u0628\u0647",
@@ -27296,7 +27328,7 @@ function buildEvidenceDossier(kind, summary, passed) {
     note_fa: coveragePct === null ? "\u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0628\u0648\u062F." : null
   });
   const flags = {
-    fatigue: drift !== null && drift <= -DRIFT_WATCH_PP,
+    fatigue: drift !== null && drift <= -DRIFT_WATCH_PP || rtDrift !== null && rtDrift >= RT_DRIFT_POOR_PP,
     instability: cv !== null && cv > CV_WATCH,
     impulsivity: (summary.pct?.commission ?? null) !== null && summary.pct?.commission >= 30 || prematurePct !== null && prematurePct > PREMATURE_WATCH_PCT,
     disengagement: coverage !== null && coverage < COVERAGE_WATCH || windowMiss !== null && windowMiss > TIMEOUT_WATCH_PCT
@@ -27305,7 +27337,7 @@ function buildEvidenceDossier(kind, summary, passed) {
   let reasonFa = passed ? "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06A9\u0627\u0645\u0644 \u0634\u062F\u061B \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0622\u0631\u0627\u0645\u060C \u067E\u0644\u0647\u0654 \u0628\u0639\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F." : "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0647\u0646\u0648\u0632 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647\u061B \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0627 \u062A\u0646\u0638\u06CC\u0645 \u0622\u0631\u0627\u0645 \u0627\u062F\u0627\u0645\u0647 \u0645\u06CC\u200C\u06CC\u0627\u0628\u062F.";
   if (passed && (flags.fatigue || flags.instability)) {
     action = "hold";
-    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0627\u063A\u0630 \u06A9\u0627\u0645\u0644 \u0634\u062F \u0627\u0645\u0627 \u0646\u0634\u0627\u0646\u0647\u200C\u0647\u0627\u06CC \u0627\u0641\u062A \u062F\u0642\u062A \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647 \u06CC\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0648\u0627\u06A9\u0646\u0634 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u06A9\u0631\u0627\u0631 \u0622\u0631\u0627\u0645 \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0628\u0647\u062A\u0631 \u0627\u0633\u062A.";
+    reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0648\u06CC \u06A9\u0627\u063A\u0630 \u06A9\u0627\u0645\u0644 \u0634\u062F \u0627\u0645\u0627 \u0646\u0634\u0627\u0646\u0647\u200C\u0647\u0627\u06CC \u0627\u0641\u062A \u062F\u0642\u062A \u06CC\u0627 \u06A9\u0634\u06CC\u062F\u06AF\u06CC \u0648\u0627\u06A9\u0646\u0634 \u0627\u0646\u062A\u0647\u0627\u06CC \u062C\u0644\u0633\u0647\u060C \u06CC\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u06A9\u0631\u0627\u0631 \u0622\u0631\u0627\u0645 \u0647\u0645\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u06CC\u0627 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0628\u0644\u0648\u06A9\u06CC \u0628\u0647\u062A\u0631 \u0627\u0633\u062A.";
   } else if (!passed && flags.disengagement) {
     reasonFa = "\u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u06A9\u0627\u0645\u0644 \u0646\u0634\u062F\u0647 \u0648 \u067E\u0648\u0634\u0634 \u0634\u0648\u0627\u0647\u062F \u067E\u0627\u06CC\u06CC\u0646 \u0627\u0633\u062A\u061B \u062C\u0644\u0633\u0647\u0654 \u0628\u0639\u062F \u062F\u0631 \u062D\u0627\u0644\u062A \u0622\u0631\u0627\u0645\u200C\u062A\u0631 \u0648 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F.";
   }
@@ -27437,6 +27469,78 @@ function buildComparison(sessions) {
   };
 }
 __name(buildComparison, "buildComparison");
+var REVIEW_RULES_VERSION = "1.0.0";
+var REVIEW_RULE = {
+  failing_sessions_for_review: 2,
+  /** نخستین جلسهٔ کاملِ هر تمرین (mission_ref) از شمارش بازنگری مستثناست — artifact منحنی یادگیری (G3). */
+  calibration_excluded: 1
+};
+var REVIEW_RULE_DISCLAIMER_FA = "\u0622\u0645\u0648\u0632\u0634\u06CC\u060C \u0646\u0647 \u0628\u0627\u0644\u06CC\u0646\u06CC \u2014 \u062A\u0635\u0645\u06CC\u0645 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.";
+function stageOf(summary) {
+  if (!summary || typeof summary !== "object") return null;
+  const stage = summary.stage;
+  if (!stage || typeof stage !== "object") return null;
+  if (typeof stage.passed !== "boolean") return null;
+  const id = typeof stage.id === "string" && stage.id !== "" ? stage.id : null;
+  if (id === null) return null;
+  return { id, title: typeof stage.title_fa === "string" && stage.title_fa !== "" ? stage.title_fa : null, passed: stage.passed };
+}
+__name(stageOf, "stageOf");
+function startedTsOf(s) {
+  const t = Date.parse(s.started_at ?? "");
+  return Number.isFinite(t) ? t : 0;
+}
+__name(startedTsOf, "startedTsOf");
+function buildReviewItems(sessions) {
+  const ordered = [...sessions].sort((a, b) => startedTsOf(a) - startedTsOf(b) || a.session_id.localeCompare(b.session_id));
+  const calibrationSessionId = /* @__PURE__ */ new Map();
+  for (const s of ordered) {
+    if (s.computed?.validity !== "valid") continue;
+    if (!calibrationSessionId.has(s.mission_ref)) calibrationSessionId.set(s.mission_ref, s.session_id);
+  }
+  const byStage = /* @__PURE__ */ new Map();
+  for (const s of ordered) {
+    if (s.computed?.validity !== "valid") continue;
+    if (s.mission_ref === "") continue;
+    const stage = stageOf(s.computed?.summary);
+    if (!stage) continue;
+    if (calibrationSessionId.get(s.mission_ref) === s.session_id) continue;
+    const key = `${s.mission_ref}\0${stage.id}`;
+    const list = byStage.get(key) ?? [];
+    list.push({ s, stageTitle: stage.title, passed: stage.passed });
+    byStage.set(key, list);
+  }
+  const items = [];
+  for (const [key, list] of byStage) {
+    let streak = 0;
+    const ids = [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].passed) break;
+      streak += 1;
+      ids.push(list[i].s.session_id);
+    }
+    if (streak < REVIEW_RULE.failing_sessions_for_review) continue;
+    const ref = key.split("\0")[0];
+    const stageTitle = list[0].stageTitle;
+    items.push({
+      mission_ref: ref,
+      stage_id: key.split("\0")[1] ?? null,
+      stage_title: stageTitle,
+      failing_sessions: streak,
+      session_ids: ids.reverse(),
+      message_fa: `\u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u0622\u062E\u0631 \u062F\u0631 \u067E\u0644\u0647\u0654 \xAB${stageTitle ?? ref}\xBB \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u0646\u06A9\u0631\u062F\u0646\u062F \u2014 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F (${REVIEW_RULE_DISCLAIMER_FA})`
+    });
+  }
+  return items.sort((a, b) => a.session_ids[0].localeCompare(b.session_ids[0]) || a.mission_ref.localeCompare(b.mission_ref));
+}
+__name(buildReviewItems, "buildReviewItems");
+var REVIEW_RULES_SUMMARY = {
+  version: REVIEW_RULES_VERSION,
+  stage_rules_version: STAGE_RULES_VERSION,
+  failing_sessions_for_review: REVIEW_RULE.failing_sessions_for_review,
+  calibration_excluded: REVIEW_RULE.calibration_excluded,
+  disclaimer_fa: REVIEW_RULE_DISCLAIMER_FA
+};
 function reportToCsv(report, arcadeRows = []) {
   const esc3 = /* @__PURE__ */ __name((v) => {
     const s = String(v ?? "");
@@ -28114,6 +28218,20 @@ var KIND_FA = {
   mathfacts: "\u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628",
   schulte: "\u0634\u0648\u0644\u062A\u0647"
 };
+function pushAccuracyInterferenceFa(kind, v, pct, msFa, main, quality) {
+  const accId = kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${kind}`;
+  const acc = pct(v(accId));
+  const cong = pct(v(`${kind}_congruent_acc_pct`));
+  const inc = pct(v(`${kind}_incongruent_acc_pct`));
+  if (acc !== null) main.push(cong !== null && inc !== null ? `\u062F\u0642\u062A ${acc} (\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${cong}\u060C \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${inc})` : `\u062F\u0642\u062A ${acc}`);
+  if (main.length === 0) main.push(`\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC ${KIND_FA[kind]} \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
+  const inter = msFa(v(`${kind}_interference_ms`));
+  const congN = v(`${kind}_interference_congruent_n`);
+  const smallSample = congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT;
+  if (inter !== null && !smallSample) quality.push(`\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644 ${inter}`);
+  else if (smallSample) quality.push(`\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644: \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u2014 \u0646\u0645\u0648\u0646\u0647\u0654 \u06A9\u0645 (${faCountOf(congN)} \u0647\u0645\u200C\u062E\u0648\u0627\u0646\u0650 \u0633\u0646\u062C\u0634\u200C\u067E\u0630\u06CC\u0631)`);
+}
+__name(pushAccuracyInterferenceFa, "pushAccuracyInterferenceFa");
 function activityLineFa(activity) {
   const v = /* @__PURE__ */ __name((id) => activity.metrics.find((m) => m.metric_id === id)?.value ?? null, "v");
   const pct = /* @__PURE__ */ __name((x) => x === null ? null : `${faNumOf(x)}\u066A`, "pct");
@@ -28147,14 +28265,7 @@ function activityLineFa(activity) {
     if (miss !== null) quality.push(`\u062C\u0627\u0633\u0648\u0633\u0650 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647 ${miss}`);
     if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u062C\u0633\u062A\u200C\u0648\u062C\u0648 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
   } else if (activity.kind === "stroop" || activity.kind === "flanker" || activity.kind === "numcompare" || activity.kind === "mathfacts") {
-    const accId = activity.kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${activity.kind}`;
-    const acc = pct(v(accId));
-    const cong = pct(v(`${activity.kind}_congruent_acc_pct`));
-    const inc = pct(v(`${activity.kind}_incongruent_acc_pct`));
-    if (acc !== null) main.push(cong !== null && inc !== null ? `\u062F\u0642\u062A ${acc} (\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${cong}\u060C \u0646\u0627\u0647\u0645\u200C\u062E\u0648\u0627\u0646 ${inc})` : `\u062F\u0642\u062A ${acc}`);
-    if (main.length === 0) main.push(`\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC ${KIND_FA[activity.kind]} \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
-    const inter = msFa(v(`${activity.kind}_interference_ms`));
-    if (inter !== null) quality.push(`\u0647\u0632\u06CC\u0646\u0647\u0654 \u062A\u062F\u0627\u062E\u0644 ${inter}`);
+    pushAccuracyInterferenceFa(activity.kind, v, pct, msFa, main, quality);
   } else if (activity.kind === "nback") {
     const acc = pct(v("accuracy_nback"));
     if (acc !== null) main.push(`\u062F\u0642\u062A ${acc}`);
@@ -28176,7 +28287,7 @@ function activityLineFa(activity) {
     const time4 = msFa(v("total_time_ms"));
     if (acc !== null) main.push(`\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 ${acc}`);
     if (errors !== null) main.push(`${faCountOf(errors)} \u062C\u062F\u0648\u0644 \u0628\u0627 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633`);
-    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 ${time4}`);
+    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u06A9\u0644 \u062C\u062F\u0648\u0644 ${time4}`);
     if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0634\u0648\u0644\u062A\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
   }
   const time3 = [];
@@ -28395,10 +28506,13 @@ var SUPPLEMENT_METRICS = {
     { id: "accuracy_scan", title_fa: "\u062F\u0642\u062A \u0645\u0648\u062C \u062C\u0633\u062A\u200C\u0648\u062C\u0648", unit: "percent", higher_is_better: true, formula: "accuracy" }
   ],
   stroop: [
-    { id: "accuracy_stroop", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0633\u062A\u0631\u0648\u067E", unit: "percent", higher_is_better: true, formula: "accuracy" }
+    { id: "accuracy_stroop", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0633\u062A\u0631\u0648\u067E", unit: "percent", higher_is_better: true, formula: "accuracy" },
+    /* شمار هم‌خوانِ سنجش‌پذیر — پایهٔ گیت پذیرش سنجهٔ تداخل (G5/D3.1) */
+    { id: "stroop_interference_congruent_n", title_fa: "\u0634\u0645\u0627\u0631 \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 (\u0646\u0645\u0648\u0646\u0647\u0654 \u0633\u0646\u062C\u0647\u0654 \u062A\u062F\u0627\u062E\u0644)", unit: "count", higher_is_better: true, formula: "interference_congruent_n" }
   ],
   flanker: [
-    { id: "accuracy_flanker", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0641\u0644\u0627\u0646\u06A9\u0631", unit: "percent", higher_is_better: true, formula: "accuracy" }
+    { id: "accuracy_flanker", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0641\u0644\u0627\u0646\u06A9\u0631", unit: "percent", higher_is_better: true, formula: "accuracy" },
+    { id: "flanker_interference_congruent_n", title_fa: "\u0634\u0645\u0627\u0631 \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0647\u0645\u200C\u062E\u0648\u0627\u0646 (\u0646\u0645\u0648\u0646\u0647\u0654 \u0633\u0646\u062C\u0647\u0654 \u062A\u062F\u0627\u062E\u0644)", unit: "count", higher_is_better: true, formula: "interference_congruent_n" }
   ],
   nback: [
     { id: "accuracy_nback", title_fa: "\u062F\u0642\u062A \u06A9\u0644 \u0627\u0646\u200C\u0628\u06A9", unit: "percent", higher_is_better: true, formula: "accuracy" }
@@ -28482,7 +28596,9 @@ function secondScoreOf(kind, aggregate) {
   }
   if (kind === "stroop" || kind === "flanker") {
     const inter = value(`${kind}_interference_ms`);
-    return inter === null ? null : piecewiseScoreOf(inter, B_MS_ANCHORS);
+    const congN = value(`${kind}_interference_congruent_n`);
+    if (inter === null || congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT) return null;
+    return piecewiseScoreOf(inter, B_MS_ANCHORS);
   }
   if (kind === "nback") {
     const fa = value("nback_false_alarm_pct");
@@ -30044,6 +30160,8 @@ function createGamesService(deps) {
       session_count: reportSessions.length,
       sessions: reportSessions,
       comparison: buildComparison(comparisonInput),
+      review: buildReviewItems(reportSessions),
+      review_rules: { ...REVIEW_RULES_SUMMARY },
       disclaimer: "no_clinical_conclusion"
     };
   }
@@ -31640,6 +31758,12 @@ function renderReportHtml(report, childId, arcadeRows = []) {
   const compareRows = report.comparison.by_metric.map(
     (m) => `<tr><td>${esc3(m.metric_id)}</td><td>${esc3(m.unit)}</td><td>${m.points.map((p) => esc3(p.value)).join(" \u2192 ") || "\u2014"}</td></tr>`
   ).join("");
+  const reviewSection = (report.review ?? []).length > 0 ? `<h2>\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 (\u0642\u0627\u0639\u062F\u0647\u0654 \u0622\u0645\u0648\u0632\u0634\u06CC)</h2>
+<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u067E\u0644\u0647</th><th>\u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0646\u0627\u06A9\u0627\u0645\u06CC</th><th>\u067E\u06CC\u0627\u0645</th></tr></thead>
+<tbody>${(report.review ?? []).map(
+    (r) => `<tr><td>${esc3(r.mission_ref)}</td><td>${esc3(r.stage_title ?? r.stage_id ?? "\u2014")}</td><td>${esc3(r.failing_sessions)}</td><td>${esc3(r.message_fa)}</td></tr>`
+  ).join("")}</tbody></table>
+<p class="muted">\u0642\u0627\u0639\u062F\u0647: \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u06A9\u0627\u0645\u0644\u0650 \u0622\u062E\u0631 \u0632\u06CC\u0631 \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631\u0650 \u0647\u0645\u0627\u0646 \u067E\u0644\u0647\u061B \u0646\u062E\u0633\u062A\u06CC\u0646 \u062C\u0644\u0633\u0647\u0654 \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646 (\u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646) \u0634\u0645\u0631\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0646\u0633\u062E\u0647\u0654 \u0642\u0627\u0639\u062F\u0647 ${esc3(report.review_rules?.version ?? "")}\u060C \u0646\u0633\u062E\u0647\u0654 \u06AF\u06CC\u062A \u067E\u0644\u0647\u200C\u0647\u0627 ${esc3(report.review_rules?.stage_rules_version ?? "")}.</p>` : "";
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
 <title>\u06AF\u0632\u0627\u0631\u0634 \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc3(childId.slice(0, 8))}</title>
@@ -31659,6 +31783,7 @@ function renderReportHtml(report, childId, arcadeRows = []) {
 <h2>\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
 <table><thead><tr><th>\u0633\u0646\u062C\u0647</th><th>\u0648\u0627\u062D\u062F</th><th>\u0633\u0631\u06CC \u0632\u0645\u0627\u0646\u06CC</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">\u0633\u0646\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
+${reviewSection}
 ${arcadeHtmlSection(arcadeRows)}
 <h2>\u0644\u0627\u06CC\u0647\u0654 \u062E\u0627\u0645</h2>
 <p class="muted">${esc3(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} \u067E\u0627\u0633\u062E \u062E\u0627\u0645 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 (\u0645\u064F\u0647\u0631 \u0632\u0645\u0627\u0646/\u0627\u0641\u062A \u0641\u0631\u06CC\u0645/\u0644\u0645\u0633\u200C\u0647\u0627) \u062F\u0631 \u062E\u0631\u0648\u062C\u06CC JSON \u0647\u0645\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u2014 \u062A\u0641\u06A9\u06CC\u06A9 \u062E\u0627\u0645/\u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062D\u0641\u0638 \u0634\u062F\u0647.</p>

@@ -1,7 +1,10 @@
 import type { SessionSummary } from './scoring';
 import { GAME_KINDS, type GameKind } from './registry';
 
-export const EVIDENCE_RULES_VERSION = '1.0.0';
+/* موج ۱.۲۷.۱۵۴ (G4): نسخهٔ قواعد به ۱.۱.۰ — خستگی دوشرطی شد (سند متخصص D7):
+ *  شرط ۱) افت دقت بلوک آخر نسبت به بلوک نخست،  شرط ۲) کشیدگی RT بلوک آخر نسبت به بلوک نخست.
+ *  آستانه‌ها «پیش‌فرض متخصص با تلورانس آموزشی»اند — بازبینی پس از پایلوت D8 با نسخهٔ تازه. */
+export const EVIDENCE_RULES_VERSION = '1.1.0';
 
 export type EvidenceFlag = 'ok' | 'watch' | 'poor' | null;
 
@@ -38,6 +41,10 @@ const TIMEOUT_WATCH_PCT = 25;
 const COVERAGE_OK = 0.9;
 const COVERAGE_WATCH = 0.7;
 const MIN_BLOCKS_FOR_DRIFT = 3;
+/* کشیدگی RT با دو بلوک هم معنا دارد — جلسهٔ ADHD دو بلوکی نباید از سنجش خستگی جا بماند. */
+const MIN_BLOCKS_FOR_RT_DRIFT = 2;
+const RT_DRIFT_OK_PP = 10;
+const RT_DRIFT_POOR_PP = 25;
 
 function flagOf(value: number | null, okMax: number, watchMax: number, lowerIsBetter = true): EvidenceFlag {
   if (value === null || !Number.isFinite(value)) return null;
@@ -51,6 +58,17 @@ function accuracyDriftPpOf(summary: SessionSummary): number | null {
   const first = blocks[0];
   const last = blocks[blocks.length - 1];
   return Math.round((last.correct_pct - first.correct_pct) * 100) / 100;
+}
+
+/* کشیدگی RT: درصد افزایش میانهٔ زمان واکنش بلوک آخر نسبت به بلوک نخست؛
+ * مثبت = کندشدن پایان جلسه. فقط بلوک‌های دارای میانهٔ RT معتبر ملاک‌اند. */
+function rtDriftPpOf(summary: SessionSummary): number | null {
+  const blocks = (summary.blocks ?? []).filter((b) => b.total > 0 && b.median_rt !== null);
+  if (blocks.length < MIN_BLOCKS_FOR_RT_DRIFT) return null;
+  const first = blocks[0].median_rt as number;
+  const last = blocks[blocks.length - 1].median_rt as number;
+  if (first <= 0) return null;
+  return Math.round(((last - first) / first) * 10000) / 100;
 }
 
 function windowMissPctOf(summary: SessionSummary, kind: GameKind): number | null {
@@ -92,6 +110,16 @@ export function buildEvidenceDossier(
   const prematurePct = totalAll > 0 && (summary.behavior?.premature_total ?? 0) >= 0
     ? Math.round(((summary.behavior?.premature_total ?? 0) / totalAll) * 10000) / 100
     : null;
+  const rtDrift = rtDriftPpOf(summary);
+  signals.push({
+    id: 'rt_drift_pp',
+    title_fa: 'کشیدگی زمان واکنش انتهای جلسه نسبت به آغاز',
+    value: rtDrift,
+    unit: 'percent',
+    flag: flagOf(rtDrift, RT_DRIFT_OK_PP, RT_DRIFT_POOR_PP),
+    note_fa: rtDrift === null ? `سنجش کشیدگی RT با ${MIN_BLOCKS_FOR_RT_DRIFT} بلوکِ دارای میانه یا بیشتر معنا دارد.` : null
+  });
+
   signals.push({
     id: 'premature_pct',
     title_fa: 'نسبت پاسخ‌های پیش‌ضربه',
@@ -122,8 +150,11 @@ export function buildEvidenceDossier(
     note_fa: coveragePct === null ? 'شواهد نمایشی ثبت نشده بود.' : null
   });
 
+  /* خستگی دوشرطی (D7): افت دقت بلوکی یا کشیدگی RT — هر یک به‌تنهایی کافی است. */
   const flags = {
-    fatigue: drift !== null && drift <= -DRIFT_WATCH_PP,
+    fatigue:
+      (drift !== null && drift <= -DRIFT_WATCH_PP) ||
+      (rtDrift !== null && rtDrift >= RT_DRIFT_POOR_PP),
     instability: cv !== null && cv > CV_WATCH,
     impulsivity:
       ((summary.pct?.commission ?? null) !== null && (summary.pct?.commission as number) >= 30) ||
@@ -139,7 +170,7 @@ export function buildEvidenceDossier(
     : 'ملاک گذار هنوز کامل نشده؛ همین مرحله با تنظیم آرام ادامه می‌یابد.';
   if (passed && (flags.fatigue || flags.instability)) {
     action = 'hold';
-    reasonFa = 'ملاک گذار روی کاغذ کامل شد اما نشانه‌های افت دقت انتهای جلسه یا پراکندگی واکنش دیده می‌شود؛ تکرار آرام همین مرحله بهتر است.';
+    reasonFa = 'ملاک گذار روی کاغذ کامل شد اما نشانه‌های افت دقت یا کشیدگی واکنش انتهای جلسه، یا پراکندگی زمان واکنش دیده می‌شود؛ تکرار آرام همین مرحله یا استراحت بلوکی بهتر است.';
   } else if (!passed && flags.disengagement) {
     reasonFa = 'ملاک گذار کامل نشده و پوشش شواهد پایین است؛ جلسهٔ بعد در حالت آرام‌تر و کوتاه‌تر پیشنهاد می‌شود.';
   }

@@ -46,7 +46,7 @@ import {
 import { buildEvidenceDossier } from './evidence';
 import { summarizeAttempts } from './scoring';
 import { assessQuality, serializeQuality, type QualityInput, type QualityVerdict } from './quality';
-import { buildComparison, type ChildGameReport, type ReportRawAttempt, type ReportSession } from './report';
+import { buildComparison, buildReviewItems, REVIEW_RULES_SUMMARY, type ChildGameReport, type ReportRawAttempt, type ReportSession } from './report';
 import { decideAdaptive, applyAdaptiveLevel, serializeDecision, type AdaptiveSessionInput, type AdaptiveDecision } from './adaptive';
 import { generateSequence, serializeSequence, parseSequenceRecord, nbackRotationOffsetOf, nbackOrderedItems, serializeNbackRotation, parseNbackRotation } from './stimulus';
 import { ENGINE_METRICS, ENGINE_ONLY_FORMULAS, mergeEngineMetrics } from './registry-extra';
@@ -1764,6 +1764,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
       session_count: reportSessions.length,
       sessions: reportSessions,
       comparison: buildComparison(comparisonInput),
+      review: buildReviewItems(reportSessions),
+      review_rules: { ...REVIEW_RULES_SUMMARY },
       disclaimer: 'no_clinical_conclusion'
     };
   }

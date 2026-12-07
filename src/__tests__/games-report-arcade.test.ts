@@ -62,6 +62,14 @@ function baseReport(): ChildGameReport {
     child_id: 'child-1',
     generated_at: '2026-01-01T00:00:00Z',
     session_count: 1,
+    review: [],
+    review_rules: {
+      version: '1.0.0',
+      stage_rules_version: '1.9.2',
+      failing_sessions_for_review: 2,
+      calibration_excluded: 1,
+      disclaimer_fa: 'آموزشی، نه بالینی — تصمیم بازنگری با درمانگر است.'
+    },
     sessions: [{
       session_id: 'sess-1',
       mission_ref: 'm1',

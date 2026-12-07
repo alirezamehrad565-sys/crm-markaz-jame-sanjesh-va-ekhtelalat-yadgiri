@@ -155,5 +155,6 @@
   "0156_flanker_bank_duration.sql": "51d03dceb0cf0794418ba9f2714c7c1f2c222ee79fd3f26c253177efa185e19f",
   "0157_stroop_bank_duration.sql": "e76965313a24c3f89a4c7b333addeba3d01d902bbc9f183e8cadcbbc78db238f",
   "0158_swarm_bank_duration.sql": "67976d6ac7fb0ec2edfe07128ae3b21096290e6254bc02670e8d328c87580e4b",
-  "0159_attention_bank_duration.sql": "3c4bd5530d8a038b2ba5c4b74137446cd5ab9370956c512c407df0b2ec5d3e44"
+  "0159_attention_bank_duration.sql": "3c4bd5530d8a038b2ba5c4b74137446cd5ab9370956c512c407df0b2ec5d3e44",
+  "0160_session_context_event_type.sql": "5f58e8e59a6a7714a2ff27d03c6065517fe30dd3cb9ebb37a6d16c5500325a82"
 }

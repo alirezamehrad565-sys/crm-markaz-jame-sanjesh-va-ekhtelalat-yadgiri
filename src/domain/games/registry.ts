@@ -824,7 +824,7 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     },
     engine_metrics: [
       { id: 'accuracy_schulte', title_fa: 'دقت چیدمان کامل جدول (ترتیب صعودی عددها)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'accuracy' },
-      { id: 'total_time_ms', title_fa: 'میانهٔ زمان تا نخستین انتخاب در جدول', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' },
+      { id: 'total_time_ms', title_fa: 'میانهٔ زمان کل جدول', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' },
       { id: 'error_count_schulte', title_fa: 'شمار جدول‌های دارای خطای لمس', unit: 'count', higher_is_better: false, source: 'auto', formula: 'commission' }
     ]
   },

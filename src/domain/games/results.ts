@@ -1,7 +1,7 @@
 import { faDigits } from '@core/shared';
 import { GAME_KINDS, type GameKind } from './registry';
 import { bandForAge, type AgeBandId } from './protocol';
-import { computeMetricValue, type ScoredAttempt } from './pure';
+import { computeMetricValue, INTERFERENCE_MIN_CONGRUENT_RT, type ScoredAttempt } from './pure';
 import { nbackMasteryGateOf, summarizeAttempts, type AttemptEvidence } from './scoring';
 import type { MetricUnit, SessionValidity } from './types';
 import type { QualityVerdict } from './quality';
@@ -342,6 +342,31 @@ const KIND_FA: Record<GameKind, string> = {
   schulte: 'شولته'
 };
 
+/* شاخهٔ دقتِ خانوادهٔ استروپ/فلانکر/مقایسهٔ گله‌ها/قطار حساب — جدا شده از activityLineFa
+ * تا تابع زیر آستانهٔ کمپلکسیتی بماند (الگوی موج ۱۵۳: شکستن، نه رِیچت). */
+function pushAccuracyInterferenceFa(
+  kind: GameKind,
+  v: (id: string) => number | null,
+  pct: (x: number | null) => string | null,
+  msFa: (x: number | null) => string | null,
+  main: string[],
+  quality: string[]
+): void {
+  const accId = kind === 'mathfacts' ? 'accuracy_facts_math' : `accuracy_${kind}`;
+  const acc = pct(v(accId));
+  const cong = pct(v(`${kind}_congruent_acc_pct`));
+  const inc = pct(v(`${kind}_incongruent_acc_pct`));
+  if (acc !== null) main.push(cong !== null && inc !== null ? `دقت ${acc} (هم‌خوان ${cong}، ناهم‌خوان ${inc})` : `دقت ${acc}`);
+  if (main.length === 0) main.push(`سنجه‌های ${KIND_FA[kind]} تعریف‌نشده`);
+  const inter = msFa(v(`${kind}_interference_ms`));
+  /* گیت پذیرش تداخل (G5/D3.1): با نمونهٔ کم برچسب صادقانه «نامعتبر — نمونهٔ کم» می‌نشیند؛
+   * بدون آستانهٔ مسکوت — سنجه یا پذیرفته یا صادقانه بی‌اعتبار است. */
+  const congN = v(`${kind}_interference_congruent_n`);
+  const smallSample = congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT;
+  if (inter !== null && !smallSample) quality.push(`هزینهٔ تداخل ${inter}`);
+  else if (smallSample) quality.push(`هزینهٔ تداخل: نامعتبر — نمونهٔ کم (${faCountOf(congN as number)} هم‌خوانِ سنجش‌پذیر)`);
+}
+
 export function activityLineFa(activity: AgeScoredActivity): string {
   const v = (id: string): number | null => activity.metrics.find((m) => m.metric_id === id)?.value ?? null;
   const pct = (x: number | null): string | null => (x === null ? null : `${faNumOf(x)}٪`);
@@ -375,14 +400,7 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     if (miss !== null) quality.push(`جاسوسِ جاافتاده ${miss}`);
     if (main.length === 0) main.push('سنجه‌های جست‌وجو تعریف‌نشده');
   } else if (activity.kind === 'stroop' || activity.kind === 'flanker' || activity.kind === 'numcompare' || activity.kind === 'mathfacts') {
-    const accId = activity.kind === 'mathfacts' ? 'accuracy_facts_math' : `accuracy_${activity.kind}`;
-    const acc = pct(v(accId));
-    const cong = pct(v(`${activity.kind}_congruent_acc_pct`));
-    const inc = pct(v(`${activity.kind}_incongruent_acc_pct`));
-    if (acc !== null) main.push(cong !== null && inc !== null ? `دقت ${acc} (هم‌خوان ${cong}، ناهم‌خوان ${inc})` : `دقت ${acc}`);
-    if (main.length === 0) main.push(`سنجه‌های ${KIND_FA[activity.kind]} تعریف‌نشده`);
-    const inter = msFa(v(`${activity.kind}_interference_ms`));
-    if (inter !== null) quality.push(`هزینهٔ تداخل ${inter}`);
+    pushAccuracyInterferenceFa(activity.kind, v, pct, msFa, main, quality);
   } else if (activity.kind === 'nback') {
     const acc = pct(v('accuracy_nback'));
     if (acc !== null) main.push(`دقت ${acc}`);
@@ -404,7 +422,7 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     const time = msFa(v('total_time_ms'));
     if (acc !== null) main.push(`دقت چیدمان ${acc}`);
     if (errors !== null) main.push(`${faCountOf(errors)} جدول با خطای لمس`);
-    if (time !== null) main.push(`میانهٔ زمان تا نخستین انتخاب ${time}`);
+    if (time !== null) main.push(`میانهٔ زمان کل جدول ${time}`);
     if (main.length === 0) main.push('سنجه‌های شولته تعریف‌نشده');
   }
   const time: string[] = [];
@@ -665,10 +683,13 @@ const SUPPLEMENT_METRICS: Record<GameKind, readonly { id: string; title_fa: stri
     { id: 'accuracy_scan', title_fa: 'دقت موج جست‌وجو', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
   ],
   stroop: [
-    { id: 'accuracy_stroop', title_fa: 'دقت کل استروپ', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+    { id: 'accuracy_stroop', title_fa: 'دقت کل استروپ', unit: 'percent', higher_is_better: true, formula: 'accuracy' },
+    /* شمار هم‌خوانِ سنجش‌پذیر — پایهٔ گیت پذیرش سنجهٔ تداخل (G5/D3.1) */
+    { id: 'stroop_interference_congruent_n', title_fa: 'شمار پاسخ درست هم‌خوان (نمونهٔ سنجهٔ تداخل)', unit: 'count', higher_is_better: true, formula: 'interference_congruent_n' }
   ],
   flanker: [
-    { id: 'accuracy_flanker', title_fa: 'دقت کل فلانکر', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
+    { id: 'accuracy_flanker', title_fa: 'دقت کل فلانکر', unit: 'percent', higher_is_better: true, formula: 'accuracy' },
+    { id: 'flanker_interference_congruent_n', title_fa: 'شمار پاسخ درست هم‌خوان (نمونهٔ سنجهٔ تداخل)', unit: 'count', higher_is_better: true, formula: 'interference_congruent_n' }
   ],
   nback: [
     { id: 'accuracy_nback', title_fa: 'دقت کل ان‌بک', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
@@ -753,7 +774,10 @@ function secondScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | n
   }
   if (kind === 'stroop' || kind === 'flanker') {
     const inter = value(`${kind}_interference_ms`);
-    return inter === null ? null : piecewiseScoreOf(inter, B_MS_ANCHORS);
+    /* گیت پذیرش (G5/D3.1): تداخل با نمونهٔ هم‌خوانِ کم از نمرهٔ مرکب حذف می‌شود */
+    const congN = value(`${kind}_interference_congruent_n`);
+    if (inter === null || (congN !== null && congN < INTERFERENCE_MIN_CONGRUENT_RT)) return null;
+    return piecewiseScoreOf(inter, B_MS_ANCHORS);
   }
   if (kind === 'nback') {
     const fa = value('nback_false_alarm_pct');

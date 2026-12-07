@@ -8,7 +8,7 @@ const RELAY_STEP_MS = 60; // فاصلهٔ tapهای synthetic؛ موتور خو�
 
 const state = {
   seq: null,       // دنبالهٔ آیتم فعلی (از item.stim.seq — همان چیزی که session.js روی کلاینت دارد)
-  paceMs: 650,
+  paceMs: 760, // هم‌ساز با مرجع سرعت موتور (۷۶۰ms) — G7 سند نقد افزودنی؛ پیش‌فرض ۶۵۰ دو منبع حقیقت بود
   mode: 'forward', // فقط رو به جلو (واخوانی معکوس در kind فعلی ما تعریف نشده)
   labels: null,    // واژگان native میزبان (PROTOCOL-V2.md §3)
   audio: false,    // واریانت echo: ارائهٔ شنیداری (fallback دیداری داخل child)
@@ -113,7 +113,7 @@ export function spanMarkup(item, nativeHtml, variant) {
     : null;
   if (seq && seq.length) state.seq = seq;
   const pace = Number(stim.pace_ms ?? stim.pace);
-  state.paceMs = Number.isFinite(pace) && pace > 0 ? Math.min(1400, Math.max(450, pace > 2 ? pace : pace * 1000)) : 650;
+  state.paceMs = Number.isFinite(pace) && pace > 0 ? Math.min(1400, Math.max(450, pace > 2 ? pace : pace * 1000)) : 760;
   state.mode = 'forward';
   // برچسب‌ها از والد می‌روند (PROTOCOL-V2.md §3) — همان واژگان native؛ صوت «بهبود» است نه پیش‌نیاز.
   state.labels = variant === 'echo'

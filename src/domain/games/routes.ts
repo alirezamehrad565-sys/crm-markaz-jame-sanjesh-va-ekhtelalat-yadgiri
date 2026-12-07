@@ -191,6 +191,15 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
   const compareRows = report.comparison.by_metric.map((m) =>
     `<tr><td>${esc(m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(p.value)).join(' → ') || '—'}</td></tr>`
   ).join('');
+  /* قاعدهٔ بازنگری تجویز (G2) — فقط وقتی ردیفی هست بخش ساخته می‌شود؛ برچسب «آموزشی، نه بالینی» اجباری است. */
+  const reviewSection = (report.review ?? []).length > 0
+    ? `<h2>پیشنهاد بازنگری تجویز (قاعدهٔ آموزشی)</h2>
+<table><thead><tr><th>تمرین</th><th>پله</th><th>دنبالهٔ ناکامی</th><th>پیام</th></tr></thead>
+<tbody>${(report.review ?? []).map((r) =>
+      `<tr><td>${esc(r.mission_ref)}</td><td>${esc(r.stage_title ?? r.stage_id ?? '—')}</td><td>${esc(r.failing_sessions)}</td><td>${esc(r.message_fa)}</td></tr>`
+    ).join('')}</tbody></table>
+<p class="muted">قاعده: دو جلسهٔ پیاپیِ کاملِ آخر زیر ملاک گذارِ همان پله؛ نخستین جلسهٔ هر تمرین (کالیبراسیون) شمرده نمی‌شود — نسخهٔ قاعده ${esc(report.review_rules?.version ?? '')}، نسخهٔ گیت پله‌ها ${esc(report.review_rules?.stage_rules_version ?? '')}.</p>`
+    : '';
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
 <title>گزارش تمرین — کودک ${esc(childId.slice(0, 8))}</title>
@@ -210,6 +219,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
 <h2>مقایسهٔ جلسه‌ها (قدیمی → جدید)</h2>
 <table><thead><tr><th>سنجه</th><th>واحد</th><th>سری زمانی</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">سنجه‌ای ثبت نشده</td></tr>'}</tbody></table>
+${reviewSection}
 ${arcadeHtmlSection(arcadeRows)}
 <h2>لایهٔ خام</h2>
 <p class="muted">${esc(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} پاسخ خام با شواهد نمایش (مُهر زمان/افت فریم/لمس‌ها) در خروجی JSON همین مسیر در دسترس است — تفکیک خام/محاسبه‌شده حفظ شده.</p>

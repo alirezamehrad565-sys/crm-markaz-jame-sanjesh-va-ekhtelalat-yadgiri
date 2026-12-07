@@ -1,5 +1,6 @@
 import type { SessionMetricOutcome, SessionValidity, ArcadeResultRow } from './types';
 import { SESSION_ARCADE_GAMES } from './types';
+import { STAGE_RULES_VERSION } from './stages';
 
 export interface ReportRawAttempt {
   item_id: string;
@@ -46,6 +47,16 @@ export interface ChildGameReport {
   comparison: {
     by_metric: Array<{ metric_id: string; unit: string; points: Array<{ session_id: string; value: number; at: string | null }> }>;
   };
+  /** قاعدهٔ بازنگری تجویز (G2 — موج ۱.۲۷.۱۵۴): دو جلسهٔ پیاپی زیر ملاک گذارِ همان پله؛
+   *  برچسب اجباری «آموزشی، نه بالینی» — تصمیم نهایی با درمانگر. */
+  review: ReportReviewItem[];
+  review_rules: {
+    version: string;
+    stage_rules_version: string;
+    failing_sessions_for_review: number;
+    calibration_excluded: number;
+    disclaimer_fa: string;
+  };
   disclaimer: 'no_clinical_conclusion';
 }
 
@@ -67,6 +78,104 @@ export function buildComparison(
       .sort((a, b) => (a.metric_id < b.metric_id ? -1 : 1))
   };
 }
+
+export const REVIEW_RULES_VERSION = '1.0.0';
+
+export const REVIEW_RULE = {
+  failing_sessions_for_review: 2,
+  /** نخستین جلسهٔ کاملِ هر تمرین (mission_ref) از شمارش بازنگری مستثناست — artifact منحنی یادگیری (G3). */
+  calibration_excluded: 1
+} as const;
+
+export const REVIEW_RULE_DISCLAIMER_FA = 'آموزشی، نه بالینی — تصمیم بازنگری با درمانگر است.';
+
+export interface ReportReviewItem {
+  mission_ref: string;
+  stage_id: string | null;
+  stage_title: string | null;
+  failing_sessions: number;
+  session_ids: string[];
+  message_fa: string;
+}
+
+interface StageSummaryLike {
+  stage?: { id?: unknown; title_fa?: unknown; passed?: unknown };
+}
+
+function stageOf(summary: unknown): { id: string; title: string | null; passed: boolean } | null {
+  if (!summary || typeof summary !== 'object') return null;
+  const stage = (summary as StageSummaryLike).stage;
+  if (!stage || typeof stage !== 'object') return null;
+  if (typeof stage.passed !== 'boolean') return null;
+  const id = typeof stage.id === 'string' && stage.id !== '' ? stage.id : null;
+  if (id === null) return null;
+  return { id, title: typeof stage.title_fa === 'string' && stage.title_fa !== '' ? stage.title_fa : null, passed: stage.passed };
+}
+
+function startedTsOf(s: ReportSession): number {
+  const t = Date.parse(s.started_at ?? '');
+  return Number.isFinite(t) ? t : 0;
+}
+
+/* قاعدهٔ بازنگری تجویز (سند متخصص بند ۵-۳، P0):
+ *  · فقط جلسه‌های کامل و معتبرِ دارای پله
+ *  · گروه‌بندی بر (mission_ref، شناسهٔ پله) — کف گذر همان گیت پلهٔ موجود است، بدون آستانهٔ نو
+ *  · نخستین جلسهٔ کاملِ هر تمرین = کالیبراسیون، از شمارش خارج (G3)
+ *  · دنبالهٔ پایانیِ شکست‌ها در یک پله ≥۲ → ردیف بازنگری؛ هر گذرِ موفق دنباله را صفر می‌کند */
+export function buildReviewItems(sessions: ReportSession[]): ReportReviewItem[] {
+  const ordered = [...sessions].sort((a, b) => startedTsOf(a) - startedTsOf(b) || a.session_id.localeCompare(b.session_id));
+  // نخستین جلسهٔ کاملِ هر تمرین — کالیبراسیون
+  const calibrationSessionId = new Map<string, string>();
+  for (const s of ordered) {
+    if (s.computed?.validity !== 'valid') continue;
+    if (!calibrationSessionId.has(s.mission_ref)) calibrationSessionId.set(s.mission_ref, s.session_id);
+  }
+  type StageEntry = { s: ReportSession; stageTitle: string | null; passed: boolean };
+  const byStage = new Map<string, StageEntry[]>();
+  for (const s of ordered) {
+    if (s.computed?.validity !== 'valid') continue;
+    if (s.mission_ref === '') continue;
+    const stage = stageOf(s.computed?.summary);
+    if (!stage) continue;
+    if (calibrationSessionId.get(s.mission_ref) === s.session_id) continue;
+    const key = `${s.mission_ref}\u0000${stage.id}`;
+    const list = byStage.get(key) ?? [];
+    list.push({ s, stageTitle: stage.title, passed: stage.passed });
+    byStage.set(key, list);
+  }
+  const items: ReportReviewItem[] = [];
+  for (const [key, list] of byStage) {
+    // دنبالهٔ پایانی شکست‌ها — نخستین گذرِ موفق از انتها، دنباله را می‌بندد
+    let streak = 0;
+    const ids: string[] = [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].passed) break;
+      streak += 1;
+      ids.push(list[i].s.session_id);
+    }
+    if (streak < REVIEW_RULE.failing_sessions_for_review) continue;
+    const ref = key.split('\u0000')[0];
+    const stageTitle = list[0].stageTitle;
+    items.push({
+      mission_ref: ref,
+      stage_id: key.split('\u0000')[1] ?? null,
+      stage_title: stageTitle,
+      failing_sessions: streak,
+      session_ids: ids.reverse(),
+      message_fa: `دو جلسهٔ پیاپیِ آخر در پلهٔ «${stageTitle ?? ref}» ملاک گذار را کامل نکردند — بازنگری تجویز پیشنهاد می‌شود (${REVIEW_RULE_DISCLAIMER_FA})`
+    });
+  }
+  // ترتیب: تازه‌ترین جلسهٔ شکستِ دنباله، اول — همان ترتیب صعودی زمانیِ جلسه‌ها
+  return items.sort((a, b) => a.session_ids[0].localeCompare(b.session_ids[0]) || a.mission_ref.localeCompare(b.mission_ref));
+}
+
+export const REVIEW_RULES_SUMMARY = {
+  version: REVIEW_RULES_VERSION,
+  stage_rules_version: STAGE_RULES_VERSION,
+  failing_sessions_for_review: REVIEW_RULE.failing_sessions_for_review,
+  calibration_excluded: REVIEW_RULE.calibration_excluded,
+  disclaimer_fa: REVIEW_RULE_DISCLAIMER_FA
+} as const;
 
 export function reportToCsv(report: ChildGameReport, arcadeRows: ArcadeResultRow[] = []): string {
   const esc = (v: unknown): string => {
