@@ -63,13 +63,15 @@
 
 ## ۵) دفتر کد مرده (سیاست: اول این، بعد بقیه)
 
-| شناسه | موضوع | موج |
-| --- | --- | --- |
-| DC-1 | تب rx و مودال‌های ارسال پس از حذف دکمه‌ها (prescribeModal، packageSendForm، sendTrackChooser، arcadeSendForm تکراری) | ۱۵۰/۱۵۲ |
-| DC-2 | دکمه‌های «ارسال به دانش‌آموز» بی‌مصرف در کارت‌های کاتالوگ | ۱۵۰ |
-| DC-3 | اسکریپت‌های یک‌بارمصرفِ باقی‌مانده در scripts/ (tmp-*) | ۱۵۲ |
-| DC-4 | صادرات بدون مصرف در games-console.js پس از تک‌نسخه‌ای‌سازی | ۱۵۲ |
-| DC-5 | قواعد CSS بی‌مصرفِ فلوهای حذف‌شده (rx-*) | ۱۵۲ |
+| شناسه | موضوع | موج | وضعیت |
+| --- | --- | --- | --- |
+| DC-1 | زنجیرهٔ ارسال بازنشسته: loadCatalog، openChildPickModal، prescribeModal، sendTrackChooser، packageSendForm، arcadeSendForm، arcadeLinkModal، openChildPickGate + دکمهٔ ارسال در renderRxPanel | ۱۵۲ | ✔ قطع شد — ۳۷۰ خط از games-console.js + ۸ خط games.js؛ زنجیرهٔ زندهٔ مأموریت و renderRxPanel و renderGamesReportPanel سالم |
+| DC-2 | دکمه‌های «ارسال به دانش‌آموز» کارت‌های کاتالوگ | ۱۵۰ | ✔ قطع شد |
+| DC-3 | اسکریپت‌های یک‌بارمصرف scripts/ (tmp-*) | ۱۵۲ | ✔ هیچ باقی‌مانده نبود |
+| DC-4 | DOSE_KEYS بی‌مصرف + ایمپورت بی‌مصرف rehacom در games-console | ۱۵۲ | ✔ قطع شد |
+| DC-5 | قواعد CSS بی‌مصرف (rx-*) | ۱۵۲ | ✔ بررسی شد — exb-pick-row/exb-search و rx-games-sep همگی زنده‌اند؛ قاعدهٔ مرده یافت نشد |
+
+**موج ۱.۲۷.۱۵۳ (دور ۴):** تابع تازهٔ openFamilyLinkModal که در دور ۱ از آستانهٔ ۸۰ خط گذشته بود (گیت کمپلکسیتی CI سرخ: ۱۷۲→۱۷۳) به هفت تابع خالصِ زیرآستانه شکسته شد (clipboardCopy/clipboardFallbackCopy/familyAbsUrlOf/familyItemNameOf/familyLinkLinesOf/familyBotTextOf/familyLinkRowOf) — گیت کمپلکسیتی سبز با صفر بدترشدن سنجه.
 
 هر ردیف بعد از قطع، در پیامِ موج همان موج با شمارش «خط حذف‌شده» مستند می‌شود.
 

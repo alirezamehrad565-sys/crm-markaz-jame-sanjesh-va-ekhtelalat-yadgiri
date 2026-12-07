@@ -950,84 +950,94 @@ function applySuggest(band) {
   renderSlots(host);
 }
 
+function clipboardCopy(text) {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => clipboardFallbackCopy(text));
+  }
+  return Promise.resolve(clipboardFallbackCopy(text));
+}
+
+function clipboardFallbackCopy(text) {
+  try {
+    const tmp = el('textarea', { style: { position: 'fixed', opacity: '0' } });
+    tmp.value = text;
+    document.body.appendChild(tmp);
+    tmp.select();
+    const ok = document.execCommand('copy');
+    tmp.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function familyAbsUrlOf(entry) {
+  const raw = typeof entry === 'string' ? entry : String(entry?.url || '');
+  if (!raw) return '';
+  if (/^https?:[\/][\/]/i.test(raw)) return raw;
+  const path = sameOriginPathOf(raw);
+  const origin = typeof location !== 'undefined' && location?.origin ? location.origin : '';
+  return origin ? `${origin}${path}` : path;
+}
+
+function familyItemNameOf(live, i) {
+  const item = Array.isArray(live.items) ? live.items[i] : null;
+  const title = (item && (item.title || item.ref)) || '';
+  return `فعالیت ${fa(i + 1)} از ${fa(live.seq.length)}${title ? ` — ${title}` : ''}`;
+}
+
+function familyLinkLinesOf(live) {
+  return live.seq.map((entry, i) => `${familyItemNameOf(live, i)} — ${familyAbsUrlOf(entry)}`);
+}
+
+function familyBotTextOf(live) {
+  const lines = [
+    `جلسهٔ تمرین امروز برای ${live.childName || 'دانش‌آموز'} آماده است.`,
+    'لینک هر فعالیت:',
+    ...familyLinkLinesOf(live)
+  ];
+  const expiresRaw = live.seq
+    .map((entry) => (entry && typeof entry === 'object' ? entry.expires_at : null))
+    .find((v) => typeof v === 'string' && v) ?? null;
+  if (expiresRaw) lines.push(`لینک‌ها تا ${formatJalaliDateTime(expiresRaw)} اعتبار دارند — پس از انجام، نتیجه در پرونده ثبت می‌شود.`);
+  return lines.join('\n');
+}
+
+function familyLinkRowOf(live, entry, i) {
+  const raw = typeof entry === 'string' ? entry : String(entry?.url || '');
+  const abs = familyAbsUrlOf(entry);
+  const input = el('input', {
+    class: 'input',
+    dir: 'ltr',
+    readonly: true,
+    value: raw ? sameOriginPathOf(raw) : '',
+    'aria-label': `نشانی فعالیت ${fa(i + 1)}`,
+    style: { flex: '1', minWidth: '0', fontSize: 'var(--fs-sm)', fontFamily: 'monospace' },
+    onclick: (e) => e.target.select()
+  });
+  const copyBtn = el('button', {
+    class: 'btn btn--soft btn--sm',
+    type: 'button',
+    style: { whiteSpace: 'nowrap' },
+    onclick: async () => {
+      const ok = await clipboardCopy(abs);
+      toast(ok ? 'لینک این فعالیت کپی شد' : 'کپی نشد — نشانی را دستی انتخاب کنید', ok ? 'success' : 'error');
+    }
+  }, icon('copy', 14), 'کپی');
+  return el('div', { style: { display: 'grid', gap: '6px' } },
+    el('b', { style: { fontSize: 'var(--fs-sm)', overflowWrap: 'anywhere' } }, familyItemNameOf(live, i)),
+    el('div', { style: { display: 'flex', gap: '6px', alignItems: 'stretch' } }, input, copyBtn)
+  );
+}
+
 function openFamilyLinkModal(live) {
   if (!live || !Array.isArray(live.seq) || live.seq.length === 0) {
     toast('صف جلسه‌ای برای اشتراک‌گذاری وجود ندارد.', 'warning');
     return;
   }
-  const total = live.seq.length;
-  const rawUrlOf = (entry) => (typeof entry === 'string' ? entry : String(entry?.url || ''));
-  const absUrlOf = (entry) => {
-    const raw = rawUrlOf(entry);
-    if (!raw) return '';
-    if (/^https?:[\/][\/]/i.test(raw)) return raw;
-    const path = sameOriginPathOf(raw);
-    const origin = typeof location !== 'undefined' && location?.origin ? location.origin : '';
-    return origin ? `${origin}${path}` : path;
-  };
-  const nameOf = (i) => {
-    const item = Array.isArray(live.items) ? live.items[i] : null;
-    const title = (item && (item.title || item.ref)) || '';
-    return `فعالیت ${fa(i + 1)} از ${fa(total)}${title ? ` — ${title}` : ''}`;
-  };
-  const copyText = async (text) => {
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {}
-    }
-    try {
-      const tmp = el('textarea', { style: { position: 'fixed', opacity: '0' } });
-      tmp.value = text;
-      document.body.appendChild(tmp);
-      tmp.select();
-      const ok = document.execCommand('copy');
-      tmp.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  };
-  const rows = live.seq.map((entry, i) => {
-    const raw = rawUrlOf(entry);
-    const abs = absUrlOf(entry);
-    const input = el('input', {
-      class: 'input',
-      dir: 'ltr',
-      readonly: true,
-      value: raw ? sameOriginPathOf(raw) : '',
-      'aria-label': `نشانی فعالیت ${fa(i + 1)}`,
-      style: { flex: '1', minWidth: '0', fontSize: 'var(--fs-sm)', fontFamily: 'monospace' },
-      onclick: (e) => e.target.select()
-    });
-    const copyBtn = el('button', {
-      class: 'btn btn--soft btn--sm',
-      type: 'button',
-      style: { whiteSpace: 'nowrap' },
-      onclick: async () => {
-        const ok = await copyText(abs);
-        toast(ok ? 'لینک این فعالیت کپی شد' : 'کپی نشد — نشانی را دستی انتخاب کنید', ok ? 'success' : 'error');
-      }
-    }, icon('copy', 14), 'کپی');
-    return el('div', { style: { display: 'grid', gap: '6px' } },
-      el('b', { style: { fontSize: 'var(--fs-sm)', overflowWrap: 'anywhere' } }, nameOf(i)),
-      el('div', { style: { display: 'flex', gap: '6px', alignItems: 'stretch' } }, input, copyBtn)
-    );
-  });
-  const linkLines = live.seq.map((entry, i) => `${nameOf(i)} — ${absUrlOf(entry)}`);
-  const allText = ['لینک جلسه برای خانواده', ...linkLines].join('\n');
-  const expiresRaw = live.seq
-    .map((entry) => (entry && typeof entry === 'object' ? entry.expires_at : null))
-    .find((v) => typeof v === 'string' && v) ?? null;
-  const expiresLabel = expiresRaw ? formatJalaliDateTime(expiresRaw) : null;
-  const msgLines = [
-    `جلسهٔ تمرین امروز برای ${live.childName || 'دانش‌آموز'} آماده است.`,
-    'لینک هر فعالیت:',
-    ...linkLines
-  ];
-  if (expiresLabel) msgLines.push(`لینک‌ها تا ${expiresLabel} اعتبار دارند — پس از انجام، نتیجه در پرونده ثبت می‌شود.`);
-  const botText = msgLines.join('\n');
+  const rows = live.seq.map((entry, i) => familyLinkRowOf(live, entry, i));
+  const allText = ['لینک جلسه برای خانواده', ...familyLinkLinesOf(live)].join('\n');
+  const botText = familyBotTextOf(live);
   const hasChild = Boolean(live.childId);
   const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
     el('p', { style: { margin: '0', fontSize: 'var(--fs-sm)', color: 'var(--text-2)' } },
@@ -1041,7 +1051,7 @@ function openFamilyLinkModal(live) {
       class: 'btn btn--soft',
       type: 'button',
       onclick: async () => {
-        const ok = await copyText(allText);
+        const ok = await clipboardCopy(allText);
         toast(ok ? 'همهٔ لینک‌ها کپی شد' : 'کپی نشد', ok ? 'success' : 'error');
       }
     }, icon('copy', 15), 'کپی همهٔ لینک‌ها'),
