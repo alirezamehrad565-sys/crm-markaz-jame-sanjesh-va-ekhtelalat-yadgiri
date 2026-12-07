@@ -12,6 +12,15 @@ import { trendVerdict, sparkPoints, doseLineFa, progressSummaryFa, formatPrimary
          verdictFaOf, metricLabelFa, primaryValueOf, valueSpanFa,
          KIND_RECIPE_TITLES } from './progress-lines.js';
 
+/* بازصادرهٔ کارت سوم پروفایل — student-profile.js هر سه کارت تحلیلی/انگیزشی را با یک ایمپورت پویای
+   همین ماژول می‌چیند (نقش «ورودی پنل بازی‌های پرونده»)؛ renderEffortCard فقط در child-motivation.js
+   تعریف می‌شود و اینجا بازصادره می‌شود تا زنجیرهٔ promise پروفایل نصف نماند (اصلاح موج ۱۵۹).
+   گزینهٔ غیرچرخه‌ای: child-motivation.js به این ماژول هیچ اشاره‌ای ندارد (فقط api/ui و rehacom پویا)
+   → یال یک‌سویه progress-panel → child-motivation، بدون چرخهٔ ایمپورت؛ سیم‌کشی سه‌کارت پروفایل
+   دست‌نخورده می‌ماند و هر سه کارت خطای مستقل خود را دارند. جای خط: در سرِ فایل کنار ایمپورت‌ها تا
+   سطح صادرهٔ ماژول (ورودی پروفایل) بی‌درنگ دیده شود. */
+export { renderEffortCard } from './child-motivation.js';
+
 const PROGRESS_WEEKS = 12;
 const SESSION_DRAFT_KEY = 'gmk_session_draft';
 const REC_CACHE_TTL = 15000;

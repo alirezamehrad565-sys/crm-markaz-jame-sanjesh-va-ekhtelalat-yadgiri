@@ -4943,3 +4943,21 @@ html.gplayer-host body { overflow: hidden; }
   #print-root .gmk-pr-game__table { width: 100%; font-size: 10.5pt; border-collapse: collapse; }
   #print-root .gmk-pr-game__table th, #print-root .gmk-pr-game__table td { border: 1px solid #D0CABB; padding: 4px 6px; text-align: start; color: #171B20; }
 }
+
+/* ---- کارت «کارنامهٔ تلاش کودک» (gmk-effort*) — لایهٔ انگیزشی §۱۰ سند نقد؛ هم‌محلهٔ gmk-pr ---- */
+/* کارت روبه‌خانواده از کلاس سراسری card استفاده می‌کند؛ لبهٔ شروع accent آن را از دو کارت تحلیلی درمانگر
+   متمایز می‌کند. چیپ «همراه خانواده» از gmk-fact سراسری می‌آید — قاعدهٔ رنگی تازه‌ای اضافه نمی‌شود. */
+.gmk-effort { border-inline-start: 3px solid var(--accent); }
+.gmk-effort__body { display: flex; flex-direction: column; gap: var(--sp-3); }
+.gmk-effort__lines { display: flex; flex-direction: column; gap: var(--sp-2); }
+.gmk-effort__line { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-ui); }
+.gmk-effort__line--boundary { padding-top: var(--sp-2); border-top: 1px dashed var(--border); color: var(--text-3); font-size: var(--fs-xs); }
+@media (max-width: 640px) {
+  .gmk-effort__line { font-size: var(--fs-xs); }
+}
+/* چاپ دفاعی — دکمهٔ چاپ کارت در این موج نیست (چاپ اختصاصی W160)؛ قاعدهٔ زیر فقط آماده‌باش است */
+@media print {
+  .gmk-effort__print { display: none !important; }
+  #print-root .gmk-effort__line { font-size: 11pt; color: #171B20; }
+  #print-root .gmk-effort__line--boundary { border-top: 1px solid #D0CABB; }
+}

@@ -695,12 +695,19 @@ describe('renderRecBlock — قرارداد §۵ سند طراحی', () => {
 const ROOT = join(__dirname, '../..');
 const profileSrc = readFileSync(join(ROOT, 'public/assets/js/views/student-profile.js'), 'utf8');
 
-describe('جایگیری دو کارت تحلیلی در renderSessionsSegment (سند الف-۱ و §۱.۱)', () => {
-  it('ترتیب فرزندان کارت «بازی‌های تعاملی»: arcadeBox → recBox → progressBox → جداکنندهٔ «تمرین‌های درمانی سابقه» (تفکیک دو فلو — موج ۱.۲۷.۱۵۱)', () => {
-    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی سابقهٔ این پرونده'\)/);
+describe('جایگیری سه کارت تحلیلی و انگیزشی در renderSessionsSegment (سند الف-۱ و §۱.۱)', () => {
+  it('ترتیب فرزندان کارت «بازی‌های تعاملی»: arcadeBox → recBox → progressBox → effortBox → جداکنندهٔ «تمرین‌های درمانی سابقه» (تفکیک دو فلو — موج ۱.۲۷.۱۵۱)', () => {
+    expect(profileSrc).toMatch(/arcadeBox,\s*\n\s*recBox,\s*\n\s*progressBox,\s*\n\s*effortBox,\s*\n\s*el\('div', \{ class: 'rx-games-sep' \}, icon\('gamepad', 15\), 'تمرین‌های درمانی سابقهٔ این پرونده'\)/);
   });
 
-  it('مونتاژ با ایمپورت پویا: renderRecommendationCard + renderProgressPanel با childName', () => {
-    expect(profileSrc).toMatch(/import\('\.\.\/progress-panel\.js'\)[\s\S]*renderRecommendationCard\(recBox, student\.id\);[\s\S]*renderProgressPanel\(progressBox, student\.id, \{ childName: `\$\{student\.firstName\} \$\{student\.lastName\}`\.trim\(\) \}\);/);
+  it('مونتاژ با ایمپورت پویا: renderRecommendationCard + renderProgressPanel + renderEffortCard با childName', () => {
+    expect(profileSrc).toMatch(/import\('\.\.\/progress-panel\.js'\)[\s\S]*renderRecommendationCard\(recBox, student\.id\);[\s\S]*renderProgressPanel\(progressBox, student\.id, \{ childName: `\$\{student\.firstName\} \$\{student\.lastName\}`\.trim\(\) \}\);[\s\S]*renderEffortCard\(effortBox, student\.id, \{ childName: `\$\{student\.firstName\} \$\{student\.lastName\}`\.trim\(\) \}\);/);
+  });
+
+  it('پین منبع سیم‌کشی کارت تلاش: progress-panel.js کارت سوم پروفایل را از child-motivation.js بازصادره می‌کند — و child-motivation.js هیچ ایمپورتی از progress-panel ندارد (یال یک‌سویه، بدون چرخهٔ ایمپورت)', () => {
+    const panelSrc = readFileSync(join(ROOT, 'public/assets/js/progress-panel.js'), 'utf8');
+    expect(panelSrc).toContain("export { renderEffortCard } from './child-motivation.js';");
+    const motSrc = readFileSync(join(ROOT, 'public/assets/js/child-motivation.js'), 'utf8');
+    expect(motSrc).not.toMatch(/(?:from\s*['"]|import\s*\(\s*['"])[^'"]*progress-panel\.js['"]/);
   });
 });

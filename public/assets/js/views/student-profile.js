@@ -520,6 +520,7 @@ export async function renderStudentProfile(container, ctx) {
     const arcadeBox = el('div', {});
     const recBox = el('div', {});
     const progressBox = el('div', {});
+    const effortBox = el('div', {});
     const gamesBox = el('div', {});
     box.replaceChildren(el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' } },
       sessBox,
@@ -535,28 +536,33 @@ export async function renderStudentProfile(container, ctx) {
           arcadeBox,
           recBox,
           progressBox,
+          effortBox,
           el('div', { class: 'rx-games-sep' }, icon('gamepad', 15), 'تمرین‌های درمانی سابقهٔ این پرونده'),
           gamesBox))));
     renderSessionsTab(sessBox);
     renderExercisesTabContent(exBox);
     renderArcadeTabContent(arcadeBox);
-    renderProgressCards(recBox, progressBox);
+    renderProgressCards(recBox, progressBox, effortBox);
     renderGamesTabContent(gamesBox);
   }
 
-  /* دو کارت تحلیلی تازهٔ موج ۱۹ — واکشی با ایمپورت پویا تا باندل پروفایل سنگین نشود
-     (بند الف-۱ سند توصیه‌گر). خطای ایمپورت/اجرای هر دو در هر دو کارت مستقل رندر می‌شود. */
-  function renderProgressCards(recBox, progressBox) {
+  /* سه کارت تحلیلی/انگیزشی تازهٔ موج ۱۹ و موج اتصال بازی‌ها به پرونده (بند الف-۱ سند توصیه‌گر
+     + §۱۰ لایهٔ انگیزشی سند نقد کاپیتان‌لاگ) — واکشی با ایمپورت پویا تا باندل پروفایل سنگین نشود.
+     خطای ایمپورت/اجرای هر سه کارت مستقل رندر می‌شود. */
+  function renderProgressCards(recBox, progressBox, effortBox) {
     recBox.replaceChildren(skeletonState('list', 2));
     progressBox.replaceChildren(skeletonState('list', 3));
+    effortBox.replaceChildren(skeletonState('list', 2));
     import('../progress-panel.js')
       .then((m) => {
         m.renderRecommendationCard(recBox, student.id);
         m.renderProgressPanel(progressBox, student.id, { childName: `${student.firstName} ${student.lastName}`.trim() });
+        m.renderEffortCard(effortBox, student.id, { childName: `${student.firstName} ${student.lastName}`.trim() });
       })
       .catch((err) => {
-        recBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox)));
-        progressBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox)));
+        recBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox, effortBox)));
+        progressBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox, effortBox)));
+        effortBox.replaceChildren(errorState(err, () => renderProgressCards(recBox, progressBox, effortBox)));
       });
   }
 
