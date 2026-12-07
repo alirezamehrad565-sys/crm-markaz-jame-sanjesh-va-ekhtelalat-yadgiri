@@ -4,7 +4,7 @@ import { el, icon, toast, toastError, openModal, emptyState, skeletonState } fro
 import { fa } from './format.js';
 import { openExercisePicker } from './exercise-pick.js';
 import { openEventPicker } from './event-pick.js';
-import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS } from './clinical-content.js';
+import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS, sessionItemLabel } from './clinical-content.js';
 
 const FORMAT_TO_CARD = { worksheet: 'exercise', homework: 'homework', game: 'game', instruction: 'instruction', family: 'family' };
 
@@ -168,7 +168,7 @@ export function openRecentCardsPicker({ onPick } = {}) {
       el('div', { class: 'expick-row__main' },
         el('b', { class: 'expick-row__title' }, c.text),
         el('div', { class: 'expick-row__meta' },
-          el('span', { class: `badge badge--neutral path-session__item ${cardTypeBadgeClass(c.type)}` }, SESSION_ITEM_LABELS[c.type] ?? c.type),
+          el('span', { class: `badge badge--neutral path-session__item ${cardTypeBadgeClass(c.type)}` }, sessionItemLabel(c)),
           c.usageCount > 1 ? el('span', { class: 'cell-sub' }, `${fa(c.usageCount)} بار استفاده`) : null,
           c.linkId ? el('span', { class: 'cell-sub' }, 'پیوسته به بانک تمرین‌ها') : null)),
       el('button', { class: 'btn btn--soft btn--sm', type: 'button',

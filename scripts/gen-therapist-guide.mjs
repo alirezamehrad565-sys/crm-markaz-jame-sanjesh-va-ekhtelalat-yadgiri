@@ -137,9 +137,8 @@ const BAND_TITLES = {
 };
 const BAND_ORDER = ['all', 'band4_6', 'band7_12', 'band13_15'];
 
-/* درجهٔ شواهد — عین SD_TIER_LABEL در views/games.js؛ نگاشت عدد rehacom به حرف sd-exercises */
+/* گیت پاریتی داده — عدد tier در rehacom ↔ حرف tier در sd-exercises (داده‌ها پابرجا؛ نمایش UI حذف شده است) */
 const NUM2TIER = { 1: 'A', 2: 'B', 3: 'C' };
-const TIER_LABEL = { A: 'پایهٔ آزمون استاندارد', B: 'پارادایم شناخته‌شده', C: 'بازی الهام‌گرفته' };
 
 /* سه فایل فونت وارسی‌شدهٔ public/assets/fonts (الگوی sd-shell.css) */
 const FONT_FILES = ['vazirmatn-fa-regular.woff2', 'vazirmatn-fa-bold.woff2', 'Vazirmatn-Variable.woff2'];
@@ -246,13 +245,9 @@ function exerciseCard(g) {
   const metric = metricOf(g.slug);
   const sd = /^sd-(.+)-fa$/.exec(g.slug);
   const facts = [
-    '<span class="ex__group">گروه: ' + esc(GROUP_TITLE[g.group]) + '</span>'
+    '<span class="ex__group">گروه: ' + esc(GROUP_TITLE[g.group]) + '</span>',
+    '<span class="ex__minutes">' + esc(minutesFa(g.minutes.min, g.minutes.max)) + '</span>'
   ];
-  if (sd) {
-    const tier = NUM2TIER[g.tier];
-    facts.push('<span class="ex__tier ex__tier--' + tier.toLowerCase() + '">شواهد ' + tier + ' — ' + esc(TIER_LABEL[tier]) + '</span>');
-  }
-  facts.push('<span class="ex__minutes">' + esc(minutesFa(g.minutes.min, g.minutes.max)) + '</span>');
 
   const agesLine = sd
     ? '<p class="ex__ages">مناسب همهٔ سنین</p>'
@@ -425,9 +420,6 @@ function inlineCss() {
     .ex__name { margin: 0 0 8px; }
     .ex__facts { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px; }
     .ex__facts span { border: 1px solid #c9cdda; border-radius: 999px; padding: 1px 10px; font-size: 12.5px; background: #fff; }
-    .ex__tier--a { border-color: #2e7d54; color: #2e7d54; }
-    .ex__tier--b { border-color: #2b5ea7; color: #2b5ea7; }
-    .ex__tier--c { border-color: #9a6a00; color: #9a6a00; }
     .ex__train, .ex__metric, .ex__ages { margin: 4px 0; }
     .ex__ref { color: #555b6e; font-size: 13px; margin: 6px 0 0; }
     .pinned { border: 1px solid #c9cdda; border-radius: 10px; padding: 10px 14px; margin: 16px 0 0; background: #fbfbfe; }
@@ -471,7 +463,7 @@ ${inlineCss()}
 ${toc()}
     <section id="sec-audience">
       <h2>این کاتالوگ برای چه کسی است</h2>
-      <p>این کاتالوگ برای درمانگرِ مرکز نوشته شده است؛ فهرست کامل ${fa(ARCADE_GAMES.length)} فعالیت زندهٔ کاتالوگ تمرین‌ها و باشگاه ذهن با گروه علمی، درجهٔ شواهد، مدت و سنجهٔ اصلی هر تمرین. گردش کار درمانگر سه گام است: انتخاب تمرین از همین کاتالوگ بر پایهٔ هدف پرونده؛ صدور آن برای کودک از «حالت جلسه» در صفحهٔ بازی‌ها؛ و پیگیری روند در کارت «گزارش پیشرفت» پروندهٔ دانش‌آموز. این صفحه بدون اسکریپت است و برای همراه‌بردن به جلسه چاپ می‌شود.</p>
+      <p>این کاتالوگ برای درمانگرِ مرکز نوشته شده است؛ فهرست کامل ${fa(ARCADE_GAMES.length)} فعالیت زندهٔ کاتالوگ تمرین‌ها و باشگاه ذهن با گروه علمی، مدت و سنجهٔ اصلی هر تمرین. گردش کار درمانگر سه گام است: انتخاب تمرین از همین کاتالوگ بر پایهٔ هدف پرونده؛ صدور آن برای کودک از «حالت جلسه» در صفحهٔ بازی‌ها؛ و پیگیری روند در کارت «گزارش پیشرفت» پروندهٔ دانش‌آموز. این صفحه بدون اسکریپت است و برای همراه‌بردن به جلسه چاپ می‌شود.</p>
     </section>
     <section id="sec-record">
       <h2>نتیجه چگونه ثبت می‌شود</h2>
@@ -499,7 +491,7 @@ ${readingSection()}
     </section>
     <section id="sec-caution">
       <h2>محتاط باشید</h2>
-      <p>درجهٔ شواهد (A پایهٔ آزمون استاندارد · B پارادایم شناخته‌شده · C بازی الهام‌گرفته) فقط «مبنای پارادایمی» هر تمرین را می‌سنجد، نه اثربخشی بالینیِ این اپ؛ هیچ تمرینی «درمان» قلمداد نمی‌شود.</p>
+      <p>هیچ تمرینی «درمان» قلمداد نمی‌شود؛ سنجه‌ها و پرچم‌های این راهنما فقط ابزار پیگیری روند هستند و انتخاب نهایی تمرین و تفسیر گزارش همیشه با درمانگر است.</p>
       <p class="pinned">این گزارش ابزار پیگیری است، نه تشخیص.</p>
     </section>
   </div>
@@ -549,9 +541,7 @@ function visibleLatinAudit(html) {
     .replace(/<style>[\s\S]*?<\/style>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<span dir="ltr">[\s\S]*?<\/span>/g, '')
-    .replace(/<p class="stamp">[\s\S]*?<\/p>/g, '')
-    // حروف تنها A/B/C حامل معنی درجهٔ شواهد‌اند (بند ب-۲ و §۶ قرارداد) و مجازند
-    .replace(/(?<![A-Za-z])[ABC](?![A-Za-z])/g, '');
+    .replace(/<p class="stamp">[\s\S]*?<\/p>/g, '');
   const bad = [];
   for (const m of s.matchAll(/>([^<>]*)</g)) {
     if (/[A-Za-z]/.test(m[1])) bad.push(JSON.stringify(m[1].trim().slice(0, 80)));

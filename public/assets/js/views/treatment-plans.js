@@ -3,24 +3,11 @@ import { el, icon, toast, toastError, confirmModal, openModal, emptyState, skele
 import { fa } from '../format.js';
 import { session } from '../api.js';
 import { cardListEditor } from '../plan-cards.js';
-import { SESSION_ITEM_TYPES, SESSION_ITEM_LABELS } from '../clinical-content.js';
+import { EVENT_KEY_ITEM_LABELS, sessionItemLabel } from '../clinical-content.js';
 
 const PROTOCOL_LABELS = { rehab: 'توانبخشی', learning: 'اختلال یادگیری', slow_learner: 'دیرآموز', mental_ot: 'کاردرمانی ذهنی' };
 
-// برچسب فارسی نوع آیتم‌هایی که کلید رویداد/فرم‌اند (نمایش‌محور — قرارداد سرور تغییر نمی‌کند)
-const EVENT_KEY_ITEM_LABELS = {
-  'ce-sld-read-v1': 'چک‌لیست مهارت خواندن',
-  'ce-sld-wri-v1': 'چک‌لیست نوشتن و املا',
-  'ce-sld-calc-v1': 'چک‌لیست ریاضی',
-  'ce-probe-read-v1': 'آزمون کوتاه روان‌خوانی',
-  'ce-probe-write-v1': 'آزمون کوتاه نوشتن',
-  'ce-probe-calc-v1': 'آزمون کوتاه حساب'
-};
-export function sessionItemLabel(it) {
-  return SESSION_ITEM_TYPES.find((x) => x.key === it?.type)?.label
-    ?? EVENT_KEY_ITEM_LABELS[String(it?.type ?? '')]
-    ?? (it?.type ? 'رویداد (فرم/پرسش‌نامه)' : '');
-}
+export { sessionItemLabel };
 // نمایش‌محور: کلید فنی ابزار داخل متنِ آیتم‌های نشستهٔ سیستمی با عنوان فارسی نشان داده شود
 export function sessionItemText(it) {
   const raw = String(it?.text ?? '');

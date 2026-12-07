@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { fa, formatJalaliDateTime } from '../format.js';
 import {
-  el, icon, toast, toastError, lockBtn, confirmModal, skeletonState, errorState, tabs, emptyState, openModal, rowMenu
+  el, icon, toast, toastError, lockBtn, confirmModal, skeletonState, errorState, tabs, emptyState, openModal
 } from '../ui.js';
 import { renderGamesReportPanel } from '../games-console.js';
 import { renderSessionMode } from './session-mode.js';
@@ -31,9 +31,6 @@ import {
 import { session } from '../api.js';
 import { SD_EXERCISES, SD_DOMAINS } from '../sd-exercises.js';
 import { openGamePlayer, arcadePlayerSrc, sdPlayerSrc } from '../game-player.js';
-
-/* درجهٔ شواهد علمی تمرین‌های باشگاه ذهن (موج ۱.۲۷.۱۳۷ — سند کامل: docs/games/SCIENTIFIC-TAXONOMY.fa.md) */
-const SD_TIER_LABEL = { A: 'پایهٔ آزمون استاندارد', B: 'پارادایم شناخته‌شده', C: 'بازی الهام‌گرفته' };
 
 const MODE_LABEL = { training: 'تمرین', assessment: 'ارزیابی' };
 const STATUS_LABEL = {
@@ -241,9 +238,21 @@ function addToSession(items, goSession) {
   goSession?.();
 }
 
-/* بخش «شناسنامهٔ شناختی» مودال جزئیات — جداشده تا openPkgDetails در سقف طول بماند */
-function mindDetailsSection(pkg) {
-  const rows = mindTitlesOf(mindOfKind(kindRefOfPkg(pkg)));
+/* ردیف کلید/مقدار مشترک مودال‌های جزئیات */
+function detailRow(label, value) {
+  return [
+    el('div', { class: 'gmk-detail__dt' }, label),
+    el('div', { class: 'gmk-detail__dd' }, value)
+  ];
+}
+
+function rolesTextOf(roles) {
+  return (roles ?? []).map((r) => ROLE_LABELS[r] ?? r).join('، ');
+}
+
+/* بخش «شناسنامهٔ شناختی» مودال جزئیات — جداشده تا مودال‌ها در سقف طول بمانند */
+function mindDetailsSection(ids) {
+  const rows = mindTitlesOf(ids);
   return el('div', { class: 'gmk-detail__sec' },
     el('b', {}, 'شناسنامهٔ شناختی'),
     rows.length
@@ -262,21 +271,15 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
   const published = pkg.status === 'published';
   const tr = kindTierRoleOfPkg(pkg);
 
-  const detail = (label, value) => [
-    el('div', { class: 'gmk-detail__dt' }, label),
-    el('div', { class: 'gmk-detail__dd' }, value)
-  ];
-
   const body = el('div', {},
     el('div', { class: 'gmk-detail__grid' },
-      ...detail('شناسهٔ بسته', el('span', { class: 'gmk-ltr' }, pkg.id)),
-      ...detail('نسخه', fa(pkg.version)),
-      ...detail('وضعیت', badge(STATUS_LABEL[pkg.status] ?? pkg.status, STATUS_CLASS[pkg.status])),
-      ...detail('حالت', MODE_LABEL[pkg.body?.mode] ?? 'تمرین'),
-      ...detail('سطح شواهد', fa(pkg.evidenceLevel ?? '—')),
-      ...detail('سطح دشواری', difficultyOf(pkg)),
-      ...detail('گروه سنی', age ? `${fa(age.min)} تا ${fa(age.max)} سال` : 'ثبت نشده'),
-      ...detail('دوز', doseText(pkg.dose) ?? 'ثبت نشده')
+      ...detailRow('شناسهٔ بسته', el('span', { class: 'gmk-ltr' }, pkg.id)),
+      ...detailRow('نسخه', fa(pkg.version)),
+      ...detailRow('وضعیت', badge(STATUS_LABEL[pkg.status] ?? pkg.status, STATUS_CLASS[pkg.status])),
+      ...detailRow('حالت', MODE_LABEL[pkg.body?.mode] ?? 'تمرین'),
+      ...detailRow('سطح دشواری', difficultyOf(pkg)),
+      ...detailRow('گروه سنی', age ? `${fa(age.min)} تا ${fa(age.max)} سال` : 'ثبت نشده'),
+      ...detailRow('دوز', doseText(pkg.dose) ?? 'ثبت نشده')
     ),
     el('div', { class: 'gmk-detail__sec' },
       el('b', {}, 'هدف‌های درمانی'),
@@ -285,7 +288,7 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
             goalIds.map((g) => el('span', { class: 'badge badge--neutral' }, goalNames?.[g] ?? g)))
         : el('span', { class: 'gmk-fact' }, 'هدف مستقلی ثبت نشده')
     ),
-    (() => mindDetailsSection(pkg))(),
+    mindDetailsSection(mindOfKind(kindRefOfPkg(pkg))),
     el('div', { class: 'gmk-detail__sec' },
       el('b', {}, `مأموریت‌ها (${fa(missions.length)})`),
       missions.length
@@ -316,8 +319,17 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
       })
     }, icon('plus', 15), 'افزودن به جلسهٔ درمانی'));
   }
+  if (pkg.status === 'draft' || pkg.status === 'review') {
+    actions.push((close) => el('button', {
+      class: 'btn btn--soft', type: 'button', onclick: () => { close(); publishPkg(pkg, onDone); }
+    }, icon('check', 15), 'انتشار'));
+  }
+  if (published && isManager()) {
+    actions.push((close) => el('button', {
+      class: 'btn btn--danger', type: 'button', onclick: () => { close(); retirePkg(pkg, onDone); }
+    }, icon('x', 15), 'بازنشستگی'));
+  }
   actions.push((close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن'));
-  // انتشار/بازنشستگی فقط از منوی «مدیریت تمرین» روی کارت در دسترس است — کنار اکشن جلسه نمی‌نشیند.
 
   openModal({
     title: `${pkg.titleFa || pkg.id} — جزئیات تمرین`,
@@ -346,46 +358,27 @@ function pkgCard(entry, goals, goalNames, band, onDone, goSession) {
   if (fitState === 'fit') cardCls.push('gmk-card--agefit');
   if (fitState === 'out') cardCls.push('gmk-card--dim');
 
-  const manageItems = [
-    /* جزئیات از ردیف اکشن‌ها به منوی مدیریت منتقل شد — منو حالا همیشه روی کارت بسته هست */
-    {
-      label: 'جزئیات', icon: 'info',
-      onclick: () => openPkgDetails(pkg, goals, goalNames, onDone, goSession)
-    }
-  ];
-  if (pkg.status === 'draft' || pkg.status === 'review') {
-    manageItems.push({
-      label: 'انتشار', icon: 'check',
-      onclick: () => publishPkg(pkg, onDone)
-    });
-  }
-  if (published && isManager()) {
-    manageItems.push({
-      label: 'بازنشستگی', icon: 'x', danger: true,
-      onclick: () => retirePkg(pkg, onDone)
-    });
-  }
-
+  /* اکشن‌های یکنواخت هر سه کارت: شروع تمرین + افزودن به جلسه + جزئیات */
   const actions = el('div', { class: 'gmk-card__actions' },
-    published
-      ? el('button', {
-          class: 'btn btn--primary btn--sm', type: 'button',
-          'aria-label': `شروع تمرین ${pkg.titleFa || pkg.id}`,
-          onclick: (e) => lockBtn(e.currentTarget, () => previewInPlayer(pkg, domain))
-        }, icon('play', 14), 'شروع تمرین')
-      : null,
-    published
-      ? el('button', {
-          class: 'btn btn--soft btn--sm', type: 'button',
-          title: 'یک‌کلیکه به جلسه اضافه می‌شود — اسلاتِ نقش اصلی این تمرین پیش‌فرض می‌شود',
-          'aria-label': `افزودن ${pkg.titleFa || pkg.id} به جلسه`,
-          onclick: (e) => lockBtn(e.currentTarget, () => {
-            addToSession([{ slot: primaryRole(tr.roles), type: 'kind', ref: kindRefOfPkg(pkg) }], goSession);
-          })
-        }, icon('plus', 14), 'افزودن به جلسه')
-      : null,
-    el('span', { style: { flex: '1' } }),
-    rowMenu({ label: 'مدیریت تمرین', items: manageItems })
+    el('button', {
+      class: 'btn btn--primary btn--sm', type: 'button',
+      title: 'اجرای تمرین درون اپ — بدون ثبت نتیجه (ثبت فقط در حالت جلسه)',
+      'aria-label': `شروع تمرین ${pkg.titleFa || pkg.id}`,
+      onclick: (e) => lockBtn(e.currentTarget, () => previewInPlayer(pkg, domain))
+    }, icon('play', 14), 'شروع تمرین'),
+    el('button', {
+      class: 'btn btn--soft btn--sm', type: 'button',
+      title: 'یک‌کلیکه به جلسه اضافه می‌شود — اسلاتِ نقش اصلی این تمرین پیش‌فرض می‌شود',
+      'aria-label': `افزودن ${pkg.titleFa || pkg.id} به جلسه`,
+      onclick: (e) => lockBtn(e.currentTarget, () => {
+        addToSession([{ slot: primaryRole(tr.roles), type: 'kind', ref: kindRefOfPkg(pkg) }], goSession);
+      })
+    }, icon('plus', 14), 'افزودن به جلسه'),
+    el('button', {
+      class: 'btn btn--ghost btn--sm', type: 'button',
+      'aria-label': `جزئیات ${pkg.titleFa || pkg.id}`,
+      onclick: () => openPkgDetails(pkg, goals, goalNames, onDone, goSession)
+    }, icon('info', 14), 'جزئیات')
   );
 
   return el('div', { class: cardCls.join(' '), 'data-pkg': pkg.id, 'data-domain': domain.title },
@@ -453,19 +446,60 @@ function arcadeCard(entry, band, goSession) {
         onclick: (e) => lockBtn(e.currentTarget, () => {
           addToSession([{ slot: primaryRole(meta.roles), type: 'arcade', ref: game.slug }], goSession);
         })
-      }, icon('plus', 14), 'افزودن به جلسه')
+      }, icon('plus', 14), 'افزودن به جلسه'),
+      el('button', {
+        class: 'btn btn--ghost btn--sm', type: 'button',
+        'aria-label': `جزئیات ${game.titleFa}`,
+        onclick: () => openArcadeDetails(entry, goSession)
+      }, icon('info', 14), 'جزئیات')
     )
   );
 }
 
+/* مودال جزئیات بازی تعاملی — همان سه‌گانهٔ اکشن کارت */
+function openArcadeDetails(entry, goSession) {
+  const game = entry.game;
+  const d = REHACOM_GROUP_BY_ID[game.group] ?? FALLBACK_DOMAIN;
+  const meta = metaOf(entry, []);
+  const ages = meta.ages;
+  const body = el('div', {},
+    el('div', { class: 'gmk-detail__grid' },
+      ...detailRow('گروه', d.title),
+      ...detailRow('نقش در جلسه', rolesTextOf(meta.roles)),
+      ...detailRow('مدت', minutesText(meta.minutes) ?? 'ثبت نشده'),
+      ...detailRow('باند سنی', hasAgeRange(ages) ? `${fa(ages.min)} تا ${fa(ages.max)} سال` : 'همهٔ سنین')
+    ),
+    el('p', { class: 'gmk-arcade__desc' }, game.desc),
+    mindDetailsSection(mindOfArcade(game.slug))
+  );
+  openModal({
+    title: `${game.titleFa} — جزئیات تمرین`,
+    body,
+    actions: [
+      (close) => el('button', {
+        class: 'btn btn--primary', type: 'button',
+        title: 'اجرای تمرین درون اپ — بدون ثبت نتیجه (ثبت فقط در حالت جلسه)',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          close();
+          openGamePlayer({ title: game.titleFa, chip: d.title, chipCls: d.cls, src: arcadePlayerSrc(game.slug) });
+        })
+      }, icon('play', 15), 'شروع تمرین'),
+      (close) => el('button', {
+        class: 'btn btn--soft', type: 'button',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          close();
+          addToSession([{ slot: primaryRole(meta.roles), type: 'arcade', ref: game.slug }], goSession);
+        })
+      }, icon('plus', 15), 'افزودن به جلسه'),
+      (close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن')
+    ]
+  });
+}
+
 /* موج ۱.۲۷.۱۴۱ — نوار واحد فیلتر: گروه REHACOM مشترک بانک+باشگاه زیر همان کلید قدیمی gmk_sd_domain
-   (بدون مایگریشن؛ مقادیر قبلی id همان فضای جدید است — D4/D8) و درجهٔ شواهد زیر کلید تازهٔ gmk_sd_tier؛
-   مقدار نامعتبر هر دو → '' و localStorage معلول → پیش‌فرض‌ها (§۷-۸). */
+   (بدون مایگریشن؛ مقادیر قبلی id همان فضای جدید است — D4/D8)؛ مقدار نامعتبر → '' و localStorage معلول → پیش‌فرض (§۷-۸). */
 const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain';
-const SD_CLUB_TIER_KEY = 'gmk_sd_tier';
 const SD_CLUB_MIND_KEY = 'gmk_sd_mind';
-const SD_TIER_FILTERS = ['', 'A', 'AB'];
-const SD_TIER_RANK = { A: 0, B: 1, C: 2 };
 
 /* موج ۱.۲۷.۱۴۴ — فیلتر «هدف تمرین» از شناسنامهٔ شناختی (تک‌منبع MIND_TARGETS در rehacom.js):
    انتخاب یک هدف، هم‌زمان بانک و باشگاه را پالایش می‌کند (هم‌الگو با سلکت گروه). */
@@ -514,16 +548,8 @@ function mindPasses(ids) {
 function sdLoadGroup() {
   try { const v = localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; return v && REHACOM_GROUP_BY_ID[v] ? v : ''; } catch (e) { return ''; }
 }
-function sdLoadTier() {
-  try { const v = localStorage.getItem(SD_CLUB_TIER_KEY) ?? ''; return SD_TIER_FILTERS.includes(v) ? v : ''; } catch (e) { return ''; }
-}
-const sdState = { tier: sdLoadTier() };
-
 function sdPersist(state) {
-  try {
-    localStorage.setItem(SD_CLUB_DOMAIN_KEY, state.group);
-    localStorage.setItem(SD_CLUB_TIER_KEY, sdState.tier);
-  } catch (e) { /* بی‌اهمیت */ }
+  try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, state.group); } catch (e) { /* بی‌اهمیت */ }
 }
 
 function sdSvgNode(svgHtml, extraCls) {
@@ -542,7 +568,6 @@ function sdMinutesText(minutes) {
 function sdCard(ex, goSession) {
   const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
   const group = REHACOM_GROUP_BY_ID[ex.group] ?? REHACOM_GROUP_BY_ID.general;
-  const tierLabel = SD_TIER_LABEL[ex.tier] ?? '';
   return el('div', { class: 'card gmk-card gmk-sd-card', 'data-sd-ex': ex.id, 'data-sd-group': ex.group },
     el('div', { class: 'gmk-card__head' },
       el('span', { class: 'gmk-sd-card__fig', 'aria-hidden': 'true' }, sdSvgNode(ex.svg)),
@@ -555,8 +580,6 @@ function sdCard(ex, goSession) {
     el('div', { class: 'gmk-card__facts' },
       el('span', { class: `gmk-chip ${group.cls || 'gmk-chip--d1'}`, title: group.desc },
         el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), group.title),
-      /* موج ۱.۲۷.۱۴۱ (D10) — تول‌تیپ فقط برچسب کامل درجه؛ نشتی قدیمی «مبنای علمی: undefined» بسته شد */
-      el('span', { class: `gmk-sd-tier gmk-sd-tier--${ex.tier}`, title: tierLabel }, `شواهد ${ex.tier}`),
       /* ages:null — مرز سنی تمرین‌های باشگاه باز است؛ باند سنی بانک روی باشگاه اثری ندارد (spec §۱-بند ۸، §۲.۴)
          و همین چیپِ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ آن رفتار است */
       el('span', { class: 'gmk-fact' }, icon('student', 12), 'همهٔ سنین'),
@@ -577,9 +600,51 @@ function sdCard(ex, goSession) {
         onclick: (e) => lockBtn(e.currentTarget, () => {
           addToSession([{ slot: 'main', type: 'arcade', ref: 'sd-' + ex.id + '-fa' }], goSession);
         })
-      }, icon('plus', 14), 'افزودن به جلسه')
+      }, icon('plus', 14), 'افزودن به جلسه'),
+      el('button', {
+        class: 'btn btn--ghost btn--sm', type: 'button',
+        'aria-label': `جزئیات ${ex.name}`,
+        onclick: () => openSdDetails(ex, goSession)
+      }, icon('info', 14), 'جزئیات')
     )
   );
+}
+
+/* مودال جزئیات تمرین باشگاه ذهن — مرز سنی باز است و تمرین برای همهٔ سن‌ها عرضه می‌شود */
+function openSdDetails(ex, goSession) {
+  const dom = SD_DOMAINS.find((d) => d.id === ex.domain) ?? SD_DOMAINS[0];
+  const group = REHACOM_GROUP_BY_ID[ex.group] ?? REHACOM_GROUP_BY_ID.general;
+  const body = el('div', {},
+    el('div', { class: 'gmk-detail__grid' },
+      ...detailRow('گروه علمی', group.title),
+      ...detailRow('حوزهٔ تمرین', dom.title),
+      ...detailRow('توضیح', group.desc),
+      ...detailRow('گروه سنی', 'همهٔ سنین')
+    ),
+    mindDetailsSection(mindOfSd(ex.id))
+  );
+  openModal({
+    title: `${ex.name} — جزئیات تمرین`,
+    body,
+    actions: [
+      (close) => el('button', {
+        class: 'btn btn--primary', type: 'button',
+        title: 'اجرای تمرین درون اپ — بدون ثبت نتیجه (ثبت فقط در حالت جلسه)',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          close();
+          openGamePlayer({ title: ex.name, chip: dom.title, chipCls: dom.cls, src: sdPlayerSrc(ex.id) });
+        })
+      }, icon('play', 15), 'شروع تمرین'),
+      (close) => el('button', {
+        class: 'btn btn--soft', type: 'button',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          close();
+          addToSession([{ slot: 'main', type: 'arcade', ref: 'sd-' + ex.id + '-fa' }], goSession);
+        })
+      }, icon('plus', 15), 'افزودن به جلسه'),
+      (close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن')
+    ]
+  });
 }
 
 function sdGroupedDeck(filtered, goSession) {
@@ -595,9 +660,8 @@ function sdGroupedDeck(filtered, goSession) {
   for (const g of REHACOM_GROUPS) {
     const bucket = byGroup.get(g.id);
     if (!bucket) continue;
-    /* مرتب‌سازی درون‌گروه باشگاه: درجهٔ شواهد (A→B→C) سپس نام فارسی (D7) */
-    const rows = [...bucket.rows].sort((a, b) =>
-      (SD_TIER_RANK[a.tier] - SD_TIER_RANK[b.tier]) || a.name.localeCompare(b.name, 'fa'));
+    /* مرتب‌سازی درون‌گروه باشگاه: نام فارسی (D7) */
+    const rows = [...bucket.rows].sort((a, b) => a.name.localeCompare(b.name, 'fa'));
     wrap.appendChild(el('section', { class: 'gmk-group', id: `gmk-cat-sd-${g.id}` },
       el('div', { class: 'gmk-group__head' },
         el('span', { class: `gmk-chip ${g.cls || 'gmk-chip--d1'}` },
@@ -613,40 +677,27 @@ function sdClubSection(state, onFilter, goSession) {
   const q = (state.q || '').trim();
   const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
   const groupTitle = (id) => (REHACOM_GROUP_BY_ID[id] ?? {}).title ?? '';
-  /* پالایش سه‌تایی باشگاه (§۲.۴): گروهِ مشترک بانک+باشگاه ∧ درجهٔ شواهد ∧ جست‌وجو.
+  /* پالایش باشگاه (§۲.۴): گروهِ مشترک بانک+باشگاه ∧ هدف تمرین ∧ جست‌وجو.
      باند سنی عمداً در این منطق حضور ندارد: ages:null همیشه سازگار می‌گذرد (spec §۱-بند ۸، §۲.۴)
      و چیپ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ همین رفتار است. */
   const filtered = SD_EXERCISES.filter((e) => {
     if (state.group && e.group !== state.group) return false;
-    if (sdState.tier === 'A' && e.tier !== 'A') return false;
-    if (sdState.tier === 'AB' && e.tier === 'C') return false;
     if (!mindPasses(mindOfSd(e.id))) return false;
     if (!q) return true;
     const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${e.ref ?? ''} ${mindTitlesOf(mindOfSd(e.id)).map((t) => t.title).join(' ')}`;
     return hay.includes(q);
   });
 
-  /* چیپ‌های درجهٔ شواهد — دقیقاً جای چیپ‌های گروه قدیمی؛ دقیقاً یک چیپ فعال در هر لحظه (D5، §۲.۲) */
-  const tierChips = [
-    { v: '', label: 'همهٔ درجه‌ها' },
-    { v: 'A', label: 'فقط A' },
-    { v: 'AB', label: 'A و B' }
-  ].map((t) => el('button', {
-    class: 'gmk-sd-chip' + (sdState.tier === t.v ? ' gmk-sd-chip--on' : ''), type: 'button',
-    dataset: { tier: t.v }, 'aria-pressed': String(sdState.tier === t.v),
-    onclick: () => { sdState.tier = t.v; sdPersist(state); onFilter(); }
-  }, t.label));
-
   const count = filtered.length === SD_EXERCISES.length
-    ? `${fa(SD_EXERCISES.length)} تمرین`
-    : `${fa(filtered.length)} از ${fa(SD_EXERCISES.length)} تمرین`;
+    ? `${fa(SD_EXERCISES.length)} تمرین باشگاه`
+    : `${fa(filtered.length)} از ${fa(SD_EXERCISES.length)} تمرین باشگاه`;
 
   const deck = filtered.length
     ? sdGroupedDeck(filtered, goSession)
     : emptyState({
       iconName: 'search',
       title: 'تمرینی با این فیلتر پیدا نشد',
-      hint: 'گروه یا درجهٔ شواهد را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
+      hint: 'گروه یا هدف را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
     });
 
   return [
@@ -660,7 +711,7 @@ function sdClubSection(state, onFilter, goSession) {
         )
       ),
       el('p', { class: 'gmk-card__desc' },
-        '۴۰ تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه علمی مرکز. هر تمرین از طریق جلسه برای کودک صادر می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» پرونده دیده می‌شود. درجهٔ شواهد: A آزمون استاندارد · B پارادایم شناخته‌شده · C بازی الهام‌گرفته.'),
+        `${fa(SD_EXERCISES.length)} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه علمی مرکز. هر تمرین از طریق جلسه برای کودک صادر می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» پرونده دیده می‌شود.`),
       el('div', { class: 'gmk-card__actions' },
         el('button', { class: 'btn btn--primary btn--sm', type: 'button',
           'aria-label': 'اجرای باشگاه ذهن درون اپ',
@@ -674,8 +725,6 @@ function sdClubSection(state, onFilter, goSession) {
       )
     ),
     el('div', { class: 'gmk-sd__bar' },
-      el('div', { class: 'gmk-sd__chips', role: 'group', 'aria-label': 'فیلتر درجهٔ شواهد تمرین‌های باشگاه ذهن' }, ...tierChips),
-      el('span', { class: 'gmk-sd__legend' }, 'A آزمون استاندارد · B پارادایم شناخته‌شده · C بازی الهام‌گرفته'),
       el('span', { class: 'gmk-toolbar__count', 'data-sd-count': '', 'aria-live': 'polite' }, count)
     ),
     deck
@@ -709,7 +758,7 @@ function pkgToolbar(state, ageBarEl, onFilter) {
       count
     ),
     setCount: (shown, total) => {
-      count.textContent = shown === total ? `${fa(total)} تمرین` : `${fa(shown)} از ${fa(total)} تمرین`;
+      count.textContent = shown === total ? `${fa(total)} تمرین بانک` : `${fa(shown)} از ${fa(total)} تمرین بانک`;
     }
   };
 }
@@ -1053,7 +1102,7 @@ export async function renderGames(container) {
       el('div', {},
         el('div', { class: 'page-head__title' }, 'بازی‌های تعاملی — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
-          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز و درجهٔ شواهد.')
+          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز.')
       )
     ),
     tabBar.root,

@@ -85,6 +85,21 @@ export const SESSION_ITEM_TYPES = [
 
 export const SESSION_ITEM_LABELS = Object.fromEntries(SESSION_ITEM_TYPES.map((t) => [t.key, t.label]));
 
+export const EVENT_KEY_ITEM_LABELS = {
+  'ce-sld-read-v1': 'چک‌لیست مهارت خواندن',
+  'ce-sld-wri-v1': 'چک‌لیست نوشتن و املا',
+  'ce-sld-calc-v1': 'چک‌لیست ریاضی',
+  'ce-probe-read-v1': 'آزمون کوتاه روان‌خوانی',
+  'ce-probe-write-v1': 'آزمون کوتاه نوشتن',
+  'ce-probe-calc-v1': 'آزمون کوتاه حساب'
+};
+
+export function sessionItemLabel(it) {
+  return SESSION_ITEM_TYPES.find((x) => x.key === it?.type)?.label
+    ?? EVENT_KEY_ITEM_LABELS[String(it?.type ?? '')]
+    ?? (it?.type ? 'رویداد (فرم/پرسش‌نامه)' : '');
+}
+
 export const PATH_PROBE_METRIC_PRESETS = [
   { metric: 'واژهٔ درست در دقیقه', unit: 'واژه/دقیقه' },
   { metric: 'آگاهی واجی', unit: '٪' },

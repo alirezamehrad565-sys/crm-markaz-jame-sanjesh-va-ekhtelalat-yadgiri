@@ -202,14 +202,14 @@ describe('گیت طلایی راهنمای درمانگر — دادهٔ تمر�
     }
   });
 
-  test('بج درجهٔ شواهد فقط برای ۴۰ تمرین باشگاه با برچسب فارسی', () => {
-    expect((freshHtml.match(/<span class="ex__tier ex__tier--a">/g) ?? []).length).toBe(20);
-    expect((freshHtml.match(/<span class="ex__tier ex__tier--b">/g) ?? []).length).toBe(13);
-    expect((freshHtml.match(/<span class="ex__tier ex__tier--c">/g) ?? []).length).toBe(7);
-    for (const label of ['پایهٔ آزمون استاندارد', 'پارادایم شناخته‌شده', 'بازی الهام‌گرفته']) {
-      expect(freshHtml).toContain(label);
+  test('سیستم درجهٔ شواهد از کاتالوگ حذف شده — صفر بج و واژگان شواهد؛ خط‌های سنی و «همهٔ سنین» پابرجا', () => {
+    expect((freshHtml.match(/ex__tier/g) ?? []).length).toBe(0);
+    expect(freshHtml).not.toContain('درجهٔ شواهد');
+    expect(freshHtml).not.toMatch(/شواهد [ABC]/);
+    for (const label of ['پایهٔ آزمون استاندارد', 'بازی الهام‌گرفته']) {
+      expect(freshHtml).not.toContain(label);
     }
-    /* هشت بازی قدیمی بج درجه نمی‌گیرند — خط سنی/نقشی دارند */
+    /* هشت بازی قدیمی خط سنی/نقشی دارند — چهل تمرین باشگاه «همهٔ سنین» */
     expect(freshHtml).toContain('باند سنی: ' + fa(4) + ' تا ' + fa(15) + ' سال · نقش در جلسه: گرم‌کردن');
     expect((freshHtml.match(/مناسب همهٔ سنین/g) ?? []).length).toBe(40);
     expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(8);

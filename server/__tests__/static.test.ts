@@ -28,6 +28,14 @@ function tempPublic(): string {
   return dir;
 }
 
+// بازی آرکید سلف‌هاست: پوشهٔ بازی با index.html خودش (در Cloudflare از طریق Assets سرو می‌شد)
+function tempPublicWithGame(): string {
+  const dir = tempPublic();
+  mkdirSync(path.join(dir, 'arcade', 'vigilance-fa'), { recursive: true });
+  writeFileSync(path.join(dir, 'arcade', 'vigilance-fa', 'index.html'), '<html>game-vigilance</html>');
+  return dir;
+}
+
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
@@ -97,5 +105,48 @@ describe('createStaticServer', () => {
     expect(srv.handle('/api/students', 'GET', null)).toBeNull();
     expect(srv.handle('/health', 'GET', null)).toBeNull();
     expect(srv.handle('/nope.txt', 'GET', null)).toBeNull();
+  });
+
+  it('۸ — درخواست پوشهٔ بازی با اسلش پایانی → index.html همان پوشه با هدرها و ۳۰۴', async () => {
+    const srv = createStaticServer(tempPublicWithGame());
+    const res = srv.handle('/arcade/vigilance-fa/', 'GET', null);
+    expect(res).not.toBeNull();
+    expect(res?.status).toBe(200);
+    expect(await res?.text()).toBe('<html>game-vigilance</html>');
+    expect(res?.headers.get('content-type')).toContain('text/html');
+    expect(res?.headers.get('x-content-type-options')).toBe('nosniff');
+    const etag = res?.headers.get('etag') ?? '';
+    expect(etag).toBeTruthy();
+    expect(srv.handle('/arcade/vigilance-fa/', 'GET', etag)?.status).toBe(304);
+    const head = srv.handle('/arcade/vigilance-fa/', 'HEAD', null);
+    expect(head?.status).toBe(200);
+    expect(await head?.text()).toBe('');
+  });
+
+  it('۹ — مسیر پوشه بدون اسلش و بدون پسوند نیز index.html را سرو می‌کند', async () => {
+    const srv = createStaticServer(tempPublicWithGame());
+    const res = srv.handle('/arcade/vigilance-fa', 'GET', null);
+    expect(res?.status).toBe(200);
+    expect(await res?.text()).toBe('<html>game-vigilance</html>');
+    const direct = srv.handle('/arcade/vigilance-fa/index.html', 'GET', null);
+    expect(direct?.headers.get('etag')).toBe(res?.headers.get('etag'));
+  });
+
+  it('۱۰ — پوشهٔ بدون index.html → null مانند قبل (رفتن به worker)', () => {
+    const dir = tempPublic();
+    mkdirSync(path.join(dir, 'arcade', 'empty-fa'), { recursive: true });
+    const srv = createStaticServer(dir);
+    expect(srv.handle('/arcade/empty-fa/', 'GET', null)).toBeNull();
+    expect(srv.handle('/arcade/empty-fa', 'GET', null)).toBeNull();
+    expect(srv.handle('/arcade/no-such-game/', 'GET', null)).toBeNull();
+  });
+
+  it('۱۱ — فایل واقعی همچنان برنده است و گاردهای قبلی دست‌نخورده‌اند', async () => {
+    const dir = tempPublicWithGame();
+    const srv = createStaticServer(dir);
+    expect(await srv.handle('/arcade/vigilance-fa/index.html', 'GET', null)?.text()).toBe('<html>game-vigilance</html>');
+    expect(await srv.handle('/sw.js', 'GET', null)?.text()).toBe('self_version=1');
+    expect(srv.handle('/arcade/.hidden/', 'GET', null)?.status).toBe(404);
+    expect(srv.handle('/arcade/../_headers', 'GET', null)?.status).toBe(404);
   });
 });

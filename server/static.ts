@@ -96,16 +96,27 @@ export function createStaticServer(publicDir: string): StaticServer {
     const base = path.basename(filePath);
     if (base === '_headers' || base.startsWith('.')) return notFound();
 
+    let servePath = filePath;
     let st: import('node:fs').Stats;
     try {
       st = statSync(filePath);
     } catch {
       return null;
     }
-    if (!st.isFile()) return null;
+    // فهرست → index.html آن (بازی‌های آرکید/فام‌سشن روی Node سلف‌هاست؛ درخواست پوشه قبل از این ۴۰۴ می‌شد)
+    if (!st.isFile()) {
+      if (!st.isDirectory()) return null;
+      servePath = path.join(filePath, 'index.html');
+      try {
+        st = statSync(servePath);
+      } catch {
+        return null;
+      }
+      if (!st.isFile()) return null;
+    }
 
     const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
-    const ext = path.extname(filePath).toLowerCase();
+    const ext = path.extname(servePath).toLowerCase();
     const type = CONTENT_TYPES[ext] ?? 'application/octet-stream';
     const headers = headersFor(
       pathname,
@@ -117,7 +128,7 @@ export function createStaticServer(publicDir: string): StaticServer {
     }
     if (method === 'HEAD') return new Response(null, { status: 200, headers });
 
-    const body = readFileSync(filePath);
+    const body = readFileSync(servePath);
     return new Response(new Uint8Array(body), { status: 200, headers });
   }
 

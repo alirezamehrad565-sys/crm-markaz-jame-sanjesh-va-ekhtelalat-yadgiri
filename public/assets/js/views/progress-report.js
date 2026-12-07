@@ -5,8 +5,9 @@ import {
 } from '../format.js';
 import { el, icon, skeletonState, errorState, emptyState, toast, markScrollable, card } from '../ui.js';
 import { lineChart, deferredChart } from '../charts.js';
+import { sessionItemLabel } from './treatment-plans.js';
 import { OT_PROMPT_LEVELS, NEEDS_KEY } from '../ot-checklist.js';
-import { REHAB_FX_KEY, PATH_STATUS_BADGE, PATH_STATUS_LABEL, SESSION_ITEM_LABELS } from '../clinical-content.js';
+import { REHAB_FX_KEY, PATH_STATUS_BADGE, PATH_STATUS_LABEL } from '../clinical-content.js';
 
 const PROMPT_ORD = { verbal: 1, gestural: 2, partial_physical: 3, full_physical: 4 };
 
@@ -745,7 +746,7 @@ function buildPathwaySessionsCard(sessions, period) {
   const rows = sessions.map((s) => {
     const st = PATHWAY_SESSION_BADGE[s.status] ?? { label: s.status, cls: 'badge--neutral' };
     const cardLines = (s.cards ?? []).map((it) => {
-      const label = `${it.done ? '✓' : '—'} ${SESSION_ITEM_LABELS[it.type] ?? it.type}: `;
+      const label = `${it.done ? '✓' : '—'} ${sessionItemLabel(it)}: `;
       return el('div', { class: `pr-cards-line${it.done ? ' is-done' : ''}` }, `${label}${it.text}`);
     });
     return el('tr', null,

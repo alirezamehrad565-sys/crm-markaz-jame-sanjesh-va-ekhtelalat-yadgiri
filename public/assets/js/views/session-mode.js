@@ -147,8 +147,28 @@ const SESS_CSS = `
 .gmk-sess__bandrow { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .gmk-sess__band { min-height: 48px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
 .gmk-sess__band:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
+.gmk-sess__linkbody { display: flex; flex-direction: column; gap: var(--sp-3); }
+.gmk-sess__linkhint { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }
+.gmk-sess__linknote { margin: 0; color: var(--text-3); font-size: var(--fs-xs); }
+.gmk-sess__linkrow { display: flex; gap: var(--sp-2); align-items: stretch; flex-wrap: wrap; }
+.gmk-sess__linkrow .input { flex: 1 1 240px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-sm); }
+.gmk-sess__linkrow .btn { flex: none; min-height: 48px; }
+.gmk-sess__stagewrap { position: relative; flex: 1; display: flex; min-height: 0; }
+.gmk-sess__loadhint { position: absolute; top: var(--sp-3); inset-inline-start: var(--sp-3); padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-full); color: var(--text-2); font-size: var(--fs-sm); box-shadow: var(--shadow-2); }
+.gmk-sess__frameerror { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); padding: var(--sp-4); background: var(--bg); text-align: center; }
+.gmk-sess__frameerror b { color: var(--error); font-size: var(--fs-md); }
+.gmk-sess__pausecard { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); padding: var(--sp-4); background: var(--bg); text-align: center; }
+.gmk-sess__pausecard b { font-size: var(--fs-lg); color: var(--text); max-width: 640px; overflow-wrap: anywhere; }
+.gmk-sess__pausecard p { margin: 0; color: var(--text-2); font-size: var(--fs-sm); max-width: 640px; }
 @media (max-width: 920px) {
   .gmk-sess__slots { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .gmk-sess__pickrow { flex-wrap: wrap; }
+  .gmk-sess__pickrow > b { flex: 1 1 100%; }
+  .gmk-sess__pickrow .gmk-chip, .gmk-sess__pickrow .gmk-fact { white-space: normal; max-width: 100%; }
+  .gmk-sess__picklist { max-height: 56vh; }
+  .gmk-sess__linkrow .btn { flex: 1 1 100%; }
 }
 `;
 
@@ -259,6 +279,34 @@ function slotRowsOf(slotKey, items, age) {
   return rows;
 }
 
+function runPlanOf(items, age) {
+  const seq = Array.isArray(items) ? items : [];
+  let mainTotal = 0;
+  for (const it of seq) {
+    if (normalizeSlot(it?.slot) === 'main') mainTotal += 1;
+  }
+  const pauses = pauseCountOf('main', mainTotal, age);
+  const plan = [];
+  let mainSeen = 0;
+  for (let i = 0; i < seq.length; i += 1) {
+    plan.push({ kind: 'game', i });
+    if (normalizeSlot(seq[i]?.slot) === 'main' && mainSeen < pauses) {
+      plan.push({ kind: 'pause' });
+      mainSeen += 1;
+    }
+  }
+  return plan;
+}
+
+function pauseStepBeforeOf(plan, gameIndex) {
+  for (let s = 0; s < plan.length; s += 1) {
+    if (plan[s].kind === 'game' && plan[s].i === gameIndex) {
+      return s > 0 && plan[s - 1].kind === 'pause' ? plan[s - 1] : null;
+    }
+  }
+  return null;
+}
+
 function estimateMinutes(slots = state.slots, age = null) {
   const sum = (key) => (slots[key].length ? slotMinutesOf(key, age) : [0, 0]);
   const w = sum('warmup');
@@ -292,8 +340,9 @@ function frameSrcFor(seq, token, index) {
   let src = '';
   if (typeof entry === 'string' && entry) src = sameOriginPathOf(entry);
   else if (entry && typeof entry === 'object' && typeof entry.url === 'string' && entry.url) src = sameOriginPathOf(entry.url);
-  else return `/m/${token}`;
-  if (src.includes('/arcade/sd-') && !src.includes('embed=')) src += `${src.includes('?') ? '&' : '?'}embed=1&theme=dark`;
+  else if (token) return `/m/${token}`;
+  else return '';
+  if (src.includes('/arcade/') && !src.includes('embed=')) src += `${src.includes('?') ? '&' : '?'}embed=1&theme=dark`;
   return src;
 }
 
@@ -1009,30 +1058,37 @@ function clipboardFallbackCopy(text) {
   }
 }
 
-function familyAbsUrlOf(entry) {
-  const raw = typeof entry === 'string' ? entry : String(entry?.url || '');
-  if (!raw) return '';
-  if (/^https?:[\/][\/]/i.test(raw)) return raw;
-  const path = sameOriginPathOf(raw);
+function b64urlUtf8(s) {
+  const bytes = new TextEncoder().encode(String(s));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/[\/]/g, '_').replace(/=+$/, '');
+}
+
+function familyItemTitleOf(entry) {
+  if (entry && typeof entry === 'object' && typeof entry.title === 'string' && entry.title) return entry.title;
+  const ref = entry && typeof entry === 'object' && typeof entry.ref === 'string' ? entry.ref : '';
+  return legacyArcadeTitleOf(ref) || ref;
+}
+
+function familySeqPayloadOf(live) {
+  const items = (Array.isArray(live.seq) ? live.seq : []).map((entry) => ({
+    n: familyItemTitleOf(entry),
+    u: sameOriginPathOf(typeof entry === 'string' ? entry : String(entry?.url || ''))
+  }));
+  return JSON.stringify({ v: 1, items });
+}
+
+function familyShareUrlOf(live) {
   const origin = typeof location !== 'undefined' && location?.origin ? location.origin : '';
-  return origin ? `${origin}${path}` : path;
-}
-
-function familyItemNameOf(live, i) {
-  const item = Array.isArray(live.items) ? live.items[i] : null;
-  const title = (item && (item.title || item.ref)) || '';
-  return `فعالیت ${fa(i + 1)} از ${fa(live.seq.length)}${title ? ` — ${title}` : ''}`;
-}
-
-function familyLinkLinesOf(live) {
-  return live.seq.map((entry, i) => `${familyItemNameOf(live, i)} — ${familyAbsUrlOf(entry)}`);
+  return origin + '/fam-session/?seq=' + encodeURIComponent(b64urlUtf8(familySeqPayloadOf(live)));
 }
 
 function familyBotTextOf(live) {
   const lines = [
-    `جلسهٔ تمرین امروز برای ${live.childName || 'دانش‌آموز'} آماده است.`,
-    'لینک هر فعالیت:',
-    ...familyLinkLinesOf(live)
+    'لینک جلسه برای خانواده',
+    familyShareUrlOf(live),
+    'بازی‌ها پشت‌سرهم اجرا می‌شوند؛ کافی است همین یک پیوند را باز کنید.'
   ];
   const expiresRaw = live.seq
     .map((entry) => (entry && typeof entry === 'object' ? entry.expires_at : null))
@@ -1041,31 +1097,24 @@ function familyBotTextOf(live) {
   return lines.join('\n');
 }
 
-function familyLinkRowOf(live, entry, i) {
-  const raw = typeof entry === 'string' ? entry : String(entry?.url || '');
-  const abs = familyAbsUrlOf(entry);
+function familyLinkRowOf(url) {
   const input = el('input', {
     class: 'input',
     dir: 'ltr',
     readonly: true,
-    value: raw ? sameOriginPathOf(raw) : '',
-    'aria-label': `نشانی فعالیت ${fa(i + 1)}`,
-    style: { flex: '1', minWidth: '0', fontSize: 'var(--fs-sm)', fontFamily: 'monospace' },
+    value: url,
+    'aria-label': 'نشانی یکپارچهٔ جلسه برای خانواده',
     onclick: (e) => e.target.select()
   });
   const copyBtn = el('button', {
-    class: 'btn btn--soft btn--sm',
+    class: 'btn btn--soft',
     type: 'button',
-    style: { whiteSpace: 'nowrap' },
     onclick: async () => {
-      const ok = await clipboardCopy(abs);
-      toast(ok ? 'لینک این فعالیت کپی شد' : 'کپی نشد — نشانی را دستی انتخاب کنید', ok ? 'success' : 'error');
+      const ok = await clipboardCopy(url);
+      toast(ok ? 'لینک جلسه کپی شد' : 'کپی نشد — نشانی را دستی انتخاب کنید', ok ? 'success' : 'error');
     }
   }, icon('copy', 14), 'کپی');
-  return el('div', { style: { display: 'grid', gap: '6px' } },
-    el('b', { style: { fontSize: 'var(--fs-sm)', overflowWrap: 'anywhere' } }, familyItemNameOf(live, i)),
-    el('div', { style: { display: 'flex', gap: '6px', alignItems: 'stretch' } }, input, copyBtn)
-  );
+  return el('div', { class: 'gmk-sess__linkrow' }, input, copyBtn);
 }
 
 function openFamilyLinkModal(live) {
@@ -1073,26 +1122,16 @@ function openFamilyLinkModal(live) {
     toast('صف جلسه‌ای برای اشتراک‌گذاری وجود ندارد.', 'warning');
     return;
   }
-  const rows = live.seq.map((entry, i) => familyLinkRowOf(live, entry, i));
-  const allText = ['لینک جلسه برای خانواده', ...familyLinkLinesOf(live)].join('\n');
   const botText = familyBotTextOf(live);
   const hasChild = Boolean(live.childId);
-  const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
-    el('p', { style: { margin: '0', fontSize: 'var(--fs-sm)', color: 'var(--text-2)' } },
-      'برای هر فعالیت یک نشانی ساخته می‌شود؛ می‌توانید تک‌تک یا همهٔ لینک‌ها را کپی کنید.'),
-    rows,
-    hasChild ? null : el('p', { style: { margin: '0', fontSize: 'var(--fs-xs)', color: 'var(--text-3)' } },
+  const body = el('div', { class: 'gmk-sess__linkbody' },
+    el('p', { class: 'gmk-sess__linkhint' },
+      'یک پیوند واحد برای همهٔ فعالیت‌ها — بازی‌ها به‌ترتیب پشت‌سرهم اجرا می‌شوند.'),
+    familyLinkRowOf(familyShareUrlOf(live)),
+    hasChild ? null : el('p', { class: 'gmk-sess__linknote' },
       'ارسال با بات پس از انتخاب دانش‌آموز جلسه فعال می‌شود.')
   );
   const actions = [
-    () => el('button', {
-      class: 'btn btn--soft',
-      type: 'button',
-      onclick: async () => {
-        const ok = await clipboardCopy(allText);
-        toast(ok ? 'همهٔ لینک‌ها کپی شد' : 'کپی نشد', ok ? 'success' : 'error');
-      }
-    }, icon('copy', 15), 'کپی همهٔ لینک‌ها'),
     (close) => el('button', {
       class: 'btn btn--primary',
       type: 'button',
@@ -1112,6 +1151,10 @@ function openFamilyLinkModal(live) {
   openModal({ title: 'لینک جلسه برای خانواده', body, actions, wide: true });
 }
 
+function sessionFailTextOf(err) {
+  return err && err.message ? 'نشست ساخته نشد — ' + err.message : 'نشست ساخته نشد';
+}
+
 async function startSession(container) {
   const items = queueItemsOf();
   if (!state.childId) {
@@ -1125,8 +1168,8 @@ async function startSession(container) {
       child_id: state.childId,
       items: items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))
     });
-  } catch {
-    toast('نشست ساخته نشد — دوباره تلاش کنید.', 'error');
+  } catch (err) {
+    toast(sessionFailTextOf(err), 'error');
     if (typeof document !== 'undefined' && document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
@@ -1154,33 +1197,14 @@ async function startSession(container) {
   renderRun(container, 0);
 }
 
-function renderRun(container, index) {
-  clearRun();
-  const live = state.live;
-  if (!live || !Array.isArray(live.items) || live.items.length === 0) {
-    renderSlots(container);
-    return;
-  }
-  const idx = Math.max(0, Math.min(index, live.items.length - 1));
-  live.index = idx;
-  persistLive();
-  syncHash({ s: 'run', sid: live.session_id, i: idx });
-
-  const titleOf = (i) => live.items[i]?.title || live.items[i]?.ref || '';
-  const frame = el('iframe', {
-    class: 'gmk-sess__frame',
-    src: frameSrcFor(live.seq, live.token, idx),
-    title: `فعالیت ${fa(idx + 1)} از ${fa(live.items.length)}`,
-    allow: 'fullscreen; autoplay'
-  });
-  const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, frame);
-
-  const dots = el('div', { class: 'gmk-sess__dots', 'aria-hidden': 'true' },
+function runDotsOf(live, idx) {
+  return el('div', { class: 'gmk-sess__dots', 'aria-hidden': 'true' },
     live.items.map((it, i) => el('span', {
       class: `gmk-sess__dot${i < idx ? ' gmk-sess__dot--done' : ''}${i === idx ? ' gmk-sess__dot--cur' : ''}`
     })));
-  const now = el('span', { class: 'gmk-sess__now' },
-    `فعالیت ${fa(idx + 1)} از ${fa(live.items.length)} — ${titleOf(idx)}`);
+}
+
+function runRailButtonsOf(container, live, idx) {
   const nextBtn = el('button', {
     class: 'btn btn--primary gmk-sess__next',
     type: 'button',
@@ -1202,6 +1226,10 @@ function renderRun(container, index) {
     type: 'button',
     onclick: (e) => lockBtn(e.currentTarget, () => endSession(container))
   }, icon('x', 15), 'پایان جلسه');
+  return { nextBtn, familyBtn, endBtn };
+}
+
+function runCollapsePairOf(root) {
   const collapseBtn = el('button', {
     class: 'btn btn--ghost gmk-sess__collapse',
     type: 'button',
@@ -1215,18 +1243,21 @@ function renderRun(container, index) {
     title: 'کنترل جلسه',
     onclick: () => root.classList.remove('is-collapsed')
   }, icon('grip', 22));
+  return { collapseBtn, handleBtn };
+}
 
-  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, endBtn, collapseBtn);
-  root.appendChild(rail);
-  root.appendChild(handleBtn);
-  container.replaceChildren(root);
-
-  const allowedOrigins = new Set([location.origin]);
+function allowedOriginsOf(live, idx) {
+  const allowed = new Set([location.origin]);
   const rawEntry = Array.isArray(live.seq) ? live.seq[idx] : null;
   const rawUrl = typeof rawEntry === 'string' ? rawEntry : (rawEntry && typeof rawEntry === 'object' ? rawEntry.url : null);
   if (typeof rawUrl === 'string' && /^[a-z][a-z0-9+.\-]*:/i.test(rawUrl)) {
-    try { allowedOrigins.add(new URL(rawUrl).origin); } catch {}
+    try { allowed.add(new URL(rawUrl).origin); } catch {}
   }
+  return allowed;
+}
+
+function attachSeqMessages(container, live, idx, nextBtn) {
+  const allowedOrigins = allowedOriginsOf(live, idx);
   const onMessage = (event) => {
     if (event.origin !== location.origin && !allowedOrigins.has(event.origin)) return;
     const data = event.data;
@@ -1242,6 +1273,10 @@ function renderRun(container, index) {
     }
   };
   window.addEventListener('message', onMessage);
+  return () => window.removeEventListener('message', onMessage);
+}
+
+function attachExpiryWatch(container, live, idx) {
   const seqEntry = Array.isArray(live.seq) ? live.seq[idx] : null;
   const pollToken = seqEntry && typeof seqEntry === 'object' && typeof seqEntry.token === 'string' && seqEntry.token
     ? seqEntry.token
@@ -1253,10 +1288,146 @@ function renderRun(container, index) {
       if (stState === 'expired' || stState === 'revoked') showExpired(container, live);
     } catch {}
   }, 60000) : null;
-  runTeardown = () => {
+  return () => {
     if (poll) clearInterval(poll);
-    window.removeEventListener('message', onMessage);
   };
+}
+
+function resetFrame(frame, src, onRearmed) {
+  frame.setAttribute('src', 'about:blank');
+  setTimeout(() => {
+    frame.setAttribute('src', src);
+    onRearmed();
+  }, 50);
+}
+
+function frameErrorCardOf(src, onRetry) {
+  const retryBtn = src && onRetry
+    ? el('button', {
+      class: 'btn btn--soft',
+      type: 'button',
+      onclick: (e) => lockBtn(e.currentTarget, onRetry)
+    }, icon('refresh', 15), 'تلاش دوباره')
+    : null;
+  return el('div', { class: 'gmk-sess__frameerror' },
+    el('b', {}, 'این فعالیت بارگذاری نشد.'),
+    retryBtn);
+}
+
+function frameLoadWatchOf(stage, frame, src) {
+  if (!src) {
+    stage.appendChild(frameErrorCardOf(src, null));
+    return () => {};
+  }
+  const hint = el('div', { class: 'gmk-sess__loadhint' }, 'در حال بارگذاری…');
+  stage.appendChild(hint);
+  let armed = true;
+  let timer = null;
+  const settle = () => {
+    armed = false;
+    if (timer) clearTimeout(timer);
+    hint.style.display = 'none';
+  };
+  const showError = () => {
+    if (!armed || !stage.isConnected) return;
+    settle();
+    if (!stage.querySelector('.gmk-sess__frameerror')) {
+      stage.appendChild(frameErrorCardOf(src, () => {
+        stage.querySelector('.gmk-sess__frameerror')?.remove();
+        hint.style.display = '';
+        resetFrame(frame, src, () => {
+          armed = true;
+          timer = setTimeout(showError, 8000);
+        });
+      }));
+    }
+  };
+  const onLoaded = () => {
+    if (!armed) return;
+    settle();
+  };
+  frame.addEventListener('load', onLoaded);
+  frame.addEventListener('error', showError);
+  timer = setTimeout(showError, 8000);
+  return () => {
+    armed = false;
+    if (timer) clearTimeout(timer);
+    frame.removeEventListener('load', onLoaded);
+    frame.removeEventListener('error', showError);
+  };
+}
+
+function renderGameStep(container, live, idx) {
+  const total = live.items.length;
+  const titleOf = (i) => live.items[i]?.title || live.items[i]?.ref || '';
+  const src = frameSrcFor(live.seq, live.token, idx);
+  const frame = el('iframe', {
+    class: 'gmk-sess__frame',
+    src,
+    title: `فعالیت ${fa(idx + 1)} از ${fa(total)}`,
+    allow: 'fullscreen; autoplay'
+  });
+  const stage = el('div', { class: 'gmk-sess__stagewrap' }, frame);
+  const { nextBtn, familyBtn, endBtn } = runRailButtonsOf(container, live, idx);
+  const dots = runDotsOf(live, idx);
+  const now = el('span', { class: 'gmk-sess__now' },
+    `فعالیت ${fa(idx + 1)} از ${fa(total)} — ${titleOf(idx)}`);
+  const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, stage);
+  const { collapseBtn, handleBtn } = runCollapsePairOf(root);
+  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, endBtn, collapseBtn);
+  root.appendChild(rail);
+  root.appendChild(handleBtn);
+  container.replaceChildren(root);
+  const stopLoad = frameLoadWatchOf(stage, frame, src);
+  const stopMessages = attachSeqMessages(container, live, idx, nextBtn);
+  const stopExpiry = attachExpiryWatch(container, live, idx);
+  runTeardown = () => {
+    stopLoad();
+    stopMessages();
+    stopExpiry();
+  };
+}
+
+function renderPauseStep(container, live, idx) {
+  const titleOf = (i) => live.items[i]?.title || live.items[i]?.ref || '';
+  const card = el('div', { class: 'gmk-sess__pausecard' },
+    el('b', {}, PAUSE_TEXT),
+    el('p', {}, 'این مکث برای توضیح و آرام‌سازی کودک است — شمارشگری وجود ندارد.'),
+    el('button', {
+      class: 'btn btn--primary',
+      type: 'button',
+      onclick: (e) => lockBtn(e.currentTarget, () => renderRun(container, idx, { skipPause: true }))
+    }, icon('play', 15), 'ادامهٔ جلسه'));
+  const now = el('span', { class: 'gmk-sess__now' }, `مکث آرام — سپس: ${titleOf(idx)}`);
+  const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, card);
+  const { familyBtn, endBtn } = runRailButtonsOf(container, live, idx);
+  const { collapseBtn, handleBtn } = runCollapsePairOf(root);
+  const rail = el('div', { class: 'gmk-sess__rail' }, runDotsOf(live, idx), now, familyBtn, endBtn, collapseBtn);
+  root.appendChild(rail);
+  root.appendChild(handleBtn);
+  container.replaceChildren(root);
+  runTeardown = attachExpiryWatch(container, live, idx);
+}
+
+function renderRun(container, index, opts = {}) {
+  clearRun();
+  const live = state.live;
+  if (!live || !Array.isArray(live.items) || live.items.length === 0) {
+    renderSlots(container);
+    return;
+  }
+  const idx = Math.max(0, Math.min(index, live.items.length - 1));
+  live.index = idx;
+  persistLive();
+  syncHash({ s: 'run', sid: live.session_id, i: idx });
+  if (!opts.skipPause) {
+    const pause = pauseStepBeforeOf(runPlanOf(live.items, childAgeOf()), idx);
+    if (pause) {
+      renderPauseStep(container, live, idx);
+      return;
+    }
+  }
+  renderGameStep(container, live, idx);
 }
 
 function showExpired(container, live) {
@@ -1271,8 +1442,8 @@ function showExpired(container, live) {
           child_id: live.childId ?? state.childId,
           items: live.items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))
         });
-      } catch {
-        toast('نشست ساخته نشد — دوباره تلاش کنید.', 'error');
+      } catch (err) {
+        toast(sessionFailTextOf(err), 'error');
         return;
       }
       const rebuilt = dataOf(res);
@@ -1325,6 +1496,35 @@ async function endSession(container) {
   renderSummary(container, live?.session_id ?? null);
 }
 
+function summaryCardOf(it, i, results) {
+  const r = matchResult(it, i, results);
+  const stars = r ? resultStars(r) : null;
+  const passed = r ? resultPassed(r) : null;
+  const stage = r ? resultStage(r) : null;
+  const title = it.title || legacyArcadeTitleOf(it.ref);
+  const isArcade = it.type === 'arcade';
+  const countable = !isArcade && typeof stars === 'number' ? stars : 0;
+  const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];
+  if (isArcade) {
+    meta.push(el('span', { class: 'cell-sub' }, arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'));
+  } else if (typeof stars === 'number') {
+    meta.push(el('span', { class: 'gmk-sess__sumstars' },
+      ...starsRow(stars),
+      el('span', {}, `${fa(stars)} ستاره از ۳`)));
+    if (passed && typeof stage === 'number' && stage > 0) {
+      meta.push(el('span', { class: 'badge badge--success' }, `گذر از مرحلهٔ ${fa(stage)}`));
+    }
+  } else {
+    meta.push(el('span', {}, 'بدون ثبت نتیجه'));
+  }
+  const card = el('div', { class: `gmk-sess__sumcard${isArcade ? ' gmk-sess__sumcard--noreg' : ''}` },
+    el('span', { class: 'gmk-sess__sumrank' }, fa(i + 1)),
+    el('div', { class: 'gmk-sess__sumbody' },
+      el('b', {}, title || '—'),
+      el('div', { class: 'gmk-sess__summeta' }, meta)));
+  return { card, countable };
+}
+
 async function renderSummary(container, sid, opts = {}) {
   clearRun();
   if (!sid) {
@@ -1362,31 +1562,9 @@ async function renderSummary(container, sid, opts = {}) {
 
   let totalStars = 0;
   const cards = items.map((it, i) => {
-    const r = matchResult(it, i, results);
-    const stars = r ? resultStars(r) : null;
-    const passed = r ? resultPassed(r) : null;
-    const stage = r ? resultStage(r) : null;
-    const title = it.title || legacyArcadeTitleOf(it.ref);
-    const isArcade = it.type === 'arcade';
-    if (!isArcade && typeof stars === 'number') totalStars += stars;
-    const meta = [el('span', { class: 'badge badge--accent' }, isArcade ? 'فعالیت مستقل' : 'بستهٔ ثبت‌شده')];
-    if (isArcade) {
-      meta.push(el('span', { class: 'cell-sub' }, arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'));
-    } else if (typeof stars === 'number') {
-      meta.push(el('span', { class: 'gmk-sess__sumstars' },
-        ...starsRow(stars),
-        el('span', {}, `${fa(stars)} ستاره از ۳`)));
-      if (passed && typeof stage === 'number' && stage > 0) {
-        meta.push(el('span', { class: 'badge badge--success' }, `گذر از مرحلهٔ ${fa(stage)}`));
-      }
-    } else {
-      meta.push(el('span', {}, 'بدون ثبت نتیجه'));
-    }
-    return el('div', { class: `gmk-sess__sumcard${isArcade ? ' gmk-sess__sumcard--noreg' : ''}` },
-      el('span', { class: 'gmk-sess__sumrank' }, fa(i + 1)),
-      el('div', { class: 'gmk-sess__sumbody' },
-        el('b', {}, title || '—'),
-        el('div', { class: 'gmk-sess__summeta' }, meta)));
+    const { card, countable } = summaryCardOf(it, i, results);
+    totalStars += countable;
+    return card;
   });
 
   container.replaceChildren(el('div', { class: 'gmk-sess' },
@@ -1416,14 +1594,19 @@ async function renderSummary(container, sid, opts = {}) {
       }, icon('gamepad', 15), 'بازگشت به کاتالوگ تمرین‌ها'))
   ));
 
-  const pendingBridge = !opts.retried && results.some((r) => r?.no_record === true);
-  if (pendingBridge) {
-    setTimeout(() => {
-      const stillSame = state.resultsSid === sid && (!state.live || state.live.session_id === sid);
-      if (!stillSame || !container.isConnected) return;
-      renderSummary(container, sid, { retried: true });
-    }, 1500);
-  }
+  scheduleResultRetry(container, sid, results, Number(opts.attempt) || 0);
+}
+
+const RESULT_RETRY_DELAYS = [1500, 3000, 5000];
+
+function scheduleResultRetry(container, sid, results, attempt) {
+  const pendingBridge = attempt < RESULT_RETRY_DELAYS.length && results.some((r) => r?.no_record === true);
+  if (!pendingBridge) return;
+  setTimeout(() => {
+    const stillSame = state.resultsSid === sid && (!state.live || state.live.session_id === sid);
+    if (!stillSame || !container.isConnected) return;
+    renderSummary(container, sid, { attempt: attempt + 1 });
+  }, RESULT_RETRY_DELAYS[attempt]);
 }
 
 async function resolveChildName() {
@@ -1494,3 +1677,4 @@ export async function renderSessionMode(container, opts = {}) {
 export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT };
 export { ageYearsOf, bandOfAge };
 export { sameOriginPathOf };
+export { runPlanOf };

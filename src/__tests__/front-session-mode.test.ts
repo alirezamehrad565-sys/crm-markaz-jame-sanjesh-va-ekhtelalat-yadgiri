@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, estimateMinutes, slotMinutesOf, slotRowsOf, PAUSE_TEXT, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, estimateLabel, estimateMinutes, slotMinutesOf, slotRowsOf, PAUSE_TEXT, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf, runPlanOf } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
@@ -24,6 +24,8 @@ type AgeBand = { id: string; label: string; min: number | null; max: number | nu
 const bandForAge = bandOfAge as (age: unknown) => AgeBand | null;
 type ArcadeRow = { result: { end_state: string; game_slug?: string; metrics_json: string } | null };
 const lineOf = arcadeResultLineOf as (title: unknown, r: ArcadeRow | null | undefined) => string | null;
+type PlanStep = { kind: string; i?: number };
+const planOf = runPlanOf as (items: Array<{ slot?: string } | null | undefined>, age: number | null) => PlanStep[];
 
 const arc = (ref: string): SlotItem => ({ ref, type: 'arcade', title: ref });
 const pkg = (ref: string): SlotItem => ({ ref, type: 'pkg', title: ref });
@@ -190,11 +192,15 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
 });
 
 describe('حالت جلسهٔ درمانگر — S۳ اجرای تمام‌صفحه (تحویل تبلت)', () => {
-  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, mission_ref, slot, order}]} و پیام صادقانهٔ خطا', () => {
+  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, mission_ref, slot, order}]} و خطا با جزئیات فارسی سرور', () => {
     expect(src).toContain("api.post('/api/games/session-links'");
     expect(src).toContain('child_id: state.childId');
     expect(src).toContain('items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))');
-    expect(src).toContain("'نشست ساخته نشد — دوباره تلاش کنید.'");
+    expect(src).toContain('function sessionFailTextOf(err)');
+    expect(src).toContain("'نشست ساخته نشد — ' + err.message");
+    expect(src).toContain(": 'نشست ساخته نشد'");
+    expect(src).toContain("toast(sessionFailTextOf(err), 'error')");
+    expect(src).not.toContain("'نشست ساخته نشد — دوباره تلاش کنید.'");
   });
 
   test('تمام‌صفحه در همان رویداد کاربر با fallback کلاس gmk-sess--fs', () => {
@@ -600,12 +606,12 @@ describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای �
     expect(normalizeType('mission')).toBeNull();
   });
 
-  test('نشانی قاب برای صف مختلط: صفحهٔ مستقل /arcade/<slug>/ و صفحهٔ بسته /m/<token>', () => {
+  test('نشانی قاب برای صف مختلط: صفحهٔ مستقل /arcade/<slug>/ حالت embed می‌گیرد و صفحهٔ بسته /m/<token> دست‌نخورده می‌ماند', () => {
     const mixedSeq = [
       { url: '/arcade/alertness-fa/', type: 'arcade', no_record: true, token: null },
       { url: '/m/tok1', type: 'pkg', token: 'tok1' }
     ];
-    expect(frameSrc(mixedSeq, 'tok1', 0)).toBe('/arcade/alertness-fa/');
+    expect(frameSrc(mixedSeq, 'tok1', 0)).toBe('/arcade/alertness-fa/?embed=1&theme=dark');
     expect(frameSrc(mixedSeq, 'tok1', 1)).toBe('/m/tok1');
     expect(frameSrc(undefined, 'tok1', 0)).toBe('/m/tok1');
   });
@@ -617,12 +623,19 @@ describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای �
     expect(frameSrc([], 'tok', 3)).toBe('/m/tok');
   });
 
-  test('نشانی قاب تمرین سیناپس‌دوجو: نشانه‌های embed=1 و theme=dark فقط به پل /arcade/sd- اضافه می‌شود', () => {
+  test('نشانی قاب: نشانه‌های embed=1 و theme=dark برای همهٔ مسیرهای /arcade/ یکدست می‌شود (هم‌تراز با game-player.js) و توکن خالی رشتهٔ تهی می‌دهد', () => {
     expect(frameSrc([{ url: '/arcade/sd-glance-fa/?bridge=tok&ai=0' }], 'tok', 0)).toBe('/arcade/sd-glance-fa/?bridge=tok&ai=0&embed=1&theme=dark');
     expect(frameSrc(['/arcade/sd-radar-fa/'], 'tok', 0)).toBe('/arcade/sd-radar-fa/?embed=1&theme=dark');
     expect(frameSrc([{ url: '/arcade/sd-glance-fa/?bridge=tok&ai=0&embed=1&theme=dark' }], 'tok', 0)).toBe('/arcade/sd-glance-fa/?bridge=tok&ai=0&embed=1&theme=dark');
-    expect(frameSrc([{ url: '/arcade/alertness-fa/?bridge=tok&ai=0' }], 'tok', 0)).toBe('/arcade/alertness-fa/?bridge=tok&ai=0');
+    expect(frameSrc([{ url: '/arcade/alertness-fa/?bridge=tok&ai=0' }], 'tok', 0)).toBe('/arcade/alertness-fa/?bridge=tok&ai=0&embed=1&theme=dark');
+    expect(frameSrc([{ url: '/arcade/vigilance-fa/' }], 'tok', 0)).toBe('/arcade/vigilance-fa/?embed=1&theme=dark');
     expect(frameSrc([{ url: '/m/tok3' }], 'tok3', 0)).toBe('/m/tok3');
+    expect(frameSrc(undefined, '', 0)).toBe('');
+    expect(frameSrc([], '', 2)).toBe('');
+    expect(frameSrc([{ url: '' }], '', 0)).toBe('');
+    expect(src).toContain("src.includes('/arcade/')");
+    expect(src).toContain('else if (token) return `/m/${token}`');
+    expect(src).toContain("else return ''");
   });
 });
 
@@ -733,5 +746,174 @@ describe('حالت جلسهٔ درمانگر — پین‌های ساختاری 
     expect(src).not.toContain('رد شد');
     expect(src).not.toContain('setCountdown');
     expect(src).not.toMatch(/countdown|remaining/i);
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — نقشهٔ اجرا و مکث آرام در جریان زنده (CL-3 §۷ بند اجرا)', () => {
+  const rowsOf = slotRowsOf as (slotKey: string, items: SlotItem[], age: number | null) => Array<{ kind: string }>;
+
+  test('نقشهٔ اجرا: مکث‌ها در همان جای slotRowsOf — میان دو بازی بلوک اصلی کودک؛ گرم‌کردن و خاتمه‌کننده بی‌مکث', () => {
+    expect(typeof planOf).toBe('function');
+    const items = [
+      { slot: 'warmup' }, { slot: 'main' }, { slot: 'main' }, { slot: 'closing' }
+    ];
+    expect(planOf(items, 9)).toEqual([
+      { kind: 'game', i: 0 }, { kind: 'game', i: 1 }, { kind: 'pause' }, { kind: 'game', i: 2 }, { kind: 'game', i: 3 }
+    ]);
+    expect(planOf(items, 11).every((s) => s.kind === 'game')).toBe(true);
+    expect(planOf(items, null).every((s) => s.kind === 'game')).toBe(true);
+    expect(planOf([], 9)).toEqual([]);
+    expect(planOf([{ slot: 'main' }], 9)).toEqual([{ kind: 'game', i: 0 }]);
+    expect(planOf([{ slot: 'main' }, { slot: 'main' }], 9)).toEqual([
+      { kind: 'game', i: 0 }, { kind: 'pause' }, { kind: 'game', i: 1 }
+    ]);
+  });
+
+  test('نقشهٔ اجرا هم‌ارز دنبالهٔ slotRowsOf روی هر سه اسلات است و سقف دو مکث محفوظ می‌ماند', () => {
+    const seq: Array<SlotItem & { slot: string }> = [
+      { ref: 'a', type: 'arcade', slot: 'warmup' },
+      { ref: 'm1', type: 'arcade', slot: 'main' },
+      { ref: 'm2', type: 'arcade', slot: 'main' },
+      { ref: 'c', type: 'arcade', slot: 'closing' }
+    ];
+    const viaRows = (['warmup', 'main', 'closing'] as const).flatMap((key) =>
+      rowsOf(key, seq.filter((it) => it.slot === key), 9).map((r) => (r.kind === 'pause' ? 'pause' : 'game'))
+    );
+    expect(planOf(seq, 9).map((s) => s.kind)).toEqual(viaRows);
+    const heavy: Array<SlotItem & { slot: string }> = [
+      { ref: 'm1', type: 'arcade', slot: 'main' },
+      { ref: 'm2', type: 'arcade', slot: 'main' },
+      { ref: 'm3', type: 'arcade', slot: 'main' },
+      { ref: 'm4', type: 'arcade', slot: 'main' }
+    ];
+    expect(planOf(heavy, 9).filter((s) => s.kind === 'pause').length).toBe(2);
+    expect(rowsOf('main', heavy, 9).filter((r) => r.kind === 'pause').length).toBe(2);
+  });
+
+  test('گام مکث در اجرای زنده: کارت تمام‌صفحه با سرنویس PAUSE_TEXT، خط دوم بی‌شمارشگر و دکمهٔ ادامهٔ جلسه', () => {
+    expect(src).toContain("el('b', {}, PAUSE_TEXT)");
+    expect(src).toContain('این مکث برای توضیح و آرام‌سازی کودک است — شمارشگری وجود ندارد.');
+    expect(src).toContain("'ادامهٔ جلسه'");
+    expect(src).toContain('function renderPauseStep(container, live, idx)');
+    expect(src).toContain('function pauseStepBeforeOf(plan, gameIndex)');
+    expect(src).toContain('renderRun(container, idx, { skipPause: true })');
+    expect(src).toContain('gmk-sess__pausecard');
+    expect(src).toContain('function renderRun(container, index, opts = {})');
+    expect(src).toContain('runPlanOf(live.items, childAgeOf())');
+  });
+
+  test('شمارندهٔ گام‌ها فقط بازی‌ها را می‌شمارد: سرنویس فعالیت از روی live.items و دام‌ها بر پایهٔ شاخص بازی', () => {
+    expect(src).toContain('`فعالیت ${fa(idx + 1)} از ${fa(total)} — ${titleOf(idx)}`');
+    expect(src).toContain('const dots = runDotsOf(live, idx)');
+    expect(src).toContain('`مکث آرام — سپس: ${titleOf(idx)}`');
+    expect(src).toContain('runTeardown = attachExpiryWatch(container, live, idx)');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — تک‌لینک خانواده (بازنویسی مودال خانواده)', () => {
+  test('مودال خانواده: عنوان ثابت + یک ردیف تک‌لینک فقط‌خواندنی با دکمهٔ کپی + ارسال بات + دکمهٔ ریل', () => {
+    expect(src).toMatch(/function openFamilyLinkModal\(live\)[\s\S]*api\.post\('\/api\/notifications\/family-report'[\s\S]*student_id: live\.childId[\s\S]*openModal\(\{ title: 'لینک جلسه برای خانواده'[\s\S]*'لینک خانواده'/);
+    expect(src).toContain("openModal({ title: 'لینک جلسه برای خانواده', body, actions, wide: true })");
+    expect(src).toMatch(/function familyLinkRowOf\(url\)[\s\S]*readonly: true[\s\S]*'کپی'/);
+    expect(src).toContain("class: 'gmk-sess__linkrow'");
+    expect(src).toContain('یک پیوند واحد برای همهٔ فعالیت‌ها — بازی‌ها به‌ترتیب پشت‌سرهم اجرا می‌شوند.');
+    expect(src).not.toContain('کپی همهٔ لینک‌ها');
+    expect(src).not.toContain('familyLinkLinesOf');
+    expect(src).not.toContain('familyAbsUrlOf');
+    expect(src).not.toContain('familyItemNameOf');
+  });
+
+  test('پاکت تک‌لینک: /fam-session/?seq= با helper ب۶۴url یونیکد-امن و بدون padding — هم‌قرارداد با اجراکنندهٔ خانواده', () => {
+    expect(src).toContain("'/fam-session/?seq='");
+    expect(src).toContain('function b64urlUtf8(s)');
+    expect(src).toContain('new TextEncoder().encode(String(s))');
+    expect(src).toContain("replace(/=+$/, '')");
+    expect(src).toContain('JSON.stringify({ v: 1, items })');
+    expect(src).toContain('n: familyItemTitleOf(entry)');
+    expect(src).toContain("u: sameOriginPathOf(typeof entry === 'string' ? entry : String(entry?.url || ''))");
+    expect(src).toContain('function familyShareUrlOf(live)');
+    expect(src).toContain('function familySeqPayloadOf(live)');
+  });
+
+  test('ارسال به والد از طریق بات: همان نقطهٔ API family-report با student_id و متن تک‌لینک فارسی با ذکر اعتبار', () => {
+    expect(src).toContain("api.post('/api/notifications/family-report', { student_id: live.childId, text: botText })");
+    expect(src).toContain('بازی‌ها پشت‌سرهم اجرا می‌شوند؛ کافی است همین یک پیوند را باز کنید.');
+    expect(src).toContain('لینک‌ها تا ${formatJalaliDateTime(expiresRaw)} اعتبار دارند — پس از انجام، نتیجه در پرونده ثبت می‌شود.');
+    expect(src).toContain("'لینک جلسه برای خانواده',");
+    expect(src).toContain('پیام جلسه برای خانواده ارسال شد');
+    expect(src).toContain('ارسال با بات پس از انتخاب دانش‌آموز جلسه فعال می‌شود.');
+    expect(src).not.toContain('لینک هر فعالیت');
+  });
+
+  test('استایل ردیف تک‌لینک در SESS_CSS: ردیف شکستنی و افتادن دکمهٔ کپی به خط خودش در موبایل — بدون استایل درون‌خطی کهنه', () => {
+    expect(src).toContain('.gmk-sess__linkrow { display: flex; gap: var(--sp-2); align-items: stretch; flex-wrap: wrap; }');
+    expect(src).toContain('.gmk-sess__linkrow .btn { flex: 1 1 100%; }');
+    expect(src).toContain('.gmk-sess__linkbody');
+    expect(src).toContain('.gmk-sess__linkhint');
+    expect(src).toContain('.gmk-sess__linknote');
+    expect(src).not.toContain("style: { display: 'grid', gap: '6px' }");
+    expect(src).not.toContain("style: { whiteSpace: 'nowrap' }");
+  });
+
+  test('دکمهٔ ریل «لینک خانواده» در اجرای زنده سرپا می‌ماند و ردیف ریل همان ترتیب کهنه را دارد', () => {
+    expect(src).toContain('onclick: () => openFamilyLinkModal(live)');
+    expect(src).toContain("}, icon('send', 15), 'لینک خانواده')");
+    expect(src).toContain("class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, endBtn, collapseBtn)");
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — رندر مودال ساخت جلسه در موبایل (عرض تا ۶۴۰ پیکسل)', () => {
+  test('بلوک رسانهٔ ۶۴۰: pickrow شکستنی، چیپ و فکت با white-space نرمال و سقف ۱۰۰ درصد، فهرست انتخاب بلندتر', () => {
+    expect(src).toContain('@media (max-width: 640px)');
+    expect(src).toContain('.gmk-sess__pickrow { flex-wrap: wrap; }');
+    expect(src).toContain('.gmk-sess__pickrow .gmk-chip, .gmk-sess__pickrow .gmk-fact { white-space: normal; max-width: 100%; }');
+    expect(src).toContain('.gmk-sess__picklist { max-height: 56vh; }');
+  });
+
+  test('شبکهٔ اسلات‌ها در ۹۲۰ پیکسل تک‌ستونه می‌ماند — بدون تغییر این موج', () => {
+    expect(src).toContain('@media (max-width: 920px)');
+    expect(src).toContain('.gmk-sess__slots { grid-template-columns: 1fr; }');
+    expect(src).toContain('grid-template-columns: repeat(3, 1fr)');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — بارگذاری قاب و شکست نرم آن (fallback قاب)', () => {
+  test('نشانهٔ بارگذاری روی قاب: «در حال بارگذاری…» که با onload قاب پنهان می‌شود', () => {
+    expect(src).toContain("'در حال بارگذاری…'");
+    expect(src).toContain('function frameLoadWatchOf(stage, frame, src)');
+    expect(src).toContain("class: 'gmk-sess__loadhint'");
+    expect(src).toContain("frame.addEventListener('load', onLoaded)");
+    expect(src).toContain('gmk-sess__stagewrap');
+  });
+
+  test('کارت خطای قاب: پیام دقیق + دکمهٔ تلاش دوباره با بازنشانی src و ماندن «بعدی» در ریل', () => {
+    expect(src).toContain("'این فعالیت بارگذاری نشد.'");
+    expect(src).toContain("'تلاش دوباره'");
+    expect(src).toContain('function frameErrorCardOf(src, onRetry)');
+    expect(src).toContain('function resetFrame(frame, src, onRearmed)');
+    expect(src).toContain("frame.setAttribute('src', 'about:blank')");
+    expect(src).toContain('timer = setTimeout(showError, 8000)');
+    expect(src).toContain("frame.addEventListener('error', showError)");
+    expect(src).toContain("class: 'gmk-sess__frameerror'");
+  });
+
+  test('توکن خالی در نشست همه‌آرکید: frameSrcFor تهی برمی‌گرداند و کارت خطا بی‌دکمهٔ تلاش می‌آید', () => {
+    expect(frameSrc(undefined, '', 0)).toBe('');
+    expect(frameSrc([], '', 3)).toBe('');
+    expect(frameSrc([{ url: '' }], '', 0)).toBe('');
+    expect(src).toContain('stage.appendChild(frameErrorCardOf(src, null))');
+    expect(frameSrc([{ url: '/m/tok9' }], 'tok9', 0)).toBe('/m/tok9');
+  });
+});
+
+describe('حالت جلسهٔ درمانگر — پس‌زدن تلاش برای نتایج دیررس در خلاصهٔ جلسه', () => {
+  test('سه تلاش با تأخیرهای ۱۵۰۰ و ۳۰۰۰ و ۵۰۰۰ میلی‌ثانیه پیش از «بدون ثبت نتیجه — فقط اجرا»', () => {
+    expect(src).toContain('const RESULT_RETRY_DELAYS = [1500, 3000, 5000]');
+    expect(src).toContain('function scheduleResultRetry(container, sid, results, attempt)');
+    expect(src).toContain('renderSummary(container, sid, { attempt: attempt + 1 })');
+    expect(src).toContain('scheduleResultRetry(container, sid, results, Number(opts.attempt) || 0)');
+    expect(src).toContain("attempt < RESULT_RETRY_DELAYS.length && results.some((r) => r?.no_record === true)");
+    expect(src).toContain("arcadeResultLineOf(title, r) ?? 'بدون ثبت نتیجه — فقط اجرا'");
+    expect(src).not.toContain('retried: true');
   });
 });

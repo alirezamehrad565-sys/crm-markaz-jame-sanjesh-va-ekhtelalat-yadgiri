@@ -9,6 +9,7 @@ import { cardListEditor } from './plan-cards.js';
 import { openCaseEventForm, openCaseEventDetail, openChecklistBatchSendModal } from './case-events.js';
 import { pathwayChip, canEditPathway, openPathwayModal } from './session-type.js';
 import { therapyLineOf } from './profile/therapy-line.js';
+import { sessionItemLabel } from './views/treatment-plans.js';
 import { otChecklistCard, otProgressPanel, protocolChip, protocolCard, NEEDS_KEY, OT_SESSION_KEY } from './ot-checklist.js';
 import { synthesisSection, fetchFormulation } from './case-formulation.js';
 import { wechslerProfileBlock, wechslerSourceBadge, connectionsSection, WEAKEST_FA } from './wechsler-profile.js';
@@ -25,7 +26,6 @@ import {
   SUSPICION_KEY,
   LEARNING_BLANK_TEMPLATE_KEY,
   SLD_CHECKLIST_KEYS,
-  SESSION_ITEM_LABELS,
   PATH_PROBE_METRIC_PRESETS,
   PATH_PROBE_MASTERY_LABELS,
   CRITERION_STATUS,
@@ -1689,7 +1689,7 @@ function pathSessionsBlock(p, { student, canDecide, refresh }) {
       return el('div', { class: `path-session__card${it.done ? ' is-done' : ''}` },
         doneBox,
         el('span', { class: `path-session__item path-session__item--${it.type}` },
-          el('b', {}, `${SESSION_ITEM_LABELS[it.type] ?? it.type}:`), ' ', it.text),
+          el('b', {}, `${sessionItemLabel(it)}:`), ' ', it.text),
         it.linkId
           ? el('button', { class: 'plan-chip-link', type: 'button', title: 'کارت پیوسته به بانک تمرین‌ها — باز کردن پیش‌نمایش',
               onclick: () => openLinkedExercisePreview(it.linkId) }, icon('link', 11), 'بانک تمرین‌ها')

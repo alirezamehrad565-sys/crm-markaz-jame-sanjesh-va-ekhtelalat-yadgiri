@@ -41,8 +41,9 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).not.toMatch(/prescribeModal|'ارسال به دانش‌آموز'/);
   });
 
-  test('قابلیت‌های پیشین حذف نشده‌اند: پیش‌نمایش/انتشار/بازنشستگی/مدیریت/دیپ‌لینک', () => {
-    expect(gamesView).toMatch(/function isManager[\s\S]*api\.post\('\/api\/games\/preview'[\s\S]*\/publish`[\s\S]*\/retire`[\s\S]*rowMenu\(\{ label: 'مدیریت تمرین'[\s\S]*params\.get\('child'\)/);
+  test('قابلیت‌های پیشین حذف نشده‌اند: انتشار/بازنشستگی در مودال جزئیات + پیش‌نمایش/دیپ‌لینک — بدون منوی سه‌نقطه', () => {
+    expect(gamesView).toMatch(/function isManager[\s\S]*api\.post\('\/api\/games\/preview'[\s\S]*\/publish`[\s\S]*\/retire`[\s\S]*icon\('eye', 15\), 'پیش‌نمایش'[\s\S]*publishPkg\(pkg, onDone\)[\s\S]*retirePkg\(pkg, onDone\)[\s\S]*params\.get\('child'\)/);
+    expect(gamesView).not.toMatch(/rowMenu/);
   });
 
   test('میز ارسال: خلاصهٔ سه‌سنجه‌ای + تول‌بار یکدست + پیگیری منظم', () => {
@@ -67,12 +68,12 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
       '.gmk-role--warm', '.gmk-role--close',
       '.gmk-card--agefit', '.gmk-card--dim', '.gmk-card__fit',
       '.gmk-card__desc', '.gmk-drafts', '.gmk-drafts__summary', '.gmk-outband__wrap', '.gmk-pagehead',
-      /* موج ۱.۲۷.۱۴۱ — نوار باشگاه + راهنمای درجهٔ شواهد و حلقهٔ فوکوس چیپ (دلتای §۹-CSS) */
-      '.gmk-sd__bar', '.gmk-sd__legend', '.gmk-sd-chip:focus-visible'
+      '.gmk-sd__bar'
     ]) {
       expect(gmkBlock).toContain(cls);
     }
-    for (const gone of ['.gmk-rehacom-note', '.gmk-group__codes', '.gmk-group__order', '.gmk-tierrow', '.gmk-tier--empty', '.gmk-card__meta', '.gmk-card__dose', '.gmk-agetabs__label', 'min-height: 38px']) {
+    for (const gone of ['.gmk-rehacom-note', '.gmk-group__codes', '.gmk-group__order', '.gmk-tierrow', '.gmk-tier--empty', '.gmk-card__meta', '.gmk-card__dose', '.gmk-agetabs__label', 'min-height: 38px',
+      '.gmk-sd__chips', '.gmk-sd-chip', '.gmk-sd-tier', '.gmk-sd__legend']) {
       expect(gmkBlock).not.toContain(gone);
     }
     for (const mq of ['@media (max-width: 920px)', '@media (pointer: coarse)', 'min-height: 48px']) {
@@ -86,7 +87,7 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
 
   test('دسته‌بندی RehaCom (hasomed): ماژول دسته‌ها + گروه‌بندی بانک بر پایهٔ آن', () => {
     expect(rehacomModule).toMatch(/export const REHACOM_GROUPS[\s\S]*title: 'توجه'[\s\S]*ALTA[\s\S]*title: 'حافظه'[\s\S]*WOME[\s\S]*GESI[\s\S]*title: 'کارکردهای اجرایی'[\s\S]*title: 'دیداری‌ساختنی و فضایی'[\s\S]*KONS[\s\S]*title: 'دیداری‌حرکتی'[\s\S]*export function rehacomGroupOfGoal[\s\S]*export const ARCADE_GAMES/);
-    /* توضیح سربرگ صفحه در موج ۱.۲۷.۱۴۱ به «گروه‌های علمی مرکز و درجهٔ شواهد» تغییر کرد — پین ساختاری می‌ماند */
+    /* پین ساختاری نگاشت دسته‌های RehaCom در نمای بانک می‌ماند */
     expect(gamesView).toMatch(/REHACOM_GROUPS[\s\S]*ARCADE_GAMES[\s\S]*DOMAIN_BY_GOAL = REHACOM_GROUP_BY_GOAL/);
   });
 
@@ -231,30 +232,29 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     }
   });
 
-  test('T2 — برند «باشگاه ذهن»: کپی کارت معرفی و لینک هم‌مبدأ راهنمای درمانگر در تب تازه', () => {
-    expect(gamesView).toMatch(/^(?=.*'باشگاه ذهن')(?=.*'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز و درجهٔ شواهد.')(?=.*'تمرین‌های شناختی فارسی‌سازی‌شده برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.')(?=.*'اجرای باشگاه ذهن درون اپ')(?=.*'راهنمای درمانگر در تب تازه')(?=.*icon\('book', 14\), 'راهنمای درمانگر')(?=.*href: '\/arcade\/therapist-guide\/', target: '_blank', rel: 'noopener')/s);
-    /* برند کهنه، لینک وندور و برچسب «راهنمای کامل» صفر شده‌اند */
-    expect(gamesView).not.toMatch(/باشگاه سیناپس‌دوجو|\/play\/sd\/guide\.html|'راهنمای کامل'/);
+  test('T2 — برند «باشگاه ذهن»: کپی کارت معرفی با شمار مشتق‌شده و لینک هم‌مبدأ راهنمای درمانگر در تب تازه', () => {
+    expect(gamesView).toMatch(/^(?=.*'باشگاه ذهن')(?=.*'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز.')(?=.*'تمرین‌های شناختی فارسی‌سازی‌شده برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.')(?=.*`\$\{fa\(SD_EXERCISES\.length\)\} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده)(?=.*'اجرای باشگاه ذهن درون اپ')(?=.*'راهنمای درمانگر در تب تازه')(?=.*icon\('book', 14\), 'راهنمای درمانگر')(?=.*href: '\/arcade\/therapist-guide\/', target: '_blank', rel: 'noopener')/s);
+    /* برند کهنه، لینک وندور، برچسب «راهنمای کامل» و شمار هاردکد صفر شده‌اند */
+    expect(gamesView).not.toMatch(/باشگاه سیناپس‌دوجو|\/play\/sd\/guide\.html|'راهنمای کامل'|۴۰ تمرین/);
   });
 
   test('T3 — نوار واحد مشترک: کلیدهای پایداری، سلکت گروه idمحور، جست‌وجوی مشترک و شمارندهٔ زندهٔ بانک', () => {
-    expect(gamesView).toMatch(/^(?=.*const state = \{ q: '', group: sdLoadGroup\(\), band: 'all', showOut: false \})(?=.*const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain')(?=.*const SD_CLUB_TIER_KEY = 'gmk_sd_tier')/s);
+    expect(gamesView).toMatch(/^(?=.*const state = \{ q: '', group: sdLoadGroup\(\), band: 'all', showOut: false \})(?=.*const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain')(?=.*const SD_CLUB_MIND_KEY = 'gmk_sd_mind')/s);
     expect(gamesView).toMatch(/^(?=.*'aria-label': 'فیلتر گروه علمی مرکز')(?=.*title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند')(?=.*placeholder: 'جست‌وجوی تمرین…')(?=.*'aria-label': 'جست‌وجوی تمرین‌ها')(?=.*'data-count': '', 'aria-live': 'polite')(?=.*if \(state\.group && domain\.id !== state\.group\) return false;)(?=.*domain\.title\}`)/s);
   });
 
-  test('T4 — چیپ‌های درجهٔ شواهد فقط باشگاه، با legend همیشه‌دیدنی کنارشان', () => {
-    expect(gamesView).toMatch(/'همهٔ درجه‌ها'[\s\S]*'فقط A'[\s\S]*'A و B'/);
-    expect(gamesView).toMatch(/^(?=.*'aria-label': 'فیلتر درجهٔ شواهد تمرین‌های باشگاه ذهن')(?=.*sdState\.tier === 'A' && e\.tier !== 'A')(?=.*sdState\.tier === 'AB' && e\.tier === 'C')(?=.*const SD_TIER_FILTERS = \['', 'A', 'AB'\])(?=.*class: 'gmk-sd__legend')(?=.*A آزمون استاندارد · B پارادایم شناخته‌شده · C بازی الهام‌گرفته)/s);
+  test('T4 — سیستم درجهٔ شواهد حذف شده: هیچ چیپ، فیلتر، کلید یا واژگان شواهد در نمای بانک نیست', () => {
+    expect(gamesView).not.toMatch(/همهٔ درجه‌ها|فقط A|A و B|gmk-sd-tier|gmk-sd-chip|SD_TIER_FILTERS|درجهٔ شواهد|شواهد \$\{ex\.tier\}|SD_TIER_LABEL|SD_TIER_RANK|SD_CLUB_TIER_KEY|sdLoadTier|sdState|evidenceLevel/);
   });
 
-  test('T5 — گروه‌بندی دکٔ باشگاه با سربرگ جداشده، مرتب‌سازی درجه→نام فارسی و شمارندهٔ «تمرین»', () => {
-    expect(gamesView).toMatch(/^(?=.*id: `gmk-cat-sd-\$\{g\.id\}`)(?=.*SD_TIER_RANK\[a\.tier\] - SD_TIER_RANK\[b\.tier\])(?=.*localeCompare\(b\.name, 'fa'\))(?=.*class: 'gmk-deck gmk-sd__deck')(?=.*`\$\{fa\(filtered\.length\)\} از \$\{fa\(SD_EXERCISES\.length\)\} تمرین`)(?=.*'data-sd-count': '', 'aria-live': 'polite')/s);
-    expect(gamesView).toMatch(/'تمرینی با این فیلتر پیدا نشد'[\s\S]*'گروه یا درجهٔ شواهد را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید\.'/);
+  test('T5 — گروه‌بندی دکٔ باشگاه با سربرگ جداشده، مرتب‌سازی نام فارسی و شمارندهٔ قلمروش‌دار «تمرین باشگاه»', () => {
+    expect(gamesView).toMatch(/^(?=.*id: `gmk-cat-sd-\$\{g\.id\}`)(?=.*localeCompare\(b\.name, 'fa'\))(?=.*class: 'gmk-deck gmk-sd__deck')(?=.*`\$\{fa\(filtered\.length\)\} از \$\{fa\(SD_EXERCISES\.length\)\} تمرین باشگاه`)(?=.*'data-sd-count': '', 'aria-live': 'polite')/s);
+    expect(gamesView).toMatch(/'تمرینی با این فیلتر پیدا نشد'[\s\S]*'گروه یا هدف را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید\.'/);
   });
 
-  test('T6 — کارت sd: چیپ «همهٔ سنین» بعد از نشان شواهد و تول‌تیپ فقط برچسب درجه (بدون نشتی undefined)', () => {
-    expect(gamesView).toMatch(/title: tierLabel \}, `شواهد \$\{ex\.tier\}`[\s\S]*icon\('student', 12\), 'همهٔ سنین'/);
-    expect(gamesView).not.toMatch(/مبنای علمی: \$\{ex\.ref\}/);
+  test('T6 — کارت sd: نشان شواهد حذف شده؛ چیپ «همهٔ سنین» می‌ماند', () => {
+    expect(gamesView).toMatch(/icon\('student', 12\), 'همهٔ سنین'/);
+    expect(gamesView).not.toMatch(/شواهد \$\{ex\.tier\}|مبنای علمی: \$\{ex\.ref\}/);
   });
 
   test('T7 — میراث در resolveRef (اول نقشهٔ میراث) و پرش دو‌لنگره به لنگرهای جداشدهٔ بانک/باشگاه', () => {
@@ -293,14 +293,23 @@ describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی�
     expect(gamesView).toContain('`تمرینِ ${goalTitle || domain.title}`');
   });
 
-  test('افزودن به جلسه از کارت بسته: یک‌کلیکی مستقیم بدون مودال؛ جزئیات دکمهٔ جدا', () => {
+  test('افزودن به جلسه از کارت بسته: یک‌کلیکی مستقیم بدون مودال؛ جزئیات دکمهٔ پیدای کارت', () => {
     const pkgCardSrc = gamesView.slice(gamesView.indexOf('function pkgCard'), gamesView.indexOf('function arcadeCard'));
     expect(pkgCardSrc).toMatch(/addToSession\(\[\{ slot: primaryRole\(tr\.roles\), type: 'kind', ref: kindRefOfPkg\(pkg\) \}\], goSession\)/);
-    expect(pkgCardSrc).toContain("'جزئیات'");
-    expect(pkgCardSrc).toContain('افزودن به جلسه');
     expect(pkgCardSrc).not.toContain('پیش‌نمایش');
     expect(pkgCardSrc).toMatch(/published \? null : el\('div', \{ class: 'gmk-card__badges' \}/);
-    expect(gamesView).toMatch(/function openPkgDetails[\s\S]*icon\('eye', 15\), 'پیش‌نمایش'/);
+  });
+
+  test('اکشن‌های یکنواخت کارت‌ها: هر سه کارت شروع/افزودن/جزئیات — بدون منوی سه‌نقطه؛ مودال جزئیات arcade و sd', () => {
+    const trioRe = /'شروع تمرین'[\s\S]*'افزودن به جلسه'[\s\S]*'جزئیات'/;
+    expect(gamesView.slice(gamesView.indexOf('function pkgCard'), gamesView.indexOf('function arcadeCard'))).toMatch(trioRe);
+    expect(gamesView.slice(gamesView.indexOf('function arcadeCard'), gamesView.indexOf('function openArcadeDetails'))).toMatch(trioRe);
+    expect(gamesView.slice(gamesView.indexOf('function sdCard'), gamesView.indexOf('function openSdDetails'))).toMatch(trioRe);
+    expect(gamesView).toMatch(/function openArcadeDetails\(entry, goSession\)[\s\S]*function openSdDetails\(ex, goSession\)/);
+    const arcadeModal = gamesView.slice(gamesView.indexOf('function openArcadeDetails'), gamesView.indexOf('const SD_CLUB_DOMAIN_KEY'));
+    const sdModal = gamesView.slice(gamesView.indexOf('function openSdDetails'), gamesView.indexOf('function sdGroupedDeck'));
+    expect(arcadeModal).toMatch(/arcadePlayerSrc\(game\.slug\)[\s\S]*'شروع تمرین'[\s\S]*'افزودن به جلسه'/);
+    expect(sdModal).toMatch(/همهٔ سنین[\s\S]*sdPlayerSrc\(ex\.id\)[\s\S]*'شروع تمرین'[\s\S]*'افزودن به جلسه'/);
   });
 
   test('پیش‌نویس‌ها و در بازبینی: گروه جمع‌شونده فقط برای مدیر و در پایان دک', () => {
@@ -308,8 +317,8 @@ describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی�
     expect(gamesView).not.toContain('state.status');
   });
 
-  test('شمارندهٔ نتیجه فیلتر، شمار دیده‌شده را با ارقام فارسی می‌گوید', () => {
-    expect(gamesView).toMatch(/\$\{fa\(shown\)\} از \$\{fa\(total\)\} تمرین[\s\S]*toolbar\.setCount\(shown\.length, entries\.length\)/);
+  test('شمارندهٔ نتیجه فیلتر، شمار دیده‌شده را با ارقام فارسی و قلمرو صریح «بانک» می‌گوید', () => {
+    expect(gamesView).toMatch(/\$\{fa\(total\)\} تمرین بانک[\s\S]*\$\{fa\(shown\)\} از \$\{fa\(total\)\} تمرین بانک[\s\S]*toolbar\.setCount\(shown\.length, entries\.length\)/);
   });
 
   test('حالت خالی فیلترها: راهنمای گروه+باند سنی جای متن‌های قدیمی بانک و باشگاه', () => {
@@ -413,17 +422,5 @@ describe('گیت UI ارسال تمرین مستقل (موج ۱.۲۷.۱۴۹)', (
     expect(gamesConsole).toMatch(/export function renderRxPanel[\s\S]*export function renderGamesReportPanel/);
     expect(gamesView).not.toMatch(/prescribeModal|'ارسال به دانش‌آموز'|icon\('send'/);
     expect(gamesView).not.toContain('renderPrescriptionsTab');
-  });
-});
-
-describe('گیت فلو تازهٔ جلسه و لینک خانواده (موج ۱.۲۷.۱۵۰)', () => {
-  const sessionModeSrc = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
-
-  test('حالت جلسه: دکمهٔ لینک خانواده در ریل + مودال کپی و ارسال به والد از طریق بات (زنجیرهٔ واحد)', () => {
-    expect(sessionModeSrc).toMatch(
-      /function openFamilyLinkModal\(live\)[\s\S]*'لینک جلسه برای خانواده'[\s\S]*'کپی همهٔ لینک‌ها'[\s\S]*api\.post\('\/api\/notifications\/family-report'[\s\S]*student_id: live\.childId[\s\S]*'لینک خانواده'/
-    );
-    expect(sessionModeSrc).toMatch(/class: 'gmk-sess__rail' \}, dots, now, nextBtn, familyBtn, endBtn, collapseBtn\)/);
-    expect(sessionModeSrc).not.toMatch(/'ارسال به دانش‌آموز'/);
   });
 });

@@ -4630,25 +4630,9 @@ body.cb-printing #cb-print-root { display: block; }
   display: grid; place-items: center; background: var(--surface-2); color: var(--text-1); }
 .gmk-sd-card__sub { color: var(--text-2); font-size: var(--fs-xs); margin-top: 0; } /* موج هم‌سازی: فاصلهٔ هم‌ریتم با گپ titlewrap — آناتومی یکسان با gmk-card */
 .gmk-sd__bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
-.gmk-sd__chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
-.gmk-sd-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-  border-radius: var(--radius-full); padding: var(--sp-2) var(--sp-4); min-height: 44px; font-size: var(--fs-sm); font-weight: 600;
-  cursor: pointer; font-family: inherit; line-height: var(--lh-ui); transition: background .15s, color .15s, border-color .15s; }
-.gmk-sd-chip:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
-.gmk-sd-chip--on { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
-/* نشان درجهٔ شواهد علمی (موج ۱.۲۷.۱۳۷): A آزمون استاندارد / B پارادایم شناخته‌شده / C بازی الهام‌گرفته */
-.gmk-sd-tier { border: 1px solid var(--border); border-radius: var(--radius-full); padding: 2px 10px;
-  font-size: var(--fs-xs); font-weight: 700; line-height: var(--lh-ui); white-space: nowrap; }
-.gmk-sd-tier--A { border-color: var(--success); color: var(--success); background: var(--success-soft); }
-.gmk-sd-tier--B { border-color: var(--warn); color: var(--warn); background: var(--warning-soft); }
-.gmk-sd-tier--C { border-color: var(--border-strong); color: var(--text-2); background: var(--surface); }
 .gmk-sd__deck { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } /* هم‌عرض gmk-deck — شکاف ۲۵۰px حذف شد */
 .gmk-sd-card { gap: var(--sp-2); } /* موج هم‌سازی: گپ عمودی یکسان با gmk-card (var(--sp-2)) */
 .gmk-sd-card .gmk-card__actions { margin-top: auto; }
-/* موج ۱.۲۷.۱۴۱ — راهنمای درجه‌های شواهد کنار چیپ‌های باشگاه ذهن */
-.gmk-sd__legend { color: var(--text-3); font-size: var(--fs-xs); line-height: var(--lh-ui); }
-/* حلقهٔ فوکوس هم‌تراز کنوانسیون اپ روی چیپ‌های تعاملی باشگاه */
-.gmk-sd-chip:focus-visible { box-shadow: var(--focus-ring); }
 
 /* ---- شناسنامهٔ شناختی (موج ۱.۲۷.۱۴۴): نوار فیلتر هدف تمرین + چیپ‌های هدف روی کارت‌ها ---- */
 .gmk-mindbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
