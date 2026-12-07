@@ -1,7 +1,7 @@
 import { api } from '../api.js';
-import { fa, enDigits, tehranTodayYmd, toGregorian } from '../format.js';
+import { fa, enDigits, tehranTodayYmd, toGregorian, formatJalaliDateTime } from '../format.js';
 import {
-  el, icon, toast, lockBtn, confirmModal, openModal,
+  el, icon, toast, toastError, lockBtn, confirmModal, openModal,
   emptyState, errorState, skeletonState
 } from '../ui.js';
 import { AGE_BANDS, ARCADE_GAMES, LEGACY_ARCADE_TITLES, REHACOM_GROUP_BY_ID, rehacomGroupOfGoal, pathwaySuggestOf, latestPackageOf } from '../rehacom.js';
@@ -950,6 +950,120 @@ function applySuggest(band) {
   renderSlots(host);
 }
 
+function openFamilyLinkModal(live) {
+  if (!live || !Array.isArray(live.seq) || live.seq.length === 0) {
+    toast('صف جلسه‌ای برای اشتراک‌گذاری وجود ندارد.', 'warning');
+    return;
+  }
+  const total = live.seq.length;
+  const rawUrlOf = (entry) => (typeof entry === 'string' ? entry : String(entry?.url || ''));
+  const absUrlOf = (entry) => {
+    const raw = rawUrlOf(entry);
+    if (!raw) return '';
+    if (/^https?:[\/][\/]/i.test(raw)) return raw;
+    const path = sameOriginPathOf(raw);
+    const origin = typeof location !== 'undefined' && location?.origin ? location.origin : '';
+    return origin ? `${origin}${path}` : path;
+  };
+  const nameOf = (i) => {
+    const item = Array.isArray(live.items) ? live.items[i] : null;
+    const title = (item && (item.title || item.ref)) || '';
+    return `فعالیت ${fa(i + 1)} از ${fa(total)}${title ? ` — ${title}` : ''}`;
+  };
+  const copyText = async (text) => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    try {
+      const tmp = el('textarea', { style: { position: 'fixed', opacity: '0' } });
+      tmp.value = text;
+      document.body.appendChild(tmp);
+      tmp.select();
+      const ok = document.execCommand('copy');
+      tmp.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+  const rows = live.seq.map((entry, i) => {
+    const raw = rawUrlOf(entry);
+    const abs = absUrlOf(entry);
+    const input = el('input', {
+      class: 'input',
+      dir: 'ltr',
+      readonly: true,
+      value: raw ? sameOriginPathOf(raw) : '',
+      'aria-label': `نشانی فعالیت ${fa(i + 1)}`,
+      style: { flex: '1', minWidth: '0', fontSize: 'var(--fs-sm)', fontFamily: 'monospace' },
+      onclick: (e) => e.target.select()
+    });
+    const copyBtn = el('button', {
+      class: 'btn btn--soft btn--sm',
+      type: 'button',
+      style: { whiteSpace: 'nowrap' },
+      onclick: async () => {
+        const ok = await copyText(abs);
+        toast(ok ? 'لینک این فعالیت کپی شد' : 'کپی نشد — نشانی را دستی انتخاب کنید', ok ? 'success' : 'error');
+      }
+    }, icon('copy', 14), 'کپی');
+    return el('div', { style: { display: 'grid', gap: '6px' } },
+      el('b', { style: { fontSize: 'var(--fs-sm)', overflowWrap: 'anywhere' } }, nameOf(i)),
+      el('div', { style: { display: 'flex', gap: '6px', alignItems: 'stretch' } }, input, copyBtn)
+    );
+  });
+  const linkLines = live.seq.map((entry, i) => `${nameOf(i)} — ${absUrlOf(entry)}`);
+  const allText = ['لینک جلسه برای خانواده', ...linkLines].join('\n');
+  const expiresRaw = live.seq
+    .map((entry) => (entry && typeof entry === 'object' ? entry.expires_at : null))
+    .find((v) => typeof v === 'string' && v) ?? null;
+  const expiresLabel = expiresRaw ? formatJalaliDateTime(expiresRaw) : null;
+  const msgLines = [
+    `جلسهٔ تمرین امروز برای ${live.childName || 'دانش‌آموز'} آماده است.`,
+    'لینک هر فعالیت:',
+    ...linkLines
+  ];
+  if (expiresLabel) msgLines.push(`لینک‌ها تا ${expiresLabel} اعتبار دارند — پس از انجام، نتیجه در پرونده ثبت می‌شود.`);
+  const botText = msgLines.join('\n');
+  const hasChild = Boolean(live.childId);
+  const body = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
+    el('p', { style: { margin: '0', fontSize: 'var(--fs-sm)', color: 'var(--text-2)' } },
+      'برای هر فعالیت یک نشانی ساخته می‌شود؛ می‌توانید تک‌تک یا همهٔ لینک‌ها را کپی کنید.'),
+    rows,
+    hasChild ? null : el('p', { style: { margin: '0', fontSize: 'var(--fs-xs)', color: 'var(--text-3)' } },
+      'ارسال با بات پس از انتخاب دانش‌آموز جلسه فعال می‌شود.')
+  );
+  const actions = [
+    () => el('button', {
+      class: 'btn btn--soft',
+      type: 'button',
+      onclick: async () => {
+        const ok = await copyText(allText);
+        toast(ok ? 'همهٔ لینک‌ها کپی شد' : 'کپی نشد', ok ? 'success' : 'error');
+      }
+    }, icon('copy', 15), 'کپی همهٔ لینک‌ها'),
+    (close) => el('button', {
+      class: 'btn btn--primary',
+      type: 'button',
+      disabled: !hasChild,
+      onclick: (e) => lockBtn(e.currentTarget, async () => {
+        try {
+          await api.post('/api/notifications/family-report', { student_id: live.childId, text: botText });
+          toast('پیام جلسه برای خانواده ارسال شد', 'success');
+          close();
+        } catch (err) {
+          toastError(err);
+        }
+      })
+    }, icon('send', 15), 'ارسال به والد از طریق بات'),
+    (close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن')
+  ];
+  openModal({ title: 'لینک جلسه برای خانواده', body, actions, wide: true });
+}
+
 async function startSession(container) {
   const items = queueItemsOf();
   if (!state.childId) {
@@ -1029,6 +1143,12 @@ function renderRun(container, index) {
   }, 'بعدی');
   if (idx + 1 >= live.items.length) nextBtn.style.display = 'none';
   if (state.ready.has(idx)) nextBtn.classList.add('gmk-sess__next--ready');
+  const familyBtn = el('button', {
+    class: 'btn btn--ghost gmk-sess__family',
+    type: 'button',
+    'aria-label': 'لینک جلسه برای خانواده',
+    onclick: () => openFamilyLinkModal(live)
+  }, icon('send', 15), 'لینک خانواده');
   const endBtn = el('button', {
     class: 'btn btn--ghost gmk-sess__end',
     type: 'button',
@@ -1048,7 +1168,7 @@ function renderRun(container, index) {
     onclick: () => root.classList.remove('is-collapsed')
   }, icon('grip', 22));
 
-  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, endBtn, collapseBtn);
+  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, endBtn, collapseBtn);
   root.appendChild(rail);
   root.appendChild(handleBtn);
   container.replaceChildren(root);

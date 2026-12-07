@@ -1152,6 +1152,7 @@ function timelinePaint(state, list, moreBtn, renderItem) {
     }
     moreBtn.style.display = state.hasMore ? '' : 'none';
   }
+  return paint;
 }
 
 function renderTimelineTab(env, box) {
@@ -1258,7 +1259,7 @@ function renderTimelineTab(env, box) {
     load(true);
   }
 
-  const paint = () => timelinePaint(state, list, moreBtn, (e) => timelineItem(env, e));
+  const paint = () => timelinePaint(state, list, moreBtn, (e) => timelineItem(env, e))();
 
   box.replaceChildren(el('div', { class: 'card' },
     el('div', { class: 'card__head' },

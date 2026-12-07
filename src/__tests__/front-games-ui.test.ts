@@ -8,8 +8,10 @@ const viewsCss = readFileSync(join(ROOT, 'public/assets/css/views.css'), 'utf8')
 const rehacomModule = readFileSync(join(ROOT, 'public/assets/js/rehacom.js'), 'utf8');
 
 describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => {
-  test('نمای بازی‌ها هر چهار تب را به ترتیب بانک/ارسال/گزارش/جلسه می‌سازد', () => {
-    expect(gamesView).toMatch(/label: 'کاتالوگ تمرین‌ها'[\s\S]*label: 'ارسال به دانش‌آموز'[\s\S]*label: 'گزارش'[\s\S]*label: 'حالت جلسه'/);
+  test('نمای بازی‌ها سه تب را به ترتیب بانک/گزارش/جلسه می‌سازد — بدون تب ارسال (موج ۱.۲۷.۱۵۰)', () => {
+    expect(gamesView).toMatch(/label: 'کاتالوگ تمرین‌ها'[\s\S]*label: 'گزارش'[\s\S]*label: 'حالت جلسه'/);
+    expect(gamesView).not.toMatch(/label: 'ارسال به دانش‌آموز'/);
+    expect(gamesView).toMatch(/'بازی‌های تعاملی — میز درمانگر'/);
     expect(gamesView).not.toMatch(/تجویز تازه|'تجویز'/);
     expect(gamesConsole).not.toMatch(/label: 'تجویز تازه'/);
   });
@@ -34,8 +36,9 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gamesView).toMatch(/DOMAIN_BY_GOAL[\s\S]*DOMAIN_ORDER[\s\S]*function domainOf[\s\S]*function difficultyOf[\s\S]*مرحلهٔ پیشرفتی[\s\S]*function groupedDeck/);
   });
 
-  test('مودال جزئیات تمرین: مشخصات نسخه + هدف‌ها + مأموریت‌ها + ارسال به دانش‌آموز', () => {
-    expect(gamesView).toMatch(/function openPkgDetails[\s\S]*'سطح دشواری'[\s\S]*'گروه سنی'[\s\S]*'هدف‌های درمانی'[\s\S]*prescribeModal\(\{ childId: null, childName: '', onCreated: onDone \}\)[\s\S]*جزئیات تمرین/);
+  test('مودال جزئیات تمرین: مشخصات نسخه + هدف‌ها + مأموریت‌ها + افزودن به جلسه (دکمهٔ ارسال حذف شده — موج ۱.۲۷.۱۵۰)', () => {
+    expect(gamesView).toMatch(/function openPkgDetails[\s\S]*'سطح دشواری'[\s\S]*'گروه سنی'[\s\S]*'هدف‌های درمانی'[\s\S]*'افزودن به جلسهٔ درمانی'[\s\S]*جزئیات تمرین/);
+    expect(gamesView).not.toMatch(/prescribeModal|'ارسال به دانش‌آموز'/);
   });
 
   test('قابلیت‌های پیشین حذف نشده‌اند: پیش‌نمایش/انتشار/بازنشستگی/مدیریت/دیپ‌لینک', () => {
@@ -409,9 +412,20 @@ describe('گیت UI ارسال تمرین مستقل (موج ۱.۲۷.۱۴۹)', (
     expect(gamesConsole).toMatch(
       /import \{ latestPackageOf, ARCADE_GAMES, REHACOM_GROUP_BY_ID \} from '\.\/rehacom\.js';[\s\S]*const ARCADE_SEND_MAX = 4;[\s\S]*export function prescribeModal\(\{ childId, childName, onCreated, track = 'auto', presetArcade = null \} = \{\}\)[\s\S]*'بستهٔ تمرین درمانی'[\s\S]*'تمرین مستقل'[\s\S]*async function packageSendForm\(resolved, onCreated\)[\s\S]*async function arcadeSendForm\(resolved, \{ onCreated, presetArcade = null \} = \{\}\)[\s\S]*api\.post\('\/api\/games\/session-links', \{ child_id: resolved\.childId, items \}\)[\s\S]*function arcadeLinkModal\(out, resolved\)/
     );
-    /* زنجیرهٔ نمای بازی‌ها: جزئیات بسته (مسیر قدیم انتخابگر خودکار) → دکمهٔ ارسال کارت مستقل با پیش‌فرض همان بازی */
-    expect(gamesView).toMatch(
-      /prescribeModal\(\{ childId: null, childName: '', onCreated: onDone \}\)[\s\S]*'ارسال به دانش‌آموز'[\s\S]*prescribeModal\(\{ childId: null, childName: '', track: 'arcade', presetArcade: game\.slug \}\)/
+    /* موج ۱.۲۷.۱۵۰ — نمای بازی‌ها دیگر مسیر ارسال ندارد: دکمه‌های کارت حذف و ایمپورت prescribeModal برداشته شد؛
+       زنجیرهٔ کنسول تا موج پاک‌سازی کد مرده (سند GAMES-CONSOLIDATION-WAVE DC-1) حفظ می‌شود. */
+    expect(gamesView).not.toMatch(/prescribeModal|'ارسال به دانش‌آموز'|icon\('send'/);
+  });
+});
+
+describe('گیت فلو تازهٔ جلسه و لینک خانواده (موج ۱.۲۷.۱۵۰)', () => {
+  const sessionModeSrc = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
+
+  test('حالت جلسه: دکمهٔ لینک خانواده در ریل + مودال کپی و ارسال به والد از طریق بات (زنجیرهٔ واحد)', () => {
+    expect(sessionModeSrc).toMatch(
+      /function openFamilyLinkModal\(live\)[\s\S]*'لینک جلسه برای خانواده'[\s\S]*'کپی همهٔ لینک‌ها'[\s\S]*api\.post\('\/api\/notifications\/family-report'[\s\S]*student_id: live\.childId[\s\S]*'لینک خانواده'/
     );
+    expect(sessionModeSrc).toMatch(/class: 'gmk-sess__rail' \}, dots, now, nextBtn, familyBtn, endBtn, collapseBtn\)/);
+    expect(sessionModeSrc).not.toMatch(/'ارسال به دانش‌آموز'/);
   });
 });

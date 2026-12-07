@@ -12,7 +12,7 @@ const DOCK_ITEMS = [
 const MORE_ITEMS = [
   { hash: '#/waitlist', label: 'لیست انتظار', icon: 'waitlist' },
   { hash: '#/treatment-plans', label: 'طرح درمان', icon: 'clipboard' },
-  { hash: '#/games', label: 'تمرین‌های درمانی', icon: 'gamepad' },
+  { hash: '#/games', label: 'بازی‌های تعاملی', icon: 'gamepad' },
   { hash: '#/case-event-types', label: 'فرم‌ها و پرسش‌نامه‌ها', icon: 'timeline' },
   { hash: '#/bug-report', label: 'گزارش به پشتیبانی', icon: 'bug' }
 ];

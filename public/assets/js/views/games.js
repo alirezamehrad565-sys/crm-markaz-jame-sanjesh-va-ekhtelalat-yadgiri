@@ -3,7 +3,7 @@ import { fa, formatJalaliDateTime } from '../format.js';
 import {
   el, icon, toast, toastError, lockBtn, confirmModal, skeletonState, errorState, tabs, emptyState, openModal, rowMenu
 } from '../ui.js';
-import { renderRxPanel, renderGamesReportPanel, prescribeModal } from '../games-console.js';
+import { renderGamesReportPanel } from '../games-console.js';
 import { renderSessionMode } from './session-mode.js';
 import { sameOriginPathOf } from './session-mode.js';
 import {
@@ -205,7 +205,7 @@ async function publishPkg(pkg, onDone) {
   if (!ok) return;
   try {
     await api.post(`/api/games/packages/${encodeURIComponent(pkg.id)}/${encodeURIComponent(pkg.version)}/publish`, {});
-    toast('بسته منتشر شد — از همین لحظه قابل ارسال به دانش‌آموز است.', 'success');
+    toast('بسته منتشر شد — از همین لحظه در حالت جلسه قابل استفاده است.', 'success');
     onDone?.();
   } catch (err) {
     toastError(err);
@@ -315,13 +315,6 @@ function openPkgDetails(pkg, goals, goalNames, onDone, goSession) {
         addToSession([{ slot: primaryRole(tr.roles), type: 'kind', ref: kindRefOfPkg(pkg) }], goSession);
       })
     }, icon('plus', 15), 'افزودن به جلسهٔ درمانی'));
-    actions.push((close) => el('button', {
-      class: 'btn btn--soft', type: 'button',
-      onclick: (e) => lockBtn(e.currentTarget, () => {
-        close();
-        prescribeModal({ childId: null, childName: '', onCreated: onDone });
-      })
-    }, icon('send', 15), 'ارسال به دانش‌آموز'));
   }
   actions.push((close) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: close }, 'بستن'));
   // انتشار/بازنشستگی فقط از منوی «مدیریت تمرین» روی کارت در دسترس است — کنار اکشن جلسه نمی‌نشیند.
@@ -460,15 +453,7 @@ function arcadeCard(entry, band, goSession) {
         onclick: (e) => lockBtn(e.currentTarget, () => {
           addToSession([{ slot: primaryRole(meta.roles), type: 'arcade', ref: game.slug }], goSession);
         })
-      }, icon('plus', 14), 'افزودن به جلسه'),
-    el('button', {
-        class: 'btn btn--ghost btn--sm', type: 'button',
-        title: 'لینک خانهٔ این تمرین برای خانوادهٔ دانش‌آموز ساخته می‌شود',
-        'aria-label': `ارسال ${game.titleFa} برای دانش‌آموز`,
-        onclick: (e) => lockBtn(e.currentTarget, () => {
-          prescribeModal({ childId: null, childName: '', track: 'arcade', presetArcade: game.slug });
-        })
-      }, icon('send', 14), 'ارسال به دانش‌آموز')
+      }, icon('plus', 14), 'افزودن به جلسه')
     )
   );
 }
@@ -1013,7 +998,7 @@ async function renderPackagesTab(container, goSession) {
       listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'gamepad',
         title: 'هنوز تمرینی در بانک ثبت نشده است',
-        hint: 'بسته‌های تمرین با نصب یا به‌روزرسانی سامانه در این بانک ثبت می‌شوند — پس از انتشارِ نسخه، برای ارسال به دانش‌آموز آماده می‌شوند.'
+        hint: 'بسته‌های تمرین با نصب یا به‌روزرسانی سامانه در این بانک ثبت می‌شوند — پس از انتشارِ نسخه، از «افزودن به جلسه» در حالت جلسه استفاده می‌شود.'
       })].filter(Boolean));
       return;
     }
@@ -1062,12 +1047,11 @@ export async function renderGames(container) {
   const params = new URLSearchParams(hashQuery);
   const childId = params.get('child');
   const wantsSession = params.get('session') === '1';
-  const initialTab = childId ? 'rx' : wantsSession ? 'session' : 'packages';
+  const initialTab = wantsSession ? 'session' : 'packages';
 
   const body = el('div', {});
   const tabBar = tabs([
     { key: 'packages', label: 'کاتالوگ تمرین‌ها', icon: 'gamepad', onSelect: (k) => select(k) },
-    { key: 'rx', label: 'ارسال به دانش‌آموز', icon: 'clipboard', onSelect: (k) => select(k) },
     { key: 'report', label: 'گزارش', icon: 'trendingUp', onSelect: (k) => select(k) },
     { key: 'session', label: 'حالت جلسه', icon: 'zap', onSelect: (k) => select(k) }
   ], initialTab);
@@ -1075,7 +1059,7 @@ export async function renderGames(container) {
   const wrap = el('div', {},
     el('div', { class: 'page-head gmk-pagehead' },
       el('div', {},
-        el('div', { class: 'page-head__title' }, 'تمرین‌های درمانی — میز درمانگر'),
+        el('div', { class: 'page-head__title' }, 'بازی‌های تعاملی — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
           'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز و درجهٔ شواهد.')
       )
@@ -1088,7 +1072,6 @@ export async function renderGames(container) {
   function select(key) {
     tabBar.setActive(key);
     if (key === 'packages') renderPackagesTab(body, () => select('session'));
-    else if (key === 'rx') renderPrescriptionsTab(body, childId);
     else if (key === 'report') renderReportTab(body, childId);
     else renderSessionTab(body, childId);
   }
