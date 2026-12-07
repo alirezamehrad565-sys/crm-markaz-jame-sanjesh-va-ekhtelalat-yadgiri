@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   reportToCsv, arcadePerSlugSummary, arcadeTrendOf, arcadeHtmlSection, arcadeSlugNameFa,
-  arcadeTrendFa, arcadeTrendValueFa, ARCADE_CSV_HEADER, type ChildGameReport, type ArcadeTrend
+  arcadeTrendFa, arcadeTrendValueFa, ARCADE_CSV_HEADER, ARCADE_TREND_METRICS, type ChildGameReport, type ArcadeTrend
 } from '../domain/games/report';
+import { TERM_FA } from '../domain/games/glossary';
 import { SESSION_ARCADE_GAMES } from '../domain/games/types';
 import { createTestApp, Api, asRole, createStudent } from '../test/harness';
 
 // @ts-ignore — ماژول مرورگری بدون تعریف تایپ، الگوی front-arcade-lines.test.ts
-import { arcadeSlugNameFa as feNameOf, arcadePerSlugSummary as feSummary, arcadeTrendOf as feTrend, arcadeTrendFa as feTrendFa, arcadeTrendValueFa as feTrendValueFa, arcadeTrendDirOf as feTrendDirOf } from '../../public/assets/js/arcade-report.js';
+import { arcadeSlugNameFa as feNameOf, arcadePerSlugSummary as feSummary, arcadeTrendOf as feTrend, arcadeTrendFa as feTrendFa, arcadeTrendValueFa as feTrendValueFa, arcadeTrendDirOf as feTrendDirOf, ARCADE_TREND_METRICS as feTrendMetrics, arcadeTrendMetricLabelFa as feTrendLabelOf } from '../../public/assets/js/arcade-report.js';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -118,7 +119,7 @@ describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریا�
     expect(alertness!.idle).toBe(1);
     expect(alertness!.last_played_iso).toBe('2020-01-05 10:00:00');
     /* آخرین سنجه از تازه‌ترین اجرای کامل می‌آید — نه از ردیف ناتمام یا بی‌نتیجه */
-    expect(alertness!.last_metric_fa).toBe('میانگین واکنش 800 میلی‌ثانیه');
+    expect(alertness!.last_metric_fa).toBe('میانهٔ زمان واکنش (RT) 800 میلی‌ثانیه');
     expect(alertness!.name_fa).toBe('چراغ واکنش');
   });
 
@@ -168,6 +169,48 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     expect(arcadeTrendValueFa('nb_accuracy', 0.8123)).toBe('81 درصد');
     expect(arcadeTrendValueFa('vg_inhib_rate', 0.7)).toBe('70 درصد');
     expect(arcadeTrendValueFa('sd_level', 3)).toBe('سطح 3');
+    /* پنج سنجهٔ تازهٔ روند — واحد از واژه‌نامهٔ گزارش */
+    expect(arcadeTrendValueFa('ssrt_ms', 320)).toBe('320 میلی‌ثانیه');
+    expect(arcadeTrendValueFa('tr_wrong_taps', 5)).toBe('5 شمار');
+    expect(arcadeTrendValueFa('pr_on_target_mean', 78)).toBe('78 درصد');
+    expect(arcadeTrendValueFa('pb_accuracy', 0.75)).toBe('75 درصد');
+    expect(arcadeTrendValueFa('tt_accuracy', 0.8)).toBe('80 درصد');
+  });
+
+  it('پوشش کامل ۹ سنجهٔ روند — سنجهٔ اصلی هر تمرین، هر کدام برچسب واژه‌نامه دارند', () => {
+    expect(ARCADE_TREND_METRICS).toEqual([
+      'srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level',
+      'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'
+    ]);
+    for (const key of ARCADE_TREND_METRICS) {
+      expect(TERM_FA[key], `برچسب واژه‌نامه برای ${key}`).toBeTruthy();
+    }
+  });
+
+  it('روند پنج تمرین تازه — جملهٔ مقایسهٔ خود با واحد درست برای هر سنجهٔ اصلی', () => {
+    const rows: ArcadeRow[] = [
+      row('stop-signal-fa', '2020-05-01 10:00:00', 'completed', { ssrt_ms: 320, stop_rate: 0.7 }),
+      row('stop-signal-fa', '2020-05-02 10:00:00', 'completed', { ssrt_ms: 300, stop_rate: 0.8 }),
+      row('trail-fa', '2020-05-03 10:00:00', 'completed', { tr_wrong_taps: 5, tr_steps_total: 12 }),
+      row('trail-fa', '2020-05-04 10:00:00', 'completed', { tr_wrong_taps: 3, tr_steps_total: 12 }),
+      row('pursuit-rotor-fa', '2020-05-05 10:00:00', 'completed', { pr_on_target_mean: 78 }),
+      row('pursuit-rotor-fa', '2020-05-06 10:00:00', 'completed', { pr_on_target_mean: 85 }),
+      row('pinball-recall-fa', '2020-05-07 10:00:00', 'completed', { pb_accuracy: 0.6, pb_rounds: 8 }),
+      row('pinball-recall-fa', '2020-05-08 10:00:00', 'completed', { pb_accuracy: 0.75, pb_rounds: 8 }),
+      row('train-of-thoughts-fa', '2020-05-09 10:00:00', 'completed', { tt_accuracy: 0.7, tt_correct: 7, tt_trains: 10 }),
+      row('train-of-thoughts-fa', '2020-05-10 10:00:00', 'completed', { tt_accuracy: 0.8, tt_correct: 8, tt_trains: 10 })
+    ];
+    const trends = arcadeTrendOf(rows);
+    expect(trends.find((t) => t.slug === 'stop-signal-fa')).toMatchObject({ metric: 'ssrt_ms', first: 320, last: 300, sessions: 2 });
+    expect(trends.find((t) => t.slug === 'trail-fa')).toMatchObject({ metric: 'tr_wrong_taps', first: 5, last: 3, sessions: 2 });
+    expect(trends.find((t) => t.slug === 'pursuit-rotor-fa')).toMatchObject({ metric: 'pr_on_target_mean', first: 78, last: 85, sessions: 2 });
+    expect(trends.find((t) => t.slug === 'pinball-recall-fa')).toMatchObject({ metric: 'pb_accuracy', first: 0.6, last: 0.75, sessions: 2 });
+    expect(trends.find((t) => t.slug === 'train-of-thoughts-fa')).toMatchObject({ metric: 'tt_accuracy', first: 0.7, last: 0.8, sessions: 2 });
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'stop-signal-fa')!)).toBe('از 320 میلی‌ثانیه به 300 میلی‌ثانیه در 2 جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'trail-fa')!)).toBe('از 5 شمار به 3 شمار در 2 جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'pursuit-rotor-fa')!)).toBe('از 78 درصد به 85 درصد در 2 جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'pinball-recall-fa')!)).toBe('از 60 درصد به 75 درصد در 2 جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'train-of-thoughts-fa')!)).toBe('از 70 درصد به 80 درصد در 2 جلسه');
   });
 });
 
@@ -191,9 +234,9 @@ describe('CSV گزارش تمرین — ستون‌های تازه فقط پس �
     expect(lines[2]).toBe('');
     expect(lines[3]).toBe(ARCADE_CSV_HEADER.join(','));
     /* ترتیب ردیف‌های بخش arcade = ترتیب خلاصه: تازه‌ترین فعالیت اول */
-    expect(lines[4]).toBe('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+    expect(lines[4]).toBe('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی (ان‌بک) · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
     expect(lines[5]).toBe('trail-fa,مسیر پیوند,1,1,0,0,2020-01-06 10:00:00,3 سطح · 14 حرکت,,,,');
-    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانگین واکنش 800 میلی‌ثانیه,srt_median_ms,900,800,3');
+    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانهٔ زمان واکنش (RT) 800 میلی‌ثانیه,srt_median_ms,900,800,3');
   });
 
   it('هر دوازده ستون تازه در سرستون بخش تمرین‌های مستقل هست', () => {
@@ -231,7 +274,7 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
     expect(alertness.abandoned).toBe(1);
     expect(alertness.idle).toBe(1);
     expect(alertness.humanName).toBe('چراغ واکنش');
-    expect(alertness.lastMetricFa).toBe('میانگین واکنش ۸۰۰ میلی‌ثانیه');
+    expect(alertness.lastMetricFa).toBe('میانهٔ زمان واکنش (RT) ۸۰۰ میلی‌ثانیه');
     expect(alertness.lastPlayedIso).toBe('2020-01-05 10:00:00');
   });
 
@@ -255,6 +298,35 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
     expect(feTrendDirOf({ metric: 'nb_accuracy', first: 0.6, last: 0.8, sessions: 2 })).toBe('up');
     expect(feTrendDirOf({ metric: 'sd_level', first: 3, last: 3, sessions: 2 })).toBe('flat');
     expect(feTrendDirOf(null)).toBe('flat');
+  });
+
+  it('روند ۹ سنجه‌ای — شامل سنجه‌های تازه و واحد فارسی هر کلید (پین میر سرور)', () => {
+    expect(feTrendMetrics).toEqual(['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy']);
+    /* پین میر سرور: برچسب فارسی هر سنجهٔ روند — باید با report.ts سرور بیت‌به‌بیت برابر باشد */
+    expect(feTrendLabelOf('srt_median_ms')).toBe('میانهٔ زمان واکنش (RT)');
+    expect(feTrendLabelOf('vg_inhib_rate')).toBe('نرخ مهار پاسخ نادرست');
+    expect(feTrendLabelOf('nb_accuracy')).toBe('دقت ان‌بک');
+    expect(feTrendLabelOf('sd_level')).toBe('سطح تمرین باشگاه');
+    expect(feTrendLabelOf('ssrt_ms')).toBe('زمان ایست پاسخ (SSRT)');
+    expect(feTrendLabelOf('tr_wrong_taps')).toBe('خطای لمس نادرست مسیر');
+    expect(feTrendLabelOf('pr_on_target_mean')).toBe('میانهٔ ماندن روی هدف');
+    expect(feTrendLabelOf('pb_accuracy')).toBe('دقت پیش‌گویی مسیر');
+    expect(feTrendLabelOf('tt_accuracy')).toBe('دقت رساندن قطار');
+    expect(feTrendLabelOf('unknown_key')).toBe('سنجهٔ جانبی');
+    expect(feTrendValueFa('tt_accuracy', 0.8)).toBe('۸۰ درصد');
+    expect(feTrendValueFa('ssrt_ms', 340.6)).toBe('۳۴۱ میلی‌ثانیه');
+    expect(feTrendValueFa('tr_wrong_taps', 5)).toBe('۵ شمار');
+    expect(feTrendValueFa('pr_on_target_mean', 71.2)).toBe('۷۱ درصد');
+    expect(feTrendValueFa('pb_accuracy', 0.9)).toBe('۹۰ درصد');
+  });
+
+  it('روند قطار افکار با tt_accuracy — دو اجرای کامل کافی است', () => {
+    const rows: ArcadeRow[] = [
+      row('train-of-thoughts-fa', '2020-05-01 10:00:00', 'completed', { tt_trains: 10, tt_correct: 6, tt_accuracy: 0.6 }),
+      row('train-of-thoughts-fa', '2020-05-02 10:00:00', 'completed', { tt_trains: 10, tt_correct: 8, tt_accuracy: 0.8 })
+    ];
+    const trends = feTrend(rows) as Array<Record<string, unknown>>;
+    expect(trends.find((t) => t.slug === 'train-of-thoughts-fa')).toMatchObject({ metric: 'tt_accuracy', first: 0.6, last: 0.8, sessions: 2 });
   });
 
   it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — ۸ آرکید و ۴۰ تمرین باشگاه', () => {
@@ -309,18 +381,20 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     expect(lines).toContain('');
     expect(lines).toContain(ARCADE_CSV_HEADER.join(','));
     /* آخرین اجرا شامل اجرای ناتمام هم می‌شود — ناتمامِ ۰۱-۰۳ تازه‌ترین اجرای این تمرین است */
-    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانگین واکنش 850 میلی‌ثانیه,srt_median_ms,900,850,2');
+    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانهٔ زمان واکنش (RT) 850 میلی‌ثانیه,srt_median_ms,900,850,2');
     expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصهٔ وندور · سطح 3,sd_level,2,3,2');
-    expect(csv).toContain('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+    expect(csv).toContain('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی (ان‌بک) · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
   });
 
-  it('HTML: بخش تمرین‌های مستقل با مرز گزارش در نمای چاپی هست', async () => {
+  it('HTML: بخش تمرین‌های مستقل با مرز گزارش در نمای چاپی هست؛ سرستون جلسه‌ها برچسب واژه‌نامه دارد', async () => {
     const res = await mgr.get(`/api/games/children/${kid}/report?format=html`);
     expect(res.status).toBe(200);
     const html = String(res.body);
     expect(html).toContain('<h2>تمرین‌های مستقل</h2>');
     expect(html).toContain('از 900 میلی‌ثانیه به 850 میلی‌ثانیه در 2 جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
+    expect(html).toContain('<th>خطای پاسخ به غیرهدف (کمیسیون)٪</th>');
+    expect(html).toContain('<th>خطای حذف (اومیشن)٪</th>');
   });
 
   it('JSON: قرارداد پاسخ دست‌نخورده است — هیچ کلید تازه‌ای اضافه نمی‌شود', async () => {
@@ -364,5 +438,26 @@ describe('پنل گزارش درمانگر — بخش تمرین‌های مست
     }
     expect(src).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
     expect(src).toContain('arcadeTrendFa(trend)');
+  });
+
+  it('واژگان شفاف: برچسب‌های تازه، fallback افسانهٔ نمودار بدون کلید خام و واحد میلی‌ثانیه', () => {
+    expect(src).toContain("'خطای پاسخ به غیرهدف (کمیسیون) ٪'");
+    expect(src).toContain("'خطای حذف (اومیشن) ٪'");
+    expect(src).toContain("METRIC_LABELS[m.metric_id] ?? 'سنجهٔ جانبی'");
+    expect(src).not.toContain('?? m.metric_id');
+    expect(src).not.toContain('اُمیشن');
+    expect(src).not.toContain("'کمیسیون ٪'");
+    expect(src).toContain('میانهٔ زمان واکنش (RT)');
+    expect(src).toContain('`${fa(rt)} میلی‌ثانیه`');
+    expect(src).not.toContain(' ms`');
+    /* روند هر تمرین با برچسب فارسی سنجه پیش می‌رود — کلید خام نشان داده نمی‌شود */
+    expect(src).toContain('arcadeTrendMetricLabelFa(trend.metric)');
+  });
+
+  it('بخش «پیشنهاد بازنگری تجویز» از review گزارش می‌خواند و خالی را بی‌صدا رد می‌کند', () => {
+    expect(src).toContain('پیشنهاد بازنگری تجویز');
+    expect(src).toContain('reviewSectionOf(report)');
+    expect(src).toMatch(/review\.length === 0\) return null/);
+    expect(src).toContain('message_fa');
   });
 });

@@ -53,6 +53,7 @@ type PursuitRotorCoreApi = {
   LEVELS: PursuitRotorLevel[];
   ROUND_DURATION: number;
   ON_TARGET_RADIUS: number;
+  passThreshold: (levelIndex: number, age: number | null | undefined) => number;
   isOnTarget: (px: number | null, py: number | null, tx: number, ty: number) => boolean;
   createTracker: () => Tracker;
   buildPayload: (input: PursuitRotorPayloadInput) => PursuitRotorPayload;
@@ -208,5 +209,46 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
     const input: PursuitRotorPayloadInput = { mean: 58, results: [57, 59], stars: 2, passed: 1, levelIndex: 3, ageYears: 10 };
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
+  });
+});
+
+describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون‌بازی، دادهٔ خام دست‌نخورده', () => {
+  test('ملاک مرحلهٔ ۱ برای سن ≤۷ سی درصد است و برای سن >۷ یا نامعلوم ۴۰ می‌ماند', () => {
+    expect(core.LEVELS[0].pass).toBe(40);
+    expect(core.passThreshold(0, 4)).toBe(30);
+    expect(core.passThreshold(0, 6)).toBe(30);
+    expect(core.passThreshold(0, 7)).toBe(30);
+    expect(core.passThreshold(0, 8)).toBe(40);
+    expect(core.passThreshold(0, 15)).toBe(40);
+    expect(core.passThreshold(0, null)).toBe(40);
+    expect(core.passThreshold(0, undefined)).toBe(40);
+  });
+
+  test('سایر مراحل نرم نمی‌شوند: ملاک درون‌بازی فقط مرحلهٔ ۱ را پایین می‌آورد', () => {
+    expect(core.passThreshold(1, 6)).toBe(35);
+    expect(core.passThreshold(2, 6)).toBe(30);
+    expect(core.passThreshold(3, 6)).toBe(25);
+    expect(core.passThreshold(4, 6)).toBe(20);
+    expect(core.passThreshold(1, null)).toBe(35);
+    expect(core.passThreshold(4, null)).toBe(20);
+  });
+
+  test('سیم‌کشی: finishLevel ملاک را از passThreshold با سن می‌خواند و جدول LEVELS دست‌نخورده می‌ماند', () => {
+    expect(pursuitRotorJs).toContain('function passThreshold(levelIndex, age)');
+    expect(pursuitRotorJs).toContain('var passLine = passThreshold(levelIndex, CHILD_AGE);');
+    expect(pursuitRotorJs).toContain('if (mean >= passLine)');
+    expect(pursuitRotorJs).not.toContain('mean >= lv.pass');
+    expect(pursuitRotorJs).toContain('passThreshold: passThreshold');
+  });
+
+  test('بارنامهٔ کودک با میانگین ۳۲ درون‌بازی گذر است و score_raw همان ۳۲ خام می‌ماند', () => {
+    const payload = core.buildPayload({ mean: 32, results: [30, 34], stars: 1, passed: 1, levelIndex: 1, ageYears: 6 });
+    expect(payload.score_raw).toBe(32);
+    expect(payload.metrics.pr_on_target_mean).toBe(32);
+    expect(payload.metrics.pr_on_target_round1).toBe(30);
+    expect(payload.metrics.pr_on_target_round2).toBe(34);
+    expect(payload.metrics.stars).toBe(1);
+    expect(payload.metrics.passed).toBe(1);
+    expect(payload.age_years).toBe(6);
   });
 });

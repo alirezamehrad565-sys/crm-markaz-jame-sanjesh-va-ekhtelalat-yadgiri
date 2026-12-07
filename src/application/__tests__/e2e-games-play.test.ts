@@ -154,7 +154,7 @@ function gonogoAssessmentBody() {
       package_id: 'attention-assess',
       goals: ['inhibition'],
       mode: 'assessment',
-      protocol: { id: 'gonogo-standard', version: '1.0.0' },
+      protocol: { id: 'gonogo-standard', version: '1.1.0' },
       tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
       missions: [{
         id: 'assess_m1', game: 'gonogo', goal: 'inhibition', metric: 'accuracy_gonogo',

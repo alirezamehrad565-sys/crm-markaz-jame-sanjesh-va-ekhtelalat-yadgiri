@@ -31,6 +31,7 @@ import type { ScoredAttempt } from '../pure';
 
 describe('پروتکل نسخه‌دار گو/نوگو', () => {
   it('نسخهٔ پروتکل semver و شناسهٔ ثابت دارد', () => {
+    expect(PROTOCOL_VERSION).toBe('1.1.0');
     expect(/^\d+\.\d+\.\d+$/.test(PROTOCOL_VERSION)).toBe(true);
     expect(PROTOCOL_ID).toBe('gonogo-standard');
     expect(isProtocolVersionSupported(PROTOCOL_VERSION)).toBe(true);
@@ -95,6 +96,20 @@ describe('پروتکل نسخه‌دار گو/نوگو', () => {
     expect(y.response_window_go_ms.value).toBeGreaterThan(o.response_window_go_ms.value);
     expect(y.stimulus_scale_vmin.value).toBeGreaterThan(o.stimulus_scale_vmin.value);
     expect(y.block_size.value).toBeLessThan(o.block_size.value);
+  });
+
+  it('feedback_ms (CL-3): حباب بازخورد جای توضیح مراقب به کودک است — تمرین ۲۴۰۰/۲۰۰۰ و ارزیابی با اسپرد بی‌اثر', () => {
+    const y = protocolFor('training', '4-6').params.feedback_ms;
+    const o = protocolFor('training', '7-12').params.feedback_ms;
+    expect(y.value).toBe(2400);
+    expect(o.value).toBe(2000);
+    expect(y.status).toBe('proposed');
+    expect(o.status).toBe('proposed');
+    expect(y.value).toBeGreaterThan(o.value);
+    const ay = protocolFor('assessment', '4-6');
+    expect(ay.params.feedback_ms.value).toBe(2400);
+    expect(ay.behavior.feedback_in_main).toBe(false);
+    expect(protocolFor('assessment', '7-12').params.feedback_ms.value).toBe(2000);
   });
 
   it('ارزیابی بلوک‌های استاندارد و پنجرهٔ ثابت دارد؛ سازگاری در ارزیابی ممنوع', () => {

@@ -113,10 +113,10 @@ const PARADIGM_REFS = {
 const KIND_RECIPE_TITLES = {
   gonogo: 'برو / نرو',
   scan: 'جست‌وجوی توجه',
-  stroop: 'استروپ',
-  flanker: 'فلنکر',
-  nback: 'ن‌پشت',
-  corsi: 'بلوک‌های کورسی',
+  stroop: 'تداخل رنگ-واژه (استروپ)',
+  flanker: 'حذف مزاحم (فلانکر)',
+  nback: 'حافظهٔ کاری توالی (ان‌بک)',
+  corsi: 'بلوک‌های مکان (کورسی)',
   span: 'فراخنای ارقام'
 };
 

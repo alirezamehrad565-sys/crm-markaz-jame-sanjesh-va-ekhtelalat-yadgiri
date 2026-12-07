@@ -6,7 +6,8 @@ const nbJs = readFileSync(join(ROOT, 'public/arcade/spatial-nback-fa/js/spatial-
 const nbHtml = readFileSync(join(ROOT, 'public/arcade/spatial-nback-fa/index.html'), 'utf8');
 const nbCss = readFileSync(join(ROOT, 'public/arcade/spatial-nback-fa/style/spatial-nback.css'), 'utf8');
 
-const nbLevelMatches = nbJs.match(/\{ n: \d, trials: \d+, stim: \d+, isiMin: \d+, isiMax: \d+, title: '[^']+' \}/g) ?? [];
+const nbLevelsBlock = (nbJs.match(/var LEVELS = \[[\s\S]*?\];/) ?? [''])[0];
+const nbLevelMatches = nbLevelsBlock.match(/\{ n: \d, trials: \d+, stim: \d+, isiMin: \d+, isiMax: \d+, title: '[^']+' \}/g) ?? [];
 const nOf = (s: string) => Number(s.match(/n: (\d)/)![1]);
 const trialsOf = (s: string) => Number(s.match(/trials: (\d+)/)![1]);
 const isiMinOf = (s: string) => Number(s.match(/isiMin: (\d+)/)![1]);
@@ -38,6 +39,15 @@ describe('گیت ساختار بازی حافظهٔ مکان (spatial-nback-fa)'
     expect(nbJs).toContain('trialIsi()');
     expect(nbJs).toContain('isiMin + Math.random()');
     expect(nbHtml).not.toContain('سه');
+  });
+
+  test('پلهٔ نرم‌کن کودک (CL-4) بیرون از نردبان پایه است و فقط برای سن ≤۷ میان مرحلهٔ ۲ و ۳ می‌نشیند', () => {
+    expect(nbJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' };");
+    expect(nbJs).toContain('function levelsForAge(age)');
+    expect(nbJs).toContain('LEVELS_BASE.slice(0, 2).concat([SOFT_LEVEL], LEVELS_BASE.slice(2))');
+    expect(nbJs).toContain('LEVELS = levelsForAge(CHILD_AGE);');
+    expect(nbJs).toContain('function reportLevelIndex(ladder, index)');
+    expect(nbLevelsBlock).not.toContain('پلهٔ آرام');
   });
 
   test('کارت آغاز با عنوان تازهٔ «حافظهٔ مکان»، یک خط آموزش کوتاه، نقشهٔ مراحل و کم‌حرکتی', () => {

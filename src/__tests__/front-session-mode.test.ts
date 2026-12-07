@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, estimateLabel, estimateMinutes, slotMinutesOf, slotRowsOf, PAUSE_TEXT, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
@@ -14,7 +14,7 @@ type Slots = { warmup: SlotItem[]; main: SlotItem[]; closing: SlotItem[] };
 type ValidateResult = { ok: boolean; msg: string };
 
 const validate = validateSlots as (s?: Slots) => ValidateResult;
-const estimate = estimateLabel as (s?: Slots) => string;
+const estimate = estimateLabel as (s?: Slots, age?: number | null) => string;
 const queueOf = queueItemsOf as (s?: Slots) => Array<{ ref: string; slot: string; order: number; type: string; title?: string }>;
 const frameSrc = frameSrcFor as (seq: unknown, token: string, index: number) => string;
 type SuggestQueue = { queue: Array<{ slot: string; type: string; ref: string; title?: string }>; missing: string[] };
@@ -56,7 +56,7 @@ describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و ا�
 
   test('قرارداد خروجی: renderSessionMode + دستیارهای خالص صادر شده‌اند', () => {
     expect(src).toContain('export async function renderSessionMode(container, opts = {})');
-    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf }');
+    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT }');
     expect(typeof validate).toBe('function');
     expect(typeof frameSrc).toBe('function');
     expect(typeof normalizeSlot).toBe('function');
@@ -442,11 +442,11 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ هفت باز
     result: { end_state: 'abandoned', metrics_json: JSON.stringify(metrics) }
   });
 
-  test('چراغ واکنش: میانگین واکنش + حذف + ستاره‌ها با ارقام فارسی و ناتمامِ همان مسیر قدیمی', () => {
+  test('چراغ واکنش: میانهٔ زمان واکنش + حذف + ستاره‌ها با ارقام فارسی و ناتمامِ همان مسیر قدیمی', () => {
     const line = lineOf('چراغ واکنش', gameRow({
       srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1
     }));
-    expect(line).toBe('چراغ واکنش — میانگین واکنش ۸۷۶ میلی‌ثانیه · حذف ۴ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('چراغ واکنش — میانهٔ زمان واکنش (RT) ۸۷۶ میلی‌ثانیه · خطای حذف (اومیشن) ۴ درصد · ستاره‌ها ۲ از ۳');
     expect(line).toMatch(/[۰-۹]/);
     expect(line).not.toMatch(/[0-9]/);
     expect(lineOf('چراغ واکنش', abandonedGameRow({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }))).toBe('چراغ واکنش — ناتمام؛ در این جلسه فقط اجرا شد');
@@ -469,9 +469,9 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ هفت باز
 
   test('حافظهٔ مکان (ن‌پشت فضایی سابق): دوپشتی و یک‌پشتی + دقت با ارقام فارسی و بدون قطعهٔ ستاره', () => {
     const two = lineOf('حافظهٔ مکان', gameRow({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
-    expect(two).toBe('حافظهٔ مکان — دوپشتی · دقت ۸۵ درصد');
+    expect(two).toBe('حافظهٔ مکان — دوپشتی (ان‌بک) · دقت ۸۵ درصد');
     const one = lineOf('حافظهٔ مکان', gameRow({ nb_n_level: 1, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 }));
-    expect(one).toBe('حافظهٔ مکان — یک‌پشتی · دقت ۸۵ درصد');
+    expect(one).toBe('حافظهٔ مکان — یک‌پشتی (ان‌بک) · دقت ۸۵ درصد');
     expect(two).not.toContain('ستاره');
     expect(two).not.toMatch(/[0-9]/);
     expect(two).toMatch(/[۰-۹]/);
@@ -494,7 +494,7 @@ describe('حالت جلسهٔ درمانگر — خط نتیجهٔ هفت باز
 
   test('نگهبان توجه: مهار + حذف + ستاره‌ها با ارقام فارسی', () => {
     const line = lineOf('نگهبان توجه', gameRow({ vg_hits: 45, vg_commissions: 3, vg_omissions: 2, vg_nogo: 50, vg_inhib_rate: 0.78, vg_omission_rate: 0.06, stars: 2, passed: 1 }));
-    expect(line).toBe('نگهبان توجه — مهار ۷۸ درصد · حذف ۶ درصد · ستاره‌ها ۲ از ۳');
+    expect(line).toBe('نگهبان توجه — نرخ مهار پاسخ نادرست ۷۸ درصد · خطای حذف (اومیشن) ۶ درصد · ستاره‌ها ۲ از ۳');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);
   });
@@ -626,6 +626,60 @@ describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای �
   });
 });
 
+describe('حالت جلسهٔ درمانگر — مدت‌های نشست و مکث آرام بر پایهٔ سن کودک (CL-3 §۷)', () => {
+  const minutesOf = slotMinutesOf as (slotKey: string, age: number | null) => [number, number];
+  const rowsOf = slotRowsOf as (slotKey: string, items: SlotItem[], age: number | null) => Array<{ kind: string; act?: SlotItem }>;
+  const estMinutes = estimateMinutes as (s?: Slots, age?: number | null) => [number, number];
+
+  test('دقیقهٔ پیش‌فرض اسلات: کودک تا ۱۰ سال ۳/۱۸/۳؛ بزرگ‌تر یا بی‌سن همان بازه‌های پژوهشی پیشین', () => {
+    expect(typeof minutesOf).toBe('function');
+    expect(minutesOf('warmup', 10)).toEqual([3, 3]);
+    expect(minutesOf('main', 10)).toEqual([18, 18]);
+    expect(minutesOf('closing', 10)).toEqual([3, 3]);
+    expect(minutesOf('warmup', 6)).toEqual([3, 3]);
+    expect(minutesOf('main', 11)).toEqual([10, 20]);
+    expect(minutesOf('closing', 15)).toEqual([2, 4]);
+    expect(minutesOf('main', null)).toEqual([10, 20]);
+  });
+
+  test('مدت تخمینی جلسهٔ کامل: کودک ۲۴ دقیقه قطعی؛ سایر سنان همان ۱۴ تا ۲۸', () => {
+    expect(estMinutes(queue3, 10)).toEqual([24, 24]);
+    expect(estimate(queue3, 10)).toBe('۲۴ دقیقه');
+    expect(estimate(queue3, 10)).toMatch(/[۰-۹]/);
+    expect(estimate(queue3, 10)).not.toMatch(/[0-9]/);
+    expect(estMinutes({ warmup: [], main: [pkg('m1'), pkg('m2')], closing: [] }, 8)).toEqual([18, 18]);
+    expect(estMinutes(queue3, 11)).toEqual([14, 28]);
+    expect(estimate(queue3, 11)).toBe('حدود ۱۴ تا ۲۸ دقیقه');
+    expect(estMinutes(queue3, null)).toEqual([14, 28]);
+    expect(estMinutes(queue3)).toEqual([14, 28]);
+  });
+
+  test('مکث آرام فقط میان بازی‌های بلوک اصلی کودک، سقف دو مکث در جلسه', () => {
+    expect(typeof rowsOf).toBe('function');
+    expect(rowsOf('main', [arc('m1'), arc('m2')], 9).map((r) => r.kind)).toEqual(['act', 'pause', 'act']);
+    expect(rowsOf('main', [arc('m1')], 9).map((r) => r.kind)).toEqual(['act']);
+    expect(rowsOf('main', [], 9)).toEqual([]);
+    expect(rowsOf('warmup', [arc('a'), arc('b')], 9).map((r) => r.kind)).toEqual(['act', 'act']);
+    expect(rowsOf('closing', [arc('c'), arc('d')], 9).map((r) => r.kind)).toEqual(['act', 'act']);
+    expect(rowsOf('main', [arc('m1'), arc('m2'), arc('m3'), arc('m4')], 9).map((r) => r.kind)).toEqual(['act', 'pause', 'act', 'pause', 'act', 'act']);
+    expect(rowsOf('main', [arc('m1'), arc('m2')], 11).map((r) => r.kind)).toEqual(['act', 'act']);
+    expect(rowsOf('main', [arc('m1'), arc('m2')], null).map((r) => r.kind)).toEqual(['act', 'act']);
+  });
+
+  test('متن مکث آرام درمانگرمحور: بی‌تکلیف، بدون شمارشگر مرئی برای کودک، ارقام فارسی', () => {
+    expect(PAUSE_TEXT).toBe('مکث آرام ۳۰ ثانیه‌ای — بی‌تکلیف، بدون شمارشگر مرئی برای کودک');
+    expect(PAUSE_TEXT).toMatch(/[۰-۹]/);
+    expect(PAUSE_TEXT).not.toMatch(/[0-9]/);
+  });
+
+  test('قرارداد صف دست‌نخورده می‌ماند: مکث نمایشی است و در صف POST و اعتبارسنجی نمی‌آید', () => {
+    const rows = queueOf(queue3).map((i) => [i.ref, i.slot, i.order, i.type]);
+    expect(rows.length).toBe(3);
+    expect(rows.every(([, slot]) => ['warmup', 'main', 'closing'].includes(slot as string))).toBe(true);
+    expect(validate(queue3)).toEqual({ ok: true, msg: '' });
+  });
+});
+
 describe('حالت جلسهٔ درمانگر — پین‌های ساختاری و یکدستی با مخزن', () => {
   test('الگوی استایل محلی ماژول: تزریق style در head (همان الگوی screening/form-builder) بدون keyframes', () => {
     expect(src).toContain("document.createElement('style')");
@@ -651,6 +705,7 @@ describe('حالت جلسهٔ درمانگر — پین‌های ساختاری 
     for (const cls of [
       'gmk-sess', 'gmk-sess__head', 'gmk-sess__crumb', 'gmk-sess__searchrow', 'gmk-sess__students',
       'gmk-sess__student', 'gmk-sess__slots', 'gmk-sess__slot', 'gmk-sess__slothead', 'gmk-sess__picked',
+      'gmk-sess__pause',
       'gmk-sess__add', 'gmk-sess__suggest', 'gmk-sess__validate', 'gmk-sess__validate--ok', 'gmk-sess__validate--hint',
       'gmk-sess__bandchip', 'gmk-sess__bandcap', 'gmk-sess__footer',
       'gmk-sess__est', 'gmk-sess__start', 'gmk-sess__frame', 'gmk-sess__rail', 'gmk-sess__handle',

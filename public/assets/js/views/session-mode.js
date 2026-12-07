@@ -14,6 +14,10 @@ const LIVE_KEY = 'gmk_session_live';
 const SLOT_ORDER = ['warmup', 'main', 'closing'];
 const SLOT_LABELS = { warmup: 'گرم‌کردن', main: 'بلوک اصلی', closing: 'خاتمه‌کننده' };
 const SLOT_RANGE = { warmup: [2, 4], main: [10, 20], closing: [2, 4] };
+const CHILD_PLAN_MAX_AGE = 10;
+const SLOT_MINUTES_CHILD = { warmup: [3, 3], main: [18, 18], closing: [3, 3] };
+const MAIN_PAUSE_MAX = 2;
+const PAUSE_TEXT = 'مکث آرام ۳۰ ثانیه‌ای — بی‌تکلیف، بدون شمارشگر مرئی برای کودک';
 const SLOT_CAPACITY = { warmup: 1, main: 2, closing: 1 };
 const SLOT_RANK = { warmup: 0, main: 1, closing: 2 };
 const SLOT_CLS = { warmup: 'gmk-sess__slot--warm', main: 'gmk-sess__slot--main', closing: 'gmk-sess__slot--close' };
@@ -88,6 +92,8 @@ const SESS_CSS = `
 .gmk-sess__picked__rm .ico { margin: 0; }
 .gmk-sess__add { min-height: 48px; }
 .gmk-sess__slotcap { color: var(--text-3); font-size: var(--fs-xs); }
+.gmk-sess__pause { display: flex; align-items: center; gap: 6px; padding: 6px var(--sp-2); background: var(--surface-2); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-2); font-size: var(--fs-xs); }
+.gmk-sess__pause .ico { flex: none; color: var(--text-3); margin: 0; }
 .gmk-sess__validate { min-height: 24px; margin-top: var(--sp-3); display: flex; align-items: center; gap: 6px; color: var(--error); font-size: var(--fs-sm); font-weight: 600; }
 .gmk-sess__validate--ok { color: var(--success); }
 .gmk-sess__validate--hint { color: var(--text-2); font-weight: 400; }
@@ -226,16 +232,43 @@ function validateSlots(slots = state.slots) {
   return { ok: true, msg: '' };
 }
 
-function estimateMinutes(slots = state.slots) {
-  const sum = (key) => (slots[key].length ? SLOT_RANGE[key] : [0, 0]);
+function isChildPlanOf(age) {
+  return Number.isInteger(age) && age <= CHILD_PLAN_MAX_AGE;
+}
+
+function childAgeOf() {
+  const age = ageYearsOf(state.childBirthDate);
+  return Number.isInteger(age) ? age : null;
+}
+
+function slotMinutesOf(slotKey, age) {
+  return isChildPlanOf(age) ? SLOT_MINUTES_CHILD[slotKey] : SLOT_RANGE[slotKey];
+}
+
+function pauseCountOf(slotKey, count, age) {
+  return slotKey === 'main' && isChildPlanOf(age) ? Math.max(0, Math.min(count - 1, MAIN_PAUSE_MAX)) : 0;
+}
+
+function slotRowsOf(slotKey, items, age) {
+  const rows = [];
+  const pauses = pauseCountOf(slotKey, items.length, age);
+  for (let i = 0; i < items.length; i += 1) {
+    rows.push({ kind: 'act', act: items[i] });
+    if (i < pauses) rows.push({ kind: 'pause' });
+  }
+  return rows;
+}
+
+function estimateMinutes(slots = state.slots, age = null) {
+  const sum = (key) => (slots[key].length ? slotMinutesOf(key, age) : [0, 0]);
   const w = sum('warmup');
   const m = sum('main');
   const c = sum('closing');
   return [w[0] + m[0] + c[0], w[1] + m[1] + c[1]];
 }
 
-function estimateLabel(slots = state.slots) {
-  const [min, max] = estimateMinutes(slots);
+function estimateLabel(slots = state.slots, age = null) {
+  const [min, max] = estimateMinutes(slots, age);
   if (min === max) return `${fa(min)} دقیقه`;
   return `حدود ${fa(min)} تا ${fa(max)} دقیقه`;
 }
@@ -677,7 +710,12 @@ function slotBlock(slotKey, onChange) {
       el('b', {}, SLOT_LABELS[slotKey]),
       el('span', {}, `${fa(rmin)} تا ${fa(rmax)} دقیقه`))
   ];
-  for (const act of items) {
+  for (const row of slotRowsOf(slotKey, items, childAgeOf())) {
+    if (row.kind === 'pause') {
+      kids.push(el('div', { class: 'gmk-sess__pause' }, icon('pause', 14), PAUSE_TEXT));
+      continue;
+    }
+    const act = row.act;
     kids.push(el('div', { class: 'gmk-sess__picked' },
       el('b', {}, act.title),
       el('span', { class: 'badge badge--neutral' }, act.type === 'arcade' ? 'مستقل' : 'بسته'),
@@ -736,7 +774,7 @@ function renderSlots(container) {
           : v.msg
       );
     }
-    estEl.textContent = estimateLabel();
+    estEl.textContent = estimateLabel(state.slots, childAgeOf());
     countEl.textContent = `${fa(n)} فعالیت`;
     startBtn.disabled = !state.childId;
     slotsRow.replaceChildren(...SLOT_ORDER.map((key) => slotBlock(key, rebuild)));
@@ -1453,6 +1491,6 @@ export async function renderSessionMode(container, opts = {}) {
   renderStudents(container);
 }
 
-export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf };
+export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT };
 export { ageYearsOf, bandOfAge };
 export { sameOriginPathOf };

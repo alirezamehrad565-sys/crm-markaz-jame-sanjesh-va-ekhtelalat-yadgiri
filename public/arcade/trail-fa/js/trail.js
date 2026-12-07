@@ -25,6 +25,23 @@
   var PROGRESS_KEY = "trail-fa-level";
   var SVG_NS = "http://www.w3.org/2000/svg";
 
+  var CHILD_MAX_AGE = 7;
+  var PRACTICE_TITLE = "تمرینی";
+  var PRACTICE_HINT = "تمرینی — ارقام را به ترتیب از ۱ تا ۴ لمس کن.";
+  var PRACTICE_LABELS = ["۱", "۲", "۳", "۴"];
+  var practicePlayed = false;
+
+  function isChildAge(age) {
+    return age !== null && age !== undefined && age <= CHILD_MAX_AGE;
+  }
+
+  function practiceRoundFor(age, doneCount) {
+    if (isChildAge(age) && doneCount === 0) {
+      return { title: PRACTICE_TITLE, labels: PRACTICE_LABELS };
+    }
+    return null;
+  }
+
   function makeRandom(seed) {
     var s = seed >>> 0;
     return function () {
@@ -84,6 +101,9 @@
 
   var TrailCore = {
     LEVELS: LEVELS,
+    PRACTICE_TITLE: PRACTICE_TITLE,
+    PRACTICE_LABELS: PRACTICE_LABELS,
+    practiceRoundFor: practiceRoundFor,
     buildPayload: buildPayload
   };
 
@@ -163,7 +183,8 @@
     longPauses: 0,
     lastStars: 0,
     lastTapAt: 0,
-    locked: false
+    locked: false,
+    practice: false
   };
 
   function loadProgress() {
@@ -449,7 +470,8 @@
   function updateBadges() {
     var total = session.labels.length;
     var step = Math.min(session.expected + 1, total);
-    els.levelBadge.textContent =
+    els.levelBadge.textContent = session.practice ?
+      PRACTICE_TITLE :
       "مرحلهٔ " + faNum(session.level + 1) + " از " + faNum(LEVELS.length);
     els.stepBadge.textContent =
       "گام " + faNum(step) + " از " + faNum(total);
@@ -459,10 +481,15 @@
     var width = els.board.clientWidth;
     var height = els.board.clientHeight;
     var level = LEVELS[index];
+    var practice = index === 0 && !practicePlayed ?
+      practiceRoundFor(CHILD_AGE, loadProgress()) : null;
+    if (practice !== null) {
+      practicePlayed = true;
+    }
     var minSep = level.dense ? MIN_SEPARATION_DENSE : MIN_SEPARATION;
     session.dotSize = level.dense ? DOT_SIZE_DENSE : DOT_SIZE;
     var seed = (Date.now() ^ (index * 2654435761) ^ Math.floor(Math.random() * 4294967295)) >>> 0;
-    var labels = levelLabels(level.kind);
+    var labels = practice !== null ? practice.labels : levelLabels(level.kind);
     var points = generatePositions(labels.length, width, height, seed, minSep);
 
     session.level = index;
@@ -470,6 +497,7 @@
     session.points = points.map(function (p) {
       return { fx: p.x / width, fy: p.y / height };
     });
+    session.practice = practice !== null;
     session.expected = 0;
     session.lastPoint = null;
     session.lastTapAt = 0;
@@ -477,7 +505,9 @@
     session.longPauses = 0;
     session.locked = false;
 
-    els.hint.textContent = level.title + " — " + level.hint;
+    els.hint.textContent = practice !== null ?
+      PRACTICE_HINT :
+      level.title + " — " + level.hint;
     els.donePanel.hidden = true;
     renderLevel();
     updateBadges();
@@ -485,6 +515,12 @@
 
   function completeLevel() {
     session.locked = true;
+    if (session.practice) {
+      els.levelStars.innerHTML = "";
+      els.nextBtn.textContent = "شروع مرحلهٔ اول";
+      els.donePanel.hidden = false;
+      return;
+    }
     var stars = 1;
     if (session.wrong === 0) stars = 2;
     if (session.wrong === 0 && session.longPauses === 0) stars = 3;
@@ -507,6 +543,10 @@
 
   function gotoNextLevel() {
     els.donePanel.hidden = true;
+    if (session.practice) {
+      startLevel(0);
+      return;
+    }
     if (session.level + 1 >= LEVELS.length) {
       showFinish();
       return;

@@ -49,6 +49,30 @@
     { n: 2, trials: 22, stim: 450, isiMin: 1800, isiMax: 2400, title: 'آلبوم قهرمان‌ها' }
   ];
 
+  var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' };
+
+  var CHILD_MAX_AGE = 7;
+
+  var LEVELS_BASE = LEVELS;
+
+  function levelsForAge(age) {
+    if (age !== null && age !== undefined && age <= CHILD_MAX_AGE) {
+      return LEVELS_BASE.slice(0, 2).concat([SOFT_LEVEL], LEVELS_BASE.slice(2));
+    }
+    return LEVELS_BASE;
+  }
+
+  function reportLevelIndex(ladder, index) {
+    if (ladder[index] === SOFT_LEVEL) {
+      return 2;
+    }
+    var softPos = ladder.indexOf(SOFT_LEVEL);
+    if (softPos !== -1 && index > softPos) {
+      return index;
+    }
+    return index + 1;
+  }
+
   var LEVEL_COUNT = LEVELS.length;
   var PROGRESS_KEY = 'fa-level';
 
@@ -314,7 +338,7 @@
       session.blocks[session.blocks.length - 1] : null;
     if (lastBlock) {
       window.ArcadeBridge && window.ArcadeBridge.report(SpatialNbackCore.buildPayload({
-        levelIndex: lastBlock.level + 1,
+        levelIndex: reportLevelIndex(LEVELS, lastBlock.level),
         n: lastBlock.n,
         scored: lastBlock.scored,
         correct: lastBlock.correct,
@@ -414,6 +438,9 @@
 
   var SpatialNbackCore = {
     LEVELS: LEVELS,
+    SOFT_LEVEL: SOFT_LEVEL,
+    levelsForAge: levelsForAge,
+    reportLevelIndex: reportLevelIndex,
     buildPayload: buildPayload
   };
 
@@ -461,6 +488,9 @@
   } else {
     CHILD_AGE = readStoredAge();
   }
+
+  LEVELS = levelsForAge(CHILD_AGE);
+  LEVEL_COUNT = LEVELS.length;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

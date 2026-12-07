@@ -11,15 +11,16 @@ import { fa, formatJalaliNumeric, tehranYmdOfIso } from './format.js';
 export const TREND_THRESHOLDS = { relPct: 0.05, msAbs: 25, numericAbs: 0.5 };
 
 export const METRIC_LABELS = {
-  srt_median_ms: 'میانگین واکنش', vg_inhib_rate: 'مهار', ssrt_ms: 'زمان ایست',
-  nb_accuracy: 'دقت', tr_wrong_taps: 'لمس نادرست', pr_on_target_mean: 'همراهی هدف', score_raw: 'امتیاز'
+  srt_median_ms: 'میانهٔ زمان واکنش (RT)', vg_inhib_rate: 'نرخ مهار پاسخ نادرست', ssrt_ms: 'زمان ایست پاسخ (SSRT)',
+  nb_accuracy: 'دقت ان‌بک', tr_wrong_taps: 'خطای لمس نادرست مسیر', pr_on_target_mean: 'میانهٔ ماندن روی هدف', score_raw: 'امتیاز تمرین',
+  pb_accuracy: 'دقت پیش‌گویی مسیر', tt_accuracy: 'دقت رساندن قطار', sd_level: 'سطح تمرین باشگاه'
 };
 const METRIC_UNIT_WORDS = { tr_wrong_taps: 'لمس', score_raw: 'امتیاز' };
 
 /* نقشهٔ عنوان فعالیت‌های نوع kind در دستور جلسه (طرح کارت توصیه‌گر — بند الف-۲-۲ سند توصیه‌گر) */
 export const KIND_RECIPE_TITLES = {
-  gonogo: 'برو / نرو', scan: 'جست‌وجوی توجه', stroop: 'استروپ', flanker: 'فلنکر',
-  nback: 'ن‌پشت', corsi: 'بلوک‌های کورسی', span: 'فراخنای ارقام'
+  gonogo: 'برو / نرو', scan: 'جست‌وجوی توجه', stroop: 'تداخل رنگ-واژه (استروپ)', flanker: 'حذف مزاحم (فلانکر)',
+  nback: 'حافظهٔ کاری توالی (ان‌بک)', corsi: 'بلوک‌های مکان (کورسی)', span: 'فراخنای ارقام'
 };
 
 /* نوع واحد از پسوند کلید — قاعدهٔ بسته روی کلیدهای §۴ موج */
@@ -30,7 +31,8 @@ export function metricUnitOf(key) {
   return 'count';
 }
 
-export function metricLabelFa(key) { return METRIC_LABELS[key] ?? String(key ?? '—'); }
+/* برچسب سنجه — کلید ناشناخته هرگز خام نشان داده نمی‌شود */
+export function metricLabelFa(key) { return METRIC_LABELS[key] ?? 'سنجهٔ جانبی'; }
 
 const faInt = (n) => fa(Math.round(n));
 
@@ -43,11 +45,18 @@ export function formatPrimaryFa(key, value) {
   const word = METRIC_UNIT_WORDS[key];
   if (key === 'tr_wrong_taps') return `${faInt(value)} لمس نادرست`;
   if (key === 'score_raw') return `امتیاز ${faInt(value)}`;
-  return word ? `${faInt(value)} ${word}` : faInt(value);
+  if (key === 'sd_level') return `سطح ${faInt(value)}`;
+  return word ? `${faInt(value)} ${word}` : `مقدار ${faInt(value)}`;
 }
 
-/* مقدار سنجهٔ یک اجرا — فقط عدد متناهی معتبر؛ metrics می‌تواند شیء باشد */
+/* مقدار سنجهٔ یک اجرا — فقط عدد متناهی معتبر؛ metrics می‌تواند شیء باشد.
+   کلید score_raw (۴۰ تمرین باشگاه) در metrics نمی‌آید و از score_raw سطح ردیف
+   (قرارداد progress.ts سرور) خوانده می‌شود. */
 export function primaryValueOf(run, key) {
+  if (key === 'score_raw') {
+    const s = run?.score_raw;
+    if (typeof s === 'number' && Number.isFinite(s)) return s;
+  }
   const v = run?.metrics?.[key];
   return (typeof v === 'number' && Number.isFinite(v)) ? v : null;
 }

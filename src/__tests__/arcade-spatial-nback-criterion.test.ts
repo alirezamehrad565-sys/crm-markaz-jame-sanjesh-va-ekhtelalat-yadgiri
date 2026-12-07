@@ -41,6 +41,9 @@ type SpatialNbackLevel = { n: number; trials: number; stim: number; isiMin: numb
 
 type SpatialNbackCoreApi = {
   LEVELS: SpatialNbackLevel[];
+  SOFT_LEVEL: SpatialNbackLevel;
+  levelsForAge: (age: number | null | undefined) => SpatialNbackLevel[];
+  reportLevelIndex: (ladder: SpatialNbackLevel[], index: number) => number;
   buildPayload: (input: SpatialNbackPayloadInput) => SpatialNbackPayload;
 };
 
@@ -225,5 +228,87 @@ describe('اتصال حافظهٔ مکان (spatial-nback-fa) به پل نتیج
     const input: SpatialNbackPayloadInput = { levelIndex: 3, n: 2, scored: 14, correct: 12, hits: 4, misses: 1, falseAlarms: 1, acc: 12 / 14, passed: true, ageYears: 8 };
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
+  });
+});
+
+describe('پلهٔ نرم‌کن کودک حافظهٔ مکان (CL-4) — نردبان سن ≤۷ و نگاشت سطح گزارش', () => {
+  test('پلهٔ آرام: میان‌پلهٔ n=1 با ۱۶ آزمود و ISI ۲۴۰۰ تا ۳۰۰۰ — عین پین سند CL-4', () => {
+    expect(core.SOFT_LEVEL).toEqual({ n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' });
+    expect(core.SOFT_LEVEL.n).toBeGreaterThanOrEqual(1);
+    expect(core.SOFT_LEVEL.n).toBeLessThanOrEqual(2);
+    const scored = core.SOFT_LEVEL.trials - core.SOFT_LEVEL.n;
+    expect(scored).toBeGreaterThanOrEqual(1);
+    expect(scored).toBeLessThanOrEqual(200);
+    expect(spatialNbackJs).toContain("var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پلهٔ آرام' };");
+  });
+
+  test('نردبان سن ≤۷: هفت گام با پلهٔ آرام میان مرحلهٔ ۲ و ۳ — شش مرحلهٔ پایه بدون تغییر جابه‌جا نمی‌شوند', () => {
+    const child = core.levelsForAge(6);
+    expect(child).toHaveLength(7);
+    expect(child[0]).toBe(core.LEVELS[0]);
+    expect(child[1]).toBe(core.LEVELS[1]);
+    expect(child[2]).toBe(core.SOFT_LEVEL);
+    expect(child[3]).toBe(core.LEVELS[2]);
+    expect(child[4]).toBe(core.LEVELS[3]);
+    expect(child[5]).toBe(core.LEVELS[4]);
+    expect(child[6]).toBe(core.LEVELS[5]);
+    expect(child.map((l) => l.n)).toEqual([1, 1, 1, 2, 2, 2, 2]);
+    expect(child.map((l) => l.trials)).toEqual([12, 14, 16, 16, 18, 20, 22]);
+    expect(child.filter((l) => l === core.SOFT_LEVEL)).toHaveLength(1);
+    expect(core.levelsForAge(7)).toHaveLength(7);
+  });
+
+  test('سن >۷ یا نامعلوم: نردبان دقیقاً همان شش مرحلهٔ امروز است', () => {
+    expect(core.levelsForAge(8)).toBe(core.LEVELS);
+    expect(core.levelsForAge(15)).toBe(core.LEVELS);
+    expect(core.levelsForAge(null)).toBe(core.LEVELS);
+    expect(core.levelsForAge(undefined)).toBe(core.LEVELS);
+    expect(core.levelsForAge(8)).toHaveLength(6);
+    expect(core.levelsForAge(8).map((l) => l.n)).toEqual([1, 1, 2, 2, 2, 2]);
+    expect(core.levelsForAge(8).map((l) => l.trials)).toEqual([12, 14, 16, 18, 20, 22]);
+  });
+
+  test('نگاشت سطح گزارش: شش مرحلهٔ پایه در هر دو باند ۱ تا ۶ می‌مانند و پلهٔ آرام درون کران اسکیما می‌نشیند', () => {
+    const child = core.levelsForAge(6);
+    expect(child.map((_, i) => core.reportLevelIndex(child, i))).toEqual([1, 2, 2, 3, 4, 5, 6]);
+    expect(core.LEVELS.map((_, i) => core.reportLevelIndex(core.LEVELS, i))).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const reportIndex of child.map((_, i) => core.reportLevelIndex(child, i))) {
+      expect(reportIndex).toBeGreaterThanOrEqual(1);
+      expect(reportIndex).toBeLessThanOrEqual(6);
+    }
+  });
+
+  test('بارنامهٔ پلهٔ آرام معتبر است: level_index ۲ و nb_n_level ۱ و nb_scored ۱۵ در دامنهٔ اسکیمای routes.ts', () => {
+    const child = core.levelsForAge(6);
+    const softIndex = child.indexOf(core.SOFT_LEVEL);
+    const payload = core.buildPayload({
+      levelIndex: core.reportLevelIndex(child, softIndex),
+      n: core.SOFT_LEVEL.n,
+      scored: core.SOFT_LEVEL.trials - core.SOFT_LEVEL.n,
+      correct: 14,
+      hits: 3,
+      misses: 1,
+      falseAlarms: 1,
+      acc: 14 / 15,
+      passed: nbackRuleOf(15, 14, 3),
+      ageYears: 6
+    });
+    expect(payload.level_index).toBe(2);
+    expect(payload.level_index).toBeGreaterThanOrEqual(1);
+    expect(payload.level_index).toBeLessThanOrEqual(6);
+    expect(payload.metrics.nb_n_level).toBe(1);
+    expect(payload.metrics.nb_scored).toBe(15);
+    expect(payload.metrics.nb_correct).toBe(14);
+    expect(payload.metrics.nb_accuracy).toBe(14 / 15);
+    expect(payload.metrics.passed).toBe(1);
+    expect(payload.age_years).toBe(6);
+  });
+
+  test('سیم‌کشی اجرا: نردبان از سن می‌آید و گزارش از نگاشت سطح گزارش می‌خواند', () => {
+    expect(spatialNbackJs).toContain('function levelsForAge(age)');
+    expect(spatialNbackJs).toContain('function reportLevelIndex(ladder, index)');
+    expect(spatialNbackJs).toContain('LEVELS = levelsForAge(CHILD_AGE);');
+    expect(spatialNbackJs).toContain('LEVEL_COUNT = LEVELS.length;');
+    expect(spatialNbackJs).toContain('levelIndex: reportLevelIndex(LEVELS, lastBlock.level)');
   });
 });

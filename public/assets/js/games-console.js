@@ -6,7 +6,8 @@ import {
 } from './ui.js';
 /* آمار توصیفی تمرین‌های مستقل — ماژول خالص هم‌الگو با arcade-lines.js (قابل آزمون در Node) */
 import {
-  arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf, arcadeTrendFa, arcadeTrendDirOf
+  arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf, arcadeTrendFa, arcadeTrendDirOf,
+  arcadeTrendMetricLabelFa
 } from './arcade-report.js';
 import qrcode from 'qrcode-generator';
 
@@ -647,7 +648,7 @@ function arcadeTrendCell(trend) {
   }, icon('trendingUp', 14));
   return el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' } },
     arrow,
-    el('span', { class: 'cell-sub' }, arcadeTrendFa(trend)));
+    el('span', { class: 'cell-sub' }, `${arcadeTrendMetricLabelFa(trend.metric)}: ${arcadeTrendFa(trend)}`));
 }
 
 function renderArcadeSection(arcadeRows) {
@@ -680,6 +681,21 @@ function renderArcadeSection(arcadeRows) {
       table));
 }
 
+/* قاعدهٔ بازنگری تجویز (G2) — ردیف‌های صادرهٔ سرور با message_fa؛ خالی → بدون بخش */
+function reviewSectionOf(report) {
+  const review = (Array.isArray(report?.review) ? report.review : [])
+    .filter((r) => typeof r?.message_fa === 'string' && r.message_fa !== '');
+  if (review.length === 0) return null;
+  const disclaimer = typeof report?.review_rules?.disclaimer_fa === 'string' ? report.review_rules.disclaimer_fa : '';
+  return el('div', { class: 'card', style: { marginBottom: '14px' } },
+    el('div', { class: 'card-body' },
+      el('b', {}, icon('alert', 16), ' پیشنهاد بازنگری تجویز'),
+      disclaimer ? el('p', { class: 'hint-text' }, disclaimer) : null,
+      ...review.map((r) => el('p', { style: { margin: '6px 0 0' } },
+        r.stage_title ? el('b', {}, `${String(r.stage_title)} — `) : null,
+        String(r.message_fa)))));
+}
+
 function buildReportBody(report, childId, childName, arcadeRows = []) {
   const sessions = report.sessions ?? [];
   const validCount = sessions.filter((s) => s.computed?.validity === 'valid').length;
@@ -698,9 +714,9 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
   const METRIC_LABELS = {
     correct_go_pct: 'گو درست ٪',
     correct_nogo_pct: 'نوگو درست ٪',
-    commission_pct: 'کمیسیون ٪',
-    omission_pct: 'اُمیشن ٪',
-    median_rt: 'میانهٔ زمان واکنش'
+    commission_pct: 'خطای پاسخ به غیرهدف (کمیسیون) ٪',
+    omission_pct: 'خطای حذف (اومیشن) ٪',
+    median_rt: 'میانهٔ زمان واکنش (RT)'
   };
   const pctSeries = [];
   const rtSeries = [];
@@ -709,7 +725,7 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
       .map((p) => ({ x: sessionIndex.get(p.session_id) ?? 0, y: p.value }))
       .sort((a, b) => a.x - b.x);
     if (!points.length) continue;
-    const entry = { label: METRIC_LABELS[m.metric_id] ?? m.metric_id, color: CHART_COLORS[m.metric_id] ?? '#438C89', points };
+    const entry = { label: METRIC_LABELS[m.metric_id] ?? 'سنجهٔ جانبی', color: CHART_COLORS[m.metric_id] ?? '#438C89', points };
     if (m.metric_id === 'median_rt' || m.unit === 'ms') rtSeries.push(entry);
     else pctSeries.push(entry);
   }
@@ -735,14 +751,17 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
           const q = QUALITY[s.computed?.quality_verdict];
           return q ? badge(q.label, q.cls) : '—';
         } },
-      { label: 'آزمون', render: (s) => fa(s.computed?.summary?.totals?.total ?? s.raw?.attempt_count ?? '—') },
+      { label: 'آزمون', render: (s) => {
+          const n = s.computed?.summary?.totals?.total ?? s.raw?.attempt_count;
+          return n == null ? '—' : `${fa(n)} آزمون`;
+        } },
       { label: 'گو٪', render: (s) => fa(s.computed?.summary?.pct?.correct_go ?? '—') },
       { label: 'نوگو٪', render: (s) => fa(s.computed?.summary?.pct?.correct_nogo ?? '—') },
-      { label: 'کمیسیون٪', render: (s) => fa(s.computed?.summary?.pct?.commission ?? '—') },
-      { label: 'اُمیشن٪', render: (s) => fa(s.computed?.summary?.pct?.omission ?? '—') },
-      { label: 'میانهٔ RT', render: (s) => {
+      { label: 'خطای پاسخ به غیرهدف (کمیسیون)٪', render: (s) => fa(s.computed?.summary?.pct?.commission ?? '—') },
+      { label: 'خطای حذف (اومیشن)٪', render: (s) => fa(s.computed?.summary?.pct?.omission ?? '—') },
+      { label: 'میانهٔ زمان واکنش (RT)', render: (s) => {
           const rt = s.computed?.summary?.rt?.median;
-          return rt == null ? '—' : `${fa(rt)} ms`;
+          return rt == null ? '—' : `${fa(rt)} میلی‌ثانیه`;
         } },
       { label: 'مرحله', render: (s) => {
           const st = s.computed?.summary?.stage;
@@ -789,8 +808,9 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
       'این گزارش فقط داده و پرچم کیفیت است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.'),
     kpis,
     chartCard('روند سنجه‌های درصدی (قدیمی → جدید)', pctSeries.length ? lineChart(pctSeries, { yMax: 100, unit: '٪' }) : null),
-    chartCard('روند میانهٔ زمان واکنش (ms)', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'RT پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
+    chartCard('روند میانهٔ زمان واکنش (RT) بر حسب میلی‌ثانیه', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'زمان واکنش پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
     renderArcadeSection(arcadeRows),
+    reviewSectionOf(report),
     el('div', { class: 'card' }, el('div', { class: 'card-body' }, table)),
     el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسهٔ کودک ${fa(childId.slice(0, 8))}`)
   );

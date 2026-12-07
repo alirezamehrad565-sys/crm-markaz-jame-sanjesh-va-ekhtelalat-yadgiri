@@ -4,8 +4,10 @@ import { getAuthContext, requireRole } from '@core/auth';
 import { AppError, ValidationError } from '@core/errors';
 import { EMBEDDABLE_ACTIVITY_PAGE_CSP } from '@core/shared/csp';
 import type { ArcadeResultReportPayload, ArcadeResultRow, GamesService } from './types';
+import type { QualityVerdict } from './quality';
 import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv, arcadeHtmlSection } from './report';
+import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA } from './glossary';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -182,14 +184,18 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
     const stageCell = st && typeof st.stars === 'number'
       ? esc(st.title_fa ?? '') + (st.passed ? ' · ستاره‌ها: ' + st.stars : ' · ناتمام')
       : '—';
-    return `<tr><td>${esc(s.session_id.slice(0, 8))}</td><td>${esc(s.purpose)}</td><td>${esc(s.computed?.validity)}</td>` +
-      `<td>${esc(s.computed?.quality_verdict)}</td><td>${esc(sum.totals?.total ?? '—')}</td>` +
+    const validity = s.computed?.validity;
+    const quality = s.computed?.quality_verdict;
+    const qualityFa = quality && quality in QUALITY_FA ? QUALITY_FA[quality as QualityVerdict] : quality;
+    return `<tr><td>${esc(s.session_id.slice(0, 8))}</td><td>${esc(PURPOSE_FA[s.purpose] ?? s.purpose)}</td>` +
+      `<td>${esc(validity ? VALIDITY_FA[validity] ?? validity : '')}</td>` +
+      `<td>${esc(qualityFa)}</td><td>${esc(sum.totals?.total ?? '—')}</td>` +
       `<td>${esc(sum.pct?.correct_go ?? '—')}</td><td>${esc(sum.pct?.correct_nogo ?? '—')}</td>` +
       `<td>${esc(sum.pct?.commission ?? '—')}</td><td>${esc(sum.pct?.omission ?? '—')}</td>` +
       `<td>${stageCell}</td><td>${esc(attemptCount)}</td></tr>`;
   }).join('');
   const compareRows = report.comparison.by_metric.map((m) =>
-    `<tr><td>${esc(m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(p.value)).join(' → ') || '—'}</td></tr>`
+    `<tr><td>${esc(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(p.value)).join(' → ') || '—'}</td></tr>`
   ).join('');
   /* قاعدهٔ بازنگری تجویز (G2) — فقط وقتی ردیفی هست بخش ساخته می‌شود؛ برچسب «آموزشی، نه بالینی» اجباری است. */
   const reviewSection = (report.review ?? []).length > 0
@@ -214,7 +220,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
 <h1>گزارش جلسه‌های تمرین — کودک ${esc(childId.slice(0, 8))}</h1>
 <p class="muted">${esc(report.session_count)} جلسه · تولید ${esc(report.generated_at)} · این گزارش هیچ تفسیر بالینی تولید نمی‌کند — تفسیر با درمانگر است.</p>
 <h2>خلاصهٔ محاسبه‌شدهٔ جلسه‌ها</h2>
-<table><thead><tr><th>جلسه</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>کمیسیون٪</th><th>اُمیشن٪</th><th>مرحله</th><th>پاسخ خام</th></tr></thead>
+<table><thead><tr><th>جلسه</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پاسخ خام</th></tr></thead>
 <tbody>${sessionRows || '<tr><td colspan="11">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table>
 <h2>مقایسهٔ جلسه‌ها (قدیمی → جدید)</h2>
 <table><thead><tr><th>سنجه</th><th>واحد</th><th>سری زمانی</th></tr></thead>

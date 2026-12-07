@@ -148,10 +148,28 @@ export function arcadePerSlugSummary(rows) {
 
 /* سنجه‌هایی که روندشان معنادار است؛ برای هر تمرین نخستین سنجهٔ این فهرست که در دو اجرای کامل
    مقدار عددی معتبر داشته باشد انتخاب می‌شود:
-   - srt_median_ms: میلی‌ثانیه، سنجهٔ سرعت (عدد کوچک‌تر = نمایش روان‌تر؛ بدون آستانه و بدون رنگ)
-   - vg_inhib_rate و nb_accuracy: کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود
-   - sd_level: سطح تمرین‌های باشگاه سیناپس‌دوجو */
-export const ARCADE_TREND_METRICS = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level'];
+   - srt_median_ms و ssrt_ms: میلی‌ثانیه، سنجهٔ سرعت (عدد کوچک‌تر = نمایش روان‌تر؛ بدون آستانه و بدون رنگ)
+   - vg_inhib_rate و nb_accuracy و pr_on_target_mean و pb_accuracy و tt_accuracy: کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود
+   - sd_level: سطح تمرین‌های باشگاه سیناپس‌دوجو
+   برچسب فارسی هر سنجه در ARCADE_TREND_METRIC_LABELS — هم‌واژه با گزارش سرور (میر پین‌شده). */
+export const ARCADE_TREND_METRICS = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'];
+
+export const ARCADE_TREND_METRIC_LABELS = {
+  srt_median_ms: 'میانهٔ زمان واکنش (RT)',
+  vg_inhib_rate: 'نرخ مهار پاسخ نادرست',
+  nb_accuracy: 'دقت ان‌بک',
+  sd_level: 'سطح تمرین باشگاه',
+  ssrt_ms: 'زمان ایست پاسخ (SSRT)',
+  tr_wrong_taps: 'خطای لمس نادرست مسیر',
+  pr_on_target_mean: 'میانهٔ ماندن روی هدف',
+  pb_accuracy: 'دقت پیش‌گویی مسیر',
+  tt_accuracy: 'دقت رساندن قطار'
+};
+
+/** برچسب فارسی سنجهٔ روند — کلید ناشناخته هرگز خام نشان داده نمی‌شود */
+export function arcadeTrendMetricLabelFa(metric) {
+  return ARCADE_TREND_METRIC_LABELS[metric] ?? 'سنجهٔ جانبی';
+}
 
 /**
  * روند هر تمرین — فقط با دست‌کم دو اجرای کاملِ دارای همان سنجه؛ خروجی ندارد اگر کمتر باشد.
@@ -190,11 +208,15 @@ export function arcadeTrendOf(rows) {
   return out.sort((a, b) => String(b.lastAt ?? '').localeCompare(String(a.lastAt ?? '')) || a.slug.localeCompare(b.slug));
 }
 
-/** مقدار سنجه در جملهٔ روند؛ واحد از خود سنجه می‌آید — بدون قضاوت */
+/** مقدار سنجه در جملهٔ روند؛ واحد از خود سنجه می‌آید — بدون قضاوت
+    (هم‌واژه با arcadeTrendValueFa سرور در report.ts: pr_on_target_mean عدد ۰ تا ۱۰۰ است
+    و شمار لمس نادرست با واژهٔ «شمار» می‌آید) */
 export function arcadeTrendValueFa(metric, v) {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
-  if (metric === 'srt_median_ms') return `${fa(Math.round(n))} میلی‌ثانیه`;
-  if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy') return `${fa(Math.round(n * 100))} درصد`;
+  if (metric === 'srt_median_ms' || metric === 'ssrt_ms') return `${fa(Math.round(n))} میلی‌ثانیه`;
+  if (metric === 'pr_on_target_mean') return `${fa(Math.round(n))} درصد`;
+  if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy' || metric === 'pb_accuracy' || metric === 'tt_accuracy') return `${fa(Math.round(n * 100))} درصد`;
+  if (metric === 'tr_wrong_taps') return `${fa(Math.round(n))} شمار`;
   if (metric === 'sd_level') return `سطح ${fa(Math.round(n))}`;
   return fa(Math.round(n));
 }
@@ -214,6 +236,7 @@ export function arcadeTrendDirOf(trend) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf,
-    arcadeTrendValueFa, arcadeTrendFa, arcadeTrendDirOf, ARCADE_TREND_METRICS
+    arcadeTrendValueFa, arcadeTrendFa, arcadeTrendDirOf, ARCADE_TREND_METRICS,
+    ARCADE_TREND_METRIC_LABELS, arcadeTrendMetricLabelFa
   };
 }

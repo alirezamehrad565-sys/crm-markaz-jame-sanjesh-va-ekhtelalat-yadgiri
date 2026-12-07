@@ -2,7 +2,7 @@ export type ProtocolMode = 'training' | 'assessment';
 export type AgeBandId = '4-6' | '7-12';
 export type ParamStatus = 'validated' | 'pilot' | 'proposed';
 
-export const PROTOCOL_VERSION = '1.0.0';
+export const PROTOCOL_VERSION = '1.1.0';
 
 export const PROTOCOL_ID = 'gonogo-standard';
 
@@ -72,7 +72,7 @@ const TRAINING_PARAMS: Record<AgeBandId, ProtocolSpec['params']> = {
     break_min_ms: PARAM(4000, 'استراحت کوتاه لمس‌محور؛ کافی برای تنظیم، کوتاه برای حفظ جریان', 'proposed'),
     assessment_blocks: PARAM(2, 'حالت تمرین دو بلوک کوتاه — تجربهٔ کوتاه‌تر از ارزیابی', 'proposed'),
     stimulus_scale_vmin: PARAM(38, 'محرک درشت برای ۴–۶ سال؛ ۳۸٪ قطر کوچک ویوپورت — پاسخ بازخورد میدانی «آیکون بزرگ» با مقیاس سن‌محور نه عدد ثابت', 'pilot'),
-    feedback_ms: PARAM(1400, 'حباب بازخورد کوتاه‌تر از ۱۶۰۰ms فعلی — فاصلهٔ بین‌آزمونشی طولانی، کودک بی‌حوصله را خفه می‌کند (C12 ممیزی)', 'proposed'),
+    feedback_ms: PARAM(2400, 'حباب بازخورد جای توضیح قاعدهٔ بازی از مراقب به کودک است — ۲۴۰۰ms فرصت حرف‌زدنِ آرام مادر؛ پیلوت مرکز تأیید قطعی می‌گیرد', 'proposed'),
     preview_step_ms: PARAM(2200, 'هر گام آموزش دوضانیه‌ای تا بیشتر از این روی صفحه نمی‌ماند', 'proposed')
   },
   '7-12': {
@@ -87,7 +87,7 @@ const TRAINING_PARAMS: Record<AgeBandId, ProtocolSpec['params']> = {
     break_min_ms: PARAM(3500, 'استراحت لمس‌محور', 'proposed'),
     assessment_blocks: PARAM(3, 'پروتکل ارزیابی استاندارد سه بلوک (~۷۲ آزمون) — دنبالهٔ بلند برای میانه و پراکندگی پایدار', 'proposed'),
     stimulus_scale_vmin: PARAM(30, 'محرک کوچک‌تر برای سنین بالاتر — بازطراحی پاسخ به «آیکون‌ها بزرگ است» با پارامتر سن‌محور', 'pilot'),
-    feedback_ms: PARAM(1200, 'بازخورد آموزشی کوتاه‌تر — این سن تحمل فاصلهٔ بلند ندارد', 'proposed'),
+    feedback_ms: PARAM(2000, 'حباب بازخورد جای توضیح قاعدهٔ بازی از مراقب به کودک است — ۲۰۰۰ms فرصت حرف‌زدنِ آرام مادر در این سن؛ پیلوت مرکز تأیید می‌گیرد', 'proposed'),
     preview_step_ms: PARAM(2000, 'گام آموزش دوضانیه‌ای', 'proposed')
   }
 };

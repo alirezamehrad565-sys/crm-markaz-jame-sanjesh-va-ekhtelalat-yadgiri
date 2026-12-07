@@ -83,7 +83,7 @@ export function decideAdaptive(
     return {
       action: 'easier',
       change: { param: 'response_window_go_ms', from: current.response_window_go_ms, to },
-      reason: `دو جلسهٔ پیاپی با کمیسیون ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجرهٔ پاسخ گشادتر شد`,
+      reason: `دو جلسهٔ پیاپی با خطای پاسخ به غیرهدف (کمیسیون) ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجرهٔ پاسخ گشادتر شد`,
       evidence
     };
   }
@@ -106,7 +106,7 @@ export function decideAdaptive(
     return {
       action: 'harder',
       change: { param: 'response_window_go_ms', from: current.response_window_go_ms, to },
-      reason: `دو جلسهٔ پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، کمیسیون ≤${HARDER_COMMISSION_PCT}% و RT پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`,
+      reason: `دو جلسهٔ پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، خطای پاسخ به غیرهدف (کمیسیون) ≤${HARDER_COMMISSION_PCT}% و زمان واکنش (RT) پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`,
       evidence
     };
   }

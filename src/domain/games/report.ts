@@ -1,6 +1,7 @@
 import type { SessionMetricOutcome, SessionValidity, ArcadeResultRow } from './types';
 import { SESSION_ARCADE_GAMES } from './types';
 import { STAGE_RULES_VERSION } from './stages';
+import { TERM_FA, metricUnitFa } from './glossary';
 
 export interface ReportRawAttempt {
   item_id: string;
@@ -262,11 +263,13 @@ export function arcadeSlugNameFa(slug: string): string {
   return ARCADE_NAME_FA.get(slug) ?? slug;
 }
 
-/* ترتیب اولویت سنجهٔ روند — برای هر تمرین نخستین سنجه‌ای که در دو اجرای کامل مقدار عددی معتبر دارد:
-   srt_median_ms (میلی‌ثانیه، سرعت — کوچک‌تر یعنی نمایش روان‌تر؛ توصیف بدون آستانه)،
-   vg_inhib_rate و nb_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)، sd_level (سطح باشگاه). */
-export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level';
-export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level'];
+/* ترتیب اولویت سنجهٔ روند — برای هر تمرین نخستین سنجه‌ای که در دو اجرای کامل مقدار عددی معتبر دارد؛
+   پوشش کامل سنجهٔ اصلی هر ۹ تمرین (هم‌ارز PRIMARY_METRIC در progress.ts) به‌علاوهٔ sd_level برای باشگاه:
+   srt_median_ms و ssrt_ms (میلی‌ثانیه — کوچک‌تر روان‌تر/سریع‌تر؛ توصیف بدون آستانه)،
+   vg_inhib_rate و nb_accuracy و pb_accuracy و tt_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)،
+   pr_on_target_mean (درصد ۰ تا ۱۰۰)، tr_wrong_taps (شمار)، sd_level (سطح باشگاه). */
+export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy';
+export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'];
 
 export interface ArcadePerSlugSummary {
   slug: string;
@@ -334,15 +337,15 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
     parts.push(`کاشی ${m.best_tile}`);
     if (intVal(m.moves_count)) parts.push(`${m.moves_count} حرکت`);
   } else if (finiteNum(m.srt_median_ms)) {
-    parts.push(`میانگین واکنش ${m.srt_median_ms} میلی‌ثانیه`);
-    if (finiteNum(m.srt_omission_rate)) parts.push(`حذف ${Math.round(m.srt_omission_rate * 100)} درصد`);
+    parts.push(`${TERM_FA.srt_median_ms} ${m.srt_median_ms} ${metricUnitFa.ms}`);
+    if (finiteNum(m.srt_omission_rate)) parts.push(`${TERM_FA.srt_omission_rate} ${Math.round(m.srt_omission_rate * 100)} درصد`);
   } else if (intVal(m.mm_flips) || intVal(m.mm_pairs)) {
     if (intVal(m.mm_pairs)) parts.push(`${m.mm_pairs} جفت`);
     if (intVal(m.mm_flips)) parts.push(`${m.mm_flips} برگشت کارت`);
   } else if (finiteNum(m.pr_on_target_mean)) {
     parts.push(`همراهی هدف ${m.pr_on_target_mean} درصد`);
   } else if (m.nb_n_level !== undefined) {
-    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? 'یک‌پشتی' : m.nb_n_level === 2 ? 'دوپشتی' : `${m.nb_n_level}پشتی`);
+    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? 'یک‌پشتی (ان‌بک)' : m.nb_n_level === 2 ? 'دوپشتی (ان‌بک)' : `${m.nb_n_level}پشتی (ان‌بک)`);
     if (finiteNum(m.nb_accuracy)) parts.push(`دقت ${Math.round(m.nb_accuracy * 100)} درصد`);
   } else if (intVal(m.tg_levels_done)) {
     parts.push(`${m.tg_levels_done} سطح`);
@@ -351,8 +354,8 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
     if (intVal(m.tr_steps_total)) parts.push(`${m.tr_steps_total} گام`);
     if (intVal(m.tr_wrong_taps)) parts.push(`${m.tr_wrong_taps} لمس نادرست`);
   } else if (finiteNum(m.vg_inhib_rate)) {
-    parts.push(`مهار ${Math.round(m.vg_inhib_rate * 100)} درصد`);
-    if (finiteNum(m.vg_omission_rate)) parts.push(`حذف ${Math.round(m.vg_omission_rate * 100)} درصد`);
+    parts.push(`${TERM_FA.vg_inhib_rate} ${Math.round(m.vg_inhib_rate * 100)} درصد`);
+    if (finiteNum(m.vg_omission_rate)) parts.push(`${TERM_FA.vg_omission_rate} ${Math.round(m.vg_omission_rate * 100)} درصد`);
   } else if (intVal(m.pb_rounds)) {
     if (finiteNum(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${Math.round(m.pb_accuracy * 100)} درصد`);
     if (intVal(m.pb_rounds)) parts.push(`${m.pb_rounds} دور`);
@@ -443,8 +446,10 @@ export function arcadeTrendOf(rows: ArcadeResultRow[]): ArcadeTrend[] {
 /** مقدار سنجه در جملهٔ روند — واحد از خود سنجه می‌آید؛ بدون قضاوت */
 export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string {
   const n = finiteNum(v) ? v : 0;
-  if (metric === 'srt_median_ms') return `${Math.round(n)} میلی‌ثانیه`;
-  if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy') return `${Math.round(n * 100)} درصد`;
+  if (metric === 'srt_median_ms' || metric === 'ssrt_ms') return `${Math.round(n)} ${metricUnitFa.ms}`;
+  if (metric === 'pr_on_target_mean') return `${Math.round(n)} ${metricUnitFa.percent}`;
+  if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy' || metric === 'pb_accuracy' || metric === 'tt_accuracy') return `${Math.round(n * 100)} ${metricUnitFa.percent}`;
+  if (metric === 'tr_wrong_taps') return `${Math.round(n)} ${metricUnitFa.count}`;
   if (metric === 'sd_level') return `سطح ${Math.round(n)}`;
   return String(Math.round(n));
 }

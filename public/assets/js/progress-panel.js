@@ -312,6 +312,14 @@ function gameCardsOf(report, titleOf) {
 
 /* چیپ روند — طبق §۲.۴ سند طراحی از سه اجرای معتبر بیشتر اظهار می‌شود (دو اجرا یا کمتر → بدون چیپ؛
    جملهٔ روند همان دامنه با پسوند «بر پایهٔ دو اجرا» در بلوک ۱ می‌آید) */
+/* خط «قدم بعدی» — یک خط برای هر بازی، مشتق از حکم چیپ روند؛ بدون تفسیر بالینی */
+function nextStepFaOf(verdict) {
+  if (!verdict?.kind) return 'نخستین اجرا — خط پایهٔ خودش ساخته می‌شود';
+  if (verdict.kind === 'up') return 'ادامهٔ همین ریتم تمرین';
+  if (verdict.kind === 'down') return 'تکرار کوتاه‌تر با راهنمایی درمانگر در جلسهٔ بعد';
+  return 'تمرین در همین سطح با پلهٔ آسان‌تر برای شروع';
+}
+
 function gameCardFa(game, titleOf) {
   const title = titleOf(game?.slug);
   const primary = game?.primary ?? null;
@@ -333,6 +341,7 @@ function gameCardFa(game, titleOf) {
   const spark = sparkElOf(title, key, validRuns, verdict);
   if (spark) parts.push(spark);
   parts.push(runsTableOf(title, key, series));
+  parts.push(el('p', { class: 'cell-sub gmk-pr-game__next' }, `قدم بعدی: ${nextStepFaOf(verdict)}`));
   return el('article', { class: 'gmk-pr-game' }, ...parts);
 }
 
@@ -386,7 +395,7 @@ function runsTableOf(title, key, series) {
     .map(({ r }) => r);
   const rows = all.map((run) => {
     const val = (key && run?.end_state === 'completed')
-      ? formatPrimaryFa(key, run?.metrics?.[key])
+      ? formatPrimaryFa(key, primaryValueOf(run, key))
       : '—';
     const dur = run?.duration_ms == null
       ? '—'

@@ -156,7 +156,7 @@ describe('نمرهٔ موقت موتور — فقط فیلدهای واقعی ر
         response_window_go_ms: 1500, response_window_nogo_ms: 1500, isi_min_ms: 800,
         isi_max_ms: 1200, fixation_ms: 400, go_ratio: 0.75, max_consecutive_same: 3,
         block_size: 24, break_min_ms: 3500, assessment_blocks: 3,
-        stimulus_scale_vmin: 30, feedback_ms: 1200, preview_step_ms: 2000
+        stimulus_scale_vmin: 30, feedback_ms: 2000, preview_step_ms: 2000
       },
       behavior: { feedback_in_main: true, star_basket: true, adaptive: true, progress_visible: true, instruction_style: 'playful' }
     } as unknown as ProtocolSnapshot;

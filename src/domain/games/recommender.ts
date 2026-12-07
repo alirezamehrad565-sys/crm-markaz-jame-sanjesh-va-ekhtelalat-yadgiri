@@ -1,10 +1,11 @@
 /* توصیه‌گر بازی (موج ۱۹، قرارداد §۴) — خالص و نسخه‌دار؛ بدون وابستگی اجرایی به rehacom.js
  * (باندل سرور rehacom.js را import نمی‌کند؛ هم‌ارزی با آزمون پاریتی بسته می‌شود).
  *
- * قواعد امتیاز (عین §۴):
+ * قواعد امتیاز (عین §۴؛ ضعف اجرایی از موج بازخورد درمانگر با مقایسهٔ روند خودِ کودک):
  *  · نیاز حوزه‌ای: گروه‌های دارای هدفِ پرونده (student_focus_links → FOCUS_GROUP_MAP) +۲
- *  · ضعف اجرایی: میانگین سنجهٔ اصلیِ گروه (جهت‌دار به ۰-۱۰۰ با باند مرجع METRIC_NORM) —
- *    گروهِ با میانگین زیر ۵۰ +۳؛ گروهِ هرگز تمرین‌نشده (وقتی سابقهٔ اجرا هست) +۲
+ *  · ضعف اجرایی: با ≥۲ اجرای ثبت‌شدهٔ یک سنجه، مقایسه با روند خودِ کودک (جهت‌دار) —
+ *    تازه‌ترین مقدار بدتر از نخستین اجرا +۳؛ سنجهٔ بی‌تاریخچهٔ کافی (کمتر از دو اجرا) با
+ *    باند مرجع METRIC_NORM — گروهِ با میانگین زیر ۵۰ +۳؛ گروهِ هرگز تمرین‌نشده (وقتی سابقهٔ اجرا هست) +۲
  *  · تازگی: بازی‌های دو اجرای آخر حذف؛ بازیِ هرگز-اجرا‌شده +۱؛ در امتیاز برابر،
  *    کمترین تازگی مطلق (قدیمی‌ترین آخرین اجرا؛ هرگز-اجرا = بی‌نهایت قدیمی) اولویت دارد
  *  · تناسب سنی: بازی‌های قدیمی خارج از بازهٔ سنی حذف؛ sd همیشه سازگار
@@ -218,7 +219,8 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 }
 ];
 
-/* باند مرجع نرمال‌سازی سنجهٔ اصلی به ۰-۱ برای سنجش «ضعف نسبی».
+/* باند مرجع نرمال‌سازی سنجهٔ اصلی به ۰-۱ — فقط برای سنجه‌های با کمتر از دو اجرای ثبت‌شده
+ * (بدون روند خودِ کودک) مبنای «ضعف نسبی» می‌ماند.
  * این بازه‌ها معیار بالینی نیستند — مرجع نسبیِ ثابت برای مقایسهٔ درون‌گروهی‌اند
  * (کف/سقف از schema پل نتایج: srt ۸۰..۳۰۰۰، tr تا ۲۰۰، score_raw تا ۳M — اینجا بازهٔ متعارف کودک). */
 const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower' | 'higher' }> = {
@@ -233,6 +235,8 @@ const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower'
 };
 
 const WEAKNESS_THRESHOLD_01 = 0.5;
+/* حداقل اجرای ثبت‌شدهٔ یک سنجه تا مقایسه با روند خودِ کودک جای باند مرجع را بگیرد (بازخورد درمانگر). */
+const OWN_HISTORY_MIN_RUNS = 2;
 
 /* دستور جلسهٔ باندی پرونده‌های بی‌سابقه = نخستین ردیف‌های PATHWAY_SUGGEST (rehacom.js) تا ظرفیت
  * اسلات‌ها (۱/۲/۱): گرم‌کردن + دو اصلی + خاتمه، با حفظ ردیف‌های kind برای نقشهٔ بند الف-۲-۲ سند A3.
@@ -317,6 +321,9 @@ interface RunFacts {
   group: string;
   ts: number;
   norm: number | null;
+  metricKey: string;
+  value: number | null;
+  direction: 'lower' | 'higher';
 }
 
 function metricsOf(row: ProgressRow): Record<string, unknown> {
@@ -366,6 +373,7 @@ interface Scored {
   order: number;
   focusTitle: string | null;
   weaknessRuns: number | null;
+  ownTrend: boolean;
   recency: boolean;
   prescription: boolean;
 }
@@ -374,6 +382,7 @@ function reasonOf(item: Scored): string {
   if (item.focusTitle) return `هدف پرونده: ${item.focusTitle}`;
   if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
     const title = GROUP_TITLES_FA[item.group] ?? item.group;
+    if (item.ownTrend) return `نسبت به روند خودش، ${title} افت نشان می‌دهد — بر پایهٔ ${faNum(item.weaknessRuns)} اجرا`;
     return `ضعف نسبی در ${title} بر پایهٔ ${faNum(item.weaknessRuns)} اجرا`;
   }
   if (item.recency) return RECENCY_REASON_FA;
@@ -385,6 +394,7 @@ interface RunContext {
   slugRuns: Map<string, number>;
   slugLastTs: Map<string, number>;
   weakGroups: Map<string, number>;
+  ownTrendWeakGroups: Set<string>;
   neverTrainedGroups: Set<string>;
   recencyGroup: string | null;
   freshExcluded: Set<string>;
@@ -405,7 +415,10 @@ function factsOf(rows: ProgressRow[]): RunFacts[] {
       slug: r.game_slug,
       group: SLUG_GROUP[r.game_slug] ?? 'general',
       ts: tsOf(r.created_at),
-      norm: norm01(pk.key, value)
+      norm: norm01(pk.key, value),
+      metricKey: pk.key,
+      value,
+      direction: pk.direction
     };
   });
 }
@@ -419,11 +432,21 @@ function focusTitlesOf(focusKeys: string[]): Map<string, string> {
   return map;
 }
 
-/** آمار گروهی از اجراهای مرتب زمانی: ضعف، گروه‌های بی‌سابقه، دیرهنگام‌ترین حوزه، تازگی هر اسلاگ. */
-function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, string>): RunContext {
-  const groupStats = new Map<string, { runs: number; normSum: number; normCount: number; lastTs: number | null }>();
+/** آمار تجمعی از اجراهای مرتب زمانی — پشتوانهٔ حکم ضعف و تازگی. */
+type GroupStat = { runs: number; normSum: number; normCount: number; lastTs: number | null };
+type MetricRun = { direction: 'lower' | 'higher'; values: number[]; normSum: number; normCount: number };
+
+function collectRunStats(sortedFacts: RunFacts[]): {
+  groupStats: Map<string, GroupStat>;
+  slugRuns: Map<string, number>;
+  slugLastTs: Map<string, number>;
+  metricRuns: Map<string, Map<string, MetricRun>>;
+} {
+  const groupStats = new Map<string, GroupStat>();
   const slugRuns = new Map<string, number>();
   const slugLastTs = new Map<string, number>();
+  // مقایسه با روند خودِ کودک — مقادیر سنجهٔ اصلی هر (گروه، کلید سنجه) به ترتیب صعودی زمان
+  const metricRuns = new Map<string, Map<string, MetricRun>>();
   for (const f of sortedFacts) {
     const g = groupStats.get(f.group) ?? { runs: 0, normSum: 0, normCount: 0, lastTs: null as number | null };
     g.runs += 1;
@@ -435,12 +458,62 @@ function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, s
     groupStats.set(f.group, g);
     slugRuns.set(f.slug, (slugRuns.get(f.slug) ?? 0) + 1);
     slugLastTs.set(f.slug, f.ts);
+    if (f.value !== null) {
+      const byMetric = metricRuns.get(f.group) ?? new Map();
+      const rec = byMetric.get(f.metricKey) ?? { direction: f.direction, values: [], normSum: 0, normCount: 0 };
+      rec.values.push(f.value);
+      if (f.norm !== null) {
+        rec.normSum += f.norm;
+        rec.normCount += 1;
+      }
+      byMetric.set(f.metricKey, rec);
+      metricRuns.set(f.group, byMetric);
+    }
   }
+  return { groupStats, slugRuns, slugLastTs, metricRuns };
+}
 
+/** حکم ضعف هر گروه: سنجه با ≥۲ اجرا فقط با روند خودِ کودک، بی‌سابقه با باند مرجع. */
+function weaknessVerdictOf(
+  groupStats: Map<string, GroupStat>,
+  metricRuns: Map<string, Map<string, MetricRun>>
+): { weakGroups: Map<string, number>; ownTrendWeakGroups: Set<string> } {
   const weakGroups = new Map<string, number>(); // group → شمار اجرای مبنای جملهٔ ضعف
+  const ownTrendWeakGroups = new Set<string>();
   for (const [g, st] of groupStats) {
-    if (st.normCount > 0 && st.normSum / st.normCount < WEAKNESS_THRESHOLD_01) weakGroups.set(g, st.runs);
+    // سنجهٔ با ≥۲ اجرای ثبت‌شده فقط با روند خودِ کودک سنجیده می‌شود: تازه‌ترین بدتر از نخستین = ضعف (جهت‌دار).
+    let ownWeak = false;
+    let hasOwnHistory = false;
+    let bandSum = 0;
+    let bandCount = 0;
+    const byMetric = metricRuns.get(g);
+    if (byMetric) {
+      for (const rec of byMetric.values()) {
+        if (rec.values.length >= OWN_HISTORY_MIN_RUNS) {
+          hasOwnHistory = true;
+          const last = rec.values[rec.values.length - 1];
+          const first = rec.values[0];
+          if (rec.direction === 'lower' ? last > first : last < first) ownWeak = true;
+        } else {
+          bandSum += rec.normSum;
+          bandCount += rec.normCount;
+        }
+      }
+    }
+    if (ownWeak) {
+      weakGroups.set(g, st.runs);
+      ownTrendWeakGroups.add(g);
+    } else if (!hasOwnHistory && bandCount > 0 && bandSum / bandCount < WEAKNESS_THRESHOLD_01) {
+      weakGroups.set(g, st.runs);
+    }
   }
+  return { weakGroups, ownTrendWeakGroups };
+}
+
+/** آمار گروهی از اجراهای مرتب زمانی: ضعف، گروه‌های بی‌سابقه، دیرهنگام‌ترین حوزه، تازگی هر اسلاگ. */
+function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, string>): RunContext {
+  const { groupStats, slugRuns, slugLastTs, metricRuns } = collectRunStats(sortedFacts);
+  const { weakGroups, ownTrendWeakGroups } = weaknessVerdictOf(groupStats, metricRuns);
   // گروه‌های هرگز تمرین‌نشده فقط وقتی سابقهٔ اجرا هست +۲ می‌گیرند (در بی‌داده، نیاز حوزه‌ای حاکم است).
   const neverTrainedGroups = new Set<string>();
   if (sortedFacts.length > 0) {
@@ -462,6 +535,7 @@ function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, s
     slugRuns,
     slugLastTs,
     weakGroups,
+    ownTrendWeakGroups,
     neverTrainedGroups,
     recencyGroup,
     freshExcluded: new Set(sortedFacts.slice(-2).map((f) => f.slug)),
@@ -492,6 +566,7 @@ function scoreCatalog(ctx: RunContext, ageYears: number | null): Scored[] {
       order: i,
       focusTitle,
       weaknessRuns,
+      ownTrend: ctx.ownTrendWeakGroups.has(entry.group),
       recency: ctx.recencyGroup !== null && entry.group === ctx.recencyGroup && focusTitle === null && weaknessRuns === null,
       prescription: ctx.activeRx.has(entry.ref)
     });

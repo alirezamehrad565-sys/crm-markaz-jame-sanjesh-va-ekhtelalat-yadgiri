@@ -4,6 +4,11 @@ import {
   applyAdaptiveLevel,
   serializeDecision,
   ADAPTIVE_MIN_SESSIONS,
+  EASIER_COMMISSION_PCT,
+  EASIER_NOGO_PCT,
+  HARDER_NOGO_PCT,
+  HARDER_COMMISSION_PCT,
+  STABLE_RT_DELTA_MS,
   WINDOW_MIN_MS,
   WINDOW_MAX_MS
 } from '../adaptive';
@@ -50,7 +55,9 @@ describe('سخت‌ترشدن — تسلط پایدار دو جلسه + RT پا�
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('harder');
     expect(d.change).toEqual({ param: 'response_window_go_ms', from: 1500, to: 1400 });
-    expect(d.reason).toContain('پنجره تنگ‌تر شد');
+    expect(d.reason).toBe(`دو جلسهٔ پیاپی با بازداری ≥${HARDER_NOGO_PCT}%، خطای پاسخ به غیرهدف (کمیسیون) ≤${HARDER_COMMISSION_PCT}% و زمان واکنش (RT) پایدار (±${STABLE_RT_DELTA_MS}ms) — پنجره تنگ‌تر شد`);
+    expect(d.reason).toContain('خطای پاسخ به غیرهدف (کمیسیون)');
+    expect(d.reason).toContain('زمان واکنش (RT) پایدار');
     expect(d.evidence.latest.length).toBe(2);
   });
 
@@ -76,6 +83,8 @@ describe('آسان‌ترشدن — فشار بیش از ظرفیت دو جلس�
     const d = decideAdaptive(hist, L1500, { adaptiveEnabled: true });
     expect(d.action).toBe('easier');
     expect(d.change).toEqual({ param: 'response_window_go_ms', from: 1500, to: 1650 });
+    expect(d.reason).toBe(`دو جلسهٔ پیاپی با خطای پاسخ به غیرهدف (کمیسیون) ≥${EASIER_COMMISSION_PCT}% یا بازداری <${EASIER_NOGO_PCT}% — پنجرهٔ پاسخ گشادتر شد`);
+    expect(d.reason).toContain('خطای پاسخ به غیرهدف (کمیسیون)');
   });
 
   it('بازداری زیرنصف در دو جلسه → آسان‌ترشدن', () => {

@@ -34,17 +34,17 @@ function metricPartsFa(m) {
     parts.push(`کاشی ${fa(m.best_tile)}`);
     if (Number.isInteger(m.moves_count)) parts.push(`${fa(m.moves_count)} حرکت`);
   } else if (m.srt_median_ms !== undefined) {
-    if (typeof m.srt_median_ms === 'number' && Number.isFinite(m.srt_median_ms)) parts.push(`میانگین واکنش ${fa(m.srt_median_ms)} میلی‌ثانیه`);
-    if (typeof m.srt_omission_rate === 'number' && Number.isFinite(m.srt_omission_rate)) parts.push(`حذف ${fa(Math.round(m.srt_omission_rate * 100))} درصد`);
+    if (typeof m.srt_median_ms === 'number' && Number.isFinite(m.srt_median_ms)) parts.push(`میانهٔ زمان واکنش (RT) ${fa(m.srt_median_ms)} میلی‌ثانیه`);
+    if (typeof m.srt_omission_rate === 'number' && Number.isFinite(m.srt_omission_rate)) parts.push(`خطای حذف (اومیشن) ${fa(Math.round(m.srt_omission_rate * 100))} درصد`);
   } else if (m.mm_flips !== undefined) {
     if (Number.isInteger(m.mm_pairs)) parts.push(`${fa(m.mm_pairs)} جفت`);
     if (Number.isInteger(m.mm_flips)) parts.push(`${fa(m.mm_flips)} برگشت کارت`);
   } else if (m.pr_on_target_mean !== undefined) {
     if (typeof m.pr_on_target_mean === 'number' && Number.isFinite(m.pr_on_target_mean)) parts.push(`همراهی هدف ${fa(m.pr_on_target_mean)} درصد`);
   } else if (m.nb_n_level !== undefined) {
-    if (m.nb_n_level === 1) parts.push('یک‌پشتی');
-    else if (m.nb_n_level === 2) parts.push('دوپشتی');
-    else if (Number.isInteger(m.nb_n_level)) parts.push(`${fa(m.nb_n_level)}پشتی`);
+    if (m.nb_n_level === 1) parts.push('یک‌پشتی (ان‌بک)');
+    else if (m.nb_n_level === 2) parts.push('دوپشتی (ان‌بک)');
+    else if (Number.isInteger(m.nb_n_level)) parts.push(`${fa(m.nb_n_level)}پشتی (ان‌بک)`);
     if (typeof m.nb_accuracy === 'number' && Number.isFinite(m.nb_accuracy)) parts.push(`دقت ${fa(Math.round(m.nb_accuracy * 100))} درصد`);
   } else if (m.tg_levels_done !== undefined) {
     if (Number.isInteger(m.tg_levels_done)) parts.push(`${fa(m.tg_levels_done)} سطح`);
@@ -53,8 +53,8 @@ function metricPartsFa(m) {
     if (Number.isInteger(m.tr_steps_total)) parts.push(`${fa(m.tr_steps_total)} گام`);
     if (Number.isInteger(m.tr_wrong_taps)) parts.push(`${fa(m.tr_wrong_taps)} لمس نادرست`);
   } else if (m.vg_inhib_rate !== undefined) {
-    if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`مهار ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
-    if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`حذف ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
+    if (typeof m.vg_inhib_rate === 'number' && Number.isFinite(m.vg_inhib_rate)) parts.push(`نرخ مهار پاسخ نادرست ${fa(Math.round(m.vg_inhib_rate * 100))} درصد`);
+    if (typeof m.vg_omission_rate === 'number' && Number.isFinite(m.vg_omission_rate)) parts.push(`خطای حذف (اومیشن) ${fa(Math.round(m.vg_omission_rate * 100))} درصد`);
   } else if (m.pb_rounds !== undefined) {
     if (typeof m.pb_accuracy === 'number' && Number.isFinite(m.pb_accuracy)) parts.push(`پیش‌گویی درست ${fa(Math.round(m.pb_accuracy * 100))} درصد`);
     if (Number.isInteger(m.pb_rounds)) parts.push(`${fa(m.pb_rounds)} دور`);

@@ -496,7 +496,7 @@ describe('تحویل د — خطوط فارسی درمانگر', () => {
     activity.rt.median = 740;
     activity.stage = { id: 's3', index: 3, title_fa: 'حقهٔ تمام‌عیار', passed: true, stars: 2 };
     const line = activityLineFa(activity);
-    expect(line).toContain('فعالیت «فعالیت آزمون» (استروپ) — مرحلهٔ «حقهٔ تمام‌عیار»');
+    expect(line).toContain('فعالیت «فعالیت آزمون» (تداخل رنگ-واژه (استروپ)) — مرحلهٔ «حقهٔ تمام‌عیار»');
     expect(line).toContain('دقت ۷۸٪ (هم‌خوان ۸۴٪، ناهم‌خوان ۷۲٪)');
     expect(line).toContain('هزینهٔ تداخل ۱۹۰ میلی‌ثانیه');
     expect(line).toContain('میانهٔ زمان واکنش ۷۴۰ میلی‌ثانیه، پراکندگی نسبی ۰٫۲۸');
@@ -514,7 +514,8 @@ describe('تحویل د — خطوط فارسی درمانگر', () => {
     activity.stage = { id: 's1', index: 1, title_fa: 'گرم‌کردن', passed: false, stars: 0 };
     const line = activityLineFa(activity);
     expect(line).toContain('گوهای درست ۷۰٪، بازداری درست ۵۵٪');
-    expect(line).toContain('کمیسیون ۱۲٪، اُمیشن ۹٪');
+    expect(line).toContain('خطای پاسخ به غیرهدف (کمیسیون) ۱۲٪؛ خطای حذف (اومیشن) ۹٪');
+    expect(line).not.toContain('اُمیشن');
     expect(line).toContain('ملاک گذار هنوز کامل نشده');
     expect(line).toContain('۰ ستاره از ۳');
   });

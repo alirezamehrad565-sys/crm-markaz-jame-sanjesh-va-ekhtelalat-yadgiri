@@ -56,6 +56,8 @@ type PinballCoreApi = {
   bumperViewTimeMs: (bumperCount: number) => number;
   makeRandom: (seed: string) => () => number;
   DEFAULT_ROUND_COUNT: number;
+  startBumperCountFor: (age: number | null | undefined) => number;
+  cellsPerSecondFor: (age: number | null | undefined) => number;
 };
 
 const loadCore = (): PinballCoreApi => {
@@ -153,6 +155,52 @@ describe('آینه‌های پنهان — هستهٔ خالص (پورت open-pi
     expect(core.bumperViewTimeMs(5)).toBe(3000);
     expect(core.bumperViewTimeMs(2)).toBe(2400);
     expect(core.bumperViewTimeMs(9)).toBe(3800);
+    expect(core.DEFAULT_ROUND_COUNT).toBe(7);
+  });
+});
+
+describe('پلهٔ کودک آینه‌های پنهان (CL-5) — شروع ۳ آینه و سرعت آرام برای سن ≤۷', () => {
+  test('شروع تختهٔ ۴×۴: سه آینه برای سن ≤۷ و پنج آینه برای سن >۷ یا نامعلوم', () => {
+    expect(core.startBumperCountFor(4)).toBe(3);
+    expect(core.startBumperCountFor(6)).toBe(3);
+    expect(core.startBumperCountFor(7)).toBe(3);
+    expect(core.startBumperCountFor(8)).toBe(5);
+    expect(core.startBumperCountFor(15)).toBe(5);
+    expect(core.startBumperCountFor(null)).toBe(5);
+    expect(core.startBumperCountFor(undefined)).toBe(5);
+    const childGame = core.createGame(4, core.startBumperCountFor(6), core.makeRandom('CHILD-1'));
+    expect(childGame.bumperArray).toHaveLength(3);
+    const adultGame = core.createGame(4, core.startBumperCountFor(null), core.makeRandom('ADULT-1'));
+    expect(adultGame.bumperArray).toHaveLength(5);
+  });
+
+  test('سرعت حرکت توپ: ۴٫۵ خانه بر ثانیه برای سن ≤۷ و ۶ برای سن >۷ یا نامعلوم', () => {
+    expect(core.cellsPerSecondFor(4)).toBe(4.5);
+    expect(core.cellsPerSecondFor(6)).toBe(4.5);
+    expect(core.cellsPerSecondFor(7)).toBe(4.5);
+    expect(core.cellsPerSecondFor(8)).toBe(6);
+    expect(core.cellsPerSecondFor(15)).toBe(6);
+    expect(core.cellsPerSecondFor(null)).toBe(6);
+    expect(core.cellsPerSecondFor(undefined)).toBe(6);
+  });
+
+  test('نردبان سازگارشوی کودک با آغاز ۳ آینه: برد +۱ و باخت به تختهٔ کوچک‌تر با کف ۲ آینه می‌رسد', () => {
+    const win = core.resolveRound({ size: 4, bumperCount: core.startBumperCountFor(6), remaining: core.DEFAULT_ROUND_COUNT, score: 0 }, true);
+    expect(win.size).toBe(4);
+    expect(win.bumperCount).toBe(4);
+    expect(win.isGameOver).toBe(false);
+    const lose = core.resolveRound({ size: 4, bumperCount: core.startBumperCountFor(6), remaining: core.DEFAULT_ROUND_COUNT, score: 0 }, false);
+    expect(lose.size).toBe(3);
+    expect(lose.bumperCount).toBe(2);
+    expect(lose.bumperCount).toBeGreaterThanOrEqual(2);
+  });
+
+  test('سیم‌کشی نمایش‌لایه: آینهٔ آغاز و سرعت از هسته با سن می‌آید و شمار دور پیش‌فرض ۷ می‌ماند', () => {
+    expect(coreJs).toContain('function startBumperCountFor(age)');
+    expect(coreJs).toContain('function cellsPerSecondFor(age)');
+    expect(appJs).toContain('var CELLS_PER_SECOND = 6;');
+    expect(appJs).toContain('CELLS_PER_SECOND = C.cellsPerSecondFor(CHILD_AGE);');
+    expect(appJs).toContain('bumperCount: C.startBumperCountFor(CHILD_AGE)');
     expect(core.DEFAULT_ROUND_COUNT).toBe(7);
   });
 });

@@ -96,9 +96,9 @@ describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپ
     metrics_json: metricsJson
   });
 
-  it('چراغ واکنش: میانگین واکنش · حذف — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
+  it('چراغ واکنش: میانهٔ زمان واکنش (RT) · خطای حذف (اومیشن) — بدون ستاره؛ ناتمام همان خط بازی‌ناخنژاد', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_fastest_ms: 412, srt_omissions: 2, srt_trials: 60, srt_omission_rate: 0.04, stars: 2, passed: 1 })), 'چراغ واکنش');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش · میانگین واکنش ۸۷۶ میلی‌ثانیه · حذف ۴ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش · میانهٔ زمان واکنش (RT) ۸۷۶ میلی‌ثانیه · خطای حذف (اومیشن) ۴ درصد');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(arcadeRowLineFa(rowOf(JSON.stringify({ srt_median_ms: 876, srt_omission_rate: 0.04, stars: 2 }), 'abandoned'), 'چراغ واکنش')).toBe('۱۴۰۵/۰۹/۱۴ · چراغ واکنش — ناتمام');
@@ -122,9 +122,9 @@ describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپ
 
   it('ن‌پشت فضایی: دوپشتی و یک‌پشتی · دقت — بدون ستاره و بدون رقم لاتین', () => {
     const two = arcadeRowLineFa(rowOf(JSON.stringify({ nb_n_level: 2, nb_scored: 40, nb_correct: 34, nb_hits: 30, nb_misses: 3, nb_false_alarms: 1, nb_accuracy: 0.85, passed: 1 })), 'ن‌پشت فضایی');
-    expect(two).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · دوپشتی · دقت ۸۵ درصد');
+    expect(two).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · دوپشتی (ان‌بک) · دقت ۸۵ درصد');
     const one = arcadeRowLineFa(rowOf(JSON.stringify({ nb_n_level: 1, nb_accuracy: 0.85, passed: 1 })), 'ن‌پشت فضایی');
-    expect(one).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · یک‌پشتی · دقت ۸۵ درصد');
+    expect(one).toBe('۱۴۰۵/۰۹/۱۴ · ن‌پشت فضایی · یک‌پشتی (ان‌بک) · دقت ۸۵ درصد');
     expect(two).not.toContain('ستاره');
     expect(two).not.toMatch(/[0-9]/);
     expect(two).toMatch(/[۰-۹]/);
@@ -146,9 +146,9 @@ describe('خط نتیجهٔ arcade در پروفایل (هفت بازی بازپ
     expect(line).toMatch(/[۰-۹]/);
   });
 
-  it('نگهبان توجه: مهار · حذف — بدون ستاره و بدون رقم لاتین', () => {
+  it('نگهبان توجه: نرخ مهار پاسخ نادرست · خطای حذف (اومیشن) — بدون ستاره و بدون رقم لاتین', () => {
     const line = arcadeRowLineFa(rowOf(JSON.stringify({ vg_hits: 45, vg_commissions: 3, vg_omissions: 2, vg_nogo: 50, vg_inhib_rate: 0.78, vg_omission_rate: 0.06, stars: 2, passed: 1 })), 'نگهبان توجه');
-    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · نگهبان توجه · مهار ۷۸ درصد · حذف ۶ درصد');
+    expect(line).toBe('۱۴۰۵/۰۹/۱۴ · نگهبان توجه · نرخ مهار پاسخ نادرست ۷۸ درصد · خطای حذف (اومیشن) ۶ درصد');
     expect(line).not.toContain('ستاره');
     expect(line).not.toMatch(/[0-9]/);
     expect(line).toMatch(/[۰-۹]/);

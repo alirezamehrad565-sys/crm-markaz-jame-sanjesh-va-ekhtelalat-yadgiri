@@ -368,8 +368,8 @@ describe('renderRecommendationCard — سربرگ، چیپ سن/باند و حل
     await renderRecommendationCard(box, 'rc8');
     expect(textOf(one(box, 'gmk-pr-note'))).toBe('پرونده هنوز سابقهٔ تمرین ندارد؛ پیشنهادها بر پایهٔ باند سنی چیده شده‌اند.');
     const titles = all(box, 'gmk-pr-item__title').map((n) => textOf(n));
-    expect(titles).toContain('ن‌پشت');
-    expect(titles).toContain('بلوک‌های کورسی');
+    expect(titles).toContain('حافظهٔ کاری توالی (ان‌بک)');
+    expect(titles).toContain('بلوک‌های مکان (کورسی)');
     expect(all(box, 'badge--neutral').map((n) => textOf(n))).toEqual(['بسته', 'بسته']);
     const addButtons = all(box, 'btn').filter((n) => textOf(n).includes('افزودن به جلسه'));
     expect(addButtons.length).toBe(4);
@@ -456,8 +456,8 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(trend.getAttribute('aria-live')).toBe('polite');
     const lines = all(box, 'gmk-pr__trend-line').map((n) => textOf(n));
     expect(lines.length).toBe(2);
-    expect(lines[0]).toBe('در حافظه روند بهبود دیده می‌شود: دقت از ۶۲٪ به ۷۸٪ رسیده است.');
-    expect(lines[1]).toBe('در توجه روند بهبود دیده می‌شود: میانگین واکنش از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است.');
+    expect(lines[0]).toBe('در حافظه روند بهبود دیده می‌شود: دقت ان‌بک از ۶۲٪ به ۷۸٪ رسیده است.');
+    expect(lines[1]).toBe('در توجه روند بهبود دیده می‌شود: میانهٔ زمان واکنش (RT) از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است.');
   });
 
   it('بلوک ۲ — خط دوز با رشتهٔ دقیق', async () => {
@@ -508,7 +508,7 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     expect(svg.getAttribute('preserveAspectRatio')).toBe('none');
     expect(svg.getAttribute('role')).toBe('img');
     expect(svg.getAttribute('aria-label')).toBe(
-      `روند چراغ واکنش از ${formatJalaliNumeric(tehranYmdOfIso(D1))} تا ${formatJalaliNumeric(tehranYmdOfIso(D5))} — میانگین واکنش: ۹۸۰ به ۸۲۰ میلی‌ثانیه؛ بهبود ۱۶۰ میلی‌ثانیه`
+      `روند چراغ واکنش از ${formatJalaliNumeric(tehranYmdOfIso(D1))} تا ${formatJalaliNumeric(tehranYmdOfIso(D5))} — میانهٔ زمان واکنش (RT): ۹۸۰ به ۸۲۰ میلی‌ثانیه؛ بهبود ۱۶۰ میلی‌ثانیه`
     );
     const line = svg.descendants().find((n) => n.tagName === 'polyline') as FakeNode;
     const xs = String(line.getAttribute('points')).split(' ').map((p) => Number(p.split(',')[0]));
@@ -548,6 +548,47 @@ describe('renderProgressPanel — پنج بلوک به ترتیب §۲ سند ط
     const legacyRows = tables[2].descendants().filter((n) => n.tagName === 'tr');
     expect(legacyRows.length).toBe(2);
     expect(textOf(legacyRows[1].children[1])).toBe('—');
+  });
+
+  it('تمرین باشگاه (sd) با score_raw سطح ردیف: اسپارک، مقدار اصلی و خط قدم بعدی', async () => {
+    stub.progress = {
+      ...PROGRESS,
+      totals: { runs: 6, completed: 4, abandoned: 2, minutes_total: 20, runs_per_week_avg: 0.5, last_run_at: '2025-09-12T10:30:00.000Z' },
+      games: [
+        { slug: 'sd-digits-fa', runs: 4, completed: 4, abandoned: 0, last_played_at: D5, gap_days: 1,
+          primary: { key: 'score_raw', value_last: 1200, value_best: 1200, direction: 'higher' },
+          series: [
+            { at: D1, duration_ms: 240000, end_state: 'completed', score_raw: 1000, level_index: 0, metrics: {} },
+            { at: D3, duration_ms: 240000, end_state: 'completed', score_raw: 1100, level_index: 0, metrics: {} },
+            { at: D4, duration_ms: 240000, end_state: 'completed', score_raw: 1150, level_index: 0, metrics: {} },
+            { at: D5, duration_ms: 240000, end_state: 'completed', score_raw: 1200, level_index: 0, metrics: {} }
+          ] },
+        { slug: 'alertness-fa', runs: 2, completed: 2, abandoned: 0, last_played_at: D4, gap_days: 2,
+          primary: { key: 'srt_median_ms', value_last: 900, value_best: 900, direction: 'lower' },
+          series: [
+            { at: D1, duration_ms: 240000, end_state: 'completed', score_raw: null, level_index: 0, metrics: { srt_median_ms: 900 } },
+            { at: D3, duration_ms: 240000, end_state: 'completed', score_raw: null, level_index: 0, metrics: { srt_median_ms: 900 } }
+          ] },
+        { slug: '2048-fa', runs: 1, completed: 0, abandoned: 1, last_played_at: null, gap_days: null,
+          primary: null,
+          series: [{ at: '2025-06-01T10:00:00Z', duration_ms: 300000, end_state: 'abandoned', score_raw: null, level_index: null, metrics: {} }] }
+      ],
+      flags: []
+    };
+    const box = boxOf();
+    await renderProgressPanel(box, 'pp-sd1');
+    const games = all(box, 'gmk-pr-game');
+    expect(games.length).toBe(3);
+    /* sd: اسپارک و جدول از score_raw سطح ردیف تغذیه می‌شود — مقدار خام دیگر «—» نیست */
+    expect(games[0].descendants().find((n) => n.tagName === 'svg')).not.toBeUndefined();
+    const sdTable = one(games[0], 'gmk-pr-game__table') as FakeNode;
+    const sdFirstRow = sdTable.descendants().filter((n) => n.tagName === 'tr')[1];
+    expect(textOf(sdFirstRow.children[1])).toBe('امتیاز ۱۲۰۰');
+    const nexts = all(box, 'gmk-pr-game__next').map((n) => textOf(n));
+    expect(nexts.length).toBe(3);
+    expect(nexts[0]).toBe('قدم بعدی: ادامهٔ همین ریتم تمرین');
+    expect(nexts[1]).toBe('قدم بعدی: تمرین در همین سطح با پلهٔ آسان‌تر برای شروع');
+    expect(nexts[2]).toBe('قدم بعدی: نخستین اجرا — خط پایهٔ خودش ساخته می‌شود');
   });
 
   it('بلوک ۵ — قاب «پیشنهاد برای جلسهٔ بعد» داخل پنل با دکمهٔ draft', async () => {

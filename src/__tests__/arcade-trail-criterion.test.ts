@@ -32,8 +32,13 @@ type TrailPayload = {
 
 type TrailLevel = { title: string; kind: string; hint: string; dense: boolean };
 
+type TrailPracticeRound = { title: string; labels: string[] } | null;
+
 type TrailCoreApi = {
   LEVELS: TrailLevel[];
+  PRACTICE_TITLE: string;
+  PRACTICE_LABELS: string[];
+  practiceRoundFor: (age: number | null | undefined, doneCount: number) => TrailPracticeRound;
   buildPayload: (input: TrailPayloadInput) => TrailPayload;
 };
 
@@ -173,5 +178,58 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
     const input: TrailPayloadInput = { wrong: 2, longPauses: 1, steps: 10, stars: 1, levelIndex: 3, ageYears: 12 };
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
+  });
+});
+
+describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نقطهٔ بی‌امتیاز برای کودکِ بدون پیشرفت', () => {
+  const bodyOf = (fnName: string): string => {
+    const start = trailJs.indexOf('function ' + fnName);
+    if (start === -1) { throw new Error('تابع یافت نشد: ' + fnName); }
+    const next = trailJs.indexOf('\n  function ', start + 1);
+    return trailJs.slice(start, next === -1 ? trailJs.length : next);
+  };
+
+  test('دور تمرینی: چهار نقطهٔ ارقامی با برچسب «تمرینی» — فقط برای سن ≤۷ و بدون پیشرفت ذخیره‌شده', () => {
+    expect(core.PRACTICE_TITLE).toBe('تمرینی');
+    expect(core.PRACTICE_LABELS).toEqual(['۱', '۲', '۳', '۴']);
+    const child = core.practiceRoundFor(6, 0);
+    expect(child).not.toBeNull();
+    expect(child!.title).toBe('تمرینی');
+    expect(child!.labels).toHaveLength(4);
+    expect(core.practiceRoundFor(7, 0)).not.toBeNull();
+    expect(core.practiceRoundFor(6, 1)).toBeNull();
+    expect(core.practiceRoundFor(6, 5)).toBeNull();
+    expect(core.practiceRoundFor(8, 0)).toBeNull();
+    expect(core.practiceRoundFor(null, 0)).toBeNull();
+    expect(core.practiceRoundFor(undefined, 0)).toBeNull();
+  });
+
+  test('دور تمرینی ثبت نمی‌شود: شاخهٔ تمرینی پیش از ستاره و پیشرفت می‌بندد و بارنامه فقط در پایان می‌آید', () => {
+    const completeBody = bodyOf('completeLevel');
+    const branchStart = completeBody.indexOf('if (session.practice)');
+    const branchEnd = completeBody.indexOf('return;', branchStart);
+    expect(branchStart).toBeGreaterThan(-1);
+    expect(branchEnd).toBeGreaterThan(branchStart);
+    const practiceBranch = completeBody.slice(branchStart, branchEnd);
+    expect(practiceBranch).toContain('شروع مرحلهٔ اول');
+    expect(completeBody.indexOf('session.lastStars = stars')).toBeGreaterThan(branchEnd);
+    expect(completeBody.indexOf('saveProgress')).toBeGreaterThan(branchEnd);
+    expect(completeBody).not.toContain('buildPayload');
+    const finishBody = bodyOf('showFinish');
+    expect(finishBody).toContain('TrailCore.buildPayload');
+    expect((trailJs.match(/ArcadeBridge\.report/g) ?? [])).toHaveLength(1);
+    expect(bodyOf('gotoNextLevel')).toContain('startLevel(0)');
+  });
+
+  test('پنج مرحلهٔ واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحلهٔ ۱ درون جریان همان مرحله می‌نشیند', () => {
+    expect(core.LEVELS).toHaveLength(5);
+    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'mixed15', 'mixed20']);
+    expect(trailJs).toContain('session.practice = practice !== null;');
+    expect(trailJs).toContain('practiceRoundFor(CHILD_AGE, loadProgress())');
+    expect(trailJs).toContain('var practicePlayed = false;');
+    expect(trailJs).toContain('PRACTICE_HINT');
+    expect(bodyOf('startLevel')).toContain('practice !== null ? practice.labels : levelLabels(level.kind)');
+    expect(bodyOf('startLevel')).toContain('session.wrong = 0;');
+    expect(bodyOf('startLevel')).toContain('session.longPauses = 0;');
   });
 });

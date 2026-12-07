@@ -52,7 +52,7 @@ function assessmentBody() {
       ...t.body,
       package_id: 'stage-assess',
       mode: 'assessment' as const,
-      protocol: { id: 'gonogo-standard', version: '1.0.0' },
+      protocol: { id: 'gonogo-standard', version: '1.1.0' },
       missions: [{ ...t.body.missions[0], items }]
     }
   };

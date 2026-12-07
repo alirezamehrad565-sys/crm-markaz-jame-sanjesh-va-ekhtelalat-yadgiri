@@ -265,6 +265,25 @@
 
   var DEFAULT_ROUND_COUNT = 7;
 
+  /* پلهٔ کودک (CL-5) — آغاز تختهٔ ۴×۴ با ۳ آینه و سرعت آرام برای سن ≤۷؛ نردبان resolveRound و کف ۲ همان است */
+  var START_BUMPERS = 5;
+  var CHILD_START_BUMPERS = 3;
+  var BASE_CELLS_PER_SECOND = 6;
+  var CHILD_CELLS_PER_SECOND = 4.5;
+  var CHILD_MAX_AGE = 7;
+
+  function isChildAge(age) {
+    return age !== null && age !== undefined && age <= CHILD_MAX_AGE;
+  }
+
+  function startBumperCountFor(age) {
+    return isChildAge(age) ? CHILD_START_BUMPERS : START_BUMPERS;
+  }
+
+  function cellsPerSecondFor(age) {
+    return isChildAge(age) ? CHILD_CELLS_PER_SECOND : BASE_CELLS_PER_SECOND;
+  }
+
   var PinballCore = {
     DIRECTIONS: DIRECTIONS,
     MOVE_DELTA: MOVE_DELTA,
@@ -282,7 +301,9 @@
     resolveRound: resolveRound,
     buildPayload: buildPayload,
     bumperViewTimeMs: bumperViewTimeMs,
-    DEFAULT_ROUND_COUNT: DEFAULT_ROUND_COUNT
+    DEFAULT_ROUND_COUNT: DEFAULT_ROUND_COUNT,
+    startBumperCountFor: startBumperCountFor,
+    cellsPerSecondFor: cellsPerSecondFor
   };
 
   if (typeof module !== 'undefined' && module.exports) {

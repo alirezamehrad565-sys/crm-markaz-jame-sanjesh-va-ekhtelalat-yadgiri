@@ -3,6 +3,7 @@ import { GAME_KINDS, type GameKind } from './registry';
 import { bandForAge, type AgeBandId } from './protocol';
 import { computeMetricValue, INTERFERENCE_MIN_CONGRUENT_RT, type ScoredAttempt } from './pure';
 import { nbackMasteryGateOf, summarizeAttempts, type AttemptEvidence } from './scoring';
+import { TERM_FA } from './glossary';
 import type { MetricUnit, SessionValidity } from './types';
 import type { QualityVerdict } from './quality';
 
@@ -331,15 +332,15 @@ const KIND_FA: Record<GameKind, string> = {
   gonogo: 'گو/نوگو',
   numline: 'خط عدد',
   scan: 'جست‌وجوی موج',
-  stroop: 'استروپ',
-  flanker: 'فلانکر',
-  nback: 'ان‌بک',
-  corsi: 'کورسی',
+  stroop: 'تداخل رنگ-واژه (استروپ)',
+  flanker: 'حذف مزاحم (فلانکر)',
+  nback: 'حافظهٔ کاری توالی (ان‌بک)',
+  corsi: 'بلوک‌های مکان (کورسی)',
   span: 'بازهٔ عددی',
-  simon: 'سیمون',
+  simon: 'تقلید توالی (سیمون)',
   numcompare: 'مقایسهٔ گله‌ها',
   mathfacts: 'قطار حساب',
-  schulte: 'شولته'
+  schulte: 'جدول شولته'
 };
 
 /* شاخهٔ دقتِ خانوادهٔ استروپ/فلانکر/مقایسهٔ گله‌ها/قطار حساب — جدا شده از activityLineFa
@@ -382,9 +383,9 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     if (main.length === 0) main.push('سنجه‌های گو/نوگو تعریف‌نشده');
     const c = pct(v('commission_pct_gonogo'));
     const o = pct(v('omission_pct_gonogo'));
-    if (c !== null && o !== null) quality.push(`کمیسیون ${c}، اُمیشن ${o}`);
-    else if (c !== null) quality.push(`کمیسیون ${c}`);
-    else if (o !== null) quality.push(`اُمیشن ${o}`);
+    if (c !== null && o !== null) quality.push(`${TERM_FA.commission_pct} ${c}؛ ${TERM_FA.omission_pct} ${o}`);
+    else if (c !== null) quality.push(`${TERM_FA.commission_pct} ${c}`);
+    else if (o !== null) quality.push(`${TERM_FA.omission_pct} ${o}`);
   } else if (activity.kind === 'numline') {
     const err = pct(v('pct_error_numline'));
     const acc = pct(v('accuracy_numline'));

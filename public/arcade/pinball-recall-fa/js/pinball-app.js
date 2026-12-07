@@ -512,8 +512,10 @@
     CHILD_AGE = readStoredAge();
   }
 
+  CELLS_PER_SECOND = C.cellsPerSecondFor(CHILD_AGE);
+
   function newProgress() {
-    return { size: 4, bumperCount: 5, remaining: C.DEFAULT_ROUND_COUNT, score: 0, isGameOver: false };
+    return { size: 4, bumperCount: C.startBumperCountFor(CHILD_AGE), remaining: C.DEFAULT_ROUND_COUNT, score: 0, isGameOver: false };
   }
 
   function init() {

@@ -21,6 +21,16 @@
 
   var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
+  var CHILD_MAX_AGE = 7;
+  var CHILD_PASS_LEVEL1 = 30;
+
+  function passThreshold(levelIndex, age) {
+    if (levelIndex === 0 && age !== null && age !== undefined && age <= CHILD_MAX_AGE) {
+      return CHILD_PASS_LEVEL1;
+    }
+    return LEVELS[levelIndex].pass;
+  }
+
   function faNum(value) {
     return String(value).replace(/[0-9]/g, function (d) {
       return FA_DIGITS[Number(d)];
@@ -153,6 +163,7 @@
     ROUND_DURATION: ROUND_DURATION,
     ON_TARGET_RADIUS: ON_TARGET_RADIUS,
     DOT_RADIUS: DOT_RADIUS,
+    passThreshold: passThreshold,
     targetAt: targetAt,
     isOnTarget: isOnTarget,
     distanceTo: distanceTo,
@@ -445,8 +456,9 @@
       mean = Math.round(mean / results.length);
 
       var lv = level();
+      var passLine = passThreshold(levelIndex, CHILD_AGE);
       var stars = 0;
-      if (mean >= lv.pass) {
+      if (mean >= passLine) {
         stars = 1;
         if (mean >= lv.star2) { stars = 2; }
         if (mean >= lv.star3) { stars = 3; }

@@ -38,13 +38,21 @@ describe('progress-lines.js — آستانه‌ها و نوع واحد (قرار
   });
 
   it('metricLabelFa — واژه‌گذاری هم‌واژه با arcade-lines.js', () => {
-    expect(labelOf('srt_median_ms')).toBe('میانگین واکنش');
-    expect(labelOf('vg_inhib_rate')).toBe('مهار');
-    expect(labelOf('ssrt_ms')).toBe('زمان ایست');
-    expect(labelOf('nb_accuracy')).toBe('دقت');
-    expect(labelOf('tr_wrong_taps')).toBe('لمس نادرست');
-    expect(labelOf('pr_on_target_mean')).toBe('همراهی هدف');
-    expect(labelOf('score_raw')).toBe('امتیاز');
+    expect(labelOf('srt_median_ms')).toBe('میانهٔ زمان واکنش (RT)');
+    expect(labelOf('vg_inhib_rate')).toBe('نرخ مهار پاسخ نادرست');
+    expect(labelOf('ssrt_ms')).toBe('زمان ایست پاسخ (SSRT)');
+    expect(labelOf('nb_accuracy')).toBe('دقت ان‌بک');
+    expect(labelOf('tr_wrong_taps')).toBe('خطای لمس نادرست مسیر');
+    expect(labelOf('pr_on_target_mean')).toBe('میانهٔ ماندن روی هدف');
+    expect(labelOf('score_raw')).toBe('امتیاز تمرین');
+    expect(labelOf('pb_accuracy')).toBe('دقت پیش‌گویی مسیر');
+    expect(labelOf('tt_accuracy')).toBe('دقت رساندن قطار');
+    expect(labelOf('sd_level')).toBe('سطح تمرین باشگاه');
+  });
+
+  it('metricLabelFa — کلید ناشناخته هرگز خام برنمی‌گردد', () => {
+    expect(labelOf('unknown_metric')).toBe('سنجهٔ جانبی');
+    expect(labelOf(undefined)).toBe('سنجهٔ جانبی');
   });
 });
 
@@ -57,6 +65,8 @@ describe('progress-lines.js — رندر مقدار اصلی با واحد فا�
     expect(fmtOf('tr_wrong_taps', 5)).toBe('۵ لمس نادرست');
     expect(fmtOf('pr_on_target_mean', 0.712)).toBe('۷۱٪');
     expect(fmtOf('score_raw', 1240)).toBe('امتیاز ۱۲۴۰');
+    expect(fmtOf('sd_level', 3)).toBe('سطح ۳');
+    expect(fmtOf('mm_flips', 7)).toBe('مقدار ۷');
   });
 
   it('مقدار نامعتبر → «—» و بدون رقم لاتین در خروجی معتبر', () => {
@@ -82,7 +92,9 @@ describe('progress-lines.js — رندر مقدار اصلی با واحد فا�
   it('KIND_RECIPE_TITLES — هفت کلید قراردادی دستور جلسه', () => {
     expect(Object.keys(kindTitles).sort()).toEqual(['corsi', 'flanker', 'gonogo', 'nback', 'scan', 'span', 'stroop']);
     expect(kindTitles.gonogo).toBe('برو / نرو');
-    expect(kindTitles.corsi).toBe('بلوک‌های کورسی');
+    expect(kindTitles.corsi).toBe('بلوک‌های مکان (کورسی)');
+    expect(kindTitles.stroop).toBe('تداخل رنگ-واژه (استروپ)');
+    expect(kindTitles.nback).toBe('حافظهٔ کاری توالی (ان‌بک)');
   });
 });
 
@@ -239,7 +251,7 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
       games: [{ slug: 'alertness-fa', primary: { key: 'srt_median_ms', direction: 'lower' }, series: twoRuns({ srt_median_ms: 980 }, { srt_median_ms: 820 }) }]
     };
     expect(summaryOf(report, TITLE_CTX)).toEqual([
-      'در چراغ واکنش روند بهبود دیده می‌شود: میانگین واکنش از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است. (بر پایهٔ دو اجرا)'
+      'در چراغ واکنش روند بهبود دیده می‌شود: میانهٔ زمان واکنش (RT) از ۹۸۰ به ۸۲۰ میلی‌ثانیه کاهش یافته است. (بر پایهٔ دو اجرا)'
     ]);
   });
 
@@ -248,17 +260,17 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'spatial-nback-fa', primary: { key: 'nb_accuracy', direction: 'higher' }, series: twoRuns({ nb_accuracy: 0.62 }, { nb_accuracy: 0.78 }) }]
     };
-    expect(summaryOf(up, TITLE_CTX)[0]).toBe('در حافظهٔ مکان روند بهبود دیده می‌شود: دقت از ۶۲٪ به ۷۸٪ رسیده است. (بر پایهٔ دو اجرا)');
+    expect(summaryOf(up, TITLE_CTX)[0]).toBe('در حافظهٔ مکان روند بهبود دیده می‌شود: دقت ان‌بک از ۶۲٪ به ۷۸٪ رسیده است. (بر پایهٔ دو اجرا)');
     const down = {
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'spatial-nback-fa', primary: { key: 'nb_accuracy', direction: 'higher' }, series: twoRuns({ nb_accuracy: 0.78 }, { nb_accuracy: 0.62 }) }]
     };
-    expect(summaryOf(down, TITLE_CTX)[0]).toBe('در حافظهٔ مکان افت دیده می‌شود: دقت از ۷۸٪ به ۶۲٪ رسیده است. (بر پایهٔ دو اجرا)');
+    expect(summaryOf(down, TITLE_CTX)[0]).toBe('در حافظهٔ مکان افت دیده می‌شود: دقت ان‌بک از ۷۸٪ به ۶۲٪ رسیده است. (بر پایهٔ دو اجرا)');
     const lowerDown = {
       totals: { runs: 2, completed: 2 },
       games: [{ slug: 'trail-fa', primary: { key: 'tr_wrong_taps', direction: 'lower' }, series: twoRuns({ tr_wrong_taps: 3 }, { tr_wrong_taps: 7 }) }]
     };
-    expect(summaryOf(lowerDown, TITLE_CTX)[0]).toBe('در trail-fa افت دیده می‌شود: لمس نادرست از ۳ به ۷ افزایش یافته است. (بر پایهٔ دو اجرا)');
+    expect(summaryOf(lowerDown, TITLE_CTX)[0]).toBe('در trail-fa افت دیده می‌شود: خطای لمس نادرست مسیر از ۳ به ۷ افزایش یافته است. (بر پایهٔ دو اجرا)');
   });
 
   it('scope — یک بازی رونددار در گروه → عنوان گروه؛ دو بازی هم‌گروه → عنوان بازی', () => {
@@ -285,6 +297,21 @@ describe('progress-lines.js — جمله‌های روند و حالت‌های 
       games: [{ slug: 'alertness-fa', primary: { key: 'srt_median_ms', direction: 'lower' }, series: twoRuns({ srt_median_ms: 900 }, { srt_median_ms: 905 }) }]
     };
     expect(summaryOf(report, GAME_CTX)).toEqual(['تغییر معناداری در سنجه‌های این بازه دیده نمی‌شود.']);
+  });
+
+  it('کلید score_raw از score_raw سطح ردیف هم می‌خواند — روند تمرین‌های باشگاه (۴۰ sd) بدون metrics.score_raw', () => {
+    const series = [
+      { at: '2025-08-01T00:00:00Z', end_state: 'completed', score_raw: 1000, metrics: {} },
+      { at: '2025-09-01T00:00:00Z', end_state: 'completed', score_raw: 1200, metrics: {} }
+    ];
+    expect(valueOf(series[0], 'score_raw')).toBe(1000);
+    const report = {
+      totals: { runs: 2, completed: 2 },
+      games: [{ slug: 'sd-digits-fa', primary: { key: 'score_raw', direction: 'higher' }, series }]
+    };
+    expect(summaryOf(report, TITLE_CTX)).toEqual([
+      'در sd-digits-fa روند بهبود دیده می‌شود: امتیاز تمرین از ۱۰۰۰ به ۱۲۰۰ رسیده است. (بر پایهٔ دو اجرا)'
+    ]);
   });
 
   it('سقف سه جمله — چهار بازی رونددار حداکثر سه جمله می‌دهند؛ بهبودها پیش از افت‌ها', () => {

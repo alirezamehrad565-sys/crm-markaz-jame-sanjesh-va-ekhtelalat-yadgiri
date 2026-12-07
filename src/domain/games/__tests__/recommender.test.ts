@@ -81,18 +81,45 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
     expect(set.inputs.focus_keys).toEqual(['memory_working']);
   });
 
-  it('ضعف اجرایی: nb_accuracy ضعیف در حافظهٔ مکان → جملهٔ «ضعف نسبی در حافظه بر پایهٔ ۳ اجرا» در صدر', () => {
+  it('ضعف با روند خودش: افت nb_accuracy نسبت به نخستین اجرا → جملهٔ «نسبت به روند خودش، …» در صدر', () => {
+    const rows = [
+      row('spatial-nback-fa', '2026-01-05T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.6 } }),
+      row('spatial-nback-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.5 } }),
+      row('spatial-nback-fa', '2026-01-15T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.45 } })
+    ];
+    const set = recommendGames({ ageYears: 9, band: 'band7_12', focusKeys: [], arcadeRows: rows, prescriptions: [] });
+    const firstMain = set.session_recipe.find((i) => i.slot === 'main')!;
+    expect(SLUG_GROUP[firstMain.ref]).toBe('memory');
+    expect(firstMain.reason_fa).toBe('نسبت به روند خودش، حافظه افت نشان می‌دهد — بر پایهٔ ۳ اجرا');
+    expect(set.practice_items.length).toBeGreaterThan(0);
+    expect(set.practice_items.every((p) => typeof p.reason_fa === 'string' && p.reason_fa.length > 0)).toBe(true);
+  });
+
+  it('ضعف با روند خودش: بهبود nb_accuracy نسبت به نخستین اجرا → هیچ گروهی ضعیف پنداشته نمی‌شود', () => {
     const rows = [
       row('spatial-nback-fa', '2026-01-05T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.3 } }),
       row('spatial-nback-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.35 } }),
       row('spatial-nback-fa', '2026-01-15T10:00:00.000Z', { metrics_json: { nb_accuracy: 0.4 } })
     ];
     const set = recommendGames({ ageYears: 9, band: 'band7_12', focusKeys: [], arcadeRows: rows, prescriptions: [] });
+    const allReasons = [...set.session_recipe, ...set.practice_items].map((i) => i.reason_fa);
+    expect(allReasons.some((r) => r.includes('نسبت به روند خودش'))).toBe(false);
+    expect(allReasons.some((r) => r.includes('ضعف نسبی'))).toBe(false);
     const firstMain = set.session_recipe.find((i) => i.slot === 'main')!;
-    expect(SLUG_GROUP[firstMain.ref]).toBe('memory');
-    expect(firstMain.reason_fa).toBe('ضعف نسبی در حافظه بر پایهٔ ۳ اجرا');
-    expect(set.practice_items.length).toBeGreaterThan(0);
-    expect(set.practice_items.every((p) => typeof p.reason_fa === 'string' && p.reason_fa.length > 0)).toBe(true);
+    expect(SLUG_GROUP[firstMain.ref]).not.toBe('memory');
+  });
+
+  it('ضعف با روند خودش: دو اجرا با سنجهٔ «کوچک‌تر بهتر» — تازه‌ترینِ کندتر از نخستین اجرا → ضعف توجه', () => {
+    const rows = [
+      row('alertness-fa', '2026-01-05T10:00:00.000Z', { metrics_json: { srt_median_ms: 600 } }),
+      row('alertness-fa', '2026-01-10T10:00:00.000Z', { metrics_json: { srt_median_ms: 900 } })
+    ];
+    const set = recommendGames({ ageYears: 8, band: 'band7_12', focusKeys: [], arcadeRows: rows, prescriptions: [] });
+    const attentionReason = [...set.session_recipe, ...set.practice_items]
+      .filter((i) => SLUG_GROUP[i.ref] === 'attention')
+      .map((i) => i.reason_fa)
+      .find((r) => r.includes('نسبت به روند خودش'));
+    expect(attentionReason).toBe('نسبت به روند خودش، توجه افت نشان می‌دهد — بر پایهٔ ۲ اجرا');
   });
 
   it('تازگی: دو اجرای آخر حذف می‌شوند و به دستور جلسه یا تمرین‌های مکمل نمی‌رسند', () => {
