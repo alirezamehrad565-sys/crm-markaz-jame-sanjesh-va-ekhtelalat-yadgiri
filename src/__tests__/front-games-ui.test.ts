@@ -80,8 +80,8 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     }
   });
 
-  test('برچسب‌های عملیاتی میز که قفل هستند دست‌نخورده مانده‌اند', () => {
-    expect(gamesConsole).toMatch(/^(?=.*'مأموریت‌ها و لینک')(?=.*'ارسال به دانش‌آموز')(?=.*نیازمند پیگیری)(?=.*این گزارش فقط داده و پرچم کیفیت است)/s);
+  test('برچسب‌های عملیاتی میز که قفل هستند — پس از بازنشستگی ارسال (DC-1) بدون لیبل ارسال', () => {
+    expect(gamesConsole).toMatch(/^(?=.*نیازمند پیگیری)(?=.*این گزارش فقط داده و پرچم کیفیت است)/s);
   });
 
   test('دسته‌بندی RehaCom (hasomed): ماژول دسته‌ها + گروه‌بندی بانک بر پایهٔ آن', () => {
@@ -388,10 +388,9 @@ describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای —
     expect(gamesView).not.toMatch(/'فیلتر حوزهٔ شناختی'|'همهٔ حوزه‌ها'/);
   });
 
-  test('M4 — حالت جلسه و میز ارسال: نمایندهٔ تازه‌ترین نسخه در هر دو', () => {
+  test('M4 — حالت جلسه: نمایندهٔ تازه‌ترین نسخه؛ میز ارسال پس از DC-1 فقط سابقهٔ قفل‌برنسخه را می‌خواند', () => {
     expect(sessionMode).toMatch(/for \(const p of latestPackageOf\(catalog\.pkgs\)\) \{/);
-    expect(gamesConsole).toMatch(/const published = latestPackageOf\(catalog\.pkgs\)\.filter\(\(p\) => p\.status === 'published'\);/);
-    /* جست‌وجوی نسخهٔ دقیق تجویز در کنسول مدیریت با فهرست کامل سرور می‌ماند */
+    /* موج ۱.۲۷.۱۵۲ — فهرست ارسال تازه (packageSendForm) حذف شد؛ نسخهٔ دقیق فقط برای سابقهٔ مأموریت می‌آید */
     expect(gamesConsole).toMatch(/pkgs\.find\(\(p\) => p\.id === rx\.packageId && p\.version === rx\.packageVersion\)/);
   });
 
@@ -406,15 +405,14 @@ describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای —
 });
 
 describe('گیت UI ارسال تمرین مستقل (موج ۱.۲۷.۱۴۹)', () => {
-  test('ارسال به دانش‌آموز دو مسیر دارد: بستهٔ درمانی و تمرین مستقل باشگاه ذهن (زنجیرهٔ واحد — ۲ پین)', () => {
-    /* زنجیرهٔ کامل کنسول: ایمپورت کاتالوگ → سقف ۴ → دومسیرهٔ prescribeModal → انتخابگر نوع
-       → فرم بسته → فرم مستقل → session-links (لینک خانه) → مودال QR لینک */
-    expect(gamesConsole).toMatch(
-      /import \{ latestPackageOf, ARCADE_GAMES, REHACOM_GROUP_BY_ID \} from '\.\/rehacom\.js';[\s\S]*const ARCADE_SEND_MAX = 4;[\s\S]*export function prescribeModal\(\{ childId, childName, onCreated, track = 'auto', presetArcade = null \} = \{\}\)[\s\S]*'بستهٔ تمرین درمانی'[\s\S]*'تمرین مستقل'[\s\S]*async function packageSendForm\(resolved, onCreated\)[\s\S]*async function arcadeSendForm\(resolved, \{ onCreated, presetArcade = null \} = \{\}\)[\s\S]*api\.post\('\/api\/games\/session-links', \{ child_id: resolved\.childId, items \}\)[\s\S]*function arcadeLinkModal\(out, resolved\)/
-    );
-    /* موج ۱.۲۷.۱۵۰ — نمای بازی‌ها دیگر مسیر ارسال ندارد: دکمه‌های کارت حذف و ایمپورت prescribeModal برداشته شد؛
-       زنجیرهٔ کنسول تا موج پاک‌سازی کد مرده (سند GAMES-CONSOLIDATION-WAVE DC-1) حفظ می‌شود. */
+  test('موج ۱.۲۷.۱۴۹ تا موج ۱.۲۷.۱۵۲ کامل بازنشسته شد — زنجیرهٔ ارسال قطع و جایگزینِ رسمی، مودال خانوادهٔ حالت جلسه است (DC-1)', () => {
+    /* قطع کامل زنجیرهٔ قدیم: کنسول بدون prescribeModal/arcadeSendForm/arcadeLinkModal/loadCatalog/DOSE_KEYS؛
+       مسیرهای سرور برای دادهٔ سابقه دست‌نخورده‌اند؛ مودال مأموریتِ ارسال‌های سابقه زنده می‌ماند (missionsModal). */
+    expect(gamesConsole).not.toMatch(/prescribeModal|sendTrackChooser|packageSendForm|arcadeSendForm|arcadeLinkModal|openChildPickModal|openChildPickGate|loadCatalog|ARCADE_SEND_MAX|DOSE_KEYS/);
+    expect(gamesConsole).toMatch(/export async function missionsModal[\s\S]*function openMissionForm[\s\S]*async function openLinkIssue/);
+    expect(gamesConsole).toMatch(/export function renderRxPanel[\s\S]*export function renderGamesReportPanel/);
     expect(gamesView).not.toMatch(/prescribeModal|'ارسال به دانش‌آموز'|icon\('send'/);
+    expect(gamesView).not.toContain('renderPrescriptionsTab');
   });
 });
 

@@ -1020,14 +1020,6 @@ async function renderPackagesTab(container, goSession) {
   apply();
 }
 
-function renderPrescriptionsTab(container, childId) {
-  const wrap = el('div', {},
-    el('div', { 'data-rx-panel': '' })
-  );
-  container.replaceChildren(wrap);
-  renderRxPanel(wrap.querySelector('[data-rx-panel]'), { childId: childId || null });
-}
-
 function renderReportTab(container, childId) {
   const wrap = el('div', {});
   container.replaceChildren(wrap);

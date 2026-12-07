@@ -540,7 +540,7 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
         raw.push({
           at: ce.occurred_at,
           kind: 'case_event',
-          title: `${ce.type_icon ?? ''} رویداد: ${ce.type_title}`.trim(),
+          title: `رویداد: ${ce.type_title}`,
           subtitle,
           actor: ce.filled_by_chat_id ? (informantName ? `معلم: ${informantName}` : 'خانواده') : ce.staff_name,
           ref: { type: 'case_event', id: ce.id },

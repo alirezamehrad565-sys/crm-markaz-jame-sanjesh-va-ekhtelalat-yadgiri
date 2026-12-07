@@ -31067,7 +31067,7 @@ function createStudentTimelineService(db) {
         raw2.push({
           at: ce.occurred_at,
           kind: "case_event",
-          title: `${ce.type_icon ?? ""} \u0631\u0648\u06CC\u062F\u0627\u062F: ${ce.type_title}`.trim(),
+          title: `\u0631\u0648\u06CC\u062F\u0627\u062F: ${ce.type_title}`,
           subtitle,
           actor: ce.filled_by_chat_id ? informantName ? `\u0645\u0639\u0644\u0645: ${informantName}` : "\u062E\u0627\u0646\u0648\u0627\u062F\u0647" : ce.staff_name,
           ref: { type: "case_event", id: ce.id },
@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.151";
+var APP_VERSION = "1.27.152";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts

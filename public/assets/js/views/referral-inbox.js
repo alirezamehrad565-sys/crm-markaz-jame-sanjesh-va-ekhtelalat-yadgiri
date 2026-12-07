@@ -60,7 +60,7 @@ export async function renderReferralInbox(container, opts = {}) {
   }
   const shareCard = el('div', { class: 'card', style: { marginBottom: 'var(--sp-3)' } },
     el('div', { class: 'card__body', style: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' } },
-      el('span', { style: { fontSize: '14px' } }, '🔗 لینک عمومی معرفی به مرکز:'),
+      el('span', { style: { fontSize: '14px' } }, 'لینک عمومی معرفی به مرکز:'),
       shareInput,
       el('button', { class: 'btn btn--soft btn--sm', onclick: copyShare }, icon('copy', 14), 'کپی'),
       el('span', { class: 'muted', style: { fontSize: '12px', flexBasis: '100%' } },
