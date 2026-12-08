@@ -350,6 +350,8 @@ export const ARCADE_GAMES = [
   { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون', group: 'speed', reha: 'تصمیم دوگانه — مرکز و پیرامون', desc: 'یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک کجا بود؛ بعد هر دو را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 7, max: 15 }, minutes: { min: 4, max: 6 } },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
   { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها', group: 'numeric', reha: 'حس عددی — شمارش تصویری', desc: 'مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی؛ نمایش زمان اینجا جزئِ مکانیک است و با قاعدهٔ بی‌تایمر شولته تفاوت دارد */
+  { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه', group: 'general', reha: 'ادراک زمان — شمارش درونی', desc: 'زمان را در دل خودت بشمار و درست روی ده ثانیه متوقف کن؛ در حالت پنهان بدون نگاه کردن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 2, max: 4 } }
 ];
 
 const SCHOOL_PATH_ROWS = [
@@ -573,8 +575,10 @@ const MIND_BY_ARCADE = {
   'fish-trace-fa': ['att-visual', 'motor-coord'],
   'frog-memory-fa': ['mem-sequence', 'wm-visual'],
   'peripheral-speed-fa': ['speed-processing', 'att-visual'],
-  /* موج ۱.۲۷.۱۶۳ — شمارش مکعب‌ها؛ حس عددیِ شمارش یک‌باره (هم‌خانوادهٔ تخمین نقطه‌ها) + نگه‌داشتن تصویر */
-  'counting-boxes-fa': ['num-sense', 'wm-visual']
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
+  'counting-boxes-fa': ['num-sense', 'wm-visual'],
+  /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ شمارش درونی در کشِ زمان + بازداری توقف شتاب‌زده */
+  'challenge-10-seconds-fa': ['att-sustained', 'inh-response']
 };
 
 /** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */

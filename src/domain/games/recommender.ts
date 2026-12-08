@@ -227,6 +227,7 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'peripheral-speed-fa', group: 'speed', tier: 2, ages: { min: 7, max: 15 }, minutes: 4 },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
   { ref: 'counting-boxes-fa', group: 'numeric', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
+  { ref: 'challenge-10-seconds-fa', group: 'general', tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
 ];
 
 /* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند

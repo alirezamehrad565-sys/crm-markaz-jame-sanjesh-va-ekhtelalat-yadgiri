@@ -415,6 +415,7 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون' },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
   { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها' },
+  { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه' },
 ];
 
 export interface SessionLinkAddress {

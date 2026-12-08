@@ -1,0 +1,214 @@
+
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+.head { text-align: center; }
+.title { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); }
+.intro { margin: 4px 0 0; font-size: 12px; color: var(--muted); opacity: .75; }
+
+.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
+
+.ghost-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.c10-top { width: min(96vw, 680px); display: flex; flex-direction: column; align-items: center; }
+
+.c10-tabs { display: flex; gap: 8px; margin-top: 6px; }
+.c10-tab {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 6px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.c10-tab[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* پنل LED — عین منبع: bg قرمز ۶۰۰، گردی ۲۴px، حلقهٔ ۸px قرمز ۷۰۰، ارتفاع ۲۵۶/۳۲۰px */
+.c10-board { width: min(94vw, 680px); align-self: center; display: flex; flex-direction: column; align-items: center; }
+
+.c10-panel {
+  --led: #dc2626;
+  position: relative;
+  width: 100%;
+  height: 256px;
+  background: #dc2626;
+  border-radius: 24px;
+  box-shadow: 0 0 0 8px #b91c1c;
+  padding: 24px;
+  overflow: hidden;
+  display: flex;
+}
+.c10-panel[data-freeze="green"] { --led: #22c55e; }
+.c10-panel[data-freeze="yellow"] { --led: #eab308; }
+.c10-panel[data-freeze="red"] { --led: #dc2626; }
+
+@media (min-width: 768px) {
+  .c10-panel { height: 320px; }
+}
+
+.c10-lcd {
+  flex: 1;
+  background: #000;
+  border-radius: 8px;
+  border: 4px solid #1f2937;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, .65);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c10-digits {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  direction: ltr;
+}
+
+.c10-digit { width: 24px; height: 44px; display: block; }
+.c10-dot { width: 12px; height: 12px; display: block; margin-bottom: 4px; }
+
+@media (min-width: 768px) {
+  .c10-digit { width: 60px; height: 100px; }
+  .c10-dot { width: 24px; height: 24px; margin-bottom: 8px; }
+}
+
+/* قسمت‌های خاموش #330000 با شفافیت ۰٫۱ — روشن با درخشش دو پیکسلی و گذار ۱۰۰ms */
+.c10-digit polygon, .c10-dot circle {
+  fill: #330000;
+  opacity: .1;
+  transition: opacity .1s ease, fill .1s ease;
+}
+.c10-digit polygon.on, .c10-dot circle.on {
+  fill: var(--led);
+  opacity: 1;
+  filter: drop-shadow(0 0 2px var(--led));
+}
+
+.c10-trust {
+  margin: 0;
+  color: rgba(248, 113, 113, .8);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 2;
+  text-align: center;
+  max-width: 34em;
+}
+
+.c10-banner {
+  margin: 10px 0 0;
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .35em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.c10-pill {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, .5);
+  border-radius: 999px;
+  padding: 6px 16px;
+  white-space: nowrap;
+}
+.c10-pill__medal { display: grid; place-items: center; width: 18px; height: 18px; }
+.c10-pill__medal svg { width: 18px; height: 18px; display: block; }
+.c10-pill__label { color: #d1d5db; font-size: 12px; }
+.c10-pill__value { color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.c10-bottom { width: min(96vw, 680px); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.c10-controls { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 96px; }
+
+.c10-main {
+  appearance: none;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 20px;
+  color: #fff;
+  background: #dc2626;
+  border: none;
+  border-radius: 999px;
+  width: 192px;
+  height: 64px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, .35);
+  transition: width .15s ease, height .15s ease, font-size .15s ease;
+}
+.c10-main.is-stop { width: 256px; height: 96px; font-size: 30px; }
+/* حالت عادی: تپش؛ حالت پنهان: دکمهٔ توقف ایستا است — بدون بزرگ‌شدن و بدون تپش (عین منبع) */
+.c10-main.is-stop.is-pulse { animation: c10-pulse 1.2s ease-in-out infinite; }
+@keyframes c10-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.c10-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); opacity: .8; min-height: 18px; }
+
+/* کارت رتبه — رنگ عین منبع: بنفش/سبز/آبی/زرد/خاکستری */
+.c10-card {
+  width: 100%;
+  background: color-mix(in srgb, var(--surface-2) 30%, transparent);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 8px 0 0;
+}
+.c10-card__rank { margin: 0; font-size: 18px; color: #6b7280; }
+.c10-card__rank[data-rank="perfect"] { color: #a855f7; font-weight: 800; }
+.c10-card__rank[data-rank="excellent"] { color: #22c55e; font-weight: 700; }
+.c10-card__rank[data-rank="great"] { color: #3b82f6; font-weight: 700; }
+.c10-card__rank[data-rank="good"] { color: #eab308; font-weight: 600; }
+.c10-card__rank[data-rank="normal"] { color: #6b7280; }
+.c10-card__text { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+
+/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
+:root[data-sd-theme="dark"] {
+  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
+  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
+}
+html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

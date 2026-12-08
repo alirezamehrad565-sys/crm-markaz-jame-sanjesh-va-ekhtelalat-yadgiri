@@ -8,7 +8,7 @@ import { ARCADE_TREND_METRICS } from '../report';
 const TREND_KEYS = [
   'srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level',
   'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy',
-  'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct'
+  'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct', 'c10_error_ms'
 ] as const;
 
 describe('واژه‌نامهٔ گزارش — TERM_FA', () => {
@@ -38,12 +38,14 @@ describe('واژه‌نامهٔ گزارش — TERM_FA', () => {
     expect(TERM_FA.pb_accuracy).toBe('دقت پیش‌گویی مسیر');
     expect(TERM_FA.tr_wrong_taps).toBe('خطای لمس نادرست مسیر');
     expect(TERM_FA.pr_on_target_mean).toBe('میانهٔ ماندن روی هدف');
+    expect(TERM_FA.c10_error_ms).toBe('خطای زمان در توقف ده ثانیه');
+    expect(TERM_FA.cb_correct).toBe('پاسخ درست شمارش مکعب‌ها');
     expect(TERM_FA.score_raw).toBe('امتیاز تمرین');
     expect(TERM_FA.mm_flips).toBe('شمار برگرداندن کارت');
     expect(TERM_FA.tg_levels_done).toBe('پازل‌های انجام‌شده');
     expect(TERM_FA.levels_done).toBe('مرحله‌های انجام‌شده');
     expect(TERM_FA.best_tile).toBe('بزرگ‌ترین کاشی');
-    expect(Object.keys(TERM_FA)).toHaveLength(28);
+    expect(Object.keys(TERM_FA)).toHaveLength(29);
   });
 
   it('واژهٔ transliteratedِ بی‌توضیح (اُمیشن) در هیچ برچسبی نیست', () => {

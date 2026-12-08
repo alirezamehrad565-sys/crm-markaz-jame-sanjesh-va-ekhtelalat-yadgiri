@@ -39,8 +39,9 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'fish-trace-fa': { key: 'ft_hits', direction: 'higher' },
   'frog-memory-fa': { key: 'fg_top_level', direction: 'higher' },
   'peripheral-speed-fa': { key: 'ps_both_correct', direction: 'higher' },
-  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
-  'counting-boxes-fa': { key: 'cb_correct', direction: 'higher' }
+  /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
+  'counting-boxes-fa': { key: 'cb_correct', direction: 'higher' },
+  'challenge-10-seconds-fa': { key: 'c10_error_ms', direction: 'lower' }
 };
 
 /** پیش‌فرض اسلاگ ناشناخته (ردیف‌های میراث بازی‌های حذف‌شده هم گزارش می‌دهند). */
@@ -108,12 +109,14 @@ export const SLUG_GROUP: Record<string, string> = {
   'frog-memory-fa': 'memory',
   'peripheral-speed-fa': 'speed',
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
-  'counting-boxes-fa': 'numeric'
+  'counting-boxes-fa': 'numeric',
+  'challenge-10-seconds-fa': 'general'
 };
 
-/** گروه‌های دارای اسلاگ زنده، به‌ترتیب رسمی REHACOM_GROUPS (rehacom.js). */
+/** گروه‌های دارای اسلاگ زنده، به‌ترتیب رسمی REHACOM_GROUPS (rehacom.js).
+ *  موج ۱.۲۷.۱۶۳: گروه «عمومی» با توقف در ده ثانیه زنده شد — پوشش کامل by_domain وابستهٔ همین فهرست است. */
 export const LIVE_GROUP_ORDER: readonly string[] = [
-  'attention', 'speed', 'memory', 'executive', 'spatial', 'visualmotor', 'numeric', 'reading'
+  'attention', 'speed', 'memory', 'executive', 'spatial', 'visualmotor', 'numeric', 'reading', 'general'
 ];
 
 export const LEGACY_GROUP = 'legacy';

@@ -268,8 +268,8 @@ export function arcadeSlugNameFa(slug: string): string {
    srt_median_ms و ssrt_ms (میلی‌ثانیه — کوچک‌تر روان‌تر/سریع‌تر؛ توصیف بدون آستانه)،
    vg_inhib_rate و nb_accuracy و pb_accuracy و tt_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)،
    pr_on_target_mean (درصد ۰ تا ۱۰۰)، tr_wrong_taps (شمار)، sd_level (سطح باشگاه). */
-export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy' | 'bm_moves' | 'ft_hits' | 'fg_top_level' | 'ps_both_correct' | 'cb_correct';
-export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct'];
+export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy' | 'bm_moves' | 'ft_hits' | 'fg_top_level' | 'ps_both_correct' | 'cb_correct' | 'c10_error_ms';
+export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct', 'c10_error_ms'];
 
 export interface ArcadePerSlugSummary {
   slug: string;
@@ -314,6 +314,12 @@ function finiteNum(v: unknown): v is number {
 
 function intVal(v: unknown): v is number {
   return Number.isInteger(v);
+}
+
+/* ارقام فارسی برای خط «آخرین سنجه» — الگوی faNum مرورگر؛ فقط همین خط به ارقام فارسی نیاز دارد */
+const FA_DIGITS_FA = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+function faNumFa(v: string): string {
+  return String(v).replace(/[0-9]/g, (d) => FA_DIGITS_FA[Number(d)]).replace('.', '٫');
 }
 
 /* ردهٔ ردیف با همان قرارداد arcade-lines.js (نمای فرانت): done پایان موفق با معیار،
@@ -363,6 +369,9 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
   } else if (intVal(m.tt_trains)) {
     if (intVal(m.tt_correct)) parts.push(`رساندن درست ${m.tt_correct} از ${m.tt_trains} قطار`);
     if (finiteNum(m.tt_accuracy)) parts.push(`دقت ${Math.round(m.tt_accuracy * 100)} درصد`);
+  } else if (finiteNum(m.c10_error_ms)) {
+    /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ فاصلهٔ ثانیه‌ای از هدف ده ثانیه */
+    parts.push(`خطای ${faNumFa((m.c10_error_ms / 1000).toFixed(2))} ثانیه‌ای نسبت به ده ثانیه`);
   } else if (typeof m.sd_detail === 'string' && m.sd_detail !== '') {
     parts.push(m.sd_detail);
     if (intVal(m.sd_level)) parts.push(`سطح ${m.sd_level}`);
@@ -449,7 +458,7 @@ export function arcadeTrendOf(rows: ArcadeResultRow[]): ArcadeTrend[] {
 /** مقدار سنجه در جملهٔ روند — واحد از خود سنجه می‌آید؛ بدون قضاوت */
 export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string {
   const n = finiteNum(v) ? v : 0;
-  if (metric === 'srt_median_ms' || metric === 'ssrt_ms') return `${Math.round(n)} ${metricUnitFa.ms}`;
+  if (metric === 'srt_median_ms' || metric === 'ssrt_ms' || metric === 'c10_error_ms') return `${Math.round(n)} ${metricUnitFa.ms}`;
   if (metric === 'pr_on_target_mean') return `${Math.round(n)} ${metricUnitFa.percent}`;
   if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy' || metric === 'pb_accuracy' || metric === 'tt_accuracy') return `${Math.round(n * 100)} ${metricUnitFa.percent}`;
   if (metric === 'tr_wrong_taps' || metric === 'bm_moves') return `${Math.round(n)} ${metricUnitFa.count}`;

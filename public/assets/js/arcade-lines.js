@@ -81,6 +81,9 @@ function metricPartsFa(m) {
   } else if (m.ps_trials !== undefined) {
     /* موج ۱.۲۷.۱۶۲ — نگاه مرکز، نشانهٔ پیرامون؛ پایان موفق یعنی بیست آزمود کامل شده */
     if (Number.isInteger(m.ps_both_correct) && Number.isInteger(m.ps_trials)) parts.push(`${fa(m.ps_both_correct)} از ${fa(m.ps_trials)} آزمودِ کامل`);
+  } else if (m.c10_error_ms !== undefined) {
+    /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ پایان موفق یعنی زمان ثبت‌شده روی نمایشگر فریز شده */
+    parts.push(`${fa((m.c10_error_ms / 1000).toFixed(2))} ثانیه خطا نسبت به ده ثانیه`);
   } else if (m.sd_detail !== undefined) {
     parts.push(String(m.sd_detail));
     if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
