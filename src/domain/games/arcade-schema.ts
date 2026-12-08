@@ -82,6 +82,10 @@ export const ArcadeResultMetricsSchema = z.object({
   ps_location_correct: z.number().int().min(0).max(50),
   ps_field_level: z.number().int().min(1).max(3),
   ps_fastest_ms: z.number().int().min(120).max(2200),
+  // توقف در ده ثانیه (challenge-10-seconds-fa، موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی) — فقط کلیدهای تازه
+  c10_error_ms: z.number().int().min(0).max(60000),
+  c10_result_ms: z.number().int().min(0).max(180000),
+  c10_mode: z.number().int().min(1).max(2),
   // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
   sd_detail: z.string().min(1).max(160),
   sd_level: z.number().int().min(1).max(16)
@@ -135,6 +139,8 @@ export const FrogMemoryCompletedMetricKeys = [
 export const PeripheralSpeedCompletedMetricKeys = [
   'ps_trials', 'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'passed'
 ] as const;
+
+export const Challenge10CompletedMetricKeys = ['c10_error_ms', 'c10_result_ms', 'c10_mode'] as const;
 
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
@@ -402,6 +408,25 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug === 'challenge-10-seconds-fa') {
+    // توقف در ده ثانیه: score_raw = زمان ثبت‌شدهٔ میلی‌ثانیه‌ای؛ level_index همیشه ۱
+    if (v.score_raw !== null && v.score_raw > 180000) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index !== 1) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ توقف در ده ثانیه همیشه ۱ است', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of Challenge10CompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
   if (v.game_slug.startsWith('sd-')) {
     // باشگاه ذهن (موج ۱.۲۷.۱۳۷): run همیشه score و detail دارد؛ سطح اختیاری است —
     // قواعد مرحله‌محور ده بازی موجود اعمال نمی‌شود؛ درستیِ اسلاگ با توکن پل کنترل می‌شود (service)
@@ -590,8 +615,26 @@ export const ArcadeResultReportSchema = z.object({
       bm_moves, bm_pairs, bm_level,
       ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
       fg_top_level, fg_rounds_done, fg_wrong_taps,
+      c10_error_ms, c10_result_ms, c10_mode,
       sd_detail, sd_level, ...peripheralSpeedMetrics } = v.metrics;
     return { ...v, metrics: peripheralSpeedMetrics as typeof v.metrics };
+  }
+  if (v.game_slug === 'challenge-10-seconds-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
+      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      st_wrong_taps, rs_wrong_taps,
+      bm_moves, bm_pairs, bm_level,
+      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
+      fg_top_level, fg_rounds_done, fg_wrong_taps,
+      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
+      sd_detail, sd_level, ...challenge10Metrics } = v.metrics;
+    return { ...v, metrics: challenge10Metrics as typeof v.metrics };
   }
   return v;
 });

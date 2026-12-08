@@ -347,7 +347,9 @@ export const ARCADE_GAMES = [
   { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران', group: 'memory', reha: 'جفت‌یابی کارت — حافظهٔ دیداری', desc: 'دو کارت برگردان تا جفت هر بچه‌جانور را پیدا کنی؛ حرکت کمتر یعنی حافظهٔ بهتر.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 3, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
   { slug: 'fish-trace-fa', titleFa: 'ردیابی ماهی درخشان', group: 'visualmotor', reha: 'ردگیری دیداری — تعقیب حرکت', desc: 'ماهی‌های درخشان را به خاطر بسپار؛ بعد از شنا شدن همان‌ها را پیدا کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
   { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه', group: 'memory', reha: 'حافظهٔ ترتیب — مسیر نیلوفرها', desc: 'مسیر پرش قورباغه روی نیلوفرها را به خاطر بسپار و به همان ترتیب لمس کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
-  { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون', group: 'speed', reha: 'تصمیم دوگانه — مرکز و پیرامون', desc: 'یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک کجا بود؛ بعد هر دو را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 7, max: 15 }, minutes: { min: 4, max: 6 } }
+  { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون', group: 'speed', reha: 'تصمیم دوگانه — مرکز و پیرامون', desc: 'یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک کجا بود؛ بعد هر دو را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 7, max: 15 }, minutes: { min: 4, max: 6 } },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی؛ نمایش زمان اینجا جزئِ مکانیک است و با قاعدهٔ بی‌تایمر شولته تفاوت دارد */
+  { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه', group: 'general', reha: 'ادراک زمان — شمارش درونی', desc: 'زمان را در دل خودت بشمار و درست روی ده ثانیه متوقف کن؛ در حالت پنهان بدون نگاه کردن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 2, max: 4 } }
 ];
 
 const SCHOOL_PATH_ROWS = [
@@ -570,7 +572,9 @@ const MIND_BY_ARCADE = {
   'baby-animal-fa': ['mem-episodic', 'wm-visual'],
   'fish-trace-fa': ['att-visual', 'motor-coord'],
   'frog-memory-fa': ['mem-sequence', 'wm-visual'],
-  'peripheral-speed-fa': ['speed-processing', 'att-visual']
+  'peripheral-speed-fa': ['speed-processing', 'att-visual'],
+  /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ شمارش درونی در کشِ زمان + بازداری توقف شتاب‌زده */
+  'challenge-10-seconds-fa': ['att-sustained', 'inh-response']
 };
 
 /** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */

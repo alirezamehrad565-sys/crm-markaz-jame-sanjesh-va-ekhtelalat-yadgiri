@@ -1,8 +1,8 @@
 /*
   آزمون طلایی کاتالوگ «راهنمای درمانگر» (A5 — موج ۱.۲۷.۱۴۱)
   قرارداد: docs/games/design/RECOMMENDER-AND-THERAPIST-GUIDE.fa.md بند ب-۵
-  می‌بندد: تعین خروجی (دو اجرا بایت‌به‌بایت) == فایل کامیت‌شده · ۵۰ عنوان · شش بخش ·
-  هشت گروه · چهار جدول باندی ۱۲/۷/۱۲/۸ · جدول سنجهٔ ۹ ردیف · سه پرچم · جملهٔ پین‌شده ·
+  می‌بندد: تعین خروجی (دو اجرا بایت‌به‌بایت) == فایل کامیت‌شده · ۵۵ عنوان · شش بخش ·
+  نه گروه · چهار جدول باندی ۱۲/۷/۱۲/۸ · جدول سنجهٔ ۹ ردیف · سه پرچم · جملهٔ پین‌شده ·
   صفر <script> · صفر اموجی · سه @font-face · RTL · چاپ · خط نسخه از package.json.
 */
 import { readFileSync } from 'node:fs';
@@ -110,22 +110,22 @@ describe('گیت طلایی راهنمای درمانگر — تعین و اسک
     }
   });
 
-  test('هر ۵۰ عنوان در خروجی حاضر است (حلقهٔ روی ARCADE_GAMES) + لنگر تمرین‌ها', () => {
-    expect(R!.ARCADE_GAMES).toHaveLength(54);
+  test('هر ۵۵ عنوان در خروجی حاضر است (حلقهٔ روی ARCADE_GAMES) + لنگر تمرین‌ها', () => {
+    expect(R!.ARCADE_GAMES).toHaveLength(55);
     for (const g of R!.ARCADE_GAMES) {
       expect(freshHtml).toContain('id="ex-' + g.slug + '"');
       expect(freshHtml).toContain('<h3 class="ex__name">' + g.titleFa + '</h3>');
     }
   });
 
-  test('هشت سربرگ گروه با شمار تمرین فارسی', () => {
+  test('نُه سربرگ گروه با شمار تمرین فارسی', () => {
     const withGames = R!.REHACOM_GROUPS.filter((g) => R!.ARCADE_GAMES.some((x) => x.group === g.id));
-    expect(withGames).toHaveLength(8);
+    expect(withGames).toHaveLength(9);
     for (const g of withGames) {
       expect(freshHtml).toContain('<h3 class="g-title">' + g.title + '</h3>');
       expect(freshHtml).toContain('id="g-' + g.id + '"');
     }
-    expect((freshHtml.match(/<h3 class="g-title">/g) ?? []).length).toBe(8);
+    expect((freshHtml.match(/<h3 class="g-title">/g) ?? []).length).toBe(9);
   });
 
   test('چهار جدول باندی با شمار سطر ۱۲/۷/۱۲/۸ (دیتا-اتریبیوت data-rows)', () => {
@@ -191,8 +191,8 @@ describe('گیت طلایی راهنمای درمانگر — ضد-slop و CSP',
 });
 
 describe('گیت طلایی راهنمای درمانگر — دادهٔ تمرین‌ها', () => {
-  test('۵۰ خط مأخذ پارادایم؛ ۴۰ مقدار باشگاه عین جدول §۴ سند طبقه‌بندی علمی', () => {
-    expect((freshHtml.match(/مأخذ پارادایم:/g) ?? []).length).toBe(54);
+  test('۵۵ خط مأخذ پارادایم؛ ۴۰ مقدار باشگاه عین جدول §۴ سند طبقه‌بندی علمی', () => {
+    expect((freshHtml.match(/مأخذ پارادایم:/g) ?? []).length).toBe(55);
     const refs = paradigmRefsFromTaxonomy();
     expect(refs).toHaveLength(40);
     const normalized = freshHtml.replace(/&amp;/g, '&');
@@ -209,18 +209,18 @@ describe('گیت طلایی راهنمای درمانگر — دادهٔ تمر�
     for (const label of ['پایهٔ آزمون استاندارد', 'بازی الهام‌گرفته']) {
       expect(freshHtml).not.toContain(label);
     }
-    /* ده بازی قدیمی/جدید خط سنی/نقشی دارند — چهل تمرین باشگاه «همهٔ سنین» (موج ۱۶۰: دو شولتهٔ تازه هم باند سنی می‌گیرند) */
+    /* یازده بازی قدیمی/جدید خط سنی/نقشی دارند — چهل تمرین باشگاه «همهٔ سنین» (موج ۱۶۳: توقف در ده ثانیه هم باند سنی می‌گیرد) */
     expect(freshHtml).toContain('باند سنی: ' + fa(4) + ' تا ' + fa(15) + ' سال · نقش در جلسه: گرم‌کردن');
     expect((freshHtml.match(/مناسب همهٔ سنین/g) ?? []).length).toBe(40);
-    expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(14);
+    expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(15);
   });
 
-  test('خط «سنجهٔ کلیدی و جهت بهبود» برای همهٔ ۵۴ کارت با جهت درست', () => {
-    const lower = ['چراغ واکنش', 'ترمز', 'مسیر پیوند', 'جدول شولته', 'شولتهٔ چرخان'];
+  test('خط «سنجهٔ کلیدی و جهت بهبود» برای همهٔ ۵۵ کارت با جهت درست', () => {
+    const lower = ['چراغ واکنش', 'ترمز', 'مسیر پیوند', 'جدول شولته', 'شولتهٔ چرخان', 'جفت‌یابی بچه‌جانوران', 'توقف در ده ثانیه'];
     const higher = ['نگهبان توجه', 'حافظهٔ مکان', 'دنبال‌رو', 'آینه‌های پنهان', 'قطار افکار'];
     for (const t of lower) expect(freshHtml).toContain('>' + t + '</h3>');
-    expect((freshHtml.match(/بهبود یعنی کاهش این عدد/g) ?? []).length).toBe(6);
+    expect((freshHtml.match(/بهبود یعنی کاهش این عدد/g) ?? []).length).toBe(7);
     expect((freshHtml.match(/بهبود یعنی افزایش این عدد/g) ?? []).length).toBe(48);
-    expect(higher.length + lower.length).toBe(10);
+    expect(higher.length + lower.length).toBe(12);
   });
 });

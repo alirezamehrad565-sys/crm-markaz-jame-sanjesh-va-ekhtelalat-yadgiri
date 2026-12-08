@@ -11,7 +11,9 @@ const ARCADE_PAGES = [
   { slug: 'baby-animal-fa', intro: 'ba-open', start: 'ba-start', map: null, stage: null },
   { slug: 'fish-trace-fa', intro: 'ft-open', start: 'ft-start', map: null, stage: null },
   { slug: 'frog-memory-fa', intro: 'fg-open', start: 'fg-start', map: null, stage: null },
-  { slug: 'peripheral-speed-fa', intro: 'ps-open', start: 'ps-start', map: null, stage: null }
+  { slug: 'peripheral-speed-fa', intro: 'ps-open', start: 'ps-start', map: null, stage: null },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
+  { slug: 'challenge-10-seconds-fa', intro: 'c10-open', start: 'c10-start', map: null, stage: null }
 ];
 
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;

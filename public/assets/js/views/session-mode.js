@@ -65,7 +65,8 @@ const ARCADE_FALLBACK = {
   'baby-animal-fa': { roles: ['main'], tier: 3, ages: [4, 15], minutes: [2, 4] },
   'fish-trace-fa': { roles: ['main'], tier: 2, ages: [5, 15], minutes: [3, 5] },
   'frog-memory-fa': { roles: ['main'], tier: 2, ages: [4, 15], minutes: [3, 5] },
-  'peripheral-speed-fa': { roles: ['main'], tier: 2, ages: [7, 15], minutes: [4, 6] }
+  'peripheral-speed-fa': { roles: ['main'], tier: 2, ages: [7, 15], minutes: [4, 6] },
+  'challenge-10-seconds-fa': { roles: ['main'], tier: 2, ages: [8, 15], minutes: [2, 4] }
 };
 
 const SESS_CSS = `

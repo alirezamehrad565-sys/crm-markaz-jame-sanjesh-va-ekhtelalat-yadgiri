@@ -54,11 +54,13 @@ const METRIC_MAP = {
   'baby-animal-fa': { key: 'bm_moves', label: 'شمار حرکت جفت‌یابی', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
   'fish-trace-fa': { key: 'ft_hits', label: 'ماهی هدف پیدا شده', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
   'frog-memory-fa': { key: 'fg_top_level', label: 'بالاترین مرحلهٔ پرش قورباغه', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
-  'peripheral-speed-fa': { key: 'ps_both_correct', label: 'آزمود کامل مرکز و پیرامون', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
+  'peripheral-speed-fa': { key: 'ps_both_correct', label: 'آزمود کامل مرکز و پیرامون', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی؛ سنجهٔ اصلی فاصلهٔ میلی‌ثانیه‌ای از هدف ده ثانیه */
+  'challenge-10-seconds-fa': { key: 'c10_error_ms', label: 'خطای زمان در توقف ده ثانیه', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' }
 };
 const SD_METRIC = { key: 'score_raw', label: 'امتیاز تمرین', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' };
 
-/* توصیف‌های گروهی «چه چیزی را تمرین می‌کند» — عین بند ب-۲ (۱۰ متن قطعی؛ هشت اول استفاده می‌شوند) */
+/* توصیف‌های گروهی «چه چیزی را تمرین می‌کند» — عین بند ب-۲ (۱۰ متن قطعی؛ موج ۱.۲۷.۱۶۳: نُه گروه زنده) */
 const GROUP_TRAIN_DESC = {
   attention: 'تمرکز روی محرک هدف، بی‌اعتنایی به مزاحم‌ها، بازداری پاسخ نادرست و دنبال‌کردن هم‌زمان چند شیء.',
   speed: 'کوتاه‌کردن فاصلهٔ دیدن تا واکنش؛ تصمیم و پاسخ سریع در برابر محرک ساده یا انتخابی.',
@@ -69,7 +71,7 @@ const GROUP_TRAIN_DESC = {
   numeric: 'حس عددی، تخمین کمیت، محاسبهٔ ذهنی و استنتاج منطقی روی الگوها.',
   reading: 'روانی کلامی و بازیابی سریع واژه، ساخت واژه از حروف درهم و تندخوانی.',
   family: 'فعالیت‌های تکمیلی پایبندی خانواده — در کاتالوگ فعلی تمرینی ندارد.',
-  general: 'فعالیت‌های فاقد دستهٔ مشخص — در کاتالوگ فعلی تمرینی ندارد.'
+  general: 'ادراک زمان و شمارش درونی؛ به‌کارگیری توجه پایدار و بازداری توقف شتاب‌زده بدون نشانهٔ بیرونی.'
 };
 
 /* مأخذ پارادایم ۴۰ تمرین باشگاه ذهن — عین ستون «مبنای علمی» §۴ سند
@@ -177,7 +179,7 @@ function metricOf(slug) {
 }
 
 /* ---------- گیت‌های ساخت (fail-hard) ---------- */
-if (ARCADE_GAMES.length !== 54) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۴ است (۵۰ + چهار بازی موج ۱۶۲)');
+if (ARCADE_GAMES.length !== 55) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۵ است (۵۰ + چهار بازی موج ۱۶۲ + توقف در ده ثانیه موج ۱۶۳)');
 if (SD_EXERCISES.length !== 40) fail('طول SD_EXERCISES = ' + SD_EXERCISES.length + ' — انتظار ۴۰ تمرین باشگاه');
 
 const seenSlugs = new Set();
@@ -490,7 +492,7 @@ ${layoutSection()}
     </section>
     <section id="sec-exercises">
       <h2>تمرین‌های کاتالوگ بر پایهٔ گروه</h2>
-      <p>${fa(ARCADE_GAMES.length)} فعالیت زنده در هشت گروه علمی مرکز؛ ترتیب تمرین‌ها در هر گروه همان ترتیب کاتالوگ است.</p>
+      <p>${fa(ARCADE_GAMES.length)} فعالیت زنده در ${fa(REHACOM_GROUPS.filter((g) => ARCADE_GAMES.some((x) => x.group === g.id)).length)} گروه علمی مرکز؛ ترتیب تمرین‌ها در هر گروه همان ترتیب کاتالوگ است.</p>
 ${groupSections()}
     </section>
     <section id="sec-reading">
