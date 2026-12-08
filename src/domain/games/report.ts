@@ -377,7 +377,7 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
     if (intVal(m.sd_level)) parts.push(`سطح ${m.sd_level}`);
   } else if (intVal(m.cb_correct)) {
     /* موج ۱.۲۷.۱۶۳ — شمارش مکعب‌ها؛ پاسخ درست از شش سطح (ارقام فارسی هم‌آوا با arcade-lines.js) */
-    if (intVal(m.cb_correct) && intVal(m.cb_rounds)) parts.push(`${faNumFa(m.cb_correct)} پاسخ درست از ${faNumFa(m.cb_rounds)} سطح`);
+    if (intVal(m.cb_correct) && intVal(m.cb_rounds)) parts.push(`${faNumFa(String(m.cb_correct))} پاسخ درست از ${faNumFa(String(m.cb_rounds))} سطح`);
   } else {
     if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`زمان ایست ${m.ssrt_ms} میلی‌ثانیه`);
     if (finiteNum(m.stop_rate)) parts.push(`نرخ ایست ${Math.round(m.stop_rate * 100)} درصد`);
