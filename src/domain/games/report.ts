@@ -268,8 +268,8 @@ export function arcadeSlugNameFa(slug: string): string {
    srt_median_ms و ssrt_ms (میلی‌ثانیه — کوچک‌تر روان‌تر/سریع‌تر؛ توصیف بدون آستانه)،
    vg_inhib_rate و nb_accuracy و pb_accuracy و tt_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)،
    pr_on_target_mean (درصد ۰ تا ۱۰۰)، tr_wrong_taps (شمار)، sd_level (سطح باشگاه). */
-export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy' | 'bm_moves' | 'ft_hits' | 'fg_top_level' | 'ps_both_correct';
-export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct'];
+export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy' | 'bm_moves' | 'ft_hits' | 'fg_top_level' | 'ps_both_correct' | 'cb_correct';
+export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct', 'cb_correct'];
 
 export interface ArcadePerSlugSummary {
   slug: string;
@@ -366,6 +366,9 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
   } else if (typeof m.sd_detail === 'string' && m.sd_detail !== '') {
     parts.push(m.sd_detail);
     if (intVal(m.sd_level)) parts.push(`سطح ${m.sd_level}`);
+  } else if (intVal(m.cb_correct)) {
+    /* موج ۱.۲۷.۱۶۳ — شمارش مکعب‌ها؛ پاسخ درست از شش سطح */
+    if (intVal(m.cb_correct) && intVal(m.cb_rounds)) parts.push(`${m.cb_correct} پاسخ درست از ${m.cb_rounds} سطح`);
   } else {
     if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`زمان ایست ${m.ssrt_ms} میلی‌ثانیه`);
     if (finiteNum(m.stop_rate)) parts.push(`نرخ ایست ${Math.round(m.stop_rate * 100)} درصد`);
@@ -450,7 +453,7 @@ export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string
   if (metric === 'pr_on_target_mean') return `${Math.round(n)} ${metricUnitFa.percent}`;
   if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy' || metric === 'pb_accuracy' || metric === 'tt_accuracy') return `${Math.round(n * 100)} ${metricUnitFa.percent}`;
   if (metric === 'tr_wrong_taps' || metric === 'bm_moves') return `${Math.round(n)} ${metricUnitFa.count}`;
-  if (metric === 'ft_hits' || metric === 'ps_both_correct') return `${Math.round(n)} ${metricUnitFa.count}`;
+  if (metric === 'ft_hits' || metric === 'ps_both_correct' || metric === 'cb_correct') return `${Math.round(n)} ${metricUnitFa.count}`;
   if (metric === 'fg_top_level') return `سطح ${Math.round(n)}`;
   if (metric === 'sd_level') return `سطح ${Math.round(n)}`;
   return String(Math.round(n));

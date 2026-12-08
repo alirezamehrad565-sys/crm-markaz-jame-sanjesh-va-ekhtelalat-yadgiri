@@ -84,6 +84,9 @@ function metricPartsFa(m) {
   } else if (m.sd_detail !== undefined) {
     parts.push(String(m.sd_detail));
     if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);
+  } else if (m.cb_correct !== undefined) {
+    /* موج ۱.۲۷.۱۶۳ — شمارش مکعب‌ها؛ پایان موفق یعنی شش سطح کامل شده */
+    if (Number.isInteger(m.cb_correct) && Number.isInteger(m.cb_rounds)) parts.push(`${fa(m.cb_correct)} پاسخ درست از ${fa(m.cb_rounds)} سطح`);
   } else {
     if (m.ssrt_valid === 1 && typeof m.ssrt_ms === 'number') parts.push(`زمان ایست ${fa(m.ssrt_ms)} میلی‌ثانیه`);
     if (typeof m.stop_rate === 'number' && Number.isFinite(m.stop_rate)) parts.push(`نرخ ایست ${fa(Math.round(m.stop_rate * 100))} درصد`);

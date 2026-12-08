@@ -30,6 +30,8 @@ export const TERM_FA: Record<string, string> = {
   ft_hits: 'ماهی هدف پیدا شده',
   fg_top_level: 'بالاترین مرحلهٔ پرش قورباغه',
   ps_both_correct: 'آزمود کامل مرکز و پیرامون',
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
+  cb_correct: 'پاسخ درست شمارش مکعب‌ها',
   score_raw: 'امتیاز تمرین',
   mm_flips: 'شمار برگرداندن کارت',
   tg_levels_done: 'پازل‌های انجام‌شده',

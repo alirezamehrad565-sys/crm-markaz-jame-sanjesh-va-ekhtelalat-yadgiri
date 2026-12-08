@@ -188,7 +188,7 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
   test('قرارداد حذف واقعی: چهار بازی تکراری از کاتالوگ خارج‌اند و فقط با نقشهٔ میراث نام می‌گیرند', () => {
     const RETIRED = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
     const SD_REPLACEMENTS = ['sd-towers-fa', 'sd-tangram-fa', 'sd-game2048-fa', 'sd-memoria-fa'];
-    expect(R.ARCADE_GAMES.length).toBe(54); // موج ۱۶۰: ۴۸ + دو شولته؛ موج ۱۶۲: + چهار بازی §۸
+    expect(R.ARCADE_GAMES.length).toBe(55); // موج ۱۶۰: ۴۸ + دو شولته؛ موج ۱۶۲: + چهار بازی §۸؛ موج ۱۶۳: + شمارش مکعب‌ها
     for (const slug of RETIRED) {
       expect(R.ARCADE_GAMES.some((g: any) => g.slug === slug)).toBe(false);   // حذف واقعی، نه پرچم
       expect(Object.keys(R.LEGACY_ARCADE_TITLES)).toContain(slug);
@@ -232,7 +232,9 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
       /* موج ۱۶۰ — دو شولتهٔ تازه */
       'schulte-table-fa', 'rotating-schulte-fa',
       /* موج ۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
-      'baby-animal-fa', 'fish-trace-fa', 'frog-memory-fa', 'peripheral-speed-fa'
+      'baby-animal-fa', 'fish-trace-fa', 'frog-memory-fa', 'peripheral-speed-fa',
+      /* موج ۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
+      'counting-boxes-fa'
     ];
     expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_50);
     /* قرارداد تک‌منبع با سرور — هم‌ترتیبی بایت‌به‌بایت با SESSION_ARCADE_GAMES (types.ts) */

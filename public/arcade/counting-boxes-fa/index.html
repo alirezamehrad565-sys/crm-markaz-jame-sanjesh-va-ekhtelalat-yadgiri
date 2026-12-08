@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>شمارش مکعب‌ها — مرکز جامع سنجش</title>
+
+  <link href="style/counting-boxes.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f5fb">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین درمانی شمارش مکعب‌های ایزومتریک برای تقویت حس عددی و نگاه یک‌بارهٔ کودکان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="wrap">
+    <div class="cb-top">
+      <header class="head">
+        <h1 class="title">شمارش مکعب‌ها</h1>
+        <p class="intro">مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.</p>
+      </header>
+      <div class="hud">
+        <span class="badge" id="cb-level" aria-live="polite">مرحله ۱</span>
+        <span class="badge" id="cb-phase">آماده</span>
+      </div>
+    </div>
+    <div class="cb-stage">
+      <canvas id="cb-canvas" aria-label="صفحهٔ مکعب‌ها"></canvas>
+      <div class="cb-ask" id="cb-ask" hidden>
+        <p class="cb-ask__title" id="cb-question">چند مکعب دیدی؟</p>
+        <div class="cb-ask__row">
+          <input class="cb-ask__input" id="cb-input" type="text" inputmode="numeric" autocomplete="off" aria-label="شمار مکعب‌ها">
+          <button class="cb-ask__btn" id="cb-submit" type="button">ثبت</button>
+        </div>
+      </div>
+    </div>
+    <div class="cb-bottom">
+      <div class="cb-controls">
+        <button class="ghost-btn" id="cb-stop" type="button">توقف</button>
+      </div>
+      <p class="source-note">الهام از پارادایم شمارش مکعب؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
+  </main>
+
+  <section class="play-open" id="cb-open">
+    <div class="play-open__card">
+      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="60,20 94,40 60,60 26,40" fill="#ffffff" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/><polygon points="26,40 60,60 60,96 26,76" fill="#d2dde6" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/><polygon points="94,40 60,60 60,96 94,76" fill="#e1eaf0" stroke="#111111" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">شمارش مکعب‌ها</h2>
+        <p class="play-open__hint">مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.</p>
+        <button class="play-open__btn" id="cb-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="cb-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <p class="play-finish__msg" id="cb-finish-msg"></p>
+        <button class="play-finish__again" id="cb-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/counting-boxes.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

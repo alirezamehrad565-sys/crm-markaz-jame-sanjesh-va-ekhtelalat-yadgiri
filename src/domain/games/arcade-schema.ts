@@ -82,6 +82,11 @@ export const ArcadeResultMetricsSchema = z.object({
   ps_location_correct: z.number().int().min(0).max(50),
   ps_field_level: z.number().int().min(1).max(3),
   ps_fastest_ms: z.number().int().min(120).max(2200),
+  // موج ۱.۲۷.۱۶۳ — شمارش مکعب‌ها (پورت مشاهده‌محور FreeFocusGames) — فقط کلیدهای تازه
+  cb_correct: z.number().int().min(0).max(6),
+  cb_rounds: z.number().int().min(1).max(6),
+  cb_blocks: z.number().int().min(0).max(200),
+  cb_level: z.number().int().min(1).max(6),
   // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
   sd_detail: z.string().min(1).max(160),
   sd_level: z.number().int().min(1).max(16)
@@ -135,6 +140,8 @@ export const FrogMemoryCompletedMetricKeys = [
 export const PeripheralSpeedCompletedMetricKeys = [
   'ps_trials', 'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'passed'
 ] as const;
+
+export const CountingBoxesCompletedMetricKeys = ['cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level'] as const;
 
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
@@ -402,6 +409,25 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug === 'counting-boxes-fa') {
+    // شمارش مکعب‌ها: score_raw = پاسخ درست از شش سطح (۰ تا ۶)؛ level_index = آخرین سطح
+    if (v.score_raw !== null && v.score_raw > 6) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۶ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index > 6) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ شمارش مکعب‌ها باید ۱ تا ۶ باشد', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of CountingBoxesCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
   if (v.game_slug.startsWith('sd-')) {
     // باشگاه ذهن (موج ۱.۲۷.۱۳۷): run همیشه score و detail دارد؛ سطح اختیاری است —
     // قواعد مرحله‌محور ده بازی موجود اعمال نمی‌شود؛ درستیِ اسلاگ با توکن پل کنترل می‌شود (service)
@@ -592,6 +618,23 @@ export const ArcadeResultReportSchema = z.object({
       fg_top_level, fg_rounds_done, fg_wrong_taps,
       sd_detail, sd_level, ...peripheralSpeedMetrics } = v.metrics;
     return { ...v, metrics: peripheralSpeedMetrics as typeof v.metrics };
+  }
+  if (v.game_slug === 'counting-boxes-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
+      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      st_wrong_taps, rs_wrong_taps,
+      bm_moves, bm_pairs, bm_level,
+      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
+      fg_top_level, fg_rounds_done, fg_wrong_taps,
+      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
+      sd_detail, sd_level, ...countingBoxesMetrics } = v.metrics;
+    return { ...v, metrics: countingBoxesMetrics as typeof v.metrics };
   }
   return v;
 });

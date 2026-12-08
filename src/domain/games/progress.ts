@@ -38,7 +38,9 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'baby-animal-fa': { key: 'bm_moves', direction: 'lower' },
   'fish-trace-fa': { key: 'ft_hits', direction: 'higher' },
   'frog-memory-fa': { key: 'fg_top_level', direction: 'higher' },
-  'peripheral-speed-fa': { key: 'ps_both_correct', direction: 'higher' }
+  'peripheral-speed-fa': { key: 'ps_both_correct', direction: 'higher' },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
+  'counting-boxes-fa': { key: 'cb_correct', direction: 'higher' }
 };
 
 /** پیش‌فرض اسلاگ ناشناخته (ردیف‌های میراث بازی‌های حذف‌شده هم گزارش می‌دهند). */
@@ -104,7 +106,9 @@ export const SLUG_GROUP: Record<string, string> = {
   'baby-animal-fa': 'memory',
   'fish-trace-fa': 'visualmotor',
   'frog-memory-fa': 'memory',
-  'peripheral-speed-fa': 'speed'
+  'peripheral-speed-fa': 'speed',
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
+  'counting-boxes-fa': 'numeric'
 };
 
 /** گروه‌های دارای اسلاگ زنده، به‌ترتیب رسمی REHACOM_GROUPS (rehacom.js). */

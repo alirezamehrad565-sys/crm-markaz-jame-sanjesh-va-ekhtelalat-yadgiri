@@ -1,0 +1,8 @@
+شمارش مکعب‌ها (counting-boxes-fa) — مبدأ مکانیک و لایسنس
+مکانیک این تمرین پورت مشاهده‌محور «Counting Boxes» از پروژهٔ FreeFocusGames است:
+https://github.com/loethen/freefocusgames (commit 4b413da3259e73b6759330aa0d442a660fb650a2).
+پروژهٔ مبدأ در README خود لایسنس AGPL-3.0 اعلام می‌کند (فایل LICENSE در مخزن مبدأ همراه
+نشده است). هیچ سطری از سورس مبدأ کپی نشده است؛ این پیاده‌سازی آزاد مرکز (vanilla
+JS/CSS/Canvas، بدون هیچ وابستگی) فقط رفتار قابل‌مشاهدهٔ مکانیک را بازسازی می‌کند. تایمر و
+رکورد نداریم؛ ارقام با فونت فارسی FD رندر می‌شوند؛ صفحه همیشه روشن است.
+سند مبدأ: docs/provenance/counting-boxes-fa-source.md

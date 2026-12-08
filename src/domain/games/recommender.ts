@@ -224,7 +224,9 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'baby-animal-fa', group: 'memory', tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
   { ref: 'fish-trace-fa', group: 'visualmotor', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: 'frog-memory-fa', group: 'memory', tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  { ref: 'peripheral-speed-fa', group: 'speed', tier: 2, ages: { min: 7, max: 15 }, minutes: 4 }
+  { ref: 'peripheral-speed-fa', group: 'speed', tier: 2, ages: { min: 7, max: 15 }, minutes: 4 },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  { ref: 'counting-boxes-fa', group: 'numeric', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
 ];
 
 /* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند

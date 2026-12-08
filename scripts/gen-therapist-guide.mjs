@@ -54,7 +54,9 @@ const METRIC_MAP = {
   'baby-animal-fa': { key: 'bm_moves', label: 'شمار حرکت جفت‌یابی', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
   'fish-trace-fa': { key: 'ft_hits', label: 'ماهی هدف پیدا شده', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
   'frog-memory-fa': { key: 'fg_top_level', label: 'بالاترین مرحلهٔ پرش قورباغه', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
-  'peripheral-speed-fa': { key: 'ps_both_correct', label: 'آزمود کامل مرکز و پیرامون', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
+  'peripheral-speed-fa': { key: 'ps_both_correct', label: 'آزمود کامل مرکز و پیرامون', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی؛ هم‌بایت با PRIMARY_METRIC در progress.ts */
+  'counting-boxes-fa': { key: 'cb_correct', label: 'پاسخ درست شمارش مکعب‌ها', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
 };
 const SD_METRIC = { key: 'score_raw', label: 'امتیاز تمرین', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' };
 
@@ -177,7 +179,7 @@ function metricOf(slug) {
 }
 
 /* ---------- گیت‌های ساخت (fail-hard) ---------- */
-if (ARCADE_GAMES.length !== 54) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۴ است (۵۰ + چهار بازی موج ۱۶۲)');
+if (ARCADE_GAMES.length !== 55) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۵ است (۵۰ + چهار بازی موج ۱۶۲ + شمارش مکعب‌های موج ۱۶۳)');
 if (SD_EXERCISES.length !== 40) fail('طول SD_EXERCISES = ' + SD_EXERCISES.length + ' — انتظار ۴۰ تمرین باشگاه');
 
 const seenSlugs = new Set();
