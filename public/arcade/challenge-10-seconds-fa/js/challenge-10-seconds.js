@@ -399,6 +399,8 @@
   window.addEventListener("keydown", function (event) {
     if (event.code !== "Space" && event.key !== " ") { return; }
     if (event.repeat) { return; }
+    /* موج ۱۶۳ بازبینی: Space روی پوششِ شروع کار نمی‌کند — شروع فقط با دکمه تا نتیجهٔ ساختگی پشت پوشش ثبت نشود */
+    if (els.openScreen && els.openScreen.hidden === false) { return; }
     var target = event.target;
     if (target && typeof target.closest === "function" && target.closest("button, input, textarea, select, a")) { return; }
     event.preventDefault();
