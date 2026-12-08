@@ -88,7 +88,7 @@ describe('پس‌گفت پایان سشن — سازندهٔ مشترک آرام
   });
 
   it('هیچ kind دیگر تابع پس‌گفت عددی صادر نمی‌کند', () => {
-    for (const k of ['gonogo', 'nback', 'schulte', 'corsi', 'span', 'simon', 'mathfacts', 'numcompare']) {
+    for (const k of ['gonogo', 'nback', 'corsi', 'span', 'simon', 'mathfacts', 'numcompare']) {
       const src = readFileSync(join(__dirname, `../../../../public/assets/play/kinds/${k}.js`), 'utf8');
       expect(src, `${k}: بدون debriefMarkup عددی`).not.toContain('debriefMarkup');
       expect(src, `${k}: بدون خط دقت روبه‌کودک`).not.toContain('دقت امروزت');

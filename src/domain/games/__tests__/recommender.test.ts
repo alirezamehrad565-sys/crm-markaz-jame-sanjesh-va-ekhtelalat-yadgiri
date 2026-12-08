@@ -196,8 +196,8 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
       arcadeRows: rows,
       prescriptions: [{ ref: 'pkg-math', status: 'active' }]
     });
-    expect(set.inputs.runs_count).toBe(48);
-    expect(set.inputs.distinct_games).toBe(48);
+    expect(set.inputs.runs_count).toBe(50);
+    expect(set.inputs.distinct_games).toBe(50);
     expect(set.practice_items.length).toBeLessThanOrEqual(6);
     expect(set.practice_items.every((p) => p.type === 'arcade' && GROUP_TITLES_FA[p.group] !== undefined)).toBe(true);
     expect(new Set(set.practice_items.map((p) => p.ref)).size).toBe(set.practice_items.length);
@@ -205,17 +205,17 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
 });
 
 describe('توصیه‌گر — پاریتی کاتالوگ با rehacom.js (منبع یگانه)', () => {
-  it('طول ۴۸ و تطبیق یک‌به‌یک با SESSION_ARCADE_GAMES', () => {
-    expect(RECO_CATALOG).toHaveLength(48);
-    expect(new Set(RECO_CATALOG.map((e) => e.ref)).size).toBe(48);
+  it('طول ۵۰ و تطبیق یک‌به‌یک با SESSION_ARCADE_GAMES', () => {
+    expect(RECO_CATALOG).toHaveLength(50);
+    expect(new Set(RECO_CATALOG.map((e) => e.ref)).size).toBe(50);
     expect(new Set(RECO_CATALOG.map((e) => e.ref))).toEqual(new Set(SESSION_ARCADE_GAMES.map((g) => g.slug)));
   });
 
-  it('SLUG_GROUP برای هر ۴۸ اسلاگ با ستون group در rehacom.js برابر است', async () => {
+  it('SLUG_GROUP برای هر ۵۰ اسلاگ با ستون group در rehacom.js برابر است', async () => {
     const R = await import(['../../../../public/assets/js/rehacom.js'].join('')) as {
       ARCADE_GAMES: Array<{ slug: string; group: string }>;
     };
-    expect(R.ARCADE_GAMES).toHaveLength(48);
+    expect(R.ARCADE_GAMES).toHaveLength(50);
     for (const g of R.ARCADE_GAMES) {
       expect(SLUG_GROUP[g.slug]).toBe(g.group);
     }

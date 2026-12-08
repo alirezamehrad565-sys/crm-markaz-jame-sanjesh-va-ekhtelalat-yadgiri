@@ -932,9 +932,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
     const newTrain = (mission.items ?? []).find((it) =>
       it.phase === 'train' && (it.type === 'stroop' || it.type === 'flanker' || it.type === 'nback'
-        || it.type === 'corsi' || it.type === 'span' || it.type === 'simon' || it.type === 'schulte'));
+        || it.type === 'corsi' || it.type === 'span' || it.type === 'simon'));
     if (newTrain && !go && !nogo) {
-      const kindKey = newTrain.type as 'stroop' | 'flanker' | 'nback' | 'corsi' | 'span' | 'simon' | 'schulte';
+      const kindKey = newTrain.type as 'stroop' | 'flanker' | 'nback' | 'corsi' | 'span' | 'simon';
       const stim = stripAnswerKeys((newTrain.stim ?? {}) as Record<string, unknown>);
       const label = typeof newTrain.prompt === 'string' && newTrain.prompt.trim() !== '' ? newTrain.prompt : '';
       return {

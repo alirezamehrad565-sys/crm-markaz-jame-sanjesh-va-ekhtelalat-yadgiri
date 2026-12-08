@@ -46,7 +46,10 @@ const METRIC_MAP = {
   'trail-fa': { key: 'tr_wrong_taps', label: 'شمار ضربهٔ اشتباه', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
   'pursuit-rotor-fa': { key: 'pr_on_target_mean', label: 'نرخ ماندن روی هدف', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
   'pinball-recall-fa': { key: 'pb_accuracy', label: 'نرخ پیش‌گویی درست مسیر', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
-  'train-of-thoughts-fa': { key: 'tt_accuracy', label: 'دقت رساندن قطار', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
+  'train-of-thoughts-fa': { key: 'tt_accuracy', label: 'دقت رساندن قطار', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ سنجهٔ اصلی شمار لمس نادرست (مثل اصلِ بازی: شمارش خطاها، بدون تایمر) */
+  'schulte-table-fa': { key: 'st_wrong_taps', label: 'شمار لمس نادرست', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
+  'rotating-schulte-fa': { key: 'rs_wrong_taps', label: 'شمار لمس نادرست', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' }
 };
 const SD_METRIC = { key: 'score_raw', label: 'امتیاز تمرین', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' };
 
@@ -169,7 +172,7 @@ function metricOf(slug) {
 }
 
 /* ---------- گیت‌های ساخت (fail-hard) ---------- */
-if (ARCADE_GAMES.length !== 48) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۴۸ است');
+if (ARCADE_GAMES.length !== 50) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۰ است (۴۸ + دو شولتهٔ موج ۱۶۰)');
 if (SD_EXERCISES.length !== 40) fail('طول SD_EXERCISES = ' + SD_EXERCISES.length + ' — انتظار ۴۰ تمرین باشگاه');
 
 const seenSlugs = new Set();

@@ -311,10 +311,7 @@ async function loadKind() {
       simonMarkup: mod.simonMarkup || null,
       simonBeginRecall: mod.simonBeginRecall || null,
       simonRevealTruth: mod.simonRevealTruth || null,
-      simonResponsePoint: mod.simonResponsePoint || null,
-      schulteMarkup: mod.schulteMarkup || null,
-      schulteRevealTruth: mod.schulteRevealTruth || null,
-      schulteResponsePoint: mod.schulteResponsePoint || null
+      simonResponsePoint: mod.simonResponsePoint || null
     };
   } catch (err) {
     return GENERIC;

@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.159";
+var APP_VERSION = "1.27.160";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49075,7 +49075,11 @@ var SESSION_ARCADE_GAMES = [
   { slug: "sd-dualTask-fa", titleFa: "\u062A\u06A9\u0644\u06CC\u0641 \u062F\u0648\u06AF\u0627\u0646\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" },
   { slug: "sd-rhythm-fa", titleFa: "\u0631\u06CC\u062A\u0645 \u062F\u0648\u0637\u0631\u0641\u0647" },
   { slug: "sd-swipePattern-fa", titleFa: "\u06A9\u0634\u06CC\u062F\u0646 \u062F\u0648\u0637\u0631\u0641\u0647" },
-  { slug: "sd-tapSeq-fa", titleFa: "\u0636\u0631\u0628\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" }
+  { slug: "sd-tapSeq-fa", titleFa: "\u0636\u0631\u0628\u0647\u0654 \u062F\u0648\u0637\u0631\u0641\u0647" },
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ پورت وفادار FreeFocusGames (AGPL-3.0) بی‌تایمر با ارقام فارسی:
+     جدول شولته ۵×۵ و شولتهٔ چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: "schulte-table-fa", titleFa: "\u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647" },
+  { slug: "rotating-schulte-fa", titleFa: "\u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646" }
 ];
 
 // src/domain/games/progress.ts
@@ -49145,7 +49149,10 @@ var SLUG_GROUP = {
   "sd-dualTask-fa": "visualmotor",
   "sd-rhythm-fa": "visualmotor",
   "sd-swipePattern-fa": "visualmotor",
-  "sd-tapSeq-fa": "visualmotor"
+  "sd-tapSeq-fa": "visualmotor",
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
+  "schulte-table-fa": "attention",
+  "rotating-schulte-fa": "attention"
 };
 var LIVE_GROUP_ORDER = [
   "attention",
@@ -49484,7 +49491,10 @@ var RECO_CATALOG = [
   { ref: "sd-dualTask-fa", group: "visualmotor", tier: 2, ages: null, minutes: 2 },
   { ref: "sd-rhythm-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
   { ref: "sd-swipePattern-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
-  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 }
+  { ref: "sd-tapSeq-fa", group: "visualmotor", tier: 3, ages: null, minutes: 2 },
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
+  { ref: "schulte-table-fa", group: "attention", tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
+  { ref: "rotating-schulte-fa", group: "attention", tier: 2, ages: { min: 8, max: 15 }, minutes: 3 }
 ];
 var CHILD_LAYOUT_MAX_AGE = 7;
 var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-resources-fa", "sd-dualTask-fa", "sd-reading-fa"]);
@@ -49834,7 +49844,7 @@ function recommendGames(input2) {
 __name(recommendGames, "recommendGames");
 
 // src/domain/games/registry.ts
-var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "numcompare", "mathfacts", "schulte"];
+var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "numcompare", "mathfacts"];
 function gameKindOf(v) {
   return GAME_KIND_IDS.includes(v) ? v : "gonogo";
 }
@@ -50431,123 +50441,6 @@ var SIMON_STAGE_MAX_SPAN = {
   s4: 5,
   s5: null
 };
-var SCHULTE_STAGES_4_6 = [
-  {
-    id: "s1",
-    index: 1,
-    title_fa: "\u0634\u0628\u200C\u062A\u0627\u0628\u200C\u0647\u0627\u06CC \u0628\u06CC\u062F\u0627\u0631",
-    goal_fa: "\u062C\u062F\u0648\u0644 \u06A9\u0648\u0686\u06A9 \u06F3\xD7\u06F3\u061B \u0639\u062F\u062F\u0647\u0627 \u0631\u0627 \u0628\u0647 \u062A\u0631\u062A\u06CC\u0628 \u067E\u06CC\u062F\u0627 \u06A9\u0646 \u0648 \u0644\u0645\u0633 \u06A9\u0646.",
-    difficulty: 1,
-    overrides: {}
-  },
-  {
-    id: "s2",
-    index: 2,
-    title_fa: "\u0634\u0628\u200C\u062A\u0627\u0628\u200C\u0647\u0627\u06CC \u0686\u0645\u0646\u0632\u0627\u0631",
-    goal_fa: "\u062C\u062F\u0648\u0644 \u06F4\xD7\u06F4 \u0634\u062F\u061B \u0686\u0634\u0645\u200C\u0647\u0627\u06CC\u062A \u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644 \u0631\u0627 \u0628\u06AF\u0631\u062F\u062F.",
-    difficulty: 2,
-    overrides: {}
-  },
-  {
-    id: "s3",
-    index: 3,
-    title_fa: "\u062A\u0627\u0644\u0627\u0628 \u0634\u0628\u200C\u062A\u0627\u0628",
-    goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062A\u0627\u0632\u0647 \u0622\u0645\u062F\u0647\u200C\u0627\u0646\u062F\u061B \u0647\u0645\u0627\u0646 \u0642\u0627\u0639\u062F\u0647\u060C \u062D\u0648\u0627\u0633\u062A \u06A9\u0646\u0627\u0631 \u0646\u0631\u0647.",
-    difficulty: 3,
-    overrides: {}
-  },
-  {
-    id: "s4",
-    index: 4,
-    title_fa: "\u062F\u0634\u062A \u0634\u0628\u200C\u062A\u0627\u0628",
-    goal_fa: "\u062D\u0627\u0644\u0627 \u062C\u062F\u0648\u0644 \u062F\u0648\u0631\u0646\u06AF \u0627\u0633\u062A\u061B \u0631\u0646\u06AF \u06AF\u0631\u0645 \u0627\u0632 \u0627\u0648\u0644 \u0648 \u0631\u0646\u06AF \u0633\u0631\u062F \u0627\u0632 \u0622\u062E\u0631\u060C \u06CC\u06A9\u06CC\u200C\u062F\u0631\u0645\u06CC\u0627\u0646.",
-    difficulty: 4,
-    overrides: {}
-  },
-  {
-    id: "s5",
-    index: 5,
-    title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0634\u0628\u200C\u062A\u0627\u0628",
-    goal_fa: "\u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u06A9\u0627\u0648\u0634\u06AF\u0631 \u0634\u0628\u200C\u062A\u0627\u0628\u06CC!",
-    difficulty: 5,
-    overrides: {}
-  }
-];
-var SCHULTE_STAGES_7_12 = [
-  {
-    id: "s1",
-    index: 1,
-    title_fa: "\u0622\u0633\u0645\u0627\u0646 \u0634\u0647\u0631",
-    goal_fa: "\u062C\u062F\u0648\u0644 \u06F4\xD7\u06F4\u061B \u0639\u062F\u062F\u0647\u0627 \u0631\u0627 \u0628\u0647 \u062A\u0631\u062A\u06CC\u0628 \u0648 \u0628\u062F\u0648\u0646 \u0648\u0642\u0641\u0647 \u0644\u0645\u0633 \u06A9\u0646.",
-    difficulty: 1,
-    overrides: {}
-  },
-  {
-    id: "s2",
-    index: 2,
-    title_fa: "\u06A9\u0648\u06A9\u0628\u200C\u0647\u0627\u06CC \u0622\u0633\u0645\u0627\u0646",
-    goal_fa: "\u062C\u062F\u0648\u0644 \u06F5\xD7\u06F5\u061B \u0646\u06AF\u0627\u0647\u062A \u0631\u0627 \u0631\u0648\u06CC \u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644 \u0628\u0686\u0631\u062E\u0627\u0646.",
-    difficulty: 2,
-    overrides: {}
-  },
-  {
-    id: "s3",
-    index: 3,
-    title_fa: "\u0641\u0631\u0627\u0632 \u0627\u0628\u0631\u0647\u0627",
-    goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062A\u0627\u0632\u0647 \u06F5\xD7\u06F5\u061B \u062A\u0631\u062A\u06CC\u0628 \u0639\u062F\u062F\u0647\u0627 \u0631\u0627 \u0646\u06AF\u0647 \u062F\u0627\u0631.",
-    difficulty: 3,
-    overrides: {}
-  },
-  {
-    id: "s4",
-    index: 4,
-    title_fa: "\u06A9\u0627\u0648\u0634\u06AF\u0631 \u0622\u0633\u0645\u0627\u0646",
-    goal_fa: "\u062C\u062F\u0648\u0644 \u06F6\xD7\u06F6\u061B \u0639\u062F\u062F\u0647\u0627 \u067E\u0631\u0627\u06A9\u0646\u062F\u0647\u200C\u062A\u0631 \u0634\u062F\u0647\u200C\u0627\u0646\u062F\u061B \u0645\u062A\u0645\u0631\u06A9\u0632 \u0628\u0645\u0627\u0646.",
-    difficulty: 4,
-    overrides: {}
-  },
-  {
-    id: "s5",
-    index: 5,
-    title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0622\u0633\u0645\u0627\u0646",
-    goal_fa: "\u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0632\u0631\u06AF \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u06A9\u0627\u0648\u0634\u06AF\u0631 \u0622\u0633\u0645\u0627\u0646!",
-    difficulty: 5,
-    overrides: {}
-  },
-  {
-    id: "s6",
-    index: 6,
-    title_fa: "\u06F7\xD7\u06F7 \u0648 \u06AF\u0648\u0631\u0628\u0648\u0641 \u0628\u0632\u0631\u06AF\u200C\u062A\u0631",
-    goal_fa: "\u062C\u062F\u0648\u0644 \u0628\u0632\u0631\u06AF \u06F7\xD7\u06F7 \u0648 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0646\u06AF \u0628\u0632\u0631\u06AF\u200C\u062A\u0631\u061B \u0646\u06AF\u0627\u0647\u062A \u0631\u0627 \u0631\u0648\u06CC \u0647\u0645\u0647\u0654 \u062C\u062F\u0648\u0644 \u0628\u0686\u0631\u062E\u0627\u0646.",
-    difficulty: 6,
-    overrides: {}
-  }
-];
-var SCHULTE_STAGES = { "4-6": SCHULTE_STAGES_4_6, "7-12": SCHULTE_STAGES_7_12 };
-var SCHULTE_STAGE_MAX_SIZE = {
-  s1: 3,
-  s2: 4,
-  s3: 5,
-  s4: 6,
-  s5: null,
-  s6: 7
-};
-var SCHULTE_STAGE_GROUPS_BANK1 = {
-  s1: ["a"],
-  s2: ["b"],
-  s3: ["b"],
-  s4: ["g"],
-  s5: ["g"],
-  s6: []
-};
-var SCHULTE_STAGE_GROUPS_BANK2 = {
-  s1: ["b2"],
-  s2: ["c"],
-  s3: ["c"],
-  s4: ["d"],
-  s5: ["g5", "g6"],
-  s6: ["e7", "g7"]
-};
 var BAND_CAP_FULL = { "4-6": 5, "7-12": null };
 var GONOGO_BAND_CAPS = BAND_CAP_FULL;
 var NUMLINE_BAND_CAPS = { "4-6": 3, "7-12": null };
@@ -50558,7 +50451,6 @@ var NBACK_BAND_CAPS = BAND_CAP_FULL;
 var CORSI_BAND_CAPS = { "4-6": 4, "7-12": null };
 var SPAN_BAND_CAPS = { "4-6": 3, "7-12": null };
 var SIMON_BAND_CAPS = { "4-6": 4, "7-12": null };
-var SCHULTE_BAND_CAPS = BAND_CAP_FULL;
 var NUMSENSE_BAND_CAPS = { "4-6": 3, "7-12": null };
 var NUMCOMPARE_STAGE_BANDS = {
   s1: ["a"],
@@ -50588,41 +50480,6 @@ var MATHFACTS_STAGES = [
   { id: "s4", index: 4, title_fa: "\u0627\u06CC\u0633\u062A\u06AF\u0627\u0647 \u0636\u0631\u0628", goal_fa: "\u062C\u062F\u0648\u0644 \u062F\u0648\u0633\u062A\u200C\u062F\u0627\u0634\u062A\u0646\u06CC \u06F2 \u062A\u0627 \u06F5 \u0647\u0645 \u0627\u0636\u0627\u0641\u0647 \u0634\u062F.", difficulty: 4, overrides: {} },
   { id: "s5", index: 5, title_fa: "\u0642\u0647\u0631\u0645\u0627\u0646 \u0642\u0637\u0627\u0631", goal_fa: "\u0647\u0645\u0647\u0654 \u0627\u06CC\u0633\u062A\u06AF\u0627\u0647\u200C\u0647\u0627 \u0628\u0627 \u0647\u0645 \u2014 \u062A\u0648 \u0645\u0627\u0634\u06CC\u0646\u06CC \u0642\u0647\u0631\u0645\u0627\u0646!", difficulty: 5, overrides: {} }
 ];
-function schulteSideOf(item) {
-  const s = item.stim ?? {};
-  const cols = typeof s.cols === "number" && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
-  const rows = typeof s.rows === "number" && Number.isInteger(s.rows) && s.rows > 0 ? s.rows : 0;
-  if (cols > 0 && cols === rows) return cols;
-  if (Array.isArray(s.grid)) {
-    const side = Math.round(Math.sqrt(s.grid.length));
-    return side > 0 && side * side === s.grid.length ? side : 0;
-  }
-  return typeof s.size === "number" && Number.isInteger(s.size) && s.size > 0 ? s.size : 0;
-}
-__name(schulteSideOf, "schulteSideOf");
-function schulteBankOf(item) {
-  const s = item.stim ?? {};
-  if (s.bank === "schulte1" || s.bank === "schulte2") return s.bank;
-  const id = typeof item.id === "string" ? item.id : "";
-  if (id.startsWith("s1-")) return "schulte1";
-  if (id.startsWith("s2-")) return "schulte2";
-  return null;
-}
-__name(schulteBankOf, "schulteBankOf");
-function schulteGroupOf(item, bank) {
-  const s = item.stim ?? {};
-  const band = typeof s.band === "string" && s.band.trim() !== "" ? s.band.trim() : "";
-  if (band !== "") return band;
-  const mode = typeof s.mode === "string" && s.mode.trim() !== "" ? s.mode.trim() : "";
-  const side = schulteSideOf(item);
-  if (mode === "gorbov") {
-    if (bank === "schulte2") return side === 5 ? "g5" : side === 6 ? "g6" : "g";
-    return "g";
-  }
-  if (bank === "schulte2") return side === 4 ? "b2" : side === 5 ? "c" : side === 6 ? "d" : "";
-  return side === 3 ? "a" : side === 4 ? "b" : "";
-}
-__name(schulteGroupOf, "schulteGroupOf");
 function flankerIncongruentCountOf(item) {
   const s = item.stim ?? {};
   const arrows = Array.isArray(s.arrows) ? s.arrows.filter((v) => v === "L" || v === "R") : [];
@@ -50806,29 +50663,6 @@ var GAME_KINDS = {
     }, "itemInStage"),
     engine_metrics: [
       { id: "simon_span_max", title_fa: "\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0622\u0648\u0627\u0632 \u06A9\u0627\u0645\u0644 \u062F\u0631\u0633\u062A (\u0628\u0627\u0632\u0647\u0654 \u062A\u0642\u0644\u06CC\u062F \u0645\u062A\u0648\u0627\u0644\u06CC)", unit: "score", higher_is_better: true, source: "auto", formula: "span_max" }
-    ]
-  },
-  schulte: {
-    rt_floor_ms: 150,
-    timed_choice: false,
-    stage_rule: ACCURACY_STAGE_RULE,
-    stageList: /* @__PURE__ */ __name((band) => SCHULTE_STAGES[band] ?? SCHULTE_STAGES["7-12"], "stageList"),
-    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE, band_caps: SCHULTE_BAND_CAPS },
-    itemInStage: /* @__PURE__ */ __name((item, stageId) => {
-      if (item.phase === "probe") return true;
-      const bank = schulteBankOf(item);
-      if (bank === null) return true;
-      const table = bank === "schulte1" ? SCHULTE_STAGE_GROUPS_BANK1 : SCHULTE_STAGE_GROUPS_BANK2;
-      const allowed = typeof stageId === "string" && stageId in table ? table[stageId] : null;
-      if (allowed === null) return true;
-      const group = schulteGroupOf(item, bank);
-      if (group === "") return true;
-      return allowed.includes(group);
-    }, "itemInStage"),
-    engine_metrics: [
-      { id: "accuracy_schulte", title_fa: "\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 \u06A9\u0627\u0645\u0644 \u062C\u062F\u0648\u0644 (\u062A\u0631\u062A\u06CC\u0628 \u0635\u0639\u0648\u062F\u06CC \u0639\u062F\u062F\u0647\u0627)", unit: "percent", higher_is_better: true, source: "auto", formula: "accuracy" },
-      { id: "total_time_ms", title_fa: "\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u06A9\u0644 \u062C\u062F\u0648\u0644", unit: "ms", higher_is_better: false, source: "auto", formula: "median_rt" },
-      { id: "error_count_schulte", title_fa: "\u0634\u0645\u0627\u0631 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u062F\u0627\u0631\u0627\u06CC \u062E\u0637\u0627\u06CC \u0644\u0645\u0633", unit: "count", higher_is_better: false, source: "auto", formula: "commission" }
     ]
   },
   numcompare: {
@@ -51110,17 +50944,6 @@ function answerDisplayOf(item) {
   if (item.type === "corsi" || item.type === "span" || item.type === "simon") {
     return Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0).join(",") : null;
   }
-  if (item.type === "schulte") {
-    if (!Array.isArray(item.correct)) return null;
-    const idxs = item.correct.filter((n) => Number.isInteger(n) && n >= 0);
-    const stimGrid = item.stim?.grid;
-    const grid = Array.isArray(stimGrid) ? stimGrid : [];
-    return idxs.map((i) => {
-      const cell = grid[i];
-      const num4 = cell !== null && typeof cell === "object" && typeof cell.n === "number" ? cell.n : typeof cell === "number" && Number.isInteger(cell) ? cell : i;
-      return faDigits(num4);
-    }).join("\u060C");
-  }
   return null;
 }
 __name(answerDisplayOf, "answerDisplayOf");
@@ -51258,8 +51081,7 @@ var DEFAULT_RT_FLOOR_MS = {
   nback: GAME_KINDS.nback.rt_floor_ms,
   corsi: GAME_KINDS.corsi.rt_floor_ms,
   span: GAME_KINDS.span.rt_floor_ms,
-  simon: GAME_KINDS.simon.rt_floor_ms,
-  schulte: GAME_KINDS.schulte.rt_floor_ms
+  simon: GAME_KINDS.simon.rt_floor_ms
 };
 var IDLE_PARTIAL_MS = 5 * 60 * 1e3;
 var MIN_COMPLETION_RATIO = 0.6;
@@ -51292,9 +51114,6 @@ function scoreAttempt(item, mission, response, rtMs) {
   let nbackFa;
   let nbackMissed;
   let spanLenValue;
-  let schulteAccValue;
-  let schulteErrorsValue;
-  let schulteAllTouchedValue;
   if (item.type === "choice") {
     correct = typeof res.option === "number" && res.option === item.correct;
   } else if (item.type === "numline") {
@@ -51359,21 +51178,6 @@ function scoreAttempt(item, mission, response, rtMs) {
     scanMissed = missed;
     scanDistractors = Math.max(0, tiles - key.length);
     scanSpies = key.length;
-  } else if (item.type === "schulte") {
-    const usedMs = typeof res.used_ms === "number" && Number.isFinite(res.used_ms) && res.used_ms >= 0 ? Math.round(res.used_ms) : null;
-    if (usedMs !== null) rt = usedMs;
-    const key = Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0) : [];
-    const rawSeq = Array.isArray(res.order) ? res.order.filter((n) => Number.isInteger(n) && n >= 0) : [];
-    const timedOutV = res.timed_out === true;
-    const matched = key.reduce((a, k, i) => a + (rawSeq[i] === k ? 1 : 0), 0);
-    schulteAccValue = key.length > 0 ? matched / key.length : 0;
-    const errRaw = typeof res.error_count === "number" && Number.isFinite(res.error_count) && res.error_count >= 0 ? Math.round(res.error_count) : 0;
-    schulteErrorsValue = errRaw;
-    commission = errRaw > 0;
-    schulteAllTouchedValue = rawSeq.length === key.length && !timedOutV;
-    correct = key.length > 0 && schulteAllTouchedValue && matched === key.length;
-    omission = rawSeq.length === 0;
-    timedOut = timedOutV;
   }
   const rtValid = rt === null ? true : rt >= floor;
   return {
@@ -51390,8 +51194,7 @@ function scoreAttempt(item, mission, response, rtMs) {
     ...timedOut !== void 0 ? { timedOut } : {},
     ...congruent !== void 0 ? { congruent } : {},
     ...nbackMatch !== void 0 ? { match: nbackMatch, nbackFa: nbackFa === true, nbackMissed: nbackMissed === true } : {},
-    ...spanLenValue !== void 0 ? { spanLen: spanLenValue } : {},
-    ...schulteAccValue !== void 0 ? { schulteAcc: schulteAccValue, schulteErrors: schulteErrorsValue, schulteAllTouched: schulteAllTouchedValue } : {}
+    ...spanLenValue !== void 0 ? { spanLen: spanLenValue } : {}
   };
 }
 __name(scoreAttempt, "scoreAttempt");
@@ -52101,7 +51904,6 @@ __name(stageStimViewOf, "stageStimViewOf");
 var CORSI_STAGE_MAX_SPAN2 = GAME_KINDS.corsi.levers.bank_caps;
 var SPAN_STAGE_MAX_DIGITS2 = GAME_KINDS.span.levers.bank_caps;
 var SIMON_STAGE_MAX_SPAN2 = GAME_KINDS.simon.levers.bank_caps;
-var SCHULTE_STAGE_MAX_SIZE2 = GAME_KINDS.schulte.levers.bank_caps;
 
 // src/domain/games/evidence.ts
 var EVIDENCE_RULES_VERSION = "1.1.0";
@@ -52944,10 +52746,6 @@ var ATTEMPT_METRIC_UNIT = {
   nback_fa: "ratio",
   nback_missed: "ratio",
   span_len: "score",
-  schulte_acc: "ratio",
-  schulte_errors: "count",
-  schulte_all_touched: "ratio",
-  used_ms: "ms",
   presented_at_ms: "ms",
   premature_count: "count",
   multiple_count: "count",
@@ -52965,7 +52763,6 @@ function countRow(v) {
 __name(countRow, "countRow");
 function attemptMetricsOf(scored, evidence) {
   const ev = evidence ?? {};
-  const isSchulte = scored.schulteAcc !== void 0;
   const rows = [
     { key: "accuracy", value: scored.correct ? 1 : 0, unit: ATTEMPT_METRIC_UNIT.accuracy },
     {
@@ -52987,10 +52784,6 @@ function attemptMetricsOf(scored, evidence) {
     { key: "nback_fa", value: boolRow(scored.nbackFa), unit: ATTEMPT_METRIC_UNIT.nback_fa },
     { key: "nback_missed", value: boolRow(scored.nbackMissed), unit: ATTEMPT_METRIC_UNIT.nback_missed },
     { key: "span_len", value: scored.correct && typeof scored.spanLen === "number" ? scored.spanLen : null, unit: ATTEMPT_METRIC_UNIT.span_len },
-    { key: "schulte_acc", value: countRow(scored.schulteAcc), unit: ATTEMPT_METRIC_UNIT.schulte_acc },
-    { key: "schulte_errors", value: countRow(scored.schulteErrors), unit: ATTEMPT_METRIC_UNIT.schulte_errors },
-    { key: "schulte_all_touched", value: boolRow(scored.schulteAllTouched), unit: ATTEMPT_METRIC_UNIT.schulte_all_touched },
-    { key: "used_ms", value: isSchulte && typeof scored.rtMs === "number" ? scored.rtMs : null, unit: ATTEMPT_METRIC_UNIT.used_ms },
     { key: "presented_at_ms", value: countRow(ev.presented_at_ms ?? null), unit: ATTEMPT_METRIC_UNIT.presented_at_ms },
     { key: "premature_count", value: countRow(ev.premature_count ?? null), unit: ATTEMPT_METRIC_UNIT.premature_count },
     { key: "multiple_count", value: countRow(ev.multiple_count ?? null), unit: ATTEMPT_METRIC_UNIT.multiple_count },
@@ -53145,8 +52938,7 @@ var KIND_FA = {
   span: "\u0628\u0627\u0632\u0647\u0654 \u0639\u062F\u062F\u06CC",
   simon: "\u062A\u0642\u0644\u06CC\u062F \u062A\u0648\u0627\u0644\u06CC (\u0633\u06CC\u0645\u0648\u0646)",
   numcompare: "\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u06AF\u0644\u0647\u200C\u0647\u0627",
-  mathfacts: "\u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628",
-  schulte: "\u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647"
+  mathfacts: "\u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628"
 };
 function pushAccuracyInterferenceFa(kind, v, pct, msFa, main, quality) {
   const accId = kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${kind}`;
@@ -53211,17 +53003,9 @@ function activityLineFa(activity) {
     if (span !== null) main.push(`\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 ${faNumOf(span)}`);
     if (acc !== null) main.push(`\u062F\u0642\u062A \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u06A9\u0627\u0645\u0644 ${acc}`);
     if (main.length === 0) main.push(`\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC ${KIND_FA[activity.kind]} \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647`);
-  } else {
-    const acc = pct(v("accuracy_schulte"));
-    const errors = v("error_count_schulte");
-    const time4 = msFa(v("total_time_ms"));
-    if (acc !== null) main.push(`\u062F\u0642\u062A \u0686\u06CC\u062F\u0645\u0627\u0646 ${acc}`);
-    if (errors !== null) main.push(`${faCountOf(errors)} \u062C\u062F\u0648\u0644 \u0628\u0627 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633`);
-    if (time4 !== null) main.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u06A9\u0644 \u062C\u062F\u0648\u0644 ${time4}`);
-    if (main.length === 0) main.push("\u0633\u0646\u062C\u0647\u200C\u0647\u0627\u06CC \u0634\u0648\u0644\u062A\u0647 \u062A\u0639\u0631\u06CC\u0641\u200C\u0646\u0634\u062F\u0647");
   }
   const time3 = [];
-  if (activity.kind !== "schulte" && activity.rt.median !== null) {
+  if (activity.rt.median !== null) {
     let t = `\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 ${faCountOf(activity.rt.median)} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`;
     if (activity.rt.cv !== null) t += `\u060C \u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0646\u0633\u0628\u06CC ${faNumOf(activity.rt.cv)}`;
     time3.push(t);
@@ -53334,12 +53118,6 @@ var B_MS_ANCHORS = [
   { raw: 100, score: 75, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
   { raw: 300, score: 50, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
   { raw: 1e3, score: 0, rationale: "\u06A9\u0641 \u2014 \u062A\u062F\u0627\u062E\u0644 \u0633\u0646\u06AF\u06CC\u0646" }
-];
-var B_SCHULTE_ERRORS_ANCHORS = [
-  { raw: 0, score: 90, rationale: "\u062C\u062F\u0648\u0644 \u0628\u06CC\u200C\u062E\u0637\u0627" },
-  { raw: 1, score: 75, rationale: "\u06CC\u06A9 \u062E\u0637\u0627\u06CC \u0644\u0645\u0633 \u2014 \u0647\u0645\u200C\u0645\u0642\u06CC\u0627\u0633 \u062C\u062F\u0648\u0644\u200C\u0647\u0627\u06CC \u0628\u0627\u0646\u06A9" },
-  { raw: 3, score: 50, rationale: "\u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u2014 \u0628\u0627 \u067E\u06CC\u0644\u0648\u062A \u0645\u0631\u06A9\u0632 \u0642\u0637\u0639\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F" },
-  { raw: 10, score: 0, rationale: "\u06A9\u0641 \u2014 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC" }
 ];
 var B_CV_ANCHORS = [
   { raw: 0.35, score: 90, rationale: "\u0645\u0631\u0632 CV_OK \u062F\u0631 evidence \u2014 \u0647\u0645\u200C\u062A\u0631\u0627\u0632 \u0628\u0627 \u06AF\u06CC\u062A \u06A9\u06CC\u0641\u06CC\u062A \u0634\u0648\u0627\u0647\u062F" },
@@ -53461,8 +53239,7 @@ var SUPPLEMENT_METRICS = {
   ],
   mathfacts: [
     { id: "accuracy_facts_math", title_fa: "\u062F\u0642\u062A \u0642\u0637\u0627\u0631 \u062D\u0633\u0627\u0628", unit: "percent", higher_is_better: true, formula: "accuracy" }
-  ],
-  schulte: []
+  ]
 };
 function mainScoreOf(kind, aggregate) {
   const value = /* @__PURE__ */ __name((id) => metricValueOf(aggregate, id), "value");
@@ -53475,24 +53252,24 @@ function mainScoreOf(kind, aggregate) {
     return meanOf(parts);
   }
   if (kind === "numline") {
-    const acc2 = value("accuracy_numline");
-    return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+    const acc = value("accuracy_numline");
+    return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
   if (kind === "scan") {
-    const acc2 = value("accuracy_scan");
-    return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+    const acc = value("accuracy_scan");
+    return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
   if (kind === "stroop" || kind === "flanker" || kind === "numcompare" || kind === "mathfacts") {
-    const acc2 = value(kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${kind}`);
-    return acc2 === null ? null : piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+    const acc = value(kind === "mathfacts" ? "accuracy_facts_math" : `accuracy_${kind}`);
+    return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
   if (kind === "nback") {
-    const acc2 = value("accuracy_nback");
-    if (acc2 === null) return null;
-    let mapped = piecewiseScoreOf(acc2, A_ACCURACY_ANCHORS);
+    const acc = value("accuracy_nback");
+    if (acc === null) return null;
+    let mapped = piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
     const hit = value("nback_match_pct");
     const pass = GAME_KINDS.nback.stage_rule.pass.value;
-    if (!nbackMasteryGateOf(acc2, pass, hit)) mapped = Math.min(mapped, NBACK_MAIN_SCORE_CAP);
+    if (!nbackMasteryGateOf(acc, pass, hit)) mapped = Math.min(mapped, NBACK_MAIN_SCORE_CAP);
     return mapped;
   }
   if (kind === "corsi" || kind === "simon") {
@@ -53503,8 +53280,7 @@ function mainScoreOf(kind, aggregate) {
     const span = value("digitspan_span_max");
     return span === null ? null : piecewiseScoreOf(span, C_DIGITS_ANCHORS);
   }
-  const acc = value("accuracy_schulte");
-  return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
+  return null;
 }
 __name(mainScoreOf, "mainScoreOf");
 function secondScoreOf(kind, aggregate) {
@@ -53539,8 +53315,7 @@ function secondScoreOf(kind, aggregate) {
     return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
   if (kind === "numcompare" || kind === "mathfacts") return null;
-  const errors = value("error_count_schulte");
-  return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
+  return null;
 }
 __name(secondScoreOf, "secondScoreOf");
 function stabilityScoreOf(kind, aggregate, band) {
@@ -54265,7 +54040,7 @@ function createGamesService(deps) {
         scan: { label, stim: stripAnswerKeys({ signature: sig }) }
       };
     }
-    const newTrain = (mission.items ?? []).find((it) => it.phase === "train" && (it.type === "stroop" || it.type === "flanker" || it.type === "nback" || it.type === "corsi" || it.type === "span" || it.type === "simon" || it.type === "schulte"));
+    const newTrain = (mission.items ?? []).find((it) => it.phase === "train" && (it.type === "stroop" || it.type === "flanker" || it.type === "nback" || it.type === "corsi" || it.type === "span" || it.type === "simon"));
     if (newTrain && !go && !nogo) {
       const kindKey = newTrain.type;
       const stim = stripAnswerKeys(newTrain.stim ?? {});
@@ -55731,7 +55506,6 @@ var KIND_FIGS = {
   corsi: '<path d="M50 88 C28 88 12 72 12 52 C12 34 24 20 42 14 L46 12 C48 11 52 11 54 12 L58 14 C76 20 88 34 88 52 C88 72 72 88 50 88 Z" fill="#2F9E6E" stroke="#153E50" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#153E50" stroke-width="2.6" stroke-linecap="round"><path d="M50 84 L50 18"/><path d="M38 82 C34 62 32 42 38 20"/><path d="M62 82 C66 62 68 42 62 20"/></g><circle cx="50" cy="66" r="7" fill="#FFFFFF" stroke="#153E50" stroke-width="2.5"/>',
   span: '<circle cx="60" cy="56" r="34" fill="#F9B8CE" stroke="#153E50" stroke-width="3"/><circle cx="60" cy="56" r="34" fill="none" stroke="#E86F9E" stroke-width="2" stroke-dasharray="4 6"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="bold" fill="#153E50">\u06F7</text><path d="M22 30 Q30 20 40 26" fill="none" stroke="#153E50" stroke-width="3" stroke-linecap="round"/>',
   simon: '<rect x="14" y="18" width="42" height="42" rx="10" fill="#E0605E" stroke="#153E50" stroke-width="3"/><rect x="64" y="18" width="42" height="42" rx="10" fill="#3E9C93" stroke="#153E50" stroke-width="3"/><rect x="14" y="66" width="42" height="42" rx="10" fill="#8A6FD1" stroke="#153E50" stroke-width="3"/><rect x="64" y="66" width="42" height="42" rx="10" fill="#E9A13B" stroke="#153E50" stroke-width="3"/><path d="M35 39 C40 32 52 30 58 36 L64 33 L62 40 L64 47 L58 44 C52 50 40 48 35 39 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round"/><circle cx="85" cy="39" r="4" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4"/><path d="M30 92 L35 80 L40 92 L52 92 L42 100 L46 112 L35 105 L24 112 L28 100 L18 92 Z" fill="#F5F0E5" stroke="#153E50" stroke-width="2.4" stroke-linejoin="round" transform="scale(.52) translate(30 80)"/>',
-  schulte: '<path d="M54 28 C50 20 42 16 34 18 M66 28 C70 20 78 16 86 18" fill="none" stroke="#153E50" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="32" cy="60" rx="11" ry="21" transform="rotate(26 32 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="88" cy="60" rx="11" ry="21" transform="rotate(-26 88 60)" fill="rgba(255,255,255,.78)" stroke="#153E50" stroke-width="2.5"/><ellipse cx="60" cy="72" rx="19" ry="28" fill="#E4AA46" stroke="#153E50" stroke-width="2.5"/><path d="M60 48 L60 96 M47 62 L73 62 M45 78 L75 78" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="36" r="11" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="56" cy="34" r="2.2" fill="#153E50"/><circle cx="64" cy="34" r="2.2" fill="#153E50"/><path d="M55 41 Q60 45 65 41" fill="none" stroke="#153E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="104" r="8" fill="#FFE9A8" stroke="#153E50" stroke-width="2.4"/>',
   numcompare: '<rect x="8" y="26" width="48" height="58" rx="10" fill="#F5F0E5" stroke="#153E50" stroke-width="3"/><rect x="64" y="26" width="48" height="58" rx="10" fill="#F5F0E5" stroke="#153E50" stroke-width="3"/><circle cx="24" cy="46" r="6.5" fill="#438C89" stroke="#153E50" stroke-width="2.2"/><circle cx="40" cy="58" r="6.5" fill="#438C89" stroke="#153E50" stroke-width="2.2"/><circle cx="30" cy="72" r="6.5" fill="#438C89" stroke="#153E50" stroke-width="2.2"/><circle cx="78" cy="42" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="94" cy="42" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="78" cy="56" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="94" cy="56" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="78" cy="70" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/><circle cx="94" cy="70" r="6.5" fill="#E4AA46" stroke="#153E50" stroke-width="2.2"/>',
   mathfacts: '<rect x="8" y="34" width="30" height="32" rx="6" fill="#E4AA46" stroke="#153E50" stroke-width="3"/><rect x="14" y="20" width="14" height="18" rx="4" fill="#438C89" stroke="#153E50" stroke-width="3"/><circle cx="17" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="30" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><rect x="46" y="40" width="28" height="26" rx="6" fill="#438C89" stroke="#153E50" stroke-width="3"/><circle cx="54" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><circle cx="66" cy="72" r="7" fill="#F5F0E5" stroke="#153E50" stroke-width="2.5"/><rect x="82" y="30" width="32" height="36" rx="6" fill="#F5F0E5" stroke="#153E50" stroke-width="3"/><text x="98" y="54" text-anchor="middle" font-size="15" font-weight="bold" fill="#153E50">\u06F2+\u06F3</text>'
 };
@@ -55994,6 +55768,10 @@ var ArcadeResultMetricsSchema = external_exports.object({
   vg_nogo: external_exports.number().int().min(0).max(200),
   vg_inhib_rate: external_exports.number().min(0).max(1),
   vg_omission_rate: external_exports.number().min(0).max(1),
+  // جدول شولته (schulte-table-fa، موج ۱.۲۷.۱۶۰ — پورت وفادار FreeFocusGames بی‌تایمر) — فقط کلیدهای تازه
+  st_wrong_taps: external_exports.number().int().min(0).max(200),
+  // شولتهٔ چرخان (rotating-schulte-fa، موج ۱.۲۷.۱۶۰ — سه حلقهٔ چرخان ۶+۱۲+۲۴) — فقط کلیدهای تازه
+  rs_wrong_taps: external_exports.number().int().min(0).max(300),
   // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
   sd_detail: external_exports.string().min(1).max(160),
   sd_level: external_exports.number().int().min(1).max(16)
@@ -56062,6 +55840,8 @@ var VigilanceCompletedMetricKeys = [
   "stars",
   "passed"
 ];
+var SchulteTableCompletedMetricKeys = ["st_wrong_taps", "passed"];
+var RotatingSchulteCompletedMetricKeys = ["rs_wrong_taps", "passed"];
 var ArcadeResultReportSchema = external_exports.object({
   schema_version: external_exports.literal(1),
   game_slug: external_exports.string().trim().min(1).max(64),
@@ -56208,6 +55988,42 @@ var ArcadeResultReportSchema = external_exports.object({
       ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
     }
     for (const key of VigilanceCompletedMetricKeys) {
+      if (v.metrics[key] === void 0) {
+        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === "schulte-table-fa") {
+    if (v.score_raw !== null && v.score_raw > 100) {
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
+    }
+    if (v.level_index !== null && v.level_index !== 1) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    if (v.end_state !== "completed") return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    for (const key of SchulteTableCompletedMetricKeys) {
+      if (v.metrics[key] === void 0) {
+        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === "rotating-schulte-fa") {
+    if (v.score_raw !== null && v.score_raw > 100) {
+      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
+    }
+    if (v.level_index !== null && v.level_index !== 1) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    if (v.end_state !== "completed") return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+    }
+    for (const key of RotatingSchulteCompletedMetricKeys) {
       if (v.metrics[key] === void 0) {
         ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
       }
@@ -56522,6 +56338,110 @@ var ArcadeResultReportSchema = external_exports.object({
       ...vigilanceMetrics
     } = v.metrics;
     return { ...v, metrics: vigilanceMetrics };
+  }
+  if (v.game_slug === "schulte-table-fa") {
+    const {
+      ssrt_ms,
+      ssrt_valid,
+      stop_rate,
+      go_count,
+      stop_count,
+      final_ssd_ms,
+      median_go_rt_ms,
+      srt_median_ms,
+      srt_fastest_ms,
+      srt_omissions,
+      srt_trials,
+      srt_omission_rate,
+      pr_on_target_mean,
+      pr_on_target_round1,
+      pr_on_target_round2,
+      nb_n_level,
+      nb_scored,
+      nb_correct,
+      nb_hits,
+      nb_misses,
+      nb_false_alarms,
+      nb_accuracy,
+      tr_wrong_taps,
+      tr_long_pauses,
+      tr_steps_total,
+      pb_rounds,
+      pb_hits,
+      pb_misses,
+      pb_accuracy,
+      pb_score,
+      pb_best_size,
+      pb_best_bumpers,
+      tt_correct,
+      tt_wrong,
+      tt_trains,
+      tt_accuracy,
+      tt_score,
+      vg_hits,
+      vg_commissions,
+      vg_omissions,
+      vg_nogo,
+      vg_inhib_rate,
+      vg_omission_rate,
+      rs_wrong_taps,
+      sd_detail,
+      sd_level,
+      ...schulteTableMetrics
+    } = v.metrics;
+    return { ...v, metrics: schulteTableMetrics };
+  }
+  if (v.game_slug === "rotating-schulte-fa") {
+    const {
+      ssrt_ms,
+      ssrt_valid,
+      stop_rate,
+      go_count,
+      stop_count,
+      final_ssd_ms,
+      median_go_rt_ms,
+      srt_median_ms,
+      srt_fastest_ms,
+      srt_omissions,
+      srt_trials,
+      srt_omission_rate,
+      pr_on_target_mean,
+      pr_on_target_round1,
+      pr_on_target_round2,
+      nb_n_level,
+      nb_scored,
+      nb_correct,
+      nb_hits,
+      nb_misses,
+      nb_false_alarms,
+      nb_accuracy,
+      tr_wrong_taps,
+      tr_long_pauses,
+      tr_steps_total,
+      pb_rounds,
+      pb_hits,
+      pb_misses,
+      pb_accuracy,
+      pb_score,
+      pb_best_size,
+      pb_best_bumpers,
+      tt_correct,
+      tt_wrong,
+      tt_trains,
+      tt_accuracy,
+      tt_score,
+      vg_hits,
+      vg_commissions,
+      vg_omissions,
+      vg_nogo,
+      vg_inhib_rate,
+      vg_omission_rate,
+      st_wrong_taps,
+      sd_detail,
+      sd_level,
+      ...rotatingSchulteMetrics
+    } = v.metrics;
+    return { ...v, metrics: rotatingSchulteMetrics };
   }
   return v;
 });

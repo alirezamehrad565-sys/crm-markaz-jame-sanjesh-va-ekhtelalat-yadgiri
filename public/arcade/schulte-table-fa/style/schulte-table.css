@@ -1,0 +1,189 @@
+/*
+  schulte-table.css — جدول شولتهٔ ۵×۵ (arcade/schulte-table-fa)
+  پیاده‌سازی آزاد از پارادایم FreeFocusGames — بدون کپی کد (مکانیکِ clean-room).
+
+  فرمان کارفرما: صفحه مثل اصلش روشن می‌ماند، حتی در embed تیره (?theme=dark).
+  هیچ تم تیره‌ای برای این صفحه تعریف نمی‌شود؛ تمام رنگ‌ها روشن و پین‌شده‌اند.
+*/
+
+/* ---------- پین روشنِ همیشه‌گانه ----------
+   دو انتخابگر با خاصیت بالاتر از توکن‌های پوسته:
+   · html:root (0,1,1) از :root پوسته (0,1,0) و از بلوک تیرهٔ prefers-color-scheme بالاتر است.
+   · html[data-sd-theme="dark"]:root (0,2,1) از بلوک تیرهٔ embed پوسته (0,1,1) بالاتر است؛
+     در حالت عادی صفت data-sd-theme وجود ندارد و همان پین روشنِ پایین برقرار می‌ماند.
+   توکن‌ها همان مقادیر روشن پوسته‌اند؛ فقط --bg طبق فرمان کارفرما #f8fafc است. */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f8fafc;
+  --surface: #fff;
+  --surface-2: #f1f5f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #5b5bf0;
+  --accent-soft: #e7e7fd;
+  --good: #16a34a;
+  --bad: #e5484d;
+  color-scheme: light;
+}
+
+html:root body {
+  margin: 0;
+  padding: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  touch-action: manipulation;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  color: #0f172a;
+}
+
+.intro {
+  margin: 0;
+  font-size: 17px;
+  color: #64748b;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+.hud .badge {
+  color: #0f172a;
+}
+
+/* ---------- تختهٔ ۵×۵ — هم‌مقیاس با اصل: پهنای بیشینهٔ ۵۱۲px، فاصلهٔ ۴px ---------- */
+.st-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  max-width: 512px;
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+.st-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.st-cell:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* درست: فلاش سبزِ ~۳۰٪ (عین bg-success/30 اصل) با گذار ۱۵۰ms، سپس نشانه‌گذاری ملایم و ماندگار */
+.st-cell.hit {
+  background: #22c55e4d;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.st-cell.found {
+  background: #22c55e1a;
+  border-color: #d3ecd9;
+  color: #475569;
+}
+
+/* غلط: فلاش قرمز ~۳۰۰ms با شدتِ ۳۰٪ اصل و بازگشت به حالت عادی — اجرا ادامه می‌یابد */
+.st-cell.err {
+  background: #ef44444d;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.st-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+
+.hint {
+  text-align: center;
+  color: #64748b;
+  font-size: 15px;
+  margin: 12px 8px 4px;
+}
+
+.source-note {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  margin: 26px 8px 0;
+}
+
+.st-finish-errors {
+  color: #64748b;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+
+/* ---------- موبایل ≤۴۸۰px: فونت خانه‌ها ۲۰px ---------- */
+@media (max-width: 480px) {
+  .wrap {
+    padding: 14px 12px 40px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .st-cell {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-cell {
+    transition: none;
+  }
+}
+
+/* هم‌ریتم بالای صفحه در embed — پدینگ سربرگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .wrap {
+  padding-top: var(--sp-4);
+}

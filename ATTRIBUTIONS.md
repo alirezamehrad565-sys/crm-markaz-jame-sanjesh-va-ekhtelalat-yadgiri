@@ -4,37 +4,20 @@
 
 ---
 
-## allenlee9486/schulte-table-trainer — بازی شولته
+## allenlee9486/schulte-table-trainer — بازی شولتهٔ قدیمی (بسته‌شده — موج ۱.۲۷.۱۶۰)
 
-- **مخزن:** https://github.com/allenlee9486/schulte-table-trainer — «A free, dependency-free Schulte table trainer» (دو فایل `index.html` + `schulte-game.js`؛ بدون وابستگی و بدون گام build؛ میزبانی عمومی: schultetable.online)
-- **مبنای اقتباس مکانیک:** سرِ شاخهٔ `main` مخزن (راستی‌آزمایی ۲۰۲۶-۱۲-۰۳ — مخزن تک‌کامیت است؛ SHA کامیت ثبت نشد: سقف نرخ GitHub API هنگام راستی‌آزمایی پر بود و SHA ساختگی به سند وارد نمی‌شود) — مکانیک جدول شولته: شبکهٔ اعداد با چینش تصادفی، لمس به ترتیب صعودی، تایمر از نخستین لمس درست و شمارش لمس اشتباه بدون قطع اجرا؛ ترتیب دو‌رنگی گوربوو از سنت گوربوف-شولته (بخش ۲ پروندهٔ نگاشت) است نه از این مخزن — **هیچ کدی عیناً منتقل نشده است**
-- **مصرف در:** بانک‌های authored `schulte1`/`schulte2` (موج کپی بازی‌های شناختی — 0144_schulte_bank.sql): نردبان ابعاد شبکه + شمارش خطا (error_count_schulte ↔ mis-tap counter) + کل زمان مأموریت (total_time_ms ↔ تایمر از نخستین لمس) با انحراف‌های سندشدهٔ پروندهٔ نگاشت (بدون الزام تثبیت مرکزی، اعداد فارسی، پنجرهٔ ۹۰ثانیه‌ای، بدون تایمر مرئی، skin شب‌تاب)
-- **پروندهٔ نگاشت:** `docs/provenance/schulte-source.md`
-- **لایسنس (رونوشت از LICENSE ریشهٔ مخزن):**
+- **وضعیت:** بانک‌های `schulte1`/`schulte2` با مایگریشن ۰۱۵۲ بازنشسته و **کل کد بازی در موج ۱.۲۷.۱۶۰ حذف شد** (به فرمان کارفرما؛ جانشین: دو بازی تازهٔ `schulte-table-fa`/`rotating-schulte-fa` در ردیف پایین). این ردیف فقط برای نسب‌شناسی دادهٔ تاریخچهٔ پایگاه (0144/0149) نگه داشته شده است.
+- **مخزن:** https://github.com/allenlee9486/schulte-table-trainer (MIT) — هیچ کدی از آن دیگر در مخزن نیست؛ پروندهٔ نگاریخ: `docs/provenance/schulte-source.md` (سند تاریخچه)
 
-```
-MIT License
+---
 
-Copyright (c) 2026 allenlee9486
+## loethen/freefocusgames — دو شولتهٔ تازه (موج ۱.۲۷.۱۶۰)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+- **مخزن:** https://github.com/loethen/freefocusgames — مجموعهٔ آزاد بازی‌های تمرکز شناختی (Next.js 15؛ میزبانی عمومی: freefocusgames.com)
+- **مبنای اقتباس مکانیک:** سرِ شاخهٔ `main` (راستی‌آزمایی ۲۰۲۶-۱۲-۰۸ از طریق کلون محلی) — **پیاده‌سازی پاک‌اسکریپت (clean-room)؛ هیچ کدی عیناً منتقل نشده است.** فقط مشخصات مکانیک/پارامترها (واقعیت‌های غیرقابل مالکیت) برداشته شد: جدول شولتهٔ کلاسیک ۵×۵ با لمس صعودی ۱..۲۵، فلاش سبز/قرمز، چشم‌پوشی از لمسِ عدد عقب‌تر؛ شولتهٔ چرخان سه‌حلقه‌ای (۶+۱۲+۲۴=۴۲) با سرعت‌های ۲۰/۲۶/۳۳ ثانیه در جهت‌های مخالف و برچسب‌های هم‌فاز وارونه.
+- **مصرف در:** `public/arcade/schulte-table-fa/` و `public/arcade/rotating-schulte-fa/` — انحراف‌های سندشدهٔ کارفرما: **حذف کامل تایمر و بهترین‌زمان**، بدون confetti/لیدربورد، ارقام فارسی با faNum، صفحهٔ همیشه‌روشن حتی در embed تیره.
+- **پروندهٔ نگاشت:** `docs/provenance/schulte-table-fa-source.md` و `docs/provenance/rotating-schulte-fa-source.md`
+- **لایسنس مرجع:** AGPL-3.0 — چون کدی از این مخزن منتقل نشده، محصول ما مشتق آن نیست؛ این ردیف برای صداقت نسب‌شناسی مکانیک آمده است.
 
 ---
 

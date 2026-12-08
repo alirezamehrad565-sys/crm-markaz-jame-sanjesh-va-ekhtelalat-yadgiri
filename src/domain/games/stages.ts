@@ -335,14 +335,3 @@ export function simonItemInStage(
 ): boolean {
   return GAME_KINDS.simon.itemInStage(item, stageId);
 }
-
-export { SCHULTE_STAGES } from './registry';
-
-export const SCHULTE_STAGE_MAX_SIZE: Record<string, number | null> = GAME_KINDS.schulte.levers.bank_caps!;
-
-export function schulteItemInStage(
-  item: { id?: string | undefined; stim?: Record<string, unknown> | null | undefined; phase?: string },
-  stageId: string | null | undefined
-): boolean {
-  return GAME_KINDS.schulte.itemInStage(item, stageId);
-}

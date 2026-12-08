@@ -182,7 +182,6 @@ const stageInvariants = async () => {
               if (new Set(it.correct).size !== it.correct.length) failures.push({ kind: 'invariant-violation', message: fa('correct تکراری در ' + it.id) });
             }
             if (s.window_ms !== undefined && (s.window_ms < 1000 || s.window_ms > 180000)) failures.push({ kind: 'invariant-violation', message: fa('window_ms بیرون clamp در ' + it.id) });
-            if (it.type === 'schulte' && s.grid) s.grid.forEach((g, i) => { if (g.n === i + 1) failures.push({ kind: 'invariant-violation', message: fa('نقطهٔ ثابت placement در ' + it.id) }); });
           }
         }
       }

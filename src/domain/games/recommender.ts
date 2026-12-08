@@ -216,7 +216,10 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'sd-dualTask-fa', group: 'visualmotor', tier: 2, ages: null, minutes: 2 },
   { ref: 'sd-rhythm-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
   { ref: 'sd-swipePattern-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
-  { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 }
+  { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
+  { ref: 'schulte-table-fa', group: 'attention', tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
+  { ref: 'rotating-schulte-fa', group: 'attention', tier: 2, ages: { min: 8, max: 15 }, minutes: 3 }
 ];
 
 /* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند

@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 
-// مولد قطعی seed نسخهٔ ۱٫۱٫۰ بانک numline1 (مرحلهٔ ششم «جادهٔ هزارها») — الگوی make-schulte-seed-sql.mjs:
+// مولد قطعی seed نسخهٔ ۱٫۱٫۰ بانک numline1 (مرحلهٔ ششم «جادهٔ هزارها») — الگوی مولدهای seed بانک بازی:
 // mulberry32 تک‌منبع، seed ثابت + salt per item، بدون Date و بدون Math.random؛ خروجی فقط با اجرای مولد بازتولید می‌شود
 // و ویرایش دستی migrations/0148_numline_bank_s6.sql ممنوع است (گیت طلایی هم‌بایتی: src/__tests__/numline-bank-wave2.test.ts).
 

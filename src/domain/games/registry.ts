@@ -3,7 +3,7 @@ import type { StageDef } from './stages';
 import type { RegistryMetric } from './types';
 
 
-export const GAME_KIND_IDS = ['gonogo', 'numline', 'scan', 'stroop', 'flanker', 'nback', 'corsi', 'span', 'simon', 'numcompare', 'mathfacts', 'schulte'] as const;
+export const GAME_KIND_IDS = ['gonogo', 'numline', 'scan', 'stroop', 'flanker', 'nback', 'corsi', 'span', 'simon', 'numcompare', 'mathfacts'] as const;
 export type GameKind = (typeof GAME_KIND_IDS)[number];
 
 export function gameKindOf(v: string | null | undefined): GameKind {
@@ -457,85 +457,6 @@ const SIMON_STAGE_MAX_SPAN: Record<string, number | null> = {
   s5: null
 };
 
-const SCHULTE_STAGES_4_6: StageDef[] = [
-  {
-    id: 's1', index: 1, title_fa: 'شب‌تاب‌های بیدار', goal_fa: 'جدول کوچک ۳×۳؛ عددها را به ترتیب پیدا کن و لمس کن.', difficulty: 1,
-    overrides: {}
-  },
-  {
-    id: 's2', index: 2, title_fa: 'شب‌تاب‌های چمنزار', goal_fa: 'جدول ۴×۴ شد؛ چشم‌هایت همهٔ جدول را بگردد.', difficulty: 2,
-    overrides: {}
-  },
-  {
-    id: 's3', index: 3, title_fa: 'تالاب شب‌تاب', goal_fa: 'جدول‌های تازه آمده‌اند؛ همان قاعده، حواست کنار نره.', difficulty: 3,
-    overrides: {}
-  },
-  {
-    id: 's4', index: 4, title_fa: 'دشت شب‌تاب', goal_fa: 'حالا جدول دورنگ است؛ رنگ گرم از اول و رنگ سرد از آخر، یکی‌درمیان.', difficulty: 4,
-    overrides: {}
-  },
-  {
-    id: 's5', index: 5, title_fa: 'قهرمان شب‌تاب', goal_fa: 'همهٔ جدول‌های دورنگ با هم — تو کاوشگر شب‌تابی!', difficulty: 5,
-    overrides: {}
-  }
-];
-
-const SCHULTE_STAGES_7_12: StageDef[] = [
-  {
-    id: 's1', index: 1, title_fa: 'آسمان شهر', goal_fa: 'جدول ۴×۴؛ عددها را به ترتیب و بدون وقفه لمس کن.', difficulty: 1,
-    overrides: {}
-  },
-  {
-    id: 's2', index: 2, title_fa: 'کوکب‌های آسمان', goal_fa: 'جدول ۵×۵؛ نگاهت را روی همهٔ جدول بچرخان.', difficulty: 2,
-    overrides: {}
-  },
-  {
-    id: 's3', index: 3, title_fa: 'فراز ابرها', goal_fa: 'جدول‌های تازه ۵×۵؛ ترتیب عددها را نگه دار.', difficulty: 3,
-    overrides: {}
-  },
-  {
-    id: 's4', index: 4, title_fa: 'کاوشگر آسمان', goal_fa: 'جدول ۶×۶؛ عددها پراکنده‌تر شده‌اند؛ متمرکز بمان.', difficulty: 4,
-    overrides: {}
-  },
-  {
-    id: 's5', index: 5, title_fa: 'قهرمان آسمان', goal_fa: 'جدول‌های دورنگ بزرگ با هم — تو کاوشگر آسمان!', difficulty: 5,
-    overrides: {}
-  },
-  {
-    id: 's6', index: 6, title_fa: '۷×۷ و گوربوف بزرگ‌تر', goal_fa: 'جدول بزرگ ۷×۷ و جدول‌های دورنگ بزرگ‌تر؛ نگاهت را روی همهٔ جدول بچرخان.', difficulty: 6,
-    overrides: {}
-  }
-];
-
-export const SCHULTE_STAGES: Record<AgeBandId, StageDef[]> = { '4-6': SCHULTE_STAGES_4_6, '7-12': SCHULTE_STAGES_7_12 };
-
-const SCHULTE_STAGE_MAX_SIZE: Record<string, number | null> = {
-  s1: 3,
-  s2: 4,
-  s3: 5,
-  s4: 6,
-  s5: null,
-  s6: 7
-};
-
-const SCHULTE_STAGE_GROUPS_BANK1: Record<string, string[] | null> = {
-  s1: ['a'],
-  s2: ['b'],
-  s3: ['b'],
-  s4: ['g'],
-  s5: ['g'],
-  s6: []
-};
-
-const SCHULTE_STAGE_GROUPS_BANK2: Record<string, string[] | null> = {
-  s1: ['b2'],
-  s2: ['c'],
-  s3: ['c'],
-  s4: ['d'],
-  s5: ['g5', 'g6'],
-  s6: ['e7', 'g7']
-};
-
 const BAND_CAP_FULL: Record<AgeBandId, number | null> = { '4-6': 5, '7-12': null };
 const GONOGO_BAND_CAPS: Record<AgeBandId, number | null> = BAND_CAP_FULL;
 const NUMLINE_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 3, '7-12': null };
@@ -546,7 +467,6 @@ const NBACK_BAND_CAPS: Record<AgeBandId, number | null> = BAND_CAP_FULL;
 const CORSI_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
 const SPAN_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 3, '7-12': null };
 const SIMON_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 4, '7-12': null };
-const SCHULTE_BAND_CAPS: Record<AgeBandId, number | null> = BAND_CAP_FULL;
 const NUMSENSE_BAND_CAPS: Record<AgeBandId, number | null> = { '4-6': 3, '7-12': null };
 
 const NUMCOMPARE_STAGE_BANDS: Record<string, string[] | null> = {
@@ -580,42 +500,6 @@ const MATHFACTS_STAGES: StageDef[] = [
   { id: 's4', index: 4, title_fa: 'ایستگاه ضرب', goal_fa: 'جدول دوست‌داشتنی ۲ تا ۵ هم اضافه شد.', difficulty: 4, overrides: {} },
   { id: 's5', index: 5, title_fa: 'قهرمان قطار', goal_fa: 'همهٔ ایستگاه‌ها با هم — تو ماشینی قهرمان!', difficulty: 5, overrides: {} }
 ];
-
-function schulteSideOf(item: StageItemLike): number {
-  const s = (item.stim ?? {}) as Record<string, unknown>;
-  const cols = typeof s.cols === 'number' && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
-  const rows = typeof s.rows === 'number' && Number.isInteger(s.rows) && s.rows > 0 ? s.rows : 0;
-  if (cols > 0 && cols === rows) return cols;
-  if (Array.isArray(s.grid)) {
-    const side = Math.round(Math.sqrt(s.grid.length));
-    return side > 0 && side * side === s.grid.length ? side : 0;
-  }
-  return typeof s.size === 'number' && Number.isInteger(s.size) && s.size > 0 ? s.size : 0;
-}
-
-function schulteBankOf(item: StageItemLike): 'schulte1' | 'schulte2' | null {
-  const s = (item.stim ?? {}) as Record<string, unknown>;
-  if (s.bank === 'schulte1' || s.bank === 'schulte2') return s.bank;
-  const id = typeof item.id === 'string' ? item.id : '';
-  if (id.startsWith('s1-')) return 'schulte1';
-  if (id.startsWith('s2-')) return 'schulte2';
-  return null;
-}
-
-function schulteGroupOf(item: StageItemLike, bank: 'schulte1' | 'schulte2'): string {
-  const s = (item.stim ?? {}) as Record<string, unknown>;
-  const band = typeof s.band === 'string' && s.band.trim() !== '' ? s.band.trim() : '';
-  if (band !== '') return band;
-  const mode = typeof s.mode === 'string' && s.mode.trim() !== '' ? s.mode.trim() : '';
-  const side = schulteSideOf(item);
-  if (mode === 'gorbov') {
-    if (bank === 'schulte2') return side === 5 ? 'g5' : side === 6 ? 'g6' : 'g';
-    return 'g';
-  }
-  if (bank === 'schulte2') return side === 4 ? 'b2' : side === 5 ? 'c' : side === 6 ? 'd' : '';
-  return side === 3 ? 'a' : side === 4 ? 'b' : '';
-}
-
 
 function flankerIncongruentCountOf(item: StageItemLike): number {
   const s = (item.stim ?? {}) as Record<string, unknown>;
@@ -803,29 +687,6 @@ export const GAME_KINDS: { [K in GameKind]: GameKindSpec<K> } = {
     },
     engine_metrics: [
       { id: 'simon_span_max', title_fa: 'بلندترین آواز کامل درست (بازهٔ تقلید متوالی)', unit: 'score', higher_is_better: true, source: 'auto', formula: 'span_max' }
-    ]
-  },
-  schulte: {
-    rt_floor_ms: 150,
-    timed_choice: false,
-    stage_rule: ACCURACY_STAGE_RULE,
-    stageList: (band) => SCHULTE_STAGES[band] ?? SCHULTE_STAGES['7-12'],
-    levers: { bank_caps: SCHULTE_STAGE_MAX_SIZE, band_caps: SCHULTE_BAND_CAPS },
-    itemInStage: (item, stageId) => {
-      if (item.phase === 'probe') return true;
-      const bank = schulteBankOf(item);
-      if (bank === null) return true;
-      const table = bank === 'schulte1' ? SCHULTE_STAGE_GROUPS_BANK1 : SCHULTE_STAGE_GROUPS_BANK2;
-      const allowed = typeof stageId === 'string' && stageId in table ? table[stageId] : null;
-      if (allowed === null) return true;
-      const group = schulteGroupOf(item, bank);
-      if (group === '') return true;
-      return allowed.includes(group);
-    },
-    engine_metrics: [
-      { id: 'accuracy_schulte', title_fa: 'دقت چیدمان کامل جدول (ترتیب صعودی عددها)', unit: 'percent', higher_is_better: true, source: 'auto', formula: 'accuracy' },
-      { id: 'total_time_ms', title_fa: 'میانهٔ زمان کل جدول', unit: 'ms', higher_is_better: false, source: 'auto', formula: 'median_rt' },
-      { id: 'error_count_schulte', title_fa: 'شمار جدول‌های دارای خطای لمس', unit: 'count', higher_is_better: false, source: 'auto', formula: 'commission' }
     ]
   },
   numcompare: {

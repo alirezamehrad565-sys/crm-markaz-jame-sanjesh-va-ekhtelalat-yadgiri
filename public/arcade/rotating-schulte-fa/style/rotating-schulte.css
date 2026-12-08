@@ -1,0 +1,326 @@
+/*
+  rotating-schulte.css — شولتهٔ چرخان (arcade/rotating-schulte-fa)
+  پیاده‌سازی آزاد از پارادایم FreeFocusGames — بدون کپی کد (مکانیک clean-room).
+  سه حلقهٔ چرخان ۶+۱۲+۲۴ با ۴۲ عدد؛ چرخش فقط هنگام اجرا (animation-play-state).
+
+  فرمان کارفرما: صفحه مثل اصلش روشن می‌ماند، حتی در embed تیره (?theme=dark).
+  هیچ تم تیره‌ای برای این صفحه تعریف نمی‌شود؛ توکن‌ها روشن پین می‌شوند.
+*/
+
+/* ---------- پین روشنِ همیشه‌گانه ----------
+   دو انتخابگر با خاصیت بالاتر از توکن‌های پوسته:
+   · html:root (0,1,1) از :root پوسته (0,1,0) و از بلوک تیرهٔ prefers-color-scheme بالاتر است.
+   · html[data-sd-theme="dark"]:root (0,2,1) از بلوک تیرهٔ embed پوسته (0,1,1) بالاتر است.
+   توکن‌ها همان مقادیر روشن پوسته‌اند؛ --bg طبق فرمان کارفرما #f4f5fb می‌ماند. */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f4f5fb;
+  --surface: #fff;
+  --surface-2: #eef0f8;
+  --text: #1b1d2a;
+  --muted: #6b6f85;
+  --border: #e1e3ef;
+  --accent: #5b5bf0;
+  --accent-soft: #e7e7fd;
+  --good: #16a34a;
+  --bad: #e5484d;
+  color-scheme: light;
+}
+
+html:root body {
+  margin: 0;
+  padding: 0;
+  background: #f4f5fb;
+  color: #1b1d2a;
+  touch-action: manipulation;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  color: #1b1d2a;
+}
+
+.intro {
+  margin: 0;
+  font-size: 17px;
+  color: #6b6f85;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+/* دکمه‌های HUD هنگام بازی — نمایش inline-flex پوسته، صفت hidden را بی‌اثر می‌کند */
+.rs-page .ghost-btn[hidden] {
+  display: none;
+}
+
+.rs-page .hud .ghost-btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.8125rem;
+}
+
+/* ---------- پوستهٔ تخته — هم‌مقیاس با اصل: پهنای بیشینهٔ ۵۰۷px، گوشهٔ ۱٫۷۵rem ---------- */
+.rs-stage {
+  width: min(100%, 507px);
+  margin: 0 auto;
+  direction: ltr;
+}
+
+.rs-board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  border: 1px solid #e1e3ef;
+  border-radius: 1.75rem;
+  box-shadow: 0 6px 24px #1b1d2a14;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter 0.45s ease;
+}
+
+/* حالت آغازین: تخته محو (~10px) زیر پردهٔ شروع — عین اصل */
+body.is-idle .rs-board {
+  filter: blur(10px);
+}
+
+/* پرده‌های شروع و پایان — نیمه‌شفاف تا تختهٔ محو/سبزشده از پسشان پیدا باشد */
+body.rs-page .play-open {
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+}
+
+body.rs-page .play-finish {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+
+/* ---------- داخل تخته (viewBox 0 0 100 100) ---------- */
+.rs-frame {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 0.4;
+  pointer-events: none;
+}
+
+.rs-hub {
+  /* حلقهٔ بیرونی مرکز — عین circle r=۶٫۴ اصل: پرِ muted روشن (#fafafa) با خطِ ظریف تیرهٔ ۱۸٪؛
+     خاکستریِ تیره‌ترِ پیشین (#cbd5e1) از اصل پیداتر بود و مرکز را سنگین می‌کرد */
+  fill: #fafafa;
+  stroke: #1b1d2a2e;
+  stroke-width: 0.6;
+  pointer-events: none;
+}
+
+.rs-hub-mark {
+  fill: #e2e8f0;
+  stroke: #1b1d2a29;
+  stroke-width: 0.7;
+  pointer-events: none;
+}
+
+.rs-hub-dot {
+  fill: #0f172a;
+  pointer-events: none;
+}
+
+/* شطرنجی روشن/تیره — رنگ‌های پین‌شدهٔ اصل؛ متن، وارونهٔ زمینه */
+.rs-cell {
+  fill: #f8fafc;
+  /* کنتور تیرهٔ باریک دور هر بخش — عین segmentPath اصل (stroke #0b1220 با پهنای ۰٫۷۵):
+     بدون آن مرز بخش‌های روشنِ همسایه در لوحِ سپید گم می‌شود و چرخ‌دندهٔ شطرنجیِ اصل
+     جاافتاده دیده نمی‌شود */
+  stroke: #0b1220;
+  stroke-width: 0.75;
+  cursor: pointer;
+}
+
+.rs-sector--dark .rs-cell {
+  fill: #111827;
+}
+
+.rs-num {
+  fill: #0f172a;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.rs-sector--dark .rs-num {
+  fill: #f8fafc;
+}
+
+/* ---------- چرخش حلقه‌ها — فقط هنگام بازی ----------
+   مقادیر هر حلقه عین RING_MOTION در js/rotating-schulte.js است (آزمون معیار پین می‌کند)؛
+   JS همان مقادیر را متغیر درون‌خطی می‌گذارد تا هرگز واگرا نشوند.
+   keyframe با var() بر عنصر حلقه می‌نشیند؛ label-turn وارونهٔ spin-turn است تا
+   عددها هنگام چرخش حلقه راست بمانند (transform-box: fill-box حول مرکز خود رقم). */
+@keyframes sectorSpin {
+  to { transform: rotate(var(--spin-turn, 1turn)); }
+}
+
+@keyframes labelCounterSpin {
+  to { transform: rotate(var(--label-turn, -1turn)); }
+}
+
+.rs-ring {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: sectorSpin var(--spin-duration, 20s) linear infinite;
+  animation-delay: var(--spin-delay, 0s);
+  animation-play-state: paused;
+}
+
+.rs-labelflip {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: labelCounterSpin var(--spin-duration, 20s) linear infinite;
+  animation-delay: var(--spin-delay, 0s);
+  animation-play-state: paused;
+}
+
+.rs-ring--0 { --spin-duration: 20s; --spin-delay: -4s;  --spin-turn: 1turn;  --label-turn: -1turn; }
+.rs-ring--1 { --spin-duration: 26s; --spin-delay: -12s; --spin-turn: -1turn; --label-turn: 1turn; }
+.rs-ring--2 { --spin-duration: 33s; --spin-delay: -21s; --spin-turn: 1turn;  --label-turn: -1turn; }
+
+.rs-ring.is-spinning,
+.rs-ring.is-spinning .rs-labelflip {
+  animation-play-state: running;
+}
+
+/* ---------- بازخورد ضربه‌ها ---------- */
+.rs-sector {
+  transition: opacity 0.25s ease;
+  outline: none;
+}
+
+/* درست: سبز ماندگار با شفافیت ۰٫۲۲ — بی‌اثر به ضربه‌های بعدی */
+.rs-sector.is-found {
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.rs-sector.is-found .rs-cell {
+  fill: #22c55e;
+  stroke: #16a34a;
+  stroke-width: 0.4;
+}
+
+/* غلط: فلاش قرمز ~۳۲۰ms و بازگشت — اجرا ادامه می‌یابد */
+.rs-sector.is-error {
+  animation: rs-error-blink 0.32s ease;
+}
+
+.rs-sector.is-error .rs-cell {
+  fill: #ef4444;
+  stroke: #f87171;
+  stroke-width: 0.5;
+}
+
+@keyframes rs-error-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* اشاره‌گر روی کامپیوتر — فقط دستگاه‌های واقعاً hoverدار */
+@media (hover: hover) {
+  .rs-sector:not(.is-found):hover .rs-cell {
+    stroke: #fbbf24;
+    stroke-width: 0.5;
+  }
+}
+
+.hint {
+  text-align: center;
+  color: #6b6f85;
+  font-size: 15px;
+  margin: 12px 8px 4px;
+}
+
+.source-note {
+  text-align: center;
+  color: #6b6f85;
+  font-size: 13px;
+  margin: 26px 8px 0;
+}
+
+.rs-finish-line {
+  color: #6b6f85;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+
+/* ---------- موبایل ≤۴۸۰px ---------- */
+@media (max-width: 480px) {
+  .wrap {
+    padding: 14px 12px 40px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .intro {
+    font-size: 15px;
+  }
+
+  .hud {
+    gap: 6px;
+    margin: 10px 0 8px;
+  }
+
+  .hud .badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+  }
+
+  .rs-page .hud .ghost-btn {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  .rs-board {
+    border-radius: 1.25rem;
+  }
+}
+
+/* حرکت کاهش‌یافته: چرخش حلقه‌ها خودِ مکانیک بازی است و پین می‌ماند؛
+   فقط گذارها و فلاش خطا خاموش می‌شود (نشانهٔ قرمز با رنگ می‌ماند). */
+@media (prefers-reduced-motion: reduce) {
+  .rs-sector,
+  .rs-board {
+    transition: none;
+  }
+
+  .rs-sector.is-error {
+    animation: none;
+  }
+}
+
+/* هم‌ریتم بالای صفحه در embed — پدینگ سربرگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .wrap {
+  padding-top: var(--sp-4);
+}

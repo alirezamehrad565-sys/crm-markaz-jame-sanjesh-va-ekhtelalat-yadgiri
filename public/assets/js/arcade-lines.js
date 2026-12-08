@@ -62,6 +62,12 @@ function metricPartsFa(m) {
   } else if (m.tt_trains !== undefined) {
     if (Number.isInteger(m.tt_correct) && Number.isInteger(m.tt_trains)) parts.push(`رساندن درست ${fa(m.tt_correct)} از ${fa(m.tt_trains)} قطار`);
     if (typeof m.tt_accuracy === 'number' && Number.isFinite(m.tt_accuracy)) parts.push(`دقت ${fa(Math.round(m.tt_accuracy * 100))} درصد`);
+  } else if (m.st_wrong_taps !== undefined) {
+    /* موج ۱.۲۷.۱۶۰ — جدول شولته؛ پایان موفق یعنی همهٔ ۲۵ عدد پیدا شده است */
+    if (Number.isInteger(m.st_wrong_taps)) parts.push(m.st_wrong_taps === 0 ? 'جدول کامل شد، بی‌خطا' : `${fa(m.st_wrong_taps)} لمس نادرست`);
+  } else if (m.rs_wrong_taps !== undefined) {
+    /* موج ۱.۲۷.۱۶۰ — شولتهٔ چرخان؛ پایان موفق یعنی همهٔ ۴۲ عدد پیدا شده است */
+    if (Number.isInteger(m.rs_wrong_taps)) parts.push(m.rs_wrong_taps === 0 ? 'حلقه‌ها کامل شد، بی‌خطا' : `${fa(m.rs_wrong_taps)} لمس نادرست`);
   } else if (m.sd_detail !== undefined) {
     parts.push(String(m.sd_detail));
     if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);

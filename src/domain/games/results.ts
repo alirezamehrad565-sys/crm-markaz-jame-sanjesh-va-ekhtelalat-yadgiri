@@ -14,7 +14,7 @@ export type AttemptMetricKey =
   | 'numline_error_pct'
   | 'scan_false_count' | 'scan_missed_count' | 'scan_spies_count' | 'scan_distractors_count'
   | 'congruent' | 'match' | 'nback_fa' | 'nback_missed'
-  | 'span_len' | 'schulte_acc' | 'schulte_errors' | 'schulte_all_touched' | 'used_ms'
+  | 'span_len'
   | 'presented_at_ms' | 'premature_count' | 'multiple_count' | 'out_of_surface_count'
   | 'frame_drops' | 'window_ms';
 
@@ -41,10 +41,6 @@ const ATTEMPT_METRIC_UNIT: Record<AttemptMetricKey, MetricUnit | 'ratio'> = {
   nback_fa: 'ratio',
   nback_missed: 'ratio',
   span_len: 'score',
-  schulte_acc: 'ratio',
-  schulte_errors: 'count',
-  schulte_all_touched: 'ratio',
-  used_ms: 'ms',
   presented_at_ms: 'ms',
   premature_count: 'count',
   multiple_count: 'count',
@@ -63,7 +59,6 @@ function countRow(v: number | undefined | null): number | null {
 
 export function attemptMetricsOf(scored: ScoredAttempt, evidence: AttemptEvidence | null): AttemptMetricRow[] {
   const ev = evidence ?? {};
-  const isSchulte = scored.schulteAcc !== undefined;
   const rows: AttemptMetricRow[] = [
     { key: 'accuracy', value: scored.correct ? 1 : 0, unit: ATTEMPT_METRIC_UNIT.accuracy },
     {
@@ -85,10 +80,6 @@ export function attemptMetricsOf(scored: ScoredAttempt, evidence: AttemptEvidenc
     { key: 'nback_fa', value: boolRow(scored.nbackFa), unit: ATTEMPT_METRIC_UNIT.nback_fa },
     { key: 'nback_missed', value: boolRow(scored.nbackMissed), unit: ATTEMPT_METRIC_UNIT.nback_missed },
     { key: 'span_len', value: scored.correct && typeof scored.spanLen === 'number' ? scored.spanLen : null, unit: ATTEMPT_METRIC_UNIT.span_len },
-    { key: 'schulte_acc', value: countRow(scored.schulteAcc), unit: ATTEMPT_METRIC_UNIT.schulte_acc },
-    { key: 'schulte_errors', value: countRow(scored.schulteErrors), unit: ATTEMPT_METRIC_UNIT.schulte_errors },
-    { key: 'schulte_all_touched', value: boolRow(scored.schulteAllTouched), unit: ATTEMPT_METRIC_UNIT.schulte_all_touched },
-    { key: 'used_ms', value: isSchulte && typeof scored.rtMs === 'number' ? scored.rtMs : null, unit: ATTEMPT_METRIC_UNIT.used_ms },
     { key: 'presented_at_ms', value: countRow(ev.presented_at_ms ?? null), unit: ATTEMPT_METRIC_UNIT.presented_at_ms },
     { key: 'premature_count', value: countRow(ev.premature_count ?? null), unit: ATTEMPT_METRIC_UNIT.premature_count },
     { key: 'multiple_count', value: countRow(ev.multiple_count ?? null), unit: ATTEMPT_METRIC_UNIT.multiple_count },
@@ -339,8 +330,7 @@ const KIND_FA: Record<GameKind, string> = {
   span: 'بازهٔ عددی',
   simon: 'تقلید توالی (سیمون)',
   numcompare: 'مقایسهٔ گله‌ها',
-  mathfacts: 'قطار حساب',
-  schulte: 'جدول شولته'
+  mathfacts: 'قطار حساب'
 };
 
 /* شاخهٔ دقتِ خانوادهٔ استروپ/فلانکر/مقایسهٔ گله‌ها/قطار حساب — جدا شده از activityLineFa
@@ -417,17 +407,9 @@ export function activityLineFa(activity: AgeScoredActivity): string {
     if (span !== null) main.push(`بلندترین دنبالهٔ کامل ${faNumOf(span)}`);
     if (acc !== null) main.push(`دقت دنبالهٔ کامل ${acc}`);
     if (main.length === 0) main.push(`سنجه‌های ${KIND_FA[activity.kind]} تعریف‌نشده`);
-  } else {
-    const acc = pct(v('accuracy_schulte'));
-    const errors = v('error_count_schulte');
-    const time = msFa(v('total_time_ms'));
-    if (acc !== null) main.push(`دقت چیدمان ${acc}`);
-    if (errors !== null) main.push(`${faCountOf(errors)} جدول با خطای لمس`);
-    if (time !== null) main.push(`میانهٔ زمان کل جدول ${time}`);
-    if (main.length === 0) main.push('سنجه‌های شولته تعریف‌نشده');
   }
   const time: string[] = [];
-  if (activity.kind !== 'schulte' && activity.rt.median !== null) {
+  if (activity.rt.median !== null) {
     let t = `میانهٔ زمان واکنش ${faCountOf(activity.rt.median)} میلی‌ثانیه`;
     if (activity.rt.cv !== null) t += `، پراکندگی نسبی ${faNumOf(activity.rt.cv)}`;
     time.push(t);
@@ -576,13 +558,6 @@ const B_MS_ANCHORS: ResultsAnchor[] = [
   { raw: 1000, score: 0, rationale: 'کف — تداخل سنگین' }
 ];
 
-const B_SCHULTE_ERRORS_ANCHORS: ResultsAnchor[] = [
-  { raw: 0, score: 90, rationale: 'جدول بی‌خطا' },
-  { raw: 1, score: 75, rationale: 'یک خطای لمس — هم‌مقیاس جدول‌های بانک' },
-  { raw: 3, score: 50, rationale: 'پیشنهادی — با پیلوت مرکز قطعی می‌شود' },
-  { raw: 10, score: 0, rationale: 'کف — پیشنهادی' }
-];
-
 const B_CV_ANCHORS: ResultsAnchor[] = [
   { raw: 0.35, score: 90, rationale: 'مرز CV_OK در evidence — هم‌تراز با گیت کیفیت شواهد' },
   { raw: 0.5, score: 50, rationale: 'مرز CV_WATCH در evidence — مرز هشدار پراکندگی' },
@@ -709,8 +684,7 @@ const SUPPLEMENT_METRICS: Record<GameKind, readonly { id: string; title_fa: stri
   ],
   mathfacts: [
     { id: 'accuracy_facts_math', title_fa: 'دقت قطار حساب', unit: 'percent', higher_is_better: true, formula: 'accuracy' }
-  ],
-  schulte: []
+  ]
 };
 
 function mainScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | null {
@@ -752,8 +726,7 @@ function mainScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | nul
     const span = value('digitspan_span_max');
     return span === null ? null : piecewiseScoreOf(span, C_DIGITS_ANCHORS);
   }
-  const acc = value('accuracy_schulte');
-  return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
+  return null;
 }
 
 function secondScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | null {
@@ -789,8 +762,7 @@ function secondScoreOf(kind: GameKind, aggregate: ActivityAggregate): number | n
     return acc === null ? null : piecewiseScoreOf(acc, A_ACCURACY_ANCHORS);
   }
   if (kind === 'numcompare' || kind === 'mathfacts') return null;
-  const errors = value('error_count_schulte');
-  return errors === null ? null : piecewiseScoreOf(errors, B_SCHULTE_ERRORS_ANCHORS);
+  return null;
 }
 
 function stabilityScoreOf(kind: GameKind, aggregate: ActivityAggregate, band: AgeBandId): number | null {

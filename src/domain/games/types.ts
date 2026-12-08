@@ -53,7 +53,7 @@ export interface MissionItem {
   id: string;
   phase: 'train' | 'probe';
   type: 'choice' | 'numline' | 'touch_report' | 'scan' | 'stroop' | 'flanker' | 'nback'
-    | 'corsi' | 'span' | 'simon' | 'schulte';
+    | 'corsi' | 'span' | 'simon';
   prompt?: string;
   options?: { label: string }[];
   correct?: number | number[];
@@ -245,7 +245,6 @@ export interface PlayHint {
   corsi?: { label: string; stim: Record<string, unknown> } | null;
   span?: { label: string; stim: Record<string, unknown> } | null;
   simon?: { label: string; stim: Record<string, unknown> } | null;
-  schulte?: { label: string; stim: Record<string, unknown> } | null;
 }
 
 export interface PublicStageMeta {
@@ -403,6 +402,10 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه' },
   { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه' },
   { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه' },
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ پورت وفادار FreeFocusGames (AGPL-3.0) بی‌تایمر با ارقام فارسی:
+     جدول شولته ۵×۵ و شولتهٔ چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: 'schulte-table-fa', titleFa: 'جدول شولته' },
+  { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان' },
 ];
 
 export interface SessionLinkAddress {

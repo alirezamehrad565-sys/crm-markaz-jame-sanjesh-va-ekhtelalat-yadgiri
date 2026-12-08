@@ -86,16 +86,10 @@ describe('تحویل الف — سنجه‌های هر تلاش (attemptMetricsO
     expect(rows.find((r) => r.key === 'accuracy')!.unit).toBe('ratio');
   });
 
-  it('RT زیر کف: rt_ms تهی ولی accuracy می‌ماند؛ schulte: used_ms پر می‌شود', () => {
+  it('RT زیر کف: rt_ms تهی ولی accuracy می‌ماند', () => {
     const m = missionOf('gonogo', [{ id: 'g1', phase: 'probe', type: 'touch_report', correct_touch: true }]);
     const subFloor = scoreAttempt(m.items[0], m, { touched: true }, 50);
     expect(attemptMetricsOf(subFloor, null).find((r) => r.key === 'rt_ms')!.value).toBeNull();
-    const sm = missionOf('schulte', [{ id: 's1', phase: 'probe', type: 'schulte', correct: [0, 1], stim: { cols: 1, rows: 2, grid: [{ n: 1 }, { n: 2 }] } }]);
-    const su = scoreAttempt(sm.items[0], sm, { order: [0, 1], used_ms: 42000, error_count: 1 }, null);
-    const rows = attemptMetricsOf(su, null);
-    expect(rows.find((r) => r.key === 'used_ms')!.value).toBe(42000);
-    expect(rows.find((r) => r.key === 'schulte_acc')!.value).toBe(1);
-    expect(rows.find((r) => r.key === 'schulte_errors')!.value).toBe(1);
   });
 });
 

@@ -329,8 +329,8 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
     expect(trends.find((t) => t.slug === 'train-of-thoughts-fa')).toMatchObject({ metric: 'tt_accuracy', first: 0.6, last: 0.8, sessions: 2 });
   });
 
-  it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — ۸ آرکید و ۴۰ تمرین باشگاه', () => {
-    expect(SESSION_ARCADE_GAMES.length).toBe(48);
+  it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — ۱۰ آرکید و ۴۰ تمرین باشگاه', () => {
+    expect(SESSION_ARCADE_GAMES.length).toBe(50);
     for (const g of SESSION_ARCADE_GAMES) {
       expect(feNameOf(g.slug)).toBe(g.titleFa);
     }

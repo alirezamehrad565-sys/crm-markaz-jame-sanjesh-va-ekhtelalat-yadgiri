@@ -29,7 +29,7 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
       expect(src, `${k}: cancel خواب یدکی`).toContain('sleeper.cancel()');
       expect(src, `${k}: بازخورد آرام تکرار`).toMatch(/retry|Retry/);
     }
-    for (const k of ['gonogo', 'nback', 'schulte'] as const) {
+    for (const k of ['gonogo', 'nback'] as const) {
       const src = kindSrc(k);
       expect(src, `${k}: سقف تلاش تمرین`).toMatch(/while \(\w*[mM]isses < PRACTICE_MAX_TRIES\)/);
       expect(src, `${k}: بدون حلقهٔ بی‌پایان`).not.toMatch(/for\s*\(\s*;\s*;\s*\)/);

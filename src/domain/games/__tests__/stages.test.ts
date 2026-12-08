@@ -199,7 +199,6 @@ describe('سقف باند — سقفِ باند نه سقف مرحله (۱.۹.۰
     expect(GAME_KINDS.corsi.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
     expect(GAME_KINDS.span.levers.band_caps).toEqual({ '4-6': 3, '7-12': null });
     expect(GAME_KINDS.simon.levers.band_caps).toEqual({ '4-6': 4, '7-12': null });
-    expect(GAME_KINDS.schulte.levers.band_caps).toEqual({ '4-6': 5, '7-12': null });
   });
 
   it('دسترسی‌دهندهٔ سقف باند — غیبت/نامعتبر = بدون سقف؛ سقف درون کران ۱ تا ۵', () => {

@@ -338,6 +338,11 @@ export const ARCADE_GAMES = [
   { slug: 'sd-rhythm-fa', titleFa: 'ریتم دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-swipePattern-fa', titleFa: 'کشیدن دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-tapSeq-fa', titleFa: 'ضربهٔ دوطرفه', group: 'visualmotor', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ پورت وفادار FreeFocusGames (loethen/freefocusgames، AGPL-3.0) —
+     پیاده‌سازی پاک‌اسکریپت از مشخصات مکانیک (بدون کپی کد)، بدون تایمر به فرمان کارفرما،
+     ارقام با فونت فارسی وزیرمتن (واریانت FD). تایر ۲ = پارادایم شناخته‌شدهٔ جدول شولته (۱۹۵۷). */
+  { slug: 'schulte-table-fa', titleFa: 'جدول شولته', group: 'attention', reha: 'شولته — جست‌وجوی دیداری', desc: 'جدول ۵×۵ شماره‌ها را به ترتیب از ۱ تا ۲۵ پیدا کن؛ بدون تایمر، با آرامش و تمرکز.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 2, max: 4 } },
+  { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان', group: 'attention', reha: 'شولتهٔ چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقهٔ چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } }
 ];
 
 const SCHOOL_PATH_ROWS = [
@@ -541,7 +546,6 @@ const MIND_BY_KIND = {
   numcompare: ['num-sense'],
   mathfacts: ['num-calc'],
   math_facts: ['num-calc'],
-  schulte: ['att-visual'],
   pa: ['mem-paired'],
   letter_sound: ['lang-lit']
 };
@@ -554,7 +558,10 @@ const MIND_BY_ARCADE = {
   'trail-fa': ['att-visual', 'exec-shift'],
   'pursuit-rotor-fa': ['motor-coord'],
   'pinball-recall-fa': ['wm-visual', 'spatial-vis'],
-  'train-of-thoughts-fa': ['att-divided', 'att-sustained']
+  'train-of-thoughts-fa': ['att-divided', 'att-sustained'],
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ شناسنامهٔ شناختی همان att-visual شولتهٔ قدیمی (حذف‌شده از MIND_BY_KIND) */
+  'schulte-table-fa': ['att-visual'],
+  'rotating-schulte-fa': ['att-visual', 'att-sustained']
 };
 
 /** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */

@@ -105,7 +105,7 @@ describe('خط گزارش و امتیاز باندی دو بازی تازه — 
     expect(line).not.toContain('undefined');
   });
 
-  it('امتیاز اصلی از دقت همان بازی می‌آید — accuracy_schulte تهی نمره را صفر نمی‌کند', () => {
+  it('امتیاز اصلی از دقت همان بازی می‌آید — سنجهٔ بیگانه نمره را صفر نمی‌کند', () => {
     const nc = agedOf('numcompare', [metric('accuracy_numcompare', 90)]);
     expect(nc.band_score).toBe(91.67);
     const mf = agedOf('mathfacts', [metric('accuracy_facts_math', 82)]);

@@ -36,8 +36,7 @@ export const DEFAULT_RT_FLOOR_MS: Record<MissionItem['type'], number> = {
   nback: GAME_KINDS.nback.rt_floor_ms,
   corsi: GAME_KINDS.corsi.rt_floor_ms,
   span: GAME_KINDS.span.rt_floor_ms,
-  simon: GAME_KINDS.simon.rt_floor_ms,
-  schulte: GAME_KINDS.schulte.rt_floor_ms
+  simon: GAME_KINDS.simon.rt_floor_ms
 };
 
 export const IDLE_PARTIAL_MS = 5 * 60 * 1000;
@@ -66,9 +65,6 @@ export interface ScoredAttempt {
   nbackFa?: boolean;
   nbackMissed?: boolean;
   spanLen?: number;
-  schulteAcc?: number;
-  schulteErrors?: number;
-  schulteAllTouched?: boolean;
 }
 
 function rtFloorFor(item: MissionItem, mission: MissionConfig): number {
@@ -101,9 +97,6 @@ export function scoreAttempt(item: MissionItem, mission: MissionConfig, response
   let nbackFa: boolean | undefined;
   let nbackMissed: boolean | undefined;
   let spanLenValue: number | undefined;
-  let schulteAccValue: number | undefined;
-  let schulteErrorsValue: number | undefined;
-  let schulteAllTouchedValue: boolean | undefined;
 
   if (item.type === 'choice') {
     correct = typeof res.option === 'number' && res.option === item.correct;
@@ -170,25 +163,6 @@ export function scoreAttempt(item: MissionItem, mission: MissionConfig, response
     scanMissed = missed;
     scanDistractors = Math.max(0, tiles - key.length);
     scanSpies = key.length;
-  } else if (item.type === 'schulte') {
-    const usedMs = typeof res.used_ms === 'number' && Number.isFinite(res.used_ms) && res.used_ms >= 0
-      ? Math.round(res.used_ms)
-      : null;
-    if (usedMs !== null) rt = usedMs;
-    const key = Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0) : [];
-    const rawSeq = Array.isArray(res.order) ? res.order.filter((n) => Number.isInteger(n) && n >= 0) : [];
-    const timedOutV = res.timed_out === true;
-    const matched = key.reduce((a, k, i) => a + (rawSeq[i] === k ? 1 : 0), 0);
-    schulteAccValue = key.length > 0 ? matched / key.length : 0;
-    const errRaw = typeof res.error_count === 'number' && Number.isFinite(res.error_count) && res.error_count >= 0
-      ? Math.round(res.error_count)
-      : 0;
-    schulteErrorsValue = errRaw;
-    commission = errRaw > 0;
-    schulteAllTouchedValue = rawSeq.length === key.length && !timedOutV;
-    correct = key.length > 0 && schulteAllTouchedValue && matched === key.length;
-    omission = rawSeq.length === 0;
-    timedOut = timedOutV;
   }
 
   const rtValid = rt === null ? true : rt >= floor;
@@ -207,8 +181,7 @@ export function scoreAttempt(item: MissionItem, mission: MissionConfig, response
     ...(timedOut !== undefined ? { timedOut } : {}),
     ...(congruent !== undefined ? { congruent } : {}),
     ...(nbackMatch !== undefined ? { match: nbackMatch, nbackFa: nbackFa === true, nbackMissed: nbackMissed === true } : {}),
-    ...(spanLenValue !== undefined ? { spanLen: spanLenValue } : {}),
-    ...(schulteAccValue !== undefined ? { schulteAcc: schulteAccValue, schulteErrors: schulteErrorsValue, schulteAllTouched: schulteAllTouchedValue } : {})
+    ...(spanLenValue !== undefined ? { spanLen: spanLenValue } : {})
   };
 }
 

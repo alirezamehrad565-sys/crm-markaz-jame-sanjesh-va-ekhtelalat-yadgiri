@@ -73,7 +73,7 @@ describe('رجیستری هم‌صداها — نهمین نوع‌بازی (۱.
     expect(gameKindOf('simon')).toBe('simon');
     expect(gameKindOf('trail')).toBe('gonogo');
     expect((GAME_KIND_IDS as readonly string[]).includes('simon')).toBe(true);
-    expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('schulte');
+    expect(GAME_KIND_IDS[GAME_KIND_IDS.length - 1]).toBe('mathfacts');
   });
 
   it('نردبان سقف طول — ۲/۳/۴/۵/null (مرحلهٔ پایانی همهٔ دنباله‌ها تا ۶)', () => {

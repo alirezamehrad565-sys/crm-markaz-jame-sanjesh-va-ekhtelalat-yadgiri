@@ -60,6 +60,10 @@ export const ArcadeResultMetricsSchema = z.object({
   vg_nogo: z.number().int().min(0).max(200),
   vg_inhib_rate: z.number().min(0).max(1),
   vg_omission_rate: z.number().min(0).max(1),
+  // جدول شولته (schulte-table-fa، موج ۱.۲۷.۱۶۰ — پورت وفادار FreeFocusGames بی‌تایمر) — فقط کلیدهای تازه
+  st_wrong_taps: z.number().int().min(0).max(200),
+  // شولتهٔ چرخان (rotating-schulte-fa، موج ۱.۲۷.۱۶۰ — سه حلقهٔ چرخان ۶+۱۲+۲۴) — فقط کلیدهای تازه
+  rs_wrong_taps: z.number().int().min(0).max(300),
   // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
   sd_detail: z.string().min(1).max(160),
   sd_level: z.number().int().min(1).max(16)
@@ -95,6 +99,10 @@ export const TrainOfThoughtsCompletedMetricKeys = [
 export const VigilanceCompletedMetricKeys = [
   'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'passed'
 ] as const;
+
+export const SchulteTableCompletedMetricKeys = ['st_wrong_taps', 'passed'] as const;
+
+export const RotatingSchulteCompletedMetricKeys = ['rs_wrong_taps', 'passed'] as const;
 
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
@@ -248,6 +256,44 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
+  if (v.game_slug === 'schulte-table-fa') {
+    // شولتهٔ ساده: score_raw = دقت درصدی (۰ تا ۱۰۰)؛ فقط یک جدول ۵×۵ — level_index همیشه ۱
+    if (v.score_raw !== null && v.score_raw > 100) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index !== 1) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ جدول شولته همیشه ۱ است', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of SchulteTableCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
+  if (v.game_slug === 'rotating-schulte-fa') {
+    // شولتهٔ چرخان: score_raw = دقت درصدی (۰ تا ۱۰۰)؛ یک تختهٔ ۴۲خانه — level_index همیشه ۱
+    if (v.score_raw !== null && v.score_raw > 100) {
+      ctx.addIssue({ code: 'custom', message: 'امتیاز خام شولتهٔ چرخان باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
+    }
+    if (v.level_index !== null && v.level_index !== 1) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ شولتهٔ چرخان همیشه ۱ است', path: ['level_index'] });
+    }
+    if (v.end_state !== 'completed') return;
+    if (v.level_index === null) {
+      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+    }
+    for (const key of RotatingSchulteCompletedMetricKeys) {
+      if (v.metrics[key] === undefined) {
+        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+      }
+    }
+    return;
+  }
   if (v.game_slug.startsWith('sd-')) {
     // باشگاه ذهن (موج ۱.۲۷.۱۳۷): run همیشه score و detail دارد؛ سطح اختیاری است —
     // قواعد مرحله‌محور ده بازی موجود اعمال نمی‌شود؛ درستیِ اسلاگ با توکن پل کنترل می‌شود (service)
@@ -342,6 +388,30 @@ export const ArcadeResultReportSchema = z.object({
       nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
       tr_wrong_taps, tr_long_pauses, tr_steps_total, sd_detail, sd_level, ...vigilanceMetrics } = v.metrics;
     return { ...v, metrics: vigilanceMetrics };
+  }
+  if (v.game_slug === 'schulte-table-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
+      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      rs_wrong_taps, sd_detail, sd_level, ...schulteTableMetrics } = v.metrics;
+    return { ...v, metrics: schulteTableMetrics as typeof v.metrics };
+  }
+  if (v.game_slug === 'rotating-schulte-fa') {
+    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
+      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
+      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
+      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
+      tr_wrong_taps, tr_long_pauses, tr_steps_total,
+      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
+      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
+      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
+      st_wrong_taps, sd_detail, sd_level, ...rotatingSchulteMetrics } = v.metrics;
+    return { ...v, metrics: rotatingSchulteMetrics as typeof v.metrics };
   }
   return v;
 });

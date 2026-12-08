@@ -6,7 +6,6 @@ import {
   bandCapOf,
   currentStageOf,
   numlineItemInStage,
-  schulteItemInStage,
   stageByIndex,
   stageProgressOfKind,
   stageStimViewOf,
@@ -35,7 +34,7 @@ const goNogoRows = (stageIds: string[], go = 90, nogo = 88): StageHistoryRow[] =
     accuracy: null
   }));
 
-describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونوگو و خط عددی و شولته در باند ۷–۱۲', () => {
+describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونوگو و خط عددی در باند ۷–۱۲', () => {
   it('STAGE_TOTAL شش است و گونوگو باند ۷–۱۲ دقیقاً شش مرحله دارد؛ s6 «هم‌رنگ‌ها» با overrides عین s5', () => {
     expect(STAGE_TOTAL).toBe(6);
     expect(GAME_KINDS.gonogo.stageList('7-12').map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5', 's6']);
@@ -72,36 +71,6 @@ describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونو�
     expect(numlineItemInStage(ranged(1000), 's6')).toBe(true);
   });
 
-  it('شولته باند ۷–۱۲ شش مرحله با سقف اندازهٔ ۷؛ گروه‌های s6 بانک ۲ فقط e7 و g7', () => {
-    expect(GAME_KINDS.schulte.levers.bank_caps).toEqual({ s1: 3, s2: 4, s3: 5, s4: 6, s5: null, s6: 7 });
-    expect(GAME_KINDS.schulte.stageList('7-12').map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5', 's6']);
-    expect(GAME_KINDS.schulte.stageList('4-6').map((s) => s.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
-    expect(stageByIndex('7-12', 6, 'schulte')!.title_fa).toBe('۷×۷ و گوربوف بزرگ‌تر');
-    const e7 = { id: 's2-train-e7-01', stim: { cols: 7, rows: 7, mode: 'ascending', band: 'e7' } };
-    const g7 = { id: 's2-train-g7-01', stim: { cols: 7, rows: 7, mode: 'gorbov', band: 'g7' } };
-    const c5 = { id: 's2-train-c-01', stim: { cols: 5, rows: 5, mode: 'ascending' } };
-    const d6 = { id: 's2-train-d-01', stim: { cols: 6, rows: 6, mode: 'ascending' } };
-    expect(schulteItemInStage(e7, 's6')).toBe(true);
-    expect(schulteItemInStage(e7, 's5')).toBe(false);
-    expect(schulteItemInStage(e7, 's4')).toBe(false);
-    expect(schulteItemInStage(g7, 's6')).toBe(true);
-    expect(schulteItemInStage(g7, 's5')).toBe(false);
-    expect(schulteItemInStage(c5, 's2')).toBe(true);
-    expect(schulteItemInStage(c5, 's6')).toBe(false);
-    expect(schulteItemInStage(d6, 's4')).toBe(true);
-    expect(schulteItemInStage(d6, 's6')).toBe(false);
-  });
-
-  it('بانک ۱ در s6 هرگز نیست — فهرست مجاز تهی حتی برای گروه g؛ پروب به همهٔ مرحله‌ها می‌آید', () => {
-    const g1 = { id: 's1-train-g-01', stim: { cols: 5, rows: 5, mode: 'gorbov' } };
-    const a1 = { id: 's1-train-a-01', stim: { cols: 3, rows: 3, mode: 'ascending' } };
-    expect(schulteItemInStage(g1, 's5')).toBe(true);
-    expect(schulteItemInStage(g1, 's6')).toBe(false);
-    expect(schulteItemInStage(a1, 's1')).toBe(true);
-    expect(schulteItemInStage(a1, 's6')).toBe(false);
-    expect(schulteItemInStage({ id: 's2-probe-x', phase: 'probe', stim: { cols: 7, rows: 7 } }, 's6')).toBe(true);
-  });
-
   it('امضای دیداری s6 — ناگو هم‌رنگ گوست و امضا روی محرک authored می‌نشیند', () => {
     expect(stageVisualFor('s6')).toEqual({ go: { shape: 'heart', color: 'green' }, nogo: { shape: 'boat', color: 'green' } });
     expect(STAGE_VISUALS.s6.go.color).toBe(STAGE_VISUALS.s6.nogo.color);
@@ -112,13 +81,10 @@ describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونو�
 
   it('سقف باند سه نوع‌بازی هدف دست‌نخورده است — کودک ۴–۶ هرگز به s6 نمی‌رسد', () => {
     expect(GAME_KINDS.gonogo.levers.band_caps).toEqual({ '4-6': 5, '7-12': null });
-    expect(GAME_KINDS.schulte.levers.band_caps).toEqual({ '4-6': 5, '7-12': null });
     expect(GAME_KINDS.numline.levers.band_caps).toEqual({ '4-6': 3, '7-12': null });
     expect(bandCapOf('gonogo', '4-6')).toBe(5);
-    expect(bandCapOf('schulte', '4-6')).toBe(5);
     expect(bandCapOf('numline', '4-6')).toBe(3);
     expect(bandCapOf('gonogo', '7-12')).toBeNull();
-    expect(bandCapOf('schulte', '7-12')).toBeNull();
     expect(bandCapOf('numline', '7-12')).toBeNull();
   });
 
@@ -142,9 +108,5 @@ describe('نردبان شش‌مرحله‌ای — s6 فقط برای گونو�
     expect(nl.unlocked_index).toBe(6);
     expect(currentStageOf(nl, '7-12', 'numline')!.id).toBe('s6');
     expect(currentStageOf(nl, '4-6', 'numline')!.id).toBe('s3');
-    const sc = stageProgressOfKind('schulte', accuracyRows(['s1', 's2', 's3', 's4', 's5']));
-    expect(sc.unlocked_index).toBe(6);
-    expect(currentStageOf(sc, '7-12', 'schulte')!.id).toBe('s6');
-    expect(currentStageOf(sc, '4-6', 'schulte')!.id).toBe('s5');
   });
 });

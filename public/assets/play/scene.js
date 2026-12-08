@@ -84,30 +84,6 @@ export function crabPuppet(state, color, cls) {
 
 export const HERO_VECTORS = { fish: FISH.idle, crab: CRAB.idle };
 
-function fireflySvg() {
-  return '<svg viewBox="0 0 120 124" aria-hidden="true">' +
-    '<g fill="none" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round">' +
-      '<path d="M54 28 C50 20 42 16 34 18"/>' +
-      '<path d="M66 28 C70 20 78 16 86 18"/>' +
-    '</g>' +
-    '<g fill="rgba(255,255,255,.78)" stroke="' + INK + '" stroke-width="2.5">' +
-      '<ellipse cx="32" cy="60" rx="11" ry="21" transform="rotate(26 32 60)"/>' +
-      '<ellipse cx="88" cy="60" rx="11" ry="21" transform="rotate(-26 88 60)"/>' +
-    '</g>' +
-    '<ellipse cx="60" cy="72" rx="19" ry="28" fill="#E4AA46" stroke="' + INK + '" stroke-width="2.5"/>' +
-    '<g fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round">' +
-      '<path d="M60 48 L60 96"/>' +
-      '<path d="M47 62 L73 62"/>' +
-      '<path d="M45 78 L75 78"/>' +
-    '</g>' +
-    '<circle cx="60" cy="36" r="11" fill="#F5F0E5" stroke="' + INK + '" stroke-width="2.5"/>' +
-    '<circle cx="56" cy="34" r="2.2" fill="' + INK + '"/>' +
-    '<circle cx="64" cy="34" r="2.2" fill="' + INK + '"/>' +
-    '<path d="M55 41 Q60 45 65 41" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<circle cx="60" cy="104" r="8" fill="#FFE9A8" stroke="' + INK + '" stroke-width="2.4"/>' +
-    '</svg>';
-}
-
 
 function bubbleSvg(i, size) {
   return '<svg class="play-scene__bubble play-scene__bubble--' + i + '" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true">' +
@@ -134,7 +110,6 @@ const KIND_HEROES = {
   corsi: () => fishPuppet('happy', '#2F9E6E'),
   span: () => fishPuppet('idle', '#E86F9E'),
   simon: () => crabPuppet('idle', '#E08A4E'),
-  schulte: () => fireflySvg(),
   numcompare: () => crabPuppet('happy', '#E4AA46'),
   mathfacts: () => fishPuppet('happy', '#438C89')
 };

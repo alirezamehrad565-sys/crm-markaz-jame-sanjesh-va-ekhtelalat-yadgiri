@@ -91,7 +91,10 @@ export const SLUG_GROUP: Record<string, string> = {
   'sd-dualTask-fa': 'visualmotor',
   'sd-rhythm-fa': 'visualmotor',
   'sd-swipePattern-fa': 'visualmotor',
-  'sd-tapSeq-fa': 'visualmotor'
+  'sd-tapSeq-fa': 'visualmotor',
+  /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
+  'schulte-table-fa': 'attention',
+  'rotating-schulte-fa': 'attention'
 };
 
 /** گروه‌های دارای اسلاگ زنده، به‌ترتیب رسمی REHACOM_GROUPS (rehacom.js). */

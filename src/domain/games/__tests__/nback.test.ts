@@ -223,12 +223,12 @@ describe('رجیستری و نردبان ن‌پشت (۱.۲۵.۴۰)', () => {
     expect(GAME_KINDS.nback.rt_floor_ms).toBe(200);
     expect(GAME_KINDS.nback.timed_choice).toBe(true);
     const ids = ENGINE_METRICS.map((m) => m.id);
-    expect(ids.length).toBe(22);
+    expect(ids.length).toBe(19);
     expect(ids.slice(12, 16)).toEqual(['nback_match_pct', 'nback_nonmatch_pct', 'nback_false_alarm_pct', 'nback_miss_pct']);
     expect(ids.slice(0, 12).some((id) => id.includes('nback'))).toBe(false);
     expect(ids.some((id) => id.includes('trail'))).toBe(false);
-    expect(ids.slice(-6, -3)).toEqual(['corsi_span_max', 'digitspan_span_max', 'simon_span_max']);
-    expect(ids.slice(-3)).toEqual(['accuracy_schulte', 'total_time_ms', 'error_count_schulte']);
+    expect(ids.slice(-6, -3)).toEqual(['nback_nonmatch_pct', 'nback_false_alarm_pct', 'nback_miss_pct']);
+    expect(ids.slice(-3)).toEqual(['corsi_span_max', 'digitspan_span_max', 'simon_span_max']);
     expect(NBACK_THRESHOLDS.pass.value).toBe(65);
     expect(NBACK_THRESHOLDS.star2.value).toBe(78);
     expect(NBACK_THRESHOLDS.star3.value).toBe(88);

@@ -184,7 +184,7 @@ describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناس�
   it('شناسهٔ idempotency از هلپر مشترک با فالبک امن می‌آید — روی زمینهٔ غیرامن (HTTP لوکال) کرش نمی‌کند', () => {
     expect(sessionJs).toContain('function sessionIdemKey');
     expect(sessionJs).toContain('getRandomValues');
-    expect(sessionJs.match(/idem_key:\s*sessionIdemKey\(\)/g)?.length).toBe(10);
+    expect(sessionJs.match(/idem_key:\s*sessionIdemKey\(\)/g)?.length).toBe(9);
     expect(sessionJs).not.toMatch(/idem_key:\s*crypto\.randomUUID\(\)/);
   });
 
@@ -212,7 +212,7 @@ describe('گیت موج D2 کلاینت بازی‌ها — فالبک شناس�
   it('ISI واقعی ثبت می‌شود — فاصلهٔ پایان محرک تا شروع محرک بعدی بدون زمان مکث، در همهٔ شاخه‌های آزمون', () => {
     expect(sessionJs).toContain('const measureIsi');
     expect(sessionJs).toContain('const markStimEnd');
-    expect(sessionJs.match(/isi_ms: isiMeasured/g)?.length).toBe(9);
+    expect(sessionJs.match(/isi_ms: isiMeasured/g)?.length).toBe(8);
   });
 
   it('پاسخ‌ها با Enter/Space هم پذیرفته می‌شوند — keydown موازی pointerdown در موتور و تمرین kinds؛ جادهٔ خط عددی role=button دارد', () => {

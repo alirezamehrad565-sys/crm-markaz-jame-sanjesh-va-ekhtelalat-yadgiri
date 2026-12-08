@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>جدول شولته — مرکز جامع سنجش</title>
+
+  <link href="style/schulte-table.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f5fb">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین درمانی جدول شولته برای کودکان — یافتن اعداد ۱ تا ۲۵ به ترتیب برای تقویت توجه و جست‌وجوی دیداری؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <h1 class="title">جدول شولته</h1>
+      <p class="intro">اعداد را به ترتیب از ۱ تا ۲۵ در جدول پیدا کن و لمس کن.</p>
+    </header>
+
+    <div class="hud">
+      <span class="badge" id="st-next" aria-live="polite">عدد بعدی: ۱</span>
+      <span class="badge" id="st-errors">خطاها: ۰</span>
+    </div>
+
+    <div class="st-board" id="st-board" aria-label="جدول شولتهٔ ۵ در ۵"></div>
+
+    <div class="st-controls">
+      <button class="ghost-btn" id="st-stop" type="button">توقف</button>
+      <button class="ghost-btn" id="st-restart" type="button">شروع دوباره</button>
+    </div>
+
+    <p class="hint">هر بار عددی که در نشانگر بالا می‌بینی را در جدول پیدا کن؛ اعداد پیداشده سبز می‌شوند و ضربهٔ اشتباه قرمز.</p>
+
+    <p class="source-note">الهام از پارادایم جدول شولته؛ پیاده‌سازی آزاد مرکز.</p>
+  </main>
+
+  <section class="play-open" id="st-open">
+    <div class="play-open__card">
+      <div class="play-open__hero">
+        <span class="play-hero__halo" aria-hidden="true"></span>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <rect x="14" y="14" width="28" height="28" rx="7" fill="#22c55e33" stroke="#86efac"></rect>
+          <rect x="46" y="14" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <rect x="78" y="14" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <rect x="14" y="46" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <rect x="46" y="46" width="28" height="28" rx="7" fill="#22c55e33" stroke="#86efac"></rect>
+          <rect x="78" y="46" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <rect x="14" y="78" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <rect x="46" y="78" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <rect x="78" y="78" width="28" height="28" rx="7" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+          <text x="28" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">۱</text>
+          <text x="60" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">۲</text>
+          <text x="92" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">۳</text>
+        </svg>
+      </div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">جدول شولته</h2>
+        <p class="play-open__hint">جدولی ۵ در ۵ داری؛ از ۱ شروع کن و هر بار عدد بعدی را تا ۲۵ در جدول پیدا کن و لمس کن. عجله نکن؛ مهم این است که خطاها کم باشند.</p>
+        <button class="play-open__btn" id="st-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="st-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </div>
+        <p class="play-finish__msg">آفرین! جدول را کامل پیدا کردی و نگاهت تیز بود.</p>
+        <p class="st-finish-errors" id="st-finish-errors">خطاها: ۰</p>
+        <button class="play-finish__again" id="st-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/schulte-table.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

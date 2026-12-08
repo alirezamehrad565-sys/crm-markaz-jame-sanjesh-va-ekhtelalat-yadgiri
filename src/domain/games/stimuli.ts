@@ -66,23 +66,6 @@ export function answerDisplayOf(item: MissionItem): string | null {
   if (item.type === 'corsi' || item.type === 'span' || item.type === 'simon') {
     return Array.isArray(item.correct) ? item.correct.filter((n) => Number.isInteger(n) && n >= 0).join(',') : null;
   }
-  if (item.type === 'schulte') {
-    if (!Array.isArray(item.correct)) return null;
-    const idxs = item.correct.filter((n) => Number.isInteger(n) && n >= 0);
-    const stimGrid = item.stim?.grid;
-    const grid = Array.isArray(stimGrid) ? stimGrid : [];
-    return idxs
-      .map((i) => {
-        const cell = grid[i] as unknown;
-        const num = cell !== null && typeof cell === 'object' && typeof (cell as { n?: unknown }).n === 'number'
-          ? (cell as { n: number }).n
-          : typeof cell === 'number' && Number.isInteger(cell)
-            ? cell
-            : i;
-        return faDigits(num);
-      })
-      .join('،');
-  }
   return null;
 }
 

@@ -142,8 +142,8 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
 });
 
 describe('whitelist سشن و صفحات ریدایرکت', () => {
-  test('فهرست زنده دقیقاً ۴۸ اسلاگ است و چهار تکراری بازنشسته در آن نیست', () => {
-    expect(SESSION_ARCADE_GAMES.length).toBe(48);
+  test('فهرست زنده دقیقاً ۵۰ اسلاگ است و چهار تکراری بازنشسته در آن نیست', () => {
+    expect(SESSION_ARCADE_GAMES.length).toBe(50);
     const retired = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
     for (const slug of retired) {
       expect(SESSION_ARCADE_GAMES.some((g) => g.slug === slug)).toBe(false);
