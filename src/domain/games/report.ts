@@ -268,8 +268,8 @@ export function arcadeSlugNameFa(slug: string): string {
    srt_median_ms و ssrt_ms (میلی‌ثانیه — کوچک‌تر روان‌تر/سریع‌تر؛ توصیف بدون آستانه)،
    vg_inhib_rate و nb_accuracy و pb_accuracy و tt_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)،
    pr_on_target_mean (درصد ۰ تا ۱۰۰)، tr_wrong_taps (شمار)، sd_level (سطح باشگاه). */
-export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy';
-export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'];
+export type ArcadeTrendMetric = 'srt_median_ms' | 'vg_inhib_rate' | 'nb_accuracy' | 'sd_level' | 'ssrt_ms' | 'tr_wrong_taps' | 'pr_on_target_mean' | 'pb_accuracy' | 'tt_accuracy' | 'bm_moves' | 'ft_hits' | 'fg_top_level' | 'ps_both_correct';
+export const ARCADE_TREND_METRICS: readonly ArcadeTrendMetric[] = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct'];
 
 export interface ArcadePerSlugSummary {
   slug: string;
@@ -449,7 +449,9 @@ export function arcadeTrendValueFa(metric: ArcadeTrendMetric, v: number): string
   if (metric === 'srt_median_ms' || metric === 'ssrt_ms') return `${Math.round(n)} ${metricUnitFa.ms}`;
   if (metric === 'pr_on_target_mean') return `${Math.round(n)} ${metricUnitFa.percent}`;
   if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy' || metric === 'pb_accuracy' || metric === 'tt_accuracy') return `${Math.round(n * 100)} ${metricUnitFa.percent}`;
-  if (metric === 'tr_wrong_taps') return `${Math.round(n)} ${metricUnitFa.count}`;
+  if (metric === 'tr_wrong_taps' || metric === 'bm_moves') return `${Math.round(n)} ${metricUnitFa.count}`;
+  if (metric === 'ft_hits' || metric === 'ps_both_correct') return `${Math.round(n)} ${metricUnitFa.count}`;
+  if (metric === 'fg_top_level') return `سطح ${Math.round(n)}`;
   if (metric === 'sd_level') return `سطح ${Math.round(n)}`;
   return String(Math.round(n));
 }

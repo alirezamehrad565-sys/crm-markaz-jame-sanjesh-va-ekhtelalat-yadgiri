@@ -49,7 +49,12 @@ const METRIC_MAP = {
   'train-of-thoughts-fa': { key: 'tt_accuracy', label: 'دقت رساندن قطار', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ سنجهٔ اصلی شمار لمس نادرست (مثل اصلِ بازی: شمارش خطاها، بدون تایمر) */
   'schulte-table-fa': { key: 'st_wrong_taps', label: 'شمار لمس نادرست', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
-  'rotating-schulte-fa': { key: 'rs_wrong_taps', label: 'شمار لمس نادرست', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' }
+  'rotating-schulte-fa': { key: 'rs_wrong_taps', label: 'شمار لمس نادرست', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی؛ هم‌بایت با PRIMARY_METRIC در progress.ts */
+  'baby-animal-fa': { key: 'bm_moves', label: 'شمار حرکت جفت‌یابی', dir: 'lower', dirFa: 'بهبود یعنی کاهش این عدد', dirCol: 'کاهش' },
+  'fish-trace-fa': { key: 'ft_hits', label: 'ماهی هدف پیدا شده', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  'frog-memory-fa': { key: 'fg_top_level', label: 'بالاترین مرحلهٔ پرش قورباغه', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' },
+  'peripheral-speed-fa': { key: 'ps_both_correct', label: 'آزمود کامل مرکز و پیرامون', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' }
 };
 const SD_METRIC = { key: 'score_raw', label: 'امتیاز تمرین', dir: 'higher', dirFa: 'بهبود یعنی افزایش این عدد', dirCol: 'افزایش' };
 
@@ -172,7 +177,7 @@ function metricOf(slug) {
 }
 
 /* ---------- گیت‌های ساخت (fail-hard) ---------- */
-if (ARCADE_GAMES.length !== 50) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۰ است (۴۸ + دو شولتهٔ موج ۱۶۰)');
+if (ARCADE_GAMES.length !== 54) fail('طول ARCADE_GAMES = ' + ARCADE_GAMES.length + ' — قرارداد موج ۵۴ است (۵۰ + چهار بازی موج ۱۶۲)');
 if (SD_EXERCISES.length !== 40) fail('طول SD_EXERCISES = ' + SD_EXERCISES.length + ' — انتظار ۴۰ تمرین باشگاه');
 
 const seenSlugs = new Set();

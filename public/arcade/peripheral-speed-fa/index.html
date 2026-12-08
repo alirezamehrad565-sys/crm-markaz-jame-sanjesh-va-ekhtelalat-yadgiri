@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>نگاه مرکز، نشانهٔ پیرامون — مرکز جامع سنجش</title>
+
+  <link href="style/peripheral-speed.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f5fb">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین درمانی تصمیم دوگانهٔ مرکز و پیرامون برای تقویت سرعت پردازش دیداری کودکان و نوجوانان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="wrap ">
+    <div class="ps-top">
+      <header class="head">
+        <h1 class="title">نگاه مرکز، نشانهٔ پیرامون</h1>
+        <p class="intro">وسیلهٔ وسط را به خاطر بسپار و جای پلاک را پیدا کن.</p>
+      </header>
+      <div class="hud">
+        <span class="badge" id="ps-trial" aria-live="polite">آزمود ۱ از ۲۰</span>
+        <span class="badge" id="ps-phase">آماده</span>
+      </div>
+    </div>
+    <div class="ps-board">
+      <div class="ps-answer" id="ps-vehicle-answer" hidden></div>
+      <div class="ps-answer" id="ps-location-answer" hidden></div>
+      <div class="ps-field" id="ps-field" hidden></div>
+      <div class="ps-stimulus-note" id="ps-stimulus" hidden>نگاه کن…</div>
+    </div>
+    <div class="ps-bottom">
+      <div class="ps-controls">
+        <button class="ghost-btn" id="ps-stop" type="button">توقف</button>
+      </div>
+      <p class="source-note">الهام از پارادایم تصمیم دوگانه؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
+  </main>
+
+  <section class="play-open" id="ps-open">
+    <div class="play-open__card">
+      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="48" fill="none" stroke="#1b1d2a" stroke-width="2" opacity=".3"/><rect x="46" y="52" width="28" height="20" rx="4" fill="#5b8fd6" stroke="#1b1d2a" stroke-width="2"/><circle cx="53" cy="72" r="4" fill="#2b2f3d"/><circle cx="67" cy="72" r="4" fill="#2b2f3d"/><g transform="translate(96 28)"><circle r="9" fill="#dbe7f0" stroke="#14532d" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#14532d">۵۰</text></g><g transform="translate(22 86)"><path d="M-7 4 L7 4 M3 -2 L7 4 L3 10" stroke="#14532d" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg></div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">نگاه مرکز، نشانهٔ پیرامون</h2>
+        <p class="play-open__hint">یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک «مسیر» کجا بود؛ بعد هر دو را بگو.</p>
+        <button class="play-open__btn" id="ps-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="ps-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+        </div>
+        <p class="play-finish__msg" id="ps-finish-msg"></p>
+        <button class="play-finish__again" id="ps-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/peripheral-speed.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

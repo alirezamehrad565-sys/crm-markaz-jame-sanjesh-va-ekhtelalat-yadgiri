@@ -1,0 +1,94 @@
+
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+.head { text-align: center; }
+.title { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); }
+.intro { margin: 4px 0 0; font-size: 12px; color: var(--muted); opacity: .75; }
+
+.hud {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.hud .badge {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
+
+.ghost-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.fg-top, .fg-bottom { width: min(96vw, 560px); }
+.fg-top { display: flex; flex-direction: column; align-items: center; }
+.fg-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.fg-controls { display: flex; gap: 10px; }
+
+.fg-stage {
+  width: min(92vw, 480px);
+  flex: 1;
+  align-self: center;
+}
+
+#fg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #eaf3f8;
+  border-radius: 26px;
+}
+
+.fg-water { fill: #dbe7f0; }
+
+.fg-pad { cursor: default; }
+#fg-svg.is-playing .fg-pad { cursor: pointer; }
+.fg-pad.is-ok ellipse { stroke: #22c55e; stroke-width: 1.6; fill: #86efac; }
+.fg-pad.is-bad ellipse { stroke: #ef4444; stroke-width: 1.8; fill: #fecaca; }
+
+.fg-frog { transition: opacity 200ms ease; }
+.fg-frog.is-cue { opacity: 1; }
+.fg-frog.is-pop { animation: fg-pop 320ms ease-out; }
+
+@keyframes fg-pop {
+  0% { transform: scale(.55); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-frog { transition: none; }
+  .fg-frog.is-pop { animation: none; }
+}
+
+/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
+:root[data-sd-theme="dark"] {
+  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
+  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
+}
+html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

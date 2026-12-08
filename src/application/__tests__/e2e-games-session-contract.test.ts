@@ -273,6 +273,6 @@ describe('قرارداد دو سرِ نشست چندفعالیتی: اسلات �
     const clientGames = R.ARCADE_GAMES;
     expect(SESSION_ARCADE_GAMES.map((g) => g.slug)).toEqual(clientGames.map((g: { slug: string }) => g.slug));
     expect(SESSION_ARCADE_GAMES.map((g) => g.titleFa)).toEqual(clientGames.map((g: { titleFa: string }) => g.titleFa));
-    expect(SESSION_ARCADE_GAMES.length).toBe(50); // هفت بازی زندهٔ قدیمی (موج ۱.۲۷.۱۳۳ + آینه‌های پنهان ۱.۲۷.۱۴۵ + قطار افکار ۱.۲۷.۱۴۷) + ۴۰ تمرین باشگاه ذهن — چهار تکراری بازنشسته شدند (موج ۱.۲۷.۱۴۱) + دو شولتهٔ تازه (موج ۱.۲۷.۱۶۰)
+    expect(SESSION_ARCADE_GAMES.length).toBe(54); // هفت بازی زندهٔ قدیمی (موج ۱.۲۷.۱۳۳ + آینه‌های پنهان ۱.۲۷.۱۴۵ + قطار افکار ۱.۲۷.۱۴۷) + ۴۰ تمرین باشگاه ذهن — چهار تکراری بازنشسته شدند (موج ۱.۲۷.۱۴۱) + دو شولتهٔ تازه (موج ۱.۲۷.۱۶۰)
   });
 });

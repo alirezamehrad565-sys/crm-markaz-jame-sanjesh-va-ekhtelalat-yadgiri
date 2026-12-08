@@ -6,7 +6,12 @@ const ARCADE_PAGES = [
   { slug: 'stop-signal-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' },
   { slug: 'spatial-nback-fa', intro: 'panel-intro', start: 'start-btn', map: 'nback-dots', stage: 'panel-game' },
   { slug: 'trail-fa', intro: 'trail-open', start: 'trail-start', map: 'trail-map-open', stage: 'trail-board' },
-  { slug: 'pursuit-rotor-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' }
+  { slug: 'pursuit-rotor-fa', intro: 'screen-open', start: 'btn-start', map: 'level-map', stage: 'screen-play' },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  { slug: 'baby-animal-fa', intro: 'ba-open', start: 'ba-start', map: null, stage: null },
+  { slug: 'fish-trace-fa', intro: 'ft-open', start: 'ft-start', map: null, stage: null },
+  { slug: 'frog-memory-fa', intro: 'fg-open', start: 'fg-start', map: null, stage: null },
+  { slug: 'peripheral-speed-fa', intro: 'ps-open', start: 'ps-start', map: null, stage: null }
 ];
 
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;

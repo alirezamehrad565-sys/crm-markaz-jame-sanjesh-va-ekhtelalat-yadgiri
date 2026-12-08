@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>ردیابی ماهی درخشان — مرکز جامع سنجش</title>
+
+  <link href="style/fish-trace.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f5fb">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین درمانی ردگیری ماهی‌های درخشان برای تقویت توجه دیداری و ردگیری حرکت در کودکان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="wrap ">
+    <div class="ft-top">
+      <header class="head">
+        <h1 class="title">ردیابی ماهی درخشان</h1>
+        <p class="intro">ماهی‌های درخشان بعد از شنا کردن گم می‌شوند؛ تو پیدا کن.</p>
+      </header>
+      <div class="hud">
+        <span class="badge" id="ft-level" aria-live="polite">مرحله ۱</span>
+        <span class="badge" id="ft-phase">آماده</span>
+      </div>
+    </div>
+    <div class="ft-stage" id="ft-stage">
+      <svg id="ft-svg" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" aria-label="برکهٔ ماهی‌ها"></svg>
+    </div>
+    <div class="ft-bottom">
+      <div class="ft-controls">
+        <button class="ghost-btn" id="ft-confirm" type="button" hidden>همین‌ها بودند</button>
+        <button class="ghost-btn" id="ft-stop" type="button">توقف</button>
+      </div>
+      <p class="source-note">الهام از پارادایم ردگیری دیداری؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
+  </main>
+
+  <section class="play-open" id="ft-open">
+    <div class="play-open__card">
+      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><ellipse cx="50" cy="60" rx="30" ry="20" fill="#38bdf8" opacity=".9"/><path d="M78 60 L100 44 L100 76 Z" fill="#38bdf8" opacity=".75"/><circle cx="34" cy="55" r="4" fill="#fff"/><circle cx="50" cy="60" rx="8" ry="6" fill="none" stroke="#fef9c3" stroke-width="3" opacity=".9"/></svg></div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">ردیابی ماهی درخشان</h2>
+        <p class="play-open__hint">اول ماهی‌های درخشان را خوب نگاه کن؛ وقتی شنا کردند همان‌ها را پیدا کن و لمس کن.</p>
+        <button class="play-open__btn" id="ft-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="ft-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+        </div>
+        <p class="play-finish__msg" id="ft-finish-msg"></p>
+        <button class="play-finish__again" id="ft-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/fish-trace.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

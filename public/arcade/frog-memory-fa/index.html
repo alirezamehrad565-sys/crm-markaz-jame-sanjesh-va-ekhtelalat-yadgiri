@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>پرش قورباغه — مرکز جامع سنجش</title>
+
+  <link href="style/frog-memory.css" rel="stylesheet" type="text/css">
+  <link href="/assets/arcade/sd-shell.css" rel="stylesheet">
+  <link rel="shortcut icon" href="/favicon.png">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f4f5fb">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="description" content="تمرین درمانی یادآوری ترتیب پرش قورباغه روی نیلوفرها برای تقویت حافظهٔ ترتیب کودکان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+</head>
+<body>
+  <main class="wrap ">
+    <div class="fg-top">
+      <header class="head">
+        <h1 class="title">پرش قورباغه</h1>
+        <p class="intro">مسیر پرش‌ها را به خاطر بسپار و به همان ترتیب لمس کن.</p>
+      </header>
+      <div class="hud">
+        <span class="badge" id="fg-level" aria-live="polite">مرحله ۱</span>
+        <span class="badge" id="fg-phase">آماده</span>
+      </div>
+    </div>
+    <div class="fg-stage">
+      <svg id="fg-svg" viewBox="0 0 100 100" aria-label="برکهٔ نیلوفرها"></svg>
+    </div>
+    <div class="fg-bottom">
+      <div class="fg-controls">
+        <button class="ghost-btn" id="fg-stop" type="button">توقف</button>
+      </div>
+      <p class="source-note">الهام از پارادایم حافظهٔ ترتیب؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
+  </main>
+
+  <section class="play-open" id="fg-open">
+    <div class="play-open__card">
+      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><ellipse cx="60" cy="66" rx="46" ry="34" fill="#dbe7f0"/><ellipse cx="40" cy="60" rx="14" ry="10" fill="#5fae6f"/><ellipse cx="76" cy="72" rx="13" ry="9" fill="#5fae6f"/><ellipse cx="58" cy="52" rx="9" ry="6.5" fill="#5b8c3e"/><circle cx="54" cy="48" r="4" fill="#6ea34a"/><circle cx="62" cy="48" r="4" fill="#6ea34a"/><circle cx="54" cy="47.5" r="1.6" fill="#1b1d2a"/><circle cx="62" cy="47.5" r="1.6" fill="#1b1d2a"/></svg></div>
+      <div class="play-open__body">
+        <p class="play-open__kicker">فعالیت امروز</p>
+        <h2 class="play-open__title">پرش قورباغه</h2>
+        <p class="play-open__hint">قورباغه از نیلوفری به نیلوفر دیگر می‌پرد؛ بعد از تماشا، همان مسیر را به ترتیب لمس کن.</p>
+        <button class="play-open__btn" id="fg-start" type="button">شروع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play-finish" id="fg-finish" hidden>
+    <div class="play-finish__card">
+      <div class="play-finish__body">
+        <div class="play-finish__stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
+        </div>
+        <p class="play-finish__msg" id="fg-finish-msg"></p>
+        <button class="play-finish__again" id="fg-again" type="button">دوباره</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
+  <script src="js/frog-memory.js"></script>
+  <script src="../../assets/arcade/fullscreen-start.js"></script>
+</body>
+</html>

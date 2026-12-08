@@ -219,7 +219,12 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'sd-tapSeq-fa', group: 'visualmotor', tier: 3, ages: null, minutes: 2 },
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
   { ref: 'schulte-table-fa', group: 'attention', tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
-  { ref: 'rotating-schulte-fa', group: 'attention', tier: 2, ages: { min: 8, max: 15 }, minutes: 3 }
+  { ref: 'rotating-schulte-fa', group: 'attention', tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  { ref: 'baby-animal-fa', group: 'memory', tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
+  { ref: 'fish-trace-fa', group: 'visualmotor', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
+  { ref: 'frog-memory-fa', group: 'memory', tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
+  { ref: 'peripheral-speed-fa', group: 'speed', tier: 2, ages: { min: 7, max: 15 }, minutes: 4 }
 ];
 
 /* موج ۱.۲۷.۱۵۸ — CL-6 سند نقد پلهٔ کودک: سه تمرین نامناسب ۶-۷ سال در چیدمان کودک کنار می‌روند

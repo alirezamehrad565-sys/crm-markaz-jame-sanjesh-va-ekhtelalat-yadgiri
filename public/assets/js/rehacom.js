@@ -342,7 +342,12 @@ export const ARCADE_GAMES = [
      پیاده‌سازی پاک‌اسکریپت از مشخصات مکانیک (بدون کپی کد)، بدون تایمر به فرمان کارفرما،
      ارقام با فونت فارسی وزیرمتن (واریانت FD). تایر ۲ = پارادایم شناخته‌شدهٔ جدول شولته (۱۹۵۷). */
   { slug: 'schulte-table-fa', titleFa: 'جدول شولته', group: 'attention', reha: 'شولته — جست‌وجوی دیداری', desc: 'جدول ۵×۵ شماره‌ها را به ترتیب از ۱ تا ۲۵ پیدا کن؛ بدون تایمر، با آرامش و تمرکز.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 2, max: 4 } },
-  { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان', group: 'attention', reha: 'شولتهٔ چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقهٔ چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } }
+  { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان', group: 'attention', reha: 'شولتهٔ چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقهٔ چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
+  { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران', group: 'memory', reha: 'جفت‌یابی کارت — حافظهٔ دیداری', desc: 'دو کارت برگردان تا جفت هر بچه‌جانور را پیدا کنی؛ حرکت کمتر یعنی حافظهٔ بهتر.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 3, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
+  { slug: 'fish-trace-fa', titleFa: 'ردیابی ماهی درخشان', group: 'visualmotor', reha: 'ردگیری دیداری — تعقیب حرکت', desc: 'ماهی‌های درخشان را به خاطر بسپار؛ بعد از شنا شدن همان‌ها را پیدا کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
+  { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه', group: 'memory', reha: 'حافظهٔ ترتیب — مسیر نیلوفرها', desc: 'مسیر پرش قورباغه روی نیلوفرها را به خاطر بسپار و به همان ترتیب لمس کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
+  { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون', group: 'speed', reha: 'تصمیم دوگانه — مرکز و پیرامون', desc: 'یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک کجا بود؛ بعد هر دو را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 7, max: 15 }, minutes: { min: 4, max: 6 } }
 ];
 
 const SCHOOL_PATH_ROWS = [
@@ -561,7 +566,11 @@ const MIND_BY_ARCADE = {
   'train-of-thoughts-fa': ['att-divided', 'att-sustained'],
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ شناسنامهٔ شناختی همان att-visual شولتهٔ قدیمی (حذف‌شده از MIND_BY_KIND) */
   'schulte-table-fa': ['att-visual'],
-  'rotating-schulte-fa': ['att-visual', 'att-sustained']
+  'rotating-schulte-fa': ['att-visual', 'att-sustained'],
+  'baby-animal-fa': ['mem-episodic', 'wm-visual'],
+  'fish-trace-fa': ['att-visual', 'motor-coord'],
+  'frog-memory-fa': ['mem-sequence', 'wm-visual'],
+  'peripheral-speed-fa': ['speed-processing', 'att-visual']
 };
 
 /** شناسنامهٔ شناختی تمرین باشگاه ذهن بر اساس شناسهٔ وندور (مثل 'flanker') */

@@ -1,0 +1,124 @@
+
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+.head { text-align: center; }
+.title { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); }
+.intro { margin: 4px 0 0; font-size: 12px; color: var(--muted); opacity: .75; }
+
+.hud {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.hud .badge {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
+
+.ghost-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.ps-top, .ps-bottom { width: min(96vw, 620px); }
+.ps-top { display: flex; flex-direction: column; align-items: center; }
+.ps-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ps-controls { display: flex; gap: 10px; }
+
+.ps-board { flex: 1; width: min(94vw, 620px); align-self: center; }
+
+.ps-stimulus-note { text-align: center; font-size: 14px; color: var(--muted); padding: 18px 0; }
+
+.ps-field {
+  position: relative;
+  width: min(88vw, 440px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.ps-slot {
+  position: absolute;
+  left: calc(50% + (var(--ps-rx, 31) * 1% * var(--sx)));
+  top: calc(50% + (var(--ps-ry, 28) * 1% * var(--sy)));
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ps-slot svg { width: 52px; height: 52px; }
+
+.ps-center-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 92px;
+  height: 70px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+}
+
+.ps-center-wrap svg { width: 74px; height: 58px; }
+
+.ps-answer { text-align: center; }
+.ps-vehicle-btn {
+  appearance: none;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 16px;
+  margin: 6px;
+  cursor: pointer;
+}
+.ps-vehicle-btn svg { width: 84px; height: 62px; }
+.ps-vehicle-btn:hover { border-color: var(--accent); }
+
+.ps-pos-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+.ps-pos-btn:hover { border-color: var(--accent); }
+
+/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
+:root[data-sd-theme="dark"] {
+  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
+  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
+}
+html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

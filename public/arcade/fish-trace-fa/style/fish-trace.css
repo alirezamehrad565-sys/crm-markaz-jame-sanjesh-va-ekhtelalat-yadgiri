@@ -1,0 +1,84 @@
+
+.wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+.head { text-align: center; }
+.title { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); }
+.intro { margin: 4px 0 0; font-size: 12px; color: var(--muted); opacity: .75; }
+
+.hud {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.hud .badge {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
+
+.ghost-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.ft-top, .ft-bottom { width: min(96vw, 680px); }
+.ft-top { display: flex; flex-direction: column; align-items: center; }
+.ft-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ft-controls { display: flex; gap: 10px; }
+
+.ft-stage {
+  flex: 1;
+  width: min(94vw, 680px);
+  align-self: center;
+}
+
+#ft-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: min(58vh, 420px);
+  background: linear-gradient(180deg, #e6f2fa 0%, #d3e7f3 60%, #c2dcee 100%);
+  border-radius: 22px;
+}
+
+.ft-fish { cursor: pointer; }
+.ft-fish__body { fill: #7fb6dd; stroke: #4a7ea6; stroke-width: 2; }
+.ft-fish__tail { fill: #a9cfeb; }
+.ft-fish__eye { fill: #14263a; }
+.ft-fish.is-target .ft-fish__body { fill: #38bdf8; stroke: #0ea5e9; }
+.ft-fish.is-target::after { content: ""; }
+
+.ft-fish.is-glow .ft-fish__body { fill: #fbbf24; stroke: #f59e0b; }
+.ft-fish.is-picked .ft-fish__body { stroke: #5b5bf0; stroke-width: 4; }
+.ft-fish.is-hit .ft-fish__body { fill: #22c55e; stroke: #16a34a; }
+.ft-fish.is-wrong .ft-fish__body { fill: #ef4444; stroke: #b91c1c; }
+
+/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
+:root[data-sd-theme="dark"] {
+  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
+  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
+}
+html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

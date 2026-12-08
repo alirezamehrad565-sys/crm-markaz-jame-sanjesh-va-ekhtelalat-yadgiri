@@ -33,7 +33,12 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'trail-fa': { key: 'tr_wrong_taps', direction: 'lower' },
   'pursuit-rotor-fa': { key: 'pr_on_target_mean', direction: 'higher' },
   'pinball-recall-fa': { key: 'pb_accuracy', direction: 'higher' },
-  'train-of-thoughts-fa': { key: 'tt_accuracy', direction: 'higher' }
+  'train-of-thoughts-fa': { key: 'tt_accuracy', direction: 'higher' },
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  'baby-animal-fa': { key: 'bm_moves', direction: 'lower' },
+  'fish-trace-fa': { key: 'ft_hits', direction: 'higher' },
+  'frog-memory-fa': { key: 'fg_top_level', direction: 'higher' },
+  'peripheral-speed-fa': { key: 'ps_both_correct', direction: 'higher' }
 };
 
 /** پیش‌فرض اسلاگ ناشناخته (ردیف‌های میراث بازی‌های حذف‌شده هم گزارش می‌دهند). */
@@ -94,7 +99,12 @@ export const SLUG_GROUP: Record<string, string> = {
   'sd-tapSeq-fa': 'visualmotor',
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
   'schulte-table-fa': 'attention',
-  'rotating-schulte-fa': 'attention'
+  'rotating-schulte-fa': 'attention',
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  'baby-animal-fa': 'memory',
+  'fish-trace-fa': 'visualmotor',
+  'frog-memory-fa': 'memory',
+  'peripheral-speed-fa': 'speed'
 };
 
 /** گروه‌های دارای اسلاگ زنده، به‌ترتیب رسمی REHACOM_GROUPS (rehacom.js). */

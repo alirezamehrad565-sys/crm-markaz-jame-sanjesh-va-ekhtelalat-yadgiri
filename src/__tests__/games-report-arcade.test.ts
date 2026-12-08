@@ -180,7 +180,8 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
   it('پوشش کامل ۹ سنجهٔ روند — سنجهٔ اصلی هر تمرین، هر کدام برچسب واژه‌نامه دارند', () => {
     expect(ARCADE_TREND_METRICS).toEqual([
       'srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level',
-      'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'
+      'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy',
+      'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct'
     ]);
     for (const key of ARCADE_TREND_METRICS) {
       expect(TERM_FA[key], `برچسب واژه‌نامه برای ${key}`).toBeTruthy();
@@ -301,7 +302,7 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
   });
 
   it('روند ۹ سنجه‌ای — شامل سنجه‌های تازه و واحد فارسی هر کلید (پین میر سرور)', () => {
-    expect(feTrendMetrics).toEqual(['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy']);
+    expect(feTrendMetrics).toEqual(['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct']);
     /* پین میر سرور: برچسب فارسی هر سنجهٔ روند — باید با report.ts سرور بیت‌به‌بیت برابر باشد */
     expect(feTrendLabelOf('srt_median_ms')).toBe('میانهٔ زمان واکنش (RT)');
     expect(feTrendLabelOf('vg_inhib_rate')).toBe('نرخ مهار پاسخ نادرست');
@@ -330,7 +331,7 @@ describe('ماژول خالص arcade-report.js — گروه‌بندی و رون
   });
 
   it('نقشهٔ نام فرانت با تک‌منبع سرور هم‌ارز است — ۱۰ آرکید و ۴۰ تمرین باشگاه', () => {
-    expect(SESSION_ARCADE_GAMES.length).toBe(50);
+    expect(SESSION_ARCADE_GAMES.length).toBe(54);
     for (const g of SESSION_ARCADE_GAMES) {
       expect(feNameOf(g.slug)).toBe(g.titleFa);
     }

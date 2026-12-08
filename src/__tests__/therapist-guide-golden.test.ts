@@ -111,7 +111,7 @@ describe('گیت طلایی راهنمای درمانگر — تعین و اسک
   });
 
   test('هر ۵۰ عنوان در خروجی حاضر است (حلقهٔ روی ARCADE_GAMES) + لنگر تمرین‌ها', () => {
-    expect(R!.ARCADE_GAMES).toHaveLength(50);
+    expect(R!.ARCADE_GAMES).toHaveLength(54);
     for (const g of R!.ARCADE_GAMES) {
       expect(freshHtml).toContain('id="ex-' + g.slug + '"');
       expect(freshHtml).toContain('<h3 class="ex__name">' + g.titleFa + '</h3>');
@@ -192,7 +192,7 @@ describe('گیت طلایی راهنمای درمانگر — ضد-slop و CSP',
 
 describe('گیت طلایی راهنمای درمانگر — دادهٔ تمرین‌ها', () => {
   test('۵۰ خط مأخذ پارادایم؛ ۴۰ مقدار باشگاه عین جدول §۴ سند طبقه‌بندی علمی', () => {
-    expect((freshHtml.match(/مأخذ پارادایم:/g) ?? []).length).toBe(50);
+    expect((freshHtml.match(/مأخذ پارادایم:/g) ?? []).length).toBe(54);
     const refs = paradigmRefsFromTaxonomy();
     expect(refs).toHaveLength(40);
     const normalized = freshHtml.replace(/&amp;/g, '&');
@@ -212,15 +212,15 @@ describe('گیت طلایی راهنمای درمانگر — دادهٔ تمر�
     /* ده بازی قدیمی/جدید خط سنی/نقشی دارند — چهل تمرین باشگاه «همهٔ سنین» (موج ۱۶۰: دو شولتهٔ تازه هم باند سنی می‌گیرند) */
     expect(freshHtml).toContain('باند سنی: ' + fa(4) + ' تا ' + fa(15) + ' سال · نقش در جلسه: گرم‌کردن');
     expect((freshHtml.match(/مناسب همهٔ سنین/g) ?? []).length).toBe(40);
-    expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(10);
+    expect((freshHtml.match(/باند سنی:/g) ?? []).length).toBe(14);
   });
 
-  test('خط «سنجهٔ کلیدی و جهت بهبود» برای همهٔ ۵۰ کارت با جهت درست', () => {
+  test('خط «سنجهٔ کلیدی و جهت بهبود» برای همهٔ ۵۴ کارت با جهت درست', () => {
     const lower = ['چراغ واکنش', 'ترمز', 'مسیر پیوند', 'جدول شولته', 'شولتهٔ چرخان'];
     const higher = ['نگهبان توجه', 'حافظهٔ مکان', 'دنبال‌رو', 'آینه‌های پنهان', 'قطار افکار'];
     for (const t of lower) expect(freshHtml).toContain('>' + t + '</h3>');
-    expect((freshHtml.match(/بهبود یعنی کاهش این عدد/g) ?? []).length).toBe(5);
-    expect((freshHtml.match(/بهبود یعنی افزایش این عدد/g) ?? []).length).toBe(45);
+    expect((freshHtml.match(/بهبود یعنی کاهش این عدد/g) ?? []).length).toBe(6);
+    expect((freshHtml.match(/بهبود یعنی افزایش این عدد/g) ?? []).length).toBe(48);
     expect(higher.length + lower.length).toBe(10);
   });
 });

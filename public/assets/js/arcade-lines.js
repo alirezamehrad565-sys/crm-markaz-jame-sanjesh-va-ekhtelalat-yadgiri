@@ -68,6 +68,19 @@ function metricPartsFa(m) {
   } else if (m.rs_wrong_taps !== undefined) {
     /* موج ۱.۲۷.۱۶۰ — شولتهٔ چرخان؛ پایان موفق یعنی همهٔ ۴۲ عدد پیدا شده است */
     if (Number.isInteger(m.rs_wrong_taps)) parts.push(m.rs_wrong_taps === 0 ? 'حلقه‌ها کامل شد، بی‌خطا' : `${fa(m.rs_wrong_taps)} لمس نادرست`);
+  } else if (m.bm_moves !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — جفت‌یابی بچه‌جانوران؛ پایان موفق یعنی همهٔ جفت‌ها پیدا شده */
+    if (Number.isInteger(m.bm_pairs) && Number.isInteger(m.bm_moves)) parts.push(`${fa(m.bm_pairs)} جفت در ${fa(m.bm_moves)} حرکت`);
+  } else if (m.ft_hits !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — ردگیری ماهی درخشان؛ پایان موفق یعنی سه دور کامل شده */
+    if (Number.isInteger(m.ft_hits)) parts.push(`${fa(m.ft_hits)} ماهی هدف درست`);
+    if (Number.isInteger(m.ft_missed) && m.ft_missed > 0) parts.push(`${fa(m.ft_missed)} جاافتاده`);
+  } else if (m.fg_top_level !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — پرش قورباغه؛ پایان موفق یعنی مسیرها تا مرحلهٔ رسیده بازسازی شده */
+    if (Number.isInteger(m.fg_top_level)) parts.push(`تا مرحلهٔ ${fa(m.fg_top_level)} از ${fa(9)}`);
+  } else if (m.ps_trials !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — نگاه مرکز، نشانهٔ پیرامون؛ پایان موفق یعنی بیست آزمود کامل شده */
+    if (Number.isInteger(m.ps_both_correct) && Number.isInteger(m.ps_trials)) parts.push(`${fa(m.ps_both_correct)} از ${fa(m.ps_trials)} آزمودِ کامل`);
   } else if (m.sd_detail !== undefined) {
     parts.push(String(m.sd_detail));
     if (Number.isInteger(m.sd_level)) parts.push(`سطح ${fa(m.sd_level)}`);

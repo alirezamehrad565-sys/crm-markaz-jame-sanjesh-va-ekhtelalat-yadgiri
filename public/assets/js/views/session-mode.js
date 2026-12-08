@@ -61,7 +61,11 @@ const ARCADE_FALLBACK = {
   'pinball-recall-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 8] },
   'train-of-thoughts-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [4, 10] },
   '2048-fa': { roles: ['main', 'closing'], tier: null, ages: [8, 15], minutes: [5, 10] },
-  'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] }
+  'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] },
+  'baby-animal-fa': { roles: ['main'], tier: 3, ages: [4, 15], minutes: [2, 4] },
+  'fish-trace-fa': { roles: ['main'], tier: 2, ages: [5, 15], minutes: [3, 5] },
+  'frog-memory-fa': { roles: ['main'], tier: 2, ages: [4, 15], minutes: [3, 5] },
+  'peripheral-speed-fa': { roles: ['main'], tier: 2, ages: [7, 15], minutes: [4, 6] }
 };
 
 const SESS_CSS = `

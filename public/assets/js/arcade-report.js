@@ -72,7 +72,11 @@ const ARCADE_NAME_FA = {
   'sd-tapSeq-fa': 'ضربهٔ دوطرفه',
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
   'schulte-table-fa': 'جدول شولته',
-  'rotating-schulte-fa': 'شولتهٔ چرخان'
+  'rotating-schulte-fa': 'شولتهٔ چرخان',
+  'baby-animal-fa': 'جفت‌یابی بچه‌جانوران',
+  'fish-trace-fa': 'ردیابی ماهی درخشان',
+  'frog-memory-fa': 'پرش قورباغه',
+  'peripheral-speed-fa': 'نگاه مرکز، نشانهٔ پیرامون'
 };
 
 /** نام فارسی تمرین؛ اسلاگ ناشناخته خودش برمی‌گردد (بدون حدس و بدون تفسیر) */
@@ -155,7 +159,7 @@ export function arcadePerSlugSummary(rows) {
    - vg_inhib_rate و nb_accuracy و pr_on_target_mean و pb_accuracy و tt_accuracy: کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود
    - sd_level: سطح تمرین‌های باشگاه سیناپس‌دوجو
    برچسب فارسی هر سنجه در ARCADE_TREND_METRIC_LABELS — هم‌واژه با گزارش سرور (میر پین‌شده). */
-export const ARCADE_TREND_METRICS = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'];
+export const ARCADE_TREND_METRICS = ['srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level', 'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy', 'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct'];
 
 export const ARCADE_TREND_METRIC_LABELS = {
   srt_median_ms: 'میانهٔ زمان واکنش (RT)',
@@ -166,7 +170,11 @@ export const ARCADE_TREND_METRIC_LABELS = {
   tr_wrong_taps: 'خطای لمس نادرست مسیر',
   pr_on_target_mean: 'میانهٔ ماندن روی هدف',
   pb_accuracy: 'دقت پیش‌گویی مسیر',
-  tt_accuracy: 'دقت رساندن قطار'
+  tt_accuracy: 'دقت رساندن قطار',
+  bm_moves: 'شمار حرکت جفت‌یابی',
+  ft_hits: 'ماهی هدف پیدا شده',
+  fg_top_level: 'بالاترین مرحلهٔ پرش قورباغه',
+  ps_both_correct: 'آزمود کامل مرکز و پیرامون'
 };
 
 /** برچسب فارسی سنجهٔ روند — کلید ناشناخته هرگز خام نشان داده نمی‌شود */
@@ -219,7 +227,8 @@ export function arcadeTrendValueFa(metric, v) {
   if (metric === 'srt_median_ms' || metric === 'ssrt_ms') return `${fa(Math.round(n))} میلی‌ثانیه`;
   if (metric === 'pr_on_target_mean') return `${fa(Math.round(n))} درصد`;
   if (metric === 'vg_inhib_rate' || metric === 'nb_accuracy' || metric === 'pb_accuracy' || metric === 'tt_accuracy') return `${fa(Math.round(n * 100))} درصد`;
-  if (metric === 'tr_wrong_taps') return `${fa(Math.round(n))} شمار`;
+  if (metric === 'tr_wrong_taps' || metric === 'bm_moves' || metric === 'ft_hits' || metric === 'ps_both_correct') return `${fa(Math.round(n))} شمار`;
+  if (metric === 'fg_top_level') return `سطح ${fa(Math.round(n))}`;
   if (metric === 'sd_level') return `سطح ${fa(Math.round(n))}`;
   return fa(Math.round(n));
 }

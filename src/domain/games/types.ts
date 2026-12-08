@@ -406,6 +406,13 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
      جدول شولته ۵×۵ و شولتهٔ چرخان سه‌حلقه‌ای ۶+۱۲+۲۴=۴۲؛ نتیجه از پل استاندارد arcade به arcade_results. */
   { slug: 'schulte-table-fa', titleFa: 'جدول شولته' },
   { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان' },
+  /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانهٔ §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
+     (AGPL-3.0) با پورت مشاهده‌محور بدون کپی سورس: جفت‌یابی کارت، ردگیری ماهی، پرش قورباغه،
+     و تصمیم دوگانهٔ مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران' },
+  { slug: 'fish-trace-fa', titleFa: 'ردیابی ماهی درخشان' },
+  { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه' },
+  { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون' },
 ];
 
 export interface SessionLinkAddress {

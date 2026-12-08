@@ -25,6 +25,11 @@ export const TERM_FA: Record<string, string> = {
   pb_accuracy: 'دقت پیش‌گویی مسیر',
   tr_wrong_taps: 'خطای لمس نادرست مسیر',
   pr_on_target_mean: 'میانهٔ ماندن روی هدف',
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  bm_moves: 'شمار حرکت جفت‌یابی',
+  ft_hits: 'ماهی هدف پیدا شده',
+  fg_top_level: 'بالاترین مرحلهٔ پرش قورباغه',
+  ps_both_correct: 'آزمود کامل مرکز و پیرامون',
   score_raw: 'امتیاز تمرین',
   mm_flips: 'شمار برگرداندن کارت',
   tg_levels_done: 'پازل‌های انجام‌شده',

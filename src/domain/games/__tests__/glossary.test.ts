@@ -2,16 +2,17 @@ import { describe, it, expect } from 'vitest';
 import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA, metricUnitFa } from '../glossary';
 import { ARCADE_TREND_METRICS } from '../report';
 
-/* پوشش کامل واژه‌نامهٔ گزارش — سنجهٔ اصلی هر ۹ تمرین برچسب دارند (بازخورد درمانگر:
+/* پوشش کامل واژه‌نامهٔ گزارش — سنجهٔ اصلی هر ۱۳ تمرین برچسب دارند (بازخورد درمانگر:
  * برچسب فارسی + اصطلاح فنی در پرانتز، بدون واژهٔ transliteratedِ بی‌توضیح). */
 
 const TREND_KEYS = [
   'srt_median_ms', 'vg_inhib_rate', 'nb_accuracy', 'sd_level',
-  'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy'
+  'ssrt_ms', 'tr_wrong_taps', 'pr_on_target_mean', 'pb_accuracy', 'tt_accuracy',
+  'bm_moves', 'ft_hits', 'fg_top_level', 'ps_both_correct'
 ] as const;
 
 describe('واژه‌نامهٔ گزارش — TERM_FA', () => {
-  it('هر ۹ سنجهٔ روند (سنجهٔ اصلی تمرین‌ها) برچسب دارند', () => {
+  it('هر ۱۳ سنجهٔ روند (سنجهٔ اصلی تمرین‌ها) برچسب دارند', () => {
     expect(ARCADE_TREND_METRICS).toEqual(TREND_KEYS);
     for (const key of TREND_KEYS) {
       expect(TERM_FA[key], `برچسب برای ${key}`).toBeTruthy();
@@ -42,7 +43,7 @@ describe('واژه‌نامهٔ گزارش — TERM_FA', () => {
     expect(TERM_FA.tg_levels_done).toBe('پازل‌های انجام‌شده');
     expect(TERM_FA.levels_done).toBe('مرحله‌های انجام‌شده');
     expect(TERM_FA.best_tile).toBe('بزرگ‌ترین کاشی');
-    expect(Object.keys(TERM_FA)).toHaveLength(23);
+    expect(Object.keys(TERM_FA)).toHaveLength(27);
   });
 
   it('واژهٔ transliteratedِ بی‌توضیح (اُمیشن) در هیچ برچسبی نیست', () => {
