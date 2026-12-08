@@ -16,25 +16,29 @@
 </head>
 <body class="rs-page is-idle">
   <main class="wrap">
-    <header class="head">
-      <h1 class="title">شولتهٔ چرخان</h1>
-      <p class="intro">حلقه‌ها می‌چرخند؛ اعداد را به ترتیب از ۱ تا ۴۲ پیدا کن و لمس کن.</p>
-    </header>
+    <div class="rs-top">
+      <header class="head">
+        <h1 class="title">شولتهٔ چرخان</h1>
+        <p class="intro">حلقه‌ها می‌چرخند؛ اعداد را به ترتیب از ۱ تا ۴۲ پیدا کن و لمس کن.</p>
+      </header>
 
-    <div class="hud">
-      <span class="badge" id="rs-next" aria-live="polite">عدد بعدی: ۱ از ۴۲</span>
-      <span class="badge" id="rs-mistakes">خطاها: ۰</span>
-      <button class="ghost-btn" id="rs-restart" type="button" hidden>از نو</button>
-      <button class="ghost-btn" id="rs-end" type="button" hidden>پایان</button>
+      <div class="hud">
+        <span class="badge" id="rs-next" aria-live="polite">عدد بعدی: ۱ از ۴۲</span>
+        <span class="badge" id="rs-mistakes">خطاها: ۰</span>
+        <button class="ghost-btn" id="rs-restart" type="button" hidden>از نو</button>
+        <button class="ghost-btn" id="rs-end" type="button" hidden>پایان</button>
+      </div>
     </div>
 
     <div class="rs-stage" id="rs-stage" dir="ltr" aria-label="صفحهٔ شولتهٔ چرخان">
       <svg class="rs-board" id="rs-board" viewBox="0 0 100 100" role="group" aria-label="سه حلقهٔ چرخان با ۴۲ عدد" focusable="false"></svg>
     </div>
 
-    <p class="hint">روی مرکز بمان و با نگاه جانبی عدد بعدی را در حلقه‌ها پیدا کن؛ ضربهٔ اشتباه قرمز می‌شود و ضربهٔ درست سبز.</p>
+    <div class="rs-bottom">
+      <p class="hint">روی مرکز بمان و با نگاه جانبی عدد بعدی را در حلقه‌ها پیدا کن؛ ضربهٔ اشتباه قرمز می‌شود و ضربهٔ درست سبز.</p>
 
-    <p class="source-note">الهام از پارادایم شولتهٔ چرخان؛ پیاده‌سازی آزاد مرکز.</p>
+      <p class="source-note">الهام از پارادایم شولتهٔ چرخان؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
   </main>
 
   <section class="play-open" id="rs-open">

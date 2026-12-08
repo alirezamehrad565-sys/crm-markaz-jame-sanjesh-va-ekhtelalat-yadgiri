@@ -16,26 +16,30 @@
 </head>
 <body>
   <main class="wrap">
-    <header class="head">
-      <h1 class="title">جدول شولته</h1>
-      <p class="intro">اعداد را به ترتیب از ۱ تا ۲۵ در جدول پیدا کن و لمس کن.</p>
-    </header>
+    <div class="st-top">
+      <header class="head">
+        <h1 class="title">جدول شولته</h1>
+        <p class="intro">اعداد را به ترتیب از ۱ تا ۲۵ در جدول پیدا کن و لمس کن.</p>
+      </header>
 
-    <div class="hud">
-      <span class="badge" id="st-next" aria-live="polite">عدد بعدی: ۱</span>
-      <span class="badge" id="st-errors">خطاها: ۰</span>
+      <div class="hud">
+        <span class="badge" id="st-next" aria-live="polite">عدد بعدی: ۱</span>
+        <span class="badge" id="st-errors">خطاها: ۰</span>
+      </div>
     </div>
 
     <div class="st-board" id="st-board" aria-label="جدول شولتهٔ ۵ در ۵"></div>
 
-    <div class="st-controls">
-      <button class="ghost-btn" id="st-stop" type="button">توقف</button>
-      <button class="ghost-btn" id="st-restart" type="button">شروع دوباره</button>
+    <div class="st-bottom">
+      <div class="st-controls">
+        <button class="ghost-btn" id="st-stop" type="button">توقف</button>
+        <button class="ghost-btn" id="st-restart" type="button">شروع دوباره</button>
+      </div>
+
+      <p class="hint">هر بار عددی که در نشانگر بالا می‌بینی را در جدول پیدا کن؛ اعداد پیداشده سبز می‌شوند و ضربهٔ اشتباه قرمز.</p>
+
+      <p class="source-note">الهام از پارادایم جدول شولته؛ پیاده‌سازی آزاد مرکز.</p>
     </div>
-
-    <p class="hint">هر بار عددی که در نشانگر بالا می‌بینی را در جدول پیدا کن؛ اعداد پیداشده سبز می‌شوند و ضربهٔ اشتباه قرمز.</p>
-
-    <p class="source-note">الهام از پارادایم جدول شولته؛ پیاده‌سازی آزاد مرکز.</p>
   </main>
 
   <section class="play-open" id="st-open">

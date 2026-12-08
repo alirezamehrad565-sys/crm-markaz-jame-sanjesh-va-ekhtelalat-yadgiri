@@ -39,28 +39,55 @@ html:root body {
   box-sizing: border-box;
 }
 
+/* ---------- چیدمان موج ۱.۲۷.۱۶۱ — جدول دقیقاً وسط صفحه، اطراف کمرنگ ----------
+   فرمان کارفرما: «بازی های شولته باید دقیقا وسط صفحه رندر بشن؛ نوشته های اطراف جدول شولته رو کمرنگ تر کن».
+   صفحهٔ بازی با flex در کل ارتفاع viewport مرکز می‌شود؛ سربرگ/نوار وضعیت fixed بالا و
+   کنش‌ها/راهنما/مأخذ fixed پایین می‌نشینند تا جدول تنها عنصر جریان و دقیقاً مرکز باشد؛
+   همهٔ نوشته‌های اطراف رنگ خاکستری کم‌رنگ و سایز کوچک‌تر می‌گیرند (بدون تغییر هیچ مکانیک و رنگ خانه‌ها). */
 .wrap {
   max-width: 640px;
   margin: 0 auto;
-  padding: 18px 16px 48px;
+  padding: 0 16px;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 16px 4px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.st-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 16px 12px;
+  text-align: center;
 }
 
 .head {
-  text-align: center;
-  margin-bottom: 6px;
+  margin: 0;
 }
 
 .title {
-  font-size: 30px;
-  font-weight: 800;
-  margin: 8px 0 6px;
-  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: #64748b;
 }
 
 .intro {
   margin: 0;
-  font-size: 17px;
-  color: #64748b;
+  font-size: 12.5px;
+  color: #94a3b8;
 }
 
 .hud {
@@ -69,11 +96,40 @@ html:root body {
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 16px 0 12px;
+  margin: 6px 0 0;
 }
 
 .hud .badge {
-  color: #0f172a;
+  color: #64748b;
+  font-size: 14px;
+  opacity: .9;
+}
+
+/* نوشته‌های اطراف کمرنگ — خاصیت بالاتر از قواعد پوسته (پوسته آخر لود می‌شود) */
+.st-top .title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.st-top .intro {
+  color: #94a3b8;
+}
+
+.st-top .hud .badge {
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  opacity: .9;
+}
+
+.st-bottom .hint {
+  color: #94a3b8;
+}
+
+.st-bottom .source-note {
+  color: #94a3b8;
+  opacity: .75;
 }
 
 /* ---------- تختهٔ ۵×۵ — هم‌مقیاس با اصل: پهنای بیشینهٔ ۵۱۲px، فاصلهٔ ۴px ---------- */
@@ -81,7 +137,7 @@ html:root body {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
-  max-width: 512px;
+  width: min(100%, 512px);
   margin: 0 auto;
   touch-action: manipulation;
 }
@@ -139,21 +195,23 @@ html:root body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 16px 0 4px;
+  margin: 0 0 2px;
 }
 
 .hint {
   text-align: center;
-  color: #64748b;
-  font-size: 15px;
-  margin: 12px 8px 4px;
+  color: #94a3b8;
+  font-size: 12.5px;
+  margin: 2px 8px 0;
+  line-height: 1.8;
 }
 
 .source-note {
   text-align: center;
-  color: #64748b;
-  font-size: 13px;
-  margin: 26px 8px 0;
+  color: #94a3b8;
+  font-size: 11px;
+  margin: 2px 8px 0;
+  opacity: .75;
 }
 
 .st-finish-errors {
@@ -164,16 +222,20 @@ html:root body {
 
 /* ---------- موبایل ≤۴۸۰px: فونت خانه‌ها ۲۰px ---------- */
 @media (max-width: 480px) {
-  .wrap {
-    padding: 14px 12px 40px;
+  .st-cell {
+    font-size: 20px;
+  }
+}
+
+/* صفحه‌های کوتاه/منظره: لایه‌های اطراف باز هم جمع‌وجورتر تا جدول وسط بماند */
+@media (max-height: 600px) {
+  .intro,
+  .hint {
+    display: none;
   }
 
   .title {
-    font-size: 24px;
-  }
-
-  .st-cell {
-    font-size: 20px;
+    font-size: 14px;
   }
 }
 
@@ -183,7 +245,7 @@ html:root body {
   }
 }
 
-/* هم‌ریتم بالای صفحه در embed — پدینگ سربرگ روی نردبان توکن پوسته */
-html[data-sd-embed="1"] .wrap {
+/* هم‌ریتم لایهٔ بالا در embed — پدینگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .st-top {
   padding-top: var(--sp-4);
 }

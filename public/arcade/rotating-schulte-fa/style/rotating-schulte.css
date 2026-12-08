@@ -39,28 +39,59 @@ html:root body {
   box-sizing: border-box;
 }
 
+/* ---------- چیدمان موج ۱.۲۷.۱۶۱ — دیسک دقیقاً وسط صفحه، اطراف کمرنگ ----------
+   فرمان کارفرما: «بازی های شولته باید دقیقا وسط صفحه رندر بشن؛ نوشته های اطراف جدول شولته رو کمرنگ تر کن».
+   دیسک تنها عنصر جریان صفحه می‌شود؛ سربرگ/نوار وضعیت (با دکمه‌های از نو/پایان) fixed بالا و
+   راهنما/مأخذ fixed پایین — همه با رنگ خاکستری کم‌رنگ و سایز کوچک‌تر (بدون تغییر مکانیک و رنگ حلقه‌ها). */
 .wrap {
   max-width: 720px;
   margin: 0 auto;
-  padding: 18px 16px 48px;
+  padding: 0 16px;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 16px 4px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.rs-top .ghost-btn {
+  pointer-events: auto;
+}
+
+.rs-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 16px 12px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .head {
-  text-align: center;
-  margin-bottom: 6px;
+  margin: 0;
 }
 
 .title {
-  font-size: 30px;
-  font-weight: 800;
-  margin: 8px 0 6px;
-  color: #1b1d2a;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: #6b6f85;
 }
 
 .intro {
   margin: 0;
-  font-size: 17px;
-  color: #6b6f85;
+  font-size: 12.5px;
+  color: #9599b3;
 }
 
 .hud {
@@ -69,7 +100,40 @@ html:root body {
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 16px 0 12px;
+  margin: 6px 0 0;
+}
+
+.rs-page .hud .badge {
+  color: #6b6f85;
+  font-size: 14px;
+  opacity: .9;
+}
+
+/* نوشته‌های اطراف کمرنگ — خاصیت بالاتر از قواعد پوسته (پوسته آخر لود می‌شود) */
+.rs-top .title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #6b6f85;
+}
+
+.rs-top .intro {
+  color: #9599b3;
+}
+
+.rs-top .hud .badge {
+  background: transparent;
+  color: #6b6f85;
+  font-size: 13px;
+  opacity: .9;
+}
+
+.rs-bottom .hint {
+  color: #9599b3;
+}
+
+.rs-bottom .source-note {
+  color: #9599b3;
+  opacity: .75;
 }
 
 /* دکمه‌های HUD هنگام بازی — نمایش inline-flex پوسته، صفت hidden را بی‌اثر می‌کند */
@@ -254,16 +318,18 @@ body.rs-page .play-finish {
 
 .hint {
   text-align: center;
-  color: #6b6f85;
-  font-size: 15px;
-  margin: 12px 8px 4px;
+  color: #9599b3;
+  font-size: 12.5px;
+  margin: 2px 8px 0;
+  line-height: 1.8;
 }
 
 .source-note {
   text-align: center;
-  color: #6b6f85;
-  font-size: 13px;
-  margin: 26px 8px 0;
+  color: #9599b3;
+  font-size: 11px;
+  margin: 2px 8px 0;
+  opacity: .75;
 }
 
 .rs-finish-line {
@@ -274,21 +340,17 @@ body.rs-page .play-finish {
 
 /* ---------- موبایل ≤۴۸۰px ---------- */
 @media (max-width: 480px) {
-  .wrap {
-    padding: 14px 12px 40px;
-  }
-
   .title {
-    font-size: 24px;
+    font-size: 15px;
   }
 
   .intro {
-    font-size: 15px;
+    font-size: 12px;
   }
 
   .hud {
     gap: 6px;
-    margin: 10px 0 8px;
+    margin: 4px 0 0;
   }
 
   .hud .badge {
@@ -307,6 +369,18 @@ body.rs-page .play-finish {
   }
 }
 
+/* صفحه‌های کوتاه/منظره: راهنما جمع می‌شود تا دیسک وسط بماند */
+@media (max-height: 600px) {
+  .intro,
+  .hint {
+    display: none;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+}
+
 /* حرکت کاهش‌یافته: چرخش حلقه‌ها خودِ مکانیک بازی است و پین می‌ماند؛
    فقط گذارها و فلاش خطا خاموش می‌شود (نشانهٔ قرمز با رنگ می‌ماند). */
 @media (prefers-reduced-motion: reduce) {
@@ -320,7 +394,7 @@ body.rs-page .play-finish {
   }
 }
 
-/* هم‌ریتم بالای صفحه در embed — پدینگ سربرگ روی نردبان توکن پوسته */
-html[data-sd-embed="1"] .wrap {
+/* هم‌ریتم لایهٔ بالا در embed — پدینگ روی نردبان توکن پوسته */
+html[data-sd-embed="1"] .rs-top {
   padding-top: var(--sp-4);
 }
