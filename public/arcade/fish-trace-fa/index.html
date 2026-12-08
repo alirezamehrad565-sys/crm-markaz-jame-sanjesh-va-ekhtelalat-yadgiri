@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f4f5fb">
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
-  <meta name="description" content="تمرین درمانی ردگیری ماهی‌های درخشان برای تقویت توجه دیداری و ردگیری حرکت در کودکان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+  <meta name="description" content="تمرین درمانی ردگیری ماهی‌های درخشان برای تقویت توجه دیداری و ردگیری حرکت در کودکان؛ پورت وفادار از Glowing Fish Trace (AGPL-3.0) با اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
 </head>
 <body>
   <main class="wrap ">
@@ -22,30 +22,53 @@
         <p class="intro">ماهی‌های درخشان بعد از شنا کردن گم می‌شوند؛ تو پیدا کن.</p>
       </header>
       <div class="hud">
-        <span class="badge" id="ft-level" aria-live="polite">مرحله ۱</span>
-        <span class="badge" id="ft-phase">آماده</span>
+        <span class="badge badge--level" id="ft-level" aria-live="polite">مرحله ۱</span>
+        <span class="badge" id="ft-score" hidden>امتیاز: ۰</span>
+        <span class="badge" id="ft-phase" aria-live="polite">آماده</span>
       </div>
     </div>
     <div class="ft-stage" id="ft-stage">
+      <div class="ft-deco" id="ft-deco" aria-hidden="true"></div>
       <svg id="ft-svg" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" aria-label="برکهٔ ماهی‌ها"></svg>
+      <div class="ft-dimmer" id="ft-dimmer" aria-hidden="true"></div>
+      <div class="ft-announce" id="ft-announce" aria-hidden="true"><span id="ft-announce-text"></span></div>
+      <div class="ft-popup" id="ft-popup" aria-hidden="true"><span id="ft-popup-value"></span></div>
     </div>
+    <div class="ft-progress" id="ft-progress" hidden><div class="ft-progress__fill" id="ft-progress-fill"></div></div>
     <div class="ft-bottom">
       <div class="ft-controls">
-        <button class="ghost-btn" id="ft-confirm" type="button" hidden>همین‌ها بودند</button>
+        <button class="ghost-btn" id="ft-confirm" type="button" hidden>تأیید انتخاب</button>
+        <button class="ghost-btn" id="ft-try" type="button" hidden>تلاش دوباره</button>
         <button class="ghost-btn" id="ft-stop" type="button">توقف</button>
       </div>
-      <p class="source-note">الهام از پارادایم ردگیری دیداری؛ پیاده‌سازی آزاد مرکز.</p>
+      <p class="ft-result" id="ft-result" hidden></p>
+      <p class="source-note">پورت وفادار از بازی آزاد Glowing Fish Trace (AGPL-3.0، مخزن freefocusgames)؛ گزارش مبدأ در docs/provenance/fish-trace-fa-source.md</p>
     </div>
   </main>
 
   <section class="play-open" id="ft-open">
     <div class="play-open__card">
-      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><ellipse cx="50" cy="60" rx="30" ry="20" fill="#38bdf8" opacity=".9"/><path d="M78 60 L100 44 L100 76 Z" fill="#38bdf8" opacity=".75"/><circle cx="34" cy="55" r="4" fill="#fff"/><circle cx="50" cy="60" rx="8" ry="6" fill="none" stroke="#fef9c3" stroke-width="3" opacity=".9"/></svg></div>
+      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><ellipse cx="60" cy="66" rx="46" ry="34" fill="#dceefb"/><ellipse cx="38" cy="38" rx="10" ry="4" fill="#ffffff" opacity=".5"/><ellipse cx="84" cy="92" rx="12" ry="4" fill="#ffffff" opacity=".4"/><path d="M32 60 Q42 35 62 55 Z" fill="#219EBC" stroke="#023047" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 100 Q47 125 67 105 Z" fill="#219EBC" stroke="#023047" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 80 L2 55 Q12 80 2 105 Z" fill="#219EBC" stroke="#023047" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="52" cy="80" rx="35" ry="28" fill="#FFB703" stroke="#023047" stroke-width="2.5"/><path d="M 32 57 Q 42 80 32 103" fill="none" stroke="#FB8500" stroke-width="4.5" stroke-linecap="round"/><path d="M 47 52 Q 57 80 47 108" fill="none" stroke="#FB8500" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="65" cy="78" rx="4" ry="2.5" fill="#FF0054" opacity="0.3"/><circle cx="70" cy="68" r="5" fill="#FFFFFF" stroke="#023047" stroke-width="1.5"/><circle cx="72" cy="68" r="2.5" fill="#023047"/><circle cx="73" cy="67" r="1.2" fill="#FFFFFF"/><path d="M79 85 Q83 88 81 92" fill="none" stroke="#023047" stroke-width="2" stroke-linecap="round"/></svg></div>
       <div class="play-open__body">
         <p class="play-open__kicker">فعالیت امروز</p>
         <h2 class="play-open__title">ردیابی ماهی درخشان</h2>
         <p class="play-open__hint">اول ماهی‌های درخشان را خوب نگاه کن؛ وقتی شنا کردند همان‌ها را پیدا کن و لمس کن.</p>
-        <button class="play-open__btn" id="ft-start" type="button">شروع</button>
+        <div class="ft-open-actions">
+          <button class="play-open__btn" id="ft-start" type="button">شروع</button>
+          <button class="ft-gear" id="ft-settings" type="button" aria-label="تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ft-dialog-backdrop" id="ft-dialog" hidden>
+    <div class="ft-dialog-card" role="dialog" aria-modal="true" aria-labelledby="ft-dialog-title">
+      <h3 class="ft-dialog-title" id="ft-dialog-title">تنظیمات</h3>
+      <label class="ft-dialog-label" for="ft-level-input">مرحلهٔ شروع</label>
+      <input class="ft-dialog-input" id="ft-level-input" type="number" min="1" max="20" step="1" value="1">
+      <div class="ft-dialog-actions">
+        <button class="ghost-btn" id="ft-cancel" type="button">انصراف</button>
+        <button class="play-open__btn ft-dialog-save" id="ft-save" type="button">ذخیره</button>
       </div>
     </div>
   </section>

@@ -23,24 +23,49 @@
       </header>
       <div class="hud">
         <span class="badge" id="cb-level" aria-live="polite">مرحله ۱</span>
-        <span class="badge" id="cb-phase">آماده</span>
       </div>
     </div>
     <div class="cb-stage">
-      <canvas id="cb-canvas" aria-label="صفحهٔ مکعب‌ها"></canvas>
-      <div class="cb-ask" id="cb-ask" hidden>
-        <p class="cb-ask__title" id="cb-question">چند مکعب دیدی؟</p>
-        <div class="cb-ask__row">
-          <input class="cb-ask__input" id="cb-input" type="text" inputmode="numeric" autocomplete="off" aria-label="شمار مکعب‌ها">
-          <button class="cb-ask__btn" id="cb-submit" type="button">ثبت</button>
+      <div class="cb-scene">
+        <canvas id="cb-canvas" aria-label="صفحهٔ مکعب‌ها"></canvas>
+        <div class="cb-pill" id="cb-phase" hidden aria-live="polite"></div>
+        <div class="cb-ui">
+          <div class="cb-ask" id="cb-ask" hidden>
+            <h2 class="cb-ask__title" id="cb-question">چند مکعب دیدی؟</h2>
+            <form class="cb-ask__row" id="cb-form">
+              <input class="cb-ask__input" id="cb-input" type="text" inputmode="numeric" autocomplete="off" aria-label="شمار مکعب‌ها">
+              <button class="cb-ask__btn" id="cb-submit" type="submit">ثبت</button>
+            </form>
+          </div>
+          <div class="cb-result" id="cb-result" hidden>
+            <span class="cb-result__icon" id="cb-result-icon" aria-hidden="true"></span>
+            <span class="cb-result__text" id="cb-result-text"></span>
+          </div>
         </div>
+        <section class="cb-over" id="cb-finish" hidden>
+          <div class="cb-over__card">
+            <h2 class="cb-over__title">بازی تمام شد!</h2>
+            <div class="cb-over__stats">
+              <div class="cb-over__row">
+                <span class="cb-over__label">دقت:</span>
+                <span class="cb-over__value" id="cb-accuracy"></span>
+              </div>
+              <div class="cb-over__row">
+                <span class="cb-over__label">زمان کل:</span>
+                <span class="cb-over__value" id="cb-time"></span>
+              </div>
+            </div>
+            <p class="cb-over__encourage" id="cb-encourage"></p>
+            <button class="cb-btn" id="cb-again" type="button">دوباره بازی کن</button>
+          </div>
+        </section>
       </div>
     </div>
     <div class="cb-bottom">
       <div class="cb-controls">
         <button class="ghost-btn" id="cb-stop" type="button">توقف</button>
       </div>
-      <p class="source-note">الهام از پارادایم شمارش مکعب؛ پیاده‌سازی آزاد مرکز.</p>
+      <p class="source-note">پورت وفادار از بازی Counting Boxes (AGPL-3.0) با اجازهٔ کارفرما برای استفادهٔ آموزشی — سند مبدأ در docs/provenance/counting-boxes-fa-source.md.</p>
     </div>
   </main>
 
@@ -51,16 +76,7 @@
         <p class="play-open__kicker">فعالیت امروز</p>
         <h2 class="play-open__title">شمارش مکعب‌ها</h2>
         <p class="play-open__hint">مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.</p>
-        <button class="play-open__btn" id="cb-start" type="button">شروع</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="play-finish" id="cb-finish" hidden>
-    <div class="play-finish__card">
-      <div class="play-finish__body">
-        <p class="play-finish__msg" id="cb-finish-msg"></p>
-        <button class="play-finish__again" id="cb-again" type="button">دوباره</button>
+        <button class="play-open__btn" id="cb-start" type="button">شروع بازی</button>
       </div>
     </div>
   </section>
@@ -68,5 +84,6 @@
   <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
   <script src="js/counting-boxes.js"></script>
   <script src="../../assets/arcade/fullscreen-start.js"></script>
+  <script type="module" src="js/counting-boxes-ui.js"></script>
 </body>
 </html>

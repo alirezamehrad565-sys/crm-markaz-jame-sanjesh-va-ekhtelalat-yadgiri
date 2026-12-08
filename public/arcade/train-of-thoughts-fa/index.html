@@ -68,6 +68,24 @@
 
   </div>
 
+  <!-- پردهٔ چرخش دستگاه — ریمیک افقی؛ هم‌شاخهٔ پنل‌ها است و DOM بازی را نمی‌پوشاند
+       (پس‌زمینه به لمس عبوری است و بازی زیر آن هم کار می‌کند)؛ بی‌اعتبارکردن در
+       storage نشست نگه داشته می‌شود. نماد چرخش با SVG ترسیم شده، بدون ایموجی. -->
+  <div id="tr-rotate-overlay" hidden>
+    <div class="tr-rotate-card">
+      <svg class="tr-rotate-icon" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+        <rect x="34" y="14" width="26" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="4"></rect>
+        <line x1="41" y1="52" x2="53" y2="52" stroke="currentColor" stroke-width="4" stroke-linecap="round"></line>
+        <path d="M 64 18 A 34 34 0 0 1 84 46" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 7"></path>
+        <polygon points="88,56 72,52 84,40" fill="currentColor"></polygon>
+        <path d="M 30 74 A 34 34 0 0 1 12 46" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 7"></path>
+        <polygon points="8,36 24,40 12,52" fill="currentColor"></polygon>
+      </svg>
+      <p class="tr-rotate-text">برای تجربهٔ بهتر، دستگاه را افقی بگیرید</p>
+      <button type="button" class="tr-rotate-dismiss" id="tr-rotate-dismiss">ادامه در حالت عمودی</button>
+    </div>
+  </div>
+
   <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
   <script src="js/train-core.js"></script>
   <script src="js/train-app.js"></script>

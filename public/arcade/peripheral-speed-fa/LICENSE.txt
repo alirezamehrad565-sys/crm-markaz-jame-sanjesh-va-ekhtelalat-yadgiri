@@ -1,8 +1,15 @@
-نگاه مرکز، نشانهٔ پیرامون (peripheral-speed-fa) — مبدأ مکانیک و لایسنس
-مکانیک این تمرین پورت مشاهده‌محور «Peripheral Speed Training (Double Decision ساده)» از پروژهٔ FreeFocusGames است:
+نگاه مرکز، نشانهٔ پیرامون (peripheral-speed-fa) — مبدأ کد و لایسنس
+این بازی پورت وفادارِ «Double Decision» از پروژهٔ FreeFocusGames است؛ بازی مرجعِ پشت‌صحنهٔ
+peripheral-speed-training (در مخزن مبدأ، مسیر peripheral-speed-training/double-decision است —
+مسیر peripheral-speed-training خودش یک استابِ ریدایرکت به double-decision است و هر دو با هم آرشیو شده‌اند):
 https://github.com/loethen/freefocusgames (commit 4b413da3259e73b6759330aa0d442a660fb650a2).
-پروژهٔ مبدأ در README خود لایسنس AGPL-3.0 اعلام می‌کند (فایل LICENSE در مخزن مبدأ همراه
-نشده است). هیچ سطری از سورس مبدأ کپی نشده است؛ این پیاده‌سازی آزاد مرکز (vanilla
-JS/CSS/SVG، بدون هیچ وابستگی) فقط رفتار قابل‌مشاهدهٔ مکانیک را بازسازی می‌کند. تایمر و
-رکورد نداریم؛ ارقام با فونت فارسی FD رندر می‌شوند؛ صفحه همیشه روشن است.
+پروژهٔ مبدأ در README خود لایسنس AGPL-3.0 اعلام می‌کند (فایل LICENSE در مخزن مبدأ همراه نشده است).
+کد این پورت از فایل‌های components/PeripheralSpeedGame.tsx و page.tsx منبع بالا و
+_shared/lib/double-decision-score.ts برگرفته و به vanilla JS/CSS/SVG ترجمه شده است؛ این اشتقاق
+به موجب لایسنس AGPL-3.0 و با مجوز صریح کارفرما («نزدیک‌ترین پیاده‌سازی به منبع؛ کد مشتق از
+upstream مجاز است با ارجاع») انجام و منتشر می‌شود.
+اجزای ثالث: نمادهای وسیله‌ها (CarFront/CarTaxiFront/BusFront/Truck) و آیکون‌های رابط
+(LocateFixed/Gauge/Play/RotateCcw/Settings2/Check/X) از lucide با لایسنس ISC — مسیرهای SVG
+عیناً جاسازی شده‌اند و کتابخانهٔ اجرایی افزوده نشده است.
+ارقام با ارقام فارسی رندر می‌شوند؛ صفحه همیشه روشن است.
 سند مبدأ: docs/provenance/peripheral-speed-fa-source.md

@@ -9,9 +9,11 @@
     });
   }
 
-  /* جفت‌یابی بچه‌جانوران — بازپیاده‌سازی آزاد (clean-room) از پارادایم Baby Animal Matching
-     پارادایم FreeFocusGames؛ هیچ کدی از منبع کپی نشده است. تایمر/بهترین‌زمان/رکورد نداریم —
-     سنجهٔ تمرین «شمار حرکت» است و کارت‌ها با تصویرسازی وکتوری خودِ مرکز رندر می‌شوند. */
+  /* جفت‌یابی بچه‌جانوران — پورت وفادار (source-derived) از بازی «Baby Animal Matching»
+     مخزن https://github.com/loethen/freefocusgames @4b413da (لایسنس AGPL-3.0)؛
+     بازتولید کد از منبع بالای با اجازهٔ کارفرما و ذکر انتساب انجام شده است.
+     هستهٔ خالص (بالای این کامنت تا module.exports) قرارداد بارنامه را حفظ می‌کند:
+     buildPayload / efficiencyOf / LEVELS با پین سنی ۴/۴/۶/۷ — تست معیار بدون تغییر سبز می‌ماند. */
 
   var LEVELS = [
     { cols: 3, rows: 2, pairs: 3, minAge: 4 },
@@ -78,8 +80,14 @@
     return;
   }
 
+  /* ================================================================
+     لایهٔ رابط — بازسازی یک‌به‌یک vanilla از components/GameClient.tsx (۳۹۶ خط)
+     و components/FlipCard.tsx (۹۸ خط) با متن فارسی و ارقام فارسی.
+     ================================================================ */
+
   var AGE_KEY = "baby-animal-fa-age";
   var LEVEL_KEY = "baby-animal-fa-level";
+  var BEST_KEY_PREFIX = "animalMatchBestTime_"; /* کلید رکورد عیناً از منبع */
 
   function readStored(key, lo, hi) {
     try {
@@ -130,75 +138,194 @@
     return Math.min(unlocked, ageCap());
   }
 
-  /* هشت صورت جانور — تصویرسازی وکتوری خود مرکز (بدون تصویر بیرونی) */
+  /* هشت تصویرسازی بچه‌جانور منبع — همان نشانی‌های animals در GameClient.tsx
+     (تولهٔ گربهٔ خاکستری، جوجهٔ اردک، فیل نوزاد، میمون، بره، گربهٔ نارنجی، شیرزاد، آهو) */
   var ANIMALS = [
-    "<circle cx='24' cy='26' r='16' fill='#9aa3b2'/><circle cx='13' cy='12' r='7' fill='#9aa3b2'/><circle cx='35' cy='12' r='7' fill='#9aa3b2'/><circle cx='19' cy='24' r='2.4' fill='#1b1d2a'/><circle cx='29' cy='24' r='2.4' fill='#1b1d2a'/><path d='M22 30 Q24 32 26 30' stroke='#1b1d2a' stroke-width='1.6' fill='none' stroke-linecap='round'/><path d='M24 32 L24 35' stroke='#e28b8b' stroke-width='2' stroke-linecap='round'/>",
-    "<circle cx='24' cy='22' r='14' fill='#f7d774'/><circle cx='24' cy='36' r='9' fill='#fce9b0'/><circle cx='19' cy='20' r='2.2' fill='#1b1d2a'/><circle cx='29' cy='20' r='2.2' fill='#1b1d2a'/><path d='M22 26 Q24 28 26 26' stroke='#e2a23c' stroke-width='1.8' fill='none' stroke-linecap='round'/><path d='M24 27 L24 31' stroke='#e2734f' stroke-width='2.4' stroke-linecap='round'/>",
-    "<circle cx='24' cy='24' r='16' fill='#b9c4cf'/><path d='M12 12 Q6 4 14 6 Q18 9 15 14 Z' fill='#a7b2bd'/><path d='M36 12 Q42 4 34 6 Q30 9 33 14 Z' fill='#a7b2bd'/><circle cx='19' cy='23' r='2.6' fill='#1b1d2a'/><circle cx='29' cy='23' r='2.6' fill='#1b1d2a'/><path d='M20 31 Q24 34 28 31' stroke='#1b1d2a' stroke-width='1.8' fill='none' stroke-linecap='round'/>",
-    "<circle cx='24' cy='24' r='15' fill='#c49a6c'/><circle cx='24' cy='14' r='9' fill='#d9b08c'/><circle cx='16' cy='10' r='3.6' fill='#8a6f52'/><circle cx='32' cy='10' r='3.6' fill='#8a6f52'/><circle cx='19' cy='23' r='2.4' fill='#1b1d2a'/><circle cx='29' cy='23' r='2.4' fill='#1b1d2a'/><path d='M20 30 Q24 33 28 30' stroke='#1b1d2a' stroke-width='1.8' fill='none' stroke-linecap='round'/>",
-    "<circle cx='24' cy='25' r='15' fill='#efe7dd'/><circle cx='13' cy='13' r='6.5' fill='#e4d8cb'/><circle cx='35' cy='13' r='6.5' fill='#e4d8cb'/><circle cx='19' cy='23' r='2.4' fill='#1b1d2a'/><circle cx='29' cy='23' r='2.4' fill='#1b1d2a'/><ellipse cx='24' cy='30' rx='3' ry='2.2' fill='#3b3f4d'/><path d='M21 35 Q24 37 27 35' stroke='#1b1d2a' stroke-width='1.6' fill='none' stroke-linecap='round'/>",
-    "<circle cx='24' cy='24' r='16' fill='#e8a13c'/><circle cx='24' cy='27' r='11' fill='#f6c977'/><path d='M13 10 Q17 4 21 10 Q24 7 27 10 Q31 4 35 10 Q32 13 30 11 Q27 8 24 11 Q21 8 18 11 Q16 13 13 10 Z' fill='#b5651d'/><circle cx='19' cy='22' r='2.4' fill='#1b1d2a'/><circle cx='29' cy='22' r='2.4' fill='#1b1d2a'/><path d='M21 30 Q24 33 27 30' stroke='#1b1d2a' stroke-width='1.8' fill='none' stroke-linecap='round'/>",
-    "<circle cx='24' cy='23' r='15' fill='#e3b573'/><path d='M10 12 L15 8 L15 15 Z' fill='#c98f45'/><path d='M38 12 L33 8 L33 15 Z' fill='#c98f45'/><circle cx='19' cy='22' r='2.4' fill='#1b1d2a'/><circle cx='29' cy='22' r='2.4' fill='#1b1d2a'/><ellipse cx='24' cy='28' rx='2.8' ry='2' fill='#3b3f4d'/><path d='M20 33 Q24 36 28 33' stroke='#1b1d2a' stroke-width='1.8' fill='none' stroke-linecap='round'/>",
-    "<circle cx='24' cy='24' r='16' fill='#d9a05b'/><ellipse cx='13' cy='11' rx='6' ry='9' fill='#c98f45' transform='rotate(-24 13 11)'/><ellipse cx='35' cy='11' rx='6' ry='9' fill='#c98f45' transform='rotate(24 35 11)'/><circle cx='19' cy='23' r='2.4' fill='#1b1d2a'/><circle cx='29' cy='23' r='2.4' fill='#1b1d2a'/><path d='M21 30 Q24 33 27 30' stroke='#1b1d2a' stroke-width='1.8' fill='none' stroke-linecap='round'/><ellipse cx='24' cy='32' rx='3.2' ry='2.4' fill='#3b3f4d'/>"
+    { id: 0, url: "img/animal-0.png" },
+    { id: 1, url: "img/animal-1.png" },
+    { id: 2, url: "img/animal-2.png" },
+    { id: 3, url: "img/animal-3.png" },
+    { id: 4, url: "img/animal-4.png" },
+    { id: 5, url: "img/animal-5.png" },
+    { id: 6, url: "img/animal-6.png" },
+    { id: 7, url: "img/animal-7.png" }
   ];
 
-  function buildDeck(pairs) {
-    var ids = [];
-    var i;
-    for (i = 0; i < pairs; i++) {
-      ids.push(i);
-      ids.push(i);
-    }
-    for (var j = ids.length - 1; j > 0; j--) {
-      var k = Math.floor(Math.random() * (j + 1));
-      var tmp = ids[j];
-      ids[j] = ids[k];
-      ids[k] = tmp;
-    }
-    return ids;
-  }
+  /* difficultySettings + gridLayouts عیناً از منبع:
+     Easy 3×2/3، Medium 4×2/4، Hard 4×3/6، Expert 4×4/8؛
+     max-w-lg / max-w-2xl / max-w-lg / max-w-sm و pb-[110/110/105/100%] */
+  var DIFFICULTIES = [
+    { level: 0, label: "آسان", cols: 3, rows: 2, pairs: LEVELS[0].pairs, layoutClass: "ba-max-lg", cardPb: 110 },
+    { level: 1, label: "متوسط", cols: 4, rows: 2, pairs: LEVELS[1].pairs, layoutClass: "ba-max-2xl", cardPb: 110 },
+    { level: 2, label: "سخت", cols: 4, rows: 3, pairs: LEVELS[2].pairs, layoutClass: "ba-max-lg", cardPb: 105 },
+    { level: 3, label: "حرفه‌ای", cols: 4, rows: 4, pairs: LEVELS[3].pairs, layoutClass: "ba-max-sm", cardPb: 100 }
+  ];
 
   var els = {
     board: document.getElementById("ba-board"),
     movesBadge: document.getElementById("ba-moves"),
     levelBadge: document.getElementById("ba-level"),
+    timeBadge: document.getElementById("ba-time"),
     openScreen: document.getElementById("ba-open"),
     startBtn: document.getElementById("ba-start"),
     finishScreen: document.getElementById("ba-finish"),
     finishMsg: document.getElementById("ba-finish-msg"),
     againBtn: document.getElementById("ba-again"),
     stopBtn: document.getElementById("ba-stop"),
-    restartBtn: document.getElementById("ba-restart")
+    restartBtn: document.getElementById("ba-restart"),
+    difficultyBar: document.getElementById("ba-difficulty"),
+    loading: document.getElementById("ba-loading"),
+    resultMoves: document.getElementById("ba-result-moves"),
+    resultTime: document.getElementById("ba-result-time"),
+    resultBestLabel: document.getElementById("ba-result-best-label"),
+    resultBest: document.getElementById("ba-result-best"),
+    resultLevel: document.getElementById("ba-result-level")
   };
 
   var session = {
     levelIndex: 0,
-    deck: [],
-    states: [],
-    flipped: [],
+    cards: [],
+    flippedIndices: [],
+    isChecking: false,
+    checkDelayId: null,
+    matchingSet: new Set(),
     moves: 0,
-    matchedPairs: 0,
-    checking: false,
+    startTime: 0,
+    gameTime: 0,
+    bestTime: null,
+    showResults: false,
+    isLoading: true,
+    done: false,
+    bootSeq: 0,
     timers: [],
-    done: false
+    timerId: null
   };
 
-  function level() { return LEVELS[session.levelIndex]; }
+  var diffBtns = [];
+
+  function faTime(value) {
+    return faNum(value.toFixed(1)).replace(".", "٫");
+  }
+
+  function difficulty() { return DIFFICULTIES[session.levelIndex]; }
 
   function clearTimers() {
     for (var i = 0; i < session.timers.length; i++) {
       window.clearTimeout(session.timers[i]);
     }
     session.timers = [];
+    session.checkDelayId = null;
   }
 
   function later(fn, ms) {
-    session.timers.push(window.setTimeout(fn, ms));
+    var id = window.setTimeout(fn, ms);
+    session.timers.push(id);
+    return id;
   }
 
-  function updateHud() {
+  /* shuffleArray عیناً از منبع */
+  function shuffleArray(array) {
+    var shuffledArray = array.slice();
+    for (var i = shuffledArray.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = shuffledArray[i];
+      shuffledArray[i] = shuffledArray[j];
+      shuffledArray[j] = tmp;
+    }
+    return shuffledArray;
+  }
+
+  /* createInitialCards عیناً از منبع */
+  function createInitialCards(numPairs) {
+    var availableAnimals = ANIMALS.slice(0, Math.min(numPairs, ANIMALS.length));
+    if (availableAnimals.length < numPairs) {
+      console.warn("Requested " + numPairs + " pairs, but only " + availableAnimals.length + " unique animals are defined. Using " + availableAnimals.length + " pairs.");
+      numPairs = availableAnimals.length;
+    }
+    var pairedAnimals = availableAnimals.concat(availableAnimals);
+    var shuffledPairs = shuffleArray(pairedAnimals);
+    return shuffledPairs.map(function (animal, index) {
+      return {
+        id: index,
+        animalId: animal.id,
+        imageUrl: animal.url,
+        isFlipped: false,
+        matched: false
+      };
+    });
+  }
+
+  /* preloadImages عیناً از منبع */
+  function preloadImages(urls) {
+    var promises = urls.map(function (url) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.src = url;
+        img.onload = function () { resolve(); };
+        img.onerror = function (err) { reject(err); };
+      });
+    });
+    return Promise.all(promises);
+  }
+
+  function uniqueAnimalUrls() {
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < ANIMALS.length; i++) {
+      var url = ANIMALS[i].url;
+      if (!seen[url]) { seen[url] = true; out.push(url); }
+    }
+    return out;
+  }
+
+  function loadBestTime() {
+    try {
+      var raw = window.localStorage.getItem(BEST_KEY_PREFIX + difficulty().pairs);
+      return raw === null ? null : parseFloat(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* updateBestTime عیناً از منبع */
+  function updateBestTime(newTime) {
+    var key = BEST_KEY_PREFIX + difficulty().pairs;
+    if (session.bestTime === null || newTime < session.bestTime) {
+      session.bestTime = newTime;
+      try { window.localStorage.setItem(key, newTime.toString()); } catch (e) { /* دسترسی آزاد نیست */ }
+    }
+  }
+
+  function stopLiveTimer() {
+    if (session.timerId !== null) {
+      window.clearInterval(session.timerId);
+      session.timerId = null;
+    }
+  }
+
+  function renderTimeBadge() {
+    var t = session.showResults || session.done
+      ? session.gameTime
+      : (session.startTime ? (Date.now() - session.startTime) / 1000 : 0);
+    els.timeBadge.textContent = "زمان: " + faTime(t);
+  }
+
+  function startLiveTimer() {
+    stopLiveTimer();
+    renderTimeBadge();
+    session.timerId = window.setInterval(renderTimeBadge, 100);
+  }
+
+  function renderHud() {
     els.movesBadge.textContent = "حرکت: " + faNum(session.moves);
-    els.levelBadge.textContent = "جدول " + faNum(level().cols) + "×" + faNum(level().rows);
+    var d = difficulty();
+    els.levelBadge.textContent = d.label + " (" + faNum(d.cols) + "×" + faNum(d.rows) + ")";
+    renderTimeBadge();
+  }
+
+  function renderLoading() {
+    els.loading.hidden = !session.isLoading;
+    els.restartBtn.disabled = session.isLoading;
   }
 
   function makeCard(index) {
@@ -208,20 +335,26 @@
     card.setAttribute("aria-label", "کارت پوشیده");
     var inner = document.createElement("span");
     inner.className = "ba-card__inner";
-    var back = document.createElement("span");
+    var front = document.createElement("span"); /* FlipCard: Front of card — روی «؟» */
+    front.className = "ba-card__face ba-card__face--front";
+    var qmark = document.createElement("span");
+    qmark.className = "ba-card__qmark";
+    qmark.textContent = "؟";
+    qmark.setAttribute("aria-hidden", "true");
+    front.appendChild(qmark);
+    var back = document.createElement("span"); /* FlipCard: Back of card — تصویر بچه‌جانور */
     back.className = "ba-card__face ba-card__face--back";
-    var face = document.createElement("span");
-    face.className = "ba-card__face ba-card__face--front";
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 48 44");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    var group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    group.innerHTML = ANIMALS[session.deck[index]];
-    svg.appendChild(group);
-    face.appendChild(svg);
+    var photo = document.createElement("span");
+    photo.className = "ba-card__photo";
+    var img = document.createElement("img");
+    img.src = session.cards[index].imageUrl;
+    img.alt = "بچه‌جانور " + faNum(session.cards[index].animalId + 1);
+    img.draggable = false;
+    img.decoding = "async";
+    photo.appendChild(img);
+    back.appendChild(photo);
+    inner.appendChild(front);
     inner.appendChild(back);
-    inner.appendChild(face);
     card.appendChild(inner);
     card.addEventListener("click", function () { onCardTap(index); });
     return card;
@@ -229,8 +362,10 @@
 
   function renderBoard() {
     els.board.innerHTML = "";
-    els.board.style.setProperty("--ba-cols", String(level().cols));
-    for (var i = 0; i < session.deck.length; i++) {
+    var d = difficulty();
+    els.board.className = "ba-board cols-" + d.cols + " " + d.layoutClass;
+    els.board.style.setProperty("--ba-card-pb", d.cardPb + "%");
+    for (var i = 0; i < session.cards.length; i++) {
       els.board.appendChild(makeCard(i));
     }
   }
@@ -239,76 +374,120 @@
     return els.board.children[index];
   }
 
-  function onCardTap(index) {
-    if (session.checking || session.done) { return; }
-    if (session.states[index] !== 0) { return; }
-    if (session.flipped.length >= 2) { return; }
-    session.states[index] = 1;
-    cardEl(index).classList.add("is-flipped");
-    session.flipped.push(index);
-    if (session.flipped.length === 2) {
-      session.checking = true;
-      session.moves += 1;
-      updateHud();
-      later(checkPair, CHECK_DELAY_MS);
+  function applyCardState(index) {
+    var card = session.cards[index];
+    var el = cardEl(index);
+    if (!el) { return; }
+    el.classList.toggle("is-flipped", !!(card.isFlipped || card.matched));
+    el.classList.toggle("is-matched", !!card.matched);
+    el.classList.toggle("is-matching", session.matchingSet.has(index));
+  }
+
+  function hideResults() {
+    els.finishScreen.hidden = true;
+    els.board.classList.remove("ba-round-over");
+  }
+
+  function renderResults() {
+    var d = difficulty();
+    els.finishMsg.textContent = "آفرین!";
+    els.resultMoves.textContent = faNum(session.moves);
+    els.resultTime.textContent = faTime(session.gameTime);
+    els.resultBestLabel.textContent = "بهترین زمان (" + d.label + "):";
+    els.resultBest.textContent = session.bestTime !== null ? faTime(session.bestTime) : "—";
+    els.resultLevel.textContent = d.label;
+    els.board.classList.add("ba-round-over");
+    els.finishScreen.hidden = false;
+  }
+
+  function renderDifficulty() {
+    for (var i = 0; i < diffBtns.length; i++) {
+      var locked = (DIFFICULTIES[i].level + 1) > ageCap();
+      var blocked = (session.moves > 0 && !session.showResults) || session.isLoading;
+      var btn = diffBtns[i];
+      btn.disabled = blocked || locked;
+      btn.classList.toggle("is-active", session.levelIndex === i);
+      btn.setAttribute("aria-pressed", session.levelIndex === i ? "true" : "false");
     }
   }
 
+  function buildDifficultyButtons() {
+    for (var i = 0; i < DIFFICULTIES.length; i++) {
+      (function (setting) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ba-btn ba-btn--secondary ba-btn--sm ba-diff-btn";
+        btn.textContent = setting.label + " (" + faNum(setting.cols) + "×" + faNum(setting.rows) + ")";
+        btn.addEventListener("click", function () { handleDifficultyChange(setting.level); });
+        els.difficultyBar.appendChild(btn);
+        diffBtns.push(btn);
+      })(DIFFICULTIES[i]);
+    }
+  }
+
+  function onCardTap(index) {
+    /* guard عیناً از handleCardClick منبع */
+    if (session.isLoading || session.isChecking || session.checkDelayId !== null || session.done) { return; }
+    var card = session.cards[index];
+    if (!card || card.isFlipped || card.matched || session.matchingSet.has(index) || session.flippedIndices.length === 2) { return; }
+    card.isFlipped = true;
+    applyCardState(index);
+    session.flippedIndices.push(index);
+    if (session.flippedIndices.length === 2) {
+      /* «Block clicks immediately» + setCheckDelay(550) از منبع */
+      session.isChecking = true;
+      session.checkDelayId = later(checkPair, CHECK_DELAY_MS);
+    }
+  }
+
+  /* checkMatchCallback عیناً از منبع (با ۵۵۰ms تأخیر و ۸۰۰ms بازگشت) */
   function checkPair() {
-    var a = session.flipped[0];
-    var b = session.flipped[1];
-    session.flipped = [];
-    if (session.deck[a] === session.deck[b]) {
-      session.states[a] = 2;
-      session.states[b] = 2;
-      cardEl(a).classList.add("is-matched");
-      cardEl(b).classList.add("is-matched");
-      session.matchedPairs += 1;
-      session.checking = false;
-      if (session.matchedPairs >= level().pairs) {
-        completeRound();
-      }
+    session.checkDelayId = null;
+    if (session.flippedIndices.length !== 2) { return; }
+    var a = session.flippedIndices[0];
+    var b = session.flippedIndices[1];
+    var card1 = session.cards[a];
+    var card2 = session.cards[b];
+    if (!card1 || !card2) {
+      session.flippedIndices = [];
+      session.isChecking = false;
       return;
     }
-    later(function () {
-      session.states[a] = 0;
-      session.states[b] = 0;
-      cardEl(a).classList.remove("is-flipped");
-      cardEl(b).classList.remove("is-flipped");
-      session.checking = false;
-    }, FLIP_BACK_MS);
+    session.moves += 1;
+    renderHud();
+    if (card1.animalId === card2.animalId) {
+      /* جفت درست — همهٔ کارت‌های هم‌شناسه ماندگار می‌شوند و پاپ می‌کنند */
+      for (var i = 0; i < session.cards.length; i++) {
+        if (session.cards[i].animalId === card1.animalId) {
+          session.cards[i].matched = true;
+          session.matchingSet.add(session.cards[i].id);
+          applyCardState(i);
+        }
+      }
+      session.flippedIndices = [];
+      session.isChecking = false;
+      var allMatched = session.cards.length > 0 && !session.showResults && session.cards.every(function (c) { return c.matched; });
+      if (allMatched) { completeRound(); }
+    } else {
+      /* جفت نادرست — پس از ۸۰۰ms برمی‌گردند */
+      session.isChecking = true;
+      session.checkDelayId = later(function () {
+        session.cards[a].isFlipped = false;
+        session.cards[b].isFlipped = false;
+        applyCardState(a);
+        applyCardState(b);
+        session.flippedIndices = [];
+        session.isChecking = false;
+        session.checkDelayId = null;
+      }, FLIP_BACK_MS);
+    }
   }
 
-  function resetRound() {
-    clearTimers();
-    session.deck = buildDeck(level().pairs);
-    session.states = [];
-    for (var i = 0; i < session.deck.length; i++) { session.states.push(0); }
-    session.flipped = [];
-    session.moves = 0;
-    session.matchedPairs = 0;
-    session.checking = false;
-    session.done = false;
-    renderBoard();
-    updateHud();
-  }
-
-  function startRound() {
-    els.openScreen.hidden = true;
-    els.finishScreen.hidden = true;
-    window.ArcadeBridge && window.ArcadeBridge.begin();
-    resetRound();
-  }
-
-  function stopRound() {
-    session.done = true;
-    clearTimers();
-    els.finishScreen.hidden = true;
-    els.openScreen.hidden = false;
-  }
-
+  /* effect پایان بازی منبع: زمان پیش از تأخیر ۶۰۰ms قفل می‌شود؛ سپس رکورد + نتایج + کانفتی */
   function completeRound() {
-    session.done = true;
+    var endTime = Date.now();
+    var elapsedTime = (endTime - session.startTime) / 1000;
+    session.gameTime = elapsedTime;
     var levelNum = session.levelIndex + 1;
     var unlocked = readStored(LEVEL_KEY, 1, LEVELS.length) || 1;
     if (levelNum === unlocked && unlocked < LEVELS.length) {
@@ -319,20 +498,194 @@
       levelIndex: levelNum,
       ageYears: CHILD_AGE
     }));
-    els.finishMsg.textContent = "همهٔ جفت‌ها را با " + faNum(session.moves) + " حرکت پیدا کردی؛ حافظه‌ات تیز است.";
-    els.finishScreen.hidden = false;
+    later(function () {
+      if (session.done) { return; }
+      updateBestTime(elapsedTime);
+      session.showResults = true;
+      session.done = true;
+      stopLiveTimer();
+      renderHud();
+      renderResults();
+      renderDifficulty();
+      fireConfetti();
+    }, 600);
   }
+
+  /* مسیر mount/difficulty-change منبع — با پیش‌بارگیری تصویرها */
+  function bootRound() {
+    var seq = ++session.bootSeq;
+    session.isLoading = true;
+    session.showResults = false;
+    session.done = false;
+    session.startTime = 0;
+    clearTimers();
+    session.matchingSet = new Set();
+    stopLiveTimer();
+    hideResults();
+    renderHud();
+    renderDifficulty();
+    renderLoading();
+    preloadImages(uniqueAnimalUrls())
+      .then(function () {
+        if (session.done || seq !== session.bootSeq) { return; }
+        console.log("Images loaded successfully");
+        setupCards();
+      })
+      .catch(function (error) {
+        console.error("Failed to preload images:", error);
+        if (seq !== session.bootSeq) { return; }
+        session.isLoading = false;
+        renderLoading();
+        renderDifficulty();
+      });
+  }
+
+  function setupCards() {
+    session.cards = createInitialCards(difficulty().pairs);
+    session.flippedIndices = [];
+    session.isChecking = false;
+    session.moves = 0;
+    session.bestTime = loadBestTime();
+    renderBoard();
+    renderHud();
+    renderDifficulty();
+    renderLoading();
+    session.startTime = Date.now();
+    session.isLoading = false;
+    renderLoading();
+    renderDifficulty();
+    startLiveTimer();
+  }
+
+  /* resetGame عیناً از منبع — بدون پیش‌بارگیری، با تأخیر ۱۰۰ms */
+  function resetRound() {
+    session.isLoading = true;
+    session.showResults = false;
+    session.done = false;
+    session.startTime = 0;
+    clearTimers();
+    session.matchingSet = new Set();
+    session.gameTime = 0;
+    stopLiveTimer();
+    hideResults();
+    session.cards = createInitialCards(difficulty().pairs);
+    session.flippedIndices = [];
+    session.isChecking = false;
+    session.moves = 0;
+    session.bestTime = loadBestTime();
+    renderBoard();
+    renderHud();
+    renderDifficulty();
+    renderLoading();
+    later(function () {
+      if (session.done) { return; }
+      session.startTime = Date.now();
+      session.isLoading = false;
+      renderLoading();
+      renderDifficulty();
+      startLiveTimer();
+    }, 100);
+  }
+
+  /* شروع دور جلسه — ArcadeBridge.begin() روی «شروع» و «دوباره» */
+  function startRound(usePreload) {
+    els.openScreen.hidden = true;
+    els.finishScreen.hidden = true;
+    window.ArcadeBridge && window.ArcadeBridge.begin();
+    if (usePreload) { bootRound(); } else { resetRound(); }
+  }
+
+  function stopRound() {
+    session.done = true;
+    session.bootSeq += 1;
+    clearTimers();
+    stopLiveTimer();
+    els.finishScreen.hidden = true;
+    els.openScreen.hidden = false;
+  }
+
+  /* handleDifficultyChange عیناً از منبع + پین سنی مرکز */
+  function handleDifficultyChange(newLevel) {
+    if ((session.moves > 0 && !session.showResults) || session.isLoading) { return; }
+    if (newLevel + 1 > ageCap()) { return; }
+    if (session.levelIndex === newLevel) { return; }
+    session.levelIndex = newLevel;
+    if (session.showResults) {
+      startRound(true);
+    } else {
+      bootRound();
+    }
+  }
+
+  /* کانفتی پایان — بستِ vanilla معادل confetti({particleCount:200, spread:120, origin:{y:0.5}, zIndex:100}) */
+  function fireConfetti() {
+    var canvas = document.createElement("canvas");
+    canvas.className = "ba-confetti";
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width;
+    var H = canvas.height;
+    var COLORS = ["#26ccff", "#a25ffc", "#93b23c", "#e8becc", "#ffdc00"];
+    var parts = [];
+    for (var i = 0; i < 200; i++) {
+      var angle = Math.PI / 2 + (Math.random() - 0.5) * (120 * Math.PI / 180);
+      var speed = 50 * (0.75 + Math.random() * 0.5);
+      parts.push({
+        x: W / 2,
+        y: H / 2,
+        vx: Math.cos(angle) * speed,
+        vy: -Math.sin(angle) * speed,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.3,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        ticks: 200
+      });
+    }
+    (function frame() {
+      ctx.clearRect(0, 0, W, H);
+      var alive = 0;
+      for (var j = 0; j < parts.length; j++) {
+        var p = parts[j];
+        if (p.ticks <= 0) { continue; }
+        alive += 1;
+        p.ticks -= 1;
+        p.vx *= 0.9;
+        p.vy = p.vy * 0.9 + 1; /* decay + gravity مثل canvas-confetti */
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.ticks / 60));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (alive > 0) {
+        window.requestAnimationFrame(frame);
+      } else if (canvas.parentNode) {
+        canvas.parentNode.removeChild(canvas);
+      }
+    })();
+  }
+
+  els.startBtn.addEventListener("click", function () { startRound(true); });
+  els.againBtn.addEventListener("click", function () { startRound(false); });
+  els.stopBtn.addEventListener("click", stopRound);
+  els.restartBtn.addEventListener("click", resetRound);
+
+  buildDifficultyButtons();
 
   function syncIntro() {
     var levelNum = playLevelNum();
     session.levelIndex = levelNum - 1;
   }
 
-  els.startBtn.addEventListener("click", startRound);
-  els.againBtn.addEventListener("click", startRound);
-  els.stopBtn.addEventListener("click", stopRound);
-  els.restartBtn.addEventListener("click", resetRound);
-
   syncIntro();
-  resetRound();
+  bootRound();
 })();

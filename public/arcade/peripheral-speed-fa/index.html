@@ -12,42 +12,63 @@
   <meta name="theme-color" content="#f4f5fb">
   <meta name="HandheldFriendly" content="True">
   <meta name="MobileOptimized" content="320">
-  <meta name="description" content="تمرین درمانی تصمیم دوگانهٔ مرکز و پیرامون برای تقویت سرعت پردازش دیداری کودکان و نوجوانان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
+  <meta name="description" content="پورت وفادار بازی تصمیم دوگانه (Double Decision) از FreeFocusGames برای تمرین سرعت پردازش دیداری و میدان بینایی مفید کودکان و نوجوانان؛ اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.">
 </head>
 <body>
-  <main class="wrap ">
+  <main class="wrap">
     <div class="ps-top">
       <header class="head">
         <h1 class="title">نگاه مرکز، نشانهٔ پیرامون</h1>
         <p class="intro">وسیلهٔ وسط را به خاطر بسپار و جای پلاک را پیدا کن.</p>
       </header>
       <div class="hud">
-        <span class="badge" id="ps-trial" aria-live="polite">آزمود ۱ از ۲۰</span>
+        <span class="badge" id="ps-trial" aria-live="polite">۰/۲۰ · ۰٪</span>
         <span class="badge" id="ps-phase">آماده</span>
+        <button class="ps-gear" id="ps-settings-btn" type="button" aria-label="تنظیمات" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+        </button>
       </div>
     </div>
     <div class="ps-board">
-      <div class="ps-answer" id="ps-vehicle-answer" hidden></div>
-      <div class="ps-answer" id="ps-location-answer" hidden></div>
-      <div class="ps-field" id="ps-field" hidden></div>
-      <div class="ps-stimulus-note" id="ps-stimulus" hidden>نگاه کن…</div>
+      <div class="ps-field" id="ps-field" data-field="1" hidden>
+        <div class="ps-scene ps-scene--countdown" id="ps-countdown" hidden>
+          <span class="ps-countdown-num" id="ps-countdown-num">۳</span>
+        </div>
+        <div class="ps-scene ps-scene--stimulus" id="ps-stimulus" hidden>
+          <div class="ps-scene-content" id="ps-stimulus-content"></div>
+          <div class="ps-center-circle" id="ps-center" hidden></div>
+          <div class="ps-fixation-dot" id="ps-fixation" hidden></div>
+        </div>
+        <div class="ps-scene ps-scene--mask" id="ps-mask" hidden></div>
+        <div class="ps-scene ps-scene--vehicle" id="ps-vehicle-answer" hidden></div>
+        <div class="ps-scene ps-scene--location" id="ps-location-answer" hidden>
+          <div class="ps-scene-content" id="ps-location-content"></div>
+          <div class="ps-center-locate" id="ps-locate" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div class="ps-loc-pill" id="ps-loc-pill" hidden>پلاک کجا بود؟</div>
+        </div>
+        <div class="ps-scene ps-scene--feedback" id="ps-feedback" hidden></div>
+      </div>
     </div>
     <div class="ps-bottom">
       <div class="ps-controls">
         <button class="ghost-btn" id="ps-stop" type="button">توقف</button>
       </div>
-      <p class="source-note">الهام از پارادایم تصمیم دوگانه؛ پیاده‌سازی آزاد مرکز.</p>
+      <p class="source-note">پورت وفادار «تصمیم دوگانه» از FreeFocusGames — کد برگرفته از منبع AGPL-3.0 با ارجاع؛ پروندهٔ مبدأ: docs/provenance/peripheral-speed-fa-source.md</p>
     </div>
   </main>
 
   <section class="play-open" id="ps-open">
     <div class="play-open__card">
-      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="48" fill="none" stroke="#1b1d2a" stroke-width="2" opacity=".3"/><rect x="46" y="52" width="28" height="20" rx="4" fill="#5b8fd6" stroke="#1b1d2a" stroke-width="2"/><circle cx="53" cy="72" r="4" fill="#2b2f3d"/><circle cx="67" cy="72" r="4" fill="#2b2f3d"/><g transform="translate(96 28)"><circle r="9" fill="#dbe7f0" stroke="#14532d" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#14532d">۵۰</text></g><g transform="translate(22 86)"><path d="M-7 4 L7 4 M3 -2 L7 4 L3 10" stroke="#14532d" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg></div>
+      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="48" fill="none" stroke="#1b1d2a" stroke-width="2" opacity=".3"/><rect x="46" y="52" width="28" height="20" rx="4" fill="#5b8fd6" stroke="#1b1d2a" stroke-width="2"/><circle cx="53" cy="72" r="4" fill="#2b2f3d"/><circle cx="67" cy="72" r="4" fill="#2b2f3d"/><g transform="translate(96 28)"><circle r="9" fill="#dbe7f0" stroke="#14532d" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#14532d">۶۶</text></g><g transform="translate(22 86)"><path d="M-7 4 L7 4 M3 -2 L7 4 L3 10" stroke="#14532d" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg></div>
       <div class="play-open__body">
         <p class="play-open__kicker">فعالیت امروز</p>
-        <h2 class="play-open__title">نگاه مرکز، نشانهٔ پیرامون</h2>
-        <p class="play-open__hint">یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک «مسیر» کجا بود؛ بعد هر دو را بگو.</p>
-        <button class="play-open__btn" id="ps-start" type="button">شروع</button>
+        <h2 class="play-open__title">دو تصمیم در یک نگاه</h2>
+        <p class="play-open__hint">وسیلهٔ وسط را تشخیص بده و به یاد بسپار پلاکِ «مسیر ۶۶» کجا بود؛ بعد هر دو را بگو.</p>
+        <p class="ps-fixation-tip"><span class="ps-tip-dot" aria-hidden="true"></span>چشم‌ها روی نقطهٔ قرمز بماند.</p>
+        <p class="ps-best" id="ps-best" hidden></p>
+        <button class="play-open__btn" id="ps-start" type="button">شروع تمرین</button>
       </div>
     </div>
   </section>
@@ -55,16 +76,60 @@
   <section class="play-finish" id="ps-finish" hidden>
     <div class="play-finish__card">
       <div class="play-finish__body">
-        <div class="play-finish__stars" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
-          <svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#E4AA46"></path></svg>
-        </div>
+        <div class="ps-rating" id="ps-rating">۰</div>
+        <p class="ps-rating-unit">امتیاز تصمیم</p>
+        <h2 class="ps-results-title">تمرین تمام شد</h2>
         <p class="play-finish__msg" id="ps-finish-msg"></p>
-        <button class="play-finish__again" id="ps-again" type="button">دوباره</button>
+        <div class="ps-result-tiles">
+          <div class="ps-tile"><div class="ps-tile__value" id="ps-res-accuracy">۰٪</div><div class="ps-tile__label">دقت</div></div>
+          <div class="ps-tile"><div class="ps-tile__value" id="ps-res-field">۱</div><div class="ps-tile__label">بالاترین میدان</div></div>
+          <div class="ps-tile"><div class="ps-tile__value" id="ps-res-fastest">۱۲۰۰ ms</div><div class="ps-tile__label">کوتاه‌ترین نمایش</div></div>
+        </div>
+        <button class="play-finish__again" id="ps-again" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>تمرین دوباره</span>
+        </button>
       </div>
     </div>
   </section>
+
+  <div class="ps-settings-overlay" id="ps-settings" hidden>
+    <div class="ps-settings-card" role="dialog" aria-modal="true" aria-labelledby="ps-settings-title">
+      <header class="ps-settings-head">
+        <h2 class="ps-settings-title" id="ps-settings-title">تنظیمات تمرین</h2>
+        <button class="ps-settings-close" id="ps-settings-close" type="button" aria-label="بستن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </header>
+      <div class="ps-set-group">
+        <div class="ps-set-label">تعداد آزمود</div>
+        <div class="ps-set-options" data-ps-setting="totalTrials">
+          <button class="ps-set-option" type="button" data-ps-value="10" aria-pressed="false">۱۰</button>
+          <button class="ps-set-option" type="button" data-ps-value="20" aria-pressed="true">۲۰</button>
+          <button class="ps-set-option" type="button" data-ps-value="30" aria-pressed="false">۳۰</button>
+        </div>
+      </div>
+      <div class="ps-set-group">
+        <div class="ps-set-label">نمایش آغازین</div>
+        <p class="ps-set-help">وسیله و پلاک‌ها نخست چه‌قدر دیده می‌شوند؛ عدد کمتر، سخت‌تر.</p>
+        <div class="ps-set-options" data-ps-setting="startingDisplayMs">
+          <button class="ps-set-option" type="button" data-ps-value="800" aria-pressed="false">۸۰۰ ms</button>
+          <button class="ps-set-option" type="button" data-ps-value="1200" aria-pressed="true">۱۲۰۰ ms</button>
+          <button class="ps-set-option" type="button" data-ps-value="1600" aria-pressed="false">۱۶۰۰ ms</button>
+        </div>
+      </div>
+      <div class="ps-set-group">
+        <div class="ps-set-label">میدان آغازین</div>
+        <p class="ps-set-help">پلاک چه‌قدر از وسط دور باشد؛ مرحلهٔ بالاتر دورتر و با مزاحم‌های بیشتر.</p>
+        <div class="ps-set-options" data-ps-setting="startingFieldLevel">
+          <button class="ps-set-option" type="button" data-ps-value="1" aria-pressed="true">مرحلهٔ ۱</button>
+          <button class="ps-set-option" type="button" data-ps-value="2" aria-pressed="false">مرحلهٔ ۲</button>
+          <button class="ps-set-option" type="button" data-ps-value="3" aria-pressed="false">مرحلهٔ ۳</button>
+        </div>
+      </div>
+      <p class="ps-set-hint">این‌ها فقط نقطهٔ شروع را تعیین می‌کنند؛ سختی سپس با عملکرد تو تنظیم می‌شود.</p>
+    </div>
+  </div>
 
   <script src="/assets/arcade/bridge/arcade-bridge.js" defer></script>
   <script src="js/peripheral-speed.js"></script>

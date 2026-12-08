@@ -9,26 +9,402 @@
   gap: 10px;
 }
 
-.head { text-align: center; }
-.title { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); }
-.intro { margin: 4px 0 0; font-size: 12px; color: var(--muted); opacity: .75; }
+/*
+  پورت وفادار از components/GameClient.tsx و components/FlipCard.tsx
+  (baby-animal-matching @4b413da — AGPL-3.0). کلاس‌های ba-* ترجمهٔ یک‌به‌یک
+  utilities تايلویند v4 منبع‌اند؛ مقادیر عیناً منتقل شده‌اند:
+  perspective-[1000px] / transform-3d / rotate-y-180 / backface-hidden /
+  transition-transform duration-500 / hover:scale-105 / rounded-xl / shadow-md /
+  ring-2 ring-offset-2 ring-blue-500 / from-green-300 to-blue-300 / black-30+blur /
+  max-w-lg, max-w-2xl, max-w-sm / grid-cols-3, grid-cols-4 / gap-2 sm:gap-4.
+*/
 
-.hud {
+/* ===== صفحهٔ بازی (GameClient container) ===== */
+.ba-panel {
+  position: relative;
+  width: 100%;
+  max-width: 768px;
+  margin-inline: auto;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 12.5px;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px; /* px-4 py-8 */
+  border-radius: 12px; /* rounded-xl */
+  background-image: linear-gradient(to bottom right, #86efac, #93c5fd); /* from-green-300 to-blue-300 */
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.hud .badge {
-  color: var(--muted);
-  background: color-mix(in srgb, var(--muted) 8%, transparent);
-  border-radius: 999px;
-  padding: 3px 12px;
+.ba-title {
+  margin: 0 0 16px; /* mb-4 */
+  font-size: 30px; /* text-3xl */
+  line-height: 1.2;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 10px 15px -3px rgba(0, 0, 0, .3), 0 4px 6px -4px rgba(0, 0, 0, .3); /* drop-shadow-lg */
+  z-index: 10;
+}
+
+@media (min-width: 640px) {
+  .ba-title { font-size: 36px; } /* sm:text-4xl */
+}
+
+.ba-subtitle {
+  margin: -6px 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .85);
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  z-index: 10;
+}
+
+/* ===== نوار حرکت/زمان (HUD) ===== */
+.ba-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 768px; /* max-w-3xl */
+  margin-bottom: 24px; /* mb-6 */
+  padding: 0 8px; /* px-2 */
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.ba-hud__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ba-moves {
+  margin: 0;
+  font-size: 20px; /* text-xl */
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 4px 6px rgba(0, 0, 0, .25); /* drop-shadow */
   font-variant-numeric: tabular-nums;
 }
 
+.ba-chip {
+  color: #fff;
+  background: rgba(255, 255, 255, .28);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+
+/* ===== دکمه‌ها (معادل variants شادکن منبع) ===== */
+.ba-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px; /* rounded-md */
+  padding: 8px 16px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.ba-btn--primary {
+  background: #18181b;
+  color: #fff;
+}
+
+.ba-btn--primary:not(:disabled):hover { background: #27272a; }
+
+.ba-btn--secondary {
+  background: #fff;
+  color: #27272a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+.ba-btn--secondary:not(:disabled):hover { background: #f4f4f5; }
+
+.ba-btn--sm {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.ba-btn:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.ba-btn:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}
+
+/* ===== جدول کارت‌ها ===== */
+.ba-board {
+  display: grid;
+  gap: 8px; /* gap-2 */
+  width: 100%;
+  margin-bottom: 24px; /* mb-6 */
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .ba-board { gap: 16px; } /* sm:gap-4 */
+}
+
+.ba-board.cols-3 { grid-template-columns: repeat(3, 1fr); } /* grid-cols-3 */
+.ba-board.cols-4 { grid-template-columns: repeat(4, 1fr); } /* grid-cols-4 */
+.ba-board.ba-max-lg { max-width: 512px; }  /* max-w-lg */
+.ba-board.ba-max-2xl { max-width: 672px; } /* max-w-2xl */
+.ba-board.ba-max-sm { max-width: 384px; }  /* max-w-sm */
+
+/* ===== FlipCard — کارت سه‌بعدی ===== */
+.ba-card {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  perspective: 1000px; /* perspective-[1000px] */
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.ba-card:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.ba-card__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0;
+  padding-bottom: var(--ba-card-pb, 110%); /* cardHeightClass: pb-[110/105/100%] */
+  transform-style: preserve-3d; /* transform-3d */
+  transition: transform 500ms cubic-bezier(.4, 0, .2, 1); /* transition-transform duration-500 */
+  box-sizing: border-box;
+}
+
+.ba-card:not(.is-matching):hover .ba-card__inner {
+  scale: 1.05; /* hover:scale-105 — فقط وقتی انیمیشن جفت در جریان نیست */
+}
+
+.ba-card.is-flipped .ba-card__inner,
+.ba-card.is-matched .ba-card__inner {
+  transform: rotateY(180deg); /* rotate-y-180 */
+}
+
+.ba-card.is-matched .ba-card__inner {
+  border-radius: 12px;
+  /* ring-2 ring-offset-2 ring-blue-500 rounded-xl */
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6;
+}
+
+.ba-round-over .ba-card__inner { opacity: .7; } /* isGameOver && 'opacity-70' */
+
+.ba-card__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden; /* backface-hidden */
+  -webkit-backface-visibility: hidden;
+  border-radius: 12px; /* rounded-xl */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1); /* shadow-md */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ba-card__face--front {
+  background: #fff;
+}
+
+.ba-card__qmark {
+  color: #3b82f6; /* text-blue-500 */
+  font-size: 36px; /* text-4xl */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ba-card__face--back {
+  transform: rotateY(180deg);
+  background: #fff;
+}
+
+.ba-card__photo {
+  position: absolute;
+  inset: 0;
+  padding: 10px; /* p-[10px] */
+}
+
+.ba-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px; /* rounded-md */
+  display: block;
+}
+
+/* انیمیشن پاپ جفت — keyframes عیناً از app-globals.css منبع (خطوط ۱۴۸–۱۶۲) */
+@keyframes card-match-effect {
+  /* Shake phase (first ~400ms) - subtle H & V movement */
+  0% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+  5%, 35% { transform: scale(1) translate3d(-1px, -1px, 0); }
+  10%, 30% { transform: scale(1) translate3d(1px, 1px, 0); }
+  15%, 25% { transform: scale(1) translate3d(-1px, 1px, 0); }
+  20% { transform: scale(1) translate3d(1px, -1px, 0); }
+  /* Ensure transform resets before scaling/fading */
+  40% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+  /* Fade and Scale phase (last ~400ms) */
+  100% { opacity: 0; transform: scale(0.75) translate3d(0, 0, 0); }
+}
+
+/* animate-card-match-effect — روی بیرونیِ کارت، مثل منبع */
+.ba-card.is-matching {
+  animation: card-match-effect 0.8s ease-in-out both;
+  /* Disable clicks during/after animation */
+  pointer-events: none;
+}
+
+/* ===== دشواری ===== */
+.ba-difficulty-wrap {
+  width: 100%;
+  max-width: 768px; /* max-w-3xl */
+  margin-bottom: 8px; /* mb-2 */
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.ba-difficulty-label {
+  margin: 0 0 8px; /* mb-2 */
+  text-align: center;
+  color: #fff;
+  font-weight: 500;
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+
+.ba-difficulty {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px; /* gap-2 */
+}
+
+.ba-diff-btn { min-width: 80px; } /* min-w-[80px] */
+
+.ba-diff-btn.is-active {
+  background: #18181b;
+  color: #fff;
+  box-shadow: none;
+}
+
+.ba-diff-btn.is-active:not(:disabled):hover { background: #27272a; }
+
+/* ===== پوشش بارگیری تصویرها (isLoading) ===== */
+.ba-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .3); /* bg-black/30 */
+  -webkit-backdrop-filter: blur(4px); /* backdrop-blur-sm */
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  border-radius: 12px;
+}
+
+.ba-loading[hidden] { display: none; }
+
+.ba-loading p {
+  margin: 0;
+  color: #fff;
+  font-size: 24px; /* text-2xl */
+  font-weight: 600;
+}
+
+/* ===== پایان‌بندی/نتایج (showResults) — سبک مودال منبع ===== */
+#ba-finish {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .5); /* bg-black/50 */
+  -webkit-backdrop-filter: blur(4px); /* backdrop-blur-sm */
+  backdrop-filter: blur(4px);
+  z-index: 30;
+  padding: 16px; /* p-4 */
+  border-radius: 12px;
+  overflow-y: auto;
+  direction: rtl;
+}
+
+#ba-finish[hidden] { display: none; }
+
+.ba-results {
+  background: #fff; /* bg-white — صفحه همیشه روشن است */
+  padding: 24px; /* p-6 */
+  border-radius: 12px; /* rounded-xl */
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1); /* shadow-lg */
+  width: 100%;
+  max-width: 384px; /* max-w-sm */
+  color: #1f2937; /* text-gray-800 */
+  box-sizing: border-box;
+}
+
+.ba-results__title {
+  margin: 0 0 16px; /* mb-4 */
+  font-size: 24px; /* text-2xl */
+  font-weight: 700;
+  text-align: center;
+}
+
+.ba-results__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space-y-2 */
+}
+
+.ba-results__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px; /* gap-4 */
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ba-results__row b { font-weight: 700; }
+
+.ba-results__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 24px; /* mt-6 */
+}
+
+/* ===== کانفتی پایان ===== */
+.ba-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* zIndex: 100 از منبع */
+  pointer-events: none;
+}
+
+/* ===== نوار پایین جلسه (چسب مرکز) ===== */
 .source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
 
 .ghost-btn {
@@ -44,73 +420,13 @@
   cursor: pointer;
 }
 
-.ba-top, .ba-bottom { width: min(96vw, 560px); }
-.ba-top { display: flex; flex-direction: column; align-items: center; }
-.ba-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ba-bottom { width: min(96vw, 560px); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ba-controls { display: flex; gap: 10px; }
-
-.ba-board {
-  width: min(92vw, 480px);
-  flex: 1;
-  align-self: center;
-  display: grid;
-  grid-template-columns: repeat(var(--ba-cols, 3), 1fr);
-  gap: clamp(6px, 1.6vmin, 12px);
-  align-content: center;
-}
-
-.ba-card {
-  appearance: none;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  perspective: 600px;
-  cursor: pointer;
-}
-
-.ba-card__inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding-bottom: 100%;
-  transform-style: preserve-3d;
-  transition: transform 260ms ease;
-}
-
-.ba-card.is-flipped .ba-card__inner,
-.ba-card.is-matched .ba-card__inner {
-  transform: rotateY(180deg);
-}
-
-.ba-card__face {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backface-visibility: hidden;
-}
-
-.ba-card__face--back {
-  background: linear-gradient(135deg, #7ec8a9, #4f9fd6);
-  border: 2px solid #fff;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .35);
-}
-
-.ba-card__face--front {
-  transform: rotateY(180deg);
-  background: var(--surface);
-  border: 2px solid var(--border);
-}
-
-.ba-card__face--front svg { width: 62%; height: 62%; }
-
-.ba-card.is-matched .ba-card__face--front { border-color: #86efac; background: #f0fdf4; }
 
 @media (prefers-reduced-motion: reduce) {
   .ba-card__inner { transition: none; }
+  .ba-card.is-matching { animation: none; }
+  .ba-card__inner { scale: 1 !important; }
 }
 
 /* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */

@@ -1,3 +1,7 @@
+/* ردیابی ماهی درخشان — پورت وفادار از GameComponent.tsx + SunfishSVG.tsx
+   (freefocusgames @4b413da؛ AGPL-3.0؛ اقتباس با مجوز کارفرما).
+   رنگ‌ها/انیمیشن‌های ماهی عین SunfishSVG.tsx؛ فاز‌ها و پوپرها هم‌ارز framer-motion
+   با CSS keyframes (همان مدت‌ها/ایزینگ). جزئیات: docs/provenance/fish-trace-fa-source.md */
 
 .wrap {
   min-height: 100vh;
@@ -7,6 +11,11 @@
   align-items: center;
   padding: 12px;
   gap: 10px;
+  --board-max: 460px;
+}
+
+@media (min-width: 768px) {
+  .wrap { --board-max: 680px; }
 }
 
 .head { text-align: center; }
@@ -19,6 +28,7 @@
   gap: 8px;
   margin-top: 8px;
   font-size: 12.5px;
+  flex-wrap: wrap;
 }
 
 .hud .badge {
@@ -29,52 +39,384 @@
   font-variant-numeric: tabular-nums;
 }
 
-.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
-
-.ghost-btn {
-  appearance: none;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 8px 18px;
-  cursor: pointer;
+/* نشانگر مرحله — هم‌ارز pill آبی بالای HUD منبع (bg-blue-500/10 text-blue-600) */
+.hud .badge--level {
+  color: #2563eb;
+  background: rgba(59, 130, 246, .1);
+  font-weight: 700;
 }
 
-.ft-top, .ft-bottom { width: min(96vw, 680px); }
+.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
+
+.ft-top, .ft-bottom { width: min(96vw, calc(var(--board-max) + 40px)); }
 .ft-top { display: flex; flex-direction: column; align-items: center; }
 .ft-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.ft-controls { display: flex; gap: 10px; }
+.ft-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
+.ft-result {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- صحنهٔ بازی — بورد ۳/۴ مثل aspect-[3/4] منبع (دسکتاپ ۴/۳) ---------- */
 .ft-stage {
-  flex: 1;
-  width: min(94vw, 680px);
-  align-self: center;
+  position: relative;
+  width: min(94vw, var(--board-max));
+  aspect-ratio: 3 / 4;
+  max-height: 62dvh;
+  border-radius: 18px;
+  overflow: hidden;
+  background: url("../img/sea_bg.png") center / cover no-repeat;
+}
+
+@media (min-width: 768px) {
+  .ft-stage {
+    aspect-ratio: 4 / 3;
+    max-height: 66dvh;
+  }
 }
 
 #ft-svg {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: min(58vh, 420px);
-  background: linear-gradient(180deg, #e6f2fa 0%, #d3e7f3 60%, #c2dcee 100%);
-  border-radius: 22px;
+  display: block;
+  z-index: 10;
+}
+
+/* ---------- ماهی‌های تزئینی صفحهٔ آرام (Idle Decorative Fishes) ---------- */
+.ft-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ft-deco[hidden] { display: none; }
+.ft-deco-fish {
+  position: absolute;
+  left: -80px;
+  animation: ft-deco-swim linear infinite;
+}
+.ft-deco-fish--0 { top: 20%; animation-duration: 12s; animation-delay: 0s; }
+.ft-deco-fish--1 { top: 48%; animation-duration: 16s; animation-delay: 3s; }
+.ft-deco-fish--2 { top: 74%; animation-duration: 20s; animation-delay: 6s; }
+@keyframes ft-deco-swim {
+  from { left: -80px; }
+  to { left: calc(100% + 80px); }
+}
+
+/* لایهٔ تیره‌کنندهٔ ردگیری — bg-black/10 با ترنزیشن ۰٫۸s منبع (زیر لایهٔ ماهی‌ها) */
+.ft-dimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(0, 0, 0, .1);
+  opacity: 0;
+  transition: opacity .8s ease;
+  pointer-events: none;
+}
+.ft-dimmer.is-on { opacity: 1; }
+
+/* اعلام مرحله — هم‌ارز Level Announce منبع (۰٫۸s easeOut) */
+.ft-announce {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  color: rgba(255, 255, 255, .8);
+  text-shadow: 0 4px 18px rgba(2, 48, 71, .6);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ft-announce.is-in { animation: ft-announce-in .8s ease-out forwards; }
+.ft-announce.is-out { animation: ft-announce-out .8s ease-out forwards; }
+@keyframes ft-announce-in {
+  from { opacity: 0; transform: translate(-50%, 0) scale(.5); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes ft-announce-out {
+  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  to { opacity: 0; transform: translate(-50%, 0) scale(1.5); }
+}
+
+/* پوپر امتیاز — هم‌ارز Score Popup منبع (۱٫۲s easeOut، y−80، scale ۱٫۶، green-400) */
+.ft-popup {
+  position: absolute;
+  top: 33.3%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ft-popup.is-run { animation: ft-popup-rise 1.2s ease-out forwards; }
+@keyframes ft-popup-rise {
+  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -80px) scale(1.6); }
+}
+.ft-popup span {
+  font-size: 36px;
+  font-weight: 900;
+  color: #4ade80;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35));
+}
+
+/* نوار پیشرفت فاز — h-0.5 با پرکنندهٔ cyan-400 منبع */
+.ft-progress {
+  width: min(94vw, var(--board-max));
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 20%, transparent);
+  overflow: hidden;
+}
+.ft-progress[hidden] { display: none; }
+.ft-progress__fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: #22d3ee;
+}
+
+/* ---------- ماهی خورشیدی — SunfishSVG.tsx عیناً (رنگ‌ها و بدنه) ---------- */
+.ft-fish, .ft-sunfish {
+  --ft-body: #FFB703;   /* Warm golden yellow */
+  --ft-fin: #219EBC;    /* Cerulean blue */
+  --ft-stripe: #FB8500; /* Orange stripes */
+  --ft-stroke: #023047; /* Deep navy blue outline */
+  --ft-sw: 2.5;
+  --ft-filter: none;
+}
+
+/* وضعیت‌ها — عین منطق رنگ SunfishSVG.tsx */
+.ft-fish.is-glow {
+  /* Initially glowing to memorize — bright white */
+  --ft-stroke: #FFFFFF;
+  --ft-sw: 5;
+  --ft-filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.7));
+}
+.ft-fish.is-picked {
+  /* Actively selected by user — neon cyan */
+  --ft-stroke: #00E5FF;
+  --ft-sw: 5;
+  --ft-filter: drop-shadow(0 0 8px #00E5FF);
+}
+.ft-fish.is-check.is-hit {
+  /* Correctly selected! bright neon green glow */
+  --ft-stroke: #00E88F;
+  --ft-sw: 5;
+  --ft-filter: drop-shadow(0 0 8px #00E88F) drop-shadow(0 0 16px #00E88F);
+}
+.ft-fish.is-check.is-missed {
+  /* Missed! grey out sadly */
+  --ft-body: #D4D4D8;
+  --ft-fin: #A1A1AA;
+  --ft-stripe: #A1A1AA;
+  --ft-stroke: #71717A;
+  --ft-sw: 2.5;
+  --ft-filter: opacity(0.6) grayscale(80%);
+}
+.ft-fish.is-check.is-wrong {
+  /* Wrong selection! error red tint */
+  --ft-stroke: #FF0054;
+  --ft-sw: 5;
+  --ft-filter: drop-shadow(0 0 8px #FF0054);
+}
+.ft-fish.is-check:not(.is-hit):not(.is-missed):not(.is-wrong) {
+  /* Unselected neutral */
+  --ft-filter: brightness(0.9) grayscale(20%);
 }
 
 .ft-fish { cursor: pointer; }
-.ft-fish__body { fill: #7fb6dd; stroke: #4a7ea6; stroke-width: 2; }
-.ft-fish__tail { fill: #a9cfeb; }
-.ft-fish__eye { fill: #14263a; }
-.ft-fish.is-target .ft-fish__body { fill: #38bdf8; stroke: #0ea5e9; }
-.ft-fish.is-target::after { content: ""; }
+.ft-fish.is-static { transition: transform .5s ease; }
+.ft-fish__pose { filter: var(--ft-filter); transition: filter .3s ease; }
+.ft-fish.is-picked .ft-fish__pose { animation: ft-click-bounce .35s ease-out; }
 
-.ft-fish.is-glow .ft-fish__body { fill: #fbbf24; stroke: #f59e0b; }
-.ft-fish.is-picked .ft-fish__body { stroke: #5b5bf0; stroke-width: 4; }
-.ft-fish.is-hit .ft-fish__body { fill: #22c55e; stroke: #16a34a; }
-.ft-fish.is-wrong .ft-fish__body { fill: #ef4444; stroke: #b91c1c; }
+.ft-fin-fill {
+  fill: var(--ft-fin);
+  stroke: var(--ft-stroke);
+  stroke-width: var(--ft-sw);
+  transition: fill .3s ease, stroke .3s ease, stroke-width .3s ease;
+}
+.ft-body-fill {
+  fill: var(--ft-body);
+  stroke: var(--ft-stroke);
+  stroke-width: var(--ft-sw);
+  transition: fill .3s ease, stroke .3s ease, stroke-width .3s ease;
+}
+.ft-stripe-line {
+  fill: none;
+  stroke: var(--ft-stripe);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transition: stroke .3s ease;
+}
+.ft-mouth {
+  fill: none;
+  stroke: var(--ft-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke .3s ease;
+}
+.ft-eye-white {
+  fill: #FFFFFF;
+  stroke: var(--ft-stroke);
+  stroke-width: 1.5;
+  transition: stroke .3s ease;
+}
+.ft-pupil { fill: #023047; }
+.ft-xline { stroke: var(--ft-stroke); stroke-width: 3; transition: stroke .3s ease; }
+.ft-eye-x { display: none; }
+.ft-fish.is-x .ft-eye-x { display: inline; }
+.ft-fish.is-x .ft-eye-normal { display: none; }
+
+/* شنا — همان keyframes و transform-originهای SunfishSVG.tsx */
+.ft-tail {
+  transform-box: view-box;
+  transform-origin: 25px 50px;
+  animation: ft-swim-tail .8s infinite ease-in-out;
+}
+.ft-fin-top {
+  transform-box: view-box;
+  transform-origin: 52px 30px;
+  animation: ft-swim-fin-top .8s infinite ease-in-out;
+}
+.ft-fin-bottom {
+  transform-box: view-box;
+  transform-origin: 55px 70px;
+  animation: ft-swim-fin-bottom .8s infinite ease-in-out;
+}
+.ft-body-g {
+  transform-box: view-box;
+  transform-origin: 55px 50px;
+  animation: ft-swim-body .8s infinite ease-in-out;
+}
+@keyframes ft-swim-tail {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.4); }
+}
+@keyframes ft-swim-fin-top {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes ft-swim-fin-bottom {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes ft-swim-body {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(0.96) scaleX(0.98); }
+}
+@keyframes ft-click-bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.18); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- دکمهٔ چرخ‌دندهٔ تنظیمات (lucide Settings → SVG درون‌خطی) ---------- */
+.ft-open-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ft-open-actions .play-open__btn { margin-top: 0; }
+.ft-gear {
+  appearance: none;
+  font-family: inherit;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.ft-gear svg { width: 20px; height: 20px; display: block; }
+
+/* ---------- گفت‌وگوی تنظیمات — هم‌ارز Dialog منبع (کارت ساده مرکزچین) ---------- */
+.ft-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(11, 13, 22, .38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  direction: rtl;
+}
+.ft-dialog-backdrop[hidden] { display: none; }
+.ft-dialog-card {
+  width: min(92vw, 360px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lift);
+  padding: 22px 20px 18px;
+  color: var(--text);
+}
+.ft-dialog-title {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.ft-dialog-label {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .04em;
+  margin: 0 0 6px;
+}
+.ft-dialog-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.ft-dialog-input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.ft-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ft-dialog-actions .ghost-btn { min-height: 44px; padding: 8px 18px; font-size: .8125rem; }
+.ft-dialog-save {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: .8125rem;
+  border-radius: 14px;
+}
 
 /* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
 :root[data-sd-theme="dark"] {
@@ -82,3 +424,12 @@
   --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
 }
 html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-deco-fish, .ft-tail, .ft-fin-top, .ft-fin-bottom, .ft-body-g,
+  .ft-announce.is-in, .ft-announce.is-out, .ft-popup.is-run,
+  .ft-fish.is-picked .ft-fish__pose {
+    animation: none;
+  }
+  .ft-dimmer { transition: none; }
+}

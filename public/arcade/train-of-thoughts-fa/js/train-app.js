@@ -6,7 +6,13 @@
      پایان طبیعی و ثبت نتیجه از پل استاندارد. هیچ شمارندهٔ فشار و هیچ تایمر شمارش
      معکوس نیست؛ کلیدها همیشه در دست کودک‌اند (جز وقتی قطار روی کلید است — عین منبع).
      صدا عین منبع با سنتز WebAudio (بوق قطار در آغاز، صد سکه برای رسیدن درست،
-     بوق خطا) — صفر بایت از سرور؛ کلید قطع صدا روی نوار وضعیت. */
+     بوق خطا) — صفر بایت از سرور؛ کلید قطع صدا روی نوار وضعیت.
+
+     ریمیک افقی (موج بعد از ۱.۲۷.۱۶۳): صفحهٔ بازی افقیمحور شد — هندسهٔ LAYOUT و
+     تمام مکانیک هسته دست‌نخورده مانده و فقط اعداد نمایش درشت‌تر شده‌اند:
+     ریل پهن‌تر، ایستگاه و کلید و قطار بزرگ‌تر، دایرهٔ لمس کلید از ۵۶ به ۸۸،
+     حلقهٔ رنگی kind زیر هر ایستگاه، پردهٔ چرخش در حالت عمودی و تلاش برای
+     قفل افقی روی لمس «شروع» (اختیاری و هرگز بازی را نمی‌شکند). */
 
   var C = window.TrainCore;
 
@@ -144,6 +150,111 @@
     byId('panel-summary').hidden = name !== 'summary';
   }
 
+  /* ---------- ریمیک افقی — پردهٔ حالت عمودی و قفل افقی ----------
+
+     پردهٔ چرخش فقط در حالت عمودی و تا بی‌اعتبارشدن این نشست دیده می‌شود؛
+     پس‌زمینه‌اش به لمس عبوری است (pointer-events: none) و فقط دکمهٔ
+     «ادامه در حالت عمودی» رویداد می‌گیرد — بازی زیر پرده هم قابل بازی است
+     و اثبات‌های رؤیت‌پذیری DOM بازی زیر هیچ شرایطی نمی‌شکنند.
+     بی‌اعتبارکردن در storage نشست (sessionStorage) نگه داشته می‌شود. */
+
+  var ROTATE_DISMISS_KEY = 'rotate-overlay-dismissed';
+
+  function readRotateDismissed() {
+    try {
+      return window.sessionStorage.getItem(NS + ROTATE_DISMISS_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function dismissRotateOverlay() {
+    try {
+      window.sessionStorage.setItem(NS + ROTATE_DISMISS_KEY, '1');
+    } catch (e) {
+      /* نگه‌داری وضعیت بی‌اعتباری اختیاری است؛ پرده در همین نشست پنهان می‌ماند */
+      state.rotateDismissed = true;
+    }
+    var overlay = byId('tr-rotate-overlay');
+    if (overlay) {
+      overlay.hidden = true;
+    }
+  }
+
+  function isPortraitNow() {
+    try {
+      if (window.matchMedia) {
+        return window.matchMedia('(orientation: portrait)').matches;
+      }
+    } catch (e) {
+      /* افتادن به سنجهٔ ابعاد پنجره */
+    }
+    return window.innerHeight > window.innerWidth;
+  }
+
+  function refreshRotateOverlay() {
+    var overlay = byId('tr-rotate-overlay');
+    if (!overlay) {
+      return;
+    }
+    var dismissed = readRotateDismissed() || state.rotateDismissed === true;
+    overlay.hidden = !(isPortraitNow() && !dismissed);
+  }
+
+  function watchOrientation() {
+    refreshRotateOverlay();
+    var dismiss = byId('tr-rotate-dismiss');
+    if (dismiss) {
+      dismiss.addEventListener('click', dismissRotateOverlay);
+    }
+    window.addEventListener('resize', refreshRotateOverlay);
+    window.addEventListener('orientationchange', refreshRotateOverlay);
+    try {
+      var mq = window.matchMedia('(orientation: portrait)');
+      if (mq && typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', refreshRotateOverlay);
+      } else if (mq && typeof mq.addListener === 'function') {
+        mq.addListener(refreshRotateOverlay);
+      }
+    } catch (e) {
+      /* شنودگر رسانه اختیاری است */
+    }
+  }
+
+  /* قفل افقی روی لمس «شروع» — فقط با ژست کاربر، گذری و بی‌خطر:
+     تمام‌صفحه و سپس قفل چرخش landscape؛ هر دو وعده با catch بسته می‌شوند
+     تا هیچ خطای مدیریت‌نشده‌ای حتی در مرورگرهای بدون پشتیبانی رخ ندهد. */
+  function requestLandscapeLock() {
+    try {
+      var el = document.documentElement;
+      if (typeof el.requestFullscreen !== 'function') {
+        return;
+      }
+      var full = el.requestFullscreen({ navigationUI: 'hide' });
+      if (full && typeof full.then === 'function') {
+        full.then(function () {
+          try {
+            var so = window.screen && window.screen.orientation;
+            if (so && typeof so.lock === 'function') {
+              var locked = so.lock('landscape');
+              if (locked && typeof locked.catch === 'function') {
+                locked.catch(function () {
+                  /* قفل چرخش پشتیبانی نمی‌شود؛ بازی در همان جهت ادامه می‌یابد */
+                });
+              }
+            }
+          } catch (e2) {
+            /* قفل چرخش اختیاری است */
+          }
+        }).catch(function () {
+          /* تمام‌صفحه رد شد؛ بازی در همان حالت ادامه می‌یابد */
+        });
+      }
+    } catch (e) {
+      /* تمام‌صفحه اختیاری است */
+    }
+  }
+
   /* ---------- ساخت صحنهٔ SVG ---------- */
 
   function railExit(g) {
@@ -172,32 +283,37 @@
     var g;
     var exit;
 
-    /* انبار تولد — اسپرایت شروع منبع */
+    /* انبار تولد — اسپرایت شروع منبع؛ در ریمیک افقی درشت‌تر (۶۰×۵۲ ← ۹۲×۸۰) */
     board.appendChild(svgEl('image', {
-      x: L.depot.x - 30, y: L.depot.y - 26, width: 60, height: 52,
+      x: L.depot.x - 46, y: L.depot.y - 40, width: 92, height: 80,
       href: 'img/start.png', 'class': 'tr-depot-img'
     }));
 
-    /* بستر ریل — بافت ریل منبع؛ عمودی به‌طول واقعی، افقی با چرخش ۹۰ درجه */
+    /* بستر ریل — بافت ریل منبع؛ عمودی به‌طول واقعی، افقی با چرخش ۹۰ درجه.
+       طول ریل از LAYOUT می‌آید و فریز است؛ فقط ضخامت بافت از ۳۰ به ۳۸ درشت‌تر شده */
     for (i = 0; i < L.rails.length; i++) {
       g = L.rails[i];
       exit = railExit(g);
       if (g.dir === 0) {
         var cx = g.x + g.len / 2;
         board.appendChild(svgEl('image', {
-          x: cx - g.len / 2, y: g.y - 15, width: g.len, height: 30,
+          x: cx - g.len / 2, y: g.y - 19, width: g.len, height: 38,
           transform: 'rotate(90 ' + cx + ' ' + g.y + ')',
           href: 'img/rail.png', 'class': 'tr-rail-img'
         }));
       } else {
         board.appendChild(svgEl('image', {
-          x: g.x - 15, y: Math.min(g.y, exit.y), width: 30, height: g.len,
+          x: g.x - 19, y: Math.min(g.y, exit.y), width: 38, height: g.len,
           href: 'img/rail.png', 'class': 'tr-rail-img'
         }));
       }
     }
 
-    /* ایستگاه‌ها — خانه‌های منبع؛ برچسب ارقام فارسی رویشان برای تطبیق بیابه‌بیاب */
+    /* ایستگاه‌ها — خانه‌های منبع درشت‌تر (۱۰۰×۱۰۰ ← ۱۴۸×۱۴۸)؛ برچسب ارقام فارسی
+       با فونت ۳۰ و هالهٔ سفید ضخیم‌تر برای خوانایی روی عکس، و حلقهٔ رنگی kind زیر
+       پایهٔ هر خانه (سکوی هم‌رنگ) تا رنگ ایستگاه از دور هم دیده شود — فقط نما،
+       مختصات LAYOUT فریز است و قاب اسپرایت با گیرهٔ ساده داخل viewBox نگه داشته
+       می‌شود تا ایستگاه لبهٔ راست نقشه (x=۱۰۶۵) بیرون نزند. */
     var st;
     for (i = 0; i < L.stations.length; i++) {
       st = L.stations[i];
@@ -205,20 +321,26 @@
         continue;
       }
       var sg = svgEl('g', { 'class': 'tr-station tr-st-k' + st.kind });
+      sg.appendChild(svgEl('ellipse', {
+        cx: st.x, cy: st.y + 64, rx: 46, ry: 13, 'class': 'tr-station-ring'
+      }));
+      var sx = Math.min(Math.max(st.x - 74, 2), L.width - 150);
+      var sy = Math.min(Math.max(st.y - 78, 2), L.height - 150);
       sg.appendChild(svgEl('image', {
-        x: st.x - 8, y: st.y - 50, width: 100, height: 100,
+        x: sx, y: sy, width: 148, height: 148,
         href: 'img/Stations/station' + st.kind + '.png', 'class': 'tr-station-img'
       }));
       var label = svgEl('text', {
-        x: st.x + 42, y: st.y + 8, 'text-anchor': 'middle',
-        'font-size': 20, 'class': 'tr-station-num'
+        x: sx + 74, y: st.y + 12, 'text-anchor': 'middle',
+        'font-size': 30, 'class': 'tr-station-num'
       });
       label.textContent = faNum(st.kind);
       sg.appendChild(label);
       board.appendChild(sg);
     }
 
-    /* کلیدها — اسپرایت منبع (۴ خاموش/۵ روشن) + لمسِ بزرگ + پیکان وضعیت */
+    /* کلیدها — اسپرایت منبع (۴ خاموش/۵ روشن) درشت‌تر (۵۴ ← ۸۴) + لمسِ بزرگ‌تر
+       (شعاع ۵۶ ← ۸۸) + پیکان وضعیت با مقیاس ۱.۵ برابر */
     var sw;
     for (i = 0; i < L.switches.length; i++) {
       sw = L.switches[i];
@@ -230,13 +352,13 @@
         role: 'button',
         'aria-label': 'کلید راه‌آهن شمارهٔ ' + faNum(i + 1)
       });
-      wg.appendChild(svgEl('circle', { r: 56, 'class': 'tr-sw-hit' }));
+      wg.appendChild(svgEl('circle', { r: 88, 'class': 'tr-sw-hit' }));
       wg.appendChild(svgEl('image', {
-        x: -27, y: -27, width: 54, height: 54,
+        x: -42, y: -42, width: 84, height: 84,
         href: state.session.switches[i].state ? 'img/switch5.png' : 'img/switch4.png',
         'class': 'tr-sw-img'
       }));
-      wg.appendChild(svgEl('polygon', { points: '13,0 -8,9 -8,-9', 'class': 'tr-arrow' }));
+      wg.appendChild(svgEl('polygon', { points: '19.5,0 -12,13.5 -12,-13.5', 'class': 'tr-arrow' }));
       board.appendChild(wg);
     }
 
@@ -273,23 +395,25 @@
     if (sprite.getAttribute('href') !== href) {
       sprite.setAttribute('href', href);
     }
+    /* اسپرایت قطار در ریمیک افقی درشت‌تر: افقی ۴۰×۳۶ ← ۵۸×۵۲، عمودی ۲۶×۵۲ ← ۳۸×۷۶؛
+       منطق انتخاب تصویر (trainSide_/trainUp_/train_) عین قبل است */
     if (pos.dir === 0) {
-      sprite.setAttribute('x', -20);
-      sprite.setAttribute('y', -18);
-      sprite.setAttribute('width', 40);
-      sprite.setAttribute('height', 36);
-    } else {
-      sprite.setAttribute('x', -13);
+      sprite.setAttribute('x', -29);
       sprite.setAttribute('y', -26);
-      sprite.setAttribute('width', 26);
+      sprite.setAttribute('width', 58);
       sprite.setAttribute('height', 52);
+    } else {
+      sprite.setAttribute('x', -19);
+      sprite.setAttribute('y', -38);
+      sprite.setAttribute('width', 38);
+      sprite.setAttribute('height', 76);
     }
   }
 
   function pulseAt(x, y, good) {
     var board = byId('tr-board');
     var ring = svgEl('circle', {
-      cx: x, cy: y, r: 26,
+      cx: x, cy: y, r: 34,
       'class': 'tr-pulse ' + (good ? 'is-good' : 'is-bad')
     });
     board.appendChild(ring);
@@ -584,8 +708,10 @@
   function init() {
     renderBest();
     renderMenu();
+    watchOrientation();
 
     byId('start-btn').addEventListener('click', function () {
+      requestLandscapeLock();
       window.ArcadeBridge && window.ArcadeBridge.begin();
       startGame();
     });

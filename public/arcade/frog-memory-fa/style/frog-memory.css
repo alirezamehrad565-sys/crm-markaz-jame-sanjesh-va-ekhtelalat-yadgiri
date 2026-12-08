@@ -1,4 +1,45 @@
+/* frog-memory.css — پرش قورباغه (arcade/frog-memory-fa)
+   پورت وفادار از ظاهر GameComponent.tsx بازی Frog Memory Leap
+   (FreeFocusGames @ 4b413da — AGPL-3.0) با اقتباس کد به‌ازای اجازهٔ کارفرما:
+   قرص وضعیت فاز (کهربایی/سبز/سرخابی)، بنر سفید مرحله و بنر سبز نوبت با سایهٔ افست جوهری
+   (rounded-2xl border-2 border-slate-600/70 shadow 4px 4px 0 rgba(60,70,86,.18))،
+   نقطه‌های دمو، پاپ‌آپ امتیاز، نوار پیشرفت دمو، نیلوفرهای لمسی، پس‌زمینهٔ برکهٔ #d6eef0.
+   جابه‌جایی‌های framer-motion منبع با کلید‌فریم CSS هم‌ارز شده است.
+   مستند: docs/provenance/frog-memory-fa-source.md
 
+   فرمان کارفرما: صفحه مثل اصلش روشن می‌ماند، حتی در embed تیره (?theme=dark).
+   هیچ تم تیره‌ای برای این صفحه تعریف نمی‌شود؛ تمام رنگ‌ها روشن و پین‌شده‌اند. */
+
+/* ---------- پین روشنِ همیشه‌گانه ----------
+   دو انتخابگر با خاصیت بالاتر از توکن‌های پوسته (الگوی موج ۱۶۰/۱۶۲ — counting-boxes.css):
+   · html:root (0,1,1) از :root پوسته (0,1,0) بالاتر است.
+   · html[data-sd-theme="dark"]:root (0,2,1) از بلوک تیرهٔ embed پوسته (0,1,1) بالاتر است. */
+html:root,
+html[data-sd-theme="dark"]:root {
+  --bg: #f4f5fb;
+  --surface: #fff;
+  --surface-2: #eef0f8;
+  --text: #1b1d2a;
+  --muted: #6b6f85;
+  --border: #e1e3ef;
+  --accent: #5b5bf0;
+  --accent-soft: #e7e7fd;
+  color-scheme: light;
+}
+
+html:root body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  touch-action: manipulation;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- چیدمان کلی ---------- */
 .wrap {
   min-height: 100vh;
   min-height: 100dvh;
@@ -6,7 +47,25 @@
   flex-direction: column;
   align-items: center;
   padding: 12px;
-  gap: 10px;
+  gap: 8px;
+}
+
+.fg-top,
+.fg-bottom {
+  width: min(96vw, 640px);
+}
+
+.fg-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fg-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .head { text-align: center; }
@@ -15,7 +74,9 @@
 
 .hud {
   display: flex;
+  align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
   font-size: 12.5px;
@@ -44,51 +105,293 @@
   cursor: pointer;
 }
 
-.fg-top, .fg-bottom { width: min(96vw, 560px); }
-.fg-top { display: flex; flex-direction: column; align-items: center; }
-.fg-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .fg-controls { display: flex; gap: 10px; }
 
+/* ---------- قرص وضعیت فاز — لحن عین منبع ---------- */
+.fg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fg-pill__icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.fg-pill__icon svg,
+.fg-how__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.fg-pill > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* idle: bg-slate-100 text-slate-700 */
+.fg-pill.is-idle { background: #f1f5f9; color: #334155; }
+/* watching: bg-amber-100 text-amber-800 */
+.fg-pill.is-watching { background: #fef3c7; color: #92400e; }
+/* playing / success: bg-emerald-100 text-emerald-800 */
+.fg-pill.is-playing { background: #d1fae5; color: #065f46; }
+/* fail: bg-rose-100 text-rose-800 */
+.fg-pill.is-fail { background: #ffe4e6; color: #9f1239; }
+
+/* ---------- تختهٔ برکه — aspect ۳/۴ در موبایل، ۴/۳ در دسکتاپ (md) ---------- */
 .fg-stage {
   width: min(92vw, 480px);
   flex: 1;
   align-self: center;
+  display: flex;
 }
 
 #fg-svg {
+  position: relative;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  background: #eaf3f8;
+  aspect-ratio: 3 / 4;
+  background: #d6eef0;
   border-radius: 26px;
+  overflow: hidden;
 }
 
-.fg-water { fill: #dbe7f0; }
-
-.fg-pad { cursor: default; }
-#fg-svg.is-playing .fg-pad { cursor: pointer; }
-.fg-pad.is-ok ellipse { stroke: #22c55e; stroke-width: 1.6; fill: #86efac; }
-.fg-pad.is-bad ellipse { stroke: #ef4444; stroke-width: 1.8; fill: #fecaca; }
-
-.fg-frog { transition: opacity 200ms ease; }
-.fg-frog.is-cue { opacity: 1; }
-.fg-frog.is-pop { animation: fg-pop 320ms ease-out; }
-
-@keyframes fg-pop {
-  0% { transform: scale(.55); }
-  70% { transform: scale(1.12); }
-  100% { transform: scale(1); }
+@media (min-width: 768px) {
+  .fg-stage { width: min(92vw, 640px); }
+  #fg-svg { aspect-ratio: 4 / 3; }
 }
 
+#fg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* نیلوفرهای لمسی — همان دکمه‌های نامرئی منبع روی جای‌گیری درصدی ALL_POSITIONS */
+.fg-pad {
+  position: absolute;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.fg-pad:disabled { cursor: default; }
+
+.fg-pad:focus-visible {
+  outline: 2px solid rgba(100, 116, 139, .6);
+  outline-offset: 2px;
+}
+
+/* ---------- بنر مرحله / نوبت ---------- */
+.fg-banner-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.fg-banner__text {
+  display: inline-block;
+  white-space: nowrap;
+  border-radius: 16px;
+  border: 2px solid rgba(71, 85, 105, .7);
+  padding: 8px 20px;
+  font-size: 24px;
+  font-weight: 900;
+  color: #334155;
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 4px 4px 0 rgba(60, 70, 86, 0.18);
+  animation: fg-banner-in .4s ease both;
+}
+
+/* your-turn banner: bg-emerald-50/95 text-emerald-700 */
+.fg-banner-layer.is-turn .fg-banner__text {
+  background: rgba(236, 253, 245, .95);
+  color: #047857;
+}
+
+.fg-banner-layer.is-out .fg-banner__text {
+  animation: fg-banner-out .32s ease both;
+}
+
+@keyframes fg-banner-in {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fg-banner-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.2); }
+}
+
+/* ---------- پاپ‌آپ امتیاز ---------- */
+.fg-pop {
+  position: absolute;
+  top: 33%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  pointer-events: none;
+}
+
+.fg-pop__text {
+  display: inline-block;
+  font-size: 36px;
+  font-weight: 900;
+  color: #059669;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+  animation: fg-pop-up 1.2s ease-out forwards;
+}
+
+@keyframes fg-pop-up {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-60px) scale(1.5); }
+}
+
+/* ---------- نقطه‌های مسیر دمو ---------- */
+.fg-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: 16px;
+}
+
+.fg-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  transition: background-color .3s, border-color .3s;
+}
+
+.fg-dots.is-watch .fg-dot.is-done { background: #fcd34d; border-color: #f59e0b; }
+.fg-dots.is-play .fg-dot.is-done { background: #6ee7b7; border-color: #10b981; }
+
+@media (min-width: 768px) {
+  .fg-dot { width: 14px; height: 14px; }
+}
+
+.fg-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #71717a;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .fg-hint { font-size: 14px; }
+}
+
+/* ---------- نوار پیشرفت دمو ---------- */
+.fg-bar {
+  width: min(92vw, 480px);
+  height: 4px;
+  background: #e4e4e7;
+  overflow: hidden;
+  border-radius: 999px;
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .fg-bar { width: min(92vw, 640px); }
+}
+
+.fg-bar__fill {
+  height: 100%;
+  width: 0;
+  background: #fcd34d;
+  border-radius: 999px;
+}
+
+/* ---------- راهنمای سه‌گامی صفحهٔ آغاز — هم‌ارز کارت how-to منبع ---------- */
+.fg-how {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.fg-how li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fg-how__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.fg-how__icon.is-amber { background: #fef3c7; color: #b45309; }
+.fg-how__icon.is-violet { background: #ede9fe; color: #6d28d9; }
+.fg-how__icon.is-emerald { background: #d1fae5; color: #047857; }
+
+/* نبض دکمهٔ شروع — هم‌ارز حرکت تکرارشوندهٔ منبع (motion scale [1, 1.04, 1] در ۲s)؛
+   به‌جای scale با حلقهٔ سایهٔ گسترش‌یابنده وارهیده می‌شود تا کادر دکمه — و کلیک پایدارِ
+   اسکریپت QA روی [id$="-start"] — هرگز ناپایدار نشود (حرکت روی سایه است، نه هندسه).
+   هندسهٔ دکمه دقیقاً منبع است: h-14 px-10 text-xl rounded-full shadow-md. */
+#fg-start {
+  min-height: 56px;
+  padding: 0 40px;
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 999px;
+  animation: fg-pulse 2s ease-in-out infinite;
+}
+
+@keyframes fg-pulse {
+  0%, 100% {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1), 0 0 0 0 rgba(91, 91, 240, .30);
+  }
+  50% {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1), 0 0 0 9px rgba(91, 91, 240, 0);
+  }
+}
+
+/* ---------- موبایل و صفحه‌های کوتاه ---------- */
+@media (max-height: 600px) {
+  .intro { display: none; }
+  .title { font-size: 14px; }
+}
+
+/* ---------- کم‌حرکتی ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .fg-frog { transition: none; }
-  .fg-frog.is-pop { animation: none; }
+  #fg-start { animation: none; }
+  .fg-banner__text,
+  .fg-banner-layer.is-out .fg-banner__text,
+  .fg-pop__text { animation: none; }
+  .fg-dot { transition: none; }
 }
-
-/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
-:root[data-sd-theme="dark"] {
-  --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
-  --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
-}
-html[data-sd-theme="dark"] body { background: var(--bg); color: var(--text); }

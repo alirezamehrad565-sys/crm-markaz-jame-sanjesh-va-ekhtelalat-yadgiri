@@ -1,7 +1,12 @@
 /* قطار افکار — لایهٔ نمایش نقشه؛ همهٔ رنگ‌ها از توکن‌های پوستهٔ مشترک (sd-shell.css) می‌آیند
    و سبک‌های پایهٔ panel/btn/chip/open از پوسته تأمین می‌شوند؛ اینجا فقط هندسهٔ نقشهٔ
    راه‌آهن، رنگ ایستگاه‌ها، چرخش پیکان کلیدها و دیده‌شدن لایه‌ها است.
-   ترتیب بارگذاری: این فایل اول، پوستهٔ مشترک آخر. */
+   ترتیب بارگذاری: این فایل اول، پوستهٔ مشترک آخر.
+
+   ریمیک افقی: تخته در حالت افقی تا min(96vw, 160vh) باز می‌شود (نسب ۱۱۶۰/۶۴۰ ≈ ۱٫۸۱)،
+   دکمه‌ها و HUD برای دست کودک درشت‌تر شده‌اند، حلقهٔ رنگی kind زیر ایستگاه‌ها اضافه شده
+   و پردهٔ چرخش حالت عمودی با لمسِ عبوری به بازی اضافه شده است. قاعدهٔ [hidden] برنده
+   و شنود prefers-reduced-motion دست‌نخورده مانده‌اند. */
 
 * {
   box-sizing: border-box;
@@ -86,12 +91,13 @@ body {
 .tr-finish {
   background: none;
   border: none;
-  padding: 8px 10px;
+  padding: 10px 14px;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--muted);
   cursor: pointer;
   border-radius: 10px;
+  min-height: 48px;
 }
 
 .tr-finish:hover {
@@ -106,7 +112,11 @@ body {
 }
 
 #tr-board {
-  width: min(92vmin, 560px);
+  /* ریمیک افقی — پایه (حالت عمودی پس از بی‌اعتبارکردن پرده): min(94vw, 560px)؛
+     حالت افقی در قاعدهٔ رسانهٔ orientation: landscape تا min(96vw, 160vh) باز می‌شود.
+     flex-shrink صفر تا عرض min() واقعی بر قرار بماند و آیتم flex آن را نجوراند. */
+  width: min(94vw, 560px);
+  flex-shrink: 0;
   height: auto;
   touch-action: manipulation;
   user-select: none;
@@ -114,6 +124,49 @@ body {
   background: url(../img/backbround.jpg) center / cover no-repeat;
   border-radius: 18px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* حالت عمودی: لبه‌های پنل برای عرض min(94vw, 560px) باز می‌شود تا تخته
+   به‌جای لهیده‌شدن در کارت، تا عرض اعلام‌شده باز شود؛ سرریز جزئی (چند پیکسل)
+   در فاصلهٔ بدنه جذب می‌شود و در RTL وسط‌چین متقارن می‌ماند. */
+@media (orientation: portrait) {
+  .tr-board-wrap {
+    margin-inline: -20px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 420px) {
+  .tr-board-wrap {
+    margin-inline: -14px;
+  }
+}
+
+@media (orientation: landscape) {
+  #tr-board {
+    width: min(96vw, 160vh);
+  }
+
+  /* در حالت افقی قاب و بدنه جمع‌وجورتر می‌شود تا کل نقشه بدون پیمایش جا شود */
+  body {
+    padding: 10px 14px 28px;
+  }
+
+  .container {
+    max-width: min(90vw, 720px);
+  }
+
+  .panel {
+    padding: 14px;
+    margin-top: 10px;
+  }
+
+  .tr-status {
+    margin-bottom: 6px;
+  }
+
+  .tr-board-wrap {
+    margin: 6px auto 2px;
+  }
 }
 
 /* ریل — بافت ریل واقعی منبع؛ سایهٔ بسیار ملایم برای جدایی از پس‌زمینه */
@@ -125,25 +178,48 @@ body {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
 }
 
-/* ایستگاه‌ها — خانه‌های منبع؛ برچسب رقم فارسی با هالهٔ تیره برای خوانایی روی عکس.
-   رنگ kind دیگر بار رنگ نیست — خود اسپرایت رنگ ایستگاه را حمل می‌کند (عین منبع). */
+/* ایستگاه‌ها — خانه‌های منبع درشت‌تر؛ برچسب رقم فارسی با هالهٔ سفید ضخیم (۷ واحد)
+   روی متن تیره برای خوانایی روی اسپرایت رنگی، و حلقهٔ kind رنگی زیر پایهٔ هر خانه —
+   رنگ هر حلقه از رنگ غالب اسپرایت همان ایستگاه برداشته شده است (نمایشی، بی‌اثر بر مکانیک). */
 .tr-station-img {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
 }
 
+.tr-station-ring {
+  fill: none;
+  stroke-width: 6;
+  opacity: 0.85;
+}
+
+.tr-st-k1 .tr-station-ring { stroke: #2e6fe0; }
+
+.tr-st-k2 .tr-station-ring { stroke: #a05aa0; }
+
+.tr-st-k3 .tr-station-ring { stroke: #d8b23a; }
+
+.tr-st-k4 .tr-station-ring { stroke: #1f9e4f; }
+
+.tr-st-k5 .tr-station-ring { stroke: #29b6d8; }
+
+.tr-st-k6 .tr-station-ring { stroke: #8a90a8; }
+
+.tr-st-k7 .tr-station-ring { stroke: #c0392b; }
+
 .tr-station-num {
   font-weight: 800;
-  fill: #ffffff;
+  fill: #23233a;
   paint-order: stroke;
-  stroke: rgba(0, 0, 0, 0.75);
-  stroke-width: 5px;
+  stroke: #ffffff;
+  stroke-width: 7px;
   stroke-linejoin: round;
 }
 
-/* کلیدها: اسپرایت منبع (۴ خاموش / ۵ روشن) + پیکانِ چرخان وضعیت.
-   دایرهٔ لمس شعاع ۵۶ واحد دارد؛ روی تختهٔ کامل (۵۶۰ پیکسل) قطر لمس حدود ۵۴ پیکسل است
-   و از آستانهٔ ۴۴ پیکسل بزرگ‌تر است؛ در نمایشگرهای بسیار باریک با کوچک‌شدن تخته کاهش
-   می‌یابد اما گره‌ها همچنان هم‌پوشانی لمسی دارند و خطای لمس ندارند. */
+/* کلیدها: اسپرایت منبع (۴ خاموش / ۵ روشن) درشت‌تر + پیکانِ چرخان وضعیت.
+   دایرهٔ لمس شعاع ۸۸ واحد دارد (ریمیک افقی؛ پیش‌تر ۵۶)؛ روی تختهٔ افقی کامل
+   (حدود ۶۲۴ پیکسل در قاب ۸۴۴×۳۹۰) قطر لمس حدود ۹۵ پیکسل و در حالت عمودی
+   (تختهٔ ۳۶۶ پیکسلی) حدود ۵۶ پیکسل است — هر دو بالای آستانهٔ ۴۴ پیکسل.
+   گره‌های نزدیک هم‌پوشانی لمسی دارند اما گرهِ بالاتر در DOM رویداد را می‌گیرد
+   و خطای لمس رخ نمی‌دهد. */
 .tr-switch-g {
   cursor: pointer;
 }
@@ -191,7 +267,7 @@ body {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
 }
 
-/* منوی آغاز — عین منوهای منبع: دشواری و انتخاب شخصیت */
+/* منوی آغاز — عین منوهای منبع: دشواری و انتخاب شخصیت؛ در ریمیک افقی درشت‌تر */
 .tr-menu {
   margin: 14px auto 4px;
   max-width: 420px;
@@ -214,14 +290,14 @@ body {
 
 .tr-menu-btn {
   font: inherit;
-  font-size: 0.95rem;
-  padding: 9px 18px;
+  font-size: 1.125rem;
+  padding: 10px 26px;
   border-radius: 999px;
   border: 2px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  min-height: 44px;
+  min-height: 56px;
 }
 
 .tr-menu-btn.is-active {
@@ -277,12 +353,92 @@ body {
   text-align: right;
 }
 
+/* ---------- ریمیک افقی — دکمه‌ها و HUD درشت‌تر ----------
+   با شناسه می‌آیند تا از قواعد پوستهٔ مشترک (که بعد از این فایل بار می‌شود) قوی‌تر بمانند. */
+#start-btn {
+  min-height: 64px;
+  padding: 14px 44px;
+  font-size: 1.5rem;
+  border-radius: 18px;
+}
+
+#status-score {
+  font-size: 1.25rem;
+  padding: 6px 16px;
+}
+
+/* ---------- پردهٔ چرخش در حالت عمودی ----------
+   پس‌زمینه و کارت به لمس عبوری‌اند (pointer-events: none) و فقط دکمهٔ ادامه
+   رویداد می‌گیرد؛ بازی زیر پرده هم قابل بازی است و DOM بازی هرگز پنهان نمی‌شود.
+   نمایش فقط در رسانهٔ orientation: portrait رخ می‌دهد و صفت [hidden] (قاعدهٔ
+   برندهٔ بالا) همیشه بر همهٔ این قواعد غلبه دارد. */
+#tr-rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 16px;
+  background: rgba(10, 12, 22, 0.66);
+  pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  #tr-rotate-overlay {
+    display: flex;
+  }
+}
+
+.tr-rotate-card {
+  margin-top: 4vh;
+  max-width: min(88vw, 420px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  padding: 20px 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.tr-rotate-icon {
+  width: 84px;
+  height: 84px;
+  color: var(--accent);
+}
+
+.tr-rotate-text {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.tr-rotate-dismiss {
+  font: inherit;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 @media (max-width: 420px) {
   .panel {
     padding: 14px;
   }
 
   .tr-finish {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
   }
 }
