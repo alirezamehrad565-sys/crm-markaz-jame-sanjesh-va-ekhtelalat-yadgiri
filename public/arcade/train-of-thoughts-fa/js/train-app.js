@@ -352,7 +352,7 @@
         role: 'button',
         'aria-label': 'کلید راه‌آهن شمارهٔ ' + faNum(i + 1)
       });
-      wg.appendChild(svgEl('circle', { r: 88, 'class': 'tr-sw-hit' }));
+      wg.appendChild(svgEl('circle', { r: 64, 'class': 'tr-sw-hit' }));
       wg.appendChild(svgEl('image', {
         x: -42, y: -42, width: 84, height: 84,
         href: state.session.switches[i].state ? 'img/switch5.png' : 'img/switch4.png',

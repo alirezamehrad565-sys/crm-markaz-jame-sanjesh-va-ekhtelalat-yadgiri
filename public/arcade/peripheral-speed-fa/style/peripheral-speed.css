@@ -366,8 +366,8 @@
   font-family: inherit;
   position: relative;
   z-index: 70;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
@@ -378,7 +378,7 @@
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
 }
-.ps-gear svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.ps-gear svg { width: 18px; height: 18px; transition: transform .2s ease; }
 .ps-gear:hover svg { transform: rotate(45deg); }
 .ps-gear:active { transform: scale(.95); }
 
@@ -506,7 +506,8 @@
 .ps-tile__label { margin-top: 4px; font-size: 12px; color: var(--muted); }
 
 /* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
-:root[data-sd-theme="dark"] {
+html:root,
+html[data-sd-theme="dark"]:root {
   --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
   --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
 }

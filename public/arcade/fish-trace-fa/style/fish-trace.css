@@ -418,8 +418,9 @@
   border-radius: 14px;
 }
 
-/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
-:root[data-sd-theme="dark"] {
+/* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته حتی روی OS تیره (الگوی counting-boxes) */
+html:root,
+html[data-sd-theme="dark"]:root {
   --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
   --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
 }

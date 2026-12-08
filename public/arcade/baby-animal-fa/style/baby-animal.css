@@ -107,7 +107,8 @@
   font-weight: 600;
   border: 0;
   border-radius: 8px; /* rounded-md */
-  padding: 8px 16px;
+  padding: 10px 16px;
+  min-height: 44px; /* قاعدهٔ لمس مرکز — کمی بزرگ‌تر از مبدأ */
   cursor: pointer;
   line-height: 1.3;
 }
@@ -129,7 +130,7 @@
 
 .ba-btn--sm {
   font-size: 13px;
-  padding: 6px 12px;
+  padding: 10px 14px;
 }
 
 .ba-btn:disabled {
@@ -302,7 +303,7 @@
   gap: 8px; /* gap-2 */
 }
 
-.ba-diff-btn { min-width: 80px; } /* min-w-[80px] */
+.ba-diff-btn { min-width: 80px; min-height: 44px; } /* min-w-[80px] + قاعدهٔ لمس مرکز */
 
 .ba-diff-btn.is-active {
   background: #18181b;
@@ -430,7 +431,8 @@
 }
 
 /* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */
-:root[data-sd-theme="dark"] {
+html:root,
+html[data-sd-theme="dark"]:root {
   --bg: #f4f5fb; --surface: #fff; --surface-2: #eef0f8; --text: #1b1d2a; --muted: #6b6f85;
   --border: #e1e3ef; --accent: #5b5bf0; --accent-soft: #e7e7fd; color-scheme: light;
 }
