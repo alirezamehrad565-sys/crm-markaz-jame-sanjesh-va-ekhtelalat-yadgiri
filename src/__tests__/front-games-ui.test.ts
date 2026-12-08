@@ -219,8 +219,8 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     R = await import(REHACOM_SPEC);
   });
 
-  test('T1 — کاتالوگ ۵۴تایی هم‌ترتیب با types.ts، صفر retired و نقشهٔ میراث دقیقاً چهارکلیدی', async () => {
-    const EXPECTED_50 = [
+  test('T1 — کاتالوگ ۵۶تایی هم‌ترتیب با types.ts، صفر retired و نقشهٔ میراث دقیقاً چهارکلیدی', async () => {
+    const EXPECTED_56 = [
       /* هفت بازی زندهٔ قدیمی */
       'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa', 'train-of-thoughts-fa',
       /* ۴۰ تمرین باشگاه ذهن */
@@ -236,7 +236,7 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
       /* موج ۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه */
       'counting-boxes-fa', 'challenge-10-seconds-fa'
     ];
-    expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_50);
+    expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_56);
     /* قرارداد تک‌منبع با سرور — هم‌ترتیبی بایت‌به‌بایت با SESSION_ARCADE_GAMES (types.ts) */
     const { SESSION_ARCADE_GAMES } = await import('../domain/games/types');
     expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(SESSION_ARCADE_GAMES.map((g: { slug: string }) => g.slug));

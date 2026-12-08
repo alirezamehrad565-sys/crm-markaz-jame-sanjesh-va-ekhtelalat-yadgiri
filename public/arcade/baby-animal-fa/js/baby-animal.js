@@ -239,7 +239,6 @@
   function createInitialCards(numPairs) {
     var availableAnimals = ANIMALS.slice(0, Math.min(numPairs, ANIMALS.length));
     if (availableAnimals.length < numPairs) {
-      console.warn("Requested " + numPairs + " pairs, but only " + availableAnimals.length + " unique animals are defined. Using " + availableAnimals.length + " pairs.");
       numPairs = availableAnimals.length;
     }
     var pairedAnimals = availableAnimals.concat(availableAnimals);
@@ -528,7 +527,6 @@
     preloadImages(uniqueAnimalUrls())
       .then(function () {
         if (session.done || seq !== session.bootSeq) { return; }
-        console.log("Images loaded successfully");
         setupCards();
       })
       .catch(function (error) {

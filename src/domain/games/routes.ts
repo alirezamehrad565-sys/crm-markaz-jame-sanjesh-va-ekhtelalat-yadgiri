@@ -131,7 +131,17 @@ const SessionLinkCreateSchema = z.object({
     .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
 });
 
-type ZodIssueLike = { code: string; path: PropertyKey[]; message: string; origin?: string };
+type ZodIssueLike = { code: string; path: PropertyKey[]; message: string; origin?: string; maximum?: unknown; minimum?: unknown };
+
+/* ارقام فارسی برای پیام اعتبارسنجی — الگوی faNum گزارش؛ مقدار کران در پیام فارسی می‌آید */
+const FA_DIGITS_MSG = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+function faDigitsMsg(v: unknown): string {
+  return String(v).replace(/[0-9]/g, (d) => FA_DIGITS_MSG[Number(d)]);
+}
+function boundNumber(issue: ZodIssueLike, key: 'maximum' | 'minimum'): string | null {
+  const n = Number(issue[key]);
+  return Number.isFinite(n) ? faDigitsMsg(n) : null;
+}
 
 export function faZodIssueMessage(issue: ZodIssueLike): string {
   const leaf = issue.path.length ? String(issue.path[issue.path.length - 1]) : '';
@@ -151,7 +161,16 @@ export function faZodIssueMessage(issue: ZodIssueLike): string {
     }
     if (leaf === 'slot') return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
     if (leaf === 'order') return 'ترتیب فعالیت باید ۰ تا ۳ باشد';
-    return issue.message;
+    /* موج ۱.۲۷.۱۶۵ — پیام پیش‌فرض انگلیسی zod به فارسی: کران عددی/متن‌ای با رقم فارسی */
+    if (issue.origin === 'number') {
+      const bound = boundNumber(issue, issue.code === 'too_big' ? 'maximum' : 'minimum');
+      if (bound !== null) return issue.code === 'too_big' ? `مقدار باید حداکثر ${bound} باشد` : `مقدار باید دست‌کم ${bound} باشد`;
+    }
+    if (issue.origin === 'string') {
+      const bound = boundNumber(issue, issue.code === 'too_big' ? 'maximum' : 'minimum');
+      if (bound !== null) return issue.code === 'too_big' ? `متن باید حداکثر ${bound} نویسه باشد` : `متن باید دست‌کم ${bound} نویسه باشد`;
+    }
+    return 'مقدار خارج از محدودهٔ مجاز است';
   }
   if ((issue.code === 'invalid_union' || issue.code === 'invalid_value') && leaf === 'slot') {
     return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
@@ -178,7 +197,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
   const esc = (s: unknown): string =>
     String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const sessionRows = report.sessions.map((s) => {
-    const sum = (s.computed?.summary ?? {}) as { totals?: Record<string, number>; pct?: Record<string, number | null>; rt?: { median_rt?: number | null }; stage?: { title_fa?: string; stars?: number; passed?: boolean } };
+    const sum = (s.computed?.summary ?? {}) as { totals?: Record<string, number>; pct?: Record<string, number | null>; rt?: { median?: number | null }; stage?: { title_fa?: string; stars?: number; passed?: boolean } };
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
     const stageCell = st && typeof st.stars === 'number'

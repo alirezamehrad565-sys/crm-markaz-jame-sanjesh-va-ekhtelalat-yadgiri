@@ -24,7 +24,8 @@ export interface ProgressRow {
   created_at: string;
 }
 
-/** نقشهٔ سنجهٔ اصلی (§۴ موج — ۶ بازی قدیمی؛ ۴۰ تمرین sd و اسلاگ‌های ناشناخته/میراث → score_raw/higher). */
+/** نقشهٔ سنجهٔ اصلی (§۴ موج — ۶ بازی آغاز؛ سپس موج‌های ۱۴۵/۱۴۸/۱۶۲/۱۶۳/۱۶۴؛
+ *  دو شولتهٔ موج ۱۶۰ هم اکنون صریح‌اند با همان مقدار fallback؛ ۴۰ تمرین sd و اسلاگ‌های ناشناخته/میراث → score_raw/higher). */
 export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 'higher' }> = {
   'alertness-fa': { key: 'srt_median_ms', direction: 'lower' },
   'vigilance-fa': { key: 'vg_inhib_rate', direction: 'higher' },
@@ -39,6 +40,9 @@ export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 
   'fish-trace-fa': { key: 'ft_hits', direction: 'higher' },
   'frog-memory-fa': { key: 'fg_top_level', direction: 'higher' },
   'peripheral-speed-fa': { key: 'ps_both_correct', direction: 'higher' },
+  /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجهٔ اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
+  'schulte-table-fa': { key: 'score_raw', direction: 'higher' },
+  'rotating-schulte-fa': { key: 'score_raw', direction: 'higher' },
   /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
   'counting-boxes-fa': { key: 'cb_correct', direction: 'higher' },
   'challenge-10-seconds-fa': { key: 'c10_error_ms', direction: 'lower' }
@@ -49,7 +53,7 @@ export function primaryMetricOf(slug: string): { key: string; direction: 'lower'
   return PRIMARY_METRIC[slug] ?? { key: 'score_raw', direction: 'higher' };
 }
 
-/* نقشهٔ گروه REHACOM برای ۴۸ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
+/* نقشهٔ گروه REHACOM برای ۵۶ اسلاگ زنده = ستون group همان ردیف در ARCADE_GAMES (rehacom.js).
  * آزمون پاریتی با خواندن rehacom.js این جدول را به منبع یگانه می‌بندد (الگوی front-games-ui). */
 export const SLUG_GROUP: Record<string, string> = {
   'alertness-fa': 'attention',

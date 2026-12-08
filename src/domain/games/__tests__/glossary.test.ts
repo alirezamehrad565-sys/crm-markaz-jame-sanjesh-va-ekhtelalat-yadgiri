@@ -12,7 +12,7 @@ const TREND_KEYS = [
 ] as const;
 
 describe('واژه‌نامهٔ گزارش — TERM_FA', () => {
-  it('هر ۱۴ سنجهٔ روند (سنجهٔ اصلی تمرین‌ها) برچسب دارند', () => {
+  it('هر ۱۵ سنجهٔ روند (سنجهٔ اصلی تمرین‌ها) برچسب دارند', () => {
     expect(ARCADE_TREND_METRICS).toEqual(TREND_KEYS);
     for (const key of TREND_KEYS) {
       expect(TERM_FA[key], `برچسب برای ${key}`).toBeTruthy();

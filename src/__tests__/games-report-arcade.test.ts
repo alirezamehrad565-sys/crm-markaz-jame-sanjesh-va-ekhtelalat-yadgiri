@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  reportToCsv, arcadePerSlugSummary, arcadeTrendOf, arcadeHtmlSection, arcadeSlugNameFa,
+  reportToCsv, arcadePerSlugSummary, arcadeTrendOf, arcadeHtmlSection, arcadeSlugNameFa, arcadeLastMetricFa,
   arcadeTrendFa, arcadeTrendValueFa, ARCADE_CSV_HEADER, ARCADE_TREND_METRICS, type ChildGameReport, type ArcadeTrend
 } from '../domain/games/report';
 import { TERM_FA } from '../domain/games/glossary';
@@ -135,6 +135,31 @@ describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریا�
     for (const g of SESSION_ARCADE_GAMES) {
       expect(arcadeSlugNameFa(g.slug)).toBe(g.titleFa);
     }
+  });
+});
+
+describe('خط «آخرین سنجه» شش خانوادهٔ موج ۱۶۰/۱۶۲ — پین رفع باگ خطِ خالی (موج ۱.۲۷.۱۶۵)', () => {
+  /* پیش از این موج این شش بازی شاخه‌ای در arcadeLastMetricFa نداشتند و خطِ آخرین سنجهٔ
+     گزارش درمانگر برای پایان‌های موفق‌شان خالی می‌شد — آینهٔ arcade-lines.js اکنون کامل است. */
+  it('شاخه‌های st/rs/bm/ft/fg/ps هم‌واژه با metricPartsFa و با ارقام فارسی', () => {
+    const cases: Array<[string, unknown, string]> = [
+      ['schulte-table-fa', { st_wrong_taps: 0, passed: 1 }, 'جدول کامل شد، بی‌خطا'],
+      ['schulte-table-fa', { st_wrong_taps: 3, passed: 1 }, '۳ لمس نادرست'],
+      ['rotating-schulte-fa', { rs_wrong_taps: 2, passed: 1 }, '۲ لمس نادرست'],
+      ['baby-animal-fa', { bm_moves: 9, bm_pairs: 4, bm_level: 3, passed: 1 }, '۴ جفت در ۹ حرکت'],
+      ['fish-trace-fa', { ft_hits: 12, ft_wrong: 1, ft_missed: 2, ft_rounds: 3, ft_level: 7, passed: 1 }, '۱۲ ماهی هدف درست · ۲ جاافتاده'],
+      ['frog-memory-fa', { fg_top_level: 6, fg_rounds_done: 6, fg_wrong_taps: 0, passed: 1 }, 'تا مرحلهٔ ۶ از ۹'],
+      ['peripheral-speed-fa', { ps_trials: 20, ps_both_correct: 17, ps_vehicle_correct: 18, ps_location_correct: 18, ps_field_level: 3, ps_fastest_ms: 900, passed: 1 }, '۱۷ از ۲۰ آزمودِ کامل']
+    ];
+    for (const [slug, metrics, expected] of cases) {
+      const line = arcadeLastMetricFa(row(slug, '2020-03-01 10:00:00', 'completed', metrics));
+      expect(line, slug).toBe(expected);
+    }
+  });
+
+  it('ترتیب شاخه‌ها: سنجهٔ صفرِ جدول شولته «بی‌خطا» می‌دهد نه افتادن به شاخهٔ بعدی', () => {
+    const zero = arcadeLastMetricFa(row('schulte-table-fa', '2020-03-02 10:00:00', 'completed', { st_wrong_taps: 0, stars: 2, passed: 1 }));
+    expect(zero).toBe('جدول کامل شد، بی‌خطا');
   });
 });
 

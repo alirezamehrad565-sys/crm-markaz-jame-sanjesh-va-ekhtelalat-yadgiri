@@ -158,15 +158,15 @@ export interface RecoCatalogEntry {
   ref: string;
   group: string;
   /** درجهٔ شواهد فقط برای ۴۰ تمرین sd (۱=A پایهٔ آزمون استاندارد / ۲=B پارادایم شناخته‌شده / ۳=C بازی الهام‌گرفته).
-   *  شش بازی قدیمی tier خودشان «گام نردبان توجه» است نه درجهٔ شواهد → null تا با شواهد اشتباه نشود. */
+   *  هشت بازی قدیمی tier خودشان «گام نردبان توجه» است نه درجهٔ شواهد → null تا با شواهد اشتباه نشود. */
   tier: 1 | 2 | 3 | null;
   ages: { min: number; max: number } | null;
   /** نمایندهٔ مدت = کف بازهٔ minutes در rehacom.js (برای سنجش «کوتاه بودن» گرم‌کردن/خاتمه). */
   minutes: number;
 }
 
-/* کاتالوگ امتیازدهی = ۴۸ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
- * tier: شش بازی قدیمی null؛ sd از ستون tier همان ردیف. ages/minutes هم‌بایت با rehacom.js.
+/* کاتالوگ امتیازدهی = ۵۶ ردیف ARCADE_GAMES (rehacom.js) — ستون‌های group/tier/ages/minutes.
+ * tier: هشت بازی قدیمی null؛ sd از ستون tier همان ردیف. ages/minutes هم‌بایت با rehacom.js.
  * آزمون پاریتی هر چهار ستون را ردیف‌به‌ردیف با rehacom.js می‌بندد. */
 export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'alertness-fa', group: 'attention', tier: null, ages: { min: 4, max: 15 }, minutes: 2 },

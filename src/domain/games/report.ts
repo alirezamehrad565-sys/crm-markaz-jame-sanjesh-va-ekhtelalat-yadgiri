@@ -255,7 +255,7 @@ export function reportToCsv(report: ChildGameReport, arcadeRows: ArcadeResultRow
    مرز گزارش — قرارداد ثابت: فقط داده و آمار توصیفی و پرچم کیفیت؛ هیچ تفسیر بالینی خودکاری
    انجام نمی‌شود؛ تفسیر با درمانگر است. روند صرفاً جهتِ تغییر عدد را نشان می‌دهد: بدون آستانه،
    بدون رنگ خوب/بد، و فقط با دست‌کم دو اجرای کاملِ حامل همان سنجه.
-   منبع نام فارسی: SESSION_ARCADE_GAMES در types.ts — تک‌منبع سرور (۱۰ آرکید + ۴۰ باشگاه). */
+   منبع نام فارسی: SESSION_ARCADE_GAMES در types.ts — تک‌منبع سرور (۱۶ آرکید + ۴۰ باشگاه). */
 
 const ARCADE_NAME_FA = new Map(SESSION_ARCADE_GAMES.map((g) => [g.slug, g.titleFa]));
 
@@ -264,7 +264,7 @@ export function arcadeSlugNameFa(slug: string): string {
 }
 
 /* ترتیب اولویت سنجهٔ روند — برای هر تمرین نخستین سنجه‌ای که در دو اجرای کامل مقدار عددی معتبر دارد؛
-   پوشش کامل سنجهٔ اصلی هر ۹ تمرین (هم‌ارز PRIMARY_METRIC در progress.ts) به‌علاوهٔ sd_level برای باشگاه:
+   پوشش کامل سنجهٔ اصلی هر ۱۶ تمرین آرکید (هم‌ارز PRIMARY_METRIC در progress.ts) به‌علاوهٔ sd_level برای باشگاه:
    srt_median_ms و ssrt_ms (میلی‌ثانیه — کوچک‌تر روان‌تر/سریع‌تر؛ توصیف بدون آستانه)،
    vg_inhib_rate و nb_accuracy و pb_accuracy و tt_accuracy (کسر ۰ تا ۱ که در نمایش به درصد گرد می‌شود)،
    pr_on_target_mean (درصد ۰ تا ۱۰۰)، tr_wrong_taps (شمار)، sd_level (سطح باشگاه). */
@@ -369,6 +369,25 @@ export function arcadeLastMetricFa(row: ArcadeResultRow): string {
   } else if (intVal(m.tt_trains)) {
     if (intVal(m.tt_correct)) parts.push(`رساندن درست ${m.tt_correct} از ${m.tt_trains} قطار`);
     if (finiteNum(m.tt_accuracy)) parts.push(`دقت ${Math.round(m.tt_accuracy * 100)} درصد`);
+  } else if (m.st_wrong_taps !== undefined) {
+    /* موج ۱.۲۷.۱۶۰ — جدول شولته؛ پایان موفق یعنی همهٔ ۲۵ عدد پیدا شده است (آینهٔ arcade-lines.js) */
+    if (intVal(m.st_wrong_taps)) parts.push(m.st_wrong_taps === 0 ? 'جدول کامل شد، بی‌خطا' : `${faNumFa(String(m.st_wrong_taps))} لمس نادرست`);
+  } else if (m.rs_wrong_taps !== undefined) {
+    /* موج ۱.۲۷.۱۶۰ — شولتهٔ چرخان؛ پایان موفق یعنی همهٔ ۴۲ عدد پیدا شده است */
+    if (intVal(m.rs_wrong_taps)) parts.push(m.rs_wrong_taps === 0 ? 'حلقه‌ها کامل شد، بی‌خطا' : `${faNumFa(String(m.rs_wrong_taps))} لمس نادرست`);
+  } else if (m.bm_moves !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — جفت‌یابی بچه‌جانوران؛ پایان موفق یعنی همهٔ جفت‌ها پیدا شده */
+    if (intVal(m.bm_pairs) && intVal(m.bm_moves)) parts.push(`${faNumFa(String(m.bm_pairs))} جفت در ${faNumFa(String(m.bm_moves))} حرکت`);
+  } else if (m.ft_hits !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — ردگیری ماهی درخشان؛ پایان موفق یعنی سه دور کامل شده */
+    if (intVal(m.ft_hits)) parts.push(`${faNumFa(String(m.ft_hits))} ماهی هدف درست`);
+    if (intVal(m.ft_missed) && m.ft_missed > 0) parts.push(`${faNumFa(String(m.ft_missed))} جاافتاده`);
+  } else if (m.fg_top_level !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — پرش قورباغه؛ پایان موفق یعنی مسیرها تا مرحلهٔ رسیده بازسازی شده */
+    if (intVal(m.fg_top_level)) parts.push(`تا مرحلهٔ ${faNumFa(String(m.fg_top_level))} از ${faNumFa('9')}`);
+  } else if (m.ps_trials !== undefined) {
+    /* موج ۱.۲۷.۱۶۲ — نگاه مرکز، نشانهٔ پیرامون؛ پایان موفق یعنی بیست آزمود کامل شده */
+    if (intVal(m.ps_both_correct) && intVal(m.ps_trials)) parts.push(`${faNumFa(String(m.ps_both_correct))} از ${faNumFa(String(m.ps_trials))} آزمودِ کامل`);
   } else if (finiteNum(m.c10_error_ms)) {
     /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ فاصلهٔ ثانیه‌ای از هدف ده ثانیه */
     parts.push(`خطای ${faNumFa((m.c10_error_ms / 1000).toFixed(2))} ثانیه‌ای نسبت به ده ثانیه`);

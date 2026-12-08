@@ -401,4 +401,56 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
     expect(stale.fetchCalls).toHaveLength(0);
     expect(staleStore.has(PENDING_KEY)).toBe(true);
   });
+
+  test('پنهان‌شدن صفحه پس از شکست شبکه → بیکان، خودِ گزارش کاملِ صف‌شده را می‌فرستد نه برچسب رهاشده (موج ۱.۲۷.۱۶۵)', async () => {
+    /* پیش از این موج: report ناموفق صف می‌شد و سپس onIdleEnd بدنهٔ abandoned می‌فرستاد؛
+       سرور با upsert آخرین‌نویس، اجرای کامل کودک را «رهاشده» ثبت می‌کرد. */
+    const store = new Map<string, string>();
+    const beacon = makeSandbox({
+      search: `?bridge=${TOKEN}&ai=1`,
+      nowSequence: [0, 1000],
+      store,
+      fetchImpl: async () => { throw new Error('network down'); },
+      sendBeacon: () => true
+    });
+    beacon.api.begin();
+    const result = await beacon.api.report(payloadOf());
+    expect(result).toEqual({ sent: false, queued: true });
+    await flush();
+
+    beacon.doc.visibilityState = 'hidden';
+    beacon.fireVisibilitychange();
+
+    expect(beacon.beaconCalls).toHaveLength(1);
+    expect(beacon.beaconCalls[0].url).toBe(`/api/arcade/${TOKEN}/results`);
+    const body = JSON.parse(beacon.beaconCalls[0].data as string) as Record<string, unknown>;
+    expect(body.end_state).toBe('completed');
+    expect(body.schema_version).toBe(1);
+    expect(body.game_slug).toBe('stop-signal-fa');
+    expect(body.metrics).toEqual({ stars: 2, passed: 1 });
+
+    /* بدون صف معلق (بافت ناامن بدون crypto.subtle — صف‌سازی هم نمی‌شود)،
+       رفتار پیشین پابرجاست: بیکان همان برچسب رهاشده */
+    const globalDesc = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
+    let idleBody: Record<string, unknown>;
+    try {
+      const idleOnly = makeSandbox({
+        search: `?bridge=${TOKEN}&ai=1`,
+        nowSequence: [0, 1000],
+        fetchImpl: async () => { throw new Error('network down'); },
+        sendBeacon: () => true
+      });
+      idleOnly.api.begin();
+      const idleResult = await idleOnly.api.report(payloadOf());
+      expect(idleResult.queued).toBe(false);
+      idleOnly.doc.visibilityState = 'hidden';
+      idleOnly.fireVisibilitychange();
+      expect(idleOnly.beaconCalls).toHaveLength(1);
+      idleBody = JSON.parse(idleOnly.beaconCalls[0].data as string) as Record<string, unknown>;
+    } finally {
+      if (globalDesc) { Object.defineProperty(globalThis, 'crypto', globalDesc); }
+    }
+    expect(idleBody.end_state).toBe('abandoned');
+  });
 });

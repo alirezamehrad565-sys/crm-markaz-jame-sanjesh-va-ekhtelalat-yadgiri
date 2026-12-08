@@ -2,9 +2,13 @@ import { z } from 'zod';
 
 // قرارداد نتیجهٔ arcade — استخراج‌شده از routes.ts در موج اتصال هفت‌بازی (1.27.133) تا گیت
 // کمپلکسیتی (سقف فایل ≥۶۰۰LOC) سبز بماند؛ تنها مصرف‌کننده: routes.ts (endpoint POST /api/arcade/:token/results)
-// و آزمون‌های سروری از راه HTTP. هر بازی تازه: کلیدها + CompletedMetricKeys + شاخهٔ superRefine + شاخهٔ transform.
+// و آزمون‌های سروری از راه HTTP. هر بازی تازه: کلیدها + CompletedMetricKeys + یک ردیف در GAME_RESULT_RULES
+// و یک ردیف در GAME_METRIC_KEEP.
 // موج ۱.۲۷.۱۴۱: چهار تکراری قدیمی (عددخانه/برج/جفت‌یاب/تنگرام) حذف شدند — شاخه‌ها و کلیدهای‌شان برداشته شد؛
 // ردیف‌های قدیمی arcade_results از پایگاه مستقیم خوانده می‌شوند و دیگر از اسکیما عبور نمی‌کنند (صفر مایگریشن).
+// موج ۱.۲۷.۱۶۵: شاخه‌های تکراری superRefine/transform (که فایل را از مرز ۶۰۰LOC گذرانده بود) به دو جدول
+// تک‌ردیفی تبدیل شد — رفتار بایت‌به‌بایت همان است (اثبات: هارنس پاریتی ۱۴۴۰محفظه‌ای پیش/پس ریفکتور +
+// همهٔ criterion های موجود). ترتیب انتشار خطا (امتیاز، مرحله، اجبار پایان موفق) حفظ شده است.
 export const ArcadeResultMetricsSchema = z.object({
   // ترمز (stop-signal-fa) — معنا و دامنهٔ هیچ کلید موجودی عوض نمی‌شود
   ssrt_ms: z.number().int().nullable(),
@@ -147,6 +151,268 @@ export const PeripheralSpeedCompletedMetricKeys = [
 export const CountingBoxesCompletedMetricKeys = ['cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level'] as const;
 export const Challenge10CompletedMetricKeys = ['c10_error_ms', 'c10_result_ms', 'c10_mode'] as const;
 
+// ─── جدول قواعد مرحله‌محور هر بازی (عین شاخه‌های پیشین superRefine؛ یک ردیف به‌ازای هر بازی) ───
+// scoreMax: سقف امتیاز خام · levelMax یا levelFixed: قاعدهٔ level_index (بدون قاعده = ردیف ندارد) ·
+// keys: کلیدهای اجباری پایان موفق — پیام‌ها عین متن پیشین است تا خطای API بدون تغییر بماند.
+type ArcadeResultRule = {
+  slug: string;
+  scoreMax: number;
+  scoreMessage: string;
+  levelMax?: number;
+  levelFixed?: number;
+  levelMessage?: string;
+  missingLevelMessage?: string; // دو بازی آینه‌های پنهان و قطار افکار «دور» می‌گویند نه «مرحله» — عین گذشته
+  keys: readonly string[];
+};
+
+const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
+  { slug: 'stop-signal-fa', scoreMax: 3, scoreMessage: 'امتیاز خام برای ترمز باید ستارهٔ ۰ تا ۳ باشد', keys: ArcadeCompletedMetricKeys },
+  {
+    slug: 'alertness-fa', scoreMax: 3, scoreMessage: 'امتیاز خام چراغ واکنش باید ستارهٔ ۰ تا ۳ باشد',
+    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ چراغ واکنش باید ۱ تا ۶ باشد', keys: AlertnessCompletedMetricKeys
+  },
+  {
+    slug: 'pursuit-rotor-fa', scoreMax: 100, scoreMessage: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد',
+    levelMax: 5, levelMessage: 'شمارهٔ مرحلهٔ دنبال‌رو باید ۱ تا ۵ باشد', keys: PursuitRotorCompletedMetricKeys
+  },
+  {
+    slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظهٔ مکان باید ۰ تا ۲۰۰ باشد',
+    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ حافظهٔ مکان باید ۱ تا ۶ باشد', keys: SpatialNbackCompletedMetricKeys
+  },
+  {
+    slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستارهٔ ۰ تا ۳ باشد',
+    levelMax: 5, levelMessage: 'شمارهٔ مرحلهٔ مسیر پیوند باید ۱ تا ۵ باشد', keys: TrailCompletedMetricKeys
+  },
+  {
+    slug: 'pinball-recall-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام آینه‌های پنهان باید ۰ تا ۱۰۰٬۰۰۰ باشد',
+    levelMax: 16, levelMessage: 'شمارهٔ دور آینه‌های پنهان باید ۱ تا ۱۶ باشد',
+    missingLevelMessage: 'شمارهٔ دور برای پایان موفق اجباری است', keys: PinballRecallCompletedMetricKeys
+  },
+  {
+    slug: 'train-of-thoughts-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام قطار افکار باید ۰ تا ۱۰۰٬۰۰۰ باشد',
+    levelMax: 16, levelMessage: 'شمارهٔ دور قطار افکار باید ۱ تا ۱۶ باشد',
+    missingLevelMessage: 'شمارهٔ دور برای پایان موفق اجباری است', keys: TrainOfThoughtsCompletedMetricKeys
+  },
+  {
+    slug: 'vigilance-fa', scoreMax: 3, scoreMessage: 'امتیاز خام نگهبان توجه باید ستارهٔ ۰ تا ۳ باشد',
+    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ نگهبان توجه باید ۱ تا ۶ باشد', keys: VigilanceCompletedMetricKeys
+  },
+  {
+    slug: 'schulte-table-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد',
+    levelFixed: 1, levelMessage: 'شمارهٔ مرحلهٔ جدول شولته همیشه ۱ است', keys: SchulteTableCompletedMetricKeys
+  },
+  {
+    slug: 'rotating-schulte-fa', scoreMax: 100, scoreMessage: 'امتیاز خام شولتهٔ چرخان باید ۰ تا ۱۰۰ باشد',
+    levelFixed: 1, levelMessage: 'شمارهٔ مرحلهٔ شولتهٔ چرخان همیشه ۱ است', keys: RotatingSchulteCompletedMetricKeys
+  },
+  {
+    slug: 'baby-animal-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جفت‌یابی باید ۰ تا ۱۰۰ باشد',
+    levelMax: 4, levelMessage: 'شمارهٔ مرحلهٔ جفت‌یابی باید ۱ تا ۴ باشد', keys: BabyAnimalCompletedMetricKeys
+  },
+  {
+    slug: 'fish-trace-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام ردگیری ماهی باید حداکثر ۱۰۰٬۰۰۰ باشد',
+    levelMax: 20, levelMessage: 'شمارهٔ مرحلهٔ ردگیری ماهی باید ۱ تا ۲۰ باشد', keys: FishTraceCompletedMetricKeys
+  },
+  {
+    slug: 'frog-memory-fa', scoreMax: 9, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۹ باشد',
+    levelMax: 9, levelMessage: 'شمارهٔ مرحلهٔ پرش قورباغه باید ۱ تا ۹ باشد', keys: FrogMemoryCompletedMetricKeys
+  },
+  {
+    slug: 'peripheral-speed-fa', scoreMax: 100, scoreMessage: 'امتیاز خام تصمیم دوگانه باید ۰ تا ۱۰۰ باشد',
+    levelMax: 3, levelMessage: 'شمارهٔ مرحلهٔ تصمیم دوگانه باید ۱ تا ۳ باشد', keys: PeripheralSpeedCompletedMetricKeys
+  },
+  {
+    slug: 'counting-boxes-fa', scoreMax: 6, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۶ باشد',
+    levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ شمارش مکعب‌ها باید ۱ تا ۶ باشد', keys: CountingBoxesCompletedMetricKeys
+  },
+  {
+    slug: 'challenge-10-seconds-fa', scoreMax: 180000, scoreMessage: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد',
+    levelFixed: 1, levelMessage: 'شمارهٔ مرحلهٔ توقف در ده ثانیه همیشه ۱ است', keys: Challenge10CompletedMetricKeys
+  }
+];
+
+// ─── جدول حذف کلیدهای بیگانه در transform (عین شاخه‌های پیشین؛ قرارداد §2 رأی ۳ و §5-۱۲) ───
+// برای هر بازی فهرست «حذف‌ها» عیناً از شاخه‌های destructuring پیشین استخراج شده (استخراج مکانیکی، نه دستی).
+// الگوی آبشاری همان گذشته است: هر شاخه فقط کلیدهای شناخته‌شده در زمان نوشتنِ همان شاخه را حذف می‌کند —
+// کلیدهای افزودهٔ موج‌های بعدی در شاخه‌های قدیمی‌تر باقی می‌مانند (رفتار پین‌شده؛ اثبات: هارنس پاریتی).
+const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
+  'stop-signal-fa': [
+    'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate',
+    'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2', 'nb_n_level', 'nb_scored',
+    'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy', 'tr_wrong_taps',
+    'tr_long_pauses', 'tr_steps_total', 'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo',
+    'vg_inhib_rate', 'vg_omission_rate', 'sd_detail', 'sd_level'
+  ],
+  'alertness-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'vg_hits',
+    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate',
+    'sd_detail', 'sd_level'
+  ],
+  'pursuit-rotor-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses',
+    'nb_false_alarms', 'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total',
+    'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate',
+    'sd_detail', 'sd_level'
+  ],
+  'spatial-nback-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'sd_detail',
+    'sd_level'
+  ],
+  'trail-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate',
+    'vg_omission_rate', 'sd_detail', 'sd_level'
+  ],
+  'pinball-recall-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'vg_hits',
+    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars',
+    'sd_detail', 'sd_level'
+  ],
+  'train-of-thoughts-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'vg_hits',
+    'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars',
+    'sd_detail', 'sd_level'
+  ],
+  'vigilance-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'sd_detail', 'sd_level'
+  ],
+  'schulte-table-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'bm_moves', 'bm_pairs',
+    'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
+    'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'rs_wrong_taps', 'sd_detail',
+    'sd_level'
+  ],
+  'rotating-schulte-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'bm_moves', 'bm_pairs',
+    'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
+    'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'st_wrong_taps', 'sd_detail',
+    'sd_level'
+  ],
+  'baby-animal-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
+    'rs_wrong_taps', 'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'fg_top_level',
+    'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
+  ],
+  'fish-trace-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
+    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'fg_top_level', 'fg_rounds_done',
+    'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct',
+    'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
+  ],
+  'frog-memory-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
+    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'ft_rounds', 'ft_level', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
+  ],
+  'peripheral-speed-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
+    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'ft_rounds', 'ft_level', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
+    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'cb_correct', 'cb_rounds',
+    'cb_blocks', 'cb_level', 'c10_error_ms', 'c10_result_ms', 'c10_mode', 'sd_detail',
+    'sd_level'
+  ],
+  'counting-boxes-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
+    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'ft_rounds', 'ft_level', 'fg_top_level', 'fg_rounds_done', 'fg_wrong_taps', 'ps_trials',
+    'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level',
+    'ps_fastest_ms', 'c10_error_ms', 'c10_result_ms', 'c10_mode', 'sd_detail', 'sd_level'
+  ],
+  'challenge-10-seconds-fa': [
+    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
+    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
+    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
+    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
+    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
+    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
+    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
+    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
+    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
+    'ft_rounds', 'ft_level', 'fg_top_level', 'fg_rounds_done', 'fg_wrong_taps', 'ps_trials',
+    'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level',
+    'ps_fastest_ms', 'cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level', 'sd_detail', 'sd_level'
+  ]
+};
+
 export const ArcadeResultReportSchema = z.object({
   schema_version: z.literal(1),
   game_slug: z.string().trim().min(1).max(64),
@@ -158,300 +424,9 @@ export const ArcadeResultReportSchema = z.object({
   // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانهٔ هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
   metrics: ArcadeResultMetricsSchema.partial()
 }).superRefine((v, ctx) => {
-  if (v.game_slug === 'stop-signal-fa') {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام برای ترمز باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of ArcadeCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'alertness-fa') {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام چراغ واکنش باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ چراغ واکنش باید ۱ تا ۶ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of AlertnessCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'pursuit-rotor-fa') {
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 5) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ دنبال‌رو باید ۱ تا ۵ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of PursuitRotorCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'spatial-nback-fa') {
-    if (v.score_raw !== null && v.score_raw > 200) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام حافظهٔ مکان باید ۰ تا ۲۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ حافظهٔ مکان باید ۱ تا ۶ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of SpatialNbackCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'trail-fa') {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام مسیر پیوند باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 5) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ مسیر پیوند باید ۱ تا ۵ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of TrailCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'pinball-recall-fa') {
-    if (v.score_raw !== null && v.score_raw > 100000) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام آینه‌های پنهان باید ۰ تا ۱۰۰٬۰۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 16) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ دور آینه‌های پنهان باید ۱ تا ۱۶ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ دور برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of PinballRecallCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'train-of-thoughts-fa') {
-    if (v.score_raw !== null && v.score_raw > 100000) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام قطار افکار باید ۰ تا ۱۰۰٬۰۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 16) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ دور قطار افکار باید ۱ تا ۱۶ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ دور برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of TrainOfThoughtsCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'vigilance-fa') {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام نگهبان توجه باید ستارهٔ ۰ تا ۳ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ نگهبان توجه باید ۱ تا ۶ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of VigilanceCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'schulte-table-fa') {
-    // شولتهٔ ساده: score_raw = دقت درصدی (۰ تا ۱۰۰)؛ فقط یک جدول ۵×۵ — level_index همیشه ۱
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index !== 1) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ جدول شولته همیشه ۱ است', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of SchulteTableCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'rotating-schulte-fa') {
-    // شولتهٔ چرخان: score_raw = دقت درصدی (۰ تا ۱۰۰)؛ یک تختهٔ ۴۲خانه — level_index همیشه ۱
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام شولتهٔ چرخان باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index !== 1) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ شولتهٔ چرخان همیشه ۱ است', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of RotatingSchulteCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'baby-animal-fa') {
-    // جفت‌یابی: score_raw = بازده درصدی (جفت‌ها ÷ حرکت‌ها)؛ level_index = اندازهٔ جدول ۱..۴
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام جفت‌یابی باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 4) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ جفت‌یابی باید ۱ تا ۴ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of BabyAnimalCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'fish-trace-fa') {
-    // ردگیری ماهی: score_raw = امتیاز انباشتهٔ سه دور؛ level_index = بالاترین مرحله
-    if (v.score_raw !== null && v.score_raw > 100000) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام ردگیری ماهی باید حداکثر ۱۰۰٬۰۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 20) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ ردگیری ماهی باید ۱ تا ۲۰ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of FishTraceCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'frog-memory-fa') {
-    // پرش قورباغه: score_raw = بالاترین مرحلهٔ ردشده (۱..۹)؛ جلسه با نخستین خطا بسته می‌شود
-    if (v.score_raw !== null && v.score_raw > 9) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام پرش قورباغه باید ۱ تا ۹ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 9) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ پرش قورباغه باید ۱ تا ۹ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of FrogMemoryCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'peripheral-speed-fa') {
-    // تصمیم دوگانه: score_raw = درصد موفقیت دوپاسخ؛ level_index = بالاترین میدان بازشده
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام تصمیم دوگانه باید ۰ تا ۱۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 3) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ تصمیم دوگانه باید ۱ تا ۳ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of PeripheralSpeedCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'counting-boxes-fa') {
-    // شمارش مکعب‌ها: score_raw = پاسخ درست از شش سطح (۰ تا ۶)؛ level_index = آخرین سطح
-    if (v.score_raw !== null && v.score_raw > 6) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۶ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ شمارش مکعب‌ها باید ۱ تا ۶ باشد', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of CountingBoxesCompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === 'challenge-10-seconds-fa') {
-    // توقف در ده ثانیه: score_raw = زمان ثبت‌شدهٔ میلی‌ثانیه‌ای؛ level_index همیشه ۱
-    if (v.score_raw !== null && v.score_raw > 180000) {
-      ctx.addIssue({ code: 'custom', message: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد', path: ['score_raw'] });
-    }
-    if (v.level_index !== null && v.level_index !== 1) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحلهٔ توقف در ده ثانیه همیشه ۱ است', path: ['level_index'] });
-    }
-    if (v.end_state !== 'completed') return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: 'custom', message: 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
-    }
-    for (const key of Challenge10CompletedMetricKeys) {
-      if (v.metrics[key] === undefined) {
-        ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug.startsWith('sd-')) {
+  const rule = GAME_RESULT_RULES.find((r) => r.slug === v.game_slug);
+  if (!rule) {
+    if (!v.game_slug.startsWith('sd-')) return; // اسلاگ ناشناخته: قواعد مرحله‌محور اعمال نمی‌شود؛ مرجع درستیِ اسلاگ سرویس است
     // باشگاه ذهن (موج ۱.۲۷.۱۳۷): run همیشه score و detail دارد؛ سطح اختیاری است —
     // قواعد مرحله‌محور ده بازی موجود اعمال نمی‌شود؛ درستیِ اسلاگ با توکن پل کنترل می‌شود (service)
     if (v.end_state !== 'completed') return;
@@ -463,10 +438,28 @@ export const ArcadeResultReportSchema = z.object({
     }
     return;
   }
-  // اسلاگ ناشناخته: قواعد مرحله‌محور اعمال نمی‌شود؛ مرجع درستیِ اسلاگ سرویس است
+  if (v.score_raw !== null && v.score_raw > rule.scoreMax) {
+    ctx.addIssue({ code: 'custom', message: rule.scoreMessage, path: ['score_raw'] });
+  }
+  if (rule.levelFixed !== undefined) {
+    if (v.level_index !== null && v.level_index !== rule.levelFixed) {
+      ctx.addIssue({ code: 'custom', message: rule.levelMessage ?? '', path: ['level_index'] });
+    }
+  } else if (rule.levelMax !== undefined && v.level_index !== null && v.level_index > rule.levelMax) {
+    ctx.addIssue({ code: 'custom', message: rule.levelMessage ?? '', path: ['level_index'] });
+  }
+  if (v.end_state !== 'completed') return;
+  if (v.level_index === null) {
+    ctx.addIssue({ code: 'custom', message: rule.missingLevelMessage ?? 'شمارهٔ مرحله برای پایان موفق اجباری است', path: ['level_index'] });
+  }
+  for (const key of rule.keys) {
+    if ((v.metrics as Record<string, unknown>)[key] === undefined) {
+      ctx.addIssue({ code: 'custom', message: `سنجهٔ ${key} برای پایان موفق اجباری است`, path: ['metrics', key] });
+    }
+  }
 }).transform((v) => {
   // کلید سنجهٔ بازی دیگر حتی اگر معتبر باشد در parse زنده می‌ماند (پارشیال تخت هر سه دسته را می‌شناسد)؛
-  // حذف بازی‌محور پیش از stringify سرویس — قرارداد §2 رأی ۳ و §5-۱۲
+  // حذف بازی‌محور پیش از stringify سرویس — این‌بار با جدول حذف تک‌ردیفی هر بازی (عین شاخه‌های destructuring پیشین).
   if (v.game_slug.startsWith('sd-')) {
     // سیناپس‌دوجو: فقط کلیدهای sd_* می‌مانند (sd_detail اجباری است و حذف نمی‌شود)
     const out: Record<string, unknown> = {};
@@ -475,210 +468,13 @@ export const ArcadeResultReportSchema = z.object({
     }
     return { ...v, metrics: out as typeof v.metrics };
   }
-  if (v.game_slug === 'stop-signal-fa') {
-    const { srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...stopSignalMetrics } = v.metrics;
-    return { ...v, metrics: stopSignalMetrics };
+  const drops = GAME_METRIC_DROPS[v.game_slug];
+  if (!drops) return v; // اسلاگ ناشناخته: بدون حذف — عین شاخهٔ پیشین
+  const dropSet = new Set(drops);
+  const out: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(v.metrics)) {
+    if (!dropSet.has(key)) out[key] = val;
   }
-  if (v.game_slug === 'alertness-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...alertnessMetrics } = v.metrics;
-    return { ...v, metrics: alertnessMetrics };
-  }
-  if (v.game_slug === 'pursuit-rotor-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...pursuitRotorMetrics } = v.metrics;
-    return { ...v, metrics: pursuitRotorMetrics };
-  }
-  if (v.game_slug === 'spatial-nback-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      stars, sd_detail, sd_level, ...spatialNbackMetrics } = v.metrics;
-    return { ...v, metrics: spatialNbackMetrics };
-  }
-  if (v.game_slug === 'trail-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate, sd_detail, sd_level, ...trailMetrics } = v.metrics;
-    return { ...v, metrics: trailMetrics };
-  }
-  if (v.game_slug === 'pinball-recall-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      stars, sd_detail, sd_level, ...pinballRecallMetrics } = v.metrics;
-    return { ...v, metrics: pinballRecallMetrics };
-  }
-  if (v.game_slug === 'train-of-thoughts-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      stars, sd_detail, sd_level, ...trainOfThoughtsMetrics } = v.metrics;
-    // پهن‌کردن نوع به پارشیال کامل — هم‌الگوی شاخهٔ sd-؛ وگرنه اجتماع شاخه‌ها به کوچک‌ترین شکل فرومی‌کاهد
-    return { ...v, metrics: trainOfThoughtsMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'vigilance-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total, sd_detail, sd_level, ...vigilanceMetrics } = v.metrics;
-    return { ...v, metrics: vigilanceMetrics };
-  }
-  if (v.game_slug === 'schulte-table-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      bm_moves, bm_pairs, bm_level,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      fg_top_level, fg_rounds_done, fg_wrong_taps,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      rs_wrong_taps, sd_detail, sd_level, ...schulteTableMetrics } = v.metrics;
-    return { ...v, metrics: schulteTableMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'rotating-schulte-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      bm_moves, bm_pairs, bm_level,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      fg_top_level, fg_rounds_done, fg_wrong_taps,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      st_wrong_taps, sd_detail, sd_level, ...rotatingSchulteMetrics } = v.metrics;
-    return { ...v, metrics: rotatingSchulteMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'baby-animal-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      st_wrong_taps, rs_wrong_taps,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      fg_top_level, fg_rounds_done, fg_wrong_taps,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      sd_detail, sd_level, ...babyAnimalMetrics } = v.metrics;
-    return { ...v, metrics: babyAnimalMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'fish-trace-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      st_wrong_taps, rs_wrong_taps,
-      bm_moves, bm_pairs, bm_level,
-      fg_top_level, fg_rounds_done, fg_wrong_taps,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      sd_detail, sd_level, ...fishTraceMetrics } = v.metrics;
-    return { ...v, metrics: fishTraceMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'frog-memory-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      st_wrong_taps, rs_wrong_taps,
-      bm_moves, bm_pairs, bm_level,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      sd_detail, sd_level, ...frogMemoryMetrics } = v.metrics;
-    return { ...v, metrics: frogMemoryMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'peripheral-speed-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      st_wrong_taps, rs_wrong_taps,
-      bm_moves, bm_pairs, bm_level,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      cb_correct, cb_rounds, cb_blocks, cb_level,
-      c10_error_ms, c10_result_ms, c10_mode,
-      sd_detail, sd_level, ...peripheralSpeedMetrics } = v.metrics;
-    return { ...v, metrics: peripheralSpeedMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'counting-boxes-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      st_wrong_taps, rs_wrong_taps,
-      bm_moves, bm_pairs, bm_level,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      fg_top_level, fg_rounds_done, fg_wrong_taps,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      c10_error_ms, c10_result_ms, c10_mode,
-      sd_detail, sd_level, ...countingBoxesMetrics } = v.metrics;
-    return { ...v, metrics: countingBoxesMetrics as typeof v.metrics };
-  }
-  if (v.game_slug === 'challenge-10-seconds-fa') {
-    const { ssrt_ms, ssrt_valid, stop_rate, go_count, stop_count, final_ssd_ms, median_go_rt_ms,
-      srt_median_ms, srt_fastest_ms, srt_omissions, srt_trials, srt_omission_rate,
-      pr_on_target_mean, pr_on_target_round1, pr_on_target_round2,
-      nb_n_level, nb_scored, nb_correct, nb_hits, nb_misses, nb_false_alarms, nb_accuracy,
-      tr_wrong_taps, tr_long_pauses, tr_steps_total,
-      pb_rounds, pb_hits, pb_misses, pb_accuracy, pb_score, pb_best_size, pb_best_bumpers,
-      tt_correct, tt_wrong, tt_trains, tt_accuracy, tt_score,
-      vg_hits, vg_commissions, vg_omissions, vg_nogo, vg_inhib_rate, vg_omission_rate,
-      st_wrong_taps, rs_wrong_taps,
-      bm_moves, bm_pairs, bm_level,
-      ft_hits, ft_wrong, ft_missed, ft_rounds, ft_level,
-      fg_top_level, fg_rounds_done, fg_wrong_taps,
-      ps_trials, ps_both_correct, ps_vehicle_correct, ps_location_correct, ps_field_level, ps_fastest_ms,
-      cb_correct, cb_rounds, cb_blocks, cb_level,
-      sd_detail, sd_level, ...challenge10Metrics } = v.metrics;
-    return { ...v, metrics: challenge10Metrics as typeof v.metrics };
-  }
-  return v;
+  // پهن‌کردن نوع به پارشیال کامل — هم‌الگوی شاخهٔ sd-؛ وگرنه اجتماع شاخه‌ها به کوچک‌ترین شکل فرومی‌کاهد
+  return { ...v, metrics: out as typeof v.metrics };
 });

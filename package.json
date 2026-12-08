@@ -1,6 +1,6 @@
 {
   "name": "center-system",
-  "version": "1.27.164",
+  "version": "1.27.165",
   "private": true,
   "type": "module",
   "author": {
@@ -27,6 +27,7 @@
     "build:games-worker": "node scripts/build-worker-games.mjs",
     "smoke:games": "node scripts/games-bundle-smoke.mjs",
     "qa:games": "node scripts/qa-games-pipeline.mjs",
+    "gates:parallel": "node scripts/gates-parallel.mjs",
     "check:csp-hash": "node scripts/check-csp-hash.mjs",
     "check:migrations-doc": "node scripts/check-migrations-doc.mjs",
     "fix:csp-hash": "node scripts/fix-csp-hash.mjs",

@@ -25,7 +25,7 @@ test.use({ viewport: { width: 834, height: 1112 } });
 
 test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه', () => {
 
-  test('۶ صفحهٔ آرکید روی تبلت: بارگذاری پاک، پردهٔ آغاز، نقشهٔ مراحل، بدون ایموجی', async ({ page }) => {
+  test('۱۲ صفحهٔ آرکید روی تبلت: بارگذاری پاک، پردهٔ آغاز، نقشهٔ مراحل، بدون ایموجی', async ({ page }) => {
     test.setTimeout(120_000);
     for (const entry of ARCADE_PAGES) {
       const consoleErrors: string[] = [];
@@ -51,8 +51,10 @@ test.describe('پوشش e2e مرورگری بازی‌ها و حالت جلسه'
       const startBtn = page.locator(`#${entry.start}`);
       await expect(startBtn, `دکمهٔ شروع ${entry.slug}`).toBeVisible();
 
-      const mapChildren = await page.locator(`#${entry.map} > *`).count();
-      expect(mapChildren, `نقشهٔ مراحل ${entry.slug}`).toBeGreaterThan(0);
+      if (entry.map !== null) {
+        const mapChildren = await page.locator(`#${entry.map} > *`).count();
+        expect(mapChildren, `نقشهٔ مراحل ${entry.slug}`).toBeGreaterThan(0);
+      }
 
       const html = await page.content();
       expect(html, `ایموجی در ${entry.slug}`).not.toMatch(EMOJI_RE);

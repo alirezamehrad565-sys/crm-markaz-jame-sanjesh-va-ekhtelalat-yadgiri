@@ -355,10 +355,31 @@
     return body;
   }
 
+  function pendingForThisToken() {
+    try {
+      if (hashHex === null) { return null; }
+      var ls = storage();
+      if (!ls) { return null; }
+      var raw = ls.getItem(PENDING_KEY);
+      if (!raw) { return null; }
+      var record = null;
+      try { record = JSON.parse(raw); } catch (err) { record = null; }
+      if (!record || typeof record !== 'object' || !record.payload || typeof record.payload !== 'object' || record.token_hash !== hashHex) { return null; }
+      return record.payload;
+    } catch (err) {
+      return null;
+    }
+  }
+
   function onIdleEnd() {
     try {
       if (!token || latched || startedAt === null || delivered) { return; }
       latched = true;
+      var queued = pendingForThisToken();
+      if (queued !== null) {
+        idleSend(JSON.stringify(queued));
+        return;
+      }
       idleSend(JSON.stringify(buildAbandonedBody()));
     } catch (err) {}
   }

@@ -1,14 +1,18 @@
 name: ci
 on:
   workflow_call:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+# موج ۱.۲۷.۱۶۵: اجرای گیت‌ها موازی شد (چهار شغل هم‌زمان روی چهار رانر) و تریگر push حذف شد —
+# هر push به main از راه Deploy (cf-deploy.yml) یک‌بار گیت می‌گیرد (workflow_call)؛ قبلاً همان گیت‌ها
+# دوبار کامل اجرا می‌شدند (یک‌بار این‌جا، یک‌بار داخل Deploy) و دیپلوی را دوبرابر طول می‌کشیدند.
+# vitest هم به دو شارد شکسته شد تا دیوار زمانی گیت ≈ نیمی از آزمون کامل باشد.
 jobs:
-  gates:
+  core:
+    name: هسته — تایپ + آزمون کامل (شارد ۱ از ۲)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,13 +21,47 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npx vitest run --reporter=dot
+      - run: npx vitest run --shard=1/2 --reporter=dot
+  core-shard2:
+    name: آزمون کامل (شارد ۲ از ۲)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --shard=2/2 --reporter=dot
+  games:
+    name: بازی‌ها — خط لوله QA + دود باندل
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run qa:games -- --skip-vitest
+      - run: node scripts/games-bundle-smoke.mjs
+  static:
+    name: استاتیک — کمپلکسیتی، لحن، کنتراست، امنیت، دسکتاپ، مایگریشن، CSP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: node scripts/complexity-bench.mjs --gate
       - run: node scripts/ui-voice-check.mjs
       - run: node scripts/contrast-check.mjs
       - run: node scripts/sec-audit.mjs
-      - run: node scripts/games-bundle-smoke.mjs
       - run: npm run desktop:check
       - run: npm run check:migrations-doc
       - run: npm run check:csp-hash

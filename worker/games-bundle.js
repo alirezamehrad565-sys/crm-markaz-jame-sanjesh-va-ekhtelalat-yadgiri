@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.164";
+var APP_VERSION = "1.27.165";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -24291,6 +24291,9 @@ var PRIMARY_METRIC = {
   "fish-trace-fa": { key: "ft_hits", direction: "higher" },
   "frog-memory-fa": { key: "fg_top_level", direction: "higher" },
   "peripheral-speed-fa": { key: "ps_both_correct", direction: "higher" },
+  /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجهٔ اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
+  "schulte-table-fa": { key: "score_raw", direction: "higher" },
+  "rotating-schulte-fa": { key: "score_raw", direction: "higher" },
   /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
   "counting-boxes-fa": { key: "cb_correct", direction: "higher" },
   "challenge-10-seconds-fa": { key: "c10_error_ms", direction: "lower" }
@@ -27659,6 +27662,19 @@ function arcadeLastMetricFa(row) {
   } else if (intVal(m.tt_trains)) {
     if (intVal(m.tt_correct)) parts.push(`\u0631\u0633\u0627\u0646\u062F\u0646 \u062F\u0631\u0633\u062A ${m.tt_correct} \u0627\u0632 ${m.tt_trains} \u0642\u0637\u0627\u0631`);
     if (finiteNum(m.tt_accuracy)) parts.push(`\u062F\u0642\u062A ${Math.round(m.tt_accuracy * 100)} \u062F\u0631\u0635\u062F`);
+  } else if (m.st_wrong_taps !== void 0) {
+    if (intVal(m.st_wrong_taps)) parts.push(m.st_wrong_taps === 0 ? "\u062C\u062F\u0648\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0628\u06CC\u200C\u062E\u0637\u0627" : `${faNumFa(String(m.st_wrong_taps))} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
+  } else if (m.rs_wrong_taps !== void 0) {
+    if (intVal(m.rs_wrong_taps)) parts.push(m.rs_wrong_taps === 0 ? "\u062D\u0644\u0642\u0647\u200C\u0647\u0627 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0628\u06CC\u200C\u062E\u0637\u0627" : `${faNumFa(String(m.rs_wrong_taps))} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
+  } else if (m.bm_moves !== void 0) {
+    if (intVal(m.bm_pairs) && intVal(m.bm_moves)) parts.push(`${faNumFa(String(m.bm_pairs))} \u062C\u0641\u062A \u062F\u0631 ${faNumFa(String(m.bm_moves))} \u062D\u0631\u06A9\u062A`);
+  } else if (m.ft_hits !== void 0) {
+    if (intVal(m.ft_hits)) parts.push(`${faNumFa(String(m.ft_hits))} \u0645\u0627\u0647\u06CC \u0647\u062F\u0641 \u062F\u0631\u0633\u062A`);
+    if (intVal(m.ft_missed) && m.ft_missed > 0) parts.push(`${faNumFa(String(m.ft_missed))} \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
+  } else if (m.fg_top_level !== void 0) {
+    if (intVal(m.fg_top_level)) parts.push(`\u062A\u0627 \u0645\u0631\u062D\u0644\u0647\u0654 ${faNumFa(String(m.fg_top_level))} \u0627\u0632 ${faNumFa("9")}`);
+  } else if (m.ps_trials !== void 0) {
+    if (intVal(m.ps_both_correct) && intVal(m.ps_trials)) parts.push(`${faNumFa(String(m.ps_both_correct))} \u0627\u0632 ${faNumFa(String(m.ps_trials))} \u0622\u0632\u0645\u0648\u062F\u0650 \u06A9\u0627\u0645\u0644`);
   } else if (finiteNum(m.c10_error_ms)) {
     parts.push(`\u062E\u0637\u0627\u06CC ${faNumFa((m.c10_error_ms / 1e3).toFixed(2))} \u062B\u0627\u0646\u06CC\u0647\u200C\u0627\u06CC \u0646\u0633\u0628\u062A \u0628\u0647 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647`);
   } else if (typeof m.sd_detail === "string" && m.sd_detail !== "") {
@@ -31137,6 +31153,918 @@ var PeripheralSpeedCompletedMetricKeys = [
 ];
 var CountingBoxesCompletedMetricKeys = ["cb_correct", "cb_rounds", "cb_blocks", "cb_level"];
 var Challenge10CompletedMetricKeys = ["c10_error_ms", "c10_result_ms", "c10_mode"];
+var GAME_RESULT_RULES = [
+  { slug: "stop-signal-fa", scoreMax: 3, scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u0627\u06CC \u062A\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", keys: ArcadeCompletedMetricKeys },
+  {
+    slug: "alertness-fa",
+    scoreMax: 3,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    keys: AlertnessCompletedMetricKeys
+  },
+  {
+    slug: "pursuit-rotor-fa",
+    scoreMax: 100,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 5,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F",
+    keys: PursuitRotorCompletedMetricKeys
+  },
+  {
+    slug: "spatial-nback-fa",
+    scoreMax: 200,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    keys: SpatialNbackCompletedMetricKeys
+  },
+  {
+    slug: "trail-fa",
+    scoreMax: 3,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    levelMax: 5,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F",
+    keys: TrailCompletedMetricKeys
+  },
+  {
+    slug: "pinball-recall-fa",
+    scoreMax: 1e5,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 16,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F",
+    missingLevelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A",
+    keys: PinballRecallCompletedMetricKeys
+  },
+  {
+    slug: "train-of-thoughts-fa",
+    scoreMax: 1e5,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 16,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F",
+    missingLevelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A",
+    keys: TrainOfThoughtsCompletedMetricKeys
+  },
+  {
+    slug: "vigilance-fa",
+    scoreMax: 3,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    keys: VigilanceCompletedMetricKeys
+  },
+  {
+    slug: "schulte-table-fa",
+    scoreMax: 100,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelFixed: 1,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    keys: SchulteTableCompletedMetricKeys
+  },
+  {
+    slug: "rotating-schulte-fa",
+    scoreMax: 100,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelFixed: 1,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    keys: RotatingSchulteCompletedMetricKeys
+  },
+  {
+    slug: "baby-animal-fa",
+    scoreMax: 100,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 4,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F4 \u0628\u0627\u0634\u062F",
+    keys: BabyAnimalCompletedMetricKeys
+  },
+  {
+    slug: "fish-trace-fa",
+    scoreMax: 1e5,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0631\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0627\u0647\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 20,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0631\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0627\u0647\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F2\u06F0 \u0628\u0627\u0634\u062F",
+    keys: FishTraceCompletedMetricKeys
+  },
+  {
+    slug: "frog-memory-fa",
+    scoreMax: 9,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    keys: FrogMemoryCompletedMetricKeys
+  },
+  {
+    slug: "peripheral-speed-fa",
+    scoreMax: 100,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0635\u0645\u06CC\u0645 \u062F\u0648\u06AF\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelMax: 3,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0635\u0645\u06CC\u0645 \u062F\u0648\u06AF\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
+    keys: PeripheralSpeedCompletedMetricKeys
+  },
+  {
+    slug: "counting-boxes-fa",
+    scoreMax: 6,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    keys: CountingBoxesCompletedMetricKeys
+  },
+  {
+    slug: "challenge-10-seconds-fa",
+    scoreMax: 18e4,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F8\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
+    levelFixed: 1,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    keys: Challenge10CompletedMetricKeys
+  }
+];
+var GAME_METRIC_DROPS = {
+  "stop-signal-fa": [
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "sd_detail",
+    "sd_level"
+  ],
+  "alertness-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "sd_detail",
+    "sd_level"
+  ],
+  "pursuit-rotor-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "sd_detail",
+    "sd_level"
+  ],
+  "spatial-nback-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "stars",
+    "sd_detail",
+    "sd_level"
+  ],
+  "trail-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "sd_detail",
+    "sd_level"
+  ],
+  "pinball-recall-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "stars",
+    "sd_detail",
+    "sd_level"
+  ],
+  "train-of-thoughts-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "stars",
+    "sd_detail",
+    "sd_level"
+  ],
+  "vigilance-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "sd_detail",
+    "sd_level"
+  ],
+  "schulte-table-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "fg_top_level",
+    "fg_rounds_done",
+    "fg_wrong_taps",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "rs_wrong_taps",
+    "sd_detail",
+    "sd_level"
+  ],
+  "rotating-schulte-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "fg_top_level",
+    "fg_rounds_done",
+    "fg_wrong_taps",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "st_wrong_taps",
+    "sd_detail",
+    "sd_level"
+  ],
+  "baby-animal-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "st_wrong_taps",
+    "rs_wrong_taps",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "fg_top_level",
+    "fg_rounds_done",
+    "fg_wrong_taps",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "sd_detail",
+    "sd_level"
+  ],
+  "fish-trace-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "st_wrong_taps",
+    "rs_wrong_taps",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "fg_top_level",
+    "fg_rounds_done",
+    "fg_wrong_taps",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "sd_detail",
+    "sd_level"
+  ],
+  "frog-memory-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "st_wrong_taps",
+    "rs_wrong_taps",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "sd_detail",
+    "sd_level"
+  ],
+  "peripheral-speed-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "st_wrong_taps",
+    "rs_wrong_taps",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "cb_correct",
+    "cb_rounds",
+    "cb_blocks",
+    "cb_level",
+    "c10_error_ms",
+    "c10_result_ms",
+    "c10_mode",
+    "sd_detail",
+    "sd_level"
+  ],
+  "counting-boxes-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "st_wrong_taps",
+    "rs_wrong_taps",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "fg_top_level",
+    "fg_rounds_done",
+    "fg_wrong_taps",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "c10_error_ms",
+    "c10_result_ms",
+    "c10_mode",
+    "sd_detail",
+    "sd_level"
+  ],
+  "challenge-10-seconds-fa": [
+    "ssrt_ms",
+    "ssrt_valid",
+    "stop_rate",
+    "go_count",
+    "stop_count",
+    "final_ssd_ms",
+    "median_go_rt_ms",
+    "srt_median_ms",
+    "srt_fastest_ms",
+    "srt_omissions",
+    "srt_trials",
+    "srt_omission_rate",
+    "pr_on_target_mean",
+    "pr_on_target_round1",
+    "pr_on_target_round2",
+    "nb_n_level",
+    "nb_scored",
+    "nb_correct",
+    "nb_hits",
+    "nb_misses",
+    "nb_false_alarms",
+    "nb_accuracy",
+    "tr_wrong_taps",
+    "tr_long_pauses",
+    "tr_steps_total",
+    "pb_rounds",
+    "pb_hits",
+    "pb_misses",
+    "pb_accuracy",
+    "pb_score",
+    "pb_best_size",
+    "pb_best_bumpers",
+    "tt_correct",
+    "tt_wrong",
+    "tt_trains",
+    "tt_accuracy",
+    "tt_score",
+    "vg_hits",
+    "vg_commissions",
+    "vg_omissions",
+    "vg_nogo",
+    "vg_inhib_rate",
+    "vg_omission_rate",
+    "st_wrong_taps",
+    "rs_wrong_taps",
+    "bm_moves",
+    "bm_pairs",
+    "bm_level",
+    "ft_hits",
+    "ft_wrong",
+    "ft_missed",
+    "ft_rounds",
+    "ft_level",
+    "fg_top_level",
+    "fg_rounds_done",
+    "fg_wrong_taps",
+    "ps_trials",
+    "ps_both_correct",
+    "ps_vehicle_correct",
+    "ps_location_correct",
+    "ps_field_level",
+    "ps_fastest_ms",
+    "cb_correct",
+    "cb_rounds",
+    "cb_blocks",
+    "cb_level",
+    "sd_detail",
+    "sd_level"
+  ]
+};
 var ArcadeResultReportSchema = external_exports.object({
   schema_version: external_exports.literal(1),
   game_slug: external_exports.string().trim().min(1).max(64),
@@ -31148,292 +32076,9 @@ var ArcadeResultReportSchema = external_exports.object({
   // پارشیال تخت تک‌اسکیما؛ حذف کلیدهای بیگانهٔ هر بازی پیش از ذخیره در transform پایین (قرارداد §5-۱۲)
   metrics: ArcadeResultMetricsSchema.partial()
 }).superRefine((v, ctx) => {
-  if (v.game_slug === "stop-signal-fa") {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u0627\u06CC \u062A\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of ArcadeCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "alertness-fa") {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of AlertnessCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "pursuit-rotor-fa") {
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 5) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of PursuitRotorCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "spatial-nback-fa") {
-    if (v.score_raw !== null && v.score_raw > 200) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of SpatialNbackCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "trail-fa") {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 5) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of TrailCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "pinball-recall-fa") {
-    if (v.score_raw !== null && v.score_raw > 1e5) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 16) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0622\u06CC\u0646\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u0647\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of PinballRecallCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "train-of-thoughts-fa") {
-    if (v.score_raw !== null && v.score_raw > 1e5) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 16) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0642\u0637\u0627\u0631 \u0627\u0641\u06A9\u0627\u0631 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u062F\u0648\u0631 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of TrainOfThoughtsCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "vigilance-fa") {
-    if (v.score_raw !== null && v.score_raw > 3) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of VigilanceCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "schulte-table-fa") {
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index !== 1) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of SchulteTableCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "rotating-schulte-fa") {
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index !== 1) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0648\u0644\u062A\u0647\u0654 \u0686\u0631\u062E\u0627\u0646 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of RotatingSchulteCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "baby-animal-fa") {
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 4) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F4 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of BabyAnimalCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "fish-trace-fa") {
-    if (v.score_raw !== null && v.score_raw > 1e5) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0631\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0627\u0647\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 20) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0631\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0627\u0647\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F2\u06F0 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of FishTraceCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "frog-memory-fa") {
-    if (v.score_raw !== null && v.score_raw > 9) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 9) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of FrogMemoryCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "peripheral-speed-fa") {
-    if (v.score_raw !== null && v.score_raw > 100) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0635\u0645\u06CC\u0645 \u062F\u0648\u06AF\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 3) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0635\u0645\u06CC\u0645 \u062F\u0648\u06AF\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of PeripheralSpeedCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "counting-boxes-fa") {
-    if (v.score_raw !== null && v.score_raw > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index > 6) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of CountingBoxesCompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug === "challenge-10-seconds-fa") {
-    if (v.score_raw !== null && v.score_raw > 18e4) {
-      ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F8\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F", path: ["score_raw"] });
-    }
-    if (v.level_index !== null && v.level_index !== 1) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    if (v.end_state !== "completed") return;
-    if (v.level_index === null) {
-      ctx.addIssue({ code: "custom", message: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
-    }
-    for (const key of Challenge10CompletedMetricKeys) {
-      if (v.metrics[key] === void 0) {
-        ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
-      }
-    }
-    return;
-  }
-  if (v.game_slug.startsWith("sd-")) {
+  const rule = GAME_RESULT_RULES.find((r) => r.slug === v.game_slug);
+  if (!rule) {
+    if (!v.game_slug.startsWith("sd-")) return;
     if (v.end_state !== "completed") return;
     if (v.score_raw === null) {
       ctx.addIssue({ code: "custom", message: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0627\u0634\u06AF\u0627\u0647 \u0630\u0647\u0646 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["score_raw"] });
@@ -31443,864 +32088,41 @@ var ArcadeResultReportSchema = external_exports.object({
     }
     return;
   }
+  if (v.score_raw !== null && v.score_raw > rule.scoreMax) {
+    ctx.addIssue({ code: "custom", message: rule.scoreMessage, path: ["score_raw"] });
+  }
+  if (rule.levelFixed !== void 0) {
+    if (v.level_index !== null && v.level_index !== rule.levelFixed) {
+      ctx.addIssue({ code: "custom", message: rule.levelMessage ?? "", path: ["level_index"] });
+    }
+  } else if (rule.levelMax !== void 0 && v.level_index !== null && v.level_index > rule.levelMax) {
+    ctx.addIssue({ code: "custom", message: rule.levelMessage ?? "", path: ["level_index"] });
+  }
+  if (v.end_state !== "completed") return;
+  if (v.level_index === null) {
+    ctx.addIssue({ code: "custom", message: rule.missingLevelMessage ?? "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647 \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A", path: ["level_index"] });
+  }
+  for (const key of rule.keys) {
+    if (v.metrics[key] === void 0) {
+      ctx.addIssue({ code: "custom", message: `\u0633\u0646\u062C\u0647\u0654 ${key} \u0628\u0631\u0627\u06CC \u067E\u0627\u06CC\u0627\u0646 \u0645\u0648\u0641\u0642 \u0627\u062C\u0628\u0627\u0631\u06CC \u0627\u0633\u062A`, path: ["metrics", key] });
+    }
+  }
 }).transform((v) => {
   if (v.game_slug.startsWith("sd-")) {
-    const out = {};
+    const out2 = {};
     for (const [key, val] of Object.entries(v.metrics)) {
-      if (key === "sd_detail" || key.startsWith("sd_")) out[key] = val;
+      if (key === "sd_detail" || key.startsWith("sd_")) out2[key] = val;
     }
-    return { ...v, metrics: out };
+    return { ...v, metrics: out2 };
   }
-  if (v.game_slug === "stop-signal-fa") {
-    const {
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      sd_detail,
-      sd_level,
-      ...stopSignalMetrics
-    } = v.metrics;
-    return { ...v, metrics: stopSignalMetrics };
+  const drops = GAME_METRIC_DROPS[v.game_slug];
+  if (!drops) return v;
+  const dropSet = new Set(drops);
+  const out = {};
+  for (const [key, val] of Object.entries(v.metrics)) {
+    if (!dropSet.has(key)) out[key] = val;
   }
-  if (v.game_slug === "alertness-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      sd_detail,
-      sd_level,
-      ...alertnessMetrics
-    } = v.metrics;
-    return { ...v, metrics: alertnessMetrics };
-  }
-  if (v.game_slug === "pursuit-rotor-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      sd_detail,
-      sd_level,
-      ...pursuitRotorMetrics
-    } = v.metrics;
-    return { ...v, metrics: pursuitRotorMetrics };
-  }
-  if (v.game_slug === "spatial-nback-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      stars,
-      sd_detail,
-      sd_level,
-      ...spatialNbackMetrics
-    } = v.metrics;
-    return { ...v, metrics: spatialNbackMetrics };
-  }
-  if (v.game_slug === "trail-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      sd_detail,
-      sd_level,
-      ...trailMetrics
-    } = v.metrics;
-    return { ...v, metrics: trailMetrics };
-  }
-  if (v.game_slug === "pinball-recall-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      stars,
-      sd_detail,
-      sd_level,
-      ...pinballRecallMetrics
-    } = v.metrics;
-    return { ...v, metrics: pinballRecallMetrics };
-  }
-  if (v.game_slug === "train-of-thoughts-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      stars,
-      sd_detail,
-      sd_level,
-      ...trainOfThoughtsMetrics
-    } = v.metrics;
-    return { ...v, metrics: trainOfThoughtsMetrics };
-  }
-  if (v.game_slug === "vigilance-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      sd_detail,
-      sd_level,
-      ...vigilanceMetrics
-    } = v.metrics;
-    return { ...v, metrics: vigilanceMetrics };
-  }
-  if (v.game_slug === "schulte-table-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      fg_top_level,
-      fg_rounds_done,
-      fg_wrong_taps,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      rs_wrong_taps,
-      sd_detail,
-      sd_level,
-      ...schulteTableMetrics
-    } = v.metrics;
-    return { ...v, metrics: schulteTableMetrics };
-  }
-  if (v.game_slug === "rotating-schulte-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      fg_top_level,
-      fg_rounds_done,
-      fg_wrong_taps,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      st_wrong_taps,
-      sd_detail,
-      sd_level,
-      ...rotatingSchulteMetrics
-    } = v.metrics;
-    return { ...v, metrics: rotatingSchulteMetrics };
-  }
-  if (v.game_slug === "baby-animal-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      st_wrong_taps,
-      rs_wrong_taps,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      fg_top_level,
-      fg_rounds_done,
-      fg_wrong_taps,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      sd_detail,
-      sd_level,
-      ...babyAnimalMetrics
-    } = v.metrics;
-    return { ...v, metrics: babyAnimalMetrics };
-  }
-  if (v.game_slug === "fish-trace-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      st_wrong_taps,
-      rs_wrong_taps,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      fg_top_level,
-      fg_rounds_done,
-      fg_wrong_taps,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      sd_detail,
-      sd_level,
-      ...fishTraceMetrics
-    } = v.metrics;
-    return { ...v, metrics: fishTraceMetrics };
-  }
-  if (v.game_slug === "frog-memory-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      st_wrong_taps,
-      rs_wrong_taps,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      sd_detail,
-      sd_level,
-      ...frogMemoryMetrics
-    } = v.metrics;
-    return { ...v, metrics: frogMemoryMetrics };
-  }
-  if (v.game_slug === "peripheral-speed-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      st_wrong_taps,
-      rs_wrong_taps,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      cb_correct,
-      cb_rounds,
-      cb_blocks,
-      cb_level,
-      c10_error_ms,
-      c10_result_ms,
-      c10_mode,
-      sd_detail,
-      sd_level,
-      ...peripheralSpeedMetrics
-    } = v.metrics;
-    return { ...v, metrics: peripheralSpeedMetrics };
-  }
-  if (v.game_slug === "counting-boxes-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      st_wrong_taps,
-      rs_wrong_taps,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      fg_top_level,
-      fg_rounds_done,
-      fg_wrong_taps,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      c10_error_ms,
-      c10_result_ms,
-      c10_mode,
-      sd_detail,
-      sd_level,
-      ...countingBoxesMetrics
-    } = v.metrics;
-    return { ...v, metrics: countingBoxesMetrics };
-  }
-  if (v.game_slug === "challenge-10-seconds-fa") {
-    const {
-      ssrt_ms,
-      ssrt_valid,
-      stop_rate,
-      go_count,
-      stop_count,
-      final_ssd_ms,
-      median_go_rt_ms,
-      srt_median_ms,
-      srt_fastest_ms,
-      srt_omissions,
-      srt_trials,
-      srt_omission_rate,
-      pr_on_target_mean,
-      pr_on_target_round1,
-      pr_on_target_round2,
-      nb_n_level,
-      nb_scored,
-      nb_correct,
-      nb_hits,
-      nb_misses,
-      nb_false_alarms,
-      nb_accuracy,
-      tr_wrong_taps,
-      tr_long_pauses,
-      tr_steps_total,
-      pb_rounds,
-      pb_hits,
-      pb_misses,
-      pb_accuracy,
-      pb_score,
-      pb_best_size,
-      pb_best_bumpers,
-      tt_correct,
-      tt_wrong,
-      tt_trains,
-      tt_accuracy,
-      tt_score,
-      vg_hits,
-      vg_commissions,
-      vg_omissions,
-      vg_nogo,
-      vg_inhib_rate,
-      vg_omission_rate,
-      st_wrong_taps,
-      rs_wrong_taps,
-      bm_moves,
-      bm_pairs,
-      bm_level,
-      ft_hits,
-      ft_wrong,
-      ft_missed,
-      ft_rounds,
-      ft_level,
-      fg_top_level,
-      fg_rounds_done,
-      fg_wrong_taps,
-      ps_trials,
-      ps_both_correct,
-      ps_vehicle_correct,
-      ps_location_correct,
-      ps_field_level,
-      ps_fastest_ms,
-      cb_correct,
-      cb_rounds,
-      cb_blocks,
-      cb_level,
-      sd_detail,
-      sd_level,
-      ...challenge10Metrics
-    } = v.metrics;
-    return { ...v, metrics: challenge10Metrics };
-  }
-  return v;
+  return { ...v, metrics: out };
 });
 
 // src/domain/games/routes.ts
@@ -32406,6 +32228,16 @@ var SessionLinkCreateSchema = external_exports.object({
   // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)؛ جلسهٔ درمانی درون‌اپ همچنان ۲ تا ۴
   items: external_exports.array(SessionLinkItemSchema).min(1).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
 });
+var FA_DIGITS_MSG = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
+function faDigitsMsg(v) {
+  return String(v).replace(/[0-9]/g, (d) => FA_DIGITS_MSG[Number(d)]);
+}
+__name(faDigitsMsg, "faDigitsMsg");
+function boundNumber(issue2, key) {
+  const n = Number(issue2[key]);
+  return Number.isFinite(n) ? faDigitsMsg(n) : null;
+}
+__name(boundNumber, "boundNumber");
 function faZodIssueMessage(issue2) {
   const leaf = issue2.path.length ? String(issue2.path[issue2.path.length - 1]) : "";
   if (issue2.code === "custom") return issue2.message;
@@ -32424,7 +32256,15 @@ function faZodIssueMessage(issue2) {
     }
     if (leaf === "slot") return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
     if (leaf === "order") return "\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F";
-    return issue2.message;
+    if (issue2.origin === "number") {
+      const bound = boundNumber(issue2, issue2.code === "too_big" ? "maximum" : "minimum");
+      if (bound !== null) return issue2.code === "too_big" ? `\u0645\u0642\u062F\u0627\u0631 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 ${bound} \u0628\u0627\u0634\u062F` : `\u0645\u0642\u062F\u0627\u0631 \u0628\u0627\u06CC\u062F \u062F\u0633\u062A\u200C\u06A9\u0645 ${bound} \u0628\u0627\u0634\u062F`;
+    }
+    if (issue2.origin === "string") {
+      const bound = boundNumber(issue2, issue2.code === "too_big" ? "maximum" : "minimum");
+      if (bound !== null) return issue2.code === "too_big" ? `\u0645\u062A\u0646 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 ${bound} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F` : `\u0645\u062A\u0646 \u0628\u0627\u06CC\u062F \u062F\u0633\u062A\u200C\u06A9\u0645 ${bound} \u0646\u0648\u06CC\u0633\u0647 \u0628\u0627\u0634\u062F`;
+    }
+    return "\u0645\u0642\u062F\u0627\u0631 \u062E\u0627\u0631\u062C \u0627\u0632 \u0645\u062D\u062F\u0648\u062F\u0647\u0654 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A";
   }
   if ((issue2.code === "invalid_union" || issue2.code === "invalid_value") && leaf === "slot") {
     return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
