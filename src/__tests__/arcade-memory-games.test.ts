@@ -85,3 +85,21 @@ describe('گیت ساختار بازی حافظهٔ مکان (spatial-nback-fa)'
     expect(nbJs).not.toMatch(/https?:\/\//);
   });
 });
+
+describe('موج ۱.۲۷.۱۷۰ — وقفهٔ واقعی تب مخفی و قاب کوتاه', () => {
+  test('visibilitychange: آزمون در جریان بی‌ثبت لغو می‌شود و همان آزمون در بازگشت از نو اجرا می‌شود', () => {
+    expect(nbJs).toContain('addEventListener("visibilitychange"');
+    expect(nbJs).toContain('interruptedTrial = { index: block.index }');
+    expect(nbJs).toContain('runTrial(resume)');
+    expect(nbJs).toMatch(/typeof document !== 'undefined' && typeof document\.addEventListener === 'function'/);
+    expect(nbJs).toContain('interruptedTrial = null;');
+    expect(nbJs).not.toContain('interruptedTrial = null; //');
+  });
+
+  test('هندسهٔ قاب کوتاه: بورد وابستهٔ dvh، سلول بدون min-height، پاسخ داخل دید در ۳۷۵×۳۹۰', () => {
+    expect(nbCss).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?max-width: min\(430px, 46dvh\)/);
+    expect(nbCss).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?#respond-btn \{ min-height: 52px/);
+    expect(nbCss).toMatch(/@media \(max-height: 480px\) \{[\s\S]*?\.cell \{ min-height: 0; \}/);
+    expect(nbCss).toContain('padding: 16px 16px 20px;');
+  });
+});

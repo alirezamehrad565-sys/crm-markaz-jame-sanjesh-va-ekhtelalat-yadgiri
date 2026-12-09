@@ -127,6 +127,7 @@
   var trial = null;
   var pulseTimer = null;
   var cells = [];
+  var interruptedTrial = null;
 
   function clearTimers(list) {
     while (list.length) clearTimeout(list.pop());
@@ -207,11 +208,31 @@
     byId('panel-between').hidden = true;
     byId('panel-summary').hidden = true;
     byId('panel-game').hidden = false;
+    interruptedTrial = null;
     runTrial(0);
   }
 
   function trialIsi() {
     return block.isiMin + Math.random() * (block.isiMax - block.isiMin);
+  }
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") {
+        if (block && trial && interruptedTrial === null) {
+          interruptedTrial = { index: block.index };
+          clearTimers(trial.timers);
+          setLit(trial.pos, false);
+          trial = null;
+        }
+        return;
+      }
+      if (block && interruptedTrial !== null && trial === null) {
+        var resume = interruptedTrial.index;
+        interruptedTrial = null;
+        runTrial(resume);
+      }
+    });
   }
 
   function runTrial(i) {
@@ -277,6 +298,8 @@
         pulseTimer = null;
       }, 560);
     }
+    var rb = byId('respond-btn');
+    if (document.activeElement !== rb && typeof rb.focus === 'function') rb.focus();
   }
 
   function blockLine(record) {

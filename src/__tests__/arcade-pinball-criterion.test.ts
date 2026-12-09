@@ -305,3 +305,30 @@ describe('سیم‌کشی ثبت‌نام و صفحه', () => {
     expect(Object.keys(box.module.exports as object).length).toBeGreaterThan(10);
   });
 });
+
+describe('موج ۱.۲۷.۱۷۰ — دستِ کامل هفت‌دوره و هدف لمسی حلقهٔ خروج', () => {
+  test('رفع off-by-one: شروع remaining=DEFAULT_ROUND_COUNT+1 دقیقاً ۷ دور بازی می‌کند و pb_rounds=۷ می‌شود', () => {
+    const box: { module: { exports: unknown } } = { module: { exports: {} } };
+    new Function('module', 'window', coreJs)(box.module, undefined);
+    const core = box.module.exports as { DEFAULT_ROUND_COUNT: number; resolveRound: (s: { size: number; bumperCount: number; remaining: number; score: number }, v: boolean) => { size: number; bumperCount: number; remaining: number; score: number; isGameOver: boolean } };
+    let progress: { size: number; bumperCount: number; remaining: number; score: number; isGameOver?: boolean } = { size: 4, bumperCount: 2, remaining: core.DEFAULT_ROUND_COUNT + 1, score: 0 };
+    let rounds = 0;
+    while (!progress.isGameOver && rounds < 20) {
+      progress = core.resolveRound(progress, true);
+      rounds += 1;
+    }
+    expect(rounds).toBe(7);
+    expect(progress.remaining).toBe(1);
+    expect(progress.isGameOver).toBe(true);
+    expect(appJs).toContain('remaining: C.DEFAULT_ROUND_COUNT + 1');
+  });
+
+  test('دایرهٔ هدف لمسی شفاف روی هر نشانگر حلقهٔ خروج + عرض تخته هم‌سنجیدهٔ قاب', () => {
+    expect(appJs).toContain("'class': 'pb-indicator-hit'");
+    expect(appJs).toContain("closest('.pb-indicator, .pb-indicator-hit')");
+    const css = readFileSync(join(ROOT, 'public/arcade/pinball-recall-fa/style/pinball.css'), 'utf8');
+    expect(css).toContain('.pb-indicator-hit');
+    expect(css).toContain('pointer-events: all');
+    expect(css).toContain('calc(100dvh - 180px)');
+  });
+});

@@ -45,6 +45,13 @@
     return Math.min(100, Math.round((pairs * 100) / moves));
   }
 
+  /* قاعدهٔ عبور موج ۱.۲۷.۱۷۰ — passed دیگر بی‌اطلاع نیست: بازدهی پذیرفته یعنی
+     حرکت‌ها ≤ دو برابر جفت‌ها (حافظهٔ کاری کافی برای نشاندن نمادها)؛
+     طلایی ۴ جفت با ۷ حرکت پابرجا می‌ماند (۷ ≤ ۸). */
+  function passedOf(pairs, moves) {
+    return moves <= pairs * 2 ? 1 : 0;
+  }
+
   function buildPayload(input) {
     var data = input || {};
     var level = Math.min(4, Math.max(1, Math.round(data.levelIndex || 1)));
@@ -61,7 +68,7 @@
         bm_moves: moves,
         bm_pairs: pairs,
         bm_level: level,
-        passed: 1
+        passed: passedOf(pairs, moves)
       }
     };
   }
@@ -69,6 +76,7 @@
   var BabyAnimalCore = {
     LEVELS: LEVELS,
     efficiencyOf: efficiencyOf,
+    passedOf: passedOf,
     buildPayload: buildPayload
   };
 
@@ -615,8 +623,15 @@
     }
   }
 
-  /* کانفتی پایان — بستِ vanilla معادل confetti({particleCount:200, spread:120, origin:{y:0.5}, zIndex:100}) */
+  /* کانفتی پایان — بستِ vanilla معادل confetti({particleCount:200, spread:120, origin:{y:0.5}, zIndex:100})
+     موج ۱.۲۷.۱۷۰ — گارد reduce-motion: با ترجیح کاهش حرکت، کانفتی در همان برکهٔ تعریف بی‌اجرا می‌ماند
+     (بنر و پاپ‌های پایان از قبل با CSS خاموش می‌شوند؛ اینجا جلوی ۲۰۰ ذرهٔ متحرک روی canvas گرفته می‌شود). */
   function fireConfetti() {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+    } catch (e) { /* محیط بدون matchMedia: کانفتی مثل قبل می‌ماند */ }
     var canvas = document.createElement("canvas");
     canvas.className = "ba-confetti";
     canvas.width = window.innerWidth;

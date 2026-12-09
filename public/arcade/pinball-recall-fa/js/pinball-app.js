@@ -153,6 +153,16 @@
     var g = svgEl('g', {
       transform: 'translate(' + (Math.floor(SIDE / 2) + x * SIDE) + ' ' + (Math.floor(SIDE / 2) + y * SIDE) + ')'
     });
+    /* موج ۱.۲۷.۱۷۰ — هدف لمسی (حکم مهم تیم ممیزی): دایرهٔ شفاف بزرگ‌تر زیر نشانگر؛
+       شعاع ۲۴ واحد viewBox ≈ قطر ۴۵px روی تختهٔ ۳۱۳px — کف ۴۴px لمس مرکز.
+       data-x/data-y مثل نشانگر تا closest(حکمهٔ دوکلاسه) همان خروج را می‌گیرد. */
+    g.appendChild(svgEl('circle', {
+      r: 24,
+      cx: 0, cy: 0,
+      'class': 'pb-indicator-hit',
+      'data-x': x,
+      'data-y': y
+    }));
     g.appendChild(svgEl('circle', {
       r: radius,
       cx: 0, cy: 0,
@@ -515,7 +525,11 @@
   CELLS_PER_SECOND = C.cellsPerSecondFor(CHILD_AGE);
 
   function newProgress() {
-    return { size: 4, bumperCount: C.startBumperCountFor(CHILD_AGE), remaining: C.DEFAULT_ROUND_COUNT, score: 0, isGameOver: false };
+    /* موج ۱.۲۷.۱۷۰ — رفع off-by-one دستِ کامل (حکم مهم تیم ممیزی): هستهٔ پین‌شده
+       resolveRound هر دور remaining−۱ می‌گذارد و در remaining<=1 خلاصه می‌کند؛
+       پس شروع باید DEFAULT_ROUND_COUNT+1 باشد تا دست کامل ۷ دور بازی شود و
+       چیپ «دور ۷ از ۷» و pb_rounds=۷ واقعاً رخ دهند (هستهٔ core دست‌نخورده). */
+    return { size: 4, bumperCount: C.startBumperCountFor(CHILD_AGE), remaining: C.DEFAULT_ROUND_COUNT + 1, score: 0, isGameOver: false };
   }
 
   function init() {
@@ -537,7 +551,7 @@
     byId('again-btn').addEventListener('click', backToIntro);
 
     byId('pb-board').addEventListener('pointerdown', function (event) {
-      var target = event.target.closest('.pb-indicator');
+      var target = event.target.closest('.pb-indicator, .pb-indicator-hit');
       if (!target) {
         return;
       }

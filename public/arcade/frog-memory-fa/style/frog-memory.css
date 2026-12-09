@@ -387,6 +387,30 @@ html:root body {
   .title { font-size: 14px; }
 }
 
+/* موج ۱.۲۷.۱۷۰ — قاب لنداسکیپ تبلت (۶۶۷×۳۷۵ و هم‌خانواده): بوم پرترهٔ ۳/۴ با
+   عرض ۹۲vw ارتفاع ۴۶۰px می‌سازد و اسکرول ۶۰px می‌گذارد — عرض بوم با dvh محدود می‌شود */
+@media (max-height: 700px) {
+  .fg-stage { width: min(92vw, 45dvh); }
+}
+
+/* ---------- موج ۱.۲۷.۱۷۰ — قاب کوتاه (حکم مهم تیم ممیزی): برش ۱۸۸px از بوم ۴۶۰px در
+   ۳۷۵×۳۹۰ و برش ۳۴۷px در لنداسکیپ ۶۶۷×۳۷۵ — بوم پرترهٔ ۳/۴ به لنداسکیپ‌خو ۴/۳ و
+   عرض وابسته به dvh تبدیل می‌شود؛ padRadiusFor خودش از w/h می‌خواند و نیلوفرها می‌میزند.
+   هدف: کل صحنه + نوار پایین داخل قاب، اسکرول صفر. ---------- */
+@media (max-height: 480px) {
+  .wrap { padding: 8px; gap: 6px; }
+
+  .head { display: none; }
+
+  .hud { gap: 6px; }
+
+  .fg-stage { width: min(92vw, 58dvh); }
+
+  #fg-svg { aspect-ratio: 4 / 3; }
+
+  .fg-bottom { gap: 4px; }
+}
+
 /* ---------- کم‌حرکتی ---------- */
 @media (prefers-reduced-motion: reduce) {
   #fg-start { animation: none; }

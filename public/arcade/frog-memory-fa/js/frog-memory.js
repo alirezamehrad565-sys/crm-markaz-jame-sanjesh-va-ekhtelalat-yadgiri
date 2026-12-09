@@ -245,7 +245,11 @@
     demoStep: 0,
     startTime: 0,
     timers: [],
-    padNodes: {}
+    padNodes: {},
+    /* موج ۱.۲۷.۱۷۰ — زمینهٔ دمو برای وقفهٔ تب مخفی (الگوی ترمز): همان مرحله، همان نیلوفرها،
+       همان توالی از نو در بازگشت — کودک دموی نیمه‌دیده را کامل می‌بیند */
+    demoCtx: null,
+    interruptedDemo: false
   };
   var sceneRef = null;
   var padRadius = 40;
@@ -267,6 +271,23 @@
   }
 
   function later(fn, ms) { session.timers.push(window.setTimeout(fn, ms)); }
+
+  /* موج ۱.۲۷.۱۷۰ — وقفهٔ واقعی تب مخفی در دمو (حکم مهم تیم ممیزی، الگوی ترمز موج ۱۶۹):
+     زنجیرهٔ later() دمو را بی‌ثبت می‌لغو می‌کند و در بازگشت، همان مرحله با همان نیلوفرها
+     و همان توالی از نو چیده می‌شود — کودک دیگر دمو را گم نمی‌کند و بی‌آمده خطا نمی‌زند.
+     فاز playing در تب مخفی نیازی به لغو ندارد (پاسخ خودپایه و زمان‌سنج رندر است). */
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") {
+      if (session.phase === "watching" && session.demoCtx) {
+        clearTimers();
+        session.interruptedDemo = true;
+      }
+      return;
+    }
+    if (session.interruptedDemo && session.demoCtx) {
+      runDemo(session.level, session.demoCtx.params, session.demoCtx.pads, session.demoCtx.seq);
+    }
+  });
 
   function padById(pads, id) {
     for (var i = 0; i < pads.length; i++) {
@@ -427,18 +448,26 @@
     progress.raf = requestAnimationFrame(tick);
   }
 
-  /* ── آغاز دور عین startRound منبع: INTRO ۱۵۰۰، شروع‌نشانه ۵۰۰، مکث بین پرش‌ها ۲۰۰، OUTRO ۳۰۰ ── */
+  /* ── آغاز دور عین startRound منبع: INTRO ۱۵۰۰، شروع‌نشانه ۵۰۰، مکث بین پرش‌ها از نردبان
+     jumpDelay (۱۲۰۰×۰٫۹۴^(ل−۱) کف ۵۰۰ — موج ۱۷۰: نردبان سرعتِ مردهٔ سورس وصل شد؛ پین‌های
+     levelParams عیناً پابرجا)، OUTRO ۳۰۰ ── */
   var INTRO = 1500;
   var START_CUE = 500;
-  var PAUSE_BETWEEN = 200;
   var OUTRO = 300;
 
   function startRound(lvl) {
-    clearTimers();
     var params = levelParams(lvl);
     var pads = pickPads(params.padCount);
     var padIds = pads.map(function (p) { return p.id; });
     var seq = generateSequence(padIds, params.jumpCount);
+    runDemo(lvl, params, pads, seq);
+  }
+
+  /* توالی نمایش دمو — از startRound جداسازی شد تا وقفهٔ تب مخفی همان دمو را از نو بچیند */
+  function runDemo(lvl, params, pads, seq) {
+    clearTimers();
+    session.demoCtx = { params: params, pads: pads, seq: seq };
+    session.interruptedDemo = false;
 
     session.level = lvl;
     session.sequence = seq;
@@ -460,7 +489,7 @@
     for (var i = 0; i < seq.length - 1; i++) {
       durations.push(SceneLib.jumpDuration(padById(pads, seq[i]), padById(pads, seq[i + 1])));
     }
-    var totalDemoTime = INTRO + START_CUE + durations.reduce(function (sum, d) { return sum + d + PAUSE_BETWEEN; }, 0) + OUTRO;
+    var totalDemoTime = INTRO + START_CUE + durations.reduce(function (sum, d) { return sum + d + params.jumpDelay; }, 0) + OUTRO;
     startProgress(totalDemoTime);
 
     later(function () {
@@ -478,7 +507,7 @@
           renderDots();
         }, at);
       })(j, durations[j]);
-      at += durations[j] + PAUSE_BETWEEN;
+      at += durations[j] + params.jumpDelay;
     }
 
     // Demo done → player turn, with the frog back on the start pad

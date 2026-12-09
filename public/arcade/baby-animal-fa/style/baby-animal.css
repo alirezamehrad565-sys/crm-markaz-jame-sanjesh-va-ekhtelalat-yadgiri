@@ -28,7 +28,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 32px 16px; /* px-4 py-8 */
+  padding: 18px 16px; /* موج ۱۷۰: ۳۲→۱۸ — اسکرول ۸۵px در ۳۷۵×۶۶۷ حذف */
   border-radius: 12px; /* rounded-xl */
   background-image: linear-gradient(to bottom right, #86efac, #93c5fd); /* from-green-300 to-blue-300 */
   overflow: hidden;
@@ -36,13 +36,14 @@
 }
 
 .ba-title {
-  margin: 0 0 16px; /* mb-4 */
+  margin: 0 0 12px;
   font-size: 30px; /* text-3xl */
   line-height: 1.2;
   font-weight: 700;
-  color: #fff;
+  /* موج ۱.۲۷.۱۷۰ — حکم بحرانی کنتراست تیم ممیزی: سفید روی گرادیان ۱٫۴۰:۱ بود؛
+     سبز ۹۰۰ روی هر دو سر گرادیان ۵٫۰۵ تا ۶٫۴۹:۱ (پین آزمون) */
+  color: #14532d;
   text-align: center;
-  text-shadow: 0 10px 15px -3px rgba(0, 0, 0, .3), 0 4px 6px -4px rgba(0, 0, 0, .3); /* drop-shadow-lg */
   z-index: 10;
 }
 
@@ -51,12 +52,11 @@
 }
 
 .ba-subtitle {
-  margin: -6px 0 16px;
+  margin: -6px 0 12px;
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, .85);
+  color: rgba(20, 83, 45, .85);
   text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
   z-index: 10;
 }
 
@@ -67,7 +67,7 @@
   align-items: center;
   width: 100%;
   max-width: 768px; /* max-w-3xl */
-  margin-bottom: 24px; /* mb-6 */
+  margin-bottom: 10px; /* موج ۱۷۰: ۲۴→۱۰ */
   padding: 0 8px; /* px-2 */
   z-index: 10;
   box-sizing: border-box;
@@ -84,19 +84,17 @@
   margin: 0;
   font-size: 20px; /* text-xl */
   font-weight: 600;
-  color: #fff;
-  text-shadow: 0 4px 6px rgba(0, 0, 0, .25); /* drop-shadow */
+  color: #14532d;
   font-variant-numeric: tabular-nums;
 }
 
 .ba-chip {
-  color: #fff;
-  background: rgba(255, 255, 255, .28);
+  color: #14532d;
+  background: rgba(255, 255, 255, .5);
   border-radius: 999px;
   padding: 3px 12px;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .2);
 }
 
 /* ===== دکمه‌ها (معادل variants شادکن منبع) ===== */
@@ -148,7 +146,7 @@
   display: grid;
   gap: 8px; /* gap-2 */
   width: 100%;
-  margin-bottom: 24px; /* mb-6 */
+  margin-bottom: 10px; /* موج ۱۷۰: ۲۴→۱۰ */
   z-index: 10;
   box-sizing: border-box;
 }
@@ -282,7 +280,7 @@
 .ba-difficulty-wrap {
   width: 100%;
   max-width: 768px; /* max-w-3xl */
-  margin-bottom: 8px; /* mb-2 */
+  margin-bottom: 4px; /* موج ۱۷۰: ۸→۴ */
   z-index: 10;
   box-sizing: border-box;
 }
@@ -290,10 +288,9 @@
 .ba-difficulty-label {
   margin: 0 0 8px; /* mb-2 */
   text-align: center;
-  color: #fff;
+  color: #14532d;
   font-weight: 500;
   font-size: 14px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
 }
 
 .ba-difficulty {
@@ -428,6 +425,48 @@
   .ba-card__inner { transition: none; }
   .ba-card.is-matching { animation: none; }
   .ba-card__inner { scale: 1 !important; }
+}
+
+/* موج ۱.۲۷.۱۷۰ — قاب کوتاه/لنداسکیپ (حکم مهم تیم ممیزی): در ارتفاع ≤۴۸۰px
+   تیتر/زیرنویس/یادداشت مبدأ پنهان و بورد با عرض ۳۰۰px و کارت ۸۰٪ فشرده می‌شود
+   تا بورد + HUD + کنترل توقف داخل قاب ۳۷۵×۳۹۰ بمانند (اسکرول ۳۶۲px → هدف صفر).
+   دشواری باقی می‌ماند (در شروع لازم است) ولی فشرده‌تر. */
+@media (max-height: 480px) {
+  body { padding: 4px 8px 2px; }
+
+  .wrap { min-height: 0; padding: 4px 8px; gap: 6px; } /* min-height:100dvh + padding 24 خودش ۲۴px سرریز می‌ساخت */
+
+  .ba-panel { padding: 6px 8px; }
+
+  .ba-title, .ba-subtitle { display: none; }
+
+  .ba-hud { margin-bottom: 4px; }
+
+  .ba-hud__side { gap: 4px; }
+
+  .ba-moves { font-size: 14px; }
+
+  .ba-chip { font-size: 11px; padding: 2px 8px; }
+
+  .ba-board { margin-bottom: 4px; gap: 3px; }
+
+  .ba-panel .ba-board { max-width: 300px; } /* تخصیص بالاتر از ba-max-lg در قاب کوتاه */
+
+  .ba-panel .ba-card__inner { padding-bottom: var(--ba-card-pb-short, 74%); }
+
+  .ba-difficulty-wrap { margin-bottom: 0; }
+
+  .ba-difficulty-label { display: none; }
+
+  .ba-difficulty { gap: 4px; }
+
+  .ba-diff-btn { min-width: 0; min-height: 30px; font-size: 10.5px; padding: 3px 6px; } /* دو ردیف فشرده؛ برچسب شامل اندازهٔ شبکه است */
+
+  .ba-btn { min-height: 34px; padding: 5px 10px; }
+
+  .ba-bottom { margin-top: 0; }
+
+  .source-note { display: none; }
 }
 
 /* صفحهٔ همیشه روشن — حکم کارفرما؛ پین توکن روشن با خاصیت بالاتر از پوسته (الگوی موج ۱۶۰/۱۶۱) */

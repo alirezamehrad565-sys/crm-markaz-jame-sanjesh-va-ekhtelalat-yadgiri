@@ -18,7 +18,7 @@ body {
   color: var(--text);
   line-height: 1.8;
   min-height: 100vh;
-  padding: 16px 16px 48px;
+  padding: 16px 16px 20px; /* موج ۱۷۰: ۴۸→۲۰ — لبهٔ پایین بدون footer بی‌استفاده */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -35,6 +35,27 @@ body {
 .panel {
   padding: 20px;
   margin-top: 14px;
+}
+
+/* موج ۱.۲۷.۱۷۰ — قاب کوتاه: فشرده‌سازی سطرهای ثابت صفحه تا تخته در dvh−۱۸۰ درست شود */
+@media (max-height: 480px) {
+  body { padding: 8px 12px 6px; }
+
+  .panel { padding: 8px; margin-top: 2px; }
+
+  .panel h2 { font-size: 1.1rem; margin: 2px 0 4px; }
+
+  .pb-status { margin-bottom: 2px; }
+
+  .pb-memo { min-height: 26px; }
+
+  .actions { margin-top: 2px; }
+
+  .btn { min-height: 44px; }
+
+  .open-hero svg { width: 72px; }
+
+  .open-title { font-size: 1.2rem; margin: 4px 0 2px; }
 }
 
 .panel h2 {
@@ -98,7 +119,11 @@ body {
 }
 
 #pb-board {
-  width: min(100%, 560px);
+  /* موج ۱.۲۷.۱۷۰ — حکم مهم تیم ممیزی: برش ۵۲px ردیف خروج در ۳۷۵×۳۹۰ و برش ۲۸۶px
+     در لنداسکیپ ۶۶۷×۳۷۵ — عرض تخته به ارتفاع قاب هم‌سنجیده می‌شود:
+     سقف ۵۶۰px مثل قبل + کف ارتفاع آزاد (dvh−۱۸۰: هدر/HUD/اقدام فشرده ≈۱۸۰px).
+     در قاب‌های بلند هیچ تغییری نمی‌بیند (۵۶۰ حاکم می‌ماند). */
+  width: min(100%, 560px, calc(100dvh - 180px));
   height: auto;
   touch-action: manipulation;
   user-select: none;
@@ -120,6 +145,13 @@ body {
   stroke-width: 3;
   cursor: default;
   transition: fill 0.12s ease, stroke 0.12s ease;
+}
+
+/* موج ۱.۲۷.۱۷۰ — دایرهٔ هدف لمسی شفاف (حکم مهم تیم ممیزی): بی‌رنگ است، فقط ضربه می‌گیرد */
+.pb-indicator-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
 }
 
 #pb-root[data-phase="guess"] .pb-indicator {

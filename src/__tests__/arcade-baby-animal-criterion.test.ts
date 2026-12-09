@@ -13,6 +13,7 @@ type Payload = {
 type BabyAnimalCoreApi = {
   LEVELS: Array<{ cols: number; rows: number; pairs: number; minAge: number }>;
   efficiencyOf: (pairs: number, moves: number) => number;
+  passedOf: (pairs: number, moves: number) => number;
   buildPayload: (input: { moves: number; levelIndex: number; ageYears: number | null }) => Payload;
 };
 
@@ -55,5 +56,36 @@ describe('اتصال جفت‌یابی بچه‌جانوران (baby-animal-fa) 
   test('تشخیص‌پذیری: دو فراخوانی با ورودی یکسان خروجی عمیقاً برابر می‌دهد', () => {
     expect(core.buildPayload({ moves: 5, levelIndex: 1, ageYears: 4 }))
       .toEqual(core.buildPayload({ moves: 5, levelIndex: 1, ageYears: 4 }));
+  });
+});
+
+describe('موج ۱.۲۷.۱۷۰ — passed معنادار و کنتراست متن گیم‌پلی', () => {
+  test('قاعدهٔ عبور: حرکت ≤ دو برابر جفت = ۱؛ بیشتر = صفر — طلایی ۷/۴ پابرجا', () => {
+    expect(core.passedOf(3, 6)).toBe(1);
+    expect(core.passedOf(3, 7)).toBe(0);
+    expect(core.passedOf(4, 8)).toBe(1);
+    expect(core.passedOf(8, 40)).toBe(0);
+    expect(core.buildPayload({ moves: 7, levelIndex: 2, ageYears: null }).metrics.passed).toBe(1);
+    expect(core.buildPayload({ moves: 9, levelIndex: 1, ageYears: null }).metrics.passed).toBe(0);
+  });
+
+  test('کنتراست: سبز ۹۰۰ متن HUD روی هر دو سر گرادیان ≥ ۴٫۵:۱', () => {
+    const lum = (r: number, g: number, b: number) => {
+      const f = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const fg = lum(0x14, 0x53, 0x2d);
+    const ratioTo = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      const bg = lum((n >> 16) & 255, (n >> 8) & 255, n & 255);
+      return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+    };
+    expect(ratioTo('#86efac')).toBeGreaterThanOrEqual(4.5);
+    expect(ratioTo('#93c5fd')).toBeGreaterThanOrEqual(4.5);
+    const css = readFileSync(join(ROOT, 'public/arcade/baby-animal-fa/style/baby-animal.css'), 'utf8');
+    expect(css).toMatch(/\.ba-title \{[^}]*color: #14532d/);
+    expect(css).toMatch(/\.ba-moves \{[^}]*color: #14532d/);
+    expect(css).toMatch(/\.ba-chip \{[^}]*color: #14532d/);
+    expect(css).toMatch(/\.ba-difficulty-label \{[^}]*color: #14532d/);
   });
 });
