@@ -7,7 +7,8 @@ import { renderGamesReportPanel } from '../games-console.js';
 import { renderSessionMode } from './session-mode.js';
 import { sameOriginPathOf } from './session-mode.js';
 import {
-  REHACOM_GROUPS,
+  CATALOG_THEMES,
+  CATALOG_THEME_BY_ID,
   REHACOM_GROUP_BY_ID,
   REHACOM_GROUP_BY_GOAL,
   rehacomGroupOfGoal,
@@ -27,6 +28,8 @@ import {
   mindOfSd,
   mindOfKind,
   mindOfArcade,
+  themeOfSlug,
+  themeOfKind,
   latestPackageOf
 } from '../rehacom.js';
 import { session } from '../api.js';
@@ -50,7 +53,10 @@ const STATUS_RANK = { published: 0, review: 1, draft: 2, retired: 3 };
 
 const DOMAIN_BY_GOAL = REHACOM_GROUP_BY_GOAL;
 const FALLBACK_DOMAIN = REHACOM_GROUP_BY_ID.general;
-const DOMAIN_ORDER = REHACOM_GROUPS.map((g) => g.title);
+/* موج ۱.۲۷.۱۶۶ — فاز ۱ حکم داوری کاتالوگ: واژگان موضوعی واحد (CATALOG_THEMES در rehacom.js) جایگزین
+   دو واژگان موازی گروه مرکز/حوزهٔ وندور در کاتالوگ می‌شود؛ گروه‌های REHACOM برای توصیه‌گر، راهنمای
+   درمانگر و گزارش پیشرفت دست‌نخورده می‌مانند. گروه ناشناخته به کف ورود می‌رود تا رابط زنده بماند. */
+const FALLBACK_THEME = 't-attention';
 
 const ROLE_CLASS = { warmup: 'gmk-role--warm', main: 'gmk-role--main', closing: 'gmk-role--close' };
 const SLOT_CLASS = { warmup: 'gmk-path__step--warm', main: 'gmk-path__step--main', closing: 'gmk-path__step--close' };
@@ -74,6 +80,13 @@ function domainOfEntry(entry) {
   return entry.kind === 'arcade'
     ? (REHACOM_GROUP_BY_ID[entry.game.group] ?? FALLBACK_DOMAIN)
     : domainOf(entry.pkg, entry.goalNames);
+}
+
+/* موج ۱.۲۷.۱۶۶ — گروه موضوعی هر مدخل بانک: بسته با kind خود، بازی با اسلاگ خود (تک‌منبع rehacom.js) */
+function themeOfEntry(entry) {
+  return entry.kind === 'arcade'
+    ? themeOfSlug(entry.game.slug)
+    : themeOfKind(kindRefOfPkg(entry.pkg));
 }
 
 const KIND_STAGE_COUNT = { gonogo: 6, numline: 6 };
@@ -497,8 +510,9 @@ function openArcadeDetails(entry, goSession) {
   });
 }
 
-/* موج ۱.۲۷.۱۴۱ — نوار واحد فیلتر: گروه REHACOM مشترک بانک+باشگاه زیر همان کلید قدیمی gmk_sd_domain
-   (بدون مایگریشن؛ مقادیر قبلی id همان فضای جدید است — D4/D8)؛ مقدار نامعتبر → '' و localStorage معلول → پیش‌فرض (§۷-۸). */
+/* موج ۱.۲۷.۱۴۱ — نوار واحد فیلتر زیر کلید قدیمی gmk_sd_domain؛ موج ۱.۲۷.۱۶۶ — مقدار ذخیره‌شده اکنون
+   شناسهٔ «گروه موضوعی» است (مقادیر قدیمی id گروه REHACOM نامعتبر شمرده می‌شوند → ''؛ بدون مایگریشن)؛
+   مقدار نامعتبر → '' و localStorage معلول → پیش‌فرض (§۷-۸). */
 const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain';
 const SD_CLUB_MIND_KEY = 'gmk_sd_mind';
 
@@ -547,10 +561,35 @@ function mindPasses(ids) {
 }
 
 function sdLoadGroup() {
-  try { const v = localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; return v && REHACOM_GROUP_BY_ID[v] ? v : ''; } catch (e) { return ''; }
+  try { const v = localStorage.getItem(SD_CLUB_DOMAIN_KEY) ?? ''; return v && CATALOG_THEME_BY_ID[v] ? v : ''; } catch (e) { return ''; }
 }
 function sdPersist(state) {
   try { localStorage.setItem(SD_CLUB_DOMAIN_KEY, state.group); } catch (e) { /* بی‌اهمیت */ }
+}
+
+/* موج ۱.۲۷.۱۶۶ — پایداری حالت باز/بستهٔ آکاردئون موضوعی؛ فهرست شناسهٔ گروه‌های باز در localStorage.
+   مقدار نامعتبر (گروه حذف‌شده) در خواندن صافی می‌شود؛ localStorage معلول → null یعنی «هنوز دست نزده»
+   و در آن حالت گروه پیش‌فرض (گروه نخستین فعالیت مسیر پیشنهادی یا کف ورود) باز می‌ماند (§۳-۱ طرح). */
+const ACC_OPEN_KEY = 'gmk_cat_acc';
+
+function accLoadOpen() {
+  try {
+    const v = JSON.parse(localStorage.getItem(ACC_OPEN_KEY) ?? 'null');
+    if (!Array.isArray(v)) return null;
+    return new Set(v.filter((x) => typeof x === 'string' && CATALOG_THEME_BY_ID[x]));
+  } catch (e) { return null; }
+}
+
+function accSaveOpen(openSet) {
+  try { localStorage.setItem(ACC_OPEN_KEY, JSON.stringify([...openSet])); } catch (e) { /* بی‌اهمیت */ }
+}
+
+/* «بازکردن همه / جمع‌کردن همه» — حالت گذرای همین بار رندر؛ در localStorage نمی‌نشیند (§۳-۱ طرح) */
+const accToggleState = { all: false };
+
+/* آیا فیلتری فعال است؟ با فیلتر فعال، گروه‌های دارای نتیجه خودکار باز می‌شوند و حالت دستی کنار می‌رود (§۳-۳ طرح) */
+function catalogFilterActive(state) {
+  return !!(state.q || state.group || mindState.target || state.showOut);
 }
 
 function sdSvgNode(svgHtml, extraCls) {
@@ -653,95 +692,113 @@ function openSdDetails(ex, goSession) {
   });
 }
 
-function sdGroupedDeck(filtered, goSession) {
-  /* دکٔ باشگاه با سربرگ گروه مرکز — الگوی بانک با شناسهٔ جداشدهٔ gmk-cat-sd-<gid> (D6) تا هرگز دو عنصر
-     با id یکسان در صفحه نباشد؛ ترتیب گروه‌ها عین REHACOM_GROUPS و فقط گروه‌های غیرخالی رندر می‌شوند (§۳.۱) */
-  const byGroup = new Map();
-  for (const e of filtered) {
-    const g = REHACOM_GROUP_BY_ID[e.group] ?? REHACOM_GROUP_BY_ID.general;
-    if (!byGroup.has(g.id)) byGroup.set(g.id, { g, rows: [] });
-    byGroup.get(g.id).rows.push(e);
+/* موج ۱.۲۷.۱۶۶ — آکاردئون موضوعی کاتالوگ (فاز ۱ حکم داوری مسابقهٔ طراحی، §۳ سند طرح):
+   دو دکٔ همیشه‌باز موازی (بانک بر پایهٔ گروه مرکز + باشگاه بر پایهٔ حوزهٔ وندور) در یک آکاردئون
+   details/summary بومی ادغام شد — همان الگوی «مسیر جلسهٔ پیشنهادی» و «پیش‌نویس‌ها»؛ بدون کتابخانه.
+   هر گروه یک details با شناسهٔ پایدار gmk-cat-<tid>؛ سربرگ = چیپ رنگی + شمارنده + فلش چرخان؛
+   بدنه = دکٔ کارت با همان سه سازندهٔ کارت (pkg/arcade/sd) — کارت‌ها دست‌نخورده‌اند.
+   ترتیب درون‌گروه: بانک با compareEntries (تیر/نقش/تناسب سنی) سپس باشگاه با نام فارسی (D7).
+   حالت باز/بسته: با فیلتر فعال همهٔ گروه‌های دارای نتیجه خودکار باز می‌شوند؛ بی‌فیلتر حالت دستی
+   localStorage (gmk_cat_acc) و در نبود آن گروه پیش‌فرض (نخستین فعالیت مسیر پیشنهادی یا کف ورود).
+   کیبورد: Enter/Space بومی summary؛ فلش بالا/پایین فوکوس را بین سربرگ‌ها می‌چرخاند (§۳-۵ طرح). */
+function accordionDeck(bankShown, sdShown, band, goals, goalNames, onDone, goSession, opts) {
+  const buckets = new Map();
+  for (const t of CATALOG_THEMES) buckets.set(t.id, { theme: t, bank: [], sd: [] });
+  for (const e of bankShown) {
+    const bk = buckets.get(themeOfEntry(e)) ?? buckets.get(FALLBACK_THEME);
+    bk.bank.push(e);
   }
-  const wrap = el('div', {});
-  for (const g of REHACOM_GROUPS) {
-    const bucket = byGroup.get(g.id);
-    if (!bucket) continue;
+  for (const ex of sdShown) {
+    const bk = buckets.get(themeOfSlug('sd-' + ex.id + '-fa')) ?? buckets.get(FALLBACK_THEME);
+    bk.sd.push(ex);
+  }
+  const manual = opts.filterActive ? null : accLoadOpen();
+  const summaries = [];
+  const wrap = el('div', { class: 'gmk-accwrap' });
+  for (const t of CATALOG_THEMES) {
+    const bk = buckets.get(t.id);
+    const n = bk.bank.length + bk.sd.length;
+    if (!n) continue;
+    const bankRows = bk.bank.map((e) => ({
+      kind: e.kind,
+      pkg: e.pkg,
+      game: e.game,
+      goalNames: e.goalNames,
+      id: e.kind === 'pkg' ? e.pkg.id : e.game.slug,
+      status: e.kind === 'pkg' ? e.pkg.status : 'published',
+      meta: metaOf(e, goals)
+    }));
+    bankRows.sort((a, b) => compareEntries(a, b, band));
+    const cards = bankRows.map((r) => r.kind === 'pkg'
+      ? pkgCard(r, goals, goalNames, band, onDone, goSession)
+      : arcadeCard(r, band, goSession));
     /* مرتب‌سازی درون‌گروه باشگاه: نام فارسی (D7) */
-    const rows = [...bucket.rows].sort((a, b) => a.name.localeCompare(b.name, 'fa'));
-    wrap.appendChild(el('section', { class: 'gmk-group', id: `gmk-cat-sd-${g.id}` },
-      el('div', { class: 'gmk-group__head' },
-        el('span', { class: `gmk-chip ${g.cls || 'gmk-chip--d1'}` },
-          el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), g.title),
-        el('span', { class: 'gmk-group__line', 'aria-hidden': 'true' })),
-      el('div', { class: 'gmk-deck gmk-sd__deck' },
-        rows.map((e) => sdCard(e, goSession)))));
+    const sdRows = [...bk.sd].sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+    cards.push(...sdRows.map((e) => sdCard(e, goSession)));
+    const summary = el('summary', { class: 'gmk-acc__summary' },
+      el('span', { class: `gmk-chip ${t.cls}` },
+        el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), t.title),
+      el('span', { class: 'gmk-acc__count' }, `(${fa(n)})`),
+      el('span', { class: 'gmk-acc__arrow', 'aria-hidden': 'true' }, icon('chevD', 14)));
+    const details = el('details', { class: 'gmk-acc', id: `gmk-cat-${t.id}`, 'data-theme-id': t.id },
+      summary,
+      el('div', { class: 'gmk-acc__body' }, el('div', { class: 'gmk-deck' }, cards)));
+    if (opts.openAll || opts.filterActive || (manual ? manual.has(t.id) : t.id === opts.defaultOpenId)) details.open = true;
+    /* پایداری فقط با ژست کاربر: click روی سربرگ (کلیک ماوس یا Enter/Space بومی summary).
+       رویداد toggle عمداً مصرف نمی‌شود چون باز شدن برنامه‌ای هر بار رندر هم رویداد می‌فرستد
+       و حالت خودکار (فیلتر/بازکردن همه) را به‌اشتباه در localStorage می‌نویسد. */
+    summary.addEventListener('click', () => {
+      if (opts.filterActive) return;
+      setTimeout(() => {
+        const cur = accLoadOpen() ?? new Set();
+        if (details.open) cur.add(t.id); else cur.delete(t.id);
+        accSaveOpen(cur);
+      }, 0);
+    });
+    summaries.push(summary);
+    wrap.appendChild(details);
   }
+  summaries.forEach((s, i) => s.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const next = summaries[(i + (e.key === 'ArrowDown' ? 1 : summaries.length - 1)) % summaries.length];
+    next?.focus();
+  }));
   return wrap;
 }
 
-function sdClubSection(state, onFilter, goSession) {
-  const q = (state.q || '').trim();
-  const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
-  const groupTitle = (id) => (REHACOM_GROUP_BY_ID[id] ?? {}).title ?? '';
-  /* پالایش باشگاه (§۲.۴): گروهِ مشترک بانک+باشگاه ∧ هدف تمرین ∧ جست‌وجو.
-     باند سنی عمداً در این منطق حضور ندارد: ages:null همیشه سازگار می‌گذرد (spec §۱-بند ۸، §۲.۴)
-     و چیپ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ همین رفتار است. */
-  const filtered = SD_EXERCISES.filter((e) => {
-    if (state.group && e.group !== state.group) return false;
-    if (!mindPasses(mindOfSd(e.id))) return false;
-    if (!q) return true;
-    const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${e.ref ?? ''} ${mindTitlesOf(mindOfSd(e.id)).map((t) => t.title).join(' ')}`;
-    return hay.includes(q);
-  });
-
-  const count = filtered.length === SD_EXERCISES.length
-    ? `${fa(SD_EXERCISES.length)} تمرین باشگاه`
-    : `${fa(filtered.length)} از ${fa(SD_EXERCISES.length)} تمرین باشگاه`;
-
-  const deck = filtered.length
-    ? sdGroupedDeck(filtered, goSession)
-    : emptyState({
-      iconName: 'search',
-      title: 'تمرینی با این فیلتر پیدا نشد',
-      hint: 'گروه یا هدف را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
-    });
-
-  return [
-    el('div', { class: 'card gmk-card gmk-sd__intro' },
-      el('div', { class: 'gmk-card__head' },
-        el('span', { class: 'gmk-sd__brand', 'aria-hidden': 'true' },
-          sdSvgNode(SD_EXERCISES.find((x) => x.id === 'memoria').svg, 'sd-fig--brand')),
-        el('div', { class: 'gmk-card__titlewrap' },
-          el('div', { class: 'gmk-card__title' }, 'باشگاه ذهن'),
-          el('div', { class: 'gmk-sd-card__sub' }, 'تمرین‌های شناختی فارسی‌سازی‌شده برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.')
-        )
-      ),
-      el('p', { class: 'gmk-card__desc' },
-        `${fa(SD_EXERCISES.length)} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه علمی مرکز. هر تمرین از طریق جلسه برای کودک صادر می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» پرونده دیده می‌شود.`),
-      el('div', { class: 'gmk-card__actions' },
-        el('button', { class: 'btn btn--primary btn--sm', type: 'button',
-          'aria-label': 'اجرای باشگاه ذهن درون اپ',
-          onclick: (e) => lockBtn(e.currentTarget, () => {
-            /* اپ باشگاه ذهن هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
-            openGamePlayer({ title: 'باشگاه ذهن', src: '/play/sd/?embed=1&theme=dark' });
-          })
-        }, icon('play', 14), 'شروع باشگاه'),
-        el('a', { class: 'btn btn--soft btn--sm', href: '/arcade/therapist-guide/', target: '_blank', rel: 'noopener',
-          'aria-label': 'راهنمای درمانگر در تب تازه' }, icon('book', 14), 'راهنمای درمانگر')
+/* کارت معرفی «باشگاه ذهن» — کپی همان کارت پیشین (پین T2)؛ فقط از دکٔ جدا شده و بالای آکاردئون می‌نشیند */
+function clubIntroCard() {
+  return el('div', { class: 'card gmk-card gmk-sd__intro' },
+    el('div', { class: 'gmk-card__head' },
+      el('span', { class: 'gmk-sd__brand', 'aria-hidden': 'true' },
+        sdSvgNode(SD_EXERCISES.find((x) => x.id === 'memoria').svg, 'sd-fig--brand')),
+      el('div', { class: 'gmk-card__titlewrap' },
+        el('div', { class: 'gmk-card__title' }, 'باشگاه ذهن'),
+        el('div', { class: 'gmk-sd-card__sub' }, 'تمرین‌های شناختی فارسی‌سازی‌شده برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.')
       )
     ),
-    el('div', { class: 'gmk-sd__bar' },
-      el('span', { class: 'gmk-toolbar__count', 'data-sd-count': '', 'aria-live': 'polite' }, count)
-    ),
-    deck
-  ];
+    el('p', { class: 'gmk-card__desc' },
+      `${fa(SD_EXERCISES.length)} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده (فلنکر، استروپ، کورسی و…) در ۸ گروه موضوعی. هر تمرین از طریق جلسه برای کودک صادر می‌شود، نتیجه‌اش در پرونده می‌نشیند و روند جلسه‌به‌جلسه در کارت «گزارش پیشرفت» پرونده دیده می‌شود.`),
+    el('div', { class: 'gmk-card__actions' },
+      el('button', { class: 'btn btn--primary btn--sm', type: 'button',
+        'aria-label': 'اجرای باشگاه ذهن درون اپ',
+        onclick: (e) => lockBtn(e.currentTarget, () => {
+          /* اپ باشگاه ذهن هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
+          openGamePlayer({ title: 'باشگاه ذهن', src: '/play/sd/?embed=1&theme=dark' });
+        })
+      }, icon('play', 14), 'شروع باشگاه'),
+      el('a', { class: 'btn btn--soft btn--sm', href: '/arcade/therapist-guide/', target: '_blank', rel: 'noopener',
+        'aria-label': 'راهنمای درمانگر در تب تازه' }, icon('book', 14), 'راهنمای درمانگر')
+    )
+  );
 }
 
 /* موج ۱.۲۷.۱۵۸ — ری‌ورک فیلتر کاتالوگ به فرمان کارفرما («اون فیلتر تمرین بالای صفحه رو ریورک کن»):
-   دو نوار جدا و ناهماهنگ قدیمی (pkgToolbar + نوار gmk-mindbar) در یک کارت واحد gmk-filterbar سه‌ردیفی ادغام شدند —
-   ردیف ۱ جست‌وجو + شمارش بانک، ردیف ۲ دو سلکت برچسب‌دار «گروه علمی» و «هدف تمرین»، ردیف ۳ چیپ‌های باند سنی.
-   منطق پالایش، کلیدهای localStorage و aria-labelهای دقیق بایت‌به‌بیت همان است — فقط ساختار DOM و برچسب‌ها تازه شده.
-   هوک‌های آزمون حفظ‌شده: class 'gmk-toolbar' روی ردیف جست‌وجو، 'data-count' روی شمارش، 'data-sd-count' در باشگاه. */
+   دو نوار جدا و ناهماهنگ قدیمی در یک کارت واحد gmk-filterbar سه‌ردیفی ادغام شدند.
+   موج ۱.۲۷.۱۶۶ — فاز ۱ حکم داوری: سلکت «گروه علمی» → «گروه موضوعی» (واژگان واحد CATALOG_THEMES)،
+   شمارندهٔ واحد با دو زیرشمارش بانک/باشگاه (رفع A2) و دکمهٔ «بازکردن همه / جمع‌کردن همه» در ردیف جست‌وجو.
+   هوک‌های آزمون: class 'gmk-toolbar' روی ردیف جست‌وجو، 'data-count' روی شمارش، 'data-sd-count' زیرشمارش باشگاه. */
 function pkgFilterbar(state, ageBarEl, onFilter) {
   const search = el('input', {
     class: 'input', type: 'search', placeholder: 'جست‌وجوی تمرین…',
@@ -749,36 +806,65 @@ function pkgFilterbar(state, ageBarEl, onFilter) {
   });
   search.addEventListener('input', () => { state.q = search.value.trim(); onFilter(); });
 
-  /* سلکت گروه REHACOM — اهرم مشترک بانک + باشگاه (spec §۱-بند ۸، D2/D3):
-     فهرست گزینه‌ها ثابت و کامل ۱۰ گروه است (نه دینامیک از ردیف‌های موجود) تا واژگان پایدار بماند. */
-  const groupSel = el('select', {
-    class: 'select', 'aria-label': 'فیلتر گروه علمی مرکز',
-    title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان فیلتر می‌شوند'
+  /* سلکت گروه موضوعی — اهرم مشترک بانک + باشگاه (§۳-۳ طرح):
+     فهرست گزینه‌ها ثابت و کامل است (نه دینامیک از ردیف‌های موجود) تا واژگان پایدار بماند. */
+  const themeSel = el('select', {
+    class: 'select', 'aria-label': 'فیلتر گروه موضوعی کاتالوگ',
+    title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان بر پایهٔ گروه موضوعی فیلتر می‌شوند'
   },
     el('option', { value: '' }, 'همهٔ گروه‌ها'),
-    ...REHACOM_GROUPS.map((g) => el('option', { value: g.id }, g.title)));
-  groupSel.addEventListener('change', () => { state.group = groupSel.value; sdPersist(state); onFilter(); });
+    ...CATALOG_THEMES.map((t) => el('option', { value: t.id }, t.title)));
+  themeSel.addEventListener('change', () => { state.group = themeSel.value; sdPersist(state); onFilter(); });
+  if (state.group) themeSel.value = state.group;
 
   const count = el('span', { class: 'gmk-toolbar__count', 'data-count': '', 'aria-live': 'polite' }, '');
 
+  const openAllBtn = el('button', { class: 'btn btn--soft btn--sm', type: 'button' });
+  openAllBtn.addEventListener('click', () => {
+    accToggleState.all = !accToggleState.all;
+    /* حالت بازکردن/جمع‌کردن همه به‌عنوان حالت دستی ثبت می‌شود تا رندر بعدی با گروه پیش‌فرض آن را برهم نزند (§۳-۱ طرح) */
+    accSaveOpen(accToggleState.all ? new Set(CATALOG_THEMES.map((t) => t.id)) : new Set());
+    onFilter();
+  });
+
   return {
     root: el('section', { class: 'card gmk-filterbar', role: 'group', 'aria-label': 'فیلتر کاتالوگ تمرین‌ها و باشگاه ذهن' },
-      /* ردیف ۱ — جست‌وجو + شمارش بانک؛ ظرف gmk-toolbar هوک آزمون است و با پوستهٔ کارت هم‌ریخته می‌شود */
+      /* ردیف ۱ — جست‌وجو + شمارش واحد + بازکردن همه؛ ظرف gmk-toolbar هوک آزمون است و با پوستهٔ کارت هم‌ریخته می‌شود */
       el('div', { class: 'gmk-toolbar' },
         el('div', { class: 'gmk-filterbar__search' }, search),
-        count),
-      /* ردیف ۲ — دو سلکت برچسب‌دار؛ امروز سلکت‌ها بی‌برچسب فقط aria-label داشتند */
+        count,
+        openAllBtn),
+      /* ردیف ۲ — دو سلکت برچسب‌دار */
       el('div', { class: 'gmk-filterbar__fields' },
         el('div', { class: 'gmk-filterbar__field' },
-          el('span', { class: 'gmk-filterbar__label' }, icon('layers', 15), 'گروه علمی'),
-          groupSel),
+          el('span', { class: 'gmk-filterbar__label' }, icon('layers', 15), 'گروه موضوعی'),
+          themeSel),
         el('div', { class: 'gmk-filterbar__field', role: 'group', 'aria-label': 'فیلتر هدف تمرین (شناسنامهٔ شناختی تمرین‌ها)' },
           el('span', { class: 'gmk-filterbar__label' }, icon('brain', 15), 'هدف تمرین'),
           mindSelectEl(onFilter))),
       /* ردیف ۳ — چیپ‌های باند سنی (همان ageBandBar؛ فقط بانک را فیلتر می‌کند) */
       ageBarEl),
-    setCount: (shown, total) => {
-      count.textContent = shown === total ? `${fa(total)} تمرین بانک` : `${fa(shown)} از ${fa(total)} تمرین بانک`;
+    /* شمارندهٔ واحد کاتالوگ (رفع A2): «N فعالیت — بانک n · باشگاه m» با ارقام فارسی؛
+       زیرشمارش باشگاه در span جدا با هوک 'data-sd-count' می‌نشیند. */
+    setCount: (shown, total, bankShown, bankTotal, sdShown, sdTotal) => {
+      const main = shown === total
+        ? `${fa(total)} فعالیت`
+        : `${fa(shown)} از ${fa(total)} فعالیت`;
+      const bankPart = shown === total
+        ? `${fa(bankTotal)}`
+        : `${fa(bankShown)} از ${fa(bankTotal)}`;
+      const sdPart = shown === total
+        ? `${fa(sdTotal)}`
+        : `${fa(sdShown)} از ${fa(sdTotal)}`;
+      count.replaceChildren(
+        document.createTextNode(`${main} — بانک ${bankPart} ·`),
+        el('span', { class: 'gmk-toolbar__subcount', 'data-sd-count': '' }, ` باشگاه ${sdPart}`)
+      );
+    },
+    setToggle: (all) => {
+      openAllBtn.replaceChildren(icon(all ? 'chevU' : 'chevD', 14), all ? 'جمع‌کردن همه' : 'بازکردن همه');
+      openAllBtn.setAttribute('aria-label', all ? 'جمع‌کردن همهٔ گروه‌های موضوعی' : 'بازکردن همهٔ گروه‌های موضوعی');
+      openAllBtn.setAttribute('aria-pressed', String(all === true));
     }
   };
 }
@@ -808,16 +894,18 @@ function bandOfState(state) {
 
 function matchesBase(entry, state, goalNames) {
   const domain = domainOfEntry(entry);
-  /* موج ۱.۲۷.۱۴۱ (D4/D9) — فیلتر گروه با شناسهٔ گروه؛ بافتار جست‌وجو با عنوان گروه هم گسترش یافته
-     تا جست‌وجوی واژگانِ گروه («حافظه»، «توجه»، …) در بانک و باشگاه رفتار یکسان داشته باشد */
-  if (state.group && domain.id !== state.group) return false;
+  /* موج ۱.۲۷.۱۴۱ (D4/D9) — فیلتر گروه با شناسهٔ گروه؛ موج ۱.۲۷.۱۶۶ — فیلتر «گروه موضوعی» با واژگان واحد
+     (تک‌منبع THEME_BY_SLUG/THEME_BY_KIND در rehacom.js)؛ بافتار جست‌وجو با عنوان هر دو واژگان گسترش یافته
+     تا جست‌وجوی «حافظه» یا «توجه» در بانک و باشگاه رفتار یکسان داشته باشد */
+  if (state.group && themeOfEntry(entry) !== state.group) return false;
   if (state.q) {
+    const themeTitle = CATALOG_THEME_BY_ID[themeOfEntry(entry)]?.title ?? '';
     const mindHay = entry.kind === 'arcade'
       ? mindTitlesOf(mindOfArcade(entry.game.slug)).map((t) => t.title).join(' ')
       : mindTitlesOf(mindOfKind(kindRefOfPkg(entry.pkg))).map((t) => t.title).join(' ');
     const hay = entry.kind === 'arcade'
-      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''} ${domain.title} ${mindHay}`
-      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')} ${domain.title} ${mindHay}`;
+      ? `${entry.game.titleFa ?? ''} ${entry.game.slug} ${entry.game.reha ?? ''} ${entry.game.desc ?? ''} ${domain.title} ${themeTitle} ${mindHay}`
+      : `${entry.pkg.titleFa ?? ''} ${entry.pkg.id} ${(entry.pkg.body?.goals ?? []).map((g) => goalNames?.[g] ?? '').join(' ')} ${domain.title} ${themeTitle} ${mindHay}`;
     if (!hay.includes(state.q)) return false;
   }
   return true;
@@ -851,46 +939,6 @@ function compareEntries(a, b, band) {
   const sb = STATUS_RANK[b.status] ?? 9;
   if (sa !== sb) return sa - sb;
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-}
-
-function groupedDeck(entries, goals, goalNames, band, onDone, goSession) {
-  const byDomain = new Map();
-  for (const e of entries) {
-    const d = domainOfEntry(e);
-    if (!byDomain.has(d.title)) {
-      byDomain.set(d.title, { gid: d.id, cls: d.cls, rows: [] });
-    }
-    byDomain.get(d.title).rows.push(e);
-  }
-  const titles = [...byDomain.keys()].sort((a, b) => {
-    const ia = DOMAIN_ORDER.indexOf(a), ib = DOMAIN_ORDER.indexOf(b);
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  });
-  const wrap = el('div', {});
-  for (const t of titles) {
-    const g = byDomain.get(t);
-    const rows = g.rows.map((e) => ({
-      kind: e.kind,
-      pkg: e.pkg,
-      game: e.game,
-      goalNames: e.goalNames,
-      id: e.kind === 'pkg' ? e.pkg.id : e.game.slug,
-      status: e.kind === 'pkg' ? e.pkg.status : 'published',
-      meta: metaOf(e, goals)
-    }));
-    rows.sort((a, b) => compareEntries(a, b, band));
-    const cards = rows.map((r) => r.kind === 'pkg'
-      ? pkgCard(r, goals, goalNames, band, onDone, goSession)
-      : arcadeCard(r, band, goSession));
-    wrap.appendChild(el('section', { class: 'gmk-group', id: `gmk-cat-${g.gid}` },
-      el('div', { class: 'gmk-group__head' },
-        el('span', { class: `gmk-chip ${g.cls}` }, el('span', { class: 'gmk-chip__dot', 'aria-hidden': 'true' }), t),
-        el('span', { class: 'gmk-group__line', 'aria-hidden': 'true' })
-      ),
-      el('div', { class: 'gmk-deck' }, cards)
-    ));
-  }
-  return wrap;
 }
 
 async function renderPackagesTab(container, goSession) {
@@ -951,6 +999,18 @@ async function renderPackagesTab(container, goSession) {
     return { present: true, title: pkg.titleFa || pkg.id, groupId: d.id, groupTitle: d.title, type: rec.type, ref: rec.ref };
   }
 
+  /* موج ۱.۲۷.۱۶۶ — گروه پیش‌فرض باز (§۳-۱ طرح): گروهِ موضوعیِ نخستین فعالیتِ مسیر جلسهٔ پیشنهادی همین
+     باند؛ ساده‌سازی صادقانهٔ فاز ۱: مبنا «مسیر پیشنهادی باند جاری» است نه واکشی آخرین جلسهٔ کودک —
+     بدون API تازه و بدون ریسک؛ رکورد در سند موج. بدون مسیر قابل‌حل → کف ورود «توجه و تمرکز». */
+  function defaultOpenThemeId() {
+    for (const s of pathwaySlotsOf(currentBand().id)) {
+      const res = s.rows.map(resolveRef).find((r) => r.present);
+      if (!res) continue;
+      return res.type === 'kind' ? themeOfKind(res.ref) : themeOfSlug(res.ref);
+    }
+    return FALLBACK_THEME;
+  }
+
   function pathPanel() {
     const band = currentBand();
     const slots = pathwaySlotsOf(band.id);
@@ -962,14 +1022,16 @@ async function renderPackagesTab(container, goSession) {
     const steps = slots.map((s, i) => {
       const items = s.rows.slice(0, 3).map((rec) => {
         const res = resolveRef(rec);
+        /* موج ۱.۲۷.۱۶۶ — پرش به لنگر گروه موضوعی (یگانه)؛ گروه بسته در jumpToGroup پیش از اسکرول باز می‌شود */
+        const tid = res.type === 'kind' ? themeOfKind(res.ref) : themeOfSlug(res.ref);
         return res.present
           ? el('a', {
-              class: 'gmk-path__item', href: `#gmk-cat-${res.sd ? 'sd-' : ''}${res.groupId}`,
-              onclick: (e) => { e.preventDefault(); jumpToGroup(res.groupId, res.sd); }
+              class: 'gmk-path__item', href: `#gmk-cat-${tid}`,
+              onclick: (e) => { e.preventDefault(); jumpToGroup(tid); }
             }, res.title)
           : el('a', {
-              class: 'gmk-path__item gmk-path__item--norec', href: `#gmk-cat-${res.sd ? 'sd-' : ''}${res.groupId}`,
-              onclick: (e) => { e.preventDefault(); jumpToGroup(res.groupId, res.sd); }
+              class: 'gmk-path__item gmk-path__item--norec', href: `#gmk-cat-${tid}`,
+              onclick: (e) => { e.preventDefault(); jumpToGroup(tid); }
             }, `فعالیت هم‌نقش دیگری از دستهٔ ${res.groupTitle} را انتخاب کنید`);
       });
       return el('div', { class: `gmk-path__step ${SLOT_CLASS[s.slot]}` },
@@ -1004,14 +1066,13 @@ async function renderPackagesTab(container, goSession) {
     );
   }
 
-  /* پرش دوسنگره (D6/§۳.۵): اولویت با لنگرِ بخشِ مبدأ (sd → باشگاه)؛ اگر فیلتر جاری آن لنگر را حذف
-     کرده باشد، لنگرِ همان گروه در بخش دیگر هدف می‌شود */
-  function jumpToGroup(gid, preferClub) {
-    if (!gid) return;
-    const bank = document.getElementById(`gmk-cat-${gid}`);
-    const club = document.getElementById(`gmk-cat-sd-${gid}`);
-    (preferClub ? (club ?? bank) : (bank ?? club))
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* پرش لنگری به گروه موضوعی (فاز ۱ حکم داوری §۳-۱): گروه بسته پیش از اسکرول باز می‌شود،
+     وگرنه پرش از «مسیر جلسهٔ پیشنهادی» روی گروه بسته بی‌اثر می‌ماند */
+  function jumpToGroup(themeId) {
+    if (!themeId) return;
+    const acc = document.getElementById(`gmk-cat-${themeId}`);
+    if (acc && acc.tagName === 'DETAILS') acc.open = true;
+    acc?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function placePath() {
@@ -1057,34 +1118,53 @@ async function renderPackagesTab(container, goSession) {
 
   function apply() {
     const band = currentBand();
-    sdWrap.replaceChildren(...sdClubSection(state, apply, goSession));
+    sdWrap.replaceChildren(clubIntroCard());
+    /* پالایش باشگاه با واژگان موضوعی واحد (§۲.۴): گروهِ مشترک بانک+باشگاه ∧ هدف تمرین ∧ جست‌وجو.
+       باند سنی عمداً در این منطق حضور ندارد: ages:null همیشه سازگار می‌گذرد (spec §۱-بند ۸، §۲.۴)
+       و چیپ «همهٔ سنین» روی خود کارت، توضیحِ دیدنیِ همین رفتار است. */
+    const domTitle = (id) => (SD_DOMAINS.find((d) => d.id === id) ?? {}).title ?? '';
+    const groupTitle = (id) => (REHACOM_GROUP_BY_ID[id] ?? {}).title ?? '';
+    const sdShown = SD_EXERCISES.filter((e) => {
+      if (state.group && themeOfSlug('sd-' + e.id + '-fa') !== state.group) return false;
+      if (!mindPasses(mindOfSd(e.id))) return false;
+      if (!state.q) return true;
+      const themeTitle = CATALOG_THEME_BY_ID[themeOfSlug('sd-' + e.id + '-fa')]?.title ?? '';
+      const hay = `${e.name} ${e.id} ${domTitle(e.domain)} ${groupTitle(e.group)} ${themeTitle} ${mindTitlesOf(mindOfSd(e.id)).map((t) => t.title).join(' ')}`;
+      return hay.includes(state.q);
+    });
     const shown = entries.filter((e) => matchesFilters(e, state, goalNames, goals));
-    toolbar.setCount(shown.length, entries.length);
+    /* موج ۱.۲۷.۱۶۶ — شمارندهٔ واحد کاتالوگ (رفع A2 حکم داوری): یک نوار با دو زیرشمارش بانک/باشگاه؛
+       پیش‌تر دو شمارندهٔ ناهم‌خوان در دو نوار بود و sd در شمارش بانک دیده نمی‌شد (موج ۱.۲۷.۱۳۷). */
+    toolbar.setCount(shown.length + sdShown.length, entries.length + SD_EXERCISES.length, shown.length, entries.length, sdShown.length, SD_EXERCISES.length);
+    toolbar.setToggle(accToggleState.all);
     renderBandToggle(entries.filter((e) => matchesBase(e, state, goalNames) && bandHides(e, band, goals)).length);
     pathWrap.replaceChildren(pathPanel());
     const draftsWrap = draftGroup();
+    const accOpts = { filterActive: catalogFilterActive(state), defaultOpenId: defaultOpenThemeId(), openAll: accToggleState.all };
     if (!packages.length || !publishedPkgs.length) {
-      listWrap.replaceChildren(...[draftsWrap, emptyState({
+      const acc = accordionDeck([], sdShown, band, goals, goalNames, () => renderPackagesTab(container, goSession), goSession, accOpts);
+      listWrap.replaceChildren(...[emptyState({
         iconName: 'gamepad',
         title: 'هنوز تمرینی در بانک ثبت نشده است',
         hint: 'بسته‌های تمرین با نصب یا به‌روزرسانی سامانه در این بانک ثبت می‌شوند — پس از انتشارِ نسخه، از «افزودن به جلسه» در حالت جلسه استفاده می‌شود.'
-      })].filter(Boolean));
+      }), acc, draftsWrap].filter(Boolean));
       return;
     }
-    if (!shown.length) {
+    if (!shown.length && !sdShown.length) {
       listWrap.replaceChildren(...[draftsWrap, emptyState({
         iconName: 'search',
         title: 'با این فیلترها تمرینی پیدا نشد',
-        hint: 'گروه یا باند سنی را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
+        hint: 'گروه موضوعی یا باند سنی را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید.'
       })].filter(Boolean));
       return;
     }
-    const deck = groupedDeck(shown, goals, goalNames, band, () => renderPackagesTab(container, goSession), goSession);
-    listWrap.replaceChildren(...(draftsWrap ? [deck, draftsWrap] : [deck]));
+    const acc = accordionDeck(shown, sdShown, band, goals, goalNames, () => renderPackagesTab(container, goSession), goSession, accOpts);
+    listWrap.replaceChildren(...(draftsWrap ? [acc, draftsWrap] : [acc]));
   }
 
   const sdWrap = el('div', { class: 'gmk-sd' });
   /* موج ۱.۲۷.۱۵۸ — نوار mindBar جدا حذف شد؛ کارت فیلتر واحد (toolbar.root) هر سه ردیف را در خود دارد */
+  /* موج ۱.۲۷.۱۶۶ — sdWrap اکنون فقط کارت معرفی باشگاه را دارد؛ بانک+باشگاه در آکاردئونِ listWrap ادغام شدند */
   container.replaceChildren(pathWrap, toolbar.root, bandToggleWrap, sdWrap, listWrap);
   apply();
 }
@@ -1122,7 +1202,7 @@ export async function renderGames(container) {
       el('div', {},
         el('div', { class: 'page-head__title' }, 'بازی‌های تعاملی — میز درمانگر'),
         el('div', { class: 'page-head__desc' },
-          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های علمی مرکز.')
+          'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های موضوعی.')
       )
     ),
     tabBar.root,
