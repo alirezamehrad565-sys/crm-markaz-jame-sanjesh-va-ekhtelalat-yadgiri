@@ -1,3 +1,8 @@
+// موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها به‌مثابهٔ محصول نهایی (دستور کارفرما): «تعداد کارت‌ها تو صفحه زیاد بشه؛ تو دست d2 ردیف‌های بالا پایین داریم؛ یه‌کم مراحل پیشرفته‌تر بشن».
+// پنجرهٔ مرحله‌ای موج‌های اسکن از سقف تجمعی به نردبان بازه‌ای «کف..سقف خانه» تبدیل شد — با بالا رفتن مرحله‌ها، موج‌های سبک کنار می‌روند و فقط موج‌های متراکم‌تر می‌مانند
+// (هم‌سنگ دست d2 که ردیف‌های بالایی و پایینی‌اش پر از کارت است). نردبان برای بانک متراکم‌تر آینده هم آماده است: s۳ تا ۲۴ و s۴ تا ۳۰ خانه (ستون‌های ۵–۶).
+// سقف پنجرهٔ زمانی هر مرحله متناسب با تراکم سخاوتمندانه بالا رفت (۲۲/۱۹/۱۷/۱۵/۱۳ → ۲۴/۲۶/۲۸/۳۰/۳۰ هزارم‌ثانیه) — موتور min(authored, سقف) می‌گیرد و
+// سقف ۳۰هزارم‌ثانیه‌ای موتور کلاینت محفوظ است؛ هیچ موج authored بانک کنونی دیگر قیچی نمی‌شود (سقف کهنهٔ ۱۳هزارم‌ثانیهٔ s۵ حذف شد).
 import { GAME_KINDS, type AccuracyStageRule, type GameKind } from './registry';
 import { nbackMasteryGateOf } from './scoring';
 import type { AgeBandId } from './protocol';
@@ -151,13 +156,34 @@ export function stageOutcomeScan(accuracy: number | null | undefined): StageOutc
   return accuracyOutcomeOf(GAME_KINDS.scan.stage_rule, accuracy);
 }
 
-export const SCAN_STAGE_MAX_TILES: Record<string, number | null> = GAME_KINDS.scan.levers.bank_caps!;
+// موج ۱.۲۷.۱۶۷ — نردبان بازه‌ای تراکم موج اسکن: [کف خانه‌ها، سقف خانه‌ها] هر مرحله؛ null = همهٔ موج‌ها (دست کامل d2 در s۵).
+// جدول سقفِ بانک در registry برای بانک‌های کهنه می‌ماند؛ مسیر اجرا از همین نردبان می‌گذرد تا تولیدکننده و اعتبارسنج هم‌نسخه بمانند.
+export const SCAN_STAGE_TILE_RANGE: Record<string, [number, number] | null> = {
+  s1: [6, 12],
+  s2: [9, 15],
+  s3: [12, 24],
+  s4: [15, 30],
+  s5: null
+};
+
+export const SCAN_STAGE_MAX_TILES: Record<string, number | null> = Object.fromEntries(
+  Object.entries(SCAN_STAGE_TILE_RANGE).map(([k, r]) => [k, r === null ? null : r[1]])
+);
 
 export function scanItemInStage(
-  item: { stim?: Record<string, unknown> | null | undefined },
+  item: { phase?: string; stim?: Record<string, unknown> | null | undefined },
   stageId: string | null | undefined
 ): boolean {
-  return GAME_KINDS.scan.itemInStage(item, stageId);
+  if (item.phase === 'probe') return true;
+  const s = (item.stim ?? {}) as Record<string, unknown>;
+  const cols = typeof s.cols === 'number' && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
+  const rows = typeof s.rows === 'number' && Number.isInteger(s.rows) && s.rows > 0 ? s.rows : 0;
+  const tiles = cols * rows;
+  if (!(tiles > 0)) return false;
+  const range = typeof stageId === 'string' ? SCAN_STAGE_TILE_RANGE[stageId] : undefined;
+  if (range === undefined) return true;
+  if (range === null) return true;
+  return tiles >= range[0] && tiles <= range[1];
 }
 
 
@@ -183,14 +209,23 @@ export function flankerItemInStage(
 
 export function itemInStageFor(
   kind: GameKind,
-  item: { range?: [number, number] | undefined; stim?: Record<string, unknown> | null | undefined },
+  item: { range?: [number, number] | undefined; phase?: string; stim?: Record<string, unknown> | null | undefined },
   stageId: string | null | undefined
 ): boolean {
+  // موج ۱.۲۷.۱۶۷ — مسیر اسکن از نردبان بازه‌ای همان‌نسخه می‌گذرد؛ دیگر نوع‌بازی‌ها عین مسیر registry.
+  if (kind === 'scan') return scanItemInStage(item, stageId);
   return GAME_KINDS[kind].itemInStage(item, stageId);
 }
 
 
-export const SCAN_STAGE_WAVE_MS: Record<string, number | null> = GAME_KINDS.scan.levers.display!;
+// موج ۱.۲۷.۱۶۷ — سقف پنجرهٔ موج هر مرحله متناسب با تراکم نردبان بالا رفت؛ سقف ۳۰هزارم‌ثانیه‌ای موتور کلاینت محفوظ است.
+export const SCAN_STAGE_WAVE_MS: Record<string, number | null> = {
+  s1: 24000,
+  s2: 26000,
+  s3: 28000,
+  s4: 30000,
+  s5: 30000
+};
 
 export function scanStageWaveMs(
   itemWaveMs: number | null | undefined,

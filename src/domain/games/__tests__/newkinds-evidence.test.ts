@@ -178,10 +178,12 @@ describe('نوع‌بازی و ملاک گذار سه بازی تازه', () => 
 
 
 describe('scanStageWaveMs (۱.۲۵.۳۲)', () => {
+  // موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها محصول نهایی (دستور کارفرما «مراحل پیشرفته‌تر بشن»): سقف پنجرهٔ مرحله‌ای متناسب با نردبان تراکم
+  // سخاوتمندانه بالا رفت (۲۲/۱۹/۱۷/۱۵/۱۳ → ۲۴/۲۶/۲۸/۳۰/۳۰ هزارم‌ثانیه) — هیچ موج authored بانک کنونی دیگر قیچی نمی‌شود؛ قاعدهٔ min(authored, سقف) ثابت.
   it('کمینهٔ زمان authored و سقف مرحله — کودک هرگز سریع‌تر از بانک نمی‌شود', () => {
-    expect(scanStageWaveMs(24000, 's1')).toBe(22000);
+    expect(scanStageWaveMs(25000, 's1')).toBe(24000);
     expect(scanStageWaveMs(16000, 's1')).toBe(16000);
-    expect(scanStageWaveMs(20000, 's5')).toBe(13000);
+    expect(scanStageWaveMs(20000, 's5')).toBe(20000);
   });
   it('بی‌مرحله/مرحلهٔ ناشناخته = null — عیناً آیتم authored', () => {
     expect(scanStageWaveMs(20000, null)).toBeNull();

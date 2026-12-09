@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- موج ۱.۲۷.۱۶۷ — مینیمال‌سازی توقف در ده ثانیه (دستور کارفرما): کارت نتیجه به میانهٔ تصویر (زیر پنل) منتقل شد تا همیشه در قاب دیده شود؛
+     ریشهٔ «رندر نمیشه» هندسی بود: نبود box-sizing + ستون عمودی بلند، کارت را از کادر بیرون می‌برد.
+     حذف‌شده‌ها: دو تب حالت → یک چیپ ساکت، دکمهٔ «دوبارهٔ» دوم → همان دکمهٔ اصلی، پیل اختلاف + مدال + بنر تزئینی + خط راهنمای تکراری + یادداشت منبع + فیگور کرنومتر پردهٔ شروع.
+     هر عدد کاربر-دیدنی با ارقام فارسی؛ بدون ایموجی؛ RTL؛ روشنِ همیشه‌روشن؛ پیلود پل دست‌نخورده. -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -16,16 +20,9 @@
 </head>
 <body>
   <main class="wrap">
-    <div class="c10-top">
-      <header class="head">
-        <h1 class="title">توقف در ده ثانیه</h1>
-        <p class="intro">ده ثانیه را در دل خودت بشمار و درست روی ده بایست.</p>
-      </header>
-      <div class="c10-tabs" role="group" aria-label="حالت نمایش زمان">
-        <button class="c10-tab" id="c10-tab-standard" type="button" aria-pressed="true">عادی</button>
-        <button class="c10-tab" id="c10-tab-hidden" type="button" aria-pressed="false">پنهان</button>
-      </div>
-    </div>
+    <header class="head">
+      <h1 class="title">توقف در ده ثانیه</h1>
+    </header>
 
     <div class="c10-board">
       <div class="c10-panel" id="c10-panel" data-state="idle" data-mode="standard">
@@ -33,37 +30,24 @@
           <div class="c10-digits" id="c10-digits" aria-hidden="true"></div>
           <p class="c10-trust" id="c10-trust" hidden>به زمان خودت اعتماد کن؛ وقتی ده ثانیه گذشت، متوقف کن.</p>
         </div>
-        <div class="c10-pill" id="c10-pill" hidden>
-          <span class="c10-pill__medal" id="c10-medal" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2l2.9 6.1 6.7.7-5 4.5 1.4 6.6-6-3.4-6 3.4 1.4-6.6-5-4.5 6.7-.7z" fill="#fbbf24"></path></svg>
-          </span>
-          <span class="c10-pill__label">اختلاف با ده ثانیه</span>
-          <span class="c10-pill__value"><bdi id="c10-pill-num" dir="ltr"></bdi> ثانیه</span>
-        </div>
       </div>
-      <p class="c10-banner" id="c10-banner">چالشِ ده‌ثانیه‌ایِ ۱۰٫۰۰۰۰</p>
-    </div>
-
-    <div class="c10-bottom">
-      <div class="c10-controls">
-        <button class="c10-main" id="c10-main" type="button">شروع</button>
-        <button class="ghost-btn" id="c10-again" type="button" hidden>دوباره</button>
-      </div>
-      <p class="c10-hint" id="c10-hint"></p>
+      <!-- کارت نتیجه — در میانهٔ تصویر، زیر پنل؛ تنها خط بازخورد بازی -->
       <section class="c10-card" id="c10-card" hidden>
-        <p class="c10-card__rank" id="c10-rank"></p>
+        <p class="c10-card__line" id="c10-rank"></p>
         <p class="c10-card__text" id="c10-feedback"></p>
       </section>
-      <p class="source-note">الهام از پارادایم توقف شمارشگر ده‌ثانیه‌ای؛ پیاده‌سازی آزاد مرکز.</p>
+    </div>
+
+    <div class="c10-controls">
+      <button class="c10-main" id="c10-main" type="button">شروع</button>
+      <button class="c10-mode" id="c10-mode" type="button" aria-pressed="false" aria-label="تغییر حالت نمایش زمان">نمایش زمان: عادی</button>
     </div>
     <span class="sr-only" id="c10-live" aria-live="polite"></span>
   </main>
 
   <section class="play-open" id="c10-open">
     <div class="play-open__card">
-      <div class="play-open__hero"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="66" r="36" fill="none" stroke="#b91c1c" stroke-width="10"></circle><circle cx="60" cy="66" r="26" fill="#dc2626"></circle><path d="M60 66 L60 48" stroke="#fff" stroke-width="4" stroke-linecap="round"></path><path d="M60 66 L72 72" stroke="#fecaca" stroke-width="3" stroke-linecap="round"></path><rect x="54" y="20" width="12" height="8" rx="2" fill="#b91c1c"></rect><path d="M52 14 L68 14" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"></path><circle cx="60" cy="66" r="3" fill="#fff"></circle></svg></div>
       <div class="play-open__body">
-        <p class="play-open__kicker">فعالیت امروز</p>
         <h2 class="play-open__title">توقف در ده ثانیه</h2>
         <p class="play-open__hint">شمارش را در دل خودت آغاز کن و وقتی حس کردی ده ثانیه گذشت، درست همان‌جا متوقف شو؛ در حالت پنهان نمایشگر کمکت نمی‌کند.</p>
         <button class="play-open__btn" id="c10-start" type="button">شروع</button>

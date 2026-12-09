@@ -113,12 +113,13 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     expect(html).toContain('data-kind="scan"');
   });
 
-  it('nextItem: موج‌های سقف مرحلهٔ ۱ + هر چهار پروب — پروب خط‌کش ثابت در همهٔ مراحل (۱.۲۵.۴۷)', async () => {
+  it('nextItem: موج‌های بازهٔ مرحلهٔ ۱ (۶..۱۲ خانه) + هر چهار پروب — پروب خط‌کش ثابت در همهٔ مراحل (۱.۲۵.۴۷)', async () => {
     const first = dataOf<{ item: Record<string, unknown>; progress: { done: number; total: number } }>(
       await anon.get(`/api/m/${link.token}/next-item`));
     expect(first.item?.id).toBe('wa1');
     expect(first.item?.type).toBe('scan');
-    expect(first.progress.total).toBe(8);
+    // موج ۱.۲۷.۱۶۷ — پنجرهٔ مرحلهٔ ۱ بازهٔ ۶..۱۲ خانه شد (دستور کارفرما «تعداد کارت‌ها زیاد بشه») — موج‌های ۹خانه‌ای wb هم به استخر مرحلهٔ ۱ آمدند: ۴+۲+۴پروب = ۱۰.
+    expect(first.progress.total).toBe(10);
     const s = JSON.stringify(first);
     expect(s).not.toContain('correct');
     expect(s).not.toContain('"signature":3');
@@ -175,7 +176,7 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     expect(byId['scan_miss_pct']).toBe(0);
   });
 
-  it('جلسهٔ بعد: «گشت دوم» باز می‌شود — موج‌های ۹ خانه‌ای به استخر می‌آیند', async () => {
+  it('جلسهٔ بعد: «گشت دوم» باز می‌شود — پنجرهٔ ۹..۱۵ خانه؛ موج‌های ۶خانه‌ای سبک کنار می‌روند و بازه متراکم‌تر می‌شود', async () => {
     const m2 = await mgr.post('/api/games/missions', {
       prescription_id: rxId, mission_ref: 'scan_v1', scheduled_for: todayYmd()
     });
@@ -187,8 +188,9 @@ describe('حملهٔ جاسوس‌ها — زنجیرهٔ کامل کودک', ()
     expect(st.playStage?.title_fa).toBe('گشت دوم');
     const first = dataOf<{ item: { id: string }; progress: { done: number; total: number } }>(
       await anon.get(`/api/m/${link2.token}/next-item`));
-    expect(first.item?.id).toBe('wa1');
-    expect(first.progress.total).toBe(10);
+    // موج ۱.۲۷.۱۶۷ — نردبان بازه‌ای: مرحلهٔ ۲ از ۹خانه‌ای شروع می‌شود (wb1) و مجموع = ۲موج train + ۴پروب = ۶؛ payload آیتم عیناً بانک است.
+    expect(first.item?.id).toBe('wb1');
+    expect(first.progress.total).toBe(6);
   });
 
   it('پیش‌نمایش درمانگر: موج authored بدون کلید + بازخورد بی‌نوشت', async () => {

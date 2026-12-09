@@ -45,15 +45,16 @@ const PIN_MAP = moduleShim.exports.PIN_START_LEVELS;
 const FA_LEVEL = (n: number): string => (n === 1 ? '۱' : '۲');
 
 describe('CL-1 — نقشهٔ پین سطح شروع (sd-fa-ui.js بخش ۵) هم‌بیت با سند نقد', () => {
+  /* موج ۱.۲۷.۱۶۷ — ردیف تازهٔ binding→۱ (§۲-۱۳ سند؛ فرمان کارفرما «پلهٔ مخصوص بچه ۴-۵ ساله») */
   const EXPECTED_MAP: Record<string, number> = {
-    digits: 2, grid: 2, span: 1, memoria: 1, nonogram: 1, tangram: 1,
+    digits: 2, grid: 2, binding: 1, span: 1, memoria: 1, nonogram: 1, tangram: 1,
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
     swipePattern: 1, tapSeq: 1
   };
 
-  it('نقشهٔ صادرشده عین ۱۳ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
+  it('نقشهٔ صادرشده عین ۱۴ ردیف «پین سطح X» سند است — نه کمتر نه بیشتر', () => {
     expect(PIN_MAP).toEqual(EXPECTED_MAP);
-    expect(Object.keys(PIN_MAP).length).toBe(13);
+    expect(Object.keys(PIN_MAP).length).toBe(14);
   });
 
   it('هر ردیف نقشه در بخش همان تمرین از سند «پین سطح ۱ یا ۲» دارد — هم‌بیت با متن سند', () => {
@@ -66,11 +67,11 @@ describe('CL-1 — نقشهٔ پین سطح شروع (sd-fa-ui.js بخش ۵) ه�
     }
   });
 
-  it('سند دقیقاً ۱۳ بخش تمرین وندور با «پین سطح» دارد — ردیف‌های تثبیت/سقف مؤثر نقشه نمی‌گیرند', () => {
+  it('سند دقیقاً ۳۸ بخش تمرین وندور با «پین سطح» دارد — ردیف‌های تثبیت/سقف مؤثر نقشه نمی‌گیرند', () => {
     const vendorSections = DOC.split(/\n(?=### )/).filter((s) => /^### [۲۳۴۵]-/.test(s));
     const pinned = vendorSections.filter((s) => s.includes('پین سطح'));
-    expect(vendorSections.length).toBe(37);
-    expect(pinned.length).toBe(13);
+    expect(vendorSections.length).toBe(38);
+    expect(pinned.length).toBe(14);
     for (const exId of ['reaction', 'reflex', 'flanker', 'gonogo', 'msit', 'clash', 'switch', 'echo', 'matrix', 'odd', 'rotate', 'pairs', 'stories', 'vault', 'sorting', 'crossMove', 'dualTask', 'reading']) {
       const sec = vendorSections.find((s) => s.includes(`(${exId})`));
       expect(sec, `بخش ${exId}`).toBeTruthy();
@@ -86,6 +87,15 @@ describe('CL-1 — نقشهٔ پین سطح شروع (sd-fa-ui.js بخش ۵) ه�
     expect(pinOf('span', 8)).toBeNull();
     expect(pinOf('tangram', 7)).toBe(1);
     expect(pinOf('tangram', 8)).toBeNull();
+  });
+
+  it('موج ۱.۲۷.۱۶۷ — ردیف binding→۱: فقط ≤۷ سال و سطح ۱', () => {
+    expect(pinOf('binding', 4)).toBe(1);
+    expect(pinOf('binding', 7)).toBe(1);
+    expect(pinOf('binding', 8)).toBeNull();
+    expect(pinOf('binding', null)).toBeNull();
+    expect(pinApplyOf(3, 1)).toBe(1);
+    expect(pinApplyOf(1, 1)).toBe(1);
   });
 
   it('سن نامعتبر: بی‌سن، اعشاری، صفر و منفی — بدون پین', () => {

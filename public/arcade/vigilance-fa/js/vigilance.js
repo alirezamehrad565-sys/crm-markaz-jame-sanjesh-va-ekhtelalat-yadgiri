@@ -2,16 +2,15 @@
   'use strict';
 
   var LEVELS = [
-    { title: 'نگهبان مبتدی', ratio: 0.25, soa: 1400, mainBlocks: 2, minAge: 4 },
-    { title: 'کشیک نیمه‌شب', ratio: 0.22, soa: 1300, mainBlocks: 2, minAge: 4 },
-    { title: 'پوست‌کنی ستاره', ratio: 0.20, soa: 1250, mainBlocks: 2, minAge: 4 },
-    { title: 'شب بلند', ratio: 0.17, soa: 1150, mainBlocks: 3, minAge: 7 },
-    { title: 'سکوت ناوبری', ratio: 0.14, soa: 1100, mainBlocks: 3, minAge: 7 },
-    { title: 'نگهبان قهرمان', ratio: 0.12, soa: 1000, mainBlocks: 3, minAge: 7 }
+    { title: 'نگهبان مبتدی', ratio: 0.25, soa: 2600, stim: 1600, mainBlocks: 2, minAge: 4 },
+    { title: 'کشیک نیمه‌شب', ratio: 0.22, soa: 2400, stim: 1500, mainBlocks: 2, minAge: 4 },
+    { title: 'پوست‌کنی ستاره', ratio: 0.20, soa: 2200, stim: 1400, mainBlocks: 2, minAge: 4 },
+    { title: 'شب بلند', ratio: 0.17, soa: 1900, stim: 1200, mainBlocks: 3, minAge: 7 },
+    { title: 'سکوت ناوبری', ratio: 0.14, soa: 1600, stim: 1050, mainBlocks: 3, minAge: 7 },
+    { title: 'نگهبان قهرمان', ratio: 0.12, soa: 1300, stim: 900, mainBlocks: 3, minAge: 7 }
   ];
 
   var CFG = {
-    STIM_MS: 250,
     WARM_N: 20,
     MAIN_N: 40,
     NO_GO: 3,
@@ -334,6 +333,10 @@
     timers.push(setTimeout(fn, ms));
   }
 
+  function stimFor() {
+    return LEVELS[levelIndex].stim;
+  }
+
   function isiFor() {
     return LEVELS[levelIndex].soa;
   }
@@ -362,7 +365,7 @@
     el.card.textContent = faNum(digit);
     el.card.dataset.d = String(digit);
     el.card.classList.remove('is-blank');
-    later(hideCard, CFG.STIM_MS);
+    later(hideCard, stimFor());
     later(finishTrial, isiFor());
   }
 

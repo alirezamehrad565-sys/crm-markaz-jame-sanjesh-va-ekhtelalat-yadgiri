@@ -7,6 +7,8 @@ const heroEl = document.getElementById('play-hero');
 
 const TOKEN = root ? root.dataset.token : '';
 const KIND = root ? (root.dataset.kind || '') : '';
+// موج ۱.۲۷.۱۶۷ — فقط kind=scan مکانیک ستاره/بازخورد را از دست می‌دهد؛ دیگر نوع‌بازی‌ها عین پوستهٔ پیشین.
+const SCAN_MODE = KIND === 'scan';
 const API = '/api/m/' + encodeURIComponent(TOKEN);
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
@@ -95,6 +97,7 @@ function placeDots(target, intoCard) {
 }
 
 function playCheer() {
+  if (SCAN_MODE) return;
   if (!basketEl || basketEl.querySelector('.play-cheer')) return;
   if (!root || root.dataset.mode === 'assessment') return;
   if (faToInt(countEl ? countEl.textContent : '') < 1) return;
@@ -130,6 +133,7 @@ function augmentIntro(target) {
   if (!meta) return;
   placeDots(target, true);
   const btn = target.querySelector('.play-btn--intro');
+  if (SCAN_MODE) return;
   if (btn) btn.insertAdjacentHTML('afterend', mapHtml(meta));
   else target.insertAdjacentHTML('beforeend', mapHtml(meta));
 }
@@ -138,7 +142,7 @@ function augmentEnd(target) {
   if (!root || root.dataset.mode === 'assessment') return;
   if (!stageMetaOf()) return;
   if (target.querySelector('.play-map')) return;
-  target.insertAdjacentHTML('beforeend', mapHtml(stageMetaOf()));
+  if (!SCAN_MODE) target.insertAdjacentHTML('beforeend', mapHtml(stageMetaOf()));
   playCheer();
 }
 
@@ -336,11 +340,23 @@ async function loadKind() {
   let resume = null;
   try { resume = JSON.parse(root.dataset.resume || 'null'); } catch (err) { resume = null; }
 
+  // موج ۱.۲۷.۱۶۷ — گیت اسکن: مکانیک ستاره/بازخورد فقط برای این نوع‌بازی از behavior پروتکل حذف می‌شود؛ payload دست‌نخورده.
+  if (SCAN_MODE && protocol && protocol.behavior && typeof protocol.behavior === 'object') {
+    protocol.behavior = { ...protocol.behavior, star_basket: false, feedback_in_main: false };
+  }
+  if (SCAN_MODE && stageMeta && typeof stageMeta === 'object') {
+    const meta = { ...stageMeta };
+    delete meta.best_stars;
+    stageMeta = meta;
+  }
+
   const kind = await loadKind();
   const { runSession } = await import('./engine/session.js');
 
   await runSession({
-    root, stage: withStageAugment(stage), bubble, basketEl, countEl,
+    root, stage: withStageAugment(stage), bubble,
+    basketEl: SCAN_MODE ? null : basketEl,
+    countEl: SCAN_MODE ? null : countEl,
     protocol,
     kind,
     hint,

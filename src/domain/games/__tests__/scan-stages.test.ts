@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   SCAN_STAGE_THRESHOLDS,
   SCAN_STAGE_MAX_TILES,
+  SCAN_STAGE_TILE_RANGE,
   STAGE_RULES_VERSION,
   gameKindOf,
   scanItemInStage,
@@ -48,16 +49,29 @@ describe('آستانه‌های گذار اسکن — وضعیت proposed تا �
 });
 
 describe('پیش‌ماندهٔ موج در مرحله — اهرم سختی = اندازهٔ موج', () => {
-  it('سقف خانه‌های هر مرحله — s1..s5', () => {
-    expect(SCAN_STAGE_MAX_TILES).toEqual({ s1: 6, s2: 9, s3: 12, s4: 15, s5: null });
+  // موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها محصول نهایی (دستور کارفرما «تعداد کارت‌ها زیاد بشه، مراحل پیشرفته‌تر بشن»):
+  // پنجرهٔ مرحله‌ای از سقف تجمعی به نردبان بازه‌ای [کف..سقف] تبدیل شد — موج‌های سبک با بالا رفتن مرحله کنار می‌روند و مرحله‌ها متراکم‌تر می‌شوند.
+  it('نردبان بازه‌ای تراکم — کف و سقف خانه‌های هر مرحله (s۵ = دست کامل d2)', () => {
+    expect(SCAN_STAGE_TILE_RANGE).toEqual({ s1: [6, 12], s2: [9, 15], s3: [12, 24], s4: [15, 30], s5: null });
   });
 
-  it('موج‌ها با اندازهٔ خود در مرحله می‌مانند — سقف شامل، بیش‌سقف حذف', () => {
+  it('سقف خانه‌های هر مرحله — s1..s5 (سقف بازه‌ها؛ نردبان برای بانک متراکم ۲۴/۳۰ خانه‌ای بعدی باز است)', () => {
+    expect(SCAN_STAGE_MAX_TILES).toEqual({ s1: 12, s2: 15, s3: 24, s4: 30, s5: null });
+  });
+
+  it('موج‌ها با بازهٔ خود در مرحله می‌مانند — زیر کف یا بالای سقف حذف، درون بازه حاضر', () => {
     expect(scanItemInStage(waveStim(3, 2), 's1')).toBe(true);
-    expect(scanItemInStage(waveStim(3, 3), 's1')).toBe(false);
+    expect(scanItemInStage(waveStim(3, 2), 's2')).toBe(false);
+    expect(scanItemInStage(waveStim(3, 3), 's1')).toBe(true);
     expect(scanItemInStage(waveStim(3, 3), 's2')).toBe(true);
-    expect(scanItemInStage(waveStim(4, 3), 's2')).toBe(false);
+    expect(scanItemInStage(waveStim(3, 3), 's3')).toBe(false);
+    expect(scanItemInStage(waveStim(4, 3), 's1')).toBe(true);
+    expect(scanItemInStage(waveStim(4, 3), 's2')).toBe(true);
     expect(scanItemInStage(waveStim(4, 3), 's3')).toBe(true);
+    expect(scanItemInStage(waveStim(4, 3), 's4')).toBe(false);
+    expect(scanItemInStage(waveStim(5, 3), 's1')).toBe(false);
+    expect(scanItemInStage(waveStim(5, 3), 's2')).toBe(true);
+    expect(scanItemInStage(waveStim(5, 3), 's3')).toBe(true);
     expect(scanItemInStage(waveStim(5, 3), 's4')).toBe(true);
     expect(scanItemInStage(waveStim(5, 3), 's5')).toBe(true);
   });

@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.166";
+var APP_VERSION = "1.27.167";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -27035,15 +27035,44 @@ function stageOutcomeFor(kind, summary) {
 __name(stageOutcomeFor, "stageOutcomeFor");
 var NUMLINE_STAGE_MAX2 = GAME_KINDS.numline.levers.bank_caps;
 var SCAN_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.scan.stage_rule);
-var SCAN_STAGE_MAX_TILES2 = GAME_KINDS.scan.levers.bank_caps;
+var SCAN_STAGE_TILE_RANGE = {
+  s1: [6, 12],
+  s2: [9, 15],
+  s3: [12, 24],
+  s4: [15, 30],
+  s5: null
+};
+var SCAN_STAGE_MAX_TILES2 = Object.fromEntries(
+  Object.entries(SCAN_STAGE_TILE_RANGE).map(([k, r]) => [k, r === null ? null : r[1]])
+);
+function scanItemInStage(item, stageId) {
+  if (item.phase === "probe") return true;
+  const s = item.stim ?? {};
+  const cols = typeof s.cols === "number" && Number.isInteger(s.cols) && s.cols > 0 ? s.cols : 0;
+  const rows = typeof s.rows === "number" && Number.isInteger(s.rows) && s.rows > 0 ? s.rows : 0;
+  const tiles = cols * rows;
+  if (!(tiles > 0)) return false;
+  const range = typeof stageId === "string" ? SCAN_STAGE_TILE_RANGE[stageId] : void 0;
+  if (range === void 0) return true;
+  if (range === null) return true;
+  return tiles >= range[0] && tiles <= range[1];
+}
+__name(scanItemInStage, "scanItemInStage");
 var STROOP_STAGE_BANDS2 = GAME_KINDS.stroop.levers.bank_bands;
 var FLANKER_STAGE_MAX_DECOYS2 = GAME_KINDS.flanker.levers.bank_caps;
 var FLANKER_STAGE_BANDS2 = GAME_KINDS.flanker.levers.bank_bands;
 function itemInStageFor(kind, item, stageId) {
+  if (kind === "scan") return scanItemInStage(item, stageId);
   return GAME_KINDS[kind].itemInStage(item, stageId);
 }
 __name(itemInStageFor, "itemInStageFor");
-var SCAN_STAGE_WAVE_MS2 = GAME_KINDS.scan.levers.display;
+var SCAN_STAGE_WAVE_MS2 = {
+  s1: 24e3,
+  s2: 26e3,
+  s3: 28e3,
+  s4: 3e4,
+  s5: 3e4
+};
 function scanStageWaveMs(itemWaveMs, stageId) {
   if (typeof stageId !== "string" || !(stageId in SCAN_STAGE_WAVE_MS2)) return null;
   const cap = SCAN_STAGE_WAVE_MS2[stageId];
@@ -29191,12 +29220,16 @@ function createGamesService(deps) {
     if (!mission) return null;
     const mode = pkg.body.mode ?? "training";
     const previewStageId = mode === "training" && pkg.body.stages_enabled !== false ? "s1" : null;
+    const snap = protocolSnapshotOf(protocolForAge(mode, null));
+    if (mission.game === "scan") {
+      snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: false };
+    }
     return {
       packageTitle: pkg.titleFa,
       missionTitle: mission.title ?? mission.id,
       game: mission.game,
       hint: playHintOf(mission, previewStageId) ?? null,
-      protocol: protocolSnapshotOf(protocolForAge(mode, null)),
+      protocol: snap,
       mode
     };
   }
@@ -30877,6 +30910,7 @@ function renderGamesPage(model, token) {
     const protocol = JSON.stringify(model.playProtocol ?? null);
     const resume = JSON.stringify(model.playResume ?? null);
     const stageAttr = model.playStage ? ` data-stage="${esc2(JSON.stringify(model.playStage))}"` : "";
+    const isScan = (model.playGame ?? "") === "scan";
     return page(model, token, `<div id="play-root" class="play-root"
       data-token="${esc2(token)}"
       data-kind="${esc2(model.playGame ?? "")}"
@@ -30884,13 +30918,13 @@ function renderGamesPage(model, token) {
       data-hint="${esc2(hint)}" data-resume="${esc2(resume)}"${stageAttr}
       data-protocol="${esc2(protocol)}">
       ${model.playStage ? stageDotsHtml(model.playStage.index, model.playStage.total) : ""}
-      ${heroFig(model.playGame)}
+      ${isScan ? "" : heroFig(model.playGame)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
-      <div class="play-basket" id="play-basket" aria-hidden="true">
+      ${isScan ? "" : `<div class="play-basket" id="play-basket" aria-hidden="true">
         <svg class="play-basket__star" viewBox="0 0 120 124" aria-hidden="true"><path d="M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z"/></svg>
         <span id="play-basket-count">\u06F0</span>
-      </div>
+      </div>`}
     </div>
     <link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />
     ${skinLink(model.playGame)}
@@ -30899,14 +30933,15 @@ function renderGamesPage(model, token) {
   if (model.state === "child_done") {
     const r = model.playStageResult;
     const STAR_PATH_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
+    const isScan = (model.playGame ?? "") === "scan";
     const stageCard = r ? `<div class="stage-done play-endcard">
       <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647\u0654 ${faNum2(r.index)} \u2014 ${esc2(r.title_fa)}</div>
-      <div class="stage-done__stars" role="img" aria-label="${faNum2(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum2(3)}">
+      ${isScan ? "" : `<div class="stage-done__stars" role="img" aria-label="${faNum2(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum2(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? " star--lit" : ""}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join("")}
-      </div>
+      </div>`}
       <p class="muted${r.passed ? " play-endcard__note--ok" : ""}">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">\u0645\u0631\u062D\u0644\u0647\u0654 \u0628\u0639\u062F\u06CC: ${esc2(r.next_title_fa)} \u2014 \u0641\u0631\u062F\u0627 \u0645\u0646\u062A\u0638\u0631\u062A \u0627\u0633\u062A.</p>` : ""}
-      ${stageMapHtml(r.index, r.passed)}
+      ${isScan ? "" : stageMapHtml(r.index, r.passed)}
     </div>` : "";
     return page(model, token, `<div class="card"><h1>\u0627\u0645\u0631\u0648\u0632 \u062A\u0645\u0627\u0645 \u0634\u062F!</h1>${stageCard}
       <p class="muted">\u06AF\u0648\u0634\u06CC \u0631\u0627 \u0628\u0647 \u0645\u0627\u0645\u0627\u0646 \u0628\u062F\u0647.</p>
@@ -30943,22 +30978,22 @@ function renderPreviewPage(state, token) {
   }
   const hint = JSON.stringify(state.hint ?? null);
   const protocol = JSON.stringify(state.protocol ?? null);
+  const isScan = (state.game ?? "") === "scan";
   const body = `<span class="pill">\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \xB7 ${esc2(state.packageTitle)}</span>
     <h1>${esc2(state.missionTitle)}</h1>
-    <p class="muted">\u0627\u062C\u0631\u0627\u06CC \u0622\u0632\u0645\u0627\u06CC\u0634\u06CC \u0628\u0631\u0627\u06CC \u0622\u0634\u0646\u0627\u06CC\u06CC \u0634\u0645\u0627 \u2014 \u0647\u06CC\u0686 \u062F\u0627\u062F\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u0628\u0627 \u0647\u0631 \u0628\u0627\u0632\u06AF\u0634\u0627\u06CC\u06CC \u0627\u0632 \u0646\u0648 \u0627\u062C\u0631\u0627 \u0645\u06CC\u200C\u0634\u0648\u062F.</p>
     <div id="play-root" class="play-root"
       data-token="${esc2(token)}"
       data-kind="${esc2(state.game)}"
       data-title="${esc2(state.missionTitle)}"
       data-hint="${esc2(hint)}"
       data-protocol="${esc2(protocol)}">
-      ${heroFig(state.game)}
+      ${isScan ? "" : heroFig(state.game)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
-      <div class="play-basket" id="play-basket" aria-hidden="true">
+      ${isScan ? "" : `<div class="play-basket" id="play-basket" aria-hidden="true">
         <svg class="play-basket__star" viewBox="0 0 120 124" aria-hidden="true"><path d="M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z"/></svg>
         <span id="play-basket-count">\u06F0</span>
-      </div>
+      </div>`}
     </div>
     <link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />
     ${skinLink(state.game)}

@@ -1,18 +1,22 @@
 (function () {
   'use strict';
 
-  /* لایهٔ نمایش «قطار افکار: مسیرگردان» — SVG و DOM خالص، بدون وابستگی
+  /* لایهٔ نمایش «قطار افکار: مسیرگردان» — موج ۱.۲۷.۱۶۷ — ریمک پوسته (دستور کارفرما):
+     پوستهٔ عکاسی موج ۱۵۵ کامل کنار گذاشته شد و پوستهٔ تخت برداری خودِ مرکز نشست؛
+     هیچ تصویری از سرور خوانده نمی‌شود و همهٔ نقشه با SVG درون‌خطی ساخته می‌شود.
      جریان بازی عین منبع است: منو (دشواری و طرح قطار) → جریان پیوستهٔ ۵۰ قطار →
-     پایان طبیعی و ثبت نتیجه از پل استاندارد. هیچ شمارندهٔ فشار و هیچ تایمر شمارش
-     معکوس نیست؛ کلیدها همیشه در دست کودک‌اند (جز وقتی قطار روی کلید است — عین منبع).
+     پایان طبیعی و ثبت نتیجه از پل استاندارد. هستهٔ خالص (js/train-core.js) شامل
+     نمودار ریل/کلید، زمان‌بندی و buildPayload یک بایت تغییر نکرده است.
+     «روون‌تر شدن مکانیک‌ها» فقط همین‌جاست:
+       - نشانه‌گیری لمس به نزدیک‌ترین کلید (هدف لمس بزرگ‌تر از هر اسپرایت پیشین،
+         بدون خطای کلیدهای مجاور چون همیشه نزدیک‌ترین گره برنده است)؛
+       - حرکت نرم قطار: جابه‌جایی با گذار خطی هم‌مدت تیک و چرخش پیچ با گذار کوتاه؛
+       - بازخورد فوری: پاپ ملایم گرهٔ کلید پس از لمس، صدای تیک ظریف، برافروختن
+         بام و حلقهٔ ایستگاه هنگام رسیدن درست؛
+       - گذارهای آرام بین پرده‌ها و مکث محترمانهٔ تیک هنگام پنهان‌شدن برگه
+         (بدون هیچ ریست ناگهانی و بدون تغییر هیچ قاعده‌ای).
      صدا عین منبع با سنتز WebAudio (بوق قطار در آغاز، صد سکه برای رسیدن درست،
-     بوق خطا) — صفر بایت از سرور؛ کلید قطع صدا روی نوار وضعیت.
-
-     ریمیک افقی (موج بعد از ۱.۲۷.۱۶۳): صفحهٔ بازی افقیمحور شد — هندسهٔ LAYOUT و
-     تمام مکانیک هسته دست‌نخورده مانده و فقط اعداد نمایش درشت‌تر شده‌اند:
-     ریل پهن‌تر، ایستگاه و کلید و قطار بزرگ‌تر، دایرهٔ لمس کلید از ۵۶ به ۸۸،
-     حلقهٔ رنگی kind زیر هر ایستگاه، پردهٔ چرخش در حالت عمودی و تلاش برای
-     قفل افقی روی لمس «شروع» (اختیاری و هرگز بازی را نمی‌شکند). */
+     بوق خطا) — صفر بایت از سرور؛ کلید قطع صدا روی نوار وضعیت. */
 
   var C = window.TrainCore;
 
@@ -118,6 +122,11 @@
     tone(110, 0, 0.34, 'square', 0.12);
   }
 
+  function soundClick() {
+    /* تیک ظریف ثبت لمس موفق کلید — بازخورد فوری، آرام و کوتاه */
+    tone(740, 0, 0.05, 'triangle', 0.05);
+  }
+
   var state = {
     phase: 'intro',
     session: null,
@@ -130,10 +139,7 @@
   };
 
   function clearTimers() {
-    if (state.tickTimer !== null) {
-      clearInterval(state.tickTimer);
-      state.tickTimer = null;
-    }
+    stopTick();
     while (state.pulseTimers.length > 0) {
       clearTimeout(state.pulseTimers.pop());
     }
@@ -150,7 +156,7 @@
     byId('panel-summary').hidden = name !== 'summary';
   }
 
-  /* ---------- ریمیک افقی — پردهٔ حالت عمودی و قفل افقی ----------
+  /* ---------- پردهٔ حالت عمودی و قفل افقی ----------
 
      پردهٔ چرخش فقط در حالت عمودی و تا بی‌اعتبارشدن این نشست دیده می‌شود؛
      پس‌زمینه‌اش به لمس عبوری است (pointer-events: none) و فقط دکمهٔ
@@ -255,7 +261,7 @@
     }
   }
 
-  /* ---------- ساخت صحنهٔ SVG ---------- */
+  /* ---------- ساخت صحنهٔ SVG — هنر برداری خودِ بازی ---------- */
 
   function railExit(g) {
     if (g.dir === 1) {
@@ -267,6 +273,111 @@
     return { x: g.x + g.len, y: g.y };
   }
 
+  function appendRail(board, g) {
+    var exit = railExit(g);
+    var path = 'M ' + g.x + ' ' + g.y + ' L ' + exit.x + ' ' + exit.y;
+    board.appendChild(svgEl('path', { d: path, 'class': 'tr-rail-bed' }));
+    board.appendChild(svgEl('path', { d: path, 'class': 'tr-rail-ties' }));
+    board.appendChild(svgEl('path', { d: path, 'class': 'tr-rail-line' }));
+  }
+
+  function appendStation(board, st) {
+    var sg = svgEl('g', { 'class': 'tr-station tr-st-k' + st.kind });
+    /* سکو و حلقهٔ رنگی kind — دیدن رنگ مقصد از دور */
+    sg.appendChild(svgEl('rect', {
+      x: st.x - 58, y: st.y - 2, width: 116, height: 14, rx: 7,
+      'class': 'tr-platform'
+    }));
+    sg.appendChild(svgEl('ellipse', {
+      cx: st.x, cy: st.y + 5, rx: 44, ry: 10,
+      'class': 'tr-ring'
+    }));
+    /* خانهٔ خطی با بام هم‌رنگ kind */
+    sg.appendChild(svgEl('rect', {
+      x: st.x - 44, y: st.y - 44, width: 88, height: 44, rx: 9,
+      'class': 'tr-house'
+    }));
+    sg.appendChild(svgEl('rect', {
+      x: st.x - 52, y: st.y - 62, width: 104, height: 24, rx: 11,
+      'class': 'tr-roof'
+    }));
+    sg.appendChild(svgEl('rect', {
+      x: st.x - 9, y: st.y - 22, width: 18, height: 22, rx: 3,
+      'class': 'tr-door'
+    }));
+    sg.appendChild(svgEl('rect', {
+      x: st.x - 32, y: st.y - 34, width: 14, height: 12, rx: 3,
+      'class': 'tr-window'
+    }));
+    sg.appendChild(svgEl('rect', {
+      x: st.x + 18, y: st.y - 34, width: 14, height: 12, rx: 3,
+      'class': 'tr-window'
+    }));
+    /* نشان شمارهٔ ایستگاه — دایرهٔ هم‌رنگ بام با رقم سفید و هالهٔ جوهر؛
+       روی بام سوار است تا با گرهٔ کرم کلیدهای راه‌آهن اشتباه نشود */
+    sg.appendChild(svgEl('circle', {
+      cx: st.x, cy: st.y - 50, r: 15,
+      'class': 'tr-badge'
+    }));
+    var label = svgEl('text', {
+      x: st.x, y: st.y - 44,
+      'class': 'tr-num'
+    });
+    label.textContent = faNum(st.kind);
+    sg.appendChild(label);
+    board.appendChild(sg);
+  }
+
+  function appendSwitch(board, sw, index, switchState) {
+    var wg = svgEl('g', {
+      'class': 'tr-switch-g',
+      'data-index': index,
+      'data-state': String(switchState),
+      transform: 'translate(' + sw.x + ' ' + sw.y + ')',
+      role: 'button',
+      tabindex: '0',
+      'aria-label': 'کلید راه‌آهن شمارهٔ ' + faNum(index + 1)
+    });
+    /* حلقهٔ کانون صفحه‌کلید — فقط روی focus-visible پیدا می‌شود */
+    wg.appendChild(svgEl('circle', { r: 34, 'class': 'tr-focus' }));
+    /* دایرهٔ لمس نامرئی بزرگ؛ نگاشت نهایی لمس به نزدیک‌ترین کلید انجام می‌شود */
+    wg.appendChild(svgEl('circle', { r: 66, 'class': 'tr-sw-hit' }));
+    wg.appendChild(svgEl('circle', { r: 26, 'class': 'tr-node' }));
+    wg.appendChild(svgEl('polygon', { points: '19.5,0 -12,13.5 -12,-13.5', 'class': 'tr-arrow' }));
+    wg.appendChild(svgEl('circle', { r: 4, 'class': 'tr-node-hub' }));
+    board.appendChild(wg);
+  }
+
+  function appendDepot(board) {
+    var d = C.LAYOUT.depot;
+    /* تپهٔ انبار پس از لایهٔ قطار ترسیم می‌شود تا قطارها از زیر طاق بیرون بیایند */
+    board.appendChild(svgEl('path', {
+      d: 'M ' + (d.x - 56) + ' ' + (d.y + 12) +
+        ' L ' + (d.x - 56) + ' ' + (d.y - 20) +
+        ' Q ' + (d.x - 56) + ' ' + (d.y - 56) + ' ' + d.x + ' ' + (d.y - 56) +
+        ' Q ' + (d.x + 56) + ' ' + (d.y - 56) + ' ' + (d.x + 56) + ' ' + (d.y - 20) +
+        ' L ' + (d.x + 56) + ' ' + (d.y + 12) + ' Z',
+      'class': 'tr-depot-mound'
+    }));
+    board.appendChild(svgEl('path', {
+      d: 'M ' + (d.x - 22) + ' ' + (d.y + 12) +
+        ' L ' + (d.x - 22) + ' ' + (d.y - 14) +
+        ' Q ' + (d.x - 22) + ' ' + (d.y - 34) + ' ' + d.x + ' ' + (d.y - 34) +
+        ' Q ' + (d.x + 22) + ' ' + (d.y - 34) + ' ' + (d.x + 22) + ' ' + (d.y - 14) +
+        ' L ' + (d.x + 22) + ' ' + (d.y + 12) + ' Z',
+      'class': 'tr-depot-arch'
+    }));
+    /* پرچم کوچک انبار */
+    board.appendChild(svgEl('line', {
+      x1: d.x, y1: d.y - 56, x2: d.x, y2: d.y - 70,
+      'class': 'tr-depot-pole'
+    }));
+    board.appendChild(svgEl('polygon', {
+      points: d.x + ',' + (d.y - 70) + ' ' + (d.x + 18) + ',' + (d.y - 65) + ' ' + d.x + ',' + (d.y - 60),
+      'class': 'tr-depot-flag'
+    }));
+  }
+
   function buildScene() {
     var L = C.LAYOUT;
     var board = byId('tr-board');
@@ -274,139 +385,98 @@
     board.innerHTML = '';
     state.trainEls = {};
 
-    /* ---------- ظاهر منبع — موج ۱.۲۷.۱۵۵ ----------
-       اسپرایت‌های بازسازی MNaguib2611 (Train of Thoughts؛ بازسازی Lumosity)
-       روی همان هندسهٔ قطعی هسته می‌نشینند: پس‌زمینهٔ عکاسی، بافت ریل واقعی،
-       خانه‌های ایستگاه و اسپرایت کلید — مکانیک (ریل، کلید، امتیاز) دست‌نخورده.
-       تصاویر درون SVG با <image> — همان مختصات LAYOUT، بدون تغییر هندسه. */
-    var i;
-    var g;
-    var exit;
-
-    /* انبار تولد — اسپرایت شروع منبع؛ در ریمیک افقی درشت‌تر (۶۰×۵۲ ← ۹۲×۸۰) */
-    board.appendChild(svgEl('image', {
-      x: L.depot.x - 46, y: L.depot.y - 40, width: 92, height: 80,
-      href: 'img/start.png', 'class': 'tr-depot-img'
+    /* بستر کرم نقشه از CSS می‌آید؛ این‌جا نوار خاک پای نقشه و خط افق */
+    board.appendChild(svgEl('rect', {
+      x: 0, y: 470, width: L.width, height: L.height - 470,
+      'class': 'tr-ground-band'
+    }));
+    board.appendChild(svgEl('line', {
+      x1: 0, y1: 470, x2: L.width, y2: 470,
+      'class': 'tr-ground-line'
     }));
 
-    /* بستر ریل — بافت ریل منبع؛ عمودی به‌طول واقعی، افقی با چرخش ۹۰ درجه.
-       طول ریل از LAYOUT می‌آید و فریز است؛ فقط ضخامت بافت از ۳۰ به ۳۸ درشت‌تر شده */
+    var i;
     for (i = 0; i < L.rails.length; i++) {
-      g = L.rails[i];
-      exit = railExit(g);
-      if (g.dir === 0) {
-        var cx = g.x + g.len / 2;
-        board.appendChild(svgEl('image', {
-          x: cx - g.len / 2, y: g.y - 19, width: g.len, height: 38,
-          transform: 'rotate(90 ' + cx + ' ' + g.y + ')',
-          href: 'img/rail.png', 'class': 'tr-rail-img'
-        }));
-      } else {
-        board.appendChild(svgEl('image', {
-          x: g.x - 19, y: Math.min(g.y, exit.y), width: 38, height: g.len,
-          href: 'img/rail.png', 'class': 'tr-rail-img'
-        }));
-      }
+      appendRail(board, L.rails[i]);
     }
 
-    /* ایستگاه‌ها — خانه‌های منبع درشت‌تر (۱۰۰×۱۰۰ ← ۱۴۸×۱۴۸)؛ برچسب ارقام فارسی
-       با فونت ۳۰ و هالهٔ سفید ضخیم‌تر برای خوانایی روی عکس، و حلقهٔ رنگی kind زیر
-       پایهٔ هر خانه (سکوی هم‌رنگ) تا رنگ ایستگاه از دور هم دیده شود — فقط نما،
-       مختصات LAYOUT فریز است و قاب اسپرایت با گیرهٔ ساده داخل viewBox نگه داشته
-       می‌شود تا ایستگاه لبهٔ راست نقشه (x=۱۰۶۵) بیرون نزند. */
-    var st;
     for (i = 0; i < L.stations.length; i++) {
-      st = L.stations[i];
-      if (!st.drawn) {
+      if (!L.stations[i].drawn) {
         continue;
       }
-      var sg = svgEl('g', { 'class': 'tr-station tr-st-k' + st.kind });
-      sg.appendChild(svgEl('ellipse', {
-        cx: st.x, cy: st.y + 64, rx: 46, ry: 13, 'class': 'tr-station-ring'
-      }));
-      var sx = Math.min(Math.max(st.x - 74, 2), L.width - 150);
-      var sy = Math.min(Math.max(st.y - 78, 2), L.height - 150);
-      sg.appendChild(svgEl('image', {
-        x: sx, y: sy, width: 148, height: 148,
-        href: 'img/Stations/station' + st.kind + '.png', 'class': 'tr-station-img'
-      }));
-      var label = svgEl('text', {
-        x: sx + 74, y: st.y + 12, 'text-anchor': 'middle',
-        'font-size': 30, 'class': 'tr-station-num'
-      });
-      label.textContent = faNum(st.kind);
-      sg.appendChild(label);
-      board.appendChild(sg);
+      appendStation(board, L.stations[i]);
     }
 
-    /* کلیدها — اسپرایت منبع (۴ خاموش/۵ روشن) درشت‌تر (۵۴ ← ۸۴) + لمسِ بزرگ‌تر
-       (شعاع ۵۶ ← ۶۴؛ بازبینی مستقل موج ۱۶۴: ۸۸ ← ۶۴ برای رفع تداخل دو کلید مجاور) + پیکان وضعیت با مقیاس ۱.۵ برابر */
-    var sw;
     for (i = 0; i < L.switches.length; i++) {
-      sw = L.switches[i];
-      var wg = svgEl('g', {
-        'class': 'tr-switch-g',
-        'data-index': i,
-        'data-state': String(state.session.switches[i].state),
-        transform: 'translate(' + sw.x + ' ' + sw.y + ')',
-        role: 'button',
-        'aria-label': 'کلید راه‌آهن شمارهٔ ' + faNum(i + 1)
-      });
-      wg.appendChild(svgEl('circle', { r: 64, 'class': 'tr-sw-hit' }));
-      wg.appendChild(svgEl('image', {
-        x: -42, y: -42, width: 84, height: 84,
-        href: state.session.switches[i].state ? 'img/switch5.png' : 'img/switch4.png',
-        'class': 'tr-sw-img'
-      }));
-      wg.appendChild(svgEl('polygon', { points: '19.5,0 -12,13.5 -12,-13.5', 'class': 'tr-arrow' }));
-      board.appendChild(wg);
+      appendSwitch(board, L.switches[i], i, state.session.switches[i].state);
     }
 
     board.appendChild(svgEl('g', { id: 'tr-train-layer' }));
+
+    appendDepot(board);
+
+    /* مدت گذار حرکت قطار = مدت تیک نشست؛ حرکت پیوسته و بی‌شکست می‌شود */
+    board.style.setProperty('--tr-tick', state.session.tickMs + 'ms');
   }
 
-  /* ---------- قطارها ---------- */
+  /* ---------- قطارها — بدنهٔ برداری هم‌رنگ مقصد ---------- */
+
+  function appendWheel(g, cx, cy) {
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 4.5, 'class': 'tr-wheel' }));
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 1.6, 'class': 'tr-wheel-hub' }));
+  }
+
+  /* دو طرح قطارِ منو — هر دو هم‌رنگ kind می‌شوند (kind همان ایستگاه هم‌شماره است).
+     بدنه رو به راست ترسیم می‌شود و چرخش جهت‌ها با گرداندن همین بدنه انجام می‌گیرد:
+     پایین ۹۰ درجه، بالا ۲۷۰ درجه؛ بدون هیچ جابه‌جایی تصویر و بدون لرزش اسپرایت. */
+  function buildTrainShape(g, ch) {
+    if (ch === 2) {
+      /* قطار مسافری — دمِ گردِ امروزی */
+      g.appendChild(svgEl('path', {
+        d: 'M -21 -9 L 6 -9 Q 25 -9 25 0 Q 25 9 6 9 L -21 9 Q -25 9 -25 5 L -25 -5 Q -25 -9 -21 -9 Z',
+        'class': 'tr-body'
+      }));
+      g.appendChild(svgEl('rect', { x: -14, y: -5, width: 16, height: 6, rx: 2, 'class': 'tr-cabin' }));
+      appendWheel(g, -14, 11);
+      appendWheel(g, 10, 11);
+      return;
+    }
+    /* قطار زغالی — بخاری و کابین کلاسیک */
+    g.appendChild(svgEl('rect', { x: -22, y: -10, width: 30, height: 18, rx: 6, 'class': 'tr-body' }));
+    g.appendChild(svgEl('rect', { x: 8, y: -13, width: 15, height: 21, rx: 4, 'class': 'tr-body' }));
+    g.appendChild(svgEl('rect', { x: -17, y: -17, width: 9, height: 9, rx: 2, 'class': 'tr-stack' }));
+    g.appendChild(svgEl('rect', { x: 11, y: -9, width: 9, height: 7, rx: 2, 'class': 'tr-cabin' }));
+    appendWheel(g, -13, 11);
+    appendWheel(g, 0, 11);
+    appendWheel(g, 15, 11);
+  }
 
   function addTrainEl(train) {
     var layer = byId('tr-train-layer');
     var g = svgEl('g', { 'class': 'tr-train ch-' + state.character + ' tk-' + train.kind });
-    g.appendChild(svgEl('image', { 'class': 'tr-sprite', preserveAspectRatio: 'xMidYMid meet' }));
+    var rot = svgEl('g', { 'class': 'tr-train-rot' });
+    buildTrainShape(rot, state.character);
+    g.appendChild(rot);
     layer.appendChild(g);
     state.trainEls[train.id] = g;
+    /* نخستین جای‌گذاری بدون گذار تا قطار از انبار نپرد؛ گذار از قاب بعدی فعال می‌شود */
+    g.style.transition = 'none';
     placeTrain(train, g);
-  }
-
-  /* اسپرایت هر جهت از بازسازی منبع: پایین = train_، افقی = trainSide_،
-     بالا = trainUp_ (کاراکتر ۱) یا چرخش ۱۸۰ درجهٔ همان اسپرایت پایین (کاراکتر ۲).
-     انتساب: kind قطار (۱..۷) همان ایستگاه هم‌شماره است — عین منبع. */
-  function trainSpriteHref(dir, kind) {
-    var ch = state.character === 2 ? 2 : 1;
-    if (dir === 0) return 'img/trainSide_' + ch + '_' + kind + '.png';
-    if (dir === 2) return ch === 1 ? 'img/trainUp_1_' + kind + '.png' : 'img/train_' + ch + '_' + kind + '.png';
-    return 'img/train_' + ch + '_' + kind + '.png';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        g.style.transition = '';
+      });
+    });
   }
 
   function placeTrain(train, g) {
     var pos = C.trainPosition(train);
-    var flipUp = pos.dir === 2 && state.character === 2;
-    g.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ')' + (flipUp ? ' rotate(180)' : ''));
-    var sprite = g.firstChild;
-    var href = trainSpriteHref(pos.dir, train.kind);
-    if (sprite.getAttribute('href') !== href) {
-      sprite.setAttribute('href', href);
-    }
-    /* اسپرایت قطار در ریمیک افقی درشت‌تر: افقی ۴۰×۳۶ ← ۵۸×۵۲، عمودی ۲۶×۵۲ ← ۳۸×۷۶؛
-       منطق انتخاب تصویر (trainSide_/trainUp_/train_) عین قبل است */
-    if (pos.dir === 0) {
-      sprite.setAttribute('x', -29);
-      sprite.setAttribute('y', -26);
-      sprite.setAttribute('width', 58);
-      sprite.setAttribute('height', 52);
-    } else {
-      sprite.setAttribute('x', -19);
-      sprite.setAttribute('y', -38);
-      sprite.setAttribute('width', 38);
-      sprite.setAttribute('height', 76);
+    g.style.transform = 'translate(' + pos.x + 'px, ' + pos.y + 'px)';
+    var rot = pos.dir === 1 ? 90 : (pos.dir === 2 ? -90 : 0);
+    var inner = g.firstChild;
+    var next = 'rotate(' + rot + 'deg)';
+    if (inner.style.transform !== next) {
+      inner.style.transform = next;
     }
   }
 
@@ -425,6 +495,24 @@
         return t !== timer;
       });
     }, 950);
+    state.pulseTimers.push(timer);
+  }
+
+  function flashStation(train) {
+    if (train.correct !== true) {
+      return;
+    }
+    var st = byId('tr-board').querySelector('.tr-st-k' + train.kind);
+    if (!st) {
+      return;
+    }
+    st.classList.add('is-hit');
+    var timer = setTimeout(function () {
+      st.classList.remove('is-hit');
+      state.pulseTimers = state.pulseTimers.filter(function (t) {
+        return t !== timer;
+      });
+    }, 700);
     state.pulseTimers.push(timer);
   }
 
@@ -453,6 +541,7 @@
           var legs = train.legs;
           var end = legs[legs.length - 1];
           pulseAt(end.x1, end.y1, train.correct === true);
+          flashStation(train);
           if (train.correct === true) {
             soundCoin();
           } else {
@@ -479,11 +568,6 @@
     for (var i = 0; i < groups.length; i++) {
       var sw = state.session.switches[i];
       groups[i].setAttribute('data-state', String(sw.state));
-      var img = groups[i].querySelector('.tr-sw-img');
-      if (img) {
-        var href = sw.state ? 'img/switch5.png' : 'img/switch4.png';
-        if (img.getAttribute('href') !== href) img.setAttribute('href', href);
-      }
       if (sw.locked) {
         groups[i].classList.add('is-locked');
       } else {
@@ -492,9 +576,75 @@
     }
   }
 
+  /* ---------- لمس کلیدها — نگاشت به نزدیک‌ترین گره ----------
+     هدف لمس هر کلید دایرهٔ ۸۰ واحدی پیرامون آن است (در تختهٔ ۳۶۰px حدود ۴۶px
+     قطر — بالاتر از آستانهٔ دست کودک)؛ هم‌پوشانی دایرهٔ کلیدهای مجاور مشکلی
+     نمی‌سازد چون همیشه نزدیک‌ترین گره به نقطهٔ لمس برنده است. */
+
+  var SWITCH_REACH = 80;
+
+  function nearestSwitchIndex(px, py) {
+    var L = C.LAYOUT;
+    var best = -1;
+    var bestD = SWITCH_REACH * SWITCH_REACH;
+    for (var i = 0; i < L.switches.length; i++) {
+      var dx = L.switches[i].x - px;
+      var dy = L.switches[i].y - py;
+      var d = dx * dx + dy * dy;
+      if (d <= bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function tapFeedback(index) {
+    var g = byId('tr-board').querySelector('.tr-switch-g[data-index="' + index + '"]');
+    if (!g) {
+      return;
+    }
+    g.classList.add('is-tapped');
+    var timer = setTimeout(function () {
+      g.classList.remove('is-tapped');
+      state.pulseTimers = state.pulseTimers.filter(function (t) {
+        return t !== timer;
+      });
+    }, 240);
+    state.pulseTimers.push(timer);
+  }
+
+  function tapSwitchAt(event) {
+    var board = byId('tr-board');
+    var rect = board.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      return;
+    }
+    var L = C.LAYOUT;
+    var px = (event.clientX - rect.left) * (L.width / rect.width);
+    var py = (event.clientY - rect.top) * (L.height / rect.height);
+    var index = nearestSwitchIndex(px, py);
+    if (index < 0) {
+      return;
+    }
+    if (C.toggleSwitch(state.session, index)) {
+      syncSwitches();
+      soundClick();
+      tapFeedback(index);
+    }
+  }
+
   /* ---------- تیک بازی — جریان پیوستهٔ عین منبع ---------- */
 
+  function stopTick() {
+    if (state.tickTimer !== null) {
+      clearInterval(state.tickTimer);
+      state.tickTimer = null;
+    }
+  }
+
   function startTick() {
+    stopTick();
     state.tickTimer = setInterval(function () {
       if (!state.session) {
         return;
@@ -502,6 +652,21 @@
       C.tick(state.session);
       renderFrame();
     }, state.session.tickMs);
+  }
+
+  /* مکث محترمانه هنگام پنهان‌شدن برگه — تقویم تیکِ هسته بر شمار تیک است،
+     پس ادامهٔ بازی دقیقاً از همان‌جا بی‌پرش پی گرفته می‌شود (بدون ریست). */
+  function watchVisibility() {
+    document.addEventListener('visibilitychange', function () {
+      if (!state.session || state.phase !== 'play' || C.isSessionOver(state.session)) {
+        return;
+      }
+      if (document.hidden) {
+        stopTick();
+      } else {
+        startTick();
+      }
+    });
   }
 
   function startGame() {
@@ -709,6 +874,7 @@
     renderBest();
     renderMenu();
     watchOrientation();
+    watchVisibility();
 
     byId('start-btn').addEventListener('click', function () {
       requestLandscapeLock();
@@ -734,12 +900,28 @@
       if (state.phase !== 'play' || !state.session) {
         return;
       }
+      tapSwitchAt(event);
+    });
+
+    /* صفحه‌کلید — کلیدهای راه‌آهن با Enter یا Space هم گردانده می‌شوند */
+    byId('tr-board').addEventListener('keydown', function (event) {
+      if (state.phase !== 'play' || !state.session) {
+        return;
+      }
+      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') {
+        return;
+      }
       var target = event.target.closest('.tr-switch-g');
       if (!target) {
         return;
       }
-      C.toggleSwitch(state.session, Number(target.getAttribute('data-index')));
-      syncSwitches();
+      event.preventDefault();
+      var index = Number(target.getAttribute('data-index'));
+      if (C.toggleSwitch(state.session, index)) {
+        syncSwitches();
+        soundClick();
+        tapFeedback(index);
+      }
     });
   }
 

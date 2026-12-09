@@ -817,12 +817,18 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (!mission) return null;
     const mode: ProtocolMode = pkg.body.mode ?? 'training';
     const previewStageId = mode === 'training' && pkg.body.stages_enabled !== false ? 's1' : null;
+    const snap = protocolSnapshotOf(protocolForAge(mode, null));
+    // موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها محصول نهایی شد (دستور کارفرما: «مکانیک‌های ستاره/بازخورد حذف بشه») — پیش‌نمایش درمانگر هم
+    // برای kind=scan بی‌سبد ستاره و بی‌حباب بازخورد اجرا می‌شود تا عین تجربهٔ کودک باشد؛ payload و دیگر بانک‌ها دست‌نخورده.
+    if (mission.game === 'scan') {
+      snap.behavior = { ...snap.behavior, star_basket: false, feedback_in_main: false };
+    }
     return {
       packageTitle: pkg.titleFa,
       missionTitle: mission.title ?? mission.id,
       game: mission.game,
       hint: playHintOf(mission, previewStageId) ?? null,
-      protocol: protocolSnapshotOf(protocolForAge(mode, null)),
+      protocol: snap,
       mode
     };
   }

@@ -1,3 +1,10 @@
+/* موج ۱.۲۷.۱۶۷ — پنجرهٔ واکنش نگهبان توجه (دستور کارفرما): «غیر قابل بازیه، زمان واکنش بسیار کمه»
+   زمان‌بندی بازی بازسازی شد: نمایش محرّک از STIM_MS ثابت ۲۵۰ میلی‌ثانیه به ستون سطوحی stim (۱۶۰۰..۹۰۰)
+   و پنجرهٔ واکنش مؤثر (soa هر آزمون) از نردبان ۱۴۰۰..۱۰۰۰ به نردبان ۲۶۰۰..۱۳۰۰ رسید؛
+   سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود. قاعدهٔ SART و تمام ادعاهای پیلودِ این فایل دست‌نخورده ماندند؛
+   تنها پین‌های تازهٔ همین موج، زمان‌بندی تازه را مهار می‌کنند (بخش انتهایی فایل).
+   یادداشت موج در js این بازی نمی‌نشیند چون گیت «صفر کامنت» موج ۲ آن را منع می‌کند؛
+   رونوشت کامل یادداشت در سربرگ style/vigilance.css همین بازی هست. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test, expect } from 'vitest';
@@ -54,6 +61,9 @@ const loadCore = (): VigilanceCoreApi => {
 };
 
 const core = loadCore();
+
+const soasOf = (src: string): number[] => (src.match(/soa: (\d+)/g) ?? []).map((m) => Number(m.match(/soa: (\d+)/)![1]));
+const stimsOf = (src: string): number[] => (src.match(/stim: (\d+)/g) ?? []).map((m) => Number(m.match(/stim: (\d+)/)![1]));
 
 const inhibOf = (block: VigilanceMainBlock): number => block.nogo > 0 ? (block.nogo - block.commission) / block.nogo : 0;
 
@@ -303,5 +313,41 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجهٔ
     const input: VigilancePayloadInput = { mains: [{ hit: 33, commission: 1, omission: 1, nogo: 7 }], inhibRate: 6 / 7, omissionRate: 1 / 34, stars: 2, passed: 1, levelIndex: 4, ageYears: 12 };
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
     expect(JSON.stringify(core.buildPayload(input))).toBe(JSON.stringify(core.buildPayload(input)));
+  });
+});
+
+describe('موج ۱.۲۷.۱۶۷ — پین‌های پنجرهٔ واکنش نگهبان توجه (دستور کارفرما: زمان واکنش بسیار کم بود) — بازپذیر برای کودک ۷ تا ۱۰ ساله روی موبایل', () => {
+  test('نردبان پنجرهٔ واکنش (soa هر آزمون): پایهٔ ۲۶۰۰ در بازهٔ توصیه‌شدهٔ ۲۲۰۰..۲۸۰۰ و سخت‌ترین سطح هرگز زیر ~۱۱۰۰ نمی‌رود؛ تنش تدریجی است', () => {
+    const soas = soasOf(vigilanceJs);
+    expect(soas).toEqual([2600, 2400, 2200, 1900, 1600, 1300]);
+    expect(soas[0]).toBeGreaterThanOrEqual(2200);
+    expect(soas[0]).toBeLessThanOrEqual(2800);
+    expect(Math.min(...soas)).toBeGreaterThanOrEqual(1100);
+    for (let i = 1; i < soas.length; i++) {
+      expect(soas[i]).toBeLessThan(soas[i - 1]);
+    }
+  });
+
+  test('نمایش محرّک سطوحی شد: STIM_MS ثابت ۲۵۰ حذف و ستون stim جای آن نشسته — سطح پایه ≥۱۵۰۰ و همیشه کوتاه‌تر از پنجرهٔ همان سطح', () => {
+    expect(vigilanceJs).not.toContain('STIM_MS');
+    const stims = stimsOf(vigilanceJs);
+    const soas = soasOf(vigilanceJs);
+    expect(stims).toEqual([1600, 1500, 1400, 1200, 1050, 900]);
+    expect(stims[0]).toBeGreaterThanOrEqual(1500);
+    expect(stims).toHaveLength(soas.length);
+    for (let i = 0; i < stims.length; i++) {
+      expect(stims[i]).toBeLessThan(soas[i]);
+    }
+    expect(vigilanceJs).toContain('later(hideCard, stimFor());');
+    expect(vigilanceJs).toContain('function stimFor()');
+    expect(vigilanceJs).toContain('function isiFor()');
+    expect(vigilanceJs).toContain('later(finishTrial, isiFor());');
+  });
+
+  test('نردبان مراحل و قاعدهٔ SART دست‌نخورده ماند: شش سطح با نردبان سنی ۴..۴..۴..۷..۷..۷ و ستارهٔ خواب‌آلود همان «۳»', () => {
+    const minAges = (vigilanceJs.match(/minAge: (\d+)/g) ?? []).map((m) => Number(m.match(/minAge: (\d+)/)![1]));
+    expect(minAges).toEqual([4, 4, 4, 7, 7, 7]);
+    expect((vigilanceJs.match(/title: '/g) ?? []).length).toBe(6);
+    expect(vigilanceJs).toContain('NO_GO: 3');
   });
 });

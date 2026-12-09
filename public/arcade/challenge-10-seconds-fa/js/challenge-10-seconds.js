@@ -1,3 +1,10 @@
+/* موج ۱.۲۷.۱۶۷ — مینیمال‌سازی توقف در ده ثانیه (دستور کارفرما): کرنومتر با ارقام فارسی واقعی
+   (faNum/faDecimal روی متن، جای LED هفت‌قسمتی تزئینی)، یک دکمهٔ کنش در هر لحظه
+   (شروع ← توقف ← دوباره روی همان دکمهٔ اصلی؛ چیپ حالت پنهان فقط در سکون)، یک خط بازخورد آرام
+   (کارت نتیجه در میانهٔ تصویر زیر پنل، جای پیل اختلاف + مدال + بنر + راهنمای تکراری)، حذف تپش و
+   درخشش و فیگورهای تزئینی. هستهٔ خالص و قرارداد پیلود (game_slug/level_index/score_raw/metrics)
+   بایت‌به‌بایت دست‌نخورده. */
+
 (function () {
   "use strict";
 
@@ -15,7 +22,7 @@
 
   /* توقف در ده ثانیه — بازپیاده‌سازی آزاد (clean-room) از پارادایم Challenge 10 Seconds
      پارادایم FreeFocusGames؛ هیچ کدی از منبع کپی نشده است. هدف همیشه ده ثانیه است؛ دو حالت
-     عین منبع: عادی (رقم‌ها زنده بالا می‌روند) و پنهان (نمایشگر خاموش و فقط شمارش درونی).
+     عین منبع: عادی (رقم‌های فارسی زنده بالا می‌روند) و پنهان (نمایشگر خاموش و فقط شمارش درونی).
      نمایش زمان اینجا جزئِ مکانیک است (سند ممیزی کتابخانه §۸) و با قاعدهٔ بی‌تایمر شولته تفاوت دارد.
      هستهٔ خالص بالای فایل — لایهٔ نمایش پایین با گارد نبودِ window/document. */
 
@@ -85,7 +92,7 @@
     return;
   }
 
-  /* ---------- لایهٔ نمایش ---------- */
+  /* ---------- لایهٔ نمایش (مینیمال) ---------- */
 
   var AGE_KEY = "spatial-nback-fa-age";
 
@@ -124,24 +131,16 @@
     CHILD_AGE = readStoredAge();
   }
 
-  var SVG_NS = "http://www.w3.org/2000/svg";
   var els = {
     panel: document.getElementById("c10-panel"),
     digits: document.getElementById("c10-digits"),
     trust: document.getElementById("c10-trust"),
-    pill: document.getElementById("c10-pill"),
-    pillNum: document.getElementById("c10-pill-num"),
-    medal: document.getElementById("c10-medal"),
-    banner: document.getElementById("c10-banner"),
-    main: document.getElementById("c10-main"),
-    again: document.getElementById("c10-again"),
-    hint: document.getElementById("c10-hint"),
     card: document.getElementById("c10-card"),
     rank: document.getElementById("c10-rank"),
     feedback: document.getElementById("c10-feedback"),
+    main: document.getElementById("c10-main"),
+    mode: document.getElementById("c10-mode"),
     live: document.getElementById("c10-live"),
-    tabStandard: document.getElementById("c10-tab-standard"),
-    tabHidden: document.getElementById("c10-tab-hidden"),
     openScreen: document.getElementById("c10-open"),
     startBtn: document.getElementById("c10-start")
   };
@@ -163,37 +162,6 @@
     normal: "ده ثانیه در دل خودت می‌آید؛ دوباره بشمار."
   };
 
-  var HINTS = {
-    standard: "دکمهٔ شروع را بزن؛ شمارنده بالا می‌رود و تو باید درست روی ده ثانیه بایستی.",
-    hidden: "در حالت پنهان نمایشگر خاموش می‌شود؛ با شمارش درونیِ خودت درست روی ده ثانیه بایست."
-  };
-
-  /* هفت‌قسمتی LED — چهارضلعی هر قسمت در viewBox «0 0 52 88» با ضخامت ۸ و شیب ۶ درجه */
-  var DIGIT_VIEWBOX = "-9 0 61 88";
-  var SEGMENT_ORDER = ["a", "b", "c", "d", "e", "f", "g"];
-  var SEGMENT_POINTS = {
-    a: "8,0 44,0 48,4 44,8 8,8 4,4",
-    b: "48,4 52,8 52,40 48,44 44,40 44,8",
-    c: "48,44 52,48 52,80 48,84 44,80 44,48",
-    d: "8,80 44,80 48,84 44,88 8,88 4,84",
-    e: "4,44 8,48 8,80 4,84 0,80 0,48",
-    f: "4,4 8,8 8,40 4,44 0,40 0,8",
-    g: "8,40 44,40 48,44 44,48 8,48 4,44"
-  };
-  /* تقريب هفت‌قسمتی ارقام فارسی روی LED — انحراف سندشده در پروندهٔ نسب‌شناسی */
-  var DIGIT_SEGMENTS = {
-    "0": ["a", "b", "c", "d", "e", "f"],
-    "1": ["b", "c"],
-    "2": ["a", "b", "g", "e", "d"],
-    "3": ["a", "b", "g", "c", "d"],
-    "4": ["f", "g", "b", "c"],
-    "5": ["a", "f", "g", "c", "d"],
-    "6": ["a", "f", "g", "e", "d", "c"],
-    "7": ["a", "b", "c"],
-    "8": ["a", "b", "c", "d", "e", "f", "g"],
-    "9": ["a", "b", "c", "d", "f", "g"]
-  };
-
   var session = {
     state: "idle",
     mode: MODE_STANDARD,
@@ -201,69 +169,7 @@
     rafId: null
   };
 
-  var digitSlots = [];
-
-  function buildLed() {
-    for (var i = 0; i < 6; i++) {
-      var svg = document.createElementNS(SVG_NS, "svg");
-      svg.setAttribute("viewBox", DIGIT_VIEWBOX);
-      svg.setAttribute("class", "c10-digit");
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("focusable", "false");
-      var g = document.createElementNS(SVG_NS, "g");
-      g.setAttribute("transform", "skewX(-6)");
-      var segs = {};
-      for (var s = 0; s < SEGMENT_ORDER.length; s++) {
-        var name = SEGMENT_ORDER[s];
-        var poly = document.createElementNS(SVG_NS, "polygon");
-        poly.setAttribute("points", SEGMENT_POINTS[name]);
-        g.appendChild(poly);
-        segs[name] = poly;
-      }
-      svg.appendChild(g);
-      els.digits.appendChild(svg);
-      digitSlots.push(segs);
-      if (i === 1) {
-        var dot = document.createElementNS(SVG_NS, "svg");
-        dot.setAttribute("viewBox", "0 0 12 12");
-        dot.setAttribute("class", "c10-dot");
-        dot.setAttribute("aria-hidden", "true");
-        dot.setAttribute("focusable", "false");
-        var circle = document.createElementNS(SVG_NS, "circle");
-        circle.setAttribute("cx", "6");
-        circle.setAttribute("cy", "6");
-        circle.setAttribute("r", "6");
-        circle.setAttribute("class", "on");
-        dot.appendChild(circle);
-        els.digits.appendChild(dot);
-      }
-    }
-  }
-
-  function setSlot(slotEl, char) {
-    var on = DIGIT_SEGMENTS[char] || null;
-    for (var s = 0; s < SEGMENT_ORDER.length; s++) {
-      var name = SEGMENT_ORDER[s];
-      if (on && on.indexOf(name) !== -1) {
-        slotEl[name].setAttribute("class", "on");
-      } else {
-        slotEl[name].setAttribute("class", "off");
-      }
-    }
-  }
-
-  function setLed(secondsText) {
-    var parts = String(secondsText).split(".");
-    var intPart = parts[0] || "0";
-    var frac = parts[1] || "";
-    while (intPart.length < 2) { intPart = "0" + intPart; }
-    while (frac.length < 4) { frac += "0"; }
-    var chars = intPart.substring(intPart.length - 2) + frac.substring(0, 4);
-    for (var i = 0; i < 6; i++) {
-      setSlot(digitSlots[i], chars.charAt(i));
-    }
-  }
-
+  /* قالب نمایش عین منبع: دو رقم صحیح + ممیز + چهار رقم اعشار — این‌بار با ارقام فارسی */
   function formatLed(ms) {
     var sec = Math.max(0, ms) / 1000;
     if (sec >= 99.99995) { return "99.9999"; }
@@ -273,8 +179,9 @@
     return intPart + fixed.substring(fixed.indexOf("."));
   }
 
-  function setHint() {
-    els.hint.textContent = HINTS[session.mode === MODE_HIDDEN ? "hidden" : "standard"];
+  /* کرنومتر — متن ارقام فارسی روی شمارگر (حکم کارفرما: «کرنومتر هم با اعداد فارسی») */
+  function setDigits(ms) {
+    els.digits.textContent = faDecimal(formatLed(ms));
   }
 
   function cancelRaf() {
@@ -284,6 +191,22 @@
     }
   }
 
+  /* تنها خط بازخورد: اختلاف سه‌رقمی با ده ثانیه + رتبه — بدون پیل دوم و بدون مدال */
+  function deltaLineOf(resultMs) {
+    var deltaSec = (resultMs - Challenge10Core.TARGET_MS) / 1000;
+    var errorMs = Math.abs(resultMs - Challenge10Core.TARGET_MS);
+    var rank = Challenge10Core.rankOf(errorMs);
+    if (errorMs === 0) { return "دقیقاً ده ثانیه — " + RANK_TITLES[rank]; }
+    var word = deltaSec > 0 ? "دیرتر" : "زودتر";
+    return faDecimal(Math.abs(deltaSec).toFixed(3)) + " ثانیه " + word + " — " + RANK_TITLES[rank];
+  }
+
+  function syncModeLabel() {
+    var isHidden = session.mode === MODE_HIDDEN;
+    els.mode.textContent = isHidden ? "نمایش زمان: پنهان" : "نمایش زمان: عادی";
+    els.mode.setAttribute("aria-pressed", isHidden ? "true" : "false");
+  }
+
   function resetToIdle() {
     cancelRaf();
     session.state = "idle";
@@ -291,34 +214,24 @@
     els.panel.removeAttribute("data-freeze");
     els.digits.hidden = false;
     els.trust.hidden = true;
-    setLed("00.0000");
-    els.main.hidden = false;
+    setDigits(0);
     els.main.textContent = "شروع";
-    els.main.classList.remove("is-stop", "is-pulse");
-    els.again.hidden = true;
-    els.pill.hidden = true;
-    els.medal.hidden = true;
+    els.main.classList.remove("is-stop");
+    els.mode.hidden = false;
+    syncModeLabel();
     els.card.hidden = true;
-    setHint();
-    els.hint.hidden = false;
-  }
-
-  function setTabPressed() {
-    els.tabStandard.setAttribute("aria-pressed", session.mode === MODE_STANDARD ? "true" : "false");
-    els.tabHidden.setAttribute("aria-pressed", session.mode === MODE_HIDDEN ? "true" : "false");
   }
 
   function setMode(mode) {
     if (session.mode === mode) { return; }
     session.mode = mode;
     els.panel.dataset.mode = mode === MODE_HIDDEN ? "hidden" : "standard";
-    setTabPressed();
     resetToIdle();
   }
 
   function tick() {
     if (session.state !== "running") { return; }
-    setLed(formatLed(performance.now() - session.startAt));
+    setDigits(performance.now() - session.startAt);
     session.rafId = window.requestAnimationFrame(tick);
   }
 
@@ -329,20 +242,16 @@
     session.startAt = performance.now();
     els.panel.dataset.state = "running";
     els.panel.removeAttribute("data-freeze");
-    setLed("00.0000");
-    els.hint.hidden = true;
-    els.card.hidden = true;
-    els.pill.hidden = true;
-    els.medal.hidden = true;
-    els.again.hidden = true;
     var isHidden = session.mode === MODE_HIDDEN;
     els.digits.hidden = isHidden;
     els.trust.hidden = !isHidden;
-    els.main.hidden = false;
+    setDigits(0);
+    els.card.hidden = true;
+    /* یک دکمه در لحظهٔ اجرا — چیپ حالت پنهان می‌رود تا تنها کنش، توقف باشد */
+    els.mode.hidden = true;
+    els.main.classList.add("is-stop");
     els.main.textContent = "توقف";
     if (!isHidden) {
-      /* عادی: دکمهٔ توقف بزرگ می‌شود و تپش دارد (عین منبع) */
-      els.main.classList.add("is-stop", "is-pulse");
       tick();
     }
   }
@@ -357,24 +266,17 @@
     session.state = "stopped";
     els.panel.dataset.state = "stopped";
     els.panel.dataset.freeze = errorMs < 10 ? "green" : (errorMs < 100 ? "yellow" : "red");
-    setLed(formatLed(elapsedMs));
+    setDigits(elapsedMs);
     els.digits.hidden = false;
     els.trust.hidden = true;
-    els.main.hidden = true;
-    els.main.classList.remove("is-stop", "is-pulse");
-    els.main.textContent = "شروع";
-    els.again.hidden = false;
-    els.hint.hidden = true;
-    var deltaSec = (resultMs - Challenge10Core.TARGET_MS) / 1000;
-    var sign = deltaSec > 0 ? "+" : (deltaSec < 0 ? "−" : "");
-    els.pillNum.textContent = faDecimal(sign + Math.abs(deltaSec).toFixed(4));
-    els.medal.hidden = errorMs >= 10;
-    els.pill.hidden = false;
-    els.rank.textContent = RANK_TITLES[rank];
-    els.rank.dataset.rank = rank;
+    els.main.classList.remove("is-stop");
+    els.main.textContent = "دوباره";
+    els.mode.hidden = false;
+    syncModeLabel();
+    els.rank.textContent = deltaLineOf(resultMs);
     els.feedback.textContent = RANK_TEXTS[rank];
     els.card.hidden = false;
-    els.live.textContent = "زمان ثبت‌شده " + faDecimal((resultMs / 1000).toFixed(4)) + " ثانیه؛ " + RANK_TITLES[rank];
+    els.live.textContent = "زمان ثبت‌شده " + faDecimal((resultMs / 1000).toFixed(3)) + " ثانیه؛ " + RANK_TITLES[rank];
     window.ArcadeBridge && window.ArcadeBridge.report(Challenge10Core.buildPayload({
       resultMs: resultMs,
       mode: session.mode,
@@ -382,16 +284,14 @@
     }));
   }
 
-  buildLed();
-  setTabPressed();
   resetToIdle();
 
-  els.tabStandard.addEventListener("click", function () { setMode(MODE_STANDARD); });
-  els.tabHidden.addEventListener("click", function () { setMode(MODE_HIDDEN); });
+  els.mode.addEventListener("click", function () {
+    setMode(session.mode === MODE_HIDDEN ? MODE_STANDARD : MODE_HIDDEN);
+  });
   els.main.addEventListener("click", function () {
     if (session.state === "running") { stopRun(); } else { startRun(); }
   });
-  els.again.addEventListener("click", resetToIdle);
   els.startBtn.addEventListener("click", function () {
     els.openScreen.hidden = true;
     resetToIdle();

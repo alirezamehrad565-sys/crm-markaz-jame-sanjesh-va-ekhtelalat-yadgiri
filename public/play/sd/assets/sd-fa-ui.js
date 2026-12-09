@@ -295,7 +295,9 @@
     '\u{1F92B}': '<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="9.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r="1.1" fill="currentColor" stroke="none"/><path d="M8.4 14.6h4.8" stroke="' + A + '"/><path d="M13.2 14.6v2.6a1.8 1.8 0 0 0 3.6 0" stroke="' + A + '"/>',
     /* آیکون نشان bilateralAll + خانهٔ «هماهنگی» در هایلایت حوزهٔ پیشرفت
        (exercises: badge.bilateralAll.icon / La.coordination در domain-highlight) */
-    '\u{1F450}': '<path d="M7.2 10.8 6 7.6a1.5 1.5 0 0 1 2.8-1l1.4 3.8" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M16.8 10.8 18 7.6a1.5 1.5 0 0 0-2.8-1l-1.4 3.8" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M7.2 10.8 6 7.6a1.5 1.5 0 0 1 2.8-1l1.4 3.8M16.8 10.8 18 7.6a1.5 1.5 0 0 0-2.8-1l-1.4 3.8"/><path d="M6.6 10.4c.6 5 2.8 8.4 5.4 8.4s4.8-3.4 5.4-8.4" fill="' + A + '" fill-opacity=".22" stroke="none"/><path d="M6.6 10.4c.6 5 2.8 8.4 5.4 8.4s4.8-3.4 5.4-8.4"/>'
+    '\u{1F450}': '<path d="M7.2 10.8 6 7.6a1.5 1.5 0 0 1 2.8-1l1.4 3.8" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M16.8 10.8 18 7.6a1.5 1.5 0 0 0-2.8-1l-1.4 3.8" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M7.2 10.8 6 7.6a1.5 1.5 0 0 1 2.8-1l1.4 3.8M16.8 10.8 18 7.6a1.5 1.5 0 0 0-2.8-1l-1.4 3.8"/><path d="M6.6 10.4c.6 5 2.8 8.4 5.4 8.4s4.8-3.4 5.4-8.4" fill="' + A + '" fill-opacity=".22" stroke="none"/><path d="M6.6 10.4c.6 5 2.8 8.4 5.4 8.4s4.8-3.4 5.4-8.4"/>',
+    /* بازخورد درون‌اجرای خلبان (fb.pilotRoad) — تا موج ۱۶۷ بی‌نگاشت می‌ماند و ایموجی خام نشان می‌داد */
+    '\u{1F6E3}': '<path d="M2.8 19.6 9.6 4.4h4.8l6.8 15.2Z"/><path d="M7.4 19.6v-3.4M12 19.6v-3.4M16.6 19.6v-3.4" stroke="' + A + '" stroke-width="1.3"/>'
   };
 
   /* نمادهای محتوایی بازی‌ها — هرگز sweeping نمی‌شوند */
@@ -570,8 +572,10 @@
      کلید فضای‌نام خودمان (sd-fa-child-age) با مُهر زمانی نوشته است — اینجا فقط خوانده
      می‌شود و نبودِ سن یا کهنگیِ مُهر یعنی «بدون پین» (افت امن، نه نیمه‌پنهان).
      نقشهٔ پین عین ردیف‌های «پین سطح X» سند است (§۳/§۴/§۵ — ۱۳ تمرین؛ ردیف‌های
-     «تثبیت» و «سقف مؤثر» و «پینِ ماندن» سطح نمی‌گیرند):
-       digits→۲ · grid→۲ · span→۱ · memoria→۱ · nonogram→۱ · tangram→۱ ·
+     «تثبیت» و «سقف مؤثر» و «پینِ ماندن» سطح نمی‌گیرند) + یک ردیف تازهٔ موج ۱.۲۷.۱۶۷
+     به فرمان کارفرما برای «رنگ و شکل» (پلهٔ مخصوص بچهٔ ۴-۵ ساله — شکل کمتر و تایمر
+     بیشتر از طریق سطح ۱ و حالت آرام کودک، بخش ۶):
+       digits→۲ · grid→۲ · binding→۱ · span→۱ · memoria→۱ · nonogram→۱ · tangram→۱ ·
        crackTheCode→۱ · game2048→۱ · towers→۱ · anagrams→۱ · rhythm→۱ ·
        swipePattern→۱ · tapSeq→۱
      برای تمرین‌های نقشه، شروعِ پیش‌فرض وندور در سند بالاتر یا مساوی پین است
@@ -583,7 +587,7 @@
   var CHILD_PIN_MAX_AGE = 7;
   var SD_PROFILE_KEY = 'synapse-dojo/v1';
   var PIN_START_LEVELS = {
-    digits: 2, grid: 2, span: 1, memoria: 1, nonogram: 1, tangram: 1,
+    digits: 2, grid: 2, binding: 1, span: 1, memoria: 1, nonogram: 1, tangram: 1,
     crackTheCode: 1, game2048: 1, towers: 1, anagrams: 1, rhythm: 1,
     swipePattern: 1, tapSeq: 1
   };
@@ -638,11 +642,247 @@
     } catch (e) { /* پین هرگز جریان اپ را نمی‌شکند؛ رابط کامل خود وندور می‌ماند */ }
   }
 
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pinStartLevelOf: pinStartLevelOf, pinnedStartLevelOf: pinnedStartLevelOf, childAgeContextOf: childAgeContextOf, PIN_START_LEVELS: PIN_START_LEVELS };
+  /* ---------- ۵-ب) حالت آرام کودک — فرمان «رنگ و شکل» کارفرما (موج ۱.۲۷.۱۶۷) ----------
+     برای کودکِ نشست‌دارِ ≤۶ سال (باند ۴-۵ سالهٔ فرمان)، settings.relaxed خودِ وندور
+     («حالت آرام — زمان پاسخ بیشتر»، ضریب زمان ۱٫۴ در هستهٔ وندور) روشن می‌شود تا
+     تایمر تمرین‌ها — از جمله «رنگ و شکل» — ۴۰٪ بلندتر باشد. فقط روشن‌کردن؛ هرگز خاموش
+     نمی‌کنیم (انتخاب والد/درمانگر محترم است). سن همان بافت بخش ۵ است (sd-fa-child-age)؛
+     نبودِ سن یا کهنگیِ مُهر یعنی «بدون تغییر» (افت امن). یک‌بار در هر بارگذاری. */
+  var CHILD_CALM_MAX_AGE = 6;
+
+  function applyChildCalm() {
+    try {
+      if (document.documentElement.getAttribute('data-sd-calm') === '1') return;
+      var age = childAgeContextOf();
+      if (age === null || age > CHILD_CALM_MAX_AGE) return;
+      var raw = localStorage.getItem(SD_PROFILE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      var target = (data.app === 'synapse-dojo' && data.data && typeof data.data === 'object' && !Array.isArray(data.data)) ? data.data : data;
+      if (!target.settings || typeof target.settings !== 'object' || Array.isArray(target.settings)) target.settings = {};
+      document.documentElement.setAttribute('data-sd-calm', '1');
+      if (target.settings.relaxed === true) return;
+      target.settings.relaxed = true;
+      localStorage.setItem(SD_PROFILE_KEY, JSON.stringify(data));
+    } catch (e) { /* حالت آرام هرگز جریان اپ را نمی‌شکند */ }
   }
 
-  if (IS_BROWSER) applyStartPin();
+  /* ---------- ۶) کاتالوگ باشگاه — دو فرمان کارفرما (موج ۱.۲۷.۱۶۷) ----------
+     (الف) «تو کاتالوگ باشگاه بخش نرو اسکور و بخش چالش روزانه رو حذف کن» — دو کارت منوی
+        خانهٔ وندور حذف می‌شوند: «چالش روزانه» (متن خود وندور: «چالش امروز #n»؛ شمارش روزانه
+        عوض می‌شود، پس لنگر پیشوندی است) و «نرو اسکور» (متن خود وندور: «Neuro Score خود
+        را بسنجید»؛ برچسب فارسی همان «سنجش عصبی» است و هر دو لنگر می‌آیند). متن‌محور روی
+        <b> کارت، idempotent، display:none — چون ترتیب فرزندان منو را نمی‌شکند و گارد
+        PROBE-GUARD (فرزند ۵ باشگاه/فرزند ۶ پیشرفت) پابرجا می‌ماند. اگر متن وندور روزی
+        عوض شود، قاعده بی‌اثر می‌ماند و رابط کامل خود وندور نمایش داده می‌شود (افت امن).
+     (ب) «باقی تمرین‌های بانک رو به باشگاه مغز بایند کن» — شانزده تمرین خودی مرکز (نام/گروه/
+        مدت عین جدول ARCADE_GAMES در ره‌آکام مرکز؛ تک‌منبع نمایشی همین مانیفست است) روی
+        صفحهٔ «باشگاه» وندور به‌صورت کارت بومی .ex-card در گروه حوزهٔ خودشان (۹ حوزهٔ
+        وندور: سرعت/توجه/کنترل/حافظهٔ کاری/حافظه/فضایی/استدلال/حساب و خواندن/هماهنگی)
+        تزریق می‌شوند؛ لمس هر کارت → همان تمرین در /arcade/<slug>/ (هم‌مبدأ، بدون توکن
+        منفعل — نتیجهٔ جلسه همان مسیر همیشگی ثبت می‌شود). تزریق در هر sweep بازبینی
+        می‌شود چون صفحهٔ باشگاه با هر ورود بازساخته می‌شود؛ نشانهٔ data-sd-bank-card
+        مانع کارِ دوباره است. نگاشت حوزهٔ مرکز به حوزهٔ وندور در BANK_DOMAIN_CLASS:
+        attention→توجه · executive→کنترل · memory→حافظه · spatial-nback (ن-بک مکانی)→حافظهٔ کاری ·
+        visualmotor→هماهنگی · speed→سرعت · numeric→حساب و خواندن.
+     (پ) «توتریال خلبان» — کارت معرفی (.card.intro) خلبان با مکانیک معرفی کامل وندور
+        (آیکون/حوزه/توضیح بلند/روش بازی/مثال/نکته/چرا) برای کودک آشفته و پرتحریک است؛
+        به فرمان کارفرما فقط یک خط می‌ماند: «برای دایره‌های سبز بوق بزن.» + دکمهٔ شروع.
+        لنگر: نام تمرین در h2 (معکوس EX_NAMES)؛ فقط تمرین‌های INTRO_SHORT_LINES؛
+        بقیهٔ معرفی‌ها دست‌نخورده. */
+  var MENU_DEAD_CARDS = [
+    { anchor: 'چالش امروز', why: 'چالش روزانه' },
+    { anchor: 'چالش روزانه', why: 'چالش روزانه' },
+    { anchor: 'Neuro Score', why: 'نرو اسکور' },
+    { anchor: 'سنجش عصبی', why: 'نرو اسکور' }
+  ];
+
+  function menuCardLabelOf(card) {
+    try {
+      var b = card.querySelector('b');
+      return b ? (b.textContent || '').trim() : '';
+    } catch (e) { return ''; }
+  }
+
+  function hideMenuCards() {
+    try {
+      var menu = document.querySelector('main.content.menu') || document.querySelector('.content.menu');
+      if (!menu) return;
+      var cards = menu.querySelectorAll(':scope > button.menu-card');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        if (card.getAttribute('data-sd-menu-dead') === '1') continue;
+        var label = menuCardLabelOf(card);
+        if (!label) continue;
+        for (var j = 0; j < MENU_DEAD_CARDS.length; j++) {
+          if (label.indexOf(MENU_DEAD_CARDS[j].anchor) !== -1) {
+            card.setAttribute('data-sd-menu-dead', '1');
+            card.setAttribute('data-sd-menu-dead-why', MENU_DEAD_CARDS[j].why);
+            card.style.display = 'none';
+            break;
+          }
+        }
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
+  /* مانیفست ۱۶ تمرین خودی — نام/مدت عین ARCADE_GAMES (rehacom.js مرکز)؛ آیکون‌ها
+     وکتور خطی خودمان به سبک اطلس بخش ۱؛ dom = گروه حوزهٔ وندور */
+  var BANK_GAMES = [
+    { slug: 'alertness-fa', title: 'چراغ واکنش', dom: 'attention', min: 2, max: 4,
+      icon: '<circle cx="12" cy="12" r="5" fill="' + A + '" fill-opacity=".35" stroke="none"/><circle cx="12" cy="12" r="5"/><path d="M12 4.6V3M19.4 12H21M4.6 12H3M17.6 6.4l1.1-1.1M6.4 6.4 5.3 5.3"/><path d="M9.4 19.6h5.2"/>' },
+    { slug: 'vigilance-fa', title: 'نگهبان توجه', dom: 'attention', min: 6, max: 10,
+      icon: '<path d="M12 3 19 6v6.2c0 4.4-3 7.4-7 8.8-4-1.4-7-4.4-7-8.8V6Z"/><path d="M12 8.6l1.3 2.7 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4Z" fill="' + A + '" fill-opacity=".5" stroke="none"/>' },
+    { slug: 'stop-signal-fa', title: 'ترمز', dom: 'executive', min: 5, max: 10,
+      icon: '<path d="M8.2 3.4h7.6l5.6 4.8v7.6l-5.6 4.8H8.2l-5.6-4.8V8.2Z"/><path d="M8.4 12h7.2" stroke="' + R + '" stroke-width="2.2"/>' },
+    { slug: 'spatial-nback-fa', title: 'حافظهٔ مکان', dom: 'wm', min: 5, max: 10,
+      icon: '<rect x="3.6" y="3.6" width="7" height="7" rx="1.4"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.4"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.4"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.4" fill="' + A + '" fill-opacity=".5" stroke="none"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.4"/>' },
+    { slug: 'trail-fa', title: 'مسیر پیوند', dom: 'executive', min: 4, max: 8,
+      icon: '<circle cx="5.2" cy="6.4" r="2.3"/><circle cx="18.8" cy="17.6" r="2.3"/><circle cx="12" cy="12" r="1.5" fill="' + A + '" stroke="none"/><path d="M7.1 7.9 10.7 10.9M13.4 13.2 16.9 16.1" stroke-dasharray="2.2 2"/>' },
+    { slug: 'pursuit-rotor-fa', title: 'دنبال‌رو', dom: 'coordination', min: 2, max: 4,
+      icon: '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="4.4" r="2" fill="' + A + '" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>' },
+    { slug: 'pinball-recall-fa', title: 'آینه‌های پنهان', dom: 'memory', min: 5, max: 8,
+      icon: '<path d="M6 4.6 10 10H2Z"/><path d="M18 19.4 14 14h8Z" fill="' + A + '" fill-opacity=".4" stroke="none"/><path d="M18 19.4 14 14h8Z"/><path d="M11.4 12.6 12.6 11.4" stroke="' + A + '"/>' },
+    { slug: 'train-of-thoughts-fa', title: 'قطار افکار: مسیرگردان', dom: 'attention', min: 4, max: 10,
+      icon: '<rect x="3.4" y="8.2" width="12.4" height="8" rx="2"/><path d="M15.8 10.6h2.8l2.8 3.2v2.4h-5.6"/><circle cx="7" cy="18.4" r="1.8"/><circle cx="12.4" cy="18.4" r="1.8"/><circle cx="18" cy="18.4" r="1.8"/><rect x="6.2" y="4.8" width="3" height="3.4" rx=".8" fill="' + A + '" stroke="none"/>' },
+    { slug: 'schulte-table-fa', title: 'جدول شولته', dom: 'attention', min: 2, max: 4,
+      icon: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2"/><path d="M9.2 3.6v16.8M14.8 3.6v16.8M3.6 9.2h16.8M3.6 14.8h16.8" opacity=".5"/><path d="M11.4 12h2.8v3.6" stroke="' + A + '" stroke-width="1.9"/>' },
+    { slug: 'rotating-schulte-fa', title: 'شولتهٔ چرخان', dom: 'attention', min: 3, max: 6,
+      icon: '<circle cx="12" cy="12" r="8.4" stroke-dasharray="1.6 2.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="3.6" r="1.4" fill="' + A + '" stroke="none"/><path d="M12 12V8" stroke="' + A + '"/>' },
+    { slug: 'baby-animal-fa', title: 'جفت‌یابی بچه‌جانوران', dom: 'memory', min: 2, max: 4,
+      icon: '<rect x="3.4" y="6" width="8" height="11" rx="1.8"/><rect x="12.6" y="6" width="8" height="11" rx="1.8" fill="' + A + '" fill-opacity=".35" stroke="none"/><rect x="12.6" y="6" width="8" height="11" rx="1.8"/>' },
+    { slug: 'fish-trace-fa', title: 'ردیابی ماهی درخشان', dom: 'coordination', min: 3, max: 5,
+      icon: '<path d="M3.2 12c2.8-4 6-6 9.4-6 2.9 0 5.3 1.7 7.4 5v2c-2.1 3.3-4.5 5-7.4 5-3.4 0-6.6-2-9.4-6Z"/><circle cx="7.6" cy="11.2" r="1.1" fill="' + A + '" stroke="none"/>' },
+    { slug: 'frog-memory-fa', title: 'پرش قورباغه', dom: 'memory', min: 3, max: 5,
+      icon: '<circle cx="7" cy="16.4" r="3.4"/><circle cx="17" cy="16.4" r="3.4"/><path d="M10.4 16.4h3.2" stroke-dasharray="2 2"/><circle cx="12" cy="7" r="2.6" fill="' + A + '" fill-opacity=".45" stroke="none"/><circle cx="12" cy="7" r="2.6"/>' },
+    { slug: 'peripheral-speed-fa', title: 'نگاه مرکز، نشانهٔ پیرامون', dom: 'speed', min: 4, max: 6,
+      icon: '<circle cx="12" cy="12" r="2.2" fill="' + A + '" stroke="none"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="9.6" opacity=".45"/><circle cx="20.4" cy="7.6" r="1.6"/><circle cx="3.6" cy="16.4" r="1.6"/>' },
+    { slug: 'counting-boxes-fa', title: 'شمارش مکعب‌ها', dom: 'language', min: 3, max: 5,
+      icon: '<rect x="3.6" y="13.4" width="7" height="7" rx="1.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.2"/><rect x="8.5" y="4.4" width="7" height="7" rx="1.2" fill="' + A + '" fill-opacity=".4" stroke="none"/><rect x="8.5" y="4.4" width="7" height="7" rx="1.2"/>' },
+    { slug: 'challenge-10-seconds-fa', title: 'توقف در ده ثانیه', dom: 'executive', min: 2, max: 4,
+      icon: '<circle cx="12" cy="13.4" r="7"/><path d="M12 13.4V9.2" stroke="' + A + '" stroke-width="1.9"/><path d="M9.8 3.6h4.4M18.4 7l1.8-1.8"/>' }
+  ];
+
+  var BANK_DOMAIN_CLASS = {
+    attention: 'domain-attention', executive: 'domain-executive', memory: 'domain-memory',
+    wm: 'domain-wm', coordination: 'domain-coordination', speed: 'domain-speed',
+    language: 'domain-language'
+  };
+
+  function faNumOf(n) {
+    var FA = '۰۱۲۳۴۵۶۷۸۹';
+    return String(n).replace(/[0-9]/g, function (d) { return FA[Number(d)]; });
+  }
+
+  function bankCardOf(g) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ex-card ex-card--own';
+    b.setAttribute('data-sd-bank-card', g.slug);
+    b.setAttribute('aria-label', g.title + ' — تمرین بانک مرکز');
+    var icon = document.createElement('span');
+    icon.className = 'ex-icon';
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + g.icon + '</svg>';
+    var title = document.createElement('b');
+    title.textContent = g.title;
+    var small = document.createElement('small');
+    small.className = 'muted';
+    small.textContent = (g.min === g.max ? faNumOf(g.min) : faNumOf(g.min) + ' تا ' + faNumOf(g.max)) + ' دقیقه · بانک مرکز';
+    b.appendChild(icon);
+    b.appendChild(title);
+    b.appendChild(small);
+    b.addEventListener('click', function () {
+      try { location.assign('/arcade/' + g.slug + '/'); } catch (e) { /* ناوبری نمایشی است */ }
+    });
+    return b;
+  }
+
+  function bindBankCards() {
+    try {
+      var groups = document.querySelectorAll('.domain-group');
+      if (!groups.length) return;
+      for (var i = 0; i < BANK_GAMES.length; i++) {
+        var g = BANK_GAMES[i];
+        var cls = BANK_DOMAIN_CLASS[g.dom];
+        if (!cls) continue;
+        for (var k = 0; k < groups.length; k++) {
+          if (!groups[k].querySelector('.domain-title.' + cls)) continue;
+          var grid = groups[k].querySelector('.ex-grid');
+          if (grid && !grid.querySelector('[data-sd-bank-card="' + g.slug + '"]')) grid.appendChild(bankCardOf(g));
+          break;
+        }
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
+  var INTRO_SHORT_LINES = { pilot: 'برای دایره‌های سبز بوق بزن.' };
+  var INTRO_NAME_TO_ID = null;
+
+  function exerciseIdByName(name) {
+    if (!INTRO_NAME_TO_ID) {
+      INTRO_NAME_TO_ID = {};
+      for (var id in EX_NAMES) {
+        if (Object.prototype.hasOwnProperty.call(EX_NAMES, id)) INTRO_NAME_TO_ID[EX_NAMES[id]] = id;
+      }
+    }
+    return INTRO_NAME_TO_ID[name] || null;
+  }
+
+  function shortenIntro() {
+    try {
+      var cards = document.querySelectorAll('.card.intro');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var h2 = card.querySelector('h2');
+        if (!h2) continue;
+        var name = (h2.textContent || '').trim();
+        var exId = exerciseIdByName(name);
+        if (!exId || !INTRO_SHORT_LINES[exId]) continue;
+        if (card.getAttribute('data-sd-intro-short') === '1') continue;
+        card.setAttribute('data-sd-intro-short', '1');
+        var hideSel = ['.intro-icon', '.chip', '.how-box', '.example', '.tip', 'details.why', 'p.muted.small'];
+        for (var j = 0; j < hideSel.length; j++) {
+          var nodes = card.querySelectorAll(hideSel[j]);
+          for (var k = 0; k < nodes.length; k++) nodes[k].style.display = 'none';
+        }
+        var ps = card.children;
+        for (var m = 0; m < ps.length; m++) {
+          var node = ps[m];
+          if (node.tagName === 'P' && !node.classList.contains('tip') && !node.classList.contains('muted') && !node.classList.contains('sd-intro-short')) node.style.display = 'none';
+        }
+        var line = document.createElement('p');
+        line.className = 'sd-intro-short';
+        line.textContent = INTRO_SHORT_LINES[exId];
+        if (h2.nextSibling) card.insertBefore(line, h2.nextSibling); else card.appendChild(line);
+        var btns = card.querySelectorAll('button');
+        for (var n = 0; n < btns.length; n++) {
+          var t = (btns[n].textContent || '').indexOf('تمرین راهنمایی');
+          if (t !== -1) { btns[n].style.display = 'none'; continue; }
+          btns[n].classList.remove('ghost');
+          btns[n].classList.add('primary');
+        }
+      }
+    } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      pinStartLevelOf: pinStartLevelOf,
+      pinnedStartLevelOf: pinnedStartLevelOf,
+      childAgeContextOf: childAgeContextOf,
+      PIN_START_LEVELS: PIN_START_LEVELS,
+      BANK_GAMES: BANK_GAMES,
+      BANK_DOMAIN_CLASS: BANK_DOMAIN_CLASS,
+      MENU_DEAD_CARDS: MENU_DEAD_CARDS,
+      INTRO_SHORT_LINES: INTRO_SHORT_LINES
+    };
+  }
+
+  if (IS_BROWSER) {
+    applyStartPin();
+    applyChildCalm();
+  }
 
   var scheduled = false;
   function sweep(root) {
@@ -655,6 +895,9 @@
       try { hideDeadCards(); } catch (e) { /* نمایشی است */ }
       try { centerDonePages(); } catch (e) { /* نمایشی است */ }
       try { hidePracticeFlow(); } catch (e) { /* نمایشی است */ }
+      try { hideMenuCards(); } catch (e) { /* نمایشی است */ }
+      try { bindBankCards(); } catch (e) { /* نمایشی است */ }
+      try { shortenIntro(); } catch (e) { /* نمایشی است */ }
     });
   }
 

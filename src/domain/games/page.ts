@@ -1,3 +1,6 @@
+// موج ۱.۲۷.۱۶۷ — حملهٔ جاسوس‌ها به‌مثابهٔ محصول نهایی (دستور کارفرما): «حذف نوشتهٔ اجرای آزمایشی؛ مکانیک‌های ستاره/بازخورد برای این بازی حذف بشه؛ رندر به اندازهٔ یک صفحهٔ موبایل بی‌اسکرول عمودی».
+// برگهٔ پیش‌نمایش: پاراگراف «اجرای آزمایشی...» سراسر حذف شد. شاخه‌های کودک/پیش‌نمایش برای kind=scan شرطی شدند:
+// بدون سبد ستاره (#play-basket)، بدون قهرمان چشمک‌زن، بدون نقشهٔ ستاره‌دار پایان (مسیر مراحل امروز) و بدون ستاره‌های کارت پایان — دیگر بانک‌ها همهٔ پوسته را دارند.
 import { APP_VERSION } from '@core/version';
 import { safeJsonEmbed } from '@core/shared/csp';
 import { GAME_KIND_IDS } from './registry';
@@ -155,6 +158,8 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
     const stageAttr = model.playStage
       ? ` data-stage="${esc(JSON.stringify(model.playStage))}"`
       : '';
+    // موج ۱.۲۷.۱۶۷ — برای scan: سبد ستاره و قهرمان چشمک‌زن رندر نمی‌شوند؛ نقطه‌های مرحله (بدون ستاره) می‌مانند.
+    const isScan = (model.playGame ?? '') === 'scan';
     return page(model, token, `<div id="play-root" class="play-root"
       data-token="${esc(token)}"
       data-kind="${esc(model.playGame ?? '')}"
@@ -162,13 +167,13 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
       data-hint="${esc(hint)}" data-resume="${esc(resume)}"${stageAttr}
       data-protocol="${esc(protocol)}">
       ${model.playStage ? stageDotsHtml(model.playStage.index, model.playStage.total) : ''}
-      ${heroFig(model.playGame)}
+      ${isScan ? '' : heroFig(model.playGame)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
-      <div class="play-basket" id="play-basket" aria-hidden="true">
+      ${isScan ? '' : `<div class="play-basket" id="play-basket" aria-hidden="true">
         <svg class="play-basket__star" viewBox="0 0 120 124" aria-hidden="true"><path d="M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z"/></svg>
         <span id="play-basket-count">۰</span>
-      </div>
+      </div>`}
     </div>
     <link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />
     ${skinLink(model.playGame)}
@@ -178,14 +183,16 @@ export function renderGamesPage(model: PublicStateView, token: string): string {
   if (model.state === 'child_done') {
     const r = model.playStageResult;
     const STAR_PATH_D = 'M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z';
+    // موج ۱.۲۷.۱۶۷ — کارت پایان scan بدون ستاره و بدون نقشهٔ مراحل؛ همان پوستهٔ آرام با عنوان و جملهٔ فردا.
+    const isScan = (model.playGame ?? '') === 'scan';
     const stageCard = r ? `<div class="stage-done play-endcard">
       <div class="stage-done__badge play-endcard__title">مرحلهٔ ${faNum(r.index)} — ${esc(r.title_fa)}</div>
-      <div class="stage-done__stars" role="img" aria-label="${faNum(r.stars)} ستاره از ${faNum(3)}">
+      ${isScan ? '' : `<div class="stage-done__stars" role="img" aria-label="${faNum(r.stars)} ستاره از ${faNum(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? ' star--lit' : ''}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join('')}
-      </div>
+      </div>`}
       <p class="muted${r.passed ? ' play-endcard__note--ok' : ''}">${r.passed ? 'این مرحله را کامل کردی!' : 'تمرین خوبی بود؛ دوباره بهش می‌رسیم.'}</p>
       ${r.passed && r.next_title_fa ? `<p class="muted">مرحلهٔ بعدی: ${esc(r.next_title_fa)} — فردا منتظرت است.</p>` : ''}
-      ${stageMapHtml(r.index, r.passed)}
+      ${isScan ? '' : stageMapHtml(r.index, r.passed)}
     </div>` : '';
     return page(model, token, `<div class="card"><h1>امروز تمام شد!</h1>${stageCard}
       <p class="muted">گوشی را به مامان بده.</p>
@@ -228,22 +235,23 @@ export function renderPreviewPage(state: PreviewStateView | null, token: string)
   }
   const hint = JSON.stringify(state.hint ?? null);
   const protocol = JSON.stringify(state.protocol ?? null);
+  // موج ۱.۲۷.۱۶۷ — پیش‌نمایش scan هم بی‌سبد ستاره و بی‌قهرمان چشمک‌زن رندر می‌شود؛ یادداشت «اجرای آزمایشی» سراسر حذف شد.
+  const isScan = (state.game ?? '') === 'scan';
   const body = `<span class="pill">پیش‌نمایش درمانگر · ${esc(state.packageTitle)}</span>
     <h1>${esc(state.missionTitle)}</h1>
-    <p class="muted">اجرای آزمایشی برای آشنایی شما — هیچ داده‌ای ثبت نمی‌شود؛ با هر بازگشایی از نو اجرا می‌شود.</p>
     <div id="play-root" class="play-root"
       data-token="${esc(token)}"
       data-kind="${esc(state.game)}"
       data-title="${esc(state.missionTitle)}"
       data-hint="${esc(hint)}"
       data-protocol="${esc(protocol)}">
-      ${heroFig(state.game)}
+      ${isScan ? '' : heroFig(state.game)}
       <div class="play-stage" id="play-stage"></div>
       <div class="play-bubble" id="play-bubble" hidden></div>
-      <div class="play-basket" id="play-basket" aria-hidden="true">
+      ${isScan ? '' : `<div class="play-basket" id="play-basket" aria-hidden="true">
         <svg class="play-basket__star" viewBox="0 0 120 124" aria-hidden="true"><path d="M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z"/></svg>
         <span id="play-basket-count">۰</span>
-      </div>
+      </div>`}
     </div>
     <link rel="stylesheet" href="/assets/play/play.css?v=${APP_VERSION}" />
     ${skinLink(state.game)}

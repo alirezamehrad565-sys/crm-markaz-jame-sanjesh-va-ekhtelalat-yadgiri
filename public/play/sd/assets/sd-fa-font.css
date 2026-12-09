@@ -525,3 +525,18 @@ html[dir="rtl"] .stage button { unicode-bidi: plaintext; }
 
 /* راهنمای کلید لاتین — چپ‌به‌راست ایزوله، حتی اگر پوستهٔ پیرش راست‌به‌چپ شده باشد */
 html[dir="rtl"] .stage .pad-key-hint, html[dir="rtl"] .stage .k-hint { direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- موج ۱.۲۷.۱۶۷ — کاتالوگ باشگاه و پوستهٔ معرفی (دستور کارفرما) ----------
+   (الف) خط کوتاه آموزشی معرفی خلبان (جایگزین بلوک‌های بلند معرفی وندور) — درشت و
+   دوست‌دانه‌پذیر برای کودک؛ بلوک‌های پنهان‌شده با استایلِ درون‌خطی sd-fa-ui.js اند. */
+.sd-intro-short {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.9;
+  margin: .3rem 0 .7rem;
+}
+/* (ب) رادار — میدان بازی بزرگ‌تر روی گوشی و وضعیت برجسته‌تر؛ مکانیک وندور دست‌نخورده.
+   کاشف: .radar-canvas در وندور min-height:280px دارد و در .stage خمشی جا می‌شود؛
+   سقف ۴۶۰px و کف ۵۶vh فقط در سنجش‌های محدود خواستهٔ «میتونه بهتر باشه» است. */
+html .grid-status { font-size: 1.15rem; font-weight: 800; }
+html .radar-canvas { min-height: min(56vh, 460px); }

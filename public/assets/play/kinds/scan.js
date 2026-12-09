@@ -205,8 +205,13 @@ export async function practiceInteractive(ctx) {
   if (!stage || !sleeper) return { applied: false, retries: 0 };
   const sig = hint && hint.scan && hint.scan.stim && typeof hint.scan.stim.signature === 'number'
     ? Math.max(1, Math.min(4, hint.scan.stim.signature)) : 2;
+  // موج ۱.۲۷.۱۶۷ — برگهٔ تمرین ۱۲خانه‌ای: دو جاسوس در ردیف بالا، هم‌نوع‌ها در دو ردیف پایین — همان چیدمان d2 (خوانش بالا به پایین).
+  const neighbor = neighborOf(sig);
   const fakeItem = {
-    stim: { tiles: [sig, neighborOf(sig), sig, neighborOf(sig)], cols: 4, rows: 1, signature: sig },
+    stim: {
+      tiles: [sig, neighbor, sig, neighbor, neighbor, neighbor, neighbor, neighbor, neighbor, neighbor, neighbor, neighbor],
+      cols: 4, rows: 3, signature: sig
+    },
     prompt: SCAN_PRACTICE.stepLine
   };
   const spyIdxs = [0, 2];
