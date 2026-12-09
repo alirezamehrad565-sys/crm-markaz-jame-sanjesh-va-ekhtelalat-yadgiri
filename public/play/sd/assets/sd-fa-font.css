@@ -544,7 +544,7 @@ html[data-sd-embed="1"] .page:has(> main.content > .stage) > main.content {
    (علامت سؤال مرزی به سرِ اشتباه سطر می‌پرد). .clash-rule از موج پیش در فهرست بود و درست بود.
    .msit-display/.flanker-display عمداً در فهرست نیستند: ردیف ارقام «3 3 1» و پیکان‌ها باید
    پایهٔ LTR بمانند و متن تایم‌اوت «وقت تمام شد» در پایهٔ LTR یک‌اجرایی است و سالم رندر می‌شود. */
-html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .ctc-tries-badge, .ctc-rule-banner, .ctc-scratch-hint, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .dots-hint, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint, .path-hint, .switch-cue, .sorting-title, .sorting-dim-pill, .sorting-dots-label, .tower-goal) { direction: rtl; }
+html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .ctc-tries-badge, .ctc-rule-banner, .ctc-scratch-hint, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .dots-hint, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint, .path-hint, .switch-cue, .sorting-title, .sorting-dim-pill, .sorting-dots-label, .tower-goal, .anagram-status, .tangram-badge, .tangram-decoy-badge, .nonogram-reveal-banner, .tangram-reveal-text) { direction: rtl; }
 
 /* متن دکمه‌های گزینهٔ خودِ تمرین‌ها — جهت از نخستین حرف قوی متن (plaintext) */
 html[dir="rtl"] .stage .ex-answer, html[dir="rtl"] .stage .ex-chip { unicode-bidi: plaintext; }
@@ -619,3 +619,50 @@ html .ctc-scratch-chip { height: 38px; }
   html .key { height: 44px; }
   html .keypad { gap: 6px; }
 }
+
+/* ---------- موج ۱.۲۷.۱۷۳ — دستهٔ «تجسم فضایی» (t-spatial) و «زبان و روانی کلامی» (t-reading) ----------
+   رفع‌های ممیزی دوتیمی (گزارش‌ها: docs/games/sd-map/audit/wave173-team-a-spatial-audit.fa.md و
+   wave173-team-b-reading-audit.fa.md) — پچ بایتی متن روی باندل‌ها با sd-fa-wave173-spatial-reading-patch.py
+   اعمال شد؛ این بلوک فقط رفع‌های CSS روی فایل آزاد ماست:
+   · F-B1 (مهم) — واژهٔ مونتاژشدهٔ «حروف درهم» زیر پین LTR صحنهٔ وندور آینه‌ای دیده می‌شد
+     (حرف نخست واژه چپ می‌افتاد و «بار» مثل «راب» خوانده می‌شد): سه ردیف فلکسِ حروف با
+     direction:rtl برمی‌گردند تا نخستین حرفِ واژهٔ فارسی راست بیفتد؛ منطق/اندیس‌ها دست‌نخورده.
+   · F-B2/F-A17 — جبران فونت ۹۰٪ برای کلاس‌های محرک/متنی چهار تمرین تجسم فضایی و سه کلاس
+     زبانی (مقادیر = مقدار وندور ÷ ۰٫۹؛ دو کلاس fluency از موج‌های قبل جبران دارند).
+   · F-A18/F-B3 — اهداف لمسی: دکمه‌های ابزار/سوییچ/کنترل نونوگرام و تانگرام و کاشی حروف ≥۴۴px.
+   · F-A19 — سل‌های نونوگرام ۷×۷ از ۳۶ به ۳۸px (عرض ۷×۳۸+۱۲+۵۸=۳۳۶ ≤ ۳۴۳ مفید). */
+
+/* F-B1 — جهت فارسی ردیف‌های حروف درهم */
+html[dir="rtl"] .stage .anagram-slots,
+html[dir="rtl"] .stage .anagram-tiles,
+html[dir="rtl"] .stage .anagram-actions { direction: rtl; }
+
+/* F-B2 — جبران فونت محرک‌های زبانی (حروف درهم + متن تندخوانی) */
+html .anagram-tile { font-size: clamp(1.333rem, 3.556vw, 1.556rem); }
+html .anagram-slot { font-size: clamp(1.333rem, 4.222vw, 1.778rem); }
+html .reading-text { font-size: 1.389rem; }
+
+/* F-A17 — جبران فونت کلاس‌های متنی درون‌صحنهٔ تجسم فضایی */
+html .matrix-status { font-size: 1.167rem; }
+html .matrix-badge { font-size: .944rem; }
+html .matrix-confirm { font-size: 1.167rem; }
+html .nonogram-badge { font-size: 1.056rem; }
+html .nonogram-tool-btn { font-size: 1.056rem; }
+html .nonogram-toggle-btn { font-size: 1rem; }
+html .nonogram-cell.crossed { font-size: 1.167rem; }
+html .tangram-badge { font-size: 1.022rem; }
+html .tangram-decoy-badge { font-size: .867rem; }
+html .tangram-tool-btn { font-size: 1.022rem; }
+html .tangram-control-btn { font-size: 1rem; }
+html .tangram-timer-badge { font-size: .933rem; }
+html .tangram-reveal-text { font-size: 1.222rem; }
+
+/* F-A18 + F-B3 — اهداف لمسی ≥۴۴px */
+html .nonogram-tool-btn,
+html .nonogram-toggle-btn,
+html .tangram-tool-btn,
+html .tangram-control-btn { min-height: 44px; }
+html .anagram-tile { min-width: 44px; }
+
+/* F-A19 — سل نونوگرام ۷×۷ (سقف هندسی وندور اجازهٔ ۴۴ نمی‌دهد؛ ۳۸ امن است) */
+html .nonogram-board.size-7 { --nono-cell-size: 38px; }
