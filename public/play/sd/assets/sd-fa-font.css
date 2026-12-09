@@ -532,8 +532,15 @@ html[data-sd-embed="1"] .page:has(> main.content > .stage) > main.content {
    بدون آنکه ترتیب فیزیکی چیدمان‌های جهت‌دار وندور (پدها، ردیف‌های دوبطرفه) عوض شود؛
    پیشوند html[dir="rtl"] همان الگوی موج «هم‌چینش» است و هیچ قاعده‌ای به ترتیب شیوه‌نامه‌ها تکیه نمی‌کند. */
 
-/* گزینه‌ها، برچسب‌ها و جعبه‌های متن فارسی صحنه — پایهٔ راست‌به‌چپ */
-html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box) { direction: rtl; }
+/* گزینه‌ها، برچسب‌ها و جعبه‌های متن فارسی صحنه — پایهٔ راست‌به‌چپ
+   موج ۱.۲۷.۱۶۹ — دستهٔ «مهار پاسخ و تداخل»: سه راهنمای متنی وندور که div هستند و از
+   پین p/h2/h3 وندور نجات نمی‌یابند، به همین فهرست پیوستند — اثبات زندهٔ مرورگر:
+   flanker-hint «جهت پیکان وسط را بزنید» · gonogo-hint «روی ● بزنید، روی ✕ نزنید»
+   (ترتیب اجراهای راست‌به‌چپ زیر پایهٔ LTR به‌هم می‌ریزد) · msit-hint «کدام رقم متفاوت است؟»
+   (علامت سؤال مرزی به سرِ اشتباه سطر می‌پرد). .clash-rule از موج پیش در فهرست بود و درست بود.
+   .msit-display/.flanker-display عمداً در فهرست نیستند: ردیف ارقام «3 3 1» و پیکان‌ها باید
+   پایهٔ LTR بمانند و متن تایم‌اوت «وقت تمام شد» در پایهٔ LTR یک‌اجرایی است و سالم رندر می‌شود. */
+html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint) { direction: rtl; }
 
 /* متن دکمه‌های گزینهٔ خودِ تمرین‌ها — جهت از نخستین حرف قوی متن (plaintext) */
 html[dir="rtl"] .stage .ex-answer, html[dir="rtl"] .stage .ex-chip { unicode-bidi: plaintext; }

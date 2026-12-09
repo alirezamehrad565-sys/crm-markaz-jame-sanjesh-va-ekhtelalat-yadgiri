@@ -880,6 +880,17 @@
     endTrialAfterResponse(event.key === 'ArrowLeft' ? 'left' : 'right');
   });
 
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'hidden') { return; }
+    if (!session || !session.active) { return; }
+    session.active = false;
+    clearLater();
+    clearTrialFx();
+    showCar(false);
+    showStopSignal(false);
+    later(function () { runTrial(session.plan[session.trialIndex]); }, itiDelay());
+  });
+
   panelAction.addEventListener('click', function () {
     if (typeof panelActionHandler === 'function') { panelActionHandler(); }
   });

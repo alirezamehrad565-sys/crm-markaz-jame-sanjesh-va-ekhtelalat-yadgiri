@@ -35,6 +35,21 @@ describe('گیت RTL درون‌صحنه — پوشش sd-fa-font.css', () => {
     }
   });
 
+  test('۲-الف) موج ۱.۲۷.۱۶۹ — سه راهنمای div دستهٔ «مهار پاسخ و تداخل» در گروه :is اند', () => {
+    const iso = css.match(/html\[dir="rtl"\] \.stage :is\(([^)]*)\)\s*\{[^}]*direction:\s*rtl/);
+    expect(iso, 'قاعدهٔ :is با direction: rtl یافت نشد').toBeTruthy();
+    const args = iso![1];
+    /* هر سه راهنمای متنی وندور که div هستند و از پین p/h2/h3 وندور نجات نمی‌یابند؛
+       اثبات زندهٔ مرورگر در qa-browser-wave169: dir=rtl پس از تزریق روی هر سه. */
+    for (const cls of ['.flanker-hint', '.gonogo-hint', '.msit-hint']) {
+      expect(args).toContain(cls);
+    }
+    /* نمایشگرهای ارقام/پیکان عمداً بیرون فهرست می‌مانند — ردیف «3 3 1» باید LTR بماند */
+    expect(args).not.toContain('.msit-display');
+    expect(args).not.toContain('.flanker-display');
+    expect(args).not.toContain('.flanker-controls');
+  });
+
   test('۳) گارد کلیدهای لاتین — .pad-key-hint و .k-hint چپ‌به‌راست ایزوله می‌مانند', () => {
     expect(css).toMatch(
       /html\[dir="rtl"\] \.stage \.pad-key-hint[^{]*\{[^}]*direction:\s*ltr[^}]*unicode-bidi:\s*isolate/

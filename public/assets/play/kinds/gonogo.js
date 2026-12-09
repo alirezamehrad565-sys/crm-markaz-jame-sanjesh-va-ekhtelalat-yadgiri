@@ -191,6 +191,11 @@ export async function practiceInteractive(ctx) {
       stage.innerHTML = stepCard('قدم ۱ از ۲', stimSvg(hint.go.stim), GO_NOGO_TEXT.goSuccess);
       decoratePractice(stage);
       fx.revealStage(stage);
+      const el = stage.querySelector('.play-svg');
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width) fx.burstAt(r.left + r.width / 2, r.top + r.height / 2);
+      }
       await sleeper.sleep(1200);
       break;
     }

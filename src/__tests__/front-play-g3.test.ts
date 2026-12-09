@@ -68,6 +68,20 @@ describe('گیت G3 — تمرین تعاملی همهٔ نوع‌ها (الگو
       expect(kindSrc(k), `${k}: آموزش پس از دو تلاش`).toMatch(/misses >= 2\)?\s*\w+\(|misses >= 2/);
     }
   });
+
+  it('موج ۱.۲۷.۱۶۹ — موفقیت گو در تمرین گو/نوگو همان جشن بصری سه‌نوع دیگر را دارد (پاریتی بازخورد)', () => {
+    /* هر چهار نوع تمرین‌دار: پاپ موفقیت با fx.burstAt روی مرکز محرک — گو/نوگو که تنها جامانده بود
+       به هم‌سویی فلنکر/استروپ رسید؛ نوگو عمداً بی‌جشن می‌ماند (پاداش سکوت، نه محرک تازه). */
+    for (const k of ['gonogo', 'stroop', 'flanker']) {
+      const src = kindSrc(k);
+      expect(src, `${k}: جشن موفقیت تمرین`).toContain('fx.burstAt(');
+      expect(src, `${k}: مرکز جشن از محرک واقعی`).toMatch(/getBoundingClientRect/);
+    }
+    const goBranch = kindSrc('gonogo').split("practiceOutcome('go'")[1]?.split("practiceOutcome('nogo'")[0] ?? '';
+    expect(goBranch).toContain('fx.burstAt(');
+    const nogoBranch = kindSrc('gonogo').split("practiceOutcome('nogo'")[1] ?? '';
+    expect(nogoBranch).not.toContain('fx.burstAt(');
+  });
 });
 
 describe('گیت G3 — کارت INTRO (نام/قانون/دکمهٔ بزرگ) و مرز ارزیابی', () => {

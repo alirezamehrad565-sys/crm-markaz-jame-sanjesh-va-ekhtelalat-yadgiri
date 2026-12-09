@@ -412,6 +412,22 @@ describe('چهار گیت هم‌زمان گذر ترمز (DESIGN §۶) — مع
     expect(bodyOf('finishSession')).toContain('rowMedian.hidden = true;');
     expect(bodyOf('finishSession')).toContain('finishTitle.textContent = \'جادهٔ امروز تمام شد\'');
     expect(ssJs).not.toMatch(/expiredGo[\s\S]{0,120}faNum/);
+    /* موج ۱.۲۷.۱۶۹ — وقفهٔ تب مخفی: آزمونِ در جریان هرگز با تایمر خاموش‌شده ثبت نمی‌شود؛
+       همان آزمون بی‌ثبت از نو اجرا می‌شود (trialIndex نمی‌لغزد؛ نرخ ایست و RT پاک می‌ماند) و
+       هیچ سنجه یا پل گزارشی از مسیر وقفه عبور نمی‌کند. */
+    expect(ssJs).toContain("document.addEventListener('visibilitychange'");
+    expect(ssJs).toContain("if (document.visibilityState !== 'hidden') { return; }");
+    const onHide = ssJs.slice(ssJs.indexOf("document.addEventListener('visibilitychange'"));
+    expect(onHide).toContain('if (!session || !session.active) { return; }');
+    expect(onHide).toContain('session.active = false;');
+    expect(onHide).toContain('clearLater();');
+    expect(onHide).toContain('runTrial(session.plan[session.trialIndex])');
+    expect(onHide).not.toContain('goRts.push');
+    expect(onHide).not.toContain('stopSuccess += 1');
+    expect(onHide).not.toContain('stopFail += 1');
+    expect(onHide).not.toContain('adjustSsd(');
+    expect(onHide).not.toContain('ArcadeBridge');
+    expect(onHide).not.toContain('trialIndex += 1');
     for (const src of [ssJs]) {
       expect(src).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
       expect(src).not.toContain('/*');
