@@ -4,6 +4,7 @@ import { describe, test, expect } from 'vitest';
 
 const ROOT = join(__dirname, '../..');
 const trailJs = readFileSync(join(ROOT, 'public/arcade/trail-fa/js/trail.js'), 'utf8');
+const trailCss = readFileSync(join(ROOT, 'public/arcade/trail-fa/style/trail.css'), 'utf8');
 
 type TrailPayloadInput = {
   wrong: number;
@@ -51,6 +52,14 @@ const loadCore = (): TrailCoreApi => {
 };
 
 const core = loadCore();
+
+/* برش بدنهٔ یک تابع از منبع trail.js — ماژول‌سطحی تا همهٔ describeها ببینند */
+const bodyOf = (fnName: string): string => {
+  const start = trailJs.indexOf('function ' + fnName);
+  if (start === -1) { throw new Error('تابع یافت نشد: ' + fnName); }
+  const next = trailJs.indexOf('\n  function ', start + 1);
+  return trailJs.slice(start, next === -1 ? trailJs.length : next);
+};
 
 const STEPS_BY_KIND: Record<string, number> = { digits8: 8, mixed8: 8, digits10: 10, mixed15: 15, mixed20: 20 };
 
@@ -182,13 +191,6 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجهٔ arcad
 });
 
 describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نقطهٔ بی‌امتیاز برای کودکِ بدون پیشرفت', () => {
-  const bodyOf = (fnName: string): string => {
-    const start = trailJs.indexOf('function ' + fnName);
-    if (start === -1) { throw new Error('تابع یافت نشد: ' + fnName); }
-    const next = trailJs.indexOf('\n  function ', start + 1);
-    return trailJs.slice(start, next === -1 ? trailJs.length : next);
-  };
-
   test('دور تمرینی: چهار نقطهٔ ارقامی با برچسب «تمرینی» — فقط برای سن ≤۷ و بدون پیشرفت ذخیره‌شده', () => {
     expect(core.PRACTICE_TITLE).toBe('تمرینی');
     expect(core.PRACTICE_LABELS).toEqual(['۱', '۲', '۳', '۴']);
@@ -231,5 +233,78 @@ describe('پلهٔ ۰ تمرینی مسیر پیوند (CL-5) — چهار نق�
     expect(bodyOf('startLevel')).toContain('practice !== null ? practice.labels : levelLabels(level.kind)');
     expect(bodyOf('startLevel')).toContain('session.wrong = 0;');
     expect(bodyOf('startLevel')).toContain('session.longPauses = 0;');
+  });
+});
+
+describe('موج ۱.۲۷.۱۷۱ — حکم‌های ممیزی مسیر پیوند: passed آگاه، ستارهٔ واقعی، قاب کوتاه، کنتراست', () => {
+  test('passed دیگر بی‌اطلاع نیست: مرز سقفِ نیمی از گام — پین‌های کهن همه پابرجا', () => {
+    /* پین‌های کهن موج‌های قبل — همه با قاعدهٔ تازه هم‌چنان ۱ */
+    expect(core.buildPayload({ wrong: 0, longPauses: 0, steps: 20, stars: 3, levelIndex: 5, ageYears: null }).metrics.passed).toBe(1);
+    expect(core.buildPayload({ wrong: 0, longPauses: 2, steps: 10, stars: 2, levelIndex: 3, ageYears: null }).metrics.passed).toBe(1);
+    expect(core.buildPayload({ wrong: 3, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(1);
+    expect(core.buildPayload({ wrong: 7, longPauses: 3, steps: 15, stars: 1, levelIndex: 4, ageYears: null }).metrics.passed).toBe(1);
+    /* مرزهای قاعدهٔ تازه: خطای ≤ ⌈گام/۲⌉ گذر، بالاتر رکورد ناعتمد */
+    expect(core.buildPayload({ wrong: 4, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(1);
+    expect(core.buildPayload({ wrong: 5, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(0);
+    expect(core.buildPayload({ wrong: 8, longPauses: 0, steps: 15, stars: 1, levelIndex: 4, ageYears: null }).metrics.passed).toBe(1);
+    expect(core.buildPayload({ wrong: 9, longPauses: 0, steps: 15, stars: 1, levelIndex: 4, ageYears: null }).metrics.passed).toBe(0);
+    expect(core.buildPayload({ wrong: 0, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null }).metrics.passed).toBe(1);
+    /* کلید و دامنهٔ پیلود قراردادی می‌ماند */
+    const p = core.buildPayload({ wrong: 5, longPauses: 0, steps: 8, stars: 1, levelIndex: 1, ageYears: null });
+    expect(Object.keys(p.metrics).sort()).toEqual(['passed', 'stars', 'tr_long_pauses', 'tr_steps_total', 'tr_wrong_taps']);
+    expect([0, 1]).toContain(p.metrics.passed);
+  });
+
+  test('ستاره‌قفل پنل پایان: قاعدهٔ تازهٔ بازی ستارهٔ خالیِ fill="none" را از پوسته پس می‌گیرد', () => {
+    /* ریشه: sd-shell.css قانون .star-row svg path { fill: var(--sd-ico-a) } دارد
+       و صفتِ ارائهٔ fill="none" را می‌بلعد — ممیزی F1 بحرانی موج ۱۷۱. */
+    expect(trailJs).toContain('path.setAttribute("fill", filled ? "#E4AA46" : "none")');
+    expect(trailCss).toContain('.star-row svg path[fill="none"]');
+    const rule = trailCss.slice(trailCss.indexOf('.star-row svg path[fill="none"]'));
+    expect(rule).toContain('fill: none');
+    expect(rule).toContain('stroke: var(--muted)');
+    /* ستارهٔ پر طلایی می‌ماند — بدون قانون دوم که طلایی را بگیرد */
+    expect((trailCss.match(/\.star-row svg path\[fill="none"\]/g) ?? [])).toHaveLength(1);
+  });
+
+  test('قاب کوتاه: بورد clamp هم‌سنجیده + media ۴۸۰ + ثابت‌های فشرده و گارانتی fallback', () => {
+    /* CSS — الگوی قاب هم‌سنجیدهٔ موج ۱۷۰ */
+    expect(trailCss).toContain('clamp(300px, calc(100dvh - 268px), 560px)');
+    expect(trailCss).toContain('@media (max-height: 480px)');
+    expect(trailCss).toContain('.trail-board { height: calc(100dvh - 110px); }');
+    /* پنل شناور: ستاره‌ها داخل دید، بدون اسکرول */
+    expect(trailCss).toContain('.panel {\n  position: fixed;');
+    expect(trailCss).toContain('bottom: max(12px, env(safe-area-inset-bottom))');
+    /* JS — ثابت‌های فشرده و اتصال در startLevel */
+    expect(trailJs).toContain('var DOT_SIZE_SHORT = 52;');
+    expect(trailJs).toContain('var DOT_SIZE_DENSE_SHORT = 44;');
+    expect(trailJs).toContain('var MIN_SEPARATION_SHORT = 64;');
+    expect(trailJs).toContain('var MIN_SEPARATION_DENSE_SHORT = 46;');
+    expect(bodyOf('startLevel')).toContain('var shortFrame = height > 0 && height < SHORT_FRAME_MAX;');
+    expect(bodyOf('startLevel')).toContain('session.edgePad = shortFrame ? EDGE_PAD_SHORT : EDGE_PAD_EXTRA;');
+    /* گارانتی بی‌همپوشانی fallback — پیامد پنهان ممیزی: رفعِ CSS-محض سطوح
+       متراکم را به همپوشانی نقطه‌ها می‌کشید (sepMax ۴۴٫۳ < قطر ۵۶ در لنداسکیپ) */
+    expect(trailJs).toContain('var relaxed = Math.max(minSep * 0.6, session.dotSize);');
+    expect(bodyOf('generatePositions')).toContain('session.dotSize / 2 + session.edgePad');
+  });
+
+  test('مکث بلند در سطوح متراکم نرم‌تر است: ۶۰۰۰ms برای ۶-۷ ساله در سطح ۴ و ۵', () => {
+    expect(bodyOf('startLevel')).toContain('session.pauseMs = level.dense ? 6000 : PAUSE_LONG_MS;');
+    expect(bodyOf('onDotTap')).toContain('now - session.lastTapAt > session.pauseMs');
+    expect(trailJs).toContain('pauseMs: PAUSE_LONG_MS');
+    /* پین‌های توقف به مقدار عددی وابسته نیستند — ثابت ۴۰۰۰ می‌ماند */
+    expect(trailJs).toContain('var PAUSE_LONG_MS = 4000;');
+  });
+
+  test('نقشهٔ شروع پس از اتمام کامل گرهٔ آخر را done می‌بیند، نه current', () => {
+    expect(trailJs).toContain('loadProgress() >= LEVELS.length ? -1 : Math.min(loadProgress(), LEVELS.length - 1)');
+  });
+
+  test('کنتراست‌های میانهٔ ممیزی: متن نقطهٔ گذشته ۵٫۱۵:۱ و خط مسیر ≥۳:۱ در هر دو تم', () => {
+    expect(trailCss).toContain('stroke: #5b7fa6;');
+    expect(trailCss).toContain('color: #46617a;');
+    /* مقدار کهن دیگر در هیچ قاعده‌ای نیست — فقط ممکن است در متنِ توضیح حکم باشد */
+    expect(trailCss).not.toContain('stroke: #8fb2d0');
+    expect(trailCss).not.toContain('color: #7189a1');
   });
 });

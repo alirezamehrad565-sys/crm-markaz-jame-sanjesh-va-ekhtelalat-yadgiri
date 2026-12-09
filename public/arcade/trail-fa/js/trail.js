@@ -22,6 +22,17 @@
   var MAX_ATTEMPTS = 1000;
   var PAUSE_LONG_MS = 4000;
 
+  /* موج ۱.۲۷.۱۷۱ — ثابت‌های فشردهٔ قاب کوتاه (ارتفاع بورد < ۴۸۰px): رفع ممیزی
+     هندسهٔ قاب کوتاه؛ رفعِ CSS-محض سطوح متراکم را به همپوشانی نقطه‌ها می‌کشید
+     (لنداسکیپ ۳۷۵×۳۹۰: usable ۲۴۳×۱۴۰ → sepMax ۴۴٫۳ < جداکی ۶۰). با این ثابت‌ها
+     لنداسکیپ usable ۲۷۵×۲۱۲ → sepMax ۵۸ ≥ ۴۶ ✓ و پرتره usable ۲۴۳×۲۹۹ → ۶۴٫۸ ≥ ۶۰ ✓. */
+  var DOT_SIZE_SHORT = 52;
+  var DOT_SIZE_DENSE_SHORT = 44;
+  var MIN_SEPARATION_SHORT = 64;
+  var MIN_SEPARATION_DENSE_SHORT = 46;
+  var EDGE_PAD_SHORT = 12;
+  var SHORT_FRAME_MAX = 480;
+
   var PROGRESS_KEY = "trail-fa-level";
   var SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -79,6 +90,14 @@
     { title: "نقشهٔ قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true }
   ];
 
+  /* موج ۱.۲۷.۱۷۱ — پرچم اعتبار رکورد: passed دیگر بی‌اطلاع نیست (عین یافت موج ۱۷۰
+     جفت‌یابی). خطای ≥ سقفِ نیمی از گام‌ها = لمس تصادفی و رکورد ناعتمد؛ کلید و
+     دامنهٔ ۰/۱ قرارداد arcade-schema دست‌نخورده می‌ماند و هر چهار پین موجود
+     (f(0,20)=1، f(0,10)=1، f(3,8)=1، f(7,15)=1) پابرجاست. */
+  function passedOf(wrong, steps) {
+    return wrong <= Math.ceil(steps / 2) ? 1 : 0;
+  }
+
   function buildPayload(input) {
     var data = input || {};
     var stars = data.stars;
@@ -94,7 +113,7 @@
         tr_long_pauses: data.longPauses,
         tr_steps_total: data.steps,
         stars: stars,
-        passed: 1
+        passed: passedOf(data.wrong, data.steps)
       }
     };
   }
@@ -184,7 +203,9 @@
     lastStars: 0,
     lastTapAt: 0,
     locked: false,
-    practice: false
+    practice: false,
+    pauseMs: PAUSE_LONG_MS,
+    edgePad: EDGE_PAD_EXTRA
   };
 
   function loadProgress() {
@@ -260,7 +281,7 @@
   function generatePositions(count, width, height, seed, minSep) {
     var random = makeRandom(seed);
     var points = [];
-    var pad = session.dotSize / 2 + EDGE_PAD_EXTRA;
+    var pad = session.dotSize / 2 + session.edgePad;
 
     for (var n = 0; n < count; n++) {
       var placed = false;
@@ -289,7 +310,9 @@
       }
 
       if (!placed) {
-        var relaxed = minSep * 0.6;
+        /* موج ۱.۲۷.۱۷۱ — گارانتی بی‌همپوشانی fallback: اگر شل‌شدن ۴۰٪ هم کافی
+           نشود، حداقل قطر نقطه را نگه دار تا دو نقطه روی هم نیفتند. */
+        var relaxed = Math.max(minSep * 0.6, session.dotSize);
         var fallbackAttempts = 0;
         while (!placed && fallbackAttempts < MAX_ATTEMPTS) {
           x = pad + random() * (width - 2 * pad);
@@ -436,7 +459,7 @@
         window.ArcadeBridge && window.ArcadeBridge.begin();
       }
       var now = Date.now();
-      if (session.lastTapAt && now - session.lastTapAt > PAUSE_LONG_MS) {
+      if (session.lastTapAt && now - session.lastTapAt > session.pauseMs) {
         session.longPauses += 1;
       }
       session.lastTapAt = now;
@@ -486,8 +509,20 @@
     if (practice !== null) {
       practicePlayed = true;
     }
-    var minSep = level.dense ? MIN_SEPARATION_DENSE : MIN_SEPARATION;
-    session.dotSize = level.dense ? DOT_SIZE_DENSE : DOT_SIZE;
+    /* موج ۱.۲۷.۱۷۱ — قاب کوتاه: نقطهٔ کوچک‌تر و جداکی متراکم‌تر با پد لبهٔ کمتر
+       تا چیدمان در لنداسکیپ ۳۷۵×۳۹۰ بدون همپوشانی جا شود (جدول ممیزی F2-④). */
+    var shortFrame = height > 0 && height < SHORT_FRAME_MAX;
+    session.edgePad = shortFrame ? EDGE_PAD_SHORT : EDGE_PAD_EXTRA;
+    var minSep = shortFrame ?
+      (level.dense ? MIN_SEPARATION_DENSE_SHORT : MIN_SEPARATION_SHORT) :
+      (level.dense ? MIN_SEPARATION_DENSE : MIN_SEPARATION);
+    session.dotSize = shortFrame ?
+      (level.dense ? DOT_SIZE_DENSE_SHORT : DOT_SIZE_SHORT) :
+      (level.dense ? DOT_SIZE_DENSE : DOT_SIZE);
+    /* موج ۱.۲۷.۱۷۱ — ستارهٔ ۳ در سطوح متراکم با آستانهٔ مکث نرم‌تر: ۱۹ گذار
+       متوالی زیر ۴ ثانیه برای ۶-۷ ساله تقریباً دست‌نیافتنی بود (ممیزی F7).
+       پین‌های آزمون به مقدار عددی وابسته نیستند. */
+    session.pauseMs = level.dense ? 6000 : PAUSE_LONG_MS;
     var seed = (Date.now() ^ (index * 2654435761) ^ Math.floor(Math.random() * 4294967295)) >>> 0;
     var labels = practice !== null ? practice.labels : levelLabels(level.kind);
     var points = generatePositions(labels.length, width, height, seed, minSep);
@@ -591,5 +626,10 @@
     resizeTimer = window.setTimeout(repositionAll, 150);
   });
 
-  renderMap(els.mapOpen, loadProgress(), Math.min(loadProgress(), LEVELS.length - 1));
+  /* موج ۱.۲۷.۱۷۱ — نقشهٔ شروع پس از اتمام کامل: گرهٔ آخر «done» نه «current» (ممیزی F6). */
+  renderMap(
+    els.mapOpen,
+    loadProgress(),
+    loadProgress() >= LEVELS.length ? -1 : Math.min(loadProgress(), LEVELS.length - 1)
+  );
 })();

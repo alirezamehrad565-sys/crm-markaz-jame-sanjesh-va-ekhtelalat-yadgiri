@@ -72,6 +72,10 @@ html .glance-slot { font-size: 1.889rem; }
 html .glance-choice { font-size: 2.444rem; }
 html .echo-cell { font-size: 2.222rem; }
 html .switch-num { font-size: 5rem; }
+/* موج ۱.۲۷.۱۷۱ — محرک «مسیر اعداد»: قاعدهٔ وندور .path-node{font-size:1.2rem}
+   زیر کاهش ۹۰٪ سراسری می‌افتاد (۱٫۲ × ۰٫۹ = ۱٫۰۸rem فیزیکی)؛ جبران /۰٫۹.
+   ارقام/حروف داخل گره دادهٔ تکلیف‌اند نه کروم. */
+html .path-node { font-size: 1.333rem; }
 html .digits-display { font-size: 5.556rem; }
 html .digits-slots { font-size: 2.222rem; }
 html .pair-sym { font-size: 2rem; }
@@ -540,7 +544,7 @@ html[data-sd-embed="1"] .page:has(> main.content > .stage) > main.content {
    (علامت سؤال مرزی به سرِ اشتباه سطر می‌پرد). .clash-rule از موج پیش در فهرست بود و درست بود.
    .msit-display/.flanker-display عمداً در فهرست نیستند: ردیف ارقام «3 3 1» و پیکان‌ها باید
    پایهٔ LTR بمانند و متن تایم‌اوت «وقت تمام شد» در پایهٔ LTR یک‌اجرایی است و سالم رندر می‌شود. */
-html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint) { direction: rtl; }
+html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint, .path-hint, .switch-cue, .sorting-title, .sorting-dim-pill, .sorting-dots-label, .tower-goal) { direction: rtl; }
 
 /* متن دکمه‌های گزینهٔ خودِ تمرین‌ها — جهت از نخستین حرف قوی متن (plaintext) */
 html[dir="rtl"] .stage .ex-answer, html[dir="rtl"] .stage .ex-chip { unicode-bidi: plaintext; }
