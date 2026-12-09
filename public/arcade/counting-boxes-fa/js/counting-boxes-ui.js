@@ -28,6 +28,14 @@ import('./three.module.min.js').then(function (THREE) {
   var LEVELS_TOTAL = core.LEVELS_TOTAL; /* ۶ */
   var FLY_IN_MS = core.FLY_IN_MS;       /* ۳۰۰۰ — کنترلر flyIn منبع */
 
+  /* موج ۱۷۲ (F-A7) — گارد کاهش‌جنبش؛ الگوی جفت‌یابی موج ۱۷۰ */
+  var REDUCED_MOTION = false;
+  try {
+    REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (eRed) {
+    REDUCED_MOTION = false;
+  }
+
   /* رشته‌های رابط — ترجمهٔ games.countingBoxes.gameUI (messages/en/games.json منبع) */
   var T = {
     observing: "در حال مشاهده…",                                              // observing
@@ -42,8 +50,10 @@ import('./three.module.min.js').then(function (THREE) {
       return "درست بود! شمارش واقعی: " + faNum(n) + " بود";                    // correct + actualCount
     },
     wrongFeedback: function (n) {
-      /* واژه‌های «شکست/نادرست» ممنوع — واژه‌گزینی بی‌آسیب به‌جای «Incorrect» منبع */
-      return "شمارش واقعی: " + faNum(n) + " بود؛ دوباره می‌شماریم";
+      /* واژه‌های «شکست/نادرست» ممنوع — واژه‌گزینی بی‌آسیب به‌جای «Incorrect» منبع؛
+         موج ۱۷۲ (F-A10): پیام قدیمی «دوباره می‌شماریم» یعنی رفتن به سطح بعد —
+         برای کودک گمراه‌کننده بود؛ اکنون همان معنا صادقانه گفته می‌شود. */
+      return "شمارش واقعی: " + faNum(n) + " بود؛ در دور بعد دوباره می‌شماریم";
     },
     nextLevel: function (s) {
       return "سطح بعدی: " + faNum(s) + " ثانیه";                               // nextLevel {seconds}
@@ -53,7 +63,9 @@ import('./three.module.min.js').then(function (THREE) {
       great: "آفرین! چند بار دیگر تمرین کن تا بهتر هم بشوی!",                   // encouragement.great
       good: "خوب بود! همین‌طور پیگیر تمرین کن؛ حافظه‌ات بهتر و بهتر می‌شود!",    // encouragement.good
       keepTrying: "ناامید نشو؛ بیشتر تمرین کن تا قطعاً بهتر می‌شوی!"             // encouragement.keepTrying
-    }
+    },
+    /* موج ۱۷۲ (F-A2) — بی‌WebGL یا کانتکستِ لُست؛ بدون ایموجی و بدون واژهٔ خشن */
+    threeUnavailable: "نمایش سه‌بعدی روی این دستگاه در دسترس نیست"
   };
 
   /* آیکن‌های نتیجه — معادل inline CheckCircle/XCircle کتابخانهٔ lucide منبع (w-8 h-8 = ۳۲px) */
@@ -144,7 +156,13 @@ import('./three.module.min.js').then(function (THREE) {
     timers: [],
     countdownTimer: null,
     observeTimer: null,
-    flyRaf: null
+    flyRaf: null,
+    /* موج ۱۷۲ — پیوست‌های رفع F-A1/A2/A4: نقشهٔ ساخته‌شدهٔ جاری، پرچم وقفهٔ تب،
+       مهر ورود به فاز پاسخ برای RT و گارد بی‌WebGL */
+    lastBuilt: null,
+    interrupted: false,
+    inputAt: 0,
+    threeFailed: false
   };
 
   function later(fn, ms) {
@@ -201,17 +219,28 @@ import('./three.module.min.js').then(function (THREE) {
     scene = new THREE.Scene();
     scene.background = BACKGROUND_COLOR;
 
-    /* ۳. رندرر — عین گزینه‌های منبع؛ روی بوم #cb-canvas (چسب جلسهٔ مرکز) */
-    renderer = new THREE.WebGLRenderer({
-      canvas: els.canvas,
-      antialias: true,
-      alpha: false,
-      powerPreference: "high-performance",
-      precision: "highp",
-      stencil: false,
-      depth: true,
-      logarithmicDepthBuffer: false
-    });
+    /* ۳. رندرر — عین گزینه‌های منبع؛ روی بوم #cb-canvas (چسب جلسهٔ مرکز).
+       موج ۱۷۲ (F-A2): بی‌WebGL یا شکست کانتکست → threeFailed و پیام فارسی؛
+       جریان هرگز کورکورانه وارد observing/input نمی‌شود. */
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: els.canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+        precision: "highp",
+        stencil: false,
+        depth: true,
+        logarithmicDepthBuffer: false
+      });
+      if (!renderer || !renderer.getContext()) { renderer = null; }
+    } catch (errRenderer) {
+      renderer = null;
+    }
+    if (!renderer) {
+      S.threeFailed = true;
+      return;
+    }
 
     var containerRect = els.scene.getBoundingClientRect();
     var size = Math.min(containerRect.width, containerRect.height, 600);
@@ -338,11 +367,21 @@ import('./three.module.min.js').then(function (THREE) {
     });
   }
 
-  /* ---------- کنترلر انیمیشن flyIn — عین AnimationControllers.flyIn منبع ---------- */
+  /* ---------- کنترلر انیمیشن flyIn — عین AnimationControllers.flyIn منبع ----------
+     موج ۱۷۲ (F-A7): با prefers-reduced-motion پرواز بی‌درنگ به پایان می‌رسد —
+     گروه در مبدأ می‌نشیند و پنهان می‌شود، onComplete همان‌جا اجرا می‌شود. */
   var AnimationControllers = {
     flyIn: {
       name: "flyIn",
       execute: function (group, sceneRef, onComplete) {
+        if (REDUCED_MOTION) {
+          group.position.set(0, 0, 0);
+          group.visible = false;
+          if (gridHelper) { gridHelper.position.set(0, -0.01, 0); }
+          if (gridBorder) { gridBorder.position.set(0, 0, 0); }
+          onComplete();
+          return;
+        }
         var duration = FLY_IN_MS;
         var startTime = Date.now();
         var startPosition = { x: -12, y: 8, z: 8 };
@@ -393,6 +432,8 @@ import('./three.module.min.js').then(function (THREE) {
     var selectedAnimation = built.flyIn ? "flyIn" : ""; /* animation:["flyIn",""] منبع = شانس ۵۰٪ در سطح‌های ۲ تا ۴ */
     S.selectedAnimation = selectedAnimation;
 
+    S.lastBuilt = built; /* موج ۱۷۲ (F-A1) — همان نقشه برای بازپخش پس از وقفهٔ تب نگه داشته می‌شود */
+
     /* نقشهٔ ارتفاع ۲بعدی هسته به آرایهٔ تخت ۲۵تایی منبع (index = row*5+col) */
     var heightMap = [];
     for (var r = 0; r < GRID; r++) {
@@ -407,6 +448,12 @@ import('./three.module.min.js').then(function (THREE) {
     els.levelBadge.textContent = "مرحله " + faNum(S.level);
 
     renderCubesFromHeightMap(heightMap, CUBE_COLOR);
+    /* موج ۱۷۲ (F-A12 — بحرانی): گروه مکعب‌ها در init پنهان می‌ماند و در پورت فقط
+       checkAnswer آن را روشن می‌کرد — یعنی مکعب‌ها در فاز مشاهده هرگز رندر نمی‌شدند
+       و کودک به شبکهٔ خالی پاسخ می‌داد (اثبات تصویری موج ۱۷۲). رفع: همان‌جا که نقشه
+       رندر می‌شود، گروه دیده می‌شود؛ پنهان‌شدن‌های بعدی (پایان fly-in، فاز ورود)
+       عین خودشان می‌مانند و فاز نتیجه همان true خودش را دارد. */
+    if (cubesGroup) { cubesGroup.visible = true; }
 
     if (selectedAnimation === "flyIn" && cubesGroup && scene) {
       S.state = "animating";
@@ -461,6 +508,7 @@ import('./three.module.min.js').then(function (THREE) {
 
   function setPhase(name) {
     S.state = name;
+    if (name === "input") { S.inputAt = performance.now(); } /* موج ۱۷۲ (F-A4) — مهر آغاز فاز پاسخ */
     syncUi();
   }
 
@@ -477,13 +525,18 @@ import('./three.module.min.js').then(function (THREE) {
     }
 
     var isCorrect = userAnswerNum === S.correctBlockCount;
+    /* موج ۱۷۲ (F-A4) — سنجهٔ خام دوره‌ای: زمان پاسخ هر دور ثبت می‌شود و جهت خطا
+       (بیش‌شماری/کم‌شماری) از زوج u/a در مصرف‌کننده استخراج می‌شود؛ کلیدهای
+       بارنامه عددی/بولی خالص می‌مانند — بدون رشتهٔ فارسی و بدون duration_ms. */
+    var rtMs = Math.max(0, Math.round(performance.now() - (S.inputAt || 0)));
     S.stats.totalLevels = S.level;
     S.stats.correctAnswers += isCorrect ? 1 : 0;
     S.stats.levelResults.push({
       level: S.level,
       correct: isCorrect,
       userAnswer: userAnswerNum,
-      correctAnswer: S.correctBlockCount
+      correctAnswer: S.correctBlockCount,
+      rt: rtMs
     });
 
     if (cubesGroup) { cubesGroup.visible = true; }
@@ -533,13 +586,15 @@ import('./three.module.min.js').then(function (THREE) {
     S.stats.totalTime = Date.now() - S.gameStartTime;
     setPhase("gameOver");
 
-    /* چسب جلسهٔ مرکز — گزارش بارنامه در پایان دور، دقیقاً مانند سیم‌کشی موجود */
+    /* چسب جلسهٔ مرکز — گزارش بارنامه در پایان دور، دقیقاً مانند سیم‌کشی موجود؛
+       موج ۱۷۲ (F-A4): سنجهٔ خام دوره‌ای در metrics.cb_detail می‌رود */
     window.ArcadeBridge && window.ArcadeBridge.report(core.buildPayload({
       correct: S.stats.correctAnswers,
       rounds: S.stats.totalLevels,
       blocks: S.blocksTotal,
       levelIndex: S.stats.totalLevels,
-      ageYears: CHILD_AGE
+      ageYears: CHILD_AGE,
+      detail: S.stats.levelResults
     }));
 
     /* فقط برای پایانِ تمام‌درست — معادل useEffect confetti منبع */
@@ -549,7 +604,15 @@ import('./three.module.min.js').then(function (THREE) {
   }
 
   function startGame() {
+    /* موج ۱۷۲ (F-A2) — با بی‌WebGL شروع نمی‌کنیم؛ پیام فارسی روی قرص و پردهٔ آغاز */
+    if (S.threeFailed) {
+      showThreeFailure();
+      return;
+    }
     S.gameStartTime = Date.now();
+    S.lastBuilt = null;
+    S.interrupted = false;
+    S.inputAt = 0;
     S.stats = { totalLevels: 0, correctAnswers: 0, totalTime: 0, levelResults: [] };
     S.level = 1;
     S.userAnswer = "";
@@ -565,6 +628,14 @@ import('./three.module.min.js').then(function (THREE) {
     enterObserving();
   }
 
+  /* پیام ناکامی نمایش سه‌بعدی — موج ۱۷۲ (F-A2): روی قرص و روی پردهٔ آغاز */
+  function showThreeFailure() {
+    els.pill.textContent = T.threeUnavailable;
+    els.pill.hidden = false;
+    var hint = document.querySelector(".play-open__hint");
+    if (hint) { hint.textContent = T.threeUnavailable; }
+  }
+
   /* توقف جلسه — چسب جلسهٔ مرکز (بدون معادل در منبع)؛ بازگشت امن به صفحهٔ آغاز */
   function stopSession() {
     clearTimers();
@@ -574,6 +645,8 @@ import('./three.module.min.js').then(function (THREE) {
     S.timerDisplay = "";
     S.lastResult = null;
     S.selectedAnimation = "";
+    S.interrupted = false;
+    S.inputAt = 0;
     if (cubesGroup) {
       cubesGroup.visible = false;
       cubesGroup.position.set(0, 0, 0);
@@ -642,8 +715,10 @@ import('./three.module.min.js').then(function (THREE) {
     }
   }
 
-  /* ---------- کانفتی vanilla — معادل confetti({particleCount:100, spread:70, origin:{y:0.6}}) منبع ---------- */
+  /* ---------- کانفتی vanilla — معادل confetti({particleCount:100, spread:70, origin:{y:0.6}}) منبع ----------
+     موج ۱۷۲ (F-A7): با کاهش‌جنبش کانفتی اجرا نمی‌شود (الگوی جفت‌یابی موج ۱۷۰). */
   function fireConfetti() {
+    if (REDUCED_MOTION) { return; }
     var canvas = document.createElement("canvas");
     canvas.className = "cb-confetti";
     var w = window.innerWidth || 360;
@@ -709,6 +784,58 @@ import('./three.module.min.js').then(function (THREE) {
   els.startBtn.addEventListener("click", startGame);
   els.againBtn.addEventListener("click", startGame);
   els.stopBtn.addEventListener("click", stopSession);
+
+  /* موج ۱۷۲ (F-A2) — ازدست‌رفتن کانتکست وسط دور: جلسه امن به پردهٔ آغاز برمی‌گردد
+       و پیام فارسی نشان داده می‌شود؛ preventDefault طبق دستورالعمل مرورگر */
+  els.canvas.addEventListener("webglcontextlost", function (event) {
+    event.preventDefault();
+    S.threeFailed = true;
+    stopSession();
+    showThreeFailure();
+  });
+
+  /* موج ۱۷۲ (F-A1) — وقفهٔ واقعی تب مخفی (الگوی ترمز موج ۱۶۹ و حافظه/قورباغهٔ ۱۷۰):
+     آزمونِ در جریانِ مشاهده/پرواز بی‌ثبت لغو می‌شود — بدون scored/misses، بدون لغزش
+     شمارهٔ مرحله — و با بازگشت تب، همان نقشهٔ همان مرحله با همان زمان مشاهده از نو */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (S.state === "observing" || S.state === "animating") {
+        clearTimers();
+        S.interrupted = true;
+      }
+      return;
+    }
+    if (S.interrupted) { replayObservation(); }
+  });
+
+  /* بازپخش همان نقشه پس از وقفه — مسیر fly-in و مسیر عادی هر یک عین خودش */
+  function replayObservation() {
+    if (!S.lastBuilt || !S.heightMap.length) { S.interrupted = false; return; }
+    S.interrupted = false;
+    renderCubesFromHeightMap(S.heightMap, CUBE_COLOR);
+    if (cubesGroup) { cubesGroup.visible = true; } /* F-A12 */
+    if (gridHelper) { gridHelper.position.set(0, -0.01, 0); }
+    if (gridBorder) { gridBorder.position.set(0, 0, 0); }
+    if (S.selectedAnimation === "flyIn" && cubesGroup && scene) {
+      S.state = "animating";
+      syncUi();
+      cubesGroup.position.set(-12, 8, 8);
+      scene.children.forEach(function (child) {
+        if (child === gridHelper) {
+          child.position.set(-12, 8 - 0.01, 8);
+        } else if (child === gridBorder) {
+          child.position.set(-12, 8, 8);
+        }
+      });
+      AnimationControllers.flyIn.execute(cubesGroup, scene, function () {
+        setPhase("input");
+      });
+      return;
+    }
+    S.state = "observing";
+    syncUi();
+    startTimer(S.lastBuilt.observeMs);
+  }
 
   /* تغییر اندازه — معادل هر دو handler منبع: نسبت پیکسل + اندازهٔ مجدد مربعی */
   window.addEventListener("resize", function () {

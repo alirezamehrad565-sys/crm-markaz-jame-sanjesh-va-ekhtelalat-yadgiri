@@ -200,7 +200,29 @@
     return value >= 3 && value <= 15 ? value : null;
   }
 
-  /* بارنامهٔ نتیجه — قرارداد پل arcade؛ بدون duration_ms و بدون هیچ رشتهٔ فارسی */
+  /* بارنامهٔ نتیجه — قرارداد پل arcade؛ بدون duration_ms و بدون هیچ رشتهٔ فارسی.
+     موج ۱۷۲ (F-A4): سنجهٔ خام دوره‌ای metrics.cb_detail — آرایهٔ حداکثر ۶ آیتم
+     {l,u,a,ok,rt} عددی/بولی خالص؛ هر آیتم بی‌اعتبار دور ریخته می‌شود. */
+  function normalizeDetail(raw) {
+    if (!Array.isArray(raw)) { return []; }
+    var out = [];
+    for (var i = 0; i < raw.length && out.length < 6; i++) {
+      var it = raw[i] || {};
+      if (typeof it.level !== "number" || !isFinite(it.level)) { continue; }
+      out.push({
+        l: Math.min(6, Math.max(1, Math.round(it.level))),
+        u: typeof it.userAnswer === "number" && isFinite(it.userAnswer)
+          ? Math.min(99, Math.max(0, Math.round(it.userAnswer))) : 0,
+        a: typeof it.correctAnswer === "number" && isFinite(it.correctAnswer)
+          ? Math.min(99, Math.max(0, Math.round(it.correctAnswer))) : 0,
+        ok: it.correct === true,
+        rt: typeof it.rt === "number" && isFinite(it.rt)
+          ? Math.min(600000, Math.max(0, Math.round(it.rt))) : 0
+      });
+    }
+    return out;
+  }
+
   function buildPayload(input) {
     var data = input || {};
     var correct = typeof data.correct === "number" && isFinite(data.correct)
@@ -222,7 +244,8 @@
         cb_correct: correct,
         cb_rounds: rounds,
         cb_blocks: blocks,
-        cb_level: level
+        cb_level: level,
+        cb_detail: normalizeDetail(data.detail)
       }
     };
   }
@@ -243,6 +266,7 @@
     buildLevel: buildLevel,
     normalizeDigits: normalizeDigits,
     normalizeAge: normalizeAge,
+    normalizeDetail: normalizeDetail,
     buildPayload: buildPayload
   };
 

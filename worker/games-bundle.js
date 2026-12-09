@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.171";
+var APP_VERSION = "1.27.172";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -31186,7 +31186,7 @@ var PeripheralSpeedCompletedMetricKeys = [
   "ps_fastest_ms",
   "passed"
 ];
-var CountingBoxesCompletedMetricKeys = ["cb_correct", "cb_rounds", "cb_blocks", "cb_level"];
+var CountingBoxesCompletedMetricKeys = ["cb_correct", "cb_rounds", "cb_blocks", "cb_level", "cb_detail"];
 var Challenge10CompletedMetricKeys = ["c10_error_ms", "c10_result_ms", "c10_mode"];
 var GAME_RESULT_RULES = [
   { slug: "stop-signal-fa", scoreMax: 3, scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u0627\u06CC \u062A\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", keys: ArcadeCompletedMetricKeys },

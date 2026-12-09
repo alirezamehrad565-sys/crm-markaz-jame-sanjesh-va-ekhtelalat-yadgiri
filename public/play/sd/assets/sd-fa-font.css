@@ -544,7 +544,7 @@ html[data-sd-embed="1"] .page:has(> main.content > .stage) > main.content {
    (علامت سؤال مرزی به سرِ اشتباه سطر می‌پرد). .clash-rule از موج پیش در فهرست بود و درست بود.
    .msit-display/.flanker-display عمداً در فهرست نیستند: ردیف ارقام «3 3 1» و پیکان‌ها باید
    پایهٔ LTR بمانند و متن تایم‌اوت «وقت تمام شد» در پایهٔ LTR یک‌اجرایی است و سالم رندر می‌شود. */
-html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint, .path-hint, .switch-cue, .sorting-title, .sorting-dim-pill, .sorting-dots-label, .tower-goal) { direction: rtl; }
+html[dir="rtl"] .stage :is(.story-q, .story-opt, .glance-prompt, .glance-choice, .grid-status, .sorting-feedback, .sorting-section-label, .clash-rule, .clash-word, .clash-btn, .fluency-header, .fluency-btn, .ctc-scratch-label, .ctc-clue-badge, .ctc-unlock-btn, .ctc-tries-badge, .ctc-rule-banner, .ctc-scratch-hint, .resources-header, .resources-submit, .matrix-status-box, .matrix-confirm, .echo-turn, .dots-btn, .dots-hint, .switch-btn, .dualtask-btn, .nonogram-tool-btn, .game2048-pill, .science-box, .flanker-hint, .gonogo-hint, .msit-hint, .path-hint, .switch-cue, .sorting-title, .sorting-dim-pill, .sorting-dots-label, .tower-goal) { direction: rtl; }
 
 /* متن دکمه‌های گزینهٔ خودِ تمرین‌ها — جهت از نخستین حرف قوی متن (plaintext) */
 html[dir="rtl"] .stage .ex-answer, html[dir="rtl"] .stage .ex-chip { unicode-bidi: plaintext; }
@@ -569,3 +569,53 @@ html[dir="rtl"] .stage .pad-key-hint, html[dir="rtl"] .stage .k-hint { direction
    سقف ۴۶۰px و کف ۵۶vh فقط در سنجش‌های محدود خواستهٔ «میتونه بهتر باشه» است. */
 html .grid-status { font-size: 1.15rem; font-weight: 800; }
 html .radar-canvas { min-height: min(56vh, 460px); }
+
+/* ---------- موج ۱.۲۷.۱۷۲ — دستهٔ «عدد، حساب و استدلال» (t-numeric) ----------
+   رفع‌های ممیزی سه‌تیمی: رمزگشایی (ctc-) · ۲۰۴۸ (game2048-) · حساب سریع (key/math)
+   · تخمین نقطه‌ها (dots-) — چهار کلاس تازهٔ جهت RTL به فهرست بالا پیوستند:
+   .ctc-tries-badge/.ctc-rule-banner/.ctc-scratch-hint (F-B13 — جای دونقطه/عدد زیر
+   پایهٔ LTR غلط می‌افتاد) و .dots-hint (F-B4.8 — هم‌خوانی سبک).
+   ارقام رمز/سرنخ/کاشی طبق حکم موج ۱۶۹/۱۷۰ عمداً LTR/لاتین می‌مانند. */
+
+/* F-B14 — جبران فونت ۹۰٪: پنج کلاس متنی رمزگشایی و سه کلاس ۲۰۴۸ که جبران نداشتند */
+html .ctc-tries-badge { font-size: .867rem; }
+html .ctc-rule-banner { font-size: .867rem; }
+html .ctc-unlock-btn { font-size: 1.111rem; }
+html .ctc-scratch-label, html .ctc-scratch-hint { font-size: .8rem; }
+html .game2048-pill .pill-label { font-size: .756rem; }
+html .game2048-pill .pill-val { font-size: 1.278rem; }
+html .game2048-undo-btn { font-size: 1.056rem; }
+
+/* F-B15 — اهداف لمسی رمزگشایی که زیر ۴۴px بودند؛ بزرگ‌تر ولی بدون شکستن هندسهٔ
+   وندور — دکمه‌های ± قرص از فالبکِ کلیک روی ستون قرص پوشش داده می‌شوند (حکم ممیزی) */
+html .ctc-clue-digit { width: 36px; height: 36px; }
+html .ctc-scratch-chip { height: 38px; }
+
+/* F-B12 — تراکم رمزگشایی در قاب ۳۷۵×۶۶۷: نوار «یادداشت رقم‌ها» ۲۱px زیر لبهٔ
+   stage می‌افتاد؛ وندور هیچ media ارتفاعی برای این تمرین ندارد */
+@media (height <= 700px) {
+  html .ctc-rule-banner { padding: 6px 10px; }
+  html .ctc-clues-list { gap: 5px; }
+  html .ctc-scratch-wrap { padding: 6px 8px; }
+}
+
+/* F-B25 — عرض ≤۳۸۰ (شامل کیوسک ۳۷۵): dbtn ۵۴×۴۲ و pill-val بی‌جبران */
+@media (width <= 380px) {
+  html .game2048-pill .pill-val { font-size: 1.167rem; }
+  html .game2048-undo-btn { font-size: .944rem; }
+  html .game2048-dbtn { height: 44px; }
+}
+
+/* F-B5.3 — تنها انطباق ارتفاعی وندور متعلق به game2048 است؛ کی‌پد+برد حساب سریع
+   ≈۴۵۱px در قاب ۳۷۵×۳۹۰ سرریز می‌کرد. بلوک کاهندهٔ شش‌مؤلفه‌ای: پدینگ برد، ارتفاع
+   کلید (۴۴px کف لمس پابرجا)، گپ کی‌پد، پاسخ، پرسش و گپ stage — کلید ۴۸px در اولین
+   نسخه هنوز ۵۵px سرریز می‌داد (اندازه‌گیری QA موج ۱۷۲)؛ این نسخه اندازه‌گیری‌شده است.
+   این بلوک عمداً پس از بلوک جبران می‌آید تا در قاب کوتاه برنده شود. */
+@media (height <= 480px) {
+  html .stage { gap: 8px; }
+  html .math-board { padding: 6px 0; }
+  html .math-q { font-size: 2.1rem; }
+  html .math-a { min-height: 2rem; margin-top: 4px; font-size: 1.7rem; }
+  html .key { height: 44px; }
+  html .keypad { gap: 6px; }
+}

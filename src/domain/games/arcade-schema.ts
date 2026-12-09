@@ -148,7 +148,7 @@ export const PeripheralSpeedCompletedMetricKeys = [
   'ps_trials', 'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'passed'
 ] as const;
 
-export const CountingBoxesCompletedMetricKeys = ['cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level'] as const;
+export const CountingBoxesCompletedMetricKeys = ['cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level', 'cb_detail'] as const;
 export const Challenge10CompletedMetricKeys = ['c10_error_ms', 'c10_result_ms', 'c10_mode'] as const;
 
 // ─── جدول قواعد مرحله‌محور هر بازی (عین شاخه‌های پیشین superRefine؛ یک ردیف به‌ازای هر بازی) ───
