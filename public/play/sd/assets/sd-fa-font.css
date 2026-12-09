@@ -506,6 +506,24 @@ html[data-sd-embed="1"] .page.sd-done-center > main.content > div.card.result {
   width: 100%;
 }
 
+/* ---------- صحنهٔ تمرین وسط صفحه — دستور کارفرما (موج ۱.۲۷.۱۶۸) ----------
+   «وسط صفحه رندر بشن». سازندهٔ ys در exercises bundle صفحهٔ اجرای هر تمرین را با
+   main.content > .stage.stage-<id> می‌سازد؛ همان الگوی اثبات‌شدهٔ کارت اتمام (موج ۱۴۴)
+   با قاعدهٔ :has() — فقط وقتی .stage فرزند مستقیم main.content باشد؛ منو/راهنما/
+   کارت معرفی هرگز دست نمی‌خورد و کارت نتیجه (card.result) قاعدهٔ خودش را دارد.
+   topbar (عنوان + بازگشت) سرجایش می‌ماند و ستون محتوا (نوار پیشرفت + صحنه) وسط
+   ارتفاع می‌نشیند؛ صحنه در عرض کامل ستون می‌ماند (بدون align-items تا بازی‌های
+   تمام‌عرض فشرده نشوند). */
+html[data-sd-embed="1"] .page:has(> main.content > .stage) {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html[data-sd-embed="1"] .page:has(> main.content > .stage) > main.content {
+  flex: 1;
+  justify-content: center;
+}
+
 /* ---------- موج «جهت درون‌صحنه» — گزینه‌های انتخابی و جعبه‌های متن فارسی داخل .stage ---------- */
 /* کشف از nav-BMBFF7NN.css: وندور صحنه را زیر RTL پین می‌کند ([dir=rtl] .stage{direction:ltr})
    و فقط برای p، h2، h3، .reading-text و .muted جهت راست‌به‌چپ برمی‌گرداند؛ بقیهٔ عناصر صحنه —

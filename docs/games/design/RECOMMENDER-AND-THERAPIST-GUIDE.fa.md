@@ -1,5 +1,7 @@
 # طراحی موج ۱۹ — کارت توصیه‌گر پروفایل + کاتالوگ «راهنمای درمانگر» (نسخهٔ قرارداد ۱.۲۷.۱۴۳)
 
+> **بازنشستگی (موج ۱.۲۷.۱۶۸ — دستور کارفرما «این صفحه حذف کن قدیمیه»):** صفحهٔ `/arcade/therapist-guide/`، مولد `scripts/gen-therapist-guide.mjs` و گیت طلایی `therapist-guide-golden.test.ts` حذف شدند و لینک کارت باشگاه برداشته شد. این سند از این پس فقط سند تاریخی است؛ پاریتی کاتالوگ که گیت طلایی می‌پوشید با آزمون‌های parity موجود (front-games-ui/front-club-catalog/session-contract/games-report-arcade) برقرار است.
+
 عوامل مصرف‌کنندهٔ این سند: **A3** (بخش الف — `student-profile.js` + `progress-lines.js` + `progress-panel.js` + انتهای `views.css`) و **A5** (بخش ب — `scripts/gen-therapist-guide.mjs` + خروجی `public/arcade/therapist-guide/index.html`). این سند تصمیم می‌گیرد؛ پیاده‌کننده دوباره‌تصمیم نمی‌گیرد. عین بخش ۴ (payload ثابت) و بخش ۵ و ۷ قرارداد موج مبناست.
 
 منابع خوانده‌شده و امضای وارسی‌شده در این سند: `public/assets/js/rehacom.js` (PATHWAY_SUGGEST / ARCADE_GAMES ۴۶ ردیف / REHACOM_GROUPS ۱۰ گروه / ROLE_LABELS / LEGACY_ARCADE_TITLES)، `views/student-profile.js` L513-533، `views/session-mode.js` (DRAFT_KEY، takeDraft، prefillDraft، SLOT_CAPACITY)، `views/games.js` L233 (`addToSession`)، `games-console.js` (`renderRxPanel` — مرجع زبان بصری)، `docs/games/SCIENTIFIC-TAXONOMY.fa.md`، `scripts/gen-sd-exercises.mjs` (بلوک CENTER_CLASS)، `public/arcade/alertness-fa/index.html` و `public/arcade/sd-glance-fa/index.html` (قرارداد صفحات arcade)، `public/assets/arcade/sd-shell.css` (بلوک @font-face مرجع)، فهرست `public/assets/fonts/`.

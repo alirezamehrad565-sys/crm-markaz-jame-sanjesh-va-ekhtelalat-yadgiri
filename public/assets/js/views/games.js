@@ -787,9 +787,7 @@ function clubIntroCard() {
           /* اپ باشگاه ذهن هم‌مبدأ است (سرصفحه‌هایش در موج موازی فریم‌پذیر می‌شود) */
           openGamePlayer({ title: 'باشگاه ذهن', src: '/play/sd/?embed=1&theme=dark' });
         })
-      }, icon('play', 14), 'شروع باشگاه'),
-      el('a', { class: 'btn btn--soft btn--sm', href: '/arcade/therapist-guide/', target: '_blank', rel: 'noopener',
-        'aria-label': 'راهنمای درمانگر در تب تازه' }, icon('book', 14), 'راهنمای درمانگر')
+      }, icon('play', 14), 'شروع باشگاه')
     )
   );
 }
