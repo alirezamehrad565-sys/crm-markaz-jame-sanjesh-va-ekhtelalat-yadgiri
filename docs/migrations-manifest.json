@@ -158,5 +158,7 @@
   "0159_attention_bank_duration.sql": "3c4bd5530d8a038b2ba5c4b74137446cd5ab9370956c512c407df0b2ec5d3e44",
   "0160_session_context_event_type.sql": "5f58e8e59a6a7714a2ff27d03c6065517fe30dd3cb9ebb37a6d16c5500325a82",
   "0161_close_schulte_prescriptions.sql": "fa9c3688ac2987b4c958a2a2c3d09d538ddd5a992a0de6edd5e14accf1465e3b",
-  "0162_game_session_link_jti.sql": "226c20b9529b814299723344be7214541ad277438de4ad46bbb95ef07ff2cfb8"
+  "0162_game_session_link_jti.sql": "226c20b9529b814299723344be7214541ad277438de4ad46bbb95ef07ff2cfb8",
+  "0163_retire_gonogo_bank.sql": "943a9751e29eb5350769578e887f0c0b5586db4c711365295f77e1cbaa8c8633",
+  "0164_interference_probe_rebalance.sql": "335a6a489d9e453a82c53cca145dfcc1cb99c3327418d48c565ab1d9dc7c7f4e"
 }

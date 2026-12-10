@@ -68,3 +68,15 @@ export declare const STROOP_DURATION_BANK: StroopDurationBank;
 
 export declare function buildStroopSeedSql(): string;
 export declare function buildStroopDurationSeedSql(): string;
+
+export interface StroopInterferenceBank {
+  package_id: 'stroop1';
+  version: '1.3.0';
+  title_fa: string;
+  evidence_level: 'B';
+  status: 'published';
+  dose: StroopDose;
+  body: StroopPackageBody;
+}
+
+export declare const STROOP_INTERFERENCE_BANK: StroopInterferenceBank;

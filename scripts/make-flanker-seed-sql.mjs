@@ -154,6 +154,46 @@ function durItemsOf() {
 
 const DUR_ITEMS = durItemsOf();
 
+// ---------------------------------------------------------------------------
+// بانک «تداخل» نسخهٔ ۱٫۲٫۰ (موج گسترش بانک تداخل — 0164):
+// گیت پذیرش سنجهٔ تداخل (G5، سند متخصص D3.1 — pure.ts INTERFERENCE_MIN_CONGRUENT_RT=8)
+// در نسخهٔ ۱٫۱٫۰ هرگز برقرار نمی‌شد: پروب ۱۲ آیتمی فقط ۶ هم‌خوان دارد (flp1,3,5,7,9,11)
+// و شمار هم‌خوانِ سنجش‌پذیر سقف ۶ است. نسخهٔ تجویز کامنت G5 «حداقل ۱۲ هم‌خوان» است و
+// سمت ناهم‌خوان هم به همان تراز می‌رود تا هر دو سرِ interferenceRtCountOf(s, true/false)
+// با اطمینان پاس شوند: پروب ۱۲ → ۲۴ (۱۲ هم‌خوان + ۱۲ ناهم‌خوان؛ بانک ۵۴ → ۶۶ آیتم).
+// آیتم‌های پایه و آهسته عیناً می‌مانند؛ تازه‌ها flp13..flp24 با saltهای ۷۹ به بعد
+// (ادامهٔ دنبالهٔ ۶۱+ موج آهسته که در flp12 روی ۷۹ خاتمه یافته) ساخته می‌شوند؛
+// الگوی باند p دست‌نخورده: ناهم‌سویی از parity هم‌گام salt (pi زوج → ناهم‌خوان) و
+// آرایهٔ سه‌پیکانه در pi≡۴ (mod 5) — فلانکرها/جهت مرکزی/پنجره از همان salt می‌آیند.
+// ---------------------------------------------------------------------------
+const INTER_PROBE_TOTAL = 24;
+const INTER_SALT_BASE = 79;
+const INTER_STAMP = '2026-12-12T00:00:00.000Z';
+
+function interItemsOf() {
+  const probes = [];
+  for (let k = DUR_PROBE_TOTAL; k < INTER_PROBE_TOTAL; k++) {
+    probes.push(pack('flp' + (k + 1), 'probe', 'p', INTER_SALT_BASE + probes.length, DUR_BANDS));
+  }
+  probes.forEach(assertItem);
+  const inter = [...DUR_ITEMS, ...probes];
+  for (let i = 0; i < DUR_ITEMS.length; i++) {
+    if (JSON.stringify(inter[i]) !== JSON.stringify(DUR_ITEMS[i])) {
+      throw new Error('آیتم بانک آهسته در نسخهٔ تداخل تغییر کرده: ' + DUR_ITEMS[i].id);
+    }
+  }
+  inter.forEach(assertItem);
+  if (new Set(inter.map((it) => it.id)).size !== inter.length) throw new Error('شناسهٔ تکراری آیتم بانک تداخل');
+  if (!inter.slice(-INTER_PROBE_TOTAL).every((it) => it.phase === 'probe')) throw new Error('پروب‌های بانک تداخل در انتها نیستند');
+  const pInter = inter.filter((it) => it.phase === 'probe');
+  const cong = pInter.filter((it) => it.stim.cond === 'congruent').length;
+  const inc = pInter.filter((it) => it.stim.cond === 'incongruent').length;
+  if (cong < 12 || inc < 12) throw new Error('تراز تداخل بانک ناکافی است: هم‌خوان ' + cong + ' ناهم‌خوان ' + inc);
+  return inter;
+}
+
+const INTER_ITEMS = interItemsOf();
+
 function bodyOf(missionItems) {
   return {
     package_id: 'flanker1',
@@ -238,6 +278,19 @@ export function buildFlankerDurationSeedSql() {
     ''
   ].join('\n');
 }
+
+export const FLANKER_INTERFERENCE_BANK = {
+  package_id: 'flanker1',
+  version: '1.2.0',
+  title_fa: 'توجه و تمرکز — گلهٔ فریبکار',
+  evidence_level: 'B',
+  status: 'published',
+  dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
+  body: {
+    ...bodyOf(INTER_ITEMS),
+    parent_copy: { before: 'این بازی تمرین توجه و تمرکز است، نه درمان.', after: 'فردا ۱۵ دقیقه کافی است.' }
+  }
+};
 
 function isMain() {
   try {

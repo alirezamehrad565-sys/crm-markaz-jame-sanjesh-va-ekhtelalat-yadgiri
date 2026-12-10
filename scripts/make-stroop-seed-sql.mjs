@@ -57,7 +57,7 @@ function isCongruent(band, i) {
   if (band.cong === 'none') return false;
   if (band.cong === 'half') return i % 2 === 0;
   if (band.cong === 'rare') return i === 2;
-  return i === 0 || i === 3 || i === 5;
+  return i === 0 || i === 3 || i === 5 || (i >= 12 && i % 4 !== 1);
 }
 
 function optionCount(band, i) {
@@ -168,6 +168,51 @@ function durItemsOf() {
 
 const DUR_ITEMS = durItemsOf();
 
+// ---------------------------------------------------------------------------
+// بانک «تداخل» نسخهٔ ۱٫۳٫۰ (موج گسترش بانک تداخل — 0164):
+// گیت پذیرش سنجهٔ تداخل (G5، سند متخصص D3.1 — pure.ts INTERFERENCE_MIN_CONGRUENT_RT=8)
+// در نسخهٔ ۱٫۲٫۰ هرگز برقرار نمی‌شد: پروب ۱۲ آیتمی فقط ۳ هم‌خوان دارد (stp1,4,6 —
+// الگوی rare 'some' فقط اندیس‌های ۰/۳/۵ را هم‌خوان می‌کند) و شمار هم‌خوانِ سنجش‌پذیر
+// سقف ۳ است. نسخهٔ تجویز کامنت G5 «حداقل ۱۲ هم‌خوان» است و سمت ناهم‌خوان هم به همان
+// تراز می‌رود: پروب ۱۲ → ۲۴ (۱۲ هم‌خوان + ۱۲ ناهم‌خوان؛ بانک ۵۴ → ۶۶ آیتم).
+// الگوی هم‌خوانی پروب فقط برای اندیس‌های ۱۲ به بعد گسترش یافت (i>=12 → هم‌خوان مگر
+// i≡۱ mod 4 — نه هم‌خوان، نه rare) تا هیچ آیتم موجودی عوض نشود؛ شمار گزینه همچنان
+// mixed46 با همان parity و آیتم‌های تازه stp13..stp24 با saltهای ۸۱ به بعد
+// (ادامهٔ دنبالهٔ ۶۱+ موج آهسته که در stp12 روی ۸۰ خاتمه یافته) ساخته می‌شوند.
+// ---------------------------------------------------------------------------
+const INTER_PROBE_TOTAL = 24;
+const INTER_SALT_BASE = 81;
+const INTER_STAMP = '2026-12-12T00:00:00.000Z';
+
+function interItemsOf() {
+  const probes = [];
+  for (let i = DUR_BANDS.p.count; i < INTER_PROBE_TOTAL; i++) {
+    probes.push(card('stp' + (i + 1), DUR_BANDS.p, 'p', INTER_SALT_BASE + probes.length, i, DUR_BANDS));
+  }
+  for (const it of probes) {
+    if (!(it.correct >= 0 && it.correct < it.options.length)) throw new Error('correct خارج از گزینه‌ها: ' + it.id);
+    if (new Set(it.options).size !== it.options.length) throw new Error('گزینهٔ تکراری: ' + it.id);
+    if (!(it.stim.window_ms >= 800 && it.stim.window_ms <= 8000)) throw new Error('پنجرهٔ خارج از کرانه: ' + it.id);
+    if (!FA_OF[it.stim.ink]) throw new Error('جوهر ناشناخته: ' + it.id);
+    if (it.stim.congruent !== (it.stim.word === FA_OF[it.stim.ink])) throw new Error('پرچم congruent ناهم‌خوان: ' + it.id);
+  }
+  const inter = [...DUR_ITEMS, ...probes];
+  for (let k = 0; k < DUR_ITEMS.length; k++) {
+    if (JSON.stringify(inter[k]) !== JSON.stringify(DUR_ITEMS[k])) {
+      throw new Error('آیتم بانک آهسته در نسخهٔ تداخل تغییر کرده: ' + DUR_ITEMS[k].id);
+    }
+  }
+  if (new Set(inter.map((it) => it.id)).size !== inter.length) throw new Error('شناسهٔ تکراری آیتم بانک تداخل');
+  if (!inter.slice(-INTER_PROBE_TOTAL).every((it) => it.phase === 'probe')) throw new Error('پروب‌های بانک تداخل در انتها نیستند');
+  const pInter = inter.filter((it) => it.phase === 'probe');
+  const cong = pInter.filter((it) => it.stim.congruent === true).length;
+  const inc = pInter.filter((it) => it.stim.congruent === false).length;
+  if (cong < 12 || inc < 12) throw new Error('تراز تداخل بانک ناکافی است: هم‌خوان ' + cong + ' ناهم‌خوان ' + inc);
+  return inter;
+}
+
+const INTER_ITEMS = interItemsOf();
+
 function bodyOf(missionItems, afterCopy) {
   return {
     package_id: 'stroop1',
@@ -246,6 +291,16 @@ export function buildStroopDurationSeedSql() {
     ''
   ].join('\n');
 }
+
+export const STROOP_INTERFERENCE_BANK = {
+  package_id: 'stroop1',
+  version: '1.3.0',
+  title_fa: 'توجه و تمرکز — حقه‌باز رنگ‌ها',
+  evidence_level: 'B',
+  status: 'published',
+  dose: { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 4 },
+  body: bodyOf(INTER_ITEMS, 'فردا ۱۵ دقیقه کافی است.')
+};
 
 function isMain() {
   try {

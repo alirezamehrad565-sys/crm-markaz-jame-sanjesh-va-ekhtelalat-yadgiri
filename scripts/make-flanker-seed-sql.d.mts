@@ -67,3 +67,15 @@ export declare const FLANKER_DURATION_BANK: FlankerDurationBank;
 
 export declare function buildFlankerSeedSql(): string;
 export declare function buildFlankerDurationSeedSql(): string;
+
+export interface FlankerInterferenceBank {
+  package_id: 'flanker1';
+  version: '1.2.0';
+  title_fa: string;
+  evidence_level: 'B';
+  status: 'published';
+  dose: FlankerDose;
+  body: FlankerPackageBody;
+}
+
+export declare const FLANKER_INTERFERENCE_BANK: FlankerInterferenceBank;
