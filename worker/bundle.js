@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.179";
+var APP_VERSION = "1.27.180";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -51507,6 +51507,18 @@ function runPublishGates(body, dose, evidenceLevel, ctx) {
       }
     }
   }
+  const SEQ_DUP_KINDS = /* @__PURE__ */ new Set(["span", "corsi", "simon"]);
+  for (const m of body.missions ?? []) {
+    const seenSeq = /* @__PURE__ */ new Set();
+    for (const it of m.items ?? []) {
+      if (!SEQ_DUP_KINDS.has(it.type) || !Array.isArray(it.correct)) continue;
+      const key = it.type + "|" + it.phase + "|" + it.correct.filter((n) => Number.isInteger(n)).join(",");
+      if (seenSeq.has(key)) {
+        errors.push({ rule: "seq_dup", message: `\u0645\u0623\u0645\u0648\u0631\u06CC\u062A ${m.id} \u0622\u06CC\u062A\u0645 \xAB${it.id}\xBB \u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u062A\u06A9\u0631\u0627\u0631\u06CC \u062F\u0627\u0631\u062F (${it.type}/${it.phase}) \u2014 \u0633\u0646\u062C\u0647\u0654 \u0645\u0633\u062A\u0642\u0644 \u062F\u0648\u0645 \u0646\u06CC\u0633\u062A` });
+      }
+      seenSeq.add(key);
+    }
+  }
   return errors;
 }
 __name(runPublishGates, "runPublishGates");
@@ -53488,6 +53500,7 @@ var STALE_SESSION_MS = 6 * 3600 * 1e3;
 var STALL_DAYS = 7;
 var SESSION_LINK_TTL_MINUTES = 120;
 var SESSION_GROUP_MAX_ITEMS = 6;
+var ARCADE_TIMING_GRACE_MS = 5e3;
 var SESSION_ARCADE_URL_PREFIX = "/arcade/";
 var SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 var VALIDITY_RANK = { valid: 0, partial: 1, invalid: 2 };
@@ -55485,6 +55498,15 @@ function createGamesService(deps) {
     }
     const id = crypto.randomUUID();
     const updatedAt = isoOf2(now());
+    const issuedMs = new Date(bridge.created_at).getTime();
+    const serverElapsedMs = Number.isFinite(issuedMs) ? Math.max(0, now().getTime() - issuedMs) : null;
+    const timingOk = serverElapsedMs !== null && typeof payload.duration_ms === "number" && Number.isFinite(payload.duration_ms) && payload.duration_ms >= 0 && payload.duration_ms <= serverElapsedMs + ARCADE_TIMING_GRACE_MS;
+    const stampPrefix = bridge.game_slug.startsWith("sd-") ? "sd_ctx_" : "ctx_";
+    const stampedMetrics = {
+      ...payload.metrics,
+      [stampPrefix + "server_elapsed_ms"]: serverElapsedMs,
+      [stampPrefix + "timing_ok"]: timingOk
+    };
     await db.execute(
       `INSERT INTO arcade_results (id, group_id, child_id, game_slug, activity_index, end_state, duration_ms, score_raw, age_years, metrics_json, metrics_version, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
@@ -55503,7 +55525,7 @@ function createGamesService(deps) {
         payload.duration_ms,
         payload.score_raw,
         payload.age_years,
-        JSON.stringify(payload.metrics),
+        JSON.stringify(stampedMetrics),
         "1",
         updatedAt
       ]
@@ -56048,8 +56070,41 @@ var ArcadeResultMetricsSchema = external_exports.object({
   ctx_device: external_exports.enum(["touch", "mouse"]),
   ctx_hour_local: external_exports.number().int().min(0).max(23),
   sd_ctx_device: external_exports.enum(["touch", "mouse"]),
-  sd_ctx_hour_local: external_exports.number().int().min(0).max(23)
+  sd_ctx_hour_local: external_exports.number().int().min(0).max(23),
+  // موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): ردپای نال‌شدن سنجهٔ زمانی بیرون بازه؛ فقط-افزودنی
+  ctx_rt_flag: external_exports.string().max(200),
+  sd_ctx_rt_flag: external_exports.string().max(200),
+  // موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ مشاهده‌شدهٔ سرور و صلاحیت زمان کلاینت؛
+  // سرویس پیش از ذخیره می‌نویسد (حقیقت سرور بر ورودی کلاینت می‌چربد)؛ فقط-افزودنی، صفر مایگریشن
+  ctx_server_elapsed_ms: external_exports.number().int().min(0).max(864e5),
+  ctx_timing_ok: external_exports.boolean(),
+  sd_ctx_server_elapsed_ms: external_exports.number().int().min(0).max(864e5),
+  sd_ctx_timing_ok: external_exports.boolean()
 });
+function sanitizeRtOutliers(raw2) {
+  const first = ArcadeResultReportSchema.safeParse(raw2);
+  if (first.success) return { payload: first.data, flags: [] };
+  const rangeIssues = first.error.issues.filter((i) => i.path.length === 2 && i.path[0] === "metrics" && (i.code === "too_big" || i.code === "too_small"));
+  if (rangeIssues.length === 0) return null;
+  const rawMetrics = raw2?.metrics;
+  if (!rawMetrics || typeof rawMetrics !== "object") return null;
+  const metrics = { ...rawMetrics };
+  const flags = [];
+  for (const issue2 of rangeIssues) {
+    const key = String(issue2.path[1]);
+    if (!key.endsWith("_ms")) continue;
+    if (key.startsWith("ctx_") || key.startsWith("sd_ctx_")) continue;
+    const value = metrics[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) continue;
+    metrics[key] = null;
+    flags.push(key);
+  }
+  if (flags.length === 0) return null;
+  const second = ArcadeResultReportSchema.safeParse({ ...raw2, metrics });
+  if (!second.success) return null;
+  return { payload: second.data, flags };
+}
+__name(sanitizeRtOutliers, "sanitizeRtOutliers");
 var AlertnessCompletedMetricKeys = [
   "srt_median_ms",
   "srt_fastest_ms",
@@ -57438,7 +57493,23 @@ function registerGamesPublicRoutes(app, service) {
   });
   app.post("/api/arcade/:token/results", async (c) => {
     try {
-      const body = ArcadeResultReportSchema.parse(await c.req.json());
+      const raw2 = await c.req.json();
+      if (raw2 && typeof raw2 === "object" && raw2.metrics && typeof raw2.metrics === "object") {
+        const m = { ...raw2.metrics };
+        for (const k of ["ctx_server_elapsed_ms", "ctx_timing_ok", "sd_ctx_server_elapsed_ms", "sd_ctx_timing_ok"]) delete m[k];
+        raw2.metrics = m;
+      }
+      const guarded = sanitizeRtOutliers(raw2);
+      let body;
+      if (guarded) {
+        body = guarded.payload;
+        if (guarded.flags.length > 0) {
+          const flagKey = body.game_slug.startsWith("sd-") ? "sd_ctx_rt_flag" : "ctx_rt_flag";
+          body = { ...body, metrics: { ...body.metrics, [flagKey]: guarded.flags.join(",") } };
+        }
+      } else {
+        body = ArcadeResultReportSchema.parse(raw2);
+      }
       return c.json({ data: await service.arcadeResultReport(c.req.param("token"), body) }, 200, jsonHeaders);
     } catch (err) {
       return publicError(c, err);

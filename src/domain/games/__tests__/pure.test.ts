@@ -295,3 +295,58 @@ describe('برچسب فارسی محرک برای راهنمای بازی کود
     expect(stimLabelOf({})).toBe('هدف');
   });
 });
+
+describe('گیت dedup span kind (موج ۱.۲۷.۱۷۹ — W2 قلم ۲)', () => {
+  const SPAN_METRICS = new Set(['pct_error_numline', 'span_max']);
+  const spanBody = (probeCorrects: number[][]): PackageBody => {
+    const items: MissionItem[] = [
+      { id: 't1', phase: 'train', type: 'span', correct: [2, 5, 1], stim: { seq: [2, 5, 1] } },
+      ...probeCorrects.map((seq, i) => ({
+        id: 'p' + (i + 1), phase: 'probe' as const, type: 'span' as const,
+        correct: seq, stim: { seq }
+      }))
+    ];
+    return {
+      package_id: 'digitspan', goals: ['numline'], mastery: { threshold: 20, sessions: 2 },
+      tone_rules: ['no_timer', 'no_rank', 'no_streak', 'no_fail_message'],
+      missions: [{
+        id: 'span_m1', game: 'digit-span', goal: 'numline', metric: 'span_max',
+        mastery: { threshold: 4, sessions: 2 }, items
+      }],
+      parent_copy: { before: 'قبل', after: 'بعد' }
+    };
+  };
+  const DOSE = { days_per_week: 3, minutes: 15, max_missions_per_day: 2, min_weeks: 6 };
+  const CTX = { metricIds: SPAN_METRICS, goalIds: new Set(['numline']) };
+
+  it('پروب‌های با دنبالهٔ متمایز: گیت سبز', () => {
+    expect(runPublishGates(spanBody([[3, 1, 4], [2, 7, 9]]), DOSE, 'B', CTX).filter((e) => e.rule === 'seq_dup')).toEqual([]);
+  });
+
+  it('دو پروب با دنبالهٔ واحد: گیت seq_dup رد می‌کند', () => {
+    const errs = runPublishGates(spanBody([[3, 1, 4], [3, 1, 4]]), DOSE, 'B', CTX);
+    expect(errs.some((e) => e.rule === 'seq_dup')).toBe(true);
+  });
+
+  it('دنبالهٔ واحد در فازهای متفاوت (train سپس probe): مجاز — الگوی آموزش→سنجش', () => {
+    const body = spanBody([[3, 1, 4], [2, 7, 9]]);
+    body.missions[0].items[0] = { id: 't1', phase: 'train', type: 'span', correct: [3, 1, 4], stim: { seq: [3, 1, 4] } };
+    expect(runPublishGates(body, DOSE, 'B', CTX).filter((e) => e.rule === 'seq_dup')).toEqual([]);
+  });
+
+  it('corsi: دو خانهٔ دیداری یکسان در فاز پروب رد می‌شود', () => {
+    const body = spanBody([[3, 1, 4], [2, 7, 9]]);
+    body.missions[0] = {
+      ...body.missions[0],
+      items: [
+        { id: 'c1', phase: 'probe', type: 'corsi', correct: [4, 9, 2], stim: { cells: [4, 9, 2] } },
+        { id: 'c2', phase: 'probe', type: 'corsi', correct: [4, 9, 2], stim: { cells: [4, 9, 2] } }
+      ]
+    };
+    expect(runPublishGates(body, DOSE, 'B', CTX).some((e) => e.rule === 'seq_dup')).toBe(true);
+  });
+
+  it('ترتیب اهمیت دارد: دنبالهٔ وارونه دنبالهٔ واحد نیست', () => {
+    expect(runPublishGates(spanBody([[3, 1, 4], [4, 1, 3]]), DOSE, 'B', CTX).filter((e) => e.rule === 'seq_dup')).toEqual([]);
+  });
+});

@@ -504,5 +504,22 @@ export function runPublishGates(
     }
   }
 
+  /* موج ۱.۲۷.۱۷۹ — dedup span kind (W2 دور ۸، قلم ۲): در مأموریت‌های span/corsi/simon
+     دو آیتم هم‌نوع و هم‌فاز با دنبالهٔ واحد، معیار مستقل دوم نیست — پروب دومِ کپی، فراخنای
+     یکسان را دوبار می‌شمارد و span_max/رکورد پله را متورم می‌کند. گیت انتشار چنین بسته‌ای را
+     رد می‌کند؛ دنبالهٔ واحد در فازهای متفاوت (train سپس probe) عین الگوی آموزش→سنجش است و مجاز می‌ماند. */
+  const SEQ_DUP_KINDS = new Set(['span', 'corsi', 'simon']);
+  for (const m of body.missions ?? []) {
+    const seenSeq = new Set<string>();
+    for (const it of m.items ?? []) {
+      if (!SEQ_DUP_KINDS.has(it.type) || !Array.isArray(it.correct)) continue;
+      const key = it.type + '|' + it.phase + '|' + it.correct.filter((n) => Number.isInteger(n)).join(',');
+      if (seenSeq.has(key)) {
+        errors.push({ rule: 'seq_dup', message: `مأموریت ${m.id} آیتم «${it.id}» دنبالهٔ تکراری دارد (${it.type}/${it.phase}) — سنجهٔ مستقل دوم نیست` });
+      }
+      seenSeq.add(key);
+    }
+  }
+
   return errors;
 }

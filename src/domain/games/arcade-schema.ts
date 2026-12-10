@@ -85,8 +85,53 @@ export const ArcadeResultMetricsSchema = z.object({
   ctx_device: z.enum(['touch', 'mouse']),
   ctx_hour_local: z.number().int().min(0).max(23),
   sd_ctx_device: z.enum(['touch', 'mouse']),
-  sd_ctx_hour_local: z.number().int().min(0).max(23)
+  sd_ctx_hour_local: z.number().int().min(0).max(23),
+  // موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): ردپای نال‌شدن سنجهٔ زمانی بیرون بازه؛ فقط-افزودنی
+  ctx_rt_flag: z.string().max(200),
+  sd_ctx_rt_flag: z.string().max(200),
+  // موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ مشاهده‌شدهٔ سرور و صلاحیت زمان کلاینت؛
+  // سرویس پیش از ذخیره می‌نویسد (حقیقت سرور بر ورودی کلاینت می‌چربد)؛ فقط-افزودنی، صفر مایگریشن
+  ctx_server_elapsed_ms: z.number().int().min(0).max(86_400_000),
+  ctx_timing_ok: z.boolean(),
+  sd_ctx_server_elapsed_ms: z.number().int().min(0).max(86_400_000),
+  sd_ctx_timing_ok: z.boolean()
 });
+
+/* موج ۱.۲۷.۱۷۹ — RT نگهبان (W2 دور ۸، قلم ۳): سنجهٔ زمانیِ بیرون بازه به‌جای ردِ کل بارنامه
+   امن نال می‌شود و ردپای «ctx_rt_flag» می‌گیرد؛ گزارش نشست گم نمی‌شود.
+   - فقط کلیدهای «*_ms» با خطای بازهٔ عددی (too_big/too_small) هدف‌اند؛ نال‌شدن فقط وقتی
+     کار می‌کند که کلید nullable باشد — وگرنه پارس دوم هم می‌افتد و خطای اصلی عین گذشته
+     برمی‌گردد (fail-closed بی‌تغییر).
+   - بازه‌ها از خود اسکیما خوانده می‌شوند: صفر جدول بازهٔ موازی، صفر رانش؛ کلید تازه‌ای
+     اجباری نشده و superRefine دست‌نخورده است (قاعدهٔ فقط-افزودنی).
+   - خروجی null یعنی «نگهبان کاری نداشت» — تماس‌گیرنده پارس اصلی را با همان خطا تکرار می‌کند. */
+export type RtSanitizeOutcome = { payload: unknown; flags: readonly string[] } | null;
+
+export function sanitizeRtOutliers(raw: unknown): RtSanitizeOutcome {
+  const first = ArcadeResultReportSchema.safeParse(raw);
+  if (first.success) return { payload: first.data, flags: [] };
+  const rangeIssues = first.error.issues.filter((i) =>
+    i.path.length === 2 && i.path[0] === 'metrics' && (i.code === 'too_big' || i.code === 'too_small'));
+  if (rangeIssues.length === 0) return null;
+  const rawMetrics = (raw as { metrics?: Record<string, unknown> } | null)?.metrics;
+  if (!rawMetrics || typeof rawMetrics !== 'object') return null;
+  const metrics = { ...rawMetrics };
+  const flags: string[] = [];
+  for (const issue of rangeIssues) {
+    const key = String(issue.path[1]);
+    if (!key.endsWith('_ms')) continue;
+    /* مُهرهای سرور-مالک (لایهٔ زمان سروری) سنجهٔ واکنش نیستند — نگهبان دست‌نخورده می‌گذارد */
+    if (key.startsWith('ctx_') || key.startsWith('sd_ctx_')) continue;
+    const value = metrics[key];
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+    metrics[key] = null;
+    flags.push(key);
+  }
+  if (flags.length === 0) return null;
+  const second = ArcadeResultReportSchema.safeParse({ ...(raw as Record<string, unknown>), metrics });
+  if (!second.success) return null;
+  return { payload: second.data, flags };
+}
 
 export const AlertnessCompletedMetricKeys = [
   'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'stars', 'passed'

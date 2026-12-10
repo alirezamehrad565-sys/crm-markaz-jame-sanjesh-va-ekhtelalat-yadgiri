@@ -462,4 +462,13 @@
   els.againBtn.addEventListener("click", startRound);
   els.restartBtn.addEventListener("click", startRound);
   els.endBtn.addEventListener("click", endRound);
+
+  /* موج ۱.۲۷.۱۷۹ — گارد تب مخفی (W2 دور ۸، قلم ۴): دورِ در جریان با پنهان‌شدن برگه بی‌ثبات
+     می‌شود — بدون گزارش پل؛ بازگشت به صفحهٔ آغاز با همان مسیر «پایان». الگوی چالش ده‌ثانیهٔ ۱۷۴؛
+     حلقه‌های چرخان با setPlaying(false) می‌ایستند. */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && session.playing) {
+      endRound();
+    }
+  });
 })();

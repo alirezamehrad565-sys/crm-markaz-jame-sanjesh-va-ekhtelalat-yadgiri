@@ -127,6 +127,9 @@ const SESSION_LINK_TTL_MINUTES = 120;
 /* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پلهٔ اصلی + خاتمه) — سه سد کهن
    (ترتیب سرویس ۱۸۷۴، اسکیما ۱۲۱، خلاصه ۱۲۲۳۳) هم‌موج گشوده شدند؛ حداقل یک پابرجاست. */
 const SESSION_GROUP_MAX_ITEMS = 6;
+/* موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری: بخشش پنج‌ثانیه‌ای پنجرهٔ «صفحهٔ پایان و ارسال» بین
+   پایان اجرا و وصول گزارش؛ بدون آن هر گزارش سالمِ دیررسِ چندثانیه‌ای ctx_timing_ok=false می‌گرفت. */
+const ARCADE_TIMING_GRACE_MS = 5000;
 const SESSION_ARCADE_URL_PREFIX = '/arcade/';
 const SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 const VALIDITY_RANK: Record<string, number> = { valid: 0, partial: 1, invalid: 2 };
@@ -2287,6 +2290,23 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
     const id = crypto.randomUUID();
     const updatedAt = isoOf(now());
+    /* موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ زمانی که سرور خودش می‌بیند
+       (از صدور توکن پل تا وصول گزارش) کنار زمان ادعاییِ کلاینت می‌نشیند — شولتهٔ جدولی،
+       شولتهٔ چرخان و دنبال‌رو که سنجه‌شان زمان‌محور است با پشتوانهٔ ساعت سرور به باتری
+       خط پایه می‌آیند. مُهر فقط-افزودنی است؛ هرگز گزارش را رد نمی‌کند — ناهم‌خوانی فقط
+       با ctx_timing_ok=false صادقانه ثبت می‌شود (ساعت دستگاه، پخش دوبارهٔ صفحه، صف). */
+    const issuedMs = new Date(bridge.created_at).getTime();
+    const serverElapsedMs = Number.isFinite(issuedMs) ? Math.max(0, now().getTime() - issuedMs) : null;
+    const timingOk = serverElapsedMs !== null
+      && typeof payload.duration_ms === 'number' && Number.isFinite(payload.duration_ms)
+      && payload.duration_ms >= 0
+      && payload.duration_ms <= serverElapsedMs + ARCADE_TIMING_GRACE_MS;
+    const stampPrefix = bridge.game_slug.startsWith('sd-') ? 'sd_ctx_' : 'ctx_';
+    const stampedMetrics = {
+      ...(payload.metrics as Record<string, unknown>),
+      [stampPrefix + 'server_elapsed_ms']: serverElapsedMs,
+      [stampPrefix + 'timing_ok']: timingOk
+    } as ArcadeResultReportPayload['metrics'];
     await db.execute(
       `INSERT INTO arcade_results (id, group_id, child_id, game_slug, activity_index, end_state, duration_ms, score_raw, age_years, metrics_json, metrics_version, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
@@ -2296,7 +2316,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
          activity_index=excluded.activity_index, updated_at=excluded.updated_at
        WHERE arcade_results.end_state <> 'completed'`,
       [id, bridge.group_id, bridge.child_id, bridge.game_slug, bridge.activity_index, payload.end_state,
-        payload.duration_ms, payload.score_raw, payload.age_years, JSON.stringify(payload.metrics), '1', updatedAt]
+        payload.duration_ms, payload.score_raw, payload.age_years, JSON.stringify(stampedMetrics), '1', updatedAt]
     );
     const saved = await db.queryOne<ArcadeResultRow>(
       `SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`, [bridge.group_id, bridge.game_slug]

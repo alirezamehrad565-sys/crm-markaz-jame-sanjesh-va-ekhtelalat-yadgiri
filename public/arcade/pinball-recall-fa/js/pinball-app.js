@@ -563,6 +563,15 @@
         showSummary();
       }
     });
+
+    /* موج ۱.۲۷.۱۷۹ — گارد تب مخفی (W2 دور ۸، قلم ۴): دستِ در جریان با پنهان‌شدن برگه بی‌ثبات
+       می‌شود — بدون گزارش پل؛ تایمرهای مشاهده/نتیجه با backToIntro پاک می‌شوند. الگوی چالش ده‌ثانیهٔ ۱۷۴؛
+       روی صفحهٔ آغاز و خلاصه بی‌اثر است. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && state.phase !== 'intro' && state.phase !== 'summary') {
+        backToIntro();
+      }
+    });
   }
 
   if (document.readyState === 'loading') {

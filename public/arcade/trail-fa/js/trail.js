@@ -626,6 +626,17 @@
     resizeTimer = window.setTimeout(repositionAll, 150);
   });
 
+  /* موج ۱.۲۷.۱۷۹ — گارد تب مخفی (W2 دور ۸، قلم ۴): سطحِ در جریان با پنهان‌شدن برگه بی‌ثبات
+     می‌شود — بدون گزارش پل؛ سطح‌های کامل‌شدهٔ همان دست با ستاره‌هایشان در progress مانده‌اند
+     و «شروع» از همان‌جا ادامه می‌دهد. الگوی چالش ده‌ثانیهٔ ۱۷۴. */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && !session.locked && session.labels.length) {
+      session.locked = true;
+      els.donePanel.hidden = true;
+      els.openScreen.hidden = false;
+    }
+  });
+
   /* موج ۱.۲۷.۱۷۱ — نقشهٔ شروع پس از اتمام کامل: گرهٔ آخر «done» نه «current» (ممیزی F6). */
   renderMap(
     els.mapOpen,

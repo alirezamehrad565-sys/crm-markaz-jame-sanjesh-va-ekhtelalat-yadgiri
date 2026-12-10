@@ -24,6 +24,19 @@ function dataOf<T>(res: { body: unknown }): T {
   return (res.body as { data: T }).data;
 }
 
+/* موج ۱.۲۷.۱۷۹ — مُهر لایهٔ زمان سروری (ctx_server_elapsed_ms/ctx_timing_ok و دوقلوهای sd_)
+   از بدنهٔ سنجه‌های خودِ بازی جدا می‌شود تا ادعای تساوی دقیق فقط سنجه‌ها را بپوشاند؛
+   خودِ مُهر در describe اختصاصی «لایهٔ زمان سروری» ادعا می‌شود. */
+function stripTimingStamp(metrics: Record<string, unknown>): Record<string, unknown> {
+  const { ctx_server_elapsed_ms, ctx_timing_ok, sd_ctx_server_elapsed_ms, sd_ctx_timing_ok, ...rest } = metrics;
+  return rest;
+}
+
+function stampOf(metricsJson: string): { elapsed: unknown; ok: unknown } {
+  const m = JSON.parse(metricsJson) as Record<string, unknown>;
+  return { elapsed: m.ctx_server_elapsed_ms, ok: m.ctx_timing_ok };
+}
+
 function sha256(v: string): string {
   return createHash('sha256').update(v).digest('hex');
 }
@@ -343,12 +356,15 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(saved.end_state).toBe('abandoned');
     expect(saved.duration_ms).toBe(90123);
     expect(saved.score_raw).toBeNull();
-    expect(JSON.parse(saved.metrics_json)).toEqual({});
+    const firstMetrics = JSON.parse(saved.metrics_json) as Record<string, unknown>;
+    expect(stripTimingStamp(firstMetrics)).toEqual({});
+    expect(typeof stampOf(saved.metrics_json).elapsed).toBe('number');
+    expect(stampOf(saved.metrics_json).ok).toBe(false); /* duration ۹۰s در برابر پنجرهٔ چندمیلی‌ثانیه‌ای آزمون — مُهر صادقانه ناسازگار */
     const partial = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ metrics: { stars: 2, passed: 1 } }));
     expect(partial.status).toBe(200);
     const partialSaved = dataOf<ArcadeResultData>(partial);
     expect(partialSaved.id).toBe(saved.id);
-    expect(JSON.parse(partialSaved.metrics_json)).toEqual({ stars: 2, passed: 1 });
+    expect(stripTimingStamp(JSON.parse(partialSaved.metrics_json) as Record<string, unknown>)).toEqual({ stars: 2, passed: 1 });
     /* موج ۱.۲۷.۱۷۶ — کلید بیرون از دامنهٔ مسیر پیوند: st_wrong_taps در اسکیمای مشترک هست اما در فهرست حذف trail نیست */
     const outOfDomain = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({ metrics: { st_wrong_taps: 9999 } }));
     expect(outOfDomain.status).toBe(400);
@@ -396,7 +412,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     const res = await anon.post(`/api/arcade/${token}/results`, trailPayload());
     expect(res.status).toBe(200);
     const saved = dataOf<ArcadeResultData>(res);
-    expect(JSON.parse(saved.metrics_json)).toEqual({
+    expect(stripTimingStamp(JSON.parse(saved.metrics_json) as Record<string, unknown>)).toEqual({
       tr_wrong_taps: 2, tr_long_pauses: 1, tr_steps_total: 20, stars: 2, passed: 1
     });
     const badTaps = await anon.post(`/api/arcade/${token}/results`, trailPayload({}, { tr_wrong_taps: 999 }));
@@ -628,7 +644,10 @@ for (const suite of FIVE_GAME_SUITES) {
       expect(saved.score_raw).toBe(suite.payload().score_raw as number);
       expect(saved.age_years).toBe(8);
       expect(saved.metrics_version).toBe('1');
-      expect(JSON.parse(saved.metrics_json)).toEqual(suite.payload().metrics);
+      const goldenMetrics = JSON.parse(saved.metrics_json) as Record<string, unknown>;
+      expect(stripTimingStamp(goldenMetrics)).toEqual(suite.payload().metrics);
+      expect(typeof goldenMetrics.ctx_server_elapsed_ms).toBe('number');
+      expect(goldenMetrics.ctx_timing_ok).toBe(false); /* دوز بزرگ بارنامهٔ طلایی در پنجرهٔ آزمون ناسازگار است */
       const auditRow = A.sql
         .prepare(`SELECT action, actor_id FROM audit_log WHERE action = 'game_arcade_result_report' AND resource_id = ?`)
         .get(saved.id) as { action: string; actor_id: string } | undefined;
@@ -731,7 +750,7 @@ for (const suite of FIVE_GAME_SUITES) {
         .prepare(`SELECT id, metrics_json, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
         .get(session_id, suite.slug) as { id: string; metrics_json: string; updated_at: string };
       expect(secondRow.id).toBe(firstRow.id);
-      expect(JSON.parse(secondRow.metrics_json)).toEqual(suite.payload().metrics);
+      expect(stripTimingStamp(JSON.parse(secondRow.metrics_json) as Record<string, unknown>)).toEqual(suite.payload().metrics);
       expect(secondRow.updated_at).toBe(firstRow.updated_at);
       const rows = A.sql
         .prepare(`SELECT COUNT(*) AS n FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
@@ -748,7 +767,7 @@ for (const suite of FIVE_GAME_SUITES) {
       expect(saved.group_id).toBe(session_id);
       expect(saved.end_state).toBe('abandoned');
       expect(saved.score_raw).toBeNull();
-      expect(JSON.parse(saved.metrics_json)).toEqual({});
+      expect(stripTimingStamp(JSON.parse(saved.metrics_json) as Record<string, unknown>)).toEqual({});
     });
 
     it('حذف کلید بیگانه (قرارداد §5-۱۲): هر کلید سنجهٔ بازی دیگر پیش از ذخیره حذف می‌شود و فقط کلیدهای خود بازی می‌مانند', async () => {
@@ -757,15 +776,15 @@ for (const suite of FIVE_GAME_SUITES) {
       for (const key of foreignKeys) foreignMetrics[key] = FIVE_GAME_FOREIGN_VALUE_OF[key];
       const res = await anon.post(`/api/arcade/${token}/results`, suite.payload({}, foreignMetrics));
       expect(res.status).toBe(200);
-      const savedMetrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json);
-      expect(savedMetrics).toEqual(suite.payload().metrics);
+      const savedMetrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json) as Record<string, unknown>;
+      expect(stripTimingStamp(savedMetrics)).toEqual(suite.payload().metrics);
       for (const key of foreignKeys) {
         expect(savedMetrics).not.toHaveProperty(key);
       }
       const row = A.sql
         .prepare(`SELECT metrics_json FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
         .get(session_id, suite.slug) as { metrics_json: string };
-      expect(JSON.parse(row.metrics_json)).toEqual(suite.payload().metrics);
+      expect(stripTimingStamp(JSON.parse(row.metrics_json) as Record<string, unknown>)).toEqual(suite.payload().metrics);
     });
 
     if (suite.chain) {
@@ -784,12 +803,12 @@ for (const suite of FIVE_GAME_SUITES) {
           ['pursuit-rotor-fa', 'arcade', true]
         ]);
         expect(body.items[0].result?.game_slug).toBe(suite.slug);
-        expect(JSON.parse(body.items[0].result!.metrics_json)).toEqual(suite.payload().metrics);
+        expect(stripTimingStamp(JSON.parse(body.items[0].result!.metrics_json) as Record<string, unknown>)).toEqual(suite.payload().metrics);
         const profile = await mgr.get(`/api/games/children/${kid}/arcade-results`);
         const rows = dataOf<ArcadeResultData[]>(profile);
         const ownRow = rows.find((r) => r.game_slug === suite.slug && r.group_id === session_id);
         expect(ownRow).toBeDefined();
-        expect(JSON.parse(ownRow!.metrics_json)).toEqual(suite.payload().metrics);
+        expect(stripTimingStamp(JSON.parse(ownRow!.metrics_json) as Record<string, unknown>)).toEqual(suite.payload().metrics);
         const rev = await mgr.post(`/api/games/session-links/${session_id}/revoke`);
         expect(rev.status).toBe(200);
         const after = await anon.post(`/api/arcade/${token}/results`, suite.payload());
@@ -799,3 +818,88 @@ for (const suite of FIVE_GAME_SUITES) {
     }
   });
 }
+
+/* موج ۱.۲۷.۱۷۹ — لایهٔ زمان سروری (W2 دور ۸، قلم ۵): پنجرهٔ مشاهده‌شدهٔ سرور از صدور توکن پل
+   تا وصول گزارش، کنار زمان ادعایی کلاینت می‌نشیند؛ صلاحیت فقط با ctx_timing_ok ثبت می‌شود —
+   هیچ گزارشی به‌دلیل زمان رد نمی‌شود (فقط-افزودنی). شولتهٔ جدولی/چرخان و دنبال‌رو با این پشتوانه
+   به باتری خط پایه می‌آیند. */
+describe('لایهٔ زمان سروری (موج ۱.۲۷.۱۷۹ — W2 قلم ۵)', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let mgr: Api;
+  let anon: Api;
+  let kid: string;
+
+  async function issueTokenFor(ref: string): Promise<{ token: string; session_id: string }> {
+    const res = await mgr.post('/api/games/session-links', {
+      child_id: kid,
+      items: [{ ref, slot: 'warmup', order: 0 }]
+    });
+    expect(res.status).toBe(201);
+    const group = dataOf<GroupBody>(res);
+    return { token: bridgeTokenOf(group.seq[0]), session_id: group.session_id };
+  }
+
+  beforeAll(async () => {
+    A = createTestApp();
+    mgr = await asRole(A, 'manager');
+    anon = new Api(A);
+    kid = (await createStudent(mgr)).id;
+  });
+
+  it('زمان ادعایی درون پنجرهٔ سرور: ctx_timing_ok=true و elapsed عدد نامنفی است', async () => {
+    const { token } = await issueTokenFor('trail-fa');
+    const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({
+      duration_ms: 0,
+      metrics: { stars: 2, passed: 1 }
+    }));
+    expect(res.status).toBe(200);
+    const metrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json) as Record<string, unknown>;
+    expect(metrics.ctx_timing_ok).toBe(true);
+    expect(typeof metrics.ctx_server_elapsed_ms).toBe('number');
+    expect(metrics.ctx_server_elapsed_ms as number).toBeGreaterThanOrEqual(0);
+  });
+
+  it('زمان ادعایی بزرگ‌تر از پنجرهٔ سرور: گزارش رد نمی‌شود — صادقانه ctx_timing_ok=false', async () => {
+    const { token } = await issueTokenFor('trail-fa');
+    const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({
+      duration_ms: 55000,
+      metrics: { stars: 1, passed: 0 }
+    }));
+    expect(res.status).toBe(200);
+    const metrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json) as Record<string, unknown>;
+    expect(metrics.ctx_timing_ok).toBe(false);
+    expect(metrics.ctx_server_elapsed_ms as number).toBeLessThan(55000);
+  });
+
+  it('اسلاگ sd: مُهر با پیشوند sd_ctx_ می‌نشیند و دوقلوی ctx_ ندارد', async () => {
+    const { token } = await issueTokenFor('sd-span-fa');
+    const res = await anon.post(`/api/arcade/${token}/results`, {
+      schema_version: 1,
+      game_slug: 'sd-span-fa',
+      level_index: 3,
+      end_state: 'completed',
+      score_raw: 90,
+      age_years: 8,
+      duration_ms: 0,
+      metrics: { sd_detail: '۸ از ۱۰ درست · فراخنای ۷', sd_level: 7 }
+    });
+    expect(res.status).toBe(200);
+    const metrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json) as Record<string, unknown>;
+    expect(metrics.sd_ctx_timing_ok).toBe(true);
+    expect(typeof metrics.sd_ctx_server_elapsed_ms).toBe('number');
+    expect(metrics).not.toHaveProperty('ctx_timing_ok');
+    expect(metrics).not.toHaveProperty('ctx_server_elapsed_ms');
+  });
+
+  it('مُهر سرور بر مُهر جعلی کلاینت می‌چربد — کلیدهای مُهرِ ارسالی کلاینت پیش از پارس کنار گذاشته می‌شوند', async () => {
+    const { token } = await issueTokenFor('trail-fa');
+    const res = await anon.post(`/api/arcade/${token}/results`, abandonedMinimalPayload({
+      duration_ms: 0,
+      metrics: { stars: 1, passed: 0, ctx_timing_ok: false, ctx_server_elapsed_ms: 123456 }
+    }));
+    expect(res.status).toBe(200);
+    const metrics = JSON.parse(dataOf<ArcadeResultData>(res).metrics_json) as Record<string, unknown>;
+    expect(metrics.ctx_timing_ok).toBe(true);
+    expect(metrics.ctx_server_elapsed_ms as number).toBeLessThan(1000);
+  });
+});
