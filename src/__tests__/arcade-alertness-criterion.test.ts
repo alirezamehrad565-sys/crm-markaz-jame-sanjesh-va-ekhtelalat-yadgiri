@@ -283,3 +283,30 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجهٔ a
     expect(alertnessJs).not.toContain('early_press');
   });
 });
+
+/* ---------- موج ۱.۲۷.۱۷۴ — F-A1: پیش‌روی ISI و سخت‌سازی تب مخفی ----------
+   باگ تأییدشدهٔ ممیزی تیم آ: planIndex هرگز پیش نمی‌رفت و هر آزمون جلسه با همان
+   ISI نخست اجرا می‌شد (نقض foreperiod متغیر پارادایم SRT). رفع: قرعهٔ یکنواخت
+   به‌ازای هر آزمون، پیش‌روی پس از هر آزمود کامل، قرعهٔ تازه در تکرار بی‌جریمه؛
+   و برگهٔ پنهان آزمون جاری را بی‌ثبت رها می‌کند و فقط هنگام بازگشت از نو اجرا می‌شود. */
+describe('موج ۱۷۴ — ISI متغیر و تب مخفی چراغ واکنش (F-A1)', () => {
+  test('ISI هر آزمون قرعهٔ یکنواخت تازه است؛ توالی بذرثابت حذف شده', () => {
+    expect(alertnessJs).toContain('function drawIsi(level)');
+    expect(alertnessJs).toContain('function isiPlan(level)');
+    expect(alertnessJs).toContain('plan.push(drawIsi(level))');
+    expect(alertnessJs).not.toContain('SEED_BASE');
+    expect(alertnessJs).not.toContain('makeRandom');
+  });
+
+  test('پیش‌روی planIndex پس از هر آزمود کامل و قرعهٔ تازه در تکرار زودزنی', () => {
+    expect(alertnessJs).toContain('if (state.planIndex < state.plan.length) { state.planIndex += 1; }');
+    expect(alertnessJs).toContain('state.plan[state.planIndex] = drawIsi(level());');
+  });
+
+  test('تب مخفی: آزمون جاری بی‌ثبت رها می‌شود و تایمری در پس‌زمینه زمان‌بندی نمی‌شود', () => {
+    expect(alertnessJs).toContain('resumePending');
+    expect(alertnessJs).toContain('state.resumePending = true;');
+    const hiddenBranch = alertnessJs.slice(alertnessJs.indexOf('function onVisibilityChange'));
+    expect(hiddenBranch).not.toMatch(/document\.hidden[\s\S]{0,400}setTimeout\(startTrial/);
+  });
+});

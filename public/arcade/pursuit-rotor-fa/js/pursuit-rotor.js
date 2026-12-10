@@ -522,6 +522,19 @@
       showScreen('play');
     }
 
+    function onVisibilityChange() {
+      if (!document.hidden || state !== 'running') { return; }
+      state = 'ready';
+      tracker = createTracker();
+      lastFrameTime = 0;
+      pointerX = null;
+      pointerY = null;
+      activePointerId = null;
+      trail.length = 0;
+      roundLabel.textContent = 'دور ' + faNum(roundIdx + 1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
+      setHint('برای شروع دوبارهٔ این دور، نقطهٔ نورانی را با انگشت بگیر.');
+    }
+
     function pointerPos(e) {
       var rect = canvas.getBoundingClientRect();
       return {
@@ -576,6 +589,8 @@
     canvas.addEventListener('pointercancel', onPointerUp);
     if (btnStart) { btnStart.addEventListener('click', startLevel); }
     if (btnAgain) { btnAgain.addEventListener('click', function () { window.ArcadeBridge && window.ArcadeBridge.begin(); refreshOpen(); }); }
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     window.addEventListener('resize', function () {
       resizeCanvas();

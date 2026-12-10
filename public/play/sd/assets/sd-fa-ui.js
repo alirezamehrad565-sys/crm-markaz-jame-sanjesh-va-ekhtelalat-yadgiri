@@ -936,6 +936,51 @@
   }
 
   var scheduled = false;
+
+  /* ---------- ۱ش) طبل وکتور ریتم — موج ۱.۲۷.۱۷۴ (F-B5 گزارش تیم ب) ----------
+     U+1F941 (طبل) تنها ایموجی رابط بی‌پوشش دستهٔ «سرعت و هماهنگی حرکتی»: دو پد بازی
+     ریتم دوطرفه و ردیف دموی معرفی‌اش. به اطلس سراسری نمی‌رود چون همان نویسه در
+     استخر محرک «مورد متفاوت» (odd) هم هست و وکتوری‌شدن تک‌روتهٔ استخر، پاسخ درست
+     را با سبک رندر لو می‌دهد؛ جابه‌جایی فقط روی دو ریشهٔ رابط (پد + چیپ دمو)،
+     idempotent با نشانهٔ data-sd-ico و بدون دست‌زدن به هیچ محرکی. */
+  var DRUM_CHAR = '\u{1F941}';
+  var DRUM_SVG_BODY = '<ellipse cx="12" cy="6.9" rx="8" ry="2.9"/><path d="M4 6.9v6.7c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V6.9"/><path d="M5.9 4.5 3.6 20.4"/><path d="M18.1 4.5 20.4 20.4"/>';
+
+  function drumSweep() {
+    if (!IS_BROWSER) return;
+    var roots = document.querySelectorAll('.rhythm-pad, .ex-row .ex-chip');
+    for (var i = 0; i < roots.length; i++) {
+      var el = roots[i];
+      if (el.closest('[data-sd-ico]')) continue;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var nodes = [];
+      var tn;
+      while ((tn = walker.nextNode())) {
+        if ((tn.data || '').indexOf(DRUM_CHAR) >= 0) nodes.push(tn);
+      }
+      for (var j = 0; j < nodes.length; j++) {
+        var data = nodes[j].data;
+        var frag = document.createDocumentFragment();
+        var last = 0;
+        var idx = data.indexOf(DRUM_CHAR);
+        while (idx >= 0) {
+          if (idx > last) frag.appendChild(document.createTextNode(data.slice(last, idx)));
+          var span = document.createElement('span');
+          span.className = 'sd-ico';
+          span.setAttribute('aria-hidden', 'true');
+          span.setAttribute('data-sd-ico', '');
+          span.innerHTML = svgOpen + DRUM_SVG_BODY + '</svg>';
+          frag.appendChild(span);
+          last = idx + DRUM_CHAR.length;
+          idx = data.indexOf(DRUM_CHAR, last);
+        }
+        if (last < data.length) frag.appendChild(document.createTextNode(data.slice(last)));
+        nodes[j].parentNode.insertBefore(frag, nodes[j]);
+        nodes[j].parentNode.removeChild(nodes[j]);
+      }
+    }
+  }
+
   function sweep(root) {
     if (scheduled) return;
     scheduled = true;
@@ -943,6 +988,7 @@
       scheduled = false;
       try { brandPass(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
       try { processElement(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
+      try { drumSweep(); } catch (e) { /* نمایشی است */ }
       try { hideDeadCards(); } catch (e) { /* نمایشی است */ }
       try { centerDonePages(); } catch (e) { /* نمایشی است */ }
       try { hidePracticeFlow(); } catch (e) { /* نمایشی است */ }

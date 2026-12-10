@@ -238,6 +238,7 @@
     "vehicle-answer": "کدام وسیله؟",
     "location-answer": "پلاک کجا بود؟",
     feedback: "بازخورد",
+    paused: "مکث",
     results: "پایان"
   };
 
@@ -648,7 +649,7 @@
     els.finishMsg.textContent = "در " + faNum(session.correctCount) + " آزمود از " + faNum(session.totalTrials) + "، هر دو پاسخ را درست دادی.";
     els.resAccuracy.textContent = faNum(accuracy) + "٪";
     els.resField.textContent = faNum(session.maxFieldReached);
-    els.resFastest.textContent = faNum(session.fastestDisplayMs) + " ms";
+    els.resFastest.textContent = faNum(session.fastestDisplayMs) + " میلی‌ثانیه";
     setPhase("results");
     updateHud();
     els.finishScreen.hidden = false;
@@ -698,6 +699,51 @@
     }, COUNTDOWN_STEP_MS);
   }
 
+  /* موج ۱.۲۷.۱۷۴ — پنهان‌شدن برگه، آزمود جاری را بی‌ثبت رها می‌کند (الگوی ترمز ۱۶۹):
+     نمایش/پوشش که در پس‌زمینه می‌دوند و کودک محرک را نمی‌بیند هرگز جریمه +۲۲۰ نمی‌گیرند؛
+     هنگام بازگشت همان شمارهٔ آزمود با محرک تازه از نو اجرا می‌شود */
+  var resumePlan = null;
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      if (session.phase === "countdown") {
+        clearTimers();
+        resumePlan = { kind: "countdown" };
+        setPhase("paused");
+      } else if (session.phase === "stimulus" || session.phase === "mask") {
+        clearTimers();
+        resumePlan = { kind: "trial", index: session.trialIndex, fieldLevel: session.fieldLevel };
+        setPhase("paused");
+      } else if (session.phase === "feedback") {
+        clearTimers();
+        resumePlan = { kind: "advance" };
+        setPhase("paused");
+      }
+      return;
+    }
+    if (!resumePlan) { return; }
+    var plan = resumePlan;
+    resumePlan = null;
+    if (plan.kind === "countdown") {
+      setPhase("countdown");
+      session.countdown = 3;
+      tickCountdown();
+    } else if (plan.kind === "trial") {
+      startStimulus(plan.index, plan.fieldLevel);
+    } else {
+      setPhase("feedback");
+      updateHud();
+      later(function () {
+        if (session.phase !== "feedback") { return; }
+        if (session.trialIndex + 1 >= session.totalTrials) {
+          completeSession();
+        } else {
+          startStimulus(session.trialIndex + 1, session.fieldLevel);
+        }
+      }, FEEDBACK_DURATION_MS);
+    }
+  }
+
   /* گفت‌وگوی تنظیمات — ترجمهٔ وفادار SettingsDialog (دکمهٔ چرخ‌دنده، سه گروه گزینه) */
   function openSettings() {
     els.settings.hidden = false;
@@ -742,6 +788,8 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !els.settings.hidden) { closeSettings(); }
   });
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
 
   (function bindSettingGroups() {
     var groups = els.settings.querySelectorAll("[data-ps-setting]");

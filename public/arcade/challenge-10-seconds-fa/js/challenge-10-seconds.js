@@ -292,6 +292,13 @@
   els.main.addEventListener("click", function () {
     if (session.state === "running") { stopRun(); } else { startRun(); }
   });
+  /* موج ۱.۲۷.۱۷۴ — پنهان‌شدن برگه وسطِ شمارش، این شمارش را بی‌ثبت رها می‌کند:
+     بدون گزارش به پل و بدون رتبه؛ بازی به حالت آغاز برمی‌گردد تا شمارش تازه صورت بگیرد */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && session.state === "running") {
+      resetToIdle();
+    }
+  });
   els.startBtn.addEventListener("click", function () {
     els.openScreen.hidden = true;
     resetToIdle();

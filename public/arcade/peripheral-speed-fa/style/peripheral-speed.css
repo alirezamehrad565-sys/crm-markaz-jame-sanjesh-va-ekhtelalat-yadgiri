@@ -2,14 +2,15 @@
    ترجمهٔ CSS مؤلفهٔ PeripheralSpeedGame.tsx به CSS خالص: پس‌زمینهٔ جادهٔ شهر، پلاک مسیر ۶۶،
    مزاحم‌ها، نقاب دیداری، صحنهٔ پاسخ مکانی؛ به‌همراه پینِ همیشه‌روشنِ حکم کارفرما. */
 
+/* موج ۱.۲۷.۱۷۴ — رندر دقیقاً وسط صفحه (الگوی موج ۱۶۱ شولته): سربرگ/HUD fixed بالا،
+   کنترل و مأخذ fixed پایین و میدان بازی تنها عنصر جریان با margin خودکار —
+   مرکز میدان == مرکز viewport */
 .wrap {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px;
-  gap: 10px;
 }
 
 .head { text-align: center; }
@@ -49,13 +50,21 @@
 }
 
 .ps-top, .ps-bottom { width: min(96vw, 620px); }
-.ps-top { display: flex; flex-direction: column; align-items: center; }
-.ps-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ps-top { display: flex; flex-direction: column; align-items: center; position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; padding: 10px 12px 6px; z-index: 40; }
+.ps-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto; padding: 6px 12px 10px; z-index: 40; }
+
+@media (max-height: 620px) {
+  .ps-top .intro { display: none; }
+  .ps-bottom .source-note { display: none; }
+  .ps-top { padding-top: 6px; }
+  .ps-bottom { padding-bottom: 6px; }
+}
 .ps-controls { display: flex; gap: 10px; }
 
-.ps-board { flex: 1; width: min(94vw, 620px); align-self: center; }
+.ps-board { width: min(94vw, 620px); align-self: center; margin: auto; }
 
-/* صحنهٔ بازی — معادل min-h-[460px]/sm:min-h-[520px] با بریدگی لبه‌ها (overflow-hidden منبع) */
+/* صحنهٔ بازی — معادل min-h-[460px]/sm:min-h-[520px] با بریدگی لبه‌ها (overflow-hidden منبع)؛
+   موج ۱۷۴: در ارتفاع کوتاه با chrome ثابت جا می‌شود */
 .ps-field {
   position: relative;
   width: 100%;
@@ -66,6 +75,9 @@
 }
 @media (min-width: 640px) {
   .ps-field { height: 520px; }
+}
+@media (max-height: 720px) {
+  .ps-field { height: min(460px, calc(100dvh - 200px)); min-height: 280px; }
 }
 
 .ps-scene { position: absolute; inset: 0; }

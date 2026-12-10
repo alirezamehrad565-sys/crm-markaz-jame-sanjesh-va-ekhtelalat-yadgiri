@@ -59,3 +59,30 @@ describe('اتصال ردیابی ماهی درخشان (fish-trace-fa) به پ�
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
   });
 });
+
+/* ---------- موج ۱.۲۷.۱۷۴ — F-B2 + سلکتور شکسته: تب مخفی و نوار پیشرفت ردیابی ماهی ----------
+   فازهای دیدن/ردگیری در تب مخفی می‌دوند و ماهی‌ها منجمد می‌ماندند؛ رفع: همان دور
+   بی‌ثبت رها می‌شود و با بازگشت از نو اجرا می‌شود. سلکتور شکستهٔ .ft-progressidden]
+   نیز به .ft-progress[hidden] ترمیم شد و نوار به کف صحنه چسبید. */
+describe('موج ۱۷۴ — تب مخفی و نوار پیشرفت ردیابی ماهی (F-B2)', () => {
+  test('پنهان‌شدن در فاز دیدن/ردگیری: دور بی‌ثبت، فاز مکث، بازگشت = شروع همان دور', () => {
+    expect(js).toContain('var resumeRoundPending = false;');
+    expect(js).toContain('session.phase === "watching" || session.phase === "tracking"');
+    expect(js).toContain('session.phase = "paused";');
+    expect(js).toContain('resumeRoundPending = false;');
+    expect(js).toContain('startRound();');
+    expect(js).toContain('document.addEventListener("visibilitychange", onVisibilityChange);');
+  });
+
+  test('قرارداد نتیجه دست‌نخورده: دور لغوشده هیچ کلید تازه‌ای به پل نمی‌فرستد', () => {
+    expect(js).not.toContain('ft_cancel');
+    const css = readFileSync(join(ROOT, 'public/arcade/fish-trace-fa/style/fish-trace.css'), 'utf8');
+    expect(css).toContain('.ft-progress[hidden] { display: none; }');
+    expect(css).not.toContain('progressidden');
+    expect(css).toMatch(/\.ft-stage \{[\s\S]*?margin: auto;/);
+    const html = readFileSync(join(ROOT, 'public/arcade/fish-trace-fa/index.html'), 'utf8');
+    const stageStart = html.indexOf('<div class="ft-stage"');
+    const stageEnd = html.indexOf('</div>\n    <div class="ft-bottom"');
+    expect(html.slice(stageStart, stageEnd)).toContain('id="ft-progress"');
+  });
+});

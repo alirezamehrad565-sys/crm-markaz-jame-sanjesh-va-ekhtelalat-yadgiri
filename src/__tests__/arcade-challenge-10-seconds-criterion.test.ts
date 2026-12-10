@@ -94,3 +94,14 @@ describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) ب�
     expect(core.rankOf(37)).toBe(core.rankOf(37));
   });
 });
+
+/* ---------- موج ۱.۲۷.۱۷۴ — F-A2: تب مخفی در شمارش ده‌ثانیه ----------
+   پنهان‌شدن برگه وسط شمارش، آن شمارش را بی‌ثبت رها می‌کند: بدون گزارش به پل،
+   بدون رتبه، و بازگشت به حالت آغاز — الگوی ترمز ۱۶۹. */
+describe('موج ۱۷۴ — تب مخفی چالش ده ثانیه (F-A2)', () => {
+  test('شنوندهٔ visibilitychange فقط در حالت اجرا شمارش را بی‌ثبت به آغاز می‌برد', () => {
+    expect(js).toContain('document.addEventListener("visibilitychange"');
+    expect(js).toContain('if (document.hidden && session.state === "running")');
+    expect(js).toContain('resetToIdle();');
+  });
+});

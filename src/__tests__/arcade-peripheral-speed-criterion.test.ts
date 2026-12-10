@@ -66,3 +66,35 @@ describe('اتصال نگاه مرکز نشانهٔ پیرامون (peripheral-s
     expect(core.buildPayload(input)).toEqual(core.buildPayload(input));
   });
 });
+
+/* ---------- موج ۱.۲۷.۱۷۴ — F-B2/F-B3/F-B6: تب مخفی، رندر مرکز و یکای فارسی ----------
+   آزمود در تب مخفی با +۲۲۰ جریمه بسته می‌شد؛ رفع: لغو بی‌ثبت همان شمارهٔ آزمود با
+   محرک تازه هنگام بازگشت. یکای لاتین ms در رابط فارسی به «میلی‌ثانیه» رسید و
+   چیدمان به الگوی مرکز موج ۱۶۱ بازسازی شد. */
+describe('موج ۱۷۴ — تب مخفی، مرکز و یکای تصمیم دوگانه (F-B2/F-B3/F-B6)', () => {
+  test('پنهان‌شدن در شمارش/نمایش/پوشش/بازخورد: لغو بی‌ثبت و ازسرگیری هنگام بازگشت', () => {
+    expect(js).toContain('var resumePlan = null;');
+    expect(js).toContain('resumePlan = { kind: "countdown" };');
+    expect(js).toContain('resumePlan = { kind: "trial", index: session.trialIndex, fieldLevel: session.fieldLevel };');
+    expect(js).toContain('resumePlan = { kind: "advance" };');
+    expect(js).toContain('startStimulus(plan.index, plan.fieldLevel);');
+    expect(js).toContain('document.addEventListener("visibilitychange", onVisibilityChange);');
+    expect(js).toContain('paused: "مکث"');
+  });
+
+  test('یکای فارسی و چیدمان مرکز: صفر ms در رابط و اسکلت fixed بالا/پایین', () => {
+    expect(js).toContain('" میلی‌ثانیه"');
+    const html = readFileSync(join(ROOT, 'public/arcade/peripheral-speed-fa/index.html'), 'utf8');
+    expect(html).not.toMatch(/\d+ ms/);
+    expect(html).toContain('میلی‌ثانیه');
+    const css = readFileSync(join(ROOT, 'public/arcade/peripheral-speed-fa/style/peripheral-speed.css'), 'utf8');
+    expect(css).toMatch(/\.ps-top \{[\s\S]*?position: fixed;[\s\S]*?top: 0;/);
+    expect(css).toMatch(/\.ps-bottom \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/);
+    expect(css).toMatch(/\.ps-board \{[\s\S]*?margin: auto;/);
+    expect(css).toMatch(/\.wrap \{[\s\S]*?min-height: 100dvh;/);
+  });
+
+  test('قرارداد نتیجه دست‌نخورده: هیچ کلید تازه‌ای به پل اضافه نشد', () => {
+    expect(js).not.toContain('ps_cancel');
+  });
+});

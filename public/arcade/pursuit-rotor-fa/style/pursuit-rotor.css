@@ -1,3 +1,7 @@
+
+/* یادداشت موج ۱.۲۷.۱۷۴ (F-B1) — پنهان‌شدن برگه وسط دور، همان دور را بی‌ثبت رها می‌کند:
+   درصد همراهی ثبت نمی‌شود و با گرفتن دوبارهٔ نقطهٔ نورانی از نو آغاز می‌شود (الگوی ترمز ۱۶۹)؛
+   یادداشت در js نمی‌نشیند چون گیت «صفر کامنت» موج ۲ آن را منع می‌کند. */
 :root {
   --font: 'Vazirmatn', 'Vazirmatn Fallback', 'Segoe UI', Tahoma, sans-serif;
   --ink: var(--text);
@@ -33,10 +37,18 @@ body {
   user-select: none;
 }
 
+/* موج ۱.۲۷.۱۷۴ — رندر دقیقاً وسط صفحه (الگوی موج ۱۶۱ شولته): کانتینر flex در کل ارتفاع
+   viewport؛ در پردهٔ اجرا برچسب دور fixed بالا و راهنما fixed پایین تا بورد تنها عنصر
+   جریان و مرکز بورد == مرکز viewport باشد */
 .container {
   max-width: 640px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 12px 16px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .screen {
@@ -224,6 +236,25 @@ body {
   font-weight: 700;
 }
 
+#screen-play .round-label {
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 30;
+}
+
+#screen-play .board-hint {
+  position: fixed;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  padding: 0 16px;
+  margin: 0;
+  z-index: 30;
+}
+
 .round-label {
   margin: 0;
   font-size: 15px;
@@ -254,6 +285,11 @@ body {
   min-height: 1.6em;
   margin: 14px auto 0;
   max-width: 30em;
+}
+
+@media (max-height: 560px) {
+  #screen-play .board-hint { font-size: 13px; bottom: 6px; }
+  #screen-play .round-label { font-size: 13px; top: 6px; }
 }
 
 .panel-title {

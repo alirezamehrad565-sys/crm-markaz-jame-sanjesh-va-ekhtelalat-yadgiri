@@ -591,6 +591,30 @@
     }
   }
 
+  /* موج ۱.۲۷.۱۷۴ — پنهان‌شدن برگه در فاز دیدن/ردگیری، همان دور را بی‌ثبت رها می‌کند:
+       ماهی‌ها منجمد نمی‌مانند و دور با شمارش خودش از نو اجرا می‌شود (الگوی ترمز ۱۶۹) */
+  var resumeRoundPending = false;
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      if (session.phase === "watching" || session.phase === "tracking") {
+        clearTimers();
+        stopMovement();
+        stopProgress();
+        els.dimmer.classList.remove("is-on");
+        hideAnnounce(true);
+        session.phase = "paused";
+        resumeRoundPending = true;
+        setPhaseBadge(T.ready);
+      }
+      return;
+    }
+    if (resumeRoundPending && session.phase === "paused") {
+      resumeRoundPending = false;
+      startRound();
+    }
+  }
+
   function confirmSelection() {
     if (session.phase !== "selecting") { return; }
     session.phase = "completed";
@@ -744,6 +768,8 @@
     startRound();
   });
   els.stopBtn.addEventListener("click", backToIdle);
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
 
   setLevelBadge(T.round + " " + faNum(settings.startLevel));
   setPhaseBadge(T.ready);

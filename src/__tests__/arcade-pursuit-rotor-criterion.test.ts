@@ -252,3 +252,25 @@ describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون�
     expect(payload.age_years).toBe(6);
   });
 });
+
+/* ---------- موج ۱.۲۷.۱۷۴ — F-B1: تب مخفی دنبال‌رو ----------
+   باگ تأییدشدهٔ تیم ب: rAF در تب مخفی می‌خوابد ولی پایان دور با ساعت دیواری بود؛
+   پس از بازگشت، dt عظیم به ردیاب می‌ریخت و درصد همراهی به‌شدت کم‌برآورد می‌شد.
+   رفع (الگوی ترمز ۱۶۹): پنهان‌شدن وسط دور، همان دور را بی‌ثبت رها می‌کند و
+   وضعیت به ready همان شمارهٔ دور برمی‌گردد؛ startTime/lastFrameTime روی مسیر تازه. */
+describe('موج ۱۷۴ — تب مخفی دنبال‌رو (F-B1)', () => {
+  test('پنهان‌شدن در حال اجرا: دور جاری بی‌ثبت، tracker تازه، lastFrameTime صفر', () => {
+    expect(pursuitRotorJs).toContain('function onVisibilityChange()');
+    expect(pursuitRotorJs).toContain("if (!document.hidden || state !== 'running') { return; }");
+    expect(pursuitRotorJs).toContain("state = 'ready';");
+    expect(pursuitRotorJs).toContain('lastFrameTime = 0;');
+    expect(pursuitRotorJs).toContain('tracker = createTracker();');
+    expect(pursuitRotorJs).toContain('برای شروع دوبارهٔ این دور، نقطهٔ نورانی را با انگشت بگیر.');
+    expect(pursuitRotorJs).toContain("document.addEventListener('visibilitychange', onVisibilityChange);");
+  });
+
+  test('قرارداد نتیجه دست‌نخورده: هیچ سنجهٔ تازه‌ای به پل اضافه نشد', () => {
+    expect(pursuitRotorJs).not.toContain('pr_cancel');
+    expect(pursuitRotorJs).not.toContain('pr_pause');
+  });
+});

@@ -14,8 +14,6 @@
   var INTER_TRIAL_MS = 700;
   var RESUME_TRIAL_MS = 400;
   var WARN_AHEAD_MS = 700;
-  var SEED_BASE = 20260;
-
   var LEVEL_KEY = "alertness-fa-level";
   var BEST_KEY = "alertness-fa-best-rt";
   var AGE_KEY = "alertness-fa-age";
@@ -74,20 +72,15 @@
     return Math.min(progress.unlocked, ageCap());
   }
 
-  function makeRandom(seed) {
-    var s = seed >>> 0;
-    return function () {
-      s = (s * 1103515245 + 12345) & 0x7fffffff;
-      return s / 0x7fffffff;
-    };
+  function drawIsi(level) {
+    return Math.floor(level.isiMin + Math.random() * (level.isiMax - level.isiMin + 1));
   }
 
-  function isiPlan(level, levelIndex) {
-    var random = makeRandom(SEED_BASE + (levelIndex + 1) * 977);
+  function isiPlan(level) {
     var plan = [];
     var total = level.trials * level.rounds;
     for (var i = 0; i < total; i++) {
-      plan.push(Math.floor(level.isiMin + random() * (level.isiMax - level.isiMin + 1)));
+      plan.push(drawIsi(level));
     }
     return plan;
   }
@@ -200,7 +193,8 @@
     isiTimer: null,
     warnTimer: null,
     windowTimer: null,
-    nextTimer: null
+    nextTimer: null,
+    resumePending: false
   };
 
   function level() { return LEVELS[state.levelIndex]; }
@@ -294,9 +288,10 @@
   function startSession() {
     clearTimers();
     state.levelIndex = playLevelNum() - 1;
-    state.plan = isiPlan(level(), state.levelIndex);
+    state.plan = isiPlan(level());
     state.planIndex = 0;
     state.omissions = 0;
+    state.resumePending = false;
     stage.className = "stage scene--" + (state.levelIndex + 1);
     startRound(0);
   }
@@ -346,6 +341,7 @@
     if (state.phase === "waiting") {
       clearTimers();
       state.phase = "retry";
+      state.plan[state.planIndex] = drawIsi(level());
       setNote("هنوز روشن نشده بود؛ این چراغ دوباره روشن می‌شود");
       state.nextTimer = window.setTimeout(function () {
         setNote("");
@@ -369,6 +365,7 @@
     lamp.classList.remove("is-on");
     lampWarn(false);
     state.trial += 1;
+    if (state.planIndex < state.plan.length) { state.planIndex += 1; }
     if (state.trial < level().trials) {
       state.nextTimer = window.setTimeout(startTrial, INTER_TRIAL_MS);
     } else if (state.round + 1 < level().rounds) {
@@ -454,12 +451,19 @@
   }
 
   function onVisibilityChange() {
-    if (!document.hidden) { return; }
-    if (state.phase === "waiting" || state.phase === "lit" || state.phase === "retry") {
-      clearTimers();
-      state.phase = "pause";
-      lamp.classList.remove("is-on");
-      lampWarn(false);
+    if (document.hidden) {
+      if (state.phase === "waiting" || state.phase === "lit" || state.phase === "retry") {
+        clearTimers();
+        state.phase = "pause";
+        state.resumePending = true;
+        lamp.classList.remove("is-on");
+        lampWarn(false);
+        setNote("");
+      }
+      return;
+    }
+    if (state.resumePending && state.phase === "pause") {
+      state.resumePending = false;
       state.nextTimer = window.setTimeout(startTrial, RESUME_TRIAL_MS);
     }
   }
