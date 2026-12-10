@@ -624,6 +624,7 @@ export interface GamesService {
   /* موج ۱۹ — گزارش پیشرفت جلسه‌به‌جلسه و توصیه‌گر بر پایهٔ پرونده (فقط-خواندنی) */
   childProgressReport(childId: string, weeks?: number): Promise<import('./progress').ChildProgressReportPayload>;
   childRecommendations(childId: string): Promise<import('./recommender').ChildRecommendationPayload>;
+  childSessionEngine(childId: string, lastQueueRefs: string[]): Promise<import('./session-engine').SessionEngineDraft & { child_id: string; generated_at: string }>;
   revokeSessionGroup(sessionId: string, actor: AuthContext): Promise<{ ok: true; revoked: number }>;
   computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome>;
 }

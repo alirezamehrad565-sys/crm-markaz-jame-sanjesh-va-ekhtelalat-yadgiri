@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.180";
+var APP_VERSION = "1.28.0";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -25050,6 +25050,289 @@ function recommendGames(input2) {
 }
 __name(recommendGames, "recommendGames");
 
+// src/domain/games/session-engine.ts
+var SESSION_ENGINE_VERSION = "1.0.0";
+var SESSION_ENGINE_BUDGET_MINUTES = 15;
+var KIND_MINUTES = 5;
+var KIND_GROUP = {
+  scan: "attention",
+  stroop: "attention",
+  flanker: "attention",
+  nback: "memory",
+  corsi: "memory",
+  span: "memory",
+  simon: "memory",
+  numline: "numeric",
+  numcompare: "numeric",
+  mathfacts: "numeric"
+};
+var ATTENTION_ORDER = {
+  "vigilance-fa": 1,
+  "sd-gonogo-fa": 2,
+  scan: 2,
+  "sd-binding-fa": 2,
+  "sd-flanker-fa": 2,
+  "sd-radar-fa": 2,
+  stroop: 3,
+  "sd-msit-fa": 3,
+  flanker: 3,
+  "sd-pilot-fa": 4,
+  "sd-switch-fa": 4,
+  "sd-dualTask-fa": 5
+};
+var STAGE_REASON_FA = "\u067E\u06CC\u0648\u0633\u062A\u06AF\u06CC \u067E\u0644\u0647 \u2014 \u0627\u062F\u0627\u0645\u0647 \u0627\u0632 \u067E\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647";
+var FALLBACK_NOTE_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647\u0654 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
+var STAGE_ID_RE = /^s[1-6]$/;
+function ageFits2(ages, ageYears) {
+  if (!ages || ageYears === null || !Number.isFinite(ageYears)) return true;
+  return ageYears >= ages.min && ageYears <= ages.max;
+}
+__name(ageFits2, "ageFits");
+function kindOfPackageId(packageId) {
+  const kind = packageId.replace(/\d+$/, "");
+  return kind !== "" && KIND_GROUP[kind] ? kind : null;
+}
+__name(kindOfPackageId, "kindOfPackageId");
+function minutesOfRef(ref, type) {
+  if (type === "kind") return KIND_MINUTES;
+  return RECO_CATALOG.find((e) => e.ref === ref)?.minutes ?? 3;
+}
+__name(minutesOfRef, "minutesOfRef");
+function itemOf(slot, order2, c, reason) {
+  return {
+    slot,
+    order: order2,
+    type: c.type,
+    ref: c.ref,
+    stage_id: c.type === "kind" && c.stageHint && STAGE_ID_RE.test(c.stageHint) ? c.stageHint : null,
+    minutes: c.minutes,
+    reason_fa: reason
+  };
+}
+__name(itemOf, "itemOf");
+function fallbackDraft(input2, hints) {
+  const rows = Array.isArray(input2.arcadeRows) ? input2.arcadeRows : [];
+  const focusKeys = (Array.isArray(input2.focusKeys) ? input2.focusKeys : []).filter((k) => typeof k === "string" && k !== "");
+  const recipe = (BAND_RECIPE[input2.band ?? "all"] ?? BAND_RECIPE.all).map((r) => ({
+    slot: r.slot,
+    type: r.type === "kind" ? "kind" : "arcade",
+    ref: r.ref,
+    stage_id: r.type === "kind" && hints[r.ref] && STAGE_ID_RE.test(hints[r.ref]) ? hints[r.ref] : null
+  }));
+  const items = recipe.map((r, i) => ({
+    ...r,
+    order: i,
+    minutes: minutesOfRef(r.ref, r.type),
+    reason_fa: r.type === "kind" && r.stage_id ? `${FALLBACK_NOTE_FA} \xB7 ${STAGE_REASON_FA}` : FALLBACK_NOTE_FA
+  }));
+  return {
+    items,
+    total_minutes: items.reduce((a, it) => a + it.minutes, 0),
+    fallback_used: true,
+    inputs: {
+      focus_keys: focusKeys,
+      runs_count: rows.length,
+      distinct_games: new Set(rows.map((r) => r.game_slug)).size,
+      last_queue_count: (input2.lastQueueRefs ?? []).length,
+      stage_hint_count: Object.keys(hints).length
+    },
+    version: SESSION_ENGINE_VERSION,
+    disclaimer_fa: RECOMMENDER_DISCLAIMER_FA
+  };
+}
+__name(fallbackDraft, "fallbackDraft");
+function kindCandidatesOf(activeKinds, ctx, hints) {
+  const out = [];
+  for (let i = 0; i < activeKinds.length; i++) {
+    const { kind } = activeKinds[i];
+    const group = KIND_GROUP[kind] ?? "general";
+    let score = 2;
+    const focusTitle = ctx.focusTitlesByGroup.get(group) ?? null;
+    if (focusTitle) score += 2;
+    if (ctx.weakGroups.has(group)) score += 3;
+    if (ctx.neverTrainedGroups.has(group)) score += 2;
+    const stageHint = hints[kind] ?? null;
+    if (stageHint) score += 1;
+    out.push({
+      ref: kind,
+      group,
+      score,
+      lastTs: activeKinds[i].ts,
+      order: i,
+      focusTitle,
+      weaknessRuns: ctx.weakGroups.get(group) ?? null,
+      ownTrend: ctx.ownTrendWeakGroups.has(group),
+      recency: false,
+      prescription: true,
+      type: "kind",
+      minutes: KIND_MINUTES,
+      stageHint
+    });
+  }
+  return out;
+}
+__name(kindCandidatesOf, "kindCandidatesOf");
+function arcadeCandidatesOf(ctx, ageYears, exclude) {
+  const scored = scoreCatalog(ctx, ageYears).filter((c) => !exclude.has(c.ref));
+  return rankScored(scored).map((c) => ({
+    ...c,
+    type: "arcade",
+    minutes: minutesOfRef(c.ref, "arcade"),
+    stageHint: null
+  }));
+}
+__name(arcadeCandidatesOf, "arcadeCandidatesOf");
+function mergeCandidates(kinds, arcades) {
+  const all = [...kinds, ...arcades];
+  return all.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (Boolean(a.focusTitle) !== Boolean(b.focusTitle)) return a.focusTitle ? -1 : 1;
+    const ao = ATTENTION_ORDER[a.ref];
+    const bo = ATTENTION_ORDER[b.ref];
+    if (ao !== void 0 && bo !== void 0 && ao !== bo) return ao - bo;
+    if (ao !== void 0 && bo === void 0 && a.group === b.group) return -1;
+    if (bo !== void 0 && ao === void 0 && a.group === b.group) return 1;
+    const aTs = a.lastTs ?? Number.POSITIVE_INFINITY;
+    const bTs = b.lastTs ?? Number.POSITIVE_INFINITY;
+    if (aTs !== bTs) return aTs - bTs;
+    if (a.type !== b.type) return a.type === "kind" ? -1 : 1;
+    return a.order - b.order;
+  });
+}
+__name(mergeCandidates, "mergeCandidates");
+function pickWarmup(ageYears, exclude, ctx) {
+  const candidates = [
+    { ref: "alertness-fa", group: "attention", ages: { min: 4, max: 15 } },
+    { ref: "sd-reaction-fa", group: "speed", ages: null },
+    { ref: "sd-reflex-fa", group: "speed", ages: null }
+  ];
+  const focusTitle = /* @__PURE__ */ __name((g) => ctx.focusTitlesByGroup.get(g) ?? null, "focusTitle");
+  for (const c of candidates) {
+    if (!ageFits2(c.ages, ageYears)) continue;
+    if (exclude.has(c.ref)) continue;
+    return {
+      ref: c.ref,
+      group: c.group,
+      score: 0,
+      lastTs: ctx.slugLastTs.get(c.ref) ?? null,
+      order: 0,
+      focusTitle: focusTitle(c.group),
+      weaknessRuns: ctx.weakGroups.get(c.group) ?? null,
+      ownTrend: false,
+      recency: false,
+      prescription: false,
+      type: "arcade",
+      minutes: minutesOfRef(c.ref, "arcade"),
+      stageHint: null
+    };
+  }
+  return null;
+}
+__name(pickWarmup, "pickWarmup");
+function warmupReasonOf(c) {
+  if (c.focusTitle) return `\u06AF\u0631\u0645\u200C\u06A9\u0631\u062F\u0646 \u2014 \u0647\u062F\u0641 \u067E\u0631\u0648\u0646\u062F\u0647: ${c.focusTitle}`;
+  return "\u06AF\u0631\u0645\u200C\u06A9\u0631\u062F\u0646 \u2014 \u0622\u0645\u0627\u062F\u0647\u200C\u0633\u0627\u0632\u06CC \u0647\u0648\u0634\u06CC\u0627\u0631\u06CC \u0628\u0627 \u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0648\u062A\u0627\u0647";
+}
+__name(warmupReasonOf, "warmupReasonOf");
+function closingReasonOf() {
+  return "\u062E\u0627\u062A\u0645\u0647\u200C\u06A9\u0646\u0646\u062F\u0647 \u2014 \u062D\u0633 \u0645\u0648\u0641\u0642\u06CC\u062A \u0628\u0627 \u0641\u0639\u0627\u0644\u06CC\u062A \u06A9\u0648\u062A\u0627\u0647 \u062F\u06CC\u062F\u0627\u0631\u06CC\u200C\u062D\u0631\u06A9\u062A\u06CC";
+}
+__name(closingReasonOf, "closingReasonOf");
+function composeSession(input2) {
+  const rows = (Array.isArray(input2.arcadeRows) ? input2.arcadeRows : []).filter((r) => r && typeof r.game_slug === "string");
+  const focusKeys = (Array.isArray(input2.focusKeys) ? input2.focusKeys : []).filter((k) => typeof k === "string" && k !== "");
+  const ageYears = typeof input2.ageYears === "number" && Number.isFinite(input2.ageYears) ? input2.ageYears : null;
+  const budget = typeof input2.budgetMinutes === "number" && Number.isFinite(input2.budgetMinutes) && input2.budgetMinutes >= 6 ? Math.round(input2.budgetMinutes) : SESSION_ENGINE_BUDGET_MINUTES;
+  const hints = {};
+  for (const [k, v] of Object.entries(input2.kindStageHints ?? {})) {
+    if (typeof k === "string" && typeof v === "string" && STAGE_ID_RE.test(v)) hints[k] = v;
+  }
+  const lastQueue = new Set((Array.isArray(input2.lastQueueRefs) ? input2.lastQueueRefs : []).filter((r) => typeof r === "string" && r !== ""));
+  if (rows.length === 0 && focusKeys.length === 0) return fallbackDraft({ ...input2, band: input2.band }, hints);
+  const sortedFacts = [...factsOf(rows)].sort((a, b) => a.ts - b.ts);
+  const ctx = runContextOf(sortedFacts, focusTitlesOf(focusKeys));
+  for (const ref of lastQueue) if (!ctx.freshExcluded.has(ref)) ctx.freshExcluded.add(ref);
+  const activeKinds = [];
+  for (const p of Array.isArray(input2.prescriptions) ? input2.prescriptions : []) {
+    if (!p || typeof p.ref !== "string" || p.status !== "active") continue;
+    const kind = kindOfPackageId(p.ref);
+    if (kind && !activeKinds.some((k) => k.kind === kind)) {
+      const ts = sortedFacts.length > 0 ? sortedFacts[sortedFacts.length - 1].ts : null;
+      activeKinds.push({ kind, ts });
+    }
+  }
+  const exclude = /* @__PURE__ */ new Set();
+  const picked = [];
+  let usedMinutes = 0;
+  const fits = /* @__PURE__ */ __name((minutes) => usedMinutes + minutes <= budget, "fits");
+  const warmup = pickWarmup(ageYears, ctx.freshExcluded, ctx);
+  if (warmup && fits(warmup.minutes)) {
+    picked.push(itemOf("warmup", 0, warmup, warmupReasonOf(warmup)));
+    exclude.add(warmup.ref);
+    usedMinutes += warmup.minutes;
+  }
+  const merged = mergeCandidates(
+    kindCandidatesOf(activeKinds, ctx, hints),
+    arcadeCandidatesOf(ctx, ageYears, ctx.freshExcluded)
+  );
+  const pickedGroups = /* @__PURE__ */ new Set();
+  for (const c of merged) {
+    if (picked.filter((p) => p.slot === "main").length >= 2) break;
+    if (exclude.has(c.ref) || pickedGroups.has(c.group) || !fits(c.minutes)) continue;
+    const reason = reasonOf(c);
+    picked.push(itemOf("main", picked.length, c, reason + (c.type === "kind" && c.stageHint ? ` \xB7 ${STAGE_REASON_FA}` : "")));
+    pickedGroups.add(c.group);
+    exclude.add(c.ref);
+    usedMinutes += c.minutes;
+  }
+  const closingCandidates = [
+    { ref: "pursuit-rotor-fa", group: "visualmotor", ages: { min: 5, max: 12 } },
+    { ref: "sd-path-fa", group: "executive", ages: null },
+    { ref: "sd-tapSeq-fa", group: "visualmotor", ages: null }
+  ];
+  for (const c of closingCandidates) {
+    if (picked.some((p) => p.slot === "closing")) break;
+    if (!ageFits2(c.ages, ageYears)) continue;
+    if (exclude.has(c.ref) || ctx.freshExcluded.has(c.ref)) continue;
+    const minutes = minutesOfRef(c.ref, "arcade");
+    if (!fits(minutes)) continue;
+    const cc = {
+      ref: c.ref,
+      group: c.group,
+      score: 0,
+      lastTs: ctx.slugLastTs.get(c.ref) ?? null,
+      order: 0,
+      focusTitle: ctx.focusTitlesByGroup.get(c.group) ?? null,
+      weaknessRuns: ctx.weakGroups.get(c.group) ?? null,
+      ownTrend: false,
+      recency: false,
+      prescription: false,
+      type: "arcade",
+      minutes,
+      stageHint: null
+    };
+    picked.push(itemOf("closing", picked.length, cc, closingReasonOf()));
+    exclude.add(c.ref);
+    usedMinutes += minutes;
+  }
+  const items = picked.map((p, i) => ({ ...p, order: i }));
+  return {
+    items,
+    total_minutes: items.reduce((a, it) => a + it.minutes, 0),
+    fallback_used: false,
+    inputs: {
+      focus_keys: focusKeys,
+      runs_count: rows.length,
+      distinct_games: new Set(rows.map((r) => r.game_slug)).size,
+      last_queue_count: lastQueue.size,
+      stage_hint_count: Object.keys(hints).length
+    },
+    version: SESSION_ENGINE_VERSION,
+    disclaimer_fa: RECOMMENDER_DISCLAIMER_FA
+  };
+}
+__name(composeSession, "composeSession");
+
 // src/domain/games/registry.ts
 var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "numcompare", "mathfacts"];
 function gameKindOf(v) {
@@ -30793,6 +31076,48 @@ function createGamesService(deps) {
     return { child_id: clean, generated_at: isoOf(now()), ...set2 };
   }
   __name(childRecommendations, "childRecommendations");
+  async function childSessionEngine(childId, lastQueueRefs) {
+    const clean = typeof childId === "string" ? childId.trim() : "";
+    if (clean === "" || clean.length > 64) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+    const child = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    const age = await childAgeOf(clean);
+    const focusRows = await db.query(
+      `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
+      [clean]
+    );
+    const rows = await arcadeRowsOfChild(clean);
+    const rxRows = await db.query(
+      `SELECT package_id, status FROM game_prescriptions WHERE child_id = ?`,
+      [clean]
+    );
+    const kindStageHints = {};
+    try {
+      const band = bandForAge(age).band;
+      const activeKinds = [...new Set(
+        rxRows.filter((r) => r.status === "active").map((r) => kindOfPackageId(r.package_id)).filter((k) => k !== null)
+      )];
+      for (const kind of activeKinds) {
+        const history = await stageFindingRowsOfChild(clean, kind, isoOf(now()));
+        const finding = stageFindingOfKind(kind, band, history);
+        if (Number.isInteger(finding.proposal_index) && finding.proposal_index >= 1 && finding.proposal_index <= 6) {
+          kindStageHints[kind] = `s${finding.proposal_index}`;
+        }
+      }
+    } catch {
+    }
+    const draft = composeSession({
+      ageYears: age,
+      band: recBandOfAge(age),
+      focusKeys: focusRows.map((r) => r.focus_key),
+      arcadeRows: rows,
+      prescriptions: rxRows.map((r) => ({ ref: r.package_id, status: r.status })),
+      lastQueueRefs,
+      kindStageHints
+    });
+    return { child_id: clean, generated_at: isoOf(now()), ...draft };
+  }
+  __name(childSessionEngine, "childSessionEngine");
   async function computeSessionSummary(input2, actor) {
     const ids = Array.isArray(input2.sessionIds) ? input2.sessionIds.map((x) => String(x).trim()).filter((x) => x !== "") : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F6 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
@@ -30935,7 +31260,8 @@ function createGamesService(deps) {
     arcadeResultsOfChild,
     arcadeResultsOfChildReport,
     childProgressReport,
-    childRecommendations
+    childRecommendations,
+    childSessionEngine
   };
 }
 __name(createGamesService, "createGamesService");
@@ -32573,6 +32899,18 @@ function registerGamesRoutes(app, service) {
   });
   app.get("/api/games/children/:childId/recommendations", requireRole("manager", "therapist"), async (c) => {
     const data = await insights.childRecommendations(c.req.param("childId"));
+    return c.json({ data }, 200, { "Cache-Control": "no-store" });
+  });
+  app.post("/api/games/children/:childId/session-engine", requireRole("manager", "therapist"), async (c) => {
+    let body = void 0;
+    try {
+      body = await c.req.json();
+    } catch {
+      body = void 0;
+    }
+    const rawRefs = (body && typeof body === "object" && !Array.isArray(body) && body.last_queue_refs) ?? [];
+    const refs = Array.isArray(rawRefs) ? rawRefs.filter((r) => typeof r === "string" && r.trim() !== "" && r.trim().length <= 64).slice(0, 6) : [];
+    const data = await insights.childSessionEngine(c.req.param("childId"), refs);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
 }

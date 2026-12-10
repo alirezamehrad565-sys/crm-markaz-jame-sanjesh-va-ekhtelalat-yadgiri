@@ -8,6 +8,7 @@ import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import { SESSION_ARCADE_GAMES } from './types';
 import { buildProgressReport, type ChildProgressReportPayload, type ProgressRow } from './progress';
 import { recommendGames, type ChildRecommendationPayload } from './recommender';
+import { composeSession, kindOfPackageId, type SessionEngineDraft } from './session-engine';
 import {
   computeMetricValue,
   decideValidity,
@@ -2405,6 +2406,55 @@ export function createGamesService(deps: GamesDeps): GamesService {
     return { child_id: clean, generated_at: isoOf(now()), ...set };
   }
 
+  /* موتور جلسهٔ درمانی — ترکیب‌گر RehaCom‌گونه: همان دادهٔ توصیه‌گر + چرخش ماژول نسبت به
+     جلسهٔ پیشِ گزارش‌شدهٔ کلاینت و پیوستگی پلهٔ ثبت‌شدهٔ R8-BL برای kindهای تجویز فعال.
+     صفر نوشتن؛ صفر اسکیما — فقط خواندن و ترکیب. تشخیص نهایی با درمانگر است. */
+  async function childSessionEngine(childId: string, lastQueueRefs: string[]): Promise<SessionEngineDraft & { child_id: string; generated_at: string }> {
+    const clean = typeof childId === 'string' ? childId.trim() : '';
+    if (clean === '' || clean.length > 64) throw new ValidationError('شناسهٔ دانش‌آموز نامعتبر است');
+    const child = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [clean]);
+    if (!child) throw new NotFoundError('کودک');
+    const age = await childAgeOf(clean);
+    const focusRows = await db.query<{ focus_key: string }>(
+      `SELECT focus_key FROM student_focus_links WHERE student_id = ?`,
+      [clean]
+    );
+    const rows = await arcadeRowsOfChild(clean);
+    const rxRows = await db.query<{ package_id: string; status: string }>(
+      `SELECT package_id, status FROM game_prescriptions WHERE child_id = ?`,
+      [clean]
+    );
+    // پیوستگی پله (R8-BL): پلهٔ پیشنهاد تمرین بعدی برای هر kind تجویز فعال — همان موتور کاهش خودکار پس از دو مردود.
+    const kindStageHints: Record<string, string> = {};
+    try {
+      const band = bandForAge(age).band;
+      const activeKinds = [...new Set(
+        rxRows.filter((r) => r.status === 'active')
+          .map((r) => kindOfPackageId(r.package_id))
+          .filter((k): k is NonNullable<ReturnType<typeof kindOfPackageId>> => k !== null)
+      )];
+      for (const kind of activeKinds) {
+        const history = await stageFindingRowsOfChild(clean, kind, isoOf(now()));
+        const finding = stageFindingOfKind(kind, band, history);
+        if (Number.isInteger(finding.proposal_index) && finding.proposal_index >= 1 && finding.proposal_index <= 6) {
+          kindStageHints[kind] = `s${finding.proposal_index}`;
+        }
+      }
+    } catch {
+      /* پیوستگی پله بهای حالت خطا نیست — موتور بدون سرنخ پله هم پیش‌نویس می‌چیند. */
+    }
+    const draft = composeSession({
+      ageYears: age,
+      band: recBandOfAge(age),
+      focusKeys: focusRows.map((r) => r.focus_key),
+      arcadeRows: rows,
+      prescriptions: rxRows.map((r) => ({ ref: r.package_id, status: r.status })),
+      lastQueueRefs,
+      kindStageHints
+    });
+    return { child_id: clean, generated_at: isoOf(now()), ...draft };
+  }
+
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
     const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
     if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۶ جلسه در یک خلاصه مجاز نیست');
@@ -2526,6 +2576,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     getState, start, nextItem, submitAttempt, finish, parentGate, confirm,
     createSessionGroup, sessionGroupResults, revokeSessionGroup, computeSessionSummary, arcadeResultReport,
     arcadeResultsOfChild, arcadeResultsOfChildReport,
-    childProgressReport, childRecommendations
+    childProgressReport, childRecommendations, childSessionEngine
   };
 }

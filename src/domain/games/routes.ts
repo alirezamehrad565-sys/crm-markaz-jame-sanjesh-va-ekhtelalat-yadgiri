@@ -485,6 +485,23 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     const data = await insights.childRecommendations(c.req.param('childId'));
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
+
+  /* موتور جلسهٔ درمانی — پیش‌نویس ترکیب جلسه با چرخش ماژول و پیوستگی پله.
+     بدنهٔ اختیاری: last_queue_refs (حداکثر ۶ شناسهٔ جلسهٔ پیش از حافظهٔ کلاینت). صفر نوشتن در DB. */
+  app.post('/api/games/children/:childId/session-engine', requireRole('manager', 'therapist'), async (c) => {
+    let body: unknown = undefined;
+    try {
+      body = await c.req.json<unknown>();
+    } catch {
+      body = undefined;
+    }
+    const rawRefs = (body && typeof body === 'object' && !Array.isArray(body) && (body as { last_queue_refs?: unknown }).last_queue_refs) ?? [];
+    const refs = Array.isArray(rawRefs)
+      ? rawRefs.filter((r): r is string => typeof r === 'string' && r.trim() !== '' && r.trim().length <= 64).slice(0, 6)
+      : [];
+    const data = await insights.childSessionEngine(c.req.param('childId'), refs);
+    return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
+  });
 }
 
 export function registerGamesPublicRoutes(app: AppHono, service: GamesService): void {

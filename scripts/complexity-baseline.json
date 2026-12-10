@@ -1,19 +1,19 @@
 {
-  "files": 475,
-  "totalLoc": 117018,
-  "fnCount": 3238,
+  "files": 481,
+  "totalLoc": 119689,
+  "fnCount": 3378,
   "fnLen": {
     "p50": 7,
-    "p90": 47,
-    "p99": 298,
-    "max": 2075
+    "p90": 44,
+    "p99": 295,
+    "max": 2309
   },
   "fnsOver80": 172,
   "fnsOver150": 86,
   "filesOver600": 51,
   "maxFileLoc": 2452,
-  "topFilesSum": 22086,
+  "topFilesSum": 22755,
   "dupRatio": 0.0276,
-  "elFiles": 75,
-  "htmlFiles": 12
+  "elFiles": 76,
+  "htmlFiles": 13
 }

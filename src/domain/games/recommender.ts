@@ -338,7 +338,7 @@ export interface RecommendationInput {
   prescriptions: Array<{ ref: string; status: string }>;
 }
 
-interface RunFacts {
+export interface RunFacts {
   slug: string;
   group: string;
   ts: number;
@@ -387,7 +387,7 @@ function ageFits(ages: { min: number; max: number } | null, ageYears: number | n
   return ageYears >= ages.min && ageYears <= ages.max;
 }
 
-interface Scored {
+export interface Scored {
   ref: string;
   group: string;
   score: number;
@@ -400,7 +400,7 @@ interface Scored {
   prescription: boolean;
 }
 
-function reasonOf(item: Scored): string {
+export function reasonOf(item: Scored): string {
   if (item.focusTitle) return `هدف پرونده: ${item.focusTitle}`;
   if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
     const title = GROUP_TITLES_FA[item.group] ?? item.group;
@@ -411,7 +411,7 @@ function reasonOf(item: Scored): string {
   return BAND_FALLBACK_REASON_FA;
 }
 
-interface RunContext {
+export interface RunContext {
   focusTitlesByGroup: Map<string, string>;
   slugRuns: Map<string, number>;
   slugLastTs: Map<string, number>;
@@ -423,7 +423,7 @@ interface RunContext {
   activeRx: Set<string>;
 }
 
-function factsOf(rows: ProgressRow[]): RunFacts[] {
+export function factsOf(rows: ProgressRow[]): RunFacts[] {
   return rows.map((r) => {
     const pk = primaryMetricOf(r.game_slug);
     const metrics = metricsOf(r);
@@ -445,7 +445,7 @@ function factsOf(rows: ProgressRow[]): RunFacts[] {
   });
 }
 
-function focusTitlesOf(focusKeys: string[]): Map<string, string> {
+export function focusTitlesOf(focusKeys: string[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const key of focusKeys) {
     const g = FOCUS_GROUP_MAP[key];
@@ -533,7 +533,7 @@ function weaknessVerdictOf(
 }
 
 /** آمار گروهی از اجراهای مرتب زمانی: ضعف، گروه‌های بی‌سابقه، دیرهنگام‌ترین حوزه، تازگی هر اسلاگ. */
-function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, string>): RunContext {
+export function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, string>): RunContext {
   const { groupStats, slugRuns, slugLastTs, metricRuns } = collectRunStats(sortedFacts);
   const { weakGroups, ownTrendWeakGroups } = weaknessVerdictOf(groupStats, metricRuns);
   // گروه‌های هرگز تمرین‌نشده فقط وقتی سابقهٔ اجرا هست +۲ می‌گیرند (در بی‌داده، نیاز حوزه‌ای حاکم است).
@@ -565,7 +565,7 @@ function runContextOf(sortedFacts: RunFacts[], focusTitlesByGroup: Map<string, s
   };
 }
 
-function scoreCatalog(ctx: RunContext, ageYears: number | null): Scored[] {
+export function scoreCatalog(ctx: RunContext, ageYears: number | null): Scored[] {
   const scored: Scored[] = [];
   const childLayout = isChildLayoutAge(ageYears);
   for (let i = 0; i < RECO_CATALOG.length; i++) {
@@ -599,7 +599,7 @@ function scoreCatalog(ctx: RunContext, ageYears: number | null): Scored[] {
 }
 
 /** رتبه‌بندی: امتیاز نزولی؛ هم‌امتیاز = کمترین تازگی مطلق (هرگز-اجرا اول، بعد کهنه‌ترین)؛ بعد ترتیب کاتالوگ. */
-function rankScored(scored: Scored[]): Scored[] {
+export function rankScored(scored: Scored[]): Scored[] {
   return [...scored].sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     const aTs = a.lastTs ?? Number.NEGATIVE_INFINITY;

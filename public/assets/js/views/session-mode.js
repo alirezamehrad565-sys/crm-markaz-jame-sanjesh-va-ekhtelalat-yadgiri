@@ -117,6 +117,11 @@ const SESS_CSS = `
 .gmk-sess__validate--hint { color: var(--text-2); font-weight: 400; }
 .gmk-sess__suggestrow { margin-top: var(--sp-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
 .gmk-sess__bandcap { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }
+.gmk-sess__reason-row { margin: 0 0 var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
+.gmk-sess__reason-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gmk-sess__reason-slot { font-size: var(--fs-xs); font-weight: 700; color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); border-radius: var(--radius-full); padding: 2px 10px; }
+.gmk-sess__reason-text { margin: var(--sp-1) 0 0; color: var(--text-2); font-size: var(--fs-sm); }
+.gmk-sess__reason-cap { margin: 0 0 var(--sp-3); color: var(--text-2); font-size: var(--fs-sm); }
 .gmk-sess__bandchip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
 .gmk-sess__bandchip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
 .gmk-sess__bandchip .ico { color: var(--text-3); }
@@ -1091,12 +1096,85 @@ function openBandChooser() {
 }
 
 function openSuggestFlow() {
+  if (state.childId) {
+    runEngineSuggest();
+    return;
+  }
   const resolved = resolveSuggestBand();
   if (!resolved) {
     openBandChooser();
     return;
   }
   runSuggestWith(resolved.band);
+}
+
+function runEngineSuggest() {
+  const apply = () => {
+    applyEngineSuggest().catch(() => {
+      toast('موتور جلسه در دسترس نبود — پیشنهاد باندی به کار افتاد.', 'warning');
+      const resolved = resolveSuggestBand();
+      if (resolved) applySuggest(resolved.band);
+    });
+  };
+  if (allItems().length > 0) {
+    confirmModal({
+      title: 'پیشنهاد خودکار جلسه',
+      message: 'اسلات‌های فعلی با ترکیب موتور جلسه جایگزین می‌شود.',
+      confirmLabel: 'ادامه'
+    }).then((ok) => {
+      if (ok) apply();
+    });
+    return;
+  }
+  apply();
+}
+
+async function applyEngineSuggest() {
+  const last = lastQueueOfChild(state.childId);
+  const res = await api.post(`/api/games/children/${state.childId}/session-engine`, {
+    last_queue_refs: (last ?? []).map((it) => String(it.ref ?? '')).filter(Boolean).slice(0, 6)
+  });
+  const draft = res?.data;
+  if (!draft || !Array.isArray(draft.items) || !draft.items.length) throw new Error('پیش‌نویس خالی بود');
+  const acts = activitiesOf(state.catalog);
+  const byKey = new Map(acts.map((a) => [`${a.type}:${a.ref}`, a]));
+  for (const key of SLOT_ORDER) state.slots[key] = [];
+  const reasons = [];
+  const taken = new Set();
+  for (const it of draft.items) {
+    const act = it.type === 'kind'
+      ? acts.find((a) => a.type === 'pkg' && a.status === 'published' && a.kinds.includes(it.ref) && !taken.has(a))
+      : byKey.get(`arcade:${it.ref}`);
+    if (!act) continue;
+    taken.add(act);
+    const copy = { ...act };
+    if (it.type === 'kind' && typeof it.stage_id === 'string' && /^s[1-6]$/.test(it.stage_id)) copy.stage_id = it.stage_id;
+    (state.slots[it.slot] ?? state.slots.main).push(copy);
+    reasons.push({ slot: it.slot, title: act.title, reason: it.reason_fa, stage: copy.stage_id ?? null });
+  }
+  if (!allItems().length) throw new Error('هیچ فعالیتی از پیش‌نویس در کاتالوگ نشست');
+  renderSlots(host);
+  const cap = draft.fallback_used ? ' — حالت بی‌داده: دستور باندی' : '';
+  toast(`موتور جلسه: ${fa(allItems().length)} فعالیت، حدود ${fa(draft.total_minutes)} دقیقه${cap}.`, 'success');
+  openEngineReasons(reasons, draft);
+}
+
+function openEngineReasons(reasons, draft) {
+  const rows = reasons.map((r) => el('div', { class: 'gmk-sess__reason-row' },
+    el('div', { class: 'gmk-sess__reason-head' },
+      el('span', { class: 'gmk-sess__reason-slot' }, SLOT_LABELS[r.slot] ?? r.slot),
+      el('strong', {}, r.title),
+      r.stage ? el('span', { class: 'badge badge--accent' }, `پلهٔ ${fa(Number(r.stage.slice(1)))}`) : null
+    ),
+    el('p', { class: 'gmk-sess__reason-text' }, r.reason)
+  ));
+  openModal({
+    title: 'چرا این پیشنهاد؟',
+    body: el('div', {},
+      el('p', { class: 'gmk-sess__reason-cap' }, `ترکیب موتور جلسه (نسخهٔ ${fa(draft.version)}) — تشخیص نهایی با درمانگر است.`),
+      rows.length ? rows : el('p', { class: 'muted' }, 'دلیل ثبت نشد.')
+    )
+  });
 }
 
 function runSuggestWith(band) {
