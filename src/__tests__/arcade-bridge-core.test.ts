@@ -71,6 +71,16 @@ const payloadOf = (over: Record<string, unknown> = {}): Record<string, unknown> 
   ...over
 });
 
+/* موج ۱۷۷ — برچسب بافت صفر-ورودی پل: سندباکس بدون matchMedia و ontouchstart → mouse؛
+   ساعت اجرا از Date واقعی نود می‌آید (همیشه ۰..۲۳) */
+const expectCtxStamps = (metrics: Record<string, unknown>, prefix = 'ctx_'): void => {
+  expect(metrics[`${prefix}device`]).toBe('mouse');
+  const hour = metrics[`${prefix}hour_local`];
+  expect(typeof hour).toBe('number');
+  expect(hour as number).toBeGreaterThanOrEqual(0);
+  expect(hour as number).toBeLessThanOrEqual(23);
+};
+
 const makeSandbox = (options: SandboxOptions): Sandbox => {
   const listeners: ListenerRecord[] = [];
   const fetchCalls: FetchCall[] = [];
@@ -243,7 +253,10 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
     expect(body.duration_ms).toBe(4000);
     expect(body.end_state).toBe('completed');
     expect(body.game_slug).toBe('stop-signal-fa');
-    expect(body.metrics).toEqual({ stars: 2, passed: 1 });
+    const metrics = body.metrics as Record<string, unknown>;
+    expectCtxStamps(metrics);
+    expect(metrics.stars).toBe(2);
+    expect(metrics.passed).toBe(1);
   });
 
   test('سقف duration_ms روی ۳٬۶۰۰٬۰۰۰ میلی‌ثانیه بسته می‌شود', async () => {
@@ -313,7 +326,8 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
     expect(body.duration_ms).toBe(5000);
     expect(body.game_slug).toBe('stop-signal-fa');
     expect(body.score_raw).toBe(null);
-    expect(body.metrics).toEqual({});
+    /* موج ۱۷۷ — بدنهٔ ناتمام تازه هم مُهر بافت می‌گیرد */
+    expectCtxStamps(body.metrics as Record<string, unknown>);
   });
 
   test('latch بدون sendBeacon با fetch keepalive می‌فرستد؛ پس از report موفق یا بدون begin هیچ ارسالی نیست', async () => {
@@ -427,7 +441,10 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
     expect(body.end_state).toBe('completed');
     expect(body.schema_version).toBe(1);
     expect(body.game_slug).toBe('stop-signal-fa');
-    expect(body.metrics).toEqual({ stars: 2, passed: 1 });
+    const queuedMetrics = body.metrics as Record<string, unknown>;
+    expectCtxStamps(queuedMetrics);
+    expect(queuedMetrics.stars).toBe(2);
+    expect(queuedMetrics.passed).toBe(1);
 
     /* بدون صف معلق (بافت ناامن بدون crypto.subtle — صف‌سازی هم نمی‌شود)،
        رفتار پیشین پابرجاست: بیکان همان برچسب رهاشده */
@@ -452,5 +469,38 @@ describe('پل arcade-bridge — قرارداد بند ۱ سند طراحی', ()
       if (globalDesc) { Object.defineProperty(globalThis, 'crypto', globalDesc); }
     }
     expect(idleBody.end_state).toBe('abandoned');
+  });
+
+  test('موج ۱۷۷ — برچسب بافت روی اسلاگ sd با پیشوند sd_ctx_ می‌نشیند و کلید بی‌پیشوند نمی‌سازد', async () => {
+    const sandbox = makeSandbox({
+      search: `?bridge=${TOKEN}&ai=0`,
+      fetchImpl: async () => OK
+    });
+    sandbox.api.begin();
+    const result = await sandbox.api.report(payloadOf({
+      game_slug: 'sd-span-fa',
+      metrics: { sd_detail: '۸ از ۱۰ درست', sd_level: 7 }
+    }));
+    expect(result).toEqual({ sent: true, queued: false });
+    expect(sandbox.fetchCalls).toHaveLength(1);
+    const body = JSON.parse(sandbox.fetchCalls[0].init.body as string) as Record<string, unknown>;
+    const metrics = body.metrics as Record<string, unknown>;
+    expectCtxStamps(metrics, 'sd_ctx_');
+    expect(metrics.sd_detail).toBe('۸ از ۱۰ درست');
+    expect(metrics.sd_level).toBe(7);
+    expect(metrics.ctx_device).toBeUndefined();
+    expect(metrics.ctx_hour_local).toBeUndefined();
+  });
+
+  test('موج ۱۷۷ — پیلود بدون metrics یا با metrics نامعتبر، گزارش را نمی‌شکند و بافت روی metrics تازه می‌نشیند', async () => {
+    const sandbox = makeSandbox({
+      search: `?bridge=${TOKEN}&ai=0`,
+      fetchImpl: async () => OK
+    });
+    sandbox.api.begin();
+    const result = await sandbox.api.report(payloadOf({ metrics: 'nope' as unknown as Record<string, unknown> }));
+    expect(result).toEqual({ sent: true, queued: false });
+    const body = JSON.parse(sandbox.fetchCalls[0].init.body as string) as Record<string, unknown>;
+    expectCtxStamps(body.metrics as Record<string, unknown>);
   });
 });

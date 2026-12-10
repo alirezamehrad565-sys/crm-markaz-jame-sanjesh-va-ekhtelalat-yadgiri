@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.176";
+var APP_VERSION = "1.27.177";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -31120,7 +31120,15 @@ var ArcadeResultMetricsSchema = external_exports.object({
   c10_mode: external_exports.number().int().min(1).max(2),
   // باشگاه ذهن (موج ۱.۲۷.۱۳۷) — سنجهٔ عمومی مشترک ۴۰ تمرین: خلاصهٔ فارسی + سطح
   sd_detail: external_exports.string().min(1).max(160),
-  sd_level: external_exports.number().int().min(1).max(16)
+  sd_level: external_exports.number().int().min(1).max(16),
+  // موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شدهٔ سند بازبینی دور ۸؛ فقط-افزودنی، صفر مایگریشن):
+  // نسخهٔ پروتکل تزریق + شرط تفسیر پنجرهٔ آرام + برچسب بافت صفر-ورودیِ پل (دستگاه/ساعت اجرا)
+  sd_relaxed: external_exports.boolean(),
+  sd_protocol_version: external_exports.number().int().min(1).max(99),
+  ctx_device: external_exports.enum(["touch", "mouse"]),
+  ctx_hour_local: external_exports.number().int().min(0).max(23),
+  sd_ctx_device: external_exports.enum(["touch", "mouse"]),
+  sd_ctx_hour_local: external_exports.number().int().min(0).max(23)
 });
 var AlertnessCompletedMetricKeys = [
   "srt_median_ms",

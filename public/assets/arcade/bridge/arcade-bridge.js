@@ -201,6 +201,33 @@
     return duration;
   }
 
+  function deviceKind() {
+    try {
+      if (typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse)').matches) { return 'touch'; }
+      if ('ontouchstart' in win) { return 'touch'; }
+    } catch (err) {}
+    return 'mouse';
+  }
+
+  function localHour() {
+    try {
+      var hour = new Date().getHours();
+      if (typeof hour === 'number' && isFinite(hour) && hour >= 0 && hour <= 23) { return hour; }
+    } catch (err) {}
+    return null;
+  }
+
+  function stampContext(body) {
+    try {
+      if (!body || typeof body !== 'object') { return; }
+      if (!body.metrics || typeof body.metrics !== 'object' || Object.prototype.toString.call(body.metrics) === '[object Array]') { body.metrics = {}; }
+      var prefix = /^sd-/.test(String(body.game_slug || '')) ? 'sd_ctx_' : 'ctx_';
+      body.metrics[prefix + 'device'] = deviceKind();
+      var hour = localHour();
+      if (hour !== null) { body.metrics[prefix + 'hour_local'] = hour; }
+    } catch (err) {}
+  }
+
   function clonePayload(payload) {
     try {
       if (payload === null || typeof payload !== 'object' || Object.prototype.toString.call(payload) === '[object Array]') { return null; }
@@ -352,6 +379,7 @@
     }
     body.end_state = 'abandoned';
     body.duration_ms = measureDuration();
+    stampContext(body);
     return body;
   }
 
@@ -400,6 +428,7 @@
         var body = clonePayload(payload);
         if (body === null || !token) { finish(false, false); return; }
         body.duration_ms = measureDuration();
+        stampContext(body);
         if (lastPayload === null) { lastPayload = clonePayload(payload); }
         var json = null;
         try { json = JSON.stringify(body); } catch (err2) { json = null; }

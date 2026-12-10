@@ -66,6 +66,26 @@ describe('sd-fa-results.buildPayload', () => {
     expect((p!.metrics as Record<string, unknown>).sd_detail).toHaveLength(160);
     expect(p!.level_index).toBeNull(); // 99 بیرون سقف 16 → نال، نه کلمپ
   });
+
+  test('موج ۱۷۷ — سن از بافت پل در age_years می‌نشیند؛ بیرون باند ۳..۱۵ امن افت می‌کند', () => {
+    expect(buildPayload({ ex: 'span', score: 7, detail: 'x', age: 8 })!.age_years).toBe(8);
+    expect(buildPayload({ ex: 'span', score: 7, detail: 'x', age: '9' })!.age_years).toBe(9);
+    expect(buildPayload({ ex: 'span', score: 7, detail: 'x', age: 2 })!.age_years).toBeNull();
+    expect(buildPayload({ ex: 'span', score: 7, detail: 'x', age: 16 })!.age_years).toBeNull();
+    expect(buildPayload({ ex: 'span', score: 7, detail: 'x', age: 'نامعلوم' })!.age_years).toBeNull();
+    expect(buildPayload({ ex: 'span', score: 7, detail: 'x' })!.age_years).toBeNull();
+  });
+
+  test('موج ۱۷۷ — sd_protocol_version همیشه ۱ است و sd_relaxed فقط با ورودی بولی ثبت می‌شود', () => {
+    const withRelaxed = buildPayload({ ex: 'dots', score: 5, detail: 'x', relaxed: false })!;
+    expect((withRelaxed.metrics as Record<string, unknown>).sd_protocol_version).toBe(1);
+    expect((withRelaxed.metrics as Record<string, unknown>).sd_relaxed).toBe(false);
+    const withRelaxedTrue = buildPayload({ ex: 'dots', score: 5, detail: 'x', relaxed: true })!;
+    expect((withRelaxedTrue.metrics as Record<string, unknown>).sd_relaxed).toBe(true);
+    const withoutRelaxed = buildPayload({ ex: 'dots', score: 5, detail: 'x' })!;
+    expect((withoutRelaxed.metrics as Record<string, unknown>).sd_protocol_version).toBe(1);
+    expect((withoutRelaxed.metrics as Record<string, unknown>).sd_relaxed).toBeUndefined();
+  });
 });
 
 describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
@@ -138,6 +158,39 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
       duration_ms: 10_000, metrics: { sd_detail: 'x'.repeat(161) }
     });
     expect(res.success).toBe(false);
+  });
+
+  test('موج ۱۷۷ — کلیدهای نسخه و بافت در شاخهٔ sd زنده می‌مانند', () => {
+    const res = parse({
+      ...BASE, game_slug: 'sd-span-fa', level_index: 3, score_raw: 9, duration_ms: 50_000,
+      metrics: {
+        sd_detail: 'جزئیات', sd_level: 3, sd_protocol_version: 1, sd_relaxed: true,
+        sd_ctx_device: 'touch', sd_ctx_hour_local: 18
+      }
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.metrics).toEqual({
+        sd_detail: 'جزئیات', sd_level: 3, sd_protocol_version: 1, sd_relaxed: true,
+        sd_ctx_device: 'touch', sd_ctx_hour_local: 18
+      });
+    }
+  });
+
+  test('موج ۱۷۷ — برچسب بافت در بازی خودی هم زنده می‌ماند (ctx_* در هیچ فهرست حذف نیست)', () => {
+    const res = parse({
+      ...BASE, game_slug: 'alertness-fa', level_index: 1, score_raw: 2, duration_ms: 30_000,
+      metrics: {
+        stars: 2, passed: 1, srt_median_ms: 900, srt_fastest_ms: 500,
+        srt_omissions: 0, srt_trials: 10, srt_omission_rate: 0,
+        ctx_device: 'touch', ctx_hour_local: 9
+      }
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.metrics.ctx_device).toBe('touch');
+      expect(res.data.metrics.ctx_hour_local).toBe(9);
+    }
   });
 });
 

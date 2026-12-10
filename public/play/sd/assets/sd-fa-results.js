@@ -7,6 +7,11 @@
   - سطح تمرین از levels[ex] پروفایل (بلافاصله پس از run ثبت می‌شود؛ گزارش ۶۰۰ms تعویق می‌خورد تا هر دو ذخیره برسند).
   - buildPayload خالص و صادره برای آزمون — همان الگوی هفت‌بازی موج ۱.۲۷.۱۳۳.
   قراردادها: src/domain/games/arcade-schema.ts (شاخهٔ sd-) و docs/games/SD-RESULTS-BRIDGE.fa.md
+  موج ۱.۲۷.۱۷۷ — «ثبت نسخه و بافت» (W1 ساده‌شدهٔ سند بازبینی دور ۸، تصمیم D4):
+  - age_years از بافت پل (کلید sd-fa-child-age با TTL ۲۴ ساعت؛ همان منبع پین بخش ۵ sd-fa-ui.js) پر می‌شود؛
+    بیرون باند اسکیمای ۳..۱۵ امن افت می‌کند (نال) — صفر تغییر در اپ وندور.
+  - sd_protocol_version=1 (پین‌مپ + سیاست حالت آرام اجباری + پین حساب سریع) و sd_relaxed
+    (شرط تفسیر پنجرهٔ آرام ×۱٫۴) به سنجه‌ها می‌آیند.
 */
 (function () {
   'use strict';
@@ -17,6 +22,9 @@
   var MAX_DETAIL = 160;
   var POLL_MS = 800;
   var SETTLE_MS = 600;
+  /* بافت سن پل — همان کلید و TTL بخش ۵ sd-fa-ui.js؛ اینجا فقط خوانده می‌شود */
+  var CHILD_AGE_KEY = 'sd-fa-child-age';
+  var CHILD_AGE_TTL_MS = 24 * 60 * 60 * 1000;
 
   function clampInt(v, min, max) {
     if (typeof v !== 'number' || !isFinite(v)) return null;
@@ -34,15 +42,18 @@
     var detail = typeof data.detail === 'string' ? data.detail.trim().slice(0, MAX_DETAIL) : '';
     if (score === null || detail === '') return null;
     var level = clampInt(Number(data.level), 1, MAX_LEVEL);
-    var metrics = { sd_detail: detail };
+    var metrics = { sd_detail: detail, sd_protocol_version: 1 };
     if (level !== null) metrics.sd_level = level;
+    /* sd_relaxed فقط با ورودی بولی ثبت می‌شود؛ نبودِ پروفایل یعنی حذف کلید نه مقدار ساختگی */
+    if (data.relaxed === true || data.relaxed === false) metrics.sd_relaxed = data.relaxed;
     return {
       schema_version: 1,
       game_slug: 'sd-' + ex + '-fa',
       level_index: level,
       end_state: 'completed',
       score_raw: score,
-      age_years: null,
+      /* موج ۱.۲۷.۱۷۷ — سن از بافت پل؛ بیرون باند ۳..۱۵ اسکیما امن افت می‌کند (نال) */
+      age_years: clampInt(Number(data.age), 3, 15),
       /* پل خودش duration_ms را با ساعت begin() بازنویسی می‌کند؛ صفر یعنی «نامعلوم» */
       duration_ms: 0,
       metrics: metrics
@@ -107,6 +118,30 @@
     return runs.length + ':' + String(last.date) + ':' + String(last.score) + ':' + String(last.detail).slice(0, 40);
   }
 
+  /* موج ۱.۲۷.۱۷۷ — بافت سن پل (همان منبع پین بخش ۵ sd-fa-ui.js): کلید خودمان با مُهر زمانی؛
+     نبودِ سن یا کهنگیِ مُهر یعنی null — خط پایه بی‌سن صادقانه «بی‌سن» می‌ماند */
+  function childAgeContext() {
+    try {
+      var raw = localStorage.getItem(CHILD_AGE_KEY);
+      if (!raw) return null;
+      var rec = JSON.parse(raw);
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return null;
+      if (!Number.isInteger(rec.age) || rec.age < 1) return null;
+      if (typeof rec.at !== 'number' || !isFinite(rec.at) || (Date.now() - rec.at) > CHILD_AGE_TTL_MS) return null;
+      return rec.age;
+    } catch (e) { return null; }
+  }
+
+  /* موج ۱.۲۷.۱۷۷ — حالت آرام ثبت‌شدهٔ پروفایل وندور (شرط تفسیر پنجرهٔ ×۱٫۴):
+     از موج ۱۷۶ بوت روی true می‌نویسد؛ اگر درمانگر/والد در تنظیمات خود وندور خاموشش کند،
+     نتیجهٔ همان نشست با sd_relaxed=false ثبت می‌شود — نه در گزارش بی‌مهر */
+  function relaxedOf(profile) {
+    try {
+      var st = profile && profile.settings;
+      return !!(st && typeof st === 'object' && !Array.isArray(st) && st.relaxed === true);
+    } catch (e) { return false; }
+  }
+
   var baseline = signatureOf(readProfile());
   var reported = {};
   var settleTimer = null;
@@ -125,7 +160,14 @@
     var sig = signatureOf(profile);
     if (sig === null || sig === baseline || reported[sig]) return;
     var level = clampInt(Number(profile.levels && profile.levels[currentEx]), 1, MAX_LEVEL);
-    var payload = buildPayload({ ex: currentEx, score: last.score, detail: last.detail, level: level });
+    var payload = buildPayload({
+      ex: currentEx,
+      score: last.score,
+      detail: last.detail,
+      level: level,
+      age: childAgeContext(),
+      relaxed: relaxedOf(profile)
+    });
     if (!payload) return;
     reported[sig] = true;
     try { bridge.report(payload); } catch (e) { /* گزارش نتیجه هرگز بازی را نمی‌شکند */ }
