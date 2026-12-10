@@ -276,7 +276,7 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect((badLevel.body as { error: string }).error).toBe('VALIDATION_ERROR');
   });
 
-  it('upsert دوم همان گروه+بازی همان ردیف را به‌روزرسانی می‌کند: آخرین‌نویس برنده با id ثابت', async () => {
+  it('نخستین run کامل نشست (۱.۲۷.۱۷۸): گزارش کامل دوم پذیرفته می‌شود ولی ردیفِ کاملِ نخست منجمد می‌ماند — رونویسی خط پایه با run تمرینی/بررسی بسته شد', async () => {
     const res = await anon.post(`/api/arcade/${token0}/results`, trailPayload(
       { duration_ms: 301234, score_raw: 3 },
       { stars: 3, passed: 1, tr_wrong_taps: 1 }
@@ -284,21 +284,23 @@ describe('پل نتیجهٔ arcade سمت سرور: صدور توکن، گزار
     expect(res.status).toBe(200);
     const second = dataOf<ArcadeResultData>(res);
     expect(second.id).toBe(firstRowId);
-    expect(second.duration_ms).toBe(301234);
+    expect(second.end_state).toBe('completed');
+    expect(second.duration_ms).toBe(150000);
     expect(second.score_raw).toBe(3);
     const metrics = JSON.parse(second.metrics_json);
-    expect(metrics.stars).toBe(3);
-    expect(metrics.tr_wrong_taps).toBe(1);
+    expect(metrics.stars).toBe(2);
+    expect(metrics.tr_wrong_taps).toBe(2);
+    expect(second.updated_at).toBe(firstUpdatedAt);
     const rows = A.sql
       .prepare(`SELECT * FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
       .all(group1.session_id, 'trail-fa') as unknown as ArcadeResultData[];
     expect(rows.length).toBe(1);
-    expect(rows[0].updated_at >= firstUpdatedAt).toBe(true);
+    expect(rows[0].updated_at).toBe(firstUpdatedAt);
     const withQueue = await mgr.get(`/api/games/session-links/${group1.session_id}/results${queueParam([
       { ref: 'trail-fa', slot: 'warmup', order: 0, type: 'arcade' },
       { ref: 'pursuit-rotor-fa', slot: 'closing', order: 1, type: 'arcade' }
     ])}`);
-    expect(dataOf<ResultsBody>(withQueue).items[0].result?.duration_ms).toBe(301234);
+    expect(dataOf<ResultsBody>(withQueue).items[0].result?.duration_ms).toBe(150000);
   });
 
   it('ابطال گروه توکن‌های arcade همان گروه را باطل می‌کند و POST بعدی خطای ۴۰۹ می‌دهد', async () => {
@@ -707,25 +709,30 @@ for (const suite of FIVE_GAME_SUITES) {
       expect(ownRows.n).toBe(0);
     });
 
-    it('upsert آخرین‌نویس‌برنده: دو POST پشت‌سرهم یک ردیف می‌سازند و نسخهٔ دوم پیروز است', async () => {
+    it('نخستین run کامل نشست (۱.۲۷.۱۷۸): کامل پس از abandoned ارتقا می‌نویسد و کاملِ دوم منجمد می‌ماند — id ثابت', async () => {
       const { token, session_id } = await issueGameToken();
+      const abandonedRes = await anon.post(`/api/arcade/${token}/results`, suite.payload({ end_state: 'abandoned', level_index: null, score_raw: null, metrics: {} }));
+      expect(abandonedRes.status).toBe(200);
+      expect(dataOf<ArcadeResultData>(abandonedRes).end_state).toBe('abandoned');
       const firstRes = await anon.post(`/api/arcade/${token}/results`, suite.payload());
       expect(firstRes.status).toBe(200);
       const firstRow = A.sql
         .prepare(`SELECT id, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
         .get(session_id, suite.slug) as { id: string; updated_at: string };
+      expect(dataOf<ArcadeResultData>(firstRes).end_state).toBe('completed');
       const secondRes = await anon.post(`/api/arcade/${token}/results`, suite.payload({ duration_ms: 345678, score_raw: suite.scoreCap - 1 }));
       expect(secondRes.status).toBe(200);
       const second = dataOf<ArcadeResultData>(secondRes);
       expect(second.id).toBe(dataOf<ArcadeResultData>(firstRes).id);
-      expect(second.duration_ms).toBe(345678);
-      expect(second.score_raw).toBe(suite.scoreCap - 1);
+      expect(second.end_state).toBe('completed');
+      expect(second.duration_ms).toBe(suite.payload().duration_ms);
+      expect(second.score_raw).toBe(suite.payload().score_raw);
       const secondRow = A.sql
         .prepare(`SELECT id, metrics_json, updated_at FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
         .get(session_id, suite.slug) as { id: string; metrics_json: string; updated_at: string };
       expect(secondRow.id).toBe(firstRow.id);
       expect(JSON.parse(secondRow.metrics_json)).toEqual(suite.payload().metrics);
-      expect(secondRow.updated_at >= firstRow.updated_at).toBe(true);
+      expect(secondRow.updated_at).toBe(firstRow.updated_at);
       const rows = A.sql
         .prepare(`SELECT COUNT(*) AS n FROM arcade_results WHERE group_id = ? AND game_slug = ?`)
         .get(session_id, suite.slug) as { n: number };

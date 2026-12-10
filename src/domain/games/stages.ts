@@ -306,6 +306,57 @@ export function cappedStageIndexOf(kind: GameKind, band: AgeBandId, unlockedInde
   return Math.min(Math.max(Math.round(unlockedIndex), 1), cap);
 }
 
+/* موج ۱.۲۷.۱۷۸ — زنجیرهٔ سه‌نشستی R8-BL (D1 مرحلهٔ اول سند بازبینی دور ۸):
+   پله‌یابی در training با «سقف مردود=۲» و کاهش خودکار، و «پلهٔ ثابتِ رکورد» برای سنجش در assessment.
+   رکورد پله‌یابی از تاریخچهٔ جلسات مرحله‌دار مشتق می‌شود — بدون تغییر اسکیما.
+   proposal_index: پلهٔ تمرین بعدی — مرزیِ پیشرفت، و اگر دو مردودِ پیاپیِ معتبر روی همان پله دیده شود یک پله پایین‌تر (کف ۱).
+   fixed_index: پلهٔ ثابتِ رکورد — پلهٔ آخرین پاسِ معتبر؛ ارزیابی روی همین پله سنجیده می‌شود، نه روی مرزیِ آزموده‌نشده.
+   fail_streak: شمار مردودهای پیاپیِ معتبرِ جدیدترین جلسات روی پلهٔ آخرین بازی (هر پاس یا جلسهٔ پلهٔ دیگر زنجیره را می‌شکند).
+   downgraded: فعال‌شدن سقف مردود در همین نوبت — کاهش خودکار رخ داده است. */
+export interface StageFinding {
+  proposal_index: number;
+  fixed_index: number | null;
+  fail_streak: number;
+  downgraded: boolean;
+}
+
+export function stageFindingOfKind(kind: GameKind, band: AgeBandId, history: StageHistoryRow[]): StageFinding {
+  const progress = stageProgressOfKind(kind, history);
+  const frontier = cappedStageIndexOf(kind, band, progress.unlocked_index);
+  const ordered: Array<{ index: number; passed: boolean }> = [];
+  for (let i = history.length - 1; i >= 0; i--) {
+    const row = history[i];
+    if (!row || row.validity !== 'valid' || !row.stage_id) continue;
+    const stage = stageById('7-12', row.stage_id, kind);
+    if (!stage) continue;
+    const outcome = stageOutcomeFor(kind, {
+      pct: {
+        correct_go: row.correct_go_pct,
+        correct_nogo: row.correct_nogo_pct,
+        accuracy: row.accuracy ?? null
+      },
+      nback: { match_pct: row.nback_match_pct ?? null }
+    });
+    ordered.push({ index: stage.index, passed: outcome.passed });
+  }
+  const last = ordered[0] ?? null;
+  let failStreak = 0;
+  if (last) {
+    for (const r of ordered) {
+      if (r.index !== last.index || r.passed) break;
+      failStreak += 1;
+    }
+  }
+  const downgraded = last !== null && failStreak >= 2 && last.index > 1;
+  let proposal = downgraded ? (last as { index: number }).index - 1 : frontier;
+  while (proposal > 1 && stageByIndex(band, proposal, kind) === null) proposal -= 1;
+  let fixed: number | null = null;
+  for (const r of ordered) {
+    if (r.passed) { fixed = r.index; break; }
+  }
+  return { proposal_index: proposal, fixed_index: fixed, fail_streak: failStreak, downgraded };
+}
+
 
 export interface StageVisualStim {
   shape: string;

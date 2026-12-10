@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.177";
+var APP_VERSION = "1.27.178";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -27101,10 +27101,6 @@ function stageProgressOfKind(kind, history) {
   return { unlocked_index: unlocked, best, stars_total: starsTotal };
 }
 __name(stageProgressOfKind, "stageProgressOfKind");
-function currentStageOf(progress, band, kind = "gonogo") {
-  return stageByIndex(band, cappedStageIndexOf(kind, band, progress.unlocked_index), kind);
-}
-__name(currentStageOf, "currentStageOf");
 function bandCapOf(kind, band) {
   const caps = GAME_KINDS[kind].levers.band_caps;
   const cap = caps ? caps[band] : null;
@@ -27117,6 +27113,46 @@ function cappedStageIndexOf(kind, band, unlockedIndex) {
   return Math.min(Math.max(Math.round(unlockedIndex), 1), cap);
 }
 __name(cappedStageIndexOf, "cappedStageIndexOf");
+function stageFindingOfKind(kind, band, history) {
+  const progress = stageProgressOfKind(kind, history);
+  const frontier = cappedStageIndexOf(kind, band, progress.unlocked_index);
+  const ordered = [];
+  for (let i = history.length - 1; i >= 0; i--) {
+    const row = history[i];
+    if (!row || row.validity !== "valid" || !row.stage_id) continue;
+    const stage = stageById("7-12", row.stage_id, kind);
+    if (!stage) continue;
+    const outcome = stageOutcomeFor(kind, {
+      pct: {
+        correct_go: row.correct_go_pct,
+        correct_nogo: row.correct_nogo_pct,
+        accuracy: row.accuracy ?? null
+      },
+      nback: { match_pct: row.nback_match_pct ?? null }
+    });
+    ordered.push({ index: stage.index, passed: outcome.passed });
+  }
+  const last = ordered[0] ?? null;
+  let failStreak = 0;
+  if (last) {
+    for (const r of ordered) {
+      if (r.index !== last.index || r.passed) break;
+      failStreak += 1;
+    }
+  }
+  const downgraded = last !== null && failStreak >= 2 && last.index > 1;
+  let proposal = downgraded ? last.index - 1 : frontier;
+  while (proposal > 1 && stageByIndex(band, proposal, kind) === null) proposal -= 1;
+  let fixed = null;
+  for (const r of ordered) {
+    if (r.passed) {
+      fixed = r.index;
+      break;
+    }
+  }
+  return { proposal_index: proposal, fixed_index: fixed, fail_streak: failStreak, downgraded };
+}
+__name(stageFindingOfKind, "stageFindingOfKind");
 var STAGE_VISUALS = {
   s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
   s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
@@ -29393,6 +29429,10 @@ function createGamesService(deps) {
         snap = { ...snap, params: { ...snap.params, response_window_go_ms: w } };
       }
     }
+    if (state === "child_active" && mode === "assessment" && res.pkg.body.stages_enabled !== false) {
+      const calStage = await assessmentCalibrationOf(res);
+      if (calStage) snap = { ...snap, params: applyStageOverrides(snap.params, calStage) };
+    }
     let stageResult = void 0;
     if (state === "child_done" && mode === "training" && res.session?.stage_id && res.pkg.body.stages_enabled !== false) {
       const sum = parseJson(res.session.summary_json, null);
@@ -29540,39 +29580,91 @@ function createGamesService(deps) {
     }
   }
   __name(latestAdaptiveDecisionOf, "latestAdaptiveDecisionOf");
+  function stageHistoryRowOf(r) {
+    const sum = parseJson(r.summary_json, null);
+    return {
+      stage_id: r.stage_id,
+      validity: r.validity,
+      correct_go_pct: sum?.pct?.correct_go ?? null,
+      correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
+      accuracy: sum?.pct?.accuracy ?? null,
+      numline_error_pct: sum?.numline?.mean_error_pct ?? null,
+      nback_match_pct: sum?.nback?.match_pct ?? null
+    };
+  }
+  __name(stageHistoryRowOf, "stageHistoryRowOf");
   async function stageHistoryOf(prescriptionId) {
     try {
       const rows = await db.query(
         `SELECT s.stage_id, s.validity, s.summary_json
          FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
-         WHERE m.prescription_id = ? AND s.stage_id IS NOT NULL
+         WHERE m.prescription_id = ? AND s.stage_id IS NOT NULL AND s.summary_json IS NOT NULL
          ORDER BY s.created_at ASC`,
         [prescriptionId]
       );
-      return rows.map((r) => {
-        const sum = parseJson(r.summary_json, null);
-        return {
-          stage_id: r.stage_id,
-          validity: r.validity,
-          correct_go_pct: sum?.pct?.correct_go ?? null,
-          correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
-          accuracy: sum?.pct?.accuracy ?? null,
-          numline_error_pct: sum?.numline?.mean_error_pct ?? null,
-          nback_match_pct: sum?.nback?.match_pct ?? null
-        };
-      });
+      return rows.map(stageHistoryRowOf);
     } catch {
       return [];
     }
   }
   __name(stageHistoryOf, "stageHistoryOf");
+  async function stageFindingRowsOfChild(childId, kind, beforeIso) {
+    try {
+      const rows = await db.query(
+        `SELECT s.stage_id, s.validity, s.summary_json, m.mission_ref, p.package_id, p.package_version
+         FROM game_sessions s
+         JOIN game_missions m ON m.id = s.mission_id
+         JOIN game_prescriptions p ON p.id = m.prescription_id
+         WHERE p.child_id = ? AND s.stage_id IS NOT NULL AND s.summary_json IS NOT NULL AND s.created_at <= ?
+         ORDER BY s.created_at ASC`,
+        [childId, beforeIso]
+      );
+      if (rows.length === 0) return [];
+      const pkgRows = await db.query(
+        `SELECT DISTINCT pk.id AS package_id, pk.version, pk.body_json
+         FROM game_packages pk
+         JOIN game_prescriptions p ON p.package_id = pk.id AND p.package_version = pk.version
+         WHERE p.child_id = ?`,
+        [childId]
+      );
+      const gameOfRef = /* @__PURE__ */ new Map();
+      for (const pk of pkgRows) {
+        const body = parseJson(pk.body_json, null);
+        for (const m of body?.missions ?? []) {
+          if (m && typeof m.id === "string") gameOfRef.set(`${pk.package_id}|${pk.version}|${m.id}`, String(m.game ?? ""));
+        }
+      }
+      return rows.filter((r) => gameKindOf(gameOfRef.get(`${r.package_id}|${r.package_version}|${r.mission_ref}`) ?? "") === kind).map(stageHistoryRowOf);
+    } catch {
+      return [];
+    }
+  }
+  __name(stageFindingRowsOfChild, "stageFindingRowsOfChild");
+  async function assessmentCalibrationOf(res) {
+    try {
+      if (res.pkg.body.stages_enabled === false) return null;
+      const session = res.session;
+      if (!session) return null;
+      const cut = session.started_at ?? isoOf(now());
+      const kind = gameKindOf(missionConfigOf(res).game);
+      const band = bandForAge(await childAgeOf(res.rx.child_id)).band;
+      const finding = stageFindingOfKind(kind, band, await stageFindingRowsOfChild(res.rx.child_id, kind, cut));
+      if (finding.fixed_index === null) return null;
+      return stageByIndex(band, finding.fixed_index, kind);
+    } catch {
+      return null;
+    }
+  }
+  __name(assessmentCalibrationOf, "assessmentCalibrationOf");
   async function stageContextOf(prescriptionId, childAge, body, kind = "gonogo") {
     if (body.stages_enabled === false) return null;
     const band = bandForAge(childAge).band;
-    const progress = stageProgressOfKind(kind, await stageHistoryOf(prescriptionId));
-    const stage = currentStageOf(progress, band, kind);
+    const history = await stageHistoryOf(prescriptionId);
+    const progress = stageProgressOfKind(kind, history);
+    const finding = stageFindingOfKind(kind, band, history);
+    const stage = stageByIndex(band, finding.proposal_index, kind);
     if (!stage) return null;
-    return { progress, stage };
+    return { progress, stage, finding };
   }
   __name(stageContextOf, "stageContextOf");
   function normalizeGroupId(raw2) {
@@ -29926,6 +30018,22 @@ function createGamesService(deps) {
           rules_version: STAGE_RULES_VERSION
         }
       };
+    }
+    if (sessionMode === "assessment" && res.pkg.body.stages_enabled !== false) {
+      const calStage = await assessmentCalibrationOf(res);
+      if (calStage) {
+        summaryBody = {
+          ...summaryBody,
+          calibration: {
+            stage_id: calStage.id,
+            stage_index: calStage.index,
+            title_fa: calStage.title_fa,
+            goal_fa: calStage.goal_fa,
+            rules_version: STAGE_RULES_VERSION,
+            source: "R8-BL"
+          }
+        };
+      }
     }
     await db.execute(
       `UPDATE game_sessions SET state = 'child_done', validity = ?, ended_at = ?, last_activity_at = ?, metrics_json = ?, summary_json = ?, quality_json = ? WHERE id = ?`,
@@ -30563,7 +30671,8 @@ function createGamesService(deps) {
        ON CONFLICT(group_id, game_slug) DO UPDATE SET
          end_state=excluded.end_state, duration_ms=excluded.duration_ms, score_raw=excluded.score_raw,
          age_years=excluded.age_years, metrics_json=excluded.metrics_json, metrics_version=excluded.metrics_version,
-         activity_index=excluded.activity_index, updated_at=excluded.updated_at`,
+         activity_index=excluded.activity_index, updated_at=excluded.updated_at
+       WHERE arcade_results.end_state <> 'completed'`,
       [
         id,
         bridge.group_id,

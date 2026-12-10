@@ -32,6 +32,7 @@ import {
   itemInStageFor,
   stageById,
   stageByIndex,
+  stageFindingOfKind,
   stageOutcomeFor,
   stageProgressOfKind,
   stageStimViewOf,
@@ -41,6 +42,7 @@ import {
   STAGE_TOTAL,
   type GameKind,
   type StageDef,
+  type StageFinding,
   type StageHistoryRow,
   type StageProgress
 } from './stages';
@@ -1014,6 +1016,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
         snap = { ...snap, params: { ...snap.params, response_window_go_ms: w } };
       }
     }
+    /* موج ۱.۲۷.۱۷۸ — زنجیرهٔ R8-BL: ارزیابی روی پلهٔ ثابتِ رکورد پله‌یابی سنجیده می‌شود.
+       فقط پارامترهای پروتکل هم‌تراز می‌شود؛ پله نه در state می‌آید، نه در صفحه (C1 دست‌نخورده). */
+    if (state === 'child_active' && mode === 'assessment' && res.pkg.body.stages_enabled !== false) {
+      const calStage = await assessmentCalibrationOf(res);
+      if (calStage) snap = { ...snap, params: applyStageOverrides(snap.params, calStage) };
+    }
     let stageResult: PublicStateView['playStageResult'] = undefined;
     if (state === 'child_done' && mode === 'training' && res.session?.stage_id && res.pkg.body.stages_enabled !== false) {
       const sum = parseJson<{ stage?: { id?: string; index?: number; title_fa?: string; passed?: boolean; stars?: number } } | null>(res.session.summary_json, null);
@@ -1153,29 +1161,88 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
   }
 
+  function stageHistoryRowOf(r: { stage_id: string | null; validity: string; summary_json: string | null }): StageHistoryRow {
+    const sum = parseJson<{ pct?: { correct_go?: number | null; correct_nogo?: number | null; accuracy?: number | null }; numline?: { mean_error_pct?: number | null }; nback?: { match_pct?: number | null } | null } | null>(r.summary_json, null);
+    return {
+      stage_id: r.stage_id,
+      validity: r.validity,
+      correct_go_pct: sum?.pct?.correct_go ?? null,
+      correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
+      accuracy: sum?.pct?.accuracy ?? null,
+      numline_error_pct: sum?.numline?.mean_error_pct ?? null,
+      nback_match_pct: sum?.nback?.match_pct ?? null
+    };
+  }
+
   async function stageHistoryOf(prescriptionId: string): Promise<StageHistoryRow[]> {
     try {
       const rows = await db.query<{ stage_id: string | null; validity: string; summary_json: string | null }>(
         `SELECT s.stage_id, s.validity, s.summary_json
          FROM game_sessions s JOIN game_missions m ON m.id = s.mission_id
-         WHERE m.prescription_id = ? AND s.stage_id IS NOT NULL
+         WHERE m.prescription_id = ? AND s.stage_id IS NOT NULL AND s.summary_json IS NOT NULL
          ORDER BY s.created_at ASC`,
         [prescriptionId]
       );
-      return rows.map((r) => {
-        const sum = parseJson<{ pct?: { correct_go?: number | null; correct_nogo?: number | null; accuracy?: number | null }; numline?: { mean_error_pct?: number | null }; nback?: { match_pct?: number | null } | null } | null>(r.summary_json, null);
-        return {
-          stage_id: r.stage_id,
-          validity: r.validity,
-          correct_go_pct: sum?.pct?.correct_go ?? null,
-          correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
-          accuracy: sum?.pct?.accuracy ?? null,
-          numline_error_pct: sum?.numline?.mean_error_pct ?? null,
-          nback_match_pct: sum?.nback?.match_pct ?? null
-        };
-      });
+      return rows.map(stageHistoryRowOf);
     } catch {
       return [];
+    }
+  }
+
+  /* موج ۱.۲۷.۱۷۸ — رکورد پله‌یابی به‌کودک (نه به‌نسخهٔ تجویز) برای زنجیرهٔ R8-BL:
+     سنجش ارزیابی باید روی پلهٔ ثابتِ ثبت‌شدهٔ تمرین بنشیند و تاریخچهٔ تمرین می‌تواند در نسخهٔ تجویزی دیگر باشد.
+     برش زمانی started_at جلسهٔ ارزیابی: قرارداد «پلهٔ ثابت» از لحظهٔ آغاز سنجش قفل می‌شود و در طول نشست جابه‌جا نمی‌شود.
+     نوع بازی در ستون جدول نیست — از مأموریت‌های بدنهٔ بستهٔ هر تجویز خوانده می‌شود تا فقط هم‌نوع‌ها وارد رکورد شوند. */
+  async function stageFindingRowsOfChild(childId: string, kind: GameKind, beforeIso: string): Promise<StageHistoryRow[]> {
+    try {
+      const rows = await db.query<{ stage_id: string | null; validity: string; summary_json: string | null; mission_ref: string; package_id: string; package_version: string }>(
+        `SELECT s.stage_id, s.validity, s.summary_json, m.mission_ref, p.package_id, p.package_version
+         FROM game_sessions s
+         JOIN game_missions m ON m.id = s.mission_id
+         JOIN game_prescriptions p ON p.id = m.prescription_id
+         WHERE p.child_id = ? AND s.stage_id IS NOT NULL AND s.summary_json IS NOT NULL AND s.created_at <= ?
+         ORDER BY s.created_at ASC`,
+        [childId, beforeIso]
+      );
+      if (rows.length === 0) return [];
+      const pkgRows = await db.query<{ package_id: string; version: string; body_json: string }>(
+        `SELECT DISTINCT pk.id AS package_id, pk.version, pk.body_json
+         FROM game_packages pk
+         JOIN game_prescriptions p ON p.package_id = pk.id AND p.package_version = pk.version
+         WHERE p.child_id = ?`,
+        [childId]
+      );
+      const gameOfRef = new Map<string, string>();
+      for (const pk of pkgRows) {
+        const body = parseJson<{ missions?: Array<{ id?: string; game?: string }> } | null>(pk.body_json, null);
+        for (const m of body?.missions ?? []) {
+          if (m && typeof m.id === 'string') gameOfRef.set(`${pk.package_id}|${pk.version}|${m.id}`, String(m.game ?? ''));
+        }
+      }
+      return rows
+        .filter((r) => gameKindOf(gameOfRef.get(`${r.package_id}|${r.package_version}|${r.mission_ref}`) ?? '') === kind)
+        .map(stageHistoryRowOf);
+    } catch {
+      return [];
+    }
+  }
+
+  /* موج ۱.۲۷.۱۷۸ — کالیبراسیون ارزیابی روی پلهٔ ثابتِ رکورد پله‌یابی (R8-BL).
+     پله هرگز به ارزیابی نمایش داده نمی‌شود (C1 پابرجا) — فقط پارامترهای پروتکل هم‌تراز پلهٔ ثابت می‌شود
+     و برچسب آن در summary_json پایان می‌نشیند تا خط پایهٔ پله‌محور بالاخره رکورد پله داشته باشد. */
+  async function assessmentCalibrationOf(res: ResolvedLink): Promise<StageDef | null> {
+    try {
+      if (res.pkg.body.stages_enabled === false) return null;
+      const session = res.session;
+      if (!session) return null;
+      const cut = session.started_at ?? isoOf(now());
+      const kind = gameKindOf(missionConfigOf(res).game);
+      const band = bandForAge(await childAgeOf(res.rx.child_id)).band;
+      const finding = stageFindingOfKind(kind, band, await stageFindingRowsOfChild(res.rx.child_id, kind, cut));
+      if (finding.fixed_index === null) return null;
+      return stageByIndex(band, finding.fixed_index, kind);
+    } catch {
+      return null;
     }
   }
 
@@ -1184,13 +1251,16 @@ export function createGamesService(deps: GamesDeps): GamesService {
     childAge: number | null,
     body: { stages_enabled?: boolean },
     kind: GameKind = 'gonogo'
-  ): Promise<{ progress: StageProgress; stage: StageDef } | null> {
+  ): Promise<{ progress: StageProgress; stage: StageDef; finding: StageFinding } | null> {
     if (body.stages_enabled === false) return null;
     const band = bandForAge(childAge).band;
-    const progress = stageProgressOfKind(kind, await stageHistoryOf(prescriptionId));
-    const stage = currentStageOf(progress, band, kind);
+    const history = await stageHistoryOf(prescriptionId);
+    const progress = stageProgressOfKind(kind, history);
+    /* موج ۱.۲۷.۱۷۸ — R8-BL: سقف مردود=۲ روی پلهٔ جاری، کاهش خودکار یک پله با کف ۱ و سقف باند */
+    const finding = stageFindingOfKind(kind, band, history);
+    const stage = stageByIndex(band, finding.proposal_index, kind);
     if (!stage) return null;
-    return { progress, stage };
+    return { progress, stage, finding };
   }
 
   function normalizeGroupId(raw: string | undefined | null): string | undefined {
@@ -1569,6 +1639,24 @@ export function createGamesService(deps: GamesDeps): GamesService {
           rules_version: STAGE_RULES_VERSION
         }
       };
+    }
+    /* موج ۱.۲۷.۱۷۸ — برچسب کالیبراسیون R8-BL در پایان ارزیابی: خط پایهٔ پله‌محور رکورد پله می‌گیرد.
+      پله از همان برش started_at مشتق می‌شود که پارامترهای اجرا با آن هم‌تراز شده‌اند — قرارداد «پلهٔ ثابت». */
+    if (sessionMode === 'assessment' && res.pkg.body.stages_enabled !== false) {
+      const calStage = await assessmentCalibrationOf(res);
+      if (calStage) {
+        summaryBody = {
+          ...(summaryBody as Record<string, unknown>),
+          calibration: {
+            stage_id: calStage.id,
+            stage_index: calStage.index,
+            title_fa: calStage.title_fa,
+            goal_fa: calStage.goal_fa,
+            rules_version: STAGE_RULES_VERSION,
+            source: 'R8-BL'
+          }
+        };
+      }
     }
     await db.execute(
       `UPDATE game_sessions SET state = 'child_done', validity = ?, ended_at = ?, last_activity_at = ?, metrics_json = ?, summary_json = ?, quality_json = ? WHERE id = ?`,
@@ -2205,7 +2293,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
        ON CONFLICT(group_id, game_slug) DO UPDATE SET
          end_state=excluded.end_state, duration_ms=excluded.duration_ms, score_raw=excluded.score_raw,
          age_years=excluded.age_years, metrics_json=excluded.metrics_json, metrics_version=excluded.metrics_version,
-         activity_index=excluded.activity_index, updated_at=excluded.updated_at`,
+         activity_index=excluded.activity_index, updated_at=excluded.updated_at
+       WHERE arcade_results.end_state <> 'completed'`,
       [id, bridge.group_id, bridge.child_id, bridge.game_slug, bridge.activity_index, payload.end_state,
         payload.duration_ms, payload.score_raw, payload.age_years, JSON.stringify(payload.metrics), '1', updatedAt]
     );

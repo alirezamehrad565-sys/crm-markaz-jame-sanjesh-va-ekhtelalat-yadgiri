@@ -119,7 +119,7 @@ CREATE TABLE IF NOT EXISTS arcade_results (
 CREATE INDEX IF NOT EXISTS idx_arcade_results_child ON arcade_results(child_id, created_at);
 ```
 
-- عمر توکن = SESSION_LINK_TTL_MINUTES (۱۲۰ دقیقه). نوشتن دوبارهٔ همان گروه+بازی همان ردیف را به‌روزرسانی می‌کند (آخرین‌نویس برنده)؛ ابطال گروه در `revokeSessionGroup` توکن‌های arcade همان گروه را نیز ابطال می‌کند؛ هر گزارش ثبت audit با action «game_arcade_result_report».
+- عمر توکن = SESSION_LINK_TTL_MINUTES (۱۲۰ دقیقه). نوشتن دوبارهٔ همان گروه+بازی همان ردیف را به‌روزرسانی می‌کند — **از موج ۱.۲۷.۱۷۸ با قاعدهٔ «نخستین run کامل نشست»**: upsert فقط تا پیش از نخستین `end_state='completed'` باز است (`WHERE arcade_results.end_state <> 'completed'`)؛ پس از نخستین run کاملِ نشست، هیچ گزارش تمرینی/بررسی/راه‌افتاده‌ای خط پایهٔ همان گروه+بازی را رونویسی نمی‌کند و گزارش کاملِ دوم پذیرفته می‌شود ولی بی‌اثر می‌ماند (آخرین‌نویسِ برنده فقط میان runهای ناتمام). ابطال گروه در `revokeSessionGroup` توکن‌های arcade همان گروه را نیز ابطال می‌کند؛ هر گزارش ثبت audit با action «game_arcade_result_report».
 - `sessionGroupResults` برای آیتم‌های arcade به‌جای «بدون ثبت»، ردیف arcade_results همان گروه را می‌خواند و در فیلد تازهٔ `result` برمی‌گرداند؛ `no_record: true` فقط وقتی می‌ماند که ردیفی وجود نداشته باشد.
 
 ## ۴) نمایش — خلاصهٔ جلسه و پروفایل
