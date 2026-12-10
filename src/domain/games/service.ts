@@ -36,6 +36,7 @@ import {
   stageProgressOfKind,
   stageStimViewOf,
   scanStageWaveMs,
+  STAGE_ID_PATTERN,
   STAGE_RULES_VERSION,
   STAGE_TOTAL,
   type GameKind,
@@ -121,7 +122,9 @@ const MAX_RT_MS = 120000;
 const STALE_SESSION_MS = 6 * 3600 * 1000;
 const STALL_DAYS = 7;
 const SESSION_LINK_TTL_MINUTES = 120;
-const SESSION_GROUP_MAX_ITEMS = 4;
+/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پلهٔ اصلی + خاتمه) — سه سد کهن
+   (ترتیب سرویس ۱۸۷۴، اسکیما ۱۲۱، خلاصه ۱۲۲۳۳) هم‌موج گشوده شدند؛ حداقل یک پابرجاست. */
+const SESSION_GROUP_MAX_ITEMS = 6;
 const SESSION_ARCADE_URL_PREFIX = '/arcade/';
 const SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 const VALIDITY_RANK: Record<string, number> = { valid: 0, partial: 1, invalid: 2 };
@@ -198,6 +201,7 @@ interface SessionRow {
   activity_index?: number | null;
   results_json?: string | null;
   results_version?: string | null;
+  link_jti?: string | null;
 }
 
 interface AttemptRow {
@@ -718,7 +722,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
 
-  async function issueLinkForMission(missionId: string, actor: AuthContext, ttlMinutes: number): Promise<LinkIssueOutcome> {
+  async function issueLinkForMission(missionId: string, actor: AuthContext, ttlMinutes: number, opts: { revokeExistingLinks?: boolean } = {}): Promise<LinkIssueOutcome> {
     const missionRow = await db.queryOne<MissionRow>(`SELECT * FROM game_missions WHERE id = ?`, [missionId]);
     if (!missionRow) throw new NotFoundError('مأموریت');
     const rxRow = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
@@ -737,7 +741,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (executed >= dose.max_missions_per_day) {
       throw new ConflictError('سقف مأموریت‌های امروز پر است؛ پیام پایان آرام نشان داده می‌شود');
     }
-    await db.execute(`UPDATE game_links SET revoked_at = ? WHERE mission_id = ? AND revoked_at IS NULL`, [isoOf(now()), missionId]);
+    /* موج ۱.۲۷.۱۷۵ — حکم دور ۴: در نشست چندفعالیتی با دو برش از یک مأموریت (پلهٔ متفاوت)،
+       صدور برش دوم نباید لینک برش نخست را باطل کند؛ پیش‌فرض رفتار کهن باقی است (صدور = باطل‌کردن لینک‌های قبلی همان مأموریت). */
+    if (opts.revokeExistingLinks !== false) {
+      await db.execute(`UPDATE game_links SET revoked_at = ? WHERE mission_id = ? AND revoked_at IS NULL`, [isoOf(now()), missionId]);
+    }
     const jti = crypto.randomUUID();
     const secret = randomSecret();
     const token = `${jti}.${secret}`;
@@ -899,7 +907,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const rx = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [mission.prescription_id]);
     if (!rx) return null;
     const pkg = await loadPackage(rx.package_id, rx.package_version);
+    /* موج ۱.۲۷.۱۷۵ — نشستِ خودِ این لینک اول، وگرنه قرارداد کهن (آخرین نشست مأموریت) — مایگریشن 0162:
+       دو برش هم‌مأموریت با دو پله در یک نشست چندفعالیتی اکنون هرکدام نشست مستقل خود را می‌رانند. */
     const session = await db.queryOne<SessionRow>(
+      `SELECT * FROM game_sessions WHERE mission_id = ? AND link_jti = ? ORDER BY created_at DESC LIMIT 1`,
+      [mission.id, link.jti]
+    ) ?? await db.queryOne<SessionRow>(
       `SELECT * FROM game_sessions WHERE mission_id = ? ORDER BY created_at DESC LIMIT 1`,
       [mission.id]
     );
@@ -1206,7 +1219,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     );
   }
 
-  async function sessionSeedOf(res: ResolvedLink, sessionId: string): Promise<{ mode: ProtocolMode; sequenceJson: string | null; stageId: string | null }> {
+  async function sessionSeedOf(res: ResolvedLink, sessionId: string, pinnedStageId?: string): Promise<{ mode: ProtocolMode; sequenceJson: string | null; stageId: string | null }> {
     const mode: ProtocolMode = res.pkg.body.mode ?? 'training';
     const mission = missionConfigOf(res);
     const touchItems = (mission.items ?? []).filter((it) => it.type === 'touch_report');
@@ -1217,6 +1230,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (mode === 'training') {
       const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
       stageId = sctx?.stage.id ?? null;
+      /* موج ۱.۲۷.۱۷۵ — پلهٔ پین‌شدهٔ درمانگر بر گزارهٔ خودکار پیشرفت می‌نشیند؛
+         وجود پله برای kind/باند سنی در createSessionGroup پیش از صدور لینک اعتبارسنجی شده است. */
+      if (pinnedStageId) stageId = pinnedStageId;
     }
     let sequenceJson: string | null = null;
     const missionKind = gameKindOf(mission.game);
@@ -1275,9 +1291,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
       const nowIso = isoOf(now());
       const groupIdx = groupRef ? await nextGroupIndexOf(groupRef) : null;
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index)
-         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?)`,
-        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index, link_jti)
+         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?,?)`,
+        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx, res.link.jti]
       );
     }
     await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
@@ -1869,21 +1885,61 @@ export function createGamesService(deps: GamesDeps): GamesService {
     if (!child) throw new NotFoundError('کودک');
     const items = Array.isArray(input.items) ? input.items : [];
     if (items.length < 1 || items.length > SESSION_GROUP_MAX_ITEMS) {
-      throw new ValidationError('نشست با ۱ تا ۴ فعالیت ساخته می‌شود');
+      throw new ValidationError('نشست با ۱ تا ۶ فعالیت ساخته می‌شود');
     }
     for (const it of items) {
       if (!it || typeof it.ref !== 'string' || it.ref.trim() === '' || it.ref.length > 64) {
         throw new ValidationError('شناسهٔ فعالیت نامعتبر است');
       }
       if (!Number.isInteger(it.slot) || it.slot < 0 || it.slot > 2) throw new ValidationError('اسلات فعالیت باید ۰ تا ۲ باشد');
-      if (!Number.isInteger(it.order) || it.order < 0 || it.order > 3) throw new ValidationError('ترتیب فعالیت باید ۰ تا ۳ باشد');
+      if (!Number.isInteger(it.order) || it.order < 0 || it.order > 5) throw new ValidationError('ترتیب فعالیت باید ۰ تا ۵ باشد');
+      if (it.stage_id !== undefined && it.stage_id !== null && !STAGE_ID_PATTERN.test(it.stage_id)) {
+        throw new ValidationError('پلهٔ فعالیت باید s1 تا s6 باشد');
+      }
     }
-    const refs = items.map((it) => it.ref.trim());
-    if (new Set(refs).size !== refs.length) throw new ValidationError('فعالیت تکراری در نشست مجاز نیست');
-    const ordered = items.map((it, i) => ({ ref: refs[i], slot: it.slot, order: it.order })).sort((a, b) => a.order - b.order);
+    /* موج ۱.۲۷.۱۷۵ — کلید تکراری‌ستیزی حکم دور ۴ (مدل A+C): arcade=ref (قفل تکرار arcade تا موج ۳ حفظ می‌شود)،
+       kind/pkg=ref:stage_id — دو برش از یک تمرین با پلهٔ متفاوت دو آیتم مستقل است؛ هم‌پله یا دو بی‌پله تکراری رد می‌شود. */
+    const seenKeys = new Set<string>();
+    const ordered = items.map((it) => {
+      const ref = it.ref.trim();
+      const stageId = it.stage_id ?? null;
+      const key = sessionArcadeOf(ref) ? `a:${ref}` : stageId ? `k:${ref}|${stageId}` : `k:${ref}`;
+      if (seenKeys.has(key)) throw new ValidationError('فعالیت تکراری در نشست مجاز نیست');
+      seenKeys.add(key);
+      return { ref, slot: it.slot, order: it.order, stage_id: stageId };
+    }).sort((a, b) => a.order - b.order);
     const groupId = crypto.randomUUID();
     const today = tehranTodayYmd(now());
     const addresses: SessionLinkAddress[] = [];
+    /* موج ۱.۲۷.۱۷۵ — گام پیش‌حل مأموریت: ردیف مأموریت هر آیتم pkg پیش از هر صدوری resolve می‌شود تا
+       هم اعتبارسنجی پلهٔ پین‌شده پیش از صدور توکن ممکن شود و هم برش‌های هم‌مأموریت (دو پله از یک تمرین)
+       صدورشان لینک یکدیگر را باطل نکند. پیام «مأموریت یافت نشد» عین کهن و پیش از هر نوشتن است. */
+    const missionRows = new Map<number, MissionRow>();
+    const missionIdCount = new Map<string, number>();
+    for (let i = 0; i < ordered.length; i++) {
+      const item = ordered[i];
+      if (sessionArcadeOf(item.ref)) continue;
+      let missionRow = await db.queryOne<MissionRow>(
+        `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+         WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+         ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+        [input.childId, item.ref, today]
+      );
+      if (!missionRow) {
+        missionRow = await db.queryOne<MissionRow>(
+          `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+           WHERE p.child_id = ? AND p.package_id = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+           ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+          [input.childId, item.ref, today]
+        );
+      }
+      if (!missionRow) throw new ValidationError(`برای فعالیت «${item.ref}» مأموریت زمان‌بندی‌شده‌ای یافت نشد`);
+      missionRows.set(i, missionRow);
+      missionIdCount.set(missionRow.id, (missionIdCount.get(missionRow.id) ?? 0) + 1);
+    }
+    const multiCutMissionIds = new Set(
+      [...missionIdCount.entries()].filter(([, n]) => n > 1).map(([id]) => id)
+    );
     for (let i = 0; i < ordered.length; i++) {
       const item = ordered[i];
       const arcade = sessionArcadeOf(item.ref);
@@ -1912,33 +1968,30 @@ export function createGamesService(deps: GamesDeps): GamesService {
         });
         continue;
       }
-      let missionRow = await db.queryOne<MissionRow>(
-        `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
-         WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
-         ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
-        [input.childId, item.ref, today]
-      );
-      if (!missionRow) {
-        missionRow = await db.queryOne<MissionRow>(
-          `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
-           WHERE p.child_id = ? AND p.package_id = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
-           ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
-          [input.childId, item.ref, today]
-        );
-      }
-      if (!missionRow) throw new ValidationError(`برای فعالیت «${item.ref}» مأموریت زمان‌بندی‌شده‌ای یافت نشد`);
-      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES);
+      const missionRow = missionRows.get(i);
+      if (!missionRow) throw new NotFoundError('مأموریت');
       const sessionId = crypto.randomUUID();
       const rx = await db.queryOne<PrescriptionRow>(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
       if (!rx) throw new NotFoundError('ارسال');
       const pkg = await loadPackage(rx.package_id, rx.package_version);
+      /* موج ۱.۲۷.۱۷۵ — اعتبارسنجی پلهٔ پین‌شده پیش از صدور هر توکن؛ ارزیابی هرگز stage_id نمی‌گیرد (C1 مایگریشن 0096). */
+      if (item.stage_id) {
+        const mission = pkg.body.missions.find((m) => m.id === missionRow.mission_ref);
+        if (!mission) throw new NotFoundError('مأموریت در بسته');
+        const kind = gameKindOf(mission.game);
+        if ((pkg.body.mode ?? 'training') !== 'training') throw new ValidationError('انتخاب پله فقط برای تمرین آموزشی معنا دارد');
+        if (pkg.body.stages_enabled === false) throw new ValidationError('این تمرین پله‌بندی ندارد');
+        const band = bandForAge(await childAgeOf(input.childId)).band;
+        if (!stageById(band, item.stage_id, kind)) throw new ValidationError('پلهٔ انتخابی برای این تمرین وجود ندارد');
+      }
+      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES, { revokeExistingLinks: !multiCutMissionIds.has(missionRow.id) });
       const linkRow = await db.queryOne<LinkRow>(`SELECT * FROM game_links WHERE jti = ?`, [outcome.jti]);
       if (!linkRow) throw new NotFoundError('لینک');
-      const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId);
+      const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId, item.stage_id ?? undefined);
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index)
-         VALUES (?,?,'parent_pre','valid',?,?,?,?,?)`,
-        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index, link_jti)
+         VALUES (?,?,'parent_pre','valid',?,?,?,?,?,?)`,
+        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i, outcome.jti]
       );
       addresses.push({
         index: i,
@@ -2027,8 +2080,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
       });
     };
     if (queueClean.length) {
+      /* موج ۱.۲۷.۱۷۵ — تطبیق دو-سری حکم دور ۴: آیتم پله‌دار با کلید ref|stage و بی‌پله با ref تنها؛
+         صف بی‌پله عین رفتار کهن (اولین نشست هم‌ref، مابقی در حلقهٔ پس‌ماند) می‌ماند. */
       const byRef = new Map(sessions.map((s) => [s.mission_ref, s]));
-      const queuedRefs = new Set<string>();
+      const byRefStage = new Map(sessions.map((s) => [`${s.mission_ref}|${s.stage_id ?? ''}`, s]));
+      const keyOfSession = (s: SessionRow & { mission_ref: string }): string => `${s.mission_ref}|${s.stage_id ?? ''}`;
+      const queuedKeys = new Set<string>();
       for (const q of queueClean) {
         const arcade = sessionArcadeOf(q.ref);
         if (arcade) {
@@ -2053,13 +2110,13 @@ export function createGamesService(deps: GamesDeps): GamesService {
           });
           continue;
         }
-        const s = byRef.get(q.ref);
-        if (!s || queuedRefs.has(q.ref)) continue;
-        queuedRefs.add(q.ref);
+        const s = q.stage_id ? (byRefStage.get(`${q.ref}|${q.stage_id}`) ?? byRef.get(q.ref)) : byRef.get(q.ref);
+        if (!s || queuedKeys.has(keyOfSession(s))) continue;
+        queuedKeys.add(keyOfSession(s));
         await pushPkgItem(s, items.length);
       }
       for (const s of sessions) {
-        if (queuedRefs.has(s.mission_ref)) continue;
+        if (queuedKeys.has(keyOfSession(s))) continue;
         await pushPkgItem(s, items.length);
       }
     } else {
@@ -2072,17 +2129,22 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   function sanitizeQueue(queue?: SessionQueueItem[]): SessionQueueItem[] {
     if (!Array.isArray(queue)) return [];
+    /* موج ۱.۲۷.۱۷۵ — کلید تکراری‌ستیزی صف: بی‌پله عین کهن (ref)، پله‌دار ref|stage با پلهٔ بی‌قالب ریزش‌خورده */
     const seen = new Set<string>();
     const out: SessionQueueItem[] = [];
     for (const q of queue) {
       const ref = typeof q?.ref === 'string' ? q.ref.trim() : '';
-      if (!ref || ref.length > 64 || seen.has(ref)) continue;
-      seen.add(ref);
+      if (!ref || ref.length > 64) continue;
+      const stage = typeof q?.stage_id === 'string' && STAGE_ID_PATTERN.test(q.stage_id) ? q.stage_id : undefined;
+      const key = stage ? `${ref}|${stage}` : ref;
+      if (seen.has(key)) continue;
+      seen.add(key);
       out.push({
         ref,
         slot: Number.isInteger(q?.slot) ? q.slot : 0,
         order: Number.isInteger(q?.order) ? q.order : out.length,
-        type: q.type
+        type: q.type,
+        stage_id: stage
       });
     }
     return out.sort((a, b) => a.order - b.order);
@@ -2236,7 +2298,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
 
   async function computeSessionSummary(input: { sessionIds: string[]; persist?: boolean }, actor: AuthContext): Promise<SessionSummaryOutcome> {
     const ids = Array.isArray(input.sessionIds) ? input.sessionIds.map((x) => String(x).trim()).filter((x) => x !== '') : [];
-    if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۴ جلسه در یک خلاصه مجاز نیست');
+    if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError('بیشتر از ۶ جلسه در یک خلاصه مجاز نیست');
     if (new Set(ids).size !== ids.length) throw new ValidationError('شناسهٔ جلسه تکراری است');
     const rows = await db.query<SessionRow & { mission_ref: string; prescription_id: string; child_id: string }>(
       `SELECT s.*, m.mission_ref, m.prescription_id, p.child_id

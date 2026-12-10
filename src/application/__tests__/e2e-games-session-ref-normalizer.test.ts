@@ -124,7 +124,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       expect(group.seq[0].url).toContain('bridge=');
     });
 
-    it('پیام‌های خطای رایج zod این نقطهٔ API فارسی بایت‌به‌بایت و بدون ایموجی هستند', async () => {
+    it('پیام‌های خطای رایج zod این نقطهٔ API فارسی بایت‌به‌بایت و بدون ایموجی هستند — سقف نرم شش حکم دور ۴', async () => {
       const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
       const tooMany = await mgr.post('/api/games/session-links', {
         child_id: kid,
@@ -133,12 +133,26 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
           { ref: 'vigilance-fa', slot: 'main', order: 1 },
           { ref: 'stop-signal-fa', slot: 'main', order: 2 },
           { ref: 'trail-fa', slot: 'closing', order: 3 },
-          { ref: 'pursuit-rotor-fa', slot: 'closing', order: 4 }
+          { ref: 'pursuit-rotor-fa', slot: 'closing', order: 4 },
+          { ref: 'pinball-recall-fa', slot: 'closing', order: 5 }
         ]
       });
-      expect(tooMany.status).toBe(400);
-      const tooManyBody = tooMany.body as { details: Array<{ path: string; message: string }> };
-      expect(tooManyBody.details[0]).toEqual({ path: 'items', message: 'حداکثر چهار فعالیت در یک نشست مجاز است' });
+      expect(tooMany.status).toBe(201);
+      const overflow = await mgr.post('/api/games/session-links', {
+        child_id: kid,
+        items: [
+          { ref: 'alertness-fa', slot: 'warmup', order: 0 },
+          { ref: 'vigilance-fa', slot: 'main', order: 1 },
+          { ref: 'stop-signal-fa', slot: 'main', order: 2 },
+          { ref: 'trail-fa', slot: 'closing', order: 3 },
+          { ref: 'pursuit-rotor-fa', slot: 'closing', order: 4 },
+          { ref: 'pinball-recall-fa', slot: 'closing', order: 5 },
+          { ref: 'sd-reaction-fa', slot: 'closing', order: 6 }
+        ]
+      });
+      expect(overflow.status).toBe(400);
+      const tooManyBody = overflow.body as { details: Array<{ path: string; message: string }> };
+      expect(tooManyBody.details[0]).toEqual({ path: 'items', message: 'حداکثر شش فعالیت در یک نشست مجاز است' });
       const empty = await mgr.post('/api/games/session-links', { child_id: kid, items: [] });
       expect(empty.status).toBe(400);
       const emptyBody = empty.body as { details: Array<{ path: string; message: string }> };
@@ -180,13 +194,17 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
       }
     });
 
-    it('پیام‌های خطای خلاصهٔ جلسه (سقف و کمینه) هم فارسی شده‌اند', async () => {
+    it('پیام‌های خطای خلاصهٔ جلسه (سقف و کمینه) هم فارسی شده‌اند — سقف نرم شش حکم دور ۴', async () => {
+      const six = await mgr.post('/api/games/sessions/summary', {
+        session_ids: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
+      });
+      expect(six.status).toBe(404);
       const tooMany = await mgr.post('/api/games/sessions/summary', {
-        session_ids: ['a1', 'a2', 'a3', 'a4', 'a5']
+        session_ids: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']
       });
       expect(tooMany.status).toBe(400);
       const tooManyBody = tooMany.body as { details: Array<{ path: string; message: string }> };
-      expect(tooManyBody.details[0]).toEqual({ path: 'session_ids', message: 'حداکثر چهار جلسه برای خلاصه مجاز است' });
+      expect(tooManyBody.details[0]).toEqual({ path: 'session_ids', message: 'حداکثر شش جلسه برای خلاصه مجاز است' });
       const empty = await mgr.post('/api/games/sessions/summary', { session_ids: [] });
       expect(empty.status).toBe(400);
       const emptyBody = empty.body as { details: Array<{ path: string; message: string }> };

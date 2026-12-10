@@ -8,6 +8,7 @@ import type { QualityVerdict } from './quality';
 import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv, arcadeHtmlSection } from './report';
 import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA } from './glossary';
+import { stageCatalogOf, STAGE_ID_PATTERN } from './stages';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -90,7 +91,8 @@ const PreviewFeedbackSchema = z.object({
 });
 
 const SessionSummaryRequestSchema = z.object({
-  session_ids: z.array(z.string().trim().min(1).max(64)).min(1).max(4)
+  // موج ۱.۲۷.۱۷۵ — سقف خلاصه هم با سقف نرم شش نشست هم‌موج شد
+  session_ids: z.array(z.string().trim().min(1).max(64)).min(1).max(6)
     .refine((ids) => new Set(ids).size === ids.length, 'شناسهٔ جلسه تکراری است'),
   persist: z.boolean().optional()
 });
@@ -108,7 +110,9 @@ export const SessionLinkItemSchema = z.object({
   ref: SessionRefSchema.nullish(),
   mission_ref: SessionRefSchema.nullish(),
   slot: SessionSlotSchema,
-  order: z.number().int().min(0).max(3)
+  // موج ۱.۲۷.۱۷۵ — حکم دور ۴: ترتیب ۰ تا ۵ و پلهٔ اختیاری s1..s6 (فقط kind/pkg معنا دارد؛ arcade پله ندارد)
+  order: z.number().int().min(0).max(5),
+  stage_id: z.string().trim().regex(STAGE_ID_PATTERN, 'پلهٔ فعالیت باید s1 تا s6 باشد').nullish()
 });
 
 export function sessionItemRefOf(v: { ref?: string | null; mission_ref?: string | null }): string {
@@ -117,18 +121,20 @@ export function sessionItemRefOf(v: { ref?: string | null; mission_ref?: string 
 
 export const SessionQueueItemSchema = SessionLinkItemSchema
   .extend({ type: z.enum(['arcade', 'pkg', 'kind']).optional() })
-  .transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
+  .transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type, stage_id: v.stage_id ?? undefined }));
 
-export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(4);
+/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پلهٔ اصلی + خاتمه)؛ حداقل یک از موج ۱.۲۷.۱۴۹ پابرجاست */
+export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(6);
 
 import { ArcadeResultReportSchema } from './arcade-schema';
 export { ArcadeResultReportSchema } from './arcade-schema';
 
 const SessionLinkCreateSchema = z.object({
   child_id: z.string().trim().min(1).max(64),
-  // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)؛ جلسهٔ درمانی درون‌اپ همچنان ۲ تا ۴
-  items: z.array(SessionLinkItemSchema).min(1).max(4)
-    .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
+  // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)
+  // موج ۱.۲۷.۱۷۵ — سقف نرم شش حکم دور ۴: سدهای «حداقل دو فعالیت» و «بلوک اصلی اجباری» UI لغو شدند و اینجا هم با سقف شش هم‌موج
+  items: z.array(SessionLinkItemSchema).min(1).max(6)
+    .transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order, stage_id: it.stage_id ?? null })))
 });
 
 type ZodIssueLike = { code: string; path: PropertyKey[]; message: string; origin?: string; maximum?: unknown; minimum?: unknown };
@@ -149,18 +155,19 @@ export function faZodIssueMessage(issue: ZodIssueLike): string {
   if (issue.code === 'too_big' || issue.code === 'too_small') {
     if (issue.origin === 'array') {
       if (leaf === 'items') {
-        return issue.code === 'too_big' ? 'حداکثر چهار فعالیت در یک نشست مجاز است' : 'نشست با دست‌کم یک فعالیت ساخته می‌شود';
+        return issue.code === 'too_big' ? 'حداکثر شش فعالیت در یک نشست مجاز است' : 'نشست با دست‌کم یک فعالیت ساخته می‌شود';
       }
       if (leaf === 'session_ids') {
-        return issue.code === 'too_big' ? 'حداکثر چهار جلسه برای خلاصه مجاز است' : 'حداقل یک جلسه برای خلاصه لازم است';
+        return issue.code === 'too_big' ? 'حداکثر شش جلسه برای خلاصه مجاز است' : 'حداقل یک جلسه برای خلاصه لازم است';
       }
       if (leaf === 'queue') {
-        return issue.code === 'too_big' ? 'حداکثر چهار آیتم در صف مجاز است' : 'صف نمی‌تواند خالی باشد';
+        return issue.code === 'too_big' ? 'حداکثر شش آیتم در صف مجاز است' : 'صف نمی‌تواند خالی باشد';
       }
       return issue.code === 'too_big' ? 'تعداد موارد بیش از حد مجاز است' : 'تعداد موارد کمتر از حد مجاز است';
     }
     if (leaf === 'slot') return 'اسلات فعالیت باید ۰ تا ۲ یا warmup/main/closing باشد';
-    if (leaf === 'order') return 'ترتیب فعالیت باید ۰ تا ۳ باشد';
+    if (leaf === 'order') return 'ترتیب فعالیت باید ۰ تا ۵ باشد';
+    if (leaf === 'stage_id') return 'پلهٔ فعالیت باید s1 تا s6 باشد';
     /* موج ۱.۲۷.۱۶۵ — پیام پیش‌فرض انگلیسی zod به فارسی: کران عددی/متن‌ای با رقم فارسی */
     if (issue.origin === 'number') {
       const bound = boundNumber(issue, issue.code === 'too_big' ? 'maximum' : 'minimum');
@@ -268,6 +275,13 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
 
   app.get('/api/games/goals', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     return c.json({ data: await service.listGoals() }, 200);
+  });
+
+  /* موج ۱.۲۷.۱۷۵ — کاتالوگ پله‌ها برای انتخابگر مرحلهٔ بسته‌ساز (حکم دور ۴، مدل A):
+     فقط‌خواندنی از منبع یگانهٔ registry — هر kind با نردبان هر دو باند سنی؛ کلاینت چیپ‌های
+     «پلهٔ واقعی» را از همین می‌سازد تا نردبان هرگز بین دو سر دوگانه نشود. */
+  app.get('/api/games/stages', requireRole('manager', 'therapist', 'secretary'), async (c) => {
+    return c.json({ data: stageCatalogOf() }, 200);
   });
 
   app.post('/api/games/goals', requireRole('manager'), async (c) => {

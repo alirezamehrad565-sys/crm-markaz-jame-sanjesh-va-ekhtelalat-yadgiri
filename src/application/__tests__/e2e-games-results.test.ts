@@ -244,7 +244,7 @@ describe('موتور نتایج و نشست چندفعالیتی تبلت (R1-V3
     expect((unfinished.body as { message?: string }).message).toContain('این جلسه هنوز پایان نیافته است');
     const dup = await mgr.post('/api/games/sessions/summary', { session_ids: [sessionIds1[0], sessionIds1[0]] });
     expect(dup.status).toBe(400);
-    const tooMany = await mgr.post('/api/games/sessions/summary', { session_ids: ['a1', 'a2', 'a3', 'a4', 'a5'] });
+    const tooMany = await mgr.post('/api/games/sessions/summary', { session_ids: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] });
     expect(tooMany.status).toBe(400);
   });
 

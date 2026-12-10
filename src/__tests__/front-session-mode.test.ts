@@ -2,18 +2,19 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // @ts-ignore
-import { validateSlots, estimateLabel, estimateMinutes, slotMinutesOf, slotRowsOf, PAUSE_TEXT, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf, runPlanOf } from '../../public/assets/js/views/session-mode.js';
+import { validateSlots, slotAdvisoriesOf, estimateLabel, estimateMinutes, slotMinutesOf, slotRowsOf, PAUSE_TEXT, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, ageYearsOf, bandOfAge, arcadeResultLineOf, runPlanOf, SESSION_MAX_ITEMS, SLOT_CAPACITY, SESSION_TEMPLATES } from '../../public/assets/js/views/session-mode.js';
 
 const ROOT = join(__dirname, '../..');
 const src = readFileSync(join(ROOT, 'public/assets/js/views/session-mode.js'), 'utf8');
 const gamesView = readFileSync(join(ROOT, 'public/assets/js/views/games.js'), 'utf8');
 const arcadeLinesSrc = readFileSync(join(ROOT, 'public/assets/js/arcade-lines.js'), 'utf8');
 
-type SlotItem = { ref: string; type: string; title?: string };
+type SlotItem = { ref: string; type: string; title?: string; stage_id?: string };
 type Slots = { warmup: SlotItem[]; main: SlotItem[]; closing: SlotItem[] };
 type ValidateResult = { ok: boolean; msg: string };
 
 const validate = validateSlots as (s?: Slots) => ValidateResult;
+const advisories = slotAdvisoriesOf as (s?: Slots) => string[];
 const estimate = estimateLabel as (s?: Slots, age?: number | null) => string;
 const queueOf = queueItemsOf as (s?: Slots) => Array<{ ref: string; slot: string; order: number; type: string; title?: string }>;
 const frameSrc = frameSrcFor as (seq: unknown, token: string, index: number) => string;
@@ -58,7 +59,8 @@ describe('حالت جلسهٔ درمانگر — گیت صفر کامنت و ا�
 
   test('قرارداد خروجی: renderSessionMode + دستیارهای خالص صادر شده‌اند', () => {
     expect(src).toContain('export async function renderSessionMode(container, opts = {})');
-    expect(src).toContain('export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT }');
+    expect(src).toContain('export { validateSlots, slotAdvisoriesOf, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT }');
+    expect(src).toContain('export { SESSION_MAX_ITEMS, SLOT_CAPACITY, SESSION_TEMPLATES }');
     expect(typeof validate).toBe('function');
     expect(typeof frameSrc).toBe('function');
     expect(typeof normalizeSlot).toBe('function');
@@ -134,16 +136,22 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
     expect(src).toContain('gmk-sess__add');
   });
 
-  test('پیام‌های اعتبارسنجی فارسی دقیق و خطای قرمز فقط پس از نخستین تلاش شروع', () => {
-    expect(src).toContain("'حداقل دو فعالیت لازم است'");
-    expect(src).toContain("'بلوک اصلی نمی‌تواند خالی بماند'");
-    expect(src).toContain("'حداکثر چهار فعالیت در یک جلسه'");
+  test('پیام‌های اعتبارسنجی فارسی دقیق و خطای قرمز فقط پس از نخستین تلاش شروع — سدهای نرم حکم دور ۴', () => {
+    expect(src).toContain("'حداکثر شش فعالیت در یک جلسه'");
     expect(src).toContain("'این فعالیت تکراری است'");
+    expect(src).not.toContain('حداقل دو فعالیت لازم است');
+    expect(src).not.toContain('بلوک اصلی نمی‌تواند خالی بماند');
+    expect(src).not.toContain('حداکثر چهار');
+    expect(src).toContain("'نشست تک‌فعالیتی است'");
+    expect(src).toContain("'بدون بلوک اصلی'");
+    expect(src).toContain('بیش از پیشنهاد در ${');
+    expect(src).toContain("'برای شروع، یک یا چند فعالیت به خط جلسه اضافه کنید — حتی یک گرم‌کنندهٔ تنها قابل ارسال است.'");
+    expect(src).toContain("'بدون بلوک اصلی'");
+    expect(src).toContain('gmk-sess__advisory');
     expect(src).toContain('startBtn.disabled = !state.childId');
     expect(src).not.toContain('startBtn.disabled = !v.ok');
     expect(src).toContain('function attemptStart(container)');
     expect(src).toContain('startAttempted = true');
-    expect(src).toContain("'برای شروع، دست‌کم دو فعالیت به خط جلسه اضافه کنید.'");
     expect(src).toContain('gmk-sess__validate--hint');
     expect(src).toContain('min-height: 52px');
     expect(src).toContain('شروع جلسه');
@@ -156,14 +164,17 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
     expect(src).toContain('حدود ${fa(min)} تا ${fa(max)} دقیقه');
   });
 
-  test('مودال افزودن: فیلتر نقش خودکار روی نقش اسلات + مرتب‌سازی تیر/نقش + حذف تکراری و غیرمنتشر', () => {
+  test('مودال افزودن: فیلتر نقش خودکار روی نقش اسلات + مرتب‌سازی تیر/نقش + سقف نرم شش به‌جای ظرفیت اسلات', () => {
     expect(src).toContain('openAddModal(slotKey');
     expect(src).toContain("el('option', { value: slotKey }, `نقش: ${SLOT_LABELS[slotKey]}`)");
     expect(src).toContain('همهٔ نقش‌ها');
-    expect(src).toContain("a.status === 'published' && !takenKeys.has(`${a.type}:${a.ref}`)");
+    expect(src).toContain("(a.type === 'pkg' || !takenKeys.has(`${a.type}:${a.ref}`))");
     expect(src).toContain('ta - tb || ra - rb');
     expect(src).toContain('rangeLabel(a.ages)');
-    expect(src).toContain('ظرفیت این اسلات پر است.');
+    expect(src).toContain("'سقف نشست شش فعالیت است.'");
+    expect(src).toContain('بیش از پیشنهاد این اسلات — افزودن آزاد است.');
+    expect(src).not.toContain('ظرفیت این اسلات پر است.');
+    expect(src).toContain('در جلسه — برش دوم با پلهٔ دیگر');
   });
 
   test('پیشنهاد خودکار: باند سنی خودکار از پرونده یا کش با چیپ قابل‌ویرایش و انتخابگر خطی — بدون مودال باند', () => {
@@ -192,10 +203,10 @@ describe('حالت جلسهٔ درمانگر — S۱ چیدن فعالیت‌ه�
 });
 
 describe('حالت جلسهٔ درمانگر — S۳ اجرای تمام‌صفحه (تحویل تبلت)', () => {
-  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, mission_ref, slot, order}]} و خطا با جزئیات فارسی سرور', () => {
+  test('نشست: نقطهٔ API ساخت نشست با بدنهٔ {child_id, items:[{ref, mission_ref, slot, order, stage_id}]} و خطا با جزئیات فارسی سرور', () => {
     expect(src).toContain("api.post('/api/games/session-links'");
     expect(src).toContain('child_id: state.childId');
-    expect(src).toContain('items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))');
+    expect(src).toContain('items.map(({ ref, mission_ref, slot, order, stage_id }) => ({ ref, mission_ref, slot, order, stage_id }))');
     expect(src).toContain('function sessionFailTextOf(err)');
     expect(src).toContain("'نشست ساخته نشد — ' + err.message");
     expect(src).toContain(": 'نشست ساخته نشد'");
@@ -268,7 +279,7 @@ describe('حالت جلسهٔ درمانگر — S۳ اجرای تمام‌صف�
 describe('حالت جلسهٔ درمانگر — S۴ خلاصهٔ پایانی به ترتیب صف', () => {
   test('واکشی نتایج صف از نقطهٔ API تازه با پارامتر اختیاری صف کلاینت', () => {
     expect(src).toContain('api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results${queueParam}`)');
-    expect(src).toContain('JSON.stringify(liveItems.map(({ ref, slot, order, type }) => ({ ref, slot, order, type })))');
+    expect(src).toContain('JSON.stringify(liveItems.map(({ ref, slot, order, type, stage_id }) => ({ ref, slot, order, type, stage_id })))');
     expect(src).toContain('gmk-sess__summary');
     expect(src).toContain('gmk-sess__sumcard');
     expect(src).toContain('gmk-sess__sumrank');
@@ -537,17 +548,100 @@ describe('حالت جلسهٔ درمانگر — باند سنی خودکار پ
   });
 });
 
+describe('حالت جلسهٔ درمانگر — موج بستهٔ کوتاه مرحله‌محور (حکم دور ۴)', () => {
+  test('سقف نرم شش ثابت است و ظرفیت اسلات فقط پیشنهاد پیشنهاد خودکار می‌ماند', () => {
+    expect(SESSION_MAX_ITEMS).toBe(6);
+    expect(SLOT_CAPACITY).toEqual({ warmup: 1, main: 2, closing: 1 });
+    expect(src).toContain("api.get('/api/games/stages')");
+  });
+
+  test('چیپ‌های پلهٔ واقعی فقط برای بسته/kind از کاتالوگ سرور با باند سنی هم‌نوار سرور', () => {
+    expect(src).toContain('function stageListForAct(act)');
+    expect(src).toContain("act.type !== 'pkg'");
+    expect(src).toContain("age <= 6 ? '4-6' : '7-12'");
+    expect(src).toContain("'خودکار'");
+    expect(src).toContain('`پلهٔ ${fa(st.index)} · ${st.title_fa}`');
+    expect(src).toContain('gmk-sess__stage--on');
+    expect(src).toContain("'aria-pressed'");
+    expect(src).toContain('gmk-sess__pickedwrap');
+  });
+
+  test('قالب‌های آماده: چهار قالب با خاتمهٔ قالب حافظه مسیر پیوند و قالب تک‌گرم‌کننده بدون بلوک اصلی', () => {
+    expect(SESSION_TEMPLATES.length).toBe(4);
+    const titles = SESSION_TEMPLATES.map((t: { title: string }) => t.title);
+    expect(titles).toEqual(['توجه کوتاه', 'توجه و تمرکز', 'حافظهٔ کاری', 'سرعت و هماهنگی']);
+    const focusMini = SESSION_TEMPLATES.find((t: { id: string }) => t.id === 'focus-mini');
+    expect(focusMini.slots.main).toEqual([]);
+    const memory = SESSION_TEMPLATES.find((t: { id: string }) => t.id === 'memory');
+    expect(memory.slots.closing).toEqual(['trail-fa']);
+    expect(memory.slots.main).toEqual(['spatial-nback-fa', 'pinball-recall-fa']);
+  });
+
+  test('اسلاگ‌های قالب‌ها همگی در منبع یگانهٔ کلاینت (rehacom.js) زنده‌اند', async () => {
+    const R = await import(['../../public/assets/js/rehacom.js'].join(''));
+    const slugs = new Set(R.ARCADE_GAMES.map((g: { slug: string }) => g.slug));
+    for (const t of SESSION_TEMPLATES) {
+      for (const key of ['warmup', 'main', 'closing'] as const) {
+        for (const ref of t.slots[key]) expect(slugs.has(ref), `${ref} در قالب ${t.id}`).toBe(true);
+      }
+    }
+  });
+
+  test('کپی جلسهٔ قبل: کلید per-کودک در localStorage و ثبت پس از ساخت موفق نشست', () => {
+    expect(src).toContain("'gmk_session_last_'");
+    expect(src).toContain('function lastQueueOfChild(childId)');
+    expect(src).toContain('rememberLastQueue(state.childId,');
+    expect(src).toContain('کپی جلسهٔ قبل');
+    expect(src).toContain('runTemplateFill(t)');
+    expect(src).toContain('runLastQueueFill(last)');
+  });
+});
+
 describe('حالت جلسهٔ درمانگر — منطق خالص (اجرای واقعی ماژول در node)', () => {
-  test('اعتبارسنجی ظرفیت: کمتر از دو فعالیت، بلوک اصلی اجباری، سقف چهار، تکراری', () => {
-    expect(validate({ warmup: [], main: [], closing: [] })).toEqual({ ok: false, msg: 'حداقل دو فعالیت لازم است' });
-    expect(validate({ warmup: [arc('a')], main: [], closing: [arc('c')] })).toEqual({ ok: false, msg: 'بلوک اصلی نمی‌تواند خالی بماند' });
-    expect(validate({
+  test('اعتبارسنجی حکم دور ۴: تک‌تمرین و بی‌بلوک اصلی مجاز، سقف شش، کلید تکراری‌ستیزی پله‌دار', () => {
+    expect(validate({ warmup: [], main: [], closing: [] })).toEqual({ ok: true, msg: '' });
+    expect(validate({ warmup: [arc('a')], main: [], closing: [] })).toEqual({ ok: true, msg: '' });
+    expect(validate({ warmup: [arc('a')], main: [], closing: [arc('c')] })).toEqual({ ok: true, msg: '' });
+    const six = {
       warmup: [arc('a')],
-      main: [pkg('m1'), pkg('m2'), pkg('m3')],
+      main: [pkg('m1'), pkg('m2'), pkg('m3'), arc('b')],
       closing: [arc('c')]
-    })).toEqual({ ok: false, msg: 'حداکثر چهار فعالیت در یک جلسه' });
+    };
+    expect(validate(six)).toEqual({ ok: true, msg: '' });
+    const seven = { warmup: [arc('a')], main: [pkg('m1'), pkg('m2'), pkg('m3'), arc('b'), arc('d')], closing: [arc('c')] };
+    expect(validate(seven)).toEqual({ ok: false, msg: 'حداکثر شش فعالیت در یک جلسه' });
     expect(validate({ warmup: [], main: [pkg('m'), pkg('m')], closing: [] })).toEqual({ ok: false, msg: 'این فعالیت تکراری است' });
-    expect(validate(queue3)).toEqual({ ok: true, msg: '' });
+    const staged = { warmup: [], main: [{ ...pkg('m'), stage_id: 's2' }, { ...pkg('m'), stage_id: 's5' }], closing: [] };
+    expect(validate(staged)).toEqual({ ok: true, msg: '' });
+    const sameStage = { warmup: [], main: [{ ...pkg('m'), stage_id: 's2' }, { ...pkg('m'), stage_id: 's2' }], closing: [] };
+    expect(validate(sameStage)).toEqual({ ok: false, msg: 'این فعالیت تکراری است' });
+    const dupArcade = { warmup: [arc('a')], main: [arc('a')], closing: [] };
+    expect(validate(dupArcade)).toEqual({ ok: false, msg: 'این فعالیت تکراری است' });
+  });
+
+  test('هشدارهای نرم: تک‌تمرین، بدون بلوک اصلی و فراتر از پیشنهاد اسلات — فقط برچسب، نه سد', () => {
+    expect(advisories({ warmup: [], main: [], closing: [] })).toEqual([]);
+    expect(advisories({ warmup: [arc('a')], main: [], closing: [] })).toEqual(['نشست تک‌فعالیتی است', 'بدون بلوک اصلی']);
+    expect(advisories(queue3)).toEqual([]);
+    const overMain = { warmup: [arc('a')], main: [pkg('m1'), pkg('m2'), pkg('m3')], closing: [] };
+    expect(advisories(overMain)).toEqual(['بیش از پیشنهاد در بلوک اصلی']);
+    const emptyMainOver = { warmup: [arc('a')], main: [], closing: [arc('c'), arc('d')] };
+    expect(advisories(emptyMainOver)).toEqual(['بدون بلوک اصلی', 'بیش از پیشنهاد در خاتمه‌کننده']);
+  });
+
+  test('صف POST با پلهٔ پین‌شده: stage_id فقط برای بسته و بی‌پله عین قرارداد کهن', () => {
+    const rows = queueOf({
+      warmup: [arc('alertness-fa')],
+      main: [{ ...pkg('pkg-gonogo'), stage_id: 's3' }, pkg('pkg-gonogo2')],
+      closing: []
+    }).map((i) => [i.ref, i.slot, i.order, i.type, (i as unknown as { stage_id?: string }).stage_id ?? null]);
+    expect(rows).toEqual([
+      ['alertness-fa', 'warmup', 0, 'arcade', null],
+      ['pkg-gonogo', 'main', 1, 'pkg', 's3'],
+      ['pkg-gonogo2', 'main', 2, 'pkg', null]
+    ]);
+    const arcadeStaged = queueOf({ warmup: [{ ...arc('alertness-fa'), stage_id: 's2' }], main: [], closing: [] });
+    expect((arcadeStaged[0] as unknown as { stage_id?: string }).stage_id).toBeUndefined();
   });
 
   test('مدت تخمینی: سه فعالیت ۱۴ تا ۲۸ دقیقه با ارقام فارسی', () => {

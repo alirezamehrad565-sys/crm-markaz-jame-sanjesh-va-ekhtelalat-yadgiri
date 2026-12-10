@@ -3,7 +3,7 @@
 // (هم‌سنگ دست d2 که ردیف‌های بالایی و پایینی‌اش پر از کارت است). نردبان برای بانک متراکم‌تر آینده هم آماده است: s۳ تا ۲۴ و s۴ تا ۳۰ خانه (ستون‌های ۵–۶).
 // سقف پنجرهٔ زمانی هر مرحله متناسب با تراکم سخاوتمندانه بالا رفت (۲۲/۱۹/۱۷/۱۵/۱۳ → ۲۴/۲۶/۲۸/۳۰/۳۰ هزارم‌ثانیه) — موتور min(authored, سقف) می‌گیرد و
 // سقف ۳۰هزارم‌ثانیه‌ای موتور کلاینت محفوظ است؛ هیچ موج authored بانک کنونی دیگر قیچی نمی‌شود (سقف کهنهٔ ۱۳هزارم‌ثانیهٔ s۵ حذف شد).
-import { GAME_KINDS, type AccuracyStageRule, type GameKind } from './registry';
+import { GAME_KINDS, GAME_KIND_IDS, type AccuracyStageRule, type GameKind } from './registry';
 import { nbackMasteryGateOf } from './scoring';
 import type { AgeBandId } from './protocol';
 
@@ -369,4 +369,30 @@ export function simonItemInStage(
   stageId: string | null | undefined
 ): boolean {
   return GAME_KINDS.simon.itemInStage(item, stageId);
+}
+
+
+/* موج ۱.۲۷.۱۷۵ — حکم دور ۴ مسابقهٔ نقد و طراحی، مدل A (انتخابگر پله در بسته‌ساز):
+   الگوی شناسهٔ پلهٔ پین‌شده در آیتم نشست و کاتالوگ فقط‌خواندنی پله‌ها از منبع یگانهٔ registry —
+   نردبان هر دو باند سنی، تغذیه‌کنندهٔ GET /api/games/stages و چیپ‌های انتخاب پلهٔ کلاینت.
+   هیچ نردبانی اینجا تعریف نمی‌شود؛ فقط پردهٔ خواندن روی stageList همان registry است. */
+export const STAGE_ID_PATTERN = /^s[1-6]$/;
+
+export interface StageCatalogEntry {
+  id: string;
+  index: number;
+  title_fa: string;
+  difficulty: number;
+}
+
+export function stageCatalogOf(): Record<string, Record<'4-6' | '7-12', StageCatalogEntry[]>> {
+  const lite = (s: StageDef): StageCatalogEntry => ({ id: s.id, index: s.index, title_fa: s.title_fa, difficulty: s.difficulty });
+  const out: Record<string, Record<'4-6' | '7-12', StageCatalogEntry[]>> = {};
+  for (const kind of GAME_KIND_IDS) {
+    out[kind] = {
+      '4-6': stageListOf(kind, '4-6').map(lite),
+      '7-12': stageListOf(kind, '7-12').map(lite)
+    };
+  }
+  return out;
 }

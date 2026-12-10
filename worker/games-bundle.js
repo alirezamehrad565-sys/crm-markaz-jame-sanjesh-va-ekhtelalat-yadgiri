@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.27.174";
+var APP_VERSION = "1.27.175";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -27151,6 +27151,19 @@ __name(stageStimViewOf, "stageStimViewOf");
 var CORSI_STAGE_MAX_SPAN2 = GAME_KINDS.corsi.levers.bank_caps;
 var SPAN_STAGE_MAX_DIGITS2 = GAME_KINDS.span.levers.bank_caps;
 var SIMON_STAGE_MAX_SPAN2 = GAME_KINDS.simon.levers.bank_caps;
+var STAGE_ID_PATTERN = /^s[1-6]$/;
+function stageCatalogOf() {
+  const lite = /* @__PURE__ */ __name((s) => ({ id: s.id, index: s.index, title_fa: s.title_fa, difficulty: s.difficulty }), "lite");
+  const out = {};
+  for (const kind of GAME_KIND_IDS) {
+    out[kind] = {
+      "4-6": stageListOf(kind, "4-6").map(lite),
+      "7-12": stageListOf(kind, "7-12").map(lite)
+    };
+  }
+  return out;
+}
+__name(stageCatalogOf, "stageCatalogOf");
 
 // src/domain/games/evidence.ts
 var EVIDENCE_RULES_VERSION = "1.1.0";
@@ -28629,7 +28642,7 @@ var MAX_RT_MS = 12e4;
 var STALE_SESSION_MS = 6 * 3600 * 1e3;
 var STALL_DAYS = 7;
 var SESSION_LINK_TTL_MINUTES = 120;
-var SESSION_GROUP_MAX_ITEMS = 4;
+var SESSION_GROUP_MAX_ITEMS = 6;
 var SESSION_ARCADE_URL_PREFIX = "/arcade/";
 var SESSION_GROUP_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 var VALIDITY_RANK = { valid: 0, partial: 1, invalid: 2 };
@@ -29130,7 +29143,7 @@ function createGamesService(deps) {
     }));
   }
   __name(listMissions, "listMissions");
-  async function issueLinkForMission(missionId, actor, ttlMinutes) {
+  async function issueLinkForMission(missionId, actor, ttlMinutes, opts = {}) {
     const missionRow = await db.queryOne(`SELECT * FROM game_missions WHERE id = ?`, [missionId]);
     if (!missionRow) throw new NotFoundError("\u0645\u0623\u0645\u0648\u0631\u06CC\u062A");
     const rxRow = await db.queryOne(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
@@ -29149,7 +29162,9 @@ function createGamesService(deps) {
     if (executed >= dose.max_missions_per_day) {
       throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u0645\u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A\u061B \u067E\u06CC\u0627\u0645 \u067E\u0627\u06CC\u0627\u0646 \u0622\u0631\u0627\u0645 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
     }
-    await db.execute(`UPDATE game_links SET revoked_at = ? WHERE mission_id = ? AND revoked_at IS NULL`, [isoOf(now()), missionId]);
+    if (opts.revokeExistingLinks !== false) {
+      await db.execute(`UPDATE game_links SET revoked_at = ? WHERE mission_id = ? AND revoked_at IS NULL`, [isoOf(now()), missionId]);
+    }
     const jti = crypto.randomUUID();
     const secret = randomSecret();
     const token = `${jti}.${secret}`;
@@ -29289,6 +29304,9 @@ function createGamesService(deps) {
     if (!rx) return null;
     const pkg = await loadPackage(rx.package_id, rx.package_version);
     const session = await db.queryOne(
+      `SELECT * FROM game_sessions WHERE mission_id = ? AND link_jti = ? ORDER BY created_at DESC LIMIT 1`,
+      [mission.id, link.jti]
+    ) ?? await db.queryOne(
       `SELECT * FROM game_sessions WHERE mission_id = ? ORDER BY created_at DESC LIMIT 1`,
       [mission.id]
     );
@@ -29595,7 +29613,7 @@ function createGamesService(deps) {
     );
   }
   __name(stampSessionGroup, "stampSessionGroup");
-  async function sessionSeedOf(res, sessionId) {
+  async function sessionSeedOf(res, sessionId, pinnedStageId) {
     const mode = res.pkg.body.mode ?? "training";
     const mission = missionConfigOf(res);
     const touchItems = (mission.items ?? []).filter((it) => it.type === "touch_report");
@@ -29606,6 +29624,7 @@ function createGamesService(deps) {
     if (mode === "training") {
       const sctx = await stageContextOf(res.rx.id, await childAgeOf(res.rx.child_id), res.pkg.body, gameKindOf(mission.game));
       stageId = sctx?.stage.id ?? null;
+      if (pinnedStageId) stageId = pinnedStageId;
     }
     let sequenceJson = null;
     const missionKind = gameKindOf(mission.game);
@@ -29666,9 +29685,9 @@ function createGamesService(deps) {
       const nowIso = isoOf(now());
       const groupIdx = groupRef ? await nextGroupIndexOf(groupRef) : null;
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index)
-         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?)`,
-        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index, link_jti)
+         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?,?)`,
+        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx, res.link.jti]
       );
     }
     await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
@@ -30243,21 +30262,56 @@ function createGamesService(deps) {
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
     const items = Array.isArray(input2.items) ? input2.items : [];
     if (items.length < 1 || items.length > SESSION_GROUP_MAX_ITEMS) {
-      throw new ValidationError("\u0646\u0634\u0633\u062A \u0628\u0627 \u06F1 \u062A\u0627 \u06F4 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
+      throw new ValidationError("\u0646\u0634\u0633\u062A \u0628\u0627 \u06F1 \u062A\u0627 \u06F6 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
     }
     for (const it of items) {
       if (!it || typeof it.ref !== "string" || it.ref.trim() === "" || it.ref.length > 64) {
         throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
       }
       if (!Number.isInteger(it.slot) || it.slot < 0 || it.slot > 2) throw new ValidationError("\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u0628\u0627\u0634\u062F");
-      if (!Number.isInteger(it.order) || it.order < 0 || it.order > 3) throw new ValidationError("\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F");
+      if (!Number.isInteger(it.order) || it.order < 0 || it.order > 5) throw new ValidationError("\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F");
+      if (it.stage_id !== void 0 && it.stage_id !== null && !STAGE_ID_PATTERN.test(it.stage_id)) {
+        throw new ValidationError("\u067E\u0644\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F");
+      }
     }
-    const refs = items.map((it) => it.ref.trim());
-    if (new Set(refs).size !== refs.length) throw new ValidationError("\u0641\u0639\u0627\u0644\u06CC\u062A \u062A\u06A9\u0631\u0627\u0631\u06CC \u062F\u0631 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
-    const ordered = items.map((it, i) => ({ ref: refs[i], slot: it.slot, order: it.order })).sort((a, b) => a.order - b.order);
+    const seenKeys = /* @__PURE__ */ new Set();
+    const ordered = items.map((it) => {
+      const ref = it.ref.trim();
+      const stageId = it.stage_id ?? null;
+      const key = sessionArcadeOf(ref) ? `a:${ref}` : stageId ? `k:${ref}|${stageId}` : `k:${ref}`;
+      if (seenKeys.has(key)) throw new ValidationError("\u0641\u0639\u0627\u0644\u06CC\u062A \u062A\u06A9\u0631\u0627\u0631\u06CC \u062F\u0631 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
+      seenKeys.add(key);
+      return { ref, slot: it.slot, order: it.order, stage_id: stageId };
+    }).sort((a, b) => a.order - b.order);
     const groupId = crypto.randomUUID();
     const today = tehranTodayYmd(now());
     const addresses = [];
+    const missionRows = /* @__PURE__ */ new Map();
+    const missionIdCount = /* @__PURE__ */ new Map();
+    for (let i = 0; i < ordered.length; i++) {
+      const item = ordered[i];
+      if (sessionArcadeOf(item.ref)) continue;
+      let missionRow = await db.queryOne(
+        `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+         WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+         ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+        [input2.childId, item.ref, today]
+      );
+      if (!missionRow) {
+        missionRow = await db.queryOne(
+          `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+           WHERE p.child_id = ? AND p.package_id = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
+           ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
+          [input2.childId, item.ref, today]
+        );
+      }
+      if (!missionRow) throw new ValidationError(`\u0628\u0631\u0627\u06CC \u0641\u0639\u0627\u0644\u06CC\u062A \xAB${item.ref}\xBB \u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u0632\u0645\u0627\u0646\u200C\u0628\u0646\u062F\u06CC\u200C\u0634\u062F\u0647\u200C\u0627\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F`);
+      missionRows.set(i, missionRow);
+      missionIdCount.set(missionRow.id, (missionIdCount.get(missionRow.id) ?? 0) + 1);
+    }
+    const multiCutMissionIds = new Set(
+      [...missionIdCount.entries()].filter(([, n]) => n > 1).map(([id]) => id)
+    );
     for (let i = 0; i < ordered.length; i++) {
       const item = ordered[i];
       const arcade = sessionArcadeOf(item.ref);
@@ -30286,33 +30340,29 @@ function createGamesService(deps) {
         });
         continue;
       }
-      let missionRow = await db.queryOne(
-        `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
-         WHERE p.child_id = ? AND m.mission_ref = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
-         ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
-        [input2.childId, item.ref, today]
-      );
-      if (!missionRow) {
-        missionRow = await db.queryOne(
-          `SELECT m.* FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
-           WHERE p.child_id = ? AND p.package_id = ? AND p.status = 'active' AND m.status IN ('pending','in_progress')
-           ORDER BY CASE WHEN m.scheduled_for >= ? THEN 0 ELSE 1 END, m.scheduled_for, m.created_at LIMIT 1`,
-          [input2.childId, item.ref, today]
-        );
-      }
-      if (!missionRow) throw new ValidationError(`\u0628\u0631\u0627\u06CC \u0641\u0639\u0627\u0644\u06CC\u062A \xAB${item.ref}\xBB \u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u0632\u0645\u0627\u0646\u200C\u0628\u0646\u062F\u06CC\u200C\u0634\u062F\u0647\u200C\u0627\u06CC \u06CC\u0627\u0641\u062A \u0646\u0634\u062F`);
-      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES);
+      const missionRow = missionRows.get(i);
+      if (!missionRow) throw new NotFoundError("\u0645\u0623\u0645\u0648\u0631\u06CC\u062A");
       const sessionId = crypto.randomUUID();
       const rx = await db.queryOne(`SELECT * FROM game_prescriptions WHERE id = ?`, [missionRow.prescription_id]);
       if (!rx) throw new NotFoundError("\u0627\u0631\u0633\u0627\u0644");
       const pkg = await loadPackage(rx.package_id, rx.package_version);
+      if (item.stage_id) {
+        const mission = pkg.body.missions.find((m) => m.id === missionRow.mission_ref);
+        if (!mission) throw new NotFoundError("\u0645\u0623\u0645\u0648\u0631\u06CC\u062A \u062F\u0631 \u0628\u0633\u062A\u0647");
+        const kind = gameKindOf(mission.game);
+        if ((pkg.body.mode ?? "training") !== "training") throw new ValidationError("\u0627\u0646\u062A\u062E\u0627\u0628 \u067E\u0644\u0647 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646 \u0622\u0645\u0648\u0632\u0634\u06CC \u0645\u0639\u0646\u0627 \u062F\u0627\u0631\u062F");
+        if (pkg.body.stages_enabled === false) throw new ValidationError("\u0627\u06CC\u0646 \u062A\u0645\u0631\u06CC\u0646 \u067E\u0644\u0647\u200C\u0628\u0646\u062F\u06CC \u0646\u062F\u0627\u0631\u062F");
+        const band = bandForAge(await childAgeOf(input2.childId)).band;
+        if (!stageById(band, item.stage_id, kind)) throw new ValidationError("\u067E\u0644\u0647\u0654 \u0627\u0646\u062A\u062E\u0627\u0628\u06CC \u0628\u0631\u0627\u06CC \u0627\u06CC\u0646 \u062A\u0645\u0631\u06CC\u0646 \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F");
+      }
+      const outcome = await issueLinkForMission(missionRow.id, actor, SESSION_LINK_TTL_MINUTES, { revokeExistingLinks: !multiCutMissionIds.has(missionRow.id) });
       const linkRow = await db.queryOne(`SELECT * FROM game_links WHERE jti = ?`, [outcome.jti]);
       if (!linkRow) throw new NotFoundError("\u0644\u06CC\u0646\u06A9");
-      const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId);
+      const seed = await sessionSeedOf({ link: linkRow, mission: missionRow, rx, pkg, session: null }, sessionId, item.stage_id ?? void 0);
       await db.execute(
-        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index)
-         VALUES (?,?,'parent_pre','valid',?,?,?,?,?)`,
-        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i]
+        `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, session_group_id, activity_index, link_jti)
+         VALUES (?,?,'parent_pre','valid',?,?,?,?,?,?)`,
+        [sessionId, missionRow.id, seed.mode, seed.sequenceJson, seed.stageId, groupId, i, outcome.jti]
       );
       addresses.push({
         index: i,
@@ -30400,7 +30450,9 @@ function createGamesService(deps) {
     }, "pushPkgItem");
     if (queueClean.length) {
       const byRef = new Map(sessions.map((s) => [s.mission_ref, s]));
-      const queuedRefs = /* @__PURE__ */ new Set();
+      const byRefStage = new Map(sessions.map((s) => [`${s.mission_ref}|${s.stage_id ?? ""}`, s]));
+      const keyOfSession = /* @__PURE__ */ __name((s) => `${s.mission_ref}|${s.stage_id ?? ""}`, "keyOfSession");
+      const queuedKeys = /* @__PURE__ */ new Set();
       for (const q of queueClean) {
         const arcade = sessionArcadeOf(q.ref);
         if (arcade) {
@@ -30425,13 +30477,13 @@ function createGamesService(deps) {
           });
           continue;
         }
-        const s = byRef.get(q.ref);
-        if (!s || queuedRefs.has(q.ref)) continue;
-        queuedRefs.add(q.ref);
+        const s = q.stage_id ? byRefStage.get(`${q.ref}|${q.stage_id}`) ?? byRef.get(q.ref) : byRef.get(q.ref);
+        if (!s || queuedKeys.has(keyOfSession(s))) continue;
+        queuedKeys.add(keyOfSession(s));
         await pushPkgItem(s, items.length);
       }
       for (const s of sessions) {
-        if (queuedRefs.has(s.mission_ref)) continue;
+        if (queuedKeys.has(keyOfSession(s))) continue;
         await pushPkgItem(s, items.length);
       }
     } else {
@@ -30448,13 +30500,17 @@ function createGamesService(deps) {
     const out = [];
     for (const q of queue) {
       const ref = typeof q?.ref === "string" ? q.ref.trim() : "";
-      if (!ref || ref.length > 64 || seen.has(ref)) continue;
-      seen.add(ref);
+      if (!ref || ref.length > 64) continue;
+      const stage = typeof q?.stage_id === "string" && STAGE_ID_PATTERN.test(q.stage_id) ? q.stage_id : void 0;
+      const key = stage ? `${ref}|${stage}` : ref;
+      if (seen.has(key)) continue;
+      seen.add(key);
       out.push({
         ref,
         slot: Number.isInteger(q?.slot) ? q.slot : 0,
         order: Number.isInteger(q?.order) ? q.order : out.length,
-        type: q.type
+        type: q.type,
+        stage_id: stage
       });
     }
     return out.sort((a, b) => a.order - b.order);
@@ -30619,7 +30675,7 @@ function createGamesService(deps) {
   __name(childRecommendations, "childRecommendations");
   async function computeSessionSummary(input2, actor) {
     const ids = Array.isArray(input2.sessionIds) ? input2.sessionIds.map((x) => String(x).trim()).filter((x) => x !== "") : [];
-    if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F4 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
+    if (ids.length < 1 || ids.length > SESSION_GROUP_MAX_ITEMS) throw new ValidationError("\u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u06F6 \u062C\u0644\u0633\u0647 \u062F\u0631 \u06CC\u06A9 \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0646\u06CC\u0633\u062A");
     if (new Set(ids).size !== ids.length) throw new ValidationError("\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A");
     const rows = await db.query(
       `SELECT s.*, m.mission_ref, m.prescription_id, p.child_id
@@ -32239,7 +32295,8 @@ var PreviewFeedbackSchema = external_exports.object({
   rt_ms: external_exports.number().min(0).max(12e4).nullable().optional()
 });
 var SessionSummaryRequestSchema = external_exports.object({
-  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(4).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
+  // موج ۱.۲۷.۱۷۵ — سقف خلاصه هم با سقف نرم شش نشست هم‌موج شد
+  session_ids: external_exports.array(external_exports.string().trim().min(1).max(64)).min(1).max(6).refine((ids) => new Set(ids).size === ids.length, "\u0634\u0646\u0627\u0633\u0647\u0654 \u062C\u0644\u0633\u0647 \u062A\u06A9\u0631\u0627\u0631\u06CC \u0627\u0633\u062A"),
   persist: external_exports.boolean().optional()
 });
 var SESSION_SLOT_INDEX = { warmup: 0, main: 1, closing: 2, closer: 2, close: 2 };
@@ -32250,18 +32307,21 @@ var SessionLinkItemSchema = external_exports.object({
   ref: SessionRefSchema.nullish(),
   mission_ref: SessionRefSchema.nullish(),
   slot: SessionSlotSchema,
-  order: external_exports.number().int().min(0).max(3)
+  // موج ۱.۲۷.۱۷۵ — حکم دور ۴: ترتیب ۰ تا ۵ و پلهٔ اختیاری s1..s6 (فقط kind/pkg معنا دارد؛ arcade پله ندارد)
+  order: external_exports.number().int().min(0).max(5),
+  stage_id: external_exports.string().trim().regex(STAGE_ID_PATTERN, "\u067E\u0644\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F").nullish()
 });
 function sessionItemRefOf(v) {
   return (v.ref ?? v.mission_ref ?? "").trim();
 }
 __name(sessionItemRefOf, "sessionItemRefOf");
-var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type }));
-var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(4);
+var SessionQueueItemSchema = SessionLinkItemSchema.extend({ type: external_exports.enum(["arcade", "pkg", "kind"]).optional() }).transform((v) => ({ ref: sessionItemRefOf(v), slot: v.slot, order: v.order, type: v.type, stage_id: v.stage_id ?? void 0 }));
+var SessionQueueSchema = external_exports.array(SessionQueueItemSchema).min(1).max(6);
 var SessionLinkCreateSchema = external_exports.object({
   child_id: external_exports.string().trim().min(1).max(64),
-  // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)؛ جلسهٔ درمانی درون‌اپ همچنان ۲ تا ۴
-  items: external_exports.array(SessionLinkItemSchema).min(1).max(4).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order })))
+  // موج ۱.۲۷.۱۴۹ — حداقل ۱: ارسال تک‌تمرین مستقل برای خانواده (ارسال به دانش‌آموز)
+  // موج ۱.۲۷.۱۷۵ — سقف نرم شش حکم دور ۴: سدهای «حداقل دو فعالیت» و «بلوک اصلی اجباری» UI لغو شدند و اینجا هم با سقف شش هم‌موج
+  items: external_exports.array(SessionLinkItemSchema).min(1).max(6).transform((items) => items.map((it) => ({ ref: sessionItemRefOf(it), slot: it.slot, order: it.order, stage_id: it.stage_id ?? null })))
 });
 var FA_DIGITS_MSG = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
 function faDigitsMsg(v) {
@@ -32279,18 +32339,19 @@ function faZodIssueMessage(issue2) {
   if (issue2.code === "too_big" || issue2.code === "too_small") {
     if (issue2.origin === "array") {
       if (leaf === "items") {
-        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u0641\u0639\u0627\u0644\u06CC\u062A \u062F\u0631 \u06CC\u06A9 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0646\u0634\u0633\u062A \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u06CC\u06A9 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0634\u0634 \u0641\u0639\u0627\u0644\u06CC\u062A \u062F\u0631 \u06CC\u06A9 \u0646\u0634\u0633\u062A \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0646\u0634\u0633\u062A \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u06CC\u06A9 \u0641\u0639\u0627\u0644\u06CC\u062A \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
       }
       if (leaf === "session_ids") {
-        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A";
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0634\u0634 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u062D\u062F\u0627\u0642\u0644 \u06CC\u06A9 \u062C\u0644\u0633\u0647 \u0628\u0631\u0627\u06CC \u062E\u0644\u0627\u0635\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A";
       }
       if (leaf === "queue") {
-        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0686\u0647\u0627\u0631 \u0622\u06CC\u062A\u0645 \u062F\u0631 \u0635\u0641 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0635\u0641 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u062E\u0627\u0644\u06CC \u0628\u0627\u0634\u062F";
+        return issue2.code === "too_big" ? "\u062D\u062F\u0627\u06A9\u062B\u0631 \u0634\u0634 \u0622\u06CC\u062A\u0645 \u062F\u0631 \u0635\u0641 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u0635\u0641 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u062E\u0627\u0644\u06CC \u0628\u0627\u0634\u062F";
       }
       return issue2.code === "too_big" ? "\u062A\u0639\u062F\u0627\u062F \u0645\u0648\u0627\u0631\u062F \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A" : "\u062A\u0639\u062F\u0627\u062F \u0645\u0648\u0627\u0631\u062F \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062D\u062F \u0645\u062C\u0627\u0632 \u0627\u0633\u062A";
     }
     if (leaf === "slot") return "\u0627\u0633\u0644\u0627\u062A \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2 \u06CC\u0627 warmup/main/closing \u0628\u0627\u0634\u062F";
-    if (leaf === "order") return "\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F";
+    if (leaf === "order") return "\u062A\u0631\u062A\u06CC\u0628 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F";
+    if (leaf === "stage_id") return "\u067E\u0644\u0647\u0654 \u0641\u0639\u0627\u0644\u06CC\u062A \u0628\u0627\u06CC\u062F s1 \u062A\u0627 s6 \u0628\u0627\u0634\u062F";
     if (issue2.origin === "number") {
       const bound = boundNumber(issue2, issue2.code === "too_big" ? "maximum" : "minimum");
       if (bound !== null) return issue2.code === "too_big" ? `\u0645\u0642\u062F\u0627\u0631 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 ${bound} \u0628\u0627\u0634\u062F` : `\u0645\u0642\u062F\u0627\u0631 \u0628\u0627\u06CC\u062F \u062F\u0633\u062A\u200C\u06A9\u0645 ${bound} \u0628\u0627\u0634\u062F`;
@@ -32385,6 +32446,9 @@ function registerGamesRoutes(app, service) {
   });
   app.get("/api/games/goals", requireRole("manager", "therapist", "secretary"), async (c) => {
     return c.json({ data: await service.listGoals() }, 200);
+  });
+  app.get("/api/games/stages", requireRole("manager", "therapist", "secretary"), async (c) => {
+    return c.json({ data: stageCatalogOf() }, 200);
   });
   app.post("/api/games/goals", requireRole("manager"), async (c) => {
     const actor = getAuthContext(c);

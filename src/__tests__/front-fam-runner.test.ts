@@ -82,13 +82,13 @@ describe('پاکت یکتای جلسهٔ خانواده (decodeSeq/encodeSeq —
     expect(decode(wrap('"just-a-string"'))).toBeNull();
   });
 
-  it('سقف چهار اسلات: بیشتر از چهار مورد → چهار مورد نخست (گرم‌کردن ۱ / اصلی ۲ / پایانی ۱)', () => {
+  it('سقف شش فعالیت (حکم دور ۴): بیشتر از شش مورد → شش مورد نخست', () => {
     const big: Seq = {
       v: 1,
-      items: Array.from({ length: 6 }, (_, i) => ({ n: `تمرین ${fa(i + 1)}`, u: `/arcade/g${fa(i + 1)}/` }))
+      items: Array.from({ length: 7 }, (_, i) => ({ n: `تمرین ${fa(i + 1)}`, u: `/arcade/g${fa(i + 1)}/` }))
     };
     const decoded = decode(specPayload(big));
-    expect(decoded?.items).toHaveLength(4);
+    expect(decoded?.items).toHaveLength(6);
   });
 
   it('پاکت با padding همنیم‌بُعد هم خوانده می‌شود — سخت‌گیری فقط در تولید', () => {

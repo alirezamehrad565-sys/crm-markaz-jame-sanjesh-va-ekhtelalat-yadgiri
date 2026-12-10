@@ -20,6 +20,8 @@ const SLOT_MINUTES_CHILD = { warmup: [3, 3], main: [18, 18], closing: [3, 3] };
 const MAIN_PAUSE_MAX = 2;
 const PAUSE_TEXT = 'مکث آرام ۳۰ ثانیه‌ای — بی‌تکلیف، بدون شمارشگر مرئی برای کودک';
 const SLOT_CAPACITY = { warmup: 1, main: 2, closing: 1 };
+const SESSION_MAX_ITEMS = 6;
+const LAST_QUEUE_KEY_PREFIX = 'gmk_session_last_';
 const SLOT_RANK = { warmup: 0, main: 1, closing: 2 };
 const SLOT_CLS = { warmup: 'gmk-sess__slot--warm', main: 'gmk-sess__slot--main', closing: 'gmk-sess__slot--close' };
 
@@ -70,6 +72,13 @@ const ARCADE_FALLBACK = {
   'challenge-10-seconds-fa': { roles: ['main'], tier: 2, ages: [8, 15], minutes: [2, 4] }
 };
 
+const SESSION_TEMPLATES = [
+  { id: 'focus-mini', title: 'توجه کوتاه', slots: { warmup: ['alertness-fa'], main: [], closing: ['pursuit-rotor-fa'] } },
+  { id: 'attention', title: 'توجه و تمرکز', slots: { warmup: ['alertness-fa'], main: ['vigilance-fa', 'train-of-thoughts-fa'], closing: ['pursuit-rotor-fa'] } },
+  { id: 'memory', title: 'حافظهٔ کاری', slots: { warmup: [], main: ['spatial-nback-fa', 'pinball-recall-fa'], closing: ['trail-fa'] } },
+  { id: 'speed', title: 'سرعت و هماهنگی', slots: { warmup: [], main: ['fish-trace-fa', 'peripheral-speed-fa'], closing: ['pursuit-rotor-fa'] } }
+];
+
 const SESS_CSS = `
 .gmk-sess { display: block; }
 .gmk-sess__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-4); }
@@ -97,6 +106,14 @@ const SESS_CSS = `
 .gmk-sess__picked__rm { flex: none; width: 48px; height: 48px; display: grid; place-items: center; background: transparent; border: none; color: var(--text-3); cursor: pointer; border-radius: var(--radius-md); }
 .gmk-sess__picked__rm:hover { color: var(--error); }
 .gmk-sess__picked__rm .ico { margin: 0; }
+.gmk-sess__pickedwrap { display: flex; flex-direction: column; gap: 6px; }
+.gmk-sess__stages { display: flex; flex-wrap: wrap; gap: 4px; }
+.gmk-sess__stage { min-height: 44px; padding: 0 var(--sp-2); border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmk-sess__stage:hover { border-color: var(--primary); color: var(--text); }
+.gmk-sess__stage--on { border-color: var(--primary); background: var(--primary-soft); color: var(--on-primary-soft); }
+.gmk-sess__advisory { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--radius-full); background: var(--surface-2); border: 1px dashed var(--border); color: var(--text-2); font-size: var(--fs-xs); }
+.gmk-sess__tmplrow { margin-top: var(--sp-2); }
+.gmk-sess__tmplcap { margin: 0; color: var(--text-3); font-size: var(--fs-xs); }
 .gmk-sess__add { min-height: 48px; }
 .gmk-sess__slotcap { color: var(--text-3); font-size: var(--fs-xs); }
 .gmk-sess__pause { display: flex; align-items: center; gap: 6px; padding: 6px var(--sp-2); background: var(--surface-2); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-2); font-size: var(--fs-xs); }
@@ -238,7 +255,8 @@ function queueItemsOf(slots = state.slots) {
         slot: key,
         order: items.length,
         type: act.type,
-        title: act.title
+        title: act.title,
+        stage_id: act.type === 'pkg' && act.stage_id ? act.stage_id : undefined
       });
     }
   }
@@ -247,16 +265,24 @@ function queueItemsOf(slots = state.slots) {
 
 function validateSlots(slots = state.slots) {
   const items = queueItemsOf(slots);
-  if (items.length < 2) return { ok: false, msg: 'حداقل دو فعالیت لازم است' };
-  if (slots.main.length < 1) return { ok: false, msg: 'بلوک اصلی نمی‌تواند خالی بماند' };
-  if (items.length > 4) return { ok: false, msg: 'حداکثر چهار فعالیت در یک جلسه' };
+  if (items.length > SESSION_MAX_ITEMS) return { ok: false, msg: 'حداکثر شش فعالیت در یک جلسه' };
   const seen = new Set();
   for (const it of items) {
-    const key = `${it.type}:${it.ref}`;
+    const key = it.stage_id ? `${it.type}:${it.ref}|${it.stage_id}` : `${it.type}:${it.ref}`;
     if (seen.has(key)) return { ok: false, msg: 'این فعالیت تکراری است' };
     seen.add(key);
   }
   return { ok: true, msg: '' };
+}
+
+function slotAdvisoriesOf(slots = state.slots) {
+  const items = queueItemsOf(slots);
+  const out = [];
+  if (items.length === 1) out.push('نشست تک‌فعالیتی است');
+  if (!slots.main.length && items.length > 0) out.push('بدون بلوک اصلی');
+  const over = SLOT_ORDER.filter((key) => slots[key].length > SLOT_CAPACITY[key]);
+  if (over.length) out.push(`بیش از پیشنهاد در ${over.map((key) => SLOT_LABELS[key]).join(' و ')}`);
+  return out;
 }
 
 function isChildPlanOf(age) {
@@ -266,6 +292,48 @@ function isChildPlanOf(age) {
 function childAgeOf() {
   const age = ageYearsOf(state.childBirthDate);
   return Number.isInteger(age) ? age : null;
+}
+
+function childBandOf() {
+  const age = childAgeOf();
+  return Number.isInteger(age) && age <= 6 ? '4-6' : '7-12';
+}
+
+function stageListForAct(act) {
+  if (!act || act.type !== 'pkg' || !state.catalog?.stages) return null;
+  const band = childBandOf();
+  const kinds = Array.isArray(act.kinds) ? act.kinds : [];
+  const kind = kinds.find((k) => Array.isArray(state.catalog.stages?.[band]?.[k]) && state.catalog.stages[band][k].length);
+  return kind ? state.catalog.stages[band][kind] : null;
+}
+
+function stageChipsOf(act, onChange) {
+  const list = stageListForAct(act);
+  if (!list) return null;
+  const row = el('div', { class: 'gmk-sess__stages', role: 'group', 'aria-label': `انتخاب پلهٔ ${act.title}` });
+  row.appendChild(el('button', {
+    class: `gmk-sess__stage${act.stage_id ? '' : ' gmk-sess__stage--on'}`,
+    type: 'button',
+    'aria-pressed': act.stage_id ? 'false' : 'true',
+    'aria-label': `پلهٔ خودکار از پیشرفت کودک برای ${act.title}`,
+    onclick: () => {
+      act.stage_id = null;
+      onChange();
+    }
+  }, 'خودکار'));
+  for (const st of list) {
+    row.appendChild(el('button', {
+      class: `gmk-sess__stage${act.stage_id === st.id ? ' gmk-sess__stage--on' : ''}`,
+      type: 'button',
+      'aria-pressed': act.stage_id === st.id ? 'true' : 'false',
+      'aria-label': `پلهٔ ${fa(st.index)} — ${st.title_fa} برای ${act.title}`,
+      onclick: () => {
+        act.stage_id = st.id;
+        onChange();
+      }
+    }, `پلهٔ ${fa(st.index)} · ${st.title_fa}`));
+  }
+  return row;
 }
 
 function slotMinutesOf(slotKey, age) {
@@ -516,13 +584,14 @@ function activitiesOf(catalog) {
 }
 
 async function loadCatalog() {
-  const [pkgsRes, goalsRes] = await Promise.all([
+  const [pkgsRes, goalsRes, stagesRes] = await Promise.all([
     api.get('/api/games/packages'),
-    api.get('/api/games/goals').catch(() => null)
+    api.get('/api/games/goals').catch(() => null),
+    api.get('/api/games/stages').catch(() => null)
   ]);
   const pkgs = pkgsRes.data ?? [];
   const goals = goalsRes?.data ?? [];
-  return { pkgs, goals, goalNames: Object.fromEntries(goals.map((g) => [g.id, g.title_fa])) };
+  return { pkgs, goals, goalNames: Object.fromEntries(goals.map((g) => [g.id, g.title_fa])), stages: stagesRes?.data ?? null };
 }
 
 function takeDraft() {
@@ -546,14 +615,16 @@ function prefillDraft(draft) {
     if (!act && d.type === 'kind') {
       act = acts.find((a) => a.type === 'pkg' && a.status === 'published' && Array.isArray(a.kinds) && a.kinds.includes(d.ref)) ?? null;
     }
-    const duplicate = act ? allItems().some((it) => it.type === act.type && it.ref === act.ref) : false;
-    if (!act || act.status !== 'published' || duplicate || state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) {
+    const duplicate = act ? allItems().some((it) => it.type === act.type && it.ref === act.ref && !it.stage_id && !d.stage_id) : false;
+    if (!act || act.status !== 'published' || duplicate || allItems().length >= SESSION_MAX_ITEMS) {
       skipped += 1;
       continue;
     }
-    state.slots[slotKey].push(act);
+    const copy = { ...act };
+    if (copy.type === 'pkg' && typeof d.stage_id === 'string' && /^s[1-6]$/.test(d.stage_id)) copy.stage_id = d.stage_id;
+    state.slots[slotKey].push(copy);
   }
-  if (skipped > 0) toast('برخی فعالیت‌های ارسالی از بانک در بانک فعلی نیستند یا ظرفیت اسلات پر بود.', 'warning');
+  if (skipped > 0) toast('برخی فعالیت‌های ارسالی از بانک در بانک فعلی نیستند یا سقف نشست پر بود.', 'warning');
   else toast('اسلات‌های جلسه از کاتالوگ تمرین‌ها پیش‌پر شد.', 'info');
 }
 
@@ -753,7 +824,7 @@ function renderStudents(container) {
       el('span', { class: 'gmk-sess__crumb' }, icon('user', 15), 'جلسهٔ درمانی — گام ۱ از ۲')),
     state.childId && !state.childName
       ? el('p', { class: 'gmk-sess__note' }, icon('alert', 14), 'نام این دانش‌آموز پیدا نشد — از فهرست انتخاب کنید.')
-      : el('p', { class: 'gmk-sess__note' }, icon('info', 14), 'دانش‌آموز این جلسه را انتخاب کنید؛ سپس دو تا چهار فعالیت در سه اسلات می‌چینید.'),
+      : el('p', { class: 'gmk-sess__note' }, icon('info', 14), 'دانش‌آموز این جلسه را انتخاب کنید؛ سپس یک تا شش فعالیت در سه اسلات می‌چینید.'),
     el('div', { class: 'gmk-sess__searchrow' }, search),
     list
   ));
@@ -770,7 +841,6 @@ function pickStudent(s) {
 function slotBlock(slotKey, onChange) {
   const items = state.slots[slotKey];
   const [rmin, rmax] = SLOT_RANGE[slotKey];
-  const full = items.length >= SLOT_CAPACITY[slotKey];
   const kids = [
     el('div', { class: 'gmk-sess__slothead' },
       el('b', {}, SLOT_LABELS[slotKey]),
@@ -782,9 +852,10 @@ function slotBlock(slotKey, onChange) {
       continue;
     }
     const act = row.act;
-    kids.push(el('div', { class: 'gmk-sess__picked' },
+    const picked = el('div', { class: 'gmk-sess__picked' },
       el('b', {}, act.title),
       el('span', { class: 'badge badge--neutral' }, act.type === 'arcade' ? 'مستقل' : 'بسته'),
+      act.stage_id ? el('span', { class: 'badge badge--accent' }, `پلهٔ ${fa(Number(act.stage_id.slice(1)))}`) : null,
       el('button', {
         class: 'gmk-sess__picked__rm',
         type: 'button',
@@ -794,16 +865,17 @@ function slotBlock(slotKey, onChange) {
           if (idx >= 0) state.slots[slotKey].splice(idx, 1);
           onChange();
         }
-      }, icon('x', 16))));
+      }, icon('x', 16)));
+    const chips = stageChipsOf(act, onChange);
+    kids.push(chips ? el('div', { class: 'gmk-sess__pickedwrap' }, picked, chips) : picked);
   }
-  if (full) {
-    kids.push(el('span', { class: 'gmk-sess__slotcap' }, 'ظرفیت این اسلات پر است.'));
-  } else {
-    kids.push(el('button', {
-      class: 'btn btn--soft gmk-sess__add',
-      type: 'button',
-      onclick: (e) => lockBtn(e.currentTarget, () => openAddModal(slotKey, onChange))
-    }, icon('plus', 15), 'افزودن'));
+  kids.push(el('button', {
+    class: 'btn btn--soft gmk-sess__add',
+    type: 'button',
+    onclick: (e) => lockBtn(e.currentTarget, () => openAddModal(slotKey, onChange))
+  }, icon('plus', 15), 'افزودن'));
+  if (items.length > SLOT_CAPACITY[slotKey]) {
+    kids.push(el('span', { class: 'gmk-sess__slotcap' }, 'بیش از پیشنهاد این اسلات — افزودن آزاد است.'));
   }
   return el('div', { class: `gmk-sess__slot ${SLOT_CLS[slotKey]}${items.length ? '' : ' gmk-sess__slot--empty'}` }, kids);
 }
@@ -824,10 +896,15 @@ function renderSlots(container) {
 
   const rebuild = () => {
     const v = validateSlots();
+    const advisories = slotAdvisoriesOf();
     const n = allItems().length;
     if (v.ok) {
       validateLine.className = 'gmk-sess__validate gmk-sess__validate--ok';
-      validateLine.replaceChildren(icon('check', 15), `صف معتبر است — ${fa(n)} فعالیت در نشست`);
+      validateLine.replaceChildren(
+        icon('check', 15),
+        `صف معتبر است — ${fa(n)} فعالیت در نشست`,
+        ...advisories.map((t) => el('span', { class: 'gmk-sess__advisory' }, icon('info', 12), t))
+      );
     } else if (startAttempted) {
       validateLine.className = 'gmk-sess__validate';
       validateLine.replaceChildren(icon('alert', 15), v.msg);
@@ -835,13 +912,14 @@ function renderSlots(container) {
       validateLine.className = 'gmk-sess__validate gmk-sess__validate--hint';
       validateLine.replaceChildren(
         icon('info', 15),
-        v.msg === 'حداقل دو فعالیت لازم است'
-          ? 'برای شروع، دست‌کم دو فعالیت به خط جلسه اضافه کنید.'
+        n === 0
+          ? 'برای شروع، یک یا چند فعالیت به خط جلسه اضافه کنید — حتی یک گرم‌کنندهٔ تنها قابل ارسال است.'
           : v.msg
       );
     }
     estEl.textContent = estimateLabel(state.slots, childAgeOf());
     countEl.textContent = `${fa(n)} فعالیت`;
+    mainlessEl.hidden = !advisories.includes('بدون بلوک اصلی');
     startBtn.disabled = !state.childId;
     slotsRow.replaceChildren(...SLOT_ORDER.map((key) => slotBlock(key, rebuild)));
   };
@@ -850,6 +928,8 @@ function renderSlots(container) {
   const suggestRow = el('div', { class: 'gmk-sess__suggestrow' });
   suggestRowEl = suggestRow;
   paintSuggestRow();
+
+  const mainlessEl = el('span', { class: 'badge badge--accent', hidden: true }, 'بدون بلوک اصلی');
 
   container.replaceChildren(el('div', { class: 'gmk-sess' },
     el('div', { class: 'gmk-sess__head' },
@@ -865,6 +945,7 @@ function renderSlots(container) {
     validateLine,
     el('div', { class: 'gmk-sess__footer' },
       el('b', {}, `دانش‌آموز: ${state.childName || '—'}`),
+      mainlessEl,
       countEl,
       estEl,
       startBtn)
@@ -884,7 +965,9 @@ function attemptStart(container) {
 
 function openAddModal(slotKey, onChange) {
   const acts = activitiesOf(state.catalog);
-  const takenKeys = new Set(allItems().map((it) => `${it.type}:${it.ref}`));
+  const takenKeys = new Set(
+    allItems().filter((it) => it.type === 'arcade' || !it.stage_id).map((it) => `${it.type}:${it.ref}`)
+  );
   let roleFilter = slotKey;
   const select = el('select', { class: 'select gmk-sess__pickfilter', 'aria-label': 'فیلتر نقش جلسه' },
     el('option', { value: slotKey }, `نقش: ${SLOT_LABELS[slotKey]}`),
@@ -894,7 +977,7 @@ function openAddModal(slotKey, onChange) {
 
   function paint() {
     const pool = acts
-      .filter((a) => a.status === 'published' && !takenKeys.has(`${a.type}:${a.ref}`))
+      .filter((a) => a.status === 'published' && (a.type === 'pkg' || !takenKeys.has(`${a.type}:${a.ref}`)))
       .filter((a) => roleFilter === 'all' || a.roles.includes(roleFilter))
       .sort((a, b) => {
         const ta = a.tier ?? 0;
@@ -913,6 +996,7 @@ function openAddModal(slotKey, onChange) {
     }
     list.replaceChildren(...pool.map((a) => {
       const ageFact = unsuitableUnder8EntryOf(a.ref);
+      const alreadyIn = allItems().some((it) => it.type === a.type && it.ref === a.ref);
       return el('div', { class: 'gmk-sess__pickrow' },
       el('b', {}, a.title),
       el('span', { class: `gmk-chip ${a.domain?.cls ?? ''}` },
@@ -920,21 +1004,21 @@ function openAddModal(slotKey, onChange) {
       ageFact ? el('span', { class: 'gmk-fact gmk-fact--age8', title: ageFact.title }, ageFact.chip) : null,
       el('span', { class: 'gmk-fact' }, rangeLabel(a.ages)),
       a.minutes ? el('span', { class: 'gmk-fact' }, minutesLabel(a.minutes)) : null,
+      a.type === 'pkg' && alreadyIn ? el('span', { class: 'gmk-fact' }, 'در جلسه — برش دوم با پلهٔ دیگر') : null,
       el('button', {
         class: 'btn btn--primary btn--sm',
         type: 'button',
         'aria-label': `افزودن ${a.title} به ${SLOT_LABELS[slotKey]}`,
         onclick: (e) => lockBtn(e.currentTarget, () => {
-          if (state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) {
-            toast('ظرفیت این اسلات پر است.', 'warning');
+          if (allItems().length >= SESSION_MAX_ITEMS) {
+            toast('سقف نشست شش فعالیت است.', 'warning');
             shell.close();
             return;
           }
-          state.slots[slotKey].push(a);
-          takenKeys.add(`${a.type}:${a.ref}`);
+          state.slots[slotKey].push({ ...a });
+          if (a.type === 'arcade') takenKeys.add(`${a.type}:${a.ref}`);
           onChange();
-          if (state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) shell.close();
-          else paint();
+          paint();
         })
       }, icon('plus', 14), 'افزودن'));
     }));
@@ -960,7 +1044,29 @@ function paintSuggestRow() {
       onclick: (e) => lockBtn(e.currentTarget, () => openBandChooser())
     }, icon('user', 14), resolved.band.label));
   }
-  suggestRowEl.replaceChildren(controls);
+  const tmplRow = el('div', { class: 'gmk-sess__bandrow gmk-sess__tmplrow' });
+  for (const t of SESSION_TEMPLATES) {
+    tmplRow.appendChild(el('button', {
+      class: 'gmk-sess__band',
+      type: 'button',
+      'aria-label': `قالب آمادهٔ ${t.title} — چیدن سه اسلات با همین قالب`,
+      onclick: (e) => lockBtn(e.currentTarget, () => runTemplateFill(t))
+    }, t.title));
+  }
+  const last = lastQueueOfChild(state.childId);
+  if (last && last.length) {
+    tmplRow.appendChild(el('button', {
+      class: 'gmk-sess__band gmk-sess__tmplrow',
+      type: 'button',
+      'aria-label': `کپی جلسهٔ قبل با ${fa(last.length)} فعالیت — ویرایش و سپس شروع`,
+      onclick: (e) => lockBtn(e.currentTarget, () => runLastQueueFill(last))
+    }, icon('copy', 14), `کپی جلسهٔ قبل (${fa(last.length)})`));
+  }
+  suggestRowEl.replaceChildren(
+    controls,
+    tmplRow.childElementCount ? el('p', { class: 'gmk-sess__tmplcap' }, 'قالب آماده یا کپی جلسهٔ قبل؛ پس از چیدن، دستی ویرایش کنید.') : null,
+    tmplRow.childElementCount ? tmplRow : null
+  );
 }
 
 function openBandChooser() {
@@ -1048,7 +1154,7 @@ function applySuggest(band) {
   const byKey = new Map(acts.map((a) => [`${a.type}:${a.ref}`, a]));
   for (const it of queue) {
     const act = byKey.get(`${it.type}:${it.ref}`);
-    if (act) state.slots[it.slot].push(act);
+    if (act) state.slots[it.slot].push({ ...act });
   }
   if (missing.length) {
     toast(`برای ${missing.join(' و ')} توصیه‌ای در بانک نبود — دستی پر کنید.`, 'warning');
@@ -1056,6 +1162,90 @@ function applySuggest(band) {
     toast(`مسیر ${band.label} در اسلات‌ها چیده شد.`, 'success');
   }
   renderSlots(host);
+}
+
+function lastQueueKeyOf(childId) {
+  return childId ? `${LAST_QUEUE_KEY_PREFIX}${childId}` : null;
+}
+
+function lastQueueOfChild(childId) {
+  const key = lastQueueKeyOf(childId);
+  if (!key) return null;
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch { raw = null; }
+  if (!raw) return null;
+  try {
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return null;
+    return arr.filter((d) => d && typeof d.ref === 'string' && d.ref && normalizeSlot(d.slot) && normalizeType(d.type));
+  } catch {
+    return null;
+  }
+}
+
+function rememberLastQueue(childId, items) {
+  const key = lastQueueKeyOf(childId);
+  if (!key || !Array.isArray(items) || !items.length) return;
+  try { localStorage.setItem(key, JSON.stringify(items)); } catch {}
+}
+
+function fillSlotsFromQueue(items) {
+  const acts = activitiesOf(state.catalog);
+  let placed = 0;
+  let skipped = 0;
+  for (const key of SLOT_ORDER) state.slots[key] = [];
+  for (const d of items) {
+    if (placed >= SESSION_MAX_ITEMS) { skipped += 1; continue; }
+    const slotKey = normalizeSlot(d.slot);
+    const type = normalizeType(d.type);
+    let act = acts.find((a) => a.type === type && a.ref === d.ref) ?? null;
+    if (!act && d.type === 'kind') {
+      act = acts.find((a) => a.type === 'pkg' && a.status === 'published' && Array.isArray(a.kinds) && a.kinds.includes(d.ref)) ?? null;
+    }
+    if (!act || act.status !== 'published') { skipped += 1; continue; }
+    const copy = { ...act };
+    if (copy.type === 'pkg' && typeof d.stage_id === 'string' && /^s[1-6]$/.test(d.stage_id)) copy.stage_id = d.stage_id;
+    state.slots[slotKey].push(copy);
+    placed += 1;
+  }
+  return { placed, skipped };
+}
+
+function runTemplateFill(t) {
+  const items = SLOT_ORDER.flatMap((key) => t.slots[key].map((ref) => ({ ref, slot: key, type: 'arcade' })));
+  const fill = () => {
+    const { placed, skipped } = fillSlotsFromQueue(items);
+    renderSlots(host);
+    if (skipped > 0) toast(`قالب «${t.title}» با ${fa(placed)} فعالیت چیده شد — ${fa(skipped)} آیتم در بانک زنده نبود.`, 'warning');
+    else toast(`قالب «${t.title}» با ${fa(placed)} فعالیت چیده شد — ویرایش دستی آزاد است.`, 'success');
+  };
+  if (allItems().length > 0) {
+    confirmModal({
+      title: `قالب آمادهٔ ${t.title}`,
+      message: 'اسلات‌های فعلی با همین قالب جایگزین می‌شود.',
+      confirmLabel: 'چیدن قالب'
+    }).then((ok) => { if (ok) fill(); });
+    return;
+  }
+  fill();
+}
+
+function runLastQueueFill(last) {
+  const fill = () => {
+    const { placed, skipped } = fillSlotsFromQueue(last);
+    renderSlots(host);
+    if (skipped > 0) toast(`جلسهٔ قبل با ${fa(placed)} فعالیت کپی شد — ${fa(skipped)} آیتم در بانک زنده نبود.`, 'warning');
+    else toast(`جلسهٔ قبل با ${fa(placed)} فعالیت کپی شد — ویرایش و شروع.`, 'success');
+  };
+  if (allItems().length > 0) {
+    confirmModal({
+      title: 'کپی جلسهٔ قبل',
+      message: 'اسلات‌های فعلی با صف جلسهٔ قبل همین دانش‌آموز جایگزین می‌شود.',
+      confirmLabel: 'کپی کن'
+    }).then((ok) => { if (ok) fill(); });
+    return;
+  }
+  fill();
 }
 
 function clipboardCopy(text) {
@@ -1188,7 +1378,7 @@ async function startSession(container) {
   try {
     res = await api.post('/api/games/session-links', {
       child_id: state.childId,
-      items: items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))
+      items: items.map(({ ref, mission_ref, slot, order, stage_id }) => ({ ref, mission_ref, slot, order, stage_id }))
     });
   } catch (err) {
     toast(sessionFailTextOf(err), 'error');
@@ -1205,6 +1395,7 @@ async function startSession(container) {
     }
     return;
   }
+  rememberLastQueue(state.childId, items.map(({ ref, slot, order, type, stage_id }) => ({ ref, slot, order, type, stage_id })));
   state.live = {
     session_id: live.session_id,
     token: live.token,
@@ -1474,7 +1665,7 @@ function showExpired(container, live) {
       try {
         res = await api.post('/api/games/session-links', {
           child_id: live.childId ?? state.childId,
-          items: live.items.map(({ ref, mission_ref, slot, order }) => ({ ref, mission_ref, slot, order }))
+          items: live.items.map(({ ref, mission_ref, slot, order, stage_id }) => ({ ref, mission_ref, slot, order, stage_id }))
         });
       } catch (err) {
         toast(sessionFailTextOf(err), 'error');
@@ -1573,7 +1764,7 @@ async function renderSummary(container, sid, opts = {}) {
   let results = [];
   try {
     const queueParam = liveItems
-      ? `?queue=${encodeURIComponent(JSON.stringify(liveItems.map(({ ref, slot, order, type }) => ({ ref, slot, order, type }))))}`
+      ? `?queue=${encodeURIComponent(JSON.stringify(liveItems.map(({ ref, slot, order, type, stage_id }) => ({ ref, slot, order, type, stage_id }))))}`
       : '';
     const payload = await api.get(`/api/games/session-links/${encodeURIComponent(sid)}/results${queueParam}`);
     const body = payload && typeof payload === 'object' && !Array.isArray(payload) && payload.data !== undefined ? payload.data : payload;
@@ -1708,7 +1899,8 @@ export async function renderSessionMode(container, opts = {}) {
   renderStudents(container);
 }
 
-export { validateSlots, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT };
+export { validateSlots, slotAdvisoriesOf, estimateMinutes, estimateLabel, queueItemsOf, frameSrcFor, normalizeSlot, normalizeType, suggestQueueFor, arcadeResultLineOf, slotMinutesOf, slotRowsOf, PAUSE_TEXT };
+export { SESSION_MAX_ITEMS, SLOT_CAPACITY, SESSION_TEMPLATES };
 export { ageYearsOf, bandOfAge };
 export { capMinutesOf, childAgeUrlOf, activityMinutesOf };
 export { sameOriginPathOf };

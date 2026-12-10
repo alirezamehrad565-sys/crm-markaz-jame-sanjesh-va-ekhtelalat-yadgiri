@@ -332,6 +332,8 @@ export interface SessionLinkItemInput {
   ref: string;
   slot: number;
   order: number;
+  /* موج ۱.۲۷.۱۷۵ — حکم دور ۴، مدل C: آیتم = ارجاع + پلهٔ اختیاری؛ بدون پله عین قرارداد کهن */
+  stage_id?: string | null;
 }
 
 export type SessionItemType = 'arcade' | 'pkg';
@@ -341,6 +343,8 @@ export interface SessionQueueItem {
   slot: number;
   order: number;
   type?: SessionItemType | 'kind';
+  /* موج ۱.۲۷.۱۷۵ — پلهٔ پین‌شده برای تطبیق دو-سری نتایج؛ بی‌پله عین صف کهن */
+  stage_id?: string | null;
 }
 
 /* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی (عددخانه/تنگرام/برج/جفت‌یاب چهره‌ها) حذف شدند؛ نسخهٔ زندهٔ

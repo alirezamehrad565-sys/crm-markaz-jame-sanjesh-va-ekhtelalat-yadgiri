@@ -1,7 +1,9 @@
 import { capMinutesOf, childAgeOfUrl } from '../assets/js/session-child-plan.js';
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-const MAX_ITEMS = 4;
+/* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش فعالیت — برش خانواده هم با صف شش‌آیتی درمانگر هم‌سو شد
+   (پیش از این آیتم‌های پنجم و ششم در لینک خانواده بی‌صدا می‌افتادند). */
+const MAX_ITEMS = 6;
 const LOAD_TIMEOUT_MS = 10000;
 
 export const INTRO_TITLE = 'جلسهٔ بازی برای خانواده';
