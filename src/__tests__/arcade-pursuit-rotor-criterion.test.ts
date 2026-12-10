@@ -92,11 +92,11 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی دور کامل سه‌ستارهٔ مرحلهٔ ۱: میانگین ۷۴ بالای آستانهٔ star3 ۷۰ — score_raw ۷۴', () => {
-    expect(core.LEVELS[0].pass).toBe(40);
-    expect(core.LEVELS[0].star2).toBe(55);
-    expect(core.LEVELS[0].star3).toBe(70);
-    const results = [72, 76];
+  test('طلایی دور کامل سه‌ستارهٔ مرحلهٔ ۱: میانگین ۶۴ بالای آستانهٔ star3 ۵۸ — score_raw ۶۴ (موج ۱۷۶: هدف بزرگ‌تر، آستانه‌ها متناسب)', () => {
+    expect(core.LEVELS[0].pass).toBe(30);
+    expect(core.LEVELS[0].star2).toBe(45);
+    expect(core.LEVELS[0].star3).toBe(58);
+    const results = [62, 66];
     const mean = meanOf(results);
     const stars = starsFor(mean, core.LEVELS[0]);
     expect(stars).toBe(3);
@@ -113,25 +113,26 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
       game_slug: 'pursuit-rotor-fa',
       level_index: 1,
       end_state: 'completed',
-      score_raw: 74,
+      score_raw: 64,
       age_years: 8,
       metrics: {
-        pr_on_target_mean: 74,
-        pr_on_target_round1: 72,
-        pr_on_target_round2: 76,
+        pr_on_target_mean: 64,
+        pr_on_target_round1: 62,
+        pr_on_target_round2: 66,
         stars: 3,
         passed: 1
       }
     });
   });
 
-  test('نردبان آستانه‌های مرحلهٔ ۱: میانگین ۶۰ دو ستاره و ۴۵ یک ستاره و ۲۰ ناگذر با passed صفر', () => {
-    const two = core.buildPayload({ mean: 60, results: [58, 62], stars: starsFor(60, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
-    expect(two.score_raw).toBe(60);
+
+  test('نردبان آستانه‌های مرحلهٔ ۱: میانگین ۵۰ دو ستاره و ۴۰ یک ستاره و ۲۰ ناگذر با passed صفر', () => {
+    const two = core.buildPayload({ mean: 50, results: [48, 52], stars: starsFor(50, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
+    expect(two.score_raw).toBe(50);
     expect(two.metrics.stars).toBe(2);
     expect(two.metrics.passed).toBe(1);
-    const one = core.buildPayload({ mean: 45, results: [44, 46], stars: starsFor(45, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
-    expect(one.score_raw).toBe(45);
+    const one = core.buildPayload({ mean: 40, results: [38, 42], stars: starsFor(40, core.LEVELS[0]), passed: 1, levelIndex: 1, ageYears: null });
+    expect(one.score_raw).toBe(40);
     expect(one.metrics.stars).toBe(1);
     expect(one.metrics.passed).toBe(1);
     const fail = core.buildPayload({ mean: 20, results: [18, 22], stars: starsFor(20, core.LEVELS[0]), passed: 0, levelIndex: 1, ageYears: null });
@@ -140,21 +141,28 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
     expect(fail.metrics.passed).toBe(0);
   });
 
-  test('جدول آستانه‌های پنج مرحله صعودی و درون ۰ تا ۱۰۰ است', () => {
-    expect(core.LEVELS.length).toBe(5);
+  test('جدول آستانه‌های نُه مرحله صعودی و درون ۰ تا ۱۰۰ است (موج ۱۷۶: مربع و مثلث، شکل‌ها با سرعت خطی هم‌ارز دایره)', () => {
+    expect(core.LEVELS.length).toBe(9);
     expect(core.LEVELS.map((l) => [l.pass, l.star2, l.star3])).toEqual([
-      [40, 55, 70],
-      [35, 50, 65],
-      [30, 45, 60],
-      [25, 40, 55],
-      [20, 35, 50]
+      [30, 45, 58],
+      [26, 41, 54],
+      [25, 39, 52],
+      [23, 36, 48],
+      [21, 33, 45],
+      [19, 30, 42],
+      [17, 27, 39],
+      [15, 24, 36],
+      [13, 22, 33]
     ]);
     for (const level of core.LEVELS) {
+      expect(['circle', 'square', 'triangle', 'eight']).toContain(level.kind);
       expect(level.pass).toBeGreaterThan(0);
       expect(level.pass).toBeLessThan(level.star2);
       expect(level.star2).toBeLessThan(level.star3);
       expect(level.star3).toBeLessThanOrEqual(100);
     }
+    expect(core.LEVELS[2].kind).toBe('square');
+    expect(core.LEVELS[3].kind).toBe('triangle');
   });
 
   test('دورهای ناقص: results خالی هر دو دور null می‌دهد و تک‌دور round2 را null می‌گذارد', () => {
@@ -172,7 +180,7 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
 
   test('ردیاب دور خالص است: فقط گام‌های روی هدف با سقف گام ۵۰ میلی‌ثانیه شمرده می‌شود', () => {
     expect(core.ROUND_DURATION).toBe(20000);
-    expect(core.ON_TARGET_RADIUS).toBe(36);
+    expect(core.ON_TARGET_RADIUS).toBe(46);
     expect(core.isOnTarget(core.ON_TARGET_RADIUS, 0, 0, 0)).toBe(true);
     expect(core.isOnTarget(core.ON_TARGET_RADIUS + 1, 0, 0, 0)).toBe(false);
     expect(core.isOnTarget(null, null, 0, 0)).toBe(false);
@@ -199,7 +207,7 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
     expect(golden.score_raw).toBeGreaterThanOrEqual(0);
     expect(golden.score_raw).toBeLessThanOrEqual(100);
     expect(golden.level_index).toBeGreaterThanOrEqual(1);
-    expect(golden.level_index).toBeLessThanOrEqual(5);
+    expect(golden.level_index).toBeLessThanOrEqual(9);
     expect(golden.age_years).not.toBeNull();
     expect(golden.age_years as number).toBeGreaterThanOrEqual(3);
     expect(golden.age_years as number).toBeLessThanOrEqual(15);
@@ -213,24 +221,24 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجهٔ
 });
 
 describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون‌بازی، دادهٔ خام دست‌نخورده', () => {
-  test('ملاک مرحلهٔ ۱ برای سن ≤۷ سی درصد است و برای سن >۷ یا نامعلوم ۴۰ می‌ماند', () => {
-    expect(core.LEVELS[0].pass).toBe(40);
-    expect(core.passThreshold(0, 4)).toBe(30);
-    expect(core.passThreshold(0, 6)).toBe(30);
-    expect(core.passThreshold(0, 7)).toBe(30);
-    expect(core.passThreshold(0, 8)).toBe(40);
-    expect(core.passThreshold(0, 15)).toBe(40);
-    expect(core.passThreshold(0, null)).toBe(40);
-    expect(core.passThreshold(0, undefined)).toBe(40);
+  test('ملاک مرحلهٔ ۱ برای سن ≤۷ بیست‌ودو درصد است و برای سن >۷ یا نامعلوم ۳۰ می‌ماند (موج ۱۷۶: هدف بزرگ‌تر)', () => {
+    expect(core.LEVELS[0].pass).toBe(30);
+    expect(core.passThreshold(0, 4)).toBe(22);
+    expect(core.passThreshold(0, 6)).toBe(22);
+    expect(core.passThreshold(0, 7)).toBe(22);
+    expect(core.passThreshold(0, 8)).toBe(30);
+    expect(core.passThreshold(0, 15)).toBe(30);
+    expect(core.passThreshold(0, null)).toBe(30);
+    expect(core.passThreshold(0, undefined)).toBe(30);
   });
 
   test('سایر مراحل نرم نمی‌شوند: ملاک درون‌بازی فقط مرحلهٔ ۱ را پایین می‌آورد', () => {
-    expect(core.passThreshold(1, 6)).toBe(35);
-    expect(core.passThreshold(2, 6)).toBe(30);
-    expect(core.passThreshold(3, 6)).toBe(25);
-    expect(core.passThreshold(4, 6)).toBe(20);
-    expect(core.passThreshold(1, null)).toBe(35);
-    expect(core.passThreshold(4, null)).toBe(20);
+    expect(core.passThreshold(1, 6)).toBe(26);
+    expect(core.passThreshold(2, 6)).toBe(25);
+    expect(core.passThreshold(3, 6)).toBe(23);
+    expect(core.passThreshold(4, 6)).toBe(21);
+    expect(core.passThreshold(1, null)).toBe(26);
+    expect(core.passThreshold(4, null)).toBe(21);
   });
 
   test('سیم‌کشی: finishLevel ملاک را از passThreshold با سن می‌خواند و جدول LEVELS دست‌نخورده می‌ماند', () => {
@@ -241,12 +249,12 @@ describe('ملاک ۳۰٪ کودک دنبال‌رو (CL-5) — گیت درون�
     expect(pursuitRotorJs).toContain('passThreshold: passThreshold');
   });
 
-  test('بارنامهٔ کودک با میانگین ۳۲ درون‌بازی گذر است و score_raw همان ۳۲ خام می‌ماند', () => {
-    const payload = core.buildPayload({ mean: 32, results: [30, 34], stars: 1, passed: 1, levelIndex: 1, ageYears: 6 });
-    expect(payload.score_raw).toBe(32);
-    expect(payload.metrics.pr_on_target_mean).toBe(32);
-    expect(payload.metrics.pr_on_target_round1).toBe(30);
-    expect(payload.metrics.pr_on_target_round2).toBe(34);
+  test('بارنامهٔ کودک با میانگین ۲۶ درون‌بازی گذر است و score_raw همان ۲۶ خام می‌ماند', () => {
+    const payload = core.buildPayload({ mean: 26, results: [24, 28], stars: 1, passed: 1, levelIndex: 1, ageYears: 6 });
+    expect(payload.score_raw).toBe(26);
+    expect(payload.metrics.pr_on_target_mean).toBe(26);
+    expect(payload.metrics.pr_on_target_round1).toBe(24);
+    expect(payload.metrics.pr_on_target_round2).toBe(28);
     expect(payload.metrics.stars).toBe(1);
     expect(payload.metrics.passed).toBe(1);
     expect(payload.age_years).toBe(6);

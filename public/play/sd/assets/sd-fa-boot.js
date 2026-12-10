@@ -147,6 +147,50 @@
   } catch (e) {
     /* همان توضیح بالا */
   }
+  /* موج ۱.۲۷.۱۷۶ — حکم کامل بازی‌ها (دستور کارفرما پس از بازی همهٔ بازی‌ها):
+     «تغییر قانون/شکار واژه/تکلیف دوگانهٔ دوطرفه زمانش خیلی کمه» و «حساب سریع نردبانش
+     مراحل اسون نداره؛ تعداد سوال خصوصاً سوال آسان بیشتر بشه».
+
+     اهرم ۱ — حالت آرام وندور برای همه: settings.relaxed خودِ وندور («حالت آرام —
+     زمان پاسخ بیشتر») همان اهرم طراحی‌شدهٔ وندور است که در هسته‌اش ضریب زمان ۱٫۴ را
+     روی همهٔ پنجره‌های پاسخ می‌گذارد و نتیجه‌ها را هم در خود وندور با pace=relaxed
+     کلاس‌بندی می‌کند؛ هر بار بوت روی true نوشته می‌شود تا سیاست دائمی مرکز برای
+     مخاطب کودک بماند (کلید همیشه قابلِ دیدن در تنظیمات خود وندور است — صادقانه و
+     برگرداندنی). بدون دست‌زدن به هیچ ثابت زمانی باندل وندور.
+     اهرم ۲ — سربسطح آسانِ حساب سریع: نردبان وندور از سطح ۲ آغاز می‌شود و سؤال آسان
+     را می‌پَرد؛ با کشیدن سطح ذخیره‌شده به ۱ (فقط پایین‌کشیدن، پیش از بوت)، هر نشست
+     حساب سریع از سؤال‌های آسان‌ترین می‌آغازد و نردبان درون‌نشست همان‌طور که کودک
+     موفق می‌شود بالا می‌رود — «سؤال آسان بیشتر» بدون دست‌زدن به مولد سؤال وندور. */
+  try {
+    var VKEY = 'synapse-dojo/v1';
+    var vraw = localStorage.getItem(VKEY);
+    var vdata = null;
+    if (vraw) {
+      try { vdata = JSON.parse(vraw); } catch (e2) { vdata = null; }
+    }
+    if (!vdata || typeof vdata !== 'object' || Array.isArray(vdata)) vdata = {};
+    var vtarget = vdata;
+    if (vdata.app === 'synapse-dojo' && vdata.data && typeof vdata.data === 'object' && !Array.isArray(vdata.data)) {
+      vtarget = vdata.data;
+    }
+    if (!vtarget.settings || typeof vtarget.settings !== 'object' || Array.isArray(vtarget.settings)) {
+      vtarget.settings = {};
+    }
+    if (vtarget.settings.relaxed !== true) {
+      vtarget.settings.relaxed = true;
+      localStorage.setItem(VKEY, JSON.stringify(vdata));
+    }
+    if (!vtarget.levels || typeof vtarget.levels !== 'object' || Array.isArray(vtarget.levels)) {
+      vtarget.levels = {};
+    }
+    var mathLevel = Number(vtarget.levels.math);
+    if (!Number.isInteger(mathLevel) || mathLevel < 1 || mathLevel > 1) {
+      vtarget.levels.math = 1;
+      localStorage.setItem(VKEY, JSON.stringify(vdata));
+    }
+  } catch (e) {
+    /* حافظه در دسترس نیست؛ رفتار پیش‌فرض وندور می‌ماند */
+  }
   try {
     var root = document.documentElement;
     /* always-embed: بی‌قیدوشرط (توضیح بالای فایل). پارامترها دیگر شرط نیستند —

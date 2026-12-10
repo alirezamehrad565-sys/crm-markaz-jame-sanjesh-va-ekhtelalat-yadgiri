@@ -778,15 +778,14 @@
     } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
   }
 
-  /* مانیفست ۱۶ تمرین خودی — نام/مدت عین ARCADE_GAMES (rehacom.js مرکز)؛ آیکون‌ها
+  /* مانیفست ۱۳ تمرین خودی (موج ۱۷۶: ۱۶−ترمز/ماهی/پیرامون) — نام/مدت عین ARCADE_GAMES (rehacom.js مرکز)؛ آیکون‌ها
      وکتور خطی خودمان به سبک اطلس بخش ۱؛ dom = گروه حوزهٔ وندور */
   var BANK_GAMES = [
     { slug: 'alertness-fa', title: 'چراغ واکنش', dom: 'attention', min: 2, max: 4,
       icon: '<circle cx="12" cy="12" r="5" fill="' + A + '" fill-opacity=".35" stroke="none"/><circle cx="12" cy="12" r="5"/><path d="M12 4.6V3M19.4 12H21M4.6 12H3M17.6 6.4l1.1-1.1M6.4 6.4 5.3 5.3"/><path d="M9.4 19.6h5.2"/>' },
     { slug: 'vigilance-fa', title: 'نگهبان توجه', dom: 'attention', min: 6, max: 10,
       icon: '<path d="M12 3 19 6v6.2c0 4.4-3 7.4-7 8.8-4-1.4-7-4.4-7-8.8V6Z"/><path d="M12 8.6l1.3 2.7 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4Z" fill="' + A + '" fill-opacity=".5" stroke="none"/>' },
-    { slug: 'stop-signal-fa', title: 'ترمز', dom: 'executive', min: 5, max: 10,
-      icon: '<path d="M8.2 3.4h7.6l5.6 4.8v7.6l-5.6 4.8H8.2l-5.6-4.8V8.2Z"/><path d="M8.4 12h7.2" stroke="' + R + '" stroke-width="2.2"/>' },
+    /* موج ۱.۲۷.۱۷۶ — ترمز/ماهی درخشان/نگاه پیرامون بازنشسته شدند و از مانیفست باشگاه کنار رفتند */
     { slug: 'spatial-nback-fa', title: 'حافظهٔ مکان', dom: 'wm', min: 5, max: 10,
       icon: '<rect x="3.6" y="3.6" width="7" height="7" rx="1.4"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.4"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.4"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.4" fill="' + A + '" fill-opacity=".5" stroke="none"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.4"/>' },
     { slug: 'trail-fa', title: 'مسیر پیوند', dom: 'executive', min: 4, max: 8,
@@ -803,12 +802,8 @@
       icon: '<circle cx="12" cy="12" r="8.4" stroke-dasharray="1.6 2.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="3.6" r="1.4" fill="' + A + '" stroke="none"/><path d="M12 12V8" stroke="' + A + '"/>' },
     { slug: 'baby-animal-fa', title: 'جفت‌یابی بچه‌جانوران', dom: 'memory', min: 2, max: 4,
       icon: '<rect x="3.4" y="6" width="8" height="11" rx="1.8"/><rect x="12.6" y="6" width="8" height="11" rx="1.8" fill="' + A + '" fill-opacity=".35" stroke="none"/><rect x="12.6" y="6" width="8" height="11" rx="1.8"/>' },
-    { slug: 'fish-trace-fa', title: 'ردیابی ماهی درخشان', dom: 'coordination', min: 3, max: 5,
-      icon: '<path d="M3.2 12c2.8-4 6-6 9.4-6 2.9 0 5.3 1.7 7.4 5v2c-2.1 3.3-4.5 5-7.4 5-3.4 0-6.6-2-9.4-6Z"/><circle cx="7.6" cy="11.2" r="1.1" fill="' + A + '" stroke="none"/>' },
     { slug: 'frog-memory-fa', title: 'پرش قورباغه', dom: 'memory', min: 3, max: 5,
       icon: '<circle cx="7" cy="16.4" r="3.4"/><circle cx="17" cy="16.4" r="3.4"/><path d="M10.4 16.4h3.2" stroke-dasharray="2 2"/><circle cx="12" cy="7" r="2.6" fill="' + A + '" fill-opacity=".45" stroke="none"/><circle cx="12" cy="7" r="2.6"/>' },
-    { slug: 'peripheral-speed-fa', title: 'نگاه مرکز، نشانهٔ پیرامون', dom: 'speed', min: 4, max: 6,
-      icon: '<circle cx="12" cy="12" r="2.2" fill="' + A + '" stroke="none"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="9.6" opacity=".45"/><circle cx="20.4" cy="7.6" r="1.6"/><circle cx="3.6" cy="16.4" r="1.6"/>' },
     { slug: 'counting-boxes-fa', title: 'شمارش مکعب‌ها', dom: 'language', min: 3, max: 5,
       icon: '<rect x="3.6" y="13.4" width="7" height="7" rx="1.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.2"/><rect x="8.5" y="4.4" width="7" height="7" rx="1.2" fill="' + A + '" fill-opacity=".4" stroke="none"/><rect x="8.5" y="4.4" width="7" height="7" rx="1.2"/>' },
     { slug: 'challenge-10-seconds-fa', title: 'توقف در ده ثانیه', dom: 'executive', min: 2, max: 4,
@@ -981,6 +976,60 @@
     }
   }
 
+  /* ---------- ۱-م) وسیله‌های وکتور یک نگاه — موج ۱.۲۷.۱۷۶ (حکم کارفرما: «باید آیکون
+     های وسیله ها خواناتر و قشنگ تر بشه») — محرک مرکزی «یک نگاه» دو ایموجی نقلیه است
+     (U+1F697 ماشین · U+1F69A کامیون) که در فلش کوتاه مرکز صفحه و دکمه‌های انتخاب،
+     خوانا نیستند. جابه‌جایی فقط‌ریشه (مرکز + دکمه‌های انتخاب + چیپ دموی معرفی)،
+     با سیلوئت پرِ خطی هم‌سبک اطلس — ماشین کم‌ارتفاعِ باینه در برابر کامیون جعبه‌ای
+     بلند در کسری از ثانیه بدون خطا از هم تشخیص‌پذیرند؛ غلتک‌ها با توپ سفید برای
+     تمایز بیشتر. استخر محرک دست نمی‌خورد؛ فقط رندرِ رابط. عین الگوی طبل موج ۱۷۴:
+     idempotent با data-sd-ico، بدون منطق بازی. */
+  var VEHICLE_ROOTS = '.glance-center, .glance-choice, .ex-row .ex-chip';
+  var CAR_CHAR = '\u{1F697}';
+  var TRUCK_CHAR = '\u{1F69A}';
+  var CAR_SVG = '<g stroke="none" fill="currentColor"><path d="M2.4 15.1v-2c0-1.6 1.1-3 2.7-3.3l1.5-.3 2-2.3c.6-.7 1.4-1 2.3-1h3.4c.8 0 1.6.3 2.2.9l2.4 2.5 2.2.5c1.5.3 2.5 1.6 2.5 3.1v1.9c0 .8-.6 1.4-1.4 1.4h-1.1a2.9 2.9 0 0 1-5.6.4h-4.7a2.9 2.9 0 0 1-5.6-.4H3.8c-.8 0-1.4-.6-1.4-1.4z"/><circle cx="7.4" cy="16.4" r="2.2"/><circle cx="16.6" cy="16.4" r="2.2"/><circle cx="7.4" cy="16.4" r="1" fill="#fff" opacity=".9"/><circle cx="16.6" cy="16.4" r="1" fill="#fff" opacity=".9"/></g>';
+  var TRUCK_SVG = '<g stroke="none" fill="currentColor"><path d="M1.9 6.9c0-.8.7-1.5 1.5-1.5h8.9c.8 0 1.5.7 1.5 1.5v10H8.2a3.1 3.1 0 0 0-6.2 0h-.1c-.8 0-1.5-.7-1.5-1.5v-8.5z"/><path d="M13.8 9.9h3.6c.4 0 .9.2 1.2.5l2.7 2.8c.3.3.5.7.5 1.2v1.2c0 .8-.6 1.3-1.4 1.3h-.9a3.1 3.1 0 0 0-5.7 0V9.9z"/><path d="M15.2 10.9h2.4l2.3 2.4h-4.7v-2.4z" fill="#fff" opacity=".55"/><circle cx="5.1" cy="16.9" r="2.1"/><circle cx="16.7" cy="16.9" r="2.1"/><circle cx="5.1" cy="16.9" r="1" fill="#fff" opacity=".9"/><circle cx="16.7" cy="16.9" r="1" fill="#fff" opacity=".9"/></g>';
+
+  function replaceCharInText(el, char, svgBody) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var tn;
+    while ((tn = walker.nextNode())) {
+      if ((tn.data || '').indexOf(char) >= 0) nodes.push(tn);
+    }
+    for (var j = 0; j < nodes.length; j++) {
+      var data = nodes[j].data;
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var idx = data.indexOf(char);
+      while (idx >= 0) {
+        if (idx > last) frag.appendChild(document.createTextNode(data.slice(last, idx)));
+        var span = document.createElement('span');
+        span.className = 'sd-ico';
+        span.setAttribute('aria-hidden', 'true');
+        span.setAttribute('data-sd-ico', '');
+        span.innerHTML = svgOpen + svgBody + '</svg>';
+        frag.appendChild(span);
+        last = idx + char.length;
+        idx = data.indexOf(char, last);
+      }
+      if (last < data.length) frag.appendChild(document.createTextNode(data.slice(last)));
+      nodes[j].parentNode.insertBefore(frag, nodes[j]);
+      nodes[j].parentNode.removeChild(nodes[j]);
+    }
+  }
+
+  function vehicleSweep() {
+    if (!IS_BROWSER) return;
+    var roots = document.querySelectorAll(VEHICLE_ROOTS);
+    for (var i = 0; i < roots.length; i++) {
+      var el = roots[i];
+      if (el.closest('[data-sd-ico]')) continue;
+      replaceCharInText(el, CAR_CHAR, CAR_SVG);
+      replaceCharInText(el, TRUCK_CHAR, TRUCK_SVG);
+    }
+  }
+
   function sweep(root) {
     if (scheduled) return;
     scheduled = true;
@@ -989,6 +1038,7 @@
       try { brandPass(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
       try { processElement(root || document.body); } catch (e) { /* نمایشی است؛ هرگز جریان اپ را نمی‌شکند */ }
       try { drumSweep(); } catch (e) { /* نمایشی است */ }
+      try { vehicleSweep(); } catch (e) { /* نمایشی است */ }
       try { hideDeadCards(); } catch (e) { /* نمایشی است */ }
       try { centerDonePages(); } catch (e) { /* نمایشی است */ }
       try { hidePracticeFlow(); } catch (e) { /* نمایشی است */ }

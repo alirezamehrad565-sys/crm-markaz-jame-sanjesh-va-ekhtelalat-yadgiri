@@ -379,3 +379,44 @@ hr {
 
 /* هم‌ریتم بالای صفحه در embed — پدینگ کادر روی نردبان توکن پوسته */
 html[data-sd-embed="1"] .container { padding-top: var(--sp-4); }
+
+/* موج ۱.۲۷.۱۷۶ — حکم کارفرما «بازی به صورت افقی قفل بشه»: پردهٔ چرخش فقط وقتی فعال
+   است که JS نشانهٔ data-land روی body گذاشته و قاب پرتره باشد؛ در بسترهایی که
+   Screen Orientation API اجازهٔ قفل نمی‌دهد، همین پرده جای قفل را می‌گیرد. */
+.rotate-veil {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--board-bg);
+  color: #eef2ff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+}
+
+.rotate-veil[hidden] {
+  display: none;
+}
+
+.rotate-veil svg {
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.rotate-veil p {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+body[data-land="1"] .rotate-veil:not([hidden]) {
+  display: flex;
+}

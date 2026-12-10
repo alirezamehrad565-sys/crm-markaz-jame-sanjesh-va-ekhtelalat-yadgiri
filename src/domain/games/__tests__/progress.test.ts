@@ -198,13 +198,14 @@ describe('گزارش پیشرفت — پرچم‌ها و ترتیب', () => {
 
   it('metrics_json رشته‌ای و خراب: بدون استثنا به {} می‌رسد', () => {
     const rows = [
-      row('stop-signal-fa', '2026-01-15T10:00:00.000Z', { metrics_json: '{"ssrt_ms":250}' }),
-      row('stop-signal-fa', '2026-01-16T10:00:00.000Z', { metrics_json: 'نه-جی‌سون' })
+      /* موج ۱.۲۷.۱۷۶ — ترمز بازنشسته شد؛ سنجهٔ خراب روی «مسیر پیوند» زنده آزموده می‌شود */
+      row('trail-fa', '2026-01-15T10:00:00.000Z', { metrics_json: '{"tr_wrong_taps":3}' }),
+      row('trail-fa', '2026-01-16T10:00:00.000Z', { metrics_json: 'نه-جی‌سون' })
     ];
     const game = buildProgressReport(rows, { now: NOW }).games[0];
-    expect(game.series[0].metrics).toEqual({ ssrt_ms: 250 });
+    expect(game.series[0].metrics).toEqual({ tr_wrong_taps: 3 });
     expect(game.series[1].metrics).toEqual({});
-    expect(game.primary).toEqual({ key: 'ssrt_ms', value_last: 250, value_best: 250, direction: 'lower' });
+    expect(game.primary).toEqual({ key: 'tr_wrong_taps', value_last: 3, value_best: 3, direction: 'lower' });
   });
 });
 

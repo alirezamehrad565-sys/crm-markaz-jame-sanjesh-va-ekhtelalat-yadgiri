@@ -171,7 +171,7 @@ export interface RecoCatalogEntry {
 export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'alertness-fa', group: 'attention', tier: null, ages: { min: 4, max: 15 }, minutes: 2 },
   { ref: 'vigilance-fa', group: 'attention', tier: null, ages: { min: 7, max: 15 }, minutes: 6 },
-  { ref: 'stop-signal-fa', group: 'executive', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/بساط بازار/ماهی/پیرامون با حذف بازی‌ها از کاتالوگ پیشنهاد رفتند */
   { ref: 'spatial-nback-fa', group: 'memory', tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: 'trail-fa', group: 'executive', tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: 'pursuit-rotor-fa', group: 'visualmotor', tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
@@ -205,7 +205,6 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   { ref: 'sd-crackTheCode-fa', group: 'numeric', tier: 2, ages: null, minutes: 2 },
   { ref: 'sd-game2048-fa', group: 'numeric', tier: 3, ages: null, minutes: 2 },
   { ref: 'sd-odd-fa', group: 'numeric', tier: 2, ages: null, minutes: 2 },
-  { ref: 'sd-resources-fa', group: 'executive', tier: 2, ages: null, minutes: 3 },
   { ref: 'sd-towers-fa', group: 'executive', tier: 1, ages: null, minutes: 3 },
   { ref: 'sd-anagrams-fa', group: 'reading', tier: 2, ages: null, minutes: 2 },
   { ref: 'sd-dots-fa', group: 'numeric', tier: 2, ages: null, minutes: 2 },
@@ -220,11 +219,10 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
   { ref: 'schulte-table-fa', group: 'attention', tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
   { ref: 'rotating-schulte-fa', group: 'attention', tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
+     موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
   { ref: 'baby-animal-fa', group: 'memory', tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
-  { ref: 'fish-trace-fa', group: 'visualmotor', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: 'frog-memory-fa', group: 'memory', tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  { ref: 'peripheral-speed-fa', group: 'speed', tier: 2, ages: { min: 7, max: 15 }, minutes: 4 },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
   { ref: 'counting-boxes-fa', group: 'numeric', tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: 'challenge-10-seconds-fa', group: 'general', tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
@@ -237,7 +235,7 @@ export const RECO_CATALOG: RecoCatalogEntry[] = [
  * این فهرست با UNSUITABLE_UNDER8 در rehacom.js هم‌ارز است — آزمون پاریتی می‌بندد. */
 export const CHILD_LAYOUT_MAX_AGE = 7;
 
-export const CHILD_LAYOUT_UNDER8_EXCLUDES: ReadonlySet<string> = new Set(['sd-resources-fa', 'sd-dualTask-fa', 'sd-reading-fa']);
+export const CHILD_LAYOUT_UNDER8_EXCLUDES: ReadonlySet<string> = new Set(['sd-dualTask-fa', 'sd-reading-fa']);
 
 export function isChildLayoutAge(ageYears: number | null): boolean {
   return Number.isInteger(ageYears) && (ageYears as number) <= CHILD_LAYOUT_MAX_AGE;

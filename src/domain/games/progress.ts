@@ -29,17 +29,15 @@ export interface ProgressRow {
 export const PRIMARY_METRIC: Record<string, { key: string; direction: 'lower' | 'higher' }> = {
   'alertness-fa': { key: 'srt_median_ms', direction: 'lower' },
   'vigilance-fa': { key: 'vg_inhib_rate', direction: 'higher' },
-  'stop-signal-fa': { key: 'ssrt_ms', direction: 'lower' },
+  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/ماهی/پیرامون با حذف بازی‌ها برداشته شدند؛ اسلاگ ناشناخته با fallback هم گزارش می‌دهد */
   'spatial-nback-fa': { key: 'nb_accuracy', direction: 'higher' },
   'trail-fa': { key: 'tr_wrong_taps', direction: 'lower' },
   'pursuit-rotor-fa': { key: 'pr_on_target_mean', direction: 'higher' },
   'pinball-recall-fa': { key: 'pb_accuracy', direction: 'higher' },
   'train-of-thoughts-fa': { key: 'tt_accuracy', direction: 'higher' },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   'baby-animal-fa': { key: 'bm_moves', direction: 'lower' },
-  'fish-trace-fa': { key: 'ft_hits', direction: 'higher' },
   'frog-memory-fa': { key: 'fg_top_level', direction: 'higher' },
-  'peripheral-speed-fa': { key: 'ps_both_correct', direction: 'higher' },
   /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجهٔ اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
   'schulte-table-fa': { key: 'score_raw', direction: 'higher' },
   'rotating-schulte-fa': { key: 'score_raw', direction: 'higher' },
@@ -58,7 +56,6 @@ export function primaryMetricOf(slug: string): { key: string; direction: 'lower'
 export const SLUG_GROUP: Record<string, string> = {
   'alertness-fa': 'attention',
   'vigilance-fa': 'attention',
-  'stop-signal-fa': 'executive',
   'spatial-nback-fa': 'memory',
   'trail-fa': 'executive',
   'pursuit-rotor-fa': 'visualmotor',
@@ -92,7 +89,6 @@ export const SLUG_GROUP: Record<string, string> = {
   'sd-crackTheCode-fa': 'numeric',
   'sd-game2048-fa': 'numeric',
   'sd-odd-fa': 'numeric',
-  'sd-resources-fa': 'executive',
   'sd-towers-fa': 'executive',
   'sd-anagrams-fa': 'reading',
   'sd-dots-fa': 'numeric',
@@ -107,11 +103,9 @@ export const SLUG_GROUP: Record<string, string> = {
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
   'schulte-table-fa': 'attention',
   'rotating-schulte-fa': 'attention',
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   'baby-animal-fa': 'memory',
-  'fish-trace-fa': 'visualmotor',
   'frog-memory-fa': 'memory',
-  'peripheral-speed-fa': 'speed',
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
   'counting-boxes-fa': 'numeric',
   'challenge-10-seconds-fa': 'general'

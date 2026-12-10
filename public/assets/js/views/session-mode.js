@@ -26,7 +26,6 @@ const SLOT_RANK = { warmup: 0, main: 1, closing: 2 };
 const SLOT_CLS = { warmup: 'gmk-sess__slot--warm', main: 'gmk-sess__slot--main', closing: 'gmk-sess__slot--close' };
 
 const KIND_ROLES = {
-  gonogo: ['warmup', 'main'],
   scan: ['main'],
   stroop: ['main'],
   flanker: ['main'],
@@ -35,9 +34,8 @@ const KIND_ROLES = {
   span: ['main'],
   numberline: ['main']
 };
-const KIND_TIER = { gonogo: 2, scan: 2, stroop: 2, flanker: 2 };
+const KIND_TIER = { scan: 2, stroop: 2, flanker: 2 };
 const GOAL_ROLES = {
-  inhibition: ['warmup', 'main'],
   scan_attention: ['main'],
   flanker_attention: ['main'],
   stroop_attention: ['main'],
@@ -45,7 +43,6 @@ const GOAL_ROLES = {
   numline: ['main'],
   numline_road: ['main'],
   numcompare: ['main'],
-  math_facts: ['main'],
   pa: ['main'],
   letter_sound: ['main'],
   adherence: ['main']
@@ -63,11 +60,8 @@ const ARCADE_FALLBACK = {
   'pinball-recall-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 8] },
   'train-of-thoughts-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [4, 10] },
   '2048-fa': { roles: ['main', 'closing'], tier: null, ages: [8, 15], minutes: [5, 10] },
-  'stop-signal-fa': { roles: ['main'], tier: null, ages: [7, 15], minutes: [5, 10] },
   'baby-animal-fa': { roles: ['main'], tier: 3, ages: [4, 15], minutes: [2, 4] },
-  'fish-trace-fa': { roles: ['main'], tier: 2, ages: [5, 15], minutes: [3, 5] },
   'frog-memory-fa': { roles: ['main'], tier: 2, ages: [4, 15], minutes: [3, 5] },
-  'peripheral-speed-fa': { roles: ['main'], tier: 2, ages: [7, 15], minutes: [4, 6] },
   'counting-boxes-fa': { roles: ['main'], tier: 2, ages: [5, 15], minutes: [3, 5] },
   'challenge-10-seconds-fa': { roles: ['main'], tier: 2, ages: [8, 15], minutes: [2, 4] }
 };
@@ -76,7 +70,7 @@ const SESSION_TEMPLATES = [
   { id: 'focus-mini', title: 'توجه کوتاه', slots: { warmup: ['alertness-fa'], main: [], closing: ['pursuit-rotor-fa'] } },
   { id: 'attention', title: 'توجه و تمرکز', slots: { warmup: ['alertness-fa'], main: ['vigilance-fa', 'train-of-thoughts-fa'], closing: ['pursuit-rotor-fa'] } },
   { id: 'memory', title: 'حافظهٔ کاری', slots: { warmup: [], main: ['spatial-nback-fa', 'pinball-recall-fa'], closing: ['trail-fa'] } },
-  { id: 'speed', title: 'سرعت و هماهنگی', slots: { warmup: [], main: ['fish-trace-fa', 'peripheral-speed-fa'], closing: ['pursuit-rotor-fa'] } }
+  { id: 'speed', title: 'سرعت و هماهنگی', slots: { warmup: [], main: ['sd-glance-fa', 'sd-reaction-fa'], closing: ['pursuit-rotor-fa'] } }
 ];
 
 const SESS_CSS = `

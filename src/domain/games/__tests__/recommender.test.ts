@@ -196,8 +196,8 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
       arcadeRows: rows,
       prescriptions: [{ ref: 'pkg-math', status: 'active' }]
     });
-    expect(set.inputs.runs_count).toBe(56);
-    expect(set.inputs.distinct_games).toBe(56);
+    expect(set.inputs.runs_count).toBe(52);
+    expect(set.inputs.distinct_games).toBe(52);
     expect(set.practice_items.length).toBeLessThanOrEqual(6);
     expect(set.practice_items.every((p) => p.type === 'arcade' && GROUP_TITLES_FA[p.group] !== undefined)).toBe(true);
     expect(new Set(set.practice_items.map((p) => p.ref)).size).toBe(set.practice_items.length);
@@ -205,17 +205,17 @@ describe('توصیه‌گر — امتیازدهی داده‌دار', () => {
 });
 
 describe('توصیه‌گر — پاریتی کاتالوگ با rehacom.js (منبع یگانه)', () => {
-  it('طول ۵۶ و تطبیق یک‌به‌یک با SESSION_ARCADE_GAMES', () => {
-    expect(RECO_CATALOG).toHaveLength(56);
-    expect(new Set(RECO_CATALOG.map((e) => e.ref)).size).toBe(56);
+  it('طول ۵۲ و تطبیق یک‌به‌یک با SESSION_ARCADE_GAMES (موج ۱۷۶: −ترمز/بساط/ماهی/پیرامون)', () => {
+    expect(RECO_CATALOG).toHaveLength(52);
+    expect(new Set(RECO_CATALOG.map((e) => e.ref)).size).toBe(52);
     expect(new Set(RECO_CATALOG.map((e) => e.ref))).toEqual(new Set(SESSION_ARCADE_GAMES.map((g) => g.slug)));
   });
 
-  it('SLUG_GROUP برای هر ۵۶ اسلاگ با ستون group در rehacom.js برابر است', async () => {
+  it('SLUG_GROUP برای هر ۵۲ اسلاگ با ستون group در rehacom.js برابر است', async () => {
     const R = await import(['../../../../public/assets/js/rehacom.js'].join('')) as {
       ARCADE_GAMES: Array<{ slug: string; group: string }>;
     };
-    expect(R.ARCADE_GAMES).toHaveLength(56);
+    expect(R.ARCADE_GAMES).toHaveLength(52);
     for (const g of R.ARCADE_GAMES) {
       expect(SLUG_GROUP[g.slug]).toBe(g.group);
     }
@@ -309,7 +309,7 @@ describe('توصیه‌گر — موج ۱.۲۷.۱۵۸ CL-6: چیدمان کود�
     expect(refsOf(grown)).toContain('sd-reading-fa');
   });
 
-  it('کودک ۶ ساله با ضعف روندی کارکردهای اجرایی: بساط بازار فقط حذف می‌شود و هیچ جانشین ساختگی نمی‌آید؛ برای ۸ ساله در فهرست تمرین می‌آید', () => {
+  it('کودک ۶ ساله با ضعف روندی کارکردهای اجرایی: بساط بازار بازنشسته (موج ۱۷۶) برای هیچ سنی نمی‌آید و جانشین ساختگی ممنوع است', () => {
     const input = {
       ageYears: 8,
       band: 'band7_12',
@@ -321,7 +321,7 @@ describe('توصیه‌گر — موج ۱.۲۷.۱۵۸ CL-6: چیدمان کود�
       prescriptions: []
     };
     const grown = recommendGames(input);
-    expect(refsOf(grown)).toContain('sd-resources-fa');
+    expect(refsOf(grown)).not.toContain('sd-resources-fa');
     const child = recommendGames({ ...input, ageYears: 6 });
     expect(refsOf(child)).not.toContain('sd-resources-fa');
     expect(refsOf(child)).not.toContain('sd-dualTask-fa');

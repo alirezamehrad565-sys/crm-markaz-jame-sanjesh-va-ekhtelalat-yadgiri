@@ -350,10 +350,11 @@ export interface SessionQueueItem {
 /* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی (عددخانه/تنگرام/برج/جفت‌یاب چهره‌ها) حذف شدند؛ نسخهٔ زندهٔ
    همان پارادایم در باشگاه ذهن هست (sd-game2048/sd-tangram/sd-towers/sd-memoria). عناوین نتایج
    قدیمی با LEGACY_ARCADE_TITLES در rehacom.js خوانده می‌شود — صفر مایگریشن، داده‌ها دست‌نخورده. */
+/* موج ۱.۲۷.۱۷۶ — چهار بازی به حکم کارفرما بازنشسته شدند (ترمز، بساط بازار، ماهی درخشان، نگاه پیرامون):
+   ردیف‌ها از قرارداد تک‌منبع حذف شدند؛ نتایج قدیمی با LEGACY_ARCADE_TITLES در rehacom.js خوانده می‌شود. */
 export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string }> = [
   { slug: 'alertness-fa', titleFa: 'چراغ واکنش' },
   { slug: 'vigilance-fa', titleFa: 'نگهبان توجه' },
-  { slug: 'stop-signal-fa', titleFa: 'ترمز' },
   { slug: 'spatial-nback-fa', titleFa: 'حافظهٔ مکان' },
   { slug: 'trail-fa', titleFa: 'مسیر پیوند' },
   { slug: 'pursuit-rotor-fa', titleFa: 'دنبال‌رو' },
@@ -377,7 +378,7 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'sd-pilot-fa', titleFa: 'خلبان' },
   { slug: 'sd-radar-fa', titleFa: 'رادار' },
   { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر' },
-  { slug: 'sd-echo-fa', titleFa: 'پژواک (شنیداری)' },
+  { slug: 'sd-echo-fa', titleFa: 'پژواک مکان' },
   { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور' },
   { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام' },
   { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه' },
@@ -394,7 +395,6 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی' },
   { slug: 'sd-game2048-fa', titleFa: '2048' },
   { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت' },
-  { slug: 'sd-resources-fa', titleFa: 'بساط بازار' },
   { slug: 'sd-towers-fa', titleFa: 'برج‌ها' },
   { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم' },
   { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها' },
@@ -413,10 +413,9 @@ export const SESSION_ARCADE_GAMES: ReadonlyArray<{ slug: string; titleFa: string
   /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانهٔ §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
      (AGPL-3.0) با پورت مشاهده‌محور بدون کپی سورس: جفت‌یابی کارت، ردگیری ماهی، پرش قورباغه،
      و تصمیم دوگانهٔ مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  /* موج ۱.۲۷.۱۷۶ — ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ جفت‌یابی بچه‌جانوران و پرش قورباغه پابرجایند */
   { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران' },
-  { slug: 'fish-trace-fa', titleFa: 'ردیابی ماهی درخشان' },
   { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه' },
-  { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون' },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
   { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها' },
   { slug: 'challenge-10-seconds-fa', titleFa: 'توقف در ده ثانیه' },

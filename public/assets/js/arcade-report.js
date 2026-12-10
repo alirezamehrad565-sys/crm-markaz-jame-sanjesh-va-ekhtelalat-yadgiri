@@ -20,7 +20,8 @@ import { arcadeLineOf } from './arcade-lines.js';
 const ARCADE_NAME_FA = {
   'alertness-fa': 'چراغ واکنش',
   'vigilance-fa': 'نگهبان توجه',
-  'stop-signal-fa': 'ترمز',
+  /* موج ۱.۲۷.۱۷۶ — ترمز/بساط بازار/ماهی درخشان/نگاه پیرامون بازنشسته شدند؛ عنوان قدیمی نتایج می‌ماند */
+  'stop-signal-fa': 'ترمز (بازنشسته)',
   'memory-match-fa': 'جفت‌یاب چهره‌ها',
   'spatial-nback-fa': 'حافظهٔ مکان',
   'tower-fa': 'برج برنامه‌ریزی',
@@ -41,7 +42,7 @@ const ARCADE_NAME_FA = {
   'sd-pilot-fa': 'خلبان',
   'sd-radar-fa': 'رادار',
   'sd-digits-fa': 'رقم‌های آخر',
-  'sd-echo-fa': 'پژواک (شنیداری)',
+  'sd-echo-fa': 'پژواک مکان',
   'sd-grid-fa': 'شبکهٔ نور',
   'sd-span-fa': 'فراخنای ارقام',
   'sd-memoria-fa': 'کارت‌های حافظه',
@@ -58,7 +59,7 @@ const ARCADE_NAME_FA = {
   'sd-crackTheCode-fa': 'رمزگشایی',
   'sd-game2048-fa': '2048',
   'sd-odd-fa': 'مورد متفاوت',
-  'sd-resources-fa': 'بساط بازار',
+  'sd-resources-fa': 'بساط بازار (بازنشسته)',
   'sd-towers-fa': 'برج‌ها',
   'sd-anagrams-fa': 'حروف درهم',
   'sd-dots-fa': 'تخمین نقطه‌ها',
@@ -74,9 +75,9 @@ const ARCADE_NAME_FA = {
   'schulte-table-fa': 'جدول شولته',
   'rotating-schulte-fa': 'شولتهٔ چرخان',
   'baby-animal-fa': 'جفت‌یابی بچه‌جانوران',
-  'fish-trace-fa': 'ردیابی ماهی درخشان',
+  'fish-trace-fa': 'ردیابی ماهی درخشان (بازنشسته)',
   'frog-memory-fa': 'پرش قورباغه',
-  'peripheral-speed-fa': 'نگاه مرکز، نشانهٔ پیرامون',
+  'peripheral-speed-fa': 'نگاه مرکز، نشانهٔ پیرامون (بازنشسته)',
   /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
   'counting-boxes-fa': 'شمارش مکعب‌ها',
   'challenge-10-seconds-fa': 'توقف در ده ثانیه'

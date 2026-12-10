@@ -29,16 +29,15 @@ export const THEME_BY_SLUG = {
   'alertness-fa': 't-attention', 'vigilance-fa': 't-attention', 'train-of-thoughts-fa': 't-attention',
   'schulte-table-fa': 't-attention', 'rotating-schulte-fa': 't-attention', 'challenge-10-seconds-fa': 't-attention',
   'sd-binding-fa': 't-attention', 'sd-pilot-fa': 't-attention', 'sd-radar-fa': 't-attention',
-  /* مهار پاسخ و تداخل */
-  'stop-signal-fa': 't-inhibition',
+  /* مهار پاسخ و تداخل — موج ۱.۲۷.۱۷۶: ترمز بازنشسته شد */
   'sd-flanker-fa': 't-inhibition', 'sd-gonogo-fa': 't-inhibition', 'sd-msit-fa': 't-inhibition', 'sd-clash-fa': 't-inhibition',
   /* حافظهٔ کاری و حافظه */
   'spatial-nback-fa': 't-memory', 'pinball-recall-fa': 't-memory', 'baby-animal-fa': 't-memory', 'frog-memory-fa': 't-memory',
   'sd-digits-fa': 't-memory', 'sd-echo-fa': 't-memory', 'sd-grid-fa': 't-memory', 'sd-span-fa': 't-memory',
   'sd-memoria-fa': 't-memory', 'sd-pairs-fa': 't-memory', 'sd-stories-fa': 't-memory', 'sd-vault-fa': 't-memory',
-  /* حل مسئله و انعطاف */
+  /* حل مسئله و انعطاف — موج ۱.۲۷.۱۷۶: بساط بازار بازنشسته شد */
   'trail-fa': 't-executive',
-  'sd-path-fa': 't-executive', 'sd-sorting-fa': 't-executive', 'sd-switch-fa': 't-executive', 'sd-towers-fa': 't-executive', 'sd-resources-fa': 't-executive',
+  'sd-path-fa': 't-executive', 'sd-sorting-fa': 't-executive', 'sd-switch-fa': 't-executive', 'sd-towers-fa': 't-executive',
   /* عدد، حساب و استدلال */
   'counting-boxes-fa': 't-numeric',
   'sd-crackTheCode-fa': 't-numeric', 'sd-game2048-fa': 't-numeric', 'sd-odd-fa': 't-numeric', 'sd-dots-fa': 't-numeric', 'sd-math-fa': 't-numeric',
@@ -46,8 +45,8 @@ export const THEME_BY_SLUG = {
   'sd-matrix-fa': 't-spatial', 'sd-nonogram-fa': 't-spatial', 'sd-rotate-fa': 't-spatial', 'sd-tangram-fa': 't-spatial',
   /* زبان و روانی کلامی */
   'sd-anagrams-fa': 't-reading', 'sd-fluency-fa': 't-reading', 'sd-reading-fa': 't-reading',
-  /* سرعت و هماهنگی حرکتی */
-  'pursuit-rotor-fa': 't-speed', 'fish-trace-fa': 't-speed', 'peripheral-speed-fa': 't-speed',
+  /* سرعت و هماهنگی حرکتی — موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند */
+  'pursuit-rotor-fa': 't-speed',
   'sd-glance-fa': 't-speed', 'sd-reaction-fa': 't-speed', 'sd-reflex-fa': 't-speed', 'sd-crossMove-fa': 't-speed',
   'sd-dualTask-fa': 't-speed', 'sd-rhythm-fa': 't-speed', 'sd-swipePattern-fa': 't-speed', 'sd-tapSeq-fa': 't-speed'
 };

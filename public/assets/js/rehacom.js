@@ -143,8 +143,11 @@ export const AGE_BANDS = [
   { id: '۱۳تا۱۵', label: `${faNum(13)}+ — روی نردبان ${faNum(7)} تا ${faNum(12)}`, min: 13, max: 15 }
 ];
 
+/* موج ۱.۲۷.۱۷۶ — «برو / نرو» بانکی (gonogo) و «قطار حساب» (mathfacts) به حکم کارفرما از
+   عرضهٔ تازه کنار می‌روند: ردیف‌های game_packages با مایگریشن ۰۱۶۳ بازنشسته می‌شوند و
+   ردیف‌های پیشنهاد مسیر هم برداشته شدند. موتور kind و نگاشت‌های نتایج قدیمی (MIND_BY_KIND،
+   progress-lines) سر جایشان می‌مانند تا تجویزهای باز و تاریخچه دست‌نخورده بمانند. */
 export const KIND_TIER_ROLE = {
-  gonogo: { tier: 2, roles: ['warmup', 'main'], group: 'attention' },
   scan: { tier: 2, roles: ['main'], group: 'attention' },
   stroop: { tier: 2, roles: ['main'], group: 'attention' },
   flanker: { tier: 2, roles: ['main'], group: 'attention' },
@@ -153,8 +156,6 @@ export const KIND_TIER_ROLE = {
   span: { tier: null, roles: ['main'], group: 'memory' },
   numline: { tier: null, roles: ['main'], group: 'numeric' },
   numcompare: { tier: null, roles: ['main'], group: 'numeric' },
-  mathfacts: { tier: null, roles: ['main'], group: 'numeric' },
-  math_facts: { tier: null, roles: ['main'], group: 'numeric' },
   pa: { tier: null, roles: ['main'], group: 'reading' },
   letter_sound: { tier: null, roles: ['main'], group: 'reading' },
   adherence: { tier: null, roles: ['main'], group: 'family' }
@@ -190,11 +191,18 @@ export function pkgMatchesKind(pkg, kindRef) {
 /* موج ۱.۲۷.۱۴۱ — چهار تکراری قدیمی حذف شدند (نسخهٔ زندهٔ پارادایم در باشگاه ذهن:
    sd-memoria/sd-towers/sd-tangram/sd-game2048). عناوین نتایجِ قدیمیِ ثبت‌شده با همین نقشه خوانده
    می‌شود تا خط نتایج پرونده گراسیا از بین نرود — داده‌های D1 هرگز پاک نمی‌شوند. */
+/* موج ۱.۲۷.۱۷۶ — چهار بازنشستگی به حکم کارفرما پس از بازی کامل همهٔ بازی‌ها: ترمز، بساط بازار،
+   ردیابی ماهی درخشان و نگاه مرکز/نشانهٔ پیرامون از کاتالوگ حذف شدند؛ ردیف‌های قدیمی
+   arcade_results با همین نقشه خوانده می‌شوند — داده‌ها هرگز پاک نمی‌شوند. */
 export const LEGACY_ARCADE_TITLES = {
   '2048-fa': 'عددخانه (بازنشسته)',
   'tangram-fa': 'تنگرام (بازنشسته)',
   'tower-fa': 'برج برنامه‌ریزی (بازنشسته)',
-  'memory-match-fa': 'جفت‌یاب چهره‌ها (بازنشسته)'
+  'memory-match-fa': 'جفت‌یاب چهره‌ها (بازنشسته)',
+  'stop-signal-fa': 'ترمز (بازنشسته)',
+  'sd-resources-fa': 'بساط بازار (بازنشسته)',
+  'fish-trace-fa': 'ردیابی ماهی درخشان (بازنشسته)',
+  'peripheral-speed-fa': 'نگاه مرکز، نشانهٔ پیرامون (بازنشسته)'
 };
 
 export const ARCADE_GAMES = [
@@ -222,18 +230,7 @@ export const ARCADE_GAMES = [
     ages: { min: 7, max: 15 },
     minutes: { min: 6, max: 10 }
   },
-  {
-    slug: 'stop-signal-fa',
-    titleFa: 'ترمز',
-    group: 'executive',
-    reha: 'Inhibition — بازداری پاسخ',
-    desc: 'جهت حرکت را لمس کن؛ نگاهِ نشان «ایست» باش و لمس را نگه دار؛ نقطهٔ ایست شخصی‌ات بالا می‌رود.',
-    source: 'پورت پارادایم بازداری پاسخ — پیاده‌سازی آزاد مرکز',
-    tier: null,
-    roles: ['main'],
-    ages: { min: 7, max: 15 },
-    minutes: { min: 5, max: 10 }
-  },
+  /* موج ۱.۲۷.۱۷۶ — «ترمز» (stop-signal-fa) به حکم کارفرما حذف شد؛ ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. */
   {
     slug: 'spatial-nback-fa',
     titleFa: 'حافظهٔ مکان',
@@ -309,7 +306,7 @@ export const ARCADE_GAMES = [
   { slug: 'sd-pilot-fa', titleFa: 'خلبان', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-radar-fa', titleFa: 'رادار', group: 'attention', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
   { slug: 'sd-digits-fa', titleFa: 'رقم‌های آخر', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
-  { slug: 'sd-echo-fa', titleFa: 'پژواک (شنیداری)', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
+  { slug: 'sd-echo-fa', titleFa: 'پژواک مکان', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-grid-fa', titleFa: 'شبکهٔ نور', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
   { slug: 'sd-span-fa', titleFa: 'فراخنای ارقام', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 5 } },
   { slug: 'sd-memoria-fa', titleFa: 'کارت‌های حافظه', group: 'memory', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
@@ -326,7 +323,7 @@ export const ARCADE_GAMES = [
   { slug: 'sd-crackTheCode-fa', titleFa: 'رمزگشایی', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-game2048-fa', titleFa: '2048', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 3, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-odd-fa', titleFa: 'مورد متفاوت', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
-  { slug: 'sd-resources-fa', titleFa: 'بساط بازار', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 3, max: 6 } },
+  /* موج ۱.۲۷.۱۷۶ — «بساط بازار» (sd-resources-fa) به حکم کارفرما حذف شد؛ ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. */
   { slug: 'sd-towers-fa', titleFa: 'برج‌ها', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 7 } },
   { slug: 'sd-anagrams-fa', titleFa: 'حروف درهم', group: 'reading', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 4 } },
   { slug: 'sd-dots-fa', titleFa: 'تخمین نقطه‌ها', group: 'numeric', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 2, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
@@ -345,9 +342,9 @@ export const ARCADE_GAMES = [
   { slug: 'rotating-schulte-fa', titleFa: 'شولتهٔ چرخان', group: 'attention', reha: 'شولتهٔ چرخان — جست‌وجوی دیداری پویا', desc: 'سه حلقهٔ چرخان با ۴۲ عدد؛ آن‌ها را به ترتیب پیدا کن؛ جست‌وجو در حال حرکت.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 8, max: 15 }, minutes: { min: 3, max: 6 } },
   /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
   { slug: 'baby-animal-fa', titleFa: 'جفت‌یابی بچه‌جانوران', group: 'memory', reha: 'جفت‌یابی کارت — حافظهٔ دیداری', desc: 'دو کارت برگردان تا جفت هر بچه‌جانور را پیدا کنی؛ حرکت کمتر یعنی حافظهٔ بهتر.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 3, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 2, max: 4 } },
-  { slug: 'fish-trace-fa', titleFa: 'ردیابی ماهی درخشان', group: 'visualmotor', reha: 'ردگیری دیداری — تعقیب حرکت', desc: 'ماهی‌های درخشان را به خاطر بسپار؛ بعد از شنا شدن همان‌ها را پیدا کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
+  /* موج ۱.۲۷.۱۷۶ — «ردیابی ماهی درخشان» و «نگاه مرکز، نشانهٔ پیرامون» به حکم کارفرما حذف شدند؛
+     ردیف‌های قدیمی با LEGACY_ARCADE_TITLES خوانده می‌شوند. پرش قورباغه پابرجاست. */
   { slug: 'frog-memory-fa', titleFa: 'پرش قورباغه', group: 'memory', reha: 'حافظهٔ ترتیب — مسیر نیلوفرها', desc: 'مسیر پرش قورباغه روی نیلوفرها را به خاطر بسپار و به همان ترتیب لمس کن.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 4, max: 15 }, minutes: { min: 3, max: 5 } },
-  { slug: 'peripheral-speed-fa', titleFa: 'نگاه مرکز، نشانهٔ پیرامون', group: 'speed', reha: 'تصمیم دوگانه — مرکز و پیرامون', desc: 'یک لحظه نگاه کن: وسط چه وسیله‌ای بود و پلاک کجا بود؛ بعد هر دو را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 7, max: 15 }, minutes: { min: 4, max: 6 } },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه؛ پورت مشاهده‌محور FreeFocusGames */
   { slug: 'counting-boxes-fa', titleFa: 'شمارش مکعب‌ها', group: 'numeric', reha: 'حس عددی — شمارش تصویری', desc: 'مکعب‌ها را در یک نگاه ببین؛ بعد از پنهان شدن، شمارشان را بگو.', source: 'پورت وفادار FreeFocusGames — پیاده‌سازی آزاد مرکز', tier: 2, roles: ['main'], ages: { min: 5, max: 15 }, minutes: { min: 3, max: 5 } },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی؛ نمایش زمان اینجا جزئِ مکانیک است و با قاعدهٔ بی‌تایمر شولته تفاوت دارد */
@@ -356,7 +353,7 @@ export const ARCADE_GAMES = [
 
 const SCHOOL_PATH_ROWS = [
   { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
-  { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
+  /* موج ۱.۲۷.۱۷۶ — ردیف گرم‌کردن gonogo با بازنشستگی بانک گو/نوگو حذف شد. */
   { slot: 'main', type: 'arcade', ref: 'vigilance-fa', minutes: [10, 20] },
   { slot: 'main', type: 'arcade', ref: 'spatial-nback-fa', minutes: [10, 20] },
   { slot: 'main', type: 'arcade', ref: 'sd-towers-fa', minutes: [10, 20] },
@@ -379,7 +376,6 @@ const SCHOOL_PATH_ROWS = [
 export const PATHWAY_SUGGEST = {
   band4_6: [
     { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
-    { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
     { slot: 'main', type: 'arcade', ref: 'sd-memoria-fa', minutes: [10, 20] },
     { slot: 'main', type: 'kind', ref: 'nback', minutes: [10, 20] },
     { slot: 'main', type: 'kind', ref: 'corsi', minutes: [10, 20] },
@@ -389,7 +385,6 @@ export const PATHWAY_SUGGEST = {
   band7_12: SCHOOL_PATH_ROWS,
   band13_15: [
     { slot: 'warmup', type: 'arcade', ref: 'alertness-fa', minutes: [2, 4] },
-    { slot: 'warmup', type: 'kind', ref: 'gonogo', minutes: [2, 4] },
     { slot: 'main', type: 'arcade', ref: 'spatial-nback-fa', minutes: [10, 20] },
     { slot: 'main', type: 'arcade', ref: 'sd-towers-fa', minutes: [10, 20] },
     { slot: 'main', type: 'arcade', ref: 'sd-game2048-fa', minutes: [10, 20] },
@@ -422,7 +417,7 @@ export function pathwaySuggestOf(bandId) {
    تندخوانی → شکار واژه (fluency)؛ بساط بازار فقط حذف می‌شود و جایگزین ساختگی ممنوع است. برای ۸+
    هیچ چیز عوض نمی‌شود؛ هیچ عدد سختی تازه‌ای نیست — فقط برچسب و چیدمان. */
 const UNSUITABLE_UNDER8 = {
-  'sd-resources-fa': { chip: 'از ۸ سالگی', title: 'نامناسب ۶ تا ۷ سال', insteadOf: null },
+  /* موج ۱.۲۷.۱۷۶ — «بساط بازار» از کاتالوگ حذف شد؛ ردیفش از این نقشه هم رفت (پاریتی با CHILD_LAYOUT_UNDER8_EXCLUDES). */
   'sd-dualTask-fa': { chip: 'از ۸ سالگی', title: 'نامناسب ۶ تا ۷ سال', insteadOf: 'sd-tapSeq-fa' },
   'sd-reading-fa': { chip: 'از ۸ سالگی', title: 'نامناسب ۶ تا ۷ سال', insteadOf: 'sd-fluency-fa' }
 };
@@ -527,7 +522,6 @@ const MIND_BY_SD = {
   tangram: ['spatial-vis', 'exec-plan'],
   towers: ['exec-plan'],
   odd: ['exec-rule'],
-  resources: ['exec-plan', 'num-calc'],
   game2048: ['exec-plan', 'spatial-vis'],
   crackTheCode: ['exec-rule'],
   math: ['num-calc'],
@@ -562,7 +556,7 @@ const MIND_BY_KIND = {
 const MIND_BY_ARCADE = {
   'alertness-fa': ['speed-reaction', 'att-sustained'],
   'vigilance-fa': ['att-sustained'],
-  'stop-signal-fa': ['inh-response'],
+  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/ماهی/پیرامون با حذف بازی‌ها برداشته شدند؛ نتایج قدیمی بدون شناسنامه هم رندر می‌شوند. */
   'spatial-nback-fa': ['wm-update', 'wm-visual'],
   'trail-fa': ['att-visual', 'exec-shift'],
   'pursuit-rotor-fa': ['motor-coord'],
@@ -572,9 +566,7 @@ const MIND_BY_ARCADE = {
   'schulte-table-fa': ['att-visual'],
   'rotating-schulte-fa': ['att-visual', 'att-sustained'],
   'baby-animal-fa': ['mem-episodic', 'wm-visual'],
-  'fish-trace-fa': ['att-visual', 'motor-coord'],
   'frog-memory-fa': ['mem-sequence', 'wm-visual'],
-  'peripheral-speed-fa': ['speed-processing', 'att-visual'],
   /* موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی */
   'counting-boxes-fa': ['num-sense', 'wm-visual'],
   /* موج ۱.۲۷.۱۶۳ — توقف در ده ثانیه؛ شمارش درونی در کشِ زمان + بازداری توقف شتاب‌زده */

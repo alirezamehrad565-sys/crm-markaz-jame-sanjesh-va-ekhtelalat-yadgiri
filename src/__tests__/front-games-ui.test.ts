@@ -155,15 +155,14 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
     }
   });
 
-  test('نگاشت kind ها: گونوگو گام انتخابی با نقش گرم‌کردن؛ شولته و هم‌صداها بازنشسته و از نگاشت حذف‌شده', () => {
-    expect(R.KIND_TIER_ROLE.gonogo).toEqual({ tier: 2, roles: ['warmup', 'main'], group: 'attention' });
+  test('نگاشت kind ها: گونوگو و قطار حساب با بازنشستگی بانک‌ها از نگاشت عرضه کنار رفتند؛ شولته و هم‌صداها هم بازنشسته‌اند', () => {
+    expect(R.KIND_TIER_ROLE.gonogo).toBeUndefined();
+    expect(R.KIND_TIER_ROLE.mathfacts).toBeUndefined();
+    expect(R.KIND_TIER_ROLE.math_facts).toBeUndefined();
     expect(R.KIND_TIER_ROLE.schulte).toBeUndefined();
     expect(R.KIND_TIER_ROLE.simon).toBeUndefined();
     expect(R.KIND_TIER_ROLE.adherence).toEqual({ tier: null, roles: ['main'], group: 'family' });
-    const pkg = { body: { missions: [{ game: 'gonogo', items: [{ type: 'gonogo' }] }] } };
-    expect(R.kindTierRoleOfPkg(pkg)).toMatchObject({ tier: 2 });
-    expect(R.pkgMatchesKind(pkg, 'gonogo')).toBe(true);
-    expect(R.pkgMatchesKind({ body: { goals: ['sustained_attention'] } }, 'gonogo')).toBe(false);
+    expect(R.KIND_TIER_ROLE.scan).toEqual({ tier: 2, roles: ['main'], group: 'attention' });
   });
 
   test('مسیر جلسهٔ هر باند سنی: کلیدهای لاتین باند و سه اسلات با ارجاع‌های قابل‌حل و گرم‌کردن ثابت', () => {
@@ -186,19 +185,22 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
     expect(R.pathwaySuggestOf('۷تا۹')).toBe(R.PATHWAY_SUGGEST.band7_12);
   });
 
-  test('قرارداد حذف واقعی: چهار بازی تکراری از کاتالوگ خارج‌اند و فقط با نقشهٔ میراث نام می‌گیرند', () => {
-    const RETIRED = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
+  test('قرارداد حذف واقعی: چهار تکراری موج ۱۴۱ و چهار بازی حکم کارفرمای موج ۱۷۶ فقط با نقشهٔ میراث نام می‌گیرند', () => {
+    const RETIRED = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa', 'stop-signal-fa', 'sd-resources-fa', 'fish-trace-fa', 'peripheral-speed-fa'];
     const SD_REPLACEMENTS = ['sd-towers-fa', 'sd-tangram-fa', 'sd-game2048-fa', 'sd-memoria-fa'];
-    expect(R.ARCADE_GAMES.length).toBe(56); // موج ۱۶۰: ۴۸ + دو شولته؛ موج ۱۶۲: + چهار بازی §۸؛ موج ۱۶۳: + دو کاندید میانهٔ §۸
+    expect(R.ARCADE_GAMES.length).toBe(52); // موج ۱۶۰: ۴۸ + دو شولته؛ موج ۱۶۲: + چهار بازی §۸؛ موج ۱۶۳: + دو کاندید میانهٔ §۸؛ موج ۱۷۶: − چهار بازی حکم کارفرما
     for (const slug of RETIRED) {
       expect(R.ARCADE_GAMES.some((g: any) => g.slug === slug)).toBe(false);   // حذف واقعی، نه پرچم
       expect(Object.keys(R.LEGACY_ARCADE_TITLES)).toContain(slug);
       expect(R.LEGACY_ARCADE_TITLES[slug].endsWith('(بازنشسته)')).toBe(true);
     }
-    expect(Object.keys(R.LEGACY_ARCADE_TITLES).length).toBe(4);
+    expect(Object.keys(R.LEGACY_ARCADE_TITLES).length).toBe(8);
     const refs = Object.values(R.PATHWAY_SUGGEST).flat().map((r: any) => r.ref);
     for (const slug of RETIRED) expect(refs).not.toContain(slug);
     for (const ref of SD_REPLACEMENTS) expect(refs).toContain(ref);
+    /* بانک گو/نوگو و قطار حساب: ردیف گرم‌کردن kind از مسیرهای پیشنهاد رفت */
+    const kinds = Object.values(R.PATHWAY_SUGGEST).flat().filter((r: any) => r.type === 'kind').map((r: any) => r.ref);
+    for (const k of ['gonogo', 'mathfacts', 'math_facts']) expect(kinds).not.toContain(k);
   });
 
   test('باندهای سنی با کران عددی و تناسب اشتراک بازه‌ها — هیچ کارتی حذف نمی‌شود؛ برچسب نوجوان صادق است', () => {
@@ -220,31 +222,33 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     R = await import(REHACOM_SPEC);
   });
 
-  test('T1 — کاتالوگ ۵۶تایی هم‌ترتیب با types.ts، صفر retired و نقشهٔ میراث دقیقاً چهارکلیدی', async () => {
-    const EXPECTED_56 = [
+  test('T1 — کاتالوگ ۵۲تایی هم‌ترتیب با types.ts، صفر retired و نقشهٔ میراث هشت‌کلیدی', async () => {
+    const EXPECTED_52 = [
       /* هفت بازی زندهٔ قدیمی */
-      'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa', 'train-of-thoughts-fa',
+      'alertness-fa', 'vigilance-fa', 'spatial-nback-fa', 'trail-fa', 'pursuit-rotor-fa', 'pinball-recall-fa', 'train-of-thoughts-fa',
       /* ۴۰ تمرین باشگاه ذهن */
       'sd-glance-fa', 'sd-path-fa', 'sd-reaction-fa', 'sd-reflex-fa', 'sd-binding-fa', 'sd-flanker-fa', 'sd-gonogo-fa', 'sd-msit-fa',
       'sd-pilot-fa', 'sd-radar-fa', 'sd-digits-fa', 'sd-echo-fa', 'sd-grid-fa', 'sd-span-fa', 'sd-memoria-fa', 'sd-pairs-fa', 'sd-stories-fa', 'sd-vault-fa',
       'sd-clash-fa', 'sd-sorting-fa', 'sd-switch-fa', 'sd-matrix-fa', 'sd-nonogram-fa', 'sd-rotate-fa', 'sd-tangram-fa', 'sd-crackTheCode-fa', 'sd-game2048-fa',
-      'sd-odd-fa', 'sd-resources-fa', 'sd-towers-fa', 'sd-anagrams-fa', 'sd-dots-fa', 'sd-fluency-fa', 'sd-math-fa', 'sd-reading-fa', 'sd-crossMove-fa',
+      'sd-odd-fa', 'sd-towers-fa', 'sd-anagrams-fa', 'sd-dots-fa', 'sd-fluency-fa', 'sd-math-fa', 'sd-reading-fa', 'sd-crossMove-fa',
       'sd-dualTask-fa', 'sd-rhythm-fa', 'sd-swipePattern-fa', 'sd-tapSeq-fa',
       /* موج ۱۶۰ — دو شولتهٔ تازه */
       'schulte-table-fa', 'rotating-schulte-fa',
       /* موج ۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
-      'baby-animal-fa', 'fish-trace-fa', 'frog-memory-fa', 'peripheral-speed-fa',
+      'baby-animal-fa', 'frog-memory-fa',
       /* موج ۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه */
       'counting-boxes-fa', 'challenge-10-seconds-fa'
     ];
-    expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_56);
+    expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(EXPECTED_52);
     /* قرارداد تک‌منبع با سرور — هم‌ترتیبی بایت‌به‌بایت با SESSION_ARCADE_GAMES (types.ts) */
     const { SESSION_ARCADE_GAMES } = await import('../domain/games/types');
     expect(R.ARCADE_GAMES.map((g: any) => g.slug)).toEqual(SESSION_ARCADE_GAMES.map((g: { slug: string }) => g.slug));
     expect(R.ARCADE_GAMES.some((g: any) => g.retired === true)).toBe(false);
-    expect(Object.keys(R.LEGACY_ARCADE_TITLES)).toEqual(['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa']);
+    expect(Object.keys(R.LEGACY_ARCADE_TITLES)).toEqual(['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa', 'stop-signal-fa', 'sd-resources-fa', 'fish-trace-fa', 'peripheral-speed-fa']);
     expect(R.LEGACY_ARCADE_TITLES['2048-fa']).toBe('عددخانه (بازنشسته)');
     expect(R.LEGACY_ARCADE_TITLES['memory-match-fa']).toBe('جفت‌یاب چهره‌ها (بازنشسته)');
+    expect(R.LEGACY_ARCADE_TITLES['stop-signal-fa']).toBe('ترمز (بازنشسته)');
+    expect(R.LEGACY_ARCADE_TITLES['peripheral-speed-fa']).toBe('نگاه مرکز، نشانهٔ پیرامون (بازنشسته)');
     /* هر ۴۰ ردیف sd: توضیح یکسان و بی‌جارگون */
     for (const g of R.ARCADE_GAMES.filter((g: any) => g.slug.startsWith('sd-'))) {
       expect(g.desc).toBe('تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.');
@@ -280,7 +284,7 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     expect(gamesView).toMatch(/LEGACY_ARCADE_TITLES\[rec\.ref\] \?\? null[\s\S]*function jumpToGroup\(themeId\)[\s\S]*gmk-cat-\$\{themeId\}[\s\S]*acc\.open = true/);
   });
 
-  test('T8 — واژگان موضوعی (فاز ۱ آکاردئون): نه گروه، پوشش دقیق ۵۶ اسلاگ، پوشش کل kind ها و جمع شمارش‌ها', async () => {
+  test('T8 — واژگان موضوعی (فاز ۱ آکاردئون): نه گروه، پوشش دقیق ۵۲ اسلاگ، پوشش کل kind ها و جمع شمارش‌ها', async () => {
     expect(R.CATALOG_THEMES.length).toBe(9); // هشت گروه موضوعی + خانوادهٔ جانبی که فقط با آیتم زنده رندر می‌شود
     expect(R.CATALOG_THEMES.map((t: { id: string }) => t.id)).toEqual([
       't-attention', 't-inhibition', 't-memory', 't-executive', 't-numeric', 't-spatial', 't-reading', 't-speed', 't-family'
@@ -297,10 +301,10 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     expect(R.THEME_BY_KIND.simon).toBeTruthy();
     expect(R.themeOfKind('unknown-kind')).toBe('t-attention');
     expect(R.themeOfSlug('unknown-slug')).toBe('t-attention');
-    /* جمع شمارش‌ها: ۹+۵+۱۲+۶+۶+۴+۳+۱۱ = ۵۶ — مأخذ چینش: §۲ سند آکاردئونی + حکم داوری §۵ */
+    /* جمع شمارش‌ها: ۹+۴+۱۲+۵+۶+۴+۳+۹ = ۵۲ — مأخذ چینش: §۲ سند آکاردئونی؛ موج ۱۷۶ −ترمز/بساط/ماهی/پیرامون */
     const tally: Record<string, number> = {};
     for (const s of slugs) tally[R.THEME_BY_SLUG[s]] = (tally[R.THEME_BY_SLUG[s]] ?? 0) + 1;
-    expect(tally).toEqual({ 't-attention': 9, 't-inhibition': 5, 't-memory': 12, 't-executive': 6, 't-numeric': 6, 't-spatial': 4, 't-reading': 3, 't-speed': 11 });
+    expect(tally).toEqual({ 't-attention': 9, 't-inhibition': 4, 't-memory': 12, 't-executive': 5, 't-numeric': 6, 't-spatial': 4, 't-reading': 3, 't-speed': 9 });
   });
 });
 

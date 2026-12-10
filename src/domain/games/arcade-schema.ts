@@ -10,14 +10,6 @@ import { z } from 'zod';
 // تک‌ردیفی تبدیل شد — رفتار بایت‌به‌بایت همان است (اثبات: هارنس پاریتی ۱۴۴۰محفظه‌ای پیش/پس ریفکتور +
 // همهٔ criterion های موجود). ترتیب انتشار خطا (امتیاز، مرحله، اجبار پایان موفق) حفظ شده است.
 export const ArcadeResultMetricsSchema = z.object({
-  // ترمز (stop-signal-fa) — معنا و دامنهٔ هیچ کلید موجودی عوض نمی‌شود
-  ssrt_ms: z.number().int().nullable(),
-  ssrt_valid: z.union([z.literal(0), z.literal(1)]),
-  stop_rate: z.number().min(0).max(1),
-  go_count: z.number().int().min(0),
-  stop_count: z.number().int().min(0),
-  final_ssd_ms: z.number().int().min(50).max(1000),
-  median_go_rt_ms: z.number().int().nullable(),
   // مشترک با همان معنای موجود
   stars: z.number().int().min(0).max(3),
   passed: z.union([z.literal(0), z.literal(1)]),
@@ -72,20 +64,9 @@ export const ArcadeResultMetricsSchema = z.object({
   bm_moves: z.number().int().min(0).max(200),
   bm_pairs: z.number().int().min(2).max(8),
   bm_level: z.number().int().min(1).max(4),
-  ft_hits: z.number().int().min(0).max(60),
-  ft_wrong: z.number().int().min(0).max(60),
-  ft_missed: z.number().int().min(0).max(60),
-  ft_rounds: z.number().int().min(1).max(3),
-  ft_level: z.number().int().min(1).max(20),
   fg_top_level: z.number().int().min(1).max(9),
   fg_rounds_done: z.number().int().min(1).max(9),
   fg_wrong_taps: z.number().int().min(0).max(100),
-  ps_trials: z.number().int().min(1).max(50),
-  ps_both_correct: z.number().int().min(0).max(50),
-  ps_vehicle_correct: z.number().int().min(0).max(50),
-  ps_location_correct: z.number().int().min(0).max(50),
-  ps_field_level: z.number().int().min(1).max(3),
-  ps_fastest_ms: z.number().int().min(120).max(2200),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
   cb_correct: z.number().int().min(0).max(6),
   cb_rounds: z.number().int().min(1).max(6),
@@ -98,11 +79,6 @@ export const ArcadeResultMetricsSchema = z.object({
   sd_detail: z.string().min(1).max(160),
   sd_level: z.number().int().min(1).max(16)
 });
-
-export const ArcadeCompletedMetricKeys = [
-  'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count',
-  'final_ssd_ms', 'median_go_rt_ms', 'stars', 'passed'
-] as const;
 
 export const AlertnessCompletedMetricKeys = [
   'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'stars', 'passed'
@@ -136,16 +112,8 @@ export const RotatingSchulteCompletedMetricKeys = ['rs_wrong_taps', 'passed'] as
 
 export const BabyAnimalCompletedMetricKeys = ['bm_moves', 'bm_pairs', 'bm_level', 'passed'] as const;
 
-export const FishTraceCompletedMetricKeys = [
-  'ft_hits', 'ft_wrong', 'ft_missed', 'ft_rounds', 'ft_level', 'passed'
-] as const;
-
 export const FrogMemoryCompletedMetricKeys = [
   'fg_top_level', 'fg_rounds_done', 'fg_wrong_taps', 'passed'
-] as const;
-
-export const PeripheralSpeedCompletedMetricKeys = [
-  'ps_trials', 'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'passed'
 ] as const;
 
 export const CountingBoxesCompletedMetricKeys = ['cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level', 'cb_detail'] as const;
@@ -166,14 +134,14 @@ type ArcadeResultRule = {
 };
 
 const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
-  { slug: 'stop-signal-fa', scoreMax: 3, scoreMessage: 'امتیاز خام برای ترمز باید ستارهٔ ۰ تا ۳ باشد', keys: ArcadeCompletedMetricKeys },
   {
     slug: 'alertness-fa', scoreMax: 3, scoreMessage: 'امتیاز خام چراغ واکنش باید ستارهٔ ۰ تا ۳ باشد',
     levelMax: 6, levelMessage: 'شمارهٔ مرحلهٔ چراغ واکنش باید ۱ تا ۶ باشد', keys: AlertnessCompletedMetricKeys
   },
   {
     slug: 'pursuit-rotor-fa', scoreMax: 100, scoreMessage: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد',
-    levelMax: 5, levelMessage: 'شمارهٔ مرحلهٔ دنبال‌رو باید ۱ تا ۵ باشد', keys: PursuitRotorCompletedMetricKeys
+    /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای با مربع و مثلث (حکم کارفرما) */
+    levelMax: 9, levelMessage: 'شمارهٔ مرحلهٔ دنبال‌رو باید ۱ تا ۹ باشد', keys: PursuitRotorCompletedMetricKeys
   },
   {
     slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظهٔ مکان باید ۰ تا ۲۰۰ باشد',
@@ -210,16 +178,8 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
     levelMax: 4, levelMessage: 'شمارهٔ مرحلهٔ جفت‌یابی باید ۱ تا ۴ باشد', keys: BabyAnimalCompletedMetricKeys
   },
   {
-    slug: 'fish-trace-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام ردگیری ماهی باید حداکثر ۱۰۰٬۰۰۰ باشد',
-    levelMax: 20, levelMessage: 'شمارهٔ مرحلهٔ ردگیری ماهی باید ۱ تا ۲۰ باشد', keys: FishTraceCompletedMetricKeys
-  },
-  {
     slug: 'frog-memory-fa', scoreMax: 9, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۹ باشد',
     levelMax: 9, levelMessage: 'شمارهٔ مرحلهٔ پرش قورباغه باید ۱ تا ۹ باشد', keys: FrogMemoryCompletedMetricKeys
-  },
-  {
-    slug: 'peripheral-speed-fa', scoreMax: 100, scoreMessage: 'امتیاز خام تصمیم دوگانه باید ۰ تا ۱۰۰ باشد',
-    levelMax: 3, levelMessage: 'شمارهٔ مرحلهٔ تصمیم دوگانه باید ۱ تا ۳ باشد', keys: PeripheralSpeedCompletedMetricKeys
   },
   {
     slug: 'counting-boxes-fa', scoreMax: 6, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۶ باشد',
@@ -236,13 +196,6 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
 // الگوی آبشاری همان گذشته است: هر شاخه فقط کلیدهای شناخته‌شده در زمان نوشتنِ همان شاخه را حذف می‌کند —
 // کلیدهای افزودهٔ موج‌های بعدی در شاخه‌های قدیمی‌تر باقی می‌مانند (رفتار پین‌شده؛ اثبات: هارنس پاریتی).
 const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
-  'stop-signal-fa': [
-    'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate',
-    'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2', 'nb_n_level', 'nb_scored',
-    'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms', 'nb_accuracy', 'tr_wrong_taps',
-    'tr_long_pauses', 'tr_steps_total', 'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo',
-    'vg_inhib_rate', 'vg_omission_rate', 'sd_detail', 'sd_level'
-  ],
   'alertness-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
@@ -342,19 +295,6 @@ const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
     'fg_rounds_done', 'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
     'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
   ],
-  'fish-trace-fa': [
-    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
-    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
-    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
-    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
-    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
-    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
-    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'fg_top_level', 'fg_rounds_done',
-    'fg_wrong_taps', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct',
-    'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
-  ],
   'frog-memory-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
     'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
@@ -367,21 +307,6 @@ const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
     'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
     'ft_rounds', 'ft_level', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
     'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'sd_detail', 'sd_level'
-  ],
-  'peripheral-speed-fa': [
-    'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',
-    'median_go_rt_ms', 'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials',
-    'srt_omission_rate', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2',
-    'nb_n_level', 'nb_scored', 'nb_correct', 'nb_hits', 'nb_misses', 'nb_false_alarms',
-    'nb_accuracy', 'tr_wrong_taps', 'tr_long_pauses', 'tr_steps_total', 'pb_rounds', 'pb_hits',
-    'pb_misses', 'pb_accuracy', 'pb_score', 'pb_best_size', 'pb_best_bumpers', 'tt_correct',
-    'tt_wrong', 'tt_trains', 'tt_accuracy', 'tt_score', 'vg_hits', 'vg_commissions',
-    'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'st_wrong_taps',
-    'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
-    'ft_rounds', 'ft_level', 'ps_trials', 'ps_both_correct', 'ps_vehicle_correct',
-    'ps_location_correct', 'ps_field_level', 'ps_fastest_ms', 'cb_correct', 'cb_rounds',
-    'cb_blocks', 'cb_level', 'c10_error_ms', 'c10_result_ms', 'c10_mode', 'sd_detail',
-    'sd_level'
   ],
   'counting-boxes-fa': [
     'ssrt_ms', 'ssrt_valid', 'stop_rate', 'go_count', 'stop_count', 'final_ssd_ms',

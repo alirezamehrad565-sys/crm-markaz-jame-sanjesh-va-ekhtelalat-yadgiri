@@ -131,7 +131,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
         items: [
           { ref: 'alertness-fa', slot: 'warmup', order: 0 },
           { ref: 'vigilance-fa', slot: 'main', order: 1 },
-          { ref: 'stop-signal-fa', slot: 'main', order: 2 },
+          { ref: 'sd-path-fa', slot: 'main', order: 2 },
           { ref: 'trail-fa', slot: 'closing', order: 3 },
           { ref: 'pursuit-rotor-fa', slot: 'closing', order: 4 },
           { ref: 'pinball-recall-fa', slot: 'closing', order: 5 }
@@ -143,7 +143,7 @@ describe('نرمال‌ساز دو-سر قرارداد ref و mission_ref در �
         items: [
           { ref: 'alertness-fa', slot: 'warmup', order: 0 },
           { ref: 'vigilance-fa', slot: 'main', order: 1 },
-          { ref: 'stop-signal-fa', slot: 'main', order: 2 },
+          { ref: 'sd-path-fa', slot: 'main', order: 2 },
           { ref: 'trail-fa', slot: 'closing', order: 3 },
           { ref: 'pursuit-rotor-fa', slot: 'closing', order: 4 },
           { ref: 'pinball-recall-fa', slot: 'closing', order: 5 },

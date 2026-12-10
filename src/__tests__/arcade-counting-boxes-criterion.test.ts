@@ -124,7 +124,8 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     expect(core.LEVELS_TOTAL).toBe(6);
     expect(core.GRID).toBe(5);
     expect(core.LEVELS.map((l) => l.blocks)).toEqual([[3, 4], [4, 6], [5, 7], [7, 9], [3, 4], [20, 23]]);
-    expect(core.LEVELS.map((l) => l.observeMs)).toEqual([[800, 1000], [700, 800], [600, 800], [600, 800], [250, 300], [300, 400]]);
+    /* موج ۱.۲۷.۱۷۶ — حکم کارفرما «زمانش کمه»: زمان مشاهده بلندتر شد */
+    expect(core.LEVELS.map((l) => l.observeMs)).toEqual([[1200, 1500], [1000, 1300], [900, 1200], [900, 1200], [650, 800], [900, 1100]]);
     for (let lv = 1; lv <= 6; lv++) {
       const built = core.buildLevel(lv, seededRng(1000 + lv));
       expect(built.targetBlocks).toBeGreaterThanOrEqual(core.LEVELS[lv - 1].blocks[0]);

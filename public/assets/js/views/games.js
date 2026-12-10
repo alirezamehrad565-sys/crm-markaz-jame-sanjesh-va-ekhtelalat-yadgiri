@@ -89,7 +89,8 @@ function themeOfEntry(entry) {
     : themeOfKind(kindRefOfPkg(entry.pkg));
 }
 
-const KIND_STAGE_COUNT = { gonogo: 6, numline: 6 };
+/* موج ۱.۲۷.۱۷۶ — gonogo با بازنشستگی بانک گو/نوگو از شمارشگر مراحل کارت‌ها کنار رفت */
+const KIND_STAGE_COUNT = { numline: 6 };
 
 function difficultyOf(pkg) {
   if ((pkg.body?.mode ?? 'training') === 'assessment') return 'پروتکل ثابت';

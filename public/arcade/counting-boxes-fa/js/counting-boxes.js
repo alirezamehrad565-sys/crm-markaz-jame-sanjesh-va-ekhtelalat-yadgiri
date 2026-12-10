@@ -20,15 +20,16 @@
   var GRID = 5;
   var FLY_IN_MS = 3000;
 
-  /* نردبان سطوح — عین LEVEL_CONFIGS منبع: بازهٔ شمار مکعب، استخر الگو، بازهٔ زمان
-     مشاهده و شانس fly-in (در منبع animation:["flyIn",""] یعنی شانس ۵۰٪). */
+  /* نردبان سطوح — پایه از LEVEL_CONFIGS منبع؛ موج ۱.۲۷.۱۷۶ به حکم کارفرما «زمانش کمه»:
+     زمان مشاهده همهٔ مراحل بلندتر شد (سطح‌های پرشمار random_fill تا ۳ برابر) —
+     انحراف آگاهانه از مأخذ به دستور مالک؛ در سند منشأ ثبت شده است. */
   var LEVELS = [
-    { blocks: [3, 4], patterns: ["corner"], observeMs: [800, 1000], flyInChance: 0 },
-    { blocks: [4, 6], patterns: ["line", "tower"], observeMs: [700, 800], flyInChance: 0.5 },
-    { blocks: [5, 7], patterns: ["cross", "tower"], observeMs: [600, 800], flyInChance: 0.5 },
-    { blocks: [7, 9], patterns: ["scattered", "tower"], observeMs: [600, 800], flyInChance: 0.5 },
-    { blocks: [3, 4], patterns: ["random_fill"], observeMs: [250, 300], flyInChance: 0 },
-    { blocks: [20, 23], patterns: ["random_fill"], observeMs: [300, 400], flyInChance: 0 }
+    { blocks: [3, 4], patterns: ["corner"], observeMs: [1200, 1500], flyInChance: 0 },
+    { blocks: [4, 6], patterns: ["line", "tower"], observeMs: [1000, 1300], flyInChance: 0.5 },
+    { blocks: [5, 7], patterns: ["cross", "tower"], observeMs: [900, 1200], flyInChance: 0.5 },
+    { blocks: [7, 9], patterns: ["scattered", "tower"], observeMs: [900, 1200], flyInChance: 0.5 },
+    { blocks: [3, 4], patterns: ["random_fill"], observeMs: [650, 800], flyInChance: 0 },
+    { blocks: [20, 23], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0 }
   ];
 
   /* قواعد برج — عین مولد tower منبع: یک تا دو برج روی خانه‌های گوشه، ارتفاع ۲ تا ۳؛

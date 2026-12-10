@@ -122,9 +122,12 @@ const CENTER_CLASS = {
 };
 
 /* ---------- ۵) مونتاژ و نوشتن ---------- */
+/* موج ۱.۲۷.۱۷۶ — بساط بازار (resources) به حکم کارفرما بازنشسته شد؛ مولد هم همان را از بانک کنار می‌گذارد */
+const RETIRED_IDS = new Set(['resources']);
 const missing = [];
 const list = [];
 for (const d of defs.values()) {
+  if (RETIRED_IDS.has(d.id)) continue;
   const name = names.get(d.id);
   if (!name) { missing.push(d.id + ':name'); continue; }
   const svg = svgOf(d.icon);

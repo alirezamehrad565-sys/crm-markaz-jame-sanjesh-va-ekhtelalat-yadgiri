@@ -3,8 +3,8 @@
 
   var ROUND_DURATION = 20000;
   var ROUNDS_PER_LEVEL = 2;
-  var ON_TARGET_RADIUS = 36;
-  var DOT_RADIUS = 22;
+  var ON_TARGET_RADIUS = 46;
+  var DOT_RADIUS = 30;
   var DT_CAP = 50;
   var BETWEEN_MS = 900;
   var LS_PREFIX = 'pursuit-rotor-fa-';
@@ -12,17 +12,21 @@
   var AGE_KEY = LS_PREFIX + 'age';
 
   var LEVELS = [
-    { title: 'دایرهٔ آهسته', kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1, pass: 40, star2: 55, star3: 70, minAge: 4 },
-    { title: 'دایرهٔ تندتر', kind: 'circle', speed: 0.38, direction: -1, startAngle: Math.PI / 2, pathScale: 1, pass: 35, star2: 50, star3: 65, minAge: 4 },
-    { title: 'مسیر هشت', kind: 'eight', speed: 0.22, direction: 1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 30, star2: 45, star3: 60, minAge: 7 },
-    { title: 'هشتِ تند', kind: 'eight', speed: 0.34, direction: -1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 25, star2: 40, star3: 55, minAge: 7 },
-    { title: 'مسیر قهرمان', kind: 'eight', speed: 0.42, direction: 1, startAngle: 0, xScale: 1, yScale: 0.62, pass: 20, star2: 35, star3: 50, minAge: 7 }
+    { title: 'دایرهٔ آهسته', kind: 'circle', speed: 0.18, direction: 1, startAngle: -Math.PI / 2, pathScale: 1, pass: 30, star2: 45, star3: 58, minAge: 4 },
+    { title: 'دایرهٔ تندتر', kind: 'circle', speed: 0.38, direction: -1, startAngle: Math.PI / 2, pathScale: 1, pass: 26, star2: 41, star3: 54, minAge: 4 },
+    { title: 'مربع آرام', kind: 'square', speed: 0.2, direction: 1, pathScale: 1, pass: 25, star2: 39, star3: 52, minAge: 6 },
+    { title: 'مثلث آرام', kind: 'triangle', speed: 0.2, direction: 1, pathScale: 1, pass: 23, star2: 36, star3: 48, minAge: 7 },
+    { title: 'مربع تند', kind: 'square', speed: 0.34, direction: -1, pathScale: 1, pass: 21, star2: 33, star3: 45, minAge: 7 },
+    { title: 'مثلث تند', kind: 'triangle', speed: 0.34, direction: -1, pathScale: 1, pass: 19, star2: 30, star3: 42, minAge: 8 },
+    { title: 'مسیر هشت', kind: 'eight', speed: 0.22, direction: 1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 17, star2: 27, star3: 39, minAge: 8 },
+    { title: 'هشتِ تند', kind: 'eight', speed: 0.34, direction: -1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 15, star2: 24, star3: 36, minAge: 9 },
+    { title: 'مسیر قهرمان', kind: 'eight', speed: 0.42, direction: 1, startAngle: 0, xScale: 1, yScale: 0.62, pass: 13, star2: 22, star3: 33, minAge: 10 }
   ];
 
   var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
   var CHILD_MAX_AGE = 7;
-  var CHILD_PASS_LEVEL1 = 30;
+  var CHILD_PASS_LEVEL1 = 22;
 
   function passThreshold(levelIndex, age) {
     if (levelIndex === 0 && age !== null && age !== undefined && age <= CHILD_MAX_AGE) {
@@ -89,6 +93,47 @@
     return Math.min(progress.unlocked, ageCap());
   }
 
+    function polygonVerts(cfg, usableRadius) {
+    var R = usableRadius * (cfg.pathScale || 1);
+    if (cfg.kind === 'square') {
+      var a = R / Math.SQRT2;
+      return [[a, a], [-a, a], [-a, -a], [a, -a]];
+    }
+    var verts = [];
+    for (var k = 0; k < 3; k++) {
+      var ang = -Math.PI / 2 + (k * 2 * Math.PI) / 3;
+      verts.push([R * Math.cos(ang), R * Math.sin(ang)]);
+    }
+    return verts;
+  }
+
+  function polygonAt(cfg, elapsedMs, cx, cy, usableRadius) {
+    var verts = polygonVerts(cfg, usableRadius);
+    var R = usableRadius * (cfg.pathScale || 1);
+    var per = 0;
+    var segs = [];
+    for (var i = 0; i < verts.length; i++) {
+      var p1 = verts[i];
+      var p2 = verts[(i + 1) % verts.length];
+      var len = Math.sqrt((p2[0] - p1[0]) * (p2[0] - p1[0]) + (p2[1] - p1[1]) * (p2[1] - p1[1]));
+      segs.push([p1, p2, len]);
+      per += len;
+    }
+    var seconds = elapsedMs / 1000;
+    var linear = 2 * Math.PI * R * cfg.speed;
+    var d = (seconds * linear * cfg.direction) % per;
+    if (d < 0) { d += per; }
+    for (var j = 0; j < segs.length; j++) {
+      var s = segs[j];
+      if (d <= s[2]) {
+        var f = d / s[2];
+        return { x: cx + s[0][0] + (s[1][0] - s[0][0]) * f, y: cy + s[0][1] + (s[1][1] - s[0][1]) * f };
+      }
+      d -= s[2];
+    }
+    return { x: cx + verts[0][0], y: cy + verts[0][1] };
+  }
+
   function targetAt(cfg, elapsedMs, cx, cy, usableRadius) {
     var seconds = elapsedMs / 1000;
 
@@ -96,6 +141,10 @@
       var angle = cfg.startAngle + (cfg.direction * seconds) * 2 * Math.PI * cfg.speed;
       var r = usableRadius * cfg.pathScale;
       return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+    }
+
+    if (cfg.kind === 'square' || cfg.kind === 'triangle') {
+      return polygonAt(cfg, elapsedMs, cx, cy, usableRadius);
     }
 
     var theta = cfg.startAngle + (cfg.direction * seconds) * 2 * Math.PI * cfg.speed;
@@ -165,6 +214,8 @@
     DOT_RADIUS: DOT_RADIUS,
     passThreshold: passThreshold,
     targetAt: targetAt,
+    polygonVerts: polygonVerts,
+    polygonAt: polygonAt,
     isOnTarget: isOnTarget,
     distanceTo: distanceTo,
     createTracker: createTracker,
@@ -319,8 +370,13 @@
     }
 
     function resizeCanvas() {
-      var wrap = canvas.parentNode;
-      var avail = Math.min(wrap.clientWidth, window.innerHeight * 0.62);
+      var frame = canvas.closest('.container') || canvas.parentNode;
+      var avail;
+      if (window.innerWidth > window.innerHeight) {
+        avail = Math.min(frame.clientWidth - 28, window.innerHeight * 0.86);
+      } else {
+        avail = Math.min(frame.clientWidth - 28, window.innerHeight * 0.62);
+      }
       cssSize = Math.max(240, Math.floor(avail));
       canvas.width = cssSize;
       canvas.height = cssSize;
@@ -343,6 +399,13 @@
       ctx.beginPath();
       if (cfg.kind === 'circle') {
         ctx.arc(centerX, centerY, usableRadius * cfg.pathScale, 0, Math.PI * 2);
+      } else if (cfg.kind === 'square' || cfg.kind === 'triangle') {
+        var verts = polygonVerts(cfg, usableRadius);
+        ctx.moveTo(centerX + verts[0][0], centerY + verts[0][1]);
+        for (k = 1; k <= verts.length; k++) {
+          var v = verts[k % verts.length];
+          ctx.lineTo(centerX + v[0], centerY + v[1]);
+        }
       } else {
         for (k = 0; k <= 128; k++) {
           p = targetAt(cfg, (k / 128) * 1000 / cfg.speed, centerX, centerY, usableRadius);
@@ -399,12 +462,30 @@
 
       ctx.save();
       ctx.shadowColor = on ? 'rgba(255, 205, 110, 0.95)' : 'rgba(126, 205, 224, 0.65)';
-      ctx.shadowBlur = (10 + 26 * glow + 8 * pulse) * (reduceMotion ? 0.6 : 1);
+      ctx.shadowBlur = (14 + 30 * glow + 8 * pulse) * (reduceMotion ? 0.6 : 1);
       ctx.beginPath();
       ctx.arc(tx, ty, DOT_RADIUS, 0, Math.PI * 2);
       ctx.fillStyle = on ? 'rgb(255, 216, 133)' : 'rgb(133, 205, 224)';
       ctx.fill();
       ctx.restore();
+
+      if (activePointerId !== null) {
+        ctx.save();
+        ctx.shadowColor = on ? 'rgba(255, 205, 110, 0.9)' : 'rgba(126, 205, 224, 0.7)';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(tx, ty, DOT_RADIUS + 12, 0, Math.PI * 2);
+        ctx.strokeStyle = on ? 'rgba(255, 216, 133, 0.95)' : 'rgba(133, 205, 224, 0.85)';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+        if (on) {
+          ctx.beginPath();
+          ctx.arc(tx, ty, DOT_RADIUS * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 240, 200, 0.85)';
+          ctx.fill();
+        }
+      }
 
       ctx.beginPath();
       ctx.arc(tx, ty, 4.5, 0, Math.PI * 2);
@@ -522,8 +603,7 @@
       showScreen('play');
     }
 
-    function onVisibilityChange() {
-      if (!document.hidden || state !== 'running') { return; }
+    function invalidateRunningRound() {
       state = 'ready';
       tracker = createTracker();
       lastFrameTime = 0;
@@ -533,6 +613,11 @@
       trail.length = 0;
       roundLabel.textContent = 'دور ' + faNum(roundIdx + 1) + ' از ' + faNum(ROUNDS_PER_LEVEL);
       setHint('برای شروع دوبارهٔ این دور، نقطهٔ نورانی را با انگشت بگیر.');
+    }
+
+    function onVisibilityChange() {
+      if (!document.hidden || state !== 'running') { return; }
+      invalidateRunningRound();
     }
 
     function pointerPos(e) {
@@ -592,11 +677,29 @@
 
     document.addEventListener('visibilitychange', onVisibilityChange);
 
+    function toLandscapeSafely() {
+      try {
+        if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
+          window.screen.orientation.lock('landscape').catch(function () {});
+        }
+      } catch (e) {  }
+    }
+    document.body.setAttribute('data-land', '1');
+    toLandscapeSafely();
+    function onOrientationFlip() {
+      var veil = document.querySelector('.rotate-veil');
+      var portrait = window.innerHeight > window.innerWidth;
+      if (veil) { veil.hidden = !portrait; }
+      if (portrait && state === 'running') { invalidateRunningRound(); }
+    }
+    window.addEventListener('resize', onOrientationFlip);
+
     window.addEventListener('resize', function () {
       resizeCanvas();
     });
 
     resizeCanvas();
+    onOrientationFlip();
     refreshOpen();
     window.requestAnimationFrame(loop);
   }

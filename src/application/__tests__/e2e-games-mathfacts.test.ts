@@ -67,7 +67,11 @@ describe('قطار حساب mathfacts1@1.0.0 — زنجیرهٔ کامل کود�
 
     const pkgs = dataOf<{ id: string; version: string; status: string }[]>(await mgr.get('/api/games/packages'));
     const seeded = pkgs.find((p) => p.id === 'mathfacts1' && p.version === '1.0.0');
-    expect(seeded?.status).toBe('published');
+    /* موج ۱.۲۷.۱۷۶ — بانک قطار حساب با مایگریشن 0163 بازنشسته شد؛ این زنجیره عین
+       «تجویز قفل‌برنسخهٔ در جریان» است: ردیف برای شبیه‌سازی تجویزِ پیش از بازنشستگی
+       به published بازگردانده می‌شود (قرارداد retire: تجویزهای موجود باز می‌مانند). */
+    expect(seeded?.status).toBe('retired');
+    A.sql.prepare(`UPDATE game_packages SET status = 'published' WHERE id = 'mathfacts1' AND version = '1.0.0'`).run();
 
     const goal = await mgr.post('/api/games/goals', {
       id: 'math_facts', title_fa: 'بازیابی واقعیت‌های حسابی',

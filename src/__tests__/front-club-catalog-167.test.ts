@@ -28,11 +28,12 @@ const moduleShim = { exports: {} as PinModule };
 new Function('module', 'exports', uiJs)(moduleShim, moduleShim.exports);
 const { BANK_GAMES, BANK_DOMAIN_CLASS, MENU_DEAD_CARDS, INTRO_SHORT_LINES } = moduleShim.exports;
 
+/* موج ۱.۲۷.۱۷۶ — ترمز/ماهی درخشان/نگاه پیرامون بازنشسته شدند و از مانیفست باشگاه کنار رفتند */
 const OWN_SLUGS = [
-  'alertness-fa', 'vigilance-fa', 'stop-signal-fa', 'spatial-nback-fa', 'trail-fa',
+  'alertness-fa', 'vigilance-fa', 'spatial-nback-fa', 'trail-fa',
   'pursuit-rotor-fa', 'pinball-recall-fa', 'train-of-thoughts-fa', 'schulte-table-fa',
-  'rotating-schulte-fa', 'baby-animal-fa', 'fish-trace-fa', 'frog-memory-fa',
-  'peripheral-speed-fa', 'counting-boxes-fa', 'challenge-10-seconds-fa'
+  'rotating-schulte-fa', 'baby-animal-fa', 'frog-memory-fa',
+  'counting-boxes-fa', 'challenge-10-seconds-fa'
 ];
 
 const VENDOR_DOMAIN_CLASSES = new Set([
@@ -41,8 +42,8 @@ const VENDOR_DOMAIN_CLASSES = new Set([
 ]);
 
 describe('موج ۱.۲۷.۱۶۷ — بستن بانک به باشگاه (sd-fa-ui.js بخش ۶)', () => {
-  it('مانیفست دقیقاً ۱۶ تمرین خودی دارد — همان اسلاگ‌های ARCADE_GAMES، نه کمتر نه بیشتر', () => {
-    expect(BANK_GAMES.length).toBe(16);
+  it('مانیفست دقیقاً ۱۳ تمرین خودی دارد — همان اسلاگ‌های ARCADE_GAMES، نه کمتر نه بیشتر', () => {
+    expect(BANK_GAMES.length).toBe(13);
     expect(BANK_GAMES.map((g) => g.slug).sort()).toEqual([...OWN_SLUGS].sort());
   });
 
@@ -72,13 +73,11 @@ describe('موج ۱.۲۷.۱۶۷ — بستن بانک به باشگاه (sd-fa-u
 
   it('پوشش حوزه‌ها: هر بازی خودی در گروه حوزهٔ درست وندور نشسته است', () => {
     const domOf = Object.fromEntries(BANK_GAMES.map((g) => [g.slug, g.dom]));
-    expect(domOf['peripheral-speed-fa']).toBe('speed');
     expect(domOf['alertness-fa']).toBe('attention');
     expect(domOf['vigilance-fa']).toBe('attention');
     expect(domOf['train-of-thoughts-fa']).toBe('attention');
     expect(domOf['schulte-table-fa']).toBe('attention');
     expect(domOf['rotating-schulte-fa']).toBe('attention');
-    expect(domOf['stop-signal-fa']).toBe('executive');
     expect(domOf['trail-fa']).toBe('executive');
     expect(domOf['challenge-10-seconds-fa']).toBe('executive');
     expect(domOf['spatial-nback-fa']).toBe('wm');
@@ -86,7 +85,7 @@ describe('موج ۱.۲۷.۱۶۷ — بستن بانک به باشگاه (sd-fa-u
     expect(domOf['baby-animal-fa']).toBe('memory');
     expect(domOf['frog-memory-fa']).toBe('memory');
     expect(domOf['pursuit-rotor-fa']).toBe('coordination');
-    expect(domOf['fish-trace-fa']).toBe('coordination');
+    expect(domOf['pursuit-rotor-fa']).toBe('coordination');
     expect(domOf['counting-boxes-fa']).toBe('language');
   });
 });

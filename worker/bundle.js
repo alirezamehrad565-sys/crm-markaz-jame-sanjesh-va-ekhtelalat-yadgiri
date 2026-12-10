@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.27.175";
+var APP_VERSION = "1.27.176";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49023,7 +49023,6 @@ __name(fillErrorPage, "fillErrorPage");
 var SESSION_ARCADE_GAMES = [
   { slug: "alertness-fa", titleFa: "\u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634" },
   { slug: "vigilance-fa", titleFa: "\u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647" },
-  { slug: "stop-signal-fa", titleFa: "\u062A\u0631\u0645\u0632" },
   { slug: "spatial-nback-fa", titleFa: "\u062D\u0627\u0641\u0638\u0647\u0654 \u0645\u06A9\u0627\u0646" },
   { slug: "trail-fa", titleFa: "\u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F" },
   { slug: "pursuit-rotor-fa", titleFa: "\u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648" },
@@ -49047,7 +49046,7 @@ var SESSION_ARCADE_GAMES = [
   { slug: "sd-pilot-fa", titleFa: "\u062E\u0644\u0628\u0627\u0646" },
   { slug: "sd-radar-fa", titleFa: "\u0631\u0627\u062F\u0627\u0631" },
   { slug: "sd-digits-fa", titleFa: "\u0631\u0642\u0645\u200C\u0647\u0627\u06CC \u0622\u062E\u0631" },
-  { slug: "sd-echo-fa", titleFa: "\u067E\u0698\u0648\u0627\u06A9 (\u0634\u0646\u06CC\u062F\u0627\u0631\u06CC)" },
+  { slug: "sd-echo-fa", titleFa: "\u067E\u0698\u0648\u0627\u06A9 \u0645\u06A9\u0627\u0646" },
   { slug: "sd-grid-fa", titleFa: "\u0634\u0628\u06A9\u0647\u0654 \u0646\u0648\u0631" },
   { slug: "sd-span-fa", titleFa: "\u0641\u0631\u0627\u062E\u0646\u0627\u06CC \u0627\u0631\u0642\u0627\u0645" },
   { slug: "sd-memoria-fa", titleFa: "\u06A9\u0627\u0631\u062A\u200C\u0647\u0627\u06CC \u062D\u0627\u0641\u0638\u0647" },
@@ -49064,7 +49063,6 @@ var SESSION_ARCADE_GAMES = [
   { slug: "sd-crackTheCode-fa", titleFa: "\u0631\u0645\u0632\u06AF\u0634\u0627\u06CC\u06CC" },
   { slug: "sd-game2048-fa", titleFa: "2048" },
   { slug: "sd-odd-fa", titleFa: "\u0645\u0648\u0631\u062F \u0645\u062A\u0641\u0627\u0648\u062A" },
-  { slug: "sd-resources-fa", titleFa: "\u0628\u0633\u0627\u0637 \u0628\u0627\u0632\u0627\u0631" },
   { slug: "sd-towers-fa", titleFa: "\u0628\u0631\u062C\u200C\u0647\u0627" },
   { slug: "sd-anagrams-fa", titleFa: "\u062D\u0631\u0648\u0641 \u062F\u0631\u0647\u0645" },
   { slug: "sd-dots-fa", titleFa: "\u062A\u062E\u0645\u06CC\u0646 \u0646\u0642\u0637\u0647\u200C\u0647\u0627" },
@@ -49083,10 +49081,9 @@ var SESSION_ARCADE_GAMES = [
   /* موج ۱.۲۷.۱۶۲ — چهار کاندید بالا و میانهٔ §۸ سند ممیزی کتابخانه؛ پورت وفادار FreeFocusGames
      (AGPL-3.0) با پورت مشاهده‌محور بدون کپی سورس: جفت‌یابی کارت، ردگیری ماهی، پرش قورباغه،
      و تصمیم دوگانهٔ مرکز+پیرامون؛ نتیجه از پل استاندارد arcade به arcade_results. */
+  /* موج ۱.۲۷.۱۷۶ — ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ جفت‌یابی بچه‌جانوران و پرش قورباغه پابرجایند */
   { slug: "baby-animal-fa", titleFa: "\u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0686\u0647\u200C\u062C\u0627\u0646\u0648\u0631\u0627\u0646" },
-  { slug: "fish-trace-fa", titleFa: "\u0631\u062F\u06CC\u0627\u0628\u06CC \u0645\u0627\u0647\u06CC \u062F\u0631\u062E\u0634\u0627\u0646" },
   { slug: "frog-memory-fa", titleFa: "\u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647" },
-  { slug: "peripheral-speed-fa", titleFa: "\u0646\u06AF\u0627\u0647 \u0645\u0631\u06A9\u0632\u060C \u0646\u0634\u0627\u0646\u0647\u0654 \u067E\u06CC\u0631\u0627\u0645\u0648\u0646" },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی کتابخانه */
   { slug: "counting-boxes-fa", titleFa: "\u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627" },
   { slug: "challenge-10-seconds-fa", titleFa: "\u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647" }
@@ -49100,17 +49097,15 @@ var DAY_MS3 = 864e5;
 var PRIMARY_METRIC = {
   "alertness-fa": { key: "srt_median_ms", direction: "lower" },
   "vigilance-fa": { key: "vg_inhib_rate", direction: "higher" },
-  "stop-signal-fa": { key: "ssrt_ms", direction: "lower" },
+  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/ماهی/پیرامون با حذف بازی‌ها برداشته شدند؛ اسلاگ ناشناخته با fallback هم گزارش می‌دهد */
   "spatial-nback-fa": { key: "nb_accuracy", direction: "higher" },
   "trail-fa": { key: "tr_wrong_taps", direction: "lower" },
   "pursuit-rotor-fa": { key: "pr_on_target_mean", direction: "higher" },
   "pinball-recall-fa": { key: "pb_accuracy", direction: "higher" },
   "train-of-thoughts-fa": { key: "tt_accuracy", direction: "higher" },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   "baby-animal-fa": { key: "bm_moves", direction: "lower" },
-  "fish-trace-fa": { key: "ft_hits", direction: "higher" },
   "frog-memory-fa": { key: "fg_top_level", direction: "higher" },
-  "peripheral-speed-fa": { key: "ps_both_correct", direction: "higher" },
   /* موج ۱.۲۷.۱۶۰ — دو شولته؛ سنجهٔ اصلی همان دقت درصدی score_raw است (هم‌ارز عین fallback؛ رفتار یکسان) */
   "schulte-table-fa": { key: "score_raw", direction: "higher" },
   "rotating-schulte-fa": { key: "score_raw", direction: "higher" },
@@ -49125,7 +49120,6 @@ __name(primaryMetricOf, "primaryMetricOf");
 var SLUG_GROUP = {
   "alertness-fa": "attention",
   "vigilance-fa": "attention",
-  "stop-signal-fa": "executive",
   "spatial-nback-fa": "memory",
   "trail-fa": "executive",
   "pursuit-rotor-fa": "visualmotor",
@@ -49159,7 +49153,6 @@ var SLUG_GROUP = {
   "sd-crackTheCode-fa": "numeric",
   "sd-game2048-fa": "numeric",
   "sd-odd-fa": "numeric",
-  "sd-resources-fa": "executive",
   "sd-towers-fa": "executive",
   "sd-anagrams-fa": "reading",
   "sd-dots-fa": "numeric",
@@ -49174,11 +49167,9 @@ var SLUG_GROUP = {
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه */
   "schulte-table-fa": "attention",
   "rotating-schulte-fa": "attention",
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی — موج ۱.۲۷.۱۷۶: ماهی/پیرامون بازنشسته شدند */
   "baby-animal-fa": "memory",
-  "fish-trace-fa": "visualmotor",
   "frog-memory-fa": "memory",
-  "peripheral-speed-fa": "speed",
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی */
   "counting-boxes-fa": "numeric",
   "challenge-10-seconds-fa": "general"
@@ -49476,7 +49467,7 @@ var FOCUS_TITLES_FA = {
 var RECO_CATALOG = [
   { ref: "alertness-fa", group: "attention", tier: null, ages: { min: 4, max: 15 }, minutes: 2 },
   { ref: "vigilance-fa", group: "attention", tier: null, ages: { min: 7, max: 15 }, minutes: 6 },
-  { ref: "stop-signal-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
+  /* موج ۱.۲۷.۱۷۶ — ردیف‌های ترمز/بساط بازار/ماهی/پیرامون با حذف بازی‌ها از کاتالوگ پیشنهاد رفتند */
   { ref: "spatial-nback-fa", group: "memory", tier: null, ages: { min: 7, max: 15 }, minutes: 5 },
   { ref: "trail-fa", group: "executive", tier: null, ages: { min: 7, max: 15 }, minutes: 4 },
   { ref: "pursuit-rotor-fa", group: "visualmotor", tier: null, ages: { min: 5, max: 12 }, minutes: 2 },
@@ -49510,7 +49501,6 @@ var RECO_CATALOG = [
   { ref: "sd-crackTheCode-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
   { ref: "sd-game2048-fa", group: "numeric", tier: 3, ages: null, minutes: 2 },
   { ref: "sd-odd-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
-  { ref: "sd-resources-fa", group: "executive", tier: 2, ages: null, minutes: 3 },
   { ref: "sd-towers-fa", group: "executive", tier: 1, ages: null, minutes: 3 },
   { ref: "sd-anagrams-fa", group: "reading", tier: 2, ages: null, minutes: 2 },
   { ref: "sd-dots-fa", group: "numeric", tier: 2, ages: null, minutes: 2 },
@@ -49525,17 +49515,16 @@ var RECO_CATALOG = [
   /* موج ۱.۲۷.۱۶۰ — دو شولتهٔ تازه؛ هم‌بایت با rehacom.js (گروه/سن/مدت/درجهٔ شواهد) */
   { ref: "schulte-table-fa", group: "attention", tier: 2, ages: { min: 5, max: 15 }, minutes: 2 },
   { ref: "rotating-schulte-fa", group: "attention", tier: 2, ages: { min: 8, max: 15 }, minutes: 3 },
-  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
+  /* موج ۱.۲۷.۱۶۲ — چهار بازی تازهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) —
+     موج ۱.۲۷.۱۷۶: ماهی درخشان و نگاه پیرامون بازنشسته شدند؛ پرش قورباغه پابرجاست */
   { ref: "baby-animal-fa", group: "memory", tier: 3, ages: { min: 4, max: 15 }, minutes: 2 },
-  { ref: "fish-trace-fa", group: "visualmotor", tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: "frog-memory-fa", group: "memory", tier: 2, ages: { min: 4, max: 15 }, minutes: 3 },
-  { ref: "peripheral-speed-fa", group: "speed", tier: 2, ages: { min: 7, max: 15 }, minutes: 4 },
   /* موج ۱.۲۷.۱۶۳ — کاندید میانهٔ §۸ سند ممیزی (ستون‌ها هم‌بایت با rehacom.js) */
   { ref: "counting-boxes-fa", group: "numeric", tier: 2, ages: { min: 5, max: 15 }, minutes: 3 },
   { ref: "challenge-10-seconds-fa", group: "general", tier: 2, ages: { min: 8, max: 15 }, minutes: 2 }
 ];
 var CHILD_LAYOUT_MAX_AGE = 7;
-var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-resources-fa", "sd-dualTask-fa", "sd-reading-fa"]);
+var CHILD_LAYOUT_UNDER8_EXCLUDES = /* @__PURE__ */ new Set(["sd-dualTask-fa", "sd-reading-fa"]);
 function isChildLayoutAge(ageYears2) {
   return Number.isInteger(ageYears2) && ageYears2 <= CHILD_LAYOUT_MAX_AGE;
 }
@@ -55875,14 +55864,6 @@ __name(renderPreviewPage2, "renderPreviewPage");
 
 // src/domain/games/arcade-schema.ts
 var ArcadeResultMetricsSchema = external_exports.object({
-  // ترمز (stop-signal-fa) — معنا و دامنهٔ هیچ کلید موجودی عوض نمی‌شود
-  ssrt_ms: external_exports.number().int().nullable(),
-  ssrt_valid: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
-  stop_rate: external_exports.number().min(0).max(1),
-  go_count: external_exports.number().int().min(0),
-  stop_count: external_exports.number().int().min(0),
-  final_ssd_ms: external_exports.number().int().min(50).max(1e3),
-  median_go_rt_ms: external_exports.number().int().nullable(),
   // مشترک با همان معنای موجود
   stars: external_exports.number().int().min(0).max(3),
   passed: external_exports.union([external_exports.literal(0), external_exports.literal(1)]),
@@ -55937,20 +55918,9 @@ var ArcadeResultMetricsSchema = external_exports.object({
   bm_moves: external_exports.number().int().min(0).max(200),
   bm_pairs: external_exports.number().int().min(2).max(8),
   bm_level: external_exports.number().int().min(1).max(4),
-  ft_hits: external_exports.number().int().min(0).max(60),
-  ft_wrong: external_exports.number().int().min(0).max(60),
-  ft_missed: external_exports.number().int().min(0).max(60),
-  ft_rounds: external_exports.number().int().min(1).max(3),
-  ft_level: external_exports.number().int().min(1).max(20),
   fg_top_level: external_exports.number().int().min(1).max(9),
   fg_rounds_done: external_exports.number().int().min(1).max(9),
   fg_wrong_taps: external_exports.number().int().min(0).max(100),
-  ps_trials: external_exports.number().int().min(1).max(50),
-  ps_both_correct: external_exports.number().int().min(0).max(50),
-  ps_vehicle_correct: external_exports.number().int().min(0).max(50),
-  ps_location_correct: external_exports.number().int().min(0).max(50),
-  ps_field_level: external_exports.number().int().min(1).max(3),
-  ps_fastest_ms: external_exports.number().int().min(120).max(2200),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانهٔ §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
   cb_correct: external_exports.number().int().min(0).max(6),
   cb_rounds: external_exports.number().int().min(1).max(6),
@@ -55963,17 +55933,6 @@ var ArcadeResultMetricsSchema = external_exports.object({
   sd_detail: external_exports.string().min(1).max(160),
   sd_level: external_exports.number().int().min(1).max(16)
 });
-var ArcadeCompletedMetricKeys = [
-  "ssrt_ms",
-  "ssrt_valid",
-  "stop_rate",
-  "go_count",
-  "stop_count",
-  "final_ssd_ms",
-  "median_go_rt_ms",
-  "stars",
-  "passed"
-];
 var AlertnessCompletedMetricKeys = [
   "srt_median_ms",
   "srt_fastest_ms",
@@ -56030,33 +55989,15 @@ var VigilanceCompletedMetricKeys = [
 var SchulteTableCompletedMetricKeys = ["st_wrong_taps", "passed"];
 var RotatingSchulteCompletedMetricKeys = ["rs_wrong_taps", "passed"];
 var BabyAnimalCompletedMetricKeys = ["bm_moves", "bm_pairs", "bm_level", "passed"];
-var FishTraceCompletedMetricKeys = [
-  "ft_hits",
-  "ft_wrong",
-  "ft_missed",
-  "ft_rounds",
-  "ft_level",
-  "passed"
-];
 var FrogMemoryCompletedMetricKeys = [
   "fg_top_level",
   "fg_rounds_done",
   "fg_wrong_taps",
   "passed"
 ];
-var PeripheralSpeedCompletedMetricKeys = [
-  "ps_trials",
-  "ps_both_correct",
-  "ps_vehicle_correct",
-  "ps_location_correct",
-  "ps_field_level",
-  "ps_fastest_ms",
-  "passed"
-];
 var CountingBoxesCompletedMetricKeys = ["cb_correct", "cb_rounds", "cb_blocks", "cb_level", "cb_detail"];
 var Challenge10CompletedMetricKeys = ["c10_error_ms", "c10_result_ms", "c10_mode"];
 var GAME_RESULT_RULES = [
-  { slug: "stop-signal-fa", scoreMax: 3, scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0628\u0631\u0627\u06CC \u062A\u0631\u0645\u0632 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647\u0654 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F", keys: ArcadeCompletedMetricKeys },
   {
     slug: "alertness-fa",
     scoreMax: 3,
@@ -56069,8 +56010,9 @@ var GAME_RESULT_RULES = [
     slug: "pursuit-rotor-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelMax: 5,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای با مربع و مثلث (حکم کارفرما) */
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: PursuitRotorCompletedMetricKeys
   },
   {
@@ -56140,28 +56082,12 @@ var GAME_RESULT_RULES = [
     keys: BabyAnimalCompletedMetricKeys
   },
   {
-    slug: "fish-trace-fa",
-    scoreMax: 1e5,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0631\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0627\u0647\u06CC \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F0\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelMax: 20,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u0631\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0627\u0647\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F2\u06F0 \u0628\u0627\u0634\u062F",
-    keys: FishTraceCompletedMetricKeys
-  },
-  {
     slug: "frog-memory-fa",
     scoreMax: 9,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     levelMax: 9,
     levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: FrogMemoryCompletedMetricKeys
-  },
-  {
-    slug: "peripheral-speed-fa",
-    scoreMax: 100,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0635\u0645\u06CC\u0645 \u062F\u0648\u06AF\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelMax: 3,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647\u0654 \u0645\u0631\u062D\u0644\u0647\u0654 \u062A\u0635\u0645\u06CC\u0645 \u062F\u0648\u06AF\u0627\u0646\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
-    keys: PeripheralSpeedCompletedMetricKeys
   },
   {
     slug: "counting-boxes-fa",
@@ -56181,34 +56107,6 @@ var GAME_RESULT_RULES = [
   }
 ];
 var GAME_METRIC_DROPS = {
-  "stop-signal-fa": [
-    "srt_median_ms",
-    "srt_fastest_ms",
-    "srt_omissions",
-    "srt_trials",
-    "srt_omission_rate",
-    "pr_on_target_mean",
-    "pr_on_target_round1",
-    "pr_on_target_round2",
-    "nb_n_level",
-    "nb_scored",
-    "nb_correct",
-    "nb_hits",
-    "nb_misses",
-    "nb_false_alarms",
-    "nb_accuracy",
-    "tr_wrong_taps",
-    "tr_long_pauses",
-    "tr_steps_total",
-    "vg_hits",
-    "vg_commissions",
-    "vg_omissions",
-    "vg_nogo",
-    "vg_inhib_rate",
-    "vg_omission_rate",
-    "sd_detail",
-    "sd_level"
-  ],
   "alertness-fa": [
     "ssrt_ms",
     "ssrt_valid",
@@ -56633,67 +56531,6 @@ var GAME_METRIC_DROPS = {
     "sd_detail",
     "sd_level"
   ],
-  "fish-trace-fa": [
-    "ssrt_ms",
-    "ssrt_valid",
-    "stop_rate",
-    "go_count",
-    "stop_count",
-    "final_ssd_ms",
-    "median_go_rt_ms",
-    "srt_median_ms",
-    "srt_fastest_ms",
-    "srt_omissions",
-    "srt_trials",
-    "srt_omission_rate",
-    "pr_on_target_mean",
-    "pr_on_target_round1",
-    "pr_on_target_round2",
-    "nb_n_level",
-    "nb_scored",
-    "nb_correct",
-    "nb_hits",
-    "nb_misses",
-    "nb_false_alarms",
-    "nb_accuracy",
-    "tr_wrong_taps",
-    "tr_long_pauses",
-    "tr_steps_total",
-    "pb_rounds",
-    "pb_hits",
-    "pb_misses",
-    "pb_accuracy",
-    "pb_score",
-    "pb_best_size",
-    "pb_best_bumpers",
-    "tt_correct",
-    "tt_wrong",
-    "tt_trains",
-    "tt_accuracy",
-    "tt_score",
-    "vg_hits",
-    "vg_commissions",
-    "vg_omissions",
-    "vg_nogo",
-    "vg_inhib_rate",
-    "vg_omission_rate",
-    "st_wrong_taps",
-    "rs_wrong_taps",
-    "bm_moves",
-    "bm_pairs",
-    "bm_level",
-    "fg_top_level",
-    "fg_rounds_done",
-    "fg_wrong_taps",
-    "ps_trials",
-    "ps_both_correct",
-    "ps_vehicle_correct",
-    "ps_location_correct",
-    "ps_field_level",
-    "ps_fastest_ms",
-    "sd_detail",
-    "sd_level"
-  ],
   "frog-memory-fa": [
     "ssrt_ms",
     "ssrt_valid",
@@ -56754,76 +56591,6 @@ var GAME_METRIC_DROPS = {
     "ps_location_correct",
     "ps_field_level",
     "ps_fastest_ms",
-    "sd_detail",
-    "sd_level"
-  ],
-  "peripheral-speed-fa": [
-    "ssrt_ms",
-    "ssrt_valid",
-    "stop_rate",
-    "go_count",
-    "stop_count",
-    "final_ssd_ms",
-    "median_go_rt_ms",
-    "srt_median_ms",
-    "srt_fastest_ms",
-    "srt_omissions",
-    "srt_trials",
-    "srt_omission_rate",
-    "pr_on_target_mean",
-    "pr_on_target_round1",
-    "pr_on_target_round2",
-    "nb_n_level",
-    "nb_scored",
-    "nb_correct",
-    "nb_hits",
-    "nb_misses",
-    "nb_false_alarms",
-    "nb_accuracy",
-    "tr_wrong_taps",
-    "tr_long_pauses",
-    "tr_steps_total",
-    "pb_rounds",
-    "pb_hits",
-    "pb_misses",
-    "pb_accuracy",
-    "pb_score",
-    "pb_best_size",
-    "pb_best_bumpers",
-    "tt_correct",
-    "tt_wrong",
-    "tt_trains",
-    "tt_accuracy",
-    "tt_score",
-    "vg_hits",
-    "vg_commissions",
-    "vg_omissions",
-    "vg_nogo",
-    "vg_inhib_rate",
-    "vg_omission_rate",
-    "st_wrong_taps",
-    "rs_wrong_taps",
-    "bm_moves",
-    "bm_pairs",
-    "bm_level",
-    "ft_hits",
-    "ft_wrong",
-    "ft_missed",
-    "ft_rounds",
-    "ft_level",
-    "ps_trials",
-    "ps_both_correct",
-    "ps_vehicle_correct",
-    "ps_location_correct",
-    "ps_field_level",
-    "ps_fastest_ms",
-    "cb_correct",
-    "cb_rounds",
-    "cb_blocks",
-    "cb_level",
-    "c10_error_ms",
-    "c10_result_ms",
-    "c10_mode",
     "sd_detail",
     "sd_level"
   ],

@@ -142,19 +142,20 @@ describe('شاخهٔ sd در ArcadeResultReportSchema', () => {
 });
 
 describe('whitelist سشن و صفحات ریدایرکت', () => {
-  test('فهرست زنده دقیقاً ۵۶ اسلاگ است و چهار تکراری بازنشسته در آن نیست', () => {
-    expect(SESSION_ARCADE_GAMES.length).toBe(56);
-    const retired = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa'];
+  test('فهرست زنده دقیقاً ۵۲ اسلاگ است و بازنشسته‌ها (چهار تکراری + چهار حکم کارفرمای موج ۱۷۶) در آن نیست', () => {
+    expect(SESSION_ARCADE_GAMES.length).toBe(52);
+    const retired = ['2048-fa', 'tangram-fa', 'tower-fa', 'memory-match-fa', 'stop-signal-fa', 'sd-resources-fa', 'fish-trace-fa', 'peripheral-speed-fa'];
     for (const slug of retired) {
       expect(SESSION_ARCADE_GAMES.some((g) => g.slug === slug)).toBe(false);
     }
   });
 
-  test('۴۰ اسلاگ sd در SESSION_ARCADE_GAMES با عنوان فارسی', () => {
+  test('۳۹ اسلاگ sd در SESSION_ARCADE_GAMES با عنوان فارسی (موج ۱۷۶: بساط بازار بازنشسته شد)', () => {
     const sd = SESSION_ARCADE_GAMES.filter((g) => g.slug.startsWith('sd-'));
-    expect(sd.length).toBe(40);
+    expect(sd.length).toBe(39);
     expect(sd.every((g) => /^sd-[a-zA-Z0-9]+-fa$/.test(g.slug) && g.titleFa.length > 0)).toBe(true);
     expect(sd.find((g) => g.slug === 'sd-span-fa')?.titleFa).toBe('فراخنای ارقام');
+    expect(sd.find((g) => g.slug === 'sd-echo-fa')?.titleFa).toBe('پژواک مکان');
   });
 });
 
@@ -164,8 +165,8 @@ describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', 
     return new Set(Object.keys(R_GROUPS?.REHACOM_GROUP_BY_ID ?? {}));
   }
 
-  test('هر ۴۰ تمرین گروه مرکز معتبر + درجهٔ شواهد A/B/C دارند', () => {
-    expect(rows.length).toBe(40);
+  test('هر ۳۹ تمرین گروه مرکز معتبر + درجهٔ شواهد A/B/C دارند (موج ۱۷۶: بساط بازار از بانک رفت)', () => {
+    expect(rows.length).toBe(39);
     const ids = groupIds();
     for (const [, , , , , , group, tier] of rows) {
       expect(ids.has(group)).toBe(true);
@@ -181,8 +182,8 @@ describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', 
     expect(R_GROUPS?.REHACOM_GROUP_BY_ID?.speed?.title).toBe('سرعت پردازش');
   });
 
-  test('۴۰ صفحهٔ ریدایرکت /arcade/sd-<id>-fa/ با data-ex درست موجودند', () => {
-    const ids = rows.map((r) => r[1]);
+  test('۳۹ صفحهٔ ریدایرکت /arcade/sd-<id>-fa/ با data-ex درست موجودند (بساط بازار بازنشسته — صفحه‌اش عیناً حذف شد)', () => {
+    const ids = rows.map((r) => r[1]).filter((id) => id !== 'resources');
     for (const id of ids) {
       const file = join(ROOT, 'public/arcade', `sd-${id}-fa`, 'index.html');
       expect(existsSync(file), file).toBe(true);
@@ -190,5 +191,6 @@ describe('جای‌دهی علمی در دسته‌بندی‌های مرکز', 
         expect(readFileSync(file, 'utf8')).toContain(`data-ex="${id}"`);
       }
     }
+    expect(existsSync(join(ROOT, 'public/arcade/sd-resources-fa/index.html'))).toBe(false);
   });
 });

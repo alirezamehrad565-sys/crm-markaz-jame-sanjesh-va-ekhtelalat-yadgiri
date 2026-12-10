@@ -85,28 +85,10 @@ describe('گیت RTL درون‌صحنه — فلنکر اپ (play.css)', () => 
   });
 });
 
-describe('گیت RTL درون‌صحنه — توقف-سیگنال فارسی (stop-signal.css)', () => {
-  const css = read('public/arcade/stop-signal-fa/style/stop-signal.css');
-
-  test('برچسب .choice__label راست‌به‌چپ ایزوله شده', () => {
-    expect(css).toMatch(
-      /\.choice__label\s*\{[^}]*direction:\s*rtl[^}]*unicode-bidi:\s*isolate[^}]*\}/
-    );
-  });
-
-  test('ردیف .controls همچنان direction: ltr دارد (ترتیب معنایی chevron‌ها)', () => {
-    const blocks = [...css.matchAll(/(?:^|[^\w-])\.controls\s*\{([^}]*)\}/g)].map((m) => m[1]);
-    expect(blocks.length).toBeGreaterThan(0);
-    expect(blocks.some((b) => /direction:\s*ltr/.test(b))).toBe(true);
-    expect(blocks.some((b) => /direction:\s*rtl/.test(b))).toBe(false);
-  });
-});
-
-describe('سلامت ساختاری سه شیوه‌نامهٔ ویرایش‌شده', () => {
+describe('سلامت ساختاری دو شیوه‌نامهٔ ویرایش‌شده', () => {
   const files = [
     'public/play/sd/assets/sd-fa-font.css',
     'public/assets/play/play.css',
-    'public/arcade/stop-signal-fa/style/stop-signal.css',
   ];
 
   test('توازن آکولاد پس از الحاق موج تازه برقرار است', () => {

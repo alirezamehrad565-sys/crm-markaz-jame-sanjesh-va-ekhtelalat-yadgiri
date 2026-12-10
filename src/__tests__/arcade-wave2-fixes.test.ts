@@ -7,19 +7,17 @@ const alHtml = readFileSync(join(ROOT, 'public/arcade/alertness-fa/index.html'),
 const vgJs = readFileSync(join(ROOT, 'public/arcade/vigilance-fa/js/vigilance.js'), 'utf8');
 const vgHtml = readFileSync(join(ROOT, 'public/arcade/vigilance-fa/index.html'), 'utf8');
 const vgCss = readFileSync(join(ROOT, 'public/arcade/vigilance-fa/style/vigilance.css'), 'utf8');
-const ssJs = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/js/stop-signal.js'), 'utf8');
-const ssHtml = readFileSync(join(ROOT, 'public/arcade/stop-signal-fa/index.html'), 'utf8');
 const nbHtml = readFileSync(join(ROOT, 'public/arcade/spatial-nback-fa/index.html'), 'utf8');
 const prJs = readFileSync(join(ROOT, 'public/arcade/pursuit-rotor-fa/js/pursuit-rotor.js'), 'utf8');
 const prHtml = readFileSync(join(ROOT, 'public/arcade/pursuit-rotor-fa/index.html'), 'utf8');
 const trHtml = readFileSync(join(ROOT, 'public/arcade/trail-fa/index.html'), 'utf8');
 
-const changedSources = [alJs, vgJs, ssJs, prJs];
+/* موج ۱.۲۷.۱۷۶ — ترمز بازنشسته شد؛ منبعش از گیت‌های نمایشی کنار رفت */
+const changedSources = [alJs, vgJs, prJs];
 
-const SIX_LIVE_HTML: Array<[string, string]> = [
+const FIVE_LIVE_HTML: Array<[string, string]> = [
   ['alertness-fa', alHtml],
   ['vigilance-fa', vgHtml],
-  ['stop-signal-fa', ssHtml],
   ['spatial-nback-fa', nbHtml],
   ['trail-fa', trHtml],
   ['pursuit-rotor-fa', prHtml]
@@ -42,18 +40,14 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
       expect(src).not.toContain('*/');
       expect(src).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
     }
-    for (const [, html] of SIX_LIVE_HTML) {
+    for (const [, html] of FIVE_LIVE_HTML) {
       expect(html).not.toContain('<!--');
     }
   });
 
-  test('اهرم سنی: سه بازی چراغ، نگهبان، دنبال‌رو کلید سنی فضانام‌شده و ورودی از پارامتر سن دارند؛ ترمز به نردبان باندی §۱۰ مهاجرت کرده است', () => {
+  test('اهرم سنی: سه بازی چراغ، نگهبان، دنبال‌رو کلید سنی فضانام‌شده و ورودی از پارامتر سن دارند', () => {
     expect(alJs).toContain('var AGE_KEY = "alertness-fa-age";');
     expect(vgJs).toContain("AGE_KEY: 'vigilance-fa-age'");
-    expect(ssJs).toContain("var AGE_KEY = STORAGE_PREFIX + 'age';");
-    expect(ssJs).toContain("var STORAGE_PREFIX = 'stop-signal-fa-';");
-    expect(ssJs).toContain('function bandOf(age)');
-    expect(ssJs).toContain('BAND = bandOf(CHILD_AGE);');
     for (const src of [alJs, vgJs, prJs]) {
       expect(src).toContain('function readAgeFromUrl()');
       expect(src).toMatch(/URLSearchParams\((window\.)?location\.search\)\.get\((['"])age\2\)/);
@@ -65,7 +59,7 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
     }
   });
 
-  test('اهرم سنی: سقف نردبان سه بازی از جدول minAge می‌آید و کودک کوچک‌تر به مراحل ۷+ نمی‌رسد؛ ترمز نردبان باندی §۳ تا §۵ دارد', () => {
+  test('اهرم سنی: سقف نردبان سه بازی از جدول minAge می‌آید و کودک کوچک‌تر به مراحل بالاتر نمی‌رسد', () => {
     const ladders = [
       { name: 'alertness-fa', ages: minAgesOf(alJs) },
       { name: 'vigilance-fa', ages: minAgesOf(vgJs) },
@@ -73,17 +67,21 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
     ];
     expect(ladders[0].ages).toEqual([4, 4, 4, 7, 7, 7]);
     expect(ladders[1].ages).toEqual([4, 4, 4, 7, 7, 7]);
-    expect(ladders[2].ages).toEqual([4, 4, 7, 7, 7]);
-    for (const ladder of ladders) {
+    /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای دنبال‌رو: دایره → مربع (۶+) → مثلث (۷/۸+) → هشت (۸..۱۰+) */
+    expect(ladders[2].ages).toEqual([4, 4, 6, 7, 7, 8, 8, 9, 10]);
+    expect(ladders[2].ages).toHaveLength(9);
+    for (const ladder of ladders.slice(0, 2)) {
       expect(capFor(ladder.ages, 5)).toBeLessThan(ladder.ages.length);
       expect(capFor(ladder.ages, 7)).toBe(ladder.ages.length);
       expect(capFor(ladder.ages, 15)).toBe(ladder.ages.length);
     }
+    expect(capFor(ladders[2].ages, 5)).toBeLessThan(ladders[2].ages.length);
+    expect(capFor(ladders[2].ages, 15)).toBe(ladders[2].ages.length);
     expect(capFor(ladders[0].ages, 5)).toBe(3);
     expect(capFor(ladders[1].ages, 5)).toBe(3);
     expect(capFor(ladders[2].ages, 5)).toBe(2);
-    expect(ssJs).toContain('var LEVELS_BY_BAND = {');
-    expect(ssJs).not.toMatch(/minAge: \d+/);
+    expect(capFor(ladders[2].ages, 7)).toBe(5);
+    expect(capFor(ladders[2].ages, 9)).toBe(8);
   });
 
   test('نگهبان توجه: پردهٔ آغاز فقط یک خط آموزش دارد و دوز پایان با رقم فارسی اعلام می‌شود؛ نوت منبع/یادداشت سنی حذف شده‌اند', () => {
@@ -98,7 +96,7 @@ describe('گیت اصلاحات موج ۲ آرکید (اهرم سنی زنده،
   });
 
   test('شش بازی زنده: اسکریپت مشترک تمام‌صفحه آخرین اسکریپت هر صفحه است (لینک مستقیم کودک با bridge/fs=1)', () => {
-    for (const [slug, html] of SIX_LIVE_HTML) {
+    for (const [slug, html] of FIVE_LIVE_HTML) {
       expect(html, slug).toContain('<script src="../../assets/arcade/fullscreen-start.js"></script>');
       const scripts = html.match(/<script[^>]*src="[^"]*"[^>]*><\/script>/g) ?? [];
       expect(scripts.length, slug).toBeGreaterThanOrEqual(3);

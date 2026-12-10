@@ -673,3 +673,58 @@ html .nonogram-board.size-7 { --nono-cell-size: 38px; }
    قرمز false-start (۳٫۶:۱) و پدهای success/slow با رنگ fg خودشان سالم‌اند و دست نمی‌خورند. */
 html .reaction-pad.waiting { color: #451a03; }
 html .reaction-pad.active { color: #052e16; }
+
+/* ---------- موج ۱.۲۷.۱۷۶ — حکم کامل بازی‌ها (بازی کامل همهٔ بازی‌ها توسط کارفرما) ----------
+   پنج گروه قاعدهٔ نمایشی روی فایل آزاد ما؛ باندل وندور یک بایت تغییر نمی‌کند:
+
+   ۱) کشیدن دوطرفه فقط لمسی — حکم «صفحه کلید ها باید حذف بشه بازی فقط لمسی باشه با
+      کارت های بزرگتر»: دو صفحه‌کلید جهت‌نمای روی‌صفحه (swipe-dpad) حذف می‌شوند؛
+      نواحی کشیدن به‌جای آن‌ها بلندتر و با لبهٔ پررنگ‌تر می‌شوند و پیکان داخل‌شان
+      بزرگ‌تر — کشیدن با شست روی همان ناحیه، همان مسیر pointerdown/up وندور.
+   ۲) ردپای صفحه‌کلید روی پدهای دوطرفه — برچسب‌های [←]/[→]/[W]/[A] روی پدها و
+      چیپ‌های دمو (pad-key-hint/k-hint) در رابط لمسی فقط نویزند؛ حذف نمایشی.
+   ۳) حرکات ضربدری نامفهوم بود — بنر قانون بزرگ‌تر و رنگ‌ثابت‌تر، میدان بلندتر،
+      توپ بزرگ‌تر و دو برچسب ماندگار «چپ/راست» روی دو نیمهٔ میدان تا نگاشت
+      «توپ → دکمهٔ ضربدری/هم‌سو» بی‌ابهام شود.
+   ۴) ریتم دو طرفه نامفهوم بود — نوار ضرب بلندتر و خواناتر، پدها بزرگ‌تر، شمارندهٔ
+      ضرب درشت‌تر؛ متن راهنمای فارسی هم در پچ موج ۱۷۶ بازنویسی شد.
+   ۵) یک نگاه — وسیلهٔ مرکز و دو دکمهٔ انتخاب درشت‌تر؛ خودِ وسیله‌ها با وکتور خطی
+      ماشین/کامیون در sd-fa-ui.js جای ایموجی می‌نشیند (بخش ۱-م آن فایل). */
+html .swipe-dpad { display: none !important; }
+html .swipe-col { gap: 6px; }
+html .swipe-container { max-width: 520px; gap: 12px; }
+html .swipe-zone {
+  height: 210px !important;
+  min-height: 210px;
+  border-width: 3px !important;
+  border-radius: 22px !important;
+}
+html .swipe-zone .swipe-arrow { font-size: 3.2rem !important; }
+html .swipe-zone .swipe-label { font-size: 1.15rem; }
+html .stage .pad-key-hint, html .stage .k-hint { display: none !important; }
+html .cross-rule {
+  font-size: 1.45rem !important;
+  padding: 10px 22px !important;
+  margin-bottom: 14px !important;
+  border-radius: 18px !important;
+}
+html .cross-arena { height: 200px !important; max-width: 430px !important; }
+html .cross-orb { font-size: 3.6rem !important; }
+html .cross-half::after {
+  position: absolute;
+  top: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+html .cross-half { position: relative; }
+html .cross-half.left-half::after { content: 'چپ'; left: 10px; }
+html .cross-half.right-half::after { content: 'راست'; right: 10px; }
+html .rhythm-meter { height: 22px !important; max-width: 420px !important; }
+html .rhythm-zone { box-shadow: inset 0 0 0 1px #16a34a; }
+html .rhythm-pads { gap: 20px; }
+html .rhythm-pad { min-width: 156px !important; min-height: 92px !important; }
+html .rhythm-beat-indicator { font-size: 2.1rem !important; }
+html .glance-center { width: 92px; height: 92px; font-size: 3.4rem; }
+html .glance-choice { font-size: 2.6rem !important; padding: 12px 34px !important; }
