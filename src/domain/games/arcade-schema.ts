@@ -107,6 +107,21 @@ export const ArcadeResultMetricsSchema = z.object({
    - خروجی null یعنی «نگهبان کاری نداشت» — تماس‌گیرنده پارس اصلی را با همان خطا تکرار می‌کند. */
 export type RtSanitizeOutcome = { payload: unknown; flags: readonly string[] } | null;
 
+export const SERVER_OWNED_METRIC_KEYS: readonly string[] = [
+  'ctx_server_elapsed_ms', 'ctx_timing_ok',
+  'sd_ctx_server_elapsed_ms', 'sd_ctx_timing_ok',
+  'ctx_rt_flag', 'sd_ctx_rt_flag'
+] as const;
+
+export function stripServerOwnedMetrics(raw: unknown): void {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+  const holder = raw as { metrics?: unknown };
+  if (!holder.metrics || typeof holder.metrics !== 'object' || Array.isArray(holder.metrics)) return;
+  const metrics = { ...(holder.metrics as Record<string, unknown>) };
+  for (const key of SERVER_OWNED_METRIC_KEYS) delete metrics[key];
+  holder.metrics = metrics;
+}
+
 export function sanitizeRtOutliers(raw: unknown): RtSanitizeOutcome {
   const first = ArcadeResultReportSchema.safeParse(raw);
   if (first.success) return { payload: first.data, flags: [] };

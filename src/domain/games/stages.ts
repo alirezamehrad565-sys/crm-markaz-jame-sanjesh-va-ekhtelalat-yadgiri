@@ -3,7 +3,7 @@
 // (هم‌سنگ دست d2 که ردیف‌های بالایی و پایینی‌اش پر از کارت است). نردبان برای بانک متراکم‌تر آینده هم آماده است: s۳ تا ۲۴ و s۴ تا ۳۰ خانه (ستون‌های ۵–۶).
 // سقف پنجرهٔ زمانی هر مرحله متناسب با تراکم سخاوتمندانه بالا رفت (۲۲/۱۹/۱۷/۱۵/۱۳ → ۲۴/۲۶/۲۸/۳۰/۳۰ هزارم‌ثانیه) — موتور min(authored, سقف) می‌گیرد و
 // سقف ۳۰هزارم‌ثانیه‌ای موتور کلاینت محفوظ است؛ هیچ موج authored بانک کنونی دیگر قیچی نمی‌شود (سقف کهنهٔ ۱۳هزارم‌ثانیهٔ s۵ حذف شد).
-import { GAME_KINDS, GAME_KIND_IDS, type AccuracyStageRule, type GameKind } from './registry';
+import { GAME_KINDS, GAME_KIND_IDS, gameKindOf, type AccuracyStageRule, type GameKind } from './registry';
 import { nbackMasteryGateOf } from './scoring';
 import type { AgeBandId } from './protocol';
 
@@ -355,6 +355,46 @@ export function stageFindingOfKind(kind: GameKind, band: AgeBandId, history: Sta
     if (r.passed) { fixed = r.index; break; }
   }
   return { proposal_index: proposal, fixed_index: fixed, fail_streak: failStreak, downgraded };
+}
+
+export interface StageChildSessionRow {
+  stage_id: string | null;
+  validity: string | null;
+  summary_json: string | null;
+  mission_ref: string;
+  package_id: string;
+  package_version: string;
+}
+
+export function stageGameRefKeyOf(packageId: string, packageVersion: string, missionRef: string): string {
+  return `${packageId}|${packageVersion}|${missionRef}`;
+}
+
+export function stageHistoryRowOfChildSession(row: { stage_id: string | null; validity: string | null; summary_json: string | null }): StageHistoryRow {
+  type StageSummaryJson = { pct?: { correct_go?: number | null; correct_nogo?: number | null; accuracy?: number | null }; numline?: { mean_error_pct?: number | null }; nback?: { match_pct?: number | null } | null };
+  let sum: StageSummaryJson | null = null;
+  if (row.summary_json) {
+    try {
+      sum = JSON.parse(row.summary_json) as StageSummaryJson;
+    } catch {
+      sum = null;
+    }
+  }
+  return {
+    stage_id: row.stage_id,
+    validity: row.validity,
+    correct_go_pct: sum?.pct?.correct_go ?? null,
+    correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
+    accuracy: sum?.pct?.accuracy ?? null,
+    numline_error_pct: sum?.numline?.mean_error_pct ?? null,
+    nback_match_pct: sum?.nback?.match_pct ?? null
+  };
+}
+
+export function stageFindingRowsOfGame(rows: StageChildSessionRow[], gameOfRef: ReadonlyMap<string, string>, kind: GameKind): StageHistoryRow[] {
+  return rows
+    .filter((r) => gameKindOf(gameOfRef.get(stageGameRefKeyOf(r.package_id, r.package_version, r.mission_ref)) ?? '') === kind)
+    .map((r) => stageHistoryRowOfChildSession(r));
 }
 
 

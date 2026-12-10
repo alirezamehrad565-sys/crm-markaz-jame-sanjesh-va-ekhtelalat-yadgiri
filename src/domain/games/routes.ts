@@ -9,6 +9,7 @@ import { renderGamesPage, renderPreviewPage } from './page';
 import { reportToCsv, arcadeHtmlSection } from './report';
 import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA } from './glossary';
 import { stageCatalogOf, STAGE_ID_PATTERN } from './stages';
+import { sanitizeLastQueueRefs } from './session-engine';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -126,7 +127,7 @@ export const SessionQueueItemSchema = SessionLinkItemSchema
 /* موج ۱.۲۷.۱۷۵ — حکم دور ۴: سقف نرم شش (گرم‌کننده + سه پلهٔ اصلی + خاتمه)؛ حداقل یک از موج ۱.۲۷.۱۴۹ پابرجاست */
 export const SessionQueueSchema = z.array(SessionQueueItemSchema).min(1).max(6);
 
-import { ArcadeResultReportSchema, sanitizeRtOutliers } from './arcade-schema';
+import { ArcadeResultReportSchema, sanitizeRtOutliers, stripServerOwnedMetrics } from './arcade-schema';
 export { ArcadeResultReportSchema } from './arcade-schema';
 
 const SessionLinkCreateSchema = z.object({
@@ -496,9 +497,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
       body = undefined;
     }
     const rawRefs = (body && typeof body === 'object' && !Array.isArray(body) && (body as { last_queue_refs?: unknown }).last_queue_refs) ?? [];
-    const refs = Array.isArray(rawRefs)
-      ? rawRefs.filter((r): r is string => typeof r === 'string' && r.trim() !== '' && r.trim().length <= 64).slice(0, 6)
-      : [];
+    const refs = sanitizeLastQueueRefs(rawRefs);
     const data = await insights.childSessionEngine(c.req.param('childId'), refs);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
@@ -624,13 +623,9 @@ export function registerGamesPublicRoutes(app: AppHono, service: GamesService): 
   app.post('/api/arcade/:token/results', async (c) => {
     try {
       const raw = await c.req.json<unknown>();
-      /* موج ۱.۲۷.۱۷۹ — مُهرهای لایهٔ زمان سروری فقط سمت سرور نوشته می‌شوند؛ هرچه کلاینت
+      /* موج ۱.۲۷.۱۷۹ — مُهرهای لایهٔ زمان سروری و نگهبان RT فقط سمت سرور نوشته می‌شوند؛ هرچه کلاینت
          فرستاده باشد پیش از پارس کنار گذاشته می‌شود (حقیقت سرور، صفر اعتماد به مُهر کلاینت). */
-      if (raw && typeof raw === 'object' && (raw as { metrics?: unknown }).metrics && typeof (raw as { metrics: unknown }).metrics === 'object') {
-        const m = { ...((raw as { metrics: Record<string, unknown> }).metrics) };
-        for (const k of ['ctx_server_elapsed_ms', 'ctx_timing_ok', 'sd_ctx_server_elapsed_ms', 'sd_ctx_timing_ok']) delete m[k];
-        (raw as { metrics: unknown }).metrics = m;
-      }
+      stripServerOwnedMetrics(raw);
       /* موج ۱.۲۷.۱۷۹ — RT نگهبان: سنجهٔ زمانی بیرون بازه امن نال + مُهر ctx_rt_flag می‌شود
          و بارنامهٔ کامل نشست می‌ماند؛ نگهبان کاری نداشت یا نال‌سازی پارس را نجات نداد →
          پارس اصلی با همان خطا (رفتار قبلی، fail-closed بی‌تغییر). */

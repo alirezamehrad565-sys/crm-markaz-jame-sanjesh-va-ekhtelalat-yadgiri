@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest';
 import {
   SESSION_ENGINE_VERSION,
   SESSION_ENGINE_BUDGET_MINUTES,
+  SESSION_ENGINE_MAX_QUEUE_REFS,
   KIND_GROUP,
   kindOfPackageId,
   composeSession,
+  sanitizeLastQueueRefs,
   type SessionEngineInput
 } from '../session-engine';
 import { RECOMMENDER_DISCLAIMER_FA, RECO_CATALOG } from '../recommender';
@@ -211,5 +213,23 @@ describe('موتور جلسه — سلسله‌مراتب توجه درون‌ب
     const groupOf = (ref: string) => (RECO_CATALOG.find((e) => e.ref === ref)?.group ?? '');
     expect(groupOf(mains[0].ref)).toBe('attention');
     expect(mains[0].ref).toBe('sd-flanker-fa');
+  });
+});
+
+describe('موتور جلسه — پالایش last_queue_refs ورودی endpoint', () => {
+  it('مقدار نگه‌داشته‌شده نسخهٔ trim‌شده است تا چرخش ماژول با شناسهٔ صف هم‌خوان شود', () => {
+    expect(sanitizeLastQueueRefs([' span ', 'nback', '  frog-memory-fa\t'])).toEqual(['span', 'nback', 'frog-memory-fa']);
+  });
+
+  it('غیررشته، رشتهٔ خالی/فقط-فاصله و بلندتر از ۶۴ نویسه کنار گذاشته می‌شوند', () => {
+    expect(sanitizeLastQueueRefs([42, null, '', '   ', 'ok', 'x'.repeat(65), 'x'.repeat(64)])).toEqual(['ok', 'x'.repeat(64)]);
+  });
+
+  it('سقف شش شناسه و ورودی غیرآرایه‌ای عین قرارداد endpoint است', () => {
+    expect(SESSION_ENGINE_MAX_QUEUE_REFS).toBe(6);
+    expect(sanitizeLastQueueRefs(['a', 'b', 'c', 'd', 'e', 'f', 'g'])).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    expect(sanitizeLastQueueRefs('nback')).toEqual([]);
+    expect(sanitizeLastQueueRefs(undefined)).toEqual([]);
+    expect(sanitizeLastQueueRefs(null)).toEqual([]);
   });
 });

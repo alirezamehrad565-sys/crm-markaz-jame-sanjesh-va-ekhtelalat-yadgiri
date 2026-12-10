@@ -1111,9 +1111,14 @@ function openSuggestFlow() {
 function runEngineSuggest() {
   const apply = () => {
     applyEngineSuggest().catch(() => {
-      toast('موتور جلسه در دسترس نبود — پیشنهاد باندی به کار افتاد.', 'warning');
       const resolved = resolveSuggestBand();
-      if (resolved) applySuggest(resolved.band);
+      if (resolved) {
+        toast('موتور جلسه در دسترس نبود — پیشنهاد باندی به کار افتاد.', 'warning');
+        applySuggest(resolved.band);
+      } else {
+        toast('موتور جلسه در دسترس نبود — باند سنی را انتخاب کنید.', 'warning');
+        openBandChooser();
+      }
     });
   };
   if (allItems().length > 0) {

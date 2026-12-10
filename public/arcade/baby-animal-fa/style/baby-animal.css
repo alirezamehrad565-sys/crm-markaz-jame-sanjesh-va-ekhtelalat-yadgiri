@@ -407,7 +407,7 @@
 }
 
 /* ===== نوار پایین جلسه (چسب مرکز) ===== */
-.source-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); opacity: .5; }
+.source-note { margin: 6px 0 0; font-size: 11px; color: #475569; opacity: 1; }
 
 .ghost-btn {
   appearance: none;

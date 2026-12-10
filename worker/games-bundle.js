@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.28.0";
+var APP_VERSION = "1.28.1";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -25332,6 +25332,12 @@ function composeSession(input2) {
   };
 }
 __name(composeSession, "composeSession");
+var SESSION_ENGINE_MAX_QUEUE_REFS = 6;
+function sanitizeLastQueueRefs(input2) {
+  if (!Array.isArray(input2)) return [];
+  return input2.filter((r) => typeof r === "string" && r.trim() !== "" && r.trim().length <= 64).map((r) => r.trim()).slice(0, SESSION_ENGINE_MAX_QUEUE_REFS);
+}
+__name(sanitizeLastQueueRefs, "sanitizeLastQueueRefs");
 
 // src/domain/games/registry.ts
 var GAME_KIND_IDS = ["gonogo", "numline", "scan", "stroop", "flanker", "nback", "corsi", "span", "simon", "numcompare", "mathfacts"];
@@ -27448,6 +27454,34 @@ function stageFindingOfKind(kind, band, history) {
   return { proposal_index: proposal, fixed_index: fixed, fail_streak: failStreak, downgraded };
 }
 __name(stageFindingOfKind, "stageFindingOfKind");
+function stageGameRefKeyOf(packageId, packageVersion, missionRef) {
+  return `${packageId}|${packageVersion}|${missionRef}`;
+}
+__name(stageGameRefKeyOf, "stageGameRefKeyOf");
+function stageHistoryRowOfChildSession(row) {
+  let sum = null;
+  if (row.summary_json) {
+    try {
+      sum = JSON.parse(row.summary_json);
+    } catch {
+      sum = null;
+    }
+  }
+  return {
+    stage_id: row.stage_id,
+    validity: row.validity,
+    correct_go_pct: sum?.pct?.correct_go ?? null,
+    correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
+    accuracy: sum?.pct?.accuracy ?? null,
+    numline_error_pct: sum?.numline?.mean_error_pct ?? null,
+    nback_match_pct: sum?.nback?.match_pct ?? null
+  };
+}
+__name(stageHistoryRowOfChildSession, "stageHistoryRowOfChildSession");
+function stageFindingRowsOfGame(rows, gameOfRef, kind) {
+  return rows.filter((r) => gameKindOf(gameOfRef.get(stageGameRefKeyOf(r.package_id, r.package_version, r.mission_ref)) ?? "") === kind).map((r) => stageHistoryRowOfChildSession(r));
+}
+__name(stageFindingRowsOfGame, "stageFindingRowsOfGame");
 var STAGE_VISUALS = {
   s1: { go: { shape: "fish", color: "orange" }, nogo: { shape: "crab", color: "blue" } },
   s2: { go: { shape: "flower", color: "red" }, nogo: { shape: "butterfly", color: "purple" } },
@@ -29876,19 +29910,6 @@ function createGamesService(deps) {
     }
   }
   __name(latestAdaptiveDecisionOf, "latestAdaptiveDecisionOf");
-  function stageHistoryRowOf(r) {
-    const sum = parseJson(r.summary_json, null);
-    return {
-      stage_id: r.stage_id,
-      validity: r.validity,
-      correct_go_pct: sum?.pct?.correct_go ?? null,
-      correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
-      accuracy: sum?.pct?.accuracy ?? null,
-      numline_error_pct: sum?.numline?.mean_error_pct ?? null,
-      nback_match_pct: sum?.nback?.match_pct ?? null
-    };
-  }
-  __name(stageHistoryRowOf, "stageHistoryRowOf");
   async function stageHistoryOf(prescriptionId) {
     try {
       const rows = await db.query(
@@ -29898,13 +29919,13 @@ function createGamesService(deps) {
          ORDER BY s.created_at ASC`,
         [prescriptionId]
       );
-      return rows.map(stageHistoryRowOf);
+      return rows.map((r) => stageHistoryRowOfChildSession(r));
     } catch {
       return [];
     }
   }
   __name(stageHistoryOf, "stageHistoryOf");
-  async function stageFindingRowsOfChild(childId, kind, beforeIso) {
+  async function stageFindingDataOfChild(childId, beforeIso) {
     try {
       const rows = await db.query(
         `SELECT s.stage_id, s.validity, s.summary_json, m.mission_ref, p.package_id, p.package_version
@@ -29915,7 +29936,7 @@ function createGamesService(deps) {
          ORDER BY s.created_at ASC`,
         [childId, beforeIso]
       );
-      if (rows.length === 0) return [];
+      if (rows.length === 0) return { rows: [], gameOfRef: /* @__PURE__ */ new Map() };
       const pkgRows = await db.query(
         `SELECT DISTINCT pk.id AS package_id, pk.version, pk.body_json
          FROM game_packages pk
@@ -29927,13 +29948,18 @@ function createGamesService(deps) {
       for (const pk of pkgRows) {
         const body = parseJson(pk.body_json, null);
         for (const m of body?.missions ?? []) {
-          if (m && typeof m.id === "string") gameOfRef.set(`${pk.package_id}|${pk.version}|${m.id}`, String(m.game ?? ""));
+          if (m && typeof m.id === "string") gameOfRef.set(stageGameRefKeyOf(pk.package_id, pk.version, m.id), String(m.game ?? ""));
         }
       }
-      return rows.filter((r) => gameKindOf(gameOfRef.get(`${r.package_id}|${r.package_version}|${r.mission_ref}`) ?? "") === kind).map(stageHistoryRowOf);
+      return { rows, gameOfRef };
     } catch {
-      return [];
+      return { rows: [], gameOfRef: /* @__PURE__ */ new Map() };
     }
+  }
+  __name(stageFindingDataOfChild, "stageFindingDataOfChild");
+  async function stageFindingRowsOfChild(childId, kind, beforeIso) {
+    const { rows, gameOfRef } = await stageFindingDataOfChild(childId, beforeIso);
+    return stageFindingRowsOfGame(rows, gameOfRef, kind);
   }
   __name(stageFindingRowsOfChild, "stageFindingRowsOfChild");
   async function assessmentCalibrationOf(res) {
@@ -31097,8 +31123,9 @@ function createGamesService(deps) {
       const activeKinds = [...new Set(
         rxRows.filter((r) => r.status === "active").map((r) => kindOfPackageId(r.package_id)).filter((k) => k !== null)
       )];
+      const stageData = await stageFindingDataOfChild(clean, isoOf(now()));
       for (const kind of activeKinds) {
-        const history = await stageFindingRowsOfChild(clean, kind, isoOf(now()));
+        const history = stageFindingRowsOfGame(stageData.rows, stageData.gameOfRef, kind);
         const finding = stageFindingOfKind(kind, band, history);
         if (Number.isInteger(finding.proposal_index) && finding.proposal_index >= 1 && finding.proposal_index <= 6) {
           kindStageHints[kind] = `s${finding.proposal_index}`;
@@ -31596,6 +31623,23 @@ var ArcadeResultMetricsSchema = external_exports.object({
   sd_ctx_server_elapsed_ms: external_exports.number().int().min(0).max(864e5),
   sd_ctx_timing_ok: external_exports.boolean()
 });
+var SERVER_OWNED_METRIC_KEYS = [
+  "ctx_server_elapsed_ms",
+  "ctx_timing_ok",
+  "sd_ctx_server_elapsed_ms",
+  "sd_ctx_timing_ok",
+  "ctx_rt_flag",
+  "sd_ctx_rt_flag"
+];
+function stripServerOwnedMetrics(raw2) {
+  if (!raw2 || typeof raw2 !== "object" || Array.isArray(raw2)) return;
+  const holder = raw2;
+  if (!holder.metrics || typeof holder.metrics !== "object" || Array.isArray(holder.metrics)) return;
+  const metrics = { ...holder.metrics };
+  for (const key of SERVER_OWNED_METRIC_KEYS) delete metrics[key];
+  holder.metrics = metrics;
+}
+__name(stripServerOwnedMetrics, "stripServerOwnedMetrics");
 function sanitizeRtOutliers(raw2) {
   const first = ArcadeResultReportSchema.safeParse(raw2);
   if (first.success) return { payload: first.data, flags: [] };
@@ -32909,7 +32953,7 @@ function registerGamesRoutes(app, service) {
       body = void 0;
     }
     const rawRefs = (body && typeof body === "object" && !Array.isArray(body) && body.last_queue_refs) ?? [];
-    const refs = Array.isArray(rawRefs) ? rawRefs.filter((r) => typeof r === "string" && r.trim() !== "" && r.trim().length <= 64).slice(0, 6) : [];
+    const refs = sanitizeLastQueueRefs(rawRefs);
     const data = await insights.childSessionEngine(c.req.param("childId"), refs);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
@@ -33021,11 +33065,7 @@ function registerGamesPublicRoutes(app, service) {
   app.post("/api/arcade/:token/results", async (c) => {
     try {
       const raw2 = await c.req.json();
-      if (raw2 && typeof raw2 === "object" && raw2.metrics && typeof raw2.metrics === "object") {
-        const m = { ...raw2.metrics };
-        for (const k of ["ctx_server_elapsed_ms", "ctx_timing_ok", "sd_ctx_server_elapsed_ms", "sd_ctx_timing_ok"]) delete m[k];
-        raw2.metrics = m;
-      }
+      stripServerOwnedMetrics(raw2);
       const guarded = sanitizeRtOutliers(raw2);
       let body;
       if (guarded) {

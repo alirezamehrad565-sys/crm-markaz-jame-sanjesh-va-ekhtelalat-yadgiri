@@ -132,8 +132,8 @@ html:root body {
 }
 
 .rs-bottom .source-note {
-  color: #9599b3;
-  opacity: .75;
+  color: #475569;
+  opacity: 1;
 }
 
 /* دکمه‌های HUD هنگام بازی — نمایش inline-flex پوسته، صفت hidden را بی‌اثر می‌کند */
@@ -326,10 +326,10 @@ body.rs-page .play-finish {
 
 .source-note {
   text-align: center;
-  color: #9599b3;
+  color: #475569;
   font-size: 11px;
   margin: 2px 8px 0;
-  opacity: .75;
+  opacity: 1;
 }
 
 .rs-finish-line {
@@ -397,4 +397,11 @@ body.rs-page .play-finish {
 /* هم‌ریتم لایهٔ بالا در embed — پدینگ روی نردبان توکن پوسته */
 html[data-sd-embed="1"] .rs-top {
   padding-top: var(--sp-4);
+}
+
+.ghost-btn:focus-visible,
+.play-open__btn:focus-visible,
+.play-finish__again:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }

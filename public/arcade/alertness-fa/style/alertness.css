@@ -339,3 +339,8 @@ html[data-sd-theme="dark"] .stage.scene--3 {
 html[data-sd-theme="dark"] .stage.scene--6 {
   background: radial-gradient(circle at 50% 100%, #3a331f 0%, #332d1c 52%, #2b2718 100%);
 }
+
+.big-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

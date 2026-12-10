@@ -11,7 +11,7 @@
   ۵) مُهر در شاخهٔ sd فقط با پیشوند sd_ctx_rt_flag زنده می‌ماند (عین قرارداد پیشوند موج ۱۷۷).
 */
 import { describe, test, expect } from 'vitest';
-import { ArcadeResultReportSchema, sanitizeRtOutliers } from '../domain/games/arcade-schema';
+import { ArcadeResultReportSchema, sanitizeRtOutliers, stripServerOwnedMetrics, SERVER_OWNED_METRIC_KEYS } from '../domain/games/arcade-schema';
 
 const ALERTNESS_BASE = {
   schema_version: 1,
@@ -120,5 +120,43 @@ describe('RT نگهبان — sanitizeRtOutliers', () => {
     const out = sanitizeRtOutliers(raw);
     expect(out).not.toBeNull();
     expect(out!.flags).toEqual([]);
+  });
+});
+
+describe('مُهرهای سرور-مالک — stripServerOwnedMetrics (موج ۱.۲۸.۰ ممیزی r10)', () => {
+  test('مُهر جعلی کلاینت (ctx_rt_flag/sd_ctx_rt_flag و زمان سروری) پیش از پارس کنار گذاشته می‌شود', () => {
+    const raw = {
+      ...ALERTNESS_BASE,
+      metrics: {
+        ...ALERTNESS_BASE.metrics,
+        ctx_rt_flag: 'forged-by-client',
+        sd_ctx_rt_flag: 'forged-by-client',
+        ctx_server_elapsed_ms: 1,
+        ctx_timing_ok: true
+      }
+    };
+    stripServerOwnedMetrics(raw);
+    const parsed = ArcadeResultReportSchema.parse(raw);
+    const metrics = parsed.metrics as Record<string, unknown>;
+    expect(metrics.ctx_rt_flag).toBeUndefined();
+    expect(metrics.sd_ctx_rt_flag).toBeUndefined();
+    expect(metrics.ctx_server_elapsed_ms).toBeUndefined();
+    expect(metrics.ctx_timing_ok).toBeUndefined();
+    expect(metrics.srt_median_ms).toBe(620);
+  });
+
+  test('بارنامهٔ بی‌metrics یا بیگانه — کم‌کار و بی‌آسیب', () => {
+    const withoutMetrics: unknown = { schema_version: 1 };
+    stripServerOwnedMetrics(withoutMetrics);
+    expect((withoutMetrics as { metrics?: unknown }).metrics).toBeUndefined();
+    const nullish: unknown = null;
+    expect(() => stripServerOwnedMetrics(nullish)).not.toThrow();
+  });
+
+  test('فهرست مُهرهای سرور-مالک هر دو کلید نگهبان RT را در بر دارد', () => {
+    expect(SERVER_OWNED_METRIC_KEYS).toContain('ctx_rt_flag');
+    expect(SERVER_OWNED_METRIC_KEYS).toContain('sd_ctx_rt_flag');
+    expect(SERVER_OWNED_METRIC_KEYS).toContain('ctx_server_elapsed_ms');
+    expect(SERVER_OWNED_METRIC_KEYS).toContain('sd_ctx_timing_ok');
   });
 });

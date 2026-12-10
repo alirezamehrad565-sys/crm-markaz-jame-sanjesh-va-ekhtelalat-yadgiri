@@ -34,6 +34,9 @@ import {
   stageById,
   stageByIndex,
   stageFindingOfKind,
+  stageFindingRowsOfGame,
+  stageGameRefKeyOf,
+  stageHistoryRowOfChildSession,
   stageOutcomeFor,
   stageProgressOfKind,
   stageStimViewOf,
@@ -42,6 +45,7 @@ import {
   STAGE_RULES_VERSION,
   STAGE_TOTAL,
   type GameKind,
+  type StageChildSessionRow,
   type StageDef,
   type StageFinding,
   type StageHistoryRow,
@@ -1165,19 +1169,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
     }
   }
 
-  function stageHistoryRowOf(r: { stage_id: string | null; validity: string; summary_json: string | null }): StageHistoryRow {
-    const sum = parseJson<{ pct?: { correct_go?: number | null; correct_nogo?: number | null; accuracy?: number | null }; numline?: { mean_error_pct?: number | null }; nback?: { match_pct?: number | null } | null } | null>(r.summary_json, null);
-    return {
-      stage_id: r.stage_id,
-      validity: r.validity,
-      correct_go_pct: sum?.pct?.correct_go ?? null,
-      correct_nogo_pct: sum?.pct?.correct_nogo ?? null,
-      accuracy: sum?.pct?.accuracy ?? null,
-      numline_error_pct: sum?.numline?.mean_error_pct ?? null,
-      nback_match_pct: sum?.nback?.match_pct ?? null
-    };
-  }
-
   async function stageHistoryOf(prescriptionId: string): Promise<StageHistoryRow[]> {
     try {
       const rows = await db.query<{ stage_id: string | null; validity: string; summary_json: string | null }>(
@@ -1187,7 +1178,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
          ORDER BY s.created_at ASC`,
         [prescriptionId]
       );
-      return rows.map(stageHistoryRowOf);
+      return rows.map((r) => stageHistoryRowOfChildSession(r));
     } catch {
       return [];
     }
@@ -1196,10 +1187,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
   /* موج ۱.۲۷.۱۷۸ — رکورد پله‌یابی به‌کودک (نه به‌نسخهٔ تجویز) برای زنجیرهٔ R8-BL:
      سنجش ارزیابی باید روی پلهٔ ثابتِ ثبت‌شدهٔ تمرین بنشیند و تاریخچهٔ تمرین می‌تواند در نسخهٔ تجویزی دیگر باشد.
      برش زمانی started_at جلسهٔ ارزیابی: قرارداد «پلهٔ ثابت» از لحظهٔ آغاز سنجش قفل می‌شود و در طول نشست جابه‌جا نمی‌شود.
-     نوع بازی در ستون جدول نیست — از مأموریت‌های بدنهٔ بستهٔ هر تجویز خوانده می‌شود تا فقط هم‌نوع‌ها وارد رکورد شوند. */
-  async function stageFindingRowsOfChild(childId: string, kind: GameKind, beforeIso: string): Promise<StageHistoryRow[]> {
+     نوع بازی در ستون جدول نیست — از مأموریت‌های بدنهٔ بستهٔ هر تجویز خوانده می‌شود تا فقط هم‌نوع‌ها وارد رکورد شوند.
+     موج نهایی‌ساز r10 — واکشی مشترک برای شکستن الگوی N+1: پرس‌وجوی جلسات و بسته‌ها یک‌بار بیرون حلقهٔ kind انجام می‌شود
+     و پالایش هم‌نوع‌ها در حافظه با stageFindingRowsOfGame خالص (عین رفتار پیشین، از جمله fallback گونوگوی ارجاع ناشناخته). */
+  async function stageFindingDataOfChild(childId: string, beforeIso: string): Promise<{ rows: StageChildSessionRow[]; gameOfRef: Map<string, string> }> {
     try {
-      const rows = await db.query<{ stage_id: string | null; validity: string; summary_json: string | null; mission_ref: string; package_id: string; package_version: string }>(
+      const rows = await db.query<StageChildSessionRow>(
         `SELECT s.stage_id, s.validity, s.summary_json, m.mission_ref, p.package_id, p.package_version
          FROM game_sessions s
          JOIN game_missions m ON m.id = s.mission_id
@@ -1208,7 +1201,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
          ORDER BY s.created_at ASC`,
         [childId, beforeIso]
       );
-      if (rows.length === 0) return [];
+      if (rows.length === 0) return { rows: [], gameOfRef: new Map() };
       const pkgRows = await db.query<{ package_id: string; version: string; body_json: string }>(
         `SELECT DISTINCT pk.id AS package_id, pk.version, pk.body_json
          FROM game_packages pk
@@ -1220,15 +1213,18 @@ export function createGamesService(deps: GamesDeps): GamesService {
       for (const pk of pkgRows) {
         const body = parseJson<{ missions?: Array<{ id?: string; game?: string }> } | null>(pk.body_json, null);
         for (const m of body?.missions ?? []) {
-          if (m && typeof m.id === 'string') gameOfRef.set(`${pk.package_id}|${pk.version}|${m.id}`, String(m.game ?? ''));
+          if (m && typeof m.id === 'string') gameOfRef.set(stageGameRefKeyOf(pk.package_id, pk.version, m.id), String(m.game ?? ''));
         }
       }
-      return rows
-        .filter((r) => gameKindOf(gameOfRef.get(`${r.package_id}|${r.package_version}|${r.mission_ref}`) ?? '') === kind)
-        .map(stageHistoryRowOf);
+      return { rows, gameOfRef };
     } catch {
-      return [];
+      return { rows: [], gameOfRef: new Map() };
     }
+  }
+
+  async function stageFindingRowsOfChild(childId: string, kind: GameKind, beforeIso: string): Promise<StageHistoryRow[]> {
+    const { rows, gameOfRef } = await stageFindingDataOfChild(childId, beforeIso);
+    return stageFindingRowsOfGame(rows, gameOfRef, kind);
   }
 
   /* موج ۱.۲۷.۱۷۸ — کالیبراسیون ارزیابی روی پلهٔ ثابتِ رکورد پله‌یابی (R8-BL).
@@ -2433,8 +2429,9 @@ export function createGamesService(deps: GamesDeps): GamesService {
           .map((r) => kindOfPackageId(r.package_id))
           .filter((k): k is NonNullable<ReturnType<typeof kindOfPackageId>> => k !== null)
       )];
+      const stageData = await stageFindingDataOfChild(clean, isoOf(now()));
       for (const kind of activeKinds) {
-        const history = await stageFindingRowsOfChild(clean, kind, isoOf(now()));
+        const history = stageFindingRowsOfGame(stageData.rows, stageData.gameOfRef, kind);
         const finding = stageFindingOfKind(kind, band, history);
         if (Number.isInteger(finding.proposal_index) && finding.proposal_index >= 1 && finding.proposal_index <= 6) {
           kindStageHints[kind] = `s${finding.proposal_index}`;

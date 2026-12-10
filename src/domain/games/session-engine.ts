@@ -401,3 +401,15 @@ export function composeSession(input: SessionEngineInput): SessionEngineDraft {
 export function groupTitleOf(group: string): string {
   return GROUP_TITLES_FA[group] ?? SLUG_GROUP[group] ?? group;
 }
+
+export const SESSION_ENGINE_MAX_QUEUE_REFS = 6;
+
+/** پالایش last_queue_refs ورودی endpoint: فقط رشتهٔ پس‌از-trim نام‌خالی با سقف ۶۴ نویسه،
+ *  مقدار نگه‌داشته‌شده همیشه نسخهٔ trim‌شده است تا چرخش ماژول با شناسهٔ صف در composeSession هم‌خوان شود. */
+export function sanitizeLastQueueRefs(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .filter((r): r is string => typeof r === 'string' && r.trim() !== '' && r.trim().length <= 64)
+    .map((r) => r.trim())
+    .slice(0, SESSION_ENGINE_MAX_QUEUE_REFS);
+}

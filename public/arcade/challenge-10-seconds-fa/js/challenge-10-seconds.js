@@ -276,7 +276,9 @@
     els.rank.textContent = deltaLineOf(resultMs);
     els.feedback.textContent = RANK_TEXTS[rank];
     els.card.hidden = false;
-    els.live.textContent = "زمان ثبت‌شده " + faDecimal((resultMs / 1000).toFixed(3)) + " ثانیه؛ " + RANK_TITLES[rank];
+    els.live.textContent = CHILD_AGE !== null && CHILD_AGE > 10
+      ? "زمان ثبت‌شده " + faDecimal((resultMs / 1000).toFixed(3)) + " ثانیه؛ " + RANK_TITLES[rank]
+      : "شمارش ثبت شد؛ " + RANK_TEXTS[rank];
     window.ArcadeBridge && window.ArcadeBridge.report(Challenge10Core.buildPayload({
       resultMs: resultMs,
       mode: session.mode,

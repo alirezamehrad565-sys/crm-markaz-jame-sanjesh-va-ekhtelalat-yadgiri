@@ -387,3 +387,9 @@ html[data-sd-theme="dark"] .vg-card,
 html[data-sd-theme="dark"] .vg-demo-card {
   color: #1b1d2a;
 }
+
+.vg-btn:focus-visible,
+.vg-card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

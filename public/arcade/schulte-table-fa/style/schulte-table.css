@@ -128,8 +128,8 @@ html:root body {
 }
 
 .st-bottom .source-note {
-  color: #94a3b8;
-  opacity: .75;
+  color: #64748b;
+  opacity: 1;
 }
 
 /* ---------- تختهٔ ۵×۵ — هم‌مقیاس با اصل: پهنای بیشینهٔ ۵۱۲px، فاصلهٔ ۴px ---------- */
@@ -208,10 +208,10 @@ html:root body {
 
 .source-note {
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
   font-size: 11px;
   margin: 2px 8px 0;
-  opacity: .75;
+  opacity: 1;
 }
 
 .st-finish-errors {
