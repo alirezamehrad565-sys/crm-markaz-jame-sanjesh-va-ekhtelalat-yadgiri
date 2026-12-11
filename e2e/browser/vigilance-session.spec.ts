@@ -290,7 +290,7 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     const cards = page.locator('.gmk-sess__sumcard');
     await expect(cards).toHaveCount(2);
     const vgCard = page.locator('.gmk-sess__sumcard', { hasText: 'نگهبان توجه' }).first();
-    await expect(vgCard).toContainText('نگهبان توجه — مهار ۱۰۰ درصد · حذف ۰ درصد');
+    await expect(vgCard).toContainText('نگهبان توجه — نرخ مهار پاسخ نادرست ۱۰۰ درصد · خطای حذف (اومیشن) ۰ درصد');
     await expect(vgCard).toContainText('ستاره‌ها ۳ از ۳');
     const vgText = (await vgCard.innerText()).trim();
     expect(vgText, 'خط نگهبان با ارقام فارسی است').toMatch(/[۰-۹]/);
