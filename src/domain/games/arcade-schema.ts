@@ -82,6 +82,30 @@ export const ArcadeResultMetricsSchema = z.object({
     ok: z.boolean(),
     rt: z.number().int().min(0).max(600000)
   })).max(6),
+  // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
+  srt_rounds: z.array(z.object({
+    median_ms: z.number().int().min(80).max(3000).nullable(),
+    fastest_ms: z.number().int().min(20).max(3000).nullable(),
+    count: z.number().int().min(0).max(100),
+    omissions: z.number().int().min(0).max(100)
+  })).max(4),
+  // سنجهٔ دور-به-دور نگهبان توجه: شمارنده‌های هر دور اصلی (حداکثر ۶) — الگوی مین‌های کلاینت
+  vg_rounds: z.array(z.object({
+    h: z.number().int().min(0).max(300),
+    c: z.number().int().min(0).max(300),
+    o: z.number().int().min(0).max(300),
+    n: z.number().int().min(0).max(200),
+    g: z.number().int().min(0).max(300)
+  })).max(6),
+  // خانه-به-خانهٔ دو شولته: فاصلهٔ زمانی یافتن هر عدد + خطای بین دو یافتن (الگوی cb_detail)
+  st_detail: z.array(z.object({
+    rt: z.number().int().min(0).max(600000),
+    err: z.number().int().min(0).max(20)
+  })).max(30),
+  rs_detail: z.array(z.object({
+    rt: z.number().int().min(0).max(600000),
+    err: z.number().int().min(0).max(20)
+  })).max(45),
   c10_error_ms: z.number().int().min(0).max(60000),
   c10_result_ms: z.number().int().min(0).max(180000),
   c10_mode: z.number().int().min(1).max(2),
@@ -159,7 +183,7 @@ export function sanitizeRtOutliers(raw: unknown): RtSanitizeOutcome {
 }
 
 export const AlertnessCompletedMetricKeys = [
-  'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'stars', 'passed'
+  'srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'srt_rounds', 'stars', 'passed'
 ] as const;
 
 export const PursuitRotorCompletedMetricKeys = [
@@ -181,12 +205,12 @@ export const TrainOfThoughtsCompletedMetricKeys = [
 ] as const;
 
 export const VigilanceCompletedMetricKeys = [
-  'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'passed'
+  'vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'stars', 'passed'
 ] as const;
 
-export const SchulteTableCompletedMetricKeys = ['st_wrong_taps', 'passed'] as const;
+export const SchulteTableCompletedMetricKeys = ['st_wrong_taps', 'st_detail', 'passed'] as const;
 
-export const RotatingSchulteCompletedMetricKeys = ['rs_wrong_taps', 'passed'] as const;
+export const RotatingSchulteCompletedMetricKeys = ['rs_wrong_taps', 'rs_detail', 'passed'] as const;
 
 export const BabyAnimalCompletedMetricKeys = ['bm_moves', 'bm_pairs', 'bm_level', 'passed'] as const;
 

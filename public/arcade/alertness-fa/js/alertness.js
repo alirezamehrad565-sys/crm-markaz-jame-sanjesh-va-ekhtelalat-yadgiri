@@ -93,8 +93,24 @@
     return (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
+  function clampRt(value, floor, ceiling) {
+    if (typeof value !== "number" || !isFinite(value)) { return null; }
+    return Math.max(floor, Math.min(ceiling, Math.round(value)));
+  }
+
   function buildPayload(input) {
     var data = input || {};
+    var roundsIn = Array.isArray(data.rounds) ? data.rounds : [];
+    var rounds = [];
+    for (var i = 0; i < roundsIn.length && i < 4; i++) {
+      var r = roundsIn[i] || {};
+      rounds.push({
+        median_ms: clampRt(r.median_ms, 80, 3000),
+        fastest_ms: clampRt(r.fastest_ms, 20, 3000),
+        count: typeof r.count === "number" && isFinite(r.count) ? Math.max(0, Math.min(100, Math.round(r.count))) : 0,
+        omissions: typeof r.omissions === "number" && isFinite(r.omissions) ? Math.max(0, Math.min(100, Math.round(r.omissions))) : 0
+      });
+    }
     return {
       schema_version: 1,
       game_slug: "alertness-fa",
@@ -108,6 +124,7 @@
         srt_omissions: data.omissions,
         srt_trials: data.trials,
         srt_omission_rate: data.omissionRate,
+        srt_rounds: rounds,
         stars: data.stars,
         passed: data.passed
       }
@@ -187,6 +204,7 @@
     round: 0,
     trial: 0,
     roundRts: [],
+    roundOmissions: [],
     omissions: 0,
     onsetTime: 0,
     responded: false,
@@ -301,6 +319,7 @@
     state.round = round;
     state.trial = 0;
     state.roundRts[round] = [];
+    state.roundOmissions[round] = state.roundOmissions[round] || 0;
     roundLabel.textContent = "دور " + faNum(round + 1) + " از " + faNum(level().rounds);
     setNote("");
     showScreen("play");
@@ -334,6 +353,7 @@
   function closeWindow() {
     if (state.phase !== "lit") { return; }
     state.omissions += 1;
+    state.roundOmissions[state.round] = (state.roundOmissions[state.round] || 0) + 1;
     trialDone();
   }
 
@@ -422,6 +442,18 @@
       if (best === null || fastest < best) { writeBest(fastest); }
     }
 
+    var roundsPayload = [];
+    for (r = 0; r < level().rounds; r++) {
+      var roundMedian = median(state.roundRts[r]);
+      var roundFastest = state.roundRts[r].length > 0 ? Math.min.apply(null, state.roundRts[r]) : null;
+      roundsPayload.push({
+        median_ms: roundMedian === null ? null : Math.round(roundMedian),
+        fastest_ms: roundFastest === null ? null : Math.round(roundFastest),
+        count: state.roundRts[r].length,
+        omissions: state.roundOmissions[r] || 0
+      });
+    }
+
     finishKicker.textContent = "مرحله امروز: " + level().title;
     if (stars === 3) {
       finishMsg.textContent = "تمام شد؛ واکنش‌هایت هم تند بودند هم منظم.";
@@ -442,6 +474,7 @@
       omissions: state.omissions,
       trials: totalTrials,
       omissionRate: omissionRate,
+      rounds: roundsPayload,
       stars: stars,
       passed: pass ? 1 : 0,
       levelIndex: state.levelIndex + 1,

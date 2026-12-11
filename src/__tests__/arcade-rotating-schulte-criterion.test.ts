@@ -22,6 +22,7 @@ type RsSector = {
 type RsPayloadInput = {
   wrongTaps: number;
   ageYears: number | null;
+  detail?: Array<{ rt: number; err: number }>;
 };
 
 type RsPayload = {
@@ -33,6 +34,7 @@ type RsPayload = {
   age_years: number | null;
   metrics: {
     rs_wrong_taps: number;
+    rs_detail: Array<{ rt: number; err: number }>;
     passed: number;
   };
 };
@@ -65,10 +67,11 @@ const loadCore = (): RsCoreApi => {
 const core = loadCore();
 
 describe('اتصال شولته چرخان (rotating-schulte-fa) به پل نتیجه arcade — هسته خالص RotatingSchulteCore (قرارداد §۲/§۳)', () => {
-  test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
+  test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms؛ کلید درون‌جلسهٔ موج تحلیل rs_detail در ورودی بی‌داده آرایهٔ خالی است', () => {
     const payload = core.buildPayload({ wrongTaps: 0, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
-    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'rs_wrong_taps']);
+    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'rs_detail', 'rs_wrong_taps']);
+    expect(payload.metrics.rs_detail).toEqual([]);
     expect(JSON.stringify(payload)).not.toContain('duration_ms');
     expect(JSON.stringify(payload)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
     expect(payload.schema_version).toBe(1);
@@ -89,6 +92,7 @@ describe('اتصال شولته چرخان (rotating-schulte-fa) به پل نت�
       age_years: 9,
       metrics: {
         rs_wrong_taps: 5,
+        rs_detail: [],
         passed: 1
       }
     });
@@ -98,7 +102,7 @@ describe('اتصال شولته چرخان (rotating-schulte-fa) به پل نت�
     expect(parsed.end_state).toBe('completed');
     expect(parsed.score_raw).toBe(89);
     expect(parsed.age_years).toBe(9);
-    expect(parsed.metrics).toEqual({ rs_wrong_taps: 5, passed: 1 });
+    expect(parsed.metrics).toEqual({ rs_wrong_taps: 5, rs_detail: [], passed: 1 });
     expect(() => ArcadeResultReportSchema.parse(payload)).toThrow();
   });
 

@@ -27,6 +27,8 @@ const ALERTNESS_BASE = {
     srt_omissions: 1,
     srt_trials: 20,
     srt_omission_rate: 0.05,
+    /* موج موتور تحلیل — کلید درون‌جلسهٔ تازه، اجباری پایان موفق */
+    srt_rounds: [{ median_ms: 640, fastest_ms: 320, count: 10, omissions: 1 }, { median_ms: 600, fastest_ms: 310, count: 10, omissions: 0 }],
     stars: 2,
     passed: 1
   }

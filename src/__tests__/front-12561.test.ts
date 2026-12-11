@@ -72,6 +72,6 @@ describe('گیت فرانت ۱.۲۵.۶۱ — بازطراحی مستقل ماژ�
   });
 
   test('⑥ پین نسخه: ۱.۲۵.۶۱', () => {
-    expect(version).toMatch(/APP_VERSION = '1.28.10'/);
+    expect(version).toMatch(/APP_VERSION = '1.28.11'/);
   });
 });

@@ -10,6 +10,7 @@ type SchultePayloadInput = {
   wrongTaps?: number;
   correctTaps?: number;
   ageYears?: number | null;
+  detail?: Array<{ rt: number; err: number }>;
 };
 
 type SchultePayload = {
@@ -21,6 +22,7 @@ type SchultePayload = {
   age_years: number | null;
   metrics: {
     st_wrong_taps: number;
+    st_detail: Array<{ rt: number; err: number }>;
     passed: number;
   };
 };
@@ -49,7 +51,7 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون هر فیلد زمانی و فقط ASCII', () => {
     const payload = core.buildPayload({ wrongTaps: 2, ageYears: 9 });
     expect(sortedKeys(payload)).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
-    expect(sortedKeys(payload.metrics)).toEqual(['passed', 'st_wrong_taps']);
+    expect(sortedKeys(payload.metrics)).toEqual(['passed', 'st_detail', 'st_wrong_taps']);
     const json = JSON.stringify(payload);
     expect(json).not.toContain('duration_ms');
     expect(json).not.toMatch(/(duration|elapsed|seconds|timer|_ms)/i);
@@ -72,8 +74,20 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
       end_state: 'completed',
       score_raw: 89,
       age_years: 8,
-      metrics: { st_wrong_taps: 3, passed: 1 }
+      metrics: { st_wrong_taps: 3, st_detail: [], passed: 1 }
     });
+  });
+
+  test('موج موتور تحلیل — سنجهٔ خانه-به-خانه st_detail: ورودی بی‌داده آرایهٔ خالی و ورودی کامل کلمپ می‌شود', () => {
+    const empty = core.buildPayload({ wrongTaps: 0, ageYears: null });
+    expect(empty.metrics.st_detail).toEqual([]);
+    const filled = core.buildPayload({
+      wrongTaps: 1,
+      ageYears: null,
+      detail: [{ rt: 1200, err: 1 }, { rt: 999999, err: 99 }, { rt: -5, err: 0 }]
+    });
+    expect(filled.metrics.st_detail).toEqual([{ rt: 1200, err: 1 }, { rt: 600000, err: 20 }, { rt: 0, err: 0 }]);
+    expect(filled.metrics.st_detail.length).toBeLessThanOrEqual(30);
   });
 
   test('بارنامه طلایی با اسکما می‌پذیرد و پس از حذف کلیدهای بیگانه فقط st_* می‌ماند', () => {

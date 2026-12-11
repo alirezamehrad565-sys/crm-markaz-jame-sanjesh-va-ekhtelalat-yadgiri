@@ -81,6 +81,7 @@ function alertnessPayload(overrides: Record<string, unknown> = {}, metricsOverri
     duration_ms: 195000,
     metrics: {
       srt_median_ms: 876, srt_fastest_ms: 512, srt_omissions: 3, srt_trials: 40, srt_omission_rate: 0.075, stars: 2, passed: 1,
+      srt_rounds: [{ median_ms: 900, fastest_ms: 520, count: 20, omissions: 2 }, { median_ms: 850, fastest_ms: 512, count: 20, omissions: 1 }],
       ...metricsOverrides
     },
     ...overrides
@@ -149,6 +150,7 @@ function vigilancePayload(overrides: Record<string, unknown> = {}, metricsOverri
     duration_ms: 300000,
     metrics: {
       vg_hits: 42, vg_commissions: 3, vg_omissions: 2, vg_nogo: 20, vg_inhib_rate: 0.85, vg_omission_rate: 0.048, stars: 3, passed: 1,
+      vg_rounds: [{ h: 21, c: 1, o: 1, n: 10, g: 30 }, { h: 21, c: 2, o: 1, n: 10, g: 30 }],
       ...metricsOverrides
     },
     ...overrides
@@ -559,8 +561,8 @@ const FIVE_GAME_SUITES: Array<{
   {
     slug: 'alertness-fa',
     payload: alertnessPayload,
-    ownKeys: ['srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate'],
-    completedKeys: ['srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'stars', 'passed'],
+    ownKeys: ['srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'srt_rounds'],
+    completedKeys: ['srt_median_ms', 'srt_fastest_ms', 'srt_omissions', 'srt_trials', 'srt_omission_rate', 'srt_rounds', 'stars', 'passed'],
     scoreCap: 3,
     levelCap: 6,
     chain: true
@@ -592,8 +594,8 @@ const FIVE_GAME_SUITES: Array<{
   {
     slug: 'vigilance-fa',
     payload: vigilancePayload,
-    ownKeys: ['vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate'],
-    completedKeys: ['vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'stars', 'passed'],
+    ownKeys: ['vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds'],
+    completedKeys: ['vg_hits', 'vg_commissions', 'vg_omissions', 'vg_nogo', 'vg_inhib_rate', 'vg_omission_rate', 'vg_rounds', 'stars', 'passed'],
     scoreCap: 3,
     levelCap: 6
   }

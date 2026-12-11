@@ -214,7 +214,13 @@ describe('گزارش پیشرفت — قرارداد payload §۴', () => {
     const report = buildProgressReport([
       row('pursuit-rotor-fa', '2026-01-17T10:00:00.000Z', { metrics_json: { pr_on_target_mean: 78.5 } })
     ], { weeks: 8, now: NOW });
-    expect(Object.keys(report).sort()).toEqual(['by_domain', 'flags', 'games', 'totals', 'version', 'weeks']);
+    /* موج موتور تحلیل — کلید افزودهٔ analysis به قرارداد §۴ اضافه شد (فقط-افزودنی) */
+    expect(Object.keys(report).sort()).toEqual(['analysis', 'by_domain', 'flags', 'games', 'totals', 'version', 'weeks']);
+    const analysis = report.analysis[0];
+    expect(analysis.slug).toBe('pursuit-rotor-fa');
+    expect(Object.keys(analysis).sort()).toEqual([
+      'abandoned', 'completed', 'engine_version', 'has_detail', 'lines_fa', 'runs', 'signals', 'slug', 'summary_fa'
+    ]);
     expect(Object.keys(report.totals).sort()).toEqual([
       'abandoned', 'abandoned_rate_pct', 'first_run_at', 'gap_days_since_last', 'last_run_at', 'minutes_total', 'runs', 'runs_per_week_avg', 'completed'
     ].sort());

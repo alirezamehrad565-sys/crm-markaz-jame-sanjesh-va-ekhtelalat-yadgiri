@@ -253,7 +253,15 @@ const METRIC_NORM: Record<string, { min: number; max: number; direction: 'lower'
   pb_accuracy: { min: 0, max: 1, direction: 'higher' },
   tr_wrong_taps: { min: 0, max: 30, direction: 'lower' },
   pr_on_target_mean: { min: 0, max: 100, direction: 'higher' },
-  score_raw: { min: 0, max: 1000, direction: 'higher' }
+  score_raw: { min: 0, max: 1000, direction: 'higher' },
+  /* موج «توسعهٔ موتور تحلیل» — پر کردن شکاف ۵ سنجه‌ای: تا این موج norm01 برای این کلیدها
+   * تهی برمی‌گشت و حکم ضعف باندی بی‌صدا حذف می‌شد (فقط روند خودِ کودک می‌ماند).
+   * بازه‌ها مرجع نسبی درون‌گروهی‌اند، نه معیار بالینی — هم‌قرارداد بقیهٔ جدول. */
+  tt_accuracy: { min: 0, max: 1, direction: 'higher' },
+  bm_moves: { min: 8, max: 60, direction: 'lower' },
+  fg_top_level: { min: 1, max: 9, direction: 'higher' },
+  cb_correct: { min: 0, max: 6, direction: 'higher' },
+  c10_error_ms: { min: 200, max: 10000, direction: 'lower' }
 };
 
 const WEAKNESS_THRESHOLD_01 = 0.5;

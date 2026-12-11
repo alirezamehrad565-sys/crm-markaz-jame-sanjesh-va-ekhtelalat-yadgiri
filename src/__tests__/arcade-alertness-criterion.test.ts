@@ -30,6 +30,7 @@ type AlertnessPayload = {
     srt_omissions: number;
     srt_trials: number;
     srt_omission_rate: number;
+    srt_rounds: Array<{ median_ms: number | null; fastest_ms: number | null; count: number; omissions: number }>;
     stars: number;
     passed: number;
   };
@@ -95,10 +96,11 @@ const alertnessRuleOf = (roundRts: number[][], omissions: number, totalTrials: n
 };
 
 describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arcade — هسته خالص AlertnessCore (قرارداد §۲/§۳)', () => {
-  test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
+  test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms؛ کلید درون‌جلسهٔ موج تحلیل srt_rounds در ورودی بی‌داده آرایهٔ خالی است', () => {
     const payload = core.buildPayload({ medianMs: 600, fastestMs: 500, omissions: 0, trials: 24, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
-    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'srt_fastest_ms', 'srt_median_ms', 'srt_omission_rate', 'srt_omissions', 'srt_trials', 'stars']);
+    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'srt_fastest_ms', 'srt_median_ms', 'srt_omission_rate', 'srt_omissions', 'srt_rounds', 'srt_trials', 'stars']);
+    expect(payload.metrics.srt_rounds).toEqual([]);
     expect(JSON.stringify(payload)).not.toContain('duration_ms');
     expect(JSON.stringify(payload)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
     expect(payload.schema_version).toBe(1);
@@ -138,6 +140,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arc
         srt_omissions: 0,
         srt_trials: 24,
         srt_omission_rate: 0,
+        srt_rounds: [],
         stars: 3,
         passed: 1
       }
@@ -170,6 +173,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arc
       srt_omissions: 0,
       srt_trials: 24,
       srt_omission_rate: 0,
+      srt_rounds: [],
       stars: 2,
       passed: 1
     });
@@ -200,6 +204,7 @@ describe('اتصال چراغ واکنش (alertness-fa) به پل نتیجه arc
       srt_omissions: 4,
       srt_trials: 24,
       srt_omission_rate: 4 / 24,
+      srt_rounds: [],
       stars: 1,
       passed: 1
     });

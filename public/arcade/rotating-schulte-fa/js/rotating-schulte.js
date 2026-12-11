@@ -120,6 +120,14 @@
   function buildPayload(input) {
     var data = input || {};
     var wrong = clampWrongTaps(data.wrongTaps);
+    var detailIn = Array.isArray(data.detail) ? data.detail : [];
+    var detail = [];
+    for (var i = 0; i < detailIn.length && i < 45; i++) {
+      var d = detailIn[i] || {};
+      var rt = typeof d.rt === "number" && isFinite(d.rt) ? Math.max(0, Math.min(600000, Math.round(d.rt))) : 0;
+      var err = typeof d.err === "number" && isFinite(d.err) ? Math.max(0, Math.min(20, Math.round(d.err))) : 0;
+      detail.push({ rt: rt, err: err });
+    }
     return {
       schema_version: 1,
       game_slug: "rotating-schulte-fa",
@@ -129,6 +137,7 @@
       age_years: normalizeAge(data.ageYears),
       metrics: {
         rs_wrong_taps: wrong,
+        rs_detail: detail,
         passed: 1
       }
     };
@@ -243,7 +252,11 @@
     ringEls: [],
     sectorByNumber: {},
     errorEl: null,
-    errorTimer: null
+    errorTimer: null,
+    startedAt: 0,
+    lastAcceptAt: null,
+    wrongSinceLast: 0,
+    detail: []
   };
 
   function applyRingMotion(ringEl, motion) {
@@ -362,6 +375,14 @@
       registerError(number);
       return;
     }
+    var now = performance.now();
+    var rt = Math.round(now - (session.lastAcceptAt === null ? session.startedAt : session.lastAcceptAt));
+    session.detail.push({
+      rt: Math.max(0, Math.min(600000, rt)),
+      err: Math.max(0, Math.min(20, session.wrongSinceLast))
+    });
+    session.wrongSinceLast = 0;
+    session.lastAcceptAt = now;
     markFound(number);
     session.expected += 1;
     updateHud();
@@ -384,6 +405,7 @@
   function registerError(number) {
     clearError();
     session.mistakes += 1;
+    session.wrongSinceLast += 1;
     updateHud();
     var el = session.sectorByNumber[number];
     if (!el) {
@@ -427,6 +449,10 @@
     clearError();
     session.expected = 1;
     session.mistakes = 0;
+    session.startedAt = performance.now();
+    session.lastAcceptAt = null;
+    session.wrongSinceLast = 0;
+    session.detail = [];
     els.openScreen.hidden = true;
     els.finishScreen.hidden = true;
     buildBoard();
@@ -443,6 +469,7 @@
     els.finishScreen.hidden = false;
     window.ArcadeBridge && window.ArcadeBridge.report(RotatingSchulteCore.buildPayload({
       wrongTaps: session.mistakes,
+      detail: session.detail,
       ageYears: CHILD_AGE
     }));
   }

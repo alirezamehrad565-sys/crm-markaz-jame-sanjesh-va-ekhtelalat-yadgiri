@@ -43,6 +43,7 @@ type VigilancePayload = {
     vg_nogo: number;
     vg_inhib_rate: number;
     vg_omission_rate: number;
+    vg_rounds: Array<{ h: number; c: number; o: number; n: number; g: number }>;
     stars: number;
     passed: number;
   };
@@ -106,7 +107,8 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
   test('کلیدهای ریشه و کلیدهای metrics دقیقاً قراردادی‌اند — بدون duration_ms و بدون کلید افزوده', () => {
     const payload = core.buildPayload({ mains: [{ hit: 35, commission: 0, omission: 0, nogo: 5 }], inhibRate: 1, omissionRate: 0, stars: 3, passed: 1, levelIndex: 1, ageYears: null });
     expect(Object.keys(payload).sort()).toEqual(['age_years', 'end_state', 'game_slug', 'level_index', 'metrics', 'schema_version', 'score_raw']);
-    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'stars', 'vg_commissions', 'vg_hits', 'vg_inhib_rate', 'vg_nogo', 'vg_omission_rate', 'vg_omissions']);
+    expect(Object.keys(payload.metrics).sort()).toEqual(['passed', 'stars', 'vg_commissions', 'vg_hits', 'vg_inhib_rate', 'vg_nogo', 'vg_omission_rate', 'vg_omissions', 'vg_rounds']);
+    expect(payload.metrics.vg_rounds).toEqual([{ h: 35, c: 0, o: 0, n: 5, g: 0 }]);
     expect(JSON.stringify(payload)).not.toContain('duration_ms');
     expect(JSON.stringify(payload)).not.toMatch(/[\u{0600}-\u{06FF}]/u);
     expect(payload.schema_version).toBe(1);
@@ -147,6 +149,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
         vg_nogo: 15,
         vg_inhib_rate: 1,
         vg_omission_rate: 0,
+        vg_rounds: [{ h: 35, c: 0, o: 0, n: 5, g: 0 }, { h: 35, c: 0, o: 0, n: 5, g: 0 }, { h: 35, c: 0, o: 0, n: 5, g: 0 }],
         stars: 3,
         passed: 1
       }
@@ -180,6 +183,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
       vg_nogo: 18,
       vg_inhib_rate: 8 / 9,
       vg_omission_rate: 0,
+      vg_rounds: [{ h: 31, c: 1, o: 0, n: 9, g: 0 }, { h: 31, c: 1, o: 0, n: 9, g: 0 }],
       stars: 2,
       passed: 1
     });
@@ -210,6 +214,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
       vg_nogo: 20,
       vg_inhib_rate: 0.8,
       vg_omission_rate: 0,
+      vg_rounds: [{ h: 30, c: 2, o: 0, n: 10, g: 0 }, { h: 30, c: 2, o: 0, n: 10, g: 0 }],
       stars: 1,
       passed: 1
     });
@@ -242,6 +247,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
       vg_nogo: 20,
       vg_inhib_rate: 0.6,
       vg_omission_rate: 0.2,
+      vg_rounds: [{ h: 27, c: 4, o: 3, n: 10, g: 0 }, { h: 24, c: 4, o: 6, n: 10, g: 0 }],
       stars: 0,
       passed: 0
     });
@@ -271,6 +277,7 @@ describe('اتصال نگهبان توجه (vigilance-fa) به پل نتیجه a
       vg_nogo: 0,
       vg_inhib_rate: 0,
       vg_omission_rate: 0,
+      vg_rounds: [],
       stars: 0,
       passed: 0
     });

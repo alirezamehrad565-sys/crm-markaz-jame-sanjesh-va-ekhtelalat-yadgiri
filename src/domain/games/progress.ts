@@ -8,7 +8,9 @@
  *    first_run_at درون پنجره است (بخشی از totals پنجره‌ای).
  */
 
-export const PROGRESS_VERSION = '19.0.0';
+export const PROGRESS_VERSION = '19.1.0';
+
+import { buildGameAnalyses, type GameAnalysis } from './analysis/index';
 
 export const DEFAULT_PROGRESS_WEEKS = 12;
 export const MAX_PROGRESS_WEEKS = 26;
@@ -173,6 +175,8 @@ export interface ProgressReport {
   by_domain: ProgressDomainEntry[];
   games: ProgressGameEntry[];
   flags: ProgressFlag[];
+  /* موج «توسعهٔ موتور تحلیل» — تحلیل بازی‌به‌بازی؛ فقط-افزودنی، بدون تغییر کلیدهای موجود */
+  analysis: GameAnalysis[];
   version: string;
 }
 
@@ -355,5 +359,8 @@ export function buildProgressReport(rows: ProgressRow[], opts: { weeks?: number;
     flags.push({ kind: 'no_history', message_fa: PROGRESS_FLAG_MESSAGES_FA.no_history });
   }
 
-  return { weeks, totals, by_domain, games, flags, version: PROGRESS_VERSION };
+  /* تحلیل بازی‌به‌بازی — از همان ردیف‌ها؛ خالص و بی‌اثر بر بقیهٔ گزارش (موج موتور تحلیل) */
+  const analysis = buildGameAnalyses(ordered);
+
+  return { weeks, totals, by_domain, games, flags, analysis, version: PROGRESS_VERSION };
 }

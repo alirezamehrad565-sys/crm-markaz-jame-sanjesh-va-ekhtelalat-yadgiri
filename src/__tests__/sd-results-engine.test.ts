@@ -183,6 +183,7 @@ describe('شاخه sd در ArcadeResultReportSchema', () => {
       metrics: {
         stars: 2, passed: 1, srt_median_ms: 900, srt_fastest_ms: 500,
         srt_omissions: 0, srt_trials: 10, srt_omission_rate: 0,
+        srt_rounds: [],
         ctx_device: 'touch', ctx_hour_local: 9
       }
     });

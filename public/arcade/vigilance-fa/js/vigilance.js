@@ -65,6 +65,16 @@
       omissions += mains[i].omission;
       nogo += mains[i].nogo;
     }
+    var rounds = [];
+    for (var j = 0; j < mains.length && j < 6; j++) {
+      rounds.push({
+        h: mains[j].hit || 0,
+        c: mains[j].commission || 0,
+        o: mains[j].omission || 0,
+        n: mains[j].nogo || 0,
+        g: mains[j].go || 0
+      });
+    }
     return {
       schema_version: 1,
       game_slug: 'vigilance-fa',
@@ -79,6 +89,7 @@
         vg_nogo: nogo,
         vg_inhib_rate: data.inhibRate,
         vg_omission_rate: data.omissionRate,
+        vg_rounds: rounds,
         stars: data.stars,
         passed: data.passed
       }

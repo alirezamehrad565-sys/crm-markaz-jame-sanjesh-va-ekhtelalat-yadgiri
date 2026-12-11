@@ -12,14 +12,14 @@ var __export = (target, all) => {
 
 // src/core/db/client.ts
 function createDb(d1, logger) {
-  const base = {
+  const base3 = {
     async query(sql, params = []) {
       const stmt = d1.prepare(sql).bind(...params);
       const res = await stmt.all();
       return res.results ?? [];
     },
     async queryOne(sql, params = []) {
-      const rows = await base.query(sql, params);
+      const rows = await base3.query(sql, params);
       return rows.length > 0 ? rows[0] : null;
     },
     async execute(sql, params = []) {
@@ -35,9 +35,9 @@ function createDb(d1, logger) {
     async transaction(fn) {
       const statements = [];
       const tx = {
-        query: /* @__PURE__ */ __name((sql, params = []) => base.query(sql, params), "query"),
-        queryOne: /* @__PURE__ */ __name((sql, params = []) => base.queryOne(sql, params), "queryOne"),
-        prepare: /* @__PURE__ */ __name((sql, params = []) => base.prepare(sql, params), "prepare"),
+        query: /* @__PURE__ */ __name((sql, params = []) => base3.query(sql, params), "query"),
+        queryOne: /* @__PURE__ */ __name((sql, params = []) => base3.queryOne(sql, params), "queryOne"),
+        prepare: /* @__PURE__ */ __name((sql, params = []) => base3.prepare(sql, params), "prepare"),
         execute: /* @__PURE__ */ __name((sql, params = []) => {
           statements.push(d1.prepare(sql).bind(...params));
           return Promise.resolve({ success: true, meta: {} });
@@ -63,7 +63,7 @@ function createDb(d1, logger) {
       return result;
     }
   };
-  return base;
+  return base3;
 }
 __name(createDb, "createDb");
 
@@ -332,9 +332,9 @@ var getPathNoStrict = /* @__PURE__ */ __name((request) => {
   const result = getPath(request);
   return result.length > 1 && result.at(-1) === "/" ? result.slice(0, -1) : result;
 }, "getPathNoStrict");
-var mergePath = /* @__PURE__ */ __name((base, sub, ...rest) => {
+var mergePath = /* @__PURE__ */ __name((base3, sub, ...rest) => {
   if (rest.length) sub = mergePath(sub, ...rest);
-  return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
+  return `${base3?.[0] === "/" ? "" : "/"}${base3}${sub === "/" ? "" : `${base3?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 }, "mergePath");
 var checkOptionalParameter = /* @__PURE__ */ __name((path) => {
   if (path.charCodeAt(path.length - 1) !== 63 || !path.includes(":")) return null;
@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.28.10";
+var APP_VERSION = "1.28.11";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -7385,14 +7385,14 @@ var memo = {
     var _a3;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base3 = inst._zod.parse;
       const wrapped = /* @__PURE__ */ __name((payload, ctx) => {
         if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
           throw new $ZodCyclicError();
-        return base(payload, ctx);
+        return base3(payload, ctx);
       }, "wrapped");
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base3)
         inst._zod.run = wrapped;
     });
   },
@@ -7404,15 +7404,15 @@ var memo = {
     let lastBucket;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base3 = inst._zod.parse;
       const wrapped = /* @__PURE__ */ __name((payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
           if (walked === NONE) {
-            inst._zod.parse = base;
+            inst._zod.parse = base3;
             if (inst._zod.run === wrapped)
-              inst._zod.run = base;
-            return base(payload, ctx);
+              inst._zod.run = base3;
+            return base3(payload, ctx);
           }
           if (walked === PROVEN || rechecked)
             isRecursiveInst = true;
@@ -7421,7 +7421,7 @@ var memo = {
         }
         const input2 = payload.value;
         if (!isRef(input2))
-          return base(payload, ctx);
+          return base3(payload, ctx);
         let state = ctx[STATE];
         if (!state) {
           state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
@@ -7450,7 +7450,7 @@ var memo = {
         }
         handoff = bucket;
         const depth = open.length;
-        const result = base(payload, ctx);
+        const result = base3(payload, ctx);
         handoff = void 0;
         const entry = open.length > depth ? open.pop() : void 0;
         if (result instanceof Promise) {
@@ -7465,7 +7465,7 @@ var memo = {
         return result;
       }, "wrapped");
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base3)
         inst._zod.run = wrapped;
     });
   }
@@ -24269,8 +24269,863 @@ var SESSION_ARCADE_GAMES = [
   { slug: "challenge-10-seconds-fa", titleFa: "\u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647" }
 ];
 
+// src/domain/games/analysis/analyzer-core.ts
+var GAME_ANALYSIS_VERSION = "1.0.0";
+function numOrNull(v) {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+__name(numOrNull, "numOrNull");
+function meanOf(xs) {
+  if (xs.length === 0) return null;
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+__name(meanOf, "meanOf");
+function medianOf(xs) {
+  if (xs.length === 0) return null;
+  const s = xs.slice().sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+__name(medianOf, "medianOf");
+function sdOf(xs) {
+  if (xs.length < 2) return null;
+  const m = meanOf(xs);
+  const v = xs.reduce((a, b) => a + (b - m) * (b - m), 0) / xs.length;
+  return Math.sqrt(v);
+}
+__name(sdOf, "sdOf");
+function cvOf(xs) {
+  const m = meanOf(xs);
+  const sd = sdOf(xs);
+  if (m === null || sd === null || m === 0) return null;
+  return sd / Math.abs(m);
+}
+__name(cvOf, "cvOf");
+var FA_DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
+function faNum(input2) {
+  return String(input2).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]).replace(".", "\u066B");
+}
+__name(faNum, "faNum");
+var U_MS = /* @__PURE__ */ __name((v) => `${faNum(Math.round(v))} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`, "U_MS");
+var U_RATE01 = /* @__PURE__ */ __name((v) => `${faNum(Math.round(v * 100))}\u066A`, "U_RATE01");
+var U_COUNT = /* @__PURE__ */ __name((v) => faNum(Math.round(v)), "U_COUNT");
+var U_LEVEL = /* @__PURE__ */ __name((v) => `\u0633\u0637\u062D ${faNum(Math.round(v))}`, "U_LEVEL");
+function metricsObjectOf(row) {
+  const raw2 = row.metrics_json;
+  if (raw2 && typeof raw2 === "object" && !Array.isArray(raw2)) return raw2;
+  if (typeof raw2 === "string" && raw2.trim() !== "") {
+    try {
+      const parsed = JSON.parse(raw2);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+__name(metricsObjectOf, "metricsObjectOf");
+function completedOf(rows) {
+  return rows.filter((r) => r.end_state === "completed");
+}
+__name(completedOf, "completedOf");
+function metricValues(metrics, key) {
+  const out = [];
+  for (const m of metrics) {
+    const v = numOrNull(m[key]);
+    if (v !== null) out.push(v);
+  }
+  return out;
+}
+__name(metricValues, "metricValues");
+function scoreValues(rows) {
+  const out = [];
+  for (const r of completedOf(rows)) {
+    const v = numOrNull(r.score_raw);
+    if (v !== null) out.push(v);
+  }
+  return out;
+}
+__name(scoreValues, "scoreValues");
+function trendPhraseFa(vals, unit) {
+  if (vals.length < 2) return null;
+  return `\u0627\u0632 ${unit(vals[0])} \u0628\u0647 ${unit(vals[vals.length - 1])} \u062F\u0631 ${faNum(vals.length)} \u062C\u0644\u0633\u0647`;
+}
+__name(trendPhraseFa, "trendPhraseFa");
+var TREND_EPS = {
+  ms: 25,
+  rate01: 0.05,
+  pct: 5,
+  count: 0.5,
+  level: 0
+};
+function trendKindOf(vals, direction, eps) {
+  if (vals.length < 2) return null;
+  const first = vals[0];
+  const last = vals[vals.length - 1];
+  const d = last - first;
+  if (Math.abs(d) <= eps) return "flat";
+  const improved = direction === "lower" ? d < 0 : d > 0;
+  return improved ? "up" : "down";
+}
+__name(trendKindOf, "trendKindOf");
+function trendSignalOf(vals, direction, eps) {
+  const kind = trendKindOf(vals, direction, eps);
+  if (kind === null) return null;
+  if (kind === "up") return { kind: "positive", label_fa: "\u0631\u0648\u0646\u062F \u0628\u0647\u062A\u0631", detail_fa: "\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644\u060C \u062F\u0631 \u062C\u0647\u062A \u0628\u0647\u062A\u0631 \u0627\u0633\u062A" };
+  if (kind === "down") return { kind: "watch", label_fa: "\u0631\u0648\u0646\u062F \u0627\u0641\u062A", detail_fa: "\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644\u060C \u062F\u0631 \u062C\u0647\u062A \u0645\u0639\u06A9\u0648\u0633 \u0627\u0633\u062A \u2014 \u0628\u0631\u0627\u06CC \u0645\u0631\u0648\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631" };
+  return { kind: "info", label_fa: "\u0631\u0648\u0646\u062F \u0647\u0645\u0633\u0627\u0646", detail_fa: "\u062A\u063A\u06CC\u06CC\u0631 \u0627\u062C\u0631\u0627\u06CC \u0646\u062E\u0633\u062A \u062A\u0627 \u0622\u062E\u0631 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u0647\u0645\u0633\u0627\u0646\u06CC \u0627\u0633\u062A" };
+}
+__name(trendSignalOf, "trendSignalOf");
+function stabilitySignalOf(vals) {
+  if (vals.length < 3) return null;
+  const cv = cvOf(vals);
+  if (cv === null) return null;
+  if (cv < 0.15) return { kind: "positive", label_fa: "\u06CC\u06A9\u062F\u0633\u062A\u06CC \u062E\u0648\u0628", detail_fa: `\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0628\u06CC\u0646 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 \u06A9\u0645 \u0627\u0633\u062A (CV ${faNum(Math.round(cv * 100) / 100)})` };
+  if (cv >= 0.3) return { kind: "watch", label_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u06CC\u0627\u062F", detail_fa: `\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0628\u06CC\u0646 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 \u0632\u06CC\u0627\u062F \u0627\u0633\u062A (CV ${faNum(Math.round(cv * 100) / 100)}) \u2014 \u0627\u0644\u06AF\u0648\u06CC \u0627\u062C\u0631\u0627 \u0646\u0627\u0647\u0645\u06AF\u0648\u0646` };
+  return null;
+}
+__name(stabilitySignalOf, "stabilitySignalOf");
+function driftRtFa(firstHalf, secondHalf, unit) {
+  if (!(firstHalf > 0) || !(secondHalf > 0)) return null;
+  const ratio = secondHalf / firstHalf;
+  const pct = Math.round((ratio - 1) * 100);
+  if (ratio > 1.1) {
+    return {
+      line_fa: `\u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0627\u062C\u0631\u0627 \u06A9\u0646\u062F\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F: \u0646\u06CC\u0645\u0647\u0654 \u062F\u0648\u0645 ${unit(secondHalf)} \u062F\u0631 \u0628\u0631\u0627\u0628\u0631 ${unit(firstHalf)} (+${faNum(pct)}\u066A)`,
+      signal: { kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062E\u0633\u062A\u06AF\u06CC \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0632\u0645\u0627\u0646 \u067E\u0627\u0633\u062E \u062F\u0631 \u0646\u06CC\u0645\u0647\u0654 \u062F\u0648\u0645 \u0628\u06CC\u0634 \u0627\u0632 \u062F\u0647 \u062F\u0631\u0635\u062F \u06A9\u0646\u062F\u062A\u0631 \u0627\u0633\u062A" }
+    };
+  }
+  if (ratio < 0.9) {
+    return {
+      line_fa: `\u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u0627\u062C\u0631\u0627 \u062A\u0646\u062F\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F: \u0646\u06CC\u0645\u0647\u0654 \u062F\u0648\u0645 ${unit(secondHalf)} \u062F\u0631 \u0628\u0631\u0627\u0628\u0631 ${unit(firstHalf)}`,
+      signal: { kind: "info", label_fa: "\u06AF\u0631\u0645\u200C\u0634\u062F\u0646 \u062A\u062F\u0631\u06CC\u062C\u06CC", detail_fa: "\u0632\u0645\u0627\u0646 \u067E\u0627\u0633\u062E \u062F\u0631 \u0646\u06CC\u0645\u0647\u0654 \u062F\u0648\u0645 \u06A9\u0648\u062A\u0627\u0647\u200C\u062A\u0631 \u0627\u0633\u062A \u2014 \u0627\u0644\u06AF\u0648\u06CC \u06AF\u0631\u0645\u200C\u0634\u062F\u0646" }
+    };
+  }
+  return {
+    line_fa: `\u062A\u0645\u0631\u06A9\u0632 \u062A\u0627 \u067E\u0627\u06CC\u0627\u0646 \u0627\u062C\u0631\u0627 \u0647\u0645\u0633\u0627\u0646 \u0645\u0627\u0646\u062F (${unit(firstHalf)} \u2192 ${unit(secondHalf)})`,
+    signal: { kind: "positive", label_fa: "\u062B\u0628\u0627\u062A \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u062F\u0648 \u0646\u06CC\u0645\u0647\u0654 \u0627\u062C\u0631\u0627 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u0647\u0645\u0633\u0627\u0646\u06CC \u0627\u0633\u062A" }
+  };
+}
+__name(driftRtFa, "driftRtFa");
+function probitOf(p) {
+  if (!Number.isFinite(p) || p <= 0 || p >= 1) return null;
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const pl = 0.02425;
+  let q;
+  let r;
+  if (p < pl) {
+    q = Math.sqrt(-2 * Math.log(p));
+    return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  if (p <= 1 - pl) {
+    q = p - 0.5;
+    r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  }
+  q = Math.sqrt(-2 * Math.log(1 - p));
+  return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+}
+__name(probitOf, "probitOf");
+function dPrimeOf(hits, misses, falseAlarms, correctRejections) {
+  const denomHit = hits + misses;
+  const denomFa = falseAlarms + correctRejections;
+  if (!Number.isFinite(denomHit) || !Number.isFinite(denomFa) || denomHit < 0 || denomFa < 0) return null;
+  const H = (hits + 0.5) / (denomHit + 1);
+  const F = (falseAlarms + 0.5) / (denomFa + 1);
+  const zh = probitOf(H);
+  const zf = probitOf(F);
+  if (zh === null || zf === null) return null;
+  return Math.round((zh - zf) * 100) / 100;
+}
+__name(dPrimeOf, "dPrimeOf");
+function latestDetailOf(metrics, key) {
+  for (let i = metrics.length - 1; i >= 0; i--) {
+    const v = metrics[i][key];
+    if (Array.isArray(v)) return v.filter((x) => x && typeof x === "object" && !Array.isArray(x));
+  }
+  return [];
+}
+__name(latestDetailOf, "latestDetailOf");
+function runsLineFa(completed, total) {
+  const abandoned = total - completed.length;
+  const parts = [`${faNum(total)} \u0627\u062C\u0631\u0627`, `${faNum(completed.length)} \u06A9\u0627\u0645\u0644`];
+  if (abandoned > 0) parts.push(`${faNum(abandoned)} \u0646\u0627\u062A\u0645\u0627\u0645`);
+  return parts.join(" \xB7 ");
+}
+__name(runsLineFa, "runsLineFa");
+function summaryWithTrendFa(ctx, phrase, metricLabel) {
+  const base3 = runsLineFa(ctx.completed, ctx.rows.length);
+  return phrase ? `${base3} \u2014 ${metricLabel} ${phrase}` : `${base3} \u2014 ${metricLabel} \u0647\u0646\u0648\u0632 \u062F\u0631 \u062F\u0648 \u062C\u0644\u0633\u0647 \u0646\u06CC\u0633\u062A`;
+}
+__name(summaryWithTrendFa, "summaryWithTrendFa");
+var genericAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const vals = scoreValues(ctx.rows);
+  const phrase = trendPhraseFa(vals, U_COUNT);
+  const signals = [];
+  const sig = trendSignalOf(vals, "higher", TREND_EPS.count);
+  if (sig) signals.push(sig);
+  return {
+    summary_fa: summaryWithTrendFa(ctx, phrase, "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645"),
+    lines_fa: [
+      phrase ? `\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 ${phrase}` : `\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645: \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 ${vals.length > 0 ? U_COUNT(vals[vals.length - 1]) : "\u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647"}`
+    ],
+    signals,
+    has_detail: false
+  };
+}, "genericAnalyzer");
+var sdGenericAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const levelVals = metricValues(ctx.metrics, "sd_level");
+  const relaxedRow = ctx.metrics[ctx.metrics.length - 1];
+  const signals = [];
+  const lines = [];
+  const levelPhrase = trendPhraseFa(levelVals, U_LEVEL);
+  if (levelPhrase) lines.push(`\u0633\u0637\u062D \u062A\u0645\u0631\u06CC\u0646 ${levelPhrase}`);
+  else if (levelVals.length > 0) lines.push(`\u0633\u0637\u062D \u062A\u0645\u0631\u06CC\u0646: ${U_LEVEL(levelVals[levelVals.length - 1])}`);
+  if (levelVals.length >= 2) {
+    const counts = /* @__PURE__ */ new Map();
+    for (const v of levelVals) counts.set(v, (counts.get(v) ?? 0) + 1);
+    let plateau = null;
+    for (const [v, n] of counts) if (n >= 2 && (plateau === null || v > plateau)) plateau = v;
+    if (plateau !== null) {
+      lines.push(`\u067E\u0644\u0647\u0654 ${U_LEVEL(plateau)} \u062A\u06A9\u0631\u0627\u0631\u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u062C\u0627\u06CC \u062A\u062B\u0628\u06CC\u062A \u0641\u0639\u0644\u06CC`);
+      signals.push({ kind: "info", label_fa: "\u067E\u0644\u0647\u0654 \u067E\u0627\u06CC\u062F\u0627\u0631", detail_fa: `\u0633\u0637\u062D ${faNum(plateau)} \u062F\u0631 \u0628\u06CC\u0634 \u0627\u0632 \u06CC\u06A9 \u0627\u062C\u0631\u0627 \u062A\u06A9\u0631\u0627\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A` });
+    }
+  }
+  if (relaxedRow && relaxedRow.sd_relaxed === true) {
+    lines.push("\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u0628\u0627 \u067E\u0646\u062C\u0631\u0647\u0654 \u0622\u0631\u0627\u0645 (\xD7\u06F1\u066B\u06F4 \u0632\u0645\u0627\u0646) \u0627\u0646\u062C\u0627\u0645 \u0634\u062F\u0647 \u0627\u0633\u062A");
+    signals.push({ kind: "info", label_fa: "\u067E\u0646\u062C\u0631\u0647\u0654 \u0622\u0631\u0627\u0645", detail_fa: "\u0634\u0631\u0637 \u062A\u0641\u0633\u06CC\u0631 \u0632\u0645\u0627\u0646 \u062F\u0631 \u0627\u06CC\u0646 \u0627\u062C\u0631\u0627 \xD7\u06F1\u066B\u06F4 \u0628\u0648\u062F\u0647 \u0627\u0633\u062A" });
+  }
+  const sig = trendSignalOf(levelVals, "higher", TREND_EPS.level);
+  if (sig) signals.push(sig);
+  return {
+    summary_fa: summaryWithTrendFa(ctx, levelPhrase, "\u0633\u0637\u062D"),
+    lines_fa: lines.length > 0 ? lines : ["\u0627\u062C\u0631\u0627\u06CC \u0628\u0627\u0634\u06AF\u0627\u0647 \u0630\u0647\u0646 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0633\u0646\u062C\u0647\u0654 \u0633\u0637\u062D \u062F\u0631 \u062F\u0648 \u0627\u062C\u0631\u0627 \u0646\u06CC\u0633\u062A"],
+    signals,
+    has_detail: false
+  };
+}, "sdGenericAnalyzer");
+function emptyAnalyzerOut() {
+  return { summary_fa: "", lines_fa: [], signals: [], has_detail: false };
+}
+__name(emptyAnalyzerOut, "emptyAnalyzerOut");
+function analyzerOf(slug) {
+  return ANALYZERS[slug] ?? (slug.startsWith("sd-") ? sdGenericAnalyzer : genericAnalyzer);
+}
+__name(analyzerOf, "analyzerOf");
+function analyzeGameOf(slug, rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const asc = rows.filter((r) => r && typeof r.game_slug === "string").slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
+  if (asc.length === 0) return null;
+  const completed = completedOf(asc);
+  const metrics = completed.map((r) => metricsObjectOf(r));
+  let out;
+  try {
+    out = analyzerOf(slug)({ rows: asc, completed, metrics }) ?? emptyAnalyzerOut();
+  } catch {
+    out = emptyAnalyzerOut();
+  }
+  return {
+    slug,
+    engine_version: GAME_ANALYSIS_VERSION,
+    runs: asc.length,
+    completed: completed.length,
+    abandoned: asc.length - completed.length,
+    has_detail: out.has_detail === true,
+    summary_fa: out.summary_fa !== "" ? out.summary_fa : runsLineFa(completed, asc.length),
+    lines_fa: Array.isArray(out.lines_fa) ? out.lines_fa : [],
+    signals: Array.isArray(out.signals) ? out.signals : []
+  };
+}
+__name(analyzeGameOf, "analyzeGameOf");
+function buildGameAnalyses(rows) {
+  const bySlug = /* @__PURE__ */ new Map();
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || typeof r.game_slug !== "string" || r.game_slug === "") continue;
+    const rec = bySlug.get(r.game_slug) ?? { rows: [], last: "" };
+    rec.rows.push(r);
+    if (String(r.created_at ?? "") > rec.last) rec.last = String(r.created_at ?? "");
+    bySlug.set(r.game_slug, rec);
+  }
+  const out = [];
+  for (const [slug, rec] of bySlug) {
+    const a = analyzeGameOf(slug, rec.rows);
+    if (a) out.push(a);
+  }
+  return out.sort((x, y) => {
+    const lx = bySlug.get(x.slug)?.last ?? "";
+    const ly = bySlug.get(y.slug)?.last ?? "";
+    return ly.localeCompare(lx) || x.slug.localeCompare(y.slug);
+  });
+}
+__name(buildGameAnalyses, "buildGameAnalyses");
+var ANALYZERS = {};
+
+// src/domain/games/analysis/analyzers-attention.ts
+function splitTwo(xs) {
+  if (xs.length < 4) return null;
+  const mid = Math.floor(xs.length / 2);
+  return { first: xs.slice(0, mid), second: xs.slice(mid) };
+}
+__name(splitTwo, "splitTwo");
+var alertnessAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  let hasDetail = false;
+  const medians = metricValues(ctx.metrics, "srt_median_ms");
+  const phrase = trendPhraseFa(medians, U_MS);
+  if (phrase) lines.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 ${phrase}`);
+  else if (medians.length > 0) lines.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_MS(medians[medians.length - 1])}`);
+  const sig = trendSignalOf(medians, "lower", TREND_EPS.ms);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(medians);
+  if (stab) signals.push(stab);
+  const omRates = metricValues(ctx.metrics, "srt_omission_rate");
+  const omMean = meanOf(omRates);
+  if (omMean !== null) {
+    lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627 ${U_RATE01(omMean)} \u0627\u0632 \u0641\u0631\u0635\u062A\u200C\u0647\u0627 (\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u0628\u0627\u0632\u06CC \u06F2\u06F0\u066A)`);
+    if (omMean > 0.2) {
+      signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627", detail_fa: "\u062D\u0630\u0641\u06CC\u200C\u0647\u0627 \u0628\u0627\u0644\u0627\u062A\u0631 \u0627\u0632 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u062E\u0648\u062F \u0628\u0627\u0632\u06CC \u0627\u0633\u062A \u2014 \u0641\u0631\u0635\u062A\u200C\u0647\u0627\u06CC \u0627\u0632 \u062F\u0633\u062A\u200C\u0631\u0641\u062A\u0647\u0654 \u0686\u0631\u0627\u063A" });
+    }
+  }
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  const lastMedian = lastM ? numOrNull(lastM.srt_median_ms) : null;
+  const lastFastest = lastM ? numOrNull(lastM.srt_fastest_ms) : null;
+  if (lastMedian !== null && lastFastest !== null && lastMedian > 0) {
+    const gap = (lastMedian - lastFastest) / lastMedian;
+    if (gap > 0.5) {
+      lines.push(`\u0641\u0627\u0635\u0644\u0647\u0654 \u062A\u0646\u062F\u062A\u0631\u06CC\u0646 \u0648\u0627\u06A9\u0646\u0634 (${U_MS(lastFastest)}) \u062A\u0627 \u0645\u06CC\u0627\u0646\u0647 (${U_MS(lastMedian)}) \u0632\u06CC\u0627\u062F \u0627\u0633\u062A`);
+      signals.push({ kind: "watch", label_fa: "\u0648\u0627\u06A9\u0646\u0634\u200C\u0647\u0627\u06CC \u0646\u0627\u0647\u0645\u06AF\u0648\u0646", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u062A\u0646\u062F\u062A\u0631\u06CC\u0646 \u0648 \u0645\u06CC\u0627\u0646\u0647\u0654 \u0648\u0627\u06A9\u0646\u0634 \u0628\u06CC\u0634 \u0627\u0632 \u0646\u0635\u0641 \u0645\u06CC\u0627\u0646\u0647 \u0627\u0633\u062A" });
+    }
+  }
+  const rounds = latestDetailOf(ctx.metrics, "srt_rounds");
+  const roundMedians = [];
+  for (const r of rounds) {
+    const v = numOrNull(r.median_ms);
+    if (v !== null) roundMedians.push(v);
+  }
+  if (roundMedians.length >= 2) {
+    hasDetail = true;
+    const halves = splitTwo(roundMedians);
+    if (halves) {
+      const f = medianOf(halves.first);
+      const s = medianOf(halves.second);
+      if (f !== null && s !== null) {
+        const d = driftRtFa(f, s, U_MS);
+        if (d) {
+          lines.push(d.line_fa);
+          signals.push(d.signal);
+        }
+      }
+    }
+  }
+  return {
+    summary_fa: phrase ? `${runsBase(ctx)} \u2014 \u0645\u06CC\u0627\u0646\u0647\u0654 \u0648\u0627\u06A9\u0646\u0634 ${phrase}` : runsBase(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: hasDetail
+  };
+}, "alertnessAnalyzer");
+function runsBase(ctx) {
+  const abandoned = ctx.rows.length - ctx.completed.length;
+  const parts = [`${faNum(ctx.rows.length)} \u0627\u062C\u0631\u0627`, `${faNum(ctx.completed.length)} \u06A9\u0627\u0645\u0644`];
+  if (abandoned > 0) parts.push(`${faNum(abandoned)} \u0646\u0627\u062A\u0645\u0627\u0645`);
+  return parts.join(" \xB7 ");
+}
+__name(runsBase, "runsBase");
+var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  let hasDetail = false;
+  const inhib = metricValues(ctx.metrics, "vg_inhib_rate");
+  const phrase = trendPhraseFa(inhib, U_RATE01);
+  if (phrase) lines.push(`\u0646\u0631\u062E \u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u0646\u0627\u062F\u0631\u0633\u062A ${phrase}`);
+  else if (inhib.length > 0) lines.push(`\u0646\u0631\u062E \u0645\u0647\u0627\u0631 \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_RATE01(inhib[inhib.length - 1])}`);
+  const sig = trendSignalOf(inhib, "higher", TREND_EPS.rate01);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(inhib);
+  if (stab) signals.push(stab);
+  const omRates = metricValues(ctx.metrics, "vg_omission_rate");
+  const omMean = meanOf(omRates);
+  if (omMean !== null) {
+    lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627 ${U_RATE01(omMean)} (\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u0628\u0627\u0632\u06CC \u06F1\u06F0\u066A)`);
+    if (omMean > 0.1) {
+      signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627", detail_fa: "\u062D\u0630\u0641\u06CC\u200C\u0647\u0627 \u0628\u0627\u0644\u0627\u062A\u0631 \u0627\u0632 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u062E\u0648\u062F \u0628\u0627\u0632\u06CC \u0627\u0633\u062A \u2014 \u062C\u0627 \u0645\u0627\u0646\u062F\u0646 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627" });
+    }
+  }
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  if (lastM) {
+    const hits = numOrNull(lastM.vg_hits);
+    const om = numOrNull(lastM.vg_omissions);
+    const com = numOrNull(lastM.vg_commissions);
+    const nogo = numOrNull(lastM.vg_nogo);
+    if (hits !== null && om !== null && hits + om > 0) {
+      lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u2014 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627\u06CC \u062F\u06CC\u062F\u0647\u200C\u0634\u062F\u0647 ${U_COUNT(hits)} \u0627\u0632 ${U_COUNT(hits + om)}`);
+    }
+    if (com !== null && nogo !== null && nogo > 0) {
+      lines.push(`\u067E\u0627\u0633 \u0628\u0647 \u0686\u0631\u0627\u063A \u0641\u0631\u06CC\u0628: ${U_COUNT(com)} \u0627\u0632 ${U_COUNT(nogo)}`);
+      const dp = dPrimeOf(hits ?? 0, om ?? 0, com, Math.max(0, nogo - com));
+      if (dp !== null) lines.push(`\u0642\u062F\u0631\u062A \u062A\u0641\u06A9\u06CC\u06A9 \u0647\u062F\u0641 \u0627\u0632 \u0641\u0631\u06CC\u0628 (d\u2032): ${faNum(dp)}`);
+    }
+  }
+  const rounds = latestDetailOf(ctx.metrics, "vg_rounds");
+  const roundInhib = [];
+  for (const r of rounds) {
+    const h = numOrNull(r.h);
+    const c = numOrNull(r.c);
+    const n = numOrNull(r.n);
+    if (h === null || c === null || n === null || n <= 0) continue;
+    roundInhib.push(Math.max(0, (n - c) / n));
+  }
+  if (roundInhib.length >= 2) {
+    hasDetail = true;
+    const first = roundInhib[0];
+    const last = roundInhib[roundInhib.length - 1];
+    const dropPp = Math.round((first - last) * 100);
+    if (dropPp >= 10) {
+      lines.push(`\u0645\u0647\u0627\u0631 \u062F\u0631 \u062F\u0648\u0631 \u067E\u0627\u06CC\u0627\u0646\u06CC ${faNum(dropPp)} \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F`);
+      signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062E\u0633\u062A\u06AF\u06CC \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0646\u0631\u062E \u0645\u0647\u0627\u0631 \u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 \u062D\u062F\u0627\u0642\u0644 \u062F\u0647 \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062F\u0648\u0631 \u0646\u062E\u0633\u062A \u0627\u0633\u062A" });
+    } else {
+      lines.push("\u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u062A\u0627 \u067E\u0627\u06CC\u0627\u0646 \u0627\u062C\u0631\u0627 \u0647\u0645\u0633\u0627\u0646 \u0645\u0627\u0646\u062F");
+      signals.push({ kind: "positive", label_fa: "\u062B\u0628\u0627\u062A \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u0645\u0647\u0627\u0631 \u062F\u0648\u0631 \u0646\u062E\u0633\u062A \u0648 \u062F\u0648\u0645 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u0647\u0645\u0633\u0627\u0646\u06CC \u0627\u0633\u062A" });
+    }
+  }
+  return {
+    summary_fa: phrase ? `${runsBase(ctx)} \u2014 \u0646\u0631\u062E \u0645\u0647\u0627\u0631 ${phrase}` : runsBase(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: hasDetail
+  };
+}, "vigilanceAnalyzer");
+function schulteAnalyzer(spec) {
+  return (ctx) => {
+    const lines = [];
+    const signals = [];
+    let hasDetail = false;
+    const scores = ctx.completed.map((r) => typeof r.score_raw === "number" && Number.isFinite(r.score_raw) ? r.score_raw : null).filter((v) => v !== null);
+    const phrase = trendPhraseFa(scores, U_RATE01);
+    if (phrase) lines.push(`\u062F\u0642\u062A \u06CC\u0627\u0641\u062A\u0646 ${spec.scoreLabel} ${phrase}`);
+    const sig = trendSignalOf(scores, "higher", TREND_EPS.pct);
+    if (sig) signals.push(sig);
+    const wrongs = metricValues(ctx.metrics, spec.wrongKey);
+    const wrongMean = meanOf(wrongs);
+    if (wrongMean !== null) {
+      lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627: ${U_COUNT(wrongMean)}`);
+    }
+    const detail = latestDetailOf(ctx.metrics, spec.detailKey);
+    const intervals = [];
+    for (const d of detail) {
+      const v = numOrNull(d.rt);
+      if (v !== null && v >= 0) intervals.push(v);
+    }
+    if (intervals.length >= 6) {
+      hasDetail = true;
+      const mid = Math.floor(intervals.length / 3);
+      const firstThird = meanOf(intervals.slice(0, mid)) ?? 0;
+      const lastThird = meanOf(intervals.slice(-mid)) ?? 0;
+      if (firstThird > 0 && lastThird > 0) {
+        const d = driftRtFa(firstThird, lastThird, U_MS);
+        if (d) {
+          lines.push(`\u0633\u0631\u0639\u062A \u06CC\u0627\u0641\u062A\u0646 \u062F\u0631 \u062C\u062F\u0648\u0644: ${d.line_fa}`);
+          signals.push(d.signal);
+        }
+      }
+      const cv = cvOf(intervals);
+      if (cv !== null && cv >= 0.6) {
+        lines.push("\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u0645\u0627\u0646 \u06CC\u0627\u0641\u062A\u0646 \u0627\u0639\u062F\u0627\u062F \u0632\u06CC\u0627\u062F \u0627\u0633\u062A (\u062C\u0633\u062A\u200C\u0648\u062C\u0648 \u0646\u0627\u0647\u0645\u06AF\u0648\u0646)");
+        signals.push({ kind: "watch", label_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u06CC\u0627\u062F", detail_fa: "\u0641\u0627\u0635\u0644\u0647\u0654 \u0632\u0645\u0627\u0646\u06CC \u06CC\u0627\u0641\u062A\u0646 \u0627\u0639\u062F\u0627\u062F \u0646\u0627\u0647\u0645\u06AF\u0648\u0646 \u0627\u0633\u062A \u2014 CV \u0628\u0627\u0644\u0627\u06CC \u06F0\u066B\u06F6" });
+      }
+    }
+    return {
+      summary_fa: phrase ? `${runsBase(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : runsBase(ctx),
+      lines_fa: lines,
+      signals,
+      has_detail: hasDetail
+    };
+  };
+}
+__name(schulteAnalyzer, "schulteAnalyzer");
+var schulteTableAnalyzer = schulteAnalyzer({
+  scoreLabel: "\u0627\u0639\u062F\u0627\u062F",
+  wrongKey: "st_wrong_taps",
+  detailKey: "st_detail",
+  boardLabel: "\u062C\u062F\u0648\u0644"
+});
+var rotatingSchulteAnalyzer = schulteAnalyzer({
+  scoreLabel: "\u0627\u0639\u062F\u0627\u062F \u0686\u0631\u062E\u0627\u0646",
+  wrongKey: "rs_wrong_taps",
+  detailKey: "rs_detail",
+  boardLabel: "\u062D\u0644\u0642\u0647\u200C\u0647\u0627"
+});
+ANALYZERS["alertness-fa"] = alertnessAnalyzer;
+ANALYZERS["vigilance-fa"] = vigilanceAnalyzer;
+ANALYZERS["schulte-table-fa"] = schulteTableAnalyzer;
+ANALYZERS["rotating-schulte-fa"] = rotatingSchulteAnalyzer;
+
+// src/domain/games/analysis/analyzers-cognition.ts
+var spatialNbackAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const acc = metricValues(ctx.metrics, "nb_accuracy");
+  const phrase = trendPhraseFa(acc, U_RATE01);
+  if (phrase) lines.push(`\u062F\u0642\u062A \u0627\u0646\u200C\u0628\u06A9 ${phrase}`);
+  else if (acc.length > 0) lines.push(`\u062F\u0642\u062A \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_RATE01(acc[acc.length - 1])}`);
+  const sig = trendSignalOf(acc, "higher", TREND_EPS.rate01);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(acc);
+  if (stab) signals.push(stab);
+  const levels = metricValues(ctx.metrics, "nb_n_level");
+  if (levels.length > 0) {
+    const last = levels[levels.length - 1];
+    const best = Math.max(...levels);
+    lines.push(`\u067E\u0644\u0647\u0654 \u0641\u0639\u0644\u06CC n=${faNum(last)}${best > last ? ` \u2014 \u0628\u0627\u0644\u0627\u062A\u0631\u06CC\u0646 \u067E\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 n=${faNum(best)}` : ""}`);
+    const levelSig = trendSignalOf(levels, "higher", TREND_EPS.level);
+    if (levelSig && levelSig.kind === "positive") signals.push({ kind: "positive", label_fa: "\u067E\u0644\u0647 \u0631\u0634\u062F \u06A9\u0631\u062F\u0647", detail_fa: "\u067E\u0644\u0647\u0654 n-back \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0628\u0627\u0644\u0627 \u0631\u0641\u062A\u0647 \u0627\u0633\u062A" });
+  }
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  if (lastM) {
+    const hits = numOrNull(lastM.nb_hits);
+    const misses = numOrNull(lastM.nb_misses);
+    const fa = numOrNull(lastM.nb_false_alarms);
+    const scored = numOrNull(lastM.nb_scored);
+    if (hits !== null && misses !== null && fa !== null) {
+      lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u2014 \u0641\u0631\u0627\u0645\u0648\u0634\u06CC\u200C\u0647\u0627 ${U_COUNT(misses)} \xB7 \u0641\u0631\u06CC\u0628\u200C\u0647\u0627 ${U_COUNT(fa)}`);
+      if (scored !== null) {
+        const cr = Math.max(0, scored - (hits + misses + fa));
+        const dp = dPrimeOf(hits, misses, fa, cr);
+        if (dp !== null) lines.push(`\u0642\u062F\u0631\u062A \u062A\u0641\u06A9\u06CC\u06A9 (d\u2032): ${faNum(dp)}`);
+      }
+      if (misses !== fa && Math.max(misses, fa) > 0) {
+        lines.push(fa > misses ? "\u062E\u0637\u0627\u0647\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0641\u0631\u06CC\u0628\u200C\u0627\u0646\u062F (\u067E\u0627\u0633\u200C\u0647\u0627\u06CC \u0627\u0636\u0627\u0641\u0647)" : "\u062E\u0637\u0627\u0647\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0641\u0631\u0627\u0645\u0648\u0634\u06CC\u200C\u0627\u0646\u062F (\u062C\u0627 \u0645\u0627\u0646\u062F\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A\u200C\u0647\u0627)");
+        signals.push({
+          kind: "info",
+          label_fa: fa > misses ? "\u0627\u0644\u06AF\u0648\u06CC \u0641\u0631\u06CC\u0628" : "\u0627\u0644\u06AF\u0648\u06CC \u0641\u0631\u0627\u0645\u0648\u0634\u06CC",
+          detail_fa: fa > misses ? "\u0633\u0647\u0645 \u067E\u0627\u0633\u200C\u0647\u0627\u06CC \u0646\u0627\u062F\u0631\u0633\u062A \u0628\u0647 \u0645\u0648\u0642\u0639\u06CC\u062A\u200C\u0647\u0627\u06CC \u062A\u06A9\u0631\u0627\u0631\u0646\u0634\u062F\u0647 \u0628\u06CC\u0634\u062A\u0631 \u0627\u0633\u062A" : "\u0633\u0647\u0645 \u062C\u0627 \u0645\u0627\u0646\u062F\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A\u200C\u0647\u0627\u06CC \u062A\u06A9\u0631\u0627\u0631\u0634\u062F\u0647 \u0628\u06CC\u0634\u062A\u0631 \u0627\u0633\u062A"
+        });
+      }
+    }
+  }
+  return {
+    summary_fa: phrase ? `${base(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : base(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "spatialNbackAnalyzer");
+var pinballRecallAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const acc = metricValues(ctx.metrics, "pb_accuracy");
+  const phrase = trendPhraseFa(acc, U_RATE01);
+  if (phrase) lines.push(`\u062F\u0642\u062A \u067E\u06CC\u0634\u200C\u06AF\u0648\u06CC\u06CC \u0645\u0633\u06CC\u0631 ${phrase}`);
+  const sig = trendSignalOf(acc, "higher", TREND_EPS.rate01);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(acc);
+  if (stab) signals.push(stab);
+  const bestSizes = metricValues(ctx.metrics, "pb_best_size");
+  const bestBumpers = metricValues(ctx.metrics, "pb_best_bumpers");
+  if (bestSizes.length > 0 && bestBumpers.length > 0) {
+    lines.push(`\u0628\u0647\u062A\u0631\u06CC\u0646 \u067E\u06CC\u06A9\u0631\u0628\u0646\u062F\u06CC \u0628\u0647\u200C\u06CC\u0627\u062F\u0645\u0627\u0646\u062F\u0647: ${U_COUNT(Math.max(...bestSizes))} \u062E\u0627\u0646\u0647 \u0648 ${U_COUNT(Math.max(...bestBumpers))} \u0636\u0631\u0628\u0647\u200C\u06AF\u06CC\u0631`);
+    signals.push({ kind: "info", label_fa: "\u0633\u0642\u0641 \u067E\u06CC\u06A9\u0631\u0628\u0646\u062F\u06CC", detail_fa: "\u0628\u0632\u0631\u06AF\u200C\u062A\u0631\u06CC\u0646 \u067E\u06CC\u06A9\u0631\u0628\u0646\u062F\u06CC\u200C\u0627\u06CC \u06A9\u0647 \u06A9\u0648\u062F\u06A9 \u062F\u0631 \u062A\u0627\u0631\u06CC\u062E\u0686\u0647 \u062F\u0631\u0633\u062A \u0628\u0647 \u06CC\u0627\u062F \u0622\u0648\u0631\u062F\u0647 \u0627\u0633\u062A" });
+  }
+  const misses = metricValues(ctx.metrics, "pb_misses");
+  const missMean = meanOf(misses);
+  if (missMean !== null) lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062C\u0627 \u0627\u0646\u062F\u0627\u062E\u062A\u0646 \u062E\u0627\u0646\u0647 \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627: ${U_COUNT(missMean)}`);
+  return {
+    summary_fa: phrase ? `${base(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : base(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "pinballRecallAnalyzer");
+var babyAnimalAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const moves = metricValues(ctx.metrics, "bm_moves");
+  const phrase = trendPhraseFa(moves, U_COUNT);
+  if (phrase) lines.push(`\u0634\u0645\u0627\u0631 \u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC ${phrase} (\u06A9\u0645\u062A\u0631 = \u06A9\u0627\u0631\u0627\u062A\u0631)`);
+  const sig = trendSignalOf(moves, "lower", TREND_EPS.count);
+  if (sig) signals.push(sig);
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  if (lastM) {
+    const m = numOrNull(lastM.bm_moves);
+    const p = numOrNull(lastM.bm_pairs);
+    if (m !== null && p !== null && p > 0) {
+      const perPair = Math.round(m / p * 10) / 10;
+      lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_COUNT(m)} \u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC \u0628\u0631\u0627\u06CC ${U_COUNT(p)} \u062C\u0641\u062A (${faNum(perPair)} \u0628\u0647\u200C\u0627\u0632\u0627\u06CC \u0647\u0631 \u062C\u0641\u062A)`);
+    }
+    const level = numOrNull(lastM.bm_level);
+    if (level !== null) lines.push(`\u0633\u0637\u062D \u0628\u0627\u0632\u06CC: ${U_LEVEL(level)}`);
+  }
+  return {
+    summary_fa: phrase ? `${base(ctx)} \u2014 \u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC ${phrase}` : base(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "babyAnimalAnalyzer");
+var frogMemoryAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const top = metricValues(ctx.metrics, "fg_top_level");
+  const phrase = trendPhraseFa(top, U_LEVEL);
+  if (phrase) lines.push(`\u0628\u0627\u0644\u0627\u062A\u0631\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 ${phrase}`);
+  const sig = trendSignalOf(top, "higher", TREND_EPS.level);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(top);
+  if (stab) signals.push(stab);
+  if (top.length >= 2) {
+    const a = top[top.length - 1];
+    const b = top[top.length - 2];
+    if (a === b) {
+      lines.push(`\u067E\u0644\u0647\u0654 ${U_LEVEL(a)} \u062F\u0631 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u0627\u062E\u06CC\u0631 \u062A\u06A9\u0631\u0627\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A`);
+      signals.push({ kind: "info", label_fa: "\u067E\u0644\u0647\u0654 \u067E\u0627\u06CC\u062F\u0627\u0631", detail_fa: "\u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u0627\u062E\u06CC\u0631 \u0631\u0648\u06CC \u06CC\u06A9 \u067E\u0644\u0647 \u0645\u0627\u0646\u062F\u0647\u200C\u0627\u0646\u062F" });
+    }
+  }
+  const wrong = metricValues(ctx.metrics, "fg_wrong_taps");
+  const wrongMean = meanOf(wrong);
+  if (wrongMean !== null) lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627: ${U_COUNT(wrongMean)}`);
+  return {
+    summary_fa: phrase ? `${base(ctx)} \u2014 \u067E\u0644\u0647 ${phrase}` : base(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "frogMemoryAnalyzer");
+function base(ctx) {
+  const rows = ctx.rows.length;
+  const done = ctx.completed.length;
+  const abandoned = rows - done;
+  const parts = [`${faNum(rows)} \u0627\u062C\u0631\u0627`, `${faNum(done)} \u06A9\u0627\u0645\u0644`];
+  if (abandoned > 0) parts.push(`${faNum(abandoned)} \u0646\u0627\u062A\u0645\u0627\u0645`);
+  return parts.join(" \xB7 ");
+}
+__name(base, "base");
+ANALYZERS["spatial-nback-fa"] = spatialNbackAnalyzer;
+ANALYZERS["pinball-recall-fa"] = pinballRecallAnalyzer;
+ANALYZERS["baby-animal-fa"] = babyAnimalAnalyzer;
+ANALYZERS["frog-memory-fa"] = frogMemoryAnalyzer;
+
+// src/domain/games/analysis/analyzers-flow.ts
+var trailAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const wrong = metricValues(ctx.metrics, "tr_wrong_taps");
+  const phrase = trendPhraseFa(wrong, U_COUNT);
+  if (phrase) lines.push(`\u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A ${phrase}`);
+  const sig = trendSignalOf(wrong, "lower", TREND_EPS.count);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(wrong);
+  if (stab) signals.push(stab);
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  if (lastM) {
+    const pauses = numOrNull(lastM.tr_long_pauses);
+    const steps = numOrNull(lastM.tr_steps_total);
+    if (pauses !== null && steps !== null && steps > 0) {
+      const rate = pauses / steps;
+      lines.push(`\u062A\u0648\u0642\u0641\u200C\u0647\u0627\u06CC \u0628\u0644\u0646\u062F \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_COUNT(pauses)} \u0627\u0632 ${U_COUNT(steps)} \u06AF\u0627\u0645 (${U_RATE01(rate)})`);
+      if (rate > 0.15) {
+        signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062A\u0648\u0642\u0641\u200C\u0647\u0627", detail_fa: "\u0628\u06CC\u0634 \u0627\u0632 \u067E\u0627\u0646\u0632\u062F\u0647 \u062F\u0631\u0635\u062F \u06AF\u0627\u0645\u200C\u0647\u0627 \u0628\u0627 \u062A\u0648\u0642\u0641 \u0628\u0644\u0646\u062F \u0647\u0645\u0631\u0627\u0647 \u0628\u0648\u062F\u0647 \u0627\u0633\u062A" });
+      }
+    }
+    const levels = metricValues(ctx.metrics, "level_index");
+    if (levels.length === 0 && steps !== null) {
+      lines.push(`\u0637\u0648\u0644 \u0645\u0633\u06CC\u0631 \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_COUNT(steps)} \u06AF\u0627\u0645`);
+    }
+  }
+  const stepTotals = metricValues(ctx.metrics, "tr_steps_total");
+  if (stepTotals.length >= 2) {
+    const maxSteps = Math.max(...stepTotals);
+    lines.push(`\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u0628\u0627\u0632 \u0634\u062F\u0647: ${U_COUNT(maxSteps)} \u06AF\u0627\u0645`);
+  }
+  return {
+    summary_fa: phrase ? `${base2(ctx)} \u2014 \u062E\u0637\u0627 ${phrase}` : base2(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "trailAnalyzer");
+var pursuitRotorAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  let hasDetail = false;
+  const onTarget = metricValues(ctx.metrics, "pr_on_target_mean");
+  const phrase = trendPhraseFa(onTarget, U_RATE01);
+  if (phrase) lines.push(`\u0645\u0627\u0646\u062F\u0646 \u0631\u0648\u06CC \u0647\u062F\u0641 ${phrase}`);
+  const sig = trendSignalOf(onTarget, "higher", TREND_EPS.pct);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(onTarget);
+  if (stab) signals.push(stab);
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  const r1 = lastM ? numOrNull(lastM.pr_on_target_round1) : null;
+  const r2 = lastM ? numOrNull(lastM.pr_on_target_round2) : null;
+  if (r1 !== null && r2 !== null) {
+    hasDetail = true;
+    const dropPp = Math.round(r1 - r2);
+    if (dropPp >= 5) {
+      lines.push(`\u062F\u0642\u062A \u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 ${faNum(dropPp)} \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062F\u0648\u0631 \u0646\u062E\u0633\u062A \u0627\u0633\u062A`);
+      signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062E\u0633\u062A\u06AF\u06CC \u062D\u0631\u06A9\u062A\u06CC", detail_fa: "\u0645\u0627\u0646\u062F\u0646 \u0631\u0648\u06CC \u0647\u062F\u0641 \u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 \u062D\u062F\u0627\u0642\u0644 \u067E\u0646\u062C \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F" });
+    } else {
+      lines.push("\u062F\u0642\u062A \u062D\u0631\u06A9\u062A\u06CC \u062A\u0627 \u067E\u0627\u06CC\u0627\u0646 \u0627\u062C\u0631\u0627 \u0647\u0645\u0633\u0627\u0646 \u0645\u0627\u0646\u062F");
+      signals.push({ kind: "positive", label_fa: "\u062B\u0628\u0627\u062A \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u062F\u0648 \u062F\u0648\u0631 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u0647\u0645\u0633\u0627\u0646\u06CC \u0627\u0633\u062A" });
+    }
+  }
+  return {
+    summary_fa: phrase ? `${base2(ctx)} \u2014 \u0647\u062F\u0641\u200C\u0645\u0627\u0646\u06CC ${phrase}` : base2(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: hasDetail
+  };
+}, "pursuitRotorAnalyzer");
+var trainOfThoughtsAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const acc = metricValues(ctx.metrics, "tt_accuracy");
+  const phrase = trendPhraseFa(acc, U_RATE01);
+  if (phrase) lines.push(`\u062F\u0642\u062A \u0631\u0633\u0627\u0646\u062F\u0646 \u0642\u0637\u0627\u0631 ${phrase}`);
+  const sig = trendSignalOf(acc, "higher", TREND_EPS.rate01);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(acc);
+  if (stab) signals.push(stab);
+  const score = metricValues(ctx.metrics, "tt_score");
+  const scorePhrase = trendPhraseFa(score, U_COUNT);
+  if (scorePhrase) lines.push(`\u0627\u0645\u062A\u06CC\u0627\u0632 \u0639\u0628\u0648\u0631 \u0642\u0637\u0627\u0631\u0647\u0627 ${scorePhrase}`);
+  const wrong = metricValues(ctx.metrics, "tt_wrong");
+  const wrongMean = meanOf(wrong);
+  if (wrongMean !== null) lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0642\u0637\u0627\u0631 \u0631\u0641\u062A\u0647 \u0628\u0647 \u0645\u0633\u06CC\u0631 \u0627\u0634\u062A\u0628\u0627\u0647: ${U_COUNT(wrongMean)} \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627`);
+  return {
+    summary_fa: phrase ? `${base2(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : base2(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "trainOfThoughtsAnalyzer");
+var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  let hasDetail = false;
+  const correct = metricValues(ctx.metrics, "cb_correct");
+  const phrase = trendPhraseFa(correct, U_COUNT);
+  if (phrase) lines.push(`\u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase} \u0627\u0632 \u06F6`);
+  const sig = trendSignalOf(correct, "higher", TREND_EPS.count);
+  if (sig) signals.push(sig);
+  const levels = metricValues(ctx.metrics, "cb_level");
+  if (levels.length > 0) lines.push(`\u0633\u0637\u062D \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_LEVEL(levels[levels.length - 1])}`);
+  const detail = latestDetailOf(ctx.metrics, "cb_detail");
+  if (detail.length >= 2) {
+    hasDetail = true;
+    const rts = [];
+    let under = 0;
+    let over = 0;
+    let ok2 = 0;
+    for (const d of detail) {
+      const rt = numOrNull(d.rt);
+      if (rt !== null && rt > 0) rts.push(rt);
+      const u = numOrNull(d.u);
+      const a = numOrNull(d.a);
+      const isOk = d.ok === true;
+      if (isOk) ok2 += 1;
+      else if (u !== null && a !== null) {
+        if (a < u) under += 1;
+        else if (a > u) over += 1;
+      }
+    }
+    const acc = detail.length > 0 ? ok2 / detail.length : null;
+    if (acc !== null) lines.push(`\u062F\u0642\u062A \u062F\u0631\u0648\u0646\u200C\u0627\u062C\u0631\u0627\u06CC \u0622\u062E\u0631: ${U_RATE01(acc)}`);
+    if (under + over > 0) {
+      lines.push(`\u0627\u0644\u06AF\u0648\u06CC \u062E\u0637\u0627: ${U_COUNT(under)} \u06A9\u0645\u200C\u0634\u0645\u0627\u0631\u06CC \xB7 ${U_COUNT(over)} \u0628\u06CC\u0634\u200C\u0634\u0645\u0627\u0631\u06CC`);
+      signals.push({
+        kind: "info",
+        label_fa: under > over ? "\u0627\u0644\u06AF\u0648\u06CC \u06A9\u0645\u200C\u0634\u0645\u0627\u0631\u06CC" : "\u0627\u0644\u06AF\u0648\u06CC \u0628\u06CC\u0634\u200C\u0634\u0645\u0627\u0631\u06CC",
+        detail_fa: under > over ? "\u062F\u0631 \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u0646\u0627\u062F\u0631\u0633\u062A\u060C \u0634\u0645\u0631\u062F\u0647\u200C\u0634\u062F\u0647 \u0627\u0632 \u0648\u0627\u0642\u0639\u06CC \u06A9\u0645\u062A\u0631 \u0627\u0633\u062A" : "\u062F\u0631 \u067E\u0627\u0633\u062E\u200C\u0647\u0627\u06CC \u0646\u0627\u062F\u0631\u0633\u062A\u060C \u0634\u0645\u0631\u062F\u0647\u200C\u0634\u062F\u0647 \u0627\u0632 \u0648\u0627\u0642\u0639\u06CC \u0628\u06CC\u0634\u062A\u0631 \u0627\u0633\u062A"
+      });
+    }
+    const med = medianOf(rts);
+    if (med !== null) lines.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0634\u0645\u0627\u0631\u0634 \u0647\u0631 \u062F\u0648\u0631: ${U_MS(med)}`);
+    if (rts.length >= 4) {
+      const halves = splitTwo2(rts);
+      if (halves) {
+        const f = medianOf(halves.first);
+        const s = medianOf(halves.second);
+        if (f !== null && s !== null) {
+          const d = driftRtFa(f, s, U_MS);
+          if (d) {
+            lines.push(d.line_fa);
+            signals.push(d.signal);
+          }
+        }
+      }
+      const cv = cvOf(rts);
+      if (cv !== null && cv >= 0.6) {
+        signals.push({ kind: "watch", label_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u06CC\u0627\u062F", detail_fa: "\u0632\u0645\u0627\u0646 \u0634\u0645\u0627\u0631\u0634 \u0628\u06CC\u0646 \u062F\u0648\u0631\u0647\u0627 \u0646\u0627\u0647\u0645\u06AF\u0648\u0646 \u0627\u0633\u062A \u2014 CV \u0628\u0627\u0644\u0627\u06CC \u06F0\u066B\u06F6" });
+      }
+    }
+  }
+  return {
+    summary_fa: phrase ? `${base2(ctx)} \u2014 \u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase}` : base2(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: hasDetail
+  };
+}, "countingBoxesAnalyzer");
+var challenge10Analyzer = /* @__PURE__ */ __name((ctx) => {
+  const lines = [];
+  const signals = [];
+  const err = metricValues(ctx.metrics, "c10_error_ms");
+  const phrase = trendPhraseFa(err, U_MS);
+  if (phrase) lines.push(`\u062E\u0637\u0627\u06CC \u0632\u0645\u0627\u0646\u06CC ${phrase}`);
+  const sig = trendSignalOf(err, "lower", TREND_EPS.ms);
+  if (sig) signals.push(sig);
+  const stab = stabilitySignalOf(err);
+  if (stab) signals.push(stab);
+  const lastM = ctx.metrics[ctx.metrics.length - 1];
+  const result = lastM ? numOrNull(lastM.c10_result_ms) : null;
+  if (result !== null) {
+    const bias = result - 1e4;
+    const seconds = Math.round(Math.abs(bias) / 100) / 10;
+    if (bias < -300) {
+      lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u062A\u0648\u0642\u0641 ${faNum(seconds)} \u062B\u0627\u0646\u06CC\u0647 \u067E\u06CC\u0634 \u0627\u0632 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0648\u062F (\u0634\u062A\u0627\u0628)`);
+      signals.push({ kind: "info", label_fa: "\u062A\u0648\u0642\u0641 \u0634\u062A\u0627\u0628\u0627\u0646", detail_fa: "\u06A9\u0648\u062F\u06A9 \u067E\u06CC\u0634 \u0627\u0632 \u0647\u062F\u0641 \u0645\u062A\u0648\u0642\u0641 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u062E\u0637\u0627 \u0628\u0647 \u0633\u0645\u062A \u0632\u0648\u062F\u062A\u0631" });
+    } else if (bias > 300) {
+      lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u062A\u0648\u0642\u0641 ${faNum(seconds)} \u062B\u0627\u0646\u06CC\u0647 \u067E\u0633 \u0627\u0632 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0648\u062F (\u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A\u0646)`);
+      signals.push({ kind: "info", label_fa: "\u062A\u0648\u0642\u0641 \u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A\u0647", detail_fa: "\u06A9\u0648\u062F\u06A9 \u067E\u0633 \u0627\u0632 \u0647\u062F\u0641 \u0645\u062A\u0648\u0642\u0641 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u062E\u0637\u0627 \u0628\u0647 \u0633\u0645\u062A \u062F\u06CC\u0631\u062A\u0631" });
+    } else {
+      lines.push("\u0622\u062E\u0631\u06CC\u0646 \u062A\u0648\u0642\u0641 \u0646\u0632\u062F\u06CC\u06A9 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0648\u062F");
+      signals.push({ kind: "positive", label_fa: "\u062A\u0639\u0627\u062F\u0644 \u0632\u0645\u0627\u0646\u06CC", detail_fa: "\u062E\u0637\u0627\u06CC \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u06A9\u0645\u062A\u0631 \u0627\u0632 \u0633\u0647\u200C\u062F\u0647\u0645 \u062B\u0627\u0646\u06CC\u0647 \u0627\u0633\u062A" });
+    }
+  }
+  return {
+    summary_fa: phrase ? `${base2(ctx)} \u2014 \u062E\u0637\u0627\u06CC \u0632\u0645\u0627\u0646 ${phrase}` : base2(ctx),
+    lines_fa: lines,
+    signals,
+    has_detail: false
+  };
+}, "challenge10Analyzer");
+function splitTwo2(xs) {
+  if (xs.length < 4) return null;
+  const mid = Math.floor(xs.length / 2);
+  return { first: xs.slice(0, mid), second: xs.slice(mid) };
+}
+__name(splitTwo2, "splitTwo");
+function base2(ctx) {
+  const rows = ctx.rows.length;
+  const done = ctx.completed.length;
+  const abandoned = rows - done;
+  const parts = [`${faNum(rows)} \u0627\u062C\u0631\u0627`, `${faNum(done)} \u06A9\u0627\u0645\u0644`];
+  if (abandoned > 0) parts.push(`${faNum(abandoned)} \u0646\u0627\u062A\u0645\u0627\u0645`);
+  return parts.join(" \xB7 ");
+}
+__name(base2, "base");
+ANALYZERS["trail-fa"] = trailAnalyzer;
+ANALYZERS["pursuit-rotor-fa"] = pursuitRotorAnalyzer;
+ANALYZERS["train-of-thoughts-fa"] = trainOfThoughtsAnalyzer;
+ANALYZERS["counting-boxes-fa"] = countingBoxesAnalyzer;
+ANALYZERS["challenge-10-seconds-fa"] = challenge10Analyzer;
+
 // src/domain/games/progress.ts
-var PROGRESS_VERSION = "19.0.0";
+var PROGRESS_VERSION = "19.1.0";
 var DEFAULT_PROGRESS_WEEKS = 12;
 var MAX_PROGRESS_WEEKS = 26;
 var DAY_MS = 864e5;
@@ -24381,7 +25236,7 @@ function tsOf(iso) {
   return Number.isFinite(t) ? t : null;
 }
 __name(tsOf, "tsOf");
-function metricsObjectOf(row) {
+function metricsObjectOf2(row) {
   const raw2 = row.metrics_json;
   if (raw2 && typeof raw2 === "object") return raw2;
   if (typeof raw2 === "string" && raw2.trim() !== "") {
@@ -24393,7 +25248,7 @@ function metricsObjectOf(row) {
   }
   return {};
 }
-__name(metricsObjectOf, "metricsObjectOf");
+__name(metricsObjectOf2, "metricsObjectOf");
 function finiteOrNull(v) {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
@@ -24479,7 +25334,7 @@ function buildProgressReport(rows, opts = {}) {
     const series = [];
     const primaryValues = [];
     for (const r of list) {
-      const metrics = metricsObjectOf(r);
+      const metrics = metricsObjectOf2(r);
       series.push({
         at: r.created_at,
         duration_ms: finiteOrNull(r.duration_ms) ?? 0,
@@ -24517,7 +25372,8 @@ function buildProgressReport(rows, opts = {}) {
   if (totalAll === 0) {
     flags.push({ kind: "no_history", message_fa: PROGRESS_FLAG_MESSAGES_FA.no_history });
   }
-  return { weeks, totals, by_domain, games, flags, version: PROGRESS_VERSION };
+  const analysis = buildGameAnalyses(ordered);
+  return { weeks, totals, by_domain, games, flags, analysis, version: PROGRESS_VERSION };
 }
 __name(buildProgressReport, "buildProgressReport");
 
@@ -24719,7 +25575,15 @@ var METRIC_NORM = {
   pb_accuracy: { min: 0, max: 1, direction: "higher" },
   tr_wrong_taps: { min: 0, max: 30, direction: "lower" },
   pr_on_target_mean: { min: 0, max: 100, direction: "higher" },
-  score_raw: { min: 0, max: 1e3, direction: "higher" }
+  score_raw: { min: 0, max: 1e3, direction: "higher" },
+  /* موج «توسعهٔ موتور تحلیل» — پر کردن شکاف ۵ سنجه‌ای: تا این موج norm01 برای این کلیدها
+   * تهی برمی‌گشت و حکم ضعف باندی بی‌صدا حذف می‌شد (فقط روند خودِ کودک می‌ماند).
+   * بازه‌ها مرجع نسبی درون‌گروهی‌اند، نه معیار بالینی — هم‌قرارداد بقیهٔ جدول. */
+  tt_accuracy: { min: 0, max: 1, direction: "higher" },
+  bm_moves: { min: 8, max: 60, direction: "lower" },
+  fg_top_level: { min: 1, max: 9, direction: "higher" },
+  cb_correct: { min: 0, max: 6, direction: "higher" },
+  c10_error_ms: { min: 200, max: 1e4, direction: "lower" }
 };
 var WEAKNESS_THRESHOLD_01 = 0.5;
 var OWN_HISTORY_MIN_RUNS = 2;
@@ -24752,11 +25616,11 @@ var BAND_RECIPE = {
 var BAND_RECIPE_REASON_FA = "\u0628\u0631 \u067E\u0627\u06CC\u0647 \u0628\u0627\u0646\u062F \u0633\u0646\u06CC";
 var BAND_FALLBACK_REASON_FA = "\u0647\u0645\u200C\u0628\u0627\u0646\u062F \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC";
 var RECENCY_REASON_FA = "\u062F\u06CC\u0631\u0647\u0646\u06AF\u0627\u0645\u200C\u062A\u0631\u06CC\u0646 \u062D\u0648\u0632\u0647";
-var FA_DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
-function faNum(input2) {
-  return String(input2).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+var FA_DIGITS2 = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
+function faNum2(input2) {
+  return String(input2).replace(/\d/g, (d) => FA_DIGITS2[Number(d)]);
 }
-__name(faNum, "faNum");
+__name(faNum2, "faNum");
 function metricsOf(row) {
   const raw2 = row.metrics_json;
   if (raw2 && typeof raw2 === "object") return raw2;
@@ -24799,8 +25663,8 @@ function reasonOf(item) {
   if (item.focusTitle) return `\u0647\u062F\u0641 \u067E\u0631\u0648\u0646\u062F\u0647: ${item.focusTitle}`;
   if (item.weaknessRuns !== null && item.weaknessRuns > 0) {
     const title = GROUP_TITLES_FA[item.group] ?? item.group;
-    if (item.ownTrend) return `\u0646\u0633\u0628\u062A \u0628\u0647 \u0631\u0648\u0646\u062F \u062E\u0648\u062F\u0634\u060C ${title} \u0627\u0641\u062A \u0646\u0634\u0627\u0646 \u0645\u06CC\u200C\u062F\u0647\u062F \u2014 \u0628\u0631 \u067E\u0627\u06CC\u0647 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
-    return `\u0636\u0639\u0641 \u0646\u0633\u0628\u06CC \u062F\u0631 ${title} \u0628\u0631 \u067E\u0627\u06CC\u0647 ${faNum(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
+    if (item.ownTrend) return `\u0646\u0633\u0628\u062A \u0628\u0647 \u0631\u0648\u0646\u062F \u062E\u0648\u062F\u0634\u060C ${title} \u0627\u0641\u062A \u0646\u0634\u0627\u0646 \u0645\u06CC\u200C\u062F\u0647\u062F \u2014 \u0628\u0631 \u067E\u0627\u06CC\u0647 ${faNum2(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
+    return `\u0636\u0639\u0641 \u0646\u0633\u0628\u06CC \u062F\u0631 ${title} \u0628\u0631 \u067E\u0627\u06CC\u0647 ${faNum2(item.weaknessRuns)} \u0627\u062C\u0631\u0627`;
   }
   if (item.recency) return RECENCY_REASON_FA;
   return BAND_FALLBACK_REASON_FA;
@@ -27499,9 +28363,9 @@ function stageVisualFor(stageId) {
 __name(stageVisualFor, "stageVisualFor");
 function stageStimViewOf(stim, correctTouch, stageId) {
   const v = stageVisualFor(stageId);
-  const base = stim ?? {};
-  if (!v) return { ...base };
-  return { ...base, ...correctTouch ? v.go : v.nogo };
+  const base3 = stim ?? {};
+  if (!v) return { ...base3 };
+  return { ...base3, ...correctTouch ? v.go : v.nogo };
 }
 __name(stageStimViewOf, "stageStimViewOf");
 var CORSI_STAGE_MAX_SPAN2 = GAME_KINDS.corsi.levers.bank_caps;
@@ -28343,12 +29207,21 @@ function arcadeHtmlSection(rows) {
     const latest = latestRowOf(g.slug);
     return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(g.sessions)}</td><td>${esc3(g.done)}</td><td>${esc3(g.abandoned + g.idle)}</td><td>${esc3(lastRunFa(g.last_played_iso))}</td><td>${esc3(g.last_metric_fa || "\u2014")}</td><td>${esc3(arcadeBaselineFa(t))}</td><td>${esc3(t ? arcadeTrendFa(t) : "\u2014")}</td><td>${esc3(latest ? arcadeRowContextFa(latest) : "\u2014")}</td><td>${esc3(latest ? arcadeRowTimeGateFa(latest) : "\u2014")}</td></tr>`;
   }).join("");
+  const analysisBySlug = new Map(buildGameAnalyses(rows).map((a) => [a.slug, a]));
+  const analysisBody = summaries.map((g) => {
+    const a = analysisBySlug.get(g.slug);
+    const lines = (a?.lines_fa ?? []).filter((l) => typeof l === "string" && l !== "");
+    if (lines.length === 0) return "";
+    return `<p><strong>${esc3(g.name_fa)}</strong> \u2014 ${lines.slice(0, 4).map((l) => esc3(l)).join(" \xB7 ")}</p>`;
+  }).filter((p) => p !== "").join("");
+  const analysisSection = analysisBody !== "" ? `<h2>\u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC\u200C\u0628\u0647\u200C\u0628\u0627\u0632\u06CC</h2>${analysisBody}` : "";
   return `<h2>\u062E\u0644\u0627\u0635\u0647 \u062F\u0627\u0645\u0646\u0647\u200C\u0647\u0627 (\u067E\u0648\u0634\u0634 \u06AF\u0631\u0648\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646)</h2>
 <table><thead><tr><th>\u062F\u0627\u0645\u0646\u0647</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u062F\u0642\u06CC\u0642\u0647</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th></tr></thead>
 <tbody>${domainBody}</tbody></table>
 <h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0645\u0633\u062A\u0642\u0644</h2>
 <table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u062E\u0637 \u067E\u0627\u06CC\u0647 \u0641\u0631\u062F\u06CC</th><th>\u0631\u0648\u0646\u062F</th><th>\u0646\u0633\u062E\u0647 \u0648 \u0628\u0627\u0641\u062A</th><th>\u06AF\u06CC\u062A \u0632\u0645\u0627\u0646</th></tr></thead>
 <tbody>${body}</tbody></table>
+${analysisSection}
 <p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u067E\u0627\u06CC\u0647 \u0641\u0631\u062F\u06CC = \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644\u0650 \u062D\u0627\u0645\u0644 \u0633\u0646\u062C\u0647 \u0648 \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u062F\u0631\u0648\u0646 \u06CC\u06A9 \u0646\u0633\u062E\u0647 \u0633\u0646\u062C\u0647 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
 }
 __name(arcadeHtmlSection, "arcadeHtmlSection");
@@ -28699,10 +29572,10 @@ function metricDeltaOf(current, previous, higherIsBetter, epsilon) {
   return { change, direction };
 }
 __name(metricDeltaOf, "metricDeltaOf");
-function epsilonForUnit(unit, base) {
+function epsilonForUnit(unit, base3) {
   if (unit === "ms") return TREND_EPSILON_MS;
   if (unit === "score") return TREND_EPSILON_SCORE;
-  return base;
+  return base3;
 }
 __name(epsilonForUnit, "epsilonForUnit");
 function stageShiftOf(current, previous) {
@@ -29009,11 +29882,11 @@ function metricValueOf(aggregate, id) {
   return m && m.defined && m.value !== null ? m.value : null;
 }
 __name(metricValueOf, "metricValueOf");
-function meanOf(values) {
+function meanOf2(values) {
   if (values.length === 0) return null;
   return round22(values.reduce((a, b) => a + b, 0) / values.length);
 }
-__name(meanOf, "meanOf");
+__name(meanOf2, "meanOf");
 var SUPPLEMENT_METRICS = {
   gonogo: [
     { id: "accuracy_gonogo", title_fa: "\u062F\u0642\u062A \u06A9\u0644\u06CC \u06AF\u0648/\u0646\u0648\u06AF\u0648", unit: "percent", higher_is_better: true, formula: "accuracy" },
@@ -29064,7 +29937,7 @@ function mainScoreOf(kind, aggregate) {
     const parts = [];
     if (go !== null) parts.push(piecewiseScoreOf(go, A_GO_ANCHORS));
     if (nogo !== null) parts.push(piecewiseScoreOf(nogo, A_NOGO_ANCHORS));
-    return meanOf(parts);
+    return meanOf2(parts);
   }
   if (kind === "numline") {
     const acc = value("accuracy_numline");
@@ -29195,9 +30068,9 @@ function parseJson(raw2, fallback) {
   }
 }
 __name(parseJson, "parseJson");
-function mergedDose(base, override) {
+function mergedDose(base3, override) {
   const ov = override ?? {};
-  return { ...base, ...Object.fromEntries(Object.entries(ov).filter(([, v]) => v !== null && v !== void 0)) };
+  return { ...base3, ...Object.fromEntries(Object.entries(ov).filter(([, v]) => v !== null && v !== void 0)) };
 }
 __name(mergedDose, "mergedDose");
 function recBandOfAge(age) {
@@ -29712,8 +30585,8 @@ function createGamesService(deps) {
       throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u0645\u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A\u061B \u067E\u06CC\u0627\u0645 \u067E\u0627\u06CC\u0627\u0646 \u0622\u0631\u0627\u0645 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
     }
     await audit.log({ actorId: actor.staffId, action: "game_link_issue", resourceType: "game_link", resourceId: jti });
-    const base = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
-    return { jti, token, url: `${base}${LINK_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
+    const base3 = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
+    return { jti, token, url: `${base3}${LINK_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
   }
   __name(issueLinkForMission, "issueLinkForMission");
   async function issueLink(missionId, actor) {
@@ -29743,8 +30616,8 @@ function createGamesService(deps) {
       [jti, packageId, version2, await sha256Hex(token), actor.staffId, isoOf(expiresAt), isoOf(now())]
     );
     await audit.log({ actorId: actor.staffId, action: "game_preview_issue", resourceType: "game_preview", resourceId: jti });
-    const base = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
-    return { jti, token, url: `${base}${PREVIEW_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
+    const base3 = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
+    return { jti, token, url: `${base3}${PREVIEW_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
   }
   __name(issuePreview, "issuePreview");
   async function resolvePreview(token) {
@@ -31514,11 +32387,11 @@ function safeJsonEmbed(v) {
 __name(safeJsonEmbed, "safeJsonEmbed");
 
 // src/domain/games/page.ts
-var FA_DIGITS2 = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
-function faNum2(n) {
-  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS2[Number(d)]);
+var FA_DIGITS3 = "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
+function faNum3(n) {
+  return String(n).replace(/[0-9]/g, (d) => FA_DIGITS3[Number(d)]);
 }
-__name(faNum2, "faNum");
+__name(faNum3, "faNum");
 function esc2(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -31558,7 +32431,7 @@ function stageDotsHtml(index, total) {
     const cls = n < cur ? "play-dots__dot play-dots__dot--done" : n === cur ? "play-dots__dot play-dots__dot--cur" : "play-dots__dot play-dots__dot--todo";
     return `<span class="${cls}"></span>`;
   }).join("");
-  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647 ${faNum2(cur)} \u0627\u0632 ${faNum2(Math.trunc(total))}</span>`;
+  return `<div class="play-dots" aria-hidden="true">${dots}</div><span class="play-sr play-dots__sr">\u0645\u0631\u062D\u0644\u0647 ${faNum3(cur)} \u0627\u0632 ${faNum3(Math.trunc(total))}</span>`;
 }
 __name(stageDotsHtml, "stageDotsHtml");
 var MAP_STAR_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
@@ -31675,8 +32548,8 @@ function renderGamesPage(model, token) {
     const STAR_PATH_D = "M60 8 L74 46 L115 46 L81 71 L94 112 L60 87 L26 112 L39 71 L5 46 L46 46 Z";
     const isScan = (model.playGame ?? "") === "scan";
     const stageCard = r ? `<div class="stage-done play-endcard">
-      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647 ${faNum2(r.index)} \u2014 ${esc2(r.title_fa)}</div>
-      ${isScan ? "" : `<div class="stage-done__stars" role="img" aria-label="${faNum2(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum2(3)}">
+      <div class="stage-done__badge play-endcard__title">\u0645\u0631\u062D\u0644\u0647 ${faNum3(r.index)} \u2014 ${esc2(r.title_fa)}</div>
+      ${isScan ? "" : `<div class="stage-done__stars" role="img" aria-label="${faNum3(r.stars)} \u0633\u062A\u0627\u0631\u0647 \u0627\u0632 ${faNum3(3)}">
         ${[1, 2, 3].map((i) => `<svg class="star${i <= r.stars ? " star--lit" : ""}" viewBox="0 0 120 124" aria-hidden="true"><path d="${STAR_PATH_D}"/></svg>`).join("")}
       </div>`}
       <p class="muted${r.passed ? " play-endcard__note--ok" : ""}">${r.passed ? "\u0627\u06CC\u0646 \u0645\u0631\u062D\u0644\u0647 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u06A9\u0631\u062F\u06CC!" : "\u062A\u0645\u0631\u06CC\u0646 \u062E\u0648\u0628\u06CC \u0628\u0648\u062F\u061B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0647\u0634 \u0645\u06CC\u200C\u0631\u0633\u06CC\u0645."}</p>
@@ -31693,10 +32566,10 @@ function renderGamesPage(model, token) {
       <button id="btn-gate-solve" type="button">\u062A\u0623\u06CC\u06CC\u062F</button></div>`);
   }
   if (model.state === "parent_post") {
-    const conf = model.adherenceConfirmed ? faNum2(2) : faNum2(1);
+    const conf = model.adherenceConfirmed ? faNum3(2) : faNum3(1);
     const pp = model.parentPost;
-    const postHtml = pp ? `<p class="muted">\u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 ${faNum2(pp.sessions_week)} \u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC \u0622\u063A\u0627\u0632 \u0634\u062F\u0647 \u0627\u0633\u062A.</p>
-         <p class="muted">\u0627\u0645\u0631\u0648\u0632 ${faNum2(pp.attempts_today)} \u067E\u0627\u0633\u062E \u062B\u0628\u062A \u0634\u062F\u061B \u0647\u0645\u0647 \u0642\u062F\u0645\u200C\u0647\u0627\u06CC \u06A9\u0648\u062F\u06A9 \u0628\u0627 \u0647\u0645\u06CC\u0646 \u0644\u06CC\u0646\u06A9 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F.</p>
+    const postHtml = pp ? `<p class="muted">\u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 ${faNum3(pp.sessions_week)} \u062C\u0644\u0633\u0647 \u0628\u0627\u0632\u06CC \u0622\u063A\u0627\u0632 \u0634\u062F\u0647 \u0627\u0633\u062A.</p>
+         <p class="muted">\u0627\u0645\u0631\u0648\u0632 ${faNum3(pp.attempts_today)} \u067E\u0627\u0633\u062E \u062B\u0628\u062A \u0634\u062F\u061B \u0647\u0645\u0647 \u0642\u062F\u0645\u200C\u0647\u0627\u06CC \u06A9\u0648\u062F\u06A9 \u0628\u0627 \u0647\u0645\u06CC\u0646 \u0644\u06CC\u0646\u06A9 \u0627\u062F\u0627\u0645\u0647 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F.</p>
          <p class="muted">${esc2(pp.tomorrow_fa)}</p>` : `<p class="muted">\u062C\u0644\u0633\u0647 \u0627\u0645\u0631\u0648\u0632 \u062B\u0628\u062A \u0634\u062F\u061B \u0633\u067E\u0627\u0633 \u0627\u0632 \u0647\u0645\u0631\u0627\u0647\u06CC \u0634\u0645\u0627.</p>`;
     return page(model, token, `<div class="card">${head}
       ${postHtml}
@@ -31820,6 +32693,30 @@ var ArcadeResultMetricsSchema = external_exports.object({
     ok: external_exports.boolean(),
     rt: external_exports.number().int().min(0).max(6e5)
   })).max(6),
+  // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
+  srt_rounds: external_exports.array(external_exports.object({
+    median_ms: external_exports.number().int().min(80).max(3e3).nullable(),
+    fastest_ms: external_exports.number().int().min(20).max(3e3).nullable(),
+    count: external_exports.number().int().min(0).max(100),
+    omissions: external_exports.number().int().min(0).max(100)
+  })).max(4),
+  // سنجهٔ دور-به-دور نگهبان توجه: شمارنده‌های هر دور اصلی (حداکثر ۶) — الگوی مین‌های کلاینت
+  vg_rounds: external_exports.array(external_exports.object({
+    h: external_exports.number().int().min(0).max(300),
+    c: external_exports.number().int().min(0).max(300),
+    o: external_exports.number().int().min(0).max(300),
+    n: external_exports.number().int().min(0).max(200),
+    g: external_exports.number().int().min(0).max(300)
+  })).max(6),
+  // خانه-به-خانهٔ دو شولته: فاصلهٔ زمانی یافتن هر عدد + خطای بین دو یافتن (الگوی cb_detail)
+  st_detail: external_exports.array(external_exports.object({
+    rt: external_exports.number().int().min(0).max(6e5),
+    err: external_exports.number().int().min(0).max(20)
+  })).max(30),
+  rs_detail: external_exports.array(external_exports.object({
+    rt: external_exports.number().int().min(0).max(6e5),
+    err: external_exports.number().int().min(0).max(20)
+  })).max(45),
   c10_error_ms: external_exports.number().int().min(0).max(6e4),
   c10_result_ms: external_exports.number().int().min(0).max(18e4),
   c10_mode: external_exports.number().int().min(1).max(2),
@@ -31891,6 +32788,7 @@ var AlertnessCompletedMetricKeys = [
   "srt_omissions",
   "srt_trials",
   "srt_omission_rate",
+  "srt_rounds",
   "stars",
   "passed"
 ];
@@ -31935,11 +32833,12 @@ var VigilanceCompletedMetricKeys = [
   "vg_nogo",
   "vg_inhib_rate",
   "vg_omission_rate",
+  "vg_rounds",
   "stars",
   "passed"
 ];
-var SchulteTableCompletedMetricKeys = ["st_wrong_taps", "passed"];
-var RotatingSchulteCompletedMetricKeys = ["rs_wrong_taps", "passed"];
+var SchulteTableCompletedMetricKeys = ["st_wrong_taps", "st_detail", "passed"];
+var RotatingSchulteCompletedMetricKeys = ["rs_wrong_taps", "rs_detail", "passed"];
 var BabyAnimalCompletedMetricKeys = ["bm_moves", "bm_pairs", "bm_level", "passed"];
 var FrogMemoryCompletedMetricKeys = [
   "fg_top_level",

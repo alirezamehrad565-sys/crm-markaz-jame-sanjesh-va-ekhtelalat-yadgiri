@@ -294,7 +294,7 @@ export async function renderProgressPanel(box, childId, opts = {}) {
           ...flags.map(flagChipEl))]
       : []),
     el('div', { class: 'gmk-pr__games' },
-      ...gameCardsOf(report, titleOf)),
+      ...gameCardsOf(report, titleOf, analysisBySlugOf(report))),
     recSlotEl(rec, R, titleOf, id));
 }
 
@@ -304,7 +304,7 @@ function flagChipEl(flag) {
     icon(def.icon, 13), String(flag?.message_fa ?? ''));
 }
 
-function gameCardsOf(report, titleOf) {
+function gameCardsOf(report, titleOf, analysisBySlug) {
   const games = (Array.isArray(report?.games) ? report.games : []).filter((g) => (g?.runs ?? 0) > 0);
   return games
     .map((g, i) => ({ g, i }))
@@ -316,7 +316,26 @@ function gameCardsOf(report, titleOf) {
       if (bv) return 1;
       return a.i - b.i;
     })
-    .map(({ g }) => gameCardFa(g, titleOf));
+    .map(({ g }) => gameCardFa(g, titleOf, analysisBySlug?.get(g.slug) ?? null));
+}
+
+/* موج موتور تحلیل — جدول تحلیل بازی‌به‌بازی از کلید افزودهٔ report.analysis */
+function analysisBySlugOf(report) {
+  const list = Array.isArray(report?.analysis) ? report.analysis : [];
+  const map = new Map();
+  for (const a of list) {
+    if (a && typeof a.slug === 'string') map.set(a.slug, a);
+  }
+  return map;
+}
+
+/* بلوک تحلیل هر بازی — فقط توصیفی؛ خط‌ها از موتور تحلیل می‌آید و تفسیر با درمانگر است */
+function analysisBlockEl(analysis) {
+  const lines = Array.isArray(analysis?.lines_fa) ? analysis.lines_fa.filter((l) => typeof l === 'string' && l !== '') : [];
+  if (lines.length === 0) return null;
+  return el('div', { class: 'gmk-pr-game__analysis' },
+    el('p', { class: 'cell-sub gmk-pr-game__next' }, `تحلیل خودکار این تمرین (${fa(analysis.completed)} اجرای کامل):`),
+    ...lines.slice(0, 4).map((line) => el('p', { class: 'cell-sub' }, line)));
 }
 
 /* چیپ روند — طبق §۲.۴ سند طراحی از سه اجرای معتبر بیشتر اظهار می‌شود (دو اجرا یا کمتر → بدون چیپ؛
@@ -329,7 +348,7 @@ function nextStepFaOf(verdict) {
   return 'تمرین در همین سطح با پله آسان‌تر برای شروع';
 }
 
-function gameCardFa(game, titleOf) {
+function gameCardFa(game, titleOf, analysisOf) {
   const title = titleOf(game?.slug);
   const primary = game?.primary ?? null;
   const key = primary?.key ?? null;
@@ -350,6 +369,8 @@ function gameCardFa(game, titleOf) {
   const spark = sparkElOf(title, key, validRuns, verdict);
   if (spark) parts.push(spark);
   parts.push(runsTableOf(title, key, series));
+  const analysisEl = analysisBlockEl(analysisOf);
+  if (analysisEl) parts.push(analysisEl);
   parts.push(el('p', { class: 'cell-sub gmk-pr-game__next' }, `قدم بعدی: ${nextStepFaOf(verdict)}`));
   return el('article', { class: 'gmk-pr-game' }, ...parts);
 }

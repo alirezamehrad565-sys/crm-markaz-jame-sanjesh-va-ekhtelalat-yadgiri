@@ -68,6 +68,14 @@
     var correct = typeof data.correctTaps === "number" && isFinite(data.correctTaps)
       ? Math.max(0, Math.round(data.correctTaps))
       : CELL_TOTAL;
+    var detailIn = Array.isArray(data.detail) ? data.detail : [];
+    var detail = [];
+    for (var i = 0; i < detailIn.length && i < 30; i++) {
+      var d = detailIn[i] || {};
+      var rt = typeof d.rt === "number" && isFinite(d.rt) ? Math.max(0, Math.min(600000, Math.round(d.rt))) : 0;
+      var err = typeof d.err === "number" && isFinite(d.err) ? Math.max(0, Math.min(20, Math.round(d.err))) : 0;
+      detail.push({ rt: rt, err: err });
+    }
     return {
       schema_version: 1,
       game_slug: "schulte-table-fa",
@@ -77,6 +85,7 @@
       age_years: normalizeAge(data.ageYears),
       metrics: {
         st_wrong_taps: wrong,
+        st_detail: detail,
         passed: 1
       }
     };
@@ -154,7 +163,11 @@
     expected: 1,
     correctTaps: 0,
     wrong: 0,
-    locked: true
+    locked: true,
+    startedAt: 0,
+    lastAcceptAt: null,
+    wrongSinceLast: 0,
+    detail: []
   };
 
   function updateHud() {
@@ -210,11 +223,20 @@
       return;
     }
     session.wrong += 1;
+    session.wrongSinceLast += 1;
     updateHud();
     flashCell(cell, "err", ERR_FLASH_MS);
   }
 
   function acceptCell(cell) {
+    var now = performance.now();
+    var rt = Math.round(now - (session.lastAcceptAt === null ? session.startedAt : session.lastAcceptAt));
+    session.detail.push({
+      rt: Math.max(0, Math.min(600000, rt)),
+      err: Math.max(0, Math.min(20, session.wrongSinceLast))
+    });
+    session.wrongSinceLast = 0;
+    session.lastAcceptAt = now;
     session.correctTaps += 1;
     session.expected += 1;
     updateHud();
@@ -232,6 +254,10 @@
     session.correctTaps = 0;
     session.wrong = 0;
     session.locked = false;
+    session.startedAt = performance.now();
+    session.lastAcceptAt = null;
+    session.wrongSinceLast = 0;
+    session.detail = [];
     renderBoard();
     updateHud();
   }
@@ -253,6 +279,7 @@
     session.locked = true;
     window.ArcadeBridge && window.ArcadeBridge.report(SchulteTableCore.buildPayload({
       wrongTaps: session.wrong,
+      detail: session.detail,
       ageYears: CHILD_AGE
     }));
     els.finishErrors.textContent = "خطاها: " + faNum(session.wrong);

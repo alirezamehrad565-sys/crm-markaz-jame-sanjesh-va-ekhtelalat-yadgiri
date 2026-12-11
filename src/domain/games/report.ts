@@ -4,6 +4,7 @@ import { STAGE_RULES_VERSION } from './stages';
 import { TERM_FA, metricUnitFa } from './glossary';
 import { jalaliLabel, tehranYmdOf } from '@core/shared';
 import { SLUG_GROUP, LIVE_GROUP_ORDER, LEGACY_GROUP } from './progress';
+import { buildGameAnalyses } from './analysis/index';
 import { GROUP_TITLES_FA } from './recommender';
 import { calibrationCsvLines } from './report-calibration';
 
@@ -650,11 +651,26 @@ export function arcadeHtmlSection(rows: ArcadeResultRow[]): string {
       `<td>${esc(arcadeBaselineFa(t))}</td><td>${esc(t ? arcadeTrendFa(t) : '—')}</td>` +
       `<td>${esc(latest ? arcadeRowContextFa(latest) : '—')}</td><td>${esc(latest ? arcadeRowTimeGateFa(latest) : '—')}</td></tr>`;
   }).join('');
+  /* موج موتور تحلیل — تحلیل بازی‌به‌بازی زیر جدول؛ خط‌ها توصیفی‌اند و تفسیر با درمانگر است */
+  const analysisBySlug = new Map(buildGameAnalyses(rows).map((a) => [a.slug, a]));
+  const analysisBody = summaries
+    .map((g) => {
+      const a = analysisBySlug.get(g.slug);
+      const lines = (a?.lines_fa ?? []).filter((l) => typeof l === 'string' && l !== '');
+      if (lines.length === 0) return '';
+      return `<p><strong>${esc(g.name_fa)}</strong> — ${lines.slice(0, 4).map((l) => esc(l)).join(' · ')}</p>`;
+    })
+    .filter((p) => p !== '')
+    .join('');
+  const analysisSection = analysisBody !== ''
+    ? `<h2>تحلیل بازی‌به‌بازی</h2>${analysisBody}`
+    : '';
   return `<h2>خلاصه دامنه‌ها (پوشش گروه‌های تمرین)</h2>
 <table><thead><tr><th>دامنه</th><th>جلسات</th><th>دقیقه</th><th>آخرین اجرا</th></tr></thead>
 <tbody>${domainBody}</tbody></table>
 <h2>تمرین‌های مستقل</h2>
 <table><thead><tr><th>تمرین</th><th>جلسات</th><th>کامل</th><th>ناتمام</th><th>آخرین اجرا</th><th>آخرین سنجه</th><th>خط پایه فردی</th><th>روند</th><th>نسخه و بافت</th><th>گیت زمان</th></tr></thead>
 <tbody>${body}</tbody></table>
+${analysisSection}
 <p class="muted">فقط داده و آمار توصیفی؛ پایه فردی = نخستین اجرای کاملِ حامل سنجه و روند با دست‌کم دو اجرای کامل درون یک نسخه سنجه ساخته می‌شود — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.</p>`;
 }
