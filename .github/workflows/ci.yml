@@ -8,14 +8,15 @@ on:
 # هر push به main از راه Deploy (cf-deploy.yml) یک‌بار گیت می‌گیرد (workflow_call)؛ قبلاً همان گیت‌ها
 # دوبار کامل اجرا می‌شدند (یک‌بار این‌جا، یک‌بار داخل Deploy) و دیپلوی را دوبرابر طول می‌کشیدند.
 # vitest هم به دو شارد شکسته شد تا دیوار زمانی گیت ≈ نیمی از آزمون کامل باشد.
+# اکشن‌ها با SHA پین شدند — هم‌سان با cf-deploy / docker-publish / desktop-build (تگ متحرک @v4 قفل supply-chain را می‌شکند).
 jobs:
   core:
     name: هسته — تایپ + آزمون کامل (شارد ۱ از ۲)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
@@ -27,8 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
@@ -39,8 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
@@ -52,8 +53,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm

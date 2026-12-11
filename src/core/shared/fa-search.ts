@@ -9,6 +9,7 @@ export function toLatinDigits(value: string): string {
 export function faNormalize(value: string): string {
   return toLatinDigits(String(value ?? ''))
     .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/\u06C0/g, 'ه')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
     .replace(/[أإآ]/g, 'ا')
@@ -40,6 +41,7 @@ export function faHaystackExpr(sqlColumn: string): string {
     ['إ', 'ا'],
     ['آ', 'ا'],
     ['ة', 'ه'],
+    ['\u06C0', 'ه'],
     ['\u200c', ''],
     ...Array.from('۰۱۲۳۴۵۶۷۸۹', (ch, i) => [ch, String(i)] as [string, string]),
     ...Array.from('٠١٢٣٤٥٦٧٨٩', (ch, i) => [ch, String(i)] as [string, string])

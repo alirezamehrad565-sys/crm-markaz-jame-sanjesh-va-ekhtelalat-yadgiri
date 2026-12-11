@@ -828,7 +828,11 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
 
   const table = dataTable({
     columns: [
-      { label: 'مأموریت', render: (s) => el('b', {}, s.mission_title || s.mission_ref || '—') },
+      { label: 'مأموریت', render: (s) => el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
+          el('b', {}, s.mission_title || s.mission_ref || '—'),
+          (Array.isArray(s.computed?.metrics) ? s.computed.metrics : []).some((m) => m && m.injected === false)
+            ? el('span', { class: 'badge badge--warning', title: 'این سنجه در مسیر درمانی ثبت نشده است' }, 'سنجه ثبت نشد')
+            : null) },
       { label: 'تاریخ', render: (s) => el('span', { class: 'cell-sub' }, s.started_at ? formatJalaliDateTime(s.started_at) : '—') },
       { label: 'حالت', render: (s) => PURPOSE_LABEL[s.purpose] ?? s.purpose ?? '—' },
       { label: 'اعتبار', render: (s) => {

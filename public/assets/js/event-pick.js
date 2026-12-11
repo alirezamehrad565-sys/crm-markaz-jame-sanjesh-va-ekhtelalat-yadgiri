@@ -1,35 +1,11 @@
 import { api } from './api.js';
-import { el, icon, toast, openModal, emptyState, skeletonState } from './ui.js';
+import { el, icon, openModal, emptyState, skeletonState } from './ui.js';
 import { fa } from './format.js';
 import { typeIconNode } from './case-event-icons.js';
-
-const ITEM_TEXT_MAX = 500;
 
 const CATEGORY_LABELS = { session: 'جلسه', checklist: 'چک‌لیست', note: 'یادداشت' };
 const AUDIENCE_LABELS = { family: 'خانواده', teacher: 'معلم کلاس', both: 'خانواده و معلم' };
 const CATEGORY_KEYS = ['session', 'checklist', 'note'];
-
-export function appendEventToTextarea(ta, title) {
-  if (!ta || !title) return;
-  const prev = ta.value.trim();
-  const sep = !prev ? '' : /[؛;،,.]\s*$/.test(prev) ? ' ' : '؛ ';
-  let next = `${prev}${sep}${title}`;
-  if (next.length > ITEM_TEXT_MAX) {
-    next = `${next.slice(0, ITEM_TEXT_MAX - 1)}…`;
-    toast('متن آیتم به سقف ۵۰۰ نویسه رسید — انتهای آن کوتاه شد', 'warning');
-  }
-  ta.value = next;
-  ta.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-export function eventPickButton({ onPick }) {
-  return el('button', {
-    class: 'btn btn--ghost btn--sm expick-open',
-    type: 'button',
-    title: 'افزودن فرم/پرسش‌نامه از رویدادساز',
-    onclick: () => openEventPicker({ onPick })
-  }, icon('puzzle', 13), 'افزودن رویداد');
-}
 
 export function openEventPicker({ onPick } = {}) {
   const state = { q: '', cat: 'all' };

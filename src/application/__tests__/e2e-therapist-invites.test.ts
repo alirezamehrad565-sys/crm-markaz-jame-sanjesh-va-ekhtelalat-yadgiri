@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { createTestApp, asRole, Api } from '../../test/harness';
+import { createTestApp, asRole, Api, createStudent } from '../../test/harness';
 
 
 function dataOf<T>(res: { body: unknown }): T {
@@ -7,7 +7,6 @@ function dataOf<T>(res: { body: unknown }): T {
 }
 
 const SCHOOL_ID = '10000000-0000-0000-0000-000000000001';
-const STUDENT_ID = '20000000-0000-0000-0000-000000000001';
 
 describe('دسترسی درمانگر — لینک دعوت خانواده و معلم', () => {
   let A: ReturnType<typeof createTestApp>;
@@ -25,7 +24,8 @@ describe('دسترسی درمانگر — لینک دعوت خانواده و م
   });
 
   it('درمانگر برای خانواده دانش‌آموز لینک اتصال می‌سازد (کد ۶ نویسه‌ای)', async () => {
-    const res = await therapist.post('/api/notifications/links', { student_id: STUDENT_ID });
+    const s = await createStudent(therapist);
+    const res = await therapist.post('/api/notifications/links', { student_id: s.id });
     expect(res.status).toBe(201);
     const link = dataOf<{ id: string; code: string; deepLink: string | null }>(res);
     expect(link.code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);

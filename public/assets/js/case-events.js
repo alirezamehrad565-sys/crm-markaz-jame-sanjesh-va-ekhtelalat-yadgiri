@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { fa, tehranTodayYmd, formatJalaliDateTime, formatJalaliNumeric } from './format.js';
-import { el, icon, openModal, formModal, confirmModal, toast, toastError, statusBadge, scienceNote } from './ui.js';
+import { el, icon, openModal, formModal, confirmModal, toast, toastError, statusBadge, scienceNote, copyText } from './ui.js';
 import { TOOL_GUIDES } from './clinical-content.js';
 import { jalaliDateInput } from './jalali-picker.js';
 import { session } from './api.js';
@@ -941,12 +941,7 @@ export async function openChecklistSendModal({ student, typeId = null, onSent })
 function openTeacherLinkResult({ link, teacherName, student }) {
   const copyBtn = el('button', { class: 'btn btn--soft btn--sm' }, icon('copy', 15), 'کپی لینک');
   copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      toast('لینک فرم کپی شد — برای معلم بفرستید', 'success');
-    } catch {
-      toast('کپی خودکار ممکن نشد — لینک را دستی انتخاب کنید', 'warning');
-    }
+    await copyText(link, 'لینک فرم کپی شد — برای معلم بفرستید', 'کپی خودکار ممکن نشد — لینک را دستی انتخاب کنید');
   });
   openModal({
     title: `لینک فرم معلم — ${teacherName}`,
@@ -1180,10 +1175,7 @@ export async function openChecklistBatchSendModal({ student, types, onDone }) {
         ? el('button', {
             class: 'btn btn--soft btn--sm',
             onclick: async () => {
-              try {
-                await navigator.clipboard.writeText(r.link);
-                toast('لینک کپی شد', 'success');
-              } catch { toast('کپی نشد — لینک را دستی بردارید', 'warning'); }
+              await copyText(r.link, 'لینک کپی شد', 'کپی نشد — لینک را دستی بردارید');
             }
           }, 'کپی لینک')
         : null

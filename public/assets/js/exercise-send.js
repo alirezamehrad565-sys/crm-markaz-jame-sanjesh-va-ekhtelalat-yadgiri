@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { el, icon, toast, toastError, confirmModal, formModal, openModal, statusBadge, emptyState, loadingState, errorState } from './ui.js';
-import { fa, formatJalaliNumeric, safeExternalHref } from './format.js';
+import { fa, faNormalize, formatJalaliNumeric, safeExternalHref } from './format.js';
 import { session } from './api.js';
 
 function isStaff() {
@@ -66,7 +66,7 @@ export async function openExerciseSendModal({ student, onSent, preset } = {}) {
   function matchQ(title) {
     const q = search.value.trim();
     if (!q) return true;
-    return title.includes(q);
+    return faNormalize(String(title ?? '')).includes(faNormalize(q));
   }
 
   function drawList() {

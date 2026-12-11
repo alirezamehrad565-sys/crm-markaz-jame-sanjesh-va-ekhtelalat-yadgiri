@@ -16,6 +16,19 @@ describe('faNormalize', () => {
     expect(faNormalize('فاطمة')).toBe('فاطمه');
   });
 
+  it('همزهٔ پیش‌ساخته U+06C0 → ه و خروجی هرگز U+06C0 ندارد', () => {
+    expect(faNormalize('\u06a9\u0627\u0641\u06c0')).toBe('کافه');
+    expect(faNormalize('\u06c0')).toBe('ه');
+    expect(faNormalize('\u0647\u06c0')).not.toContain('\u06c0');
+    expect(faNormalize('كاف\u06c0')).toBe('کافه');
+  });
+
+  it('جست‌وجوی «ه» و «هٔ» (دو شکل همزه) یکسان نرمال می‌شود', () => {
+    expect(faNormalize('\u0647\u0654')).toBe(faNormalize('\u06c0'));
+    expect(faNormalize('\u06a9\u0627\u0641\u0647\u0654')).toBe(faNormalize('\u06a9\u0627\u0641\u06c0'));
+    expect(sanitizeFaQuery('\u06a9\u0627\u0641\u06c0')).toBe('کافه');
+  });
+
   it('نیم‌فاصله حذف می‌شود و فاصله‌ها فشرده می‌شوند', () => {
     expect(faNormalize('می‌رنا')).toBe('میرنا');
     expect(faNormalize('علی    رضایی')).toBe('علی رضایی');
@@ -64,6 +77,7 @@ describe('likePattern / faHaystackExpr', () => {
     expect(expr).toContain("'إ'");
     expect(expr).toContain("'آ'");
     expect(expr).toContain("'ة'");
+    expect(expr).toContain("'\u06C0', 'ه'");
     expect(expr).toContain('\u200c');
     expect(expr).toContain("'۰', '0'");
     expect(expr).toContain("'۴', '4'");

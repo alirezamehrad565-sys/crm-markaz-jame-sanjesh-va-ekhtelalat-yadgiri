@@ -7,6 +7,8 @@ import type { CaseEventsService, CaseEventTypeInput } from './types';
 import { renderFillFormPage, familySectionsOf } from './public-form';
 import { renderPreviewPage, renderPreviewErrorPage } from './preview-form';
 import { PUBLIC_PAGE_CSP } from '@core/shared/csp';
+import { createDb } from '@core/db';
+import { assertStudentScope } from '@core/shared/student-scope';
 import { batteryCategoryOf } from '@domain/clinical-engine/instruments';
 
 export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsService): void {
@@ -45,12 +47,14 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ ok: true }, 200);
   });
 
-  app.get('/api/students/:id/case-events/suggest', async (c) => {
+  app.get('/api/students/:id/case-events/suggest', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param('id'));
     const items = await service.suggestTypesForStudent(c.req.param('id'));
     return c.json({ data: items }, 200);
   });
 
-  app.get('/api/case-events/pending', async (c) => {
+  app.get('/api/case-events/pending', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const items = await service.listPendingChecklists();
     return c.json({ data: items }, 200);
   });
@@ -101,14 +105,16 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ data: result }, 200);
   });
 
-  app.get('/api/students/:id/case-events', async (c) => {
+  app.get('/api/students/:id/case-events', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param('id'));
     const items = await service.listEventsByStudent(c.req.param('id'), {
       limit: c.req.query('limit') ? Number(c.req.query('limit')) : undefined
     });
     return c.json({ data: items }, 200);
   });
 
-  app.get('/api/case-events/by-appointments', async (c) => {
+  app.get('/api/case-events/by-appointments', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const ids = (c.req.query('ids') ?? '').split(',').map((x) => x.trim()).filter(Boolean);
     const map = await service.listEventsByAppointments(ids);
     const out: Record<string, unknown[]> = {};
@@ -116,9 +122,11 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
     return c.json({ data: out }, 200);
   });
 
-  app.get('/api/case-events/:id', async (c) => {
+  app.get('/api/case-events/:id', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
     const item = await service.getEventById(c.req.param('id'));
     if (!item) return c.json({ error: { code: 'NOT_FOUND', message: 'رویداد یافت نشد' } }, 404);
+    await assertStudentScope(createDb(c.env.DB), actor, item.studentId);
     return c.json({ data: item }, 200);
   });
 

@@ -1,6 +1,8 @@
 import type { AppHono, TagCategory } from '@core/shared';
 import { NewTagSchema, ReplaceStudentTagsSchema } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
+import { createDb } from '@core/db';
+import { assertStudentScope } from '@core/shared/student-scope';
 import type { TagService } from './types';
 
 export function registerRoutes(app: AppHono, service: TagService): void {
@@ -35,8 +37,9 @@ export function registerRoutes(app: AppHono, service: TagService): void {
     return c.json({ data: items }, 200);
   });
 
-  app.put('/api/students/:id/tags', async (c) => {
+  app.put('/api/students/:id/tags', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param('id'));
     const body = ReplaceStudentTagsSchema.parse(await c.req.json<unknown>());
     const items = await service.replaceForStudent(c.req.param('id'), body.tag_ids, actor);
     return c.json({ data: items }, 200);

@@ -32,8 +32,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ci-gates:
+    name: CI gates (تایپ، آزمون، بازی‌ها، استاتیک)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   publish:
     name: Build & Push to GHCR
+    needs: ci-gates
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

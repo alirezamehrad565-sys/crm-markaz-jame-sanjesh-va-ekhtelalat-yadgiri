@@ -73,15 +73,16 @@ describe('فاز ۶ — تایم‌لاین دانش‌آموز', () => {
     expect(body.data.find((e) => e.kind === 'student_created')).toBeTruthy();
   });
 
-  it('خواندن آزاد برای همه نقش‌های داخلی', async () => {
+  it('خواندن با اسکوپ: منشی آزاد؛ درمانگرِ بی‌مالکیت ۴۰۳', async () => {
     expect((await sec.get(URL(studentId))).status).toBe(200);
-    expect((await ali.get(URL(studentId))).status).toBe(200);
+    expect((await ali.get(URL(studentId))).status).toBe(403);
   });
 
   it('نوبت → رویداد appointment در start_at؛ جابه‌جایی → appointment_moved با از/به', async () => {
     const apptRes = await mgr.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(2880), 45, [studentId]));
     expect(apptRes.status).toBe(201);
     const appt = (apptRes.body as { data: { id: string; startAt: string } }).data;
+    expect((await ali.get(URL(studentId))).status).toBe(200); // دسترسی نوبت‌محور درمانگرِ ثبت‌کننده
 
     const body = bodyOf(await mgr.get(URL(studentId, 'kinds=appointment')));
     const ev = body.data.find((e) => e.ref?.id === appt.id);

@@ -27,7 +27,7 @@ describe('حلقه چیپ هسته خواندن — مسیر اختصاصی دو
     therapist = await asRole(A, 'therapist');
     secretary = await asRole(A, 'secretary');
     manager = await asRole(A, 'manager');
-    const s = await createStudent(manager, { first_name: 'آوا', last_name: 'خوانا' });
+    const s = await createStudent(therapist, { first_name: 'آوا', last_name: 'خوانا' });
     studentId = s.id;
   });
 

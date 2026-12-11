@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError } from '@core/errors';
 import type { AuthContext, Appointment, Todo } from '@core/shared';
+import { assertStudentScope } from '@core/shared/student-scope';
 import { addDaysYmd, faDigits, jalaliFullLabel, tehranRange, tehranTimeLabel, tehranTodayYmd, tehranYmdOf } from '@core/shared';
 import { renderTemplate, rowToPrefs, selectPrefsMany, selectStaffChats, selectClassChats } from '@core/notify';
 import type { PrefsRow, SendResult } from '@core/notify';
@@ -17,6 +18,7 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
     async sendReportToStudentTeacher(studentId: string, text: string, actor: AuthContext): Promise<{ enqueued: number; className: string | null }> {
       const student = await students.getStudentById(studentId);
       if (!student) throw new NotFoundError('دانش‌آموز');
+      await assertStudentScope(db, actor, studentId);
       if (!student.classId) throw new ConflictError('این دانش‌آموز کلاسی ندارد — اول در پروفایل، کلاس مدرسه را انتخاب کنید');
 
       const cls = await db.queryOne<{ name: string }>(`SELECT name FROM classes WHERE id = ?`, [student.classId]);
@@ -60,6 +62,7 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
     async sendReportToStudentFamily(studentId: string, text: string, actor: AuthContext): Promise<{ enqueued: number }> {
       const student = await students.getStudentById(studentId);
       if (!student) throw new NotFoundError('دانش‌آموز');
+      await assertStudentScope(db, actor, studentId);
 
       const linkRows = await db.query<{ chat_id: string }>(
         `SELECT DISTINCT chat_id FROM bot_links
@@ -401,7 +404,7 @@ export function createNotificationSendersSection(ctx: NotifyCtx): Pick<NotifyApp
             senderName: input.gradedByName ?? undefined,
             clinicName
           },
-          dedupKey: `hw-graded:${input.studentId}:${input.exerciseTitle}:${chatId}`
+          dedupKey: `hw-graded:${input.studentId}:${input.exerciseTitle}:${tehranTodayYmd()}:${chatId}`
         });
         if (!outcome.duplicate) enqueued += 1;
       }

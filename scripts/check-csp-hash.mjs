@@ -11,22 +11,11 @@ const HEADERS = join(ROOT, 'public', '_headers');
 const html = readFileSync(INDEX, 'utf8');
 const headersText = readFileSync(HEADERS, 'utf8');
 
-const cspLine = headersText
-  .split('\n')
-  .map((l) => l.trim())
-  .find((l) => l.startsWith('Content-Security-Policy:'));
-if (!cspLine) {
-  console.error('✗ Content-Security-Policy در public/_headers پیدا نشد.');
-  process.exit(1);
-}
-const pinned = [...cspLine.matchAll(/'sha256-([^']+)'/g)].map((m) => m[1]);
-
 const inlineHashes = [];
 const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
 let m;
 while ((m = re.exec(html)) !== null) {
-  const hash = createHash('sha256').update(m[1]).digest('base64');
-  inlineHashes.push(hash);
+  inlineHashes.push(createHash('sha256').update(m[1]).digest('base64'));
 }
 
 if (inlineHashes.length === 0) {
@@ -34,22 +23,44 @@ if (inlineHashes.length === 0) {
   process.exit(1);
 }
 
-let failed = false;
-for (const h of inlineHashes) {
-  if (!pinned.includes(h)) {
-    console.error(`✗ بلاک inline در index.html هشِ 'sha256-${h}' است ولی در _headers نیست.`);
-    failed = true;
+const lines = headersText.split('\n');
+const rules = [];
+let selector = null;
+for (const raw of lines) {
+  const line = raw.trim();
+  if (line === '' || line.startsWith('#')) continue;
+  if (line.startsWith('Content-Security-Policy:')) {
+    if (line.includes("'sha256-")) rules.push({ selector: selector ?? '(بدون انتخابگر)', line });
+  } else {
+    if (/^\s/.test(raw)) continue;
+    selector = line;
   }
 }
-for (const p of pinned) {
-  if (!inlineHashes.includes(p)) {
-    console.error(`✗ هش 'sha256-${p}' در _headers هست ولی هیچ بلاک inline هم‌هش در index.html نیست (هش کهنه).`);
-    failed = true;
+
+if (rules.length === 0) {
+  console.error('✗ هیچ خط Content-Security-Policy پین‌دار (sha256) در public/_headers پیدا نشد.');
+  process.exit(1);
+}
+
+let failed = false;
+for (const rule of rules) {
+  const pinned = [...rule.line.matchAll(/'sha256-([^']+)'/g)].map((x) => x[1]);
+  for (const h of inlineHashes) {
+    if (!pinned.includes(h)) {
+      console.error(`✗ [${rule.selector}] بلاک inline در index.html هشِ 'sha256-${h}' است ولی در _headers نیست.`);
+      failed = true;
+    }
+  }
+  for (const p of pinned) {
+    if (!inlineHashes.includes(p)) {
+      console.error(`✗ [${rule.selector}] هش 'sha256-${p}' در _headers هست ولی هیچ بلاک inline هم‌هش در index.html نیست (هش کهنه).`);
+      failed = true;
+    }
   }
 }
 
 if (failed) {
-  console.error('   رفع: هش CSP را با «sha256 الگوریتم روی متنِ دقیق بلاک» دوباره محاسبه و در _headers ثبت کنید.');
+  console.error('   رفع: هش CSP را با «sha256 الگوریتم روی متنِ دقیق بلاک» دوباره محاسبه و در _headers ثبت کنید (یا scripts/fix-csp-hash.mjs را اجرا کنید).');
   process.exit(1);
 }
-console.log(`✓ گیت هش CSP سبز شد — ${inlineHashes.length} بلاک inline ↔ ${pinned.length} هش ثبت‌شده، کامل و بی‌هشِ کهنه.`);
+console.log(`✓ گیت هش CSP سبز شد — ${rules.length} خط CSP پین‌دار ↔ ${inlineHashes.length} بلاک inline، کامل و بی‌هشِ کهنه.`);

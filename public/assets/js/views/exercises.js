@@ -120,10 +120,6 @@ function ownerChip(createdBy) {
   );
 }
 
-function privateBadge() {
-  return el('span', { class: 'badge badge--warning' }, 'خصوصی');
-}
-
 function coCreatorChip(coId) {
   const name = coId ? staffNames.get(coId) : null;
   if (!name) return null;
@@ -1000,8 +996,7 @@ export function renderExercises(container) {
           ownerChip(ex.createdBy),
           coCreatorChip(ex.coCreatedBy),
           formatBadge(ex.format),
-          publishedBadge(ex.published),
-          ex.visibility === 'private' ? privateBadge() : null)
+          publishedBadge(ex.published))
       ),
       whyRow,
       ex.description ? el('p', { class: 'exb-card__desc', title: ex.description }, shortDescOf(ex.description)) : null,
@@ -1362,21 +1357,8 @@ export function renderExercises(container) {
           el('option', { value: '0', selected: !ex.published ? 'selected' : undefined }, 'پیش‌نویس — فقط پنل')
         )
       : null;
-    const visSel = el(
-      'select',
-      { class: 'select', 'aria-label': 'دید کارت' },
-      el('option', { value: 'public', selected: isEdit ? (ex.visibility !== 'private' ? 'selected' : undefined) : 'selected' }, 'عمومی — همه همکاران'),
-      el('option', { value: 'private', selected: isEdit && ex.visibility === 'private' ? 'selected' : undefined }, 'خصوصی — فقط من و مدیر')
-    );
     const myStaffId = session.user?.staffId ?? '';
     const activeStaff = staffList.filter((s) => s.active === undefined || s.active === 1 || s.active === true);
-    const ownerSel = activeStaff.length > 0
-      ? el(
-          'select',
-          { class: 'select' },
-          ...activeStaff.map((s) => el('option', { value: s.id, selected: s.id === myStaffId ? 'selected' : undefined }, s.fullName))
-        )
-      : el('select', { class: 'select' }, el('option', { value: myStaffId, selected: 'selected' }, session.user?.displayName ?? '—'));
     let coOptions = activeStaff.filter((s) => s.id && s.id !== (isEdit ? ex.createdBy : myStaffId));
     if (isEdit && ex.coCreatedBy && !coOptions.some((s) => s.id === ex.coCreatedBy)) {
       const known = staffList.find((s) => s.id === ex.coCreatedBy);
@@ -1388,7 +1370,6 @@ export function renderExercises(container) {
       el('option', { value: '', selected: isEdit && !ex.coCreatedBy }, '— بدون هم‌ساز (امتیاز کامل)'),
       ...coOptions.map((s) => el('option', { value: s.id, selected: isEdit && s.id === ex.coCreatedBy }, s.fullName))
     );
-    const canOwn = isEdit && (ex.createdBy === session.user?.staffId || session.user?.role === 'manager');
     const isManager = session.user?.role === 'manager';
     let closeEdit = null;
     let reassignToggle = null;
@@ -1534,7 +1515,6 @@ export function renderExercises(container) {
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'عنوان کارت', el('span', { class: 'req' }, ' *')), title),
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'نوع کارت (در طرح درمان)'), fmt),
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'انتشار'), pub),
-            canOwn ? el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دید'), visSel) : null,
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازنده دوم)'), coSel,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } },
                 'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین سازنده اصلی و او نصف می‌شود')),
@@ -1549,12 +1529,8 @@ export function renderExercises(container) {
             el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'عنوان کارت', el('span', { class: 'req' }, ' *')), title,
               el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'عنوان تمرین را کوتاه و مشخص بنویس — اگر خالی بماند، از نام اولین فایل پر می‌شود')),
             el('div', { class: 'field span-2' }, el('label', { class: 'field__label' }, 'نوع کارت (در طرح درمان)'), fmtChips),
-            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'سازنده کارت — امتیاز به نام او'), ownerSel,
-              el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'روی دستگاه مشترک، نام واقعی سازنده را انتخاب کنید')),
             el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'هم‌ساز کارت (سازنده دوم)'), coSel,
-              el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین دو نفر نصف می‌شود')),
-            el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'دید'), visSel,
-              el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'خصوصی: در بانک تمرین‌ها و انتخابگر فقط شما و مدیر می‌بینید؛ بات/خانواده هرگز'))
+              el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)' } }, 'اختیاری — با انتخاب همکار، امتیاز تولید محتوا بین دو نفر نصف می‌شود'))
           ]),
       taxSection,
       formSection(3, 'محتوای تمرین', isEdit
@@ -1605,7 +1581,6 @@ export function renderExercises(container) {
         };
         if (isEdit) {
           const patch = { ...core, format: fmt.value, published: pub.value === '1' };
-          if (canOwn) patch.visibility = visSel.value;
           const res = await api.patch(`/api/exercises/${ex.id}`, patch);
           toast('کارت به‌روزرسانی شد', 'success');
           closeEdit?.();
@@ -1615,9 +1590,7 @@ export function renderExercises(container) {
           const created = await api.post('/api/exercises', {
             ...core,
             format: fmtValue,
-            published: true,
-            visibility: visSel.value,
-            owner_staff_id: ownerSel.value || null
+            published: true
           });
           const newId = created?.data?.id;
           let uploadFailed = false;

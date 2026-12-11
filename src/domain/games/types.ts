@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { AuthContext } from '@core/shared';
 import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
@@ -5,6 +6,7 @@ import type { Logger } from '@core/logger';
 import type { ProtocolSnapshot } from './protocol';
 import type { ChildGameReport } from './report';
 import type { AttemptMetricRow, SessionResult } from './results';
+import type { ArcadeResultReportSchema } from './arcade-schema';
 
 export type MetricFormula =
   | 'accuracy'
@@ -476,61 +478,7 @@ export interface SessionGroupResultItem {
   result?: ArcadeResultRow | null;
 }
 
-export interface ArcadeResultReportPayload {
-  schema_version: 1;
-  game_slug: string;
-  level_index: number;
-  end_state: 'completed' | 'abandoned';
-  score_raw: number | null;
-  age_years: number | null;
-  duration_ms: number;
-  metrics: Partial<{
-    ssrt_ms: number | null;
-    ssrt_valid: 0 | 1;
-    stop_rate: number;
-    go_count: number;
-    stop_count: number;
-    final_ssd_ms: number;
-    median_go_rt_ms: number | null;
-    stars: number;
-    passed: 0 | 1;
-    best_tile: number;
-    moves_count: number;
-    moves_total: number;
-    perfect_problems: number;
-    levels_done: number;
-    srt_median_ms: number;
-    srt_fastest_ms: number;
-    srt_omissions: number;
-    srt_trials: number;
-    srt_omission_rate: number;
-    mm_flips: number;
-    mm_pairs: number;
-    mm_phase: number;
-    pr_on_target_mean: number;
-    pr_on_target_round1: number;
-    pr_on_target_round2: number;
-    nb_n_level: number;
-    nb_scored: number;
-    nb_correct: number;
-    nb_hits: number;
-    nb_misses: number;
-    nb_false_alarms: number;
-    nb_accuracy: number;
-    tg_levels_done: number;
-    tg_pieces_total: number;
-    tg_pieces_placed: number;
-    tr_wrong_taps: number;
-    tr_long_pauses: number;
-    tr_steps_total: number;
-    vg_hits: number;
-    vg_commissions: number;
-    vg_omissions: number;
-    vg_nogo: number;
-    vg_inhib_rate: number;
-    vg_omission_rate: number;
-  }>;
-}
+export type ArcadeResultReportPayload = z.infer<typeof ArcadeResultReportSchema>;
 
 export interface ArcadeResultRow {
   id: string;

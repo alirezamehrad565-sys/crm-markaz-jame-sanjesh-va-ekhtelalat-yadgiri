@@ -15,12 +15,35 @@ while ((m = re.exec(html)) !== null) {
   inlineHashes.push(createHash('sha256').update(m[1]).digest('base64'));
 }
 
-let headersText = readFileSync(HEADERS, 'utf8');
-headersText = headersText.replace(/(Content-Security-Policy:[^\n]*)/, (line) => {
-  const stale = [...line.matchAll(/'sha256-([^']+)'/g)].map((h) => h[1]).filter((h) => !inlineHashes.includes(h));
-  let out = line;
-  for (const old of stale) out = out.replace(`'sha256-${old}'`, `'sha256-${inlineHashes[0]}'`);
-  return out;
+if (inlineHashes.length === 0) {
+  console.error('هیچ بلاک <script> inline در public/index.html پیدا نشد — فایل _headers دست‌نخورده ماند.');
+  process.exit(1);
+}
+
+const original = readFileSync(HEADERS, 'utf8');
+let changed = false;
+const updated = original.replace(/(Content-Security-Policy:[^\n]*)/g, (line) => {
+  if (!line.includes("'sha256-")) return line;
+  const pinned = [...line.matchAll(/'sha256-([^']+)'/g)].map((h) => h[1]);
+  const kept = pinned.filter((h) => inlineHashes.includes(h));
+  const missing = inlineHashes.filter((h) => !kept.includes(h));
+  const next = [...new Set([...kept, ...missing])];
+  if (next.join('|') === pinned.join('|')) return line;
+  changed = true;
+  let first = -1;
+  let lastEnd = -1;
+  for (const t of line.matchAll(/'sha256-[^']+'/g)) {
+    if (first < 0) first = t.index;
+    lastEnd = t.index + t[0].length;
+  }
+  const rebuilt = next.map((h) => `'sha256-${h}'`).join(' ');
+  return line.slice(0, first) + rebuilt + line.slice(lastEnd);
 });
-writeFileSync(HEADERS, headersText);
+
+if (changed) {
+  writeFileSync(HEADERS, updated);
+  console.log('_headers به‌روزرسانی شد — هش‌های هر خط CSP پین‌دار با مجموعهٔ کامل بلاک‌های inline هم‌سان شد.');
+} else {
+  console.log('_headers از پیش هم‌سان است — تغییری نوشته نشد.');
+}
 console.log('inline hashes:', inlineHashes.map((h) => `sha256-${h}`).join(' '));

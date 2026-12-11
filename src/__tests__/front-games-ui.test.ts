@@ -339,7 +339,7 @@ describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی�
   });
 
   test('حذف کارت مسیر: پنل «مسیر جلسه پیشنهادی» برداشته شد؛ پیوند مسیر فقط با بازشدن خودکار گروه پیشنهادی باند در آکاردئون می‌ماند (موج ۱.۲۸٫۲)', () => {
-    expect(gamesView).toMatch(/^(?=.*function defaultOpenThemeId)(?=.*pathwaySlotsOf\(currentBand\(\)\.id\))(?=.*const FALLBACK_THEME)(?=.*function slotMinutesFa)/s);
+    expect(gamesView).toMatch(/^(?=.*function defaultOpenThemeId)(?=.*pathwaySlotsOf\(currentBand\(\)\.id\))(?=.*const FALLBACK_THEME)/s);
     expect(gamesView).not.toMatch(/class: 'gmk-path'|مسیر جلسه پیشنهادی|gmk-path__item--norec|چیدن این مسیر در جلسه/);
   });
 

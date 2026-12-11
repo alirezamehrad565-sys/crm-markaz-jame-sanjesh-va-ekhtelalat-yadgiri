@@ -167,19 +167,6 @@ for (const e of list) {
     svg: '${e.svg}' },\n`;
 }
 out += `];
-
-const SVG_OPEN = '${svgOpen}';
-
-/** svg تمرین بر اساس id */
-export function sdSvg(id) {
-  const ex = SD_EXERCISES.find((x) => x.id === id);
-  return ex ? ex.svg : '';
-}
-
-/** آدرس اجرای تمرین در اپ وندور (لینک عمیق نمایشی با ?ex=) */
-export function sdExerciseUrl(id) {
-  return '/play/sd/?ex=' + encodeURIComponent(id);
-}
 `;
 writeFileSync(join(ROOT, 'public/assets/js/sd-exercises.js'), out);
 const groupCounts = {};

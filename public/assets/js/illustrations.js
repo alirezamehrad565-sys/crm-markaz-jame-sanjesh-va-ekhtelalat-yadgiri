@@ -18,13 +18,6 @@ export const illoKnowledge = () => svg(`
   <path d="M80 42v52" stroke="var(--border)"/>
   <path d="M118 24l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5 2.5-6Z" fill="var(--accent-soft)" stroke="var(--accent)"/>`);
 
-export const illoHeroOrnament = () => svg(`
-  <circle cx="190" cy="20" r="90" stroke="var(--primary-soft)" stroke-width="26"/>
-  <circle cx="190" cy="20" r="46" stroke="color-mix(in srgb, var(--accent) 18%, transparent)" stroke-width="10"/>
-  <circle cx="104" cy="120" r="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
-  <circle cx="150" cy="96" r="3.5" fill="var(--primary-soft)" stroke="var(--primary)"/>`, 'illo illo--hero');
-
-
 export const illoStudents = () => svg(`
   <circle cx="56" cy="46" r="13" fill="var(--primary-soft)" stroke="var(--primary)"/>
   <path d="M38 88c0-11 8-19 18-19s18 8 18 19" fill="var(--surface-2)" stroke="var(--border)"/>

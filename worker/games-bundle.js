@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.28.7";
+var APP_VERSION = "1.28.8";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -27303,9 +27303,9 @@ function accuracyThresholdsOf(rule) {
 __name(accuracyThresholdsOf, "accuracyThresholdsOf");
 var NUMLINE_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.numline.stage_rule);
 function accuracyOutcomeOf(rule, accuracy) {
-  if (!pctOk2(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+  if (!pctOk2(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: null };
   const stars = pctOk2(accuracy, rule.star3.value) ? 3 : pctOk2(accuracy, rule.star2.value) ? 2 : 1;
-  return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+  return { passed: true, stars, thresholds: null };
 }
 __name(accuracyOutcomeOf, "accuracyOutcomeOf");
 function stageOutcomeFor(kind, summary) {
@@ -27316,11 +27316,11 @@ function stageOutcomeFor(kind, summary) {
   if (kind === "nback") {
     const hit = summary.nback && typeof summary.nback.match_pct === "number" ? summary.nback.match_pct : null;
     if (!nbackMasteryGateOf(summary.pct.accuracy, rule.pass.value, hit)) {
-      return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+      return { passed: false, stars: 0, thresholds: null };
     }
     const acc = summary.pct.accuracy;
     const stars = pctOk2(acc, rule.star3.value) ? 3 : pctOk2(acc, rule.star2.value) ? 2 : 1;
-    return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+    return { passed: true, stars, thresholds: null };
   }
   return accuracyOutcomeOf(rule, summary.pct.accuracy);
 }
@@ -29364,8 +29364,11 @@ function createGamesService(deps) {
   }
   __name(retirePackage, "retirePackage");
   async function createPrescription(input2, actor) {
-    const child = await db.queryOne(`SELECT id FROM students WHERE id = ? AND active = 1`, [input2.childId]);
+    const child = await db.queryOne(`SELECT id, owner_staff_id FROM students WHERE id = ? AND active = 1`, [input2.childId]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    if (actor.role === "therapist" && child.owner_staff_id !== actor.staffId) {
+      throw new ForbiddenError("\u062A\u062C\u0648\u06CC\u0632 \u0628\u0627\u0632\u06CC \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0645\u062F\u06CC\u0631 \u06CC\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631\u0650 \u0645\u0633\u0626\u0648\u0644 \u067E\u0631\u0648\u0646\u062F\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+    }
     let pkg;
     try {
       pkg = await loadPackage(input2.packageId, input2.packageVersion);
@@ -29624,10 +29627,14 @@ function createGamesService(deps) {
       throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u06CC\u0646 \u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A");
     }
     const id = crypto.randomUUID();
-    await db.execute(
-      `INSERT INTO game_missions (id, prescription_id, scheduled_for, mission_ref, status) VALUES (?,?,?,?, 'pending')`,
-      [id, input2.prescriptionId, input2.scheduledFor, input2.missionRef]
+    const capSql = `(SELECT COUNT(*) FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN ('pending','in_progress','done'))`;
+    const inserted = await db.execute(
+      `INSERT INTO game_missions (id, prescription_id, scheduled_for, mission_ref, status)
+       SELECT ?,?,?,?, 'pending' WHERE ${capSql} < ?`,
+      [id, input2.prescriptionId, input2.scheduledFor, input2.missionRef, rx.childId, input2.scheduledFor, pkgDose.max_missions_per_day]
     );
+    if ((inserted?.meta?.changes ?? 0) === 0) throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u06CC\u0646 \u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A");
     await audit.log({ actorId: actor.staffId, action: "game_mission_schedule", resourceType: "game_mission", resourceId: id });
     return missionRowToRecord(await db.queryOne(`SELECT * FROM game_missions WHERE id = ?`, [id]));
   }
@@ -29696,10 +29703,16 @@ function createGamesService(deps) {
     const endOfDay = tehranDayRange(missionRow.scheduled_for).end;
     const ttlEnd = new Date(issuedAt.getTime() + ttlMinutes * 60 * 1e3);
     const expiresAt = new Date(Math.min(new Date(endOfDay).getTime(), ttlEnd.getTime()));
-    await db.execute(
-      `INSERT INTO game_links (jti, mission_id, token_hash, issued_by, expires_at) VALUES (?,?,?,?,?)`,
-      [jti, missionId, await sha256Hex(token), actor.staffId, isoOf(expiresAt)]
+    const executedCapSql = `(SELECT COUNT(*) FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN ('in_progress','done'))`;
+    const linkInserted = await db.execute(
+      `INSERT INTO game_links (jti, mission_id, token_hash, issued_by, expires_at)
+       SELECT ?,?,?,?,? WHERE ${executedCapSql} < ?`,
+      [jti, missionId, await sha256Hex(token), actor.staffId, isoOf(expiresAt), rxRow.child_id, missionRow.scheduled_for, dose.max_missions_per_day]
     );
+    if ((linkInserted?.meta?.changes ?? 0) === 0) {
+      throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u0645\u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A\u061B \u067E\u06CC\u0627\u0645 \u067E\u0627\u06CC\u0627\u0646 \u0622\u0631\u0627\u0645 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
+    }
     await audit.log({ actorId: actor.staffId, action: "game_link_issue", resourceType: "game_link", resourceId: jti });
     const base = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
     return { jti, token, url: `${base}${LINK_URL_PATH}${token}`, expiresAt: isoOf(expiresAt) };
@@ -30243,10 +30256,13 @@ function createGamesService(deps) {
     if (res.session && res.session.state === "parent_pre") {
       if (groupRef) await stampSessionGroup(res.session.id, groupRef, res.session);
       const nowIso = isoOf(now());
-      await db.execute(
-        `UPDATE game_sessions SET state = 'child_active', started_at = COALESCE(started_at, ?), last_activity_at = ? WHERE id = ?`,
+      const flipped = await db.execute(
+        `UPDATE game_sessions SET state = 'child_active', started_at = COALESCE(started_at, ?), last_activity_at = ? WHERE id = ? AND state = 'parent_pre'`,
         [nowIso, nowIso, res.session.id]
       );
+      if ((flipped?.meta?.changes ?? 0) === 0) {
+        return stateViewOf(await resolveLink(token));
+      }
       await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
       const fresh2 = await resolveLink(token);
       return stateViewOf(fresh2);
@@ -30256,11 +30272,15 @@ function createGamesService(deps) {
       const seed = await sessionSeedOf(res, id);
       const nowIso = isoOf(now());
       const groupIdx = groupRef ? await nextGroupIndexOf(groupRef) : null;
-      await db.execute(
+      const inserted = await db.execute(
         `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index, link_jti)
-         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?,?)`,
-        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx, res.link.jti]
+         SELECT ?,?,'child_active','valid',?,?,?,?,?,?,?,?
+         WHERE NOT EXISTS (SELECT 1 FROM game_sessions WHERE mission_id = ? AND link_jti = ?)`,
+        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso, nowIso, groupRef ?? null, groupIdx, res.link.jti, res.mission.id, res.link.jti]
       );
+      if ((inserted?.meta?.changes ?? 0) === 0) {
+        return stateViewOf(await resolveLink(token));
+      }
     }
     await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
     const fresh = await resolveLink(token);
@@ -30316,48 +30336,49 @@ function createGamesService(deps) {
     const rtMs = typeof draft.rt_ms === "number" && Number.isFinite(draft.rt_ms) ? draft.rt_ms < 0 ? null : draft.rt_ms > MAX_RT_MS ? null : Math.round(draft.rt_ms) : null;
     const scored = scoreAttempt(item, mission, draft.response, rtMs);
     const evidence = trialEvidenceOf(draft.response);
-    const existing = await db.queryOne(`SELECT * FROM game_attempts WHERE idem_key = ?`, [draft.idem_key]);
+    const existing = await db.queryOne(`SELECT * FROM game_attempts WHERE session_id = ? AND idem_key = ?`, [session.id, draft.idem_key]);
     if (existing) return feedbackOf(item, existing.correct === 1, parseJson(existing.response_json, {}));
     const answered = await db.queryOne(
       `SELECT correct, response_json FROM game_attempts WHERE session_id = ? AND item_id = ?`,
       [session.id, item.id]
     );
     if (answered) return feedbackOf(item, answered.correct === 1, parseJson(answered.response_json, {}));
-    try {
-      await db.execute(
-        `INSERT INTO game_attempts (id, session_id, item_id, phase, response_json, correct, rt_ms, rt_valid, idem_key,
+    const insertAttempt = /* @__PURE__ */ __name((idemKey) => db.execute(
+      `INSERT INTO game_attempts (id, session_id, item_id, phase, response_json, correct, rt_ms, rt_valid, idem_key,
           presented_at_ms, frame_drops, max_frame_delta_ms, touch_count, premature_count, multiple_count,
           out_of_surface_count, window_ms, created_at)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [
-          crypto.randomUUID(),
-          session.id,
-          item.id,
-          item.phase,
-          JSON.stringify(draft.response ?? {}),
-          scored.correct ? 1 : 0,
-          scored.rtMs,
-          scored.rtValid ? 1 : 0,
-          draft.idem_key,
-          evidence.presented_at_ms,
-          evidence.frame_drops,
-          evidence.max_frame_delta_ms,
-          evidence.touch_count,
-          evidence.premature_count,
-          evidence.multiple_count,
-          evidence.out_of_surface_count,
-          evidence.window_ms,
-          isoOf(now())
-        ]
-      );
+      [
+        crypto.randomUUID(),
+        session.id,
+        item.id,
+        item.phase,
+        JSON.stringify(draft.response ?? {}),
+        scored.correct ? 1 : 0,
+        scored.rtMs,
+        scored.rtValid ? 1 : 0,
+        idemKey,
+        evidence.presented_at_ms,
+        evidence.frame_drops,
+        evidence.max_frame_delta_ms,
+        evidence.touch_count,
+        evidence.premature_count,
+        evidence.multiple_count,
+        evidence.out_of_surface_count,
+        evidence.window_ms,
+        isoOf(now())
+      ]
+    ), "insertAttempt");
+    try {
+      await insertAttempt(draft.idem_key);
     } catch (err) {
       const winner = await db.queryOne(
-        `SELECT * FROM game_attempts WHERE idem_key = ? OR (session_id = ? AND item_id = ?)
+        `SELECT * FROM game_attempts WHERE session_id = ? AND (idem_key = ? OR item_id = ?)
          ORDER BY created_at LIMIT 1`,
-        [draft.idem_key, session.id, item.id]
+        [session.id, draft.idem_key, item.id]
       );
-      if (!winner) throw err;
-      return feedbackOf(item, winner.correct === 1, parseJson(winner.response_json, {}));
+      if (winner) return feedbackOf(item, winner.correct === 1, parseJson(winner.response_json, {}));
+      await insertAttempt(`srv-${crypto.randomUUID()}`);
     }
     await db.execute(`UPDATE game_sessions SET last_activity_at = ? WHERE id = ?`, [isoOf(now()), session.id]);
     return feedbackOf(item, scored.correct, draft.response);
@@ -30438,18 +30459,25 @@ function createGamesService(deps) {
       protocolForAge(res.pkg.body.mode ?? "training", null).params.block_size.value
     );
     const metrics = [];
+    const higherIsBetterById = /* @__PURE__ */ new Map();
     for (const metricId of metricIds) {
-      const metricRow = await db.queryOne(`SELECT * FROM game_metrics WHERE id = ?`, [metricId]) ?? ENGINE_METRICS.find((m) => m.id === metricId) ?? null;
+      const metricRow = await db.queryOne(`SELECT id, title_fa, unit, higher_is_better != 0 AS higher_is_better, source, formula FROM game_metrics WHERE id = ?`, [metricId]) ?? ENGINE_METRICS.find((m) => m.id === metricId) ?? null;
       if (!metricRow) continue;
       const value = computeMetricValue(metricRow.formula, probeScored);
       if (value !== null && Number.isFinite(value)) {
         metrics.push({ metricId: metricRow.id, value, unit: metricRow.unit, probeCount: probeScored.length, injected: false });
+        const hb = metricRow.higher_is_better;
+        higherIsBetterById.set(metricRow.id, hb === true || hb === 1);
       }
     }
     if (metrics.length > 0 && res.rx.pathway_id && deps.injectPathProbe) {
       const actor = await staffActorOf(res.rx.created_by);
       if (actor) {
         for (const outcome of metrics) {
+          if (higherIsBetterById.get(outcome.metricId) !== true) {
+            logger.warn("games.probe.inject_skipped_lower_is_better", { metric: outcome.metricId, session_id: session.id });
+            continue;
+          }
           try {
             await deps.injectPathProbe(res.rx.pathway_id, {
               metric: outcome.metricId,
@@ -31784,6 +31812,16 @@ var ArcadeResultMetricsSchema = external_exports.object({
   cb_rounds: external_exports.number().int().min(1).max(6),
   cb_blocks: external_exports.number().int().min(0).max(200),
   cb_level: external_exports.number().int().min(1).max(6),
+  // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
+  // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
+  // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
+  cb_detail: external_exports.array(external_exports.object({
+    l: external_exports.number().int().min(1).max(6),
+    u: external_exports.number().int().min(0).max(99),
+    a: external_exports.number().int().min(0).max(99),
+    ok: external_exports.boolean(),
+    rt: external_exports.number().int().min(0).max(6e5)
+  })).max(6),
   c10_error_ms: external_exports.number().int().min(0).max(6e4),
   c10_result_ms: external_exports.number().int().min(0).max(18e4),
   c10_mode: external_exports.number().int().min(1).max(2),
@@ -32646,6 +32684,7 @@ var GAME_METRIC_DROPS = {
     "cb_rounds",
     "cb_blocks",
     "cb_level",
+    "cb_detail",
     "sd_detail",
     "sd_level"
   ]
@@ -33129,7 +33168,6 @@ function registerGamesRoutes(app, service) {
     const rows = await service.arcadeResultsOfChild(c.req.param("childId"));
     return c.json({ data: rows }, 200, { "Cache-Control": "no-store" });
   });
-  const insights = service;
   app.get("/api/games/children/:childId/progress", requireRole("manager", "therapist"), async (c) => {
     const rawWeeks = c.req.query("weeks");
     let weeks = 12;
@@ -33138,11 +33176,11 @@ function registerGamesRoutes(app, service) {
       if (Number.isFinite(parsed)) weeks = parsed;
     }
     weeks = Math.min(26, Math.max(1, weeks));
-    const data = await insights.childProgressReport(c.req.param("childId"), weeks);
+    const data = await service.childProgressReport(c.req.param("childId"), weeks);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
   app.get("/api/games/children/:childId/recommendations", requireRole("manager", "therapist"), async (c) => {
-    const data = await insights.childRecommendations(c.req.param("childId"));
+    const data = await service.childRecommendations(c.req.param("childId"));
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
   app.post("/api/games/children/:childId/session-engine", requireRole("manager", "therapist"), async (c) => {
@@ -33154,7 +33192,7 @@ function registerGamesRoutes(app, service) {
     }
     const rawRefs = (body && typeof body === "object" && !Array.isArray(body) && body.last_queue_refs) ?? [];
     const refs = sanitizeLastQueueRefs(rawRefs);
-    const data = await insights.childSessionEngine(c.req.param("childId"), refs);
+    const data = await service.childSessionEngine(c.req.param("childId"), refs);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
 }

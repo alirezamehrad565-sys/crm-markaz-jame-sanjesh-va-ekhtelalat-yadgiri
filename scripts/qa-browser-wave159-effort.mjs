@@ -144,7 +144,7 @@ const wireAppShims = async (context, childId, report) => {
   });
   await page.route('**/assets/dist/games.*.js', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript',
-    body: `export { pathwaySlotsOf, renderGames, slotMinutesFa } from '/assets/js/views/games.js';`
+    body: `export { pathwaySlotsOf, renderGames } from '/assets/js/views/games.js';`
   }));
   await page.route('**/assets/dist/student-profile.*.js', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript', body: studentProfileSrc

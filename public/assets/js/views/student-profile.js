@@ -1,6 +1,6 @@
 import { api, qs } from '../api.js';
 import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatStoredJalaliNumeric, STUDENT_GRADES, gradeLabel, isPlaceholderNid, tehranYmdOfIso } from '../format.js';
-import { el, icon, formModal, openModal, confirmModal, toast, toastError, statusBadge, dataTable, skeletonState, emptyState, errorState, tabs, callBadge, lockBtn, ddOpen } from '../ui.js';
+import { el, icon, formModal, openModal, confirmModal, toast, toastError, statusBadge, dataTable, skeletonState, emptyState, errorState, tabs, callBadge, lockBtn, copyText, ddOpen } from '../ui.js';
 import { openStudentDelete } from '../student-delete.js';
 import { SPECIAL_NEED_TYPE_LABELS, SPECIAL_NEED_SEVERITY_LABELS, SPECIAL_NEED_SEVERITY_TONES } from '../taxonomy.js';
 import { openTeacherManager } from '../student-teachers.js';
@@ -1837,25 +1837,6 @@ export function normalizePhoneValue(phone) {
   return enDigits(String(phone ?? '')).trim().replace(/[^\d+]/g, '');
 }
 
-async function copyTextFallback(text) {
-  try {
-    await navigator.clipboard?.writeText(text);
-    return true;
-  } catch {
-    try {
-      const tmp = el('textarea', { style: { position: 'fixed', opacity: '0' } });
-      tmp.value = text;
-      document.body.appendChild(tmp);
-      tmp.select();
-      const ok = document.execCommand('copy');
-      tmp.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
-
 export function pickActiveLinkCode(links) {
   return links.find((l) => l.status === 'pending')?.code
     ?? links.find((l) => l.status === 'linked')?.code
@@ -1881,8 +1862,7 @@ function buildSmsInviteSection({ heading, storedPhone, phonePlaceholder, getInvi
     onclick: async () => {
       const inv = getInvite();
       if (!inv?.text) { toast(noCodeHint ?? 'اول لینک اتصال را بسازید', 'warning'); return; }
-      const ok = await copyTextFallback(inv.text);
-      toast(ok ? 'متن دعوت کپی شد' : 'کپی نشد — متن را دستی انتخاب کنید', ok ? 'success' : 'error');
+      await copyText(inv.text, 'متن دعوت کپی شد', 'کپی نشد — متن را دستی انتخاب کنید');
     }
   }, icon('copy', 14), 'کپی متن دعوت');
 
@@ -2037,8 +2017,7 @@ async function openProgressSheetModal(student, { familyCode = null, botUsername 
   const copyBtn = el('button', {
     class: 'btn btn--soft btn--sm', type: 'button',
     onclick: async () => {
-      try { await navigator.clipboard.writeText(url); } catch { input.select(); document.execCommand('copy'); }
-      toast('پیوند برگه کپی شد', 'success');
+      await copyText(url, 'پیوند برگه کپی شد', 'کپی نشد — پیوند را دستی انتخاب کنید');
     }
   }, icon('copy', 14), 'کپی');
   const botRow = familyCode && botUsername

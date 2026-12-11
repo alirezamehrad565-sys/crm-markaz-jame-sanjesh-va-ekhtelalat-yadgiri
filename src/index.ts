@@ -1,5 +1,6 @@
 import { createApp, createServices } from '@app/api-routing';
 import { createDb } from '@core/db';
+import { createNotifyService } from '@core/notify';
 import { createAuditWriter, parseAuditRetentionDays } from '@core/audit';
 import { createLogger } from '@core/logger';
 import { BATCH_CRON, DIGEST_CRON, REMINDER_HORIZON_HOURS, CP_SYNC_CRON } from '@core/shared';
@@ -24,6 +25,7 @@ export interface Env {
   BALE_WEBHOOK_SECRET?: string;
   CLINIC_NAME?: string;
   AUTH_SECRET?: string;
+  EXB_DOWNLOAD_SECRET?: string;
   EXERCISE_FILES?: unknown;
   PUBLIC_BASE_URL?: string;
   CP_SYNC_URL?: string;
@@ -67,7 +69,8 @@ async function buildRuntimeEnv(env: Env, db: ReturnType<typeof createDb>) {
     webhookSecret: env.BALE_WEBHOOK_SECRET ?? null,
     clinicName: env.CLINIC_NAME ?? undefined,
     exerciseBucket: env.EXERCISE_FILES ?? null,
-    downloadSecret: env.AUTH_SECRET ?? env.BALE_WEBHOOK_SECRET ?? null,
+    // راز دانلود بانک تمرین: سکرت اختصاصی EXB_DOWNLOAD_SECRET و در نبودش AUTH_SECRET — پیش‌تر BALE_WEBHOOK_SECRET بود و کلید نشست/امضای وبهوک چندمقصده می‌شد؛ توکن‌ها پیشوند dl. دارند (دامنهٔ جدا).
+    downloadSecret: env.EXB_DOWNLOAD_SECRET ?? env.AUTH_SECRET ?? null,
     publicBaseUrl: env.PUBLIC_BASE_URL?.trim() || null
   };
 }
@@ -89,8 +92,10 @@ async function runNotificationCycle(env: Env): Promise<void> {
     REMINDER_HORIZON_HOURS
   );
   const nudges = await services.notify.enqueuePendingAttendanceNudges().catch(() => 0);
+  // همان مسیر مدیر (POST /api/notifications/failed/retry): ردیف‌های failed پیش از dispatch دوباره به pending برمی‌گردند.
+  const retried = await createNotifyService({ db, logger }).retryFailed(50).catch(() => 0);
   const dispatch = await services.notify.dispatchPending(100);
-  logger.info('cycle.done', { ...summary, nudges, dispatch });
+  logger.info('cycle.done', { ...summary, nudges, retried, dispatch });
 }
 
 async function runDigestCycle(env: Env): Promise<void> {
@@ -134,6 +139,7 @@ async function runDigestCycle(env: Env): Promise<void> {
     await step('node_push_events', () => pruneRowsOlderThan(db, 'node_push_events', 'received_at', cutoffIso(90, Date.now())));
     await step('node_sync_inbox', () => pruneRowsOlderThan(db, 'node_sync_inbox', 'received_at', cutoffIso(90, Date.now())));
     await step('quota_usage', () => pruneRowsOlderThan(db, 'quota_usage', 'day', cutoffYmd(400, Date.now())));
+    await step('notifications', () => pruneRowsOlderThan(db, 'notifications', 'created_at', cutoffIso(90, Date.now())));
     await step('exercise_file_chunks_orphans', () => pruneOrphanExerciseChunks(db));
     return out;
   })();

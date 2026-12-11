@@ -72,6 +72,16 @@ export const ArcadeResultMetricsSchema = z.object({
   cb_rounds: z.number().int().min(1).max(6),
   cb_blocks: z.number().int().min(0).max(200),
   cb_level: z.number().int().min(1).max(6),
+  // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
+  // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
+  // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
+  cb_detail: z.array(z.object({
+    l: z.number().int().min(1).max(6),
+    u: z.number().int().min(0).max(99),
+    a: z.number().int().min(0).max(99),
+    ok: z.boolean(),
+    rt: z.number().int().min(0).max(600000)
+  })).max(6),
   c10_error_ms: z.number().int().min(0).max(60000),
   c10_result_ms: z.number().int().min(0).max(180000),
   c10_mode: z.number().int().min(1).max(2),
@@ -402,7 +412,7 @@ const GAME_METRIC_DROPS: Record<string, readonly string[]> = {
     'rs_wrong_taps', 'bm_moves', 'bm_pairs', 'bm_level', 'ft_hits', 'ft_wrong', 'ft_missed',
     'ft_rounds', 'ft_level', 'fg_top_level', 'fg_rounds_done', 'fg_wrong_taps', 'ps_trials',
     'ps_both_correct', 'ps_vehicle_correct', 'ps_location_correct', 'ps_field_level',
-    'ps_fastest_ms', 'cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level', 'sd_detail', 'sd_level'
+    'ps_fastest_ms', 'cb_correct', 'cb_rounds', 'cb_blocks', 'cb_level', 'cb_detail', 'sd_detail', 'sd_level'
   ]
 };
 

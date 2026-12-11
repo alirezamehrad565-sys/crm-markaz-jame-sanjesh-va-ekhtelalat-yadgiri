@@ -1,6 +1,6 @@
 import { card } from './ui.js';
 import { api, qs } from './api.js';
-import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, loadingState, scienceNote } from './ui.js';
+import { el, icon, confirmModal, formModal, openModal, toast, toastError, emptyState, loadingState, scienceNote, copyText } from './ui.js';
 import { fa, enDigits, formatJalaliDateTime, formatJalaliNumeric, formatJalaliShort, formatStoredJalaliNumeric, parseJalaliInput, tehranDayRange, tehranTodayYmd, tehranYmdOfIso, toJalali, gradeLabel } from './format.js';
 import { lineChart } from './charts.js';
 import { session } from './api.js';
@@ -127,23 +127,6 @@ function iconList(items, iconKey, toneClass) {
   return el('ul', { class: 'clx-list' },
     items.map((t) => el('li', {}, icon(iconKey, 14), el('span', {}, t)))
   );
-}
-
-async function copyText(text, okMsg) {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const ta = el('textarea', { style: { position: 'fixed', opacity: '0' } }, text);
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    toast(okMsg ?? 'کپی شد', 'success');
-  } catch {
-    toast('کپی ممکن نشد — متن را دستی انتخاب کنید');
-  }
 }
 
 function stateClassOf(state) {
@@ -2569,7 +2552,7 @@ function clxToolbar(c) {
       insights.narrative
         ? el('button', {
             class: 'btn btn--soft btn--sm',
-            onclick: () => copyText(typeof insights.narrative === 'string' ? insights.narrative : String(insights.narrative?.saw ?? ''), 'خلاصه کپی شد')
+            onclick: () => copyText(typeof insights.narrative === 'string' ? insights.narrative : String(insights.narrative?.saw ?? ''), 'خلاصه کپی شد', 'کپی ممکن نشد — متن را دستی انتخاب کنید')
           }, icon('copy', 15), 'کپی خلاصه')
         : null
     )

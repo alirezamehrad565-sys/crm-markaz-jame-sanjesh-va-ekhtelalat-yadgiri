@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, icon, emptyState, skeletonState, confirmModal, formModal, toast, toastError, lockBtn } from '../ui.js';
+import { el, icon, emptyState, skeletonState, confirmModal, formModal, toast, toastError, lockBtn, copyText } from '../ui.js';
 import { fa, formatJalaliDateTime } from '../format.js';
 
 function ageHuman(sec) {
@@ -542,27 +542,7 @@ export function serverDiagnosticsText(status) {
   ].join('\n');
 }
 
-export async function copyTextToClipboard(text) {
-  try {
-    if (typeof navigator !== 'undefined' && navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {}
-  try {
-    if (typeof document === 'undefined') return false;
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const okCopy = document.execCommand('copy');
-    ta.remove();
-    return okCopy;
-  } catch { return false; }
-}
+export { copyText as copyTextToClipboard };
 
 
 function unfaDigits(v) {
@@ -632,7 +612,7 @@ function serverAddressRow(addr) {
     class: 'btn btn--ghost',
     type: 'button',
     onclick: (e) => void lockBtn(e.currentTarget, async () => {
-      const copied = await copyTextToClipboard(addr.copyText ?? addr.address);
+      const copied = await copyText(addr.copyText ?? addr.address);
       toast(copied ? 'آدرس کپی شد' : 'کپی در کلیپ‌بورد ممکن نشد — مرورگر اجازه نداد', copied ? 'success' : 'error');
     })
   }, 'کپی آدرس');
@@ -1228,7 +1208,7 @@ function lanMobileRow(url) {
     class: 'btn btn--ghost',
     type: 'button',
     onclick: (e) => void lockBtn(e.currentTarget, async () => {
-      const copied = await copyTextToClipboard(url);
+      const copied = await copyText(url);
       toast(copied ? 'نشانی کپی شد' : 'کپی در کلیپ‌بورد ممکن نشد — مرورگر اجازه نداد', copied ? 'success' : 'error');
     })
   }, 'کپی');
@@ -1569,7 +1549,7 @@ export async function renderHealthPanel(outlet) {
 
     async function copyDiagAction(btn) {
       await lockBtn(btn, async () => {
-        const copied = await copyTextToClipboard(serverDiagnosticsText(lastServerStatus()));
+        const copied = await copyText(serverDiagnosticsText(lastServerStatus()));
         if (copied) {
           toast('اطلاعات عیب‌یابی کپی شد — در پیام پشتیبانی بچسبانید', 'success');
           setResult(resultLine, 'اطلاعات عیب‌یابی کپی شد', 'ok');

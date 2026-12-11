@@ -1104,9 +1104,11 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
     },
 
+    // پیشوند دامنهٔ dl. در payload، توکن دانلود را از هر امضای دیگر با همین راز (نشست JWT/وبهوک) جدا می‌کند؛ توکن‌های کهنهٔ بی‌پیشوند با پایان TTL هفت‌روزه طی یک هفته خودبه‌خود می‌میرند.
     async mintDownloadToken(exerciseId: string, fileId?: string | null): Promise<string> {
       const exp = Math.floor(Date.now() / 1000) + EXB_DOWNLOAD_TTL_SECONDS;
-      const payload = fileId ? `${exerciseId}.${fileId}.${exp}` : `${exerciseId}.${exp}`;
+      const body = fileId ? `${exerciseId}.${fileId}.${exp}` : `${exerciseId}.${exp}`;
+      const payload = `dl.${body}`;
       const signature = await hmacSign(payload, downloadSecret);
       return `${base64UrlEncode(payload)}.${signature}`;
     },
@@ -1122,9 +1124,10 @@ export function createExerciseBankService(deps: ExerciseBankDeps) {
       } catch {
         return null;
       }
+      if (!payload.startsWith('dl.')) return null;
       const sep = payload.lastIndexOf('.');
-      if (sep <= 0) return null;
-      const head = payload.slice(0, sep);
+      if (sep <= 3) return null;
+      const head = payload.slice(3, sep);
       const exp = Number(payload.slice(sep + 1));
       if (!Number.isInteger(exp) || exp * 1000 < Date.now()) return null;
       const headDot = head.indexOf('.');

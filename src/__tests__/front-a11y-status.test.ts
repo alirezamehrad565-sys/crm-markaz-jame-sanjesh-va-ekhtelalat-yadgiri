@@ -8,7 +8,6 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 describe('گیت ui-005 — اعلام وضعیت به فناوری یاری‌رسان (۱.۲۷.۸۳)', () => {
   const app = read('public/assets/js/app.js');
   const panel = read('public/assets/js/views/health-panel.js');
-  const clientErrors = read('public/assets/js/views/client-errors.js');
   const outbox = read('public/assets/js/views/outbox.js');
   const cloud = read('public/assets/js/views/cloud-setup.js');
 
@@ -22,9 +21,7 @@ describe('گیت ui-005 — اعلام وضعیت به فناوری یاری‌�
     expect(panel).toContain("body.setAttribute('aria-live', 'polite')");
   });
 
-  it('خطاهای مرورگر و صندوق خروجی: aria-busy در بارگذاری', () => {
-    expect(clientErrors).toContain("outlet.setAttribute('aria-busy', 'true')");
-    expect(clientErrors).toContain("outlet.setAttribute('aria-busy', 'false')");
+  it('صندوق خروجی: aria-busy در بارگذاری', () => {
     expect(outbox).toContain("outlet.setAttribute('aria-busy', 'true')");
   });
 

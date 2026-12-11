@@ -13,6 +13,7 @@ export function enDigits(input) {
 export function faNormalize(input) {
   return enDigits(String(input ?? ''))
     .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/\u06C0/g, 'ه')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
     .replace(/[أإآ]/g, 'ا')

@@ -1,3 +1,5 @@
+import { MAX_EXERCISE_FILE_BYTES } from '@core/shared';
+
 export interface FetchedMedia {
   bytes: Uint8Array;
   mime: string | null;
@@ -19,6 +21,36 @@ interface GetFileResponse {
   ok?: boolean;
   result?: { file_path?: string };
   description?: string;
+}
+
+async function readBodyCapped(res: Response, maxBytes: number): Promise<Uint8Array> {
+  const contentLength = Number(res.headers.get('content-length'));
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new FetchMediaError('حجم فایل دریافتی از بله بیش از سقف مجاز است');
+  }
+  const body = res.body;
+  if (!body) return new Uint8Array(await res.arrayBuffer());
+
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new FetchMediaError('حجم فایل دریافتی از بله بیش از سقف مجاز است');
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
 }
 
 export interface BaleMediaFetcherOptions {
@@ -51,10 +83,10 @@ export function createBaleMediaFetcher(options: BaleMediaFetcherOptions): MediaF
       try {
         const fileRes = await doFetch(`${base}/file/bot${options.token}/${path.replace(/^\/+/, '')}`);
         if (!fileRes.ok) throw new FetchMediaError('دانلود فایل از بله ناموفق بود');
-        const buf = await fileRes.arrayBuffer();
-        if (buf.byteLength === 0) throw new FetchMediaError('فایل دریافتی از بله خالی است');
+        const bytes = await readBodyCapped(fileRes, MAX_EXERCISE_FILE_BYTES);
+        if (bytes.byteLength === 0) throw new FetchMediaError('فایل دریافتی از بله خالی است');
         return {
-          bytes: new Uint8Array(buf),
+          bytes,
           mime: fileRes.headers.get('content-type')
         };
       } catch (err) {

@@ -7,6 +7,7 @@ import type { DbClient } from '@core/db';
 import type { AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
+import { assertStudentScope } from '@core/shared/student-scope';
 import type {
   DocBotReply,
   DocRecipient,
@@ -191,6 +192,7 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
 
   return {
     async create(studentId: string, input: NewDocumentRequestInput, actor: AuthContext): Promise<{ request: DocumentRequest; deliveredChats: number }> {
+      await assertStudentScope(db, actor, studentId);
       const student = await db.queryOne<{ id: string; first_name: string; last_name: string }>(
         `SELECT id, first_name, last_name FROM students WHERE id = ?`,
         [studentId]
@@ -269,7 +271,8 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
       return { request: requestRowToRecord(row!), deliveredChats: delivered };
     },
 
-    async listRequests(studentId: string): Promise<DocumentRequest[]> {
+    async listRequests(studentId: string, actor: AuthContext): Promise<DocumentRequest[]> {
+      await assertStudentScope(db, actor, studentId);
       const rows = await db.query<DocRequestRow>(
         `${DOC_REQUEST_SELECT} WHERE r.student_id = ? ORDER BY r.sent_at DESC, r.id DESC LIMIT 100`,
         [studentId]
@@ -277,7 +280,8 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
       return rows.map(requestRowToRecord);
     },
 
-    async listDocs(studentId: string): Promise<ReceivedDoc[]> {
+    async listDocs(studentId: string, actor: AuthContext): Promise<ReceivedDoc[]> {
+      await assertStudentScope(db, actor, studentId);
       const rows = await db.query<ReceivedDocRow>(
         `SELECT id, student_id, request_id, media_kind, file_name, file_mime, file_size, file_key, caption, chat_id, stored_at
            FROM student_received_docs
@@ -292,6 +296,7 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
     async close(requestId: string, actor: AuthContext): Promise<DocumentRequest> {
       const row = await db.queryOne<DocRequestRow>(`${DOC_REQUEST_SELECT} WHERE r.id = ?`, [requestId]);
       if (!row) throw new NotFoundError('درخواست مدارک');
+      await assertStudentScope(db, actor, row.student_id);
       if (row.status === 'closed') throw new ConflictError('این درخواست قبلاً بسته شده است');
       await db.execute(
         `UPDATE document_requests SET status = 'closed', closed_at = ? WHERE id = ?`,
@@ -384,13 +389,14 @@ export function createDocumentRequestService(deps: DocumentRequestDeps) {
       return { text: renderTemplate('bot_doc_received', { studentName, title: media.type === 'photo' ? 'عکس' : 'فایل' }), buttons: null };
     },
 
-    async getDocFile(docId: string): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
+    async getDocFile(docId: string, actor: AuthContext): Promise<{ bytes: Uint8Array; filename: string; mime: string } | null> {
       const row = await db.queryOne<ReceivedDocRow>(
         `SELECT id, student_id, request_id, media_kind, file_name, file_mime, file_size, file_key, caption, chat_id, stored_at
            FROM student_received_docs WHERE id = ?`,
         [docId]
       );
       if (!row) return null;
+      await assertStudentScope(db, actor, row.student_id);
       const obj = await storage.get(row.file_key);
       if (!obj) return null;
       return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };

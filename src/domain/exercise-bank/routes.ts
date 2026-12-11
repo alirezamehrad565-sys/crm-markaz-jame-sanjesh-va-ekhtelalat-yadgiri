@@ -1,8 +1,10 @@
 import type { AppHono } from '@core/shared';
-import { CreateExerciseBatchSchema, EXERCISE_FEEDBACK_MAX, NewExercisePackageSchema, NewExerciseSchema, ReassignExerciseSchema, ReplaceExerciseFileSchema, ReplaceStudentFocusSchema, UpdateExercisePackageSchema, UpdateExerciseSchema, UuidSchema } from '@core/shared';
+import { CreateExerciseBatchSchema, EXERCISE_BATCH_NOTE_MAX, EXERCISE_FEEDBACK_MAX, NewExercisePackageSchema, NewExerciseSchema, ReassignExerciseSchema, ReplaceExerciseFileSchema, ReplaceStudentFocusSchema, UpdateExercisePackageSchema, UpdateExerciseSchema, UuidSchema } from '@core/shared';
 import { z } from 'zod';
 import { getAuthContext, requireRole } from '@core/auth';
 import { NotFoundError, ValidationError } from '@core/errors';
+import { createDb } from '@core/db';
+import { assertStudentScope } from '@core/shared/student-scope';
 import type { ExerciseBankService, ListExercisesFilters } from './types';
 import { buildTaxonomyTree } from './focus';
 import { renderActivitiesPage } from './activities-page';
@@ -388,8 +390,9 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     return c.json({ data: keys }, 200);
   });
 
-  app.put('/api/students/:id/focus', async (c) => {
+  app.put('/api/students/:id/focus', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param('id'));
     const body = ReplaceStudentFocusSchema.parse(await c.req.json<unknown>());
     const keys = await service.replaceFocusForStudent(UuidSchema.parse(c.req.param('id')), body.focus_keys, actor);
     return c.json({ data: keys }, 200);
@@ -422,10 +425,12 @@ export function registerExerciseBankRoutes(app: AppHono, service: ExerciseBankSe
     return c.json({ data: items }, 200);
   });
 
+  const SendBatchNoteSchema = z.object({ note: z.string().trim().max(EXERCISE_BATCH_NOTE_MAX, `یادداشت بیش از ${EXERCISE_BATCH_NOTE_MAX} نویسه است`).nullish() });
+
   app.post('/api/exercises/batches/:id/send', requireRole('manager', 'therapist', 'secretary'), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json<{ note?: string | null }>().catch(() => ({ note: null }));
-    const result = await service.sendBatch(UuidSchema.parse(c.req.param('id')), { note: body?.note ?? null }, actor);
+    const body = SendBatchNoteSchema.parse(await c.req.json<unknown>().catch(() => ({})));
+    const result = await service.sendBatch(UuidSchema.parse(c.req.param('id')), { note: body.note ?? null }, actor);
     return c.json({ data: result }, 200);
   });
 }

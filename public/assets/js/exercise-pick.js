@@ -43,8 +43,6 @@ export function openExercisePicker({ onPick } = {}) {
         el('div', { class: 'expick-row__meta' },
           el('span', { class: 'badge badge--neutral' }, CARD_TYPE_LABELS[ex.format] ?? ex.format),
           ownerName ? el('span', { class: 'staff-chip exb-owner expick-owner' }, hueDot(ex.createdBy, 9), ownerName) : null,
-          ex.visibility === 'private' ? el('span', { class: 'badge badge--warning' }, 'خصوصی') : null,
-          ex.teamCreated ? el('span', { class: 'badge badge--neutral' }, 'تیمی') : null,
           fileCount ? el('span', { class: 'cell-sub' }, `${fa(fileCount)} فایل`) : null,
           ex.externalUrl ? el('span', { class: 'cell-sub' }, 'بازی آنلاین') : null,
           (Array.isArray(ex.focus) ? ex.focus : []).slice(0, 2).map((k) => focusLabelOf(k))

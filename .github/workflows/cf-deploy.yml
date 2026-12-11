@@ -96,11 +96,17 @@ jobs:
 
       - name: آپلود پشتیبان D1 به آرتیفکت اجرا
         # گام تزئینی پس از دیپلوی موفق — شکستش نباید ران را قرمز کند (کالبدشکافی ۱٫۲۸٫۴ تا ۱٫۲۸٫۷)
+        id: d1-backup-upload
         continue-on-error: true
         if: hashFiles('backups/*.sql') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: d1-backup
           path: backups/
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: ignore
+
+      - name: گزارش شکست آپلود پشتیبان (غیرمسدودکننده)
+        if: always() && steps.d1-backup-upload.outcome == 'failure'
+        run: |
+          echo "::warning::آپلود پشتیبان D1 به آرتیفکت شکست خورد (محتمل: سهمیهٔ آرتیفکت GitHub) — دیپلوی و پشتیبان‌گیری روی دیسک رانر سالم بوده‌اند؛ فقط نگه‌داری آرتیفکت انجام نشد. گام بعدی پیشنهادی: انتقال مستقیم بکاپ به R2 به‌جای آرتیفکت."

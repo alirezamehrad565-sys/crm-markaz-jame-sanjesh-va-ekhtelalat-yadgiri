@@ -177,11 +177,6 @@ function fitBadgeEl(fits, band, ages) {
   }, fits ? `مناسب ${band.label}` : 'بیرون از این باند');
 }
 
-export function slotMinutesFa(minutes) {
-  if (!minutes || minutes.length !== 2 || minutes[0] == null || minutes[1] == null) return '';
-  return `${fa(minutes[0])} تا ${fa(minutes[1])} دقیقه`;
-}
-
 export function pathwaySlotsOf(bandId) {
   const sug = pathwaySuggestOf(bandId);
   return PATH_SLOTS.map((s) => {

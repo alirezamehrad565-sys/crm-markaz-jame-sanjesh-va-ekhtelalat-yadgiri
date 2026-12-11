@@ -85,11 +85,35 @@ describe('planReminders (pure)', () => {
     expect(noChat.skips[0].reason).toBe('no_chat');
   });
 
-  it('T4: فاصله کمتر از reminder_hours_before → رد با دلیل too_soon', () => {
+  it('T4: فاصله کمتر از reminder_hours_before → باز هم صف می‌شود با send_at گذشته (ارسال در نخستین dispatch)', () => {
     const soon = appt({ id: 'a1', startAt: '2026-10-11T11:00:00.000Z' });
     const r = plan([soon], [prefs({ reminderHoursBefore: 3 })]);
-    expect(r.skips[0].reason).toBe('too_soon');
-    expect(r.plans).toHaveLength(0);
+    expect(r.plans).toHaveLength(1);
+    expect(r.skips).toHaveLength(0);
+    expect(r.plans[0].sendAt).toBe('2026-10-11T08:00:00.000Z');
+    expect(Date.parse(r.plans[0].sendAt)).toBeLessThan(Date.parse(NOW));
+  });
+
+  it('T12: نوبت در افق ۲۴ ساعته → صف با send_at آینده (startAt منهای ساعت قبل از موعد)', () => {
+    const r = plan([appt({ id: 'a12' })], [prefs({ reminderHoursBefore: 2 })]);
+    expect(r.plans).toHaveLength(1);
+    expect(r.plans[0].sendAt).toBe('2026-10-12T04:00:00.000Z');
+    expect(Date.parse(r.plans[0].sendAt)).toBeGreaterThan(Date.parse(NOW));
+  });
+
+  it('T13: بدون ساعت شخصی → send_at از defaultHoursBefore محاسبه می‌شود', () => {
+    const r = planReminders({
+      appointments: [appt({ id: 'a13' })],
+      prefsByStudent: new Map([['st-1', prefs({ reminderHoursBefore: undefined })]]),
+      studentNames: new Map([['st-1', 'علی محمدی']]),
+      staffNames: new Map([['staff-1', 'دکتر علی رضایی']]),
+      nowIso: NOW,
+      horizonHours: 24,
+      defaultHoursBefore: 6,
+      clinicName: 'مرکز جامع'
+    });
+    expect(r.plans).toHaveLength(1);
+    expect(r.plans[0].sendAt).toBe('2026-10-12T00:00:00.000Z');
   });
 
   it('T5: نوبت خارج از افق ۲۴ ساعته → رد با دلیل too_soon', () => {
@@ -148,7 +172,7 @@ describe('planReminders (pure)', () => {
     expect(s).toEqual({ skippedDisabled: 1, skippedNoChat: 1, skippedTooSoon: 1, cancelled: 1 });
 
     const summary = buildEnqueueSummary(
-      { plans: [{ appointmentId: 'a', studentId: 's1', staffId: 'x', channel: 'bale', recipient: 'c', dedupKey: 'd', payload: {} }], skips, considered: 4 },
+      { plans: [{ appointmentId: 'a', studentId: 's1', staffId: 'x', channel: 'bale', recipient: 'c', dedupKey: 'd', sendAt: NOW, payload: {} }], skips, considered: 4 },
       3,
       1,
       NOW,

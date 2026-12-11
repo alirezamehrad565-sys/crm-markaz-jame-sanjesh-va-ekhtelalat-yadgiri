@@ -23914,7 +23914,7 @@ function toLatinDigits(value) {
 }
 __name(toLatinDigits, "toLatinDigits");
 function faNormalize(value) {
-  return toLatinDigits(String(value ?? "")).replace(/[\u064B-\u065F\u0670]/g, "").replace(/[يى]/g, "\u06CC").replace(/ك/g, "\u06A9").replace(/[أإآ]/g, "\u0627").replace(/ة/g, "\u0647").replace(/\u200c/g, "").replace(/\s+/g, " ").trim();
+  return toLatinDigits(String(value ?? "")).replace(/[\u064B-\u065F\u0670]/g, "").replace(/\u06C0/g, "\u0647").replace(/[يى]/g, "\u06CC").replace(/ك/g, "\u06A9").replace(/[أإآ]/g, "\u0627").replace(/ة/g, "\u0647").replace(/\u200c/g, "").replace(/\s+/g, " ").trim();
 }
 __name(faNormalize, "faNormalize");
 function sanitizeFaQuery(raw2) {
@@ -23935,6 +23935,7 @@ function faHaystackExpr(sqlColumn) {
     ["\u0625", "\u0627"],
     ["\u0622", "\u0627"],
     ["\u0629", "\u0647"],
+    ["\u06C0", "\u0647"],
     ["\u200C", ""],
     ...Array.from("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9", (ch, i) => [ch, String(i)]),
     ...Array.from("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", (ch, i) => [ch, String(i)])
@@ -24761,9 +24762,9 @@ function scheduleEntryLines(entries) {
 __name(scheduleEntryLines, "scheduleEntryLines");
 var DOC_FAILED_TEXT = "\u062F\u0631\u06CC\u0627\u0641\u062A \u0641\u0627\u06CC\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F \u2014 \u0644\u0637\u0641\u0627\u064B \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.\n\n\u0627\u06AF\u0631 \u0686\u0646\u062F \u0628\u0627\u0631 \u062A\u06A9\u0631\u0627\u0631 \u0634\u062F\u060C \u0628\u0627 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062A\u0645\u0627\u0633 \u0628\u06AF\u06CC\u0631\u06CC\u062F.";
 var STATIC_TEMPLATES = {
-  bot_help: "\u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A:\n\n\u0648\u0631\u0648\u062F: \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\n\xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627\n/today \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u0645\u0631\u0648\u0632 \u0634\u0645\u0627\n/week \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 \u0634\u0645\u0627\n\xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 \u0628\u0627 \u062F\u06A9\u0645\u0647 \u0627\u0646\u062C\u0627\u0645 (\u0647\u0645\u06A9\u0627\u0631\u0627\u0646)\n\xAB\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F\xBB \u2014 \u0622\u0645\u0627\u0631 \u062D\u0636\u0648\u0631 \u06F3\u06F0 \u0631\u0648\u0632 \u0627\u062E\u06CC\u0631 (\u0648\u0627\u0644\u062F\u06CC\u0646)\n\xAB\u0648\u0636\u0639\u06CC\u062A \u0645\u0631\u06A9\u0632\xBB \u2014 \u062E\u0644\u0627\u0635\u0647 \u0627\u0645\u0631\u0648\u0632 \u0645\u0631\u06A9\u0632 (\u0645\u062F\u06CC\u0631/\u0645\u0646\u0634\u06CC)\n/link CODE \u2014 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u06A9\u062F \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0645\u0646\u0634\u06CC (\u0631\u0648\u0634 \u0642\u0628\u0644\u06CC)\n/myid \u2014 \u0646\u0645\u0627\u06CC\u0634 \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 (\u0628\u0631\u0627\u06CC \u062B\u0628\u062A \u062F\u0633\u062A\u06CC)\n/help \u2014 \u0647\u0645\u06CC\u0646 \u0631\u0627\u0647\u0646\u0645\u0627",
+  bot_help: "\u0631\u0627\u0647\u0646\u0645\u0627\u06CC \u0628\u0627\u062A:\n\n\u0648\u0631\u0648\u062F: \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\n\xAB\u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u0646\u0648\u0628\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u200C\u0631\u0648\u06CC \u0634\u0645\u0627\n/today \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u0645\u0631\u0648\u0632 \u0634\u0645\u0627\n/week \u2014 \u0628\u0631\u0646\u0627\u0645\u0647 \u0627\u06CC\u0646 \u0647\u0641\u062A\u0647 \u0634\u0645\u0627\n\xAB\u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0645\u0646\xBB \u2014 \u067E\u06CC\u06AF\u06CC\u0631\u06CC\u200C\u0647\u0627\u06CC \u0631\u0648\u06CC \u0645\u06CC\u0632 \u0634\u0645\u0627 \u0628\u0627 \u062F\u06A9\u0645\u0647 \u0627\u0646\u062C\u0627\u0645 (\u0647\u0645\u06A9\u0627\u0631\u0627\u0646)\n\xAB\u062D\u0636\u0648\u0631 \u0641\u0631\u0632\u0646\u062F\xBB \u2014 \u0622\u0645\u0627\u0631 \u062D\u0636\u0648\u0631 \u06F3\u06F0 \u0631\u0648\u0632 \u0627\u062E\u06CC\u0631 (\u0648\u0627\u0644\u062F\u06CC\u0646)\n/link CODE \u2014 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627 \u06A9\u062F \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0645\u0646\u0634\u06CC (\u0631\u0648\u0634 \u0642\u0628\u0644\u06CC)\n/myid \u2014 \u0646\u0645\u0627\u06CC\u0634 \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 (\u0628\u0631\u0627\u06CC \u062B\u0628\u062A \u062F\u0633\u062A\u06CC)\n/help \u2014 \u0647\u0645\u06CC\u0646 \u0631\u0627\u0647\u0646\u0645\u0627",
   bot_link_invalid: "\u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A.\n\n\u06A9\u062F \u0631\u0648 \u0627\u0632 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u062F\u0631\u06CC\u0627\u0641\u062A \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F:\n/link CODE",
-  bot_link_already: "\u2139\uFE0F \u0627\u06CC\u0646 \u06A9\u062F \u0642\u0628\u0644\u0627\u064B \u0628\u0627 \u0647\u0645\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\u0647\u0645\u06CC\u0646 \u062D\u0627\u0644\u0627 \u0645\u0646\u0648\u06CC \u067E\u0627\u06CC\u06CC\u0646 \u0686\u062A \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0634\u0645\u0627\u0633\u062A.\n\u0628\u0631\u0627\u06CC \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644: \u062F\u06A9\u0645\u0647 \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u06CC\u0627 \u062F\u0633\u062A\u0648\u0631 /exit",
+  bot_link_already: "\u2139\uFE0F \u0627\u06CC\u0646 \u06A9\u062F \u0642\u0628\u0644\u0627\u064B \u0628\u0627 \u0647\u0645\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648 \u0645\u062A\u0635\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A.\n\n\u0647\u0645\u06CC\u0646 \u062D\u0627\u0644\u0627 \u0645\u0646\u0648\u06CC \u067E\u0627\u06CC\u06CC\u0646 \u0686\u062A \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0634\u0645\u0627\u0633\u062A.\n\u0628\u0631\u0627\u06CC \u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644: \u062F\u06A9\u0645\u0647 \xAB\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644\xBB \u06CC\u0627 \u062F\u0633\u062A\u0648\u0631 /unlink",
   bot_identify_notfound: "\u067E\u0631\u0648\u0646\u062F\u0647\u200C\u0627\u06CC \u0628\u0627 \u0627\u06CC\u0646 \u06A9\u062F \u0645\u0644\u06CC/\u0634\u0645\u0627\u0631\u0647 \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F.\n\n\u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F\u060C\n\u06CC\u0627 \u06A9\u062F \u0627\u062A\u0635\u0627\u0644 \u0631\u0648 \u0627\u0632 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u0628\u06AF\u06CC\u0631\u06CC\u062F:\n/link CODE",
   bot_identify_invalid: "\u0642\u0627\u0644\u0628 \u0634\u0646\u0627\u0633\u0647 \u062F\u0631\u0633\u062A \u0646\u06CC\u0633\u062A.\n\n\u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u0631\u0648 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.\n\u0645\u062B\u0627\u0644: \u06F0\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F9 \u06CC\u0627 \u06F0\u06F9\u06F1\u06F2\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7",
   bot_identify_ambiguous: "\u0627\u06CC\u0646 \u0634\u0646\u0627\u0633\u0647 \u0628\u06CC\u0646 \u0686\u0646\u062F \u06A9\u0627\u0631\u0645\u0646\u062F \u0645\u0634\u062A\u0631\u06A9 \u0627\u0633\u062A.\n\n\u0644\u0637\u0641\u0627\u064B \u06A9\u062F \u0645\u0644\u06CC \u062E\u0648\u062F \u0631\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
@@ -24890,10 +24891,10 @@ function renderTemplate(id, vars = {}) {
         "\u06CC\u0627\u062F\u0622\u0648\u0631\u06CC \u0646\u0648\u0628\u062A",
         "",
         line([vars.studentName, "\u0639\u0632\u06CC\u0632\u060C"]),
-        `\u0646\u0648\u0628\u062A \u0634\u0645\u0627 \u062F\u0631 ${clinic} \u0628\u0631\u0627\u06CC \u062A\u0627\u0631\u06CC\u062E ${vars.dateYmd ?? "\u2014"} \u0633\u0627\u0639\u062A ${vars.timeLabel ?? "\u2014"} \u062B\u0628\u062A \u0634\u062F\u0647\u200C\u0647.`,
+        `\u0646\u0648\u0628\u062A \u0634\u0645\u0627 \u062F\u0631 ${clinic} \u0628\u0631\u0627\u06CC \u062A\u0627\u0631\u06CC\u062E ${vars.dateYmd ?? "\u2014"} \u0633\u0627\u0639\u062A ${vars.timeLabel ?? "\u2014"} \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A.`,
         vars.staffName ? `\u0645\u062A\u062E\u0635\u0635: ${vars.staffName}` : void 0,
         "",
-        "\u0627\u06AF\u0647 \u0646\u0645\u06CC\u200C\u062A\u0648\u0646\u06CC\u062F \u062F\u0631 \u062C\u0644\u0633\u0647 \u062D\u0627\u0636\u0631 \u0628\u0634\u06CC\u062F\u060C \u0644\u0637\u0641\u0627\u064B \u0627\u0632 \u0637\u0631\u06CC\u0642 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062E\u0628\u0631 \u0628\u062F\u06CC\u062F."
+        "\u0627\u06AF\u0631 \u0646\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u06CC\u062F \u062F\u0631 \u062C\u0644\u0633\u0647 \u062D\u0627\u0636\u0631 \u0634\u0648\u06CC\u062F\u060C \u0644\u0637\u0641\u0627\u064B \u0627\u0632 \u0637\u0631\u06CC\u0642 \u062F\u0641\u062A\u0631 \u0645\u0631\u06A9\u0632 \u062E\u0628\u0631 \u0628\u062F\u0647\u06CC\u062F."
       ].filter((l) => l !== void 0).join("\n");
     case "appointment_created":
       return [
@@ -24948,7 +24949,7 @@ function renderTemplate(id, vars = {}) {
       ].filter((l) => l !== void 0).join("\n");
     case "bot_welcome":
       return [
-        `\u0633\u0644\u0627\u0645! \u0628\u0647 \u0633\u0627\u0645\u0627\u0646\u0647 ${clinic} \u062E\u0648\u0634 \u0627\u0648\u0645\u062F\u06CC\u062F. `,
+        `\u0633\u0644\u0627\u0645! \u0628\u0647 \u0633\u0627\u0645\u0627\u0646\u0647 ${clinic} \u062E\u0648\u0634 \u0627\u0648\u0645\u062F\u06CC\u062F.`,
         "",
         "\u0628\u0631\u0627\u06CC \u062F\u06CC\u062F\u0646 \u0646\u0648\u0628\u062A\u200C\u0647\u0627 \u0648 \u062F\u0631\u06CC\u0627\u0641\u062A \u06CC\u0627\u062F\u0622\u0648\u0631\u06CC\u060C \u06AF\u0641\u062A\u06AF\u0648\u06CC \u062E\u0648\u062F\u062A\u0648\u0646 \u0631\u0648 \u0645\u062A\u0635\u0644 \u06A9\u0646\u06CC\u062F:",
         "\u0627\u06AF\u0647 \u0648\u0627\u0644\u062F \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0645\u0627 \u06CC\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0645\u0631\u06A9\u0632 \u0647\u0633\u062A\u06CC\u062F \u06A9\u062F \u0645\u0644\u06CC \u06F1\u06F0 \u0631\u0642\u0645\u06CC \u06CC\u0627 \u0634\u0645\u0627\u0631\u0647 \u0647\u0645\u0631\u0627\u0647 \u06F0\u06F9\u2026 \u062E\u0648\u062F \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F.",
@@ -24967,7 +24968,7 @@ ${vars.extra}` : void 0
       ].filter((l) => l !== void 0).join("\n");
     case "bot_myid":
       return [
-        " \u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648:",
+        "\u0634\u0646\u0627\u0633\u0647 \u0627\u06CC\u0646 \u06AF\u0641\u062A\u06AF\u0648:",
         vars.chatId ?? "\u2014",
         "",
         "\u0627\u06CC\u0646 \u0639\u062F\u062F \u0631\u0627 \u062F\u0631 \u0635\u0648\u0631\u062A \u0646\u06CC\u0627\u0632 \u0628\u0647 \u0645\u0646\u0634\u06CC \u0645\u0631\u06A9\u0632 \u0627\u0639\u0644\u0627\u0645 \u06A9\u0646\u06CC\u062F."
@@ -25169,7 +25170,7 @@ ${vars.extra}` : void 0
         `${vars.staffName ?? "\u2014"} \u2014 ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : "\u2014"} \u0633\u0627\u0639\u062A ${faDigits(vars.timeLabel ?? "\u2014")}`,
         vars.extra?.trim() || "",
         "",
-        "\u0644\u06CC\u0633\u062A \u0627\u0646\u062A\u0638\u0627\u0631 \u0631\u0627 \u0627\u0632 \u067E\u0646\u0644 \u0648\u0628 \u062F\u0646\u0628 \u06A9\u0646\u06CC\u062F."
+        "\u0644\u06CC\u0633\u062A \u0627\u0646\u062A\u0638\u0627\u0631 \u0631\u0627 \u0627\u0632 \u067E\u0646\u0644 \u0648\u0628 \u062F\u0646\u0628\u0627\u0644 \u06A9\u0646\u06CC\u062F."
       ].filter((l) => l !== "").join("\n");
     case "homework_assigned":
       return [
@@ -25305,7 +25306,7 @@ ${phone}` : `\u0634\u0645\u0627\u0631\u0647 \u062A\u0645\u0627\u0633 ${clinic} \
         "",
         vars.list ?? "\u2014",
         "",
-        "\u0628\u0639\u062F \u0627\u0632 \u0627\u0646\u062C\u0627\u0645 \u062A\u0645\u0631\u06CC\u0646\u060C \u0639\u06A9\u0633 \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0646\u062A\u06CC\u062C\u0647 \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u062A\u0648\u06CC \u067E\u0631\u0648\u0646\u062F\u0647 \u062B\u0628\u062A \u0634\u0648\u062F."
+        "\u0628\u0639\u062F \u0627\u0632 \u0627\u0646\u062C\u0627\u0645 \u062A\u0645\u0631\u06CC\u0646\u060C \u0639\u06A9\u0633 \u06CC\u0627 \u0641\u0627\u06CC\u0644 \u0646\u062A\u06CC\u062C\u0647 \u0631\u0648 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0628\u0641\u0631\u0633\u062A\u06CC\u062F \u062A\u0627 \u062A\u0648\u06CC \u067E\u0631\u0648\u0646\u062F\u0647 \u062B\u0628\u062A \u0628\u0634\u0647."
       ].join("\n");
     case "bot_class_activity":
       return [
@@ -26212,6 +26213,35 @@ var FetchMediaError = class extends Error {
     this.name = "FetchMediaError";
   }
 };
+async function readBodyCapped(res, maxBytes) {
+  const contentLength = Number(res.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new FetchMediaError("\u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0628\u0644\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u0633\u0642\u0641 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+  }
+  const body = res.body;
+  if (!body) return new Uint8Array(await res.arrayBuffer());
+  const reader = body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (; ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new FetchMediaError("\u062D\u062C\u0645 \u0641\u0627\u06CC\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0628\u0644\u0647 \u0628\u06CC\u0634 \u0627\u0632 \u0633\u0642\u0641 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+__name(readBodyCapped, "readBodyCapped");
 function createBaleMediaFetcher(options) {
   const base = (options.apiBase ?? "https://tapi.bale.ai").replace(/\/+$/, "");
   const doFetch = options.fetchImpl ?? fetch;
@@ -26233,10 +26263,10 @@ function createBaleMediaFetcher(options) {
       try {
         const fileRes = await doFetch(`${base}/file/bot${options.token}/${path.replace(/^\/+/, "")}`);
         if (!fileRes.ok) throw new FetchMediaError("\u062F\u0627\u0646\u0644\u0648\u062F \u0641\u0627\u06CC\u0644 \u0627\u0632 \u0628\u0644\u0647 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F");
-        const buf = await fileRes.arrayBuffer();
-        if (buf.byteLength === 0) throw new FetchMediaError("\u0641\u0627\u06CC\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0628\u0644\u0647 \u062E\u0627\u0644\u06CC \u0627\u0633\u062A");
+        const bytes = await readBodyCapped(fileRes, MAX_EXERCISE_FILE_BYTES);
+        if (bytes.byteLength === 0) throw new FetchMediaError("\u0641\u0627\u06CC\u0644 \u062F\u0631\u06CC\u0627\u0641\u062A\u06CC \u0627\u0632 \u0628\u0644\u0647 \u062E\u0627\u0644\u06CC \u0627\u0633\u062A");
         return {
-          bytes: new Uint8Array(buf),
+          bytes,
           mime: fileRes.headers.get("content-type")
         };
       } catch (err) {
@@ -30265,15 +30295,19 @@ function registerRoutes3(app, service) {
       200
     );
   });
-  app.get("/api/students/by-national-id/:nationalId", async (c) => {
+  app.get("/api/students/by-national-id/:nationalId", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
     const nationalId = normalizeNationalId(c.req.param("nationalId"));
     const student = await service.getStudentByNationalId(nationalId);
     if (!student) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+    await service.assertAccess(student.id, actor);
     return c.json({ data: student }, 200);
   });
-  app.get("/api/students/:id", async (c) => {
+  app.get("/api/students/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
     const student = await service.getStudentById(c.req.param("id"));
     if (!student) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+    await service.assertAccess(student.id, actor);
     return c.json({ data: student }, 200);
   });
   app.patch("/api/students/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
@@ -30391,6 +30425,7 @@ function registerRoutes3(app, service) {
   });
   app.post("/api/students/:id/teachers", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param("id"), actor);
     const body = StudentTeacherSchema.parse(await c.req.json());
     const item = await service.addStudentTeacher(
       c.req.param("id"),
@@ -30401,11 +30436,34 @@ function registerRoutes3(app, service) {
   });
   app.delete("/api/students/:id/teachers/:teacherId", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param("id"), actor);
     await service.deleteStudentTeacher(c.req.param("id"), c.req.param("teacherId"), actor);
     return c.body(null, 204);
   });
 }
 __name(registerRoutes3, "registerRoutes");
+
+// src/core/shared/student-scope.ts
+async function assertStudentScope(db, actor, studentId) {
+  if (actor.role === "manager" || actor.role === "secretary") return;
+  const row = await db.queryOne(
+    `SELECT owner_staff_id FROM students WHERE id = ?`,
+    [studentId]
+  );
+  if (!row) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+  if (actor.role === "therapist" && row.owner_staff_id === actor.staffId) return;
+  const linked = await db.queryOne(
+    `SELECT sas.student_id
+       FROM appointments sa
+       JOIN appointment_students sas ON sas.appointment_id = sa.id
+      WHERE sa.staff_id = ? AND sas.student_id = ?`,
+    [actor.staffId, studentId]
+  );
+  if (!linked) {
+    throw new ForbiddenError("\u062F\u0633\u062A\u0631\u0633\u06CC \u0628\u0647 \u0627\u06CC\u0646 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0645\u062F\u06CC\u0631\u060C \u0645\u0646\u0634\u06CC \u06CC\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631\u0650 \u0645\u0633\u0626\u0648\u0644 \u067E\u0631\u0648\u0646\u062F\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+  }
+}
+__name(assertStudentScope, "assertStudentScope");
 
 // src/application/student-timeline/types.ts
 var TIMELINE_KINDS = [
@@ -30683,9 +30741,10 @@ function createStudentTimelineService(db) {
   }
   __name(actorNames, "actorNames");
   return {
-    async list(studentId, filters, _actor) {
+    async list(studentId, filters, actor) {
       const student = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [studentId]);
       if (!student) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+      await assertStudentScope(db, actor, studentId);
       const raw2 = [];
       const studentAudits = await db.query(
         `SELECT id, actor_id, action, resource_type, resource_id, changes, strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at
@@ -36967,9 +37026,11 @@ function createExerciseBankService(deps) {
       const row = await getExerciseRow(id);
       return row ? fileFromStorage(row.file_key, row.file_name, row.file_mime) : null;
     },
+    // پیشوند دامنهٔ dl. در payload، توکن دانلود را از هر امضای دیگر با همین راز (نشست JWT/وبهوک) جدا می‌کند؛ توکن‌های کهنهٔ بی‌پیشوند با پایان TTL هفت‌روزه طی یک هفته خودبه‌خود می‌میرند.
     async mintDownloadToken(exerciseId, fileId) {
       const exp = Math.floor(Date.now() / 1e3) + EXB_DOWNLOAD_TTL_SECONDS;
-      const payload = fileId ? `${exerciseId}.${fileId}.${exp}` : `${exerciseId}.${exp}`;
+      const body = fileId ? `${exerciseId}.${fileId}.${exp}` : `${exerciseId}.${exp}`;
+      const payload = `dl.${body}`;
       const signature = await hmacSign(payload, downloadSecret);
       return `${base64UrlEncode2(payload)}.${signature}`;
     },
@@ -36984,9 +37045,10 @@ function createExerciseBankService(deps) {
       } catch {
         return null;
       }
+      if (!payload.startsWith("dl.")) return null;
       const sep = payload.lastIndexOf(".");
-      if (sep <= 0) return null;
-      const head = payload.slice(0, sep);
+      if (sep <= 3) return null;
+      const head = payload.slice(3, sep);
       const exp = Number(payload.slice(sep + 1));
       if (!Number.isInteger(exp) || exp * 1e3 < Date.now()) return null;
       const headDot = head.indexOf(".");
@@ -37821,6 +37883,63 @@ function createExerciseBankService(deps) {
 }
 __name(createExerciseBankService, "createExerciseBankService");
 
+// src/core/db/client.ts
+function createDb(d1, logger) {
+  const base = {
+    async query(sql, params = []) {
+      const stmt = d1.prepare(sql).bind(...params);
+      const res = await stmt.all();
+      return res.results ?? [];
+    },
+    async queryOne(sql, params = []) {
+      const rows = await base.query(sql, params);
+      return rows.length > 0 ? rows[0] : null;
+    },
+    async execute(sql, params = []) {
+      return d1.prepare(sql).bind(...params).run();
+    },
+    prepare(sql, params = []) {
+      return d1.prepare(sql).bind(...params);
+    },
+    async batch(statements) {
+      if (statements.length === 0) return [];
+      return d1.batch(statements);
+    },
+    async transaction(fn) {
+      const statements = [];
+      const tx = {
+        query: /* @__PURE__ */ __name((sql, params = []) => base.query(sql, params), "query"),
+        queryOne: /* @__PURE__ */ __name((sql, params = []) => base.queryOne(sql, params), "queryOne"),
+        prepare: /* @__PURE__ */ __name((sql, params = []) => base.prepare(sql, params), "prepare"),
+        execute: /* @__PURE__ */ __name((sql, params = []) => {
+          statements.push(d1.prepare(sql).bind(...params));
+          return Promise.resolve({ success: true, meta: {} });
+        }, "execute"),
+        batch: /* @__PURE__ */ __name((stmts) => {
+          statements.push(...stmts);
+          return Promise.resolve([]);
+        }, "batch"),
+        transaction: /* @__PURE__ */ __name((fn2) => fn2(tx), "transaction")
+      };
+      const result = await fn(tx);
+      if (statements.length > 0) {
+        try {
+          await d1.batch(statements);
+        } catch (err) {
+          logger?.error("transaction.batch.failed", {
+            statementCount: statements.length,
+            error: err instanceof Error ? err.message : "unknown"
+          });
+          throw err;
+        }
+      }
+      return result;
+    }
+  };
+  return base;
+}
+__name(createDb, "createDb");
+
 // src/domain/exercise-bank/activities-page.ts
 var FORMAT_LABELS = {
   worksheet: "\u06A9\u0627\u0631\u0628\u0631\u06AF",
@@ -38230,8 +38349,9 @@ function registerExerciseBankRoutes(app, service) {
     const keys = await service.focusForStudent(UuidSchema.parse(c.req.param("id")));
     return c.json({ data: keys }, 200);
   });
-  app.put("/api/students/:id/focus", async (c) => {
+  app.put("/api/students/:id/focus", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param("id"));
     const body = ReplaceStudentFocusSchema.parse(await c.req.json());
     const keys = await service.replaceFocusForStudent(UuidSchema.parse(c.req.param("id")), body.focus_keys, actor);
     return c.json({ data: keys }, 200);
@@ -38261,10 +38381,11 @@ function registerExerciseBankRoutes(app, service) {
     });
     return c.json({ data: items }, 200);
   });
+  const SendBatchNoteSchema = external_exports.object({ note: external_exports.string().trim().max(EXERCISE_BATCH_NOTE_MAX, `\u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u0628\u06CC\u0634 \u0627\u0632 ${EXERCISE_BATCH_NOTE_MAX} \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`).nullish() });
   app.post("/api/exercises/batches/:id/send", requireRole("manager", "therapist", "secretary"), async (c) => {
     const actor = getAuthContext(c);
-    const body = await c.req.json().catch(() => ({ note: null }));
-    const result = await service.sendBatch(UuidSchema.parse(c.req.param("id")), { note: body?.note ?? null }, actor);
+    const body = SendBatchNoteSchema.parse(await c.req.json().catch(() => ({})));
+    const result = await service.sendBatch(UuidSchema.parse(c.req.param("id")), { note: body.note ?? null }, actor);
     return c.json({ data: result }, 200);
   });
 }
@@ -38534,6 +38655,7 @@ function createDocumentRequestService(deps) {
   __name(newestOpenRequest, "newestOpenRequest");
   return {
     async create(studentId, input2, actor) {
+      await assertStudentScope(db, actor, studentId);
       const student = await db.queryOne(
         `SELECT id, first_name, last_name FROM students WHERE id = ?`,
         [studentId]
@@ -38601,14 +38723,16 @@ function createDocumentRequestService(deps) {
       const row = await db.queryOne(`${DOC_REQUEST_SELECT} WHERE r.id = ?`, [id]);
       return { request: requestRowToRecord(row), deliveredChats: delivered };
     },
-    async listRequests(studentId) {
+    async listRequests(studentId, actor) {
+      await assertStudentScope(db, actor, studentId);
       const rows = await db.query(
         `${DOC_REQUEST_SELECT} WHERE r.student_id = ? ORDER BY r.sent_at DESC, r.id DESC LIMIT 100`,
         [studentId]
       );
       return rows.map(requestRowToRecord);
     },
-    async listDocs(studentId) {
+    async listDocs(studentId, actor) {
+      await assertStudentScope(db, actor, studentId);
       const rows = await db.query(
         `SELECT id, student_id, request_id, media_kind, file_name, file_mime, file_size, file_key, caption, chat_id, stored_at
            FROM student_received_docs
@@ -38622,6 +38746,7 @@ function createDocumentRequestService(deps) {
     async close(requestId, actor) {
       const row = await db.queryOne(`${DOC_REQUEST_SELECT} WHERE r.id = ?`, [requestId]);
       if (!row) throw new NotFoundError("\u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0645\u062F\u0627\u0631\u06A9");
+      await assertStudentScope(db, actor, row.student_id);
       if (row.status === "closed") throw new ConflictError("\u0627\u06CC\u0646 \u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0642\u0628\u0644\u0627\u064B \u0628\u0633\u062A\u0647 \u0634\u062F\u0647 \u0627\u0633\u062A");
       await db.execute(
         `UPDATE document_requests SET status = 'closed', closed_at = ? WHERE id = ?`,
@@ -38705,13 +38830,14 @@ function createDocumentRequestService(deps) {
       log.info("doc.received", { id, requestId: openRow.id, studentId: openRow.student_id, size: fetched.bytes.length });
       return { text: renderTemplate("bot_doc_received", { studentName, title: media.type === "photo" ? "\u0639\u06A9\u0633" : "\u0641\u0627\u06CC\u0644" }), buttons: null };
     },
-    async getDocFile(docId) {
+    async getDocFile(docId, actor) {
       const row = await db.queryOne(
         `SELECT id, student_id, request_id, media_kind, file_name, file_mime, file_size, file_key, caption, chat_id, stored_at
            FROM student_received_docs WHERE id = ?`,
         [docId]
       );
       if (!row) return null;
+      await assertStudentScope(db, actor, row.student_id);
       const obj = await storage.get(row.file_key);
       if (!obj) return null;
       return { bytes: obj.bytes, filename: row.file_name, mime: row.file_mime ?? obj.mime };
@@ -38723,7 +38849,7 @@ __name(createDocumentRequestService, "createDocumentRequestService");
 // src/domain/document-requests/routes.ts
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function registerRoutes4(app, service) {
-  app.post("/api/students/:id/document-requests", async (c) => {
+  app.post("/api/students/:id/document-requests", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const body = await c.req.json().catch(() => ({}));
     const raw2 = body ?? {};
@@ -38739,23 +38865,26 @@ function registerRoutes4(app, service) {
     );
     return c.json({ data: result }, 201);
   });
-  app.get("/api/students/:id/document-requests", async (c) => {
-    const items = await service.listRequests(c.req.param("id"));
+  app.get("/api/students/:id/document-requests", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const items = await service.listRequests(c.req.param("id"), actor);
     return c.json({ data: items }, 200);
   });
-  app.get("/api/students/:id/received-docs", async (c) => {
-    const items = await service.listDocs(c.req.param("id"));
+  app.get("/api/students/:id/received-docs", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    const items = await service.listDocs(c.req.param("id"), actor);
     return c.json({ data: items }, 200);
   });
-  app.post("/api/requests/:id/close", async (c) => {
+  app.post("/api/requests/:id/close", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const request = await service.close(c.req.param("id"), actor);
     return c.json({ data: request }, 200);
   });
-  app.get("/api/students/:id/received-docs/:docId/file", async (c) => {
+  app.get("/api/students/:id/received-docs/:docId/file", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
     const docId = c.req.param("docId");
     if (!UUID_RE.test(docId)) throw new NotFoundError("\u0645\u062F\u0631\u06A9");
-    const file2 = await service.getDocFile(docId);
+    const file2 = await service.getDocFile(docId, actor);
     if (!file2) throw new NotFoundError("\u0645\u062F\u0631\u06A9");
     const asciiFallback = file2.filename.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
     const mime = file2.mime === "text/html" ? "text/html; charset=utf-8" : file2.mime;
@@ -43413,7 +43542,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.7";
+var APP_VERSION = "1.28.8";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -48647,11 +48776,13 @@ function registerCaseEventsRoutes(app, service) {
     await service.deleteType(c.req.param("id"), actor);
     return c.json({ ok: true }, 200);
   });
-  app.get("/api/students/:id/case-events/suggest", async (c) => {
+  app.get("/api/students/:id/case-events/suggest", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param("id"));
     const items = await service.suggestTypesForStudent(c.req.param("id"));
     return c.json({ data: items }, 200);
   });
-  app.get("/api/case-events/pending", async (c) => {
+  app.get("/api/case-events/pending", requireRole("manager", "secretary", "therapist"), async (c) => {
     const items = await service.listPendingChecklists();
     return c.json({ data: items }, 200);
   });
@@ -48696,22 +48827,26 @@ function registerCaseEventsRoutes(app, service) {
     );
     return c.json({ data: result }, 200);
   });
-  app.get("/api/students/:id/case-events", async (c) => {
+  app.get("/api/students/:id/case-events", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param("id"));
     const items = await service.listEventsByStudent(c.req.param("id"), {
       limit: c.req.query("limit") ? Number(c.req.query("limit")) : void 0
     });
     return c.json({ data: items }, 200);
   });
-  app.get("/api/case-events/by-appointments", async (c) => {
+  app.get("/api/case-events/by-appointments", requireRole("manager", "secretary", "therapist"), async (c) => {
     const ids = (c.req.query("ids") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     const map2 = await service.listEventsByAppointments(ids);
     const out = {};
     for (const [k, v] of map2) out[k] = v;
     return c.json({ data: out }, 200);
   });
-  app.get("/api/case-events/:id", async (c) => {
+  app.get("/api/case-events/:id", requireRole("manager", "secretary", "therapist"), async (c) => {
+    const actor = getAuthContext(c);
     const item = await service.getEventById(c.req.param("id"));
     if (!item) return c.json({ error: { code: "NOT_FOUND", message: "\u0631\u0648\u06CC\u062F\u0627\u062F \u06CC\u0627\u0641\u062A \u0646\u0634\u062F" } }, 404);
+    await assertStudentScope(createDb(c.env.DB), actor, item.studentId);
     return c.json({ data: item }, 200);
   });
   app.get("/api/appointments/:id/case-events", async (c) => {
@@ -52132,9 +52267,9 @@ function accuracyThresholdsOf(rule) {
 __name(accuracyThresholdsOf, "accuracyThresholdsOf");
 var NUMLINE_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.numline.stage_rule);
 function accuracyOutcomeOf(rule, accuracy) {
-  if (!pctOk2(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+  if (!pctOk2(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: null };
   const stars = pctOk2(accuracy, rule.star3.value) ? 3 : pctOk2(accuracy, rule.star2.value) ? 2 : 1;
-  return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+  return { passed: true, stars, thresholds: null };
 }
 __name(accuracyOutcomeOf, "accuracyOutcomeOf");
 function stageOutcomeFor(kind, summary) {
@@ -52145,11 +52280,11 @@ function stageOutcomeFor(kind, summary) {
   if (kind === "nback") {
     const hit = summary.nback && typeof summary.nback.match_pct === "number" ? summary.nback.match_pct : null;
     if (!nbackMasteryGateOf(summary.pct.accuracy, rule.pass.value, hit)) {
-      return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+      return { passed: false, stars: 0, thresholds: null };
     }
     const acc = summary.pct.accuracy;
     const stars = pctOk2(acc, rule.star3.value) ? 3 : pctOk2(acc, rule.star2.value) ? 2 : 1;
-    return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+    return { passed: true, stars, thresholds: null };
   }
   return accuracyOutcomeOf(rule, summary.pct.accuracy);
 }
@@ -54193,8 +54328,11 @@ function createGamesService(deps) {
   }
   __name(retirePackage, "retirePackage");
   async function createPrescription(input2, actor) {
-    const child = await db.queryOne(`SELECT id FROM students WHERE id = ? AND active = 1`, [input2.childId]);
+    const child = await db.queryOne(`SELECT id, owner_staff_id FROM students WHERE id = ? AND active = 1`, [input2.childId]);
     if (!child) throw new NotFoundError("\u06A9\u0648\u062F\u06A9");
+    if (actor.role === "therapist" && child.owner_staff_id !== actor.staffId) {
+      throw new ForbiddenError("\u062A\u062C\u0648\u06CC\u0632 \u0628\u0627\u0632\u06CC \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0645\u062F\u06CC\u0631 \u06CC\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631\u0650 \u0645\u0633\u0626\u0648\u0644 \u067E\u0631\u0648\u0646\u062F\u0647 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+    }
     let pkg;
     try {
       pkg = await loadPackage(input2.packageId, input2.packageVersion);
@@ -54453,10 +54591,14 @@ function createGamesService(deps) {
       throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u06CC\u0646 \u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A");
     }
     const id = crypto.randomUUID();
-    await db.execute(
-      `INSERT INTO game_missions (id, prescription_id, scheduled_for, mission_ref, status) VALUES (?,?,?,?, 'pending')`,
-      [id, input2.prescriptionId, input2.scheduledFor, input2.missionRef]
+    const capSql = `(SELECT COUNT(*) FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN ('pending','in_progress','done'))`;
+    const inserted = await db.execute(
+      `INSERT INTO game_missions (id, prescription_id, scheduled_for, mission_ref, status)
+       SELECT ?,?,?,?, 'pending' WHERE ${capSql} < ?`,
+      [id, input2.prescriptionId, input2.scheduledFor, input2.missionRef, rx.childId, input2.scheduledFor, pkgDose.max_missions_per_day]
     );
+    if ((inserted?.meta?.changes ?? 0) === 0) throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u06CC\u0646 \u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A");
     await audit.log({ actorId: actor.staffId, action: "game_mission_schedule", resourceType: "game_mission", resourceId: id });
     return missionRowToRecord(await db.queryOne(`SELECT * FROM game_missions WHERE id = ?`, [id]));
   }
@@ -54525,10 +54667,16 @@ function createGamesService(deps) {
     const endOfDay = tehranDayRange(missionRow.scheduled_for).end;
     const ttlEnd = new Date(issuedAt.getTime() + ttlMinutes * 60 * 1e3);
     const expiresAt = new Date(Math.min(new Date(endOfDay).getTime(), ttlEnd.getTime()));
-    await db.execute(
-      `INSERT INTO game_links (jti, mission_id, token_hash, issued_by, expires_at) VALUES (?,?,?,?,?)`,
-      [jti, missionId, await sha256Hex2(token), actor.staffId, isoOf2(expiresAt)]
+    const executedCapSql = `(SELECT COUNT(*) FROM game_missions m JOIN game_prescriptions p ON p.id = m.prescription_id
+       WHERE p.child_id = ? AND m.scheduled_for = ? AND m.status IN ('in_progress','done'))`;
+    const linkInserted = await db.execute(
+      `INSERT INTO game_links (jti, mission_id, token_hash, issued_by, expires_at)
+       SELECT ?,?,?,?,? WHERE ${executedCapSql} < ?`,
+      [jti, missionId, await sha256Hex2(token), actor.staffId, isoOf2(expiresAt), rxRow.child_id, missionRow.scheduled_for, dose.max_missions_per_day]
     );
+    if ((linkInserted?.meta?.changes ?? 0) === 0) {
+      throw new ConflictError("\u0633\u0642\u0641 \u0645\u0623\u0645\u0648\u0631\u06CC\u062A\u200C\u0647\u0627\u06CC \u0627\u0645\u0631\u0648\u0632 \u067E\u0631 \u0627\u0633\u062A\u061B \u067E\u06CC\u0627\u0645 \u067E\u0627\u06CC\u0627\u0646 \u0622\u0631\u0627\u0645 \u0646\u0634\u0627\u0646 \u062F\u0627\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F");
+    }
     await audit.log({ actorId: actor.staffId, action: "game_link_issue", resourceType: "game_link", resourceId: jti });
     const base = deps.publicBaseUrl?.replace(/\/+$/, "") ?? "";
     return { jti, token, url: `${base}${LINK_URL_PATH}${token}`, expiresAt: isoOf2(expiresAt) };
@@ -55072,10 +55220,13 @@ function createGamesService(deps) {
     if (res.session && res.session.state === "parent_pre") {
       if (groupRef) await stampSessionGroup(res.session.id, groupRef, res.session);
       const nowIso2 = isoOf2(now());
-      await db.execute(
-        `UPDATE game_sessions SET state = 'child_active', started_at = COALESCE(started_at, ?), last_activity_at = ? WHERE id = ?`,
+      const flipped = await db.execute(
+        `UPDATE game_sessions SET state = 'child_active', started_at = COALESCE(started_at, ?), last_activity_at = ? WHERE id = ? AND state = 'parent_pre'`,
         [nowIso2, nowIso2, res.session.id]
       );
+      if ((flipped?.meta?.changes ?? 0) === 0) {
+        return stateViewOf(await resolveLink(token));
+      }
       await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
       const fresh2 = await resolveLink(token);
       return stateViewOf(fresh2);
@@ -55085,11 +55236,15 @@ function createGamesService(deps) {
       const seed = await sessionSeedOf(res, id);
       const nowIso2 = isoOf2(now());
       const groupIdx = groupRef ? await nextGroupIndexOf(groupRef) : null;
-      await db.execute(
+      const inserted = await db.execute(
         `INSERT INTO game_sessions (id, mission_id, state, validity, purpose, sequence_json, stage_id, started_at, last_activity_at, session_group_id, activity_index, link_jti)
-         VALUES (?,?,'child_active','valid',?,?,?,?,?,?,?,?)`,
-        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso2, nowIso2, groupRef ?? null, groupIdx, res.link.jti]
+         SELECT ?,?,'child_active','valid',?,?,?,?,?,?,?,?
+         WHERE NOT EXISTS (SELECT 1 FROM game_sessions WHERE mission_id = ? AND link_jti = ?)`,
+        [id, res.mission.id, seed.mode, seed.sequenceJson, seed.stageId, nowIso2, nowIso2, groupRef ?? null, groupIdx, res.link.jti, res.mission.id, res.link.jti]
       );
+      if ((inserted?.meta?.changes ?? 0) === 0) {
+        return stateViewOf(await resolveLink(token));
+      }
     }
     await db.execute(`UPDATE game_missions SET status = 'in_progress' WHERE id = ? AND status = 'pending'`, [res.mission.id]);
     const fresh = await resolveLink(token);
@@ -55145,48 +55300,49 @@ function createGamesService(deps) {
     const rtMs = typeof draft.rt_ms === "number" && Number.isFinite(draft.rt_ms) ? draft.rt_ms < 0 ? null : draft.rt_ms > MAX_RT_MS ? null : Math.round(draft.rt_ms) : null;
     const scored = scoreAttempt(item, mission, draft.response, rtMs);
     const evidence = trialEvidenceOf(draft.response);
-    const existing = await db.queryOne(`SELECT * FROM game_attempts WHERE idem_key = ?`, [draft.idem_key]);
+    const existing = await db.queryOne(`SELECT * FROM game_attempts WHERE session_id = ? AND idem_key = ?`, [session.id, draft.idem_key]);
     if (existing) return feedbackOf(item, existing.correct === 1, parseJson2(existing.response_json, {}));
     const answered = await db.queryOne(
       `SELECT correct, response_json FROM game_attempts WHERE session_id = ? AND item_id = ?`,
       [session.id, item.id]
     );
     if (answered) return feedbackOf(item, answered.correct === 1, parseJson2(answered.response_json, {}));
-    try {
-      await db.execute(
-        `INSERT INTO game_attempts (id, session_id, item_id, phase, response_json, correct, rt_ms, rt_valid, idem_key,
+    const insertAttempt = /* @__PURE__ */ __name((idemKey) => db.execute(
+      `INSERT INTO game_attempts (id, session_id, item_id, phase, response_json, correct, rt_ms, rt_valid, idem_key,
           presented_at_ms, frame_drops, max_frame_delta_ms, touch_count, premature_count, multiple_count,
           out_of_surface_count, window_ms, created_at)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [
-          crypto.randomUUID(),
-          session.id,
-          item.id,
-          item.phase,
-          JSON.stringify(draft.response ?? {}),
-          scored.correct ? 1 : 0,
-          scored.rtMs,
-          scored.rtValid ? 1 : 0,
-          draft.idem_key,
-          evidence.presented_at_ms,
-          evidence.frame_drops,
-          evidence.max_frame_delta_ms,
-          evidence.touch_count,
-          evidence.premature_count,
-          evidence.multiple_count,
-          evidence.out_of_surface_count,
-          evidence.window_ms,
-          isoOf2(now())
-        ]
-      );
+      [
+        crypto.randomUUID(),
+        session.id,
+        item.id,
+        item.phase,
+        JSON.stringify(draft.response ?? {}),
+        scored.correct ? 1 : 0,
+        scored.rtMs,
+        scored.rtValid ? 1 : 0,
+        idemKey,
+        evidence.presented_at_ms,
+        evidence.frame_drops,
+        evidence.max_frame_delta_ms,
+        evidence.touch_count,
+        evidence.premature_count,
+        evidence.multiple_count,
+        evidence.out_of_surface_count,
+        evidence.window_ms,
+        isoOf2(now())
+      ]
+    ), "insertAttempt");
+    try {
+      await insertAttempt(draft.idem_key);
     } catch (err) {
       const winner = await db.queryOne(
-        `SELECT * FROM game_attempts WHERE idem_key = ? OR (session_id = ? AND item_id = ?)
+        `SELECT * FROM game_attempts WHERE session_id = ? AND (idem_key = ? OR item_id = ?)
          ORDER BY created_at LIMIT 1`,
-        [draft.idem_key, session.id, item.id]
+        [session.id, draft.idem_key, item.id]
       );
-      if (!winner) throw err;
-      return feedbackOf(item, winner.correct === 1, parseJson2(winner.response_json, {}));
+      if (winner) return feedbackOf(item, winner.correct === 1, parseJson2(winner.response_json, {}));
+      await insertAttempt(`srv-${crypto.randomUUID()}`);
     }
     await db.execute(`UPDATE game_sessions SET last_activity_at = ? WHERE id = ?`, [isoOf2(now()), session.id]);
     return feedbackOf(item, scored.correct, draft.response);
@@ -55267,18 +55423,25 @@ function createGamesService(deps) {
       protocolForAge(res.pkg.body.mode ?? "training", null).params.block_size.value
     );
     const metrics = [];
+    const higherIsBetterById = /* @__PURE__ */ new Map();
     for (const metricId of metricIds) {
-      const metricRow = await db.queryOne(`SELECT * FROM game_metrics WHERE id = ?`, [metricId]) ?? ENGINE_METRICS.find((m) => m.id === metricId) ?? null;
+      const metricRow = await db.queryOne(`SELECT id, title_fa, unit, higher_is_better != 0 AS higher_is_better, source, formula FROM game_metrics WHERE id = ?`, [metricId]) ?? ENGINE_METRICS.find((m) => m.id === metricId) ?? null;
       if (!metricRow) continue;
       const value = computeMetricValue(metricRow.formula, probeScored);
       if (value !== null && Number.isFinite(value)) {
         metrics.push({ metricId: metricRow.id, value, unit: metricRow.unit, probeCount: probeScored.length, injected: false });
+        const hb = metricRow.higher_is_better;
+        higherIsBetterById.set(metricRow.id, hb === true || hb === 1);
       }
     }
     if (metrics.length > 0 && res.rx.pathway_id && deps.injectPathProbe) {
       const actor = await staffActorOf(res.rx.created_by);
       if (actor) {
         for (const outcome of metrics) {
+          if (higherIsBetterById.get(outcome.metricId) !== true) {
+            logger.warn("games.probe.inject_skipped_lower_is_better", { metric: outcome.metricId, session_id: session.id });
+            continue;
+          }
           try {
             await deps.injectPathProbe(res.rx.pathway_id, {
               metric: outcome.metricId,
@@ -56604,6 +56767,16 @@ var ArcadeResultMetricsSchema = external_exports.object({
   cb_rounds: external_exports.number().int().min(1).max(6),
   cb_blocks: external_exports.number().int().min(0).max(200),
   cb_level: external_exports.number().int().min(1).max(6),
+  // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
+  // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
+  // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
+  cb_detail: external_exports.array(external_exports.object({
+    l: external_exports.number().int().min(1).max(6),
+    u: external_exports.number().int().min(0).max(99),
+    a: external_exports.number().int().min(0).max(99),
+    ok: external_exports.boolean(),
+    rt: external_exports.number().int().min(0).max(6e5)
+  })).max(6),
   c10_error_ms: external_exports.number().int().min(0).max(6e4),
   c10_result_ms: external_exports.number().int().min(0).max(18e4),
   c10_mode: external_exports.number().int().min(1).max(2),
@@ -57466,6 +57639,7 @@ var GAME_METRIC_DROPS = {
     "cb_rounds",
     "cb_blocks",
     "cb_level",
+    "cb_detail",
     "sd_detail",
     "sd_level"
   ]
@@ -57949,7 +58123,6 @@ function registerGamesRoutes(app, service) {
     const rows = await service.arcadeResultsOfChild(c.req.param("childId"));
     return c.json({ data: rows }, 200, { "Cache-Control": "no-store" });
   });
-  const insights = service;
   app.get("/api/games/children/:childId/progress", requireRole("manager", "therapist"), async (c) => {
     const rawWeeks = c.req.query("weeks");
     let weeks = 12;
@@ -57958,11 +58131,11 @@ function registerGamesRoutes(app, service) {
       if (Number.isFinite(parsed)) weeks = parsed;
     }
     weeks = Math.min(26, Math.max(1, weeks));
-    const data = await insights.childProgressReport(c.req.param("childId"), weeks);
+    const data = await service.childProgressReport(c.req.param("childId"), weeks);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
   app.get("/api/games/children/:childId/recommendations", requireRole("manager", "therapist"), async (c) => {
-    const data = await insights.childRecommendations(c.req.param("childId"));
+    const data = await service.childRecommendations(c.req.param("childId"));
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
   app.post("/api/games/children/:childId/session-engine", requireRole("manager", "therapist"), async (c) => {
@@ -57974,7 +58147,7 @@ function registerGamesRoutes(app, service) {
     }
     const rawRefs = (body && typeof body === "object" && !Array.isArray(body) && body.last_queue_refs) ?? [];
     const refs = sanitizeLastQueueRefs(rawRefs);
-    const data = await insights.childSessionEngine(c.req.param("childId"), refs);
+    const data = await service.childSessionEngine(c.req.param("childId"), refs);
     return c.json({ data }, 200, { "Cache-Control": "no-store" });
   });
 }
@@ -66442,8 +66615,9 @@ function registerRoutes5(app, service) {
     const items = await service.forStudent(c.req.param("id"));
     return c.json({ data: items }, 200);
   });
-  app.put("/api/students/:id/tags", async (c) => {
+  app.put("/api/students/:id/tags", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
+    await assertStudentScope(createDb(c.env.DB), actor, c.req.param("id"));
     const body = ReplaceStudentTagsSchema.parse(await c.req.json());
     const items = await service.replaceForStudent(c.req.param("id"), body.tag_ids, actor);
     return c.json({ data: items }, 200);
@@ -70111,7 +70285,7 @@ var CpJsonParseError = class extends AppError {
     this.name = "CpJsonParseError";
   }
 };
-async function readBodyCapped(res, maxBytes) {
+async function readBodyCapped2(res, maxBytes) {
   const declared = res.headers.get("content-length");
   if (declared) {
     const n = Number(declared);
@@ -70154,9 +70328,9 @@ async function readBodyCapped(res, maxBytes) {
   }
   return out;
 }
-__name(readBodyCapped, "readBodyCapped");
+__name(readBodyCapped2, "readBodyCapped");
 async function readJsonCapped(res, maxBytes = CP_RESPONSE_BODY_MAX_BYTES) {
-  const bytes = await readBodyCapped(res, maxBytes);
+  const bytes = await readBodyCapped2(res, maxBytes);
   const text = new TextDecoder("utf-8").decode(bytes);
   try {
     return JSON.parse(text);
@@ -70166,12 +70340,12 @@ async function readJsonCapped(res, maxBytes = CP_RESPONSE_BODY_MAX_BYTES) {
 }
 __name(readJsonCapped, "readJsonCapped");
 async function readTextCapped(res, maxBytes = CP_RESPONSE_BODY_MAX_BYTES) {
-  const bytes = await readBodyCapped(res, maxBytes);
+  const bytes = await readBodyCapped2(res, maxBytes);
   return new TextDecoder("utf-8").decode(bytes);
 }
 __name(readTextCapped, "readTextCapped");
 async function readBytesCapped(res, maxBytes = CP_FILE_MAX_BYTES) {
-  const bytes = await readBodyCapped(res, maxBytes);
+  const bytes = await readBodyCapped2(res, maxBytes);
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 __name(readBytesCapped, "readBytesCapped");
@@ -74491,10 +74665,6 @@ function planReminders(input2) {
         continue;
       }
       const hoursBefore = pref?.reminderHoursBefore ?? input2.defaultHoursBefore ?? DEFAULT_REMINDER_HOURS_BEFORE;
-      if (msUntilStart < hoursBefore * 60 * 60 * 1e3) {
-        skips.push({ appointmentId: appointment.id, studentId: s.studentId, reason: "too_soon" });
-        continue;
-      }
       plans.push({
         appointmentId: appointment.id,
         studentId: s.studentId,
@@ -74502,6 +74672,7 @@ function planReminders(input2) {
         channel: pref?.channel ?? "bale",
         recipient: chatId,
         dedupKey: reminderDedupKey(appointment.id, s.studentId),
+        sendAt: new Date(startMs - hoursBefore * 60 * 60 * 1e3).toISOString(),
         payload: {
           studentName: input2.studentNames.get(s.studentId) ?? "",
           staffName: input2.staffNames.get(appointment.staffId) ?? "",
@@ -77235,6 +77406,7 @@ function createNotificationSendersSection(ctx) {
     async sendReportToStudentTeacher(studentId, text, actor) {
       const student = await students.getStudentById(studentId);
       if (!student) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+      await assertStudentScope(db, actor, studentId);
       if (!student.classId) throw new ConflictError("\u0627\u06CC\u0646 \u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u06A9\u0644\u0627\u0633\u06CC \u0646\u062F\u0627\u0631\u062F \u2014 \u0627\u0648\u0644 \u062F\u0631 \u067E\u0631\u0648\u0641\u0627\u06CC\u0644\u060C \u06A9\u0644\u0627\u0633 \u0645\u062F\u0631\u0633\u0647 \u0631\u0627 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F");
       const cls = await db.queryOne(`SELECT name FROM classes WHERE id = ?`, [student.classId]);
       const chatRows = await db.query(...spreadStmt(selectClassChats(student.classId)));
@@ -77274,6 +77446,7 @@ function createNotificationSendersSection(ctx) {
     async sendReportToStudentFamily(studentId, text, actor) {
       const student = await students.getStudentById(studentId);
       if (!student) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632");
+      await assertStudentScope(db, actor, studentId);
       const linkRows = await db.query(
         `SELECT DISTINCT chat_id FROM bot_links
           WHERE student_id = ? AND status = 'linked' AND chat_id IS NOT NULL`,
@@ -77570,7 +77743,7 @@ function createNotificationSendersSection(ctx) {
             senderName: input2.gradedByName ?? void 0,
             clinicName
           },
-          dedupKey: `hw-graded:${input2.studentId}:${input2.exerciseTitle}:${chatId}`
+          dedupKey: `hw-graded:${input2.studentId}:${input2.exerciseTitle}:${tehranTodayYmd()}:${chatId}`
         });
         if (!outcome.duplicate) enqueued += 1;
       }
@@ -77909,7 +78082,8 @@ function createNotifyAppService(deps) {
           studentId: p.studentId,
           appointmentId: p.appointmentId,
           staffId: p.staffId,
-          dedupKey: p.dedupKey
+          dedupKey: p.dedupKey,
+          sendAt: p.sendAt
         });
         if (outcome.duplicate) duplicates += 1;
         else enqueued += 1;
@@ -78036,6 +78210,7 @@ function registerRoutes9(app, service) {
   app.post("/api/notifications/links", requireRole("manager", "secretary", "therapist"), async (c) => {
     const actor = getAuthContext(c);
     const body = CreateLinkSchema.parse(await c.req.json());
+    await assertStudentScope(createDb(c.env.DB), actor, body.student_id);
     const data = await service.createLink(body.student_id, actor);
     return c.json({ data }, 201);
   });
@@ -78051,7 +78226,7 @@ function registerRoutes9(app, service) {
     const data = await service.createStaffLink(body.staff_id, actor);
     return c.json({ data }, 201);
   });
-  app.get("/api/notifications/staff-links", async (c) => {
+  app.get("/api/notifications/staff-links", requireRole("manager"), async (c) => {
     const staffId = c.req.query("staff_id") || void 0;
     if (staffId) UuidSchema.parse(staffId);
     const data = await service.listStaffLinks(staffId);
@@ -78067,7 +78242,7 @@ function registerRoutes9(app, service) {
     const data = await service.createClassLink(body.class_id, actor);
     return c.json({ data }, 201);
   });
-  app.get("/api/notifications/class-links", async (c) => {
+  app.get("/api/notifications/class-links", requireRole("manager", "secretary", "therapist"), async (c) => {
     const classId = c.req.query("class_id") || void 0;
     if (classId) UuidSchema.parse(classId);
     const data = await service.listClassLinks(classId);
@@ -82282,63 +82457,6 @@ function registerImportRoutes(app, deps) {
 }
 __name(registerImportRoutes, "registerImportRoutes");
 
-// src/core/db/client.ts
-function createDb(d1, logger) {
-  const base = {
-    async query(sql, params = []) {
-      const stmt = d1.prepare(sql).bind(...params);
-      const res = await stmt.all();
-      return res.results ?? [];
-    },
-    async queryOne(sql, params = []) {
-      const rows = await base.query(sql, params);
-      return rows.length > 0 ? rows[0] : null;
-    },
-    async execute(sql, params = []) {
-      return d1.prepare(sql).bind(...params).run();
-    },
-    prepare(sql, params = []) {
-      return d1.prepare(sql).bind(...params);
-    },
-    async batch(statements) {
-      if (statements.length === 0) return [];
-      return d1.batch(statements);
-    },
-    async transaction(fn) {
-      const statements = [];
-      const tx = {
-        query: /* @__PURE__ */ __name((sql, params = []) => base.query(sql, params), "query"),
-        queryOne: /* @__PURE__ */ __name((sql, params = []) => base.queryOne(sql, params), "queryOne"),
-        prepare: /* @__PURE__ */ __name((sql, params = []) => base.prepare(sql, params), "prepare"),
-        execute: /* @__PURE__ */ __name((sql, params = []) => {
-          statements.push(d1.prepare(sql).bind(...params));
-          return Promise.resolve({ success: true, meta: {} });
-        }, "execute"),
-        batch: /* @__PURE__ */ __name((stmts) => {
-          statements.push(...stmts);
-          return Promise.resolve([]);
-        }, "batch"),
-        transaction: /* @__PURE__ */ __name((fn2) => fn2(tx), "transaction")
-      };
-      const result = await fn(tx);
-      if (statements.length > 0) {
-        try {
-          await d1.batch(statements);
-        } catch (err) {
-          logger?.error("transaction.batch.failed", {
-            statementCount: statements.length,
-            error: err instanceof Error ? err.message : "unknown"
-          });
-          throw err;
-        }
-      }
-      return result;
-    }
-  };
-  return base;
-}
-__name(createDb, "createDb");
-
 // src/node-sync/service.ts
 var NODE_PULL_DOMAINS = ["announcements", "packages", "library"];
 var NODE_PUSH_DOMAINS = ["usage_summary", "client_errors", "health_ping"];
@@ -86386,7 +86504,8 @@ async function buildRuntimeEnv(env, db) {
     webhookSecret: env.BALE_WEBHOOK_SECRET ?? null,
     clinicName: env.CLINIC_NAME ?? void 0,
     exerciseBucket: env.EXERCISE_FILES ?? null,
-    downloadSecret: env.AUTH_SECRET ?? env.BALE_WEBHOOK_SECRET ?? null,
+    // راز دانلود بانک تمرین: سکرت اختصاصی EXB_DOWNLOAD_SECRET و در نبودش AUTH_SECRET — پیش‌تر BALE_WEBHOOK_SECRET بود و کلید نشست/امضای وبهوک چندمقصده می‌شد؛ توکن‌ها پیشوند dl. دارند (دامنهٔ جدا).
+    downloadSecret: env.EXB_DOWNLOAD_SECRET ?? env.AUTH_SECRET ?? null,
     publicBaseUrl: env.PUBLIC_BASE_URL?.trim() || null
   };
 }
@@ -86407,8 +86526,9 @@ async function runNotificationCycle(env) {
     REMINDER_HORIZON_HOURS
   );
   const nudges = await services.notify.enqueuePendingAttendanceNudges().catch(() => 0);
+  const retried = await createNotifyService({ db, logger }).retryFailed(50).catch(() => 0);
   const dispatch = await services.notify.dispatchPending(100);
-  logger.info("cycle.done", { ...summary, nudges, dispatch });
+  logger.info("cycle.done", { ...summary, nudges, retried, dispatch });
 }
 __name(runNotificationCycle, "runNotificationCycle");
 async function runDigestCycle(env) {
@@ -86452,6 +86572,7 @@ async function runDigestCycle(env) {
     await step("node_push_events", () => pruneRowsOlderThan(db, "node_push_events", "received_at", cutoffIso(90, Date.now())));
     await step("node_sync_inbox", () => pruneRowsOlderThan(db, "node_sync_inbox", "received_at", cutoffIso(90, Date.now())));
     await step("quota_usage", () => pruneRowsOlderThan(db, "quota_usage", "day", cutoffYmd(400, Date.now())));
+    await step("notifications", () => pruneRowsOlderThan(db, "notifications", "created_at", cutoffIso(90, Date.now())));
     await step("exercise_file_chunks_orphans", () => pruneOrphanExerciseChunks(db));
     return out;
   })();

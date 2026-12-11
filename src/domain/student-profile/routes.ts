@@ -194,16 +194,20 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
     );
   });
 
-  app.get('/api/students/by-national-id/:nationalId', async (c) => {
+  app.get('/api/students/by-national-id/:nationalId', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
     const nationalId = normalizeNationalId(c.req.param('nationalId'));
     const student = await service.getStudentByNationalId(nationalId);
     if (!student) throw new NotFoundError('دانش‌آموز');
+    await service.assertAccess(student.id, actor);
     return c.json({ data: student }, 200);
   });
 
-  app.get('/api/students/:id', async (c) => {
+  app.get('/api/students/:id', requireRole('manager', 'secretary', 'therapist'), async (c) => {
+    const actor = getAuthContext(c);
     const student = await service.getStudentById(c.req.param('id'));
     if (!student) throw new NotFoundError('دانش‌آموز');
+    await service.assertAccess(student.id, actor);
     return c.json({ data: student }, 200);
   });
 
@@ -336,6 +340,7 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
 
   app.post('/api/students/:id/teachers', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     const body = StudentTeacherSchema.parse(await c.req.json<unknown>());
     const item = await service.addStudentTeacher(
       c.req.param('id'),
@@ -347,6 +352,7 @@ export function registerRoutes(app: AppHono, service: StudentProfileService): vo
 
   app.delete('/api/students/:id/teachers/:teacherId', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
+    await service.assertAccess(c.req.param('id'), actor);
     await service.deleteStudentTeacher(c.req.param('id'), c.req.param('teacherId'), actor);
     return c.body(null, 204);
   });

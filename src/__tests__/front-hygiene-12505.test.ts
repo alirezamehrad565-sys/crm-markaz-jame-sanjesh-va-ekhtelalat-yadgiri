@@ -31,9 +31,10 @@ describe('گیت ۱.۲۵.۰۵ — kpi و آستانه هشدار تک‌منبع
     }
   });
 
-  it('countUp دیگر از charts.js صادر نمی‌شود (به ui.js نقل شد؛ بدون چرخه import)', () => {
+  it('countUp (کد مرده) دیگر از هیچ ماژول فرانت صادر نمی‌شود', () => {
     expect(read(join(JS, 'charts.js'))).not.toMatch(/export function countUp/);
-    expect(read(join(JS, 'ui.js'))).toMatch(/export function countUp/);
+    expect(read(join(JS, 'ui.js'))).not.toMatch(/export function countUp/);
+    for (const f of jsFiles) expect(read(f)).not.toMatch(/export function countUp/);
   });
 
   it('آستانه بالینی ۲۰٪ فقط KPI_ALERT_RATE است — بدون عدد جادویی تکراری', () => {

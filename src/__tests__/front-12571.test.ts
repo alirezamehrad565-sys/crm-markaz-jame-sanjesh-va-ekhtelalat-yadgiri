@@ -18,15 +18,13 @@ describe('گیت فرانت ۱.۲۵.۷۱ — قطع دو ماژول تشخیصی
     expect(app).toMatch(/register\('#\/health-panel', \{ title: 'پنل سلامت', render: managerOnly\(desktopOnly\(lazyView\(\(\) => import\('\.\/views\/health-panel\.js'\)/);
   });
 
-  test('② کد حذف نشده: سورس نماها و ماژول‌های سرور سرِ جای خودشان‌اند', () => {
+  test('② سورس نمای سلامت و ماژول‌های سرور سرِ جای خودشان‌اند؛ نمایشگر خطاهای مرورگر حذف شده', () => {
     expect(existsSync(join(JS, 'views/health-panel.js'))).toBe(true);
-    expect(existsSync(join(JS, 'views/client-errors.js'))).toBe(true);
+    expect(existsSync(join(JS, 'views/client-errors.js'))).toBe(false);
     expect(existsSync(join(SRC, 'application/health'))).toBe(true);
     expect(existsSync(join(SRC, 'application/client-errors'))).toBe(true);
     const healthView = readFileSync(join(JS, 'views/health-panel.js'), 'utf8');
-    const errorsView = readFileSync(join(JS, 'views/client-errors.js'), 'utf8');
     expect(healthView).toMatch(/renderHealthPanel/);
-    expect(errorsView).toMatch(/renderClientErrors/);
   });
 
   test('③ سیم‌کشی سرور و لوله داده زنده: دو مسیر API ثبت‌شده و گزارشگر مرورگر فعال', () => {

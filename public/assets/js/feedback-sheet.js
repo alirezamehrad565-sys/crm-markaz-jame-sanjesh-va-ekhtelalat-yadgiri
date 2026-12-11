@@ -1,4 +1,4 @@
-import { el, icon, openModal, toast } from './ui.js';
+import { el, icon, openModal, toast, copyText } from './ui.js';
 
 const CONSTRUCT_FINDINGS = {
   attention_exec: 'تمرکز و پیگیری کارها برای او سخت‌تر از هم‌سن‌هایش است.',
@@ -133,23 +133,6 @@ export function feedbackSheetTextOf(sheet) {
   return lines.join('\n').trim();
 }
 
-async function copyText(text, okMsg) {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const ta = el('textarea', { style: { position: 'fixed', opacity: '0' } }, text);
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    toast(okMsg, 'success');
-  } catch {
-    toast('کپی ممکن نشد — متن را دستی انتخاب کنید');
-  }
-}
-
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -228,7 +211,7 @@ export function openFeedbackSheetModal({ student, formulation, plan, todayLabel 
     actions: [
       (close) => el('button', {
         class: 'btn btn--soft',
-        onclick: () => copyText(feedbackSheetTextOf(sheet), 'برگه بازخورد کپی شد')
+        onclick: () => copyText(feedbackSheetTextOf(sheet), 'برگه بازخورد کپی شد', 'کپی ممکن نشد — متن را دستی انتخاب کنید')
       }, icon('copy', 15), 'کپی متن'),
       (close) => el('button', {
         class: 'btn btn--primary',

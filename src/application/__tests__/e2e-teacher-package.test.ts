@@ -23,7 +23,7 @@ describe('انتخاب معلم — CRUD معلم‌های پرونده (student
     A = createTestApp();
     manager = await asRole(A, 'manager');
     therapist = await asRole(A, 'therapist');
-    const s = await createStudent(manager, { first_name: 'آوا', last_name: 'معلم‌آزمون' });
+    const s = await createStudent(therapist, { first_name: 'آوا', last_name: 'معلم‌آزمون' });
     studentId = s.id;
   });
 

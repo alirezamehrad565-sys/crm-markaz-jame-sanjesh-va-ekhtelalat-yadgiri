@@ -27,7 +27,7 @@ describe('آزمون‌های عملکرد مرکزی — ارزیابی درم�
     therapist = await asRole(A, 'therapist');
     secretary = await asRole(A, 'secretary');
     manager = await asRole(A, 'manager');
-    const s = await createStudent(manager, { first_name: 'پرهام', last_name: 'روان‌خوان' });
+    const s = await createStudent(therapist, { first_name: 'پرهام', last_name: 'روان‌خوان' });
     studentId = s.id;
   });
 

@@ -130,7 +130,7 @@ describe('ثبت رویداد از پنل + گیت‌ها + تایم‌لاین'
     manager = await asRole(A, 'manager');
     therapist = await asRole(A, 'therapist');
     secretary = await asRole(A, 'secretary');
-    const s = await createStudent(manager, { first_name: 'آرش', last_name: 'نمونه' });
+    const s = await createStudent(therapist, { first_name: 'آرش', last_name: 'نمونه' });
     studentId = s.id;
     const types = (await manager.get('/api/case-events/types?active=true')).body as { data: { id: string; key: string }[] };
     typeIdAnamnesis = types.data.find((t) => t.key === 'ce-anamnesis-v3')!.id;

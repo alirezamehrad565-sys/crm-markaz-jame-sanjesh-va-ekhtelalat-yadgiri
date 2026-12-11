@@ -27,7 +27,7 @@ describe('حلقه چیپ غربالگری حسی — مسیر اختصاصی د
     therapist = await asRole(A, 'therapist');
     secretary = await asRole(A, 'secretary');
     manager = await asRole(A, 'manager');
-    const s = await createStudent(manager, { first_name: 'آوا', last_name: 'حسی' });
+    const s = await createStudent(therapist, { first_name: 'آوا', last_name: 'حسی' });
     studentId = s.id;
   });
 

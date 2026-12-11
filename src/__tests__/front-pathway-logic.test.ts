@@ -80,10 +80,7 @@ describe('تک‌منبع‌سازی توصیه مسیر جلسه (P2-3) — د�
     expect(G.pathwaySlotsOf('۱۰تا۱۲')[0].rows[0].ref).toBe(original);
   });
 
-  it('مدت اسلات‌ها از ردیف‌های مسیر می‌آید و قالب فارسیِ پنل بانک همان است', () => {
-    expect(G.slotMinutesFa([2, 4])).toBe('۲ تا ۴ دقیقه');
-    expect(G.slotMinutesFa([10, 20])).toBe('۱۰ تا ۲۰ دقیقه');
-    expect(G.slotMinutesFa(null)).toBe('');
+  it('مدت اسلات‌ها از ردیف‌های مسیر می‌آید', () => {
     const panel = G.pathwaySlotsOf('band7_12');
     expect(panel.map((s: any) => s.slot)).toEqual(['warmup', 'main', 'closing']);
     expect(panel.map((s: any) => s.title)).toEqual(['گرم‌کردن', 'بلوک اصلی', 'خاتمه‌کننده']);

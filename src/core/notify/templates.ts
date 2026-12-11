@@ -30,11 +30,11 @@ function scheduleEntryLines(entries: ScheduleEntry[]): string[] {
 const DOC_FAILED_TEXT = 'دریافت فایل ناموفق بود — لطفاً دوباره بفرستید.\n\nاگر چند بار تکرار شد، با دفتر مرکز تماس بگیرید.';
 
 const STATIC_TEMPLATES = {
-  bot_help: 'راهنمای بات:\n\nورود: کد ملی ۱۰ رقمی یا شماره همراه ۰۹… را بفرستید\n«نوبت‌های من» — نوبت‌های پیش‌روی شما\n/today — برنامه امروز شما\n/week — برنامه این هفته شما\n«پیگیری‌های من» — پیگیری‌های روی میز شما با دکمه انجام (همکاران)\n«حضور فرزند» — آمار حضور ۳۰ روز اخیر (والدین)\n«وضعیت مرکز» — خلاصه امروز مرکز (مدیر/منشی)\n/link CODE — اتصال با کد دریافتی از منشی (روش قبلی)\n/myid — نمایش شناسه این گفتگو (برای ثبت دستی)\n/help — همین راهنما',
+  bot_help: 'راهنمای بات:\n\nورود: کد ملی ۱۰ رقمی یا شماره همراه ۰۹… را بفرستید\n«نوبت‌های من» — نوبت‌های پیش‌روی شما\n/today — برنامه امروز شما\n/week — برنامه این هفته شما\n«پیگیری‌های من» — پیگیری‌های روی میز شما با دکمه انجام (همکاران)\n«حضور فرزند» — آمار حضور ۳۰ روز اخیر (والدین)\n/link CODE — اتصال با کد دریافتی از منشی (روش قبلی)\n/myid — نمایش شناسه این گفتگو (برای ثبت دستی)\n/help — همین راهنما',
 
   bot_link_invalid: 'کد اتصال معتبر نیست.\n\nکد رو از منشی مرکز دریافت کنید و دوباره تلاش کنید:\n/link CODE',
 
-  bot_link_already: 'ℹ️ این کد قبلاً با همین گفتگو متصل شده است.\n\nهمین حالا منوی پایین چت در دسترس شماست.\nبرای قطع اتصال: دکمه «قطع اتصال» یا دستور /exit',
+  bot_link_already: 'ℹ️ این کد قبلاً با همین گفتگو متصل شده است.\n\nهمین حالا منوی پایین چت در دسترس شماست.\nبرای قطع اتصال: دکمه «قطع اتصال» یا دستور /unlink',
 
   bot_identify_notfound: 'پرونده‌ای با این کد ملی/شماره پیدا نشد.\n\nکد ملی ۱۰ رقمی یا شماره همراه ۰۹… رو بفرستید،\nیا کد اتصال رو از منشی مرکز بگیرید:\n/link CODE',
 
@@ -201,10 +201,10 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         'یادآوری نوبت',
         '',
         line([vars.studentName, 'عزیز،']),
-        `نوبت شما در ${clinic} برای تاریخ ${vars.dateYmd ?? '—'} ساعت ${vars.timeLabel ?? '—'} ثبت شده‌ه.`,
+        `نوبت شما در ${clinic} برای تاریخ ${vars.dateYmd ?? '—'} ساعت ${vars.timeLabel ?? '—'} ثبت شده است.`,
         vars.staffName ? `متخصص: ${vars.staffName}` : undefined,
         '',
-        'اگه نمی‌تونید در جلسه حاضر بشید، لطفاً از طریق دفتر مرکز خبر بدید.'
+        'اگر نمی‌توانید در جلسه حاضر شوید، لطفاً از طریق دفتر مرکز خبر بدهید.'
       ].filter((l): l is string => l !== undefined).join('\n');
 
     case 'appointment_created':
@@ -266,7 +266,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_welcome':
       return [
-        `سلام! به سامانه ${clinic} خوش اومدید. `,
+        `سلام! به سامانه ${clinic} خوش اومدید.`,
         '',
         'برای دیدن نوبت‌ها و دریافت یادآوری، گفتگوی خودتون رو متصل کنید:',
         'اگه والد دانش‌آموز ما یا درمانگر مرکز هستید کد ملی ۱۰ رقمی یا شماره همراه ۰۹… خود رو همین‌جا بفرستید.',
@@ -286,7 +286,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
 
     case 'bot_myid':
       return [
-        ' شناسه این گفتگو:',
+        'شناسه این گفتگو:',
         vars.chatId ?? '—',
         '',
         'این عدد را در صورت نیاز به منشی مرکز اعلام کنید.'
@@ -510,7 +510,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         `${vars.staffName ?? '—'} — ${vars.dateYmd ? jalaliFullLabel(vars.dateYmd) : '—'} ساعت ${faDigits(vars.timeLabel ?? '—')}`,
         vars.extra?.trim() || '',
         '',
-        'لیست انتظار را از پنل وب دنب کنید.'
+        'لیست انتظار را از پنل وب دنبال کنید.'
       ].filter((l) => l !== '').join('\n');
 
     case 'homework_assigned':
@@ -662,7 +662,7 @@ export function renderTemplate(id: NotificationTemplateId, vars: TemplateVars = 
         '',
         vars.list ?? '—',
         '',
-        'بعد از انجام تمرین، عکس یا فایل نتیجه رو همین‌جا بفرستید تا توی پرونده ثبت شود.'
+        'بعد از انجام تمرین، عکس یا فایل نتیجه رو همین‌جا بفرستید تا توی پرونده ثبت بشه.'
       ].join('\n');
 
     case 'bot_class_activity':

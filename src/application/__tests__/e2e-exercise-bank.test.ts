@@ -177,6 +177,23 @@ describe('بانک تمرین: پنل، فایل، برچسب، لینک خان�
     await manager.patch(`/api/exercises/${exerciseId}`, { published: true });
   });
 
+  it('توکن دانلود بی‌پیشوند dl. (قالب کهنه) پذیرفته نمی‌شود — دامنهٔ توکن از امضای نشست/وبهوک جداست', async () => {
+    const { createHmac } = await import('node:crypto');
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const legacyPayload = `${exerciseId}.${exp}`;
+    const legacyToken = `${Buffer.from(legacyPayload, 'utf8').toString('base64url')}.${createHmac('sha256', WEBHOOK_SECRET).update(legacyPayload).digest('base64url')}`;
+
+    const fresh = await directService.mintDownloadToken(exerciseId);
+    const freshPayload = Buffer.from(fresh.split('.')[0], 'base64url').toString('utf8');
+    expect(freshPayload.startsWith('dl.')).toBe(true);
+
+    const legacy = await A.app.request(`/public/exercise-files/${exerciseId}?token=${legacyToken}`, {}, A.env as never);
+    expect(legacy.status).toBe(404);
+
+    const freshRes = await A.app.request(`/public/exercise-files/${exerciseId}?token=${fresh}`, {}, A.env as never);
+    expect(freshRes.status).toBe(200);
+  });
+
   it('اعتبارسنجی: MIME ممنوع / حجم بالا / عنوان کوتاه → ۴۰۰', async () => {
     const badMime = await manager.post('/api/exercises', {
       title: 'تمرین زپ',

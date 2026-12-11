@@ -92,7 +92,7 @@ const wireAppShims = async (context) => {
   });
   await page.route('**/assets/dist/games.*.js', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript',
-    body: `export { pathwaySlotsOf, renderGames, slotMinutesFa } from '/assets/js/views/games.js';`
+    body: `export { pathwaySlotsOf, renderGames } from '/assets/js/views/games.js';`
   }));
   await page.route('**/assets/js/games-console.js', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: gamesConsoleReal }));
   await page.route('**/assets/js/qa-qrcode-stub.js', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'export default function qrcode() { return { create(){ return { getDataUrl(){ return ""; }, add(){}, make(){} } }, make(){} }; }' }));

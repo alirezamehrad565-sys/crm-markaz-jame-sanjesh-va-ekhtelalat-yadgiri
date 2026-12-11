@@ -80,7 +80,7 @@ export function applyStageOverrides(
 export interface StageOutcome {
   passed: boolean;
   stars: 0 | 1 | 2 | 3;
-  thresholds: StageThresholds;
+  thresholds: StageThresholds | null;
 }
 
 function pctOk(v: number | null | undefined, min: number): boolean {
@@ -108,9 +108,9 @@ function accuracyThresholdsOf(rule: AccuracyStageRule): { pass: number; star2: n
 export const NUMLINE_STAGE_THRESHOLDS = accuracyThresholdsOf(GAME_KINDS.numline.stage_rule);
 
 function accuracyOutcomeOf(rule: AccuracyStageRule, accuracy: number | null | undefined): StageOutcome {
-  if (!pctOk(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+  if (!pctOk(accuracy, rule.pass.value)) return { passed: false, stars: 0, thresholds: null };
   const stars: 1 | 2 | 3 = pctOk(accuracy, rule.star3.value) ? 3 : pctOk(accuracy, rule.star2.value) ? 2 : 1;
-  return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+  return { passed: true, stars, thresholds: null };
 }
 
 export function stageOutcomeNumline(accuracy: number | null | undefined): StageOutcome {
@@ -131,11 +131,11 @@ export function stageOutcomeFor(
   if (kind === 'nback') {
     const hit = summary.nback && typeof summary.nback.match_pct === 'number' ? summary.nback.match_pct : null;
     if (!nbackMasteryGateOf(summary.pct.accuracy, rule.pass.value, hit)) {
-      return { passed: false, stars: 0, thresholds: STAGE_THRESHOLDS };
+      return { passed: false, stars: 0, thresholds: null };
     }
     const acc = summary.pct.accuracy;
     const stars: 1 | 2 | 3 = pctOk(acc, rule.star3.value) ? 3 : pctOk(acc, rule.star2.value) ? 2 : 1;
-    return { passed: true, stars, thresholds: STAGE_THRESHOLDS };
+    return { passed: true, stars, thresholds: null };
   }
   return accuracyOutcomeOf(rule, summary.pct.accuracy);
 }

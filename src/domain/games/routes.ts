@@ -485,9 +485,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     return c.json({ data: rows }, 200, { 'Cache-Control': 'no-store' });
   });
 
-  /* موج ۱۹ — گزارش پیشرفت و توصیه‌گر (§۴؛ نقش therapist/manager مثل مسیرهای همسایه).
-   * ناظر: پس از افزودن دو امضا به GamesService در types.ts، cast زیر حذف شود. */
-  const insights = service as GamesService;
+  /* موج ۱۹ — گزارش پیشرفت و توصیه‌گر (§۴؛ نقش therapist/manager مثل مسیرهای همسایه) */
 
   app.get('/api/games/children/:childId/progress', requireRole('manager', 'therapist'), async (c) => {
     const rawWeeks = c.req.query('weeks');
@@ -497,12 +495,12 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
       if (Number.isFinite(parsed)) weeks = parsed;
     }
     weeks = Math.min(26, Math.max(1, weeks));
-    const data = await insights.childProgressReport(c.req.param('childId'), weeks);
+    const data = await service.childProgressReport(c.req.param('childId'), weeks);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 
   app.get('/api/games/children/:childId/recommendations', requireRole('manager', 'therapist'), async (c) => {
-    const data = await insights.childRecommendations(c.req.param('childId'));
+    const data = await service.childRecommendations(c.req.param('childId'));
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 
@@ -517,7 +515,7 @@ export function registerGamesRoutes(app: AppHono, service: GamesService): void {
     }
     const rawRefs = (body && typeof body === 'object' && !Array.isArray(body) && (body as { last_queue_refs?: unknown }).last_queue_refs) ?? [];
     const refs = sanitizeLastQueueRefs(rawRefs);
-    const data = await insights.childSessionEngine(c.req.param('childId'), refs);
+    const data = await service.childSessionEngine(c.req.param('childId'), refs);
     return c.json({ data }, 200, { 'Cache-Control': 'no-store' });
   });
 }

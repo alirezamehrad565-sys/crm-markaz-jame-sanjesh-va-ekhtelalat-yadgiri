@@ -98,16 +98,3 @@ export const SD_EXERCISES = [
   { id: 'tapSeq', name: 'ضربه دوطرفه', domain: 'coordination', minutes: [2, 3], group: 'visualmotor', tier: 'C',
     svg: '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 3.6v5.8"/><path d="M9.2 9.4a3.8 3.8 0 1 1 3.6 0" opacity=".5"/><path d="M11 9.8v6.8l2.5-2.2c1.6-1.4 3.5.3 2.4 2L14 20.4h-4.2l-2.4-3.5c-.9-1.4.8-3 2-1.9Z" fill="#E4AA46" fill-opacity=".3"/></svg>' },
 ];
-
-const SVG_OPEN = '<svg class="sd-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
-
-/** svg تمرین بر اساس id */
-export function sdSvg(id) {
-  const ex = SD_EXERCISES.find((x) => x.id === id);
-  return ex ? ex.svg : '';
-}
-
-/** آدرس اجرای تمرین در اپ وندور (لینک عمیق نمایشی با ?ex=) */
-export function sdExerciseUrl(id) {
-  return '/play/sd/?ex=' + encodeURIComponent(id);
-}

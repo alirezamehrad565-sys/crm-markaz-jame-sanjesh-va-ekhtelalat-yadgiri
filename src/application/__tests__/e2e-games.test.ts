@@ -306,7 +306,7 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
   });
 
 
-  it('finish: سنجه از پروب محاسبه و به مسیر مداخله تزریق می‌شود', async () => {
+  it('finish: سنجه از پروب محاسبه می‌شود؛ سنجهٔ lower-is-better تزریق نمی‌شود', async () => {
     await anon.post(`/api/m/${link.token}/attempts`, { item_id: 'p2', response: { chosen: 70 }, rt_ms: 650, idem_key: 'idem-p2-0001' });
     await anon.post(`/api/m/${link.token}/attempts`, { item_id: 'p3', response: { chosen: 40 }, rt_ms: 720, idem_key: 'idem-p3-0001' });
 
@@ -321,13 +321,13 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
     expect(out.state.state).toBe('child_done');
     expect(out.metrics[0].metricId).toBe('pct_error_numline');
     expect(out.metrics[0].value).toBeCloseTo(8.33, 1);
-    expect(out.metrics[0].injected).toBe(true);
+    expect(out.metrics[0].injected).toBe(false); // جهت سنجه: درصد خطا lower-is-better است و مسیر مداخله آلوده نمی‌شود
 
     const probes = dataOf<{ metrics: { metric: string; points: { value: number }[] }[] }>(
       await ali.get(`/api/clinical-paths/${pathId}/probes`)
     );
     const series = probes.metrics.find((m) => m.metric === 'pct_error_numline');
-    expect(series?.points.at(-1)?.value).toBeCloseTo(8.33, 1);
+    expect(series?.points.some((p) => Math.abs(p.value - 8.33) < 0.05) ?? false).toBe(false);
   });
 
   it('finish تکراری همان وضعیت و سنجه‌ها را می‌دهد (شبکه ناپایدار)', async () => {
@@ -377,6 +377,8 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
   });
 
   it('جلسه ناقص (شکاف بیش از ۵ دقیقه) وارد سنجه می‌شود ولی برچسب ناقص می‌خورد', async () => {
+    const probeCount = () => (A.sql.prepare(`SELECT COUNT(*) AS c FROM pathway_probes`).get() as { c: number }).c;
+    const beforeProbes = probeCount();
     const m2 = await ali.post('/api/games/missions', { prescription_id: rxId, mission_ref: 'numline_0_100_m1', scheduled_for: '2026-12-30' });
     const m2id = dataOf<{ id: string }>(m2).id;
     const l2 = dataOf<LinkBody>(await ali.post(`/api/games/missions/${m2id}/link`, {}));
@@ -396,10 +398,8 @@ describe('بستر بک‌اند بازی — زنجیره کامل', () => {
     const out = dataOf<{ state: StateBody; metrics: MetricOutcome[] }>(fin);
     expect(out.state.validity).toBe('partial');
     expect(out.metrics[0].value).toBeCloseTo(16.67, 1);
-    expect(out.metrics[0].injected).toBe(true);
-
-    const note = (A.sql.prepare(`SELECT note FROM pathway_probes ORDER BY created_at DESC LIMIT 1`).get() as { note: string }).note;
-    expect(note).toContain('ناقص');
+    expect(out.metrics[0].injected).toBe(false); // جلسهٔ ناقصِ سنجهٔ lower-is-better تزریق نمی‌شود
+    expect(probeCount()).toBe(beforeProbes);
   });
 
 

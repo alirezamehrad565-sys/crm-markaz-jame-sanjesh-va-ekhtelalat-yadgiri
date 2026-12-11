@@ -92,7 +92,7 @@ try {
   await page.route('**/assets/dist/games.*.js', (route) => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
-    body: `export { pathwaySlotsOf, renderGames, slotMinutesFa } from '/assets/js/views/games.js';`
+    body: `export { pathwaySlotsOf, renderGames } from '/assets/js/views/games.js';`
   }));
   /* وابستگی وندور qrcode-generator در مرورگر خام resolve نمی‌شود (فقط مصرف داخل games-console است) —
      شل خالیِ همان نماد؛ تب «گزارش» در این سناریو باز نمی‌شود و به سنجش کارت‌ها ربطی ندارد */

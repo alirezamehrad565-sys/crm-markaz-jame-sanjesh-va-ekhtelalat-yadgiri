@@ -1,6 +1,7 @@
 import { NotFoundError } from '@core/errors';
 import { FOLLOWUP_OPEN_STATUSES, faDigits } from '@core/shared';
 import type { AuthContext } from '@core/shared';
+import { assertStudentScope } from '@core/shared/student-scope';
 import type { DbClient } from '@core/db';
 import { inParamChunks, inPlaceholders } from '@core/db/in-chunks';
 import type { TimelineChapter, TimelineEvent, TimelineFilters, TimelineResult, StudentTimelineService } from './types';
@@ -124,10 +125,11 @@ export function createStudentTimelineService(db: DbClient): StudentTimelineServi
     async list(
       studentId: string,
       filters: TimelineFilters,
-      _actor: AuthContext
+      actor: AuthContext
     ): Promise<TimelineResult> {
       const student = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [studentId]);
       if (!student) throw new NotFoundError('دانش‌آموز');
+      await assertStudentScope(db, actor, studentId);
 
       const raw: TimelineEvent[] = [];
 

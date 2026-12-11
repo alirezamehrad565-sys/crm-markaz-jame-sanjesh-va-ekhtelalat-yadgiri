@@ -47,7 +47,7 @@ describe('ارزیابی عملکردی توانبخشی ذهنی — ثبت د�
     therapist = await asRole(A, 'therapist');
     secretary = await asRole(A, 'secretary');
     manager = await asRole(A, 'manager');
-    const s = await createStudent(manager, { first_name: 'بهرام', last_name: 'ذهنیار', pathway: 'rehab' });
+    const s = await createStudent(therapist, { first_name: 'بهرام', last_name: 'ذهنیار', pathway: 'rehab' });
     studentId = s.id;
   });
 

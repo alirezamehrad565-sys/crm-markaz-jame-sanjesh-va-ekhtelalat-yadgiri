@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { el, icon, openModal, toast } from './ui.js';
+import { el, icon, openModal, copyText } from './ui.js';
 
 let cachedUsername;
 
@@ -20,25 +20,6 @@ export function buildBotLink(username, code) {
   return `https://ble.ir/${u}?start=${encodeURIComponent(code)}`;
 }
 
-async function copyText(text) {
-  try {
-    await navigator.clipboard?.writeText(text);
-    return true;
-  } catch {
-    try {
-      const tmp = el('textarea', { style: { position: 'fixed', opacity: '0' } });
-      tmp.value = text;
-      document.body.appendChild(tmp);
-      tmp.select();
-      const ok = document.execCommand('copy');
-      tmp.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
-
 export function botLinkBox(link, code) {
   if (!link) return null;
 
@@ -55,8 +36,7 @@ export function botLinkBox(link, code) {
     class: 'btn btn--soft btn--sm',
     style: { whiteSpace: 'nowrap' },
     onclick: async () => {
-      const ok = await copyText(link);
-      toast(ok ? 'لینک احراز کپی شد — برای معلم بفرستید' : 'کپی نشد — لینک را دستی انتخاب کنید', ok ? 'success' : 'error');
+      await copyText(link, 'لینک احراز کپی شد — برای معلم بفرستید', 'کپی نشد — لینک را دستی انتخاب کنید');
     }
   }, icon('copy', 14), 'کپی لینک');
 
@@ -95,8 +75,7 @@ export async function openBotLinkModal(code, { intro, extraHint } = {}) {
     (close) => el('button', {
       class: 'btn btn--primary',
       onclick: async () => {
-        const ok = await copyText(link ?? `/link ${code}`);
-        toast(ok ? (link ? 'لینک احراز کپی شد' : 'دستور کپی شد') : 'کپی نشد', ok ? 'success' : 'error');
+        const ok = await copyText(link ?? `/link ${code}`, link ? 'لینک احراز کپی شد' : 'دستور کپی شد', 'کپی نشد');
         if (ok) close();
       }
     }, icon('copy', 15), link ? 'کپی لینک احراز' : 'کپی دستور'),

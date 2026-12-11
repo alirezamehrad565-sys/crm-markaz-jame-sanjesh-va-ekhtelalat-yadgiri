@@ -12,6 +12,8 @@ import {
 } from '@core/shared';
 import { getAuthContext, requireRole } from '@core/auth';
 import { ValidationError } from '@core/errors';
+import { createDb } from '@core/db';
+import { assertStudentScope } from '@core/shared/student-scope';
 import { makeKeyedRateLimiter } from '../http/rate-limit';
 import type { NotifyAppService } from './service';
 
@@ -96,6 +98,7 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
   app.post('/api/notifications/links', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const actor = getAuthContext(c);
     const body = CreateLinkSchema.parse(await c.req.json<unknown>());
+    await assertStudentScope(createDb(c.env.DB), actor, body.student_id);
     const data = await service.createLink(body.student_id, actor);
     return c.json({ data }, 201);
   });
@@ -114,7 +117,7 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data }, 201);
   });
 
-  app.get('/api/notifications/staff-links', async (c) => {
+  app.get('/api/notifications/staff-links', requireRole('manager'), async (c) => {
     const staffId = c.req.query('staff_id') || undefined;
     if (staffId) UuidSchema.parse(staffId);
     const data = await service.listStaffLinks(staffId);
@@ -133,7 +136,7 @@ export function registerRoutes(app: AppHono, service: NotifyAppService): void {
     return c.json({ data }, 201);
   });
 
-  app.get('/api/notifications/class-links', async (c) => {
+  app.get('/api/notifications/class-links', requireRole('manager', 'secretary', 'therapist'), async (c) => {
     const classId = c.req.query('class_id') || undefined;
     if (classId) UuidSchema.parse(classId);
     const data = await service.listClassLinks(classId);

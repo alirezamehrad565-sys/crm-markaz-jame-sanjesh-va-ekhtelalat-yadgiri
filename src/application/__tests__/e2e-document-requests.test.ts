@@ -80,14 +80,14 @@ describe('حلقه درخواست مدارک با بله (وبهوک واقعی 
     therapist = await asRole(A, 'therapist');
     manager = await asRole(A, 'manager');
 
-    const s = await createStudent(manager, { first_name: 'آوا', last_name: 'مدارکی' });
+    const s = await createStudent(therapist, { first_name: 'آوا', last_name: 'مدارکی' });
     studentId = s.id;
     studentNid = s.nationalId;
     expect((await bot(tx(studentNid, CHAT_PARENT))).reply).toContain('اتصال انجام شد');
   });
 
   it('درخواست بدون نگاشت چت → خطای فارسی شفاف و رکوردی ثبت نمی‌شود', async () => {
-    const s2 = await createStudent(manager, { first_name: 'بی', last_name: 'اتصال' });
+    const s2 = await createStudent(therapist, { first_name: 'بی', last_name: 'اتصال' });
     const res = await therapist.post(`/api/students/${s2.id}/document-requests`, {
       templates: ['dictation']
     });
@@ -230,7 +230,7 @@ describe('حلقه درخواست مدارک با بله (وبهوک واقعی 
   });
 
   it('دخالت therapist روی درخواست پرونده دیگر — ثبت برای دانش‌آموز موجود بدون چت بله خطا می‌دهد', async () => {
-    const s3 = await createStudent(manager, { first_name: 'بی', last_name: 'چت' });
+    const s3 = await createStudent(therapist, { first_name: 'بی', last_name: 'چت' });
     const res = await therapist.post(`/api/students/${s3.id}/document-requests`, { tags: ['other'] });
     expect(res.status).toBe(400);
     const body = res.body as { message?: string };
@@ -334,7 +334,7 @@ describe('حلقه درخواست مدارک با بله (وبهوک واقعی 
   });
 
   it('رکورد قدیمی (آرایه JSON در ستون templates) — سازگاری نمایش: tags و recipients', async () => {
-    const s4 = await createStudent(manager, { first_name: 'نازنین', last_name: 'قدیمی' });
+    const s4 = await createStudent(therapist, { first_name: 'نازنین', last_name: 'قدیمی' });
     A.sql.prepare(
       `INSERT INTO document_requests (id, student_id, templates, custom_note, status, sent_at, due_hint, requested_by, delivered_chats)
        VALUES ('req-legacy-', ?, '["prev_eval","teacher_report"]', 'یادداشت قدیمی', 'sent', datetime('now'), NULL, ?, 1)`

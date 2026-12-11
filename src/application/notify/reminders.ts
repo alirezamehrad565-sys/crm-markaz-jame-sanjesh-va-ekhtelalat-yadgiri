@@ -16,6 +16,7 @@ export interface ReminderPlan {
   channel: NotificationChannel;
   recipient: string;
   dedupKey: string;
+  sendAt: string;
   payload: TemplateVars;
 }
 
@@ -90,11 +91,6 @@ export function planReminders(input: PlanRemindersInput): ReminderPlanResult {
       }
 
       const hoursBefore = pref?.reminderHoursBefore ?? input.defaultHoursBefore ?? DEFAULT_REMINDER_HOURS_BEFORE;
-      if (msUntilStart < hoursBefore * 60 * 60 * 1000) {
-        skips.push({ appointmentId: appointment.id, studentId: s.studentId, reason: 'too_soon' });
-        continue;
-      }
-
       plans.push({
         appointmentId: appointment.id,
         studentId: s.studentId,
@@ -102,6 +98,7 @@ export function planReminders(input: PlanRemindersInput): ReminderPlanResult {
         channel: pref?.channel ?? 'bale',
         recipient: chatId,
         dedupKey: reminderDedupKey(appointment.id, s.studentId),
+        sendAt: new Date(startMs - hoursBefore * 60 * 60 * 1000).toISOString(),
         payload: {
           studentName: input.studentNames.get(s.studentId) ?? '',
           staffName: input.staffNames.get(appointment.staffId) ?? '',

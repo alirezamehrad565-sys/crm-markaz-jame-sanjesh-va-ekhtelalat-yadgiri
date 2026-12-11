@@ -38,7 +38,7 @@ describe('پیام آزاد به خانواده — family-report', () => {
   });
 
   it('خانواده متصل (لینک دانش‌آموز) پیام را می‌گیرد — 201 + اعلان family_report در صف', async () => {
-    const s = await createStudent(manager);
+    const s = await createStudent(therapist);
 
     const link = await manager.post('/api/notifications/links', { student_id: s.id });
     expect(link.status).toBe(201);

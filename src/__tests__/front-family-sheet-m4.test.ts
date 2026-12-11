@@ -56,7 +56,7 @@ describe('POLISH-3 M4 — برگه پیشرفت خانواده', () => {
     expect(profile).toContain('openProgressSheetModal(student, { familyCode: pickActiveLinkCode(links), botUsername })');
     expect(profile).toContain("api.post(`/api/students/${student.id}/progress-sheet-link`)");
     expect(profile).toContain('readonly');
-    expect(profile).toContain('navigator.clipboard.writeText(url)');
+    expect(profile).toContain("copyText(url, 'پیوند برگه کپی شد'");
     expect(profile).toContain('buildBotLink(botUsername, familyCode)');
   });
 

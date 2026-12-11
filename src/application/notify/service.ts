@@ -363,7 +363,8 @@ export function createNotifyAppService(deps: NotifyAppDeps): NotifyAppService {
           studentId: p.studentId,
           appointmentId: p.appointmentId,
           staffId: p.staffId,
-          dedupKey: p.dedupKey
+          dedupKey: p.dedupKey,
+          sendAt: p.sendAt
         });
         if (outcome.duplicate) duplicates += 1;
         else enqueued += 1;

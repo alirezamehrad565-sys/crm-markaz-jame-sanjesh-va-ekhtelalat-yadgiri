@@ -6,26 +6,6 @@ export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function countUp(el_, value, { duration = 700, formatter = (v) => String(v) } = {}) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    el_.textContent = formatter(value);
-    return;
-  }
-  if (prefersReducedMotion()) {
-    el_.textContent = formatter(value);
-    return;
-  }
-  const start = performance.now();
-  const from = 0;
-  function frame(t) {
-    const p = Math.min((t - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el_.textContent = formatter(Math.round(from + (value - from) * eased));
-    if (p < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
-
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs ?? {})) {
@@ -276,6 +256,33 @@ export function toastError(err) {
     : null;
   const msg = err?.message || ERROR_TEXT.INTERNAL_ERROR;
   toast(detail && detail !== msg ? `${msg} — ${detail}` : msg, 'error', 5200);
+}
+
+export async function copyText(text, okMsg, failMsg) {
+  const value = String(text ?? '');
+  let ok = false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      ok = true;
+    }
+  } catch {}
+  if (!ok) {
+    try {
+      if (typeof document === 'undefined') return false;
+      const ta = el('textarea', { style: { position: 'fixed', opacity: '0' }, readonly: '' });
+      ta.value = value;
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch {
+      ok = false;
+    }
+  }
+  if (ok && okMsg) toast(okMsg, 'success');
+  if (!ok && failMsg) toast(failMsg, 'error');
+  return ok;
 }
 
 export async function lockBtn(btn, fn) {
