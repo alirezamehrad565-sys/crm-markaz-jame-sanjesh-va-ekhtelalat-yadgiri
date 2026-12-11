@@ -27,7 +27,7 @@ export interface SaveSessionNoteInput {
 
 export interface SessionNotesService {
   save(appointmentId: string, studentId: string, input: SaveSessionNoteInput, actor: AuthContext): Promise<SessionNoteRecord>;
-  get(appointmentId: string, studentId: string): Promise<SessionNoteRecord>;
+  get(appointmentId: string, studentId: string, actor: AuthContext): Promise<SessionNoteRecord>;
 }
 
 interface SessionNoteRow {
@@ -122,9 +122,12 @@ export function createSessionNotesService(deps: SessionNoteDeps): SessionNotesSe
       });
     },
 
-    async get(appointmentId, studentId): Promise<SessionNoteRecord> {
+    async get(appointmentId, studentId, actor): Promise<SessionNoteRecord> {
       const row = await db.queryOne<SessionNoteRow>(SELECT_NOTE, [appointmentId, studentId]);
       if (!row) throw new NotFoundError('دانش‌آموز در این نوبت');
+      if (actor.role !== 'manager' && row.staff_id !== actor.staffId) {
+        throw new ForbiddenError('خواندن گزارش جلسه فقط برای همکارِ همان نوبت یا مدیر مجاز است');
+      }
       return {
         appointmentId,
         studentId,

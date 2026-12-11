@@ -59,7 +59,7 @@ describe('فاز ۲ — قواعد نویسنده و خواندن', () => {
     expect(saved.sessionNote).toContain('پاسخ‌دهی خوب');
     expect(saved.nextAction).toBe('next_appointment');
 
-    const read = await sec.get(URL(appt.id));
+    const read = await ali.get(URL(appt.id));
     expect(read.status).toBe(200);
     expect(noteOf(read).sessionNote).toContain('پاسخ‌دهی خوب');
 
@@ -84,13 +84,17 @@ describe('فاز ۲ — قواعد نویسنده و خواندن', () => {
     expect(noteOf(byMgr).nextAction).toBe('contact');
   });
 
-  it('خواندن آزاد برای همهٔ نقش‌های داخلی — منشی و درمانگر 200', async () => {
+  it('خواندن scope‌دار — همکارِ همان نوبت و مدیر 200؛ منشی و درمانگرِ بی‌نوبت 403', async () => {
     const appt = await createAppt(mgr, ALI_ID);
     await ali.put(URL(appt.id), { session_note: 'خواندنی', next_action: 'follow_up' });
 
-    expect((await sec.get(URL(appt.id))).status).toBe(200);
     expect((await ali.get(URL(appt.id))).status).toBe(200);
     expect((await mgr.get(URL(appt.id))).status).toBe(200);
+    expect((await sec.get(URL(appt.id))).status).toBe(403);
+
+    const appt2 = await createAppt(mgr, MARYAM_ID);
+    await mgr.put(URL(appt2.id), { session_note: 'نوبت همکار', next_action: 'none' });
+    expect((await ali.get(URL(appt2.id))).status).toBe(403);
   });
 });
 

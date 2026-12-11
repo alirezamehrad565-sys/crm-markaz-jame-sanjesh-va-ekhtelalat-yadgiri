@@ -220,11 +220,15 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
     }
   };
   const sessionRows = report.sessions.map((s) => {
-    const sum = (s.computed?.summary ?? {}) as { totals?: Record<string, number>; pct?: Record<string, number | null>; rt?: { median?: number | null }; stage?: { title_fa?: string; stars?: number; passed?: boolean } };
+    const sum = (s.computed?.summary ?? {}) as { totals?: Record<string, number>; pct?: Record<string, number | null>; rt?: { median?: number | null }; stage?: { title_fa?: string; stars?: number; passed?: boolean }; calibration?: { title_fa?: string; stage_index?: number } };
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
     const stageCell = st && typeof st.stars === 'number'
       ? esc(st.title_fa ?? '') + (st.passed ? ' · ستاره‌ها: ' + faNumHtml(st.stars) : ' · ناتمام')
+      : '—';
+    const cal = sum.calibration;
+    const calCell = cal && typeof cal.title_fa === 'string' && cal.title_fa !== ''
+      ? esc(cal.title_fa) + (typeof cal.stage_index === 'number' ? ' · پلهٔ ' + faNumHtml(cal.stage_index) : '')
       : '—';
     const validity = s.computed?.validity;
     const quality = s.computed?.quality_verdict;
@@ -234,7 +238,7 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
       `<td>${esc(qualityFa)}</td><td>${esc(faNumHtml(sum.totals?.total ?? '—'))}</td>` +
       `<td>${esc(sum.pct?.correct_go == null ? '—' : faNumHtml(sum.pct.correct_go))}</td><td>${esc(sum.pct?.correct_nogo == null ? '—' : faNumHtml(sum.pct.correct_nogo))}</td>` +
       `<td>${esc(sum.pct?.commission == null ? '—' : faNumHtml(sum.pct.commission))}</td><td>${esc(sum.pct?.omission == null ? '—' : faNumHtml(sum.pct.omission))}</td>` +
-      `<td>${stageCell}</td><td>${esc(faNumHtml(attemptCount))}</td></tr>`;
+      `<td>${stageCell}</td><td>${calCell}</td><td>${esc(faNumHtml(attemptCount))}</td></tr>`;
   }).join('');
   const compareRows = report.comparison.by_metric.map((m) =>
     `<tr><td>${esc(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(faNumHtml(p.value))).join(' → ') || '—'}</td></tr>`
@@ -262,8 +266,8 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
 <h1>گزارش جلسه‌های تمرین — کودک ${esc(childId.slice(0, 8))}</h1>
 <p class="muted">${esc(faNumHtml(report.session_count))} جلسه · تولید ${dateFa(report.generated_at)} · این گزارش هیچ تفسیر بالینی تولید نمی‌کند — تفسیر با درمانگر است.</p>
 <h2>خلاصهٔ محاسبه‌شدهٔ جلسه‌ها</h2>
-<table><thead><tr><th>مأموریت</th><th>تاریخ</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پاسخ خام</th></tr></thead>
-<tbody>${sessionRows || '<tr><td colspan="12">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table>
+<table><thead><tr><th>مأموریت</th><th>تاریخ</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پلهٔ کالیبراسیون</th><th>پاسخ خام</th></tr></thead>
+<tbody>${sessionRows || '<tr><td colspan="13">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table>
 <h2>مقایسهٔ جلسه‌ها (قدیمی → جدید)</h2>
 <table><thead><tr><th>سنجه</th><th>واحد</th><th>سری زمانی</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">سنجه‌ای ثبت نشده</td></tr>'}</tbody></table>

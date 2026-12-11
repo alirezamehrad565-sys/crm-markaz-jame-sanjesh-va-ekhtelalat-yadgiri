@@ -1009,7 +1009,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     let stage: StageDef | null = null;
     let progress: StageProgress | null = null;
     if (state === 'child_active' && mode === 'training') {
-      const sctx = await stageContextOf(res.rx.id, childAge, res.pkg.body, kind);
+      const sctx = await stageContextOf(res.rx.id, childAge, res.pkg.body, kind, res.session?.stage_id ?? null);
       if (sctx) {
         stage = sctx.stage;
         progress = sctx.progress;
@@ -1250,7 +1250,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
     prescriptionId: string,
     childAge: number | null,
     body: { stages_enabled?: boolean },
-    kind: GameKind = 'gonogo'
+    kind: GameKind = 'gonogo',
+    fixedStageId: string | null = null
   ): Promise<{ progress: StageProgress; stage: StageDef; finding: StageFinding } | null> {
     if (body.stages_enabled === false) return null;
     const band = bandForAge(childAge).band;
@@ -1258,7 +1259,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
     const progress = stageProgressOfKind(kind, history);
     /* موج ۱.۲۷.۱۷۸ — R8-BL: سقف مردود=۲ روی پلهٔ جاری، کاهش خودکار یک پله با کف ۱ و سقف باند */
     const finding = stageFindingOfKind(kind, band, history);
-    const stage = stageByIndex(band, finding.proposal_index, kind);
+    const stage = fixedStageId ? stageById(band, fixedStageId, kind) : stageByIndex(band, finding.proposal_index, kind);
     if (!stage) return null;
     return { progress, stage, finding };
   }

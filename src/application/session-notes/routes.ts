@@ -17,7 +17,8 @@ export function registerSessionNoteRoutes(app: AppHono, service: SessionNotesSer
   });
 
   app.get('/api/appointments/:id/students/:studentId/note', async (c) => {
-    const data = await service.get(c.req.param('id'), c.req.param('studentId'));
+    const actor = getAuthContext(c);
+    const data = await service.get(c.req.param('id'), c.req.param('studentId'), actor);
     return c.json({ data }, 200);
   });
 }

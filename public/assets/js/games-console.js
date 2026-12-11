@@ -860,6 +860,12 @@ function buildReportBody(report, childId, childName, arcadeRows = [], progressDa
               ? el('span', { role: 'img', 'aria-label': `${fa(st.stars)} ستاره` },
                 ...Array.from({ length: st.stars }, () => icon('star', 13)))
               : el('span', { class: 'cell-sub' }, '—'));
+        } },
+      { label: 'پلهٔ کالیبراسیون', render: (s) => {
+          const cal = s.computed?.summary?.calibration;
+          if (!cal || typeof cal.title_fa !== 'string' || cal.title_fa === '') return '—';
+          const idx = typeof cal.stage_index === 'number' ? ` · پلهٔ ${fa(cal.stage_index)}` : '';
+          return el('span', { title: 'پلهٔ ثابتِ سنجش زنجیرهٔ سه‌نشستی — نشست سوم ارزیابی روی همین پله هم‌تراز می‌شود' }, `${cal.title_fa}${idx}`);
         } }
     ],
     rows: sessions,

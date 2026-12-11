@@ -467,13 +467,11 @@ export function quotaSignalView(quota) {
   if (!quota || typeof quota !== 'object') {
     return { tone: 'unknown', label: 'دریافت نشد', detail: 'اطلاعات سهمیهٔ مرکز فعلاً در دسترس نیست — با اتصال شبکه دوباره بررسی کنید' };
   }
-  const levels = ['requests', 'rows_written', 'rows_read']
-    .map((k) => (quota.level && typeof quota.level === 'object' ? quota.level[k] : null))
-    .filter(Boolean);
+  const level = typeof quota.level === 'string' ? quota.level : '';
   const pct = quota.percent && typeof quota.percent === 'object' ? quota.percent.requests : null;
   const pctText = pct != null ? ` · درخواست‌ها ${pctNum(pct)}٪` : '';
-  if (levels.includes('danger')) return { tone: 'error', label: 'سقف رد شده', detail: 'پلن Workers Paid سقف روزانه را عملاً برمی‌دارد' + pctText };
-  if (levels.includes('warn')) return { tone: 'warn', label: 'نزدیک سقف', detail: 'مصرف روزانهٔ رایگان کلادفلر نزدیک اتمام است' + pctText };
+  if (level === 'danger') return { tone: 'error', label: 'سقف رد شده', detail: 'پلن Workers Paid سقف روزانه را عملاً برمی‌دارد' + pctText };
+  if (level === 'warn') return { tone: 'warn', label: 'نزدیک سقف', detail: 'مصرف روزانهٔ رایگان کلادفلر نزدیک اتمام است' + pctText };
   return { tone: 'ok', label: 'زیر سقف', detail: 'مصرف روزانه در محدودهٔ امن است' + pctText };
 }
 

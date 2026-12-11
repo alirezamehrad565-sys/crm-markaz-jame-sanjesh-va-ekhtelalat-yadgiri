@@ -1095,13 +1095,16 @@ function openAssessmentBlockModal(container) {
     const chipRow = el('div', { class: 'chip-row', role: 'group', 'aria-label': 'درمانگران درگیر' });
     const drawChips = () => {
       for (const chip of chipRow.querySelectorAll('.chip')) {
-        chip.classList.toggle('is-active', pickedTherapists.has(chip.dataset.sid));
+        const on = pickedTherapists.has(chip.dataset.sid);
+        chip.classList.toggle('is-active', on);
+        chip.setAttribute('aria-pressed', String(on));
       }
     };
     for (const t of state.therapistList) {
       chipRow.appendChild(el('button', {
         type: 'button',
         class: 'chip',
+        'aria-pressed': 'false',
         dataset: { sid: t.id },
         onclick: () => {
           if (pickedTherapists.has(t.id)) pickedTherapists.delete(t.id); else pickedTherapists.add(t.id);
@@ -1283,7 +1286,9 @@ function openCreateModal(container, preset = {}) {
       chipBox = el('div', { class: 'chip-row', style: { marginTop: 'calc(-1 * var(--sp-3))', marginBottom: 'var(--sp-3)' } });
       const drawChips = () => {
         for (const chip of chipBox.querySelectorAll('.chip')) {
-          chip.classList.toggle('is-active', Number(chip.dataset.d) === Number(durationSelect.value));
+          const on = Number(chip.dataset.d) === Number(durationSelect.value);
+          chip.classList.toggle('is-active', on);
+          chip.setAttribute('aria-pressed', String(on));
         }
       };
       for (const d of DURATIONS) {

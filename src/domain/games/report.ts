@@ -5,6 +5,9 @@ import { TERM_FA, metricUnitFa } from './glossary';
 import { jalaliLabel, tehranYmdOf } from '@core/shared';
 import { SLUG_GROUP, LIVE_GROUP_ORDER, LEGACY_GROUP } from './progress';
 import { GROUP_TITLES_FA } from './recommender';
+import { calibrationCsvLines } from './report-calibration';
+
+export { CALIBRATION_CSV_HEADER, calibrationOf } from './report-calibration';
 
 export interface ReportRawAttempt {
   item_id: string;
@@ -267,6 +270,7 @@ export function reportToCsv(report: ChildGameReport, arcadeRows: ArcadeResultRow
     ].map(csvEsc).join(','));
   }
   lines.push(...arcadeCsvLines(arcadeRows));
+  lines.push(...calibrationCsvLines(report.sessions));
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
 }
 

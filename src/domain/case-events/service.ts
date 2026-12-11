@@ -684,7 +684,15 @@ export function createCaseEventsService(deps: CaseEventDeps): CaseEventsService 
       return rows.map(eventRowToRecord);
     },
 
-    async listEventsByAppointment(appointmentId) {
+    async listEventsByAppointment(appointmentId, actor) {
+      const appt = await db.queryOne<{ staff_id: string }>(
+        `SELECT staff_id FROM appointments WHERE id = ?`,
+        [appointmentId]
+      );
+      if (!appt) throw new NotFoundError('نوبت');
+      if (actor.role !== 'manager' && appt.staff_id !== actor.staffId) {
+        throw new ForbiddenError('رویدادهای یک نوبت فقط برای همکارِ همان نوبت یا مدیر قابل مشاهده است');
+      }
       const rows = await db.query<EventRow>(
         `${EVENT_SELECT} AND e.appointment_id = ? ORDER BY e.occurred_at DESC, e.created_at DESC`,
         [appointmentId]

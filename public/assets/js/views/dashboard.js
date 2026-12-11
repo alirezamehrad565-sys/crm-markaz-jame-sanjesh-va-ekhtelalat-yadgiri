@@ -99,8 +99,7 @@ function therapistDashboard(container, { myStats, scoring, knowledge, announceme
     .catch(() => null);
 
   const onNoteSaved = () => {
-    window.dispatchEvent(new Event('todos:changed'));
-    if (container.isConnected) renderDashboard(container);
+    if (container.isConnected) refreshMissingNotesBadge(container);
   };
   const heroZone = el('div', { class: 'dz-reserve' });
   const weekZone = el('div', { class: 'dz-reserve' });
@@ -372,11 +371,31 @@ function quickTile(hash, iconName, title, sub) {
   );
 }
 
+function refreshMissingNotesBadge(container) {
+  window.dispatchEvent(new Event('todos:changed'));
+  return api
+    .get('/api/dashboard/attention')
+    .then((r) => {
+      if (!container.isConnected) return;
+      const missing = r.data?.missingNotes ?? 0;
+      const tile = container.querySelector('[data-missing-notes-tile]');
+      if (!tile) return;
+      if (missing > 0) {
+        const badge = tile.querySelector('.card__head .badge');
+        if (badge) badge.replaceChildren(fa(missing));
+      } else {
+        tile.closest('.tdash__cell')?.remove();
+      }
+    })
+    .catch(() => {});
+}
+
 function missingNotesCard(myStats, container) {
   return card({
     title: 'گزارش جلسهٔ مانده',
     icon: 'edit',
     badge: el('span', { class: 'badge badge--warning' }, fa(myStats.missingNotes)),
+    dataset: { missingNotesTile: '1' },
     body: el(
       'div',
       { class: 'tdash-stack' },
@@ -439,7 +458,7 @@ function openMissingNotes(container) {
       list
     ),
     onClose: () => {
-      if (dirty && container.isConnected) renderDashboard(container);
+      if (dirty && container.isConnected) refreshMissingNotesBadge(container);
     }
   });
   list.replaceChildren(skeletonState('table', 3));
@@ -836,27 +855,30 @@ function heroScore(scoreRow, rows, since = null) {
         ? `${fa(gap)} امتیاز تا صدر تابلو`
         : null;
 
-  return el(
-    'div',
-    { class: 'hero-score', style: { cursor: 'pointer' }, title: 'جزئیات در گزارش دوره', onclick: () => { location.hash = '#/reports'; } },
+  return linkable(
     el(
       'div',
-      { class: 'hero-score__ring' },
-      progressRing(scoreRow.total, top, { size: 96, stroke: 9 }),
-      el('div', { class: 'ring-center' }, el('b', {}, fa(scoreRow.total)), el('span', {}, 'امتیاز'))
+      { class: 'hero-score', style: { cursor: 'pointer' }, title: 'جزئیات در گزارش دوره' },
+      el(
+        'div',
+        { class: 'hero-score__ring' },
+        progressRing(scoreRow.total, top, { size: 96, stroke: 9 }),
+        el('div', { class: 'ring-center' }, el('b', {}, fa(scoreRow.total)), el('span', {}, 'امتیاز'))
+      ),
+      el(
+        'div',
+        { class: 'hero-score__main' },
+        el('div', { class: 'hero-score__label' }, 'امتیاز کل شما'),
+        sinceLabel
+          ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)', color: 'var(--on-primary-soft)' } }, sinceLabel)
+          : null,
+        hint
+          ? el('div', { class: 'hero-score__hint', style: { color: 'var(--on-primary-soft)' } }, icon('zap', 13), hint)
+          : null
+      ),
+      rankChip
     ),
-    el(
-      'div',
-      { class: 'hero-score__main' },
-      el('div', { class: 'hero-score__label' }, 'امتیاز کل شما'),
-      sinceLabel
-        ? el('div', { class: 'cell-sub', style: { marginTop: 'var(--sp-1)', color: 'var(--on-primary-soft)' } }, sinceLabel)
-        : null,
-      hint
-        ? el('div', { class: 'hero-score__hint', style: { color: 'var(--on-primary-soft)' } }, icon('zap', 13), hint)
-        : null
-    ),
-    rankChip
+    '#/reports'
   );
 }
 
@@ -1454,44 +1476,29 @@ async function refreshValidationCard(cardEl) {
 }
 
 function openCaseAuditModal() {
-  const studentIn = el('input', { class: 'input', placeholder: 'شناسهٔ پرونده — از تب دانش‌آموزان کپی شود' });
-  const aIn = el('input', { class: 'input', placeholder: 'نام ارزیاب اول' });
-  const bIn = el('input', { class: 'input', placeholder: 'نام ارزیاب دوم' });
-  const agreedCb = el('input', { type: 'checkbox' });
-  const noteTa = el('textarea', { class: 'textarea', rows: 2, placeholder: 'یادداشت کوتاه توافق/اختلاف (اختیاری)' });
-  const saveBtn = el('button', { class: 'btn btn--primary', type: 'button' }, 'ثبت حسابرسی');
-  let closeFn = null;
-  saveBtn.addEventListener('click', async () => {
-    const studentId = studentIn.value.trim();
-    if (studentId.length < 8) { toast('شناسهٔ پرونده را وارد کنید (از تب دانش‌آموزان کپی شود)', 'warning'); studentIn.focus(); return; }
-    if (aIn.value.trim().length < 2 || bIn.value.trim().length < 2) { toast('نام هر دو ارزیاب را وارد کنید', 'warning'); return; }
-    saveBtn.disabled = true;
-    try {
+  formModal({
+    title: 'حسابرسی موردی — مرور دو-ارزیاب',
+    submitLabel: 'ثبت حسابرسی',
+    fields: [
+      { name: 'student_id', label: 'پرونده (شناسهٔ دانش‌آموز)', placeholder: 'شناسهٔ پرونده — از تب دانش‌آموزان کپی شود', required: true },
+      { name: 'reviewer_a', label: 'ارزیاب اول', placeholder: 'نام ارزیاب اول', required: true },
+      { name: 'reviewer_b', label: 'ارزیاب دوم', placeholder: 'نام ارزیاب دوم', required: true },
+      { name: 'agreed', type: 'switch', label: 'دو ارزیاب به یک جمع‌بندی رسیدند' },
+      { name: 'note', type: 'textarea', label: 'یادداشت', rows: 2, placeholder: 'یادداشت کوتاه توافق/اختلاف (اختیاری)' }
+    ],
+    onSubmit: async (v) => {
+      if (v.student_id.length < 8) throw new Error('شناسهٔ پرونده را وارد کنید (از تب دانش‌آموزان کپی شود)');
+      if (v.reviewer_a.length < 2 || v.reviewer_b.length < 2) throw new Error('نام هر دو ارزیاب را وارد کنید');
       await api.post('/api/case-audits', {
-        student_id: studentId,
-        reviewer_a: aIn.value.trim(),
-        reviewer_b: bIn.value.trim(),
-        agreed: agreedCb.checked,
-        note: noteTa.value.trim() || null
+        student_id: v.student_id,
+        reviewer_a: v.reviewer_a,
+        reviewer_b: v.reviewer_b,
+        agreed: v.agreed,
+        note: v.note || null
       });
       toast('حسابرسی موردی ثبت شد', 'success');
-      if (closeFn) closeFn();
       const cardEl = document.querySelector('[data-validation-card]');
       if (cardEl) refreshValidationCard(cardEl);
-    } catch (err) { toastError(err); }
-    finally { saveBtn.disabled = false; }
-  });
-  openModal({
-    title: 'حسابرسی موردی — مرور دو-ارزیاب',
-    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'پرونده (شناسهٔ دانش‌آموز)'), studentIn),
-      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'ارزیاب اول'), aIn),
-      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'ارزیاب دوم'), bIn),
-      el('label', { class: 'fidelity-row', style: { gap: 'var(--sp-2)' } }, agreedCb, ' دو ارزیاب به یک جمع‌بندی رسیدند'),
-      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'یادداشت'), noteTa)),
-    actions: [
-      (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
-      (c) => { closeFn = c; return saveBtn; }
-    ]
+    }
   });
 }

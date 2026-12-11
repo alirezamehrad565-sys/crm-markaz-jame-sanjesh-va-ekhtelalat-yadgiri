@@ -86,3 +86,47 @@ describe('داشبورد درمانگر — ممیزی پونی‌تیل دور 
     expect(appt).toContain('openExerciseSendModal({ student: info })');
   });
 });
+
+describe('موج ۱.۲۸.۵ — رفرش هدفمند پس از ذخیرهٔ گزارش و a11y چیپ‌ها و کاشی امتیاز', () => {
+  it('ذخیرهٔ گزارش جلسه داشبورد را کامل دوباره نمی‌سازد — بج کاشی با اندپوینت سبک هدفمند نوسازی می‌شود', () => {
+    const dash = read('views/dashboard.js');
+    expect(dash).toContain('function refreshMissingNotesBadge(container)');
+    expect(dash).toContain("dataset: { missingNotesTile: '1' }");
+    expect(dash).toMatch(/refreshMissingNotesBadge[\s\S]*?\/api\/dashboard\/attention/);
+    const onNoteSaved = dash.slice(dash.indexOf('const onNoteSaved'), dash.indexOf('const heroZone'));
+    expect(onNoteSaved).toContain('refreshMissingNotesBadge');
+    expect(onNoteSaved).not.toContain('renderDashboard');
+    const queue = dash.slice(dash.indexOf('function openMissingNotes(container)'), dash.indexOf('function noteEditor(host, target, onSaved)'));
+    expect(queue).not.toContain('renderDashboard');
+    expect(queue).toContain('refreshMissingNotesBadge');
+  });
+
+  it('چیپ‌های دو مودال نوبت وضعیت aria-pressed صادقانه دارند — هم‌گام با کلاس is-active', () => {
+    const appt = read('views/appointments.js');
+    expect(appt.match(/chip\.setAttribute\('aria-pressed', String\(on\)\);/g)?.length).toBe(3);
+    const assess = appt.slice(appt.indexOf("'aria-label': 'درمانگران درگیر' }"), appt.indexOf('function openAssessmentBlockDetailModal'));
+    expect(assess).toContain("chip.setAttribute('aria-pressed', String(on));");
+    expect(assess).toContain("'aria-pressed': 'false',");
+    const duration = appt.slice(appt.indexOf('chipBox = el'), appt.indexOf('const typeSelect = sessionTypeField()'));
+    expect(duration).toContain("chip.setAttribute('aria-pressed', String(on));");
+  });
+
+  it('کاشی «امتیاز کل شما» با الگوی linkable کیبوردی است — بدون onclick خام', () => {
+    const dash = read('views/dashboard.js');
+    expect(dash).toMatch(/return linkable\(\s*\n\s*el\(\s*\n\s*'div',\s*\n\s*\{ class: 'hero-score'/);
+    expect(dash).toContain("    '#/reports'\n  );\n}");
+    expect(dash).not.toContain("title: 'جزئیات در گزارش دوره', onclick");
+  });
+
+  it('مودال «حسابرسی موردی» روی قرارداد formModal است — برچسب for خودکار، کلید switch و بازماندن در خطا', () => {
+    const dash = read('views/dashboard.js');
+    const audit = dash.slice(dash.indexOf('function openCaseAuditModal()'));
+    expect(audit).toContain('formModal({');
+    expect(audit).toContain("type: 'switch'");
+    expect(audit).toContain("submitLabel: 'ثبت حسابرسی'");
+    expect(audit).toContain("if (v.student_id.length < 8) throw new Error");
+    expect(audit).not.toContain('saveBtn.addEventListener');
+    expect(audit).not.toContain('fidelity-row');
+    expect(audit).not.toContain('openModal({');
+  });
+});

@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   reportToCsv, arcadePerSlugSummary, arcadeTrendOf, arcadeHtmlSection, arcadeSlugNameFa, arcadeLastMetricFa,
-  arcadeTrendFa, arcadeTrendValueFa, ARCADE_CSV_HEADER, ARCADE_TREND_METRICS, type ChildGameReport, type ArcadeTrend
+  arcadeTrendFa, arcadeTrendValueFa, ARCADE_CSV_HEADER, ARCADE_TREND_METRICS, CALIBRATION_CSV_HEADER, calibrationOf,
+  type ChildGameReport, type ArcadeTrend
 } from '../domain/games/report';
 import { TERM_FA } from '../domain/games/glossary';
 import { SESSION_ARCADE_GAMES } from '../domain/games/types';
@@ -274,6 +275,31 @@ describe('CSV گزارش تمرین — ستون‌های تازه فقط پس �
       'arcade_trend_sd', 'arcade_stable_level', 'arcade_metrics_version', 'arcade_time_gate'
     ]);
   });
+
+  it('بخش کالیبراسیون: نشست برچسب‌دار پس از بخش arcade با سرستون اختصاصی می‌نشیند', () => {
+    const report = baseReport();
+    const sum = report.sessions[0].computed!.summary as Record<string, unknown>;
+    sum.calibration = {
+      stage_id: 's1', stage_index: 1, title_fa: 'گرم‌کردن', goal_fa: 'آشنایی با بازی',
+      rules_version: '1.9.2', source: 'R8-BL'
+    };
+    const lines = reportToCsv(report).replace(/^\uFEFF/, '').replace(/\r\n$/, '').split('\r\n');
+    expect(lines[0]).toBe(LEGACY_CSV_HEADER);
+    expect(lines).toContain(CALIBRATION_CSV_HEADER.join(','));
+    expect(lines[lines.length - 1]).toBe('sess-1,2026-01-01T08:00:00Z,گرم‌کردن,1,1.9.2,R8-BL');
+    expect(calibrationOf(sum)).toEqual({ stageId: 's1', stageIndex: '1', titleFa: 'گرم‌کردن', rulesVersion: '1.9.2', source: 'R8-BL' });
+  });
+
+  it('نشست بی‌برچسب و خلاصهٔ خراب: بخش کالیبراسیون ساخته نمی‌شود و خروجی با پیشین هم‌بایت است', () => {
+    const plain = reportToCsv(baseReport());
+    expect(plain).not.toContain('calibration_session_id');
+    const broken = baseReport();
+    (broken.sessions[0].computed!.summary as Record<string, unknown>).calibration = 'nope';
+    expect(calibrationOf({ calibration: 'nope' })).toBeNull();
+    expect(calibrationOf(null)).toBeNull();
+    expect(calibrationOf({ calibration: { stage_id: 's1' } })).toBeNull();
+    expect(reportToCsv(broken)).toBe(plain);
+  });
 });
 
 describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
@@ -489,5 +515,11 @@ describe('پنل گزارش درمانگر — بخش تمرین‌های مست
     expect(src).toContain('reviewSectionOf(report)');
     expect(src).toMatch(/review\.length === 0\) return null/);
     expect(src).toContain('message_fa');
+  });
+
+  it('ستون «پلهٔ کالیبراسیون» از summary.calibration می‌خواند — نشست سوم زنجیره در جدول پنل نمایان است', () => {
+    expect(src).toContain("'پلهٔ کالیبراسیون'");
+    expect(src).toContain('summary?.calibration');
+    expect(src).toMatch(/cal\.title_fa === ''\) return '—'/);
   });
 });

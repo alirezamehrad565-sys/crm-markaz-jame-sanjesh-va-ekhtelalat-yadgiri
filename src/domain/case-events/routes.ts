@@ -123,7 +123,8 @@ export function registerCaseEventsRoutes(app: AppHono, service: CaseEventsServic
   });
 
   app.get('/api/appointments/:id/case-events', async (c) => {
-    const items = await service.listEventsByAppointment(c.req.param('id'));
+    const actor = getAuthContext(c);
+    const items = await service.listEventsByAppointment(c.req.param('id'), actor);
     return c.json({ data: items }, 200);
   });
 

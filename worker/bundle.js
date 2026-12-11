@@ -42568,7 +42568,15 @@ function createCaseEventsService(deps) {
       );
       return rows.map(eventRowToRecord);
     },
-    async listEventsByAppointment(appointmentId) {
+    async listEventsByAppointment(appointmentId, actor) {
+      const appt = await db.queryOne(
+        `SELECT staff_id FROM appointments WHERE id = ?`,
+        [appointmentId]
+      );
+      if (!appt) throw new NotFoundError("\u0646\u0648\u0628\u062A");
+      if (actor.role !== "manager" && appt.staff_id !== actor.staffId) {
+        throw new ForbiddenError("\u0631\u0648\u06CC\u062F\u0627\u062F\u0647\u0627\u06CC \u06CC\u06A9 \u0646\u0648\u0628\u062A \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0647\u0645\u06A9\u0627\u0631\u0650 \u0647\u0645\u0627\u0646 \u0646\u0648\u0628\u062A \u06CC\u0627 \u0645\u062F\u06CC\u0631 \u0642\u0627\u0628\u0644 \u0645\u0634\u0627\u0647\u062F\u0647 \u0627\u0633\u062A");
+      }
       const rows = await db.query(
         `${EVENT_SELECT} AND e.appointment_id = ? ORDER BY e.occurred_at DESC, e.created_at DESC`,
         [appointmentId]
@@ -43405,7 +43413,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.4";
+var APP_VERSION = "1.28.5";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -48707,7 +48715,8 @@ function registerCaseEventsRoutes(app, service) {
     return c.json({ data: item }, 200);
   });
   app.get("/api/appointments/:id/case-events", async (c) => {
-    const items = await service.listEventsByAppointment(c.req.param("id"));
+    const actor = getAuthContext(c);
+    const items = await service.listEventsByAppointment(c.req.param("id"), actor);
     return c.json({ data: items }, 200);
   });
   app.post("/api/students/:id/case-events", requireRole("manager", "therapist"), async (c) => {
@@ -52627,6 +52636,55 @@ var metricUnitFa = {
   score: "\u0627\u0645\u062A\u06CC\u0627\u0632"
 };
 
+// src/domain/games/report-calibration.ts
+function csvEsc(v) {
+  const s = String(v ?? "");
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+__name(csvEsc, "csvEsc");
+var CALIBRATION_CSV_HEADER = [
+  "calibration_session_id",
+  "calibration_started_at",
+  "calibration_stage_title",
+  "calibration_stage_index",
+  "calibration_rules_version",
+  "calibration_source"
+];
+function calibrationOf(summary) {
+  if (!summary || typeof summary !== "object") return null;
+  const cal = summary.calibration;
+  if (!cal || typeof cal !== "object") return null;
+  const stageId = typeof cal.stage_id === "string" && cal.stage_id !== "" ? cal.stage_id : null;
+  const titleFa = typeof cal.title_fa === "string" && cal.title_fa !== "" ? cal.title_fa : null;
+  if (stageId === null || titleFa === null) return null;
+  return {
+    stageId,
+    stageIndex: typeof cal.stage_index === "number" ? String(cal.stage_index) : "",
+    titleFa,
+    rulesVersion: typeof cal.rules_version === "string" ? cal.rules_version : "",
+    source: typeof cal.source === "string" ? cal.source : ""
+  };
+}
+__name(calibrationOf, "calibrationOf");
+function calibrationCsvLines(sessions) {
+  const rows = [];
+  for (const s of sessions) {
+    const cal = calibrationOf(s.computed?.summary);
+    if (!cal) continue;
+    rows.push([
+      s.session_id,
+      s.started_at ?? "",
+      cal.titleFa,
+      cal.stageIndex,
+      cal.rulesVersion,
+      cal.source
+    ].map(csvEsc).join(","));
+  }
+  if (rows.length === 0) return [];
+  return ["", CALIBRATION_CSV_HEADER.join(","), ...rows];
+}
+__name(calibrationCsvLines, "calibrationCsvLines");
+
 // src/domain/games/report.ts
 function buildComparison(sessions) {
   const byMetric = /* @__PURE__ */ new Map();
@@ -52715,11 +52773,11 @@ var REVIEW_RULES_SUMMARY = {
   calibration_excluded: REVIEW_RULE.calibration_excluded,
   disclaimer_fa: REVIEW_RULE_DISCLAIMER_FA
 };
-function csvEsc(v) {
+function csvEsc2(v) {
   const s = String(v ?? "");
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
-__name(csvEsc, "csvEsc");
+__name(csvEsc2, "csvEsc");
 function arcadeCsvLines(arcadeRows) {
   if (arcadeRows.length === 0) return [];
   const lines = ["", ARCADE_CSV_HEADER.join(",")];
@@ -52751,7 +52809,7 @@ function arcadeCsvLines(arcadeRows) {
       t && t.stableLevel != null ? String(t.stableLevel) : "",
       t?.version ?? "",
       latest ? arcadeRowTimeGateFa(latest) : ""
-    ].map(csvEsc).join(","));
+    ].map(csvEsc2).join(","));
   }
   return lines;
 }
@@ -52804,9 +52862,10 @@ function reportToCsv(report, arcadeRows = []) {
       num4(sum?.nback?.match_pct),
       num4(sum?.nback?.false_alarm_pct),
       num4(sum?.nback?.miss_pct)
-    ].map(csvEsc).join(","));
+    ].map(csvEsc2).join(","));
   }
   lines.push(...arcadeCsvLines(arcadeRows));
+  lines.push(...calibrationCsvLines(report.sessions));
   return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 __name(reportToCsv, "reportToCsv");
@@ -54683,7 +54742,7 @@ function createGamesService(deps) {
     let stage = null;
     let progress = null;
     if (state === "child_active" && mode === "training") {
-      const sctx = await stageContextOf(res.rx.id, childAge, res.pkg.body, kind);
+      const sctx = await stageContextOf(res.rx.id, childAge, res.pkg.body, kind, res.session?.stage_id ?? null);
       if (sctx) {
         stage = sctx.stage;
         progress = sctx.progress;
@@ -54917,13 +54976,13 @@ function createGamesService(deps) {
     }
   }
   __name(assessmentCalibrationOf, "assessmentCalibrationOf");
-  async function stageContextOf(prescriptionId, childAge, body, kind = "gonogo") {
+  async function stageContextOf(prescriptionId, childAge, body, kind = "gonogo", fixedStageId = null) {
     if (body.stages_enabled === false) return null;
     const band = bandForAge2(childAge).band;
     const history = await stageHistoryOf(prescriptionId);
     const progress = stageProgressOfKind(kind, history);
     const finding = stageFindingOfKind(kind, band, history);
-    const stage = stageByIndex(band, finding.proposal_index, kind);
+    const stage = fixedStageId ? stageById(band, fixedStageId, kind) : stageByIndex(band, finding.proposal_index, kind);
     if (!stage) return null;
     return { progress, stage, finding };
   }
@@ -57655,10 +57714,12 @@ function renderReportHtml(report, childId, arcadeRows = []) {
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
     const stageCell = st && typeof st.stars === "number" ? esc4(st.title_fa ?? "") + (st.passed ? " \xB7 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627: " + faNumHtml(st.stars) : " \xB7 \u0646\u0627\u062A\u0645\u0627\u0645") : "\u2014";
+    const cal = sum.calibration;
+    const calCell = cal && typeof cal.title_fa === "string" && cal.title_fa !== "" ? esc4(cal.title_fa) + (typeof cal.stage_index === "number" ? " \xB7 \u067E\u0644\u0647\u0654 " + faNumHtml(cal.stage_index) : "") : "\u2014";
     const validity = s.computed?.validity;
     const quality = s.computed?.quality_verdict;
     const qualityFa = quality && quality in QUALITY_FA ? QUALITY_FA[quality] : quality;
-    return `<tr><td>${esc4(s.mission_title || s.mission_ref || "\u2014")}</td><td>${dateFa(s.started_at)}</td><td>${esc4(PURPOSE_FA[s.purpose] ?? s.purpose)}</td><td>${esc4(validity ? VALIDITY_FA[validity] ?? validity : "")}</td><td>${esc4(qualityFa)}</td><td>${esc4(faNumHtml(sum.totals?.total ?? "\u2014"))}</td><td>${esc4(sum.pct?.correct_go == null ? "\u2014" : faNumHtml(sum.pct.correct_go))}</td><td>${esc4(sum.pct?.correct_nogo == null ? "\u2014" : faNumHtml(sum.pct.correct_nogo))}</td><td>${esc4(sum.pct?.commission == null ? "\u2014" : faNumHtml(sum.pct.commission))}</td><td>${esc4(sum.pct?.omission == null ? "\u2014" : faNumHtml(sum.pct.omission))}</td><td>${stageCell}</td><td>${esc4(faNumHtml(attemptCount))}</td></tr>`;
+    return `<tr><td>${esc4(s.mission_title || s.mission_ref || "\u2014")}</td><td>${dateFa(s.started_at)}</td><td>${esc4(PURPOSE_FA[s.purpose] ?? s.purpose)}</td><td>${esc4(validity ? VALIDITY_FA[validity] ?? validity : "")}</td><td>${esc4(qualityFa)}</td><td>${esc4(faNumHtml(sum.totals?.total ?? "\u2014"))}</td><td>${esc4(sum.pct?.correct_go == null ? "\u2014" : faNumHtml(sum.pct.correct_go))}</td><td>${esc4(sum.pct?.correct_nogo == null ? "\u2014" : faNumHtml(sum.pct.correct_nogo))}</td><td>${esc4(sum.pct?.commission == null ? "\u2014" : faNumHtml(sum.pct.commission))}</td><td>${esc4(sum.pct?.omission == null ? "\u2014" : faNumHtml(sum.pct.omission))}</td><td>${stageCell}</td><td>${calCell}</td><td>${esc4(faNumHtml(attemptCount))}</td></tr>`;
   }).join("");
   const compareRows = report.comparison.by_metric.map(
     (m) => `<tr><td>${esc4(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc4(m.unit)}</td><td>${m.points.map((p) => esc4(faNumHtml(p.value))).join(" \u2192 ") || "\u2014"}</td></tr>`
@@ -57683,8 +57744,8 @@ function renderReportHtml(report, childId, arcadeRows = []) {
 <h1>\u06AF\u0632\u0627\u0631\u0634 \u062C\u0644\u0633\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc4(childId.slice(0, 8))}</h1>
 <p class="muted">${esc4(faNumHtml(report.session_count))} \u062C\u0644\u0633\u0647 \xB7 \u062A\u0648\u0644\u06CC\u062F ${dateFa(report.generated_at)} \xB7 \u0627\u06CC\u0646 \u06AF\u0632\u0627\u0631\u0634 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062A\u0648\u0644\u06CC\u062F \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F \u2014 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>
 <h2>\u062E\u0644\u0627\u0635\u0647\u0654 \u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627</h2>
-<table><thead><tr><th>\u0645\u0623\u0645\u0648\u0631\u06CC\u062A</th><th>\u062A\u0627\u0631\u06CC\u062E</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)\u066A</th><th>\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>
-<tbody>${sessionRows || '<tr><td colspan="12">\u062C\u0644\u0633\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
+<table><thead><tr><th>\u0645\u0623\u0645\u0648\u0631\u06CC\u062A</th><th>\u062A\u0627\u0631\u06CC\u062E</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)\u066A</th><th>\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0644\u0647\u0654 \u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>
+<tbody>${sessionRows || '<tr><td colspan="13">\u062C\u0644\u0633\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
 <h2>\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
 <table><thead><tr><th>\u0633\u0646\u062C\u0647</th><th>\u0648\u0627\u062D\u062F</th><th>\u0633\u0631\u06CC \u0632\u0645\u0627\u0646\u06CC</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">\u0633\u0646\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
@@ -80253,9 +80314,12 @@ function createSessionNotesService(deps) {
         return { appointmentId, studentId, sessionNote: note.length > 0 ? note : null, nextAction };
       });
     },
-    async get(appointmentId, studentId) {
+    async get(appointmentId, studentId, actor) {
       const row = await db.queryOne(SELECT_NOTE, [appointmentId, studentId]);
       if (!row) throw new NotFoundError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u062F\u0631 \u0627\u06CC\u0646 \u0646\u0648\u0628\u062A");
+      if (actor.role !== "manager" && row.staff_id !== actor.staffId) {
+        throw new ForbiddenError("\u062E\u0648\u0627\u0646\u062F\u0646 \u06AF\u0632\u0627\u0631\u0634 \u062C\u0644\u0633\u0647 \u0641\u0642\u0637 \u0628\u0631\u0627\u06CC \u0647\u0645\u06A9\u0627\u0631\u0650 \u0647\u0645\u0627\u0646 \u0646\u0648\u0628\u062A \u06CC\u0627 \u0645\u062F\u06CC\u0631 \u0645\u062C\u0627\u0632 \u0627\u0633\u062A");
+      }
       return {
         appointmentId,
         studentId,
@@ -80281,7 +80345,8 @@ function registerSessionNoteRoutes(app, service) {
     return c.json({ data: saved }, 200);
   });
   app.get("/api/appointments/:id/students/:studentId/note", async (c) => {
-    const data = await service.get(c.req.param("id"), c.req.param("studentId"));
+    const actor = getAuthContext(c);
+    const data = await service.get(c.req.param("id"), c.req.param("studentId"), actor);
     return c.json({ data }, 200);
   });
 }

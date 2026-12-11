@@ -229,12 +229,14 @@ describe('موج ۴ (۴-۱) — سیگنال مرکز و عقب‌ماندگی �
 });
 
 describe('موج ۴ (۴-۱) — سیگنال مصرف سهمیه و پشتیبان', () => {
-  it('سهمیه: بدترین سطح حاکم است — danger قرمز با توصیهٔ Workers Paid، warn زرد، سبز، خاکستری', () => {
-    expect(quotaSignalView({ level: { requests: 'ok', rows_written: 'ok', rows_read: 'ok' } })).toMatchObject({ tone: 'ok', label: 'زیر سقف' });
-    expect(quotaSignalView({ level: { requests: 'warn', rows_written: 'ok', rows_read: 'ok' } })).toMatchObject({ tone: 'warn', label: 'نزدیک سقف' });
-    const danger = quotaSignalView({ level: { requests: 'ok', rows_written: 'danger', rows_read: 'ok' } });
+  it('سهمیه با قرارداد رشتهٔ level از API مرکز — danger قرمز با توصیهٔ Workers Paid، warn زرد، سبز، خاکستری', () => {
+    expect(quotaSignalView({ day: '2026-12-11', requests: 120, rows_written: 40, percent: { requests: 12, rows_written: 4, rows_read: 9 }, level: 'ok', estimated: true })).toMatchObject({ tone: 'ok', label: 'زیر سقف' });
+    expect(quotaSignalView({ day: '2026-12-11', percent: { requests: 84, rows_written: 30, rows_read: 22 }, level: 'warn', estimated: true })).toMatchObject({ tone: 'warn', label: 'نزدیک سقف' });
+    const danger = quotaSignalView({ day: '2026-12-11', percent: { requests: 96, rows_written: 30, rows_read: 40 }, level: 'danger', estimated: true });
     expect(danger).toMatchObject({ tone: 'error', label: 'سقف رد شده' });
     expect(danger.detail).toContain('Workers Paid');
+    expect(danger.detail).toContain('درخواست‌ها ۹۶٪');
+    expect(quotaSignalView({ day: '2026-12-11', percent: { requests: 40, rows_written: 10, rows_read: 8 } })).toMatchObject({ tone: 'ok', label: 'زیر سقف' });
     expect(quotaSignalView(null)).toMatchObject({ tone: 'unknown', label: 'دریافت نشد' });
   });
 

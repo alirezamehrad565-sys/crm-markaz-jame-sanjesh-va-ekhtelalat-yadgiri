@@ -3,7 +3,11 @@ import {
   createTestApp,
   asRole,
   createStudent,
+  apptBody,
+  quarterHourFromNow,
   ALI_ID,
+  MARYAM_ID,
+  STUDENT1_ID,
   WEBHOOK_SECRET
 } from '../../test/harness';
 
@@ -736,5 +740,46 @@ describe('FillObserver: نتیجهٔ چک‌لیست خانواده/معلم ب�
     expect(fills.length).toBe(1);
     expect(fills[0].teacherName).toBe('خانم صادقی');
     expect(fills[0].band).toBe('جدی');
+  });
+});
+
+describe('scope خواندن رویدادهای یک نوبت — همکارِ همان نوبت و مدیر', () => {
+  let A: ReturnType<typeof createTestApp>;
+  let manager: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
+  let therapist: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
+  let secretary: ReturnType<typeof asRole> extends Promise<infer T> ? T : never;
+  let studentId = '';
+  let typeId = '';
+
+  beforeAll(async () => {
+    A = createTestApp();
+    manager = await asRole(A, 'manager');
+    therapist = await asRole(A, 'therapist');
+    secretary = await asRole(A, 'secretary');
+    const s = await createStudent(manager, { first_name: 'نوبت', last_name: 'اسکوپ' });
+    studentId = s.id;
+    const types = (await manager.get('/api/case-events/types?active=true')).body as { data: { id: string; key: string }[] };
+    typeId = types.data[0].id;
+  });
+
+  it('همکارِ همان نوبت 200 و مدیر 200؛ منشی و درمانگرِ بی‌نوبت 403؛ نوبت ناموجود 404', async () => {
+    const apptRes = await manager.post('/api/appointments', apptBody(ALI_ID, quarterHourFromNow(90), 45, [STUDENT1_ID]));
+    expect(apptRes.status).toBe(201);
+    const appt = (apptRes.body as { data: { id: string } }).data;
+    const evRes = await therapist.post(`/api/students/${studentId}/case-events`, { eventTypeId: typeId, appointmentId: appt.id, values: {} });
+    expect(evRes.status).toBe(201);
+
+    const byOwner = await therapist.get(`/api/appointments/${appt.id}/case-events`);
+    expect(byOwner.status).toBe(200);
+    expect(((byOwner.body as { data: { appointmentId: string | null }[] }).data.some((e) => e.appointmentId === appt.id))).toBe(true);
+
+    expect((await manager.get(`/api/appointments/${appt.id}/case-events`)).status).toBe(200);
+    expect((await secretary.get(`/api/appointments/${appt.id}/case-events`)).status).toBe(403);
+
+    const otherAppt = await manager.post('/api/appointments', apptBody(MARYAM_ID, quarterHourFromNow(120), 45, [STUDENT1_ID]));
+    expect(otherAppt.status).toBe(201);
+    const otherId = (otherAppt.body as { data: { id: string } }).data.id;
+    expect((await therapist.get(`/api/appointments/${otherId}/case-events`)).status).toBe(403);
+    expect((await therapist.get(`/api/appointments/00000000-0000-0000-0000-00000000dead/case-events`)).status).toBe(404);
   });
 });

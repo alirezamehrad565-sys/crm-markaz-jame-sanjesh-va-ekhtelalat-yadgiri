@@ -267,7 +267,7 @@ export interface CaseEventsService {
   deleteType(id: string, actor: AuthContext): Promise<boolean>;
 
   listEventsByStudent(studentId: string, filters?: { limit?: number }): Promise<CaseEventRecord[]>;
-  listEventsByAppointment(appointmentId: string): Promise<CaseEventRecord[]>;
+  listEventsByAppointment(appointmentId: string, actor: AuthContext): Promise<CaseEventRecord[]>;
   listEventsByAppointments(appointmentIds: string[]): Promise<Map<string, CaseEventRecord[]>>;
   getEventById(id: string): Promise<CaseEventRecord | null>;
   createEvent(input: CaseEventInput, actor: AuthContext): Promise<CaseEventRecord>;
