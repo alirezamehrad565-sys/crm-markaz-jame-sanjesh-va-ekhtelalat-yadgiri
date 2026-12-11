@@ -95,6 +95,8 @@ jobs:
           fi
 
       - name: آپلود پشتیبان D1 به آرتیفکت اجرا
+        # گام تزئینی پس از دیپلوی موفق — شکستش نباید ران را قرمز کند (کالبدشکافی ۱٫۲۸٫۴ تا ۱٫۲۸٫۷)
+        continue-on-error: true
         if: hashFiles('backups/*.sql') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
