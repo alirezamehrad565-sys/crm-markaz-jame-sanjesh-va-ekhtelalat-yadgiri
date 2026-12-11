@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.3";
+var APP_VERSION = "1.28.4";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -52715,11 +52715,48 @@ var REVIEW_RULES_SUMMARY = {
   calibration_excluded: REVIEW_RULE.calibration_excluded,
   disclaimer_fa: REVIEW_RULE_DISCLAIMER_FA
 };
+function csvEsc(v) {
+  const s = String(v ?? "");
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+__name(csvEsc, "csvEsc");
+function arcadeCsvLines(arcadeRows) {
+  if (arcadeRows.length === 0) return [];
+  const lines = ["", ARCADE_CSV_HEADER.join(",")];
+  const trendBySlug = new Map(arcadeTrendOf(arcadeRows).map((t) => [t.slug, t]));
+  const rowsBySlug = /* @__PURE__ */ new Map();
+  for (const r of arcadeRows) {
+    if (!r || typeof r.game_slug !== "string" || r.game_slug === "") continue;
+    const list = rowsBySlug.get(r.game_slug) ?? [];
+    list.push(r);
+    rowsBySlug.set(r.game_slug, list);
+  }
+  for (const g of arcadePerSlugSummary(arcadeRows)) {
+    const t = trendBySlug.get(g.slug);
+    const latest = (rowsBySlug.get(g.slug) ?? []).slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))).pop();
+    lines.push([
+      g.slug,
+      g.name_fa,
+      g.sessions,
+      g.done,
+      g.abandoned,
+      g.idle,
+      g.last_played_iso ?? "",
+      g.last_metric_fa,
+      t?.metric ?? "",
+      t ? String(t.first) : "",
+      t ? String(t.last) : "",
+      t ? String(t.sessions) : "",
+      t && t.sd != null ? String(t.sd) : "",
+      t && t.stableLevel != null ? String(t.stableLevel) : "",
+      t?.version ?? "",
+      latest ? arcadeRowTimeGateFa(latest) : ""
+    ].map(csvEsc).join(","));
+  }
+  return lines;
+}
+__name(arcadeCsvLines, "arcadeCsvLines");
 function reportToCsv(report, arcadeRows = []) {
-  const esc4 = /* @__PURE__ */ __name((v) => {
-    const s = String(v ?? "");
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  }, "esc");
   const num4 = /* @__PURE__ */ __name((v) => typeof v === "number" ? String(v) : "", "num");
   const header = [
     "session_id",
@@ -52767,42 +52804,9 @@ function reportToCsv(report, arcadeRows = []) {
       num4(sum?.nback?.match_pct),
       num4(sum?.nback?.false_alarm_pct),
       num4(sum?.nback?.miss_pct)
-    ].map(esc4).join(","));
+    ].map(csvEsc).join(","));
   }
-  if (arcadeRows.length > 0) {
-    lines.push("");
-    lines.push(ARCADE_CSV_HEADER.join(","));
-    const trendBySlug = new Map(arcadeTrendOf(arcadeRows).map((t) => [t.slug, t]));
-    const rowsBySlug = /* @__PURE__ */ new Map();
-    for (const r of arcadeRows) {
-      if (!r || typeof r.game_slug !== "string" || r.game_slug === "") continue;
-      const list = rowsBySlug.get(r.game_slug) ?? [];
-      list.push(r);
-      rowsBySlug.set(r.game_slug, list);
-    }
-    for (const g of arcadePerSlugSummary(arcadeRows)) {
-      const t = trendBySlug.get(g.slug);
-      const latest = (rowsBySlug.get(g.slug) ?? []).slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))).pop();
-      lines.push([
-        g.slug,
-        g.name_fa,
-        g.sessions,
-        g.done,
-        g.abandoned,
-        g.idle,
-        g.last_played_iso ?? "",
-        g.last_metric_fa,
-        t?.metric ?? "",
-        t ? String(t.first) : "",
-        t ? String(t.last) : "",
-        t ? String(t.sessions) : "",
-        t && t.sd != null ? String(t.sd) : "",
-        t && t.stableLevel != null ? String(t.stableLevel) : "",
-        t?.version ?? "",
-        latest ? arcadeRowTimeGateFa(latest) : ""
-      ].map(esc4).join(","));
-    }
-  }
+  lines.push(...arcadeCsvLines(arcadeRows));
   return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 __name(reportToCsv, "reportToCsv");

@@ -1315,14 +1315,15 @@ var ENTRY_SIZE = PATH_HASH_SIZE + CONTENT_HASH_SIZE + TAIL_SIZE;
 var IGNORED_ASSET_FILES = /* @__PURE__ */ new Set([".assetsignore", "_redirects", "_headers"]);
 function capnpText(value) {
   let out = '"';
-  for (const byte of Buffer.from(value, "utf8")) {
-    if (byte === 34) out += '\\"';
-    else if (byte === 92) out += "\\\\";
-    else if (byte === 10) out += "\\n";
-    else if (byte === 13) out += "\\r";
-    else if (byte === 9) out += "\\t";
-    else if (byte < 32 || byte === 127) out += `\\x${byte.toString(16).padStart(2, "0")}`;
-    else out += String.fromCharCode(byte);
+  for (const ch of String(value ?? "")) {
+    const cp = ch.codePointAt(0);
+    if (cp === 34) out += '\\"';
+    else if (cp === 92) out += "\\\\";
+    else if (cp === 10) out += "\\n";
+    else if (cp === 13) out += "\\r";
+    else if (cp === 9) out += "\\t";
+    else if (cp < 32 || cp === 127) out += `\\x${cp.toString(16).padStart(2, "0")}`;
+    else out += ch;
   }
   return `${out}"`;
 }
