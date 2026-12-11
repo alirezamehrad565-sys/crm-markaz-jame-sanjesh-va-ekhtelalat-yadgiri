@@ -50,6 +50,24 @@ describe('گیت RTL درون‌صحنه — پوشش sd-fa-font.css', () => {
     expect(args).not.toContain('.flanker-controls');
   });
 
+  test('۲-ب) برد هدف «برج‌ها» LTR پین می‌شود تا با برد بازی همسان بماند', () => {
+    /* حکم کارفرما: «میله‌های هدف که کودک باید اون رو بسازه با میله‌های بازی حالت اینه‌ای
+       پیدا کرده باید دوباره اینا همسان بشن». کارت .tower-goal در گروه :is راست‌به‌چپ است
+       (برچسب فارسی «هدف» سروَ کارت) ولی برد درون کارت جهت را ارث می‌برد و ردیف میله‌ها
+       آینه می‌شد: در هدف میلهٔ بلند سرِ راست، در برد بازی (پین LTR وندور روی .stage)
+       سرِ چپ. برد درون‌کارت باید LTR باشد — نه کل کارت (برچسب می‌شکند) نه کل صحنه
+       (پین LTR از آنِ وندور است و آزمون ۵ بازتراش می‌شود). */
+    expect(css).toMatch(
+      /html\[dir="rtl"\] \.stage \.tower-goal \.tower-board\s*\{[^}]*direction:\s*ltr/
+    );
+    /* کارت هدف همچنان در گروه :is راست‌به‌چپ می‌ماند — برچسب فارسی سروَ کارت */
+    const iso = css.match(/html\[dir="rtl"\] \.stage :is\(([^)]*)\)\s*\{[^}]*direction:\s*rtl/);
+    expect(iso).toBeTruthy();
+    expect(iso![1]).toContain('.tower-goal');
+    /* پین روی خود .stage هم تکرار نمی‌شود — همان مرز آزمون ۵ */
+    expect(decls).not.toMatch(/\.stage\s*\{[^}]*direction:\s*ltr/);
+  });
+
   test('۳) گارد کلیدهای لاتین — .pad-key-hint و .k-hint چپ‌به‌راست ایزوله می‌مانند', () => {
     expect(css).toMatch(
       /html\[dir="rtl"\] \.stage \.pad-key-hint[^{]*\{[^}]*direction:\s*ltr[^}]*unicode-bidi:\s*isolate/
