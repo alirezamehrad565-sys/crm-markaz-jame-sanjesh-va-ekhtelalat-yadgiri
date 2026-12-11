@@ -109,3 +109,85 @@ worker/bundle.js و desktop/src-tauri (آرتیفکت بیلد)، src/domain/exa
 
 - داک شناور دسکتاپ روی محتوای میانه صفحه می‌نشیند (فقط پایان صفحه با padding خالی می‌ماند) — تصمیم مالک: شناور بماند یا در ≥900px به نوار کناری تبدیل شود.
 - یکسان‌سازی «ارتباط با خانواده» برای نقش دفتر (مدیر/منشی) در صورت نیاز مالک.
+
+
+# دور ۶ — کمپین نقشهٔ ممیزی ۸کاوشگر (@1.28.7 / 34f5a21، 2026-12-11)
+
+روش: ۸ کاوشگر فقط-خواندنیِ موازی روی کل مخزن با عدسی‌های پونی‌تیل (درست، امن، زیربار، پوشش، سریع، لاغر) — games، پول، حساب/امن/حریم، بات، exam/کاتالوگ، زیرساخت، تجویز/زنجیره، RTL/a11y/لاغر. هر ادعا با خواندن کد اثبات شده؛ یافتهٔ ۱ با اجرای واقعی تأیید شد. جمع کاوشگرها ~۳۵۸ فراخوان ابزار. بنچمارک مبنای این دور (موج 1.28.7): vitest 4486/4486، دیوار gates:parallel سبز (۳۲۰s)، bundle ورکر 4.39MB + بازی‌ها 1.41MB، CI چهارشغله سبز، دیپلوی موفق با health×3.
+
+## یافته‌های بالا
+
+1. **درست/پوشش | بازی counting-boxes هرگز نتیجه ثبت نمی‌کند** — `src/domain/games/arcade-schema.ts:187`: `cb_detail` در فهرست «اجباری برای پایان موفق» هست ولی در `ArcadeResultMetricsSchema` (۱۲-۹۸) تعریف نشده؛ zod کلید ناشناخته را قبل از superRefine حذف می‌کند → هر POST نتیجهٔ کامل این بازی ۴۰۰ می‌گیرد (با اجرای واقعی تأیید شد) و هیچ e2e مسیر HTTP این بازی را نمی‌پوشاند. رفع: افزودن `cb_detail: z.array(...)` به اسکیما (یک‌خطی) یا حذف کلید از فهرست اجباری.
+2. **امن | دانلود مدارک کودک بدون requireRole/scope** — `src/domain/document-requests/routes.ts:37-66` + `service.ts:280,387`: `GET /api/students/:id/received-docs` و `.../:docId/file` هیچ گاردی ندارند — هر حساب احرازشده می‌تواند مدارک بارگذاری‌شدهٔ خانوادهٔ هر کودکی را لیست و دانلود کند. رفع: requireRole + assertAccess مشترک.
+3. **امن | کدهای اتصال کارکنان بدون گارد** — `src/application/notify/routes.ts:117-141` + `bot-links.ts:83-129`: `staff-links`/`class-links` بدون requireRole؛ هر حساب کدهای اتصال «در انتظار» همهٔ کارکنان (حتی مدیر) را می‌بیند و می‌تواند چت خودش را به‌عنوان آن کارمند ببندد. رفع: requireRole('manager') + فیلتر نقش.
+4. **درست | idem_key بازی سراسری است نه نشست‌محور** — `src/domain/games/service.ts:1433-1434`: `WHERE idem_key = ?` بدون `session_id` (ایندکس 0097 فقط `(session_id,item_id)`) — برخورد کلید → تلاش کودک دوم گم و فیدبک کودک اول برگردانده می‌شود. رفع: افزودن `AND session_id = ?`.
+5. **درست | جهت سنجه در تسلط گم می‌شود** — `src/domain/games/registry.ts:543-598` + `service.ts:1565-1593` + `clinical-engine/progress.ts:37-52`: سنجه‌های lower-is-better (`commission_pct_gonogo` و…) بدون direction به پراپ تزریق می‌شوند و `masteryOf` با `value >= 80` می‌سود → ۹۰٪ خطای گو/نوگو = «تسلط برقرار». رفع: فیلتر تزریق به higher-better یا آوردن direction به pathway_probes.
+6. **امن | مسیر مستقیم دانش‌آموز بدون scope — باز از دور ۱** — `src/domain/student-profile/routes.ts:197-208`: `by-national-id/:…` و `/:id` بدون requireRole/scope (PATCH در دور قبل بسته شد، GETها باز)؛ PII کامل کودک برای هر نقش. رفع: assertStudentScope مشترک (بند الگوهای سیستمی).
+
+## متوسط
+
+- **درست | یادآور نوبت وارونه و بی‌زمان‌بندی** — `src/application/notify/reminders.ts:93` + `service.ts:358-367`: شرط `< hoursBefore → skip` وارونه است و `enqueue` بدون `sendAt` → یادآور یا زودتر از موعد یا هرگز؛ تست T4 همین رفتار وارونه را قفل کرده. رفع: `sendAt = startAt − hoursBefore` (الگوی موجود در lifecycle/batch.ts:25-27) + حذف شرط + اصلاح تست.
+- **امن | ارسال گزارش به خانواده بدون چک مالکیت** — `senders.ts:60-77` + `routes.ts:157-162`: درمانگر غیرمالک می‌تواند متن دلخواه به‌عنوان مرکز به چت خانوادهٔ هر کودک بفرستد (همین الگو در mint کد خانواده `routes.ts:96` و teacher-report).
+- **امن | GETهای case-events و تایم‌لاین بدون scope** — `case-events/routes.ts:48-131` + `student-timeline/service.ts:127-134` (actor دور ریخته می‌شود): تاریخچه بالینی کودک برای هر نقش باز.
+- **امن | نوشت‌های بدون scope** — `tags/routes.ts:38-43`، `exercise-bank/routes.ts:391-396` (focus)، `student-profile/routes.ts:337-352` (teachers): therapist غیرمالک می‌نویسد.
+- **امن | بازبینی انتشار تک‌امضایی** — `games/service.ts:387-418`: `reviewed_by` دلخواه از بدنه و می‌تواند خودِ publisher باشد → گیت دوچشمی عملاً بی‌اثر. رفع: الزام `reviewed_by ≠ actor` یا نقش بالاتر.
+- **درست | ریزش بی‌صدای پل بازی→پراپ** — `games/service.ts:1576-1592`: تزریق سنجه با failure بی‌صدا (`injected:false` در هیچ UI نمایش داده نمی‌شود — grep صفر)؛ با تغییر owner/غیرفعال‌شدن تجویزکننده/پرشدن سقف ۶۰۰، سنجه از گزارش دوره حذف می‌شود.
+- **درست | قواعد اطلاع‌رسانی زنجیره** — `clinical-engine/service.ts:736-741,802-806`: `exercise_ids` تجویز تا ۲۰ ID آزاد بدون اعتبارسنجی وجود و بدون رندر محتوا (فقط شمارنده در clinical-insights.js:1862).
+- **پوشش | نتایج بازی‌های مستقل به گزارش دوره نمی‌رسد** — `progress-report.js:530-743` فقط از pathway_sessions/probes می‌سازد؛ `arcade_results` بدون `pathway_id` بریده است. رفع: کارت اختیاری «تمرین‌های مستقل دوره».
+- **درست | finance: چند نقص تراکنشی/پوشش** — کمک با student_id ناموجود → ۵۰۰ به‌جای ۴۰۰ (`finance/service.ts:630-635`)؛ حذف فایل پیوست قبل از tx (`:575`) → ۴۰۴ همیشگی؛ put قبل از tx (`:507`) → شیء یتیم R2؛ لیست ۵۰۰-ردیفی با جمع CSV از SUM کامل → گزارش ناهم‌خوان (`:79` + `routes.ts:167`)؛ دو PATCH هم‌زمان lost-update (`:337-684`)؛ تاریخ `2024-13-45` می‌گذرد (`routes.ts:44`).
+- **درست/اعتماد | وعدهٔ «خصوصی/تیمی» بدون backend** — `migrations/0056` ستون‌های visibility/team_created دارد ولی کل زنجیره مرده است (rowToRecord و schema strip می‌کنند) در حالی که فرانت سلکت «خصوصی» و بج‌ها را نشان می‌دهد (`views/exercises.js:1365-1370,1004`، `exercise-pick.js:46-47`) → کارت «خصوصی» برای همه نمایان. رفع: یا پیاده‌سازی واقعی یا حذف وعدهٔ رابط.
+- **درست | سلکت «سازندهٔ کارت» در create دست‌نما** — `views/exercises.js:1552,1620`: مقدار POST می‌شود ولی schema strip و سرویس با actor ثبت می‌کند؛ تست همین رفتار را «بسته» می‌داند → UI گمراه‌کننده.
+- **امن | note بی‌سقف در ارسال دسته تمرین** — `exercise-bank/routes.ts:425-430`: تنها روت بدون-zod باقی‌مانده؛ note ۲۰۰هزارنویسه‌ای به پیام بله join می‌شود. رفع: zod با سقف `EXERCISE_BATCH_NOTE_MAX`.
+- **درست | ماندهٔ بسته‌شدن سینک میز** — `internal-sync/service.ts:86-89`: مسیر UPDATE دستی بدون گارد `updated_at >=` — رکورد دیرهنگام regress می‌کند (مسیر upsert در ۷۵-۷۸ بسته شده).
+- **پوشش | گیت CSP فقط خط اول را می‌بیند** — `scripts/check-csp-hash.mjs:14-17` و `fix-csp-hash.mjs:19-24`: قواعد `/` و `/downloads/*` در `_headers:40,125` هش کهنه دارند و از گیت بیرون‌اند (دلیل drift امروز). رفع: حلقه روی همهٔ خطوط sha256.
+- **امن | رازهای چندمقصده** — `src/index.ts:70` + `composition.ts:226`: `AUTH_SECRET` هم‌زمان JWT نشست، Bearer سینک، توکن برگهٔ خانواده و HMAC دانلود؛ فال‌بک per-boot یعنی توکن مینت‌شده در isolate دیگر تأیید نمی‌شود. رفع: `EXB_DOWNLOAD_SECRET` مستقل + پیشوند دامنه در payload.
+- **زیربار | نوتیف‌ها: بدون retry خودکار و بدون prune** — `core/notify/service.ts:217-222`: failed تا کلیک دستی مدیر نمی‌رسد (رفع: `retryFailed(50)` در runNotificationCycle)؛ جدول `notifications` هرگز prune نمی‌شود (رفع: prune در چرخهٔ retention).
+- **زیربار | نوشتن در مسیر خواندن بازی‌ها** — `games/service.ts:544-545,583`: GET لیست‌ها `expireStaleMissions` را اجرا می‌کنند؛ انتقال به maintenance.
+- **درست | آپلود دوگانه/هم‌زمان بازی** — `service.ts:1344-1370` گذار وضعیت و درج نشست غیرتراکنشی (دو start → دو ردیف)؛ `:688-753` سقف missions روزانه چک-سپس-درج. رفع: قید شرطی/UNIQUE.
+- **درست | چک حجم فایل بات بعد از دانلود کامل** — `core/notify/bale/media.ts:44-47`: خواندن بی‌سقف در حافظه تا سقف وب‌هوک. رفع: استریم سقف‌دار.
+- **پوشش | dedup تکلیف بی‌مؤلفهٔ زمان** — `senders.ts:404`: اصلاح نمرهٔ دوبارهٔ همان تمرین هرگز ارسال نمی‌شود (حتی وقتی پیام قبلی failed بوده).
+- **درست | نمایش سنجه با ID خام در گزارش چاپی** — `report.ts:26` + `progress-report.js:684`: «سنجه «correct_go_pct_gonogo»» در حالی که title_fa موجود است.
+- **لاغر/آینه | تایپ metrics از اسکیما عقب** — `games/types.ts:487-533`: بدون cb_*/c10_*/bm_*/fg_*/sd_*/ctx_* و مصرف‌کننده با cast. رفع: `z.infer` از خود اسکیما.
+- **درست | faNormalize یوششش U+06C0 را نگاشت نمی‌دهد** — `src/core/shared/fa-search.ts:8-50` + `format.js:13-23` + `exercise-send.js:66-69`: سویپ 0165 ردیف‌ها را پاک کرده ولی ورودی تازهٔ «هٔ» (پیش‌ساخته از کیبورد) نرمال و جست‌جوپذیر نمی‌شود و هیچ گیتی بازگشت همزه را مهار نمی‌کند. رفع: `['\u06C0','ه']` به rules + تست گیت.
+- **درست | لاتنت آپلود چندمرحله‌ای با r2** — `attachment-suite.ts:247`: suite تمرین/دانش/knowledge بدون `materializeOnComplete`؛ با اضافه‌شدن binding r2 تکه‌ها در DB می‌مانند و دانلود ۴۰۴ همیشگی (فعلاً سالم چون store=chunked-d1). رفع: flag یا حذف شرط + e2e chunked (موجود نیست).
+- **درست | promote فایل primary در begin** — `attachment-suite.ts:201-203`: کارت آپلود ناتمام «فایل‌دار» نمایش داده می‌شود و دانلود ۴۰۴. رفع: انتقال promote به complete یا GC.
+- **زیرساخت | ریشهٔ گام پشتیبان سرخ** — `.github/workflows/cf-deploy.yml:97-105`: بکاپ واقعاً گرفته می‌شود؛ سرخی فقط upload-artifact است (محتمل: اتمام سهمیه آرتیفکت GH با اکسپورت کامل روی هر دیپلوی). رفع واقعی: retention 7 یا gzip یا آپلود به R2 با همان توکن موجود + لاگ خطای گام.
+- **زیرساخت | docker-publish بدون گیت + ci.yml پین تگی** — `docker-publish.yml` هیچ ci-gates لازم ندارد؛ `ci.yml:17,18` اکشن‌ها با `@v4` (بقیه پین SHA).
+
+## کم / لاغر
+
+- کد مردهٔ فرانت: `event-pick.js:12,25` (دو تابع صفرمصرف)، `ui.js:9` (`countUp` — تست فقط وجود را می‌پوشاند)، `views/client-errors.js` (ویو unrouted ۱۵۰ خطی)، `illustrations.js:21` (`illoHeroOrnament`)، `sd-exercises.js:105,111` (قالب تولیدشدهٔ بی‌مصرف)، `views/games.js:180` (`slotMinutesFa` با شیم‌های qa) — جمعاً ~۲۰۰ خط.
+- کد مردهٔ بازی‌ها: `games/routes.ts:490` cast بی‌اثر با کامنت کهنه؛ `arcade-schema.ts:266-407` جدول ~۱۴۰ خطی `GAME_METRIC_DROPS` که پارشیال zod خودش انجامش می‌دهد (آینهٔ دست‌سازِ نگهداری‌بر).
+- `copyText` هنوز ۴ پیاده‌سازی + ۳ موضع inline (`feedback-sheet.js:136`، `clinical-insights.js:132`، `bot-link.js:23`، `student-profile.js:1840`، `health-panel`، `case-events.js:945,1184`، `games-console.js:263-270`) — ادغام ادعایی قبلی ناقص مانده.
+- `stages.ts:111`: شیء `thresholds` گزارشی همیشه آستانه‌های گو/نوگو است حتی برای بازی‌های accuracy (نمایشی).
+- متن‌های بات (متنی): «ثبت شده‌ه.» (`templates.ts:204`)، «دنب کنید» (`:513`)، فاصلهٔ آغازین (`:289`)، مراجع مرده «وضعیت مرکز» و «/exit» (`:33,37`)، دوگانگی رجیستر در یک پیام (`:204-207,269-273,665`)، قول «چند ساعت قبل از موعد» ناهم‌خوان با زمان‌بند واقعی (`:218`).
+- a11y جزئی: بدون فقدان label — بازگشت فوکوس بعد از انتخاب تاریخ در jalali-picker (اختیاری).
+
+## وضعیت یافته‌های باز دورهای قبل (کاوشگرها راست‌آزمایی کردند)
+
+- **بسته شدند:** وب‌هوک بات بی‌سقف (limiter per-chat 20/min — notify/routes.ts:174-195) · rate-limit بی‌گارد سخت (maxKeys 4096 + تخلیه — rate-limit.ts:32-61) · SELECT→INSERT سینک (upsert با گارد — مانده فقط مسیر UPDATE دستی، بالا) · روت بی‌zod feedback بانک (حذف شده؛ فقط note بی‌سقف جدید مانده) · چیپ‌های working-day/تقویم (segBtn/is-selected درست — working-day.js:609-678).
+- **نیمه‌بسته:** پیوند خانوادهٔ بات — چک claimed + audit رد اضافه شد (bot-commands.ts:593-615) ولی مسیر identify هنوز فقط با «دانستن» کد ملی/شماره ولیّ است؛ کد یک‌بارمصرف مرکزی اضافه نشده؛ تصمیم مالک باز.
+- **باز:** student-profile GETها بدون scope (بالا) · تفکیک رازها انجام نشده (بالا) · قرارداد مشترک assertStudentScope ساخته نشده (دو پیاده‌سازی موازی: clinical-engine/service.ts:377-383 و student-profile/service.ts:647-658 و برخی ماژول‌ها هیچ) · برش runEngine (اکنون ~۳۴۳ خط — scripts/engine/engine.mjs:233-575) · خروج renderStudentProfile از closure (اکنون ~۹۳۹ خط — views/student-profile.js:136-1074) · داک شناور دسکتاپ (تصمیم مالک) · یکسان‌سازی «ارتباط با خانواده» برای نقش دفتر.
+
+## صریحاً تمیز (شواهد کاوشگرها)
+
+گیت طلایی ۱۳ بانک BYTE-EQUAL؛ پل arcade با stripServerOwnedMetrics/مُهر سروری/ON CONFLICT ضدبازنویسی؛ stripAnswerKeys پیش از هر خروجی و probe بی‌بازخورد؛ finance/clearbook با ۱۳ مسیر requireRole('manager') + assertManager دوم + audit اتمیک در d1.batch؛ LIKE با ESCAPE و SQL کاملاً پارامتری؛ ورود سه‌لایه‌throttle با dummy-hash ضد enumeration + PBKDF2 100k؛ supervisorGate فقط-GET با audit؛ HMAC توکن دانلود TTL هفت‌روزه با CSP sandbox؛ بکاپ واقعی با شکست-کننده در update-remote و رولبک health×3؛ رازها بیرون toml و لاگ ماسک؛ نسخه‌بندی تجویز قفل‌برنسخه با snapshot قالب؛ sw.js هم‌گام v1.28.7؛ مودال ui.js الگوی مرجع a11y (فاکوس‌ترپ/Escape/بازگردانی فوکوس)؛ دکمه‌های آیکونی صفر مورد بی‌label؛ یکدستی «تأیید/تأخیر/مؤثر» (همزهٔ ترکیبی) صفر دوگانگی؛ exam کد مرده ندارد (فقط سیگنال مشروع exam_anxiety).
+
+## سه الگوی سیستمی این دور
+
+1. **مرز اعتماد «فهرست بسته، شناسه باز» ادامه دارد** — document-requests، staff-links، case-events، senders، tags/focus/teachers همه جنس یافتهٔ ۱ دور ۱ هستند؛ قرارداد مشترک `assertStudentScope`/`requireRole` روی شش ماژول این کلاس را یک‌جا می‌بندد.
+2. **«چک/اثر بیرون تراکنش» در ماژول‌های تازه (finance، games sessions)** — همان الگوی پونی‌تیل دور ۱؛ قانون «گارد رقابتی داخل تراکنش یا UNIQUE/ON CONFLICT» باید قرارداد written شود.
+3. **قراردادها با تایپ/اسکیما واگرا می‌مانند** — types.ts عقب‌تر از اسکیما، GAME_METRIC_DROPS دستی، visibility وعده‌دار، آینه‌های faNormalize؛ رفع بنیادی: مشتق‌کردن تایپ از اسکیما (z.infer) و گیت نرمال‌سازی.
+
+## برنامهٔ رفع پیشنهادی (شش موج کوچک)
+
+1. **امن scope (بالاترین اولویت):** document-requests + staff/class-links + student-profile GETs + case-events/timeline + senders + tags/focus/teachers با یک `assertStudentScope` مشترک + کد یک‌بارمصرف پیوند بات (تصمیم باز مالک).
+2. **درست بازی‌ها:** cb_detail اسکیما + idem_key نشست‌محور + نشست تراکنشی + جهت سنجه در mastery + نمایش injected + scope تجویز بازی + thresholds accuracy.
+3. **اطلاع‌رسانی:** sendAt یادآور + retryFailed + prune notifications + dedup زمان‌دار + استریم سقف‌دار + اصلاح متن‌های بات.
+4. **بانک/کاتالوگ:** visibility یا حذف وعده + حذف سلکت owner در create + zod note + faNormalize U+06C0 + گیت + e2e chunked.
+5. **زیرساخت:** گیت CSP همه‌خطوط + رازهای مستقل + docker-publish گیت + پین SHA ci.yml + بکاپ به R2/gzip/retention-7.
+6. **لاغر:** حذف ~۲۰۰ خط مرده + copyText کانونی + z.infer تایپ بازی‌ها + ساده‌سازی GAME_METRIC_DROPS.
+
+## خوانده نشد (شفاف)
+
+داخل سرویس‌های ot-engine (۱۱۲۷ سطر) و infer.ts/recommender.ts عمق کامل؛ node-sync/service رمزنگاری کلید نود؛ runner.ts سینک نمونه؛ dispatch دنبالهٔ sendBatch پس از ۱۶۸۳؛ CSS سه‌گانه (گزینش‌گرهای مرده)؛ بدنهٔ e2eها؛ راز سمت Rust دسکتاپ؛ لاگ واقعی خطای آرتیفکت Actions (فرضیهٔ سهمیه نیازمند مشاهده لاگ است).
