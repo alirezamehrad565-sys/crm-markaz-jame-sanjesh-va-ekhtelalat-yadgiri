@@ -9,6 +9,7 @@ import {
 
 interface MonitoringBody {
   metric: string | null;
+  metricTitle: string | null;
   points: number;
   masteryPct: number | null;
   masteryAchieved: boolean | null;
@@ -33,12 +34,14 @@ function dataOf<T>(res: { body: unknown }): T {
 
 describe('پایش پیشرفت کامل (سه پرسش عددی گزارش)', () => {
   let A: ReturnType<typeof createTestApp>;
+  let mgr: Api;
   let ali: Api;
   let studentId: string;
   let pathId: string;
 
   beforeAll(async () => {
     A = createTestApp();
+    mgr = await asRole(A, 'manager');
     ali = await asRole(A, 'therapist');
     studentId = (await createStudent(ali)).id;
     const created = await ali.post(`/api/students/${studentId}/clinical-paths`, { target_key: 'dyslexia', goal: 'روانی خواندن تا ملاک ۸۰ — پروب هفتگی' });
@@ -66,6 +69,8 @@ describe('پایش پیشرفت کامل (سه پرسش عددی گزارش)', (
     const rep = dataOf<ReportBody>(await ali.get(`/api/clinical-paths/${pathId}/report`));
     const m = rep.monitoring;
     expect(m.metric).toBe('واژه درست در دقیقه');
+    /* سنجه بی‌ثبت در دفترچه game_metrics → عنوان null و کلاینت به شناسه خام برمی‌گردد */
+    expect(m.metricTitle).toBeNull();
     expect(m.points).toBe(8);
     expect(m.trendKey).toBe('plateau');
     expect(m.fourPointKey).toBe('indeterminate');
@@ -100,5 +105,31 @@ describe('پایش پیشرفت کامل (سه پرسش عددی گزارش)', (
     expect(s!.monitor.fourPoint.key).toBe('indeterminate');
     expect(s!.monitor.stall.key).toBe('dose');
     expect(s!.monitor.stall.label).toContain('دوز');
+  });
+
+  it('سنجه ثبت‌شده در دفترچه game_metrics → گزارش با عنوان فارسی چاپ می‌شود؛ شناسه خام هم حفظ است', async () => {
+    const seeded = await mgr.post('/api/games/metrics', {
+      id: 'correct_go_pct_gonogo',
+      title_fa: 'درصد گوهای درست',
+      unit: 'percent',
+      higher_is_better: true,
+      source: 'auto',
+      formula: 'accuracy'
+    });
+    expect([200, 201]).toContain(seeded.status);
+    const created = await ali.post(`/api/students/${studentId}/clinical-paths`, { target_key: 'adhd' });
+    const pid = dataOf<{ id: string }>(created).id;
+    for (const v of [60, 72]) {
+      const res = await ali.post(`/api/clinical-paths/${pid}/probes`, {
+        metric: 'correct_go_pct_gonogo',
+        value: v,
+        unit: 'percent',
+        taken_at: new Date(Date.parse('2026-09-10T09:00:00.000Z') + v * 86400000).toISOString()
+      });
+      expect(res.status).toBe(201);
+    }
+    const rep = dataOf<ReportBody>(await ali.get(`/api/clinical-paths/${pid}/report`));
+    expect(rep.monitoring.metric).toBe('correct_go_pct_gonogo');
+    expect(rep.monitoring.metricTitle).toBe('درصد گوهای درست');
   });
 });

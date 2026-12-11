@@ -12,7 +12,7 @@
   src/__tests__/games-report-arcade.test.ts گارد می‌شود.
 */
 
-import { fa } from './format.js';
+import { fa, tehranYmdOfIso } from './format.js';
 import { arcadeLineOf } from './arcade-lines.js';
 
 /* ---------- نام فارسی اسلاگ (کپی محلی — منابع بالا) ---------- */
@@ -90,6 +90,25 @@ export function arcadeSlugNameFa(slug) {
 }
 
 /* ---------- دسته‌بندی ردیف‌ها ---------- */
+
+/* فیلتر تمرین‌های مستقل در بازه گزارش دوره (مصرف‌کننده: گزارش دوره مداخله در views/progress-report.js).
+   from/to با قرارداد بازه گزارش دوره می‌آیند: روزِ تهران به تقویم میلادی (خروجی tehranTodayYmd/tehranYmdOfIso).
+   created_at هر ردیف با همان قرارداد به روزِ تهران تبدیل و مقایسه لغت‌نگار می‌گیرد — روزهای مرز بازه داخل می‌مانند.
+   بازه باز (بدون from و to) = «کل دوره» همه ردیف‌ها؛ ردیف با تاریخ ناخوانا حذف می‌شود (بدون حدس). خروجی تازه‌به‌کهن است. */
+export function arcadeRowsInPeriod(rows, period = {}) {
+  const from = typeof period?.from === 'string' && period.from ? period.from : null;
+  const to = typeof period?.to === 'string' && period.to ? period.to : null;
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => {
+      if (!r || typeof r !== 'object') return false;
+      const ymd = tehranYmdOfIso(r.created_at);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+      if (from && ymd < from) return false;
+      if (to && ymd > to) return false;
+      return true;
+    })
+    .sort((a, b) => String(b?.created_at ?? '').localeCompare(String(a?.created_at ?? '')));
+}
 
 function metricsOf(raw) {
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;

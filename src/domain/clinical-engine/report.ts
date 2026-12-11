@@ -14,7 +14,8 @@ import type {
 export function buildMonitoring(
   metrics: PathProbeSeries[],
   summary: PathwayReportSummary,
-  sessions: PathSessionRecord[]
+  sessions: PathSessionRecord[],
+  metricTitles?: ReadonlyMap<string, string> | null
 ): PathwayReportMonitoring {
   const primary = [...metrics].sort((a, b) => b.count - a.count)[0] ?? null;
   const doseTotal = summary.sessionsDone + summary.sessionsSkipped + summary.sessionsPlanned;
@@ -24,6 +25,8 @@ export function buildMonitoring(
     : null;
   return {
     metric: primary?.metric ?? null,
+    /* گزارش چاپی عنوان فارسی را نشان می‌دهد؛ سنجه بی‌ثبت در دفترچه null — کلاینت به شناسه خام برمی‌گردد */
+    metricTitle: primary ? (metricTitles?.get(primary.metric) ?? null) : null,
     points: primary?.count ?? 0,
     masteryPct: primary && primary.mastery.threshold > 0 && primary.latestValue != null
       ? Math.round((primary.latestValue / primary.mastery.threshold) * 100)
@@ -170,11 +173,12 @@ export function buildPathwayReport(
   path: InterventionPathRecord,
   sessions: PathSessionRecord[],
   period: { from: string | null; to: string | null },
-  metrics: PathProbeSeries[] = []
+  metrics: PathProbeSeries[] = [],
+  metricTitles?: ReadonlyMap<string, string> | null
 ): PathwayReport {
   const summary = summarizeSessions(sessions);
   const hasPeriod = Boolean(period.from || period.to);
-  const monitoring = buildMonitoring(metrics, summary, sessions);
+  const monitoring = buildMonitoring(metrics, summary, sessions, metricTitles);
   return {
     pathway: {
       id: path.id,
@@ -257,7 +261,7 @@ export function schoolVariantOf(
       slight_decline: 'افت خفیف در سنجش‌ها دیده می‌شود',
       regressed: 'افت روشن در سنجش‌ها دیده می‌شود'
     };
-    performance.push(`${trendFa[monitoring.trendKey] ?? monitoring.trendKey}` + (monitoring.points ? ` (${faDigits(monitoring.points)} سنجش کوتاه روی سنجه «${monitoring.metric}»).` : '.'));
+    performance.push(`${trendFa[monitoring.trendKey] ?? monitoring.trendKey}` + (monitoring.points ? ` (${faDigits(monitoring.points)} سنجش کوتاه روی سنجه «${monitoring.metricTitle ?? monitoring.metric}»).` : '.'));
   }
   if (summary.cardsTotal > 0) {
     performance.push(`انجام تکالیف جلسات: ${faDigits(summary.cardsDone)} از ${faDigits(summary.cardsTotal)} کارت تمرینی تکمیل شده است.`);

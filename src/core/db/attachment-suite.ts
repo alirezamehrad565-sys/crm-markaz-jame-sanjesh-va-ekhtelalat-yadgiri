@@ -192,15 +192,14 @@ export function createAttachmentSuite<TReturn>(config: AttachmentSuiteConfig<TRe
       actor: AuthContext
     ): Promise<{ fileId: string }> {
       config.guard(actor);
-      const ownerRow = await config.assertOwner(id);
+      // صرفاً بررسی وجود مالک؛ فایل تا لحظهٔ complete وجود خارجی ندارد و نباید primary شود — ارتقا در completeChunkedUpload انجام می‌شود.
+      await config.assertOwner(id);
       const prepared = config.prepare({ filename: input.filename, mimeType: input.mimeType, segments: [], size: input.size });
       await assertAttachmentCount(id, 1);
       const attId = crypto.randomUUID();
       const key = `${config.prefix}/${id}/${attId}`;
-      const hasPrimary = config.primary ? config.primary.hasPrimary(ownerRow) : false;
       await db.transaction(async (tx) => {
         await insertAttachmentRow(tx, id, attId, key, prepared, input.size);
-        if (config.primary && !hasPrimary) await config.primary.promote(tx, id, key, prepared);
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
           action: config.actions.begin,
@@ -260,7 +259,19 @@ export function createAttachmentSuite<TReturn>(config: AttachmentSuiteConfig<TRe
         await storage.putSegments(att.file_key, segments);
         await db.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [att.file_key]);
       }
+      // ارتقای primary اینجا (پس از سالم‌بودن تکه‌ها و ماده‌سازی شیء) انجام می‌شود، نه در begin —
+      // تا کارت «فایل‌دار» پیش از تکمیل واقعی بارگذاری نشان داده نشود و دانلودش ۴۰۴ ندهد.
+      const ownerRow = config.primary ? await config.assertOwner(id) : null;
+      const promotedPrimary = Boolean(config.primary && ownerRow && !config.primary.hasPrimary(ownerRow));
       await db.transaction(async (tx) => {
+        if (promotedPrimary && config.primary) {
+          await config.primary.promote(tx, id, att.file_key, {
+            filename: att.file_name,
+            mime: att.file_mime ?? 'application/octet-stream',
+            size: att.file_size,
+            segments: []
+          });
+        }
         await tx.execute(`UPDATE ${config.ownerTable} SET updated_at = datetime('now') WHERE id = ?`, [id]);
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
@@ -274,7 +285,7 @@ export function createAttachmentSuite<TReturn>(config: AttachmentSuiteConfig<TRe
           }
         });
       });
-      log.info(config.events.complete, { id, fileId, size: att.file_size });
+      log.info(config.events.complete, { id, fileId, size: att.file_size, ...(config.primary ? { promotedPrimary } : {}) });
       return config.reload(id);
     },
 

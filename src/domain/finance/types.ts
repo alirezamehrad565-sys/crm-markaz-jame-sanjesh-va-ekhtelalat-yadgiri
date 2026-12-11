@@ -68,6 +68,14 @@ export interface FinanceListOpts {
   studentId?: string;
 }
 
+// یافتهٔ ۴ دور ۶: سطرهای صفحه با سقف LIST_LIMIT کنار جمع/تعداد کل دامنهٔ فیلترشده (نه فقط صفحه)
+// برمی‌گردد تا گزارش چاپی/CSV نتواند جمعی چاپ کند که با سطرهایش نخواند.
+export interface FinanceListPage<T> {
+  items: T[];
+  totalAmount: number;
+  totalCount: number;
+}
+
 export interface FinanceFileBytesInput {
   filename: string;
   mimeType: string;
@@ -96,6 +104,9 @@ export interface UpdateBudgetInput {
   periodFrom?: string | null;
   periodTo?: string | null;
   notes?: string;
+  // گارد رقابتی (یافتهٔ ۵ دور ۶): اگر کلاینت updated_at رکورد را بفرستد، UPDATE فقط با همان نسخه انجام می‌شود
+  // و بی‌مقایسه‌بودن یعنی ۴۰۹ — ارسال‌نکردنش رفتار قدیمی (بدون گارد) را می‌ماند
+  expectedUpdatedAt?: string;
 }
 
 export interface NewInvoiceInput {
@@ -112,6 +123,8 @@ export interface UpdateInvoiceInput {
   invoiceDate?: string;
   category?: string;
   description?: string;
+  // گارد رقابتی (یافتهٔ ۵ دور ۶) — CAS روی updated_at
+  expectedUpdatedAt?: string;
 }
 
 export interface NewDonationInput {
@@ -128,6 +141,8 @@ export interface UpdateDonationInput {
   donationDate?: string;
   studentId?: string | null;
   note?: string;
+  // گارد رقابتی (یافتهٔ ۵ دور ۶) — CAS روی updated_at
+  expectedUpdatedAt?: string;
 }
 
 export interface FinanceService {
@@ -138,7 +153,7 @@ export interface FinanceService {
   updateBudget(id: string, input: UpdateBudgetInput, actor: AuthContext): Promise<BudgetRecord>;
   removeBudget(id: string, actor: AuthContext): Promise<{ id: string }>;
 
-  listInvoices(opts: FinanceListOpts): Promise<InvoiceRecord[]>;
+  listInvoices(opts: FinanceListOpts): Promise<FinanceListPage<InvoiceRecord>>;
   createInvoice(input: NewInvoiceInput, actor: AuthContext): Promise<InvoiceRecord>;
   updateInvoice(id: string, input: UpdateInvoiceInput, actor: AuthContext): Promise<InvoiceRecord>;
   removeInvoice(id: string, actor: AuthContext): Promise<{ id: string }>;
@@ -147,7 +162,7 @@ export interface FinanceService {
   getInvoiceAttachmentFile(id: string): Promise<FinanceAttachmentFile | null>;
   removeInvoiceAttachment(id: string, actor: AuthContext): Promise<InvoiceRecord>;
 
-  listDonations(opts: FinanceListOpts): Promise<DonationRecord[]>;
+  listDonations(opts: FinanceListOpts): Promise<FinanceListPage<DonationRecord>>;
   createDonation(input: NewDonationInput, actor: AuthContext): Promise<DonationRecord>;
   updateDonation(id: string, input: UpdateDonationInput, actor: AuthContext): Promise<DonationRecord>;
   removeDonation(id: string, actor: AuthContext): Promise<{ id: string }>;

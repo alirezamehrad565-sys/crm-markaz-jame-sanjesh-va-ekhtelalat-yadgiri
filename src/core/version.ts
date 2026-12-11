@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.28.8';
+export const APP_VERSION = '1.28.9';
 
 export const NODE_MIN_VERSION = '1.26.0';
 

@@ -545,7 +545,7 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
   async function listPrescriptions(query?: string | PrescriptionListQuery): Promise<PrescriptionListRecord[]> {
-    await expireStaleMissions();
+    // سوییپ مأموریت‌های رهاشده فقط در مسیر نگهداشت (maintenance → cron digest) انجام می‌شود؛ مسیرهای خواندن باید فقط‌خواندنی بمانند.
     const q: PrescriptionListQuery = typeof query === 'string' ? { childId: query } : (query ?? {});
     const limit = Math.min(Math.max(Math.trunc(q.limit ?? 50), 1), 200);
     const offset = Math.max(Math.trunc(q.offset ?? 0), 0);
@@ -583,7 +583,6 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
   async function listFollowups(): Promise<FollowupRow[]> {
-    await expireStaleMissions();
     const today = tehranTodayYmd(now());
     const rows = await db.query<{
       id: string; child_id: string; child_name: string | null; package_id: string; package_version: string; goal_id: string;

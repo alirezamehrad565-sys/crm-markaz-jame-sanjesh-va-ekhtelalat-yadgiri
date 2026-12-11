@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { createTestApp, Api, asRole, createStudent, loginToken } from '../../test/harness';
+import { createTestApp, Api, asRole, createStudent, loginToken, silentLogger } from '../../test/harness';
+import { createAuditWriter } from '@core/audit';
+import { createDb } from '@core/db';
+import { createGamesService } from '@domain/games';
 import { reportToCsv } from '../../domain/games/report';
 import type { ChildGameReport } from '../../domain/games/report';
 
@@ -280,7 +283,7 @@ describe('میز حلقه درمانگر بازی‌ها (۱.۲۵.۲۴)', () => 
     for (const r of rows) expect(r.reasons.length).toBeGreaterThan(0);
   });
 
-  it('سوییپ جلسه رهاشده: in_progress با بی‌فعالیتی >۶ ساعت به pending برمی‌گردد؛ جلسه تازه دست نمی‌خورد', async () => {
+  it('سوییپ جلسه رهاشده فقط در مسیر نگهداشت: GET فهرست فقط‌خواندنی است و maintenance مأموریت کهنه را به pending برمی‌گرداند', async () => {
     const st = await createStudent(mgr);
     const rx = dataOf<{ id: string }>(await mgr.post('/api/games/prescriptions', {
       child_id: st.id, package_id: 'console-pkg2', package_version: '1.0.0', goal_id: 'inhibition_console_pkg2'
@@ -300,10 +303,24 @@ describe('میز حلقه درمانگر بازی‌ها (۱.۲۵.۲۴)', () => 
 
     await mgr.get('/api/games/prescriptions');
 
-    const staleStatus = (A.sql.prepare(`SELECT status FROM game_missions WHERE id = ?`).get(mStale.id) as { status: string }).status;
-    const freshStatus = (A.sql.prepare(`SELECT status FROM game_missions WHERE id = ?`).get(mFresh.id) as { status: string }).status;
-    expect(staleStatus).toBe('pending');
-    expect(freshStatus).toBe('in_progress');
+    // مسیر خواندن هیچ نوشتنی انجام نمی‌دهد — مأموریت کهنه هنوز in_progress می‌ماند
+    const statusOf = (id: string): string =>
+      (A.sql.prepare(`SELECT status FROM game_missions WHERE id = ?`).get(id) as { status: string }).status;
+    expect(statusOf(mStale.id)).toBe('in_progress');
+    expect(statusOf(mFresh.id)).toBe('in_progress');
+
+    // همان مسیر نگهداشت که cron دایجست صدا می‌زند (services.games.maintenance) سوییپ را انجام می‌دهد
+    const db = createDb(A.d1 as unknown as D1Database);
+    const svc = createGamesService({
+      db,
+      audit: createAuditWriter(db),
+      logger: silentLogger('console-maint'),
+      publicBaseUrl: null
+    });
+    const out = await svc.maintenance();
+    expect(out.swept_missions).toBeGreaterThanOrEqual(1);
+    expect(statusOf(mStale.id)).toBe('pending');
+    expect(statusOf(mFresh.id)).toBe('in_progress');
   });
 
   it('ممیزی خروج داده: گزارش JSON/CSV با game_report_export در دفترچه حسابرسی می‌ماند', async () => {

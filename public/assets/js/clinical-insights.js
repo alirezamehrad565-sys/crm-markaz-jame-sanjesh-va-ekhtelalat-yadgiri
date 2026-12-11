@@ -1843,7 +1843,17 @@ function pathCard(p, { student, canDecide, refresh, insights }) {
       onclick: () => openExerciseSendModal({ student, onSent: refresh })
     }, icon('zap', 15), 'ارسال تمرین با بله'));
     if (p.exerciseIds?.length) {
-      footer.push(el('span', { class: 'cell-sub' }, `${fa(p.exerciseIds.length)} تمرین روی مسیر ثبت است`));
+      const exTitles = Array.isArray(p.exerciseTitles) ? p.exerciseTitles : [];
+      const shown = exTitles.slice(0, 3);
+      const label = shown.length
+        ? (exTitles.length > shown.length
+            ? `${shown.join('، ')} و ${fa(exTitles.length - shown.length)} تمرین دیگر`
+            : shown.join('، '))
+        : `${fa(p.exerciseIds.length)} تمرین روی مسیر ثبت است`;
+      footer.push(el('span', {
+        class: 'cell-sub',
+        title: exTitles.length ? exTitles.join('، ') : null
+      }, label));
     }
   }
   const decisions = decisionButtons(p, { student, refresh, canDecide });

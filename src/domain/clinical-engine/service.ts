@@ -70,6 +70,7 @@ export const PATHWAY_TEMPLATE_KEY_RE = /^[a-z0-9][a-z0-9-]{3,59}$/;
 export const PATHWAY_ITEM_LINK_ID_RE = /^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/;
 export const PATHWAY_RECENT_CARDS_MAX = 60;
 export const PATHWAY_GOAL_MAX = 300;
+export const PATHWAY_EXERCISE_IDS_MAX = 20;
 const PATHWAY_TEMPLATE_STEP_MAX = 12;
 const PATHWAY_TEMPLATE_PROTOCOLS = ['learning', 'slow_learner', 'mental_ot', 'rehab'] as const;
 
@@ -593,8 +594,51 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     return map;
   }
 
-  function pathRowToRecord(r: PathRow, sessions: PathSessionRecord[] = [], probeSummary: PathProbeSummaryBadge | null = null): InterventionPathRecord {
-    return {
+  /* تمرین‌های تجویز روی مسیر — اعتبارسنجی وجود شناسه در بانک تمرین و عنوان فارسی برای نمایش.
+     نخستین شناسه ناشناخته ۴۰۰ فارسی می‌گیرد؛ تمرین حذف‌شده (deleted_at) هم ناشناخته شمرده می‌شود. */
+  async function exerciseTitlesOf(ids: string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const clean = [...new Set(ids.filter((x) => typeof x === 'string' && x.length > 0))];
+    if (clean.length === 0) return out;
+    for (const chunk of inParamChunks(clean)) {
+      const rows = await db.query<{ id: string; title: string }>(
+        `SELECT id, title FROM exercises WHERE id IN (${inPlaceholders(chunk.length)}) AND deleted_at IS NULL`,
+        chunk
+      );
+      for (const r of rows) out.set(r.id, r.title);
+    }
+    return out;
+  }
+
+  async function sanitizePathwayExerciseIds(rawIds: string[] | null | undefined): Promise<string[]> {
+    const ids = (rawIds ?? []).filter((x) => typeof x === 'string' && x.length > 0).slice(0, PATHWAY_EXERCISE_IDS_MAX);
+    const titles = await exerciseTitlesOf(ids);
+    const firstUnknown = ids.find((id) => !titles.has(id));
+    if (firstUnknown) {
+      throw new ValidationError(`تمرین با شناسه «${firstUnknown}» در بانک تمرین یافت نشد — تمرین‌های مسیر را از بانک تمرین انتخاب کنید`);
+    }
+    return ids;
+  }
+
+  /* عنوان فارسی سنجه‌های پراپ از دفترچه game_metrics — سنجه بی‌ثبت در دفترچه عنوانی ندارد
+     و لایه گزارش به شناسه خام برمی‌گردد (fallback قراردادی). */
+  async function metricTitlesOf(ids: string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const clean = [...new Set(ids.filter((x) => typeof x === 'string' && x.length > 0))];
+    if (clean.length === 0) return out;
+    for (const chunk of inParamChunks(clean)) {
+      const rows = await db.query<{ id: string; title_fa: string }>(
+        `SELECT id, title_fa FROM game_metrics WHERE id IN (${inPlaceholders(chunk.length)})`,
+        chunk
+      );
+      for (const r of rows) out.set(r.id, r.title_fa);
+    }
+    return out;
+  }
+
+  function pathRowToRecord(r: PathRow, sessions: PathSessionRecord[] = [], probeSummary: PathProbeSummaryBadge | null = null, exerciseTitleMap: Map<string, string> | null = null): InterventionPathRecord {
+    const exerciseIds = parseJson<string[]>(r.exercise_ids, []);
+    const rec: InterventionPathRecord = {
       id: r.id,
       studentId: r.student_id,
       studentName: `${r.student_first} ${r.student_last}`.trim(),
@@ -604,7 +648,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       engineHypothesis: parseJson<RankedHypothesis | null>(r.engine_hypothesis, null),
       decision: parseJson<PathDecision | null>(r.decision, null),
       steps: parseJson<PathStepState[]>(r.steps, []),
-      exerciseIds: parseJson<string[]>(r.exercise_ids, []),
+      exerciseIds,
       templateKey: r.template_key ?? null,
       templateTitle: r.template_title ?? null,
       sessions,
@@ -616,6 +660,9 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       createdAt: r.created_at,
       updatedAt: r.updated_at
     };
+    /* فیلد اختیاری هم‌تراز با exerciseIds — تمرین حذف‌شده از بانک با شناسه خام برچسب می‌خورد */
+    if (exerciseTitleMap) rec.exerciseTitles = exerciseIds.map((id) => exerciseTitleMap.get(id) ?? id);
+    return rec;
   }
 
   async function loadPathRow(pathId: string): Promise<PathRow> {
@@ -688,7 +735,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     );
     const sessionsByPath = await loadSessionsOfPaths(rows.map((r) => r.id));
     const probesByPath = await loadProbeSummariesOfPaths(rows.map((r) => r.id));
-    return rows.map((r) => pathRowToRecord(r, sessionsByPath.get(r.id) ?? [], probesByPath.get(r.id) ?? null));
+    const exerciseTitleMap = await exerciseTitlesOf(rows.flatMap((r) => parseJson<string[]>(r.exercise_ids, [])));
+    return rows.map((r) => pathRowToRecord(r, sessionsByPath.get(r.id) ?? [], probesByPath.get(r.id) ?? null, exerciseTitleMap));
   }
 
   async function createPath(
@@ -733,7 +781,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     if (steps.length === 0) {
       steps = target.path.map((s) => ({ key: s.key, title: s.title, doneAt: null }));
     }
-    const exerciseIds = (input.exerciseIds ?? []).filter((x) => typeof x === 'string' && x.length > 0).slice(0, 20);
+    const exerciseIds = await sanitizePathwayExerciseIds(input.exerciseIds);
 
     await db.execute(
       `INSERT INTO intervention_paths (id, student_id, target_key, status, engine_hypothesis, steps, exercise_ids, template_key, template_title, goal, goal_basis, created_by, created_at, updated_at)
@@ -759,7 +807,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
       );
     }
     log.info('path created', { studentId, targetKey, template: templateKey, engine: hypothesis !== null, goal: Boolean(goal), sessionsSeeded: tplSessions.length });
-    return pathRowToRecord(await loadPathRow(id), await loadPathSessions(id));
+    const createdRow = await loadPathRow(id);
+    return pathRowToRecord(createdRow, await loadPathSessions(id), null, await exerciseTitlesOf(exerciseIds));
   }
 
   async function decidePath(
@@ -800,7 +849,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         }
         newStatus = 'active';
         if (input.exerciseIds) {
-          const ids = input.exerciseIds.filter((x) => typeof x === 'string' && x.length > 0).slice(0, 20);
+          const ids = await sanitizePathwayExerciseIds(input.exerciseIds);
           exerciseIds = ids;
           changes.exercise_ids = { from: parseJson<string[]>(row.exercise_ids, []), to: ids };
         }
@@ -854,7 +903,8 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
     });
 
     log.info('path decision', { pathId, action: input.action, status: newStatus });
-    return pathRowToRecord(await loadPathRow(pathId));
+    const decidedRow = await loadPathRow(pathId);
+    return pathRowToRecord(decidedRow, [], null, await exerciseTitlesOf(parseJson<string[]>(decidedRow.exercise_ids, [])));
   }
 
   async function toggleStep(pathId: string, stepKey: string, actor: AuthContext): Promise<InterventionPathRecord> {
@@ -1368,7 +1418,7 @@ export function createClinicalEngineService(deps: ClinicalEngineDeps) {
         points: list.map((r) => ({ value: r.value, takenAt: r.taken_at }))
       };
     });
-    return buildPathwayReport(pathRowToRecord(row), sessions, { from: query.from, to: query.to }, metrics);
+    return buildPathwayReport(pathRowToRecord(row), sessions, { from: query.from, to: query.to }, metrics, await metricTitlesOf(metrics.map((m) => m.metric)));
   }
 
   async function listRecentCards(): Promise<RecentCardRecord[]> {

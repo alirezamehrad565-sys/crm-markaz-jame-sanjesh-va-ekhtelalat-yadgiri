@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { buildPathwayReport, parentVariantOf, schoolVariantOf } from '../report';
-import type { InterventionPathRecord, PathSessionRecord, PathwayReportSummary } from '../types';
+import { buildPathwayReport, buildMonitoring, parentVariantOf, schoolVariantOf } from '../report';
+import { evaluateProbeSeries } from '../progress';
+import type { InterventionPathRecord, PathSessionRecord, PathProbeSeries, PathwayReportSummary } from '../types';
 
 
 function fakeSummary(over: Partial<PathwayReportSummary> = {}): PathwayReportSummary {
@@ -76,5 +77,46 @@ describe('سه گزارش از یک داده ()', () => {
     expect(rep.parent.paragraphs.length).toBeGreaterThan(0);
     expect(rep.school.actions.length).toBeGreaterThan(0);
     expect(rep.familySummary).toContain('جلسه');
+  });
+});
+
+describe('buildMonitoring — عنوان فارسی سنجه از دفترچه (گزارش چاپی بدون شناسه خام)', () => {
+  function seriesOf(metric: string, count = 4): PathProbeSeries {
+    const points = Array.from({ length: count }, (_, i) => ({ value: 40 + i * 5, takenAt: new Date(Date.parse('2026-09-01T09:00:00.000Z') + i * 86400000).toISOString() }));
+    const ev = evaluateProbeSeries(points);
+    return {
+      metric,
+      unit: 'percent',
+      count: ev.count,
+      firstAt: points[0].takenAt,
+      lastAt: points[points.length - 1].takenAt,
+      latestValue: ev.latestValue,
+      slope: ev.slope,
+      verdict: ev.verdict,
+      mastery: ev.mastery,
+      monitor: ev.monitor,
+      points
+    };
+  }
+
+  it('سنجه ثبت‌شده در دفترچه → metricTitle فارسی؛ شناسه خام هم دست‌نخورده می‌ماند', () => {
+    const m = buildMonitoring([seriesOf('correct_go_pct_gonogo')], fakeSummary(), [], new Map([['correct_go_pct_gonogo', 'درصد گوهای درست']]));
+    expect(m.metric).toBe('correct_go_pct_gonogo');
+    expect(m.metricTitle).toBe('درصد گوهای درست');
+  });
+
+  it('سنجه بی‌ثبت در دفترچه → metricTitle null (کلاینت به شناسه خام برمی‌گردد)؛ بدون نقشه هم null', () => {
+    expect(buildMonitoring([seriesOf('custom_metric_x')], fakeSummary(), []).metricTitle).toBeNull();
+    expect(buildMonitoring([seriesOf('custom_metric_x')], fakeSummary(), [], new Map()).metricTitle).toBeNull();
+  });
+
+  it('بدون پراپ → هر دو فیلد null؛ واریانت مدرسه در جمله روند عنوان فارسی را می‌گذارد', () => {
+    const empty = buildMonitoring([], fakeSummary(), []);
+    expect(empty.metric).toBeNull();
+    expect(empty.metricTitle).toBeNull();
+
+    const v = schoolVariantOf(fakePath(), fakeSummary(), buildMonitoring([seriesOf('correct_go_pct_gonogo')], fakeSummary(), [], new Map([['correct_go_pct_gonogo', 'درصد گوهای درست']])), []);
+    expect(v.performance.join(' ')).toContain('سنجه «درصد گوهای درست»');
+    expect(v.performance.join(' ')).not.toContain('correct_go_pct_gonogo');
   });
 });

@@ -42,6 +42,7 @@ interface PathBody {
   decision: { action: string; by: string; byName: string; at: string; note: string | null } | null;
   steps: { key: string; title: string; doneAt: string | null }[];
   exerciseIds: string[];
+  exerciseTitles?: string[] | null;
 }
 
 function dataOf<T>(res: { body: unknown }): T {
@@ -142,6 +143,12 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     return { status: res.status, body: dataOf<PathBody>(res) };
   }
 
+  async function seedExercise(api: Api, title: string): Promise<string> {
+    const res = await api.post('/api/exercises', { title, format: 'worksheet' });
+    expect(res.status).toBe(201);
+    return dataOf<{ id: string }>(res).id;
+  }
+
   it('ساخت مسیر توسط مسئول — suggested + گام‌های مسیر + snapshot فرضیه', async () => {
     const { status, body } = await createPath(ali);
     expect(status).toBe(201);
@@ -162,17 +169,20 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
 
   it('تأیید → active + تصمیم ثبت‌شده + audit؛ تصمیم دوم روی مسیر فعال ۴۰۹', async () => {
     const { body } = await createPath(ali);
+    const ex1 = await seedExercise(ali, 'تمرین آهنگ واژه‌ها');
+    const ex2 = await seedExercise(ali, 'کاربرگ خط‌خطی توجه');
     const res = await ali.post(`/api/clinical-paths/${body.id}/decision`, {
       action: 'confirm',
       note: 'با پروب تأیید شد',
-      exercise_ids: ['ex-1', 'ex-2']
+      exercise_ids: [ex1, ex2]
     });
     expect(res.status).toBe(200);
     const decided = dataOf<PathBody>(res);
     expect(decided.status).toBe('active');
     expect(decided.decision?.action).toBe('confirm');
     expect(decided.decision?.byName).toBeTruthy();
-    expect(decided.exerciseIds).toEqual(['ex-1', 'ex-2']);
+    expect(decided.exerciseIds).toEqual([ex1, ex2]);
+    expect(decided.exerciseTitles).toEqual(['تمرین آهنگ واژه‌ها', 'کاربرگ خط‌خطی توجه']);
 
     const again = await ali.post(`/api/clinical-paths/${body.id}/decision`, { action: 'reject', note: 'x' });
     expect(again.status).toBe(409);
@@ -184,6 +194,38 @@ describe('مسیر مداخله و پروتکل قضاوت', () => {
     expect(p3.status).toBe(201);
     const cap = await ali.post(`/api/clinical-paths/${p3.body.id}/decision`, { action: 'confirm' });
     expect(cap.status).toBe(409);
+  });
+
+  it('تمرین‌های تجویز — شناسه ناشناخته بانک تمرین ۴۰۰ با نام نخستین شناسه؛ ساخت مسیر هم همین گیت را دارد', async () => {
+    const sid = (await createStudent(ali)).id;
+    const body = dataOf<PathBody>(await ali.post(`/api/students/${sid}/clinical-paths`, { target_key: 'dyslexia' }));
+    const ex = await seedExercise(ali, 'کاربرگ هم‌آواها');
+    const ghostConfirm = await ali.post(`/api/clinical-paths/${body.id}/decision`, {
+      action: 'confirm',
+      exercise_ids: [ex, 'ghost-ex-9', 'ghost-ex-1']
+    });
+    expect(ghostConfirm.status).toBe(400);
+    expect((ghostConfirm.body as { message?: string }).message ?? '').toContain('ghost-ex-9');
+    expect((ghostConfirm.body as { message?: string }).message ?? '').toContain('بانک تمرین');
+
+    const ghostCreate = await ali.post(`/api/students/${sid}/clinical-paths`, {
+      target_key: 'adhd',
+      exercise_ids: ['ghost-ex-2']
+    });
+    expect(ghostCreate.status).toBe(400);
+    expect((ghostCreate.body as { message?: string }).message ?? '').toContain('ghost-ex-2');
+  });
+
+  it('فهرست مسیرها exerciseTitles هم‌تراز با exerciseIds برمی‌گرداند', async () => {
+    const sid = (await createStudent(ali)).id;
+    const body = dataOf<PathBody>(await ali.post(`/api/students/${sid}/clinical-paths`, { target_key: 'dyslexia' }));
+    const ex = await seedExercise(ali, 'تمرین بازی واژه‌های کوتاه');
+    const conf = await ali.post(`/api/clinical-paths/${body.id}/decision`, { action: 'confirm', exercise_ids: [ex] });
+    expect(conf.status).toBe(200);
+    const paths = dataOf<PathBody[]>(await ali.get(`/api/students/${sid}/clinical-paths`));
+    const mine = paths.find((p) => p.id === body.id)!;
+    expect(mine.exerciseIds).toEqual([ex]);
+    expect(mine.exerciseTitles).toEqual(['تمرین بازی واژه‌های کوتاه']);
   });
 
   it('رد بدون یادداشت ۴۰۰؛ رد با یادداشت → closed + تصمیم برای کالیبراسیون', async () => {

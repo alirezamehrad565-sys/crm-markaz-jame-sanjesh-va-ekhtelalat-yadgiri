@@ -1,5 +1,5 @@
 import type { AppHono } from '@core/shared';
-import { UuidSchema } from '@core/shared';
+import { UuidSchema, isRealGregorianYmd } from '@core/shared';
 import { NotFoundError, ValidationError } from '@core/errors';
 import { getAuthContext, requireRole } from '@core/auth';
 import { z } from 'zod';
@@ -41,7 +41,16 @@ function fileHeaders(filename: string, mimeType: string, inline: boolean): Recor
 }
 
 
-const FinanceYmdSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید به قالب YYYY-MM-DD باشد');
+// یافتهٔ ۶ دور ۶: regex کافی نیست — ماه/روز ناممکن (2024-13-45، 2024-02-30) باید همین‌جا ۴۰۰ بگیرد
+const FinanceYmdSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'تاریخ باید به قالب YYYY-MM-DD باشد')
+  .refine(isRealGregorianYmd, 'تاریخ میلادی معتبر نیست — چنین ماه یا روزی وجود ندارد');
+
+// مهر زمانی گارد رقابتی (یافتهٔ ۵ دور ۶) — همان قالبی که ستون updated_at با datetime('now') می‌نویسد
+const ExpectedUpdatedAtSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/, 'مقدار updated_at باید به قالب YYYY-MM-DD HH:MM:SS باشد');
 
 const FinanceAmountSchema = z
   .number({ error: (iss) => (iss.input === undefined ? 'مبلغ الزامی است' : 'مبلغ باید عدد باشد') })
@@ -63,7 +72,8 @@ const BudgetUpdateSchema = z.object({
   amount: FinanceAmountSchema.optional(),
   period_from: FinanceYmdSchema.nullable().optional(),
   period_to: FinanceYmdSchema.nullable().optional(),
-  notes: z.string().max(2000).optional()
+  notes: z.string().max(2000).optional(),
+  updated_at: ExpectedUpdatedAtSchema.optional()
 });
 
 const InvoiceCreateSchema = z.object({
@@ -79,7 +89,8 @@ const InvoiceUpdateSchema = z.object({
   amount: FinanceAmountSchema.optional(),
   invoice_date: FinanceYmdSchema.optional(),
   category: z.string().trim().max(120).optional(),
-  description: z.string().max(2000).optional()
+  description: z.string().max(2000).optional(),
+  updated_at: ExpectedUpdatedAtSchema.optional()
 });
 
 const DonationCreateSchema = z.object({
@@ -95,14 +106,16 @@ const DonationUpdateSchema = z.object({
   amount: FinanceAmountSchema.optional(),
   donation_date: FinanceYmdSchema.optional(),
   student_id: UuidSchema.nullish(),
-  note: z.string().max(2000).optional()
+  note: z.string().max(2000).optional(),
+  updated_at: ExpectedUpdatedAtSchema.optional()
 });
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function optYmd(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  if (!YMD_RE.test(raw)) throw new ValidationError('بازه تاریخ نامعتبر است');
+  // یافتهٔ ۶ دور ۶ — بازه‌های کوئری هم تاریخ واقعی میلادی می‌خواهند، نه فقط قالب درست
+  if (!YMD_RE.test(raw) || !isRealGregorianYmd(raw)) throw new ValidationError('بازه تاریخ نامعتبر است');
   return raw;
 }
 
@@ -149,7 +162,8 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
         amount: body.amount,
         periodFrom: body.period_from,
         periodTo: body.period_to,
-        notes: body.notes
+        notes: body.notes,
+        expectedUpdatedAt: body.updated_at
       },
       actor
     );
@@ -166,12 +180,17 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
 
   app.get('/api/finance/invoices', manager, async (c) => {
     const q = c.req.query();
-    const items = await service.listInvoices({
+    const result = await service.listInvoices({
       from: optYmd(q.from),
       to: optYmd(q.to),
       q: q.q || undefined
     });
-    return c.json({ data: items }, 200);
+    // یافتهٔ ۴ دور ۶: data فقط سطرهای صفحه (سقف ۵۰۰) است؛ meta جمع/تعداد کل دامنهٔ فیلترشده را جدا و
+    // برچسب‌خورده می‌دهد تا گزارش چاپی جمعِ هم‌دامنه با خود فهرست داشته باشد نه جمعِ صفحهٔ ۵۰۰تایی
+    return c.json(
+      { data: result.items, meta: { totalAmount: result.totalAmount, totalCount: result.totalCount } },
+      200
+    );
   });
 
   app.post('/api/finance/invoices', manager, async (c) => {
@@ -201,7 +220,8 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
         amount: body.amount,
         invoiceDate: body.invoice_date,
         category: body.category,
-        description: body.description
+        description: body.description,
+        expectedUpdatedAt: body.updated_at
       },
       actor
     );
@@ -258,13 +278,17 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
 
   app.get('/api/finance/donations', manager, async (c) => {
     const q = c.req.query();
-    const items = await service.listDonations({
+    const result = await service.listDonations({
       from: optYmd(q.from),
       to: optYmd(q.to),
       q: q.q || undefined,
       studentId: q.student_id ? UuidSchema.parse(q.student_id) : undefined
     });
-    return c.json({ data: items }, 200);
+    // یافتهٔ ۴ دور ۶ — meta همان WHERE فهرست را جمع می‌زند و با data از یک کوئری مشترک می‌آید
+    return c.json(
+      { data: result.items, meta: { totalAmount: result.totalAmount, totalCount: result.totalCount } },
+      200
+    );
   });
 
   app.post('/api/finance/donations', manager, async (c) => {
@@ -294,7 +318,8 @@ export function registerFinanceRoutes(app: AppHono, service: FinanceService): vo
         amount: body.amount,
         donationDate: body.donation_date,
         studentId: body.student_id,
-        note: body.note
+        note: body.note,
+        expectedUpdatedAt: body.updated_at
       },
       actor
     );

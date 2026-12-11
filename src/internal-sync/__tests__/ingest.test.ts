@@ -160,10 +160,10 @@ describe('rust-f12-A — نگاشت نمایشی اطلاعیه‌ها به sync
     expect(syncedRow('ann-f12-1')?.title).toBe('خبر مرکز');
   });
 
-  it('همان id با payload تازه‌تر → title در synced به‌روز و باز هم دقیقاً یک ردیف', async () => {
+  it('همان id با updated_at و payload تازه‌تر → title در synced به‌روز و باز هم دقیقاً یک ردیف', async () => {
     const api = new Api(A).withToken(managerToken);
     const r = await api.post('/api/internal/sync/ingest', {
-      items: [item('ann-f12-1', 'announcements', '2026-11-12T09:00:00Z', {
+      items: [item('ann-f12-1', 'announcements', '2026-11-12T11:00:00Z', {
         title: 'خبر ویرایش‌شده', body: 'متن ویرایش‌شده', created_at: '2026-11-12T08:00:00Z', active: true
       })]
     });
@@ -175,11 +175,11 @@ describe('rust-f12-A — نگاشت نمایشی اطلاعیه‌ها به sync
     expect(row?.body).toBe('متن ویرایش‌شده');
   });
 
-  it('received_at در هر نگاشت تازه می‌شود (عقب‌کشیده → استقرار دوباره → تازه)', async () => {
+  it('received_at در هر نگاشت تازه می‌شود (عقب‌کشیده → استقرار دوباره با همان نسخه → تازه)', async () => {
     A.sql.prepare('UPDATE synced_announcements SET received_at = ? WHERE id = ?').run('2000-01-01 00:00:00', 'ann-f12-1');
     const api = new Api(A).withToken(managerToken);
     const r = await api.post('/api/internal/sync/ingest', {
-      items: [item('ann-f12-1', 'announcements', '2026-11-12T09:00:00Z', {
+      items: [item('ann-f12-1', 'announcements', '2026-11-12T11:00:00Z', {
         title: 'خبر ویرایش‌شده', body: 'متن ویرایش‌شده', created_at: '2026-11-12T08:00:00Z', active: true
       })]
     });
@@ -227,5 +227,25 @@ describe('rust-f12-A — نگاشت نمایشی اطلاعیه‌ها به sync
     expect(syncedCount()).toBe(1);
     const st = await api.get('/api/internal/sync/status');
     expect((st.body as { data: { synced_announcements: number } }).data.synced_announcements).toBe(1);
+  });
+
+  it('رکورد دیررس با updated_at کهنه‌تر نادیده می‌شود — صندوق و synced به عقب برنمی‌گردند (گارد نسخه مسیر UPDATE)', async () => {
+    const api = new Api(A).withToken(managerToken);
+    const before = A.sql.prepare('SELECT updated_at, payload FROM node_sync_inbox WHERE domain = ? AND id = ?')
+      .get('announcements', 'ann-f12-1') as { updated_at: string; payload: string } | undefined;
+    expect(before?.updated_at).toBe('2026-11-12T11:00:00Z');
+    const r = await api.post('/api/internal/sync/ingest', {
+      items: [item('ann-f12-1', 'announcements', '2026-11-12T07:00:00Z', {
+        title: 'خبر کهنه', body: 'متن کهنه', created_at: '2026-11-12T06:00:00Z', active: true
+      })]
+    });
+    expect(r.status).toBe(200);
+    expect((r.body as { data: { updated: number } }).data.updated).toBe(0);
+    expect((r.body as { data: { duplicates: number } }).data.duplicates).toBe(1);
+    const inbox = A.sql.prepare('SELECT updated_at, payload FROM node_sync_inbox WHERE domain = ? AND id = ?')
+      .get('announcements', 'ann-f12-1') as { updated_at: string; payload: string } | undefined;
+    expect(inbox?.updated_at).toBe('2026-11-12T11:00:00Z');
+    expect(JSON.parse(inbox?.payload as string)).toMatchObject({ title: 'خبر ویرایش‌شده' });
+    expect(syncedRow('ann-f12-1')?.title).toBe('خبر ویرایش‌شده');
   });
 });

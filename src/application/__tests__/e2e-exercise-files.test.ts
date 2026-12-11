@@ -275,6 +275,37 @@ describe('پیوست‌های چندگانه تمرین', () => {
     expect(same).toBe(true);
   });
 
+  it('بارگذاری تکه‌ای — تا complete فایل primary نمی‌شود؛ پس از complete کارت فایل‌دار سالم دانلود می‌شود', async () => {
+    const svc = createExerciseBankService({
+      db: A.db,
+      audit: createAuditWriter(A.db),
+      logger: silentLogger('chunked-primary'),
+      storage: createChunkedD1ObjectStore(A.db),
+      downloadSecret: WEBHOOK_SECRET
+    });
+    const actor = { staffId: '00000000-0000-0000-0000-000000000001', role: 'manager' } as never;
+    const ex = await svc.create({ title: 'بارگذاری ناتمام', format: 'worksheet', published: true }, actor);
+    const { fileId } = await svc.beginChunkedUpload(ex.id, { filename: 'nages.mp4', mimeType: 'video/mp4', size: PNG_BYTES.length }, actor);
+
+    // پیش از complete: ردیف پیوست هست ولی primary هنوز promoted نشده و دانلود چیزی برنمی‌گرداند (۴۰۴)
+    const rowBefore = A.sql.prepare('SELECT file_key, file_name FROM exercises WHERE id = ?').get(ex.id) as { file_key: string | null; file_name: string | null };
+    expect(rowBefore.file_key).toBeNull();
+    expect(rowBefore.file_name).toBeNull();
+    expect(await svc.getAttachmentFile(ex.id, fileId)).toBeNull();
+
+    await svc.putUploadChunk(ex.id, fileId, 0, PNG_BYTES, actor);
+    const rec = await svc.completeChunkedUpload(ex.id, fileId, actor);
+
+    // پس از complete: primary با کلید همان پیوست promoted شده و فایل سالم خوانده می‌شود
+    const rowAfter = A.sql.prepare('SELECT file_key, file_name FROM exercises WHERE id = ?').get(ex.id) as { file_key: string | null; file_name: string | null };
+    expect(rowAfter.file_key).toBe(`exercise/${ex.id}/${fileId}`);
+    expect(rowAfter.file_name).toBe('nages.mp4');
+    expect(rec.file?.filename).toBe('nages.mp4');
+    const fetched = await svc.getAttachmentFile(ex.id, fileId);
+    expect(fetched).not.toBeNull();
+    expect(fetched!.bytes.length).toBe(PNG_BYTES.length);
+  });
+
   it('مسیر قدیمی putFile (JSON) — تعویض فایل اصلی روی پیوست اول در‌جا', async () => {
     const created = await manager.post('/api/exercises', { title: 'تعویض قدیمی', published: true });
     const exId = (created.body as { data: ExerciseView }).data.id;

@@ -263,6 +263,9 @@ export interface InterventionPathRecord {
   decision: PathDecision | null;
   steps: PathStepState[];
   exerciseIds: string[];
+  /* فیلد اختیاری (سازگار رو به جلو) — عنوان فارسی تمرین‌های بانک، هم‌تراز با exerciseIds؛
+     تمرین حذف‌شده از بانک با شناسه خام پر می‌شود و مسیرهای بی‌تمرین آرایه خالی می‌گیرند */
+  exerciseTitles?: string[];
   templateKey: string | null;
   templateTitle: string | null;
   sessions: PathSessionRecord[];
@@ -431,6 +434,8 @@ export interface ReportSchoolVariant {
 
 export interface PathwayReportMonitoring {
   metric: string | null;
+  /* عنوان فارسی سنجه از دفترچه game_metrics — سنجه بی‌ثبت null می‌ماند و کلاینت به شناسه خام برمی‌گردد */
+  metricTitle: string | null;
   points: number;
   masteryPct: number | null;
   masteryAchieved: boolean | null;

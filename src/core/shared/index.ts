@@ -382,6 +382,7 @@ export {
   faDigits,
   iranianWeekdayOfYmd,
   isOnGrid,
+  isRealGregorianYmd,
   JALALI_MONTHS_FA,
   jalaliFullLabel,
   jalaliLabel,

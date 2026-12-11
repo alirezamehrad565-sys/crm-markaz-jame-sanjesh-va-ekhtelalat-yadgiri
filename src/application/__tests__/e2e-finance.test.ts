@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createTestApp, asRole, Api, MANAGER_ID, STUDENT1_ID } from '../../test/harness';
 import { jalaliToGregorianYmd } from '@core/shared';
+import type { AuthContext } from '@core/shared';
 import { createAuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
+import type { DbClient } from '@core/db';
 import { createChunkedD1ObjectStore } from '@core/storage';
 import { createFinanceService, registerFinanceRoutes } from '@domain/finance';
 
@@ -39,6 +41,7 @@ const M1_1404 = jalaliToGregorianYmd(1404, 7, 1);
 const M10_1404 = jalaliToGregorianYmd(1404, 7, 10);
 const ABAN15_1404 = jalaliToGregorianYmd(1404, 8, 15);
 const FARVARDIN_1_1405 = jalaliToGregorianYmd(1405, 1, 1);
+const FARVARDIN_2_1405 = jalaliToGregorianYmd(1405, 1, 2);
 
 const PNG_BYTES = new TextEncoder().encode('%PNG-fake-finance-scan');
 const PDF_BYTES = new TextEncoder().encode('%PDF-fake-finance-scan');
@@ -83,6 +86,8 @@ interface InvoiceView {
   category: string;
   description: string;
   attachment: { id: string; filename: string; mime: string; size: number } | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface DonationView {
@@ -93,6 +98,8 @@ interface DonationView {
   studentId: string | null;
   studentName: string | null;
   note: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface BudgetView {
@@ -522,5 +529,239 @@ describe('بودجه و مالی — audit', () => {
       const row = A.sql.prepare(`SELECT COUNT(*) AS n FROM audit_log WHERE action = ?`).get(action) as { n: number };
       expect(row.n).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+const MANAGER_ACTOR: AuthContext = {
+  staffId: MANAGER_ID,
+  email: 'manager@test.example.com',
+  role: 'manager',
+  displayName: 'مدیر آزمایش'
+};
+
+// نسخهٔ db که تراکنشش همیشه شکست می‌خورد — برای پین‌کردن ترتیب ObjectStore/تراکنش در یافته‌های ۲ و ۳
+function dbWithFailingTransaction(base: DbClient): DbClient {
+  return {
+    query: <T>(sql: string, params: unknown[] = []) => base.query<T>(sql, params),
+    queryOne: <T>(sql: string, params: unknown[] = []) => base.queryOne<T>(sql, params),
+    execute: (sql: string, params: unknown[] = []) => base.execute(sql, params),
+    prepare: (sql: string, params: unknown[] = []) => base.prepare(sql, params),
+    batch: (stmts: ReturnType<DbClient['prepare']>[]) => base.batch(stmts),
+    transaction: async <T>(): Promise<T> => {
+      throw new Error('شبیه‌سازی شکست تراکنش');
+    }
+  } as unknown as DbClient;
+}
+
+function fileInput(bytes: Uint8Array, name: string, mime: string) {
+  return { filename: name, mimeType: mime, segments: [bytes], size: bytes.length };
+}
+
+function chunkCount(A: ReturnType<typeof createFinanceApp>, keyPattern: string): number {
+  return (A.sql.prepare('SELECT COUNT(*) AS n FROM exercise_file_chunks WHERE key LIKE ?').get(keyPattern) as { n: number }).n;
+}
+
+interface ListMeta {
+  totalAmount: number;
+  totalCount: number;
+}
+
+describe('بودجه و مالی — یافته‌های دور ۶ (اعتبارسنجی دانش‌آموز، ترتیب ObjectStore، جمع هم‌دامنه، گارد رقابتی، تقویم واقعی)', () => {
+  let A: ReturnType<typeof createFinanceApp>;
+  let manager: Api;
+
+  beforeAll(async () => {
+    A = createFinanceApp();
+    manager = await asRole(A, 'manager');
+  });
+
+  it('یافتهٔ ۱ — کمک با student_id ناموجود ۴۰۰ می‌گیرد، نه ۵۰۰ (ایجاد و ویرایش)', async () => {
+    const ghost = '00000000-0000-4000-8000-0000000001e1';
+    const created = await manager.post('/api/finance/donations', {
+      donor_name: 'اهداکننده بی‌پرونده',
+      amount: 50_000,
+      donation_date: M10_1404,
+      student_id: ghost
+    });
+    expect(created.status).toBe(400);
+
+    const don = await manager.post('/api/finance/donations', {
+      donor_name: 'اهداکننده معمولی',
+      amount: 60_000,
+      donation_date: M10_1404
+    });
+    expect(don.status).toBe(201);
+    const id = dataOf<DonationView>(don).id;
+    const patched = await manager.patch(`/api/finance/donations/${id}`, { student_id: ghost });
+    expect(patched.status).toBe(400);
+  });
+
+  it('یافتهٔ ۲ — شکست تراکنشِ حذف پیوست، فایل را از ObjectStore پاک نمی‌کند (حذف پس از کامیت)', async () => {
+    const inv = await manager.post('/api/finance/invoices', {
+      title: 'فاکتور حذف پیوست شکست‌خورده',
+      amount: 700_000,
+      invoice_date: M10_1404
+    });
+    const invId = dataOf<InvoiceView>(inv).id;
+    const form = new FormData();
+    form.append('file', makeFile(PNG_BYTES, 'scan-r2.png', 'image/png'));
+    expect((await postForm(manager, `/api/finance/invoices/${invId}/attachment`, form)).status).toBe(201);
+
+    const att = dataOf<InvoiceView[]>(await manager.get('/api/finance/invoices')).find((i) => i.id === invId)!
+      .attachment!;
+    const key = `finance/invoices/${invId}/${att.id}`;
+    const before = (A.sql.prepare('SELECT COUNT(*) AS n FROM exercise_file_chunks WHERE key = ?').get(key) as { n: number }).n;
+    expect(before).toBeGreaterThan(0);
+
+    const broken = createFinanceService({
+      db: dbWithFailingTransaction(A.db),
+      audit: createAuditWriter(A.db),
+      logger: silentLogger('finance-broken'),
+      storage: createChunkedD1ObjectStore(A.db)
+    });
+    await expect(broken.removeInvoiceAttachment(invId, MANAGER_ACTOR)).rejects.toThrow(/شکست تراکنش/);
+
+    expect((A.sql.prepare('SELECT COUNT(*) AS n FROM exercise_file_chunks WHERE key = ?').get(key) as { n: number }).n)
+      .toBe(before);
+    expect(
+      (A.sql.prepare('SELECT COUNT(*) AS n FROM finance_invoice_files WHERE invoice_id = ?').get(invId) as { n: number }).n
+    ).toBe(1);
+  });
+
+  it('یافتهٔ ۳ — شکست تراکنشِ ست‌کردن پیوست، آبجکت یتیم در ObjectStore باقی نمی‌گذارد', async () => {
+    const inv = await manager.post('/api/finance/invoices', {
+      title: 'فاکتور ست پیوست شکست‌خورده',
+      amount: 750_000,
+      invoice_date: M10_1404
+    });
+    const invId = dataOf<InvoiceView>(inv).id;
+
+    const broken = createFinanceService({
+      db: dbWithFailingTransaction(A.db),
+      audit: createAuditWriter(A.db),
+      logger: silentLogger('finance-broken'),
+      storage: createChunkedD1ObjectStore(A.db)
+    });
+    await expect(
+      broken.setInvoiceAttachment(invId, fileInput(PDF_BYTES, 'scan-fail.pdf', 'application/pdf'), MANAGER_ACTOR)
+    ).rejects.toThrow(/شکست تراکنش/);
+
+    expect(chunkCount(A, `finance/invoices/${invId}/%`)).toBe(0);
+    expect(
+      (A.sql.prepare('SELECT COUNT(*) AS n FROM finance_invoice_files WHERE invoice_id = ?').get(invId) as { n: number }).n
+    ).toBe(0);
+  });
+
+  it('یافتهٔ ۴ — فهرست، جمع و تعداد کل دامنهٔ فیلترشده را جدا از سطرهای صفحه می‌دهد و با summary هم‌خوان است', async () => {
+    const invA = await manager.post('/api/finance/invoices', {
+      title: 'گزارش یافته۴ الف',
+      amount: 300,
+      invoice_date: FARVARDIN_1_1405
+    });
+    expect(invA.status).toBe(201);
+    const invB = await manager.post('/api/finance/invoices', {
+      title: 'گزارش یافته۴ ب',
+      amount: 400,
+      invoice_date: FARVARDIN_2_1405
+    });
+    expect(invB.status).toBe(201);
+
+    const res = await manager.get(`/api/finance/invoices?from=${FARVARDIN_1_1405}&to=${FARVARDIN_2_1405}`);
+    expect(res.status).toBe(200);
+    const list = res.body as { data: InvoiceView[]; meta: ListMeta };
+    expect(list.data).toHaveLength(2);
+    expect(list.meta.totalCount).toBe(2);
+    expect(list.meta.totalAmount).toBe(700);
+    expect(list.data.reduce((n, i) => n + i.amount, 0)).toBe(list.meta.totalAmount);
+
+    // فیلتر جستجو — جمع روی همان دامنهٔ فیلترشده می‌ماند، نه کل صفحه
+    const byQ = await manager.get(
+      `/api/finance/invoices?from=${FARVARDIN_1_1405}&to=${FARVARDIN_2_1405}&q=${encodeURIComponent('یافته۴ الف')}`
+    );
+    const listQ = byQ.body as { data: InvoiceView[]; meta: ListMeta };
+    expect(listQ.data).toHaveLength(1);
+    expect(listQ.meta.totalCount).toBe(1);
+    expect(listQ.meta.totalAmount).toBe(300);
+
+    // هم‌خوانی با summary بدون q — همان دامنه، همان جمع
+    const s = dataOf<SummaryView>(await manager.get(`/api/finance/summary?from=${FARVARDIN_1_1405}&to=${FARVARDIN_2_1405}`));
+    expect(s.invoicesTotal).toBe(700);
+  });
+
+  it('یافتهٔ ۵ — PATCH دوم با updated_at کهنه ۴۰۹ می‌گیرد و با مهر تازه ۲۰۰؛ بدون مهر هم همچنان کار می‌کند', async () => {
+    const inv = await manager.post('/api/finance/invoices', {
+      title: 'فاکتور گارد رقابتی',
+      amount: 111,
+      invoice_date: FARVARDIN_1_1405
+    });
+    const invId = dataOf<InvoiceView>(inv).id;
+    const staleUpdatedAt = dataOf<InvoiceView>(inv).updatedAt;
+
+    // فاصلهٔ بیش از یک ثانیه تا مهرِ تراکنش بعدی از مهرِ فعلی جدا شود (granularity ثانیه‌ای datetime('now'))
+    await sleep(1100);
+
+    // PATCH بدون updated_at — رفتار قدیمی، بدون گارد، همچنان ۲۰۰
+    const first = await manager.patch(`/api/finance/invoices/${invId}`, { amount: 222 });
+    expect(first.status).toBe(200);
+    expect(dataOf<InvoiceView>(first).amount).toBe(222);
+
+    // PATCH دوم با مهر کهنه (نسخهٔ پیش از اولین نوشتن) → تعارض ۴۰۹ و رکورد دست‌نخورده
+    const second = await manager.patch(`/api/finance/invoices/${invId}`, { amount: 333, updated_at: staleUpdatedAt });
+    expect(second.status).toBe(409);
+    const afterConflict = dataOf<InvoiceView[]>(await manager.get('/api/finance/invoices')).find((i) => i.id === invId)!;
+    expect(afterConflict.amount).toBe(222);
+
+    // PATCH با مهر تازهٔ همان رکورد → ۲۰۰
+    const freshUpdatedAt = dataOf<InvoiceView>(first).updatedAt;
+    const third = await manager.patch(`/api/finance/invoices/${invId}`, { amount: 444, updated_at: freshUpdatedAt });
+    expect(third.status).toBe(200);
+    expect(dataOf<InvoiceView>(third).amount).toBe(444);
+
+    // قالب شکستهٔ updated_at → ۴۰۰
+    expect(
+      (await manager.patch(`/api/finance/invoices/${invId}`, { amount: 1, updated_at: 'not-a-stamp' })).status
+    ).toBe(400);
+
+    // کمک مالی هم همان گارد را دارد
+    const don = await manager.post('/api/finance/donations', {
+      donor_name: 'اهداکننده گارد رقابتی',
+      amount: 90,
+      donation_date: FARVARDIN_1_1405
+    });
+    const donId = dataOf<DonationView>(don).id;
+    const donStale = dataOf<DonationView>(don).updatedAt;
+    await sleep(1100);
+    expect((await manager.patch(`/api/finance/donations/${donId}`, { amount: 91 })).status).toBe(200);
+    expect((await manager.patch(`/api/finance/donations/${donId}`, { amount: 92, updated_at: donStale })).status).toBe(409);
+    expect((await manager.patch(`/api/finance/donations/${donId}`, { amount: 93 })).status).toBe(200);
+  });
+
+  it('یافتهٔ ۶ — تاریخ ناممکن (2024-13-45، 2024-02-30) ۴۰۰ می‌گیرد و تاریخ واقعی عبور می‌کند', async () => {
+    expect(
+      (await manager.post('/api/finance/invoices', { title: 'بد', amount: 10, invoice_date: '2024-13-45' })).status
+    ).toBe(400);
+    expect(
+      (await manager.post('/api/finance/invoices', { title: 'بد', amount: 10, invoice_date: '2024-02-30' })).status
+    ).toBe(400);
+    expect(
+      (await manager.post('/api/finance/invoices', { title: 'بد', amount: 10, invoice_date: '2023-02-29' })).status
+    ).toBe(400);
+    expect(
+      (await manager.post('/api/finance/budgets', { title: 'بد', amount: 10, period_from: '2024-13-45' })).status
+    ).toBe(400);
+    expect(
+      (await manager.post('/api/finance/donations', { donor_name: 'بد', amount: 10, donation_date: '2024-04-31' })).status
+    ).toBe(400);
+    // بازهٔ کوئری هم تاریخ واقعی می‌خواهد
+    expect((await manager.get('/api/finance/summary?from=2024-13-45')).status).toBe(400);
+    expect((await manager.get('/api/finance/invoices?to=2024-02-30')).status).toBe(400);
+    // تاریخ‌های واقعی — ۲۰۲۴ کبیسه است
+    expect(
+      (await manager.post('/api/finance/invoices', { title: 'کبیسه', amount: 10, invoice_date: '2024-02-29' })).status
+    ).toBe(201);
   });
 });

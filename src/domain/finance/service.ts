@@ -2,10 +2,11 @@ import type { AuthContext } from '@core/shared';
 import {
   ALLOWED_FILE_MIME_TYPES,
   MAX_EXERCISE_PANEL_FILE_BYTES,
-  faDigits
+  faDigits,
+  isRealGregorianYmd
 } from '@core/shared';
-import { ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
-import type { AuditWriter } from '@core/audit';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@core/errors';
+import type { AuditEntry, AuditWriter } from '@core/audit';
 import type { Logger } from '@core/logger';
 import type { DbClient } from '@core/db';
 import type { ObjectStore } from '@core/storage';
@@ -80,6 +81,11 @@ const LIST_LIMIT = 500;
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// مهر زمانی updated_at که ستون‌های finance با datetime('now') می‌نویسند — مبنای CAS گارد رقابتی
+const UPDATED_AT_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+
+const STALE_RECORD_MSG = 'این رکورد مالی همین الان توسط کاربر دیگری تغییر کرد — فهرست را تازه کنید و دوباره تلاش کنید';
+
 function escapeLike(raw: string): string {
   return String(raw ?? '').replace(/[%_\\]/g, (ch) => `\\${ch}`);
 }
@@ -110,7 +116,8 @@ export function assertAmount(amount: number): void {
 }
 
 export function assertYmd(ymd: string, field: string): void {
-  if (!YMD_RE.test(ymd)) {
+  // قالب کافی نیست — ماه/روز ناممکن (مثل 2024-13-45 یا 2024-02-30) باید هم ۴۰۰ بگیرد (یافتهٔ ۶ دور ۶)
+  if (!YMD_RE.test(ymd) || !isRealGregorianYmd(ymd)) {
     throw new ValidationError(`${field} باید تاریخ میلادی معتبر به قالب YYYY-MM-DD باشد`);
   }
 }
@@ -256,6 +263,53 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
     });
   }
 
+  // کمک خانواده‌ها می‌تواند بی‌اتصال به دانش‌آموز ثبت شود؛ اما اگر student_id آمد باید واقعاً وجود داشته باشد —
+  // وگرنه قید FK هنگام INSERT/UPDATE به خطای ۵۰۰ می‌رسد (یافتهٔ ۱ دور ۶). الگوی همین کاری است که
+  // waitlist/case-events با «دانش‌آموز» می‌کند، با این تفاوت که ورودی فرم مالی باید ۴۰۰ بگیرد نه ۴۰۴.
+  async function assertStudentRef(studentId: string | null): Promise<void> {
+    if (!studentId) return;
+    const row = await db.queryOne<{ id: string }>(`SELECT id FROM students WHERE id = ?`, [studentId]);
+    if (!row) throw new ValidationError('دانش‌آموز انتخاب‌شده پیدا نشد');
+  }
+
+  interface GuardedUpdateSpec {
+    id: string;
+    resource: string;
+    freshSql: string;
+    updateSql: string;
+    updateParams: unknown[];
+    auditEntry: AuditEntry;
+    expectedUpdatedAt?: string;
+  }
+
+  // گارد رقابتی یافتهٔ ۵ دور ۶ — قرارداد مکتوب پروژه: «گارد رقابتی داخل تراکنش یا UNIQUE/ON CONFLICT».
+  // روی جداول finance ستون version نیست و افزودنش مایگریشن می‌خواهد؛ پس CAS روی updated_at انتخاب شد
+  // (الگوی مرجع gateVersionedUpdate در appointment-core، اینجا با updated_at به‌جای version).
+  // UPDATE مشروط و رخداد audit هر دو در همان تراکنش اتمیک d1.batch صف می‌شوند — همان چیزی که
+  // db.transaction زیرش می‌چیند — و meta.changes مربوط به UPDATE نخست خوانده می‌شود: صفر بودنش یعنی
+  // رکورد بین خواندن کلاینت و نوشتن دست‌خورده و باید ۴۰۹ برگردد، نه موفقِ جعلی.
+  async function runGuardedUpdate(spec: GuardedUpdateSpec): Promise<void> {
+    const cas = spec.expectedUpdatedAt !== undefined;
+    const updateSql = cas ? `${spec.updateSql} AND updated_at = ?` : spec.updateSql;
+    const updateParams = cas ? [...spec.updateParams, spec.expectedUpdatedAt] : spec.updateParams;
+    const stmts: ReturnType<DbClient['prepare']>[] = [db.prepare(updateSql, updateParams)];
+    // audit.logInTransaction فقط tx.execute صدا می‌زند؛ با یک جمع‌کنندهٔ سبک، رخداد audit به همان
+    // دستهٔ اتمیک می‌پیوندد و با شکست UPDATE یا audit هیچ‌کدام کامیت نمی‌شود.
+    const collector = {
+      execute: (sql: string, params: unknown[] = []) => {
+        stmts.push(db.prepare(sql, params));
+        return Promise.resolve({ success: true, meta: {} } as unknown as D1Result);
+      }
+    } as unknown as DbClient;
+    await audit.logInTransaction(collector, spec.auditEntry);
+    const results = await db.batch(stmts);
+    const changes = Number((results[0]?.meta as { changes?: unknown } | undefined)?.changes ?? 0);
+    if (changes > 0) return;
+    const fresh = await db.queryOne<{ id: string }>(spec.freshSql, [spec.id]);
+    if (!fresh) throw new NotFoundError(spec.resource);
+    throw new ConflictError(STALE_RECORD_MSG);
+  }
+
   return {
 
     async summary(opts) {
@@ -349,13 +403,14 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       if (next.periodFrom) assertYmd(next.periodFrom, 'تاریخ شروع');
       if (next.periodTo) assertYmd(next.periodTo, 'تاریخ پایان');
       assertBudgetRange(next.periodFrom, next.periodTo);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_budgets SET title = ?, amount = ?, period_from = ?, period_to = ?, notes = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-          [next.title, next.amount, next.periodFrom, next.periodTo, next.notes, id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: 'بودجه',
+        freshSql: `SELECT id FROM finance_budgets WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_budgets SET title = ?, amount = ?, period_from = ?, period_to = ?, notes = ?, updated_at = datetime('now')
+           WHERE id = ? AND deleted_at IS NULL`,
+        updateParams: [next.title, next.amount, next.periodFrom, next.periodTo, next.notes, id],
+        auditEntry: {
           actorId: actor.staffId,
           action: 'finance.budget.update',
           resourceType: 'finance_budget',
@@ -364,7 +419,8 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
             title: { from: existing.title, to: next.title },
             amount: { from: existing.amount, to: next.amount }
           }
-        });
+        },
+        expectedUpdatedAt: input.expectedUpdatedAt
       });
       log.info('finance.budget.updated', { id });
       return rowToBudget(await getBudgetRow(id));
@@ -407,15 +463,29 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
         where.push(`(title LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')`);
         params.push(like, like, like);
       }
-      const rows = await db.query<InvoiceRow>(
-        `SELECT id, title, amount, invoice_date, category, description, created_at, updated_at
-           FROM finance_invoices WHERE ${where.join(' AND ')}
-          ORDER BY invoice_date DESC, created_at DESC, id DESC
-          LIMIT ${LIST_LIMIT}`,
-        params
-      );
+      const filter = where.join(' AND ');
+      // یافتهٔ ۴ دور ۶: سطرهای صفحه (حداکثر LIST_LIMIT) و جمع/تعداد کل از یک WHERE مشترک می‌آیند تا
+      // نتوانند با هم ناسازگار شوند؛ totalAmount/totalCount جمع کل دامنهٔ فیلترشده است، نه جمع همین صفحه —
+      // گزارش مالی باید «جمع» را از همین فیلدها بخواند و کنارش تعداد سطرهای نمایش‌داده‌شده را شفاف کند.
+      const [rows, aggRow] = await Promise.all([
+        db.query<InvoiceRow>(
+          `SELECT id, title, amount, invoice_date, category, description, created_at, updated_at
+             FROM finance_invoices WHERE ${filter}
+            ORDER BY invoice_date DESC, created_at DESC, id DESC
+            LIMIT ${LIST_LIMIT}`,
+          params
+        ),
+        db.queryOne<{ total: number; cnt: number }>(
+          `SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS cnt FROM finance_invoices WHERE ${filter}`,
+          params
+        )
+      ]);
       const attMap = await attachmentsOfInvoices(rows.map((r) => r.id));
-      return rows.map((r) => rowToInvoice(r, attMap.get(r.id) ?? null));
+      return {
+        items: rows.map((r) => rowToInvoice(r, attMap.get(r.id) ?? null)),
+        totalAmount: aggRow?.total ?? 0,
+        totalCount: aggRow?.cnt ?? 0
+      };
     },
 
     async createInvoice(input, actor) {
@@ -460,13 +530,14 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       assertNonEmpty(next.title, 'عنوان فاکتور');
       assertAmount(next.amount);
       assertYmd(next.invoiceDate, 'تاریخ فاکتور');
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_invoices SET title = ?, amount = ?, invoice_date = ?, category = ?, description = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-          [next.title, next.amount, next.invoiceDate, next.category, next.description, id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: 'فاکتور',
+        freshSql: `SELECT id FROM finance_invoices WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_invoices SET title = ?, amount = ?, invoice_date = ?, category = ?, description = ?, updated_at = datetime('now')
+           WHERE id = ? AND deleted_at IS NULL`,
+        updateParams: [next.title, next.amount, next.invoiceDate, next.category, next.description, id],
+        auditEntry: {
           actorId: actor.staffId,
           action: 'finance.invoice.update',
           resourceType: 'finance_invoice',
@@ -476,7 +547,8 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
             amount: { from: existing.amount, to: next.amount },
             invoice_date: { from: existing.invoice_date, to: next.invoiceDate }
           }
-        });
+        },
+        expectedUpdatedAt: input.expectedUpdatedAt
       });
       log.info('finance.invoice.updated', { id });
       const attMap = await attachmentsOfInvoices([id]);
@@ -519,26 +591,34 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
         `SELECT id, invoice_id, file_key, file_name, file_mime, file_size, created_at FROM finance_invoice_files WHERE invoice_id = ?`,
         [id]
       );
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM finance_invoice_files WHERE invoice_id = ?`, [id]);
-        await tx.execute(
-          `INSERT INTO finance_invoice_files (id, invoice_id, file_key, file_name, file_mime, file_size, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
-          [attId, id, key, prepared.filename, prepared.mime, file.size]
-        );
-        await tx.execute(`UPDATE finance_invoices SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: 'finance.invoice.attachment.set',
-          resourceType: 'finance_invoice',
-          resourceId: id,
-          changes: {
-            filename: { from: oldRows[0]?.file_name ?? null, to: prepared.filename },
-            sizeBytes: { from: null, to: file.size },
-            replaced: { from: null, to: oldRows.length > 0 }
-          }
+      try {
+        await db.transaction(async (tx) => {
+          await tx.execute(`DELETE FROM finance_invoice_files WHERE invoice_id = ?`, [id]);
+          await tx.execute(
+            `INSERT INTO finance_invoice_files (id, invoice_id, file_key, file_name, file_mime, file_size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
+            [attId, id, key, prepared.filename, prepared.mime, file.size]
+          );
+          await tx.execute(`UPDATE finance_invoices SET updated_at = datetime('now') WHERE id = ?`, [id]);
+          await audit.logInTransaction(tx, {
+            actorId: actor.staffId,
+            action: 'finance.invoice.attachment.set',
+            resourceType: 'finance_invoice',
+            resourceId: id,
+            changes: {
+              filename: { from: oldRows[0]?.file_name ?? null, to: prepared.filename },
+              sizeBytes: { from: null, to: file.size },
+              replaced: { from: null, to: oldRows.length > 0 }
+            }
+          });
         });
-      });
+      } catch (err) {
+        // یافتهٔ ۳ دور ۶: نوشتن شیء پیش از تراکنش لازم است چون کلید فایل داخل ردیف DB ذخیره می‌شود؛
+        // اگر تراکنش شکست بخورد شیء تازه‌نوشته جبران‌سازی و حذف می‌شود تا آبجکت یتیم در ObjectStore نماند.
+        // (حذف فایل‌های قدیمی همان الگوی پس از کامیت این فایل است.)
+        await deleteStorageQuietly(key);
+        throw err;
+      }
       for (const old of oldRows) {
         if (old.file_key !== key) await deleteStorageQuietly(old.file_key);
       }
@@ -572,7 +652,6 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
         [id]
       );
       if (!row) throw new NotFoundError('پیوست فاکتور');
-      await deleteStorageQuietly(row.file_key);
       await db.transaction(async (tx) => {
         await tx.execute(`DELETE FROM finance_invoice_files WHERE id = ?`, [row.id]);
         await audit.logInTransaction(tx, {
@@ -583,6 +662,9 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
           changes: { filename: { from: row.file_name, to: null }, sizeBytes: { from: row.file_size, to: null } }
         });
       });
+      // یافتهٔ ۲ دور ۶: حذف شیء از ObjectStore فقط پس از کامیت موفق تراکنش — اگر تراکنش شکست بخورد
+      // فایل سر جایش است و دانلود پیوست به ۴۰۴ ابدی نمی‌رسد.
+      await deleteStorageQuietly(row.file_key);
       log.info('finance.invoice.attachment.deleted', { id, attachmentId: row.id });
       return rowToInvoice(await getInvoiceRow(id), null);
     },
@@ -608,17 +690,30 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
         where.push(`(d.donor_name LIKE ? ESCAPE '\\' OR d.note LIKE ? ESCAPE '\\')`);
         params.push(like, like);
       }
-      const rows = await db.query<DonationRow>(
-        `SELECT d.id, d.donor_name, d.amount, d.donation_date, d.student_id, d.note, d.created_at, d.updated_at,
-                s.first_name AS student_first_name, s.last_name AS student_last_name
-           FROM finance_donations d
-           LEFT JOIN students s ON s.id = d.student_id
-          WHERE ${where.join(' AND ')}
-          ORDER BY d.donation_date DESC, d.created_at DESC, d.id DESC
-          LIMIT ${LIST_LIMIT}`,
-        params
-      );
-      return rows.map(rowToDonation);
+      const filter = where.join(' AND ');
+      // یافتهٔ ۴ دور ۶ — همان WHERE مشترک برای سطرهای صفحه و جمع/تعداد کل دامنهٔ فیلترشده
+      const [rows, aggRow] = await Promise.all([
+        db.query<DonationRow>(
+          `SELECT d.id, d.donor_name, d.amount, d.donation_date, d.student_id, d.note, d.created_at, d.updated_at,
+                  s.first_name AS student_first_name, s.last_name AS student_last_name
+             FROM finance_donations d
+             LEFT JOIN students s ON s.id = d.student_id
+            WHERE ${filter}
+            ORDER BY d.donation_date DESC, d.created_at DESC, d.id DESC
+            LIMIT ${LIST_LIMIT}`,
+          params
+        ),
+        db.queryOne<{ total: number; cnt: number }>(
+          `SELECT COALESCE(SUM(d.amount), 0) AS total, COUNT(*) AS cnt
+             FROM finance_donations d WHERE ${filter}`,
+          params
+        )
+      ]);
+      return {
+        items: rows.map(rowToDonation),
+        totalAmount: aggRow?.total ?? 0,
+        totalCount: aggRow?.cnt ?? 0
+      };
     },
 
     async createDonation(input, actor) {
@@ -626,6 +721,7 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       assertNonEmpty(input.donorName, 'نام اهداکننده');
       assertAmount(input.amount);
       assertYmd(input.donationDate, 'تاریخ کمک');
+      await assertStudentRef(input.studentId);
       const id = crypto.randomUUID();
       await db.transaction(async (tx) => {
         await tx.execute(
@@ -662,13 +758,15 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
       assertNonEmpty(next.donorName, 'نام اهداکننده');
       assertAmount(next.amount);
       assertYmd(next.donationDate, 'تاریخ کمک');
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_donations SET donor_name = ?, amount = ?, donation_date = ?, student_id = ?, note = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-          [next.donorName, next.amount, next.donationDate, next.studentId, next.note, id]
-        );
-        await audit.logInTransaction(tx, {
+      await assertStudentRef(next.studentId);
+      await runGuardedUpdate({
+        id,
+        resource: 'کمک مالی',
+        freshSql: `SELECT id FROM finance_donations WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_donations SET donor_name = ?, amount = ?, donation_date = ?, student_id = ?, note = ?, updated_at = datetime('now')
+           WHERE id = ? AND deleted_at IS NULL`,
+        updateParams: [next.donorName, next.amount, next.donationDate, next.studentId, next.note, id],
+        auditEntry: {
           actorId: actor.staffId,
           action: 'finance.donation.update',
           resourceType: 'finance_donation',
@@ -678,7 +776,8 @@ export function createFinanceService(deps: FinanceDeps): FinanceService {
             amount: { from: existing.amount, to: next.amount },
             donation_date: { from: existing.donation_date, to: next.donationDate }
           }
-        });
+        },
+        expectedUpdatedAt: input.expectedUpdatedAt
       });
       log.info('finance.donation.updated', { id });
       return rowToDonation(await getDonationRow(id));

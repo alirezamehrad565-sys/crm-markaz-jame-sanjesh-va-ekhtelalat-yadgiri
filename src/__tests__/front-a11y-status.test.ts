@@ -35,3 +35,19 @@ describe('گیت ui-005 — اعلام وضعیت به فناوری یاری‌�
     expect(reports).toContain("content.setAttribute('aria-busy', 'true')");
   });
 });
+
+describe('a11y — بازگشت فوکوس بعد از انتخاب تاریخ در jalali-picker', () => {
+  const picker = read('public/assets/js/jalali-picker.js');
+
+  it('باز کردن تقویم: عنصر فعال در لحظه باز شدن ذخیره می‌شود', () => {
+    expect(picker).toContain('popOpener = document.activeElement;');
+  });
+
+  it('بسته شدن تقویم: فوکوس به عنصر بازکننده برمی‌گردد (الگوی modal در ui.js)', () => {
+    expect(picker).toContain('if (popOpener && popOpener.isConnected) popOpener.focus();');
+  });
+
+  it('بستن با Escape دیگر فوکوس را به کادر متن قفل نمی‌کند', () => {
+    expect(picker).not.toContain('field.focus()');
+  });
+});

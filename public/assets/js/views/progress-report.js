@@ -5,6 +5,8 @@ import {
 } from '../format.js';
 import { el, icon, skeletonState, errorState, emptyState, toast, markScrollable, card } from '../ui.js';
 import { lineChart, deferredChart } from '../charts.js';
+import { arcadeRowsInPeriod, arcadeSlugNameFa } from '../arcade-report.js';
+import { arcadeLineOf } from '../arcade-lines.js';
 import { sessionItemLabel } from './treatment-plans.js';
 import { OT_PROMPT_LEVELS, NEEDS_KEY } from '../ot-checklist.js';
 import { REHAB_FX_KEY, PATH_STATUS_BADGE, PATH_STATUS_LABEL } from '../clinical-content.js';
@@ -541,6 +543,15 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
     return;
   }
   const { pathway = {}, period = {}, summary = {}, sessions = [], familySummary } = report;
+
+  /* تمرین‌های مستقل دوره — از نقطه خواندن موجود arcade-results (شکست یا خالی بودن این فراخوانی
+     فقط کارت خودش را حذف می‌کند و هرگز گزارش دوره را نمی‌شکند — الگوی پنل گزارش games-console). */
+  let standaloneArcadeRows = [];
+  try {
+    standaloneArcadeRows = arcadeRowsInPeriod((await api.get(`/api/games/children/${encodeURIComponent(id)}/arcade-results`)).data ?? [], period);
+  } catch {
+    standaloneArcadeRows = [];
+  }
   const parts = [];
 
   let audience = 'clinical';
@@ -681,7 +692,7 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
           : m.masteryAchieved
             ? `بله — ملاک برقرار است (${m.masteryPct != null ? `${fa(m.masteryPct)}٪ ملاک` : ''})`
             : m.masteryPct != null ? `هنوز نه — ${fa(m.masteryPct)}٪ ملاک` : '—',
-        m.metric ? `سنجه «${m.metric}» با ${m.points != null ? fa(m.points) : fa(0)} داده` : null),
+        m.metric ? `سنجه «${m.metricTitle ?? m.metric}» با ${m.points != null ? fa(m.points) : fa(0)} داده` : null),
       answer('روند؟',
         m.trendKey ? (TREND_FA[m.trendKey] ?? m.trendKey) + (m.slopePerSession != null ? ` — شیب ${fa(m.slopePerSession)} در هر پراپ` : '') : '—',
         m.fourPointKey ? `قاعده ۴-نقطه: ${FOUR_FA[m.fourPointKey] ?? m.fourPointKey}` : null),
@@ -718,6 +729,9 @@ async function renderPathwayReportView(container, { student, id, pathwayId, from
   }));
 
   parts.push(buildPathwaySessionsCard(sessions, period));
+
+  const standaloneCard = buildStandaloneArcadeCard(standaloneArcadeRows);
+  if (standaloneCard) parts.push(standaloneCard);
 
   parts.push(card({
     title: 'خلاصه برای خانواده',
@@ -787,5 +801,47 @@ function buildPathwaySessionsCard(sessions, period) {
           title: 'در این بازه جلسه‌ای ثبت نشده است',
           hint: 'بازه «کل دوره» را انتخاب کنید یا پس از ثبت جلسات، گزارش را دوباره باز کنید.'
         })
+  });
+}
+
+/* کارت اختیاری «تمرین‌های مستقل دوره» — نتایج arcade_results خارج از جلسات طرح درمان؛
+   فقط وقتی ردیفی در بازه هست چاپ می‌شود. خلاصه نتیجه از همان زنجیره خط فارسی تمرین‌های
+   مستقل (arcade-lines) می‌آید و امتیاز خام ردیف در صورت وجود می‌چسبد. */
+const STANDALONE_ARCADE_BADGE = {
+  done: { label: 'انجام‌شده', cls: 'badge--success' },
+  abandoned: { label: 'ناتمام', cls: 'badge--warning' },
+  idle: { label: 'بی‌نتیجه', cls: 'badge--neutral' }
+};
+
+function buildStandaloneArcadeCard(rows) {
+  if (!rows.length) return null;
+  const tableRows = rows.map((r) => {
+    const line = arcadeLineOf(r.end_state, r.metrics_json);
+    const st = STANDALONE_ARCADE_BADGE[line.kind] ?? STANDALONE_ARCADE_BADGE.idle;
+    const summaryBits = line.parts.slice();
+    if (r.score_raw != null && Number.isFinite(Number(r.score_raw))) summaryBits.push(`امتیاز ${fa(r.score_raw)}`);
+    return el('tr', null,
+      el('td', { class: 'is-num' }, formatJalaliNumeric(tehranYmdOf(r.created_at))),
+      el('td', {}, arcadeSlugNameFa(r.game_slug)),
+      el('td', { class: 'cell-sub' },
+        summaryBits.length
+          ? summaryBits.join(' · ')
+          : (line.kind === 'abandoned' ? 'اجرای ناتمام — بدون معیار' : '—')),
+      el('td', { class: 'is-num' }, el('span', { class: `badge ${st.cls}` }, st.label))
+    );
+  });
+  return card({
+    title: 'تمرین‌های مستقل دوره',
+    icon: 'gamepad',
+    badge: el('span', { class: 'badge badge--neutral' }, `${fa(rows.length)} اجرا در این بازه`),
+    class: 'card--break',
+    body: el('div', { class: 'pr-scroll' },
+      el('table', { class: 'pr-table', 'aria-label': 'نتایج تمرین‌های مستقل بازی‌ها در بازه گزارش' },
+        el('thead', null, el('tr', null,
+          el('th', { scope: 'col' }, 'تاریخ'),
+          el('th', { scope: 'col' }, 'تمرین'),
+          el('th', { scope: 'col' }, 'خلاصه نتیجه'),
+          el('th', { scope: 'col' }, 'وضعیت'))),
+        el('tbody', null, ...tableRows)))
   });
 }

@@ -87,6 +87,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
 
   let pop = null;
   let view = null;
+  let popOpener = null;
 
   const jOf = (ymd) => {
     const [gy, gm, gd] = ymd.split('-').map(Number);
@@ -99,6 +100,8 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
     document.removeEventListener('mousedown', outside, true);
     document.removeEventListener('keydown', popEsc, true);
     calBtn.setAttribute('aria-expanded', 'false');
+    if (popOpener && popOpener.isConnected) popOpener.focus();
+    popOpener = null;
   }
 
   function popEsc(e) {
@@ -106,7 +109,6 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
     e.preventDefault();
     e.stopPropagation();
     closePop();
-    field.focus();
   }
 
   function outside(e) {
@@ -116,6 +118,7 @@ export function jalaliDateInput({ value = '', allowClear = true, onChange } = {}
 
   function togglePop() {
     if (pop) { closePop(); return; }
+    popOpener = document.activeElement;
     const base = hiddenInput.value ? jalaliPartsOfStored(hiddenInput.value) : jOf(tehranTodayYmd());
     view = { jy: base.jy, jm: base.jm };
     pop = el('div', { class: 'jdate__pop', role: 'dialog', 'aria-label': 'انتخاب تاریخ' });

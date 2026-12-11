@@ -83,10 +83,16 @@ export async function ingestInboxItem(db: DbClient, item: IngestItem, log?: Logg
     await projectIfAnnouncement(db, item, log);
     return 'duplicate';
   }
-  await db.query(
-    'UPDATE node_sync_inbox SET updated_at = ?, payload = ?, received_at = datetime(\'now\') WHERE domain = ? AND id = ?',
-    [item.updated_at, payloadJson, item.domain, item.id]
+  // گارد نسخه هم‌سو با مسیر upsert بالایی: رکورد دیررس با updated_at کهنه‌تر نباید داده صندوق را به عقب برگرداند.
+  const res = await db.execute(
+    'UPDATE node_sync_inbox SET updated_at = ?, payload = ?, received_at = datetime(\'now\') WHERE domain = ? AND id = ? AND updated_at <= ?',
+    [item.updated_at, payloadJson, item.domain, item.id, item.updated_at]
   );
+  const changed = typeof res?.meta?.changes === 'number' ? Number(res.meta.changes) : 0;
+  if (changed === 0) {
+    log?.warn('internal_sync.stale_ingest_ignored', { domain: item.domain, id: item.id, updated_at: item.updated_at });
+    return 'duplicate';
+  }
   await projectIfAnnouncement(db, item, log);
   return 'updated';
 }

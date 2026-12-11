@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.28.8";
+var APP_VERSION = "1.28.9";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -29483,7 +29483,6 @@ function createGamesService(deps) {
   }
   __name(maintenance, "maintenance");
   async function listPrescriptions(query) {
-    await expireStaleMissions();
     const q = typeof query === "string" ? { childId: query } : query ?? {};
     const limit = Math.min(Math.max(Math.trunc(q.limit ?? 50), 1), 200);
     const offset = Math.max(Math.trunc(q.offset ?? 0), 0);
@@ -29527,7 +29526,6 @@ function createGamesService(deps) {
   }
   __name(listPrescriptions, "listPrescriptions");
   async function listFollowups() {
-    await expireStaleMissions();
     const today = tehranTodayYmd(now());
     const rows = await db.query(
       `SELECT p.id, p.child_id, p.package_id, p.package_version, p.goal_id, p.status, p.created_at,

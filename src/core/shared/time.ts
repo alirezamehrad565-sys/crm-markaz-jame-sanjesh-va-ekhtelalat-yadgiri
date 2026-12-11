@@ -76,6 +76,16 @@ export function addDaysYmd(ymd: string, days: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+// اعتبارسنجی تقویم واقعی میلادی — قالب YYYY-MM-DD کافی نیست؛ 2024-13-45 از regex عبور می‌کند ولی چنین روزی وجود ندارد
+// (گردش Date.UTC ماه/روز سرریزشده را به ماه بعد می‌برد و با ورودی نمی‌خواند)
+export function isRealGregorianYmd(ymd: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const [gy, gm, gd] = ymd.split('-').map(Number);
+  if (gm < 1 || gm > 12 || gd < 1 || gd > 31) return false;
+  const dt = new Date(Date.UTC(gy, gm - 1, gd));
+  return dt.getUTCFullYear() === gy && dt.getUTCMonth() + 1 === gm && dt.getUTCDate() === gd;
+}
+
 const div = (a: number, b: number): number => Math.trunc(a / b);
 const mod = (a: number, b: number): number => a - Math.trunc(a / b) * b;
 

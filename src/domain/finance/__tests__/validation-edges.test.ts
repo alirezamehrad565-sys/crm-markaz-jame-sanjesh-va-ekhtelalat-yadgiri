@@ -11,11 +11,17 @@ describe('گاردهای اعتبارسنجی مالی (testing-007 — ۱.۲۷.
     expect(() => assertAmount('12' as unknown as number)).toThrow(/مبلغ/);
   });
 
-  it('assertYmd — قالب YYYY-MM-DD (regex) و پینِ رفتار regex-محور', () => {
+  it('assertYmd — قالب YYYY-MM-DD (regex) و تقویم واقعی میلادی', () => {
     expect(() => assertYmd('2026-11-25', 'تاریخ')).not.toThrow();
     expect(() => assertYmd('2026-1-25', 'تاریخ')).toThrow(/YYYY-MM-DD/);
     expect(() => assertYmd('not-a-date', 'تاریخ')).toThrow(/YYYY-MM-DD/);
-    expect(() => assertYmd('2024-13-99', 'تاریخ')).not.toThrow();
+    // یافتهٔ ۶ دور ۶ — ماه/روز ناممکن هم رد می‌شود، نه فقط قالب نادرست
+    expect(() => assertYmd('2024-13-99', 'تاریخ')).toThrow(/YYYY-MM-DD/);
+    expect(() => assertYmd('2024-13-01', 'تاریخ')).toThrow(/YYYY-MM-DD/);
+    expect(() => assertYmd('2024-02-30', 'تاریخ')).toThrow(/YYYY-MM-DD/);
+    expect(() => assertYmd('2023-02-29', 'تاریخ')).toThrow(/YYYY-MM-DD/);
+    expect(() => assertYmd('2024-02-29', 'تاریخ')).not.toThrow();
+    expect(() => assertYmd('2024-12-31', 'تاریخ')).not.toThrow();
   });
 
   it('assertNonEmpty — خالی/فقط فاصله رد می‌شود', () => {

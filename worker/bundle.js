@@ -22901,6 +22901,14 @@ function addDaysYmd(ymd, days) {
   return new Date(ms).toISOString().slice(0, 10);
 }
 __name(addDaysYmd, "addDaysYmd");
+function isRealGregorianYmd(ymd) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return false;
+  const [gy, gm, gd] = ymd.split("-").map(Number);
+  if (gm < 1 || gm > 12 || gd < 1 || gd > 31) return false;
+  const dt = new Date(Date.UTC(gy, gm - 1, gd));
+  return dt.getUTCFullYear() === gy && dt.getUTCMonth() + 1 === gm && dt.getUTCDate() === gd;
+}
+__name(isRealGregorianYmd, "isRealGregorianYmd");
 var div = /* @__PURE__ */ __name((a, b) => Math.trunc(a / b), "div");
 var mod = /* @__PURE__ */ __name((a, b) => a - Math.trunc(a / b) * b, "mod");
 var BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
@@ -35595,15 +35603,13 @@ function createAttachmentSuite(config2) {
     },
     async beginChunkedUpload(id, input2, actor) {
       config2.guard(actor);
-      const ownerRow = await config2.assertOwner(id);
+      await config2.assertOwner(id);
       const prepared = config2.prepare({ filename: input2.filename, mimeType: input2.mimeType, segments: [], size: input2.size });
       await assertAttachmentCount(id, 1);
       const attId = crypto.randomUUID();
       const key = `${config2.prefix}/${id}/${attId}`;
-      const hasPrimary = config2.primary ? config2.primary.hasPrimary(ownerRow) : false;
       await db.transaction(async (tx) => {
         await insertAttachmentRow(tx, id, attId, key, prepared, input2.size);
-        if (config2.primary && !hasPrimary) await config2.primary.promote(tx, id, key, prepared);
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
           action: config2.actions.begin,
@@ -35659,7 +35665,17 @@ function createAttachmentSuite(config2) {
         await storage.putSegments(att.file_key, segments);
         await db.execute(`DELETE FROM exercise_file_chunks WHERE key = ?`, [att.file_key]);
       }
+      const ownerRow = config2.primary ? await config2.assertOwner(id) : null;
+      const promotedPrimary = Boolean(config2.primary && ownerRow && !config2.primary.hasPrimary(ownerRow));
       await db.transaction(async (tx) => {
+        if (promotedPrimary && config2.primary) {
+          await config2.primary.promote(tx, id, att.file_key, {
+            filename: att.file_name,
+            mime: att.file_mime ?? "application/octet-stream",
+            size: att.file_size,
+            segments: []
+          });
+        }
         await tx.execute(`UPDATE ${config2.ownerTable} SET updated_at = datetime('now') WHERE id = ?`, [id]);
         await audit.logInTransaction(tx, {
           actorId: actor.staffId,
@@ -35673,7 +35689,7 @@ function createAttachmentSuite(config2) {
           }
         });
       });
-      log.info(config2.events.complete, { id, fileId, size: att.file_size });
+      log.info(config2.events.complete, { id, fileId, size: att.file_size, ...config2.primary ? { promotedPrimary } : {} });
       return config2.reload(id);
     },
     async deleteAttachment(id, fileId, actor) {
@@ -43542,7 +43558,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.8";
+var APP_VERSION = "1.28.9";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -54447,7 +54463,6 @@ function createGamesService(deps) {
   }
   __name(maintenance, "maintenance");
   async function listPrescriptions(query) {
-    await expireStaleMissions();
     const q = typeof query === "string" ? { childId: query } : query ?? {};
     const limit = Math.min(Math.max(Math.trunc(q.limit ?? 50), 1), 200);
     const offset = Math.max(Math.trunc(q.offset ?? 0), 0);
@@ -54491,7 +54506,6 @@ function createGamesService(deps) {
   }
   __name(listPrescriptions, "listPrescriptions");
   async function listFollowups() {
-    await expireStaleMissions();
     const today = tehranTodayYmd(now());
     const rows = await db.query(
       `SELECT p.id, p.child_id, p.package_id, p.package_version, p.goal_id, p.status, p.created_at,
@@ -60225,13 +60239,15 @@ function narrativeOf(result) {
 __name(narrativeOf, "narrativeOf");
 
 // src/domain/clinical-engine/report.ts
-function buildMonitoring(metrics, summary, sessions) {
+function buildMonitoring(metrics, summary, sessions, metricTitles) {
   const primary = [...metrics].sort((a, b) => b.count - a.count)[0] ?? null;
   const doseTotal = summary.sessionsDone + summary.sessionsSkipped + summary.sessionsPlanned;
   const fidelitySessions = sessions.filter((s) => s.status === "done" && s.fidelity);
   const fidelityPct = fidelitySessions.length ? Math.round(fidelitySessions.reduce((acc, s) => acc + ((s.fidelity?.protocol ? 1 : 0) + (s.fidelity?.homework ? 1 : 0) + (s.fidelity?.parent ? 1 : 0)), 0) / (fidelitySessions.length * 3) * 100) : null;
   return {
     metric: primary?.metric ?? null,
+    /* گزارش چاپی عنوان فارسی را نشان می‌دهد؛ سنجه بی‌ثبت در دفترچه null — کلاینت به شناسه خام برمی‌گردد */
+    metricTitle: primary ? metricTitles?.get(primary.metric) ?? null : null,
     points: primary?.count ?? 0,
     masteryPct: primary && primary.mastery.threshold > 0 && primary.latestValue != null ? Math.round(primary.latestValue / primary.mastery.threshold * 100) : null,
     masteryAchieved: primary ? primary.mastery.achieved : null,
@@ -60361,10 +60377,10 @@ function familySummaryParagraph(summary, hasPeriod = false) {
   return parts.join(" ");
 }
 __name(familySummaryParagraph, "familySummaryParagraph");
-function buildPathwayReport(path, sessions, period, metrics = []) {
+function buildPathwayReport(path, sessions, period, metrics = [], metricTitles) {
   const summary = summarizeSessions(sessions);
   const hasPeriod = Boolean(period.from || period.to);
-  const monitoring = buildMonitoring(metrics, summary, sessions);
+  const monitoring = buildMonitoring(metrics, summary, sessions, metricTitles);
   return {
     pathway: {
       id: path.id,
@@ -60433,7 +60449,7 @@ function schoolVariantOf(path, summary, monitoring, sessions) {
       slight_decline: "\u0627\u0641\u062A \u062E\u0641\u06CC\u0641 \u062F\u0631 \u0633\u0646\u062C\u0634\u200C\u0647\u0627 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F",
       regressed: "\u0627\u0641\u062A \u0631\u0648\u0634\u0646 \u062F\u0631 \u0633\u0646\u062C\u0634\u200C\u0647\u0627 \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F"
     };
-    performance.push(`${trendFa[monitoring.trendKey] ?? monitoring.trendKey}` + (monitoring.points ? ` (${faDigits(monitoring.points)} \u0633\u0646\u062C\u0634 \u06A9\u0648\u062A\u0627\u0647 \u0631\u0648\u06CC \u0633\u0646\u062C\u0647 \xAB${monitoring.metric}\xBB).` : "."));
+    performance.push(`${trendFa[monitoring.trendKey] ?? monitoring.trendKey}` + (monitoring.points ? ` (${faDigits(monitoring.points)} \u0633\u0646\u062C\u0634 \u06A9\u0648\u062A\u0627\u0647 \u0631\u0648\u06CC \u0633\u0646\u062C\u0647 \xAB${monitoring.metricTitle ?? monitoring.metric}\xBB).` : "."));
   }
   if (summary.cardsTotal > 0) {
     performance.push(`\u0627\u0646\u062C\u0627\u0645 \u062A\u06A9\u0627\u0644\u06CC\u0641 \u062C\u0644\u0633\u0627\u062A: ${faDigits(summary.cardsDone)} \u0627\u0632 ${faDigits(summary.cardsTotal)} \u06A9\u0627\u0631\u062A \u062A\u0645\u0631\u06CC\u0646\u06CC \u062A\u06A9\u0645\u06CC\u0644 \u0634\u062F\u0647 \u0627\u0633\u062A.`);
@@ -63606,6 +63622,7 @@ var PATHWAY_TEMPLATE_KEY_RE = /^[a-z0-9][a-z0-9-]{3,59}$/;
 var PATHWAY_ITEM_LINK_ID_RE = /^[0-9a-fA-F][0-9a-fA-F-]{7,63}$/;
 var PATHWAY_RECENT_CARDS_MAX = 60;
 var PATHWAY_GOAL_MAX = 300;
+var PATHWAY_EXERCISE_IDS_MAX = 20;
 var PATHWAY_TEMPLATE_STEP_MAX = 12;
 var PATHWAY_TEMPLATE_PROTOCOLS = ["learning", "slow_learner", "mental_ot", "rehab"];
 var CASE_AUDIT_NOTE_MAX = 300;
@@ -63917,8 +63934,47 @@ function createClinicalEngineService(deps) {
     return map2;
   }
   __name(loadSessionsOfPaths, "loadSessionsOfPaths");
-  function pathRowToRecord(r, sessions = [], probeSummary = null) {
-    return {
+  async function exerciseTitlesOf(ids) {
+    const out = /* @__PURE__ */ new Map();
+    const clean6 = [...new Set(ids.filter((x) => typeof x === "string" && x.length > 0))];
+    if (clean6.length === 0) return out;
+    for (const chunk of inParamChunks(clean6)) {
+      const rows = await db.query(
+        `SELECT id, title FROM exercises WHERE id IN (${inPlaceholders(chunk.length)}) AND deleted_at IS NULL`,
+        chunk
+      );
+      for (const r of rows) out.set(r.id, r.title);
+    }
+    return out;
+  }
+  __name(exerciseTitlesOf, "exerciseTitlesOf");
+  async function sanitizePathwayExerciseIds(rawIds) {
+    const ids = (rawIds ?? []).filter((x) => typeof x === "string" && x.length > 0).slice(0, PATHWAY_EXERCISE_IDS_MAX);
+    const titles = await exerciseTitlesOf(ids);
+    const firstUnknown = ids.find((id) => !titles.has(id));
+    if (firstUnknown) {
+      throw new ValidationError(`\u062A\u0645\u0631\u06CC\u0646 \u0628\u0627 \u0634\u0646\u0627\u0633\u0647 \xAB${firstUnknown}\xBB \u062F\u0631 \u0628\u0627\u0646\u06A9 \u062A\u0645\u0631\u06CC\u0646 \u06CC\u0627\u0641\u062A \u0646\u0634\u062F \u2014 \u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0645\u0633\u06CC\u0631 \u0631\u0627 \u0627\u0632 \u0628\u0627\u0646\u06A9 \u062A\u0645\u0631\u06CC\u0646 \u0627\u0646\u062A\u062E\u0627\u0628 \u06A9\u0646\u06CC\u062F`);
+    }
+    return ids;
+  }
+  __name(sanitizePathwayExerciseIds, "sanitizePathwayExerciseIds");
+  async function metricTitlesOf(ids) {
+    const out = /* @__PURE__ */ new Map();
+    const clean6 = [...new Set(ids.filter((x) => typeof x === "string" && x.length > 0))];
+    if (clean6.length === 0) return out;
+    for (const chunk of inParamChunks(clean6)) {
+      const rows = await db.query(
+        `SELECT id, title_fa FROM game_metrics WHERE id IN (${inPlaceholders(chunk.length)})`,
+        chunk
+      );
+      for (const r of rows) out.set(r.id, r.title_fa);
+    }
+    return out;
+  }
+  __name(metricTitlesOf, "metricTitlesOf");
+  function pathRowToRecord(r, sessions = [], probeSummary = null, exerciseTitleMap = null) {
+    const exerciseIds = parseJson4(r.exercise_ids, []);
+    const rec = {
       id: r.id,
       studentId: r.student_id,
       studentName: `${r.student_first} ${r.student_last}`.trim(),
@@ -63928,7 +63984,7 @@ function createClinicalEngineService(deps) {
       engineHypothesis: parseJson4(r.engine_hypothesis, null),
       decision: parseJson4(r.decision, null),
       steps: parseJson4(r.steps, []),
-      exerciseIds: parseJson4(r.exercise_ids, []),
+      exerciseIds,
       templateKey: r.template_key ?? null,
       templateTitle: r.template_title ?? null,
       sessions,
@@ -63940,6 +63996,8 @@ function createClinicalEngineService(deps) {
       createdAt: r.created_at,
       updatedAt: r.updated_at
     };
+    if (exerciseTitleMap) rec.exerciseTitles = exerciseIds.map((id) => exerciseTitleMap.get(id) ?? id);
+    return rec;
   }
   __name(pathRowToRecord, "pathRowToRecord");
   async function loadPathRow(pathId) {
@@ -64011,7 +64069,8 @@ function createClinicalEngineService(deps) {
     );
     const sessionsByPath = await loadSessionsOfPaths(rows.map((r) => r.id));
     const probesByPath = await loadProbeSummariesOfPaths(rows.map((r) => r.id));
-    return rows.map((r) => pathRowToRecord(r, sessionsByPath.get(r.id) ?? [], probesByPath.get(r.id) ?? null));
+    const exerciseTitleMap = await exerciseTitlesOf(rows.flatMap((r) => parseJson4(r.exercise_ids, [])));
+    return rows.map((r) => pathRowToRecord(r, sessionsByPath.get(r.id) ?? [], probesByPath.get(r.id) ?? null, exerciseTitleMap));
   }
   __name(listPaths, "listPaths");
   async function createPath(studentId, input2, actor) {
@@ -64049,7 +64108,7 @@ function createClinicalEngineService(deps) {
     if (steps.length === 0) {
       steps = target.path.map((s) => ({ key: s.key, title: s.title, doneAt: null }));
     }
-    const exerciseIds = (input2.exerciseIds ?? []).filter((x) => typeof x === "string" && x.length > 0).slice(0, 20);
+    const exerciseIds = await sanitizePathwayExerciseIds(input2.exerciseIds);
     await db.execute(
       `INSERT INTO intervention_paths (id, student_id, target_key, status, engine_hypothesis, steps, exercise_ids, template_key, template_title, goal, goal_basis, created_by, created_at, updated_at)
        VALUES (?, ?, ?, 'suggested', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -64074,7 +64133,8 @@ function createClinicalEngineService(deps) {
       );
     }
     log.info("path created", { studentId, targetKey, template: templateKey, engine: hypothesis !== null, goal: Boolean(goal), sessionsSeeded: tplSessions.length });
-    return pathRowToRecord(await loadPathRow(id), await loadPathSessions(id));
+    const createdRow = await loadPathRow(id);
+    return pathRowToRecord(createdRow, await loadPathSessions(id), null, await exerciseTitlesOf(exerciseIds));
   }
   __name(createPath, "createPath");
   async function decidePath(pathId, input2, actor) {
@@ -64107,7 +64167,7 @@ function createClinicalEngineService(deps) {
         }
         newStatus = "active";
         if (input2.exerciseIds) {
-          const ids = input2.exerciseIds.filter((x) => typeof x === "string" && x.length > 0).slice(0, 20);
+          const ids = await sanitizePathwayExerciseIds(input2.exerciseIds);
           exerciseIds = ids;
           changes.exercise_ids = { from: parseJson4(row.exercise_ids, []), to: ids };
         }
@@ -64155,7 +64215,8 @@ function createClinicalEngineService(deps) {
       });
     });
     log.info("path decision", { pathId, action: input2.action, status: newStatus });
-    return pathRowToRecord(await loadPathRow(pathId));
+    const decidedRow = await loadPathRow(pathId);
+    return pathRowToRecord(decidedRow, [], null, await exerciseTitlesOf(parseJson4(decidedRow.exercise_ids, [])));
   }
   __name(decidePath, "decidePath");
   async function toggleStep(pathId, stepKey, actor) {
@@ -64644,7 +64705,7 @@ function createClinicalEngineService(deps) {
         points: list.map((r) => ({ value: r.value, takenAt: r.taken_at }))
       };
     });
-    return buildPathwayReport(pathRowToRecord(row), sessions, { from: query.from, to: query.to }, metrics);
+    return buildPathwayReport(pathRowToRecord(row), sessions, { from: query.from, to: query.to }, metrics, await metricTitlesOf(metrics.map((m) => m.metric)));
   }
   __name(getPathwayReport, "getPathwayReport");
   async function listRecentCards() {
@@ -71894,6 +71955,7 @@ __name(registerGrowthRoutes, "registerGrowthRoutes");
 // src/domain/finance/service.ts
 var LIST_LIMIT = 500;
 var YMD_RE2 = /^\d{4}-\d{2}-\d{2}$/;
+var STALE_RECORD_MSG = "\u0627\u06CC\u0646 \u0631\u06A9\u0648\u0631\u062F \u0645\u0627\u0644\u06CC \u0647\u0645\u06CC\u0646 \u0627\u0644\u0627\u0646 \u062A\u0648\u0633\u0637 \u06A9\u0627\u0631\u0628\u0631 \u062F\u06CC\u06AF\u0631\u06CC \u062A\u063A\u06CC\u06CC\u0631 \u06A9\u0631\u062F \u2014 \u0641\u0647\u0631\u0633\u062A \u0631\u0627 \u062A\u0627\u0632\u0647 \u06A9\u0646\u06CC\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0644\u0627\u0634 \u06A9\u0646\u06CC\u062F";
 function escapeLike3(raw2) {
   return String(raw2 ?? "").replace(/[%_\\]/g, (ch) => `\\${ch}`);
 }
@@ -71923,7 +71985,7 @@ function assertAmount(amount) {
 }
 __name(assertAmount, "assertAmount");
 function assertYmd(ymd, field) {
-  if (!YMD_RE2.test(ymd)) {
+  if (!YMD_RE2.test(ymd) || !isRealGregorianYmd(ymd)) {
     throw new ValidationError(`${field} \u0628\u0627\u06CC\u062F \u062A\u0627\u0631\u06CC\u062E \u0645\u06CC\u0644\u0627\u062F\u06CC \u0645\u0639\u062A\u0628\u0631 \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F`);
   }
 }
@@ -72066,6 +72128,32 @@ function createFinanceService(deps) {
     });
   }
   __name(deleteStorageQuietly, "deleteStorageQuietly");
+  async function assertStudentRef(studentId) {
+    if (!studentId) return;
+    const row = await db.queryOne(`SELECT id FROM students WHERE id = ?`, [studentId]);
+    if (!row) throw new ValidationError("\u062F\u0627\u0646\u0634\u200C\u0622\u0645\u0648\u0632 \u0627\u0646\u062A\u062E\u0627\u0628\u200C\u0634\u062F\u0647 \u067E\u06CC\u062F\u0627 \u0646\u0634\u062F");
+  }
+  __name(assertStudentRef, "assertStudentRef");
+  async function runGuardedUpdate(spec) {
+    const cas = spec.expectedUpdatedAt !== void 0;
+    const updateSql = cas ? `${spec.updateSql} AND updated_at = ?` : spec.updateSql;
+    const updateParams = cas ? [...spec.updateParams, spec.expectedUpdatedAt] : spec.updateParams;
+    const stmts = [db.prepare(updateSql, updateParams)];
+    const collector = {
+      execute: /* @__PURE__ */ __name((sql, params = []) => {
+        stmts.push(db.prepare(sql, params));
+        return Promise.resolve({ success: true, meta: {} });
+      }, "execute")
+    };
+    await audit.logInTransaction(collector, spec.auditEntry);
+    const results = await db.batch(stmts);
+    const changes = Number(results[0]?.meta?.changes ?? 0);
+    if (changes > 0) return;
+    const fresh = await db.queryOne(spec.freshSql, [spec.id]);
+    if (!fresh) throw new NotFoundError(spec.resource);
+    throw new ConflictError(STALE_RECORD_MSG);
+  }
+  __name(runGuardedUpdate, "runGuardedUpdate");
   return {
     async summary(opts) {
       const budgetRow = await db.queryOne(
@@ -72154,13 +72242,14 @@ function createFinanceService(deps) {
       if (next.periodFrom) assertYmd(next.periodFrom, "\u062A\u0627\u0631\u06CC\u062E \u0634\u0631\u0648\u0639");
       if (next.periodTo) assertYmd(next.periodTo, "\u062A\u0627\u0631\u06CC\u062E \u067E\u0627\u06CC\u0627\u0646");
       assertBudgetRange(next.periodFrom, next.periodTo);
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_budgets SET title = ?, amount = ?, period_from = ?, period_to = ?, notes = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-          [next.title, next.amount, next.periodFrom, next.periodTo, next.notes, id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: "\u0628\u0648\u062F\u062C\u0647",
+        freshSql: `SELECT id FROM finance_budgets WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_budgets SET title = ?, amount = ?, period_from = ?, period_to = ?, notes = ?, updated_at = datetime('now')
+           WHERE id = ? AND deleted_at IS NULL`,
+        updateParams: [next.title, next.amount, next.periodFrom, next.periodTo, next.notes, id],
+        auditEntry: {
           actorId: actor.staffId,
           action: "finance.budget.update",
           resourceType: "finance_budget",
@@ -72169,7 +72258,8 @@ function createFinanceService(deps) {
             title: { from: existing.title, to: next.title },
             amount: { from: existing.amount, to: next.amount }
           }
-        });
+        },
+        expectedUpdatedAt: input2.expectedUpdatedAt
       });
       log.info("finance.budget.updated", { id });
       return rowToBudget(await getBudgetRow(id));
@@ -72209,15 +72299,26 @@ function createFinanceService(deps) {
         where.push(`(title LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')`);
         params.push(like, like, like);
       }
-      const rows = await db.query(
-        `SELECT id, title, amount, invoice_date, category, description, created_at, updated_at
-           FROM finance_invoices WHERE ${where.join(" AND ")}
-          ORDER BY invoice_date DESC, created_at DESC, id DESC
-          LIMIT ${LIST_LIMIT}`,
-        params
-      );
+      const filter = where.join(" AND ");
+      const [rows, aggRow] = await Promise.all([
+        db.query(
+          `SELECT id, title, amount, invoice_date, category, description, created_at, updated_at
+             FROM finance_invoices WHERE ${filter}
+            ORDER BY invoice_date DESC, created_at DESC, id DESC
+            LIMIT ${LIST_LIMIT}`,
+          params
+        ),
+        db.queryOne(
+          `SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS cnt FROM finance_invoices WHERE ${filter}`,
+          params
+        )
+      ]);
       const attMap = await attachmentsOfInvoices(rows.map((r) => r.id));
-      return rows.map((r) => rowToInvoice(r, attMap.get(r.id) ?? null));
+      return {
+        items: rows.map((r) => rowToInvoice(r, attMap.get(r.id) ?? null)),
+        totalAmount: aggRow?.total ?? 0,
+        totalCount: aggRow?.cnt ?? 0
+      };
     },
     async createInvoice(input2, actor) {
       assertManager(actor);
@@ -72260,13 +72361,14 @@ function createFinanceService(deps) {
       assertNonEmpty(next.title, "\u0639\u0646\u0648\u0627\u0646 \u0641\u0627\u06A9\u062A\u0648\u0631");
       assertAmount(next.amount);
       assertYmd(next.invoiceDate, "\u062A\u0627\u0631\u06CC\u062E \u0641\u0627\u06A9\u062A\u0648\u0631");
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_invoices SET title = ?, amount = ?, invoice_date = ?, category = ?, description = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-          [next.title, next.amount, next.invoiceDate, next.category, next.description, id]
-        );
-        await audit.logInTransaction(tx, {
+      await runGuardedUpdate({
+        id,
+        resource: "\u0641\u0627\u06A9\u062A\u0648\u0631",
+        freshSql: `SELECT id FROM finance_invoices WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_invoices SET title = ?, amount = ?, invoice_date = ?, category = ?, description = ?, updated_at = datetime('now')
+           WHERE id = ? AND deleted_at IS NULL`,
+        updateParams: [next.title, next.amount, next.invoiceDate, next.category, next.description, id],
+        auditEntry: {
           actorId: actor.staffId,
           action: "finance.invoice.update",
           resourceType: "finance_invoice",
@@ -72276,7 +72378,8 @@ function createFinanceService(deps) {
             amount: { from: existing.amount, to: next.amount },
             invoice_date: { from: existing.invoice_date, to: next.invoiceDate }
           }
-        });
+        },
+        expectedUpdatedAt: input2.expectedUpdatedAt
       });
       log.info("finance.invoice.updated", { id });
       const attMap = await attachmentsOfInvoices([id]);
@@ -72316,26 +72419,31 @@ function createFinanceService(deps) {
         `SELECT id, invoice_id, file_key, file_name, file_mime, file_size, created_at FROM finance_invoice_files WHERE invoice_id = ?`,
         [id]
       );
-      await db.transaction(async (tx) => {
-        await tx.execute(`DELETE FROM finance_invoice_files WHERE invoice_id = ?`, [id]);
-        await tx.execute(
-          `INSERT INTO finance_invoice_files (id, invoice_id, file_key, file_name, file_mime, file_size, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
-          [attId, id, key, prepared.filename, prepared.mime, file2.size]
-        );
-        await tx.execute(`UPDATE finance_invoices SET updated_at = datetime('now') WHERE id = ?`, [id]);
-        await audit.logInTransaction(tx, {
-          actorId: actor.staffId,
-          action: "finance.invoice.attachment.set",
-          resourceType: "finance_invoice",
-          resourceId: id,
-          changes: {
-            filename: { from: oldRows[0]?.file_name ?? null, to: prepared.filename },
-            sizeBytes: { from: null, to: file2.size },
-            replaced: { from: null, to: oldRows.length > 0 }
-          }
+      try {
+        await db.transaction(async (tx) => {
+          await tx.execute(`DELETE FROM finance_invoice_files WHERE invoice_id = ?`, [id]);
+          await tx.execute(
+            `INSERT INTO finance_invoice_files (id, invoice_id, file_key, file_name, file_mime, file_size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
+            [attId, id, key, prepared.filename, prepared.mime, file2.size]
+          );
+          await tx.execute(`UPDATE finance_invoices SET updated_at = datetime('now') WHERE id = ?`, [id]);
+          await audit.logInTransaction(tx, {
+            actorId: actor.staffId,
+            action: "finance.invoice.attachment.set",
+            resourceType: "finance_invoice",
+            resourceId: id,
+            changes: {
+              filename: { from: oldRows[0]?.file_name ?? null, to: prepared.filename },
+              sizeBytes: { from: null, to: file2.size },
+              replaced: { from: null, to: oldRows.length > 0 }
+            }
+          });
         });
-      });
+      } catch (err) {
+        await deleteStorageQuietly(key);
+        throw err;
+      }
       for (const old of oldRows) {
         if (old.file_key !== key) await deleteStorageQuietly(old.file_key);
       }
@@ -72367,7 +72475,6 @@ function createFinanceService(deps) {
         [id]
       );
       if (!row) throw new NotFoundError("\u067E\u06CC\u0648\u0633\u062A \u0641\u0627\u06A9\u062A\u0648\u0631");
-      await deleteStorageQuietly(row.file_key);
       await db.transaction(async (tx) => {
         await tx.execute(`DELETE FROM finance_invoice_files WHERE id = ?`, [row.id]);
         await audit.logInTransaction(tx, {
@@ -72378,6 +72485,7 @@ function createFinanceService(deps) {
           changes: { filename: { from: row.file_name, to: null }, sizeBytes: { from: row.file_size, to: null } }
         });
       });
+      await deleteStorageQuietly(row.file_key);
       log.info("finance.invoice.attachment.deleted", { id, attachmentId: row.id });
       return rowToInvoice(await getInvoiceRow(id), null);
     },
@@ -72401,23 +72509,36 @@ function createFinanceService(deps) {
         where.push(`(d.donor_name LIKE ? ESCAPE '\\' OR d.note LIKE ? ESCAPE '\\')`);
         params.push(like, like);
       }
-      const rows = await db.query(
-        `SELECT d.id, d.donor_name, d.amount, d.donation_date, d.student_id, d.note, d.created_at, d.updated_at,
-                s.first_name AS student_first_name, s.last_name AS student_last_name
-           FROM finance_donations d
-           LEFT JOIN students s ON s.id = d.student_id
-          WHERE ${where.join(" AND ")}
-          ORDER BY d.donation_date DESC, d.created_at DESC, d.id DESC
-          LIMIT ${LIST_LIMIT}`,
-        params
-      );
-      return rows.map(rowToDonation);
+      const filter = where.join(" AND ");
+      const [rows, aggRow] = await Promise.all([
+        db.query(
+          `SELECT d.id, d.donor_name, d.amount, d.donation_date, d.student_id, d.note, d.created_at, d.updated_at,
+                  s.first_name AS student_first_name, s.last_name AS student_last_name
+             FROM finance_donations d
+             LEFT JOIN students s ON s.id = d.student_id
+            WHERE ${filter}
+            ORDER BY d.donation_date DESC, d.created_at DESC, d.id DESC
+            LIMIT ${LIST_LIMIT}`,
+          params
+        ),
+        db.queryOne(
+          `SELECT COALESCE(SUM(d.amount), 0) AS total, COUNT(*) AS cnt
+             FROM finance_donations d WHERE ${filter}`,
+          params
+        )
+      ]);
+      return {
+        items: rows.map(rowToDonation),
+        totalAmount: aggRow?.total ?? 0,
+        totalCount: aggRow?.cnt ?? 0
+      };
     },
     async createDonation(input2, actor) {
       assertManager(actor);
       assertNonEmpty(input2.donorName, "\u0646\u0627\u0645 \u0627\u0647\u062F\u0627\u06A9\u0646\u0646\u062F\u0647");
       assertAmount(input2.amount);
       assertYmd(input2.donationDate, "\u062A\u0627\u0631\u06CC\u062E \u06A9\u0645\u06A9");
+      await assertStudentRef(input2.studentId);
       const id = crypto.randomUUID();
       await db.transaction(async (tx) => {
         await tx.execute(
@@ -72453,13 +72574,15 @@ function createFinanceService(deps) {
       assertNonEmpty(next.donorName, "\u0646\u0627\u0645 \u0627\u0647\u062F\u0627\u06A9\u0646\u0646\u062F\u0647");
       assertAmount(next.amount);
       assertYmd(next.donationDate, "\u062A\u0627\u0631\u06CC\u062E \u06A9\u0645\u06A9");
-      await db.transaction(async (tx) => {
-        await tx.execute(
-          `UPDATE finance_donations SET donor_name = ?, amount = ?, donation_date = ?, student_id = ?, note = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-          [next.donorName, next.amount, next.donationDate, next.studentId, next.note, id]
-        );
-        await audit.logInTransaction(tx, {
+      await assertStudentRef(next.studentId);
+      await runGuardedUpdate({
+        id,
+        resource: "\u06A9\u0645\u06A9 \u0645\u0627\u0644\u06CC",
+        freshSql: `SELECT id FROM finance_donations WHERE id = ? AND deleted_at IS NULL`,
+        updateSql: `UPDATE finance_donations SET donor_name = ?, amount = ?, donation_date = ?, student_id = ?, note = ?, updated_at = datetime('now')
+           WHERE id = ? AND deleted_at IS NULL`,
+        updateParams: [next.donorName, next.amount, next.donationDate, next.studentId, next.note, id],
+        auditEntry: {
           actorId: actor.staffId,
           action: "finance.donation.update",
           resourceType: "finance_donation",
@@ -72469,7 +72592,8 @@ function createFinanceService(deps) {
             amount: { from: existing.amount, to: next.amount },
             donation_date: { from: existing.donation_date, to: next.donationDate }
           }
-        });
+        },
+        expectedUpdatedAt: input2.expectedUpdatedAt
       });
       log.info("finance.donation.updated", { id });
       return rowToDonation(await getDonationRow(id));
@@ -72530,7 +72654,8 @@ function fileHeaders3(filename, mimeType, inline) {
   return headers;
 }
 __name(fileHeaders3, "fileHeaders");
-var FinanceYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F");
+var FinanceYmdSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "\u062A\u0627\u0631\u06CC\u062E \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD \u0628\u0627\u0634\u062F").refine(isRealGregorianYmd, "\u062A\u0627\u0631\u06CC\u062E \u0645\u06CC\u0644\u0627\u062F\u06CC \u0645\u0639\u062A\u0628\u0631 \u0646\u06CC\u0633\u062A \u2014 \u0686\u0646\u06CC\u0646 \u0645\u0627\u0647 \u06CC\u0627 \u0631\u0648\u0632\u06CC \u0648\u062C\u0648\u062F \u0646\u062F\u0627\u0631\u062F");
+var ExpectedUpdatedAtSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/, "\u0645\u0642\u062F\u0627\u0631 updated_at \u0628\u0627\u06CC\u062F \u0628\u0647 \u0642\u0627\u0644\u0628 YYYY-MM-DD HH:MM:SS \u0628\u0627\u0634\u062F");
 var FinanceAmountSchema = external_exports.number({ error: /* @__PURE__ */ __name((iss) => iss.input === void 0 ? "\u0645\u0628\u0644\u063A \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A" : "\u0645\u0628\u0644\u063A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0628\u0627\u0634\u062F", "error") }).int("\u0645\u0628\u0644\u063A \u0628\u0627\u06CC\u062F \u0639\u062F\u062F \u0635\u062D\u06CC\u062D \u0628\u0627\u0634\u062F").positive("\u0645\u0628\u0644\u063A \u0628\u0627\u06CC\u062F \u0628\u0632\u0631\u06AF\u200C\u062A\u0631 \u0627\u0632 \u0635\u0641\u0631 \u0628\u0627\u0634\u062F");
 var ShortText = /* @__PURE__ */ __name((label) => external_exports.string().trim().min(1, `${label} \u0627\u0644\u0632\u0627\u0645\u06CC \u0627\u0633\u062A`).max(200, `${label} \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F2\u06F0\u06F0 \u0646\u0648\u06CC\u0633\u0647 \u0627\u0633\u062A`), "ShortText");
 var BudgetCreateSchema = external_exports.object({
@@ -72545,7 +72670,8 @@ var BudgetUpdateSchema = external_exports.object({
   amount: FinanceAmountSchema.optional(),
   period_from: FinanceYmdSchema.nullable().optional(),
   period_to: FinanceYmdSchema.nullable().optional(),
-  notes: external_exports.string().max(2e3).optional()
+  notes: external_exports.string().max(2e3).optional(),
+  updated_at: ExpectedUpdatedAtSchema.optional()
 });
 var InvoiceCreateSchema = external_exports.object({
   title: ShortText("\u0639\u0646\u0648\u0627\u0646 \u0641\u0627\u06A9\u062A\u0648\u0631"),
@@ -72559,7 +72685,8 @@ var InvoiceUpdateSchema = external_exports.object({
   amount: FinanceAmountSchema.optional(),
   invoice_date: FinanceYmdSchema.optional(),
   category: external_exports.string().trim().max(120).optional(),
-  description: external_exports.string().max(2e3).optional()
+  description: external_exports.string().max(2e3).optional(),
+  updated_at: ExpectedUpdatedAtSchema.optional()
 });
 var DonationCreateSchema = external_exports.object({
   donor_name: ShortText("\u0646\u0627\u0645 \u0627\u0647\u062F\u0627\u06A9\u0646\u0646\u062F\u0647"),
@@ -72573,12 +72700,13 @@ var DonationUpdateSchema = external_exports.object({
   amount: FinanceAmountSchema.optional(),
   donation_date: FinanceYmdSchema.optional(),
   student_id: UuidSchema.nullish(),
-  note: external_exports.string().max(2e3).optional()
+  note: external_exports.string().max(2e3).optional(),
+  updated_at: ExpectedUpdatedAtSchema.optional()
 });
 var YMD_RE3 = /^\d{4}-\d{2}-\d{2}$/;
 function optYmd2(raw2) {
   if (!raw2) return void 0;
-  if (!YMD_RE3.test(raw2)) throw new ValidationError("\u0628\u0627\u0632\u0647 \u062A\u0627\u0631\u06CC\u062E \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
+  if (!YMD_RE3.test(raw2) || !isRealGregorianYmd(raw2)) throw new ValidationError("\u0628\u0627\u0632\u0647 \u062A\u0627\u0631\u06CC\u062E \u0646\u0627\u0645\u0639\u062A\u0628\u0631 \u0627\u0633\u062A");
   return raw2;
 }
 __name(optYmd2, "optYmd");
@@ -72619,7 +72747,8 @@ function registerFinanceRoutes(app, service) {
         amount: body.amount,
         periodFrom: body.period_from,
         periodTo: body.period_to,
-        notes: body.notes
+        notes: body.notes,
+        expectedUpdatedAt: body.updated_at
       },
       actor
     );
@@ -72633,12 +72762,15 @@ function registerFinanceRoutes(app, service) {
   });
   app.get("/api/finance/invoices", manager, async (c) => {
     const q = c.req.query();
-    const items = await service.listInvoices({
+    const result = await service.listInvoices({
       from: optYmd2(q.from),
       to: optYmd2(q.to),
       q: q.q || void 0
     });
-    return c.json({ data: items }, 200);
+    return c.json(
+      { data: result.items, meta: { totalAmount: result.totalAmount, totalCount: result.totalCount } },
+      200
+    );
   });
   app.post("/api/finance/invoices", manager, async (c) => {
     const actor = getAuthContext(c);
@@ -72666,7 +72798,8 @@ function registerFinanceRoutes(app, service) {
         amount: body.amount,
         invoiceDate: body.invoice_date,
         category: body.category,
-        description: body.description
+        description: body.description,
+        expectedUpdatedAt: body.updated_at
       },
       actor
     );
@@ -72717,13 +72850,16 @@ function registerFinanceRoutes(app, service) {
   });
   app.get("/api/finance/donations", manager, async (c) => {
     const q = c.req.query();
-    const items = await service.listDonations({
+    const result = await service.listDonations({
       from: optYmd2(q.from),
       to: optYmd2(q.to),
       q: q.q || void 0,
       studentId: q.student_id ? UuidSchema.parse(q.student_id) : void 0
     });
-    return c.json({ data: items }, 200);
+    return c.json(
+      { data: result.items, meta: { totalAmount: result.totalAmount, totalCount: result.totalCount } },
+      200
+    );
   });
   app.post("/api/finance/donations", manager, async (c) => {
     const actor = getAuthContext(c);
@@ -72751,7 +72887,8 @@ function registerFinanceRoutes(app, service) {
         amount: body.amount,
         donationDate: body.donation_date,
         studentId: body.student_id,
-        note: body.note
+        note: body.note,
+        expectedUpdatedAt: body.updated_at
       },
       actor
     );
@@ -83792,10 +83929,15 @@ async function ingestInboxItem(db, item, log) {
     await projectIfAnnouncement(db, item, log);
     return "duplicate";
   }
-  await db.query(
-    "UPDATE node_sync_inbox SET updated_at = ?, payload = ?, received_at = datetime('now') WHERE domain = ? AND id = ?",
-    [item.updated_at, payloadJson, item.domain, item.id]
+  const res = await db.execute(
+    "UPDATE node_sync_inbox SET updated_at = ?, payload = ?, received_at = datetime('now') WHERE domain = ? AND id = ? AND updated_at <= ?",
+    [item.updated_at, payloadJson, item.domain, item.id, item.updated_at]
   );
+  const changed = typeof res?.meta?.changes === "number" ? Number(res.meta.changes) : 0;
+  if (changed === 0) {
+    log?.warn("internal_sync.stale_ingest_ignored", { domain: item.domain, id: item.id, updated_at: item.updated_at });
+    return "duplicate";
+  }
   await projectIfAnnouncement(db, item, log);
   return "updated";
 }
