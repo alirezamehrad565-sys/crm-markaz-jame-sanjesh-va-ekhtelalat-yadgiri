@@ -38,7 +38,7 @@
   var MIN_TARGETS = 3;
   var PASS_ACC = 0.8;
 
-  var LEVEL_NAME = { 1: 'یک‌پشتی', 2: 'دوپشتی' };
+  var LEVEL_NAME = { 1: 'یک‌پشتی', 2: 'دوپشتی', 3: 'سه‌پشتی' };
 
   var LEVELS = [
     { n: 1, trials: 12, stim: 500, isiMin: 2600, isiMax: 3200, title: 'آلبوم گرم می‌شود' },
@@ -46,7 +46,10 @@
     { n: 2, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'دو قدم عقب‌تر' },
     { n: 2, trials: 18, stim: 500, isiMin: 2200, isiMax: 2800, title: 'آلبوم بزرگ' },
     { n: 2, trials: 20, stim: 450, isiMin: 2000, isiMax: 2600, title: 'دو قدم تندتر' },
-    { n: 2, trials: 22, stim: 450, isiMin: 1800, isiMax: 2400, title: 'آلبوم قهرمان‌ها' }
+    { n: 2, trials: 22, stim: 450, isiMin: 1800, isiMax: 2400, title: 'آلبوم قهرمان‌ها' },
+    { n: 3, trials: 18, stim: 450, isiMin: 2000, isiMax: 2600, title: 'سه قدم عقب‌تر' },
+    { n: 3, trials: 20, stim: 450, isiMin: 1800, isiMax: 2400, title: 'سه قدم تندتر' },
+    { n: 3, trials: 22, stim: 400, isiMin: 1600, isiMax: 2200, title: 'آلبوم اسطوره‌ها' }
   ];
 
   var SOFT_LEVEL = { n: 1, trials: 16, stim: 500, isiMin: 2400, isiMax: 3000, title: 'پله آرام' };

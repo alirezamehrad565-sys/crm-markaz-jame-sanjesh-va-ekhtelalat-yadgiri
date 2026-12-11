@@ -190,6 +190,20 @@ body {
   background: radial-gradient(circle at 50% 100%, #FDEBCB 0%, #F8DFB0 52%, #F2D293 100%);
 }
 
+/* موج ۱.۲۸.۱۳ — صحنه‌های سه پلهٔ سقف نردبان نه‌مرحله‌ای؛ الگوی شب/روز پابرجاست:
+   ۷ شب دوردست، ۸ روز شفق، ۹ شب صاعقه */
+.stage.scene--7 {
+  background: radial-gradient(circle at 50% 12%, #26324F 0%, #303D62 48%, #4A5780 100%);
+}
+
+.stage.scene--8 {
+  background: radial-gradient(circle at 50% 88%, #FDF0E0 0%, #F6E3C8 58%, #EDD6B4 100%);
+}
+
+.stage.scene--9 {
+  background: radial-gradient(circle at 50% 16%, #1F2842 0%, #273252 50%, #38466E 100%);
+}
+
 .note {
   margin: 0;
   min-height: 1.7em;
@@ -338,6 +352,15 @@ html[data-sd-theme="dark"] .stage.scene--3 {
 }
 html[data-sd-theme="dark"] .stage.scene--6 {
   background: radial-gradient(circle at 50% 100%, #3a331f 0%, #332d1c 52%, #2b2718 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--7 {
+  background: radial-gradient(circle at 50% 12%, #232c42 0%, #2a3450 48%, #3b4664 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--8 {
+  background: radial-gradient(circle at 50% 88%, #38301f 0%, #312a1c 58%, #2a2418 100%);
+}
+html[data-sd-theme="dark"] .stage.scene--9 {
+  background: radial-gradient(circle at 50% 16%, #1d2438 0%, #232d47 50%, #303c5e 100%);
 }
 
 .big-button:focus-visible {

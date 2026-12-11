@@ -23,7 +23,8 @@
   var WRONG_TAPS_MAX = 300;
   var ERROR_BLINK_MS = 340;
 
-  /* چیدمان سه حلقه — واقعیت مکانیکی منبع؛ پین‌شده در آزمون معیار */
+  /* چیدمان سه حلقه — واقعیت مکانیکی منبع؛ پین‌شده در آزمون معیار.
+     موج ۱.۲۸.۱۳: این همان مرحلهٔ ۴ نردبان شش‌مرحله‌ای تازه است. */
   var RING_LAYOUT = [
     { innerRadius: 7, outerRadius: 19, count: 6 },
     { innerRadius: 20, outerRadius: 34, count: 12 },
@@ -36,6 +37,56 @@
     { duration: 26, turn: -1, delay: -12 },
     { duration: 33, turn: 1, delay: -21 }
   ];
+
+  /* نردبان شش‌مرحله‌ای (موج ۱.۲۸.۱۳) — از تک‌حلقهٔ آهستهٔ ۱۲ عددی تا سقف ۴۸ عددی؛
+     پین سنی هر پله و گشایش با دقت ۸۵٪؛ مکانیک همان چرخش و ترتیب است، فقط پله‌ها بیشترند */
+  var LEVELS = [
+    {
+      title: "حلقهٔ تنها", total: 12, minAge: 4,
+      layout: [{ innerRadius: 7, outerRadius: 34, count: 12 }],
+      motion: [{ duration: 40, turn: 1, delay: 0 }]
+    },
+    {
+      title: "دو حلقهٔ آرام", total: 20, minAge: 5,
+      layout: [{ innerRadius: 7, outerRadius: 26, count: 8 }, { innerRadius: 27, outerRadius: 48, count: 12 }],
+      motion: [{ duration: 36, turn: 1, delay: 0 }, { duration: 44, turn: -1, delay: -10 }]
+    },
+    {
+      title: "دو حلقهٔ پرشمار", total: 30, minAge: 6,
+      layout: [{ innerRadius: 7, outerRadius: 26, count: 10 }, { innerRadius: 27, outerRadius: 48, count: 20 }],
+      motion: [{ duration: 30, turn: 1, delay: -6 }, { duration: 38, turn: -1, delay: -12 }]
+    },
+    {
+      title: "سه حلقهٔ استاندارد", total: 42, minAge: 7,
+      layout: RING_LAYOUT,
+      motion: RING_MOTION
+    },
+    {
+      title: "سه حلقهٔ تند", total: 42, minAge: 8,
+      layout: RING_LAYOUT,
+      motion: [{ duration: 15, turn: 1, delay: -3 }, { duration: 20, turn: -1, delay: -9 }, { duration: 25, turn: 1, delay: -16 }]
+    },
+    {
+      title: "چهل‌وهشت", total: 48, minAge: 10,
+      layout: [{ innerRadius: 7, outerRadius: 19, count: 8 }, { innerRadius: 20, outerRadius: 34, count: 14 }, { innerRadius: 35, outerRadius: 48, count: 26 }],
+      motion: [{ duration: 12, turn: 1, delay: -2 }, { duration: 16, turn: -1, delay: -7 }, { duration: 20, turn: 1, delay: -13 }]
+    }
+  ];
+  var UNLOCK_ACCURACY = 85;
+  var LEVEL_KEY = "rotating-schulte-fa-level";
+
+  /* پیکربندی فعال نشست — پیش‌فرض همان پین‌شدهٔ آزمون معیار (مرحلهٔ ۴) */
+  var ACTIVE_TOTAL = TOTAL_NUMBERS;
+  var ACTIVE_LAYOUT = RING_LAYOUT;
+  var ACTIVE_MOTION = RING_MOTION;
+
+  function setLevelConfig(levelIndex) {
+    var level = LEVELS[Math.min(LEVELS.length, Math.max(1, levelIndex)) - 1];
+    ACTIVE_TOTAL = level.total;
+    ACTIVE_LAYOUT = level.layout;
+    ACTIVE_MOTION = level.motion;
+    return level;
+  }
 
   function polar(centerX, centerY, radius, angleDeg) {
     var rad = (angleDeg * Math.PI) / 180;
@@ -69,7 +120,7 @@
 
   function sequentialNumbers() {
     var out = [];
-    for (var i = 1; i <= TOTAL_NUMBERS; i++) {
+    for (var i = 1; i <= ACTIVE_TOTAL; i++) {
       out.push(i);
     }
     return out;
@@ -119,6 +170,9 @@
 
   function buildPayload(input) {
     var data = input || {};
+    var level = typeof data.levelIndex === "number" && isFinite(data.levelIndex)
+      ? Math.min(LEVELS.length, Math.max(1, Math.round(data.levelIndex)))
+      : 1;
     var wrong = clampWrongTaps(data.wrongTaps);
     var detailIn = Array.isArray(data.detail) ? data.detail : [];
     var detail = [];
@@ -128,12 +182,15 @@
       var err = typeof d.err === "number" && isFinite(d.err) ? Math.max(0, Math.min(20, Math.round(d.err))) : 0;
       detail.push({ rt: rt, err: err });
     }
+    var totalForScore = typeof data.totalNumbers === "number" && isFinite(data.totalNumbers)
+      ? Math.max(1, Math.round(data.totalNumbers))
+      : TOTAL_NUMBERS;
     return {
       schema_version: 1,
       game_slug: "rotating-schulte-fa",
-      level_index: 1,
+      level_index: level,
       end_state: "completed",
-      score_raw: accuracyOf(TOTAL_NUMBERS, wrong),
+      score_raw: accuracyOf(totalForScore, wrong),
       age_years: normalizeAge(data.ageYears),
       metrics: {
         rs_wrong_taps: wrong,
@@ -144,11 +201,11 @@
   }
 
   function createBoard(numbers) {
-    var nums = numbers && numbers.length === TOTAL_NUMBERS ? numbers.slice() : sequentialNumbers();
+    var nums = numbers && numbers.length === ACTIVE_TOTAL ? numbers.slice() : sequentialNumbers();
     var sectors = [];
     var cursor = 0;
-    for (var r = 0; r < RING_LAYOUT.length; r++) {
-      var ring = RING_LAYOUT[r];
+    for (var r = 0; r < ACTIVE_LAYOUT.length; r++) {
+      var ring = ACTIVE_LAYOUT[r];
       var step = 360 / ring.count;
       var gap = Math.min(MAX_GAP_DEG, step * 0.12) / 2;
       for (var i = 0; i < ring.count; i++) {
@@ -162,7 +219,7 @@
           endAngle: end,
           midAngle: (start + end) / 2,
           labelRadius: (ring.innerRadius + ring.outerRadius) / 2,
-          fontSize: r === RING_LAYOUT.length - 1 ? FONT_SMALL : FONT_LARGE
+          fontSize: r === ACTIVE_LAYOUT.length - 1 ? FONT_SMALL : FONT_LARGE
         });
         cursor++;
       }
@@ -174,6 +231,9 @@
     RING_LAYOUT: RING_LAYOUT,
     RING_MOTION: RING_MOTION,
     TOTAL_NUMBERS: TOTAL_NUMBERS,
+    LEVELS: LEVELS,
+    UNLOCK_ACCURACY: UNLOCK_ACCURACY,
+    setLevelConfig: setLevelConfig,
     createBoard: createBoard,
     polar: polar,
     sectorPath: sectorPath,
@@ -231,6 +291,39 @@
     CHILD_AGE = readStoredAge();
   }
 
+  /* حافظهٔ نردبان + پین سنی — الگوی جدول شولته */
+  function readProgress() {
+    try {
+      var value = parseInt(window.localStorage.getItem(LEVEL_KEY) || "1", 10);
+      return value >= 1 && value <= LEVELS.length ? value : 1;
+    } catch (e) {
+      return 1;
+    }
+  }
+
+  function saveProgress(levelNum) {
+    try {
+      window.localStorage.setItem(LEVEL_KEY, String(levelNum));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function ageCap() {
+    if (CHILD_AGE === null) { return LEVELS.length; }
+    var cap = 1;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return cap;
+  }
+
+  function playLevelNum() {
+    return Math.min(readProgress(), ageCap());
+  }
+
+  function level() { return LEVELS[levelIndex]; }
+
   var els = {
     nextBadge: document.getElementById("rs-next"),
     mistakesBadge: document.getElementById("rs-mistakes"),
@@ -239,11 +332,17 @@
     svg: document.getElementById("rs-board"),
     openScreen: document.getElementById("rs-open"),
     startBtn: document.getElementById("rs-start"),
+    openKicker: document.getElementById("rs-open-kicker"),
+    openHint: document.getElementById("rs-open-hint"),
+    map: document.getElementById("rs-map"),
     finishScreen: document.getElementById("rs-finish"),
     finishMsg: document.getElementById("rs-finish-msg"),
     finishLine: document.getElementById("rs-finish-line"),
+    finishUnlock: document.getElementById("rs-finish-unlock"),
     againBtn: document.getElementById("rs-again")
   };
+
+  var levelIndex = 0;
 
   var session = {
     expected: 1,
@@ -284,7 +383,7 @@
   }
 
   function createCellPath(sector) {
-    var ring = RING_LAYOUT[sector.ring];
+    var ring = ACTIVE_LAYOUT[sector.ring];
     var path = document.createElementNS(SVG_NS, "path");
     path.setAttribute("class", "rs-cell");
     path.setAttribute("d", sectorPath(
@@ -339,10 +438,10 @@
     session.sectorByNumber = {};
     session.ringEls = [];
     addDecorations(els.svg);
-    for (var r = 0; r < RING_LAYOUT.length; r++) {
+    for (var r = 0; r < ACTIVE_LAYOUT.length; r++) {
       var ring = document.createElementNS(SVG_NS, "g");
       ring.setAttribute("class", "rs-ring rs-ring--" + r);
-      applyRingMotion(ring, RING_MOTION[r]);
+      applyRingMotion(ring, ACTIVE_MOTION[r]);
       els.svg.appendChild(ring);
       session.ringEls.push(ring);
     }
@@ -386,7 +485,7 @@
     markFound(number);
     session.expected += 1;
     updateHud();
-    if (session.expected > TOTAL_NUMBERS) {
+    if (session.expected > ACTIVE_TOTAL) {
       completeRound();
     }
   }
@@ -424,8 +523,8 @@
   }
 
   function updateHud() {
-    var next = Math.min(session.expected, TOTAL_NUMBERS);
-    els.nextBadge.textContent = "عدد بعدی: " + faNum(next) + " از " + faNum(TOTAL_NUMBERS);
+    var next = Math.min(session.expected, ACTIVE_TOTAL);
+    els.nextBadge.textContent = "عدد بعدی: " + faNum(next) + " از " + faNum(ACTIVE_TOTAL);
     els.mistakesBadge.textContent = "خطاها: " + faNum(session.mistakes);
   }
 
@@ -455,6 +554,7 @@
     session.detail = [];
     els.openScreen.hidden = true;
     els.finishScreen.hidden = true;
+    setLevelConfig(levelIndex + 1);
     buildBoard();
     updateHud();
     setPlaying(true);
@@ -463,12 +563,30 @@
 
   function completeRound() {
     setPlaying(false);
-    els.finishMsg.textContent = "تمام شد؛ همه " + faNum(TOTAL_NUMBERS) +
+    var accuracy = accuracyOf(ACTIVE_TOTAL, session.mistakes);
+    var unlockedBefore = readProgress();
+    var passed = accuracy >= UNLOCK_ACCURACY;
+    if (passed && levelIndex + 1 === unlockedBefore && unlockedBefore < LEVELS.length) {
+      saveProgress(unlockedBefore + 1);
+    }
+    els.finishMsg.textContent = "تمام شد؛ همه " + faNum(ACTIVE_TOTAL) +
       " عدد را پیدا کردی و کاری که کردی خوب بود.";
     els.finishLine.textContent = "خطاها: " + faNum(session.mistakes);
+    var unlockedNow = readProgress();
+    if (unlockedNow > unlockedBefore && unlockedNow <= ageCap()) {
+      els.finishUnlock.textContent = "مرحلهٔ بعد باز شد: " + LEVELS[unlockedNow - 1].title;
+      els.finishUnlock.hidden = false;
+    } else if (levelIndex + 1 < LEVELS.length && !passed) {
+      els.finishUnlock.textContent = "برای باز شدن مرحلهٔ بعد، خطاها را کمتر کن";
+      els.finishUnlock.hidden = false;
+    } else {
+      els.finishUnlock.hidden = true;
+    }
     els.finishScreen.hidden = false;
     window.ArcadeBridge && window.ArcadeBridge.report(RotatingSchulteCore.buildPayload({
       wrongTaps: session.mistakes,
+      totalNumbers: ACTIVE_TOTAL,
+      levelIndex: levelIndex + 1,
       detail: session.detail,
       ageYears: CHILD_AGE
     }));
@@ -480,8 +598,59 @@
     document.body.classList.add("is-idle");
     els.finishScreen.hidden = true;
     els.openScreen.hidden = false;
+    refreshOpen();
   }
 
+  /* نقشهٔ نردبان و متن آغاز — الگوی جدول شولته */
+  function makeMapNode() {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderMap() {
+    if (!els.map) { return; }
+    while (els.map.firstChild) { els.map.removeChild(els.map.firstChild); }
+    var playLevel = playLevelNum();
+    var doneCount = readProgress() - 1;
+    for (var i = 1; i <= LEVELS.length; i++) {
+      if (i > 1) {
+        var trail = document.createElement("span");
+        trail.className = "play-map__trail";
+        els.map.appendChild(trail);
+      }
+      var node = document.createElement("span");
+      node.className = "play-map__node";
+      if (i <= doneCount) {
+        node.classList.add("play-map__node--done");
+      } else if (i === playLevel) {
+        node.classList.add("play-map__node--cur");
+      } else {
+        node.classList.add("play-map__node--lock");
+      }
+      node.appendChild(makeMapNode());
+      els.map.appendChild(node);
+    }
+  }
+
+  function refreshOpen() {
+    levelIndex = playLevelNum() - 1;
+    setLevelConfig(levelIndex + 1);
+    if (els.openKicker) {
+      els.openKicker.textContent = "مرحلهٔ امروز: " + level().title + " (" + faNum(level().total) + " عدد)";
+    }
+    if (els.openHint) {
+      els.openHint.textContent = faNum(level().total) + " عدد روی " + faNum(level().layout.length) + " حلقهٔ چرخان داری؛ از ۱ شروع کن و هر بار عدد بعدی را پیدا کن. حلقه‌ها می‌چرخند ولی عددها راست می‌مانند؛ عجله نکن، مهم کم کردن خطاهاست.";
+    }
+    renderMap();
+  }
+
+  refreshOpen();
   buildBoard();
   updateHud();
 

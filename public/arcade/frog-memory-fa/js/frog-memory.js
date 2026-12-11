@@ -33,12 +33,14 @@
     { id: 9, px: 80, py: 68 }
   ];
 
-  var MAX_LEVEL = 9;
+  /* موج ۱.۲۸.۱۳ — سقف نردبان ۹ به ۱۲: پرش تا ۱۲ (سقف jumpCount از ۹ به ۱۲ کشیده شد)
+     و کف تأخیر ۵۰۰ms؛ پدها سقف ۱۰ می‌مانند (همهٔ برکهٔ منبع)؛ مکانیک بی‌تغییر */
+  var MAX_LEVEL = 12;
 
   function levelParams(level) {
     return {
       padCount: Math.min(4 + Math.floor((level - 1) / 2), 10),
-      jumpCount: Math.min(1 + level, 9),
+      jumpCount: Math.min(1 + level, 12),
       jumpDelay: Math.max(Math.round(1200 * Math.pow(0.94, level - 1)), 500)
     };
   }

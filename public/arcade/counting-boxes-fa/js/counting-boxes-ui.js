@@ -25,7 +25,7 @@ import('./three.module.min.js').then(function (THREE) {
   var faNum = core.faNum;
 
   var GRID = core.GRID;                 /* ۵ — GAME_CONFIG.gridSize منبع */
-  var LEVELS_TOTAL = core.LEVELS_TOTAL; /* ۶ */
+  var LEVELS_TOTAL = core.LEVELS_TOTAL; /* ۹ — موج ۱.۲۸.۱۳ نردبان نه‌مرحله‌ای */
   var FLY_IN_MS = core.FLY_IN_MS;       /* ۳۰۰۰ — کنترلر flyIn منبع */
 
   /* موج ۱۷۲ (F-A7) — گارد کاهش‌جنبش؛ الگوی جفت‌یابی موج ۱۷۰ */

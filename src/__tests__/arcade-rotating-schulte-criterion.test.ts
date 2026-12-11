@@ -242,7 +242,8 @@ describe('فرمان کارفرما — بی‌تایمر، صفحه روشن ه
     expect(rsHtml).toContain('<meta name="theme-color" content="#f4f5fb">');
     expect(rsHtml).not.toContain('data-sd-theme');
     expect(rsHtml).toContain('id="rs-next" aria-live="polite"');
-    expect(rsHtml).toContain('عدد بعدی: ۱ از ۴۲');
+    /* موج ۱.۲۸.۱۳ — نشانگر بعدی بدون سقف ثابت؛ HUD از پیکربندی مرحله می‌آید */
+    expect(rsHtml).toContain('عدد بعدی: ۱');
     expect(rsHtml).toContain('id="rs-mistakes"');
     expect(rsHtml).toContain('خطاها');
     expect(rsHtml).toContain('>از نو</button>');

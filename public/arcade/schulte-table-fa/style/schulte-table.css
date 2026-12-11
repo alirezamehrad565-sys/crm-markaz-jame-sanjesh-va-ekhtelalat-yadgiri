@@ -170,6 +170,24 @@ html:root body {
   outline-offset: 2px;
 }
 
+/* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای: خانه‌های جدول‌های بزرگ‌تر فونت/گردی جمع‌وجورتر
+   تا ۶×۶ و ۷×۷ هم در موبایل لمس‌پذیر و خوانا بمانند */
+.st-board[data-size="3"] .st-cell,
+.st-board[data-size="4"] .st-cell {
+  font-size: 26px;
+  border-radius: 14px;
+}
+
+.st-board[data-size="6"] .st-cell {
+  font-size: 19px;
+  border-radius: 10px;
+}
+
+.st-board[data-size="7"] .st-cell {
+  font-size: 17px;
+  border-radius: 9px;
+}
+
 /* درست: فلاش سبزِ ~۳۰٪ (عین bg-success/30 اصل) با گذار ۱۵۰ms، سپس نشانه‌گذاری ملایم و ماندگار */
 .st-cell.hit {
   background: #22c55e4d;

@@ -213,19 +213,23 @@ describe('قطار افکار: مسیرگردان — هسته خالص (پور�
     expect(core.buildKindQueue('GOLD').slice(0, 12)).toEqual([1, 7, 2, 4, 1, 2, 1, 4, 7, 5, 4, 3]);
   });
 
-  test('زمان‌بندی عین منبع: تیک ۳۰÷دشواری، تأخیر تولید ۱۰۰۰۰÷دشواری و تقویم تیک مستقل از دشواری', () => {
-    /* عین setDifficulty.js: speed = ۳۰ ÷ دشواری */
+  test('موج ۱.۲۸.۱۳ — زمان‌بندی عین منبع: تیک ۳۰÷دشواری، تأخیر تولید ۱۰۰۰۰÷دشواری و تقویم تیک مستقل از دشواری؛ سقف دشواری ۵', () => {
+    /* عین setDifficulty.js: speed = ۳۰ ÷ دشواری؛ موج ۱.۲۸.۱۳ دشواری ۴ و ۵ تازه‌اند */
     expect(core.tickMsFor(1)).toBe(30);
     expect(core.tickMsFor(2)).toBe(15);
     expect(core.tickMsFor(3)).toBe(10);
+    expect(core.tickMsFor(4)).toBe(7.5);
+    expect(core.tickMsFor(5)).toBe(6);
     expect(core.clampDifficulty(0)).toBe(1);
-    expect(core.clampDifficulty(9)).toBe(3);
+    expect(core.clampDifficulty(9)).toBe(5);
     /* عین GameInitializer.js: «(۱۰۰۰۰ ÷ (۳۰ ÷ speed)) × j» = (۱۰۰۰۰ ÷ دشواری) × j میلی‌ثانیه */
     expect(core.spawnDelayMs(1, 0)).toBe(0);
     expect(core.spawnDelayMs(1, 1)).toBe(10000);
     expect(core.spawnDelayMs(1, 2)).toBe(20000);
     expect(core.spawnDelayMs(2, 1)).toBe(5000);
     expect(core.spawnDelayMs(3, 1)).toBeCloseTo(3333.333, 2);
+    expect(core.spawnDelayMs(4, 1)).toBe(2500);
+    expect(core.spawnDelayMs(5, 1)).toBe(2000);
     /* بر حسب تیک دشواری حذف می‌شود: ۳۳۳٫۳۳ × j — همه سرعت‌ها یک تقویم دارند */
     expect([0, 1, 2, 3, 4].map(core.spawnTickOf)).toEqual([0, 333, 667, 1000, 1333]);
   });

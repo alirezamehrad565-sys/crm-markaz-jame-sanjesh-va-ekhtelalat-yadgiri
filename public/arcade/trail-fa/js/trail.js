@@ -21,6 +21,10 @@
   var EDGE_PAD_EXTRA = 22;
   var MAX_ATTEMPTS = 1000;
   var PAUSE_LONG_MS = 4000;
+  /* موج ۱.۲۸.۱۳ — پلهٔ فشردهٔ نقشه‌های ۲۵ و ۳۰ گام؛ کوچک‌تر از متراکم تا نقشهٔ قهرمان
+     بدون همپوشانی در موبایل جا شود (fallback ضدهمپوشانی generatePositions پابرجاست) */
+  var DOT_SIZE_COMPACT = 48;
+  var MIN_SEPARATION_COMPACT = 54;
 
   /* موج ۱.۲۷.۱۷۱ — ثابت‌های فشرده قاب کوتاه (ارتفاع بورد < ۴۸۰px): رفع ممیزی
      هندسه قاب کوتاه؛ رفعِ CSS-محض سطوح متراکم را به همپوشانی نقطه‌ها می‌کشید
@@ -30,6 +34,8 @@
   var DOT_SIZE_DENSE_SHORT = 44;
   var MIN_SEPARATION_SHORT = 64;
   var MIN_SEPARATION_DENSE_SHORT = 46;
+  var DOT_SIZE_COMPACT_SHORT = 40;
+  var MIN_SEPARATION_COMPACT_SHORT = 44;
   var EDGE_PAD_SHORT = 12;
   var SHORT_FRAME_MAX = 480;
 
@@ -68,8 +74,12 @@
       for (i = 1; i <= 8; i++) labels.push(faNum(i));
     } else if (kind === "digits10") {
       for (i = 1; i <= 10; i++) labels.push(faNum(i));
+    } else if (kind === "digits12") {
+      for (i = 1; i <= 12; i++) labels.push(faNum(i));
     } else if (kind === "mixed8") {
       labels = ["۱", "الف", "۲", "ب", "۳", "ج", "۴", "د"];
+    } else if (kind === "mixed12") {
+      labels = ["۱", "الف", "۲", "ب", "۳", "ج", "۴", "د", "۵", "ه", "۶", "و"];
     } else if (kind === "mixed15") {
       labels = ["۱", "الف", "۲", "ب", "۳", "ج", "۴", "د", "۵", "ه", "۶", "و", "۷", "ز", "۸"];
     } else if (kind === "mixed20") {
@@ -78,16 +88,34 @@
         labels.push(faNum(i));
         labels.push(letters[i - 1]);
       }
+    } else if (kind === "mixed25") {
+      var letters25 = ["الف", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ی", "ک", "ل", "م"];
+      for (i = 1; i <= 12; i++) {
+        labels.push(faNum(i));
+        labels.push(letters25[i - 1]);
+      }
+    } else if (kind === "mixed30") {
+      var letters30 = ["الف", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ی", "ک", "ل", "م", "ن", "س"];
+      for (i = 1; i <= 15; i++) {
+        labels.push(faNum(i));
+        labels.push(letters30[i - 1]);
+      }
     }
     return labels;
   }
 
+  /* نردبان نه‌مرحله‌ای (موج ۱.۲۸.۱۳) — جهش میان‌پلهٔ digits12/mixed12 پر شد؛
+     سقف قهرمان mixed25 و mixed30 با پلهٔ فشرده؛ مکانیک لمس ترتیبی بی‌تایمر بی‌تغییر */
   var LEVELS = [
     { title: "نخستین مسیر", kind: "digits8", hint: "ارقام را به ترتیب از ۱ تا ۸ لمس کن.", dense: false },
     { title: "مسیر دوصدا", kind: "mixed8", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، ۳، ج، ۴، د.", dense: false },
     { title: "مسیر بلند", kind: "digits10", hint: "ارقام را به ترتیب از ۱ تا ۱۰ لمس کن.", dense: false },
+    { title: "مسیر بلندتر", kind: "digits12", hint: "ارقام را به ترتیب از ۱ تا ۱۲ لمس کن.", dense: false },
+    { title: "دوصدای بلند", kind: "mixed12", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «و».", dense: true },
     { title: "مسیر پرپیچ", kind: "mixed15", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «۸».", dense: true },
-    { title: "نقشه قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true }
+    { title: "نقشه قهرمان", kind: "mixed20", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «ی».", dense: true },
+    { title: "نقشه استادان", kind: "mixed25", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «م».", dense: true, compact: true },
+    { title: "نقشه اسطوره‌ها", kind: "mixed30", hint: "یک‌درمیان رقم و حرف را لمس کن: ۱، الف، ۲، ب، … تا «س».", dense: true, compact: true }
   ];
 
   /* موج ۱.۲۷.۱۷۱ — پرچم اعتبار رکورد: passed دیگر بی‌اطلاع نیست (عین یافت موج ۱۷۰
@@ -513,12 +541,14 @@
        تا چیدمان در لنداسکیپ ۳۷۵×۳۹۰ بدون همپوشانی جا شود (جدول ممیزی F2-④). */
     var shortFrame = height > 0 && height < SHORT_FRAME_MAX;
     session.edgePad = shortFrame ? EDGE_PAD_SHORT : EDGE_PAD_EXTRA;
+    /* موج ۱.۲۸.۱۳ — پلهٔ فشرده برای نقشه‌های ۲۵/۳۰ گام */
+    var compact = level.compact === true;
     var minSep = shortFrame ?
-      (level.dense ? MIN_SEPARATION_DENSE_SHORT : MIN_SEPARATION_SHORT) :
-      (level.dense ? MIN_SEPARATION_DENSE : MIN_SEPARATION);
+      (compact ? MIN_SEPARATION_COMPACT_SHORT : (level.dense ? MIN_SEPARATION_DENSE_SHORT : MIN_SEPARATION_SHORT)) :
+      (compact ? MIN_SEPARATION_COMPACT : (level.dense ? MIN_SEPARATION_DENSE : MIN_SEPARATION));
     session.dotSize = shortFrame ?
-      (level.dense ? DOT_SIZE_DENSE_SHORT : DOT_SIZE_SHORT) :
-      (level.dense ? DOT_SIZE_DENSE : DOT_SIZE);
+      (compact ? DOT_SIZE_COMPACT_SHORT : (level.dense ? DOT_SIZE_DENSE_SHORT : DOT_SIZE_SHORT)) :
+      (compact ? DOT_SIZE_COMPACT : (level.dense ? DOT_SIZE_DENSE : DOT_SIZE));
     /* موج ۱.۲۷.۱۷۱ — ستاره ۳ در سطوح متراکم با آستانه مکث نرم‌تر: ۱۹ گذار
        متوالی زیر ۴ ثانیه برای ۶-۷ ساله تقریباً دست‌نیافتنی بود (ممیزی F7).
        پین‌های آزمون به مقدار عددی وابسته نیستند. */

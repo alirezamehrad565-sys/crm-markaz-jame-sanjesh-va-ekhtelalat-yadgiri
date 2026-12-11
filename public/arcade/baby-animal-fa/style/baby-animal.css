@@ -161,6 +161,9 @@
 
 .ba-board.cols-3 { grid-template-columns: repeat(3, 1fr); } /* grid-cols-3 */
 .ba-board.cols-4 { grid-template-columns: repeat(4, 1fr); } /* grid-cols-4 */
+/* موج ۱.۲۸.۱۳ — ستون‌های تازهٔ نردبان هفت‌مرحله‌ای */
+.ba-board.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.ba-board.cols-6 { grid-template-columns: repeat(6, 1fr); }
 .ba-board.ba-max-lg { max-width: 512px; }  /* max-w-lg */
 .ba-board.ba-max-2xl { max-width: 672px; } /* max-w-2xl */
 .ba-board.ba-max-sm { max-width: 384px; }  /* max-w-sm */

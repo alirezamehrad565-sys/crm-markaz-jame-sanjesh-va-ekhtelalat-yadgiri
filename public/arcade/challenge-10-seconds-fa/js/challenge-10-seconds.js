@@ -32,6 +32,24 @@
   var MODE_STANDARD = 1;
   var MODE_HIDDEN = 2;
 
+  /* نردبان شش‌مرحله‌ای (موج ۱.۲۸.۱۳) — هدف از ۵ ثانیهٔ آسان تا ۲۰ ثانیهٔ پنهان؛
+     سه پلهٔ نخست با نمایشگر، سه پلهٔ آخر در حالت پنهان عین منبع؛ مکانیک همان یک‌دکمه‌ای است */
+  var LEVELS = [
+    { title: "شمارش کوتاه", targetMs: 5000, hidden: false, minAge: 4 },
+    { title: "شمارش بلندتر", targetMs: 7000, hidden: false, minAge: 4 },
+    { title: "ده ثانیهٔ استاندارد", targetMs: 10000, hidden: false, minAge: 5 },
+    { title: "ده ثانیهٔ پنهان", targetMs: 10000, hidden: true, minAge: 6 },
+    { title: "پانزده ثانیهٔ پنهان", targetMs: 15000, hidden: true, minAge: 8 },
+    { title: "بیست ثانیهٔ پنهان", targetMs: 20000, hidden: true, minAge: 10 }
+  ];
+  var PASS_ERROR_MS = 100;
+  var LEVEL_KEY = "challenge-10-seconds-fa-level";
+
+  function targetOf(levelIndex) {
+    var level = LEVELS[Math.min(LEVELS.length, Math.max(1, levelIndex)) - 1];
+    return level.targetMs;
+  }
+
   function normalizeAge(value) {
     if (typeof value !== "number" || !isFinite(value) || !Number.isInteger(value)) {
       return null;
@@ -52,16 +70,20 @@
 
   function buildPayload(input) {
     var data = input || {};
+    var level = typeof data.levelIndex === "number" && isFinite(data.levelIndex)
+      ? Math.min(LEVELS.length, Math.max(1, Math.round(data.levelIndex)))
+      : 1;
     var resultMs = typeof data.resultMs === "number" && isFinite(data.resultMs)
       ? Math.round(data.resultMs)
       : 0;
     resultMs = Math.min(MAX_RESULT_MS, Math.max(0, resultMs));
     var mode = data.mode === MODE_HIDDEN ? MODE_HIDDEN : MODE_STANDARD;
-    var errorMs = Math.abs(resultMs - TARGET_MS);
+    var targetMs = targetOf(level);
+    var errorMs = Math.abs(resultMs - targetMs);
     return {
       schema_version: 1,
       game_slug: "challenge-10-seconds-fa",
-      level_index: 1,
+      level_index: level,
       end_state: "completed",
       score_raw: resultMs,
       age_years: normalizeAge(data.ageYears),
@@ -79,6 +101,9 @@
     MAX_ERROR_MS: MAX_ERROR_MS,
     MODE_STANDARD: MODE_STANDARD,
     MODE_HIDDEN: MODE_HIDDEN,
+    LEVELS: LEVELS,
+    PASS_ERROR_MS: PASS_ERROR_MS,
+    targetOf: targetOf,
     normalizeAge: normalizeAge,
     rankOf: rankOf,
     buildPayload: buildPayload
@@ -131,6 +156,43 @@
     CHILD_AGE = readStoredAge();
   }
 
+  /* حافظهٔ نردبان + پین سنی — الگوی جدول شولته */
+  function readProgress() {
+    try {
+      var value = parseInt(window.localStorage.getItem(LEVEL_KEY) || "1", 10);
+      return value >= 1 && value <= LEVELS.length ? value : 1;
+    } catch (e) {
+      return 1;
+    }
+  }
+
+  function saveProgress(levelNum) {
+    try {
+      window.localStorage.setItem(LEVEL_KEY, String(levelNum));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function ageCap() {
+    if (CHILD_AGE === null) { return LEVELS.length; }
+    var cap = 1;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].minAge <= CHILD_AGE) { cap = i + 1; }
+    }
+    return cap;
+  }
+
+  function playLevelNum() {
+    return Math.min(readProgress(), ageCap());
+  }
+
+  var levelIndex = 0;
+
+  function level() { return LEVELS[levelIndex]; }
+
+  function levelTargetMs() { return level().targetMs; }
+
   var els = {
     panel: document.getElementById("c10-panel"),
     digits: document.getElementById("c10-digits"),
@@ -142,6 +204,9 @@
     mode: document.getElementById("c10-mode"),
     live: document.getElementById("c10-live"),
     openScreen: document.getElementById("c10-open"),
+    openKicker: document.getElementById("c10-open-kicker"),
+    openHint: document.getElementById("c10-open-hint"),
+    map: document.getElementById("c10-map"),
     startBtn: document.getElementById("c10-start")
   };
 
@@ -155,11 +220,11 @@
   };
 
   var RANK_TEXTS = {
-    perfect: "دقیقاً ده ثانیه!",
+    perfect: "دقیقاً هدف!",
     excellent: "خیلی نزدیک بود؛ فقط یک لحظه!",
     great: "نزدیک بود؛ دوباره بشمار.",
     good: "نزدیک شدی؛ دوباره تمرین کن.",
-    normal: "ده ثانیه در دل خودت می‌آید؛ دوباره بشمار."
+    normal: "شمارش در دل خودت می‌آید؛ دوباره بشمار."
   };
 
   var session = {
@@ -191,26 +256,30 @@
     }
   }
 
-  /* تنها خط بازخورد: اختلاف سه‌رقمی با ده ثانیه + رتبه — بدون پیل دوم و بدون مدال */
+  /* تنها خط بازخورد: اختلاف سه‌رقمی با هدف مرحله + رتبه — بدون پیل دوم و بدون مدال */
   function deltaLineOf(resultMs) {
-    var deltaSec = (resultMs - Challenge10Core.TARGET_MS) / 1000;
-    var errorMs = Math.abs(resultMs - Challenge10Core.TARGET_MS);
+    var targetMs = levelTargetMs();
+    var deltaSec = (resultMs - targetMs) / 1000;
+    var errorMs = Math.abs(resultMs - targetMs);
     var rank = Challenge10Core.rankOf(errorMs);
-    if (errorMs === 0) { return "دقیقاً ده ثانیه — " + RANK_TITLES[rank]; }
+    if (errorMs === 0) { return "دقیقاً هدف — " + RANK_TITLES[rank]; }
     var word = deltaSec > 0 ? "دیرتر" : "زودتر";
     return faDecimal(Math.abs(deltaSec).toFixed(3)) + " ثانیه " + word + " — " + RANK_TITLES[rank];
   }
 
+  /* چیپ نمایش — از مرحله می‌آید و فقط نشانگر است (نه کلید) */
   function syncModeLabel() {
-    var isHidden = session.mode === MODE_HIDDEN;
-    els.mode.textContent = isHidden ? "نمایش زمان: پنهان" : "نمایش زمان: عادی";
+    var isHidden = level().hidden;
+    els.mode.textContent = "نمایش زمان: " + (isHidden ? "پنهان" : "عادی");
     els.mode.setAttribute("aria-pressed", isHidden ? "true" : "false");
   }
 
   function resetToIdle() {
     cancelRaf();
     session.state = "idle";
+    session.mode = level().hidden ? MODE_HIDDEN : MODE_STANDARD;
     els.panel.dataset.state = "idle";
+    els.panel.dataset.mode = level().hidden ? "hidden" : "standard";
     els.panel.removeAttribute("data-freeze");
     els.digits.hidden = false;
     els.trust.hidden = true;
@@ -220,13 +289,6 @@
     els.mode.hidden = false;
     syncModeLabel();
     els.card.hidden = true;
-  }
-
-  function setMode(mode) {
-    if (session.mode === mode) { return; }
-    session.mode = mode;
-    els.panel.dataset.mode = mode === MODE_HIDDEN ? "hidden" : "standard";
-    resetToIdle();
   }
 
   function tick() {
@@ -242,12 +304,15 @@
     session.startAt = performance.now();
     els.panel.dataset.state = "running";
     els.panel.removeAttribute("data-freeze");
-    var isHidden = session.mode === MODE_HIDDEN;
+    var isHidden = level().hidden;
     els.digits.hidden = isHidden;
     els.trust.hidden = !isHidden;
+    if (isHidden) {
+      els.trust.textContent = "به زمان خودت اعتماد کن؛ وقتی " + faNum(level().targetMs / 1000) + " ثانیه گذشت، متوقف کن.";
+    }
     setDigits(0);
     els.card.hidden = true;
-    /* یک دکمه در لحظه اجرا — چیپ حالت پنهان می‌رود تا تنها کنش، توقف باشد */
+    /* یک دکمه در لحظه اجرا — چیپ نمایش می‌رود تا تنها کنش، توقف باشد */
     els.mode.hidden = true;
     els.main.classList.add("is-stop");
     els.main.textContent = "توقف";
@@ -261,7 +326,8 @@
     cancelRaf();
     var elapsedMs = Math.max(0, performance.now() - session.startAt);
     var resultMs = Math.round(elapsedMs);
-    var errorMs = Math.abs(resultMs - Challenge10Core.TARGET_MS);
+    var targetMs = levelTargetMs();
+    var errorMs = Math.abs(resultMs - targetMs);
     var rank = Challenge10Core.rankOf(errorMs);
     session.state = "stopped";
     els.panel.dataset.state = "stopped";
@@ -274,23 +340,84 @@
     els.mode.hidden = false;
     syncModeLabel();
     els.rank.textContent = deltaLineOf(resultMs);
-    els.feedback.textContent = RANK_TEXTS[rank];
+    var feedbackText = RANK_TEXTS[rank];
+    /* گشایش پلهٔ بعد — خطای ≤ ۱۰۰ میلی‌ثانیه (رتبه «خوب» به بالا) */
+    var unlockedBefore = readProgress();
+    if (errorMs <= Challenge10Core.PASS_ERROR_MS && levelIndex + 1 === unlockedBefore && unlockedBefore < LEVELS.length) {
+      saveProgress(unlockedBefore + 1);
+    }
+    var unlockedNow = readProgress();
+    if (unlockedNow > unlockedBefore && unlockedNow <= ageCap()) {
+      feedbackText += " مرحلهٔ بعد باز شد: " + LEVELS[unlockedNow - 1].title + ".";
+    } else if (errorMs > Challenge10Core.PASS_ERROR_MS && levelIndex + 1 < LEVELS.length) {
+      feedbackText += " برای باز شدن مرحلهٔ بعد، به هدف نزدیک‌تر شو.";
+    }
+    els.feedback.textContent = feedbackText;
     els.card.hidden = false;
     els.live.textContent = CHILD_AGE !== null && CHILD_AGE > 10
       ? "زمان ثبت‌شده " + faDecimal((resultMs / 1000).toFixed(3)) + " ثانیه؛ " + RANK_TITLES[rank]
       : "شمارش ثبت شد؛ " + RANK_TEXTS[rank];
     window.ArcadeBridge && window.ArcadeBridge.report(Challenge10Core.buildPayload({
       resultMs: resultMs,
-      mode: session.mode,
+      mode: level().hidden ? MODE_HIDDEN : MODE_STANDARD,
+      levelIndex: levelIndex + 1,
       ageYears: CHILD_AGE
     }));
   }
 
-  resetToIdle();
+  /* نقشهٔ نردبان و متن آغاز — الگوی جدول شولته؛ چیپ نمایش دیگر کلید نیست */
+  function makeMapNode() {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M12 2.4l2.94 6.32 6.66.62-5.04 4.44 1.5 6.52L12 16.86l-6.06 3.44 1.5-6.52-5.04-4.44 6.66-.62z");
+    svg.appendChild(path);
+    return svg;
+  }
 
-  els.mode.addEventListener("click", function () {
-    setMode(session.mode === MODE_HIDDEN ? MODE_STANDARD : MODE_HIDDEN);
-  });
+  function renderMap() {
+    if (!els.map) { return; }
+    while (els.map.firstChild) { els.map.removeChild(els.map.firstChild); }
+    var playLevel = playLevelNum();
+    var doneCount = readProgress() - 1;
+    for (var i = 1; i <= LEVELS.length; i++) {
+      if (i > 1) {
+        var trail = document.createElement("span");
+        trail.className = "play-map__trail";
+        els.map.appendChild(trail);
+      }
+      var node = document.createElement("span");
+      node.className = "play-map__node";
+      if (i <= doneCount) {
+        node.classList.add("play-map__node--done");
+      } else if (i === playLevel) {
+        node.classList.add("play-map__node--cur");
+      } else {
+        node.classList.add("play-map__node--lock");
+      }
+      node.appendChild(makeMapNode());
+      els.map.appendChild(node);
+    }
+  }
+
+  function refreshOpen() {
+    levelIndex = playLevelNum() - 1;
+    if (els.openKicker) {
+      els.openKicker.textContent = "مرحلهٔ امروز: " + level().title + " (هدف " + faNum(level().targetMs / 1000) + " ثانیه)";
+    }
+    if (els.openHint) {
+      els.openHint.textContent = level().hidden
+        ? "شمارش را در دل خودت آغاز کن و وقتی حس کردی " + faNum(level().targetMs / 1000) + " ثانیه گذشت، درست همان‌جا متوقف شو؛ نمایشگر کمکت نمی‌کند."
+        : "شمارش را آغاز کن و تلاش کن دقیقاً روی " + faNum(level().targetMs / 1000) + " ثانیه متوقف شو؛ رقم‌های بالای صفحه کمکت می‌کنند.";
+    }
+    renderMap();
+    resetToIdle();
+  }
+
+  refreshOpen();
+
   els.main.addEventListener("click", function () {
     if (session.state === "running") { stopRun(); } else { startRun(); }
   });

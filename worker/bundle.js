@@ -43558,7 +43558,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.12";
+var APP_VERSION = "1.28.13";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -57772,7 +57772,7 @@ var ArcadeResultMetricsSchema = external_exports.object({
   pr_on_target_round1: external_exports.number().min(0).max(100),
   pr_on_target_round2: external_exports.number().min(0).max(100),
   // حافظه مکان (spatial-nback-fa) — فقط کلیدهای افزوده تازه این چرخه
-  nb_n_level: external_exports.number().int().min(1).max(2),
+  nb_n_level: external_exports.number().int().min(1).max(3),
   nb_scored: external_exports.number().int().min(1).max(200),
   nb_correct: external_exports.number().int().min(0).max(200),
   nb_hits: external_exports.number().int().min(0).max(200),
@@ -57782,7 +57782,7 @@ var ArcadeResultMetricsSchema = external_exports.object({
   // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
   tr_wrong_taps: external_exports.number().int().min(0).max(200),
   tr_long_pauses: external_exports.number().int().min(0).max(200),
-  tr_steps_total: external_exports.number().int().min(8).max(20),
+  tr_steps_total: external_exports.number().int().min(8).max(30),
   // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: external_exports.number().int().min(1).max(30),
   pb_hits: external_exports.number().int().min(0).max(30),
@@ -57810,26 +57810,26 @@ var ArcadeResultMetricsSchema = external_exports.object({
   rs_wrong_taps: external_exports.number().int().min(0).max(300),
   // موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (پورت مشاهده‌محور FreeFocusGames)
   bm_moves: external_exports.number().int().min(0).max(200),
-  bm_pairs: external_exports.number().int().min(2).max(8),
-  bm_level: external_exports.number().int().min(1).max(4),
-  fg_top_level: external_exports.number().int().min(1).max(9),
-  fg_rounds_done: external_exports.number().int().min(1).max(9),
+  bm_pairs: external_exports.number().int().min(2).max(12),
+  bm_level: external_exports.number().int().min(1).max(7),
+  fg_top_level: external_exports.number().int().min(1).max(12),
+  fg_rounds_done: external_exports.number().int().min(1).max(12),
   fg_wrong_taps: external_exports.number().int().min(0).max(100),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
-  cb_correct: external_exports.number().int().min(0).max(6),
-  cb_rounds: external_exports.number().int().min(1).max(6),
+  cb_correct: external_exports.number().int().min(0).max(9),
+  cb_rounds: external_exports.number().int().min(1).max(9),
   cb_blocks: external_exports.number().int().min(0).max(200),
-  cb_level: external_exports.number().int().min(1).max(6),
+  cb_level: external_exports.number().int().min(1).max(9),
   // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
   // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
   // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
   cb_detail: external_exports.array(external_exports.object({
-    l: external_exports.number().int().min(1).max(6),
+    l: external_exports.number().int().min(1).max(9),
     u: external_exports.number().int().min(0).max(99),
     a: external_exports.number().int().min(0).max(99),
     ok: external_exports.boolean(),
     rt: external_exports.number().int().min(0).max(6e5)
-  })).max(6),
+  })).max(9),
   // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
   srt_rounds: external_exports.array(external_exports.object({
     median_ms: external_exports.number().int().min(80).max(3e3).nullable(),
@@ -57990,33 +57990,36 @@ var GAME_RESULT_RULES = [
     slug: "alertness-fa",
     scoreMax: 3,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — نردبان عمیق‌شده نه‌مرحله‌ای (سقف تندتر ۹۰۰ میلی‌ثانیه) */
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0686\u0631\u0627\u063A \u0648\u0627\u06A9\u0646\u0634 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: AlertnessCompletedMetricKeys
   },
   {
     slug: "pursuit-rotor-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای با مربع و مثلث (حکم کارفرما) */
-    levelMax: 9,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — نردبان یازده‌مرحله‌ای؛ دو پلهٔ سرعت‌محور روی مسیر هشت */
+    levelMax: 11,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062F\u0646\u0628\u0627\u0644\u200C\u0631\u0648 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F1 \u0628\u0627\u0634\u062F",
     keys: PursuitRotorCompletedMetricKeys
   },
   {
     slug: "spatial-nback-fa",
     scoreMax: 200,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F2\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — باز شدن سقف دوپشتی؛ سه پلهٔ سه‌پشتی */
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062D\u0627\u0641\u0638\u0647 \u0645\u06A9\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: SpatialNbackCompletedMetricKeys
   },
   {
     slug: "trail-fa",
     scoreMax: 3,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
-    levelMax: 5,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F5 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام */
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0645\u0633\u06CC\u0631 \u067E\u06CC\u0648\u0646\u062F \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: TrailCompletedMetricKeys
   },
   {
@@ -58041,56 +58044,63 @@ var GAME_RESULT_RULES = [
     slug: "vigilance-fa",
     scoreMax: 3,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u0633\u062A\u0627\u0631\u0647 \u06F0 \u062A\u0627 \u06F3 \u0628\u0627\u0634\u062F",
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ SOA تندتر تا ۹۰۰ میلی‌ثانیه */
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0646\u06AF\u0647\u0628\u0627\u0646 \u062A\u0648\u062C\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: VigilanceCompletedMetricKeys
   },
   {
     slug: "schulte-table-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelFixed: 1,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای ۳×۳ تا ۷×۷ (پیش از این همیشه ۱ بود) */
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u062F\u0648\u0644 \u0634\u0648\u0644\u062A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: SchulteTableCompletedMetricKeys
   },
   {
     slug: "rotating-schulte-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelFixed: 1,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای حلقه‌ها ۱۲ تا ۴۸ عدد */
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0648\u0644\u062A\u0647 \u0686\u0631\u062E\u0627\u0646 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: RotatingSchulteCompletedMetricKeys
   },
   {
     slug: "baby-animal-fa",
     scoreMax: 100,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F1\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelMax: 4,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F4 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — نردبان هفت‌مرحله‌ای تا دوازده‌جفت با جانوران تازه */
+    levelMax: 7,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F7 \u0628\u0627\u0634\u062F",
     keys: BabyAnimalCompletedMetricKeys
   },
   {
     slug: "frog-memory-fa",
-    scoreMax: 9,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
-    levelMax: 9,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    scoreMax: 12,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F2 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — کشیدن سقف فرمول از ۹ به ۱۲ */
+    levelMax: 12,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u067E\u0631\u0634 \u0642\u0648\u0631\u0628\u0627\u063A\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F1\u06F2 \u0628\u0627\u0634\u062F",
     keys: FrogMemoryCompletedMetricKeys
   },
   {
     slug: "counting-boxes-fa",
-    scoreMax: 6,
-    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
-    levelMax: 6,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
+    scoreMax: 9,
+    scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F0 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
+    /* موج ۱.۲۸.۱۳ — سه پلهٔ سخت‌تر روی نردبان نُه‌مرحله‌ای */
+    levelMax: 9,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u0634\u0645\u0627\u0631\u0634 \u0645\u06A9\u0639\u0628\u200C\u0647\u0627 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F9 \u0628\u0627\u0634\u062F",
     keys: CountingBoxesCompletedMetricKeys
   },
   {
     slug: "challenge-10-seconds-fa",
     scoreMax: 18e4,
     scoreMessage: "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u062D\u062F\u0627\u06A9\u062B\u0631 \u06F1\u06F8\u06F0\u066C\u06F0\u06F0\u06F0 \u0628\u0627\u0634\u062F",
-    levelFixed: 1,
-    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0647\u0645\u06CC\u0634\u0647 \u06F1 \u0627\u0633\u062A",
+    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای هدف ۵ تا ۲۰ ثانیه (پیش از این همیشه ۱ بود) */
+    levelMax: 6,
+    levelMessage: "\u0634\u0645\u0627\u0631\u0647 \u0645\u0631\u062D\u0644\u0647 \u062A\u0648\u0642\u0641 \u062F\u0631 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0627\u06CC\u062F \u06F1 \u062A\u0627 \u06F6 \u0628\u0627\u0634\u062F",
     keys: Challenge10CompletedMetricKeys
   }
 ];

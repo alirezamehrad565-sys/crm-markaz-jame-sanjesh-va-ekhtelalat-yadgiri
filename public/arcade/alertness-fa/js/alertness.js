@@ -7,7 +7,10 @@
     { title: "روشنای پارک", window: 1800, isiMin: 1500, isiMax: 4000, trials: 12, rounds: 2, warn: false, minAge: 4 },
     { title: "شهاب‌ها", window: 1500, isiMin: 1200, isiMax: 3200, trials: 12, rounds: 2, warn: true, minAge: 7 },
     { title: "ستاره‌باران", window: 1350, isiMin: 1200, isiMax: 3000, trials: 14, rounds: 2, warn: false, minAge: 7 },
-    { title: "قهرمان چراغ‌ها", window: 1200, isiMin: 1000, isiMax: 2600, trials: 14, rounds: 2, warn: true, minAge: 7 }
+    { title: "قهرمان چراغ‌ها", window: 1200, isiMin: 1000, isiMax: 2600, trials: 14, rounds: 2, warn: true, minAge: 7 },
+    { title: "چراغ‌های دوردست", window: 1100, isiMin: 1000, isiMax: 2400, trials: 14, rounds: 2, warn: false, minAge: 8 },
+    { title: "جرقه‌ها", window: 1000, isiMin: 900, isiMax: 2200, trials: 16, rounds: 2, warn: true, minAge: 9 },
+    { title: "صاعقه", window: 900, isiMin: 800, isiMax: 2000, trials: 16, rounds: 2, warn: true, minAge: 10 }
   ];
 
   var RETRY_NOTE_MS = 1400;

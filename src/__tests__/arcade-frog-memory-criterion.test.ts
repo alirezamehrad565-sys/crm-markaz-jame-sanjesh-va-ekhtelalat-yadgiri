@@ -39,14 +39,14 @@ describe('اتصال پرش قورباغه (frog-memory-fa) به پل نتیجه
     expect(payload.score_raw).toBe(4);
   });
 
-  test('ده جای ثابت نیلوفر و نردبان عین منبع: نیلوفر ۴+⌊(ل−۱)/۲⌋ تا ۱۰، پرش ۱+ل تا ۹، فاصله ۱۲۰۰×۰٫۹۴^(ل−۱) تا ۵۰۰', () => {
+  test('موج ۱.۲۸.۱۳ — ده جای ثابت نیلوفر و نردبان کشیده‌شده: نیلوفر ۴+⌊(ل−۱)/۲⌋ تا ۱۰، پرش ۱+ل تا ۱۲، فاصله ۱۲۰۰×۰٫۹۴^(ل−۱) تا ۵۰۰', () => {
     expect(core.ALL_POSITIONS).toHaveLength(10);
     expect(core.levelParams(1)).toEqual({ padCount: 4, jumpCount: 2, jumpDelay: 1200 });
     expect(core.levelParams(3)).toEqual({ padCount: 5, jumpCount: 4, jumpDelay: Math.round(1200 * 0.94 * 0.94) });
     expect(core.levelParams(20).padCount).toBe(10);
-    expect(core.levelParams(20).jumpCount).toBe(9);
+    expect(core.levelParams(20).jumpCount).toBe(12);
     expect(core.levelParams(20).jumpDelay).toBe(500);
-    expect(core.MAX_LEVEL).toBe(9);
+    expect(core.MAX_LEVEL).toBe(12);
   });
 
   test('دنباله: طول پرش+۱، بدون پرش تکراری پیاپی، همه در استخر نیلوفرها؛ گذر از مرحله ۳', () => {

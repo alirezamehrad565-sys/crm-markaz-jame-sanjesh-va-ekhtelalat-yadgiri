@@ -7,7 +7,10 @@
     { title: 'پوست‌کنی ستاره', ratio: 0.20, soa: 2200, stim: 1400, mainBlocks: 2, minAge: 4 },
     { title: 'شب بلند', ratio: 0.17, soa: 1900, stim: 1200, mainBlocks: 3, minAge: 7 },
     { title: 'سکوت ناوبری', ratio: 0.14, soa: 1600, stim: 1050, mainBlocks: 3, minAge: 7 },
-    { title: 'نگهبان قهرمان', ratio: 0.12, soa: 1300, stim: 900, mainBlocks: 3, minAge: 7 }
+    { title: 'نگهبان قهرمان', ratio: 0.12, soa: 1300, stim: 900, mainBlocks: 3, minAge: 7 },
+    { title: 'دوربین جنگل', ratio: 0.11, soa: 1150, stim: 850, mainBlocks: 3, minAge: 8 },
+    { title: 'پاس شبانه', ratio: 0.10, soa: 1000, stim: 800, mainBlocks: 3, minAge: 9 },
+    { title: 'نگهبان اسطوره', ratio: 0.08, soa: 900, stim: 750, mainBlocks: 3, minAge: 10 }
   ];
 
   var CFG = {

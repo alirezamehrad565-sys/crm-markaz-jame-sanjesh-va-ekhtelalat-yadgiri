@@ -16,7 +16,7 @@
     });
   }
 
-  var LEVELS_TOTAL = 6;
+  var LEVELS_TOTAL = 9;
   var GRID = 5;
   var FLY_IN_MS = 3000;
 
@@ -29,7 +29,12 @@
     { blocks: [5, 7], patterns: ["cross", "tower"], observeMs: [900, 1200], flyInChance: 0.5 },
     { blocks: [7, 9], patterns: ["scattered", "tower"], observeMs: [900, 1200], flyInChance: 0.5 },
     { blocks: [3, 4], patterns: ["random_fill"], observeMs: [650, 800], flyInChance: 0 },
-    { blocks: [20, 23], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0 }
+    { blocks: [20, 23], patterns: ["random_fill"], observeMs: [900, 1100], flyInChance: 0 },
+    /* موج ۱.۲۸.۱۳ — سه پلهٔ سخت‌تر نردبان: پراکندهٔ تند، پرندهٔ پراکنده، شمارش تندِ پرشمار؛
+       بازهٔ مکعب‌ها زیر ظرفیت ۲۵ خانه می‌ماند */
+    { blocks: [8, 10], patterns: ["scattered"], observeMs: [700, 850], flyInChance: 0.5 },
+    { blocks: [10, 13], patterns: ["scattered", "tower"], observeMs: [650, 800], flyInChance: 0.75 },
+    { blocks: [18, 22], patterns: ["random_fill"], observeMs: [600, 750], flyInChance: 0 }
   ];
 
   /* قواعد برج — عین مولد tower منبع: یک تا دو برج روی خانه‌های گوشه، ارتفاع ۲ تا ۳؛
@@ -202,16 +207,17 @@
   }
 
   /* بارنامه نتیجه — قرارداد پل arcade؛ بدون duration_ms و بدون هیچ رشته فارسی.
-     موج ۱۷۲ (F-A4): سنجه خام دوره‌ای metrics.cb_detail — آرایه حداکثر ۶ آیتم
-     {l,u,a,ok,rt} عددی/بولی خالص؛ هر آیتم بی‌اعتبار دور ریخته می‌شود. */
+     موج ۱۷۲ (F-A4): سنجه خام دوره‌ای metrics.cb_detail — آرایه حداکثر ۹ آیتم
+     {l,u,a,ok,rt} عددی/بولی خالص؛ هر آیتم بی‌اعتبار دور ریخته می‌شود.
+     موج ۱.۲۸.۱۳: سقف‌ها با نردبان نه‌مرحله‌ای همگام شد (۶ → ۹). */
   function normalizeDetail(raw) {
     if (!Array.isArray(raw)) { return []; }
     var out = [];
-    for (var i = 0; i < raw.length && out.length < 6; i++) {
+    for (var i = 0; i < raw.length && out.length < 9; i++) {
       var it = raw[i] || {};
       if (typeof it.level !== "number" || !isFinite(it.level)) { continue; }
       out.push({
-        l: Math.min(6, Math.max(1, Math.round(it.level))),
+        l: Math.min(9, Math.max(1, Math.round(it.level))),
         u: typeof it.userAnswer === "number" && isFinite(it.userAnswer)
           ? Math.min(99, Math.max(0, Math.round(it.userAnswer))) : 0,
         a: typeof it.correctAnswer === "number" && isFinite(it.correctAnswer)
@@ -227,13 +233,13 @@
   function buildPayload(input) {
     var data = input || {};
     var correct = typeof data.correct === "number" && isFinite(data.correct)
-      ? Math.min(6, Math.max(0, Math.round(data.correct))) : 0;
+      ? Math.min(9, Math.max(0, Math.round(data.correct))) : 0;
     var rounds = typeof data.rounds === "number" && isFinite(data.rounds)
-      ? Math.min(6, Math.max(1, Math.round(data.rounds))) : 1;
+      ? Math.min(9, Math.max(1, Math.round(data.rounds))) : 1;
     var blocks = typeof data.blocks === "number" && isFinite(data.blocks)
       ? Math.min(200, Math.max(0, Math.round(data.blocks))) : 0;
     var level = typeof data.levelIndex === "number" && isFinite(data.levelIndex)
-      ? Math.min(6, Math.max(1, Math.round(data.levelIndex))) : 1;
+      ? Math.min(9, Math.max(1, Math.round(data.levelIndex))) : 1;
     return {
       schema_version: 1,
       game_slug: "counting-boxes-fa",

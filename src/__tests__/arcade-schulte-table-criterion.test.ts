@@ -10,6 +10,7 @@ type SchultePayloadInput = {
   wrongTaps?: number;
   correctTaps?: number;
   ageYears?: number | null;
+  levelIndex?: number;
   detail?: Array<{ rt: number; err: number }>;
 };
 
@@ -64,18 +65,24 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی پایان: ۲۵ ضربه درست و ۳ خطا → score_raw دقیقاً ۸۹ و metrics قراردادی', () => {
-    /* correctTaps روی پایان همیشه ۲۵ است (هر عدد یک‌بار)؛ 25×100÷28 = 89.28 → 89 */
-    const payload = core.buildPayload({ wrongTaps: 3, ageYears: 8 });
+  test('طلایی مرحلهٔ ۳ (استاندارد ۵×۵): ۲۵ ضربه درست و ۳ خطا → score_raw دقیقاً ۸۹', () => {
+    /* correctTaps روی پایان مرحلهٔ ۳ پیش‌فرض ۲۵ است (هر عدد یک‌بار)؛ 25×100÷28 = 89.28 → 89 */
+    const payload = core.buildPayload({ wrongTaps: 3, ageYears: 8, levelIndex: 3 });
     expect(payload).toEqual({
       schema_version: 1,
       game_slug: 'schulte-table-fa',
-      level_index: 1,
+      level_index: 3,
       end_state: 'completed',
       score_raw: 89,
       age_years: 8,
       metrics: { st_wrong_taps: 3, st_detail: [], passed: 1 }
     });
+  });
+
+  test('موج ۱.۲۸.۱۳ — طلایی مرحلهٔ ۱ (گرمایش ۳×۳): پاسخ پیش‌فرض ۹ خانه؛ ۳ خطا → ۹×۱۰۰÷۱۲ = ۷۵', () => {
+    const payload = core.buildPayload({ wrongTaps: 3, ageYears: 4 });
+    expect(payload.level_index).toBe(1);
+    expect(payload.score_raw).toBe(75);
   });
 
   test('موج موتور تحلیل — سنجهٔ خانه-به-خانه st_detail: ورودی بی‌داده آرایهٔ خالی و ورودی کامل کلمپ می‌شود', () => {
@@ -117,10 +124,13 @@ describe('اتصال جدول شولته (schulte-table-fa) به پل نتیجه
   test('دامنه اسکما: score_raw همیشه ۰ تا ۱۰۰ و خطا گیر می‌افتد در سقف ۲۰۰', () => {
     expect(core.buildPayload({ wrongTaps: 500 }).metrics.st_wrong_taps).toBe(200);
     const maxWrong = core.buildPayload({ wrongTaps: 200, ageYears: null });
-    expect(maxWrong.score_raw).toBe(11);
+    /* مرحلهٔ ۱ (۳×۳): ۹×۱۰۰÷۲۰۹ = ۴٫۳ → ۴ */
+    expect(maxWrong.score_raw).toBe(4);
     expect(maxWrong.age_years).toBeNull();
     expect(maxWrong.metrics.st_wrong_taps).toBeGreaterThanOrEqual(0);
     expect(maxWrong.metrics.st_wrong_taps).toBeLessThanOrEqual(200);
+    /* همان خطا در مرحلهٔ ۳ (۵×۵): 25×100÷225 = ۱۱٫۱۱ → ۱۱ */
+    expect(core.buildPayload({ wrongTaps: 200, ageYears: null, levelIndex: 3 }).score_raw).toBe(11);
     const zeroAccuracy = core.buildPayload({ wrongTaps: 3, correctTaps: 0 });
     expect(zeroAccuracy.score_raw).toBe(0);
     const badAge = core.buildPayload({ wrongTaps: 1, ageYears: 99 });

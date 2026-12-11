@@ -20,7 +20,9 @@
     { title: 'مثلث تند', kind: 'triangle', speed: 0.34, direction: -1, pathScale: 1, pass: 19, star2: 30, star3: 42, minAge: 8 },
     { title: 'مسیر هشت', kind: 'eight', speed: 0.22, direction: 1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 17, star2: 27, star3: 39, minAge: 8 },
     { title: 'هشتِ تند', kind: 'eight', speed: 0.34, direction: -1, startAngle: 0, xScale: 1, yScale: 0.52, pass: 15, star2: 24, star3: 36, minAge: 9 },
-    { title: 'مسیر قهرمان', kind: 'eight', speed: 0.42, direction: 1, startAngle: 0, xScale: 1, yScale: 0.62, pass: 13, star2: 22, star3: 33, minAge: 10 }
+    { title: 'مسیر قهرمان', kind: 'eight', speed: 0.42, direction: 1, startAngle: 0, xScale: 1, yScale: 0.62, pass: 13, star2: 22, star3: 33, minAge: 10 },
+    { title: 'هشتِ تندتر', kind: 'eight', speed: 0.46, direction: -1, startAngle: 0, xScale: 1, yScale: 0.62, pass: 12, star2: 20, star3: 30, minAge: 10 },
+    { title: 'چرخهٔ اسطوره‌ها', kind: 'eight', speed: 0.5, direction: 1, startAngle: Math.PI / 2, xScale: 1, yScale: 0.7, pass: 11, star2: 18, star3: 27, minAge: 10 }
   ];
 
   var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];

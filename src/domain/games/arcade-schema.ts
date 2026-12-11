@@ -24,7 +24,7 @@ export const ArcadeResultMetricsSchema = z.object({
   pr_on_target_round1: z.number().min(0).max(100),
   pr_on_target_round2: z.number().min(0).max(100),
   // حافظه مکان (spatial-nback-fa) — فقط کلیدهای افزوده تازه این چرخه
-  nb_n_level: z.number().int().min(1).max(2),
+  nb_n_level: z.number().int().min(1).max(3),
   nb_scored: z.number().int().min(1).max(200),
   nb_correct: z.number().int().min(0).max(200),
   nb_hits: z.number().int().min(0).max(200),
@@ -34,7 +34,7 @@ export const ArcadeResultMetricsSchema = z.object({
   // مسیر پیوند (trail-fa) — فقط کلیدهای افزوده تازه این چرخه
   tr_wrong_taps: z.number().int().min(0).max(200),
   tr_long_pauses: z.number().int().min(0).max(200),
-  tr_steps_total: z.number().int().min(8).max(20),
+  tr_steps_total: z.number().int().min(8).max(30),
   // آینه‌های پنهان (pinball-recall-fa، موج ۱.۲۷.۱۴۵) — فقط کلیدهای افزوده تازه این چرخه
   pb_rounds: z.number().int().min(1).max(30),
   pb_hits: z.number().int().min(0).max(30),
@@ -62,26 +62,26 @@ export const ArcadeResultMetricsSchema = z.object({
   rs_wrong_taps: z.number().int().min(0).max(300),
   // موج ۱.۲۷.۱۶۲ — چهار بازی تازه §۸ سند ممیزی (پورت مشاهده‌محور FreeFocusGames)
   bm_moves: z.number().int().min(0).max(200),
-  bm_pairs: z.number().int().min(2).max(8),
-  bm_level: z.number().int().min(1).max(4),
-  fg_top_level: z.number().int().min(1).max(9),
-  fg_rounds_done: z.number().int().min(1).max(9),
+  bm_pairs: z.number().int().min(2).max(12),
+  bm_level: z.number().int().min(1).max(7),
+  fg_top_level: z.number().int().min(1).max(12),
+  fg_rounds_done: z.number().int().min(1).max(12),
   fg_wrong_taps: z.number().int().min(0).max(100),
   // موج ۱.۲۷.۱۶۳ — دو کاندید میانه §۸ سند ممیزی کتابخانه — فقط کلیدهای تازه
-  cb_correct: z.number().int().min(0).max(6),
-  cb_rounds: z.number().int().min(1).max(6),
+  cb_correct: z.number().int().min(0).max(9),
+  cb_rounds: z.number().int().min(1).max(9),
   cb_blocks: z.number().int().min(0).max(200),
-  cb_level: z.number().int().min(1).max(6),
+  cb_level: z.number().int().min(1).max(9),
   // موج رفع موج — سنجه خام دوره‌ای شمارش مکعب‌ها: آرایه حداکثر ۶ دور با شکل پیلود کلاینت
   // normalizeDetail (public/arcade/counting-boxes-fa) — {l,u,a,ok,rt} عددی/بولی خالص؛
   // پیش از این کلید در پارشیال تعریف نشده بود و strip می‌شد → پایان موفق همیشه ۴۰۰ می‌گرفت
   cb_detail: z.array(z.object({
-    l: z.number().int().min(1).max(6),
+    l: z.number().int().min(1).max(9),
     u: z.number().int().min(0).max(99),
     a: z.number().int().min(0).max(99),
     ok: z.boolean(),
     rt: z.number().int().min(0).max(600000)
-  })).max(6),
+  })).max(9),
   // موج «توسعهٔ موتور تحلیل» — سنجهٔ درون‌جلسهٔ چراغ واکنش: هر دور (حداکثر ۴) با میانه/تندترین/شمار/حذفی
   srt_rounds: z.array(z.object({
     median_ms: z.number().int().min(80).max(3000).nullable(),
@@ -238,20 +238,23 @@ type ArcadeResultRule = {
 const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   {
     slug: 'alertness-fa', scoreMax: 3, scoreMessage: 'امتیاز خام چراغ واکنش باید ستاره ۰ تا ۳ باشد',
-    levelMax: 6, levelMessage: 'شماره مرحله چراغ واکنش باید ۱ تا ۶ باشد', keys: AlertnessCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان عمیق‌شده نه‌مرحله‌ای (سقف تندتر ۹۰۰ میلی‌ثانیه) */
+    levelMax: 9, levelMessage: 'شماره مرحله چراغ واکنش باید ۱ تا ۹ باشد', keys: AlertnessCompletedMetricKeys
   },
   {
     slug: 'pursuit-rotor-fa', scoreMax: 100, scoreMessage: 'امتیاز خام دنبال‌رو باید ۰ تا ۱۰۰ باشد',
-    /* موج ۱.۲۷.۱۷۶ — نردبان نُه‌مرحله‌ای با مربع و مثلث (حکم کارفرما) */
-    levelMax: 9, levelMessage: 'شماره مرحله دنبال‌رو باید ۱ تا ۹ باشد', keys: PursuitRotorCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان یازده‌مرحله‌ای؛ دو پلهٔ سرعت‌محور روی مسیر هشت */
+    levelMax: 11, levelMessage: 'شماره مرحله دنبال‌رو باید ۱ تا ۱۱ باشد', keys: PursuitRotorCompletedMetricKeys
   },
   {
     slug: 'spatial-nback-fa', scoreMax: 200, scoreMessage: 'امتیاز خام حافظه مکان باید ۰ تا ۲۰۰ باشد',
-    levelMax: 6, levelMessage: 'شماره مرحله حافظه مکان باید ۱ تا ۶ باشد', keys: SpatialNbackCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — باز شدن سقف دوپشتی؛ سه پلهٔ سه‌پشتی */
+    levelMax: 9, levelMessage: 'شماره مرحله حافظه مکان باید ۱ تا ۹ باشد', keys: SpatialNbackCompletedMetricKeys
   },
   {
     slug: 'trail-fa', scoreMax: 3, scoreMessage: 'امتیاز خام مسیر پیوند باید ستاره ۰ تا ۳ باشد',
-    levelMax: 5, levelMessage: 'شماره مرحله مسیر پیوند باید ۱ تا ۵ باشد', keys: TrailCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ پر کردن جهش میان‌پله و سقف ۳۰ گام */
+    levelMax: 9, levelMessage: 'شماره مرحله مسیر پیوند باید ۱ تا ۹ باشد', keys: TrailCompletedMetricKeys
   },
   {
     slug: 'pinball-recall-fa', scoreMax: 100000, scoreMessage: 'امتیاز خام آینه‌های پنهان باید ۰ تا ۱۰۰٬۰۰۰ باشد',
@@ -265,31 +268,38 @@ const GAME_RESULT_RULES: readonly ArcadeResultRule[] = [
   },
   {
     slug: 'vigilance-fa', scoreMax: 3, scoreMessage: 'امتیاز خام نگهبان توجه باید ستاره ۰ تا ۳ باشد',
-    levelMax: 6, levelMessage: 'شماره مرحله نگهبان توجه باید ۱ تا ۶ باشد', keys: VigilanceCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان نه‌مرحله‌ای؛ SOA تندتر تا ۹۰۰ میلی‌ثانیه */
+    levelMax: 9, levelMessage: 'شماره مرحله نگهبان توجه باید ۱ تا ۹ باشد', keys: VigilanceCompletedMetricKeys
   },
   {
     slug: 'schulte-table-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جدول شولته باید ۰ تا ۱۰۰ باشد',
-    levelFixed: 1, levelMessage: 'شماره مرحله جدول شولته همیشه ۱ است', keys: SchulteTableCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای ۳×۳ تا ۷×۷ (پیش از این همیشه ۱ بود) */
+    levelMax: 6, levelMessage: 'شماره مرحله جدول شولته باید ۱ تا ۶ باشد', keys: SchulteTableCompletedMetricKeys
   },
   {
     slug: 'rotating-schulte-fa', scoreMax: 100, scoreMessage: 'امتیاز خام شولته چرخان باید ۰ تا ۱۰۰ باشد',
-    levelFixed: 1, levelMessage: 'شماره مرحله شولته چرخان همیشه ۱ است', keys: RotatingSchulteCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای حلقه‌ها ۱۲ تا ۴۸ عدد */
+    levelMax: 6, levelMessage: 'شماره مرحله شولته چرخان باید ۱ تا ۶ باشد', keys: RotatingSchulteCompletedMetricKeys
   },
   {
     slug: 'baby-animal-fa', scoreMax: 100, scoreMessage: 'امتیاز خام جفت‌یابی باید ۰ تا ۱۰۰ باشد',
-    levelMax: 4, levelMessage: 'شماره مرحله جفت‌یابی باید ۱ تا ۴ باشد', keys: BabyAnimalCompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان هفت‌مرحله‌ای تا دوازده‌جفت با جانوران تازه */
+    levelMax: 7, levelMessage: 'شماره مرحله جفت‌یابی باید ۱ تا ۷ باشد', keys: BabyAnimalCompletedMetricKeys
   },
   {
-    slug: 'frog-memory-fa', scoreMax: 9, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۹ باشد',
-    levelMax: 9, levelMessage: 'شماره مرحله پرش قورباغه باید ۱ تا ۹ باشد', keys: FrogMemoryCompletedMetricKeys
+    slug: 'frog-memory-fa', scoreMax: 12, scoreMessage: 'امتیاز خام پرش قورباغه باید ۱ تا ۱۲ باشد',
+    /* موج ۱.۲۸.۱۳ — کشیدن سقف فرمول از ۹ به ۱۲ */
+    levelMax: 12, levelMessage: 'شماره مرحله پرش قورباغه باید ۱ تا ۱۲ باشد', keys: FrogMemoryCompletedMetricKeys
   },
   {
-    slug: 'counting-boxes-fa', scoreMax: 6, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۶ باشد',
-    levelMax: 6, levelMessage: 'شماره مرحله شمارش مکعب‌ها باید ۱ تا ۶ باشد', keys: CountingBoxesCompletedMetricKeys
+    slug: 'counting-boxes-fa', scoreMax: 9, scoreMessage: 'امتیاز خام شمارش مکعب‌ها باید ۰ تا ۹ باشد',
+    /* موج ۱.۲۸.۱۳ — سه پلهٔ سخت‌تر روی نردبان نُه‌مرحله‌ای */
+    levelMax: 9, levelMessage: 'شماره مرحله شمارش مکعب‌ها باید ۱ تا ۹ باشد', keys: CountingBoxesCompletedMetricKeys
   },
   {
     slug: 'challenge-10-seconds-fa', scoreMax: 180000, scoreMessage: 'امتیاز خام توقف در ده ثانیه باید حداکثر ۱۸۰٬۰۰۰ باشد',
-    levelFixed: 1, levelMessage: 'شماره مرحله توقف در ده ثانیه همیشه ۱ است', keys: Challenge10CompletedMetricKeys
+    /* موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای هدف ۵ تا ۲۰ ثانیه (پیش از این همیشه ۱ بود) */
+    levelMax: 6, levelMessage: 'شماره مرحله توقف در ده ثانیه باید ۱ تا ۶ باشد', keys: Challenge10CompletedMetricKeys
   }
 ];
 

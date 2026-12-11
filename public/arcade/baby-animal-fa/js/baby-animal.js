@@ -13,13 +13,19 @@
      مخزن https://github.com/loethen/freefocusgames @4b413da (لایسنس AGPL-3.0)؛
      بازتولید کد از منبع بالای با اجازه کارفرما و ذکر انتساب انجام شده است.
      هسته خالص (بالای این کامنت تا module.exports) قرارداد بارنامه را حفظ می‌کند:
-     buildPayload / efficiencyOf / LEVELS با پین سنی ۴/۴/۶/۷ — تست معیار بدون تغییر سبز می‌ماند. */
+     buildPayload / efficiencyOf / LEVELS — موج ۱.۲۸.۱۳ نردبان هفت‌مرحله‌ای شد؛ آزمون معیار همگام شده است. */
 
+  /* نردبان هفت‌مرحله‌ای (موج ۱.۲۸.۱۳) — از ۳ جفت تا ۱۲ جفت با چهار بچه‌جانور تازه؛
+     هسته خالص (بالای این کامنت تا module.exports) قرارداد بارنامه را حفظ می‌کند:
+     buildPayload / efficiencyOf / LEVELS با پین سنی ۴/۴/۵/۶/۷/۸/۱۰ — آزمون معیار همگام شده است. */
   var LEVELS = [
     { cols: 3, rows: 2, pairs: 3, minAge: 4 },
     { cols: 4, rows: 2, pairs: 4, minAge: 4 },
+    { cols: 5, rows: 2, pairs: 5, minAge: 5 },
     { cols: 4, rows: 3, pairs: 6, minAge: 6 },
-    { cols: 4, rows: 4, pairs: 8, minAge: 7 }
+    { cols: 4, rows: 4, pairs: 8, minAge: 7 },
+    { cols: 5, rows: 4, pairs: 10, minAge: 8 },
+    { cols: 6, rows: 4, pairs: 12, minAge: 10 }
   ];
 
   var CHECK_DELAY_MS = 550;
@@ -54,7 +60,7 @@
 
   function buildPayload(input) {
     var data = input || {};
-    var level = Math.min(4, Math.max(1, Math.round(data.levelIndex || 1)));
+    var level = Math.min(LEVELS.length, Math.max(1, Math.round(data.levelIndex || 1)));
     var pairs = LEVELS[level - 1].pairs;
     var moves = clampMoves(data.moves);
     return {
@@ -146,8 +152,9 @@
     return Math.min(unlocked, ageCap());
   }
 
-  /* هشت تصویرسازی بچه‌جانور منبع — همان نشانی‌های animals در GameClient.tsx
-     (توله گربه خاکستری، جوجه اردک، فیل نوزاد، میمون، بره، گربه نارنجی، شیرزاد، آهو) */
+  /* دوازده تصویرسازی بچه‌جانور — هشت نشانی عین animals در GameClient.tsx
+     (توله گربه خاکستری، جوجه اردک، فیل نوزاد، میمون، بره، گربه نارنجی، شیرزاد، آهو)
+     + چهار نشانی تازهٔ موج ۱.۲۸.۱۳ برای نردبان عمیق‌تر (توله خرگوش، توله پاندا، توله روباه، توله خرس قطبی) */
   var ANIMALS = [
     { id: 0, url: "img/animal-0.png" },
     { id: 1, url: "img/animal-1.png" },
@@ -156,17 +163,23 @@
     { id: 4, url: "img/animal-4.png" },
     { id: 5, url: "img/animal-5.png" },
     { id: 6, url: "img/animal-6.png" },
-    { id: 7, url: "img/animal-7.png" }
+    { id: 7, url: "img/animal-7.png" },
+    { id: 8, url: "img/animal-8.png" },
+    { id: 9, url: "img/animal-9.png" },
+    { id: 10, url: "img/animal-10.png" },
+    { id: 11, url: "img/animal-11.png" }
   ];
 
-  /* difficultySettings + gridLayouts عیناً از منبع:
-     Easy 3×2/3، Medium 4×2/4، Hard 4×3/6، Expert 4×4/8؛
-     max-w-lg / max-w-2xl / max-w-lg / max-w-sm و pb-[110/110/105/100%] */
+  /* difficultySettings + gridLayouts بر پایهٔ منبع (Easy 3×2/3، Medium 4×2/4، Hard 4×3/6،
+     Expert 4×4/8) + سه پلهٔ تازهٔ نردبان ۱.۲۸.۱۳ (۵×۲ پرمهره، ۵×۴ قهرمان، ۶×۴ اسطوره) */
   var DIFFICULTIES = [
     { level: 0, label: "آسان", cols: 3, rows: 2, pairs: LEVELS[0].pairs, layoutClass: "ba-max-lg", cardPb: 110 },
     { level: 1, label: "متوسط", cols: 4, rows: 2, pairs: LEVELS[1].pairs, layoutClass: "ba-max-2xl", cardPb: 110 },
-    { level: 2, label: "سخت", cols: 4, rows: 3, pairs: LEVELS[2].pairs, layoutClass: "ba-max-lg", cardPb: 105 },
-    { level: 3, label: "حرفه‌ای", cols: 4, rows: 4, pairs: LEVELS[3].pairs, layoutClass: "ba-max-sm", cardPb: 100 }
+    { level: 2, label: "پرمهره", cols: 5, rows: 2, pairs: LEVELS[2].pairs, layoutClass: "ba-max-2xl", cardPb: 105 },
+    { level: 3, label: "سخت", cols: 4, rows: 3, pairs: LEVELS[3].pairs, layoutClass: "ba-max-lg", cardPb: 105 },
+    { level: 4, label: "حرفه‌ای", cols: 4, rows: 4, pairs: LEVELS[4].pairs, layoutClass: "ba-max-sm", cardPb: 100 },
+    { level: 5, label: "قهرمان", cols: 5, rows: 4, pairs: LEVELS[5].pairs, layoutClass: "ba-max-lg", cardPb: 100 },
+    { level: 6, label: "اسطوره", cols: 6, rows: 4, pairs: LEVELS[6].pairs, layoutClass: "ba-max-2xl", cardPb: 100 }
   ];
 
   var els = {

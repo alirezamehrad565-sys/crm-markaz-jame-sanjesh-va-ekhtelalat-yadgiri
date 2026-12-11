@@ -61,7 +61,7 @@ const bodyOf = (fnName: string): string => {
   return trailJs.slice(start, next === -1 ? trailJs.length : next);
 };
 
-const STEPS_BY_KIND: Record<string, number> = { digits8: 8, mixed8: 8, digits10: 10, mixed15: 15, mixed20: 20 };
+const STEPS_BY_KIND: Record<string, number> = { digits8: 8, mixed8: 8, digits10: 10, digits12: 12, mixed12: 12, mixed15: 15, mixed20: 20, mixed25: 25, mixed30: 30 };
 
 const trailStarsOf = (wrong: number, longPauses: number): number => {
   let stars = 1;
@@ -83,13 +83,13 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجه arcade 
     expect(payload.metrics.passed).toBe(1);
   });
 
-  test('طلایی پایان پنج مسیر بدون خطا و بدون مکث: بیست گام و سه ستاره — score_raw ۳', () => {
-    expect(core.LEVELS.length).toBe(5);
-    expect(core.LEVELS[4].kind).toBe('mixed20');
+  test('موج ۱.۲۸.۱۳ — طلایی پایان مسیرهای نه‌گانه بدون خطا و بدون مکث: سی گام و سه ستاره — score_raw ۳', () => {
+    expect(core.LEVELS.length).toBe(9);
+    expect(core.LEVELS[8].kind).toBe('mixed30');
     const payload = core.buildPayload({
       wrong: 0,
       longPauses: 0,
-      steps: STEPS_BY_KIND[core.LEVELS[4].kind],
+      steps: STEPS_BY_KIND[core.LEVELS[8].kind],
       stars: trailStarsOf(0, 0),
       levelIndex: core.LEVELS.length,
       ageYears: 9
@@ -97,14 +97,14 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجه arcade 
     expect(payload).toEqual({
       schema_version: 1,
       game_slug: 'trail-fa',
-      level_index: 5,
+      level_index: 9,
       end_state: 'completed',
       score_raw: 3,
       age_years: 9,
       metrics: {
         tr_wrong_taps: 0,
         tr_long_pauses: 0,
-        tr_steps_total: 20,
+        tr_steps_total: 30,
         stars: 3,
         passed: 1
       }
@@ -152,29 +152,29 @@ describe('اتصال مسیر پیوند (trail-fa) به پل نتیجه arcade 
     expect(failish.score_raw).toBeLessThanOrEqual(3);
   });
 
-  test('جدول LEVELS: پنج مسیر با گام‌های ۸/۸/۱۰/۱۵/۲۰ همگی در دامنه ۸ تا ۲۰ اسکیمای routes.ts', () => {
-    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'mixed15', 'mixed20']);
-    expect(core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])).toEqual([8, 8, 10, 15, 20]);
+  test('موج ۱.۲۸.۱۳ — جدول LEVELS: نه مسیر با گام‌های ۸/۸/۱۰/۱۲/۱۲/۱۵/۲۰/۲۵/۳۰ در دامنه ۸ تا ۳۰', () => {
+    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'digits12', 'mixed12', 'mixed15', 'mixed20', 'mixed25', 'mixed30']);
+    expect(core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])).toEqual([8, 8, 10, 12, 12, 15, 20, 25, 30]);
     for (const steps of core.LEVELS.map((l) => STEPS_BY_KIND[l.kind])) {
       expect(steps).toBeGreaterThanOrEqual(8);
-      expect(steps).toBeLessThanOrEqual(20);
+      expect(steps).toBeLessThanOrEqual(30);
     }
   });
 
   test('مرزهای دامنه اسکیمای routes.ts روی طلایی سه‌ستاره برقرار است', () => {
-    const golden = core.buildPayload({ wrong: 0, longPauses: 0, steps: 20, stars: 3, levelIndex: 5, ageYears: 9 });
+    const golden = core.buildPayload({ wrong: 0, longPauses: 0, steps: 30, stars: 3, levelIndex: 9, ageYears: 9 });
     expect(golden.metrics.tr_wrong_taps).toBeGreaterThanOrEqual(0);
     expect(golden.metrics.tr_wrong_taps).toBeLessThanOrEqual(200);
     expect(golden.metrics.tr_long_pauses).toBeGreaterThanOrEqual(0);
     expect(golden.metrics.tr_long_pauses).toBeLessThanOrEqual(200);
     expect(golden.metrics.tr_steps_total).toBeGreaterThanOrEqual(8);
-    expect(golden.metrics.tr_steps_total).toBeLessThanOrEqual(20);
+    expect(golden.metrics.tr_steps_total).toBeLessThanOrEqual(30);
     expect(golden.metrics.stars).toBeGreaterThanOrEqual(0);
     expect(golden.metrics.stars).toBeLessThanOrEqual(3);
     expect(golden.score_raw).toBeGreaterThanOrEqual(0);
     expect(golden.score_raw).toBeLessThanOrEqual(3);
     expect(golden.level_index).toBeGreaterThanOrEqual(1);
-    expect(golden.level_index).toBeLessThanOrEqual(5);
+    expect(golden.level_index).toBeLessThanOrEqual(9);
     expect(golden.age_years).not.toBeNull();
     expect(golden.age_years as number).toBeGreaterThanOrEqual(3);
     expect(golden.age_years as number).toBeLessThanOrEqual(15);
@@ -223,9 +223,9 @@ describe('پله ۰ تمرینی مسیر پیوند (CL-5) — چهار نقط�
     expect(bodyOf('gotoNextLevel')).toContain('startLevel(0)');
   });
 
-  test('پنج مرحله واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحله ۱ درون جریان همان مرحله می‌نشیند', () => {
-    expect(core.LEVELS).toHaveLength(5);
-    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'mixed15', 'mixed20']);
+  test('نه مرحله واقعی جابه‌جا نمی‌شوند: تمرین پیش از مرحله ۱ درون جریان همان مرحله می‌نشیند', () => {
+    expect(core.LEVELS).toHaveLength(9);
+    expect(core.LEVELS.map((l) => l.kind)).toEqual(['digits8', 'mixed8', 'digits10', 'digits12', 'mixed12', 'mixed15', 'mixed20', 'mixed25', 'mixed30']);
     expect(trailJs).toContain('session.practice = practice !== null;');
     expect(trailJs).toContain('practiceRoundFor(CHILD_AGE, loadProgress())');
     expect(trailJs).toContain('var practicePlayed = false;');

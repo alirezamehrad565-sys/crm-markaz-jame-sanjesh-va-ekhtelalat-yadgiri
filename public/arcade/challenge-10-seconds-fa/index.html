@@ -40,7 +40,7 @@
 
     <div class="c10-controls">
       <button class="c10-main" id="c10-main" type="button">شروع</button>
-      <button class="c10-mode" id="c10-mode" type="button" aria-pressed="false" aria-label="تغییر حالت نمایش زمان">نمایش زمان: عادی</button>
+      <button class="c10-mode" id="c10-mode" type="button" aria-pressed="false" aria-label="نمایش زمان این مرحله">نمایش زمان: عادی</button>
     </div>
     <span class="sr-only" id="c10-live" aria-live="polite"></span>
   </main>
@@ -48,8 +48,13 @@
   <section class="play-open" id="c10-open">
     <div class="play-open__card">
       <div class="play-open__body">
+        <p class="play-open__kicker" id="c10-open-kicker">فعالیت امروز</p>
         <h2 class="play-open__title">توقف در ده ثانیه</h2>
-        <p class="play-open__hint">شمارش را در دل خودت آغاز کن و وقتی حس کردی ده ثانیه گذشت، درست همان‌جا متوقف شو؛ در حالت پنهان نمایشگر کمکت نمی‌کند.</p>
+        <p class="play-open__hint" id="c10-open-hint">شمارش را آغاز کن و تلاش کن دقیقاً روی هدف متوقف شو؛ مرحله از شمارش کوتاه شروع می‌شود و با باز شدن مراحل، هدف بلندتر و نمایشگر پنهان‌تر می‌شود.</p>
+        <div class="play-map">
+          <p class="play-map__cap">مسیر مراحل</p>
+          <div id="c10-map" class="play-map__row" aria-hidden="true"></div>
+        </div>
         <button class="play-open__btn" id="c10-start" type="button">شروع</button>
       </div>
     </div>

@@ -141,8 +141,8 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجه a
     expect(fail.metrics.passed).toBe(0);
   });
 
-  test('جدول آستانه‌های نُه مرحله صعودی و درون ۰ تا ۱۰۰ است (موج ۱۷۶: مربع و مثلث، شکل‌ها با سرعت خطی هم‌ارز دایره)', () => {
-    expect(core.LEVELS.length).toBe(9);
+  test('موج ۱.۲۸.۱۳ — جدول آستانه‌های یازده مرحله صعودی و درون ۰ تا ۱۰۰ است (موج ۱۷۶: مربع و مثلث؛ دو پلهٔ سرعت‌محور تازه روی هشت)', () => {
+    expect(core.LEVELS.length).toBe(11);
     expect(core.LEVELS.map((l) => [l.pass, l.star2, l.star3])).toEqual([
       [30, 45, 58],
       [26, 41, 54],
@@ -152,7 +152,9 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجه a
       [19, 30, 42],
       [17, 27, 39],
       [15, 24, 36],
-      [13, 22, 33]
+      [13, 22, 33],
+      [12, 20, 30],
+      [11, 18, 27]
     ]);
     for (const level of core.LEVELS) {
       expect(['circle', 'square', 'triangle', 'eight']).toContain(level.kind);
@@ -163,6 +165,8 @@ describe('اتصال دنبال‌رو (pursuit-rotor-fa) به پل نتیجه a
     }
     expect(core.LEVELS[2].kind).toBe('square');
     expect(core.LEVELS[3].kind).toBe('triangle');
+    expect(core.LEVELS[9].kind).toBe('eight');
+    expect(core.LEVELS[10].kind).toBe('eight');
   });
 
   test('دورهای ناقص: results خالی هر دو دور null می‌دهد و تک‌دور round2 را null می‌گذارد', () => {

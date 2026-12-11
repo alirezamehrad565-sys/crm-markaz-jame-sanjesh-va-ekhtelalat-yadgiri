@@ -69,7 +69,7 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     expect(core.buildPayload({ correct: 4, rounds: 6, blocks: 48, levelIndex: 6, ageYears: null }).age_years).toBeNull();
   });
 
-  test('موج ۱۷۲ — سنجه خام دوره‌ای cb_detail: آرایه حداکثر ۶ آیتم {l,u,a,ok,rt} عددی/بولی خالص', () => {
+  test('موج ۱۷۲ — سنجه خام دوره‌ای cb_detail: آرایه حداکثر ۹ آیتم {l,u,a,ok,rt} عددی/بولی خالص (موج ۱.۲۸.۱۳ سقف با نردبان نه‌مرحله‌ای)', () => {
     /* فراخوانی بدون detail — آرایه خالی قراردادی */
     expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 3, levelIndex: 1, ageYears: null }).metrics.cb_detail).toEqual([]);
     /* شش دور کامل — قالب و مرزها */
@@ -87,9 +87,9 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     /* جهت خطا از زوج u/a قابل استخراج است: بیش‌شماری 7>5 و کم‌شماری 8<9 */
     expect(payload.metrics.cb_detail[1].u).toBeGreaterThan(payload.metrics.cb_detail[1].a);
     expect(payload.metrics.cb_detail[3].u).toBeLessThan(payload.metrics.cb_detail[3].a);
-    /* ورودی آلوده — برش به شش، دور ریختن آیتم بی‌سطح، بستن مرزها، ok تنها با true */
+    /* ورودی آلوده — برش به نه، دور ریختن آیتم بی‌سطح، بستن مرزها، ok تنها با true */
     const dirty = [
-      { level: 9, correct: true, userAnswer: 999, correctAnswer: -5, rt: 1e9 },
+      { level: 12, correct: true, userAnswer: 999, correctAnswer: -5, rt: 1e9 },
       { level: 0.4, correct: 'yes', userAnswer: NaN, correctAnswer: 4, rt: -3 },
       { userAnswer: 2, correctAnswer: 2, rt: 100 },
       'junk',
@@ -99,13 +99,13 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
     ] as unknown[];
     const dirtyPayload = core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: dirty });
     expect(dirtyPayload.metrics.cb_detail).toHaveLength(4);
-    expect(dirtyPayload.metrics.cb_detail[0]).toEqual({ l: 6, u: 99, a: 0, ok: true, rt: 600000 });
+    expect(dirtyPayload.metrics.cb_detail[0]).toEqual({ l: 9, u: 99, a: 0, ok: true, rt: 600000 });
     expect(dirtyPayload.metrics.cb_detail[1]).toEqual({ l: 1, u: 0, a: 4, ok: false, rt: 0 });
     expect(dirtyPayload.metrics.cb_detail[2]).toEqual({ l: 2, u: 4, a: 4, ok: false, rt: 56 });
     expect(dirtyPayload.metrics.cb_detail[3]).toEqual({ l: 3, u: 1, a: 1, ok: true, rt: 1 });
-    /* آرایه بلند — سقف شش */
+    /* آرایه بلند — سقف نه */
     const long = Array.from({ length: 11 }, (_, i) => ({ level: i + 1, correct: true, userAnswer: 2, correctAnswer: 2, rt: 900 }));
-    expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: long }).metrics.cb_detail).toHaveLength(6);
+    expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: long }).metrics.cb_detail).toHaveLength(9);
     /* غیرآرایه — خالی */
     expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: 'x' }).metrics.cb_detail).toEqual([]);
     expect(core.buildPayload({ correct: 1, rounds: 1, blocks: 9, levelIndex: 1, ageYears: null, detail: undefined }).metrics.cb_detail).toEqual([]);
@@ -121,11 +121,11 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
       [0, 0, 0, 0, 0]
     ];
     expect(core.sumHeights(fixed)).toBe(7);
-    expect(core.LEVELS_TOTAL).toBe(6);
+    expect(core.LEVELS_TOTAL).toBe(9);
     expect(core.GRID).toBe(5);
-    expect(core.LEVELS.map((l) => l.blocks)).toEqual([[3, 4], [4, 6], [5, 7], [7, 9], [3, 4], [20, 23]]);
-    /* موج ۱.۲۷.۱۷۶ — حکم کارفرما «زمانش کمه»: زمان مشاهده بلندتر شد */
-    expect(core.LEVELS.map((l) => l.observeMs)).toEqual([[1200, 1500], [1000, 1300], [900, 1200], [900, 1200], [650, 800], [900, 1100]]);
+    expect(core.LEVELS.map((l) => l.blocks)).toEqual([[3, 4], [4, 6], [5, 7], [7, 9], [3, 4], [20, 23], [8, 10], [10, 13], [18, 22]]);
+    /* موج ۱.۲۷.۱۷۶ — حکم کارفرما «زمانش کمه»: زمان مشاهده بلندتر شد؛ سه پلهٔ تازهٔ ۱.۲۸.۱۳ تندتر از همه */
+    expect(core.LEVELS.map((l) => l.observeMs)).toEqual([[1200, 1500], [1000, 1300], [900, 1200], [900, 1200], [650, 800], [900, 1100], [700, 850], [650, 800], [600, 750]]);
     for (let lv = 1; lv <= 6; lv++) {
       const built = core.buildLevel(lv, seededRng(1000 + lv));
       expect(built.targetBlocks).toBeGreaterThanOrEqual(core.LEVELS[lv - 1].blocks[0]);
@@ -140,9 +140,9 @@ describe('اتصال شمارش مکعب‌ها (counting-boxes-fa) به پل ن
 
   test('پارامترهای عین منبع: استخر الگو، قواعد برج و fly-in سه‌ثانیه‌ای', () => {
     expect(core.LEVELS.map((l) => l.patterns)).toEqual([
-      ['corner'], ['line', 'tower'], ['cross', 'tower'], ['scattered', 'tower'], ['random_fill'], ['random_fill']
+      ['corner'], ['line', 'tower'], ['cross', 'tower'], ['scattered', 'tower'], ['random_fill'], ['random_fill'], ['scattered'], ['scattered', 'tower'], ['random_fill']
     ]);
-    expect(core.LEVELS.map((l) => l.flyInChance)).toEqual([0, 0.5, 0.5, 0.5, 0, 0]);
+    expect(core.LEVELS.map((l) => l.flyInChance)).toEqual([0, 0.5, 0.5, 0.5, 0, 0, 0.5, 0.75, 0]);
     expect(core.FLY_IN_MS).toBe(3000);
     /* corner = چهار ربع گوشه ۲×۲ — ردیف و ستون میانی کنار می‌رود */
     const corner = core.patternCells('corner');

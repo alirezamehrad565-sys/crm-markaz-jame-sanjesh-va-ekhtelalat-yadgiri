@@ -759,7 +759,7 @@
 
   /* ---------- منو: دشواری و طرح قطار — عین منوهای منبع ---------- */
 
-  var DIFF_LABELS = { 1: 'آسان', 2: 'متوسط', 3: 'سخت' };
+  var DIFF_LABELS = { 1: 'آسان', 2: 'متوسط', 3: 'سخت', 4: 'خیلی سخت', 5: 'قهرمان' };
   var CHAR_LABELS = { 1: 'قطار زغالی', 2: 'قطار مسافری' };
 
   function refreshMenu() {
@@ -793,7 +793,7 @@
   function renderMenu() {
     var diffBox = byId('tr-diff-group');
     diffBox.innerHTML = '';
-    [1, 2, 3].forEach(function (d) {
+    [1, 2, 3, 4, 5].forEach(function (d) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tr-menu-btn';

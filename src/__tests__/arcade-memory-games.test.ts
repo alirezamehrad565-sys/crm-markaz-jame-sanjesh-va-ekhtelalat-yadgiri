@@ -28,17 +28,16 @@ describe('گیت ساختار بازی حافظه مکان (spatial-nback-fa)', 
     }
   });
 
-  test('نردبان بار ۱ تا ۲ با سقف باند ۴-۶ و فاصله بین‌محرکی سند', () => {
-    expect(nbLevelMatches).toHaveLength(6);
-    expect(nbLevelMatches.map(nOf)).toEqual([1, 1, 2, 2, 2, 2]);
-    expect(nbLevelMatches.map(isiMinOf)).toEqual([2600, 2200, 2400, 2200, 2000, 1800]);
-    expect(nbLevelMatches.map(isiMaxOf)).toEqual([3200, 2800, 3000, 2800, 2600, 2400]);
-    expect(nbLevelMatches.map(trialsOf)).toEqual([12, 14, 16, 18, 20, 22]);
-    expect(nbJs).toContain("var LEVEL_NAME = { 1: 'یک‌پشتی', 2: 'دوپشتی' };");
-    expect(nbJs).not.toContain('سه‌پشتی');
+  test('موج ۱.۲۸.۱۳ — نردبان بار ۱ تا ۳ با سقف باند ۴-۶ و فاصله بین‌محرکی سند', () => {
+    expect(nbLevelMatches).toHaveLength(9);
+    expect(nbLevelMatches.map(nOf)).toEqual([1, 1, 2, 2, 2, 2, 3, 3, 3]);
+    expect(nbLevelMatches.map(isiMinOf)).toEqual([2600, 2200, 2400, 2200, 2000, 1800, 2000, 1800, 1600]);
+    expect(nbLevelMatches.map(isiMaxOf)).toEqual([3200, 2800, 3000, 2800, 2600, 2400, 2600, 2400, 2200]);
+    expect(nbLevelMatches.map(trialsOf)).toEqual([12, 14, 16, 18, 20, 22, 18, 20, 22]);
+    expect(nbJs).toContain("var LEVEL_NAME = { 1: 'یک‌پشتی', 2: 'دوپشتی', 3: 'سه‌پشتی' };");
+    expect(nbJs).toContain('سه‌پشتی');
     expect(nbJs).toContain('trialIsi()');
     expect(nbJs).toContain('isiMin + Math.random()');
-    expect(nbHtml).not.toContain('سه');
   });
 
   test('پله نرم‌کن کودک (CL-4) بیرون از نردبان پایه است و فقط برای سن ≤۷ میان مرحله ۲ و ۳ می‌نشیند', () => {

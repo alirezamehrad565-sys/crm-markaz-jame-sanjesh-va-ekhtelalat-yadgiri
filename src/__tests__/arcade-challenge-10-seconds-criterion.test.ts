@@ -11,15 +11,20 @@ type Payload = {
   metrics: { c10_error_ms: number; c10_result_ms: number; c10_mode: number };
 };
 type Rank = 'perfect' | 'excellent' | 'great' | 'good' | 'normal';
+type Challenge10Level = { title: string; targetMs: number; hidden: boolean; minAge: number };
+
 type Challenge10CoreApi = {
   TARGET_MS: number;
   MAX_RESULT_MS: number;
   MAX_ERROR_MS: number;
   MODE_STANDARD: number;
   MODE_HIDDEN: number;
+  LEVELS: Challenge10Level[];
+  PASS_ERROR_MS: number;
+  targetOf: (levelIndex: number) => number;
   normalizeAge: (v: unknown) => number | null;
   rankOf: (errorMs: number) => Rank;
-  buildPayload: (input: { resultMs: number; mode: number; ageYears: number | null }) => Payload;
+  buildPayload: (input: { resultMs: number; mode: number; levelIndex?: number; ageYears: number | null }) => Payload;
 };
 
 const loadCore = (): Challenge10CoreApi => {
@@ -44,31 +49,52 @@ describe('اتصال توقف در ده ثانیه (challenge-10-seconds-fa) ب�
     expect(payload.end_state).toBe('completed');
   });
 
-  test('طلایی — هدف همیشه ده ثانیه؛ score_raw = زمان ثبت‌شده؛ خطا = فاصله میلی‌ثانیه‌ای از ده ثانیه', () => {
-    /* توقف دقیق روی ده ثانیه — خطا صفر و امتیاز خام همان زمان ثبت‌شده */
-    const exact = core.buildPayload({ resultMs: 10000, mode: 1, ageYears: null });
+  test('موج ۱.۲۸.۱۳ — طلایی مرحلهٔ ۳ (ده ثانیهٔ استاندارد)؛ score_raw = زمان ثبت‌شده؛ خطا = فاصله از هدف مرحله', () => {
+    /* توقف دقیق روی ده ثانیه (هدف مرحلهٔ ۳) — خطا صفر و امتیاز خام همان زمان ثبت‌شده */
+    const exact = core.buildPayload({ resultMs: 10000, mode: 1, levelIndex: 3, ageYears: null });
     expect(exact.metrics.c10_error_ms).toBe(0);
     expect(exact.score_raw).toBe(10000);
     expect(exact.metrics.c10_result_ms).toBe(10000);
     expect(exact.metrics.c10_mode).toBe(1);
+    expect(exact.level_index).toBe(3);
     expect(exact.age_years).toBeNull();
-    /* زود ایستادن: ۹٬۸۷۶ میلی‌ثانیه — خطا ۱۲۴ */
-    const early = core.buildPayload({ resultMs: 9876, mode: 1, ageYears: 10 });
+    /* زود ایستادن در مرحلهٔ ۳: ۹٬۸۷۶ میلی‌ثانیه — خطا ۱۲۴ */
+    const early = core.buildPayload({ resultMs: 9876, mode: 1, levelIndex: 3, ageYears: 10 });
     expect(early.metrics.c10_error_ms).toBe(124);
     expect(early.metrics.c10_result_ms).toBe(9876);
     expect(early.metrics.c10_mode).toBe(1);
     expect(early.age_years).toBe(10);
     /* دیر ایستادن: ۱۲٬۳۴۵ میلی‌ثانیه — خطا ۲٬۳۴۵ */
-    const late = core.buildPayload({ resultMs: 12345, mode: 1, ageYears: null });
+    const late = core.buildPayload({ resultMs: 12345, mode: 1, levelIndex: 3, ageYears: null });
     expect(late.metrics.c10_error_ms).toBe(2345);
     expect(late.score_raw).toBe(12345);
     /* حالت پنهان — قرارداد c10_mode = ۲ */
-    const hidden = core.buildPayload({ resultMs: 10000, mode: 2, ageYears: null });
+    const hidden = core.buildPayload({ resultMs: 10000, mode: 2, levelIndex: 4, ageYears: null });
     expect(hidden.metrics.c10_mode).toBe(2);
     /* گیره‌های دامنه: سقف ۱۸۰٬۰۰۰ برای زمان و ۶۰٬۰۰۰ برای خطا */
-    expect(core.buildPayload({ resultMs: 190000, mode: 1, ageYears: null }).metrics).toEqual({ c10_error_ms: 60000, c10_result_ms: 180000, c10_mode: 1 });
-    expect(core.buildPayload({ resultMs: -5, mode: 3, ageYears: 99 }).metrics).toEqual({ c10_error_ms: 10000, c10_result_ms: 0, c10_mode: 1 });
-    expect(core.buildPayload({ resultMs: -5, mode: 3, ageYears: 99 }).age_years).toBeNull();
+    expect(core.buildPayload({ resultMs: 190000, mode: 1, levelIndex: 3, ageYears: null }).metrics).toEqual({ c10_error_ms: 60000, c10_result_ms: 180000, c10_mode: 1 });
+    expect(core.buildPayload({ resultMs: -5, mode: 3, levelIndex: 3, ageYears: 99 }).metrics).toEqual({ c10_error_ms: 10000, c10_result_ms: 0, c10_mode: 1 });
+    expect(core.buildPayload({ resultMs: -5, mode: 3, levelIndex: 3, ageYears: 99 }).age_years).toBeNull();
+  });
+
+  test('موج ۱.۲۸.۱۳ — نردبان شش‌مرحله‌ای: هدف هر پله و حالت پنهان سه پلهٔ آخر', () => {
+    /* مرحلهٔ ۱ — هدف ۵ ثانیه؛ توقف دقیق خطا صفر */
+    const l1 = core.buildPayload({ resultMs: 5000, mode: 1, levelIndex: 1, ageYears: 4 });
+    expect(l1.metrics.c10_error_ms).toBe(0);
+    expect(l1.level_index).toBe(1);
+    /* مرحلهٔ ۶ — هدف ۲۰ ثانیهٔ پنهان؛ دیر ایستادن ۵۰۰ میلی‌ثانیه */
+    const l6 = core.buildPayload({ resultMs: 20500, mode: 2, levelIndex: 6, ageYears: null });
+    expect(l6.metrics.c10_error_ms).toBe(500);
+    expect(l6.metrics.c10_mode).toBe(2);
+    /* بی‌مرحله‌ای — پیش‌فرض مرحلهٔ ۱ */
+    expect(core.buildPayload({ resultMs: 4800, mode: 1, ageYears: null }).level_index).toBe(1);
+    expect(core.buildPayload({ resultMs: 4800, mode: 1, ageYears: null }).metrics.c10_error_ms).toBe(200);
+    /* کلیدهای LEVELS و ترتیب هدف‌ها صعودی */
+    expect(core.LEVELS.map((l) => l.targetMs)).toEqual([5000, 7000, 10000, 10000, 15000, 20000]);
+    expect(core.LEVELS.map((l) => l.hidden)).toEqual([false, false, false, true, true, true]);
+    expect(core.targetOf(4)).toBe(10000);
+    expect(core.targetOf(99)).toBe(20000);
+    expect(core.targetOf(0)).toBe(5000);
   });
 
   test('مرزهای رتبه عین منبع — ۰٫۰۰۰۰۵ / ۰٫۰۱ / ۰٫۰۵ / ۰٫۱ ثانیه', () => {
