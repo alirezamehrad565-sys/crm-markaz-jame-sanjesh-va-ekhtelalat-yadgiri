@@ -234,7 +234,9 @@ function arcadeCandidatesOf(ctx: ReturnType<typeof runContextOf>, ageYears: numb
 }
 
 /** رتبهٔ ترکیبی: امتیاز نزولی؛ هم‌امتیاز: هدف پرونده مقدم (اصل RehaCom — برنامه بر باند عمومی)؛
- *  هم‌گروه توجه با سلسله‌مراتب (پایدار→…→تقسیم‌شده)؛ بعد تازگی؛ بعد kind پیش از arcade؛ بعد ترتیب کاتالوگ. */
+ *  هم‌گروه توجه با سلسله‌مراتب (پایدار→…→تقسیم‌شده)؛ بعد تازگی؛ بعد kind پیش از arcade؛ بعد ترتیب کاتالوگ.
+ *  قرارداد تازگی عین rankScored توصیه‌گر است: هرگز-اجرا = کهنه‌ترین = اولِ صف (NEGATIVE_INFINITY)؛
+ *  قفل جهت در آزمون‌های session-engine و recommender. */
 function mergeCandidates(kinds: Candidate[], arcades: Candidate[]): Candidate[] {
   const all = [...kinds, ...arcades];
   return all.sort((a, b) => {
@@ -245,8 +247,8 @@ function mergeCandidates(kinds: Candidate[], arcades: Candidate[]): Candidate[] 
     if (ao !== undefined && bo !== undefined && ao !== bo) return ao - bo;
     if (ao !== undefined && bo === undefined && a.group === b.group) return -1;
     if (bo !== undefined && ao === undefined && a.group === b.group) return 1;
-    const aTs = a.lastTs ?? Number.POSITIVE_INFINITY;
-    const bTs = b.lastTs ?? Number.POSITIVE_INFINITY;
+    const aTs = a.lastTs ?? Number.NEGATIVE_INFINITY;
+    const bTs = b.lastTs ?? Number.NEGATIVE_INFINITY;
     if (aTs !== bTs) return aTs - bTs;
     if (a.type !== b.type) return a.type === 'kind' ? -1 : 1;
     return a.order - b.order;

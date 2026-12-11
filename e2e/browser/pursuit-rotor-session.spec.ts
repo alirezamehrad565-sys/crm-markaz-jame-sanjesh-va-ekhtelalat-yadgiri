@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-// آزمون مرورگری «دنبال‌رو» (pursuit-rotor-fa) — آینهٔ ساختاری spatial-nback-session.spec.ts بر مبنای
-// docs/games/design/ARCADE-RECONNECT-DESIGN.fa.md (§۲ کلیدهای metrics، §۳ نقطهٔ گزارش finishLevel،
-// §۵ خط نمایش، §۶-۴ دور مستقل و دور درون‌جلسه). نقطهٔ گزارش: finishLevel پس از دو دورِ ۲۰ ثانیه‌ای
-// (js/pursuit-rotor.js:419+). حل واقعی: گرفتن نقطهٔ نورانی در آغاز هر دور — موقعیت نقطه در t=۰ با
-// targetAt صادرهٔ PRCore قطعی است (PRCore.targetAt(cfg, 0, cssSize/2, cssSize/2, cssSize*0.37))؛
+// آزمون مرورگری «دنبال‌رو» (pursuit-rotor-fa) — آینه ساختاری spatial-nback-session.spec.ts بر مبنای
+// docs/games/design/ARCADE-RECONNECT-DESIGN.fa.md (§۲ کلیدهای metrics، §۳ نقطه گزارش finishLevel،
+// §۵ خط نمایش، §۶-۴ دور مستقل و دور درون‌جلسه). نقطه گزارش: finishLevel پس از دو دورِ ۲۰ ثانیه‌ای
+// (js/pursuit-rotor.js:419+). حل واقعی: گرفتن نقطه نورانی در آغاز هر دور — موقعیت نقطه در t=۰ با
+// targetAt صادره PRCore قطعی است (PRCore.targetAt(cfg, 0, cssSize/2, cssSize/2, cssSize*0.37))؛
 // نگه‌داشتن pointer پس از شروع برای تکمیل دور الزامی نیست (ردیاب فقط درصد همراهی می‌سنجد) —
 // ستاره‌ها ممکن است صفر باشد و قرارداد همین را می‌پذیرد (passed = ستاره>۰).
 
@@ -23,7 +23,7 @@ const fa = (n: number): string => String(n).replace(/[0-9]/g, (d) => FA_DIGITS[N
 
 // LEVELS مسیر پیوند (js/trail.js:57-63) — سبک‌ترین بازی با نقش main برای آیتم نخست نشست
 const TRAIL_KINDS = ['digits8', 'mixed8', 'digits10', 'mixed15', 'mixed20'];
-const TRAIL_TITLES = ['نخستین مسیر', 'مسیر دوصدا', 'مسیر بلند', 'مسیر پرپیچ', 'نقشهٔ قهرمان'];
+const TRAIL_TITLES = ['نخستین مسیر', 'مسیر دوصدا', 'مسیر بلند', 'مسیر پرپیچ', 'نقشه قهرمان'];
 const TRAIL_STEPS = [8, 8, 10, 15, 20];
 
 function trailLabelsOf(kind: string): string[] {
@@ -47,7 +47,7 @@ function trailLabelsOf(kind: string): string[] {
 }
 
 // حل واقعی مسیر پیوند (آیتم اول نشست) — عین solveTrailLevel/playTrailToFinish سبز trail-session.spec.ts
-// با گیت‌های حالت بین‌سطحی تا حلقهٔ حلگر هرگز با بورد کهنه ناهم‌گام نشود.
+// با گیت‌های حالت بین‌سطحی تا حلقه حلگر هرگز با بورد کهنه ناهم‌گام نشود.
 async function solveTrailLevel(frame: import('@playwright/test').Frame, levelIndex: number): Promise<void> {
   const labels = trailLabelsOf(TRAIL_KINDS[levelIndex]);
   expect(labels, `تعداد گام‌های مسیر ${levelIndex + 1} با LEVELS هم‌خوان است`).toHaveLength(TRAIL_STEPS[levelIndex]);
@@ -56,8 +56,8 @@ async function solveTrailLevel(frame: import('@playwright/test').Frame, levelInd
 
   for (let k = 0; k < labels.length; k += 1) {
     const dot = frame.locator(`.dot[data-index="${k}"]`);
-    await expect(dot, `برچسب نقطهٔ ${k + 1} مسیر ${levelIndex + 1} با دنبالهٔ مجاز هم‌خوان است`)
-      .toHaveAttribute('aria-label', `نقطهٔ ${labels[k]}`);
+    await expect(dot, `برچسب نقطه ${k + 1} مسیر ${levelIndex + 1} با دنباله مجاز هم‌خوان است`)
+      .toHaveAttribute('aria-label', `نقطه ${labels[k]}`);
     await dot.click();
   }
 
@@ -66,17 +66,17 @@ async function solveTrailLevel(frame: import('@playwright/test').Frame, levelInd
 }
 
 async function playTrailToEnd(frame: import('@playwright/test').Frame): Promise<void> {
-  await expect(frame.locator('#trail-open'), 'پردهٔ آغاز مسیر پیوند نمایان است').toBeVisible({ timeout: 15_000 });
+  await expect(frame.locator('#trail-open'), 'پرده آغاز مسیر پیوند نمایان است').toBeVisible({ timeout: 15_000 });
   await frame.locator('#trail-start').click();
-  await expect(frame.locator('#trail-open'), 'پردهٔ آغاز پس از شروع پنهان می‌شود').toBeHidden({ timeout: 5_000 });
+  await expect(frame.locator('#trail-open'), 'پرده آغاز پس از شروع پنهان می‌شود').toBeHidden({ timeout: 5_000 });
 
   for (let lv = 0; lv < TRAIL_KINDS.length; lv += 1) {
     await solveTrailLevel(frame, lv);
     const isLast = lv === TRAIL_KINDS.length - 1;
-    await expect(frame.locator('#trail-next'), `دکمهٔ پنل پایان مسیر ${lv + 1}`).toHaveText(isLast ? 'پایان' : 'مسیر بعدی');
+    await expect(frame.locator('#trail-next'), `دکمه پنل پایان مسیر ${lv + 1}`).toHaveText(isLast ? 'پایان' : 'مسیر بعدی');
     await frame.locator('#trail-next').click();
     if (isLast) {
-      await expect(frame.locator('#trail-finish'), 'پردهٔ پایان مسیر پیوند پس از «پایان» نمایان می‌شود').toBeVisible({ timeout: 6_000 });
+      await expect(frame.locator('#trail-finish'), 'پرده پایان مسیر پیوند پس از «پایان» نمایان می‌شود').toBeVisible({ timeout: 6_000 });
     } else {
       await expect(frame.locator('#trail-done'), 'پنل پایان با مسیر بعدی پنهان می‌شود').toBeHidden({ timeout: 5_000 });
     }
@@ -171,7 +171,7 @@ async function gameFrameOf(page: import('@playwright/test').Page, slug: string, 
   }
 }
 
-// موقعیت صفحه‌محورِ نقطهٔ نورانی در t=۰ — عین فرمول بازی: targetAt(level, 0, cssSize/2, cssSize/2,
+// موقعیت صفحه‌محورِ نقطه نورانی در t=۰ — عین فرمول بازی: targetAt(level, 0, cssSize/2, cssSize/2,
 // cssSize*0.37) با LEVELS[0] و cssSize = canvas.width خوانده‌شده از DOM (resizeCanvas:320-323).
 async function dotStartClient(frame: import('@playwright/test').Frame): Promise<{ x: number; y: number }> {
   return frame.evaluate(() => {
@@ -179,7 +179,7 @@ async function dotStartClient(frame: import('@playwright/test').Frame): Promise<
       PursuitRotor?: { targetAt: (cfg: unknown, elapsed: number, cx: number, cy: number, r: number) => { x: number; y: number }; LEVELS: Array<Record<string, unknown>> };
     };
     const canvas = document.getElementById('rotor-canvas') as HTMLCanvasElement | null;
-    if (!w.PursuitRotor || !canvas) throw new Error('هستهٔ دنبال‌رو یا بوم یافت نشد');
+    if (!w.PursuitRotor || !canvas) throw new Error('هسته دنبال‌رو یا بوم یافت نشد');
     const size = canvas.width;
     const rect = canvas.getBoundingClientRect();
     const p = w.PursuitRotor.targetAt(w.PursuitRotor.LEVELS[0], 0, size / 2, size / 2, size * 0.37);
@@ -209,15 +209,15 @@ async function releaseDot(frame: import('@playwright/test').Frame, dot: { x: num
 }
 
 // یک اجرای کامل سطح ۱: گرفتن نقطه در آغاز دور ۱، دو دورِ کامل ۲۰ ثانیه‌ای با گرفتن مجدد در آغاز
-// دور ۲ (گذار بین‌دوریِ ۹۰۰ms خودکار است)، و رسیدن به پردهٔ پایان — گزارش در finishLevel دور دوم می‌آید.
+// دور ۲ (گذار بین‌دوریِ ۹۰۰ms خودکار است)، و رسیدن به پرده پایان — گزارش در finishLevel دور دوم می‌آید.
 async function playPursuitToEnd(frame: import('@playwright/test').Frame): Promise<void> {
-  await expect(frame.locator('#screen-open'), 'پردهٔ آغاز دنبال‌رو نمایان است').toBeVisible({ timeout: 15_000 });
+  await expect(frame.locator('#screen-open'), 'پرده آغاز دنبال‌رو نمایان است').toBeVisible({ timeout: 15_000 });
   await frame.locator('#btn-start').click();
   await expect(frame.locator('#screen-open')).toBeHidden({ timeout: 5_000 });
 
   for (let round = 1; round <= PR_ROUNDS; round += 1) {
     if (round > 1) {
-      await expect(frame.locator('#round-label'), 'برچسب دور ۲ پس از فاصلهٔ بین‌دوری').toHaveText('دور ۲ از ۲', { timeout: 15_000 });
+      await expect(frame.locator('#round-label'), 'برچسب دور ۲ پس از فاصله بین‌دوری').toHaveText('دور ۲ از ۲', { timeout: 15_000 });
     }
     const dot = await dotStartClient(frame);
     await grabDot(frame, dot);
@@ -230,17 +230,17 @@ async function playPursuitToEnd(frame: import('@playwright/test').Frame): Promis
 }
 
 test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور درون‌جلسه با پل نتیجه', () => {
-  test('دور مستقل کامل دنبال‌رو: دو دور واقعی ۲۰ ثانیه‌ای، پردهٔ پایان، صفر تماس arcade', async ({ page }) => {
+  test('دور مستقل کامل دنبال‌رو: دو دور واقعی ۲۰ ثانیه‌ای، پرده پایان، صفر تماس arcade', async ({ page }) => {
     test.setTimeout(120_000);
     const diag = attachDiagnostics(page);
     await clearPursuitStorage(page);
 
     const res = await page.goto(PR_PAGE, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ دنبال‌رو').toBe(200);
+    expect(res?.status(), 'بارگذاری صفحه دنبال‌رو').toBe(200);
     const frame = await gameFrameOf(page, 'pursuit-rotor-fa');
 
     await playPursuitToEnd(frame);
-    await expect(frame.locator('#screen-finish'), 'پردهٔ پایان پس از دور دوم نمایان می‌شود').toBeVisible({ timeout: 10_000 });
+    await expect(frame.locator('#screen-finish'), 'پرده پایان پس از دور دوم نمایان می‌شود').toBeVisible({ timeout: 10_000 });
 
     expect(diag.arcadeCalls, `فراخوان arcade در دور مستقل — ${diag.arcadeCalls.join(' | ')}`).toHaveLength(0);
     const pending = await page.evaluate(() => window.localStorage.getItem('__arcade_bridge_pending'));
@@ -312,16 +312,16 @@ test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور 
     expect(pursuitSeqUrl, 'seq[1] دنبال‌رو با bridge و ai=1 است').toContain('/arcade/pursuit-rotor-fa/?bridge=');
     expect(pursuitSeqUrl).toContain('ai=1');
 
-    // آیتم اول مسیر پیوند است — پنج مسیر با ضربهٔ واقعی به ترتیب نقطه‌ها
+    // آیتم اول مسیر پیوند است — پنج مسیر با ضربه واقعی به ترتیب نقطه‌ها
     const trailFrame = await gameFrameOf(page, 'trail-fa');
     await playTrailToEnd(trailFrame);
 
-    // پس از seq_done آیتم اول، والد با دکمهٔ «بعدی» به قاب دنبال‌رو (ai=1) می‌رود — کلیک خام از
-    // اکشنابیلیتیِ locator می‌گذرد (پوشش پردهٔ پایان بازی روی ناحیهٔ ریل، کلیک locator را بی‌پایان
+    // پس از seq_done آیتم اول، والد با دکمه «بعدی» به قاب دنبال‌رو (ai=1) می‌رود — کلیک خام از
+    // اکشنابیلیتیِ locator می‌گذرد (پوشش پرده پایان بازی روی ناحیه ریل، کلیک locator را بی‌پایان
     // در انتظار نگه می‌دارد) و خودِ هندلر renderRun(1) را اجرا می‌کند.
     await page.evaluate(() => {
       const btn = document.querySelector('.gmk-sess__next') as HTMLElement | null;
-      if (!btn) throw new Error('دکمهٔ بعدی والد یافت نشد');
+      if (!btn) throw new Error('دکمه بعدی والد یافت نشد');
       btn.click();
     });
     const frame = await gameFrameOf(page, 'pursuit-rotor-fa', 45_000);
@@ -339,25 +339,25 @@ test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور 
     });
 
     await playPursuitToEnd(frame);
-    await expect(frame.locator('#screen-finish'), 'پردهٔ پایان درون‌جلسه نمایان می‌شود').toBeVisible({ timeout: 10_000 });
+    await expect(frame.locator('#screen-finish'), 'پرده پایان درون‌جلسه نمایان می‌شود').toBeVisible({ timeout: 10_000 });
 
     await expect
       .poll(() => diag.arcadePosts.length, { timeout: 30_000, message: 'دو POST (چراغ واکنش + دنبال‌رو) تا پایان دور' })
       .toBe(2);
     const completedPost = diag.arcadePosts.find((p) => p.requestPayload?.game_slug === 'pursuit-rotor-fa');
-    expect(completedPost, 'POST بارنامهٔ دنبال‌رو از میان دو POST یافت شد').toBeTruthy();
-    expect(completedPost!.status, 'POST نتیجهٔ arcade موفق است').toBe(200);
+    expect(completedPost, 'POST بارنامه دنبال‌رو از میان دو POST یافت شد').toBeTruthy();
+    expect(completedPost!.status, 'POST نتیجه arcade موفق است').toBe(200);
     const token = (pursuitSeqUrl.match(/bridge=([0-9a-f]{64})/) ?? [])[1] ?? '';
     expect(completedPost!.url, `POST به مسیر توکن پل می‌رود — ${completedPost!.url}`).toContain(`/api/arcade/${token}/results`);
     const payload = completedPost!.requestPayload ?? {};
-    expect(payload.schema_version, 'نسخهٔ اسکیما همان ۱ است').toBe(1);
+    expect(payload.schema_version, 'نسخه اسکیما همان ۱ است').toBe(1);
     expect(payload.game_slug, 'اسلاگ بارنامه دنبال‌رو است').toBe('pursuit-rotor-fa');
     expect(payload.end_state, 'بارنامه completed است').toBe('completed');
-    expect(payload.level_index, 'level_index مرحلهٔ ۱ است').toBe(1);
+    expect(payload.level_index, 'level_index مرحله ۱ است').toBe(1);
     expect(payload.age_years, 'درون‌جلسه بدون سن: age_years نُل است').toBeNull();
     expect(Number.isInteger(payload.duration_ms), 'duration_ms پل عدد صحیح است').toBe(true);
     const metrics = payload.metrics as Record<string, unknown>;
-    expect(Object.keys(metrics).sort(), 'کلیدهای سنجه عیناً پنج‌گانهٔ قرارداد §۲ دنبال‌رو').toEqual([
+    expect(Object.keys(metrics).sort(), 'کلیدهای سنجه عیناً پنج‌گانه قرارداد §۲ دنبال‌رو').toEqual([
       'passed', 'pr_on_target_mean', 'pr_on_target_round1', 'pr_on_target_round2', 'stars'
     ]);
     const r1 = metrics.pr_on_target_round1 as number;
@@ -365,12 +365,12 @@ test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور 
     const mean = metrics.pr_on_target_mean as number;
     for (const v of [r1, r2, mean]) {
       expect(Number.isInteger(v), 'درصدهای همراهی صحیح‌اند').toBe(true);
-      expect(v, 'درصد همراهی در دامنهٔ ۰ تا ۱۰۰ است').toBeGreaterThanOrEqual(0);
-      expect(v, 'درصد همراهی در دامنهٔ ۰ تا ۱۰۰ است').toBeLessThanOrEqual(100);
+      expect(v, 'درصد همراهی در دامنه ۰ تا ۱۰۰ است').toBeGreaterThanOrEqual(0);
+      expect(v, 'درصد همراهی در دامنه ۰ تا ۱۰۰ است').toBeLessThanOrEqual(100);
     }
     expect(mean, 'میانگین از دو دور محاسبه شده است').toBe(Math.round((r1 + r2) / 2));
     const stars = metrics.stars as number;
-    expect(Number.isInteger(stars) && stars >= 0 && stars <= 3, 'ستاره در دامنهٔ ۰ تا ۳ است').toBe(true);
+    expect(Number.isInteger(stars) && stars >= 0 && stars <= 3, 'ستاره در دامنه ۰ تا ۳ است').toBe(true);
     expect(metrics.passed, 'passed هم‌ارز ستاره>۰ است').toBe(stars > 0 ? 1 : 0);
     expect(payload.score_raw, 'score_raw همان میانگین همراهی است').toBe(mean);
 
@@ -382,7 +382,7 @@ test.describe('دنبال‌رو (pursuit-rotor-fa): دور مستقل، دور 
     await page.getByRole('dialog', { name: 'پایان جلسه' }).getByRole('button', { name: 'پایان جلسه' }).click();
 
     await expect(page.locator('.gmk-sess__summary')).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.gmk-sess__sumhead')).toContainText('خلاصهٔ جلسه');
+    await expect(page.locator('.gmk-sess__sumhead')).toContainText('خلاصه جلسه');
     await expect(page.locator('.gmk-sess__sumhead')).toContainText('امیر رضایی');
     const cards = page.locator('.gmk-sess__sumcard');
     await expect(cards).toHaveCount(2);

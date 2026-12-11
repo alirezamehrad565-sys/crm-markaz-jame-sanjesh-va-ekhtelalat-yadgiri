@@ -10,6 +10,7 @@ import { reportToCsv, arcadeHtmlSection } from './report';
 import { PURPOSE_FA, QUALITY_FA, TERM_FA, VALIDITY_FA } from './glossary';
 import { stageCatalogOf, STAGE_ID_PATTERN } from './stages';
 import { sanitizeLastQueueRefs } from './session-engine';
+import { jalaliLabel, tehranYmdOf } from '@core/shared';
 
 const MetricSchema = z.object({
   id: z.string().trim().min(3).max(64),
@@ -201,35 +202,49 @@ function sessionValidationError(
   return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { 'Cache-Control': 'no-store' });
 }
 
+/* ارقام فارسی متن چاپی گزارش — هم‌آوا با arcade-report.js؛ ستون‌های عددی CSV لاتین می‌مانند */
+const REPORT_FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+function faNumHtml(v: unknown): string {
+  return String(v ?? '').replace(/[0-9]/g, (d) => REPORT_FA_DIGITS[Number(d)]);
+}
+
 function renderReportHtml(report: import('./report').ChildGameReport, childId: string, arcadeRows: ArcadeResultRow[] = []): string {
   const esc = (s: unknown): string =>
     String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const dateFa = (iso: string | null): string => {
+    if (!iso) return '—';
+    try {
+      return jalaliLabel(tehranYmdOf(iso));
+    } catch {
+      return esc(iso);
+    }
+  };
   const sessionRows = report.sessions.map((s) => {
     const sum = (s.computed?.summary ?? {}) as { totals?: Record<string, number>; pct?: Record<string, number | null>; rt?: { median?: number | null }; stage?: { title_fa?: string; stars?: number; passed?: boolean } };
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
     const stageCell = st && typeof st.stars === 'number'
-      ? esc(st.title_fa ?? '') + (st.passed ? ' · ستاره‌ها: ' + st.stars : ' · ناتمام')
+      ? esc(st.title_fa ?? '') + (st.passed ? ' · ستاره‌ها: ' + faNumHtml(st.stars) : ' · ناتمام')
       : '—';
     const validity = s.computed?.validity;
     const quality = s.computed?.quality_verdict;
     const qualityFa = quality && quality in QUALITY_FA ? QUALITY_FA[quality as QualityVerdict] : quality;
-    return `<tr><td>${esc(s.session_id.slice(0, 8))}</td><td>${esc(PURPOSE_FA[s.purpose] ?? s.purpose)}</td>` +
+    return `<tr><td>${esc(s.mission_title || s.mission_ref || '—')}</td><td>${dateFa(s.started_at)}</td><td>${esc(PURPOSE_FA[s.purpose] ?? s.purpose)}</td>` +
       `<td>${esc(validity ? VALIDITY_FA[validity] ?? validity : '')}</td>` +
-      `<td>${esc(qualityFa)}</td><td>${esc(sum.totals?.total ?? '—')}</td>` +
-      `<td>${esc(sum.pct?.correct_go ?? '—')}</td><td>${esc(sum.pct?.correct_nogo ?? '—')}</td>` +
-      `<td>${esc(sum.pct?.commission ?? '—')}</td><td>${esc(sum.pct?.omission ?? '—')}</td>` +
-      `<td>${stageCell}</td><td>${esc(attemptCount)}</td></tr>`;
+      `<td>${esc(qualityFa)}</td><td>${esc(faNumHtml(sum.totals?.total ?? '—'))}</td>` +
+      `<td>${esc(sum.pct?.correct_go == null ? '—' : faNumHtml(sum.pct.correct_go))}</td><td>${esc(sum.pct?.correct_nogo == null ? '—' : faNumHtml(sum.pct.correct_nogo))}</td>` +
+      `<td>${esc(sum.pct?.commission == null ? '—' : faNumHtml(sum.pct.commission))}</td><td>${esc(sum.pct?.omission == null ? '—' : faNumHtml(sum.pct.omission))}</td>` +
+      `<td>${stageCell}</td><td>${esc(faNumHtml(attemptCount))}</td></tr>`;
   }).join('');
   const compareRows = report.comparison.by_metric.map((m) =>
-    `<tr><td>${esc(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(p.value)).join(' → ') || '—'}</td></tr>`
+    `<tr><td>${esc(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc(m.unit)}</td><td>${m.points.map((p) => esc(faNumHtml(p.value))).join(' → ') || '—'}</td></tr>`
   ).join('');
   /* قاعدهٔ بازنگری تجویز (G2) — فقط وقتی ردیفی هست بخش ساخته می‌شود؛ برچسب «آموزشی، نه بالینی» اجباری است. */
   const reviewSection = (report.review ?? []).length > 0
     ? `<h2>پیشنهاد بازنگری تجویز (قاعدهٔ آموزشی)</h2>
 <table><thead><tr><th>تمرین</th><th>پله</th><th>دنبالهٔ ناکامی</th><th>پیام</th></tr></thead>
 <tbody>${(report.review ?? []).map((r) =>
-      `<tr><td>${esc(r.mission_ref)}</td><td>${esc(r.stage_title ?? r.stage_id ?? '—')}</td><td>${esc(r.failing_sessions)}</td><td>${esc(r.message_fa)}</td></tr>`
+      `<tr><td>${esc(r.mission_ref)}</td><td>${esc(r.stage_title ?? r.stage_id ?? '—')}</td><td>${esc(faNumHtml(r.failing_sessions))}</td><td>${esc(r.message_fa)}</td></tr>`
     ).join('')}</tbody></table>
 <p class="muted">قاعده: دو جلسهٔ پیاپیِ کاملِ آخر زیر ملاک گذارِ همان پله؛ نخستین جلسهٔ هر تمرین (کالیبراسیون) شمرده نمی‌شود — نسخهٔ قاعده ${esc(report.review_rules?.version ?? '')}، نسخهٔ گیت پله‌ها ${esc(report.review_rules?.stage_rules_version ?? '')}.</p>`
     : '';
@@ -245,17 +260,17 @@ function renderReportHtml(report: import('./report').ChildGameReport, childId: s
   .muted { color: #6E7B76; font-size: 12px; }
 </style></head><body>
 <h1>گزارش جلسه‌های تمرین — کودک ${esc(childId.slice(0, 8))}</h1>
-<p class="muted">${esc(report.session_count)} جلسه · تولید ${esc(report.generated_at)} · این گزارش هیچ تفسیر بالینی تولید نمی‌کند — تفسیر با درمانگر است.</p>
+<p class="muted">${esc(faNumHtml(report.session_count))} جلسه · تولید ${dateFa(report.generated_at)} · این گزارش هیچ تفسیر بالینی تولید نمی‌کند — تفسیر با درمانگر است.</p>
 <h2>خلاصهٔ محاسبه‌شدهٔ جلسه‌ها</h2>
-<table><thead><tr><th>جلسه</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پاسخ خام</th></tr></thead>
-<tbody>${sessionRows || '<tr><td colspan="11">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table>
+<table><thead><tr><th>مأموریت</th><th>تاریخ</th><th>حالت</th><th>اعتبار</th><th>کیفیت</th><th>آزمون</th><th>گو درست٪</th><th>نوگو درست٪</th><th>خطای پاسخ به غیرهدف (کمیسیون)٪</th><th>خطای حذف (اومیشن)٪</th><th>مرحله</th><th>پاسخ خام</th></tr></thead>
+<tbody>${sessionRows || '<tr><td colspan="12">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table>
 <h2>مقایسهٔ جلسه‌ها (قدیمی → جدید)</h2>
 <table><thead><tr><th>سنجه</th><th>واحد</th><th>سری زمانی</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">سنجه‌ای ثبت نشده</td></tr>'}</tbody></table>
 ${reviewSection}
 ${arcadeHtmlSection(arcadeRows)}
 <h2>لایهٔ خام</h2>
-<p class="muted">${esc(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} پاسخ خام با شواهد نمایش (مُهر زمان/افت فریم/لمس‌ها) در خروجی JSON همین مسیر در دسترس است — تفکیک خام/محاسبه‌شده حفظ شده.</p>
+<p class="muted">${esc(faNumHtml(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0)))} پاسخ خام با شواهد نمایش (مُهر زمان/افت فریم/لمس‌ها) در خروجی JSON همین مسیر در دسترس است — تفکیک خام/محاسبه‌شده حفظ شده.</p>
 </body></html>`;
 }
 

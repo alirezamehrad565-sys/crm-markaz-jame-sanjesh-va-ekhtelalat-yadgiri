@@ -900,7 +900,8 @@ describe('حالت جلسهٔ درمانگر — نقشهٔ اجرا و مکث �
     expect(src).toContain('`فعالیت ${fa(idx + 1)} از ${fa(total)} — ${titleOf(idx)}`');
     expect(src).toContain('const dots = runDotsOf(live, idx)');
     expect(src).toContain('`مکث آرام — سپس: ${titleOf(idx)}`');
-    expect(src).toContain('runTeardown = attachExpiryWatch(container, live, idx)');
+    expect(src).toContain('const stopExpiry = attachExpiryWatch(container, live, idx)');
+    expect(src).toContain('runTeardown = () => {');
   });
 });
 
@@ -954,7 +955,7 @@ describe('حالت جلسهٔ درمانگر — تک‌لینک خانواده 
   test('دکمهٔ ریل «لینک خانواده» در اجرای زنده سرپا می‌ماند و ردیف ریل همان ترتیب کهنه را دارد', () => {
     expect(src).toContain('onclick: () => openFamilyLinkModal(live)');
     expect(src).toContain("}, icon('send', 15), 'لینک خانواده')");
-    expect(src).toContain("class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, endBtn, collapseBtn)");
+    expect(src).toContain("class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, fsBtn, endBtn, collapseBtn)");
   });
 });
 
@@ -983,7 +984,7 @@ describe('حالت جلسهٔ درمانگر — بارگذاری قاب و شک
   });
 
   test('کارت خطای قاب: پیام دقیق + دکمهٔ تلاش دوباره با بازنشانی src و ماندن «بعدی» در ریل', () => {
-    expect(src).toContain("'این فعالیت بارگذاری نشد.'");
+    expect(src).toContain('این فعالیت باز نشد؛ نگران نباشید — یک بار دیگر امتحان می‌کنیم.');
     expect(src).toContain("'تلاش دوباره'");
     expect(src).toContain('function frameErrorCardOf(src, onRetry)');
     expect(src).toContain('function resetFrame(frame, src, onRearmed)');

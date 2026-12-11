@@ -1,14 +1,14 @@
 import { test, expect, type Page, type APIResponse } from '@playwright/test';
 
-// آزمون مرورگری «قطار حساب» (kind تازهٔ mathfacts — mathfacts1@1.0.0) با زنجیرهٔ واقعی
-// publish(migration) → prescription → mission → link → صفحهٔ /m/<token> روی موتور واقعی 8791
-// (بستهٔ mathfacts1 از مایگریشن 0151 منتشرشده است؛ هدف math_facts با همان مایگریشن به mathfacts1 بسته شده).
+// آزمون مرورگری «قطار حساب» (kind تازه mathfacts — mathfacts1@1.0.0) با زنجیره واقعی
+// publish(migration) → prescription → mission → link → صفحه /m/<token> روی موتور واقعی 8791
+// (بسته mathfacts1 از مایگریشن 0151 منتشرشده است؛ هدف math_facts با همان مایگریشن به mathfacts1 بسته شده).
 //
-// همان شکل numcompare-session.spec.ts با سه دکمهٔ گزینه: موتور نشست شاخهٔ generic choice را اجرا می‌کند
-// (session.js:1498-1593 — prompt معادله + سه .play-option) و kind قطار (kinds/mathfacts.js) پردهٔ آغاز،
-// تمرین دوقدمی و اختتام را می‌سازد. پین نشت و پین ترتیب همان قرارداد: ترتیب سروِشده = ترتیب آرایهٔ بانک
-// در مرحلهٔ s1 (service.ts:1280-1296؛ MATHFACTS_STAGE_BANDS.s1=['a'] — ۷ آموزش باند a و سپس ۶ پروب).
-// درستی هر آیتم از شناسهٔ واقعی سرو‌شده + بانک مولد (item.correct) تعیین و ضربه با pointerdown واقعی زده می‌شود.
+// همان شکل numcompare-session.spec.ts با سه دکمه گزینه: موتور نشست شاخه generic choice را اجرا می‌کند
+// (session.js:1498-1593 — prompt معادله + سه .play-option) و kind قطار (kinds/mathfacts.js) پرده آغاز،
+// تمرین دوقدمی و اختتام را می‌سازد. پین نشت و پین ترتیب همان قرارداد: ترتیب سروِشده = ترتیب آرایه بانک
+// در مرحله s1 (service.ts:1280-1296؛ MATHFACTS_STAGE_BANDS.s1=['a'] — ۷ آموزش باند a و سپس ۶ پروب).
+// درستی هر آیتم از شناسه واقعی سرو‌شده + بانک مولد (item.correct) تعیین و ضربه با pointerdown واقعی زده می‌شود.
 
 import { MATHFACTS_BANKS } from '../../scripts/make-mathfacts-seed-sql.mjs';
 
@@ -24,7 +24,7 @@ const FEEDBACK_OK = 'گرفتی!';
 const bank = MATHFACTS_BANKS[0];
 const mission = bank.body.missions[0];
 const truthById = new Map<string, number>(mission.items.map((it) => [it.id, it.correct]));
-// ترتیب موردانتظار مرحلهٔ s1 — آینهٔ itemInStageFor('mathfacts', item, 's1')
+// ترتیب موردانتظار مرحله s1 — آینه itemInStageFor('mathfacts', item, 's1')
 const STAGE1_EXPECTED_IDS: string[] = mission.items
   .filter((it) => it.phase === 'probe' || (it.phase === 'train' && it.stim.band === 'a'))
   .map((it) => it.id);
@@ -36,7 +36,7 @@ function truthOf(id: string): number {
   return t;
 }
 
-// تمرین تعاملی kind (kinds/mathfacts.js:84-87): هر دو قدم گزینهٔ درست index=۱ دارند
+// تمرین تعاملی kind (kinds/mathfacts.js:84-87): هر دو قدم گزینه درست index=۱ دارند
 // («۲ + ۳» از ۴/۵/۱۲ و «۶ − ۲» از ۳/۴/۸)
 function practiceTruthOf(badge: string): number {
   if (badge.includes('۱') || badge.includes('۲')) return 1;
@@ -94,7 +94,7 @@ function attachCollector(page: Page, token: string): Collector {
         try {
           const j = JSON.parse(txt) as { data?: { item?: ServedItem | null } };
           if (j?.data?.item) col.served.push(j.data.item);
-        } catch { /* بدنهٔ ناقص — در پین نشت پوشش داده می‌شود */ }
+        } catch { /* بدنه ناقص — در پین نشت پوشش داده می‌شود */ }
       }).catch(() => { /* بدنه پس از ناوبری در دسترس نیست */ });
       return;
     }
@@ -170,7 +170,7 @@ async function driveChildSession(
       if (lastSig !== sig) {
         lastSig = sig;
         await stageBtn.first().dispatchEvent('click', CLICK_INIT);
-        await expect(page.locator('#btn-gate-open'), `${opts.label}: پردهٔ پایان والد پس از اتمام مأموریت`)
+        await expect(page.locator('#btn-gate-open'), `${opts.label}: پرده پایان والد پس از اتمام مأموریت`)
           .toBeVisible({ timeout: 20_000 });
         return;
       }
@@ -185,7 +185,7 @@ async function driveChildSession(
         lastSig = sig;
         const truth = opts.truthOf(cur.id);
         if (!(truth >= 0 && truth < n)) {
-          throw new Error(`${opts.label}: گزینهٔ درست آیتم ${cur.id} بیرون از محدوده است (${truth} از ${n})`);
+          throw new Error(`${opts.label}: گزینه درست آیتم ${cur.id} بیرون از محدوده است (${truth} از ${n})`);
         }
         try {
           await options.nth(truth).dispatchEvent('pointerdown', TAP_INIT);
@@ -215,9 +215,9 @@ function authHeaders(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}` };
 }
 
-test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کودک روی موتور واقعی', () => {
+test.describe('قطار حساب (mathfacts) — زنجیره کامل کودک روی موتور واقعی', () => {
 
-  test('پیوند مأموریت → صفحهٔ کودک با سه دکمه → حل واقعی ۱۳ آیتم مرحلهٔ ۱ → پایان → دروازهٔ والد → تأیید پایبندی → سنجهٔ دقت ۱۰۰٪', async ({ page }) => {
+  test('پیوند مأموریت → صفحه کودک با سه دکمه → حل واقعی ۱۳ آیتم مرحله ۱ → پایان → دروازهٔ والد → تأیید پایبندی → سنجه دقت ۱۰۰٪', async ({ page }) => {
     test.setTimeout(420_000);
 
     // —— ورود مدیر از رابط واقعی (قرارداد پین ورود: manager/1234)
@@ -228,7 +228,7 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
     await page.click('#login-submit');
     await page.waitForURL(/#\/dashboard/, { timeout: 15_000 });
 
-    // —— زنجیرهٔ سرور با API واقعی موتور
+    // —— زنجیره سرور با API واقعی موتور
     const bearer = await bearerOf(page);
     const api = page.context().request;
     const H = authHeaders(bearer);
@@ -263,11 +263,11 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
       'صدور پیوند مأموریت');
     expect(link.token, 'توکن پیوند دوضئیتی jti.secret').toMatch(/^[0-9a-f-]{36}\.[0-9a-f]{64}$/);
 
-    // —— صفحهٔ والد پیش از شروع (parent_pre) با متن پیش از بازیِ بانک
+    // —— صفحه والد پیش از شروع (parent_pre) با متن پیش از بازیِ بانک
     const col = attachCollector(page, link.token);
     const res = await page.goto(`/m/${link.token}`, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ /m').toBe(200);
-    await expect(page.locator('#btn-start'), 'دکمهٔ «آمادهٔ شروع هستیم» در حالت parent_pre').toBeVisible({ timeout: 15_000 });
+    expect(res?.status(), 'بارگذاری صفحه /m').toBe(200);
+    await expect(page.locator('#btn-start'), 'دکمه «آماده شروع هستیم» در حالت parent_pre').toBeVisible({ timeout: 15_000 });
     await expect(page.locator('h1')).toContainText('قطار حساب');
     await expect(page.locator('.pill')).toContainText('حس عدد — قطار حساب');
     const preHtml = await page.content();
@@ -275,21 +275,21 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
 
     // —— شروع توسط والد → child_active با نشانه‌گذاری kind قطار حساب
     await page.locator('#btn-start').click();
-    await expect(page.locator('#play-root'), 'صحنهٔ بازی کودک پس از شروع').toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('#play-root'), 'صحنه بازی کودک پس از شروع').toBeVisible({ timeout: 20_000 });
     await expect(page.locator('#play-root')).toHaveAttribute('data-kind', 'mathfacts');
 
     const activeHtml = await page.content();
-    expect(activeHtml, 'نشان kind در نشانه‌گذاری صفحهٔ کودک').toContain('data-kind="mathfacts"');
-    expect(activeHtml, 'پین نشت: محتوای صفحهٔ کودک هیچ رشتهٔ correct ندارد').not.toContain('correct');
+    expect(activeHtml, 'نشان kind در نشانه‌گذاری صفحه کودک').toContain('data-kind="mathfacts"');
+    expect(activeHtml, 'پین نشت: محتوای صفحه کودک هیچ رشته correct ندارد').not.toContain('correct');
 
     const activeState = await dataOf<{ state: string; playStage?: { id: string; title_fa: string } }>(
       await api.get(`/api/m/${link.token}/state`, { headers: H }), 'وضعیت پس از شروع');
     expect(activeState.state, 'وضعیت پس از شروع child_active است').toBe('child_active');
-    expect(activeState.playStage?.id, 'مرحلهٔ جاری s1 است').toBe('s1');
-    expect(activeState.playStage?.title_fa, `عنوان مرحلهٔ ۱ «${STAGE1_TITLE}»`).toBe(STAGE1_TITLE);
+    expect(activeState.playStage?.id, 'مرحله جاری s1 است').toBe('s1');
+    expect(activeState.playStage?.title_fa, `عنوان مرحله ۱ «${STAGE1_TITLE}»`).toBe(STAGE1_TITLE);
 
-    // —— حل واقعی: پردهٔ آغاز، تمرین دوقدمی سه‌گزینه‌ای، پردهٔ مرحله، ۱۳ آیتم، پایان
-    await expect(page.locator('#play-stage .play-btn--intro'), 'دکمهٔ بزرگ پردهٔ آغاز').toBeVisible({ timeout: 15_000 });
+    // —— حل واقعی: پرده آغاز، تمرین دوقدمی سه‌گزینه‌ای، پرده مرحله، ۱۳ آیتم، پایان
+    await expect(page.locator('#play-stage .play-btn--intro'), 'دکمه بزرگ پرده آغاز').toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#play-stage .play-intro__name')).toContainText('قطار حساب');
 
     await driveChildSession(page, col, {
@@ -299,18 +299,18 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
       label: 'mathfacts'
     });
 
-    // —— پین ترتیب: آیتم‌های سرو‌شدهٔ واقعی دقیقاً ترتیب بانک در مرحلهٔ s1
+    // —— پین ترتیب: آیتم‌های سرو‌شده واقعی دقیقاً ترتیب بانک در مرحله s1
     const servedIds = col.served.map((it) => it.id);
-    expect(col.served.length, 'دقیقاً ۱۳ آیتم مرحلهٔ s1 سرو شد').toBe(13);
+    expect(col.served.length, 'دقیقاً ۱۳ آیتم مرحله s1 سرو شد').toBe(13);
     expect(servedIds, 'ترتیب سروِشده = ترتیب بانک (اثبات کد service.ts:1280-1296)').toEqual(STAGE1_EXPECTED_IDS);
-    expect(STAGE1_TRAIN_COUNT, 'هفت آموزش باند a در مرحلهٔ ۱').toBe(7);
+    expect(STAGE1_TRAIN_COUNT, 'هفت آموزش باند a در مرحله ۱').toBe(7);
     for (const it of col.served) {
       expect(it.type, `نوع آیتم ${it.id}`).toBe('choice');
       expect(it.options ?? [], `سه‌گزینه‌ای بودن ${it.id}`).toHaveLength(3);
       expect((it.prompt ?? '').includes('؟'), `معادله در پرامپت ${it.id}`).toBe(true);
     }
     for (const raw of col.nextRawBodies) {
-      expect(raw, 'پین نشت: بدنهٔ هر پاسخ next-item بدون کلید').not.toContain('correct');
+      expect(raw, 'پین نشت: بدنه هر پاسخ next-item بدون کلید').not.toContain('correct');
     }
 
     // —— بازخورد واقعی: آموزش با پیام آرام، پروب بی‌پیام
@@ -320,7 +320,7 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
     expect(trainFb.length, 'هفت بازخورد آموزش').toBe(7);
     expect(probeFb.length, 'شش پروب بی‌بازخورد').toBe(6);
     for (const f of trainFb) {
-      expect(f.correct, 'همهٔ تمرین‌ها درست حل شد').toBe(true);
+      expect(f.correct, 'همه تمرین‌ها درست حل شد').toBe(true);
       expect(f.message, 'پیام آموزشی «گرفتی!»').toBe(FEEDBACK_OK);
     }
     for (const f of probeFb) {
@@ -328,14 +328,14 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
       expect(f.message, 'پروب بی‌پیام است').toBeUndefined();
     }
 
-    // —— پردهٔ پایان کودک (child_done)
+    // —— پرده پایان کودک (child_done)
     const doneHtml = await page.content();
-    expect(doneHtml, 'پین نشت: پردهٔ پایان هم بدون کلید').not.toContain('correct');
+    expect(doneHtml, 'پین نشت: پرده پایان هم بدون کلید').not.toContain('correct');
     await expect(page.locator('h1')).toContainText('امروز تمام شد!');
-    await expect(page.locator('.stage-done__badge')).toContainText(`مرحلهٔ ۱ — ${STAGE1_TITLE}`);
-    await expect(page.locator('.stage-done__stars .star--lit'), 'سه ستارهٔ روشن').toHaveCount(3);
+    await expect(page.locator('.stage-done__badge')).toContainText(`مرحله ۱ — ${STAGE1_TITLE}`);
+    await expect(page.locator('.stage-done__stars .star--lit'), 'سه ستاره روشن').toHaveCount(3);
     await expect(page.locator('.stage-done .play-endcard__note--ok')).toContainText('این مرحله را کامل کردی!');
-    await expect(page.locator('.stage-done')).toContainText(`مرحلهٔ بعدی: ${NEXT_STAGE_TITLE}`);
+    await expect(page.locator('.stage-done')).toContainText(`مرحله بعدی: ${NEXT_STAGE_TITLE}`);
     await expect(page.locator('.stage-done')).toContainText('مجموع ستاره‌های تو: ۳');
 
     // —— دروازهٔ والد دوضربه‌ای و دو تأیید پایبندی (page-boot.js:17-21)
@@ -350,7 +350,7 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
 
     // قرارداد واقعی صفحه (page.ts:205 و service.confirm:1631-1651): برچسب دکمه از adherenceConfirmed
     // (confirm2_at) می‌خواند و تأیید دوم در همان گام وضعیت را closed می‌کند — پس برچسب هر دو ضربه
-    // «تأیید انجام شد (۱)» است و ضربهٔ دوم مستقیم به پردهٔ «ثبت شد» می‌رسد.
+    // «تأیید انجام شد (۱)» است و ضربه دوم مستقیم به پرده «ثبت شد» می‌رسد.
     await confirmBtn.click();
     await expect(confirmBtn).toBeVisible({ timeout: 15_000 });
     await expect(confirmBtn).toContainText('تأیید انجام شد (۱)');
@@ -378,7 +378,7 @@ test.describe('قطار حساب (mathfacts) — زنجیرهٔ کامل کود�
     const metric = (sess.metrics ?? []).find((m) => m.metricId === METRIC_ID);
     expect(metric?.value, `${METRIC_ID} با حل بی‌نقص برابر ۱۰۰`).toBe(100);
     expect(metric?.probeCount, 'سنجه فقط از شش پروب ساخته شد').toBe(6);
-    expect(sess.summary?.pct?.accuracy, 'دقت کل خلاصهٔ نشست ۱۰۰').toBe(100);
+    expect(sess.summary?.pct?.accuracy, 'دقت کل خلاصه نشست ۱۰۰').toBe(100);
 
     expect(detail.attempts.length, '۱۳ پاسخ ثبت شده در سرور').toBe(13);
     expect(detail.attempts.filter((a) => a.phase === 'train'), 'هفت پاسخ آموزش').toHaveLength(7);

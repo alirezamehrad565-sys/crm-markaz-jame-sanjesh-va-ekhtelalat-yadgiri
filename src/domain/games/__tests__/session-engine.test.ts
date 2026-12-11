@@ -216,6 +216,32 @@ describe('موتور جلسه — سلسله‌مراتب توجه درون‌ب
   });
 });
 
+describe('موتور جلسه — قرارداد تازگی (قفل L1، عین rankScored توصیه‌گر)', () => {
+  it('در هم‌امتیازی، هرگز-اجرا پیشِ اجراشده می‌نشیند — kindِ تجویزدارِ دارای سابقه پس از arcadeِ هرگز-اجرای هم‌امتیاز', () => {
+    const draft = composeSession(baseInput({
+      ageYears: 9,
+      band: 'band7_12',
+      focusKeys: ['math'],
+      arcadeRows: [
+        row('sd-binding-fa', '2026-10-01 10:00:00'),
+        row('sd-glance-fa', '2026-10-02 10:00:00'),
+        row('sd-pairs-fa', '2026-10-03 10:00:00'),
+        row('sd-clash-fa', '2026-10-04 10:00:00'),
+        row('sd-matrix-fa', '2026-10-05 10:00:00'),
+        row('sd-tapSeq-fa', '2026-10-06 10:00:00'),
+        row('sd-fluency-fa', '2026-10-07 10:00:00'),
+        row('challenge-10-seconds-fa', '2026-10-08 10:00:00'),
+        row('sd-dots-fa', '2026-11-01 10:00:00'),
+        row('sd-dots-fa', '2026-11-02 10:00:00')
+      ],
+      prescriptions: [{ ref: 'numline1', status: 'active' }]
+    }));
+    const mains = draft.items.filter((i) => i.slot === 'main');
+    expect(mains[0]?.ref).toBe('sd-math-fa');
+    expect(draft.items.map((i) => i.ref)).not.toContain('numline');
+  });
+});
+
 describe('موتور جلسه — پالایش last_queue_refs ورودی endpoint', () => {
   it('مقدار نگه‌داشته‌شده نسخهٔ trim‌شده است تا چرخش ماژول با شناسهٔ صف هم‌خوان شود', () => {
     expect(sanitizeLastQueueRefs([' span ', 'nback', '  frog-memory-fa\t'])).toEqual(['span', 'nback', 'frog-memory-fa']);

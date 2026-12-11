@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 // آزمون مرورگری «آینه‌های پنهان» (pinball-recall-fa) — موج ۱.۲۷.۱۴۵.
-// یک دور کامل مستقل: پردهٔ آغاز → نمایش آینه‌ها → پیش‌گویی خروج → انیمیشن مسیر → دور بعد
-// → خلاصه با «پایان و دیدن خلاصه». قرارداد بارنامهٔ پل به‌صورت رفتاری در
-// arcade-pinball-criterion.test.ts پوشش داده می‌شود؛ پل خود مشترکِ همهٔ بازی‌هاست.
+// یک دور کامل مستقل: پرده آغاز → نمایش آینه‌ها → پیش‌گویی خروج → انیمیشن مسیر → دور بعد
+// → خلاصه با «پایان و دیدن خلاصه». قرارداد بارنامه پل به‌صورت رفتاری در
+// arcade-pinball-criterion.test.ts پوشش داده می‌شود؛ پل خود مشترکِ همه بازی‌هاست.
 
 test.use({ viewport: { width: 834, height: 1112 } });
 
@@ -15,7 +15,7 @@ const fa = (n: number): string =>
 
 test.describe('آینه‌های پنهان — مرورگر', () => {
 
-  test('بارگذاری پاک: پردهٔ آغاز، بدون ایموجی، بدون خطای کنسول', async ({ page }) => {
+  test('بارگذاری پاک: پرده آغاز، بدون ایموجی، بدون خطای کنسول', async ({ page }) => {
     const consoleErrors: string[] = [];
     const failedRequests: string[] = [];
     page.on('console', (msg) => {
@@ -25,7 +25,7 @@ test.describe('آینه‌های پنهان — مرورگر', () => {
     page.on('requestfailed', (req) => failedRequests.push(req.url()));
 
     const res = await page.goto(PB_PAGE, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ بازی').toBe(200);
+    expect(res?.status(), 'بارگذاری صفحه بازی').toBe(200);
 
     await expect(page.locator('#panel-intro')).toBeVisible();
     await expect(page.locator('#panel-intro')).not.toHaveText(EMOJI_RE);
@@ -50,7 +50,7 @@ test.describe('آینه‌های پنهان — مرورگر', () => {
     const root = page.locator('#pb-root');
     await expect(root).toBeVisible();
 
-    /* فاز به‌خاطر‌سپاری: تختهٔ ۴×۴ یعنی ۱۶ نشانگر خروج روی حلقه */
+    /* فاز به‌خاطر‌سپاری: تخته ۴×۴ یعنی ۱۶ نشانگر خروج روی حلقه */
     await expect(root).toHaveAttribute('data-phase', 'view');
     await expect(page.locator('#pb-board .pb-indicator')).toHaveCount(16);
     await expect(page.locator('#pb-board .pb-bumper-g')).toHaveCount(5);

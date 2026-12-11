@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-// آزمون مرورگری «نگهبان توجه» (vigilance-fa) — آینهٔ ساختاری spatial-nback-session.spec.ts بر مبنای
-// docs/games/design/ARCADE-RECONNECT-DESIGN.fa.md (§۲ کلیدهای metrics، §۳ نقطهٔ گزارش showEnd،
-// §۵ خط نمایش، §۶-۴ دور مستقل و دور درون‌جلسه). نقطهٔ گزارش: showEnd (js/vigilance.js:438+).
-// حل واقعی پارادایم SART: کارت #vg-card رقم فعلی را با dataset.d می‌دهد؛ به همهٔ ارقام غیر از ۳
-// روی #vg-stage ضربه می‌زنیم (یک ضربه در هر محرک، با گارد پردهٔ خالی) — اجرای بی‌نقص یعنی
+// آزمون مرورگری «نگهبان توجه» (vigilance-fa) — آینه ساختاری spatial-nback-session.spec.ts بر مبنای
+// docs/games/design/ARCADE-RECONNECT-DESIGN.fa.md (§۲ کلیدهای metrics، §۳ نقطه گزارش showEnd،
+// §۵ خط نمایش، §۶-۴ دور مستقل و دور درون‌جلسه). نقطه گزارش: showEnd (js/vigilance.js:438+).
+// حل واقعی پارادایم SART: کارت #vg-card رقم فعلی را با dataset.d می‌دهد؛ به همه ارقام غیر از ۳
+// روی #vg-stage ضربه می‌زنیم (یک ضربه در هر محرک، با گارد پرده خالی) — اجرای بی‌نقص یعنی
 // مهار ۱ و حذف ۰ در هر دو بلاک اصلی؛ سنجه‌ها فقط از stats.mains جمع می‌شود (گرم‌کردن محسوب نیست).
 
 test.use({ viewport: { width: 834, height: 1112 } });
@@ -109,11 +109,11 @@ async function gameFrameOf(page: import('@playwright/test').Page, slug: string, 
   }
 }
 
-// حل کامل یک اجرای SART با ضربهٔ واقعی: پول کارت #vg-card — اگر پردهٔ خالی نیست و رقم ناگو (۳)
+// حل کامل یک اجرای SART با ضربه واقعی: پول کارت #vg-card — اگر پرده خالی نیست و رقم ناگو (۳)
 // نیست، یک pointerdown روی #vg-stage می‌فرستیم؛ پس از هر ضربه تا خالی‌شدن پرده صبر می‌کنیم تا
-// هر محرک دقیقاً یک ضربه بخورد. پردهٔ استراحت بین‌بلاکی با «ادامه» بسته می‌شود.
+// هر محرک دقیقاً یک ضربه بخورد. پرده استراحت بین‌بلاکی با «ادامه» بسته می‌شود.
 async function playVigilanceToEnd(frame: import('@playwright/test').Frame): Promise<void> {
-  await expect(frame.locator('#vg-intro'), 'پردهٔ آغاز نگهبان توجه نمایان است').toBeVisible({ timeout: 15_000 });
+  await expect(frame.locator('#vg-intro'), 'پرده آغاز نگهبان توجه نمایان است').toBeVisible({ timeout: 15_000 });
   await frame.locator('#vg-start').click();
   await expect(frame.locator('#vg-intro')).toBeHidden({ timeout: 5_000 });
 
@@ -143,7 +143,7 @@ async function playVigilanceToEnd(frame: import('@playwright/test').Frame): Prom
     } else if (!tappedThisStim && state.digit !== '' && state.digit !== '3') {
       await frame.evaluate(() => {
         const stage = document.getElementById('vg-stage');
-        if (!stage) throw new Error('صحنهٔ ضربه یافت نشد');
+        if (!stage) throw new Error('صحنه ضربه یافت نشد');
         stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'touch', isPrimary: true }));
       });
       tappedThisStim = true;
@@ -153,17 +153,17 @@ async function playVigilanceToEnd(frame: import('@playwright/test').Frame): Prom
 }
 
 test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور درون‌جلسه با پل نتیجه', () => {
-  test('دور مستقل کامل نگهبان توجه: حل واقعی SART، پردهٔ پایان، صفر تماس arcade', async ({ page }) => {
+  test('دور مستقل کامل نگهبان توجه: حل واقعی SART، پرده پایان، صفر تماس arcade', async ({ page }) => {
     test.setTimeout(480_000);
     const diag = attachDiagnostics(page);
     await clearVigilanceStorage(page);
 
     const res = await page.goto(VG_PAGE, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ نگهبان توجه').toBe(200);
+    expect(res?.status(), 'بارگذاری صفحه نگهبان توجه').toBe(200);
     const frame = await gameFrameOf(page, 'vigilance-fa');
 
     await playVigilanceToEnd(frame);
-    await expect(frame.locator('#vg-end'), 'پردهٔ پایان پس از بلاک‌ها نمایان می‌شود').toBeVisible({ timeout: 5_000 });
+    await expect(frame.locator('#vg-end'), 'پرده پایان پس از بلاک‌ها نمایان می‌شود').toBeVisible({ timeout: 5_000 });
 
     expect(diag.arcadeCalls, `فراخوان arcade در دور مستقل — ${diag.arcadeCalls.join(' | ')}`).toHaveLength(0);
     const pending = await page.evaluate(() => window.localStorage.getItem('__arcade_bridge_pending'));
@@ -232,7 +232,7 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     expect(firstSeqUrl).toContain('ai=0');
 
     const frameEl = page.locator('iframe.gmk-sess__frame');
-    await expect(frameEl).toHaveAttribute('src', /^\/arcade\/vigilance-fa\/\?bridge=[0-9a-f]{64}&ai=0$/, { timeout: 15_000 });
+    await expect(frameEl).toHaveAttribute('src', /^\/arcade\/vigilance-fa\/\?bridge=[0-9a-f]{64}&ai=0&embed=1&theme=dark$/, { timeout: 15_000 });
     const frame = await gameFrameOf(page, 'vigilance-fa');
     await expect(frame.locator('#vg-intro')).toBeVisible({ timeout: 15_000 });
     await expect(page.url()).toMatch(/s=run&sid=[0-9a-f-]{36}&i=0/);
@@ -247,24 +247,24 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
     });
 
     await playVigilanceToEnd(frame);
-    await expect(frame.locator('#vg-end'), 'پردهٔ پایان درون‌جلسه نمایان می‌شود').toBeVisible({ timeout: 5_000 });
+    await expect(frame.locator('#vg-end'), 'پرده پایان درون‌جلسه نمایان می‌شود').toBeVisible({ timeout: 5_000 });
 
     await expect
       .poll(() => diag.arcadePosts.length, { timeout: 10_000, message: 'رسیدن POST completed پایان دور' })
       .toBe(1);
     const completedPost = diag.arcadePosts[0];
-    expect(completedPost.status, 'POST نتیجهٔ arcade موفق است').toBe(200);
+    expect(completedPost.status, 'POST نتیجه arcade موفق است').toBe(200);
     const token = (firstSeqUrl.match(/bridge=([0-9a-f]{64})/) ?? [])[1] ?? '';
     expect(completedPost.url, `POST به مسیر توکن پل می‌رود — ${completedPost.url}`).toContain(`/api/arcade/${token}/results`);
     const payload = completedPost.requestPayload ?? {};
-    expect(payload.schema_version, 'نسخهٔ اسکیما همان ۱ است').toBe(1);
+    expect(payload.schema_version, 'نسخه اسکیما همان ۱ است').toBe(1);
     expect(payload.game_slug, 'اسلاگ بارنامه نگهبان توجه است').toBe('vigilance-fa');
     expect(payload.end_state, 'بارنامه completed است').toBe('completed');
-    expect(payload.level_index, 'level_index مرحلهٔ ۱ است').toBe(1);
-    expect(payload.score_raw, 'اجرای بی‌نقص SART یعنی ستارهٔ ۳').toBe(3);
+    expect(payload.level_index, 'level_index مرحله ۱ است').toBe(1);
+    expect(payload.score_raw, 'اجرای بی‌نقص SART یعنی ستاره ۳').toBe(3);
     expect(payload.age_years, 'درون‌جلسه بدون سن: age_years نُل است').toBeNull();
     expect(Number.isInteger(payload.duration_ms), 'duration_ms پل عدد صحیح است').toBe(true);
-    expect(payload.metrics, 'سنجه‌های هشت‌گانهٔ قرارداد §۲ با اجرای بی‌نقص').toEqual({
+    expect(payload.metrics, 'سنجه‌های هشت‌گانهٔ قرارداد §۲ + دو مُهر بافت موج ۱.۲۸٫۲ با اجرای بی‌نقص').toEqual({
       vg_hits: VG_HITS,
       vg_commissions: 0,
       vg_omissions: 0,
@@ -272,7 +272,9 @@ test.describe('نگهبان توجه (vigilance-fa): دور مستقل، دور 
       vg_inhib_rate: 1,
       vg_omission_rate: 0,
       stars: 3,
-      passed: 1
+      passed: 1,
+      ctx_device: 'mouse',
+      ctx_hour_local: expect.any(Number)
     });
 
     const seqDone = await page.evaluate(() => (window as unknown as { __e2eSeqDone?: Array<{ type?: string; index?: number }> }).__e2eSeqDone ?? []);

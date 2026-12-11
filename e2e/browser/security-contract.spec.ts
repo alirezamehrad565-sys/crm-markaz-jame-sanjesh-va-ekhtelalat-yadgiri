@@ -20,7 +20,7 @@ test('سلامت موتور: پاکت ok/نسخه/زمان سرور', async ({ r
   expect(Number.isNaN(Date.parse(body.server_ts))).toBe(false);
 });
 
-test('صفحهٔ اپ تا فرم ورود بوت می‌شود و CSS خود را می‌گیرد', async ({ page }) => {
+test('صفحه اپ تا فرم ورود بوت می‌شود و CSS خود را می‌گیرد', async ({ page }) => {
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
   await expect(page.locator('#login-username')).toBeVisible({ timeout: 15_000 });

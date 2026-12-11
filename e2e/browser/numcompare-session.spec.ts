@@ -1,25 +1,25 @@
 import { test, expect, type Page, type APIResponse } from '@playwright/test';
 
-// آزمون مرورگری «مقایسهٔ گله‌ها» (kind تازهٔ numcompare — numcompare1@1.0.0) با زنجیرهٔ واقعی
-// publish(migration) → prescription → mission → link → صفحهٔ /m/<token> روی موتور واقعی 8791
-// (playwright.config.ts: وب‌سرور engine.mjs با مایگریشن‌ها؛ بستهٔ numcompare1 از 0150 منتشرشده است).
+// آزمون مرورگری «مقایسه گله‌ها» (kind تازه numcompare — numcompare1@1.0.0) با زنجیره واقعی
+// publish(migration) → prescription → mission → link → صفحه /m/<token> روی موتور واقعی 8791
+// (playwright.config.ts: وب‌سرور engine.mjs با مایگریشن‌ها؛ بسته numcompare1 از 0150 منتشرشده است).
 //
 // قرارداد حالت (src/domain/games/service.ts): parent_pre → child_active → child_done → parent_gate →
 // parent_post → closed. پایان جلسه خودکار نیست — موتور نشست (public/assets/play/engine/session.js:1694-1707)
-// پردهٔ پایان با دکمهٔ «اتمام مأموریت» می‌سازد و با کلیک، POST /finish و reload رخ می‌دهد؛ بعد از آن
+// پرده پایان با دکمه «اتمام مأموریت» می‌سازد و با کلیک، POST /finish و reload رخ می‌دهد؛ بعد از آن
 // دروازهٔ والد دوضربه‌ای (btn-gate-open → btn-gate-solve) و دو تأیید پایبندی (btn-confirm1 ×۲) طبق page-boot.js.
 //
 // ترتیب آیتم‌ها اثبات‌شده از کد است: nextItem (service.ts:1280-1296) اولین آیتمِ بی‌پاسخ در
-// mission.items.filter(itemInStageFor) را می‌دهد — یعنی ترتیب آرایهٔ بانک. مرحلهٔ s1 برای numcompare
+// mission.items.filter(itemInStageFor) را می‌دهد — یعنی ترتیب آرایه بانک. مرحله s1 برای numcompare
 // (registry.ts:552-558 NUMCOMPARE_STAGE_BANDS.s1=['a'] و itemInStage: probe همیشه + train باند a)
 // یعنی ۷ آموزش باند a و سپس ۶ پروب = ۱۳ آیتم. این spec علاوه بر اثبات کدی، ترتیبِ واقعاً سرو‌شده را
 // از پاسخ‌های شبکه ثبت و با ترتیب بانک مقایسه می‌کند (پین ترتیب).
 //
-// راهبرد حل: درستی هر آیتم از پاسخ واقعی next-item (شناسهٔ آیتم) + بانک مولد (item.correct) تعیین می‌شود —
-// کلید در پاسخ سرور حذف شده (stimuli.ts stripAnswerKeys) و پین نشت: هیچ رشتهٔ 'correct' در بدنهٔ
-// next-item و در محتوای صفحهٔ کودک دیده نمی‌شود.
+// راهبرد حل: درستی هر آیتم از پاسخ واقعی next-item (شناسه آیتم) + بانک مولد (item.correct) تعیین می‌شود —
+// کلید در پاسخ سرور حذف شده (stimuli.ts stripAnswerKeys) و پین نشت: هیچ رشته 'correct' در بدنه
+// next-item و در محتوای صفحه کودک دیده نمی‌شود.
 //
-// ضربه‌ها با زنجیرهٔ pointer واقعی همانند vigilance-session.spec.ts (dispatchEvent PointerEvent) —
+// ضربه‌ها با زنجیره pointer واقعی همانند vigilance-session.spec.ts (dispatchEvent PointerEvent) —
 // شنونده‌های موتور روی pointerdown هستند (session.js:1396-1410، kinds/numcompare.js:214-238).
 
 import { NUMCOMPARE_BANKS } from '../../scripts/make-numcompare-seed-sql.mjs';
@@ -36,7 +36,7 @@ const FEEDBACK_OK = 'گرفتی!';
 const bank = NUMCOMPARE_BANKS[0];
 const mission = bank.body.missions[0];
 const truthById = new Map<string, number>(mission.items.map((it) => [it.id, it.correct]));
-// ترتیب موردانتظار مرحلهٔ s1 — آینهٔ itemInStageFor('numcompare', item, 's1')
+// ترتیب موردانتظار مرحله s1 — آینه itemInStageFor('numcompare', item, 's1')
 const STAGE1_EXPECTED_IDS: string[] = mission.items
   .filter((it) => it.phase === 'probe' || (it.phase === 'train' && it.stim.band === 'a'))
   .map((it) => it.id);
@@ -93,7 +93,7 @@ type Collector = {
   attempts: AttemptFeedback[];
 };
 
-// شنوندهٔ شبکه: هر پاسخ next-item واقعی (شناسهٔ آیتم سرو‌شده) و هر بازخورد attempts POST جمع می‌شود.
+// شنونده شبکه: هر پاسخ next-item واقعی (شناسه آیتم سرو‌شده) و هر بازخورد attempts POST جمع می‌شود.
 function attachCollector(page: Page, token: string): Collector {
   const col: Collector = { served: [], nextRawBodies: [], attempts: [] };
   const esc = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -107,7 +107,7 @@ function attachCollector(page: Page, token: string): Collector {
         try {
           const j = JSON.parse(txt) as { data?: { item?: ServedItem | null } };
           if (j?.data?.item) col.served.push(j.data.item);
-        } catch { /* بدنهٔ ناقص — در پین نشت پوشش داده می‌شود */ }
+        } catch { /* بدنه ناقص — در پین نشت پوشش داده می‌شود */ }
       }).catch(() => { /* بدنه پس از ناوبری در دسترس نیست */ });
       return;
     }
@@ -124,8 +124,8 @@ function attachCollector(page: Page, token: string): Collector {
 const TAP_INIT = { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'touch', isPrimary: true };
 const CLICK_INIT = { bubbles: true, cancelable: true, composed: true };
 
-// رانندهٔ نشست کودک — یک ماشین حالت نظرسنجی روی #play-stage:
-// پردهٔ آغاز (دکمهٔ بزرگ) → تمرین تعاملی دوقدمی → پردهٔ مرحله (لمس صحنه) → آیتم‌ها → پردهٔ پایان (اتمام مأموریت).
+// راننده نشست کودک — یک ماشین حالت نظرسنجی روی #play-stage:
+// پرده آغاز (دکمه بزرگ) → تمرین تعاملی دوقدمی → پرده مرحله (لمس صحنه) → آیتم‌ها → پرده پایان (اتمام مأموریت).
 // در فاز آیتم‌ها، آیتم جاری = آخرین پاسخ next-item (nextItem بعدی فقط پس از ثبت پاسخ صدا می‌خورد — session.js:294-302).
 async function driveChildSession(
   page: Page,
@@ -165,7 +165,7 @@ async function driveChildSession(
         await page.waitForTimeout(150);
         continue;
       }
-      // پردهٔ مرحله («مرحلهٔ ۱ از ۶») یا صفحهٔ بی‌دکمه — لمس صحنه برای ادامه (tapToContinue)
+      // پرده مرحله («مرحله ۱ از ۶») یا صفحه بی‌دکمه — لمس صحنه برای ادامه (tapToContinue)
       const txt = ((await stage.textContent().catch(() => '')) ?? '').trim().slice(0, 80);
       const sig = `screen|${txt}`;
       if (sig !== lastSig) {
@@ -188,8 +188,8 @@ async function driveChildSession(
       if (lastSig !== sig) {
         lastSig = sig;
         await stageBtn.first().dispatchEvent('click', CLICK_INIT);
-        // پایان نشست: POST /finish و reload → صفحهٔ child_done با «من مامان هستم»
-        await expect(page.locator('#btn-gate-open'), `${opts.label}: پردهٔ پایان والد پس از اتمام مأموریت`)
+        // پایان نشست: POST /finish و reload → صفحه child_done با «من مامان هستم»
+        await expect(page.locator('#btn-gate-open'), `${opts.label}: پرده پایان والد پس از اتمام مأموریت`)
           .toBeVisible({ timeout: 20_000 });
         return;
       }
@@ -204,7 +204,7 @@ async function driveChildSession(
         lastSig = sig;
         const truth = opts.truthOf(cur.id);
         if (!(truth >= 0 && truth < n)) {
-          throw new Error(`${opts.label}: گزینهٔ درست آیتم ${cur.id} بیرون از محدوده است (${truth} از ${n})`);
+          throw new Error(`${opts.label}: گزینه درست آیتم ${cur.id} بیرون از محدوده است (${truth} از ${n})`);
         }
         try {
           await options.nth(truth).dispatchEvent('pointerdown', TAP_INIT);
@@ -234,9 +234,9 @@ function authHeaders(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}` };
 }
 
-test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کامل کودک روی موتور واقعی', () => {
+test.describe('مقایسه گله‌ها (numcompare) — زنجیره کامل کودک روی موتور واقعی', () => {
 
-  test('پیوند مأموریت → صفحهٔ کودک → حل واقعی ۱۳ آیتم مرحلهٔ ۱ → پایان → دروازهٔ والد → تأیید پایبندی → سنجهٔ دقت ۱۰۰٪', async ({ page }) => {
+  test('پیوند مأموریت → صفحه کودک → حل واقعی ۱۳ آیتم مرحله ۱ → پایان → دروازهٔ والد → تأیید پایبندی → سنجه دقت ۱۰۰٪', async ({ page }) => {
     test.setTimeout(420_000);
 
     // —— ورود مدیر از رابط واقعی (قرارداد پین ورود: manager/1234)
@@ -247,7 +247,7 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
     await page.click('#login-submit');
     await page.waitForURL(/#\/dashboard/, { timeout: 15_000 });
 
-    // —— زنجیرهٔ سرور با API واقعی موتور (Bearer همان قرارداد هارنس سروری)
+    // —— زنجیره سرور با API واقعی موتور (Bearer همان قرارداد هارنس سروری)
     const bearer = await bearerOf(page);
     const api = page.context().request;
     const H = authHeaders(bearer);
@@ -282,13 +282,13 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
       'صدور پیوند مأموریت');
     expect(link.token, 'توکن پیوند دوضئیتی jti.secret').toMatch(/^[0-9a-f-]{36}\.[0-9a-f]{64}$/);
 
-    // —— صفحهٔ والد پیش از شروع (parent_pre)
+    // —— صفحه والد پیش از شروع (parent_pre)
     const col = attachCollector(page, link.token);
     const res = await page.goto(`/m/${link.token}`, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ /m').toBe(200);
-    await expect(page.locator('#btn-start'), 'دکمهٔ «آمادهٔ شروع هستیم» در حالت parent_pre').toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('h1')).toContainText('مقایسهٔ گله‌ها');
-    await expect(page.locator('.pill')).toContainText('حس عدد — مقایسهٔ گله‌ها');
+    expect(res?.status(), 'بارگذاری صفحه /m').toBe(200);
+    await expect(page.locator('#btn-start'), 'دکمه «آماده شروع هستیم» در حالت parent_pre').toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('h1')).toContainText('مقایسه گله‌ها');
+    await expect(page.locator('.pill')).toContainText('حس عدد — مقایسه گله‌ها');
     const preHtml = await page.content();
     expect(preHtml, 'پین نشت: محتوای parent_pre بدون کلید').not.toContain('correct');
 
@@ -298,22 +298,22 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
 
     // —— شروع توسط والد → child_active
     await page.locator('#btn-start').click();
-    await expect(page.locator('#play-root'), 'صحنهٔ بازی کودک پس از شروع').toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('#play-root'), 'صحنه بازی کودک پس از شروع').toBeVisible({ timeout: 20_000 });
     await expect(page.locator('#play-root')).toHaveAttribute('data-kind', 'numcompare');
 
     const activeHtml = await page.content();
-    expect(activeHtml, 'نشان kind در نشانه‌گذاری صفحهٔ کودک').toContain('data-kind="numcompare"');
-    expect(activeHtml, 'پین نشت: محتوای صفحهٔ کودک هیچ رشتهٔ correct ندارد').not.toContain('correct');
+    expect(activeHtml, 'نشان kind در نشانه‌گذاری صفحه کودک').toContain('data-kind="numcompare"');
+    expect(activeHtml, 'پین نشت: محتوای صفحه کودک هیچ رشته correct ندارد').not.toContain('correct');
 
     const activeState = await dataOf<{ state: string; playStage?: { id: string; title_fa: string } }>(
       await api.get(`/api/m/${link.token}/state`, { headers: H }), 'وضعیت پس از شروع');
     expect(activeState.state, 'وضعیت پس از شروع child_active است').toBe('child_active');
-    expect(activeState.playStage?.id, 'مرحلهٔ جاری s1 است').toBe('s1');
-    expect(activeState.playStage?.title_fa, `عنوان مرحلهٔ ۱ «${STAGE1_TITLE}»`).toBe(STAGE1_TITLE);
+    expect(activeState.playStage?.id, 'مرحله جاری s1 است').toBe('s1');
+    expect(activeState.playStage?.title_fa, `عنوان مرحله ۱ «${STAGE1_TITLE}»`).toBe(STAGE1_TITLE);
 
-    // —— حل واقعی: پردهٔ آغاز، تمرین دوقدمی، پردهٔ مرحله، ۱۳ آیتم، پایان
-    await expect(page.locator('#play-stage .play-btn--intro'), 'دکمهٔ بزرگ پردهٔ آغاز').toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('#play-stage .play-intro__name')).toContainText('مقایسهٔ گله‌ها');
+    // —— حل واقعی: پرده آغاز، تمرین دوقدمی، پرده مرحله، ۱۳ آیتم، پایان
+    await expect(page.locator('#play-stage .play-btn--intro'), 'دکمه بزرگ پرده آغاز').toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#play-stage .play-intro__name')).toContainText('مقایسه گله‌ها');
 
     await driveChildSession(page, col, {
       truthOf,
@@ -322,17 +322,17 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
       label: 'numcompare'
     });
 
-    // —— پین ترتیب: آیتم‌های سرو‌شدهٔ واقعی دقیقاً ترتیب بانک در مرحلهٔ s1 (۷ آموزش باند a و سپس ۶ پروب)
+    // —— پین ترتیب: آیتم‌های سرو‌شده واقعی دقیقاً ترتیب بانک در مرحله s1 (۷ آموزش باند a و سپس ۶ پروب)
     const servedIds = col.served.map((it) => it.id);
-    expect(col.served.length, 'دقیقاً ۱۳ آیتم مرحلهٔ s1 سرو شد').toBe(13);
+    expect(col.served.length, 'دقیقاً ۱۳ آیتم مرحله s1 سرو شد').toBe(13);
     expect(servedIds, 'ترتیب سروِشده = ترتیب بانک (اثبات کد service.ts:1280-1296)').toEqual(STAGE1_EXPECTED_IDS);
-    expect(STAGE1_TRAIN_COUNT, 'هفت آموزش باند a در مرحلهٔ ۱').toBe(7);
+    expect(STAGE1_TRAIN_COUNT, 'هفت آموزش باند a در مرحله ۱').toBe(7);
     for (const it of col.served) {
       expect(it.type, `نوع آیتم ${it.id}`).toBe('choice');
       expect(it.options ?? [], `دوگزینه‌ای بودن ${it.id}`).toHaveLength(2);
     }
     for (const raw of col.nextRawBodies) {
-      expect(raw, 'پین نشت: بدنهٔ هر پاسخ next-item بدون کلید').not.toContain('correct');
+      expect(raw, 'پین نشت: بدنه هر پاسخ next-item بدون کلید').not.toContain('correct');
     }
 
     // —— بازخورد واقعی: آموزش با پیام آرام، پروب بی‌پیام
@@ -342,7 +342,7 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
     expect(trainFb.length, 'هفت بازخورد آموزش').toBe(7);
     expect(probeFb.length, 'شش پروب بی‌بازخورد').toBe(6);
     for (const f of trainFb) {
-      expect(f.correct, 'همهٔ تمرین‌ها درست حل شد').toBe(true);
+      expect(f.correct, 'همه تمرین‌ها درست حل شد').toBe(true);
       expect(f.message, 'پیام آموزشی «گرفتی!»').toBe(FEEDBACK_OK);
     }
     for (const f of probeFb) {
@@ -350,14 +350,14 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
       expect(f.message, 'پروب بی‌پیام است').toBeUndefined();
     }
 
-    // —— پردهٔ پایان کودک (child_done)
+    // —— پرده پایان کودک (child_done)
     const doneHtml = await page.content();
-    expect(doneHtml, 'پین نشت: پردهٔ پایان هم بدون کلید').not.toContain('correct');
+    expect(doneHtml, 'پین نشت: پرده پایان هم بدون کلید').not.toContain('correct');
     await expect(page.locator('h1')).toContainText('امروز تمام شد!');
-    await expect(page.locator('.stage-done__badge')).toContainText(`مرحلهٔ ۱ — ${STAGE1_TITLE}`);
-    await expect(page.locator('.stage-done__stars .star--lit'), 'سه ستارهٔ روشن').toHaveCount(3);
+    await expect(page.locator('.stage-done__badge')).toContainText(`مرحله ۱ — ${STAGE1_TITLE}`);
+    await expect(page.locator('.stage-done__stars .star--lit'), 'سه ستاره روشن').toHaveCount(3);
     await expect(page.locator('.stage-done .play-endcard__note--ok')).toContainText('این مرحله را کامل کردی!');
-    await expect(page.locator('.stage-done')).toContainText(`مرحلهٔ بعدی: ${NEXT_STAGE_TITLE}`);
+    await expect(page.locator('.stage-done')).toContainText(`مرحله بعدی: ${NEXT_STAGE_TITLE}`);
     await expect(page.locator('.stage-done')).toContainText('مجموع ستاره‌های تو: ۳');
 
     // —— دروازهٔ والد دوضربه‌ای و دو تأیید پایبندی (page-boot.js:17-21)
@@ -372,7 +372,7 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
 
     // قرارداد واقعی صفحه (page.ts:205 و service.confirm:1631-1651): برچسب دکمه از adherenceConfirmed
     // (confirm2_at) می‌خواند و تأیید دوم در همان گام وضعیت را closed می‌کند — پس برچسب هر دو ضربه
-    // «تأیید انجام شد (۱)» است و ضربهٔ دوم مستقیم به پردهٔ «ثبت شد» می‌رسد.
+    // «تأیید انجام شد (۱)» است و ضربه دوم مستقیم به پرده «ثبت شد» می‌رسد.
     await confirmBtn.click();
     await expect(confirmBtn).toBeVisible({ timeout: 15_000 });
     await expect(confirmBtn).toContainText('تأیید انجام شد (۱)');
@@ -400,7 +400,7 @@ test.describe('مقایسهٔ گله‌ها (numcompare) — زنجیرهٔ کا
     const metric = (sess.metrics ?? []).find((m) => m.metricId === METRIC_ID);
     expect(metric?.value, `${METRIC_ID} با حل بی‌نقص برابر ۱۰۰`).toBe(100);
     expect(metric?.probeCount, 'سنجه فقط از شش پروب ساخته شد').toBe(6);
-    expect(sess.summary?.pct?.accuracy, 'دقت کل خلاصهٔ نشست ۱۰۰').toBe(100);
+    expect(sess.summary?.pct?.accuracy, 'دقت کل خلاصه نشست ۱۰۰').toBe(100);
 
     expect(detail.attempts.length, '۱۳ پاسخ ثبت شده در سرور').toBe(13);
     expect(detail.attempts.filter((a) => a.phase === 'train'), 'هفت پاسخ آموزش').toHaveLength(7);

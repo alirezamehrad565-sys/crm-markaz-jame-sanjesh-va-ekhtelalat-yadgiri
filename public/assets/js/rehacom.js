@@ -294,7 +294,8 @@ export const ARCADE_GAMES = [
 /* موج ۱.۲۷.۱۳۷ — ۴۰ تمرین باشگاه ذهن؛ هم‌بایت با SESSION_ARCADE_GAMES در types.ts (قرارداد تک‌منبع).
    tier = درجهٔ شواهد علمی (A=1 پایهٔ آزمون استاندارد / B=2 پارادایم شناخته‌شده / C=3 بازی الهام‌گرفته).
    سند: docs/games/SCIENTIFIC-TAXONOMY.fa.md؛ بانک اصلی این اسلاگ‌ها را به باشگاه ذهن واگذار می‌کند؛
-   ages نال است چون مرز سنی تمرین‌ها باز است — فیلتر باند سنی این فعالیت‌ها را پنهان نمی‌کند */
+   ages نال است چون ردیف‌های sd هم‌بایت با SESSION_ARCADE_GAMES می‌مانند؛ باند سنی واقعی این
+   تمرین‌ها در نقشه SD_AGE_BANDS پایین صفحه است (فقط تمرین‌های با سند صریح؛ بقیه مرز باز) */
   { slug: 'sd-glance-fa', titleFa: 'یک نگاه', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 3, max: 4 } },
   { slug: 'sd-path-fa', titleFa: 'مسیر اعداد', group: 'executive', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
   { slug: 'sd-reaction-fa', titleFa: 'واکنش ساده', group: 'speed', reha: 'باشگاه ذهن (کپی وفادار)', desc: 'تمرین باشگاه ذهن — نتیجه از طریق جلسهٔ درمانگر در پرونده می‌نشیند.', source: 'پیاده‌سازی اختصاصی مرکز — نسخهٔ باشگاه ذهن', tier: 1, roles: ['main'], ages: null, minutes: { min: 2, max: 3 } },
@@ -427,7 +428,29 @@ function unsuitableUnder8SlugOf(exId) {
   return key ? 'sd-' + key + '-fa' : '';
 }
 
-/* CL-6: هم شناسهٔ لخت کارت باشگاه ('dualTask') و هم اسلاگ کامل ردیف جلسه ('sd-dualTask-fa') می‌پذیرد */
+/* موج ۱.۲۸.۲ — نقشه باند سنی واقعی تمرین‌های باشگاه ذهن (حکم کارفرما: «فیلتر سنی هدفمند شود،
+   نه حذف فیلتر»). مأخذ: جدول §۱ سند competition/r8-sd1.md، جدول نهایی r8-sd2.md و جدول §۶
+   r8-sd3.md — فقط باندهایی که سند صراحتاً گفته است ثبت می‌شوند؛ بقیه تمرین‌ها بی‌داده سنی
+   می‌مانند و صادقانه «همه سنین» خوانده می‌شوند و همیشه از فیلتر می‌گذرند.
+   - sd-radar-fa: «باتری تعقیب چندشیء برای ۷+» (r8-sd1 §۱)
+   - sd-msit-fa: چیپ «از ۸ سالگی» + «برای نوجوان+» (r8-sd1 §۱)
+   - sd-math-fa: «آزمون ثانویه عددی (۷+)» (r8-sd2 جدول نهایی)
+   - sd-dualTask-fa: «چالش فقط ۸+» با چیپ موجود (r8-sd2 جدول نهایی؛ هم‌نوا با UNSUITABLE_UNDER8)
+   - sd-reading-fa: «چیپ ۸+» (r8-sd3 §۶؛ هم‌نوا با UNSUITABLE_UNDER8)
+   سقف ۱۵ هم‌باند با ردیف‌های بازی‌های مستقل کاتالوگ است. */
+const SD_AGE_BANDS = {
+  'sd-radar-fa': { min: 7, max: 15 },
+  'sd-msit-fa': { min: 8, max: 15 },
+  'sd-math-fa': { min: 7, max: 15 },
+  'sd-dualTask-fa': { min: 8, max: 15 },
+  'sd-reading-fa': { min: 8, max: 15 }
+};
+
+export function sdAgeBandOf(slug) {
+  return SD_AGE_BANDS[slug] ?? null;
+}
+
+/* CL-6: هم شناسه لخت کارت باشگاه ('dualTask') و هم اسلاگ کامل ردیف جلسه ('sd-dualTask-fa') می‌پذیرد */
 export function unsuitableUnder8EntryOf(exId) {
   const slug = unsuitableUnder8SlugOf(exId);
   return Object.prototype.hasOwnProperty.call(UNSUITABLE_UNDER8, slug) ? UNSUITABLE_UNDER8[slug] : null;

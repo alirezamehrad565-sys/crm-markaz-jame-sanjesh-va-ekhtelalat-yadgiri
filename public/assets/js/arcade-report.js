@@ -199,15 +199,18 @@ export function arcadeTrendOf(rows) {
     if (!slug || rowKind(row) !== 'done') continue;
     const m = metricsOf(row.metrics_json);
     if (!m) continue;
-    const rec = perSlug.get(slug) ?? { lastAt: '', values: [] };
+    const rec = perSlug.get(slug) ?? { lastAt: '', values: [], versions: [] };
     rec.lastAt = typeof row.created_at === 'string' ? row.created_at : '';
     rec.values.push(m);
+    rec.versions.push(typeof row.metrics_version === 'string' && row.metrics_version !== '' ? row.metrics_version : '?');
     perSlug.set(slug, rec);
   }
   const out = [];
   for (const [slug, rec] of perSlug) {
+    const latestVersion = rec.versions[rec.versions.length - 1] ?? null;
+    const currentRows = rec.values.filter((_, i) => rec.versions[i] === latestVersion);
     for (const metric of ARCADE_TREND_METRICS) {
-      const vals = rec.values.map((m) => m[metric]).filter((v) => typeof v === 'number' && Number.isFinite(v));
+      const vals = currentRows.map((m) => m[metric]).filter((v) => typeof v === 'number' && Number.isFinite(v));
       if (vals.length < 2) continue;
       out.push({
         slug,
@@ -216,6 +219,9 @@ export function arcadeTrendOf(rows) {
         first: vals[0],
         last: vals[vals.length - 1],
         sessions: vals.length,
+        sd: sampleSdOf(vals),
+        stableLevel: stableLevelOf(metric, vals),
+        version: latestVersion,
         lastAt: rec.lastAt
       });
       break;
@@ -224,6 +230,75 @@ export function arcadeTrendOf(rows) {
   /* هم‌ترازی با جدول خلاصه: تمرین با تازه‌ترین فعالیت اول */
   return out.sort((a, b) => String(b.lastAt ?? '').localeCompare(String(a.lastAt ?? '')) || a.slug.localeCompare(b.slug));
 }
+
+const LEVEL_TREND_METRICS = new Set(['sd_level', 'fg_top_level']);
+
+function sampleSdOf(values) {
+  if (values.length < 3) return null;
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (values.length - 1);
+  return Math.round(Math.sqrt(variance) * 100) / 100;
+}
+
+function stableLevelOf(metric, values) {
+  if (!LEVEL_TREND_METRICS.has(metric) || values.length < 2) return null;
+  const counts = new Map();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  let best = null;
+  for (const [v, n] of counts) {
+    if (n >= 2 && (best === null || v > best)) best = v;
+  }
+  return best;
+}
+
+/** خط پایهٔ فردی درون‌تمرین (مدل §۶ سند نردبان): پایه = نخستین اجرای کاملِ حامل سنجه؛
+ *  تغییر نسبت به پایه؛ SD با ≥۳ اجرا؛ پلهٔ پایدار برای سنجه‌های پله‌محور. نمونهٔ کم بی‌عدد می‌ماند. */
+export function arcadeBaselineFa(trend) {
+  if (!trend) return 'نمونه کم — پایه ثبت نشد';
+  const change = Math.round((trend.last - trend.first) * 100) / 100;
+  const parts = [`پایه ${arcadeTrendValueFa(trend.metric, trend.first)}`, `اکنون ${arcadeTrendValueFa(trend.metric, trend.last)}`];
+  if (change !== 0) parts.push(`تغییر ${change > 0 ? '+' : '−'}${fa(String(Math.abs(change)).replace('.', '٫'))}`);
+  if (trend.sd != null) parts.push(`SD ${fa(String(trend.sd).replace('.', '٫'))}`);
+  if (trend.stableLevel != null) parts.push(`پله پایدار ${fa(trend.stableLevel)}`);
+  return parts.join(' · ');
+}
+
+/** مُهر گیت زمان سرور (موج ۱.۲۷.۱۷۹) روی تازه‌ترین ردیف تمرین — «—» یعنی ردیف پیش از موج، مُهر ندارد. */
+export function arcadeRowTimeGateFa(row) {
+  const m = metricsOf(row?.metrics_json);
+  if (!m) return '—';
+  const timingOk = m.ctx_timing_ok === false || m.sd_ctx_timing_ok === false;
+  const rtFlag = typeof m.ctx_rt_flag === 'string' && m.ctx_rt_flag !== '' ? m.ctx_rt_flag
+    : typeof m.sd_ctx_rt_flag === 'string' && m.sd_ctx_rt_flag !== '' ? m.sd_ctx_rt_flag : null;
+  if (timingOk) return 'زمان نامعتبر';
+  if (rtFlag) return 'سنجه زمانی نال شد';
+  return '—';
+}
+
+/** بافت اجرا (موج ۱.۲۷.۱۷۷): نسخهٔ سنجه، نسخهٔ پروتکل باشگاه، سن ثبت‌شده و حالت آرام ×۱٫۴. */
+export function arcadeRowContextFa(row) {
+  const m = metricsOf(row?.metrics_json);
+  const version = typeof row?.metrics_version === 'string' && row.metrics_version !== '' ? row.metrics_version : '?';
+  const parts = [`نسخه سنجه ${fa(`v${version}`)}`];
+  if (m && Number.isInteger(m.sd_protocol_version)) parts.push(`پروتکل ${fa(m.sd_protocol_version)}`);
+  if (typeof row?.age_years === 'number' && Number.isFinite(row.age_years)) parts.push(`${fa(row.age_years)} ساله`);
+  else parts.push('سن ثبت‌نشده');
+  if (m && m.sd_relaxed === true) parts.push('آرام ×۱٫۴');
+  return parts.join(' · ');
+}
+
+/** عنوان فارسی دامنه‌ها — میر GROUP_TITLES_FA توصیعگر سرور؛ آزمون پاریتی می‌بندد. */
+export const ARCADE_DOMAIN_TITLES = {
+  attention: 'توجه',
+  speed: 'سرعت پردازش',
+  memory: 'حافظه',
+  executive: 'کارکردهای اجرایی',
+  spatial: 'دیداری‌ساختنی و فضایی',
+  visualmotor: 'دیداری‌حرکتی',
+  numeric: 'عدد و استدلال',
+  reading: 'خواندن و آگاهی واجی',
+  general: 'عمومی'
+};
 
 /** مقدار سنجه در جملهٔ روند؛ واحد از خود سنجه می‌آید — بدون قضاوت
     (هم‌واژه با arcadeTrendValueFa سرور در report.ts: pr_on_target_mean عدد ۰ تا ۱۰۰ است
@@ -255,6 +330,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf,
     arcadeTrendValueFa, arcadeTrendFa, arcadeTrendDirOf, ARCADE_TREND_METRICS,
-    ARCADE_TREND_METRIC_LABELS, arcadeTrendMetricLabelFa
+    ARCADE_TREND_METRIC_LABELS, arcadeTrendMetricLabelFa,
+    arcadeBaselineFa, arcadeRowTimeGateFa, arcadeRowContextFa, ARCADE_DOMAIN_TITLES
   };
 }

@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 // آزمون مرورگری «چراغ واکنش» (alertness-fa) — قرارداد §۲ و §۵ طراحی اتصال دوباره (ARCADE-RECONNECT-DESIGN.fa.md)
-// و نقطهٔ گزارش finishSession (js/alertness.js:442). الگوی ساختاری آینهٔ tower-session.spec.ts است.
-// مرحلهٔ ۱ با پیشرفت پاک: دو دور × ۱۲ آزمون (LEVELS[0] در alertness.js:5) — پنجرهٔ ۲۴۰۰ms و فاصلهٔ محرک ۱۸۰۰ تا ۴۵۰۰ms.
-// یادداشت ناهم‌خوانی قرارداد (یافتهٔ همین آزمون): median() بازی برای آرایهٔ پاسخِ زوج‌طول می‌تواند نیم‌صحیح
+// و نقطه گزارش finishSession (js/alertness.js:442). الگوی ساختاری آینه tower-session.spec.ts است.
+// مرحله ۱ با پیشرفت پاک: دو دور × ۱۲ آزمون (LEVELS[0] در alertness.js:5) — پنجره ۲۴۰۰ms و فاصله محرک ۱۸۰۰ تا ۴۵۰۰ms.
+// یادداشت ناهم‌خوانی قرارداد (یافته همین آزمون): median() بازی برای آرایه پاسخِ زوج‌طول می‌تواند نیم‌صحیح
 // (مثل ۱۴۷.۵) بدهد، درحالی‌که اسکیمای سرور برای srt_median_ms عدد int می‌خواهد (routes.ts) و POST را ۴۰۰ می‌کند.
 // بنابراین دور آزمون عمداً یک «حذف» واقعی دارد (۲۳ پاسخ از ۲۴ آزمون) تا میانه روی طول فرد بیفتد و همیشه صحیح باشد؛
-// حذفِ یک‌باره رفتار واقع‌نمایانهٔ جلسهٔ درمانی است و نرخ حذف ۱/۲۴ در قرارداد (۰ تا ۰.۲ برای گذر) جا می‌شود.
+// حذفِ یک‌باره رفتار واقع‌نمایانه جلسه درمانی است و نرخ حذف ۱/۲۴ در قرارداد (۰ تا ۰.۲ برای گذر) جا می‌شود.
 
 test.use({ viewport: { width: 834, height: 1112 } });
 
@@ -126,9 +126,9 @@ function alertnessUiOf(loc: (sel: string) => import('@playwright/test').Locator)
   };
 }
 
-// یک دور کامل ۱۲ آزمونی: ضربه روی صحنه فقط وقتی چراغ روشن است (is-on)؛ ضربهٔ پیش از روشنی آزمون را تکرار می‌کند
+// یک دور کامل ۱۲ آزمونی: ضربه روی صحنه فقط وقتی چراغ روشن است (is-on)؛ ضربه پیش از روشنی آزمون را تکرار می‌کند
 // (alertness.js:345-355) پس هرگز پیش از ظهور کلاس is-on کلیک نمی‌کنیم. با omitFirst=true آزمون نخست عمداً حذف می‌شود
-// تا میانهٔ پاسخ‌ها روی آرایهٔ فردطول بیفتد و srt_median_ms همیشه صحیح بماند (یادداشت ناهم‌خوانی بالای فایل).
+// تا میانه پاسخ‌ها روی آرایه فردطول بیفتد و srt_median_ms همیشه صحیح بماند (یادداشت ناهم‌خوانی بالای فایل).
 async function playAlertnessRound(page: import('@playwright/test').Page, ui: AlertnessUi, opts: { omitFirst: boolean }): Promise<void> {
   for (let i = 0; i < TRIALS_PER_ROUND; i += 1) {
     await ui.lampOn.waitFor({ state: 'attached', timeout: 8_000 });
@@ -143,34 +143,34 @@ async function playAlertnessRound(page: import('@playwright/test').Page, ui: Ale
 
 test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور درون‌جلسه با پل نتیجه', () => {
 
-  // دور مستقل: دو دور واقعی ۱۲ آزمونی با ضربهٔ لمسی روی صحنه، پردهٔ میان‌دور، پردهٔ پایان — صفر تماس /api/arcade
+  // دور مستقل: دو دور واقعی ۱۲ آزمونی با ضربه لمسی روی صحنه، پرده میان‌دور، پرده پایان — صفر تماس /api/arcade
   // بدون پارامتر bridge پل کاملاً خاموش است (قرارداد TOWER-SERVER-CONTRACT مورد ۱۵).
-  test('دور مستقل کامل چراغ واکنش: دو دور با یک حذف عمدی، پردهٔ پایان، صفر تماس arcade', async ({ page }) => {
+  test('دور مستقل کامل چراغ واکنش: دو دور با یک حذف عمدی، پرده پایان، صفر تماس arcade', async ({ page }) => {
     test.setTimeout(240_000);
     const diag = attachDiagnostics(page);
     await clearAlertnessStorage(page);
 
     const res = await page.goto(ALERT_PAGE, { waitUntil: 'load' });
-    expect(res?.status(), 'بارگذاری صفحهٔ چراغ واکنش').toBe(200);
+    expect(res?.status(), 'بارگذاری صفحه چراغ واکنش').toBe(200);
 
-    await expect(page.locator('#screen-open'), 'پردهٔ آغاز نمایان است').toBeVisible();
+    await expect(page.locator('#screen-open'), 'پرده آغاز نمایان است').toBeVisible();
     await expect(page.locator('#btn-start')).toBeVisible();
-    expect(await page.evaluate(() => window.localStorage.getItem('alertness-fa-level')), 'پیشرفت پاک: مرحلهٔ ۱').toBeNull();
+    expect(await page.evaluate(() => window.localStorage.getItem('alertness-fa-level')), 'پیشرفت پاک: مرحله ۱').toBeNull();
 
     const ui = alertnessUiOf((sel) => page.locator(sel));
     await page.locator('#btn-start').click();
-    await expect(page.locator('#screen-open'), 'پردهٔ آغاز پس از شروع پنهان می‌شود').toBeHidden({ timeout: 5_000 });
+    await expect(page.locator('#screen-open'), 'پرده آغاز پس از شروع پنهان می‌شود').toBeHidden({ timeout: 5_000 });
     await expect(ui.roundLabel).toHaveText('دور ۱ از ۲');
 
     await playAlertnessRound(page, ui, { omitFirst: true });
-    await expect(ui.breakPanel, 'پردهٔ میان‌دور پس از آزمون دوازدهم نمایان می‌شود').toBeVisible({ timeout: 5_000 });
+    await expect(ui.breakPanel, 'پرده میان‌دور پس از آزمون دوازدهم نمایان می‌شود').toBeVisible({ timeout: 5_000 });
     await ui.continueBtn.click();
     await expect(ui.breakPanel).toBeHidden({ timeout: 5_000 });
     await expect(ui.roundLabel).toHaveText('دور ۲ از ۲');
     await playAlertnessRound(page, ui, { omitFirst: false });
 
-    await expect(ui.finish, 'پردهٔ پایان پس از دور دوم نمایان می‌شود').toBeVisible({ timeout: 5_000 });
-    await expect(ui.finishKicker).toHaveText('مرحلهٔ امروز: چراغ اول');
+    await expect(ui.finish, 'پرده پایان پس از دور دوم نمایان می‌شود').toBeVisible({ timeout: 5_000 });
+    await expect(ui.finishKicker).toHaveText('مرحله امروز: چراغ اول');
     const filled = await ui.starFilled.count();
     expect(filled, 'دست‌کم یک ستاره برای دور با یک حذف و واکنش‌های تند').toBeGreaterThanOrEqual(1);
     expect(filled, 'بیش از سه ستاره وجود ندارد').toBeLessThanOrEqual(3);
@@ -203,7 +203,7 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
     await page.click('#login-submit');
     await page.waitForURL(/#\/dashboard/, { timeout: 15_000 });
 
-    // شنونده‌ها از مرز پس‌ازورود وصل می‌شوند: کاوش /api/me در بار اول ۴۰۱ می‌دهد و این قرارداد پین‌شدهٔ امنیتی است.
+    // شنونده‌ها از مرز پس‌ازورود وصل می‌شوند: کاوش /api/me در بار اول ۴۰۱ می‌دهد و این قرارداد پین‌شده امنیتی است.
     const diag = attachDiagnostics(page);
 
     await page.goto('/#/games?session=1&s=slots');
@@ -284,43 +284,43 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
     await expect(ui.roundLabel).toHaveText('دور ۲ از ۲');
     await playAlertnessRound(page, ui, { omitFirst: false });
 
-    await expect(ui.finish, 'پردهٔ پایان پس از دور دوم نمایان می‌شود').toBeVisible({ timeout: 5_000 });
+    await expect(ui.finish, 'پرده پایان پس از دور دوم نمایان می‌شود').toBeVisible({ timeout: 5_000 });
     await expect
       .poll(() => diag.arcadePosts.length, { timeout: 10_000, message: 'رسیدن POST completed پایان دور' })
       .toBe(1);
     const completedPost = diag.arcadePosts[0];
-    expect(completedPost.status, 'POST نتیجهٔ arcade موفق است').toBe(200);
+    expect(completedPost.status, 'POST نتیجه arcade موفق است').toBe(200);
     const token = (firstSeqUrl.match(/bridge=([0-9a-f]{64})/) ?? [])[1] ?? '';
     expect(completedPost.url, `POST به مسیر توکن پل می‌رود — ${completedPost.url}`).toContain(`/api/arcade/${token}/results`);
     const payload = completedPost.requestPayload ?? {};
-    expect(payload.schema_version, 'نسخهٔ اسکیما همان ۱ است').toBe(1);
+    expect(payload.schema_version, 'نسخه اسکیما همان ۱ است').toBe(1);
     expect(payload.game_slug, 'اسلاگ بارنامه چراغ واکنش است').toBe('alertness-fa');
     expect(payload.end_state, 'بارنامه completed است').toBe('completed');
-    expect(payload.level_index, 'level_index مرحلهٔ ۱ با پیشرفت پاک است').toBe(1);
+    expect(payload.level_index, 'level_index مرحله ۱ با پیشرفت پاک است').toBe(1);
     const scoreRaw = payload.score_raw as number;
     expect(scoreRaw, 'score_raw همان ستاره‌ها و در سقف ۳ قرارداد است').toBeGreaterThanOrEqual(1);
     expect(scoreRaw).toBeLessThanOrEqual(3);
     expect(payload.age_years, 'بدون سن: age_years نُل است').toBeNull();
     const durationMs = payload.duration_ms as number;
-    expect(Number.isInteger(durationMs), 'duration_ms صحیح است (افزودهٔ پل)').toBe(true);
+    expect(Number.isInteger(durationMs), 'duration_ms صحیح است (افزوده پل)').toBe(true);
     expect(durationMs).toBeGreaterThanOrEqual(0);
     expect(durationMs).toBeLessThanOrEqual(3_600_000);
     const metrics = payload.metrics as Record<string, unknown>;
     expect(Object.keys(metrics).sort(), 'کلیدهای سنجه عیناً هفت‌گانهٔ قرارداد §۲ چراغ واکنش').toEqual([
       'passed', 'srt_fastest_ms', 'srt_median_ms', 'srt_omission_rate', 'srt_omissions', 'srt_trials', 'stars'
     ]);
-    expect(metrics.stars, 'score_raw همان ستارهٔ بازی است').toBe(scoreRaw);
+    expect(metrics.stars, 'score_raw همان ستاره بازی است').toBe(scoreRaw);
     expect(metrics.passed, 'دور با یک حذف و نرخ زیر ۰.۲ گذر است').toBe(1);
-    expect(metrics.srt_trials, '۲۴ آزمون دو دورِ مرحلهٔ ۱').toBe(24);
+    expect(metrics.srt_trials, '۲۴ آزمون دو دورِ مرحله ۱').toBe(24);
     expect(metrics.srt_omissions, 'دقیقاً یک حذف عمدی دور آزمون').toBe(1);
     expect(Math.abs((metrics.srt_omission_rate as number) - 1 / 24), 'نرخ حذف ۱ از ۲۴').toBeLessThan(1e-9);
     const medianMs = metrics.srt_median_ms as number;
-    expect(Number.isInteger(medianMs), 'میانهٔ واکنش صحیح است (۲۳ پاسخ فردطول)').toBe(true);
-    expect(medianMs, 'میانه در دامنهٔ قرارداد ۸۰ تا ۳۰۰۰').toBeGreaterThanOrEqual(80);
+    expect(Number.isInteger(medianMs), 'میانه واکنش صحیح است (۲۳ پاسخ فردطول)').toBe(true);
+    expect(medianMs, 'میانه در دامنه قرارداد ۸۰ تا ۳۰۰۰').toBeGreaterThanOrEqual(80);
     expect(medianMs).toBeLessThanOrEqual(3000);
     const fastestMs = metrics.srt_fastest_ms as number;
     expect(Number.isInteger(fastestMs), 'سریع‌ترین واکنش صحیح است').toBe(true);
-    expect(fastestMs, 'سریع‌ترین واکنش در دامنهٔ قرارداد ۲۰ تا ۳۰۰۰').toBeGreaterThanOrEqual(20);
+    expect(fastestMs, 'سریع‌ترین واکنش در دامنه قرارداد ۲۰ تا ۳۰۰۰').toBeGreaterThanOrEqual(20);
     expect(fastestMs).toBeLessThanOrEqual(3000);
     expect(fastestMs, 'سریع‌ترین واکنش از میانه بزرگ‌تر نیست').toBeLessThanOrEqual(medianMs);
 
@@ -331,13 +331,13 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
       })
       .toContainEqual(expect.objectContaining({ type: 'seq_done', index: 0 }));
 
-    // پایان جلسه از UI و خلاصهٔ جلسه با خط کامل بازی‌محور چراغ واکنش (§۵: میانگین واکنش + میلی‌ثانیه + حذف + ستاره‌ها)
+    // پایان جلسه از UI و خلاصه جلسه با خط کامل بازی‌محور چراغ واکنش (§۵: میانگین واکنش + میلی‌ثانیه + حذف + ستاره‌ها)
     await page.locator('.gmk-sess__handle').click();
     await page.locator('.gmk-sess__end').click();
     await page.getByRole('dialog', { name: 'پایان جلسه' }).getByRole('button', { name: 'پایان جلسه' }).click();
 
     await expect(page.locator('.gmk-sess__summary')).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.gmk-sess__sumhead')).toContainText('خلاصهٔ جلسه');
+    await expect(page.locator('.gmk-sess__sumhead')).toContainText('خلاصه جلسه');
     await expect(page.locator('.gmk-sess__sumhead')).toContainText('امیر رضایی');
     await expect(page.url()).toMatch(/s=summary&sid=[0-9a-f-]{36}/);
     const cards = page.locator('.gmk-sess__sumcard');
@@ -348,11 +348,11 @@ test.describe('چراغ واکنش (alertness-fa): دور مستقل، دور د
     await expect(alertCard).toContainText('حذف');
     await expect(alertCard).toContainText('درصد');
     const alertText = (await alertCard.innerText()).trim();
-    expect(alertText, 'خط ستارهٔ مشترک با ارقام فارسی هست').toMatch(/ستاره‌ها [۰-۹] از ۳/);
+    expect(alertText, 'خط ستاره مشترک با ارقام فارسی هست').toMatch(/ستاره‌ها [۰-۹] از ۳/);
     expect(alertText, 'خط چراغ واکنش با ارقام فارسی است').toMatch(/[۰-۹]/);
     expect(alertText, 'خط چراغ واکنش هیچ رقم لاتین ندارد').not.toMatch(/[0-9]/);
     const closerCard = page.locator('.gmk-sess__sumcard', { hasText: 'نگهبان توجه' }).first();
-    await expect(closerCard, 'آیتم دوم اجرا نشده: شاخهٔ بدون ثبت نتیجه').toContainText('بدون ثبت نتیجه — فقط اجرا');
+    await expect(closerCard, 'آیتم دوم اجرا نشده: شاخه بدون ثبت نتیجه').toContainText('بدون ثبت نتیجه — فقط اجرا');
 
     expect(diag.arcadePosts, 'دقیقاً یک POST arcade در کل دور').toHaveLength(1);
     expectCleanDiagnostics(diag, 'دور درون‌جلسهٔ چراغ واکنش');

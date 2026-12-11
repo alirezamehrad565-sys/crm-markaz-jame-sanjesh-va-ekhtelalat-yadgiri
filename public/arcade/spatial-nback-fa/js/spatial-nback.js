@@ -336,7 +336,7 @@
 
     if (record.passed && block.level + 1 < LEVEL_COUNT) {
       var nextLvl = LEVELS[block.level + 1];
-      byId('between-title').textContent = 'پایان این مرحله.';
+      byId('between-title').textContent = 'این مرحله تمام شد؛ خیلی خوب پیش رفتی.';
       byId('between-text').textContent = blockLine(record) +
         ' مرحلهٔ بعد: ' + nextLvl.title + ' (' + LEVEL_NAME[nextLvl.n] + ').';
       byId('next-btn').dataset.action = String(block.level + 1);
@@ -349,7 +349,7 @@
       return;
     }
 
-    byId('between-title').textContent = 'پایان این بخش.';
+    byId('between-title').textContent = 'این بخش هم تمام شد؛ آفرین به حافظه‌ات.';
     byId('between-text').textContent = blockLine(record) +
       ' باز هم در همین مرحله تمرین می‌کنیم.';
     byId('next-btn').dataset.action = String(block.level);

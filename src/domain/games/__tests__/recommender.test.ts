@@ -8,6 +8,7 @@ import {
   RECOMMENDER_DISCLAIMER_FA,
   RECOMMENDER_VERSION,
   RECO_CATALOG,
+  rankScored,
   recommendGames
 } from '../recommender';
 import { SLUG_GROUP } from '../progress';
@@ -339,5 +340,26 @@ describe('توصیه‌گر — موج ۱.۲۷.۱۵۸ CL-6: چیدمان کود�
         }
       }
     }
+  });
+});
+
+describe('قرارداد تازگی rankScored (قفل L1 — یک‌سو با mergeCandidates موتور جلسه)', () => {
+  const scored = (ref: string, lastTs: number | null, order: number) => ({
+    ref, group: 'memory', score: 2, lastTs, order,
+    focusTitle: null, weaknessRuns: null, ownTrend: false, recency: false, prescription: false
+  });
+
+  it('هرگز-اجرا (lastTs=null) = کهنه‌ترین = اولِ صف در هم‌امتیازی؛ بعد اجراشدهٔ کهنه‌تر', () => {
+    const ranked = rankScored([
+      scored('run-fresh', Date.UTC(2026, 10, 1), 1),
+      scored('never-run', null, 2),
+      scored('run-stale', Date.UTC(2026, 8, 1), 3)
+    ]);
+    expect(ranked.map((s) => s.ref)).toEqual(['never-run', 'run-stale', 'run-fresh']);
+  });
+
+  it('دو هرگز-اجرا با ترتیب کاتالوگ می‌نشینند', () => {
+    const ranked = rankScored([scored('b', null, 8), scored('a', null, 3), scored('c', Date.UTC(2026, 9, 1), 5)]);
+    expect(ranked.map((s) => s.ref)).toEqual(['a', 'b', 'c']);
   });
 });

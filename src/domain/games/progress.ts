@@ -14,7 +14,9 @@ export const DEFAULT_PROGRESS_WEEKS = 12;
 export const MAX_PROGRESS_WEEKS = 26;
 const DAY_MS = 86_400_000;
 
-/** یک ردیف نتیجهٔ arcade (پرتاب‌شده از service؛ duration در DB تهی‌پذیر است — null = نامعلوم). */
+/** یک ردیف نتیجهٔ arcade (پرتاب‌شده از service؛ duration در DB تهی‌پذیر است — null = نامعلوم).
+ *  age_years/metrics_version از موج ۱۷۷ در جدول ثبت می‌شوند و از ممیزی r10b در واکشی پیشرفت هم می‌آیند
+ *  (اختیاری — ردیف‌های آزمون/میراث بدون آن‌ها هم خالص کار می‌کنند). */
 export interface ProgressRow {
   game_slug: string;
   end_state: 'completed' | 'abandoned';
@@ -22,6 +24,8 @@ export interface ProgressRow {
   score_raw: number | null;
   metrics_json: string | object | null;
   created_at: string;
+  age_years?: number | null;
+  metrics_version?: string | null;
 }
 
 /** نقشهٔ سنجهٔ اصلی (§۴ موج — ۶ بازی آغاز؛ سپس موج‌های ۱۴۵/۱۴۸/۱۶۲/۱۶۳/۱۶۴؛
@@ -318,8 +322,11 @@ export function buildProgressReport(rows: ProgressRow[], opts: { weeks?: number;
         level_index: levelIndexOf(metrics),
         metrics
       });
-      const v = primaryValueOf(r, primary.key, metrics);
-      if (v !== null) primaryValues.push(v);
+      /* سنجهٔ اصلی فقط از اجرای کامل — رکورد رهاشده پایه/بهترین/آخرین را نمی‌سازد (ممیزی r10b) */
+      if (r.end_state === 'completed') {
+        const v = primaryValueOf(r, primary.key, metrics);
+        if (v !== null) primaryValues.push(v);
+      }
     }
     const valueLast = primaryValues.length > 0 ? primaryValues[primaryValues.length - 1] : null;
     const valueBest = primaryValues.length > 0 ? (primary.direction === 'lower' ? Math.min(...primaryValues) : Math.max(...primaryValues)) : null;

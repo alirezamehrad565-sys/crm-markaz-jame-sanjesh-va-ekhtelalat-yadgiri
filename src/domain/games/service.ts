@@ -1802,8 +1802,8 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
   async function getChildReport(childId: string): Promise<ChildGameReport> {
-    const sessions = await db.query<SessionRow & { mission_ref: string; mission_title: string | null }>(
-      `SELECT s.*, m.mission_ref, m.id AS mission_row_id
+    const sessions = await db.query<SessionRow & { mission_ref: string; package_id: string; package_version: string }>(
+      `SELECT s.*, m.mission_ref, p.package_id, p.package_version
        FROM game_sessions s
        JOIN game_missions m ON m.id = s.mission_id
        JOIN game_prescriptions p ON p.id = m.prescription_id
@@ -1817,6 +1817,21 @@ export function createGamesService(deps: GamesDeps): GamesService {
       [childId]
     );
     const missionRefOf = new Map(missionRows.map((m) => [m.id, m.mission_ref]));
+    /* عنوان فارسی مأموریت از بدنهٔ بستهٔ همان ارسال — الگوی listMissions؛ کش per (بسته،نسخه) */
+    const titleCache = new Map<string, Map<string, string>>();
+    const missionTitlesOf = async (packageId: string, packageVersion: string): Promise<Map<string, string>> => {
+      const key = `${packageId}@${packageVersion}`;
+      let titles = titleCache.get(key);
+      if (!titles) {
+        titles = new Map<string, string>();
+        try {
+          const pkg = await loadPackage(packageId, packageVersion);
+          titles = new Map(pkg.body.missions.map((m) => [m.id, m.title ?? m.id]));
+        } catch {}
+        titleCache.set(key, titles);
+      }
+      return titles;
+    };
     const sessionIds = sessions.map((s) => s.id);
     const attempts: AttemptRow[] = [];
     for (const chunk of inParamChunks(sessionIds)) {
@@ -1843,10 +1858,11 @@ export function createGamesService(deps: GamesDeps): GamesService {
         evidence: attemptEvidenceOf(a)
       }));
       const quality = parseJson<{ verdict?: string } | null>(s.quality_json ?? null, null);
+      const titles = await missionTitlesOf(s.package_id, s.package_version);
       reportSessions.push({
         session_id: s.id,
         mission_ref: missionRefOf.get(s.mission_id) ?? '',
-        mission_title: '',
+        mission_title: titles.get(missionRefOf.get(s.mission_id) ?? '') ?? '',
         purpose: s.purpose ?? 'training',
         started_at: s.started_at,
         computed: {
@@ -2359,10 +2375,12 @@ export function createGamesService(deps: GamesDeps): GamesService {
   }
 
 
-  /* موج ۱۹ — موتور گزارش پیشرفت و توصیه‌گر: دو متد نازک فقط‌خواندنی؛ منطق در progress.ts/recommender.ts خالص است. */
+  /* موج ۱۹ — موتور گزارش پیشرفت و توصیه‌گر: دو متد نازک فقط‌خواندنی؛ منطق در progress.ts/recommender.ts خالص است.
+     موج r10b (ممیزی ۱.۲۸.۱): age_years و metrics_version هم با ردیف می‌آیند — ورودی مقایسه‌پذیری §۶
+     (باند سنی/صداقت با نسخه) که از موج ۱۷۷ در جدول ثبت می‌شود، تا تحلیل بالادستی به آن دسترسی داشته باشد. */
   async function arcadeRowsOfChild(childId: string): Promise<ProgressRow[]> {
     return db.query<ProgressRow>(
-      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }

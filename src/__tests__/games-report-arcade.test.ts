@@ -119,7 +119,7 @@ describe('گروه‌بندی هر اسلاگ (arcadePerSlugSummary) — ریا�
     expect(alertness!.idle).toBe(1);
     expect(alertness!.last_played_iso).toBe('2020-01-05 10:00:00');
     /* آخرین سنجه از تازه‌ترین اجرای کامل می‌آید — نه از ردیف ناتمام یا بی‌نتیجه */
-    expect(alertness!.last_metric_fa).toBe('میانهٔ زمان واکنش (RT) 800 میلی‌ثانیه');
+    expect(alertness!.last_metric_fa).toBe('میانهٔ زمان واکنش (RT) ۸۰۰ میلی‌ثانیه');
     expect(alertness!.name_fa).toBe('چراغ واکنش');
   });
 
@@ -188,19 +188,19 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     expect(arcadeTrendOf([])).toEqual([]);
   });
 
-  it('جملهٔ روند خنثاست و واحد از خود سنجه می‌آید (اعداد سرور لاتین می‌ماند)', () => {
+  it('جملهٔ روند خنثاست و واحد از خود سنجه می‌آید (اعداد با ارقام فارسی)', () => {
     const t: ArcadeTrend = { slug: 'alertness-fa', name_fa: 'چراغ واکنش', metric: 'srt_median_ms', first: 900, last: 800, sessions: 3 };
-    expect(arcadeTrendFa(t)).toBe('از 900 میلی‌ثانیه به 800 میلی‌ثانیه در 3 جلسه');
-    expect(arcadeTrendValueFa('nb_accuracy', 0.8123)).toBe('81 درصد');
-    expect(arcadeTrendValueFa('vg_inhib_rate', 0.7)).toBe('70 درصد');
-    expect(arcadeTrendValueFa('sd_level', 3)).toBe('سطح 3');
+    expect(arcadeTrendFa(t)).toBe('از ۹۰۰ میلی‌ثانیه به ۸۰۰ میلی‌ثانیه در ۳ جلسه');
+    expect(arcadeTrendValueFa('nb_accuracy', 0.8123)).toBe('۸۱ درصد');
+    expect(arcadeTrendValueFa('vg_inhib_rate', 0.7)).toBe('۷۰ درصد');
+    expect(arcadeTrendValueFa('sd_level', 3)).toBe('سطح ۳');
     /* پنج سنجهٔ تازهٔ روند — واحد از واژه‌نامهٔ گزارش */
-    expect(arcadeTrendValueFa('ssrt_ms', 320)).toBe('320 میلی‌ثانیه');
-    expect(arcadeTrendValueFa('tr_wrong_taps', 5)).toBe('5 شمار');
-    expect(arcadeTrendValueFa('pr_on_target_mean', 78)).toBe('78 درصد');
-    expect(arcadeTrendValueFa('pb_accuracy', 0.75)).toBe('75 درصد');
-    expect(arcadeTrendValueFa('tt_accuracy', 0.8)).toBe('80 درصد');
-    expect(arcadeTrendValueFa('c10_error_ms', 120.6)).toBe('121 میلی‌ثانیه');
+    expect(arcadeTrendValueFa('ssrt_ms', 320)).toBe('۳۲۰ میلی‌ثانیه');
+    expect(arcadeTrendValueFa('tr_wrong_taps', 5)).toBe('۵ شمار');
+    expect(arcadeTrendValueFa('pr_on_target_mean', 78)).toBe('۷۸ درصد');
+    expect(arcadeTrendValueFa('pb_accuracy', 0.75)).toBe('۷۵ درصد');
+    expect(arcadeTrendValueFa('tt_accuracy', 0.8)).toBe('۸۰ درصد');
+    expect(arcadeTrendValueFa('c10_error_ms', 120.6)).toBe('۱۲۱ میلی‌ثانیه');
   });
 
   it('پوشش کامل ۱۴ سنجهٔ روند — سنجهٔ اصلی هر تمرین، هر کدام برچسب واژه‌نامه دارند', () => {
@@ -233,11 +233,11 @@ describe('روند توصیفی سنجه‌ها (arcadeTrendOf) — فقط با 
     expect(trends.find((t) => t.slug === 'pursuit-rotor-fa')).toMatchObject({ metric: 'pr_on_target_mean', first: 78, last: 85, sessions: 2 });
     expect(trends.find((t) => t.slug === 'pinball-recall-fa')).toMatchObject({ metric: 'pb_accuracy', first: 0.6, last: 0.75, sessions: 2 });
     expect(trends.find((t) => t.slug === 'train-of-thoughts-fa')).toMatchObject({ metric: 'tt_accuracy', first: 0.7, last: 0.8, sessions: 2 });
-    expect(arcadeTrendFa(trends.find((t) => t.slug === 'stop-signal-fa')!)).toBe('از 320 میلی‌ثانیه به 300 میلی‌ثانیه در 2 جلسه');
-    expect(arcadeTrendFa(trends.find((t) => t.slug === 'trail-fa')!)).toBe('از 5 شمار به 3 شمار در 2 جلسه');
-    expect(arcadeTrendFa(trends.find((t) => t.slug === 'pursuit-rotor-fa')!)).toBe('از 78 درصد به 85 درصد در 2 جلسه');
-    expect(arcadeTrendFa(trends.find((t) => t.slug === 'pinball-recall-fa')!)).toBe('از 60 درصد به 75 درصد در 2 جلسه');
-    expect(arcadeTrendFa(trends.find((t) => t.slug === 'train-of-thoughts-fa')!)).toBe('از 70 درصد به 80 درصد در 2 جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'stop-signal-fa')!)).toBe('از ۳۲۰ میلی‌ثانیه به ۳۰۰ میلی‌ثانیه در ۲ جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'trail-fa')!)).toBe('از ۵ شمار به ۳ شمار در ۲ جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'pursuit-rotor-fa')!)).toBe('از ۷۸ درصد به ۸۵ درصد در ۲ جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'pinball-recall-fa')!)).toBe('از ۶۰ درصد به ۷۵ درصد در ۲ جلسه');
+    expect(arcadeTrendFa(trends.find((t) => t.slug === 'train-of-thoughts-fa')!)).toBe('از ۷۰ درصد به ۸۰ درصد در ۲ جلسه');
   });
 });
 
@@ -261,16 +261,17 @@ describe('CSV گزارش تمرین — ستون‌های تازه فقط پس �
     expect(lines[2]).toBe('');
     expect(lines[3]).toBe(ARCADE_CSV_HEADER.join(','));
     /* ترتیب ردیف‌های بخش arcade = ترتیب خلاصه: تازه‌ترین فعالیت اول */
-    expect(lines[4]).toBe('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی (ان‌بک) · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
-    expect(lines[5]).toBe('trail-fa,مسیر پیوند,1,1,0,0,2020-01-06 10:00:00,3 سطح · 14 حرکت,,,,');
-    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانهٔ زمان واکنش (RT) 800 میلی‌ثانیه,srt_median_ms,900,800,3');
+    expect(lines[4]).toBe('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,دوپشتی (ان‌بک) · دقت ۸۱ درصد,nb_accuracy,0.64,0.81,2,,,1,—');
+    expect(lines[5]).toBe('trail-fa,مسیر پیوند,1,1,0,0,2020-01-06 10:00:00,۳ سطح · ۱۴ حرکت,,,,,,,,—');
+    expect(lines[6]).toBe('alertness-fa,چراغ واکنش,5,3,1,1,2020-01-05 10:00:00,میانهٔ زمان واکنش (RT) ۸۰۰ میلی‌ثانیه,srt_median_ms,900,800,3,50,,1,—');
   });
 
-  it('هر دوازده ستون تازه در سرستون بخش تمرین‌های مستقل هست', () => {
+  it('هر شانزده ستون تازه در سرستون بخش تمرین‌های مستقل هست', () => {
     expect(ARCADE_CSV_HEADER).toEqual([
       'arcade_slug', 'arcade_name_fa', 'arcade_sessions', 'arcade_done', 'arcade_abandoned', 'arcade_idle',
       'arcade_last_played_at', 'arcade_last_metric_fa',
-      'arcade_trend_metric', 'arcade_trend_from', 'arcade_trend_to', 'arcade_trend_sessions'
+      'arcade_trend_metric', 'arcade_trend_from', 'arcade_trend_to', 'arcade_trend_sessions',
+      'arcade_trend_sd', 'arcade_stable_level', 'arcade_metrics_version', 'arcade_time_gate'
     ]);
   });
 });
@@ -283,8 +284,8 @@ describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
   it('با ردیف: عنوان بخش، جملهٔ روند و مرز «تفسیر با درمانگر» رندر می‌شود', () => {
     const html = arcadeHtmlSection(mixedRows());
     expect(html).toContain('<h2>تمرین‌های مستقل</h2>');
-    expect(html).toContain('از 900 میلی‌ثانیه به 800 میلی‌ثانیه در 3 جلسه');
-    expect(html).toContain('از 64 درصد به 81 درصد در 2 جلسه');
+    expect(html).toContain('از ۹۰۰ میلی‌ثانیه به ۸۰۰ میلی‌ثانیه در ۳ جلسه');
+    expect(html).toContain('از ۶۴ درصد به ۸۱ درصد در ۲ جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
     expect(html).toContain('<td>حافظهٔ مکان</td>');
   });
@@ -410,9 +411,9 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     expect(lines).toContain('');
     expect(lines).toContain(ARCADE_CSV_HEADER.join(','));
     /* آخرین اجرا شامل اجرای ناتمام هم می‌شود — ناتمامِ ۰۱-۰۳ تازه‌ترین اجرای این تمرین است */
-    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانهٔ زمان واکنش (RT) 850 میلی‌ثانیه,srt_median_ms,900,850,2');
-    expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصهٔ وندور · سطح 3,sd_level,2,3,2');
-    expect(csv).toContain('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی (ان‌بک) · دقت 81 درصد,nb_accuracy,0.64,0.81,2');
+    expect(csv).toContain('alertness-fa,چراغ واکنش,3,2,1,0,2020-01-03 10:00:00,میانهٔ زمان واکنش (RT) ۸۵۰ میلی‌ثانیه,srt_median_ms,900,850,2,,,1,—');
+    expect(csv).toContain('sd-glance-fa,یک نگاه,2,2,0,0,2020-03-02 10:00:00,یک نگاه — خلاصهٔ وندور · سطح ۳,sd_level,2,3,2,,,1,—');
+    expect(csv).toContain('spatial-nback-fa,حافظهٔ مکان,2,2,0,0,2020-02-02 10:00:00,یک‌پشتی (ان‌بک) · دقت ۸۱ درصد,nb_accuracy,0.64,0.81,2,,,1,—');
   });
 
   it('HTML: بخش تمرین‌های مستقل با مرز گزارش در نمای چاپی هست؛ سرستون جلسه‌ها برچسب واژه‌نامه دارد', async () => {
@@ -420,7 +421,7 @@ describe('endpoint گزارش با بخش تمرین‌های مستقل', () =>
     expect(res.status).toBe(200);
     const html = String(res.body);
     expect(html).toContain('<h2>تمرین‌های مستقل</h2>');
-    expect(html).toContain('از 900 میلی‌ثانیه به 850 میلی‌ثانیه در 2 جلسه');
+    expect(html).toContain('از ۹۰۰ میلی‌ثانیه به ۸۵۰ میلی‌ثانیه در ۲ جلسه');
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
     expect(html).toContain('<th>خطای پاسخ به غیرهدف (کمیسیون)٪</th>');
     expect(html).toContain('<th>خطای حذف (اومیشن)٪</th>');

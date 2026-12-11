@@ -623,7 +623,7 @@ function prefillDraft(draft) {
     if (copy.type === 'pkg' && typeof d.stage_id === 'string' && /^s[1-6]$/.test(d.stage_id)) copy.stage_id = d.stage_id;
     state.slots[slotKey].push(copy);
   }
-  if (skipped > 0) toast('برخی فعالیت‌های ارسالی از بانک در بانک فعلی نیستند یا سقف نشست پر بود.', 'warning');
+  if (skipped > 0) toast('چند فعالیت از پیشنهاد کاتالوگ پیدا نشد یا جای جلسه پر بود — بقیه چیده شد.', 'warning');
   else toast('اسلات‌های جلسه از کاتالوگ تمرین‌ها پیش‌پر شد.', 'info');
 }
 
@@ -1017,6 +1017,10 @@ function openAddModal(slotKey, onChange) {
           state.slots[slotKey].push({ ...a });
           if (a.type === 'arcade') takenKeys.add(`${a.type}:${a.ref}`);
           onChange();
+          if (state.slots[slotKey].length >= SLOT_CAPACITY[slotKey]) {
+            shell.close();
+            return;
+          }
           paint();
         })
       }, icon('plus', 14), 'افزودن'));
@@ -1408,7 +1412,7 @@ function familyLinkRowOf(url) {
 
 function openFamilyLinkModal(live) {
   if (!live || !Array.isArray(live.seq) || live.seq.length === 0) {
-    toast('صف جلسه‌ای برای اشتراک‌گذاری وجود ندارد.', 'warning');
+    toast('فعالیتی در جلسه نیست — اول یک فعالیت اضافه کنید تا لینک ساخته شود.', 'warning');
     return;
   }
   const botText = familyBotTextOf(live);
@@ -1444,13 +1448,31 @@ function sessionFailTextOf(err) {
   return err && err.message ? 'نشست ساخته نشد — ' + err.message : 'نشست ساخته نشد';
 }
 
+function enterFullscreenOf(target) {
+  try {
+    const req = target?.requestFullscreen?.();
+    if (req && typeof req.then === 'function') {
+      req.then(() => {}).catch((err) => console.warn('ورود به تمام‌صفحه انجام نشد:', err));
+    }
+  } catch (err) {
+    console.warn('ورود به تمام‌صفحه انجام نشد:', err);
+  }
+}
+
+function exitFullscreenOf() {
+  if (typeof document === 'undefined' || !document.fullscreenElement) return;
+  document.exitFullscreen().catch((err) => console.warn('خروج از تمام‌صفحه انجام نشد:', err));
+}
+
 async function startSession(container) {
   const items = queueItemsOf();
   if (!state.childId) {
     toast('ابتدا دانش‌آموز جلسه را انتخاب کنید.', 'warning');
     return;
   }
-  try { await container.requestFullscreen?.(); } catch {}
+  try { await container.requestFullscreen?.(); } catch (err) {
+    console.warn('ورود به تمام‌صفحه انجام نشد:', err);
+  }
   let res;
   try {
     res = await api.post('/api/games/session-links', {
@@ -1511,12 +1533,26 @@ function runRailButtonsOf(container, live, idx) {
     'aria-label': 'لینک جلسه برای خانواده',
     onclick: () => openFamilyLinkModal(live)
   }, icon('send', 15), 'لینک خانواده');
+  const fsBtn = el('button', {
+    class: 'btn btn--ghost gmk-sess__fsexit',
+    type: 'button',
+    'aria-label': 'خروج از تمام‌صفحه',
+    title: 'خروج از تمام‌صفحه — کلید ESC هم همین کار را می‌کند',
+    onclick: () => exitFullscreenOf()
+  }, icon('minimize', 15), 'خروج از تمام‌صفحه');
+  fsBtn.hidden = typeof document === 'undefined' || !document.fullscreenElement;
   const endBtn = el('button', {
     class: 'btn btn--ghost gmk-sess__end',
     type: 'button',
     onclick: (e) => lockBtn(e.currentTarget, () => endSession(container))
   }, icon('x', 15), 'پایان جلسه');
-  return { nextBtn, familyBtn, endBtn };
+  return { nextBtn, familyBtn, fsBtn, endBtn };
+}
+
+function attachFullscreenWatch(fsBtn) {
+  const sync = () => { fsBtn.hidden = !(typeof document !== 'undefined' && document.fullscreenElement); };
+  document.addEventListener('fullscreenchange', sync);
+  return () => document.removeEventListener('fullscreenchange', sync);
 }
 
 function runCollapsePairOf(root) {
@@ -1600,7 +1636,7 @@ function frameErrorCardOf(src, onRetry) {
     }, icon('refresh', 15), 'تلاش دوباره')
     : null;
   return el('div', { class: 'gmk-sess__frameerror' },
-    el('b', {}, 'این فعالیت بارگذاری نشد.'),
+    el('b', {}, 'این فعالیت باز نشد؛ نگران نباشید — یک بار دیگر امتحان می‌کنیم.'),
     retryBtn);
 }
 
@@ -1668,13 +1704,13 @@ function renderGameStep(container, live, idx) {
     allow: 'fullscreen; autoplay'
   });
   const stage = el('div', { class: 'gmk-sess__stagewrap' }, frame);
-  const { nextBtn, familyBtn, endBtn } = runRailButtonsOf(container, live, idx);
+  const { nextBtn, familyBtn, fsBtn, endBtn } = runRailButtonsOf(container, live, idx);
   const dots = runDotsOf(live, idx);
   const now = el('span', { class: 'gmk-sess__now' },
     `فعالیت ${fa(idx + 1)} از ${fa(total)} — ${titleOf(idx)}`);
   const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, stage);
   const { collapseBtn, handleBtn } = runCollapsePairOf(root);
-  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, endBtn, collapseBtn);
+  const rail = el('div', { class: 'gmk-sess__rail' }, dots, now, nextBtn, familyBtn, fsBtn, endBtn, collapseBtn);
   root.appendChild(rail);
   root.appendChild(handleBtn);
   container.replaceChildren(root);
@@ -1682,11 +1718,13 @@ function renderGameStep(container, live, idx) {
   const stopMessages = attachSeqMessages(container, live, idx, nextBtn);
   const stopExpiry = attachExpiryWatch(container, live, idx);
   const stopCap = attachCapAdvance(container, live, idx, capMinutesOf(childAgeOf(), activityMinutesOf(live.items[idx]), normalizeSlot(live.items[idx]?.slot)));
+  const stopFs = attachFullscreenWatch(fsBtn);
   runTeardown = () => {
     stopLoad();
     stopMessages();
     stopExpiry();
     stopCap();
+    stopFs();
   };
 }
 
@@ -1702,13 +1740,18 @@ function renderPauseStep(container, live, idx) {
     }, icon('play', 15), 'ادامهٔ جلسه'));
   const now = el('span', { class: 'gmk-sess__now' }, `مکث آرام — سپس: ${titleOf(idx)}`);
   const root = el('div', { class: 'gmk-sess gmk-sess--fs is-collapsed' }, card);
-  const { familyBtn, endBtn } = runRailButtonsOf(container, live, idx);
+  const { familyBtn, fsBtn, endBtn } = runRailButtonsOf(container, live, idx);
   const { collapseBtn, handleBtn } = runCollapsePairOf(root);
-  const rail = el('div', { class: 'gmk-sess__rail' }, runDotsOf(live, idx), now, familyBtn, endBtn, collapseBtn);
+  const rail = el('div', { class: 'gmk-sess__rail' }, runDotsOf(live, idx), now, familyBtn, fsBtn, endBtn, collapseBtn);
   root.appendChild(rail);
   root.appendChild(handleBtn);
   container.replaceChildren(root);
-  runTeardown = attachExpiryWatch(container, live, idx);
+  const stopFs = attachFullscreenWatch(fsBtn);
+  const stopExpiry = attachExpiryWatch(container, live, idx);
+  runTeardown = () => {
+    stopFs();
+    stopExpiry();
+  };
 }
 
 function renderRun(container, index, opts = {}) {
@@ -1737,8 +1780,10 @@ function showExpired(container, live) {
   const rebuildBtn = el('button', {
     class: 'btn btn--primary',
     type: 'button',
-    onclick: (e) => lockBtn(e.currentTarget, async () => {
-      let res;
+    onclick: (e) => {
+      enterFullscreenOf(e.currentTarget);
+      lockBtn(e.currentTarget, async () => {
+        let res;
       try {
         res = await api.post('/api/games/session-links', {
           child_id: live.childId ?? state.childId,
@@ -1765,7 +1810,8 @@ function showExpired(container, live) {
       state.ready = new Set();
       persistLive();
       renderRun(container, 0);
-    })
+      });
+    }
   }, icon('refresh', 15), 'ساخت نشست تازه با همین صف');
   const bar = el('div', { class: 'gmk-sess__expired' },
     el('b', {}, 'پیوند نشست منقضی شد'),

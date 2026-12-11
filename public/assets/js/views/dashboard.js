@@ -16,7 +16,7 @@ import {
   WEEKDAY_ABBRS,
   WEEKDAY_NAMES
 } from '../format.js';
-import { el, icon, skeletonState, errorState, errorStateMessage, emptyState, openModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, card, chipFilter, sparkChart, linkable } from '../ui.js';
+import { el, icon, skeletonState, errorState, errorStateMessage, emptyState, openModal, formModal, progressRing, toast, toastError, kpi, KPI_ALERT_RATE, card, chipFilter, sparkChart, linkable } from '../ui.js';
 import { illoNoAnnouncements, illoKnowledge } from '../illustrations.js';
 import { sessionTypeChip } from '../session-type.js';
 import { NEXT_ACTION_LABELS } from '../next-action.js';
@@ -1416,33 +1416,28 @@ function validationCard(kpis, audits) {
 }
 
 function openFollowupSendModal() {
-  const studentIn = el('input', { class: 'input', placeholder: 'شناسهٔ پرونده — از تب دانش‌آموزان کپی شود' });
-  const sendBtn = el('button', { class: 'btn btn--primary', type: 'button' }, 'ساخت و ارسال با بات');
-  let closeFn = null;
-  sendBtn.addEventListener('click', async () => {
-    const studentId = studentIn.value.trim();
-    if (studentId.length < 8) { toast('شناسهٔ پرونده را وارد کنید (از تب دانش‌آموزان کپی شود)', 'warning'); studentIn.focus(); return; }
-    sendBtn.disabled = true;
-    try {
+  formModal({
+    title: 'ارسال فرم پیگیری ۳–۶ماهه به خانواده',
+    submitLabel: 'ساخت و ارسال با بات',
+    fields: [
+      {
+        name: 'studentId',
+        label: 'پرونده (شناسه دانش‌آموز)',
+        required: true,
+        hint: 'شناسه را از تب دانش‌آموزان کپی کنید؛ فرم برای ولیّ همان پرونده با بات بله می‌رود.'
+      }
+    ],
+    onSubmit: async (values) => {
+      const studentId = String(values.studentId ?? '').trim();
+      if (studentId.length < 8) {
+        throw new Error('شناسه پرونده را کامل وارد کنید — از تب دانش‌آموزان کپی می‌شود.');
+      }
       const created = await api.post(`/api/students/${studentId}/case-events`, { eventTypeId: FOLLOWUP_TYPE_ID, values: {} });
       await api.post(`/api/case-events/${created?.data?.id}/send`, { audience: 'family' });
       toast('فرم پیگیری ۳–۶ماهه برای خانواده ارسال شد', 'success');
-      if (closeFn) closeFn();
       const cardEl = document.querySelector('[data-validation-card]');
       if (cardEl) refreshValidationCard(cardEl);
-    } catch (err) { toastError(err); }
-    finally { sendBtn.disabled = false; }
-  });
-  openModal({
-    title: 'شاهد پیامد واقعی — ارسال فرم پیگیری ۳–۶ماهه',
-    body: el('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' } },
-      el('div', { class: 'field' }, el('label', { class: 'field__label' }, 'پرونده (شناسهٔ دانش‌آموز)'), studentIn),
-      el('p', { class: 'hint-text', style: { whiteSpace: 'normal' } },
-        'فرم ۹پرسشی پیگیری (تمرین‌ها، خواندن/نوشتن/حساب، انگیزه، مدرسه، غیبت، ادامهٔ خدمات) برای ولیّ همان پرونده با بات بله فرستاده می‌شود؛ پاسخ روی تایم‌لاین پرونده می‌نشیند.')),
-    actions: [
-      (c) => el('button', { class: 'btn btn--ghost', type: 'button', onclick: c }, 'انصراف'),
-      (c) => { closeFn = c; return sendBtn; }
-    ]
+    }
   });
 }
 

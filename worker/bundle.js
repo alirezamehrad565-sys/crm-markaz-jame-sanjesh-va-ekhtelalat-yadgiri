@@ -43405,7 +43405,7 @@ function safeJsonEmbed2(v) {
 __name(safeJsonEmbed2, "safeJsonEmbed");
 
 // src/core/version.ts
-var APP_VERSION = "1.28.1";
+var APP_VERSION = "1.28.2";
 var NODE_MIN_VERSION = "1.26.0";
 
 // src/domain/case-events/public-form.ts
@@ -49308,8 +49308,10 @@ function buildProgressReport(rows, opts = {}) {
         level_index: levelIndexOf(metrics),
         metrics
       });
-      const v = primaryValueOf(r, primary.key, metrics);
-      if (v !== null) primaryValues.push(v);
+      if (r.end_state === "completed") {
+        const v = primaryValueOf(r, primary.key, metrics);
+        if (v !== null) primaryValues.push(v);
+      }
     }
     const valueLast = primaryValues.length > 0 ? primaryValues[primaryValues.length - 1] : null;
     const valueBest = primaryValues.length > 0 ? primary.direction === "lower" ? Math.min(...primaryValues) : Math.max(...primaryValues) : null;
@@ -50012,8 +50014,8 @@ function mergeCandidates(kinds, arcades) {
     if (ao !== void 0 && bo !== void 0 && ao !== bo) return ao - bo;
     if (ao !== void 0 && bo === void 0 && a.group === b.group) return -1;
     if (bo !== void 0 && ao === void 0 && a.group === b.group) return 1;
-    const aTs = a.lastTs ?? Number.POSITIVE_INFINITY;
-    const bTs = b.lastTs ?? Number.POSITIVE_INFINITY;
+    const aTs = a.lastTs ?? Number.NEGATIVE_INFINITY;
+    const bTs = b.lastTs ?? Number.NEGATIVE_INFINITY;
     if (aTs !== bTs) return aTs - bTs;
     if (a.type !== b.type) return a.type === "kind" ? -1 : 1;
     return a.order - b.order;
@@ -52700,7 +52702,7 @@ function buildReviewItems(sessions) {
       stage_title: stageTitle,
       failing_sessions: streak,
       session_ids: ids.reverse(),
-      message_fa: `\u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u0622\u062E\u0631 \u062F\u0631 \u067E\u0644\u0647\u0654 \xAB${stageTitle ?? ref}\xBB \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u0646\u06A9\u0631\u062F\u0646\u062F \u2014 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F (${REVIEW_RULE_DISCLAIMER_FA})`
+      message_fa: `${faNumFa(String(streak))} \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u0622\u062E\u0631 \u062F\u0631 \u067E\u0644\u0647\u0654 \xAB${stageTitle ?? ref}\xBB \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631 \u0631\u0627 \u06A9\u0627\u0645\u0644 \u0646\u06A9\u0631\u062F\u0646\u062F \u2014 \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0645\u06CC\u200C\u0634\u0648\u062F (${REVIEW_RULE_DISCLAIMER_FA})`
     });
   }
   return items.sort((a, b) => a.session_ids[0].localeCompare(b.session_ids[0]) || a.mission_ref.localeCompare(b.mission_ref));
@@ -52771,8 +52773,16 @@ function reportToCsv(report, arcadeRows = []) {
     lines.push("");
     lines.push(ARCADE_CSV_HEADER.join(","));
     const trendBySlug = new Map(arcadeTrendOf(arcadeRows).map((t) => [t.slug, t]));
+    const rowsBySlug = /* @__PURE__ */ new Map();
+    for (const r of arcadeRows) {
+      if (!r || typeof r.game_slug !== "string" || r.game_slug === "") continue;
+      const list = rowsBySlug.get(r.game_slug) ?? [];
+      list.push(r);
+      rowsBySlug.set(r.game_slug, list);
+    }
     for (const g of arcadePerSlugSummary(arcadeRows)) {
       const t = trendBySlug.get(g.slug);
+      const latest = (rowsBySlug.get(g.slug) ?? []).slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))).pop();
       lines.push([
         g.slug,
         g.name_fa,
@@ -52785,7 +52795,11 @@ function reportToCsv(report, arcadeRows = []) {
         t?.metric ?? "",
         t ? String(t.first) : "",
         t ? String(t.last) : "",
-        t ? t.sessions : ""
+        t ? String(t.sessions) : "",
+        t && t.sd != null ? String(t.sd) : "",
+        t && t.stableLevel != null ? String(t.stableLevel) : "",
+        t?.version ?? "",
+        latest ? arcadeRowTimeGateFa(latest) : ""
       ].map(esc4).join(","));
     }
   }
@@ -52810,8 +52824,31 @@ var ARCADE_CSV_HEADER = [
   "arcade_trend_metric",
   "arcade_trend_from",
   "arcade_trend_to",
-  "arcade_trend_sessions"
+  "arcade_trend_sessions",
+  "arcade_trend_sd",
+  "arcade_stable_level",
+  "arcade_metrics_version",
+  "arcade_time_gate"
 ];
+var LEVEL_TREND_METRICS = /* @__PURE__ */ new Set(["sd_level", "fg_top_level"]);
+function sampleSdOf(values) {
+  if (values.length < 3) return null;
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (values.length - 1);
+  return Math.round(Math.sqrt(variance) * 100) / 100;
+}
+__name(sampleSdOf, "sampleSdOf");
+function stableLevelOf(metric, values) {
+  if (!LEVEL_TREND_METRICS.has(metric) || values.length < 2) return null;
+  const counts = /* @__PURE__ */ new Map();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  let best = null;
+  for (const [v, n] of counts) {
+    if (n >= 2 && (best === null || v > best)) best = v;
+  }
+  return best;
+}
+__name(stableLevelOf, "stableLevelOf");
 function arcadeMetricsOf(row) {
   if (typeof row.metrics_json !== "string" || row.metrics_json === "") return null;
   try {
@@ -52846,38 +52883,38 @@ function arcadeLastMetricFa(row) {
   if (!m) return "";
   const parts = [];
   if (intVal(m.levels_done) || intVal(m.moves_total)) {
-    if (intVal(m.levels_done)) parts.push(`${m.levels_done} \u0633\u0637\u062D`);
-    if (intVal(m.moves_total)) parts.push(`${m.moves_total} \u062D\u0631\u06A9\u062A`);
+    if (intVal(m.levels_done)) parts.push(`${faNumFa(String(m.levels_done))} \u0633\u0637\u062D`);
+    if (intVal(m.moves_total)) parts.push(`${faNumFa(String(m.moves_total))} \u062D\u0631\u06A9\u062A`);
   } else if (intVal(m.best_tile)) {
-    parts.push(`\u06A9\u0627\u0634\u06CC ${m.best_tile}`);
-    if (intVal(m.moves_count)) parts.push(`${m.moves_count} \u062D\u0631\u06A9\u062A`);
-  } else if (finiteNum(m.srt_median_ms)) {
-    parts.push(`${TERM_FA.srt_median_ms} ${m.srt_median_ms} ${metricUnitFa.ms}`);
-    if (finiteNum(m.srt_omission_rate)) parts.push(`${TERM_FA.srt_omission_rate} ${Math.round(m.srt_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
+    parts.push(`\u06A9\u0627\u0634\u06CC ${faNumFa(String(m.best_tile))}`);
+    if (intVal(m.moves_count)) parts.push(`${faNumFa(String(m.moves_count))} \u062D\u0631\u06A9\u062A`);
+  } else if (m.srt_median_ms !== void 0) {
+    if (finiteNum(m.srt_median_ms)) parts.push(`${TERM_FA.srt_median_ms} ${faNumFa(String(m.srt_median_ms))} ${metricUnitFa.ms}`);
+    if (finiteNum(m.srt_omission_rate)) parts.push(`${TERM_FA.srt_omission_rate} ${faNumFa(String(Math.round(m.srt_omission_rate * 100)))} \u062F\u0631\u0635\u062F`);
   } else if (intVal(m.mm_flips) || intVal(m.mm_pairs)) {
-    if (intVal(m.mm_pairs)) parts.push(`${m.mm_pairs} \u062C\u0641\u062A`);
-    if (intVal(m.mm_flips)) parts.push(`${m.mm_flips} \u0628\u0631\u06AF\u0634\u062A \u06A9\u0627\u0631\u062A`);
+    if (intVal(m.mm_pairs)) parts.push(`${faNumFa(String(m.mm_pairs))} \u062C\u0641\u062A`);
+    if (intVal(m.mm_flips)) parts.push(`${faNumFa(String(m.mm_flips))} \u0628\u0631\u06AF\u0634\u062A \u06A9\u0627\u0631\u062A`);
   } else if (finiteNum(m.pr_on_target_mean)) {
-    parts.push(`\u0647\u0645\u0631\u0627\u0647\u06CC \u0647\u062F\u0641 ${m.pr_on_target_mean} \u062F\u0631\u0635\u062F`);
+    parts.push(`\u0647\u0645\u0631\u0627\u0647\u06CC \u0647\u062F\u0641 ${faNumFa(String(m.pr_on_target_mean))} \u062F\u0631\u0635\u062F`);
   } else if (m.nb_n_level !== void 0) {
-    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? "\u06CC\u06A9\u200C\u067E\u0634\u062A\u06CC (\u0627\u0646\u200C\u0628\u06A9)" : m.nb_n_level === 2 ? "\u062F\u0648\u067E\u0634\u062A\u06CC (\u0627\u0646\u200C\u0628\u06A9)" : `${m.nb_n_level}\u067E\u0634\u062A\u06CC (\u0627\u0646\u200C\u0628\u06A9)`);
-    if (finiteNum(m.nb_accuracy)) parts.push(`\u062F\u0642\u062A ${Math.round(m.nb_accuracy * 100)} \u062F\u0631\u0635\u062F`);
+    if (intVal(m.nb_n_level)) parts.push(m.nb_n_level === 1 ? "\u06CC\u06A9\u200C\u067E\u0634\u062A\u06CC (\u0627\u0646\u200C\u0628\u06A9)" : m.nb_n_level === 2 ? "\u062F\u0648\u067E\u0634\u062A\u06CC (\u0627\u0646\u200C\u0628\u06A9)" : `${faNumFa(String(m.nb_n_level))}\u067E\u0634\u062A\u06CC (\u0627\u0646\u200C\u0628\u06A9)`);
+    if (finiteNum(m.nb_accuracy)) parts.push(`\u062F\u0642\u062A ${faNumFa(String(Math.round(m.nb_accuracy * 100)))} \u062F\u0631\u0635\u062F`);
   } else if (intVal(m.tg_levels_done)) {
-    parts.push(`${m.tg_levels_done} \u0633\u0637\u062D`);
-    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${m.tg_pieces_placed} \u0642\u0637\u0639\u0647\u0654 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
+    parts.push(`${faNumFa(String(m.tg_levels_done))} \u0633\u0637\u062D`);
+    if (intVal(m.tg_pieces_total) && intVal(m.tg_pieces_placed)) parts.push(`${faNumFa(String(m.tg_pieces_placed))} \u0642\u0637\u0639\u0647\u0654 \u062C\u0627\u0627\u0641\u062A\u0627\u062F\u0647`);
   } else if (intVal(m.tr_wrong_taps)) {
-    if (intVal(m.tr_steps_total)) parts.push(`${m.tr_steps_total} \u06AF\u0627\u0645`);
-    if (intVal(m.tr_wrong_taps)) parts.push(`${m.tr_wrong_taps} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
+    if (intVal(m.tr_steps_total)) parts.push(`${faNumFa(String(m.tr_steps_total))} \u06AF\u0627\u0645`);
+    if (intVal(m.tr_wrong_taps)) parts.push(`${faNumFa(String(m.tr_wrong_taps))} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
   } else if (finiteNum(m.vg_inhib_rate)) {
-    parts.push(`${TERM_FA.vg_inhib_rate} ${Math.round(m.vg_inhib_rate * 100)} \u062F\u0631\u0635\u062F`);
-    if (finiteNum(m.vg_omission_rate)) parts.push(`${TERM_FA.vg_omission_rate} ${Math.round(m.vg_omission_rate * 100)} \u062F\u0631\u0635\u062F`);
+    parts.push(`${TERM_FA.vg_inhib_rate} ${faNumFa(String(Math.round(m.vg_inhib_rate * 100)))} \u062F\u0631\u0635\u062F`);
+    if (finiteNum(m.vg_omission_rate)) parts.push(`${TERM_FA.vg_omission_rate} ${faNumFa(String(Math.round(m.vg_omission_rate * 100)))} \u062F\u0631\u0635\u062F`);
   } else if (intVal(m.pb_rounds)) {
-    if (finiteNum(m.pb_accuracy)) parts.push(`\u067E\u06CC\u0634\u200C\u06AF\u0648\u06CC\u06CC \u062F\u0631\u0633\u062A ${Math.round(m.pb_accuracy * 100)} \u062F\u0631\u0635\u062F`);
-    if (intVal(m.pb_rounds)) parts.push(`${m.pb_rounds} \u062F\u0648\u0631`);
-    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`\u062A\u062E\u062A\u0647\u0654 ${m.pb_best_size}\xD7${m.pb_best_size}`);
+    if (finiteNum(m.pb_accuracy)) parts.push(`\u067E\u06CC\u0634\u200C\u06AF\u0648\u06CC\u06CC \u062F\u0631\u0633\u062A ${faNumFa(String(Math.round(m.pb_accuracy * 100)))} \u062F\u0631\u0635\u062F`);
+    if (intVal(m.pb_rounds)) parts.push(`${faNumFa(String(m.pb_rounds))} \u062F\u0648\u0631`);
+    if (intVal(m.pb_best_size) && intVal(m.pb_best_bumpers)) parts.push(`\u062A\u062E\u062A\u0647\u0654 ${faNumFa(String(m.pb_best_size))}\xD7${faNumFa(String(m.pb_best_bumpers))}`);
   } else if (intVal(m.tt_trains)) {
-    if (intVal(m.tt_correct)) parts.push(`\u0631\u0633\u0627\u0646\u062F\u0646 \u062F\u0631\u0633\u062A ${m.tt_correct} \u0627\u0632 ${m.tt_trains} \u0642\u0637\u0627\u0631`);
-    if (finiteNum(m.tt_accuracy)) parts.push(`\u062F\u0642\u062A ${Math.round(m.tt_accuracy * 100)} \u062F\u0631\u0635\u062F`);
+    if (intVal(m.tt_correct)) parts.push(`\u0631\u0633\u0627\u0646\u062F\u0646 \u062F\u0631\u0633\u062A ${faNumFa(String(m.tt_correct))} \u0627\u0632 ${faNumFa(String(m.tt_trains))} \u0642\u0637\u0627\u0631`);
+    if (finiteNum(m.tt_accuracy)) parts.push(`\u062F\u0642\u062A ${faNumFa(String(Math.round(m.tt_accuracy * 100)))} \u062F\u0631\u0635\u062F`);
   } else if (m.st_wrong_taps !== void 0) {
     if (intVal(m.st_wrong_taps)) parts.push(m.st_wrong_taps === 0 ? "\u062C\u062F\u0648\u0644 \u06A9\u0627\u0645\u0644 \u0634\u062F\u060C \u0628\u06CC\u200C\u062E\u0637\u0627" : `${faNumFa(String(m.st_wrong_taps))} \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A`);
   } else if (m.rs_wrong_taps !== void 0) {
@@ -52895,12 +52932,12 @@ function arcadeLastMetricFa(row) {
     parts.push(`\u062E\u0637\u0627\u06CC ${faNumFa((m.c10_error_ms / 1e3).toFixed(2))} \u062B\u0627\u0646\u06CC\u0647\u200C\u0627\u06CC \u0646\u0633\u0628\u062A \u0628\u0647 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647`);
   } else if (typeof m.sd_detail === "string" && m.sd_detail !== "") {
     parts.push(m.sd_detail);
-    if (intVal(m.sd_level)) parts.push(`\u0633\u0637\u062D ${m.sd_level}`);
+    if (intVal(m.sd_level)) parts.push(`\u0633\u0637\u062D ${faNumFa(String(m.sd_level))}`);
   } else if (intVal(m.cb_correct)) {
     if (intVal(m.cb_correct) && intVal(m.cb_rounds)) parts.push(`${faNumFa(String(m.cb_correct))} \u067E\u0627\u0633\u062E \u062F\u0631\u0633\u062A \u0627\u0632 ${faNumFa(String(m.cb_rounds))} \u0633\u0637\u062D`);
   } else {
-    if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`\u0632\u0645\u0627\u0646 \u0627\u06CC\u0633\u062A ${m.ssrt_ms} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`);
-    if (finiteNum(m.stop_rate)) parts.push(`\u0646\u0631\u062E \u0627\u06CC\u0633\u062A ${Math.round(m.stop_rate * 100)} \u062F\u0631\u0635\u062F`);
+    if (m.ssrt_valid === 1 && finiteNum(m.ssrt_ms)) parts.push(`\u0632\u0645\u0627\u0646 \u0627\u06CC\u0633\u062A ${faNumFa(String(m.ssrt_ms))} \u0645\u06CC\u0644\u06CC\u200C\u062B\u0627\u0646\u06CC\u0647`);
+    if (finiteNum(m.stop_rate)) parts.push(`\u0646\u0631\u062E \u0627\u06CC\u0633\u062A ${faNumFa(String(Math.round(m.stop_rate * 100)))} \u062F\u0631\u0635\u062F`);
   }
   return parts.join(" \xB7 ");
 }
@@ -52944,15 +52981,18 @@ function arcadeTrendOf(rows) {
     if (arcadeRowKind(row) !== "done") continue;
     const m = arcadeMetricsOf(row);
     if (!m) continue;
-    const rec = perSlug.get(row.game_slug) ?? { lastAt: "", values: [] };
+    const rec = perSlug.get(row.game_slug) ?? { lastAt: "", values: [], versions: [] };
     rec.lastAt = typeof row.created_at === "string" ? row.created_at : "";
     rec.values.push(m);
+    rec.versions.push(typeof row.metrics_version === "string" && row.metrics_version !== "" ? row.metrics_version : "?");
     perSlug.set(row.game_slug, rec);
   }
   const out = [];
   for (const [slug, rec] of perSlug) {
+    const latestVersion = rec.versions[rec.versions.length - 1] ?? null;
+    const currentRows = rec.values.filter((_, i) => rec.versions[i] === latestVersion);
     for (const metric of ARCADE_TREND_METRICS) {
-      const vals = rec.values.map((m) => m[metric]).filter(finiteNum);
+      const vals = currentRows.map((m) => m[metric]).filter(finiteNum);
       if (vals.length < 2) continue;
       out.push({
         slug,
@@ -52960,7 +53000,10 @@ function arcadeTrendOf(rows) {
         metric,
         first: vals[0],
         last: vals[vals.length - 1],
-        sessions: vals.length
+        sessions: vals.length,
+        sd: sampleSdOf(vals),
+        stableLevel: stableLevelOf(metric, vals),
+        version: latestVersion
       });
       break;
     }
@@ -52974,33 +53017,105 @@ function arcadeTrendOf(rows) {
 __name(arcadeTrendOf, "arcadeTrendOf");
 function arcadeTrendValueFa(metric, v) {
   const n = finiteNum(v) ? v : 0;
-  if (metric === "srt_median_ms" || metric === "ssrt_ms" || metric === "c10_error_ms") return `${Math.round(n)} ${metricUnitFa.ms}`;
-  if (metric === "pr_on_target_mean") return `${Math.round(n)} ${metricUnitFa.percent}`;
-  if (metric === "vg_inhib_rate" || metric === "nb_accuracy" || metric === "pb_accuracy" || metric === "tt_accuracy") return `${Math.round(n * 100)} ${metricUnitFa.percent}`;
-  if (metric === "tr_wrong_taps" || metric === "bm_moves") return `${Math.round(n)} ${metricUnitFa.count}`;
-  if (metric === "ft_hits" || metric === "ps_both_correct" || metric === "cb_correct") return `${Math.round(n)} ${metricUnitFa.count}`;
-  if (metric === "fg_top_level") return `\u0633\u0637\u062D ${Math.round(n)}`;
-  if (metric === "sd_level") return `\u0633\u0637\u062D ${Math.round(n)}`;
-  return String(Math.round(n));
+  if (metric === "srt_median_ms" || metric === "ssrt_ms" || metric === "c10_error_ms") return `${faNumFa(String(Math.round(n)))} ${metricUnitFa.ms}`;
+  if (metric === "pr_on_target_mean") return `${faNumFa(String(Math.round(n)))} ${metricUnitFa.percent}`;
+  if (metric === "vg_inhib_rate" || metric === "nb_accuracy" || metric === "pb_accuracy" || metric === "tt_accuracy") return `${faNumFa(String(Math.round(n * 100)))} ${metricUnitFa.percent}`;
+  if (metric === "tr_wrong_taps" || metric === "bm_moves") return `${faNumFa(String(Math.round(n)))} ${metricUnitFa.count}`;
+  if (metric === "ft_hits" || metric === "ps_both_correct" || metric === "cb_correct") return `${faNumFa(String(Math.round(n)))} ${metricUnitFa.count}`;
+  if (metric === "fg_top_level") return `\u0633\u0637\u062D ${faNumFa(String(Math.round(n)))}`;
+  if (metric === "sd_level") return `\u0633\u0637\u062D ${faNumFa(String(Math.round(n)))}`;
+  return faNumFa(String(Math.round(n)));
 }
 __name(arcadeTrendValueFa, "arcadeTrendValueFa");
 function arcadeTrendFa(t) {
-  return `\u0627\u0632 ${arcadeTrendValueFa(t.metric, t.first)} \u0628\u0647 ${arcadeTrendValueFa(t.metric, t.last)} \u062F\u0631 ${t.sessions} \u062C\u0644\u0633\u0647`;
+  return `\u0627\u0632 ${arcadeTrendValueFa(t.metric, t.first)} \u0628\u0647 ${arcadeTrendValueFa(t.metric, t.last)} \u062F\u0631 ${faNumFa(String(t.sessions))} \u062C\u0644\u0633\u0647`;
 }
 __name(arcadeTrendFa, "arcadeTrendFa");
+function arcadeBaselineFa(t) {
+  if (!t) return "\u0646\u0645\u0648\u0646\u0647\u0654 \u06A9\u0645 \u2014 \u067E\u0627\u06CC\u0647 \u062B\u0628\u062A \u0646\u0634\u062F";
+  const change = Math.round((t.last - t.first) * 100) / 100;
+  const parts = [`\u067E\u0627\u06CC\u0647 ${arcadeTrendValueFa(t.metric, t.first)}`, `\u0627\u06A9\u0646\u0648\u0646 ${arcadeTrendValueFa(t.metric, t.last)}`];
+  if (change !== 0) parts.push(`\u062A\u063A\u06CC\u06CC\u0631 ${change > 0 ? "+" : "\u2212"}${faNumFa(String(Math.abs(change)).replace(".", "\u066B"))}`);
+  if (t.sd != null) parts.push(`SD ${faNumFa(String(t.sd).replace(".", "\u066B"))}`);
+  if (t.stableLevel != null) parts.push(`\u067E\u0644\u0647\u0654 \u067E\u0627\u06CC\u062F\u0627\u0631 ${faNumFa(String(t.stableLevel))}`);
+  return parts.join(" \xB7 ");
+}
+__name(arcadeBaselineFa, "arcadeBaselineFa");
+function arcadeRowTimeGateFa(row) {
+  const m = arcadeMetricsOf(row);
+  if (!m) return "\u2014";
+  const timingOk = m.ctx_timing_ok === false || m.sd_ctx_timing_ok === false;
+  const rtFlag = typeof m.ctx_rt_flag === "string" && m.ctx_rt_flag !== "" ? m.ctx_rt_flag : typeof m.sd_ctx_rt_flag === "string" && m.sd_ctx_rt_flag !== "" ? m.sd_ctx_rt_flag : null;
+  if (timingOk) return "\u0632\u0645\u0627\u0646 \u0646\u0627\u0645\u0639\u062A\u0628\u0631";
+  if (rtFlag) return "\u0633\u0646\u062C\u0647\u0654 \u0632\u0645\u0627\u0646\u06CC \u0646\u0627\u0644 \u0634\u062F";
+  return "\u2014";
+}
+__name(arcadeRowTimeGateFa, "arcadeRowTimeGateFa");
+function arcadeRowContextFa(row) {
+  const m = arcadeMetricsOf(row);
+  const version2 = typeof row.metrics_version === "string" && row.metrics_version !== "" ? row.metrics_version : "?";
+  const parts = [`\u0646\u0633\u062E\u0647\u0654 \u0633\u0646\u062C\u0647 ${faNumFa(`v${version2}`)}`];
+  if (m && intVal(m.sd_protocol_version)) parts.push(`\u067E\u0631\u0648\u062A\u06A9\u0644 ${faNumFa(String(m.sd_protocol_version))}`);
+  if (typeof row.age_years === "number" && Number.isFinite(row.age_years)) parts.push(`${faNumFa(String(row.age_years))} \u0633\u0627\u0644\u0647`);
+  else parts.push("\u0633\u0646 \u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647");
+  if (m && m.sd_relaxed === true) parts.push("\u0622\u0631\u0627\u0645 \xD7\u06F1\u066B\u06F4");
+  return parts.join(" \xB7 ");
+}
+__name(arcadeRowContextFa, "arcadeRowContextFa");
+function arcadeDomainSummaryOf(rows) {
+  const agg = /* @__PURE__ */ new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || typeof row.game_slug !== "string" || row.game_slug === "") continue;
+    const group = SLUG_GROUP[row.game_slug] ?? LEGACY_GROUP;
+    const cur = agg.get(group) ?? { runs: 0, ms: 0, last: null };
+    cur.runs += 1;
+    cur.ms += typeof row.duration_ms === "number" && Number.isFinite(row.duration_ms) && row.duration_ms > 0 ? row.duration_ms : 0;
+    if (typeof row.created_at === "string" && row.created_at !== "" && String(row.created_at) > String(cur.last ?? "")) cur.last = row.created_at;
+    agg.set(group, cur);
+  }
+  const keys = [...LIVE_GROUP_ORDER, ...agg.has(LEGACY_GROUP) ? [LEGACY_GROUP] : []];
+  return keys.map((group) => ({
+    group,
+    title_fa: group === LEGACY_GROUP ? "\u0645\u06CC\u0631\u0627\u062B (\u0628\u06CC\u0631\u0648\u0646 \u06A9\u0627\u062A\u0627\u0644\u0648\u06AF)" : GROUP_TITLES_FA[group] ?? group,
+    runs: agg.get(group)?.runs ?? 0,
+    minutes_total: agg.has(group) ? Math.round(agg.get(group).ms / 6e4) : 0,
+    last_run_iso: agg.get(group)?.last ?? null
+  }));
+}
+__name(arcadeDomainSummaryOf, "arcadeDomainSummaryOf");
 function arcadeHtmlSection(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return "";
   const esc4 = /* @__PURE__ */ __name((v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
   const summaries = arcadePerSlugSummary(rows);
   const trendBySlug = new Map(arcadeTrendOf(rows).map((t) => [t.slug, t]));
+  const rowsBySlug = /* @__PURE__ */ new Map();
+  for (const r of rows) {
+    if (!r || typeof r.game_slug !== "string" || r.game_slug === "") continue;
+    const list = rowsBySlug.get(r.game_slug) ?? [];
+    list.push(r);
+    rowsBySlug.set(r.game_slug, list);
+  }
+  const latestRowOf = /* @__PURE__ */ __name((slug) => (rowsBySlug.get(slug) ?? []).slice().sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))).pop(), "latestRowOf");
+  const lastRunFa = /* @__PURE__ */ __name((iso) => {
+    if (!iso) return "\u2014";
+    const ymd = tehranYmdOf(iso.includes("T") || iso.includes("Z") ? iso : `${iso.replace(" ", "T")}Z`);
+    return Number.isFinite(Date.parse(ymd)) ? jalaliLabel(ymd) : iso;
+  }, "lastRunFa");
+  const domainBody = arcadeDomainSummaryOf(rows).map(
+    (d) => `<tr><td>${esc4(d.title_fa)}</td><td>${esc4(faNumFa(String(d.runs)))}</td><td>${esc4(faNumFa(String(d.minutes_total)))}</td><td>${esc4(lastRunFa(d.last_run_iso))}</td></tr>`
+  ).join("");
   const body = summaries.map((g) => {
     const t = trendBySlug.get(g.slug);
-    return `<tr><td>${esc4(g.name_fa)}</td><td>${esc4(g.sessions)}</td><td>${esc4(g.done)}</td><td>${esc4(g.abandoned + g.idle)}</td><td>${esc4(g.last_played_iso ?? "\u2014")}</td><td>${esc4(g.last_metric_fa || "\u2014")}</td><td>${esc4(t ? arcadeTrendFa(t) : "\u2014")}</td></tr>`;
+    const latest = latestRowOf(g.slug);
+    return `<tr><td>${esc4(g.name_fa)}</td><td>${esc4(g.sessions)}</td><td>${esc4(g.done)}</td><td>${esc4(g.abandoned + g.idle)}</td><td>${esc4(lastRunFa(g.last_played_iso))}</td><td>${esc4(g.last_metric_fa || "\u2014")}</td><td>${esc4(arcadeBaselineFa(t))}</td><td>${esc4(t ? arcadeTrendFa(t) : "\u2014")}</td><td>${esc4(latest ? arcadeRowContextFa(latest) : "\u2014")}</td><td>${esc4(latest ? arcadeRowTimeGateFa(latest) : "\u2014")}</td></tr>`;
   }).join("");
-  return `<h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0645\u0633\u062A\u0642\u0644</h2>
-<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u0631\u0648\u0646\u062F</th></tr></thead>
+  return `<h2>\u062E\u0644\u0627\u0635\u0647\u0654 \u062F\u0627\u0645\u0646\u0647\u200C\u0647\u0627 (\u067E\u0648\u0634\u0634 \u06AF\u0631\u0648\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646)</h2>
+<table><thead><tr><th>\u062F\u0627\u0645\u0646\u0647</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u062F\u0642\u06CC\u0642\u0647</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th></tr></thead>
+<tbody>${domainBody}</tbody></table>
+<h2>\u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC \u0645\u0633\u062A\u0642\u0644</h2>
+<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u06A9\u0627\u0645\u0644</th><th>\u0646\u0627\u062A\u0645\u0627\u0645</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0633\u0646\u062C\u0647</th><th>\u062E\u0637 \u067E\u0627\u06CC\u0647\u0654 \u0641\u0631\u062F\u06CC</th><th>\u0631\u0648\u0646\u062F</th><th>\u0646\u0633\u062E\u0647 \u0648 \u0628\u0627\u0641\u062A</th><th>\u06AF\u06CC\u062A \u0632\u0645\u0627\u0646</th></tr></thead>
 <tbody>${body}</tbody></table>
-<p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0645\u062D\u0627\u0633\u0628\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
+<p class="muted">\u0641\u0642\u0637 \u062F\u0627\u062F\u0647 \u0648 \u0622\u0645\u0627\u0631 \u062A\u0648\u0635\u06CC\u0641\u06CC\u061B \u067E\u0627\u06CC\u0647\u0654 \u0641\u0631\u062F\u06CC = \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644\u0650 \u062D\u0627\u0645\u0644 \u0633\u0646\u062C\u0647 \u0648 \u0631\u0648\u0646\u062F \u0628\u0627 \u062F\u0633\u062A\u200C\u06A9\u0645 \u062F\u0648 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u062F\u0631\u0648\u0646 \u06CC\u06A9 \u0646\u0633\u062E\u0647\u0654 \u0633\u0646\u062C\u0647 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631\u06CC \u0627\u0646\u062C\u0627\u0645 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061B \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>`;
 }
 __name(arcadeHtmlSection, "arcadeHtmlSection");
 
@@ -55337,7 +55452,7 @@ function createGamesService(deps) {
   __name(getSessionDetail, "getSessionDetail");
   async function getChildReport(childId) {
     const sessions = await db.query(
-      `SELECT s.*, m.mission_ref, m.id AS mission_row_id
+      `SELECT s.*, m.mission_ref, p.package_id, p.package_version
        FROM game_sessions s
        JOIN game_missions m ON m.id = s.mission_id
        JOIN game_prescriptions p ON p.id = m.prescription_id
@@ -55351,6 +55466,21 @@ function createGamesService(deps) {
       [childId]
     );
     const missionRefOf = new Map(missionRows.map((m) => [m.id, m.mission_ref]));
+    const titleCache = /* @__PURE__ */ new Map();
+    const missionTitlesOf = /* @__PURE__ */ __name(async (packageId, packageVersion) => {
+      const key = `${packageId}@${packageVersion}`;
+      let titles = titleCache.get(key);
+      if (!titles) {
+        titles = /* @__PURE__ */ new Map();
+        try {
+          const pkg = await loadPackage(packageId, packageVersion);
+          titles = new Map(pkg.body.missions.map((m) => [m.id, m.title ?? m.id]));
+        } catch {
+        }
+        titleCache.set(key, titles);
+      }
+      return titles;
+    }, "missionTitlesOf");
     const sessionIds = sessions.map((s) => s.id);
     const attempts = [];
     for (const chunk of inParamChunks(sessionIds)) {
@@ -55376,10 +55506,11 @@ function createGamesService(deps) {
         evidence: attemptEvidenceOf(a)
       }));
       const quality = parseJson2(s.quality_json ?? null, null);
+      const titles = await missionTitlesOf(s.package_id, s.package_version);
       reportSessions.push({
         session_id: s.id,
         mission_ref: missionRefOf.get(s.mission_id) ?? "",
-        mission_title: "",
+        mission_title: titles.get(missionRefOf.get(s.mission_id) ?? "") ?? "",
         purpose: s.purpose ?? "training",
         started_at: s.started_at,
         computed: {
@@ -55882,7 +56013,7 @@ function createGamesService(deps) {
   __name(arcadeResultsOfChildReport, "arcadeResultsOfChildReport");
   async function arcadeRowsOfChild(childId) {
     return db.query(
-      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
+      `SELECT game_slug, end_state, duration_ms, score_raw, metrics_json, created_at, age_years, metrics_version FROM arcade_results WHERE child_id = ? ORDER BY created_at ASC, id ASC`,
       [childId]
     );
   }
@@ -57500,25 +57631,38 @@ function sessionValidationError(c, err) {
   return c.json(requestId ? { ...body, request_id: requestId } : body, 400, { "Cache-Control": "no-store" });
 }
 __name(sessionValidationError, "sessionValidationError");
+var REPORT_FA_DIGITS = ["\u06F0", "\u06F1", "\u06F2", "\u06F3", "\u06F4", "\u06F5", "\u06F6", "\u06F7", "\u06F8", "\u06F9"];
+function faNumHtml(v) {
+  return String(v ?? "").replace(/[0-9]/g, (d) => REPORT_FA_DIGITS[Number(d)]);
+}
+__name(faNumHtml, "faNumHtml");
 function renderReportHtml(report, childId, arcadeRows = []) {
   const esc4 = /* @__PURE__ */ __name((s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), "esc");
+  const dateFa = /* @__PURE__ */ __name((iso) => {
+    if (!iso) return "\u2014";
+    try {
+      return jalaliLabel(tehranYmdOf(iso));
+    } catch {
+      return esc4(iso);
+    }
+  }, "dateFa");
   const sessionRows = report.sessions.map((s) => {
     const sum = s.computed?.summary ?? {};
     const attemptCount = s.raw.attempt_count;
     const st = sum.stage;
-    const stageCell = st && typeof st.stars === "number" ? esc4(st.title_fa ?? "") + (st.passed ? " \xB7 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627: " + st.stars : " \xB7 \u0646\u0627\u062A\u0645\u0627\u0645") : "\u2014";
+    const stageCell = st && typeof st.stars === "number" ? esc4(st.title_fa ?? "") + (st.passed ? " \xB7 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627: " + faNumHtml(st.stars) : " \xB7 \u0646\u0627\u062A\u0645\u0627\u0645") : "\u2014";
     const validity = s.computed?.validity;
     const quality = s.computed?.quality_verdict;
     const qualityFa = quality && quality in QUALITY_FA ? QUALITY_FA[quality] : quality;
-    return `<tr><td>${esc4(s.session_id.slice(0, 8))}</td><td>${esc4(PURPOSE_FA[s.purpose] ?? s.purpose)}</td><td>${esc4(validity ? VALIDITY_FA[validity] ?? validity : "")}</td><td>${esc4(qualityFa)}</td><td>${esc4(sum.totals?.total ?? "\u2014")}</td><td>${esc4(sum.pct?.correct_go ?? "\u2014")}</td><td>${esc4(sum.pct?.correct_nogo ?? "\u2014")}</td><td>${esc4(sum.pct?.commission ?? "\u2014")}</td><td>${esc4(sum.pct?.omission ?? "\u2014")}</td><td>${stageCell}</td><td>${esc4(attemptCount)}</td></tr>`;
+    return `<tr><td>${esc4(s.mission_title || s.mission_ref || "\u2014")}</td><td>${dateFa(s.started_at)}</td><td>${esc4(PURPOSE_FA[s.purpose] ?? s.purpose)}</td><td>${esc4(validity ? VALIDITY_FA[validity] ?? validity : "")}</td><td>${esc4(qualityFa)}</td><td>${esc4(faNumHtml(sum.totals?.total ?? "\u2014"))}</td><td>${esc4(sum.pct?.correct_go == null ? "\u2014" : faNumHtml(sum.pct.correct_go))}</td><td>${esc4(sum.pct?.correct_nogo == null ? "\u2014" : faNumHtml(sum.pct.correct_nogo))}</td><td>${esc4(sum.pct?.commission == null ? "\u2014" : faNumHtml(sum.pct.commission))}</td><td>${esc4(sum.pct?.omission == null ? "\u2014" : faNumHtml(sum.pct.omission))}</td><td>${stageCell}</td><td>${esc4(faNumHtml(attemptCount))}</td></tr>`;
   }).join("");
   const compareRows = report.comparison.by_metric.map(
-    (m) => `<tr><td>${esc4(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc4(m.unit)}</td><td>${m.points.map((p) => esc4(p.value)).join(" \u2192 ") || "\u2014"}</td></tr>`
+    (m) => `<tr><td>${esc4(TERM_FA[m.metric_id] ?? m.metric_id)}</td><td>${esc4(m.unit)}</td><td>${m.points.map((p) => esc4(faNumHtml(p.value))).join(" \u2192 ") || "\u2014"}</td></tr>`
   ).join("");
   const reviewSection = (report.review ?? []).length > 0 ? `<h2>\u067E\u06CC\u0634\u0646\u0647\u0627\u062F \u0628\u0627\u0632\u0646\u06AF\u0631\u06CC \u062A\u062C\u0648\u06CC\u0632 (\u0642\u0627\u0639\u062F\u0647\u0654 \u0622\u0645\u0648\u0632\u0634\u06CC)</h2>
 <table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u067E\u0644\u0647</th><th>\u062F\u0646\u0628\u0627\u0644\u0647\u0654 \u0646\u0627\u06A9\u0627\u0645\u06CC</th><th>\u067E\u06CC\u0627\u0645</th></tr></thead>
 <tbody>${(report.review ?? []).map(
-    (r) => `<tr><td>${esc4(r.mission_ref)}</td><td>${esc4(r.stage_title ?? r.stage_id ?? "\u2014")}</td><td>${esc4(r.failing_sessions)}</td><td>${esc4(r.message_fa)}</td></tr>`
+    (r) => `<tr><td>${esc4(r.mission_ref)}</td><td>${esc4(r.stage_title ?? r.stage_id ?? "\u2014")}</td><td>${esc4(faNumHtml(r.failing_sessions))}</td><td>${esc4(r.message_fa)}</td></tr>`
   ).join("")}</tbody></table>
 <p class="muted">\u0642\u0627\u0639\u062F\u0647: \u062F\u0648 \u062C\u0644\u0633\u0647\u0654 \u067E\u06CC\u0627\u067E\u06CC\u0650 \u06A9\u0627\u0645\u0644\u0650 \u0622\u062E\u0631 \u0632\u06CC\u0631 \u0645\u0644\u0627\u06A9 \u06AF\u0630\u0627\u0631\u0650 \u0647\u0645\u0627\u0646 \u067E\u0644\u0647\u061B \u0646\u062E\u0633\u062A\u06CC\u0646 \u062C\u0644\u0633\u0647\u0654 \u0647\u0631 \u062A\u0645\u0631\u06CC\u0646 (\u06A9\u0627\u0644\u06CC\u0628\u0631\u0627\u0633\u06CC\u0648\u0646) \u0634\u0645\u0631\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u0646\u0633\u062E\u0647\u0654 \u0642\u0627\u0639\u062F\u0647 ${esc4(report.review_rules?.version ?? "")}\u060C \u0646\u0633\u062E\u0647\u0654 \u06AF\u06CC\u062A \u067E\u0644\u0647\u200C\u0647\u0627 ${esc4(report.review_rules?.stage_rules_version ?? "")}.</p>` : "";
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8" />
@@ -57533,17 +57677,17 @@ function renderReportHtml(report, childId, arcadeRows = []) {
   .muted { color: #6E7B76; font-size: 12px; }
 </style></head><body>
 <h1>\u06AF\u0632\u0627\u0631\u0634 \u062C\u0644\u0633\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646 \u2014 \u06A9\u0648\u062F\u06A9 ${esc4(childId.slice(0, 8))}</h1>
-<p class="muted">${esc4(report.session_count)} \u062C\u0644\u0633\u0647 \xB7 \u062A\u0648\u0644\u06CC\u062F ${esc4(report.generated_at)} \xB7 \u0627\u06CC\u0646 \u06AF\u0632\u0627\u0631\u0634 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062A\u0648\u0644\u06CC\u062F \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F \u2014 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>
+<p class="muted">${esc4(faNumHtml(report.session_count))} \u062C\u0644\u0633\u0647 \xB7 \u062A\u0648\u0644\u06CC\u062F ${dateFa(report.generated_at)} \xB7 \u0627\u06CC\u0646 \u06AF\u0632\u0627\u0631\u0634 \u0647\u06CC\u0686 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u062A\u0648\u0644\u06CC\u062F \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F \u2014 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>
 <h2>\u062E\u0644\u0627\u0635\u0647\u0654 \u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627</h2>
-<table><thead><tr><th>\u062C\u0644\u0633\u0647</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)\u066A</th><th>\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>
-<tbody>${sessionRows || '<tr><td colspan="11">\u062C\u0644\u0633\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
+<table><thead><tr><th>\u0645\u0623\u0645\u0648\u0631\u06CC\u062A</th><th>\u062A\u0627\u0631\u06CC\u062E</th><th>\u062D\u0627\u0644\u062A</th><th>\u0627\u0639\u062A\u0628\u0627\u0631</th><th>\u06A9\u06CC\u0641\u06CC\u062A</th><th>\u0622\u0632\u0645\u0648\u0646</th><th>\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u0646\u0648\u06AF\u0648 \u062F\u0631\u0633\u062A\u066A</th><th>\u062E\u0637\u0627\u06CC \u067E\u0627\u0633\u062E \u0628\u0647 \u063A\u06CC\u0631\u0647\u062F\u0641 (\u06A9\u0645\u06CC\u0633\u06CC\u0648\u0646)\u066A</th><th>\u062E\u0637\u0627\u06CC \u062D\u0630\u0641 (\u0627\u0648\u0645\u06CC\u0634\u0646)\u066A</th><th>\u0645\u0631\u062D\u0644\u0647</th><th>\u067E\u0627\u0633\u062E \u062E\u0627\u0645</th></tr></thead>
+<tbody>${sessionRows || '<tr><td colspan="12">\u062C\u0644\u0633\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
 <h2>\u0645\u0642\u0627\u06CC\u0633\u0647\u0654 \u062C\u0644\u0633\u0647\u200C\u0647\u0627 (\u0642\u062F\u06CC\u0645\u06CC \u2192 \u062C\u062F\u06CC\u062F)</h2>
 <table><thead><tr><th>\u0633\u0646\u062C\u0647</th><th>\u0648\u0627\u062D\u062F</th><th>\u0633\u0631\u06CC \u0632\u0645\u0627\u0646\u06CC</th></tr></thead>
 <tbody>${compareRows || '<tr><td colspan="3">\u0633\u0646\u062C\u0647\u200C\u0627\u06CC \u062B\u0628\u062A \u0646\u0634\u062F\u0647</td></tr>'}</tbody></table>
 ${reviewSection}
 ${arcadeHtmlSection(arcadeRows)}
 <h2>\u0644\u0627\u06CC\u0647\u0654 \u062E\u0627\u0645</h2>
-<p class="muted">${esc4(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0))} \u067E\u0627\u0633\u062E \u062E\u0627\u0645 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 (\u0645\u064F\u0647\u0631 \u0632\u0645\u0627\u0646/\u0627\u0641\u062A \u0641\u0631\u06CC\u0645/\u0644\u0645\u0633\u200C\u0647\u0627) \u062F\u0631 \u062E\u0631\u0648\u062C\u06CC JSON \u0647\u0645\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u2014 \u062A\u0641\u06A9\u06CC\u06A9 \u062E\u0627\u0645/\u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062D\u0641\u0638 \u0634\u062F\u0647.</p>
+<p class="muted">${esc4(faNumHtml(report.sessions.reduce((a, s) => a + s.raw.attempts.length, 0)))} \u067E\u0627\u0633\u062E \u062E\u0627\u0645 \u0628\u0627 \u0634\u0648\u0627\u0647\u062F \u0646\u0645\u0627\u06CC\u0634 (\u0645\u064F\u0647\u0631 \u0632\u0645\u0627\u0646/\u0627\u0641\u062A \u0641\u0631\u06CC\u0645/\u0644\u0645\u0633\u200C\u0647\u0627) \u062F\u0631 \u062E\u0631\u0648\u062C\u06CC JSON \u0647\u0645\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A \u2014 \u062A\u0641\u06A9\u06CC\u06A9 \u062E\u0627\u0645/\u0645\u062D\u0627\u0633\u0628\u0647\u200C\u0634\u062F\u0647 \u062D\u0641\u0638 \u0634\u062F\u0647.</p>
 </body></html>`;
 }
 __name(renderReportHtml, "renderReportHtml");

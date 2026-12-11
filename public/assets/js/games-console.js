@@ -7,7 +7,8 @@ import {
 /* آمار توصیفی تمرین‌های مستقل — ماژول خالص هم‌الگو با arcade-lines.js (قابل آزمون در Node) */
 import {
   arcadeSlugNameFa, arcadePerSlugSummary, arcadeTrendOf, arcadeTrendFa, arcadeTrendDirOf,
-  arcadeTrendMetricLabelFa
+  arcadeTrendMetricLabelFa, arcadeBaselineFa, arcadeRowTimeGateFa, arcadeRowContextFa,
+  ARCADE_DOMAIN_TITLES
 } from './arcade-report.js';
 import qrcode from 'qrcode-generator';
 
@@ -638,7 +639,76 @@ async function loadReportInto(panel, childId, childName) {
   } catch {
     arcadeRows = [];
   }
-  panel.replaceChildren(buildReportBody(report, childId, childName, arcadeRows));
+  /* خلاصهٔ دامنه‌ها (مدل §۶) از endpoint موجود پیشرفت — شکستش فقط بخش خودش را خالی می‌کند */
+  let progressData = null;
+  try {
+    progressData = (await api.get(`/api/games/children/${encodeURIComponent(childId)}/progress`)).data ?? null;
+  } catch {
+    progressData = null;
+  }
+  panel.replaceChildren(buildReportBody(report, childId, childName, arcadeRows, progressData));
+}
+
+/* بخش «خلاصهٔ دامنه‌ها» — جدول §۶ سند نردبان: پوشش هر دامنهٔ تمرین روی دادهٔ endpoint پیشرفت؛
+   بدون رنگ خوب/بد و بدون تفسیر — فقط جلسات، دقیقه‌ها و آخرین اجرا. */
+function domainSectionOf(progressData) {
+  const byDomain = Array.isArray(progressData?.by_domain) ? progressData.by_domain : [];
+  const rows = byDomain.filter((d) => d && typeof d.group === 'string' && (d.runs > 0 || d.group === 'legacy'));
+  if (rows.length === 0) return null;
+  const table = dataTable({
+    columns: [
+      { label: 'دامنه', render: (d) => el('b', {}, ARCADE_DOMAIN_TITLES[d.group] ?? (d.group === 'legacy' ? 'میراث (بیرون کاتالوگ)' : d.group)) },
+      { label: 'جلسات', render: (d) => fa(d.runs) },
+      { label: 'دقیقه (۱۲ هفته اخیر)', render: (d) => fa(d.minutes_total) },
+      { label: 'آخرین اجرا', render: (d) => el('span', { class: 'cell-sub' }, d.last_run_at ? formatJalaliDateTime(d.last_run_at) : '—') }
+    ],
+    rows,
+    empty: { iconName: 'gamepad', title: 'اجرایی ثبت نشده', hint: 'پس از اولین جلسه، پوشش هر دامنه همین‌جا می‌آید.' }
+  });
+  return el('div', { class: 'card', style: { marginBottom: '14px' } },
+    el('div', { class: 'card__body' },
+      el('b', {}, icon('layers', 16), ' خلاصهٔ دامنه‌ها'),
+      el('p', { class: 'hint-text' },
+        'پوشش هر دامنهٔ تمرین در پنجرهٔ ۱۲ هفته اخیر (جلسات و دقیقه‌ها) — پایهٔ مقایسهٔ فردی؛ تفسیر با درمانگر است.'),
+      table));
+}
+
+/* پیوست سنجهٔ خام برای درمانگر — کلیدها و مقادیر واقعی هر تمرین، بدون برچسب‌گذاری تازه */
+function rawAppendixOf(arcadeRows) {
+  const rows = Array.isArray(arcadeRows) ? arcadeRows : [];
+  const bySlug = new Map();
+  for (const r of rows) {
+    const slug = typeof r?.game_slug === 'string' && r.game_slug !== '' ? r.game_slug : null;
+    if (!slug) continue;
+    if (!bySlug.has(slug)) bySlug.set(slug, []);
+    bySlug.get(slug).push(r);
+  }
+  if (bySlug.size === 0) return null;
+  const items = [];
+  for (const [slug, list] of bySlug) {
+    const detail = el('div', { style: { display: 'grid', gap: '4px', marginTop: '6px' } },
+      ...list.slice().reverse().map((r) => {
+        let metrics = {};
+        try {
+          const parsed = typeof r.metrics_json === 'string' && r.metrics_json !== '' ? JSON.parse(r.metrics_json) : r.metrics_json;
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) metrics = parsed;
+        } catch { metrics = {}; }
+        const cells = Object.entries(metrics).map(([k, v]) =>
+          el('span', { dir: 'ltr', style: { display: 'inline-block', fontFamily: 'monospace', fontSize: '12px', background: 'var(--surface-2)', borderRadius: '6px', padding: '1px 6px', margin: '2px' } }, `${k}: ${String(v)}`));
+        return el('div', {},
+          el('span', { class: 'cell-sub' }, `${formatJalaliDateTime(r.created_at)} · ${r.end_state === 'completed' ? 'کامل' : 'ناتمام'}`),
+          el('div', {}, ...(cells.length ? cells : [el('span', { class: 'cell-sub' }, 'بی‌سنجه')])));
+      }));
+    items.push(el('details', { style: { margin: '6px 0' } },
+      el('summary', { style: { cursor: 'pointer', fontWeight: 'bold' } }, `${arcadeSlugNameFa(slug)} — ${fa(list.length)} اجرا`),
+      detail));
+  }
+  return el('div', { class: 'card', style: { marginBottom: '14px' } },
+    el('div', { class: 'card__body' },
+      el('b', {}, icon('archive', 16), ' پیوست سنجهٔ خام'),
+      el('p', { class: 'hint-text' },
+        'کلیدها و مقادیر واقعی ثبت‌شدهٔ هر اجرا برای بررسی دقیق درمانگر — هیچ گردش یا تفسیری روی آن‌ها انجام نشده است.'),
+      ...items));
 }
 
 /* بخش «تمرین‌های مستقل» — فقط داده و آمار توصیفی؛ بدون رنگ خوب/بد و بدون آستانه.
@@ -659,6 +729,17 @@ function renderArcadeSection(arcadeRows) {
   const rows = Array.isArray(arcadeRows) ? arcadeRows : [];
   const summaries = arcadePerSlugSummary(rows);
   const trendBySlug = new Map(arcadeTrendOf(rows).map((t) => [t.slug, t]));
+  const rowsBySlug = new Map();
+  for (const r of rows) {
+    const slug = typeof r?.game_slug === 'string' && r.game_slug !== '' ? r.game_slug : null;
+    if (!slug) continue;
+    if (!rowsBySlug.has(slug)) rowsBySlug.set(slug, []);
+    rowsBySlug.get(slug).push(r);
+  }
+  const latestRowOf = (slug) => (rowsBySlug.get(slug) ?? [])
+    .slice()
+    .sort((a, b) => String(a?.created_at ?? '').localeCompare(String(b?.created_at ?? '')))
+    .pop();
   const table = dataTable({
     columns: [
       { label: 'تمرین', render: (s) => el('b', {}, s.humanName || arcadeSlugNameFa(s.slug)) },
@@ -668,7 +749,10 @@ function renderArcadeSection(arcadeRows) {
       { label: 'آخرین سنجه', render: (s) => s.lastMetricFa
         ? el('span', { class: 'cell-sub' }, s.lastMetricFa)
         : '—' },
-      { label: 'روند', render: (s) => arcadeTrendCell(trendBySlug.get(s.slug)) }
+      { label: 'خط پایهٔ فردی', render: (s) => el('span', { class: 'cell-sub' }, arcadeBaselineFa(trendBySlug.get(s.slug))) },
+      { label: 'روند', render: (s) => arcadeTrendCell(trendBySlug.get(s.slug)) },
+      { label: 'نسخه و بافت', render: (s) => el('span', { class: 'cell-sub' }, latestRowOf(s.slug) ? arcadeRowContextFa(latestRowOf(s.slug)) : '—') },
+      { label: 'گیت زمان', render: (s) => el('span', { class: 'cell-sub' }, latestRowOf(s.slug) ? arcadeRowTimeGateFa(latestRowOf(s.slug)) : '—') }
     ],
     rows: summaries,
     empty: {
@@ -681,7 +765,7 @@ function renderArcadeSection(arcadeRows) {
     el('div', { class: 'card__body' },
       el('b', {}, icon('gamepad', 16), ' تمرین‌های مستقل'),
       el('p', { class: 'hint-text' },
-        'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل ساخته می‌شود.'),
+        'آمار جلسه‌ها و سرعت‌های تمرین‌های مستقل فقط برای درمانگر است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است. فلش روند فقط جهت تغییر عدد را نشان می‌دهد و روند تنها با دست‌کم دو اجرای کامل درون یک نسخهٔ سنجه ساخته می‌شود؛ خط پایهٔ فردی = نخستین اجرای کاملِ حامل سنجه.'),
       table));
 }
 
@@ -700,7 +784,7 @@ function reviewSectionOf(report) {
         String(r.message_fa)))));
 }
 
-function buildReportBody(report, childId, childName, arcadeRows = []) {
+function buildReportBody(report, childId, childName, arcadeRows = [], progressData = null) {
   const sessions = report.sessions ?? [];
   const validCount = sessions.filter((s) => s.computed?.validity === 'valid').length;
   const last = sessions[sessions.length - 1];
@@ -811,11 +895,13 @@ function buildReportBody(report, childId, childName, arcadeRows = []) {
     el('p', { class: 'hint-text' },
       'این گزارش فقط داده و پرچم کیفیت است — هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است.'),
     kpis,
+    domainSectionOf(progressData),
     chartCard('روند سنجه‌های درصدی (قدیمی → جدید)', pctSeries.length ? lineChart(pctSeries, { yMax: 100, unit: '٪' }) : null),
     chartCard('روند میانهٔ زمان واکنش (RT) بر حسب میلی‌ثانیه', rtSeries.length ? lineChart(rtSeries, { unit: 'ms' }) : null, 'زمان واکنش پایین‌تر و پایدارتر معمولاً به معنای پردازش روان‌تر است — قضاوت با شما.'),
+    el('div', { class: 'card' }, el('div', { class: 'card__body' }, table)),
     renderArcadeSection(arcadeRows),
     reviewSectionOf(report),
-    el('div', { class: 'card' }, el('div', { class: 'card__body' }, table)),
+    rawAppendixOf(arcadeRows),
     el('p', { class: 'cell-sub', style: { marginTop: '8px' } }, `تولید ${formatJalaliDateTime(report.generated_at)} · شناسهٔ کودک ${fa(childId.slice(0, 8))}`)
   );
 }

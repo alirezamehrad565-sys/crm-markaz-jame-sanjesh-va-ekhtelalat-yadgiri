@@ -402,10 +402,10 @@
     idx = 0;
     phase = 'break';
     if (blockIdx === 1) {
-      el.brkTitle.textContent = 'گرمایش تمام شد.';
+      el.brkTitle.textContent = 'گرمایش تمام شد؛ آماده‌ای؟';
       el.brkText.textContent = 'دور اول با ریتم اصلی شروع می‌شود؛ هر وقت آماده بودی ادامه بده.';
     } else {
-      el.brkTitle.textContent = 'یک دور تمام شد.';
+      el.brkTitle.textContent = 'یک دور تمام شد؛ نگهبانی‌ات عالی بود.';
       el.brkText.textContent = 'یک نفس تازه کن؛ بعد دور بعدی.';
     }
     showPanel('break');
@@ -442,7 +442,7 @@
       return;
     }
     phase = 'break';
-    el.brkTitle.textContent = 'کمی استراحت.';
+    el.brkTitle.textContent = 'کمی استراحت؛ هر وقت خواستی ادامه بده.';
     el.brkText.textContent = 'هر وقت آماده بودی ادامه بده.';
     showPanel('break');
   }

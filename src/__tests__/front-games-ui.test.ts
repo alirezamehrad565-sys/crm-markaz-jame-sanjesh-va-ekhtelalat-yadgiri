@@ -74,9 +74,6 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
     expect(gmkBlock).toMatch(/^(?![\s\S]*\.gmk-card__actions \{ flex-wrap: nowrap; \})[\s\S]*\.gmk-card__actions \.btn \{ min-height: 44px; \}[\s\S]*?\.gmk-card__actions \.btn \{\s*min-height: 40px;\s*padding: 6px var\(--sp-2\);\s*font-size: var\(--fs-xs\);\s*flex: 1 1 auto;\s*\}/);
     for (const cls of [
       '.gmk-agetab', '.gmk-agetab--on',
-      '.gmk-path__summary', '.gmk-path__body', '.gmk-path__steps', '.gmk-path__step--warm', '.gmk-path__step--main', '.gmk-path__step--close',
-      '.gmk-path__kicker', '.gmk-path__time', '.gmk-path__list', '.gmk-path__item--norec', '.gmk-path__arrow', '.gmk-path__actions', '.gmk-path__cta',
-      '.gmk-path__band', '.gmk-path__peek',
       '.gmk-role--warm', '.gmk-role--close',
       '.gmk-card--agefit', '.gmk-card--dim', '.gmk-card__fit',
       '.gmk-card__desc', '.gmk-drafts', '.gmk-drafts__summary', '.gmk-outband__wrap', '.gmk-pagehead',
@@ -85,7 +82,7 @@ describe('گیت UI میز بازی‌ها (فاز ۱ بازطراحی)', () => 
       expect(gmkBlock).toContain(cls);
     }
     for (const gone of ['.gmk-rehacom-note', '.gmk-group__codes', '.gmk-group__order', '.gmk-tierrow', '.gmk-tier--empty', '.gmk-card__meta', '.gmk-card__dose', '.gmk-agetabs__label', 'min-height: 38px',
-      '.gmk-sd__chips', '.gmk-sd-chip', '.gmk-sd-tier', '.gmk-sd__legend']) {
+      '.gmk-sd__chips', '.gmk-sd-chip', '.gmk-sd-tier', '.gmk-sd__legend', '.gmk-path']) {
       expect(gmkBlock).not.toContain(gone);
     }
     for (const mq of ['@media (max-width: 920px)', '@media (pointer: coarse)', 'min-height: 48px']) {
@@ -213,6 +210,22 @@ describe('دادهٔ تیر، نقش و باند سنی (تک‌منبع rehacom
     expect(R.ageFitsBand({ min: 4, max: 6 }, R.AGE_BANDS[3])).toBe(false);
     expect(R.ageFitsBand(null, R.AGE_BANDS[1])).toBe(true);
   });
+
+  test('نقشهٔ باند سنی باشگاه ذهن (مأخذ r8-sd1/sd2/sd3): فقط تمرین‌های با سند صریح؛ بقیه مرز باز', () => {
+    expect(R.sdAgeBandOf('sd-radar-fa')).toEqual({ min: 7, max: 15 });
+    expect(R.sdAgeBandOf('sd-msit-fa')).toEqual({ min: 8, max: 15 });
+    expect(R.sdAgeBandOf('sd-math-fa')).toEqual({ min: 7, max: 15 });
+    expect(R.sdAgeBandOf('sd-dualTask-fa')).toEqual({ min: 8, max: 15 });
+    expect(R.sdAgeBandOf('sd-reading-fa')).toEqual({ min: 8, max: 15 });
+    expect(R.sdAgeBandOf('sd-glance-fa')).toBeNull();
+    expect(R.sdAgeBandOf('sd-flanker-fa')).toBeNull();
+    expect(R.sdAgeBandOf('sd-unknown-fa')).toBeNull();
+    expect(R.sdAgeBandOf('vigilance-fa')).toBeNull();
+    const slugs = new Set(R.ARCADE_GAMES.map((g: any) => g.slug));
+    for (const slug of ['sd-radar-fa', 'sd-msit-fa', 'sd-math-fa', 'sd-dualTask-fa', 'sd-reading-fa']) {
+      expect(slugs.has(slug)).toBe(true);
+    }
+  });
 });
 
 describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷.۱۴۱', () => {
@@ -256,14 +269,14 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
   });
 
   test('T2 — برند «باشگاه ذهن»: کپی کارت معرفی با شمار مشتق‌شده — راهنمای درمانگر قدیمی حذف شده (موج ۱.۲۷.۱۶۸)', () => {
-    expect(gamesView).toMatch(/^(?=.*'باشگاه ذهن')(?=.*'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های موضوعی.')(?=.*'تمرین‌های شناختی فارسی‌سازی‌شده برای کودکان — اجرا در جلسهٔ درمانگر و ثبت نتیجه در پرونده.')(?=.*`\$\{fa\(SD_EXERCISES\.length\)\} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده)(?=.*'اجرای باشگاه ذهن درون اپ')/s);
+    expect(gamesView).toMatch(/^(?=.*'باشگاه ذهن')(?=.*'تشخیص هدف، چیدن جلسه و پیگیری پیشرفت — کاتالوگ بر پایهٔ گروه‌های موضوعی.')(?=.*'تمرین‌های کوتاه و بچه‌پسند برای کودکان — درون جلسه اجرا می‌شود و نتیجه‌اش در پرونده می‌ماند.')(?=.*`\$\{fa\(SD_EXERCISES\.length\)\} تمرین بر پایهٔ پارادایم‌های شناختی شناخته‌شده)(?=.*'اجرای باشگاه ذهن درون اپ')/s);
     /* برند کهنه، لینک وندور، برچسب «راهنمای کامل»، شمار هاردکد و صفحهٔ حذف‌شدهٔ راهنما صفر شده‌اند */
     expect(gamesView).not.toMatch(/باشگاه سیناپس‌دوجو|\/play\/sd\/guide\.html|'راهنمای کامل'|۴۰ تمرین|therapist-guide/);
   });
 
   test('T3 — نوار واحد مشترک: کلیدهای پایداری، سلکت گروه موضوعی، جست‌وجوی مشترک و شمارندهٔ زندهٔ واحد', () => {
     expect(gamesView).toMatch(/^(?=.*const state = \{ q: '', group: sdLoadGroup\(\), band: 'all', showOut: false \})(?=.*const SD_CLUB_DOMAIN_KEY = 'gmk_sd_domain')(?=.*const SD_CLUB_MIND_KEY = 'gmk_sd_mind')/s);
-    expect(gamesView).toMatch(/^(?=.*'aria-label': 'فیلتر گروه موضوعی کاتالوگ')(?=.*title: 'کاتالوگ تمرین‌ها و باشگاه ذهن هم‌زمان بر پایهٔ گروه موضوعی فیلتر می‌شوند')(?=.*placeholder: 'جست‌وجوی تمرین…')(?=.*'aria-label': 'جست‌وجوی تمرین‌ها')(?=.*'data-count': '', 'aria-live': 'polite')(?=.*if \(state\.group && themeOfEntry\(entry\) !== state\.group\) return false;)(?=.*const ACC_OPEN_KEY = 'gmk_cat_acc')/s);
+    expect(gamesView).toMatch(/^(?=.*'aria-label': 'فیلتر گروه موضوعی کاتالوگ')(?=.*title: 'همهٔ تمرین‌های کاتالوگ هم‌زمان بر پایهٔ گروه موضوعی فیلتر می‌شوند')(?=.*placeholder: 'جست‌وجوی تمرین…')(?=.*'aria-label': 'جست‌وجوی تمرین‌ها')(?=.*'data-count': '', 'aria-live': 'polite')(?=.*if \(state\.group && themeOfEntry\(entry\) !== state\.group\) return false;)(?=.*const ACC_OPEN_KEY = 'gmk_cat_acc')/s);
   });
 
   test('T4 — سیستم درجهٔ شواهد حذف شده: هیچ چیپ، فیلتر، کلید یا واژگان شواهد در نمای بانک نیست', () => {
@@ -271,8 +284,8 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
   });
 
   test('T5 — آکاردئون موضوعی (فاز ۱ حکم داوری): سربرگ details با شمارنده، مرتب‌سازی نام فارسی باشگاه، پایداری باز/بسته و شمارندهٔ واحد با زیرشمارش باشگاه', () => {
-    expect(gamesView).toMatch(/^(?=.*function accordionDeck)(?=.*id: `gmk-cat-\$\{t\.id\}`)(?=.*localeCompare\(b\.name, 'fa'\))(?=.*class: 'gmk-acc__summary')(?=.*class: 'gmk-acc__count')(?=.*class: 'gmk-acc__arrow')(?=.*'data-sd-count': '')(?=.*function accLoadOpen)(?=.*function accSaveOpen)(?=.*const ACC_OPEN_KEY = 'gmk_cat_acc')(?=.*function defaultOpenThemeId)(?=.*'بازکردن همه')(?=.*'جمع‌کردن همه')(?=.*setToggle: \(all\))/s);
-    expect(gamesView).toMatch(/'با این فیلترها تمرینی پیدا نشد'[\s\S]*'گروه موضوعی یا باند سنی را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید\.'/);
+    expect(gamesView).toMatch(/^(?=.*function accordionDeck)(?=.*id: `gmk-cat-\$\{t\.id\}`)(?=.*localeCompare\(b\.name, 'fa'\))(?=.*class: 'gmk-acc__summary')(?=.*class: 'gmk-acc__count')(?=.*class: 'gmk-acc__arrow')(?=.*function accLoadOpen)(?=.*function accSaveOpen)(?=.*const ACC_OPEN_KEY = 'gmk_cat_acc')(?=.*function defaultOpenThemeId)(?=.*'بازکردن همه')(?=.*'جمع‌کردن همه')(?=.*setToggle: \(all\))/s);
+    expect(gamesView).toMatch(/'با این فیلترها تمرینی پیدا نشد'[\s\S]*'گروه موضوعی یا باند سنی را کمی بازتر کنید، یا واژهٔ جست‌وجو را ساده‌تر بنویسید\.'/);
   });
 
   test('T6 — کارت sd: نشان شواهد حذف شده؛ چیپ «همهٔ سنین» می‌ماند', () => {
@@ -280,8 +293,8 @@ describe('باشگاه ذهن و نوار واحد فیلتر — موج ۱.۲۷
     expect(gamesView).not.toMatch(/شواهد \$\{ex\.tier\}|مبنای علمی: \$\{ex\.ref\}/);
   });
 
-  test('T7 — میراث در resolveRef (اول نقشهٔ میراث) و پرش لنگری به گروه موضوعی با بازکردن خودکار قبل از اسکرول (§۳-۱)', () => {
-    expect(gamesView).toMatch(/LEGACY_ARCADE_TITLES\[rec\.ref\] \?\? null[\s\S]*function jumpToGroup\(themeId\)[\s\S]*gmk-cat-\$\{themeId\}[\s\S]*acc\.open = true/);
+  test('T7 — میراث در resolveRef (اول نقشهٔ میراث) و گروه پیش‌فرض باز از مسیر باند جاری (§۳-۱ — موج ۱.۲۸٫۲)', () => {
+    expect(gamesView).toMatch(/LEGACY_ARCADE_TITLES\[rec\.ref\] \?\? null[\s\S]*function defaultOpenThemeId[\s\S]*pathwaySlotsOf\(currentBand\(\)\.id\)[\s\S]*themeOfKind\(res\.ref\) : themeOfSlug\(res\.ref\)/);
   });
 
   test('T8 — واژگان موضوعی (فاز ۱ آکاردئون): نه گروه، پوشش دقیق ۵۲ اسلاگ، پوشش کل kind ها و جمع شمارش‌ها', async () => {
@@ -317,7 +330,7 @@ describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی�
   });
 
   test('قرارداد پیش‌نویس جلسه: کلید gmk_session_draft و آیتم‌های اسلات/نوع/ارجاع', () => {
-    expect(gamesView).toMatch(/^(?=.*const SESSION_DRAFT_KEY = 'gmk_session_draft')(?=.*sessionStorage\.setItem\(SESSION_DRAFT_KEY, JSON\.stringify\(items\)\))(?=.*goSession\?\.\(\))(?=.*type: 'kind', ref: kindRefOfPkg\(pkg\))(?=.*type: 'arcade', ref: game\.slug)(?=.*sessionStorage\.setItem\(SESSION_DRAFT_KEY, JSON\.stringify\(draft\)\))(?=.*\{ slot: s\.slot, type: r\.type, ref: r\.ref \})/s);
+    expect(gamesView).toMatch(/^(?=.*const SESSION_DRAFT_KEY = 'gmk_session_draft')(?=.*sessionStorage\.setItem\(SESSION_DRAFT_KEY, JSON\.stringify\(items\)\))(?=.*goSession\?\.\(\))(?=.*type: 'kind', ref: kindRefOfPkg\(pkg\))(?=.*type: 'arcade', ref: game\.slug)(?=.*type: 'arcade', ref: 'sd-' \+ ex\.id \+ '-fa')/s);
   });
 
   test('نوار باند سنی: فیلترِ واقعی فقط بانک + لینک نمایشِ بیرون از باند، نشان تناسب و کم‌رنگی', () => {
@@ -325,8 +338,9 @@ describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی�
     expect(gamesView).not.toContain("'سن کودک'");
   });
 
-  test('پنل مسیر جلسه: سه اسلات با مدت از ردیف‌های مسیر، پرش به گروه موضوعی و دکمهٔ چیدن مسیر (موج ۱.۲۷.۱۶۶)', () => {
-    expect(gamesView).toMatch(/^(?=.*pathwaySlotsOf)(?=.*slotMinutesFa)(?=.*class: 'gmk-path')(?=.*مسیر جلسهٔ پیشنهادی)(?=.*href: `#gmk-cat-\$\{tid\}`)(?=.*jumpToGroup\(tid\))(?=.*gmk-path__item--norec)(?=.*فعالیت هم‌نقش دیگری از دستهٔ)(?=.*چیدن این مسیر در جلسه)/s);
+  test('حذف کارت مسیر: پنل «مسیر جلسهٔ پیشنهادی» برداشته شد؛ پیوند مسیر فقط با بازشدن خودکار گروه پیشنهادی باند در آکاردئون می‌ماند (موج ۱.۲۸٫۲)', () => {
+    expect(gamesView).toMatch(/^(?=.*function defaultOpenThemeId)(?=.*pathwaySlotsOf\(currentBand\(\)\.id\))(?=.*const FALLBACK_THEME)(?=.*function slotMinutesFa)/s);
+    expect(gamesView).not.toMatch(/class: 'gmk-path'|مسیر جلسهٔ پیشنهادی|gmk-path__item--norec|چیدن این مسیر در جلسه/);
   });
 
   test('ترتیب درون‌گروه موضوعی با نقش و تناسب باند — سربرگ آکاردئون چیپ+شمارنده، بدون کد و ردیف تیر (موج ۱.۲۷.۱۶۶)', () => {
@@ -363,12 +377,13 @@ describe('بازنویسی کاتالوگ تمرین‌ها — باند سنی�
     expect(gamesView).not.toContain('state.status');
   });
 
-  test('شمارندهٔ واحد نتیجه فیلتر: شمار دیده‌شده با ارقام فارسی و دو زیرشمارش صریح بانک/باشگاه (رفع A2 — موج ۱.۲۷.۱۶۶)', () => {
-    expect(gamesView).toMatch(/\$\{fa\(total\)\} فعالیت[\s\S]*\$\{fa\(shown\)\} از \$\{fa\(total\)\} فعالیت[\s\S]*` باشگاه \$\{sdPart\}`[\s\S]*toolbar\.setCount\(shown\.length \+ sdShown\.length, entries\.length \+ SD_EXERCISES\.length, shown\.length, entries\.length, sdShown\.length, SD_EXERCISES\.length\)/);
+  test('شمارندهٔ واحد نتیجه فیلتر: شمار دیده‌شده با ارقام فارسی — شمارش یکپارچه بانک+باشگاه (موج ۱.۲۸٫۲)', () => {
+    expect(gamesView).toMatch(/setCount: \(shown, total\) => \{[\s\S]*shown === total \? `\$\{fa\(total\)\} فعالیت` : `\$\{fa\(shown\)\} از \$\{fa\(total\)\} فعالیت`/s);
+    expect(gamesView).toContain('toolbar.setCount(shown.length + sdShown.length, entries.length + SD_EXERCISES.length)');
   });
 
   test('حالت خالی فیلترها: راهنمای گروه موضوعی+باند سنی جای متن‌های قدیمی بانک و باشگاه', () => {
-    expect(gamesView).toContain('گروه موضوعی یا باند سنی را تغییر دهید یا واژهٔ جست‌وجو را ساده‌تر کنید');
+    expect(gamesView).toContain('گروه موضوعی یا باند سنی را کمی بازتر کنید، یا واژهٔ جست‌وجو را ساده‌تر بنویسید');
     expect(gamesView).not.toMatch(/جست‌وجو یا فیلترها را ساده‌تر کنید\.|گروه را روی «همهٔ گروه‌های مرکز» برگردانید|باند سنی را روی همهٔ سن‌ها برگردانید/);
   });
 });
@@ -429,14 +444,14 @@ describe('شناسنامهٔ شناختی و بانک تک‌نسخه‌ای —
   test('M3 — نمای بازی‌ها: dedupe تب بانک + نوار هدف تمرین + چیپ شناسنامه روی هر سه کارت + بخش شناسنامه در جزئیات', () => {
     expect(gamesView).toMatch(/packages = latestPackageOf\(pkgsRes\.data \?\? \[\]\);/);
     /* موج ۱.۲۷.۱۵۸ — کارت فیلتر واحد جای دو نوار: mindBar جدا از زنجیرهٔ رندر حذف شد */
-    expect(gamesView).toMatch(/const toolbar = pkgFilterbar\(state, ageBar, apply\);[\s\S]*container\.replaceChildren\(pathWrap, toolbar\.root, bandToggleWrap, sdWrap, listWrap\);/);
+    expect(gamesView).toMatch(/const toolbar = pkgFilterbar\(state, ageBar, apply\);[\s\S]*container\.replaceChildren\(toolbar\.root, bandToggleWrap, sdWrap, listWrap\);/);
     /* موج ۱.۲۷.۱۵۸ — سه پین پراکندهٔ نوار هدف در یک قطعه: کلید پایداری + سلکت برچسب‌دار درون کارت فیلتر */
     expect(gamesView).toMatch(/const SD_CLUB_MIND_KEY = 'gmk_sd_mind'[\s\S]*'aria-label': 'فیلتر هدف تمرین از شناسنامهٔ شناختی'[\s\S]*el\('option', \{ value: '' \}, 'همهٔ هدف‌ها'\)/);
     expect(gamesView).toMatch(/mindChipsOf\(mindOfKind\(kindRefOfPkg\(pkg\)\)\)/);
     expect(gamesView).toMatch(/mindChipsOf\(mindOfArcade\(game\.slug\)\)/);
     expect(gamesView).toMatch(/mindChipsOf\(mindOfSd\(ex\.id\), 'gmk-card__mind--sd'\)/);
     expect(gamesView).toMatch(/'شناسنامهٔ شناختی'/);
-    expect(gamesView).toMatch(/if \(!mindPasses\(mindOfSd\(e\.id\)\)\) return false;/);
+    expect(gamesView).toMatch(/if \(!mindPasses\(mindOfSd\(ex\.id\)\)\) return false;/);
     expect(gamesView).toMatch(/if \(entry\.kind === 'pkg' && !mindPasses\(mindOfKind\(kindRefOfPkg\(entry\.pkg\)\)\)\) return false;/);
     expect(gamesView).toMatch(/if \(entry\.kind === 'arcade' && !mindPasses\(mindOfArcade\(entry\.game\.slug\)\)\) return false;/);
     /* مرز نام‌گذاری قدیمی (گیت موج ۱.۲۷.۱۴۱) همچنان برقرار — برچسب تازه «هدف تمرین» است */
