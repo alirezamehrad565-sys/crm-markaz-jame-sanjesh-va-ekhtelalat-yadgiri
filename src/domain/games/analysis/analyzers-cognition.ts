@@ -12,7 +12,10 @@ import {
   metricValues,
   trendPhraseFa,
   trendSignalOf,
+  trendKindOf,
   stabilitySignalOf,
+  simpleOutFa,
+  statusOfSimple,
   dPrimeOf,
   meanOf,
   faNum,
@@ -24,6 +27,8 @@ import {
 export const spatialNbackAnalyzer: Analyzer = (ctx) => {
   const lines: string[] = [];
   const signals: AnalysisSignal[] = [];
+  let watchHead: string | null = null;
+  let grewStep = false;
 
   const acc = metricValues(ctx.metrics, 'nb_accuracy');
   const phrase = trendPhraseFa(acc, U_RATE01);
@@ -41,7 +46,10 @@ export const spatialNbackAnalyzer: Analyzer = (ctx) => {
     const best = Math.max(...levels);
     lines.push(`پلهٔ فعلی n=${faNum(last)}${best > last ? ` — بالاترین پلهٔ ثبت‌شده n=${faNum(best)}` : ''}`);
     const levelSig = trendSignalOf(levels, 'higher', TREND_EPS.level);
-    if (levelSig && levelSig.kind === 'positive') signals.push({ kind: 'positive', label_fa: 'پله رشد کرده', detail_fa: 'پلهٔ n-back نسبت به نخستین اجرای کامل بالا رفته است' });
+    if (levelSig && levelSig.kind === 'positive') {
+      grewStep = true;
+      signals.push({ kind: 'positive', label_fa: 'پله رشد کرده', detail_fa: 'پلهٔ n-back نسبت به نخستین اجرای کامل بالا رفته است' });
+    }
   }
 
   /* ترکیب خطاها در آخرین اجرا — فراموشی در برابر فریب */
@@ -60,6 +68,7 @@ export const spatialNbackAnalyzer: Analyzer = (ctx) => {
       }
       if (misses !== fa && Math.max(misses, fa) > 0) {
         lines.push(fa > misses ? 'خطاها بیشتر فریب‌اند (پاس‌های اضافه)' : 'خطاها بیشتر فراموشی‌اند (جا ماندن موقعیت‌ها)');
+        watchHead = watchHead ?? (fa > misses ? 'گاهی به موقعیت‌های تکرارنشده هم پاسخ می‌دهد' : 'گاهی موقعیت‌های تکرارشده را جا می‌اندازد');
         signals.push({
           kind: 'info',
           label_fa: fa > misses ? 'الگوی فریب' : 'الگوی فراموشی',
@@ -69,11 +78,18 @@ export const spatialNbackAnalyzer: Analyzer = (ctx) => {
     }
   }
 
+  const tk = trendKindOf(acc, 'higher', TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${base(ctx)} — دقت ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: 'دقتش بهتر شده است',
+      down: 'دقتش افت کرده است',
+      flat: grewStep ? 'پله‌های بلندتر را یاد می‌گیرد' : 'دقتش پایدار است'
+    }, watchHead),
+    status_kind: grewStep && tk !== 'down' && watchHead === null ? 'good' : statusOfSimple(ctx, tk, watchHead)
   };
 };
 
@@ -103,11 +119,18 @@ export const pinballRecallAnalyzer: Analyzer = (ctx) => {
   const missMean = meanOf(misses);
   if (missMean !== null) lines.push(`میانگین جا انداختن خانه در هر اجرا: ${U_COUNT(missMean)}`);
 
+  const tk = trendKindOf(acc, 'higher', TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${base(ctx)} — دقت ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: 'به یاد آوردن خانه‌ها بهتر شده است',
+      down: 'به یاد آوردن خانه‌ها افت کرده است',
+      flat: 'به یاد آوردنش پایدار است'
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 };
 
@@ -136,11 +159,18 @@ export const babyAnimalAnalyzer: Analyzer = (ctx) => {
     if (level !== null) lines.push(`سطح بازی: ${U_LEVEL(level)}`);
   }
 
+  const tk = trendKindOf(moves, 'lower', TREND_EPS.count);
   return {
     summary_fa: phrase ? `${base(ctx)} — جابه‌جایی ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: 'جفت‌ها را کاراتر پیدا می‌کند',
+      down: 'جابه‌جایی‌هایش بیشتر شده است',
+      flat: 'کارایی جفت‌یابی‌اش پایدار است'
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 };
 
@@ -172,11 +202,18 @@ export const frogMemoryAnalyzer: Analyzer = (ctx) => {
   const wrongMean = meanOf(wrong);
   if (wrongMean !== null) lines.push(`میانگین لمس نادرست در هر اجرا: ${U_COUNT(wrongMean)}`);
 
+  const tk = trendKindOf(top, 'higher', TREND_EPS.level);
   return {
     summary_fa: phrase ? `${base(ctx)} — پله ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: 'به پله‌های بالاتر می‌رسد',
+      down: 'پله‌هایش پایین‌تر آمده است',
+      flat: 'پله‌اش تثبیت شده است'
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 };
 

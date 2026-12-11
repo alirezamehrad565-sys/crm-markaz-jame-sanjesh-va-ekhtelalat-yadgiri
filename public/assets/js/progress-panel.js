@@ -329,13 +329,22 @@ function analysisBySlugOf(report) {
   return map;
 }
 
-/* بلوک تحلیل هر بازی — فقط توصیفی؛ خط‌ها از موتور تحلیل می‌آید و تفسیر با درمانگر است */
-function analysisBlockEl(analysis) {
-  const lines = Array.isArray(analysis?.lines_fa) ? analysis.lines_fa.filter((l) => typeof l === 'string' && l !== '') : [];
-  if (lines.length === 0) return null;
-  return el('div', { class: 'gmk-pr-game__analysis' },
-    el('p', { class: 'cell-sub gmk-pr-game__next' }, `تحلیل خودکار این تمرین (${fa(analysis.completed)} اجرای کامل):`),
-    ...lines.slice(0, 4).map((line) => el('p', { class: 'cell-sub' }, line)));
+/* موج «نتایج برای درمانگر به‌شدت ساده» — هر بازی فقط یک خط: چیپ وضعیت + یک جملهٔ بی‌اصطلاح
+ * (سرخط از موتور تحلیل؛ جزئیات فنی دیگر در پنل نمی‌آید — جدول و اسپارک‌لاین خودش جزئیات‌اند) */
+const STATUS_META = {
+  good: { cls: 'badge--success', label: 'روند خوب' },
+  watch: { cls: 'badge--warning', label: 'جای دیده‌بانی' },
+  steady: { cls: 'badge--neutral', label: 'پایدار' },
+  nodata: { cls: 'badge--neutral', label: 'دادهٔ کم' }
+};
+
+function statusLineEl(analysis) {
+  const headline = typeof analysis?.headline_fa === 'string' ? analysis.headline_fa.trim() : '';
+  if (headline === '') return null;
+  const meta = STATUS_META[analysis?.status_kind] ?? STATUS_META.steady;
+  return el('p', { class: 'cell-sub gmk-pr-game__status' },
+    el('span', { class: `badge ${meta.cls}` }, meta.label),
+    ` ${headline}`);
 }
 
 /* چیپ روند — طبق §۲.۴ سند طراحی از سه اجرای معتبر بیشتر اظهار می‌شود (دو اجرا یا کمتر → بدون چیپ؛
@@ -369,8 +378,8 @@ function gameCardFa(game, titleOf, analysisOf) {
   const spark = sparkElOf(title, key, validRuns, verdict);
   if (spark) parts.push(spark);
   parts.push(runsTableOf(title, key, series));
-  const analysisEl = analysisBlockEl(analysisOf);
-  if (analysisEl) parts.push(analysisEl);
+  const statusEl = statusLineEl(analysisOf);
+  if (statusEl) parts.push(statusEl);
   parts.push(el('p', { class: 'cell-sub gmk-pr-game__next' }, `قدم بعدی: ${nextStepFaOf(verdict)}`));
   return el('article', { class: 'gmk-pr-game' }, ...parts);
 }

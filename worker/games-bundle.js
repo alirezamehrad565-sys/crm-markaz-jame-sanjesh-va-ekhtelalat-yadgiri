@@ -1978,7 +1978,7 @@ var Hono3 = class extends Hono {
 };
 
 // src/core/version.ts
-var APP_VERSION = "1.28.11";
+var APP_VERSION = "1.28.12";
 
 // node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -24270,7 +24270,29 @@ var SESSION_ARCADE_GAMES = [
 ];
 
 // src/domain/games/analysis/analyzer-core.ts
-var GAME_ANALYSIS_VERSION = "1.0.0";
+var GAME_ANALYSIS_VERSION = "1.1.0";
+var STATUS_LABELS = {
+  good: "\u0631\u0648\u0646\u062F \u062E\u0648\u0628",
+  watch: "\u062C\u0627\u06CC \u062F\u06CC\u062F\u0647\u200C\u0628\u0627\u0646\u06CC",
+  steady: "\u067E\u0627\u06CC\u062F\u0627\u0631",
+  nodata: "\u062F\u0627\u062F\u0647\u0654 \u06A9\u0645"
+};
+function statusKindOf(completedCount, signals) {
+  if (!(completedCount > 0)) return "nodata";
+  if (signals.some((s) => s.kind === "alert" || s.kind === "watch")) return "watch";
+  if (signals.some((s) => s.kind === "positive")) return "good";
+  return "steady";
+}
+__name(statusKindOf, "statusKindOf");
+function trendHeadlineFa(kind, fa) {
+  if (kind === "up") return fa.up ?? "";
+  if (kind === "down") return fa.down ?? "";
+  if (kind === "flat") return fa.flat ?? "";
+  return "";
+}
+__name(trendHeadlineFa, "trendHeadlineFa");
+var HEADLINE_NO_DATA = "\u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u062B\u0628\u062A \u0646\u0634\u062F\u0647 \u0627\u0633\u062A";
+var HEADLINE_BASELINE = "\u067E\u0627\u06CC\u0647\u200C\u0627\u0634 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
 function numOrNull(v) {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
@@ -24467,15 +24489,34 @@ var genericAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const signals = [];
   const sig = trendSignalOf(vals, "higher", TREND_EPS.count);
   if (sig) signals.push(sig);
+  const kind = trendKindOf(vals, "higher", TREND_EPS.count);
   return {
     summary_fa: summaryWithTrendFa(ctx, phrase, "\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645"),
     lines_fa: [
       phrase ? `\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645 ${phrase}` : `\u0627\u0645\u062A\u06CC\u0627\u0632 \u062E\u0627\u0645: \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 ${vals.length > 0 ? U_COUNT(vals[vals.length - 1]) : "\u062B\u0628\u062A\u200C\u0646\u0634\u062F\u0647"}`
     ],
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, kind, { up: "\u0627\u0645\u062A\u06CC\u0627\u0632\u0634 \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A", down: "\u0627\u0645\u062A\u06CC\u0627\u0632\u0634 \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A", flat: "\u0627\u0645\u062A\u06CC\u0627\u0632\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A" }),
+    status_kind: statusOfSimple(ctx, kind)
   };
 }, "genericAnalyzer");
+function simpleOutFa(ctx, kind, fa, watchHead = null) {
+  if (ctx.completed.length === 0) return HEADLINE_NO_DATA;
+  if (watchHead !== null && watchHead !== "") return watchHead;
+  const th = trendHeadlineFa(kind, fa);
+  if (th !== "") return th;
+  return HEADLINE_BASELINE;
+}
+__name(simpleOutFa, "simpleOutFa");
+function statusOfSimple(ctx, kind, watchHead = null) {
+  if (ctx.completed.length === 0) return "nodata";
+  if (watchHead !== null && watchHead !== "") return "watch";
+  if (kind === "up") return "good";
+  if (kind === "down") return "watch";
+  return ctx.completed.length === 1 ? "nodata" : "steady";
+}
+__name(statusOfSimple, "statusOfSimple");
 var sdGenericAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const levelVals = metricValues(ctx.metrics, "sd_level");
   const relaxedRow = ctx.metrics[ctx.metrics.length - 1];
@@ -24500,11 +24541,14 @@ var sdGenericAnalyzer = /* @__PURE__ */ __name((ctx) => {
   }
   const sig = trendSignalOf(levelVals, "higher", TREND_EPS.level);
   if (sig) signals.push(sig);
+  const kind = trendKindOf(levelVals, "higher", TREND_EPS.level);
   return {
     summary_fa: summaryWithTrendFa(ctx, levelPhrase, "\u0633\u0637\u062D"),
     lines_fa: lines.length > 0 ? lines : ["\u0627\u062C\u0631\u0627\u06CC \u0628\u0627\u0634\u06AF\u0627\u0647 \u0630\u0647\u0646 \u062B\u0628\u062A \u0634\u062F\u0647 \u0627\u0633\u062A \u2014 \u0633\u0646\u062C\u0647\u0654 \u0633\u0637\u062D \u062F\u0631 \u062F\u0648 \u0627\u062C\u0631\u0627 \u0646\u06CC\u0633\u062A"],
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, kind, { up: "\u0633\u0637\u062D \u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627\u06CC\u0634 \u0628\u0627\u0644\u0627\u062A\u0631 \u0631\u0641\u062A\u0647 \u0627\u0633\u062A", down: "\u0633\u0637\u062D\u0634 \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631 \u0622\u0645\u062F\u0647 \u0627\u0633\u062A", flat: "\u0633\u0637\u062D\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A" }),
+    status_kind: statusOfSimple(ctx, kind)
   };
 }, "sdGenericAnalyzer");
 function emptyAnalyzerOut() {
@@ -24527,6 +24571,8 @@ function analyzeGameOf(slug, rows) {
   } catch {
     out = emptyAnalyzerOut();
   }
+  const headline = typeof out.headline_fa === "string" ? out.headline_fa.trim() : "";
+  const status = out.status_kind ?? (headline !== "" ? completed.length === 0 ? "nodata" : statusKindOf(completed.length, out.signals) : "steady");
   return {
     slug,
     engine_version: GAME_ANALYSIS_VERSION,
@@ -24536,7 +24582,10 @@ function analyzeGameOf(slug, rows) {
     has_detail: out.has_detail === true,
     summary_fa: out.summary_fa !== "" ? out.summary_fa : runsLineFa(completed, asc.length),
     lines_fa: Array.isArray(out.lines_fa) ? out.lines_fa : [],
-    signals: Array.isArray(out.signals) ? out.signals : []
+    signals: Array.isArray(out.signals) ? out.signals : [],
+    status_kind: status,
+    status_fa: STATUS_LABELS[status],
+    headline_fa: headline
   };
 }
 __name(analyzeGameOf, "analyzeGameOf");
@@ -24574,6 +24623,7 @@ var alertnessAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const lines = [];
   const signals = [];
   let hasDetail = false;
+  let watchHead = null;
   const medians = metricValues(ctx.metrics, "srt_median_ms");
   const phrase = trendPhraseFa(medians, U_MS);
   if (phrase) lines.push(`\u0645\u06CC\u0627\u0646\u0647\u0654 \u0632\u0645\u0627\u0646 \u0648\u0627\u06A9\u0646\u0634 ${phrase}`);
@@ -24587,6 +24637,7 @@ var alertnessAnalyzer = /* @__PURE__ */ __name((ctx) => {
   if (omMean !== null) {
     lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627 ${U_RATE01(omMean)} \u0627\u0632 \u0641\u0631\u0635\u062A\u200C\u0647\u0627 (\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u0628\u0627\u0632\u06CC \u06F2\u06F0\u066A)`);
     if (omMean > 0.2) {
+      watchHead = watchHead ?? "\u06AF\u0627\u0647\u06CC \u0686\u0631\u0627\u063A\u200C\u0647\u0627 \u0631\u0627 \u0627\u0632 \u062F\u0633\u062A \u0645\u06CC\u200C\u062F\u0647\u062F";
       signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627", detail_fa: "\u062D\u0630\u0641\u06CC\u200C\u0647\u0627 \u0628\u0627\u0644\u0627\u062A\u0631 \u0627\u0632 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u062E\u0648\u062F \u0628\u0627\u0632\u06CC \u0627\u0633\u062A \u2014 \u0641\u0631\u0635\u062A\u200C\u0647\u0627\u06CC \u0627\u0632 \u062F\u0633\u062A\u200C\u0631\u0641\u062A\u0647\u0654 \u0686\u0631\u0627\u063A" });
     }
   }
@@ -24596,6 +24647,7 @@ var alertnessAnalyzer = /* @__PURE__ */ __name((ctx) => {
   if (lastMedian !== null && lastFastest !== null && lastMedian > 0) {
     const gap = (lastMedian - lastFastest) / lastMedian;
     if (gap > 0.5) {
+      watchHead = watchHead ?? "\u0633\u0631\u0639\u062A \u0648\u0627\u06A9\u0646\u0634\u200C\u0647\u0627\u06CC\u0634 \u06CC\u06A9\u062F\u0633\u062A \u0646\u06CC\u0633\u062A";
       lines.push(`\u0641\u0627\u0635\u0644\u0647\u0654 \u062A\u0646\u062F\u062A\u0631\u06CC\u0646 \u0648\u0627\u06A9\u0646\u0634 (${U_MS(lastFastest)}) \u062A\u0627 \u0645\u06CC\u0627\u0646\u0647 (${U_MS(lastMedian)}) \u0632\u06CC\u0627\u062F \u0627\u0633\u062A`);
       signals.push({ kind: "watch", label_fa: "\u0648\u0627\u06A9\u0646\u0634\u200C\u0647\u0627\u06CC \u0646\u0627\u0647\u0645\u06AF\u0648\u0646", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u062A\u0646\u062F\u062A\u0631\u06CC\u0646 \u0648 \u0645\u06CC\u0627\u0646\u0647\u0654 \u0648\u0627\u06A9\u0646\u0634 \u0628\u06CC\u0634 \u0627\u0632 \u0646\u0635\u0641 \u0645\u06CC\u0627\u0646\u0647 \u0627\u0633\u062A" });
     }
@@ -24615,17 +24667,25 @@ var alertnessAnalyzer = /* @__PURE__ */ __name((ctx) => {
       if (f !== null && s !== null) {
         const d = driftRtFa(f, s, U_MS);
         if (d) {
+          if (d.signal.kind === "watch") watchHead = watchHead ?? "\u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u062C\u0644\u0633\u0647 \u06A9\u0646\u062F\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F";
           lines.push(d.line_fa);
           signals.push(d.signal);
         }
       }
     }
   }
+  const tk = trendKindOf(medians, "lower", TREND_EPS.ms);
   return {
     summary_fa: phrase ? `${runsBase(ctx)} \u2014 \u0645\u06CC\u0627\u0646\u0647\u0654 \u0648\u0627\u06A9\u0646\u0634 ${phrase}` : runsBase(ctx),
     lines_fa: lines,
     signals,
-    has_detail: hasDetail
+    has_detail: hasDetail,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0633\u0631\u0639\u062A \u067E\u0627\u0633\u062E \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u0633\u0631\u0639\u062A \u067E\u0627\u0633\u062E \u06A9\u0646\u062F\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u0633\u0631\u0639\u062A \u067E\u0627\u0633\u062E \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 }, "alertnessAnalyzer");
 function runsBase(ctx) {
@@ -24639,6 +24699,7 @@ var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const lines = [];
   const signals = [];
   let hasDetail = false;
+  let watchHead = null;
   const inhib = metricValues(ctx.metrics, "vg_inhib_rate");
   const phrase = trendPhraseFa(inhib, U_RATE01);
   if (phrase) lines.push(`\u0646\u0631\u062E \u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u0646\u0627\u062F\u0631\u0633\u062A ${phrase}`);
@@ -24652,6 +24713,7 @@ var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
   if (omMean !== null) {
     lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627 ${U_RATE01(omMean)} (\u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u0628\u0627\u0632\u06CC \u06F1\u06F0\u066A)`);
     if (omMean > 0.1) {
+      watchHead = watchHead ?? "\u06AF\u0627\u0647\u06CC \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627 \u0631\u0627 \u0627\u0632 \u062F\u0633\u062A \u0645\u06CC\u200C\u062F\u0647\u062F";
       signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062D\u0630\u0641\u06CC\u200C\u0647\u0627", detail_fa: "\u062D\u0630\u0641\u06CC\u200C\u0647\u0627 \u0628\u0627\u0644\u0627\u062A\u0631 \u0627\u0632 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u067E\u0627\u0633 \u062E\u0648\u062F \u0628\u0627\u0632\u06CC \u0627\u0633\u062A \u2014 \u062C\u0627 \u0645\u0627\u0646\u062F\u0646 \u0633\u062A\u0627\u0631\u0647\u200C\u0647\u0627" });
     }
   }
@@ -24685,6 +24747,7 @@ var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
     const last = roundInhib[roundInhib.length - 1];
     const dropPp = Math.round((first - last) * 100);
     if (dropPp >= 10) {
+      watchHead = watchHead ?? "\u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u062C\u0644\u0633\u0647 \u0645\u0647\u0627\u0631\u0634 \u0636\u0639\u06CC\u0641\u200C\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F";
       lines.push(`\u0645\u0647\u0627\u0631 \u062F\u0631 \u062F\u0648\u0631 \u067E\u0627\u06CC\u0627\u0646\u06CC ${faNum(dropPp)} \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F`);
       signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062E\u0633\u062A\u06AF\u06CC \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0646\u0631\u062E \u0645\u0647\u0627\u0631 \u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 \u062D\u062F\u0627\u0642\u0644 \u062F\u0647 \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062F\u0648\u0631 \u0646\u062E\u0633\u062A \u0627\u0633\u062A" });
     } else {
@@ -24692,11 +24755,18 @@ var vigilanceAnalyzer = /* @__PURE__ */ __name((ctx) => {
       signals.push({ kind: "positive", label_fa: "\u062B\u0628\u0627\u062A \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u0645\u0647\u0627\u0631 \u062F\u0648\u0631 \u0646\u062E\u0633\u062A \u0648 \u062F\u0648\u0645 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u0647\u0645\u0633\u0627\u0646\u06CC \u0627\u0633\u062A" });
     }
   }
+  const tk = trendKindOf(inhib, "higher", TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${runsBase(ctx)} \u2014 \u0646\u0631\u062E \u0645\u0647\u0627\u0631 ${phrase}` : runsBase(ctx),
     lines_fa: lines,
     signals,
-    has_detail: hasDetail
+    has_detail: hasDetail,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u0645\u0647\u0627\u0631 \u067E\u0627\u0633\u062E \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 }, "vigilanceAnalyzer");
 function schulteAnalyzer(spec) {
@@ -24704,6 +24774,7 @@ function schulteAnalyzer(spec) {
     const lines = [];
     const signals = [];
     let hasDetail = false;
+    let watchHead = null;
     const scores = ctx.completed.map((r) => typeof r.score_raw === "number" && Number.isFinite(r.score_raw) ? r.score_raw : null).filter((v) => v !== null);
     const phrase = trendPhraseFa(scores, U_RATE01);
     if (phrase) lines.push(`\u062F\u0642\u062A \u06CC\u0627\u0641\u062A\u0646 ${spec.scoreLabel} ${phrase}`);
@@ -24728,21 +24799,30 @@ function schulteAnalyzer(spec) {
       if (firstThird > 0 && lastThird > 0) {
         const d = driftRtFa(firstThird, lastThird, U_MS);
         if (d) {
+          if (d.signal.kind === "watch") watchHead = watchHead ?? "\u062F\u0631 \u0628\u062E\u0634 \u067E\u0627\u06CC\u0627\u0646\u06CC \u06A9\u0646\u062F\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F";
           lines.push(`\u0633\u0631\u0639\u062A \u06CC\u0627\u0641\u062A\u0646 \u062F\u0631 \u062C\u062F\u0648\u0644: ${d.line_fa}`);
           signals.push(d.signal);
         }
       }
       const cv = cvOf(intervals);
       if (cv !== null && cv >= 0.6) {
+        watchHead = watchHead ?? `\u062C\u0633\u062A\u200C\u0648\u062C\u0648\u06CC\u0634 \u062F\u0631 ${spec.searchSubject} \u0646\u0627\u0647\u0645\u06AF\u0648\u0646 \u0627\u0633\u062A`;
         lines.push("\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u0645\u0627\u0646 \u06CC\u0627\u0641\u062A\u0646 \u0627\u0639\u062F\u0627\u062F \u0632\u06CC\u0627\u062F \u0627\u0633\u062A (\u062C\u0633\u062A\u200C\u0648\u062C\u0648 \u0646\u0627\u0647\u0645\u06AF\u0648\u0646)");
         signals.push({ kind: "watch", label_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u06CC\u0627\u062F", detail_fa: "\u0641\u0627\u0635\u0644\u0647\u0654 \u0632\u0645\u0627\u0646\u06CC \u06CC\u0627\u0641\u062A\u0646 \u0627\u0639\u062F\u0627\u062F \u0646\u0627\u0647\u0645\u06AF\u0648\u0646 \u0627\u0633\u062A \u2014 CV \u0628\u0627\u0644\u0627\u06CC \u06F0\u066B\u06F6" });
       }
     }
+    const tk = trendKindOf(scores, "higher", TREND_EPS.pct);
     return {
       summary_fa: phrase ? `${runsBase(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : runsBase(ctx),
       lines_fa: lines,
       signals,
-      has_detail: hasDetail
+      has_detail: hasDetail,
+      headline_fa: simpleOutFa(ctx, tk, {
+        up: "\u062F\u0642\u062A \u06CC\u0627\u0641\u062A\u0646 \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+        down: "\u062F\u0642\u062A \u06CC\u0627\u0641\u062A\u0646 \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+        flat: "\u062F\u0642\u062A \u06CC\u0627\u0641\u062A\u0646 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+      }, watchHead),
+      status_kind: statusOfSimple(ctx, tk, watchHead)
     };
   };
 }
@@ -24751,13 +24831,15 @@ var schulteTableAnalyzer = schulteAnalyzer({
   scoreLabel: "\u0627\u0639\u062F\u0627\u062F",
   wrongKey: "st_wrong_taps",
   detailKey: "st_detail",
-  boardLabel: "\u062C\u062F\u0648\u0644"
+  boardLabel: "\u062C\u062F\u0648\u0644",
+  searchSubject: "\u062C\u062F\u0648\u0644"
 });
 var rotatingSchulteAnalyzer = schulteAnalyzer({
   scoreLabel: "\u0627\u0639\u062F\u0627\u062F \u0686\u0631\u062E\u0627\u0646",
   wrongKey: "rs_wrong_taps",
   detailKey: "rs_detail",
-  boardLabel: "\u062D\u0644\u0642\u0647\u200C\u0647\u0627"
+  boardLabel: "\u062D\u0644\u0642\u0647\u200C\u0647\u0627",
+  searchSubject: "\u062D\u0644\u0642\u0647\u200C\u0647\u0627"
 });
 ANALYZERS["alertness-fa"] = alertnessAnalyzer;
 ANALYZERS["vigilance-fa"] = vigilanceAnalyzer;
@@ -24768,6 +24850,8 @@ ANALYZERS["rotating-schulte-fa"] = rotatingSchulteAnalyzer;
 var spatialNbackAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const lines = [];
   const signals = [];
+  let watchHead = null;
+  let grewStep = false;
   const acc = metricValues(ctx.metrics, "nb_accuracy");
   const phrase = trendPhraseFa(acc, U_RATE01);
   if (phrase) lines.push(`\u062F\u0642\u062A \u0627\u0646\u200C\u0628\u06A9 ${phrase}`);
@@ -24782,7 +24866,10 @@ var spatialNbackAnalyzer = /* @__PURE__ */ __name((ctx) => {
     const best = Math.max(...levels);
     lines.push(`\u067E\u0644\u0647\u0654 \u0641\u0639\u0644\u06CC n=${faNum(last)}${best > last ? ` \u2014 \u0628\u0627\u0644\u0627\u062A\u0631\u06CC\u0646 \u067E\u0644\u0647\u0654 \u062B\u0628\u062A\u200C\u0634\u062F\u0647 n=${faNum(best)}` : ""}`);
     const levelSig = trendSignalOf(levels, "higher", TREND_EPS.level);
-    if (levelSig && levelSig.kind === "positive") signals.push({ kind: "positive", label_fa: "\u067E\u0644\u0647 \u0631\u0634\u062F \u06A9\u0631\u062F\u0647", detail_fa: "\u067E\u0644\u0647\u0654 n-back \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0628\u0627\u0644\u0627 \u0631\u0641\u062A\u0647 \u0627\u0633\u062A" });
+    if (levelSig && levelSig.kind === "positive") {
+      grewStep = true;
+      signals.push({ kind: "positive", label_fa: "\u067E\u0644\u0647 \u0631\u0634\u062F \u06A9\u0631\u062F\u0647", detail_fa: "\u067E\u0644\u0647\u0654 n-back \u0646\u0633\u0628\u062A \u0628\u0647 \u0646\u062E\u0633\u062A\u06CC\u0646 \u0627\u062C\u0631\u0627\u06CC \u06A9\u0627\u0645\u0644 \u0628\u0627\u0644\u0627 \u0631\u0641\u062A\u0647 \u0627\u0633\u062A" });
+    }
   }
   const lastM = ctx.metrics[ctx.metrics.length - 1];
   if (lastM) {
@@ -24799,6 +24886,7 @@ var spatialNbackAnalyzer = /* @__PURE__ */ __name((ctx) => {
       }
       if (misses !== fa && Math.max(misses, fa) > 0) {
         lines.push(fa > misses ? "\u062E\u0637\u0627\u0647\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0641\u0631\u06CC\u0628\u200C\u0627\u0646\u062F (\u067E\u0627\u0633\u200C\u0647\u0627\u06CC \u0627\u0636\u0627\u0641\u0647)" : "\u062E\u0637\u0627\u0647\u0627 \u0628\u06CC\u0634\u062A\u0631 \u0641\u0631\u0627\u0645\u0648\u0634\u06CC\u200C\u0627\u0646\u062F (\u062C\u0627 \u0645\u0627\u0646\u062F\u0646 \u0645\u0648\u0642\u0639\u06CC\u062A\u200C\u0647\u0627)");
+        watchHead = watchHead ?? (fa > misses ? "\u06AF\u0627\u0647\u06CC \u0628\u0647 \u0645\u0648\u0642\u0639\u06CC\u062A\u200C\u0647\u0627\u06CC \u062A\u06A9\u0631\u0627\u0631\u0646\u0634\u062F\u0647 \u0647\u0645 \u067E\u0627\u0633\u062E \u0645\u06CC\u200C\u062F\u0647\u062F" : "\u06AF\u0627\u0647\u06CC \u0645\u0648\u0642\u0639\u06CC\u062A\u200C\u0647\u0627\u06CC \u062A\u06A9\u0631\u0627\u0631\u0634\u062F\u0647 \u0631\u0627 \u062C\u0627 \u0645\u06CC\u200C\u0627\u0646\u062F\u0627\u0632\u062F");
         signals.push({
           kind: "info",
           label_fa: fa > misses ? "\u0627\u0644\u06AF\u0648\u06CC \u0641\u0631\u06CC\u0628" : "\u0627\u0644\u06AF\u0648\u06CC \u0641\u0631\u0627\u0645\u0648\u0634\u06CC",
@@ -24807,11 +24895,18 @@ var spatialNbackAnalyzer = /* @__PURE__ */ __name((ctx) => {
       }
     }
   }
+  const tk = trendKindOf(acc, "higher", TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${base(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u062F\u0642\u062A\u0634 \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u062F\u0642\u062A\u0634 \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+      flat: grewStep ? "\u067E\u0644\u0647\u200C\u0647\u0627\u06CC \u0628\u0644\u0646\u062F\u062A\u0631 \u0631\u0627 \u06CC\u0627\u062F \u0645\u06CC\u200C\u06AF\u06CC\u0631\u062F" : "\u062F\u0642\u062A\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, watchHead),
+    status_kind: grewStep && tk !== "down" && watchHead === null ? "good" : statusOfSimple(ctx, tk, watchHead)
   };
 }, "spatialNbackAnalyzer");
 var pinballRecallAnalyzer = /* @__PURE__ */ __name((ctx) => {
@@ -24833,11 +24928,18 @@ var pinballRecallAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const misses = metricValues(ctx.metrics, "pb_misses");
   const missMean = meanOf(misses);
   if (missMean !== null) lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u062C\u0627 \u0627\u0646\u062F\u0627\u062E\u062A\u0646 \u062E\u0627\u0646\u0647 \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627: ${U_COUNT(missMean)}`);
+  const tk = trendKindOf(acc, "higher", TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${base(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0628\u0647 \u06CC\u0627\u062F \u0622\u0648\u0631\u062F\u0646 \u062E\u0627\u0646\u0647\u200C\u0647\u0627 \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u0628\u0647 \u06CC\u0627\u062F \u0622\u0648\u0631\u062F\u0646 \u062E\u0627\u0646\u0647\u200C\u0647\u0627 \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u0628\u0647 \u06CC\u0627\u062F \u0622\u0648\u0631\u062F\u0646\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 }, "pinballRecallAnalyzer");
 var babyAnimalAnalyzer = /* @__PURE__ */ __name((ctx) => {
@@ -24859,11 +24961,18 @@ var babyAnimalAnalyzer = /* @__PURE__ */ __name((ctx) => {
     const level = numOrNull(lastM.bm_level);
     if (level !== null) lines.push(`\u0633\u0637\u062D \u0628\u0627\u0632\u06CC: ${U_LEVEL(level)}`);
   }
+  const tk = trendKindOf(moves, "lower", TREND_EPS.count);
   return {
     summary_fa: phrase ? `${base(ctx)} \u2014 \u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u062C\u0641\u062A\u200C\u0647\u0627 \u0631\u0627 \u06A9\u0627\u0631\u0627\u062A\u0631 \u067E\u06CC\u062F\u0627 \u0645\u06CC\u200C\u06A9\u0646\u062F",
+      down: "\u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC\u200C\u0647\u0627\u06CC\u0634 \u0628\u06CC\u0634\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u06A9\u0627\u0631\u0627\u06CC\u06CC \u062C\u0641\u062A\u200C\u06CC\u0627\u0628\u06CC\u200C\u0627\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 }, "babyAnimalAnalyzer");
 var frogMemoryAnalyzer = /* @__PURE__ */ __name((ctx) => {
@@ -24887,11 +24996,18 @@ var frogMemoryAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const wrong = metricValues(ctx.metrics, "fg_wrong_taps");
   const wrongMean = meanOf(wrong);
   if (wrongMean !== null) lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627: ${U_COUNT(wrongMean)}`);
+  const tk = trendKindOf(top, "higher", TREND_EPS.level);
   return {
     summary_fa: phrase ? `${base(ctx)} \u2014 \u067E\u0644\u0647 ${phrase}` : base(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0628\u0647 \u067E\u0644\u0647\u200C\u0647\u0627\u06CC \u0628\u0627\u0644\u0627\u062A\u0631 \u0645\u06CC\u200C\u0631\u0633\u062F",
+      down: "\u067E\u0644\u0647\u200C\u0647\u0627\u06CC\u0634 \u067E\u0627\u06CC\u06CC\u0646\u200C\u062A\u0631 \u0622\u0645\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u067E\u0644\u0647\u200C\u0627\u0634 \u062A\u062B\u0628\u06CC\u062A \u0634\u062F\u0647 \u0627\u0633\u062A"
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 }, "frogMemoryAnalyzer");
 function base(ctx) {
@@ -24912,6 +25028,7 @@ ANALYZERS["frog-memory-fa"] = frogMemoryAnalyzer;
 var trailAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const lines = [];
   const signals = [];
+  let watchHead = null;
   const wrong = metricValues(ctx.metrics, "tr_wrong_taps");
   const phrase = trendPhraseFa(wrong, U_COUNT);
   if (phrase) lines.push(`\u0644\u0645\u0633 \u0646\u0627\u062F\u0631\u0633\u062A ${phrase}`);
@@ -24927,6 +25044,7 @@ var trailAnalyzer = /* @__PURE__ */ __name((ctx) => {
       const rate = pauses / steps;
       lines.push(`\u062A\u0648\u0642\u0641\u200C\u0647\u0627\u06CC \u0628\u0644\u0646\u062F \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627: ${U_COUNT(pauses)} \u0627\u0632 ${U_COUNT(steps)} \u06AF\u0627\u0645 (${U_RATE01(rate)})`);
       if (rate > 0.15) {
+        watchHead = watchHead ?? "\u06AF\u0627\u0647\u06CC \u0648\u0633\u0637 \u0645\u0633\u06CC\u0631 \u0645\u06CC\u200C\u0627\u06CC\u0633\u062A\u062F";
         signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062A\u0648\u0642\u0641\u200C\u0647\u0627", detail_fa: "\u0628\u06CC\u0634 \u0627\u0632 \u067E\u0627\u0646\u0632\u062F\u0647 \u062F\u0631\u0635\u062F \u06AF\u0627\u0645\u200C\u0647\u0627 \u0628\u0627 \u062A\u0648\u0642\u0641 \u0628\u0644\u0646\u062F \u0647\u0645\u0631\u0627\u0647 \u0628\u0648\u062F\u0647 \u0627\u0633\u062A" });
       }
     }
@@ -24940,17 +25058,25 @@ var trailAnalyzer = /* @__PURE__ */ __name((ctx) => {
     const maxSteps = Math.max(...stepTotals);
     lines.push(`\u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0645\u0633\u06CC\u0631 \u0628\u0627\u0632 \u0634\u062F\u0647: ${U_COUNT(maxSteps)} \u06AF\u0627\u0645`);
   }
+  const tk = trendKindOf(wrong, "lower", TREND_EPS.count);
   return {
     summary_fa: phrase ? `${base2(ctx)} \u2014 \u062E\u0637\u0627 ${phrase}` : base2(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u062E\u0637\u0627\u06CC \u0645\u0633\u06CC\u0631\u0634 \u06A9\u0645\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u062E\u0637\u0627\u06CC \u0645\u0633\u06CC\u0631\u0634 \u0628\u06CC\u0634\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u062E\u0637\u0627\u06CC \u0645\u0633\u06CC\u0631\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 }, "trailAnalyzer");
 var pursuitRotorAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const lines = [];
   const signals = [];
   let hasDetail = false;
+  let watchHead = null;
   const onTarget = metricValues(ctx.metrics, "pr_on_target_mean");
   const phrase = trendPhraseFa(onTarget, U_RATE01);
   if (phrase) lines.push(`\u0645\u0627\u0646\u062F\u0646 \u0631\u0648\u06CC \u0647\u062F\u0641 ${phrase}`);
@@ -24965,6 +25091,7 @@ var pursuitRotorAnalyzer = /* @__PURE__ */ __name((ctx) => {
     hasDetail = true;
     const dropPp = Math.round(r1 - r2);
     if (dropPp >= 5) {
+      watchHead = watchHead ?? "\u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 \u062E\u0633\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F";
       lines.push(`\u062F\u0642\u062A \u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 ${faNum(dropPp)} \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u06A9\u0645\u062A\u0631 \u0627\u0632 \u062F\u0648\u0631 \u0646\u062E\u0633\u062A \u0627\u0633\u062A`);
       signals.push({ kind: "watch", label_fa: "\u067E\u0627\u06CC\u0634 \u062E\u0633\u062A\u06AF\u06CC \u062D\u0631\u06A9\u062A\u06CC", detail_fa: "\u0645\u0627\u0646\u062F\u0646 \u0631\u0648\u06CC \u0647\u062F\u0641 \u062F\u0631 \u062F\u0648\u0631 \u062F\u0648\u0645 \u062D\u062F\u0627\u0642\u0644 \u067E\u0646\u062C \u0648\u0627\u062D\u062F \u062F\u0631\u0635\u062F \u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F" });
     } else {
@@ -24972,11 +25099,18 @@ var pursuitRotorAnalyzer = /* @__PURE__ */ __name((ctx) => {
       signals.push({ kind: "positive", label_fa: "\u062B\u0628\u0627\u062A \u062F\u0631\u0648\u0646\u200C\u062C\u0644\u0633\u0647", detail_fa: "\u0627\u062E\u062A\u0644\u0627\u0641 \u062F\u0648 \u062F\u0648\u0631 \u062F\u0631 \u0628\u0627\u0632\u0647\u0654 \u0647\u0645\u0633\u0627\u0646\u06CC \u0627\u0633\u062A" });
     }
   }
+  const tk = trendKindOf(onTarget, "higher", TREND_EPS.pct);
   return {
     summary_fa: phrase ? `${base2(ctx)} \u2014 \u0647\u062F\u0641\u200C\u0645\u0627\u0646\u06CC ${phrase}` : base2(ctx),
     lines_fa: lines,
     signals,
-    has_detail: hasDetail
+    has_detail: hasDetail,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0647\u062F\u0641\u200C\u0645\u0627\u0646\u06CC \u0628\u0647\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u0647\u062F\u0641\u200C\u0645\u0627\u0646\u06CC \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u0647\u062F\u0641\u200C\u0645\u0627\u0646\u06CC \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 }, "pursuitRotorAnalyzer");
 var trainOfThoughtsAnalyzer = /* @__PURE__ */ __name((ctx) => {
@@ -24995,17 +25129,25 @@ var trainOfThoughtsAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const wrong = metricValues(ctx.metrics, "tt_wrong");
   const wrongMean = meanOf(wrong);
   if (wrongMean !== null) lines.push(`\u0645\u06CC\u0627\u0646\u06AF\u06CC\u0646 \u0642\u0637\u0627\u0631 \u0631\u0641\u062A\u0647 \u0628\u0647 \u0645\u0633\u06CC\u0631 \u0627\u0634\u062A\u0628\u0627\u0647: ${U_COUNT(wrongMean)} \u062F\u0631 \u0647\u0631 \u0627\u062C\u0631\u0627`);
+  const tk = trendKindOf(acc, "higher", TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${base2(ctx)} \u2014 \u062F\u0642\u062A ${phrase}` : base2(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0642\u0637\u0627\u0631\u0647\u0627 \u0631\u0627 \u062F\u0642\u06CC\u0642\u200C\u062A\u0631 \u0645\u06CC\u200C\u0641\u0631\u0633\u062A\u062F",
+      down: "\u062F\u0642\u062A\u0634 \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u062F\u0642\u062A\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }),
+    status_kind: statusOfSimple(ctx, tk)
   };
 }, "trainOfThoughtsAnalyzer");
 var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
   const lines = [];
   const signals = [];
   let hasDetail = false;
+  let watchHead = null;
   const correct = metricValues(ctx.metrics, "cb_correct");
   const phrase = trendPhraseFa(correct, U_COUNT);
   if (phrase) lines.push(`\u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase} \u0627\u0632 \u06F6`);
@@ -25036,6 +25178,7 @@ var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
     if (acc !== null) lines.push(`\u062F\u0642\u062A \u062F\u0631\u0648\u0646\u200C\u0627\u062C\u0631\u0627\u06CC \u0622\u062E\u0631: ${U_RATE01(acc)}`);
     if (under + over > 0) {
       lines.push(`\u0627\u0644\u06AF\u0648\u06CC \u062E\u0637\u0627: ${U_COUNT(under)} \u06A9\u0645\u200C\u0634\u0645\u0627\u0631\u06CC \xB7 ${U_COUNT(over)} \u0628\u06CC\u0634\u200C\u0634\u0645\u0627\u0631\u06CC`);
+      watchHead = watchHead ?? (under > over ? "\u06AF\u0627\u0647\u06CC \u06A9\u0645\u062A\u0631 \u0627\u0632 \u0648\u0627\u0642\u0639\u06CC \u0645\u06CC\u200C\u0634\u0645\u0627\u0631\u062F" : "\u06AF\u0627\u0647\u06CC \u0628\u06CC\u0634\u062A\u0631 \u0627\u0632 \u0648\u0627\u0642\u0639\u06CC \u0645\u06CC\u200C\u0634\u0645\u0627\u0631\u062F");
       signals.push({
         kind: "info",
         label_fa: under > over ? "\u0627\u0644\u06AF\u0648\u06CC \u06A9\u0645\u200C\u0634\u0645\u0627\u0631\u06CC" : "\u0627\u0644\u06AF\u0648\u06CC \u0628\u06CC\u0634\u200C\u0634\u0645\u0627\u0631\u06CC",
@@ -25052,6 +25195,7 @@ var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
         if (f !== null && s !== null) {
           const d = driftRtFa(f, s, U_MS);
           if (d) {
+            if (d.signal.kind === "watch") watchHead = watchHead ?? "\u062F\u0631 \u0627\u062F\u0627\u0645\u0647\u0654 \u062C\u0644\u0633\u0647 \u06A9\u0646\u062F\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F";
             lines.push(d.line_fa);
             signals.push(d.signal);
           }
@@ -25059,15 +25203,23 @@ var countingBoxesAnalyzer = /* @__PURE__ */ __name((ctx) => {
       }
       const cv = cvOf(rts);
       if (cv !== null && cv >= 0.6) {
+        watchHead = watchHead ?? "\u0634\u0645\u0627\u0631\u0634\u0634 \u0628\u06CC\u0646 \u062F\u0648\u0631\u0647\u0627 \u06CC\u06A9\u062F\u0633\u062A \u0646\u06CC\u0633\u062A";
         signals.push({ kind: "watch", label_fa: "\u067E\u0631\u0627\u06A9\u0646\u062F\u06AF\u06CC \u0632\u06CC\u0627\u062F", detail_fa: "\u0632\u0645\u0627\u0646 \u0634\u0645\u0627\u0631\u0634 \u0628\u06CC\u0646 \u062F\u0648\u0631\u0647\u0627 \u0646\u0627\u0647\u0645\u06AF\u0648\u0646 \u0627\u0633\u062A \u2014 CV \u0628\u0627\u0644\u0627\u06CC \u06F0\u066B\u06F6" });
       }
     }
   }
+  const tk = trendKindOf(correct, "higher", TREND_EPS.count);
   return {
     summary_fa: phrase ? `${base2(ctx)} \u2014 \u067E\u0627\u0633 \u062F\u0631\u0633\u062A ${phrase}` : base2(ctx),
     lines_fa: lines,
     signals,
-    has_detail: hasDetail
+    has_detail: hasDetail,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u0634\u0645\u0627\u0631\u0634\u0634 \u062F\u0642\u06CC\u0642\u200C\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u067E\u0627\u0633\u200C\u0647\u0627\u06CC \u062F\u0631\u0633\u062A\u0634 \u06A9\u0645\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u0634\u0645\u0627\u0631\u0634\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 }, "countingBoxesAnalyzer");
 var challenge10Analyzer = /* @__PURE__ */ __name((ctx) => {
@@ -25082,25 +25234,35 @@ var challenge10Analyzer = /* @__PURE__ */ __name((ctx) => {
   if (stab) signals.push(stab);
   const lastM = ctx.metrics[ctx.metrics.length - 1];
   const result = lastM ? numOrNull(lastM.c10_result_ms) : null;
+  let stopHead = null;
   if (result !== null) {
     const bias = result - 1e4;
     const seconds = Math.round(Math.abs(bias) / 100) / 10;
     if (bias < -300) {
       lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u062A\u0648\u0642\u0641 ${faNum(seconds)} \u062B\u0627\u0646\u06CC\u0647 \u067E\u06CC\u0634 \u0627\u0632 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0648\u062F (\u0634\u062A\u0627\u0628)`);
+      stopHead = "\u0632\u0648\u062F\u062A\u0631 \u0627\u0632 \u0648\u0642\u062A \u062A\u0648\u0642\u0641 \u0645\u06CC\u200C\u06A9\u0646\u062F";
       signals.push({ kind: "info", label_fa: "\u062A\u0648\u0642\u0641 \u0634\u062A\u0627\u0628\u0627\u0646", detail_fa: "\u06A9\u0648\u062F\u06A9 \u067E\u06CC\u0634 \u0627\u0632 \u0647\u062F\u0641 \u0645\u062A\u0648\u0642\u0641 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u062E\u0637\u0627 \u0628\u0647 \u0633\u0645\u062A \u0632\u0648\u062F\u062A\u0631" });
     } else if (bias > 300) {
       lines.push(`\u0622\u062E\u0631\u06CC\u0646 \u062A\u0648\u0642\u0641 ${faNum(seconds)} \u062B\u0627\u0646\u06CC\u0647 \u067E\u0633 \u0627\u0632 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0648\u062F (\u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A\u0646)`);
+      stopHead = "\u062F\u06CC\u0631\u062A\u0631 \u0627\u0632 \u0648\u0642\u062A \u062A\u0648\u0642\u0641 \u0645\u06CC\u200C\u06A9\u0646\u062F";
       signals.push({ kind: "info", label_fa: "\u062A\u0648\u0642\u0641 \u0646\u06AF\u0647\u200C\u062F\u0627\u0634\u062A\u0647", detail_fa: "\u06A9\u0648\u062F\u06A9 \u067E\u0633 \u0627\u0632 \u0647\u062F\u0641 \u0645\u062A\u0648\u0642\u0641 \u0645\u06CC\u200C\u0634\u0648\u062F \u2014 \u062E\u0637\u0627 \u0628\u0647 \u0633\u0645\u062A \u062F\u06CC\u0631\u062A\u0631" });
     } else {
       lines.push("\u0622\u062E\u0631\u06CC\u0646 \u062A\u0648\u0642\u0641 \u0646\u0632\u062F\u06CC\u06A9 \u062F\u0647 \u062B\u0627\u0646\u06CC\u0647 \u0628\u0648\u062F");
       signals.push({ kind: "positive", label_fa: "\u062A\u0639\u0627\u062F\u0644 \u0632\u0645\u0627\u0646\u06CC", detail_fa: "\u062E\u0637\u0627\u06CC \u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627 \u06A9\u0645\u062A\u0631 \u0627\u0632 \u0633\u0647\u200C\u062F\u0647\u0645 \u062B\u0627\u0646\u06CC\u0647 \u0627\u0633\u062A" });
     }
   }
+  const tk = trendKindOf(err, "lower", TREND_EPS.ms);
   return {
     summary_fa: phrase ? `${base2(ctx)} \u2014 \u062E\u0637\u0627\u06CC \u0632\u0645\u0627\u0646 ${phrase}` : base2(ctx),
     lines_fa: lines,
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: "\u062A\u0648\u0642\u0641\u0634 \u062F\u0642\u06CC\u0642\u200C\u062A\u0631 \u0634\u062F\u0647 \u0627\u0633\u062A",
+      down: "\u062F\u0642\u062A \u062A\u0648\u0642\u0641\u0634 \u0627\u0641\u062A \u06A9\u0631\u062F\u0647 \u0627\u0633\u062A",
+      flat: "\u062A\u0648\u0642\u0641 \u062F\u0647\u200C\u062B\u0627\u0646\u06CC\u0647\u200C\u0627\u06CC\u200C\u0627\u0634 \u067E\u0627\u06CC\u062F\u0627\u0631 \u0627\u0633\u062A"
+    }, stopHead),
+    status_kind: statusOfSimple(ctx, tk, stopHead)
   };
 }, "challenge10Analyzer");
 function splitTwo2(xs) {
@@ -29208,13 +29370,17 @@ function arcadeHtmlSection(rows) {
     return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(g.sessions)}</td><td>${esc3(g.done)}</td><td>${esc3(g.abandoned + g.idle)}</td><td>${esc3(lastRunFa(g.last_played_iso))}</td><td>${esc3(g.last_metric_fa || "\u2014")}</td><td>${esc3(arcadeBaselineFa(t))}</td><td>${esc3(t ? arcadeTrendFa(t) : "\u2014")}</td><td>${esc3(latest ? arcadeRowContextFa(latest) : "\u2014")}</td><td>${esc3(latest ? arcadeRowTimeGateFa(latest) : "\u2014")}</td></tr>`;
   }).join("");
   const analysisBySlug = new Map(buildGameAnalyses(rows).map((a) => [a.slug, a]));
-  const analysisBody = summaries.map((g) => {
+  const simpleBody = summaries.map((g) => {
     const a = analysisBySlug.get(g.slug);
-    const lines = (a?.lines_fa ?? []).filter((l) => typeof l === "string" && l !== "");
-    if (lines.length === 0) return "";
-    return `<p><strong>${esc3(g.name_fa)}</strong> \u2014 ${lines.slice(0, 4).map((l) => esc3(l)).join(" \xB7 ")}</p>`;
-  }).filter((p) => p !== "").join("");
-  const analysisSection = analysisBody !== "" ? `<h2>\u062A\u062D\u0644\u06CC\u0644 \u0628\u0627\u0632\u06CC\u200C\u0628\u0647\u200C\u0628\u0627\u0632\u06CC</h2>${analysisBody}` : "";
+    const headline = typeof a?.headline_fa === "string" && a.headline_fa.trim() !== "" ? a.headline_fa.trim() : null;
+    if (headline === null) return "";
+    const statusFa = a?.status_fa ?? "";
+    return `<tr><td>${esc3(g.name_fa)}</td><td>${esc3(statusFa)}</td><td>${esc3(headline)}</td></tr>`;
+  }).filter((r) => r !== "").join("");
+  const analysisSection = simpleBody !== "" ? `<h2>\u0648\u0636\u0639\u06CC\u062A \u062A\u0645\u0631\u06CC\u0646\u200C\u0647\u0627 \u0628\u0647 \u0632\u0628\u0627\u0646 \u0633\u0627\u062F\u0647</h2>
+<table><thead><tr><th>\u062A\u0645\u0631\u06CC\u0646</th><th>\u0648\u0636\u0639\u06CC\u062A</th><th>\u062C\u0645\u0644\u0647\u0654 \u0633\u0627\u062F\u0647</th></tr></thead>
+<tbody>${simpleBody}</tbody></table>
+<p class="muted">\u0647\u0631 \u062A\u0645\u0631\u06CC\u0646 \u0641\u0642\u0637 \u06CC\u06A9 \u062C\u0645\u0644\u0647 \u2014 \u0645\u0647\u0645\u200C\u062A\u0631\u06CC\u0646 \u0645\u0634\u0627\u0647\u062F\u0647\u0654 \u062A\u062D\u0644\u06CC\u0644 \u062E\u0648\u062F\u06A9\u0627\u0631 \u0646\u0633\u0628\u062A \u0628\u0647 \u062E\u0648\u062F\u0650 \u06A9\u0648\u062F\u06A9\u061B \u062C\u0632\u0626\u06CC\u0627\u062A \u0641\u0646\u06CC \u062F\u0631 \u067E\u0646\u0644 \u067E\u06CC\u0634\u0631\u0641\u062A \u0645\u062D\u0641\u0648\u0638 \u0627\u0633\u062A \u0648 \u062A\u0641\u0633\u06CC\u0631 \u0628\u0627 \u062F\u0631\u0645\u0627\u0646\u06AF\u0631 \u0627\u0633\u062A.</p>` : "";
   return `<h2>\u062E\u0644\u0627\u0635\u0647 \u062F\u0627\u0645\u0646\u0647\u200C\u0647\u0627 (\u067E\u0648\u0634\u0634 \u06AF\u0631\u0648\u0647\u200C\u0647\u0627\u06CC \u062A\u0645\u0631\u06CC\u0646)</h2>
 <table><thead><tr><th>\u062F\u0627\u0645\u0646\u0647</th><th>\u062C\u0644\u0633\u0627\u062A</th><th>\u062F\u0642\u06CC\u0642\u0647</th><th>\u0622\u062E\u0631\u06CC\u0646 \u0627\u062C\u0631\u0627</th></tr></thead>
 <tbody>${domainBody}</tbody></table>

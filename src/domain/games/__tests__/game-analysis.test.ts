@@ -47,7 +47,7 @@ describe('هستهٔ موتور تحلیل — buildGameAnalyses', () => {
     expect(alert.runs).toBe(2);
     expect(alert.completed).toBe(2);
     expect(alert.abandoned).toBe(0);
-    expect(alert.engine_version).toBe('1.0.0');
+    expect(alert.engine_version).toBe('1.1.0');
   });
 
   it('ردیف ناتمام در شمار اجرا می‌آید ولی در سری سنجه نیست', () => {
@@ -230,6 +230,99 @@ describe('مدخل گزارش پیشرفت', () => {
     };
     const a = analyzeGameOf('vigilance-fa', [r])!;
     expect(a.lines_fa.some((l) => l.includes('ستاره‌های دیده‌شده ۸ از ۱۰'))).toBe(true);
+  });
+});
+
+describe('سرخط ساده و وضعیت تک‌واژه‌ای — موج «نتایج برای درمانگر به‌شدت ساده»', () => {
+  it('روند بهتر چراغ واکنش → وضعیت «روند خوب» و جملهٔ بی‌اصطلاح', () => {
+    const rows = [
+      row('alertness-fa', { at: '2026-01-01T10:00:00Z', metrics: { srt_median_ms: 980, srt_omission_rate: 0.1 } }),
+      row('alertness-fa', { at: '2026-01-02T10:00:00Z', metrics: { srt_median_ms: 800, srt_omission_rate: 0.05 } })
+    ];
+    const a = analyzeGameOf('alertness-fa', rows)!;
+    expect(a.headline_fa).toBe('سرعت پاسخ بهتر شده است');
+    expect(a.status_kind).toBe('good');
+    expect(a.status_fa).toBe('روند خوب');
+  });
+
+  it('سرخط هیچ اصطلاح فنی ندارد — نه میلی‌ثانیه و نه d′ و نه CV و نه درصد آستانه', () => {
+    const rows = [
+      row('alertness-fa', { at: '2026-01-01T10:00:00Z', metrics: { srt_median_ms: 980, srt_omission_rate: 0.1 } }),
+      row('alertness-fa', { at: '2026-01-02T10:00:00Z', metrics: { srt_median_ms: 800, srt_omission_rate: 0.05 } })
+    ];
+    const a = analyzeGameOf('alertness-fa', rows)!;
+    expect(a.headline_fa).not.toContain('میلی');
+    expect(a.headline_fa).not.toContain('d′');
+    expect(a.headline_fa).not.toContain('CV');
+    expect(a.headline_fa.split(' ').length).toBeLessThanOrEqual(5);
+  });
+
+  it('حذفی‌های بالای آستانهٔ خود بازی → وضعیت «جای دیده‌بانی» و جملهٔ مشاهده‌محور', () => {
+    const a = analyzeGameOf('alertness-fa', [
+      row('alertness-fa', { metrics: { srt_median_ms: 950, srt_omission_rate: 0.35 } })
+    ])!;
+    expect(a.headline_fa).toBe('گاهی چراغ‌ها را از دست می‌دهد');
+    expect(a.status_kind).toBe('watch');
+    expect(a.status_fa).toBe('جای دیده‌بانی');
+  });
+
+  it('تک‌اجرا → «دادهٔ کم» با جملهٔ پایه؛ فقط ناتمام → جملهٔ بی‌داده', () => {
+    const one = analyzeGameOf('alertness-fa', [
+      row('alertness-fa', { metrics: { srt_median_ms: 950, srt_omission_rate: 0.08 } })
+    ])!;
+    expect(one.headline_fa).toBe('پایه‌اش ساخته می‌شود');
+    expect(one.status_kind).toBe('nodata');
+    expect(one.status_fa).toBe('دادهٔ کم');
+    const none = analyzeGameOf('alertness-fa', [
+      row('alertness-fa', { end: 'abandoned', metrics: {} })
+    ])!;
+    expect(none.completed).toBe(0);
+    expect(none.headline_fa).toBe('اجرای کامل ثبت نشده است');
+    expect(none.status_kind).toBe('nodata');
+  });
+
+  it('الگوی کم‌شماری مکعب‌ها جملهٔ سادهٔ مشاهده‌محور می‌گیرد', () => {
+    const detail = [
+      { l: 3, u: 7, a: 6, ok: false, rt: 5000 },
+      { l: 4, u: 9, a: 8, ok: false, rt: 6000 },
+      { l: 2, u: 5, a: 5, ok: true, rt: 4200 }
+    ];
+    const a = analyzeGameOf('counting-boxes-fa', [row('counting-boxes-fa', { score: 1, metrics: { cb_correct: 1, cb_detail: detail } })])!;
+    expect(a.headline_fa).toBe('گاهی کمتر از واقعی می‌شمارد');
+    expect(a.status_kind).toBe('watch');
+  });
+
+  it('باشگاه ذهن روند سطح بالا → «سطح تمرین‌هایش بالاتر رفته است»', () => {
+    const rows = [
+      row('sd-glance-fa', { at: '2026-01-01T10:00:00Z', score: 900, metrics: { sd_level: 2 } }),
+      row('sd-glance-fa', { at: '2026-01-02T10:00:00Z', score: 950, metrics: { sd_level: 4 } })
+    ];
+    const a = analyzeGameOf('sd-glance-fa', rows)!;
+    expect(a.headline_fa).toBe('سطح تمرین‌هایش بالاتر رفته است');
+    expect(a.status_kind).toBe('good');
+  });
+
+  it('روند افت مسیر پیوند → وضعیت watch با جملهٔ افت', () => {
+    const rows = [
+      row('trail-fa', { at: '2026-01-01T10:00:00Z', metrics: { tr_wrong_taps: 2, tr_steps_total: 30, tr_long_pauses: 0 } }),
+      row('trail-fa', { at: '2026-01-02T10:00:00Z', metrics: { tr_wrong_taps: 9, tr_steps_total: 30, tr_long_pauses: 0 } })
+    ];
+    const a = analyzeGameOf('trail-fa', rows)!;
+    expect(a.headline_fa).toBe('خطای مسیرش بیشتر شده است');
+    expect(a.status_kind).toBe('watch');
+  });
+
+  it('کلیدهای افزوده در گزارش پیشرفت می‌آیند و قرارداد قبلی دست‌نخورده است', () => {
+    const rows = [
+      row('alertness-fa', { at: '2026-01-01T10:00:00Z', score: 2, metrics: { srt_median_ms: 900, srt_omission_rate: 0.1 } }),
+      row('alertness-fa', { at: '2026-01-02T10:00:00Z', score: 3, metrics: { srt_median_ms: 700, srt_omission_rate: 0.05 } })
+    ];
+    const report = buildProgressReport(rows, { weeks: 4, now: '2026-01-10T00:00:00.000Z' });
+    expect(report.analysis[0].headline_fa).toBe('سرعت پاسخ بهتر شده است');
+    expect(report.analysis[0].status_kind).toBe('good');
+    expect(report.analysis[0].status_fa).toBe('روند خوب');
+    expect(Array.isArray(report.analysis[0].lines_fa)).toBe(true);
+    expect(report.analysis[0].lines_fa.length).toBeGreaterThan(0);
   });
 });
 

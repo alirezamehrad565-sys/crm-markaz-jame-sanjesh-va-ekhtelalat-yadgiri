@@ -4,7 +4,7 @@ import { STAGE_RULES_VERSION } from './stages';
 import { TERM_FA, metricUnitFa } from './glossary';
 import { jalaliLabel, tehranYmdOf } from '@core/shared';
 import { SLUG_GROUP, LIVE_GROUP_ORDER, LEGACY_GROUP } from './progress';
-import { buildGameAnalyses } from './analysis/index';
+import { buildGameAnalyses, STATUS_LABELS } from './analysis/index';
 import { GROUP_TITLES_FA } from './recommender';
 import { calibrationCsvLines } from './report-calibration';
 
@@ -651,19 +651,24 @@ export function arcadeHtmlSection(rows: ArcadeResultRow[]): string {
       `<td>${esc(arcadeBaselineFa(t))}</td><td>${esc(t ? arcadeTrendFa(t) : '—')}</td>` +
       `<td>${esc(latest ? arcadeRowContextFa(latest) : '—')}</td><td>${esc(latest ? arcadeRowTimeGateFa(latest) : '—')}</td></tr>`;
   }).join('');
-  /* موج موتور تحلیل — تحلیل بازی‌به‌بازی زیر جدول؛ خط‌ها توصیفی‌اند و تفسیر با درمانگر است */
+  /* موج «نتایج برای درمانگر به‌شدت ساده» — به‌جای پاراگراف‌های چندخطی، جدول سه‌ستونی:
+   * تمرین | وضعیت تک‌واژه‌ای | یک جملهٔ بی‌اصطلاح؛ جزئیات فنی lines_fa در API می‌ماند. */
   const analysisBySlug = new Map(buildGameAnalyses(rows).map((a) => [a.slug, a]));
-  const analysisBody = summaries
+  const simpleBody = summaries
     .map((g) => {
       const a = analysisBySlug.get(g.slug);
-      const lines = (a?.lines_fa ?? []).filter((l) => typeof l === 'string' && l !== '');
-      if (lines.length === 0) return '';
-      return `<p><strong>${esc(g.name_fa)}</strong> — ${lines.slice(0, 4).map((l) => esc(l)).join(' · ')}</p>`;
+      const headline = typeof a?.headline_fa === 'string' && a.headline_fa.trim() !== '' ? a.headline_fa.trim() : null;
+      if (headline === null) return '';
+      const statusFa = a?.status_fa ?? '';
+      return `<tr><td>${esc(g.name_fa)}</td><td>${esc(statusFa)}</td><td>${esc(headline)}</td></tr>`;
     })
-    .filter((p) => p !== '')
+    .filter((r) => r !== '')
     .join('');
-  const analysisSection = analysisBody !== ''
-    ? `<h2>تحلیل بازی‌به‌بازی</h2>${analysisBody}`
+  const analysisSection = simpleBody !== ''
+    ? `<h2>وضعیت تمرین‌ها به زبان ساده</h2>
+<table><thead><tr><th>تمرین</th><th>وضعیت</th><th>جملهٔ ساده</th></tr></thead>
+<tbody>${simpleBody}</tbody></table>
+<p class="muted">هر تمرین فقط یک جمله — مهم‌ترین مشاهدهٔ تحلیل خودکار نسبت به خودِ کودک؛ جزئیات فنی در پنل پیشرفت محفوظ است و تفسیر با درمانگر است.</p>`
     : '';
   return `<h2>خلاصه دامنه‌ها (پوشش گروه‌های تمرین)</h2>
 <table><thead><tr><th>دامنه</th><th>جلسات</th><th>دقیقه</th><th>آخرین اجرا</th></tr></thead>

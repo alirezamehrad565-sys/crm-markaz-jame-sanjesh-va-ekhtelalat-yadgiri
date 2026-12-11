@@ -315,6 +315,18 @@ describe('بخش HTML گزارش چاپی (arcadeHtmlSection)', () => {
     expect(html).toContain('هیچ تفسیر بالینی خودکاری انجام نمی‌شود؛ تفسیر با درمانگر است');
     expect(html).toContain('<td>حافظه مکان</td>');
   });
+
+  it('موج «به‌شدت ساده» — جدول وضعیت سه‌ستونی جای پاراگراف‌های چندخطی تحلیل را می‌گیرد', () => {
+    const html = arcadeHtmlSection(mixedRows());
+    expect(html).toContain('<h2>وضعیت تمرین‌ها به زبان ساده</h2>');
+    expect(html).toContain('<th>تمرین</th><th>وضعیت</th><th>جملهٔ ساده</th>');
+    /* چراغ واکنش ۹۰۰→۸۰۰ میلی‌ثانیه — روند بهتر با جملهٔ بی‌اصطلاح */
+    expect(html).toContain('<td>روند خوب</td>');
+    expect(html).toContain('<td>سرعت پاسخ بهتر شده است</td>');
+    /* پاراگراف قدیمی تحلیل چندخطی دیگر نیست */
+    expect(html).not.toContain('تحلیل بازی‌به‌بازی');
+    expect(html).not.toContain('<p><strong>');
+  });
 });
 
 /* ---------- توابع خالص ماژول فرانت (arcade-report.js) در Node ---------- */

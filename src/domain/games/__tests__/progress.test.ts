@@ -219,7 +219,8 @@ describe('گزارش پیشرفت — قرارداد payload §۴', () => {
     const analysis = report.analysis[0];
     expect(analysis.slug).toBe('pursuit-rotor-fa');
     expect(Object.keys(analysis).sort()).toEqual([
-      'abandoned', 'completed', 'engine_version', 'has_detail', 'lines_fa', 'runs', 'signals', 'slug', 'summary_fa'
+      'abandoned', 'completed', 'engine_version', 'has_detail', 'headline_fa', 'lines_fa', 'runs', 'signals',
+      'slug', 'status_fa', 'status_kind', 'summary_fa'
     ]);
     expect(Object.keys(report.totals).sort()).toEqual([
       'abandoned', 'abandoned_rate_pct', 'first_run_at', 'gap_days_since_last', 'last_run_at', 'minutes_total', 'runs', 'runs_per_week_avg', 'completed'

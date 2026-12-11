@@ -13,6 +13,8 @@ export {
   sdGenericAnalyzer,
   dPrimeOf,
   probitOf,
+  STATUS_LABELS,
+  type AnalysisStatus,
   type GameAnalysis,
   type AnalysisSignal,
   type AnalysisSignalKind,

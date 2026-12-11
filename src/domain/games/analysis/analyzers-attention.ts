@@ -15,8 +15,11 @@ import {
   metricValues,
   trendPhraseFa,
   trendSignalOf,
+  trendKindOf,
   stabilitySignalOf,
   driftRtFa,
+  simpleOutFa,
+  statusOfSimple,
   dPrimeOf,
   latestDetailOf,
   meanOf,
@@ -37,6 +40,8 @@ export const alertnessAnalyzer: Analyzer = (ctx) => {
   const lines: string[] = [];
   const signals: AnalysisSignal[] = [];
   let hasDetail = false;
+  /* سرخط ساده — اولویت: پایش‌ها > روند > پایه (موج «به‌شدت ساده») */
+  let watchHead: string | null = null;
 
   const medians = metricValues(ctx.metrics, 'srt_median_ms');
   const phrase = trendPhraseFa(medians, U_MS);
@@ -53,6 +58,7 @@ export const alertnessAnalyzer: Analyzer = (ctx) => {
   if (omMean !== null) {
     lines.push(`میانگین حذفی‌ها ${U_RATE01(omMean)} از فرصت‌ها (آستانهٔ پاس بازی ۲۰٪)`);
     if (omMean > 0.2) {
+      watchHead = watchHead ?? 'گاهی چراغ‌ها را از دست می‌دهد';
       signals.push({ kind: 'watch', label_fa: 'پایش حذفی‌ها', detail_fa: 'حذفی‌ها بالاتر از آستانهٔ پاس خود بازی است — فرصت‌های از دست‌رفتهٔ چراغ' });
     }
   }
@@ -64,6 +70,7 @@ export const alertnessAnalyzer: Analyzer = (ctx) => {
   if (lastMedian !== null && lastFastest !== null && lastMedian > 0) {
     const gap = (lastMedian - lastFastest) / lastMedian;
     if (gap > 0.5) {
+      watchHead = watchHead ?? 'سرعت واکنش‌هایش یکدست نیست';
       lines.push(`فاصلهٔ تندترین واکنش (${U_MS(lastFastest)}) تا میانه (${U_MS(lastMedian)}) زیاد است`);
       signals.push({ kind: 'watch', label_fa: 'واکنش‌های ناهمگون', detail_fa: 'اختلاف تندترین و میانهٔ واکنش بیش از نصف میانه است' });
     }
@@ -85,6 +92,7 @@ export const alertnessAnalyzer: Analyzer = (ctx) => {
       if (f !== null && s !== null) {
         const d = driftRtFa(f, s, U_MS);
         if (d) {
+          if (d.signal.kind === 'watch') watchHead = watchHead ?? 'در ادامهٔ جلسه کندتر می‌شود';
           lines.push(d.line_fa);
           signals.push(d.signal);
         }
@@ -92,11 +100,18 @@ export const alertnessAnalyzer: Analyzer = (ctx) => {
     }
   }
 
+  const tk = trendKindOf(medians, 'lower', TREND_EPS.ms);
   return {
     summary_fa: phrase ? `${runsBase(ctx)} — میانهٔ واکنش ${phrase}` : runsBase(ctx),
     lines_fa: lines,
     signals,
-    has_detail: hasDetail
+    has_detail: hasDetail,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: 'سرعت پاسخ بهتر شده است',
+      down: 'سرعت پاسخ کندتر شده است',
+      flat: 'سرعت پاسخ پایدار است'
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 };
 
@@ -113,6 +128,7 @@ export const vigilanceAnalyzer: Analyzer = (ctx) => {
   const lines: string[] = [];
   const signals: AnalysisSignal[] = [];
   let hasDetail = false;
+  let watchHead: string | null = null;
 
   const inhib = metricValues(ctx.metrics, 'vg_inhib_rate');
   const phrase = trendPhraseFa(inhib, U_RATE01);
@@ -129,6 +145,7 @@ export const vigilanceAnalyzer: Analyzer = (ctx) => {
   if (omMean !== null) {
     lines.push(`میانگین حذفی‌ها ${U_RATE01(omMean)} (آستانهٔ پاس بازی ۱۰٪)`);
     if (omMean > 0.1) {
+      watchHead = watchHead ?? 'گاهی ستاره‌ها را از دست می‌دهد';
       signals.push({ kind: 'watch', label_fa: 'پایش حذفی‌ها', detail_fa: 'حذفی‌ها بالاتر از آستانهٔ پاس خود بازی است — جا ماندن ستاره‌ها' });
     }
   }
@@ -166,6 +183,7 @@ export const vigilanceAnalyzer: Analyzer = (ctx) => {
     const last = roundInhib[roundInhib.length - 1];
     const dropPp = Math.round((first - last) * 100);
     if (dropPp >= 10) {
+      watchHead = watchHead ?? 'در ادامهٔ جلسه مهارش ضعیف‌تر می‌شود';
       lines.push(`مهار در دور پایانی ${faNum(dropPp)} واحد درصد افت می‌کند`);
       signals.push({ kind: 'watch', label_fa: 'پایش خستگی درون‌جلسه', detail_fa: 'نرخ مهار در دور دوم حداقل ده واحد درصد کمتر از دور نخست است' });
     } else {
@@ -174,11 +192,18 @@ export const vigilanceAnalyzer: Analyzer = (ctx) => {
     }
   }
 
+  const tk = trendKindOf(inhib, 'higher', TREND_EPS.rate01);
   return {
     summary_fa: phrase ? `${runsBase(ctx)} — نرخ مهار ${phrase}` : runsBase(ctx),
     lines_fa: lines,
     signals,
-    has_detail: hasDetail
+    has_detail: hasDetail,
+    headline_fa: simpleOutFa(ctx, tk, {
+      up: 'مهار پاسخ بهتر شده است',
+      down: 'مهار پاسخ افت کرده است',
+      flat: 'مهار پاسخ پایدار است'
+    }, watchHead),
+    status_kind: statusOfSimple(ctx, tk, watchHead)
   };
 };
 
@@ -189,6 +214,8 @@ interface SchulteSpec {
   wrongKey: string;
   detailKey: string;
   boardLabel: string;
+  /** موضوع جست‌وجو در سرخط ساده — «جدول» یا «حلقه‌ها» */
+  searchSubject: string;
 }
 
 function schulteAnalyzer(spec: SchulteSpec): Analyzer {
@@ -196,6 +223,7 @@ function schulteAnalyzer(spec: SchulteSpec): Analyzer {
     const lines: string[] = [];
     const signals: AnalysisSignal[] = [];
     let hasDetail = false;
+    let watchHead: string | null = null;
 
     const scores = ctx.completed
       .map((r) => (typeof r.score_raw === 'number' && Number.isFinite(r.score_raw) ? r.score_raw : null))
@@ -226,22 +254,31 @@ function schulteAnalyzer(spec: SchulteSpec): Analyzer {
       if (firstThird > 0 && lastThird > 0) {
         const d = driftRtFa(firstThird, lastThird, U_MS);
         if (d) {
+          if (d.signal.kind === 'watch') watchHead = watchHead ?? 'در بخش پایانی کندتر می‌شود';
           lines.push(`سرعت یافتن در جدول: ${d.line_fa}`);
           signals.push(d.signal);
         }
       }
       const cv = cvOf(intervals);
       if (cv !== null && cv >= 0.6) {
+        watchHead = watchHead ?? `جست‌وجویش در ${spec.searchSubject} ناهمگون است`;
         lines.push('پراکندگی زمان یافتن اعداد زیاد است (جست‌وجو ناهمگون)');
         signals.push({ kind: 'watch', label_fa: 'پراکندگی زیاد', detail_fa: 'فاصلهٔ زمانی یافتن اعداد ناهمگون است — CV بالای ۰٫۶' });
       }
     }
 
+    const tk = trendKindOf(scores, 'higher', TREND_EPS.pct);
     return {
       summary_fa: phrase ? `${runsBase(ctx)} — دقت ${phrase}` : runsBase(ctx),
       lines_fa: lines,
       signals,
-      has_detail: hasDetail
+      has_detail: hasDetail,
+      headline_fa: simpleOutFa(ctx, tk, {
+        up: 'دقت یافتن بهتر شده است',
+        down: 'دقت یافتن افت کرده است',
+        flat: 'دقت یافتن پایدار است'
+      }, watchHead),
+      status_kind: statusOfSimple(ctx, tk, watchHead)
     };
   };
 }
@@ -250,14 +287,16 @@ export const schulteTableAnalyzer: Analyzer = schulteAnalyzer({
   scoreLabel: 'اعداد',
   wrongKey: 'st_wrong_taps',
   detailKey: 'st_detail',
-  boardLabel: 'جدول'
+  boardLabel: 'جدول',
+  searchSubject: 'جدول'
 });
 
 export const rotatingSchulteAnalyzer: Analyzer = schulteAnalyzer({
   scoreLabel: 'اعداد چرخان',
   wrongKey: 'rs_wrong_taps',
   detailKey: 'rs_detail',
-  boardLabel: 'حلقه‌ها'
+  boardLabel: 'حلقه‌ها',
+  searchSubject: 'حلقه‌ها'
 });
 
 /* ─── ثبت در رجیستری ─── */

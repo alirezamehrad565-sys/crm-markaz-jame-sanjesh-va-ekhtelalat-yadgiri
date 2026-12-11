@@ -10,7 +10,7 @@
  *  · خروجی فقط-افزودنی روی گزارش پیشرفت (کلید analysis) — هیچ کلید موجودی تغییر نمی‌کند.
  */
 
-export const GAME_ANALYSIS_VERSION = '1.0.0';
+export const GAME_ANALYSIS_VERSION = '1.1.0';
 
 export type AnalysisSignalKind = 'positive' | 'watch' | 'alert' | 'info';
 
@@ -18,6 +18,28 @@ export interface AnalysisSignal {
   kind: AnalysisSignalKind;
   label_fa: string;
   detail_fa: string;
+}
+
+/* موج «نتایج برای درمانگر به‌شدت ساده» — وضعیت تک‌واژه‌ای و سرخطِ یک‌جمله‌ای بی‌اصطلاح.
+ *  · status_kind: پایهٔ چیپ رنگی چهارحالته؛ همیشه هم‌معنا با headline_fa است.
+ *  · headline_fa: یک جملهٔ فارسی ساده (بدون d′ و CV و میلی‌ثانیه و آستانه) — یکی مهم‌ترین
+ *    مشاهدهٔ تحلیل‌گر؛ بقیهٔ جزئیات در lines_fa/signals برای مصرف‌کنندهٔ پیشرفته می‌ماند.
+ */
+export type AnalysisStatus = 'good' | 'watch' | 'steady' | 'nodata';
+
+export const STATUS_LABELS: Record<AnalysisStatus, string> = {
+  good: 'روند خوب',
+  watch: 'جای دیده‌بانی',
+  steady: 'پایدار',
+  nodata: 'دادهٔ کم'
+};
+
+/** وضعیت پیش‌فرض از روی سیگنال‌ها — تحلیل‌گرها می‌توانند صریح‌تر هم‌راستا با سرخط بدهند. */
+export function statusKindOf(completedCount: number, signals: AnalysisSignal[]): AnalysisStatus {
+  if (!(completedCount > 0)) return 'nodata';
+  if (signals.some((s) => s.kind === 'alert' || s.kind === 'watch')) return 'watch';
+  if (signals.some((s) => s.kind === 'positive')) return 'good';
+  return 'steady';
 }
 
 export interface GameAnalysis {
@@ -31,6 +53,9 @@ export interface GameAnalysis {
   summary_fa: string;
   lines_fa: string[];
   signals: AnalysisSignal[];
+  status_kind: AnalysisStatus;
+  status_fa: string;
+  headline_fa: string;
 }
 
 /** ردیف حداقلی — ProgressRow و ArcadeResultRow هر دو این شکل را دارند. */
@@ -59,7 +84,26 @@ export interface AnalyzerOut {
   lines_fa: string[];
   signals: AnalysisSignal[];
   has_detail: boolean;
+  /** سرخط سادهٔ یک‌جمله‌ای — اگر تحلیل‌گر نداد، تهی می‌ماند و پنل خط را نشان نمی‌دهد. */
+  headline_fa?: string;
+  /** وضعیت هم‌معنا با سرخط — اگر نداد از سیگنال‌ها مشتق می‌شود. */
+  status_kind?: AnalysisStatus;
 }
+
+/** جملهٔ روند ساده از سه شاخهٔ آماده — صفرِ هر شاخه یعنی آن شاخه جمله ندارد. */
+export function trendHeadlineFa(
+  kind: 'up' | 'down' | 'flat' | null,
+  fa: { up?: string; down?: string; flat?: string }
+): string {
+  if (kind === 'up') return fa.up ?? '';
+  if (kind === 'down') return fa.down ?? '';
+  if (kind === 'flat') return fa.flat ?? '';
+  return '';
+}
+
+/** سرخط حالت بی‌داده/یک‌اجرا — دو پایانی مشترک همهٔ بازی‌ها. */
+export const HEADLINE_NO_DATA = 'اجرای کامل ثبت نشده است';
+export const HEADLINE_BASELINE = 'پایه‌اش ساخته می‌شود';
 
 export type Analyzer = (ctx: AnalyzerCtx) => AnalyzerOut;
 
@@ -298,15 +342,46 @@ export const genericAnalyzer: Analyzer = (ctx) => {
   const signals: AnalysisSignal[] = [];
   const sig = trendSignalOf(vals, 'higher', TREND_EPS.count);
   if (sig) signals.push(sig);
+  const kind = trendKindOf(vals, 'higher', TREND_EPS.count);
   return {
     summary_fa: summaryWithTrendFa(ctx, phrase, 'امتیاز خام'),
     lines_fa: [
       phrase ? `امتیاز خام ${phrase}` : `امتیاز خام: آخرین اجرای کامل ${vals.length > 0 ? U_COUNT(vals[vals.length - 1]) : 'ثبت‌نشده'}`
     ],
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, kind, { up: 'امتیازش بهتر شده است', down: 'امتیازش افت کرده است', flat: 'امتیازش پایدار است' }),
+    status_kind: statusOfSimple(ctx, kind)
   };
 };
+
+/* سازندهٔ سرخط/وضعیت مشترک تحلیلگرها — قاعدهٔ واحد: بی‌اجرای کامل → nodata؛
+ * مشاهدهٔ پایش‌خور (watchHead) اولویت دارد → watch؛ روند بهتر → good؛ روند افت → watch؛
+ * همسان/تک‌اجرا → steady/nodata با جملهٔ پایه. */
+export function simpleOutFa(
+  ctx: AnalyzerCtx,
+  kind: 'up' | 'down' | 'flat' | null,
+  fa: { up?: string; down?: string; flat?: string },
+  watchHead: string | null = null
+): string {
+  if (ctx.completed.length === 0) return HEADLINE_NO_DATA;
+  if (watchHead !== null && watchHead !== '') return watchHead;
+  const th = trendHeadlineFa(kind, fa);
+  if (th !== '') return th;
+  return HEADLINE_BASELINE;
+}
+
+export function statusOfSimple(
+  ctx: AnalyzerCtx,
+  kind: 'up' | 'down' | 'flat' | null,
+  watchHead: string | null = null
+): AnalysisStatus {
+  if (ctx.completed.length === 0) return 'nodata';
+  if (watchHead !== null && watchHead !== '') return 'watch';
+  if (kind === 'up') return 'good';
+  if (kind === 'down') return 'watch';
+  return ctx.completed.length === 1 ? 'nodata' : 'steady';
+}
 
 /** تحلیلگر مشترک ۴۰ تمرین باشگاه ذهن (sd-*) — سطح و بافت آرام */
 export const sdGenericAnalyzer: Analyzer = (ctx) => {
@@ -334,13 +409,16 @@ export const sdGenericAnalyzer: Analyzer = (ctx) => {
   }
   const sig = trendSignalOf(levelVals, 'higher', TREND_EPS.level);
   if (sig) signals.push(sig);
+  const kind = trendKindOf(levelVals, 'higher', TREND_EPS.level);
   return {
     summary_fa: summaryWithTrendFa(ctx, levelPhrase, 'سطح'),
     lines_fa: lines.length > 0 ? lines : ['اجرای باشگاه ذهن ثبت شده است — سنجهٔ سطح در دو اجرا نیست'],
     signals,
-    has_detail: false
+    has_detail: false,
+    headline_fa: simpleOutFa(ctx, kind, { up: 'سطح تمرین‌هایش بالاتر رفته است', down: 'سطحش پایین‌تر آمده است', flat: 'سطحش پایدار است' }),
+    status_kind: statusOfSimple(ctx, kind)
   };
-};
+}
 
 /* ─── رجیستری و مدخل اصلی ─── */
 
@@ -367,6 +445,10 @@ export function analyzeGameOf(slug: string, rows: AnalysisInputRow[]): GameAnaly
   } catch {
     out = emptyAnalyzerOut();
   }
+  const headline = typeof out.headline_fa === 'string' ? out.headline_fa.trim() : '';
+  const status = out.status_kind ?? (headline !== ''
+    ? (completed.length === 0 ? 'nodata' : statusKindOf(completed.length, out.signals))
+    : 'steady');
   return {
     slug,
     engine_version: GAME_ANALYSIS_VERSION,
@@ -376,7 +458,10 @@ export function analyzeGameOf(slug: string, rows: AnalysisInputRow[]): GameAnaly
     has_detail: out.has_detail === true,
     summary_fa: out.summary_fa !== '' ? out.summary_fa : runsLineFa(completed, asc.length),
     lines_fa: Array.isArray(out.lines_fa) ? out.lines_fa : [],
-    signals: Array.isArray(out.signals) ? out.signals : []
+    signals: Array.isArray(out.signals) ? out.signals : [],
+    status_kind: status,
+    status_fa: STATUS_LABELS[status],
+    headline_fa: headline
   };
 }
 
